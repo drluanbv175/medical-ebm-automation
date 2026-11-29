@@ -84,6 +84,66 @@ def test_trich_muc_va_phu_luc_khong_con_trong_de_cuong_la_loi_thoi(tmp_path):
     assert "a1: §4.5.1" in loi[0] and "a2: Phụ lục E" in loi[0]
 
 
+DE_CUONG_TLTK = """# ĐỀ CƯƠNG
+
+## 2.6.3. Biến số
+
+Bệnh thận mạn theo KDIGO 2024 [2]; eGFR theo phương trình năm 2021 [3].
+
+#### 2.6.1.1. Bộ câu hỏi
+
+#### 2.6.4.2. Biến độc lập
+
+# TÀI LIỆU THAM KHẢO
+
+1. Tác giả A. Bài trong nước. Tạp chí Y học. 2024;534(2):1-5.
+2. KDIGO CKD Work Group. KDIGO 2024 Clinical Practice Guideline. Kidney Int. 2024;105(4S):S117-S314.
+3. Inker LA, et al. New Creatinine-Based Equations. N Engl J Med. 2021;385(19):1737-1749.
+
+# PHỤ LỤC C. PHIẾU THU THẬP SỐ LIỆU
+
+| Câu | Nội dung | Trả lời | Mã biến |
+|---|---|---|---|
+| 1 | Mã nghiên cứu | ……… | record_id |
+| 9a | Nếu câu 9 = Không: tuổi | ……… năm | sl_tuoi |
+
+# PHỤ LỤC D. BẢNG BIẾN SỐ
+"""
+
+
+def _out_tltk(tmp_path: Path) -> Path:
+    out = tmp_path / "S"
+    out.mkdir(parents=True)
+    (out / "DE_CUONG_NOP_HOI_DONG_S.md").write_text(DE_CUONG_TLTK, encoding="utf-8", newline="\n")
+    return out
+
+
+def test_so_tltk_phai_khop_danh_muc_cua_de_cuong_nop(tmp_path):
+    # Đo trên BTM (29/11/2026): «KDIGO 2024 [3]», «ADA 2026 [2]», «CKD-EPI 2021 [39]» theo số của đề cương cũ
+    ok = "Nguồn (đề cương nộp Hội đồng mục 2.6.3; KDIGO 2024 [2]; CKD-EPI 2021 [3])"
+    dong = [_dong("record_id", nguon=ok), _dong("sl_tuoi", nguon=ok),
+            _dong("a1", nguon="Định nghĩa (KDIGO 2024 [1])"),      # mục 1 mang năm 2024, nhưng đề cương trích là [2]
+            _dong("a2", nguon="Phương trình (CKD-EPI 2021 [2])"),  # mục 2 không mang năm 2021
+            _dong("a3", ly_do="Chỉ định ([9])")]                   # số không có trong danh mục
+    loi = HD._kiem_noi_dung_truy_xuat(_out_tltk(tmp_path), "S", dong)
+    tltk = [x for x in loi if "trích tài liệu tham khảo" in x]
+    assert len(tltk) == 1 and "3 trích tài liệu tham khảo không khớp" in tltk[0], loi
+    assert "a1: «KDIGO 2024 [1]» — đề cương nộp trích KDIGO 2024 là [2]" in tltk[0]
+    assert "a2: «CKD-EPI 2021 [2]» — TLTK 2 không mang năm 2021" in tltk[0]
+    assert "a3: [9] không có trong danh mục" in tltk[0]
+    # Trích đúng (kể cả dạng danh sách «[2, 3]») ⇒ không báo
+    sach = [_dong("record_id", nguon=ok), _dong("sl_tuoi", ly_do="Theo [2, 3] và [1–3]")]
+    assert HD._kiem_noi_dung_truy_xuat(_out_tltk(tmp_path / "z"), "S", sach) == []
+
+
+def test_bang_phai_phu_moi_cau_cua_phieu_in_co_cot_ma_bien(tmp_path):
+    # Đo trên BTM (29/11/2026): câu 9a–9c của phiếu in không có trong bảng truy xuất, đề tài chưa có từ điển G5
+    loi = HD._kiem_noi_dung_truy_xuat(_out_tltk(tmp_path), "S", [_dong("record_id")])
+    assert any("chưa phủ 1 câu của phiếu in (PHỤ LỤC C, cột «Mã biến»: sl_tuoi)" in x for x in loi), loi
+    # Phiếu không có cột «Mã biến» (bộ câu hỏi Likert, cột «Mã») ⇒ không kiểm phần này
+    assert HD._kiem_noi_dung_truy_xuat(_out(tmp_path / "y"), "S", [_dong()]) == []
+
+
 def test_khong_kiem_trich_dan_ngoai_de_cuong_va_khi_chua_co_de_cuong(tmp_path):
     # «SAP §5» không phải trích đề cương; mục một cấp («§5») không bị coi là mục đề cương
     assert HD._kiem_noi_dung_truy_xuat(_out(tmp_path), "S", [_dong(ly_do="Theo SAP §5 và §12")]) == []
