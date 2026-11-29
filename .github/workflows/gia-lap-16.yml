@@ -109,9 +109,17 @@ jobs:
         if: ${{ matrix.r }}
         env:
           EBM_KHO_CRAN: https://packagemanager.posit.co/cran/__linux__/noble/latest
+          # 29/11/2026: CI #432 đỏ — install.packages() bị phục vụ bản NGUỒN, biên dịch hỏng (thiếu trình biên dịch Fortran
+          # + thư viện hệ thống của chuỗi seminr → DiagrammeR → igraph, DiagrammeRsvg → V8) ⇒ 6 gói không cài được.
+          # Nay cài bằng pak: gói NHỊ PHÂN của Posit Package Manager + tự apt thư viện hệ thống (PKG_SYSREQS); danh sách
+          # gói lấy từ cau_noi_r.GOI_CAN (một nguồn). Bước cai-goi phía sau giữ nguyên làm phép KIỂM — còn thiếu ⇒ đỏ.
+          PKG_SYSREQS: "true"
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends r-base-core r-recommended
+          export GOI_R="$(python -c "import sys; sys.path.insert(0, 'tools'); import cau_noi_r as C; print(','.join(C.GOI_CAN))")"
+          echo "Gói R cần: $GOI_R"
+          Rscript -e 'lib <- path.expand(Sys.getenv("R_LIBS_USER")); dir.create(lib, recursive = TRUE, showWarnings = FALSE); .libPaths(c(lib, .libPaths())); install.packages("pak", lib = lib, repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch)); options(repos = c(CRAN = Sys.getenv("EBM_KHO_CRAN"))); pak::pkg_install(strsplit(Sys.getenv("GOI_R"), ",")[[1]], lib = lib, upgrade = FALSE, dependencies = NA)'
           python tools/cau_noi_r.py cai-goi --ap-dung --thoi-han 1500
           python tools/pls_sem.py kiem
 
