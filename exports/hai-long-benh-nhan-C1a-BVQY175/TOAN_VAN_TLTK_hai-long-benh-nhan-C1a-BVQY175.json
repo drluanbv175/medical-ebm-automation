@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "luc": "2026-11-29T12:42:08",
+  "luc": "2026-11-29T15:05:24",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md"
@@ -13,8 +13,8 @@
       "khoa": [
         "doi:10.51298/vmj.v540i1.10302"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": [
         {
@@ -109,8 +109,8 @@
       "khoa": [
         "doi:10.52163/yhc.v67i7.5934"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": [
         {
@@ -126,8 +126,8 @@
       "khoa": [
         "doi:10.52163/yhc.v66i1.1940"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": [
         {
@@ -165,8 +165,8 @@
       "khoa": [
         "doi:10.38148/jhds.0706skpt23-064"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": [
         {
@@ -250,6 +250,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -272,6 +277,11 @@
           "lan": "trinh_duyet",
           "ngay": "2026-11-18",
           "ket_qua": "SAGE Sociol Methods Res 1992: «Get access/purchase» — không quyền (TLTK 48 C1a) — phiên 20261118-193655"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -312,6 +322,11 @@
           "lan": "trinh_duyet",
           "ngay": "2026-11-20",
           "ket_qua": "SAGE Clinical Trials 2005: /doi/pdf trả HTTP 403 (185 KB, không phải PDF) — IP thoát hôm nay không được nhận thuê bao tổ chức (TLTK 37 C1a) — phiên 20261120-045831"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -371,6 +386,11 @@
           "lan": "trinh_duyet",
           "ngay": "2026-11-18",
           "ket_qua": "OUP IJE 2006: redirectedFrom=fulltext, «You do not currently have access» — IP VPN hôm nay không được nhận thuê bao tổ chức (TLTK 35 C1a) — phiên 20261118-193655"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -399,6 +419,11 @@
           "lan": "trinh_duyet",
           "ngay": "2026-11-20",
           "ket_qua": "T&F Multivariate Behav Res 1991: /doi/pdf trả trang HTML 198 KB (không phải PDF) — IP thoát hôm nay không được nhận thuê bao tổ chức (TLTK 41 C1a) — phiên 20261120-045831"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -444,6 +469,11 @@
           "lan": "trinh_duyet",
           "ngay": "2026-11-18",
           "ket_qua": "T&F Struct Equ Modeling 1999: /doi/full chuyển /doi/abs, /doi/pdf trả trang HTML 203 KB (không phải PDF) — không quyền (TLTK 46 C1a) — phiên 20261118-193655"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -479,6 +509,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -497,6 +532,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -573,6 +613,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -673,6 +718,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -703,6 +753,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -762,6 +817,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
@@ -852,6 +912,11 @@
           "lan": "truy_cap_mo",
           "ngay": "2026-11-18",
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
+        },
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-11-29",
+          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
         }
       ]
     },
