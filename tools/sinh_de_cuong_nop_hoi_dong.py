@@ -2649,11 +2649,37 @@ def chuong_ke_hoach(n: Nguon) -> List[str]:
               n.s("registration_dissemination", "dissemination")):
         if _co(x):
             dong.append(f"- {_cau(x)}")
+    dong += cam_ket_cong_bo_moi_ket_qua(n, dong)
     dong += _dong_khai(n, "Sự tham gia của người bệnh và công chúng",
                        n.s("design_specific", "ppi_plan") or _khai(n, "ppi_plan"), n.thiet_ke in ("rct", "prediction"))
     dong += _dong_khai(n, "Sửa đổi đề cương", _khai(n, "protocol_amendment_plan"), n.thiet_ke in ("rct", "sr_ma"))
     dong += [chia_se_tai_lieu(n), ""]
     return dong
+
+
+# 29/11/2026 (K20 TN-DD-07): Tuyên bố Helsinki 2024 đoạn 36 đòi công bố hoặc công khai cả kết quả âm
+# tính, chưa kết luận được lẫn dương tính. Đề tài BTM thiếu câu này (ô ⚪ «chưa chứng minh được») vì bộ sinh
+# chỉ chép kế hoạch phổ biến của nguồn — đề tài mới có người tham gia nay mang cam kết mặc định; nguồn đã tự
+# cam kết (khớp ĐÚNG luật đo của K20) thì không chép trùng. Tổng quan hệ thống không có người tham gia ⇒
+# không áp (K20 xếp «không áp dụng»).
+CAM_KET_CONG_BO = ("Công bố kết quả: mọi kết cục đã định trước trong kế hoạch phân tích được báo cáo đầy"
+                   " đủ, bất kể kết quả có ủng hộ giả thuyết hay không, kể cả kết quả âm tính hoặc không có"
+                   " ý nghĩa thống kê; mọi khác biệt so với kế hoạch đã khoá được nêu rõ và giải thích"
+                   " (Tuyên bố Helsinki 2024, đoạn 36).")
+CAM_KET_CONG_BO_DINH_TINH = ("Công bố kết quả: mọi phát hiện được báo cáo đầy đủ, bất kể kết quả có phù hợp"
+                             " với giả định ban đầu hay không, kể cả các chủ đề trái chiều; mọi thay đổi so"
+                             " với đề cương được nêu rõ và giải thích (Tuyên bố Helsinki 2024, đoạn 36).")
+
+
+def cam_ket_cong_bo_moi_ket_qua(n: Nguon, da_co: Sequence[str]) -> List[str]:
+    """Dòng cam kết công bố mọi kết quả cho mục 6.5 — rỗng khi không có người tham gia hoặc nguồn đã cam kết."""
+    if n.thiet_ke == "sr_ma":
+        return []
+    from tam_nguyen_tac_de_cuong import _CONG_BO_MOI_KET_QUA_RE  # noqa: PLC0415 — một luật đo duy nhất (K20)
+
+    if _CONG_BO_MOI_KET_QUA_RE.search("\n".join(da_co)):
+        return []
+    return [f"- {CAM_KET_CONG_BO_DINH_TINH if n.thiet_ke == 'qualitative' else CAM_KET_CONG_BO}"]
 
 
 def phu_luc_a(n: Nguon) -> List[str]:
