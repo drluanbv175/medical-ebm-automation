@@ -43,6 +43,12 @@ TIEN_TO_GOI_KY = "[GÓI KÝ:"
 TIEN_TO_CAN_NHAP = "[DỮ KIỆN CẦN NHẬP:"
 TIEN_TO_SO = "[SỔ LÝ LỊCH:"
 DONG_CHAM = "……………………"
+# Nhãn trạng thái cho DANH MỤC hồ sơ (tệp .md nội bộ để chuẩn bị nộp — KHÔNG phải văn bản nộp, nên không thuộc luật
+# «không dấu vết máy» của tệp Word). `verify_exports_integrity` đòi mọi tài liệu nghiên cứu mang nhãn trạng thái;
+# trước 29/11/2026 danh mục chỉ «tình cờ» đạt nhờ còn ô [CẦN…] trong nội dung — điền đủ ô thì mất nhãn
+# (EXP-NO-DISCLAIMER). Hai bộ sinh danh mục (HĐĐĐ, đề tài cơ sở) chèn CỐ ĐỊNH dòng này ngay dưới tiêu đề.
+NHAN_DANH_MUC = ("> Danh mục do máy dựng từ nguồn đã chốt để chuẩn bị hồ sơ, không phải văn bản nộp. Chủ nhiệm đối"
+                 " chiếu từng mục, ký theo gói ký rồi mới nộp. Cần bác sĩ kiểm chứng.")
 
 #: Mọi dấu đánh dấu của ba loại + sổ lý lịch (dùng để thay khi dựng Word).
 DAU_DANH_DAU = re.compile(r"\[(GÓI KÝ|DỮ KIỆN CẦN NHẬP|SỔ LÝ LỊCH):\s*([^\]]*)\]")

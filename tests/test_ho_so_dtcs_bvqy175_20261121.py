@@ -649,6 +649,23 @@ def test_dung_dien_du_ba_mau(tmp_path: Path) -> None:
     assert EMAIL_BAN in danh_muc and "## Gói ký" in danh_muc and "## Dữ kiện cần nhập" in danh_muc
 
 
+def test_danh_muc_luon_mang_nhan_kiem_chung(tmp_path: Path) -> None:
+    """29/11/2026: danh mục đề tài cơ sở mang nhãn trạng thái CỐ ĐỊNH ngay dưới tiêu đề (cùng hằng với HĐĐĐ)."""
+    from tools import verify_exports_integrity as VEI  # noqa: PLC0415
+
+    assert _nap_ly_lich(tmp_path) == 0
+    goc = _tao_de_tai(tmp_path / "exp")
+    assert _trich(goc) == 0
+    assert _dung(goc) == 0
+    p = goc / STUDY / hs.THU_MUC_RA / hs.ten_ra("danh_muc", STUDY)
+    dong = p.read_text(encoding="utf-8").splitlines()
+    assert dong[2] == hs.HSC.NHAN_DANH_MUC, dong[:4]
+    con_lai = "\n".join(x for x in dong if x == hs.HSC.NHAN_DANH_MUC or not VEI._DISCLAIMER.search(x))
+    rep = VEI.Report()
+    VEI._check_disclaimer(p, con_lai, rep)
+    assert not rep.findings, rep.findings
+
+
 def test_dung_lai_sao_luu_tep_nguoi_da_sua_tay(tmp_path: Path) -> None:
     goc = _tao_de_tai(tmp_path / "exp")
     assert _trich(goc) == 0

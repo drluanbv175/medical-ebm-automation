@@ -2485,6 +2485,8 @@ def sinh_danh_muc(ra_dir: Path, d: dict, mau_dk: Path | None, so_can_tep: dict[s
     dong = [
         f"# Danh mục hồ sơ đăng ký chủ trì đề tài cơ sở — {d['meta']['title']}",
         "",
+        HSC.NHAN_DANH_MUC,
+        "",
         "## Tệp trong bộ hồ sơ",
         "",
     ]

@@ -2512,6 +2512,7 @@ def sinh_danh_muc(ra_dir: Path, d: dict, quy_trinh: str, mau_dir: Path | None = 
 
     dong: list[str] = [
         f"# Danh mục hồ sơ Hội đồng Đạo đức BVQY175 — {study}", "",
+        HSC.NHAN_DANH_MUC, "",
         f"Đề tài: {d['meta'].get('title', '')}",
         f"Quy trình: {quy_trinh}"
         + (f" (đề nghị trong đề cương: {d['meta']['quy_trinh_de_xuat']})" if d["meta"].get("quy_trinh_de_xuat")

@@ -776,6 +776,29 @@ def test_danh_muc_xet_tep_hien_co_tren_dia(tmp_path: Path, thu_muc_mau_gia: Path
     assert "CHƯA có tệp" in dong_6 and "CŨ HƠN JSON" in dong_7
 
 
+def test_danh_muc_luon_mang_nhan_kiem_chung(tmp_path: Path, thu_muc_mau_gia: Path) -> None:
+    """29/11/2026: danh mục mang nhãn trạng thái CỐ ĐỊNH ngay dưới tiêu đề — không «tình cờ» đạt nhờ còn ô [CẦN…].
+
+    Trước bản vá, commit eeac853d bỏ dòng «Bản NHÁP … Cần bác sĩ kiểm chứng»; hồ sơ BTM điền đủ ô (0 [CẦN]) thì danh mục
+    mất nhãn và `verify_exports_integrity` cảnh báo EXP-NO-DISCLAIMER.
+    """
+    from tools import verify_exports_integrity as VEI  # noqa: PLC0415
+
+    s = "gia-dinh-d2"
+    exports_root = _tao_de_tai_hoi_cuu(tmp_path, s)
+    _trich(exports_root, s)
+    _dung(exports_root, s, "ca_hai")
+    p = exports_root / s / "ho_so_hdd" / f"DANH_MUC_HO_SO_HDD_{s}.md"
+    dong = p.read_text(encoding="utf-8").splitlines()
+    assert dong[2] == hs.HSC.NHAN_DANH_MUC, dong[:4]
+    assert VEI._DISCLAIMER.search(hs.HSC.NHAN_DANH_MUC)
+    # Giả lập hồ sơ đã điền đủ: bỏ mọi dòng khác cũng khớp nhãn — chỉ còn dòng nhãn cố định vẫn phải đủ.
+    con_lai = "\n".join(x for x in dong if x == hs.HSC.NHAN_DANH_MUC or not VEI._DISCLAIMER.search(x))
+    rep = VEI.Report()
+    VEI._check_disclaimer(p, con_lai, rep)
+    assert not rep.findings, rep.findings
+
+
 # ---------------------------------------------------------------------------
 # Lỗi 6 — không dấu vết máy trong văn bản nộp
 # ---------------------------------------------------------------------------
