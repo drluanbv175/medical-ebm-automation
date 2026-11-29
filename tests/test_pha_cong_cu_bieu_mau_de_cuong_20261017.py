@@ -21,6 +21,8 @@ for _p in (str(ROOT / "tools"), str(ROOT)):
 import hoi_dong_cong as HD  # noqa: E402
 import pha_phat_trien_cong_cu as PCC  # noqa: E402
 
+from tests.truy_xuat_test_helpers import dien_nguon_truy_xuat  # noqa: E402
+
 TU_DIEN = ("Variable / Field Name,Section Header,Field Label,Field Note\n"
            "a1,Phần 2 · A. Tiếp cận,A1. Chờ đăng ký,Likert\na2,,A2. Chờ gặp bác sĩ,\n"
            "g2,Phần 3,G2. Ý định quay lại,\n")
@@ -83,6 +85,7 @@ def _du_bo(out: Path, muc: list[str]) -> Path:
     PCC.sinh_bo_sung(6, thu)
     (out / "td.csv").write_text(TU_DIEN, encoding="utf-8", newline="\n")
     PCC.sinh_truy_xuat(muc, out / "td.csv", thu)
+    dien_nguon_truy_xuat(thu)  # 29/11/2026: bộ «hợp lệ» = hệ đã soạn nguồn cho mọi ô (kiểm máy G1-T4 mới)
     return thu
 
 

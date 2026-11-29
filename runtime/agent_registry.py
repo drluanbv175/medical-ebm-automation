@@ -250,8 +250,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # nghien-cuu-dinh-tinh.md, nop-bai-phan-hoi.md, quan-ly-khang-dong.md, so-cai-ghi-nho.md, tham-dinh-dau-ra.md,
 # tham-dinh-grade-nnt.md, tham-dinh-phe-binh.md, thang-diem-nguy-co.md, theo-doi-benh-man.md, thu-thu-tai-lieu.md,
 # tram-cam-lo-au.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
+# 29/11/2026: cong-cu-do-luong — bảng truy xuất phải đủ nội dung có nguồn trước khi khoá G1 (kiểm máy G1-T4).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "a239ebd5e09090ebafda7502967852aed06638a8fe867e70edb21df51466f2d5"
+    "7d42e74509d2af0c100b184e9d501c1f8c4d6014c40e80d8a0908f5eed3ec0cb"
 )
 
 MINIMUM_AGENT_COUNT = 64

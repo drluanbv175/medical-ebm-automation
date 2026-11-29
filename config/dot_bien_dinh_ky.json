@@ -376,6 +376,78 @@
    "cu": "    goc = {**tt, \"pls_sem\": {k: v for k, v in p.items() if k != \"trinh_bay_md\"}}",
    "moi": "    goc = tt",
    "test": "tests/test_pls_sem_20261123.py::test_g7_tu_kiem_bang_pls_voi_gia_tri_tinh_bat_so_sai"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-NHAN-CAN",
+   "chot": "ô nguồn gốc/lý do của bảng truy xuất còn nhãn [CẦN…] là việc của hệ (G1 chưa đạt)",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if d.get(\"muc\") and (_NHAN_CHO_RE.search(d.get(cot) or \"\") or not (d.get(cot) or \"\").strip())]",
+   "moi": "if d.get(\"muc\") and not (d.get(cot) or \"\").strip()]",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_nhan_can_va_o_trong_la_viec_cua_he"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-NHAN-CHO-MAY-DIEN",
+   "chot": "nhãn chờ «[máy điền … — CẦN CHỦ NHIỆM xác nhận]» (không bắt đầu bằng «[CẦN») vẫn là việc của hệ (G1 chưa đạt)",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "_NHAN_CHO_RE = re.compile(r\"\\[[^\\]]*CẦN\")",
+   "moi": "_NHAN_CHO_RE = re.compile(r\"\\[CẦN\")",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_nhan_cho_may_dien_trong_ngoac_cung_la_viec_cua_he"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-NGUYEN-VAN",
+   "chot": "mục thiếu nguyên văn câu trên phiếu in khi bảng đã dùng cột nguyên văn",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if thieu_nv:",
+   "moi": "if False and thieu_nv:",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_thieu_nguyen_van_khi_bang_da_dung_cot_nguyen_van"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-TRICH-LOI-THOI",
+   "chot": "trích mục/phụ lục đề cương không còn trong đề cương nộp hiện hành",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if so not in muc_co]",
+   "moi": "if False]",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_trich_muc_va_phu_luc_khong_con_trong_de_cuong_la_loi_thoi"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-TLTK-NAM",
+   "chot": "«Tên năm [n]» trong bảng truy xuất mà mục TLTK n không mang năm đó (số TLTK của đề cương cũ)",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if ns and not any(nam in tltk[n] for n in ns):",
+   "moi": "if False:",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_so_tltk_phai_khop_danh_muc_cua_de_cuong_nop"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-TLTK-TEN",
+   "chot": "«Tên năm [n]» trong bảng truy xuất khác số mà thân đề cương nộp trích cho cùng «Tên năm»",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "elif ns and (ten, nam) in ten_nam and not set(ns) & ten_nam[(ten, nam)]:",
+   "moi": "elif False:",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_so_tltk_phai_khop_danh_muc_cua_de_cuong_nop"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-TLTK-SO",
+   "chot": "số TLTK trong bảng truy xuất không có trong danh mục TLTK của đề cương nộp",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "for n in _so_tltk(so) if n not in tltk]",
+   "moi": "for n in _so_tltk(so) if False]",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_so_tltk_phai_khop_danh_muc_cua_de_cuong_nop"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-PHU-PHIEU",
+   "chot": "bảng truy xuất chưa phủ câu của phiếu in (cột «Mã biến» Phụ lục C) khi chưa có từ điển G5",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "thieu = list(dict.fromkeys(m for m in ma_phieu if m.lower() not in co))",
+   "moi": "thieu = []",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_bang_phai_phu_moi_cau_cua_phieu_in_co_cot_ma_bien"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-MOI-SO-MUC",
+   "chot": "kiểm mọi số mục trong mệnh đề trích đề cương, không chỉ số đầu",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "ra += re.findall(r\"\\d+(?:\\.\\d+)+\", chuoi)\n",
+   "moi": "ra += re.findall(r\"\\d+(?:\\.\\d+)+\", chuoi)[:1]\n",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_moi_so_muc_trong_menh_de_trich_de_cuong_deu_duoc_kiem"
   }
  ]
 }

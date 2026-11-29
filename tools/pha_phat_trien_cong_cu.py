@@ -406,7 +406,9 @@ def _giu_o_chu_nhiem(cu: dict[str, str], cot: str) -> str:
 def sinh_truy_xuat(muc: list[str], tu_dien: Path, thu_muc: Path, them_form: str | None = None,
                    nguyen_van: str | Path | None = None, tron: bool = False, phu_luc: str = "PHỤ LỤC C") -> Path:
     """Bảng truy xuất nguồn gốc câu hỏi: nội dung + phần/lĩnh vực + ghi chú lấy từ từ điển REDCap (khớp mã không phân
-    biệt hoa thường). Nguồn gốc và lý do đưa vào là việc của chủ nhiệm ⇒ «[CẦN CHỦ NHIỆM]» — công cụ không đoán. Mục
+    biệt hoa thường). Nguồn gốc và lý do đưa vào: công cụ không đoán ⇒ «[CẦN CHỦ NHIỆM]»; SỬA 29/11/2026 — nhãn này là
+    việc CHƯA XONG của hệ (agent soạn từ văn bản đã chốt kèm số mục; kiểm máy G1-T4
+    `hoi_dong_cong._kiem_noi_dung_truy_xuat` chặn G1 khi còn nhãn), không còn là ô để trống chờ chủ nhiệm. Mục
     không có trong từ điển ⇒ lỗi (bảng truy xuất phải truy được). Tuỳ chọn 29/10/2026: xem `sinh_truy_xuat_chi_tiet`."""
     return sinh_truy_xuat_chi_tiet(muc, tu_dien, thu_muc, them_form, nguyen_van, tron, phu_luc)[0]
 
@@ -708,7 +710,8 @@ def chay(argv: list[str] | None = None) -> int:
                     if d.get(COT_MUC) and d[COT_MUC].lower() not in da_co]
         p, canh_bao = sinh_truy_xuat_chi_tiet(muc, Path(a.tu_dien), Path(a.thu_muc), a.them_form, a.nguyen_van,
                                               a.tron, a.phu_luc)
-        print(f"đã ghi {p} — {len(_doc_csv(p)[1])} mục; cột nguon_goc/ly_do_dua_vao do chủ nhiệm điền. "
+        print(f"đã ghi {p} — {len(_doc_csv(p)[1])} mục; ô nguon_goc/ly_do_dua_vao còn «[CẦN…]» phải được soạn từ văn "
+              "bản đã chốt kèm số mục (kiểm máy G1-T4 chặn G1 khi còn nhãn). "
               "Cần bác sĩ kiểm chứng.")
         for c in canh_bao:
             print(f"⚠️ {c}")
