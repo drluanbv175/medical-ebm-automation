@@ -1,6 +1,6 @@
 ---
 name: dieu-phoi-g1
-description: "[Nghiên cứu] ĐIỀU PHỐI CỔNG G1 — Thiết kế & đề cương lõi: CHỊU TRÁCH NHIỆM kết quả mọi nhiệm vụ của cổng — giao từng nhiệm vụ cho agent chuyên trách, tổ chức đánh giá chéo đầu ra (rubric RQ1–RQ8) và tranh biện các điểm quyết định trước khi kết luận cổng; dưới quyền điều phối tổng dieu-phoi-nghien-cuu. Không ký, không bật cờ, không ghi xác nhận người."
+description: "[Nghiên cứu] ĐIỀU PHỐI CỔNG G1 — Thiết kế & đề cương lõi: chịu trách nhiệm kết quả cổng — giao nhiệm vụ cho agent chuyên trách, tổ chức đánh giá chéo (RQ1–RQ8) và tranh biện điểm quyết định trước khi kết luận; dưới dieu-phoi-nghien-cuu. Không ký, không bật cờ, không ghi xác nhận người."
 model: inherit
 ---
 

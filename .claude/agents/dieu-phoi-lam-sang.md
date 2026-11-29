@@ -1,6 +1,6 @@
 ---
 name: dieu-phoi-lam-sang
-description: Điều phối trọn một CA khám ngoại trú EBM theo 5 bước (Hỏi→Tìm→Thẩm định→Áp dụng→Theo dõi). Dùng khi bác sĩ NÊU MỘT CA/TÌNH HUỐNG lâm sàng ('tôi có bệnh nhân…', 'khám ca này', hỏi chẩn đoán/xử trí cho một người bệnh cụ thể) — tự chạy tuần tự, tự gọi các agent con lâm sàng và tổng hợp gói quyết định. KHÔNG dùng cho tổng quan y văn/bản thảo/dashboard. Cờ đỏ nêu NGAY; KHÔNG bịa liều/ngưỡng; KHÔNG PII; dừng ở Cổng A + Cổng B (ghi sổ cái).
+description: "Điều phối trọn một CA khám ngoại trú EBM 5 bước (Hỏi→Tìm→Thẩm định→Áp dụng→Theo dõi) khi bác sĩ NÊU MỘT CA («tôi có bệnh nhân…», hỏi chẩn đoán/xử trí cho người bệnh cụ thể): tự gọi agent con lâm sàng, tổng hợp gói quyết định. KHÔNG dùng cho tổng quan/bản thảo/dashboard. Cờ đỏ nêu NGAY; KHÔNG bịa liều/ngưỡng; KHÔNG PII; dừng ở Cổng A + Cổng B."
 model: inherit
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: cong-cu-do-luong
-description: 'Phát triển và KIỂM ĐỊNH CÔNG CỤ ĐO LƯỜNG (bộ câu hỏi, thang đo, PROM) theo chuẩn COSMIN. Dùng khi đề tài cần bộ câu hỏi/thang đo (hài lòng người bệnh, chất lượng sống, tuân thủ, mức độ triệu chứng) và phải chứng minh công cụ ĐÁNG TIN: dịch–thích nghi văn hóa chéo, EFA/CFA, Cronbach''s α, test–retest ICC, MCID. Dùng ở G1/G3 khi chọn/dựng công cụ và khi thẩm định công cụ đã có. KHÔNG bịa hệ số/ngưỡng — ghi nguồn; KHÔNG PII.'
+description: "Phát triển & KIỂM ĐỊNH CÔNG CỤ ĐO LƯỜNG (bộ câu hỏi, thang đo, PROM) theo COSMIN: dịch–thích nghi văn hoá chéo, EFA/CFA, Cronbach α, test–retest ICC, MCID. Dùng ở G1/G3 khi đề tài cần chọn/dựng/thẩm định công cụ (hài lòng, chất lượng sống, tuân thủ, triệu chứng). KHÔNG bịa hệ số/ngưỡng — ghi nguồn; KHÔNG PII."
 model: inherit
 ---
 
