@@ -8,7 +8,7 @@ path,sha256,size_bytes
 .claude/agents/chan-doan-xac-suat.md,7ec2bc183888a4ab0e3f5df2192a4629d11e6e73a7663eac6d08a96313ba6a65,22713
 .claude/agents/co-mau-nghien-cuu.md,06a1662fcad07231c54bc5005b805012353074862fd376b58b6d7214f3583207,33620
 .claude/agents/cong-cu-do-luong.md,7647b40d20c4048fa3ff218c6ffb5e88aaedf86bdb4d94ff2cb2077fb9e2e419,41325
-.claude/agents/dao-duc-dang-ky.md,160684ff11f87f335b919355e27a2f96549a564d037d624a39fbc728ba13cb56,71814
+.claude/agents/dao-duc-dang-ky.md,1820dc5d36807ee9de3add0deaeda36010d4cf09c30c29179480f80b166bc36d,74067
 .claude/agents/dau-man-tinh.md,7ef18fa5edbd9faa735df2fb77a488d6e929b4b1ae2e3678f3a5cb43401a2091,27497
 .claude/agents/dien-giai-can-lam-sang.md,d2b2f6cc85a5b53f389aeb883d9e1487d17c3c6116c3260a90c7941f2d58004c,21332
 .claude/agents/dien-giai-ket-qua.md,e9f5b31faa5393369124a31f1f73e200c5644ce55e6efe4d438e2b449a11cd39,26115
