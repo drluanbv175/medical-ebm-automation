@@ -440,6 +440,14 @@
    "cu": "thieu = list(dict.fromkeys(m for m in ma_phieu if m.lower() not in co))",
    "moi": "thieu = []",
    "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_bang_phai_phu_moi_cau_cua_phieu_in_co_cot_ma_bien"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-MOI-SO-MUC",
+   "chot": "kiểm mọi số mục trong mệnh đề trích đề cương, không chỉ số đầu",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "ra += re.findall(r\"\\d+(?:\\.\\d+)+\", chuoi)\n",
+   "moi": "ra += re.findall(r\"\\d+(?:\\.\\d+)+\", chuoi)[:1]\n",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_moi_so_muc_trong_menh_de_trich_de_cuong_deu_duoc_kiem"
   }
  ]
 }

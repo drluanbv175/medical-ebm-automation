@@ -84,6 +84,19 @@ def test_trich_muc_va_phu_luc_khong_con_trong_de_cuong_la_loi_thoi(tmp_path):
     assert "a1: §4.5.1" in loi[0] and "a2: Phụ lục E" in loi[0]
 
 
+
+def test_moi_so_muc_trong_menh_de_trich_de_cuong_deu_duoc_kiem(tmp_path):
+    # Đo trên BTM (29/11/2026): «Đề cương nộp §4.4.2 và §4.9» — chốt cũ chỉ kiểm số đầu, §4.9 của đề cương cũ lọt
+    dong = [_dong(nguon="Sơ đồ chọn (đề cương nộp Hội đồng mục 2.6.1.1 và §4.9)"),
+            _dong("a2", ly_do="Biến hiệu chỉnh (đề cương nộp Hội đồng mục 2.6.4.2, 4.5.2; SAP §5 và §12)"),
+            _dong("a3", nguon="Cỡ mẫu (đề cương nộp §4.4.1–2.6.1.1)")]
+    loi = HD._kiem_noi_dung_truy_xuat(_out(tmp_path), "S", dong)
+    assert len(loi) == 1 and "3 trích dẫn tới mục/phụ lục đề cương không còn" in loi[0], loi
+    assert "a1: §4.9" in loi[0] and "a2: §4.5.2" in loi[0] and "a3: §4.4.1" in loi[0]
+    # Mọi số trong danh sách đều là mục hiện hành ⇒ sạch
+    sach = [_dong(nguon="Bộ câu hỏi (đề cương nộp Hội đồng mục 2.6.1.1 và 2.6.4.2, Phụ lục C)")]
+    assert HD._kiem_noi_dung_truy_xuat(_out(tmp_path / "z"), "S", sach) == []
+
 DE_CUONG_TLTK = """# ĐỀ CƯƠNG
 
 ## 2.6.3. Biến số

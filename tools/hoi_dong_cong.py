@@ -1827,7 +1827,12 @@ COT_TRUY_XUAT_CO_NGUON = (("nguon_goc", "nguồn gốc"), ("ly_do_dua_vao", "lý
 # nhận]» (đo trên BTM 29/11/2026: dạng sau lọt chốt vì không bắt đầu bằng «[CẦN»). Chữ «cần» thường trong câu văn không
 # phải nhãn.
 _NHAN_CHO_RE = re.compile(r"\[[^\]]*CẦN")
-_TRICH_DE_CUONG_RE = re.compile(r"đề cương[^;()]*?(?:§\s*|mục\s+)(\d+(?:\.\d+)+)", re.IGNORECASE)
+# Mỗi mệnh đề (tới «;», «(», «)») có chữ «đề cương» là một đoạn trích; trong đoạn đó kiểm MỌI số mục sau «§»/«mục»,
+# kể cả số nối bằng «,», «và», «–» («mục 2.5.2 và 2.6.5», «§4.4.1–4.4.2»). Đo trên BTM 29/11/2026: «§4.4.2 và §4.9»
+# chỉ có §4.4.2 được kiểm, §4.9 của đề cương cũ lọt.
+_DOAN_DE_CUONG_RE = re.compile(r"đề cương[^;()]*", re.IGNORECASE)
+_TRICH_DE_CUONG_RE = re.compile(r"(?:§\s*|mục\s+)(\d+(?:\.\d+)+(?:\s*(?:,|–|\bvà\b)\s*(?:§\s*|mục\s+)?\d+(?:\.\d+)+)*)",
+                                re.IGNORECASE)
 _TRICH_PHU_LUC_RE = re.compile(r"Phụ lục ([A-Z])\b", re.IGNORECASE)
 _MUC_DE_CUONG_RE = re.compile(r"^#+\s+(\d+(?:\.\d+)*)\.?\s", re.MULTILINE)
 _PHU_LUC_DE_CUONG_RE = re.compile(r"^#+\s+PHỤ LỤC ([A-Z])\b", re.MULTILINE | re.IGNORECASE)
@@ -1932,6 +1937,18 @@ def _kiem_phu_phieu_in(van: str, dong: List[Dict[str, str]], phu_luc: str = "PH�
             f"{', '.join(thieu[:6])}{' …' if len(thieu) > 6 else ''}) — thêm dòng kèm nguồn gốc và lý do có số mục"]
 
 
+def _so_muc_trich_de_cuong(o: str) -> List[str]:
+    """Mọi số mục đề cương được trích trong ô: «đề cương nộp Hội đồng mục 2.5.2 và 2.6.5» ⇒ [2.5.2, 2.6.5].
+
+    Chỉ lấy trong mệnh đề có chữ «đề cương» (để «SAP §5» không bị coi là trích đề cương) và chỉ số nhiều cấp.
+    """
+    ra: List[str] = []
+    for doan in _DOAN_DE_CUONG_RE.findall(o):
+        for chuoi in _TRICH_DE_CUONG_RE.findall(doan):
+            ra += re.findall(r"\d+(?:\.\d+)+", chuoi)
+    return ra
+
+
 def _kiem_noi_dung_truy_xuat(out_dir: Path, study: str, dong: List[Dict[str, str]]) -> List[str]:
     """Bảng truy xuất câu hỏi phải ĐỦ NỘI DUNG CÓ NGUỒN trước khi G1 được khoá — THÊM 29/11/2026.
 
@@ -1973,7 +1990,7 @@ def _kiem_noi_dung_truy_xuat(out_dir: Path, study: str, dong: List[Dict[str, str
         for d in dong:
             for cot, _ten in COT_TRUY_XUAT_CO_NGUON:
                 o = d.get(cot) or ""
-                loi_thoi += [f"{d['muc']}: §{so}" for so in _TRICH_DE_CUONG_RE.findall(o) if so not in muc_co]
+                loi_thoi += [f"{d['muc']}: §{so}" for so in _so_muc_trich_de_cuong(o) if so not in muc_co]
                 if "đề cương" in o.lower():
                     loi_thoi += [f"{d['muc']}: Phụ lục {pl.upper()}" for pl in _TRICH_PHU_LUC_RE.findall(o)
                                  if pl.upper() not in phu_luc_co]
