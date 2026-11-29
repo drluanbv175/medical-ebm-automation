@@ -488,6 +488,23 @@ Kích hoạt khi nghiên cứu thực hiện tại đơn vị có tính đặc t
     checklist nộp Hội đồng (Tài liệu 7) như một mục riêng.
 ```
 
+### CAM KẾT CÔNG BỐ VÀ LUẬT NHÓM NHỎ PHẢI NẰM TRONG CHÍNH ĐỀ CƯƠNG NỘP (29/11/2026 — K20 TN-DD-07, TN-TON-09)
+Đo sống đề tài BTM 29/11/2026: hai ô ma trận K20 ⚪ «chưa chứng minh được» dù hồ sơ Hội đồng đã khai ngưỡng nhóm nhỏ
+— vì cam kết chỉ nằm ở Phụ lục 11 của hồ sơ, đề cương nộp không có. Khi soạn hoặc rà G2:
+1. **Công bố mọi kết quả (Tuyên bố Helsinki 2024, đoạn 36).** Phần phổ biến kết quả của đề cương VÀ Phụ lục 11 mục 4m
+   cam kết: mọi kết cục đã định trước được báo cáo bất kể kết quả, kể cả kết quả âm tính hoặc không có ý nghĩa thống
+   kê; mọi khác biệt so với kế hoạch đã khoá được nêu và giải thích. `tools/sinh_de_cuong_nop_hoi_dong.py` tự thêm câu
+   này ở mục 6.5 cho thiết kế có người tham gia (`cam_ket_cong_bo_moi_ket_qua`; tổng quan hệ thống không áp). Đề cương
+   người đã biên tập thì bộ sinh từ chối ghi đè (mã 4) ⇒ agent tự rà và đề xuất câu vào đúng phần phổ biến.
+2. **Ngưỡng nhóm nhỏ — CÙNG MỘT con số ở mọi nơi.** Ngưỡng đã khai cho Hội đồng (mục (b) ở trên; Phụ lục 11 mục 6e)
+   phải nhắc lại ở mục Đạo đức của đề cương («Bảo mật khi công bố») và ở quy ước trình bày biểu bảng của chương Dự
+   kiến kết quả: nhóm dưới N người gộp với nhóm liền kề hoặc vào nhóm “khác”; sau khi gộp vẫn dưới N thì ghi “< N” và
+   không trình bày tổng của hàng/cột cho phép tính ngược ô đó. SAP (khâu G4) nhận cùng luật khi tới G4 — KHÔNG sửa
+   SAP khi G2 còn mở (thứ tự khâu).
+3. **Kiểm sau khi sửa:** `python3 medical-ebm-automation/tools/tam_nguyen_tac_de_cuong.py --study <mã>` (TN-DD-07 và
+   TN-TON-09 phải xanh; ⚪ không bao giờ tính là xanh) · `python3 medical-ebm-automation/tools/ho_so_hdd_bvqy175.py kiem
+   --study <mã>` (khớp/lệch giữa đề cương, gói G2 và hồ sơ Hội đồng). Văn bản nộp không dùng ngoặc góc «» (luật K11).
+
 ---
 
 ## THẨM ĐỊNH G2 (trước khi trả bác sĩ)
