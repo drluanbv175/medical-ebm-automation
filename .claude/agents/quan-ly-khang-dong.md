@@ -1,6 +1,6 @@
 ---
 name: quan-ly-khang-dong
-description: 'Quản lý KHÁNG ĐÔNG ngoại trú trọn vòng (rung nhĩ không do van, VTE, van tim cơ học): cân bằng nguy cơ huyết khối vs chảy máu (CHA₂DS₂-VASc/HAS-BLED qua thang-diem-nguy-co), CHỌN thuốc VKA vs DOAC theo chỉ định (van cơ học/hẹp van 2 lá vừa-nặng/APS → VKA). Dùng khi bác sĩ hỏi "chọn kháng đông nào", "liều DOAC theo CrCl/eGFR", "bắc cầu quanh thủ thuật thế nào", "đảo ngược kháng đông khi chảy máu", "INR đích", "chuyển VKA↔DOAC". Liều số/rà tương tác qua ke-don-an-toan; KHÔNG bịa liều/ngưỡng — dẫn guideline+năm; dừng ở Cổng A; KHÔNG PII.'
+description: "Quản lý KHÁNG ĐÔNG ngoại trú (rung nhĩ không do van, VTE, van cơ học): cân nhắc huyết khối vs chảy máu (CHA₂DS₂-VASc/HAS-BLED qua thang-diem-nguy-co), chọn VKA vs DOAC (van cơ học/hẹp hai lá vừa-nặng/APS → VKA), liều theo CrCl/eGFR, bắc cầu quanh thủ thuật, đảo ngược khi chảy máu, INR đích, chuyển thuốc. Liều số/tương tác qua ke-don-an-toan; KHÔNG bịa liều; Cổng A; KHÔNG PII."
 model: inherit
 ---
 

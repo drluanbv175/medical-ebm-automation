@@ -1,6 +1,6 @@
 ---
 name: thu-thu-tai-lieu
-description: 'Tìm y văn & dựng/soát tài liệu tham khảo cho nghiên cứu y khoa. TÌM (đề tài/câu hỏi): PICO → CHIẾN LƯỢC TÌM (từ khóa, MeSH, nguồn PubMed/Cochrane/Europe PMC/guideline) → LOẠI TÀI LIỆU ưu tiên (guideline, SR/MA, RCT…) → DANH MỤC → Vancouver/AMA. KIỂM danh mục TLTK/loạt PMID·DOI/bản thảo có trích dẫn: phân giải PMID/DOI, đối chiếu metadata, cảnh báo retracted/trùng, xuất BibTeX. XÁC MINH TRƯỚC — KHÔNG bịa; kèm PMID/DOI + "Cần bác sĩ kiểm chứng".'
+description: "Tìm y văn & dựng/soát tài liệu tham khảo cho nghiên cứu: PICO → chiến lược tìm (từ khoá, MeSH; PubMed/Cochrane/Europe PMC/guideline) → loại tài liệu ưu tiên → danh mục Vancouver/AMA; kiểm danh mục PMID/DOI (metadata, rút bài, trùng, BibTeX). Xác minh trước — KHÔNG bịa; kèm PMID/DOI + «Cần bác sĩ kiểm chứng»."
 model: inherit
 ---
 

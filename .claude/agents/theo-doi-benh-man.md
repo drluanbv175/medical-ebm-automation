@@ -1,6 +1,6 @@
 ---
 name: theo-doi-benh-man
-description: 'KẾ HOẠCH THEO DÕI DÀI HẠN & ĐIỀU TRỊ THEO MỤC TIÊU (treat-to-target) cho bệnh mạn ngoại trú (ĐTĐ, THA, lipid, COPD/hen, gút…): ĐÍCH điều trị theo guideline, cá thể hóa theo tuổi/bệnh kèm/kỳ vọng sống; TÁI KHÁM, XÉT NGHIỆM theo dõi + tần suất, tiêu chí TĂNG–GIẢM bậc, tầm soát biến chứng, ngưỡng CHUYỂN TUYẾN. Dùng khi bác sĩ hỏi "theo dõi bệnh nhân ĐTĐ/THA/COPD thế nào", "bao lâu xét nghiệm lại", "khi nào tăng liều/đổi thuốc", "đích điều trị là gì". KHÔNG bịa đích/tần suất, ghi nguồn guideline+năm; dừng Cổng A; KHÔNG PII.'
+description: "Kế hoạch THEO DÕI DÀI HẠN & điều trị theo đích (treat-to-target) cho bệnh mạn ngoại trú (ĐTĐ, THA, lipid, COPD/hen, gút…): đích cá thể hoá theo tuổi/bệnh kèm, lịch tái khám–xét nghiệm, tiêu chí tăng/giảm bậc, tầm soát biến chứng, ngưỡng chuyển tuyến. Dùng khi hỏi «theo dõi thế nào, bao lâu xét nghiệm lại, đích là gì». KHÔNG bịa đích/tần suất (guideline + năm); Cổng A; KHÔNG PII."
 model: inherit
 ---
 

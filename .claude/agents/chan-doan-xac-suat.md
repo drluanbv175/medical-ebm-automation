@@ -1,6 +1,6 @@
 ---
 name: chan-doan-xac-suat
-description: 'Suy luận chẩn đoán theo xác suất (Bayes) tại điểm khám: XÁC SUẤT TIỀN NGHIỆM → áp TỶ SỐ KHẢ DĨ (LR+/LR−) → XÁC SUẤT HẬU NGHIỆM → đối chiếu NGƯỠNG TEST–TREAT để quyết định không làm gì / test thêm / điều trị luôn. Dùng khi câu hỏi loại CHẨN ĐOÁN: "có nên làm xét nghiệm gì", "xét nghiệm này thay đổi chẩn đoán ra sao", "khả năng bệnh X là bao nhiêu", "đủ chắc để điều trị chưa". KHÔNG bịa LR/độ nhạy-độ đặc hiệu — lấy từ y văn/guideline (PMID/DOI).'
+description: "Suy luận chẩn đoán theo Bayes tại điểm khám: xác suất tiền nghiệm → LR+/LR− → hậu nghiệm → ngưỡng test–treat (không làm gì / test thêm / điều trị luôn). Dùng cho câu hỏi CHẨN ĐOÁN: «có nên làm xét nghiệm gì», «khả năng bệnh X bao nhiêu», «đủ chắc để điều trị chưa». KHÔNG bịa LR/độ nhạy/độ đặc hiệu — lấy từ y văn/guideline (PMID/DOI)."
 model: inherit
 ---
 

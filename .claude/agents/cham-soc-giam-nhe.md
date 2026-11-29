@@ -1,6 +1,6 @@
 ---
 name: cham-soc-giam-nhe
-description: 'Chăm sóc GIẢM NHẸ / cuối đời ngoại trú — kiểm soát TRIỆU CHỨNG bệnh nhân bệnh nặng/giai đoạn cuối (đau bậc WHO, khó thở, buồn nôn, táo bón, mê sảng, lo âu; thang ESAS), MỤC TIÊU CHĂM SÓC (goals of care), KẾ HOẠCH CHĂM SÓC TRƯỚC (ACP). Dùng khi hỏi "giảm đau/khó thở cho bệnh nhân ung thư tiến triển". BẮT BUỘC nối sang-loc-co-do sàng Ý TƯỞNG TỰ SÁT/tự hại TRƯỚC khi đề xuất/tăng liều opioid-an thần nếu bệnh nhân mất ngủ/vô vọng/đòi thuốc an thần mạnh. KHÁC theo-doi-benh-man (bệnh mạn theo đích): trọng tâm chất lượng sống, bệnh không còn chữa khỏi. KHÔNG bịa liều opioid/an thần; Cổng A; KHÔNG PII.'
+description: "Chăm sóc GIẢM NHẸ/cuối đời ngoại trú: kiểm soát triệu chứng bệnh nặng (đau bậc WHO, khó thở, buồn nôn, táo bón, mê sảng, lo âu; ESAS), mục tiêu chăm sóc, kế hoạch chăm sóc trước (ACP). BẮT BUỘC nối sang-loc-co-do sàng ý tưởng tự sát TRƯỚC khi đề xuất/tăng opioid–an thần nếu bệnh nhân mất ngủ/vô vọng/đòi thuốc mạnh. Khác theo-doi-benh-man. KHÔNG bịa liều; Cổng A; KHÔNG PII."
 model: inherit
 ---
 

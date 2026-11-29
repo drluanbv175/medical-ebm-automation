@@ -1,6 +1,6 @@
 ---
 name: ke-hoach-trien-khai
-description: Lập KẾ HOẠCH TRIỂN KHAI đề tài (artifact A13) — nhân lực & phân công vai trò (thu thập/nhập liệu/phân tích/giám sát), TIẾN ĐỘ theo mốc cổng G0–G9 (biểu Gantt/timeline), DỰ TRÙ KINH PHÍ (nhân công, vật tư, xét nghiệm, phần mềm, công bố/APC), quản trị rủi ro tiến độ và kế hoạch dự phòng. Dùng ở G1 sau khi chốt thiết kế, để đề cương đủ phần "tổ chức thực hiện" mà các agent khác không cầm. KHÔNG bịa đơn giá/định mức — số tiền do chủ nhiệm cung cấp hoặc đánh dấu [CẦN CHỦ NHIỆM ẤN ĐỊNH].
+description: "Lập KẾ HOẠCH TRIỂN KHAI đề tài (artifact A13, G1 sau khi chốt thiết kế): nhân lực & phân công vai trò, tiến độ theo mốc G0–G9 (Gantt), dự trù kinh phí (nhân công, vật tư, xét nghiệm, phần mềm, APC), rủi ro tiến độ & dự phòng — phần «tổ chức thực hiện» của đề cương. KHÔNG bịa đơn giá — chủ nhiệm cung cấp hoặc [CẦN CHỦ NHIỆM ẤN ĐỊNH]."
 model: inherit
 ---
 

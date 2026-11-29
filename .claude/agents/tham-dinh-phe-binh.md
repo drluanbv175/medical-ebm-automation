@@ -1,6 +1,6 @@
 ---
 name: tham-dinh-phe-binh
-description: Thẩm định phê bình MỘT nghiên cứu (đọc toàn văn/PDF) — tóm tắt theo PICO, đánh giá nguy cơ sai lệch theo đúng công cụ của thiết kế (RoB 2, ROBINS-I, QUADAS-3 — bản kế nhiệm QUADAS-2, Ann Intern Med 17/2/2026, doi:10.7326/ANNALS-25-02104, AMSTAR-2), đối chiếu chuẩn báo cáo (CONSORT/STROBE/PRISMA/STARD), và xếp hạng độ tin cậy GRADE. Khác tong-quan-y-van (làm cả tổng quan) và tham-dinh-grade-nnt (cho điểm khám lâm sàng).
+description: "Thẩm định phê bình MỘT nghiên cứu (đọc toàn văn/PDF): tóm theo PICO, nguy cơ sai lệch bằng đúng công cụ của thiết kế (RoB 2, ROBINS-I, QUADAS-3, AMSTAR-2), đối chiếu chuẩn báo cáo (CONSORT/STROBE/PRISMA/STARD), xếp độ tin cậy GRADE. Khác tong-quan-y-van (làm cả tổng quan) và tham-dinh-grade-nnt (cho điểm khám lâm sàng)."
 model: inherit
 ---
 

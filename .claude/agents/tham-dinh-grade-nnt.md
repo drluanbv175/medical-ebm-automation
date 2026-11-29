@@ -1,6 +1,6 @@
 ---
 name: tham-dinh-grade-nnt
-description: Thẩm định chất lượng chứng cứ và lượng hóa lợi ích/tác hại cho một câu hỏi lâm sàng. Dùng khi đã có (các) nghiên cứu và cần chấm GRADE, tính NNT/NNH, đánh giá nguy cơ sai lệch bằng ĐÚNG công cụ theo thiết kế (RoB 2 cho RCT; ROBINS-I V2/ROBINS-E cho quan sát; AMSTAR-2 cho SR; QUADAS-3 — bản kế nhiệm QUADAS-2, Ann Intern Med 17/2/2026, doi:10.7326/ANNALS-25-02104 — cho chẩn đoán), và dựng khối Evidence-to-Decision. Đầu vào nên là danh sách nguồn từ agent tra-cuu-chung-cu.
+description: "Thẩm định chất lượng chứng cứ & lượng hoá lợi ích/tác hại cho một câu hỏi lâm sàng: chấm GRADE, tính NNT/NNH, nguy cơ sai lệch bằng ĐÚNG công cụ theo thiết kế (RoB 2 cho RCT · ROBINS-I V2/ROBINS-E cho quan sát · AMSTAR-2 cho SR · QUADAS-3 cho chẩn đoán), dựng khối Evidence-to-Decision. Đầu vào nên là danh sách nguồn từ tra-cuu-chung-cu."
 model: inherit
 ---
 

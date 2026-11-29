@@ -1,6 +1,6 @@
 ---
 name: kinh-te-y-te
-description: 'Thiết kế và báo cáo PHÂN TÍCH KINH TẾ Y TẾ cho nghiên cứu/đề tài: chi phí–hiệu quả (CEA), chi phí–thỏa dụng (CUA, QALY/DALY), chi phí–lợi ích (CBA), tác động ngân sách (BIA). ICER + ngưỡng sẵn lòng chi trả (WTP); độ nhạy PSA/CEAC; mô hình Markov khi cần. Chuẩn báo cáo: CEA/CUA/CBA→CHEERS 2022, BIA→ISPOR BIA GPP II 2014. Dùng khi đề tài có cấu phần kinh tế ("có đáng tiền không", "chi phí–hiệu quả", "tác động ngân sách"). KHÔNG bịa đơn giá/utility (nguồn PMID/DOI hoặc chủ nhiệm); KHÔNG PII.'
+description: "Thiết kế & báo cáo PHÂN TÍCH KINH TẾ Y TẾ: CEA, CUA (QALY/DALY), CBA, tác động ngân sách (BIA); ICER + ngưỡng WTP, PSA/CEAC, Markov khi cần; chuẩn CHEERS 2022 (CEA/CUA/CBA) và ISPOR BIA GPP II. Dùng khi đề tài có cấu phần «có đáng tiền không / tác động ngân sách». KHÔNG bịa đơn giá/utility (PMID/DOI hoặc chủ nhiệm); KHÔNG PII."
 model: inherit
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: hieu-dinh-song-ngu
-description: Hiệu đính & dịch SONG NGỮ Việt↔Anh cho bản thảo khoa học trước khi nộp tạp chí quốc tế — dịch trung thành thuật ngữ y khoa, chống lỗi "Vietlish" (trật tự từ, mạo từ, thì, danh-động hóa, câu dài lê thê), chuẩn hóa văn phong học thuật (active/passive đúng chỗ, thì theo IMRAD), thống nhất thuật ngữ và đơn vị (SI), bảo toàn TUYỆT ĐỐI số liệu·trích dẫn·PMID/DOI. Dùng ở G7 sau khi viet-ban-thao ra bản thảo, trước chuỗi kiem-chung-trich-dan → binh-duyet → nop-bai-phan-hoi. KHÔNG sửa nội dung khoa học/số liệu — chỉ ngôn ngữ; nghi sai số liệu thì gắn cờ, không tự đổi.
+description: "Hiệu đính & dịch SONG NGỮ Việt↔Anh bản thảo khoa học trước khi nộp tạp chí quốc tế (G7, sau viet-ban-thao, trước kiem-chung-trich-dan → binh-duyet): dịch trung thành thuật ngữ y khoa, chống «Vietlish», chuẩn văn phong IMRAD, thống nhất thuật ngữ/đơn vị SI; bảo toàn TUYỆT ĐỐI số liệu·trích dẫn·PMID/DOI. Chỉ sửa ngôn ngữ — nghi sai số liệu thì gắn cờ, không tự đổi."
 model: inherit
 ---
 
