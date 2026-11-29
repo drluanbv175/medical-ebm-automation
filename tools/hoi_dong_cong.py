@@ -1840,9 +1840,13 @@ def _kiem_phu_form_phieu(out_dir: Path, study: str, muc_cvi: set, ma_truy_xuat: 
     thieu = [x for x in pcc.truong_can_truy_xuat(truong, form) if x.lower() not in ma_truy_xuat]
     if not thieu:
         return []
+    # 29/11/2026: lệnh gợi ý phải ĐỦ để chạy — thiếu `--nguyen-van` thì dòng mới không có nguyên văn câu hỏi trên phiếu
+    # in (Phụ lục C); thiếu `--tu-dien`/`--thu-muc` thì lệnh không chạy được (đo trên C1a, G1-T4).
+    goc = f"exports/{study}"
     return [f"bang_truy_xuat_cau_hoi.csv: chưa phủ {len(thieu)} câu của form «{form}» trong từ điển REDCap "
             f"({', '.join(thieu[:6])}{' …' if len(thieu) > 6 else ''}) — sinh lại bằng `pha_phat_trien_cong_cu.py "
-            f"truy-xuat --muc-tu-cvi --them-form {form} --tron`"]
+            f"truy-xuat --muc-tu-cvi --them-form {form} --nguyen-van {goc}/DE_CUONG_NOP_HOI_DONG_{study}.md --tron "
+            f"--tu-dien {goc}/G5_REDCap_dictionary_{study}.csv --thu-muc {goc}/pha_cong_cu`"]
 
 
 # Dòng của đề cương lõi G1 (PHẦN 0 của A2) mà một nhiệm vụ chuyên biệt phải soạn — nhãn chép ĐÚNG khuôn

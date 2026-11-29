@@ -196,6 +196,10 @@ def test_kiem_may_bang_truy_xuat_chua_muc_cvi_va_phu_form(tmp_path):
     PCC.sinh_truy_xuat(["A1", "A2", "kyvong"], out / "G5_REDCap_dictionary_S.csv", thu)
     loi = HD._kiem_pha_cong_cu(out, "S")
     assert len(loi) == 1 and "chưa phủ 2 câu của form «phieu»" in loi[0] and "nghe, ykien" in loi[0], loi
+    # 29/11/2026: lệnh gợi ý chạy được ngay và kèm nguyên văn phiếu (Phụ lục C) — thiếu ⇒ dòng mới trống nguyên văn
+    for doi_so in ("--them-form phieu", "--nguyen-van exports/S/DE_CUONG_NOP_HOI_DONG_S.md", "--tron",
+                   "--tu-dien exports/S/G5_REDCap_dictionary_S.csv", "--thu-muc exports/S/pha_cong_cu"):
+        assert doi_so in loi[0], (doi_so, loi[0])
     PCC.sinh_truy_xuat(["A1", "A2", "kyvong"], out / "G5_REDCap_dictionary_S.csv", thu, them_form="phieu", tron=True)
     assert HD._kiem_pha_cong_cu(out, "S") == [], "bảng truy xuất CHỨA mục CVI và phủ form ⇒ sạch"
     (out / "G5_REDCap_dictionary_S.csv").unlink()
