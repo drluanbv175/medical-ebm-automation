@@ -575,6 +575,61 @@ def test_k3_tong_quan_he_thong_khong_doi_phieu_dong_y(tmp_path):
     assert any("phiếu đồng ý" in x for x in KDN.kiem(d, MA))
 
 
+# ─────────────────────────────────────────── 29/11/2026: cam kết công bố mọi kết quả (Helsinki 2024 §36, K20 TN-DD-07)
+def _trang_thai_k20(d: Path, ma_do: str) -> str:
+    import tam_nguyen_tac_de_cuong as TN  # noqa: PLC0415
+
+    gap: list = []
+
+    def duyet(o):
+        if isinstance(o, dict):
+            if o.get("ma") == ma_do and "trang_thai" in o:
+                gap.append(o["trang_thai"])
+            for v in o.values():
+                duyet(v)
+        elif isinstance(o, list):
+            for v in o:
+                duyet(v)
+
+    duyet(TN.tinh(d, MA))
+    assert gap, f"K20 không đo {ma_do}"
+    return gap[0]
+
+
+@pytest.mark.parametrize("thiet_ke", ["rct", "cross_sectional"])
+def test_de_cuong_mang_cam_ket_cong_bo_moi_ket_qua(tmp_path, thiet_ke):
+    """Đề tài có người tham gia: mục 6.5 mang ĐÚNG MỘT câu cam kết; K20 TN-DD-07 đo thật ra xanh (BTM từng ⚪)."""
+    d = _de_tai(tmp_path, thiet_ke)
+    assert SDC.sinh(d, MA, ghi=True)["ma"] == 0
+    van = (d / f"DE_CUONG_NOP_HOI_DONG_{MA}.md").read_text(encoding="utf-8")
+    assert van.count(SDC.CAM_KET_CONG_BO) == 1
+    assert _trang_thai_k20(d, "TN-DD-07") == "xanh"
+
+
+def test_de_cuong_tong_quan_he_thong_khong_chep_cam_ket(tmp_path):
+    d = _de_tai(tmp_path, "sr_ma")
+    assert SDC.sinh(d, MA, ghi=True)["ma"] == 0
+    van = (d / f"DE_CUONG_NOP_HOI_DONG_{MA}.md").read_text(encoding="utf-8")
+    assert SDC.CAM_KET_CONG_BO not in van and SDC.CAM_KET_CONG_BO_DINH_TINH not in van
+
+
+def test_cam_ket_cong_bo_theo_thiet_ke_va_khong_chep_trung():
+    from types import SimpleNamespace  # noqa: PLC0415
+
+    import tam_nguyen_tac_de_cuong as TN  # noqa: PLC0415
+
+    rct, dinh_tinh = SimpleNamespace(thiet_ke="rct"), SimpleNamespace(thiet_ke="qualitative")
+    assert SDC.cam_ket_cong_bo_moi_ket_qua(rct, ["- Báo cáo tại đơn vị."]) == [f"- {SDC.CAM_KET_CONG_BO}"]
+    assert SDC.cam_ket_cong_bo_moi_ket_qua(dinh_tinh, []) == [f"- {SDC.CAM_KET_CONG_BO_DINH_TINH}"]
+    assert SDC.cam_ket_cong_bo_moi_ket_qua(SimpleNamespace(thiet_ke="sr_ma"), []) == []
+    # Nguồn đã tự cam kết ⇒ không chép trùng.
+    assert SDC.cam_ket_cong_bo_moi_ket_qua(rct, ["- Kết quả được công bố bất kể kết quả."]) == []
+    # Cả hai câu mặc định đều khớp ĐÚNG luật đo của K20 (một luật duy nhất).
+    for cau in (SDC.CAM_KET_CONG_BO, SDC.CAM_KET_CONG_BO_DINH_TINH):
+        assert TN._CONG_BO_MOI_KET_QUA_RE.search(cau), cau
+        assert "«" not in cau and "»" not in cau  # K11: văn bản nộp không dùng ngoặc kép góc
+
+
 # ───────────────────────────────────────────────────────────────────────────────────────────── G2 tự điền từ G1
 def _meta_g1(**g1):
     return {"gate_params": {"G1": {"intervention_or_exposure": "Tin nhắn SMS mỗi ngày trong 6 tháng",
