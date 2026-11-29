@@ -376,6 +376,30 @@
    "cu": "    goc = {**tt, \"pls_sem\": {k: v for k, v in p.items() if k != \"trinh_bay_md\"}}",
    "moi": "    goc = tt",
    "test": "tests/test_pls_sem_20261123.py::test_g7_tu_kiem_bang_pls_voi_gia_tri_tinh_bat_so_sai"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-NHAN-CAN",
+   "chot": "ô nguồn gốc/lý do của bảng truy xuất còn nhãn [CẦN…] là việc của hệ (G1 chưa đạt)",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if d.get(\"muc\") and (\"[CẦN\" in (d.get(cot) or \"\") or not (d.get(cot) or \"\").strip())]",
+   "moi": "if d.get(\"muc\") and not (d.get(cot) or \"\").strip()]",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_nhan_can_va_o_trong_la_viec_cua_he"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-NGUYEN-VAN",
+   "chot": "mục thiếu nguyên văn câu trên phiếu in khi bảng đã dùng cột nguyên văn",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if thieu_nv:",
+   "moi": "if False and thieu_nv:",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_thieu_nguyen_van_khi_bang_da_dung_cot_nguyen_van"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-TRICH-LOI-THOI",
+   "chot": "trích mục/phụ lục đề cương không còn trong đề cương nộp hiện hành",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if so not in muc_co]",
+   "moi": "if False]",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_trich_muc_va_phu_luc_khong_con_trong_de_cuong_la_loi_thoi"
   }
  ]
 }

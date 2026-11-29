@@ -26,6 +26,8 @@ for _p in (str(ROOT / "tools"), str(ROOT)):
 import hoi_dong_cong as HD  # noqa: E402
 import pha_phat_trien_cong_cu as PCC  # noqa: E402
 
+from tests.truy_xuat_test_helpers import dien_nguon_truy_xuat  # noqa: E402
+
 TU_DIEN = (
     "Variable / Field Name,Form Name,Section Header,Field Type,Field Label,Field Note,Field Annotation\n"
     "record_id,phieu,Hành chính,text,Mã số phiếu,,\n"
@@ -194,6 +196,7 @@ def test_kiem_may_bang_truy_xuat_chua_muc_cvi_va_phu_form(tmp_path):
     out = tmp_path / "S"
     thu = _bo(out)
     PCC.sinh_truy_xuat(["A1", "A2", "kyvong"], out / "G5_REDCap_dictionary_S.csv", thu)
+    dien_nguon_truy_xuat(thu)  # 29/11/2026: các mục đã có được hệ soạn nguồn ⇒ lỗi DUY NHẤT còn lại là phủ form
     loi = HD._kiem_pha_cong_cu(out, "S")
     assert len(loi) == 1 and "chưa phủ 2 câu của form «phieu»" in loi[0] and "nghe, ykien" in loi[0], loi
     # 29/11/2026: lệnh gợi ý chạy được ngay và kèm nguyên văn phiếu (Phụ lục C) — thiếu ⇒ dòng mới trống nguyên văn
@@ -201,7 +204,12 @@ def test_kiem_may_bang_truy_xuat_chua_muc_cvi_va_phu_form(tmp_path):
                    "--tu-dien exports/S/G5_REDCap_dictionary_S.csv", "--thu-muc exports/S/pha_cong_cu"):
         assert doi_so in loi[0], (doi_so, loi[0])
     PCC.sinh_truy_xuat(["A1", "A2", "kyvong"], out / "G5_REDCap_dictionary_S.csv", thu, them_form="phieu", tron=True)
-    assert HD._kiem_pha_cong_cu(out, "S") == [], "bảng truy xuất CHỨA mục CVI và phủ form ⇒ sạch"
+    # 29/11/2026: phủ đủ form nhưng ô nguồn gốc/lý do còn nhãn [CẦN…] ⇒ chưa xong (việc của hệ)
+    loi2 = HD._kiem_pha_cong_cu(out, "S")
+    assert any("2 ô nguồn gốc còn nhãn [CẦN…]" in x and "(nghe, ykien)" in x for x in loi2), loi2
+    assert any("2 ô lý do đưa vào còn nhãn [CẦN…]" in x for x in loi2), loi2
+    dien_nguon_truy_xuat(thu)
+    assert HD._kiem_pha_cong_cu(out, "S") == [], "bảng truy xuất CHỨA mục CVI, phủ form, đủ nguồn ⇒ sạch"
     (out / "G5_REDCap_dictionary_S.csv").unlink()
     assert HD._kiem_pha_cong_cu(out, "S") == [], "chưa có từ điển ⇒ không kiểm phần phủ form"
 

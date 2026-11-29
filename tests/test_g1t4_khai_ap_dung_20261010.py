@@ -25,6 +25,8 @@ import hoi_dong_cong as HD  # noqa: E402
 import pha_phat_trien_cong_cu as PCC  # noqa: E402
 import skill_standards as SK  # noqa: E402
 
+from tests.truy_xuat_test_helpers import dien_nguon_truy_xuat  # noqa: E402
+
 STUDY = "G1T4-THU"
 LY_DO = "đề tài tự xây bộ câu hỏi hài lòng, đề cương mục 4.5.1 có pha I-CVI"
 
@@ -47,6 +49,7 @@ def _pha(out: Path, so_cg: int = 3, diem: dict | None = None) -> Path:
     PCC.sinh_bo_sung(so_cg, thu)
     (out / "_tu_dien.csv").write_text(_TU_DIEN, encoding="utf-8", newline="\n")
     PCC.sinh_truy_xuat(["A1", "A2", "B1"], out / "_tu_dien.csv", thu)
+    dien_nguon_truy_xuat(thu)  # 29/11/2026: bộ «hợp lệ» = hệ đã soạn nguồn cho mọi ô (kiểm máy G1-T4 mới)
     if diem:
         p = thu / "phieu_cvi.csv"
         dong = p.read_text(encoding="utf-8").splitlines()

@@ -1753,7 +1753,9 @@ def _kiem_pha_cong_cu(out_dir: Path, study: str) -> List[str]:
     THÊM 17/10/2026 (soát G1-T4 của C1a): ba biểu mẫu đề cương cam kết — hội đồng chuyên gia (thành phần + 2 câu hỏi
     mở về tính bao phủ, đúng các chuyên gia của phiếu CVI), phỏng vấn nhận thức theo người (thời gian điền phiếu),
     bảng truy xuất nguồn gốc câu hỏi (đúng các mục của phiếu CVI, có nội dung câu). Thành phần lệch đề cương hay ô
-    nguồn gốc chưa điền là việc của chủ nhiệm — chỉ CẤU TRÚC được tính cho agent.
+    nguồn gốc chưa điền là việc của chủ nhiệm — chỉ CẤU TRÚC được tính cho agent. ⇒ SỬA 29/11/2026: phần «ô nguồn
+    gốc chưa điền» KHÔNG còn là việc của chủ nhiệm — nội dung có nguồn của bảng truy xuất do hệ soạn và kiểm
+    (`_kiem_noi_dung_truy_xuat`, phân vai bác sĩ 22/11/2026).
 
     SỬA 29/10/2026 (tranh biện hội đồng G1 C1a, G1-TB-20261028T204958-b2aab6a1, bài học hệ thống): luật «bảng truy xuất
     BẰNG tập mục của phiếu CVI» làm hai việc sửa hợp lệ kéo ngược nhau — tách phạm vi S-CVI và phủ mọi câu của phiếu —
@@ -1815,6 +1817,64 @@ def _kiem_pha_cong_cu(out_dir: Path, study: str) -> List[str]:
             if rong:
                 ra.append(f"{ten}: {len(rong)} mục thiếu nội dung câu")
             ra += _kiem_phu_form_phieu(Path(out_dir), study, muc_cvi, ma, PCC)
+            ra += _kiem_noi_dung_truy_xuat(Path(out_dir), study, dong)
+    return ra
+
+
+#: Cột của bảng truy xuất phải có nội dung có nguồn (không nhãn chờ, không trống) trước khi G1 được khoá.
+COT_TRUY_XUAT_CO_NGUON = (("nguon_goc", "nguồn gốc"), ("ly_do_dua_vao", "lý do đưa vào"))
+_TRICH_DE_CUONG_RE = re.compile(r"đề cương[^;()]*?(?:§\s*|mục\s+)(\d+(?:\.\d+)+)", re.IGNORECASE)
+_TRICH_PHU_LUC_RE = re.compile(r"Phụ lục ([A-Z])\b", re.IGNORECASE)
+_MUC_DE_CUONG_RE = re.compile(r"^#+\s+(\d+(?:\.\d+)*)\.?\s", re.MULTILINE)
+_PHU_LUC_DE_CUONG_RE = re.compile(r"^#+\s+PHỤ LỤC ([A-Z])\b", re.MULTILINE | re.IGNORECASE)
+
+
+def _kiem_noi_dung_truy_xuat(out_dir: Path, study: str, dong: List[Dict[str, str]]) -> List[str]:
+    """Bảng truy xuất câu hỏi phải ĐỦ NỘI DUNG CÓ NGUỒN trước khi G1 được khoá — THÊM 29/11/2026.
+
+    Đo trên C1a (29/11/2026): 55/60 ô nguồn gốc và 47/60 ô lý do còn «[CẦN CHỦ NHIỆM…]», nhiều ô trích «đề cương §4.5.1»
+    trong khi đề cương hiện hành không còn mục đó, mà G1 vẫn báo «đạt chuẩn» — vì luật 17/10/2026 coi ô nguồn gốc chưa
+    điền là việc của chủ nhiệm và chỉ kiểm CẤU TRÚC. Theo phân vai bác sĩ chốt 22/11/2026 (bác sĩ chỉ chốt đề tài, mục
+    tiêu, số liệu thật; hệ làm phần còn lại đúng chuẩn) và nguyên tắc 29/11/2026 (bước chỉ khoá khi đạt chuẩn xác định
+    trước), ba lỗi sau là việc của HỆ, G1 chưa đạt cho tới khi hết:
+    ① ô nguồn gốc/lý do còn nhãn «[CẦN…]» hoặc trống — hệ soạn từ văn bản đã chốt (đề cương nộp, SAP, văn bản gốc được
+      trích) kèm số mục; nguồn không có trong văn bản thì tra văn bản gốc, không đoán;
+    ② mục thiếu nguyên văn câu trên phiếu in — khi bảng đã dùng cột nguyên văn (`truy-xuat --nguyen-van`);
+    ③ ô trích một mục/phụ lục của đề cương nộp mà đề cương hiện hành KHÔNG có (trích dẫn lỗi thời ⇒ mất truy nguyên)."""
+    ra: List[str] = []
+
+    def _ds(ma: List[str]) -> str:
+        return f"{', '.join(ma[:6])}{' …' if len(ma) > 6 else ''}"
+
+    for cot, ten_vi in COT_TRUY_XUAT_CO_NGUON:
+        cho = [d["muc"] for d in dong
+               if d.get("muc") and ("[CẦN" in (d.get(cot) or "") or not (d.get(cot) or "").strip())]
+        if cho:
+            ra.append(f"bang_truy_xuat_cau_hoi.csv: {len(cho)} ô {ten_vi} còn nhãn [CẦN…] hoặc trống ({_ds(cho)}) "
+                      f"— soạn từ văn bản đã chốt (đề cương nộp, SAP, văn bản gốc được trích) kèm số mục; không đoán")
+    if dong and "nguyen_van_phieu" in dong[0] and any((d.get("nguyen_van_phieu") or "").strip() for d in dong):
+        thieu_nv = [d["muc"] for d in dong if d.get("muc") and not (d.get("nguyen_van_phieu") or "").strip()]
+        if thieu_nv:
+            ra.append(f"bang_truy_xuat_cau_hoi.csv: {len(thieu_nv)} mục thiếu nguyên văn câu trên phiếu in "
+                      f"({_ds(thieu_nv)}) — sinh lại với "
+                      f"`--nguyen-van exports/{study}/DE_CUONG_NOP_HOI_DONG_{study}.md`")
+    de_cuong = out_dir / f"DE_CUONG_NOP_HOI_DONG_{study}.md"
+    if de_cuong.is_file():
+        van = de_cuong.read_text(encoding="utf-8")
+        muc_co = set(_MUC_DE_CUONG_RE.findall(van))
+        phu_luc_co = {x.upper() for x in _PHU_LUC_DE_CUONG_RE.findall(van)}
+        loi_thoi: List[str] = []
+        for d in dong:
+            for cot, _ten in COT_TRUY_XUAT_CO_NGUON:
+                o = d.get(cot) or ""
+                loi_thoi += [f"{d['muc']}: §{so}" for so in _TRICH_DE_CUONG_RE.findall(o) if so not in muc_co]
+                if "đề cương" in o.lower():
+                    loi_thoi += [f"{d['muc']}: Phụ lục {pl.upper()}" for pl in _TRICH_PHU_LUC_RE.findall(o)
+                                 if pl.upper() not in phu_luc_co]
+        if loi_thoi:
+            loi_thoi = list(dict.fromkeys(loi_thoi))
+            ra.append(f"bang_truy_xuat_cau_hoi.csv: {len(loi_thoi)} trích dẫn tới mục/phụ lục đề cương không còn "
+                      f"trong đề cương nộp hiện hành ({_ds(loi_thoi)}) — sửa theo số mục hiện hành")
     return ra
 
 

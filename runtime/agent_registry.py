@@ -242,8 +242,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 24/11/2026 (bộ gán đa trị PMM): phan-tich-thong-ke — BoGanPMM thay MICEData, R «pmmboot» — vẫn 64.
 # 23/11/2026: thêm dòng doctrine hệ nhập liệu cục bộ (tools/nhap_lieu_cuc_bo.py) vào quan-ly-du-lieu + dieu-phoi-g5.
 # 24/11/2026 (bộ gán đa trị PMM): phan-tich-thong-ke — BoGanPMM thay MICEData, R «pmmboot» — vẫn 64.
+# 29/11/2026: cong-cu-do-luong — bảng truy xuất phải đủ nội dung có nguồn trước khi khoá G1 (kiểm máy G1-T4).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "71fd8bab88e9b5131f6b2a42d420c45d825781ddaa514262e6f28f76a5ce7290"
+    "7cff1237f3d40155bdf259c0cb5f40371ebcb75a56df9bf68750784c908fbc7b"
 )
 
 MINIMUM_AGENT_COUNT = 64
