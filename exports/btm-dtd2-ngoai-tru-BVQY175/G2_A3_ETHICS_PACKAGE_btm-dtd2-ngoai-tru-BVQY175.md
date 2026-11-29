@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-11-18 16:20 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-11-29 18:01 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -27,12 +27,12 @@
 ---
 
 Kính gửi: Hội đồng Đạo đức Nghiên cứu Y sinh
- Bệnh viện Quân y 175
+ Hội đồng Y đức Bệnh viện Quân y 175
 
 Từ: Chủ nhiệm đề tài: Nguyễn Hà Luân
  Chức vụ: Bác sĩ Chuyên khoa I (BS.CKI)
  Đơn vị: Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175
- Điện thoại: _______________ | Email: _______________
+ Điện thoại: [PII — điền ở bản nộp ngoài hệ thống] | Email: [PII — điền ở bản nộp ngoài hệ thống]
 
 TÊN ĐỀ TÀI: Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026
 
@@ -54,7 +54,7 @@ CAM KẾT:
 
 Kèm theo hồ sơ:
  ☐ Tài liệu 1: Đơn xin phê duyệt (file này)
- ☐ Tài liệu 2: Tóm tắt đề cương (lay summary ≤1 trang)
+ ☐ Tài liệu 2: Tóm tắt đề cương (lay summary ≤ 1 trang)
  ☐ Tài liệu 3: Bảng rủi ro–lợi ích
  ☐ Tài liệu 4: ICF tiếng Việt
  ☐ Tài liệu 5: ICF tiếng Anh
@@ -76,7 +76,7 @@ ___________________________ Ký, ghi rõ họ tên Ngày: ___/___/2026
 
 ---
 
-## TÀI LIỆU 2. TÓM TẮT ĐỀ CƯƠNG CHO HỘI ĐỒNG (lay summary ≤1 trang A4)
+## TÀI LIỆU 2. TÓM TẮT ĐỀ CƯƠNG CHO HỘI ĐỒNG (lay summary ≤ 1 trang A4)
 
 ```
 TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
@@ -118,7 +118,7 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
  ☐ Bài báo đăng tạp chí quốc tế/trong nước có phản biện
  ☐ Luận văn/báo cáo nghiên cứu
  ☐ Báo cáo khuyến nghị cho đơn vị/chính sách
- Tạp chí đích: Tạp chí Y Dược Thực hành 175
+ Tạp chí mục tiêu: Tạp chí Y Dược Thực hành 175
 ---
 "DRAFT, Cần bác sĩ/chủ nhiệm kiểm chứng trước khi nộp."
 ```
@@ -188,25 +188,27 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
 2. THU THẬP:
  Công cụ: ☐ REDCap ☐ Google Forms (institutional) ☐ Phiếu giấy
  ☑ Phiếu thu thập dựng từ codebook — chủ nhiệm trích từng hồ sơ được chọn trên eHospital
- Phân quyền truy cập: Chỉ nhóm nghiên cứu được cấp phép; người quản lý dữ liệu (khác chủ nhiệm) giữ cơ sở
- dữ liệu nhập liệu, cơ sở dữ liệu trích lại và cơ sở dữ liệu đã khoá; chủ nhiệm không xem bản trích lại
- trước khi tính xong đồng thuận và không sửa dữ liệu sau khi khoá (đề cương mục 2.7)
+ Phân quyền truy cập: Chỉ nhóm nghiên cứu được cấp phép; người quản lý dữ liệu (khác chủ nhiệm) giữ cơ sở dữ
+ liệu nhập liệu, cơ sở dữ liệu trích lại và cơ sở dữ liệu đã khoá; chủ nhiệm không xem bản trích lại trước
+ khi tính xong đồng thuận và không sửa dữ liệu sau khi khoá (đề cương mục 2.7)
  Phê duyệt quyền: Chủ nhiệm đề tài
 
 3. KHỬ ĐỊNH DANH:
  Phương pháp: Thay thế tên/CMND bằng ID nghiên cứu (vd: PT001)
  Bảng liên kết ID–tên: Lưu riêng, mã hóa AES-256, mật khẩu
- mạnh (≥12 ký tự), chỉ chủ nhiệm giữ
- Ngưỡng k-ẩn danh: ≥5 (nhóm nhỏ sẽ nhóm lại trước công bố)
+ mạnh (≥ 12 ký tự), chỉ chủ nhiệm giữ
+ Ngưỡng k-ẩn danh: ≥ 5 (nhóm nhỏ sẽ nhóm lại trước công bố)
 
 4. LƯU TRỮ:
- Nơi lưu: ổ đĩa mã hóa AES-256 tại Khoa Khám bệnh C1a, Bệnh viện Quân y 175;
- chỉ nhóm nghiên cứu được truy cập
+ Nơi lưu: ổ đĩa mã hóa AES-256 tại Khoa Khám bệnh C1a, Bệnh viện Quân y 175; chỉ nhóm nghiên cứu được truy
+ cập
+ Người giữ dữ liệu: người quản lý dữ liệu của nhóm nghiên cứu, khác chủ nhiệm: chọn hồ sơ trích lại và lưu
+ bản chụp trước khi báo chủ nhiệm, khoá và giữ cơ sở dữ liệu (đề cương mục 2.7, Phụ lục F)
  Bảo mật: AES-256 · mật khẩu cấp người dùng · VPN (nếu từ xa)
  Sao lưu: hằng tuần, 2 bản độc lập
  Thời gian lưu: 2 năm sau kết thúc nghiên cứu
- (thời hạn đã chốt của đề tài; chỉ lưu trong thời gian phù hợp với mục đích xử lý — Luật 91/2025/QH15,
- Điều 3 khoản 3)
+ (thời hạn đã chốt của đề tài; chỉ lưu trong thời gian phù hợp với mục đích xử lý —
+ Luật 91/2025/QH15, Điều 3 khoản 3)
 
 5. CHIA SẺ / MỞ DỮ LIỆU:
  ☐ Không chia sẻ
@@ -244,7 +246,7 @@ CHECKLIST HỒ SƠ NỘP HỘI ĐỒNG ĐẠO ĐỨC
 
 HỒ SƠ BẮT BUỘC:
 ☐ Đơn xin phê duyệt (Tài liệu 1), ký tên chủ nhiệm + trưởng đơn vị
-☐ Tóm tắt đề cương ≤1 trang (Tài liệu 2)
+☐ Tóm tắt đề cương ≤ 1 trang (Tài liệu 2)
 ☐ Đề cương đầy đủ (từ G1, A2 Protocol Design)
 ☐ Bảng rủi ro–lợi ích (Tài liệu 3), với phân loại mức nguy cơ
 ☐ ICF tiếng Việt (Tài liệu 4) — 7 mục đủ
@@ -252,8 +254,8 @@ HỒ SƠ BẮT BUỘC:
 ☐ CV nghiên cứu viên chính (nếu có)
 ☐ Khai báo COI + AI (Tài liệu 8)
 ☐ Kế hoạch Quản lý Dữ liệu (Tài liệu 6)
-☐ Bản khai xung đột lợi ích theo mẫu ICMJE, có chữ ký của từng thành viên, và kế hoạch quản lý
- xung đột lợi ích (đề cương mục 2.7)
+☐ Bản khai xung đột lợi ích theo mẫu ICMJE, có chữ ký của từng thành viên, và kế hoạch quản lý xung đột lợi
+ ích (đề cương mục 2.7)
 
 HỒ SƠ BỔ SUNG (theo loại NC):
 ☐ [RCT / can thiệp]: Hồ sơ an toàn DSMB (an-toan-nghien-cuu)
@@ -298,12 +300,16 @@ A. XUNG ĐỘT LỢI ÍCH TÀI CHÍNH (theo mẫu khai báo ICMJE: mọi hỗ tr
 ☐ Có → [Liệt kê: Tên công ty · Loại quan hệ (cổ phần/tư vấn/
  thù lao/tài trợ hội nghị) · Giá trị (nếu phải khai)]
 
-B. XUNG ĐỘT LỢI ÍCH PHI TÀI CHÍNH:
+B. XUNG ĐỘT LỢI ÍCH PHI TÀI CHÍNH CÁ NHÂN — người ký tự đánh dấu:
 ☐ Không có
-☑ Có → Chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu (lợi ích nghề nghiệp,
- uy tín của khoa). Quản lý: định nghĩa và quy tắc trích viết trước, được hội đồng chuyên gia thẩm định;
- người thứ hai độc lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu và
- nhà thống kê khác chủ nhiệm; khai trong bản thảo (đề cương mục 2.7).
+☐ Có → [Quan hệ cá nhân với người được nghiên cứu / lợi ích
+ học thuật (thăng tiến/bằng sáng chế) / quan điểm đối nghịch]
+
+B2. XUNG ĐỘT LỢI ÍCH CẤU TRÚC/THỂ CHẾ (theo hồ sơ đề tài):
+☑ Có → Chủ nhiệm là bác sĩ của khoa được đánh giá và trực tiếp trích dữ liệu (lợi ích nghề nghiệp, uy tín của
+ khoa). Quản lý: định nghĩa và quy tắc trích viết trước, được hội đồng chuyên gia thẩm định; người thứ hai độc
+ lập trích lại 10% hồ sơ, đồng thuận tính trước hoà giải; người quản lý dữ liệu và nhà thống kê khác chủ
+ nhiệm; khai trong bản thảo (đề cương mục 2.7).
 
 C. NGUỒN TÀI TRỢ:
  Tài trợ chính: Không có tài trợ bên ngoài — chủ nhiệm tự túc kinh phí
@@ -311,8 +317,8 @@ C. NGUỒN TÀI TRỢ:
  Số hợp đồng (nếu có): Không áp dụng
 
 D. VAI TRÒ NHÀ TÀI TRỢ:
- Không áp dụng — đề tài tự túc kinh phí, không có nhà tài trợ nên không có vai trò nhà tài trợ
- trong thiết kế, thu thập, phân tích, báo cáo hay quyết định công bố.
+ Không áp dụng — đề tài tự túc kinh phí, không có nhà tài trợ nên không có vai trò nhà tài trợ trong thiết
+ kế, thu thập, phân tích, báo cáo hay quyết định công bố.
 
 E. SỬ DỤNG CÔNG CỤ AI TRONG NGHIÊN CỨU:
  ☐ Không sử dụng công cụ AI nào
@@ -326,8 +332,12 @@ E. SỬ DỤNG CÔNG CỤ AI TRONG NGHIÊN CỨU:
  từ nguồn gốc. AI KHÔNG được liệt kê là tác giả. Nội dung do
  AI sinh KHÔNG được trích dẫn như nguồn gốc." [ICMJE Mục V, bản 1/2026]
 
+Tôi cam kết khai báo bổ sung bằng văn bản cho Hội đồng Y đức khi phát sinh quan hệ hoặc lợi ích mới có thể ảnh
+hưởng đến nghiên cứu.
+
 Chữ ký chủ nhiệm: _______________ Ngày: ___/___/2026
-[Mỗi đồng tác giả cần khai báo COI riêng theo mẫu ICMJE]
+[Mỗi thành viên nhóm nghiên cứu khai báo riêng theo mẫu này trước khi nhận nhiệm vụ; mỗi đồng
+ tác giả khai báo theo mẫu ICMJE khi nộp bài]
 ---
 "DRAFT, Cần chủ nhiệm điền và ký trước khi nộp."
 ```
@@ -347,7 +357,25 @@ Tên đề tài: Thực trạng phát hiện và điều trị bảo vệ thận
 Chủ nhiệm: Nguyễn Hà Luân
 Ngày: 2026-11-18
 
-ĐẶC ĐIỂM DỮ LIỆU VÀ CAN THIỆP (điều kiện miễn theo CIOMS 2016 Hướng dẫn 10: đủ cả ba điều kiện, Hội đồng quyết):
+ĐIỀU KIỆN MIỄN (CIOMS 2016 Hướng dẫn 10, phải thoả CẢ BA; Hội đồng quyết):
+☐ (i) Nghiên cứu không khả thi hoặc không thực hiện được nếu không miễn — Lập luận: Người bệnh trong mẫu có ít
+ nhất 2 lượt khám tại Khoa Khám bệnh trong năm 2026 nên về nguyên tắc vẫn có thể liên lạc, nhưng yêu cầu đồng
+ ý làm mất tính hợp lệ khoa học của đề tài: mẫu chỉ còn gồm người liên lạc được và đồng ý, trong khi nhóm này
+ có thể khác nhóm từ chối hoặc không liên lạc được về chính các đại lượng đề tài cần đo (mức độ được theo dõi,
+ được xét nghiệm và được kê đơn bảo vệ thận). Khi đó tỷ lệ ước lượng không còn đại diện cho mẫu ngẫu nhiên đã
+ chọn từ khung mẫu, và không xác định trước được chiều sai lệch. Người bệnh cũng có thể đã chuyển nơi theo dõi
+ hoặc ngừng đến khám sau cửa sổ dữ liệu. Ngoài ra, muốn liên lạc thì nhóm nghiên cứu phải truy xuất thêm số
+ điện thoại, địa chỉ của người bệnh, là những thông tin phiếu thu thập không ghi, nên việc xin đồng ý lại làm
+ tăng nguy cơ lộ thông tin so với chỉ trích dữ kiện lâm sàng.
+☐ (ii) Nghiên cứu có giá trị xã hội quan trọng — Lập luận: Kết quả cung cấp số liệu nền tại cơ sở về mức độ
+ phát hiện bệnh thận mạn và điều trị bảo vệ thận ở người ĐTĐ típ 2 điều trị ngoại trú so với KDIGO 2022, KDIGO
+ 2024 và ADA 2026, làm căn cứ cho hoạt động cải tiến chất lượng phát hiện sớm và điều trị bệnh thận mạn tại
+ Khoa Khám bệnh.
+☐ (iii) Nguy cơ không vượt mức tối thiểu đối với người tham gia và nhóm của họ — Lập luận: Nghiên cứu không
+ can thiệp, không tiếp xúc người bệnh và không làm thay đổi chăm sóc; nguy cơ duy nhất là lộ thông tin cá
+ nhân, được giảm thiểu bằng các biện pháp bảo mật nêu dưới đây.
+
+ĐẶC ĐIỂM DỮ LIỆU VÀ CAN THIỆP (mô tả đúng để Hội đồng xét):
 ☑ Dùng hồ sơ có sẵn, GIẢ DANH HOÁ (chưa ẩn danh hoàn toàn cho tới khi huỷ bảng nối): Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; Bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu
 ☑ Không có can thiệp/thủ thuật bổ sung lên người tham gia
 ☑ Rủi ro không vượt nguy cơ tối thiểu nhờ giả danh hoá và các biện pháp bảo mật nêu trên
@@ -359,9 +387,11 @@ Mã hóa: Phiếu chỉ mang mã nghiên cứu, không ghi trường định dan
 Quyền truy cập: Chỉ nhóm nghiên cứu
 Kế hoạch hủy: Số liệu điện tử (và phiếu giấy nếu có) lưu 2 năm sau khi kết thúc nghiên cứu; Hết thời hạn lưu trữ: tệp điện tử xoá an toàn, phiếu giấy (nếu có) huỷ bằng máy huỷ tài liệu, có biên bản
 
-LƯU Ý (CIOMS 2016 Hướng dẫn 10; Helsinki 2024 đoạn 32):
-• Dữ liệu xác định được/giả danh hoá (còn bảng nối mã) không tự động buộc lấy chấp thuận;
- Hội đồng xét theo ba điều kiện của CIOMS 2016 Hướng dẫn 10, kèm biện pháp bảo mật.
+LƯU Ý (CIOMS 2016 Hướng dẫn 10; Helsinki 2024 §32):
+• Dữ liệu xác định được/giả danh hoá (còn bảng nối mã) KHÔNG tự động buộc lấy chấp thuận, 
+ Hội đồng xét theo ba điều kiện trên, kèm biện pháp bảo mật.
+• Có tiếp xúc trực tiếp người tham gia để thu dữ liệu mới ⇒ thông thường phải xin chấp thuận
+ (có thể sửa đổi thủ tục); chỉ đề nghị miễn khi lập luận được điều kiện (i).
 
 Chữ ký chủ nhiệm: [CẦN KÝ] | Ngày: ___/___/2026
 "DRAFT, Cần Hội đồng Đạo đức phê duyệt."
@@ -376,7 +406,7 @@ Chữ ký chủ nhiệm: [CẦN KÝ] | Ngày: ___/___/2026
 **Thời điểm:** TÙY CHỌN. Hồi cứu dữ liệu thứ cấp, không tuyển người tham gia mới (PI đã chốt, gate_params.G2.recruitment_mode)
 
 **Nghiên cứu tương tự đã đăng ký (prior art, tra thật trên ClinicalTrials.gov API v2):**
-> **ĐÃ TRA THẬT ngày 2026-11-18** trên ClinicalTrials.gov API v2 với truy vấn `("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab]) AND ("Renal Insufficiency, Chronic"[Mesh] OR "Diabetic Nephropathies"[Mesh] OR "chronic kidney disease"[tiab] OR albuminuria[tiab]) AND ("Guideline Adherence"[Mesh] OR "Practice Patterns, Physicians'"[Mesh] OR "care gap"[tiab] OR "albuminuria testing"[tiab] OR "albuminuria screening"[tiab] OR undiagnosed[tiab] OR underdiagnos*[tiab] OR underuse[tiab] OR underutili*[tiab]) AND (outpatient*[tiab] OR "Ambulatory Care"[Mesh] OR "Primary Health Care"[Mesh] OR "primary care"[tiab]) AND 2019:2026[dp]` — **0 hồ sơ khớp**, trong đó **0 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Diabetes+Mellitus%2C+Type+2%22+OR+%22type+2+diabetes%22+%29+AND+%28%22Renal+Insufficiency%2C+Chronic%22+OR+%22Diabetic+Nephropathies%22+OR+%22chronic+kidney+disease%22+OR+albuminuria+%29+AND+%28%22Guideline+Adherence%22+OR+%22Practice+Patterns%2C+Physicians%27%22+OR+%22care+gap%22+OR+%22albuminuria+testing%22+OR+%22albuminuria+screening%22+OR+undiagnosed+OR+underdiagnos%2A+OR+underuse+OR+underutili%2A+%29+AND+%28outpatient%2A+OR+%22Ambulatory+Care%22+OR+%22Primary+Health+Care%22+OR+%22primary+care%22+%29+AND+2019%3A2026
+> **ĐÃ TRA THẬT ngày 2026-11-29** trên ClinicalTrials.gov API v2 với truy vấn `("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab]) AND ("Renal Insufficiency, Chronic"[Mesh] OR "Diabetic Nephropathies"[Mesh] OR "chronic kidney disease"[tiab] OR albuminuria[tiab]) AND ("Guideline Adherence"[Mesh] OR "Practice Patterns, Physicians'"[Mesh] OR "care gap"[tiab] OR "albuminuria testing"[tiab] OR "albuminuria screening"[tiab] OR undiagnosed[tiab] OR underdiagnos*[tiab] OR underuse[tiab] OR underutili*[tiab]) AND (outpatient*[tiab] OR "Ambulatory Care"[Mesh] OR "Primary Health Care"[Mesh] OR "primary care"[tiab]) AND 2019:2026[dp]` — **0 hồ sơ khớp**, trong đó **0 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Diabetes+Mellitus%2C+Type+2%22+OR+%22type+2+diabetes%22+%29+AND+%28%22Renal+Insufficiency%2C+Chronic%22+OR+%22Diabetic+Nephropathies%22+OR+%22chronic+kidney+disease%22+OR+albuminuria+%29+AND+%28%22Guideline+Adherence%22+OR+%22Practice+Patterns%2C+Physicians%27%22+OR+%22care+gap%22+OR+%22albuminuria+testing%22+OR+%22albuminuria+screening%22+OR+undiagnosed+OR+underdiagnos%2A+OR+underuse+OR+underutili%2A+%29+AND+%28outpatient%2A+OR+%22Ambulatory+Care%22+OR+%22Primary+Health+Care%22+OR+%22primary+care%22+%29+AND+2019%3A2026
 > Đây là kết quả tra THẬT (khác hẳn "CHƯA TRA ĐƯỢC"): không có hồ sơ đăng ký nào khớp truy vấn này.
 > Lưu ý: ClinicalTrials.gov không bao phủ mọi đăng ký. WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra.
 
