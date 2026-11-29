@@ -35,9 +35,15 @@ TRỤC TỔNG 5 TIÊU CHÍ (`truc_tong`, in đầu báo cáo): giá trị câu h
 quả kiểm chứng được — mỗi tiêu chí gộp các phép đo của ma trận (bộ lọc có lý do, `TRUC_TONG`) với chốt hệ ngoài ma trận
 (FINER G0, cổng chấm sống, xác nhận khả năng tuyển G3, kế hoạch triển khai A13), luật gộp như ô.
 
-K20 (`loi_k20`, nối vào `kiem_de_cuong_nop_hoi_dong.kiem`): ô 🔴 do phép đo NGOÀI K1–K19 thì chặn — lỗi của chính
-K1–K19 đã được các luật đó báo tại chỗ, K20 không nhân đôi. Ô ⚪ chỉ BÁO kèm số lượng (`canh_bao_k20`), chưa chặn:
-chặn ⚪ khi phép đo chưa xây là làm đỏ giả.
+K20 (`loi_k20`, nối vào `kiem_de_cuong_nop_hoi_dong.kiem`): ô 🔴 do phép đo mà không khâu nào khác chặn thì chặn — lỗi
+của chính K1–K19 đã được các luật đó báo tại chỗ, mục Phụ lục 11 trống đã bị `ho_so_hdd_bvqy175.py kiem` chặn ở khâu
+sinh hồ sơ (`nguon_k`), K20 không nhân đôi. Ô ⚪ chỉ BÁO kèm số lượng (`canh_bao_k20`), chưa chặn: chặn ⚪ khi phép đo
+chưa xây là làm đỏ giả.
+
+NHÓM H — CỘT ĐẠO ĐỨC VÀ TÔN TRỌNG THEO TỪNG PHẦN (29/11/2026): mục tự đánh giá đạo đức của hồ sơ Hội đồng Đạo đức
+BVQY175 (Phụ lục 11, trích sống bằng `ho_so_hdd_bvqy175.trich_du_kien`) ánh xạ vào phần đề cương mà mục đó hỏi
+(`ANH_XA_PL11`); mục 4a ↔ cỡ mẫu G3; căn cứ đạo đức và bảo vệ dữ liệu hiện hành, đúng điều (`can_cu_dao_duc`); cam kết
+công bố cả kết quả âm tính (Helsinki §36); quy tắc công bố nhóm nhỏ đã cam kết có trong SAP; FINER «đạo đức» của G0.
 
 Lệnh:  python3 tools/tam_nguyen_tac_de_cuong.py --study <mã> [--goc <thư mục chứa exports/>] [--json] [--ghi]
        --ghi ghi `MA_TRAN_8_NGUYEN_TAC_<mã>.md/.json` vào thư mục đề tài.
@@ -273,7 +279,9 @@ class KetQuaDo:
     trang_thai: str
     ly_do_anh_xa: str
     chi_tiet: List[str] = field(default_factory=list)
-    nguon_k: bool = False  # phép đo thuộc K1–K19 (đã tự báo trong kiem_de_cuong_nop_hoi_dong) — K20 không nhân đôi
+    # True khi lỗi của phép đo ĐÃ bị chặn tại chỗ ở khâu khác — luật K1–K19 của kiem_de_cuong_nop_hoi_dong, hoặc
+    # `ho_so_hdd_bvqy175.py kiem` với mục Phụ lục 11 trống — nên K20 chỉ chỉ ra ô, không chặn nhân đôi.
+    nguon_k: bool = False
 
 
 _PLACEHOLDER = re.compile(r"\[(?:CẦN|DỰ THẢO)", re.IGNORECASE)
@@ -1332,12 +1340,295 @@ def tn_qc_08(ctx: NguCanh) -> KetQuaDo:
                    ("sap",))
 
 
+# ═════════════════════════════ H. CỘT ĐẠO ĐỨC VÀ TÔN TRỌNG THEO TỪNG PHẦN (29/11/2026) ═════════════════════════════
+# Đo sống 29/11/2026 (C1a, BTM): cột Đạo đức chỉ có phép đo ở 2/18 phần, cột Tôn trọng ở 4/18 phần — đạo đức bị đo như
+# MỘT chương, trong khi mỗi phần đề cương đều có câu hỏi đạo đức riêng (chọn người tham gia công bằng ở «đối tượng», bảo
+# mật ở «quản trị dữ liệu», không nhận diện được người tham gia ở «dự kiến kết quả»…). Ba nguồn dữ kiện, không nguồn nào
+# viết tay trong mô-đun này:
+#   (1) Phụ lục 11 của hồ sơ Hội đồng Đạo đức BVQY175 — bản tự đánh giá đạo đức chủ nhiệm trả lời cho Hội đồng, mỗi mục
+#       một câu hỏi đạo đức cụ thể (nhãn ở `ho_so_hdd_bvqy175.MUC_PHU_LUC_11`). Trích SỐNG trong bộ nhớ bằng
+#       `trich_du_kien` (cùng hàm lệnh `trich` dùng), không đọc JSON trên đĩa vì JSON có thể cũ hơn nguồn.
+#   (2) Văn bản đề cương đối chiếu với cam kết đã khai cho Hội đồng (cỡ mẫu, quy tắc công bố nhóm nhỏ) và với căn cứ
+#       pháp lý đã kiểm (`can_cu_dao_duc`).
+#   (3) FINER «đạo đức» do G0 chốt.
+# Mục Phụ lục 11 trống/còn [CẦN…] thì ô đỏ nhưng KHÔNG chặn ở K20 (nguon_k): `ho_so_hdd_bvqy175.py kiem` đã chặn đúng
+# ô đó ở khâu sinh hồ sơ (dung_goi_ky khâu 5) — K20 chỉ chỉ ra ô trống thuộc phần đề cương nào.
+# (phần, nguyên tắc, mục Phụ lục 11, lý do ánh xạ). Chỉ trích nguồn đã đối chiếu: Helsinki 2024, CIOMS 2016, TT43/2024.
+ANH_XA_PL11: Tuple[Tuple[str, str, Tuple[str, ...], str], ...] = (
+    ("tomtat", "dao_duc", ("1a",), "dự án trình Hội đồng được mô tả đúng bản chất ngay từ đầu (Helsinki §23)"),
+    ("datvande", "dao_duc", ("3b", "3c"),
+     "nghiên cứu phải có giá trị xã hội và đóng góp khoa học mới biện minh được gánh nặng cho người tham gia "
+     "(CIOMS 2016 HD 1)"),
+    ("tongquan", "dao_duc", ("10",), "nghiên cứu phải dựa trên hiểu biết đầy đủ y văn liên quan (Helsinki §21)"),
+    ("muctieu", "dao_duc", ("1c",),
+     "mục đích/giả thuyết khai cho Hội đồng là căn cứ cân nguy cơ–lợi ích (Helsinki §23)"),
+    ("thietke", "dao_duc", ("1b", "1e", "2e", "2f", "2g"),
+     "quy trình, địa điểm và nguy cơ thủ thuật/mẫu sinh học/thông tin gen do thiết kế gây ra (Helsinki §16–18)"),
+    ("thietke", "ton_trong", ("1f",),
+     "nghiên cứu tại nơi người tham gia làm việc/được chăm sóc tạo quan hệ lệ thuộc (Helsinki §26)"),
+    ("doituong", "dao_duc", ("1d", "4a", "4b", "4c", "4d", "4h", "4i", "4j"),
+     "lựa chọn người tham gia công bằng, có lý do khoa học, không dồn gánh nặng lên nhóm yếu thế (CIOMS 2016 HD 3)"),
+    ("doituong", "ton_trong", ("4e", "4f", "4g", "4k", "4l"),
+     "quan hệ lệ thuộc, rào cản ngôn ngữ, đồng thuận cộng đồng, chi trả cho người tham gia (Helsinki §26)"),
+    ("congcu", "dao_duc", ("6a",),
+     "cách thu thập trực tiếp từ người tham gia là nguồn gánh nặng/nguy cơ (Helsinki §16–18)"),
+    ("bienso", "dao_duc", ("6d",),
+     "biến chứa thông tin nhạy cảm phải được khai để Hội đồng cân nguy cơ (Helsinki §24; CIOMS 2016 HD 12)"),
+    ("quantri_dulieu", "dao_duc", ("6f", "6f_i_dia_diem", "6f_i_ai_tiep_can", "6f_i_kiem_soat"),
+     "lưu trữ, người tiếp cận và kiểm soát dữ liệu trong nghiên cứu (CIOMS 2016 HD 12)"),
+    ("quantri_dulieu", "ton_trong", ("6b", "6c", "6e", "6g", "6g_i", "6g_ii", "6g_iii"),
+     "tiếp cận thông tin cá nhân, bảo mật và dữ liệu xác định được (Helsinki §24)"),
+    ("dukien_ketqua", "dao_duc", ("3a", "3d"), "lợi ích dự kiến và cân nguy cơ–lợi ích (Helsinki §16–18)"),
+    ("dukien_ketqua", "ton_trong", ("6f_ii_dia_diem", "6f_ii_ai_tiep_can", "6f_ii_kiem_soat"),
+     "kết quả công bố không nhận diện được người tham gia (Helsinki §24)"),
+    ("daoduc", "dao_duc", ("2a", "2b", "2c", "2d", "9"),
+     "nguy cơ, mức nguy cơ, biện pháp giảm thiểu và xử lý khi xảy ra (Helsinki §16–17)"),
+    ("daoduc", "ton_trong", ("5",), "quy trình xin chấp thuận tình nguyện (Helsinki §26)"),
+    ("phobien", "ton_trong", ("4m",), "cách báo cáo và công bố kết quả liên quan tới người tham gia"),
+    ("tiendo", "dao_duc", ("7a", "7b", "7c"),
+     "nghiên cứu chỉ chạy trong khung thời gian Hội đồng chấp thuận (TT43/2024)"),
+)
+_MA_PL11 = {"dao_duc": "TN-DD-03", "ton_trong": "TN-TON-07"}
+
+
+def _co_ho_so_hdd(ctx: NguCanh) -> bool:
+    """Đề tài có dùng hồ sơ Hội đồng Đạo đức BVQY175 (khối dữ kiện riêng hoặc thư mục hồ sơ đã sinh)."""
+    hs = ctx.meta.get("ho_so_don_vi")
+    return bool(isinstance(hs, dict) and isinstance(hs.get("hdd"), dict)) or (ctx.out_dir / "ho_so_hdd").is_dir()
+
+
+def _muc_pl11(ctx: NguCanh) -> Tuple[Optional[Dict[str, Any]], str]:
+    """(mục Phụ lục 11 trích sống, lý do khi không có) — giữ lại cho cả ma trận."""
+    if not _co_ho_so_hdd(ctx):
+        return None, "đề tài không dùng hồ sơ Hội đồng Đạo đức BVQY175 (không có khối ho_so_don_vi.hdd)"
+
+    def chay() -> Dict[str, Any]:
+        import ho_so_hdd_bvqy175 as H  # noqa: PLC0415
+
+        du_lieu, _ghi_chu = H.trich_du_kien(ctx.out_dir.parent, ctx.study)
+        muc = ((du_lieu.get("phu_luc_11") or {}).get("muc")) if isinstance(du_lieu, dict) else None
+        if not isinstance(muc, dict):
+            raise ValueError("bản trích không có phu_luc_11.muc")
+        return muc
+    v = ctx._luu("pl11", chay)
+    if isinstance(v, Exception):
+        return None, f"không trích được Phụ lục 11: {type(v).__name__}: {str(v)[:140]}"
+    return v, ""
+
+
+def _nhan_pl11(k: str) -> str:
+    try:
+        import ho_so_hdd_bvqy175 as H  # noqa: PLC0415
+
+        return f"{k} ({str(H.MUC_PHU_LUC_11.get(k, ''))[:60]})"
+    except Exception:  # noqa: BLE001 — nhãn chỉ để đọc, thiếu nhãn không làm hỏng phép đo
+        return k
+
+
+def tn_pl11(ctx: NguCanh) -> List[KetQuaDo]:
+    """TN-DD-03 / TN-TON-07: mục tự đánh giá đạo đức (Phụ lục 11) ứng với từng phần đã được trả lời cho Hội đồng.
+
+    Đo việc câu hỏi đạo đức của phần đã được KHAI cho Hội đồng (có nội dung thật, không còn [CẦN…]); mức đầy đủ của câu
+    trả lời là phán đoán của Hội đồng, không phải của máy."""
+    ten = {"dao_duc": "Câu hỏi đạo đức của phần đã trả lời cho Hội đồng (Phụ lục 11)",
+           "ton_trong": "Câu hỏi tôn trọng người tham gia của phần đã trả lời cho Hội đồng (Phụ lục 11)"}
+    co_ntg = ctx.co_nguoi_tham_gia()
+    muc, ly_do_khong = _muc_pl11(ctx) if co_ntg else (None, "")
+    ra: List[KetQuaDo] = []
+    for p, nt, ds, ly in ANH_XA_PL11:
+        ma = _MA_PL11[nt]
+        if not co_ntg:
+            ra.append(_kq(ma, ten[nt], p, nt, KAD, ly, ["thiết kế không có người tham gia"]))
+        elif muc is None:
+            ra.append(_kq(ma, ten[nt], p, nt, CHUA_DO, ly, [ly_do_khong]))
+        else:
+            trong = [k for k in ds if _trong(muc.get(k))]
+            if trong:
+                ra.append(_kq(ma, ten[nt], p, nt, DO, ly,
+                              ["mục Phụ lục 11 trống/còn [CẦN…]: " + "; ".join(_nhan_pl11(k) for k in trong)
+                               + " — ho_so_hdd_bvqy175.py kiem chặn tại khâu sinh hồ sơ"], nguon_k=True))
+            else:
+                ra.append(_kq(ma, ten[nt], p, nt, XANH, ly, [f"đã trả lời mục {', '.join(ds)}"]))
+    return ra
+
+
+def tn_dd_04(ctx: NguCanh) -> KetQuaDo:
+    """FINER «đạo đức» của câu hỏi nghiên cứu do G0 chốt — câu hỏi phải trả lời được một cách đạo đức."""
+    ma, ten, p, nt = "TN-DD-04", "Câu hỏi nghiên cứu đạt FINER «đạo đức» (G0)", "cauhoi", "dao_duc"
+    ly = "câu hỏi chỉ đáng hỏi khi trả lời được mà không đặt người tham gia vào nguy cơ không biện minh được (FINER)"
+    f = _finer(ctx, "finer_ethical", "đạo đức")
+    return _kq(ma, ten, p, nt, f["trang_thai"], ly, f["chi_tiet"])
+
+
+def _so_n_trong(n: int, van: str) -> bool:
+    """Cùng luật khớp cỡ mẫu với `ho_so_nguon_chung.doi_chieu` (1.000 viết kiểu Việt; < 1.000 cho phép số trần)."""
+    import ho_so_nguon_chung as HSC  # noqa: PLC0415
+
+    return bool(re.search(rf"(?<![\d.,]){re.escape(HSC.so_viet(n))}(?![\d,]|\.\d)", van)
+                or (n < 1000 and re.search(rf"(?<![\d.,]){n}(?![\d.,])", van)))
+
+
+def tn_dd_05(ctx: NguCanh) -> KetQuaDo:
+    """Số người tham gia khai cho Hội đồng (Phụ lục 11 mục 4a) đúng cỡ mẫu đã chốt ở G3.
+
+    Đối chiếu hồ sơ ↔ nguồn chung (`doi_chieu`, mục cỡ mẫu) ghép cả `meta.co_mau_du_kien` vào văn bản so nên xanh dù mục
+    4a nói số khác; phép đo này nhìn RIÊNG mục 4a — câu Hội đồng đọc khi cân nguy cơ."""
+    ma, ten, p, nt = "TN-DD-05", "Số người tham gia khai cho Hội đồng đúng cỡ mẫu G3", "comau", "dao_duc"
+    ly = "Hội đồng cân nguy cơ trên đúng số người sẽ chịu nguy cơ (Helsinki §23); số khai phải là cỡ mẫu đã chốt"
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    muc, ly_do_khong = _muc_pl11(ctx)
+    if muc is None:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [ly_do_khong])
+    import ho_so_nguon_chung as HSC  # noqa: PLC0415
+
+    n = ctx._luu("co_mau_g3", lambda: HSC.NguonDeTai(ctx.out_dir.parent, ctx.study, so={}).co_mau)
+    if isinstance(n, Exception) or not n:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa có cỡ mẫu G3 đã chốt"])
+    v4a = muc.get("4a")
+    if _trong(v4a):
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["mục 4a chưa có nội dung (TN-DD-03 báo ở phần đối tượng)"])
+    if _so_n_trong(n, _nfc(v4a)):
+        return _kq(ma, ten, p, nt, XANH, ly, [f"mục 4a có N = {HSC.so_viet(n)}"])
+    return _kq(ma, ten, p, nt, DO, ly, [f"mục 4a không có N = {HSC.so_viet(n)} (G3): «{_nfc(v4a)[:120]}»"])
+
+
+_HELSINKI_RE = re.compile(r"Helsinki", re.IGNORECASE)
+_HELSINKI_MOI_RE = re.compile(r"2024|lần thứ 75|75th", re.IGNORECASE)
+_HELSINKI_CU_RE = re.compile(r"\b(?:2013|2008|2000)\b")
+_TT43_RE = re.compile(r"43/2024/TT-BYT|Thông tư (?:số )?43/2024", re.IGNORECASE)
+# Số điều SAI đã biết làm căn cứ miễn chấp thuận (`can_cu_dao_duc.DAU_HIEU_CAN_CU_SAI`) — văn bản nộp viết «đoạn» thay
+# «§» (luật K4), nên khớp cả hai cách, và chỉ trên dòng nói về miễn chấp thuận.
+_CAN_CU_MIEN_SAI_RE = re.compile(r"(?:Helsinki[^\n]{0,120}?(?:§\s*|đoạn\s+)29(?!\d))|"
+                                 r"(?:43/2024[^\n]{0,80}?Điều\s+15(?!\d))|(?:Điều\s+15(?!\d)[^\n]{0,80}?43/2024)",
+                                 re.IGNORECASE)
+
+
+def tn_dd_06(ctx: NguCanh) -> KetQuaDo:
+    """Căn cứ đạo đức của đề cương là bản HIỆN HÀNH và đúng điều: Helsinki 2024, TT43/2024; không dẫn số điều sai."""
+    ma, ten, p, nt = "TN-DD-06", "Căn cứ đạo đức hiện hành, đúng điều khoản", "tltk", "dao_duc"
+    ly = ("đề cương phải dựa trên khung đạo đức hiện hành — Tuyên bố Helsinki sửa đổi lần thứ 75 (10/2024), Thông tư "
+          "43/2024/TT-BYT — và dẫn đúng điều khoản làm căn cứ (can_cu_dao_duc)")
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    van = ctx.van_phan("tltk", "daoduc")
+    if not van.strip():
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["đề cương không có phần tài liệu tham khảo/đạo đức để đối chiếu"])
+    sai = [d.strip()[:120] for d in van.split("\n") if _CAN_CU_MIEN_SAI_RE.search(d) and _mien_dong_thuan_trong(d)]
+    if sai:
+        return _kq(ma, ten, p, nt, DO, ly, [f"căn cứ miễn chấp thuận dẫn số điều sai (TT43 Điều 15/Helsinki đoạn 29): "
+                                             f"{sai[0]}"])
+    dong_h = [d for d in van.split("\n") if _HELSINKI_RE.search(d)]
+    co_moi = any(_HELSINKI_MOI_RE.search(d) for d in dong_h)
+    if dong_h and not co_moi and any(_HELSINKI_CU_RE.search(d) for d in dong_h):
+        return _kq(ma, ten, p, nt, DO, ly, ["Tuyên bố Helsinki chỉ được dẫn bản cũ (2013/2008/2000), không có bản "
+                                             "2024"])
+    thieu = [t for t, ok in (("Tuyên bố Helsinki 2024", co_moi),
+                             ("Thông tư 43/2024/TT-BYT", bool(_TT43_RE.search(van)))) if not ok]
+    if thieu:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa dẫn: " + "; ".join(thieu)])
+    return _kq(ma, ten, p, nt, XANH, ly, ["dẫn Helsinki 2024 và TT43/2024; không có căn cứ miễn chấp thuận sai điều"])
+
+
+_LUAT_91_RE = re.compile(r"91/2025/QH15|Luật (?:số )?91/2025", re.IGNORECASE)
+
+
+def tn_ton_08(ctx: NguCanh) -> KetQuaDo:
+    """Căn cứ bảo vệ dữ liệu cá nhân là Luật 91/2025/QH15; không dẫn căn cứ sai đã biết (TT38/2018, NĐ 356 Điều 23)."""
+    ma, ten, p, nt = "TN-TON-08", "Căn cứ bảo vệ dữ liệu cá nhân hiện hành, đúng điều", "tltk", "ton_trong"
+    ly = ("bảo vệ dữ liệu người tham gia phải dựa trên luật hiện hành — Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (hiệu "
+          "lực 01/01/2026) — không dẫn căn cứ sai đã biết (can_cu_dao_duc)")
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    import can_cu_dao_duc as CCDD  # noqa: PLC0415
+
+    van = ctx.van_phan("tltk", "quantri_dulieu", "daoduc")
+    if not van.strip():
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["đề cương không có phần tài liệu tham khảo/quản trị dữ liệu/đạo đức"])
+    sai = CCDD.can_cu_du_lieu_sai(van)
+    if sai:
+        return _kq(ma, ten, p, nt, DO, ly, ["căn cứ dữ liệu sai đã biết: " + "; ".join(sai)])
+    if _LUAT_91_RE.search(van):
+        return _kq(ma, ten, p, nt, XANH, ly, ["dẫn Luật 91/2025/QH15; không có căn cứ dữ liệu sai đã biết"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa dẫn Luật 91/2025/QH15"])
+
+
+_CONG_BO_MOI_KET_QUA_RE = re.compile(
+    r"(?:bất kể|dù)\s+kết quả|(?:kể cả|cả)\s+kết quả\s+(?:bất lợi|âm tính|trung tính|không có ý nghĩa|không (?:ủng hộ|"
+    r"như))|kết quả (?:âm tính|trung tính|không có ý nghĩa thống kê|không (?:ủng hộ|như) (?:giả thuyết|kỳ vọng|mong "
+    r"đợi))|không (?:chỉ|riêng) công bố (?:kết quả )?(?:dương tính|có ý nghĩa)|không lược bỏ kết quả",
+    re.IGNORECASE)
+
+
+def tn_dd_07(ctx: NguCanh) -> KetQuaDo:
+    """Cam kết công bố mọi kết quả, kể cả âm tính/không có ý nghĩa thống kê (Helsinki §36). Phép đo CÓ MẶT."""
+    ma, ten, p, nt = "TN-DD-07", "Cam kết công bố cả kết quả âm tính/không có ý nghĩa", "phobien", "dao_duc"
+    ly = ("kết quả âm tính, chưa kết luận được cũng như dương tính đều phải được công bố hoặc công khai (Helsinki §36) "
+          "— không công bố chọn lọc làm phí gánh nặng người tham gia đã chịu")
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    m = _CONG_BO_MOI_KET_QUA_RE.search(ctx.van_phan("phobien", "daoduc"))
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)}»"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["phần phổ biến kết quả chưa cam kết công bố cả kết quả âm tính/không có "
+                                              "ý nghĩa thống kê — chưa chứng minh được"])
+
+
+_SO_CHU = {1: "một", 2: "hai", 3: "ba", 4: "bốn", 5: "năm", 6: "sáu", 7: "bảy", 8: "tám", 9: "chín", 10: "mười"}
+_NGUONG_CAM_KET_RE = re.compile(r"(?:dưới|<|nhỏ hơn|ít hơn)\s*(\d{1,3})(?![\d.,%])\s*(?:người|ca|đối tượng|quan sát|"
+                                r"phiếu)", re.IGNORECASE)
+_NGU_CANH_CONG_BO_RE = re.compile(r"công bố|trình bày|báo cáo|gộp", re.IGNORECASE)
+_HANH_DONG_AN_RE = r"(?:gộp|ẩn|che|không (?:trình bày|công bố|báo cáo|hiển thị))"
+
+
+def _nguong_nhom_nho(van: str) -> Optional[int]:
+    """Ngưỡng nhóm nhỏ trong cam kết công bố (vd «nhóm dưới 5 người được gộp» ⇒ 5); không có ⇒ None."""
+    for d in van.split("\n"):
+        if _NGU_CANH_CONG_BO_RE.search(d):
+            m = _NGUONG_CAM_KET_RE.search(d)
+            if m:
+                return int(m.group(1))
+    return None
+
+
+def tn_ton_09(ctx: NguCanh) -> KetQuaDo:
+    """Quy tắc công bố nhóm nhỏ đã cam kết với Hội đồng có trong kế hoạch phân tích/biểu bảng.
+
+    Cam kết «không công bố nhóm dưới N người» chỉ bảo vệ người tham gia khi người lập bảng làm theo — tức là quy tắc
+    phải nằm trong SAP hoặc phần dự kiến kết quả, nơi quy định cách trình bày bảng."""
+    ma, ten, p, nt = "TN-TON-09", "Quy tắc công bố nhóm nhỏ đã cam kết có trong kế hoạch phân tích", "sap", "ton_trong"
+    ly = ("kết quả công bố không được nhận diện người tham gia (Helsinki §24; Luật 91/2025/QH15); quy tắc gộp/ẩn nhóm "
+          "nhỏ đã cam kết với Hội đồng phải có trong SAP/biểu bảng để bảng kết quả làm đúng")
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    muc, _ = _muc_pl11(ctx)
+    cam_ket = [ctx.van_phan("daoduc", "quantri_dulieu")]
+    if muc:
+        cam_ket += [_nfc(muc.get(k) or "") for k in ("6f_ii_kiem_soat", "6e", "2c")]
+    n = _nguong_nhom_nho("\n".join(cam_ket))
+    if n is None:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["cam kết bảo mật khi công bố không nêu ngưỡng nhóm nhỏ — chưa đối "
+                                                  "chiếu được với SAP"])
+    so = rf"(?:{n}|{_SO_CHU[n]})" if n in _SO_CHU else str(n)
+    nguong = rf"(?:dưới|<|nhỏ hơn|ít hơn)\s*{so}(?![\d.,%])"
+    rx = re.compile(rf"{nguong}[^.;\n]{{0,80}}?{_HANH_DONG_AN_RE}|{_HANH_DONG_AN_RE}[^.;\n]{{0,80}}?{nguong}",
+                    re.IGNORECASE)
+    van = ctx.van_phan("sap", "dukien_ketqua")
+    m = rx.search(van)
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"cam kết nhóm < {n}; SAP/biểu bảng có: «{m.group(0)[:100]}»"])
+    return _kq(ma, ten, p, nt, DO, ly, [f"đã cam kết với Hội đồng không công bố nhóm dưới {n} người nhưng SAP/biểu "
+                                         f"bảng không có quy tắc gộp/ẩn nhóm dưới {n}"])
+
+
 PHEP_DO_MOI: Tuple[Tuple[str, Callable[[NguCanh], Any]], ...] = (
     ("TN-TON-01", tn_ton_01), ("TN-TON-02", tn_ton_02), ("TN-TON-03", tn_ton_03), ("TN-DD-01", tn_dd_01),
     ("TN-TT-01", tn_tt_01), ("TN-TT-02", tn_tt_02), ("TN-KQ-01", tn_kq_01), ("TN-KQ-02", tn_kq_02),
     ("TN-KQ-03", tn_kq_03), ("TN-QC-01", tn_qc_01), ("TN-QC-02", tn_qc_02), ("TN-QC-03", tn_qc_03),
     ("TN-QC-05", tn_qc_05), ("TN-TL-01", tn_tl_01), ("TN-DD-02", tn_dd_02), ("TN-TON-05", tn_ton_05),
     ("TN-QC-06", tn_qc_06), ("TN-QC-07", tn_qc_07), ("TN-QC-08", tn_qc_08),
+    ("TN-DD-03", tn_pl11), ("TN-DD-04", tn_dd_04), ("TN-DD-05", tn_dd_05), ("TN-DD-06", tn_dd_06),
+    ("TN-DD-07", tn_dd_07), ("TN-TON-08", tn_ton_08), ("TN-TON-09", tn_ton_09),
 )
 # Vị trí tĩnh của phép đo mới (để in bảng ánh xạ và báo khi một phép đo hỏng).
 VI_TRI_PHEP_DO_MOI: Dict[str, Tuple[str, str]] = {
@@ -1351,6 +1642,10 @@ VI_TRI_PHEP_DO_MOI: Dict[str, Tuple[str, str]] = {
     "TN-DD-02": ("doituong", "dao_duc"), "TN-TON-05": ("congcu", "ton_trong"),
     "TN-QC-06": ("congcu", "kiem_soat_cl"), "TN-QC-07": ("doituong", "kiem_soat_cl"),
     "TN-QC-08": ("sap", "kiem_soat_cl"),
+    # TN-DD-03/TN-TON-07 rải theo ANH_XA_PL11 (bảng ánh xạ in riêng); vị trí dưới đây chỉ dùng khi phép đo hỏng.
+    "TN-DD-03": ("daoduc", "dao_duc"), "TN-TON-07": ("daoduc", "ton_trong"),
+    "TN-DD-04": ("cauhoi", "dao_duc"), "TN-DD-05": ("comau", "dao_duc"), "TN-DD-06": ("tltk", "dao_duc"),
+    "TN-DD-07": ("phobien", "dao_duc"), "TN-TON-08": ("tltk", "ton_trong"), "TN-TON-09": ("sap", "ton_trong"),
 }
 
 
@@ -1471,7 +1766,8 @@ def _ngoai_ma_tran(ctx: NguCanh, khoa: str) -> List[Dict[str, Any]]:
                           "khả năng tuyển đủ cỡ mẫu trong thời gian/khung mẫu đã được xác nhận ở G3"),
                 _tieu_chi_cong(ctx, "G1-AUTO-05", "đủ kế hoạch triển khai A13 và sổ rủi ro A13b")]
     if khoa == "dao_duc":
-        return [_finer(ctx, "finer_ethical", "đạo đức"), _cong_song_tp(ctx, "G2", "hồ sơ đạo đức chấm sống")]
+        # FINER «đạo đức» nằm trong ma trận (TN-DD-04, cột Đạo đức) nên đã có trong «mọi phép đo cột Đạo đức».
+        return [_cong_song_tp(ctx, "G2", "hồ sơ đạo đức chấm sống")]
     return []
 
 
@@ -1599,7 +1895,8 @@ def goi_y_o_trang(p: str, n: str, o: Dict[str, Any]) -> str:
 
 # ═════════════════════════════════ K20 (nối vào kiem_de_cuong_nop_hoi_dong) ═════════════════════════════════
 def loi_k20(out_dir: Path, study: str, loi_truoc: List[str]) -> List[str]:
-    """Lỗi K20: ô 🔴 do phép đo NGOÀI K1–K19 (K1–K19 tự báo lỗi của mình tại chỗ, không nhân đôi). ⚪ không chặn."""
+    """Lỗi K20: ô 🔴 do phép đo chưa bị khâu nào khác chặn (`nguon_k` sai — K1–K19 và hồ sơ Hội đồng tự chặn lỗi của
+    mình tại chỗ, không nhân đôi). ⚪ không chặn."""
     if _DANG_TINH:
         return []
     if not (Path(out_dir) / f"DE_CUONG_NOP_HOI_DONG_{study}.md").is_file():
@@ -1662,7 +1959,12 @@ def bang_anh_xa() -> List[Dict[str, str]]:
     for muc, cac_o in ANH_XA_HDKH.items():
         ra += [{"phep_do": f"HDKH:{muc}", "ten": "biên bản Hội đồng Khoa học còn hiệu lực", "phan": p,
                 "nguyen_tac": nt, "ly_do": f"phán đoán của hội đồng — mục phiếu {muc}"} for p, nt in cac_o]
+    for p, nt, ds, ly in ANH_XA_PL11:
+        ra.append({"phep_do": _MA_PL11[nt], "ten": f"Phụ lục 11 mục {', '.join(ds)}", "phan": p, "nguyen_tac": nt,
+                   "ly_do": ly})
     for ma, (p, nt) in VI_TRI_PHEP_DO_MOI.items():
+        if ma in _MA_PL11.values():
+            continue
         ra.append({"phep_do": ma, "ten": "phép đo mới", "phan": p, "nguyen_tac": nt, "ly_do": "xem docstring hàm"})
     return ra
 
