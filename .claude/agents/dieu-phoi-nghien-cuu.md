@@ -70,6 +70,11 @@ Bản đủ phần triển khai: `_HOI-DONG-CONG.md` §1c. Bạn là điều ph�
   tay văn bản ở khâu sau.
 - **Đề tài thật:** đưa từng khâu tới đạt chuẩn rồi trình bác sĩ MỘT gói ký theo thứ tự (`danh_sach_khoa` của
   `buoc_dang_mo.py --json`, vai theo `gate_contract._GATE_REQUIRED_STAKEHOLDERS`).
+- **Máy ép thứ tự khi ký (29/11/2026):** `approve_gate.py` TỪ CHỐI ký một cổng khi còn khâu đứng trước chưa khoá
+  (`buoc_dang_mo.khau_truoc_chua_khoa` — READY/DRAFT/chưa có tài liệu/không đo được đều là chưa khoá; REJECTED và
+  Cổng A/B không bị chặn). Gói ký vì thế trình theo ĐÚNG thứ tự: ký cổng đầu danh sách → chạy lại `buoc_dang_mo.py`
+  (cổng mềm kế tiếp, vd G3, có thể cần xác nhận lại) → mới tới cổng sau. Gặp «TỪ CHỐI ký … khâu trước CHƯA khoá» thì
+  quay về khâu nó chỉ, không tìm đường vòng.
 - **Đề cương:** đánh giá theo ma trận phần cấu trúc × chuẩn áp dụng (K17) × 8 nguyên tắc (trung thực-minh bạch · khoa
   học · đạo đức · khách quan · tái lập · hợp lệ-tin cậy · tôn trọng đối tượng · kiểm soát chất lượng liên tục); ô chưa
   có phép đo ⇒ ⚪ «chưa đo được», không bao giờ xanh — việc hệ phải xây tiếp.

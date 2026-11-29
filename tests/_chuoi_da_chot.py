@@ -445,3 +445,32 @@ def xac_nhan_g4(out_dir: Path, artifact_text: str, **them: Any) -> Dict[str, Any
     g4.update(them)
     _ghi(p, meta)
     return meta
+
+
+def ky_g2_that(out_dir: Path, study: str) -> Path:
+    """Ký G2 THẬT (khoá giả pytest) lên chuỗi G0→G3 đã dựng — để ký cổng sau qua được CHỐT THỨ TỰ KHÂU (29/11/2026).
+
+    Từ 29/11/2026 `approve_gate` từ chối ký G4…G10 khi một khâu đứng trước chưa khoá; chuỗi `dung_g0_g3_da_chot` có
+    G0/G1/G3 đã chốt nhưng chưa có G2 ⇒ test ký G4 thật phải ký G2 trước, đúng như đề tài thật. Dùng ĐÚNG
+    `g5_test_helpers.ky_g2_hien_dai` (attestation từ `approve_gate._prepare_g2_attestation`, chữ ký vai IRB), gọi SAU
+    khi đã dựng G0–G3 (dấu đầu vào G2 gồm cỡ mẫu G3); rồi kiểm G2 ĐÃ KHOÁ theo đúng phép đo của chốt
+    (`g7_quality_gate.g2_da_duyet`). Trả đường dẫn gói G2."""
+    import g7_quality_gate as G7Q  # noqa: PLC0415
+    from g5_test_helpers import ky_g2_hien_dai  # noqa: PLC0415 — tránh vòng import (g5_test_helpers dùng mô-đun này)
+
+    out_dir = Path(out_dir)
+    goi = ky_g2_hien_dai(study, out_dir, repo_root=out_dir.parent.parent)
+    CS.xoa_dem()
+    ok, ly = G7Q.g2_da_duyet(study, out_dir, repo_root=out_dir.parent.parent)
+    assert ok is True, f"fixture G2 chưa khoá theo g2_da_duyet: {ly}"
+    return goi
+
+
+def ban_ghi_cong(out_dir: Path, gate: str) -> list:
+    """Các bản ghi sổ cái của MỘT cổng (sổ chưa có ⇒ rỗng) — để test kiểm «cổng X chưa/đã ký» khi sổ còn bản ghi
+    của cổng khác."""
+    p = Path(out_dir) / "approval_ledger.json"
+    if not p.is_file():
+        return []
+    ds = json.loads(p.read_text(encoding="utf-8")) or []
+    return [r for r in ds if isinstance(r, dict) and r.get("gate_id") == gate]

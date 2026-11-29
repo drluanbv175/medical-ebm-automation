@@ -53,6 +53,11 @@ THỰC SỰ nối gate_contract.ledger_approved()) sẽ thấy hash KHÔNG khớ
 khóa" nữa — đây chính là ý nghĩa "ràng buộc mật mã" (khác hoàn toàn so với gõ tay "LOCKED" vào
 checkpoint, vốn không biết nội dung có bị đổi sau đó hay không).
 
+CHỐT THỨ TỰ KHÂU (29/11/2026): trước mọi bước ghi, lệnh đo các cổng ĐỨNG TRƯỚC cổng đang ký bằng
+`buoc_dang_mo.khau_truoc_chua_khoa` — còn cổng nào chưa khoá (READY, DRAFT, chưa có tài liệu, không đo được) thì
+TỪ CHỐI ký, không ghi ledger, chỉ đúng khâu cần quay lại. REJECTED và GATE_A/GATE_B không bị chặn. Ký theo đúng
+thứ tự G0→G10: `python tools/buoc_dang_mo.py --study <mã>` in danh sách khoá theo thứ tự.
+
 KHÔNG dùng để tự động hóa duyệt hàng loạt — mỗi lần gọi là một hành động có chủ ý của một người.
 """
 from __future__ import annotations
@@ -70,6 +75,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import buoc_dang_mo as BDM  # noqa: E402 — cần sys.path.insert trước
 import g2_quality_gate as G2Q  # noqa: E402 — cần sys.path.insert trước
 import g4_quality_gate as G4Q  # noqa: E402 — cần sys.path.insert trước
 import g5_quality_gate as G5Q  # noqa: E402 — cần sys.path.insert trước
@@ -645,6 +651,33 @@ def _ky_co_hoan_nguyen(args: argparse.Namespace) -> int:
     return rc
 
 
+def _chot_thu_tu_khau(args: argparse.Namespace, study_dir: Path) -> int:
+    """CHỐT THỨ TỰ KHÂU (bác sĩ 22/11 + 29/11/2026): chỉ khoá một cổng khi MỌI khâu trước nó đã khoá.
+
+    «Khi một cổng chưa hoàn thiện thì hệ thống phải quay lại bước đó để sửa, kiểm tra lại, sau khi đạt chuẩn thì
+    khoá bước đó và mới cho phép chuyển sang bước tiếp theo.» Trước đây thứ tự chỉ là khuyến nghị (buoc_dang_mo in
+    ra) cộng vài phép kiểm cổng liền trước; nay ký cổng sau khi khâu trước còn mở bị TỪ CHỐI, không ghi ledger.
+    REJECTED không bị chặn (ghi nhận từ chối không mở cổng nào). GATE_A/GATE_B ngoài chuỗi G0–G10. Không đo được các
+    khâu trước ⇒ từ chối (fail-closed). Trả 0 khi được phép ký."""
+    if args.decision == "REJECTED" or args.gate not in BDM.CONG:
+        return 0
+    try:
+        chua = BDM.khau_truoc_chua_khoa(args.study, args.gate, study_dir)
+    except Exception as exc:  # noqa: BLE001 — không đo được ⇒ không cho khoá
+        print(f"✗ TỪ CHỐI ký {args.gate} — không đo được các khâu trước: {type(exc).__name__}: {str(exc)[:160]}")
+        print("   Không ghi ledger. Chạy: python tools/buoc_dang_mo.py --study <mã> để xem khâu nào hỏng.")
+        return 1
+    if not chua:
+        return 0
+    print(f"✗ TỪ CHỐI ký {args.gate} — khâu trước CHƯA khoá (chỉ khoá đúng thứ tự G0→G10):")
+    for x in chua:
+        print(f"   - {x['gate']} [{x['muc']}]: {x['ly_do']}")
+    print(f"   Quay lại khâu {chua[0]['gate']}: sửa tại nguồn → kiểm bằng chốt của chính nó → đạt chuẩn thì khoá, "
+          f"rồi mới ký {args.gate}.")
+    print(f"   Xem: python tools/buoc_dang_mo.py --study {args.study}. Không ghi ledger.")
+    return 1
+
+
 def _ky(args: argparse.Namespace) -> int:
     """Thân lệnh ký (tách khỏi main 04/10/2026 để main hoàn nguyên artifact khi lệnh thất bại)."""
     artifact_path = Path(args.artifact)
@@ -668,6 +701,9 @@ def _ky(args: argparse.Namespace) -> int:
         print(f"✗ TỪ CHỐI ghi phê duyệt — sổ cái KHÔNG đọc được: {exc}")
         print(LEDGER_RECOVERY_HINT)
         return 1
+    rc_thu_tu = _chot_thu_tu_khau(args, study_dir)
+    if rc_thu_tu:
+        return rc_thu_tu
     # RÀNG BUỘC HASH VÀO ĐÚNG BYTES TRÊN ĐĨA (vá 2026-07-09): make_human_approval tính
     # evidence_hash = sha256(evidence_content.encode("utf-8")), CÒN _ledger_approved ở
     # run_g6/run_g9/run_stats_analysis kiểm sha256(artifact_path.read_bytes()). Hai bên

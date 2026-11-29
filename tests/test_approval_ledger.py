@@ -392,6 +392,16 @@ class TestApproveGateEndToEnd:
             cwd=str(_REPO_ROOT), capture_output=True, text=True,
         )
 
+    def _run_khau_truoc_da_khoa(self, *extra):
+        """Như _run nhưng với TIỀN ĐỀ «khâu trước đã khoá» (tests/_khau_truoc_da_khoa.py) — cho ca kiểm luật artifact
+        của G5 trên đồ gá tối giản, không phải ca kiểm thứ tự khâu."""
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _khau_truoc_da_khoa import lenh_approve_gate_khau_truoc_da_khoa
+        return subprocess.run(
+            lenh_approve_gate_khau_truoc_da_khoa(*extra),
+            cwd=str(_REPO_ROOT), capture_output=True, text=True,
+        )
+
     def _seed_valid_g4_sap(self, study_dir: Path) -> Path:
         """Sinh một SAP G4 THẬT (qua run_g4_auto.py, không viết tay) rồi điền
         đủ để đạt STATUS_READY của g4_quality_gate.py — dùng cho mọi test G4
@@ -399,8 +409,9 @@ class TestApproveGateEndToEnd:
         # 04/10/2026 (soát từng cổng G4): G4 CHẤM SỐNG G3 và đòi xác nhận gắn dấu nội dung SAP — dựng chuỗi G0→G1
         # RCT đã chốt → G3 chạy THẬT + xác nhận → run_g4_auto → điền như người thật → xác nhận G4 (_chuoi_da_chot).
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        from _chuoi_da_chot import dien_sap_g4, dung_g0_g3_da_chot, xac_nhan_g4
+        from _chuoi_da_chot import dien_sap_g4, dung_g0_g3_da_chot, ky_g2_that, xac_nhan_g4
         dung_g0_g3_da_chot(study_dir, self._STUDY)
+        ky_g2_that(study_dir, self._STUDY)  # 29/11/2026: chốt thứ tự khâu — ký G4 đòi G2 đã khoá
         gen = subprocess.run(
             [sys.executable, str(_TOOLS_DIR / "run_g4_auto.py"), "--study", self._STUDY],
             cwd=str(_REPO_ROOT), capture_output=True, text=True, timeout=60,
@@ -423,8 +434,9 @@ class TestApproveGateEndToEnd:
         ledger_file = study_dir / "approval_ledger.json"
         assert ledger_file.exists()
         records = json.loads(ledger_file.read_text(encoding="utf-8"))
-        assert len(records) == 1
-        r = records[0]
+        # Đồ gá ký G2 thật trước (chốt thứ tự khâu 29/11/2026) ⇒ sổ có ĐÚNG hai bản ghi: G2 của đồ gá, rồi G4 vừa ký.
+        assert [x["gate_id"] for x in records] == ["G2", "G4"]
+        r = records[-1]
         assert r["gate_id"] == "G4"
         assert r["decision"] == "APPROVED"
         assert r.get("is_synthetic") is False
@@ -463,7 +475,7 @@ class TestApproveGateEndToEnd:
     def test_approve_gate_g5_rejects_arbitrary_artifact(self, study_dir):
         artifact = study_dir / "tu-khai-g5.md"
         artifact.write_text("Tự khai đã khóa.", encoding="utf-8", newline="\n")
-        res = self._run(
+        res = self._run_khau_truoc_da_khoa(
             "--study",
             self._STUDY,
             "--gate",
@@ -487,7 +499,7 @@ class TestApproveGateEndToEnd:
             json.dumps({"g5_status": "LOCKED"}),
             encoding="utf-8", newline="\n"
         )
-        res = self._run(
+        res = self._run_khau_truoc_da_khoa(
             "--study",
             self._STUDY,
             "--gate",
