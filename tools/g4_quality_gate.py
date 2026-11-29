@@ -297,6 +297,24 @@ def _vai_o_trong_cua_nguoi(text: str, still_draft: Sequence[str]) -> list:
     return sorted(vai)
 
 
+def _vai_o_bien_co_hiem(bch: dict) -> Optional[str]:
+    """Vai người DUY NHẤT mà dòng «Biến cố hiếm» của §5 còn chờ (30/11/2026), hoặc None.
+
+    Chỉ trả vai khi dòng còn ô trống VÀ mọi ô trên dòng là thẻ «[CẦN …]» gửi đích danh CÙNG một vai
+    («[CẦN THỐNG KÊ VIÊN CHỌN — …]» ⇒ STATISTICIAN). Ô chung («[CẦN BỔ SUNG]»), ô họ khác («___», «…»), hai vai khác
+    nhau hay không dò được thẻ nào ⇒ None — vẫn là việc của agent (cùng luật `_vai_o_trong_cua_nguoi` của
+    G4-AUTO-10)."""
+    if not bch.get("o_trong"):
+        return None
+    dong = unicodedata.normalize("NFC", bch.get("dong") or "")
+    the_can = re.findall(r"\[\s*CẦN[^\]]*\]", dong)
+    tim_thay = PC.tim(dong, ho=PC.TAT_CA_HO) if dong.strip() else []
+    if not the_can or any(not f.khop.strip().upper().startswith("[CẦN") for f in tim_thay):
+        return None
+    vai = {PC.vai_cua_o_trong(t) for t in the_can}
+    return next(iter(vai)) if len(vai) == 1 and None not in vai else None
+
+
 # ── Biến cố hiếm (23/11/2026, G7 phát hiện ở rct_cum — phân tích tổn hại 2 biến cố) ──────────────────────────────────
 # Rào EPV của G6 (run_stats_analysis.multivariate_model: số biến cố < 10 × số tham số) từ chối hồi quy logistic ⇒ bảng
 # đa biến của bản thảo để trống. SAP phải KHAI TRƯỚC phương pháp thay thế; G6 chạy đúng phương pháp đó. Dùng CHUNG cho
@@ -838,6 +856,12 @@ def evaluate_g4_quality(
                     epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải khai)"
                 else:
                     epv_status = "REVIEW"
+                    # 30/11/2026 (C1a): §5 đã nhắc EPV và phần còn thiếu CHỈ là ô gửi đích danh người trên dòng biến cố
+                    # hiếm («[CẦN THỐNG KÊ VIÊN CHỌN — …]») ⇒ agent đã làm hết phần mình, tiêu chí chờ đúng vai (khuôn
+                    # «CHỜ NGƯỜI (vai):» mà hoi_dong_cong.trach_nhiem đọc — như G4-AUTO-10). Thiếu EPV ⇒ vẫn việc agent.
+                    vai_bch = _vai_o_bien_co_hiem(bch) if has_epv_terms else None
+                    if vai_bch:
+                        epv_evidence = f"CHỜ NGƯỜI ({vai_bch}): " + epv_evidence
             else:
                 epv_evidence += f"; biến cố hiếm: {BIEN_CO_HIEM[bch['phuong_phap']][0]}"
                 # 23/11/2026: phương pháp phải CÙNG KIỂU với thiết kế — ghép cặp cá thể (§4 có điều kiện) ⇔ firth_dk

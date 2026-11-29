@@ -316,9 +316,11 @@ def _check_scheduler_loaded() -> Check:
     # nay là tác vụ Claude (chạy trong ngữ cảnh có quyền OneDrive); plist launchd
     # đã đổi đuôi .disabled. Hợp đồng: CÓ tác vụ Claude đăng ký ⇒ đạt yêu cầu
     # lịch nền; launchd nếu CÒN thì vẫn kiểm như cũ; thiếu CẢ HAI ⇒ FAIL.
+    # GỘP LỊCH 13/11/2026 (bác sĩ: «Gói thu thập an toàn thuốc và duyệt chứng cứ hãy gộp vào một tác vụ tháng»):
+    # weekly_safety.sh + monthly_update.sh chạy trong MỘT tác vụ `cap-nhat-thang-ebm`. Tác vụ tuần
+    # `thu-thap-tuan-an-toan-thuoc` đã xoá khỏi app — thư mục runtime cũ của nó còn sót trên đĩa thì KHÔNG được tính là
+    # «có lịch» (đo 30/11/2026: mục này PASS nhờ đúng thư mục sót đó, trong khi lịch thật không còn tác vụ tuần).
     claude_tasks = {
-        "thu-thap-tuan-an-toan-thuoc": Path.home() / ".claude" / "scheduled-tasks"
-        / "thu-thap-tuan-an-toan-thuoc" / "SKILL.md",
         "cap-nhat-thang-ebm": Path.home() / ".claude" / "scheduled-tasks"
         / "cap-nhat-thang-ebm" / "SKILL.md",
     }

@@ -89,7 +89,10 @@ _SO_MUC_RE = re.compile(r"^((?:PHỤ LỤC\s+[A-Z])|(?:CHƯƠNG\s+\d+)|\d+(?:\.\
 _HOA = "A-ZĐÂĂÊÔƠƯÁÀẢÃẠẤẦẨẪẬẮẰẲẴẶÉÈẺẼẸẾỀỂỄỆÍÌỈĨỊÓÒỎÕỌỐỒỔỖỘỚỜỞỠỢÚÙỦŨỤỨỪỬỮỰÝỲỶỸỴ"
 _HET_CAU_RE = re.compile(r"(?<=[.!?…])\s+(?=[" + _HOA + r"“\"«(\[*])")
 _MUC_DS_RE = re.compile(r"^\s*(?:[-*+]|\d{1,2}[.)]|[a-zđ][.)])\s+(.*\S)\s*$")
-_CHU_THICH_BANG_RE = re.compile(r"^\**\s*(?:Bảng|Hình|Biểu đồ|Sơ đồ)\s+\d", re.IGNORECASE)
+# số bảng có thể mang tiền tố chữ của phụ lục/phần («Bảng F.2.», «Hình B1.») — đo C1a 30/11: «**Bảng F.2. Tiến độ…**»
+# lọt qua mẫu cũ (chỉ nhận chữ số ngay sau «Bảng») ⇒ bị tách câu ở «F.2.» thành hai nửa mang dấu ** lẻ trên slide
+_CHU_THICH_BANG_RE = re.compile(r"^\**\s*(?:Bảng|Hình|Biểu đồ|Sơ đồ)\s+(?:[A-ZĐ]{1,3}[.\-]?)?\d",
+                                re.IGNORECASE)
 _GHI_CHU_RE = re.compile(r"^\*?\s*(?:Ghi chú|Chú thích)\s*:", re.IGNORECASE)
 _DOI_URL_RE = re.compile(r"(?:\bdoi:\s*)?\b10\.\d{4,9}/\S+|https?://\S+", re.IGNORECASE)
 _MUC_DO = ("🔴", "🟠", "🟢")
@@ -179,8 +182,22 @@ class Cau:
 
 
 def tach_cau(van: str) -> List[str]:
-    """Tách câu ở dấu kết câu theo sau là chữ HOA/ngoặc mở — giữ nguyên văn, không cắt giữa câu."""
-    return [c.strip() for c in _HET_CAU_RE.split(van.strip()) if c.strip()]
+    """Tách câu ở dấu kết câu theo sau là chữ HOA/ngoặc mở — giữ nguyên văn, không cắt giữa câu.
+
+    Không bao giờ cắt BÊN TRONG cụm in đậm «**…**»: mảnh nào làm số dấu ** cộng dồn bị lẻ thì nối với mảnh sau cho
+    tới khi chẵn lại (vd «**Bảng F.2. Tiến độ dự kiến**», «**Ghi chú. Mọi mốc…**»). Cắt giữa cụm in đậm sinh hai câu
+    mang ** lẻ — Markdown vỡ định dạng và `verify_exports_integrity` báo EXP-MD-BOLD-UNBALANCED (đo C1a 30/11/2026)."""
+    ra: List[str] = []
+    cho = ""
+    for manh in _HET_CAU_RE.split(van.strip()):
+        cho = f"{cho} {manh}" if cho else manh
+        if cho.count("**") % 2 == 0:
+            if cho.strip():
+                ra.append(cho.strip())
+            cho = ""
+    if cho.strip():  # cụm in đậm không đóng ngay trong nguồn: giữ nguyên văn như nguồn, không tự thêm/bớt dấu
+        ra.append(cho.strip())
+    return ra
 
 
 def cau_cua_muc(dong: Sequence[str], muc: Muc) -> List[Cau]:
@@ -1727,7 +1744,7 @@ def dung_goi(study: str, out_dir: Path) -> Dict[str, Any]:
             "ten_de_tai": ten_de_tai, "dong": dong, "ten_dc": p_dc.name}
 
 
-def _in_tom_tat(t: Dict[str, Any], ghi: bool, dich: Path, study: str) -> None:
+def _in_tom_tat(t: Dict[str, Any], ghi: bool, dich: Path, study: str, co_word: bool = True) -> None:
     s, c = t["slide"], t["cau_hoi"]
     print(f"GÓI BẢO VỆ HỘI ĐỒNG — {study}" + ("" if ghi else " (CHẠY KHÔ — chưa ghi gì)"))
     print(f"  Đề cương nộp: {t['de_cuong']} ({t['so_dong']} dòng)")
@@ -1750,7 +1767,9 @@ def _in_tom_tat(t: Dict[str, Any], ghi: bool, dich: Path, study: str) -> None:
     if t["pii"]:
         print(f"  🔴 Có mẫu định danh trong đầu ra ({len(t['pii'])}): " + "; ".join(t["pii"][:5]) + " — KHÔNG ghi")
     ten = (TEN_SLIDE.format(study=study), TEN_CAU_HOI.format(study=study))
-    print(("  Đã ghi: " if ghi else "  Sẽ ghi: ") + " · ".join((dich / x).as_posix() for x in ten) + " (+ .docx)")
+    # chỉ hứa «.docx» khi thật sự xuất Word — `--khong-word` mà vẫn in «(+ .docx)» là báo một tệp không có (30/11/2026)
+    print(("  Đã ghi: " if ghi else "  Sẽ ghi: ") + " · ".join((dich / x).as_posix() for x in ten)
+          + (" (+ .docx)" if co_word else ""))
     if not ghi:
         print("  Ghi thật: thêm --ghi (khi bác sĩ đồng ý). Xem toàn văn: --xem")
 
@@ -1817,7 +1836,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     if a.json:
         print(json.dumps(t, ensure_ascii=False, indent=2))
     else:
-        _in_tom_tat(t, a.ghi and ma != 3, dich, a.study)
+        _in_tom_tat(t, a.ghi and ma != 3, dich, a.study, co_word=not a.khong_word)
         for ten, msg in (t.get("word") or {}).items():
             print(f"  Word {ten}: {msg}")
         px = t.get("pptx") or {}

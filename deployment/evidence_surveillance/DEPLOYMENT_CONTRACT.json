@@ -13,10 +13,11 @@
     ]
   },
   "runtime_freshness_days": {
-    "weekly": 8,
+    "weekly": 35,
     "monthly": 35,
     "online_canary": 2
   },
+  "runtime_freshness_note": "13/11/2026 bác sĩ gộp lịch nền về MỘT tác vụ tháng cap-nhat-thang-ebm (audit/nhat-ky/2026-11-13-gop-lich-nen-mot-tac-vu-thang.md ở repo gốc): weekly_safety.sh nay chạy mỗi tháng trong tác vụ đó, nên lượt «weekly» (tên bộ thu thập, không phải nhịp) có cùng hạn 35 ngày như monthly.",
   "minimum_human_validation": {
     "source_sample_size": 5,
     "shadow_cycles": 2,
