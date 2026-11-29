@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "luc": "2026-11-21T21:06:58",
+  "luc": "2026-11-29T12:42:08",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md"
@@ -30,8 +30,8 @@
       "khoa": [
         "van:e1e98d62ccd1bc7f"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": [
         {
@@ -47,8 +47,8 @@
       "khoa": [
         "van:e0bf9f7a76681280"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": [
         {
@@ -90,17 +90,6 @@
       "so": 6,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
-        "doi:10.51298/vmj.v549i2.13771"
-      ],
-      "toan_van": true,
-      "nguon": "endnote",
-      "tep": null,
-      "lan_da_thu": []
-    },
-    {
-      "so": 7,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
         "doi:10.52163/yhc.v67icd5.5018"
       ],
       "toan_van": true,
@@ -115,7 +104,7 @@
       ]
     },
     {
-      "so": 8,
+      "so": 7,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.52163/yhc.v67i7.5934"
@@ -132,7 +121,7 @@
       ]
     },
     {
-      "so": 9,
+      "so": 8,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.52163/yhc.v66i1.1940"
@@ -147,6 +136,17 @@
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
         }
       ]
+    },
+    {
+      "so": 9,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
+        "doi:10.51298/vmj.v549i2.13771"
+      ],
+      "toan_van": true,
+      "nguon": "endnote",
+      "tep": null,
+      "lan_da_thu": []
     },
     {
       "so": 10,
@@ -184,8 +184,8 @@
         "pmid:27094345"
       ],
       "toan_van": true,
-      "nguon": "toan_van_tltk",
-      "tep": "PMID-27094345.pdf",
+      "nguon": "endnote",
+      "tep": null,
       "lan_da_thu": []
     },
     {
@@ -355,7 +355,8 @@
       "so": 24,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
-        "doi:10.1093/ije/dyl129"
+        "doi:10.1093/ije/dyl129",
+        "pmid:16943232"
       ],
       "toan_van": false,
       "nguon": null,
