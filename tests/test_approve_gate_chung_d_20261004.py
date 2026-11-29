@@ -26,6 +26,8 @@ import g2_quality_gate as G2Q  # noqa: E402
 import g8_quality_gate as G8Q  # noqa: E402
 import g10_quality_gate as G10Q  # noqa: E402
 
+from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+
 _STUDY = "PYTEST-CHUNG-D-20261004"
 
 
@@ -42,6 +44,7 @@ def study_dir():
 
 
 def _run(monkeypatch, *args) -> int:
+    gia_dinh_khau_truoc_da_khoa(monkeypatch)  # tiền đề: khâu trước đã khoá (tests/_khau_truoc_da_khoa.py)
     monkeypatch.setattr(sys, "argv", ["approve_gate.py", *args])
     return AG.main()
 

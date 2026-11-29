@@ -19,6 +19,8 @@ for _p in (str(TOOLS_DIR), str(REPO_ROOT)):
 import approve_gate as AG  # noqa: E402
 import g5_quality_gate as G5Q  # noqa: E402
 
+from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+
 _STUDY = "zz-test-g5-dong-ky-20261016"
 
 
@@ -46,6 +48,7 @@ def _ky_pi(monkeypatch, thu_muc: Path, bao_cao: dict) -> int:
     if not cp.exists():
         cp.write_text('{"gate": "G5"}', encoding="utf-8", newline="\n")
     monkeypatch.setattr(G5Q, "evaluate_study", lambda *a, **k: bao_cao)
+    gia_dinh_khau_truoc_da_khoa(monkeypatch)  # tiền đề: khâu trước đã khoá (tests/_khau_truoc_da_khoa.py)
     monkeypatch.setattr(sys, "argv", ["approve_gate.py", "--study", _STUDY, "--gate", "G5", "--artifact", str(cp),
                                       "--reviewer-role", "PI", "--reviewer-ref", "PI-01"])
     return AG.main()

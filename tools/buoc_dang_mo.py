@@ -44,6 +44,14 @@ CÔNG CỤ ĐO GÌ (duyệt G0→G10 theo thứ tự SỐ, chấm sống từng 
     cổng sau đã khoá từ trước (khoá ngoài thứ tự): giữ nguyên, sửa khâu trước làm đổi nguồn của nó thì dấu/chữ ký tự
     mất hiệu lực ⇒ kiểm và khoá lại theo thứ tự.
 
+MÁY ÉP THỨ TỰ (29/11/2026 — bác sĩ: «khi một cổng chưa hoàn thiện thì hệ thống phải quay lại bước đó để sửa, kiểm tra
+lại, sau khi đạt chuẩn thì "khóa" bước đó và mới cho phép chuyển sang bước tiếp theo»). Trước ngày này thứ tự chỉ là
+khuyến nghị in ra. Nay `khau_truoc_chua_khoa(study, gate, out_dir)` (dùng ĐÚNG phép đo `_do_cong` + `_da_khoa` của báo
+cáo này, test khớp hai bên) trả các cổng ĐỨNG TRƯỚC `gate` chưa khoá, và `approve_gate.py` gọi nó TRƯỚC mọi bước ghi:
+danh sách khác rỗng ⇒ TỪ CHỐI ký (mã 1, không ghi ledger, không ghi artifact); không đo được ⇒ cũng từ chối. REJECTED
+và GATE_A/GATE_B không bị chặn. Khoá ngoài thứ tự đã có từ trước vẫn giữ (không gỡ chữ ký cũ), nhưng từ nay không tạo
+thêm được. Test: `tests/test_chot_thu_tu_khau_20261129.py`.
+
 MÃ THOÁT: 0 mọi khâu đã khoá · 1 có khâu mở · 2 không đo được (trên đường quyết định có cổng/chữ ký/bảng trách nhiệm
 không đo được) · 3 tham số sai (thiếu/sai mã đề tài, thư mục không có).
 
@@ -159,6 +167,43 @@ def _da_khoa(gate: str, muc: str, study: str, out_dir: Path, khoa_g2: KhoaG2) ->
     return False, f"chấm sống {muc}"
 
 
+def _do_cong(gate: str, study: str, out_dir: Path, cham: Cham) -> Tuple[bool, Dict[str, Any], str]:
+    """Chấm sống MỘT cổng: (có tài liệu?, kết quả chấm, mức chuẩn hoá). Không có tài liệu ⇒ CHUA_CHAY, không gọi bộ
+    chấm; bộ chấm hỏng ⇒ KHONG_DO_DUOC (không bao giờ là khoá)."""
+    co = co_tai_lieu(out_dir, gate)
+    if not co:
+        return False, {"muc": CHUA_CHAY, "status": CHUA_CHAY, "nguon": None,
+                       "ly_do": "chưa có checkpoint lẫn tài liệu của cổng"}, CHUA_CHAY
+    try:
+        song = cham(gate, study, out_dir) or {}
+    except Exception as exc:  # noqa: BLE001
+        song = {"muc": CS.KHONG_DO_DUOC, "status": CS.KHONG_DO_DUOC, "nguon": CS.NGUON_LOI,
+                "ly_do": f"chấm sống hỏng: {type(exc).__name__}: {str(exc)[:120]}"}
+    return True, song, _muc_chuan(song)
+
+
+def khau_truoc_chua_khoa(study: str, gate: str, out_dir: Path, *, cham: Optional[Cham] = None,
+                         khoa_g2: Optional[KhoaG2] = None) -> List[Dict[str, Any]]:
+    """CHỐT THỨ TỰ KHÂU (bác sĩ 22/11 và 29/11/2026): các cổng ĐỨNG TRƯỚC `gate` (thứ tự số G0→G10) CHƯA khoá.
+
+    Danh sách rỗng ⇒ mọi khâu trước đã khoá, được phép khoá `gate`. «Không đo được» tính là CHƯA khoá (fail-closed);
+    cổng trước chưa có tài liệu cũng là chưa khoá. Dùng chung cho mọi nơi khoá một cổng (approve_gate…) để không nơi
+    nào cho khoá cổng sau khi khâu trước còn mở. Chỉ đọc."""
+    if gate not in CONG:
+        raise ValueError(f"cổng không hợp lệ: {gate!r} (chỉ G0…G10)")
+    cham = cham or _cham_that
+    khoa_g2 = khoa_g2 or _khoa_g2_that
+    out_dir = Path(out_dir)
+    chua: List[Dict[str, Any]] = []
+    for g in CONG[: CONG.index(gate)]:
+        _co, song, muc = _do_cong(g, study, out_dir, cham)
+        khoa, ly = _da_khoa(g, muc, study, out_dir, khoa_g2)
+        if khoa is not True:
+            chua.append({"gate": g, "muc": muc, "status": str(song.get("status") or muc), "da_khoa": khoa,
+                         "ly_do": ly})
+    return chua
+
+
 def _muc_cho_phep_khoa(gate: str, muc: str, status: str) -> Tuple[bool, str]:
     """Mức chấm sống đã tới bước khoá (ký/chốt) chưa — chưa xét bảng trách nhiệm."""
     if gate in cong_cung():
@@ -253,17 +298,7 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
     out_dir = Path(out_dir)
     hang: List[Dict[str, Any]] = []
     for gate in CONG:  # thứ tự SỐ — mọi kết luận phía dưới dựa vào thứ tự này
-        co = co_tai_lieu(out_dir, gate)
-        if not co:
-            song: Dict[str, Any] = {"muc": CHUA_CHAY, "status": CHUA_CHAY, "nguon": None,
-                                    "ly_do": "chưa có checkpoint lẫn tài liệu của cổng"}
-        else:
-            try:
-                song = cham(gate, study, out_dir) or {}
-            except Exception as exc:  # noqa: BLE001
-                song = {"muc": CS.KHONG_DO_DUOC, "status": CS.KHONG_DO_DUOC, "nguon": CS.NGUON_LOI,
-                        "ly_do": f"chấm sống hỏng: {type(exc).__name__}: {str(exc)[:120]}"}
-        muc = CHUA_CHAY if not co else _muc_chuan(song)
+        co, song, muc = _do_cong(gate, study, out_dir, cham)
         khoa, ly_khoa = _da_khoa(gate, muc, study, out_dir, khoa_g2)
         hang.append({"gate": gate, "cung": gate in cong_cung(), "muc": muc,
                      "status": str(song.get("status") or muc), "nguon": song.get("nguon"),

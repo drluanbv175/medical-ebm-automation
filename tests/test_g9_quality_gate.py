@@ -19,6 +19,7 @@ import g9_quality_gate as G9Q  # noqa: E402
 import run_g9_auto as G9  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
+from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
 from tests.g5_test_helpers import (  # noqa: E402
     append_signed_approval,
     configure_test_signing_key,
@@ -553,8 +554,10 @@ def test_readiness_rejects_contact_pii(tmp_path, monkeypatch):
     assert report["status"] == G9Q.STATUS_BLOCKED
 
 
-def test_approve_gate_rejects_legacy_a10_for_new_g9(tmp_path, monkeypatch):
+def test_approve_gate_rejects_legacy_a10_for_new_g9(tmp_path, monkeypatch, capsys):
     study = "PYTEST-G9Q-WRONG-ARTIFACT"
+    # Tiền đề: khâu trước đã khoá — để lời từ chối đến từ LUẬT ARTIFACT G9 đang kiểm, không phải chốt thứ tự khâu.
+    gia_dinh_khau_truoc_da_khoa(monkeypatch)
     out_dir = REPO_ROOT / "exports" / study
     shutil.rmtree(out_dir, ignore_errors=True)
     try:
@@ -578,6 +581,7 @@ def test_approve_gate_rejects_legacy_a10_for_new_g9(tmp_path, monkeypatch):
             assert APPROVE.main() == 1
         finally:
             sys.argv = argv
+        assert 'khâu trước CHƯA khoá' not in capsys.readouterr().out  # bị chặn đúng luật, không nhờ chốt thứ tự
     finally:
         shutil.rmtree(out_dir, ignore_errors=True)
 

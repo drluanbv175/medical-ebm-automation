@@ -24,7 +24,7 @@ path,sha256,size_bytes
 .claude/agents/dieu-phoi-g8.md,dd27b57a16d2e44943df2cb97575b88d3d9542bcb086e88c8f5d68f4487a41d0,18036
 .claude/agents/dieu-phoi-g9.md,7ce0115d147d3fb5d27de0487018dda95a02a106e9737f8d2cc3eb171a2f6d93,18852
 .claude/agents/dieu-phoi-lam-sang.md,7a6b1e1731fdd52d3b6c9250c5e75cbe27af1de43bca5eaa22542c6d58db9a30,38296
-.claude/agents/dieu-phoi-nghien-cuu.md,ff88d5c690dd42b77f9231eb04222b9e03bcda0349496ecf45f4dbd0c63517bd,93621
+.claude/agents/dieu-phoi-nghien-cuu.md,9c3ba35eb0c7a156414d65cc5cd371e7949b90146880729a50568b8a43032d9a,94261
 .claude/agents/du-phong-tam-soat.md,a9dd59f289f776afd5b8eafd8be4032239f633c1bd3812104281bcea92b36b6e,19558
 .claude/agents/giam-khao-cong.md,3b075ec72b91f85b15619fdb148764143c5a43ed20596f8566bf282ba1830741,12984
 .claude/agents/hieu-dinh-song-ngu.md,43a1ac82790c4d5af56fbc8b1fc2bac940076a635e3895054f9ef96509fc7e78,19367

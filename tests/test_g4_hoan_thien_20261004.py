@@ -38,10 +38,13 @@ import gate_contract as GC  # noqa: E402
 import run_g4_auto as R4  # noqa: E402
 from _chuoi_da_chot import (  # noqa: E402
     G3_THEO_THIET_KE,
+    ban_ghi_cong,
     dien_sap_g4,
     dung_g0_g3_da_chot,
+    ky_g2_that,
     xac_nhan_g4,
 )
+from _khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402
 from test_g4_quality_gate import (  # noqa: E402
     _ESTIMAND,
     _checkpoint,
@@ -165,6 +168,7 @@ def test_g4_02_approve_gate_rct_xoa_han_13_bi_chan(monkeypatch, tmp_path, capsys
         (d / "G4_checkpoint.json").write_text(json.dumps({"gate": "G4", "design_code": "rct"}), encoding="utf-8",
                                                newline="\n")
         hang = [{"id": t, "label": t, "status": "PASS", "evidence": "x"} for t in AG._TIEU_CHI_NGUOI_TRUOC_KY["G4"]]
+        gia_dinh_khau_truoc_da_khoa(monkeypatch)  # tiền đề: khâu trước đã khoá (tests/_khau_truoc_da_khoa.py)
         monkeypatch.setattr(G4Q, "evaluate_study", lambda *a, **k: {
             "status": G4Q.STATUS_READY, "automatic_criteria": [], "approval_criteria": hang})
         monkeypatch.setenv("EBM_GATE_KEY_PATH", str(tmp_path / "khoa"))
@@ -505,6 +509,7 @@ def test_g4_07_approve_gate_tu_choi_ky_sau_khoa_du_lieu(monkeypatch, tmp_path, c
         (d / "study_meta.json").write_text(json.dumps({"data_lock_date": "2026-09-01"}), encoding="utf-8",
                                            newline="\n")
         hang = [{"id": t, "label": t, "status": "PASS", "evidence": "x"} for t in AG._TIEU_CHI_NGUOI_TRUOC_KY["G4"]]
+        gia_dinh_khau_truoc_da_khoa(monkeypatch)  # tiền đề: khâu trước đã khoá (tests/_khau_truoc_da_khoa.py)
         monkeypatch.setattr(G4Q, "evaluate_study", lambda *a, **k: {
             "status": G4Q.STATUS_READY, "automatic_criteria": [], "approval_criteria": hang})
         monkeypatch.setenv("EBM_GATE_KEY_PATH", str(tmp_path / "khoa"))
@@ -698,6 +703,7 @@ def test_g4_luong_ky_that_cuoi_chuoi(monkeypatch, _khoa_gia):
     shutil.rmtree(d, ignore_errors=True)
     try:
         dung_g0_g3_da_chot(d, study)
+        ky_g2_that(d, study)  # 29/11/2026: chốt thứ tự khâu — ký G4 đòi G2 đã khoá, như đề tài thật
         monkeypatch.setattr(sys, "argv", ["run_g4_auto.py", "--study", study])
         CS.xoa_dem()
         with contextlib.redirect_stdout(io.StringIO()):
@@ -713,8 +719,7 @@ def test_g4_luong_ky_that_cuoi_chuoi(monkeypatch, _khoa_gia):
         CS.xoa_dem()
         rc, out = _ky(monkeypatch, study, sap)
         assert rc != 0 and "G4-HUMAN-08" in out, out
-        assert not (d / "approval_ledger.json").exists() or json.loads(
-            (d / "approval_ledger.json").read_text(encoding="utf-8")) == []
+        assert ban_ghi_cong(d, "G4") == []  # sổ chỉ có bản ghi G2 của đồ gá — G4 chưa được ghi
         # (b) Xác nhận gắn dấu ⇒ ký được và đạt LOCKED.
         xac_nhan_g4(d, text)
         CS.xoa_dem()

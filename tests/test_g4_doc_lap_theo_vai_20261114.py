@@ -32,7 +32,13 @@ import cong_song as CS  # noqa: E402
 import g4_quality_gate as G4Q  # noqa: E402
 import g5_quality_gate as G5Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
-from _chuoi_da_chot import dien_sap_g4, dung_g0_g3_da_chot, sinh_sap_g4_that, xac_nhan_g4  # noqa: E402
+from _chuoi_da_chot import (  # noqa: E402
+    dien_sap_g4,
+    dung_g0_g3_da_chot,
+    ky_g2_that,
+    sinh_sap_g4_that,
+    xac_nhan_g4,
+)
 from test_g4_quality_gate import _evaluate, _row  # noqa: E402
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -170,6 +176,7 @@ def _ky_g5_pi(monkeypatch, study: str, d: Path, ref: str) -> tuple[int, str]:
 def _dung_g4_da_ky(monkeypatch, study: str, ref_tkv: str, ref_pi: str) -> tuple[Path, Path]:
     d = ROOT / "exports" / study
     dung_g0_g3_da_chot(d, study)
+    ky_g2_that(d, study)  # 29/11/2026: chốt thứ tự khâu — ký G4/G5 đòi G2 đã khoá
     sap = sinh_sap_g4_that(d, study)
     text = dien_sap_g4(sap.read_text(encoding="utf-8"))
     sap.write_text(text, encoding="utf-8", newline="\n")

@@ -43,6 +43,7 @@ Mã thoát: 0 = mọi lỗi gài đều bị đúng cổng bắt; khác 0 = có 
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import re
@@ -995,7 +996,17 @@ class WiringCheck:
     seed: Callable[[Path], Path]  # (study_dir) -> artifact_path đã ghi sẵn nội dung hợp lệ
     cli_args: Callable[[Path], List[str]]  # (artifact_path) -> list args CLI thêm
     patch_target: str  # "g8_quality_gate.evaluate_study" | "g4_quality_gate.evaluate_study" | ...
-    patch_report: Dict[str, Any]  # report GIẢ LẬP mà evaluate_study bị patch phải trả về
+    patch_report: Any  # giá trị GIẢ LẬP mà hàm bị patch phải trả về (report BLOCKED, danh sách khâu chưa khoá…)
+    # 29/11/2026: True ⇒ chỉ tính «bắt được» khi hàm bị patch THẬT SỰ được gọi — chống «đúng kết luận, sai lý do»
+    # (approve_gate từ chối ở một bước khác mà dây nối cần kiểm đã đứt).
+    bat_buoc_goi: bool = False
+
+
+# CHỐT THỨ TỰ KHÂU (29/11/2026): approve_gate đo các khâu trước bằng hàm này TRƯỚC khi chấm cổng. Đề tài canary không
+# có chuỗi G0→G(n−1) ⇒ phép kiểm dây nối BỘ CHẤM phải đặt tiền đề «khâu trước đã khoá», nếu không approve_gate từ chối
+# ở chốt thứ tự và canary báo «bắt được» vì SAI lý do (đúng lớp lỗi BH72). Dây nối của CHÍNH chốt thứ tự được kiểm
+# riêng bằng WIRING-ORDER-LOCK-NOT-ENFORCED.
+_DICH_CHOT_THU_TU = "approve_gate.BDM.khau_truoc_chua_khoa"
 
 
 def _wiring_seed_g8(study_dir: Path) -> Path:
@@ -1103,6 +1114,26 @@ def build_wiring_checks() -> List[WiringCheck]:
         ]},
     ))
 
+    checks.append(WiringCheck(
+        code="WIRING-ORDER-LOCK-NOT-ENFORCED",
+        gate="Chốt thứ tự khâu G0→G10 (ký G4 khi G2 chưa khoá)",
+        history=(
+            "Trước 29/11/2026 thứ tự khâu chỉ là khuyến nghị in ra (buoc_dang_mo): approve_gate ký được G4 khi G2 "
+            "chưa ký hay G0 đã trôi về DRAFT — trái chỉ thị bác sĩ «chưa hoàn thiện thì quay lại sửa, đạt chuẩn mới "
+            "khoá và chuyển bước»."
+        ),
+        study="CANARY-WIRING-NC-THU-TU",
+        seed=_wiring_seed_g4,
+        cli_args=lambda artifact: [
+            "--study", artifact.parent.name, "--gate", "G4", "--artifact", str(artifact),
+            "--reviewer-role", "PI", "--reviewer-ref", "PI-WIRING",
+        ],
+        patch_target=_DICH_CHOT_THU_TU,
+        patch_report=[{"gate": "G2", "muc": "READY", "status": "READY", "da_khoa": False,
+                       "ly_do": "giả lập canary — G2 chưa ký"}],
+        bat_buoc_goi=True,
+    ))
+
     return checks
 
 
@@ -1118,8 +1149,12 @@ def run_wiring_canary() -> Dict[str, Any]:
             _orig_argv = sys.argv
             sys.argv = argv
             try:
-                with _mock.patch(chk.patch_target, return_value=chk.patch_report):
+                with contextlib.ExitStack() as stack:
+                    if chk.patch_target != _DICH_CHOT_THU_TU:  # tiền đề: khâu trước đã khoá (xem _DICH_CHOT_THU_TU)
+                        stack.enter_context(_mock.patch(_DICH_CHOT_THU_TU, return_value=[]))
+                    m = stack.enter_context(_mock.patch(chk.patch_target, return_value=chk.patch_report))
                     rc = AG.main()
+                    da_goi = m.called
             finally:
                 sys.argv = _orig_argv
             ledger_path = study_dir / "approval_ledger.json"
@@ -1133,10 +1168,10 @@ def run_wiring_canary() -> Dict[str, Any]:
             # Kỳ vọng: report BLOCKED ⇒ approve_gate PHẢI từ chối (rc != 0 và
             # KHÔNG ghi ledger). Nếu ledger CÓ bản ghi dù patch trả BLOCKED,
             # dây nối đã đứt (patch không bao giờ được gọi tới).
-            caught = (rc != 0) and (not ledger_has_record)
+            caught = (rc != 0) and (not ledger_has_record) and (da_goi or not chk.bat_buoc_goi)
             results.append({
                 "code": chk.code, "gate": chk.gate, "history": chk.history,
-                "returncode": rc, "ledger_has_record": ledger_has_record, "caught": caught,
+                "returncode": rc, "ledger_has_record": ledger_has_record, "patch_called": da_goi, "caught": caught,
             })
         finally:
             _shutil.rmtree(study_dir, ignore_errors=True)
