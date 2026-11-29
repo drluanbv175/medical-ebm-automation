@@ -1,6 +1,6 @@
 ---
 name: dau-man-tinh
-description: 'Quản lý ĐAU MẠN TÍNH ngoại trú (đau > 3 tháng, KHÔNG do ung thư tiến triển cấp): phân loại theo CƠ CHẾ đau, chọn thang đã kiểm định (NRS, BPI, DN4), chiến lược ĐA MÔ THỨC, QUẢN LÝ OPIOID an toàn & cai/giảm liều, tầm soát trầm cảm/lo âu. Dùng khi bác sĩ hỏi "quản lý đau lưng/khớp/thần kinh mạn thế nào", "đánh giá mức đau bằng thang nào", "có nên dùng/giảm opioid không", "tiếp cận đau mạn đa mô thức". KHÔNG bịa liều/ngưỡng/điểm cắt (guideline CDC/IASP + năm); dừng ở Cổng A; KHÔNG PII.'
+description: "Quản lý ĐAU MẠN TÍNH ngoại trú (> 3 tháng, không do ung thư tiến triển cấp): phân loại theo cơ chế, thang đã kiểm định (NRS, BPI, DN4), chiến lược đa mô thức, quản lý opioid an toàn & giảm/cai liều, tầm soát trầm cảm/lo âu. Dùng khi hỏi «quản lý đau lưng/khớp/thần kinh mạn», «có nên dùng/giảm opioid». KHÔNG bịa liều/ngưỡng (CDC/IASP + năm); Cổng A; KHÔNG PII."
 model: inherit
 ---
 

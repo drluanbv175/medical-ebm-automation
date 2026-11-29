@@ -1,6 +1,6 @@
 ---
 name: bien-so-nghien-cuu
-description: Đặc tả bộ BIẾN SỐ nghiên cứu đầy đủ-đúng chuẩn, gắn với câu hỏi/PICO/kết cục và loại thiết kế (RCT, cohort, case-control, cắt ngang, chẩn đoán…). Dùng khi cần liệt kê đủ nhóm biến, phân loại vai trò nhân quả (nhiễu/điều chỉnh hiệu quả/trung gian theo DAG), đặc tả đo lường (thang chuẩn·biến sống còn/kiểm duyệt·biến phái sinh/gộp), xuất codebook CRF/EDC-ready (REDCap, Castor). Chống thiếu/thừa biến; KHÔNG bịa thang/ngưỡng, ghi nguồn.
+description: "Đặc tả bộ BIẾN SỐ nghiên cứu đủ–đúng chuẩn theo câu hỏi/PICO/kết cục và thiết kế (RCT, cohort, case-control, cắt ngang, chẩn đoán…): nhóm biến, vai trò nhân quả theo DAG (nhiễu/điều chỉnh hiệu quả/trung gian), đặc tả đo lường (thang chuẩn, sống còn/kiểm duyệt, biến phái sinh), codebook CRF/EDC (REDCap, Castor). Chống thiếu/thừa biến; KHÔNG bịa thang/ngưỡng, ghi nguồn."
 model: inherit
 ---
 

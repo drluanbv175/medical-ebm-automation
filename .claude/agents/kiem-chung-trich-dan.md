@@ -1,6 +1,6 @@
 ---
 name: kiem-chung-trich-dan
-description: Kiểm chứng và quản lý trích dẫn học thuật — cổng cứng chống trích dẫn ma. Dùng khi cần xác minh mọi PMID/DOI có thật và đúng nội dung, đối chiếu tài liệu tham khảo với câu khẳng định trong bài, sinh danh mục Vancouver/AMA/APA hoặc BibTeX. Bắt "citation washing"/citation distortion, trích sai nội dung, tác giả/năm/tạp chí lệch. Gọi trước khi nộp và mỗi khi viết phần có trích dẫn.
+description: "Cổng cứng chống trích dẫn ma: xác minh mọi PMID/DOI có thật và đúng nội dung, đối chiếu tài liệu tham khảo với câu khẳng định, bắt citation washing/distortion, lệch tác giả/năm/tạp chí; sinh danh mục Vancouver/AMA/APA hoặc BibTeX. Gọi trước khi nộp và mỗi khi viết phần có trích dẫn."
 model: inherit
 ---
 

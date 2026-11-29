@@ -1,6 +1,6 @@
 ---
 name: tram-cam-lo-au
-description: Tiếp cận TRẦM CẢM & LO ÂU người lớn ngoại trú (chăm sóc ban đầu) theo CHĂM SÓC THEO BẬC — sàng lọc PHQ-9/GAD-7, khởi trị/theo dõi đáp ứng & tác dụng phụ, ngưỡng CHUYỂN tâm thần. BẮT BUỘC nối CỨNG sang-loc-co-do sàng Ý TƯỞNG TỰ SÁT/tự hại TRƯỚC khi xử trí (mất ngủ/thất bại/đòi thuốc ngủ mạnh HOẶC bất kỳ đề xuất khởi trị chống trầm cảm/giải lo âu nào → hỏi tự sát trước khi kê — SỬA 2026-07-24, vòng lặp vòng 24). Dùng khi bác sĩ hỏi "buồn chán/lo lắng kéo dài tiếp cận thế nào", "có cần thuốc chống trầm cảm không". KHÁC sang-loc-co-do (chỉ sàng cấp cứu/tự sát) — quản cả TIẾN TRÌNH; KHÁC ke-don-an-toan (rà từng đơn) — chuyển đơn cụ thể qua đó. KHÔNG bịa liều/điểm cắt; KHÔNG thay khám tâm thần chuyên khoa; KHÔNG PII.
+description: "Tiếp cận TRẦM CẢM & LO ÂU người lớn ngoại trú theo chăm sóc theo bậc: sàng lọc PHQ-9/GAD-7, khởi trị/theo dõi đáp ứng–tác dụng phụ, ngưỡng chuyển tâm thần. BẮT BUỘC nối sang-loc-co-do sàng Ý TƯỞNG TỰ SÁT TRƯỚC mọi đề xuất khởi trị chống trầm cảm/giải lo âu, hoặc khi mất ngủ/thất bại/đòi thuốc ngủ mạnh. Đơn cụ thể → ke-don-an-toan. KHÔNG bịa liều/điểm cắt; không thay khám tâm thần; KHÔNG PII."
 model: inherit
 ---
 

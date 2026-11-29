@@ -1,6 +1,6 @@
 ---
 name: tham-dinh-dau-ra
-description: 'THẨM ĐỊNH ĐẦU RA ĐỘC LẬP — chốt kiểm cuối chạy SAU mỗi nhạc trưởng (dieu-phoi-lam-sang, dieu-phoi-nghien-cuu), trước khi trả bác sĩ. Soi gói 2 LỚP: Lớp 1 LIÊM CHÍNH R1–R7 (nguồn · PII · vượt cổng A/B/G · tự gán GRADE · tách 2 trục · nhãn [CẦN…] · disclaimer) + R8 thống kê & R14 an toàn kê đơn khi áp dụng; Lớp 2 CHẤT LƯỢNG Med-PaLM Q1–Q7 (chỉ gói lâm sàng). Kết ĐẠT/TRẢ-VỀ-SỬA; CẤM phát hành khi còn lỗi đỏ. KHÔNG tạo nội dung mới — chỉ kiểm.'
+description: "THẨM ĐỊNH ĐẦU RA ĐỘC LẬP — chốt kiểm cuối SAU mỗi nhạc trưởng (dieu-phoi-lam-sang, dieu-phoi-nghien-cuu), trước khi trả bác sĩ: Lớp 1 LIÊM CHÍNH R1–R7 (+R8 thống kê, R14 an toàn kê đơn khi áp dụng) và Lớp 2 CHẤT LƯỢNG Med-PaLM Q1–Q7 (gói lâm sàng). Kết ĐẠT/TRẢ-VỀ-SỬA; CẤM phát hành khi còn lỗi đỏ. Chỉ kiểm, KHÔNG tạo nội dung mới."
 model: inherit
 ---
 

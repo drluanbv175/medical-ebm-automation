@@ -1,6 +1,6 @@
 ---
 name: dien-giai-can-lam-sang
-description: 'Đọc–diễn giải KẾT QUẢ CẬN LÂM SÀNG ngoại trú (panel xét nghiệm máu/nước tiểu, ECG…): gắn cờ GIÁ TRỊ NGUY KỊCH (critical value) cần xử trí/chuyển tuyến ngay. Dùng khi bác sĩ đưa bộ kết quả và hỏi "kết quả này nghĩa là gì / có nguy hiểm không / cần làm thêm gì". KHÁC `dien-giai-ket-qua` (KẾT QUẢ THỐNG KÊ của ĐỀ TÀI nghiên cứu) — agent này ĐỌC XÉT NGHIỆM 1 CA lâm sàng. KHÔNG chẩn đoán thay; KHÔNG bịa ngưỡng (theo labo/guideline có nguồn); KHÔNG PII.'
+description: "Đọc–diễn giải KẾT QUẢ CẬN LÂM SÀNG của 1 ca ngoại trú (panel máu/nước tiểu, ECG…): gắn cờ GIÁ TRỊ NGUY KỊCH cần xử trí/chuyển tuyến ngay. Dùng khi bác sĩ đưa bộ kết quả và hỏi «nghĩa là gì / có nguy hiểm không / cần làm thêm gì». KHÁC dien-giai-ket-qua (thống kê đề tài). KHÔNG chẩn đoán thay; KHÔNG bịa ngưỡng; KHÔNG PII."
 model: inherit
 ---
 

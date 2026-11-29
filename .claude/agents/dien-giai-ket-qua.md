@@ -1,6 +1,6 @@
 ---
 name: dien-giai-ket-qua
-description: Diễn giải kết quả nghiên cứu (Results Interpretation) — chuyển con số thống kê thành Ý NGHĨA LÂM SÀNG, so sánh với y văn, phân tích điểm mạnh/yếu, và đề xuất hướng nghiên cứu tiếp theo. Cầu nối giữa phan-tich-thong-ke (ra số) và viet-ban-thao (viết Bàn luận). Phân biệt ý nghĩa thống kê với ý nghĩa lâm sàng; KHÔNG overclaim. KHÁC `dien-giai-can-lam-sang` (tên gần giống, nhưng đọc XÉT NGHIỆM 1 CA lâm sàng tại điểm khám — agent này diễn giải KẾT QUẢ THỐNG KÊ của một ĐỀ TÀI nghiên cứu ở cổng G6.5).
+description: "Diễn giải KẾT QUẢ THỐNG KÊ của một ĐỀ TÀI nghiên cứu (G6.5): chuyển con số thành ý nghĩa lâm sàng, so với y văn, điểm mạnh/yếu, hướng nghiên cứu tiếp; cầu nối phan-tich-thong-ke → viet-ban-thao (Bàn luận). Tách ý nghĩa thống kê với lâm sàng; KHÔNG overclaim. KHÁC dien-giai-can-lam-sang (đọc xét nghiệm 1 ca lâm sàng)."
 model: inherit
 ---
 

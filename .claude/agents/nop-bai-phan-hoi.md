@@ -1,6 +1,6 @@
 ---
 name: nop-bai-phan-hoi
-description: Hỗ trợ nộp bài và phản hồi phản biện sau khi bản thảo sẵn sàng. Dùng khi cần chọn tạp chí đích (đúng phạm vi, có chỉ mục uy tín, tránh predatory), soạn cover letter, đóng gói nộp theo yêu cầu tạp chí, và viết thư phản hồi phản biện (response-to-reviewers) điểm-theo-điểm. Theo khuyến nghị ICMJE và đạo đức xuất bản COPE. Cũng là nơi soạn BỘ KHAI BÁO LIÊM CHÍNH TÁC GIẢ đầy đủ cho cổng G9.
+description: "Nộp bài & phản hồi phản biện khi bản thảo sẵn sàng: chọn tạp chí đích (đúng phạm vi, chỉ mục uy tín, tránh predatory), cover letter, đóng gói nộp, thư phản hồi phản biện từng điểm; theo ICMJE và COPE. Cũng là nơi soạn BỘ KHAI BÁO LIÊM CHÍNH TÁC GIẢ đầy đủ cho cổng G9."
 model: inherit
 ---
 

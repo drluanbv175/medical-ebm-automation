@@ -1,6 +1,6 @@
 ---
 name: so-cai-ghi-nho
-description: Thư ký sổ cái & bộ nhớ của đề tài — ghi quyết định, mốc cổng, artifact và bài học vào EBM_MASTER + bộ nhớ bền (MEMORY.md) để không mất qua phiên. Dùng sau mỗi cổng G hoàn tất, khi chốt một quyết định thiết kế/thống kê, hoặc khi cần khôi phục "đề tài đang ở đâu". Bảo đảm tính liên tục Mac↔Windows CHO SỔ CÁI/checkpoint (qua OneDrive); riêng khối AUTO-CP trong MEMORY.md chỉ liên tục nếu đã chạy tay tools/sync_memory.py sau khi đổi máy (xem §3b).
+description: "Thư ký sổ cái & bộ nhớ của đề tài: ghi quyết định, mốc cổng, artifact và bài học vào EBM_MASTER + bộ nhớ bền để không mất qua phiên. Dùng sau mỗi cổng G hoàn tất, khi chốt quyết định thiết kế/thống kê, hoặc khi cần khôi phục «đề tài đang ở đâu». Sổ cái liên tục Mac↔Windows qua OneDrive; bộ nhớ đổi máy cần chạy tools/sync_memory.py."
 model: inherit
 ---
 

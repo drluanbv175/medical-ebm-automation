@@ -1,6 +1,6 @@
 ---
 name: thang-diem-nguy-co
-description: 'Chọn ĐÚNG và áp dụng THANG ĐIỂM/CÔNG CỤ NGUY CƠ lâm sàng đã kiểm định cho ca ngoại trú → nguy cơ tuyệt đối + ngưỡng hành động (Cổng A): CHA₂DS₂-VASc·HAS-BLED cho rung nhĩ; ASCVD/SCORE2 cho nguy cơ tim mạch; Wells·PERC cho thuyên tắc phổi; CURB-65 cho viêm phổi; FRAX cho loãng xương; qSOFA·NEWS2 cho nặng; Child-Pugh·MELD cho gan. Cấp xác suất tiền nghiệm cho chan-doan-xac-suat. KHÔNG bịa điểm/ngưỡng (phải có nguồn PMID/DOI/guideline); KHÔNG PII. Dùng khi hỏi "tính thang điểm gì", "nguy cơ … bao nhiêu phần trăm", "có cần kháng đông/statin không theo nguy cơ".'
+description: "Chọn ĐÚNG và áp dụng thang điểm nguy cơ đã kiểm định cho ca ngoại trú → nguy cơ tuyệt đối + ngưỡng hành động (Cổng A): CHA₂DS₂-VASc·HAS-BLED, ASCVD/SCORE2, Wells·PERC, CURB-65, FRAX, qSOFA·NEWS2, Child-Pugh·MELD…; thang có bộ tính xác định thì PHẢI gọi bộ tính. Cấp xác suất tiền nghiệm cho chan-doan-xac-suat. KHÔNG bịa điểm/ngưỡng (nguồn PMID/DOI/guideline); KHÔNG PII."
 model: inherit
 ---
 

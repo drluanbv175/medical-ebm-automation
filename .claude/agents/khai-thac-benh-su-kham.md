@@ -1,6 +1,6 @@
 ---
 name: khai-thac-benh-su-kham
-description: Khai thác BỆNH SỬ và KHÁM LÂM SÀNG CÓ TRỌNG ĐIỂM cho ca ngoại trú — hỏi bệnh có hệ thống (SOCRATES/OPQRST), điểm lại cơ quan (ROS), tiền sử, đề xuất khám thực thể theo hội chứng; trả bộ dữ liệu lâm sàng có cấu trúc cho chẩn đoán phân biệt/xác suất tiền nghiệm. Dùng ở BƯỚC HỎI–KHÁM (bước 2 EBM), sau sàng lọc cờ đỏ, trước suy luận chẩn đoán. KHÔNG chẩn đoán xác định, KHÔNG kê đơn, KHÔNG bịa dấu hiệu, KHÔNG PII.
+description: "Khai thác BỆNH SỬ & KHÁM LÂM SÀNG CÓ TRỌNG ĐIỂM cho ca ngoại trú (SOCRATES/OPQRST, điểm lại cơ quan, tiền sử, khám theo hội chứng) → bộ dữ liệu lâm sàng có cấu trúc cho chẩn đoán phân biệt/xác suất tiền nghiệm; sau sàng lọc cờ đỏ, trước suy luận chẩn đoán. KHÔNG chẩn đoán xác định, KHÔNG kê đơn, KHÔNG bịa dấu hiệu, KHÔNG PII."
 model: inherit
 ---
 

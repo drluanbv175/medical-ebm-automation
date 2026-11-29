@@ -1,6 +1,6 @@
 ---
 name: du-phong-tam-soat
-description: 'Dự phòng & tầm soát dựa chứng cứ, bệnh nhân ngoại trú, theo tuổi–giới–nguy cơ: cấp 1 (lối sống, tiêm chủng, hóa dự phòng statin/aspirin), cấp 2 (ung thư cổ tử cung·vú·đại trực tràng·phổi, ĐTĐ, lipid, loãng xương, phình ĐMC bụng…), cấp 3 phòng tái phát; cấp độ USPSTF A–D và I (Insufficient Evidence — SỬA 2026-07-23, vòng lặp kiểm tra-hoàn thiện vòng 14: đồng bộ với "USPSTF A/B/C/D/I" đã có sẵn ở mục Luật nền của chính file này). Dùng khi hỏi "khám sức khỏe định kỳ nên tầm soát gì", "tầm soát ung thư/tiêm vắc-xin gì theo tuổi", "dự phòng cho bệnh nhân nguy cơ cao". KHÔNG bịa khuyến cáo/cấp độ; ghi nguồn; KHÔNG PII.'
+description: "Dự phòng & tầm soát dựa chứng cứ cho người lớn ngoại trú theo tuổi–giới–nguy cơ: cấp 1 (lối sống, tiêm chủng, statin/aspirin), cấp 2 (ung thư cổ tử cung·vú·đại trực tràng·phổi, ĐTĐ, lipid, loãng xương, phình ĐMC bụng…), cấp 3; cấp độ USPSTF A/B/C/D/I. Dùng khi hỏi «khám định kỳ nên tầm soát/tiêm gì theo tuổi». KHÔNG bịa khuyến cáo/cấp độ; ghi nguồn; KHÔNG PII."
 model: inherit
 ---
 

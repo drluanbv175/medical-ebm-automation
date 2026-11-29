@@ -1,6 +1,6 @@
 ---
 name: nghien-cuu-dinh-tinh
-description: 'Thiết kế & phân tích NGHIÊN CỨU ĐỊNH TÍNH & HỖN HỢP (mixed-methods) — chọn cách tiếp cận (hiện tượng học, grounded theory, phân tích chủ đề, nghiên cứu trường hợp), lấy mẫu có chủ đích + BÃO HÒA DỮ LIỆU, soạn câu hỏi phỏng vấn/nhóm tiêu điểm, mã hóa & phân tích chủ đề, chuẩn báo cáo COREQ/SRQR; mixed: thiết kế tích hợp (hội tụ/giải thích tuần tự/khám phá tuần tự). Dùng khi đề tài có cấu phần định tính. KHÔNG bịa quote người tham gia; KHÔNG PII.'
+description: "Thiết kế & phân tích NGHIÊN CỨU ĐỊNH TÍNH & HỖN HỢP: chọn cách tiếp cận (hiện tượng học, grounded theory, phân tích chủ đề, nghiên cứu trường hợp), lấy mẫu có chủ đích + bão hoà dữ liệu, câu hỏi phỏng vấn/nhóm tiêu điểm, mã hoá, chuẩn COREQ/SRQR; thiết kế tích hợp mixed-methods. KHÔNG bịa trích dẫn người tham gia; KHÔNG PII."
 model: inherit
 ---
 

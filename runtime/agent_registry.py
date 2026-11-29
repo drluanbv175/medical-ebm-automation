@@ -242,9 +242,17 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 24/11/2026 (bộ gán đa trị PMM): phan-tich-thong-ke — BoGanPMM thay MICEData, R «pmmboot» — vẫn 64.
 # 23/11/2026: thêm dòng doctrine hệ nhập liệu cục bộ (tools/nhap_lieu_cuc_bo.py) vào quan-ly-du-lieu + dieu-phoi-g5.
 # 24/11/2026 (bộ gán đa trị PMM): phan-tich-thong-ke — BoGanPMM thay MICEData, R «pmmboot» — vẫn 64.
+# 29/11/2026: đồng bộ bản sao bien-so-nghien-cuu.md, cham-soc-giam-nhe.md, chan-doan-xac-suat.md, co-mau-nghien-cuu.md,
+# cong-cu-do-luong.md, dau-man-tinh.md, dien-giai-can-lam-sang.md, dien-giai-ket-qua.md, dieu-phoi-g0.md,
+# dieu-phoi-g1.md, dieu-phoi-g10.md, dieu-phoi-g2.md, dieu-phoi-g3.md, dieu-phoi-g4.md, dieu-phoi-g5.md,
+# dieu-phoi-g6.md, dieu-phoi-g7.md, dieu-phoi-g8.md, dieu-phoi-g9.md, dieu-phoi-lam-sang.md, du-phong-tam-soat.md,
+# hieu-dinh-song-ngu.md, ke-hoach-trien-khai.md, khai-thac-benh-su-kham.md, kiem-chung-trich-dan.md, kinh-te-y-te.md,
+# nghien-cuu-dinh-tinh.md, nop-bai-phan-hoi.md, quan-ly-khang-dong.md, so-cai-ghi-nho.md, tham-dinh-dau-ra.md,
+# tham-dinh-grade-nnt.md, tham-dinh-phe-binh.md, thang-diem-nguy-co.md, theo-doi-benh-man.md, thu-thu-tai-lieu.md,
+# tram-cam-lo-au.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
 # 29/11/2026: cong-cu-do-luong — bảng truy xuất phải đủ nội dung có nguồn trước khi khoá G1 (kiểm máy G1-T4).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "7cff1237f3d40155bdf259c0cb5f40371ebcb75a56df9bf68750784c908fbc7b"
+    "7d42e74509d2af0c100b184e9d501c1f8c4d6014c40e80d8a0908f5eed3ec0cb"
 )
 
 MINIMUM_AGENT_COUNT = 64
