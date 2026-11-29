@@ -56,6 +56,17 @@ def test_nhan_can_va_o_trong_la_viec_cua_he(tmp_path):
     assert any("1 ô lý do đưa vào còn nhãn [CẦN…] hoặc trống (a2)" in x for x in loi), loi
 
 
+def test_nhan_cho_may_dien_trong_ngoac_cung_la_viec_cua_he(tmp_path):
+    # Đo trên BTM (29/11/2026): ô «… · [máy điền từ đề cương nộp — CẦN CHỦ NHIỆM xác nhận]» lọt chốt vì không có «[CẦN»
+    nhan = "[máy điền từ đề cương nộp — CẦN CHỦ NHIỆM xác nhận]"
+    dong = [_dong(nguon=f"Tiêu chuẩn lựa chọn 1 (đề cương nộp Hội đồng mục 2.6.1.1) · {nhan}"), _dong("a2")]
+    loi = HD._kiem_noi_dung_truy_xuat(_out(tmp_path), "S", dong)
+    assert any("1 ô nguồn gốc còn nhãn [CẦN…] hoặc trống (a1)" in x for x in loi), loi
+    # Chữ «cần» thường trong câu văn không phải nhãn chờ
+    sach = [_dong(ly_do="Biến cần cho mô hình hiệu chỉnh (đề cương nộp Hội đồng mục 2.6.4.2)")]
+    assert HD._kiem_noi_dung_truy_xuat(_out(tmp_path / "z"), "S", sach) == []
+
+
 def test_thieu_nguyen_van_khi_bang_da_dung_cot_nguyen_van(tmp_path):
     loi = HD._kiem_noi_dung_truy_xuat(_out(tmp_path), "S", [_dong(), _dong("a2", nguyen_van="")])
     assert len(loi) == 1 and "1 mục thiếu nguyên văn câu trên phiếu in (a2)" in loi[0], loi

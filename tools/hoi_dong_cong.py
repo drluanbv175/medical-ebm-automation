@@ -1823,6 +1823,10 @@ def _kiem_pha_cong_cu(out_dir: Path, study: str) -> List[str]:
 
 #: Cột của bảng truy xuất phải có nội dung có nguồn (không nhãn chờ, không trống) trước khi G1 được khoá.
 COT_TRUY_XUAT_CO_NGUON = (("nguon_goc", "nguồn gốc"), ("ly_do_dua_vao", "lý do đưa vào"))
+# Nhãn chờ trong ngoặc vuông có chữ «CẦN» viết hoa: «[CẦN…]» và cả «[máy điền từ đề cương nộp — CẦN CHỦ NHIỆM xác
+# nhận]» (đo trên BTM 29/11/2026: dạng sau lọt chốt vì không bắt đầu bằng «[CẦN»). Chữ «cần» thường trong câu văn không
+# phải nhãn.
+_NHAN_CHO_RE = re.compile(r"\[[^\]]*CẦN")
 _TRICH_DE_CUONG_RE = re.compile(r"đề cương[^;()]*?(?:§\s*|mục\s+)(\d+(?:\.\d+)+)", re.IGNORECASE)
 _TRICH_PHU_LUC_RE = re.compile(r"Phụ lục ([A-Z])\b", re.IGNORECASE)
 _MUC_DE_CUONG_RE = re.compile(r"^#+\s+(\d+(?:\.\d+)*)\.?\s", re.MULTILINE)
@@ -1837,7 +1841,8 @@ def _kiem_noi_dung_truy_xuat(out_dir: Path, study: str, dong: List[Dict[str, str
     điền là việc của chủ nhiệm và chỉ kiểm CẤU TRÚC. Theo phân vai bác sĩ chốt 22/11/2026 (bác sĩ chỉ chốt đề tài, mục
     tiêu, số liệu thật; hệ làm phần còn lại đúng chuẩn) và nguyên tắc 29/11/2026 (bước chỉ khoá khi đạt chuẩn xác định
     trước), ba lỗi sau là việc của HỆ, G1 chưa đạt cho tới khi hết:
-    ① ô nguồn gốc/lý do còn nhãn «[CẦN…]» hoặc trống — hệ soạn từ văn bản đã chốt (đề cương nộp, SAP, văn bản gốc được
+    ① ô nguồn gốc/lý do còn nhãn chờ trong ngoặc vuông có chữ «CẦN» («[CẦN…]», «[máy điền … — CẦN CHỦ NHIỆM xác
+      nhận]») hoặc trống — hệ soạn từ văn bản đã chốt (đề cương nộp, SAP, văn bản gốc được
       trích) kèm số mục; nguồn không có trong văn bản thì tra văn bản gốc, không đoán;
     ② mục thiếu nguyên văn câu trên phiếu in — khi bảng đã dùng cột nguyên văn (`truy-xuat --nguyen-van`);
     ③ ô trích một mục/phụ lục của đề cương nộp mà đề cương hiện hành KHÔNG có (trích dẫn lỗi thời ⇒ mất truy nguyên)."""
@@ -1848,7 +1853,7 @@ def _kiem_noi_dung_truy_xuat(out_dir: Path, study: str, dong: List[Dict[str, str
 
     for cot, ten_vi in COT_TRUY_XUAT_CO_NGUON:
         cho = [d["muc"] for d in dong
-               if d.get("muc") and ("[CẦN" in (d.get(cot) or "") or not (d.get(cot) or "").strip())]
+               if d.get("muc") and (_NHAN_CHO_RE.search(d.get(cot) or "") or not (d.get(cot) or "").strip())]
         if cho:
             ra.append(f"bang_truy_xuat_cau_hoi.csv: {len(cho)} ô {ten_vi} còn nhãn [CẦN…] hoặc trống ({_ds(cho)}) "
                       f"— soạn từ văn bản đã chốt (đề cương nộp, SAP, văn bản gốc được trích) kèm số mục; không đoán")

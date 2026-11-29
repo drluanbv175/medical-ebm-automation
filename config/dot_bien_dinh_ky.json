@@ -381,9 +381,17 @@
    "ma": "G1T4-TRUY-XUAT-NHAN-CAN",
    "chot": "ô nguồn gốc/lý do của bảng truy xuất còn nhãn [CẦN…] là việc của hệ (G1 chưa đạt)",
    "tep": "tools/hoi_dong_cong.py",
-   "cu": "if d.get(\"muc\") and (\"[CẦN\" in (d.get(cot) or \"\") or not (d.get(cot) or \"\").strip())]",
+   "cu": "if d.get(\"muc\") and (_NHAN_CHO_RE.search(d.get(cot) or \"\") or not (d.get(cot) or \"\").strip())]",
    "moi": "if d.get(\"muc\") and not (d.get(cot) or \"\").strip()]",
    "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_nhan_can_va_o_trong_la_viec_cua_he"
+  },
+  {
+   "ma": "G1T4-TRUY-XUAT-NHAN-CHO-MAY-DIEN",
+   "chot": "nhãn chờ «[máy điền … — CẦN CHỦ NHIỆM xác nhận]» (không bắt đầu bằng «[CẦN») vẫn là việc của hệ (G1 chưa đạt)",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "_NHAN_CHO_RE = re.compile(r\"\\[[^\\]]*CẦN\")",
+   "moi": "_NHAN_CHO_RE = re.compile(r\"\\[CẦN\")",
+   "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_nhan_cho_may_dien_trong_ngoac_cung_la_viec_cua_he"
   },
   {
    "ma": "G1T4-TRUY-XUAT-NGUYEN-VAN",
