@@ -85,7 +85,8 @@ def chay_test(goc: Path, test: str) -> int:
     _xoa_cache(goc)
     try:
         r = subprocess.run([sys.executable, "-B", "-m", "pytest", "-x", "-q", "-p", "no:cacheprovider", test],
-                           cwd=goc, capture_output=True, text=True, timeout=THOI_HAN)
+                           cwd=goc, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=THOI_HAN)
         return r.returncode
     except subprocess.TimeoutExpired:
         return 124
@@ -126,7 +127,8 @@ def chay(goc: Path, chi: Optional[List[str]] = None) -> Dict[str, Any]:
 
 def _git_ra(goc: Path, *args: str) -> str:
     try:
-        r = subprocess.run(["git", "-C", str(goc), *args], capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["git", "-C", str(goc), *args], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=120)
         return r.stdout.strip() if r.returncode == 0 else ""
     except (OSError, subprocess.TimeoutExpired):
         return ""
@@ -140,7 +142,7 @@ def tao_ban_sao(goc: Path, thu_muc: Optional[Path] = None) -> Optional[Path]:
         return None
     dich = (thu_muc or Path.home() / ".ebm-worktrees") / f"dot-bien-{dt.datetime.now():%Y%m%d-%H%M%S}"
     r = subprocess.run(["git", "-C", str(goc), "worktree", "add", "--detach", "-q", str(dich), "HEAD"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return dich if r.returncode == 0 else None
 
 
@@ -185,7 +187,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     finally:
         if ban_sao is not None:
             subprocess.run(["git", "-C", str(goc), "worktree", "remove", "--force", str(ban_sao)],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     if a.json:
         print(json.dumps(ket, ensure_ascii=False, indent=1))
         return ma_thoat(ket)
