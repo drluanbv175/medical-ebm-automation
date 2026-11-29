@@ -730,6 +730,8 @@ def test_pipeline_that_ky_bang_khoa_vai_tro_dat_locked_va_ghi_g4_lock_date(tmp_p
     _configure_test_signing_key(tmp_path, monkeypatch, role="STATISTICIAN")
     try:
         _seed_g0_g1_g3(d)
+        from _chuoi_da_chot import ky_g2_that
+        ky_g2_that(d, study)  # 29/11/2026: chốt thứ tự khâu — ký G4 đòi G2 đã khoá
         gen = subprocess.run(
             [PYTHON, str(TOOLS_DIR / "run_g4_auto.py"), "--study", study],
             cwd=REPO_ROOT, capture_output=True, text=True, timeout=60,

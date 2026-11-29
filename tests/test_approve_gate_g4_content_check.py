@@ -32,6 +32,8 @@ if str(TOOLS_DIR) not in sys.path:
 import approve_gate as AG  # noqa: E402
 import run_g4_auto as G4  # noqa: E402
 
+from tests._khau_truoc_da_khoa import lenh_approve_gate_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự 29/11/2026
+
 
 def _rmtree_retry(d: Path, attempts: int = 5, delay_s: float = 0.2) -> None:
     for _ in range(attempts):
@@ -98,16 +100,18 @@ def test_cli_refuses_to_sign_fresh_sap_and_writes_no_ledger(tmp_path, monkeypatc
         ledger_path = study_dir / "approval_ledger.json"
         assert not ledger_path.exists()
 
+        # Tiền đề: khâu trước đã khoá — để lời từ chối đến từ BỘ CHẤM NỘI DUNG SAP, không phải chốt thứ tự khâu.
         result = subprocess.run(
-            [PYTHON, str(TOOLS_DIR / "approve_gate.py"),
-             "--study", study, "--gate", "G4",
-             "--artifact", str(artifact_path),
-             "--reviewer-role", "METHODS_STATISTICS_REVIEWER",
-             "--reviewer-ref", "TEST-REVIEWER"],
+            lenh_approve_gate_khau_truoc_da_khoa(
+                "--study", study, "--gate", "G4",
+                "--artifact", str(artifact_path),
+                "--reviewer-role", "METHODS_STATISTICS_REVIEWER",
+                "--reviewer-ref", "TEST-REVIEWER"),
             cwd=REPO_ROOT, capture_output=True, text=True, timeout=60,
         )
         assert result.returncode != 0, result.stdout + result.stderr
         assert "TỪ CHỐI ký G4" in result.stdout
+        assert 'khâu trước CHƯA khoá' not in result.stdout  # bị chặn đúng luật nội dung, không nhờ chốt thứ tự
         assert not ledger_path.exists(), "Không được ghi ledger khi SAP còn placeholder"
     finally:
         _rmtree_retry(study_dir)

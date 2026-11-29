@@ -45,6 +45,7 @@ import lock_analysis_dataset as LAD  # noqa: E402
 import run_g5_auto as G5A  # noqa: E402
 
 from tests._chuoi_da_chot import danh_dau_de_tai_thu  # noqa: E402
+from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
 from tests.g5_test_helpers import (  # noqa: E402
     configure_test_signing_key,
     lock_g5_fixture,
@@ -646,6 +647,7 @@ def test_g5_approve_gate_trang_thai_review_liet_ke_muc_can_nguoi_ra(monkeypatch,
         {"id": "G5-AUTO-04b", "label": "SDV", "status": "REVIEW", "evidence": "sdv_chua_khai"},
         {"id": "G5-HUMAN-01", "label": "ký", "status": "REVIEW", "evidence": "approval_ledger_G5=False"}]}
     monkeypatch.setattr(G5Q, "evaluate_study", lambda *a, **k: bao_cao)
+    gia_dinh_khau_truoc_da_khoa(monkeypatch)  # tiền đề: khâu trước đã khoá (tests/_khau_truoc_da_khoa.py)
     monkeypatch.setattr(sys, "argv", ["approve_gate.py", "--study", _STUDY_AG, "--gate", "G5", "--artifact", str(cp),
                                       "--reviewer-role", "DATA_GOVERNANCE_QA_REVIEWER", "--reviewer-ref", "DM-01"])
     assert AG.main() != 0

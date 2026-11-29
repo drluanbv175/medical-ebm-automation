@@ -47,6 +47,8 @@ import g8_quality_gate as G8Q  # noqa: E402
 import g9_quality_gate as G9Q  # noqa: E402
 import g10_quality_gate as G10Q  # noqa: E402
 
+from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+
 _STUDY = "PYTEST-G2-SUBDIR-REJECTED-PATH-20260904"
 
 # Đủ nội dung không có "[CẦN" — tránh G2Q.unresolved_critical_placeholders() gây
@@ -114,6 +116,7 @@ def _quality_gates_report_ready(monkeypatch):
 
 
 def _run_main(monkeypatch, *args) -> int:
+    gia_dinh_khau_truoc_da_khoa(monkeypatch)  # tiền đề: khâu trước đã khoá (tests/_khau_truoc_da_khoa.py)
     monkeypatch.setattr(sys, "argv", ["approve_gate.py", *args])
     return AG.main()
 

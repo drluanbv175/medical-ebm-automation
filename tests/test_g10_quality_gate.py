@@ -24,6 +24,8 @@ import g10_quality_gate as G10Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 
+from tests._khau_truoc_da_khoa import gia_dinh_khau_truoc_da_khoa  # noqa: E402 — chốt thứ tự khâu 29/11/2026
+
 
 def _complete_readiness(study: str) -> dict:
     payload = G10Q.build_readiness_template(study)
@@ -390,8 +392,10 @@ def test_gate_contract_requires_pi_for_g10():
     assert not GC.reviewer_role_satisfies_gate("G10", "BIOSTATISTICIAN")
 
 
-def test_approve_gate_rejects_non_checkpoint_artifact_for_g10(monkeypatch):
+def test_approve_gate_rejects_non_checkpoint_artifact_for_g10(monkeypatch, capsys):
     study = "PYTEST-G10-WRONG-ARTIFACT"
+    # Tiền đề: khâu trước đã khoá — để lời từ chối đến từ LUẬT ARTIFACT G10 đang kiểm, không phải chốt thứ tự khâu.
+    gia_dinh_khau_truoc_da_khoa(monkeypatch)
     out_dir = REPO_ROOT / "exports" / study
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True)
@@ -416,6 +420,7 @@ def test_approve_gate_rejects_non_checkpoint_artifact_for_g10(monkeypatch):
             assert APPROVE.main() == 1
         finally:
             sys.argv = argv
+        assert 'khâu trước CHƯA khoá' not in capsys.readouterr().out  # bị chặn đúng luật, không nhờ chốt thứ tự
     finally:
         shutil.rmtree(out_dir, ignore_errors=True)
 
@@ -452,6 +457,7 @@ def test_approve_gate_signs_ready_g10_checkpoint_only_in_synthetic_test(
             "automatic_criteria": [],
         },
     )
+    gia_dinh_khau_truoc_da_khoa(monkeypatch)  # tiền đề: khâu trước đã khoá (tests/_khau_truoc_da_khoa.py)
     argv = sys.argv
     sys.argv = [
         "approve_gate.py",
