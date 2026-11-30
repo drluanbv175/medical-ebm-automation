@@ -416,8 +416,15 @@ def dung_phieu(study: str, goc: Path = REPO) -> Tuple[Path, Path, int]:
             if p_x:
                 dong.append(f"   - Phân xử: {p_x.get('ly_do', '')} — căn cứ: {p_x.get('can_cu', '')}")
             dong.append("")
+    # 30/11/2026: phiếu là đầu ra máy nằm trong exports/ nên phải mang nhãn trạng thái như mọi tài liệu nghiên cứu
+    # (`verify_exports_integrity` luật 3 báo EXP-NO-DISCLAIMER cho phiếu C1a). Nhãn đặt ở CUỐI để số thứ tự mục và
+    # bảng số→khoá không đổi.
+    dong += ["", "---", "", "Cần bác sĩ kiểm chứng. Phiếu do máy dựng: phát hiện của máy và kết luận phân xử của agent "
+             "không phải nhãn bác sĩ, không mở hay khoá cổng nào."]
     md = thu_muc(study, goc) / f"PHIEU_DUYET_KIEM_MAY_{study}.md"
-    md.write_text("\n".join(dong).rstrip() + "\n", encoding="utf-8", newline="\n")
+    tam = md.with_name(md.name + ".tam")
+    tam.write_text("\n".join(dong).rstrip() + "\n", encoding="utf-8", newline="\n")
+    os.replace(tam, md)
     return md, tep_phieu(study, goc), len(muc)
 
 
