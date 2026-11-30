@@ -270,7 +270,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 30/11/2026 (QMS + nguyên tắc cổng): 11 dieu-phoi-gN + giam-khao-cong + dieu-phoi-nghien-cuu nhận khối sinh từ
 # config/nguyen_tac_cong.json; _TU-CHINH-SUA-PROTOCOL §0 trỏ công cụ QMS — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "7cbaab9de5d0c27e36dd66745ee0da431f1d99714a1148031132457b74f9ffdf"
+    "fc51f92c32f454e928e8244fe8ca67c208b91f3df974c8bfdf3992e893eaa95a"
 )
 
 MINIMUM_AGENT_COUNT = 64

@@ -400,6 +400,8 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G6-AUTO-04": "G6-T1", "G6-AUTO-05": "G6-T1", "G6-AUTO-06": "G6-T1", "G6-AUTO-07": "G6-T1",
         "G6-AUTO-08": "G6-T1", "G6-AUTO-09": "G6-T2|G6-T4|G6-T5|G6-T1", "G6-AUTO-10": "G6-T1",
         "G6-AUTO-11": "G6-T1",  # 14/11/2026: SAP §4 gọi postStratify( ⇒ script chạy svydesign( + postStratify(
+        # 30/11/2026 (NTC-G6-5): bản diễn giải không nói quá — chấm bằng ĐÚNG dien_giai_ket_qua.kiem của G6-T3.
+        "G6-AUTO-12": "G6-T3",
         "G6-HUMAN-01": "STATISTICIAN@G6-T1",
     },
     "G7": {
