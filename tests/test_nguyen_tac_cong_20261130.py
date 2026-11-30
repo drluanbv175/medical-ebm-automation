@@ -31,8 +31,12 @@ def d():
 def test_phu_du_moi_tieu_chi_va_du_11_cong(d):
     assert N.kiem_phu(d) == []
     assert set(d["cong"]) == set(Q.CONG) and sum(len(v) for v in d["cong"].values()) == 58
-    assert [n["ma"] for v in d["cong"].values() for n in v if not n["tieu_chi"]] == [
-        "NTC-G2-6", "NTC-G5-6", "NTC-G6-5", "NTC-G7-6"]
+    # 30/11/2026 (lần 2): bác sĩ duyệt ánh xạ 4 chốt máy mới — không còn nguyên tắc ⚪ nào.
+    assert [n["ma"] for v in d["cong"].values() for n in v if not n["tieu_chi"]] == []
+    da = {n["ma"]: n["tieu_chi"] for v in d["cong"].values() for n in v}
+    assert (da["NTC-G2-6"], da["NTC-G5-6"], da["NTC-G6-5"], da["NTC-G7-6"]) == (
+        ["G2-AUTO-12"], ["G5-AUTO-14"], ["G6-AUTO-12"], ["G7-AUTO-10"])
+    assert d["duyet_anh_xa"][0]["loi_bac_si"] == "Duyệt nguyên văn (Recommended)"
 
 
 def test_noi_dung_khop_ban_bac_si_da_duyet(d):
@@ -66,7 +70,7 @@ def test_kiem_phu_bat_tung_loai_loi(d, pha, can_bat):
     elif pha == "khong_chung":
         x["cong"]["G3"][0]["chung"] = ["XX"]
     elif pha == "rong_khong_khai":
-        x["cong"]["G2"][5]["ai_lam"] = "Hệ"
+        x["cong"]["G2"][5]["tieu_chi"], x["cong"]["G2"][5]["ai_lam"] = [], "Hệ"
     elif pha == "cong_trong":
         x["cong"]["G10"] = []
     elif pha == "mat_xn":

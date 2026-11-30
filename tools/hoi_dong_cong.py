@@ -412,6 +412,9 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G7-AUTO-08": "G7-T1",
         # 23/11/2026: không điền sai kiểu (chốt chung quet_dien_sai_kieu) — viet-ban-thao dựng bản thảo bằng bộ sinh
         "G7-AUTO-09": "G7-T1",
+        # 30/11/2026 (NTC-G7-6): Tóm tắt + Kết luận nêu đúng kết cục chính và độ chắc chắn, không «spin»
+        # — viet-ban-thao.
+        "G7-AUTO-10": "G7-T1",
         "G7-HUMAN-01": "PI@G7-T1", "G7-HUMAN-02": "PI@G7-T1", "G7-HUMAN-03": "PI@G7-T1", "G7-HUMAN-04": "PI@G7-T1",
         "G7-HUMAN-05": "PI@G7-T1",
     },

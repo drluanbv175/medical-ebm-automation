@@ -51,7 +51,8 @@ TEP = Q.BASE / "config" / "nguyen_tac_cong.json"
 SCHEMA = "nguyen_tac_cong/v1"
 # Băm nội dung ĐÃ ĐƯỢC BÁC SĨ DUYỆT (30/11/2026). Chỉ đổi khi bác sĩ duyệt lại văn bản mới — ghi lời duyệt vào
 # `duyet` của tệp dữ liệu trong cùng commit.
-BAM_DA_DUYET = "e6e051bcdd35af417cd9996e4e075031720a098ce4ae67b5f31f109bc2a1de0b"
+# 30/11/2026 (lần 2): bác sĩ duyệt ánh xạ 4 chốt máy mới (NTC-G2-6/G5-6/G6-5/G7-6) — nguyên văn ở khối «duyet_anh_xa».
+BAM_DA_DUYET = "4f06b392a6ac30d11b6e61596ac43a0da8eddd346c3def941f840cf0496064d5"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 

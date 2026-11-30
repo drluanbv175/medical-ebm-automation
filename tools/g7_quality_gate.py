@@ -692,6 +692,143 @@ def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
     return list(dict.fromkeys(loi))
 
 
+# ── G7-AUTO-10 — không «spin» ở Tóm tắt và Kết luận (NTC-G7-6, bác sĩ duyệt nguyên văn 30/11/2026) ──────────────────
+# «Tóm tắt và kết luận phản ánh đúng kết cục chính và độ chắc chắn; không nhấn kết cục phụ/nhóm nhỏ thay kết cục chính
+# không có ý nghĩa.» Căn cứ: CONSORT 2025 (tóm tắt); Boutron và cs. (spin). Máy đo: (1) cụm nói quá và (2) ngôn ngữ nhân
+# quả ở thiết kế không can thiệp — CÙNG bộ cụm của tools/dien_giai_ket_qua.py; (3) kết cục chính có mặt trong Tóm tắt và
+# Kết luận; (4) kết cục chính KHÔNG có ý nghĩa (KTC 95% chứa giá trị không hiệu ứng, đọc từ Bảng kết quả chính của
+# G6_DIEN_GIAI) mà Kết luận không nói ra ⇒ spin. Không thay người đọc: hội đồng/phản biện vẫn đọc nội dung.
+_THUOC_DO_TY_SO = re.compile(r"\b(?:a?OR|a?RR|a?HR|a?PR|IRR|SHR|sHR|tỷ\s+số|ratio)\b", re.I)
+_THUOC_DO_HIEU_SO = re.compile(r"\b(?:W?MD|SMD|RD|ARR|ARD|β|beta|hiệu\s+số|chênh\s+lệch|difference)\b", re.I)
+KHONG_AP_DUNG = "khong_ap_dung"  # thước đo ước lượng (tỷ lệ, trung bình, Se/Sp, AUC…) — không có giả thuyết vô hiệu
+_THUA_NHAN_KHONG_Y_NGHIA = re.compile(
+    r"khong\s+(?:co\s+)?(?:khac\s+biet|y\s+nghia|lien\s+quan|cai\s+thien)|khong\s+(?:cho\s+thay|ghi\s+nhan|tim\s+thay)"
+    r"|chua\s+(?:cho\s+thay|du\s+bang\s+chung|ghi\s+nhan)|\bno\s+(?:significant|statistically|evidence)"
+    r"|\bdid\s+not\b|\bwas\s+not\b|\bwere\s+not\b|\bnot\s+(?:significant|associated)")
+
+
+def _khong_dau(van: Any) -> str:
+    import unicodedata  # noqa: PLC0415
+
+    s = unicodedata.normalize("NFD", str(van or "").replace("đ", "d").replace("Đ", "D"))
+    return re.sub(r"\s+", " ", "".join(c for c in s if unicodedata.category(c) != "Mn").lower())
+
+
+def _tu_noi_dung(van: str) -> List[str]:
+    return [t for t in re.findall(r"[a-z0-9]+", _khong_dau(re.sub(r"\([^)]*\)", " ", van))) if len(t) > 2]
+
+
+def _co_nhac(muc: str, ten: str) -> bool:
+    """Mục có nhắc kết cục chính không — ≥ 60 % (làm tròn LÊN) từ nội dung của tên có mặt (chịu được viết lại nhẹ,
+    không nhận một hai chữ chung chung như «nhập viện»)."""
+    tu = _tu_noi_dung(ten)
+    if not tu:
+        return False
+    co = set(re.findall(r"[a-z0-9]+", _khong_dau(muc)))
+    return sum(t in co for t in tu) >= max(1, -(-6 * len(tu) // 10))
+
+
+def ket_cuc_chinh_da_chot(meta: Mapping[str, Any]) -> str:
+    """Tên kết cục chính đã chốt — đọc bằng bộ đọc CHUẨN khung_de_tai.ket_cuc_chinh (G1 trước, G0 sau; nhận cả dạng
+    chuỗi lẫn {name, measure, timepoint, type})."""
+    import khung_de_tai as KDT  # noqa: PLC0415
+
+    ten = KDT.ket_cuc_chinh(meta or {}).get("name")
+    return str(ten).strip() if PC.co_noi_dung_that(ten) else ""
+
+
+def y_nghia_ket_cuc_chinh(out_dir: Path, study: str, ten: str) -> Any:
+    """True/False = KTC 95% của kết cục chính loại trừ / chứa giá trị không hiệu ứng (1 với thước đo tỷ số, 0 với hiệu
+    số); KHONG_AP_DUNG = thước đo ước lượng (tỷ lệ, trung bình, độ nhạy/đặc hiệu, AUC…) không có giả thuyết vô hiệu;
+    None = không đọc được (chưa có bản diễn giải, không có bảng, KTC không đọc được)."""
+    import dien_giai_ket_qua as DG  # noqa: PLC0415
+
+    p = DG.duong_dan(study, out_dir)
+    if not p.is_file():
+        return None
+    van = p.read_text(encoding="utf-8")
+    muc1 = DG._muc(van, DG.MUC[0])
+    if not muc1:
+        return None
+    dau = van.find(muc1)
+    bang = [h for d, _c, h in DG.cac_bang(van) if dau <= DG._vi_tri_dong(van, d) < dau + len(muc1)]
+    if not bang or len(bang[0]) < 2 or any(c not in bang[0][0] for c in ("Kết cục", "Thước đo", "KTC 95%")):
+        return None
+    td = bang[0][0]
+    dong = next((h for h in bang[0][1:] if len(h) == len(td) and _co_nhac(h[td.index("Kết cục")], ten)), None)
+    if dong is None:
+        dong = bang[0][1] if len(bang[0][1]) == len(td) else None
+    if dong is None:
+        return None
+    thuoc_do = dong[td.index("Thước đo")]
+    if _THUOC_DO_TY_SO.search(thuoc_do):
+        khong = 1.0
+    elif _THUOC_DO_HIEU_SO.search(thuoc_do):
+        khong = 0.0
+    else:
+        return KHONG_AP_DUNG
+    m = DG._KTC.search(dong[td.index("KTC 95%")].replace("−", "-"))
+    if not m:
+        return None
+    duoi, tren = (float(x.replace(",", ".")) for x in m.groups())
+    return not duoi <= khong <= tren
+
+
+def _muc_den_tieu_de_sau(text: str, ten: str) -> str:
+    """Mục từ tiêu đề `ten` tới tiêu đề Markdown «## …» kế tiếp (Kết luận thường tiếp «LỜI CẢM ƠN»/«KHAI BÁO»)."""
+    i = text.find(ten)
+    if i < 0:
+        return ""
+    j = text.find("\n## ", i + len(ten))
+    return text[i: j if j > 0 else len(text)]
+
+
+def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any],
+                    design_code: Optional[str]) -> Dict[str, str]:
+    """G7-AUTO-10 — {status, evidence}. Lỗi nói quá/nhân quả/kết cục chính không ý nghĩa mà kết luận không nói ⇒ BLOCK;
+    thiếu dữ kiện để đối chiếu ⇒ REVIEW («chưa đo được», không bao giờ PASS)."""
+    import dien_giai_ket_qua as DG  # noqa: PLC0415
+
+    tom_tat = _section(text or "", "TÓM TẮT", "I. GIỚI THIỆU")
+    ket_luan = _muc_den_tieu_de_sau(text or "", "V. KẾT LUẬN")
+    if not (tom_tat.strip() and ket_luan.strip()):
+        return {"status": "REVIEW", "evidence": "chưa có Tóm tắt hoặc Kết luận — chưa đo được"}
+    hai_muc = strip_placeholder_blocks(tom_tat + "\n" + ket_luan)
+    loi: List[str] = []
+    for bt, ly_do in DG._CUM_QUA_MUC:
+        if bt.search(hai_muc):
+            loi.append(f"nói quá: {ly_do}")
+    if design_code in DG.THIET_KE_KHONG_CAN_THIEP:
+        for bt, cum in DG._CUM_NHAN_QUA:
+            if bt.search(hai_muc):
+                loi.append(f"nhân quả: {cum} — thiết kế {design_code} chỉ cho thấy liên quan")
+    xem: List[str] = []
+    ten = ket_cuc_chinh_da_chot(meta)
+    if design_code == "qualitative":
+        # Định tính không có kết cục chính định lượng (SRQR: câu hỏi/hiện tượng nghiên cứu) — chỉ kiểm cụm nói
+        # quá/nhân quả.
+        if loi:
+            return {"status": "BLOCK", "evidence": "; ".join(loi)}
+        return {"status": "PASS", "evidence": "thiết kế định tính — không có kết cục chính định lượng; Tóm tắt + "
+                                              "Kết luận không có cụm nói quá/nhân quả"}
+    if not ten:
+        xem.append("chưa đọc được kết cục chính đã chốt (gate_params.G1/G0.primary_outcome)")
+    else:
+        for nhan, muc in (("Tóm tắt", tom_tat), ("Kết luận", ket_luan)):
+            if not _co_nhac(muc, ten):
+                xem.append(f"{nhan} không nhắc kết cục chính «{ten[:60]}»")
+        y_nghia = y_nghia_ket_cuc_chinh(Path(out_dir), study, ten)
+        if y_nghia is None:
+            xem.append("không đối chiếu được ý nghĩa kết cục chính (Bảng kết quả chính G6_DIEN_GIAI chưa đọc được)")
+        elif y_nghia is False and not _THUA_NHAN_KHONG_Y_NGHIA.search(_khong_dau(ket_luan)):
+            loi.append("kết cục chính KHÔNG có ý nghĩa (KTC 95% chứa giá trị không hiệu ứng) mà Kết luận không nói ra")
+    if loi:
+        return {"status": "BLOCK", "evidence": "; ".join(loi + xem)}
+    if xem:
+        return {"status": "REVIEW", "evidence": "; ".join(xem)}
+    return {"status": "PASS", "evidence": f"Tóm tắt + Kết luận nêu kết cục chính «{ten[:60]}», không cụm nói quá/spin"}
+
+
 def evaluate_g7_quality(
     *,
     manuscript_text: str,
@@ -708,6 +845,7 @@ def evaluate_g7_quality(
     o_cho_du_kien: Optional[List[str]] = None,
     lech_alpha: Optional[List[str]] = None,
     dien_sai_kieu: Optional[List[str]] = None,
+    chong_spin: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, Any]:
     """Chấm G7 theo hai tầng: máy kiểm được vs người thật phải chốt.
 
@@ -881,6 +1019,15 @@ def evaluate_g7_quality(
             str(do_nhay_g6.get("status") or "REVIEW"), str(do_nhay_g6.get("evidence") or ""),
             "Chạy `chay_sap_g6.py chay` đủ đặc tả trên dữ liệu đã khoá rồi sinh lại bản thảo (run_g7_auto.py) — §5 "
             "phải có mọi mục vai «do_nhay», không bỏ mục nào, không thêm mục ngoài đặc tả.",
+        ))
+
+    # ── G7-AUTO-10 — chống spin ở Tóm tắt/Kết luận (30/11/2026, NTC-G7-6) — xem cham_chong_spin ──
+    if chong_spin is not None:
+        automatic.append(_criterion(
+            "G7-AUTO-10", "Không «spin» ở Tóm tắt và Kết luận: nêu đúng kết cục chính và độ chắc chắn",
+            str(chong_spin.get("status") or "REVIEW"), str(chong_spin.get("evidence") or "chưa đo được"),
+            "Viết lại Tóm tắt/Kết luận theo kết cục chính đã chốt; kết cục chính không có ý nghĩa thì nói rõ, không "
+            "nhấn kết cục phụ/nhóm nhỏ; bỏ cụm nói quá; thiết kế quan sát chỉ nói «liên quan».",
         ))
 
     # ── Điền sai kiểu (23/11/2026 — chốt chung quet_dien_sai_kieu) ─────────────
@@ -1146,7 +1293,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
     try:
         _dc_live, design_drift_warning = GC.resolve_design_code(out_dir)
     except Exception:  # pragma: no cover - lưới an toàn
-        design_drift_warning = None
+        _dc_live, design_drift_warning = None, None
 
     report = evaluate_g7_quality(
         manuscript_text=text,
@@ -1162,6 +1309,7 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         do_nhay_g6=doi_chieu_do_nhay_g6(out_dir, text),
         lech_alpha=lech_alpha_g7(out_dir, study, text),
         dien_sai_kieu=_quet_dien_sai_kieu(text),
+        chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)
         + [str(x) for x in ((checkpoints.get("G7") or {}).get("o_cho_co_du_kien_khi_sinh") or [])],
     )
