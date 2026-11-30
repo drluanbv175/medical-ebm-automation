@@ -442,6 +442,123 @@ def _real_text_list(value: Any) -> list[str]:
     return [text for item in value if (text := _real_text(item))]
 
 
+# ── 30/11/2026 — NTC-G2-6 «Bảo vệ bổ sung cho nhóm dễ tổn thương» (bác sĩ duyệt NGUYÊN VĂN: «Khi quần thể có người cao
+# tuổi suy giảm nhận thức, người bệnh nặng, người phụ thuộc… phải nêu biện pháp bảo vệ bổ sung và người đại diện hợp
+# pháp»). Căn cứ CIOMS 2016 hướng dẫn 15–19; Helsinki 2024 §19–20. Nhóm nhận diện từ QUẦN THỂ + TIÊU CHÍ CHỌN đã pin ở
+# G1 — KHÔNG đọc tiêu chí loại; trong câu quần thể, phần sau «loại trừ» bị bỏ; cụm bị phủ định («trừ/không …») bỏ qua.
+# Quét từ khoá là SÀNG LỌC: không thay phán đoán của Hội đồng Đạo đức (bắt sót ⇒ thêm mẫu, không nới chốt).
+NHOM_DE_TON_THUONG: tuple[dict[str, Any], ...] = (
+    {"ma": "thai_phu", "ten": "Phụ nữ mang thai hoặc cho con bú", "can_cu": "CIOMS 2016 hướng dẫn 19",
+     "mau": r"mang thai|thai phu|co thai|cho con bu|nuoi con bang sua me",
+     "muc": ("ly_do_dua_vao", "nguy_co_thai_tre", "bien_phap_bao_ve")},
+    {"ma": "tre_em", "ten": "Trẻ em và vị thành niên", "can_cu": "CIOMS 2016 hướng dẫn 17",
+     "mau": r"tre em|vi thanh nien|duoi 18 tuoi|duoi 16 tuoi|so sinh|nhu nhi|hoc sinh",
+     "muc": ("ly_do_dua_vao", "nguoi_dai_dien_hop_phap", "bien_phap_bao_ve")},
+    {"ma": "suy_giam_nang_luc", "ten": "Người không đủ năng lực tự đồng thuận", "can_cu": "CIOMS 2016 hướng dẫn 16",
+     "mau": r"suy giam nhan thuc|sa sut tri tue|mat tri nho|mat nang luc|han che nang luc|nguoi giam ho"
+            r"|dai dien hop phap|tam than",
+     "muc": ("ly_do_dua_vao", "nguoi_dai_dien_hop_phap", "bien_phap_bao_ve")},
+    {"ma": "benh_nang", "ten": "Người bệnh nặng hoặc giai đoạn cuối", "can_cu": "CIOMS 2016 hướng dẫn 15",
+     "mau": r"benh nang|giai doan cuoi|giai doan muon|cham soc giam nhe|hoi suc|nguy kich|di can",
+     "muc": ("ly_do_dua_vao", "bien_phap_bao_ve")},
+    {"ma": "quan_he_phu_thuoc", "ten": "Người trong quan hệ phụ thuộc hoặc thứ bậc",
+     "can_cu": "CIOMS 2016 hướng dẫn 15",
+     "mau": r"quan nhan|bo doi|chien si|sinh vien|cap duoi|pham nhan|tu nhan|tam giam",
+     "muc": ("ly_do_dua_vao", "bien_phap_bao_ve")},
+    {"ma": "yeu_the_xa_hoi", "ten": "Nhóm yếu thế xã hội", "can_cu": "CIOMS 2016 hướng dẫn 15",
+     "mau": r"dan toc thieu so|ho ngheo|vo gia cu|nguoi nhap cu|ti nan",
+     "muc": ("ly_do_dua_vao", "bien_phap_bao_ve")},
+)
+TEN_MUC_BAO_VE = {"ly_do_dua_vao": "Lý do đưa vào", "nguy_co_thai_tre": "Nguy cơ cho thai/trẻ bú mẹ",
+                  "nguoi_dai_dien_hop_phap": "Người đại diện hợp pháp", "bien_phap_bao_ve": "Biện pháp bảo vệ"}
+TIEU_DE_TL3B = "## TÀI LIỆU 3b — BẢO VỆ NHÓM DỄ TỔN THƯƠNG"
+NOI_DUNG_TOI_THIEU_TL3B = 20  # ký tự chữ-số tối thiểu của một mục (chặn «có», «ok», «như trên»)
+# Phủ định NGAY TRƯỚC từ khoá (≤ 3 từ) ⇒ không tính. Chiều an toàn là BẮT THỪA: «không phân biệt / không giới hạn»
+# là câu BAO GỒM, «cư trú / trụ sở» không phải «trừ» — không được nuốt mất nhóm dễ tổn thương.
+_PHU_DINH_TRUOC = re.compile(r"\b(khong(?! phan biet| gioi han| ke )|(?<!cu )tru(?! so)|loai tru|ngoai tru"
+                             r"|khong bao gom|khong nhan)\b\W*(?:\w+\W+){0,3}$")
+_CAT_LOAI_TRU = re.compile(r"\b(loai tru|tieu chi loai|tieu chuan loai)\b")
+
+
+def _khong_dau_thuong(van_ban: Any) -> str:
+    s = unicodedata.normalize("NFD", str(van_ban or "").replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in s if unicodedata.category(c) != "Mn").lower()
+
+
+def nhom_de_ton_thuong(meta: Optional[Mapping[str, Any]]) -> Optional[list[dict[str, Any]]]:
+    """Các nhóm dễ tổn thương có trong quần thể/tiêu chí chọn G1; None = G1 chưa pin quần thể lẫn tiêu chí chọn."""
+    g1 = _gate_meta(meta, "G1")
+    quan_the = _real_text(g1.get("population"))
+    tieu_chi_chon = _real_text_list(g1.get("inclusion_criteria"))
+    if not quan_the and not tieu_chi_chon:
+        return None
+    doan: list[str] = []
+    if quan_the:
+        q = _khong_dau_thuong(quan_the)
+        cat = _CAT_LOAI_TRU.search(q)
+        doan.append(q[:cat.start()] if cat else q)
+    doan += [_khong_dau_thuong(x) for x in tieu_chi_chon]
+    thay: list[dict[str, Any]] = []
+    for nhom in NHOM_DE_TON_THUONG:
+        if any(not _PHU_DINH_TRUOC.search(d[max(0, m.start() - 40):m.start()])
+               for d in doan for m in re.finditer(rf"\b(?:{nhom['mau']})\b", d)):
+            thay.append(nhom)
+    return thay
+
+
+def khoi_bao_ve_nhom(meta: Optional[Mapping[str, Any]]) -> str:
+    """TÀI LIỆU 3b của hồ sơ G2 (run_g2_auto chèn sau Tài liệu 3). Không có nhóm ⇒ chuỗi rỗng. Nội dung lấy từ
+    gate_params.G2.bao_ve_nhom_de_ton_thuong.<mã nhóm>.<mục> (dao-duc-dang-ky soạn); thiếu ⇒ nhãn [CẦN …] để G2-AUTO-12
+    và G2-AUTO-05 cùng chặn."""
+    nhom = nhom_de_ton_thuong(meta)
+    if not nhom:
+        return ""
+    cau_hinh = _g2_meta(meta or {}).get("bao_ve_nhom_de_ton_thuong")
+    cau_hinh = cau_hinh if isinstance(cau_hinh, Mapping) else {}
+    dong = [f"{TIEU_DE_TL3B} (CIOMS 2016, hướng dẫn 15–19)", "",
+            "Quần thể/tiêu chí chọn đã chốt ở G1 có các nhóm cần bảo vệ bổ sung dưới đây (máy sàng lọc từ khoá — Hội "
+            "đồng Đạo đức thẩm định).", ""]
+    for n in nhom:
+        c = cau_hinh.get(n["ma"])
+        c = c if isinstance(c, Mapping) else {}
+        dong += [f"### {n['ten']} ({n['can_cu']})", ""]
+        for muc in n["muc"]:
+            gia_tri = _real_text(c.get(muc))
+            if not (gia_tri and PC.co_noi_dung_that(gia_tri, toi_thieu=NOI_DUNG_TOI_THIEU_TL3B)):
+                gia_tri = f"[CẦN CHỦ NHIỆM ẤN ĐỊNH — gate_params.G2.bao_ve_nhom_de_ton_thuong.{n['ma']}.{muc}]"
+            dong.append(f"- **{TEN_MUC_BAO_VE[muc]}:** {gia_tri}")
+        dong.append("")
+    dong += ["---", "", ""]
+    return "\n".join(dong)
+
+
+def kiem_bao_ve_nhom(package_text: str, nhom: list[dict[str, Any]]) -> list[str]:
+    """Lỗi của TÀI LIỆU 3b so với các nhóm phát hiện được; [] = đủ (hoặc không có nhóm)."""
+    if not nhom:
+        return []
+    t = unicodedata.normalize("NFC", strip_attestation(package_text or ""))
+    dau = t.find(TIEU_DE_TL3B)
+    if dau < 0:
+        return [f"hồ sơ thiếu «{TIEU_DE_TL3B[3:]}» cho: " + ", ".join(n["ten"] for n in nhom)]
+    cuoi = t.find("\n## ", dau + 1)
+    khoi = t[dau:cuoi if cuoi > 0 else len(t)]
+    loi: list[str] = []
+    for n in nhom:
+        k = khoi.find(f"### {n['ten']}")
+        if k < 0:
+            loi.append(f"{n['ten']}: chưa có mục riêng")
+            continue
+        e = khoi.find("\n### ", k + 1)
+        con = khoi[k:e if e > 0 else len(khoi)]
+        for muc in n["muc"]:
+            nhan = TEN_MUC_BAO_VE[muc]
+            m = re.search(rf"^\s*[-*]\s*\*\*{re.escape(nhan)}:\*\*[ \t]*(.*)$", con, re.M)
+            if not (m and _real_text(m.group(1))
+                    and PC.co_noi_dung_that(m.group(1), toi_thieu=NOI_DUNG_TOI_THIEU_TL3B)):
+                loi.append(f"{n['ten']}: «{nhan}» chưa có nội dung thật")
+    return loi
+
+
 def strip_attestation(package_text: str) -> str:
     """Bỏ phụ lục attestation cũ để tính hash và ghi lại idempotent."""
     marker_index = package_text.rfind(ATTESTATION_BEGIN)
@@ -1487,6 +1604,27 @@ def evaluate_g2_quality(
         "PI sửa gate_params.G2: registration_required=true + registration_registry (ClinicalTrials.gov/WHO ICTRP; "
         "PROSPERO với SR/MA), đăng ký rồi mới tuyển — hoặc sửa recruitment_mode nếu thật ra là hồi cứu dữ liệu thứ "
         "cấp.",
+    ))
+
+    # THÊM 30/11/2026 (NTC-G2-6, bác sĩ duyệt): bảo vệ bổ sung cho nhóm dễ tổn thương — xem NHOM_DE_TON_THUONG.
+    nhom_dtt = nhom_de_ton_thuong(meta)
+    loi_dtt = kiem_bao_ve_nhom(package_text, nhom_dtt or [])
+    automatic.append(_criterion(
+        "G2-AUTO-12",
+        "Bảo vệ bổ sung cho nhóm dễ tổn thương có trong quần thể (CIOMS 2016 hướng dẫn 15–19)",
+        # G1 chưa pin quần thể ⇒ REVIEW (thiếu dữ kiện khâu trước, như các tiêu chí G2 khác); ĐÃ thấy nhóm mà thiếu biện
+        # pháp bảo vệ ⇒ BLOCK (khiếm khuyết đạo đức thực chất — quyền lợi người tham gia trước, nguyên tắc 2).
+        "REVIEW" if nhom_dtt is None else ("BLOCK" if loi_dtt else "PASS"),
+        ("không đọc được quần thể/tiêu chí chọn đã pin ở G1 — không xác định được nhóm dễ tổn thương"
+         if nhom_dtt is None
+         else "; ".join(loi_dtt) if loi_dtt
+         else ("Tài liệu 3b đủ cho: " + ", ".join(n["ten"] for n in nhom_dtt)) if nhom_dtt
+         else "quần thể/tiêu chí chọn G1 không chứa nhóm dễ tổn thương theo bộ sàng lọc CIOMS 15–19 (từ khoá — Hội "
+              "đồng Đạo đức vẫn thẩm định)"),
+        ("Sửa tại nguồn G1: pin gate_params.G1.population / inclusion_criteria." if nhom_dtt is None else
+         "dao-duc-dang-ky soạn gate_params.G2.bao_ve_nhom_de_ton_thuong.<mã nhóm>.{ly_do_dua_vao, bien_phap_bao_ve"
+         "[, nguy_co_thai_tre | nguoi_dai_dien_hop_phap]} theo CIOMS 2016 hướng dẫn 15–19 cho đúng đề tài, rồi chạy "
+         "lại run_g2_auto.py (sinh Tài liệu 3b)."),
     ))
 
     attestation_errors = validate_attestation(

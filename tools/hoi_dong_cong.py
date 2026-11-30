@@ -355,6 +355,7 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G2-AUTO-06b": "G2-T1", "G2-AUTO-07": "G2-T2|G2-T1", "G2-AUTO-08": "G2-T1", "G2-AUTO-08b": "PI@G2-T1",
         "G2-AUTO-09": "IRB@G2-T1", "G2-AUTO-10": "PI@G2-T1",
         "G2-AUTO-11": "PI@G2-T1",  # 16/11/2026: quyết định đăng ký khớp nghĩa vụ (tiến cứu/SR-MA) — PI quyết
+        "G2-AUTO-12": "G2-T1",  # 30/11/2026: NTC-G2-6 — Tài liệu 3b bảo vệ nhóm dễ tổn thương (dao-duc-dang-ky soạn)
         "G2-HUMAN-01": "IRB@G2-T1", "G2-HUMAN-02": "IRB@G2-T1",
     },
     "G3": {
