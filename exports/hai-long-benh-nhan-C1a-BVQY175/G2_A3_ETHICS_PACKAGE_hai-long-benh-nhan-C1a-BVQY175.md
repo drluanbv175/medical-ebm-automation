@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | hai-long-benh-nhan-C1a-BVQY175
-> Tạo tự động: 2026-07-31 21:43 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-11-30 17:51 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -12,7 +12,7 @@
 | Thiết kế | Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional) |
 | Mức nguy cơ | **TỐI THIỂU** |
 | Lộ trình IRB | **EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)** |
-| Đăng ký nghiên cứu | BẮT BUỘC nếu TIẾN CỨU khảo sát người tham gia mới (Helsinki §35, trước NTG đầu tiên), TÙY CHỌN chỉ khi HỒI CỨU hồ sơ/dữ liệu thứ cấp thuần túy, không khảo sát ai mới, loại hình thu thập: TIẾN CỨU — khảo sát nặc danh người tham gia mới tại điểm khám (đề cương §4.1–4.3), OSF Registries (https://osf.io/registries) (nếu tiến cứu tuyển mới) |
+| Đăng ký nghiên cứu | BẮT BUỘC, tiến cứu, tuyển người tham gia mới: đăng ký TRƯỚC người tham gia đầu tiên (Helsinki §35) (PI đã chốt, gate_params.G2.recruitment_mode), OSF Registries (https://osf.io/registries) (PI đã chốt, gate_params.G2.registration_registry) |
 | ICF bắt buộc |  Có |
 | Chuẩn báo cáo | STROBE + CROSS + RECORD |
 
@@ -37,15 +37,14 @@ Từ: Chủ nhiệm đề tài: Nguyễn Hà Luân
 TÊN ĐỀ TÀI: Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh tại Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175
 
 THÔNG TIN TỔNG QUAN:
- Loại nghiên cứu: Nghiên cứu Cắt ngang Mô tả (Cross-sectional / Prevalence)
+ Loại nghiên cứu: Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional)
  Mức nguy cơ (tự đánh giá): TỐI THIỂU
  Lộ trình xét duyệt đề nghị: EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu)
  Dân số tham gia: Người bệnh ngoại trú từ đủ 18 tuổi trở lên (kể cả phụ nữ mang thai), đủ sức khỏe và năng lực nhận thức/ngôn ngữ để trả lời, đã cơ bản hoàn thành quy trình khám tại Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, và đồng ý tham gia tự nguyện (mục 4.3.1 đề cương)
  Cỡ mẫu dự kiến: 1000
- Thời gian nghiên cứu: bắt đầu SAU phê duyệt IRB — một giai đoạn liên tục phủ đều khung giờ/ngày trong tuần (đề cương §4.2); dự kiến từ tháng 12/2026 đến tháng 12/2028 theo thời gian nghiên cứu PI đã chốt ở G1 (11/10/2026); ngày bắt đầu thu thập = sau ngày Hội đồng phê duyệt
- Nguồn tài trợ: Không có tài trợ bên ngoài, kinh phí tự túc (chủ nhiệm đề tài tự chi trả)
- Xung đột lợi ích (COI): Có xung đột lợi ích cơ cấu — chủ nhiệm đề tài công tác tại chính Khoa C1a, đơn vị được
-   đánh giá; quản lý theo kế hoạch ở mục 2.7.1 và Bảng 2.8 của đề cương; không có nhà tài trợ (khai đầy đủ ở Tài liệu 8)
+ Thời gian nghiên cứu: Dự kiến từ tháng 12/2026 đến tháng 12/2028. Thu thập mẫu chính chỉ bắt đầu sau T0 = ngày Hội đồng Đạo đức/lãnh đạo BVQY 175 phê duyệt, sau khi đã đăng ký OSF Registries, hoàn tất pha phát triển công cụ và dry-run F1–F5 (đề cương §4.9, §6.2).
+ Nguồn tài trợ: Không có tài trợ bên ngoài — kinh phí tự túc (chủ nhiệm đề tài tự chi trả)
+ Xung đột lợi ích (COI): Có xung đột lợi ích cơ cấu — chủ nhiệm đề tài công tác tại chính Khoa C1a, đơn vị được đánh giá; quản lý theo kế hoạch ở mục 2.7.1 và Bảng 2.8 của đề cương; không có nhà tài trợ; khai đầy đủ ở Tài liệu 8
  Đăng ký nghiên cứu: OSF Registries (https://osf.io/registries) — đăng ký TRƯỚC người tham gia đầu tiên (khảo sát tiến cứu, đề cương); mã đăng ký cập nhật sau khi đăng ký
 
 CAM KẾT:
@@ -55,7 +54,7 @@ CAM KẾT:
 
 Kèm theo hồ sơ:
  ☐ Tài liệu 1: Đơn xin phê duyệt (file này)
- ☐ Tài liệu 2: Tóm tắt đề cương (lay summary ≤1 trang)
+ ☐ Tài liệu 2: Tóm tắt đề cương (lay summary ≤ 1 trang)
  ☐ Tài liệu 3: Bảng rủi ro–lợi ích
  ☐ Tài liệu 4: ICF tiếng Việt
  ☐ Tài liệu 5: ICF tiếng Anh
@@ -81,7 +80,7 @@ ___________________________ Ký, ghi rõ họ tên Ngày: ___/___/2026
 
 ---
 
-## TÀI LIỆU 2. TÓM TẮT ĐỀ CƯƠNG CHO HỘI ĐỒNG (lay summary ≤1 trang A4)
+## TÀI LIỆU 2. TÓM TẮT ĐỀ CƯƠNG CHO HỘI ĐỒNG (lay summary ≤ 1 trang A4)
 
 ```
 TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
@@ -98,7 +97,7 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
 
 3. ĐỐI TƯỢNG THAM GIA:
  Tiêu chí chọn: Người bệnh ngoại trú từ đủ 18 tuổi trở lên (bao gồm cả phụ nữ mang thai); Đủ sức khỏe, tỉnh táo và đủ năng lực nhận thức/ngôn ngữ để trả lời; Đã cơ bản hoàn thành quy trình khám tại Khoa C1a (đang chờ thanh toán/nhận thuốc/nhận lại thẻ BHYT); Đồng ý tham gia tự nguyện sau khi được giải thích
- Tiêu chí loại: Từ chối tham gia; Không đủ năng lực trả lời (cấp cứu, suy giảm nhận thức, rào cản ngôn ngữ không khắc phục được); Nhân viên y tế của chính khoa/bệnh viện đi khám (nguy cơ xung đột/thiên lệch đánh giá); Đã tham gia nghiên cứu này ở lượt trước trong cùng kỳ (chống trùng); Phiếu khuyết dữ liệu vượt ngưỡng cho phép (biến PhieuHopLe, mục 4.10)
+ Tiêu chí loại: Từ chối tham gia; Không đủ năng lực trả lời (cấp cứu, suy giảm nhận thức, rào cản ngôn ngữ không khắc phục được); Nhân viên y tế của chính khoa/bệnh viện đi khám (nguy cơ xung đột/thiên lệch đánh giá); Đã tham gia nghiên cứu trước đó (kể cả phỏng vấn nhận thức hoặc khảo sát thử ở pha phát triển bộ câu hỏi; chống trùng, mục 4.3.2 đề cương)
  Cỡ mẫu dự kiến: 1000
 
 4. PHƯƠNG PHÁP VÀ QUY TRÌNH:
@@ -325,6 +324,18 @@ Signature of person obtaining consent: _______________  Date: ___/___/______
 
 ## TÀI LIỆU 6. KẾ HOẠCH QUẢN LÝ DỮ LIỆU (DMP, Luật 91/2025/QH15)
 
+**Quy trình dữ liệu đã chốt** (`_quy-trinh-du-lieu.csv`, nguyên văn quyết định ở đề cương/G1/SOP; khuôn bên dưới chỉ là phần bổ sung, chỗ nào trái với khối này thì theo khối này):
+
+- **Cách thu thập:** Phiếu tự điền khuyết danh, bỏ vào hòm phiếu kín; điều tra viên không thuộc Khoa C1a phát và thu phiếu ngay trong lượt khám _(nguồn: đề cương nộp 4.7 + Bảng 4.6; G1 data_collection_method)_
+- **Ẩn danh / định danh:** Phiếu khảo sát không ghi họ tên, số điện thoại, địa chỉ, số thẻ BHYT hay số hồ sơ; phiếu đồng ý cất giữ riêng, không gắn với phiếu khảo sát _(nguồn: đề cương nộp 6.5; phiếu thông tin G2)_
+- **Nhập liệu:** Nhập kép toàn bộ phiếu, người nhập không thuộc Khoa C1a, có luật kiểm tra khoảng giá trị và logic; phiếu đồng ý không nhập vào cơ sở dữ liệu phân tích _(nguồn: đề cương nộp 4.7 bước 11 + Bảng 4.6)_
+- **Kiểm chứng chất lượng thu thập:** Mở hòm phiếu bằng tổ hai người (một điều tra viên ngoài khoa và một đại diện Phòng Kế hoạch tổng hợp hoặc Phòng QLCL), lập biên bản; kiểm tra ngẫu nhiên việc tuân thủ quy trình chọn mẫu, phát và thu phiếu _(nguồn: đề cương nộp 4.7 bước 10 + Bảng 4.6)_
+- **Ghép dữ liệu từ nguồn khác:** Mốc thời gian chờ và số liệu tổng hợp người bỏ về do Phòng CNTT/QLCL trích xuất từ HIS/eHospital, ghép với phiếu qua mã bàn khám giả danh _(nguồn: đề cương nộp 4.6.3; G1 data_collection_method)_
+- **Bảng nối / đối chiếu mã:** Bảng đối chiếu do Phòng CNTT/QLCL giữ, hủy trong vòng 30 ngày sau khi hoàn tất đối chiếu và làm sạch số liệu, có biên bản hủy _(nguồn: đề cương nộp 4.6.3 bước 5; phiếu thông tin G2)_
+- **Thời hạn lưu trữ:** Số liệu giấy và điện tử lưu 2 năm sau khi kết thúc nghiên cứu _(nguồn: đề cương nộp 6.5; phiếu thông tin G2)_
+- **Hủy dữ liệu:** Phiếu giấy hủy bằng máy hủy tài liệu, tệp điện tử xóa an toàn, có biên bản _(nguồn: đề cương nộp 6.5)_
+- **Mã hoá câu hỏi mở:** Câu hỏi mở do hai người không thuộc Khoa C1a mã hóa độc lập; bất đồng do người thứ ba ngoài khoa phân xử; chủ nhiệm không tham gia _(nguồn: đề cương nộp 4.7 bước 11 + Bảng 4.6)_
+
 ```
 KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
 Đề tài: Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh tại Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175 | Phiên bản: 1.0 | Ngày: 2026-07-31
@@ -343,10 +354,11 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
 2. THU THẬP:
  Công cụ: ☐ REDCap ☐ Google Forms (institutional) ☐ Phiếu giấy
  ☑ Phiếu giấy (nặc danh, tự điền tại khoa)
- Phân quyền truy cập: theo bảng phân quyền cố định trong đề cương (Phụ lục F); chủ nhiệm đề tài không có tài khoản
-   truy cập số liệu cấp cá nhân, chỉ nhận kết quả tổng hợp do nhà thống kê xuất; điều tra viên không truy cập
- Cấp quyền: người giữ dữ liệu độc lập (Phòng CNTT hoặc Phòng QLCL, không thuộc Khoa C1a); thay đổi bảng phân quyền
-   trình Hội đồng Y đức trước khi áp dụng
+ Phân quyền truy cập: theo bảng phân quyền cố định trong đề cương (Phụ lục F); chủ nhiệm đề tài không có tài
+ khoản truy cập số liệu cấp cá nhân, chỉ nhận kết quả tổng hợp do nhà thống kê xuất; điều tra viên không
+ truy cập
+ Cấp quyền: người giữ dữ liệu độc lập (Phòng CNTT hoặc Phòng QLCL, không thuộc Khoa C1a); thay đổi bảng phân
+ quyền trình Hội đồng Y đức trước khi áp dụng
 
 3. KHỬ ĐỊNH DANH:
  Phương pháp: GIẢ DANH HÓA CÓ KIỂM SOÁT — phiếu KHÔNG có ô định danh, chỉ mang mã nghiên cứu; phiếu
@@ -359,12 +371,17 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
 
 4. LƯU TRỮ:
  Nơi lưu: ngoài Khoa C1a — máy chủ của Bệnh viện do Phòng CNTT quản lý, hoặc ổ đĩa mã hóa AES-256 đặt tại
-   Phòng QLCL nếu Phòng CNTT không bố trí được máy chủ; người giữ dữ liệu độc lập quản lý; không lưu số liệu
-   cấp cá nhân trên thiết bị của Khoa C1a; chỉ người được phân quyền truy cập
+ Phòng QLCL nếu Phòng CNTT không bố trí được máy chủ; người giữ dữ liệu độc lập quản lý; không lưu số liệu
+ cấp cá nhân trên thiết bị của Khoa C1a; chỉ người được phân quyền truy cập
+ Người giữ dữ liệu: một nhân sự của Phòng CNTT hoặc Phòng QLCL được đơn vị cử bằng văn bản, không thuộc Khoa
+ C1a, không tham gia thu thập số liệu và khác nhân sự giữ phiếu ghép, bảng đối chiếu; sinh mã nghiên cứu,
+ lưu trữ cơ sở dữ liệu, phiếu khảo sát đã điền và bản sao lưu, cấp quyền truy cập theo bảng phân quyền,
+ lưu nhật ký truy cập
  Bảo mật: AES-256 · mật khẩu cấp người dùng · VPN (nếu từ xa)
  Sao lưu: hằng tuần, 2 bản độc lập, do người giữ dữ liệu độc lập quản lý
- Thời gian lưu: 2 năm sau kết thúc nghiên cứu (thời hạn đã nêu trong đề cương và bản thông tin;
-   chỉ lưu trong thời gian phù hợp với mục đích xử lý — Luật 91/2025/QH15, Điều 3 khoản 3)
+ Thời gian lưu: 2 năm sau kết thúc nghiên cứu
+ (thời hạn đã chốt của đề tài; chỉ lưu trong thời gian phù hợp với mục đích xử lý —
+ Luật 91/2025/QH15, Điều 3 khoản 3)
 
 5. CHIA SẺ / MỞ DỮ LIỆU:
  ☐ Không chia sẻ
@@ -376,10 +393,10 @@ KẾ HOẠCH QUẢN LÝ DỮ LIỆU, Cấp IRB
  ký thoả thuận sử dụng dữ liệu (DTA) trước.
 
 6. XỬ LÝ VI PHẠM DỮ LIỆU:
- Theo Luật 91/2025/QH15, Điều 23 (Chính phủ quy định chi tiết tại NĐ 356/2025/NĐ-CP):
  ∎ Phát hiện vi phạm → người giữ dữ liệu độc lập báo ngay cho chủ nhiệm đề tài và người giám sát độc lập;
-   báo cáo nội bộ trong 24 giờ
- ∎ Thông báo cơ quan chuyên trách bảo vệ dữ liệu cá nhân chậm nhất 72 giờ kể từ khi phát hiện (Điều 23 khoản 1)
+ báo cáo nội bộ trong 24 giờ
+ ∎ Thông báo cơ quan chuyên trách bảo vệ dữ liệu cá nhân chậm nhất 72 giờ kể từ khi phát hiện
+ (Luật 91/2025/QH15, Điều 23 khoản 1); nội dung thông báo theo Nghị định 356/2025/NĐ-CP, Điều 28
  ∎ Thông báo người tham gia bị ảnh hưởng ngay khi xác nhận
  ∎ Khắc phục và điều tra nguyên nhân, lưu hồ sơ xử lý
  Quy trình: theo qui định của đơn vị
@@ -404,7 +421,7 @@ CHECKLIST HỒ SƠ NỘP HỘI ĐỒNG ĐẠO ĐỨC
 
 HỒ SƠ BẮT BUỘC:
 ☐ Đơn xin phê duyệt (Tài liệu 1), ký tên chủ nhiệm + trưởng đơn vị
-☐ Tóm tắt đề cương ≤1 trang (Tài liệu 2)
+☐ Tóm tắt đề cương ≤ 1 trang (Tài liệu 2)
 ☐ Đề cương đầy đủ (từ G1, A2 Protocol Design)
 ☐ Bảng rủi ro–lợi ích (Tài liệu 3), với phân loại mức nguy cơ
 ☐ ICF tiếng Việt (Tài liệu 4) — 7 mục đủ
@@ -453,7 +470,8 @@ Tên chủ nhiệm: Nguyễn Hà Luân
 Chức vụ: Bác sĩ Chuyên khoa I (BS.CKI) | Đơn vị: Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175
 Ngày khai báo: 31/07/2026
 
-A. XUNG ĐỘT LỢI ÍCH TÀI CHÍNH (12 tháng gần nhất) — người ký tự đánh dấu:
+A. XUNG ĐỘT LỢI ÍCH TÀI CHÍNH (theo mẫu khai báo ICMJE: mọi hỗ trợ cho đề tài không giới hạn thời gian,
+ các quan hệ khác trong ba năm gần nhất; chủ nhiệm tự đánh dấu và ký; mỗi thành viên khai bản riêng):
 ☐ Không có
 ☐ Có → [Liệt kê: Tên công ty · Loại quan hệ (cổ phần/tư vấn/
  thù lao/tài trợ hội nghị) · Giá trị (nếu phải khai)]
@@ -465,22 +483,19 @@ B. XUNG ĐỘT LỢI ÍCH PHI TÀI CHÍNH CÁ NHÂN — người ký tự đánh
 
 B2. XUNG ĐỘT LỢI ÍCH CẤU TRÚC/THỂ CHẾ (theo hồ sơ đề tài):
 ☑ Có → Chủ nhiệm đề tài công tác tại chính Khoa Khám bệnh C1a, đơn vị được đánh giá; người bệnh được mời là
- người bệnh của khoa và người được nhận xét là đồng nghiệp của chủ nhiệm. Kinh phí tự túc nên các vai trò cần độc
- lập nhận thù lao từ kinh phí của chủ nhiệm. Quản lý theo mục 2.7.1 và Bảng 2.8 đề cương: người ngoài khoa mời,
- lấy đồng ý, thu phiếu, mở hòm, nhập liệu, mã hóa ý kiến; người giữ dữ liệu độc lập lưu cơ sở dữ liệu ngoài khoa
- và cấp quyền; chủ nhiệm không truy cập số liệu cấp cá nhân; thù lao ấn định trước, không phụ thuộc kết quả;
- người giám sát độc lập kiểm tra và báo cáo Hội đồng Y đức cùng báo cáo tiến độ hằng năm.
+ người bệnh của khoa và người được nhận xét là đồng nghiệp của chủ nhiệm. Kinh phí tự túc nên các vai trò cần
+ độc lập nhận thù lao từ kinh phí của chủ nhiệm. Quản lý: người ngoài khoa mời, lấy đồng ý, thu phiếu, mở hòm,
+ nhập liệu, mã hóa ý kiến; người giữ dữ liệu độc lập lưu cơ sở dữ liệu ngoài khoa và cấp quyền; chủ nhiệm
+ không truy cập số liệu cấp cá nhân; thù lao ấn định trước, không phụ thuộc kết quả; người giám sát độc lập
+ kiểm tra và báo cáo Hội đồng Y đức cùng báo cáo tiến độ hằng năm (mục 2.7.1 và Bảng 2.8 đề cương).
 
 C. NGUỒN TÀI TRỢ:
  Tài trợ chính: Không có tài trợ bên ngoài — kinh phí tự túc (chủ nhiệm đề tài tự chi trả)
  Tài trợ bổ sung: Không có
  Số hợp đồng (nếu có): Không áp dụng
 
-D. VAI TRÒ NHÀ TÀI TRỢ: Không áp dụng — không có nhà tài trợ bên ngoài.
- Nhà tài trợ có can thiệp vào:
- ☐ Thiết kế nghiên cứu: ☐ Có ☐ Không
- ☐ Thu thập / phân tích dữ liệu: ☐ Có ☐ Không
- ☐ Báo cáo / quyết định công bố: ☐ Có ☐ Không
+D. VAI TRÒ NHÀ TÀI TRỢ:
+ Không áp dụng — không có nhà tài trợ bên ngoài.
 
 E. SỬ DỤNG CÔNG CỤ AI TRONG NGHIÊN CỨU:
  ☐ Không sử dụng công cụ AI nào
@@ -498,8 +513,7 @@ Tôi cam kết khai báo bổ sung bằng văn bản cho Hội đồng Y đức 
 hoặc lợi ích mới có thể ảnh hưởng đến nghiên cứu.
 
 Chữ ký chủ nhiệm: _______________ Ngày: ___/___/2026
-[Mỗi thành viên nhóm nghiên cứu, kể cả nhà thống kê và người giữ dữ liệu độc lập, khai báo riêng theo mẫu này
- trước khi nhận nhiệm vụ; mỗi đồng tác giả khai báo theo mẫu ICMJE khi nộp bài]
+[Mỗi thành viên nhóm nghiên cứu, kể cả nhà thống kê và người giữ dữ liệu độc lập, khai báo riêng theo mẫu này trước khi nhận nhiệm vụ; mỗi đồng tác giả khai báo theo mẫu ICMJE khi nộp bài]
 ---
 "DRAFT, Cần chủ nhiệm điền và ký trước khi nộp."
 ```
@@ -515,15 +529,21 @@ Chữ ký chủ nhiệm: _______________ Ngày: ___/___/2026
 
 ## ĐĂNG KÝ NGHIÊN CỨU, 24 MỤC WHO TRIAL REGISTRATION DATA SET 1.3.1
 
-**Nơi đăng ký đề nghị:** OSF Registries (https://osf.io/registries) (nếu tiến cứu tuyển mới)
-**Thời điểm:** BẮT BUỘC nếu TIẾN CỨU khảo sát người tham gia mới (Helsinki §35, trước NTG đầu tiên), TÙY CHỌN chỉ khi HỒI CỨU hồ sơ/dữ liệu thứ cấp thuần túy, không khảo sát ai mới, loại hình thu thập: TIẾN CỨU — khảo sát nặc danh người tham gia mới ⇒ đăng ký BẮT BUỘC TRƯỚC người tham gia đầu tiên
+**Nơi đăng ký đề nghị:** OSF Registries (https://osf.io/registries) (PI đã chốt, gate_params.G2.registration_registry)
+**Thời điểm:** BẮT BUỘC. Tiến cứu, tuyển người tham gia mới: đăng ký TRƯỚC người tham gia đầu tiên (Helsinki §35) (PI đã chốt, gate_params.G2.recruitment_mode)
 
 **Nghiên cứu tương tự đã đăng ký (prior art, tra thật trên ClinicalTrials.gov API v2):**
-> **ĐÃ TRA THẬT ngày 2026-07-31** trên ClinicalTrials.gov API v2 với truy vấn `patient satisfaction outpatient department Vietnam hospital`. **0 hồ sơ khớp**, trong đó **0 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=patient+satisfaction+outpatient+department+Vietnam+hospital
-> Đây là kết quả tra THẬT (khác hẳn "CHƯA TRA ĐƯỢC"): không có hồ sơ đăng ký nào khớp truy vấn này.
-> Lưu ý: ClinicalTrials.gov không bao phủ mọi đăng ký. WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra.
+> **ĐÃ TRA THẬT ngày 2026-11-30** trên ClinicalTrials.gov API v2 với truy vấn `("Patient Satisfaction"[Mesh] OR satisf*[tiab] OR "patient experience"[tiab]) AND ("Outpatients"[Mesh] OR "Ambulatory Care"[Mesh] OR outpatient*[tiab] OR ambulatory[tiab]) AND ("Vietnam"[Mesh] OR vietnam*[tiab] OR "viet nam"[tiab])` — **5 hồ sơ khớp**, trong đó **3 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Patient+Satisfaction%22+OR+satisf%2A+OR+%22patient+experience%22+%29+AND+%28%22Outpatients%22+OR+%22Ambulatory+Care%22+OR+outpatient%2A+OR+ambulatory+%29+AND+%28%22Vietnam%22+OR+vietnam%2A+OR+%22viet+nam%22+%29
 
-*(Tham chiếu NCT: [Đã tra thật: 0 hồ sơ đăng ký khớp truy vấn])*
+| NCT ID | Tên nghiên cứu | Trạng thái | Cỡ mẫu | Năm | Phase |
+|--------|---------------|-----------|--------|-----|-------|
+| NCT01102764 | Prolonged Exposure (PE) for Post Traumatic Stress Disorder (PTSD): Tel | COMPLETED | 150 | 2010 | NA |
+| NCT02069301 | Evaluation of an Integrated Microfinance and Depression Care Program f | COMPLETED | 166 | 2014 | NA |
+| NCT07540637 | Assessment of Treatment Adherence and Associated Factors in Chronic He | RECRUITING | 70 | 2026 | NA |
+| NCT07602231 | Effectiveness of Enhanced Recovery After Surgery (ERAS) Protocols for  | RECRUITING | 115 | 2026 | NA |
+| NCT07555704 | Remote App-based Rehabilitation After Rotator Cuff Repair | NOT_YET_RECRUITING | 102 | 2026 | NA |
+
+*(Tham chiếu NCT: [NCT01102764](https://clinicaltrials.gov/study/NCT01102764) · [NCT02069301](https://clinicaltrials.gov/study/NCT02069301) · [NCT07540637](https://clinicaltrials.gov/study/NCT07540637))*
 
 > ClinicalTrials.gov KHÔNG bao phủ mọi đăng ký. Dù mục trên có kết quả hay không,
 > WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra, 
@@ -682,7 +702,7 @@ tiêu đề, kết quả kiểm THẬT của lần chạy này nằm ở G2_QUAL
 
 **Bước tiếp theo:**
 1. In hồ sơ, ký → nộp Hội đồng Đạo đức (lộ trình: EXPEDITED REVIEW (hoặc EXEMPT nếu không có PII và rủi ro tối thiểu))
-2. Đăng ký nghiên cứu: OSF Registries (https://osf.io/registries) (nếu tiến cứu tuyển mới)
+2. Đăng ký nghiên cứu: OSF Registries (https://osf.io/registries) (PI đã chốt, gate_params.G2.registration_registry)
 3. Khi nhận quyết định IRB/IEC → người có thẩm quyền tự ghi ledger; hệ thống
  kiểm số/ngày/hiệu lực/phiên bản/đăng ký rồi mới có thể ghi G2 LOCKED
 4. Chạy G3 song song: `python tools/run_g3_auto.py --study hai-long-benh-nhan-C1a-BVQY175`
