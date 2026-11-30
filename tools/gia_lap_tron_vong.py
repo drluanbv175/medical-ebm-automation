@@ -738,22 +738,24 @@ def ten_khoa_ban_ghi(hang: Sequence[Mapping[str, Any]]) -> str:
     return next(iter(hang[0])) if hang else "record_id"
 
 
-def cai_loi_nhap(hang: Sequence[Mapping[str, Any]]) -> Tuple[Dict[Tuple[str, str], Any], Dict[Tuple[str, str], Any]]:
+def cai_loi_nhap(hang: Sequence[Mapping[str, Any]], toi_da: Tuple[int, int] = (2, 2),
+                 ) -> Tuple[Dict[Tuple[str, str], Any], Dict[Tuple[str, str], Any]]:
     """Lỗi nhập CÓ CHỦ Ý, mỗi lỗi chỉ ở MỘT lần nhập (kiểu lỗi nhập kép bắt được): lần 1 đảo chữ số một biến số;
-    lần 2 lệch một mã phân loại. Trả {(mã phiếu, biến): giá trị nhập sai}."""
+    lần 2 lệch một mã phân loại. `toi_da` = số lỗi tối đa (lần 1, lần 2) — mặc định 2 + 2 cho lượt nhập đầu; lượt
+    NHẬP LẠI dùng số nhỏ hơn. Trả {(mã phiếu, biến): giá trị nhập sai}."""
     khoa = ten_khoa_ban_ghi(hang)
     lan1: Dict[Tuple[str, str], Any] = {}
     lan2: Dict[Tuple[str, str], Any] = {}
     for r in hang[3:]:
+        if len(lan1) >= toi_da[0] and len(lan2) >= toi_da[1]:
+            break
         so = [k for k, v in r.items() if isinstance(v, int) and not isinstance(v, bool) and 10 <= v <= 98
               and k != khoa and str(v)[0] != str(v)[1]]
-        if so and len(lan1) < 2:
+        if so and len(lan1) < toi_da[0]:
             lan1[(str(r[khoa]), so[0])] = int(str(r[so[0]])[::-1])
         nhi = [k for k, v in r.items() if v in (0, 1) and k != khoa]
-        if nhi and len(lan2) < 2 and (str(r[khoa]), nhi[0]) not in lan1:
+        if nhi and len(lan2) < toi_da[1] and (str(r[khoa]), nhi[0]) not in lan1:
             lan2[(str(r[khoa]), nhi[0])] = 1 - int(r[nhi[0]])
-        if len(lan1) >= 2 and len(lan2) >= 2:
-            break
     return lan1, lan2
 
 
@@ -1289,6 +1291,7 @@ class TronVong:
                                 bien_the=self.kb.get("bien_the"))
         nl = self.repo.parent / "nhap_lieu"
         nl.mkdir(parents=True, exist_ok=True)
+        self._khai_nguong_sai_nhap_lieu(hs)
         # biến thể «dữ liệu thiếu» (16/11/2026): PI khai mã thiếu cho cột hồi cứu hay trống TRƯỚC khi dựng mẫu nhập —
         # ô bắt buộc không được để trống; người nhập ghi mã (Excel: chữ «KDD»; SPSS: nhãn giá trị = mã số thay).
         th = (self.kb.get("bien_the") or {}).get("thieu") or {}
@@ -1349,6 +1352,7 @@ class TronVong:
                       str(nl / "so_sanh_1"))
         lech = _doc_csv(nl / "so_sanh_1" / "NHAP_KEP_chi_tiet.csv")
         self.du_lieu["o_lech_bat_duoc"] = len(lech)
+        self._nhap_lai_neu_vuot_nguong(nl, hang_x)
         # đối chiếu phiếu gốc: sửa CẢ hai bản về đúng phiếu gốc, nhập lại bản sạch qua cổng tiếp nhận
         self._ghi_excel(nl / "MAU.xlsx", nl / "lan1_excel_da_sua.xlsx", hang_x, {})
         self.chay("Nhập liệu — tiếp nhận bản đã đối chiếu", "nhap_lieu_excel.py", "nhap", "--study", self.study,
@@ -1623,6 +1627,53 @@ class TronVong:
         self.o.append({"cong": "G2", "tep": f"PHIEU_THU_THAP_SO_LIEU_{self.study}.md", "dong": 0,
                        "nhan": "PI soạn phiếu thu thập (hệ chưa có lệnh sinh khung)", "o": "", "vi_tri": -1,
                        "loai": "moi_dung_vai", "dien": f"{len(bs.get('bo_bien', ()))} câu"})
+
+    def _nhap_lai_neu_vuot_nguong(self, nl: Path, hang: Sequence[Mapping[str, Any]]) -> None:
+        """NTC-G5-6 (bác sĩ duyệt 30/11/2026): «vượt ngưỡng ⇒ nhập lại». Lượt so đầu vượt ngưỡng QLDL khai trước (dừng
+        ở đây thì G5-AUTO-14 BLOCK — đúng) ⇒ hai người nhập lại TOÀN BỘ từ phiếu gốc rồi so nhập kép lần nữa; cổng đọc
+        tóm tắt MỚI NHẤT. Lượt nhập lại vẫn có lỗi thật (⌊số ô × TY_LE_LOI_NHAP_LAI_GIA_LAP⌋) — KHÔNG so lại hai bản
+        đã sửa theo phiếu gốc (trùng khớp hiển nhiên, che mất số đo thật). Nhập lại mà vẫn vượt ⇒ ghi dừng, để cổng
+        chặn; không hạ ngưỡng."""
+        tom = _doc_json(nl / "so_sanh_1" / "NHAP_KEP_tom_tat.json")
+        so_o, tl = tom.get("so_o_so_sanh"), tom.get("ty_le_lech")
+        ng = ((self._meta().get("gate_params") or {}).get("G5") or {}).get("nguong_sai_nhap_lieu") or {}
+        try:
+            nguong = float(ng.get("ty_le_toi_da"))
+        except (TypeError, ValueError):
+            return
+        if not isinstance(so_o, int) or so_o <= 0 or not isinstance(tl, (int, float)) or tl <= nguong:
+            return
+        k = int(so_o * TY_LE_LOI_NHAP_LAI_GIA_LAP)
+        lan1, lan2 = cai_loi_nhap(hang, toi_da=((k + 1) // 2, k // 2))
+        self.buoc.append({"buoc": "QLDL: lượt so đầu VƯỢT ngưỡng khai trước ⇒ nhập lại toàn bộ từ phiếu gốc (NTC-G5-6)",
+                          "lenh": "—", "ma": 0, "crash": False,
+                          "cuoi": [f"{tom.get('so_o_lech')}/{so_o} ô = {tl:.4%} > ngưỡng {nguong:.4%}"]})
+        self._ghi_excel(nl / "MAU.xlsx", nl / "lan1_nhap_lai.xlsx", hang, lan1)
+        self._ghi_excel(nl / "MAU.xlsx", nl / "lan2_nhap_lai.xlsx", hang, lan2)
+        self.chay("Nhập liệu — so nhập kép lượt NHẬP LẠI (Excel ↔ Excel)", "nhap_lieu_excel.py", "so-sanh",
+                  "--study", self.study, "--excel1", str(nl / "lan1_nhap_lai.xlsx"), "--excel2",
+                  str(nl / "lan2_nhap_lai.xlsx"), "--ra", str(nl / "so_sanh_2"))
+        tom2 = _doc_json(nl / "so_sanh_2" / "NHAP_KEP_tom_tat.json")
+        self.du_lieu["nhap_lai"] = {"luot_dau": {"so_o": so_o, "so_lech": tom.get("so_o_lech")},
+                                    "nhap_lai": {"so_o": tom2.get("so_o_so_sanh"), "so_lech": tom2.get("so_o_lech"),
+                                                 "loi_cai": len(lan1) + len(lan2)}}
+        tl2 = tom2.get("ty_le_lech")
+        if not isinstance(tl2, (int, float)) or tl2 > nguong:
+            self.dung = self.dung or "G5:sai_nhap_lieu_van_vuot_nguong_sau_nhap_lai"
+
+    def _khai_nguong_sai_nhap_lieu(self, hs: Mapping[str, Any]) -> None:
+        """Quản lý dữ liệu khai ngưỡng sai số nhập liệu theo DMP TRƯỚC lượt nhập đầu (G5-AUTO-14, NTC-G5-6 — bác sĩ
+        duyệt 30/11/2026): khai SAU khi đã thấy số đo nhập kép thì cổng chặn, đúng như với đề tài thật. Ngưỡng là
+        quyết định của vai QLDL mô phỏng (hồ sơ kịch bản có thể đặt riêng), không phải khuyến cáo của hệ."""
+        rieng = hs.get("nguong_sai_nhap_lieu") if isinstance(hs.get("nguong_sai_nhap_lieu"), Mapping) else {}
+        ty_le = float(rieng.get("ty_le_toi_da") or NGUONG_SAI_NHAP_LIEU_GIA_LAP)
+        self._vao_meta("G5", {"nguong_sai_nhap_lieu": {
+            "ty_le_toi_da": ty_le, "khai_luc": GL._bay_gio(),
+            "can_cu": str(rieng.get("can_cu") or "DMP mô phỏng: QLDL ấn định ngưỡng chấp nhận sai lệch nhập kép trước "
+                                                  "lượt nhập đầu; vượt ngưỡng ⇒ nhập lại phần lệch theo phiếu gốc")}})
+        self.buoc.append({"buoc": "QLDL khai ngưỡng sai số nhập liệu TRƯỚC lượt nhập đầu (DMP)",
+                          "lenh": "gate_params.G5.nguong_sai_nhap_lieu", "ma": 0, "crash": False,
+                          "cuoi": [f"ngưỡng chấp nhận ≤ {ty_le:.2%} số ô so sánh"]})
 
     def _chot_dmp(self) -> None:
         """Quản lý dữ liệu CHỐT DMP lúc khoá (đúng vai): đánh dấu checklist khoá, bỏ nhãn nháp ở tiêu đề."""
@@ -3355,6 +3406,13 @@ TRA_LOI_G4_RCT: Tuple[Tuple[str, str], ...] = (
 
 # Tác giả/quản lý dữ liệu trả lời các ô hồ sơ công bố và quản lý dữ liệu (17/11/2026): ghi THỦ TỤC/KẾ HOẠCH đã định,
 # không bịa kết quả đo chưa làm (tỷ lệ trùng lặp, số phê duyệt của tạp chí…).
+# 01/12/2026 (G5-AUTO-14): ngưỡng sai số nhập kép mặc định của vai QLDL mô phỏng — ghi TRƯỚC lượt nhập đầu bằng
+# `_khai_nguong_sai_nhap_lieu`; hồ sơ kịch bản đặt riêng ở `ho_so_tron_vong.nguong_sai_nhap_lieu`.
+NGUONG_SAI_NHAP_LIEU_GIA_LAP = 0.01
+# 01/12/2026 (NTC-G5-6 «vượt ngưỡng ⇒ nhập lại»): tham số MÔ PHỎNG của lượt nhập lại — số lỗi cài = ⌊số ô × hệ số⌋
+# (kịch bản ít ô ⇒ 0 lỗi). Không phải số liệu y văn; chỉ để bộ giả lập đi trọn đường BLOCK → nhập lại → đo lại.
+TY_LE_LOI_NHAP_LAI_GIA_LAP = 0.004
+
 TRA_LOI_G5_G9_CHUNG: Tuple[Tuple[str, str], ...] = (
     (r"du lieu se chia se", "Bộ dữ liệu đã khử định danh dùng cho phân tích chính và từ điển dữ liệu"),
     (r"tai lieu lien quan", "Đề cương, kế hoạch phân tích thống kê và kịch bản phân tích R/SPSS"),
