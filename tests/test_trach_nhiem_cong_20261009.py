@@ -90,7 +90,12 @@ def test_tong_so_tieu_chi_da_gan():
     # 18/11/2026: 211 → 212 — thêm G10-AUTO-12 (mọi trích dẫn đề tài có toàn văn, giao G10-T2 — bác sĩ 18/11).
     # 23/11/2026: 212 → 213 — thêm G7-AUTO-08 (§5 bản thảo đủ mọi phân tích vai «do_nhay» của đặc tả G6, giao G7-T1).
     # 23/11/2026: 213 → 214 — thêm G7-AUTO-09 (bản thảo không còn lỗi «điền sai kiểu», giao G7-T1; quet_dien_sai_kieu).
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 214
+    # 30/11/2026: 214 → 215 — thêm G2-AUTO-12 (NTC-G2-6: Tài liệu 3b bảo vệ nhóm dễ tổn thương, giao G2-T1).
+    # 30/11/2026: 215 → 216 — thêm G5-AUTO-14 (NTC-G5-6: sai số nhập liệu đo so với ngưỡng khai trước,
+    # DATA_MANAGER@G5-T1).
+    # 30/11/2026: 216 → 217 — thêm G6-AUTO-12 (NTC-G6-5: diễn giải không nói quá, G6-T3).
+    # 30/11/2026: 217 → 218 — thêm G7-AUTO-10 (NTC-G7-6: không «spin» ở Tóm tắt/Kết luận, G7-T1).
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 218
 
 
 @pytest.mark.parametrize("gate", HD.CONG)

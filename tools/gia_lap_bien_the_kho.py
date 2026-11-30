@@ -735,8 +735,10 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                                                    "áp (điện thoại − trực tiếp) là {hieu_so_phan_tram} điểm % (KTC 95% "
                                                    "{hieu_so_duoi_pt} đến {hieu_so_tren_pt}); so với biên −{bien_ni} "
                                                    "điểm %: {ni_ket_luan}."),
-               r"^conclusions?$|2.3 cau tom tat": ("Tái khám qua điện thoại được so với tái khám trực tiếp theo biên "
-                                                   "không kém hơn 10 điểm %: {ni_ket_luan}."),
+               # 01/12/2026 (G7-AUTO-10): Kết luận gọi tên kết cục chính đã chốt rồi nêu phán quyết so với biên
+               r"^conclusions?$|2.3 cau tom tat": ("Về tỷ lệ người bệnh đạt kiểm soát huyết áp, tái khám qua điện "
+                                                   "thoại được so với tái khám trực tiếp theo biên không kém hơn 10 "
+                                                   "điểm %: {ni_ket_luan}."),
                r"phan tich so sanh khi co ket qua": ("Đối chiếu tỷ lệ nền với TEXT4BP (PMID 35342691); tác giả "
                                                      "chưa đọc toàn văn bài này"),
                r"mesh terms": "Hypertension; Telemedicine; Equivalence Trial; Blood Pressure",

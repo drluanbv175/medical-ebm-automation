@@ -355,6 +355,7 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G2-AUTO-06b": "G2-T1", "G2-AUTO-07": "G2-T2|G2-T1", "G2-AUTO-08": "G2-T1", "G2-AUTO-08b": "PI@G2-T1",
         "G2-AUTO-09": "IRB@G2-T1", "G2-AUTO-10": "PI@G2-T1",
         "G2-AUTO-11": "PI@G2-T1",  # 16/11/2026: quyết định đăng ký khớp nghĩa vụ (tiến cứu/SR-MA) — PI quyết
+        "G2-AUTO-12": "G2-T1",  # 30/11/2026: NTC-G2-6 — Tài liệu 3b bảo vệ nhóm dễ tổn thương (dao-duc-dang-ky soạn)
         "G2-HUMAN-01": "IRB@G2-T1", "G2-HUMAN-02": "IRB@G2-T1",
     },
     "G3": {
@@ -386,6 +387,9 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         # 15/11/2026: từ điển G5 từ bộ biến riêng + phủ ma trận (quan-ly-du-lieu dựng từ điển); phiếu nộp Hội đồng
         # Đạo đức khớp câu hỏi nhập liệu — đạt nhờ hồ sơ G2 (điều phối G2 chịu trách nhiệm đính đúng phiếu).
         "G5-AUTO-12": "G5-T1", "G5-AUTO-13": "^G2",
+        # 30/11/2026 (NTC-G5-6): sai số nhập liệu ĐO được so với ngưỡng khai trước — người quản trị dữ liệu khai ngưỡng
+        # trong DMP trước khi nhập rồi đo bằng nhập kép (nhap_lieu_excel/nhap_lieu_cuc_bo) hoặc kiểm mẫu.
+        "G5-AUTO-14": "DATA_MANAGER@G5-T1",
         "G5-HUMAN-01": "DATA_MANAGER@G5-T1",
     },
     # 10/10/2026: G6-AUTO-09 (mô hình phân tích chính ↔ SAP §4) theo thiết kế — tổng quan hệ thống có gộp ⇒ G6-T2
@@ -396,6 +400,8 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G6-AUTO-04": "G6-T1", "G6-AUTO-05": "G6-T1", "G6-AUTO-06": "G6-T1", "G6-AUTO-07": "G6-T1",
         "G6-AUTO-08": "G6-T1", "G6-AUTO-09": "G6-T2|G6-T4|G6-T5|G6-T1", "G6-AUTO-10": "G6-T1",
         "G6-AUTO-11": "G6-T1",  # 14/11/2026: SAP §4 gọi postStratify( ⇒ script chạy svydesign( + postStratify(
+        # 30/11/2026 (NTC-G6-5): bản diễn giải không nói quá — chấm bằng ĐÚNG dien_giai_ket_qua.kiem của G6-T3.
+        "G6-AUTO-12": "G6-T3",
         "G6-HUMAN-01": "STATISTICIAN@G6-T1",
     },
     "G7": {
@@ -406,6 +412,9 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G7-AUTO-08": "G7-T1",
         # 23/11/2026: không điền sai kiểu (chốt chung quet_dien_sai_kieu) — viet-ban-thao dựng bản thảo bằng bộ sinh
         "G7-AUTO-09": "G7-T1",
+        # 30/11/2026 (NTC-G7-6): Tóm tắt + Kết luận nêu đúng kết cục chính và độ chắc chắn, không «spin»
+        # — viet-ban-thao.
+        "G7-AUTO-10": "G7-T1",
         "G7-HUMAN-01": "PI@G7-T1", "G7-HUMAN-02": "PI@G7-T1", "G7-HUMAN-03": "PI@G7-T1", "G7-HUMAN-04": "PI@G7-T1",
         "G7-HUMAN-05": "PI@G7-T1",
     },

@@ -159,6 +159,15 @@ Phân loại nguy cơ tổng thể: ☐ Tối thiểu ☐ Nhỏ hơn tối thi�
 → Mức nguy cơ xác định hồ sơ nộp (full/expedited/exempt theo TT43)
 ```
 
+### TÀI LIỆU 3b — BẢO VỆ NHÓM DỄ TỔN THƯƠNG (G2-AUTO-12 · NTC-G2-6, bác sĩ duyệt 30/11/2026)
+- Máy sàng lọc `gate_params.G1.population` + `inclusion_criteria` theo CIOMS 2016 hướng dẫn 15–19, cắt phần «loại trừ» và bỏ phủ định sát trước. Sáu nhóm: thai phụ/cho con bú (HD 19) · trẻ em–vị thành niên (HD 17) · không đủ năng lực tự đồng thuận (HD 16) · bệnh nặng/giai đoạn cuối · quan hệ phụ thuộc/thứ bậc (quân nhân, sinh viên, phạm nhân…) · yếu thế xã hội (đều HD 15).
+- Mỗi nhóm phát hiện được ⇒ soạn `gate_params.G2.bao_ve_nhom_de_ton_thuong.<mã nhóm>` cho ĐÚNG đề tài:
+  - `ly_do_dua_vao` — vì sao không loại nhóm này (đại diện, công bằng, câu hỏi cần họ);
+  - `bien_phap_bao_ve` — biện pháp cụ thể (riêng tư, tự nguyện, không ảnh hưởng chăm sóc/thăng tiến, người ngoài chuỗi chỉ huy xin đồng ý…);
+  - thai phụ thêm `nguy_co_thai_tre`; trẻ em/không đủ năng lực thêm `nguoi_dai_dien_hop_phap` (ai ký, trẻ đồng thuận ra sao).
+- Rồi chạy lại `run_g2_auto.py` ⇒ sinh «TÀI LIỆU 3b» ngay trước Tài liệu 4. Mục thiếu hoặc < 20 ký tự ⇒ nhãn `[CẦN CHỦ NHIỆM ẤN ĐỊNH — …]`, G2-AUTO-12 BLOCK. G1 chưa pin quần thể ⇒ REVIEW «chưa đo được» — sửa tại nguồn G1, KHÔNG tự điền quần thể ở G2.
+- KHÔNG tự loại nhóm khỏi quần thể để hết chặn — đó là đổi thiết kế (G1), phải hỏi bác sĩ. Bộ sàng lọc là từ khoá: nhóm có thật mà máy không thấy vẫn phải nêu ở Tài liệu 3 (Hội đồng Đạo đức thẩm định).
+
 ### TÀI LIỆU 4 — PHIẾU ĐỒNG Ý THAM GIA (ICF — TIẾNG VIỆT)
 ```
 ══════════════════════════════════════════════════════════
@@ -600,7 +609,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G2-T1` — Hồ sơ Hội đồng Đạo đức, phiếu đồng thuận, đăng ký, DMP bản cho Hội đồng | `G2_A3_ETHICS_PACKAGE_<mã>.md`, `G2_REGISTRATION_DRAFT_<mã>.json`, `G2_checkpoint.json` | G2-AUTO-01, G2-AUTO-02b, G2-AUTO-03, G2-AUTO-03b, G2-AUTO-04, G2-AUTO-06, G2-AUTO-06b, G2-AUTO-07 (khi G2-T2 không áp dụng), G2-AUTO-08 + kiểm máy cấp nhiệm vụ: hồ sơ G2 nêu việc ghép dữ liệu từ hệ thống ngoài mà G1 đã chốt (ICF Việt/Anh + DMP) và không gọi «ẩn danh hoàn toàn» khi có ghép (dao-duc-dang-ky 4b/4d) | IRB: G2-AUTO-09, G2-HUMAN-01, G2-HUMAN-02; PI: G2-AUTO-05, G2-AUTO-08b, G2-AUTO-10, G2-AUTO-11 |
+| `G2-T1` — Hồ sơ Hội đồng Đạo đức, phiếu đồng thuận, đăng ký, DMP bản cho Hội đồng | `G2_A3_ETHICS_PACKAGE_<mã>.md`, `G2_REGISTRATION_DRAFT_<mã>.json`, `G2_checkpoint.json` | G2-AUTO-01, G2-AUTO-02b, G2-AUTO-03, G2-AUTO-03b, G2-AUTO-04, G2-AUTO-06, G2-AUTO-06b, G2-AUTO-07 (khi G2-T2 không áp dụng), G2-AUTO-08, G2-AUTO-12 + kiểm máy cấp nhiệm vụ: hồ sơ G2 nêu việc ghép dữ liệu từ hệ thống ngoài mà G1 đã chốt (ICF Việt/Anh + DMP) và không gọi «ẩn danh hoàn toàn» khi có ghép (dao-duc-dang-ky 4b/4d) | IRB: G2-AUTO-09, G2-HUMAN-01, G2-HUMAN-02; PI: G2-AUTO-05, G2-AUTO-08b, G2-AUTO-10, G2-AUTO-11 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G2-T2` (an-toan-nghien-cuu), `G5-T1` (quan-ly-du-lieu). Không bao giờ chấm đầu ra do chính bạn làm.
 

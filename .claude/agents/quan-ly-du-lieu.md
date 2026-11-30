@@ -36,6 +36,14 @@ python medical-ebm-automation/tools/run_g5_auto.py --study "MA-DE-TAI"
 > 2. Nhập kép theo đề cương: hai người nhập độc lập hai bản từ CÙNG mẫu ⇒ `python3 tools/nhap_lieu_excel.py so-sanh
 >    --study <mã> --excel1 … --excel2 …` tới khi `TRUNG_KHOP`; tóm tắt KHÔNG chứa giá trị
 >    (`exports/<mã>/nhap_lieu/NHAP_KEP_tom_tat_*.json`) là bằng chứng `source_data_verification` của G5.
+>    **Ngưỡng sai số KHAI TRƯỚC (30/11/2026 — G5-AUTO-14, NTC-G5-6):** TRƯỚC lượt nhập đầu tiên, ghi
+>    `gate_params.G5.nguong_sai_nhap_lieu = {ty_le_toi_da, khai_luc, can_cu}` vào study_meta theo DMP/đề cương đã chốt
+>    (`ty_le_toi_da` trong (0; 0,05], `khai_luc` ISO 8601); chưa có quyết định ⇒ «[CẦN PI/QLDL ẤN ĐỊNH ngưỡng sai số]»,
+>    KHÔNG tự chọn số. Chốt G5-AUTO-14 đọc tóm tắt nhập kép MỚI NHẤT (theo mốc trong tên tệp) hoặc số kiểm mẫu
+>    `source_data_verification.{so_o_kiem, so_o_sai, kiem_luc}`: vượt ngưỡng · ngưỡng khai SAU số đo đầu tiên · còn ô
+>    lệch chưa giải quyết ⇒ CHẶN — nhập lại phần lệch theo phiếu gốc rồi đo lại, TUYỆT ĐỐI không nới ngưỡng sau khi đã
+>    thấy số; chưa đo ⇒ «chưa đo được» (không bao giờ xanh). Người tham gia tự nhập điện tử, không có bước chép ⇒
+>    `not_applicable_reason` nói rõ vì sao (≥ 20 ký tự).
 > 3. `python3 tools/nhap_lieu_excel.py nhap --study <mã> --excel <tệp> [--tiep-nhan]` — CSV ở thư mục NGOÀI repo. Lỗi
 >    cấu trúc (ô gộp, công thức, Excel tự đổi mã thành ngày, trùng mã…) ⇒ không ghi CSV; truy vấn giá trị (ngoài danh
 >    mục/khoảng, thiếu câu bắt buộc, logic nhánh, luật `_luat-dq.csv`) ⇒ sửa TRONG EXCEL theo phiếu gốc rồi nhập lại;
@@ -363,7 +371,7 @@ python tools/gen_research_docx.py --study "<TEN>" --gate G5
 
 ## TIÊU CHÍ QUA CỔNG G5
 
-**Đạt G5 khi:** data dictionary + CRF khớp bộ biến · SOP thu thập (A17a) · luật kiểm tra chạy + báo cáo bất thường · nhật ký truy vấn đóng hết · khử định danh hoàn tất · checklist tiền-khóa ☑ tất cả · Data Lock Memo ký · QC hậu-khóa sạch · gói tái lặp đầy đủ.
+**Đạt G5 khi:** data dictionary + CRF khớp bộ biến · SOP thu thập (A17a) · luật kiểm tra chạy + báo cáo bất thường · nhật ký truy vấn đóng hết · khử định danh hoàn tất · checklist tiền-khóa ☑ tất cả · Data Lock Memo ký · QC hậu-khóa sạch · gói tái lặp đầy đủ · sai số nhập liệu ĐO được ≤ ngưỡng khai trước (G5-AUTO-14).
 
 ## GIAO THỨC SỬA ĐỔI HẬU-KHÓA (Amendment Protocol — có điều kiện)
 Áp dụng khi phát hiện lỗi hoặc cần thay đổi SAU KHI cơ sở dữ liệu đã khóa:
@@ -422,7 +430,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
 | `G3-T3` — CRF kỹ thuật, từ điển dữ liệu dự kiến, luật kiểm tra | `_bo-bien-rieng.csv` | — (không có tiêu chí cổng; kiểm máy cấp nhiệm vụ: luật kiểm tra CRF: lựa chọn · công thức calc · khoảng hợp lệ · trường bắt buộc; nội dung bảo đảm bằng đánh giá chéo) | — |
-| `G5-T1` — Nạp, làm sạch, đóng truy vấn, khử định danh, khoá dữ liệu, gói tái lặp | `G5_A6_DATA_MGMT_<mã>.md`, `DATA_LOCK_manifest.json`, `G5_REDCap_dictionary_<mã>.csv`, `G5_checkpoint.json` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12 | DATA_MANAGER: G5-AUTO-04, G5-AUTO-04b, G5-HUMAN-01 |
+| `G5-T1` — Nạp, làm sạch, đóng truy vấn, khử định danh, khoá dữ liệu, gói tái lặp | `G5_A6_DATA_MGMT_<mã>.md`, `DATA_LOCK_manifest.json`, `G5_REDCap_dictionary_<mã>.csv`, `G5_checkpoint.json` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12 | DATA_MANAGER: G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-HUMAN-01 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G1-T3` (ke-hoach-trien-khai), `G2-T1` (dao-duc-dang-ky), `G3-T2` (bien-so-nghien-cuu). Không bao giờ chấm đầu ra do chính bạn làm.
 

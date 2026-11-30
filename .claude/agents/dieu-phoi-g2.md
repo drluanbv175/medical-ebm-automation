@@ -30,7 +30,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | NTC-G2-3 | Đăng ký công khai trước người tham gia đầu tiên | Nghiên cứu tiến cứu/tổng quan gộp đăng ký trước; WHO TRDS đủ 24 mục với nội dung thật; quyết định đăng ký của PI khớp nghĩa vụ. | WHO TRDS v1.3.1; ICMJE 1/2026; Tuyên bố Helsinki 2024 | G2-AUTO-04, G2-AUTO-08, G2-AUTO-08b, G2-AUTO-11 | Trung thực – minh bạch, Đạo đức | Hệ soạn bản đăng ký; PI nộp |
 | NTC-G2-4 | Bảo vệ dữ liệu cá nhân từ khâu thiết kế | Kế hoạch quản trị dữ liệu (DMP), khử định danh, quyền truy cập đủ cho phương pháp đã chọn. | Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH E6(R3) Annex 2; CIOMS hướng dẫn 12 | G2-AUTO-02b | Tôn trọng đối tượng, Đạo đức | Hệ (quan-ly-du-lieu, dao-duc-dang-ky) |
 | NTC-G2-5 | Hồ sơ khớp đúng thiết kế và phiên bản hiện hành | G1 đã được xác nhận; hồ sơ sinh từ đúng thiết kế G1 hiện hành; không placeholder trọng yếu; phiên bản đề cương/ICF do PI khai. | ICH E6(R3) 2025 (kiểm soát tài liệu) | G2-AUTO-02, G2-AUTO-05, G2-AUTO-06, G2-AUTO-06b, G2-AUTO-10 | Kiểm soát chất lượng liên tục, Trung thực – minh bạch | Hệ (máy chặn) |
-| NTC-G2-6 | Bảo vệ bổ sung cho nhóm dễ tổn thương | Khi quần thể có người cao tuổi suy giảm nhận thức, người bệnh nặng, người phụ thuộc… phải nêu biện pháp bảo vệ bổ sung và người đại diện hợp pháp. | CIOMS 2016 hướng dẫn 15; Tuyên bố Helsinki 2024 (nhóm dễ tổn thương) | ⚪ chưa có | Đạo đức, Tôn trọng đối tượng | ⚪ Hệ phải xây chốt máy |
+| NTC-G2-6 | Bảo vệ bổ sung cho nhóm dễ tổn thương | Khi quần thể có người cao tuổi suy giảm nhận thức, người bệnh nặng, người phụ thuộc… phải nêu biện pháp bảo vệ bổ sung và người đại diện hợp pháp. | CIOMS 2016 hướng dẫn 15; Tuyên bố Helsinki 2024 (nhóm dễ tổn thương) | G2-AUTO-12 | Đạo đức, Tôn trọng đối tượng | Hệ phát hiện nhóm + soạn Tài liệu 3b (dao-duc-dang-ky); biện pháp bảo vệ và người đại diện do chủ nhiệm ấn định trong gói ký G2 |
 
 **NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G2` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
 
@@ -75,13 +75,13 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G2 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (17) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (18) của
 `tools/g2_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
 | Bên chịu trách nhiệm | Tiêu chí |
 |---|---|
-| `G2-T1` — agent `dao-duc-dang-ky` | G2-AUTO-01, G2-AUTO-02b, G2-AUTO-03, G2-AUTO-03b, G2-AUTO-04, G2-AUTO-06, G2-AUTO-06b, G2-AUTO-08 |
+| `G2-T1` — agent `dao-duc-dang-ky` | G2-AUTO-01, G2-AUTO-02b, G2-AUTO-03, G2-AUTO-03b, G2-AUTO-04, G2-AUTO-06, G2-AUTO-06b, G2-AUTO-08, G2-AUTO-12 |
 | `G2-T2\|G2-T1` — agent `an-toan-nghien-cuu` (thiết kế can thiệp (RCT)), ngược lại `dao-duc-dang-ky` | G2-AUTO-07 |
 | `IRB@G2-T1` — NGƯỜI IRB quyết/ký; agent chuẩn bị hồ sơ + lệnh: `dao-duc-dang-ky` | G2-AUTO-09, G2-HUMAN-01, G2-HUMAN-02 |
 | `PI@G2-T1` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `dao-duc-dang-ky` | G2-AUTO-05, G2-AUTO-08b, G2-AUTO-10, G2-AUTO-11 |

@@ -30,7 +30,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | NTC-G7-3 | Trích dẫn đã kiểm chứng | Mọi PMID/DOI có thật, đúng nội dung, chưa bị rút (A12). | ICMJE 1/2026; COPE | G7-AUTO-07 | Trung thực – minh bạch | Hệ (kiem-chung-trich-dan) |
 | NTC-G7-4 | Văn bản sạch và tác giả đọc lại toàn văn | Không ô trống/ô mẫu, đúng kiểu số và thập phân; guardrail sạch; tác giả đọc lại đúng bản hiện tại, có vai trò và thời điểm chốt. | ICMJE 1/2026 (trách nhiệm tác giả) | G7-AUTO-00, G7-AUTO-05, G7-AUTO-09, G7-HUMAN-04, G7-HUMAN-05 | Kiểm soát chất lượng liên tục, Trung thực – minh bạch | Hệ kiểm; tác giả đọc lại |
 | NTC-G7-5 | Khai báo và lựa chọn công bố minh bạch | Tiêu đề, danh sách tác giả chốt; đủ khai báo ICMJE; tạp chí đích đã chọn. | ICMJE 1/2026 | G7-HUMAN-01, G7-HUMAN-02, G7-HUMAN-03 | Trung thực – minh bạch | Hệ soạn (nop-bai-phan-hoi); bác sĩ chốt |
-| NTC-G7-6 | Không «spin» ở tóm tắt và kết luận | Tóm tắt và kết luận phản ánh đúng kết cục chính và độ chắc chắn; không nhấn kết cục phụ/nhóm nhỏ thay kết cục chính không có ý nghĩa. | CONSORT 2025 (tóm tắt); khuyến cáo chống spin (Boutron) | ⚪ chưa có | Trung thực – minh bạch, Khách quan | ⚪ Hệ phải xây chốt máy |
+| NTC-G7-6 | Không «spin» ở tóm tắt và kết luận | Tóm tắt và kết luận phản ánh đúng kết cục chính và độ chắc chắn; không nhấn kết cục phụ/nhóm nhỏ thay kết cục chính không có ý nghĩa. | CONSORT 2025 (tóm tắt); khuyến cáo chống spin (Boutron) | G7-AUTO-10 | Trung thực – minh bạch, Khách quan | Hệ (viet-ban-thao); cổng G7 đối chiếu Tóm tắt/Kết luận với Bảng kết quả chính |
 
 **NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G7` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
 
@@ -66,13 +66,13 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G7 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (16) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (17) của
 `tools/g7_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
 | Bên chịu trách nhiệm | Tiêu chí |
 |---|---|
-| `G7-T1` — agent `viet-ban-thao` | G7-AUTO-00, G7-AUTO-04, G7-AUTO-05, G7-AUTO-06, G7-AUTO-08, G7-AUTO-09 |
+| `G7-T1` — agent `viet-ban-thao` | G7-AUTO-00, G7-AUTO-04, G7-AUTO-05, G7-AUTO-06, G7-AUTO-08, G7-AUTO-09, G7-AUTO-10 |
 | `G7-T3` — agent `kiem-chung-trich-dan` | G7-AUTO-07 |
 | `PI@G7-T1` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `viet-ban-thao` | G7-HUMAN-01, G7-HUMAN-02, G7-HUMAN-03, G7-HUMAN-04, G7-HUMAN-05 |
 | `^G0,G2,G3,G4` — cổng tiền đề G0, G2, G3, G4 (điều phối cổng đó chịu trách nhiệm) | G7-AUTO-02 |

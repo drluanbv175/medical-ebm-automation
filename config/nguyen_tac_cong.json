@@ -288,12 +288,14 @@
     "ten": "Bảo vệ bổ sung cho nhóm dễ tổn thương",
     "noi_dung": "Khi quần thể có người cao tuổi suy giảm nhận thức, người bệnh nặng, người phụ thuộc… phải nêu biện pháp bảo vệ bổ sung và người đại diện hợp pháp.",
     "can_cu": "CIOMS 2016 hướng dẫn 15; Tuyên bố Helsinki 2024 (nhóm dễ tổn thương)",
-    "tieu_chi": [],
+    "tieu_chi": [
+     "G2-AUTO-12"
+    ],
     "chung": [
      "DD",
      "TR"
     ],
-    "ai_lam": "⚪ Hệ phải xây chốt máy"
+    "ai_lam": "Hệ phát hiện nhóm + soạn Tài liệu 3b (dao-duc-dang-ky); biện pháp bảo vệ và người đại diện do chủ nhiệm ấn định trong gói ký G2"
    }
   ],
   "G3": [
@@ -564,12 +566,14 @@
     "ten": "Sai số nhập liệu được đo, không chỉ được tin",
     "noi_dung": "Nhập kép (hoặc kiểm mẫu) có tỷ lệ sai lệch giữa hai lượt nhập và ngưỡng chấp nhận định trước; vượt ngưỡng ⇒ nhập lại.",
     "can_cu": "ICH E6(R3) 2025 (kiểm soát chất lượng dữ liệu)",
-    "tieu_chi": [],
+    "tieu_chi": [
+     "G5-AUTO-14"
+    ],
     "chung": [
      "CL",
      "HL"
     ],
-    "ai_lam": "⚪ Hệ phải xây chốt máy (đã có công cụ so hai lượt nhập)"
+    "ai_lam": "Hệ đo bằng nhập kép/kiểm mẫu (quan-ly-du-lieu); ngưỡng khai TRƯỚC khi nhập trong DMP"
    }
   ],
   "G6": [
@@ -643,12 +647,14 @@
     "ten": "Diễn giải không nói quá",
     "noi_dung": "Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng.",
     "can_cu": "Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải)",
-    "tieu_chi": [],
+    "tieu_chi": [
+     "G6-AUTO-12"
+    ],
     "chung": [
      "TT",
      "KQ"
     ],
-    "ai_lam": "⚪ Hệ phải xây chốt máy (dien-giai-ket-qua)"
+    "ai_lam": "Hệ (dien-giai-ket-qua); cổng G6 chấm bằng dien_giai_ket_qua.kiem"
    }
   ],
   "G7": [
@@ -735,12 +741,14 @@
     "ten": "Không «spin» ở tóm tắt và kết luận",
     "noi_dung": "Tóm tắt và kết luận phản ánh đúng kết cục chính và độ chắc chắn; không nhấn kết cục phụ/nhóm nhỏ thay kết cục chính không có ý nghĩa.",
     "can_cu": "CONSORT 2025 (tóm tắt); khuyến cáo chống spin (Boutron)",
-    "tieu_chi": [],
+    "tieu_chi": [
+     "G7-AUTO-10"
+    ],
     "chung": [
      "TT",
      "KQ"
     ],
-    "ai_lam": "⚪ Hệ phải xây chốt máy"
+    "ai_lam": "Hệ (viet-ban-thao); cổng G7 đối chiếu Tóm tắt/Kết luận với Bảng kết quả chính"
    }
   ],
   "G8": [
@@ -1016,6 +1024,15 @@
     "KQ"
    ],
    "ai_lam": "Hệ hoàn thiện và tự kiểm tới đạt; người có thẩm quyền chỉ thông qua"
+  }
+ ],
+ "duyet_anh_xa": [
+  {
+   "ngay": "2026-11-30",
+   "nguoi": "bac_si",
+   "hinh_thuc": "chọn trên thẻ hỏi trong chat",
+   "pham_vi": "gắn chốt máy cho 4 nguyên tắc ⚪: NTC-G2-6→G2-AUTO-12 · NTC-G5-6→G5-AUTO-14 · NTC-G6-5→G6-AUTO-12 · NTC-G7-6→G7-AUTO-10; chỉ đổi tieu_chi + ai_lam, tên/nội dung/căn cứ giữ nguyên văn",
+   "loi_bac_si": "Duyệt nguyên văn (Recommended)"
   }
  ]
 }

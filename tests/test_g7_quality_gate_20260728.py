@@ -254,11 +254,14 @@ def test_evaluate_study_doc_ban_thao_TU_DIA(tmp_path, monkeypatch):
     phản ánh bản đã sửa — không phải bản khung do công cụ sinh ra.
 
     04/10/2026: tiền đề/kết quả G6/A12 nay chấm SỐNG — thư mục tạm không phải chuỗi thật nên giả lập ba phép đó là
-    đạt; test này chỉ khoá việc ĐỌC TỪ ĐĨA."""
+    đạt; test này chỉ khoá việc ĐỌC TỪ ĐĨA. 30/11/2026: chống «spin» (G7-AUTO-10) đọc bản diễn giải G6.5 của chuỗi thật
+    — giả lập đạt như ba phép trên; hành vi của nó khoá ở test_g7_chong_spin_20261130 + chuỗi test_g7_hoan_thien."""
     import run_g10_assemble as G10
     monkeypatch.setattr(G7Q, "tien_de_song", lambda *a, **k: _td())
     monkeypatch.setattr(G7Q, "doi_chieu_ket_qua_g6", lambda *a, **k: dict(_KQ_DAT))
     monkeypatch.setattr(G10, "citation_verification_ok", lambda *a, **k: (True, "giả lập: A12 + receipt sạch"))
+    monkeypatch.setattr(G7Q, "cham_chong_spin", lambda *a, **k: {
+        "status": "PASS", "evidence": "giả lập: Tóm tắt/Kết luận nêu đúng kết cục chính"})
     study = "T-G7"
     d = tmp_path / study
     d.mkdir(parents=True)

@@ -771,9 +771,9 @@
    "chu": "dieu-phoi-g6",
    "cong": ["G6"],
    "viec": "bộ chấm cổng G6: tiêu chí AUTO/HUMAN của cổng",
-   "nguoi_dung_phu": ["phan-tich-thong-ke", "meta-phan-tich", "mo-hinh-tien-luong", "nghien-cuu-dinh-tinh"],
+   "nguoi_dung_phu": ["phan-tich-thong-ke", "meta-phan-tich", "mo-hinh-tien-luong", "nghien-cuu-dinh-tinh", "dien-giai-ket-qua"],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/hoi_dong_cong.py", "tests/test_g6_quality_gate_20260815.py"],
+   "chot_kiem": ["tools/hoi_dong_cong.py", "tests/test_g6_quality_gate_20260815.py", "tests/test_g6_dien_giai_khong_noi_qua_20261130.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "cổng G6 chỉ đạt khi mọi tiêu chí định trước đạt",
     "nt:tai_lap": "script bám SAP đã khoá, tái lập được"

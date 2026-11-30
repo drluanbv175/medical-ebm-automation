@@ -30,7 +30,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | NTC-G5-3 | Công cụ thu thập khớp đề cương đã duyệt | Từ điển dữ liệu dựng từ bộ biến riêng, phủ ma trận mục tiêu–biến; khớp phiếu thu thập và hồ sơ đã nộp Hội đồng Đạo đức; mọi cột có trong từ điển. | SPIRIT 2025; ICH E6(R3) 2025 | G5-AUTO-07b, G5-AUTO-11, G5-AUTO-12, G5-AUTO-13 | Hợp lệ – tin cậy, Kiểm soát chất lượng liên tục | Hệ (máy đo đồng bộ) |
 | NTC-G5-4 | Bảo vệ người tham gia trong kho dữ liệu | Không định danh trực tiếp trong từ điển/dữ liệu; quyền truy cập, sao lưu/khôi phục, thời hạn lưu giữ; bản gỡ băng định tính khử định danh. | Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH E6(R3) 2025 | G5-AUTO-00, G5-AUTO-02, G5-AUTO-04, G5-AUTO-10 | Tôn trọng đối tượng | Hệ (máy chặn PII) |
 | NTC-G5-5 | Kiểm dữ liệu theo rủi ro rồi mới khoá | DMP phủ vòng đời có nội dung thật; kế hoạch kiểm dữ liệu nguồn (SDV/spot-check); người quản trị dữ liệu/PI khoá gắn băm. | ICH E6(R3) 2025 (quản lý chất lượng dựa trên rủi ro) | G5-AUTO-01, G5-AUTO-03, G5-AUTO-04b, G5-HUMAN-01 | Kiểm soát chất lượng liên tục | Hệ soạn; gói ký: quản trị dữ liệu/PI |
-| NTC-G5-6 | Sai số nhập liệu được đo, không chỉ được tin | Nhập kép (hoặc kiểm mẫu) có tỷ lệ sai lệch giữa hai lượt nhập và ngưỡng chấp nhận định trước; vượt ngưỡng ⇒ nhập lại. | ICH E6(R3) 2025 (kiểm soát chất lượng dữ liệu) | ⚪ chưa có | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | ⚪ Hệ phải xây chốt máy (đã có công cụ so hai lượt nhập) |
+| NTC-G5-6 | Sai số nhập liệu được đo, không chỉ được tin | Nhập kép (hoặc kiểm mẫu) có tỷ lệ sai lệch giữa hai lượt nhập và ngưỡng chấp nhận định trước; vượt ngưỡng ⇒ nhập lại. | ICH E6(R3) 2025 (kiểm soát chất lượng dữ liệu) | G5-AUTO-14 | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | Hệ đo bằng nhập kép/kiểm mẫu (quan-ly-du-lieu); ngưỡng khai TRƯỚC khi nhập trong DMP |
 
 **NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G5` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
 
@@ -78,14 +78,14 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G5 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (18) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (19) của
 `tools/g5_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
 | Bên chịu trách nhiệm | Tiêu chí |
 |---|---|
 | `G5-T1` — agent `quan-ly-du-lieu` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12 |
-| `DATA_MANAGER@G5-T1` — NGƯỜI DATA_MANAGER quyết/ký; agent chuẩn bị hồ sơ + lệnh: `quan-ly-du-lieu` | G5-AUTO-04, G5-AUTO-04b, G5-HUMAN-01 |
+| `DATA_MANAGER@G5-T1` — NGƯỜI DATA_MANAGER quyết/ký; agent chuẩn bị hồ sơ + lệnh: `quan-ly-du-lieu` | G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-HUMAN-01 |
 | `^G2` — cổng tiền đề G2 (điều phối cổng đó chịu trách nhiệm) | G5-AUTO-13 |
 | `^G2,G4` — cổng tiền đề G2, G4 (điều phối cổng đó chịu trách nhiệm) | G5-AUTO-05, G5-AUTO-05b |
 

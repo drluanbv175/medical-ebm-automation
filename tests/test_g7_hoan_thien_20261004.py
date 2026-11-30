@@ -175,6 +175,70 @@ def _ghi_tom_tat_g6(out: Path, study: str, thiet_ke: str, n: int, **de) -> Path:
     return _ghi(p, json.dumps(noi_dung, ensure_ascii=False))
 
 
+# 30/11/2026 (G7-AUTO-10, NTC-G7-6 — bác sĩ duyệt): người thật viết bản diễn giải G6.5 (dien-giai-ket-qua) TRƯỚC bản
+# thảo, và Kết luận gọi đúng tên kết cục chính đã chốt. Chuỗi giả lập đi ĐÚNG hai bước đó — không nới chốt chống «spin».
+# Thiết kế → (thước đo, ước lượng, cận dưới, cận trên, p) của kết cục chính; số giả, ghi đúng vào tệp kết quả engine ở
+# gốc đề tài (khuôn tên `dien_giai_ket_qua.TEP_KET_QUA_GOC`). Định tính không có bảng ước lượng ⇒ không có bản này.
+_KQ_CHINH = {
+    "rct": ("MD", "-2,40", "-3,90", "-0,90", "0,002"),
+    "cohort": ("RR hiệu chỉnh", "0,72", "0,58", "0,89", "0,003"),
+    "case_control": ("OR hiệu chỉnh", "2,10", "1,30", "3,40", "0,002"),
+    "cross_sectional": ("PR hiệu chỉnh", "1,45", "1,12", "1,88", "0,005"),
+    "diagnostic": ("AUC", "0,82", "0,74", "0,90", "—"),
+    "prediction": ("C-statistic", "0,78", "0,70", "0,86", "—"),
+    "sr_ma": ("RR gộp", "0,80", "0,68", "0,94", "0,007"),
+}
+TEP_KQ_CHINH = "G6_table_ket_cuc_chinh.txt"
+
+
+def _ket_cuc_chinh(out: Path) -> str:
+    return G7Q.ket_cuc_chinh_da_chot(json.loads((out / "study_meta.json").read_text(encoding="utf-8")))
+
+
+def _ghi_dien_giai_g6(out: Path, study: str, thiet_ke: str) -> None:
+    """G6.5 như người thật: tệp kết quả của kết cục chính + bản diễn giải đạt `dien_giai_ket_qua.kiem` (cùng bộ kiểm
+    mà cổng G6 chấm ở G6-AUTO-12) — fixture tự kiểm, lệch là lỗi fixture chứ không để lọt xuống cổng sau."""
+    if thiet_ke not in _KQ_CHINH:
+        return
+    import dien_giai_ket_qua as DG  # noqa: PLC0415
+
+    kc = _ket_cuc_chinh(out)
+    assert kc, "fixture: kết cục chính chưa chốt ở G1"
+    td, uoc, duoi, tren, p = _KQ_CHINH[thiet_ke]
+    _ghi(out / TEP_KQ_CHINH, f"Kết cục chính: {kc}\n{td} = {uoc.replace(',', '.')} (KTC 95% {duoi.replace(',', '.')} "
+                             f"đến {tren.replace(',', '.')})\n")
+    han_che = ("Điểm mạnh: phân tích đúng kế hoạch đã khoá trước khi xem dữ liệu. Hạn chế: cỡ mẫu nhỏ nên KTC 95% "
+               "rộng; sai lệch chọn và nhiễu chưa đo có thể làm ước lượng thấp hơn giá trị thật.")
+    if thiet_ke == "sr_ma":
+        han_che += (" Hạn chế của bằng chứng được đưa vào: nguy cơ sai lệch chấm bằng RoB 2; hạn chế của quy trình "
+                    "tổng quan: chiến lược tìm giới hạn ngôn ngữ.")
+    bang = ("| " + " | ".join(DG.COT_BANG_CHINH) + " |\n|" + "---|" * len(DG.COT_BANG_CHINH) + "\n"
+            f"| {kc} | {td} | {uoc} | {duoi}–{tren} | {p} | Đối chiếu ngưỡng MCID có nguồn | `{TEP_KQ_CHINH}` |\n")
+    _ghi(DG.duong_dan(study, out),
+         f"# Diễn giải kết quả — {study}\n\n{DG.MUC[0]}\n\n**Bảng 1.** Kết quả kết cục chính (ước lượng, KTC 95%, p — "
+         f"đúng như tệp kết quả)\n\n{bang}\n"
+         f"{DG.MUC[1]}\n\nƯớc lượng điểm kèm KTC 95% báo đúng như tệp kết quả; ý nghĩa lâm sàng đối chiếu ngưỡng có "
+         f"nguồn, tách khỏi ý nghĩa thống kê.\n\n"
+         f"{DG.MUC[2]}\n\nKết quả cùng chiều với nghiên cứu trước (PMID 12345678).\n\n"
+         f"{DG.MUC[3]}\n\n{han_che}\n\n"
+         f"{DG.MUC[4]}\n\nKhả năng khái quát hoá giới hạn ở quần thể ngoại trú tương tự; cần nghiên cứu lớn hơn để "
+         f"kiểm chứng.\n\n> Cần bác sĩ kiểm chứng.\n")
+    assert DG.kiem(study, out, thiet_ke) == [], DG.kiem(study, out, thiet_ke)
+
+
+def _viet_ket_luan(text: str, out: Path, thiet_ke: str) -> str:
+    """Tác giả viết Kết luận (và dòng Conclusions của Tóm tắt) gọi đúng tên kết cục chính, nói đúng độ chắc chắn."""
+    if thiet_ke == "qualitative":
+        cau = ("Các chủ đề chính về trải nghiệm của người tham gia được trình bày ở mục Kết quả; khả năng chuyển giao "
+               "còn hạn chế do mẫu chủ đích nhỏ.")
+    else:
+        cau = (f"Kết cục chính {_ket_cuc_chinh(out)} được báo cáo bằng ước lượng điểm kèm khoảng tin cậy 95% ở mục Kết "
+               "quả; độ chắc chắn còn hạn chế do cỡ mẫu nhỏ, cần nghiên cứu lớn hơn để kiểm chứng.")
+    assert "## V. KẾT LUẬN\n" in text, "fixture: bản thảo thiếu mục V. KẾT LUẬN"
+    text = re.sub(r"(\*\*Conclusions:\*\*)[^\n]*", lambda m: f"{m.group(1)} {cau}  ", text, count=1)
+    return text.replace("## V. KẾT LUẬN\n", f"## V. KẾT LUẬN\n\n{cau}\n", 1)
+
+
 def _ghi_a12_that(out: Path, study: str, goc: Path, monkeypatch) -> None:
     _ghi(out / f"A12_CITATION_VERIFICATION_{study}.md",
          "KẾT QUẢ CỔNG A12: ĐÃ XÁC MINH TOÀN BỘ TRÍCH DẪN — KHÔNG CÒN 🔴\n")
@@ -203,8 +267,9 @@ def _hoan_thien(study: str, out: Path, goc: Path, monkeypatch, thiet_ke: str) ->
     """Bác sĩ hoàn thiện G7: kết quả G6 thật, bản thảo soạn xong, A12 thật (receipt có chữ ký), khai báo ICMJE,
     đọc lại toàn văn và xác nhận gắn dấu ĐÚNG bản này."""
     _ghi_tom_tat_g6(out, study, thiet_ke, N_PHAN_TICH)
+    _ghi_dien_giai_g6(out, study, thiet_ke)
     md = out / f"G7_A8_MANUSCRIPT_{study}.md"
-    text = _dien_ban_thao(md.read_text(encoding="utf-8"), N_PHAN_TICH)
+    text = _viet_ket_luan(_dien_ban_thao(md.read_text(encoding="utf-8"), N_PHAN_TICH), out, thiet_ke)
     _ghi(md, text)
     _ghi_a12_that(out, study, goc, monkeypatch)
     _chot_g7(out, text)

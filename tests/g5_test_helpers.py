@@ -283,6 +283,10 @@ def write_g5_toolkit(
             "fraction_or_n": "10%",
             "completed": True,
             "evidence_ref": "PYTEST-SDV-001",
+            # 30/11/2026 (G5-AUTO-14, NTC-G5-6): kiểm mẫu phải có SỐ ĐO — sai số được đo, không chỉ được tin.
+            "so_o_kiem": 200,
+            "so_o_sai": 1,
+            "kiem_luc": today,
         },
         "reviewer_role": "DATA_GOVERNANCE_QA_REVIEWER",
         "reviewer_ref": "PYTEST-G5-DATA-REVIEWER",
@@ -292,6 +296,8 @@ def write_g5_toolkit(
         json.dumps(operational, ensure_ascii=False, indent=2),
         encoding="utf-8", newline="\n"
     )
+    # Có số đo kiểm mẫu ⇒ ngưỡng sai số phải được khai TRƯỚC (G5-AUTO-14) — fixture hợp lệ khai luôn ở đây.
+    khai_nguong_sai_nhap_lieu(out_dir)
     checkpoint = {
         "gate": "G5",
         "study": study,
@@ -550,6 +556,20 @@ def ghi_ban_go_bang_tong_hop(out_dir: Path, transcript_ids) -> Path:
     return path
 
 
+NGUONG_SAI_FIXTURE = {"ty_le_toi_da": 0.01, "khai_luc": "2026-01-15T08:00:00+07:00",
+                      "can_cu": "PI và người quản trị dữ liệu khai trong DMP trước khi nhập (fixture)"}
+
+
+def khai_nguong_sai_nhap_lieu(out_dir: Path, nguong: Optional[dict] = None) -> None:
+    """Ghi gate_params.G5.nguong_sai_nhap_lieu (G5-AUTO-14) vào study_meta — gộp sâu, giữ khoá khác của G5. Fixture
+    hợp lệ phải có ngưỡng khai TRƯỚC số đo kiểm mẫu (kiem_luc = hôm nay)."""
+    p = Path(out_dir) / "study_meta.json"
+    meta = _doc_json(p)
+    g5 = meta.setdefault("gate_params", {}).setdefault("G5", {})
+    g5.setdefault("nguong_sai_nhap_lieu", dict(nguong or NGUONG_SAI_FIXTURE))
+    p.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+
+
 def prepare_clean_g5_study(
     study: str,
     source_data: Path,
@@ -580,6 +600,7 @@ def prepare_clean_g5_study(
         extra_text_columns=extra_text_columns,
     )
     prepare_upstream_approvals(study, out_dir, repo_root=repo_root)
+    khai_nguong_sai_nhap_lieu(out_dir)
 
     loaded_dictionary = CLEAN._load_dictionary(dictionary_path)
     exempt_date_columns = frozenset(

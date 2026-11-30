@@ -1731,6 +1731,12 @@ Chữ ký chủ nhiệm: [CẦN KÝ]   |   Ngày: ___/___/{year}
     _tra_khac = _nv(_gtr("tra_dang_ky_khac")) or "[CẦN BÁC SĨ TỰ TRA]"
     _hoi_dong_trds = (bv.nguyen_van(f"Hội đồng Đạo đức Nghiên cứu Y sinh — {_irb_name}") if not _irb_name.startswith("[")
                       else "[CẦN mã/tên đơn vị; không lưu PII cá nhân]")
+    # THÊM 30/11/2026 (NTC-G2-6): Tài liệu 3b — bảo vệ bổ sung cho nhóm dễ tổn thương có trong quần thể G1; nội dung
+    # nguyên văn từ gate_params.G2.bao_ve_nhom_de_ton_thuong (giữ «—», tiêu đề «###» khỏi bộ chuẩn hoá văn phong).
+    # Khối 3b giữ nguyên văn (tiêu đề có «—»), nhưng đường kẻ «---» cuối khối để NGOÀI token để «## TÀI LIỆU 4» vẫn
+    # đứng đầu dòng — HSG.thay_than_tai_lieu (phiếu đồng ý đã soạn) neo vào ^## TÀI LIỆU 4.
+    _khoi_3b = G2Q.khoi_bao_ve_nhom(meta).rstrip().removesuffix("---").rstrip()
+    _tl3b_nhom_de_ton_thuong = (bv.nguyen_van(_khoi_3b) + "\n\n---\n\n") if _khoi_3b else ""
     doc = f"""# A3 — HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | {study_name}
 > Tạo tự động: {run_date} | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
@@ -1873,7 +1879,7 @@ Mọi rủi ro đều được giảm thiểu bằng biện pháp cụ thể.
 
 ---
 
-## TÀI LIỆU 4 — PHIẾU ĐỒNG Ý THAM GIA NGHIÊN CỨU (ICF — Tiếng Việt)
+{_tl3b_nhom_de_ton_thuong}## TÀI LIỆU 4 — PHIẾU ĐỒNG Ý THAM GIA NGHIÊN CỨU (ICF — Tiếng Việt)
 
 ```
 ══════════════════════════════════════════════════════════════

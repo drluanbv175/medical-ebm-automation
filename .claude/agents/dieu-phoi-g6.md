@@ -29,7 +29,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | NTC-G6-2 | Không bỏ kết cục, không thêm nhóm nhỏ ngoài kế hoạch | Mọi kết cục SAP §2 có trong phân tích; nhóm nhỏ ⊆ SAP §7. | CONSORT 2025; STROBE (báo cáo đầy đủ) | G6-AUTO-04, G6-AUTO-05 | Trung thực – minh bạch, Khách quan | Hệ (máy chặn) |
 | NTC-G6-3 | Tham số phân tích khớp SAP | Seed (§10), alpha (§12), tham số riêng của khuôn, trọng số hậu phân tầng khi SAP yêu cầu. | ICH E9 1998 | G6-AUTO-02, G6-AUTO-03, G6-AUTO-07, G6-AUTO-11 | Khoa học, Tái lập | Hệ (máy chặn) |
 | NTC-G6-4 | Kết quả tái lập được | Đủ bộ ba đầu vào; ghi phiên bản môi trường; thống kê viên xác nhận gắn dấu vân tay script. | TOP 2025 | G6-AUTO-00, G6-AUTO-10, G6-HUMAN-01 | Tái lập, Kiểm soát chất lượng liên tục | Hệ; gói ký: thống kê viên |
-| NTC-G6-5 | Diễn giải không nói quá | Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng. | Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải) | ⚪ chưa có | Trung thực – minh bạch, Khách quan | ⚪ Hệ phải xây chốt máy (dien-giai-ket-qua) |
+| NTC-G6-5 | Diễn giải không nói quá | Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng. | Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải) | G6-AUTO-12 | Trung thực – minh bạch, Khách quan | Hệ (dien-giai-ket-qua); cổng G6 chấm bằng dien_giai_ket_qua.kiem |
 
 **NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G6` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
 
@@ -79,7 +79,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G6 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (13) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (14) của
 `tools/g6_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
@@ -87,11 +87,9 @@ của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm v
 |---|---|
 | `G6-T1` — agent `phan-tich-thong-ke` | G6-AUTO-00, G6-AUTO-02, G6-AUTO-03, G6-AUTO-04, G6-AUTO-05, G6-AUTO-06, G6-AUTO-07, G6-AUTO-08, G6-AUTO-10, G6-AUTO-11 |
 | `G6-T2\|G6-T4\|G6-T5\|G6-T1` — agent `meta-phan-tich` (tổng quan hệ thống có gộp định lượng); `mo-hinh-tien-luong` (thiết kế mô hình dự báo (prediction)); `nghien-cuu-dinh-tinh` (thiết kế định tính (qualitative)), ngược lại `phan-tich-thong-ke` | G6-AUTO-09 |
+| `G6-T3` — agent `dien-giai-ket-qua` | G6-AUTO-12 |
 | `STATISTICIAN@G6-T1` — NGƯỜI STATISTICIAN quyết/ký; agent chuẩn bị hồ sơ + lệnh: `phan-tich-thong-ke` | G6-HUMAN-01 |
 | `^G4` — cổng tiền đề G4 (điều phối cổng đó chịu trách nhiệm) | G6-AUTO-01 |
-
-Nhiệm vụ KHÔNG có tiêu chí máy (chất lượng CHỈ bảo đảm bằng đánh giá chéo): G6-T3 `dien-giai-ket-qua` (kiểm máy cấp nhiệm vụ: bản diễn giải: số liệu truy nguyên tệp kết quả · văn phong không diễn giải quá mức · bảng biểu đủ chuẩn) — chưa có biên bản
-đánh giá chéo «qua» còn hiệu lực ⇒ khối bàn giao ghi «chất lượng chưa được bảo đảm» (lệnh đo liệt kê).
 
 1. **Thước đo duy nhất:** `python3 tools/hoi_dong_cong.py trach-nhiem --study <mã> --gate G6` — chỉ đọc; chấm sống,
    gán từng tiêu chí chưa đạt cho đúng bên, kiểm đầu ra từng nhiệm vụ áp dụng, đọc biên bản đánh giá chéo. CHỈ mã 0
