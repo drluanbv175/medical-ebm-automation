@@ -326,28 +326,45 @@ NHAN_BIEN_CO_HIEM = "Biến cố hiếm (số biến cố dưới 10 lần số 
 BIEN_CO_HIEM = {
     "mo_ta_chinh_xac": ("mô tả số biến cố từng nhóm + KTC chính xác Clopper–Pearson + p chính xác Fisher", True),
     "firth": ("hồi quy logistic Firth (logistf)", True),  # G6 tự chạy từ 23/11/2026 (run_stats_analysis Firth)
+    # 30/11/2026 (C1a): thiết kế CÓ CỤM — KTC hợp lý phạt của Firth coi các quan sát độc lập (bỏ qua cụm) ⇒ ước lượng
+    # điểm Firth, KTC bootstrap lấy mẫu lại CẢ cụm (Field & Welsh 2007, doi:10.1111/j.1467-9868.2007.00593.x); G6 chạy
+    # firth_bootstrap_cum_model, R đối chiếu trên CÙNG kế hoạch lấy mẫu lại
+    "firth_bootstrap_cum": ("hồi quy logistic Firth (logistf) với KTC bootstrap theo cụm (lấy mẫu lại cả cụm có hoàn "
+                            "lại, KTC bách phân vị)", True),
     # 23/11/2026 (chiều): bệnh–chứng ghép cặp CÁ THỂ — hai phương pháp trên là KHÔNG điều kiện (bỏ qua bộ ghép) ⇒ bản
     # có điều kiện (Heinze & Puhr 2010, PMID 20213709); G6 chạy firth_conditional_logit_model, R đối chiếu
     "firth_dk": ("hồi quy logistic có điều kiện có phạt Firth theo bộ ghép (Heinze–Puhr 2010)", True),
 }
 #: phương pháp hợp với thiết kế KHÔNG ghép cặp cá thể / ghép cặp cá thể
-BIEN_CO_HIEM_KHONG_DK = ("mo_ta_chinh_xac", "firth")
+BIEN_CO_HIEM_KHONG_DK = ("mo_ta_chinh_xac", "firth", "firth_bootstrap_cum")
 BIEN_CO_HIEM_DK = ("firth_dk",)
+#: 30/11/2026 — phương pháp cho thiết kế KHÔNG cụm / CÓ cụm (SAP §4 «Hiệu chỉnh cụm»): Firth thường bỏ qua cụm, Firth
+#: + bootstrap theo cụm cần cột cụm. mo_ta_chinh_xac không phải mô hình — không ràng buộc theo cụm.
+BIEN_CO_HIEM_KHONG_CUM = ("mo_ta_chinh_xac", "firth")
+BIEN_CO_HIEM_CUM = ("mo_ta_chinh_xac", "firth_bootstrap_cum")
 _THIET_KE_BIEN_CO_HIEM = ("rct", "cohort", "case_control", "cross_sectional")
 #: dòng khuôn SAP §5 (run_g4_auto in nguyên văn) — thống kê viên thay ô bằng MỘT phương pháp
-O_BIEN_CO_HIEM = ("[CẦN THỐNG KÊ VIÊN CHỌN — " + " | ".join(BIEN_CO_HIEM[k][0] for k in BIEN_CO_HIEM_KHONG_DK)
+O_BIEN_CO_HIEM = ("[CẦN THỐNG KÊ VIÊN CHỌN — " + " | ".join(BIEN_CO_HIEM[k][0] for k in BIEN_CO_HIEM_KHONG_CUM)
                   + "; áp cho mọi phân tích nhị phân của SAP, kể cả tổn hại]")
 DONG_KHUON_BIEN_CO_HIEM = f"- **{NHAN_BIEN_CO_HIEM}:** {O_BIEN_CO_HIEM}  "
+#: 30/11/2026 — dòng khuôn cho thiết kế CÓ CỤM (SAP §4 có «Hiệu chỉnh cụm»): Firth thường không có trong lựa chọn
+DONG_KHUON_BIEN_CO_HIEM_CUM = (f"- **{NHAN_BIEN_CO_HIEM}:** [CẦN THỐNG KÊ VIÊN CHỌN — "
+                               + " | ".join(BIEN_CO_HIEM[k][0] for k in BIEN_CO_HIEM_CUM)
+                               + "; thiết kế có cụm — KTC hợp lý phạt của Firth thường bỏ qua cụm; áp cho mọi phân "
+                               "tích nhị phân của SAP, kể cả tổn hại]  ")
 #: 23/11/2026 — dòng khuôn cho bệnh–chứng ghép cặp CÁ THỂ: chỉ phương pháp CÓ ĐIỀU KIỆN
 DONG_KHUON_BIEN_CO_HIEM_DK = (f"- **{NHAN_BIEN_CO_HIEM}:** [CẦN THỐNG KÊ VIÊN CHỌN — "
                               + " | ".join(BIEN_CO_HIEM[k][0] for k in BIEN_CO_HIEM_DK)
                               + "; thiết kế ghép cặp cá thể — phương pháp KHÔNG điều kiện bỏ qua bộ ghép]  ")
 
 
-def dong_khuon_bien_co_hiem(kieu_ghep: Any = None) -> str:
+def dong_khuon_bien_co_hiem(kieu_ghep: Any = None, co_cum: bool = False) -> str:
     """Dòng khuôn SAP §5 theo KIỂU GHÉP G1 đã chốt (khung_de_tai.kieu_ghep_benh_chung): ghép cặp cá thể ⇒ chỉ phương
-    pháp có điều kiện; còn lại ⇒ phương pháp không điều kiện."""
-    return DONG_KHUON_BIEN_CO_HIEM_DK if kieu_ghep == "ca_the" else DONG_KHUON_BIEN_CO_HIEM
+    pháp có điều kiện; thiết kế có cụm (SAP §4 «Hiệu chỉnh cụm», 30/11/2026) ⇒ Firth + bootstrap theo cụm thay Firth
+    thường; còn lại ⇒ phương pháp không điều kiện."""
+    if kieu_ghep == "ca_the":
+        return DONG_KHUON_BIEN_CO_HIEM_DK
+    return DONG_KHUON_BIEN_CO_HIEM_CUM if co_cum else DONG_KHUON_BIEN_CO_HIEM
 
 
 def la_sap_co_dieu_kien(sap4: str) -> bool:
@@ -870,6 +887,21 @@ def evaluate_g4_quality(
                     epv_evidence += ("; phương pháp biến cố hiếm KHÔNG điều kiện cho thiết kế ghép cặp cá thể (bỏ qua "
                                      "bộ ghép) — khai firth_dk" if dk else
                                      "; phương pháp có điều kiện (firth_dk) cho thiết kế không ghép cặp cá thể")
+                    if ledger_signed:
+                        epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải sửa)"
+                    else:
+                        epv_status = "REVIEW"
+                # 30/11/2026 (C1a): phương pháp phải CÙNG KIỂU với cấu trúc cụm §4 — KTC hợp lý phạt của Firth thường
+                # coi quan sát độc lập (bỏ qua cụm) ⇒ thiết kế cụm khai firth_bootstrap_cum; ngược lại bootstrap theo
+                # cụm cần cột cụm. mo_ta_chinh_xac không ràng buộc (không phải mô hình).
+                cum = HD.co_cum_sap(_section_body(artifact_text, "§4"))
+                lech_cum = ("; Firth thường (KTC hợp lý phạt coi quan sát độc lập) cho thiết kế có cụm ở §4 — khai "
+                            f"«{BIEN_CO_HIEM['firth_bootstrap_cum'][0]}»"
+                            if cum and bch["phuong_phap"] == "firth" else
+                            "; Firth + bootstrap theo cụm nhưng §4 không có cấu trúc cụm — khai «hồi quy logistic "
+                            "Firth (logistf)»" if not cum and bch["phuong_phap"] == "firth_bootstrap_cum" else "")
+                if lech_cum:
+                    epv_evidence += lech_cum
                     if ledger_signed:
                         epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải sửa)"
                     else:

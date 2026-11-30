@@ -512,10 +512,11 @@ def kiem_kc_hieu_so_sap(ds: list, sap_text: str) -> tuple[list[str], list[str]]:
 
 def kiem_bien_co_hiem_sap(ds: list, sap_text: str) -> list[str]:
     """Lỗi đặc tả ↔ phương pháp biến cố hiếm SAP §5 (23/11/2026). SAP khai phương pháp engine tự chạy (mo_ta_chinh_xac,
-    firth) ⇒ MỌI phân tích run_stats_analysis có kết cục (`outcome`) phải khai `bien_co_hiem` đúng mã đó (rào EPV có thể
-    chặn bất kỳ phân tích nhị phân nào — nhóm con, tổn hại); Firth kèm `cot_cum` ⇒ LỖI (Firth không có sai số chuẩn
-    theo cụm). Phương pháp engine chưa tự chạy (cờ False trong G4Q.BIEN_CO_HIEM) ⇒ phải có phân tích loai_bo_sung cùng
-    mã. SAP không có dòng biến cố hiếm (SAP cũ) ⇒ không đòi (chốt G4-AUTO-04 lo phần khai)."""
+    firth, firth_bootstrap_cum) ⇒ MỌI phân tích run_stats_analysis có kết cục (`outcome`) phải khai `bien_co_hiem` đúng
+    mã đó (rào EPV có thể chặn bất kỳ phân tích nhị phân nào — nhóm con, tổn hại); Firth kèm `cot_cum` ⇒ LỖI (KTC hợp
+    lý phạt bỏ qua cụm); firth_bootstrap_cum thiếu `cot_cum` ⇒ LỖI (30/11/2026). Phương pháp engine chưa tự chạy (cờ
+    False trong G4Q.BIEN_CO_HIEM) ⇒ phải có phân tích loai_bo_sung cùng mã. SAP không có dòng biến cố hiếm (SAP cũ) ⇒
+    không đòi (chốt G4-AUTO-04 lo phần khai)."""
     import g4_quality_gate as G4Q  # noqa: PLC0415 — danh mục phương pháp (tên, engine tự chạy?)
 
     bch = _noi_dung(sap_text).get("bien_co_hiem") or {}
@@ -546,8 +547,12 @@ def kiem_bien_co_hiem_sap(ds: list, sap_text: str) -> list[str]:
             loi.append(f"{pt.get('id')}: SAP §5 khai biến cố hiếm «{pp}» nhưng phân tích {ly}")
         elif pp == "firth" and ts.get("cot_cum"):
             loi.append(f"{pt.get('id')}: SAP §5 khai Firth cho biến cố hiếm nhưng phân tích có cột cụm "
-                       f"«{ts['cot_cum']}» — hồi quy Firth không có sai số chuẩn theo cụm; SAP thiết kế cụm cần "
-                       "phương pháp khác")
+                       f"«{ts['cot_cum']}» — KTC hợp lý phạt của Firth coi quan sát độc lập (bỏ qua cụm); SAP thiết "
+                       "kế cụm khai «firth_bootstrap_cum» (Firth + KTC bootstrap theo cụm)")
+        elif pp == "firth_bootstrap_cum" and not ts.get("cot_cum"):
+            # 30/11/2026: bootstrap theo cụm lấy mẫu lại CẢ cụm — thiếu cột cụm thì không có đơn vị lấy mẫu lại
+            loi.append(f"{pt.get('id')}: SAP §5 khai Firth + KTC bootstrap theo cụm nhưng phân tích không khai "
+                       "cot_cum — khai cột cụm của SAP §4")
     return loi
 
 

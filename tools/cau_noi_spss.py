@@ -2150,7 +2150,8 @@ def dac_ta(args) -> dict:
     # Tóm tắt cũ không ghi (engine cũ luôn Wald) ⇒ None; cú pháp/script coi None là Wald.
     dt["kc_hieu_so"] = tom.get("kc_hieu_so")
     # 23/11/2026: Python đã chạy phương pháp biến cố hiếm (rào EPV chặn hồi quy) ⇒ SPSS/R tính lại cùng phương pháp —
-    # giá trị = mã phương pháp đã chạy (mo_ta_chinh_xac | firth), None khi không chạy hoặc lỗi
+    # giá trị = mã phương pháp đã chạy (mo_ta_chinh_xac | firth | firth_dk | firth_bootstrap_cum), None khi không chạy
+    # hoặc lỗi
     bch = tom_day_du.get("bien_co_hiem")
     dt["bien_co_hiem_da_chay"] = (bch.get("phuong_phap") or None) if isinstance(bch, dict) and not bch.get("error") \
         else None
@@ -3271,16 +3272,20 @@ def doi_chieu_bien_co_hiem(b: dict | None, sp: dict | None, p_fisher: float | No
 KHONG_SO_FIRTH_SPSS = "không đối chiếu được bằng SPSS (SPSS không có hồi quy Firth sẵn) — đối chiếu bằng R (logistf)"
 KHONG_SO_FIRTH_DK_SPSS = ("không đối chiếu được bằng SPSS (SPSS không có hồi quy logistic có điều kiện có phạt "
                           "Firth) — đối chiếu bằng R (survival::clogit, hợp lý phạt có điều kiện)")
+#: 30/11/2026 — Firth + KTC bootstrap theo cụm: R khớp logistf trên ĐÚNG kế hoạch lấy mẫu lại Python ghi
+KHONG_SO_FIRTH_BOOT_SPSS = ("không đối chiếu được bằng SPSS (SPSS không có hồi quy Firth sẵn) — đối chiếu bằng R "
+                            "(logistf trên cùng kế hoạch lấy mẫu lại cụm)")
 
 
 def doi_chieu_firth(b: dict | None) -> list[dict]:
     """Biến cố hiếm theo Firth (23/11/2026): mỗi hệ số một dòng «không so được» có lý do — không bỏ dòng im lặng, không
     chấm khớp giả; con số được đối chiếu ở cầu nối R (logistf)."""
-    if not isinstance(b, dict) or b.get("phuong_phap") not in ("firth", "firth_dk"):
+    if not isinstance(b, dict) or b.get("phuong_phap") not in ("firth", "firth_dk", "firth_bootstrap_cum"):
         return []
     if b.get("error"):
         return [_khong_so("Biến cố hiếm — Firth", f"Python lỗi: {b['error']}")]
-    ly_do = KHONG_SO_FIRTH_DK_SPSS if b["phuong_phap"] == "firth_dk" else KHONG_SO_FIRTH_SPSS
+    ly_do = {"firth_dk": KHONG_SO_FIRTH_DK_SPSS, "firth_bootstrap_cum": KHONG_SO_FIRTH_BOOT_SPSS}.get(
+        b["phuong_phap"], KHONG_SO_FIRTH_SPSS)
     return [_khong_so(f"Biến cố hiếm — Firth — {r.get('variable')}", ly_do,
                       py={"uoc_luong": r.get("OR_adj"), "ci": r.get("CI_95"), "p": r.get("p")})
             for r in b.get("results") or []]
