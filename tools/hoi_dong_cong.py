@@ -387,6 +387,9 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         # 15/11/2026: từ điển G5 từ bộ biến riêng + phủ ma trận (quan-ly-du-lieu dựng từ điển); phiếu nộp Hội đồng
         # Đạo đức khớp câu hỏi nhập liệu — đạt nhờ hồ sơ G2 (điều phối G2 chịu trách nhiệm đính đúng phiếu).
         "G5-AUTO-12": "G5-T1", "G5-AUTO-13": "^G2",
+        # 30/11/2026 (NTC-G5-6): sai số nhập liệu ĐO được so với ngưỡng khai trước — người quản trị dữ liệu khai ngưỡng
+        # trong DMP trước khi nhập rồi đo bằng nhập kép (nhap_lieu_excel/nhap_lieu_cuc_bo) hoặc kiểm mẫu.
+        "G5-AUTO-14": "DATA_MANAGER@G5-T1",
         "G5-HUMAN-01": "DATA_MANAGER@G5-T1",
     },
     # 10/10/2026: G6-AUTO-09 (mô hình phân tích chính ↔ SAP §4) theo thiết kế — tổng quan hệ thống có gộp ⇒ G6-T2

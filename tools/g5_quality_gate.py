@@ -831,6 +831,111 @@ def _tieu_chi_phieu_hoi_dong(study: str, out_dir: Path, meta: Mapping[str, Any])
     return _criterion("G5-AUTO-13", nhan, "REVIEW", "; ".join(kq["loi"]) or kq["trang_thai"], hanh)
 
 
+# ── G5-AUTO-14 — sai số nhập liệu ĐƯỢC ĐO so với ngưỡng định trước (NTC-G5-6, bác sĩ duyệt nguyên văn 30/11/2026) ──
+# «Nhập kép (hoặc kiểm mẫu) có tỷ lệ sai lệch giữa hai lượt nhập và ngưỡng chấp nhận định trước; vượt ngưỡng
+# ⇒ nhập lại.»
+# Số đo lấy từ tóm tắt nhập kép mà nhap_lieu_excel.py so-sanh / nhap_lieu_cuc_bo.py bao-cao-lech ghi vào
+# exports/<mã>/nhap_lieu/ (chỉ số đếm, không giá trị), hoặc từ kiểm mẫu khai trong source_data_verification.
+_TEN_TOM_TAT_NHAP_KEP = re.compile(r"^NHAP_KEP_tom_tat_(?:cuc_bo_)?(\d{8}-\d{6})\.json$")
+NGUONG_SAI_TOI_DA_HOP_LE = 0.05  # khai ngưỡng > 5 % ô sai không còn là kiểm soát chất lượng ⇒ coi như chưa khai
+# Lý do «không áp dụng» thay cho số đo phải nói được VÌ SAO không có bước chép (vd «người tham gia tự nhập e-CRF») —
+# một chữ «ok»/«n/a» không phải lý do, rơi về nhánh đo bình thường (chưa có số đo ⇒ REVIEW).
+LY_DO_KHONG_AP_DUNG_TOI_THIEU = 20
+
+
+def nguong_sai_nhap_lieu(meta: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Ngưỡng PI/người quản trị dữ liệu khai TRƯỚC khi nhập: gate_params.G5.nguong_sai_nhap_lieu =
+    {ty_le_toi_da: tỷ lệ ô sai tối đa (0 < x ≤ 0,05), khai_luc: mốc ISO}. Trả {ty_le, luc, loi}."""
+    g5 = ((meta or {}).get("gate_params") or {}).get("G5") or {}
+    ng = g5.get("nguong_sai_nhap_lieu") if isinstance(g5, Mapping) else None
+    if not isinstance(ng, Mapping):
+        return {"ty_le": None, "luc": None, "loi": "chưa khai gate_params.G5.nguong_sai_nhap_lieu"}
+    try:
+        tl = float(ng.get("ty_le_toi_da"))
+    except (TypeError, ValueError):
+        return {"ty_le": None, "luc": None, "loi": "nguong_sai_nhap_lieu.ty_le_toi_da không phải số"}
+    if not 0 < tl <= NGUONG_SAI_TOI_DA_HOP_LE:
+        return {"ty_le": None, "luc": None, "loi": f"ty_le_toi_da={tl} ngoài khoảng (0; {NGUONG_SAI_TOI_DA_HOP_LE}]"}
+    luc = _moc_utc(ng.get("khai_luc"))
+    if luc is None:
+        return {"ty_le": None, "luc": None, "loi": "nguong_sai_nhap_lieu.khai_luc không đọc được (ISO 8601)"}
+    return {"ty_le": tl, "luc": luc, "loi": ""}
+
+
+def so_do_sai_nhap_lieu(out_dir: Path, sdv: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+    """Số đo sai nhập liệu: tóm tắt nhập kép MỚI NHẤT (theo mốc trong tên tệp), không có thì kiểm mẫu đã khai
+    (so_o_kiem, so_o_sai, kiem_luc). Trả None khi chưa có số đo nào. «dau_tien» = mốc số đo SỚM NHẤT (để kiểm ngưỡng
+    có thật sự khai trước khi thấy số liệu)."""
+    ds = []
+    thu_muc = Path(out_dir) / "nhap_lieu"
+    if thu_muc.is_dir():
+        for tep in thu_muc.iterdir():
+            m = _TEN_TOM_TAT_NHAP_KEP.match(tep.name)
+            if not m:
+                continue
+            tom = _read_json(tep)
+            if tom.get("kind") not in (None, "nhap_kep_tom_tat") or not isinstance(tom.get("so_o_so_sanh"), int):
+                continue
+            moc = datetime.strptime(m.group(1), "%Y%m%d-%H%M%S").astimezone().astimezone(timezone.utc)
+            ds.append((moc, tep.name, tom))
+    if ds:
+        ds.sort(key=lambda x: (x[0], x[1]))
+        moc, ten, tom = ds[-1]
+        so_o, so_lech = tom.get("so_o_so_sanh") or 0, tom.get("so_o_lech")
+        return {"nguon": f"nhập kép — nhap_lieu/{ten}", "so_o": so_o, "so_sai": so_lech,
+                "ty_le": (so_lech / so_o) if so_o and isinstance(so_lech, int) else None,
+                "chua_giai_quyet": tom.get("trang_thai") == "CON_LECH_CHUA_GIAI_QUYET",
+                "dau_tien": ds[0][0], "so_lan": len(ds)}
+    try:
+        so_o, so_sai = int(sdv.get("so_o_kiem")), int(sdv.get("so_o_sai"))
+    except (TypeError, ValueError):
+        return None
+    if so_o <= 0 or so_sai < 0 or so_sai > so_o:
+        return None
+    return {"nguon": "kiểm mẫu — source_data_verification", "so_o": so_o, "so_sai": so_sai, "ty_le": so_sai / so_o,
+            "chua_giai_quyet": False, "dau_tien": _moc_utc(sdv.get("kiem_luc")), "so_lan": 1}
+
+
+def tieu_chi_sai_nhap_lieu(out_dir: Path, meta: Mapping[str, Any], sdv: Mapping[str, Any],
+                           co_du_lieu_khoa: bool) -> Dict[str, str]:
+    """G5-AUTO-14. Đo được mà vượt ngưỡng / ngưỡng khai sau khi thấy số / còn ô lệch chưa giải quyết ⇒ BLOCK. Chưa có
+    số đo ⇒ REVIEW («chưa đo được» — không bao giờ PASS). Khai «không áp dụng» kèm lý do (vd người tham gia tự nhập
+    điện tử, không có bước chép) ⇒ PASS có ghi rõ."""
+    nhan = "Sai số nhập liệu được đo (nhập kép/kiểm mẫu) và nằm trong ngưỡng chấp nhận khai trước"
+    hanh = ("Khai gate_params.G5.nguong_sai_nhap_lieu {ty_le_toi_da, khai_luc} TRƯỚC khi nhập; đo bằng "
+            "nhap_lieu_excel.py so-sanh hoặc nhap_lieu_cuc_bo.py bao-cao-lech (hoặc kiểm mẫu: "
+            "source_data_verification.{so_o_kiem, so_o_sai, kiem_luc}); vượt ngưỡng ⇒ nhập lại rồi đo lại.")
+    _ly_do = sdv.get("not_applicable_reason")
+    if PC.co_noi_dung_that(_ly_do) and len(str(_ly_do).strip()) >= LY_DO_KHONG_AP_DUNG_TOI_THIEU:
+        return _criterion("G5-AUTO-14", nhan, "PASS",
+                          f"không áp dụng — {str(sdv.get('not_applicable_reason'))[:300]}", hanh)
+    ng = nguong_sai_nhap_lieu(meta)
+    do = so_do_sai_nhap_lieu(out_dir, sdv)
+    if do is None:
+        return _criterion("G5-AUTO-14", nhan, "REVIEW",
+                          "chưa đo được — chưa có tóm tắt nhập kép hay số kiểm mẫu"
+                          + (" (dữ liệu ĐÃ khoá mà sai số chưa được đo)" if co_du_lieu_khoa else "")
+                          + (f"; {ng['loi']}" if ng["loi"] else ""), hanh)
+    so = (f"{do['nguon']}: {do['so_sai']}/{do['so_o']} ô"
+          + (f" = {do['ty_le']:.4%}" if do["ty_le"] is not None else ""))
+    loi = []
+    if ng["loi"]:
+        loi.append(ng["loi"])
+    elif do["dau_tien"] is None:
+        loi.append("số đo không có mốc thời gian — không xác minh được ngưỡng khai trước")
+    elif ng["luc"] > do["dau_tien"]:
+        loi.append("ngưỡng khai SAU khi đã có số đo — không phải ngưỡng định trước")
+    if do["ty_le"] is None:
+        loi.append("tóm tắt không có số ô lệch")
+    elif ng["ty_le"] is not None and do["ty_le"] > ng["ty_le"]:
+        loi.append(f"VƯỢT ngưỡng {ng['ty_le']:.4%} ⇒ nhập lại rồi đo lại")
+    if do["chua_giai_quyet"]:
+        loi.append("còn ô lệch chưa giải quyết theo phiếu gốc")
+    if loi:
+        return _criterion("G5-AUTO-14", nhan, "BLOCK", f"{so}; " + "; ".join(loi), hanh)
+    return _criterion("G5-AUTO-14", nhan, "PASS", f"{so} ≤ ngưỡng {ng['ty_le']:.4%} khai trước", hanh)
+
+
 def evaluate_study(
     study: str,
     out_dir: Path,
@@ -1316,6 +1421,9 @@ def evaluate_study(
     # G5 đã ký trước luật không bị hạ cấp (trạng thái LOCKED giữ nguyên).
     automatic.append(_tieu_chi_tu_dien_ma_tran(study, out_dir, checkpoint, dictionary_path, meta))
     automatic.append(_tieu_chi_phieu_hoi_dong(study, out_dir, meta))
+    # THÊM 30/11/2026 (NTC-G5-6, bác sĩ duyệt): sai số nhập liệu được đo, không chỉ được tin.
+    _sdv = _read_json(operational_path).get("source_data_verification")
+    automatic.append(tieu_chi_sai_nhap_lieu(out_dir, meta, _sdv if isinstance(_sdv, Mapping) else {}, has_locked_data))
 
     g5_approved = bool(
         checkpoint_path.exists()
