@@ -248,7 +248,7 @@
     "artifact_manifest": {
       "A1b": {
         "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "c921540563ae18c6777b05e3e7d8795ad631c71ad122cd96882425af53212bc3"
+        "sha256": "51d6d55db5608305679bc9506907ada13b495ed60064a86b6edcf1ee9b360f37"
       },
       "A2": {
         "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -256,7 +256,7 @@
       },
       "A2b": {
         "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "8916f14ee5d6a542b495592aaffe66c7bd365f3cce61f4225ef494147a85f989"
+        "sha256": "4dada498aec11cfc6cd34dac908c0492d5d78e2b890e9f1e1c0113d80efb8719"
       },
       "A13": {
         "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -264,7 +264,7 @@
       },
       "A13b": {
         "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "aa398df7656c05ee5f285dc23e331a5d3ed283f4cf4a4eb7b438ba4f090ec7c4"
+        "sha256": "52c3e41990d66a0292df60b71786c9ef392a0f2c5d4b1e46d23533af5532a903"
       }
     },
     "dau_van_tay_hien_tai": "a3c95850bfad4890",

@@ -2,7 +2,7 @@
   "study": "btm-dtd2-ngoai-tru-BVQY175",
   "gate": "G2",
   "gate_status": "DRAFT_NEEDS_HUMAN_COMPLETION — G2 CHƯA ĐƯỢC KHÓA",
-  "generated_at": "2026-11-29T18:01:17.343449",
+  "generated_at": "2026-11-30T17:23:15.954041",
   "quality_contract_version": "G2-2026.1",
   "g2_status": "PENDING",
   "design_ambiguous": false,
@@ -19,7 +19,7 @@
     "n_trials": 0,
     "n_active": 0,
     "error": null,
-    "checked_at": "2026-11-29T18:01:16",
+    "checked_at": "2026-11-30T17:23:14",
     "search_url": "https://clinicaltrials.gov/search?term=%28%22Diabetes+Mellitus%2C+Type+2%22+OR+%22type+2+diabetes%22+%29+AND+%28%22Renal+Insufficiency%2C+Chronic%22+OR+%22Diabetic+Nephropathies%22+OR+%22chronic+kidney+disease%22+OR+albuminuria+%29+AND+%28%22Guideline+Adherence%22+OR+%22Practice+Patterns%2C+Physicians%27%22+OR+%22care+gap%22+OR+%22albuminuria+testing%22+OR+%22albuminuria+screening%22+OR+undiagnosed+OR+underdiagnos%2A+OR+underuse+OR+underutili%2A+%29+AND+%28outpatient%2A+OR+%22Ambulatory+Care%22+OR+%22Primary+Health+Care%22+OR+%22primary+care%22+%29+AND+2019%3A2026",
     "pending_action": null,
     "samples": []
