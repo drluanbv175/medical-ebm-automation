@@ -305,8 +305,11 @@ def _ho_so_sau_g6() -> Dict[str, Any]:
         tra_loi_g7=_tra_loi_g7(
             ket_qua=("Trong {n_ty_le} người tiếp xúc gần có kết quả xác định, {so_su_kien} người có QuantiFERON-TB "
                      "Gold Plus dương tính: tỷ lệ {ty_le}% (KTC 95% {ty_le_duoi}–{ty_le_tren}%)."),
-            ket_luan=("Khoảng một nửa người lớn tiếp xúc gần với người bệnh lao phổi nhiễm lao tiềm ẩn; sống cùng nhà "
-                      "và quan hệ gia đình với ca nguồn đi kèm odds nhiễm cao hơn."),
+            # 01/12/2026 (G7-AUTO-10): Kết luận gọi đúng kết cục chính đã chốt (QFT-Plus dương tính) rồi mới diễn
+            # giải là nhiễm lao tiềm ẩn — STROBE 22: kết luận bám mục tiêu và định nghĩa kết cục.
+            ket_luan=("Khoảng một nửa người lớn tiếp xúc gần với người bệnh lao phổi có QuantiFERON-TB Gold Plus dương "
+                      "tính (nhiễm lao tiềm ẩn); sống cùng nhà và quan hệ gia đình với ca nguồn đi kèm odds nhiễm cao "
+                      "hơn."),
             ket_cuc_phu=("Yếu tố liên quan (mục tiêu 2) trình bày ở bảng phân tích đơn biến và mô hình đa biến theo "
                          "SAP §5"),
             du_lieu_thieu=("Mười người có kết quả QuantiFERON không xác định bị loại khỏi mẫu số như bài gốc; không "

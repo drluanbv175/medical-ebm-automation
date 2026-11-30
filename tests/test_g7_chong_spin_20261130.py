@@ -153,3 +153,86 @@ def test_ket_cuc_chinh_dang_dict_cua_g1(tmp_path):
     # G0 chỉ được dùng khi PICO đã chốt (khung_de_tai.g0_da_chot) — G0 nháp không phải «kết cục chính đã chốt».
     assert G7Q.ket_cuc_chinh_da_chot({"gate_params": {"G0": {"primary_outcome": KC}}}) == ""
     assert G7Q.ket_cuc_chinh_da_chot({"gate_params": {"G0": {"primary_outcome": KC, "pico_confirmed": True}}}) == KC
+
+
+# 01/12/2026 — CI #452: 10 kịch bản giả lập kẹt REVIEW dù Kết luận nêu đúng kết cục chính (báo đỏ giả). Ca thật lấy
+# nguyên văn từ hồ sơ giả lập; khung đo/cửa sổ/phạm vi của tên không bắt Kết luận lặp lại.
+@pytest.mark.parametrize("ten, ket_luan", [
+    ("Gãy xương mọi vị trí trong thời gian theo dõi",
+     "Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ gãy xương cao hơn khoảng một phần ba."),
+    ("Thời gian đến gãy xương đầu tiên",
+     "Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ tức thời gãy xương cao hơn."),
+    ("Độ chính xác chẩn đoán của FIB-4 đối với xơ hoá gan tiến triển",
+     "Ở người gan nhiễm mỡ liên quan chuyển hoá, FIB-4 tại ngưỡng 2,67 có độ nhạy thấp, không đủ để loại trừ xơ hoá "
+     "tiến triển."),
+    ("Nhập viện vì mọi nguyên nhân trong 12 tháng",
+     "Mô hình bốn yếu tố dự báo nhập viện 12 tháng ở người suy tim ngoại trú có khả năng phân biệt mức vừa."),
+    ("Tử vong vì mọi nguyên nhân", "Can thiệp không làm giảm tử vong có ý nghĩa."),
+    ("Thời gian đến tái nhập viện", "Can thiệp liên quan với nguy cơ tái nhập viện thấp hơn."),
+    # định nghĩa trong ngoặc của tên không bắt Kết luận chép lại
+    ("Biến cố tim mạch nặng (MACE: tử vong tim mạch, nhồi máu cơ tim, đột quỵ)",
+     "Can thiệp liên quan với biến cố tim mạch nặng thấp hơn."),
+])
+def test_khung_do_cua_so_pham_vi_khong_bat_lap_lai(ten, ket_luan):
+    assert G7Q._co_nhac(ket_luan, ten) is True
+
+
+@pytest.mark.parametrize("ten, ket_luan", [
+    ("Gãy xương mọi vị trí trong thời gian theo dõi", "Dùng PPI kéo dài liên quan với nguy cơ té ngã cao hơn."),
+    ("Độ chính xác chẩn đoán của FIB-4 đối với xơ hoá gan tiến triển", "FIB-4 dễ tính tại phòng khám ngoại trú."),
+    ("Nhập viện vì mọi nguyên nhân trong 12 tháng", "Mô hình phân biệt tử vong 12 tháng mức vừa."),
+])
+def test_go_khung_khong_lam_long_ca_doi_ket_cuc(ten, ket_luan):
+    """Gỡ khung đo không biến kết cục khác (té ngã, tử vong) hay chỉ nhắc chỉ số xét nghiệm thành «đã nhắc»."""
+    assert G7Q._co_nhac(ket_luan, ten) is False
+
+
+@pytest.mark.parametrize("ten, phai_giu", [
+    ("Thay đổi trọng lượng cơ thể sau 6 tháng", "trong"),   # «trọng» ≠ hư từ «trong»
+    ("Điểm vôi hoá mạch vành", "voi"),                       # «vôi» ≠ hư từ «với»
+    ("Tái nhập viện 30 ngày", "tai"),                        # «tái» ≠ hư từ «tại»
+])
+def test_hu_tu_loc_tren_chu_co_dau(ten, phai_giu):
+    assert phai_giu in G7Q._tu_cot_loi_ket_cuc(ten)
+
+
+def test_ten_chi_co_khung_thi_giu_ca_ten():
+    """Tên chỉ gồm khung đo (gỡ xong không còn từ nào) ⇒ giữ cả tên, không bao giờ «0 từ ⇒ không đòi gì»."""
+    assert G7Q._tu_cot_loi_ket_cuc("Độ chính xác chẩn đoán") == ["chinh", "xac", "chan", "doan"]
+    assert G7Q._co_nhac("Kết quả khả quan.", "Độ chính xác chẩn đoán") is False
+
+
+# 01/12/2026 — CI #452 kịch bản rct_ni: thử nghiệm không kém hơn/tương đương suy luận bằng cận KTC so với BIÊN; KTC
+# chứa 0 là kết quả mong đợi, không phải «kết cục chính không có ý nghĩa».
+NI_BAN = BAN.replace("| RR |", "| Hiệu số tỷ lệ |").replace("| 0,72–0,98 |", "| −0,05–0,03 |")
+
+
+def _ni(tmp_path, ket_luan, gia_thuyet="non_inferiority"):
+    import json
+
+    out = _de_tai(tmp_path, NI_BAN)
+    if gia_thuyet:
+        (out / "G3_checkpoint.json").write_text(json.dumps({"hypothesis_type": gia_thuyet, "margin": 0.10}),
+                                                encoding="utf-8", newline="\n")
+    return G7Q.cham_chong_spin(_ban_thao(ket_luan=ket_luan), out, STUDY, META, "rct")
+
+
+@pytest.mark.parametrize("gia_thuyet, cau", [
+    ("non_inferiority", "cận dưới KTC 95% nằm trên biên — đạt tiêu chí không kém hơn"),
+    ("non_inferiority", "cận dưới KTC 95% chạm biên — CHƯA chứng minh được không kém hơn"),
+    ("equivalence", "KTC 95% nằm trọn trong biên — hai cách tái khám tương đương"),
+])
+def test_khong_kem_hon_ktc_chua_0_khong_phai_spin(tmp_path, gia_thuyet, cau):
+    c = _ni(tmp_path, f"Về tái nhập viện 30 ngày, so theo biên 10 điểm %: {cau}.", gia_thuyet)
+    assert c["status"] == "PASS", c
+
+
+def test_khong_kem_hon_thieu_phan_quyet_bien_la_review(tmp_path):
+    c = _ni(tmp_path, "Về tái nhập viện 30 ngày, hai cách tái khám cho kết quả gần nhau.")
+    assert c["status"] == "REVIEW" and "phán quyết so với biên" in c["evidence"], c
+
+
+def test_vuot_troi_ktc_chua_0_van_la_spin(tmp_path):
+    """Không có G3 hypothesis_type biên (mặc định vượt trội) ⇒ KTC chứa 0 mà Kết luận không nói ⇒ vẫn BLOCK."""
+    c = _ni(tmp_path, "Về tái nhập viện 30 ngày, can thiệp cho kết quả tốt.", gia_thuyet="")
+    assert c["status"] == "BLOCK" and "KHÔNG có ý nghĩa" in c["evidence"], c

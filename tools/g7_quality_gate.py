@@ -701,6 +701,12 @@ def lech_alpha_g7(out_dir: Path, study: str, text: str) -> List[str]:
 _THUOC_DO_TY_SO = re.compile(r"\b(?:a?OR|a?RR|a?HR|a?PR|IRR|SHR|sHR|tỷ\s+số|ratio)\b", re.I)
 _THUOC_DO_HIEU_SO = re.compile(r"\b(?:W?MD|SMD|RD|ARR|ARD|β|beta|hiệu\s+số|chênh\s+lệch|difference)\b", re.I)
 KHONG_AP_DUNG = "khong_ap_dung"  # thước đo ước lượng (tỷ lệ, trung bình, Se/Sp, AUC…) — không có giả thuyết vô hiệu
+# 01/12/2026 (CI #452, kịch bản rct_ni): thử nghiệm KHÔNG KÉM HƠN/TƯƠNG ĐƯƠNG (G3_checkpoint.hypothesis_type) suy luận
+# bằng vị trí cận KTC so với BIÊN, không bằng giá trị không hiệu ứng — KTC chứa 0 là kết quả mong đợi, không phải «không
+# có ý nghĩa». Kết luận phải nêu phán quyết so với biên (đạt / chưa chứng minh được); chiều nhóm là quyết định thống kê
+# viên (G6), bộ chấm không tự suy.
+GIA_THUYET_BIEN = frozenset({"non_inferiority", "equivalence"})
+_PHAN_QUYET_BIEN = re.compile(r"khong\s+kem\s+hon|tuong\s+duong|non.?inferior|equivalen")
 _THUA_NHAN_KHONG_Y_NGHIA = re.compile(
     r"khong\s+(?:co\s+)?(?:khac\s+biet|y\s+nghia|lien\s+quan|cai\s+thien)|khong\s+(?:cho\s+thay|ghi\s+nhan|tim\s+thay)"
     r"|chua\s+(?:cho\s+thay|du\s+bang\s+chung|ghi\s+nhan)|\bno\s+(?:significant|statistically|evidence)"
@@ -714,14 +720,41 @@ def _khong_dau(van: Any) -> str:
     return re.sub(r"\s+", " ", "".join(c for c in s if unicodedata.category(c) != "Mn").lower())
 
 
+# 01/12/2026 (CI #452: 10 kịch bản giả lập kẹt REVIEW «Kết luận không nhắc kết cục chính» dù Kết luận nêu đúng):
+# KHUNG ĐO / CỬA SỔ / PHẠM VI của tên kết cục không phải bản thân kết cục — «Gãy xương mọi vị trí trong thời gian theo
+# dõi» ↔ Kết luận «nguy cơ gãy xương»; «Thời gian đến gãy xương đầu tiên» ↔ «nguy cơ tức thời gãy xương»; «Độ chính
+# xác chẩn đoán của FIB-4 đối với xơ hoá gan tiến triển» ↔ «FIB-4 … độ nhạy thấp … xơ hoá tiến triển» (STARD: kết cục =
+# chỉ số × bệnh đích). Gỡ trên chữ CÓ DẤU, trước khi bỏ dấu.
+_KHUNG_TEN_KET_CUC = re.compile(
+    r"\bthời\s+gian\s+(?:cho\s+)?(?:đến|tới)\b|\b(?:độ\s+chính\s+xác|giá\s+trị)\s+chẩn\s+đoán\b"
+    r"|\btrong\s+(?:suốt\s+)?thời\s+gian\s+theo\s+dõi\b|\b(?:vì|do)\s+mọi\s+nguyên\s+nhân\b|\bđầu\s+tiên\b")
+# Hư từ — so trên chữ CÓ DẤU: bỏ dấu trước thì «trọng» (lượng) thành «trong», «vôi» (hoá) thành «với», «TÁI» (nhập
+# viện) thành «tại» ⇒ mất từ nội dung.
+_HU_TU = frozenset({"của", "đối", "với", "và", "các", "những", "cho", "trong", "mọi", "vì", "ở", "tại", "là", "có",
+                    "được", "bởi", "khi", "of", "the", "and", "for", "with", "in", "at", "by", "to", "all", "any"})
+
+
 def _tu_noi_dung(van: str) -> List[str]:
-    return [t for t in re.findall(r"[a-z0-9]+", _khong_dau(re.sub(r"\([^)]*\)", " ", van))) if len(t) > 2]
+    """Từ nội dung (đã bỏ dấu, > 2 ký tự) của một văn bản: bỏ ngoặc, bỏ hư từ trên chữ có dấu."""
+    import unicodedata  # noqa: PLC0415
+
+    s = unicodedata.normalize("NFC", re.sub(r"\([^)]*\)", " ", str(van or ""))).lower()
+    return [k for t in re.findall(r"[^\W_]+", s) if t not in _HU_TU
+            for k in re.findall(r"[a-z0-9]+", _khong_dau(t)) if len(k) > 2]
+
+
+def _tu_cot_loi_ket_cuc(ten: str) -> List[str]:
+    """Từ nội dung CỐT LÕI của tên kết cục: gỡ khung đo/cửa sổ/phạm vi (`_KHUNG_TEN_KET_CUC`); gỡ hết thì giữ cả tên."""
+    import unicodedata  # noqa: PLC0415
+
+    goc = unicodedata.normalize("NFC", str(ten or "")).lower()
+    return _tu_noi_dung(_KHUNG_TEN_KET_CUC.sub(" ", goc)) or _tu_noi_dung(goc)
 
 
 def _co_nhac(muc: str, ten: str) -> bool:
-    """Mục có nhắc kết cục chính không — ≥ 60 % (làm tròn LÊN) từ nội dung của tên có mặt (chịu được viết lại nhẹ,
-    không nhận một hai chữ chung chung như «nhập viện»)."""
-    tu = _tu_noi_dung(ten)
+    """Mục có nhắc kết cục chính không — ≥ 60 % (làm tròn LÊN) từ nội dung CỐT LÕI của tên có mặt (chịu được viết lại
+    nhẹ và khung đo khác cách nói; không nhận một hai chữ chung chung như «nhập viện» thay «tái nhập viện 30 ngày»)."""
+    tu = _tu_cot_loi_ket_cuc(ten)
     if not tu:
         return False
     co = set(re.findall(r"[a-z0-9]+", _khong_dau(muc)))
@@ -817,7 +850,14 @@ def cham_chong_spin(text: str, out_dir: Path, study: str, meta: Mapping[str, Any
         for nhan, muc in (("Tóm tắt", tom_tat), ("Kết luận", ket_luan)):
             if not _co_nhac(muc, ten):
                 xem.append(f"{nhan} không nhắc kết cục chính «{ten[:60]}»")
-        y_nghia = y_nghia_ket_cuc_chinh(Path(out_dir), study, ten)
+        gia_thuyet = str(_read_json(Path(out_dir) / "G3_checkpoint.json").get("hypothesis_type") or "")
+        if gia_thuyet in GIA_THUYET_BIEN:
+            if not _PHAN_QUYET_BIEN.search(_khong_dau(ket_luan)):
+                xem.append(f"thử nghiệm {gia_thuyet}: Kết luận chưa nêu phán quyết so với biên (cận KTC so với biên "
+                           "G3 margin — đạt hay chưa chứng minh được)")
+            y_nghia = KHONG_AP_DUNG  # không đối chiếu với giá trị không hiệu ứng
+        else:
+            y_nghia = y_nghia_ket_cuc_chinh(Path(out_dir), study, ten)
         if y_nghia is None:
             xem.append("không đối chiếu được ý nghĩa kết cục chính (Bảng kết quả chính G6_DIEN_GIAI chưa đọc được)")
         elif y_nghia is False and not _THUA_NHAN_KHONG_Y_NGHIA.search(_khong_dau(ket_luan)):
