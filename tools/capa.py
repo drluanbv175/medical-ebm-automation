@@ -1,0 +1,615 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""CAPA — HÀNH ĐỘNG KHẮC PHỤC VÀ PHÒNG NGỪA cho hệ nghiên cứu (30/11/2026).
+
+VÌ SAO CÓ. Mười nguyên tắc giải quyết vấn đề của bác sĩ (30/11/2026) có năm nguyên tắc mới là LUẬT VĂN BẢN, chưa có
+phép đo máy: (3) minh bạch · (4) nguyên nhân gốc · (5) hiệu chỉnh + phòng tái diễn · (6) đánh giá lại sau sửa ·
+(10) cải tiến liên tục. CAPA biến năm nguyên tắc đó thành ĐIỀU KIỆN CHUYỂN TRẠNG THÁI máy kiểm — một vấn đề không
+thể «đóng» khi chưa đi đủ các bước (ICH E6(R3) 2025: sai lệch quan trọng ⇒ phân tích nguyên nhân gốc + CAPA; ICH
+Q10 2008 §3.2.2; ISO 9001:2015 §10.2).
+
+VÒNG ĐỜI (mỗi bước chỉ mở khi bước trước đạt — đúng «nguyên tắc tổng»):
+  MO                     vấn đề + căn cứ kiểm được + phạm vi + mức độ                  (nguyên tắc 1 bằng chứng, 3)
+  DA_PHAN_TICH           + nguyên nhân gốc (5 tại sao ≥ 3 tầng / xương cá) + đánh giá ảnh hưởng
+                           (người tham gia · dữ liệu · kết quả · khâu phải mở lại)       (2 quyền lợi trước, 4)
+  DANG_KHAC_PHUC         + khắc phục tại NGUỒN (khâu cổng) + phòng tái diễn             (5)
+  CHO_DANH_GIA_HIEU_LUC  mọi khắc phục xong có bằng chứng; ≥ 1 phòng tái diễn là CHỐT MÁY (hoặc lý do vì sao
+                           không thể) — xong cả                                          (5, 7 kiểm soát thay đổi)
+  DONG                   lượt CHẠY LẠI chốt (lệnh thật, mã thoát 0) SAU khi vào chờ đánh giá; bài học cho kho tri
+                           thức; khâu đã mở khoá vì CAPA này đã khoá lại; CAPA nghiêm trọng của đề tài cần PI xác
+                           nhận (gói ký — agent KHÔNG chạy `xac-nhan-pi`)                (6, 10)
+  HUY                    kèm lý do (vd trùng CAPA khác)
+Mọi thay đổi ghi vào vết kiểm toán (`vet_kiem_toan.py`) kèm băm bản ghi ⇒ sửa tay tệp CAPA ngoài công cụ bị phát hiện.
+
+Lưu: `<qms>/CAPA/<mã>.json` — đề tài: `exports/<mã>/qms/`; hệ thống (lỗi công cụ/agent/doctrine): `<repo>/qms/`.
+Hạn xử lý mặc định do MÁY đặt (nghiêm trọng 7 ngày · chính 30 · nhỏ 90) — bác sĩ chỉnh qua `cap-nhat`.
+
+Lệnh (mọi lệnh ghi cần --vai/--ma của tác nhân; nội dung có cấu trúc đưa qua --tu-tep <json>):
+  python3 tools/capa.py mo        (--study <mã> | --he-thong) --tu-tep moi.json --vai agent --ma dieu-phoi-g4
+  python3 tools/capa.py cap-nhat  <MÃ> (--study|--he-thong) --tu-tep sua.json --vai … --ma …
+  python3 tools/capa.py chuyen    <MÃ> (--study|--he-thong) --sang DA_PHAN_TICH --vai … --ma … [--ly-do "…"]
+  python3 tools/capa.py danh-gia  <MÃ> (--study|--he-thong) --vai … --ma … \
+      --lenh "python3 tools/g4_quality_gate.py --study X --no-write"
+  python3 tools/capa.py dong      <MÃ> (--study|--he-thong) --vai … --ma …
+  python3 tools/capa.py xac-nhan-pi <MÃ> --study <mã> --ma <mã-PI>        # CHỈ PI tự gõ, có câu xác nhận
+  python3 tools/capa.py huy       <MÃ> (--study|--he-thong) --ly-do "…" --vai … --ma …
+  python3 tools/capa.py ds        (--study|--he-thong) [--mo]
+  python3 tools/capa.py xem       <MÃ> (--study|--he-thong)
+  python3 tools/capa.py kiem      (--study|--he-thong) [--hom-nay YYYY-MM-DD]   # mã 1 khi có lỗi đỏ
+Cần bác sĩ kiểm chứng.
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import hashlib
+import re
+import shlex
+import subprocess
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qms_chung as Q  # noqa: E402
+import vet_kiem_toan as V  # noqa: E402
+
+SCHEMA = "capa/v1"
+THU_MUC = "CAPA"
+TRANG_THAI = ("MO", "DA_PHAN_TICH", "DANG_KHAC_PHUC", "CHO_DANH_GIA_HIEU_LUC", "DONG", "HUY")
+THU_TU = {t: i for i, t in enumerate(TRANG_THAI[:5])}
+MUC_DO = ("nghiem_trong", "chinh", "nho")
+HAN_MAC_DINH = {"nghiem_trong": 7, "chinh": 30, "nho": 90}
+NGUON = ("chot_may", "hoi_dong", "nguoi", "kiem_toan", "su_co", "rui_ro")
+LOAI_PHAM_VI = ("de_tai", "he_thong")
+LOAI_CAN_CU = ("tep", "tieu_chi", "lenh", "pmid", "doi", "commit", "pr", "su_kien")
+PHUONG_PHAP = ("5_tai_sao", "xuong_ca", "khac")
+LOAI_PHONG_NGUA = ("chot_may", "quy_trinh", "day_agent")
+TOI_THIEU_TAI_SAO = 3
+TRUONG_SUA_DUOC = ("van_de", "anh_huong", "hieu_chinh_tuc_thi", "nguyen_nhan_goc", "khac_phuc", "phong_ngua",
+                   "bai_hoc", "han_xu_ly", "muc_do", "pham_vi")
+_MA_RE = re.compile(r"^CAPA-\d{8}-\d{2}$")
+CAU_XAC_NHAN_PI = "TOI LA PI VA XAC NHAN {ma}"
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────── đường dẫn & đọc/ghi
+def thu_muc_capa(qms_dir: Path) -> Path:
+    return Path(qms_dir) / THU_MUC
+
+
+def tep_capa(qms_dir: Path, ma: str) -> Path:
+    if not _MA_RE.match(ma):
+        raise ValueError(f"mã CAPA không hợp lệ: {ma!r} (dạng CAPA-YYYYMMDD-NN)")
+    return thu_muc_capa(qms_dir) / f"{ma}.json"
+
+
+def doc_capa(qms_dir: Path, ma: str) -> Dict[str, Any]:
+    p = tep_capa(qms_dir, ma)
+    if not p.is_file():
+        raise ValueError(f"không có {ma} ở {thu_muc_capa(qms_dir).as_posix()}")
+    return Q.doc_json(p)
+
+
+def ds_capa(qms_dir: Path) -> List[Dict[str, Any]]:
+    d = thu_muc_capa(qms_dir)
+    if not d.is_dir():
+        return []
+    ra = []
+    for p in sorted(d.glob("CAPA-*.json")):
+        try:
+            ra.append(Q.doc_json(p))
+        except ValueError:
+            ra.append({"ma": p.stem, "_hong": True})
+    return ra
+
+
+def _ma_moi(qms_dir: Path, ngay: str) -> str:
+    goc = f"CAPA-{ngay.replace('-', '')}-"
+    da = [p.stem for p in thu_muc_capa(qms_dir).glob(f"{goc}*.json")] if thu_muc_capa(qms_dir).is_dir() else []
+    n = max([int(x[-2:]) for x in da] or [0]) + 1
+    if n > 99:
+        raise ValueError("quá 99 CAPA trong một ngày ở cùng phạm vi")
+    return f"{goc}{n:02d}"
+
+
+def _luu(qms_dir: Path, capa: Dict[str, Any], loai: str, tac_nhan: Dict[str, str], ly_do: str,
+         them: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Ghi bản ghi + sự kiện vết kiểm toán mang băm bản ghi (thứ tự: kiểm sổ → ghi tệp → ghi sự kiện)."""
+    ok, loi, _ = V.kiem_chuoi(qms_dir)
+    if not ok:
+        raise ValueError(f"vết kiểm toán đang hỏng ({loi[0]}) — dừng, không ghi CAPA")
+    Q.ghi_json(tep_capa(qms_dir, capa["ma"]), capa)
+    ct = {"bam_ban_ghi": Q.bam(capa), "trang_thai": capa["trang_thai"]}
+    ct.update(them or {})
+    return V.ghi_su_kien(qms_dir, loai, capa["ma"], tac_nhan, ly_do, ct)
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────── kiểm nội dung
+def _kiem_can_cu(ds: Any, nhan: str) -> List[str]:
+    if not isinstance(ds, list) or not ds:
+        return [f"{nhan}: cần ≥ 1 căn cứ kiểm được"]
+    loi = []
+    for i, c in enumerate(ds, 1):
+        if not isinstance(c, dict) or c.get("loai") not in LOAI_CAN_CU or not Q.co_noi_dung(c.get("gia_tri")):
+            loi.append(f"{nhan} #{i}: căn cứ phải là {{loai ∈ {LOAI_CAN_CU}, gia_tri}}")
+    return loi
+
+
+def _kiem_pham_vi(pv: Any) -> List[str]:
+    if not isinstance(pv, dict) or pv.get("loai") not in LOAI_PHAM_VI:
+        return [f"pham_vi.loai phải thuộc {LOAI_PHAM_VI}"]
+    loi = []
+    if pv["loai"] == "de_tai" and not Q.ma_de_tai_hop_le(pv.get("study")):
+        loi.append("CAPA đề tài cần pham_vi.study hợp lệ")
+    for g in pv.get("cong") or []:
+        if g not in Q.CONG:
+            loi.append(f"pham_vi.cong có mã lạ {g!r}")
+    for k in ("cong", "agent", "cong_cu", "nguyen_tac", "rui_ro"):
+        if k in pv and not isinstance(pv[k], list):
+            loi.append(f"pham_vi.{k} phải là danh sách")
+    if isinstance(pv.get("nguyen_tac"), list) and pv["nguyen_tac"]:
+        import nguyen_tac_cong as NTC  # noqa: PLC0415 — mã nguyên tắc: nguồn duy nhất config/nguyen_tac_cong.json
+
+        d = NTC.doc()
+        hop_le = set(NTC.tat_ca_ma(d)) | set(d["nguyen_tac_chung"])
+        la = [m for m in pv["nguyen_tac"] if m not in hop_le]
+        if la:
+            loi.append(f"pham_vi.nguyen_tac có mã lạ {la} — dùng NTC-GN-k / NTC-XN / mã nguyên tắc chung")
+    if not any(pv.get(k) for k in ("cong", "agent", "cong_cu", "nguyen_tac")):
+        loi.append("pham_vi cần chỉ rõ ≥ 1 cổng/agent/công cụ/nguyên tắc bị ảnh hưởng")
+    return loi
+
+
+def thieu_de_dat(capa: Dict[str, Any], dich: str) -> List[str]:
+    """Những gì CÒN THIẾU để bản ghi được ở trạng thái `dich` (điều kiện CỘNG DỒN theo vòng đời)."""
+    if dich == "HUY":
+        return [] if Q.co_noi_dung(capa.get("ly_do_huy")) else ["thiếu ly_do_huy"]
+    if dich not in THU_TU:
+        return [f"trạng thái đích lạ {dich!r}"]
+    muc = THU_TU[dich]
+    thieu: List[str] = []
+    # MO — vấn đề có căn cứ (nguyên tắc 1, 3)
+    vd = capa.get("van_de") or {}
+    if not Q.co_noi_dung(vd.get("mo_ta")):
+        thieu.append("van_de.mo_ta (vấn đề là gì, ở đâu, khi nào)")
+    thieu += _kiem_can_cu(vd.get("can_cu"), "van_de.can_cu")
+    thieu += _kiem_pham_vi(capa.get("pham_vi"))
+    if capa.get("muc_do") not in MUC_DO:
+        thieu.append(f"muc_do ∈ {MUC_DO}")
+    ng = capa.get("nguon_phat_hien") or {}
+    if ng.get("loai") not in NGUON or not Q.co_noi_dung(ng.get("tham_chieu")):
+        thieu.append(f"nguon_phat_hien {{loai ∈ {NGUON}, tham_chieu}}")
+    if muc >= THU_TU["DA_PHAN_TICH"]:
+        # nguyên nhân gốc (4) + ảnh hưởng, quyền lợi người tham gia trước (2)
+        nn = capa.get("nguyen_nhan_goc") or {}
+        if nn.get("phuong_phap") not in PHUONG_PHAP:
+            thieu.append(f"nguyen_nhan_goc.phuong_phap ∈ {PHUONG_PHAP}")
+        chuoi = [c for c in (nn.get("chuoi") or []) if Q.co_noi_dung(c)]
+        if nn.get("phuong_phap") == "5_tai_sao" and len(chuoi) < TOI_THIEU_TAI_SAO:
+            thieu.append(f"nguyen_nhan_goc.chuoi cần ≥ {TOI_THIEU_TAI_SAO} tầng «tại sao» (có {len(chuoi)})")
+        elif nn.get("phuong_phap") in ("xuong_ca", "khac") and not chuoi:
+            thieu.append("nguyen_nhan_goc.chuoi cần các nhánh/bước phân tích")
+        if not Q.co_noi_dung(nn.get("ket_luan")):
+            thieu.append("nguyen_nhan_goc.ket_luan (nguyên nhân gốc là gì)")
+        ah = capa.get("anh_huong") or {}
+        if (capa.get("pham_vi") or {}).get("loai") == "de_tai":
+            for k in ("nguoi_tham_gia", "du_lieu", "ket_qua"):
+                if not isinstance(ah.get(k), bool):
+                    thieu.append(f"anh_huong.{k} phải là true/false (đã đánh giá)")
+        if not isinstance(ah.get("khau_phai_mo_lai"), list):
+            thieu.append("anh_huong.khau_phai_mo_lai (danh sách cổng, có thể rỗng)")
+        elif any(g not in Q.CONG for g in ah["khau_phai_mo_lai"]):
+            thieu.append("anh_huong.khau_phai_mo_lai có mã cổng lạ")
+        if not Q.co_noi_dung(capa.get("hieu_chinh_tuc_thi")):
+            thieu.append("hieu_chinh_tuc_thi (đã khoanh vùng/ngăn lan thế nào — «chưa cần» kèm lý do cũng được)")
+    if muc >= THU_TU["DANG_KHAC_PHUC"]:
+        kp = capa.get("khac_phuc") or []
+        if not kp:
+            thieu.append("khac_phuc cần ≥ 1 hành động")
+        for i, h in enumerate(kp, 1):
+            if not Q.co_noi_dung((h or {}).get("mo_ta")):
+                thieu.append(f"khac_phuc #{i}: thiếu mo_ta")
+            if (capa.get("pham_vi") or {}).get("loai") == "de_tai" and (h or {}).get("khau") not in Q.CONG:
+                thieu.append(f"khac_phuc #{i}: «khau» = cổng NGUỒN được sửa (sửa đúng khâu, không vá khâu sau)")
+        pn = capa.get("phong_ngua") or []
+        if not pn:
+            thieu.append("phong_ngua cần ≥ 1 hành động (phòng tái diễn)")
+        for i, h in enumerate(pn, 1):
+            if (h or {}).get("loai") not in LOAI_PHONG_NGUA or not Q.co_noi_dung((h or {}).get("mo_ta")):
+                thieu.append(f"phong_ngua #{i}: cần {{loai ∈ {LOAI_PHONG_NGUA}, mo_ta}}")
+    if muc >= THU_TU["CHO_DANH_GIA_HIEU_LUC"]:
+        for i, h in enumerate(capa.get("khac_phuc") or [], 1):
+            if not (h or {}).get("xong"):
+                thieu.append(f"khac_phuc #{i}: chưa xong")
+            thieu += _kiem_can_cu((h or {}).get("bang_chung"), f"khac_phuc #{i}.bang_chung")
+        pn = capa.get("phong_ngua") or []
+        for i, h in enumerate(pn, 1):
+            if not (h or {}).get("xong"):
+                thieu.append(f"phong_ngua #{i}: chưa xong")
+            if (h or {}).get("loai") == "chot_may" and not Q.co_noi_dung((h or {}).get("chot")):
+                thieu.append(f"phong_ngua #{i}: chốt máy phải nêu «chot» (mã BH/đường dẫn test/mã tiêu chí)")
+        if not any((h or {}).get("loai") == "chot_may" for h in pn) and not Q.co_noi_dung(
+                capa.get("ly_do_khong_chot_may")):
+            thieu.append("phòng tái diễn cần ≥ 1 CHỐT MÁY — hoặc ly_do_khong_chot_may (vì sao không thể đo bằng máy)")
+    if muc >= THU_TU["DONG"]:
+        dg = capa.get("danh_gia_hieu_luc") or []
+        moc = capa.get("vao_cho_danh_gia_stt")
+        hop_le = [d for d in dg if isinstance(d, dict) and isinstance(moc, int) and d.get("stt", 0) > moc]
+        if not hop_le:
+            thieu.append("chưa có lượt đánh giá hiệu lực (chạy lại chốt) SAU khi vào CHO_DANH_GIA_HIEU_LUC")
+        elif not hop_le[-1].get("dat"):
+            thieu.append("lượt đánh giá hiệu lực mới nhất KHÔNG đạt — quay lại khắc phục")
+        bh = capa.get("bai_hoc") or {}
+        if not Q.co_noi_dung(bh.get("tom_tat")) or not bh.get("tu_khoa"):
+            thieu.append("bai_hoc {tom_tat, tu_khoa[], ap_dung_cho[]} cho kho tri thức (cải tiến liên tục)")
+        if (capa.get("muc_do") == "nghiem_trong" and (capa.get("pham_vi") or {}).get("loai") == "de_tai"
+                and not (capa.get("xac_nhan_pi") or {}).get("ma")):
+            thieu.append("CAPA nghiêm trọng của đề tài cần PI xác nhận (gói ký: `capa.py xac-nhan-pi`)")
+    return thieu
+
+
+def kiem_ban_ghi(capa: Dict[str, Any]) -> List[str]:
+    """Lỗi ĐỎ của một bản ghi: sai lược đồ, trạng thái hiện tại chưa đủ điều kiện, có PII."""
+    if capa.get("_hong"):
+        return ["tệp CAPA không đọc được (JSON hỏng)"]
+    loi = []
+    if capa.get("schema") != SCHEMA:
+        loi.append(f"schema phải là {SCHEMA}")
+    if not _MA_RE.match(str(capa.get("ma") or "")):
+        loi.append("mã CAPA sai dạng")
+    tt = capa.get("trang_thai")
+    if tt not in TRANG_THAI:
+        loi.append(f"trạng thái lạ {tt!r}")
+    else:
+        loi += [f"trạng thái {tt} nhưng thiếu: {x}" for x in thieu_de_dat(capa, tt)]
+    pii = Q.quet_pii({k: v for k, v in capa.items() if k not in ("dong", "xac_nhan_pi")})
+    if pii:
+        loi.append(f"nghi định danh người bệnh: {'; '.join(pii[:3])}")
+    return loi
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────── thao tác vòng đời
+def mo(qms_dir: Path, nhap: Dict[str, Any], tac_nhan: Dict[str, str], *, luc: Optional[str] = None,
+       study: Optional[str] = None) -> Dict[str, Any]:
+    luc = luc or Q.bay_gio()
+    ngay = luc[:10]
+    muc_do = nhap.get("muc_do")
+    capa: Dict[str, Any] = {
+        "schema": SCHEMA, "ma": _ma_moi(qms_dir, ngay), "trang_thai": "MO", "mo_luc": luc,
+        "han_xu_ly": nhap.get("han_xu_ly") or (
+            (date.fromisoformat(ngay) + timedelta(days=HAN_MAC_DINH[muc_do])).isoformat()
+            if muc_do in HAN_MAC_DINH else None),
+        "nguon_phat_hien": nhap.get("nguon_phat_hien"), "pham_vi": copy.deepcopy(nhap.get("pham_vi")),
+        "muc_do": muc_do, "van_de": nhap.get("van_de"), "anh_huong": nhap.get("anh_huong") or {},
+        "hieu_chinh_tuc_thi": nhap.get("hieu_chinh_tuc_thi"), "nguyen_nhan_goc": nhap.get("nguyen_nhan_goc") or {},
+        "khac_phuc": nhap.get("khac_phuc") or [], "phong_ngua": nhap.get("phong_ngua") or [],
+        "ly_do_khong_chot_may": nhap.get("ly_do_khong_chot_may"), "danh_gia_hieu_luc": [],
+        "vao_cho_danh_gia_stt": None, "bai_hoc": nhap.get("bai_hoc"), "xac_nhan_pi": None, "dong": None,
+        "ly_do_huy": None,
+    }
+    pv = capa["pham_vi"] or {}
+    if study is not None and pv.get("loai") == "de_tai" and pv.get("study") != study:
+        raise ValueError(f"pham_vi.study ({pv.get('study')!r}) khác đề tài đang ghi ({study!r})")
+    if study is None and pv.get("loai") == "de_tai":
+        raise ValueError("CAPA đề tài phải ghi vào sổ của đề tài (--study), không vào sổ hệ thống")
+    thieu = thieu_de_dat(capa, "MO")
+    if thieu:
+        raise ValueError("chưa đủ để MỞ CAPA: " + "; ".join(thieu))
+    pii = Q.quet_pii(capa)
+    if pii:
+        raise ValueError(f"nghi định danh người bệnh — không ghi: {'; '.join(pii[:3])}")
+    _luu(qms_dir, capa, "CAPA_MO", tac_nhan, f"mở {capa['ma']}: {capa['van_de']['mo_ta'][:300]}")
+    return capa
+
+
+def cap_nhat(qms_dir: Path, ma: str, sua: Dict[str, Any], tac_nhan: Dict[str, str]) -> Dict[str, Any]:
+    capa = doc_capa(qms_dir, ma)
+    if capa["trang_thai"] in ("CHO_DANH_GIA_HIEU_LUC", "DONG", "HUY"):
+        raise ValueError(f"{ma} đang {capa['trang_thai']} — muốn sửa thì `chuyen --sang DANG_KHAC_PHUC` kèm lý do")
+    la = sorted(set(sua) - set(TRUONG_SUA_DUOC))
+    if la:
+        raise ValueError(f"không được sửa trường {la} (chỉ {TRUONG_SUA_DUOC})")
+    moi = copy.deepcopy(capa)
+    for k, v in sua.items():
+        if k == "pham_vi":
+            pv = dict(moi.get("pham_vi") or {})
+            for kk in ("loai", "study"):
+                if kk in v and v[kk] != pv.get(kk):
+                    raise ValueError(f"không đổi pham_vi.{kk} — mở CAPA mới ở đúng phạm vi")
+            pv.update(v)
+            moi["pham_vi"] = pv
+        else:
+            moi[k] = v
+    loi = [x for x in thieu_de_dat(moi, moi["trang_thai"])]
+    if loi:
+        raise ValueError(f"bản sửa làm {ma} không còn đủ điều kiện trạng thái {moi['trang_thai']}: {loi[0]}")
+    pii = Q.quet_pii(moi)
+    if pii:
+        raise ValueError(f"nghi định danh người bệnh — không ghi: {'; '.join(pii[:3])}")
+    _luu(qms_dir, moi, "CAPA_CAP_NHAT", tac_nhan, f"cập nhật {ma}: {', '.join(sorted(sua))}",
+         {"bam_truoc": Q.bam(capa), "truong": sorted(sua)})
+    return moi
+
+
+def chuyen(qms_dir: Path, ma: str, dich: str, tac_nhan: Dict[str, str], ly_do: str = "") -> Dict[str, Any]:
+    capa = doc_capa(qms_dir, ma)
+    hien = capa["trang_thai"]
+    if hien in ("DONG", "HUY"):
+        raise ValueError(f"{ma} đã {hien} — mở CAPA mới nếu vấn đề tái diễn")
+    if dich not in ("MO", "DA_PHAN_TICH", "DANG_KHAC_PHUC", "CHO_DANH_GIA_HIEU_LUC"):
+        raise ValueError("chuyen chỉ tới MO/DA_PHAN_TICH/DANG_KHAC_PHUC/CHO_DANH_GIA_HIEU_LUC (đóng: `dong`; huỷ: "
+                         "`huy`)")
+    lui = THU_TU[dich] < THU_TU[hien]
+    if THU_TU[dich] > THU_TU[hien] + 1:
+        raise ValueError(f"không nhảy cóc {hien} → {dich}: đi từng bước")
+    if lui and not Q.co_noi_dung(ly_do):
+        raise ValueError("lùi trạng thái cần --ly-do")
+    thieu = thieu_de_dat(capa, dich)
+    if thieu:
+        raise ValueError(f"chưa đủ để sang {dich}: " + "; ".join(thieu))
+    moi = copy.deepcopy(capa)
+    moi["trang_thai"] = dich
+    # mốc «vào chờ đánh giá» = stt của chính sự kiện chuyển — lượt đánh giá hợp lệ phải có stt lớn hơn
+    if dich == "CHO_DANH_GIA_HIEU_LUC":
+        _, _, n = V.kiem_chuoi(qms_dir)
+        moi["vao_cho_danh_gia_stt"] = n + 1
+    _luu(qms_dir, moi, "CAPA_CHUYEN_TRANG_THAI", tac_nhan,
+         f"{ma}: {hien} → {dich}" + (f" — {ly_do}" if ly_do else ""), {"tu": hien, "sang": dich})
+    return moi
+
+
+ChayLenh = Callable[[List[str]], Tuple[int, str]]
+
+
+def _chay_that(lenh: List[str]) -> Tuple[int, str]:
+    r = subprocess.run(Q.lenh_python(lenh), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       timeout=900, cwd=str(Q.BASE))
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def danh_gia(qms_dir: Path, ma: str, lenh: str, tac_nhan: Dict[str, str], *, chay: ChayLenh = _chay_that,
+             ghi_chu: str = "") -> Dict[str, Any]:
+    """Đánh giá HIỆU LỰC bằng cách CHẠY LẠI chốt (nguyên tắc 6) — ghi mã thoát + băm đầu ra, không lưu nội dung đầu ra
+    (tránh kéo PII/dữ liệu vào sổ)."""
+    capa = doc_capa(qms_dir, ma)
+    if capa["trang_thai"] != "CHO_DANH_GIA_HIEU_LUC":
+        raise ValueError(f"{ma} đang {capa['trang_thai']} — chỉ đánh giá hiệu lực khi CHO_DANH_GIA_HIEU_LUC")
+    ds = shlex.split(lenh)
+    if not ds:
+        raise ValueError("lệnh đánh giá rỗng")
+    ma_thoat, dau_ra = chay(ds)
+    _, _, n = V.kiem_chuoi(qms_dir)
+    moi = copy.deepcopy(capa)
+    moi["danh_gia_hieu_luc"] = list(moi.get("danh_gia_hieu_luc") or []) + [{
+        "stt": n + 1, "luc": Q.bay_gio(), "lenh": lenh, "ma_thoat": ma_thoat, "dat": ma_thoat == 0,
+        "bam_dau_ra": hashlib.sha256(dau_ra.encode("utf-8", "replace")).hexdigest(), "ghi_chu": ghi_chu,
+    }]
+    _luu(qms_dir, moi, "CAPA_DANH_GIA_HIEU_LUC", tac_nhan, f"{ma}: chạy lại «{lenh[:200]}» ⇒ mã {ma_thoat}",
+         {"ma_thoat": ma_thoat})
+    return moi
+
+
+def _khau_con_mo(qms_dir: Path, ma: str) -> List[str]:
+    """Các cổng đã được mở khoá BỞI CAPA này mà chưa khoá lại (sổ khoá của cùng phạm vi)."""
+    import so_khoa as K  # noqa: PLC0415 — nhập muộn tránh vòng
+
+    so = K.doc_so(qms_dir)
+    return sorted(g for g, e in (so.get("cong") or {}).items() if (e or {}).get("mo_boi_capa") == ma)
+
+
+def xac_nhan_pi(qms_dir: Path, ma: str, ma_pi: str, cau_go: str) -> Dict[str, Any]:
+    """PI xác nhận CAPA nghiêm trọng của đề tài — GÓI KÝ: lệnh CLI đòi PI gõ đúng câu xác nhận ở terminal thật."""
+    capa = doc_capa(qms_dir, ma)
+    if cau_go.strip() != CAU_XAC_NHAN_PI.format(ma=ma):
+        raise ValueError("câu xác nhận không khớp — không ghi")
+    if capa["trang_thai"] != "CHO_DANH_GIA_HIEU_LUC":
+        raise ValueError(f"{ma} đang {capa['trang_thai']} — PI xác nhận khi CAPA ở CHO_DANH_GIA_HIEU_LUC")
+    moi = copy.deepcopy(capa)
+    moi["xac_nhan_pi"] = {"luc": Q.bay_gio(), "ma": ma_pi}
+    _luu(qms_dir, moi, "CAPA_XAC_NHAN_PI", {"vai": "PI", "ma": ma_pi}, f"PI xác nhận {ma}")
+    return moi
+
+
+def dong(qms_dir: Path, ma: str, tac_nhan: Dict[str, str]) -> Dict[str, Any]:
+    capa = doc_capa(qms_dir, ma)
+    if capa["trang_thai"] != "CHO_DANH_GIA_HIEU_LUC":
+        raise ValueError(f"{ma} đang {capa['trang_thai']} — chỉ đóng từ CHO_DANH_GIA_HIEU_LUC")
+    thieu = thieu_de_dat(capa, "DONG")
+    con_mo = _khau_con_mo(qms_dir, ma)
+    if con_mo:
+        thieu.append(f"khâu {', '.join(con_mo)} đã mở khoá vì {ma} nhưng CHƯA khoá lại (sửa → kiểm → khoá)")
+    if thieu:
+        raise ValueError(f"chưa đủ để ĐÓNG {ma}: " + "; ".join(thieu))
+    moi = copy.deepcopy(capa)
+    moi["trang_thai"] = "DONG"
+    moi["dong"] = {"luc": Q.bay_gio(), "tac_nhan": dict(tac_nhan)}
+    _luu(qms_dir, moi, "CAPA_DONG", tac_nhan, f"đóng {ma} — bài học: {moi['bai_hoc']['tom_tat'][:300]}")
+    return moi
+
+
+def huy(qms_dir: Path, ma: str, ly_do: str, tac_nhan: Dict[str, str]) -> Dict[str, Any]:
+    capa = doc_capa(qms_dir, ma)
+    if capa["trang_thai"] in ("DONG", "HUY"):
+        raise ValueError(f"{ma} đã {capa['trang_thai']}")
+    if not Q.co_noi_dung(ly_do):
+        raise ValueError("huỷ CAPA cần lý do")
+    if _khau_con_mo(qms_dir, ma):
+        raise ValueError(f"{ma} đang giữ khâu mở khoá — khoá lại hoặc chuyển sang CAPA khác trước khi huỷ")
+    moi = copy.deepcopy(capa)
+    moi["trang_thai"] = "HUY"
+    moi["ly_do_huy"] = ly_do
+    _luu(qms_dir, moi, "CAPA_HUY", tac_nhan, f"huỷ {ma}: {ly_do[:300]}")
+    return moi
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────── kiểm cả sổ
+def kiem_so(qms_dir: Path, hom_nay: Optional[str] = None) -> Dict[str, Any]:
+    """Kiểm mọi CAPA của một phạm vi: lỗi đỏ (lược đồ/điều kiện/PII/sửa tay ngoài công cụ) + quá hạn."""
+    hom_nay = hom_nay or Q.hom_nay()
+    do: List[str] = []
+    vang: List[str] = []
+    ok_chuoi, loi_chuoi, _ = V.kiem_chuoi(qms_dir)
+    if not ok_chuoi:
+        do.append(f"vết kiểm toán hỏng: {loi_chuoi[0]}")
+    su_kien = V.doc(qms_dir) if ok_chuoi else []
+    bam_cuoi: Dict[str, str] = {}
+    for s in su_kien:
+        if str(s.get("loai", "")).startswith("CAPA_") and "bam_ban_ghi" in (s.get("chi_tiet") or {}):
+            bam_cuoi[s["doi_tuong"]] = s["chi_tiet"]["bam_ban_ghi"]
+    ds = ds_capa(qms_dir)
+    dem = {t: 0 for t in TRANG_THAI}
+    for c in ds:
+        ma = c.get("ma", "?")
+        for x in kiem_ban_ghi(c):
+            do.append(f"{ma}: {x}")
+        if c.get("trang_thai") in dem:
+            dem[c["trang_thai"]] += 1
+        if ok_chuoi and not c.get("_hong"):
+            if ma not in bam_cuoi:
+                do.append(f"{ma}: không có sự kiện nào trong vết kiểm toán — tệp tạo ngoài công cụ")
+            elif bam_cuoi[ma] != Q.bam(c):
+                do.append(f"{ma}: nội dung khác băm ghi ở vết kiểm toán — tệp bị SỬA TAY ngoài công cụ")
+        han = c.get("han_xu_ly")
+        if c.get("trang_thai") not in ("DONG", "HUY") and isinstance(han, str) and han < hom_nay:
+            dich = (do if c.get("muc_do") == "nghiem_trong" else vang)
+            dich.append(f"{ma}: QUÁ HẠN xử lý ({han}, {c.get('muc_do')})")
+    return {"do": do, "vang": vang, "dem": dem, "tong": len(ds)}
+
+
+def bao_cao_md(capa: Dict[str, Any]) -> str:
+    """Bản đọc của một CAPA (minh bạch — nguyên tắc 3)."""
+    vd = capa.get("van_de") or {}
+    nn = capa.get("nguyen_nhan_goc") or {}
+    dong_ = [f"# {capa['ma']} — {capa['trang_thai']} ({capa.get('muc_do')})", "",
+             f"- Mở: {capa.get('mo_luc')} · hạn: {capa.get('han_xu_ly')} · nguồn: {capa.get('nguon_phat_hien')}",
+             f"- Phạm vi: {Q.json_chuan(capa.get('pham_vi'))}", "", "## Vấn đề", vd.get("mo_ta") or "",
+             "Căn cứ: " + "; ".join(f"{c.get('loai')}: {c.get('gia_tri')}" for c in vd.get("can_cu") or []), "",
+             "## Ảnh hưởng", Q.json_chuan(capa.get("anh_huong")), "",
+             "## Hiệu chỉnh tức thì", capa.get("hieu_chinh_tuc_thi") or "", "",
+             f"## Nguyên nhân gốc ({nn.get('phuong_phap')})"]
+    dong_ += [f"{i}. {x}" for i, x in enumerate(nn.get("chuoi") or [], 1)]
+    dong_ += [f"⇒ {nn.get('ket_luan') or ''}", "", "## Khắc phục"]
+    dong_ += [f"- [{'x' if h.get('xong') else ' '}] ({h.get('khau')}) {h.get('mo_ta')}"
+              for h in capa.get("khac_phuc") or []]
+    dong_ += ["", "## Phòng tái diễn"]
+    dong_ += [f"- [{'x' if h.get('xong') else ' '}] {h.get('loai')}: {h.get('mo_ta')} — {h.get('chot') or ''}"
+              for h in capa.get("phong_ngua") or []]
+    dong_ += ["", "## Đánh giá hiệu lực"]
+    dong_ += [f"- #{d.get('stt')} {d.get('luc')} `{d.get('lenh')}` ⇒ mã {d.get('ma_thoat')}"
+              for d in capa.get("danh_gia_hieu_luc") or []]
+    bh = capa.get("bai_hoc") or {}
+    dong_ += ["", "## Bài học", bh.get("tom_tat") or "", "Từ khoá: " + ", ".join(bh.get("tu_khoa") or []), "",
+              "Cần bác sĩ kiểm chứng."]
+    return "\n".join(dong_)
+
+
+# ─────────────────────────────────────────────────────────────────────────────────────────── CLI
+def _qms(a: argparse.Namespace) -> Tuple[Path, Optional[str]]:
+    if getattr(a, "he_thong", False):
+        return Q.thu_muc_qms(None), None
+    if not getattr(a, "study", None):
+        raise SystemExit("cần --study <mã> hoặc --he-thong")
+    if not Q.thu_muc_de_tai(a.study).is_dir():
+        raise SystemExit(f"không có thư mục đề tài exports/{a.study}")
+    return Q.thu_muc_qms(a.study), a.study
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    Q.ep_utf8()
+    ap = argparse.ArgumentParser(description="CAPA — khắc phục và phòng ngừa (hệ quản lý chất lượng nghiên cứu).")
+    sub = ap.add_subparsers(dest="lenh", required=True)
+
+    def _pham_vi(p: argparse.ArgumentParser) -> None:
+        g = p.add_mutually_exclusive_group(required=True)
+        g.add_argument("--study")
+        g.add_argument("--he-thong", action="store_true")
+
+    def _tac_nhan(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--vai", required=True, choices=[v for v in Q.VAI if v != "PI"])
+        p.add_argument("--ma", dest="ma_tac_nhan", required=True,
+                       help="mã tham chiếu của tác nhân (không email/họ tên)")
+
+    p = sub.add_parser("mo"); _pham_vi(p); _tac_nhan(p); p.add_argument("--tu-tep", required=True)  # noqa: E702
+    p = sub.add_parser("cap-nhat"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
+    p.add_argument("--tu-tep", required=True)
+    p = sub.add_parser("chuyen"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
+    p.add_argument("--sang", required=True, choices=TRANG_THAI[:4]); p.add_argument("--ly-do", default="")  # noqa: E702
+    p = sub.add_parser("danh-gia"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
+    p.add_argument("--lenh", dest="lenh_chay", required=True); p.add_argument("--ghi-chu", default="")  # noqa: E702
+    p = sub.add_parser("dong"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
+    p = sub.add_parser("huy"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
+    p.add_argument("--ly-do", required=True)
+    p = sub.add_parser("xac-nhan-pi"); p.add_argument("ma"); p.add_argument("--study", required=True)  # noqa: E702
+    p.add_argument("--ma-pi", required=True)
+    p = sub.add_parser("ds"); _pham_vi(p); p.add_argument("--mo", action="store_true")  # noqa: E702
+    p = sub.add_parser("xem"); p.add_argument("ma"); _pham_vi(p)  # noqa: E702
+    p = sub.add_parser("kiem"); _pham_vi(p); p.add_argument("--hom-nay")  # noqa: E702
+    a = ap.parse_args(argv)
+
+    if a.lenh == "xac-nhan-pi":
+        qd = Q.thu_muc_qms(a.study)
+        if not sys.stdin.isatty():
+            print("❌ xác nhận PI chỉ nhận từ terminal thật do PI tự gõ (không nhận từ ống dẫn/agent)", file=sys.stderr)
+            return 2
+        print(bao_cao_md(doc_capa(qd, a.ma)))
+        cau = CAU_XAC_NHAN_PI.format(ma=a.ma)
+        print(f"\nPI gõ đúng câu sau để xác nhận (Enter trống = KHÔNG xác nhận):\n  {cau}")
+        try:
+            xac_nhan_pi(qd, a.ma, a.ma_pi, input("> "))
+        except ValueError as exc:
+            print(f"❌ {exc}", file=sys.stderr)
+            return 2
+        print(f"✅ PI đã xác nhận {a.ma}")
+        return 0
+
+    qd, study = _qms(a)
+    tn = {"vai": getattr(a, "vai", "he_thong"), "ma": getattr(a, "ma_tac_nhan", "")}
+    try:
+        if a.lenh == "mo":
+            c = mo(qd, Q.doc_json(Path(a.tu_tep)), tn, study=study)
+            print(f"✅ đã mở {c['ma']} (hạn {c['han_xu_ly']})")
+        elif a.lenh == "cap-nhat":
+            c = cap_nhat(qd, a.ma, Q.doc_json(Path(a.tu_tep)), tn)
+            print(f"✅ đã cập nhật {c['ma']}")
+        elif a.lenh == "chuyen":
+            c = chuyen(qd, a.ma, a.sang, tn, a.ly_do)
+            print(f"✅ {c['ma']} → {c['trang_thai']}")
+        elif a.lenh == "danh-gia":
+            c = danh_gia(qd, a.ma, a.lenh_chay, tn, ghi_chu=a.ghi_chu)
+            d = c["danh_gia_hieu_luc"][-1]
+            print(f"{'✅' if d['dat'] else '🔴'} đánh giá hiệu lực {c['ma']}: mã thoát {d['ma_thoat']}")
+            return 0 if d["dat"] else 1
+        elif a.lenh == "dong":
+            c = dong(qd, a.ma, tn)
+            print(f"✅ đã ĐÓNG {c['ma']}")
+        elif a.lenh == "huy":
+            c = huy(qd, a.ma, a.ly_do, tn)
+            print(f"✅ đã huỷ {c['ma']}")
+        elif a.lenh == "ds":
+            for c in ds_capa(qd):
+                if a.mo and c.get("trang_thai") in ("DONG", "HUY"):
+                    continue
+                print(f"{c.get('ma')}  {c.get('trang_thai', '?'):<22} {c.get('muc_do', '?'):<13} "
+                      f"hạn {c.get('han_xu_ly')}"
+                      f" — {((c.get('van_de') or {}).get('mo_ta') or '')[:90]}")
+        elif a.lenh == "xem":
+            print(bao_cao_md(doc_capa(qd, a.ma)))
+        elif a.lenh == "kiem":
+            kq = kiem_so(qd, a.hom_nay)
+            dem = ", ".join(f"{k} {v}" for k, v in kq["dem"].items() if v)
+            print(f"{'🔴' if kq['do'] else ('🟡' if kq['vang'] else '🟢')} CAPA {qd.as_posix()}: {kq['tong']} bản ghi"
+                  + (f" ({dem})" if dem else ""))
+            for x in kq["do"]:
+                print(f"  🔴 {x}")
+            for x in kq["vang"]:
+                print(f"  🟡 {x}")
+            return 1 if kq["do"] else 0
+    except ValueError as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

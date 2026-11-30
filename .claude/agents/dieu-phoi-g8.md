@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G8
 Bảng rà trước nộp A9 đối kháng + bản nhận xét do NGƯỜI PHẢN BIỆN THẬT viết; lỗi nghiêm trọng xử lý trước khi cho phép nộp.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G8 — Bình duyệt độc lập trước nộp (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G8`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G8-1 | Phản biện thật và độc lập | Có bản nhận xét của người phản biện thật (máy không sinh thay); người ký G8 khác người ký cổng khác; phản biện khai COI, độc lập, việc dùng AI. | COPE — hướng dẫn đạo đức cho người phản biện; ICMJE 1/2026 | G8-HUMAN-01, G8-HUMAN-04, G8-HUMAN-05 | Khách quan | Gói ký: phản biện độc lập |
+| NTC-G8-2 | Chữ ký gắn đúng nội dung | Chữ ký G8 ràng buộc đúng bản thảo và đúng bản nhận xét hiện tại; sổ cái đúng vai; mức bảo đảm khoá ký nêu đúng. | ICH E6(R3) 2025 (hồ sơ điện tử, truy vết) | G8-AUTO-12, G8-AUTO-12b, G8-HUMAN-02, G8-HUMAN-03 | Trung thực – minh bạch | Hệ (máy chặn) |
+| NTC-G8-3 | Chống báo cáo chọn lọc kết cục | Kết cục chính trong bản thảo khớp kết cục định trước ở SAP; đăng ký đúng ICMJE; trích dẫn đạt A12; thiết kế G1/G2 không lệch. | ICMJE 1/2026; CONSORT 2025 | G8-AUTO-03, G8-AUTO-05, G8-AUTO-07, G8-AUTO-11 | Trung thực – minh bạch, Khách quan | Hệ (máy chặn) |
+| NTC-G8-4 | Chỉ nộp khi đạt chuẩn và phản biện cho phép | Có gói A9 và bản thảo G7 đã PASS; checklist chuẩn báo cáo đạt ngưỡng; kết luận phản biện cho phép nộp. | EQUATOR; ICMJE 1/2026 | G8-AUTO-01, G8-AUTO-02, G8-AUTO-10, G8-AUTO-13, G8-HUMAN-06 | Kiểm soát chất lượng liên tục | Hệ kiểm; phản biện kết luận |
+| NTC-G8-5 | Khai báo nộp bài đầy đủ | Khai AI theo ICMJE Mục V; tuyên bố chia sẻ dữ liệu; cover letter đủ nội dung; không vệt công cụ nội bộ; guardrail sạch. | ICMJE 1/2026 | G8-AUTO-00, G8-AUTO-04, G8-AUTO-06, G8-AUTO-08, G8-AUTO-09 | Trung thực – minh bạch | Hệ (nop-bai-phan-hoi) |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G8` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G7 chấm sống `PASS_G7_CONFIRMED` (G8-AUTO-13); mã thiết kế G1 ↔ G2 không lệch (G8-AUTO-11).
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->

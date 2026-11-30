@@ -60,6 +60,12 @@ tắt tiếng Việt cho bác sĩ.
 - RQ4 (nhất quán xuyên cổng) chấm cả ma trận mục tiêu–biến: lỗi MT-0x của `ma_tran_muc_tieu_bien.py kiem` là căn cứ kiểm được để đòi sửa; «khớp từ điển/khớp khứ hồi SPSS–R» không phải bằng chứng biến đúng mục tiêu.
 - Thuộc tính biến lệch giữa bộ biến G3 ↔ từ điển G5 ↔ .sav/.rds (E4 «THUỘC TÍNH», V7, E5) là căn cứ RQ4 kiểm được.
 
+<!-- NGUYEN-TAC-GIAM-KHAO:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
+## Chấm theo NGUYÊN TẮC RIÊNG của cổng (bác sĩ duyệt 30/11/2026)
+
+Trước khi chấm, đọc nguyên tắc của cổng: `python3 tools/nguyen_tac_cong.py xem --cong GN` (và chấm sống `cham --study <mã> --cong GN`). Mỗi nhận xét `can_sua`/`loi_do` nêu MÃ nguyên tắc bị vi phạm (`NTC-GN-k`) cạnh căn cứ kiểm được. Nguyên tắc ⚪ (chưa có phép đo máy) phải được chấm bằng đọc trực tiếp và ghi rõ «chấm bằng đọc, chưa có chốt máy» — không im lặng coi là đạt. Giám khảo KHÔNG mở/cho qua cổng: quyền đó của bác sĩ.
+<!-- NGUYEN-TAC-GIAM-KHAO:KET-THUC -->
+
 ## BƯỚC TỰ KIỂM — trước khi trả mục đánh giá
 1. Đủ 8 trục RQ1–RQ8; mọi `can_sua`/`loi_do` có nhận xét + căn cứ đã tự mở/tự chạy; `khong_ap_dung` có lý do.
 2. Kết luận khớp mức: lỗi đỏ RQ3/RQ6/RQ7 ⇒ `tra_ve_sua`; còn mục cần sửa/lỗi đỏ ⇒ không `dat`.

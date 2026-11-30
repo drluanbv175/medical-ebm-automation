@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G6
 Chạy đúng SAP đã khoá trên dữ liệu đã khoá, mô hình đúng họ SAP §4, báo cáo ước lượng + KTC; diễn giải tách ý nghĩa lâm sàng và thống kê (G6.5).
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G6 — Phân tích & diễn giải (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G6`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G6-1 | Chạy đúng SAP đã khoá trên dữ liệu đã khoá | SAP đã khoá thật trước khi chạy; mọi script đọc dữ liệu đi qua chốt khoá; họ mô hình phân tích chính và lượt chạy thật khớp SAP §4. | ICH E9 1998; ICH E9(R1) 2019 | G6-AUTO-01, G6-AUTO-06, G6-AUTO-08, G6-AUTO-09 | Khách quan, Trung thực – minh bạch | Hệ chạy (phan-tich-thong-ke) |
+| NTC-G6-2 | Không bỏ kết cục, không thêm nhóm nhỏ ngoài kế hoạch | Mọi kết cục SAP §2 có trong phân tích; nhóm nhỏ ⊆ SAP §7. | CONSORT 2025; STROBE (báo cáo đầy đủ) | G6-AUTO-04, G6-AUTO-05 | Trung thực – minh bạch, Khách quan | Hệ (máy chặn) |
+| NTC-G6-3 | Tham số phân tích khớp SAP | Seed (§10), alpha (§12), tham số riêng của khuôn, trọng số hậu phân tầng khi SAP yêu cầu. | ICH E9 1998 | G6-AUTO-02, G6-AUTO-03, G6-AUTO-07, G6-AUTO-11 | Khoa học, Tái lập | Hệ (máy chặn) |
+| NTC-G6-4 | Kết quả tái lập được | Đủ bộ ba đầu vào; ghi phiên bản môi trường; thống kê viên xác nhận gắn dấu vân tay script. | TOP 2025 | G6-AUTO-00, G6-AUTO-10, G6-HUMAN-01 | Tái lập, Kiểm soát chất lượng liên tục | Hệ; gói ký: thống kê viên |
+| NTC-G6-5 | Diễn giải không nói quá | Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng. | Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải) | ⚪ chưa có | Trung thực – minh bạch, Khách quan | ⚪ Hệ phải xây chốt máy (dien-giai-ket-qua) |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G6` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G4 khoá + G5 `PASS_G5_DATA_LOCKED` (chữ ký đúng vai + checksum DATA_LOCK).
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->

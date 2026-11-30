@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G3
 Cỡ mẫu/lực mẫu đúng công thức cho thiết kế, tham số có nguồn; đặc tả bộ biến và CRF kỹ thuật.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G3 — Cỡ mẫu & bộ biến số (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G3`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G3-1 | Mọi tham số có nguồn thật — không bịa | Effect size từ PMID/DOI/MCID/pilot đã đọc toàn văn; mọi tham số phụ (bỏ cuộc, SD, tỷ lệ) có nguồn; người có thẩm quyền xác nhận. | SPIRIT 2025 (mục cỡ mẫu); Singapore Statement 2010 | G3-AUTO-05, G3-AUTO-06, G3-AUTO-08, G3-HUMAN-01, G3-HUMAN-02 | Trung thực – minh bạch, Khoa học | Hệ tìm nguồn + tính (co-mau-nghien-cuu); thống kê viên xác nhận |
+| NTC-G3-2 | Công thức đúng thiết kế và đúng kết cục chính | Loại effect size hợp thiết kế/dạng kết cục; công thức đúng (theo chùm, FPC, NI/tương đương, khung không-power); tính cho đúng kết cục chính đã chốt. | ICH E9 1998; CONSORT 2025 | G3-AUTO-03, G3-AUTO-04, G3-AUTO-11, G3-AUTO-12, G3-AUTO-16, G3-AUTO-17, G3-HUMAN-03, G3-HUMAN-04 | Khoa học, Hợp lệ – tin cậy | Hệ (run_g3_auto + g3_quality_gate) |
+| NTC-G3-3 | Chạy lại ra cùng một N | Tham số ghim khớp giá trị đưa vào phép tính; khai công thức, phần mềm, phiên bản; các con số trong hồ sơ nhất quán. | TOP 2025 | G3-AUTO-09, G3-AUTO-14, G3-AUTO-15, G3-AUTO-18 | Tái lập | Hệ (máy chặn) |
+| NTC-G3-4 | Đủ lực nhưng không thu thừa người | α/power theo quy ước, đã xử lý bội/giữa kỳ; N thực tế đủ lực và khả thi tại cơ sở; thử nghiệm then chốt có thống kê viên độc lập. | ICH E9 1998; Tuyên bố Helsinki 2024 (không đặt gánh nặng vô ích lên người tham gia) | G3-AUTO-07, G3-AUTO-13, G3-HUMAN-05, G3-HUMAN-07 | Khoa học, Đạo đức | Hệ tính; bác sĩ xác nhận khả thi |
+| NTC-G3-5 | Bộ biến phục vụ đúng mục tiêu | Ma trận mục tiêu → biến → câu hỏi → phân tích SAP đủ, khớp bộ biến và đúng kiểu; tiền đề G0/G1 thật; artifact nhắc đúng chuẩn báo cáo. | SPIRIT 2025; COSMIN 2010 (định nghĩa đo lường) | G3-AUTO-00, G3-AUTO-01, G3-AUTO-02, G3-AUTO-10, G3-AUTO-19, G3-HUMAN-06 | Hợp lệ – tin cậy, Kiểm soát chất lượng liên tục | Hệ (bien-so-nghien-cuu) |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G3` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G0 và G1 có thật, thiết kế không do mặc định im lặng (G3-AUTO-01).
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->

@@ -267,8 +267,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # thang-diem-nguy-co.md, theo-doi-benh-man.md, thiet-ke-nghien-cuu.md, thu-thu-tai-lieu.md, tong-quan-y-van.md,
 # tra-cuu-chung-cu.md, tram-cam-lo-au.md, trich-xuat-y-van.md, trong-tai-tranh-bien.md, viet-ban-thao.md với nguồn gốc
 # (tools/dong_bo_agent_y_khoa.py).
+# 30/11/2026 (QMS + nguyên tắc cổng): 11 dieu-phoi-gN + giam-khao-cong + dieu-phoi-nghien-cuu nhận khối sinh từ
+# config/nguyen_tac_cong.json; _TU-CHINH-SUA-PROTOCOL §0 trỏ công cụ QMS — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "2c2731e344da5460816d59d2ffc0038413c3a4376e8885fa68722caefe13e08f"
+    "4f76379363fdc1b2c9ba7f7161a2610386c7eabf91fcf5c3e80a8b0f0d5a49b3"
 )
 
 MINIMUM_AGENT_COUNT = 64

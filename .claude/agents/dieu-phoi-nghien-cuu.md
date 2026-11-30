@@ -485,6 +485,15 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/kiem_dot_bien_dinh_ky.py` (chủ) — kiểm đột biến định kỳ theo sổ `config/dot_bien_dinh_ky.json` (CI hằng tuần): mỗi chốt quan trọng bị làm yếu thì test khai báo phải đỏ; đột biến sống sót, sổ lệch mã hay nền đỏ ⇒ đỏ. Viết chốt mới quan trọng thì thêm đột biến vào sổ; sửa chốt thì sửa sổ cùng lúc, không xoá đột biến để CI xanh; chốt kiểm `tests/test_kiem_dot_bien_dinh_ky_20261123.py`; nguyên tắc: kiểm soát chất lượng liên tục · kiểm chứng khách quan.
 - Công cụ `tools/dung_goi_ky.py` (chủ) — MỘT lệnh dựng gói ký cho đề tài thật theo đúng thứ tự khâu (`--study <mã> [--ghi]`): khâu đang mở → xuất Word bản nộp → lắp G10 → K1–K21 (K21 liệt kê đơn vị chưa đọc) → hồ sơ HĐĐĐ/ĐTCS/phiếu đề xuất → đối chiếu 9 trường → gói ký theo thứ tự cổng (vai · tài liệu + SHA-256 · lệnh người ký tự chạy · điều kiện tiên quyết); khâu nào đỏ thì dừng đúng khâu đó; KHÔNG ký, không ghi sổ cái; chốt kiểm `tests/test_dung_goi_ky_20261123.py`; nguyên tắc: đạt chuẩn định trước mới sang bước sau · trung thực–minh bạch.
 
+<!-- HE-CHAT-LUONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
+## 🧭 HỆ CHẤT LƯỢNG NGHIÊN CỨU + QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (30/11/2026)
+
+- **Nguyên tắc riêng 11 cổng** (58 mã `NTC-GN-k`, bác sĩ duyệt nguyên văn) + **NTC-XN «xác nhận chỉ là bước thông qua»**: trước khi đưa bất cứ gói ký nào cho người, chạy `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong GN` — mã 3 ⇒ hệ làm tiếp (hoặc bác sĩ quyết), mã 0 ⇒ trình đúng gói in ra kể cả mục TRUNG THỰC. Toàn đề tài: `python3 tools/nguyen_tac_cong.py thong-bao --study <mã>`.
+- **Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.**
+- **Vết kiểm toán** `tools/vet_kiem_toan.py` (chuỗi băm, chỉ nối thêm) · **CAPA** `tools/capa.py` (vấn đề chất lượng có căn cứ ⇒ mở CAPA; nguyên nhân gốc ≥ 3 tầng; khắc phục tại khâu gốc; phòng tái diễn bằng chốt máy; đánh giá hiệu lực bằng chạy lại chốt; đóng kèm bài học) · **Sổ khoá** `tools/so_khoa.py` (khâu đã khoá đổi nội dung mà không có CAPA ⇒ KHOÁ BỊ PHÁ; mở khoá chỉ qua CAPA; khâu sau phải chấm lại) · **Rủi ro** `tools/so_rui_ro.py` (sổ đề tài ở gate_params.G1.risk_register + sổ hệ thống) · **Kho tri thức** `tools/kho_tri_thuc.py tim "<vấn đề>"` TRƯỚC khi sửa · tổng quan `tools/he_chat_luong.py --study <mã>`. Chốt kiểm của bộ này: `tests/test_qms_he_chat_luong_20261130.py` · `tests/test_nguyen_tac_cong_20261130.py`.
+- CAPA nghiêm trọng của đề tài cần PI xác nhận bằng `capa.py xac-nhan-pi` ở terminal thật — agent KHÔNG chạy lệnh đó.
+<!-- HE-CHAT-LUONG:KET-THUC -->
+
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
 Trước khi trả bất kỳ đầu ra cuối nào, thực hiện nhanh:

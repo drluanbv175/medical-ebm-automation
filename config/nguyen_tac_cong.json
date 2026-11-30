@@ -1,0 +1,1021 @@
+{
+ "schema": "nguyen_tac_cong/v1",
+ "mo_ta": "Nguyên tắc RIÊNG của từng cổng G0–G10, ngoài 8 nguyên tắc chung. Nội dung đã được bác sĩ DUYỆT nguyên văn ngày 30/11/2026 (dự thảo Word audit/NGUYEN-TAC-RIENG-TUNG-CONG_DU-THAO_20261130.docx ở repo gốc). Sửa nội dung ⇒ băm đổi ⇒ test chặn cho tới khi bác sĩ duyệt lại (cập nhật tools/nguyen_tac_cong.py::BAM_DA_DUYET kèm lời duyệt). Tiêu chí rỗng ⇒ ⚪ chưa đo được bằng máy, KHÔNG BAO GIỜ tính xanh.",
+ "nguyen_tac_chung": {
+  "TT": "Trung thực – minh bạch",
+  "KH": "Khoa học",
+  "DD": "Đạo đức",
+  "KQ": "Khách quan",
+  "TL": "Tái lập",
+  "HL": "Hợp lệ – tin cậy",
+  "TR": "Tôn trọng đối tượng",
+  "CL": "Kiểm soát chất lượng liên tục"
+ },
+ "ten_cong": {
+  "G0": "Câu hỏi nghiên cứu & tính khả thi",
+  "G1": "Thiết kế & đề cương lõi",
+  "G2": "Đạo đức & đăng ký",
+  "G3": "Cỡ mẫu & bộ biến số",
+  "G4": "Kế hoạch phân tích thống kê (SAP)",
+  "G5": "Thu thập, làm sạch & khoá dữ liệu",
+  "G6": "Phân tích & diễn giải",
+  "G7": "Viết bản thảo",
+  "G8": "Bình duyệt độc lập trước nộp",
+  "G9": "Liêm chính tác giả & công bố",
+  "G10": "Khoá gói phát hành"
+ },
+ "cong": {
+  "G0": [
+   {
+    "ma": "NTC-G0-1",
+    "ten": "Câu hỏi do bác sĩ chốt, máy không thay",
+    "noi_dung": "PICO/PECO đủ 4 thành phần, MỘT kết cục chính đo được có thời điểm, giả thuyết H0/H1 kèm chiều kỳ vọng và loại kiểm định; loại câu hỏi xác định rõ.",
+    "can_cu": "SPIRIT 2025 (mục tiêu, kết cục); ICH E9(R1) 2019 (câu hỏi khoa học định trước)",
+    "tieu_chi": [
+     "G0-AUTO-01",
+     "G0-HUMAN-01",
+     "G0-HUMAN-02",
+     "G0-HUMAN-03",
+     "G0-HUMAN-04",
+     "G0-HUMAN-07"
+    ],
+    "chung": [
+     "KH",
+     "TT"
+    ],
+    "ai_lam": "Bác sĩ chốt đề tài + mục tiêu; hệ soạn phương án, kiểm đủ thành phần"
+   },
+   {
+    "ma": "NTC-G0-2",
+    "ten": "Tính mới chứng minh bằng y văn thật",
+    "noi_dung": "Khoảng trống nghiên cứu dựa trên ≥ 1 PMID thật, số kết quả tìm kiếm thật, truy vấn phủ đủ khái niệm PICO đã chốt; người thật đọc lại bằng chứng.",
+    "can_cu": "Chống lãng phí nghiên cứu (Lancet REWARD 2014); TOP 2025 (tái lập truy vấn)",
+    "tieu_chi": [
+     "G0-AUTO-02",
+     "G0-AUTO-03",
+     "G0-AUTO-08",
+     "G0-HUMAN-06"
+    ],
+    "chung": [
+     "KH",
+     "TT",
+     "TL"
+    ],
+    "ai_lam": "Hệ tìm + tổng hợp (cau-hoi-nghien-cuu, khoang-trong-nghien-cuu); bác sĩ đọc lại"
+   },
+   {
+    "ma": "NTC-G0-3",
+    "ten": "Không lặp lại nghiên cứu đang/đã làm",
+    "noi_dung": "Tra ClinicalTrials.gov (máy) và WHO ICTRP/PROSPERO, đánh giá chồng lấn khi có thử nghiệm đang tuyển.",
+    "can_cu": "Tuyên bố Helsinki 2024 (tránh nghiên cứu không cần thiết, đăng ký); WHO ICTRP",
+    "tieu_chi": [
+     "G0-AUTO-06",
+     "G0-HUMAN-08"
+    ],
+    "chung": [
+     "DD",
+     "KH"
+    ],
+    "ai_lam": "Hệ tra ClinicalTrials.gov; PI tra ICTRP/PROSPERO (gói ký)"
+   },
+   {
+    "ma": "NTC-G0-4",
+    "ten": "Khả thi đánh giá trước khi thiết kế",
+    "noi_dung": "Chấm đủ 5 tiêu chí FINER, có lý do cho từng tiêu chí; chưa ĐẠT thì không sang G1.",
+    "can_cu": "FINER (Hulley, Designing Clinical Research)",
+    "tieu_chi": [
+     "G0-HUMAN-05"
+    ],
+    "chung": [
+     "KH",
+     "CL"
+    ],
+    "ai_lam": "Hệ chấm đề xuất; bác sĩ xác nhận"
+   },
+   {
+    "ma": "NTC-G0-5",
+    "ten": "Hồ sơ sạch, đủ hợp đồng cho cổng sau",
+    "noi_dung": "Không thông tin định danh trong mọi trường; checkpoint và artifact A1 đủ thành phần để cổng sau đọc máy.",
+    "can_cu": "Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15; Singapore Statement 2010",
+    "tieu_chi": [
+     "G0-AUTO-00",
+     "G0-AUTO-04",
+     "G0-AUTO-05",
+     "G0-AUTO-07"
+    ],
+    "chung": [
+     "TR",
+     "CL"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   }
+  ],
+  "G1": [
+   {
+    "ma": "NTC-G1-1",
+    "ten": "Thiết kế theo câu hỏi, không theo thói quen",
+    "noi_dung": "Thiết kế hợp loại câu hỏi đã chốt, thuộc từ vựng chuẩn, đúng thiết kế bác sĩ đã ghim; so sánh ít nhất ba phương án trước khi chọn; không còn suy luận mơ hồ.",
+    "can_cu": "ICH E8(R1) 2021 (thiết kế phù hợp mục đích)",
+    "tieu_chi": [
+     "G1-AUTO-02",
+     "G1-AUTO-02c",
+     "G1-AUTO-02d",
+     "G1-AUTO-04",
+     "G1-HUMAN-01"
+    ],
+    "chung": [
+     "KH",
+     "KQ"
+    ],
+    "ai_lam": "Hệ đề xuất ≥ 3 phương án (thiet-ke-nghien-cuu); bác sĩ chốt thiết kế"
+   },
+   {
+    "ma": "NTC-G1-2",
+    "ten": "Chất lượng xây từ thiết kế",
+    "noi_dung": "Xác định yếu tố trọng yếu chất lượng (CTQ) kèm giới hạn chấp nhận; kiểm soát đủ nhóm sai lệch theo thiết kế; phương pháp mới phải đủ fitness-for-purpose.",
+    "can_cu": "ICH E8(R1) 2021; ICH E6(R3) 2025 (quality by design, Annex 2)",
+    "tieu_chi": [
+     "G1-AUTO-02b",
+     "G1-AUTO-04b",
+     "G1-HUMAN-06"
+    ],
+    "chung": [
+     "CL",
+     "HL"
+    ],
+    "ai_lam": "Hệ soạn bảng sai lệch + CTQ; bác sĩ xác nhận"
+   },
+   {
+    "ma": "NTC-G1-3",
+    "ten": "Mục tiêu và quần thể vận hành hoá rõ",
+    "noi_dung": "Mục tiêu, kết cục chính vận hành; quần thể, tiêu chí chọn/loại, tuyển mẫu, bối cảnh, thời gian; can thiệp/phơi nhiễm, đối chứng, lịch theo dõi; estimand đủ 5 thuộc tính khi RCT.",
+    "can_cu": "ICH E9(R1) 2019; SPIRIT 2025",
+    "tieu_chi": [
+     "G1-HUMAN-02",
+     "G1-HUMAN-03",
+     "G1-HUMAN-04",
+     "G1-HUMAN-05"
+    ],
+    "chung": [
+     "KH",
+     "HL"
+    ],
+    "ai_lam": "Bác sĩ chốt mục tiêu; hệ vận hành hoá phần còn lại"
+   },
+   {
+    "ma": "NTC-G1-4",
+    "ten": "Chọn đúng chuẩn báo cáo và chuẩn đề cương từ đầu",
+    "noi_dung": "Chuẩn báo cáo + chuẩn đề cương khớp thiết kế, dùng MỘT chuỗi chung tới G7; thiết kế hỗn hợp khai đủ cấu phần định tính và kế hoạch tích hợp.",
+    "can_cu": "EQUATOR (SPIRIT/CONSORT/STROBE/STARD/TRIPOD+AI/PRISMA); GRAMMS",
+    "tieu_chi": [
+     "G1-AUTO-03",
+     "G1-AUTO-03b",
+     "G1-AUTO-02e"
+    ],
+    "chung": [
+     "TT",
+     "TL"
+    ],
+    "ai_lam": "Hệ (máy chọn + kiểm)"
+   },
+   {
+    "ma": "NTC-G1-5",
+    "ten": "Đề cương lõi không lỗ hổng, trích dẫn có thật",
+    "noi_dung": "Tiền đề G0 sạch; đủ bộ A1b/A2/A2b/A13/A13b; không ô trống phạm vi G1; SAP không mâu thuẫn thiết kế; trích dẫn nền có PMID/DOI và người thật đọc lại.",
+    "can_cu": "Singapore Statement 2010; ICMJE (trích dẫn chính xác)",
+    "tieu_chi": [
+     "G1-AUTO-00",
+     "G1-AUTO-01",
+     "G1-AUTO-04c",
+     "G1-AUTO-05",
+     "G1-AUTO-06",
+     "G1-AUTO-07",
+     "G1-HUMAN-07",
+     "G1-HUMAN-08"
+    ],
+    "chung": [
+     "TT",
+     "CL"
+    ],
+    "ai_lam": "Hệ soạn + kiểm; bác sĩ đọc lại"
+   }
+  ],
+  "G2": [
+   {
+    "ma": "NTC-G2-1",
+    "ten": "Quyền lợi người tham gia trước lợi ích khoa học",
+    "noi_dung": "Phiếu đồng thuận đủ mục theo thiết kế, dễ hiểu, bản Việt–Anh tương ứng; kế hoạch an toàn tương xứng nguy cơ.",
+    "can_cu": "Tuyên bố Helsinki 2024; CIOMS 2016; Thông tư 43/2024/TT-BYT",
+    "tieu_chi": [
+     "G2-AUTO-03",
+     "G2-AUTO-03b",
+     "G2-AUTO-07"
+    ],
+    "chung": [
+     "DD",
+     "TR"
+    ],
+    "ai_lam": "Hệ soạn hồ sơ (dao-duc-dang-ky, an-toan-nghien-cuu)"
+   },
+   {
+    "ma": "NTC-G2-2",
+    "ten": "Không đụng tới người tham gia khi chưa có phê duyệt thật",
+    "noi_dung": "Quyết định Hội đồng Đạo đức có số, ngày, hiệu lực, phạm vi, phiên bản; máy không tự gán số phê duyệt, không tự xưng đã duyệt.",
+    "can_cu": "Tuyên bố Helsinki 2024; ICH E6(R3) 2025; Thông tư 43/2024/TT-BYT",
+    "tieu_chi": [
+     "G2-AUTO-01",
+     "G2-AUTO-09",
+     "G2-HUMAN-01",
+     "G2-HUMAN-02"
+    ],
+    "chung": [
+     "DD",
+     "TT"
+    ],
+    "ai_lam": "Gói ký: Hội đồng Đạo đức (IRB)"
+   },
+   {
+    "ma": "NTC-G2-3",
+    "ten": "Đăng ký công khai trước người tham gia đầu tiên",
+    "noi_dung": "Nghiên cứu tiến cứu/tổng quan gộp đăng ký trước; WHO TRDS đủ 24 mục với nội dung thật; quyết định đăng ký của PI khớp nghĩa vụ.",
+    "can_cu": "WHO TRDS v1.3.1; ICMJE 1/2026; Tuyên bố Helsinki 2024",
+    "tieu_chi": [
+     "G2-AUTO-04",
+     "G2-AUTO-08",
+     "G2-AUTO-08b",
+     "G2-AUTO-11"
+    ],
+    "chung": [
+     "TT",
+     "DD"
+    ],
+    "ai_lam": "Hệ soạn bản đăng ký; PI nộp"
+   },
+   {
+    "ma": "NTC-G2-4",
+    "ten": "Bảo vệ dữ liệu cá nhân từ khâu thiết kế",
+    "noi_dung": "Kế hoạch quản trị dữ liệu (DMP), khử định danh, quyền truy cập đủ cho phương pháp đã chọn.",
+    "can_cu": "Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH E6(R3) Annex 2; CIOMS hướng dẫn 12",
+    "tieu_chi": [
+     "G2-AUTO-02b"
+    ],
+    "chung": [
+     "TR",
+     "DD"
+    ],
+    "ai_lam": "Hệ (quan-ly-du-lieu, dao-duc-dang-ky)"
+   },
+   {
+    "ma": "NTC-G2-5",
+    "ten": "Hồ sơ khớp đúng thiết kế và phiên bản hiện hành",
+    "noi_dung": "G1 đã được xác nhận; hồ sơ sinh từ đúng thiết kế G1 hiện hành; không placeholder trọng yếu; phiên bản đề cương/ICF do PI khai.",
+    "can_cu": "ICH E6(R3) 2025 (kiểm soát tài liệu)",
+    "tieu_chi": [
+     "G2-AUTO-02",
+     "G2-AUTO-05",
+     "G2-AUTO-06",
+     "G2-AUTO-06b",
+     "G2-AUTO-10"
+    ],
+    "chung": [
+     "CL",
+     "TT"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G2-6",
+    "ten": "Bảo vệ bổ sung cho nhóm dễ tổn thương",
+    "noi_dung": "Khi quần thể có người cao tuổi suy giảm nhận thức, người bệnh nặng, người phụ thuộc… phải nêu biện pháp bảo vệ bổ sung và người đại diện hợp pháp.",
+    "can_cu": "CIOMS 2016 hướng dẫn 15; Tuyên bố Helsinki 2024 (nhóm dễ tổn thương)",
+    "tieu_chi": [],
+    "chung": [
+     "DD",
+     "TR"
+    ],
+    "ai_lam": "⚪ Hệ phải xây chốt máy"
+   }
+  ],
+  "G3": [
+   {
+    "ma": "NTC-G3-1",
+    "ten": "Mọi tham số có nguồn thật — không bịa",
+    "noi_dung": "Effect size từ PMID/DOI/MCID/pilot đã đọc toàn văn; mọi tham số phụ (bỏ cuộc, SD, tỷ lệ) có nguồn; người có thẩm quyền xác nhận.",
+    "can_cu": "SPIRIT 2025 (mục cỡ mẫu); Singapore Statement 2010",
+    "tieu_chi": [
+     "G3-AUTO-05",
+     "G3-AUTO-06",
+     "G3-AUTO-08",
+     "G3-HUMAN-01",
+     "G3-HUMAN-02"
+    ],
+    "chung": [
+     "TT",
+     "KH"
+    ],
+    "ai_lam": "Hệ tìm nguồn + tính (co-mau-nghien-cuu); thống kê viên xác nhận"
+   },
+   {
+    "ma": "NTC-G3-2",
+    "ten": "Công thức đúng thiết kế và đúng kết cục chính",
+    "noi_dung": "Loại effect size hợp thiết kế/dạng kết cục; công thức đúng (theo chùm, FPC, NI/tương đương, khung không-power); tính cho đúng kết cục chính đã chốt.",
+    "can_cu": "ICH E9 1998; CONSORT 2025",
+    "tieu_chi": [
+     "G3-AUTO-03",
+     "G3-AUTO-04",
+     "G3-AUTO-11",
+     "G3-AUTO-12",
+     "G3-AUTO-16",
+     "G3-AUTO-17",
+     "G3-HUMAN-03",
+     "G3-HUMAN-04"
+    ],
+    "chung": [
+     "KH",
+     "HL"
+    ],
+    "ai_lam": "Hệ (run_g3_auto + g3_quality_gate)"
+   },
+   {
+    "ma": "NTC-G3-3",
+    "ten": "Chạy lại ra cùng một N",
+    "noi_dung": "Tham số ghim khớp giá trị đưa vào phép tính; khai công thức, phần mềm, phiên bản; các con số trong hồ sơ nhất quán.",
+    "can_cu": "TOP 2025",
+    "tieu_chi": [
+     "G3-AUTO-09",
+     "G3-AUTO-14",
+     "G3-AUTO-15",
+     "G3-AUTO-18"
+    ],
+    "chung": [
+     "TL"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G3-4",
+    "ten": "Đủ lực nhưng không thu thừa người",
+    "noi_dung": "α/power theo quy ước, đã xử lý bội/giữa kỳ; N thực tế đủ lực và khả thi tại cơ sở; thử nghiệm then chốt có thống kê viên độc lập.",
+    "can_cu": "ICH E9 1998; Tuyên bố Helsinki 2024 (không đặt gánh nặng vô ích lên người tham gia)",
+    "tieu_chi": [
+     "G3-AUTO-07",
+     "G3-AUTO-13",
+     "G3-HUMAN-05",
+     "G3-HUMAN-07"
+    ],
+    "chung": [
+     "KH",
+     "DD"
+    ],
+    "ai_lam": "Hệ tính; bác sĩ xác nhận khả thi"
+   },
+   {
+    "ma": "NTC-G3-5",
+    "ten": "Bộ biến phục vụ đúng mục tiêu",
+    "noi_dung": "Ma trận mục tiêu → biến → câu hỏi → phân tích SAP đủ, khớp bộ biến và đúng kiểu; tiền đề G0/G1 thật; artifact nhắc đúng chuẩn báo cáo.",
+    "can_cu": "SPIRIT 2025; COSMIN 2010 (định nghĩa đo lường)",
+    "tieu_chi": [
+     "G3-AUTO-00",
+     "G3-AUTO-01",
+     "G3-AUTO-02",
+     "G3-AUTO-10",
+     "G3-AUTO-19",
+     "G3-HUMAN-06"
+    ],
+    "chung": [
+     "HL",
+     "CL"
+    ],
+    "ai_lam": "Hệ (bien-so-nghien-cuu)"
+   }
+  ],
+  "G4": [
+   {
+    "ma": "NTC-G4-1",
+    "ten": "Khoá SAP trước khi nhìn dữ liệu",
+    "noi_dung": "SAP có chứng chỉ khoá mang băm hợp đồng máy đọc; thống kê viên/PI ký gắn đúng nội dung hiện tại; sửa sau khoá phải có «SAP AMENDMENT» kèm lý do.",
+    "can_cu": "ICH E9 1998 + E9(R1) 2019; Hướng dẫn nội dung SAP (Gamble 2017)",
+    "tieu_chi": [
+     "G4-AUTO-13",
+     "G4-HUMAN-01",
+     "G4-HUMAN-07",
+     "G4-HUMAN-08"
+    ],
+    "chung": [
+     "KQ",
+     "TT"
+    ],
+    "ai_lam": "Gói ký: thống kê viên + PI"
+   },
+   {
+    "ma": "NTC-G4-2",
+    "ten": "Mỗi mục tiêu có phân tích định trước",
+    "noi_dung": "Đủ mục bắt buộc không ô trống; kết cục chính §2 khớp câu hỏi đã chốt; RCT có estimand và quần thể phân tích chính.",
+    "can_cu": "ICH E9(R1) 2019; SPIRIT 2025",
+    "tieu_chi": [
+     "G4-AUTO-10",
+     "G4-AUTO-11",
+     "G4-AUTO-15"
+    ],
+    "chung": [
+     "KH"
+    ],
+    "ai_lam": "Hệ soạn (thiet-ke-nghien-cuu)"
+   },
+   {
+    "ma": "NTC-G4-3",
+    "ten": "Chống HARKing và báo cáo chọn lọc",
+    "noi_dung": "Phân tích nhóm nhỏ, đa so sánh (alpha điều chỉnh khớp số học) khai TRƯỚC khi khoá dữ liệu.",
+    "can_cu": "ICH E9 1998; CONSORT 2025",
+    "tieu_chi": [
+     "G4-AUTO-06",
+     "G4-AUTO-07",
+     "G4-HUMAN-06"
+    ],
+    "chung": [
+     "KQ"
+    ],
+    "ai_lam": "Hệ soạn; thống kê viên xác nhận"
+   },
+   {
+    "ma": "NTC-G4-4",
+    "ten": "Dữ liệu thiếu và mô hình đa biến có căn cứ",
+    "noi_dung": "Cơ chế dữ liệu thiếu nêu thật; mô hình đa biến có EPV/EPP/VIF khi áp dụng; người có chuyên môn xác nhận.",
+    "can_cu": "ICH E9(R1) 2019 (biến cố xen giữa, dữ liệu thiếu)",
+    "tieu_chi": [
+     "G4-AUTO-04",
+     "G4-AUTO-05",
+     "G4-HUMAN-04",
+     "G4-HUMAN-05"
+    ],
+    "chung": [
+     "HL"
+    ],
+    "ai_lam": "Hệ soạn; thống kê viên xác nhận"
+   },
+   {
+    "ma": "NTC-G4-5",
+    "ten": "Nhất quán với G3 và tái lập được",
+    "noi_dung": "Thiết kế, N, margin khớp G3 đang PASS; phần mềm + seed cụ thể; mức bảo đảm chữ ký nêu đúng; thống kê viên khác người ký vai khác.",
+    "can_cu": "TOP 2025; ICH E9 1998",
+    "tieu_chi": [
+     "G4-AUTO-00",
+     "G4-AUTO-01",
+     "G4-AUTO-02",
+     "G4-AUTO-03",
+     "G4-AUTO-08",
+     "G4-AUTO-09",
+     "G4-AUTO-12",
+     "G4-AUTO-14",
+     "G4-HUMAN-02",
+     "G4-HUMAN-03"
+    ],
+    "chung": [
+     "TL",
+     "KQ"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   }
+  ],
+  "G5": [
+   {
+    "ma": "NTC-G5-1",
+    "ten": "Chỉ thu dữ liệu thật sau khi đạo đức và SAP đã khoá",
+    "noi_dung": "G2 (IRB) và G4 (SAP) có phê duyệt hợp lệ TRƯỚC khi nạp/làm sạch dữ liệu thật.",
+    "can_cu": "Tuyên bố Helsinki 2024; ICH E9 1998",
+    "tieu_chi": [
+     "G5-AUTO-05",
+     "G5-AUTO-05b"
+    ],
+    "chung": [
+     "DD",
+     "KQ"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G5-2",
+    "ten": "Dữ liệu đạt ALCOA+ — mọi thay đổi có vết",
+    "noi_dung": "Bản thô khử định danh có checksum, chỉ đọc; làm sạch có provenance; nhật ký truy vấn đóng hết; manifest khoá liên kết toàn bộ.",
+    "can_cu": "ICH E6(R3) 2025 (quản trị dữ liệu, ALCOA+)",
+    "tieu_chi": [
+     "G5-AUTO-06",
+     "G5-AUTO-07",
+     "G5-AUTO-08",
+     "G5-AUTO-09"
+    ],
+    "chung": [
+     "TT",
+     "TL"
+    ],
+    "ai_lam": "Hệ (quan-ly-du-lieu)"
+   },
+   {
+    "ma": "NTC-G5-3",
+    "ten": "Công cụ thu thập khớp đề cương đã duyệt",
+    "noi_dung": "Từ điển dữ liệu dựng từ bộ biến riêng, phủ ma trận mục tiêu–biến; khớp phiếu thu thập và hồ sơ đã nộp Hội đồng Đạo đức; mọi cột có trong từ điển.",
+    "can_cu": "SPIRIT 2025; ICH E6(R3) 2025",
+    "tieu_chi": [
+     "G5-AUTO-07b",
+     "G5-AUTO-11",
+     "G5-AUTO-12",
+     "G5-AUTO-13"
+    ],
+    "chung": [
+     "HL",
+     "CL"
+    ],
+    "ai_lam": "Hệ (máy đo đồng bộ)"
+   },
+   {
+    "ma": "NTC-G5-4",
+    "ten": "Bảo vệ người tham gia trong kho dữ liệu",
+    "noi_dung": "Không định danh trực tiếp trong từ điển/dữ liệu; quyền truy cập, sao lưu/khôi phục, thời hạn lưu giữ; bản gỡ băng định tính khử định danh.",
+    "can_cu": "Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH E6(R3) 2025",
+    "tieu_chi": [
+     "G5-AUTO-00",
+     "G5-AUTO-02",
+     "G5-AUTO-04",
+     "G5-AUTO-10"
+    ],
+    "chung": [
+     "TR"
+    ],
+    "ai_lam": "Hệ (máy chặn PII)"
+   },
+   {
+    "ma": "NTC-G5-5",
+    "ten": "Kiểm dữ liệu theo rủi ro rồi mới khoá",
+    "noi_dung": "DMP phủ vòng đời có nội dung thật; kế hoạch kiểm dữ liệu nguồn (SDV/spot-check); người quản trị dữ liệu/PI khoá gắn băm.",
+    "can_cu": "ICH E6(R3) 2025 (quản lý chất lượng dựa trên rủi ro)",
+    "tieu_chi": [
+     "G5-AUTO-01",
+     "G5-AUTO-03",
+     "G5-AUTO-04b",
+     "G5-HUMAN-01"
+    ],
+    "chung": [
+     "CL"
+    ],
+    "ai_lam": "Hệ soạn; gói ký: quản trị dữ liệu/PI"
+   },
+   {
+    "ma": "NTC-G5-6",
+    "ten": "Sai số nhập liệu được đo, không chỉ được tin",
+    "noi_dung": "Nhập kép (hoặc kiểm mẫu) có tỷ lệ sai lệch giữa hai lượt nhập và ngưỡng chấp nhận định trước; vượt ngưỡng ⇒ nhập lại.",
+    "can_cu": "ICH E6(R3) 2025 (kiểm soát chất lượng dữ liệu)",
+    "tieu_chi": [],
+    "chung": [
+     "CL",
+     "HL"
+    ],
+    "ai_lam": "⚪ Hệ phải xây chốt máy (đã có công cụ so hai lượt nhập)"
+   }
+  ],
+  "G6": [
+   {
+    "ma": "NTC-G6-1",
+    "ten": "Chạy đúng SAP đã khoá trên dữ liệu đã khoá",
+    "noi_dung": "SAP đã khoá thật trước khi chạy; mọi script đọc dữ liệu đi qua chốt khoá; họ mô hình phân tích chính và lượt chạy thật khớp SAP §4.",
+    "can_cu": "ICH E9 1998; ICH E9(R1) 2019",
+    "tieu_chi": [
+     "G6-AUTO-01",
+     "G6-AUTO-06",
+     "G6-AUTO-08",
+     "G6-AUTO-09"
+    ],
+    "chung": [
+     "KQ",
+     "TT"
+    ],
+    "ai_lam": "Hệ chạy (phan-tich-thong-ke)"
+   },
+   {
+    "ma": "NTC-G6-2",
+    "ten": "Không bỏ kết cục, không thêm nhóm nhỏ ngoài kế hoạch",
+    "noi_dung": "Mọi kết cục SAP §2 có trong phân tích; nhóm nhỏ ⊆ SAP §7.",
+    "can_cu": "CONSORT 2025; STROBE (báo cáo đầy đủ)",
+    "tieu_chi": [
+     "G6-AUTO-04",
+     "G6-AUTO-05"
+    ],
+    "chung": [
+     "TT",
+     "KQ"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G6-3",
+    "ten": "Tham số phân tích khớp SAP",
+    "noi_dung": "Seed (§10), alpha (§12), tham số riêng của khuôn, trọng số hậu phân tầng khi SAP yêu cầu.",
+    "can_cu": "ICH E9 1998",
+    "tieu_chi": [
+     "G6-AUTO-02",
+     "G6-AUTO-03",
+     "G6-AUTO-07",
+     "G6-AUTO-11"
+    ],
+    "chung": [
+     "KH",
+     "TL"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G6-4",
+    "ten": "Kết quả tái lập được",
+    "noi_dung": "Đủ bộ ba đầu vào; ghi phiên bản môi trường; thống kê viên xác nhận gắn dấu vân tay script.",
+    "can_cu": "TOP 2025",
+    "tieu_chi": [
+     "G6-AUTO-00",
+     "G6-AUTO-10",
+     "G6-HUMAN-01"
+    ],
+    "chung": [
+     "TL",
+     "CL"
+    ],
+    "ai_lam": "Hệ; gói ký: thống kê viên"
+   },
+   {
+    "ma": "NTC-G6-5",
+    "ten": "Diễn giải không nói quá",
+    "noi_dung": "Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng.",
+    "can_cu": "Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải)",
+    "tieu_chi": [],
+    "chung": [
+     "TT",
+     "KQ"
+    ],
+    "ai_lam": "⚪ Hệ phải xây chốt máy (dien-giai-ket-qua)"
+   }
+  ],
+  "G7": [
+   {
+    "ma": "NTC-G7-1",
+    "ten": "Chỉ viết điều đã có bằng chứng ở cổng trước",
+    "noi_dung": "Số liệu lấy từ đầu ra G6 sau khoá, N khớp; không khẳng định việc chưa có bằng chứng; thiết kế G1/G2 không lệch; đủ tiền đề G0/G2/G3/G4.",
+    "can_cu": "ICMJE 1/2026; Singapore Statement 2010",
+    "tieu_chi": [
+     "G7-AUTO-01",
+     "G7-AUTO-01b",
+     "G7-AUTO-02",
+     "G7-AUTO-03",
+     "G7-AUTO-06"
+    ],
+    "chung": [
+     "TT"
+    ],
+    "ai_lam": "Hệ (viet-ban-thao, máy chặn)"
+   },
+   {
+    "ma": "NTC-G7-2",
+    "ten": "Báo cáo đúng chuẩn của thiết kế",
+    "noi_dung": "Cấu trúc IMRAD; đủ mọi phân tích độ nhạy SAP đã cam kết; mục nào của chuẩn báo cáo cũng có nội dung (K18).",
+    "can_cu": "EQUATOR: CONSORT 2025 / STROBE / STARD 2015 / TRIPOD+AI / PRISMA 2020",
+    "tieu_chi": [
+     "G7-AUTO-04",
+     "G7-AUTO-08"
+    ],
+    "chung": [
+     "TT",
+     "TL"
+    ],
+    "ai_lam": "Hệ (viet-ban-thao)"
+   },
+   {
+    "ma": "NTC-G7-3",
+    "ten": "Trích dẫn đã kiểm chứng",
+    "noi_dung": "Mọi PMID/DOI có thật, đúng nội dung, chưa bị rút (A12).",
+    "can_cu": "ICMJE 1/2026; COPE",
+    "tieu_chi": [
+     "G7-AUTO-07"
+    ],
+    "chung": [
+     "TT"
+    ],
+    "ai_lam": "Hệ (kiem-chung-trich-dan)"
+   },
+   {
+    "ma": "NTC-G7-4",
+    "ten": "Văn bản sạch và tác giả đọc lại toàn văn",
+    "noi_dung": "Không ô trống/ô mẫu, đúng kiểu số và thập phân; guardrail sạch; tác giả đọc lại đúng bản hiện tại, có vai trò và thời điểm chốt.",
+    "can_cu": "ICMJE 1/2026 (trách nhiệm tác giả)",
+    "tieu_chi": [
+     "G7-AUTO-00",
+     "G7-AUTO-05",
+     "G7-AUTO-09",
+     "G7-HUMAN-04",
+     "G7-HUMAN-05"
+    ],
+    "chung": [
+     "CL",
+     "TT"
+    ],
+    "ai_lam": "Hệ kiểm; tác giả đọc lại"
+   },
+   {
+    "ma": "NTC-G7-5",
+    "ten": "Khai báo và lựa chọn công bố minh bạch",
+    "noi_dung": "Tiêu đề, danh sách tác giả chốt; đủ khai báo ICMJE; tạp chí đích đã chọn.",
+    "can_cu": "ICMJE 1/2026",
+    "tieu_chi": [
+     "G7-HUMAN-01",
+     "G7-HUMAN-02",
+     "G7-HUMAN-03"
+    ],
+    "chung": [
+     "TT"
+    ],
+    "ai_lam": "Hệ soạn (nop-bai-phan-hoi); bác sĩ chốt"
+   },
+   {
+    "ma": "NTC-G7-6",
+    "ten": "Không «spin» ở tóm tắt và kết luận",
+    "noi_dung": "Tóm tắt và kết luận phản ánh đúng kết cục chính và độ chắc chắn; không nhấn kết cục phụ/nhóm nhỏ thay kết cục chính không có ý nghĩa.",
+    "can_cu": "CONSORT 2025 (tóm tắt); khuyến cáo chống spin (Boutron)",
+    "tieu_chi": [],
+    "chung": [
+     "TT",
+     "KQ"
+    ],
+    "ai_lam": "⚪ Hệ phải xây chốt máy"
+   }
+  ],
+  "G8": [
+   {
+    "ma": "NTC-G8-1",
+    "ten": "Phản biện thật và độc lập",
+    "noi_dung": "Có bản nhận xét của người phản biện thật (máy không sinh thay); người ký G8 khác người ký cổng khác; phản biện khai COI, độc lập, việc dùng AI.",
+    "can_cu": "COPE — hướng dẫn đạo đức cho người phản biện; ICMJE 1/2026",
+    "tieu_chi": [
+     "G8-HUMAN-01",
+     "G8-HUMAN-04",
+     "G8-HUMAN-05"
+    ],
+    "chung": [
+     "KQ"
+    ],
+    "ai_lam": "Gói ký: phản biện độc lập"
+   },
+   {
+    "ma": "NTC-G8-2",
+    "ten": "Chữ ký gắn đúng nội dung",
+    "noi_dung": "Chữ ký G8 ràng buộc đúng bản thảo và đúng bản nhận xét hiện tại; sổ cái đúng vai; mức bảo đảm khoá ký nêu đúng.",
+    "can_cu": "ICH E6(R3) 2025 (hồ sơ điện tử, truy vết)",
+    "tieu_chi": [
+     "G8-AUTO-12",
+     "G8-AUTO-12b",
+     "G8-HUMAN-02",
+     "G8-HUMAN-03"
+    ],
+    "chung": [
+     "TT"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G8-3",
+    "ten": "Chống báo cáo chọn lọc kết cục",
+    "noi_dung": "Kết cục chính trong bản thảo khớp kết cục định trước ở SAP; đăng ký đúng ICMJE; trích dẫn đạt A12; thiết kế G1/G2 không lệch.",
+    "can_cu": "ICMJE 1/2026; CONSORT 2025",
+    "tieu_chi": [
+     "G8-AUTO-03",
+     "G8-AUTO-05",
+     "G8-AUTO-07",
+     "G8-AUTO-11"
+    ],
+    "chung": [
+     "TT",
+     "KQ"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G8-4",
+    "ten": "Chỉ nộp khi đạt chuẩn và phản biện cho phép",
+    "noi_dung": "Có gói A9 và bản thảo G7 đã PASS; checklist chuẩn báo cáo đạt ngưỡng; kết luận phản biện cho phép nộp.",
+    "can_cu": "EQUATOR; ICMJE 1/2026",
+    "tieu_chi": [
+     "G8-AUTO-01",
+     "G8-AUTO-02",
+     "G8-AUTO-10",
+     "G8-AUTO-13",
+     "G8-HUMAN-06"
+    ],
+    "chung": [
+     "CL"
+    ],
+    "ai_lam": "Hệ kiểm; phản biện kết luận"
+   },
+   {
+    "ma": "NTC-G8-5",
+    "ten": "Khai báo nộp bài đầy đủ",
+    "noi_dung": "Khai AI theo ICMJE Mục V; tuyên bố chia sẻ dữ liệu; cover letter đủ nội dung; không vệt công cụ nội bộ; guardrail sạch.",
+    "can_cu": "ICMJE 1/2026",
+    "tieu_chi": [
+     "G8-AUTO-00",
+     "G8-AUTO-04",
+     "G8-AUTO-06",
+     "G8-AUTO-08",
+     "G8-AUTO-09"
+    ],
+    "chung": [
+     "TT"
+    ],
+    "ai_lam": "Hệ (nop-bai-phan-hoi)"
+   }
+  ],
+  "G9": [
+   {
+    "ma": "NTC-G9-1",
+    "ten": "Quyền tác giả đúng đóng góp",
+    "noi_dung": "Mỗi tác giả đủ 4 tiêu chí ICMJE, CRediT, đọc bản cuối; thứ tự tác giả, acknowledgements, guarantor chốt.",
+    "can_cu": "ICMJE 1/2026; CRediT",
+    "tieu_chi": [
+     "G9-HUMAN-01",
+     "G9-HUMAN-02"
+    ],
+    "chung": [
+     "TT"
+    ],
+    "ai_lam": "Gói ký: từng tác giả"
+   },
+   {
+    "ma": "NTC-G9-2",
+    "ten": "Độc lập với nhà tài trợ, minh bạch xung đột lợi ích",
+    "noi_dung": "COI, tài trợ, vai trò nhà tài trợ đầy đủ; tác giả được truy cập dữ liệu và độc lập phân tích/công bố.",
+    "can_cu": "ICMJE 1/2026",
+    "tieu_chi": [
+     "G9-HUMAN-03",
+     "G9-HUMAN-05A"
+    ],
+    "chung": [
+     "KQ",
+     "TT"
+    ],
+    "ai_lam": "Gói ký: tác giả + PI"
+   },
+   {
+    "ma": "NTC-G9-3",
+    "ten": "Không lộ người tham gia, khai AI trung thực",
+    "noi_dung": "Khai AI đúng công cụ/mục đích, con người chịu trách nhiệm, không tải dữ liệu nhạy cảm; đạo đức/đồng thuận/đăng ký cuối; hồ sơ chỉ dùng mã tham chiếu.",
+    "can_cu": "ICMJE 1/2026; Luật 91/2025/QH15",
+    "tieu_chi": [
+     "G9-AUTO-06",
+     "G9-HUMAN-04",
+     "G9-HUMAN-08"
+    ],
+    "chung": [
+     "TR",
+     "TT"
+    ],
+    "ai_lam": "Hệ soạn; PI xác nhận"
+   },
+   {
+    "ma": "NTC-G9-4",
+    "ten": "Nguyên gốc và kênh công bố chính danh",
+    "noi_dung": "Không nộp song song, rà trùng lặp/preprint; tạp chí đích kiểm từ nguồn chính thức (tránh tạp chí săn mồi); trích dẫn kiểm rút bài còn hạn 30 ngày.",
+    "can_cu": "COPE; ICMJE 1/2026",
+    "tieu_chi": [
+     "G9-AUTO-04",
+     "G9-HUMAN-06",
+     "G9-HUMAN-07"
+    ],
+    "chung": [
+     "TT"
+    ],
+    "ai_lam": "Hệ kiểm; PI xác nhận"
+   },
+   {
+    "ma": "NTC-G9-5",
+    "ten": "Gói ký toàn vẹn",
+    "noi_dung": "Đúng schema; G2/G4/G5/G8 còn khoá; manifest SHA-256; tuyên bố dữ liệu cuối; PI ký đúng checkpoint, khác người ký cổng khác; xác nhận thể chế; tờ Hard Gate khớp hồ sơ điện tử.",
+    "can_cu": "ICH E6(R3) 2025; ICMJE 1/2026",
+    "tieu_chi": [
+     "G9-AUTO-01",
+     "G9-AUTO-02",
+     "G9-AUTO-03",
+     "G9-AUTO-05",
+     "G9-AUTO-07",
+     "G9-AUTO-08",
+     "G9-HUMAN-05",
+     "G9-HUMAN-09",
+     "G9-HUMAN-10",
+     "G9-HUMAN-11"
+    ],
+    "chung": [
+     "CL",
+     "TT"
+    ],
+    "ai_lam": "Hệ (máy chặn); gói ký: PI + thể chế"
+   }
+  ],
+  "G10": [
+   {
+    "ma": "NTC-G10-1",
+    "ten": "Chỉ phát hành khi mọi cổng trước vẫn đạt",
+    "noi_dung": "Cổng tiền đề theo mục đích đạt khi CHẤM SỐNG; cổng cứng còn khoá; chuỗi checkpoint tươi, không downstream cũ/mồ côi.",
+    "can_cu": "Nguyên tắc tổng nghiên cứu (bác sĩ 30/11/2026); ICH E6(R3) 2025",
+    "tieu_chi": [
+     "G10-AUTO-02",
+     "G10-AUTO-02B",
+     "G10-AUTO-03",
+     "G10-AUTO-04"
+    ],
+    "chung": [
+     "CL"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G10-2",
+    "ten": "Nhất quán xuyên cổng",
+    "noi_dung": "Đề cương, SAP, đăng ký, kết quả, đạo đức, checklist nhất quán; thông số then chốt (N · α · power · thiết kế · kết cục chính · giả thuyết) khớp; StudySpec tính lại không mâu thuẫn.",
+    "can_cu": "SPIRIT 2025 + CONSORT 2025 (khớp đề cương–báo cáo); TOP 2025",
+    "tieu_chi": [
+     "G10-AUTO-06",
+     "G10-AUTO-11",
+     "G10-HUMAN-02"
+    ],
+    "chung": [
+     "TT",
+     "HL"
+    ],
+    "ai_lam": "Hệ (nhat_quan_xuyen_cong)"
+   },
+   {
+    "ma": "NTC-G10-3",
+    "ten": "Mọi trích dẫn có toàn văn và còn hiệu lực",
+    "noi_dung": "A12 phủ toàn bộ trích dẫn của gói cuối; bài không lấy được toàn văn bị loại khỏi văn bản; kiểm rút bài còn hạn 30 ngày.",
+    "can_cu": "ICMJE 1/2026; COPE",
+    "tieu_chi": [
+     "G10-AUTO-05",
+     "G10-AUTO-12"
+    ],
+    "chung": [
+     "TT",
+     "KH"
+    ],
+    "ai_lam": "Hệ (kiem-chung-trich-dan)"
+   },
+   {
+    "ma": "NTC-G10-4",
+    "ten": "Lưu trữ an toàn, tái sử dụng được",
+    "noi_dung": "Rà nguy cơ tái định danh, quyền truy cập, quyền phát hành; lưu trữ, retention, môi trường phần mềm, từ điển dữ liệu, audit trail; không lưu liên lạc cá nhân.",
+    "can_cu": "Nguyên tắc FAIR (2016); Luật 91/2025/QH15; ICH E6(R3) 2025",
+    "tieu_chi": [
+     "G10-AUTO-08",
+     "G10-HUMAN-03",
+     "G10-HUMAN-04"
+    ],
+    "chung": [
+     "TR",
+     "TL"
+    ],
+    "ai_lam": "Hệ soạn; PI xác nhận"
+   },
+   {
+    "ma": "NTC-G10-5",
+    "ten": "Gói khoá toàn vẹn, không tự xưng",
+    "noi_dung": "Đúng schema; gói đủ tệp, đường dẫn an toàn, không placeholder; manifest SHA-256 còn nguyên; không tự tuyên bố đã nộp/được chấp nhận; PI khoá đúng checkpoint.",
+    "can_cu": "TOP 2025; ICMJE 1/2026",
+    "tieu_chi": [
+     "G10-AUTO-01",
+     "G10-AUTO-07",
+     "G10-AUTO-09",
+     "G10-AUTO-10",
+     "G10-HUMAN-01",
+     "G10-HUMAN-05"
+    ],
+    "chung": [
+     "CL",
+     "TT"
+    ],
+    "ai_lam": "Gói ký: PI khoá"
+   }
+  ]
+ },
+ "duyet": {
+  "ngay": "2026-11-30",
+  "nguoi": "bac_si",
+  "pham_vi": "58 nguyên tắc riêng G0–G10 duyệt NGUYÊN VĂN như dự thảo; nguyên tắc xuyên cổng NTC-XN lấy từ chính lời duyệt",
+  "loi_bac_si": "Duyệt nguyên tắc các cổng,một số cổng vấn đề cần tôi xác nhận hãy đảm bảo tất cả đã được hoàn thiện tốt nhất,sự trung thực tuyệt đối và việc xác nhận chỉ là bước giúp vấn đề được thông qua"
+ },
+ "nguyen_tac_xuyen_cong": [
+  {
+   "ma": "NTC-XN",
+   "ten": "Xác nhận chỉ là bước thông qua",
+   "noi_dung": "Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ.",
+   "can_cu": "Lời duyệt của bác sĩ 30/11/2026 (nguyên văn ở khoá duyet.loi_bac_si); ICH E6(R3) 2025 (bên được giao việc chịu trách nhiệm phần việc của mình, PI giám sát); Singapore Statement 2010 (trung thực)",
+   "do_bang": "python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong GN",
+   "chung": [
+    "TT",
+    "CL",
+    "KQ"
+   ],
+   "ai_lam": "Hệ hoàn thiện và tự kiểm tới đạt; người có thẩm quyền chỉ thông qua"
+  }
+ ]
+}

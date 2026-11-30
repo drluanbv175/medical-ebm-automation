@@ -18,6 +18,25 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G2
 Hồ sơ Hội đồng Đạo đức (A3), phiếu đồng thuận, đăng ký nghiên cứu (WHO TRDS), DMP bản cho Hội đồng, kế hoạch an toàn (RCT) — TRƯỚC khi chạm dữ liệu thật.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G2 — Đạo đức & đăng ký (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G2`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G2-1 | Quyền lợi người tham gia trước lợi ích khoa học | Phiếu đồng thuận đủ mục theo thiết kế, dễ hiểu, bản Việt–Anh tương ứng; kế hoạch an toàn tương xứng nguy cơ. | Tuyên bố Helsinki 2024; CIOMS 2016; Thông tư 43/2024/TT-BYT | G2-AUTO-03, G2-AUTO-03b, G2-AUTO-07 | Đạo đức, Tôn trọng đối tượng | Hệ soạn hồ sơ (dao-duc-dang-ky, an-toan-nghien-cuu) |
+| NTC-G2-2 | Không đụng tới người tham gia khi chưa có phê duyệt thật | Quyết định Hội đồng Đạo đức có số, ngày, hiệu lực, phạm vi, phiên bản; máy không tự gán số phê duyệt, không tự xưng đã duyệt. | Tuyên bố Helsinki 2024; ICH E6(R3) 2025; Thông tư 43/2024/TT-BYT | G2-AUTO-01, G2-AUTO-09, G2-HUMAN-01, G2-HUMAN-02 | Đạo đức, Trung thực – minh bạch | Gói ký: Hội đồng Đạo đức (IRB) |
+| NTC-G2-3 | Đăng ký công khai trước người tham gia đầu tiên | Nghiên cứu tiến cứu/tổng quan gộp đăng ký trước; WHO TRDS đủ 24 mục với nội dung thật; quyết định đăng ký của PI khớp nghĩa vụ. | WHO TRDS v1.3.1; ICMJE 1/2026; Tuyên bố Helsinki 2024 | G2-AUTO-04, G2-AUTO-08, G2-AUTO-08b, G2-AUTO-11 | Trung thực – minh bạch, Đạo đức | Hệ soạn bản đăng ký; PI nộp |
+| NTC-G2-4 | Bảo vệ dữ liệu cá nhân từ khâu thiết kế | Kế hoạch quản trị dữ liệu (DMP), khử định danh, quyền truy cập đủ cho phương pháp đã chọn. | Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH E6(R3) Annex 2; CIOMS hướng dẫn 12 | G2-AUTO-02b | Tôn trọng đối tượng, Đạo đức | Hệ (quan-ly-du-lieu, dao-duc-dang-ky) |
+| NTC-G2-5 | Hồ sơ khớp đúng thiết kế và phiên bản hiện hành | G1 đã được xác nhận; hồ sơ sinh từ đúng thiết kế G1 hiện hành; không placeholder trọng yếu; phiên bản đề cương/ICF do PI khai. | ICH E6(R3) 2025 (kiểm soát tài liệu) | G2-AUTO-02, G2-AUTO-05, G2-AUTO-06, G2-AUTO-06b, G2-AUTO-10 | Kiểm soát chất lượng liên tục, Trung thực – minh bạch | Hệ (máy chặn) |
+| NTC-G2-6 | Bảo vệ bổ sung cho nhóm dễ tổn thương | Khi quần thể có người cao tuổi suy giảm nhận thức, người bệnh nặng, người phụ thuộc… phải nêu biện pháp bảo vệ bổ sung và người đại diện hợp pháp. | CIOMS 2016 hướng dẫn 15; Tuyên bố Helsinki 2024 (nhóm dễ tổn thương) | ⚪ chưa có | Đạo đức, Tôn trọng đối tượng | ⚪ Hệ phải xây chốt máy |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G2` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G1 chấm sống PASS (G2-AUTO-02 — chấm sống G1; G0 được G1 đòi trước).
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
