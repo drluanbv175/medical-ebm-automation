@@ -8,6 +8,34 @@
 
 ---
 
+## 0. MƯỜI NGUYÊN TẮC GIẢI QUYẾT VẤN ĐỀ (bác sĩ 30/11/2026 — nghiên cứu VÀ cập nhật chứng cứ)
+
+Nguyên văn: «Khi giải quyết bất kỳ vấn đề nào trong nghiên cứu y khoa (sai thiết kế, sai cỡ mẫu, thiên lệch, xung đột lợi
+ích, dữ liệu bất thường, kết quả không phù hợp...), nên tuân thủ các nguyên tắc: Dựa trên bằng chứng (Evidence-Based); Đặt
+quyền lợi người tham gia lên hàng đầu; Minh bạch và trung thực; Tìm nguyên nhân gốc (Root Cause Analysis); Hiệu chỉnh và
+phòng ngừa tái diễn; Đánh giá lại sau khi sửa; Kiểm soát thay đổi; Tính khách quan; Tuân thủ chuẩn quốc tế; Cải tiến liên
+tục.» Cùng lời dặn: «Khi phát hiện một vấn đề không đúng trong quy trình thực hiện nghiên cứu thì hệ thống phải quay lại
+bước đó để sửa, kiểm tra lại, sau khi đạt chuẩn thì "khóa" bước đó và mới cho phép chuyển sang bước tiếp theo.» Bác sĩ áp
+CẢ cho dây chuyền cập nhật chứng cứ. Khối guardrail mục 8 trong mọi agent trỏ về bảng này.
+
+| # | Nguyên tắc | Làm gì cụ thể | Công cụ / chốt |
+|---|---|---|---|
+| 1 | Dựa trên bằng chứng | Mọi quyết định sửa có nguồn (PMID/DOI/chuẩn có phiên bản) hoặc số đo; không sửa theo trí nhớ | `check_citation_retraction.py`, `kiem_chung_cu_vuot_qua.py`, `kiem_so_lieu_toan_van.py` |
+| 2 | Quyền lợi người tham gia/người bệnh trước hết | Vấn đề chạm an toàn, đồng thuận, PII ⇒ xử lý TRƯỚC mọi việc khác; chứng cứ: lỗi an toàn thuốc chặn xuất | agent `an-toan-nghien-cuu`, `dao-duc-dang-ky` (G2), `kiem_bi_mat_truoc_commit.py`; `xuat_goi_cap_nhat.py` mã 3 |
+| 3 | Minh bạch, trung thực | Nêu lỗi đúng như đo được, kể cả lỗi của chính hệ; không làm đẹp số, không giấu kết quả bất lợi; «không đo được» ghi là ⚪ | báo cáo §0.10 · nhật ký sự cố |
+| 4 | Tìm nguyên nhân gốc | Hỏi «khâu nào SINH ra lỗi» — sửa tại nguồn khâu đó (`gate_params`, bộ biến G3, SAP G4, bộ sinh, dashboard), không vá văn bản ở khâu sau | `buoc_dang_mo.py --study <mã>` (khâu đang mở) · `nhat_quan_xuyen_cong.py` |
+| 5 | Hiệu chỉnh + phòng ngừa tái diễn | Sửa xong thì thêm chốt bắt đúng lỗi đó; lỗi lặp sửa ở bộ sinh | `tools/chot_hoi_quy_bai_hoc.py` (mỗi mục = một lỗi có thật) |
+| 6 | Đánh giá lại sau khi sửa | Chạy lại chốt của khâu vừa sửa và các khâu sau; chốt mới phải qua kiểm đột biến (đỏ đúng chỗ → phục hồi xanh) | `gN_quality_gate.py`, `study_readiness.py`, cổng `verify_dashboard.py` |
+| 7 | Kiểm soát thay đổi | Sửa qua công cụ của khâu; đạt chuẩn thì KHOÁ (vân tay/chữ ký vai) rồi mới sinh lại khâu sau; mọi thay đổi có vết; không sửa tay sổ cái | `approve_gate.py` (niêm phong), commit + PR, `so_doc_de_cuong.py` (sửa ⇒ đọc lại) |
+| 8 | Khách quan | Đo bằng công cụ, không đoán; tách người làm với người chấm (hội đồng/giám khảo độc lập khi bác sĩ triệu tập) | `tham-dinh-dau-ra`, `giam-khao-cong`, `hoi_dong_cong.py` |
+| 9 | Chuẩn quốc tế | Dùng ĐÚNG phiên bản hiện hành (ICH E6(R3), SPIRIT 2025, CONSORT 2025, STROBE, PRISMA 2020, GRADE, COSMIN, ICMJE…); chuẩn mới hơn cutoff phải tra | bộ chấm từng cổng · lệnh `/kiem-chuan-bao-cao` |
+| 10 | Cải tiến liên tục | Mỗi sự cố một tệp nhật ký; bài học thành luật/chốt; việc chưa ai chạy tự hiện | `audit/nhat-ky/`, `muc_luc_nhat_ky.py`, `tu_de_xuat_viec.py` |
+
+Thứ tự khi gặp vấn đề: (2) an toàn trước → (4) tìm khâu gốc → sửa tại nguồn → (6) chạy lại chốt → (7) khoá → sinh lại
+khâu sau → (5)(10) thêm chốt + ghi nhật ký → (3) báo đúng như đo.
+
+---
+
 ## 1. NGUYÊN LÝ VÒNG TỰ SỬA
 
 ```

@@ -253,8 +253,22 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 29/11/2026: cong-cu-do-luong — bảng truy xuất phải đủ nội dung có nguồn trước khi khoá G1 (kiểm máy G1-T4).
 # 29/11/2026: dieu-phoi-nghien-cuu — máy ép thứ tự khi ký (approve_gate từ chối khi khâu trước chưa khoá).
 # 29/11/2026: dao-duc-dang-ky — cam kết công bố (Helsinki 2024 §36) và luật nhóm nhỏ nằm trong chính đề cương nộp.
+# 30/11/2026: đồng bộ bản sao _TU-CHINH-SUA-PROTOCOL.md, an-toan-nghien-cuu.md, bien-so-nghien-cuu.md, binh-duyet.md,
+# cap-nhat-guideline.md, cau-hoi-nghien-cuu.md, cham-soc-giam-nhe.md, chan-doan-xac-suat.md, co-mau-nghien-cuu.md,
+# cong-cu-do-luong.md, dao-duc-dang-ky.md, dau-man-tinh.md, dien-giai-can-lam-sang.md, dien-giai-ket-qua.md,
+# dieu-phoi-g0.md, dieu-phoi-g1.md, dieu-phoi-g10.md, dieu-phoi-g2.md, dieu-phoi-g3.md, dieu-phoi-g4.md,
+# dieu-phoi-g5.md, dieu-phoi-g6.md, dieu-phoi-g7.md, dieu-phoi-g8.md, dieu-phoi-g9.md, dieu-phoi-lam-sang.md,
+# dieu-phoi-nghien-cuu.md, du-phong-tam-soat.md, giam-khao-cong.md, hieu-dinh-song-ngu.md, huong-dan-lam-sang.md,
+# ke-don-an-toan.md, ke-hoach-trien-khai.md, ket-qua-hoc-tap.md, khai-thac-benh-su-kham.md, khoang-trong-nghien-cuu.md,
+# kiem-chung-trich-dan.md, kinh-te-y-te.md, loi-dan-tuan-thu.md, meta-phan-tich.md, mo-hinh-tien-luong.md,
+# nghien-cuu-dinh-tinh.md, nop-bai-phan-hoi.md, phan-bien-tranh-bien.md, phan-tich-thong-ke.md, pico-lam-sang.md,
+# quan-ly-du-lieu.md, quan-ly-khang-dong.md, quyet-dinh-chung.md, sang-loc-co-do.md, so-cai-ghi-nho.md,
+# tham-dinh-dau-ra.md, tham-dinh-do-chinh-xac-chan-doan.md, tham-dinh-grade-nnt.md, tham-dinh-phe-binh.md,
+# thang-diem-nguy-co.md, theo-doi-benh-man.md, thiet-ke-nghien-cuu.md, thu-thu-tai-lieu.md, tong-quan-y-van.md,
+# tra-cuu-chung-cu.md, tram-cam-lo-au.md, trich-xuat-y-van.md, trong-tai-tranh-bien.md, viet-ban-thao.md với nguồn gốc
+# (tools/dong_bo_agent_y_khoa.py).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "23c87b841510fc9d2e81feb6f448c13154c3063cffc6ecd00d9b1af88c3e6284"
+    "2c2731e344da5460816d59d2ffc0038413c3a4376e8885fa68722caefe13e08f"
 )
 
 MINIMUM_AGENT_COUNT = 64
