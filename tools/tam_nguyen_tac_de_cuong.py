@@ -704,6 +704,8 @@ ANH_XA_CONG: Dict[str, Tuple[str, str, str]] = {
     "G5-AUTO-11": ("bienso", "hop_le_tin_cay", "từ điển nhập liệu ↔ đề cương ↔ phiếu đồng bộ"),
     "G5-AUTO-12": ("bienso", "tai_lap", "từ điển dựng từ bộ biến riêng, phủ ma trận mục tiêu–biến"),
     "G5-AUTO-13": ("congcu", "trung_thuc", "phiếu trình Hội đồng Đạo đức khớp câu hỏi dùng để nhập liệu"),
+    "G5-AUTO-14": ("quantri_dulieu", "kiem_soat_cl",
+                   "sai số nhập liệu được ĐO so với ngưỡng khai trước (nhập kép/kiểm mẫu)"),
 }
 _CONG_MUC = {"PASS": XANH, "BLOCK": DO, "BLOCKED": DO, "FAIL": DO}
 
