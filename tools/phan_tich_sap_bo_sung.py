@@ -34,7 +34,8 @@ Loại (cấu hình bắt buộc / tuỳ chọn — `LOAI`):
                        phân vị, gộp mức thưa của yếu tố; R chỉ khớp mô hình).
     ppo                kiểm định Brant ⇒ biến vi phạm (p < α) có hệ số riêng từng ngưỡng; KTC bootstrap theo cụm.
     hon_hop            hệ số chặn ngẫu nhiên theo cụm (ordinal::clmm); số cụm dưới ngưỡng SAP ⇒ ghi là phân tích chính.
-    firth              quy tắc EPV/tách biệt: hợp lý cực đại hoặc Firth (logistf, KTC hợp lý có phạt).
+    firth              quy tắc EPV/tách biệt: hợp lý cực đại (sandwich theo cụm) hoặc Firth (logistf, KTC bootstrap
+                       theo cụm; KTC hợp lý có phạt hồ sơ chỉ để tham chiếu — 30/11/2026).
     trong_so           che_do kich_hoat · thiet_ke · gioi_han_bo_ve — dùng nguyên hàm của g6_trong_so_survey.
     trung_gian         mô phỏng quasi-Bayes (Imai 2010) + độ nhạy hệ số M → Y.
 
@@ -102,7 +103,7 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
                                                    "bien_thua")),
     "hon_hop": (("outcome", "x", "covariates", "cum"), ("x_don_vi", "phan_loai", "nguong_cum", "bien_thua")),
     "firth": (("outcome", "x", "covariates", "cum", "muc_bien_co_epv"),
-              ("x_don_vi", "phan_loai", "nguong_epv", "bien_thua")),
+              ("x_don_vi", "phan_loai", "nguong_epv", "bien_thua", "so_lap", "hat_giong", "nguong_cum")),
     "trong_so": (("che_do", "outcome", "nguong_hai_long", "nguong_lech", "n_toi_thieu", "bien_ngay", "bien_khung",
                   "cum", "tep_n_tang"),
                  ("x", "x_don_vi", "covariates", "phan_loai", "tep_bo_ve", "alpha", "bien_thua")),
@@ -208,6 +209,10 @@ def kiem_cau_hinh(loai: Any, ch: Any) -> List[str]:
     for k in ("n_toi_thieu", "nguong_cum", "so_lap", "hat_giong", "so_mo_phong", "so_nhom", "nguong_gop"):
         if k in ch and (isinstance(ch[k], bool) or not isinstance(ch[k], int) or ch[k] < 1):
             loi.append(f"cau_hinh.{k}: cần số nguyên dương")
+    sl = ch.get("so_lap")
+    if loai == "firth" and isinstance(sl, int) and not isinstance(sl, bool) and 1 <= sl < 200:
+        # cùng sàn với firth_bootstrap_cum của engine: KTC bách phân vị 2,5 %/97,5 % cần đủ lần lặp ở hai đuôi
+        loi.append(f"cau_hinh.so_lap: {sl} — KTC bootstrap bách phân vị 95 % cần ít nhất 200 lần lặp")
     for k in ("tep_khung", "tep_so", "tep_n_tang", "tep_bo_ve", "tep_a", "tep_b"):
         if k in ch:
             loi += _kiem_tep(ch[k], f"cau_hinh.{k}")
@@ -1323,6 +1328,11 @@ def chuan_bi_r(loai: str, ch: Dict[str, Any], df: Any) -> Tuple[Dict[str, Any], 
         ch.setdefault("nguong_cum", 15)
     if loai == "firth":
         ch.setdefault("nguong_epv", 10)
+        # 30/11/2026: nhánh Firth báo KTC bootstrap theo cụm (KTC hồ sơ bỏ qua cụm) — mặc định như ppo
+        ch.setdefault("so_lap", 1000)
+        ch.setdefault("hat_giong", 1)
+        # 30/11/2026: số cụm dưới ngưỡng ⇒ kết quả Firth chỉ là THĂM DÒ (cùng ngưỡng mặc định với hon_hop, SAP §4)
+        ch.setdefault("nguong_cum", 15)
     if loai == "trung_gian":
         ch.setdefault("so_mo_phong", 1000)
         ch.setdefault("hat_giong", 1)

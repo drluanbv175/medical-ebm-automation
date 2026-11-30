@@ -2029,9 +2029,10 @@ def _bang_sau(van_ban: str, moc: str) -> str:
 def _truc_de_cuong_nop(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -> Optional[Dict[str, Any]]:
     """Đề cương nộp ↔ quyết định đã chốt: (DC-01) bìa ghi phiên bản = protocol_version G1/G2; (DC-02) phiên bản kế hoạch
     phân tích được đề cương trích = phiên bản ở tiêu đề SAP; (DC-03) phiên bản phiếu thông tin/đồng ý ở phụ lục = G2
-    icf_version; (DC-04) «Thời gian thực hiện» = G1 study_period; (DC-05) khoản chi bảng kinh phí = G1 budget.
-    Thiếu/lệch
-    phiên bản, thời gian ⇒ LỆCH MỀM; khoản chi khác ⇒ CẦN XEM. Chưa có đề cương nộp ⇒ CHƯA ĐỦ ĐỂ SO."""
+    icf_version; (DC-04) «Thời gian thực hiện» = G1 study_period; (DC-05) khoản chi bảng kinh phí = G1 budget; (DC-06)
+    SAP khai Firth + KTC bootstrap theo cụm thì đề cương không còn ghi Firth với KTC hợp lý phạt. Thiếu/lệch
+    phiên bản, thời gian, cách tính KTC Firth ⇒ LỆCH MỀM; khoản chi khác ⇒ CẦN XEM. Chưa có đề cương nộp ⇒ CHƯA ĐỦ ĐỂ
+    SO."""
     dc = unicodedata.normalize("NFC", _doc_text(out_dir / f"DE_CUONG_NOP_HOI_DONG_{study}.md"))
     ten = "Đề cương nộp ↔ phiên bản · SAP · phiếu đồng ý · thời gian · kinh phí đã chốt"
     if not dc.strip():
@@ -2101,6 +2102,16 @@ def _truc_de_cuong_nop(out_dir: Path, study: str, meta: Dict[str, Any], sap_text
             if lech:
                 muc.append(MUC_CAN_XEM)
                 ghi.append(f"{len(lech)} khoản chi chỉ có ở một bên (đề cương ↔ G1 budget): " + "; ".join(lech[:3]))
+    # DC-06 (30/11/2026, C1a): SAP §5 khai Firth + KTC bootstrap theo cụm mà đề cương nộp còn ghi Firth với KTC hợp lý
+    # phạt (coi người bệnh độc lập) ⇒ Hội đồng duyệt một cách tính, G6 chạy cách khác.
+    if (_nd_sap(sap_text).get("bien_co_hiem") or {}).get("phuong_phap") == "firth_bootstrap_cum":
+        trai = HD.dong_firth_ktc_phat(dc)
+        nguon.append({"cong": "G4", "noi": "SAP §5 biến cố hiếm / đề cương nộp", "gia_tri":
+                      "Firth + KTC bootstrap theo cụm" + (f" / dòng {trai[0]} ghi KTC hợp lý phạt" if trai else "")})
+        if trai:
+            muc.append(MUC_LECH_MEM)
+            ghi.append(f"đề cương nộp (dòng {', '.join(map(str, trai[:5]))}) ghi KTC hợp lý phạt cho mô hình Firth, "
+                       "SAP §5 khai KTC bootstrap theo cụm — sửa đề cương theo SAP")
     m_cao = _muc_cao_nhat(muc)
     return _ket("de_cuong_nop", ten, nguon, m_cao,
                 "; ".join(ghi) if ghi else "phiên bản, kế hoạch phân tích, phiếu đồng ý, thời gian, kinh phí khớp")

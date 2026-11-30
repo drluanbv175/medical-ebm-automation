@@ -1015,6 +1015,79 @@ def trang_thai_so(out_dir: Path, study: str, tep: Path) -> Dict[str, Any]:
             "khong_doc_duoc": theo["khong_doc_duoc"]}
 
 
+# ── Đánh số lại TLTK (30/11/2026) ───────────────────────────────────────────────────────────────────────────────────
+# VÌ SAO. C1a: chèn MỘT tài liệu (Field & Welsh 2007) vào giữa danh mục xếp ABC ⇒ mọi số từ [25] dời +1 ⇒ mã và băm cặp
+# (chứa đoạn kèm số [n]) đổi ⇒ sổ trên cây chính mất 27/50 phán quyết dù câu khẳng định và tài liệu KHÔNG đổi một chữ.
+# Đọc lại 27 cặp chỉ vì số thứ tự là tốn công mà không thêm bảo đảm. `chuyen-so` chuyển phán quyết sang mã/băm mới khi
+# và chỉ khi đoạn của bản mới, sau khi thay MỖI nhóm [n] bằng dòng TLTK nó trỏ tới, giống hệt đoạn của bản cũ (cùng phép
+# thay) VÀ dòng TLTK của cặp giống hệt — tức cùng câu, cùng tài liệu. Đoạn đổi chữ, dòng TLTK đổi, tài liệu mới ⇒ KHÔNG
+# chuyển (vẫn phải đọc). Bản ghi chuyển mang `chuyen_tu` (mã/băm/số cũ, lý do, thời điểm) để truy vết; `lich_su` giữ cả
+# hai. Chạy khô mặc định; `--ghi` mới ghi sổ.
+LY_DO_CHUYEN_SO = ("đánh số lại TLTK — đoạn và tài liệu không đổi (so sau khi quy mọi số trích dẫn về dòng TLTK); "
+                   "phán quyết giữ nguyên")
+
+
+def _khoa_noi_dung(doan: str, tltk: Dict[int, TaiLieu]) -> str:
+    """Đoạn với mỗi nhóm [n] thay bằng các dòng TLTK nó trỏ tới (xếp thứ tự) — bất biến khi chỉ đánh số lại."""
+    def _tc(m: "re.Match[str]") -> str:
+        ds = sorted((tltk[n].van if n in tltk else f"?{n}") for n in mo_rong_dau(m.group(1)))
+        return "[" + " ‖ ".join(ds) + "]"
+
+    return _DAU.sub(_tc, doan)
+
+
+def chuyen_so(out_dir: Path, study: str, tep: Path, van_cu: str, *, ghi: bool = False) -> Dict[str, Any]:
+    """Chuyển phán quyết còn hiệu lực của bản cũ (`van_cu`) sang các cặp CÙNG NỘI DUNG của bản hiện hành (`tep`).
+
+    Trả {"chuyen": [(mã mới, mã cũ)], "da_co": n, "can_doc": [mã mới], "ghi": bool}. Cặp hiện hành đã có phán quyết
+    đúng băm thì để nguyên; cặp không tìm được cặp cũ cùng khoá thì vào `can_doc`."""
+    so = doc_so(out_dir, study)
+    bg_so = so["ban_ghi"]
+    tl_cu, van_moi = tach_tltk(van_cu), tep.read_text(encoding="utf-8")
+    tl_moi = tach_tltk(van_moi)
+
+    def _hop_le(c: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        bg = bg_so.get(c["ma"])
+        ok = isinstance(bg, dict) and bg.get("bam") == c["bam"] and bg.get("ket_qua") in PHAN_QUYET
+        return bg if ok else None
+
+    nguon: Dict[Tuple[str, str], List[Tuple[str, Dict[str, Any]]]] = {}
+    for c in cap_kiem(van_cu):
+        bg = _hop_le(c)
+        if bg is not None and c["tai_lieu"]:
+            nguon.setdefault((_khoa_noi_dung(c["doan"], tl_cu), c["tai_lieu"]), []).append((c["ma"], bg))
+    da_dung: Dict[Tuple[str, str], int] = {}
+    chuyen: List[Tuple[str, str, Dict[str, Any]]] = []
+    da_co, can_doc = 0, []
+    td = dt.datetime.now().isoformat(timespec="seconds")
+    for c in cap_kiem(van_moi):
+        if _hop_le(c) is not None:
+            da_co += 1
+            continue
+        k = (_khoa_noi_dung(c["doan"], tl_moi), c["tai_lieu"] or "")
+        ds, i = nguon.get(k) or [], da_dung.get(k, 0)
+        if not c["tai_lieu"] or i >= len(ds):
+            can_doc.append(c["ma"])
+            continue
+        da_dung[k] = i + 1
+        ma_cu, bg_cu = ds[i]
+        bg = {**bg_cu, "bam": c["bam"], "so": c["so"],
+              "chuyen_tu": {"ma": ma_cu, "bam": bg_cu.get("bam"), "so": bg_cu.get("so"), "ly_do": LY_DO_CHUYEN_SO,
+                            "thoi_diem": td}}
+        chuyen.append((c["ma"], ma_cu, bg))
+    if ghi and chuyen:
+        for ma, _cu, bg in chuyen:
+            bg_so[ma] = bg
+            so.setdefault("lich_su", []).append({"ma": ma, **bg})
+        so["schema"], so["study"] = SCHEMA_SO, study
+        dich = Path(out_dir) / TEP_SO.format(study=study)
+        tam = dich.with_name(dich.name + ".tam")
+        tam.write_text(json.dumps(so, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        tam.replace(dich)
+    return {"chuyen": [(ma, cu) for ma, cu, _ in chuyen], "da_co": da_co, "can_doc": can_doc,
+            "ghi": bool(ghi and chuyen)}
+
+
 def _tep_de_cuong(study: str, tep: Optional[str], goc: Path) -> Path:
     if tep:
         return Path(tep)
@@ -1025,8 +1098,11 @@ def main(
     argv: Optional[Sequence[str]] = None, client: Any = None, lay=None, goc: Path = REPO, lay_doi=None
 ) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("lenh", nargs="?", choices=("xuat-phieu", "nap-ket-qua", "trang-thai"),
-                    help="chế độ AGENT (không gọi API): xuất phiếu · nạp phán quyết · trạng thái sổ")
+    ap.add_argument("lenh", nargs="?", choices=("xuat-phieu", "nap-ket-qua", "trang-thai", "chuyen-so"),
+                    help="chế độ AGENT (không gọi API): xuất phiếu · nạp phán quyết · trạng thái sổ · chuyển phán "
+                         "quyết khi chỉ đánh số lại TLTK")
+    ap.add_argument("--ban-cu", help="(chuyen-so) tệp Markdown bản TRƯỚC khi đánh số lại")
+    ap.add_argument("--ghi", action="store_true", help="(chuyen-so) ghi sổ; mặc định chạy khô")
     ap.add_argument("--study", required=True)
     ap.add_argument("--tep", help="tệp Markdown cần kiểm (mặc định: đề cương nộp Hội đồng của đề tài)")
     ap.add_argument("--goi-api", action="store_true", help="lấy abstract + GỌI Claude API (tính phí) + ghi báo cáo")
@@ -1248,6 +1324,22 @@ def _main_agent(a: Any, tep: Path, out_dir: Path, lay: Any = None) -> int:
     """Ba lệnh chế độ agent. Mã thoát: xuat-phieu 0 · nap-ket-qua 0 nhận hết / 1 có bản ghi bị từ chối / 3 tệp sai ·
     trang-thai 0 phủ 100% và không cặp «khong_ung_ho» / 1 còn việc."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    if a.lenh == "chuyen-so":
+        if not a.ban_cu:
+            print("❌ chuyen-so cần --ban-cu <tệp bản trước khi đánh số lại>")
+            return 3
+        try:
+            van_cu = Path(a.ban_cu).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            print(f"❌ Không đọc được {a.ban_cu}: {exc}")
+            return 3
+        kq = chuyen_so(out_dir, a.study, tep, van_cu, ghi=a.ghi)
+        if a.json:
+            print(json.dumps(kq, ensure_ascii=False, indent=1))
+        else:
+            print(f"{'Đã chuyển' if kq['ghi'] else 'Sẽ chuyển (chạy khô)'} {len(kq['chuyen'])} phán quyết · đã có "
+                  f"{kq['da_co']} · còn phải đọc {len(kq['can_doc'])} cặp")
+        return 0
     if a.lenh == "xuat-phieu":
         lay_abs = (lambda tl: lay_abstract(tl, lay)) if a.lay_abstract else None
         kq = xuat_phieu(out_dir, a.study, tep, chon=[x.strip() for x in (a.chon or "").split(",") if x.strip()],

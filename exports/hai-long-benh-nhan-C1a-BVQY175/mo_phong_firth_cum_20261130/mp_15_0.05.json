@@ -1,0 +1,37 @@
+{
+ "G": 15,
+ "m": 67,
+ "rho": 0.05,
+ "R": 300,
+ "B": 1000,
+ "hat_giong": 14,
+ "so_lan_dung": 300,
+ "su_kien_trung_vi": 63.0,
+ "epv_trung_vi": 3.15,
+ "hong_bootstrap_trung_binh": 0.0,
+ "ho_so_khong_hieu_chinh_cum": {
+  "do_phu": 0.9133,
+  "sai_so_mc": 0.0162,
+  "do_rong_trung_vi": 0.4403,
+  "loi_ngoai_trai": 0.0567,
+  "loi_ngoai_phai": 0.03,
+  "so_lan": 300
+ },
+ "bootstrap_cum": {
+  "do_phu": 0.9267,
+  "sai_so_mc": 0.0151,
+  "do_rong_trung_vi": 0.466,
+  "loi_ngoai_trai": 0.05,
+  "loi_ngoai_phai": 0.0233,
+  "so_lan": 300
+ },
+ "sandwich_cr1_t": {
+  "do_phu": 0.93,
+  "sai_so_mc": 0.0147,
+  "do_rong_trung_vi": 0.4413,
+  "loi_ngoai_trai": 0.04,
+  "loi_ngoai_phai": 0.03,
+  "so_lan": 300
+ },
+ "giay": 3585.5
+}

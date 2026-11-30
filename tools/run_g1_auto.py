@@ -325,6 +325,12 @@ def mo_dun_chuyen_biet(topic: str, meta: Optional[dict] = None, out_dir: Optiona
 # Giai đoạn 5 «Công cụ & thu thập» (15/11/2026): khối COSMIN của A2 từng là danh sách ô [CẦN] chung cho MỌI đề tài —
 # C1a có đủ CVI, EFA/CFA, Cronbach ở đề cương nộp 4.5 mà A2 vẫn ghi «[CẦN hội đồng chuyên gia + hệ số CVI]». Nay mỗi đặc
 # tính đo lường được truy nguyên: «đã có — đề cương mục x.y (+ SAP §k)» · «ngoài phạm vi (đề cương ghi rõ)» · [CẦN …].
+# «Hội tụ» (30/11/2026): chữ trần «hội tụ» từng khớp cả hội tụ SỐ HỌC — SAP C1a §5 «hơn 5% lần lặp không hội tụ» (bootstrap
+# Firth) bị đọc thành độ giá trị hội tụ ⇒ bảng dựng lại ghi «SAP §2, §5», lệch A2. Nay chỉ nhận ngữ cảnh ĐO LƯỜNG (giá
+# trị/đối chiếu/tương quan/giả thuyết/sự/mức độ hội tụ, hội tụ–phân biệt); «không hội tụ», hội tụ của thuật toán thì không.
+_HOI_TU_DO_LUONG = (r"(?:giá trị|đối chiếu|tương quan|giả thuyết|sự|mức độ)[\s/]+hội tụ"
+                    r"(?!\s+(?:của\s+)?(?:thuật toán|mô hình|phép lặp|vòng lặp|lần lặp|ước lượng))"
+                    r"|hội tụ\s*(?:[/–-]|hoặc|và)\s*(?:giá trị\s+)?phân biệt|giá trị phân biệt|convergent")
 _COSMIN_MUC = (  # (nhãn, mẫu tìm, ô khi đề cương chưa nói, có tìm trong SAP không — chỉ đặc tính được PHÂN TÍCH)
     ("Thiết kế item + miền nội dung", r"(?:xây dựng|phát triển)\s+(?:bộ câu hỏi|công cụ)|nguồn câu hỏi|miền nội dung|tự xây dựng",
      "[CẦN nhóm nghiên cứu xác định + item pool]", False),
@@ -338,7 +344,7 @@ _COSMIN_MUC = (  # (nhãn, mẫu tìm, ô khi đề cương chưa nói, có tìm
      "[CẦN cỡ mẫu đủ, thường ≥ 5–10 người/item]", True),
     ("Độ tin cậy nội tại (Cronbach's α/ω)", r"Cronbach|\bomega\b", "[CẦN — ngưỡng thường ≥ 0,70]", True),
     ("Độ tin cậy lặp lại (test–retest ICC)", r"tin cậy lặp lại|test[–-]retest", "[CẦN khoảng thời gian lặp lại]", True),
-    ("Độ giá trị hội tụ/phân biệt", r"hội tụ|giá trị phân biệt|convergent", "[CẦN công cụ tham chiếu đã kiểm định]", True),
+    ("Độ giá trị hội tụ/phân biệt", _HOI_TU_DO_LUONG, "[CẦN công cụ tham chiếu đã kiểm định]", True),
     ("Độ đáp ứng & MCID", r"mức thay đổi tối thiểu|\bMCID\b|độ đáp ứng", "[CẦN — nếu đo thay đổi theo thời gian]", True),
     ("Sai số đo (SEM/SDC)", r"sai số đo lường|\bSEM\b|\bSDC\b", "[CẦN]", True),
     ("Hiệu ứng sàn–trần", r"sàn\s*[–-]\s*trần|sàn/trần|floor|ceiling", "[CẦN]", True),

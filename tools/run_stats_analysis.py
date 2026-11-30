@@ -56,8 +56,10 @@ cho thiết kế sống còn, matplotlib (tuỳ chọn) để vẽ đường con
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -68,6 +70,7 @@ import warnings
 from datetime import datetime
 from pathlib import Path
 from statistics import NormalDist
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -544,6 +547,9 @@ def kc_hieu_so_newcombe(e1: int, n1: int, e0: int, n0: int, z: float = _Z_975) -
 BIEN_CO_HIEM_G6 = {
     "mo_ta_chinh_xac": "mô tả số biến cố từng nhóm + KTC chính xác Clopper–Pearson + p chính xác Fisher",
     "firth": "hồi quy logistic Firth (hợp lý phạt Jeffreys; KTC hợp lý phạt hồ sơ; p kiểm định tỷ số hợp lý phạt)",
+    # 30/11/2026 (C1a): thiết kế có cụm — KTC hợp lý phạt coi quan sát độc lập ⇒ bootstrap lấy mẫu lại cả cụm
+    "firth_bootstrap_cum": ("hồi quy logistic Firth (hợp lý phạt Jeffreys) với KTC bootstrap theo cụm (lấy mẫu lại cả "
+                            "cụm có hoàn lại, KTC bách phân vị; p bootstrap hai phía)"),
     # 23/11/2026: bệnh–chứng ghép cặp cá thể — phương pháp KHÔNG điều kiện ở trên bỏ qua bộ ghép ⇒ dùng bản có điều kiện
     "firth_dk": ("hồi quy logistic có điều kiện có phạt Firth theo bộ ghép (Heinze–Puhr; KTC hợp lý phạt hồ sơ; p kiểm "
                  "định tỷ số hợp lý phạt)"),
@@ -644,11 +650,13 @@ def firth_logistic_model(df: pd.DataFrame, outcome_col: str, group_col: str, cov
     21:2409–19, PMID 12210625) trên CÙNG ma trận thiết kế với multivariate_model (kết cục + nhóm + hiệp biến, biến giả
     drop_first, cùng complete-case). OR = exp(β); KTC 95 % hợp lý phạt hồ sơ; p theo kiểm định tỷ số hợp lý phạt
     (2·(ℓ*max − ℓ*|β_j = 0) ~ χ²(1)) — đúng các đại lượng logistf(pl = TRUE) của R in ra.
-    Có cụm ⇒ LỖI: Firth không có sai số chuẩn theo cụm (chay_sap_g6 `kiem` chặn từ khâu đặc tả)."""
+    Có cụm ⇒ LỖI: KTC hợp lý phạt coi quan sát độc lập (chay_sap_g6 `kiem` chặn từ khâu đặc tả); thiết kế cụm dùng
+    firth_bootstrap_cum_model (30/11/2026)."""
     ten = BIEN_CO_HIEM_G6["firth"]
     if cluster_col:
-        return {"phuong_phap": "firth", "ten": ten, "error": f"thiết kế cụm («{cluster_col}»): hồi quy Firth không có "
-                "sai số chuẩn theo cụm — SAP thiết kế cụm cần phương pháp biến cố hiếm khác (mo_ta_chinh_xac)"}
+        return {"phuong_phap": "firth", "ten": ten, "error": f"thiết kế cụm («{cluster_col}»): KTC hợp lý phạt của "
+                "Firth coi quan sát độc lập (bỏ qua cụm) — SAP thiết kế cụm khai «firth_bootstrap_cum» (Firth + KTC "
+                "bootstrap theo cụm)"}
     if not (HAS_STATSMODELS and HAS_SCIPY):
         return {"phuong_phap": "firth", "ten": ten, "error": "statsmodels/scipy chưa cài — không chạy được Firth"}
     available_covs = [c for c in covariates if c in df.columns]
@@ -684,6 +692,126 @@ def firth_logistic_model(df: pd.DataFrame, outcome_col: str, group_col: str, cov
         return {**ra, "error": f"ma trận thông tin suy biến ({e}) — [CẦN THỐNG KÊ VIÊN]"}
     return {**ra, "results": ket, "hop_ly_phat": round(l_max, 6),
             "ktc": "hợp lý phạt hồ sơ (profile penalized likelihood)", "kiem_dinh": "tỷ số hợp lý phạt, χ²(1)"}
+
+
+# ── Firth + KTC bootstrap theo cụm (thiết kế có cụm, biến cố hiếm — 30/11/2026, C1a) ────────────────────────────────
+# Ước lượng điểm = Firth trên toàn bộ dữ liệu (như firth_logistic_model). KTC: lấy mẫu lại CẢ cụm có hoàn lại (G cụm
+# mỗi lần), khớp lại Firth trên mỗi mẫu, KTC 95 % bách phân vị của β_j (Field & Welsh 2007, J R Stat Soc B 69:369–90,
+# doi:10.1111/j.1467-9868.2007.00593.x) — cùng cách SAP dùng cho mô hình tỷ số chênh tương xứng một phần. Phân vị
+# tuyến tính của numpy = quantile type 7 của R. Kế hoạch lấy mẫu lại (lần, thứ tự, nhãn cụm) ghi ra CSV để R khớp
+# logistf trên ĐÚNG các mẫu đó (kiểm chéo không phụ thuộc bộ sinh số ngẫu nhiên của hai ngôn ngữ).
+#: số lần lấy mẫu lại mặc định (SAP §4 dùng 1.000 cho mô hình tỷ số chênh tương xứng một phần)
+SO_LAP_BOOTSTRAP_CUM = 1000
+#: tỷ lệ lần lặp hỏng tối đa (ma trận thông tin suy biến — vd biến giả hằng trong mẫu — hoặc không hội tụ); vượt ⇒ lỗi
+TRAN_HONG_BOOTSTRAP_CUM = 0.05
+#: số cụm tối thiểu cho suy luận xác nhận (30/11/2026): ít cụm hơn ⇒ KTC/p theo cụm kém tin cậy với mọi cách đã đo
+#: ⇒ kết quả gắn nhãn THĂM DÒ (không đổi số). Ngưỡng trùng quy tắc «< 15 bàn khám» của SAP C1a §4/§5; mô phỏng của đề
+#: tài (G4_MO_PHONG_FIRTH_CUM_20261130_…) đo độ phủ KTC 95 % bootstrap theo cụm 0,927 ở 15 cụm, dưới 15 chưa đo.
+SO_CUM_IT_FIRTH = 15
+
+
+def nhan_cum(v: Any) -> str:
+    """Nhãn cụm dạng chuỗi dùng chung Python ↔ R: số nguyên lưu dạng thực (3.0) ⇒ «3» (R as.character(3) = «3»)."""
+    if isinstance(v, (float, np.floating)) and float(v).is_integer():
+        return str(int(v))
+    if isinstance(v, (int, np.integer)):
+        return str(int(v))
+    return str(v)
+
+
+def firth_bootstrap_cum_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates: list,
+                              cluster_col: str | None, so_lap: int = SO_LAP_BOOTSTRAP_CUM,
+                              hat_giong: int | None = None, tep_ke_hoach: Path | None = None) -> dict:
+    """Phương pháp biến cố hiếm «firth_bootstrap_cum» (SAP §5, thiết kế có cụm, khi rào EPV chặn hồi quy logistic):
+    OR Firth (cùng ma trận thiết kế và complete-case với firth_logistic_model, thêm cột cụm vào complete-case), KTC
+    95 % bootstrap theo cụm bách phân vị, p bootstrap hai phía = min(1, 2·(k + 1)/(B + 1)), k = số lần lặp ở phía kia
+    của 0, B = số lần lặp dùng được (Davison & Hinkley 1997, mục 4.2). Hạt giống =
+    hạt giống SAP (`--hat-giong`). Lần lặp hỏng (ma trận thông tin suy biến, không hội tụ) bị loại và đếm; tỷ lệ hỏng
+    > TRAN_HONG_BOOTSTRAP_CUM ⇒ lỗi (không báo KTC trên mẫu lặp đã chọn lọc). `tep_ke_hoach` ⇒ ghi kế hoạch lấy mẫu
+    lại (lan, thu_tu, cum) cho R. `hat_giong` None ⇒ HAT_GIONG_MI (hạt giống mặc định của lượt G6)."""
+    hat_giong = HAT_GIONG_MI if hat_giong is None else int(hat_giong)
+    ten = BIEN_CO_HIEM_G6["firth_bootstrap_cum"]
+    goc = {"phuong_phap": "firth_bootstrap_cum", "ten": ten}
+    if not cluster_col:
+        return {**goc, "error": "firth_bootstrap_cum cần cột cụm (cot_cum) — không có đơn vị để lấy mẫu lại"}
+    if not (HAS_STATSMODELS and HAS_SCIPY):
+        return {**goc, "error": "statsmodels/scipy chưa cài — không chạy được Firth"}
+    if int(so_lap) < 200:
+        return {**goc, "error": f"so_lap = {so_lap} — KTC bách phân vị 95 % cần ít nhất 200 lần lặp"}
+    available_covs = [c for c in covariates if c in df.columns]
+    predictors = [group_col] + available_covs
+    if cluster_col not in df.columns:
+        return {**goc, "error": f"không có cột cụm «{cluster_col}» trong dữ liệu"}
+    data = df[list(dict.fromkeys([outcome_col] + predictors + [cluster_col]))].dropna()
+    muc_y = sorted(data[outcome_col].unique())
+    if len(muc_y) != 2:
+        return {**goc, "error": f"kết cục «{outcome_col}» có {len(muc_y)} giá trị (cần đúng 2)"}
+    y = (data[outcome_col] == muc_y[-1]).to_numpy(dtype=float)
+    X_df = sm.add_constant(pd.get_dummies(data[predictors], drop_first=True).astype(float), has_constant="add")
+    X = X_df.to_numpy(dtype=float)
+    nhan = [nhan_cum(v) for v in data[cluster_col].tolist()]
+    ds_cum = sorted(set(nhan))
+    chi_so = {c: np.flatnonzero(np.array(nhan, dtype=object) == c) for c in ds_cum}
+    ra = {**goc, "outcome": outcome_col, "group": group_col, "bien_co": str(muc_y[-1]), "n": int(len(data)),
+          "so_bien_co": int(y.sum()), "so_tham_so": int(X.shape[1] - 1), "cot_cum": cluster_col,
+          "so_cum": len(ds_cum)}
+    if len(ds_cum) < 2:
+        return {**ra, "error": f"chỉ có {len(ds_cum)} cụm — không lấy mẫu lại theo cụm được"}
+    if len(ds_cum) < SO_CUM_IT_FIRTH:
+        ra["tham_do"] = True
+        ra["canh_bao"] = [f"chỉ có {len(ds_cum)} cụm (< {SO_CUM_IT_FIRTH}): KTC bootstrap theo cụm kém tin cậy khi ít "
+                          "cụm — kết quả chỉ báo là phân tích THĂM DÒ, không dùng để kết luận xác nhận (quy tắc ít "
+                          "cụm của SAP)"]
+    try:
+        b, l_max, hoi_tu = _firth_toi_uu(X, y)
+    except np.linalg.LinAlgError as e:
+        return {**ra, "error": f"ma trận thông tin suy biến ({e}) — [CẦN THỐNG KÊ VIÊN]"}
+    if not hoi_tu or not np.all(np.isfinite(b)):
+        return {**ra, "error": "hợp lý phạt không hội tụ sau 500 vòng — [CẦN THỐNG KÊ VIÊN]"}
+    rng = np.random.default_rng(int(hat_giong))
+    mau, hong, ke_hoach = [], 0, []
+    for lan in range(1, int(so_lap) + 1):
+        chon = [ds_cum[i] for i in rng.integers(0, len(ds_cum), size=len(ds_cum))]
+        ke_hoach.extend((lan, t, c) for t, c in enumerate(chon, start=1))
+        idx = np.concatenate([chi_so[c] for c in chon])
+        try:
+            bb, _l, ok = _firth_toi_uu(X[idx], y[idx], b0=b)
+        except np.linalg.LinAlgError:
+            ok = False
+        if ok and np.all(np.isfinite(bb)):
+            mau.append(bb)
+        else:
+            hong += 1
+    if tep_ke_hoach is not None:
+        tep = Path(tep_ke_hoach)
+        tam = tep.with_name(tep.name + ".tam")
+        pd.DataFrame(ke_hoach, columns=["lan", "thu_tu", "cum"]).to_csv(tam, index=False, encoding="utf-8")
+        os.replace(tam, tep)
+    bs = {"so_lap": int(so_lap), "hong": hong, "dung": len(mau), "hat_giong": int(hat_giong),
+          "cach": "bootstrap theo cụm (lấy mẫu lại cả cụm có hoàn lại), KTC bách phân vị (phân vị tuyến tính)",
+          "tep_ke_hoach": None if tep_ke_hoach is None else Path(tep_ke_hoach).name,
+          "sha256": None if tep_ke_hoach is None else hashlib.sha256(Path(tep_ke_hoach).read_bytes()).hexdigest()}
+    ra["bootstrap"] = bs
+    if hong > TRAN_HONG_BOOTSTRAP_CUM * int(so_lap):
+        return {**ra, "error": f"{hong}/{so_lap} lần lặp bootstrap hỏng (> {TRAN_HONG_BOOTSTRAP_CUM:.0%}: ma trận "
+                "thông tin suy biến hoặc không hội tụ — thường do biến giả hiếm vắng trong mẫu lặp) — KTC trên các lần "
+                "lặp còn lại bị chọn lọc; [CẦN THỐNG KÊ VIÊN] gộp mức hiếm theo SAP rồi chạy lại"}
+    M = np.vstack(mau)
+    ket = []
+    for j, ten_bien in enumerate(X_df.columns):
+        if ten_bien == "const":
+            continue
+        lo, hi = np.percentile(M[:, j], [2.5, 97.5])
+        # p Monte Carlo hiệu chỉnh 2·(k + 1)/(B + 1), k = số lần lặp phía bên kia 0 (không bao giờ báo p = 0)
+        k_ben = min(int(np.sum(M[:, j] <= 0.0)), int(np.sum(M[:, j] >= 0.0)))
+        p_bs = min(1.0, 2.0 * (k_ben + 1) / (M.shape[0] + 1))
+        with np.errstate(over="ignore"):
+            ket.append({"variable": str(ten_bien), "OR_adj": round(float(np.exp(b[j])), 3),
+                        "CI_95": [round(float(np.exp(lo)), 3), round(float(np.exp(hi)), 3)],
+                        "p": round(p_bs, 4), "b": round(float(b[j]), 6),
+                        "b_ci_95": [round(float(lo), 6), round(float(hi), 6)]})
+    return {**ra, "results": ket, "hop_ly_phat": round(float(l_max), 6), "ktc": "bootstrap theo cụm, bách phân vị",
+            "kiem_dinh": "p bootstrap hai phía 2·(k + 1)/(B + 1), k = số lần lặp ở phía kia của 0"}
 
 
 # ── Firth cho hồi quy logistic CÓ ĐIỀU KIỆN (bệnh–chứng ghép cặp cá thể, biến cố hiếm — 23/11/2026) ────────────────
@@ -879,8 +1007,14 @@ def format_bien_co_hiem_text(bch: dict) -> str:
             f"  Phương pháp: {bch.get('ten')}", f"  Lý do: {bch.get('ly_do', '')}"]
     if bch.get("error"):
         return "\n".join(dong + [f"  Lỗi: {bch['error']}"]) + "\n"
-    if bch.get("phuong_phap") in ("firth", "firth_dk"):
-        return "\n".join(dong + format_firth_text(bch)) + "\n"
+    if bch.get("phuong_phap") in ("firth", "firth_dk", "firth_bootstrap_cum"):
+        them = []
+        if bch.get("phuong_phap") == "firth_bootstrap_cum" and bch.get("bootstrap"):
+            b = bch["bootstrap"]
+            them = [f"  Cụm: «{bch.get('cot_cum')}» ({bch.get('so_cum')} cụm) | lặp {b.get('so_lap')} lần, hạt giống "
+                    f"{b.get('hat_giong')}, hỏng {b.get('hong')}"]
+            them += [f"  ⚠ THĂM DÒ — {x}" for x in (bch.get("canh_bao") or []) if bch.get("tham_do")]
+        return "\n".join(dong + them + format_firth_text(bch)) + "\n"
     for g in bch.get("nhom") or []:
         lo, hi = g["ci_95_clopper_pearson"]
         dong.append(f"  Nhóm {g['gia_tri']}: {g['so_bien_co']}/{g['n']} ({g['ty_le']}); KTC 95% chính xác {lo}–{hi}")
@@ -3540,7 +3674,11 @@ def main():
     parser.add_argument("--bien-co-hiem", default=None, choices=sorted(BIEN_CO_HIEM_G6),
                         help="Phương pháp biến cố hiếm SAP §5 khai, chạy khi rào EPV chặn hồi quy logistic "
                              "(mo_ta_chinh_xac = số biến cố từng nhóm + KTC Clopper–Pearson + p Fisher; firth = hồi "
-                             "quy logistic Firth, KTC hợp lý phạt hồ sơ). 23/11/2026")
+                             "quy logistic Firth, KTC hợp lý phạt hồ sơ; firth_bootstrap_cum = Firth + KTC bootstrap "
+                             "theo cụm, cần --cot-cum). 23/11/2026")
+    parser.add_argument("--so-lap-bootstrap", type=int, default=SO_LAP_BOOTSTRAP_CUM,
+                        help="Số lần lấy mẫu lại cụm của firth_bootstrap_cum (≥ 200; mặc định "
+                             f"{SO_LAP_BOOTSTRAP_CUM}, đúng số SAP khai). 30/11/2026")
     parser.add_argument("--bien-ghep", default="",
                         help="Biến DÙNG ĐỂ GHÉP (vd gioi,tuoi) của bệnh–chứng ghép cặp cá thể — biến dự báo của mô "
                              "hình gán đa trị cùng tình trạng ca/chứng (Seaman & Keogh 2015, PMID 26237003). "
@@ -4125,6 +4263,12 @@ def main():
                            "error": LOI_BIEN_CO_HIEM_GHEP_CA_THE if bo_ghep else LOI_FIRTH_DK_KHONG_BO_GHEP}
                 elif args.bien_co_hiem == "firth":
                     bch = firth_logistic_model(df, args.outcome, args.group, covariates_mh, cot_cum)
+                elif args.bien_co_hiem == "firth_bootstrap_cum":
+                    # 30/11/2026: hạt giống SAP (--hat-giong) cho MỌI thủ tục ngẫu nhiên; kế hoạch lấy mẫu lại cho R
+                    bch = firth_bootstrap_cum_model(
+                        df, args.outcome, args.group, covariates_mh, cot_cum, so_lap=args.so_lap_bootstrap,
+                        hat_giong=args.hat_giong,
+                        tep_ke_hoach=prefix.parent / f"{args.gate}_firth_bootstrap_ke_hoach.csv")
                 else:
                     bch = mo_ta_bien_co_hiem(df, args.outcome, args.group)
                 bch["ly_do"] = mv.get("warning")
