@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G1
 Chốt thiết kế hợp loại câu hỏi, kiểm soát sai lệch, estimand, đề cương lõi (A2), sổ bằng chứng (A2b), kế hoạch triển khai (A13/A13b).
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G1 — Thiết kế & đề cương lõi (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G1`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G1-1 | Thiết kế theo câu hỏi, không theo thói quen | Thiết kế hợp loại câu hỏi đã chốt, thuộc từ vựng chuẩn, đúng thiết kế bác sĩ đã ghim; so sánh ít nhất ba phương án trước khi chọn; không còn suy luận mơ hồ. | ICH E8(R1) 2021 (thiết kế phù hợp mục đích) | G1-AUTO-02, G1-AUTO-02c, G1-AUTO-02d, G1-AUTO-04, G1-HUMAN-01 | Khoa học, Khách quan | Hệ đề xuất ≥ 3 phương án (thiet-ke-nghien-cuu); bác sĩ chốt thiết kế |
+| NTC-G1-2 | Chất lượng xây từ thiết kế | Xác định yếu tố trọng yếu chất lượng (CTQ) kèm giới hạn chấp nhận; kiểm soát đủ nhóm sai lệch theo thiết kế; phương pháp mới phải đủ fitness-for-purpose. | ICH E8(R1) 2021; ICH E6(R3) 2025 (quality by design, Annex 2) | G1-AUTO-02b, G1-AUTO-04b, G1-HUMAN-06 | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | Hệ soạn bảng sai lệch + CTQ; bác sĩ xác nhận |
+| NTC-G1-3 | Mục tiêu và quần thể vận hành hoá rõ | Mục tiêu, kết cục chính vận hành; quần thể, tiêu chí chọn/loại, tuyển mẫu, bối cảnh, thời gian; can thiệp/phơi nhiễm, đối chứng, lịch theo dõi; estimand đủ 5 thuộc tính khi RCT. | ICH E9(R1) 2019; SPIRIT 2025 | G1-HUMAN-02, G1-HUMAN-03, G1-HUMAN-04, G1-HUMAN-05 | Khoa học, Hợp lệ – tin cậy | Bác sĩ chốt mục tiêu; hệ vận hành hoá phần còn lại |
+| NTC-G1-4 | Chọn đúng chuẩn báo cáo và chuẩn đề cương từ đầu | Chuẩn báo cáo + chuẩn đề cương khớp thiết kế, dùng MỘT chuỗi chung tới G7; thiết kế hỗn hợp khai đủ cấu phần định tính và kế hoạch tích hợp. | EQUATOR (SPIRIT/CONSORT/STROBE/STARD/TRIPOD+AI/PRISMA); GRAMMS | G1-AUTO-03, G1-AUTO-03b, G1-AUTO-02e | Trung thực – minh bạch, Tái lập | Hệ (máy chọn + kiểm) |
+| NTC-G1-5 | Đề cương lõi không lỗ hổng, trích dẫn có thật | Tiền đề G0 sạch; đủ bộ A1b/A2/A2b/A13/A13b; không ô trống phạm vi G1; SAP không mâu thuẫn thiết kế; trích dẫn nền có PMID/DOI và người thật đọc lại. | Singapore Statement 2010; ICMJE (trích dẫn chính xác) | G1-AUTO-00, G1-AUTO-01, G1-AUTO-04c, G1-AUTO-05, G1-AUTO-06, G1-AUTO-07, G1-HUMAN-07, G1-HUMAN-08 | Trung thực – minh bạch, Kiểm soát chất lượng liên tục | Hệ soạn + kiểm; bác sĩ đọc lại |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G1` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G0 chấm sống `PASS_G0_CONFIRMED`.
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->

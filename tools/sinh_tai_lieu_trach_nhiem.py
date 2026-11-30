@@ -8,6 +8,9 @@ Công cụ này sinh hai loại khối từ `hoi_dong_cong.PHAN_CONG` / `NHIEM_V
   `<!-- TRACH-NHIEM-CONG:KET-THUC -->`;
 - khối «Trách nhiệm trong hội đồng cổng» của MỖI agent làm/chấm chéo nhiệm vụ cổng — giữa
   `<!-- TRACH-NHIEM-AGENT:BAT-DAU -->` và `<!-- TRACH-NHIEM-AGENT:KET-THUC -->` (chèn trước «## BƯỚC TỰ KIỂM»).
+- (30/11/2026) khối «Nguyên tắc riêng của cổng» của 11 điều phối cổng (chèn trước «## 2.», ngoài mọi vùng sinh khác)
+  từ `config/nguyen_tac_cong.json` qua `tools/nguyen_tac_cong.py`; khối chấm theo nguyên tắc cho `giam-khao-cong`; khối
+  «Hệ chất lượng + quyền quyết định của bác sĩ» cho `dieu-phoi-nghien-cuu`.
 Agent nhiệm vụ biết đúng tiêu chí nào nó phải đưa tới ĐẠT, hồ sơ nào nó phải chuẩn bị cho người, đầu ra nào nó chấm
 chéo; điều phối cổng có bảng của cả cổng. Đổi bảng phân công ⇒ chạy lại `--ghi`; test báo lệch.
 
@@ -50,6 +53,21 @@ DAU_AGENT = ("<!-- TRACH-NHIEM-AGENT:BAT-DAU (sinh bằng tools/sinh_tai_lieu_tr
 DAU_LAM_SANG = ("<!-- DIEU-PHOI-LAM-SANG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ bảng của "
                 "dieu-phoi-lam-sang.md — KHÔNG sửa tay) -->", "<!-- DIEU-PHOI-LAM-SANG:KET-THUC -->")
 NHAC_TRUONG_LS = "dieu-phoi-lam-sang"
+# 30/11/2026 — bác sĩ duyệt 58 nguyên tắc riêng các cổng + «xác nhận chỉ là bước thông qua», rồi dặn «Khi cổng chặn hãy
+# thông báo, việc mở cổng, cho qua cổng là quyền quyết định của tôi». Ba khối sinh từ tools/nguyen_tac_cong.py.
+DAU_NGUYEN_TAC = ("<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ "
+                  "config/nguyen_tac_cong.json — KHÔNG sửa tay) -->", "<!-- NGUYEN-TAC-CONG:KET-THUC -->")
+DAU_GIAM_KHAO_NT = ("<!-- NGUYEN-TAC-GIAM-KHAO:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa "
+                    "tay) -->", "<!-- NGUYEN-TAC-GIAM-KHAO:KET-THUC -->")
+DAU_QMS = ("<!-- HE-CHAT-LUONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->",
+           "<!-- HE-CHAT-LUONG:KET-THUC -->")
+GIAM_KHAO = "giam-khao-cong"
+DIEU_PHOI_TONG = "dieu-phoi-nghien-cuu"
+QUYEN_BAC_SI = ("Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết "
+                "chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — "
+                "agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ "
+                "chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "
+                "\"<nguyên văn>\"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.")
 TIEU_DE_BUOC_LS = "## ⚙️ CHẾ ĐỘ TỰ ĐỘNG"
 TIEU_DE_TU_RA_LS = "## 🔁 TỰ-RÀ HOÀN CHỈNH"
 _YEU_CAU = ("«Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối\n"
@@ -334,6 +352,60 @@ def _chen_truoc_tu_kiem(van_ban: str, dau: Tuple[str, str], khoi: str) -> str:
     return van_ban.rstrip("\n") + "\n\n" + khoi
 
 
+def khoi_nguyen_tac(gate: str) -> str:
+    import nguyen_tac_cong as NTC  # noqa: PLC0415
+
+    return "\n".join([DAU_NGUYEN_TAC[0], NTC.khoi_tai_lieu_agent(gate), "", f"**Quyền quyết định.** {QUYEN_BAC_SI}",
+                      DAU_NGUYEN_TAC[1], ""])
+
+
+def ap_dung_nguyen_tac(van_ban: str, gate: str) -> str:
+    """Thay khối giữa dấu mốc; lần đầu chèn TRƯỚC «## 2.» (ngoài vùng TIEN-DE/TRACH-NHIEM)."""
+    khoi = khoi_nguyen_tac(gate)
+    moi = _thay_giua_dau(van_ban, DAU_NGUYEN_TAC, khoi)
+    if moi:
+        return moi
+    m = re.search(r"^## 2\. ", van_ban, re.M)
+    if not m:
+        raise ValueError(f"{gate}: không tìm thấy «## 2.» để chèn khối nguyên tắc riêng")
+    return van_ban[:m.start()] + khoi + "\n" + van_ban[m.start():]
+
+
+def khoi_giam_khao_nt() -> str:
+    return "\n".join([
+        DAU_GIAM_KHAO_NT[0],
+        "## Chấm theo NGUYÊN TẮC RIÊNG của cổng (bác sĩ duyệt 30/11/2026)",
+        "",
+        "Trước khi chấm, đọc nguyên tắc của cổng: `python3 tools/nguyen_tac_cong.py xem --cong GN` (và chấm sống "
+        "`cham --study <mã> --cong GN`). Mỗi nhận xét `can_sua`/`loi_do` nêu MÃ nguyên tắc bị vi phạm (`NTC-GN-k`) "
+        "cạnh căn cứ kiểm được. Nguyên tắc ⚪ (chưa có phép đo máy) phải được chấm bằng đọc trực tiếp và ghi rõ "
+        "«chấm bằng đọc, chưa có chốt máy» — không im lặng coi là đạt. Giám khảo KHÔNG mở/cho qua cổng: quyền đó của "
+        "bác sĩ.",
+        DAU_GIAM_KHAO_NT[1], ""])
+
+
+def khoi_qms() -> str:
+    return "\n".join([
+        DAU_QMS[0],
+        "## 🧭 HỆ CHẤT LƯỢNG NGHIÊN CỨU + QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (30/11/2026)",
+        "",
+        "- **Nguyên tắc riêng 11 cổng** (58 mã `NTC-GN-k`, bác sĩ duyệt nguyên văn) + **NTC-XN «xác nhận chỉ là bước "
+        "thông qua»**: trước khi đưa bất cứ gói ký nào cho người, chạy `python3 tools/nguyen_tac_cong.py trinh-ky "
+        "--study <mã> --cong GN` — mã 3 ⇒ hệ làm tiếp (hoặc bác sĩ quyết), mã 0 ⇒ trình đúng gói in ra kể cả mục TRUNG "
+        "THỰC. Toàn đề tài: `python3 tools/nguyen_tac_cong.py thong-bao --study <mã>`.",
+        f"- **{QUYEN_BAC_SI}**",
+        "- **Vết kiểm toán** `tools/vet_kiem_toan.py` (chuỗi băm, chỉ nối thêm) · **CAPA** `tools/capa.py` (vấn đề "
+        "chất lượng có căn cứ ⇒ mở CAPA; nguyên nhân gốc ≥ 3 tầng; khắc phục tại khâu gốc; phòng tái diễn bằng chốt "
+        "máy; đánh giá hiệu lực bằng chạy lại chốt; đóng kèm bài học) · **Sổ khoá** `tools/so_khoa.py` (khâu đã khoá "
+        "đổi nội dung mà không có CAPA ⇒ KHOÁ BỊ PHÁ; mở khoá chỉ qua CAPA; khâu sau phải chấm lại) · **Rủi ro** "
+        "`tools/so_rui_ro.py` (sổ đề tài ở gate_params.G1.risk_register + sổ hệ thống) · **Kho tri thức** "
+        "`tools/kho_tri_thuc.py tim \"<vấn đề>\"` TRƯỚC khi sửa · tổng quan `tools/he_chat_luong.py --study <mã>`. "
+        "Chốt kiểm của bộ này: `tests/test_qms_he_chat_luong_20261130.py` · `tests/test_nguyen_tac_cong_20261130.py`.",
+        "- CAPA nghiêm trọng của đề tài cần PI xác nhận bằng `capa.py xac-nhan-pi` ở terminal thật — agent KHÔNG chạy "
+        "lệnh đó.",
+        DAU_QMS[1], ""])
+
+
 def ap_dung_agent(van_ban: str, agent: str) -> str:
     return _chen_truoc_tu_kiem(van_ban, DAU_AGENT, khoi_agent(agent))
 
@@ -356,11 +428,16 @@ def ke_hoach(thu_muc: Path) -> List[Tuple[Path, str, str]]:
 
     for g in HD.CONG:
         _doi(thu_muc / f"{HD.dieu_phoi_cong(g)}.md", lambda v, g=g: ap_dung_cong(v, g))
+        _doi(thu_muc / f"{HD.dieu_phoi_cong(g)}.md", lambda v, g=g: ap_dung_nguyen_tac(v, g))
     for agent in sorted(vai_agent()):
         _doi(thu_muc / f"{agent}.md", lambda v, a=agent: ap_dung_agent(v, a))
     vai_ls = vai_lam_sang((thu_muc / f"{NHAC_TRUONG_LS}.md").read_text(encoding="utf-8"))
     for agent in sorted(vai_ls):
         _doi(thu_muc / f"{agent}.md", lambda v, a=agent: ap_dung_lam_sang(v, a, vai_ls[a]))
+    # Khối nguyên tắc cổng cho giám khảo + khối QMS cho nhạc trưởng nghiên cứu: đặt CUỐI để thứ tự các tệp
+    # của những vòng trên (mà test cũ dựa vào) không đổi.
+    _doi(thu_muc / f"{GIAM_KHAO}.md", lambda v: _chen_truoc_tu_kiem(v, DAU_GIAM_KHAO_NT, khoi_giam_khao_nt()))
+    _doi(thu_muc / f"{DIEU_PHOI_TONG}.md", lambda v: _chen_truoc_tu_kiem(v, DAU_QMS, khoi_qms()))
     return [(p, cu, moi) for p, (cu, moi) in ban.items()]
 
 

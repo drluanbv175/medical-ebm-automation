@@ -18,6 +18,25 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G5
 Dữ liệu thật được nạp/làm sạch/khử định danh, truy vấn đóng có lý do, khoá bằng manifest băm, gói tái lặp — chỉ sau khi IRB (G2) duyệt và SAP (G4) khoá.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G5 — Thu thập, làm sạch & khoá dữ liệu (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G5`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G5-1 | Chỉ thu dữ liệu thật sau khi đạo đức và SAP đã khoá | G2 (IRB) và G4 (SAP) có phê duyệt hợp lệ TRƯỚC khi nạp/làm sạch dữ liệu thật. | Tuyên bố Helsinki 2024; ICH E9 1998 | G5-AUTO-05, G5-AUTO-05b | Đạo đức, Khách quan | Hệ (máy chặn) |
+| NTC-G5-2 | Dữ liệu đạt ALCOA+ — mọi thay đổi có vết | Bản thô khử định danh có checksum, chỉ đọc; làm sạch có provenance; nhật ký truy vấn đóng hết; manifest khoá liên kết toàn bộ. | ICH E6(R3) 2025 (quản trị dữ liệu, ALCOA+) | G5-AUTO-06, G5-AUTO-07, G5-AUTO-08, G5-AUTO-09 | Trung thực – minh bạch, Tái lập | Hệ (quan-ly-du-lieu) |
+| NTC-G5-3 | Công cụ thu thập khớp đề cương đã duyệt | Từ điển dữ liệu dựng từ bộ biến riêng, phủ ma trận mục tiêu–biến; khớp phiếu thu thập và hồ sơ đã nộp Hội đồng Đạo đức; mọi cột có trong từ điển. | SPIRIT 2025; ICH E6(R3) 2025 | G5-AUTO-07b, G5-AUTO-11, G5-AUTO-12, G5-AUTO-13 | Hợp lệ – tin cậy, Kiểm soát chất lượng liên tục | Hệ (máy đo đồng bộ) |
+| NTC-G5-4 | Bảo vệ người tham gia trong kho dữ liệu | Không định danh trực tiếp trong từ điển/dữ liệu; quyền truy cập, sao lưu/khôi phục, thời hạn lưu giữ; bản gỡ băng định tính khử định danh. | Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH E6(R3) 2025 | G5-AUTO-00, G5-AUTO-02, G5-AUTO-04, G5-AUTO-10 | Tôn trọng đối tượng | Hệ (máy chặn PII) |
+| NTC-G5-5 | Kiểm dữ liệu theo rủi ro rồi mới khoá | DMP phủ vòng đời có nội dung thật; kế hoạch kiểm dữ liệu nguồn (SDV/spot-check); người quản trị dữ liệu/PI khoá gắn băm. | ICH E6(R3) 2025 (quản lý chất lượng dựa trên rủi ro) | G5-AUTO-01, G5-AUTO-03, G5-AUTO-04b, G5-HUMAN-01 | Kiểm soát chất lượng liên tục | Hệ soạn; gói ký: quản trị dữ liệu/PI |
+| NTC-G5-6 | Sai số nhập liệu được đo, không chỉ được tin | Nhập kép (hoặc kiểm mẫu) có tỷ lệ sai lệch giữa hai lượt nhập và ngưỡng chấp nhận định trước; vượt ngưỡng ⇒ nhập lại. | ICH E6(R3) 2025 (kiểm soát chất lượng dữ liệu) | ⚪ chưa có | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | ⚪ Hệ phải xây chốt máy (đã có công cụ so hai lượt nhập) |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G5` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G2 đã duyệt (`g2_da_duyet`) và G4 khoá (`g4_quality_contract_satisfied`).
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->

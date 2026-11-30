@@ -18,6 +18,25 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G7
 Bản thảo IMRAD theo chuẩn báo cáo của thiết kế, N và kết quả từ tóm tắt G6 của dataset khoá, trích dẫn qua A12, khai báo ICMJE thật.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G7 — Viết bản thảo (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G7`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G7-1 | Chỉ viết điều đã có bằng chứng ở cổng trước | Số liệu lấy từ đầu ra G6 sau khoá, N khớp; không khẳng định việc chưa có bằng chứng; thiết kế G1/G2 không lệch; đủ tiền đề G0/G2/G3/G4. | ICMJE 1/2026; Singapore Statement 2010 | G7-AUTO-01, G7-AUTO-01b, G7-AUTO-02, G7-AUTO-03, G7-AUTO-06 | Trung thực – minh bạch | Hệ (viet-ban-thao, máy chặn) |
+| NTC-G7-2 | Báo cáo đúng chuẩn của thiết kế | Cấu trúc IMRAD; đủ mọi phân tích độ nhạy SAP đã cam kết; mục nào của chuẩn báo cáo cũng có nội dung (K18). | EQUATOR: CONSORT 2025 / STROBE / STARD 2015 / TRIPOD+AI / PRISMA 2020 | G7-AUTO-04, G7-AUTO-08 | Trung thực – minh bạch, Tái lập | Hệ (viet-ban-thao) |
+| NTC-G7-3 | Trích dẫn đã kiểm chứng | Mọi PMID/DOI có thật, đúng nội dung, chưa bị rút (A12). | ICMJE 1/2026; COPE | G7-AUTO-07 | Trung thực – minh bạch | Hệ (kiem-chung-trich-dan) |
+| NTC-G7-4 | Văn bản sạch và tác giả đọc lại toàn văn | Không ô trống/ô mẫu, đúng kiểu số và thập phân; guardrail sạch; tác giả đọc lại đúng bản hiện tại, có vai trò và thời điểm chốt. | ICMJE 1/2026 (trách nhiệm tác giả) | G7-AUTO-00, G7-AUTO-05, G7-AUTO-09, G7-HUMAN-04, G7-HUMAN-05 | Kiểm soát chất lượng liên tục, Trung thực – minh bạch | Hệ kiểm; tác giả đọc lại |
+| NTC-G7-5 | Khai báo và lựa chọn công bố minh bạch | Tiêu đề, danh sách tác giả chốt; đủ khai báo ICMJE; tạp chí đích đã chọn. | ICMJE 1/2026 | G7-HUMAN-01, G7-HUMAN-02, G7-HUMAN-03 | Trung thực – minh bạch | Hệ soạn (nop-bai-phan-hoi); bác sĩ chốt |
+| NTC-G7-6 | Không «spin» ở tóm tắt và kết luận | Tóm tắt và kết luận phản ánh đúng kết cục chính và độ chắc chắn; không nhấn kết cục phụ/nhóm nhỏ thay kết cục chính không có ý nghĩa. | CONSORT 2025 (tóm tắt); khuyến cáo chống spin (Boutron) | ⚪ chưa có | Trung thực – minh bạch, Khách quan | ⚪ Hệ phải xây chốt máy |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G7` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G0–G6 chấm sống PASS (`g7_quality_gate.tien_de_song`) + G2 đã duyệt.
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->

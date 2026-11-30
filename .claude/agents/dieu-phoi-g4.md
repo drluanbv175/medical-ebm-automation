@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G4
 SAP đủ mục, phân tích chính theo estimand, độ nhạy/nhóm con định trước, khung bảng — KHOÁ trước khi xem dữ liệu.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G4 — Kế hoạch phân tích thống kê (SAP) (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G4`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G4-1 | Khoá SAP trước khi nhìn dữ liệu | SAP có chứng chỉ khoá mang băm hợp đồng máy đọc; thống kê viên/PI ký gắn đúng nội dung hiện tại; sửa sau khoá phải có «SAP AMENDMENT» kèm lý do. | ICH E9 1998 + E9(R1) 2019; Hướng dẫn nội dung SAP (Gamble 2017) | G4-AUTO-13, G4-HUMAN-01, G4-HUMAN-07, G4-HUMAN-08 | Khách quan, Trung thực – minh bạch | Gói ký: thống kê viên + PI |
+| NTC-G4-2 | Mỗi mục tiêu có phân tích định trước | Đủ mục bắt buộc không ô trống; kết cục chính §2 khớp câu hỏi đã chốt; RCT có estimand và quần thể phân tích chính. | ICH E9(R1) 2019; SPIRIT 2025 | G4-AUTO-10, G4-AUTO-11, G4-AUTO-15 | Khoa học | Hệ soạn (thiet-ke-nghien-cuu) |
+| NTC-G4-3 | Chống HARKing và báo cáo chọn lọc | Phân tích nhóm nhỏ, đa so sánh (alpha điều chỉnh khớp số học) khai TRƯỚC khi khoá dữ liệu. | ICH E9 1998; CONSORT 2025 | G4-AUTO-06, G4-AUTO-07, G4-HUMAN-06 | Khách quan | Hệ soạn; thống kê viên xác nhận |
+| NTC-G4-4 | Dữ liệu thiếu và mô hình đa biến có căn cứ | Cơ chế dữ liệu thiếu nêu thật; mô hình đa biến có EPV/EPP/VIF khi áp dụng; người có chuyên môn xác nhận. | ICH E9(R1) 2019 (biến cố xen giữa, dữ liệu thiếu) | G4-AUTO-04, G4-AUTO-05, G4-HUMAN-04, G4-HUMAN-05 | Hợp lệ – tin cậy | Hệ soạn; thống kê viên xác nhận |
+| NTC-G4-5 | Nhất quán với G3 và tái lập được | Thiết kế, N, margin khớp G3 đang PASS; phần mềm + seed cụ thể; mức bảo đảm chữ ký nêu đúng; thống kê viên khác người ký vai khác. | TOP 2025; ICH E9 1998 | G4-AUTO-00, G4-AUTO-01, G4-AUTO-02, G4-AUTO-03, G4-AUTO-08, G4-AUTO-09, G4-AUTO-12, G4-AUTO-14, G4-HUMAN-02, G4-HUMAN-03 | Tái lập, Khách quan | Hệ (máy chặn) |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G4` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - **SAP điền sẵn §2 không còn bị coi là đổi kết cục (15/11/2026, giả lập trọn vòng):** trục `ket_cuc_chinh` chỉ so PHẦN TÊN của dòng §2 mà run_g4_auto điền sẵn («tên; đo bằng …; thời điểm: … — biến `x` *(điền sẵn …)*») — thước đo/thời điểm có trục riêng. Trước đó đề tài nhất quán từ G0 vẫn bị lệch mềm, PI phải xác nhận «cùng một kết cục» (BTM mục B1). Ký G4: G4-HUMAN-08 nằm ở nhóm PHÊ DUYỆT của báo cáo — dấu lấy bằng `g4_quality_gate.dau_van_tay_g4`; màn chấm có thể READY trong khi ký vẫn đòi dấu. Nhật ký `audit/nhat-ky/2026-11-15-gia-lap-8-thiet-ke-dau-chuoi.md`.
 - G3 chấm sống `PASS_G3_CONFIRMED` (G4-AUTO-12; `approve_gate.py` từ chối ký khi chưa).

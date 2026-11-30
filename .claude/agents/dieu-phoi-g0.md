@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G0
 Biến vấn đề lâm sàng thành câu hỏi PICO/PECO trả lời được, có kết cục chính đo được, đã đối chiếu bằng chứng hiện có và trùng lặp đăng ký (FINER).
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G0 — Câu hỏi nghiên cứu & tính khả thi (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G0`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G0-1 | Câu hỏi do bác sĩ chốt, máy không thay | PICO/PECO đủ 4 thành phần, MỘT kết cục chính đo được có thời điểm, giả thuyết H0/H1 kèm chiều kỳ vọng và loại kiểm định; loại câu hỏi xác định rõ. | SPIRIT 2025 (mục tiêu, kết cục); ICH E9(R1) 2019 (câu hỏi khoa học định trước) | G0-AUTO-01, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07 | Khoa học, Trung thực – minh bạch | Bác sĩ chốt đề tài + mục tiêu; hệ soạn phương án, kiểm đủ thành phần |
+| NTC-G0-2 | Tính mới chứng minh bằng y văn thật | Khoảng trống nghiên cứu dựa trên ≥ 1 PMID thật, số kết quả tìm kiếm thật, truy vấn phủ đủ khái niệm PICO đã chốt; người thật đọc lại bằng chứng. | Chống lãng phí nghiên cứu (Lancet REWARD 2014); TOP 2025 (tái lập truy vấn) | G0-AUTO-02, G0-AUTO-03, G0-AUTO-08, G0-HUMAN-06 | Khoa học, Trung thực – minh bạch, Tái lập | Hệ tìm + tổng hợp (cau-hoi-nghien-cuu, khoang-trong-nghien-cuu); bác sĩ đọc lại |
+| NTC-G0-3 | Không lặp lại nghiên cứu đang/đã làm | Tra ClinicalTrials.gov (máy) và WHO ICTRP/PROSPERO, đánh giá chồng lấn khi có thử nghiệm đang tuyển. | Tuyên bố Helsinki 2024 (tránh nghiên cứu không cần thiết, đăng ký); WHO ICTRP | G0-AUTO-06, G0-HUMAN-08 | Đạo đức, Khoa học | Hệ tra ClinicalTrials.gov; PI tra ICTRP/PROSPERO (gói ký) |
+| NTC-G0-4 | Khả thi đánh giá trước khi thiết kế | Chấm đủ 5 tiêu chí FINER, có lý do cho từng tiêu chí; chưa ĐẠT thì không sang G1. | FINER (Hulley, Designing Clinical Research) | G0-HUMAN-05 | Khoa học, Kiểm soát chất lượng liên tục | Hệ chấm đề xuất; bác sĩ xác nhận |
+| NTC-G0-5 | Hồ sơ sạch, đủ hợp đồng cho cổng sau | Không thông tin định danh trong mọi trường; checkpoint và artifact A1 đủ thành phần để cổng sau đọc máy. | Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15; Singapore Statement 2010 | G0-AUTO-00, G0-AUTO-04, G0-AUTO-05, G0-AUTO-07 | Tôn trọng đối tượng, Kiểm soát chất lượng liên tục | Hệ (máy chặn) |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G0` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - Không có cổng trước. Đề tài mới: điều phối tổng đã có mã đề tài + chủ đề (tiếng Anh `--query-en` khi chủ đề tiếng Việt).
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
