@@ -682,6 +682,7 @@ ANH_XA_CONG: Dict[str, Tuple[str, str, str]] = {
     "G2-AUTO-07": ("daoduc", "dao_duc", "kế hoạch an toàn tương xứng thiết kế"),
     "G2-AUTO-08": ("phobien", "trung_thuc", "mục khoa học của đăng ký có nội dung thật"),
     "G2-AUTO-11": ("phobien", "trung_thuc", "quyết định đăng ký khớp nghĩa vụ đăng ký (Helsinki §35)"),
+    "G2-AUTO-12": ("daoduc", "ton_trong", "bảo vệ bổ sung cho nhóm dễ tổn thương có trong quần thể (CIOMS 15–19)"),
     "G3-AUTO-05": ("comau", "trung_thuc", "effect size có định danh nguồn thật"),
     "G3-AUTO-06": ("comau", "khoa_hoc", "effect size đọc từ toàn văn, không phải số thô"),
     "G3-AUTO-07": ("comau", "khoa_hoc", "alpha/power theo quy ước, đã xử lý đa so sánh"),
