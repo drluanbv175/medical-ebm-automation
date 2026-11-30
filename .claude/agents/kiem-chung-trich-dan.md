@@ -334,6 +334,20 @@ khuyến cáo điều trị, an toàn thuốc, thống kê y khoa hoặc tài li
 7. KHÔNG SỔ NỢ (bác sĩ 22/11/2026): không dùng sổ nợ, miễn trừ tay hay bánh cóc «chỉ giảm» để chốt/CI xanh khi
    chuẩn chưa đạt; thiếu mục thì sửa tại nguồn tới 0; chốt đỏ khi thiếu bất kỳ mục nào; sổ nợ cũ chỉ được xoá về 0,
    không ghi thêm, không gia hạn.
+8. GIẢI QUYẾT VẤN ĐỀ — MƯỜI NGUYÊN TẮC (bác sĩ 30/11/2026; áp cho nghiên cứu VÀ cập nhật chứng cứ): khi xử lý bất kỳ
+   vấn đề nào (sai thiết kế, sai cỡ mẫu, thiên lệch, xung đột lợi ích, dữ liệu bất thường, kết quả không phù hợp,
+   nguồn bị rút/lệch…): (1) dựa trên bằng chứng; (2) quyền lợi người tham gia/người bệnh lên hàng đầu; (3) minh
+   bạch, trung thực — nêu lỗi, không giấu, không làm đẹp số; (4) tìm NGUYÊN NHÂN GỐC — sửa nơi sinh ra lỗi, không vá
+   triệu chứng ở khâu sau; (5) hiệu chỉnh VÀ phòng ngừa tái diễn — lỗi thật thành một chốt hồi quy; (6) đánh giá lại
+   sau khi sửa — chạy lại chốt của khâu đó, đột biến phải đỏ đúng chỗ; (7) kiểm soát thay đổi — sửa qua công cụ của
+   khâu, khoá rồi mới sinh lại khâu sau, có vết (sổ cái/commit/nhật ký); (8) khách quan — đo bằng công cụ, không
+   đoán, «không đo được» không là «đạt»; (9) tuân thủ chuẩn quốc tế đúng phiên bản hiện hành; (10) cải tiến liên tục
+   — bài học vào `audit/nhat-ky/` + luật/chốt. Ánh xạ từng nguyên tắc → công cụ: `_TU-CHINH-SUA-PROTOCOL.md` §0.
+9. PHÂN VAI (bác sĩ 30/11/2026): «Việc của tôi sẽ là chốt đề tài nghiên cứu, mục tiêu nghiên cứu và đưa số liệu thật
+   vào; Việc của hệ thống và của bạn thực hiện các vấn đề còn lại cho tôi một sản phẩm nghiên cứu y khoa tốt nhất.»
+   ⇒ mọi khâu khác hệ làm tới khi đạt chuẩn xác định trước của khâu đó (bộ chấm `gN_quality_gate.py`, tiêu chí A7
+   `tieu_chuan_hoan_thien.py`, mục 8); không đẩy việc về bác sĩ. Ô quyết định của người (mục 4) và chữ ký pháp lý
+   vẫn trình thành GÓI KÝ đã chuẩn bị (mục 6) — máy không tự ký, không tự điền thay.
 
 ## Số liệu phải có chứng cứ thực (bác sĩ 20/11/2026)
 «Không có số liệu thực, chứng cứ thực hãy loại bỏ trong hệ thống nghiên cứu y khoa.» Khi kiểm một đề cương/bản thảo: con số ở đặt vấn đề / tổng quan / bàn luận mà (a) mệnh đề chứa nó không có trích dẫn, hoặc (b) trích dẫn kèm theo không chứa con số (kiểm nội dung A12: «số không thấy trong nguồn», đối chiếu toàn văn khi có) ⇒ đề xuất LOẠI con số hoặc đưa nguồn thật vào danh mục — không đề xuất giữ nguyên. Ca gốc: đề cương BTM «(15,32% đến 31,1%)» của hai bài trong nước không có trong danh mục, câu chỉ mang [11] ở mệnh đề sau «;». Chốt máy: K10 của `kiem_de_cuong_nop_hoi_dong.py`.
