@@ -1,0 +1,26 @@
+{
+ "schema": "so_rui_ro_he_thong/v1",
+ "mo_ta": "Sổ rủi ro của CHÍNH dây chuyền nghiên cứu tự động (không phải của một đề tài). Mức xác suất/tác động: máy ước — bác sĩ chỉnh. Mỗi biện pháp phải là công cụ có thật trong repo; tools/so_rui_ro.py --he-thong chặn biện pháp chết. Căn cứ: ICH Q9(R1) 2023; ICH E6(R3) 2025.",
+ "rui_ro": [
+  {"id": "RH01", "rui_ro": "Trích dẫn ma, sai nội dung hoặc bài đã bị rút lọt vào đề cương/bản thảo/gói phát hành", "xac_suat": "trung bình", "tac_dong": "cao", "chu_nhan": "kiem-chung-trich-dan",
+   "bien_phap": [{"mo_ta": "Kiểm rút bài chuỗi 3 tầng", "cong_cu": "tools/check_citation_retraction.py"}, {"mo_ta": "A12 phủ toàn bộ trích dẫn gói cuối, rút bài còn hạn 30 ngày", "cong_cu": "tools/run_g10_assemble.py"}, {"mo_ta": "Đối chiếu số liệu với toàn văn", "cong_cu": "tools/kiem_so_lieu_toan_van.py"}]},
+  {"id": "RH02", "rui_ro": "Rò định danh người bệnh vào hồ sơ, sổ hay đầu ra", "xac_suat": "thấp", "tac_dong": "cao", "chu_nhan": "quan-ly-du-lieu",
+   "bien_phap": [{"mo_ta": "Bộ dò PII dùng chung cho văn bản và trường", "cong_cu": "tools/pii_van_ban.py"}, {"mo_ta": "G5 chặn định danh trực tiếp trong từ điển/dữ liệu", "cong_cu": "tools/g5_quality_gate.py"}]},
+  {"id": "RH03", "rui_ro": "Vượt cổng: máy tự ký, tự xưng đã duyệt hoặc ký sai vai", "xac_suat": "thấp", "tac_dong": "cao", "chu_nhan": "dieu-phoi-nghien-cuu",
+   "bien_phap": [{"mo_ta": "Hợp đồng cổng fail-closed theo vai", "cong_cu": "tools/gate_contract.py"}, {"mo_ta": "Ký qua sổ cái niêm phong, chấm chất lượng trước khi ghi", "cong_cu": "tools/approve_gate.py"}, {"mo_ta": "Sổ cái phê duyệt chuỗi băm", "cong_cu": "runtime/approval_ledger.py"}]},
+  {"id": "RH04", "rui_ro": "Sửa ở khâu sau thay vì khâu gốc; sửa nội dung khâu đã khoá ngoài kiểm soát thay đổi", "xac_suat": "trung bình", "tac_dong": "trung bình", "chu_nhan": "dieu-phoi-nghien-cuu",
+   "bien_phap": [{"mo_ta": "Đo khâu đang mở, danh sách khoá theo thứ tự", "cong_cu": "tools/buoc_dang_mo.py"}, {"mo_ta": "Sổ khoá phát hiện khoá bị phá; mở khoá chỉ qua CAPA", "cong_cu": "tools/so_khoa.py"}]},
+  {"id": "RH05", "rui_ro": "Thông số then chốt lệch giữa các cổng (N, α, power, thiết kế, kết cục chính)", "xac_suat": "trung bình", "tac_dong": "cao", "chu_nhan": "dieu-phoi-nghien-cuu",
+   "bien_phap": [{"mo_ta": "Nhất quán xuyên cổng", "cong_cu": "tools/nhat_quan_xuyen_cong.py"}, {"mo_ta": "G10 chặn thông số lệch", "cong_cu": "tools/g10_quality_gate.py"}]},
+  {"id": "RH06", "rui_ro": "Phân tích lệch SAP đã khoá (HARKing, bỏ kết cục, đổi phương pháp sau khi thấy dữ liệu)", "xac_suat": "thấp", "tac_dong": "cao", "chu_nhan": "phan-tich-thong-ke",
+   "bien_phap": [{"mo_ta": "G4 khoá SAP có băm hợp đồng", "cong_cu": "tools/g4_quality_gate.py"}, {"mo_ta": "G6 đối chiếu script và lượt chạy với SAP", "cong_cu": "tools/g6_quality_gate.py"}, {"mo_ta": "Kiểm chéo G6 độc lập", "cong_cu": "tools/kiem_cheo_g6.py"}]},
+  {"id": "RH07", "rui_ro": "Mất vết: không trả lời được ai đổi gì, lúc nào, vì sao", "xac_suat": "trung bình", "tac_dong": "trung bình", "chu_nhan": "he_thong",
+   "bien_phap": [{"mo_ta": "Vết kiểm toán chuỗi băm", "cong_cu": "tools/vet_kiem_toan.py"}, {"mo_ta": "Toàn vẹn hồ sơ exports", "cong_cu": "tools/verify_exports_integrity.py"}]},
+  {"id": "RH08", "rui_ro": "Cùng một lỗi lặp lại vì bài học không được dùng lại; vấn đề đóng khi chưa sửa tận gốc", "xac_suat": "trung bình", "tac_dong": "trung bình", "chu_nhan": "he_thong",
+   "bien_phap": [{"mo_ta": "CAPA bắt buộc nguyên nhân gốc, chốt máy phòng tái diễn, chạy lại đánh giá hiệu lực", "cong_cu": "tools/capa.py"}, {"mo_ta": "Kho tri thức tra bài học trước khi sửa", "cong_cu": "tools/kho_tri_thuc.py"}]},
+  {"id": "RH09", "rui_ro": "Đề cương nộp hội đồng thiếu phần/nguyên tắc chưa đo được mà bị báo xanh", "xac_suat": "trung bình", "tac_dong": "trung bình", "chu_nhan": "dieu-phoi-nghien-cuu",
+   "bien_phap": [{"mo_ta": "Ma trận 8 nguyên tắc × phần đề cương (ô chưa đo = ⚪, không xanh)", "cong_cu": "tools/tam_nguyen_tac_de_cuong.py"}, {"mo_ta": "Sổ đọc từng đơn vị gắn băm", "cong_cu": "tools/so_doc_de_cuong.py"}]},
+  {"id": "RH10", "rui_ro": "Báo «sẵn sàng» khi cổng tiền đề chưa đạt hoặc chưa đo được", "xac_suat": "thấp", "tac_dong": "trung bình", "chu_nhan": "dieu-phoi-nghien-cuu",
+   "bien_phap": [{"mo_ta": "Mức sẵn sàng cố ý bi quan", "cong_cu": "tools/study_readiness.py"}, {"mo_ta": "Bảng trách nhiệm cổng chấm sống", "cong_cu": "tools/hoi_dong_cong.py"}]}
+ ]
+}

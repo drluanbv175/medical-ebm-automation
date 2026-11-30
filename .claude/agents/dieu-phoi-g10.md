@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G10
 Đề cương thống nhất 18 mục dựng từ quyết định đã chốt + manifest ràng buộc artifact các cổng, đúng mục đích phát hành.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G10 — Khoá gói phát hành (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G10`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G10-1 | Chỉ phát hành khi mọi cổng trước vẫn đạt | Cổng tiền đề theo mục đích đạt khi CHẤM SỐNG; cổng cứng còn khoá; chuỗi checkpoint tươi, không downstream cũ/mồ côi. | Nguyên tắc tổng nghiên cứu (bác sĩ 30/11/2026); ICH E6(R3) 2025 | G10-AUTO-02, G10-AUTO-02B, G10-AUTO-03, G10-AUTO-04 | Kiểm soát chất lượng liên tục | Hệ (máy chặn) |
+| NTC-G10-2 | Nhất quán xuyên cổng | Đề cương, SAP, đăng ký, kết quả, đạo đức, checklist nhất quán; thông số then chốt (N · α · power · thiết kế · kết cục chính · giả thuyết) khớp; StudySpec tính lại không mâu thuẫn. | SPIRIT 2025 + CONSORT 2025 (khớp đề cương–báo cáo); TOP 2025 | G10-AUTO-06, G10-AUTO-11, G10-HUMAN-02 | Trung thực – minh bạch, Hợp lệ – tin cậy | Hệ (nhat_quan_xuyen_cong) |
+| NTC-G10-3 | Mọi trích dẫn có toàn văn và còn hiệu lực | A12 phủ toàn bộ trích dẫn của gói cuối; bài không lấy được toàn văn bị loại khỏi văn bản; kiểm rút bài còn hạn 30 ngày. | ICMJE 1/2026; COPE | G10-AUTO-05, G10-AUTO-12 | Trung thực – minh bạch, Khoa học | Hệ (kiem-chung-trich-dan) |
+| NTC-G10-4 | Lưu trữ an toàn, tái sử dụng được | Rà nguy cơ tái định danh, quyền truy cập, quyền phát hành; lưu trữ, retention, môi trường phần mềm, từ điển dữ liệu, audit trail; không lưu liên lạc cá nhân. | Nguyên tắc FAIR (2016); Luật 91/2025/QH15; ICH E6(R3) 2025 | G10-AUTO-08, G10-HUMAN-03, G10-HUMAN-04 | Tôn trọng đối tượng, Tái lập | Hệ soạn; PI xác nhận |
+| NTC-G10-5 | Gói khoá toàn vẹn, không tự xưng | Đúng schema; gói đủ tệp, đường dẫn an toàn, không placeholder; manifest SHA-256 còn nguyên; không tự tuyên bố đã nộp/được chấp nhận; PI khoá đúng checkpoint. | TOP 2025; ICMJE 1/2026 | G10-AUTO-01, G10-AUTO-07, G10-AUTO-09, G10-AUTO-10, G10-HUMAN-01, G10-HUMAN-05 | Kiểm soát chất lượng liên tục, Trung thực – minh bạch | Gói ký: PI khoá |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G10` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - Theo `release.purpose` trong `G10_RELEASE_READINESS.json`: `ETHICS_SUBMISSION`/`REGISTRY_UPDATE` ⇒ G0–G4 (G2 ≥ `READY_FOR_IRB_SUBMISSION`, G4 ≥ READY); mục đích khác ⇒ đủ G0–G9 khoá.
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->

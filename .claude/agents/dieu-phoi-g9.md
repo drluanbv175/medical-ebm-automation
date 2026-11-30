@@ -18,6 +18,24 @@ bác sĩ chưa đồng ý (`_HOI-DONG-CONG.md` §5 — chi phí).
 ## 1. Mục tiêu cổng G9
 ICMJE 4 tiêu chí + CRediT, xung đột lợi ích, khai AI, chia sẻ dữ liệu (ICMJE 1/2026), thư gửi tạp chí, checklist chuẩn báo cáo — khớp khai báo G8.
 
+<!-- NGUYEN-TAC-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py từ config/nguyen_tac_cong.json — KHÔNG sửa tay) -->
+## Nguyên tắc riêng của cổng G9 — Liêm chính tác giả & công bố (bác sĩ duyệt 30/11/2026)
+
+Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy của bộ chấm cổng; tiêu chí rỗng = ⚪ CHƯA ĐO ĐƯỢC (không bao giờ tính xanh). Chấm sống: `python3 tools/nguyen_tac_cong.py cham --study <mã> --cong G9`.
+
+| Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
+|---|---|---|---|---|---|---|
+| NTC-G9-1 | Quyền tác giả đúng đóng góp | Mỗi tác giả đủ 4 tiêu chí ICMJE, CRediT, đọc bản cuối; thứ tự tác giả, acknowledgements, guarantor chốt. | ICMJE 1/2026; CRediT | G9-HUMAN-01, G9-HUMAN-02 | Trung thực – minh bạch | Gói ký: từng tác giả |
+| NTC-G9-2 | Độc lập với nhà tài trợ, minh bạch xung đột lợi ích | COI, tài trợ, vai trò nhà tài trợ đầy đủ; tác giả được truy cập dữ liệu và độc lập phân tích/công bố. | ICMJE 1/2026 | G9-HUMAN-03, G9-HUMAN-05A | Khách quan, Trung thực – minh bạch | Gói ký: tác giả + PI |
+| NTC-G9-3 | Không lộ người tham gia, khai AI trung thực | Khai AI đúng công cụ/mục đích, con người chịu trách nhiệm, không tải dữ liệu nhạy cảm; đạo đức/đồng thuận/đăng ký cuối; hồ sơ chỉ dùng mã tham chiếu. | ICMJE 1/2026; Luật 91/2025/QH15 | G9-AUTO-06, G9-HUMAN-04, G9-HUMAN-08 | Tôn trọng đối tượng, Trung thực – minh bạch | Hệ soạn; PI xác nhận |
+| NTC-G9-4 | Nguyên gốc và kênh công bố chính danh | Không nộp song song, rà trùng lặp/preprint; tạp chí đích kiểm từ nguồn chính thức (tránh tạp chí săn mồi); trích dẫn kiểm rút bài còn hạn 30 ngày. | COPE; ICMJE 1/2026 | G9-AUTO-04, G9-HUMAN-06, G9-HUMAN-07 | Trung thực – minh bạch | Hệ kiểm; PI xác nhận |
+| NTC-G9-5 | Gói ký toàn vẹn | Đúng schema; G2/G4/G5/G8 còn khoá; manifest SHA-256; tuyên bố dữ liệu cuối; PI ký đúng checkpoint, khác người ký cổng khác; xác nhận thể chế; tờ Hard Gate khớp hồ sơ điện tử. | ICH E6(R3) 2025; ICMJE 1/2026 | G9-AUTO-01, G9-AUTO-02, G9-AUTO-03, G9-AUTO-05, G9-AUTO-07, G9-AUTO-08, G9-HUMAN-05, G9-HUMAN-09, G9-HUMAN-10, G9-HUMAN-11 | Kiểm soát chất lượng liên tục, Trung thực – minh bạch | Hệ (máy chặn); gói ký: PI + thể chế |
+
+**NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G9` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
+
+**Quyền quyết định.** Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do chặn, hai lựa chọn (hệ làm tiếp cho tới khi hết chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "<nguyên văn>"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.
+<!-- NGUYEN-TAC-CONG:KET-THUC -->
+
 ## 2. Tiền đề — chấm sống, chỉ đọc
 - G8 chấm sống `PASS_G8_REVIEW_RECORDED`; G2 đã duyệt, G4/G5 khoá (G9-AUTO-03).
 <!-- TIEN-DE-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
