@@ -1,5 +1,7 @@
 # Sổ quyết định của hội đồng nghiên cứu — hai-long-benh-nhan-C1a-BVQY175
 
+> Trạng thái: sổ quyết định TƯ VẤN của hội đồng nghiên cứu của hệ, chưa được phê duyệt. Cần bác sĩ kiểm chứng; sổ này không thay chữ ký của chủ nhiệm, thống kê viên hay Hội đồng bệnh viện.
+
 - Ngày: 23/11/2026
 - Căn cứ giao việc: bác sĩ chủ nhiệm 22/11/2026 — hội đồng của hệ giải quyết dữ kiện/quyết định chuyên môn, quản lý xung đột lợi ích, hoàn thiện SAP; bác sĩ chốt đề tài/mục tiêu, nhập số liệu thật và ký.
 - Mỗi quyết định có căn cứ kiểm được (chuẩn, nguồn PMID/DOI đã kiểm rút bài, văn bản pháp quy, hoặc dữ kiện trong hồ sơ). Thay thế chỉ áp khi đoạn cũ xuất hiện đúng một lần.
