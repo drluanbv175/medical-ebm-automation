@@ -431,12 +431,28 @@ def phuong_phap_kc_ty_le(sap4: str) -> Optional[str]:
     return None
 
 
+# ─────────────────────────── gom cụm (SAP §4) ───────────────────────────
+def _co_cum(nhan4: Dict[str, str]) -> bool:
+    """Phân tích chính có tính cấu trúc cụm: dòng «Hiệu chỉnh cụm» có nội dung (không «không áp dụng») hoặc dòng
+    «Phương pháp» nêu cụm/GEE/hiệu ứng ngẫu nhiên theo cụm."""
+    cum = _gia_tri(nhan4, "Hiệu chỉnh cụm")
+    return bool(cum and not re.match(r"\s*không áp dụng", cum, re.I)) or bool(
+        re.search(r"\bcum\b|cluster|\bgee\b|hieu\s+ung\s+ngau\s+nhien\s+theo\s+cum",
+                  bo_dau_d(_gia_tri(nhan4, "Phương pháp"))))
+
+
+def co_cum_sap(sap4: str) -> bool:
+    """SAP §4 (thân mục) có tính cấu trúc cụm — cùng luật `phan_tich_chinh.cum.co` của rut_noi_dung (30/11/2026: chốt
+    G4-AUTO-04 đối chiếu phương pháp biến cố hiếm với thiết kế cụm dùng chung hàm này)."""
+    return _co_cum(_nhan_muc(_dong_muc(unicodedata.normalize("NFC", sap4 or ""))))
+
+
 # ─────────────────────────── biến cố hiếm (SAP §5) ───────────────────────────
 def phuong_phap_bien_co_hiem(sap5: str) -> dict:
     """Phương pháp biến cố hiếm SAP §5 khai: {"co_dong", "o_trong", "phuong_phap" (mã | None), "dong"}.
 
-    Mã (khớp g4_quality_gate.BIEN_CO_HIEM): firth_dk (Firth có điều kiện) · firth · mo_ta_chinh_xac (Clopper–Pearson +
-    Fisher)."""
+    Mã (khớp g4_quality_gate.BIEN_CO_HIEM): firth_dk (Firth có điều kiện) · firth_bootstrap_cum (Firth + KTC bootstrap
+    theo cụm, 30/11/2026) · firth · mo_ta_chinh_xac (Clopper–Pearson + Fisher)."""
     dong = next((d for d in (sap5 or "").splitlines() if "bien co hiem" in bo_dau_d(d)), "")
     bd = bo_dau_d(dong)
     o_trong = "[can" in bd
@@ -444,11 +460,32 @@ def phuong_phap_bien_co_hiem(sap5: str) -> dict:
     if not o_trong:
         if "firth" in bd and re.search(r"co\s+dieu\s+kien|conditional", bd):
             pp = "firth_dk"
+        elif "firth" in bd and re.search(r"bootstrap\s+theo\s+cum|cluster\s+bootstrap|bootstrap\s+by\s+cluster", bd):
+            pp = "firth_bootstrap_cum"
         elif "firth" in bd:
             pp = "firth"
         elif "clopper" in bd or ("chinh xac" in bd and "fisher" in bd):
             pp = "mo_ta_chinh_xac"
     return {"co_dong": bool(dong), "o_trong": o_trong, "phuong_phap": pp, "dong": dong.strip()}
+
+
+_KTC_PHAT_RE = re.compile(r"hop\s+ly\s+(?:co\s+)?phat|penali[sz]ed\s+(?:profile\s+)?likelihood|profile\s+penali[sz]ed")
+
+
+def dong_firth_ktc_phat(van: str) -> List[int]:
+    """Số dòng (đếm từ 1) khai mô hình Firth với KTC hợp lý (có) phạt mà KHÔNG nhắc bootstrap trên cùng dòng.
+
+    30/11/2026 (C1a): sửa đổi số 6 chọn Firth + KTC bootstrap theo cụm ở dòng biến cố hiếm §5, nhưng §9 (kịch bản nhị
+    phân) và đề cương nộp (mục 2.5.1) vẫn ghi «KTC hợp lý có phạt» — không chốt nào bắt. Khi phương pháp biến cố hiếm là
+    `firth_bootstrap_cum`, mọi dòng hàm này trả về là chỗ trái với dòng biến cố hiếm. Dòng có «bootstrap» (vd dòng biến
+    cố hiếm nêu lý do không dùng KTC hợp lý phạt, hoặc chỉ báo kèm để tham chiếu) không tính. Một đoạn văn một dòng
+    nên đơn vị là đoạn."""
+    ra: List[int] = []
+    for i, d in enumerate(unicodedata.normalize("NFC", van or "").splitlines(), 1):
+        bd = bo_dau_d(d)
+        if "firth" in bd and _KTC_PHAT_RE.search(bd) and "bootstrap" not in bd:
+            ra.append(i)
+    return ra
 
 
 # ─────────────────────────── α, số phía, seed, phiên bản R ───────────────────────────
@@ -1100,8 +1137,7 @@ def rut_noi_dung(sap_text: str, out_dir: Optional[Path] = None) -> Dict[str, Any
     bien_dl = _gia_tri(nh(5), "Biến độc lập đưa vào")
     cum = _gia_tri(nh(4), "Hiệu chỉnh cụm")
     pp_chinh = _gia_tri(nh(4), "Phương pháp")
-    co_cum = bool(cum and not re.match(r"\s*không áp dụng", cum, re.I)) or bool(
-        re.search(r"\bcum\b|cluster|\bgee\b|hieu\s+ung\s+ngau\s+nhien\s+theo\s+cum", bo_dau_d(pp_chinh)))
+    co_cum = _co_cum(nh(4))
     if "logistic_dk" in ho:
         kieu_ghep = "ca_the"
     elif re.search(r"ghep\s+theo\s+tan\s+suat|frequency\s+match|logistic\s+khong\s+dieu\s+kien",

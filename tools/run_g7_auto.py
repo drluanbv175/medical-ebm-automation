@@ -1463,7 +1463,8 @@ def _bang_bien_co_hiem_g6(b: Any, tien_to: str) -> list[str]:
     tieu_de = f"Biến cố hiếm — {_mot_dong(b.get('ten') or '?')} (G6, `{tien_to}_table4b_bien_co_hiem.txt`)"
     if b.get("error"):
         return [f"{tieu_de}: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(b['error'])}]  ", ""]
-    if b.get("phuong_phap") in ("firth", "firth_dk"):  # 23/11/2026: firth_dk = Firth có điều kiện (ghép cặp)
+    # 23/11/2026: firth_dk = Firth có điều kiện (ghép cặp); 30/11/2026: firth_bootstrap_cum = KTC bootstrap theo cụm
+    if b.get("phuong_phap") in ("firth", "firth_dk", "firth_bootstrap_cum"):
         return _bang_firth_g6(b, tieu_de)
     # «95% CI» là cụm cố định bộ tự kiểm số bỏ qua (kiem_so_trich_g6) — viết «KTC 95%» sẽ bị coi là số chép sai
     dong = [f"*{tieu_de}* {NHAN_DOI_CHIEU_G6}  ", "", "| Nhóm | Biến cố/n | Tỷ lệ | 95% CI chính xác |", "|---|---|---|---|"]
@@ -1479,12 +1480,18 @@ def _bang_bien_co_hiem_g6(b: Any, tien_to: str) -> list[str]:
 def _bang_firth_g6(b: dict, tieu_de: str) -> list[str]:
     """Biến cố hiếm theo Firth (23/11/2026): OR hợp lý phạt + KTC hợp lý phạt hồ sơ + p tỷ số hợp lý phạt của G6 —
     chép NGUYÊN VĂN. Cận KTC hồ sơ G6 không tìm được (None) ⇒ ô [CẦN THỐNG KÊ VIÊN], không in số."""
-    dong = [f"*{tieu_de} — n = {_so_g6(b.get('n'))}, số biến cố = {_so_g6(b.get('so_bien_co'))}* {NHAN_DOI_CHIEU_G6}  ",
-            "", "| Biến | OR (Firth) | 95% CI hợp lý phạt hồ sơ | p tỷ số hợp lý phạt |", "|---|---|---|---|"]
+    boot = b.get("phuong_phap") == "firth_bootstrap_cum"  # 30/11/2026: KTC bootstrap theo cụm, p bootstrap
+    bs = b.get("bootstrap") or {}
+    cum = (f", {_so_g6(b.get('so_cum'))} cụm «{_mot_dong(b.get('cot_cum'))}», {_so_g6(bs.get('dung'))}/"
+           f"{_so_g6(bs.get('so_lap'))} lần lặp bootstrap dùng được" if boot else "")
+    dong = [f"*{tieu_de} — n = {_so_g6(b.get('n'))}, số biến cố = {_so_g6(b.get('so_bien_co'))}{cum}* "
+            f"{NHAN_DOI_CHIEU_G6}  ", "",
+            ("| Biến | OR (Firth) | 95% CI bootstrap theo cụm | p bootstrap |" if boot
+             else "| Biến | OR (Firth) | 95% CI hợp lý phạt hồ sơ | p tỷ số hợp lý phạt |"), "|---|---|---|---|"]
     for r in b.get("results") or []:
         ci = r.get("CI_95")
         o_ci = (_ci_g6(ci) if isinstance(ci, (list, tuple)) and None not in ci
-                else "[CẦN THỐNG KÊ VIÊN — G6 không tìm được cận KTC hồ sơ]")
+                else f"[CẦN THỐNG KÊ VIÊN — G6 không tìm được cận KTC{'' if boot else ' hồ sơ'}]")
         dong.append(f"| `{_mot_dong(r.get('variable', '?'))}` | {_so_g6(r.get('OR_adj'))} | {o_ci} | {_p_g6(r.get('p'))} |")
     return dong + [""]
 

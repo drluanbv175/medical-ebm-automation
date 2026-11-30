@@ -90,7 +90,8 @@ THAM_SO = {
     "event": ("--event", "s"),
     "n_imputations": ("--n-imputations", "nguyen"),
     # 24/11/2026: hạt giống của bộ gán đa trị (BoGanPMM) — SAP khai «Random seed» thì đặc tả ghi đúng số đó để chạy lại
-    # cho cùng kết quả trên mọi máy; vắng ⇒ HAT_GIONG_MI của engine (ghi trong đầu ra).
+    # cho cùng kết quả trên mọi máy. 30/11/2026: vắng ⇒ `chay` điền hạt giống SAP §10 (ap_hat_giong_sap); khai khác
+    # SAP ⇒ `kiem` LỖI; SAP chưa chốt hạt giống ⇒ HAT_GIONG_MI của engine (ghi trong đầu ra).
     "hat_giong": ("--hat-giong", "nguyen"),
     "loc": ("--loc", "bt"),
     # 23/11/2026 (G7 phát hiện G6 lệch SAP — thử nghiệm không kém hơn): phương pháp KTC hiệu số nguy cơ ĐÚNG như SAP §4
@@ -445,6 +446,7 @@ def kiem_dac_ta(d: Path, dt: dict) -> dict:
         loi += kiem_bien_co_hiem_sap(ds, hd)
         loi += kiem_bo_ghep_sap(ds, hd)
         loi += kiem_du_lieu_thieu_sap(ds, hd)
+        loi += kiem_hat_giong_sap(ds, hd)
         loi += kiem_pls_sap(ds, hd)
         qt = quan_the_chinh_sap(hd)
         for pt in ds:
@@ -466,7 +468,8 @@ def kiem_dac_ta(d: Path, dt: dict) -> dict:
                         "--vai PI|THONG_KE_VIEN --tham-chieu <mã người duyệt> --ap-dung` "
                         f"(ghi nguoi_duyet «<VAI>:<tham chiếu>:<YYYY-MM-DD>:{dau}»)")
     return {"loi": loi, "canh_bao": canh_bao, "dau": dau, "duyet": duyet, "sap_khop": sap_khop, "phan_tich": ds,
-            "phu_sap": phu, "hop_dong_sap": (hd or {}).get("sha256_hop_dong")}
+            "phu_sap": phu, "hop_dong_sap": (hd or {}).get("sha256_hop_dong"),
+            "seed_sap": seed_sap_so(hd) if hd is not None else None}
 
 
 def _noi_dung(sap) -> dict:
@@ -512,10 +515,11 @@ def kiem_kc_hieu_so_sap(ds: list, sap_text: str) -> tuple[list[str], list[str]]:
 
 def kiem_bien_co_hiem_sap(ds: list, sap_text: str) -> list[str]:
     """Lỗi đặc tả ↔ phương pháp biến cố hiếm SAP §5 (23/11/2026). SAP khai phương pháp engine tự chạy (mo_ta_chinh_xac,
-    firth) ⇒ MỌI phân tích run_stats_analysis có kết cục (`outcome`) phải khai `bien_co_hiem` đúng mã đó (rào EPV có thể
-    chặn bất kỳ phân tích nhị phân nào — nhóm con, tổn hại); Firth kèm `cot_cum` ⇒ LỖI (Firth không có sai số chuẩn
-    theo cụm). Phương pháp engine chưa tự chạy (cờ False trong G4Q.BIEN_CO_HIEM) ⇒ phải có phân tích loai_bo_sung cùng
-    mã. SAP không có dòng biến cố hiếm (SAP cũ) ⇒ không đòi (chốt G4-AUTO-04 lo phần khai)."""
+    firth, firth_bootstrap_cum) ⇒ MỌI phân tích run_stats_analysis có kết cục (`outcome`) phải khai `bien_co_hiem` đúng
+    mã đó (rào EPV có thể chặn bất kỳ phân tích nhị phân nào — nhóm con, tổn hại); Firth kèm `cot_cum` ⇒ LỖI (KTC hợp
+    lý phạt bỏ qua cụm); firth_bootstrap_cum thiếu `cot_cum` ⇒ LỖI (30/11/2026). Phương pháp engine chưa tự chạy (cờ
+    False trong G4Q.BIEN_CO_HIEM) ⇒ phải có phân tích loai_bo_sung cùng mã. SAP không có dòng biến cố hiếm (SAP cũ) ⇒
+    không đòi (chốt G4-AUTO-04 lo phần khai)."""
     import g4_quality_gate as G4Q  # noqa: PLC0415 — danh mục phương pháp (tên, engine tự chạy?)
 
     bch = _noi_dung(sap_text).get("bien_co_hiem") or {}
@@ -546,8 +550,12 @@ def kiem_bien_co_hiem_sap(ds: list, sap_text: str) -> list[str]:
             loi.append(f"{pt.get('id')}: SAP §5 khai biến cố hiếm «{pp}» nhưng phân tích {ly}")
         elif pp == "firth" and ts.get("cot_cum"):
             loi.append(f"{pt.get('id')}: SAP §5 khai Firth cho biến cố hiếm nhưng phân tích có cột cụm "
-                       f"«{ts['cot_cum']}» — hồi quy Firth không có sai số chuẩn theo cụm; SAP thiết kế cụm cần "
-                       "phương pháp khác")
+                       f"«{ts['cot_cum']}» — KTC hợp lý phạt của Firth coi quan sát độc lập (bỏ qua cụm); SAP thiết "
+                       "kế cụm khai «firth_bootstrap_cum» (Firth + KTC bootstrap theo cụm)")
+        elif pp == "firth_bootstrap_cum" and not ts.get("cot_cum"):
+            # 30/11/2026: bootstrap theo cụm lấy mẫu lại CẢ cụm — thiếu cột cụm thì không có đơn vị lấy mẫu lại
+            loi.append(f"{pt.get('id')}: SAP §5 khai Firth + KTC bootstrap theo cụm nhưng phân tích không khai "
+                       "cot_cum — khai cột cụm của SAP §4")
     return loi
 
 
@@ -741,6 +749,79 @@ def kiem_du_lieu_thieu_sap(ds: list, sap) -> list[str]:
             loi.append(f"{pt.get('id')}: SAP §6 khai m {'≥' if dlt.get('m_toi_thieu') else '='} {m} bộ gán đa trị "
                        f"nhưng đặc tả khai n_imputations = {n}")
     return loi
+
+
+def seed_sap_so(sap) -> int | None:
+    """Hạt giống SAP §10 ĐÃ CHỐT (số nguyên) đọc từ hợp đồng SAP — None khi SAP chưa chốt hoặc không đọc được."""
+    v = (_noi_dung(sap).get("seed_sap") or {}).get("gia_tri")
+    try:
+        return int(v) if v is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _hat_giong_khai(ts: dict) -> list[tuple[str, object]]:
+    """Các chỗ đặc tả khai hạt giống: tham_so.hat_giong (engine) và tham_so.cau_hinh.hat_giong (phân tích bổ sung)."""
+    ra: list[tuple[str, object]] = []
+    if "hat_giong" in ts:
+        ra.append(("hat_giong", ts["hat_giong"]))
+    ch = ts.get("cau_hinh")
+    if isinstance(ch, dict) and "hat_giong" in ch:
+        ra.append(("cau_hinh.hat_giong", ch["hat_giong"]))
+    return ra
+
+
+def kiem_hat_giong_sap(ds: list, sap) -> list[str]:
+    """Lỗi đặc tả ↔ hạt giống SAP §10 (30/11/2026). SAP §10 chốt MỘT hạt giống dùng chung cho mọi thủ tục ngẫu nhiên
+    (gán đa trị, bootstrap, mô phỏng) ⇒ phân tích khai `hat_giong` (ở tham_so hoặc cau_hinh) KHÁC hạt giống đó ⇒ LỖI:
+    kết quả sẽ không tái lập được theo SAP. Phân tích không khai thì `chay` tự dùng hạt giống SAP (ap_hat_giong_sap).
+    SAP chưa chốt hạt giống ⇒ không đòi (G4 và G6-AUTO-02 lo phần khai)."""
+    seed = seed_sap_so(sap)
+    if seed is None:
+        return []
+    loi: list[str] = []
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) else None
+        if not isinstance(ts, dict):
+            continue
+        for noi, v in _hat_giong_khai(ts):
+            if isinstance(v, int) and not isinstance(v, bool) and v != seed:
+                loi.append(f"{pt.get('id')}: {noi} = {v} nhưng SAP §10 chốt hạt giống {seed} dùng chung cho mọi thủ "
+                           f"tục ngẫu nhiên — khai đúng {seed}, hoặc bỏ trống để `chay` tự dùng hạt giống SAP")
+    return loi
+
+
+def ap_hat_giong_sap(pt: dict, seed: int | None) -> tuple[dict, dict | None]:
+    """Điền hạt giống SAP §10 cho phân tích KHÔNG khai hạt giống, trước khi chạy (30/11/2026). Trước đây vắng hạt giống
+    thì mỗi công cụ dùng hạt giống mặc định của riêng nó (engine HAT_GIONG_MI, phân tích bổ sung 1) — khác SAP.
+    Áp cho run_stats_analysis (`--hat-giong`: gán đa trị, KTC bootstrap theo cụm), phân tích bổ sung có tuỳ chọn
+    hat_giong và phân tích đặc thù có tuỳ chọn hat_giong (dự báo: bootstrap lạc quan; kinh tế: bootstrap chi phí–hiệu
+    quả). PLS-SEM và phân tích nhân tố tự đọc hạt giống SAP; định tính không có thủ tục ngẫu nhiên.
+    Trả (phân tích để chạy, ghi nhận {gia_tri, nguon}) — ghi nhận None khi không có hạt giống nào được dùng."""
+    ts = pt.get("tham_so") or {}
+    if any(ts.get(k) for k in ("pls_sem", "phan_tich_nhan_to", "bang_chung")):
+        return pt, None
+    khai = _hat_giong_khai(ts)
+    if khai:
+        return pt, {"gia_tri": khai[0][1], "nguon": "đặc tả"}
+    if seed is None:
+        return pt, None
+    if ts.get("loai_bo_sung"):
+        import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415
+
+        tuy_chon = PSB.LOAI.get(ts["loai_bo_sung"], ((), ()))[1]
+        if "hat_giong" not in tuy_chon or not isinstance(ts.get("cau_hinh"), dict):
+            return pt, None
+        ts_moi = {**ts, "cau_hinh": {**ts["cau_hinh"], "hat_giong": seed}}
+    elif ts.get("loai_dac_thu"):
+        import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
+
+        if "hat_giong" not in PTD.LOAI_TUY_CHON.get(ts["loai_dac_thu"], ()):
+            return pt, None
+        ts_moi = {**ts, "hat_giong": seed}
+    else:
+        ts_moi = {**ts, "hat_giong": seed}
+    return {**pt, "tham_so": ts_moi}, {"gia_tri": seed, "nguon": "SAP §10"}
 
 
 def _quan_the_rieng() -> tuple:
@@ -1076,6 +1157,9 @@ def lenh_chay(args) -> int:
                 continue
             muc["bien_thua"] = bt
             print(f"   quy tắc biến thưa: bỏ {bt['bo'] or 'không biến nào'} (ngưỡng {bt['toi_thieu']})")
+        pt, hg = ap_hat_giong_sap(pt, k.get("seed_sap"))  # 30/11/2026: thủ tục ngẫu nhiên theo hạt giống SAP §10
+        if hg:
+            muc["hat_giong"] = hg
         if ts_pt.get("pls_sem"):  # R seminr + cSEM (kiểm chéo nằm trong lượt) — tự đọc bộ khoá bằng cùng hàm của cổng
             lenh = [sys.executable, str(TOOLS / "pls_sem.py"), "chay", "--study", args.study, "--gate", gate,
                     *doi_so_run_stats(pt)]  # fmt: skip
@@ -1136,7 +1220,9 @@ def lenh_chay(args) -> int:
 
             meta = _doc_json(d / "study_meta.json")
             g1 = (meta.get("gate_params") or {}).get("G1") or {}
-            hg = HG6.sinh(args.study, d, [p for p in k["phan_tich"] if not chi or p["id"] in chi], chi_muc,
+            # 30/11/2026: hình vẽ lại thủ tục ngẫu nhiên (mặt phẳng CE) ⇒ cùng hạt giống SAP đã dùng khi chạy
+            hg = HG6.sinh(args.study, d, [ap_hat_giong_sap(p, k.get("seed_sap"))[0] for p in k["phan_tich"]
+                                          if not chi or p["id"] in chi], chi_muc,
                           str(g1.get("design") or meta.get("design_code") or ""))
             chi_muc["bieu_do"] = {"tep": HG6.TEP_KQ, "dem": hg["dem"],
                                   "thieu_bat_buoc": (hg.get("kiem_danh_muc") or {}).get("thieu_bat_buoc", [])}

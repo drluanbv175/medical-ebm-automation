@@ -205,7 +205,10 @@ def khong_ap_dung(nhan: str, dong: str, thiet_ke: str, meta: Mapping[str, Any]) 
     """Lý do phần này KHÔNG áp dụng cho đề tài (None = có áp dụng)."""
     t = bo_dau(dong)
     g1 = _gp(meta, "G1")
-    if re.search(r"mau sinh hoc|lay mau|lay mau mau|biological sample|5 ml mau", t) and thiet_ke != "diagnostic":
+    # 01/12/2026 (CI gia-lap rct_cum, PR #453): «lấy mẫu lại» là tái chọn mẫu THỐNG KÊ (bootstrap) — dòng khuôn SAP §5
+    # cho thiết kế cụm nêu «lấy mẫu lại cả cụm có hoàn lại» bị luật cũ «lay mau» coi là thu mẫu sinh học ⇒ điền ô biến
+    # cố hiếm thành «Không áp dụng — đề tài không thu mẫu sinh học», G4-AUTO-04 REVIEW, G4 dừng ở bản nháp
+    if re.search(r"mau sinh hoc|lay mau(?!\s+lai)|biological sample|5 ml mau", t) and thiet_ke != "diagnostic":
         return "đề tài không thu mẫu sinh học"
     if re.search(r"muc tieu 2", t) and len(g1.get("objectives") or []) < 2:
         return "đề tài chỉ có 1 mục tiêu"

@@ -810,8 +810,9 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
                                                            "phòng khám đồng ý, thống kê viên thông báo nhánh cho "
                                                            "phòng khám (SPIRIT 23)")})
     # thống kê viên chọn cách tính cấu trúc cụm ở SAP §4 (khớp G6: Poisson sai số chuẩn theo cụm phòng khám)
-    # 23/11/2026: RCT gốc khai Firth cho biến cố hiếm; thiết kế CỤM giữ mô tả chính xác (Firth không có sai số chuẩn
-    # theo cụm — chay_sap_g6 `kiem` chặn Firth kèm cột cụm)
+    # 23/11/2026: RCT gốc khai Firth cho biến cố hiếm; thiết kế CỤM giữ mô tả chính xác (Firth thường không có sai số
+    # chuẩn theo cụm — chay_sap_g6 `kiem` chặn Firth kèm cột cụm; từ 30/11/2026 khuôn §5 theo cụm đưa hai lựa chọn
+    # mo_ta_chinh_xac · firth_bootstrap_cum — kịch bản này giữ lựa chọn thứ nhất)
     from gia_lap_kich_ban_them import TRA_LOI_MO_TA_CHINH_XAC  # noqa: PLC0415
 
     hs["tra_loi_G4"] = [(r"cau truc cum", "Hồi quy Poisson với sai số chuẩn theo cụm (cluster-robust), phòng khám là "

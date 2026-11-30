@@ -10,8 +10,11 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 for _p in (str(ROOT / "tools"), str(ROOT)):
@@ -175,5 +178,54 @@ def test_truc_cong_cu_do_luong_a2_cu_la_can_xem_moi_la_khop(tmp_path):
                   newline="\n")
     assert NQ._truc_cong_cu_do_luong(d, STUDY, _meta(d))["muc"] == NQ.MUC_CAN_XEM
     a2.write_text(G1._specialist_module_section("prom_tool", d, STUDY), encoding="utf-8", newline="\n")
+    k = NQ._truc_cong_cu_do_luong(d, STUDY, _meta(d))
+    assert k["muc"] == NQ.MUC_KHOP, k["ghi_chu"]
+
+
+# ── ④ «hội tụ» số học không phải độ giá trị hội tụ (30/11/2026) ─────────────────────────────────────────────────────
+# Lỗi thật: SAP C1a §5 thêm «hơn 5% lần lặp không hội tụ» (bootstrap Firth theo cụm) ⇒ bộ đọc COSMIN ghi «SAP §2, §5»
+# cho dòng độ giá trị hội tụ, lệch A2 đã sinh («SAP §2») ⇒ trục cong_cu_do_luong báo lệch cứng giả.
+_SAP_HOI_TU = """# SAP
+### §2. Biến số
+Điểm tổng hợp A1–F1 — đối chiếu hội tụ với G1.
+### §5. Mô hình đa biến
+Biến cố hiếm ⇒ Firth + KTC bootstrap theo cụm; hơn 5% lần lặp không hội tụ thì chỉ báo tỷ lệ.
+"""
+
+
+@pytest.mark.parametrize("cau", [
+    "đối chiếu hội tụ với G1", "đánh giá giá trị hội tụ với G1", "Giá trị hội tụ (kiểm định giả thuyết định trước)",
+    "để đánh giá sự hội tụ. Ý định", "giả thuyết giá trị hội tụ ρ > 0,50", "độ giá trị hội tụ hoặc phân biệt",
+    "tương quan hội tụ với G1", "kết cục đối chiếu/hội tụ", "mức độ hội tụ giữa mục hỏi", "hội tụ–phân biệt",
+    "convergent validity", "giá trị phân biệt"])
+def test_hoi_tu_do_luong_van_khop(cau):
+    assert re.search(G1._HOI_TU_DO_LUONG, cau, re.I), cau
+
+
+@pytest.mark.parametrize("cau", [
+    "hơn 5% lần lặp không hội tụ thì chỉ báo", "mô hình hội tụ tốt", "Cox không hội tụ", "lặp tới hội tụ",
+    "sự hội tụ của thuật toán", "mức độ hội tụ của mô hình", "hệ số/SE khổng lồ, không hội tụ", "convergence"])
+def test_hoi_tu_so_hoc_khong_khop(cau):
+    assert not re.search(G1._HOI_TU_DO_LUONG, cau, re.I), cau
+
+
+def test_cosmin_khong_dem_hoi_tu_so_hoc_cua_sap(tmp_path):
+    d = _de_tai(tmp_path, dc=DC.replace("Cronbach's alpha", "Cronbach's alpha; tương quan hội tụ với G1"))
+    (d / f"G4_A5_SAP_FINAL_{STUDY}.md").write_text(_SAP_HOI_TU, encoding="utf-8", newline="\n")
+    dong = [x for x in G1._bang_cosmin(d, STUDY) if x.startswith("- Độ giá trị hội tụ/phân biệt")]
+    assert dong == ["- Độ giá trị hội tụ/phân biệt: đã có — đề cương nộp mục 4.5.3; SAP §2"], dong
+    # đề cương chỉ nói hội tụ SỐ HỌC ⇒ đặc tính vẫn chưa có
+    d2 = _de_tai(tmp_path / "b", dc=DC.replace("Cronbach's alpha", "Cronbach's alpha; mô hình không hội tụ thì báo"))
+    assert "- Độ giá trị hội tụ/phân biệt: [CẦN công cụ tham chiếu đã kiểm định]" in G1._bang_cosmin(d2, STUDY)
+
+
+def test_truc_cong_cu_do_luong_khong_lech_khi_sap_them_hoi_tu_so_hoc(tmp_path):
+    d = _de_tai(tmp_path, dc=DC.replace("Cronbach's alpha", "Cronbach's alpha; tương quan hội tụ với G1"))
+    (d / "pha_cong_cu").mkdir()
+    sap = d / f"G4_A5_SAP_FINAL_{STUDY}.md"
+    sap.write_text(_SAP_HOI_TU.split("### §5")[0], encoding="utf-8", newline="\n")  # A2 sinh khi SAP chưa có §5
+    (d / f"G1_A2_PROTOCOL_DESIGN_{STUDY}.md").write_text(G1._specialist_module_section("prom_tool", d, STUDY),
+                                                          encoding="utf-8", newline="\n")
+    sap.write_text(_SAP_HOI_TU, encoding="utf-8", newline="\n")  # sửa đổi SAP thêm câu hội tụ số học ở §5
     k = NQ._truc_cong_cu_do_luong(d, STUDY, _meta(d))
     assert k["muc"] == NQ.MUC_KHOP, k["ghi_chu"]

@@ -77,16 +77,19 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh"),
                  # định tính: cột mã của người mã hoá THỨ HAI (cùng bộ mã, gán độc lập) ⇒ kappa Cohen (SAP §9
                  # confirmability) — số và tỷ lệ cặp trùng báo kèm
                  "dinh_tinh": ("chu_de_nguoi_2",),
-                 "du_bao": ("bootstrap",)}
+                 # 30/11/2026: hạt giống của bootstrap — `chay_sap_g6` điền hạt giống SAP §10 khi đặc tả không khai
+                 "du_bao": ("bootstrap", "hat_giong"),
+                 "kinh_te": ("hat_giong",)}
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
-THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh"})
-#: Bootstrap hiệu chỉnh lạc quan (Harrell, Lee & Mark, Stat Med 1996, PMID 8668867): hạt giống cố định; R dùng cùng
-#: thuật toán với bộ sinh số của R ⇒ đối chiếu theo sai số Monte Carlo √(Var(lạc quan)/B), lượng tử z(1 − α/2).
+THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong"})
+#: Bootstrap hiệu chỉnh lạc quan (Harrell, Lee & Mark, Stat Med 1996, PMID 8668867): R dùng cùng thuật toán với bộ
+#: sinh số của R ⇒ đối chiếu theo sai số Monte Carlo √(Var(lạc quan)/B), lượng tử z(1 − α/2). 30/11/2026: hạt giống
+#: là `hat_giong` của đặc tả (= hạt giống SAP §10, do `chay_sap_g6` điền); hằng dưới chỉ dùng khi chạy tay không khai.
 HAT_GIONG_BOOT = 20261115
 ALPHA_BOOT = 1e-4
 DUNG_SAI_CUNG_MAU = 1e-6  # R tự lặp ↔ rms::validate khi rút cùng mẫu bootstrap (xem so_khop_bootstrap)
-SO_LAP_KT, HAT_GIONG_KT = 2000, 20261115  # bootstrap kinh tế: số lần lặp + seed (ghi vào kết quả, R dùng cùng seed)
+SO_LAP_KT, HAT_GIONG_KT = 2000, 20261115  # bootstrap kinh tế: số lần lặp + seed mặc định khi chạy tay (như trên)
 BOI_SO_WTP = (0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0)  # CEAC: λ = bội số × ngưỡng WTP SAP khai
 NHAN_GOC = {"dong_bac": "Đông Bắc (tốn hơn, hiệu quả hơn)", "dong_nam": "Đông Nam (rẻ hơn, hiệu quả hơn)",
             "tay_bac": "Tây Bắc (tốn hơn, kém hiệu quả hơn)", "tay_nam": "Tây Nam (rẻ hơn, kém hiệu quả hơn)"}
@@ -217,7 +220,8 @@ def bootstrap_lac_quan(y, X, B: int, hat_giong: int = HAT_GIONG_BOOT) -> Dict[st
             "phuong_phap": "bootstrap hiệu chỉnh lạc quan Harrell (khớp lại mô hình trên từng mẫu bootstrap)"}
 
 
-def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: int = 0) -> Dict[str, Any]:
+def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: int = 0,
+           hat_giong: int = HAT_GIONG_BOOT) -> Dict[str, Any]:
     import numpy as np  # noqa: PLC0415
     import statsmodels.api as sm  # noqa: PLC0415
 
@@ -234,7 +238,7 @@ def du_bao(hang: List[Dict[str, Any]], outcome: str, covariates: List[str], B: i
           "n_bien_co": int(y.sum()), "epv": round(float(y.sum()) / max(1, len(covariates)), 2),
           "ghi_chu": "C-statistic trong mẫu (lạc quan)"}
     if B:
-        ra["bootstrap"] = bootstrap_lac_quan(y, X, int(B))
+        ra["bootstrap"] = bootstrap_lac_quan(y, X, int(B), int(hat_giong))
         ra["ghi_chu"] = (f"C-statistic trong mẫu (lạc quan) + hiệu chỉnh lạc quan bằng bootstrap {int(B)} lần "
                          "(Python; kiểm chéo bằng R cùng thuật toán + rms::validate)")
     return ra
@@ -474,17 +478,26 @@ def kinh_te(hang: List[Dict[str, Any]], nhom: str, chi_phi: str, hieu_qua: str, 
                        "cùng góc phần tư (thống trị/bị thống trị), không xếp hạng như ICER dương."}
 
 
+def hat_giong_cua(ts: Dict[str, Any], mac_dinh: int) -> int:
+    """Hạt giống của thủ tục ngẫu nhiên: `hat_giong` của đặc tả (chay_sap_g6 điền hạt giống SAP §10) — vắng ⇒ hằng mặc
+    định của công cụ (chỉ khi chạy tay). Python, R và hình G6 dùng CÙNG hàm này nên rút cùng hạt giống."""
+    v = ts.get("hat_giong")
+    return mac_dinh if v in (None, "") else int(v)
+
+
 def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
          nhan_nhom: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
     if loai == "chan_doan":
         return chan_doan(hang, ts["tham_chieu"], ts["chi_so"], float(ts["nguong"]))
     if loai == "du_bao":
-        return du_bao(hang, ts["outcome"], list(ts["covariates"]), int(ts.get("bootstrap") or 0))
+        return du_bao(hang, ts["outcome"], list(ts["covariates"]), int(ts.get("bootstrap") or 0),
+                      hat_giong_cua(ts, HAT_GIONG_BOOT))
     if loai == "gop":
         return gop(hang, ts["nhan_nghien_cuu"], ts["su_kien_can_thiep"], ts["n_can_thiep"], ts["su_kien_chung"],
                    ts["n_chung"], ts.get("phan_nhom") or None, nhan_nhom)
     if loai == "kinh_te":
-        return kinh_te(hang, ts["nhom"], ts["chi_phi"], ts["hieu_qua"], float(ts["nguong_wtp"]))
+        return kinh_te(hang, ts["nhom"], ts["chi_phi"], ts["hieu_qua"], float(ts["nguong_wtp"]),
+                       hat_giong=hat_giong_cua(ts, HAT_GIONG_KT))
     return dinh_tinh(hang, ts["chu_de"], ts.get("chu_de_nguoi_2") or None)
 
 
@@ -701,7 +714,7 @@ def _g4_da_khoa(study: str) -> None:
 
 
 # ─────────────────────────────── kịch bản R / SPSS ───────────────────────────────
-def _r_bootstrap(y: str, cv: List[str], B: int) -> str:
+def _r_bootstrap(y: str, cv: List[str], B: int, hat: int = HAT_GIONG_BOOT) -> str:
     """R: CÙNG thuật toán bootstrap lạc quan với Python (lặp tay, glm) + rms::validate làm tham chiếu ngoài cho C và độ
     dốc. Ghi chỉ số hiệu chỉnh + sai số Monte Carlo để đối chiếu."""
     ct = f'{y} ~ {" + ".join(cv)}'
@@ -714,7 +727,7 @@ def _r_bootstrap(y: str, cv: List[str], B: int) -> str:
         f"m0 <- glm({ct}, data = df, family = binomial(), control = glm.control(epsilon = 1e-14, maxit = 200))\n"
         f"yy <- df[[\"{y}\"]]; X <- model.matrix(m0)\n"
         "bk <- chi_so(yy, as.vector(X %*% coef(m0)))\n"
-        f"set.seed({HAT_GIONG_BOOT}); n <- nrow(df); LQ <- NULL; bo <- 0\n"
+        f"set.seed({int(hat)}); n <- nrow(df); LQ <- NULL; bo <- 0\n"
         f"for (b in seq_len({B})) {{\n"
         "  idx <- sample.int(n, n, replace = TRUE); yb <- yy[idx]; xb <- X[idx, , drop = FALSE]\n"
         "  if (sum(yb) %in% c(0, n)) { bo <- bo + 1; next }\n"
@@ -729,7 +742,7 @@ def _r_bootstrap(y: str, cv: List[str], B: int) -> str:
         'ghi("citl_hieu_chinh", bk[3] - tb[3])\n'
         'ghi("mcse_c", mc[1]); ghi("mcse_do_doc", mc[2]); ghi("mcse_citl", mc[3]); ghi("B_hop_le", nrow(LQ))\n'
         "# Tham chiếu ngoài: rms::validate (bootstrap của rms, cùng B) — C hiệu chỉnh = 0,5 + Dxy/2\n"
-        f"set.seed({HAT_GIONG_BOOT}); v <- rms::validate(rms::lrm({ct}, data = df, x = TRUE, y = TRUE), B = {B})\n"
+        f"set.seed({int(hat)}); v <- rms::validate(rms::lrm({ct}, data = df, x = TRUE, y = TRUE), B = {B})\n"
         'ghi("rms_c_hieu_chinh", 0.5 + v["Dxy", "index.corrected"] / 2); '
         'ghi("rms_do_doc_hieu_chinh", v["Slope", "index.corrected"]); ghi("rms_B_hop_le", v["Dxy", "n"])\n'
         "print(v)\n"
@@ -794,9 +807,11 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 f'ghi("brier", mean((df[["{y}"]] - p)^2))\n'
                 + "".join(f'ghi("or_{c}", exp(coef(m)[["{c}"]]))\n' for c in cv)
                 + 'print(summary(m)); print(exp(cbind(OR = coef(m), confint.default(m))))\n'
-                + (_r_bootstrap(y, cv, int(ts["bootstrap"])) if ts.get("bootstrap") else
+                + (_r_bootstrap(y, cv, int(ts["bootstrap"]), hat_giong_cua(ts, HAT_GIONG_BOOT))
+                   if ts.get("bootstrap") else
                    '# Hiệu chỉnh lạc quan (bootstrap 200 lần, seed cố định) — C hiệu chỉnh = Dxy/2 + 0.5:\n'
-                   f'set.seed(20261115); v <- rms::validate(rms::lrm({y} ~ {" + ".join(cv)}, data = df, x = TRUE, '
+                   f'set.seed({hat_giong_cua(ts, HAT_GIONG_BOOT)}); v <- rms::validate(rms::lrm({y} ~ '
+                   f'{" + ".join(cv)}, data = df, x = TRUE, '
                    'y = TRUE), B = 200)\nprint(v)\n'))
     elif loai == "gop":
         than = (f'es <- metafor::escalc(measure = "RR", ai = df[["{ts["su_kien_can_thiep"]}"]], '
@@ -834,7 +849,7 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 'ghi("chi_phi_tb_1", c1); ghi("chi_phi_tb_0", c0); ghi("hieu_qua_tb_1", e1); ghi("hieu_qua_tb_0", e0)\n'
                 'ghi("delta_c", c1 - c0); ghi("delta_e", e1 - e0); ghi("icer", (c1 - c0) / (e1 - e0))\n'
                 '# Bootstrap phân tầng theo nhánh (tham khảo: bộ sinh số của R khác Python nên KTC/CEAC lệch nhỏ)\n'
-                f'set.seed({HAT_GIONG_KT}); B <- {SO_LAP_KT}\n'
+                f'set.seed({hat_giong_cua(ts, HAT_GIONG_KT)}); B <- {SO_LAP_KT}\n'
                 'bt <- replicate(B, { i1 <- sample(which(g == 1), replace = TRUE); '
                 'i0 <- sample(which(g == 0), replace = TRUE)\n'
                 '  c(mean(cc[i1]) - mean(cc[i0]), mean(ee[i1]) - mean(ee[i0])) })\n'
@@ -1248,11 +1263,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--covariates", default="")
     ap.add_argument("--bootstrap", type=int, default=None,
                     help="du_bao: số lần bootstrap hiệu chỉnh lạc quan (SAP §9) — C, độ dốc hiệu chuẩn, CITL")
+    ap.add_argument("--hat-giong", dest="hat_giong", type=int, default=None,
+                    help="du_bao/kinh_te: hạt giống bootstrap — chay_sap_g6 điền hạt giống SAP §10; vắng ⇒ hằng "
+                         "mặc định của công cụ (ghi trong kết quả)")
     ap.add_argument("--loc", default=None, help="biểu thức lọc quần thể (nhóm con/độ nhạy) — như run_stats_analysis")
     ap.add_argument("--kiem-cheo", action="store_true")
     a = ap.parse_args(argv)
     ts = {k: getattr(a, k) for k in LOAI[a.loai] if k != "covariates"}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)}
+    if a.hat_giong is not None and "hat_giong" in LOAI_TUY_CHON.get(a.loai, ()):  # 0 là hạt giống hợp lệ
+        ts["hat_giong"] = a.hat_giong
     if a.loai == "du_bao":
         ts["covariates"] = [c.strip() for c in a.covariates.split(",") if c.strip()]
     if a.loc:

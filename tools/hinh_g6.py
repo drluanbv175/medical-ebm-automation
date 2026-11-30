@@ -234,7 +234,9 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
 
             cot = [ts["nhom"], ts["chi_phi"], ts["hieu_qua"]]
             df = nap(study, cot, loc)[cot].dropna()
-            kt = PT.kinh_te(df.to_dict("records"), *cot, float(ts["nguong_wtp"]), tra_lap=True)
+            # 30/11/2026: CÙNG hạt giống với lượt G6 (hạt giống SAP §10 do chay_sap_g6 điền) ⇒ cùng các lần lặp
+            kt = PT.kinh_te(df.to_dict("records"), *cot, float(ts["nguong_wtp"]), tra_lap=True,
+                            hat_giong=PT.hat_giong_cua(ts, PT.HAT_GIONG_KT))
             dc, de = [x[0] for x in kt["lap"]], [x[1] for x in kt["lap"]]
             BB.ve_ce_plane(dc, de, _them("ce-plane", "Mặt phẳng chi phí – hiệu quả (bootstrap như G6)"),
                            float(ts["nguong_wtp"]), ngon_ngu=ngon_ngu)

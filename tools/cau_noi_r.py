@@ -577,12 +577,14 @@ KC_HIEU_SO <- @@KC_HIEU_SO@@  # --kc-hieu-so: phương pháp KTC hiệu số ngu
 BIEN_CO_HIEM <- @@BIEN_CO_HIEM@@  # Python chạy mô tả chính xác (biến cố hiếm SAP §5, rào EPV chặn hồi quy) ⇒ R tính lại
 FIRTH <- @@FIRTH@@  # Python chạy hồi quy Firth (biến cố hiếm SAP §5) ⇒ R tính lại bằng logistf (pl = TRUE)
 FIRTH_DK <- @@FIRTH_DK@@  # Python chạy Firth CÓ ĐIỀU KIỆN (ghép cặp) ⇒ R tính lại trên survival::clogit (hợp lý phạt)
+FIRTH_BOOT <- @@FIRTH_BOOT@@  # Python chạy Firth + KTC bootstrap theo cụm ⇒ R khớp logistf trên CÙNG mẫu lặp
+KE_HOACH_BOOT <- @@KE_HOACH_BOOT@@  # CSV (lan, thu_tu, cum) Python ghi — đã kiểm SHA-256 lúc sinh script
 BO_GHEP <- @@BO_GHEP@@  # mã bộ ghép (bệnh–chứng ghép cặp cá thể) ⇒ hồi quy logistic có điều kiện survival::clogit
 # Chuỗi pandas.read_csv coi là THIẾU (keep_default_na) — chép từ pandas @@PANDAS@@ lúc sinh script.
 NA_PANDAS <- @@NA_PANDAS@@
 @@KHOI_MI@@
 GOI_CAN <- c("jsonlite", "sandwich", "lmtest", "survival", "ordinal", if (MI_CO) "mice",
-             if (identical(KC_HIEU_SO, "newcombe")) "DescTools", if (isTRUE(FIRTH)) "logistf")
+             if (identical(KC_HIEU_SO, "newcombe")) "DescTools", if (isTRUE(FIRTH) || isTRUE(FIRTH_BOOT)) "logistf")
 
 dung <- function(ma, ...) {
   thong_diep <- paste0(...)
@@ -804,6 +806,50 @@ if (co(KET_CUC) && co(NHOM) && LOAI %in% c("binary", "continuous")) {
                               p = fi$prob[[i]], b = unname(fi$coefficients[[i]]))
     }
     list(mo_hinh = "firth", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y), he_so = he)
+  })
+  # 30/11/2026: biến cố hiếm, thiết kế CÓ CỤM (firth_bootstrap_cum_model) — OR Firth (logistf) trên toàn bộ dữ liệu; KTC
+  # bootstrap theo cụm: khớp logistf trên ĐÚNG từng mẫu lặp của kế hoạch Python ghi (lan, thu_tu, cum) — kiểm chéo
+  # không phụ thuộc bộ sinh số ngẫu nhiên; KTC bách phân vị quantile type 7 (= numpy tuyến tính); p 2·(k + 1)/(B + 1)
+  if (isTRUE(FIRTH_BOOT) && LOAI == "binary" && co(CUM)) KET$firth_bootstrap_cum <- khoi("firth_bootstrap_cum", {
+    if (!co(KE_HOACH_BOOT) || !file.exists(KE_HOACH_BOOT)) stop("thiếu tệp kế hoạch lấy mẫu lại của lượt Python")
+    hb <- HIEP_BIEN[HIEP_BIEN %in% names(D)]
+    dm <- ca_du(D, unique(c(KET_CUC, NHOM, hb, CUM)))
+    gt <- sap_xep(dm[[KET_CUC]])
+    k <- khung(as.numeric(dm[[KET_CUC]] == gt[length(gt)]), ma_tran_du_bao(dm, c(NHOM, hb)))
+    ct <- stats::as.formula(paste(".y ~", k$ve_phai))
+    dk <- logistf::logistf.control(maxit = 500, lconv = 1e-10, gconv = 1e-10, xconv = 1e-10)
+    fi <- logistf::logistf(ct, data = k$df, pl = FALSE, control = dk)
+    vx <- names(k$ten)
+    v <- dm[[CUM]]
+    nhan <- if (is.numeric(v)) ifelse(v == round(v), sprintf("%.0f", v), as.character(v)) else as.character(v)
+    o_cum <- split(seq_len(nrow(dm)), nhan)
+    kh <- utils::read.csv(KE_HOACH_BOOT, colClasses = c("integer", "integer", "character"))
+    if (!all(kh$cum %in% names(o_cum))) stop("kế hoạch lấy mẫu lại có nhãn cụm không có trong dữ liệu")
+    theo_lan <- split(kh, kh$lan)
+    if (any(vapply(theo_lan, nrow, 0L) != length(o_cum))) stop("số cụm mỗi lần lặp khác số cụm của dữ liệu")
+    mau <- matrix(NA_real_, length(theo_lan), length(vx), dimnames = list(NULL, vx))
+    hong <- 0L
+    for (r in seq_along(theo_lan)) {
+      l <- theo_lan[[r]]
+      idx <- unlist(o_cum[l$cum[order(l$thu_tu)]], use.names = FALSE)
+      u <- tryCatch(logistf::logistf(ct, data = k$df[idx, , drop = FALSE], pl = FALSE, control = dk),
+                    error = function(e) NULL)
+      b <- if (is.null(u)) NA else u$coefficients[vx]
+      if (is.null(u) || anyNA(b) || any(!is.finite(b)) || u$iter[["full"]] >= 500) { hong <- hong + 1L; next }
+      mau[r, ] <- b
+    }
+    mau <- mau[stats::complete.cases(mau), , drop = FALSE]
+    if (hong > 0.05 * length(theo_lan)) stop(hong, "/", length(theo_lan), " lần lặp bootstrap hỏng (> 5%)")
+    he <- list()
+    for (vv in vx) {
+      i <- match(vv, names(fi$coefficients))
+      kk <- min(sum(mau[, vv] <= 0), sum(mau[, vv] >= 0))
+      he[[k$ten[[vv]]]] <- list(uoc_luong = exp(fi$coefficients[[i]]),
+                                ci = exp(stats::quantile(mau[, vv], c(0.025, 0.975), names = FALSE, type = 7)),
+                                p = min(1, 2 * (kk + 1) / (nrow(mau) + 1)), b = unname(fi$coefficients[[i]]))
+    }
+    list(mo_hinh = "firth_bootstrap_cum", thang = "OR", n = nrow(dm), so_bien_co = sum(k$df$.y),
+         so_cum = length(o_cum), so_lap = length(theo_lan), hong = hong, dung = nrow(mau), he_so = he)
   })
   # 23/11/2026: biến cố hiếm của bệnh–chứng ghép cặp (firth_conditional_logit_model) — hợp lý CÓ ĐIỀU KIỆN có phạt
   # Firth (Heinze & Puhr 2010): ℓ_c và I_c lấy từ survival::clogit(method = "exact") tại β (iter.max = 0, cài đặt độc
@@ -1243,6 +1289,8 @@ def sinh_script_r(
         "@@BIEN_CO_HIEM@@": "TRUE" if dt.get("bien_co_hiem_da_chay") == "mo_ta_chinh_xac" else "FALSE",
         "@@FIRTH@@": "TRUE" if dt.get("bien_co_hiem_da_chay") == "firth" else "FALSE",
         "@@FIRTH_DK@@": "TRUE" if dt.get("bien_co_hiem_da_chay") == "firth_dk" else "FALSE",
+        "@@FIRTH_BOOT@@": "TRUE" if dt.get("bien_co_hiem_da_chay") == "firth_bootstrap_cum" else "FALSE",
+        "@@KE_HOACH_BOOT@@": gia_tri_r(dt.get("ke_hoach_boot")),
         "@@BO_GHEP@@": gia_tri_r(dt.get("bo_ghep")),
         "@@PANDAS@@": ver_pd,
         "@@NA_PANDAS@@": vec_r(na),
@@ -1304,6 +1352,27 @@ def _dac_ta_hop_le(dt: dict) -> None:
 ty_le_tu_tom_tat = S.ty_le_tu_tom_tat  # 23/11/2026: dùng chung với cầu nối SPSS (Bảng 1b hai phần mềm)
 
 
+def ke_hoach_bootstrap_cum(d: Path, tom: dict) -> str | None:
+    """Đường dẫn kế hoạch lấy mẫu lại cụm của lượt Python (firth_bootstrap_cum, 30/11/2026) — tệp nằm cạnh tóm tắt G6,
+    SHA-256 phải khớp số Python ghi lúc tạo (tệp bị sửa/ghi đè sau lượt chạy ⇒ R sẽ khớp trên mẫu khác ⇒ từ chối).
+    Lượt Python không chạy phương pháp này ⇒ None."""
+    b = (tom or {}).get("bien_co_hiem")
+    if not isinstance(b, dict) or b.get("phuong_phap") != "firth_bootstrap_cum" or b.get("error"):
+        return None
+    bs = b.get("bootstrap") or {}
+    ten = bs.get("tep_ke_hoach")
+    if not ten or Path(ten).name != ten:
+        raise TuChoi("tóm tắt G6 không ghi tên tệp kế hoạch lấy mẫu lại cụm (firth_bootstrap_cum) — chạy lại G6")
+    tep = d / ten
+    if not tep.is_file():
+        raise TuChoi(f"thiếu tệp kế hoạch lấy mẫu lại cụm {ten} cạnh tóm tắt G6 — chạy lại G6")
+    sha = hashlib.sha256(tep.read_bytes()).hexdigest()
+    if not bs.get("sha256") or sha != str(bs["sha256"]).lower():
+        raise TuChoi(f"SHA-256 của {ten} không khớp tóm tắt G6 — kế hoạch lấy mẫu lại đã đổi sau lượt Python; chạy "
+                     "lại G6")
+    return tep.as_posix()
+
+
 def lenh_cu_phap(args) -> int:
     d = thu_muc_de_tai(args.study)
     csv_p, man = S.tim_du_lieu_khoa(args.study)  # TuChoi khi SHA-256 lệch manifest khoá
@@ -1315,6 +1384,7 @@ def lenh_cu_phap(args) -> int:
     dt = S.dac_ta(args)
     tom = S._doc_json(d / f"{args.gate}_analysis_summary.json")
     dt["ty_le"], dt["nguong_ty_le"] = ty_le_tu_tom_tat(tom)  # 22/11/2026: Bảng 1b có bản R
+    dt["ke_hoach_boot"] = ke_hoach_bootstrap_cum(d, tom)  # 30/11/2026: Firth + bootstrap theo cụm
     _dac_ta_hop_le(dt)
     loai = xac_dinh_loai(dt, tom)
     don_vi = args.don_vi_phoi_nhiem
@@ -2462,7 +2532,7 @@ def _bien_co_hiem_r(tom: dict, rc: dict) -> list[dict]:
     """Biến cố hiếm (23/11/2026): KTC Clopper–Pearson từng nhóm + p Fisher của Python ↔ R (binom.test/fisher.test).
     Phép tất định ⇒ dung sai = đơn vị làm tròn 4 chữ số của Python."""
     b = tom.get("bien_co_hiem")
-    if not isinstance(b, dict) or b.get("error") or b.get("phuong_phap") in ("firth", "firth_dk"):  # _firth_r so
+    if not isinstance(b, dict) or b.get("error") or b.get("phuong_phap") in _HO_FIRTH:  # _firth_r so
         return []
     rb = rc.get("bien_co_hiem") or {}
     if not rb:
@@ -2481,18 +2551,27 @@ def _bien_co_hiem_r(tom: dict, rc: dict) -> list[dict]:
     return ra
 
 
+#: 30/11/2026 — các phương pháp biến cố hiếm họ Firth (so ở _firth_r, không ở _bien_co_hiem_r)
+_HO_FIRTH = ("firth", "firth_dk", "firth_bootstrap_cum")
+_TEN_FIRTH_R = {
+    "firth": "Biến cố hiếm — Firth (OR, KTC hợp lý phạt hồ sơ, p tỷ số hợp lý phạt)",
+    "firth_dk": "Biến cố hiếm — Firth có điều kiện theo bộ ghép (OR, KTC hợp lý phạt hồ sơ, p tỷ số hợp lý phạt)",
+    "firth_bootstrap_cum": ("Biến cố hiếm — Firth + KTC bootstrap theo cụm (OR, KTC bách phân vị trên cùng kế hoạch "
+                            "lấy mẫu lại, p bootstrap)"),
+}
+
+
 def _firth_r(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
     """Biến cố hiếm theo Firth (23/11/2026): OR + KTC hợp lý phạt hồ sơ + p tỷ số hợp lý phạt của Python
-    (firth_logistic_model) ↔ R logistf(pl = TRUE) — hai cài đặt độc lập của cùng đại lượng, từng hệ số hai chiều."""
+    (firth_logistic_model) ↔ R logistf(pl = TRUE) — hai cài đặt độc lập của cùng đại lượng, từng hệ số hai chiều.
+    firth_dk ↔ khối firth_dk (survival::clogit + hợp lý phạt); firth_bootstrap_cum (30/11/2026) ↔ logistf trên cùng
+    kế hoạch lấy mẫu lại cụm. Python chạy phương pháp này mà R ra khối khác (hoặc ngược lại) ⇒ vẫn hiện dòng."""
     b = tom.get("bien_co_hiem")
     pp = b.get("phuong_phap") if isinstance(b, dict) else None
-    # 23/11/2026: Firth CÓ ĐIỀU KIỆN (ghép cặp) so với khối firth_dk của R (survival::clogit + hợp lý phạt)
-    khoa = "firth_dk" if (pp == "firth_dk" or (pp != "firth" and kq.get("firth_dk"))) else "firth"
-    if pp != khoa and not kq.get(khoa):
+    khoa = pp if pp in _HO_FIRTH else next((k for k in _HO_FIRTH if kq.get(k)), None)
+    if khoa is None:
         return []
-    ten = ("Biến cố hiếm — Firth có điều kiện theo bộ ghép (OR, KTC hợp lý phạt hồ sơ, p tỷ số hợp lý phạt)"
-           if khoa == "firth_dk" else "Biến cố hiếm — Firth (OR, KTC hợp lý phạt hồ sơ, p tỷ số hợp lý phạt)")
-    return _he_so_hai_phia(ten, b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",))
+    return _he_so_hai_phia(_TEN_FIRTH_R[khoa], b, kq.get(khoa), loi_r.get(khoa), ("OR_adj",))
 
 
 def _ket_cuc_chinh_cum(tom: dict, kq: dict, loi_r: dict) -> list[dict]:
@@ -3279,7 +3358,8 @@ ghi_kq(kq)
 
 # ─────────────────────────────── logistic nhị phân: hợp lý cực đại hoặc Firth ───────────────────────────────
 # CH: outcome (0/1), muc_bien_co_epv (giá trị đếm làm «biến cố» cho EPV — trường hợp chưa hài lòng), x, x_don_vi,
-#     covariates, phan_loai, cum, nguong_epv.
+#     covariates, phan_loai, cum, nguong_epv, so_lap, hat_giong (30/11/2026: bootstrap theo cụm cho nhánh Firth),
+#     nguong_cum (30/11/2026: số cụm dưới ngưỡng ⇒ kết quả Firth chỉ là thăm dò — quy tắc ít cụm của SAP).
 R_FIRTH = r"""
 suppressPackageStartupMessages(library(logistf))
 x <- CH$x
@@ -3308,14 +3388,51 @@ if (inherits(fi, "error")) {
   kq$firth <- list(loi = conditionMessage(fi))
 } else {
   i <- match(vx, names(fi$coefficients))
-  kq$firth <- list(uoc_luong = exp(fi$coefficients[[i]]), ci_95 = exp(c(fi$ci.lower[[i]], fi$ci.upper[[i]])),
-                   p = fi$prob[[i]], b = fi$coefficients[[i]],
-                   cach = "logistf, khoảng tin cậy theo hợp lý có phạt (profile penalized likelihood)")
+  # 30/11/2026: KTC hợp lý phạt hồ sơ coi quan sát độc lập (bỏ qua cụm `cum`) ⇒ KTC báo cáo là bootstrap theo cụm
+  # (lấy mẫu lại cả cụm có hoàn lại, bách phân vị type 7 — cùng cách R_PPO); KTC hồ sơ giữ để tham chiếu
+  set.seed(CH$hat_giong)
+  cum <- dm[[CH$cum]]
+  ds_cum <- unique(cum)
+  mau <- rep(NA_real_, CH$so_lap)
+  hong <- 0L
+  dk <- logistf::logistf.control(maxit = 500, lconv = 1e-10, gconv = 1e-10, xconv = 1e-10)  # như firth_bootstrap_cum
+  for (r in seq_len(CH$so_lap)) {
+    chon <- sample(ds_cum, length(ds_cum), replace = TRUE)
+    idx <- unlist(lapply(chon, function(cc) which(cum == cc)), use.names = FALSE)
+    u <- tryCatch(logistf::logistf(ct, data = k$df[idx, , drop = FALSE], pl = FALSE, control = dk),
+                  error = function(e) NULL)
+    b <- if (is.null(u)) NA_real_ else unname(u$coefficients[vx])
+    if (is.null(u) || !is.finite(b) || u$iter[["full"]] >= 500) { hong <- hong + 1L; next }
+    mau[r] <- b
+  }
+  mau <- mau[!is.na(mau)]
+  bs <- list(so_lap = CH$so_lap, hong = hong, dung = length(mau), hat_giong = CH$hat_giong,
+             cach = "bootstrap theo cụm (lấy lại cả cụm có hoàn lại), KTC bách phân vị")
+  if (hong > 0.05 * CH$so_lap) {
+    kq$firth <- list(loi = paste0(hong, "/", CH$so_lap, " lần lặp bootstrap hỏng (> 5%) — KTC trên các lần lặp còn ",
+                                  "lại bị chọn lọc"), bootstrap = bs)
+  } else {
+    kk <- min(sum(mau <= 0), sum(mau >= 0))
+    kq$firth <- list(uoc_luong = exp(fi$coefficients[[i]]),
+                     ci_95 = exp(stats::quantile(mau, c(0.025, 0.975), names = FALSE, type = 7)),
+                     p = min(1, 2 * (kk + 1) / (length(mau) + 1)), b = fi$coefficients[[i]],
+                     ci_95_ho_so_khong_cum = exp(c(fi$ci.lower[[i]], fi$ci.upper[[i]])),
+                     p_ho_so_khong_cum = fi$prob[[i]],
+                     bootstrap = bs,
+                     cach = paste("logistf (hợp lý có phạt); KTC bootstrap theo cụm, bách phân vị; p bootstrap",
+                                  "2(k + 1)/(B + 1)"))
+  }
 }
 kq$quy_tac <- if (epv >= CH$nguong_epv && !tach) "hop_ly_cuc_dai" else
   if (is.null(kq$firth$loi)) "firth" else "chi_bao_ty_le"
+# 30/11/2026: ít cụm hơn ngưỡng ⇒ KTC bootstrap theo cụm kém tin cậy ⇒ kết quả Firth chỉ báo là THĂM DÒ (không đổi số)
+kq$so_cum <- length(unique(dm[[CH$cum]]))
+kq$nguong_cum <- CH$nguong_cum
+kq$tham_do <- kq$so_cum < CH$nguong_cum
 kq$giai_thich_quy_tac <- paste0("EPV = ", round(epv, 2), " (", bien_co, " trường hợp / ", so_tham_so,
-                                " tham số); ngưỡng ", CH$nguong_epv, "; tách biệt: ", if (tach) "có" else "không")
+                                " tham số); ngưỡng ", CH$nguong_epv, "; tách biệt: ", if (tach) "có" else "không",
+                                if (kq$tham_do) paste0("; ", kq$so_cum, " cụm < ", CH$nguong_cum,
+                                                       " ⇒ kết quả chỉ là THĂM DÒ, không kết luận xác nhận") else "")
 ghi_kq(kq)
 """
 
