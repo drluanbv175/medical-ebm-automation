@@ -367,18 +367,32 @@ def phan_cua_tai_lieu(doan: str) -> str:
     return s[dau_menh_de:].strip()
 
 
+#: Đứng trước số bỏ số 0 đầu («.90» — kiểu APA cho hệ số không vượt 1) KHÔNG được là chữ số, chữ cái hay dấu phân
+#: cách: «1.90», «10.90», «p.90» (trang 90), «vol.90» là số khác. Riêng «¼» được phép (pypdf dịch dấu «=» của PDF Wiley
+#: thành «¼»: «S-CVI/Ave ¼ .90»). CÙNG luật `kiem_so_lieu_toan_van._TRUOC_THAP_PHAN_KHONG_0` — khai lại ở đây để
+#: `so_co_trong` không phải nạp mô-đun đó (kéo theo kiem_de_cuong_nop_hoi_dong, g10_quality_gate); test chốt hai hằng
+#: bằng nhau (tests/test_so_co_trong_bo_so_0_dau_20261130.py).
+_TRUOC_THAP_PHAN_KHONG_0 = r"(?<![.,·])(?<![^\W¼_])"
+
+
 def so_co_trong(so: str, van: str) -> bool:
     """Số `so` (đã chuẩn «24.9») có trong văn bản nguồn? Nguồn «24,9»/«24·9» chuẩn về «24.9».
 
     18/11/2026 (thí điểm A12 trên C1a): «1.298 người bệnh» — dấu chấm phân cách NGHÌN kiểu Việt — bị so như số thập
     phân 1.298 trong khi abstract ghi «1298»/«4,372» ⇒ cờ «số không thấy» giả. Số dạng «d.ddd» (1–3 chữ số, chấm, đúng
-    3 chữ số) nhập nhằng nghìn/thập phân ⇒ nhận cả dạng liền «1298» và dạng cách «1 298»."""
+    3 chữ số) nhập nhằng nghìn/thập phân ⇒ nhận cả dạng liền «1298» và dạng cách «1 298».
+
+    30/11/2026 (phân xử A12 C1a từ toàn văn, cặp C087 [41]): đề cương ghi «S-CVI/Ave ≥ 0,90», toàn văn Polit 2007 ghi
+    «an S-CVI/Ave of .90» ⇒ bộ nạp từ chối phán «ủng hộ» đúng vì «số 0.90 không có». Số «0.dd» nay nhận cả dạng bỏ số 0
+    đứng đầu «.dd», cùng luật với `kiem_so_lieu_toan_van.mau_so`; số 0 ở CUỐI vẫn không bỏ («.900» ≠ «0.90»)."""
     v = (van or "").replace("\u2008", " ").replace("\u202f", " ").replace("\u00a0", " ").replace("\u00b7", ".")
     v = re.sub(r"(?<=\d),(?=\d)", ".", v)
     cac = [so]
     if re.fullmatch(r"\d{1,3}\.\d{3}", so):
         cac += [so.replace(".", ""), so.replace(".", " ")]
     if any(re.search(rf"(?<![\d.]){re.escape(x)}(?![\d])", v) is not None for x in cac):
+        return True
+    if re.fullmatch(r"0\.\d+", so) and re.search(rf"{_TRUOC_THAP_PHAN_KHONG_0}{re.escape(so[1:])}(?![\d])", v):
         return True
     chu = SO_BANG_CHU.get(so)
     return bool(chu) and re.search(rf"(?<![\w-]){re.escape(chu)}(?![\w-])", v, re.I) is not None
