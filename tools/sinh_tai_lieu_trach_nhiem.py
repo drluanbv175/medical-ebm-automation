@@ -392,14 +392,15 @@ def khoi_qms() -> str:
         "- **Nguyên tắc riêng 11 cổng** (58 mã `NTC-GN-k`, bác sĩ duyệt nguyên văn) + **NTC-XN «xác nhận chỉ là bước "
         "thông qua»**: trước khi đưa bất cứ gói ký nào cho người, chạy `python3 tools/nguyen_tac_cong.py trinh-ky "
         "--study <mã> --cong GN` — mã 3 ⇒ hệ làm tiếp (hoặc bác sĩ quyết), mã 0 ⇒ trình đúng gói in ra kể cả mục TRUNG "
-        "THỰC. Toàn đề tài: `thong-bao`.",
+        "THỰC. Toàn đề tài: `python3 tools/nguyen_tac_cong.py thong-bao --study <mã>`.",
         f"- **{QUYEN_BAC_SI}**",
         "- **Vết kiểm toán** `tools/vet_kiem_toan.py` (chuỗi băm, chỉ nối thêm) · **CAPA** `tools/capa.py` (vấn đề "
         "chất lượng có căn cứ ⇒ mở CAPA; nguyên nhân gốc ≥ 3 tầng; khắc phục tại khâu gốc; phòng tái diễn bằng chốt "
         "máy; đánh giá hiệu lực bằng chạy lại chốt; đóng kèm bài học) · **Sổ khoá** `tools/so_khoa.py` (khâu đã khoá "
         "đổi nội dung mà không có CAPA ⇒ KHOÁ BỊ PHÁ; mở khoá chỉ qua CAPA; khâu sau phải chấm lại) · **Rủi ro** "
         "`tools/so_rui_ro.py` (sổ đề tài ở gate_params.G1.risk_register + sổ hệ thống) · **Kho tri thức** "
-        "`tools/kho_tri_thuc.py tim \"<vấn đề>\"` TRƯỚC khi sửa · tổng quan `tools/he_chat_luong.py --study <mã>`.",
+        "`tools/kho_tri_thuc.py tim \"<vấn đề>\"` TRƯỚC khi sửa · tổng quan `tools/he_chat_luong.py --study <mã>`. "
+        "Chốt kiểm của bộ này: `tests/test_qms_he_chat_luong_20261130.py` · `tests/test_nguyen_tac_cong_20261130.py`.",
         "- CAPA nghiêm trọng của đề tài cần PI xác nhận bằng `capa.py xac-nhan-pi` ở terminal thật — agent KHÔNG chạy "
         "lệnh đó.",
         DAU_QMS[1], ""])

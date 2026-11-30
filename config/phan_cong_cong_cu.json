@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-11-23",
+ "cap_nhat": "2026-11-30",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -2559,6 +2559,102 @@
    "nguyen_tac": {
     "nt:trung_thuc": "khai xung đột cơ cấu, không tích thay người ký",
     "dct:dao_duc": "kế hoạch quản lý xung đột lợi ích"
+   }
+  },
+  "capa.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "vòng đời CAPA của đề tài: căn cứ, nguyên nhân gốc ≥ 3 tầng, khắc phục tại khâu gốc, chốt phòng tái diễn, đánh giá hiệu lực, PI xác nhận CAPA nghiêm trọng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "vấn đề chất lượng có căn cứ được khắc phục tại khâu gốc và có chốt máy phòng tái diễn (ICH Q10)",
+    "tong:dat_chuan": "chỉ đóng CAPA khi đánh giá hiệu lực sau mốc sửa đạt"
+   }
+  },
+  "he_chat_luong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "tổng quan một màn hình hệ chất lượng của đề tài: vết, CAPA, khoá, rủi ro, tri thức",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "hiện mọi mục đỏ/chưa đo cùng một chỗ, không giấu",
+    "nt:kiem_soat_cl": "giám sát chất lượng liên tục trên toàn đề tài"
+   }
+  },
+  "kho_tri_thuc.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "kho tri thức: bài học từ CAPA đã đóng, biên bản hội đồng, nhật ký sự cố — tra trước khi sửa",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "sửa dựa trên bài học đã kiểm chứng có nguồn truy được",
+    "nt:kiem_soat_cl": "phòng tái diễn lỗi đã gặp (ICH Q10 quản lý tri thức)"
+   }
+  },
+  "nguyen_tac_cong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "58 nguyên tắc riêng cổng đã duyệt + NTC-XN: chấm màu, trình ký, thông báo cổng chặn, ghi nguyên văn quyết định cho qua của bác sĩ",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_nguyen_tac_cong_20261130.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "chỉ trình ký khi mọi nguyên tắc của cổng đã đo và đạt; chưa đo được là chặn, không bao giờ xanh",
+    "nt:trung_thuc": "luôn in mục TRUNG THỰC; nội dung đã duyệt ghim băm",
+    "tong:dao_duc": "mở/cho qua cổng là quyền bác sĩ — agent chỉ ghi nguyên văn"
+   }
+  },
+  "qms_chung.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "thư viện dùng chung của bộ QMS (băm, ghi nguyên tử, chặn PII) — không phải công cụ một nhiệm vụ G0–G10; kiểm qua tests/test_qms_he_chat_luong_20261130.py"
+  },
+  "so_khoa.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "sổ khoá khâu đã đạt theo băm nội dung + gate_params; khoá bị phá khi đổi không có CAPA",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "khâu đã đạt chuẩn thì khoá; đổi khâu đã khoá phải qua CAPA và khâu sau chấm lại",
+    "nt:tai_lap": "đầu ra đã khoá truy lại được bằng băm nội dung"
+   }
+  },
+  "so_rui_ro.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "sổ rủi ro đề tài (gate_params.G1.risk_register) + sổ hệ thống: mức P×I, biện pháp là công cụ có thật, rủi ro đã xảy ra ⇒ CAPA",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "rủi ro được nhận diện, đánh giá và giảm thiểu trước khi xảy ra (ICH Q9(R1))",
+    "nt:ton_trong": "rủi ro cho người tham gia được ưu tiên xử lý"
+   }
+  },
+  "vet_kiem_toan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "vết kiểm toán chỉ nối thêm, chuỗi băm, chặn PII; ghi cả quyết định của bác sĩ",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "mọi sự kiện được ghi lại, không sửa được mà không lộ (ALCOA+)",
+    "nt:tai_lap": "chuỗi băm cho phép dựng lại đúng trình tự quyết định"
    }
   }
  }
