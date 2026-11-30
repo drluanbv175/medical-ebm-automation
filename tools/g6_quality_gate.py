@@ -1037,11 +1037,50 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
          "chờ xác nhận người: study_meta.json → gate_params.G6 {scripts_match_sap_confirmed, reviewed_by_role: "
          f"STATISTICIAN|PI, reviewed_at, dau_van_tay_chot: \"{dau}\"}}"))
 
+    # ── G6-AUTO-12: diễn giải không nói quá (NTC-G6-5, bác sĩ duyệt nguyên văn 30/11/2026) ──
+    # Chấm bản diễn giải G6_DIEN_GIAI_<mã>.md bằng ĐÚNG tools/dien_giai_ket_qua.kiem mà agent dien-giai-ket-qua dùng:
+    # ước lượng + KTC 95% truy nguyên tệp kết quả, tách ý nghĩa thống kê/lâm sàng, không ngôn ngữ nhân quả với thiết kế
+    # quan sát, không «gần có ý nghĩa». Chưa có bản ⇒ ◌ «chưa đo được» (không bao giờ ✅). Lỗi VĂN PHONG (nói quá) là
+    # lỗi liêm chính ⇒ chặn; lỗi số liệu/bảng ⇒ chưa đạt, cổng ở bản nháp.
+    trang_thai = _cham_dien_giai(study, thu_muc, add, trang_thai)
+
     if any(k["blocking"] and k["pass"] is False for k in ket):
         trang_thai = "BLOCKED"
     elif trang_thai != _DRAFT and nguoi_ok:
         trang_thai = "PASS_G6_SCRIPTS_CONFIRMED"
     return _finish(study, thu_muc, trang_thai, ket, write)
+
+
+def _cham_dien_giai(study: str, thu_muc: Path, add, trang_thai: str) -> str:
+    """G6-AUTO-12 — xem lời gọi trong evaluate_study. Trả trạng thái (hạ về _DRAFT khi bản diễn giải chưa đạt)."""
+    import dien_giai_ket_qua as DG  # noqa: PLC0415
+
+    if not DG.duong_dan(study, thu_muc).is_file():
+        add("G6-AUTO-12", None, f"chưa có {DG.TEN_TEP.format(study=study)} — diễn giải chưa đo được (dựng khung: "
+                                "python3 tools/dien_giai_ket_qua.py mau --study <mã>)")
+        return trang_thai
+    try:
+        import skill_standards as SK  # noqa: PLC0415
+
+        tk = SK.dac_ta_thiet_ke(thu_muc).get("design_code")
+    except Exception:  # noqa: BLE001 — không suy được thiết kế ⇒ báo, KHÔNG coi là đạt
+        add("G6-AUTO-12", None, "không suy được thiết kế đã chốt ⇒ không kiểm được ngôn ngữ nhân quả — chưa đo được")
+        return trang_thai
+    loi = DG.kiem(study, thu_muc, tk)
+    if not tk:
+        # «không xác định được thiết kế» là KHÔNG ĐO ĐƯỢC, không phải lỗi của bản diễn giải (không báo đỏ giả).
+        loi = [x for x in loi if not x.startswith("không xác định được thiết kế")]
+    if not loi and not tk:
+        add("G6-AUTO-12", None, "bản diễn giải qua kiểm số liệu · văn phong · bảng biểu, nhưng chưa suy được thiết kế "
+                                "đã chốt ⇒ chưa kiểm ngôn ngữ nhân quả — chưa đo được trọn")
+        return trang_thai
+    if not loi:
+        add("G6-AUTO-12", True, f"bản diễn giải qua đủ kiểm số liệu · văn phong · bảng biểu (thiết kế {tk})")
+        return trang_thai
+    noi_qua = [x for x in loi if x.startswith("văn phong:")]
+    add("G6-AUTO-12", False, f"{len(loi)} lỗi bản diễn giải: " + "; ".join(loi[:6]) + (" …" if len(loi) > 6 else ""),
+        bool(noi_qua))
+    return _DRAFT
 
 
 def _finish(study: str, thu_muc: Path, trang_thai: str, ket: list[dict],

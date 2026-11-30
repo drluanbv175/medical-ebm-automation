@@ -40,7 +40,10 @@ def test_chu_g6_auto_09_theo_thiet_ke(thiet_ke, nhiem_vu, agent):
 
 def test_g6t2_khong_con_la_nhiem_vu_khong_tieu_chi():
     assert "G6-T2" not in HD.nhiem_vu_khong_tieu_chi("G6")
-    assert "G6-T3" in HD.nhiem_vu_khong_tieu_chi("G6"), "diễn giải vẫn chỉ bảo đảm bằng đánh giá chéo"
+    # 30/11/2026: G6-T3 (diễn giải) nay có tiêu chí máy G6-AUTO-12 (NTC-G6-5, chấm bằng dien_giai_ket_qua.kiem) — không
+    # còn «chỉ bảo đảm bằng đánh giá chéo». G6 không còn nhiệm vụ nào thiếu tiêu chí cổng.
+    assert "G6-T3" not in HD.nhiem_vu_khong_tieu_chi("G6")
+    assert HD.nhiem_vu_khong_tieu_chi("G6") == []
 
 
 def test_g6_auto_09_that_su_phu_ho_meta_cua_khuon_sr_ma():

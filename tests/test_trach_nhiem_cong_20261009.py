@@ -93,7 +93,8 @@ def test_tong_so_tieu_chi_da_gan():
     # 30/11/2026: 214 → 215 — thêm G2-AUTO-12 (NTC-G2-6: Tài liệu 3b bảo vệ nhóm dễ tổn thương, giao G2-T1).
     # 30/11/2026: 215 → 216 — thêm G5-AUTO-14 (NTC-G5-6: sai số nhập liệu đo so với ngưỡng khai trước,
     # DATA_MANAGER@G5-T1).
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 216
+    # 30/11/2026: 216 → 217 — thêm G6-AUTO-12 (NTC-G6-5: diễn giải không nói quá, G6-T3).
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 217
 
 
 @pytest.mark.parametrize("gate", HD.CONG)
