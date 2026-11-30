@@ -1,5 +1,7 @@
 # Bản sửa đổi kế hoạch phân tích thống kê — hai-long-benh-nhan-C1a-BVQY175 — 22/11/2026
 
+> Trạng thái: bản sửa đổi SAP chưa được phê duyệt — chờ thống kê viên và chủ nhiệm ký để khoá phiên bản. Cần bác sĩ kiểm chứng.
+
 Các thay đổi dưới đây do hội đồng nghiên cứu của hệ quyết định trước khi có số liệu, kèm căn cứ ở sổ quyết định cùng thư mục. Thống kê viên và chủ nhiệm xem và ký để khoá phiên bản SAP mới.
 
 ## 1. F02 — `G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md` dòng 75
