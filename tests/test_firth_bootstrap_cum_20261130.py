@@ -132,6 +132,20 @@ def test_firth_thuong_co_cum_chi_sang_phuong_phap_moi_va_bang_4b():
     f = RSA.firth_bootstrap_cum_model(_df_cum(), "y", "x", ["z"], "ban", so_lap=200, hat_giong=1)
     t = RSA.format_bien_co_hiem_text({**f, "ly_do": "EPV < 10"})
     assert "Cụm: «ban» (30 cụm) | lặp 200 lần, hạt giống 1, hỏng 0" in t and "OR (Firth)" in t
+    assert "THĂM DÒ" not in t
+
+
+def test_it_cum_gan_nhan_tham_do_khong_doi_so():
+    """Quy tắc ít bàn khám (SAP C1a §5, sửa đổi số 6): dưới SO_CUM_IT_FIRTH cụm ⇒ nhãn THĂM DÒ, số giữ nguyên."""
+    assert RSA.SO_CUM_IT_FIRTH == 15
+    df = _df_cum(so_cum=14, m=25)
+    it = RSA.firth_bootstrap_cum_model(df, "y", "x", ["z"], "ban", so_lap=200, hat_giong=1)
+    assert it["so_cum"] == 14 and it["tham_do"] is True and "results" in it, it
+    assert "THĂM DÒ" in it["canh_bao"][0] and "14 cụm" in it["canh_bao"][0]
+    t = RSA.format_bien_co_hiem_text({**it, "ly_do": "EPV < 10"})
+    assert "⚠ THĂM DÒ — chỉ có 14 cụm" in t and "OR (Firth)" in t
+    du = RSA.firth_bootstrap_cum_model(_df_cum(so_cum=15, m=24), "y", "x", ["z"], "ban", so_lap=200, hat_giong=1)
+    assert du["so_cum"] == 15 and "tham_do" not in du and "canh_bao" not in du and "results" in du, du
 
 
 # ───────────────────────────── G4: danh mục, khuôn, bộ đọc, chốt ─────────────────────────────
@@ -292,13 +306,15 @@ def test_phan_tich_bo_sung_firth_mac_dinh_va_san_200_lan_lap():
     assert not [x for x in PB.kiem_cau_hinh("ppo", {"outcome": "y", "x": "x", "covariates": ["z"], "cum": "ban",
                                                     "so_lap": 20}) if "200" in x]  # sàn chỉ cho firth
     ch_r, *_ = PB.chuan_bi_r("firth", co_so, _df_cum())
-    assert ch_r["so_lap"] == 1000 and ch_r["hat_giong"] == 1
+    assert ch_r["so_lap"] == 1000 and ch_r["hat_giong"] == 1 and ch_r["nguong_cum"] == 15
+    assert not PB.kiem_cau_hinh("firth", dict(co_so, nguong_cum=20))  # ngưỡng ít cụm là tuỳ chọn hợp lệ
 
 
 def test_khuon_r_firth_bo_sung_lay_mau_lai_ca_cum():
     k = R.R_FIRTH
     for chu in ("set.seed(CH$hat_giong)", "sample(ds_cum, length(ds_cum), replace = TRUE)", "type = 7",
-                "2 * (kk + 1) / (length(mau) + 1)", "ci_95_ho_so_khong_cum", "hong > 0.05 * CH$so_lap"):
+                "2 * (kk + 1) / (length(mau) + 1)", "ci_95_ho_so_khong_cum", "hong > 0.05 * CH$so_lap",
+                "kq$tham_do <- kq$so_cum < CH$nguong_cum"):
         assert chu in k, chu
 
 
@@ -320,5 +336,64 @@ def test_that_phan_tich_bo_sung_firth_ktc_bootstrap_cum(tmp_path):
     assert 2 / (bs["dung"] + 1) - 1e-12 <= f["p"] <= 1 and "bootstrap theo cụm" in f["cach"]
     kq2, _ = _chay_r("firth", ch, df, tmp_path / "b")  # cùng hạt giống ⇒ cùng KTC
     assert kq2["firth"]["ci_95"] == f["ci_95"]
-    kq3, _ = _chay_r("firth", dict(ch, hat_giong=8), df, tmp_path / "c")
+    assert (kq["so_cum"], kq["nguong_cum"], kq["tham_do"]) == (25, 15, False)
+    assert "THĂM DÒ" not in kq["giai_thich_quy_tac"]
+    kq3, _ = _chay_r("firth", dict(ch, hat_giong=8, nguong_cum=30), df, tmp_path / "c")
     assert kq3["firth"]["ci_95"] != f["ci_95"] and kq3["firth"]["uoc_luong"] == f["uoc_luong"]
+    assert kq3["tham_do"] is True and "25 cụm < 30 ⇒ kết quả chỉ là THĂM DÒ" in kq3["giai_thich_quy_tac"]
+
+
+# ─────────── MỘT cách tính KTC Firth khắp SAP và đề cương (30/11/2026) ───────────
+# Lần sửa §5 C1a sang bootstrap theo cụm còn sót §9 («`logistf`, KTC hợp lý có phạt») và đề cương nộp mục 2.5.1 — hai
+# chỗ cùng nói về MỘT mô hình mà ghi hai cách tính KTC. Bộ đọc dòng chung `hop_dong_sap.dong_firth_ktc_phat`; G4-AUTO-04
+# chặn SAP chưa ký; nhất quán DC-06 bắt đề cương nộp.
+@pytest.mark.parametrize("dong, co", [
+    ("- Firth (`logistf`, KTC 95% hợp lý có phạt) khi < 10", True),
+    ("hiệu chỉnh Firth, khoảng tin cậy tính theo hợp lý có phạt [26]", True),
+    ("Firth regression, profile penalized likelihood confidence interval", True),
+    ("Firth with penalised likelihood intervals", True),
+    ("- Firth (`logistf`, KTC 95% bootstrap theo cụm bàn khám như §5) khi < 10", False),
+    ("KTC hợp lý có phạt của mô hình Firth coi mọi người độc lập, nên KTC tính bằng bootstrap theo cụm", False),
+    ("Khoảng tin cậy hợp lý có phạt (không nói mô hình nào)", False),
+    ("hiệu chỉnh Firth khi dưới ngưỡng này", False),
+])
+def test_bo_doc_dong_firth_ktc_phat(dong, co):
+    assert (HD.dong_firth_ktc_phat("dòng đầu\n" + dong) == [2]) is co
+
+
+def test_g4_auto04_mot_cach_tinh_ktc_firth_trong_sap():
+    dong5 = f"- **{G4Q.NHAN_BIEN_CO_HIEM}:** {G4Q.BIEN_CO_HIEM[PP][0]}"
+    sot = dong5 + "\n- Kịch bản nhị phân (§9): Firth (`logistf`, KTC 95% hợp lý có phạt) khi < 10"
+    r = _auto04(sot, cum=True)
+    assert r["status"] == "REVIEW" and "KTC hợp lý phạt" in r["evidence"], r
+    sua = sot.replace("hợp lý có phạt", "bootstrap theo cụm bàn khám như §5")
+    assert _auto04(sua, cum=True)["status"] == "PASS"
+    ky = _auto04(sot, cum=True, ky=True)  # SAP đã ký trước luật: chỉ hiển thị, sửa đổi phải sửa
+    assert ky["status"] == "PASS" and "đã ký trước luật này" in ky["evidence"], ky
+    # SAP khai Firth thường (không cụm): KTC hợp lý có phạt là ĐÚNG cách — không bắt
+    thuong = f"- **{G4Q.NHAN_BIEN_CO_HIEM}:** {G4Q.BIEN_CO_HIEM['firth'][0]}\n- Firth (logistf, KTC hợp lý có phạt)"
+    assert _auto04(thuong, cum=False)["status"] == "PASS"
+
+
+def _dc06(goc: Path, dong_dc: str, sap_pp: str = PP) -> dict:
+    import nhat_quan_xuyen_cong as NQ
+
+    ma = "ZZTEST-DC06-20261130"
+    d = goc / ma
+    d.mkdir(parents=True)
+    (d / f"DE_CUONG_NOP_HOI_DONG_{ma}.md").write_text(
+        "# ĐỀ CƯƠNG\n\n**Phiên bản đề cương:** 1.0, ngày ……/……/2026\n\n---\n\n## 2.5.1\n\n" + dong_dc + "\n",
+        encoding="utf-8", newline="\n")
+    sap = f"### §5 PHÂN TÍCH ĐA BIẾN\n- **{G4Q.NHAN_BIEN_CO_HIEM}:** {G4Q.BIEN_CO_HIEM[sap_pp][0]}\n"
+    return NQ._truc_de_cuong_nop(d, ma, {}, sap)
+
+
+def test_dc06_de_cuong_nop_cung_cach_tinh_ktc_firth_voi_sap(tmp_path):
+    import nhat_quan_xuyen_cong as NQ
+
+    cu = "hiệu chỉnh Firth, khoảng tin cậy tính theo hợp lý có phạt [26]"
+    sai = _dc06(tmp_path / "a", cu)
+    assert sai["muc"] == NQ.MUC_LECH_MEM and "dòng 9" in sai["ghi_chu"] and "KTC hợp lý phạt" in sai["ghi_chu"], sai
+    dung = _dc06(tmp_path / "b", "hiệu chỉnh Firth [26], khoảng tin cậy 95% tính bằng bootstrap theo cụm bàn khám")
+    assert dung["muc"] == NQ.MUC_KHOP, dung
+    assert _dc06(tmp_path / "c", cu, "firth")["muc"] == NQ.MUC_KHOP  # SAP Firth thường ⇒ KTC phạt đúng cách

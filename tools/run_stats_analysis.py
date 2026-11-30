@@ -704,6 +704,10 @@ def firth_logistic_model(df: pd.DataFrame, outcome_col: str, group_col: str, cov
 SO_LAP_BOOTSTRAP_CUM = 1000
 #: tỷ lệ lần lặp hỏng tối đa (ma trận thông tin suy biến — vd biến giả hằng trong mẫu — hoặc không hội tụ); vượt ⇒ lỗi
 TRAN_HONG_BOOTSTRAP_CUM = 0.05
+#: số cụm tối thiểu cho suy luận xác nhận (30/11/2026): ít cụm hơn ⇒ KTC/p theo cụm kém tin cậy với mọi cách đã đo
+#: ⇒ kết quả gắn nhãn THĂM DÒ (không đổi số). Ngưỡng trùng quy tắc «< 15 bàn khám» của SAP C1a §4/§5; mô phỏng của đề
+#: tài (G4_MO_PHONG_FIRTH_CUM_20261130_…) đo độ phủ KTC 95 % bootstrap theo cụm 0,927 ở 15 cụm, dưới 15 chưa đo.
+SO_CUM_IT_FIRTH = 15
 
 
 def nhan_cum(v: Any) -> str:
@@ -753,6 +757,11 @@ def firth_bootstrap_cum_model(df: pd.DataFrame, outcome_col: str, group_col: str
           "so_cum": len(ds_cum)}
     if len(ds_cum) < 2:
         return {**ra, "error": f"chỉ có {len(ds_cum)} cụm — không lấy mẫu lại theo cụm được"}
+    if len(ds_cum) < SO_CUM_IT_FIRTH:
+        ra["tham_do"] = True
+        ra["canh_bao"] = [f"chỉ có {len(ds_cum)} cụm (< {SO_CUM_IT_FIRTH}): KTC bootstrap theo cụm kém tin cậy khi ít "
+                          "cụm — kết quả chỉ báo là phân tích THĂM DÒ, không dùng để kết luận xác nhận (quy tắc ít "
+                          "cụm của SAP)"]
     try:
         b, l_max, hoi_tu = _firth_toi_uu(X, y)
     except np.linalg.LinAlgError as e:
@@ -1004,6 +1013,7 @@ def format_bien_co_hiem_text(bch: dict) -> str:
             b = bch["bootstrap"]
             them = [f"  Cụm: «{bch.get('cot_cum')}» ({bch.get('so_cum')} cụm) | lặp {b.get('so_lap')} lần, hạt giống "
                     f"{b.get('hat_giong')}, hỏng {b.get('hong')}"]
+            them += [f"  ⚠ THĂM DÒ — {x}" for x in (bch.get("canh_bao") or []) if bch.get("tham_do")]
         return "\n".join(dong + them + format_firth_text(bch)) + "\n"
     for g in bch.get("nhom") or []:
         lo, hi = g["ci_95_clopper_pearson"]

@@ -3358,7 +3358,8 @@ ghi_kq(kq)
 
 # ─────────────────────────────── logistic nhị phân: hợp lý cực đại hoặc Firth ───────────────────────────────
 # CH: outcome (0/1), muc_bien_co_epv (giá trị đếm làm «biến cố» cho EPV — trường hợp chưa hài lòng), x, x_don_vi,
-#     covariates, phan_loai, cum, nguong_epv, so_lap, hat_giong (30/11/2026: bootstrap theo cụm cho nhánh Firth).
+#     covariates, phan_loai, cum, nguong_epv, so_lap, hat_giong (30/11/2026: bootstrap theo cụm cho nhánh Firth),
+#     nguong_cum (30/11/2026: số cụm dưới ngưỡng ⇒ kết quả Firth chỉ là thăm dò — quy tắc ít cụm của SAP).
 R_FIRTH = r"""
 suppressPackageStartupMessages(library(logistf))
 x <- CH$x
@@ -3424,8 +3425,14 @@ if (inherits(fi, "error")) {
 }
 kq$quy_tac <- if (epv >= CH$nguong_epv && !tach) "hop_ly_cuc_dai" else
   if (is.null(kq$firth$loi)) "firth" else "chi_bao_ty_le"
+# 30/11/2026: ít cụm hơn ngưỡng ⇒ KTC bootstrap theo cụm kém tin cậy ⇒ kết quả Firth chỉ báo là THĂM DÒ (không đổi số)
+kq$so_cum <- length(unique(dm[[CH$cum]]))
+kq$nguong_cum <- CH$nguong_cum
+kq$tham_do <- kq$so_cum < CH$nguong_cum
 kq$giai_thich_quy_tac <- paste0("EPV = ", round(epv, 2), " (", bien_co, " trường hợp / ", so_tham_so,
-                                " tham số); ngưỡng ", CH$nguong_epv, "; tách biệt: ", if (tach) "có" else "không")
+                                " tham số); ngưỡng ", CH$nguong_epv, "; tách biệt: ", if (tach) "có" else "không",
+                                if (kq$tham_do) paste0("; ", kq$so_cum, " cụm < ", CH$nguong_cum,
+                                                       " ⇒ kết quả chỉ là THĂM DÒ, không kết luận xác nhận") else "")
 ghi_kq(kq)
 """
 

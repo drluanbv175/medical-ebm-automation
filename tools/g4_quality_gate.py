@@ -906,6 +906,17 @@ def evaluate_g4_quality(
                         epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải sửa)"
                     else:
                         epv_status = "REVIEW"
+                # 30/11/2026 (C1a): dòng biến cố hiếm khai bootstrap theo cụm mà chỗ khác của SAP (§2 kết cục nhị
+                # phân, §9 kịch bản nhị phân) vẫn ghi Firth + KTC hợp lý phạt ⇒ một mô hình hai cách tính, G6 không
+                # biết theo dòng nào. Phải sửa cho cùng một cách.
+                trai = (HD.dong_firth_ktc_phat(artifact_text) if bch["phuong_phap"] == "firth_bootstrap_cum" else [])
+                if trai:
+                    epv_evidence += (f"; SAP dòng {', '.join(map(str, trai[:6]))} còn ghi Firth với KTC hợp lý phạt, "
+                                     "trái dòng biến cố hiếm (KTC bootstrap theo cụm) — sửa cho cùng một cách")
+                    if ledger_signed:
+                        epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải sửa)"
+                    else:
+                        epv_status = "REVIEW"
     automatic.append(_criterion(
         "G4-AUTO-04",
         "§5 phân tích đa biến có nhắc EPV/EPP/pmsampsize/VIF khi áp dụng",

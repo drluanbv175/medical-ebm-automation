@@ -103,7 +103,7 @@ LOAI: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
                                                    "bien_thua")),
     "hon_hop": (("outcome", "x", "covariates", "cum"), ("x_don_vi", "phan_loai", "nguong_cum", "bien_thua")),
     "firth": (("outcome", "x", "covariates", "cum", "muc_bien_co_epv"),
-              ("x_don_vi", "phan_loai", "nguong_epv", "bien_thua", "so_lap", "hat_giong")),
+              ("x_don_vi", "phan_loai", "nguong_epv", "bien_thua", "so_lap", "hat_giong", "nguong_cum")),
     "trong_so": (("che_do", "outcome", "nguong_hai_long", "nguong_lech", "n_toi_thieu", "bien_ngay", "bien_khung",
                   "cum", "tep_n_tang"),
                  ("x", "x_don_vi", "covariates", "phan_loai", "tep_bo_ve", "alpha", "bien_thua")),
@@ -1331,6 +1331,8 @@ def chuan_bi_r(loai: str, ch: Dict[str, Any], df: Any) -> Tuple[Dict[str, Any], 
         # 30/11/2026: nhánh Firth báo KTC bootstrap theo cụm (KTC hồ sơ bỏ qua cụm) — mặc định như ppo
         ch.setdefault("so_lap", 1000)
         ch.setdefault("hat_giong", 1)
+        # 30/11/2026: số cụm dưới ngưỡng ⇒ kết quả Firth chỉ là THĂM DÒ (cùng ngưỡng mặc định với hon_hop, SAP §4)
+        ch.setdefault("nguong_cum", 15)
     if loai == "trung_gian":
         ch.setdefault("so_mo_phong", 1000)
         ch.setdefault("hat_giong", 1)

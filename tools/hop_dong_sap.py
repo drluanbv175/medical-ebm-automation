@@ -469,6 +469,25 @@ def phuong_phap_bien_co_hiem(sap5: str) -> dict:
     return {"co_dong": bool(dong), "o_trong": o_trong, "phuong_phap": pp, "dong": dong.strip()}
 
 
+_KTC_PHAT_RE = re.compile(r"hop\s+ly\s+(?:co\s+)?phat|penali[sz]ed\s+(?:profile\s+)?likelihood|profile\s+penali[sz]ed")
+
+
+def dong_firth_ktc_phat(van: str) -> List[int]:
+    """Số dòng (đếm từ 1) khai mô hình Firth với KTC hợp lý (có) phạt mà KHÔNG nhắc bootstrap trên cùng dòng.
+
+    30/11/2026 (C1a): sửa đổi số 6 chọn Firth + KTC bootstrap theo cụm ở dòng biến cố hiếm §5, nhưng §9 (kịch bản nhị
+    phân) và đề cương nộp (mục 2.5.1) vẫn ghi «KTC hợp lý có phạt» — không chốt nào bắt. Khi phương pháp biến cố hiếm là
+    `firth_bootstrap_cum`, mọi dòng hàm này trả về là chỗ trái với dòng biến cố hiếm. Dòng có «bootstrap» (vd dòng biến
+    cố hiếm nêu lý do không dùng KTC hợp lý phạt, hoặc chỉ báo kèm để tham chiếu) không tính. Một đoạn văn một dòng
+    nên đơn vị là đoạn."""
+    ra: List[int] = []
+    for i, d in enumerate(unicodedata.normalize("NFC", van or "").splitlines(), 1):
+        bd = bo_dau_d(d)
+        if "firth" in bd and _KTC_PHAT_RE.search(bd) and "bootstrap" not in bd:
+            ra.append(i)
+    return ra
+
+
 # ─────────────────────────── α, số phía, seed, phiên bản R ───────────────────────────
 _ALPHA_CHAT_RE = re.compile(r"\*\*Alpha \((one|two)-sided\):\*\*\s*([0-9]+(?:[.,][0-9]+)?)")
 #: α trên CÙNG một dòng, cho phép ngoặc chú thích/dấu ** ở giữa («- **Alpha (two-sided):** 0.05»)
