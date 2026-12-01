@@ -26,7 +26,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
 |---|---|---|---|---|---|---|
 | NTC-G4-1 | Khoá SAP trước khi nhìn dữ liệu | SAP có chứng chỉ khoá mang băm hợp đồng máy đọc; thống kê viên/PI ký gắn đúng nội dung hiện tại; sửa sau khoá phải có «SAP AMENDMENT» kèm lý do. | ICH E9 1998 + E9(R1) 2019; Hướng dẫn nội dung SAP (Gamble 2017) | G4-AUTO-13, G4-HUMAN-01, G4-HUMAN-07, G4-HUMAN-08 | Khách quan, Trung thực – minh bạch | Gói ký: thống kê viên + PI |
-| NTC-G4-2 | Mỗi mục tiêu có phân tích định trước | Đủ mục bắt buộc không ô trống; kết cục chính §2 khớp câu hỏi đã chốt; RCT có estimand và quần thể phân tích chính. | ICH E9(R1) 2019; SPIRIT 2025 | G4-AUTO-10, G4-AUTO-11, G4-AUTO-15 | Khoa học | Hệ soạn (thiet-ke-nghien-cuu) |
+| NTC-G4-2 | Mỗi mục tiêu có phân tích định trước | Đủ mục bắt buộc không ô trống; kết cục chính §2 khớp câu hỏi đã chốt; RCT có estimand và quần thể phân tích chính. | ICH E9(R1) 2019; SPIRIT 2025 | G4-AUTO-10, G4-AUTO-11, G4-AUTO-15, G4-AUTO-16 | Khoa học | Hệ soạn (thiet-ke-nghien-cuu) |
 | NTC-G4-3 | Chống HARKing và báo cáo chọn lọc | Phân tích nhóm nhỏ, đa so sánh (alpha điều chỉnh khớp số học) khai TRƯỚC khi khoá dữ liệu. | ICH E9 1998; CONSORT 2025 | G4-AUTO-06, G4-AUTO-07, G4-HUMAN-06 | Khách quan | Hệ soạn; thống kê viên xác nhận |
 | NTC-G4-4 | Dữ liệu thiếu và mô hình đa biến có căn cứ | Cơ chế dữ liệu thiếu nêu thật; mô hình đa biến có EPV/EPP/VIF khi áp dụng; người có chuyên môn xác nhận. | ICH E9(R1) 2019 (biến cố xen giữa, dữ liệu thiếu) | G4-AUTO-04, G4-AUTO-05, G4-HUMAN-04, G4-HUMAN-05 | Hợp lệ – tin cậy | Hệ soạn; thống kê viên xác nhận |
 | NTC-G4-5 | Nhất quán với G3 và tái lập được | Thiết kế, N, margin khớp G3 đang PASS; phần mềm + seed cụ thể; mức bảo đảm chữ ký nêu đúng; thống kê viên khác người ký vai khác. | TOP 2025; ICH E9 1998 | G4-AUTO-00, G4-AUTO-01, G4-AUTO-02, G4-AUTO-03, G4-AUTO-08, G4-AUTO-09, G4-AUTO-12, G4-AUTO-14, G4-HUMAN-02, G4-HUMAN-03 | Tái lập, Khách quan | Hệ (máy chặn) |
@@ -76,13 +76,13 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G4 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (24) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (25) của
 `tools/g4_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
 | Bên chịu trách nhiệm | Tiêu chí |
 |---|---|
-| `G4-T1` — agent `thiet-ke-nghien-cuu` | G4-AUTO-00, G4-AUTO-02, G4-AUTO-03, G4-AUTO-04, G4-AUTO-05, G4-AUTO-06, G4-AUTO-07, G4-AUTO-08, G4-AUTO-09, G4-AUTO-10, G4-AUTO-11, G4-AUTO-15 |
+| `G4-T1` — agent `thiet-ke-nghien-cuu` | G4-AUTO-00, G4-AUTO-02, G4-AUTO-03, G4-AUTO-04, G4-AUTO-05, G4-AUTO-06, G4-AUTO-07, G4-AUTO-08, G4-AUTO-09, G4-AUTO-10, G4-AUTO-11, G4-AUTO-15, G4-AUTO-16 |
 | `PI@G4-T1` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `thiet-ke-nghien-cuu` | G4-AUTO-14 |
 | `STATISTICIAN@G4-T1` — NGƯỜI STATISTICIAN quyết/ký; agent chuẩn bị hồ sơ + lệnh: `thiet-ke-nghien-cuu` | G4-AUTO-13, G4-HUMAN-01, G4-HUMAN-02, G4-HUMAN-03, G4-HUMAN-04, G4-HUMAN-05, G4-HUMAN-06, G4-HUMAN-07, G4-HUMAN-08 |
 | `^G3` — cổng tiền đề G3 (điều phối cổng đó chịu trách nhiệm) | G4-AUTO-01, G4-AUTO-12 |
@@ -161,6 +161,10 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
 - **Định tính**: SAP tự điền «Tiếp cận», «Tiêu chí bão hòa», «Chiến lược chọn mẫu» từ G1 (`qualitative_approach`,
   `saturation_criterion`, `recruitment_strategy`) — không hỏi lại. Số người mã hoá, độ tin cậy liên-người-mã, phần mềm/
   mã tay là quyết định của nhóm (ô `[CẦN …]`).
+
+## Biến thể thiết kế ngoài 8 mã — SAP §18 (01/12/2026)
+
+Đề tài khai `gate_params.G1.bien_the_thiet_ke` ⇒ `run_g4_auto.py` sinh §18 «Yếu tố riêng của biến thể thiết kế» (mọi yếu tố G1 đã khai, cỡ mẫu riêng hoặc «không áp dụng», chuẩn báo cáo riêng kèm PMID, công cụ đánh giá sai lệch). G4-AUTO-16 (chỉ phát khi có khối, giao G4-T1) REVIEW khi SAP thiếu §18, thiếu dòng nào hoặc còn «[CẦN …]» ⇒ trạng thái DRAFT ⇒ `approve_gate.py` từ chối ký. Sửa tại NGUỒN: bổ sung khối G1 rồi chạy lại G1 → G4, không sửa tay §18.
 
 ## 8. Cấm
 Ký/gọi `approve_gate.py` · ghi `approval_ledger`/`gate_params.G4` xác nhận/dấu vân tay · bật cờ đời thực trong

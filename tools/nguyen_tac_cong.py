@@ -61,6 +61,10 @@ XANH, DO, VANG, XAM = "🟢", "🔴", "🟡", "⚪"
 # có căn cứ trong mã bộ chấm (test kiểm tiêu chí có thật). Nguyên tắc mà KHÔNG tiêu chí nào được phát vẫn là ⚪.
 TIEU_CHI_CO_DIEU_KIEN = {
     "G1-AUTO-02e": "chỉ phát khi đề tài khai thiết kế hỗn hợp (gate_params.G1.mixed_methods) — g1_quality_gate.py",
+    "G1-AUTO-02f": "chỉ phát khi đề tài khai biến thể thiết kế ngoài 8 mã (gate_params.G1.bien_the_thiet_ke) — "
+                   "g1_quality_gate.py",
+    "G4-AUTO-16": "chỉ phát khi đề tài khai biến thể thiết kế ngoài 8 mã (gate_params.G1.bien_the_thiet_ke) — "
+                  "g4_quality_gate.py",
 }
 
 

@@ -1188,6 +1188,20 @@
     "tong:kiem_chung": "băm hợp đồng nằm trong chứng chỉ khoá mà chữ ký G4 khoá"
    }
   },
+  "bien_the_thiet_ke.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1", "G4"],
+   "nhiem_vu": ["G1-T1", "G4-T1"],
+   "viec": "biến thể thiết kế ngoài 8 mã chuỗi: mã chuỗi, chuẩn báo cáo riêng, yếu tố bắt buộc, SAP §18",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["co-mau-nghien-cuu"],
+   "chot_kiem": ["tools/g1_quality_gate.py", "tools/g4_quality_gate.py", "tests/test_bien_the_thiet_ke_20261201.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "thiết kế ngoài 8 mã vẫn có chuẩn báo cáo, công cụ đánh giá sai lệch và cỡ mẫu đúng của nó",
+    "dct:phuong_phap": "yếu tố riêng của biến thể được khai ở G1 và khoá vào SAP trước khi có dữ liệu"
+   }
+  },
   "hon_hop.py": {
    "pham_vi": "nghien_cuu",
    "chu": "nghien-cuu-dinh-tinh",

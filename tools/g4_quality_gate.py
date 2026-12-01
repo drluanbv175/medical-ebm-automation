@@ -1364,6 +1364,22 @@ def evaluate_g4_quality(
         "Khai gate_params.G1.estimand (5 thuộc tính) rồi chạy lại G1 → G4; chốt «Quần thể phân tích CHÍNH» ở §4.",
     ))
 
+    # THÊM 01/12/2026: biến thể thiết kế ngoài 8 mã (gate_params.G1.bien_the_thiet_ke) ⇒ SAP §18 phải khoá đủ yếu tố
+    # riêng của biến thể (mô hình, xử lý tương quan/tự tương quan, cỡ mẫu riêng…) trước khi ký — không có §18 thì phân
+    # tích G6 của biến thể không truy nguyên được về kế hoạch đã khoá. CHỈ PHÁT khi đề tài khai khối.
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    if BT.khoi(meta):
+        loi_bt = BT.kiem_sap(meta, artifact_text)
+        automatic.append(_criterion(
+            "G4-AUTO-16",
+            "Biến thể thiết kế: SAP §18 khoá đủ yếu tố riêng của biến thể, không còn ô trống",
+            "REVIEW" if loi_bt else "PASS",
+            "; ".join(loi_bt) if loi_bt else f"§18 đủ yếu tố của biến thể «{BT.khoi(meta).get('ma')}»",
+            "Khai đủ gate_params.G1.bien_the_thiet_ke (kiểm: tools/bien_the_thiet_ke.py --study <mã>) rồi chạy lại "
+            "G1 → G4 để sinh §18.",
+        ))
+
     # ── Tầng BẰNG CHỨNG KÝ NGƯỜI THẬT ───────────────────────────────────────
     approval.append(_criterion(
         "G4-HUMAN-01",

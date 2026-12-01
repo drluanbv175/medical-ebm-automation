@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import annex2_quality_gate as A2X
+import bien_the_thiet_ke as _BT
 import cong_song as CS
 import g0_tong_hop as GT
 import hon_hop as _HH
@@ -1452,7 +1453,13 @@ def evaluate_g1_quality(
         "prediction/qualitative có chủ ý, hoặc dùng agent chuyên trách cho thiết kế này (vd quasi-experimental → "
         "TREND, cải tiến chất lượng → SQUIRE 2.0, ca lâm sàng → CARE). Thiết kế HỖN HỢP định lượng–định tính: ghim "
         "mã của cấu phần định lượng và khai cấu phần định tính + kế hoạch tích hợp ở gate_params.G1.mixed_methods "
-        "(kiểm bằng tools/hon_hop.py, báo cáo GRAMMS).",
+        "(kiểm bằng tools/hon_hop.py, báo cáo GRAMMS). Biến thể thiết kế ngoài 8 mã (stepped-wedge, N-of-1, tổng quan "
+        "phạm vi/ô, phân tích gộp mạng lưới, chuỗi thời gian ngắt quãng, trước–sau, giả thực nghiệm, một nhánh, chuỗi "
+        "ca, ngẫu nhiên Mendel): ghim MÃ CHUỖI của biến thể và khai gate_params.G1.bien_the_thiet_ke (sổ + kiểm: "
+        "tools/bien_the_thiet_ke.py --danh-sach)" + (
+            f" — pin «{pin_tu_choi}» là biến thể «{_BT.goi_y_tu_pin(pin_tu_choi)[0]}»: ghim «"
+            f"{_BT.goi_y_tu_pin(pin_tu_choi)[1]}» và khai bien_the_thiet_ke.ma = "
+            f"«{_BT.goi_y_tu_pin(pin_tu_choi)[0]}»" if pin_tu_choi and _BT.goi_y_tu_pin(pin_tu_choi) else "") + ".",
     ))
 
     # THÊM 17/11/2026: đề tài HỖN HỢP chạy chuỗi trên mã của cấu phần định lượng; khối gate_params.G1.mixed_methods
@@ -1468,6 +1475,22 @@ def evaluate_g1_quality(
             f"mixed_methods.thiet_ke={_HH.khoi(meta).get('thiet_ke')!r}, cấu phần định lượng «{internal}»",
             "Bổ sung gate_params.G1.mixed_methods theo docstring tools/hon_hop.py (thiet_ke, ly_do, uu_tien, "
             "cau_phan_dinh_tinh, tich_hop).",
+        ))
+
+    # THÊM 01/12/2026: BIẾN THỂ THIẾT KẾ ngoài 8 mã chạy chuỗi trên mã chuỗi gần nhất; khối gate_params.G1.
+    # bien_the_thiet_ke phải đủ yếu tố bắt buộc của biến thể (chuẩn báo cáo riêng, cỡ mẫu riêng) và khớp mã chuỗi —
+    # thiếu thì SAP §18 và đề cương không mô tả được thiết kế thật của đề tài.
+    if _BT.khoi(meta):
+        loi_bt = _BT.kiem(meta, internal)
+        automatic.append(_criterion(
+            "G1-AUTO-02f",
+            "Biến thể thiết kế ngoài 8 mã khai đủ yếu tố bắt buộc và khớp mã chuỗi",
+            "BLOCK" if loi_bt else "PASS",
+            "; ".join(loi_bt) if loi_bt else
+            f"bien_the_thiet_ke.ma={_BT.khoi(meta).get('ma')!r} trên mã chuỗi «{internal}»; chuẩn báo cáo riêng: "
+            + (", ".join(_BT.chuan_bao_cao(meta)) or "theo mã chuỗi"),
+            "Bổ sung gate_params.G1.bien_the_thiet_ke theo sổ tools/bien_the_thiet_ke.py (ma, ly_do, các yếu tố của "
+            "biến thể, co_mau khi biến thể có cỡ mẫu riêng); kiểm: python3 tools/bien_the_thiet_ke.py --study <mã>.",
         ))
 
     # VÁ 04/10/2026 (soát từng cổng, G1-06): thiết kế cuối phải hợp với loại câu hỏi bác sĩ đã chốt ở G0 — bản cũ
