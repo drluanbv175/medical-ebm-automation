@@ -20,15 +20,25 @@ tính lại:
     nhất) và MINIMAX (n nhỏ nhất, hoà thì EN(p0) nhỏ hơn) — tìm CHÍNH XÁC trên phân phối nhị thức: giai đoạn 1 n1 người,
     ≤ r1 đáp ứng ⇒ dừng; tổng ≤ r đáp ứng trên n người ⇒ không đáng nghiên cứu tiếp. Ràng buộc P(đi tiếp | p0) ≤ α (một
     phía), P(đi tiếp | p1) ≥ 1 − β.
+  • mendelian_randomization — Brion MJ, Shakhbazov K, Visscher PM. Int J Epidemiol 2013;42:1497–501 (PMID 24159078):
+    2SLS, MỘT công cụ (một SNP hoặc điểm đa SNP), kết cục và phơi nhiễm LIÊN TỤC. Phương trình (3) của bài (tham số hoá
+    A8 của phụ lục), chép từ ảnh phương trình bản PMC3807619:
+        NCP = [n·ρ²·σx²]·{β_yx + (β_OLS − β_yx)·σx²/(n·ρ²)}² / {σy² − σx²·β_yx·[2β_OLS − β_yx]}
+    ρ² = tỷ lệ phương sai phơi nhiễm X do công cụ Z giải thích (quần thể); β_yx = hiệu ứng nhân quả X→Y; β_OLS = giá trị
+    tiệm cận của ước lượng OLS (= β_yx khi không có nhiễu XY); σx², σy² = phương sai X, Y. Phương trình (1): lực = 1 − β
+    với thống kê kiểm định là χ² KHÔNG trung tâm 1 bậc tự do tham số NCP, ngưỡng là phân vị 1 − α của χ²₁ trung tâm ⇒
+    lực = P(χ'²₁(NCP) > χ²₁,₁₋α) = Φ(√NCP − z₁₋α/₂) + Φ(−√NCP − z₁₋α/₂) (hai phía). Kết cục NHỊ PHÂN nằm ngoài phạm vi
+    bài (phần Kết luận của bài) ⇒ khai `ket_cuc: "nhi_phan"` thì bộ tính trả ⚪, không chặn, không xanh.
 
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, interrupted_time_series, before_after, case_series,
-mendelian_randomization — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
+và MR kết cục nhị phân — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
 Chỉ tính toán — không đọc/ghi tệp, không gọi mạng. Effect size, ICC, p0/p1 phải có NGUỒN (khai ở `co_mau.nguon`) — bộ
 tính không bịa tham số.
 
     python3 tools/co_mau_bien_the.py stepped-wedge --buoc 4 --n 20 --icc 0.05 --sd 10 --hieu-ung 4
     python3 tools/co_mau_bien_the.py simon --p0 0.10 --p1 0.30
+    python3 tools/co_mau_bien_the.py mr --r2 0.02 --beta 0.1
 """
 
 from __future__ import annotations
@@ -45,11 +55,11 @@ if hasattr(sys.stdout, "reconfigure"):
 _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
-BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm")
-BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "interrupted_time_series", "before_after", "case_series",
-                            "mendelian_randomization")
+BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization")
+BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "interrupted_time_series", "before_after", "case_series")
 SO_CUM_TOI_DA = 2000
 N_SIMON_TOI_DA = 400
+N_MR_TOI_DA = 100_000_000
 
 
 # ───────────────────────────────────────────────────────────────────────────── stepped-wedge (Hussey & Hughes 2007)
@@ -177,12 +187,78 @@ def mo_ta_simon(tk: Mapping[str, Any]) -> str:
             f"α thực = {tk['alpha_thuc']:.3f}; lực thực = {tk['luc_thuc']:.3f})")
 
 
+# ───────────────────────────────────────────────────────────────────────────── ngẫu nhiên Mendel (Brion 2013)
+def ncp_mr(n: float, r2_xz: float, beta_yx: float, var_x: float = 1.0, var_y: float = 1.0,
+           beta_ols: Optional[float] = None) -> float:
+    """NCP của kiểm định b_2SLS = 0 — phương trình (3) Brion 2013 (xem docstring mô-đun). β_OLS mặc định = β_yx
+    (không nhiễu XY); biến chuẩn hoá ⇒ σx² = σy² = 1 và NCP = n·ρ²·β²/(1 − β²)."""
+    bo = beta_yx if beta_ols is None else beta_ols
+    if n <= 0:
+        raise ValueError("n phải > 0")
+    if not 0 < r2_xz < 1:
+        raise ValueError("ρ² (r2_xz) phải trong (0, 1)")
+    if var_x <= 0 or var_y <= 0:
+        raise ValueError("phương sai X, Y phải > 0")
+    mau = var_y - var_x * beta_yx * (2 * bo - beta_yx)
+    if mau <= 0:
+        raise ValueError("σy² − σx²·β_yx·(2β_OLS − β_yx) phải > 0 — tham số không nhất quán (phần phương sai Y do X "
+                         "giải thích vượt σy²)")
+    return n * r2_xz * var_x * (beta_yx + (bo - beta_yx) * var_x / (n * r2_xz)) ** 2 / mau
+
+
+def luc_mr(n: float, r2_xz: float, beta_yx: float, alpha: float = 0.05, var_x: float = 1.0, var_y: float = 1.0,
+           beta_ols: Optional[float] = None) -> float:
+    """Phương trình (1) Brion 2013: lực = P(χ'²₁(NCP) > χ²₁,₁₋α) — hai phía."""
+    if not 0 < alpha < 1:
+        raise ValueError("alpha phải trong (0, 1)")
+    goc = math.sqrt(ncp_mr(n, r2_xz, beta_yx, var_x, var_y, beta_ols))
+    z = _N.inv_cdf(1 - alpha / 2)
+    return _N.cdf(goc - z) + _N.cdf(-goc - z)
+
+
+def co_mau_mr(r2_xz: float, beta_yx: float, alpha: float = 0.05, luc: float = 0.80, var_x: float = 1.0,
+              var_y: float = 1.0, beta_ols: Optional[float] = None) -> Dict[str, Any]:
+    """Cỡ mẫu nhỏ nhất đạt lực mục tiêu. Có nhiễu XY (β_OLS ≠ β_yx), NCP chỉ TĂNG theo n khi n ≥ |c/β_yx| với
+    c = (β_OLS − β_yx)·σx²/ρ² — dưới ngưỡng đó «lực» đến từ độ chệch 2SLS về phía OLS, không phải hiệu ứng nhân quả ⇒
+    chỉ tìm trong vùng đơn điệu."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    if beta_yx == 0:
+        raise ValueError("β_yx = 0 — không có hiệu ứng nhân quả để phát hiện")
+    bo = beta_yx if beta_ols is None else beta_ols
+    c = abs((bo - beta_yx) * var_x / r2_xz)
+    lo = max(2, math.ceil(c / abs(beta_yx)))
+
+    def _luc(n: int) -> float:
+        return luc_mr(n, r2_xz, beta_yx, alpha, var_x, var_y, beta_ols)
+
+    if _luc(lo) >= luc:
+        n = lo
+    else:
+        hi = min(lo * 2, N_MR_TOI_DA)
+        while _luc(hi) < luc:
+            if hi >= N_MR_TOI_DA:
+                raise ValueError(f"cần > {N_MR_TOI_DA:,} người — công cụ quá yếu hoặc hiệu ứng quá nhỏ")
+            hi = min(hi * 2, N_MR_TOI_DA)
+        while hi - lo > 1:
+            giua = (lo + hi) // 2
+            if _luc(giua) >= luc:
+                hi = giua
+            else:
+                lo = giua
+        n = hi
+    return {"n": n, "luc": _luc(n), "ncp": ncp_mr(n, r2_xz, beta_yx, var_x, var_y, beta_ols),
+            "n_don_dieu": max(2, math.ceil(c / abs(beta_yx)))}
+
+
 # ───────────────────────────────────────────────────────────────────────────── kiểm khối co_mau.tham_so
 _THAM_SO = {
     "stepped_wedge": (("so_buoc", "số bước chuyển"), ("n_moi_cum_ky", "số người mỗi cụm mỗi giai đoạn"),
                       ("icc", "ICC"), ("sd", "độ lệch chuẩn kết cục (nhị phân: √(p̄(1−p̄)))"),
                       ("hieu_ung", "hiệu ứng cần phát hiện (cùng đơn vị với sd)")),
     "single_arm": (("p0", "tỷ lệ đáp ứng không chấp nhận"), ("p1", "tỷ lệ đáp ứng mong muốn")),
+    "mendelian_randomization": (("r2_xz", "ρ² — tỷ lệ phương sai phơi nhiễm do công cụ di truyền giải thích"),
+                                ("beta_yx", "hiệu ứng nhân quả X→Y cần phát hiện (đơn vị theo σx, σy đã khai)")),
 }
 
 
@@ -196,8 +272,18 @@ def _so(v: Any) -> Optional[float]:
 
 
 def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
-    """{loi: [..], ket_qua: dict|None, mo_ta: str, can_co: [chuỗi phải có trong co_mau.ket_qua]}."""
+    """{loi: [..], ket_qua: dict|None, mo_ta: str, can_co: [chuỗi phải có trong co_mau.ket_qua]} — thêm
+    `chua_do: True` khi tham số rơi ngoài phạm vi bộ tính (⚪: không chặn, không xanh)."""
     loi: List[str] = []
+    if ma == "mendelian_randomization":
+        ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
+        if ket_cuc == "nhi_phan":
+            return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
+                    "mo_ta": "⚪ Brion 2013 chỉ cho kết cục liên tục — kết cục nhị phân chưa có bộ tính của hệ; "
+                             "con số ở co_mau do thống kê viên tính và khai nguồn"}
+        if ket_cuc != "lien_tuc":
+            return {"loi": [f"co_mau.tham_so.ket_cuc phải là «lien_tuc» hoặc «nhi_phan» (đang là «{ket_cuc}»)"],
+                    "ket_qua": None, "mo_ta": "", "can_co": []}
     so = {}
     for khoa, nhan in _THAM_SO.get(ma, ()):
         x = _so(tham_so.get(khoa))
@@ -235,13 +321,40 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
             mo_ta = f"Simon 1989 {loai.replace('_', ' ')}: {mo_ta_simon(tk)}"
             return {"loi": loi, "ket_qua": tk, "mo_ta": mo_ta,
                     "can_co": [f"{tk['r1']}/{tk['n1']}", f"{tk['r']}/{tk['n']}"]}
+        if ma == "mendelian_randomization":
+            luc = _so(tham_so.get("luc")) or 0.80
+            tuy = {}
+            for khoa, mac_dinh in (("var_x", 1.0), ("var_y", 1.0), ("beta_ols", None)):
+                x = _so(tham_so.get(khoa)) if tham_so.get(khoa) is not None else mac_dinh
+                if tham_so.get(khoa) is not None and x is None:
+                    raise ValueError(f"«{khoa}» phải là số")
+                tuy[khoa] = x
+            kq = co_mau_mr(so["r2_xz"], so["beta_yx"], alpha, luc, **tuy)
+            n_khai = _so(tham_so.get("n"))
+            if n_khai is not None:
+                n_khai_nguyen = int(n_khai)
+                if n_khai_nguyen != n_khai or n_khai_nguyen < 2:
+                    raise ValueError("n phải là số nguyên ≥ 2")
+                luc_khai = luc_mr(n_khai_nguyen, so["r2_xz"], so["beta_yx"], alpha, **tuy)
+                if n_khai_nguyen < kq["n_don_dieu"]:
+                    loi.append(f"n={n_khai_nguyen} nằm trong vùng độ chệch 2SLS về phía OLS (n < {kq['n_don_dieu']}) — "
+                               f"«lực» ở đây không phản ánh hiệu ứng nhân quả; cần ≥ {kq['n']} người")
+                elif luc_khai < luc:
+                    loi.append(f"n={n_khai_nguyen} chỉ đạt lực {luc_khai:.1%} < {luc:.0%} (Brion 2013) — cần ≥ "
+                               f"{kq['n']} người")
+                kq = {**kq, "n": n_khai_nguyen, "luc": luc_khai,
+                      "ncp": ncp_mr(n_khai_nguyen, so["r2_xz"], so["beta_yx"], tuy["var_x"], tuy["var_y"],
+                                    tuy["beta_ols"])}
+            mo_ta = (f"{kq['n']} người; lực {kq['luc']:.1%}, NCP {kq['ncp']:.2f} (Brion 2013 — 2SLS một công cụ, kết "
+                     f"cục liên tục, α hai phía {alpha})")
+            return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
     except ValueError as exc:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
     return {"loi": [], "ket_qua": None, "mo_ta": "", "can_co": []}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon).")
+    ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -256,12 +369,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     si.add_argument("--p1", type=float, required=True)
     si.add_argument("--alpha", type=float, default=0.05)
     si.add_argument("--beta", type=float, default=0.20)
+    mr = sub.add_parser("mr", help="Brion 2013 — ngẫu nhiên Mendel, kết cục liên tục")
+    mr.add_argument("--r2", type=float, required=True, help="ρ² do công cụ di truyền giải thích")
+    mr.add_argument("--beta", type=float, required=True, help="hiệu ứng nhân quả β_yx")
+    mr.add_argument("--var-x", type=float, default=1.0)
+    mr.add_argument("--var-y", type=float, default=1.0)
+    mr.add_argument("--beta-ols", type=float, default=None)
+    mr.add_argument("--alpha", type=float, default=0.05)
+    mr.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
         if a.lenh == "stepped-wedge":
             kq = so_cum_stepped_wedge(a.buoc, a.n, a.icc, a.sd, a.hieu_ung, a.alpha, a.luc)
             print(f"Stepped-wedge: {kq['so_cum']} cụm × {a.buoc} bước ({kq['so_giai_doan']} giai đoạn), "
                   f"{kq['tong_nguoi']} người; lực {kq['luc']:.1%} — Hussey & Hughes 2007 (PMID 16829207)")
+        elif a.lenh == "mr":
+            kq = co_mau_mr(a.r2, a.beta, a.alpha, a.luc, a.var_x, a.var_y, a.beta_ols)
+            print(f"Ngẫu nhiên Mendel: {kq['n']} người; lực {kq['luc']:.1%}, NCP {kq['ncp']:.2f} — Brion 2013 "
+                  "(PMID 24159078)")
         else:
             kq = simon_hai_giai_doan(a.p0, a.p1, a.alpha, a.beta)
             print(f"Simon tối ưu : {mo_ta_simon(kq['toi_uu'])}")
@@ -269,7 +394,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ValueError as exc:
         print(f"❌ {exc}")
         return 1
-    print("Tham số (effect size, ICC, p0/p1) phải có nguồn — cần bác sĩ kiểm chứng.")
+    print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx) phải có nguồn — cần bác sĩ kiểm chứng.")
     return 0
 
 

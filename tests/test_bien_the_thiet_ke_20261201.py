@@ -50,6 +50,8 @@ THAM_SO_HOP_LE = {
     "stepped_wedge": {"tham_so": {"so_buoc": 4, "n_moi_cum_ky": 20, "icc": 0.05, "sd": 10, "hieu_ung": 4},
                       "ket_qua": "8 cụm × 4 bước (5 giai đoạn), 800 người; lực 91,7%"},
     "single_arm": {"tham_so": {"p0": 0.10, "p1": 0.30}, "ket_qua": "Simon tối ưu 1/10 → 5/29"},
+    "mendelian_randomization": {"tham_so": {"r2_xz": 0.02, "beta_yx": 0.1},
+                                "ket_qua": "38852 người; lực 80,0% (Brion 2013)"},
 }
 
 

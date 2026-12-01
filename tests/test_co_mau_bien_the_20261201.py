@@ -193,3 +193,103 @@ def test_cli(capsys):
                      "--hieu-ung", "4"]) == 0
     assert re.search(r"8 cụm × 4 bước", capsys.readouterr().out)
     assert CMB.main(["simon", "--p0", "0.4", "--p1", "0.2"]) == 1
+
+
+# ─────────────────────────────────────────────────────────────────────────── ngẫu nhiên Mendel (Brion 2013)
+#: Bảng 1 của Brion 2013 (PMC3807619), cột «Theoretical» — lực theo phân phối chuẩn thay thế (một đuôi của kiểm định
+#: hai phía α = 0,05), không nhiễu XY. Hàng: n × ρ² (0,005 · 0,01 · 0,05 · 0,10); cột: β_yx = 0,0 · 0,1 · 0,3 · 0,5.
+#: Tham số mô phỏng Pierce 2011 tương ứng: phương sai phần dư của X và của Y đều bằng 1 ⇒ σx² = 1/(1 − ρ²),
+#: σy² = 1 + β²·σx² (64/64 ô khớp tới 2 chữ số thập phân — đo 01/12/2026).
+_BRION_BANG_1 = {
+    500: [[.025, .04, .07, .12], [.025, .04, .10, .20], [.025, .07, .34, .73], [.025, .11, .61, .96]],
+    1000: [[.025, .04, .10, .20], [.025, .05, .16, .36], [.025, .11, .59, .95], [.025, .18, .89, 1.00]],
+    5000: [[.025, .07, .32, .71], [.025, .11, .57, .94], [.025, .37, 1.00, 1.00], [.025, .65, 1.00, 1.00]],
+    10000: [[.025, .11, .57, .94], [.025, .17, .85, 1.00], [.025, .63, 1.00, 1.00], [.025, .92, 1.00, 1.00]],
+}
+
+
+def test_brion_tai_lap_bang_1_ca_64_o():
+    z = CMB._N.inv_cdf(0.975)
+    lech = []
+    for n, hang in _BRION_BANG_1.items():
+        for r2, dong in zip((0.005, 0.01, 0.05, 0.10), hang):
+            for beta, mong in zip((0.0, 0.1, 0.3, 0.5), dong):
+                vx = 1 / (1 - r2)
+                ncp = CMB.ncp_mr(n, r2, beta, var_x=vx, var_y=1 + beta * beta * vx)
+                luc = CMB._N.cdf(math.sqrt(ncp) - z)
+                ok = abs(luc - 0.025) < 1e-12 if mong == .025 else round(luc, 2) == mong
+                if not ok:
+                    lech.append((n, r2, beta, round(luc, 4), mong))
+    assert lech == []
+
+
+def test_brion_luc_hai_phia_khop_chi_binh_phuong_khong_trung_tam():
+    stats = pytest.importorskip("scipy.stats")
+    for n, r2, beta, bo in ((500, 0.05, 0.3, None), (20000, 0.01, 0.05, None), (3000, 0.03, 0.1, 0.25),
+                            (800, 0.10, -0.2, -0.1)):
+        ncp = CMB.ncp_mr(n, r2, beta, beta_ols=bo)
+        for alpha in (0.05, 0.01):
+            mong = stats.ncx2.sf(stats.chi2.ppf(1 - alpha, 1), 1, ncp)
+            assert CMB.luc_mr(n, r2, beta, alpha, beta_ols=bo) == pytest.approx(mong, abs=1e-9)
+    assert CMB.luc_mr(1000, 0.02, 0.0) == pytest.approx(0.05, abs=1e-12)
+
+
+def test_brion_ncp_chuan_hoa_va_nhieu_xy():
+    assert CMB.ncp_mr(1000, 0.02, 0.1) == pytest.approx(1000 * 0.02 * 0.01 / 0.99, rel=1e-12)
+    # Có nhiễu XY: chép đúng phương trình (3) — kiểm từng hạng tử bằng số tay.
+    n, r2, b, bo, vx, vy = 2000, 0.04, 0.2, 0.35, 1.5, 2.0
+    tu = (n * r2 * vx) * (b + (bo - b) * vx / (n * r2)) ** 2
+    mau = vy - vx * b * (2 * bo - b)
+    assert CMB.ncp_mr(n, r2, b, vx, vy, bo) == pytest.approx(tu / mau, rel=1e-12)
+    assert CMB.ncp_mr(n, r2, b, vx, vy, bo) != pytest.approx(CMB.ncp_mr(n, r2, b, vx, vy), rel=1e-3)
+    for sai in ((0, 0.02, 0.1), (100, 0.0, 0.1), (100, 1.0, 0.1)):
+        with pytest.raises(ValueError):
+            CMB.ncp_mr(*sai)
+    with pytest.raises(ValueError, match="không nhất quán"):
+        CMB.ncp_mr(100, 0.02, 1.2)
+
+
+def test_brion_co_mau_nho_nhat():
+    kq = CMB.co_mau_mr(0.02, 0.1)
+    assert kq["n"] == 38852 and kq["luc"] >= 0.80 > CMB.luc_mr(kq["n"] - 1, 0.02, 0.1)
+    kq = CMB.co_mau_mr(0.05, 0.2, alpha=0.01, luc=0.90, var_x=2.0, var_y=3.0, beta_ols=0.3)
+    assert kq["n"] >= kq["n_don_dieu"] and kq["luc"] >= 0.90
+    assert CMB.luc_mr(kq["n"] - 1, 0.05, 0.2, 0.01, 2.0, 3.0, 0.3) < 0.90
+    # Công cụ rất yếu + nhiễu XY mạnh: ở n nhỏ «lực» gần 1 chỉ vì 2SLS chệch về OLS — không được nhận n đó.
+    assert CMB.luc_mr(2, 0.001, 0.05, beta_ols=0.5) > 0.99
+    kq = CMB.co_mau_mr(0.001, 0.05, beta_ols=0.5)
+    assert kq["n_don_dieu"] == 9000 and kq["n"] >= 9000 and kq["luc"] >= 0.80
+    with pytest.raises(ValueError, match="không có hiệu ứng"):
+        CMB.co_mau_mr(0.02, 0.0)
+    with pytest.raises(ValueError, match="người"):
+        CMB.co_mau_mr(1e-9, 1e-4)
+
+
+def test_tinh_mr():
+    kq = CMB.tinh("mendelian_randomization", {"r2_xz": 0.02, "beta_yx": 0.1})
+    assert kq["loi"] == [] and kq["can_co"] == ["38852 người"]
+    thieu = CMB.tinh("mendelian_randomization", {"r2_xz": 0.02, "beta_yx": 0.1, "n": 3000})
+    assert any("chỉ đạt lực" in x and "≥ 38852 người" in x for x in thieu["loi"])
+    chech = CMB.tinh("mendelian_randomization", {"r2_xz": 0.02, "beta_yx": 0.1, "beta_ols": 0.5, "n": 10})
+    assert any("độ chệch 2SLS" in x for x in chech["loi"])
+    nhi = CMB.tinh("mendelian_randomization", {"ket_cuc": "nhi_phan"})
+    assert nhi["loi"] == [] and nhi["can_co"] == [] and nhi["chua_do"] and nhi["mo_ta"].startswith("⚪")
+    assert CMB.tinh("mendelian_randomization", {"ket_cuc": "dem", "r2_xz": 0.02, "beta_yx": 0.1})["loi"]
+    assert CMB.tinh("mendelian_randomization", {"r2_xz": 0.02, "beta_yx": 0.1, "var_x": "x"})["loi"]
+    assert CMB.tinh("mendelian_randomization", {"r2_xz": 0.02, "beta_yx": 0.1, "n": 2.5})["loi"]
+
+
+def test_mr_nhi_phan_la_cho_trong_khong_chan_khong_xanh():
+    k = _khoi("mendelian_randomization")
+    k["co_mau"]["tham_so"] = {"ket_cuc": "nhi_phan"}
+    k["co_mau"]["ket_qua"] = "Burgess 2014: 12 000 ca bệnh"
+    assert BT.kiem(_meta(k)) == []
+    assert BT.mo_ta_bo_tinh(_meta(k)).startswith("⚪")
+    assert "⚪" in "\n".join(BT.muc_sap(_meta(k)))
+
+
+def test_cli_mr(capsys):
+    assert CMB.main(["mr", "--r2", "0.02", "--beta", "0.1"]) == 0
+    out = capsys.readouterr().out
+    assert "38852 người" in out and "PMID 24159078" in out
+    assert CMB.main(["mr", "--r2", "0.02", "--beta", "0"]) == 1

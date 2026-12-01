@@ -14,17 +14,18 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
   ly_do     vì sao biến thể này hợp câu hỏi đã chốt ở G0
   <mục>     mọi khoá trong `BIEN_THE[ma]["muc"]` (chuỗi có nội dung thật, không «[CẦN …]»)
   co_mau    {phuong_phap, nguon, ket_qua} — BẮT BUỘC khi biến thể có cỡ mẫu riêng (`co_mau == "rieng"`): công thức
-            của mã chuỗi ở G3 KHÔNG đại diện cho thiết kế này. Biến thể CÓ bộ tính của hệ (stepped_wedge, single_arm —
-            `tools/co_mau_bien_the.py`) phải khai thêm `tham_so` để máy tính lại: ket_qua phải chứa đúng số bộ tính
-            ra (số cụm; r1/n1 và r/n của Simon), lực không đạt ⇒ chặn
+            của mã chuỗi ở G3 KHÔNG đại diện cho thiết kế này. Biến thể CÓ bộ tính của hệ (stepped_wedge, single_arm,
+            mendelian_randomization — `tools/co_mau_bien_the.py`) phải khai thêm `tham_so` để máy tính lại: ket_qua
+            phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của Simon; «N người» của MR), lực không đạt ⇒ chặn;
+            MR kết cục nhị phân khai `tham_so.ket_cuc = "nhi_phan"` ⇒ ⚪ (ngoài phạm vi Brion 2013)
 
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
 Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, chuỗi thời gian ngắt
-quãng, trước–sau, chuỗi ca, ngẫu nhiên Mendel (`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) — con số ở khối `co_mau` do
-thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các chuẩn báo cáo riêng
-của biến thể.
+quãng, trước–sau, chuỗi ca (`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) và MR kết cục nhị phân — con số ở khối
+`co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các
+chuẩn báo cáo riêng của biến thể.
 
 PMID của mọi nguồn dưới đây đã tra PubMed 01/12/2026 (tiêu đề khớp); bản thảo G7 dẫn kèm PMID ⇒ A12 kiểm rút bài.
 
@@ -354,7 +355,7 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
     if k.get("ma") not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return ""
     kq = CMB.tinh(str(k["ma"]), cm["tham_so"])
-    return "" if kq["ket_qua"] is None else kq["mo_ta"]
+    return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
 
 
 def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:

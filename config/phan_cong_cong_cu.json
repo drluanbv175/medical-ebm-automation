@@ -1207,7 +1207,7 @@
    "chu": "co-mau-nghien-cuu",
    "cong": ["G1", "G3"],
    "nhiem_vu": ["G3-T1"],
-   "viec": "bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007), một nhánh Simon hai giai đoạn (Simon 1989)",
+   "viec": "bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007), một nhánh Simon hai giai đoạn (Simon 1989), ngẫu nhiên Mendel kết cục liên tục (Brion 2013)",
    "nguoi_dung_phu": [],
    "nguoi_kiem": ["thiet-ke-nghien-cuu"],
    "chot_kiem": ["tools/g1_quality_gate.py", "tests/test_co_mau_bien_the_20261201.py"],
