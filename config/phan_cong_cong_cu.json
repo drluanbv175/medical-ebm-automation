@@ -1202,6 +1202,20 @@
     "dct:phuong_phap": "yếu tố riêng của biến thể được khai ở G1 và khoá vào SAP trước khi có dữ liệu"
    }
   },
+  "co_mau_bien_the.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "co-mau-nghien-cuu",
+   "cong": ["G1", "G3"],
+   "nhiem_vu": ["G3-T1"],
+   "viec": "bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007), một nhánh Simon hai giai đoạn (Simon 1989)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/g1_quality_gate.py", "tests/test_co_mau_bien_the_20261201.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "cỡ mẫu của biến thể tính bằng đúng công thức của thiết kế, máy tính lại được",
+    "nt:tai_lap": "bộ tính tất định — cùng tham số có nguồn cho cùng kết quả"
+   }
+  },
   "hon_hop.py": {
    "pham_vi": "nghien_cuu",
    "chu": "nghien-cuu-dinh-tinh",

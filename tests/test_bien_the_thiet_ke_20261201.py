@@ -40,7 +40,17 @@ def _khoi(ma: str) -> dict:
     if bt["co_mau"] == "rieng":
         k["co_mau"] = {"phuong_phap": "phương pháp riêng của thiết kế", "nguon": "PMID 16829207; ICC từ nghiên cứu "
                        "thử", "ket_qua": "12 cụm × 4 bước, lực 82%"}
+        # 01/12/2026: biến thể có bộ tính của hệ ⇒ khai tham số; kết quả khai = đúng số bộ tính ra (fixture hợp lệ).
+        if ma in THAM_SO_HOP_LE:
+            k["co_mau"].update(THAM_SO_HOP_LE[ma])
     return k
+
+
+THAM_SO_HOP_LE = {
+    "stepped_wedge": {"tham_so": {"so_buoc": 4, "n_moi_cum_ky": 20, "icc": 0.05, "sd": 10, "hieu_ung": 4},
+                      "ket_qua": "8 cụm × 4 bước (5 giai đoạn), 800 người; lực 91,7%"},
+    "single_arm": {"tham_so": {"p0": 0.10, "p1": 0.30}, "ket_qua": "Simon tối ưu 1/10 → 5/29"},
+}
 
 
 def _meta(khoi=None, design=None):
@@ -144,7 +154,10 @@ def test_co_mau_rieng_bat_buoc_khi_cong_thuc_chuoi_khong_dai_dien(ma):
         assert any(f"co_mau thiếu «{khoa}»" in x for x in BT.kiem(_meta(k))), (ma, khoa)
     k = _khoi(ma)
     k.pop("co_mau")
-    assert len([x for x in BT.kiem(_meta(k)) if "co_mau thiếu" in x]) == 3
+    loi = BT.kiem(_meta(k))
+    assert len([x for x in loi if re.match(r"co_mau thiếu «(phuong_phap|nguon|ket_qua)»", x)]) == 3
+    # Biến thể có bộ tính của hệ còn đòi tham_so (máy tính lại); biến thể chưa có bộ tính thì không.
+    assert any("co_mau thiếu «tham_so»" in x for x in loi) == (ma in THAM_SO_HOP_LE)
 
 
 @pytest.mark.parametrize("ma", [m for m, bt in BT.BIEN_THE.items() if bt["co_mau"] != "rieng"])
@@ -261,7 +274,8 @@ def test_nguyen_tac_khong_ap_dung_khi_de_tai_khong_khai_bien_the():
 def test_cli(capsys, tmp_path, monkeypatch):
     assert BT.main(["--danh-sach"]) == 0
     out = capsys.readouterr().out
-    assert all(ma in out for ma in BT.BIEN_THE) and "⚪ G3 chưa có bộ tính riêng" in out
+    assert all(ma in out for ma in BT.BIEN_THE) and "⚪ chưa có bộ tính riêng" in out
+    assert out.count("bộ tính của hệ (tools/co_mau_bien_the.py)") == len(THAM_SO_HOP_LE)
     (tmp_path / "exports" / "S").mkdir(parents=True)
     monkeypatch.setattr(BT, "BASE", tmp_path)
     import json

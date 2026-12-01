@@ -556,6 +556,7 @@ thẩm quyền.
 ## Sổ công cụ — chủ · kiểm · dùng phụ (22/11/2026)
 
 Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C1–C6 bằng `python3 tools/tieu_chuan_hoan_thien.py`. Mỗi công cụ có đúng một chủ: chủ chạy công cụ và chịu trách nhiệm đầu ra tới khi chốt kiểm đạt; người kiểm đối chiếu độc lập; người dùng phụ chỉ dùng, không sửa đầu ra thay chủ. Dòng dưới là phần của agent này chưa nêu ở chỗ khác trong tệp.
+- Công cụ `tools/co_mau_bien_the.py` (kiểm) — đầu ra của `co-mau-nghien-cuu`: số cụm stepped-wedge / thiết kế Simon tính lại từ `co_mau.tham_so` khớp `co_mau.ket_qua` trước khi khoá SAP §18; chốt kiểm `tools/g1_quality_gate.py`; nguyên tắc: khoa học.
 - Công cụ `tools/bien_the_thiet_ke.py` (chủ) — sổ biến thể thiết kế ngoài 8 mã (stepped-wedge, N-of-1, tổng quan phạm vi/ô, NMA, ITS, trước–sau, giả thực nghiệm, một nhánh, chuỗi ca, ngẫu nhiên Mendel): mã chuỗi, chuẩn báo cáo, yếu tố bắt buộc, SAP §18; chốt kiểm `tools/g1_quality_gate.py` (G1-AUTO-02f), `tools/g4_quality_gate.py` (G4-AUTO-16), `tests/test_bien_the_thiet_ke_20261201.py`; nguyên tắc: khoa học · phương pháp phù hợp.
 - Công cụ `tools/g1_design_blocks.py` (chủ) — khối thiết kế + khung bảng kết quả riêng theo từng thiết kế; chốt kiểm `tools/g1_quality_gate.py`; nguyên tắc: khoa học.
 - Công cụ `tools/khung_bieu_bang.py` (chủ) — khung biểu bảng (bảng trống, biểu đồ, sơ đồ) cho «Dự kiến kết quả»; chốt kiểm `tools/kiem_de_cuong_nop_hoi_dong.py`; nguyên tắc: khách quan · kết quả kiểm chứng được.

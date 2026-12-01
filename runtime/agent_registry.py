@@ -274,7 +274,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 01/12/2026: dạy thiet-ke-nghien-cuu, dieu-phoi-g1, dieu-phoi-g4, co-mau-nghien-cuu biến thể thiết kế ngoài 8 mã
 # (tools/bien_the_thiet_ke.py; G1-AUTO-02f, G4-AUTO-16) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "bdc59000f1a1e1c873865b76506be84dec202ff1674db5853fd8d4df24e36dd6"
+    "e669bca86637b2b18341442126703c5ab81a2a2a1caee928d2197f55946174d3"
 )
 
 MINIMUM_AGENT_COUNT = 64
