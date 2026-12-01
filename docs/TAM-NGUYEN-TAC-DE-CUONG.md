@@ -108,6 +108,18 @@ Luật chung của nhóm:
 - Chỉ ĐỎ khi văn bản hoặc hồ sơ vi phạm tường minh (nói ngược điều đã chốt, dẫn căn cứ sai, thu định danh mà không tách,
   khẳng định bị nguồn bác…). Vắng một cam kết ⇒ ⚪ «chưa chứng minh được», không đỏ (tiền lệ TN-DD-07): vắng không phải
   vi phạm, nhưng cũng không bao giờ được tính xanh.
+- Ranh giới ĐỎ/⚪ — một định nghĩa cho MỌI phép đo (chốt 01/12/2026 sau CI #463):
+  - ĐỎ (a): phép đo CHỈ RA ĐƯỢC một vị trí có thật (câu, dòng tiêu chí, ô bảng, trường từ điển) mà nội dung của nó sai —
+    viện dẫn chuẩn ngoài không nguồn, tiêu chí chẩn đoán của người tham gia không neo đo, sai lệch có tên mà không có biện
+    pháp, trường nhập tự do, phiên bản xung đột, thiết kế khác bản đã chốt, thu định danh người từ chối.
+  - ĐỎ (b): bản nộp BỎ điều mà một bước ĐÃ KHOÁ cam kết — G0 (H1), G1 (câu hỏi, phiên bản, sai lệch đã chốt), G2 (đồng
+    thuận, tài trợ, xung đột cơ cấu), thiết kế (chuẩn báo cáo), ma trận mục tiêu–biến (kết cục chính, cách đo), SAP (hệ số
+    tin cậy thang đo).
+  - ⚪ mọi trường hợp còn lại chỉ là «phép đo không tìm thấy»: chưa chứng minh được — không đỏ, KHÔNG BAO GIỜ xanh. Phép
+    khớp từ ngữ trượt cách diễn đạt khác không phải bằng chứng vi phạm (CLAUDE.md §0.2: «không đo được» ≠ «có vấn đề»).
+  - Chốt canh gác `tests/test_ma_tran_8nt_ranh_gioi_do_20261201.py`: chạy mọi phép đo trên đề cương TRUNG TÍNH (giữ tiêu
+    đề, mỗi phần một câu «đang soạn») — phép đo nào đỏ phải có trong `DO_CO_CAN_CU` kèm căn cứ (a)/(b). Phép đo mới
+    đỏ-khi-vắng làm chốt này đỏ.
 - Phép đo không áp dụng cho thiết kế/đề tài trả «—» cho riêng nó. Ô mà mọi phép đo đều «—» vẫn là ⚪ «chưa có phép đo»
   (`goi_y_o_trang`) — không tự thành xanh, là việc hệ phải xây tiếp (§10).
 - `nguon_k=True` khi lỗi đã có khâu K khác chặn tại chỗ — K20 chỉ chỉ ra ô, không chặn lần hai (ví dụ TN-DD-08 với thử
@@ -178,6 +190,20 @@ Quyết định thiết kế của đợt 2b (01/12/2026):
   chỗ phải ghi năm (BTM: «KDIGO 2024» cho phân nhóm eGFR/albumin niệu, «KDIGO 2022» cho chỉ định thuốc).
 - TN-KH-03: «lợi ích … cho bệnh viện/khoa» không tính là giá trị xã hội — chỉ «xã hội, cộng đồng, người bệnh sau/khác».
 - TN-TL-06: tiêu đề phụ lục phiếu đồng ý so khớp chữ HOA; cụm «phiếu đồng ý tham gia» trong văn xuôi không thay được phụ lục.
+- Sửa sau CI #463 (23 làn giả lập đỏ — phép đo trái ranh giới đỏ/⚪ ở trên; đọc đúng câu bị bắt trong hồ sơ cuối làn
+  trước khi phán):
+  - Vắng ⇒ ⚪ (trước trả đỏ): TN-HL-04/05 (không thấy mệnh đề kèm trích dẫn), TN-HL-09 (khung dữ liệu thiếu — hệ số tin cậy
+    SAP đã định vẫn đỏ), TN-HL-10 (chưa nhận diện sai lệch đo lường nào), TN-HL-12 (mục 19 chưa có cách đo — kết cục KHÁC
+    vẫn đỏ), TN-HL-13, TN-HL-14 (bộ câu hỏi chưa dẫn nguồn), TN-TL-03 (chưa có phiên bản khi G1 chưa chốt; G1 đã chốt mà bỏ
+    ⇒ đỏ), TN-TL-04.
+  - Khớp nhầm câu không vi phạm: TN-HL-02 «Thời gian đến gãy xương đầu tiên» ↔ «nguy cơ tức thời gãy xương» — gỡ khung đo
+    dùng CHUNG `g7_quality_gate._co_nhac` (một nguồn sự thật); TN-HL-07 tổng quan (tiêu chuẩn chọn NGHIÊN CỨU, PRISMA 2020
+    mục 5 ⇒ ⚪ kèm lý do) và dòng tiêu chí của cơ sở/cụm («Phòng khám … có bác sĩ quản lý tăng huyết áp»); TN-HL-14 mệnh
+    đề mang PMID/DOI hoặc tên–năm tại chỗ («… ACC/AHA 2017 (Whelton 2018, PMID 29133356)») không phải «không dẫn nguồn» ⇒
+    ⚪ «chưa thành mục đánh số»; TN-TT-05 «theo định nghĩa của từng thử nghiệm», «theo hướng dẫn tại phòng khám» là dẫn
+    chiếu không phải chuẩn ngoài; TN-DD-09 «ghi số người từ chối và lý do» là đếm tổng hợp ⇒ xanh, chỉ đỏ khi thu định
+    danh tường minh (họ tên, điện thoại, địa chỉ, mã bệnh nhân, CCCD, ngày sinh…).
+  - Sửa tại nguồn fixture: kịch bản suy tim ghi «tiêu chuẩn ESC» không phiên bản (đỏ ĐÚNG) ⇒ «ESC 2021».
 - TN-KQ-10: đọc sổ `SO_KIEM_NOI_DUNG_TRICH_DAN_<mã>.json` (gitignore — chỉ có ở cây chính, worktree luôn thấy 0 cặp đã
   phán). Có cặp «không ủng hộ / ủng hộ một phần» ⇒ đỏ; còn cặp chưa đọc ⇒ ⚪.
 - Bộ sinh đề cương đổi theo: cắt ngang có H1 phân tích (không mô tả) không còn ghi «không kiểm định»; làm sạch số liệu cam
@@ -381,7 +407,7 @@ Hai đề tài thật đo ở `~/.ebm-worktrees/hdkh-du-lieu-20261122` (chỉ đ
   câu · 62 tài liệu tham khảo). Cả hai chưa ở trạng thái trình (C1a: G10 chấm sống BLOCKED; BTM: chưa có G10) nên K21
   chỉ báo tỷ lệ phủ 0%.
 
-### Đo lại ngày 01/12/2026 (sau đợt 2b, đo trên worktree của PR)
+### Đo lại ngày 01/12/2026 (sau đợt 2b và bản sửa CI #463, đo NGOÀI pytest trên worktree của PR)
 
 | Đề tài | 🟢 | 🔴 | ⚪ | — | Ô không có phép đo nào | Ô chỉ có phép đo «—» |
 |---|---|---|---|---|---|---|
@@ -393,11 +419,14 @@ Hai đề tài thật đo ở `~/.ebm-worktrees/hdkh-du-lieu-20261122` (chỉ đ
 | Bệnh chứng (sinh) | 62 | 0 | 82 | 0 | 0 | 5 |
 | Chẩn đoán (sinh) | 62 | 0 | 82 | 0 | 0 | 5 |
 | Dự báo (sinh) | 60 | 0 | 84 | 0 | 0 | 7 |
-| Tổng quan–gộp (sinh) | 40 | 0 | 79 | 25 | 0 | 19 |
+| Tổng quan–gộp (sinh) | 39 | 0 | 80 | 25 | 0 | 19 |
 
 - Ô không có phép đo nào: 0 trên cả 9 đề cương (22/11: C1a 85 ô).
 - Ô đỏ duy nhất: C1a «Biến số × Tái lập» (DC-PHAI-SINH) — công thức PhieuHopLe đổi sau khi duyệt nên lời duyệt hết hiệu
   lực; thẩm quyền thống kê viên/PI đọc thay đổi rồi duyệt lại.
+- Bản sửa CI #463 không đổi ô nào của C1a/BTM. Tổng quan–gộp giảm một ô xanh: «Đối tượng × Hợp lệ» trước «xanh» vì phép
+  đo chẩn đoán của NGƯỜI THAM GIA bị áp lên tiêu chuẩn chọn NGHIÊN CỨU — xanh giả; nay ⚪ «phép đo riêng cho tổng quan
+  chưa xây».
 - Đề cương sinh có nhiều ⚪ hơn hai đề tài thật vì hồ sơ giả lập không có sổ đọc K21, biên bản Hội đồng Khoa học, G5 — phép
   đo có, dữ kiện chưa có.
 

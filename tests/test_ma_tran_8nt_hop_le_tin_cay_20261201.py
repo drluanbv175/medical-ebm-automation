@@ -221,24 +221,26 @@ def test_hl_04_dat_van_de_noi_dung_khai_niem_co_nguon(tmp_path):
     md = md.replace("Thời gian chờ liên quan với hài lòng [1].",
                     "Thời gian chờ khám còn dài [1]. Hài lòng của người bệnh là ưu tiên của bệnh viện.")
     k = T.tn_hl_04(_ctx(tmp_path / "b", md))
-    assert k.trang_thai == T.DO and "nói về khái niệm kết cục chính" in k.chi_tiet[0]
+    # §6.1: không tìm thấy mệnh đề ⇒ ⚪ «chưa chứng minh được», KHÔNG xanh và không đỏ (vắng ≠ vi phạm tường minh)
+    assert k.trang_thai == T.CHUA_DO and "chưa chứng minh được" in k.chi_tiet[0]
+    assert "nói về khái niệm kết cục chính" in k.chi_tiet[0]
 
 
-def test_hl_05_menh_de_co_nguon_nhung_khong_neu_cach_do_la_do(tmp_path):
+def test_hl_05_menh_de_co_nguon_nhung_khong_neu_cach_do_la_chua_do(tmp_path):
     md = _MD.replace("Sự hài lòng thường được đo bằng thang đo SERVQUAL [1].",
                      "Sự hài lòng của người bệnh còn thấp [1].")
     k = T.tn_hl_05(_ctx(tmp_path, md))
-    assert k.trang_thai == T.DO and "nêu cách đo/định nghĩa" in k.chi_tiet[0]
+    assert k.trang_thai == T.CHUA_DO and "nêu cách đo/định nghĩa" in k.chi_tiet[0]
 
 
-def test_hl_05_cach_do_khong_trich_dan_hoac_khong_dung_khai_niem_la_do(tmp_path):
+def test_hl_05_cach_do_khong_trich_dan_hoac_khong_dung_khai_niem_la_chua_do(tmp_path):
     md = _MD.replace("Sự hài lòng thường được đo bằng thang đo SERVQUAL [1].",
                      "Sự hài lòng thường được đo bằng thang đo SERVQUAL.")
-    assert _tt(T.tn_hl_05(_ctx(tmp_path / "a", md))) == T.DO
+    assert _tt(T.tn_hl_05(_ctx(tmp_path / "a", md))) == T.CHUA_DO
     T._DEM_KQ.clear()
     md = _MD.replace("Sự hài lòng thường được đo bằng thang đo SERVQUAL [1].",
                      "Chất lượng dịch vụ được đo bằng thang đo SERVQUAL [1].")
-    assert _tt(T.tn_hl_05(_ctx(tmp_path / "b", md))) == T.DO
+    assert _tt(T.tn_hl_05(_ctx(tmp_path / "b", md))) == T.CHUA_DO
 
 
 # ───────────────────────────────────────── TN-HL-07 — tiêu chuẩn chọn/loại đo được
@@ -288,7 +290,8 @@ def test_hl_09_chu_thuong_ve_day_du_thieu_khong_phai_chi_so_du_lieu_thieu(tmp_pa
                      "| Đặc điểm | n (%) | Ghi chú |").replace("| Tuổi | | |",
                                                                  "| Thiếu máu | | Số lượng ghi đầy đủ khi kết thúc |")
     k = T.tn_hl_09(_ctx(tmp_path, md))
-    assert k.trang_thai == T.DO and "dữ liệu thiếu theo biến" in k.chi_tiet[0]
+    # khung báo dữ liệu thiếu không do bước khoá nào cam kết ⇒ vắng là ⚪ (§6.1); hệ số tin cậy SAP đã định vẫn đỏ
+    assert k.trang_thai == T.CHUA_DO and "dữ liệu thiếu theo biến" in k.chi_tiet[0]
 
 
 # ───────────────────────────────────────── TN-HL-10 — sai lệch đo lường có biện pháp, đọc theo dòng
@@ -302,7 +305,7 @@ def test_hl_10_khop_chu_o_dong_khac_khong_che_dong_thieu_bien_phap(tmp_path):
 @pytest.mark.parametrize("van, mong", [
     ("Sai lệch nhớ lại có thể xảy ra; khảo sát trong ngày để giảm thiểu.", T.XANH),
     ("Sai lệch nhớ lại là một hạn chế của nghiên cứu.", T.DO),  # «hạn chế» danh từ ≠ biện pháp
-    ("Thiết kế cắt ngang không xác lập nhân quả.", T.DO),  # không nhận diện sai lệch đo lường nào
+    ("Thiết kế cắt ngang không xác lập nhân quả.", T.CHUA_DO),  # chưa nhận diện sai lệch đo lường nào ⇒ ⚪ (§6.1)
 ])
 def test_hl_10_van_xuoi(tmp_path, van, mong):
     md = _MD.replace(_MD[_MD.index("| Nguồn sai lệch"):_MD.index("phát phiếu |") + len("phát phiếu |")], van)
@@ -336,7 +339,8 @@ def test_hl_10_bang_khong_co_cot_bien_phap_doc_chinh_dong(tmp_path):
     ({"outcome": "Thời gian chờ khám", "measure": "phút"}, T.DO, "không nêu kết cục chính"),
     ({"outcome": "Tỷ lệ hài lòng chung", "measure": "Likert"}, T.XANH, ""),
     ({"outcome": "HLChung (hài lòng chung)", "measure": "Likert"}, T.XANH, ""),  # tên SPSS cũng nhận
-    ({"outcome": "hl_chung"}, T.DO, "measure"),
+    ({"outcome": "hl_chung"}, T.CHUA_DO, "measure"),  # vắng mô tả cách đo ⇒ ⚪ (§6.1)
+    ({"outcome": "Thời gian chờ khám"}, T.DO, "measure"),  # kết cục KHÁC đã khoá ⇒ đỏ, kèm cả vắng measure
 ])
 def test_hl_12(tmp_path, muc19, mong, chu):
     k = T.tn_hl_12(_ctx(tmp_path, muc19=muc19))
@@ -353,7 +357,7 @@ def test_hl_12_chua_co_muc_19_la_chua_do_va_vang_phan_la_none(tmp_path):
 # ───────────────────────────────────────── TN-HL-13 — thử công cụ/tập huấn trước thu thập
 def test_hl_13_chuan_hoa_du_lieu_khong_phai_thu_cong_cu(tmp_path):
     md = _MD.replace("Tháng 1: khảo sát thử 30 phiếu và tập huấn điều tra viên.", "Tháng 6: chuẩn hoá dữ liệu.")
-    assert _tt(T.tn_hl_13(_ctx(tmp_path / "a", md))) == T.DO
+    assert _tt(T.tn_hl_13(_ctx(tmp_path / "a", md))) == T.CHUA_DO  # vắng bước thử ⇒ ⚪ (§6.1), không xanh
     T._DEM_KQ.clear()
     md = _MD.replace("Tháng 1: khảo sát thử 30 phiếu và tập huấn điều tra viên.",
                      "Tháng 1: chuẩn hoá người trích hồ sơ trên 10 bệnh án.")
@@ -373,9 +377,10 @@ def test_hl_14_trich_muc_khong_co_hoac_khong_dinh_vi_la_do(tmp_path):
     assert k.trang_thai == T.DO and "không có định vị" in k.chi_tiet[0]
 
 
-def test_hl_14_khong_co_dinh_nghia_do_luong_dan_nguon_la_do(tmp_path):
+def test_hl_14_bo_cau_hoi_chua_dan_nguon_la_chua_do(tmp_path):
     md = _MD.replace(" Bộ câu hỏi dựa trên thang đo của Bộ Y tế [1].", "")
-    assert _tt(T.tn_hl_14(_ctx(tmp_path, md))) == T.DO
+    k = T.tn_hl_14(_ctx(tmp_path, md))
+    assert k.trang_thai == T.CHUA_DO and "chưa dẫn nguồn" in k.chi_tiet[0]  # vắng ⇒ ⚪ (§6.1)
 
 
 # ───────────────────────────────────────── chung — ma trận vắng ⇒ không bao giờ xanh
@@ -468,9 +473,20 @@ def test_hl_14_chi_ho_so_khong_cong_cu_la_khong_ap_dung_chuan_ngoai_khong_nguon_
     assert k.trang_thai == T.KAD and "trích hồ sơ" in k.chi_tiet[0]
     T._DEM_KQ.clear()
     md2 = md.replace("## 2.5. Cỡ mẫu", "## 2.4. Biến số nghiên cứu\n\n- Kết cục chính: suy thận theo tiêu chuẩn "
-                                       "KDIGO 2024.\n\n## 2.5. Cỡ mẫu")
+                                       "KDIGO.\n\n## 2.5. Cỡ mẫu")
     k = T.tn_hl_14(_ctx(tmp_path / "b", md2, ma_tran=mt))
-    assert k.trang_thai == T.DO and "KDIGO" in k.chi_tiet[0]
+    assert k.trang_thai == T.DO and "KDIGO" in k.chi_tiet[0]  # chuẩn ngoài không phiên bản, không nguồn ⇒ đỏ
+    T._DEM_KQ.clear()
+    # có tên + năm phiên bản hoặc PMID tại chỗ ⇒ tra được, chỉ chưa thành mục đánh số ⇒ ⚪ (CI #463: đỏ giả «không dẫn
+    # nguồn» với «… theo hướng dẫn ACC/AHA 2017 (Whelton 2018, PMID 29133356)»)
+    for cau in ("suy thận theo tiêu chuẩn KDIGO 2024.",
+                "đích huyết áp < 130 mmHg theo hướng dẫn ACC/AHA 2017 (Whelton 2018, PMID 29133356).",
+                "đích huyết áp < 130 mmHg theo hướng dẫn hiện hành (PMID 29133356).",  # chỉ PMID, không tên–năm
+                "đích huyết áp < 130 mmHg theo hướng dẫn hiện hành (doi: 10.1161/HYP.0000000000000065)."):
+        md3 = md.replace("## 2.5. Cỡ mẫu", f"## 2.4. Biến số nghiên cứu\n\n- Kết cục chính: {cau}\n\n## 2.5. Cỡ mẫu")
+        k = T.tn_hl_14(_ctx(tmp_path / f"b{len(cau)}", md3, ma_tran=mt))
+        assert k.trang_thai == T.CHUA_DO and "định vị tại chỗ" in k.chi_tiet[0], cau
+        T._DEM_KQ.clear()
     T._DEM_KQ.clear()
     mt3 = [dict(r, cong_cu="") for r in _KHUNG_MT]  # cột công cụ trống: chưa biết có công cụ cần nguồn hay không
     k = T.tn_hl_14(_ctx(tmp_path / "c", md, ma_tran=mt3))

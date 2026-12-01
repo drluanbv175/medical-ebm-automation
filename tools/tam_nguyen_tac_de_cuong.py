@@ -1778,6 +1778,8 @@ _DINH_VI_RE = re.compile(
     r"(?:Quyết định|Thông tư|Nghị định|Luật|Công văn|Chỉ thị|Nghị quyết)\s+(?:số\s+)?\d+|"
     r"[A-ZÀ-Ỹ][^.:;\n]{1,60}:\s*[^.:;\n]{3,100};\s*(?:19|20)\d{2}", re.IGNORECASE)
 _SO_TRICH_RE = re.compile(r"\[(\d+(?:\s*[-–,]\s*\d+)*)\]")
+# Định vị nguồn TẠI CHỖ trong mệnh đề (chưa thành mục đánh số): PMID, DOI.
+_DINH_VI_TAI_CHO_RE = re.compile(r"\bPMID\s*:?\s*\d{5,9}\b|\bdoi\s*:|\b10\.\d{4,9}/\S+", re.IGNORECASE)
 # Chỉ phần mà nội dung là KHẲNG ĐỊNH dựa trên nguồn: ở đó «làm lại được» nghĩa là kiểm lại được từng khẳng định. Phần mô
 # tả quy trình (đối tượng, biến, công cụ, cỡ mẫu, SAP…) «làm lại được» nghĩa là làm lại QUY TRÌNH — một trích dẫn tra
 # được không chứng minh điều đó, gắn vào sẽ thành xanh giả.
@@ -1963,6 +1965,9 @@ _CHAN_DOAN_RE = re.compile(r"chẩn đoán|\bmắc\b|bệnh (?:thận|lý|mạn)
                            r"có thai|mang thai|lọc máu|ghép (?:thận|tạng)", re.IGNORECASE)
 _NEO_DO_RE = re.compile(r"ICD|\bmã\b|\btheo\b|tiêu chuẩn|KDIGO|\bADA\b|\bWHO\b|hồ sơ|xét nghiệm|eGFR|UACR|HbA1c|\d|"
                         r"tự khai|khai báo", re.IGNORECASE)
+# Chủ ngữ của dòng tiêu chí là CƠ SỞ/CỤM, không phải người tham gia.
+_DONG_CO_SO_RE = re.compile(r"\s*[-*+]\s+(?:Phòng khám|Cơ sở|Trạm y tế|Bệnh viện|Khoa|Cụm|Trung tâm|Đơn vị|Xã|"
+                            r"Phường)\b", re.IGNORECASE)
 _TRUONG_RANG_BUOC = frozenset({"radio", "dropdown", "yesno", "truefalse", "calc", "slider", "checkbox"})
 
 
@@ -2029,6 +2034,20 @@ def _tu_kc(khai_niem: str) -> set:
     return set(MT._tu(re.sub(r"\([^)]*\)", " ", khai_niem))) - _TU_CHUNG_KC
 
 
+def _neu_khai_niem(van: str, khai_niem: str) -> bool:
+    """Văn bản có nêu khái niệm kết cục không: ≥ 50 % từ đặc trưng của cả tên, HOẶC đủ từ CỐT LÕI sau khi gỡ khung
+    đo/cửa sổ/phạm vi («thời gian đến», «đầu tiên», «trong thời gian theo dõi»…). Ca thật (CI #463, kịch bản sống còn):
+    «Thời gian đến gãy xương đầu tiên» ↔ câu hỏi «nguy cơ tức thời gãy xương» — 2/7 từ, đỏ giả. Bộ gỡ khung dùng CHUNG
+    với cổng G7 (`g7_quality_gate._co_nhac`, một nguồn sự thật), không chép lại."""
+    import g7_quality_gate as G7Q  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    t = _tu_kc(khai_niem)
+    if t and len(t & set(MT._tu(van))) / len(t) >= 0.5:
+        return True
+    return G7Q._co_nhac(van, khai_niem)
+
+
 def _cau(van: str) -> List[str]:
     return [c.strip() for c in re.split(r"(?<=[.!?;])\s+|\n+", van) if c.strip() and not c.lstrip().startswith("#")]
 
@@ -2079,8 +2098,10 @@ def _kc_co_nguon(ctx: NguCanh, ma: str, ten: str, p: str, ly: str, *, can_do_luo
     if dat:
         return _kq(ma, ten, p, nt, XANH, ly, [f"{len(dat)} mệnh đề có nguồn, ví dụ: «{dat[0][:110]}»"])
     viec = "nêu cách đo/định nghĩa khái niệm kết cục chính" if can_do_luong else "nói về khái niệm kết cục chính"
-    return _kq(ma, ten, p, nt, DO, ly, [f"không có mệnh đề nào {viec} kèm trích dẫn (từ đặc trưng: "
-                                        f"{', '.join(sorted(tu)[:6])})"])
+    # §6.1: «không tìm thấy» mệnh đề không phải vi phạm tường minh — không có bước đã khoá nào cam kết câu này, và
+    # phép khớp từ đặc trưng có thể trượt cách diễn đạt khác ⇒ ⚪ «chưa chứng minh được», không đỏ, không xanh.
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được: không tìm thấy mệnh đề {viec} kèm trích dẫn "
+                                             f"(từ đặc trưng: {', '.join(sorted(tu)[:6])})"])
 
 
 def tn_hl_01(ctx: NguCanh) -> Optional[KetQuaDo]:
@@ -2127,8 +2148,7 @@ def tn_hl_02(ctx: NguCanh) -> Optional[KetQuaDo]:
             chi.append(f"kết cục chính «{r.get('khai_niem')}» thiếu cột: {', '.join(thieu)}")
         elif str(r.get("bien")).strip().casefold() not in co:
             chi.append(f"biến kết cục chính «{r.get('bien')}» không có trong bộ biến/phái sinh")
-    tu_cau = set(MT._tu(van))
-    khop = [r for r in kc if (lambda t: t and len(t & tu_cau) / len(t) >= 0.5)(_tu_kc(str(r.get("khai_niem") or "")))]
+    khop = [r for r in kc if _neu_khai_niem(van, str(r.get("khai_niem") or ""))]
     if not khop:
         chi.append("câu hỏi không nêu khái niệm kết cục chính của ma trận: «"
                    + "; ".join(str(r.get("khai_niem")) for r in kc)[:120] + "»")
@@ -2171,10 +2191,19 @@ def tn_hl_07(ctx: NguCanh) -> Optional[KetQuaDo]:
     ly = "tiêu chuẩn chẩn đoán/tình trạng nêu cách xác định (ICD, tiêu chuẩn, xét nghiệm, hồ sơ); tuổi có ngưỡng số"
     if not ctx.van_phan(p).strip():
         return None
+    if ctx.thiet_ke == "systematic_review":
+        # Tiêu chuẩn chọn của tổng quan là tiêu chuẩn chọn NGHIÊN CỨU (PRISMA 2020 mục 5): «Báo cáo nhập viện vì suy
+        # tim» là điều kiện về kết cục được báo cáo, không phải chẩn đoán của một người (CI #463 — đỏ giả).
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["tổng quan hệ thống: tiêu chuẩn chọn là của NGHIÊN CỨU (PRISMA 2020 "
+                                                  "mục 5) — phép đo định nghĩa vận hành chẩn đoán dành cho người tham "
+                                                  "gia; phép đo riêng cho tổng quan chưa xây"])
     if not ctx.md or not isinstance(ctx.phan_dong, list) or not isinstance(ctx.tieu_de_dong, list):
         return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa tách được dòng của đề cương"])
+    # Dòng tiêu chí của CƠ SỞ/CỤM (thử nghiệm cụm, đa trung tâm) không phải chẩn đoán của người tham gia: «Phòng khám
+    # … có bác sĩ quản lý tăng huyết áp» (CI #463 — đỏ giả).
     dong = [d.strip() for d, k, t in zip(ctx.md.split("\n"), ctx.phan_dong, ctx.tieu_de_dong)
-            if k == p and t and re.search(r"Tiêu chuẩn", t, re.IGNORECASE) and re.match(r"\s*[-*+]\s+\S", d)]
+            if k == p and t and re.search(r"Tiêu chuẩn", t, re.IGNORECASE) and re.match(r"\s*[-*+]\s+\S", d)
+            and not _DONG_CO_SO_RE.match(d)]
     if not dong:
         return _kq(ma, ten, p, nt, CHUA_DO, ly, ["không nhận diện được dòng tiêu chuẩn chọn/loại dạng liệt kê"])
     loi = [d[:110] for d in dong if (_CHAN_DOAN_RE.search(d) and not _NEO_DO_RE.search(d))
@@ -2243,16 +2272,22 @@ def tn_hl_09(ctx: NguCanh) -> Optional[KetQuaDo]:
     cach = _cach_do_ma_tran(mt[0])
     if not cach:
         return _kq(ma, ten, p, nt, CHUA_DO, ly, ["cột công cụ của ma trận không cho biết cách đo"])
-    thieu: List[str] = []
+    # §6.1 (ranh giới đỏ/⚪ — 01/12/2026): ĐỎ chỉ khi bản nộp BỎ một cam kết của bước đã khoá — kế hoạch phân tích
+    # hoặc ma trận (G3/G4) đã định hệ số tin cậy cho thang đo mà kết quả dự kiến không có khung báo. Khung báo dữ liệu
+    # thiếu theo biến không do bước khoá nào cam kết ⇒ vắng là ⚪ «chưa chứng minh được».
+    lech_khoa: List[str] = []
+    vang: List[str] = []
     if not _BAO_THIEU_RE.search(van):
-        thieu.append("số/tỷ lệ dữ liệu thiếu theo biến")
+        vang.append("số/tỷ lệ dữ liệu thiếu theo biến")
     if "khao_sat" in cach:
         cc = " ".join(str(r.get("cong_cu") or "") for r in mt[0])
         sap = ctx.van_phan("sap")
         if (_THANG_DO_RE.search(cc) or _BAO_TIN_CAY_THANG_RE.search(sap)) and not _BAO_TIN_CAY_THANG_RE.search(van):
-            thieu.append("hệ số tin cậy của thang đo (kế hoạch phân tích/thang đo đã định, chưa có khung bảng)")
-    if thieu:
-        return _kq(ma, ten, p, nt, DO, ly, [f"chưa dự kiến báo: {'; '.join(thieu)}"])
+            lech_khoa.append("hệ số tin cậy của thang đo (kế hoạch phân tích/thang đo đã định, chưa có khung bảng)")
+    if lech_khoa:
+        return _kq(ma, ten, p, nt, DO, ly, [f"chưa dự kiến báo: {'; '.join(lech_khoa + vang)}"])
+    if vang:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được — chưa thấy khung báo: {'; '.join(vang)}"])
     return _kq(ma, ten, p, nt, XANH, ly, [f"có khung báo chất lượng đo cho {', '.join(cach.values())}"])
 
 
@@ -2303,7 +2338,10 @@ def tn_hl_10(ctx: NguCanh) -> Optional[KetQuaDo]:
         return None
     dv = _don_vi_sai_lech(van)
     if not dv:
-        return _kq(ma, ten, p, nt, DO, ly, ["phần sai lệch không nhận diện sai lệch đo lường/thông tin nào"])
+        # §6.1: vắng ⇒ ⚪. Sai lệch ĐÃ CHỐT ở G1 mà bản nộp bỏ thì TN-TL-05 đỏ; ở đây không có vị trí nào sai để chỉ ra
+        # (CI #463: tổng quan, thử nghiệm cụm — đỏ giả).
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: phần sai lệch chưa nhận diện sai lệch đo "
+                                                  "lường/thông tin nào"])
     thieu = [m for m, co in dv if not co]
     if thieu:
         return _kq(ma, ten, p, nt, DO, ly, [f"«{m}» không có biện pháp kiểm soát" for m in thieu[:6]])
@@ -2368,10 +2406,11 @@ def tn_hl_12(ctx: NguCanh) -> Optional[KetQuaDo]:
                                  for b in ten_bien):
         chi.append(f"mục 19 không nêu kết cục chính (biến {', '.join(sorted(ten_bien))}; từ đặc trưng "
                    f"{', '.join(sorted(tu)[:6])})")
-    if not do.strip():
-        chi.append("mục 19 không có mô tả cách đo (measure)")
-    if chi:
-        return _kq(ma, ten, p, nt, DO, ly, chi)
+    if chi:  # mục 19 có nội dung nhưng nêu kết cục KHÁC kết cục chính đã khoá — vị trí sai chỉ ra được
+        them = [] if do.strip() else ["mục 19 không có mô tả cách đo (measure)"]
+        return _kq(ma, ten, p, nt, DO, ly, chi + them)
+    if not do.strip():  # §6.1: vắng mô tả cách đo ⇒ ⚪, không đỏ
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: mục 19 chưa có mô tả cách đo (measure)"])
     return _kq(ma, ten, p, nt, XANH, ly, [f"mục 19 nêu kết cục chính ({', '.join(sorted(ten_bien))}) kèm cách đo: "
                                          f"«{do[:80]}»"])
 
@@ -2384,8 +2423,9 @@ def tn_hl_13(ctx: NguCanh) -> Optional[KetQuaDo]:
     if not van.strip():
         return None
     m = _THU_CONG_CU_RE.search(van)
-    if not m:
-        return _kq(ma, ten, p, nt, DO, ly, ["tiến độ không có bước thử công cụ hay tập huấn người thu thập"])
+    if not m:  # §6.1: vắng ⇒ ⚪ (không bước khoá nào cam kết mốc này trong tiến độ)
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: tiến độ chưa có bước thử công cụ hay tập huấn "
+                                                  "người thu thập"])
     trich = re.sub(r"\s+", " ", van[max(0, m.start() - 50):m.end() + 60]).strip()
     return _kq(ma, ten, p, nt, XANH, ly, [f"«…{trich}…»"])
 
@@ -2410,17 +2450,28 @@ def tn_hl_14(ctx: NguCanh) -> Optional[KetQuaDo]:
         return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nhận diện được danh mục tài liệu đánh số"])
     cau_do = [c for c in _cau(ctx.van_phan("congcu", "bienso")) if _DO_LUONG_RE.search(c)]
     cau = [c for c in cau_do if _SO_TRICH_RE.search(c)]
+    # Viện dẫn chuẩn/công cụ NGOÀI (bỏ dẫn chiếu nội bộ — cùng `_vien_dan_ngoai` với TN-TT-05) mà mệnh đề không mang
+    # định vị nào TẠI CHỖ ⇒ vị trí sai chỉ ra được ⇒ đỏ. Ca thật CI #463: «… theo hướng dẫn ACC/AHA 2017 (Whelton 2018,
+    # PMID 29133356)» mang PMID tại chỗ mà bị báo «không dẫn nguồn» — đỏ giả.
+    ngoai = [c for c in cau_do if _vien_dan_ngoai(c)]
+    khong_nguon = [c for c in ngoai if not _SO_TRICH_RE.search(c) and not _DINH_VI_TAI_CHO_RE.search(c)
+                   and not _CO_NGUON_DONG_RE.search(c)]
+    loi_ngoai = [f"viện dẫn chuẩn/công cụ bên ngoài mà không dẫn nguồn: «{c[:100]}»" for c in khong_nguon[:4]]
     if not cau:
         # 01/12/2026: chỉ đòi nguồn khi CÓ thứ cần nguồn — bộ câu hỏi/thang đo (COSMIN), hoặc câu viện dẫn chuẩn/công cụ
         # bên ngoài. Đo bằng hồ sơ/xét nghiệm theo định nghĩa vận hành riêng (nhập viện đối chiếu giấy ra viện) không
         # có công cụ nào để dẫn nguồn kiểm định ⇒ không áp dụng, nêu lý do (trước đó đỏ giả ở đề tài dự báo).
         mt = _ma_tran_hl(ctx)
         cach = {} if _loi_ma_tran(mt) else _cach_do_ma_tran(mt[0])
-        ngoai = [c for c in cau_do if _CHUAN_NGOAI_RE.search(c)]
-        if "khao_sat" in cach or ngoai:
-            return _kq(ma, ten, p, nt, DO, ly, [f"viện dẫn chuẩn/công cụ bên ngoài mà không dẫn nguồn: «{c[:100]}»"
-                                                for c in ngoai[:4]] or
-                       ["đo bằng bộ câu hỏi/thang đo nhưng phần công cụ/biến số không dẫn nguồn phát triển/kiểm định"])
+        if loi_ngoai:
+            return _kq(ma, ten, p, nt, DO, ly, loi_ngoai)
+        if ngoai:  # mọi viện dẫn có định vị tại chỗ nhưng chưa thành mục đánh số của danh mục
+            return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được: {len(ngoai)} mệnh đề viện dẫn chuẩn ngoài "
+                                                      f"có định vị tại chỗ nhưng chưa thành mục đánh số của danh mục, "
+                                                      f"ví dụ «{ngoai[0][:90]}»"])
+        if "khao_sat" in cach:  # §6.1: vắng nguồn ⇒ ⚪, không đỏ
+            return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: đo bằng bộ câu hỏi/thang đo nhưng phần "
+                                                      "công cụ/biến số chưa dẫn nguồn phát triển/kiểm định"])
         if not cach:
             return _kq(ma, ten, p, nt, CHUA_DO, ly, ["cột công cụ của ma trận không cho biết cách đo — chưa biết có "
                                                      "công cụ cần nguồn kiểm định hay không"])
@@ -2431,7 +2482,7 @@ def tn_hl_14(ctx: NguCanh) -> Optional[KetQuaDo]:
     vang = [n for n in so if n not in muc]
     khong_dv = [n for n in so if n in muc and not _DINH_VI_RE.search(muc[n])]
     chi = ([f"trích [{n}] nhưng danh mục không có mục {n}" for n in vang[:5]]
-           + [f"mục {n} không có định vị: «{muc[n][:80]}»" for n in khong_dv[:5]])
+           + [f"mục {n} không có định vị: «{muc[n][:80]}»" for n in khong_dv[:5]] + loi_ngoai)
     if chi:
         return _kq(ma, ten, p, nt, DO, ly, chi)
     return _kq(ma, ten, p, nt, XANH, ly, [f"{len(so)} nguồn đo lường được trích ({len(cau)} mệnh đề) đều tra được"])
@@ -2545,11 +2596,16 @@ def tn_tl_03(ctx: NguCanh) -> Optional[KetQuaDo]:
         return None
     van = _bo_nhan_trong(van)
     pb = sorted({_chuan_pb(m.group(1)) for m in _PHIEN_BAN_RE.finditer(van)})
+    g1 = str(ctx.gp.get("G1", {}).get("protocol_version") or "").strip()
     if not pb:
-        return _kq(ma, ten, p, nt, DO, ly, ["trang bìa/tóm tắt không có định danh phiên bản đề cương"])
+        # §6.1: chỉ ĐỎ khi bước đã khoá đã chốt phiên bản (G1.protocol_version) mà bản nộp bỏ nó; còn lại ⇒ ⚪.
+        if g1 and not _PLACEHOLDER.search(g1):
+            return _kq(ma, ten, p, nt, DO, ly, [f"G1 đã chốt phiên bản {g1} nhưng trang bìa/tóm tắt không có định "
+                                                 "danh phiên bản đề cương"])
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: trang bìa/tóm tắt chưa có định danh phiên bản "
+                                                  "đề cương (G1 chưa chốt protocol_version)"])
     if len(pb) > 1:
         return _kq(ma, ten, p, nt, DO, ly, [f"nhiều định danh phiên bản khác nhau trong cùng bản: {', '.join(pb)}"])
-    g1 = str(ctx.gp.get("G1", {}).get("protocol_version") or "").strip()
     if g1 and not _PLACEHOLDER.search(g1) and _chuan_pb(g1) != pb[0]:
         return _kq(ma, ten, p, nt, DO, ly, [f"đề cương ghi phiên bản {pb[0]}, G1.protocol_version = {g1}"])
     return _kq(ma, ten, p, nt, XANH, ly, [f"phiên bản {pb[0]}" + (" = G1.protocol_version" if g1 else
@@ -2677,15 +2733,19 @@ def tn_tl_04(ctx: NguCanh) -> Optional[KetQuaDo]:
     if ctx.co_nguoi_tham_gia():
         yc.insert(2, ("cách chọn mẫu", _CACH_CHON_RE, rong))
     thieu = [t for t, rx, v in yc if not rx.search(v)]
-    if thieu:
-        return _kq(ma, ten, p, nt, DO, ly, ["thiếu: " + ", ".join(thieu)])
+    if thieu:  # §6.1: phép khớp không thấy yếu tố ⇒ ⚪ «chưa chứng minh được», không đỏ
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được — chưa thấy: " + ", ".join(thieu)])
     return _kq(ma, ten, p, nt, XANH, ly, ["có đủ: " + ", ".join(t for t, _, _ in yc)])
 
 
 _CO_NGUON_DONG_RE = re.compile(r"\[\d+(?:\s*[-–,]\s*\d+)*\]|\b[A-ZĐ][A-Za-zĐ+-]{1,}\s*(?:19|20)\d{2}\b|\bICD[- "
                                r"]?1[01]\b|(?:Quyết định|Thông tư|Nghị định|Luật)\s+(?:số\s+)?\d+")
 # «theo định nghĩa trên/ở mục…» là dẫn chiếu NỘI BỘ của đề cương, không phải chuẩn bên ngoài.
-_DAN_NOI_BO_RE = re.compile(r"\s*(?:ở\s+|đã\s+)?(?:trên|dưới|này|nêu|tại mục|ở mục|của đề tài|vận hành)", re.IGNORECASE)
+_DAN_NOI_BO_RE = re.compile(r"\s*(?:ở\s+|đã\s+)?(?:trên|dưới|này|nêu|tại mục|ở mục|của đề tài|vận hành)"
+                            # CI #463: «theo định nghĩa của từng thử nghiệm» (tổng quan — nguồn là chính các nghiên cứu
+                            # được gộp) và «theo hướng dẫn tại phòng khám» (thực hành tại chỗ) không phải chuẩn ngoài.
+                            r"|\s*(?:của|trong)\s+(?:từng|mỗi|các)\s+(?:thử nghiệm|nghiên cứu)"
+                            r"|\s*(?:tại|của)\s+(?:phòng khám|bệnh viện|khoa|đơn vị|cơ sở)\b", re.IGNORECASE)
 _TEN_CHUAN_RE = re.compile(r"\b(KDIGO|ADA|WHO|ESC|JNC|AHA)\b")
 
 
@@ -2968,7 +3028,14 @@ _THU_NGUOI_TU_CHOI_RE = re.compile(r"(?:ghi|thu thập|ghi nhận|ghi lại)[^.\
                                    r"thông tin[^.\n]{0,60}(?:của )?người (?:từ chối|không đồng ý)",
                                    re.IGNORECASE)
 _KHONG_DINH_DANH_RE = re.compile(r"không (?:định danh|ghi tên|nhận diện|có thông tin nhận diện)|khuyết danh|ẩn danh|"
+                                 r"không (?:ghi|thu|lưu) (?:họ (?:và )?tên|thông tin định danh|danh tính)|"
                                  r"(?:số liệu|dạng) tổng hợp", re.IGNORECASE)
+# Thu ở dạng ĐẾM/TỔNG HỢP («ghi số người từ chối và lý do») tự nó không định danh (CI #463 — đỏ giả).
+_TONG_HOP_TU_CHOI_RE = re.compile(r"(?:số|số lượng|tỷ lệ|đếm)\s+(?:người|những người|người bệnh)\s+(?:từ chối|không "
+                                  r"đồng ý)", re.IGNORECASE)
+# Thu TƯỜNG MINH thông tin định danh — vị trí sai chỉ ra được ⇒ đỏ.
+_DINH_DANH_RE = re.compile(r"họ (?:và )?tên|số điện thoại|địa chỉ|mã (?:bệnh nhân|người bệnh|hồ sơ)|số hồ sơ|"
+                           r"CCCD|CMND|căn cước|ngày sinh|mã BHYT|số thẻ BHYT", re.IGNORECASE)
 
 
 def tn_dd_09(ctx: NguCanh) -> Optional[KetQuaDo]:
@@ -2987,9 +3054,14 @@ def tn_dd_09(ctx: NguCanh) -> Optional[KetQuaDo]:
     if not m:
         return _kq(ma, ten, p, nt, KAD, ly, ["đề tài không thu thông tin về người từ chối"])
     cau = [c for c in _cau(van) if _THU_NGUOI_TU_CHOI_RE.search(c)]
-    if any(_KHONG_DINH_DANH_RE.search(c) for c in cau):
-        return _kq(ma, ten, p, nt, XANH, ly, ["thu thông tin người từ chối ở dạng không định danh"])
-    return _kq(ma, ten, p, nt, DO, ly, [f"thu thông tin người từ chối mà không nêu không định danh: «{cau[0][:110]}»"])
+    # §6.1: ĐỎ chỉ khi văn bản thu tường minh thông tin định danh của người từ chối (vị trí sai chỉ ra được).
+    dinh_danh = [c for c in cau if _DINH_DANH_RE.search(c) and not _KHONG_DINH_DANH_RE.search(c)]
+    if dinh_danh:
+        return _kq(ma, ten, p, nt, DO, ly, [f"thu thông tin định danh của người từ chối: «{dinh_danh[0][:110]}»"])
+    if any(_KHONG_DINH_DANH_RE.search(c) or _TONG_HOP_TU_CHOI_RE.search(c) for c in cau):
+        return _kq(ma, ten, p, nt, XANH, ly, ["thu thông tin người từ chối ở dạng không định danh/đếm tổng hợp"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được: thu thông tin người từ chối mà chưa nêu dạng "
+                                              f"không định danh: «{cau[0][:110]}»"])
 
 
 _GIUA_KY_RE = re.compile(r"phân tích giữa kỳ|quy tắc dừng|dừng sớm|\bDSMB\b|\bDMC\b|ban giám sát (?:dữ liệu|an toàn)",

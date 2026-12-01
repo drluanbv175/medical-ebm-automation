@@ -311,9 +311,10 @@ def test_kq_11_tong_quan_doi_sang_loc_doc_lap_hai_nguoi(tmp_path):
     assert _tt(T.tn_kq_11(_ctx(tmp_path / "b", md2, _meta("sr_ma")))) == T.XANH
 
 
-def test_tl_04_thieu_yeu_to_chon_quan_the_la_do(tmp_path):
+def test_tl_04_thieu_yeu_to_chon_quan_the_la_chua_do(tmp_path):
+    # §6.1: phép khớp không thấy yếu tố ⇒ ⚪ «chưa chứng minh được», không đỏ, không xanh
     k = T.tn_tl_04(_ctx(tmp_path, MD.replace("Tiêu chuẩn loại trừ: phụ nữ có thai.\n\n", "")))
-    assert k.trang_thai == T.DO and "tiêu chuẩn loại" in k.chi_tiet[0]
+    assert k.trang_thai == T.CHUA_DO and "tiêu chuẩn loại" in k.chi_tiet[0]
 
 
 # ───────────────────────────────────────── TN-TT-05 — định nghĩa biến viện dẫn chuẩn ngoài có nguồn
