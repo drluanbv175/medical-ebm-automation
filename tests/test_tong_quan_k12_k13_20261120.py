@@ -238,7 +238,18 @@ def test_bo_sinh_xep_tai_lieu_con_lai_vao_bang_khong_gom_mot_cau(tmp_path):
     import test_sinh_de_cuong_nop_hoi_dong_20261116 as T
 
     d = T._de_tai(tmp_path)
-    (d / f"DE_CUONG_THONG_NHAT_{T.MA}.md").write_text("Nguồn: PMID 22222222.\n", encoding="utf-8", newline="\n")
+    # 01/12/2026: fixture dẫn 22222222 trong thân tổng quan (định nghĩa kết cục, TN-HL-05) ⇒ tài liệu «còn lại» phải là
+    # một bài ĐÃ KIỂM (metadata + rút bài) mà thân bài không nhắc — thêm 33333333 cho đúng tình huống phép thử
+    for ten, khoa, gia_tri in (("A12_METADATA_RECEIPT.json", "metadata",
+                                {"status": "resolved", "title": "Bài 33333333", "authors": "Le C", "journal": "BMJ",
+                                 "year": "2021", "doi": "10.1/33333333"}),
+                               ("A12_RETRACTION_RECEIPT.json", "results", {"status": "ok"})):
+        bien_nhan = json.loads((d / ten).read_text(encoding="utf-8"))
+        bien_nhan[khoa]["33333333"] = gia_tri
+        if "pmids_checked" in bien_nhan:
+            bien_nhan["pmids_checked"].append("33333333")
+        (d / ten).write_text(json.dumps(bien_nhan, ensure_ascii=False), encoding="utf-8", newline="\n")
+    (d / f"DE_CUONG_THONG_NHAT_{T.MA}.md").write_text("Nguồn: PMID 33333333.\n", encoding="utf-8", newline="\n")
     assert SDC.sinh(d, T.MA, ghi=True)["ma"] == 0
     van = (d / f"DE_CUONG_NOP_HOI_DONG_{T.MA}.md").read_text(encoding="utf-8")
     assert "Các tài liệu liên quan khác đã được rà soát**" in van and "| Tên bài (nguyên văn) |" in van

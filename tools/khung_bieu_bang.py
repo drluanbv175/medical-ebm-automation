@@ -76,6 +76,11 @@ CHU_VIET_TAT = {
     "PPV": "giá trị dự báo dương", "NPV": "giá trị dự báo âm", "LR+": "tỷ số khả dĩ dương", "LR−": "tỷ số khả dĩ âm",
     "GRADE": "hệ thống phân hạng mức chắc chắn của bằng chứng", "ICC": "hệ số tương quan nội cụm",
     "RD": "hiệu số nguy cơ", "MD": "hiệu số trung bình", "SMD": "hiệu số trung bình chuẩn hoá",
+    # 01/12/2026: chỉ số chất lượng đo lường (bảng độ tin cậy, phân tích nhân tố khẳng định, PLS-SEM)
+    "CFI": "chỉ số phù hợp so sánh", "TLI": "chỉ số Tucker–Lewis",
+    "RMSEA": "căn bậc hai sai số xấp xỉ trung bình", "SRMR": "căn bậc hai phần dư bình phương trung bình chuẩn hoá",
+    "AVE": "phương sai trung bình được trích", "HTMT": "tỷ số tương quan dị tính – đơn tính",
+    "VIF": "hệ số phóng đại phương sai",
 }
 
 # Đơn vị của các chỉ số hay dùng làm ngưỡng phân nhóm trong nhãn mức (vd «G3a (eGFR 45–59)», «A2 (UACR 30–300)»):
@@ -151,6 +156,13 @@ class NguCanh:
     # 22/11/2026: các hộp sơ đồ luồng RIÊNG của đề tài từ `SO_DO_LUONG_<mã>.csv` (khuôn `ve_bieu_do.py
     # mau-so-do-luong`, cùng tệp G6 dùng vẽ sơ đồ có số) — rỗng khi chưa có tệp hoặc tệp vẫn là mẫu chung của thiết kế.
     luong: List[Dict[str, str]] = field(default_factory=list)
+    # 01/12/2026 (ma trận 8 nguyên tắc, TN-HL-09): kế hoạch phân tích có ước lượng CHẤT LƯỢNG ĐO LƯỜNG thì chương dự
+    # kiến kết quả phải có khung bảng để điền — trước đó C1a lập kế hoạch Cronbach α/ω/EFA–CFA mà không có bảng nào.
+    # `tin_cay`: đặc tả SAP loại «tin_cay» (thang → câu, cặp Spearman, thang có ω); `nhan_to`: SAP có EFA/CFA;
+    # `pls`: mô hình PLS-SEM PI chốt ở G1 (cấu trúc, chế độ A/B, đường dẫn).
+    tin_cay: List[Dict[str, Any]] = field(default_factory=list)
+    nhan_to: bool = False
+    pls: Optional[Dict[str, Any]] = None
 
 
 # ─────────────────────────────── nạp dữ kiện ───────────────────────────────
@@ -309,8 +321,14 @@ def nap_ngu_canh(out_dir: Path, study: str, thiet_ke: str = "", muc_tieu: Option
     luong = _doc_csv(out_dir / f"SO_DO_LUONG_{study}.csv")
     if luong and _la_mau_chung_luong(luong, tk):
         luong = []
-    return NguCanh(tk, list(muc_tieu or []), bien, list(ma_tran or []), list(dac.get("phan_tich") or []), n,
-                   hoi_cuu, luong)
+    pt = [p for p in (dac.get("phan_tich") or []) if isinstance(p, dict)]
+    tin_cay = [p for p in pt if str((p.get("tham_so") or {}).get("loai_bo_sung") or "") == "tin_cay"]
+    nhan_to = any(str((p.get("tham_so") or {}).get("phan_tich_nhan_to") or "") for p in pt)
+    import pls_sem as PLS  # noqa: PLC0415
+
+    pls = PLS.khoi_g1(meta) if tk == "cross_sectional" else None
+    return NguCanh(tk, list(muc_tieu or []), bien, list(ma_tran or []), pt, n, hoi_cuu, luong,
+                   tin_cay=tin_cay, nhan_to=nhan_to, pls=pls)
 
 
 _THANG_RE = re.compile(r"mức hợp lệ\s*(\d+(?:[.,]\d+)?)\s*[–-]\s*(\d+(?:[.,]\d+)?)", re.I)
@@ -696,9 +714,11 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
                      ["Mỗi nghiên cứu một hàng; nguy cơ sai lệch theo công cụ đã nêu ở mục phương pháp."])
     nhom_ten = _bien_nhom(nc)
     if tk == "rct":
-        nhom = _cot_nhom(nc, nhom_ten, ("Nhóm can thiệp", "Nhóm chứng")) + [f"Chung (n = {X})"]
+        # 01/12/2026 (CONSORT 2010 E&E mục 15; TN-HL-09): số người thiếu dữ liệu nền của từng biến
+        nhom = _cot_nhom(nc, nhom_ten, ("Nhóm can thiệp", "Nhóm chứng")) + [f"Chung (n = {X})", "Số thiếu, n (%)"]
         ten = "Đặc điểm nền của người tham gia theo nhóm phân bổ"
-        them = ["Không kiểm định ý nghĩa khác biệt đặc điểm nền giữa các nhóm đã ngẫu nhiên hoá."]
+        them = ["Không kiểm định ý nghĩa khác biệt đặc điểm nền giữa các nhóm đã ngẫu nhiên hoá.",
+                "Cột cuối là số người thiếu dữ liệu của từng biến trên toàn mẫu."]
     elif tk in ("cohort", "case_control"):
         # 21/11/2026 (STROBE 14b): cột số thiếu của từng biến — trước đó chỉ bảng mô tả một nhóm có cột này
         nhom = _cot_nhom(nc, nhom_ten, ("Nhóm phơi nhiễm", "Nhóm không phơi nhiễm") if tk == "cohort"
@@ -716,10 +736,11 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
         ten = "Đặc điểm của người tham gia nghiên cứu"
         them = ["Không trình bày thông tin có thể nhận diện người tham gia."]
     elif tk == "diagnostic":
+        # 01/12/2026 (STARD 2015 mục 20, 16; TN-HL-09): số người thiếu dữ liệu của từng biến
         nhom = [f"Toàn mẫu (N = {X})", f"Tiêu chuẩn tham chiếu dương tính (n = {X})",
-                f"Tiêu chuẩn tham chiếu âm tính (n = {X})"]
+                f"Tiêu chuẩn tham chiếu âm tính (n = {X})", "Số thiếu, n (%)"]
         ten = "Đặc điểm của người tham gia theo kết quả tiêu chuẩn tham chiếu"
-        them = []
+        them = ["Cột cuối là số người thiếu dữ liệu của từng biến trên toàn mẫu."]
     else:
         nhom = [f"Toàn mẫu (N = {_so(nc.n) if nc.n else X})", "Số thiếu, n (%)"]
         ten = "Đặc điểm chung của đối tượng nghiên cứu"
@@ -1075,6 +1096,8 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
         return _khung_dinh_tinh(nc, k, ten_mt)
     if tk == "rct" and any((r.get("vai_tro") or "") == "phoi_nhiem" for r in dong_mt):
         return _khung_rct(nc, k, ten_mt, dong_mt, pts)
+    if _la_muc_tieu_pls(nc, dong_mt, pts):
+        return _khung_pls(nc, k, ten_mt)
     if _la_phan_tich_lien_quan(muc_tieu, dong_mt) and any((r.get("vai_tro") or "") in ("yeu_to", "phoi_nhiem")
                                                            for r in dong_mt):
         kh = _khung_lien_quan(nc, k, ten_mt, dong_mt, pts)
@@ -1088,6 +1111,128 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
     if not kq:
         kq = [{"bien": "", "khai_niem": ten_mt}]
     return _khung_mo_ta_kq(nc, k, ten_mt, [r for r in kq if r.get("bien")] or kq)
+
+
+# ─────────────────────── chất lượng đo lường (01/12/2026, TN-HL-09) ───────────────────────
+def _ten_thang(nc: NguCanh, ma: str) -> str:
+    """Tên thang/lĩnh vực theo khái niệm của ma trận («… lĩnh vực A — khả năng tiếp cận»); không có thì gọi theo phần
+    của phiếu (mã một chữ cái) hay theo mã thang — không dùng tên biến nội bộ."""
+    for r in nc.ma_tran:
+        m = re.search(rf"\blĩnh vực {re.escape(ma)}\b\s*(?:—|–|-)?\s*([^(;]*)", str(r.get("khai_niem") or ""))
+        if m:
+            return f"Lĩnh vực {ma}" + (f" — {m.group(1).strip()}" if m.group(1).strip() else "")
+    return f"Phần {ma} của phiếu" if re.fullmatch(r"[A-Z]", ma) else f"Thang {ma}"
+
+
+def _khung_do_luong(nc: NguCanh) -> List[Khung]:
+    """Bảng độ tin cậy nhất quán nội tại (đặc tả SAP «tin_cay») và chỉ số phù hợp của phân tích nhân tố khẳng định
+    (SAP có EFA/CFA) — đúng các thang và hệ số kế hoạch phân tích đã định, không thêm chỉ số SAP không lập."""
+    kh: List[Khung] = []
+    thang: Dict[str, List[str]] = {}
+    omega: set = set()
+    cap: set = set()
+    for p in nc.tin_cay:
+        ch = ((p.get("tham_so") or {}).get("cau_hinh") or {})
+        for ma, cau in (ch.get("thang") or {}).items():
+            if isinstance(cau, list) and cau:
+                thang[str(ma)] = [str(c) for c in cau]
+        omega |= {str(x) for x in (ch.get("omega") or [])}
+        cap |= {str(x) for x in (ch.get("cap_spearman") or {})}
+    if thang:
+        cot = ["Thang đo / lĩnh vực", "Số câu", "n", "Cronbach's α (KTC 95%)"]
+        if omega:
+            cot.append("McDonald's ω (KTC 95%)")
+        dong = []
+        for ma, cau in thang.items():
+            d = [_ten_thang(nc, ma), str(len(cau)), X, f"{X} ({X} – {X})"]
+            if omega:
+                d.append(f"{X} ({X} – {X})" if ma in omega else "—")
+            dong.append(d)
+        ghi = ["Ước lượng trên các phiếu được đưa vào phân tích; cách tính khoảng tin cậy và xử lý mã thiếu theo kế "
+               "hoạch phân tích thống kê."]
+        if cap:
+            ghi.append(f"{', '.join(_ten_thang(nc, m) for m in sorted(cap))}: thang hai câu — báo kèm hệ số tương "
+                       "quan Spearman giữa hai câu theo kế hoạch phân tích.")
+        if omega and any(ma not in omega for ma in thang):
+            ghi.append("—: không ước lượng theo kế hoạch phân tích.")
+        kh.append(Khung("bang", "Độ tin cậy nhất quán nội tại của các thang đo trong mẫu nghiên cứu", cot, dong,
+                        _ghi_chu(cot, dong, ghi)))
+    if nc.nhan_to:
+        cot = ["Chỉ số phù hợp của mô hình", "Giá trị"]
+        dong = [["χ² (bậc tự do)", f"{X} ({X})"], ["CFI", X], ["TLI", X], ["RMSEA", X], ["SRMR", X]]
+        kh.append(Khung("bang", "Chỉ số phù hợp của mô hình phân tích nhân tố khẳng định", cot, dong,
+                        _ghi_chu(cot, dong, ["Ngưỡng đánh giá mức phù hợp của mô hình theo kế hoạch phân tích thống "
+                                             "kê; phân tích nhân tố khám phá và khẳng định thực hiện trên hai nửa mẫu "
+                                             "tách biệt như kế hoạch đã định."])))
+    return kh
+
+
+def _la_muc_tieu_pls(nc: NguCanh, dong_mt: List[Dict[str, str]], pts: List[Dict[str, Any]]) -> bool:
+    """Mục tiêu trả lời bằng mô hình PLS-SEM đã chốt ở G1 (đặc tả SAP mang `pls_sem`, hoặc ma trận dẫn khối PLS)."""
+    if not nc.pls:
+        return False
+    return any((p.get("tham_so") or {}).get("pls_sem") for p in pts) or \
+        any(re.search(r"PLS", str(r.get("phan_tich_sap") or "")) for r in dong_mt)
+
+
+def _khung_pls(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
+    """Khung trình bày PLS-SEM theo Hair và cộng sự 2019 (thứ tự SAP đã khoá): mô hình đo lường trước — chỉ báo kết
+    quả (tải, α, ρA, ρC, AVE), giá trị phân biệt HTMT, chỉ báo cấu tạo (trọng số, VIF) — rồi mô hình cấu trúc (β kèm KTC
+    95% bootstrap, f², VIF; R²)."""
+    ct = [c for c in (nc.pls or {}).get("cau_truc") or [] if isinstance(c, dict) and c.get("ma")]
+    ten = {str(c["ma"]): _hoa_dau(str(c.get("ten") or c["ma"])) for c in ct}
+
+    def _chi_bao(m: str) -> str:
+        b = nc.bien.get(m)
+        return (b.nhan if b and b.nhan else m)[:80]
+
+    kh: List[Khung] = []
+    a = [c for c in ct if str(c.get("mode") or "A").upper() == "A"]
+    b_ = [c for c in ct if str(c.get("mode") or "").upper() == "B"]
+    if a:
+        cot = ["Cấu trúc", "Chỉ báo", "Tải (KTC 95%)", "Cronbach α", "ρA", "ρC", "AVE"]
+        dong = []
+        for c in a:
+            for i, m in enumerate(c.get("muc") or []):
+                dau = i == 0
+                dong.append([ten[str(c["ma"])] if dau else "", _chi_bao(str(m)), f"{X} ({X} – {X})",
+                             X if dau else "", X if dau else "", X if dau else "", X if dau else ""])
+        kh.append(Khung("bang", f"Mô hình đo lường của các cấu trúc chỉ báo kết quả: tải, độ tin cậy và giá trị hội tụ "
+                                f"(Mục tiêu {k})", cot, dong,
+                        _ghi_chu(cot, dong, ["ρA, ρC: hệ số tin cậy tổng hợp. Ngưỡng đánh giá theo kế hoạch phân tích "
+                                             "thống kê (Hair và cộng sự 2019); khoảng tin cậy theo bootstrap đã "
+                                             "định."])))
+        if len(a) >= 2:
+            cot = ["Cấu trúc"] + [ten[str(c["ma"])] for c in a[:-1]]
+            dong = [[ten[str(c["ma"])]] + [f"{X} [{X}]" if j < i else "" for j in range(len(a) - 1)]
+                    for i, c in enumerate(a) if i > 0]
+            kh.append(Khung("bang", f"Giá trị phân biệt giữa các cấu trúc chỉ báo kết quả theo HTMT (Mục tiêu {k})",
+                            cot, dong, _ghi_chu(cot, dong, ["HTMT: tỷ số tương quan dị tính – đơn tính. Mỗi ô: HTMT "
+                                                            "[cận trên khoảng tin cậy 90% bootstrap]; ngưỡng theo kế "
+                                                            "hoạch phân tích thống kê."])))
+    if b_:
+        cot = ["Cấu trúc", "Chỉ báo", "Trọng số (KTC 95%)", "Tải", "VIF"]
+        dong = [[ten[str(c["ma"])] if i == 0 else "", _chi_bao(str(m)), f"{X} ({X} – {X})", X, X]
+                for c in b_ for i, m in enumerate(c.get("muc") or [])]
+        kh.append(Khung("bang", f"Mô hình đo lường của các cấu trúc chỉ báo cấu tạo: trọng số và đa cộng tuyến "
+                                f"(Mục tiêu {k})", cot, dong,
+                        _ghi_chu(cot, dong, ["Đánh giá theo kế hoạch phân tích thống kê (Hair và cộng sự 2019)."])))
+    dd = [p for p in (nc.pls or {}).get("duong_dan") or [] if isinstance(p, (list, tuple)) and len(p) == 2]
+    if dd:
+        # STROBE 16a: ước lượng thô cạnh ước lượng hiệu chỉnh — G6 (cau_noi_r, khối PLS) tính tương quan THÔ giữa điểm
+        # hai cấu trúc của mỗi đường dẫn bên cạnh β (đã hiệu chỉnh cho các tiền tố còn lại của cùng cấu trúc nội sinh)
+        cot = ["Đường dẫn", "Tương quan thô (r)", "β hiệu chỉnh (KTC 95% bootstrap)", "f²", "VIF"]
+        dong = [[f"{ten.get(str(x), x)} → {ten.get(str(y), y)}", X, f"{X} ({X} – {X})", X, X] for x, y in dd]
+        noi = list(dict.fromkeys(str(y) for _x, y in dd))
+        dong += [[f"R² của {ten.get(y, y)}", "", X, "", ""] for y in noi]
+        kh.append(Khung("bang", "Mô hình cấu trúc: hệ số đường dẫn, mức ảnh hưởng và khả năng giải thích "
+                                f"(Mục tiêu {k})", cot, dong,
+                        _ghi_chu(cot, dong, ["Tương quan thô: tương quan chưa hiệu chỉnh giữa điểm hai cấu trúc; β: "
+                                             "hệ số đường dẫn chuẩn hoá, đã hiệu chỉnh cho các cấu trúc tiền tố còn "
+                                             "lại của cùng cấu trúc nội sinh; f²: mức ảnh hưởng; R²: tỷ lệ phương sai "
+                                             "được giải thích. Không báo giá trị p đơn độc; mô hình giữ đúng như đã "
+                                             "định trước."])))
+    return kh
 
 
 def _tach_tien_to_chung(ds: List[str]) -> Tuple[str, List[str]]:
@@ -1213,6 +1358,9 @@ def dung_khung(nc: NguCanh) -> List[Muc]:
     tieu_de_1 = {"sr_ma": "Đặc điểm các nghiên cứu được đưa vào tổng quan",
                  "qualitative": "Đặc điểm người tham gia nghiên cứu"}.get(nc.thiet_ke, "Đặc điểm đối tượng nghiên cứu")
     muc = [Muc(tieu_de_1, [x for x in (_so_do(nc), _bang_dac_diem(nc), _bang_bien_co(nc)) if x is not None])]
+    dl = _khung_do_luong(nc)
+    if dl:
+        muc.append(Muc("Đặc tính đo lường của bộ câu hỏi trong mẫu nghiên cứu", dl))
     for k, mt in enumerate(nc.muc_tieu or ["Kết quả nghiên cứu"], 1):
         muc.append(Muc(f"Kết quả theo mục tiêu {k}: {_ten_muc_tieu_ngan(mt)}", _khung_muc_tieu(nc, k, mt), k))
     nd = _khung_nhom_nho_do_nhay(nc)

@@ -184,8 +184,12 @@ def test_kinh_phi_chia_se_tu_khai_bao_g9_vang_thi_o_trong(tmp_path):
 
 def test_lam_sach_dem_tu_tu_dien_du_lieu(tmp_path):
     dong = SDC.lam_sach_so_lieu(_nguon(tmp_path, "cohort"))
+    # 01/12/2026 (TN-TT-03): kèm cam kết vết thay đổi = đúng điều kiện cổng G5 đang chặn (nhật ký truy vấn đóng hết,
+    # mã băm nhật ký ghi trong báo cáo làm sạch và hồ sơ khoá dữ liệu)
     assert dong == ("- Làm sạch số liệu: trước khi khoá dữ liệu, kiểm tra miền giá trị hợp lệ của 1 biến theo từ điển "
-                    "dữ liệu (Phụ lục D); giá trị ngoài phạm vi hoặc để trống được tạo truy vấn.")
+                    "dữ liệu (Phụ lục D); giá trị ngoài phạm vi hoặc để trống được tạo truy vấn; mọi truy vấn được ghi "
+                    "vào nhật ký truy vấn kèm trạng thái xử lý; dữ liệu chỉ được khoá khi mọi truy vấn đã đóng và "
+                    "mã băm của nhật ký được ghi trong báo cáo làm sạch và hồ sơ khoá dữ liệu.")
 
 
 # ───────────────────────────────────────── RECORD 6.1/6.2/19.1 — chỉ khi dữ liệu thường quy
@@ -208,6 +212,24 @@ def test_dieu_kien_loc_va_doi_chieu_ma_chi_khi_lay_tu_co_so_du_lieu(tmp_path):
     van_goc = SDC.dung_de_cuong(goc)
     assert SDC.dieu_kien_loc(goc) == [] and SDC.kiem_dinh_ma(goc, van_goc) == []
     assert "Hệ quả của dữ liệu thu thập thường quy" not in van_goc and SDC.DAU_DOI_CHIEU_MA not in van_goc
+
+
+def test_he_qua_thuong_quy_neu_bien_phap_that_cho_phan_loai_sai(tmp_path):
+    """01/12/2026 (K20 TN-HL-10, lane giả lập dự báo): câu RECORD 19.1 nêu «có thể phân loại sai» thì phải kèm biện pháp
+    — CHỈ biện pháp đã có thật trong hồ sơ (kiểm tra theo từ điển dữ liệu ở Phụ lục D); không có từ điển ⇒ không bịa."""
+    import tam_nguyen_tac_de_cuong as T
+
+    g1 = {"recruitment_strategy": "Trích toàn bộ hồ sơ đủ tiêu chuẩn từ cơ sở dữ liệu ngoại trú",
+          "data_collection_method": "Trích hồ sơ bệnh án điện tử theo phiếu"}
+    n = _nguon(tmp_path / "a", "cohort", g1=g1)
+    dong = SDC.he_qua_thuong_quy(n, SDC.dung_de_cuong(n))
+    assert len(dong) == 1 and ("phân loại sai (giảm thiểu bằng kiểm tra miền giá trị hợp lệ của 1 biến theo từ điển dữ "
+                               "liệu (Phụ lục D) trước khi khoá dữ liệu), có dữ liệu thiếu") in dong[0]
+    assert T._don_vi_sai_lech(dong[0]) == [(dong[0][:90], True)]  # cùng đoạn có biện pháp ⇒ TN-HL-10 không đỏ
+    n.tu_dien = []  # hồ sơ không có từ điển dữ liệu ⇒ không có biện pháp để nêu
+    dong = SDC.he_qua_thuong_quy(n, SDC.dung_de_cuong(n))
+    assert "giảm thiểu" not in dong[0] and "nên có thể phân loại sai, có dữ liệu thiếu" in dong[0]
+    assert T._don_vi_sai_lech(dong[0]) == [(dong[0][:90], False)]
 
 
 def test_doi_chieu_ma_dung_dieu_kien_k17_tren_toan_van(tmp_path):

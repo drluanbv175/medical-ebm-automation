@@ -3,7 +3,9 @@
 Fixture tự soạn, ngoại tuyến: một đề cương đủ chương, Word dựng từ chính các dòng của .md, biên nhận A12 phủ PMID.
 Mỗi luật K1–K7 có một ca hỏng đúng một chỗ. 19/11/2026: chương 5 của fixture mang một hình và một bảng đúng chuẩn
 biểu bảng (K9) — fixture cũ để trống chương 5, đúng kiểu bác sĩ chê «biểu bảng chưa có». 22/11/2026 (K20): bìa ghi
-phiên bản và ngày như mọi tài liệu nộp Hội đồng (trục de_cuong_nop của nhat_quan_xuyen_cong)."""
+phiên bản và ngày như mọi tài liệu nộp Hội đồng (trục de_cuong_nop của nhat_quan_xuyen_cong). 01/12/2026 (ma trận
+8 nguyên tắc, cột hợp lệ–tin cậy): công cụ đo có dẫn nguồn (TN-HL-14) và tiến độ có bước thử phiếu/tập huấn (TN-HL-13)
+— đề cương «tốt» phải có cả hai."""
 from __future__ import annotations
 
 import json
@@ -46,6 +48,10 @@ Một nghiên cứu cắt ngang ghi nhận tỷ lệ hài lòng 62,3% [1]; bằn
 
 Cỡ mẫu của đề tài là 1.000 phiếu hợp lệ.
 
+## 4.6. Công cụ thu thập số liệu
+
+Hài lòng chung được đo bằng bộ câu hỏi đã kiểm định trong nghiên cứu gốc [1].
+
 | Mã biến | Nội dung |
 |---|---|
 | thoigian_cho | Thời gian chờ |
@@ -73,6 +79,8 @@ Số quyết định phê duyệt: ……… ngày ……/……/………
 *Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy.
 
 # 6. KẾ HOẠCH THỰC HIỆN
+
+Tháng 1/2027: thử phiếu trên 10 người bệnh ngoài mẫu và tập huấn điều tra viên; tháng 2–4/2027: thu thập số liệu.
 
 # 7. TÀI LIỆU THAM KHẢO
 
