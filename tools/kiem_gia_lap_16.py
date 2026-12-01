@@ -104,7 +104,8 @@ def kiem_mot(p: Path) -> List[str]:
         for x in pt_loi:
             chi_tiet = "; ".join(x.get("kiem_cheo_lech") or []) or str(x.get("ly_do") or "")
             kc = f"kiểm chéo {x['kiem_cheo']}: " if x.get("kiem_cheo") else ""
-            loi.append(f"↳ {x.get('id')}: {kc}{chi_tiet}"[:400])
+            ma = f" (mã {x['ma_thoat']})" if x.get("ma_thoat") is not None else ""
+            loi.append(f"↳ {x.get('id')}{ma}: {kc}{chi_tiet}"[:400])
     # 23/11/2026: kiểm chéo SPSS/R ra LỆCH/LỖI/TỪ CHỐI mà kịch bản vẫn xanh — giả lập trên máy có R/SPSS từng lọt hai
     # LỆCH (z = 1,96 làm tròn ở Python rồi ở script R). Máy không có R/SPSS (CI) ra KHONG_DO_DUOC — không đỏ.
     kc_hong = [f"{x.get('id')}={x.get('kiem_cheo')}" for x in g6.get("phan_tich") or [] if isinstance(x, dict)

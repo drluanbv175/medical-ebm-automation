@@ -854,6 +854,11 @@ _LOAI_KC_THEO_HO = (("poisson", "poisson_pr"), ("ordinal", "ordinal"), ("logisti
                     ("logistic", "binary"), ("linear", "continuous"))
 
 
+#: Khoá của từng phân tích G6 chép vào báo cáo giả lập. 01/12/2026: thêm `ma_thoat` (1 = kiểm chéo LỆCH, 2 = không đo
+#: được — `cau_noi_spss.MA_*`) và `kiem_cheo_lech` — CI giả lập PLS-SEM đỏ mà báo cáo chỉ còn «LOI» không lý do.
+KHOA_PHAN_TICH_G6 = ("id", "vai", "trang_thai", "ma_thoat", "kiem_cheo", "kiem_cheo_lech", "ly_do", "uoc_luong")
+
+
 def loai_kc_tu_sap(hd: Dict[str, Any]) -> str:
     """Kiểu kết cục của phân tích chính theo họ mô hình SAP §4 của HỢP ĐỒNG (thống kê viên đọc SAP, không đoán)."""
     import hop_dong_sap as HD  # noqa: PLC0415
@@ -2063,7 +2068,7 @@ class TronVong:
                           self.study, "--kiem-cheo", timeout=7200)
             kq = _doc_json(self.out / "G6_SAP_ket_qua.json")
             self.du_lieu["g6"] = {"dem": kq.get("dem"), "phan_tich": [
-                {k: x.get(k) for k in ("id", "vai", "trang_thai", "kiem_cheo", "kiem_cheo_lech", "ly_do", "uoc_luong")}
+                {k: x.get(k) for k in KHOA_PHAN_TICH_G6}
                 for x in kq.get("phan_tich") or []]}
             # 21/11/2026 (bác sĩ: mọi biểu đồ phải đầy đủ, chính xác, tự động): chay_sap_g6 tự sinh hình — giả lập ghi
             # lại số hình, hình LỖI và hình bắt buộc còn thiếu để phép thử đỏ khi một hình tự động hỏng.

@@ -155,4 +155,21 @@ def test_vong_chay_loi_ghi_kiem_cheo_trong_luot_va_bo_tep_cu(tmp_path, monkeypat
     assert "kiem_cheo" not in pt["dn_tu"] and "kiem_cheo_lech" not in pt["dn_tu"]   # tệp cũ không quy cho lượt này
     assert pt["ty_le"]["trang_thai"] == "DA_CHAY"
     loi = _bao_cao(tmp_path, cm["phan_tich"])                             # phân xử CI đọc đúng khoá vừa ghi
-    assert any(x.startswith("↳ chinh: kiểm chéo LECH: bootstrap/duong_dan") for x in loi)
+    assert any(x.startswith("↳ chinh (mã 1): kiểm chéo LECH: bootstrap/duong_dan") for x in loi)
+
+
+def test_phan_xu_ci_in_ma_thoat_phan_biet_lech_voi_khong_do(tmp_path):
+    loi = _bao_cao(tmp_path, [{"id": "NC_nu", "trang_thai": "LOI", "ma_thoat": 2, "kiem_cheo": "KHONG_DO_DUOC",
+                               "ly_do": "⚪ cSEM: lỗi"}])
+    assert "↳ NC_nu (mã 2): kiểm chéo KHONG_DO_DUOC: ⚪ cSEM: lỗi" in loi
+
+
+def test_bao_cao_gia_lap_chep_ma_thoat_va_dai_luong_lech():
+    import inspect
+
+    import gia_lap_tron_vong as TV
+
+    assert {"ma_thoat", "kiem_cheo", "kiem_cheo_lech", "ly_do"} <= set(TV.KHOA_PHAN_TICH_G6)
+    nguon = [x.strip() for x in inspect.getsource(TV).splitlines() if not x.strip().startswith("#")]
+    i = next(i for i, x in enumerate(nguon) if x.startswith('self.du_lieu["g6"] = {"dem"'))
+    assert "for k in KHOA_PHAN_TICH_G6}" in nguon[i + 1]            # dòng THI HÀNH dùng đúng hằng, không bộ khoá riêng
