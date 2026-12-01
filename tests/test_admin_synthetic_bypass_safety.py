@@ -505,3 +505,10 @@ def test_admin_approve_refuses_artifact_outside_study_dir(tmp_path, monkeypatch)
         assert not (d / "approval_ledger.json").exists()
     finally:
         _rmtree_retry(d)
+
+
+def test_btm_de_tai_that_trong_denylist():
+    """T23 (01/12/2026) — đề tài người thật thứ hai btm-dtd2-ngoai-tru-BVQY175 phải bị chặn khỏi admin-synthetic
+    (lượt Research Governor đầu tiên đo được nó vắng mặt)."""
+    assert "btm-dtd2-ngoai-tru-BVQY175" in GC.REAL_STUDY_DENYLIST
+    assert GC.is_real_study_denylisted("BTM-DTD2-NGOAI-TRU-BVQY175") is True

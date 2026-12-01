@@ -1007,6 +1007,13 @@ class WiringCheck:
 # ở chốt thứ tự và canary báo «bắt được» vì SAI lý do (đúng lớp lỗi BH72). Dây nối của CHÍNH chốt thứ tự được kiểm
 # riêng bằng WIRING-ORDER-LOCK-NOT-ENFORCED.
 _DICH_CHOT_THU_TU = "approve_gate.BDM.khau_truoc_chua_khoa"
+# CHỐT BA TRỤC (01/12/2026): approve_gate gọi nguyen_tac_cong.kiem_ba_truc (khoa học · đạo đức & nguyên tắc · chất
+# lượng) sau chốt thứ tự. Cùng lý do: phép kiểm dây nối khác đặt tiền đề «đủ ba trục»; dây nối của CHÍNH chốt ba trục
+# kiểm riêng bằng WIRING-THREE-AXIS-NOT-ENFORCED.
+_DICH_CHOT_BA_TRUC = "nguyen_tac_cong.kiem_ba_truc"
+_BA_TRUC_DAT = {"gate": "?", "trang_thai": "DUOC_TRINH", "cho_ky": True,
+                "theo_truc": {"khoa_hoc": [], "nguyen_tac": [], "chat_luong": []}, "bam_ly_do": "canary",
+                "trung_thuc": [], "quyet_dinh_bac_si": None, "vet": None}
 
 
 def _wiring_seed_g8(study_dir: Path) -> Path:
@@ -1134,6 +1141,27 @@ def build_wiring_checks() -> List[WiringCheck]:
         bat_buoc_goi=True,
     ))
 
+    checks.append(WiringCheck(
+        code="WIRING-THREE-AXIS-NOT-ENFORCED",
+        gate="Chốt ba trục trước khi chuyển bước (khoa học · đạo đức & nguyên tắc · chất lượng)",
+        history=(
+            "Trước 01/12/2026 nguyên tắc riêng của cổng, sổ khoá, CAPA mở, vết kiểm toán hỏng chỉ được trinh-ky BÁO — "
+            "approve_gate vẫn ký được; trái chỉ thị bác sĩ «không cho phép bất kỳ nghiên cứu nào chuyển sang bước "
+            "tiếp theo cho đến khi bước hiện tại đáp ứng đầy đủ các tiêu chuẩn khoa học, đạo đức và chất lượng»."
+        ),
+        study="CANARY-WIRING-NC-BA-TRUC",
+        seed=_wiring_seed_g4,
+        cli_args=lambda artifact: [
+            "--study", artifact.parent.name, "--gate", "G4", "--artifact", str(artifact),
+            "--reviewer-role", "PI", "--reviewer-ref", "PI-WIRING",
+        ],
+        patch_target=_DICH_CHOT_BA_TRUC,
+        patch_report={**_BA_TRUC_DAT, "trang_thai": "CHUA_DUOC_TRINH", "cho_ky": False,
+                      "theo_truc": {"khoa_hoc": [], "nguyen_tac": ["nguyên tắc NTC-G4-1 đang ĐỎ: giả lập canary"],
+                                    "chat_luong": []}},
+        bat_buoc_goi=True,
+    ))
+
     return checks
 
 
@@ -1152,6 +1180,8 @@ def run_wiring_canary() -> Dict[str, Any]:
                 with contextlib.ExitStack() as stack:
                     if chk.patch_target != _DICH_CHOT_THU_TU:  # tiền đề: khâu trước đã khoá (xem _DICH_CHOT_THU_TU)
                         stack.enter_context(_mock.patch(_DICH_CHOT_THU_TU, return_value=[]))
+                    if chk.patch_target not in (_DICH_CHOT_THU_TU, _DICH_CHOT_BA_TRUC):  # tiền đề: đủ ba trục
+                        stack.enter_context(_mock.patch(_DICH_CHOT_BA_TRUC, return_value=dict(_BA_TRUC_DAT)))
                     m = stack.enter_context(_mock.patch(chk.patch_target, return_value=chk.patch_report))
                     rc = AG.main()
                     da_goi = m.called

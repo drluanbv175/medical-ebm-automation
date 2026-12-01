@@ -341,6 +341,20 @@
     "tong:kiem_chung": "kết quả phần mềm thứ hai đối chiếu được"
    }
   },
+  "cham_diem_nghien_cuu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "bảng điểm chất lượng từng khâu theo ba trục (khoa học · đạo đức & nguyên tắc · chất lượng), thang nội bộ 0–100 công thức công khai; chỉ chấm khi đo đủ 100% — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_cham_diem_nghien_cuu_20261201.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "khâu chưa đo đủ ba trục không có điểm — ⚪ không bao giờ tính đạt; đã khoá mà chưa đạt là vỡ khoá",
+    "nt:khach_quan": "công thức công khai, tính từ phép đo của bộ chấm cổng, không tự chấm cảm tính",
+    "nt:kiem_soat_cl": "đo lại chất lượng mọi khâu mỗi lượt governor"
+   }
+  },
   "chay_sap_g6.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -1788,6 +1802,20 @@
     "nt:tai_lap": "chạy trên dữ liệu đã khoá, tất định"
    }
   },
+  "phan_tich_tac_dong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "phân tích tác động khi sửa một khâu/thông số/tệp: khâu sau đã khoá, chữ ký phải làm lại, tài liệu phải sinh lại và trình tự sửa tại nguồn → khoá lại — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_phan_tich_tac_dong_20261201.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "sửa tại nguồn khâu lỗi rồi khoá lại trước khi sinh lại khâu sau",
+    "tong:kiem_chung": "phạm vi lan đo từ đồ thị phụ thuộc cổng, sổ cái và nhất quán xuyên cổng — không đoán",
+    "nt:tai_lap": "trình tự khoá lại truy được tới từng lệnh kiểm"
+   }
+  },
   "phan_tich_thiet_ke_dac_thu.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -1881,6 +1909,20 @@
    "nguyen_tac": {
     "nt:ton_trong": "bảng ánh xạ tách riêng, chỉ chủ đọc",
     "nt:tai_lap": "mã thay thế ổn định giữa các lần nạp"
+   }
+  },
+  "quan_tri_du_lieu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "quản trị dữ liệu xuyên vòng đời: khai báo D1 · quy trình D2 · cổng G5 D3 · toàn vẹn sau khoá D4 · phả hệ G5→G6 D5 · sàng PII D6 (chỉ in mẫu đã che) — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_quan_tri_du_lieu_20261201.py"],
+   "nguyen_tac": {
+    "tong:dao_duc": "sàng PII trong hồ sơ đề tài, không in giá trị thô — bảo vệ người tham gia",
+    "nt:ton_trong": "dữ liệu người tham gia chỉ dùng đúng bản đã khoá và khử định danh",
+    "nt:hop_le_tin_cay": "băm lại dữ liệu đã khoá và đối chiếu phả hệ G5→G6; tệp bị bỏ qua là chưa đo được, không bao giờ «sạch»"
    }
   },
   "quet_dien_sai_kieu.py": {
@@ -2614,6 +2656,20 @@
    "nguyen_tac": {
     "nt:kiem_soat_cl": "vấn đề chất lượng có căn cứ được khắc phục tại khâu gốc và có chốt máy phòng tái diễn (ICH Q10)",
     "tong:dat_chuan": "chỉ đóng CAPA khi đánh giá hiệu lực sau mốc sửa đạt"
+   }
+  },
+  "governor_nghien_cuu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Research Governor: kiểm hiến chương P→R→F và lượt giám sát mọi đề tài thật (vỡ khoá · việc hệ · việc người · gói ký ba trục · bảng điểm · quản trị dữ liệu · tác động), mỗi phép đo có vết — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_governor_nghien_cuu_20261201.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "chỉ trình gói ký đủ ba trục; khâu chưa đạt thì hệ làm tiếp, không chuyển bước",
+    "tong:dao_duc": "không ký, không cho qua cổng, không mở khoá — cho qua cổng là quyền bác sĩ",
+    "nt:trung_thuc": "mọi kết luận có lý do và vết đo (lệnh · mã · SHA-256 đầu ra); chưa đo được là ⚪"
    }
   },
   "he_chat_luong.py": {
