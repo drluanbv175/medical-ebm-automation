@@ -734,9 +734,11 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                                    "lợi ích, rào cản và tín hiệu hành động"),
             literature_consensus="Rào cản tâm lý (sợ kim, sợ hạ đường huyết, kỳ thị) phổ biến khi bắt đầu insulin",
             literature_disagreements="Mức độ rào cản khác nhau rõ giữa các nước và bối cảnh văn hoá",
-            summary=("Bối cảnh: nhiều người đái tháo đường típ 2 trì hoãn bắt đầu insulin. Mục tiêu: tìm hiểu trải "
-                     "nghiệm và rào cản khi bắt đầu tiêm insulin. Phương pháp: phỏng vấn sâu bán cấu trúc, phân tích "
-                     "chủ đề, báo cáo theo COREQ."),
+            # 01/12/2026 (TN-KQ-06): bối cảnh tóm tắt là mệnh đề có số liệu + nguồn, không khái quát «nhiều người»
+            summary=("Bối cảnh: trong khảo sát 1.400 người đái tháo đường típ 2 chưa dùng insulin ở 8 nước, 17,2% "
+                     "không sẵn sàng và 34,7% phân vân khi được đề nghị insulin (PMID 21469914). Mục tiêu: tìm hiểu "
+                     "trải nghiệm và rào cản khi bắt đầu tiêm insulin. Phương pháp: phỏng vấn sâu bán cấu trúc, phân "
+                     "tích chủ đề, báo cáo theo COREQ."),
             pilot="Thử bộ câu hỏi phỏng vấn trên 2 người ngoài mẫu; chỉnh câu hỏi trước khi phỏng vấn chính thức",
             safety_plan=("Người tham gia có thể dừng phỏng vấn bất kỳ lúc nào; người bộc lộ lo âu nặng được giới "
                          "thiệu tư vấn theo quy trình phòng khám"),
