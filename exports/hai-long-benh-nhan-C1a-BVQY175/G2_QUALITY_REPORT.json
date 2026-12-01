@@ -106,6 +106,13 @@
       "action": "PI sửa gate_params.G2: registration_required=true + registration_registry (ClinicalTrials.gov/WHO ICTRP; PROSPERO với SR/MA), đăng ký rồi mới tuyển — hoặc sửa recruitment_mode nếu thật ra là hồi cứu dữ liệu thứ cấp."
     },
     {
+      "id": "G2-AUTO-12",
+      "label": "Bảo vệ bổ sung cho nhóm dễ tổn thương có trong quần thể (CIOMS 2016 hướng dẫn 15–19)",
+      "status": "PASS",
+      "evidence": "Tài liệu 3b đủ cho: Phụ nữ mang thai hoặc cho con bú",
+      "action": "dao-duc-dang-ky soạn gate_params.G2.bao_ve_nhom_de_ton_thuong.<mã nhóm>.{ly_do_dua_vao, bien_phap_bao_ve[, nguy_co_thai_tre | nguoi_dai_dien_hop_phap]} theo CIOMS 2016 hướng dẫn 15–19 cho đúng đề tài, rồi chạy lại run_g2_auto.py (sinh Tài liệu 3b)."
+    },
+    {
       "id": "G2-AUTO-09",
       "label": "Mã Hội đồng Đạo đức tách biệt khỏi định danh người duyệt chung",
       "status": "PASS",

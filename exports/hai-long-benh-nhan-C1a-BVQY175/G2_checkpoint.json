@@ -2,7 +2,7 @@
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "gate": "G2",
   "gate_status": "READY_FOR_IRB_SUBMISSION — G2 CHƯA ĐƯỢC KHÓA",
-  "generated_at": "2026-11-30T17:51:05.694733",
+  "generated_at": "2026-12-01T07:20:34.994482",
   "quality_contract_version": "G2-2026.1",
   "g2_status": "PENDING",
   "design_ambiguous": false,
@@ -19,10 +19,22 @@
     "n_trials": 5,
     "n_active": 3,
     "error": null,
-    "checked_at": "2026-11-30T17:51:04",
+    "checked_at": "2026-12-01T07:20:33",
     "search_url": "https://clinicaltrials.gov/search?term=%28%22Patient+Satisfaction%22+OR+satisf%2A+OR+%22patient+experience%22+%29+AND+%28%22Outpatients%22+OR+%22Ambulatory+Care%22+OR+outpatient%2A+OR+ambulatory+%29+AND+%28%22Vietnam%22+OR+vietnam%2A+OR+%22viet+nam%22+%29",
     "pending_action": null,
     "samples": [
+      {
+        "nct_id": "NCT07555704",
+        "title": "Remote App-based Rehabilitation After Rotator Cuff Repair",
+        "status": "NOT_YET_RECRUITING",
+        "url": "https://clinicaltrials.gov/study/NCT07555704"
+      },
+      {
+        "nct_id": "NCT07540637",
+        "title": "Assessment of Treatment Adherence and Associated Factors in Chronic HepB Patient",
+        "status": "RECRUITING",
+        "url": "https://clinicaltrials.gov/study/NCT07540637"
+      },
       {
         "nct_id": "NCT01102764",
         "title": "Prolonged Exposure (PE) for Post Traumatic Stress Disorder (PTSD): Telemedicine ",
@@ -36,28 +48,26 @@
         "url": "https://clinicaltrials.gov/study/NCT02069301"
       },
       {
-        "nct_id": "NCT07540637",
-        "title": "Assessment of Treatment Adherence and Associated Factors in Chronic HepB Patient",
-        "status": "RECRUITING",
-        "url": "https://clinicaltrials.gov/study/NCT07540637"
-      },
-      {
         "nct_id": "NCT07602231",
         "title": "Effectiveness of Enhanced Recovery After Surgery (ERAS) Protocols for Arthroscop",
         "status": "RECRUITING",
         "url": "https://clinicaltrials.gov/study/NCT07602231"
-      },
-      {
-        "nct_id": "NCT07555704",
-        "title": "Remote App-based Rehabilitation After Rotator Cuff Repair",
-        "status": "NOT_YET_RECRUITING",
-        "url": "https://clinicaltrials.gov/study/NCT07555704"
       }
     ]
   },
   "clinicaltrials_found": 5,
   "clinicaltrials_checked": true,
   "clinicaltrials_samples": [
+    {
+      "nct_id": "NCT07555704",
+      "title": "Remote App-based Rehabilitation After Rotator Cuff Repair",
+      "url": "https://clinicaltrials.gov/study/NCT07555704"
+    },
+    {
+      "nct_id": "NCT07540637",
+      "title": "Assessment of Treatment Adherence and Associated Factors in Chronic HepB Patient",
+      "url": "https://clinicaltrials.gov/study/NCT07540637"
+    },
     {
       "nct_id": "NCT01102764",
       "title": "Prolonged Exposure (PE) for Post Traumatic Stress Disorder (PTSD): Telemedicine ",
@@ -69,19 +79,9 @@
       "url": "https://clinicaltrials.gov/study/NCT02069301"
     },
     {
-      "nct_id": "NCT07540637",
-      "title": "Assessment of Treatment Adherence and Associated Factors in Chronic HepB Patient",
-      "url": "https://clinicaltrials.gov/study/NCT07540637"
-    },
-    {
       "nct_id": "NCT07602231",
       "title": "Effectiveness of Enhanced Recovery After Surgery (ERAS) Protocols for Arthroscop",
       "url": "https://clinicaltrials.gov/study/NCT07602231"
-    },
-    {
-      "nct_id": "NCT07555704",
-      "title": "Remote App-based Rehabilitation After Rotator Cuff Repair",
-      "url": "https://clinicaltrials.gov/study/NCT07555704"
     }
   ],
   "guardrail": {
@@ -89,9 +89,9 @@
     "errors": []
   },
   "artifacts": {
-    "A3_markdown": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md",
-    "A3_docx": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.docx",
-    "registration_draft": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G2_REGISTRATION_DRAFT_hai-long-benh-nhan-C1a-BVQY175.json",
+    "A3_markdown": "/Users/nguyenluan/.ebm-worktrees/y-c1a-g2-thai-phu-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md",
+    "A3_docx": "/Users/nguyenluan/.ebm-worktrees/y-c1a-g2-thai-phu-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.docx",
+    "registration_draft": "/Users/nguyenluan/.ebm-worktrees/y-c1a-g2-thai-phu-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G2_REGISTRATION_DRAFT_hai-long-benh-nhan-C1a-BVQY175.json",
     "quality_report": "exports/hai-long-benh-nhan-C1a-BVQY175/G2_QUALITY_REPORT.md"
   },
   "documents_generated": [
@@ -116,7 +116,7 @@
   "sinh_lai": {
     "giu_ban_bien_tap": false,
     "trang_thai_dau": "KHONG_CO_DAU",
-    "ly_do": "sinh lại CÓ CHỦ ĐÍCH theo cờ --regenerate (bản cũ đã sao lưu .bak-*)",
+    "ly_do": "",
     "dau_vao_doi": "",
     "dau_vao_hien_hanh": {
       "design_code": "cross_sectional",
@@ -230,6 +230,13 @@
         "status": "PASS",
         "evidence": "đăng ký bắt buộc và PI không khai ngược lại",
         "action": "PI sửa gate_params.G2: registration_required=true + registration_registry (ClinicalTrials.gov/WHO ICTRP; PROSPERO với SR/MA), đăng ký rồi mới tuyển — hoặc sửa recruitment_mode nếu thật ra là hồi cứu dữ liệu thứ cấp."
+      },
+      {
+        "id": "G2-AUTO-12",
+        "label": "Bảo vệ bổ sung cho nhóm dễ tổn thương có trong quần thể (CIOMS 2016 hướng dẫn 15–19)",
+        "status": "PASS",
+        "evidence": "Tài liệu 3b đủ cho: Phụ nữ mang thai hoặc cho con bú",
+        "action": "dao-duc-dang-ky soạn gate_params.G2.bao_ve_nhom_de_ton_thuong.<mã nhóm>.{ly_do_dua_vao, bien_phap_bao_ve[, nguy_co_thai_tre | nguoi_dai_dien_hop_phap]} theo CIOMS 2016 hướng dẫn 15–19 cho đúng đề tài, rồi chạy lại run_g2_auto.py (sinh Tài liệu 3b)."
       },
       {
         "id": "G2-AUTO-09",
