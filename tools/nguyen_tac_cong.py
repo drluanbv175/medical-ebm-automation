@@ -27,11 +27,21 @@ văn bản đã duyệt thành thứ MÁY ĐO ĐƯỢC:
 
 Công cụ KHÔNG ký, KHÔNG đổi bộ chấm cổng cứng/approve_gate, KHÔNG ghi gì vào exports ngoài thư mục qms/.
 
+  • `ba-truc` (01/12/2026 — bác sĩ: «Không cho phép bất kỳ nghiên cứu nào chuyển sang bước tiếp theo cho đến khi bước
+    hiện tại đáp ứng đầy đủ các tiêu chuẩn khoa học, đạo đức và chất lượng đã được định nghĩa trước, đồng thời mọi
+    quyết định phải có khả năng giải thích và truy vết.»): xếp từng lý do chặn của `trinh-ky` vào ĐÚNG MỘT trục —
+    khoa học (tiêu chí bộ chấm cổng / việc hệ / cổng tiền đề) · đạo đức & nguyên tắc (nguyên tắc riêng NTC-GN-k đỏ
+    hoặc chưa đo được) · chất lượng (sổ khoá, CAPA, vết kiểm toán, hội đồng treo). `approve_gate._chot_ba_truc` gọi
+    `kiem_ba_truc(..., ghi_vet=True)` TRƯỚC khi ký mọi cổng G0–G10: còn lý do ở bất kỳ trục nào ⇒ TỪ CHỐI ký; mỗi lần
+    kiểm (cho ký hay từ chối) để lại MỘT sự kiện GHI_CHU trong vết kiểm toán băm chuỗi (truy vết); không ghi được vết
+    ⇒ không ký (fail-closed). Ngoại lệ duy nhất: bác sĩ đã `cho-qua` đúng bộ lý do hiện tại (quyền của bác sĩ).
+
 Lệnh:
   python3 tools/nguyen_tac_cong.py kiem-phu
   python3 tools/nguyen_tac_cong.py xem [--cong G4]
   python3 tools/nguyen_tac_cong.py cham --study <mã> [--cong G4] [--json]
   python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G4 [--json]
+  python3 tools/nguyen_tac_cong.py ba-truc --study <mã> --cong G4 [--json]   # chỉ đọc, không ghi vết
   python3 tools/nguyen_tac_cong.py thong-bao [--study <mã>]
   python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong G4 --ma <mã-bác-sĩ> --loi "<nguyên văn lời bác sĩ>"
 Cần bác sĩ kiểm chứng.
@@ -282,6 +292,79 @@ def bam_ly_do(chan: List[str]) -> str:
     return Q.bam(sorted(chan))
 
 
+# ── CHỐT BA TRỤC trước khi chuyển bước (bác sĩ 01/12/2026) ──────────────────────────────────────────────────────────
+TRUC = ("khoa_hoc", "nguyen_tac", "chat_luong")
+TEN_TRUC = {"khoa_hoc": "khoa học (tiêu chí cổng)", "nguyen_tac": "đạo đức & nguyên tắc",
+            "chat_luong": "chất lượng (QMS)"}
+# Trạng thái `trinh_ky` cho phép KHOÁ bước hiện tại: hệ đã xong và đủ ba trục (DUOC_TRINH), tiêu chí đã được người xác
+# nhận (DA_XAC_NHAN), hoặc bác sĩ đã cho qua ĐÚNG bộ lý do chặn hiện tại (BAC_SI_CHO_QUA — quyền của bác sĩ).
+TRANG_THAI_CHO_KY = ("DUOC_TRINH", "DA_XAC_NHAN", "BAC_SI_CHO_QUA")
+TAC_NHAN_CHOT = {"vai": "he_thong", "ma": "approve_gate.chot_ba_truc"}
+_TIEN_TO_NGUYEN_TAC = ("nguyên tắc ",)
+_TIEN_TO_CHAT_LUONG = ("sổ khoá", "capa ", "vết kiểm toán", "hội đồng cổng")
+
+
+def truc_cua_ly_do(ly_do: str) -> str:
+    """Xếp MỘT lý do chặn của `trinh_ky` vào đúng một trục (theo tiền tố do chính `trinh_ky` sinh).
+
+    Lý do không khớp tiền tố nào rơi về trục KHOA HỌC (tiêu chí bộ chấm cổng) — không bao giờ bị bỏ rơi."""
+    s = (ly_do or "").strip().casefold()
+    if s.startswith(_TIEN_TO_NGUYEN_TAC):
+        return "nguyen_tac"
+    if s.startswith(_TIEN_TO_CHAT_LUONG):
+        return "chat_luong"
+    return "khoa_hoc"
+
+
+def kiem_ba_truc(study: str, gate: str, out_dir: Path, *, ghi_vet: bool = False,
+                 tk: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Bước hiện tại `gate` đã đủ ba trục (khoa học · đạo đức & nguyên tắc · chất lượng) để KHOÁ chưa.
+
+    Trả {gate, trang_thai, cho_ky, theo_truc{truc: [lý do]}, bam_ly_do, trung_thuc, quyet_dinh_bac_si, vet}. `ghi_vet`
+    ⇒ nối MỘT sự kiện GHI_CHU vào vết kiểm toán của đề tài (đối tượng = cổng, chi tiết gồm trạng thái, băm bộ lý do và
+    từng lý do theo trục) — lỗi ghi vết NỔI LÊN cho người gọi (approve_gate coi là không được ký)."""
+    tk = tk if tk is not None else trinh_ky(study, gate, out_dir)
+    chan = list(tk.get("ly_do_chan") or [])
+    theo_truc: Dict[str, List[str]] = {t: [] for t in TRUC}
+    for x in chan:
+        theo_truc[truc_cua_ly_do(x)].append(x)
+    tt = tk.get("trang_thai")
+    kq: Dict[str, Any] = {
+        "gate": gate, "trang_thai": tt, "cho_ky": tt in TRANG_THAI_CHO_KY, "theo_truc": theo_truc,
+        "bam_ly_do": bam_ly_do(chan), "trung_thuc": list(tk.get("trung_thuc") or []),
+        "quyet_dinh_bac_si": tk.get("quyet_dinh_bac_si"), "vet": None,
+    }
+    if ghi_vet:
+        import vet_kiem_toan as V  # noqa: PLC0415
+
+        qd = Q.thu_muc_qms(study, Path(out_dir).parent.parent)
+        dem = ", ".join(f"{t} {len(v)}" for t, v in theo_truc.items())
+        ly = (f"chốt ba trục trước khi khoá {gate}: {'CHO KÝ' if kq['cho_ky'] else 'TỪ CHỐI'} ({tt}; lý do chặn: "
+              f"{dem})")
+        ct = {"kiem": "ba_truc", "quyet_dinh": "cho_ky" if kq["cho_ky"] else "tu_choi", "trang_thai": tt,
+              "bam_ly_do": kq["bam_ly_do"], "theo_truc": {t: [x[:300] for x in v] for t, v in theo_truc.items()}}
+        sk = V.ghi_su_kien(qd, "GHI_CHU", gate, dict(TAC_NHAN_CHOT), ly, ct)
+        kq["vet"] = {"stt": sk["stt"], "bam": sk["bam"], "tep": str(V.tep_so(qd))}
+    return kq
+
+
+def in_ba_truc(study: str, kq: Dict[str, Any]) -> str:
+    dau = "✅ ĐỦ ba trục" if kq["cho_ky"] else "⛔ CHƯA đủ ba trục"
+    dong = [f"{dau} để khoá {kq['gate']} · {study} — {kq['trang_thai']} (dấu lý do {kq['bam_ly_do'][:12]})"]
+    for t in TRUC:
+        ds = kq["theo_truc"][t]
+        dong.append(f"  {'🟢' if not ds else '🔴'} {TEN_TRUC[t]}: " + ("đạt" if not ds else f"{len(ds)} lý do"))
+        dong += [f"     - {x}" for x in ds]
+    if kq.get("quyet_dinh_bac_si"):
+        q = kq["quyet_dinh_bac_si"]
+        dong.append(f"  ⚖ bác sĩ cho qua lúc {q.get('luc')}: «{q.get('loi_bac_si')}» — các lý do trên vẫn được ghi.")
+    dong += [f"  ⓘ {x}" for x in kq.get("trung_thuc") or []]
+    if kq.get("vet"):
+        dong.append(f"  vết kiểm toán: sự kiện #{kq['vet']['stt']} băm {kq['vet']['bam'][:12]}")
+    dong.append("Cần bác sĩ kiểm chứng.")
+    return "\n".join(dong)
+
+
 def quyet_dinh_cho_qua(qd: Path, gate: str) -> Optional[Dict[str, Any]]:
     """Quyết định «cho qua» MỚI NHẤT của bác sĩ cho cổng (từ vết kiểm toán), hoặc None."""
     import vet_kiem_toan as V  # noqa: PLC0415
@@ -395,7 +478,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub.add_parser("kiem-phu")
     p = sub.add_parser("xem")
     p.add_argument("--cong", choices=Q.CONG)
-    for ten in ("cham", "trinh-ky", "cho-qua"):
+    for ten in ("cham", "trinh-ky", "ba-truc", "cho-qua"):
         p = sub.add_parser(ten)
         p.add_argument("--study", required=True)
         p.add_argument("--cong", choices=Q.CONG, required=ten != "cham")
@@ -456,6 +539,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"  {n['mau']} {n['ma']} {n['ten']} — {n['ly_do']}")
         print("⚪ = chưa đo được (không tính xanh). Cần bác sĩ kiểm chứng.")
         return 1 if any(n["mau"] == DO for ds in kq.values() for n in ds) else 0
+    if a.viec == "ba-truc":
+        bt = kiem_ba_truc(a.study, a.cong, out)
+        print(json.dumps(bt, ensure_ascii=False, indent=1) if a.json else in_ba_truc(a.study, bt))
+        return 0 if bt["cho_ky"] else (2 if bt["trang_thai"] == "KHONG_DO_DUOC" else 3)
     if a.viec == "cho-qua":
         kq = cho_qua(a.study, a.cong, out, a.ma, a.loi)
     else:

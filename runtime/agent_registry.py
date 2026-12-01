@@ -275,8 +275,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # (tools/bien_the_thiet_ke.py; G1-AUTO-02f, G4-AUTO-16) — sinh lại manifest.
 # 01/12/2026: thiet-ke-nghien-cuu — «suy từ bản ký» phải có sổ cái chứng minh, worktree dùng --goc-so-cai
 # (drluanbv175/EBM-drluanbv175#544); gộp với biến thể thiết kế (#457) — sinh lại manifest.
+# 01/12/2026: dieu-phoi-nghien-cuu — hiến chương Research Governor (P/R/F, chốt ba trục, tác động · bảng điểm ·
+# quản trị dữ liệu); đồng bộ kèm mục NGUYÊN TẮC DUYỆT của repo gốc — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "0acd3dd50ef3ddcddd50c5526282b947aaa83fcf1db7f30f62621ffba1e6c72d"
+    "5abb4994e2cfaa95669d669f785350cd3054ed3d67e7a865a114eb6c5a118424"
 )
 
 MINIMUM_AGENT_COUNT = 64

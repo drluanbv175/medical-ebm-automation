@@ -170,6 +170,12 @@ def _ky_g5_pi(monkeypatch, study: str, d: Path, ref: str) -> tuple[int, str]:
         cp.write_text('{"gate": "G5"}', encoding="utf-8", newline="\n")
     with monkeypatch.context() as m:
         m.setattr(G5Q, "evaluate_study", lambda *a, **k: {"status": G5Q.STATUS_READY, "automatic_criteria": []})
+        # 01/12/2026: chốt ba trục chấm SỐNG G5 qua hội đồng cổng — không thấy bộ chấm giả ở trên ⇒ «không đo được».
+        # Hồ sơ dữ liệu G5 không phải đối tượng của test này: khai tiền đề «G5 đủ ba trục» cùng chỗ (chốt thứ tự THẬT).
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _khau_truoc_da_khoa import gia_dinh_ba_truc_dat
+
+        gia_dinh_ba_truc_dat(m)
         return _ky(monkeypatch, study, "G5", cp, "PI", ref)
 
 

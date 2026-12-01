@@ -678,6 +678,50 @@ def _chot_thu_tu_khau(args: argparse.Namespace, study_dir: Path) -> int:
     return 1
 
 
+def _chot_ba_truc(args: argparse.Namespace, study_dir: Path) -> int:
+    """CHỐT BA TRỤC (bác sĩ 01/12/2026): chỉ khoá bước hiện tại khi đủ khoa học · đạo đức & nguyên tắc · chất lượng.
+
+    «Không cho phép bất kỳ nghiên cứu nào chuyển sang bước tiếp theo cho đến khi bước hiện tại đáp ứng đầy đủ các tiêu
+    chuẩn khoa học, đạo đức và chất lượng đã được định nghĩa trước, đồng thời mọi quyết định phải có khả năng giải thích
+    và truy vết.» Trước bản vá, đường ký chỉ kiểm thứ tự khâu + bộ chấm của chính cổng; nguyên tắc riêng của cổng
+    (`config/nguyen_tac_cong.json`, bác sĩ duyệt 30/11), sổ khoá, CAPA mở, vết kiểm toán hỏng chỉ được `trinh-ky` BÁO —
+    người ký vẫn ký được. Nay `nguyen_tac_cong.kiem_ba_truc` là điều kiện ký: còn lý do ở bất kỳ trục nào ⇒ TỪ CHỐI
+    (in từng lý do theo trục + lệnh xem), mỗi lần kiểm để lại MỘT sự kiện trong vết kiểm toán băm chuỗi; không đo
+    được hay không ghi được vết ⇒ từ chối (fail-closed). Bác sĩ đã cho qua đúng bộ lý do hiện tại ⇒ ký được, in rõ.
+    REJECTED và GATE_A/GATE_B không qua chốt này (như chốt thứ tự khâu). Trả 0 khi được phép ký."""
+    if args.decision == "REJECTED" or args.gate not in BDM.CONG:
+        return 0
+    import nguyen_tac_cong as NTC  # noqa: PLC0415 — nạp trễ: tránh vòng import, test thay được trong sys.modules
+
+    try:
+        kq = NTC.kiem_ba_truc(args.study, args.gate, study_dir, ghi_vet=True)
+    except Exception as exc:  # noqa: BLE001 — không đo/không ghi được vết ⇒ không cho khoá
+        print(f"✗ TỪ CHỐI ký {args.gate} — không kiểm được ba trục hoặc không ghi được vết kiểm toán: "
+              f"{type(exc).__name__}: {str(exc)[:160]}")
+        print(f"   Không ghi ledger. Xem: python tools/nguyen_tac_cong.py ba-truc --study {args.study} "
+              f"--cong {args.gate}")
+        return 1
+    vet = kq.get("vet") or {}
+    dau_vet = f"vết kiểm toán #{vet.get('stt')} băm {str(vet.get('bam'))[:12]}"
+    if not kq["cho_ky"]:
+        print(f"✗ TỪ CHỐI ký {args.gate} — bước hiện tại CHƯA đủ ba trục ({kq['trang_thai']}; {dau_vet}):")
+        for t in NTC.TRUC:
+            for x in kq["theo_truc"][t]:
+                print(f"   - [{NTC.TEN_TRUC[t]}] {x}")
+        print("   Sửa tại nguồn của khâu này → kiểm lại bằng chốt của nó → đủ ba trục mới khoá. Cho qua là quyền của "
+              "bác sĩ (nguyen_tac_cong.py cho-qua ghi nguyên văn lời bác sĩ). Không ghi ledger.")
+        return 1
+    if kq["trang_thai"] == "BAC_SI_CHO_QUA":
+        q = kq.get("quyet_dinh_bac_si") or {}
+        print(f"⚖ {args.gate}: bác sĩ đã cho qua lúc {q.get('luc')} — «{q.get('loi_bac_si')}». Lý do chặn vẫn được "
+              f"ghi ({dau_vet}).")
+    else:
+        print(f"✓ Ba trục {args.gate} đạt ({kq['trang_thai']}; {dau_vet}).")
+    for x in kq.get("trung_thuc") or []:
+        print(f"   ⓘ {x}")
+    return 0
+
+
 def _ky(args: argparse.Namespace) -> int:
     """Thân lệnh ký (tách khỏi main 04/10/2026 để main hoàn nguyên artifact khi lệnh thất bại)."""
     artifact_path = Path(args.artifact)
@@ -704,6 +748,9 @@ def _ky(args: argparse.Namespace) -> int:
     rc_thu_tu = _chot_thu_tu_khau(args, study_dir)
     if rc_thu_tu:
         return rc_thu_tu
+    rc_ba_truc = _chot_ba_truc(args, study_dir)
+    if rc_ba_truc:
+        return rc_ba_truc
     # RÀNG BUỘC HASH VÀO ĐÚNG BYTES TRÊN ĐĨA (vá 2026-07-09): make_human_approval tính
     # evidence_hash = sha256(evidence_content.encode("utf-8")), CÒN _ledger_approved ở
     # run_g6/run_g9/run_stats_analysis kiểm sha256(artifact_path.read_bytes()). Hai bên

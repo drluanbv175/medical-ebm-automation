@@ -904,6 +904,10 @@ REAL_STUDY_DENYLIST: frozenset = frozenset({
     # trót lọt, không cần thủ thuật) — đúng loại "bí danh đề tài thật ngoài danh
     # sách" mà denylist-theo-tên một mình không bắt được.
     "KKB-HAI-LONG-2026",
+    # btm-dtd2-ngoai-tru-BVQY175: đề tài người thật thứ hai (bệnh thận mạn ở người ĐTĐ type 2 ngoại trú — CLAUDE.md §8
+    # «Đề tài thật»). Thêm 01/12/2026 sau khi lượt Research Governor đầu tiên đo được nó VẮNG ở danh sách này (rào
+    # admin-synthetic không che); governor nay tự báo mọi đề tài có hồ sơ mà thiếu ở đây.
+    "btm-dtd2-ngoai-tru-BVQY175",
 })
 
 

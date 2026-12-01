@@ -392,6 +392,17 @@ class TestApproveGateEndToEnd:
             cwd=str(_REPO_ROOT), capture_output=True, text=True,
         )
 
+    def _run_ba_truc_dat(self, *extra):
+        """Như _run, chốt thứ tự khâu THẬT, với TIỀN ĐỀ «bước hiện tại đủ ba trục» (01/12/2026): các ca này kiểm ràng
+        buộc băm/vai người ký, không kiểm ba trục; đồ gá `__bl06…` lại mang mã ngoài khuôn QMS nên không có vết kiểm
+        toán — chốt ba trục thật sẽ (đúng) từ chối. Ba trục có test riêng: tests/test_chot_ba_truc_20261201.py."""
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from _khau_truoc_da_khoa import lenh_approve_gate_ba_truc_dat
+        return subprocess.run(
+            lenh_approve_gate_ba_truc_dat(*extra),
+            cwd=str(_REPO_ROOT), capture_output=True, text=True,
+        )
+
     def _run_khau_truoc_da_khoa(self, *extra):
         """Như _run nhưng với TIỀN ĐỀ «khâu trước đã khoá» (tests/_khau_truoc_da_khoa.py) — cho ca kiểm luật artifact
         của G5 trên đồ gá tối giản, không phải ca kiểm thứ tự khâu."""
@@ -425,10 +436,10 @@ class TestApproveGateEndToEnd:
 
     def test_approve_gate_hash_matches_ledger_approved_predicate(self, study_dir):
         artifact = self._seed_valid_g4_sap(study_dir)
-        res = self._run("--study", self._STUDY, "--gate", "G4",
-                        "--artifact", str(artifact),
-                        "--reviewer-role", "METHODS_STATISTICS_REVIEWER",
-                        "--reviewer-ref", "STAT-01")
+        res = self._run_ba_truc_dat("--study", self._STUDY, "--gate", "G4",
+                                    "--artifact", str(artifact),
+                                    "--reviewer-role", "METHODS_STATISTICS_REVIEWER",
+                                    "--reviewer-ref", "STAT-01")
         assert res.returncode == 0, f"stderr={res.stderr}\nstdout={res.stdout}"
 
         ledger_file = study_dir / "approval_ledger.json"
@@ -467,9 +478,9 @@ class TestApproveGateEndToEnd:
         đó bác sĩ tự ký khóa SAP đúng theo hướng dẫn doctrine vẫn bị từ chối vì
         code fail-closed chỉ chấp nhận thống kê viên (lệch code/doctrine thật)."""
         artifact = self._seed_valid_g4_sap(study_dir)
-        res = self._run("--study", self._STUDY, "--gate", "G4",
-                        "--artifact", str(artifact),
-                        "--reviewer-role", "PI", "--reviewer-ref", "PI-01")
+        res = self._run_ba_truc_dat("--study", self._STUDY, "--gate", "G4",
+                                    "--artifact", str(artifact),
+                                    "--reviewer-role", "PI", "--reviewer-ref", "PI-01")
         assert res.returncode == 0, f"stderr={res.stderr}\nstdout={res.stdout}"
 
     def test_approve_gate_g5_rejects_arbitrary_artifact(self, study_dir):

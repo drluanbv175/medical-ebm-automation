@@ -48,7 +48,8 @@
 | `ebm-giam-sat-chung-cu` | `Scheduled/giam-sat-chung-cu` | `20 19 * * 3` (T4, 19:20) | Tầng thẩm định candidate; lịch native Claude còn cần xác nhận. Tầng thu thập phần mềm nay chạy qua scheduled-task `thu-thap-tuan-an-toan-thuoc`/`cap-nhat-thang-ebm` (LaunchAgent cũ `com.medicalebm.weeklysafety`/`monthlyupdate` đã TẮT 15/08/2026, runs=0); release vẫn BLOCKED tới khi deployment gate đủ UAT/runtime history. |
 | `ebm-uptodate-tuan` | `Scheduled/uptodate` | `30 19 * * 6` (T7, 19:30) | đăng ký trên Mac (gói sẵn) |
 | `ebm-tu-kiem-dong-bo` | `Scheduled/tu-kiem-dong-bo` | `10 8 * * 0` (CN, 08:10) | đăng ký trên Mac (gói sẵn) |
-| `ebm-nckh-qy175` | `Scheduled/nckh` | — (ad-hoc, chạy tay) | manual |
+| ~~`ebm-nckh-qy175`~~ | `Scheduled/nckh` | — (ad-hoc, chạy tay) | **ĐÃ BỎ 01/12/2026** — thay bằng lượt tuần `ebm-governor-nghien-cuu-tuan` (`audit/nhat-ky/2026-12-01-research-governor-luot-tuan.md`) |
+| `ebm-governor-nghien-cuu-tuan` | `sync/scheduled-tasks/ebm-governor-nghien-cuu-tuan` (Research Governor — `dieu-phoi-nghien-cuu`) | `30 18 * * 0` (CN, 18:30) | 01/12/2026: nguồn git + sổ kỳ vọng + khai quyền; đăng ký runtime trên Mac sau khi gộp PR |
 | `ebm-antifacts-weekly` | `Scheduled/antifacts-weekly-ebm` | `0 7 * * 1` (T2, 07:00) | 2026-07-06: đăng ký trên Mac (gói sẵn) — TASK 6 đã tạo |
 | `ebm-tong-hop-chung-cu-tuan` | `Scheduled/tong-hop-chung-cu-hang-tuan` | `0 20 * * 0` (CN, 20:00 — đề xuất) | 2026-07-06: đăng ký trên Mac (gói sẵn) — TASK 5 đã tạo |
 | *(4 task trên — bản Windows)* | — | (đã tạo thử 2026-06-15) | **TẮT** (disabled, tránh chạy đôi; xóa sidebar nếu muốn) |
