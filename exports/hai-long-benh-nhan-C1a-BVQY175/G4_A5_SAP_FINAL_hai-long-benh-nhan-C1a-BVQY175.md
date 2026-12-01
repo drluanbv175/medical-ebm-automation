@@ -255,6 +255,7 @@ Ba nhóm biến đã KHÓA theo lập luận nhân quả trên DAG (Phụ lục 
 ║ Chủ nhiệm đề tài: _________________________ Ngày: ___/___/ ║
 ║ Đồng tác giả: _________________________ Ngày: ___/___/ ║
 ╚══════════════════════════════════════════════════════════════╝
+  → Hợp đồng SAP máy đọc: G4_SAP_CONTRACT_hai-long-benh-nhan-C1a-BVQY175.json · sha256 50a1ba185cd298145e5a52da3fb59b8415dcf18fec5035fc91dc366299f88de8
 
  → Sau khi ký: scan + lưu vào exports/<study>/G4_SAP_SIGNED.pdf
  → Cung cấp ngày ký → hệ thống ghi G4_STATUS: LOCKED

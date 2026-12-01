@@ -2,8 +2,8 @@
   "schema": "ebm.g4_sap_contract/3",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "tep_sap": "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md",
-  "nguon": "suy_tu_ban_ky",
-  "ngay_lap": "2026-11-30",
+  "nguon": "sinh_khi_dung",
+  "ngay_lap": "2026-12-01",
   "sha256_sap_noi_dung": "1fa3c78c5564a5436c761b75712a589a1efadec7ee2d556fb31058dbcd63d4c1",
   "noi_dung": {
     "thiet_ke": {
