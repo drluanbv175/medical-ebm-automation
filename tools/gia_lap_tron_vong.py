@@ -2063,7 +2063,7 @@ class TronVong:
                           self.study, "--kiem-cheo", timeout=7200)
             kq = _doc_json(self.out / "G6_SAP_ket_qua.json")
             self.du_lieu["g6"] = {"dem": kq.get("dem"), "phan_tich": [
-                {k: x.get(k) for k in ("id", "vai", "trang_thai", "kiem_cheo", "ly_do", "uoc_luong")}
+                {k: x.get(k) for k in ("id", "vai", "trang_thai", "kiem_cheo", "kiem_cheo_lech", "ly_do", "uoc_luong")}
                 for x in kq.get("phan_tich") or []]}
             # 21/11/2026 (bác sĩ: mọi biểu đồ phải đầy đủ, chính xác, tự động): chay_sap_g6 tự sinh hình — giả lập ghi
             # lại số hình, hình LỖI và hình bắt buộc còn thiếu để phép thử đỏ khi một hình tự động hỏng.
