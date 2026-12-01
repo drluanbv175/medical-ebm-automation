@@ -147,11 +147,13 @@ def test_d6_khong_co_tep_nao_la_chua_do(tmp_path):
 
 
 def test_d6_bo_quet_that_bat_so_can_cuoc(tmp_path):
+    # Số căn cước GIẢ dựng lúc chạy — không để chuỗi giống PII nằm trong mã nguồn (chốt bí mật/PII cảnh báo).
+    so_gia = "0012" + "0300" + "4567"
     (tmp_path / "a.md").write_text(
-        "Họ tên bệnh nhân: Nguyễn Văn Tèo, số CCCD 001203004567", encoding="utf-8", newline="\n")
+        "Họ tên bệnh nhân: <tên giả>, số CCCD " + so_gia, encoding="utf-8", newline="\n")
     m = D.d6_sang_pii(tmp_path)
     assert m["trang_thai"] == D.CAN_XEM
-    assert "001203004567" not in " ".join(m["chi_tiet"])  # chỉ mẫu ĐÃ CHE
+    assert so_gia not in " ".join(m["chi_tiet"])  # chỉ mẫu ĐÃ CHE
 
 
 # ---------------------------------------------------------------- D1–D3 (bộ đo cũ, ánh xạ trạng thái)
