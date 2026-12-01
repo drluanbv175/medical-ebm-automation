@@ -31,7 +31,7 @@
       "label": "Thiết kế bác sĩ đã ghim được chuỗi G0–G10 hỗ trợ (không bị thay bằng suy luận)",
       "status": "PASS",
       "evidence": "không có pin bị từ chối",
-      "action": "PI ghim lại gate_params.G1.design (hoặc study_meta.design_code kèm design_code_nguon=\"PI\") bằng một trong rct/cohort/case_control/cross_sectional/diagnostic/sr_ma/prediction/qualitative có chủ ý, hoặc dùng agent chuyên trách cho thiết kế này (vd quasi-experimental → TREND, cải tiến chất lượng → SQUIRE 2.0, ca lâm sàng → CARE). Thiết kế HỖN HỢP định lượng–định tính: ghim mã của cấu phần định lượng và khai cấu phần định tính + kế hoạch tích hợp ở gate_params.G1.mixed_methods (kiểm bằng tools/hon_hop.py, báo cáo GRAMMS)."
+      "action": "PI ghim lại gate_params.G1.design (hoặc study_meta.design_code kèm design_code_nguon=\"PI\") bằng một trong rct/cohort/case_control/cross_sectional/diagnostic/sr_ma/prediction/qualitative có chủ ý, hoặc dùng agent chuyên trách cho thiết kế này (vd quasi-experimental → TREND, cải tiến chất lượng → SQUIRE 2.0, ca lâm sàng → CARE). Thiết kế HỖN HỢP định lượng–định tính: ghim mã của cấu phần định lượng và khai cấu phần định tính + kế hoạch tích hợp ở gate_params.G1.mixed_methods (kiểm bằng tools/hon_hop.py, báo cáo GRAMMS). Biến thể thiết kế ngoài 8 mã (stepped-wedge, N-of-1, tổng quan phạm vi/ô, phân tích gộp mạng lưới, chuỗi thời gian ngắt quãng, trước–sau, giả thực nghiệm, một nhánh, chuỗi ca, ngẫu nhiên Mendel): ghim MÃ CHUỖI của biến thể và khai gate_params.G1.bien_the_thiet_ke (sổ + kiểm: tools/bien_the_thiet_ke.py --danh-sach)."
     },
     {
       "id": "G1-AUTO-02d",
@@ -164,24 +164,24 @@
   ],
   "pending_actions": [],
   "artifact_manifest": {
-    "A1b": {
-      "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "db4615e07ab2b5a58bbb27562e0deb83cfea4d7ac3d76927f1c45fc04f8ea8dd"
-    },
     "A2": {
-      "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "4c103d664dbf0ffb5fe4db60cc826f79dd959d8180d1cfd011a348b0c1bf1e94"
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "7a283dd7b65f5d992f0d29ecb174056e08754552401ad3337b38071eefb5c4b1"
+    },
+    "A1b": {
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "c02cf8764a5a8eebf725a935883a99e84240e6629d83a82f4b2600d68cd02f39"
     },
     "A2b": {
-      "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "643ff508043b3baa9af7bd6e102889ea034961e62f24a27362fbbe5351cb76d8"
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "038f992ff6dc4fba526d9fd9a05286748cfed99d2314cdfa0cdadbd931618d39"
     },
     "A13": {
-      "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d"
     },
     "A13b": {
-      "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb"
     }
   },
@@ -222,24 +222,24 @@
   "scope_statement": "PASS_G1_CONFIRMED chỉ xác nhận thiết kế/reporting map và bộ artifact G1 theo bằng chứng đã ghi; không thay IRB, khóa SAP, dữ liệu thật hoặc thẩm định khoa học độc lập. Checklist báo cáo đánh giá tính đầy đủ của mô tả, không tự chứng minh chất lượng thiết kế hay thực hiện.",
   "artifact_manifest_luc_sinh": {
     "A2": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/a2-cosmin-20261122/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "4c103d664dbf0ffb5fe4db60cc826f79dd959d8180d1cfd011a348b0c1bf1e94"
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "7a283dd7b65f5d992f0d29ecb174056e08754552401ad3337b38071eefb5c4b1"
     },
     "A1b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/a2-cosmin-20261122/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "18c1b210f3aab8753b6d47edd679e6a2a8599d722696955d0176dfeaafc5c506"
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "c02cf8764a5a8eebf725a935883a99e84240e6629d83a82f4b2600d68cd02f39"
     },
     "A2b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/a2-cosmin-20261122/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "643ff508043b3baa9af7bd6e102889ea034961e62f24a27362fbbe5351cb76d8"
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "038f992ff6dc4fba526d9fd9a05286748cfed99d2314cdfa0cdadbd931618d39"
     },
     "A13": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/a2-cosmin-20261122/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d"
     },
     "A13b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/a2-cosmin-20261122/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "ded3d82b9b4d6c7d68bfa57f703efcf29488998be89529fb247c0426afeee4ef"
+      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb"
     }
   }
 }

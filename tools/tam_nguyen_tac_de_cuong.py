@@ -3149,7 +3149,10 @@ def tn_kq_12(ctx: NguCanh) -> Optional[KetQuaDo]:
 _PHAM_VI_CHUNG_RE = re.compile(r"(?:mọi|bất kỳ|các|mỗi) (?:sửa đổi|thay đổi)[^.\n]{0,80}(?:đề cương|kế hoạch phân tích|"
                                r"phân tích|dữ liệu)|ngoài (?:các |những )?(?:mục tiêu|phạm vi|mục đích)|"
                                r"mục đích (?:khác|mới)", re.IGNORECASE)
-_HDDD_RE = re.compile(r"Hội đồng [Đđ]ạo đức|\bHĐĐĐ\b|\bIRB\b", re.IGNORECASE)
+# Tên chính thức của hội đồng thẩm định đạo đức khác nhau theo đơn vị: BVQY175 là «Hội đồng Y đức» (irb_name trong
+# study_meta của cả hai đề tài thật) — không nhận tên này thì đề cương ghi đúng tên đơn vị lại bị đo ⚪
+# (K21 01/12/2026).
+_HDDD_RE = re.compile(r"Hội đồng (?:[Đđ]ạo|[Yy]) đức|\bHĐĐĐ\b|\bHĐYĐ\b|\bIRB\b", re.IGNORECASE)
 _CHAP_THUAN_RE = re.compile(r"chấp thuận|phê duyệt|thông qua", re.IGNORECASE)
 
 

@@ -135,6 +135,23 @@ def test_dd_10_cau_gan_dung_khong_du(tmp_path, dong):
     assert _k(T.tn_dd_10, tmp_path, md).trang_thai == T.CHUA_DO
 
 
+@pytest.mark.parametrize("ten_hoi_dong", ["Hội đồng Y đức Bệnh viện Quân y 175", "Hội đồng y đức", "Hội đồng Đạo đức"])
+def test_dd_10_nhan_ten_chinh_thuc_hoi_dong_y_duc(tmp_path, ten_hoi_dong):
+    # K21 01/12/2026: BVQY175 gọi hội đồng thẩm định đạo đức là «Hội đồng Y đức» (irb_name của C1a và BTM); đề cương
+    # ghi đúng tên đơn vị không được bị đo ⚪ «chưa cam kết».
+    dong = ("Dữ liệu chỉ được dùng cho các mục tiêu đã nêu trong đề cương; mọi sửa đổi đề cương hoặc kế hoạch "
+            f"phân tích chỉ thực hiện sau khi {ten_hoi_dong} chấp thuận.")
+    md = _them_vao(MD, "Hồi quy logistic; khoảng tin cậy 95%.", dong)
+    assert _k(T.tn_dd_10, tmp_path, md).trang_thai == T.XANH, ten_hoi_dong
+
+
+def test_dd_10_hoi_dong_khac_khong_thay_hoi_dong_dao_duc(tmp_path):
+    # «Hội đồng khoa học» chấp thuận không phải hội đồng đạo đức — vẫn ⚪.
+    dong = "Mọi sửa đổi đề cương chỉ thực hiện sau khi Hội đồng khoa học Bệnh viện chấp thuận."
+    md = _them_vao(MD, "Hồi quy logistic; khoảng tin cậy 95%.", dong)
+    assert _k(T.tn_dd_10, tmp_path, md).trang_thai == T.CHUA_DO
+
+
 def test_dd_10_tong_quan_khong_co_nguoi_tham_gia_la_khong_ap_dung(tmp_path):
     assert _k(T.tn_dd_10, tmp_path, meta=B._meta("systematic_review")).trang_thai == T.KAD
 
