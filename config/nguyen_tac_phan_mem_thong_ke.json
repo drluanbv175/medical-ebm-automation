@@ -1,0 +1,188 @@
+{
+ "schema": "nguyen_tac_phan_mem_thong_ke/v1",
+ "mo_ta": "Nguyên tắc chuẩn cho kết nối phần mềm thống kê (Python · R/RStudio · SPSS · PLS-SEM) ở cổng G6. Mỗi nguyên tắc gắn chốt test có thật — `python3 tools/nguyen_tac_van_de.py phan-mem kiem` ĐỎ khi chốt không tồn tại, ⚪ khi nguyên tắc chưa có chốt. Bác sĩ 01/12/2026 hỏi «kết nối Rstudio, Spss và Smartpls đã xây dựng nguyên tắc chuẩn và hoàn thiện chưa». Trạng thái: DỰ THẢO chờ bác sĩ duyệt (TQ-11).",
+ "trang_thai": "du_thao",
+ "nguyen_tac": [
+  {
+   "ma": "PM-01",
+   "ten": "Chỉ chạy trên dữ liệu ĐÃ KHOÁ và SAP ĐÃ KHOÁ",
+   "phan_mem": [
+    "python",
+    "r",
+    "spss"
+   ],
+   "nguyen_tac": "Mọi lượt phân tích (Python, R, SPSS, PLS-SEM) chỉ chạy khi G5 đã khoá dữ liệu và G4 đã khoá SAP; tệp dữ liệu đổi sau khoá (SHA khác) ⇒ chặn, không chạy trên bản chưa khoá.",
+   "can_cu": "ICH E9(R1); NGUYÊN TẮC TỔNG — chỉ sang bước sau khi bước trước đã đạt chuẩn",
+   "chot": [
+    "tests/test_chay_sap_g6_20261114.py::test_chay_tu_choi_chua_duyet_va_chua_khoa",
+    "tests/test_cau_noi_r_20261114.py::test_cu_phap_du_lieu_doi_sau_khoa_bi_chan",
+    "tests/test_cau_noi_spss_20261114.py::test_xuat_sav_du_lieu_doi_sau_khoa_bi_chan"
+   ]
+  },
+  {
+   "ma": "PM-02",
+   "ten": "Đặc tả phân tích khớp SAP đã khoá",
+   "phan_mem": [
+    "python",
+    "r",
+    "spss",
+    "pls_sem"
+   ],
+   "nguyen_tac": "Phép phân tích, biến, mô hình và tham số lấy từ SAP đã khoá; đặc tả lệch SAP hoặc lượt chạy khác họ mô hình của SAP ⇒ chặn. Không sửa SAP cho khớp công cụ.",
+   "can_cu": "ICH E9(R1) — SAP định trước; SPIRIT 2025 mục phân tích",
+   "chot": [
+    "tests/test_chay_sap_g6_20261114.py::test_dac_ta_sai_bi_bat",
+    "tests/test_g6_quality_gate_20260815.py::test_sapdrift_seed_bi_bat",
+    "tests/test_pls_sem_20261123.py::test_luot_chay_khac_ho_sap_pls_bi_chan"
+   ]
+  },
+  {
+   "ma": "PM-03",
+   "ten": "Kiểm chéo độc lập hai phần mềm",
+   "phan_mem": [
+    "python",
+    "r",
+    "pls_sem"
+   ],
+   "nguyen_tac": "Kết quả chính được tính lại bằng phần mềm thứ hai (Python ↔ R; seminr ↔ cSEM). Lệch ⇒ [CẦN THỐNG KÊ VIÊN], không dùng số, không nới dung sai; thiếu phần mềm thứ hai ⇒ chưa kiểm chéo, không phải khớp.",
+   "can_cu": "Nguyên tắc «kiểm chứng khách quan»; ALCOA+ (chính xác)",
+   "chot": [
+    "tests/test_kiem_cheo_g6_20261114.py::test_lech_loi_va_thieu_r",
+    "tests/test_pls_sem_r_20261123.py::test_r_seminr_khop_csem_tren_du_lieu_mo_phong"
+   ]
+  },
+  {
+   "ma": "PM-04",
+   "ten": "Tái lập được",
+   "phan_mem": [
+    "r",
+    "pls_sem"
+   ],
+   "nguyen_tac": "Script tự kiểm SHA của dữ liệu đã khoá trước khi chạy; mọi bước ngẫu nhiên (bootstrap, kiểm định chéo) mang hạt giống ghi trong SAP; hai lượt cùng đầu vào cho cùng số.",
+   "can_cu": "Tính tái lập (8 nguyên tắc đề cương); ICH E9(R1)",
+   "chot": [
+    "tests/test_cau_noi_r_20261114.py::test_script_r_tu_kiem_sha_khoa_ma_3",
+    "tests/test_pls_sem_csem_tai_lap_20261201.py::test_r_plspredict_csem_hai_luot_giong_het",
+    "tests/test_pls_sem_csem_tai_lap_20261201.py::test_moi_lan_lay_mau_lai_csem_mang_hat_giong"
+   ]
+  },
+  {
+   "ma": "PM-05",
+   "ten": "Không cột định danh trong cú pháp và tệp xuất",
+   "phan_mem": [
+    "r",
+    "spss"
+   ],
+   "nguyen_tac": "Cú pháp R/SPSS và tệp .sav/.rds xuất ra không chứa cột định danh trực tiếp; gặp cột định danh ⇒ chặn.",
+   "can_cu": "Tuyên bố Helsinki 2024 §24 (bảo mật); quy tắc KHÔNG PII của hệ",
+   "chot": [
+    "tests/test_cau_noi_r_20261114.py::test_cu_phap_cot_dinh_danh_bi_chan",
+    "tests/test_cau_noi_spss_20261114.py::test_cot_dinh_danh_bi_chan"
+   ]
+  },
+  {
+   "ma": "PM-06",
+   "ten": "Cùng một tập ca giữa các phần mềm",
+   "phan_mem": [
+    "python",
+    "r",
+    "spss"
+   ],
+   "nguyen_tac": "Bộ lọc ca (tiêu chuẩn chọn, xử lý thiếu) sinh từ MỘT biểu thức cho mọi phần mềm; số ca phân tích phải trùng nhau, nếu không thì so sánh vô nghĩa.",
+   "can_cu": "Tính hợp lệ của kiểm chéo; CONSORT/STROBE — báo cáo đúng số ca phân tích",
+   "chot": [
+    "tests/test_cau_noi_spss_20261114.py::test_cu_phap_cox_tho_loc_cung_tap_ca_voi_python",
+    "tests/test_cau_noi_r_20261114.py::test_script_cox_tho_tren_cung_tap_ca_voi_hieu_chinh",
+    "tests/test_chay_sap_g6_20261114.py::test_khoi_loc_spss_r_cung_bieu_thuc"
+   ]
+  },
+  {
+   "ma": "PM-07",
+   "ten": "«Không đo được» không bao giờ là «đạt»",
+   "phan_mem": [
+    "python",
+    "r",
+    "spss",
+    "pls_sem"
+   ],
+   "nguyen_tac": "Thiếu R, thiếu gói, thiếu SAP hay phần mềm không chạy ⇒ trạng thái KHÔNG ĐO ĐƯỢC/BLOCKED, không đoán, không báo xanh.",
+   "can_cu": "Luật vận hành cốt lõi §0.2 — đo đúng chỗ trước khi kết luận",
+   "chot": [
+    "tests/test_cau_noi_r_20261114.py::test_kiem_khong_co_r_la_khong_do_duoc",
+    "tests/test_g6_quality_gate_20260815.py::test_thieu_sap_thi_blocked_khong_doan"
+   ]
+  },
+  {
+   "ma": "PM-08",
+   "ten": "Chạy khô mặc định, không tự cài phần mềm",
+   "phan_mem": [
+    "r"
+   ],
+   "nguyen_tac": "Lệnh có tác dụng (cài gói, ghi kết quả) mặc định chạy khô; chỉ làm thật khi có cờ áp dụng rõ ràng.",
+   "can_cu": "Kiểm soát thay đổi (10 nguyên tắc giải quyết vấn đề, nguyên tắc 7)",
+   "chot": [
+    "tests/test_cau_noi_r_20261114.py::test_cai_goi_mac_dinh_chay_kho_khong_cai"
+   ]
+  },
+  {
+   "ma": "PM-09",
+   "ten": "PLS-SEM: mô hình và ngưỡng từ hợp đồng SAP, có nguồn",
+   "phan_mem": [
+    "pls_sem"
+   ],
+   "nguyen_tac": "Mô hình đo lường/cấu trúc, số lượt bootstrap, hạt giống và ngưỡng đánh giá đọc từ khối PLS-SEM của SAP §4; ngưỡng phải có nguồn kiểm rút bài; SAP thiếu ngưỡng ⇒ không phân loại; khối SAP hỏng ⇒ từ chối.",
+   "can_cu": "Hair và cộng sự 2021 (doi:10.1007/978-3-030-80519-7); ICH E9(R1)",
+   "chot": [
+    "tests/test_pls_sem_20261123.py::test_khong_phan_loai_khi_sap_thieu_nguong",
+    "tests/test_pls_sem_20261123.py::test_nguon_nguong_co_doi_va_kiem_rut_bai",
+    "tests/test_pls_sem_20261123.py::test_khoi_sap_hong_bi_tu_choi"
+   ]
+  },
+  {
+   "ma": "PM-10",
+   "ten": "Biến phái sinh phải được duyệt",
+   "phan_mem": [
+    "python",
+    "r",
+    "spss"
+   ],
+   "nguyen_tac": "Biến tính từ biến gốc chỉ dùng khi công thức đã được thống kê viên/PI duyệt và nằm trong tập phép toán cho phép; chưa duyệt hoặc ngoài tập ⇒ dừng.",
+   "can_cu": "Tính hợp lệ và tin cậy; ALCOA+ (truy nguyên)",
+   "chot": [
+    "tests/test_chay_sap_g6_20261114.py::test_loc_dung_bien_phai_sinh_chua_duyet_thi_dung",
+    "tests/test_bien_phai_sinh_20261114.py::test_cong_thuc_ngoai_tap_con_bi_tu_choi"
+   ]
+  },
+  {
+   "ma": "PM-11",
+   "ten": "Chạy trong ứng dụng RStudio / SPSS: đúng bộ cài, kết quả chỉ từ script chưa sửa tay",
+   "phan_mem": [
+    "rstudio",
+    "spss"
+   ],
+   "nguyen_tac": "Mở script trong đúng ứng dụng của bộ cài trên máy; chỉ nhận kết quả của lượt chạy script chưa bị sửa tay và mới hơn lúc mở; không có ứng dụng ⇒ không mở bản khác thay thế.",
+   "can_cu": "Tính tái lập; kiểm soát thay đổi",
+   "chot": [
+    "tests/test_chay_trong_ung_dung_20261115.py::test_rstudio_tu_choi_ket_qua_cu_va_script_sua_tay",
+    "tests/test_chay_trong_ung_dung_20261115.py::test_rstudio_khong_co_tren_mac_thi_khong_mo",
+    "tests/test_chay_trong_ung_dung_20261115.py::test_spss_cu_phap_doi_sau_khi_mo_thi_tu_choi",
+    "tests/test_chay_trong_ung_dung_20261115.py::test_spss_khong_co_ung_dung_cung_bo_cai_thi_khong_mo_ban_khac"
+   ]
+  },
+  {
+   "ma": "PM-12",
+   "ten": "SmartPLS: không nối, không khẳng định «ngang SmartPLS»",
+   "phan_mem": [
+    "pls_sem"
+   ],
+   "nguyen_tac": "Quyết định của bác sĩ 23/11/2026 («PLS-SEM tốt nhất, tương tự SPSS/R» — không có bản quyền SmartPLS; SmartPLS 4 không có CLI/API công khai): PLS-SEM chạy bằng R seminr, kiểm chéo bằng cSEM; mốc chuẩn là tái lập số in trong sách Hair 2021 (tính bằng SEMinR, CC BY 4.0). Hệ chỉ khẳng định «tái lập đúng số in trong sách», KHÔNG khẳng định «ngang SmartPLS».",
+   "can_cu": "Quyết định bác sĩ 23/11/2026; Hair và cộng sự 2021 (doi:10.1007/978-3-030-80519-7)",
+   "quyet_dinh_bac_si": "2026-11-23",
+   "chot": [
+    "tests/test_pls_sem_20261123.py::test_moc_chuan_ghi_dung_phan_mem_cua_so_in",
+    "tests/test_pls_sem_moc_chuan_hair_20261201.py::test_khong_noi_nao_khang_dinh_ngang_smartpls",
+    "tests/test_pls_sem_moc_chuan_hair_20261201.py::test_tai_lap_so_in_sach_hair_khi_co_r"
+   ]
+  }
+ ]
+}

@@ -10,8 +10,11 @@ Q10 2008 §3.2.2; ISO 9001:2015 §10.2).
 
 VÒNG ĐỜI (mỗi bước chỉ mở khi bước trước đạt — đúng «nguyên tắc tổng»):
   MO                     vấn đề + căn cứ kiểm được + phạm vi + mức độ                  (nguyên tắc 1 bằng chứng, 3)
+                           + CAPA đề tài: `loai_van_de` thuộc danh mục VD-xx (01/12/2026,
+                           `nguyen_tac_van_de.py`); loại an toàn ⇒ hiệu chỉnh tức thì NGAY  (2)
   DA_PHAN_TICH           + nguyên nhân gốc (5 tại sao ≥ 3 tầng / xương cá) + đánh giá ảnh hưởng
                            (người tham gia · dữ liệu · kết quả · khâu phải mở lại)       (2 quyền lợi trước, 4)
+                           khâu mở lại không gồm khâu gốc của loại ⇒ phải có ly_do_khac_khau_goc
   DANG_KHAC_PHUC         + khắc phục tại NGUỒN (khâu cổng) + phòng tái diễn             (5)
   CHO_DANH_GIA_HIEU_LUC  mọi khắc phục xong có bằng chứng; ≥ 1 phòng tái diễn là CHỐT MÁY (hoặc lý do vì sao
                            không thể) — xong cả                                          (5, 7 kiểm soát thay đổi)
@@ -52,6 +55,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import nguyen_tac_van_de as NVD  # noqa: E402
 import qms_chung as Q  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
@@ -68,7 +72,7 @@ PHUONG_PHAP = ("5_tai_sao", "xuong_ca", "khac")
 LOAI_PHONG_NGUA = ("chot_may", "quy_trinh", "day_agent")
 TOI_THIEU_TAI_SAO = 3
 TRUONG_SUA_DUOC = ("van_de", "anh_huong", "hieu_chinh_tuc_thi", "nguyen_nhan_goc", "khac_phuc", "phong_ngua",
-                   "bai_hoc", "han_xu_ly", "muc_do", "pham_vi")
+                   "bai_hoc", "han_xu_ly", "muc_do", "pham_vi", "loai_van_de", "ly_do_khac_khau_goc")
 _MA_RE = re.compile(r"^CAPA-\d{8}-\d{2}$")
 CAU_XAC_NHAN_PI = "TOI LA PI VA XAC NHAN {ma}"
 
@@ -161,6 +165,22 @@ def _kiem_pham_vi(pv: Any) -> List[str]:
     return loi
 
 
+def _loai_van_de(capa: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+    """CAPA ĐỀ TÀI phải mang `loai_van_de` thuộc danh mục `config/loai_van_de_nghien_cuu.json` (01/12/2026 — bác sĩ:
+    «nguyên tắc chuẩn mực cho ... từng vấn đề»). Danh mục hỏng ⇒ không mở được (fail-closed), không đoán loại."""
+    if (capa.get("pham_vi") or {}).get("loai") != "de_tai":
+        return None, []
+    ma = capa.get("loai_van_de")
+    try:
+        loai = NVD.tra_loai(ma)
+    except NVD.KhongDocDuoc as e:
+        return None, [f"không đọc được danh mục loại vấn đề — không phân loại được CAPA: {e}"]
+    if loai is None:
+        return None, [f"loai_van_de ∈ danh mục VD-xx (đang {ma!r}) — gợi ý: python3 tools/nguyen_tac_van_de.py "
+                      "van-de tra \"<mô tả>\"; khung nhập: van-de mau-capa <VD-xx> --study <mã>"]
+    return loai, []
+
+
 def thieu_de_dat(capa: Dict[str, Any], dich: str) -> List[str]:
     """Những gì CÒN THIẾU để bản ghi được ở trạng thái `dich` (điều kiện CỘNG DỒN theo vòng đời)."""
     if dich == "HUY":
@@ -180,6 +200,12 @@ def thieu_de_dat(capa: Dict[str, Any], dich: str) -> List[str]:
     ng = capa.get("nguon_phat_hien") or {}
     if ng.get("loai") not in NGUON or not Q.co_noi_dung(ng.get("tham_chieu")):
         thieu.append(f"nguon_phat_hien {{loai ∈ {NGUON}, tham_chieu}}")
+    loai, loi_loai = _loai_van_de(capa)
+    thieu += loi_loai
+    if loai is not None and loai.get("uu_tien_an_toan") and not Q.co_noi_dung(capa.get("hieu_chinh_tuc_thi")):
+        # nguyên tắc 2 — quyền lợi người tham gia lên hàng đầu: khoanh vùng NGAY khi mở, phân tích sau
+        thieu.append(f"{loai['ma']} ({loai.get('ten')}) là vấn đề an toàn người tham gia — hieu_chinh_tuc_thi phải "
+                     "có NGAY khi mở CAPA (khoanh vùng trước, phân tích nguyên nhân sau)")
     if muc >= THU_TU["DA_PHAN_TICH"]:
         # nguyên nhân gốc (4) + ảnh hưởng, quyền lợi người tham gia trước (2)
         nn = capa.get("nguyen_nhan_goc") or {}
@@ -201,6 +227,12 @@ def thieu_de_dat(capa: Dict[str, Any], dich: str) -> List[str]:
             thieu.append("anh_huong.khau_phai_mo_lai (danh sách cổng, có thể rỗng)")
         elif any(g not in Q.CONG for g in ah["khau_phai_mo_lai"]):
             thieu.append("anh_huong.khau_phai_mo_lai có mã cổng lạ")
+        elif loai is not None:
+            goc_loai = [g for g in loai.get("khau_goc") or [] if g in Q.CONG]
+            if goc_loai and not set(goc_loai) & set(ah["khau_phai_mo_lai"]) and not Q.co_noi_dung(
+                    capa.get("ly_do_khac_khau_goc")):
+                thieu.append(f"khâu phải mở lại {ah['khau_phai_mo_lai']} không gồm khâu gốc {goc_loai} của "
+                             f"{loai['ma']} — sửa đúng khâu gốc, hoặc ghi ly_do_khac_khau_goc (căn cứ nguyên nhân gốc)")
         if not Q.co_noi_dung(capa.get("hieu_chinh_tuc_thi")):
             thieu.append("hieu_chinh_tuc_thi (đã khoanh vùng/ngăn lan thế nào — «chưa cần» kèm lý do cũng được)")
     if muc >= THU_TU["DANG_KHAC_PHUC"]:
@@ -281,6 +313,7 @@ def mo(qms_dir: Path, nhap: Dict[str, Any], tac_nhan: Dict[str, str], *, luc: Op
             (date.fromisoformat(ngay) + timedelta(days=HAN_MAC_DINH[muc_do])).isoformat()
             if muc_do in HAN_MAC_DINH else None),
         "nguon_phat_hien": nhap.get("nguon_phat_hien"), "pham_vi": copy.deepcopy(nhap.get("pham_vi")),
+        "loai_van_de": nhap.get("loai_van_de"), "ly_do_khac_khau_goc": nhap.get("ly_do_khac_khau_goc"),
         "muc_do": muc_do, "van_de": nhap.get("van_de"), "anh_huong": nhap.get("anh_huong") or {},
         "hieu_chinh_tuc_thi": nhap.get("hieu_chinh_tuc_thi"), "nguyen_nhan_goc": nhap.get("nguyen_nhan_goc") or {},
         "khac_phuc": nhap.get("khac_phuc") or [], "phong_ngua": nhap.get("phong_ngua") or [],

@@ -51,7 +51,8 @@ def qd(repo):
 
 
 def _nhap_capa(**sua):
-    nhap = {"muc_do": "chinh", "nguon_phat_hien": {"loai": "chot_may", "tham_chieu": "G4-AUTO-13"},
+    nhap = {"muc_do": "chinh", "loai_van_de": "VD-07",  # sai lệch đề cương/thay đổi sau khoá (danh mục 01/12)
+            "nguon_phat_hien": {"loai": "chot_may", "tham_chieu": "G4-AUTO-13"},
             "pham_vi": {"loai": "de_tai", "study": ST, "cong": ["G0"], "nguyen_tac": ["NTC-G4-1"], "rui_ro": []},
             "van_de": {"mo_ta": "SAP đổi sau khi soạn đặc tả G6",
                        "can_cu": [{"loai": "tieu_chi", "gia_tri": "G4-AUTO-13"}]}}
