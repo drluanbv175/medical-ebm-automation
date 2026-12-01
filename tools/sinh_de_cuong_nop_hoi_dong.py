@@ -2709,6 +2709,7 @@ def chuong_ke_hoach(n: Nguon) -> List[str]:
     dong += _dong_khai(n, "Sự tham gia của người bệnh và công chúng",
                        n.s("design_specific", "ppi_plan") or _khai(n, "ppi_plan"), n.thiet_ke in ("rct", "prediction"))
     dong += _dong_khai(n, "Sửa đổi đề cương", _khai(n, "protocol_amendment_plan"), n.thiet_ke in ("rct", "sr_ma"))
+    dong += cam_ket_pham_vi_duyet(n, dong)
     dong.append(chia_se_tai_lieu(n))
     # 01/12/2026 (TN-TL-07): nơi lưu mã phân tích = đúng quy trình cổng G6 (kịch bản đối chiếu với SAP đã khoá) và G10
     # (kịch bản nằm trong bản kê gói phát hành); điều kiện chia sẻ mã là khai báo của chủ nhiệm, máy không tự hứa
@@ -2731,6 +2732,23 @@ CAM_KET_CONG_BO = ("Công bố kết quả: mọi kết cục đã định trư�
 CAM_KET_CONG_BO_DINH_TINH = ("Công bố kết quả: mọi phát hiện được báo cáo đầy đủ, bất kể kết quả có phù hợp"
                              " với giả định ban đầu hay không, kể cả các chủ đề trái chiều; mọi thay đổi so"
                              " với đề cương được nêu rõ và giải thích (Tuyên bố Helsinki 2024, đoạn 36).")
+
+
+CAM_KET_PHAM_VI_DUYET = ("Phạm vi sử dụng dữ liệu: dữ liệu chỉ được dùng cho các mục tiêu đã nêu trong đề cương; mọi"
+                         " sửa đổi đề cương hoặc kế hoạch phân tích và mọi phân tích ngoài các mục tiêu này chỉ thực"
+                         " hiện sau khi Hội đồng Đạo đức chấp thuận.")
+
+
+def cam_ket_pham_vi_duyet(n: Nguon, da_co: Sequence[str]) -> List[str]:
+    """01/12/2026 (K20 TN-DD-10, đợt 2c): dòng cam kết dùng dữ liệu trong phạm vi Hội đồng Đạo đức chấp thuận cho mục
+    6.5 (Helsinki 2024 §23; CIOMS 2016 HD 12) — rỗng khi không có người tham gia hoặc nguồn đã cam kết đúng luật đo."""
+    if n.thiet_ke == "sr_ma":
+        return []
+    from tam_nguyen_tac_de_cuong import _cam_ket_pham_vi_duyet  # noqa: PLC0415 — một luật đo duy nhất (K20)
+
+    if _cam_ket_pham_vi_duyet("\n".join(da_co)):
+        return []
+    return [f"- {CAM_KET_PHAM_VI_DUYET}"]
 
 
 def cam_ket_cong_bo_moi_ket_qua(n: Nguon, da_co: Sequence[str]) -> List[str]:
@@ -2903,8 +2921,34 @@ def dung_de_cuong(n: Nguon) -> str:
     # RECORD 19.1 cần TOÀN văn (phụ lục, phiếu) để biết đề tài có dùng dữ liệu thường quy không — cùng phép đo của K17
     van = van.replace(DAU_THUONG_QUY, "\n".join(he_qua_thuong_quy(n, van)))
     van = van.replace(DAU_DOI_CHIEU_MA, "\n".join(kiem_dinh_ma(n, van)))
-    van = van.replace(DAU_CHON_THUONG_QUY, "\n".join(chon_quan_the_thuong_quy(n, van)))
+    chon = chon_quan_the_thuong_quy(n, van)
+    van = van.replace(DAU_CHON_THUONG_QUY, "\n".join(chon + dem_khong_tham_gia(n, van + "\n" + "\n".join(chon))))
     return don_cuoi(van)
+
+
+def dem_khong_tham_gia(n: "Nguon", van: str) -> List[str]:
+    """01/12/2026 (K20 TN-DD-09, đợt 2c): người từ chối hoặc người/hồ sơ bị loại không cho dữ liệu vào nghiên cứu —
+    thông tin về họ (sơ đồ chọn theo STROBE 2007 mục 13 / RECORD 2015 mục 13.1; đánh giá sai lệch chọn) chỉ là số đếm
+    theo lý do, không định danh. Đề tài nguồn đã viết câu đạt ĐÚNG luật đo của K20 (đo trên toàn văn) thì không chép
+    trùng. Tổng quan hệ thống không có người tham gia ⇒ rỗng."""
+    if n.thiet_ke == "sr_ma":
+        return []
+    from tam_nguyen_tac_de_cuong import (  # noqa: PLC0415 — một luật đo duy nhất (K20)
+        _KHONG_DINH_DANH_RE,
+        _KHONG_THAM_GIA_RE,
+        _THU_NGUOI_TU_CHOI_RE,
+        _TONG_HOP_RE,
+        _cau,
+    )
+
+    for c in _cau(van):
+        if (_THU_NGUOI_TU_CHOI_RE.search(c) or _KHONG_THAM_GIA_RE.search(c)) and (
+                _KHONG_DINH_DANH_RE.search(c) or (_KHONG_THAM_GIA_RE.search(c) and _TONG_HOP_RE.search(c))):
+            return []
+    doi = "hồ sơ" if du_lieu_thuong_quy(n, van) else "người"
+    tu_choi = "" if doi == "hồ sơ" else " từ chối hoặc"
+    return [f"- Sơ đồ chọn ghi số {doi} ở từng bước và số {doi}{tu_choi} không đủ tiêu chuẩn theo từng lý do, chỉ ở "
+            "dạng số liệu tổng hợp, không định danh.", ""]
 
 
 def don_cuoi(van: str) -> str:

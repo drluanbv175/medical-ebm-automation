@@ -641,6 +641,8 @@ Kế hoạch phân tích được tóm tắt dưới đây và trình bày chi t
 
 **Câu hỏi mở.** Hai người mã hóa độc lập, không thuộc Khoa C1a, đọc toàn bộ ý kiến, xây dựng bộ mã chủ đề theo hướng quy nạp, mã hóa độc lập rồi thống nhất; bất đồng do người thứ ba phân xử. Kết quả trình bày bằng tần suất chủ đề kèm trích dẫn minh họa đã loại bỏ chi tiết có thể nhận diện người trả lời.
 
+**Phạm vi phân tích.** Dữ liệu chỉ được dùng cho các mục tiêu đã nêu trong đề cương; mọi sửa đổi đề cương hoặc kế hoạch phân tích và mọi phân tích ngoài các mục tiêu này chỉ thực hiện sau khi Hội đồng Đạo đức chấp thuận.
+
 ## 2.7. Đạo đức trong nghiên cứu
 
 Nghiên cứu tuân thủ Tuyên ngôn Helsinki của Hiệp hội Y khoa Thế giới (bản sửa đổi năm 2024), Hướng dẫn đạo đức quốc tế cho nghiên cứu liên quan đến sức khỏe có sự tham gia của con người của CIOMS (2016), Thông tư số 43/2024/TT-BYT về Hội đồng đạo đức trong nghiên cứu y sinh học, Luật Khám bệnh, chữa bệnh số 15/2023/QH15, Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định số 356/2025/NĐ-CP.
