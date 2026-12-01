@@ -156,3 +156,44 @@ def test_dd_09_chi_do_khi_thu_dinh_danh_tuong_minh(tmp_path, cau, mong):
     assert md != K.MD
     k = T.tn_dd_09(K._ctx(tmp_path, md))
     assert k.trang_thai == mong, k.chi_tiet
+
+
+# ───────────────────────────── ca thật CI #463 lượt 2 — kịch bản lao tiềm ẩn (cross_sectional_doi_chung)
+_KN_LAO = "Nhiễm lao tiềm ẩn (QuantiFERON-TB Gold Plus dương tính)"
+_CH_GOC = "Tỷ lệ hài lòng chung của người bệnh ngoại trú là bao nhiêu?"
+
+
+@pytest.mark.parametrize("cau_hoi, mong", [
+    # câu hỏi gọi kết cục bằng chính định nghĩa vận hành trong ngoặc của ma trận ⇒ ĐÃ nêu kết cục
+    ("Tỷ lệ người tiếp xúc gần có QuantiFERON-TB Gold Plus dương tính là bao nhiêu?", T.XANH),
+    # kết cục KHÁC kết cục đã khoá ⇒ vẫn đỏ (căn cứ (b))
+    ("Tỷ lệ người tiếp xúc gần có ho kéo dài trên hai tuần là bao nhiêu?", T.DO),
+    # chỉ trùng MỘT PHẦN bí danh ⇒ không được coi là đã nêu (bí danh đòi đủ mọi từ)
+    ("Tỷ lệ người tiếp xúc gần có xét nghiệm Gold dương tính là bao nhiêu?", T.DO),
+])
+def test_hl_02_bi_danh_trong_ngoac_la_ten_ket_cuc(tmp_path, cau_hoi, mong):
+    mt = [dict(H._KHUNG_MT[0], khai_niem=_KN_LAO), H._KHUNG_MT[1]]
+    k = T.tn_hl_02(H._ctx(tmp_path, H._MD.replace(_CH_GOC, cau_hoi), ma_tran=mt))
+    assert k.trang_thai == mong, k.chi_tiet
+
+
+def test_hl_02_ghi_chu_trong_ngoac_khong_thanh_xanh_gia(tmp_path):
+    mt = [dict(H._KHUNG_MT[0], khai_niem="Thời gian đến gãy xương đầu tiên (kiểm duyệt khi tử vong/mất dấu)"),
+          H._KHUNG_MT[1]]
+    md = H._MD.replace(_CH_GOC, "Ở người từ 60 tuổi, dùng PPI có làm tăng tử vong khi mất dấu theo dõi không?")
+    assert T.tn_hl_02(H._ctx(tmp_path, md, ma_tran=mt)).trang_thai == T.DO
+
+
+@pytest.mark.parametrize("outcome, mong", [
+    ("Tỷ lệ người tiếp xúc có kết quả QuantiFERON-TB Gold Plus dương tính", T.XANH),
+    ("Tỷ lệ người tiếp xúc có ho kéo dài", T.DO),
+])
+def test_hl_12_bi_danh_trong_ngoac_la_ten_ket_cuc(tmp_path, outcome, mong):
+    mt = [dict(H._KHUNG_MT[0], khai_niem=_KN_LAO), H._KHUNG_MT[1]]
+    k = T.tn_hl_12(H._ctx(tmp_path, ma_tran=mt, muc19={"outcome": outcome, "measure": "theo quy trình nhà sản xuất"}))
+    assert k.trang_thai == mong, k.chi_tiet
+
+
+def test_bi_danh_chi_nhan_ngoac_tu_hai_tu_dac_trung():
+    assert T._bi_danh_kc("Tỷ lệ hài lòng chung (hl_chung)") == []  # mã biến một từ ⇒ không phải bí danh
+    assert T._bi_danh_kc(_KN_LAO) and all(len(t) >= 2 for t in T._bi_danh_kc(_KN_LAO))

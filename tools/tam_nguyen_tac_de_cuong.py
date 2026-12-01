@@ -2034,6 +2034,29 @@ def _tu_kc(khai_niem: str) -> set:
     return set(MT._tu(re.sub(r"\([^)]*\)", " ", khai_niem))) - _TU_CHUNG_KC
 
 
+def _bi_danh_kc(khai_niem: str) -> List[set]:
+    """Bí danh trong NGOẶC của khái niệm kết cục — thường là định nghĩa vận hành:
+    «Nhiễm lao tiềm ẩn (QuantiFERON-TB Gold Plus dương tính)». `_tu_kc` bỏ ngoặc để đơn vị/ghi chú không pha loãng
+    tên; nhưng văn bản gọi kết cục bằng chính định nghĩa vận hành là ĐÃ nêu kết cục (CI #463, kịch bản lao tiềm ẩn:
+    HL-02/HL-12 đỏ giả). Chỉ nhận bí danh ≥ 2 từ đặc trưng và đòi văn bản chứa ĐỦ mọi từ — chặt hơn ngưỡng 50 % của
+    tên chính, để ghi chú trong ngoặc («kiểm duyệt khi tử vong/mất dấu») không thành xanh giả."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    ra: List[set] = []
+    for nd in re.findall(r"\(([^)]*)\)", khai_niem or ""):
+        t = set(MT._tu(nd)) - _TU_CHUNG_KC
+        if len(t) >= 2:
+            ra.append(t)
+    return ra
+
+
+def _neu_bi_danh(van: str, khai_niem: str) -> bool:
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    tv = set(MT._tu(van))
+    return any(t <= tv for t in _bi_danh_kc(khai_niem))
+
+
 def _neu_khai_niem(van: str, khai_niem: str) -> bool:
     """Văn bản có nêu khái niệm kết cục không: ≥ 50 % từ đặc trưng của cả tên, HOẶC đủ từ CỐT LÕI sau khi gỡ khung
     đo/cửa sổ/phạm vi («thời gian đến», «đầu tiên», «trong thời gian theo dõi»…). Ca thật (CI #463, kịch bản sống còn):
@@ -2044,6 +2067,8 @@ def _neu_khai_niem(van: str, khai_niem: str) -> bool:
 
     t = _tu_kc(khai_niem)
     if t and len(t & set(MT._tu(van))) / len(t) >= 0.5:
+        return True
+    if _neu_bi_danh(van, khai_niem):
         return True
     return G7Q._co_nhac(van, khai_niem)
 
@@ -2093,8 +2118,9 @@ def _kc_co_nguon(ctx: NguCanh, ma: str, ten: str, p: str, ly: str, *, can_do_luo
     if not tu:
         return _kq(ma, ten, p, nt, CHUA_DO, ly, ["ma trận chưa khai khái niệm kết cục chính"])
     nguong = min(2, len(tu))
+    bi_danh = [t for r in kc for t in _bi_danh_kc(str(r.get("khai_niem") or ""))]
     dat = [c for c in _cau(van) if KDN._TRICH_DAN_RE.search(c) and (not can_do_luong or _DO_LUONG_RE.search(c))
-           and len(set(MT._tu(c)) & tu) >= nguong]
+           and (len(set(MT._tu(c)) & tu) >= nguong or any(t <= set(MT._tu(c)) for t in bi_danh))]
     if dat:
         return _kq(ma, ten, p, nt, XANH, ly, [f"{len(dat)} mệnh đề có nguồn, ví dụ: «{dat[0][:110]}»"])
     viec = "nêu cách đo/định nghĩa khái niệm kết cục chính" if can_do_luong else "nói về khái niệm kết cục chính"
@@ -2390,7 +2416,8 @@ def tn_hl_12(ctx: NguCanh) -> Optional[KetQuaDo]:
     # biến nội bộ (diem_tt) — khớp khái niệm theo cùng từ đặc trưng HL-04/05, thiếu tối đa một từ khi có ≥ 3 từ
     tu = set().union(*(_tu_kc(str(r.get("khai_niem") or "")) for r in kc)) if kc else set()
     can_tu = len(tu) if len(tu) <= 2 else len(tu) - 1
-    khop_kn = bool(tu) and len(set(MT._tu(ten_dk)) & tu) >= can_tu
+    khop_kn = (bool(tu) and len(set(MT._tu(ten_dk)) & tu) >= can_tu) or any(
+        _neu_bi_danh(ten_dk, str(r.get("khai_niem") or "")) for r in kc)
     ten_bien = set()
     for r in kc:
         b = str(r.get("bien") or "").strip()
