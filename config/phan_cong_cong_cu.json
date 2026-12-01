@@ -1471,6 +1471,20 @@
     "nt:trung_thuc": "băm chữ ký ổn định giữa Mac và Windows, không vỡ niêm phong giả"
    }
   },
+  "cap_trich_dan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "kiem-chung-trich-dan",
+   "cong": ["G7", "G10"],
+   "nhiem_vu": ["G10-T2"],
+   "viec": "phần thuần (không API) của kiểm nội dung trích dẫn A12: tách cặp câu khẳng định × tài liệu [n], đọc sổ kiểm — chuỗi cổng (K20, TN-KQ-10) đọc qua mô-đun này nên cổng không phụ thuộc thư viện API",
+   "nguoi_dung_phu": ["viet-ban-thao"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_cap_trich_dan_tach_khoi_api_20261201.py", "tests/test_kiem_noi_dung_agent_20261122.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "cặp câu–tài liệu tách tất định, một nguồn sự thật cho cả kiểm API lẫn ma trận 8 nguyên tắc",
+    "nt:trung_thuc": "sổ kiểm gắn băm đoạn — sửa đoạn thì phán quyết cũ không còn được tính"
+   }
+  },
   "kiem_noi_dung_trich_dan.py": {
    "pham_vi": "nghien_cuu",
    "chu": "kiem-chung-trich-dan",
