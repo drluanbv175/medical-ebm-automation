@@ -276,8 +276,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 01/12/2026: thiet-ke-nghien-cuu — «suy từ bản ký» phải có sổ cái chứng minh, worktree dùng --goc-so-cai
 # (drluanbv175/EBM-drluanbv175#544); gộp với biến thể thiết kế (#457) — sinh lại manifest.
 # 01/12/2026: chép 4 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 01/12/2026: chép 3 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "20e79f3685c02ed54948b3fa55904e34bb4489870ddc137a8b11c36c597e42ff"
+    "9d84aa49addd64fcf1e79757c52e37f055df2ed56b5121fbb3fca9f5c2d4be63"
 )
 
 MINIMUM_AGENT_COUNT = 64
