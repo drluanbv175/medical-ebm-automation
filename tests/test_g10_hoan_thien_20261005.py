@@ -622,6 +622,33 @@ def test_g10_skill_standards_khong_tin_g10_quality_status_luu_tay(study):
     assert tin_hieu["release_locked"] is False
 
 
+def _tieu_chi_chan(bao_cao) -> list[str]:
+    """Mọi tiêu chí BLOCK (id + bằng chứng) trong một báo cáo cổng — duyệt đệ quy vì mỗi bộ chấm đặt danh sách tiêu chí
+    dưới khoá khác nhau (automatic_criteria, criteria, automatic…)."""
+    ra: list[str] = []
+    if isinstance(bao_cao, dict):
+        if str(bao_cao.get("status")) == "BLOCK" and bao_cao.get("id"):
+            ra.append(f"{bao_cao['id']}: {str(bao_cao.get('evidence'))[:400]}")
+        for v in bao_cao.values():
+            ra.extend(_tieu_chi_chan(v))
+    elif isinstance(bao_cao, list):
+        for v in bao_cao:
+            ra.extend(_tieu_chi_chan(v))
+    return ra
+
+
+def _ly_do_chan(study: str, out: Path, goc: Path, gate: str) -> str:
+    """01/12/2026 (CI Windows #452 đỏ duy nhất ở test dưới, Mac/Linux xanh): thông điệp assert chỉ ghi «G7» thì không
+    biết tiêu chí nào chặn trên nền tảng không tái hiện được tại chỗ ⇒ in tiêu chí BLOCK của cổng và MỌI cổng trước."""
+    dong = []
+    for i in range(0, int(gate[1:]) + 1):
+        s = CS.trang_thai_song(f"G{i}", study, out, repo_root=goc)
+        chan = _tieu_chi_chan(s.get("bao_cao"))
+        if chan or s.get("muc") != "PASS":
+            dong.append(f"G{i}={s.get('status')} ({s.get('ly_do')}): " + " | ".join(chan))
+    return " ;; ".join(dong) or "không cổng nào có tiêu chí BLOCK"
+
+
 # ── CHUNG-H đầu–cuối RCT (06/10/2026): lộ khi chạy chuỗi THẬT RCT tới G10 ──────────────────────────────────────────
 
 def test_chung_h_de_cuong_g10_khong_lam_tut_cong_truoc_da_khoa(tmp_path, monkeypatch):
@@ -635,7 +662,8 @@ def test_chung_h_de_cuong_g10_khong_lam_tut_cong_truoc_da_khoa(tmp_path, monkeyp
     CS.xoa_dem()
     for gate, khoa in (("G7", "PASS_G7_CONFIRMED"), ("G8", "PASS_G8_REVIEW_RECORDED"),
                        ("G9", "PASS_G9_PUBLICATION_INTEGRITY_LOCKED")):
-        assert CS.trang_thai_song(gate, study, out, repo_root=goc)["status"] == khoa, gate
+        song = CS.trang_thai_song(gate, study, out, repo_root=goc)
+        assert song["status"] == khoa, f"{gate}={song['status']} — {_ly_do_chan(study, out, goc, gate)}"
     a05 = _ck(_cham10(study, out, goc), "G10-AUTO-05")
     assert a05["status"] == "REVIEW" and "99999999" in a05["evidence"], a05
     # Lắp lại: danh mục tài liệu tham khảo KHÔNG phụ thuộc đề cương CŨ trên đĩa (PMID lạ ở bản cũ không biến Vancouver
