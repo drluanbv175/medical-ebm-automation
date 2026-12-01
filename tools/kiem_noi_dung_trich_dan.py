@@ -60,6 +60,15 @@ _MUC_TIN_CAY_TRUOC = re.compile(
     r"(?:KTC|CI|CrI|khoảng tin cậy|khoảng tín nhiệm|giới hạn đồng thuận|confidence interval|limits? of agreement)\s*$",
     re.I)
 _MUC_TIN_CAY_SAU = re.compile(r"^\s*(?:KTC|CI|CrI|khoảng tin cậy|confidence)", re.I)
+# 01/12/2026 (phân xử A12 BTM, 4 cặp C019/C085/C088/C089): «eGFR < 60 mL/phút/1,73 m²» — 1,73 m² là diện tích da chuẩn
+# trong ĐƠN VỊ eGFR, không phải số liệu quy cho tài liệu; abstract thường viết «ml/min/1.73m2» hoặc bỏ đơn vị ⇒ cờ
+# «so_khong_thay:1.73» giả.
+_DIEN_TICH_DA_CHUAN_SAU = re.compile(r"^\s*m\s*(?:²|2|\^2)(?![\d])")
+# 01/12/2026 (phân xử A12 C1a, C105 [16]): «nếu vi phạm (kiểm định Brant có p < 0,05)» — NGƯỠNG ý nghĩa đề cương đặt,
+# không phải kết quả của tài liệu ⇒ cờ «so_khong_thay:0.05» giả. Chỉ bỏ đúng ba ngưỡng quy ước đứng sau «p <», «p ≤»,
+# «α =»; «p = 0,03» hay «p < 0,02» vẫn là số liệu phải đối chiếu.
+_NGUONG_P_TRUOC = re.compile(r"(?:(?<![\w])p\s*(?:<|≤|<=)|(?:α|alpha)\s*(?:=|<|≤))\s*$", re.I)
+NGUONG_P_QUY_UOC = ("0.05", "0.01", "0.001")
 #: số đếm viết bằng chữ trong abstract tiếng Anh («Sixty percent…» — phân xử BTM mục 3)
 SO_BANG_CHU = {"10": "ten", "20": "twenty", "25": "twenty-five", "30": "thirty", "40": "forty", "50": "fifty",
                "60": "sixty", "70": "seventy", "75": "seventy-five", "80": "eighty", "90": "ninety",
@@ -345,7 +354,12 @@ def so_lieu(doan: str) -> List[str]:
         if m.group(1) in ("90", "95", "99") and (_MUC_TIN_CAY_TRUOC.search(sach[max(0, m.start() - 40):m.start()])
                                                   or _MUC_TIN_CAY_SAU.match(sach[m.end():m.end() + 25])):
             continue
-        ra.append((m.group(1) or m.group(2)).replace(",", "."))
+        so = (m.group(1) or m.group(2)).replace(",", ".")
+        if m.group(2) and so == "1.73" and _DIEN_TICH_DA_CHUAN_SAU.match(sach[m.end():m.end() + 8]):
+            continue
+        if m.group(2) and so in NGUONG_P_QUY_UOC and _NGUONG_P_TRUOC.search(sach[max(0, m.start() - 12):m.start()]):
+            continue
+        ra.append(so)
     return list(dict.fromkeys(ra))
 
 
