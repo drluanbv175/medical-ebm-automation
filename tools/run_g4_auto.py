@@ -25,6 +25,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(TOOLS))
 
+import bien_the_thiet_ke as BT  # noqa: E402  (biến thể thiết kế ngoài 8 mã — §18, 01/12/2026)
 import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import cong_song as CS  # noqa: E402  (chấm sống G3 trước khi sinh SAP — G4-04)
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
@@ -1026,6 +1027,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         *(sap_sections_13_to_15 if design_code == "rct" else []),
         *muc_kinh_te(kinh_te),
         *muc_hon_hop(hon_hop),
+        *BT.muc_sap(hon_hop),  # §18 — [] khi G1 không khai bien_the_thiet_ke (hon_hop = study_meta đầy đủ)
         "",
         "---",
         "",

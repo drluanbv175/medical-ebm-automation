@@ -37,6 +37,10 @@ def test_phu_du_moi_tieu_chi_va_du_11_cong(d):
     assert (da["NTC-G2-6"], da["NTC-G5-6"], da["NTC-G6-5"], da["NTC-G7-6"]) == (
         ["G2-AUTO-12"], ["G5-AUTO-14"], ["G6-AUTO-12"], ["G7-AUTO-10"])
     assert d["duyet_anh_xa"][0]["loi_bac_si"] == "Duyệt nguyên văn (Recommended)"
+    # 01/12/2026: bác sĩ duyệt ánh xạ chốt của lớp biến thể thiết kế (tiêu chí có điều kiện).
+    assert "G1-AUTO-02f" in da["NTC-G1-4"] and "G4-AUTO-16" in da["NTC-G4-2"]
+    assert d["duyet_anh_xa"][1]["ngay"] == "2026-12-01"
+    assert d["duyet_anh_xa"][1]["loi_bac_si"] == "Duyệt nguyên văn (Recommended)"
 
 
 def test_noi_dung_khop_ban_bac_si_da_duyet(d):
