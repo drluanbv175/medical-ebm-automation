@@ -26,7 +26,8 @@ Công cụ CHỈ SẮP XẾP LẠI nội dung đã có — không viết lại c
     chiếu «mục 4.4.1», «Bảng 4.7», «mục 3.3–3.4», «chương 5» trong văn bản. Kế hoạch thực hiện chuyển thành phụ lục kế
     tiếp.
   - Văn bản ĐÃ theo khuôn (có thể người đã sửa tiếp) không chuyển lại; chỉ qua `sua_ban_da_theo_khuon`: khối ký bìa phụ
-    theo đơn vị thật, tham chiếu chương lạc trong câu nói về khung bảng ⇒ chương «Dự kiến kết quả» (22/11/2026).
+    theo đơn vị thật, tham chiếu chương lạc trong câu nói về khung bảng ⇒ chương «Dự kiến kết quả» (22/11/2026);
+    danh sách cán bộ thiếu vai so với bảng nhân lực ⇒ thêm vai, giữ họ tên đã điền (01/12/2026).
   - «Tóm tắt» (không có trong khuôn) bị bỏ — nội dung đã có trong thân bài và trong mẫu thuyết minh DTCS-DKCT.02-TM
     (`ho_so_dtcs_bvqy175.py`); «Thông tin chung» (chủ nhiệm, đơn vị, thời gian, kinh phí, phiên bản) giữ nguyên thành
     phụ lục cuối; tên chủ nhiệm (nếu đã điền) lên bìa và danh sách cán bộ.
@@ -268,11 +269,56 @@ def sua_khoi_ky_bia_phu(dong: List[str], loai: str) -> int:
     return sua
 
 
+_DS_CAN_BO_RE = re.compile(r"^#\s+DANH SÁCH CÁC CÁN BỘ THAM GIA THỰC HIỆN ĐỀ TÀI\s*$")
+
+
+def dong_bo_danh_sach_can_bo(dong: List[str], vai_tro: Sequence[str]) -> Tuple[List[str], List[str]]:
+    """Danh sách cán bộ (đầu đề cương) phải có MỌI vai của bảng nhân lực — sửa TẠI CHỖ `dong`, trả (báo cáo, cảnh báo).
+
+    VÌ SAO (01/12/2026, phân xử phản biện máy C1a phiếu #31): danh sách được dựng từ bảng nhân lực MỘT lần lúc chuyển
+    khuôn; văn bản đã theo khuôn không chuyển lại, nên khi Bảng F.1 được bổ sung «Người chuyên trách chọn mẫu» và
+    «Điều tra viên ở pha phát triển bộ câu hỏi» thì danh sách vẫn 12 vai, bảng 14 vai. Chỉ THÊM vai còn thiếu theo
+    thứ tự bảng nhân lực; giữ nguyên MỌI dòng đã có (họ tên, đơn vị đã điền, nhiều người cùng một vai); vai có trong
+    danh sách mà bảng không có thì giữ ở cuối và chỉ CẢNH BÁO (không đoán là thừa). Danh sách đủ vai ⇒ không đổi gì.
+    """
+    if not vai_tro:
+        return [], []
+    i0 = next((i for i, d in enumerate(dong) if _DS_CAN_BO_RE.match(d.strip())), None)
+    if i0 is None:
+        return [], []
+    i_dau = next((i for i in range(i0 + 1, len(dong)) if dong[i].strip().startswith("|")), None)
+    if i_dau is None or i_dau + 1 >= len(dong) or not set(dong[i_dau + 1].replace("|", "").strip()) <= set("-: "):
+        return [], []
+    i_het = i_dau
+    while i_het < len(dong) and dong[i_het].strip().startswith("|"):
+        i_het += 1
+    o = [[x.strip() for x in h.strip().strip("|").split("|")] for h in dong[i_dau + 2:i_het]]
+    if any(len(x) != 4 for x in o):
+        return [], ["danh sách cán bộ không đúng 4 cột — không đồng bộ với bảng nhân lực; chủ nhiệm kiểm"]
+    theo_vai: Dict[str, List[List[str]]] = {}
+    for x in o:
+        theo_vai.setdefault(GB._chuan(x[3]), []).append(x)
+    khoa_bang = {GB._chuan(v) for v in vai_tro}
+    ngoai = [x for x in o if GB._chuan(x[3]) not in khoa_bang]
+    canh = [f"danh sách cán bộ có vai «{x[3]}» không thấy ở bảng nhân lực — giữ nguyên; chủ nhiệm kiểm" for x in ngoai]
+    thieu = [v for v in vai_tro if GB._chuan(v) not in theo_vai]
+    if not thieu:
+        return [], canh
+    moi: List[List[str]] = []
+    for v in vai_tro:
+        moi += [x[1:] for x in theo_vai.get(GB._chuan(v), [])] or [[CHAM, CHAM, v]]
+    moi += [x[1:] for x in ngoai]
+    dong[i_dau + 2:i_het] = [f"| {k} | {a} | {b} | {c} |" for k, (a, b, c) in enumerate(moi, 1)]
+    return ([f"danh sách cán bộ: thêm {len(thieu)} vai theo bảng nhân lực ({'; '.join(thieu)}) — dòng đã có giữ "
+             "nguyên, đánh lại STT"], canh)
+
+
 def sua_ban_da_theo_khuon(md: str, don_vi: str = "") -> Tuple[str, List[str], List[str]]:
-    """Văn bản ĐÃ theo khuôn (lần chuyển trước, có thể người đã sửa tiếp) ⇒ chỉ sửa hai lỗi của bản chuyển 21/11, không
-    đụng chỗ khác: (1) khối ký bìa phụ theo đơn vị thật, bỏ lời hướng dẫn của khuôn; (2) tham chiếu «chương N» tới
-    chương không có trong một câu nói về khung bảng/dự kiến kết quả ⇒ chương chứa khung bảng (chương «DỰ KIẾN KẾT
-    QUẢ»). Tham chiếu chương lạc khác chỉ CẢNH BÁO (không đoán). Trả (văn bản, báo cáo, cảnh báo)."""
+    """Văn bản ĐÃ theo khuôn (lần chuyển trước, có thể người đã sửa tiếp) ⇒ chỉ sửa ba lỗi đã biết, không đụng chỗ khác:
+    (1) khối ký bìa phụ theo đơn vị thật, bỏ lời hướng dẫn của khuôn; (2) tham chiếu «chương N» tới chương không có
+    trong một câu nói về khung bảng/dự kiến kết quả ⇒ chương chứa khung bảng (chương «DỰ KIẾN KẾT QUẢ»); (3) danh sách
+    cán bộ thiếu vai so với bảng nhân lực (01/12/2026, `dong_bo_danh_sach_can_bo`). Tham chiếu chương lạc khác chỉ
+    CẢNH BÁO (không đoán). Trả (văn bản, báo cáo, cảnh báo)."""
     dong = md.splitlines()
     cac_muc = GB.doc_muc(dong)
     mh = trich_thong_tin(dong, cac_muc)
@@ -283,6 +329,9 @@ def sua_ban_da_theo_khuon(md: str, don_vi: str = "") -> Tuple[str, List[str], Li
         b, c = _bao_cao_khoi_ky(loai, ten)
         bao += [f"sửa {x}" for x in b]
         canh += c
+    b_ds, c_ds = dong_bo_danh_sach_can_bo(dong, mh.vai_tro)
+    bao += b_ds
+    canh += c_ds
     co = {m.group(1): m.group(2) for d in dong for m in [_DE_MUC_CHUONG_RE.match(d)] if m}
     kq = next((n for n, t in co.items() if "DỰ KIẾN KẾT QUẢ" in t.upper()), None)
     i_tl = next((i for i, d in enumerate(dong) if re.match(r"^#\s+TÀI LIỆU THAM KHẢO\s*$", d)), None)

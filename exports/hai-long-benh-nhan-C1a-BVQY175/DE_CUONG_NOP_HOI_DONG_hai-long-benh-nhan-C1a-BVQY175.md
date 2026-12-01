@@ -53,15 +53,17 @@
 | 1 | BS.CKI Nguyễn Hà Luân | Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh | Chủ nhiệm đề tài |
 | 2 | ……… | ……… | Thư ký đề tài |
 | 3 | ……… | ……… | Điều tra viên |
-| 4 | ……… | ……… | Người nhập liệu |
-| 5 | ……… | ……… | Giám sát chất lượng |
-| 6 | ……… | ……… | Nhà thống kê |
-| 7 | ……… | ……… | Tổ mở hòm phiếu (2 người) |
-| 8 | ……… | ……… | Tổ mã hóa câu hỏi mở (2 người và 1 người phân xử) |
-| 9 | ……… | ……… | Hội đồng chuyên gia (6–10 người) |
-| 10 | ……… | ……… | Phòng CNTT/QLCL |
-| 11 | ……… | ……… | Người giữ dữ liệu độc lập |
-| 12 | ……… | ……… | Người giám sát độc lập |
+| 4 | ……… | ……… | Người chuyên trách chọn mẫu |
+| 5 | ……… | ……… | Người nhập liệu |
+| 6 | ……… | ……… | Điều tra viên ở pha phát triển bộ câu hỏi (người phỏng vấn, người ghi chép) |
+| 7 | ……… | ……… | Giám sát chất lượng |
+| 8 | ……… | ……… | Nhà thống kê |
+| 9 | ……… | ……… | Tổ mở hòm phiếu (2 người) |
+| 10 | ……… | ……… | Tổ mã hóa câu hỏi mở (2 người và 1 người phân xử) |
+| 11 | ……… | ……… | Hội đồng chuyên gia (6–10 người) |
+| 12 | ……… | ……… | Phòng CNTT/QLCL |
+| 13 | ……… | ……… | Người giữ dữ liệu độc lập |
+| 14 | ……… | ……… | Người giám sát độc lập |
 
 Chủ nhiệm đề tài (ký và ghi rõ họ tên): ………
 
@@ -398,7 +400,7 @@ Như vậy, với n = 1.000, nghiên cứu phát hiện được tỷ số chên
 
 Áp dụng phương pháp **chọn mẫu hệ thống phân tầng** trên khung mẫu là các lượt khám hoàn thành tại Khoa C1a, sắp theo số thứ tự cấp khi người bệnh hoàn tất đăng ký, lấy số tại khoa – cùng mốc bắt đầu của thời gian chờ (mục 2.6.4.3). Tầng được xác định theo ngày trong tuần × khung giờ lấy số trên HIS: năm ngày làm việc (thứ Hai đến thứ Sáu) × bốn khung giờ (sáng sớm, cuối buổi sáng, đầu buổi chiều, cuối buổi chiều; ranh giới ở Bảng 3.1) = 20 tầng. Cùng một định nghĩa tầng được dùng cho phân bổ cỡ mẫu, cho Nₕ và nₕ, cho trọng số hậu phân tầng và cho biến khung giờ khám trong mô hình. Người được chọn được xác định từ số thứ tự – mã cũng được dùng để ghép thời gian chờ (mục 2.6.3, bước 9) – nên việc chọn không phụ thuộc thứ tự người bệnh hoàn thành lượt khám hay nơi người bệnh rời khoa; cách chọn này loại bỏ việc điều tra viên tự chọn người trả lời – nguồn sai lệch khó kiểm soát nhất trong khảo sát hài lòng tại phòng khám.
 
-- **Số người cần mời:** với 1.000 phiếu hợp lệ và tỷ lệ không đáp ứng dự kiến 15%, cần mời khoảng 1.180–1.250 người bệnh trong toàn đợt.
+- **Số người cần mời:** với 1.000 phiếu hợp lệ và tỷ lệ không đáp ứng dự kiến 15% (kịch bản cơ sở), cần mời khoảng 1.180–1.250 người bệnh trong toàn đợt. Nếu tỷ lệ đồng ý chỉ đạt 60% – ngưỡng tối thiểu của buổi chạy thử (Bảng 2.3, tiêu chí 2) – cần khoảng 1.700 lượt mời; nếu thêm 15% phiếu không hợp lệ ở người đã đồng ý, cần tới khoảng 1.960 lượt [1.000/(0,60 × 0,85)] (rủi ro số 1, Bảng F.4).
 - **Phân bổ theo tầng:** số người cần mời trong mỗi tầng (nₕ) được phân bổ theo tỷ lệ lưu lượng người bệnh của tầng đó (Nₕ), ước tính từ số liệu lưu lượng của Khoa C1a trên HIS.
 - **Khoảng cách mẫu và danh sách số được chọn:** kₕ = Nₕ/nₕ. Do nₕ được phân bổ theo tỷ lệ Nₕ, kₕ bằng nhau ở mọi tầng và bằng k = N/n (N: tổng số lượt khám ước tính trong các ngày thu thập; n: tổng số người cần mời), làm tròn xuống số nguyên. Trước mỗi ngày thu thập, người chuyên trách chọn ngẫu nhiên một điểm bắt đầu trong khoảng 1 đến k và lập sẵn danh sách số thứ tự được chọn (điểm bắt đầu, điểm bắt đầu + k, điểm bắt đầu + 2k…), đếm liên tục qua ranh giới các khung giờ trong ngày. Nếu khoa cấp nhiều dãy số thứ tự song song (ví dụ theo quầy hoặc theo kênh đăng ký), mỗi dãy được chọn riêng với cùng k và điểm bắt đầu ngẫu nhiên riêng, nên mọi lượt khám có cùng xác suất được chọn 1/k. Chỉ tính số thứ tự cấp khi người bệnh hoàn tất đăng ký, lấy số tại Khoa C1a; số cấp lại khi người bệnh quay lại sau cận lâm sàng không được tính. Tầng của từng người được chọn được xác định sau, từ giờ lấy số trên HIS khi ghép số liệu, nên người chọn mẫu không cần biết giờ lấy số tại chỗ; phân bổ thực tế theo tầng được kiểm tra bằng quy tắc lệch 20% ở mục 2.6.6.
 - **Số phiếu theo bàn khám:** đề tài không đặt chỉ tiêu bằng nhau cho từng bàn khám. Vì người bệnh được chọn theo dòng người bệnh của cả khoa, số phiếu ở mỗi bàn sẽ tỷ lệ với lưu lượng thực tế của bàn đó; sự chênh lệch này đã được tính trong hiệu ứng thiết kế (mục 2.5.1) và được xử lý trong phân tích (mục 2.6.6).
