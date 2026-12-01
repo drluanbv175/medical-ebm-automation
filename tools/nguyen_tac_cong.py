@@ -52,7 +52,9 @@ SCHEMA = "nguyen_tac_cong/v1"
 # Băm nội dung ĐÃ ĐƯỢC BÁC SĨ DUYỆT (30/11/2026). Chỉ đổi khi bác sĩ duyệt lại văn bản mới — ghi lời duyệt vào
 # `duyet` của tệp dữ liệu trong cùng commit.
 # 30/11/2026 (lần 2): bác sĩ duyệt ánh xạ 4 chốt máy mới (NTC-G2-6/G5-6/G6-5/G7-6) — nguyên văn ở khối «duyet_anh_xa».
-BAM_DA_DUYET = "4f06b392a6ac30d11b6e61596ac43a0da8eddd346c3def941f840cf0496064d5"
+# 01/12/2026: bác sĩ duyệt ánh xạ chốt của lớp biến thể thiết kế (NTC-G1-4 += G1-AUTO-02f · NTC-G4-2 += G4-AUTO-16) —
+# bản ghi thứ hai của «duyet_anh_xa».
+BAM_DA_DUYET = "f1fb6385e2c499bb683efc156c58115fef4216ab685a163c5b54b59fc8cf1609"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
