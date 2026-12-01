@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import kiem_noi_dung_trich_dan as KN  # noqa: E402
+import cap_trich_dan as KN  # noqa: E402 — TN-KQ-10 đọc sổ qua phần thuần
 import tam_nguyen_tac_de_cuong as T  # noqa: E402
 import test_tam_nguyen_tac_de_cuong_20261122 as G  # noqa: E402
 

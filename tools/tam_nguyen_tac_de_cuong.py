@@ -3016,7 +3016,7 @@ def tn_dd_08(ctx: NguCanh) -> Optional[KetQuaDo]:
 
 def tn_kq_10(ctx: NguCanh) -> Optional[KetQuaDo]:
     """Khẳng định có trích dẫn được nguồn ủng hộ — đọc sổ kiểm nội dung trích dẫn trên ĐÚNG bản hiện hành."""
-    import kiem_noi_dung_trich_dan as KN  # noqa: PLC0415
+    import cap_trich_dan as KN  # noqa: PLC0415 — phần thuần, không kéo API vào chuỗi cổng
 
     ma, ten, p, nt = "TN-KQ-10", "Khẳng định không vượt điều nguồn trích dẫn nói", "tltk", "khach_quan"
     ly = ("khẳng định không được khái quát quá điều nguồn nói (Singapore: khách quan; COPE — trích dẫn sai lệch): "
