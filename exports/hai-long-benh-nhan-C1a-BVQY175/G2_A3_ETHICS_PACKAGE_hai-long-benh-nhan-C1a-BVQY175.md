@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | hai-long-benh-nhan-C1a-BVQY175
-> Tạo tự động: 2026-11-30 17:51 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-01 07:20 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -151,6 +151,18 @@ TÓM TẮT ĐỀ CƯƠNG (DRAFT, ngôn ngữ hành chính)
 Mọi rủi ro đều được giảm thiểu bằng biện pháp cụ thể.
 Chủ nhiệm đã rà và xác nhận bảng rủi ro theo đề cương (03/10/2026).
 
+
+---
+
+## TÀI LIỆU 3b — BẢO VỆ NHÓM DỄ TỔN THƯƠNG (CIOMS 2016, hướng dẫn 15–19)
+
+Quần thể/tiêu chí chọn đã chốt ở G1 có các nhóm cần bảo vệ bổ sung dưới đây (máy sàng lọc từ khoá — Hội đồng Đạo đức thẩm định).
+
+### Phụ nữ mang thai hoặc cho con bú (CIOMS 2016 hướng dẫn 19)
+
+- **Lý do đưa vào:** Phụ nữ mang thai và phụ nữ đang cho con bú là một bộ phận người bệnh ngoại trú đến khám tại Khoa C1a; trải nghiệm của họ khi chờ khám (chỗ ngồi, thứ tự ưu tiên, nhà vệ sinh, thời gian chờ) là một phần của chất lượng dịch vụ mà đề tài đo. Loại họ ra sẽ làm mất tiếng nói của một nhóm có nhu cầu riêng và làm lệch ước lượng mức hài lòng của toàn quần thể. Theo CIOMS 2016 (hướng dẫn 18 và 19) và Tuyên ngôn Helsinki 2024 (§19–20), không loại phụ nữ mang thai hoặc cho con bú khi không có lý do khoa học hay an toàn chính đáng, và việc loại trừ có thể duy trì sự thiếu đại diện của nhóm này. Đề tài chỉ dùng phiếu khảo sát khuyết danh tự điền, không can thiệp, không lấy mẫu sinh học, nên không có lý do loại trừ. Câu hỏi nghiên cứu không nhắm riêng vào nhóm này: họ được mời theo cùng quy trình chọn mẫu hệ thống như mọi người bệnh khác.
+- **Nguy cơ cho thai/trẻ bú mẹ:** Không có nguy cơ thể chất trực tiếp cho thai hoặc trẻ bú mẹ: đề tài không dùng thuốc, thủ thuật, xét nghiệm hay bất kỳ phơi nhiễm nào; người tham gia chỉ điền phiếu khảo sát một lần, khoảng 15–20 phút, ngay trong lượt khám đã có. Mức nguy cơ được đánh giá là tối thiểu, như với người tham gia khác. Nguy cơ gián tiếp có thể gặp: mệt hoặc khó chịu khi ngồi lâu thêm ở khu vực chờ; trẻ bú mẹ đi cùng phải chờ thêm; rất hiếm khi một triệu chứng sản khoa xuất hiện đúng lúc đang điền phiếu. Phiếu không hỏi và không ghi nhận tình trạng mang thai hay cho con bú (câu 26 chỉ hỏi việc được xếp diện ưu tiên thứ tự khám), nên không phát sinh thêm thông tin nhạy cảm về thai kỳ.
+- **Biện pháp bảo vệ:** (1) Không tăng gánh nặng: chỉ mời khi người bệnh đã khám xong và đang chờ thanh toán hoặc nhận thuốc; điều tra viên bố trí chỗ ngồi tại khu vực chờ, nói rõ có thể dừng bất cứ lúc nào; người đang cho con bú có thể trông hoặc cho trẻ bú trong lúc điền, hoặc từ chối mà không cần nêu lý do. (2) An toàn: điều tra viên (không thuộc Khoa C1a) được tập huấn nhận biết dấu hiệu phải dừng ngay — đau bụng, ra máu hoặc ra nước âm đạo, chóng mặt, ngất, khó thở; khi đó ngừng khảo sát, đưa người tham gia đến nhân viên y tế của khoa để xử trí theo quy trình cấp cứu của Bệnh viện, ghi vào sổ theo dõi chọn mẫu và báo cáo Hội đồng Y đức như một biến cố bất lợi. (3) Đồng thuận: chính người phụ nữ tự quyết định và ký phiếu đồng ý; không đòi chồng hay người nhà đồng ý thay (CIOMS 2016 hướng dẫn 19); tham gia hay từ chối không ảnh hưởng thứ tự khám, diện ưu tiên, quyền lợi khám chữa bệnh hay BHYT. (4) Riêng tư: phiếu khuyết danh, không hỏi và không ghi tình trạng thai kỳ hay cho con bú, nên người tham gia không bị nhận diện là thai phụ trong cơ sở dữ liệu. (5) Đánh giá lại: nếu buổi chạy thử quy trình hoặc đợt thu thập ghi nhận khó khăn riêng ở nhóm này, nhóm nghiên cứu báo cáo Hội đồng Y đức và điều chỉnh quy trình trước khi tiếp tục.
 
 ---
 
@@ -533,17 +545,17 @@ Chữ ký chủ nhiệm: _______________ Ngày: ___/___/2026
 **Thời điểm:** BẮT BUỘC. Tiến cứu, tuyển người tham gia mới: đăng ký TRƯỚC người tham gia đầu tiên (Helsinki §35) (PI đã chốt, gate_params.G2.recruitment_mode)
 
 **Nghiên cứu tương tự đã đăng ký (prior art, tra thật trên ClinicalTrials.gov API v2):**
-> **ĐÃ TRA THẬT ngày 2026-11-30** trên ClinicalTrials.gov API v2 với truy vấn `("Patient Satisfaction"[Mesh] OR satisf*[tiab] OR "patient experience"[tiab]) AND ("Outpatients"[Mesh] OR "Ambulatory Care"[Mesh] OR outpatient*[tiab] OR ambulatory[tiab]) AND ("Vietnam"[Mesh] OR vietnam*[tiab] OR "viet nam"[tiab])` — **5 hồ sơ khớp**, trong đó **3 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Patient+Satisfaction%22+OR+satisf%2A+OR+%22patient+experience%22+%29+AND+%28%22Outpatients%22+OR+%22Ambulatory+Care%22+OR+outpatient%2A+OR+ambulatory+%29+AND+%28%22Vietnam%22+OR+vietnam%2A+OR+%22viet+nam%22+%29
+> **ĐÃ TRA THẬT ngày 2026-12-01** trên ClinicalTrials.gov API v2 với truy vấn `("Patient Satisfaction"[Mesh] OR satisf*[tiab] OR "patient experience"[tiab]) AND ("Outpatients"[Mesh] OR "Ambulatory Care"[Mesh] OR outpatient*[tiab] OR ambulatory[tiab]) AND ("Vietnam"[Mesh] OR vietnam*[tiab] OR "viet nam"[tiab])` — **5 hồ sơ khớp**, trong đó **3 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Patient+Satisfaction%22+OR+satisf%2A+OR+%22patient+experience%22+%29+AND+%28%22Outpatients%22+OR+%22Ambulatory+Care%22+OR+outpatient%2A+OR+ambulatory+%29+AND+%28%22Vietnam%22+OR+vietnam%2A+OR+%22viet+nam%22+%29
 
 | NCT ID | Tên nghiên cứu | Trạng thái | Cỡ mẫu | Năm | Phase |
 |--------|---------------|-----------|--------|-----|-------|
+| NCT07555704 | Remote App-based Rehabilitation After Rotator Cuff Repair | NOT_YET_RECRUITING | 102 | 2026 | NA |
+| NCT07540637 | Assessment of Treatment Adherence and Associated Factors in Chronic He | RECRUITING | 70 | 2026 | NA |
 | NCT01102764 | Prolonged Exposure (PE) for Post Traumatic Stress Disorder (PTSD): Tel | COMPLETED | 150 | 2010 | NA |
 | NCT02069301 | Evaluation of an Integrated Microfinance and Depression Care Program f | COMPLETED | 166 | 2014 | NA |
-| NCT07540637 | Assessment of Treatment Adherence and Associated Factors in Chronic He | RECRUITING | 70 | 2026 | NA |
 | NCT07602231 | Effectiveness of Enhanced Recovery After Surgery (ERAS) Protocols for  | RECRUITING | 115 | 2026 | NA |
-| NCT07555704 | Remote App-based Rehabilitation After Rotator Cuff Repair | NOT_YET_RECRUITING | 102 | 2026 | NA |
 
-*(Tham chiếu NCT: [NCT01102764](https://clinicaltrials.gov/study/NCT01102764) · [NCT02069301](https://clinicaltrials.gov/study/NCT02069301) · [NCT07540637](https://clinicaltrials.gov/study/NCT07540637))*
+*(Tham chiếu NCT: [NCT07555704](https://clinicaltrials.gov/study/NCT07555704) · [NCT07540637](https://clinicaltrials.gov/study/NCT07540637) · [NCT01102764](https://clinicaltrials.gov/study/NCT01102764))*
 
 > ClinicalTrials.gov KHÔNG bao phủ mọi đăng ký. Dù mục trên có kết quả hay không,
 > WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra, 
