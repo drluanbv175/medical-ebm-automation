@@ -4,11 +4,13 @@
 Vì sao: phần lớn lỗi thật hai ngày 22–23/11 là G6 và G7 hiểu SAP KHÁC NHAU (họ mô hình, KTC Newcombe, phân tích chính
 khi gán đa trị, danh sách độ nhạy, α/số phía) vì mỗi công cụ tự dò chữ SAP. Nay SAP được đọc MỘT LẦN thành hợp đồng có
 cấu trúc; G4 băm hợp đồng vào chứng chỉ khoá; chay_sap_g6 `kiem`, G6-AUTO-09 và G7 (run_g7_auto, G7-AUTO-05/06/08) đọc
-hợp đồng, hợp đồng lệch văn bản SAP ⇒ chặn. SAP đã ký trước (BTM, C1a) có hợp đồng «suy từ bản ký», SAP không bị sửa.
+hợp đồng, hợp đồng lệch văn bản SAP ⇒ chặn. SAP đã ký trước khi có hợp đồng có hợp đồng «suy từ bản ký», SAP không bị
+sửa — 01/12/2026: lời khai «đã ký» phải có sổ cái chứng minh (C1a sửa sau khi ký từng bị lập nhầm «suy từ bản ký»).
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -252,6 +254,15 @@ def test_kiem_bat_moi_kieu_lech(tmp_path):
     assert HD.kiem_cho_khoa(d, MA)
 
 
+def _so_cai_g4(d: Path, sap_p: Path) -> Path:
+    """Sổ cái mẫu có bản ghi APPROVED G4 trùng SHA-256 nội dung SAP hiện tại (dấu vết bảo toàn, không chữ ký)."""
+    p = d / "approval_ledger.json"
+    p.write_text(json.dumps([{"gate_id": "G4", "decision": "APPROVED",
+                              "evidence_hash": hashlib.sha256(sap_p.read_bytes()).hexdigest()}]),
+                 encoding="utf-8", newline="\n")
+    return p
+
+
 def test_sap_ky_truoc_hop_dong_suy_tu_ban_ky_khong_sua_sap(tmp_path):
     d = _thu_muc(tmp_path, _sap(), tong_hop=False)
     sap_p = d / HD.ten_sap(MA)
@@ -260,6 +271,11 @@ def test_sap_ky_truoc_hop_dong_suy_tu_ban_ky_khong_sua_sap(tmp_path):
     assert loi == [] and hd["nguon"] == HD.NGUON_SUY and hd.get("tep_vang")
     ma, tb = HD.ghi(MA, d)  # không có sổ cái, không phải đề tài tổng hợp ⇒ không sửa SAP
     assert ma == 1 and "KHÔNG sửa SAP" in tb and sap_p.read_bytes() == goc
+    # 01/12/2026: lời khai «đã ký» KHÔNG có sổ cái chứng minh ⇒ từ chối, không ghi tệp nào (lỗi gốc #439/#453)
+    ma, tb = HD.ghi(MA, d, suy_tu_ban_ky=True)
+    assert ma == 1 and "không có sổ cái" in tb, tb
+    assert sap_p.read_bytes() == goc and not (d / HD.ten_tep(MA)).exists()
+    _so_cai_g4(d, sap_p)  # sổ cái có phê duyệt G4 trùng nội dung SAP hiện tại ⇒ SAP đã ký
     assert HD.ghi(MA, d, suy_tu_ban_ky=True)[0] == 0
     assert sap_p.read_bytes() == goc
     hd, loi = HD.doc(d, MA)
@@ -270,14 +286,67 @@ def test_sap_ky_truoc_hop_dong_suy_tu_ban_ky_khong_sua_sap(tmp_path):
     assert HD.ghi(MA, d, suy_tu_ban_ky=True)[0] == 1
 
 
-def test_hop_dong_that_btm_c1a_suy_tu_ban_ky_hop_le():
+def test_sap_sua_sau_khi_ky_khong_lap_duoc_suy_tu_ban_ky(tmp_path):
+    """C1a 01/12/2026: SAP sửa đổi sau khi ký (sổ cái chỉ có phê duyệt bản cũ) ⇒ cờ --suy-tu-ban-ky bị từ chối;
+    `ghi` không cờ lập hợp đồng sinh khi dựng, băm vào chứng chỉ khoá ⇒ ký được (G4-AUTO-13)."""
+    d = _thu_muc(tmp_path, _sap(), tong_hop=False)
+    sap_p = d / HD.ten_sap(MA)
+    _so_cai_g4(d, sap_p)  # bản đã ký
+    sap_p.write_text(_sap(cl6="Multiple Imputation (MI, m=50, method=pmm)"), encoding="utf-8", newline="\n")
+    goc = sap_p.read_bytes()
+    ma, tb = HD.ghi(MA, d, suy_tu_ban_ky=True)
+    assert ma == 1 and "sửa sau khi ký" in tb, tb
+    assert sap_p.read_bytes() == goc and not (d / HD.ten_tep(MA)).exists()
+    ma, tb = HD.ghi(MA, d)
+    assert ma == 0, tb
+    hd, loi = HD.doc(d, MA)
+    assert loi == [] and hd["nguon"] == HD.NGUON_SINH
+    assert HD.bam_trong_sap(sap_p.read_text(encoding="utf-8")) == [hd["sha256_hop_dong"]]
+    assert HD.kiem_cho_khoa(d, MA) == []
+
+
+def test_goc_so_cai_doc_so_cai_cay_chinh_khi_o_worktree(tmp_path):
+    """Worktree không có sổ cái (nằm ngoài git): --goc-so-cai đọc sổ cái của cây chính — CHỈ ĐỌC, băm SAP ở worktree."""
+    chinh, wt = tmp_path / "chinh", tmp_path / "wt"
+    sap_chinh = _thu_muc(chinh, _sap(), tong_hop=False) / HD.ten_sap(MA)
+    so_cai = _so_cai_g4(sap_chinh.parent, sap_chinh)
+    so_cai_goc = so_cai.read_bytes()
+    d = _thu_muc(wt, _sap(), tong_hop=False)
+    sap_p = d / HD.ten_sap(MA)
+    # (1) SAP worktree trùng bản đã ký ⇒ suy từ bản ký, SAP giữ nguyên từng byte
+    ma, tb = HD.ghi(MA, d, goc_so_cai=chinh)
+    assert ma == 0 and "suy từ bản ký" in tb, tb
+    assert sap_p.read_bytes() == sap_chinh.read_bytes() and HD.doc(d, MA)[0]["nguon"] == HD.NGUON_SUY
+    # (2) SAP worktree sửa sau khi ký ⇒ không có --goc-so-cai thì không sửa SAP; có thì sinh khi dựng
+    (d / HD.ten_tep(MA)).unlink()
+    sap_p.write_text(_sap(cl6="Multiple Imputation (MI, m=50, method=pmm)"), encoding="utf-8", newline="\n")
+    assert HD.ghi(MA, d)[0] == 1
+    ma, tb = HD.ghi(MA, d, suy_tu_ban_ky=True, goc_so_cai=chinh)
+    assert ma == 1 and "sửa sau khi ký" in tb, tb
+    ma, tb = HD.ghi(MA, d, goc_so_cai=chinh)
+    assert ma == 0, tb
+    assert HD.doc(d, MA)[0]["nguon"] == HD.NGUON_SINH and HD.kiem_cho_khoa(d, MA) == []
+    assert so_cai.read_bytes() == so_cai_goc and not (d / "approval_ledger.json").exists()  # sổ cái chỉ đọc
+    # (3) gốc khai sai (không có sổ cái) ⇒ tham số sai, không ghi
+    assert HD.ghi(MA, d, goc_so_cai=tmp_path / "khong-co")[0] == 3
+
+
+def test_hop_dong_that_btm_c1a_hop_le_va_c1a_ky_duoc():
+    """Đo 01/12/2026 trên cây chính có sổ cái: SAP C1a sửa đổi số 6 (Firth + KTC bootstrap theo cụm) CHƯA ký lại ⇒ hợp
+    đồng sinh khi dựng, băm trong chứng chỉ khoá — thống kê viên ký được (G4-AUTO-13). BTM chưa có sổ cái phê duyệt
+    (chưa ký G4 lần nào); G4 BTM chưa tới lượt (sau G2) — hợp đồng hiện tại chỉ phải khớp văn bản SAP; lập lại sinh khi
+    dựng khi sinh lại G4 BTM."""
     for ma in ("btm-dtd2-ngoai-tru-BVQY175", "hai-long-benh-nhan-C1a-BVQY175"):
         d = REPO_ROOT / "exports" / ma  # SAP đề tài thật được track trong git — luôn có
-        sap = (d / HD.ten_sap(ma)).read_text(encoding="utf-8")
-        assert HD.bam_trong_sap(sap) == [], f"{ma}: SAP đã ký không được mang dòng băm (không sửa SAP đã ký)"
         hd, loi = HD.doc(d, ma)
-        assert loi == [] and hd["nguon"] == HD.NGUON_SUY, (ma, loi)
-        assert (d / HD.ten_tep(ma)).is_file(), f"{ma}: thiếu tệp hợp đồng suy từ bản ký"
+        assert loi == [] and hd is not None, (ma, loi)
+        assert (d / HD.ten_tep(ma)).is_file(), f"{ma}: thiếu tệp hợp đồng"
+    ma = "hai-long-benh-nhan-C1a-BVQY175"
+    d = REPO_ROOT / "exports" / ma
+    hd, _ = HD.doc(d, ma)
+    assert hd["nguon"] == HD.NGUON_SINH, "SAP C1a chưa ký lại — hợp đồng phải sinh khi dựng"
+    assert HD.bam_trong_sap((d / HD.ten_sap(ma)).read_text(encoding="utf-8")) == [hd["sha256_hop_dong"]]
+    assert HD.kiem_cho_khoa(d, ma) == []
 
 
 # ───────────────────────── một bộ đọc: tên cũ là bí danh ─────────────────────────

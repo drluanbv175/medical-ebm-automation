@@ -1270,7 +1270,7 @@ def evaluate_g4_quality(
     # 23/11/2026 (hợp đồng SAP máy đọc, bác sĩ duyệt): văn bản ký phải mang băm của G4_SAP_CONTRACT_<mã>.json — G6/G7
     # đọc hợp đồng thay vì dò chữ SAP, nên chữ ký G4 phải khoá luôn hợp đồng. Hợp đồng thiếu/cũ/lệch văn bản SAP hoặc
     # băm trong chứng chỉ khác ⇒ REVIEW (chưa ký được). Chỉ hiển thị sau khi đã ký (_chi_hien_thi_sau_ky): SAP ký trước
-    # khi có hợp đồng (BTM, C1a) không bị hạ cấp — hợp đồng của chúng suy từ bản ký.
+    # khi có hợp đồng không bị hạ cấp — hợp đồng của chúng suy từ bản ký (sổ cái phải chứng minh, 01/12/2026).
     if hop_dong_loi is None:
         hd_status, hd_evidence = "REVIEW", "chưa đo hợp đồng SAP máy đọc (nơi gọi không truyền kết quả kiểm hợp đồng)"
     elif hop_dong_loi:

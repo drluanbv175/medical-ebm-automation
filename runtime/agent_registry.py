@@ -271,8 +271,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 30/11/2026 (QMS + nguyên tắc cổng): 11 dieu-phoi-gN + giam-khao-cong + dieu-phoi-nghien-cuu nhận khối sinh từ
 # config/nguyen_tac_cong.json; _TU-CHINH-SUA-PROTOCOL §0 trỏ công cụ QMS — sinh lại manifest.
 # 01/12/2026: gộp hai thay đổi trên — sinh lại manifest.
+# 01/12/2026: thiet-ke-nghien-cuu — «suy từ bản ký» phải có sổ cái chứng minh, worktree dùng --goc-so-cai
+# (drluanbv175/EBM-drluanbv175#544) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "7a14e4467b8bc9105bb99665535e80fab02e5dd7e39193ca379130954e7b1975"
+    "9b4bf56c34b2a424bae2055fe07abb07ea920414d873b986f524ac4a47bc524a"
 )
 
 MINIMUM_AGENT_COUNT = 64
