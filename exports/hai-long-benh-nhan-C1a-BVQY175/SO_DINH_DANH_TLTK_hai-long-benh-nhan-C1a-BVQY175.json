@@ -1,7 +1,7 @@
 {
  "schema": "de_tai/so_dinh_danh_tltk/v1",
  "study": "hai-long-benh-nhan-C1a-BVQY175",
- "luc": "2026-11-23T04:22:03",
+ "luc": "2026-12-01T07:28:38",
  "nguon": "Crossref /works, NCBI PMC ID Converter",
  "muc": [
   {
@@ -633,6 +633,32 @@
   },
   {
    "so": 25,
+   "bam_dong": "8a35282675f221ff",
+   "loai": "bai_bao",
+   "pmid": null,
+   "pmcid": null,
+   "doi": "10.1111/j.1467-9868.2007.00593.x",
+   "doi_de_xuat": null,
+   "isbn": null,
+   "so_hieu": null,
+   "url": null,
+   "lech": [],
+   "ly_do": [],
+   "trang_nguon": "369-390",
+   "nguon_khong_co_trang": false,
+   "crossref": {
+    "tieu_de": "Bootstrapping Clustered Data",
+    "nam": [
+     "2007"
+    ],
+    "tap": "69",
+    "so": "3",
+    "trang": "369-390",
+    "tap_chi": "Journal of the Royal Statistical Society Series B: Statistical Methodology"
+   }
+  },
+  {
+   "so": 26,
    "bam_dong": "1a7766cd18f8ccbf",
    "loai": "bai_bao",
    "pmid": "26776715",
@@ -661,7 +687,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 26,
+   "so": 27,
    "bam_dong": "610957369ac24294",
    "loai": "bai_bao",
    "pmid": "12210625",
@@ -690,7 +716,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 27,
+   "so": 28,
    "bam_dong": "f2dde01f3d1c8ae4",
    "loai": "bai_bao",
    "pmid": null,
@@ -716,7 +742,7 @@
    }
   },
   {
-   "so": 28,
+   "so": 29,
    "bam_dong": "d6673538ff835364",
    "loai": "bai_bao",
    "pmid": "32584904",
@@ -743,7 +769,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 29,
+   "so": 30,
    "bam_dong": "a960c665af269d98",
    "loai": "bai_bao",
    "pmid": "34053882",
@@ -774,7 +800,7 @@
    ]
   },
   {
-   "so": 30,
+   "so": 31,
    "bam_dong": "f310bfdd41548d06",
    "loai": "bai_bao",
    "pmid": "20954780",
@@ -803,7 +829,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 31,
+   "so": 32,
    "bam_dong": "24b1a37ca3ca3031",
    "loai": "bai_bao",
    "pmid": "34546296",
@@ -830,7 +856,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 32,
+   "so": 33,
    "bam_dong": "6a8323ddccc58a78",
    "loai": "bai_bao",
    "pmid": "32992600",
@@ -857,7 +883,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 33,
+   "so": 34,
    "bam_dong": "3259b3025dce631f",
    "loai": "bai_bao",
    "pmid": null,
@@ -883,7 +909,7 @@
    }
   },
   {
-   "so": 34,
+   "so": 35,
    "bam_dong": "6d1c1661af7849ef",
    "loai": "sach",
    "pmid": null,
@@ -901,7 +927,7 @@
    "nguon_khong_co_trang": null
   },
   {
-   "so": 35,
+   "so": 36,
    "bam_dong": "3c35b8e445c913c3",
    "loai": "bai_bao",
    "pmid": "39944421",
@@ -928,7 +954,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 36,
+   "so": 37,
    "bam_dong": "07bf1a3f4f4afca0",
    "loai": "bai_bao",
    "pmid": "17402810",
@@ -957,7 +983,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 37,
+   "so": 38,
    "bam_dong": "00f2d9811d39c239",
    "loai": "bai_bao",
    "pmid": "20494804",
@@ -986,7 +1012,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 38,
+   "so": 39,
    "bam_dong": "a94ab7084769bbd0",
    "loai": "bai_bao",
    "pmid": "36292392",
@@ -1013,7 +1039,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 39,
+   "so": 40,
    "bam_dong": "df6f31c1b2db66bd",
    "loai": "bai_bao",
    "pmid": "32946537",
@@ -1040,7 +1066,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 40,
+   "so": 41,
    "bam_dong": "89ae47aa903ef3f2",
    "loai": "bai_bao",
    "pmid": "8970487",
@@ -1069,7 +1095,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 41,
+   "so": 42,
    "bam_dong": "d8c817a5c1888807",
    "loai": "bai_bao",
    "pmid": "17654487",
@@ -1098,7 +1124,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 42,
+   "so": 43,
    "bam_dong": "e3bdfeccb93f0679",
    "loai": "bai_bao",
    "pmid": "34017606",
@@ -1125,7 +1151,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 43,
+   "so": 44,
    "bam_dong": "232cb97feec11451",
    "loai": "sach",
    "pmid": null,
@@ -1141,7 +1167,7 @@
    "nguon_khong_co_trang": null
   },
   {
-   "so": 44,
+   "so": 45,
    "bam_dong": "c1d29f51b0252cc1",
    "loai": "bai_bao",
    "pmid": "33886027",
@@ -1168,7 +1194,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 45,
+   "so": 46,
    "bam_dong": "ed12d63bd0944223",
    "loai": "bai_bao",
    "pmid": "41645935",
@@ -1197,7 +1223,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 46,
+   "so": 47,
    "bam_dong": "c2e4cffee7ec2794",
    "loai": "bai_bao",
    "pmid": "19564179",
@@ -1224,7 +1250,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 47,
+   "so": 48,
    "bam_dong": "482e61980b1da3dd",
    "loai": "bai_bao",
    "pmid": "17161752",
@@ -1253,7 +1279,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 48,
+   "so": 49,
    "bam_dong": "b3d2cce7e187b4a9",
    "loai": "bai_bao",
    "pmid": "29550964",
@@ -1280,7 +1306,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 49,
+   "so": 50,
    "bam_dong": "2fc9dfc330b47330",
    "loai": "bai_bao",
    "pmid": "34445940",
@@ -1309,7 +1335,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 50,
+   "so": 51,
    "bam_dong": "0b5520bd1edae844",
    "loai": "bai_bao",
    "pmid": "40432693",
@@ -1336,7 +1362,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 51,
+   "so": 52,
    "bam_dong": "923d336957dde34a",
    "loai": "bai_bao",
    "pmid": "42582692",
@@ -1363,7 +1389,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 52,
+   "so": 53,
    "bam_dong": "71873f02ca6927b4",
    "loai": "bai_bao",
    "pmid": "23883565",
@@ -1390,7 +1416,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 53,
+   "so": 54,
    "bam_dong": "e368a4a119e382ec",
    "loai": "bai_bao",
    "pmid": "31703089",
@@ -1417,7 +1443,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 54,
+   "so": 55,
    "bam_dong": "dc29bcdd345ab8f9",
    "loai": "bai_bao",
    "pmid": "28690831",
@@ -1444,7 +1470,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 55,
+   "so": 56,
    "bam_dong": "5b1bd251c2082f0a",
    "loai": "bai_bao",
    "pmid": "40995744",
@@ -1471,7 +1497,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 56,
+   "so": 57,
    "bam_dong": "c1e53a0cf63233f6",
    "loai": "bai_bao",
    "pmid": "26653405",
@@ -1500,7 +1526,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 57,
+   "so": 58,
    "bam_dong": "30187521df82312a",
    "loai": "bai_bao",
    "pmid": "27881078",
@@ -1527,7 +1553,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 58,
+   "so": 59,
    "bam_dong": "c6f3cb6bac183ae8",
    "loai": "bai_bao",
    "pmid": "18313558",
@@ -1556,7 +1582,7 @@
    "lech_tham_khao": []
   },
   {
-   "so": 59,
+   "so": 60,
    "bam_dong": "f9ced54ed89917a6",
    "loai": "bai_bao",
    "pmid": "8134732",
