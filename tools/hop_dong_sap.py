@@ -23,8 +23,10 @@ Khoá và băm:
   • `sha256_hop_dong` = SHA-256 JSON chuẩn của phần lõi (schema, mã, tệp SAP, sha256_sap_noi_dung, noi_dung);
   • G4 ghi dòng «→ Hợp đồng SAP máy đọc: … sha256 <băm>» vào CHỨNG CHỈ KHOÁ (PHẦN 5) — chữ ký G4 trên SAP vì thế khoá
     luôn hợp đồng (nguồn `sinh_khi_dung`);
-  • SAP ĐÃ KÝ trước khi có hợp đồng (BTM, C1a): hợp đồng suy từ chính văn bản đã ký, nguồn `suy_tu_ban_ky`, KHÔNG sửa
-    SAP, không bắt ký lại.
+  • SAP ĐÃ KÝ trước khi có hợp đồng: hợp đồng suy từ chính văn bản đã ký, nguồn `suy_tu_ban_ky`, KHÔNG sửa SAP, không
+    bắt ký lại — sổ cái phải có phê duyệt G4 trùng nội dung SAP hiện tại (01/12/2026: đo trên cây chính, SAP C1a đã sửa
+    sau khi ký và BTM chưa ký G4 lần nào, nhưng cả hai từng mang hợp đồng «suy từ bản ký» lập ở worktree không có
+    sổ cái).
 
 Kiểm (`kiem`): đúng schema · băm hợp đồng khớp · SAP chưa đổi · hợp đồng = bộ đọc chạy lại trên SAP hiện tại · băm
 trong chứng chỉ khớp (nguồn `sinh_khi_dung`) hoặc SAP không có dòng băm (nguồn `suy_tu_ban_ky`). Bất kỳ lệch nào ⇒ lỗi;
@@ -1465,15 +1467,25 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 # ─────────────────────────── lệnh ───────────────────────────
-def _da_ky(study: str, sap_p: Path) -> bool:
-    """SAP hiện tại đã có bản ghi phê duyệt G4 (xác minh được, hoặc dấu vết APPROVED trùng nội dung — bảo toàn)."""
+def _so_cai(study: str, out_dir: Path, goc_so_cai: Optional[Path]) -> Path:
+    """Đường dẫn sổ cái phê duyệt dùng để biết SAP đã ký chưa: `<goc_so_cai>/exports/<mã>/approval_ledger.json` khi
+    chạy ở worktree (sổ cái nằm ngoài git, chỉ có ở cây chính — CHỈ ĐỌC), ngược lại sổ cái cạnh SAP."""
+    return (Path(goc_so_cai) / "exports" / study if goc_so_cai else Path(out_dir)) / "approval_ledger.json"
+
+
+def _da_ky(study: str, sap_p: Path, goc_so_cai: Optional[Path] = None) -> bool:
+    """SAP hiện tại đã có bản ghi phê duyệt G4 (xác minh được, hoặc dấu vết APPROVED trùng nội dung — bảo toàn).
+
+    `goc_so_cai`: gốc repo chứa sổ cái thật (cây chính) khi SAP nằm ở worktree — chỉ đọc sổ, băm nội dung SAP ở
+    worktree.
+    """
     try:
         import dau_may_sinh as DMS  # noqa: PLC0415
         import gate_contract as GC  # noqa: PLC0415
     except ImportError:  # pragma: no cover - lưới an toàn
         return False
-    return bool(GC.ledger_approved("G4", study, sap_p, repo_root=BASE)
-                or DMS.so_cai_co_duyet_trung_noi_dung(sap_p.parent / "approval_ledger.json", "G4", sap_p))
+    return bool(GC.ledger_approved("G4", study, sap_p, repo_root=Path(goc_so_cai) if goc_so_cai else BASE)
+                or DMS.so_cai_co_duyet_trung_noi_dung(_so_cai(study, sap_p.parent, goc_so_cai), "G4", sap_p))
 
 
 def _la_de_tai_tong_hop(out_dir: Path) -> bool:
@@ -1485,18 +1497,37 @@ def _la_de_tai_tong_hop(out_dir: Path) -> bool:
     return isinstance(meta, dict) and str(meta.get("study_kind") or "").strip() == "synthetic_test"
 
 
-def ghi(study: str, out_dir: Optional[Path] = None, suy_tu_ban_ky: bool = False) -> Tuple[int, str]:
-    """Lập/làm mới hợp đồng. (mã, thông điệp): 0 xong · 1 từ chối · 3 tham số sai."""
+def ghi(study: str, out_dir: Optional[Path] = None, suy_tu_ban_ky: bool = False,
+        goc_so_cai: Optional[Path] = None) -> Tuple[int, str]:
+    """Lập/làm mới hợp đồng. (mã, thông điệp): 0 xong · 1 từ chối · 3 tham số sai.
+
+    `goc_so_cai`: gốc repo chứa sổ cái thật (cây chính) khi chạy ở worktree — sổ cái chỉ được ĐỌC để biết SAP đã ký
+    chưa.
+    """
     out_dir = Path(out_dir) if out_dir else BASE / "exports" / study
     sap_p = out_dir / ten_sap(study)
     try:
         sap_text = sap_p.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return 3, f"không có {sap_p}"
-    if suy_tu_ban_ky or _da_ky(study, sap_p):
+    so_cai_p = _so_cai(study, out_dir, goc_so_cai)
+    if goc_so_cai and not so_cai_p.is_file():
+        return 3, f"--goc-so-cai: không có sổ cái {so_cai_p}"
+    da_ky = _da_ky(study, sap_p, goc_so_cai)
+    if suy_tu_ban_ky or da_ky:
         if bam_trong_sap(sap_text):
             return 1, ("SAP đã mang băm hợp đồng trong chứng chỉ khoá — hợp đồng của nó là bản sinh khi dựng; không "
                        "lập bản «suy từ bản ký»")
+        # 01/12/2026 (G4-AUTO-13 C1a): cờ --suy-tu-ban-ky chỉ là LỜI KHAI «SAP đã ký» — trước đây máy tin lời khai, nên
+        # ở worktree (không có sổ cái) hai lần lập hợp đồng «suy từ bản ký» cho SAP C1a đã sửa sau khi ký (#439, #453)
+        # ⇒ G4-AUTO-13 REVIEW, thống kê viên không ký được. Nay lời khai phải có sổ cái chứng minh (bản ghi G4 trùng
+        # nội dung SAP hiện tại); không chứng minh được ⇒ TỪ CHỐI, không ghi gì.
+        if not da_ky:
+            if not so_cai_p.is_file():
+                return 1, ("--suy-tu-ban-ky: không có sổ cái phê duyệt để chứng minh SAP hiện tại đã ký — chạy trên "
+                           "máy có sổ cái, hoặc thêm --goc-so-cai <gốc repo có sổ cái> (chỉ đọc) khi ở worktree")
+            return 1, ("--suy-tu-ban-ky: sổ cái không có phê duyệt G4 trùng nội dung SAP hiện tại — SAP đã sửa sau "
+                       "khi ký nên phải lập hợp đồng sinh khi dựng: chạy lại `ghi` không có cờ này")
         hd = lap(sap_text, study, out_dir, NGUON_SUY)
         p = luu(out_dir, study, hd)
         return 0, f"đã lập {p.name} (suy từ bản ký — SAP giữ nguyên từng byte), sha256 {hd['sha256_hop_dong']}"
@@ -1504,9 +1535,9 @@ def ghi(study: str, out_dir: Optional[Path] = None, suy_tu_ban_ky: bool = False)
     # ghi G4 trùng nội dung — đã xét ở trên), hoặc đề tài tổng hợp (study_kind = synthetic_test). Máy không có sổ cái
     # (worktree, máy khác) ⇒ TỪ CHỐI: không bao giờ đụng SAP có thể đã ký (đo 23/11/2026: BTM không nằm trong danh sách
     # đề tài thật bị chặn nên rào theo danh sách tên không đủ).
-    if not (out_dir / "approval_ledger.json").is_file() and not _la_de_tai_tong_hop(out_dir):
+    if not so_cai_p.is_file() and not _la_de_tai_tong_hop(out_dir):
         return 1, ("máy này không có sổ cái phê duyệt của đề tài — không biết SAP đã ký chưa nên KHÔNG sửa SAP; chạy "
-                   "trên máy có sổ cái, hoặc --suy-tu-ban-ky nếu SAP đã ký")
+                   "trên máy có sổ cái, hoặc thêm --goc-so-cai <gốc repo có sổ cái> (chỉ đọc) khi ở worktree")
     moi, hd = gan_vao_sap(sap_text, study, out_dir)
     if moi is None:
         return 1, "SAP không có chứng chỉ khoá (PHẦN 5 có khung ╚…╝) để ghi băm hợp đồng — sai khuôn G4"
@@ -1521,13 +1552,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub = ap.add_subparsers(dest="lenh", required=True)
     g = sub.add_parser("ghi", help="lập/làm mới hợp đồng (+ băm vào chứng chỉ khoá SAP chưa ký)")
     g.add_argument("--study", required=True)
-    g.add_argument("--suy-tu-ban-ky", action="store_true", help="SAP đã ký trước khi có hợp đồng: chỉ lập tệp")
+    g.add_argument("--suy-tu-ban-ky", action="store_true",
+                   help="SAP đã ký trước khi có hợp đồng: chỉ lập tệp (sổ cái phải có phê duyệt G4 trùng nội dung)")
+    g.add_argument("--goc-so-cai", type=Path, default=None,
+                   help="gốc repo chứa sổ cái thật (cây chính) khi chạy ở worktree — chỉ đọc sổ cái")
     k = sub.add_parser("kiem", help="kiểm hợp đồng ↔ SAP hiện tại")
     k.add_argument("--study", required=True)
     k.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     if a.lenh == "ghi":
-        ma, tb = ghi(a.study, suy_tu_ban_ky=a.suy_tu_ban_ky)
+        ma, tb = ghi(a.study, suy_tu_ban_ky=a.suy_tu_ban_ky, goc_so_cai=a.goc_so_cai)
         print(("✓ " if ma == 0 else "⛔ ") + tb)
         return ma
     hd, loi = doc(BASE / "exports" / a.study, a.study)

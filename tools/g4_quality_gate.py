@@ -1270,7 +1270,7 @@ def evaluate_g4_quality(
     # 23/11/2026 (hợp đồng SAP máy đọc, bác sĩ duyệt): văn bản ký phải mang băm của G4_SAP_CONTRACT_<mã>.json — G6/G7
     # đọc hợp đồng thay vì dò chữ SAP, nên chữ ký G4 phải khoá luôn hợp đồng. Hợp đồng thiếu/cũ/lệch văn bản SAP hoặc
     # băm trong chứng chỉ khác ⇒ REVIEW (chưa ký được). Chỉ hiển thị sau khi đã ký (_chi_hien_thi_sau_ky): SAP ký trước
-    # khi có hợp đồng (BTM, C1a) không bị hạ cấp — hợp đồng của chúng suy từ bản ký.
+    # khi có hợp đồng không bị hạ cấp — hợp đồng của chúng suy từ bản ký (sổ cái phải chứng minh, 01/12/2026).
     if hop_dong_loi is None:
         hd_status, hd_evidence = "REVIEW", "chưa đo hợp đồng SAP máy đọc (nơi gọi không truyền kết quả kiểm hợp đồng)"
     elif hop_dong_loi:
@@ -1363,6 +1363,22 @@ def evaluate_g4_quality(
         est_evidence,
         "Khai gate_params.G1.estimand (5 thuộc tính) rồi chạy lại G1 → G4; chốt «Quần thể phân tích CHÍNH» ở §4.",
     ))
+
+    # THÊM 01/12/2026: biến thể thiết kế ngoài 8 mã (gate_params.G1.bien_the_thiet_ke) ⇒ SAP §18 phải khoá đủ yếu tố
+    # riêng của biến thể (mô hình, xử lý tương quan/tự tương quan, cỡ mẫu riêng…) trước khi ký — không có §18 thì phân
+    # tích G6 của biến thể không truy nguyên được về kế hoạch đã khoá. CHỈ PHÁT khi đề tài khai khối.
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    if BT.khoi(meta):
+        loi_bt = BT.kiem_sap(meta, artifact_text)
+        automatic.append(_criterion(
+            "G4-AUTO-16",
+            "Biến thể thiết kế: SAP §18 khoá đủ yếu tố riêng của biến thể, không còn ô trống",
+            "REVIEW" if loi_bt else "PASS",
+            "; ".join(loi_bt) if loi_bt else f"§18 đủ yếu tố của biến thể «{BT.khoi(meta).get('ma')}»",
+            "Khai đủ gate_params.G1.bien_the_thiet_ke (kiểm: tools/bien_the_thiet_ke.py --study <mã>) rồi chạy lại "
+            "G1 → G4 để sinh §18.",
+        ))
 
     # ── Tầng BẰNG CHỨNG KÝ NGƯỜI THẬT ───────────────────────────────────────
     approval.append(_criterion(

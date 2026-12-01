@@ -1051,10 +1051,32 @@ def chuan_hoa(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip(" .;:,")
 
 
+#: Câu trích ngắn hơn ngưỡng này (sau khi bỏ khoảng trắng) không được so lần hai — «1 lần» bỏ khoảng trắng thành «1lần»
+#: dễ trùng ngẫu nhiên. Cùng ngưỡng tầng toàn văn dùng từ 21/11/2026.
+DO_DAI_TOI_THIEU_BO_KHOANG_TRANG = 15
+
+
 def co_nguyen_van(trich: str, van_ban: str) -> bool:
-    """Trích có thật trong văn bản (sau chuẩn hoá)? Trích rỗng ⇒ False. Chặn kiểu «trích» do model tự viết."""
+    """Trích có thật trong văn bản (sau chuẩn hoá)? Trích rỗng ⇒ False. Chặn kiểu «trích» do model tự viết.
+
+    Trượt thì so lần hai bỏ MỌI khoảng trắng (và bỏ gạch nối cuối dòng «high- est»). 01/12/2026 (phân xử A12 C1a, 7 cặp
+    [10] PMID-less, doi:10.52163/yhc.v64i1.573): abstract Crossref của bài tiếng Việt mất dấu cách ở chỗ xuống dòng
+    («khácbiệt», «thuộcmức», «bệnhviện») ⇒ câu model trích ĐÚNG nguyên văn vẫn bị cờ «can_cu_khong_khop» và hạ xuống
+    «can_xem». Tầng toàn văn đã có luật này từ 21/11 (`kiem_trich_dan_toan_van.co_nguyen_van_toan_van`); nay dời về đây
+    để A12, G0, phản biện máy, hội đồng khoa học dùng chung. Chữ vẫn phải trùng từng ký tự — câu model tự diễn đạt lại
+    vẫn bị loại."""
     t = chuan_hoa(trich)
-    return bool(t) and t in chuan_hoa(van_ban)
+    if not t:
+        return False
+    if t in chuan_hoa(van_ban):
+        return True
+    t_lien = re.sub(r"\s+", "", t)
+    if len(t_lien) < DO_DAI_TOI_THIEU_BO_KHOANG_TRANG:
+        return False
+    for v in (van_ban or "", re.sub(r"(?<=\w)-\s+(?=\w)", "", van_ban or "")):
+        if t_lien in re.sub(r"\s+", "", chuan_hoa(v)):
+            return True
+    return False
 
 
 def chia_lo(ds: Sequence[Any], co: int) -> List[List[Any]]:

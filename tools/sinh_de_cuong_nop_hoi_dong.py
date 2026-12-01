@@ -2333,7 +2333,10 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
 
 _TEN_MUC_SAP = {1: "Quần thể phân tích", 3: "Thống kê mô tả", 4: "Phân tích chính", 5: "Phân tích đa biến",
                 6: "Xử lý dữ liệu thiếu", 7: "Phân tích nhóm nhỏ", 8: "Kiểm soát đa so sánh", 9: "Phân tích độ nhạy",
-                10: "Phần mềm", 16: "Đánh giá kinh tế"}
+                10: "Phần mềm", 16: "Đánh giá kinh tế",
+                # 01/12/2026: §18 yếu tố riêng của biến thể thiết kế ngoài 8 mã (tools/bien_the_thiet_ke.py) — đề cương
+                # nộp mô tả đúng thiết kế thật (stepped-wedge, ITS, tổng quan phạm vi…), không chỉ mã chuỗi
+                18: "Yếu tố riêng của biến thể thiết kế"}
 _BO_NHAN_SAP = re.compile(r"^(?:Mô tả can thiệp|Cỡ mẫu cuối|Tiêu chí nhận|Tiêu chí loại|Packages|Random seed|"
                           r"Kết cục được coi là kết cục chính|Cảnh báo)", re.IGNORECASE)
 
