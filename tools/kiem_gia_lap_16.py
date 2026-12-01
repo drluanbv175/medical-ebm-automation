@@ -96,10 +96,16 @@ def kiem_mot(p: Path) -> List[str]:
     # 23/11/2026: phân tích SAP mà G6 chạy LỖI ⇒ G7 chỉ có ô chờ cho kết quả đó. Trước đây không chốt nào đọc trạng
     # thái từng phân tích: trên CI (không R/SPSS) mọi phân tích thiết kế đặc thù bị xếp LỖI mà kịch bản chẩn
     # đoán/dự báo/gộp vẫn xanh. Chỉ rct_kinh_te đỏ (gián tiếp, qua CHEERS 22).
-    pt_loi = [str(x.get("id")) for x in g6.get("phan_tich") or [] if isinstance(x, dict)
-              and x.get("trang_thai") == "LOI"]
+    pt_loi = [x for x in g6.get("phan_tich") or [] if isinstance(x, dict) and x.get("trang_thai") == "LOI"]
     if pt_loi:
-        loi.append(f"G6 chạy LỖI {len(pt_loi)} phân tích SAP: {', '.join(pt_loi)[:200]}")
+        loi.append(f"G6 chạy LỖI {len(pt_loi)} phân tích SAP: {', '.join(str(x.get('id')) for x in pt_loi)[:200]}")
+        # 01/12/2026: in kèm NGUYÊN NHÂN từng phân tích (kiểm chéo + đại lượng lệch, hoặc dòng lỗi) — trước đây log
+        # CI chỉ có mã phân tích, không truy được vì sao (CI giả lập PLS-SEM nhóm nữ đỏ hai lần không rõ lý do).
+        for x in pt_loi:
+            chi_tiet = "; ".join(x.get("kiem_cheo_lech") or []) or str(x.get("ly_do") or "")
+            kc = f"kiểm chéo {x['kiem_cheo']}: " if x.get("kiem_cheo") else ""
+            ma = f" (mã {x['ma_thoat']})" if x.get("ma_thoat") is not None else ""
+            loi.append(f"↳ {x.get('id')}{ma}: {kc}{chi_tiet}"[:400])
     # 23/11/2026: kiểm chéo SPSS/R ra LỆCH/LỖI/TỪ CHỐI mà kịch bản vẫn xanh — giả lập trên máy có R/SPSS từng lọt hai
     # LỆCH (z = 1,96 làm tròn ở Python rồi ở script R). Máy không có R/SPSS (CI) ra KHONG_DO_DUOC — không đỏ.
     kc_hong = [f"{x.get('id')}={x.get('kiem_cheo')}" for x in g6.get("phan_tich") or [] if isinstance(x, dict)

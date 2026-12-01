@@ -3886,12 +3886,21 @@ if (isTRUE(CH$kiem_cheo)) kq$csem <- tryCatch(withCallingHandlers({
   pp <- CH$plspredict
   if (!is.null(pp)) {
     dich <- unlist(pp$dich); muc_dich <- unlist(MUC[dich])
+    # 01/12/2026: cSEM::resampleData(.seed = NULL) gọi set.seed(seed = NULL) — gieo lại theo đồng hồ/PID — nên
+    # set.seed() bên ngoài VÔ HIỆU: nếp gấp chéo đổi mỗi lượt (đo: hai lượt cùng script nhóm nữ 59 ca khác 315 trường,
+    # CHỈ ở plspredict; CI giả lập PLS-SEM đỏ/xanh xen kẽ trên CÙNG commit). cSEM chỉ nhận .seed khi .r = 1 ⇒ chạy
+    # `lap` lần .r = 1, mỗi lần một hạt giống tường minh, rồi lấy TRUNG BÌNH chỉ số — đúng phép gộp của
+    # predict(.r = lap) (cSEM 0.7.1: chỉ số tính TỪNG lần lặp rồi Reduce("+", …)/.r).
     du_doan <- function(j, lap) {
-      set.seed(SEED + j - 1L)  # cSEM chỉ nhận .seed khi .r = 1 ⇒ đặt hạt giống cho bộ sinh số mặc định của R
-      pr <- cSEM::predict(r, .benchmark = "lm", .cv_folds = as.integer(pp$k), .r = lap,
-                          .approach_predict = "direct")
-      pm <- pr$Prediction_metrics; pm <- pm[pm$Name %in% muc_dich, , drop = FALSE]
-      lay <- function(cot) as.list(stats::setNames(as.numeric(pm[[cot]]), pm$Name))
+      ds <- lapply(seq_len(lap), function(q) {
+        pr <- cSEM::predict(r, .benchmark = "lm", .cv_folds = as.integer(pp$k), .r = 1L,
+                            .seed = SEED + (j - 1L) * lap + q - 1L, .approach_predict = "direct")
+        x <- pr$Prediction_metrics; x[x$Name %in% muc_dich, , drop = FALSE]
+      })
+      pm <- ds[[1]]
+      stopifnot(all(vapply(ds, function(x) identical(x$Name, pm$Name), TRUE)))
+      lay <- function(cot) as.list(stats::setNames(Reduce(`+`, lapply(ds, function(x) as.numeric(x[[cot]]))) / lap,
+                                                   pm$Name))
       list(rmse_pls = lay("RMSE_target"), mae_pls = lay("MAE_target"), rmse_lm = lay("RMSE_benchmark"),
            mae_lm = lay("MAE_benchmark"), q2_predict = lay("Q2_predict"))
     }
