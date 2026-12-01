@@ -1667,6 +1667,10 @@ def tn_ton_09(ctx: NguCanh) -> KetQuaDo:
 #              chịu trách nhiệm — quản lý chất lượng dựa trên rủi ro theo khâu (ICH E6(R3)).
 _PHAN_RIENG_TU: Tuple[str, ...] = ("tomtat", "datvande", "tongquan", "cauhoi", "muctieu", "thietke", "doituong",
                                    "bienso", "comau", "sap", "dukien_ketqua", "sailech")
+# Định vị thư mục (DOI, URL, PMID, ISBN) không phải định danh người tham gia: bỏ trước khi dò. 01/12/2026 — DOI
+# «10.1108/EJM-02-2019-0189» ở ngưỡng PLS-SEM của kế hoạch phân tích bị nhận là SĐT («02-2019-0189»).
+_DINH_VI_THU_MUC_RE = re.compile(r"https?://\S+|\bdoi:\s*\S+|\b10\.\d{4,9}/\S+|\bPMID:?\s*\d+|\bISBN[:\s]*[\dXx-]+",
+                                 re.IGNORECASE)
 
 
 def tn_ton_10(ctx: NguCanh) -> List[KetQuaDo]:
@@ -1685,7 +1689,8 @@ def tn_ton_10(ctx: NguCanh) -> List[KetQuaDo]:
         dong = [(i + 1, d) for i, (d, k) in enumerate(zip(ctx.md.split("\n"), ctx.phan_dong)) if k == p]
         if not dong:
             continue
-        bat = [f"dòng {so}: {nhan}" for so, d in dong for nhan, mau in CC._PII_PATTERNS if mau.search(d)]
+        bat = [f"dòng {so}: {nhan}" for so, d in dong for nhan, mau in CC._PII_PATTERNS
+               if mau.search(_DINH_VI_THU_MUC_RE.sub(" ", d))]
         ra.append(_kq("TN-TON-10", ten, p, "ton_trong", DO if bat else XANH, ly,
                       bat[:8] or [f"không thấy SĐT/CCCD/email trong {len(dong)} dòng"]))
     return ra

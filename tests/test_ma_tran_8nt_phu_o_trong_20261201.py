@@ -63,6 +63,23 @@ def test_ton_10_bat_sdt_khong_in_gia_tri(tmp_path):
     assert "SĐT_VN" in o[0].chi_tiet[0] and "345" not in " ".join(o[0].chi_tiet)
 
 
+@pytest.mark.parametrize("dinh_vi", ["doi:10.1108/EJM-02-2019-0189", "https://doi.org/10.1108/EJM-02-2019-0189",
+                                     "PMID: 0912345678", "ISBN 0-912-345-678"])
+def test_ton_10_dinh_vi_thu_muc_khong_phai_so_dien_thoai(tmp_path, dinh_vi):
+    # 01/12/2026: DOI ở ngưỡng PLS-SEM của kế hoạch phân tích bị nhận là SĐT (lane gia-lap cross_sectional_pls_sem)
+    md = DE_CUONG.replace("Hồi quy logistic thứ tự.",
+                          f"Hồi quy logistic thứ tự. Shmueli G. Eur J Mark. 2019. {dinh_vi}.")
+    o = _o(T.tn_ton_10(_ctx(tmp_path, md)), "sap", "ton_trong", "TN-TON-10")
+    assert o and o[0].trang_thai == T.XANH, o and o[0].chi_tiet
+
+
+def test_ton_10_so_dien_thoai_canh_dinh_vi_van_bi_bat(tmp_path):
+    md = DE_CUONG.replace("Hồi quy logistic thứ tự.",
+                          "Hồi quy logistic thứ tự. doi:10.1108/EJM-02-2019-0189. Gọi 0912 345 678 để hỏi.")
+    o = _o(T.tn_ton_10(_ctx(tmp_path, md)), "sap", "ton_trong", "TN-TON-10")
+    assert o and o[0].trang_thai == T.DO and "SĐT_VN" in o[0].chi_tiet[0]
+
+
 def test_ton_10_khong_quet_phan_co_dinh_danh_hop_le(tmp_path):
     md = DE_CUONG.replace("1. Tác giả A. Tiêu đề. Tạp chí. 2026. PMID: 11111111.",
                           "1. Tác giả A. Tiêu đề. Tạp chí. 2026. doi:10.1037/0033-2909.88.3")
