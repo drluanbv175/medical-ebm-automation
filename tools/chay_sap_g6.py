@@ -53,6 +53,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -955,6 +956,51 @@ def _doc_json(p: Path) -> dict:
         return {}
 
 
+#: Dòng đầu ra mang NGUYÊN NHÂN (công cụ con in 🔴/⚪/✗, dòng kiểm chéo, lỗi Python/R) — ưu tiên hơn ba dòng cuối.
+_DONG_NGUYEN_NHAN = re.compile(r"🔴|⚪|✗|⛔|Kiểm chéo|kiểm chéo|lệch|LECH|Traceback|Error|Lỗi|lỗi|Execution halted",
+                               re.UNICODE)
+
+
+def ly_do_loi(out: str, err: str, so_dong: int = 3) -> str:
+    """Lý do một phân tích LỖI — dòng mang nguyên nhân trước, rồi các dòng cuối.
+
+    01/12/2026 (CI giả lập PLS-SEM đỏ hai lần, nhóm nữ `NC_nu`): `pls_sem.py` ghi đủ tệp rồi trả mã ≠ 0 vì kiểm chéo
+    seminr ↔ cSEM; ba dòng cuối chỉ là «✓ …summary.json | ✓ …kiem_cheo.json | Cần bác sĩ kiểm chứng.» ⇒ báo cáo giả lập
+    không cho biết đại lượng nào lệch, không truy được nguyên nhân gốc."""
+    dong = [x.strip() for x in (out + "\n" + err).splitlines() if x.strip()]
+    nguyen_nhan = [x for x in dong if _DONG_NGUYEN_NHAN.search(x)][-so_dong:]
+    cuoi = [x for x in dong[-so_dong:] if x not in nguyen_nhan]
+    return " | ".join(nguyen_nhan + cuoi)[:500]
+
+
+#: Đồng hồ tệp thô (NTFS/Windows, OneDrive) — tệp ghi ngay sau lúc bắt đầu có thể mang mtime sớm hơn chút ít.
+DUNG_SAI_DONG_HO_GIAY = 2.0
+
+
+def doc_kiem_cheo_trong_luot(p: Path, bat_dau: float) -> dict:
+    """Tệp kiểm chéo nếu được ghi TRONG lượt chạy bắt đầu lúc `bat_dau` (epoch giây); tệp cũ hơn ⇒ {} — không quy kết
+    quả kiểm chéo của lượt trước cho phân tích vừa lỗi."""
+    try:
+        if p.stat().st_mtime < bat_dau - DUNG_SAI_DONG_HO_GIAY:
+            return {}
+    except OSError:
+        return {}
+    return _doc_json(p)
+
+
+def lech_kiem_cheo(kc: dict, toi_da: int = 5) -> list:
+    """Các dòng LECH của tệp `<gate>_kiem_cheo.json` (đại lượng · chênh · dung sai), xếp theo mức vượt dung sai."""
+    ra = []
+    for x in kc.get("dong") or []:
+        if not isinstance(x, dict) or x.get("ket") != "LECH":
+            continue
+        ch, ds = x.get("chenh"), x.get("dung_sai")
+        vuot = ch / ds if isinstance(ch, (int, float)) and isinstance(ds, (int, float)) and ds > 0 else float("inf")
+        so = f" chênh {ch:.4g} > dung sai {ds:.4g}" if vuot != float("inf") else ""
+        ra.append((vuot, f"{x.get('nhom', '')} | {x.get('ten', '')}{so}"))
+    return [t for _v, t in sorted(ra, key=lambda p: -p[0])[:toi_da]]
+
+
 def lenh_kiem(args) -> int:
     d = thu_muc(args.study)
     dt = doc_dac_ta(d)
@@ -1175,6 +1221,7 @@ def lenh_chay(args) -> int:
             lenh = [sys.executable, str(TOOLS / cong_cu), "--data", str(csv_khoa), "--study", args.study,
                     "--gate", gate, *doi_so_run_stats(pt), *(["--kiem-cheo"] if args.kiem_cheo else [])]  # fmt: skip
         print(f"▶  {pt['id']} ({pt['vai']}, {pt.get('sap_muc')}) — gate {gate}", flush=True)
+        bat_dau_pt = time.time()
         try:
             r = subprocess.run(lenh, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                timeout=THOI_HAN, stdin=subprocess.DEVNULL, cwd=BASE, check=False)  # fmt: skip
@@ -1186,8 +1233,13 @@ def lenh_chay(args) -> int:
         tom = _doc_json(d / f"{gate}_analysis_summary.json")
         muc |= {"gate": gate, "ma_thoat": ma_pt, "nhat_ky": f"{THU_MUC_NHAT_KY}/{pt['id']}.log"}
         if ma_pt != 0 or not tom:
-            dong_cuoi = [x for x in (out + "\n" + err).splitlines() if x.strip()][-3:]
-            muc |= {"trang_thai": "LOI", "ly_do": " | ".join(dong_cuoi)[:500]}
+            muc |= {"trang_thai": "LOI", "ly_do": ly_do_loi(out, err)}
+            # 01/12/2026: công cụ con đã ghi tệp kiểm chéo TRONG LƯỢT NÀY (mtime ≥ lúc bắt đầu — tệp cũ của lượt trước
+            # không được quy cho lượt này) ⇒ ghi trạng thái + đại lượng lệch để báo cáo tự nói nguyên nhân.
+            if kc := doc_kiem_cheo_trong_luot(d / f"{gate}_kiem_cheo.json", bat_dau_pt):
+                muc["kiem_cheo"] = kc.get("trang_thai") or "KHONG_DO_DUOC"
+                if lech := lech_kiem_cheo(kc):
+                    muc["kiem_cheo_lech"] = lech
             ma = 1
             print(f"   ✗ lỗi (mã {ma_pt}) — {muc['ly_do'][:200]}")
         else:
