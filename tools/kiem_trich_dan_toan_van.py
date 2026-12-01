@@ -295,17 +295,12 @@ def cap_can_xem(bc: Dict[str, Any], ca_cau_ty_le: bool = True) -> List[Dict[str,
 def co_nguyen_van_toan_van(trich: str, doan: str) -> bool:
     """Nguyên văn như `API.co_nguyen_van`; trượt thì so lần hai bỏ MỌI khoảng trắng — 21/11/2026: PDF tiếng Việt bị
     thư viện đọc PDF cắt dòng giữa từ («b\\nệnh nhân», «t\\nỷ lệ») nên câu trích thật không khớp. Chữ vẫn phải trùng
-    từng ký tự; câu model tự diễn đạt lại vẫn bị loại."""
-    if API.co_nguyen_van(trich, doan):
-        return True
-    t = re.sub(r"\s+", "", API.chuan_hoa(trich))
-    if len(t) < 15:
-        return False
-    # 21/11/2026 (Terwee 2007 thật): chữ ngắt dòng bằng gạch nối «high- est» ⇒ so thêm bản bỏ gạch nối cuối dòng
-    for d in (doan, re.sub(r"(?<=\w)-\s+(?=\w)", "", doan)):
-        if t in re.sub(r"\s+", "", API.chuan_hoa(d)):
-            return True
-    return False
+    từng ký tự; câu model tự diễn đạt lại vẫn bị loại. 21/11/2026 (Terwee 2007 thật): chữ ngắt dòng bằng gạch nối
+    «high- est» ⇒ so thêm bản bỏ gạch nối cuối dòng.
+
+    01/12/2026: luật này đã dời vào `API.co_nguyen_van` để tầng abstract (A12, G0) dùng chung — abstract Crossref tiếng
+    Việt cũng mất dấu cách ở chỗ xuống dòng. Giữ tên hàm này cho nơi gọi và test cũ."""
+    return API.co_nguyen_van(trich, doan)
 
 
 def loi_nhan_tai_lieu(so: int, cap: List[Dict[str, Any]], doan: str, tltk: str = "") -> str:
