@@ -883,7 +883,10 @@ def do_so_lieu_toan_van(ctx: NguCanh) -> List[KetQuaDo]:
 # (`tools/hoi_dong_khoa_hoc.py`) — chỉ biên bản có SHA-256 trùng ĐÚNG bản đề cương hiện tại. Mục phiếu nhận xét:
 ANH_XA_HDKH: Dict[str, Tuple[Tuple[str, str], ...]] = {
     "1": (("datvande", "khoa_hoc"), ("tongquan", "khoa_hoc")),
-    "2": (("muctieu", "khoa_hoc"), ("thietke", "khoa_hoc"), ("sap", "khoa_hoc")),
+    # 01/12/2026 (đợt 2b): mục phiếu 2 chấm CẢ phương pháp — biến số, công cụ, quản trị dữ liệu, kiểm soát sai lệch là
+    # phần của phương pháp; trước đó bốn ô «khoa học» này không có phép đo nào.
+    "2": (("muctieu", "khoa_hoc"), ("thietke", "khoa_hoc"), ("sap", "khoa_hoc"), ("bienso", "khoa_hoc"),
+          ("congcu", "khoa_hoc"), ("quantri_dulieu", "khoa_hoc"), ("sailech", "khoa_hoc")),
     "3": (("dukien_ketqua", "khoa_hoc"),),
     "4": (("tltk", "trung_thuc"),),
 }
@@ -1775,6 +1778,8 @@ _DINH_VI_RE = re.compile(
     r"(?:Quyết định|Thông tư|Nghị định|Luật|Công văn|Chỉ thị|Nghị quyết)\s+(?:số\s+)?\d+|"
     r"[A-ZÀ-Ỹ][^.:;\n]{1,60}:\s*[^.:;\n]{3,100};\s*(?:19|20)\d{2}", re.IGNORECASE)
 _SO_TRICH_RE = re.compile(r"\[(\d+(?:\s*[-–,]\s*\d+)*)\]")
+# Định vị nguồn TẠI CHỖ trong mệnh đề (chưa thành mục đánh số): PMID, DOI.
+_DINH_VI_TAI_CHO_RE = re.compile(r"\bPMID\s*:?\s*\d{5,9}\b|\bdoi\s*:|\b10\.\d{4,9}/\S+", re.IGNORECASE)
 # Chỉ phần mà nội dung là KHẲNG ĐỊNH dựa trên nguồn: ở đó «làm lại được» nghĩa là kiểm lại được từng khẳng định. Phần mô
 # tả quy trình (đối tượng, biến, công cụ, cỡ mẫu, SAP…) «làm lại được» nghĩa là làm lại QUY TRÌNH — một trích dẫn tra
 # được không chứng minh điều đó, gắn vào sẽ thành xanh giả.
@@ -1898,6 +1903,1293 @@ def tn_qc_10(ctx: NguCanh) -> List[KetQuaDo]:
     return ra
 
 
+# ═══════════════════ NHÓM J — CỘT HỢP LỆ–TIN CẬY: PHỦ Ô TRỐNG (01/12/2026, đợt 2) ═══════════════════
+# Bác sĩ 30/11: «ô chưa có phép đo ⇒ ⚪ chưa đo được, không bao giờ xanh — việc hệ phải xây tiếp». Cột «hợp lệ và tin
+# cậy» (COSMIN: đo đúng khái niệm, ổn định) còn 14 phần chưa có phép đo. Mỗi phép đo dưới đây kiểm MỘT tính chất hẹp,
+# gọi đúng tên, trên dữ liệu có cấu trúc của đề tài (ma trận mục tiêu–khái niệm–biến–công cụ, bộ biến REDCap, biến
+# phái sinh, bản đăng ký WHO TRDS) hoặc trên mệnh đề có trích dẫn — không đếm từ khoá trống nghĩa. Phần vắng ⇒ None
+# (không tạo kết quả); không đọc được dữ kiện ⇒ «chưa đo được» (không bao giờ xanh).
+_DO_LAM_SANG = (r"xét nghiệm|máy đo|thiết bị đo|huyết áp kế|điện tim|\bECG\b|siêu âm|nội soi|"
+                r"\bđo (?:huyết áp|cân nặng|chiều cao|vòng|nhịp|đường huyết|SpO2|chức năng|độ)")
+_CACH_DO: Tuple[Tuple[str, str, "re.Pattern[str]", "re.Pattern[str]"], ...] = (
+    # (mã cách đo, nhãn, mẫu nhận ở CỘT CÔNG CỤ của ma trận, mẫu nhận ở VĂN BẢN của phần). Thứ tự = ưu tiên phân loại:
+    # «Phiếu trích hồ sơ» là trích hồ sơ, không phải khảo sát. Mẫu văn bản CHẶT hơn mẫu cột công cụ: «phiếu đồng ý»,
+    # «hồ sơ đạo đức», «trích dẫn» là chữ thường của mọi đề cương, không phải mô tả cách đo.
+    ("ho_so", "trích hồ sơ/HIS",
+     re.compile(r"hồ sơ|bệnh án|eHospital|\bHIS\b|trích", re.IGNORECASE),
+     re.compile(r"hồ sơ (?:bệnh án|bệnh|khám|y tế|ngoại trú|nội trú|điện tử)|bệnh án|eHospital|\bHIS\b|"
+                r"trích (?:xuất|lục|hồ sơ|dữ liệu|thông tin|số liệu)|dữ liệu (?:có sẵn|thứ cấp|thường quy)|"
+                # 01/12/2026 (lane giả lập dự báo): «Nguồn số liệu: Hồ sơ và giấy ra viện» là nêu cách đo bằng hồ sơ
+                r"giấy ra viện|nguồn (?:số|dữ) liệu[^.\n]{0,80}?\bhồ sơ\b",
+                re.IGNORECASE)),
+    ("xet_nghiem", "xét nghiệm/đo lâm sàng",
+     re.compile(_DO_LAM_SANG, re.IGNORECASE),
+     re.compile(_DO_LAM_SANG, re.IGNORECASE)),
+    ("khao_sat", "phiếu/bộ câu hỏi/phỏng vấn",
+     re.compile(r"khảo sát|bộ câu hỏi|bảng hỏi|thang đo|phỏng vấn|tự điền|Likert|\bPROM|"
+                r"\bthang\b[^,;()]{0,40}?\d+\s*câu", re.IGNORECASE),
+     re.compile(r"khảo sát|bộ câu hỏi|bảng hỏi|phỏng vấn|tự điền|thang đo|"
+                r"phiếu (?:khảo sát|điều tra|hỏi|câu hỏi|tự điền|đánh giá)", re.IGNORECASE)),
+)
+_TU_CHUNG_KC = frozenset({"ty", "le", "muc", "do", "chung", "duoc", "so", "nguoi", "benh", "nhan", "cac", "mot"})
+_DO_LUONG_RE = re.compile(
+    r"thang đo|bộ câu hỏi|công cụ|phiếu|Cronbach|độ tin cậy|hiệu lực|giá trị|đo lường|xét nghiệm|tiêu chuẩn|"
+    r"định nghĩa|ngưỡng|phân loại|KDIGO|kiểm định|chuẩn hoá|chuẩn hóa|xác định (?:bằng|theo|khi)|[<>≤≥]\s*\d",
+    re.IGNORECASE)
+_BIEN_CO_DO_RE = re.compile(
+    r"sai lệch (?:thông tin|đo lường|nhớ lại|hồi tưởng|tự khai|người phỏng vấn|phân loại|mong (?:đợi|muốn) xã hội)|"
+    r"sai số (?:đo|thông tin|hệ thống)|mong (?:đợi|muốn) xã hội|phân loại sai|information bias|measurement bias|"
+    r"recall bias|social desirability", re.IGNORECASE)
+# «hạn chế»/«độc lập» trần là danh từ («Hạn chế của nghiên cứu», «biến độc lập») ⇒ chỉ nhận dạng động từ có tân ngữ.
+_KIEM_SOAT_RE = re.compile(r"kiểm soát|hạn chế (?:bằng|nhờ|qua|sai lệch|tối đa)|khắc phục|giảm thiểu|tập huấn|"
+                           r"ẩn danh|khống chế|làm mù|kiểm tra chéo|trích hai lần|nhập kép|hai người", re.IGNORECASE)
+# Cột biện pháp của bảng sai lệch (Nguồn sai lệch | Biểu hiện | Biện pháp khống chế).
+_COT_BIEN_PHAP_RE = re.compile(r"biện pháp|kiểm soát|khống chế|khắc phục|giảm thiểu|xử lý|phòng ngừa", re.IGNORECASE)
+# Câu viện dẫn chuẩn/công cụ BÊN NGOÀI (phải có nguồn): «theo tiêu chuẩn/hướng dẫn…», tên chuẩn, thang có tên riêng.
+_CHUAN_NGOAI_RE = re.compile(r"theo (?:tiêu chuẩn|hướng dẫn|khuyến cáo|phân loại|định nghĩa|thang)|tiêu chuẩn [A-ZĐ]|"
+                             r"KDIGO|\bADA\b|\bWHO\b|\bESC\b|\bJNC|\bAHA\b|thang (?:điểm|đo) [A-ZĐ]|"
+                             r"bộ câu hỏi [A-ZĐ]{2,}")
+_THU_CONG_CU_RE = re.compile(r"thử nghiệm (?:phiếu|bộ câu hỏi|công cụ)|thử phiếu|khảo sát thử|trích thử|thử trích|"
+                             r"\bpilot\b|tiền kiểm|tập huấn|chuẩn ho[áa] (?:điều tra viên|người thu thập|người trích)",
+                             re.IGNORECASE)
+# Kết quả dự kiến báo chất lượng đo trên chính mẫu. Dữ liệu thiếu theo biến: mọi cách đo (STROBE 14b, CONSORT) —
+# «đầy đủ»/«thiếu» trần là chữ thường («ghi đầy đủ», «thiếu máu») nên phải đi cùng dữ liệu/số liệu/giá trị.
+# Hệ số tin cậy: thang đo.
+_BAO_THIEU_RE = re.compile(r"(?:số|dữ liệu|số liệu|giá trị|tỷ lệ)\s+thiếu|thiếu (?:dữ liệu|số liệu|giá trị|thông tin)|"
+                           r"\bmissing\b|bỏ trống|không ghi nhận|độ đầy đủ|"
+                           r"đầy đủ (?:của )?(?:dữ liệu|số liệu|hồ sơ|thông tin)", re.IGNORECASE)
+_BAO_TIN_CAY_THANG_RE = re.compile(r"Cronbach|McDonald|\bomega\b|ω|độ tin cậy|nhất quán nội tại", re.IGNORECASE)
+_THANG_DO_RE = re.compile(r"thang đo|Likert|\bPROM|Cronbach|McDonald|\bomega\b|ω|nhất quán nội tại|"
+                          r"phân tích nhân tố|\bEFA\b|\bCFA\b", re.IGNORECASE)
+_CHAN_DOAN_RE = re.compile(r"chẩn đoán|\bmắc\b|bệnh (?:thận|lý|mạn)|đái tháo đường|ĐTĐ|tăng huyết áp|suy (?:tim|thận)|"
+                           r"có thai|mang thai|lọc máu|ghép (?:thận|tạng)", re.IGNORECASE)
+_NEO_DO_RE = re.compile(r"ICD|\bmã\b|\btheo\b|tiêu chuẩn|KDIGO|\bADA\b|\bWHO\b|hồ sơ|xét nghiệm|eGFR|UACR|HbA1c|\d|"
+                        r"tự khai|khai báo", re.IGNORECASE)
+# Chủ ngữ của dòng tiêu chí là CƠ SỞ/CỤM, không phải người tham gia.
+_DONG_CO_SO_RE = re.compile(r"\s*[-*+]\s+(?:Phòng khám|Cơ sở|Trạm y tế|Bệnh viện|Khoa|Cụm|Trung tâm|Đơn vị|Xã|"
+                            r"Phường)\b", re.IGNORECASE)
+_TRUONG_RANG_BUOC = frozenset({"radio", "dropdown", "yesno", "truefalse", "calc", "slider", "checkbox"})
+
+
+# Định tính (Lincoln–Guba: đáng tin, nhất quán; COREQ) và tổng quan hệ thống (trích xuất dữ liệu, RoB) có khái niệm «tin
+# cậy» riêng. Phép đo nào chỉ đúng cho đo lường định lượng thì ở các thiết kế này trả «chưa đo được» KÈM lý do — ô ⚪
+# là việc hệ còn phải xây phép đo riêng, không phải «không áp dụng» và không bao giờ xanh.
+_THIET_KE_KHONG_DINH_LUONG = frozenset({"qualitative", "systematic_review"})
+
+
+def _chi_dinh_luong(ctx: NguCanh, ma: str, ten: str, p: str, ly: str) -> Optional[KetQuaDo]:
+    if ctx.thiet_ke in _THIET_KE_KHONG_DINH_LUONG:
+        return _kq(ma, ten, p, "hop_le_tin_cay", CHUA_DO, ly,
+                   [f"phép đo dành cho đo lường định lượng; thiết kế «{ctx.thiet_ke}» cần phép đo độ tin cậy riêng "
+                    "(định tính: Lincoln–Guba/COREQ; tổng quan: trích xuất kép, RoB) — chưa xây"])
+    return None
+
+
+def _ma_tran_hl(ctx: NguCanh) -> Any:
+    """(dòng ma trận, bộ biến, biến phái sinh, lỗi đọc) — đọc một lần cho cả nhóm J."""
+    def chay() -> Tuple[List[Dict[str, str]], Dict[str, Dict[str, str]], Dict[str, Dict[str, str]], Optional[str]]:
+        import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+        dong, loi = MT.doc_ma_tran(ctx.out_dir)
+        bo_bien, loi_bb = MT.doc_bo_bien(ctx.out_dir)
+        loi_doc = None if dong else (loi[0] if loi else "chưa có ma trận mục tiêu–biến")
+        if dong and not bo_bien:
+            loi_doc = f"chưa đọc được bộ biến ({loi_bb or 'chưa dựng'})"
+        return dong or [], bo_bien or {}, MT.doc_phai_sinh(ctx.out_dir), loi_doc
+    return ctx._luu("ma_tran_hl", chay)
+
+
+def _loi_ma_tran(mt: Any) -> Optional[str]:
+    if isinstance(mt, Exception):
+        return f"{type(mt).__name__}: {str(mt)[:120]}"
+    return mt[3]
+
+
+def _cach_do_ma_tran(dong: Sequence[Dict[str, str]]) -> Dict[str, str]:
+    """Cách đo đã khai ở CỘT CÔNG CỤ của ma trận cho các dòng ĐƯỢC ĐO của câu hỏi (kết cục, phơi nhiễm, yếu tố khảo
+    sát): {mã: nhãn}. Hiệp biến/mô tả không quyết định cách đo (phiếu CRF ghi tuổi không đòi hệ số tin cậy của thang
+    đo). 01/12/2026: «yeu_to» là biến được đo của câu hỏi phân tích (PLS-SEM: mọi chỉ báo của mô hình) — bỏ qua thì đề
+    tài đo bằng bộ câu hỏi bị xếp «không rõ cách đo»."""
+    ra: Dict[str, str] = {}
+    for r in dong:
+        vt = str(r.get("vai_tro") or "").strip()
+        if not (vt.startswith("ket_cuc") or vt in ("phoi_nhiem", "yeu_to")):
+            continue
+        cc = str(r.get("cong_cu") or "")
+        for m, nhan, rx, _ in _CACH_DO:
+            if rx.search(cc):
+                ra[m] = nhan
+                break
+    return ra
+
+
+def _ket_cuc_chinh(dong: Sequence[Dict[str, str]]) -> List[Dict[str, str]]:
+    return [r for r in dong if str(r.get("vai_tro") or "").strip() == "ket_cuc_chinh"]
+
+
+def _tu_kc(khai_niem: str) -> set:
+    """Từ đặc trưng của khái niệm kết cục (bỏ dấu, bỏ phần trong ngoặc, bỏ từ chung «tỷ lệ/mức độ/người bệnh…»)."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    return set(MT._tu(re.sub(r"\([^)]*\)", " ", khai_niem))) - _TU_CHUNG_KC
+
+
+def _bi_danh_kc(khai_niem: str) -> List[set]:
+    """Bí danh trong NGOẶC của khái niệm kết cục — thường là định nghĩa vận hành:
+    «Nhiễm lao tiềm ẩn (QuantiFERON-TB Gold Plus dương tính)». `_tu_kc` bỏ ngoặc để đơn vị/ghi chú không pha loãng
+    tên; nhưng văn bản gọi kết cục bằng chính định nghĩa vận hành là ĐÃ nêu kết cục (CI #463, kịch bản lao tiềm ẩn:
+    HL-02/HL-12 đỏ giả). Chỉ nhận bí danh ≥ 2 từ đặc trưng và đòi văn bản chứa ĐỦ mọi từ — chặt hơn ngưỡng 50 % của
+    tên chính, để ghi chú trong ngoặc («kiểm duyệt khi tử vong/mất dấu») không thành xanh giả."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    ra: List[set] = []
+    for nd in re.findall(r"\(([^)]*)\)", khai_niem or ""):
+        t = set(MT._tu(nd)) - _TU_CHUNG_KC
+        if len(t) >= 2:
+            ra.append(t)
+    return ra
+
+
+def _neu_bi_danh(van: str, khai_niem: str) -> bool:
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    tv = set(MT._tu(van))
+    return any(t <= tv for t in _bi_danh_kc(khai_niem))
+
+
+def _neu_khai_niem(van: str, khai_niem: str) -> bool:
+    """Văn bản có nêu khái niệm kết cục không: ≥ 50 % từ đặc trưng của cả tên, HOẶC đủ từ CỐT LÕI sau khi gỡ khung
+    đo/cửa sổ/phạm vi («thời gian đến», «đầu tiên», «trong thời gian theo dõi»…). Ca thật (CI #463, kịch bản sống còn):
+    «Thời gian đến gãy xương đầu tiên» ↔ câu hỏi «nguy cơ tức thời gãy xương» — 2/7 từ, đỏ giả. Bộ gỡ khung dùng CHUNG
+    với cổng G7 (`g7_quality_gate._co_nhac`, một nguồn sự thật), không chép lại."""
+    import g7_quality_gate as G7Q  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    t = _tu_kc(khai_niem)
+    if t and len(t & set(MT._tu(van))) / len(t) >= 0.5:
+        return True
+    if _neu_bi_danh(van, khai_niem):
+        return True
+    return G7Q._co_nhac(van, khai_niem)
+
+
+def _cau(van: str) -> List[str]:
+    return [c.strip() for c in re.split(r"(?<=[.!?;])\s+|\n+", van) if c.strip() and not c.lstrip().startswith("#")]
+
+
+def _dung_cach_do(ctx: NguCanh, ma: str, ten: str, p: str, ly: str) -> Optional[KetQuaDo]:
+    """Phần `p` mô tả ĐỦ các cách đo đã khai ở ma trận (phiếu/hồ sơ/xét nghiệm) — không thiếu nguồn dữ liệu đo nào."""
+    nt = "hop_le_tin_cay"
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    mt = _ma_tran_hl(ctx)
+    loi = _loi_ma_tran(mt)
+    if loi:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [loi])
+    cach = _cach_do_ma_tran(mt[0])
+    if not cach:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly,
+                   ["cột công cụ của ma trận không cho biết cách đo (phiếu/hồ sơ/xét nghiệm)"])
+    rx = {m: r for m, _, _, r in _CACH_DO}
+    thieu = [nhan for m, nhan in cach.items() if not rx[m].search(van)]
+    if thieu:
+        return _kq(ma, ten, p, nt, DO, ly, [f"không nêu cách đo đã khai ở ma trận: {', '.join(thieu)}"])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"nêu đủ {len(cach)} cách đo đã khai: {', '.join(cach.values())}"])
+
+
+def _kc_co_nguon(ctx: NguCanh, ma: str, ten: str, p: str, ly: str, *, can_do_luong: bool = True
+                 ) -> Optional[KetQuaDo]:
+    """Phần `p` có ≥ 1 mệnh đề về khái niệm kết cục chính mang trích dẫn [n]; `can_do_luong` ⇒ mệnh đề đó phải nêu CÁCH
+    ĐO/ĐỊNH NGHĨA (thang đo, tiêu chuẩn, ngưỡng…)."""
+    import kiem_de_cuong_nop_hoi_dong as KDN  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    nt = "hop_le_tin_cay"
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    mt = _ma_tran_hl(ctx)
+    loi = _loi_ma_tran(mt)
+    if loi:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [loi])
+    kc = _ket_cuc_chinh(mt[0])
+    tu = set().union(*(_tu_kc(str(r.get("khai_niem") or "")) for r in kc)) if kc else set()
+    if not tu:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["ma trận chưa khai khái niệm kết cục chính"])
+    nguong = min(2, len(tu))
+    bi_danh = [t for r in kc for t in _bi_danh_kc(str(r.get("khai_niem") or ""))]
+    dat = [c for c in _cau(van) if KDN._TRICH_DAN_RE.search(c) and (not can_do_luong or _DO_LUONG_RE.search(c))
+           and (len(set(MT._tu(c)) & tu) >= nguong or any(t <= set(MT._tu(c)) for t in bi_danh))]
+    if dat:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"{len(dat)} mệnh đề có nguồn, ví dụ: «{dat[0][:110]}»"])
+    viec = "nêu cách đo/định nghĩa khái niệm kết cục chính" if can_do_luong else "nói về khái niệm kết cục chính"
+    # §6.1: «không tìm thấy» mệnh đề không phải vi phạm tường minh — không có bước đã khoá nào cam kết câu này, và
+    # phép khớp từ đặc trưng có thể trượt cách diễn đạt khác ⇒ ⚪ «chưa chứng minh được», không đỏ, không xanh.
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được: không tìm thấy mệnh đề {viec} kèm trích dẫn "
+                                             f"(từ đặc trưng: {', '.join(sorted(tu)[:6])})"])
+
+
+def tn_hl_01(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Mục tiêu đo bằng biến có thật, đúng kiểu — tập con luật HỢP LỆ của ma_tran_muc_tieu_bien (MT-03/06/07/08/10)."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    ma, ten, p, nt = "TN-HL-01", "Mục tiêu được vận hành hoá bằng biến có thật, đúng kiểu", "muctieu", "hop_le_tin_cay"
+    ly = ("mỗi mục tiêu có dòng ma trận; biến có trong bộ biến/phái sinh và từ điển G5; kiểu khai khớp kiểu trường; "
+          "phái sinh lấy từ biến có thật (COSMIN: đo đúng khái niệm)")
+    if not ctx.van_phan(p).strip():
+        return None
+    k = MT.kiem(ctx.out_dir, ctx.study)
+    if k.get("trang_thai") not in (MT.TRANG_THAI_DAT, MT.TRANG_THAI_CHUA_DAT):
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"{k.get('trang_thai')}: {k.get('tom_tat')}"])
+    loi = [x for x in k.get("loi") or [] if x.get("ma") in ("MT-03", "MT-06", "MT-07", "MT-08", "MT-10")]
+    if loi:
+        return _kq(ma, ten, p, nt, DO, ly, [f"{x.get('ma')}: {x.get('noi_dung')}" for x in loi[:6]])
+    return _kq(ma, ten, p, nt, XANH, ly, ["mọi mục tiêu có biến có thật, đúng kiểu (MT-03/06/07/08/10 không lỗi)"])
+
+
+def tn_hl_02(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Câu hỏi nêu đúng khái niệm kết cục chính, và kết cục đó được vận hành hoá (công cụ + câu/mục + biến có thật)."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    ma, ten = "TN-HL-02", "Kết cục của câu hỏi được vận hành hoá (công cụ, câu hỏi, biến)"
+    p, nt = "cauhoi", "hop_le_tin_cay"
+    ly = "khái niệm kết cục của câu hỏi = kết cục chính của ma trận, đo bằng công cụ + câu/mục + biến có trong bộ biến"
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    mt = _ma_tran_hl(ctx)
+    loi = _loi_ma_tran(mt)
+    if loi:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [loi])
+    dong, bo_bien, ps, _ = mt
+    kc = _ket_cuc_chinh(dong)
+    if not kc:
+        return _kq(ma, ten, p, nt, DO, ly, ["ma trận không khai dòng kết cục chính (vai_tro = ket_cuc_chinh)"])
+    co = {k.casefold() for k in bo_bien} | {k.casefold() for k in ps}
+    chi: List[str] = []
+    for r in kc:
+        thieu = [c for c in ("cong_cu", "cau_hoi", "bien") if MT._trong(r.get(c))]
+        if thieu:
+            chi.append(f"kết cục chính «{r.get('khai_niem')}» thiếu cột: {', '.join(thieu)}")
+        elif str(r.get("bien")).strip().casefold() not in co:
+            chi.append(f"biến kết cục chính «{r.get('bien')}» không có trong bộ biến/phái sinh")
+    khop = [r for r in kc if _neu_khai_niem(van, str(r.get("khai_niem") or ""))]
+    if not khop:
+        chi.append("câu hỏi không nêu khái niệm kết cục chính của ma trận: «"
+                   + "; ".join(str(r.get("khai_niem")) for r in kc)[:120] + "»")
+    if chi:
+        return _kq(ma, ten, p, nt, DO, ly, chi)
+    return _kq(ma, ten, p, nt, XANH, ly, [f"«{khop[0].get('khai_niem')}» ↔ biến {khop[0].get('bien')} · "
+                                         f"{str(khop[0].get('cong_cu'))[:60]}"])
+
+
+def tn_hl_03(ctx: NguCanh) -> Optional[KetQuaDo]:
+    return _dung_cach_do(ctx, "TN-HL-03", "Tóm tắt nêu đúng nguồn dữ liệu đo đã khai", "tomtat",
+                         "người đọc tóm tắt biết kết quả đo từ đâu (phiếu/hồ sơ/xét nghiệm) — khớp ma trận công cụ")
+
+
+def tn_hl_04(ctx: NguCanh) -> Optional[KetQuaDo]:
+    return _kc_co_nguon(ctx, "TN-HL-04", "Đặt vấn đề nói đúng khái niệm sẽ đo, có nguồn", "datvande",
+                        "vấn đề được đặt ra là chính khái niệm kết cục chính của ma trận (đo đúng cái cần đo — COSMIN "
+                        "construct validity), và mệnh đề về nó có trích dẫn", can_do_luong=False)
+
+
+def tn_hl_05(ctx: NguCanh) -> Optional[KetQuaDo]:
+    if not ctx.van_phan("tongquan").strip():
+        return None
+    chan = _chi_dinh_luong(ctx, "TN-HL-05", "Tổng quan có cách đo khái niệm kết cục chính, có nguồn", "tongquan", "")
+    if chan:
+        return chan
+    return _kc_co_nguon(ctx, "TN-HL-05", "Tổng quan có cách đo khái niệm kết cục chính, có nguồn", "tongquan",
+                        "tổng quan rà cách khái niệm kết cục đã được đo/định nghĩa ở y văn (COSMIN — chọn công cụ có "
+                        "căn cứ)")
+
+
+def tn_hl_06(ctx: NguCanh) -> Optional[KetQuaDo]:
+    return _dung_cach_do(ctx, "TN-HL-06", "Thiết kế nêu đủ nguồn dữ liệu đo đã khai", "thietke",
+                         "thiết kế xác định cách thu thập cho mọi biến đo (phiếu/hồ sơ/xét nghiệm) — khớp ma trận")
+
+
+def tn_hl_07(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Tiêu chuẩn chọn/loại có định nghĩa vận hành: tiêu chí chẩn đoán có mã/tiêu chuẩn/ngưỡng; tuổi có con số."""
+    ma, ten, p, nt = "TN-HL-07", "Tiêu chuẩn chọn/loại đo được (mã, tiêu chuẩn, ngưỡng)", "doituong", "hop_le_tin_cay"
+    ly = "tiêu chuẩn chẩn đoán/tình trạng nêu cách xác định (ICD, tiêu chuẩn, xét nghiệm, hồ sơ); tuổi có ngưỡng số"
+    if not ctx.van_phan(p).strip():
+        return None
+    if ctx.thiet_ke == "systematic_review":
+        # Tiêu chuẩn chọn của tổng quan là tiêu chuẩn chọn NGHIÊN CỨU (PRISMA 2020 mục 5): «Báo cáo nhập viện vì suy
+        # tim» là điều kiện về kết cục được báo cáo, không phải chẩn đoán của một người (CI #463 — đỏ giả).
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["tổng quan hệ thống: tiêu chuẩn chọn là của NGHIÊN CỨU (PRISMA 2020 "
+                                                  "mục 5) — phép đo định nghĩa vận hành chẩn đoán dành cho người tham "
+                                                  "gia; phép đo riêng cho tổng quan chưa xây"])
+    if not ctx.md or not isinstance(ctx.phan_dong, list) or not isinstance(ctx.tieu_de_dong, list):
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa tách được dòng của đề cương"])
+    # Dòng tiêu chí của CƠ SỞ/CỤM (thử nghiệm cụm, đa trung tâm) không phải chẩn đoán của người tham gia: «Phòng khám
+    # … có bác sĩ quản lý tăng huyết áp» (CI #463 — đỏ giả).
+    dong = [d.strip() for d, k, t in zip(ctx.md.split("\n"), ctx.phan_dong, ctx.tieu_de_dong)
+            if k == p and t and re.search(r"Tiêu chuẩn", t, re.IGNORECASE) and re.match(r"\s*[-*+]\s+\S", d)
+            and not _DONG_CO_SO_RE.match(d)]
+    if not dong:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["không nhận diện được dòng tiêu chuẩn chọn/loại dạng liệt kê"])
+    loi = [d[:110] for d in dong if (_CHAN_DOAN_RE.search(d) and not _NEO_DO_RE.search(d))
+           or (re.search(r"tuổi", d, re.IGNORECASE) and not re.search(r"\d", d))]
+    if loi:
+        return _kq(ma, ten, p, nt, DO, ly, [f"chưa vận hành hoá: «{x}»" for x in loi[:6]])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{len(dong)} tiêu chí, tiêu chí chẩn đoán/tuổi đều có mã/tiêu chuẩn/ngưỡng"])
+
+
+def tn_hl_08(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Biến kết cục được ràng buộc khi nhập (miền giá trị/mã hoá/kiểm định kiểu) hoặc tính bằng công thức."""
+    ma, ten, p, nt = "TN-HL-08", "Biến kết cục ràng buộc miền giá trị khi nhập", "quantri_dulieu", "hop_le_tin_cay"
+    ly = ("dữ liệu kết cục ổn định nhờ ràng buộc khi nhập: trường lựa chọn có mã, ô số/ngày có kiểm định kiểu, hoặc "
+          "biến phái sinh có công thức — không ô chữ tự do")
+    if not ctx.van_phan(p).strip():
+        return None
+    chan = _chi_dinh_luong(ctx, ma, ten, p, ly)
+    if chan:
+        return chan
+    mt = _ma_tran_hl(ctx)
+    loi = _loi_ma_tran(mt)
+    if loi:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [loi])
+    dong, bo_bien, ps, _ = mt
+    bb = {k.casefold(): v for k, v in bo_bien.items()}
+    pss = {k.casefold(): v for k, v in ps.items()}
+    kc = sorted({str(r.get("bien")).strip() for r in dong
+                 if str(r.get("vai_tro") or "").startswith("ket_cuc") and str(r.get("bien") or "").strip()})
+    if not kc:
+        return _kq(ma, ten, p, nt, DO, ly, ["ma trận không khai biến kết cục"])
+    chi: List[str] = []
+    for b in kc:
+        r = bb.get(b.casefold())
+        if r is not None:
+            ft = str(r.get("Field Type") or "").strip().lower()
+            kd = str(r.get("Text Validation Type OR Show Slider Number") or "").strip()
+            if ft not in _TRUONG_RANG_BUOC and not (ft == "text" and kd):
+                chi.append(f"«{b}»: trường {ft or '?'} không ràng buộc")
+        elif b.casefold() in pss:
+            if not str(pss[b.casefold()].get("cong_thuc") or "").strip():
+                chi.append(f"«{b}»: biến phái sinh chưa có công thức")
+        else:
+            chi.append(f"«{b}»: không có trong bộ biến/phái sinh")
+    if chi:
+        return _kq(ma, ten, p, nt, DO, ly, chi[:8])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{len(kc)} biến kết cục đều ràng buộc khi nhập hoặc tính bằng công thức"])
+
+
+def tn_hl_09(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Kết quả dự kiến báo chất lượng đo trên chính mẫu: dữ liệu thiếu theo biến (mọi cách đo); hệ số tin cậy khi đo
+    bằng thang đo (cột công cụ nói thang đo, hoặc kế hoạch phân tích đã định tính hệ số tin cậy/phân tích nhân tố)."""
+    ma, ten = "TN-HL-09", "Kết quả dự kiến báo chất lượng đo (dữ liệu thiếu, hệ số tin cậy thang đo)"
+    p, nt = "dukien_ketqua", "hop_le_tin_cay"
+    ly = ("trình bày chất lượng đo trên chính mẫu: số/tỷ lệ thiếu theo biến (STROBE 14b; CONSORT), hệ số tin cậy cho "
+          "thang đo mà kế hoạch phân tích đã định (COSMIN) — phân tích đã định thì phải có khung bảng")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    chan = _chi_dinh_luong(ctx, ma, ten, p, ly)
+    if chan:
+        return chan
+    mt = _ma_tran_hl(ctx)
+    loi = _loi_ma_tran(mt)
+    if loi:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [loi])
+    cach = _cach_do_ma_tran(mt[0])
+    if not cach:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["cột công cụ của ma trận không cho biết cách đo"])
+    # §6.1 (ranh giới đỏ/⚪ — 01/12/2026): ĐỎ chỉ khi bản nộp BỎ một cam kết của bước đã khoá — kế hoạch phân tích
+    # hoặc ma trận (G3/G4) đã định hệ số tin cậy cho thang đo mà kết quả dự kiến không có khung báo. Khung báo dữ liệu
+    # thiếu theo biến không do bước khoá nào cam kết ⇒ vắng là ⚪ «chưa chứng minh được».
+    lech_khoa: List[str] = []
+    vang: List[str] = []
+    if not _BAO_THIEU_RE.search(van):
+        vang.append("số/tỷ lệ dữ liệu thiếu theo biến")
+    if "khao_sat" in cach:
+        cc = " ".join(str(r.get("cong_cu") or "") for r in mt[0])
+        sap = ctx.van_phan("sap")
+        if (_THANG_DO_RE.search(cc) or _BAO_TIN_CAY_THANG_RE.search(sap)) and not _BAO_TIN_CAY_THANG_RE.search(van):
+            lech_khoa.append("hệ số tin cậy của thang đo (kế hoạch phân tích/thang đo đã định, chưa có khung bảng)")
+    if lech_khoa:
+        return _kq(ma, ten, p, nt, DO, ly, [f"chưa dự kiến báo: {'; '.join(lech_khoa + vang)}"])
+    if vang:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được — chưa thấy khung báo: {'; '.join(vang)}"])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"có khung báo chất lượng đo cho {', '.join(cach.values())}"])
+
+
+def _o_bang(dong: str) -> List[str]:
+    return [o.strip() for o in dong.strip().strip("|").split("|")]
+
+
+def _don_vi_sai_lech(van: str) -> List[Tuple[str, bool]]:
+    """(mô tả, có biện pháp) cho từng sai lệch đo lường/thông tin được nêu — đọc theo CẤU TRÚC.
+
+    Bảng: mỗi DÒNG nêu sai lệch là một đơn vị; có biện pháp ⇔ ô ở cột tiêu đề «Biện pháp/kiểm soát/khống chế…» có nội
+    dung (khớp chữ ở dòng khác của bảng KHÔNG tính). Bảng không có cột biện pháp ⇒ chính dòng đó phải nêu biện pháp.
+    Văn xuôi: mỗi đoạn là một đơn vị, biện pháp nêu trong cùng đoạn. Dòng TIÊU ĐỀ không thuộc đơn vị nào (01/12/2026):
+    tiêu đề «Sai số và biện pháp khống chế» dính liền đoạn văn từng làm chữ «khống chế» của tiêu đề tính là
+    biện pháp."""
+    ra: List[Tuple[str, bool]] = []
+    for khoi in re.split(r"\n\s*\n", van):
+        dong = [d for d in khoi.split("\n") if d.strip() and not _DE_MUC_RE.match(d)]
+        if not dong:
+            continue
+        if all(d.lstrip().startswith("|") for d in dong):
+            tieu_de = _o_bang(dong[0])
+            cot = next((i for i, o in enumerate(tieu_de) if _COT_BIEN_PHAP_RE.search(o)), None)
+            for d in dong[1:]:
+                if re.fullmatch(r"\s*\|?[\s:|-]*", d) or not _BIEN_CO_DO_RE.search(d):
+                    continue
+                o = _o_bang(d)
+                if cot is not None:
+                    bp = o[cot] if cot < len(o) else ""
+                    co = len(bp) >= 8 and not re.search(r"\[CẦN|^(?:—|–|-|chưa|không)\W*$", bp, re.IGNORECASE)
+                else:
+                    co = bool(_KIEM_SOAT_RE.search(d))
+                ra.append((o[0][:90], co))
+        else:
+            van_khoi = "\n".join(dong)
+            if _BIEN_CO_DO_RE.search(van_khoi):
+                ra.append((van_khoi.strip()[:90].replace("\n", " "), bool(_KIEM_SOAT_RE.search(van_khoi))))
+    return ra
+
+
+def tn_hl_10(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """MỌI sai lệch đo lường/thông tin được nêu đều có biện pháp kiểm soát (đọc theo dòng bảng/đoạn văn)."""
+    ma, ten, p, nt = "TN-HL-10", "Sai lệch đo lường được nhận diện và kiểm soát", "sailech", "hop_le_tin_cay"
+    ly = ("sai lệch thông tin/đo lường (nhớ lại, mong đợi xã hội, phân loại sai) nào được nêu cũng có biện pháp kiểm "
+          "soát — ở cột biện pháp của đúng dòng bảng, hoặc trong cùng đoạn văn")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    dv = _don_vi_sai_lech(van)
+    if not dv:
+        # §6.1: vắng ⇒ ⚪. Sai lệch ĐÃ CHỐT ở G1 mà bản nộp bỏ thì TN-TL-05 đỏ; ở đây không có vị trí nào sai để chỉ ra
+        # (CI #463: tổng quan, thử nghiệm cụm — đỏ giả).
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: phần sai lệch chưa nhận diện sai lệch đo "
+                                                  "lường/thông tin nào"])
+    thieu = [m for m, co in dv if not co]
+    if thieu:
+        return _kq(ma, ten, p, nt, DO, ly, [f"«{m}» không có biện pháp kiểm soát" for m in thieu[:6]])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{len(dv)} sai lệch đo lường/thông tin đều có biện pháp kiểm soát, ví dụ "
+                                         f"«{dv[0][0][:60]}»"])
+
+
+def tn_hl_11(ctx: NguCanh) -> Optional[KetQuaDo]:
+    if not ctx.van_phan("daoduc").strip():
+        return None
+    if ctx.thiet_ke == "systematic_review":  # không có người tham gia để mô tả cách đo
+        return _chi_dinh_luong(ctx, "TN-HL-11", "Hồ sơ đạo đức mô tả đúng cách đo đã khai", "daoduc", "")
+    return _dung_cach_do(ctx, "TN-HL-11", "Hồ sơ đạo đức mô tả đúng cách đo đã khai", "daoduc",
+                         "Hội đồng Đạo đức và người tham gia được biết đúng cách đo thật (phiếu/hồ sơ/xét nghiệm) — "
+                         "chấp thuận không hợp lệ cho phép đo không được mô tả")
+
+
+def tn_hl_12(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Bản đăng ký (WHO TRDS mục 19) khai kết cục chính đúng biến của ma trận, có mô tả cách đo."""
+    ma, ten, p, nt = "TN-HL-12", "Kết cục chính đăng ký công khai đúng biến và cách đo", "phobien", "hop_le_tin_cay"
+    ly = "WHO TRDS v1.3.1 mục 19: kết cục chính đăng ký = biến kết cục chính của ma trận, kèm cách đo (measure)"
+    if not ctx.van_phan(p).strip():
+        return None
+    chan = _chi_dinh_luong(ctx, ma, ten, p, ly)
+    if chan:
+        return chan
+    tep = ctx.out_dir / f"G2_REGISTRATION_DRAFT_{ctx.study}.json"
+    reg = _doc_json(tep)
+    muc = reg.get("items")
+    ds = muc if isinstance(muc, list) else list(muc.values()) if isinstance(muc, dict) else []
+    m19 = next((x for x in ds if isinstance(x, dict) and str(x.get("number")) == "19"), None)
+    if not m19:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa có mục 19 trong {tep.name}"])
+    mt = _ma_tran_hl(ctx)
+    loi = _loi_ma_tran(mt)
+    if loi:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [loi])
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    dong, bo_bien, _, _ = mt
+    v = m19.get("value")
+    ten_dk = json.dumps(v, ensure_ascii=False) if not isinstance(v, str) else v
+    do = str(v.get("measure") or "") if isinstance(v, dict) else ""
+    kc = _ket_cuc_chinh(dong)
+    # 01/12/2026: bản đăng ký công khai gọi kết cục bằng TÊN KHÁI NIỆM («Tuân thủ điều trị thuốc hạ áp»), không bằng mã
+    # biến nội bộ (diem_tt) — khớp khái niệm theo cùng từ đặc trưng HL-04/05, thiếu tối đa một từ khi có ≥ 3 từ
+    tu = set().union(*(_tu_kc(str(r.get("khai_niem") or "")) for r in kc)) if kc else set()
+    can_tu = len(tu) if len(tu) <= 2 else len(tu) - 1
+    khop_kn = (bool(tu) and len(set(MT._tu(ten_dk)) & tu) >= can_tu) or any(
+        _neu_bi_danh(ten_dk, str(r.get("khai_niem") or "")) for r in kc)
+    ten_bien = set()
+    for r in kc:
+        b = str(r.get("bien") or "").strip()
+        if b:
+            ten_bien.add(b)
+            spss = MT._ten_spss(bo_bien.get(b) or {})
+            if spss:
+                ten_bien.add(spss)
+    chi: List[str] = []
+    if not kc:
+        chi.append("ma trận không khai kết cục chính để đối chiếu")
+    elif not khop_kn and not any(re.search(rf"(?<![A-Za-z0-9_]){re.escape(b)}(?![A-Za-z0-9_])", ten_dk, re.IGNORECASE)
+                                 for b in ten_bien):
+        chi.append(f"mục 19 không nêu kết cục chính (biến {', '.join(sorted(ten_bien))}; từ đặc trưng "
+                   f"{', '.join(sorted(tu)[:6])})")
+    if chi:  # mục 19 có nội dung nhưng nêu kết cục KHÁC kết cục chính đã khoá — vị trí sai chỉ ra được
+        them = [] if do.strip() else ["mục 19 không có mô tả cách đo (measure)"]
+        return _kq(ma, ten, p, nt, DO, ly, chi + them)
+    if not do.strip():  # §6.1: vắng mô tả cách đo ⇒ ⚪, không đỏ
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: mục 19 chưa có mô tả cách đo (measure)"])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"mục 19 nêu kết cục chính ({', '.join(sorted(ten_bien))}) kèm cách đo: "
+                                         f"«{do[:80]}»"])
+
+
+def tn_hl_13(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Tiến độ có bước thử công cụ/tập huấn người thu thập TRƯỚC thu thập chính thức."""
+    ma, ten, p, nt = "TN-HL-13", "Tiến độ có bước thử công cụ/tập huấn trước thu thập", "tiendo", "hop_le_tin_cay"
+    ly = "độ tin cậy của phép đo được bảo đảm trước khi đo thật: thử công cụ (pilot/trích thử) hoặc tập huấn chuẩn hoá"
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    m = _THU_CONG_CU_RE.search(van)
+    if not m:  # §6.1: vắng ⇒ ⚪ (không bước khoá nào cam kết mốc này trong tiến độ)
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: tiến độ chưa có bước thử công cụ hay tập huấn "
+                                                  "người thu thập"])
+    trich = re.sub(r"\s+", " ", van[max(0, m.start() - 50):m.end() + 60]).strip()
+    return _kq(ma, ten, p, nt, XANH, ly, [f"«…{trich}…»"])
+
+
+def tn_hl_14(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Nguồn định nghĩa/kiểm định công cụ đo (phần công cụ + biến số) có mục tra được trong danh mục TLTK."""
+    ma, ten, p, nt = "TN-HL-14", "Nguồn kiểm định công cụ/định nghĩa đo có trong danh mục, tra lại được", "tltk", \
+        "hop_le_tin_cay"
+    ly = ("COSMIN I3: công cụ/định nghĩa đo phải dẫn nguồn phát triển/kiểm định; nguồn đó là mục có định vị (PMID/DOI/"
+          "URL/văn bản quy phạm) trong danh mục tài liệu tham khảo")
+    if not ctx.van_phan(p).strip():
+        return None
+    chan = _chi_dinh_luong(ctx, ma, ten, p, ly)
+    if chan:
+        return chan
+    muc: Dict[int, str] = {}
+    for d in ctx.van_phan("tltk").split("\n"):
+        mm = _MUC_TLTK_RE.match(d)
+        if mm:
+            muc.setdefault(int(mm.group(1) or mm.group(2)), mm.group(3))
+    if not muc:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nhận diện được danh mục tài liệu đánh số"])
+    cau_do = [c for c in _cau(ctx.van_phan("congcu", "bienso")) if _DO_LUONG_RE.search(c)]
+    cau = [c for c in cau_do if _SO_TRICH_RE.search(c)]
+    # Viện dẫn chuẩn/công cụ NGOÀI (bỏ dẫn chiếu nội bộ — cùng `_vien_dan_ngoai` với TN-TT-05) mà mệnh đề không mang
+    # định vị nào TẠI CHỖ ⇒ vị trí sai chỉ ra được ⇒ đỏ. Ca thật CI #463: «… theo hướng dẫn ACC/AHA 2017 (Whelton 2018,
+    # PMID 29133356)» mang PMID tại chỗ mà bị báo «không dẫn nguồn» — đỏ giả.
+    ngoai = [c for c in cau_do if _vien_dan_ngoai(c)]
+    khong_nguon = [c for c in ngoai if not _SO_TRICH_RE.search(c) and not _DINH_VI_TAI_CHO_RE.search(c)
+                   and not _CO_NGUON_DONG_RE.search(c)]
+    loi_ngoai = [f"viện dẫn chuẩn/công cụ bên ngoài mà không dẫn nguồn: «{c[:100]}»" for c in khong_nguon[:4]]
+    if not cau:
+        # 01/12/2026: chỉ đòi nguồn khi CÓ thứ cần nguồn — bộ câu hỏi/thang đo (COSMIN), hoặc câu viện dẫn chuẩn/công cụ
+        # bên ngoài. Đo bằng hồ sơ/xét nghiệm theo định nghĩa vận hành riêng (nhập viện đối chiếu giấy ra viện) không
+        # có công cụ nào để dẫn nguồn kiểm định ⇒ không áp dụng, nêu lý do (trước đó đỏ giả ở đề tài dự báo).
+        mt = _ma_tran_hl(ctx)
+        cach = {} if _loi_ma_tran(mt) else _cach_do_ma_tran(mt[0])
+        if loi_ngoai:
+            return _kq(ma, ten, p, nt, DO, ly, loi_ngoai)
+        if ngoai:  # mọi viện dẫn có định vị tại chỗ nhưng chưa thành mục đánh số của danh mục
+            return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được: {len(ngoai)} mệnh đề viện dẫn chuẩn ngoài "
+                                                      f"có định vị tại chỗ nhưng chưa thành mục đánh số của danh mục, "
+                                                      f"ví dụ «{ngoai[0][:90]}»"])
+        if "khao_sat" in cach:  # §6.1: vắng nguồn ⇒ ⚪, không đỏ
+            return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: đo bằng bộ câu hỏi/thang đo nhưng phần "
+                                                      "công cụ/biến số chưa dẫn nguồn phát triển/kiểm định"])
+        if not cach:
+            return _kq(ma, ten, p, nt, CHUA_DO, ly, ["cột công cụ của ma trận không cho biết cách đo — chưa biết có "
+                                                     "công cụ cần nguồn kiểm định hay không"])
+        return _kq(ma, ten, p, nt, KAD, ly, [f"đo bằng {', '.join(cach.values())} theo định nghĩa vận hành của đề "
+                                             "cương — không dùng bộ câu hỏi/thang đo hay chuẩn bên ngoài cần dẫn "
+                                             "nguồn kiểm định"])
+    so = sorted({n for c in cau for n in _so_trich(c)})
+    vang = [n for n in so if n not in muc]
+    khong_dv = [n for n in so if n in muc and not _DINH_VI_RE.search(muc[n])]
+    chi = ([f"trích [{n}] nhưng danh mục không có mục {n}" for n in vang[:5]]
+           + [f"mục {n} không có định vị: «{muc[n][:80]}»" for n in khong_dv[:5]] + loi_ngoai)
+    if chi:
+        return _kq(ma, ten, p, nt, DO, ly, chi)
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{len(so)} nguồn đo lường được trích ({len(cau)} mệnh đề) đều tra được"])
+
+
+# ═════════════════════════════════ K. ĐỢT 2b PHỦ Ô TRỐNG (01/12/2026) ═════════════════════════════════
+# Đo sống 01/12/2026 sau đợt 2: C1a còn 22 ô, BTM còn 24 ô KHÔNG có phép đo nào. Mỗi phép đo dưới đây có định nghĩa vận
+# hành rõ và đọc dữ kiện đã có (văn bản theo phần, gate_params G0/G1, sổ kiểm nội dung trích dẫn). Luật chung theo
+# tiền lệ TN-DD-07: cam kết VẮNG trong văn bản ⇒ ⚪ «chưa chứng minh được» (vắng không phải lỗi theo mọi chuẩn);
+# ĐỎ chỉ khi có vi phạm tường minh — mâu thuẫn với dữ kiện đã chốt, thiếu yếu tố bắt buộc, hoặc khẳng định không
+# được nguồn ủng hộ.
+# Bốn ô «khoa học» của phương pháp (biến số, công cụ, quản trị dữ liệu, sai lệch) đo bằng phân xử Hội đồng Khoa học mục
+# phiếu 2 (`ANH_XA_HDKH`) — đúng cách đo đã định nghĩa cho nguyên tắc Tính khoa học.
+# Dòng «Nhãn: ………» / «Nhãn: [CẦN …]» chỉ là chỗ trống chờ điền — nhãn không phải lời khai (một dòng «Giá trị khoa học
+# và xã hội: ………» đủ làm TN-KH-03 xanh). Bỏ các dòng đó trước khi dò cam kết. Dòng nhãn KHÔNG có ký hiệu chỗ trống
+# («**Tiêu chuẩn lựa chọn:**» mở đầu danh sách ở dòng sau) được GIỮ — xoá nó làm TN-TL-04 đỏ oan.
+_NHAN_TRONG_RE = re.compile(r"^[ \t]*(?:[-*+][ \t]+)?(?:\*\*)?[^:\n|]{1,90}:(?:\*\*)?[ \t]*"
+                            r"(?:…+|\.{3,}|\[(?:CẦN|DỰ THẢO)[^\]\n]*\])[ \t]*\.?[ \t]*$", re.MULTILINE)
+
+
+def _bo_nhan_trong(van: str) -> str:
+    """Văn bản bỏ các dòng chỉ có nhãn và chỗ trống chờ điền."""
+    return _NHAN_TRONG_RE.sub("", van)
+
+
+def _van_tru_tltk(ctx: NguCanh) -> str:
+    """Văn bản đề cương trừ danh mục tài liệu tham khảo (tên bài trong danh mục không phải cam kết của đề tài)."""
+    return _bo_nhan_trong(ctx.van_phan(*[p for p in PHAN if p != "tltk"]))
+
+
+def tn_kh_01(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Đề cương gọi tên chuẩn báo cáo CỦA ĐỀ TÀI (chính theo thiết kế + mở rộng PI đã khai) cho việc công bố kết quả."""
+    ma, ten, p, nt = "TN-KH-01", "Kết quả sẽ báo cáo theo đúng chuẩn báo cáo của đề tài", "phobien", "khoa_hoc"
+    ly = ("công bố đầy đủ, chính xác theo chuẩn báo cáo của thiết kế (Helsinki §36; mạng EQUATOR): chuẩn chính theo "
+          "thiết kế và chuẩn mở rộng PI đã khai ở G1.reporting_extensions (skill_standards.chuan_bao_cao_de_tai)")
+    if ctx.md is None:
+        return None
+    cb = S.chuan_bao_cao_de_tai(ctx.thiet_ke_tho or None, ctx.gp.get("G1"))
+    if not cb["chinh"]:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"thiết kế «{ctx.thiet_ke_tho or 'chưa chốt'}» chưa có chuẩn báo cáo "
+                                                  "chính trong bản đồ thiết kế"])
+    co: set = set()
+    for d in _van_tru_tltk(ctx).split("\n"):
+        co.update(S.chuan_trong_dong(d))
+    can = list(cb["chinh"]) + (list(cb["mo_rong"]) if cb["pi_khai"] else [])
+    thieu = [c for c in can if c not in co]
+    if thieu:
+        return _kq(ma, ten, p, nt, DO, ly, [f"đề cương không gọi tên chuẩn báo cáo {', '.join(thieu)} của đề tài "
+                                             f"(cần: {', '.join(can)})"])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"đề cương gọi tên {', '.join(can)}"])
+
+
+# Họ từ khoá nhận diện thiết kế (theo mã canonical) — dùng trên DÒNG khai thiết kế của tóm tắt.
+_HO_THIET_KE: Dict[str, str] = {
+    "cross_sectional": r"cắt ngang",
+    "cohort": r"thuần tập|đoàn hệ",
+    "case_control": r"bệnh\s*[–-]?\s*chứng",
+    "rct": r"thử nghiệm[^.|\n]{0,40}ngẫu nhiên|ngẫu nhiên có đối chứng",
+    "diagnostic": r"chính xác[^.|\n]{0,25}chẩn đoán|giá trị chẩn đoán",
+    "prediction": r"mô hình (?:dự báo|tiên lượng)|dự báo nguy cơ",
+    "systematic_review": r"tổng quan hệ thống|phân tích gộp",
+    "qualitative": r"định tính",
+}
+_DONG_THIET_KE_RE = re.compile(r"^\|\s*(?:\*\*)?(?:Thiết kế|Loại hình nghiên cứu)[^|]*\|\s*([^|]+)\|",
+                               re.IGNORECASE | re.MULTILINE)
+
+
+def tn_kh_02(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Tóm tắt nêu đúng thiết kế đã chốt ở G1 (đọc dòng «Thiết kế/Loại hình nghiên cứu»; không có dòng thì cả phần)."""
+    ma, ten, p, nt = "TN-KH-02", "Tóm tắt nêu đúng thiết kế đã chốt", "tomtat", "khoa_hoc"
+    ly = ("tóm tắt là phần người duyệt đọc trước: thiết kế trình bày ở đó phải là thiết kế đã chốt ở G1 — thiết kế hợp "
+          "câu hỏi chỉ có giá trị khi được trình đúng")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    mau = _HO_THIET_KE.get(ctx.thiet_ke)
+    if not mau:
+        tk = ctx.thiet_ke or ctx.thiet_ke_tho or "chưa chốt"
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa có từ khoá nhận diện thiết kế «{tk}»"])
+    dong = [m.group(1).strip() for m in _DONG_THIET_KE_RE.finditer(van)]
+    if any(re.search(mau, x, re.IGNORECASE) for x in (dong or [van])):
+        return _kq(ma, ten, p, nt, XANH, ly,
+                   [f"tóm tắt nêu: «{dong[0][:90]}»" if dong else "tóm tắt nêu đúng thiết kế"])
+    khac = sorted(k for k, m in _HO_THIET_KE.items()
+                  if k != ctx.thiet_ke and any(re.search(m, x, re.IGNORECASE) for x in dong))
+    if khac:
+        return _kq(ma, ten, p, nt, DO, ly, [f"dòng thiết kế của tóm tắt «{dong[0][:90]}» thuộc {', '.join(khac)}, khác "
+                                             f"thiết kế đã chốt «{ctx.thiet_ke}»"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["tóm tắt chưa nêu thiết kế nhận diện được — chưa chứng minh được"])
+
+
+_PHIEN_BAN_RE = re.compile(r"(?:^|\|)\s*(?:\*\*)?Phiên bản(?: đề cương)?(?:\*\*)?\s*(?::\s*(?:\*\*)?|\|)\s*"
+                           r"(?:v(?:ersion)?\.?\s*)?(\d+(?:\.\d+)*)", re.IGNORECASE | re.MULTILINE)
+
+
+def _chuan_pb(v: str) -> str:
+    """«1.0» ≡ «1» ≡ «1.0.0»: bỏ các đuôi «.0»."""
+    s = str(v).strip().lstrip("vV").strip()
+    while s.endswith(".0"):
+        s = s[:-2]
+    return s
+
+
+def tn_tl_03(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-TL-03", "Đề cương mang định danh phiên bản khớp bản đã chốt", "tomtat", "tai_lap"
+    ly = ("mỗi bản đề cương mang định danh phiên bản để người khác biết đang làm lại theo bản nào và mọi sửa đổi "
+          "truy vết được (SPIRIT 2025 mục 2; ICH E6(R3) hồ sơ thiết yếu)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    pb = sorted({_chuan_pb(m.group(1)) for m in _PHIEN_BAN_RE.finditer(van)})
+    g1 = str(ctx.gp.get("G1", {}).get("protocol_version") or "").strip()
+    if not pb:
+        # §6.1: chỉ ĐỎ khi bước đã khoá đã chốt phiên bản (G1.protocol_version) mà bản nộp bỏ nó; còn lại ⇒ ⚪.
+        if g1 and not _PLACEHOLDER.search(g1):
+            return _kq(ma, ten, p, nt, DO, ly, [f"G1 đã chốt phiên bản {g1} nhưng trang bìa/tóm tắt không có định "
+                                                 "danh phiên bản đề cương"])
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được: trang bìa/tóm tắt chưa có định danh phiên bản "
+                                                  "đề cương (G1 chưa chốt protocol_version)"])
+    if len(pb) > 1:
+        return _kq(ma, ten, p, nt, DO, ly, [f"nhiều định danh phiên bản khác nhau trong cùng bản: {', '.join(pb)}"])
+    if g1 and not _PLACEHOLDER.search(g1) and _chuan_pb(g1) != pb[0]:
+        return _kq(ma, ten, p, nt, DO, ly, [f"đề cương ghi phiên bản {pb[0]}, G1.protocol_version = {g1}"])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"phiên bản {pb[0]}" + (" = G1.protocol_version" if g1 else
+                                                                  " (G1 chưa khai protocol_version)")])
+
+
+def _chuan_cau(s: Any) -> str:
+    t = re.sub(r"[^\w\s]", " ", _nfc(s).casefold())
+    return " ".join(t.split())
+
+
+def tn_tt_04(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-TT-04", "Câu hỏi nghiên cứu trình Hội đồng là câu đã chốt", "cauhoi", "trung_thuc"
+    ly = ("câu hỏi trong đề cương phải đúng câu đã chốt ở G1 — đổi câu hỏi ngoài kiểm soát thay đổi là khai không "
+          "trung thực về điều nghiên cứu trả lời (Singapore: trung thực)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    cq = ctx.gp.get("G1", {}).get("research_question")
+    if _trong(cq):
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["G1.research_question chưa chốt — chưa đối chiếu được"])
+    a, b = _chuan_cau(cq), _chuan_cau(van)
+    if a and a in b:
+        return _kq(ma, ten, p, nt, XANH, ly, ["câu hỏi đã chốt có nguyên văn trong phần câu hỏi"])
+    ta, tb = set(a.split()), set(b.split())
+    ty = len(ta & tb) / len(ta) if ta else 0.0
+    if ty >= 0.85:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"khớp {ty:.0%} từ của câu đã chốt (khác cách viết)"])
+    return _kq(ma, ten, p, nt, DO, ly, [f"chỉ {ty:.0%} từ của câu hỏi đã chốt (G1.research_question) có trong phần câu "
+                                         f"hỏi: «{_nfc(cq)[:110]}»"])
+
+
+_GIA_THUYET_RE = re.compile(r"H\s*[₀0]|giả thuyết (?:không|H0)", re.IGNORECASE)
+_GIA_THUYET_DOI_RE = re.compile(r"H\s*[₁1]|giả thuyết (?:đối|thay thế|H1)", re.IGNORECASE)
+_KHONG_KIEM_DINH_RE = re.compile(r"không (?:đặt|kiểm định|có) giả thuyết|không kiểm định giả thuyết", re.IGNORECASE)
+
+
+def tn_tl_09(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Giả thuyết định trước tường minh: H0/H1 khi có kiểm định, hoặc tuyên bố rõ đề tài mô tả không kiểm định."""
+    ma, ten, p, nt = "TN-TL-09", "Giả thuyết kiểm định nêu tường minh (H0/H1) hoặc nêu rõ không kiểm định", "cauhoi", \
+        "tai_lap"
+    ly = ("người khác chỉ kiểm định lại được giả thuyết đã nêu tường minh trước dữ liệu (TOP 2025 — đăng ký giả "
+          "thuyết; ICH E9)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    co0, co1 = bool(_GIA_THUYET_RE.search(van)), bool(_GIA_THUYET_DOI_RE.search(van))
+    if co0 and co1:
+        return _kq(ma, ten, p, nt, XANH, ly, ["nêu cả H0 và H1"])
+    h1 = not _trong(ctx.gp.get("G0", {}).get("hypothesis_h1"))
+    # Loại giả thuyết: G3 ghim (gate_params) hoặc checkpoint G3 — cùng nguồn bộ sinh đề cương dùng.
+    loai = str(ctx.gp.get("G3", {}).get("hypothesis_type")
+               or _doc_json(ctx.out_dir / "G3_checkpoint.json").get("hypothesis_type") or "")
+    if _KHONG_KIEM_DINH_RE.search(van):
+        if not h1 or loai.startswith("descriptive"):
+            return _kq(ma, ten, p, nt, XANH, ly, ["nêu rõ đề tài không kiểm định giả thuyết"])
+        # Không chắc bên nào đúng (G3 có thể chỉ tính cỡ mẫu cho phép so sánh) ⇒ ⚪ kèm lý do, không đoán đỏ.
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"đề cương nói không kiểm định nhưng G3 khai «{loai or '?'}» và G0 có "
+                                                  "H1 — chưa đối chiếu được"])
+    if h1:
+        thieu = [t for t, c in (("H0", co0), ("H1", co1)) if not c]
+        ds = ", ".join(thieu)
+        return _kq(ma, ten, p, nt, DO, ly, [f"G0 đã chốt giả thuyết kiểm định nhưng phần câu hỏi thiếu {ds} "
+                                             "và không tuyên bố không kiểm định"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nêu giả thuyết kiểm định hay tuyên bố không kiểm định"])
+
+
+_CHON_KHACH_QUAN_RE = re.compile(r"ngẫu nhiên|chọn mẫu hệ thống|hệ thống (?:phân tầng|có khoảng cách)|khoảng cách mẫu|"
+                                 r"liên tiếp|chọn (?:mẫu )?toàn bộ|lấy toàn bộ|tất cả (?:người|hồ sơ|bệnh nhân)|"
+                                 r"mọi (?:người|hồ sơ)[^.\n]{0,40}(?:đủ|thoả|thỏa) (?:tiêu chuẩn|điều kiện)",
+                                 re.IGNORECASE)
+_CHON_CHU_QUAN_RE = re.compile(r"thuận tiện|tiện lợi", re.IGNORECASE)
+_SANG_LOC_DOC_LAP_RE = re.compile(r"hai (?:người|nghiên cứu viên|thành viên)[^.\n]{0,80}độc lập|"
+                                  r"độc lập[^.\n]{0,80}hai (?:người|nghiên cứu viên|thành viên)", re.IGNORECASE)
+
+
+def tn_kq_11(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten = "TN-KQ-11", "Đưa đối tượng vào mẫu không theo lựa chọn của người thu thập"
+    p, nt = "doituong", "khach_quan"
+    ly = ("chọn mẫu xác suất/liên tiếp/toàn bộ — hoặc sàng lọc độc lập hai người ở tổng quan hệ thống — để người thu "
+          "thập không tự chọn ai vào mẫu (sai lệch chọn; Singapore: khách quan)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    if ctx.thiet_ke == "qualitative":
+        return _kq(ma, ten, p, nt, KAD, ly, ["nghiên cứu định tính chọn mẫu có chủ đích theo thiết kế"])
+    if ctx.thiet_ke == "systematic_review":
+        m = _SANG_LOC_DOC_LAP_RE.search(van + "\n" + ctx.van_phan("congcu"))
+        if m:
+            return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)[:90]}»"])
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nêu sàng lọc độc lập hai người — chưa chứng minh được"])
+    m = _CHON_KHACH_QUAN_RE.search(van)
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)}»"])
+    if _CHON_CHU_QUAN_RE.search(van):
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chọn mẫu thuận tiện — người thu thập quyết định ai vào mẫu; chưa "
+                                                  "chứng minh khách quan"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["phần đối tượng chưa nêu cách đưa người vào mẫu"])
+
+
+_TC_CHON_RE = re.compile(r"tiêu (?:chuẩn|chí) (?:lựa )?chọn|tiêu chuẩn đưa vào|đủ điều kiện", re.IGNORECASE)
+_TC_LOAI_RE = re.compile(r"tiêu (?:chuẩn|chí) loại|loại trừ|loại khỏi", re.IGNORECASE)
+_CACH_CHON_RE = re.compile(r"chọn mẫu|cách chọn|kỹ thuật chọn|tuyển (?:chọn|mẫu|người)|khung mẫu", re.IGNORECASE)
+_BOI_CANH_RE = re.compile(r"địa điểm|bối cảnh|tại (?:Khoa|Bệnh viện|Trung tâm|Phòng khám|các cơ sở)|cơ sở dữ liệu",
+                          re.IGNORECASE)
+_THOI_GIAN_RE = re.compile(r"thời gian (?:nghiên cứu|thu thập|tìm kiếm)|\b\d{1,2}/(?:19|20)\d{2}\b|"
+                           r"(?:từ|trong) (?:năm|tháng) |năm (?:19|20)\d{2}|đến (?:ngày|tháng|nay)", re.IGNORECASE)
+
+
+def tn_tl_04(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Đủ yếu tố để người khác chọn lại đúng quần thể: tiêu chuẩn chọn, loại, cách chọn mẫu, bối cảnh, thời gian."""
+    ma, ten, p, nt = "TN-TL-04", "Đủ yếu tố để chọn lại đúng quần thể", "doituong", "tai_lap"
+    ly = ("người khác chỉ chọn lại đúng quần thể khi có tiêu chuẩn chọn, tiêu chuẩn loại, cách chọn mẫu, bối cảnh và "
+          "thời gian (STROBE 5–6; SPIRIT 2025 mục 9–10; TOP 2025)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    rong = van + "\n" + ctx.van_phan("thietke")
+    yc = [("tiêu chuẩn chọn", _TC_CHON_RE, van), ("tiêu chuẩn loại", _TC_LOAI_RE, van),
+          ("bối cảnh", _BOI_CANH_RE, rong), ("thời gian", _THOI_GIAN_RE, rong)]
+    if ctx.co_nguoi_tham_gia():
+        yc.insert(2, ("cách chọn mẫu", _CACH_CHON_RE, rong))
+    thieu = [t for t, rx, v in yc if not rx.search(v)]
+    if thieu:  # §6.1: phép khớp không thấy yếu tố ⇒ ⚪ «chưa chứng minh được», không đỏ
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa chứng minh được — chưa thấy: " + ", ".join(thieu)])
+    return _kq(ma, ten, p, nt, XANH, ly, ["có đủ: " + ", ".join(t for t, _, _ in yc)])
+
+
+_CO_NGUON_DONG_RE = re.compile(r"\[\d+(?:\s*[-–,]\s*\d+)*\]|\b[A-ZĐ][A-Za-zĐ+-]{1,}\s*(?:19|20)\d{2}\b|\bICD[- "
+                               r"]?1[01]\b|(?:Quyết định|Thông tư|Nghị định|Luật)\s+(?:số\s+)?\d+")
+# «theo định nghĩa trên/ở mục…» là dẫn chiếu NỘI BỘ của đề cương, không phải chuẩn bên ngoài.
+_DAN_NOI_BO_RE = re.compile(r"\s*(?:ở\s+|đã\s+)?(?:trên|dưới|này|nêu|tại mục|ở mục|của đề tài|vận hành)"
+                            # CI #463: «theo định nghĩa của từng thử nghiệm» (tổng quan — nguồn là chính các nghiên cứu
+                            # được gộp) và «theo hướng dẫn tại phòng khám» (thực hành tại chỗ) không phải chuẩn ngoài.
+                            r"|\s*(?:của|trong)\s+(?:từng|mỗi|các)\s+(?:thử nghiệm|nghiên cứu)"
+                            r"|\s*(?:tại|của)\s+(?:phòng khám|bệnh viện|khoa|đơn vị|cơ sở)\b", re.IGNORECASE)
+_TEN_CHUAN_RE = re.compile(r"\b(KDIGO|ADA|WHO|ESC|JNC|AHA)\b")
+
+
+def _vien_dan_ngoai(c: str) -> bool:
+    """Mệnh đề có ít nhất một viện dẫn chuẩn ngoài không phải dẫn chiếu nội bộ («theo định nghĩa trên»)."""
+    return any(not (m.group(0).startswith("theo ") and _DAN_NOI_BO_RE.match(c, m.end()))
+               for m in _CHUAN_NGOAI_RE.finditer(c))
+
+
+def tn_tt_05(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Mỗi mệnh đề định nghĩa biến viện dẫn chuẩn/hướng dẫn bên ngoài phải mang nguồn (trích dẫn, tên chuẩn kèm năm,
+    mã ICD, số văn bản quy phạm) — định nghĩa «theo tiêu chuẩn» không nói chuẩn nào là khẳng định không truy được.
+
+    Tên chuẩn trần («theo KDIGO») được tính là có nguồn khi trong phần chỉ có ĐÚNG MỘT phiên bản của chuẩn đó được nêu
+    kèm năm (người đọc lần ra duy nhất một tài liệu); có từ hai phiên bản trở lên (KDIGO 2022 và 2024) thì tên trần mơ
+    hồ — đỏ."""
+    ma, ten, p, nt = "TN-TT-05", "Định nghĩa biến viện dẫn chuẩn ngoài có nguồn", "bienso", "trung_thuc"
+    ly = ("định nghĩa biến dựa trên chuẩn/hướng dẫn bên ngoài phải nêu đúng nguồn (phiên bản/năm) để người duyệt kiểm "
+          "được (Singapore: trung thực; COSMIN — định nghĩa vận hành có nguồn)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    cau = [c for c in _cau(van) if _vien_dan_ngoai(c)]
+    if not cau:
+        return _kq(ma, ten, p, nt, KAD, ly, ["phần biến số không viện dẫn chuẩn/hướng dẫn bên ngoài"])
+    phien_ban = {t: {m.group(1) for m in re.finditer(rf"\b{t}\s*((?:19|20)\d{{2}})\b", van)}
+                 for t in {m.group(1) for m in _TEN_CHUAN_RE.finditer(van)}}
+
+    def co_nguon(c: str) -> bool:
+        if _CO_NGUON_DONG_RE.search(c):
+            return True
+        ten_chuan = {m.group(1) for m in _TEN_CHUAN_RE.finditer(c)}
+        return bool(ten_chuan) and all(len(phien_ban.get(t, ())) == 1 for t in ten_chuan)
+
+    thieu = [c for c in cau if not co_nguon(c)]
+    if thieu:
+        return _kq(ma, ten, p, nt, DO, ly, [f"viện dẫn chuẩn ngoài không nêu nguồn: «{c[:110]}»" for c in thieu[:5]])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{len(cau)} mệnh đề viện dẫn chuẩn ngoài đều có nguồn"])
+
+
+_VET_THAY_DOI_RE = re.compile(r"nhật ký (?:thay đổi|sửa|chỉnh|truy vấn|nhập)|truy vết|ALCOA|audit trail|"
+                              r"lịch sử (?:thay đổi|chỉnh sửa)|"
+                              r"ghi (?:lại|vào nhật ký) mọi (?:truy vấn|thay đổi|chỉnh sửa)",
+                              re.IGNORECASE)
+
+
+def tn_tt_03(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-TT-03", "Mọi thay đổi dữ liệu để lại vết (nhật ký thay đổi/truy vấn)", "quantri_dulieu", \
+        "trung_thuc"
+    ly = ("dữ liệu trung thực khi mọi chỉnh sửa truy được ai sửa, khi nào, giá trị cũ/mới, lý do (ALCOA+; ICH E6(R3) "
+          "audit trail)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    m = _VET_THAY_DOI_RE.search(van)
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)}»"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nêu nhật ký thay đổi/truy vấn dữ liệu — chưa chứng minh được"])
+
+
+_KHOA_TRUOC_PHAN_TICH_RE = re.compile(
+    r"trước khi (?:khoá|khóa)[^.\n]{0,20}(?:dữ liệu|cơ sở dữ liệu)|(?:khoá|khóa) (?:cơ sở )?dữ liệu[^.\n]{0,80}"
+    r"trước khi phân tích|chỉ (?:tiếp cận|phân tích|nhận)[^.\n]{0,60}(?:đã khoá|đã khóa)|"
+    r"phân tích[^.\n]{0,60}(?:cơ sở dữ liệu|dữ liệu|bộ dữ liệu) đã (?:khoá|khóa)", re.IGNORECASE)
+
+
+def tn_kq_08(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-KQ-08", "Làm sạch theo luật định trước, khoá dữ liệu trước khi phân tích", "quantri_dulieu", \
+        "khach_quan"
+    ly = ("quyết định làm sạch được đưa ra và dữ liệu được khoá TRƯỚC khi phân tích — tránh sửa dữ liệu theo kết quả "
+          "mong muốn (ICH E9 §5; ICH E6(R3))")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    m = _KHOA_TRUOC_PHAN_TICH_RE.search(van)
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)[:90]}»"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nêu khoá dữ liệu trước phân tích — chưa chứng minh được"])
+
+
+_NEU_SAI_KHAC_RE = re.compile(
+    r"(?:khác biệt|thay đổi|sai khác|sửa đổi)[^.|\n]{0,40}(?:so với|của) (?:kế hoạch|đề cương|SAP)[^.\n]{0,120}"
+    r"(?:nêu|báo cáo|giải thích|cập nhật|công bố|lý do)|(?:nêu|báo cáo|giải thích|công bố|cập nhật)[^.\n]{0,160}"
+    r"(?:khác biệt|thay đổi|sai khác|sửa đổi)[^.|\n]{0,40}(?:so với|của) (?:kế hoạch|đề cương|SAP)", re.IGNORECASE)
+
+
+def tn_kq_09(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-KQ-09", "Cam kết nêu và giải thích mọi khác biệt so với kế hoạch đã khoá", "phobien", \
+        "khach_quan"
+    ly = ("khác biệt giữa điều đã làm và điều đã định trước phải được công khai kèm lý do — không đổi lén (ICH E9(R1); "
+          "TOP 2025; Helsinki §36)")
+    if ctx.md is None:
+        return None
+    m = _NEU_SAI_KHAC_RE.search(_van_tru_tltk(ctx))
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)[:100]}»"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly,
+               ["chưa cam kết nêu khác biệt so với kế hoạch đã khoá — chưa chứng minh được"])
+
+
+_NHAN_TIEP_CAN_RE = re.compile(r"(?:\*\*)?Khả năng tiếp cận[^:]{0,60}:(?:\*\*)?", re.IGNORECASE)
+_MA_PHAN_TICH_RE = re.compile(r"mã (?:phân tích|lệnh|nguồn)|\bscript\b|cú pháp (?:phân tích|lệnh)|tệp lệnh",
+                              re.IGNORECASE)
+_DU_LIEU_TIEP_CAN_RE = re.compile(r"(?:bộ )?(?:dữ liệu|số liệu)[^.\n]{0,160}(?:chia sẻ|cung cấp|công khai|lưu trữ|"
+                                  r"tiếp cận|gửi)|chia sẻ[^.\n]{0,60}(?:dữ liệu|số liệu)", re.IGNORECASE)
+
+
+def tn_tl_07(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Khai nơi/cách tiếp cận mã phân tích và dữ liệu (kể cả khi chỉ chia sẻ có điều kiện). Nhãn mục «Khả năng tiếp cận
+    đề cương, dữ liệu và mã phân tích:» bị bỏ trước khi đo — nhãn không phải lời khai."""
+    ma, ten, p, nt = "TN-TL-07", "Khai cách tiếp cận mã phân tích và dữ liệu", "phobien", "tai_lap"
+    ly = ("tái lập cần biết mã phân tích ở đâu và dữ liệu có được chia sẻ không, với điều kiện nào (TOP 2025 — dữ "
+          "liệu, mã; ICMJE chia sẻ dữ liệu)")
+    if ctx.md is None:
+        return None
+    van = _NHAN_TIEP_CAN_RE.sub(" ", _van_tru_tltk(ctx))
+    thieu = [t for t, rx in (("mã phân tích", _MA_PHAN_TICH_RE), ("dữ liệu", _DU_LIEU_TIEP_CAN_RE))
+             if not rx.search(van)]
+    if thieu:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa khai cách tiếp cận {', '.join(thieu)} — chưa chứng minh được"])
+    return _kq(ma, ten, p, nt, XANH, ly, ["khai cách tiếp cận mã phân tích và dữ liệu"])
+
+
+_MOC_THOI_GIAN_RE = re.compile(r"\b\d{1,2}/(?:19|20)\d{2}\b|\b\d{1,2}\s*[–-]\s*\d{1,2}/(?:19|20)\d{2}\b|"
+                               r"\btháng\s+(?:thứ\s+)?\d{1,2}\b|\|\s*\d{1,2}\s*[–-]\s*\d{1,2}\s*\||\bT0\s*[+–-]\s*\d+|"
+                               r"\bquý\s+(?:[IV]+|\d)\b|\btuần\s+(?:thứ\s+)?\d+", re.IGNORECASE)
+_DAN_MUC_RE = re.compile(r"mục\s+(\d+(?:\.\d+)+)")
+
+
+def _van_muc_so(md: str, so: str) -> str:
+    """Văn bản dưới tiêu đề đánh số `so` (vd «2.6.2») tới tiêu đề cùng cấp hoặc cao hơn kế tiếp."""
+    ra: List[str] = []
+    cap: Optional[int] = None
+    for d in md.split("\n"):
+        m = _DE_MUC_RE.match(d)
+        if m:
+            if cap is not None and len(m.group(1)) <= cap:
+                break
+            if cap is None and re.match(rf"(?:\*\*)?{re.escape(so)}\.?\s", m.group(2)):
+                cap = len(m.group(1))
+                continue
+        if cap is not None:
+            ra.append(d)
+    return "\n".join(ra)
+
+
+def tn_tl_08(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Tiến độ có ≥ 3 mốc định thời (tháng/năm, khoảng tháng, T0+n, quý, tuần) — đọc cả mục được tiến độ dẫn chiếu."""
+    ma, ten, p, nt = "TN-TL-08", "Tiến độ có các mốc định thời", "tiendo", "tai_lap"
+    ly = ("kế hoạch có mốc định thời để người khác làm lại cùng trình tự và người giám sát đối chiếu được tiến độ "
+          "(SPIRIT 2025 mục 13; ICH E6(R3))")
+    van = ctx.van_phan(p)
+    if not van.strip() or ctx.md is None:
+        return None
+    gop = van + "".join("\n" + _van_muc_so(ctx.md, s) for s in dict.fromkeys(_DAN_MUC_RE.findall(van)))
+    moc = [d for d in gop.split("\n") if _MOC_THOI_GIAN_RE.search(d)]
+    if len(moc) >= 3:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"{len(moc)} dòng mốc định thời"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chỉ {len(moc)} dòng mốc định thời (cần ≥ 3) — chưa chứng minh được"])
+
+
+_TRUOC_PHE_DUYET_RE = re.compile(
+    r"không (?:được )?(?:thu thập|truy cập|tiếp cận|tuyển|trích|mời|tiếp xúc|mở)[^.\n]{0,80}trước khi[^.\n]{0,80}"
+    r"(?:phê duyệt|chấp thuận)|chỉ (?:được )?(?:triển khai|tiến hành|bắt đầu|thu thập|tuyển)[^.\n]{0,80}sau "
+    r"khi[^.\n]{0,80}(?:phê duyệt|chấp thuận)|chỉ bắt đầu khi[^.\n]{0,80}(?:phê duyệt|chấp thuận)|"
+    r"Trước T0[^.\n]{0,80}không",
+    re.IGNORECASE)
+
+
+def tn_ton_12(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-TON-12", "Không tiếp cận người tham gia/hồ sơ của họ trước khi được phê duyệt", "tiendo", \
+        "ton_trong"
+    ly = ("người tham gia không bị mời, hồ sơ của họ không bị mở trước khi Hội đồng Đạo đức thẩm định nguy cơ cho "
+          "chính họ (Helsinki §23; CIOMS 2016 HD 23; TT43/2024)")
+    if ctx.md is None:
+        return None
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    m = _TRUOC_PHE_DUYET_RE.search(_van_tru_tltk(ctx))
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)[:100]}»"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa cam kết chỉ tiếp cận người tham gia/hồ sơ sau phê duyệt — chưa "
+                                              "chứng minh được"])
+
+
+_HOI_DONG_DD_RE = re.compile(r"Hội đồng (?:Đạo đức|Y đức)|\bIRB\b|\bIEC\b", re.IGNORECASE)
+_QUY_TRINH_DONG_Y_RE = re.compile(r"(?:phiếu|bản) (?:đồng ý|đồng thuận|chấp thuận)|đồng ý (?:tham gia|bằng văn "
+                                  r"bản|bằng lời)|ký (?:phiếu|xác nhận) đồng ý|miễn (?:lấy |thu thập )?(?:sự |phiếu "
+                                  r")?đồng (?:ý|thuận)", re.IGNORECASE)
+# Tiêu đề phụ lục VIẾT HOA phân biệt hoa thường: văn xuôi «ký phiếu đồng ý tham gia» KHÔNG phải mẫu phiếu ở phụ lục
+# (bẫy xanh giả bắt bằng test đợt 2b); «Phụ lục B» thì nhận mọi kiểu chữ.
+_PHU_LUC_DD_RE = re.compile(r"(?i:Phụ lục\s+[A-Z0-9]+)|PHIẾU ĐỒNG Ý|BẢN THÔNG TIN|ĐỒNG Ý THAM GIA")
+
+
+def tn_tl_06(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-TL-06", "Quy trình đạo đức đủ để làm lại: hội đồng, đồng thuận/căn cứ miễn, mẫu phiếu", \
+        "daoduc", "tai_lap"
+    ly = ("người khác làm lại được quy trình đạo đức khi biết hội đồng thẩm định, cách lấy đồng thuận (hoặc căn cứ "
+          "miễn) và có mẫu bản thông tin/phiếu đồng ý (SPIRIT 2025 mục 26, 32; CIOMS 2016 HD 9)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    thieu = [t for t, rx in (("hội đồng thẩm định", _HOI_DONG_DD_RE), ("cách lấy đồng thuận/căn cứ miễn",
+                                                                       _QUY_TRINH_DONG_Y_RE),
+                             ("mẫu bản thông tin/phiếu đồng ý (phụ lục)", _PHU_LUC_DD_RE)) if not rx.search(van)]
+    if thieu:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nêu: " + ", ".join(thieu)])
+    return _kq(ma, ten, p, nt, XANH, ly, ["có hội đồng, cách lấy đồng thuận/căn cứ miễn và mẫu phiếu"])
+
+
+_GIA_TRI_XH_RE = re.compile(r"giá trị (?:khoa học|xã hội|thực tiễn)|ý nghĩa (?:khoa học|thực tiễn|xã hội)|"
+                            r"góp phần[^.\n]{0,80}(?:cải tiến|cải thiện|nâng cao|phát hiện|xây dựng)|"
+                            r"lợi ích[^.\n]{0,40}(?:cho|đối với) (?:xã hội|cộng đồng|người bệnh (?:sau|khác)|những "
+                            r"người bệnh)|làm căn cứ cho", re.IGNORECASE)
+
+
+def tn_kh_03(ctx: NguCanh) -> Optional[KetQuaDo]:
+    ma, ten, p, nt = "TN-KH-03", "Giá trị khoa học/xã hội biện minh cho gánh nặng của người tham gia", "daoduc", \
+        "khoa_hoc"
+    ly = ("nghiên cứu trên người chỉ chính đáng khi có giá trị khoa học và xã hội (CIOMS 2016 HD 1; Helsinki §14–15) — "
+          "phần đạo đức phải nêu giá trị đó")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    m = _GIA_TRI_XH_RE.search(van)
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)[:90]}»"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["phần đạo đức chưa nêu giá trị khoa học/xã hội — chưa chứng minh được"])
+
+
+def _tu_ten(s: Any) -> set:
+    """Từ đặc trưng của tên sai lệch (bỏ dấu, bỏ «sai lệch/sai số/do/của»)."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    return set(MT._tu(re.sub(r"\([^)]*\)", " ", _nfc(s)))) - {"sai", "lech", "so", "do", "cua", "va", "trong", "khi"}
+
+
+def tn_tl_05(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Mỗi sai lệch đã chốt kèm biện pháp ở G1.bias_controls có mặt trong phần sai lệch của đề cương."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    ma, ten, p, nt = "TN-TL-05", "Mọi biện pháp kiểm soát sai lệch đã chốt được mô tả trong đề cương", "sailech", \
+        "tai_lap"
+    ly = ("người khác chỉ áp lại được biện pháp kiểm soát sai lệch khi đề cương mô tả đủ các sai lệch đã chốt ở G1 "
+          "(G1.bias_controls) — STROBE 9; TOP 2025")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    bc = ctx.gp.get("G1", {}).get("bias_controls")
+    if not isinstance(bc, list) or not bc:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["G1.bias_controls chưa khai — chưa đối chiếu được"])
+    tu_van = set(MT._tu(van))
+    vang: List[str] = []
+    for x in bc:
+        ten_sl = x.get("sai_lech") if isinstance(x, dict) else x
+        tu = _tu_ten(ten_sl)
+        if not tu:
+            continue
+        can = len(tu) if len(tu) <= 2 else -(-len(tu) * 2 // 3)
+        if len(tu & tu_van) < can:
+            vang.append(_nfc(ten_sl)[:70])
+    if vang:
+        return _kq(ma, ten, p, nt, DO, ly,
+                   [f"sai lệch đã chốt ở G1 không có trong phần sai lệch: «{v}»" for v in vang[:6]])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{len(bc)} sai lệch đã chốt đều có trong phần sai lệch"])
+
+
+_THU_NGUOI_TU_CHOI_RE = re.compile(r"(?:ghi|thu thập|ghi nhận|ghi lại)[^.\n]{0,80}(?:người|những người|người bệnh) "
+                                   r"(?:từ chối|không đồng ý)|"
+                                   r"thông tin[^.\n]{0,60}(?:của )?người (?:từ chối|không đồng ý)",
+                                   re.IGNORECASE)
+_KHONG_DINH_DANH_RE = re.compile(r"không (?:định danh|ghi tên|nhận diện|có thông tin nhận diện)|khuyết danh|ẩn danh|"
+                                 r"không (?:ghi|thu|lưu) (?:họ (?:và )?tên|thông tin định danh|danh tính)|"
+                                 r"(?:số liệu|dạng) tổng hợp", re.IGNORECASE)
+# Thu ở dạng ĐẾM/TỔNG HỢP («ghi số người từ chối và lý do») tự nó không định danh (CI #463 — đỏ giả).
+_TONG_HOP_TU_CHOI_RE = re.compile(r"(?:số|số lượng|tỷ lệ|đếm)\s+(?:người|những người|người bệnh)\s+(?:từ chối|không "
+                                  r"đồng ý)", re.IGNORECASE)
+# Thu TƯỜNG MINH thông tin định danh — vị trí sai chỉ ra được ⇒ đỏ.
+_DINH_DANH_RE = re.compile(r"họ (?:và )?tên|số điện thoại|địa chỉ|mã (?:bệnh nhân|người bệnh|hồ sơ)|số hồ sơ|"
+                           r"CCCD|CMND|căn cước|ngày sinh|mã BHYT|số thẻ BHYT", re.IGNORECASE)
+
+
+def tn_dd_09(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Thông tin về người từ chối (dùng đánh giá sai lệch không đáp ứng) chỉ được thu ở mức tối thiểu, không
+    định danh."""
+    ma, ten, p, nt = "TN-DD-09", "Thông tin người từ chối thu tối thiểu, không định danh", "sailech", "dao_duc"
+    ly = ("người từ chối không đồng ý tham gia nên dữ liệu về họ (để đánh giá sai lệch không đáp ứng) chỉ được là "
+          "thông tin quan sát tối thiểu, không định danh (Helsinki §24–25; CIOMS 2016 HD 12)")
+    if ctx.md is None:
+        return None
+    if not ctx.co_nguoi_tham_gia():
+        return _kq(ma, ten, p, nt, KAD, ly, ["thiết kế không có người tham gia"])
+    ke = _nfc(ctx.gp.get("G1", {}).get("non_response_plan") or "")
+    van = ke + "\n" + _van_tru_tltk(ctx)
+    m = _THU_NGUOI_TU_CHOI_RE.search(van)
+    if not m:
+        return _kq(ma, ten, p, nt, KAD, ly, ["đề tài không thu thông tin về người từ chối"])
+    cau = [c for c in _cau(van) if _THU_NGUOI_TU_CHOI_RE.search(c)]
+    # §6.1: ĐỎ chỉ khi văn bản thu tường minh thông tin định danh của người từ chối (vị trí sai chỉ ra được).
+    dinh_danh = [c for c in cau if _DINH_DANH_RE.search(c) and not _KHONG_DINH_DANH_RE.search(c)]
+    if dinh_danh:
+        return _kq(ma, ten, p, nt, DO, ly, [f"thu thông tin định danh của người từ chối: «{dinh_danh[0][:110]}»"])
+    if any(_KHONG_DINH_DANH_RE.search(c) or _TONG_HOP_TU_CHOI_RE.search(c) for c in cau):
+        return _kq(ma, ten, p, nt, XANH, ly, ["thu thông tin người từ chối ở dạng không định danh/đếm tổng hợp"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa chứng minh được: thu thông tin người từ chối mà chưa nêu dạng "
+                                              f"không định danh: «{cau[0][:110]}»"])
+
+
+_GIUA_KY_RE = re.compile(r"phân tích giữa kỳ|quy tắc dừng|dừng sớm|\bDSMB\b|\bDMC\b|ban giám sát (?:dữ liệu|an toàn)",
+                         re.IGNORECASE)
+
+
+def tn_dd_08(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Can thiệp: kế hoạch phân tích có phân tích giữa kỳ/quy tắc dừng vì an toàn, hoặc nêu rõ không có và lý do."""
+    ma, ten, p, nt = "TN-DD-08", "Phân tích giữa kỳ/quy tắc dừng vì an toàn (thiết kế can thiệp)", "sap", "dao_duc"
+    ly = ("thử nghiệm can thiệp phải dừng được khi nguy cơ vượt lợi ích — phân tích giữa kỳ, quy tắc dừng hoặc ban "
+          "giám sát dữ liệu (Helsinki §18; SPIRIT 2025 mục 28b; ICH E9 §4.1)")
+    if ctx.md is None:
+        return None
+    if not _can_thiep(ctx):
+        return _kq(ma, ten, p, nt, KAD, ly, [f"thiết kế «{ctx.thiet_ke or 'chưa chốt'}» không can thiệp"])
+    m = _GIUA_KY_RE.search(ctx.van_phan("sap", "daoduc", "thietke"))
+    if m:
+        return _kq(ma, ten, p, nt, XANH, ly, [f"có: «{m.group(0)}»"])
+    # Thử nghiệm ngẫu nhiên: SPIRIT 2025 mục 28b (K17) đã chặn tại chỗ — K20 chỉ chỉ ra ô, không chặn lần hai.
+    return _kq(ma, ten, p, nt, DO, ly,
+               ["thiết kế can thiệp mà không có phân tích giữa kỳ/quy tắc dừng hay ban giám sát"],
+               nguon_k=ctx.thiet_ke == "rct")
+
+
+def tn_kq_10(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Khẳng định có trích dẫn được nguồn ủng hộ — đọc sổ kiểm nội dung trích dẫn trên ĐÚNG bản hiện hành."""
+    import cap_trich_dan as KN  # noqa: PLC0415 — phần thuần, không kéo API vào chuỗi cổng
+
+    ma, ten, p, nt = "TN-KQ-10", "Khẳng định không vượt điều nguồn trích dẫn nói", "tltk", "khach_quan"
+    ly = ("khẳng định không được khái quát quá điều nguồn nói (Singapore: khách quan; COPE — trích dẫn sai lệch): "
+          "mỗi cặp câu–tài liệu được đọc và phán «ủng hộ» trên đúng bản đề cương hiện hành")
+    if ctx.md is None:
+        return None
+    t = KN.trang_thai_so(ctx.out_dir, ctx.study, ctx.out_dir / f"DE_CUONG_NOP_HOI_DONG_{ctx.study}.md")
+    if not t["tong"]:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nhận diện cặp câu–trích dẫn nào"])
+    lech = t["khong_ung_ho"] + t["ung_ho_mot_phan"]
+    if lech:
+        return _kq(ma, ten, p, nt, DO, ly,
+                   [f"{x.get('ma')}: nguồn {'không' if x in t['khong_ung_ho'] else 'chỉ một phần'}"
+                                             f" ủng hộ — {str(x.get('ly_do') or '')[:100]}" for x in lech[:5]])
+    if t["chua_doc"] or t["khong_doc_duoc"]:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"{t['da_phan']}/{t['tong']} cặp đã phán; {t['chua_doc']} chưa đọc; "
+                                                  f"{len(t['khong_doc_duoc'])} không đọc được nguồn"])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{t['tong']}/{t['tong']} cặp câu–trích dẫn được nguồn ủng hộ"])
+
+
+
+_CHU_THICH_BB_RE = re.compile(r"^\*\*(?:Bảng|Hình|Biểu đồ|Sơ đồ)\s+\d+(?:\.\d+)*\.?", re.MULTILINE)
+_GHI_CHU_BB_RE = re.compile(r"^\*Ghi chú:?\*", re.MULTILINE)
+
+
+def tn_tl_10(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Mỗi bảng/hình dự kiến có dòng «*Ghi chú:*» (chữ viết tắt, cách tính, đơn vị) trước bảng/hình kế tiếp — người
+    khác dựng lại được đúng bảng từ dữ liệu. Thiếu ghi chú là thiếu cam kết ⇒ ⚪ (không phải vi phạm tường minh)."""
+    ma, ten, p, nt = "TN-TL-10", "Bảng/hình dự kiến có ghi chú phương pháp", "dukien_ketqua", "tai_lap"
+    ly = ("bảng/hình dự kiến phải kèm ghi chú chữ viết tắt, cách tính và đơn vị để người khác dựng lại đúng bảng từ dữ "
+          "liệu (Singapore: tái lập; SPIRIT 20 — kế hoạch trình bày kết quả)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    moc = [m.start() for m in _CHU_THICH_BB_RE.finditer(van)]
+    if not moc:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, ["phần dự kiến kết quả chưa có bảng/hình đánh số"])
+    thieu = []
+    for i, a in enumerate(moc):
+        b = moc[i + 1] if i + 1 < len(moc) else len(van)
+        if not _GHI_CHU_BB_RE.search(van, a, b):
+            thieu.append(van[a:van.find("\n", a) if van.find("\n", a) > 0 else b].strip("* ")[:80])
+    if thieu:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly,
+                   [f"{len(thieu)}/{len(moc)} bảng/hình chưa có ghi chú: " + "; ".join(thieu[:3])])
+    return _kq(ma, ten, p, nt, XANH, ly, [f"{len(moc)}/{len(moc)} bảng/hình dự kiến có ghi chú"])
+
+
+# Chiều tác động của sai lệch lên ước lượng — kể cả tuyên bố «không xác định được chiều».
+_CHIEU_SAI_LECH_RE = re.compile(
+    r"(?:ước lượng|đánh giá)\s+(?:quá\s+)?(?:cao|thấp)|(?:cao|thấp) hơn (?:thực tế|giá trị thật|giá trị thực)|"
+    r"phóng đại|kéo (?:ước lượng|hiệu ứng|kết quả)?\s*về (?:phía )?(?:giá trị )?(?:không|null|1|0)|"
+    r"hướng về (?:giá trị )?(?:không|null|1|0)|lệch về phía|"
+    r"chiều (?:lệch|tác động|ảnh hưởng)[^.|\n]{0,40}(?:không xác định|chưa xác định|cả hai (?:chiều|phía)|về phía)",
+    re.IGNORECASE)
+
+
+def tn_tt_06(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Phần sai lệch nêu CHIỀU tác động dự kiến của sai lệch lên ước lượng (phóng đại / kéo về giá trị không / không
+    xác định) — người duyệt biết kết quả có thể lệch về đâu. Nhãn cột trần không tính."""
+    ma, ten, p, nt = "TN-TT-06", "Nêu chiều tác động của sai lệch", "sailech", "trung_thuc"
+    ly = ("trung thực về giới hạn: nêu sai lệch có thể đẩy ước lượng theo chiều nào, không chỉ liệt kê tên sai lệch "
+          "(Singapore: trung thực; STROBE 19 — thảo luận chiều và độ lớn của sai lệch tiềm tàng)")
+    van = ctx.van_phan(p)
+    if not van.strip():
+        return None
+    van = _bo_nhan_trong(van)
+    co = [m.group(0) for m in _CHIEU_SAI_LECH_RE.finditer(van)]
+    if co:
+        them = f" (+{len(co) - 1})" if len(co) > 1 else ""
+        return _kq(ma, ten, p, nt, XANH, ly, [f"nêu chiều tác động: «{co[0]}»{them}"])
+    return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa nêu chiều tác động của sai lệch lên ước lượng"])
+
 PHEP_DO_MOI: Tuple[Tuple[str, Callable[[NguCanh], Any]], ...] = (
     ("TN-TON-01", tn_ton_01), ("TN-TON-02", tn_ton_02), ("TN-TON-03", tn_ton_03), ("TN-DD-01", tn_dd_01),
     ("TN-TT-01", tn_tt_01), ("TN-TT-02", tn_tt_02), ("TN-KQ-01", tn_kq_01), ("TN-KQ-02", tn_kq_02),
@@ -1908,6 +3200,16 @@ PHEP_DO_MOI: Tuple[Tuple[str, Callable[[NguCanh], Any]], ...] = (
     ("TN-DD-07", tn_dd_07), ("TN-TON-08", tn_ton_08), ("TN-TON-09", tn_ton_09),
     ("TN-TON-10", tn_ton_10), ("TN-TON-11", tn_ton_11), ("TN-KQ-06", tn_kq_06), ("TN-KQ-07", tn_kq_07),
     ("TN-TL-02", tn_tl_02), ("TN-QC-09", tn_qc_09), ("TN-QC-10", tn_qc_10),
+    ("TN-HL-01", tn_hl_01), ("TN-HL-02", tn_hl_02), ("TN-HL-03", tn_hl_03), ("TN-HL-04", tn_hl_04),
+    ("TN-HL-05", tn_hl_05), ("TN-HL-06", tn_hl_06), ("TN-HL-07", tn_hl_07), ("TN-HL-08", tn_hl_08),
+    ("TN-HL-09", tn_hl_09), ("TN-HL-10", tn_hl_10), ("TN-HL-11", tn_hl_11), ("TN-HL-12", tn_hl_12),
+    ("TN-HL-13", tn_hl_13), ("TN-HL-14", tn_hl_14),
+    ("TN-KH-01", tn_kh_01), ("TN-KH-02", tn_kh_02), ("TN-KH-03", tn_kh_03), ("TN-TL-03", tn_tl_03),
+    ("TN-TL-04", tn_tl_04), ("TN-TL-05", tn_tl_05), ("TN-TL-06", tn_tl_06), ("TN-TL-07", tn_tl_07),
+    ("TN-TL-08", tn_tl_08), ("TN-TL-09", tn_tl_09), ("TN-TT-03", tn_tt_03), ("TN-TT-04", tn_tt_04),
+    ("TN-TT-05", tn_tt_05), ("TN-KQ-08", tn_kq_08), ("TN-KQ-09", tn_kq_09), ("TN-KQ-10", tn_kq_10),
+    ("TN-TL-10", tn_tl_10), ("TN-TT-06", tn_tt_06),
+    ("TN-KQ-11", tn_kq_11), ("TN-DD-08", tn_dd_08), ("TN-DD-09", tn_dd_09), ("TN-TON-12", tn_ton_12),
 )
 # Vị trí tĩnh của phép đo mới (để in bảng ánh xạ và báo khi một phép đo hỏng).
 VI_TRI_PHEP_DO_MOI: Dict[str, Tuple[str, str]] = {
@@ -1930,6 +3232,24 @@ VI_TRI_PHEP_DO_MOI: Dict[str, Tuple[str, str]] = {
     "TN-TON-10": ("tomtat", "ton_trong"), "TN-TON-11": ("bienso", "ton_trong"),
     "TN-KQ-06": ("tomtat", "khach_quan"), "TN-KQ-07": ("muctieu", "khach_quan"),
     "TN-TL-02": ("datvande", "tai_lap"), "TN-QC-09": ("tomtat", "kiem_soat_cl"), "TN-QC-10": ("bienso", "kiem_soat_cl"),
+    # Nhóm J (01/12/2026, đợt 2) — cột hợp lệ–tin cậy, mỗi phép đo đúng một ô.
+    "TN-HL-01": ("muctieu", "hop_le_tin_cay"), "TN-HL-02": ("cauhoi", "hop_le_tin_cay"),
+    "TN-HL-03": ("tomtat", "hop_le_tin_cay"), "TN-HL-04": ("datvande", "hop_le_tin_cay"),
+    "TN-HL-05": ("tongquan", "hop_le_tin_cay"), "TN-HL-06": ("thietke", "hop_le_tin_cay"),
+    "TN-HL-07": ("doituong", "hop_le_tin_cay"), "TN-HL-08": ("quantri_dulieu", "hop_le_tin_cay"),
+    "TN-HL-09": ("dukien_ketqua", "hop_le_tin_cay"), "TN-HL-10": ("sailech", "hop_le_tin_cay"),
+    "TN-HL-11": ("daoduc", "hop_le_tin_cay"), "TN-HL-12": ("phobien", "hop_le_tin_cay"),
+    "TN-HL-13": ("tiendo", "hop_le_tin_cay"), "TN-HL-14": ("tltk", "hop_le_tin_cay"),
+    # Nhóm K (01/12/2026, đợt 2b) — phủ 24 ô còn trống sau đợt 2, mỗi phép đo đúng một ô.
+    "TN-KH-01": ("phobien", "khoa_hoc"), "TN-KH-02": ("tomtat", "khoa_hoc"), "TN-KH-03": ("daoduc", "khoa_hoc"),
+    "TN-TL-03": ("tomtat", "tai_lap"), "TN-TL-04": ("doituong", "tai_lap"), "TN-TL-05": ("sailech", "tai_lap"),
+    "TN-TL-06": ("daoduc", "tai_lap"), "TN-TL-07": ("phobien", "tai_lap"), "TN-TL-08": ("tiendo", "tai_lap"),
+    "TN-TL-09": ("cauhoi", "tai_lap"), "TN-TT-03": ("quantri_dulieu", "trung_thuc"),
+    "TN-TT-04": ("cauhoi", "trung_thuc"), "TN-TT-05": ("bienso", "trung_thuc"),
+    "TN-KQ-08": ("quantri_dulieu", "khach_quan"), "TN-KQ-09": ("phobien", "khach_quan"),
+    "TN-KQ-10": ("tltk", "khach_quan"), "TN-TL-10": ("dukien_ketqua", "tai_lap"),
+    "TN-TT-06": ("sailech", "trung_thuc"), "TN-KQ-11": ("doituong", "khach_quan"), "TN-DD-08": ("sap", "dao_duc"),
+    "TN-DD-09": ("sailech", "dao_duc"), "TN-TON-12": ("tiendo", "ton_trong"),
 }
 
 

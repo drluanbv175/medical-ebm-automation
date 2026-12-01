@@ -517,7 +517,7 @@ def _du_bao(goc: Dict[str, Any]) -> Dict[str, Any]:
         _t("ngay_vao_nc", "text", "Ngày vào nghiên cứu", kt="date_dmy", lo="2027-03-01", hi="2028-02-29",
            form="sang_loc"),
         _t("tc_tuoi18", "yesno", "Tuổi ≥ 18", form="sang_loc"),
-        _t("tc_suy_tim", "yesno", "Suy tim theo tiêu chuẩn ESC, điều trị ngoại trú ≥ 3 tháng", form="sang_loc"),
+        _t("tc_suy_tim", "yesno", "Suy tim theo tiêu chuẩn ESC 2021, điều trị ngoại trú ≥ 3 tháng", form="sang_loc"),
         _t("lt_cho_ghep", "yesno", "Đang chờ ghép tim hoặc dùng thiết bị hỗ trợ thất", form="sang_loc"),
         _t("lt_ky_vong_song", "yesno", "Kỳ vọng sống < 12 tháng vì bệnh khác", form="sang_loc"),
         _t("dong_y", "yesno", "Đồng ý tham gia", form="sang_loc", nhanh=dong_y),

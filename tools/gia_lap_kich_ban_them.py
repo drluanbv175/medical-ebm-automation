@@ -491,8 +491,8 @@ def kich_ban_them(vi: Callable[[str], str], tien_to: str, hom_nay: str = "<HOM_N
                 "primary_outcome": dict(kc_db),
                 "secondary_outcomes": ["Nhập viện vì suy tim trong 12 tháng"],
                 "population": ("Người trưởng thành suy tim điều trị ngoại trú ổn định"),
-                "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán suy tim theo tiêu chuẩn ESC, điều trị ngoại trú ≥ 3 "
-                                                   "tháng"],
+                "inclusion_criteria": ["Tuổi ≥ 18", "Chẩn đoán suy tim theo tiêu chuẩn ESC 2021, điều trị ngoại trú "
+                                                   "≥ 3 tháng"],
                 "exclusion_criteria": ["Đang chờ ghép tim hoặc dùng thiết bị hỗ trợ thất",
                                        "Kỳ vọng sống < 12 tháng vì bệnh khác"],
                 "setting": "Phòng khám suy tim ngoại trú bệnh viện",

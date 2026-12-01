@@ -1025,7 +1025,10 @@ def _pls_sem(cn: Dict[str, Any], vi: Callable[[str], str], tt: str, _ky_g2: Call
         "outcomes": ["Tuân thủ điều trị thuốc hạ áp (cấu trúc tiềm ẩn đo bằng 3 câu)",
                      "Ảnh hưởng của giao tiếp, hiểu biết và niềm tin lên tuân thủ (hệ số đường dẫn)"],
         "primary_outcome": "Tuân thủ điều trị thuốc hạ áp",
-        "primary_outcome_measure": "Thang tuân thủ 3 câu Likert 1–5 (cấu trúc TT của mô hình PLS-SEM)",
+        # cùng chuỗi cách đo với G1 (nhất quán xuyên cổng)
+        "primary_outcome_measure": ("Thang tuân thủ 3 câu Likert 1–5 (cấu trúc TT của mô hình PLS-SEM); tuân thủ dùng "
+                                    "thuốc đo bằng bộ câu hỏi như nghiên cứu mô hình cấu trúc tại Thượng Hải (PMID "
+                                    "36803662)"),
         "primary_outcome_timepoint": "Tại lần khám khảo sát",
         "hypothesis_h0": "Hệ số đường dẫn từ niềm tin vào điều trị đến tuân thủ điều trị bằng 0",
         "hypothesis_h1": "Hệ số đường dẫn từ niềm tin vào điều trị đến tuân thủ điều trị khác 0",
@@ -1043,7 +1046,9 @@ def _pls_sem(cn: Dict[str, Any], vi: Callable[[str], str], tt: str, _ky_g2: Call
         "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, giao tiếp bác sĩ – người bệnh, hiểu biết về "
                               "bệnh và niềm tin vào điều trị ảnh hưởng thế nào đến tuân thủ điều trị?"),
         "primary_outcome": {"name": "Tuân thủ điều trị thuốc hạ áp",
-                            "measure": "Thang tuân thủ 3 câu Likert 1–5 (cấu trúc TT của mô hình PLS-SEM)",
+                            "measure": ("Thang tuân thủ 3 câu Likert 1–5 (cấu trúc TT của mô hình PLS-SEM); "
+                                        "tuân thủ dùng thuốc đo bằng bộ câu hỏi như nghiên cứu mô hình cấu trúc tại "
+                                        "Thượng Hải (PMID 36803662)"),
                             "timepoint": "Tại lần khám khảo sát", "type": "liên tục"},
         "secondary_outcomes": ["Ảnh hưởng của giao tiếp, hiểu biết và niềm tin lên tuân thủ (hệ số đường dẫn)"],
         "intervention_or_exposure": "Giao tiếp bác sĩ – người bệnh, hiểu biết về bệnh, niềm tin vào điều trị",
@@ -1060,8 +1065,9 @@ def _pls_sem(cn: Dict[str, Any], vi: Callable[[str], str], tt: str, _ky_g2: Call
         "knowledge_gap": vi("Thiếu mô hình cấu trúc các yếu tố tâm lý – giao tiếp của tuân thủ điều trị tại cơ sở này"),
         # câu bằng chứng chép đúng số trong abstract PubMed (PMID 36803662, BMC Cardiovasc Disord 2023) — kho A12
         "evidence_summary": ("Nghiên cứu cắt ngang cộng đồng trên 1697 người tăng huyết áp tại Thượng Hải (PMID "
-                             "36803662) dùng mô hình phương trình cấu trúc ghi nhận tỷ lệ người bệnh tuân thủ thuốc "
-                             "ở mức thấp là 38,54%; hiểu biết sức khoẻ ảnh hưởng trực tiếp lên tuân thủ (β = 0,291) "
+                             "36803662) thu thập tuân thủ dùng thuốc bằng bộ câu hỏi và dùng mô hình phương trình cấu "
+                             "trúc, ghi nhận tỷ lệ người bệnh tuân thủ thuốc ở mức thấp là 38,54%; hiểu biết sức khoẻ "
+                             "ảnh hưởng trực tiếp lên tuân thủ (β = 0,291) "
                              "và hỗ trợ xã hội ảnh hưởng trực tiếp lên tuân thủ (β = 0,165)"),
         "bias_controls": [
             {"sai_lech": "Sai lệch chọn do chọn mẫu liên tiếp người đến khám",
@@ -1171,7 +1177,9 @@ def _pls_sem(cn: Dict[str, Any], vi: Callable[[str], str], tt: str, _ky_g2: Call
                              "mô hình cấu trúc tại phòng khám ngoại trú Việt Nam còn ít",
         "theoretical_framework": "Mô hình niềm tin sức khoẻ: giao tiếp và hiểu biết ảnh hưởng niềm tin, niềm tin ảnh "
                                  "hưởng hành vi tuân thủ — năm đường dẫn ở SAP §4",
-        "literature_consensus": "Niềm tin vào sự cần thiết của thuốc liên quan tuân thủ tốt hơn",
+        # 01/12/2026 (TN-HL-04): đặt vấn đề nói về kết cục chính CÓ NGUỒN — số liệu đúng tóm tắt PubMed
+        "literature_consensus": ("Tuân thủ điều trị thuốc hạ áp còn thấp: trong nghiên cứu cộng đồng trên 1.697 người "
+                                 "tăng huyết áp, 38,54% có mức tuân thủ dùng thuốc thấp (PMID 36803662)"),
         "literature_disagreements": "Độ lớn liên quan khác nhau theo thang đo tuân thủ và bối cảnh",
         "summary": ("Bối cảnh: tuân thủ điều trị tăng huyết áp chưa được đo cùng yếu tố giao tiếp và niềm tin. Mục "
                     "tiêu: phân tích ảnh hưởng của giao tiếp, hiểu biết và niềm tin lên tuân thủ. Phương pháp: cắt "

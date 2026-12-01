@@ -391,7 +391,8 @@ def test_so_kieu_viet_dau_tru_va_khoang_co_so_am():
 def test_de_cuong_nop_co_mau_va_gia_thuyet_pls(tmp_path):
     """Đề cương nộp Hội đồng (sinh_de_cuong_nop_hoi_dong): cỡ mẫu PLS_PATH ghi phương pháp căn bậc hai nghịch đảo,
     |β_min| kèm nguồn [k] (STROBE mục 10); cắt ngang PLS-SEM có H0/H1 định trước thì in giả thuyết, không ghi «mô tả»
-    (STROBE mục 3). Cắt ngang KHÔNG khai PLS-SEM giữ nguyên câu nghiên cứu mô tả."""
+    (STROBE mục 3). Cắt ngang KHÔNG khai PLS-SEM: có H1 ở G0 và G3 tính cỡ mẫu cho kiểm định ⇒ cũng in H0/H1
+    (01/12/2026, TN-TL-09); G3 tính theo độ chính xác (descriptive) ⇒ giữ câu nghiên cứu mô tả."""
     import sinh_de_cuong_nop_hoi_dong as SDC
 
     from tests.test_sinh_de_cuong_nop_hoi_dong_20261116 import MA, _de_tai
@@ -403,7 +404,11 @@ def test_de_cuong_nop_co_mau_va_gia_thuyet_pls(tmp_path):
     assert "căn bậc hai nghịch đảo" in ra and "|β_min| = 0,20" in ra and "197 người" in ra, ra
     assert QDSK.quet(ra) == [], QDSK.quet(ra)  # K11/K22: dấu phẩy thập phân, nhóm nghìn
     assert "TRIAL [1]" in ra, ra  # effect_source «PMID: … (TRIAL)» của đề tài giả ⇒ nguồn có số trích dẫn
-    assert "không kiểm định giả thuyết" in " ".join(SDC.chuong_muc_tieu(n))
+    mt0 = " ".join(SDC.chuong_muc_tieu(n))  # dữ liệu mẫu: G0 có H1, G3 «superiority» ⇒ cắt ngang phân tích
+    assert "Giả thuyết đối (H1)" in mt0 and "không kiểm định giả thuyết" not in mt0, mt0
+    n_mo_ta = SDC.Nguon(d, MA)
+    n_mo_ta.g3["hypothesis_type"] = "descriptive_precision"  # cỡ mẫu theo độ chính xác ⇒ nghiên cứu mô tả
+    assert "không kiểm định giả thuyết" in " ".join(SDC.chuong_muc_tieu(n_mo_ta))
     n.meta.setdefault("gate_params", {}).setdefault("G1", {})["pls_sem"] = copy.deepcopy(KHOI)
     mt = " ".join(SDC.chuong_muc_tieu(n))
     assert "Giả thuyết đối (H1)" in mt and "không kiểm định giả thuyết" not in mt, mt

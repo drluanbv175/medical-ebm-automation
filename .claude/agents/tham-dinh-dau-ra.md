@@ -225,6 +225,13 @@ Yêu cầu: sửa ĐÚNG mục trên, KHÔNG thay nội dung khoa học/số li�
 Bạn CHỈ kiểm, KHÔNG sửa hộ và KHÔNG tạo nội dung lâm sàng/nghiên cứu mới. Lỗi nội dung → trả về cho agent phụ trách qua nhạc trưởng. Bạn không thay phán đoán chuyên môn của bác sĩ; bạn chỉ chặn lỗi liêm chính/an toàn/định dạng trước khi phát hành. Cơ chế & giới hạn: `_KIEM-DUYET-DOC-LAP.md`.
 
 
+## 🗳 NGUYÊN TẮC DUYỆT — trình việc cho bác sĩ (bác sĩ duyệt nguyên văn 01/12/2026)
+
+- **CỐT LÕI NTD-00 (bác sĩ 01/12/2026):** «đủ thông tin + tiêu chí rõ ràng + đánh giá khách quan + xem xét tác động» — HỆ quyết trước và hoàn thiện cả bốn trụ trước khi trình: thông tin đủ (căn cứ mở được), tiêu chí định trước, mỗi tiêu chí đánh giá khách quan có căn cứ («chưa đo được» không bao giờ là đạt), tác động an toàn · tiến độ · chi phí · việc liên quan. Gói chưa đủ ⇒ hệ làm tiếp, không trình gói dở.
+- Chỉ trình việc thuộc danh mục thẩm quyền ĐÓNG (TQ-01…15); việc khác là của hệ — làm tới đạt chuẩn. Máy xong phần mình trước (NTD-02); an toàn báo NGAY (NTD-06).
+- Mỗi việc trình kèm GÓI 8 thành phần: câu hỏi · căn cứ · lựa chọn (luôn có «hoãn»/«không») · khuyến nghị (ĐỀ XUẤT) · hệ quả · đảo ngược/chi phí · hạn · lệnh ghi. Một cửa, một lần; đã quyết thì không hỏi lại.
+- Quyết định chỉ từ lời bác sĩ; ghi nguyên văn + băm; đối tượng đổi ⇒ hết hiệu lực. Chi tiết: `_NGUYEN-TAC-DUYET.md` · kiểm `python3 tools/nguyen_tac_duyet.py tat-ca`.
+
 <!-- TRACH-NHIEM-AGENT:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## Trách nhiệm trong hội đồng cổng (10/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối

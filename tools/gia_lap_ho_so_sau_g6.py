@@ -529,8 +529,15 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             literature_review=("Tổng quan 117 mô hình (Ouwerkerk 2014, PMID 25194294) cho thấy dự báo nhập viện vì "
                                "suy tim chỉ đạt mức vừa; chưa có mô hình kiểm định ở người Việt Nam ngoại trú"),
             theoretical_framework_not_applicable="Nghiên cứu mô hình dự báo — không dựa trên khung lý thuyết",
-            literature_consensus="Dự báo nhập viện vì suy tim khó hơn dự báo tử vong; C-statistic thường 0,6–0,7",
-            literature_disagreements="Yếu tố dự báo mạnh nhất khác nhau giữa các mô hình",
+            # 01/12/2026 (TN-HL-04/05): đặt vấn đề và tổng quan nói về kết cục chính CÓ NGUỒN — số liệu đúng tóm tắt
+            # PubMed của Ouwerkerk 2014 (117 mô hình/55 bài; 249 biến; C-statistic trung bình 0,71 tử vong · 0,68 nhập
+            # viện vì suy tim · 0,63 kết cục gộp); trước đó hai câu này không trích dẫn
+            literature_consensus=("Dự báo nhập viện vì suy tim khó hơn dự báo tử vong: trong tổng quan 117 mô hình, "
+                                  "C-statistic trung bình 0,68 với mô hình dự báo nhập viện vì suy tim so với 0,71 với "
+                                  "mô hình dự báo tử vong (PMID 25194294)"),
+            literature_disagreements=("Các mô hình dùng tới 249 biến khác nhau, và khả năng phân biệt khác nhau theo "
+                                      "cách định nghĩa kết cục: C-statistic trung bình 0,71 với tử vong, 0,68 với nhập "
+                                      "viện vì suy tim và 0,63 với kết cục gộp hai loại (PMID 25194294)"),
             summary=("Bối cảnh: người suy tim ngoại trú có nguy cơ nhập viện cao. Mục tiêu: phát triển mô hình dự "
                      "báo nhập viện 12 tháng. Phương pháp: thuần tập, hồi quy logistic với yếu tố dự báo định trước, "
                      "C-statistic và Brier."),
@@ -732,8 +739,12 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
                                "đầu insulin; dữ liệu định tính ở người Việt Nam ngoại trú còn thiếu"),
             theoretical_framework=("Mô hình niềm tin sức khoẻ (Health Belief Model) định hướng câu hỏi phỏng vấn về "
                                    "lợi ích, rào cản và tín hiệu hành động"),
-            literature_consensus="Rào cản tâm lý (sợ kim, sợ hạ đường huyết, kỳ thị) phổ biến khi bắt đầu insulin",
-            literature_disagreements="Mức độ rào cản khác nhau rõ giữa các nước và bối cảnh văn hoá",
+            # 01/12/2026 (TN-HL-04): mệnh đề đặt vấn đề có nguồn và ĐÚNG nội dung nguồn — tóm tắt Polonsky 2011
+            # không nêu «sợ kim/hạ đường huyết/kỳ thị», chỉ nêu niềm tin về insulin, thuốc đang dùng, căng thẳng do bệnh
+            literature_consensus=("Không sẵn sàng bắt đầu insulin gắn với niềm tin tiêu cực về insulin, cảm nhận tiêu "
+                                  "cực về thuốc đang dùng và căng thẳng do đái tháo đường (PMID 21469914)"),
+            literature_disagreements=("Tỷ lệ không sẵn sàng khác nhau rõ giữa các nước, từ 5,9% (Tây Ban Nha) đến "
+                                      "37,3% (Ý) (PMID 21469914)"),
             # 01/12/2026 (TN-KQ-06): bối cảnh tóm tắt là mệnh đề có số liệu + nguồn, không khái quát «nhiều người»
             summary=("Bối cảnh: trong khảo sát 1.400 người đái tháo đường típ 2 chưa dùng insulin ở 8 nước, 17,2% "
                      "không sẵn sàng và 34,7% phân vân khi được đề nghị insulin (PMID 21469914). Mục tiêu: tìm hiểu "

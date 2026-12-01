@@ -1076,9 +1076,13 @@ def chuong_muc_tieu(n: Nguon) -> List[str]:
     import pls_sem as PLS  # noqa: PLC0415
 
     # 23/11/2026: cắt ngang PHÂN TÍCH bằng PLS-SEM (G1 chốt mô hình lý thuyết, G0 khai H0/H1 cho hệ số đường dẫn) có
-    # giả thuyết định trước (STROBE mục 3) — không phải nghiên cứu mô tả
+    # giả thuyết định trước (STROBE mục 3) — không phải nghiên cứu mô tả.
+    # 01/12/2026 (ma trận 8 nguyên tắc, TN-TL-09): mở rộng cho MỌI cắt ngang phân tích — G0 đã chốt H1 và G3 tính cỡ
+    # mẫu cho kiểm định (không «descriptive») thì in H0/H1; trước đây chỉ PLS-SEM được in, cắt ngang so sánh hai nhóm
+    # bị ghi «không kiểm định giả thuyết», trái với chính G0/G3 của đề tài.
     pls_gt = n.thiet_ke == "cross_sectional" and PLS.khoi_g1(n.meta) and h1 and not gt.startswith("descriptive")
-    if (n.thiet_ke in ("cross_sectional", "qualitative") and not pls_gt) or gt.startswith("descriptive"):
+    phan_tich_gt = pls_gt or (n.thiet_ke == "cross_sectional" and h1 and not gt.startswith("descriptive"))
+    if (n.thiet_ke in ("cross_sectional", "qualitative") and not phan_tich_gt) or gt.startswith("descriptive"):
         dong += ["Đây là nghiên cứu " + ("định tính" if n.thiet_ke == "qualitative" else "mô tả") +
                  ", không kiểm định giả thuyết thống kê; mục tiêu là "
                  + ("tìm hiểu sâu hiện tượng nghiên cứu." if n.thiet_ke == "qualitative" else
@@ -1829,10 +1833,9 @@ def chia_se_tai_lieu(n: "Nguon") -> str:
     return ("- Khả năng tiếp cận đề cương, dữ liệu và mã phân tích: " + ("; ".join(noi) + "." if noi else CHAM))
 
 
-def lam_sach_so_lieu(n: "Nguon") -> str:
-    """RECORD 12.2: phương pháp làm sạch số liệu — đếm từ CHÍNH từ điển dữ liệu G5 (miền giá trị, trường bắt buộc, logic
-    nhánh) mà công cụ làm sạch áp khi khoá dữ liệu, cộng bước kiểm chứng nhập liệu đã chốt
-    (`_quy-trinh-du-lieu.csv`)."""
+def _kiem_tra_tu_dien(n: "Nguon") -> Tuple[List[str], str]:
+    """Phần kiểm tra số liệu ĐÃ có thật trong hồ sơ: (các mục đếm từ từ điển dữ liệu G5 — miền giá trị, trường bắt
+    buộc, logic nhánh —, bước kiểm chứng nhập liệu đã chốt ở `_quy-trinh-du-lieu.csv`)."""
     td = n.tu_dien or []
     gioi_han = sum(1 for r in td if _co(r.get("Text Validation Min")) or _co(r.get("Text Validation Max")))
     bat_buoc = sum(1 for r in td if str(r.get("Required Field?") or "").strip().lower() in ("y", "yes"))
@@ -1847,17 +1850,43 @@ def lam_sach_so_lieu(n: "Nguon") -> str:
         kiem = ""
     phan = ([f"miền giá trị hợp lệ của {gioi_han} biến"] if gioi_han else []) + (
         [f"{bat_buoc} trường bắt buộc"] if bat_buoc else []) + ([f"logic nhánh của {nhanh} trường"] if nhanh else [])
+    return phan, kiem
+
+
+def lam_sach_so_lieu(n: "Nguon") -> str:
+    """RECORD 12.2: phương pháp làm sạch số liệu — đếm từ CHÍNH từ điển dữ liệu G5 (miền giá trị, trường bắt buộc, logic
+    nhánh) mà công cụ làm sạch áp khi khoá dữ liệu, cộng bước kiểm chứng nhập liệu đã chốt
+    (`_quy-trinh-du-lieu.csv`)."""
+    phan, kiem = _kiem_tra_tu_dien(n)
     if not phan and not kiem:
         return f"- Làm sạch số liệu: {CHAM}"
     cau = ("trước khi khoá dữ liệu, kiểm tra " + ", ".join(phan) + " theo từ điển dữ liệu (Phụ lục D); giá trị ngoài "
            "phạm vi hoặc để trống được tạo truy vấn") if phan else ""
-    return "- Làm sạch số liệu: " + "; ".join(x for x in (cau, _thuong(kiem)) if x) + "."
+    # 01/12/2026 (TN-TT-03): cam kết vết thay đổi = đúng điều kiện cổng G5 đang chặn (g5_quality_gate: thiếu nhật ký
+    # truy vấn, truy vấn chưa đóng hoặc mã băm nhật ký không khớp ⇒ không khoá được dữ liệu) — không hứa thêm điều gì
+    vet = ("mọi truy vấn được ghi vào nhật ký truy vấn kèm trạng thái xử lý; dữ liệu chỉ được khoá khi mọi truy vấn đã "
+           "đóng và mã băm của nhật ký được ghi trong báo cáo làm sạch và hồ sơ khoá dữ liệu")
+    return "- Làm sạch số liệu: " + "; ".join(x for x in (cau, _thuong(kiem), vet) if x) + "."
 
 
 def nguon_so_lieu(n: "Nguon") -> List[str]:
     """Nguồn số liệu đã chốt, bỏ mục nằm trọn trong mục khác («Hồ sơ» khi đã có «Hồ sơ và phim X-quang»)."""
     ds = list(dict.fromkeys(x for x in _danh_sach(n.s("data_collection", "source")) if x))
     return [x for x in ds if not any(x != y and x.lower() in y.lower() for y in ds)]
+
+
+def nguon_do_chinh(n: "Nguon") -> str:
+    """Nguồn số liệu của các biến ĐƯỢC ĐO (01/12/2026, ma trận 8 nguyên tắc cột hợp lệ–tin cậy, TN-HL-03/06/11): nguồn
+    đã chốt ở `data_collection.source`; chưa chốt thì công cụ của dòng kết cục/phơi nhiễm trong ma trận mục tiêu – biến.
+    Người đọc tóm tắt, phần thiết kế và Hội đồng Đạo đức biết số liệu được đo từ đâu (Helsinki §26: phương pháp, thủ
+    tục với người tham gia)."""
+    ds = nguon_so_lieu(n)
+    if not ds:
+        ds = list(dict.fromkeys(
+            lam_sach(r.get("cong_cu")) for r in (n.ma_tran or [])
+            if (str(r.get("vai_tro") or "").startswith("ket_cuc") or r.get("vai_tro") == "phoi_nhiem")
+            and _co(r.get("cong_cu"))))
+    return "; ".join(x for x in ds if x)
 
 
 def du_lieu_thuong_quy(n: "Nguon", van: str) -> bool:
@@ -1947,9 +1976,17 @@ def he_qua_thuong_quy(n: "Nguon", van: str) -> List[str]:
         return []
     nguon = "; ".join(_thuong(x) for x in nguon_so_lieu(n))
     ma = [r for r, bt in (("mã chẩn đoán", r"\bICD"), ("đơn thuốc", r"đơn thuốc|cấp phát")) if re.search(bt, van)]
+    # 01/12/2026 (K20 TN-HL-10): sai lệch phân loại được NÊU thì phải kèm biện pháp — chỉ nêu biện pháp ĐÃ có thật trong
+    # hồ sơ (kiểm tra theo từ điển dữ liệu ở Phụ lục D, bước kiểm chứng nhập liệu đã chốt); không có ⇒ không bịa, câu
+    # giữ nguyên và K20 chỉ ra ô thiếu biện pháp.
+    phan, kiem = _kiem_tra_tu_dien(n)
+    bp = "; ".join(x for x in ((("kiểm tra " + ", ".join(phan) + " theo từ điển dữ liệu (Phụ lục D) trước khi khoá dữ "
+                                 "liệu") if phan else ""), _thuong(kiem)) if x)
+    giam = f" (giảm thiểu bằng {bp})" if bp else ""
     return ["- Hệ quả của dữ liệu thu thập thường quy: dữ liệu " + (f"từ {nguon} " if nguon else "")
             + "được ghi nhận cho mục đích lâm sàng, không được thu thập cho câu hỏi nghiên cứu này, nên có thể "
-            + ("phân loại sai các biến xác định bằng " + " và ".join(ma) + ", " if ma else "phân loại sai, ")
+            + ("phân loại sai các biến xác định bằng " + " và ".join(ma) + giam + ", " if ma
+               else "phân loại sai" + giam + ", ")
             + "có dữ liệu thiếu ở các biến ghi chép không đầy đủ (xử lý theo kế hoạch dữ liệu thiếu) và nhiễu chưa đo "
               "được do các yếu tố không được ghi trong hồ sơ."]
 
@@ -2120,6 +2157,8 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
         str(n.g2.get("recruitment_mode") or "").upper())
     if huong and tk != "sr_ma":
         dong += [f"Hướng thu thập số liệu: {huong}.", ""]
+    if nguon_do_chinh(n):
+        dong += [f"Nguồn số liệu của các biến được đo: {nguon_do_chinh(n)}.", ""]
     if tk == "rct":
         khung = khung_so_sanh(n)
         ni = "không kém hơn" in khung or "tương đương" in khung
@@ -2491,6 +2530,12 @@ def dao_duc(n: Nguon) -> List[str]:
     else:
         dong.append(f"- Mức nguy cơ: {_muc_nguy_co(n.s('ethics', 'risk_level')) or CHAM}")
         dong.append(f"- Hình thức xét duyệt: {_lo_trinh(n.s('ethics', 'irb_route')) or CHAM}")
+        # 01/12/2026 (TN-KH-03; CIOMS 2016 hướng dẫn 1): giá trị khoa học–xã hội biện minh gánh nặng của người tham
+        # gia — chỉ nêu khi chủ nhiệm đã chốt khoảng trống bằng chứng ở G1; không có thì không in dòng (không bịa)
+        gap = n.g1.get("knowledge_gap") or n.s("rationale", "evidence_gap")
+        if _co(gap):
+            dong.append("- Giá trị khoa học và xã hội: kết quả trả lời khoảng trống bằng chứng đã nêu ở phần tổng quan "
+                        f"tài liệu — {_thuong(td.thay(str(gap))).rstrip('.')}.")
         # 21/11/2026 (chuẩn Việt Nam, K17): xin miễn ⇒ nêu đúng căn cứ đã đối chiếu nguyên văn (`can_cu_dao_duc.py`)
         dong.append("- Quy trình đồng thuận: " + ("đề nghị Hội đồng Đạo đức chấp thuận miễn lấy bản cung cấp thông tin "
                                                   "nghiên cứu và phiếu tình nguyện tham gia theo Thông tư "
@@ -2499,6 +2544,9 @@ def dao_duc(n: Nguon) -> List[str]:
                                                   n.g2.get("icf_waiver_requested") else
                                                   "người tham gia được giải thích đầy đủ và ký phiếu đồng ý trước khi "
                                                   "tham gia (Phụ lục B)."))
+        if nguon_do_chinh(n):
+            dong.append(f"- Thông tin thu thập về người tham gia (đúng như mô tả trong bản thông tin cho người tham "
+                        f"gia): {nguon_do_chinh(n)}.")
     for nhan, x in (("Bảo mật thông tin", n.s("ethics", "privacy")),
                     ("An toàn người tham gia", n.s("ethics", "safety") or n.meta.get("safety_plan")),
                     ("Đăng ký nghiên cứu", n.s("registration_dissemination", "plan"))):
@@ -2627,6 +2675,11 @@ def chuong_ke_hoach(n: Nguon) -> List[str]:
         dong += [f"- Người bảo đảm của tổng quan (chịu trách nhiệm toàn bộ nội dung): {bd or CHAM}", ""]
     dong += ["## 6.2. Tiến độ thực hiện", ""]
     dong += _tien_do(str(n.meta.get("timeline") or n.s("resources", "timeline") or "")) + [""]
+    # 01/12/2026 (TN-HL-13): bước thử công cụ/tập huấn đặt TRƯỚC thu thập chính thức trên tiến độ — độ tin cậy của phép
+    # đo được bảo đảm trước khi đo thật (đã khai ở `data_collection.pilot`, trước đây chỉ in ở mục công cụ)
+    thu = n.s("data_collection", "pilot") or n.meta.get("pilot")
+    if _co(thu):
+        dong += [f"- Trước thu thập chính thức (thử nghiệm công cụ): {_cau(thu)}", ""]
     dong += ["## 6.3. Dự trù kinh phí", "", kinh_phi_tai_tro(n), "",
              _cau(n.meta.get("budget") or n.s("resources", "budget")) or CHAM, ""]
     kp = [r for r in (n.g1.get("budget") or []) if isinstance(r, dict) and _co(r.get("nhom"))]
@@ -2656,7 +2709,13 @@ def chuong_ke_hoach(n: Nguon) -> List[str]:
     dong += _dong_khai(n, "Sự tham gia của người bệnh và công chúng",
                        n.s("design_specific", "ppi_plan") or _khai(n, "ppi_plan"), n.thiet_ke in ("rct", "prediction"))
     dong += _dong_khai(n, "Sửa đổi đề cương", _khai(n, "protocol_amendment_plan"), n.thiet_ke in ("rct", "sr_ma"))
-    dong += [chia_se_tai_lieu(n), ""]
+    dong.append(chia_se_tai_lieu(n))
+    # 01/12/2026 (TN-TL-07): nơi lưu mã phân tích = đúng quy trình cổng G6 (kịch bản đối chiếu với SAP đã khoá) và G10
+    # (kịch bản nằm trong bản kê gói phát hành); điều kiện chia sẻ mã là khai báo của chủ nhiệm, máy không tự hứa
+    if n.thiet_ke != "qualitative":
+        dong.append("- Mã phân tích: kịch bản phân tích được sinh từ kế hoạch phân tích đã khoá, đối chiếu với kế "
+                    "hoạch đó trước khi chạy và lưu trong bản kê gói phát hành của đề tài.")
+    dong.append("")
     return dong
 
 
@@ -2728,6 +2787,7 @@ def thong_tin_chung(n: Nguon) -> List[str]:
              *([f"| Địa chỉ liên hệ của đơn vị chủ trì | {lam_sach(adm.get('dia_chi_don_vi_chu_tri')) or CHAM} |"]
                if _co(adm.get("dia_chi_don_vi_chu_tri")) or n.thiet_ke == "rct" else []),
              f"| Thiết kế | {ten_thiet_ke(n).capitalize() or CHAM} |",
+             *([f"| Nguồn số liệu | {_hoa_dau(nguon_do_chinh(n))} |"] if nguon_do_chinh(n) else []),
              f"| Thời gian thực hiện | {thoi_gian or CHAM} |",
              f"| Kinh phí | {lam_sach(n.meta.get('budget') or n.s('resources', 'budget')) or CHAM} |",
              f"| Phiên bản đề cương | {phien_ban or '1.0'} |", ""]

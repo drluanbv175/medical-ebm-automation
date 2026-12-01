@@ -485,6 +485,13 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/kiem_dot_bien_dinh_ky.py` (chủ) — kiểm đột biến định kỳ theo sổ `config/dot_bien_dinh_ky.json` (CI hằng tuần): mỗi chốt quan trọng bị làm yếu thì test khai báo phải đỏ; đột biến sống sót, sổ lệch mã hay nền đỏ ⇒ đỏ. Viết chốt mới quan trọng thì thêm đột biến vào sổ; sửa chốt thì sửa sổ cùng lúc, không xoá đột biến để CI xanh; chốt kiểm `tests/test_kiem_dot_bien_dinh_ky_20261123.py`; nguyên tắc: kiểm soát chất lượng liên tục · kiểm chứng khách quan.
 - Công cụ `tools/dung_goi_ky.py` (chủ) — MỘT lệnh dựng gói ký cho đề tài thật theo đúng thứ tự khâu (`--study <mã> [--ghi]`): khâu đang mở → xuất Word bản nộp → lắp G10 → K1–K21 (K21 liệt kê đơn vị chưa đọc) → hồ sơ HĐĐĐ/ĐTCS/phiếu đề xuất → đối chiếu 9 trường → gói ký theo thứ tự cổng (vai · tài liệu + SHA-256 · lệnh người ký tự chạy · điều kiện tiên quyết); khâu nào đỏ thì dừng đúng khâu đó; KHÔNG ký, không ghi sổ cái; chốt kiểm `tests/test_dung_goi_ky_20261123.py`; nguyên tắc: đạt chuẩn định trước mới sang bước sau · trung thực–minh bạch.
 
+## 🗳 NGUYÊN TẮC DUYỆT — trình việc cho bác sĩ (bác sĩ duyệt nguyên văn 01/12/2026)
+
+- **CỐT LÕI NTD-00 (bác sĩ 01/12/2026):** «đủ thông tin + tiêu chí rõ ràng + đánh giá khách quan + xem xét tác động» — HỆ quyết trước và hoàn thiện cả bốn trụ trước khi trình: thông tin đủ (căn cứ mở được), tiêu chí định trước, mỗi tiêu chí đánh giá khách quan có căn cứ («chưa đo được» không bao giờ là đạt), tác động an toàn · tiến độ · chi phí · việc liên quan. Gói chưa đủ ⇒ hệ làm tiếp, không trình gói dở.
+- Chỉ trình việc thuộc danh mục thẩm quyền ĐÓNG (TQ-01…15); việc khác là của hệ — làm tới đạt chuẩn. Máy xong phần mình trước (NTD-02); an toàn báo NGAY (NTD-06).
+- Mỗi việc trình kèm GÓI 8 thành phần: câu hỏi · căn cứ · lựa chọn (luôn có «hoãn»/«không») · khuyến nghị (ĐỀ XUẤT) · hệ quả · đảo ngược/chi phí · hạn · lệnh ghi. Một cửa, một lần; đã quyết thì không hỏi lại.
+- Quyết định chỉ từ lời bác sĩ; ghi nguyên văn + băm; đối tượng đổi ⇒ hết hiệu lực. Chi tiết: `_NGUYEN-TAC-DUYET.md` · kiểm `python3 tools/nguyen_tac_duyet.py tat-ca`.
+
 <!-- HE-CHAT-LUONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 🧭 HỆ CHẤT LƯỢNG NGHIÊN CỨU + QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (30/11/2026)
 
