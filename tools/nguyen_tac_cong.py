@@ -52,7 +52,9 @@ SCHEMA = "nguyen_tac_cong/v1"
 # Băm nội dung ĐÃ ĐƯỢC BÁC SĨ DUYỆT (30/11/2026). Chỉ đổi khi bác sĩ duyệt lại văn bản mới — ghi lời duyệt vào
 # `duyet` của tệp dữ liệu trong cùng commit.
 # 30/11/2026 (lần 2): bác sĩ duyệt ánh xạ 4 chốt máy mới (NTC-G2-6/G5-6/G6-5/G7-6) — nguyên văn ở khối «duyet_anh_xa».
-BAM_DA_DUYET = "4f06b392a6ac30d11b6e61596ac43a0da8eddd346c3def941f840cf0496064d5"
+# 01/12/2026: bác sĩ duyệt ánh xạ chốt của lớp biến thể thiết kế (NTC-G1-4 += G1-AUTO-02f · NTC-G4-2 += G4-AUTO-16) —
+# bản ghi thứ hai của «duyet_anh_xa».
+BAM_DA_DUYET = "f1fb6385e2c499bb683efc156c58115fef4216ab685a163c5b54b59fc8cf1609"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
@@ -61,6 +63,10 @@ XANH, DO, VANG, XAM = "🟢", "🔴", "🟡", "⚪"
 # có căn cứ trong mã bộ chấm (test kiểm tiêu chí có thật). Nguyên tắc mà KHÔNG tiêu chí nào được phát vẫn là ⚪.
 TIEU_CHI_CO_DIEU_KIEN = {
     "G1-AUTO-02e": "chỉ phát khi đề tài khai thiết kế hỗn hợp (gate_params.G1.mixed_methods) — g1_quality_gate.py",
+    "G1-AUTO-02f": "chỉ phát khi đề tài khai biến thể thiết kế ngoài 8 mã (gate_params.G1.bien_the_thiet_ke) — "
+                   "g1_quality_gate.py",
+    "G4-AUTO-16": "chỉ phát khi đề tài khai biến thể thiết kế ngoài 8 mã (gate_params.G1.bien_the_thiet_ke) — "
+                  "g4_quality_gate.py",
 }
 
 

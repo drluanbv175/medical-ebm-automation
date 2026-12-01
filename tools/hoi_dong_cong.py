@@ -342,7 +342,8 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
     },
     "G1": {
         "G1-AUTO-00": "G1-T1", "G1-AUTO-01": "^G0", "G1-AUTO-02": "G1-T1", "G1-AUTO-02b": "G1-T1",
-        "G1-AUTO-02c": "G1-T1", "G1-AUTO-02d": "G1-T1", "G1-AUTO-02e": "G1-T1", "G1-AUTO-03": "G1-T1",
+        "G1-AUTO-02c": "G1-T1", "G1-AUTO-02d": "G1-T1", "G1-AUTO-02e": "G1-T1", "G1-AUTO-02f": "G1-T1",
+        "G1-AUTO-03": "G1-T1",
         "G1-AUTO-03b": "G1-T1",
         "G1-AUTO-04": "G1-T1", "G1-AUTO-04b": "G1-T1", "G1-AUTO-04c": "G1-T1", "G1-AUTO-05": "G1-T1",
         "G1-AUTO-06": "G1-T2", "G1-AUTO-07": "G1-T1",
@@ -375,6 +376,7 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G4-AUTO-04": "G4-T1", "G4-AUTO-05": "G4-T1", "G4-AUTO-06": "G4-T1", "G4-AUTO-07": "G4-T1",
         "G4-AUTO-08": "G4-T1", "G4-AUTO-09": "G4-T1", "G4-AUTO-10": "G4-T1", "G4-AUTO-11": "G4-T1",
         "G4-AUTO-12": "^G3", "G4-AUTO-13": "STATISTICIAN@G4-T1", "G4-AUTO-14": "PI@G4-T1", "G4-AUTO-15": "G4-T1",
+        "G4-AUTO-16": "G4-T1",
         "G4-HUMAN-01": "STATISTICIAN@G4-T1", "G4-HUMAN-02": "STATISTICIAN@G4-T1", "G4-HUMAN-03": "STATISTICIAN@G4-T1",
         "G4-HUMAN-04": "STATISTICIAN@G4-T1", "G4-HUMAN-05": "STATISTICIAN@G4-T1", "G4-HUMAN-06": "STATISTICIAN@G4-T1",
         "G4-HUMAN-07": "STATISTICIAN@G4-T1", "G4-HUMAN-08": "STATISTICIAN@G4-T1",

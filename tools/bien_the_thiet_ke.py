@@ -1,0 +1,506 @@
+#!/usr/bin/env python3
+"""BIẾN THỂ THIẾT KẾ ngoài 8 mã chuỗi G0–G10 (01/12/2026).
+
+Vì sao có: chuỗi cổng chỉ nhận 8 mã thiết kế (`skill_standards.MA_THIET_KE_CHUOI`); bác sĩ ghim thiết kế khác
+(stepped-wedge, chuỗi thời gian ngắt quãng, tổng quan phạm vi, phân tích gộp mạng lưới, ngẫu nhiên Mendel…) ⇒
+G1-AUTO-02c CHẶN và hệ không có đường nào chạy tiếp. Kiến trúc chọn theo đúng tiền lệ thiết kế hỗn hợp
+(`tools/hon_hop.py`, giữ nguyên hợp đồng 8 mã của gate_contract): đề tài mang MÃ CHUỖI gần nhất về phương pháp
+(stepped-wedge → rct, tổng quan phạm vi → sr_ma, chuỗi thời gian ngắt quãng → cohort…) để G2–G10 chạy như mọi đề tài;
+những gì RIÊNG của biến thể — chuẩn báo cáo, công cụ đánh giá sai lệch, các yếu tố thiết kế bắt buộc khai, phương pháp
+cỡ mẫu — khai ở `gate_params.G1.bien_the_thiet_ke` và được KHOÁ vào SAP §18.
+
+Khối `gate_params.G1.bien_the_thiet_ke`:
+  ma        một khoá của `BIEN_THE` (vd "stepped_wedge")
+  ly_do     vì sao biến thể này hợp câu hỏi đã chốt ở G0
+  <mục>     mọi khoá trong `BIEN_THE[ma]["muc"]` (chuỗi có nội dung thật, không «[CẦN …]»)
+  co_mau    {phuong_phap, nguon, ket_qua} — BẮT BUỘC khi biến thể có cỡ mẫu riêng (`co_mau == "rieng"`): công thức
+            của mã chuỗi ở G3 KHÔNG đại diện cho thiết kế này. Biến thể CÓ bộ tính của hệ (stepped_wedge, single_arm,
+            mendelian_randomization — `tools/co_mau_bien_the.py`) phải khai thêm `tham_so` để máy tính lại: ket_qua
+            phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của Simon; «N người» của MR), lực không đạt ⇒ chặn;
+            MR kết cục nhị phân khai `tham_so.ket_cuc = "nhi_phan"` ⇒ ⚪ (ngoài phạm vi Brion 2013)
+
+Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
+PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
+
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, chuỗi thời gian ngắt
+quãng, trước–sau, chuỗi ca (`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) và MR kết cục nhị phân — con số ở khối
+`co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các
+chuẩn báo cáo riêng của biến thể.
+
+PMID của mọi nguồn dưới đây đã tra PubMed 01/12/2026 (tiêu đề khớp); bản thảo G7 dẫn kèm PMID ⇒ A12 kiểm rút bài.
+
+Lệnh:  python3 tools/bien_the_thiet_ke.py --danh-sach        (in sổ biến thể)
+       python3 tools/bien_the_thiet_ke.py --study <mã>      (kiểm khối; mã 0 đạt · 1 thiếu/sai · 2 không khai biến thể)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+import unicodedata
+from pathlib import Path
+from typing import Any, Dict, List, Mapping, Optional, Tuple
+
+for _luong in (sys.stdout, sys.stderr):
+    try:
+        _luong.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
+
+BASE = Path(__file__).resolve().parents[1]
+KHOA_G1 = "bien_the_thiet_ke"
+SO_MUC_SAP = "§18"
+#: Cochrane EPOC: chuỗi thời gian ngắt quãng cần ít nhất 3 điểm dữ liệu trước và 3 điểm sau can thiệp (tài liệu tổ
+#: chức «What study designs can be considered for inclusion in an EPOC review», 2017 — không có PMID).
+SO_DIEM_TOI_THIEU_ITS = 3
+
+# (tên chuẩn, trích dẫn ngắn, PMID)
+_CONSORT_SW = ("CONSORT-SW 2018", "Hemming K và cs. BMJ 2018;363:k1614", "30413417")
+_CENT = ("CENT 2015", "Vohra S và cs. BMJ 2015;350:h1738", "25976398")
+_SPENT = ("SPENT 2019 (đề cương N-of-1)", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
+_PRISMA_SCR = ("PRISMA-ScR 2018", "Tricco AC và cs. Ann Intern Med 2018;169(7):467-73", "30178033")
+_JBI_SCOPING = ("JBI 2020 (phương pháp tổng quan phạm vi)", "Peters MDJ và cs. JBI Evid Synth 2020;18(10):2119-26",
+                "33038124")
+_PRIOR = ("PRIOR 2022", "Gates M và cs. BMJ 2022;378:e070849", "35944924")
+_UMBRELLA = ("JBI 2015 (phương pháp tổng quan ô)", "Aromataris E và cs. Int J Evid Based Healthc 2015;13(3):132-40",
+             "26360830")
+_AMSTAR2 = ("AMSTAR 2", "Shea BJ và cs. BMJ 2017;358:j4008", "28935701")
+_PRISMA_NMA = ("PRISMA-NMA 2015", "Hutton B và cs. Ann Intern Med 2015;162(11):777-84", "26030634")
+_CINEMA = ("CINeMA", "Nikolakopoulou A và cs. PLoS Med 2020;17(4):e1003082", "32243458")
+_TREND = ("TREND 2004", "Des Jarlais DC và cs. Am J Public Health 2004;94(3):361-6", "14998794")
+_ROBINS_I = ("ROBINS-I", "Sterne JA và cs. BMJ 2016;355:i4919", "27733354")
+_ITS = ("Hồi quy chuỗi thời gian ngắt quãng (hướng dẫn)", "Bernal JL và cs. Int J Epidemiol 2017;46(1):348-55",
+        "27283160")
+_JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
+_STROBE_MR = ("STROBE-MR 2021", "Skrivankova VW và cs. JAMA 2021;326(16):1614-21", "34698778")
+_HUSSEY = ("Hussey & Hughes 2007", "Hussey MA, Hughes JP. Contemp Clin Trials 2007;28(2):182-91", "16829207")
+_SIMON = ("Simon 1989 (thiết kế hai giai đoạn)", "Simon R. Control Clin Trials 1989;10(1):1-10", "2702835")
+_BRION = ("Brion 2013", "Brion MJ và cs. Int J Epidemiol 2013;42(5):1497-501", "24159078")
+
+_LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
+
+#: Sổ biến thể. `ma_chuoi`: mã chuỗi được phép (mã đầu là mã gợi ý). `muc`: (khoá, nhãn) bắt buộc khai — in nguyên vào
+#: SAP §18. `co_mau`: "rieng" (khối phải khai co_mau) · "chuoi" (công thức của mã chuỗi ở G3 áp dụng được) ·
+#: "khong_ap_dung" (tổng quan: số nghiên cứu do tìm kiếm quyết định).
+BIEN_THE: Dict[str, Dict[str, Any]] = {
+    "stepped_wedge": {
+        "ten": "thử nghiệm ngẫu nhiên theo cụm bậc thang (stepped-wedge)",
+        "ma_chuoi": ("rct",),
+        "chuan_bao_cao": (_CONSORT_SW,),
+        "danh_gia_sai_lech": ("RoB 2 — biến thể cho thử nghiệm ngẫu nhiên theo cụm",),
+        "muc": (("so_cum", "Số cụm và cách chọn cụm"),
+                ("lich_chuyen", "Số bước, độ dài mỗi giai đoạn và số cụm chuyển sang can thiệp ở mỗi bước"),
+                ("ngau_nhien_thu_tu", "Cách ngẫu nhiên hoá thứ tự chuyển của các cụm"),
+                ("kieu_lay_mau", "Cắt ngang lặp lại hay đoàn hệ trong cụm; số người mỗi cụm mỗi giai đoạn"),
+                ("tuong_quan", "Hệ số tương quan nội cụm (ICC) và tự tương quan cụm theo thời gian dùng khi tính cỡ "
+                               "mẫu, kèm nguồn"),
+                ("mo_hinh", "Mô hình phân tích: hiệu ứng thời gian cố định, hiệu ứng ngẫu nhiên của cụm (và cụm × giai "
+                            "đoạn nếu có)")),
+        "co_mau": "rieng", "nguon_co_mau": (_HUSSEY,),
+    },
+    "n_of_1": {
+        "ten": "thử nghiệm N-of-1 (ngẫu nhiên bắt chéo trên từng người)",
+        "ma_chuoi": ("rct",),
+        "chuan_bao_cao": (_CENT, _SPENT),
+        "danh_gia_sai_lech": ("RoB 2 — biến thể cho thiết kế bắt chéo",),
+        "muc": (("so_chu_ky", "Số chu kỳ (cặp giai đoạn) và độ dài mỗi giai đoạn"),
+                ("thu_tu_ngau_nhien", "Cách ngẫu nhiên hoá thứ tự can thiệp trong mỗi chu kỳ"),
+                ("rua_thai", "Thời gian rửa thải hoặc cách xử lý hiệu ứng mang sang"),
+                ("lam_mu", "Làm mù người bệnh và người đánh giá"),
+                ("ket_cuc_lap", "Kết cục đo lặp lại: công cụ và tần suất đo"),
+                ("mo_hinh", "Phân tích từng người và/hoặc gộp nhiều thử nghiệm N-of-1 (mô hình hỗn hợp hoặc Bayes)")),
+        "co_mau": "rieng", "nguon_co_mau": (_SPENT,),
+    },
+    "scoping_review": {
+        "ten": "tổng quan phạm vi (scoping review)",
+        "ma_chuoi": ("sr_ma",),
+        "chuan_bao_cao": (_PRISMA_SCR, _JBI_SCOPING),
+        "danh_gia_sai_lech": ("Không bắt buộc — PRISMA-ScR để đánh giá phê bình từng nguồn là tuỳ chọn",),
+        "muc": (("khung_pcc", "Khung câu hỏi Population–Concept–Context (PCC)"),
+                ("dang_ky_de_cuong", "Nơi đăng ký hoặc công bố đề cương (vd Open Science Framework)"),
+                ("bieu_mau_trich", "Biểu mẫu lập bản đồ dữ liệu (data charting) và cách thử trước"),
+                ("danh_gia_chat_luong", "Có hay không đánh giá chất lượng nguồn, và lý do"),
+                ("tong_hop", "Cách tổng hợp và trình bày (bản đồ chứng cứ, bảng, mô tả) — không gộp hiệu ứng")),
+        "co_mau": "khong_ap_dung", "nguon_co_mau": (),
+    },
+    "umbrella_review": {
+        "ten": "tổng quan ô (tổng quan của các tổng quan hệ thống)",
+        "ma_chuoi": ("sr_ma",),
+        "chuan_bao_cao": (_PRIOR, _UMBRELLA),
+        "danh_gia_sai_lech": ("AMSTAR 2 (PMID 28935701) hoặc ROBIS cho từng tổng quan",),
+        "muc": (("tieu_chi_tong_quan", "Tiêu chí chọn tổng quan hệ thống/phân tích gộp đưa vào"),
+                ("chong_lan", "Cách xử lý chồng lấn nghiên cứu gốc giữa các tổng quan (vd ma trận trích dẫn, tỷ lệ phủ "
+                              "đã hiệu chỉnh)"),
+                ("danh_gia_chat_luong", "Công cụ đánh giá chất lượng tổng quan và người đánh giá"),
+                ("mau_thuan", "Cách xử lý kết quả mâu thuẫn giữa các tổng quan"),
+                ("do_chac_chan", "Cách đánh giá độ chắc chắn chứng cứ (vd GRADE)")),
+        "co_mau": "khong_ap_dung", "nguon_co_mau": (),
+    },
+    "network_meta_analysis": {
+        "ten": "phân tích gộp mạng lưới (network meta-analysis)",
+        "ma_chuoi": ("sr_ma",),
+        "chuan_bao_cao": (_PRISMA_NMA,),
+        "danh_gia_sai_lech": ("RoB 2 cho từng thử nghiệm; CINeMA (PMID 32243458) cho độ tin cậy kết quả mạng lưới",),
+        "muc": (("mang_luoi", "Các can thiệp (nút), cách gộp nút và sơ đồ mạng lưới dự kiến"),
+                ("bac_cau", "Đánh giá giả định bắc cầu (transitivity): các biến điều chỉnh hiệu ứng được so sánh"),
+                ("khong_nhat_quan", "Kiểm tra không nhất quán (vd tách nút, mô hình thiết kế × điều trị)"),
+                ("mo_hinh", "Khung mô hình (tần suất hay Bayes), hiệu ứng ngẫu nhiên, giả định về không đồng nhất"),
+                ("xep_hang", "Xếp hạng can thiệp (vd SUCRA) và cách diễn giải thận trọng"),
+                ("do_chac_chan", "Đánh giá độ tin cậy kết quả bằng CINeMA")),
+        "co_mau": "khong_ap_dung", "nguon_co_mau": (),
+        "nguon_phuong_phap": (_CINEMA,),
+    },
+    "interrupted_time_series": {
+        "ten": "chuỗi thời gian ngắt quãng (interrupted time series)",
+        "ma_chuoi": ("cohort", "cross_sectional"),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": "báo cáo theo chuẩn của mã chuỗi (STROBE; RECORD khi dùng dữ liệu thu thập thường quy)",
+        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354) và tiêu chí chuỗi thời gian ngắt quãng của Cochrane EPOC",),
+        "muc": (("chuoi_du_lieu", "Nguồn dữ liệu và đơn vị thời gian của chuỗi"),
+                ("thoi_diem_can_thiep", "Thời điểm bắt đầu can thiệp và giai đoạn chuyển tiếp (nếu có)"),
+                ("mo_hinh", "Hồi quy phân đoạn: thay đổi mức và thay đổi độ dốc sau can thiệp"),
+                ("tu_tuong_quan", "Xử lý tự tương quan và tính mùa vụ (vd Newey–West, ARIMA)"),
+                ("su_kien_dong_thoi", "Can thiệp hoặc sự kiện đồng thời có thể gây nhiễu và cách xử lý (vd chuỗi đối "
+                                      "chứng)")),
+        "so_diem": True,
+        "co_mau": "rieng", "nguon_co_mau": (_ITS,),
+        "nguon_phuong_phap": (_ITS,),
+    },
+    "before_after": {
+        "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
+        "ma_chuoi": ("cohort",),
+        "chuan_bao_cao": (_TREND,),
+        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354)",),
+        "muc": (("ly_do_khong_nhom_chung", "Vì sao không có nhóm chứng đồng thời"),
+                ("do_luong", "Kết cục đo trước và sau: cùng công cụ, cùng cách đo, khoảng cách giữa hai lần đo"),
+                ("ghep_cap", "Cùng người được đo hai lần (ghép cặp) hay hai mẫu khác nhau"),
+                ("xu_huong_nen", "Cách nhận diện xu hướng nền và sự kiện đồng thời"),
+                ("hoi_quy_trung_binh", "Cách hạn chế hồi quy về trung bình (vd không chọn người vì giá trị cực đoan, "
+                                       "đo nền nhiều lần)")),
+        "co_mau": "rieng", "nguon_co_mau": (),
+    },
+    "quasi_experimental": {
+        "ten": "nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (quasi-experimental)",
+        "ma_chuoi": ("cohort",),
+        "chuan_bao_cao": (_TREND,),
+        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354)",),
+        "muc": (("phan_nhom", "Cơ chế phân nhóm can thiệp/chứng (không ngẫu nhiên) và đơn vị phân nhóm"),
+                ("nhom_chung", "Nhóm chứng: chọn thế nào, đồng thời hay lịch sử"),
+                ("nhieu", "Biến nhiễu được đo và căn cứ chọn (vd sơ đồ DAG)"),
+                ("hieu_chinh", "Phương pháp hiệu chỉnh (vd điểm xu hướng, khác biệt trong khác biệt) và giả định")),
+        "co_mau": "chuoi", "nguon_co_mau": (),
+    },
+    "single_arm": {
+        "ten": "thử nghiệm can thiệp một nhánh (single-arm)",
+        "ma_chuoi": ("cohort",),
+        "chuan_bao_cao": (_TREND,),
+        "danh_gia_sai_lech": ("Khi so với nhóm chứng ngoài/lịch sử: ROBINS-I (PMID 27733354)",),
+        "muc": (("ly_do_mot_nhanh", "Vì sao thử nghiệm một nhánh, không có nhóm chứng"),
+                ("nguong_dap_ung", "Tỷ lệ đáp ứng không chấp nhận (p0) và mong muốn (p1), kèm nguồn"),
+                ("so_sanh_ngoai", "Đối chiếu với nhóm chứng ngoài/lịch sử (nếu có) và nguồn"),
+                ("quy_tac_dung", "Quy tắc dừng sớm (vd dừng vì vô ích sau giai đoạn 1)"),
+                ("an_toan", "Theo dõi và báo cáo biến cố bất lợi (AE/SAE)")),
+        "co_mau": "rieng", "nguon_co_mau": (_SIMON,),
+    },
+    "case_series": {
+        "ten": "chuỗi ca (case series)",
+        "ma_chuoi": ("cross_sectional",),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": "báo cáo theo phần áp dụng của chuẩn mã chuỗi (STROBE); đánh giá phương pháp theo JBI",
+        "danh_gia_sai_lech": ("Bảng kiểm JBI cho chuỗi ca (PMID 33038125)",),
+        "muc": (("dinh_nghia_ca", "Định nghĩa ca và tiêu chí chẩn đoán"),
+                ("tuyen_lien_tiep", "Tuyển ca liên tiếp và đầy đủ hay chọn lọc; giai đoạn tuyển"),
+                ("thong_tin_ca", "Thông tin nhân khẩu học và lâm sàng ghi cho mỗi ca"),
+                ("theo_doi", "Kết cục, thời gian theo dõi và cách xác định")),
+        "co_mau": "rieng", "nguon_co_mau": (),
+        "nguon_phuong_phap": (_JBI_CASE_SERIES,),
+    },
+    "mendelian_randomization": {
+        "ten": "ngẫu nhiên Mendel (Mendelian randomization)",
+        "ma_chuoi": ("cohort", "case_control", "cross_sectional"),
+        "chuan_bao_cao": (_STROBE_MR,),
+        "danh_gia_sai_lech": ("Đánh giá ba giả định biến công cụ theo STROBE-MR",),
+        "muc": (("cong_cu_di_truyen", "Biến thể di truyền làm biến công cụ: nguồn GWAS, ngưỡng p, loại mất cân bằng "
+                                      "liên kết"),
+                ("nguon_du_lieu", "Dữ liệu cá thể hay thống kê tóm tắt GWAS; quần thể, tổ tiên, chồng lấn mẫu"),
+                ("gia_dinh_iv", "Kiểm tra ba giả định biến công cụ (liên quan — thống kê F; độc lập; loại trừ — đa "
+                                "hiệu)"),
+                ("phuong_phap_chinh", "Phương pháp chính (vd IVW) và phân tích nhạy (MR-Egger, trung vị có trọng "
+                                      "số…)")),
+        "co_mau": "rieng", "nguon_co_mau": (_BRION,),
+    },
+}
+
+#: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
+BI_DANH: Dict[str, str] = {
+    "stepped_wedge": "stepped_wedge", "steppedwedge": "stepped_wedge", "sw_crt": "stepped_wedge",
+    "n_of_1": "n_of_1", "nof1": "n_of_1", "n_of_one": "n_of_1",
+    "scoping": "scoping_review", "scoping_review": "scoping_review", "tong_quan_pham_vi": "scoping_review",
+    "umbrella": "umbrella_review", "umbrella_review": "umbrella_review", "overview_of_reviews": "umbrella_review",
+    "tong_quan_o": "umbrella_review",
+    "nma": "network_meta_analysis", "network_meta_analysis": "network_meta_analysis",
+    "its": "interrupted_time_series", "interrupted_time_series": "interrupted_time_series",
+    "chuoi_thoi_gian_ngat_quang": "interrupted_time_series",
+    "before_after": "before_after", "pre_post": "before_after", "truoc_sau": "before_after",
+    "quasi": "quasi_experimental", "quasi_experimental": "quasi_experimental", "non_randomized": "quasi_experimental",
+    "nonrandomized": "quasi_experimental", "gia_thuc_nghiem": "quasi_experimental",
+    "single_arm": "single_arm", "mot_nhanh": "single_arm",
+    "case_series": "case_series", "chuoi_ca": "case_series",
+    "mendelian_randomization": "mendelian_randomization", "mendelian_randomisation": "mendelian_randomization",
+    "mr": "mendelian_randomization", "ngau_nhien_mendel": "mendelian_randomization",
+}
+
+_KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
+
+
+def _co(v: Any) -> bool:
+    s = str(v or "").strip()
+    return bool(s) and not _KHUON_O_TRONG.search(s)
+
+
+def chuan_hoa_ma(x: Any) -> str:
+    """Thường hoá, bỏ dấu tiếng Việt, mọi ký tự khác chữ/số ⇒ gạch dưới («Chuỗi ca» ≡ «chuoi_ca»)."""
+    s = "".join(c for c in unicodedata.normalize("NFD", str(x or "")) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", "_", s.replace("đ", "d").replace("Đ", "D").strip().lower()).strip("_")
+
+
+def goi_y_tu_pin(pin: Any) -> Optional[Tuple[str, str]]:
+    """Pin ngoài 8 mã mà là một biến thể đã biết ⇒ (khoá biến thể, mã chuỗi gợi ý); không thì None."""
+    ma = BI_DANH.get(chuan_hoa_ma(pin))
+    return (ma, BIEN_THE[ma]["ma_chuoi"][0]) if ma else None
+
+
+def khoi(meta: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    g1 = (((meta or {}).get("gate_params") or {}).get("G1") or {}) if isinstance(meta, Mapping) else {}
+    k = g1.get(KHOA_G1) if isinstance(g1, Mapping) else None
+    return k if isinstance(k, dict) else {}
+
+
+def tra(meta: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    """Mục sổ của biến thể đề tài khai ({} khi không khai hoặc mã lạ)."""
+    return BIEN_THE.get(str(khoi(meta).get("ma") or ""), {})
+
+
+def _ma_chuoi_de_tai(meta: Optional[Mapping[str, Any]]) -> str:
+    g1 = (((meta or {}).get("gate_params") or {}).get("G1") or {}) if isinstance(meta, Mapping) else {}
+    d = g1.get("design") if isinstance(g1, Mapping) else None
+    if not d and isinstance(meta, Mapping):
+        d = meta.get("design_code")
+    return str(d or "").strip()
+
+
+def kiem(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> List[str]:
+    """Lỗi của khối biến thể (rỗng = đạt; đề tài không khai ⇒ rỗng). `ma_chuoi`: mã thiết kế G1 đang dùng (vắng ⇒
+    đọc gate_params.G1.design / design_code)."""
+    k = khoi(meta)
+    if not k:
+        return []
+    ma = str(k.get("ma") or "")
+    if ma not in BIEN_THE:
+        return [f"ma «{ma}» không thuộc sổ biến thể {sorted(BIEN_THE)}"]
+    bt = BIEN_THE[ma]
+    loi: List[str] = []
+    mc = str(ma_chuoi or _ma_chuoi_de_tai(meta))
+    if mc not in bt["ma_chuoi"]:
+        loi.append(f"biến thể «{ma}» chạy trên mã chuỗi {list(bt['ma_chuoi'])}; đề tài đang «{mc or 'chưa có'}» — PI "
+                   f"ghim gate_params.G1.design = «{bt['ma_chuoi'][0]}»")
+    for khoa, nhan in (_LY_DO,) + tuple(bt["muc"]):
+        if not _co(k.get(khoa)):
+            loi.append(f"thiếu «{khoa}» — {nhan}")
+    if bt.get("so_diem"):
+        for khoa in ("so_diem_truoc", "so_diem_sau"):
+            v = k.get(khoa)
+            if not isinstance(v, int) or v < SO_DIEM_TOI_THIEU_ITS:  # True/False là int 1/0 < 3 ⇒ cũng bị chặn
+                loi.append(f"«{khoa}» phải là số nguyên ≥ {SO_DIEM_TOI_THIEU_ITS} (Cochrane EPOC: ≥ 3 điểm dữ liệu "
+                           "trước và sau can thiệp)")
+    if bt["co_mau"] == "rieng":
+        cm = k.get("co_mau") if isinstance(k.get("co_mau"), dict) else {}
+        for khoa, nhan in (("phuong_phap", "phương pháp tính cỡ mẫu/lực mẫu riêng của thiết kế"),
+                           ("nguon", "nguồn phương pháp (PMID/DOI) và nguồn tham số"),
+                           ("ket_qua", "cỡ mẫu hoặc lực mẫu thu được")):
+            if not _co(cm.get(khoa)):
+                loi.append(f"co_mau thiếu «{khoa}» — {nhan} (công thức của mã chuỗi ở G3 không đại diện cho "
+                           "thiết kế này)")
+        loi += _kiem_bo_tinh(ma, cm)
+    return loi
+
+
+def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any]) -> List[str]:
+    """01/12/2026: biến thể có bộ tính của hệ ⇒ máy TÍNH LẠI từ `co_mau.tham_so`; kết quả khai phải chứa đúng số bộ tính
+    ra. Biến thể chưa có bộ tính ⇒ [] (⚪, vẫn dựa vào khai báo có nguồn)."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    if ma not in CMB.BIEN_THE_CO_BO_TINH:
+        return []
+    ts = cm.get("tham_so")
+    if not isinstance(ts, Mapping):
+        return [f"co_mau thiếu «tham_so» — biến thể «{ma}» có bộ tính của hệ (tools/co_mau_bien_the.py): khai tham số "
+                "để máy tính lại cỡ mẫu"]
+    kq = CMB.tinh(ma, ts)
+    loi = list(kq["loi"])
+    ket_qua = re.sub(r"\s+", " ", str(cm.get("ket_qua") or ""))
+    thieu = [x for x in kq["can_co"] if x not in ket_qua]
+    if thieu:
+        loi.append(f"co_mau.ket_qua không khớp bộ tính — thiếu {thieu}; bộ tính ra: {kq['mo_ta']}")
+    return loi
+
+
+def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
+    """Kết quả bộ tính của hệ cho khối đang khai ('' khi biến thể chưa có bộ tính hoặc tham số chưa đủ)."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    k = khoi(meta)
+    cm = k.get("co_mau") if isinstance(k.get("co_mau"), dict) else {}
+    if k.get("ma") not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
+        return ""
+    kq = CMB.tinh(str(k["ma"]), cm["tham_so"])
+    return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
+
+
+def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:
+    """Tên chuẩn báo cáo riêng của biến thể (rỗng khi không khai hoặc biến thể dùng chuẩn của mã chuỗi)."""
+    return [c[0] for c in tra(meta).get("chuan_bao_cao", ())]
+
+
+def pmid_nguon(meta: Optional[Mapping[str, Any]]) -> List[str]:
+    """Mọi PMID nguồn của biến thể (chuẩn báo cáo, phương pháp, cỡ mẫu) — để A12 kiểm rút bài khi bản thảo dẫn."""
+    bt = tra(meta)
+    ds: List[str] = []
+    for nhom in ("chuan_bao_cao", "nguon_phuong_phap", "nguon_co_mau"):
+        for c in bt.get(nhom, ()):
+            if c[2] not in ds:
+                ds.append(c[2])
+    return ds
+
+
+def _dan(c: Tuple[str, str, str]) -> str:
+    return f"{c[0]} — {c[1]}, PMID {c[2]}"
+
+
+def muc_sap(meta: Optional[Mapping[str, Any]]) -> List[str]:
+    """SAP §18 YẾU TỐ RIÊNG CỦA BIẾN THỂ THIẾT KẾ — [] khi không khai. Ô vắng ⇒ «[CẦN BÁC SĨ — …]» (G4-AUTO-16
+    chặn ký)."""
+    k, bt = khoi(meta), tra(meta)
+    if not k:
+        return []
+    if not bt:
+        return ["", f"### {SO_MUC_SAP} YẾU TỐ RIÊNG CỦA BIẾN THỂ THIẾT KẾ", "",
+                f"- **Biến thể:** [CẦN BÁC SĨ — mã «{k.get('ma')}» không thuộc sổ; chọn một khoá của "
+                "tools/bien_the_thiet_ke.py BIEN_THE]  ", ""]
+
+    def _o(khoa: str, nhan: str) -> str:
+        v = k.get(khoa)
+        return str(v).strip() if _co(v) else f"[CẦN BÁC SĨ — {nhan}; khai ở gate_params.G1.{KHOA_G1}.{khoa}]"
+
+    chuan = "; ".join(_dan(c) for c in bt["chuan_bao_cao"]) or bt.get("ghi_chu_chuan", "")
+    dong = ["", f"### {SO_MUC_SAP} YẾU TỐ RIÊNG CỦA BIẾN THỂ THIẾT KẾ — {bt['ten'].upper()}", "",
+            f"- **Biến thể:** {bt['ten']} — chạy trên mã chuỗi «{_ma_chuoi_de_tai(meta)}»  ",
+            f"- **{_LY_DO[1]}:** {_o(*_LY_DO)}  "]
+    dong += [f"- **{nhan}:** {_o(khoa, nhan)}  " for khoa, nhan in bt["muc"]]
+    if bt.get("so_diem"):
+        for khoa, nhan in (("so_diem_truoc", "Số điểm dữ liệu trước can thiệp"),
+                           ("so_diem_sau", "Số điểm dữ liệu sau can thiệp")):
+            v = k.get(khoa)
+            dong.append(f"- **{nhan}:** " + (str(v) if isinstance(v, int) and not isinstance(v, bool) else
+                                               f"[CẦN BÁC SĨ — {nhan.lower()}; khai ở gate_params.G1.{KHOA_G1}."
+                                               f"{khoa}]") + "  ")
+    if bt["co_mau"] == "rieng":
+        cm = k.get("co_mau") if isinstance(k.get("co_mau"), dict) else {}
+
+        def _c(khoa: str, nhan: str) -> str:
+            v = cm.get(khoa)
+            return str(v).strip() if _co(v) else f"[CẦN THỐNG KÊ VIÊN — {nhan}; khai ở gate_params.G1.{KHOA_G1}." \
+                                                 f"co_mau.{khoa}]"
+        goi_y = "; ".join(_dan(c) for c in bt["nguon_co_mau"])
+        dong.append(f"- **Cỡ mẫu theo thiết kế biến thể:** {_c('phuong_phap', 'phương pháp')}; "
+                    f"{_c('ket_qua', 'kết quả')} (nguồn: {_c('nguon', 'nguồn')})"
+                    + (f" — phương pháp tham chiếu: {goi_y}" if goi_y else "") + "  ")
+        bo_tinh = mo_ta_bo_tinh(meta)
+        if bo_tinh:
+            dong.append(f"- **Bộ tính của hệ tính lại (tools/co_mau_bien_the.py):** {bo_tinh}  ")
+    elif bt["co_mau"] == "khong_ap_dung":
+        dong.append("- **Cỡ mẫu:** không áp dụng — số nguồn đưa vào do chiến lược tìm kiếm và tiêu chí chọn quyết "
+                    "định  ")
+    else:
+        dong.append("- **Cỡ mẫu:** theo công thức của mã chuỗi ở G3 (§12)  ")
+    dong.append(f"- **Chuẩn báo cáo của biến thể:** {chuan}  ")
+    if bt.get("nguon_phuong_phap"):
+        dong.append("- **Nguồn phương pháp:** " + "; ".join(_dan(c) for c in bt["nguon_phuong_phap"]) + "  ")
+    dong.append("- **Đánh giá nguy cơ sai lệch:** " + "; ".join(bt["danh_gia_sai_lech"]) + "  ")
+    dong.append("")
+    return dong
+
+
+def than_muc_sap(sap_text: str) -> Optional[str]:
+    """Thân SAP §18 (kể dòng tiêu đề) — None khi vắng. Ranh giới: tiêu đề §-kế-tiếp hoặc «## PHẦN»."""
+    dong = (sap_text or "").splitlines()
+    bat_dau = next((i for i, d in enumerate(dong) if re.match(rf"^#{{2,3}}\s+{re.escape(SO_MUC_SAP)}\b", d)), None)
+    if bat_dau is None:
+        return None
+    ket = len(dong)
+    for j in range(bat_dau + 1, len(dong)):
+        if re.match(r"^#{2,3}\s+§\d", dong[j]) or re.match(r"^##\s+PHẦN", dong[j]):
+            ket = j
+            break
+    return "\n".join(dong[bat_dau:ket])
+
+
+def kiem_sap(meta: Optional[Mapping[str, Any]], sap_text: str) -> List[str]:
+    """Lỗi của SAP §18 so với khối biến thể (rỗng = đạt; đề tài không khai ⇒ rỗng)."""
+    k, bt = khoi(meta), tra(meta)
+    if not k:
+        return []
+    than = than_muc_sap(sap_text)
+    if than is None:
+        return [f"SAP không có {SO_MUC_SAP} cho biến thể «{k.get('ma')}» — sinh lại SAP bằng run_g4_auto.py"]
+    if not bt:
+        return [f"mã biến thể «{k.get('ma')}» không thuộc sổ"]
+    loi = [f"{SO_MUC_SAP} thiếu dòng «{nhan}»" for _, nhan in (_LY_DO,) + tuple(bt["muc"])
+           if f"**{nhan}:**" not in than]
+    if bt["co_mau"] == "rieng" and "**Cỡ mẫu theo thiết kế biến thể:**" not in than:
+        loi.append(f"{SO_MUC_SAP} thiếu dòng cỡ mẫu theo thiết kế biến thể")
+    if _KHUON_O_TRONG.search(than):
+        loi.append(f"{SO_MUC_SAP} còn ô trống «[CẦN …]»")
+    return loi
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    from co_mau_bien_the import BIEN_THE_CO_BO_TINH as _CO_BO_TINH  # noqa: PLC0415
+
+    ap = argparse.ArgumentParser(description="Sổ và kiểm khối biến thể thiết kế ngoài 8 mã chuỗi.")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--study")
+    g.add_argument("--danh-sach", action="store_true")
+    a = ap.parse_args(argv)
+    if a.danh_sach:
+        for ma, bt in BIEN_THE.items():
+            chuan = ", ".join(c[0] for c in bt["chuan_bao_cao"]) or bt.get("ghi_chu_chuan", "")
+            co_mau = {"rieng": "⚪ chưa có bộ tính riêng — khai co_mau", "chuoi": "theo mã chuỗi",
+                      "khong_ap_dung": "không áp dụng"}[bt["co_mau"]]
+            if ma in _CO_BO_TINH:
+                co_mau = "bộ tính của hệ (tools/co_mau_bien_the.py) — khai co_mau + tham_so"
+            print(f"{ma:<26} → {'/'.join(bt['ma_chuoi']):<34} {bt['ten']}\n{'':29}chuẩn: {chuan}\n{'':29}cỡ mẫu: "
+                  f"{co_mau}")
+        return 0
+    try:
+        meta = json.loads((BASE / "exports" / a.study / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        print("Không đọc được study_meta.json")
+        return 2
+    if not khoi(meta):
+        print(f"Đề tài không khai biến thể thiết kế (gate_params.G1.{KHOA_G1}).")
+        return 2
+    loi = kiem(meta)
+    for x in loi:
+        print(f"  ✗ {x}")
+    print(f"✓ Khối biến thể «{khoi(meta).get('ma')}» đủ mục" if not loi else f"{len(loi)} mục cần bổ sung")
+    if not loi and tra(meta).get("co_mau") == "rieng":
+        bo_tinh = mo_ta_bo_tinh(meta)
+        print(f"  Bộ tính của hệ: {bo_tinh}" if bo_tinh else
+              "  ⚪ chưa có bộ tính riêng cho biến thể này — cỡ mẫu ở co_mau do thống kê viên tính, khai nguồn")
+    return 0 if not loi else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

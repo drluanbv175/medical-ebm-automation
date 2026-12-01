@@ -145,6 +145,13 @@ máy chưa đo — agent TỰ TÍNH LẠI độc lập từng số (viết lại
 - Đo cổng trên checkout chính: bộ chấm `g2/g3/g4/g5_quality_gate.py` dùng `--no-write` (ghi lại báo cáo/checkpoint làm
   G10-AUTO-03 chặn vì độ tươi — đã xảy ra 18/11 và 20/11/2026).
 
+## Biến thể thiết kế ngoài 8 mã — cỡ mẫu riêng (01/12/2026)
+
+- Đề tài khai `gate_params.G1.bien_the_thiet_ke` với biến thể có cỡ mẫu riêng (stepped-wedge, N-of-1, chuỗi thời gian ngắt quãng, trước–sau, một nhánh, chuỗi ca, ngẫu nhiên Mendel): công thức của mã chuỗi mà `run_g3_auto.py` tính KHÔNG đại diện cho thiết kế này. Khối phải có `co_mau` = {`phuong_phap`, `nguon` (PMID/DOI + nguồn tham số), `ket_qua`} — G1-AUTO-02f chặn khi thiếu; SAP §18 in nguyên dòng này. Phương pháp tham chiếu trong sổ `tools/bien_the_thiet_ke.py`: stepped-wedge — Hussey & Hughes 2007 (PMID 16829207); một nhánh — Simon 1989 hai giai đoạn (PMID 2702835); ngẫu nhiên Mendel — Brion 2013 (PMID 24159078); N-of-1 — SPENT 2019 (PMID 32107202); ITS — Bernal 2017 (PMID 27283160).
+- BỘ TÍNH CỦA HỆ (01/12/2026): stepped-wedge, một nhánh và ngẫu nhiên Mendel có bộ tính tất định `tools/co_mau_bien_the.py` — khai thêm `co_mau.tham_so` để máy TÍNH LẠI: stepped-wedge {`so_buoc`, `n_moi_cum_ky`, `icc`, `sd`, `hieu_ung`, tuỳ chọn `so_cum`, `alpha`, `luc`} theo Hussey & Hughes 2007 (cụm chia đều các bước; nhị phân dùng sd = √(p̄(1−p̄))); một nhánh {`p0`, `p1`, tuỳ chọn `alpha`, `beta`, `loai` = `toi_uu`|`minimax`} theo Simon 1989; ngẫu nhiên Mendel {`r2_xz` (ρ² công cụ di truyền), `beta_yx`, tuỳ chọn `var_x`, `var_y` (mặc định 1 — biến chuẩn hoá), `beta_ols` (≠ `beta_yx` khi có nhiễu XY), `n`, `alpha`, `luc`} theo Brion 2013 (2SLS một công cụ, kết cục LIÊN TỤC; kết cục nhị phân khai `ket_cuc: "nhi_phan"` ⇒ ⚪, không chặn, không xanh). `co_mau.ket_qua` phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n; «N người» của MR) — lệch, thiếu tham số, hoặc `so_cum` khai không đạt lực ⇒ G1-AUTO-02f chặn; SAP §18 in thêm dòng «Bộ tính của hệ tính lại». Tham số (ICC, hiệu ứng, p0/p1, ρ² từ GWAS) vẫn phải có NGUỒN ở `co_mau.nguon` — bộ tính không bịa tham số. N-of-1, ITS, trước–sau, chuỗi ca và MR kết cục nhị phân CHƯA có bộ tính (⚪): giữ khai báo có nguồn do thống kê viên tính.
+- ⚪ G3 CHƯA có bộ tính riêng cho các biến thể này — nói rõ «chưa đo được bằng máy», con số `co_mau` do thống kê viên tính và khai nguồn; KHÔNG bịa ICC, tự tương quan, p0/p1, R² công cụ di truyền.
+- Biến thể tổng quan (phạm vi/ô/NMA): cỡ mẫu không áp dụng; giả thực nghiệm: dùng công thức so sánh hai nhóm của mã `cohort`.
+
 ## Nguyên tắc nền & disclaimer
 Áp `_NGUYEN-TAC-TRUNG-THUC-BAO-MAT-PHAP-LY-LIEM-CHINH.md`: tuyệt đối không bịa effect size/tỷ lệ/SD; minh bạch công thức + giả định; KHÔNG PII. Kết: **"Cần bác sĩ kiểm chứng."**
 
@@ -187,6 +194,8 @@ thẩm quyền.
 ## Sổ công cụ — chủ · kiểm · dùng phụ (22/11/2026)
 
 Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C1–C6 bằng `python3 tools/tieu_chuan_hoan_thien.py`. Mỗi công cụ có đúng một chủ: chủ chạy công cụ và chịu trách nhiệm đầu ra tới khi chốt kiểm đạt; người kiểm đối chiếu độc lập; người dùng phụ chỉ dùng, không sửa đầu ra thay chủ. Dòng dưới là phần của agent này chưa nêu ở chỗ khác trong tệp.
+- Công cụ `tools/co_mau_bien_the.py` (chủ) — bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007, PMID 16829207) một nhánh Simon hai giai đoạn tối ưu/minimax (Simon 1989, PMID 2702835) và ngẫu nhiên Mendel kết cục liên tục (Brion 2013, PMID 24159078); chốt kiểm `tools/g1_quality_gate.py` (G1-AUTO-02f qua `bien_the_thiet_ke.kiem`), `tests/test_co_mau_bien_the_20261201.py`; nguyên tắc: khoa học · tái lập.
+- Công cụ `tools/bien_the_thiet_ke.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: khối `co_mau` của biến thể có cỡ mẫu riêng (phương pháp + nguồn + kết quả) trước khi in vào SAP §18; chốt kiểm `tools/g1_quality_gate.py`; nguyên tắc: khoa học.
 - Công cụ `tools/run_g1_auto.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: tự động hoá G1: thiết kế + đề cương lõi + SAP khung; chốt kiểm `tools/g1_quality_gate.py`; nguyên tắc: khoa học · phương pháp phù hợp · khách quan.
 - Công cụ `tools/run_g4_auto.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: SAP final + chứng chỉ khoá SAP; chốt kiểm `tools/g4_quality_gate.py`; nguyên tắc: khách quan · đạt chuẩn định trước · kết quả kiểm chứng được.
 

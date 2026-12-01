@@ -95,7 +95,9 @@ def test_tong_so_tieu_chi_da_gan():
     # DATA_MANAGER@G5-T1).
     # 30/11/2026: 216 → 217 — thêm G6-AUTO-12 (NTC-G6-5: diễn giải không nói quá, G6-T3).
     # 30/11/2026: 217 → 218 — thêm G7-AUTO-10 (NTC-G7-6: không «spin» ở Tóm tắt/Kết luận, G7-T1).
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 218
+    # 01/12/2026: 218 → 220 — thêm G1-AUTO-02f (khối biến thể thiết kế ngoài 8 mã, G1-T1) và G4-AUTO-16 (SAP §18 của
+    # biến thể, G4-T1) — tools/bien_the_thiet_ke.py.
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 220
 
 
 @pytest.mark.parametrize("gate", HD.CONG)
