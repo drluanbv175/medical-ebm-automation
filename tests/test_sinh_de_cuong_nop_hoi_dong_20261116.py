@@ -115,6 +115,10 @@ def _de_tai(tmp_path: Path, thiet_ke: str = "rct") -> Path:
         "team": "Chủ nhiệm (PI-REF-01), thống kê viên (giả lập)",
         "timeline": "12 tháng: chuẩn bị 2 tháng; thu thập 6 tháng; phân tích 4 tháng",
         "budget": "Kinh phí đơn vị cấp",
+        # 01/12/2026 (ma trận 8 nguyên tắc, cột hợp lệ–tin cậy): đề tài hoàn chỉnh thử công cụ và tập huấn người đo
+        # trước khi tuyển (TN-HL-13), định nghĩa kết cục có nguồn ở tổng quan và mục biến số (TN-HL-05/14), đặt vấn đề
+        # có nguồn (TN-HL-04)
+        "pilot": "Thử quy trình đo huyết áp trên 10 người ngoài mẫu và tập huấn người đo trước khi tuyển",
         # 21/11/2026 (K17 chặn cả bản nháp): đề tài thử mang ĐỦ quyết định của một đề tài hoàn chỉnh — bảo vệ dữ liệu
         # cá nhân (Luật 91/2025), sổ sai lệch có chiều ảnh hưởng, chế độ tuyển, nguồn chọn chứng có lý do.
         "privacy_plan": "Phiếu chỉ mang mã nghiên cứu; bảng nối mã lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ",
@@ -139,9 +143,11 @@ def _de_tai(tmp_path: Path, thiet_ke: str = "rct") -> Path:
                 "randomisation": "Ngẫu nhiên khối, tỷ lệ 1:1 (SPIRIT 21b)",
                 "blinding": "Người đo huyết áp được làm mù; người tham gia không làm mù được",
                 "follow_up_schedule": "Ban đầu, tháng 3 và tháng 6",
-                "primary_outcome": {"name": "Tỷ lệ kiểm soát huyết áp", "measure": "Huyết áp < 140/90 mmHg",
+                "primary_outcome": {"name": "Tỷ lệ kiểm soát huyết áp",
+                                    "measure": "Huyết áp < 140/90 mmHg theo hướng dẫn (PMID 22222222)",
                                     "timepoint": "Tháng 6"},
-                "background_problem": "Tỷ lệ kiểm soát huyết áp còn thấp (GIẢ LẬP CANARY — dữ liệu tổng hợp)",
+                "background_problem": "Tỷ lệ kiểm soát huyết áp ở nhóm chăm sóc thường quy chỉ 48% (PMID 11111111) "
+                                      "(GIẢ LẬP CANARY — dữ liệu tổng hợp)",
                 # 22/11/2026 (SANRA mục 6): bằng chứng chính mang số liệu kết cục có nguồn
                 "evidence_summary": "Thử nghiệm TRIAL (Smith 2020, PMID 11111111) báo tin nhắn tăng tỷ lệ kiểm soát "
                                     "từ 48% lên 70%; PMID 99999999 chưa kiểm chứng",
@@ -186,6 +192,7 @@ def _de_tai(tmp_path: Path, thiet_ke: str = "rct") -> Path:
                      {"pmid": "22222222", "thiet_ke_that": "Nghiên cứu quan sát", "lien_quan": "gian_tiep",
                       "tom_tat": "Tiêu đề: «Bài 22222222»"}],
         "tong_hop": "Thử nghiệm ngẫu nhiên ghi nhận tỷ lệ kiểm soát 70% ở nhóm nhận tin nhắn (PMID 11111111). "
+                    "Kiểm soát huyết áp được định nghĩa là huyết áp dưới 140/90 mmHg (PMID 22222222). "
                     "Một câu dẫn PMID 99999999 chưa kiểm chứng ghi tỷ lệ 61%."}, ensure_ascii=False),
         encoding="utf-8", newline="\n")
     (d / "A12_RETRACTION_RECEIPT.json").write_text(json.dumps({

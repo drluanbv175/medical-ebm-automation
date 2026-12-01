@@ -102,6 +102,114 @@ trường này); thành phần khả thi hiện dựa vào xác nhận khả nă
 | TN-TL-01 | Tổng quan × Tái lập | `search_provenance` thiếu cơ sở dữ liệu, ngày tra hoặc truy vấn | chưa có G0_pubmed_raw.json | G0 |
 | HDKH:1–4 | (xem bảng ánh xạ) | biên bản còn hiệu lực có nhận xét nghiêm trọng/cần sửa ở phần đó | không có biên bản có SHA trùng bản đề cương | `hoi_dong_khoa_hoc/BIEN_BAN_HDKH_*.json` |
 
+### 6.1 Phép đo phủ ô trống — nhóm H đến K (25/11–01/12/2026)
+
+Luật chung của nhóm:
+- Chỉ ĐỎ khi văn bản hoặc hồ sơ vi phạm tường minh (nói ngược điều đã chốt, dẫn căn cứ sai, thu định danh mà không tách,
+  khẳng định bị nguồn bác…). Vắng một cam kết ⇒ ⚪ «chưa chứng minh được», không đỏ (tiền lệ TN-DD-07): vắng không phải
+  vi phạm, nhưng cũng không bao giờ được tính xanh.
+- Ranh giới ĐỎ/⚪ — một định nghĩa cho MỌI phép đo (chốt 01/12/2026 sau CI #463):
+  - ĐỎ (a): phép đo CHỈ RA ĐƯỢC một vị trí có thật (câu, dòng tiêu chí, ô bảng, trường từ điển) mà nội dung của nó sai —
+    viện dẫn chuẩn ngoài không nguồn, tiêu chí chẩn đoán của người tham gia không neo đo, sai lệch có tên mà không có biện
+    pháp, trường nhập tự do, phiên bản xung đột, thiết kế khác bản đã chốt, thu định danh người từ chối.
+  - ĐỎ (b): bản nộp BỎ điều mà một bước ĐÃ KHOÁ cam kết — G0 (H1), G1 (câu hỏi, phiên bản, sai lệch đã chốt), G2 (đồng
+    thuận, tài trợ, xung đột cơ cấu), thiết kế (chuẩn báo cáo), ma trận mục tiêu–biến (kết cục chính, cách đo), SAP (hệ số
+    tin cậy thang đo).
+  - ⚪ mọi trường hợp còn lại chỉ là «phép đo không tìm thấy»: chưa chứng minh được — không đỏ, KHÔNG BAO GIỜ xanh. Phép
+    khớp từ ngữ trượt cách diễn đạt khác không phải bằng chứng vi phạm (CLAUDE.md §0.2: «không đo được» ≠ «có vấn đề»).
+  - Chốt canh gác `tests/test_ma_tran_8nt_ranh_gioi_do_20261201.py`: chạy mọi phép đo trên đề cương TRUNG TÍNH (giữ tiêu
+    đề, mỗi phần một câu «đang soạn») — phép đo nào đỏ phải có trong `DO_CO_CAN_CU` kèm căn cứ (a)/(b). Phép đo mới
+    đỏ-khi-vắng làm chốt này đỏ.
+- Phép đo không áp dụng cho thiết kế/đề tài trả «—» cho riêng nó. Ô mà mọi phép đo đều «—» vẫn là ⚪ «chưa có phép đo»
+  (`goi_y_o_trang`) — không tự thành xanh, là việc hệ phải xây tiếp (§10).
+- `nguon_k=True` khi lỗi đã có khâu K khác chặn tại chỗ — K20 chỉ chỉ ra ô, không chặn lần hai (ví dụ TN-DD-08 với thử
+  nghiệm ngẫu nhiên: SPIRIT 2025 mục 28b của K17 đã chặn).
+- Văn bản đưa vào phép đo đã bỏ dòng nhãn còn ô trống (`_bo_nhan_trong`: «Nhãn: …», «Nhãn: [CẦN …]», «Nhãn: [DỰ THẢO …]»)
+  — nhãn của khung mẫu không được tính là đã viết nội dung. Dòng nhãn dẫn vào một danh sách (không có ký hiệu trống) được
+  giữ.
+
+| Mã | Ô (phần × nguyên tắc) | Nội dung đo |
+|---|---|---|
+| TN-DD-03 | Đạo đức nghiên cứu × Tính đạo đức | Mục tự đánh giá đạo đức (Phụ lục 11) của phần đã trả lời cho Hội đồng |
+| TN-DD-04 | Câu hỏi nghiên cứu và giả thuyết × Tính đạo đức | Câu hỏi nghiên cứu đạt FINER «đạo đức» (G0) |
+| TN-DD-05 | Cỡ mẫu × Tính đạo đức | Số người tham gia khai cho Hội đồng đúng cỡ mẫu G3 |
+| TN-DD-06 | Tài liệu tham khảo Vancouver/NLM × Tính đạo đức | Căn cứ đạo đức hiện hành, đúng điều khoản |
+| TN-DD-07 | Kế hoạch phổ biến kết quả/ứng dụng × Tính đạo đức | Cam kết công bố cả kết quả âm tính/không có ý nghĩa |
+| TN-TON-08 | Tài liệu tham khảo Vancouver/NLM × Tôn trọng đối tượng nghiên cứu | Căn cứ bảo vệ dữ liệu cá nhân hiện hành, đúng điều |
+| TN-TON-09 | Kế hoạch phân tích thống kê × Tôn trọng đối tượng nghiên cứu | Quy tắc công bố nhóm nhỏ đã cam kết có trong kế hoạch phân tích |
+| TN-TON-10 | mọi phần văn bản × Tôn trọng đối tượng nghiên cứu | Văn bản không lộ định danh trực tiếp (SĐT, CCCD, email) — không in lại giá trị bắt được |
+| TN-TON-11 | Biến số và kết cục × Tôn trọng đối tượng nghiên cứu | Bộ biến không thu định danh trực tiếp (tối thiểu hoá dữ liệu) |
+| TN-KQ-06 | Tóm tắt × Tính khách quan | Tóm tắt không khái quát vượt chứng cứ |
+| TN-KQ-07 | Mục tiêu × Tính khách quan | Mục tiêu viết trung tính, không định trước kết luận |
+| TN-TL-02 | mọi phần có trích dẫn × Tính tái lập | Mỗi trích dẫn [n] có mục và định vị (PMID/DOI/URL) trong danh mục |
+| TN-QC-09 | mọi phần × Kiểm soát chất lượng liên tục | Mọi đơn vị văn bản của phần đã đọc đúng băm hiện hành (sổ đọc K21) |
+| TN-QC-10 | các phần có khâu trong sổ rủi ro × Kiểm soát chất lượng liên tục | Sổ rủi ro có rủi ro của khâu đó, kèm phòng ngừa, CAPA, người chịu trách nhiệm |
+| TN-HL-01 | Mục tiêu × Tính hợp lệ và tin cậy | Mục tiêu được vận hành hoá bằng biến có thật, đúng kiểu |
+| TN-HL-02 | Câu hỏi nghiên cứu và giả thuyết × Tính hợp lệ và tin cậy | Kết cục của câu hỏi được vận hành hoá (công cụ, câu hỏi, biến) |
+| TN-HL-03 | Tóm tắt × Tính hợp lệ và tin cậy | Tóm tắt nêu đúng nguồn dữ liệu đo đã khai |
+| TN-HL-04 | Đặt vấn đề × Tính hợp lệ và tin cậy | Đặt vấn đề nói đúng khái niệm sẽ đo, có nguồn |
+| TN-HL-05 | Tổng quan tài liệu và khung lý thuyết × Tính hợp lệ và tin cậy | Tổng quan có cách đo khái niệm kết cục chính, có nguồn |
+| TN-HL-06 | Thiết kế và bối cảnh × Tính hợp lệ và tin cậy | Thiết kế nêu đủ nguồn dữ liệu đo đã khai |
+| TN-HL-07 | Đối tượng nghiên cứu × Tính hợp lệ và tin cậy | Tiêu chuẩn chọn/loại đo được (mã, tiêu chuẩn, ngưỡng) |
+| TN-HL-08 | Quản trị dữ liệu và bảo mật × Tính hợp lệ và tin cậy | Biến kết cục ràng buộc miền giá trị khi nhập |
+| TN-HL-09 | Dự kiến kết quả và khung bảng trống × Tính hợp lệ và tin cậy | Kết quả dự kiến báo chất lượng đo (dữ liệu thiếu, hệ số tin cậy thang đo) |
+| TN-HL-10 | Sai lệch, hạn chế và kiểm soát × Tính hợp lệ và tin cậy | Sai lệch đo lường được nhận diện và kiểm soát |
+| TN-HL-11 | Đạo đức nghiên cứu × Tính hợp lệ và tin cậy | Hồ sơ đạo đức mô tả đúng cách đo đã khai |
+| TN-HL-12 | Kế hoạch phổ biến kết quả/ứng dụng × Tính hợp lệ và tin cậy | Kết cục chính đăng ký công khai đúng biến và cách đo |
+| TN-HL-13 | Tiến độ và nguồn lực × Tính hợp lệ và tin cậy | Tiến độ có bước thử công cụ/tập huấn trước thu thập |
+| TN-HL-14 | Tài liệu tham khảo Vancouver/NLM × Tính hợp lệ và tin cậy | Nguồn kiểm định công cụ/định nghĩa đo có trong danh mục, tra lại được |
+| TN-KH-01 | Kế hoạch phổ biến kết quả/ứng dụng × Tính khoa học | Kết quả sẽ báo cáo theo đúng chuẩn báo cáo của đề tài |
+| TN-KH-02 | Tóm tắt × Tính khoa học | Tóm tắt nêu đúng thiết kế đã chốt |
+| TN-KH-03 | Đạo đức nghiên cứu × Tính khoa học | Giá trị khoa học/xã hội biện minh cho gánh nặng của người tham gia |
+| TN-TL-03 | Tóm tắt × Tính tái lập | Đề cương mang định danh phiên bản khớp bản đã chốt |
+| TN-TL-04 | Đối tượng nghiên cứu × Tính tái lập | Đủ yếu tố để chọn lại đúng quần thể |
+| TN-TL-05 | Sai lệch, hạn chế và kiểm soát × Tính tái lập | Mọi biện pháp kiểm soát sai lệch đã chốt được mô tả trong đề cương |
+| TN-TL-06 | Đạo đức nghiên cứu × Tính tái lập | Quy trình đạo đức đủ để làm lại: hội đồng, đồng thuận/căn cứ miễn, mẫu phiếu |
+| TN-TL-07 | Kế hoạch phổ biến kết quả/ứng dụng × Tính tái lập | Khai cách tiếp cận mã phân tích và dữ liệu |
+| TN-TL-08 | Tiến độ và nguồn lực × Tính tái lập | Tiến độ có các mốc định thời |
+| TN-TL-09 | Câu hỏi nghiên cứu và giả thuyết × Tính tái lập | Giả thuyết kiểm định nêu tường minh (H0/H1) hoặc nêu rõ không kiểm định |
+| TN-TT-03 | Quản trị dữ liệu và bảo mật × Tính trung thực và minh bạch | Mọi thay đổi dữ liệu để lại vết (nhật ký thay đổi/truy vấn) |
+| TN-TT-04 | Câu hỏi nghiên cứu và giả thuyết × Tính trung thực và minh bạch | Câu hỏi nghiên cứu trình Hội đồng là câu đã chốt |
+| TN-TT-05 | Biến số và kết cục × Tính trung thực và minh bạch | Định nghĩa biến viện dẫn chuẩn ngoài có nguồn |
+| TN-KQ-08 | Quản trị dữ liệu và bảo mật × Tính khách quan | Làm sạch theo luật định trước, khoá dữ liệu trước khi phân tích |
+| TN-KQ-09 | Kế hoạch phổ biến kết quả/ứng dụng × Tính khách quan | Cam kết nêu và giải thích mọi khác biệt so với kế hoạch đã khoá |
+| TN-KQ-10 | Tài liệu tham khảo Vancouver/NLM × Tính khách quan | Khẳng định không vượt điều nguồn trích dẫn nói |
+| TN-TL-10 | Dự kiến kết quả và khung bảng trống × Tính tái lập | Bảng/hình dự kiến có ghi chú phương pháp |
+| TN-TT-06 | Sai lệch, hạn chế và kiểm soát × Tính trung thực và minh bạch | Nêu chiều tác động của sai lệch |
+| TN-KQ-11 | Đối tượng nghiên cứu × Tính khách quan | Đưa đối tượng vào mẫu không theo lựa chọn của người thu thập |
+| TN-DD-08 | Kế hoạch phân tích thống kê × Tính đạo đức | Phân tích giữa kỳ/quy tắc dừng vì an toàn (thiết kế can thiệp) |
+| TN-DD-09 | Sai lệch, hạn chế và kiểm soát × Tính đạo đức | Thông tin người từ chối thu tối thiểu, không định danh |
+| TN-TON-12 | Tiến độ và nguồn lực × Tôn trọng đối tượng nghiên cứu | Không tiếp cận người tham gia/hồ sơ của họ trước khi được phê duyệt |
+
+Quyết định thiết kế của đợt 2b (01/12/2026):
+- TN-TL-09: loại giả thuyết đọc từ G3 `hypothesis_type` (study_meta, dự phòng `G3_checkpoint.json`). Có cả H0 và H1 ⇒ xanh.
+  Câu «không kiểm định giả thuyết» chỉ xanh khi không có H1 hoặc loại giả thuyết là mô tả; có H1 kiểm định mà lại ghi
+  «không kiểm định» ⇒ ⚪; có H1 mà thiếu H0 ⇒ đỏ.
+- TN-TT-05: «theo trên/dưới/mục…» là dẫn chiếu nội bộ, không tính là viện dẫn chuẩn ngoài. Tên chuẩn trần (KDIGO, ADA,
+  WHO, ESC, JNC, AHA) chỉ coi là có nguồn khi cả đề cương dùng đúng MỘT phiên bản của chuẩn đó; dùng hai phiên bản thì mỗi
+  chỗ phải ghi năm (BTM: «KDIGO 2024» cho phân nhóm eGFR/albumin niệu, «KDIGO 2022» cho chỉ định thuốc).
+- TN-KH-03: «lợi ích … cho bệnh viện/khoa» không tính là giá trị xã hội — chỉ «xã hội, cộng đồng, người bệnh sau/khác».
+- TN-TL-06: tiêu đề phụ lục phiếu đồng ý so khớp chữ HOA; cụm «phiếu đồng ý tham gia» trong văn xuôi không thay được phụ lục.
+- Sửa sau CI #463 (23 làn giả lập đỏ — phép đo trái ranh giới đỏ/⚪ ở trên; đọc đúng câu bị bắt trong hồ sơ cuối làn
+  trước khi phán):
+  - Vắng ⇒ ⚪ (trước trả đỏ): TN-HL-04/05 (không thấy mệnh đề kèm trích dẫn), TN-HL-09 (khung dữ liệu thiếu — hệ số tin cậy
+    SAP đã định vẫn đỏ), TN-HL-10 (chưa nhận diện sai lệch đo lường nào), TN-HL-12 (mục 19 chưa có cách đo — kết cục KHÁC
+    vẫn đỏ), TN-HL-13, TN-HL-14 (bộ câu hỏi chưa dẫn nguồn), TN-TL-03 (chưa có phiên bản khi G1 chưa chốt; G1 đã chốt mà bỏ
+    ⇒ đỏ), TN-TL-04.
+  - Khớp nhầm câu không vi phạm: TN-HL-02 «Thời gian đến gãy xương đầu tiên» ↔ «nguy cơ tức thời gãy xương» — gỡ khung đo
+    dùng CHUNG `g7_quality_gate._co_nhac` (một nguồn sự thật); TN-HL-07 tổng quan (tiêu chuẩn chọn NGHIÊN CỨU, PRISMA 2020
+    mục 5 ⇒ ⚪ kèm lý do) và dòng tiêu chí của cơ sở/cụm («Phòng khám … có bác sĩ quản lý tăng huyết áp»); TN-HL-14 mệnh
+    đề mang PMID/DOI hoặc tên–năm tại chỗ («… ACC/AHA 2017 (Whelton 2018, PMID 29133356)») không phải «không dẫn nguồn» ⇒
+    ⚪ «chưa thành mục đánh số»; TN-TT-05 «theo định nghĩa của từng thử nghiệm», «theo hướng dẫn tại phòng khám» là dẫn
+    chiếu không phải chuẩn ngoài; TN-DD-09 «ghi số người từ chối và lý do» là đếm tổng hợp ⇒ xanh, chỉ đỏ khi thu định
+    danh tường minh (họ tên, điện thoại, địa chỉ, mã bệnh nhân, CCCD, ngày sinh…).
+  - Sửa tại nguồn fixture: kịch bản suy tim ghi «tiêu chuẩn ESC» không phiên bản (đỏ ĐÚNG) ⇒ «ESC 2021».
+- TN-KQ-10: đọc sổ `SO_KIEM_NOI_DUNG_TRICH_DAN_<mã>.json` (gitignore — chỉ có ở cây chính, worktree luôn thấy 0 cặp đã
+  phán). Có cặp «không ủng hộ / ủng hộ một phần» ⇒ đỏ; còn cặp chưa đọc ⇒ ⚪.
+- Bộ sinh đề cương đổi theo: cắt ngang có H1 phân tích (không mô tả) không còn ghi «không kiểm định»; làm sạch số liệu cam
+  kết nhật ký truy vấn kèm trạng thái và mã băm nhật ký trong báo cáo làm sạch/hồ sơ khoá; phổ biến khai nơi lưu mã phân
+  tích; đạo đức nêu giá trị khoa học–xã hội từ khoảng trống bằng chứng G1.
+
 ## 7. Sổ đọc từng đơn vị (K21)
 
 - Đơn vị: câu (tách câu tiếng Việt, không cắt ở số thập phân, viết tắt, chữ cái đầu tên, số thứ tự lựa chọn, số hiệu
@@ -299,27 +407,52 @@ Hai đề tài thật đo ở `~/.ebm-worktrees/hdkh-du-lieu-20261122` (chỉ đ
   câu · 62 tài liệu tham khảo). Cả hai chưa ở trạng thái trình (C1a: G10 chấm sống BLOCKED; BTM: chưa có G10) nên K21
   chỉ báo tỷ lệ phủ 0%.
 
-## 10. Ô ⚪ còn lại và phép đo cần xây
+### Đo lại ngày 01/12/2026 (sau đợt 2b và bản sửa CI #463, đo NGOÀI pytest trên worktree của PR)
 
-Trên C1a có 96 ô ⚪: 85 ô chưa có phép đo nào, 11 ô có phép đo nhưng chưa đo được.
+| Đề tài | 🟢 | 🔴 | ⚪ | — | Ô không có phép đo nào | Ô chỉ có phép đo «—» |
+|---|---|---|---|---|---|---|
+| C1a (cắt ngang) | 114 | 1 | 29 | 0 | 0 | 3 |
+| BTM (cắt ngang hồi cứu) | 110 | 0 | 34 | 0 | 0 | 3 |
+| Thử nghiệm ngẫu nhiên (sinh) | 62 | 0 | 82 | 0 | 0 | 4 |
+| Cắt ngang (sinh) | 63 | 0 | 81 | 0 | 0 | 5 |
+| Thuần tập (sinh) | 62 | 0 | 82 | 0 | 0 | 5 |
+| Bệnh chứng (sinh) | 62 | 0 | 82 | 0 | 0 | 5 |
+| Chẩn đoán (sinh) | 62 | 0 | 82 | 0 | 0 | 5 |
+| Dự báo (sinh) | 60 | 0 | 84 | 0 | 0 | 7 |
+| Tổng quan–gộp (sinh) | 39 | 0 | 80 | 25 | 0 | 19 |
 
-**11 ô có phép đo nhưng chưa đo được** (lý do kỹ thuật):
-- 8 ô HDKH (Đặt vấn đề, Tổng quan, Mục tiêu, Thiết kế, SAP, Dự kiến kết quả × Khoa học; Tài liệu tham khảo × Trung
-  thực): chưa có biên bản Hội đồng Khoa học máy (`BIEN_BAN_HDKH_*.json`) có SHA trùng bản đề cương hiện hành.
-- Tổng quan × Trung thực (DC-SO-LIEU-TOAN-VAN): 0/26 tài liệu được dẫn có toàn văn trên máy ở thư mục đề tài; công cụ
-  không đọc EndNote khi đo ma trận (phép đo tất định trên tệp đề tài).
-- Biến số × Hợp lệ–tin cậy (DC-BIEN): một phát hiện «cần xem» của `doi_chieu_bien_de_cuong`.
-- SAP × Khách quan (TN-KQ-01): chưa có dữ liệu và G4 chấm sống READY_FOR_SIGNATURE (SAP sửa đổi chờ ký) — chưa tới mốc so.
-- SAP × KSCL (TN-QC-08): đề cương chưa nêu kiểm tra chéo kết quả phân tích.
+- Ô không có phép đo nào: 0 trên cả 9 đề cương (22/11: C1a 85 ô).
+- Ô đỏ duy nhất: C1a «Biến số × Tái lập» (DC-PHAI-SINH) — công thức PhieuHopLe đổi sau khi duyệt nên lời duyệt hết hiệu
+  lực; thẩm quyền thống kê viên/PI đọc thay đổi rồi duyệt lại.
+- Bản sửa CI #463 không đổi ô nào của C1a/BTM. Tổng quan–gộp giảm một ô xanh: «Đối tượng × Hợp lệ» trước «xanh» vì phép
+  đo chẩn đoán của NGƯỜI THAM GIA bị áp lên tiêu chuẩn chọn NGHIÊN CỨU — xanh giả; nay ⚪ «phép đo riêng cho tổng quan
+  chưa xây».
+- Đề cương sinh có nhiều ⚪ hơn hai đề tài thật vì hồ sơ giả lập không có sổ đọc K21, biên bản Hội đồng Khoa học, G5 — phép
+  đo có, dữ kiện chưa có.
 
-**85 ô chưa có phép đo** (64 ô trong đó không có phép đo ở cả 10 đề cương). Nhóm theo nguyên tắc, kèm hướng xây:
-- Đạo đức (16 ô: mọi phần trừ Đối tượng, Đạo đức): cần phép đo «nội dung đạo đức của phần này khớp hồ sơ G2 cùng phiên
-  bản» — hồ sơ G2 chưa có cấu trúc máy đọc theo phần đề cương, nên chưa đối chiếu từng phần được.
-- Hợp lệ–tin cậy (14 ô): chỉ Biến số, Công cụ, Cỡ mẫu, SAP có dữ kiện đo lường máy đọc; các phần văn xuôi (Tóm tắt, Đặt
-  vấn đề, Tổng quan…) cần định nghĩa vận hành «hợp lệ» riêng cho văn bản — chưa có chuẩn máy kiểm.
-- Tôn trọng đối tượng (15 ô): ngoài Đạo đức, Quản trị dữ liệu, Công cụ chưa có dữ kiện máy đọc gắn với phần.
-- KSCL (12 ô), Tái lập (10 ô), Khách quan (8 ô), Khoa học (7 ô), Trung thực (3 ô: Câu hỏi, Biến số, Quản trị dữ liệu):
-  hướng xây chung — đối chiếu phần đó với nguồn có định danh hoặc với cùng thông số ở hồ sơ khác (trung thực), định trước
-  và không đổi giữa hồ sơ (khách quan), khai đủ tham số máy đọc (tái lập), luật kiểm và giới hạn chấp nhận (KSCL).
-- Ô cần PHÁN ĐOÁN của người (ý nghĩa khoa học, tính hợp lý của lựa chọn phương pháp ở từng phần) đo bằng biên bản Hội
-  đồng Khoa học còn hiệu lực: mở rộng `ANH_XA_HDKH` khi phiếu nhận xét có mục chấm theo phần.
+## 10. Ô ⚪ còn lại (01/12/2026)
+
+C1a còn 29 ô ⚪; không ô nào thiếu phép đo hoàn toàn. Theo lý do:
+- 11 ô «HDKH» (Đặt vấn đề, Tổng quan, Mục tiêu, Thiết kế, Biến số, Công cụ, Quản trị dữ liệu, SAP, Dự kiến kết quả, Sai lệch
+  × Khoa học; Tài liệu tham khảo × Trung thực): chưa có biên bản Hội đồng Khoa học còn hiệu lực cho đúng bản đề cương — cần
+  phiên họp thật của Hội đồng.
+- 8 ô TN-QC-09 (× Kiểm soát chất lượng): sổ đọc K21 chưa đọc đơn vị nào đúng băm hiện hành — đọc khi đề cương chốt bản trình
+  (`so_doc_de_cuong.py tach` rồi `ghi`).
+- 1 ô DC-SO-LIEU-TOAN-VAN (Tổng quan × Trung thực): 0/25 tài liệu được dẫn có toàn văn trên máy ở thư mục đề tài.
+- 1 ô TN-DD-04 (Câu hỏi × Đạo đức): FINER «đạo đức» của G0 là «ĐẠT CÓ ĐIỀU KIỆN».
+- 1 ô G5-AUTO-14 (Quản trị dữ liệu × KSCL): chưa có tóm tắt nhập kép — tới G5.
+- 4 ô SAP/TLTK: TN-KQ-01 chưa tới mốc so (chưa có dữ liệu, G4 READY_FOR_SIGNATURE); NQ:dac_ta_phan_tich (đặc tả G6
+  CHUA_DUYET); TN-QC-08 (đề cương chưa nêu kiểm tra chéo kết quả phân tích); TN-KQ-10 (sổ kiểm nội dung trích dẫn: cây chính
+  53/186 cặp đã phán, còn lại chưa đọc).
+- 3 ô chỉ có phép đo «—»: Biến số × Trung thực (không viện dẫn chuẩn ngoài), Công cụ × Khách quan (không trích xuất thủ
+  công), SAP × Đạo đức (không can thiệp).
+
+**Việc hệ xây tiếp (đợt 2c) — ô chỉ có phép đo «—»** (đếm trên 9 đề cương ở bảng trên):
+- Công cụ × Khách quan (9/9): cần phép đo áp dụng cho mọi cách thu thập — ví dụ người thu thập không biết giả thuyết/nhóm
+  so sánh, hoặc hỏi theo kịch bản chuẩn hoá.
+- SAP × Đạo đức (thiết kế không can thiệp): cần phép đo cho thiết kế quan sát — ví dụ kế hoạch phân tích không đòi thu thêm
+  dữ liệu ngoài phạm vi đã được Hội đồng duyệt.
+- Sai lệch × Đạo đức (đề tài không thu thông tin người từ chối), Câu hỏi × Khách quan (NQ:loai_gia_thuyet «—» trên đề
+  cương sinh), Tài liệu tham khảo × Khoa học (K14 «—» trên đề cương sinh), Biến số × Trung thực (không viện dẫn chuẩn ngoài).
+- Tổng quan–gộp: các ô Đạo đức theo phần (TN-DD-03 «—» vì không có người tham gia) — cần định nghĩa vận hành «đạo đức»
+  của tổng quan (liêm chính công bố, xung đột lợi ích của nghiên cứu gốc, đăng ký PROSPERO).
