@@ -2563,11 +2563,11 @@
    "loai": "cong_thuc"
   },
   "cau:2.5.1:7": {
-   "bam": "31e2a8c2b2acd5a4",
+   "bam": "577fff6300e6e2ce",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "TN-KQ-10 C079: tách ICC = 0,02 (lựa chọn của đề tài) khỏi mệnh đề mang [13]; [13] chỉ còn đỡ phân bố ICC trung vị 0,010, IQR 0–0,032 — đúng abstract Results.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
    "loai": "cau"
   },
   "cau:2.5.1:8": {
@@ -2843,11 +2843,11 @@
    "loai": "cau"
   },
   "cau:2.5.1:33": {
-   "bam": "377a10e509ee6487",
+   "bam": "52429e5770701cec",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "TN-KQ-10 C087: viết đúng phạm vi quy tắc Green [26] — quy tắc kinh nghiệm cho kiểm định từng hệ số, giả định cỡ hiệu ứng trung bình, m = số biến dự báo; 104 + 20 ≪ 630.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
    "loai": "cau"
   },
   "tieu_de:2.5.2:1": {
@@ -27248,6 +27248,24 @@
    "vai": "agent — đọc đối chiếu",
    "thoi_diem": "2026-12-02T22:33:45",
    "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.5.1:7",
+   "bam": "577fff6300e6e2ce",
+   "ket_qua": "dat",
+   "can_cu": "TN-KQ-10 C079: tách ICC = 0,02 (lựa chọn của đề tài) khỏi mệnh đề mang [13]; [13] chỉ còn đỡ phân bố ICC trung vị 0,010, IQR 0–0,032 — đúng abstract Results.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:33",
+   "bam": "52429e5770701cec",
+   "ket_qua": "dat",
+   "can_cu": "TN-KQ-10 C087: viết đúng phạm vi quy tắc Green [26] — quy tắc kinh nghiệm cho kiểm định từng hệ số, giả định cỡ hiệu ứng trung bình, m = số biến dự báo; 104 + 20 ≪ 630.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
+   "loai": "cau"
   }
  ]
 }
