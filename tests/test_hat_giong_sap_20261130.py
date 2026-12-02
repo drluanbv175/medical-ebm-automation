@@ -26,7 +26,7 @@ pd = pytest.importorskip("pandas")
 pytest.importorskip("statsmodels")
 import chay_sap_g6 as CS  # noqa: E402
 
-from tests.test_chay_sap_g6_20261114 import _dac_ta, _de_tai, _vao_tien_trinh  # noqa: E402
+from tests.test_chay_sap_g6_20261114 import _dac_ta, _de_tai, _vao_tien_trinh, so_cai_g4  # noqa: E402
 
 SAP_SEED = "# SAP\n§4\n\n### §10 Phần mềm và tái lập\n- R ≥ 4.3; `set.seed(20260830)` dùng chung cho MICE/bootstrap.\n"
 SAP_KHONG_SEED = "# SAP\n§4\n\n### §10 Phần mềm và tái lập\n- R ≥ 4.3.\n"
@@ -85,6 +85,7 @@ def test_ap_hat_giong_sap_dien_dung_cho():
 
 def _sap(d: Path, noi_dung: str) -> None:
     (d / "G4_A5_SAP_FINAL_SAP.md").write_text(noi_dung, encoding="utf-8", newline="\n")
+    so_cai_g4(d)  # SAP thay ⇒ dấu vết ký G4 theo bản mới (hợp đồng SAP suy tại chỗ cần sổ cái, 02/12/2026)
 
 
 def test_kiem_dac_ta_bat_hat_giong_lech_sap(tmp_path):

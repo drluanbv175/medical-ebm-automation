@@ -25,6 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import gate_contract as GC  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 # ── G2 ────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
@@ -195,6 +197,7 @@ def test_g6_cat_ngang_mo_ta_sinh_khuon_ty_le_va_cong_nhan_ho_ty_le(tmp_path):
     (tmp_path / "G4_A5_SAP_FINAL_ZZ.md").write_text(
         "### §4 PHÂN TÍCH CHÍNH\n\n- **Phương pháp:** Ước lượng tỷ lệ + KTC 95% (Wilson)  \n\n### §5 HIỆP BIẾN\n",
         encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     assert GC.sap_declares_proportion(tmp_path, "ZZ")
     r03 = G6.R_ANALYSIS_MAP_FUNC("cross_sectional", {"exposure": "exposure", "outcome": "kiem_soat_ha",
                                                      "covariates": [], "mo_ta_ty_le": True}, 400, 0.05, 0.8, None, None)

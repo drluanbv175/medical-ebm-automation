@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = "ZZT-G6-O-TRONG"
 
@@ -61,6 +63,7 @@ def _de_tai(tmp_path: Path, sap: str, script: str = SCRIPT_THAT, a7: str = "**Ph
     d = tmp_path / STUDY
     (d / "scripts").mkdir(parents=True)
     (d / f"G4_A5_SAP_FINAL_{STUDY}.md").write_text(sap, encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     (d / f"G6_A7_ANALYSIS_SCRIPTS_{STUDY}.md").write_text(a7, encoding="utf-8", newline="\n")
     (d / "G6_checkpoint.json").write_text(json.dumps({"g4_was_locked": True}), encoding="utf-8", newline="\n")
     (d / "scripts" / "01_analysis.R").write_text(script, encoding="utf-8", newline="\n")

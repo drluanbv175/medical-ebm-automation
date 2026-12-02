@@ -30,6 +30,8 @@ sys.path.insert(0, str(TOOLS_DIR))
 
 import run_g6_auto as G6  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 _HEADER = ('"Variable / Field Name","Form Name","Section Header","Field Type",'
            '"Field Label","Choices, Calculations, OR Slider Labels","Field Note"')
 
@@ -95,18 +97,21 @@ class TestSapLaThamQuyen:
         (tmp_path / "G4_A5_SAP_FINAL_S.md").write_text(
             "Phương pháp: hồi quy logistic THỨ TỰ (ordinal/proportional odds)",
             encoding="utf-8", newline="\n")
+        _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
         assert G6._sap_declares_ordinal(tmp_path, "S")
 
     def test_sap_tieng_viet_khong_kem_tieng_anh(self, tmp_path):
         (tmp_path / "G4_A5_SAP_FINAL_S.md").write_text(
             "Mô hình chính: hồi quy logistic thứ tự trên G1 giữ 5 mức",
             encoding="utf-8", newline="\n")
+        _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
         assert G6._sap_declares_ordinal(tmp_path, "S")
 
     def test_sap_logistic_thuong_khong_kich_hoat(self, tmp_path):
         (tmp_path / "G4_A5_SAP_FINAL_S.md").write_text(
             "Mô hình chính: hồi quy logistic đa biến (OR)",
             encoding="utf-8", newline="\n")
+        _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
         assert not G6._sap_declares_ordinal(tmp_path, "S")
 
     def test_thieu_sap_fail_closed(self, tmp_path):

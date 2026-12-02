@@ -33,6 +33,8 @@ import protocol_checklist_items as PCI  # noqa: E402
 import run_g4_auto as G4A  # noqa: E402
 import sinh_de_cuong_nop_hoi_dong as SD  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 S = "TRUC-THU"
 
 
@@ -108,6 +110,7 @@ def test_du_bao_bo_truc_loai_gia_thuyet_chua_du(tmp_path):
 def test_hai_noi_ghi_lech_van_bao(tmp_path):
     # dự báo: G3 chỉ lưu mặc định của bộ tính (không đem so) ⇒ nguồn thứ hai là SAP §12
     _ghi(tmp_path, f"G4_A5_SAP_FINAL_{S}.md", "### §12 CỠ MẪU\n\n- **Loại giả thuyết:** non_inferiority\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     t = _do_doi_chieu(tmp_path, "prediction", {"test_type": "superiority"}, {})
     assert t["loai_gia_thuyet"]["muc"] in (NQ.MUC_LECH_MEM, NQ.MUC_LECH_CUNG), t.get("loai_gia_thuyet")
 
