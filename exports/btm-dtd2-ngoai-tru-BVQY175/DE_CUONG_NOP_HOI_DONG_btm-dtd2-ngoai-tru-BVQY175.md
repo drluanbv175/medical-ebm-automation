@@ -392,7 +392,7 @@ Kế hoạch phân tích thống kê (phiên bản 1.0) được khoá trước 
 
 **Quần thể phân tích.**
 
-- Quần thể chính: Mọi hồ sơ đủ tiêu chuẩn chọn vào, lấy theo thứ tự ngẫu nhiên từ khung mẫu eHospital theo quy trình trích hồ sơ của đề tài (mục 2.6.2). Không tính 10 hồ sơ dùng để tập trích trước khi trích chính thức.
+- Quần thể chính: Mọi hồ sơ đủ tiêu chuẩn chọn vào, lấy theo thứ tự ngẫu nhiên từ khung mẫu eHospital theo quy trình trích hồ sơ của đề tài (mục 2.6.2). Không tính các hồ sơ dùng để tập trích trước khi trích chính thức (10 hồ sơ; tối đa 20 nếu phải trích thử vòng hai, mục 2.6.1).
 - Quần thể con theo từng kết cục:
   - Kết cục chính và MT3: toàn bộ N.
   - Phụ 1 (phân loại BTM): người có đủ xét nghiệm để phân loại bệnh thận mạn, tức nhóm (1) đến (3) của quy tắc xếp nhóm ở Bảng 2.1.

@@ -2955,11 +2955,11 @@
    "loai": "cau"
   },
   "cau:2.6.5:4": {
-   "bam": "d4b41d499a511e97",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B11: «Không tính 10 hồ sơ dùng để tập trích» trong khi 2.6.1 cho phép tối đa 20 (trích thử vòng hai) — câu SAP đã khoá",
+   "bam": "8ec2b3e6bf561345",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa K21 B11 (02/12): «không tính các hồ sơ tập trích (10 hồ sơ; tối đa 20 nếu phải trích thử vòng hai, mục 2.6.1)» — khớp 2.6.1 bước 2 («thêm tối đa 10 hồ sơ tập nếu cần trích thử vòng hai»), bảng kinh phí dòng 3 («10 hồ sơ tập (tối đa 20)»), SOP-TR-01 mục trích thử và SAP §1 sửa nháp 11 cùng ngày",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T07:45:13",
    "loai": "cau"
   },
   "cau:2.6.5:5": {
@@ -18840,6 +18840,15 @@
    "can_cu": "Đọc K21 dòng 1155 (kiểm lại 02/12): mô tả hoạt động vòng một của người trích lại (10 hồ sơ tập), cùng cách viết dòng 348/387 và SOP mục 3; vòng hai có điều kiện (tối đa 20) nêu ở 2.6.1 và bảng kinh phí — không phải quy tắc thiếu; không phải lỗi",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-02T07:34:54",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.5:4",
+   "bam": "8ec2b3e6bf561345",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau sửa K21 B11 (02/12): «không tính các hồ sơ tập trích (10 hồ sơ; tối đa 20 nếu phải trích thử vòng hai, mục 2.6.1)» — khớp 2.6.1 bước 2 («thêm tối đa 10 hồ sơ tập nếu cần trích thử vòng hai»), bảng kinh phí dòng 3 («10 hồ sơ tập (tối đa 20)»), SOP-TR-01 mục trích thử và SAP §1 sửa nháp 11 cùng ngày",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T07:45:13",
    "loai": "cau"
   }
  ]
