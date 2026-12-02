@@ -20,6 +20,10 @@ THIẾT KẾ.
     CAPA 🔴 KHOÁ BỊ PHÁ · sổ bị sửa tay (băm sổ ≠ băm ghi ở vết kiểm toán) 🔴.
   • `mo`: mở khoá MỘT cổng cần CAPA chưa đóng của cùng phạm vi, có cổng đó trong `anh_huong.khau_phai_mo_lai` hoặc
     `pham_vi.cong`. CAPA không đóng được khi khâu nó mở chưa khoá lại.
+  • CHẶN TRƯỚC (02/12/2026): `dung_neu_cong_khoa(out_dir, gate)` ở đầu main() của MỌI công cụ ghi tài liệu cổng
+    (run_g0…g9_auto, run_g10_assemble) — cổng đang KHOÁ trong sổ mà không mở bởi CAPA ⇒ dừng mã 2, không ghi đè;
+    sổ có mà không đọc được ⇒ dừng (fail-closed). Lý do đo được: CAPA-20261202-01 của C1a — G1 khoá 00:07Z, lúc
+    04:20Z `run_g1_auto.py --khong-tra-pubmed` sinh lại A1b/A2/A2b mà không mở CAPA; sổ chỉ PHÁT HIỆN sau, không chặn.
 Sổ: `exports/<mã>/qms/SO_KHOA.json`. Không ký, không đổi cờ cổng, không sửa tài liệu cổng.
 
 Lệnh:
@@ -46,6 +50,7 @@ TEN_TEP = "SO_KHOA.json"
 DUOI_NOI_DUNG = (".md", ".json", ".csv", ".r", ".py", ".txt", ".yaml", ".yml")
 _LOAI_TRU = re.compile(r"QUALITY_REPORT|\.bak|~\$")
 CAPA_MO_DUOC = ("MO", "DA_PHAN_TICH", "DANG_KHAC_PHUC")
+MA_THOAT_CONG_KHOA = 2  # trùng gate_contract.EXIT_BLOCKED — cổng bị chặn, không phải lỗi công cụ
 
 
 def tep_so(qms_dir: Path) -> Path:
@@ -207,6 +212,44 @@ def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, 
         if not viec and not tep_so(qms_dir).is_file():
             pass  # chưa khâu nào khoá — không tạo sổ rỗng
     return {"viec": [(lo, g, ly) for lo, g, ly, _ in viec], "khoa_song": khoa, "da_ghi": ghi}
+
+
+def chan_ghi_cong_khoa(out_dir: Path, gate: str) -> Optional[str]:
+    """Lý do CHẶN ghi tài liệu cổng `gate` của đề tài ở `out_dir`; None khi được ghi.
+
+    Được ghi khi: chưa có sổ khoá, cổng chưa vào sổ, hoặc cổng đang MỞ bởi CAPA (sửa có kiểm soát). Chặn khi cổng
+    đang KHOÁ trong sổ. Sổ có mà không đọc được / sai cấu trúc ⇒ chặn (fail-closed — không đoán là «chưa khoá»).
+    """
+    p = tep_so(Path(out_dir) / "qms")
+    if not p.is_file():
+        return None
+    try:
+        so = Q.doc_json(p)
+    except (OSError, ValueError) as exc:
+        return (f"sổ khoá {p.name} không đọc được ({exc.__class__.__name__}) — dừng, không ghi tài liệu {gate} "
+                "(fail-closed)")
+    cong = so.get("cong") if isinstance(so, dict) else None
+    if not isinstance(cong, dict):
+        return f"sổ khoá {p.name} sai cấu trúc (thiếu «cong») — dừng, không ghi tài liệu {gate} (fail-closed)"
+    e = cong.get(gate)
+    if e is None:
+        return None
+    if not isinstance(e, dict):
+        return f"sổ khoá {p.name}: mục {gate} sai cấu trúc — dừng, không ghi tài liệu {gate} (fail-closed)"
+    if e.get("mo_boi_capa"):
+        return None
+    return (f"{gate} đang KHOÁ trong sổ khoá (khoá lúc {e.get('khoa_luc') or '?'}) — công cụ không ghi đè tài liệu "
+            f"của cổng đã khoá. Muốn sửa: mở CAPA (`capa.py mo`), rồi `so_khoa.py mo --study <mã> --cong {gate} "
+            f"--capa <mã CAPA> --ly-do …`; sửa xong khoá lại bằng `so_khoa.py chup --study <mã> --ghi`.")
+
+
+def dung_neu_cong_khoa(out_dir: Path, gate: str) -> None:
+    """Gọi ở đầu main() của công cụ ghi tài liệu cổng, TRƯỚC mọi thao tác ghi: bị chặn ⇒ in lý do ra stderr và thoát
+    mã MA_THOAT_CONG_KHOA."""
+    ly_do = chan_ghi_cong_khoa(out_dir, gate)
+    if ly_do:
+        print(f"⛔ {ly_do}", file=sys.stderr)
+        raise SystemExit(MA_THOAT_CONG_KHOA)
 
 
 def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: str) -> Dict[str, Any]:

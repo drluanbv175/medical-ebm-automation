@@ -2688,6 +2688,8 @@ def main():
     print(f"{'='*65}\n")
 
     out_dir = _thu_muc_de_tai(study)
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out_dir, "G2")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # ── Bước 1: Đọc G0 + G1 checkpoint ──

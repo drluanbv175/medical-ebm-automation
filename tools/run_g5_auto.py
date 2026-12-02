@@ -2613,6 +2613,8 @@ def main():
 
     study = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
     out = BASE / "exports" / study
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out, "G5")
     scripts_dir = out / "scripts"
     # Thư mục chỉ được tạo SAU các chốt từ chối bên dưới — chốt phải chạy trước MỌI thao tác ghi (G5-05).
 
