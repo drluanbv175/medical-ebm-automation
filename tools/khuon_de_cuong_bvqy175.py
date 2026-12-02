@@ -272,6 +272,14 @@ def sua_khoi_ky_bia_phu(dong: List[str], loai: str) -> int:
 _DS_CAN_BO_RE = re.compile(r"^#\s+DANH SÁCH CÁC CÁN BỘ THAM GIA THỰC HIỆN ĐỀ TÀI\s*$")
 
 
+def _khoa_vai(vai: str) -> str:
+    """Khoá so khớp MỘT vai giữa danh sách cán bộ và bảng nhân lực: bỏ chú thích «(…)» ở cuối (như khi đọc vai từ văn
+    xuôi của bảng nhân lực) và tiền tố «Thành viên» — dòng «Thành viên hội đồng chuyên gia (5 người)» là người của vai
+    «Hội đồng chuyên gia», không phải vai thiếu (02/12/2026: sửa K21 B4 của BTM làm công cụ thêm dòng trùng)."""
+    k = GB._chuan(re.sub(r"\s*\([^()]*\)\s*$", "", vai))
+    return re.sub(r"^thành viên\s+", "", k)  # GB._chuan giữ dấu (NFC + casefold)
+
+
 def dong_bo_danh_sach_can_bo(dong: List[str], vai_tro: Sequence[str]) -> Tuple[List[str], List[str]]:
     """Danh sách cán bộ (đầu đề cương) phải có MỌI vai của bảng nhân lực — sửa TẠI CHỖ `dong`, trả (báo cáo, cảnh báo).
 
@@ -297,16 +305,16 @@ def dong_bo_danh_sach_can_bo(dong: List[str], vai_tro: Sequence[str]) -> Tuple[L
         return [], ["danh sách cán bộ không đúng 4 cột — không đồng bộ với bảng nhân lực; chủ nhiệm kiểm"]
     theo_vai: Dict[str, List[List[str]]] = {}
     for x in o:
-        theo_vai.setdefault(GB._chuan(x[3]), []).append(x)
-    khoa_bang = {GB._chuan(v) for v in vai_tro}
-    ngoai = [x for x in o if GB._chuan(x[3]) not in khoa_bang]
+        theo_vai.setdefault(_khoa_vai(x[3]), []).append(x)
+    khoa_bang = {_khoa_vai(v) for v in vai_tro}
+    ngoai = [x for x in o if _khoa_vai(x[3]) not in khoa_bang]
     canh = [f"danh sách cán bộ có vai «{x[3]}» không thấy ở bảng nhân lực — giữ nguyên; chủ nhiệm kiểm" for x in ngoai]
-    thieu = [v for v in vai_tro if GB._chuan(v) not in theo_vai]
+    thieu = [v for v in vai_tro if _khoa_vai(v) not in theo_vai]
     if not thieu:
         return [], canh
     moi: List[List[str]] = []
     for v in vai_tro:
-        moi += [x[1:] for x in theo_vai.get(GB._chuan(v), [])] or [[CHAM, CHAM, v]]
+        moi += [x[1:] for x in theo_vai.get(_khoa_vai(v), [])] or [[CHAM, CHAM, v]]
     moi += [x[1:] for x in ngoai]
     dong[i_dau + 2:i_het] = [f"| {k} | {a} | {b} | {c} |" for k, (a, b, c) in enumerate(moi, 1)]
     return ([f"danh sách cán bộ: thêm {len(thieu)} vai theo bảng nhân lực ({'; '.join(thieu)}) — dòng đã có giữ "

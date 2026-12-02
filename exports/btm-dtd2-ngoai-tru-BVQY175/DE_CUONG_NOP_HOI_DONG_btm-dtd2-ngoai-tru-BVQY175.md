@@ -1,3 +1,4 @@
+**BỘ QUỐC PHÒNG**
 **BỆNH VIỆN QUÂN Y 175**
 **KHOA KHÁM BỆNH**
 
@@ -7,14 +8,15 @@
 
 **THỰC TRẠNG PHÁT HIỆN VÀ ĐIỀU TRỊ BẢO VỆ THẬN Ở BỆNH NHÂN ĐÁI THÁO ĐƯỜNG TÍP 2 ĐIỀU TRỊ NGOẠI TRÚ TẠI BỆNH VIỆN QUÂN Y 175 THEO KDIGO 2022, KDIGO 2024 VÀ ADA 2026**
 
-**Chủ nhiệm đề tài: ………**
+**Chủ nhiệm đề tài: BS.CKI Nguyễn Hà Luân**
 
-**Phiên bản đề cương:** 1.0, ngày ……/……/……
+**Phiên bản đề cương:** 1.0, ngày ……/……/2026
 
 **THÀNH PHỐ HỒ CHÍ MINH, 2026**
 
 ---
 
+**BỘ QUỐC PHÒNG**
 **BỆNH VIỆN QUÂN Y 175**
 **KHOA KHÁM BỆNH**
 
@@ -24,7 +26,7 @@
 
 **THỰC TRẠNG PHÁT HIỆN VÀ ĐIỀU TRỊ BẢO VỆ THẬN Ở BỆNH NHÂN ĐÁI THÁO ĐƯỜNG TÍP 2 ĐIỀU TRỊ NGOẠI TRÚ TẠI BỆNH VIỆN QUÂN Y 175 THEO KDIGO 2022, KDIGO 2024 VÀ ADA 2026**
 
-**Phiên bản đề cương:** 1.0, ngày ……/……/……
+**Phiên bản đề cương:** 1.0, ngày ……/……/2026
 
 **CHỦ NHIỆM ĐỀ TÀI**
 
@@ -42,11 +44,11 @@
 
 | STT | Chức danh, họ và tên | Đơn vị công tác | Nhiệm vụ trong đề tài |
 |---|---|---|---|
-| 1 | ……… | Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh | Chủ nhiệm đề tài |
+| 1 | BS.CKI Nguyễn Hà Luân | Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh | Chủ nhiệm đề tài |
 | 2 | ……… | ……… | Nhà phương pháp/thống kê |
 | 3 | ……… | ……… | Quản lý dữ liệu |
 | 4 | ……… | ……… | Người trích lại |
-| 5 | ……… | ……… | Hội đồng chuyên gia |
+| 5 | ……… | ……… | Thành viên hội đồng chuyên gia (5 người) |
 
 Chủ nhiệm đề tài (ký và ghi rõ họ tên): ………
 
@@ -145,7 +147,7 @@ Phòng Khoa học Quân sự (ký và ghi rõ họ tên): ………
 | SGLT2 | Đồng vận chuyển natri–glucose 2 |
 | SGLT2i | Thuốc ức chế đồng vận chuyển natri–glucose 2 |
 | STROBE | Hướng dẫn báo cáo nghiên cứu quan sát (Strengthening the Reporting of Observational Studies in Epidemiology) |
-| T0 | Thời điểm Hội đồng Đạo đức BVQY175 phê duyệt — mốc sớm nhất được truy cập dữ liệu người bệnh cho đề tài (lập khung mẫu, trích thử, trích hồ sơ) |
+| T0 | Thời điểm Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt — mốc sớm nhất được truy cập dữ liệu người bệnh cho đề tài (lập khung mẫu, trích thử, trích hồ sơ) |
 | TB | Trung bình |
 | UACR | Tỷ số albumin/creatinin niệu (urine albumin-to-creatinine ratio) |
 | VIF | Hệ số phóng đại phương sai (variance inflation factor) |
@@ -180,7 +182,7 @@ Phòng Khoa học Quân sự (ký và ghi rõ họ tên): ………
 
 # ĐẶT VẤN ĐỀ
 
-Bệnh thận mạn thường gặp ở người ĐTĐ típ 2 [28]; phát hiện sớm cần cả eGFR lẫn UACR — ADA 2026 khuyến cáo đánh giá UACR và eGFR ít nhất mỗi năm [13]; KDIGO 2024 định nghĩa và phân loại bệnh thận mạn theo eGFR và albumin niệu (A1–A3) [39]; hướng dẫn KDIGO 2022 về quản lý đái tháo đường trong bệnh thận mạn nêu chỉ định điều trị bảo vệ thận (ACEi/ARB, SGLT2i) ở người ĐTĐ có bệnh thận mạn [40]. KDIGO 2024 khuyến cáo xét nghiệm người có nguy cơ bằng cả albumin niệu lẫn GFR, vì phát hiện sớm cho phép bắt đầu điều trị sớm hơn [39]. Theo định nghĩa của KDIGO 2024, người có eGFR ≥ 60 mL/phút/1,73 m² chỉ được xác định có bệnh thận mạn khi có dấu hiệu tổn thương thận kéo dài như albumin niệu tăng [39], nên không làm UACR thì dễ bỏ sót nhóm này. Người ĐTĐ típ 2 có bệnh thận mạn và eGFR ≥ 20 mL/phút/1,73 m² được khuyến cáo dùng SGLT2i, người ĐTĐ có tăng huyết áp kèm albumin niệu được khuyến cáo dùng ACEi hoặc ARB [40]. Tại Khoa Khám bệnh BVQY175 chưa có số liệu về mức độ được xét nghiệm, ghi nhận và điều trị bệnh thận mạn ở người ĐTĐ típ 2 ngoại trú.
+Bệnh thận mạn thường gặp ở người ĐTĐ típ 2 [28]; phát hiện sớm cần cả eGFR lẫn UACR — ADA 2026 khuyến cáo đánh giá UACR và eGFR ít nhất mỗi năm [13]; KDIGO 2024 định nghĩa và phân loại bệnh thận mạn theo eGFR và albumin niệu (A1–A3) [39]; hướng dẫn KDIGO 2022 về quản lý đái tháo đường trong bệnh thận mạn nêu chỉ định điều trị bảo vệ thận (ACEi/ARB, SGLT2i) ở người ĐTĐ có bệnh thận mạn [40]. KDIGO 2024 nêu cần xét nghiệm người có nguy cơ bằng cả albumin niệu lẫn GFR (điểm thực hành 1.1.1.1), vì phát hiện sớm cho phép bắt đầu điều trị sớm hơn [39]. Theo định nghĩa của KDIGO 2024, người có eGFR ≥ 60 mL/phút/1,73 m² chỉ được xác định có bệnh thận mạn khi có dấu hiệu tổn thương thận kéo dài như albumin niệu tăng [39], nên không làm UACR thì dễ bỏ sót nhóm này. Người ĐTĐ típ 2 có bệnh thận mạn và eGFR ≥ 20 mL/phút/1,73 m² được khuyến cáo dùng SGLT2i, người ĐTĐ có tăng huyết áp kèm albumin niệu được khuyến cáo dùng ACEi hoặc ARB [40]. Tại Khoa Khám bệnh BVQY175 chưa có số liệu về mức độ được xét nghiệm, ghi nhận và điều trị bệnh thận mạn ở người ĐTĐ típ 2 ngoại trú.
 
 Ở Việt Nam, trong phạm vi đã tra (PubMed và Crossref, tháng 10/2026), chúng tôi chưa tìm thấy nghiên cứu đo đồng thời cả chuỗi chăm sóc thận (xét nghiệm, phát hiện, ghi nhận chẩn đoán và điều trị) ở người ĐTĐ típ 2 ngoại trú; tám nghiên cứu tìm được ước tính tỷ lệ bệnh thận mạn ở người đã được xét nghiệm, với định nghĩa không thống nhất — từ tiêu chuẩn KDIGO về thời gian tồn tại ít nhất 3 tháng [4, 7, 8] đến chỉ dùng eGFR [10], không nêu đủ tiêu chuẩn chẩn đoán [2, 5] hoặc chỉ đo albumin niệu một lần [6, 9]; năm nghiên cứu mô tả kê đơn, trong đó ba nghiên cứu ở người đã có bệnh thận mạn hoặc suy giảm chức năng thận [3, 11, 27] và hai nghiên cứu ở người ĐTĐ típ 2 nói chung [1, 2]. Trên thế giới, các mắt xích ghi nhận chẩn đoán và điều trị đã được đo riêng lẻ ở người ĐTĐ típ 2 tại Tây Ban Nha [24], ở người bệnh thận do ĐTĐ tại Hoa Kỳ [54], ở người bệnh thận mạn ngoại trú tại Đức, có số liệu riêng cho nhóm ĐTĐ típ 2 [42], và ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, tại chín quốc gia trong nghiên cứu REVEAL-CKD [58], nhưng ở trong nước, trong phạm vi đã tra, chưa thấy nghiên cứu nào đo trọn chuỗi chăm sóc thận ở người ĐTĐ típ 2 ngoại trú.
 
@@ -232,9 +234,9 @@ Khoảng cách giữa khuyến cáo và thực hành đã được các nhóm ch
 
 Các can thiệp nhắc chỉ định cải thiện được khâu này. Trong thử nghiệm ngẫu nhiên CKD-DETECT, cảnh báo điện tử gửi bác sĩ làm tỷ lệ chỉ định UACR trong 90 ngày tăng từ 11,5% lên 36,0% (OR 5,71; KTC 95%: 2,58–12,64) [34]; một dự án cải tiến chất lượng nâng tỷ lệ xét nghiệm albumin niệu hằng năm từ 69% lên 82% sau 6 tháng [38]; một can thiệp giáo dục cho bác sĩ tuyến chăm sóc ban đầu làm tỷ lệ làm UACR hằng năm tăng 44% [55].
 
-**Ghi nhận chẩn đoán.** Trong nghiên cứu đa trung tâm DIAMOND2 tại tuyến chăm sóc ban đầu Tây Ban Nha (5.009 người ĐTĐ típ 2), tỷ lệ bệnh thận mạn theo KDIGO 2024 là 32,0%, trong đó 54% chưa được chẩn đoán [24]. Các trường hợp chưa được chẩn đoán chủ yếu chỉ có bất thường đơn độc của eGFR hoặc UACR [24]. Ở 113.996 người bệnh thận mạn ngoại trú tại phòng khám đa khoa ở Đức, chẩn đoán chỉ được ghi ở 46,9% (52,7% ở nhóm có ĐTĐ típ 2) [42]. Tại Đan Mạch, bác sĩ đa khoa xếp 19% người ĐTĐ típ 2 vào nhóm có bệnh thận mạn trong khi dữ liệu xét nghiệm gợi ý bệnh thận mạn ở 30% [25]. Ở người bệnh nội khoa ngoại trú tại một bệnh viện tuyến cuối ở Trung Âu, tỷ lệ bệnh thận mạn là 32,5% và cứ sàng lọc 5,2 người thì phát hiện một ca mới [62]. Tại một bệnh viện hạt ở Kenya, khi được xét nghiệm chủ động, 39,0% (KTC 95%: 34,3–44,2) người ĐTĐ típ 2 ngoại trú có eGFR ở mức bệnh thận mạn giai đoạn 3–5 theo KDIGO, tính bằng công thức Cockcroft–Gault từ một lần đo creatinin (nghiên cứu cắt ngang, không nêu xét nghiệm lặp lại sau 3 tháng) [49]; tác giả kết luận bệnh thận mạn giai đoạn 3–5 chưa được nhận biết gặp ở hơn 30% người bệnh [49].
+**Ghi nhận chẩn đoán.** Trong nghiên cứu đa trung tâm DIAMOND2 tại tuyến chăm sóc ban đầu Tây Ban Nha (5.009 người ĐTĐ típ 2), tỷ lệ bệnh thận mạn theo KDIGO 2024 là 32,0%, trong đó 54% chưa được chẩn đoán [24]. Các trường hợp chưa được chẩn đoán chủ yếu chỉ có bất thường đơn độc của eGFR hoặc UACR [24]. Ở 113.996 người bệnh thận mạn ngoại trú tại phòng khám bác sĩ đa khoa ở Đức, chẩn đoán chỉ được ghi ở 46,9% (52,7% ở nhóm có ĐTĐ típ 2) [42]. Tại Đan Mạch, bác sĩ đa khoa xếp 19% người ĐTĐ típ 2 vào nhóm có bệnh thận mạn trong khi dữ liệu xét nghiệm gợi ý bệnh thận mạn ở 30% [25]. Ở người bệnh nội khoa ngoại trú có nguy cơ bệnh thận mạn tại một bệnh viện tuyến cuối ở Trung Âu, tỷ lệ bệnh thận mạn là 32,5% và cứ sàng lọc 5,2 người thì phát hiện một ca mới [62]. Tại một bệnh viện hạt ở Kenya, khi được xét nghiệm chủ động, 39,0% (KTC 95%: 34,3–44,2) người ĐTĐ típ 2 ngoại trú có eGFR ở mức bệnh thận mạn giai đoạn 3–5 theo KDIGO, tính bằng công thức Cockcroft–Gault từ một lần đo creatinin (nghiên cứu cắt ngang, không nêu xét nghiệm lặp lại sau 3 tháng) [49]; tác giả kết luận bệnh thận mạn giai đoạn 3–5 chưa được nhận biết gặp ở hơn 30% người bệnh [49].
 
-**Điều trị.** Trong 7.199 người bệnh thận do ĐTĐ ở tuyến chăm sóc ban đầu tại Bronx (Hoa Kỳ), 80,3% chưa được kê SGLT2i và 42,0% chưa được kê RAASi [54]. Người đã đạt mục tiêu HbA1c dễ có khoảng trống kê SGLT2i hơn (aOR 2,32) và người đã đạt mục tiêu huyết áp dễ có khoảng trống kê RAASi hơn (aOR 1,34) [54]; theo tác giả, điều này gợi ý bệnh thận do ĐTĐ chưa được nhìn nhận như một chỉ định độc lập của hai nhóm thuốc này [54]. Trong 4.215 người có bệnh thận mạn kèm albumin niệu ở nghiên cứu Hoa Kỳ nêu trên, 78,0% được dùng ACEi hoặc ARB nhưng chỉ 4,6% được dùng SGLT2i [29]. Tỷ lệ kê SGLT2i còn thấp ở nhiều hệ thống y tế: 14,4% ở người ĐTĐ típ 2 có bệnh thận mạn tại tuyến chăm sóc ban đầu nước Úc [60]; 3,8% ở người chỉ có chỉ định SGLT2i do bệnh thận mạn tại tuyến chăm sóc ban đầu nước Anh [56]; dưới 21% ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, tại chín quốc gia trong nghiên cứu REVEAL-CKD [58]; 14,9% ở người ĐTĐ có chỉ định tim – thận tại Canada, thấp hơn ở người không có chỉ định này (21,2%) [35]; và 42% ở người đủ chỉ định trong nghiên cứu tại bệnh viện tuyến cuối ở Trung Âu [62]. Tại Bỉ năm 2023, trong 9.088 người ĐTĐ típ 2 có bệnh tim mạch do xơ vữa, suy tim hoặc bệnh thận mạn, chỉ 1.632 người được kê SGLT2i hoặc thuốc đồng vận thụ thể GLP-1 [53], tức chưa đến một phần năm số người có chỉ định. Bài báo ghi tỷ lệ 7,5% cho nhóm này [53]; con số đó bằng 1.632 chia cho toàn bộ 21.764 người ĐTĐ típ 2 của quần thể nghiên cứu chứ không phải cho 9.088 người có chỉ định, nên đề cương trình bày số tuyệt đối thay cho tỷ lệ bài báo nêu. Tại ba vùng y tế của Tây Ban Nha, 60% người có bệnh tim mạch hoặc bệnh thận mạn được dùng một trong hai nhóm thuốc này nhưng chỉ 15% được phối hợp cả hai [16]. Với thuốc ức chế hệ renin–angiotensin, tỷ lệ kê ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh là 64,1% [50]; ở tuyến chăm sóc ban đầu của năm nước châu Âu, tỷ lệ này dao động 66,7–87,4% giữa các nước [28]; tại vùng y tế Girona Sud (Tây Ban Nha), thuốc bảo vệ thận chủ yếu được kê ở giai đoạn sớm và ít được dùng ở giai đoạn muộn [19]. Một khảo sát người cung cấp dịch vụ chăm sóc ban đầu tại một bệnh viện cộng đồng ở Hoa Kỳ ghi nhận tăng kali máu và eGFR dưới 30 mL/phút/1,73 m² là rào cản chính khi khởi trị RAASi, còn bảo hiểm y tế là rào cản chính khi khởi trị SGLT2i [55].
+**Điều trị.** Trong 7.199 người bệnh thận do ĐTĐ ở tuyến chăm sóc ban đầu tại Bronx (Hoa Kỳ), 80,3% chưa được kê SGLT2i và 42,0% chưa được kê RAASi [54]. Người đã đạt mục tiêu HbA1c dễ có khoảng trống kê SGLT2i hơn (aOR 2,32) và người đã đạt mục tiêu huyết áp dễ có khoảng trống kê RAASi hơn (aOR 1,34) [54]; theo tác giả, điều này gợi ý bệnh thận do ĐTĐ chưa được nhìn nhận như một chỉ định độc lập của hai nhóm thuốc này [54]. Trong 4.215 người có bệnh thận mạn kèm albumin niệu ở nghiên cứu Hoa Kỳ nêu trên, 78,0% được kê ACEi hoặc ARB nhưng chỉ 4,6% được kê SGLT2i [29]. Tỷ lệ kê SGLT2i còn thấp ở nhiều hệ thống y tế: 14,4% ở người ĐTĐ típ 2 có bệnh thận mạn tại tuyến chăm sóc ban đầu nước Úc [60]; 3,8% ở người chỉ có chỉ định SGLT2i do bệnh thận mạn tại tuyến chăm sóc ban đầu nước Anh [56]; dưới 21% ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, tại chín quốc gia trong nghiên cứu REVEAL-CKD [58]; 14,9% ở người ĐTĐ có chỉ định tim – thận tại Canada, thấp hơn ở người không có chỉ định này (21,2%) [35]; và 42% ở người đủ chỉ định trong nghiên cứu tại bệnh viện tuyến cuối ở Trung Âu [62]. Tại Bỉ năm 2023, trong 9.088 người ĐTĐ típ 2 có bệnh tim mạch do xơ vữa, suy tim hoặc bệnh thận mạn, chỉ 1.632 người được kê SGLT2i hoặc thuốc đồng vận thụ thể GLP-1 [53], tức chưa đến một phần năm số người có chỉ định. Bài báo ghi tỷ lệ 7,5% cho nhóm này [53]; con số đó bằng 1.632 chia cho toàn bộ 21.764 người ĐTĐ típ 2 của quần thể nghiên cứu chứ không phải cho 9.088 người có chỉ định, nên đề cương trình bày số tuyệt đối thay cho tỷ lệ bài báo nêu. Tại ba vùng y tế của Tây Ban Nha, 60% người có bệnh tim mạch hoặc bệnh thận mạn được dùng một trong hai nhóm thuốc này nhưng chỉ 15% được phối hợp cả hai [16]. Với thuốc ức chế hệ renin–angiotensin, tỷ lệ kê ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh là 64,1% [50]; ở tuyến chăm sóc ban đầu của năm nước châu Âu, tỷ lệ này dao động 66,7–87,4% giữa các nước [28]; tại vùng y tế Girona Sud (Tây Ban Nha), thuốc bảo vệ thận chủ yếu được kê ở giai đoạn sớm và ít được dùng ở giai đoạn muộn [19]. Một khảo sát người cung cấp dịch vụ chăm sóc ban đầu tại một bệnh viện cộng đồng ở Hoa Kỳ ghi nhận tăng kali máu và eGFR dưới 30 mL/phút/1,73 m² là rào cản chính khi khởi trị RAASi, còn bảo hiểm y tế là rào cản chính khi khởi trị SGLT2i [55].
 
 Ngoài một tổng quan hệ thống và phân tích gộp [12], một thử nghiệm ngẫu nhiên đơn trung tâm tại Hoa Kỳ [34] và hai can thiệp trước – sau [38, 55], các bằng chứng trên là nghiên cứu quan sát trên dữ liệu thường quy hoặc khảo sát, thực hiện ở Bắc Mỹ, châu Âu và Úc; ngoài các khu vực này chỉ có một nghiên cứu ở Đông Nam Á (Thái Lan) [17], một ở Trinidad [46], một ở Kenya [49] và nghiên cứu REVEAL-CKD ở chín quốc gia [58]. Khác biệt về quần thể (chưa biết hay đã có bệnh thận mạn), khung thời gian (12 hay 15 tháng) và cách xác định xét nghiệm làm các tỷ lệ khó so sánh trực tiếp; vì vậy đề tài định nghĩa cách đo theo năm lịch và theo khuyến cáo ADA 2026 để có thể đối chiếu khi bàn luận. Bảng 1.1 tóm tắt các nghiên cứu chính.
 
@@ -246,7 +248,7 @@ Ngoài một tổng quan hệ thống và phân tích gộp [12], một thử ng
 | Folkerts và cộng sự, 2021 [32] | Hoa Kỳ, dữ liệu bảo hiểm | 1.881.447 người | Creatinin 84,8% và UACR 43,3% trong năm theo dõi |
 | Albekery và cộng sự, 2025 [12] | Tổng quan hệ thống và phân tích gộp 30 nghiên cứu | Hơn 29 triệu người | Tỷ lệ làm UACR gộp 22% (hiệu ứng cố định) và 49% (hiệu ứng ngẫu nhiên) |
 | Cebrián Cuenca và cộng sự, 2026 [24] | Tây Ban Nha, tuyến chăm sóc ban đầu | 5.009 người | Bệnh thận mạn 32,0%, trong đó 54% chưa được chẩn đoán |
-| Kostev và cộng sự, 2025 [42] | Đức, phòng khám đa khoa | 113.996 người bệnh thận mạn | Chẩn đoán được ghi ở 46,9% (52,7% ở người ĐTĐ típ 2) |
+| Kostev và cộng sự, 2025 [42] | Đức, phòng khám bác sĩ đa khoa | 113.996 người bệnh thận mạn | Chẩn đoán được ghi ở 46,9% (52,7% ở người ĐTĐ típ 2) |
 | Rikin và cộng sự, 2023 [54] | Hoa Kỳ, tuyến chăm sóc ban đầu | 7.199 người bệnh thận do ĐTĐ | Chưa được kê SGLT2i 80,3% và chưa được kê RAASi 42,0% |
 | Goldhaber và cộng sự, 2026 [34] | Thử nghiệm ngẫu nhiên CKD-DETECT | 400 người | Cảnh báo điện tử: chỉ định UACR 36,0% so với 11,5% |
 | Bui và cộng sự, 2026 [22] | Việt Nam, người tăng huyết áp điều trị nội trú | 315 người | UACR được làm ở 34,3% |
@@ -292,7 +294,7 @@ Người từ 18 tuổi, chẩn đoán đái tháo đường típ 2 (ICD-10 E11)
 ## 2.2. Địa điểm và thời gian nghiên cứu
 
 - Địa điểm: Khoa Khám bệnh, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh — bệnh viện quân đội tuyến cuối; người bệnh gồm quân nhân, người có BHYT và người khám dịch vụ, theo dõi ĐTĐ ở phòng khám nội tiết hoặc nội chung. Nguồn dữ liệu: hồ sơ bệnh án điện tử trên phần mềm eHospital (HIS của BVQY175) — lượt khám, mã ICD-10, kết quả xét nghiệm, đơn thuốc ngoại trú.
-- Thời gian: Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026. Thời gian thực hiện dự kiến 11/2026–09/2027 (các mốc ở mục 2.6.2). Mọi truy cập dữ liệu người bệnh cho đề tài, gồm lập khung mẫu, trích thử và trích hồ sơ, chỉ bắt đầu khi đã có đủ: Hội đồng Đạo đức BVQY175 phê duyệt (T0), Bệnh viện đồng ý cho sử dụng hồ sơ bệnh án cho nghiên cứu (khoản 3 và khoản 4 Điều 69 Luật Khám bệnh, chữa bệnh số 15/2023/QH15), kế hoạch phân tích thống kê đã khoá và cửa sổ đã khép (sớm nhất tháng 02/2027) — dự kiến 16/02–02/04/2027, gồm trích thử phiếu 16–19/02/2027.
+- Thời gian: Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026. Thời gian thực hiện dự kiến 11/2026–09/2027 (các mốc ở mục 2.6.2). Mọi truy cập dữ liệu người bệnh cho đề tài, gồm lập khung mẫu, trích thử và trích hồ sơ, chỉ bắt đầu khi đã có đủ: Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt (T0), Bệnh viện đồng ý cho sử dụng hồ sơ bệnh án cho nghiên cứu (khoản 3 và khoản 4 Điều 69 Luật Khám bệnh, chữa bệnh số 15/2023/QH15), kế hoạch phân tích thống kê đã khoá và cửa sổ đã khép (sớm nhất tháng 02/2027) — dự kiến 16/02–02/04/2027, gồm trích thử phiếu 16–19/02/2027.
 
 ## 2.3. Thiết kế nghiên cứu
 
@@ -320,7 +322,7 @@ Cỡ mẫu được tính cho kết cục chính (MT1). Các kết cục phụ t
 
 ### 2.5.2. Phương pháp chọn mẫu
 
-Chọn mẫu ngẫu nhiên đơn ở cấp người bệnh: (1) lập khung mẫu là danh sách người bệnh (mỗi người một dòng, theo mã người bệnh) có mã ICD-10 E11 khám ngoại trú tại Khoa Khám bệnh trong năm 2026, lấy từ chức năng tra cứu/danh sách của eHospital — gộp các lượt khám của cùng một người trước khi chọn để người khám nhiều lần không có xác suất được chọn cao hơn; (2) xếp danh sách theo thứ tự ngẫu nhiên do máy tính sinh, ghi lại hạt giống (seed); (3) mở lần lượt từng hồ sơ theo đúng thứ tự đó, kiểm tiêu chuẩn chọn vào và loại trừ; hồ sơ không đủ tiêu chuẩn ghi lý do và chuyển sang hồ sơ kế tiếp, cho tới khi đủ cỡ mẫu tính (385 hồ sơ đủ tiêu chuẩn; không hiệu chỉnh quần thể hữu hạn). Khung mẫu chỉ được lập sau khi Hội đồng Đạo đức chấp thuận (mục 2.6.2, bước 7); trước thời điểm đó nhóm nghiên cứu không lập danh sách người bệnh và không mở hồ sơ nào. Nếu chức năng tra cứu của eHospital không xuất được danh sách, bộ phận công nghệ thông tin của Bệnh viện xuất danh sách mã người bệnh theo đúng các tiêu chí trên và bàn giao trực tiếp cho chủ nhiệm (khung mẫu và cách chọn mẫu không đổi); nếu vẫn không lập được khung mẫu thì dừng, không mở hồ sơ nào và nộp sửa đổi đề cương về cách chọn mẫu để Hội đồng Đạo đức chấp thuận trước khi tiếp tục. Sơ đồ chọn (STROBE, RECORD) báo số người trong khung mẫu, số hồ sơ đã mở, số bị loại theo từng lý do và số đưa vào phân tích.
+Chọn mẫu ngẫu nhiên đơn ở cấp người bệnh: (1) lập khung mẫu là danh sách người bệnh (mỗi người một dòng, theo mã người bệnh) có mã ICD-10 E11 khám ngoại trú tại Khoa Khám bệnh trong năm 2026, lấy từ chức năng tra cứu/danh sách của eHospital — gộp các lượt khám của cùng một người trước khi chọn để người khám nhiều lần không có xác suất được chọn cao hơn; (2) xếp danh sách theo thứ tự ngẫu nhiên do máy tính sinh, ghi lại hạt giống (seed); (3) mở lần lượt từng hồ sơ theo đúng thứ tự đó, kiểm tiêu chuẩn chọn vào và loại trừ; hồ sơ không đủ tiêu chuẩn ghi lý do và chuyển sang hồ sơ kế tiếp, cho tới khi đủ cỡ mẫu tính (385 hồ sơ đủ tiêu chuẩn; không hiệu chỉnh quần thể hữu hạn). Khung mẫu chỉ được lập sau khi Hội đồng Y đức chấp thuận (mục 2.6.2, bước 7); trước thời điểm đó nhóm nghiên cứu không lập danh sách người bệnh và không mở hồ sơ nào. Nếu chức năng tra cứu của eHospital không xuất được danh sách, bộ phận công nghệ thông tin của Bệnh viện xuất danh sách mã người bệnh theo đúng các tiêu chí trên và bàn giao trực tiếp cho chủ nhiệm (khung mẫu và cách chọn mẫu không đổi); nếu vẫn không lập được khung mẫu thì dừng, không mở hồ sơ nào và nộp sửa đổi đề cương về cách chọn mẫu để Hội đồng Y đức chấp thuận trước khi tiếp tục. Sơ đồ chọn (STROBE, RECORD) báo số người trong khung mẫu, số hồ sơ đã mở, số bị loại theo từng lý do và số đưa vào phân tích.
 
 ## 2.6. Phương pháp nghiên cứu
 
@@ -331,7 +333,7 @@ Chọn mẫu ngẫu nhiên đơn ở cấp người bệnh: (1) lập khung mẫ
 - Thời điểm thu thập: Không áp dụng — cắt ngang hồi cứu, không theo dõi; mỗi người được quan sát một lần trên dữ liệu có sẵn trong cửa sổ 12 tháng.
 - Kiểm định phiếu trích hồ sơ, gồm ba bước:
   1. Độ giá trị nội dung: trước khi nộp Hội đồng, một hội đồng 5 chuyên gia (tối thiểu 3 người; gồm bác sĩ nội tiết, bác sĩ thận học, dược sĩ lâm sàng, người phụ trách mã hoá bệnh tật và người làm phương pháp nghiên cứu hoặc thống kê; chủ nhiệm không chấm) chấm độc lập từng định nghĩa vận hành theo thang 4 mức về mức phù hợp với khái niệm cần đo theo KDIGO 2022, KDIGO 2024, ADA 2026 và mục tiêu đề tài, trên 43 trong 77 trường của phiếu thu thập và 18 biến phái sinh định nghĩa kết cục; 34 trường còn lại không chấm vì không đòi phán đoán chuyên môn mới: 5 trường hành chính và kiểm soát chất lượng, 1 trường tra bảng nối mã, 2 trường máy tự tính (công thức được kiểm ở bước duyệt biến phái sinh), 21 ô lặp của một định nghĩa đã chấm (gồm 3 trường tuổi, giới, nhóm đối tượng của người bị loại vì chỉ có một lượt khám) và 5 trường chép ngày hoặc giá trị của trường cha đã chấm. Chỉ số giá trị nội dung mức mục (I-CVI) được tính kèm kappa hiệu chỉnh cho đồng thuận ngẫu nhiên [52]; chỉ số mức phiếu được báo theo cả hai cách S-CVI/Ave và S-CVI/UA [51]. Mục có I-CVI dưới 0,78 [52] được sửa theo góp ý và chấm lại, tối đa hai vòng; hai câu hỏi mở thu nhận dữ kiện cần thiết mà phiếu còn thiếu.
-  2. Thử nghiệm phiếu (trích thử): sau khi Hội đồng duyệt, chủ nhiệm và người trích lại trích độc lập 10 hồ sơ tập ở 10 vị trí cuối của danh sách đã xếp ngẫu nhiên (không thuộc mẫu nghiên cứu; thêm tối đa 10 hồ sơ tập nếu cần trích thử vòng hai), ghi nhật ký vấn đề theo từng trường (khó hiểu định nghĩa, khó tìm dữ kiện, phải phán đoán, khó mã hoá) và thời gian trích mỗi hồ sơ. Mục gặp vấn đề ở ≥ 10% lượt trích được viết lại quy tắc; nếu có từ 3 mục trở lên gặp vấn đề ở ≥ 20% lượt trích thì sửa phiếu rồi trích thử vòng hai. Quy tắc chưa rõ được viết bổ sung vào quy trình trích hồ sơ; phiếu và quy trình được khoá phiên bản sau trích thử, trước hồ sơ chính thức đầu tiên. Thay đổi về biến số (thêm, bỏ hoặc đổi định nghĩa) là sửa đổi đề cương, được trình Hội đồng Đạo đức chấp thuận trước khi áp dụng.
+  2. Thử nghiệm phiếu (trích thử): sau khi Hội đồng Y đức duyệt, chủ nhiệm và người trích lại trích độc lập 10 hồ sơ tập ở 10 vị trí cuối của danh sách đã xếp ngẫu nhiên (không thuộc mẫu nghiên cứu; thêm tối đa 10 hồ sơ tập nếu cần trích thử vòng hai), ghi nhật ký vấn đề theo từng trường (khó hiểu định nghĩa, khó tìm dữ kiện, phải phán đoán, khó mã hoá) và thời gian trích mỗi hồ sơ. Mục gặp vấn đề ở ≥ 10% lượt trích được viết lại quy tắc; nếu có từ 3 mục trở lên gặp vấn đề ở ≥ 20% lượt trích thì sửa phiếu rồi trích thử vòng hai. Quy tắc chưa rõ được viết bổ sung vào quy trình trích hồ sơ; phiếu và quy trình được khoá phiên bản sau trích thử, trước hồ sơ chính thức đầu tiên. Thay đổi về biến số (thêm, bỏ hoặc đổi định nghĩa) là sửa đổi đề cương, được trình Hội đồng Y đức chấp thuận trước khi áp dụng.
   3. Độ tin cậy giữa hai người trích, theo các tiêu chí phương pháp của nghiên cứu trích hồ sơ [33]: một người thứ hai độc lập với chủ nhiệm, không xem bản trích chính, trích lại 10% hồ sơ chọn ngẫu nhiên (39 hồ sơ, hai đợt: 10 hồ sơ chọn trong 100 hồ sơ đủ tiêu chuẩn đầu tiên và 29 hồ sơ khi trích xong) và sàng lọc lại 10 hồ sơ chọn ngẫu nhiên trong số hồ sơ bị loại. Đồng thuận được tính trên bản trích của chủ nhiệm trước khi hoà giải. Với mọi trường, tính tỷ lệ đồng thuận tuyệt đối kèm KTC 95% Wilson; với biến phân loại chính, tính thêm hệ số kappa Cohen kèm KTC 95%, tỷ lệ đồng thuận dương và âm, chỉ số tỷ lệ hiện mắc và chỉ số lệch [23, 26, 30]; với biến đếm, tính ICC hai chiều ngẫu nhiên, đồng thuận tuyệt đối, một người đo [41] và giới hạn đồng thuận 95% Bland–Altman [21]. Ngưỡng chấp nhận là đồng thuận ≥ 95% ở kết cục chính được xét nghiệm đủ UACR và creatinin năm 2026; nếu thấp hơn, dừng trích, tìm nguyên nhân, sửa quy tắc và rà lại biến bị ảnh hưởng ở mọi hồ sơ đã trích. Biến phân loại khác có đồng thuận dưới 90% thì xem lại quy tắc trích. Kết quả được báo cáo theo hướng dẫn GRRAS [43].
 - Các đặc tính đo lường dành cho thang đo và bộ câu hỏi — độ giá trị cấu trúc bằng phân tích nhân tố khám phá hoặc khẳng định, độ tin cậy nội tại Cronbach's α, độ tin cậy lặp lại test–retest, độ giá trị hội tụ hoặc phân biệt, độ đáp ứng và MCID, sai số đo lường SEM/SDC, hiệu ứng sàn–trần — không thuộc phạm vi đề tài vì phiếu trích không tạo điểm thang đo.
 
@@ -340,7 +342,7 @@ Chọn mẫu ngẫu nhiên đơn ở cấp người bệnh: (1) lập khung mẫ
 1. Chốt đề cương, cỡ mẫu và bộ biến số (11/2026).
 2. Hội đồng 5 chuyên gia chấm độ giá trị nội dung của phiếu trích, sửa và chấm lại nếu cần (23/11–11/12/2026; mục 2.6.1).
 3. Hồ sơ đạo đức và kế hoạch phân tích thống kê sẵn sàng (09/11–11/12/2026).
-4. Nộp Hội đồng Khoa học, Đạo đức (14/12/2026); Hội đồng xét duyệt (14/12/2026–15/02/2027). Ngày Hội đồng Đạo đức BVQY175 phê duyệt là T0. Trong thời gian xét duyệt, chủ nhiệm đề nghị Bệnh viện đồng ý cho sử dụng hồ sơ bệnh án cho nghiên cứu (mục 2.2). Trước T0, nhóm nghiên cứu không lập danh sách người bệnh, không mở hồ sơ và không trích dữ liệu nào cho đề tài; nếu cần ước lượng khả thi, nhóm chỉ nhận số đếm tổng hợp (một con số tổng, không kèm danh sách hay mã người bệnh) do bộ phận phụ trách thống kê hoặc công nghệ thông tin của Bệnh viện cung cấp.
+4. Nộp Hội đồng Khoa học và Hội đồng Y đức Bệnh viện Quân y 175 (14/12/2026); Hội đồng xét duyệt (14/12/2026–15/02/2027). Ngày Hội đồng Y đức Bệnh viện Quân y 175 phê duyệt là T0. Trong thời gian xét duyệt, chủ nhiệm đề nghị Bệnh viện đồng ý cho sử dụng hồ sơ bệnh án cho nghiên cứu (mục 2.2). Trước T0, nhóm nghiên cứu không lập danh sách người bệnh, không mở hồ sơ và không trích dữ liệu nào cho đề tài; nếu cần ước lượng khả thi, nhóm chỉ nhận số đếm tổng hợp (một con số tổng, không kèm danh sách hay mã người bệnh) do bộ phận phụ trách thống kê hoặc công nghệ thông tin của Bệnh viện cung cấp.
 5. Khoá kế hoạch phân tích thống kê trước khi trích hồ sơ.
 6. Cửa sổ dữ liệu khép 31/12/2026.
 7. Sau T0: lập khung mẫu (không lập được thì xử lý theo mục 2.5.2), xếp ngẫu nhiên; trích thử 10 hồ sơ tập; khoá phiên bản phiếu và quy trình trích hồ sơ trước hồ sơ chính thức đầu tiên (16–19/02/2027; mục 2.6.1).
@@ -390,7 +392,7 @@ Kế hoạch phân tích thống kê (phiên bản 1.0) được khoá trước 
 
 **Quần thể phân tích.**
 
-- Quần thể chính: Mọi hồ sơ đủ tiêu chuẩn chọn vào, lấy theo thứ tự ngẫu nhiên từ khung mẫu eHospital theo quy trình trích hồ sơ của đề tài (mục 2.6.2). Không tính 10 hồ sơ dùng để tập trích trước khi trích chính thức.
+- Quần thể chính: Mọi hồ sơ đủ tiêu chuẩn chọn vào, lấy theo thứ tự ngẫu nhiên từ khung mẫu eHospital theo quy trình trích hồ sơ của đề tài (mục 2.6.2). Không tính các hồ sơ dùng để tập trích trước khi trích chính thức (10 hồ sơ; tối đa 20 nếu phải trích thử vòng hai, mục 2.6.1).
 - Quần thể con theo từng kết cục:
   - Kết cục chính và MT3: toàn bộ N.
   - Phụ 1 (phân loại BTM): người có đủ xét nghiệm để phân loại bệnh thận mạn, tức nhóm (1) đến (3) của quy tắc xếp nhóm ở Bảng 2.1.
@@ -409,7 +411,7 @@ Kế hoạch phân tích thống kê (phiên bản 1.0) được khoá trước 
 
 **Phân tích chính.**
 
-- Phương pháp: Ước lượng tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trên toàn bộ N kèm KTC 95% Wilson; không kiểm định giả thuyết (thiết kế theo độ chính xác). Không áp hiệu chỉnh quần thể hữu hạn ở phân tích chính, cho thống nhất với cách tính cỡ mẫu; báo thêm KTC có hiệu chỉnh quần thể hữu hạn như một thông tin phụ, với số người trong khung mẫu lấy từ Sổ khung mẫu.
+- Phương pháp: Ước lượng tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trên toàn bộ N kèm KTC 95% Wilson; không kiểm định giả thuyết (thiết kế theo độ chính xác). Không áp hiệu chỉnh quần thể hữu hạn ở phân tích chính, cho thống nhất với cách tính cỡ mẫu; báo thêm KTC có hiệu chỉnh quần thể hữu hạn như một thông tin phụ, với số người trong khung mẫu lấy từ Sổ khung mẫu (sổ ghi các số đếm khi lập khung mẫu: số người sau gộp lượt khám, hạt giống, số người chỉ có E14 và vị trí hồ sơ tập; không ghi mã người bệnh).
 - Quần thể: Toàn bộ hồ sơ đủ tiêu chuẩn.
 - Trình bày: Tỷ lệ (%) và KTC 95%; kèm hai thành phần: tỷ lệ có ít nhất một creatinin và tỷ lệ có ít nhất một UACR dạng tỷ số. Không báo giá trị p đơn độc.
 - Kết cục phụ 1–3 (phụ 1–2: MT1; phụ 3: MT2): Tỷ lệ và KTC 95% Wilson trên đúng quần thể con; bảng chéo nhóm eGFR × nhóm albumin niệu (A1–A3) theo KDIGO 2024. Mẫu số: dòng “không đủ xét nghiệm để phân loại” tính trên toàn mẫu, ba mức còn lại của Phụ 1 tính trên người đủ xét nghiệm để phân loại; phân bố nhóm eGFR tính trên người có ít nhất một creatinin, phân bố nhóm albumin niệu tính trên người có ít nhất một UACR; bảng chéo tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai, thêm cột “chưa có UACR” và dòng “chưa có creatinin”. Phụ 2 được báo riêng theo dấu ấn xác nhận bệnh thận mạn (chỉ eGFR, chỉ albumin niệu, cả hai). Người bị loại khỏi mẫu số Phụ 3a, Phụ 3b vì chống chỉ định hoặc không dung nạp ghi trong hồ sơ được báo số lượng.
@@ -470,15 +472,15 @@ Kế hoạch phân tích thống kê (phiên bản 1.0) được khoá trước 
 
 - Phần mềm dự kiến: Python 3.14.6 (statsmodels 0.14.6, pandas 2.3.3, numpy 2.4.6); script phân tích và phiên bản phần mềm thực tế dùng khi phân tích được lưu cùng gói tái lặp.
 
-**Phạm vi phân tích.** Dữ liệu chỉ được dùng cho các mục tiêu đã nêu trong đề cương; mọi sửa đổi đề cương hoặc kế hoạch phân tích và mọi phân tích ngoài các mục tiêu này chỉ thực hiện sau khi Hội đồng Đạo đức chấp thuận.
+**Phạm vi phân tích.** Dữ liệu chỉ được dùng cho các mục tiêu đã nêu trong đề cương; mọi sửa đổi đề cương hoặc kế hoạch phân tích và mọi phân tích ngoài các mục tiêu này chỉ thực hiện sau khi Hội đồng Y đức chấp thuận.
 
 ## 2.7. Đạo đức trong nghiên cứu
 
-Nghiên cứu tuân thủ Tuyên bố Helsinki và các quy định hiện hành của Việt Nam về đạo đức trong nghiên cứu y sinh học; đề cương được trình Hội đồng Đạo đức xét duyệt và chỉ triển khai sau khi được chấp thuận.
+Nghiên cứu tuân thủ Tuyên bố Helsinki và các quy định hiện hành của Việt Nam về đạo đức trong nghiên cứu y sinh học; đề cương được trình Hội đồng Y đức xét duyệt và chỉ triển khai sau khi được chấp thuận.
 
-- Mức nguy cơ: Nguy cơ tối thiểu; Hội đồng Đạo đức quyết định mức nguy cơ cuối cùng.
+- Mức nguy cơ: Nguy cơ tối thiểu; Hội đồng Y đức quyết định mức nguy cơ cuối cùng.
 - Hình thức xét duyệt: Đề nghị xét duyệt theo quy trình rút gọn.
-- Quy trình đồng thuận: Đề nghị Hội đồng Đạo đức chấp thuận miễn lấy bản cung cấp thông tin nghiên cứu và phiếu tình nguyện tham gia nghiên cứu, theo Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT (đơn đề nghị ở Phụ lục B).
+- Quy trình đồng thuận: Đề nghị Hội đồng Y đức chấp thuận miễn lấy bản cung cấp thông tin nghiên cứu và phiếu tình nguyện tham gia nghiên cứu, theo Điều 7 khoản 1 điểm b Thông tư 43/2024/TT-BYT (đơn đề nghị ở Phụ lục B).
 - Bảo mật thông tin: Phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu; chỉ phân tích bộ dữ liệu giả danh, tức là không chứa trường định danh trực tiếp nhưng vẫn giữ ngày khám, ngày xét nghiệm, tuổi và nhóm đối tượng, nên được bảo vệ như dữ liệu cá nhân trong suốt thời gian nghiên cứu.
 - Bảo mật khi công bố: kết quả chỉ được trình bày dưới dạng số liệu tổng hợp, không theo cá nhân người bệnh hay cá nhân bác sĩ; trong mọi bảng và hình được công bố, nhóm có dưới 5 người (kể cả khi chia theo nhóm đối tượng quân nhân / BHYT / dịch vụ / khác) được gộp với nhóm liền kề hoặc vào nhóm “khác” trước khi công bố; nếu sau khi gộp vẫn dưới 5 người, ô đó được ghi “< 5” và không trình bày tổng của hàng hoặc cột cho phép tính ngược ô đó.
 - Công bố kết quả: mọi kết cục đã định trước trong kế hoạch phân tích thống kê được báo cáo đầy đủ, bất kể kết quả có ủng hộ giả thuyết hay không, kể cả kết quả âm tính hoặc không có ý nghĩa thống kê; mọi khác biệt so với kế hoạch đã khoá được nêu rõ và giải thích (Tuyên bố Helsinki 2024, đoạn 36).
@@ -489,7 +491,7 @@ Nghiên cứu tuân thủ Tuyên bố Helsinki và các quy định hiện hành
   3. Người giữ dữ liệu khác chủ nhiệm: người quản lý dữ liệu chọn hồ sơ trích lại bằng công cụ có ghi hạt giống và lưu bản chụp các bản ghi được chọn ngay khi chọn, trước khi chủ nhiệm biết hồ sơ nào được trích lại; chủ nhiệm không xem bản trích lại trước khi tính xong đồng thuận; người quản lý dữ liệu khoá và giữ cơ sở dữ liệu, chủ nhiệm không có quyền sửa dữ liệu sau khi khoá.
   4. Phân tích độc lập: nhà phương pháp/thống kê, khác chủ nhiệm, phân tích cơ sở dữ liệu đã khoá theo kế hoạch phân tích thống kê đã khoá trước khi trích hồ sơ; phân tích ngoài kế hoạch được ghi là phân tích thăm dò.
   5. Minh bạch khi công bố: bản thảo nêu nguồn kinh phí, xung đột lợi ích không tài chính này và kết quả đồng thuận giữa hai người trích (Tuyên bố Helsinki 2024, đoạn 36); mỗi tác giả nộp mẫu khai báo của Uỷ ban Quốc tế các Tổng biên tập tạp chí y học (ICMJE).
-  6. Báo Hội đồng Đạo đức: mỗi thành viên nhóm nghiên cứu ký bản khai quan hệ tài chính và phi tài chính, nộp kèm hồ sơ; xung đột lợi ích mới phát sinh được khai báo bổ sung với Hội đồng trước khi tiếp tục; báo cáo kết thúc gửi Hội đồng nêu kết quả đồng thuận giữa hai người trích.
+  6. Báo Hội đồng Y đức: mỗi thành viên nhóm nghiên cứu ký bản khai quan hệ tài chính và phi tài chính, nộp kèm hồ sơ; xung đột lợi ích mới phát sinh được khai báo bổ sung với Hội đồng trước khi tiếp tục; báo cáo kết thúc gửi Hội đồng nêu kết quả đồng thuận giữa hai người trích.
 
 ---
 
@@ -669,7 +671,7 @@ Kết quả được trình bày theo thứ tự đặc điểm đối tượng 
 |   | Nội chung (nội tổng hợp) | … (… – …) | … | … (… – …) |
 |   | Khác | … (… – …) | … | … (… – …) |
 
-*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; PR: tỷ số tỷ lệ hiện mắc. PR hiệu chỉnh đồng thời cho mọi biến trong bảng; mô hình hồi quy Poisson với sai số chuẩn vững. Dữ liệu thiếu xử lý bằng gán đa trị (20 bộ dữ liệu); cột cuối là phân tích trên ca đủ dữ liệu (complete case), phân tích độ nhạy về dữ liệu thiếu.
+*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; PR: tỷ số tỷ lệ hiện mắc. PR hiệu chỉnh đồng thời cho mọi biến trong bảng; mô hình hồi quy Poisson với sai số chuẩn vững. Dữ liệu thiếu xử lý bằng gán đa trị (20 bộ dữ liệu); cột cuối là phân tích trên ca đủ dữ liệu (complete case), phân tích độ nhạy về dữ liệu thiếu (ĐN8).
 
 ![Biểu đồ 3.3](bieu-bang/bieu-do-5-3.png)
 
@@ -704,7 +706,7 @@ Kết quả được trình bày theo thứ tự đặc điểm đối tượng 
 | ĐN11 — Phụ 3a chỉ trên người có lượt khám cuối là lượt kê đơn điều trị ĐTĐ | độ nhạy | … | … (… – …) | chênh … điểm % |
 | ĐN11 — Phụ 3b chỉ trên người có lượt khám cuối là lượt kê đơn điều trị ĐTĐ | độ nhạy | … | … (… – …) | chênh … điểm % |
 
-*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy. Các phân tích đã định trước trong kế hoạch phân tích; phân tích nhóm nhỏ chỉ mang tính thăm dò. Cột cuối: với tỷ lệ ghi chênh lệch (điểm phần trăm) so với ước lượng của phân tích chính; với tỷ số ghi cùng chiều hay khác chiều với mô hình chính. Các dòng nhóm nhỏ: tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trong từng nhóm. Phân tích trên ca đủ dữ liệu so với gán đa trị (dữ liệu thiếu) trình bày ở cột cuối bảng mô hình đa biến.
+*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy. Các phân tích đã định trước trong kế hoạch phân tích; phân tích nhóm nhỏ chỉ mang tính thăm dò. Cột cuối: với tỷ lệ ghi chênh lệch (điểm phần trăm) so với ước lượng của phân tích chính; với tỷ số ghi cùng chiều hay khác chiều với mô hình chính. Các dòng nhóm nhỏ: tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trong từng nhóm. Phân tích trên ca đủ dữ liệu so với gán đa trị (ĐN8, dữ liệu thiếu) trình bày ở cột cuối bảng mô hình đa biến (Bảng 3.5).
 
 ![Biểu đồ 3.4](bieu-bang/bieu-do-5-4.png)
 
@@ -738,7 +740,7 @@ Bàn luận lần lượt các kết quả trả lời mục tiêu 2 (Bảng 3.3
 
 Các ý bàn luận chính dự kiến:
 
-1. Mẫu số của Phụ 3a là người có tăng huyết áp và albumin niệu đã xác nhận, đúng khuyến cáo 1.2.1 của KDIGO 2022 [40], nên khi so với y văn cần nêu rõ khác biệt mẫu số. Ở Hoa Kỳ, 78,0% người ĐTĐ típ 2 có bệnh thận mạn kèm albumin niệu được dùng ACEi hoặc ARB, nhưng nghiên cứu này chỉ gồm người có UACR từ 200 đến 5.000 mg/g [29]. Tỷ lệ kê thuốc ức chế hệ renin–angiotensin dao động 66,7–87,4% giữa năm nước châu Âu [28] và là 64,1% ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh [50]. Tại Bệnh viện Nội tiết Trung ương, trong 475 người ĐTĐ típ 2 có bệnh thận mạn được phân tích thuốc kiểm soát huyết áp, 94,73% được kê ACEi hoặc ARB đơn độc hay phối hợp [11]. Phân tích độ nhạy ĐN10 cho biết kết quả của đề tài phụ thuộc bao nhiêu vào việc mã tăng huyết áp được ghi đủ hay thiếu.
+1. Mẫu số của Phụ 3a là người có tăng huyết áp và albumin niệu đã xác nhận, đúng khuyến cáo 1.2.1 của KDIGO 2022 [40], nên khi so với y văn cần nêu rõ khác biệt mẫu số. Ở Hoa Kỳ, 78,0% người ĐTĐ típ 2 có bệnh thận mạn kèm albumin niệu được kê ACEi hoặc ARB, nhưng nghiên cứu này chỉ gồm người có UACR từ 200 đến 5.000 mg/g [29]. Tỷ lệ kê thuốc ức chế hệ renin–angiotensin dao động 66,7–87,4% giữa năm nước châu Âu [28] và là 64,1% ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh [50]. Tại Bệnh viện Nội tiết Trung ương, trong 475 người ĐTĐ típ 2 có bệnh thận mạn được phân tích thuốc kiểm soát huyết áp, 94,73% được kê ACEi hoặc ARB đơn độc hay phối hợp [11]. Phân tích độ nhạy ĐN10 cho biết kết quả của đề tài phụ thuộc bao nhiêu vào việc mã tăng huyết áp được ghi đủ hay thiếu.
 
 2. Tỷ lệ dùng SGLT2i ở người đủ chỉ định thấp ở các hệ thống y tế đã được mô tả. Tỷ lệ này là 4,6% ở người bệnh thận mạn kèm albumin niệu tại Hoa Kỳ [29], 3,8% ở người chỉ có chỉ định do bệnh thận mạn tại Anh [56], 14,4% ở người ĐTĐ típ 2 có bệnh thận mạn tại Úc [60], dưới 21% ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, trong nghiên cứu REVEAL-CKD [58] và 42% ở người đủ chỉ định tại một bệnh viện tuyến cuối ở Trung Âu [62]. Trong nước, tỷ lệ kê SGLT2i là 42,09% ở người ĐTĐ típ 2 có bệnh thận mạn tại Bệnh viện Nội tiết Trung ương [11] và 1,1% ở người ĐTĐ típ 2 ngoại trú tại Bệnh viện Nhân dân Gia Định với số liệu năm 2021–2022 [2]. Một phần khác biệt đến từ định nghĩa “đang dùng”: tại Bệnh viện Thanh Nhàn, ở nhóm có suy tim, tỷ lệ được kê SGLT2i ít nhất một lần là 69,2% nhưng tỷ lệ kê liên tục chỉ 7,7% [1]. Đề tài định nghĩa “đang dùng” là có đơn tại lượt khám cuối, gần với tình trạng đang điều trị hơn là “từng được kê”, nên tỷ lệ có thể thấp hơn các tỷ lệ “ít nhất một lần”; ĐN7 và ĐN11 cho biết ước lượng thay đổi bao nhiêu khi tính thuốc ngoài đơn và khi lượt khám cuối là lượt kê đơn điều trị ĐTĐ.
 
@@ -782,7 +784,7 @@ Các hạn chế dự kiến, chiều hướng sai lệch và biện pháp đã 
 | Hai biến giải thích của MT3 cùng cơ chế với kết cục: mức “không làm HbA1c năm 2026” và số lượt khám năm 2026 | Cả hai phản ánh cơ hội được chỉ định xét nghiệm và mức tiếp xúc với hệ thống y tế hơn là yếu tố liên quan thực chất; tỷ số tỷ lệ hiện mắc của hai biến này khó đọc như một mối liên quan độc lập, và việc đưa chúng vào mô hình có thể làm giảm hệ số của các biến khác. | Diễn giải tỷ số tỷ lệ hiện mắc của hai biến này là chỉ dấu cơ hội xét nghiệm, không phải yếu tố liên quan thực chất; hệ số của các biến còn lại được đọc như mối liên quan sau khi đã tính đến hai chỉ dấu này (mục 2.6.5). |
 | Kết cục phụ tính trên quần thể con | Khoảng tin cậy rộng hơn kết cục chính, nhất là ở nhóm nhỏ. | Báo cáo tỷ lệ kèm KTC 95% Wilson trên đúng quần thể con; diễn giải thận trọng (mục 2.5.1, 2.6.5). |
 | Tính mạn của bệnh thận mạn chỉ được xác nhận bằng 2 lần đo trong năm 2026 | Tỷ lệ bệnh thận mạn xác nhận có thể bị ước lượng thấp vì người chỉ được xét nghiệm một lần trong năm không thể được xác nhận; mẫu số của Phụ 2 và Phụ 3 nghiêng về người được xét nghiệm lặp lại, nên tỷ lệ bệnh thận mạn chưa được ghi nhận có thể bị ước lượng thấp và tỷ lệ được điều trị bảo vệ thận có thể bị ước lượng cao. | Báo cáo riêng nhóm nghi bệnh thận mạn; diễn giải tỷ lệ bệnh thận mạn xác nhận là ước lượng thận trọng và kết quả Phụ 2, Phụ 3 là kết quả ở nhóm người được xét nghiệm lặp lại (mục 2.6.4). |
-| Chủ nhiệm vừa trích dữ liệu vừa là bác sĩ của khoa được đánh giá | Có thể ước lượng cao chất lượng chăm sóc. | Quy tắc trích và định nghĩa biến viết trước, được hội đồng chuyên gia thẩm định và trích thử trước khi khoá; người thứ hai độc lập trích lại 10% hồ sơ chọn ngẫu nhiên, báo mức đồng thuận; người quản lý dữ liệu và nhà phương pháp/thống kê khác chủ nhiệm; xung đột lợi ích không tài chính được khai báo với Hội đồng Đạo đức và trong bản thảo (mục 2.6.1, 2.6.4, 2.7). |
+| Chủ nhiệm vừa trích dữ liệu vừa là bác sĩ của khoa được đánh giá | Có thể ước lượng cao chất lượng chăm sóc. | Quy tắc trích và định nghĩa biến viết trước, được hội đồng chuyên gia thẩm định và trích thử trước khi khoá; người thứ hai độc lập trích lại 10% hồ sơ chọn ngẫu nhiên, báo mức đồng thuận; người quản lý dữ liệu và nhà phương pháp/thống kê khác chủ nhiệm; xung đột lợi ích không tài chính được khai báo với Hội đồng Y đức và trong bản thảo (mục 2.6.1, 2.6.4, 2.7). |
 | Độ chính xác hạn chế của ước lượng độ tin cậy giữa hai người trích (39 hồ sơ) | Hệ số kappa có KTC rộng; ngay cả khi đồng thuận 100% cũng chỉ loại trừ được mức đồng thuận dưới khoảng 91%. | Báo KTC 95% cho mọi chỉ số đồng thuận; ngưỡng 95% dùng như ngưỡng kiểm soát chất lượng, không phải phép chứng minh (mục 2.6.1). |
 | Bệnh thận mạn chưa được ghi nhận (Phụ 2) xác định bằng mã ICD-10 | Phụ 2 đo việc chưa được ghi nhận bằng mã chẩn đoán, không đo việc chưa được nhận biết trên lâm sàng: bác sĩ có thể đã ghi bệnh thận mạn ở phần chẩn đoán dạng chữ hoặc lời dặn mà không chọn mã, nên tỷ lệ chưa được ghi nhận có thể cao hơn tỷ lệ chưa được nhận biết. | Diễn giải Phụ 2 là bệnh thận mạn chưa được ghi nhận bằng mã ICD-10, không quy kết là bỏ sót chẩn đoán lâm sàng; phân tích độ nhạy ĐN5 với danh mục mã thận mở rộng (mục 2.6.5). |
 | Tăng huyết áp chỉ được nhận diện qua mã ICD-10 | Mã tăng huyết áp có thể không được ghi ở lượt khám nào trong năm dù người bệnh có tăng huyết áp, làm thiếu người đủ chỉ định ACEi/ARB; chiều ảnh hưởng lên tỷ lệ đang dùng không xác định trước. | Phân tích độ nhạy ĐN10 ước lượng Phụ 3a ở mọi người có albumin niệu xác nhận, không cần mã tăng huyết áp; báo số người có albumin niệu xác nhận mà không có mã tăng huyết áp (mục 2.6.5). |
@@ -909,7 +911,7 @@ Nhóm nghiên cứu cam kết: chỉ trích những thông tin cần cho mục t
 
 Căn cứ đề nghị: Tuyên bố Helsinki (Hiệp hội Y khoa Thế giới, bản sửa đổi tháng 10/2024) đoạn 32 (dữ liệu, vật liệu sinh học xác định được: khi không thể hoặc không thực tế xin chấp thuận, chỉ tiến hành sau khi hội đồng đạo đức xem xét và chấp thuận) và đoạn 24 (bảo vệ riêng tư, bảo mật thông tin cá nhân); CIOMS 2016, Hướng dẫn 10 (sửa đổi và miễn chấp thuận — đủ cả ba điều kiện) và Hướng dẫn 12 (thu thập, lưu trữ và sử dụng dữ liệu trong nghiên cứu liên quan đến sức khoẻ); Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm b (Hội đồng đạo đức chấp thuận việc miễn lấy bản cung cấp thông tin nghiên cứu và phiếu tình nguyện tham gia nghiên cứu).
 
-Kính đề nghị Hội đồng Đạo đức xem xét cho phép miễn thủ tục đồng thuận tham gia nghiên cứu.
+Kính đề nghị Hội đồng Y đức xem xét cho phép miễn thủ tục đồng thuận tham gia nghiên cứu.
 
 Chủ nhiệm đề tài (ký, ghi rõ họ tên): ……………………………   Ngày: …… /…… /…………
 
@@ -974,7 +976,7 @@ Chủ nhiệm đề tài (ký, ghi rõ họ tên): ………………………�
 |---|---|---|---|
 | 34 | Số kết quả creatinin huyết thanh trong eHospital năm 2026 | ……… (từ 0 đến 100) | so_lan_creat |
 | 35 | Đơn vị creatinin trên eHospital | ☐ 1. µmol/L  ☐ 2. mg/dL | creat_don_vi |
-| 36 | Creatinin — kết quả thứ 1: ngày | …… /…… /………… | creat_1_ngay |
+| 36 | Creatinin — kết quả thứ 1: ngày (xếp theo thời gian; có nhiều hơn 6 kết quả thì ô 1 là kết quả đầu tiên năm 2026, ô 2–6 là 5 kết quả gần nhất) | …… /…… /………… | creat_1_ngay |
 | 37 | Creatinin — kết quả thứ 1: giá trị | ……… (từ 0,1 đến 2000) | creat_1_gt |
 | 38 | Creatinin — kết quả thứ 2: ngày | …… /…… /………… | creat_2_ngay |
 | 39 | Creatinin — kết quả thứ 2: giá trị | ……… (từ 0,1 đến 2000) | creat_2_gt |
@@ -987,16 +989,16 @@ Chủ nhiệm đề tài (ký, ghi rõ họ tên): ………………………�
 | 46 | Creatinin — kết quả thứ 6: ngày | …… /…… /………… | creat_6_ngay |
 | 47 | Creatinin — kết quả thứ 6: giá trị | ……… (từ 0,1 đến 2000) | creat_6_gt |
 | 48 | Số kết quả UACR (tỷ số albumin/creatinin niệu) trong eHospital năm 2026 | ……… (từ 0 đến 60) | so_lan_uacr |
-| 49 | Có xét nghiệm albumin hoặc protein niệu dạng KHÁC trong eHospital năm 2026 (nồng độ microalbumin niệu, que nhúng…) | ☐ 1. Có  ☐ 0. Không | alb_khac |
-| 50 | Đơn vị UACR trên eHospital | ☐ 1. mg/g  ☐ 2. mg/mmol | uacr_don_vi |
-| 51 | UACR — kết quả thứ 1: ngày | …… /…… /………… | uacr_1_ngay |
-| 52 | UACR — kết quả thứ 1: giá trị | ……… (từ 0 đến 10.000) | uacr_1_gt |
-| 53 | UACR — kết quả thứ 2: ngày | …… /…… /………… | uacr_2_ngay |
-| 54 | UACR — kết quả thứ 2: giá trị | ……… (từ 0 đến 10.000) | uacr_2_gt |
-| 55 | UACR — kết quả thứ 3: ngày | …… /…… /………… | uacr_3_ngay |
-| 56 | UACR — kết quả thứ 3: giá trị | ……… (từ 0 đến 10.000) | uacr_3_gt |
-| 57 | UACR — kết quả thứ 4: ngày | …… /…… /………… | uacr_4_ngay |
-| 58 | UACR — kết quả thứ 4: giá trị | ……… (từ 0 đến 10.000) | uacr_4_gt |
+| 49 | Đơn vị UACR trên eHospital | ☐ 1. mg/g  ☐ 2. mg/mmol | uacr_don_vi |
+| 50 | UACR — kết quả thứ 1: ngày (xếp theo thời gian; có nhiều hơn 4 kết quả thì ô 1 là kết quả đầu tiên năm 2026, ô 2–4 là 3 kết quả gần nhất) | …… /…… /………… | uacr_1_ngay |
+| 51 | UACR — kết quả thứ 1: giá trị | ……… (từ 0 đến 10.000) | uacr_1_gt |
+| 52 | UACR — kết quả thứ 2: ngày | …… /…… /………… | uacr_2_ngay |
+| 53 | UACR — kết quả thứ 2: giá trị | ……… (từ 0 đến 10.000) | uacr_2_gt |
+| 54 | UACR — kết quả thứ 3: ngày | …… /…… /………… | uacr_3_ngay |
+| 55 | UACR — kết quả thứ 3: giá trị | ……… (từ 0 đến 10.000) | uacr_3_gt |
+| 56 | UACR — kết quả thứ 4: ngày | …… /…… /………… | uacr_4_ngay |
+| 57 | UACR — kết quả thứ 4: giá trị | ……… (từ 0 đến 10.000) | uacr_4_gt |
+| 58 | Có xét nghiệm albumin hoặc protein niệu dạng KHÁC trong eHospital năm 2026 (nồng độ microalbumin niệu, que nhúng…) | ☐ 1. Có  ☐ 0. Không | alb_khac |
 | 59 | Loại xét nghiệm albumin/protein niệu dạng khác | ☐ 1. Nồng độ microalbumin niệu  ☐ 2. Que nhúng protein niệu  ☐ 3. Protein niệu 24 giờ hoặc tỷ số protein/creatinin  ☐ 4. Khác | alb_khac_loai |
 | 60 | Có ít nhất một kết quả dạng khác vượt giới hạn tham chiếu của phòng xét nghiệm | ☐ 1. Có  ☐ 0. Không | alb_khac_bat_thuong |
 
@@ -1015,9 +1017,9 @@ Chủ nhiệm đề tài (ký, ghi rõ họ tên): ………………………�
 
 | Câu | Nội dung | Trả lời | Mã biến |
 |---|---|---|---|
-| 67 | Nhóm thuốc hạ glucose có trong đơn tại lượt khám cuối năm 2026 (chọn mọi nhóm có trong đơn) | ☐ 1. Metformin  ☐ 2. Sulfonylurea  ☐ 3. Ức chế DPP-4  ☐ 4. Ức chế SGLT2  ☐ 5. Đồng vận thụ thể GLP-1  ☐ 6. Thiazolidinedion  ☐ 7. Ức chế alpha-glucosidase  ☐ 8. Insulin  ☐ 9. Nhóm khác  ☐ 0. Không có thuốc hạ glucose | thuoc_ha_glucose |
+| 67 | Nhóm thuốc hạ glucose có trong đơn tại lượt khám cuối năm 2026 (chọn mọi nhóm có trong đơn; viên phối hợp đánh dấu mọi nhóm thành phần) | ☐ 1. Metformin  ☐ 2. Sulfonylurea  ☐ 3. Ức chế DPP-4  ☐ 4. Ức chế SGLT2  ☐ 5. Đồng vận thụ thể GLP-1  ☐ 6. Thiazolidinedion  ☐ 7. Ức chế alpha-glucosidase  ☐ 8. Insulin  ☐ 9. Nhóm khác  ☐ 0. Không có thuốc hạ glucose | thuoc_ha_glucose |
 | 68 | Có ít nhất một đơn thuốc hạ glucose ở bất kỳ lượt khám nào năm 2026 | ☐ 1. Có  ☐ 0. Không | don_ha_glucose_nam |
-| 69 | ACEi hoặc ARB có trong đơn tại lượt khám cuối năm 2026 | ☐ 0. Không  ☐ 1. ACEi  ☐ 2. ARB  ☐ 3. Cả ACEi và ARB | raasi |
+| 69 | ACEi hoặc ARB có trong đơn tại lượt khám cuối năm 2026 (kể cả viên phối hợp, ví dụ perindopril/amlodipin) | ☐ 0. Không  ☐ 1. ACEi  ☐ 2. ARB  ☐ 3. Cả ACEi và ARB | raasi |
 | 70 | Bệnh án ghi người bệnh đang dùng nhưng KHÔNG có trong đơn eHospital (thuốc kê hoặc mua ngoài; có thể chọn cả hai) | ☐ 1. ACEi hoặc ARB  ☐ 2. Ức chế SGLT2  ☐ 0. Không có | thuoc_ngoai_don |
 | 71 | Hồ sơ ghi rõ chống chỉ định hoặc không dung nạp ACEi/ARB | ☐ 1. Có  ☐ 0. Không | ccd_raasi |
 | 72 | Lý do được ghi | ☐ 1. Tăng kali máu  ☐ 2. Phù mạch  ☐ 3. Hạ huyết áp  ☐ 4. Tăng creatinin hoặc tổn thương thận cấp  ☐ 5. Có thai hoặc dự định có thai  ☐ 6. Khác | ccd_raasi_ly_do |
@@ -1037,7 +1039,7 @@ Người thu thập: ……………………………   Ngày thu thập: …�
 | record_id | Mã nghiên cứu | Chuỗi ký tự | Giá trị ghi nhận | Phiếu thu thập số liệu |
 | thu_tu_ngau_nhien | Số thứ tự của hồ sơ trong danh sách đã xếp ngẫu nhiên | Định lượng | 1–100.000 | Phiếu thu thập số liệu |
 | nguoi_trich | Người trích | Nhị phân | 1 = Chủ nhiệm; 2 = Người trích lại (kiểm chứng 10%) | Phiếu thu thập số liệu |
-| ngay_trich | Ngày trích hồ sơ | Ngày tháng | 01/11/2026–31/12/2027 | Phiếu thu thập số liệu |
+| ngay_trich | Ngày trích hồ sơ | Ngày tháng | 14/12/2026–31/12/2027 (không sớm hơn T0) | Phiếu thu thập số liệu |
 | thoi_gian_trich_phut | Thời gian trích hồ sơ này (phút) | Định lượng | 1–240 | Phiếu thu thập số liệu |
 | ho_so_mo_duoc | Mở được hồ sơ trên eHospital | Nhị phân | 1 = Có; 0 = Không | Phiếu thu thập số liệu |
 | tc_tuoi18 | Từ 18 tuổi trở lên tại lượt khám đầu tiên trong năm 2026 | Nhị phân | 1 = Có; 0 = Không | Phiếu thu thập số liệu |
@@ -1127,9 +1129,9 @@ Người thu thập: ……………………………   Ngày thu thập: …�
 | Loại trừ | Có thai | Chương O (O00–O99), Z33 | ICD-10 (WHO) |
 | Tăng huyết áp | Bệnh tăng huyết áp | I10–I15 | ICD-10 (WHO) |
 | Tim mạch do xơ vữa | Bệnh tim thiếu máu cục bộ; nhồi máu não, đột quỵ, hẹp tắc động mạch não/trước não; cơn thiếu máu não thoáng qua; xơ vữa động mạch; bệnh mạch máu ngoại biên; tình trạng sau bắc cầu hoặc can thiệp mạch vành | I20–I25, I63–I66, G45, I70, I73.9, Z95.1, Z95.5 | ICD-10 (WHO) |
-| Suy tim | Suy tim; bệnh tim do tăng huyết áp có suy tim | I50, I11.0, I13.0, I13.2 | ICD-10 (WHO) |
+| Suy tim | Suy tim; bệnh tim do tăng huyết áp có suy tim; bệnh tim và thận do tăng huyết áp có suy tim | I50, I11.0, I13.0, I13.2 | ICD-10 (WHO) |
 | BTM đã được ghi nhận (kết cục phụ) | Bệnh thận mạn; ĐTĐ típ 2 có biến chứng thận; bệnh cầu thận trong ĐTĐ | N18, E11.2, N08.3 | ICD-10 (WHO) |
-| BTM — danh mục mở rộng (phân tích độ nhạy) | Suy thận không xác định; bệnh thận do tăng huyết áp; protein niệu | N19, I12, I13, R80 | ICD-10 (WHO) |
+| BTM — danh mục mở rộng (phân tích độ nhạy) | Suy thận không xác định; bệnh thận do tăng huyết áp; bệnh tim và thận do tăng huyết áp; protein niệu đơn độc | N19, I12, I13, R80 | ICD-10 (WHO) |
 | Thuốc | Metformin | A10BA02 | ATC (WHO) |
 | Thuốc | Sulfonylurea | A10BB | ATC (WHO) |
 | Thuốc | Ức chế DPP-4 | A10BH | ATC (WHO) |
@@ -1138,10 +1140,11 @@ Người thu thập: ……………………………   Ngày thu thập: …�
 | Thuốc | Thiazolidinedion | A10BG | ATC (WHO) |
 | Thuốc | Ức chế alpha-glucosidase | A10BF | ATC (WHO) |
 | Thuốc | Insulin | A10A | ATC (WHO) |
+| Thuốc | Phối hợp thuốc hạ glucose uống (đánh dấu mọi nhóm thành phần) | A10BD | ATC (WHO) |
 | Thuốc | ACEi đơn chất / phối hợp | C09A / C09B | ATC (WHO) |
 | Thuốc | ARB đơn chất / phối hợp | C09C / C09D | ATC (WHO) |
 
-Mã ICD-10 theo bảng WHO mà eHospital đang dùng; mã thuốc theo hệ phân loại ATC của WHO.
+Mã ICD-10 theo bảng WHO mà eHospital đang dùng; mã thuốc theo hệ phân loại ATC của WHO; viên phối hợp (A10BD, C09B, C09D) được tính cho mọi nhóm thành phần.
 
 ---
 
@@ -1168,7 +1171,7 @@ Tiến độ thực hiện theo các mốc ở mục 2.6.2, từ chốt đề c�
 | 3 | Trích thử phiếu (chủ nhiệm và người trích lại) | 10 hồ sơ tập (tối đa 20) | — | Tự túc |
 | 4 | Trích lại mẫu kiểm chứng (người thứ hai) | 10% cỡ mẫu và 10 hồ sơ bị loại sàng lọc lại | — | Tự túc |
 | 5 | Xử lý, phân tích số liệu và lưu trữ tệp giả danh | Theo kế hoạch phân tích thống kê | — | Tự túc |
-| 6 | Hồ sơ Hội đồng Khoa học, Đạo đức và công bố (Tạp chí Y Dược Thực hành 175) | 1 bộ hồ sơ, 1 bài báo | — | Tự túc |
+| 6 | Hồ sơ Hội đồng Khoa học, Hội đồng Y đức và công bố (Tạp chí Y Dược Thực hành 175) | 1 bộ hồ sơ, 1 bài báo | — | Tự túc |
 
 ## Kế hoạch quản lý dữ liệu
 
@@ -1176,7 +1179,7 @@ Tiến độ thực hiện theo các mốc ở mục 2.6.2, từ chốt đề c�
 - Khử định danh: Trong giai đoạn nghiên cứu, dữ liệu ở dạng giả danh; phiếu chỉ mang mã nghiên cứu, không ghi trường định danh nào của người bệnh; bảng nối mã nghiên cứu với mã người bệnh lưu riêng trong tệp mã hoá, chỉ chủ nhiệm giữ, huỷ sau khi khoá dữ liệu.
 - Phân quyền truy cập: tình trạng sức khoẻ thuộc danh mục dữ liệu cá nhân nhạy cảm theo nghị định hướng dẫn Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, nên quyền truy cập được giới hạn theo vai: người quản lý dữ liệu (khác chủ nhiệm) giữ cơ sở dữ liệu nhập liệu, cơ sở dữ liệu trích lại và cơ sở dữ liệu đã khoá; người trích lại không xem bản trích chính; chủ nhiệm không xem bản trích lại trước khi tính xong đồng thuận và không có quyền sửa dữ liệu sau khi khoá; nhà phương pháp/thống kê chỉ nhận cơ sở dữ liệu đã khoá.
 - Làm sạch số liệu: trước khi khoá dữ liệu, kiểm tra giá trị ngoài phạm vi hợp lệ, mâu thuẫn logic giữa các trường (ví dụ ngày xét nghiệm nằm ngoài cửa sổ 01/01/2026–31/12/2026) và trùng mã người bệnh; mọi giá trị nghi vấn được đối chiếu lại với hồ sơ trên eHospital và ghi vào nhật ký truy vấn.
-- Khả năng tiếp cận tài liệu: đề cương, kế hoạch phân tích thống kê đã khoá và mã phân tích được lưu trong hồ sơ đề tài; bộ dữ liệu giả danh không được chia sẻ nguyên trạng; chỉ chia sẻ khi có yêu cầu hợp lý gửi chủ nhiệm đề tài và được Hội đồng Đạo đức cho phép, sau khi khử định danh thêm: chuyển mọi ngày tuyệt đối thành số ngày tương đối so với một mốc chung và gộp các nhóm tuổi cao có dưới 5 người.
+- Khả năng tiếp cận tài liệu: đề cương, kế hoạch phân tích thống kê đã khoá và mã phân tích được lưu trong hồ sơ đề tài; bộ dữ liệu giả danh không được chia sẻ nguyên trạng; chỉ chia sẻ khi có yêu cầu hợp lý gửi chủ nhiệm đề tài và được Hội đồng Y đức cho phép, sau khi khử định danh thêm: chuyển mọi ngày tuyệt đối thành số ngày tương đối so với một mốc chung và gộp các nhóm tuổi cao có dưới 5 người.
 
 ## Đăng ký nghiên cứu và phổ biến kết quả
 
@@ -1189,8 +1192,8 @@ Tiến độ thực hiện theo các mốc ở mục 2.6.2, từ chốt đề c�
 | Mục | Nội dung |
 |---|---|
 | Tên đề tài | Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026 |
-| Chủ nhiệm đề tài | ……… |
+| Chủ nhiệm đề tài | BS.CKI Nguyễn Hà Luân – Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175 |
 | Đơn vị thực hiện | Khoa Khám bệnh, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh |
 | Thiết kế | Nghiên cứu cắt ngang mô tả có phân tích |
-| Thời gian thực hiện | Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026; thực hiện dự kiến 11/2026–09/2027; trích hồ sơ dự kiến 16/02–02/04/2027, sau khi Hội đồng Đạo đức phê duyệt (chi tiết ở mục 2.2 và 2.6.2) |
+| Thời gian thực hiện | Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026; thực hiện dự kiến 11/2026–09/2027; trích hồ sơ dự kiến 16/02–02/04/2027, sau khi Hội đồng Y đức phê duyệt (chi tiết ở mục 2.2 và 2.6.2) |
 | Kinh phí | Tự túc, không đề nghị cấp kinh phí |

@@ -1,0 +1,33 @@
+{
+ "study": "btm-dtd2-ngoai-tru-BVQY175",
+ "ngay": "2026-12-02",
+ "nguon": "Gói quyết định GOI-QUYET-DINH_20261202 (việc A, B, C; gói 8 thành phần theo NTD-00) — bác sĩ chọn qua hộp hỏi đáp trong phiên Claude ngày 02/12/2026",
+ "quyet_dinh": [
+  {
+   "ma": "A (TQ-01)",
+   "cau_hoi": "Đề cương BTM gọi hội đồng đạo đức bằng tên nào?",
+   "lua_chon_nguyen_van": "Hội đồng Y đức BVQY175 (Recommended)",
+   "ap_dung": "Lựa chọn (a): «Hội đồng Y đức Bệnh viện Quân y 175» (lần đầu ghi đủ, sau đó «Hội đồng Y đức») — khớp administrative.irb_name; đổi ở các trường gate_params.G0/G1/G2, ho_so_don_vi, pilot của study_meta.json, đề cương (.md/.docx) và bảng chữ viết tắt; sổ đọc K21 đọc lại các đơn vị đổi"
+  },
+  {
+   "ma": "B (TQ-04)",
+   "cau_hoi": "Duyệt sửa bảng biến G3: cận dưới ngay_trich ≥ T0 và đồng bộ G3 §8 với Phụ lục E đề cương?",
+   "lua_chon_nguyen_van": "Duyệt cả hai (Recommended)",
+   "ap_dung": "Lựa chọn (a): ngay_trich cận dưới 14/12/2026 + «không sớm hơn T0» ở _bo-bien-rieng.csv (text_validation_min 2026-12-14), G3_BO_BIEN_SO (.md/.docx) và Phụ lục D đề cương; G3 §8 đồng bộ tên nhóm mã I13, R80 (ICD-10 WHO) và dòng ATC A10BD như Phụ lục E"
+  },
+  {
+   "ma": "C (TQ-02)",
+   "cau_hoi": "Áp sửa nháp 11 cho SAP BTM (bản nháp, chưa ký) ngay bây giờ?",
+   "lua_chon_nguyen_van": "Duyệt cả hai (Recommended)",
+   "ap_dung": "Lựa chọn (a): SAP §1 «không tính các hồ sơ tập trích (10 hồ sơ; tối đa 20 nếu trích thử vòng hai)» và §11 Hình 1 đặt ô «chỉ E14» trước khung mẫu E11 như Hình 3.1 đề cương; sinh lại .docx; G6_DAC_TA_SAP.json sha256_sap = f6e20373e136609558f6d654dfb612f6328bb01b14e9ebb8ef2d840a44cf1694"
+  }
+ ],
+ "hang_doi_he_qua": [
+  "Hợp đồng SAP (G4_SAP_CONTRACT) báo «SAP đã đổi» ⇒ chay_sap_g6 kiem / nhat_quan_xuyen_cong báo hop_dong_sap lệch cứng — trạng thái trung thực đã nêu ở hệ quả (a) của C; hop_dong_sap.py ghi từ chối lập lại vì BTM chưa có sổ cái phê duyệt (fail-closed). Lập lại bằng `hop_dong_sap.py ghi --study btm-dtd2-ngoai-tru-BVQY175` khi sổ cái có bản ghi đầu tiên, trước khi ký G4",
+  "Đặc tả G6 phải duyệt lại sau C (băm SAP đổi)"
+ ],
+ "chua_lam_viec_ky": [
+  "Ký G4 (SAP) — thống kê viên/PI tự chạy approve_gate.py sau khi hợp đồng SAP lập lại",
+  "Duyệt đặc tả G6 sau khi băm SAP đổi"
+ ]
+}

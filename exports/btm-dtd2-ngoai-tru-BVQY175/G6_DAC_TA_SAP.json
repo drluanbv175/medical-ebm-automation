@@ -1,6 +1,6 @@
 {
  "nguon_sap": "G4_A5_SAP_FINAL_btm-dtd2-ngoai-tru-BVQY175.md",
- "sha256_sap": "27b61993d4f657fe65aa9013526db5b002a4ee481ce6db47898b2f9f6c0e4512",
+ "sha256_sap": "f6e20373e136609558f6d654dfb612f6328bb01b14e9ebb8ef2d840a44cf1694",
  "trang_thai_de_xuat": "Soạn lại 22/11/2026 theo SAP hiện hành (sửa nháp 9, hội đồng nghiên cứu 22/11/2026): đủ mọi phân tích của SAP — chính, phụ (Phụ 1–3, chuỗi chăm sóc thận, điều trị theo tình trạng ghi nhận mã, MT3), nhóm con §7, độ nhạy ĐN1–ĐN11, mô tả (Bảng 1, sơ đồ chọn, so sánh người bị loại, dữ liệu thiếu, mã KDD, độ tin cậy giữa hai người trích); không còn mục chờ làm tay — các mục trước đây «chua_tu_dong» chạy bằng tools/phan_tich_sap_bo_sung.py (tham_so.loai_bo_sung). MT3 áp quy tắc giảm tham số theo EPV (SAP §5) bằng tham_so.quy_tac_epv. Chưa duyệt: thống kê viên/PI ghi bằng `chay_sap_g6.py duyet`.",
  "phu_thuoc_sua_doi_sap": "Đi cùng tệp sửa đổi btm-dtd2-ngoai-tru-BVQY175_g6_sap_bo_sung.json (hội đồng vai G6/G4): biến phái sinh nhom_doi_tuong_2, phong_kham_2 (quy tắc EPV), dung_raasi_nd, dung_sglt2i_nd (ĐN7); trường phần A sl_tuoi, sl_gioi, sl_nhom_doi_tuong (so sánh người bị loại vì chỉ có 1 lượt khám); tệp đầu vào so_khung_mau.csv (KTC có hiệu chỉnh quần thể hữu hạn) và trich_lai/ (Bảng S1); SAP §5/§9 ĐN9 bỏ điều kiện đồ thị phần dư, chia tứ phân vị. Sau khi áp, cập nhật sha256_sap theo SAP mới.",
  "phan_tich": [
