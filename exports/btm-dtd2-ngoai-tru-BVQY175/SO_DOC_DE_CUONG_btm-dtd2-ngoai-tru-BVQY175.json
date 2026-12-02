@@ -1619,11 +1619,11 @@
    "loai": "cau"
   },
   "cau:1.4:8": {
-   "bam": "8a8f01f3d640e125",
+   "bam": "cd379bded765fd9a",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "TN-KQ-10 C046: [55] ghi UACR hằng năm 34% → 49% (tăng tương đối 44%); câu nay nêu đủ số tuyệt đối và chữ «tương đối».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
    "loai": "cau"
   },
   "cau:1.4:9": {
@@ -3275,11 +3275,11 @@
    "loai": "cau"
   },
   "cau:2.6.5:44": {
-   "bam": "92c3239afd3fac28",
+   "bam": "c61e89bfac0a5609",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 389–476 (2.6.5): phương pháp phân tích khớp SAP v1.0 đã khoá (Phụ lục A): hồi quy Poisson sai số chuẩn vững cho PR [18], gán đa trị 20 bộ [57][61], ĐN1–ĐN9; phần mềm có phiên bản",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "TN-KQ-10 C131: bỏ [48] (kết quả của [48] theo chiều cần EPV cao hơn); căn cứ còn lại [59]: bằng chứng ủng hộ ngưỡng EPV = 10 còn yếu — đúng Conclusions của [59]. Viết lại 02/12 để không mang cụm «cỡ mẫu tối thiểu» (bộ dò co_mau_tinh_lai đọc cụm đó như lần khai N của đề tài).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:44:00",
    "loai": "cau"
   },
   "cau:2.6.5:45": {
@@ -5483,11 +5483,11 @@
    "loai": "cau"
   },
   "cau:3.6.1:25": {
-   "bam": "86a247aaa56ab9bc",
+   "bam": "0cd79d47baae20da",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 717–796 (3.6–3.7): số liệu bàn luận khớp Chương 1 và nguồn; 39/39 đồng thuận ⇒ cận dưới KTC 95% Wilson ≈ 91% đúng; hạn chế và phạm vi suy rộng nhất quán thiết kế hồi cứu một cơ sở",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "TN-KQ-10 C154: [38] có hai can thiệp nối tiếp (bảng theo dõi + đặt sẵn chỉ định; nhắc hằng ngày) — câu nay nêu đủ cả hai, số 69% → 82% sau 6 tháng đúng.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
    "loai": "cau"
   },
   "cau:3.6.1:26": {
@@ -5811,11 +5811,11 @@
    "loai": "cau"
   },
   "cau:3.6.3:10": {
-   "bam": "6031b83476860df1",
+   "bam": "0371d24e0c35db7f",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 717–796 (3.6–3.7): số liệu bàn luận khớp Chương 1 và nguồn; 39/39 đồng thuận ⇒ cận dưới KTC 95% Wilson ≈ 91% đúng; hạn chế và phạm vi suy rộng nhất quán thiết kế hồi cứu một cơ sở",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "TN-KQ-10 C184: [38] viết «the likely cause» — câu nay giữ mức rào đón «nguyên nhân nhiều khả năng».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
    "loai": "cau"
   },
   "cau:3.6.3:11": {
@@ -19073,6 +19073,51 @@
    "can_cu": "Đọc lại trọn câu 02/12/2026: nội dung không đổi, chỉ dời thứ tự một vị trí do thêm dòng kiểm tra chéo ngay trước; phạm vi phân tích và điều kiện Hội đồng Y đức chấp thuận vẫn đúng.",
    "vai": "agent — đọc đối chiếu",
    "thoi_diem": "2026-12-02T22:33:46",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:8",
+   "bam": "cd379bded765fd9a",
+   "ket_qua": "dat",
+   "can_cu": "TN-KQ-10 C046: [55] ghi UACR hằng năm 34% → 49% (tăng tương đối 44%); câu nay nêu đủ số tuyệt đối và chữ «tương đối».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.5:44",
+   "bam": "a692e3ed2343bd58",
+   "ket_qua": "dat",
+   "can_cu": "TN-KQ-10 C131: bỏ [48] (kết quả của [48] theo chiều cần EPV cao hơn); căn cứ còn lại [59]: bằng chứng cho EPV = 10 làm tiêu chuẩn tối thiểu là yếu — đúng Conclusion của [59].",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.1:25",
+   "bam": "0cd79d47baae20da",
+   "ket_qua": "dat",
+   "can_cu": "TN-KQ-10 C154: [38] có hai can thiệp nối tiếp (bảng theo dõi + đặt sẵn chỉ định; nhắc hằng ngày) — câu nay nêu đủ cả hai, số 69% → 82% sau 6 tháng đúng.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.3:10",
+   "bam": "0371d24e0c35db7f",
+   "ket_qua": "dat",
+   "can_cu": "TN-KQ-10 C184: [38] viết «the likely cause» — câu nay giữ mức rào đón «nguyên nhân nhiều khả năng».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:42:33",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.5:44",
+   "bam": "c61e89bfac0a5609",
+   "ket_qua": "dat",
+   "can_cu": "TN-KQ-10 C131: bỏ [48] (kết quả của [48] theo chiều cần EPV cao hơn); căn cứ còn lại [59]: bằng chứng ủng hộ ngưỡng EPV = 10 còn yếu — đúng Conclusions của [59]. Viết lại 02/12 để không mang cụm «cỡ mẫu tối thiểu» (bộ dò co_mau_tinh_lai đọc cụm đó như lần khai N của đề tài).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
+   "thoi_diem": "2026-12-02T23:44:00",
    "loai": "cau"
   }
  ]
