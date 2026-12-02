@@ -13,7 +13,7 @@ path,sha256,size_bytes
 .claude/agents/dien-giai-can-lam-sang.md,b99a2abb292e2f52a7cb05449b035991dea5491f887ff0d83231d60481f187f8,23402
 .claude/agents/dien-giai-ket-qua.md,de4644d2baf92a3b4b11c2e29065007bc540a2f3cbf82c5d4780c0b76476a960,29028
 .claude/agents/dieu-phoi-g0.md,9d91a83ad8bba09a312a0108ebe73ce8be23116b8520793b2dda99e1a2e090b5,29848
-.claude/agents/dieu-phoi-g1.md,8538c05c7bb75a4a4a1d71429d7f17fcb96de52ff87160399254d7d212a587f5,35617
+.claude/agents/dieu-phoi-g1.md,b0c1b361b770c77df48c679ebcb7ecde0d1a488fa41beb1a729531fe799ef45f,35943
 .claude/agents/dieu-phoi-g10.md,299c0e875ef23f8e8ffe22e518664affd6df0ba5021e83108637a5937152bff5,40425
 .claude/agents/dieu-phoi-g2.md,59086eefbc46a3f25e72e9e16a4a3c28f7479fd177b864e2979f7771856be5e0,31284
 .claude/agents/dieu-phoi-g3.md,04bf0ada36e08d2be885a42e6b5d11ace786c938ecc498fd84f3095b10052045,28474
@@ -55,11 +55,11 @@ path,sha256,size_bytes
 .claude/agents/tham-dinh-phe-binh.md,8b05da701aba104786cac99bad192cde94aba511d00b414ee1a912c636b370e2,23698
 .claude/agents/thang-diem-nguy-co.md,23bbcdc1eb998ea5ed26b6b3b3966e45acba048abba45dc28ab30bc7aa7d644c,28256
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
-.claude/agents/thiet-ke-nghien-cuu.md,a6b3a9395eb9dfb5481794b6c5285e3c90b5c92df5070a8fe78de05ed5d07e31,82844
+.claude/agents/thiet-ke-nghien-cuu.md,7c61d9e739d1a8a640789585e7d5e195afaf3626948237c4e84891af88357e2d,83262
 .claude/agents/thu-thu-tai-lieu.md,fddb9446040f297d648972fed2a70fbc4d931f25fe051bde2f446b7b77180c60,34041
 .claude/agents/tong-quan-y-van.md,ad90b38553186c9e0ca12b7f3f2a7413f73876a59c866f5763f982247b25060c,35543
 .claude/agents/tra-cuu-chung-cu.md,9896da9cf5ce16b84b3ef180907eaf072bee8e78e2870f1f71c2d2a20814e963,26864
 .claude/agents/tram-cam-lo-au.md,8cef8285457f8273989e495fdc2ae226dd6e81346d7a02145063c13c267cab0a,24556
 .claude/agents/trich-xuat-y-van.md,1f0f23cad93852bda95b41af60edcdc809bc32709b51c21080af51ab103acadb,20703
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
-.claude/agents/viet-ban-thao.md,b8ce2691eaadef308ff3f75719406afed66831834a6386ffbd7056bb9ab7c6f1,81612
+.claude/agents/viet-ban-thao.md,8264648b3d434a57479e50fcc2305fcf8fa4473732f7fc177c0b6a745c15f5be,83827
