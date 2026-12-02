@@ -388,7 +388,8 @@ class NguCanh:
     def k17(self) -> Any:
         import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
 
-        return self._luu("k17", lambda: KCM.doi_chieu(self.md or "", self.thiet_ke_tho))
+        return self._luu("k17", lambda: KCM.doi_chieu(self.md or "", self.thiet_ke_tho,
+                                                      bien_the=KCM.bien_the_tu_meta(self.meta)))
 
     def nq(self) -> Any:
         import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415

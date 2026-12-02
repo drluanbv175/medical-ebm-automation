@@ -40,6 +40,7 @@ import run_g4_auto as G4A  # noqa: E402
 import run_g6_auto as G6A  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
 from tests.g5_test_helpers import (  # noqa: E402
     bat_mo_hinh_chinh_g6,
     configure_test_signing_key,
@@ -190,6 +191,7 @@ def _de_tai_tay(tmp_path: Path, scripts: dict, sap_them: str = "", cp: dict | No
         "# SAP\n\n### §2 Kết cục\nKết cục chính: `diem` (thang 5 mức).\n\n"
         "### §4 Phân tích chính\nHồi quy tuyến tính (lm).\n\n### §7 Nhóm con\nKhông có phân tích nhóm con.\n\n"
         "### §10 Phần mềm\nR 4.4.1. Seed: set.seed(2026)\n\n### §12 Ngưỡng\nAlpha: 0.05 hai phía.\n" + sap_them))
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     _ghi(d / "G6_A7_ANALYSIS_SCRIPTS_TAY.md", "**Phân tích chính:** Hồi quy tuyến tính\n")
     _ghi(d / "G6_checkpoint.json", json.dumps(cp or {"variables_detected": {"outcome": "diem"}}))
     for ten, nd in scripts.items():
@@ -294,6 +296,7 @@ def test_g6_04_auto09_cox_trong_khi_sap_khoa_poisson_thi_block(tmp_path, g4_khoa
     d.joinpath("G4_A5_SAP_FINAL_TAY.md").write_text(
         d.joinpath("G4_A5_SAP_FINAL_TAY.md").read_text(encoding="utf-8").replace(
             "### §4 Phân tích chính\nHồi quy tuyến tính (lm).\n", sap_poisson), encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     c = _ck(G6Q.evaluate_study("TAY", d, write=False), "G6-AUTO-09")
     assert c["pass"] is False and "cox" in c["detail"], c
 
@@ -308,6 +311,7 @@ def test_g6_04_sap_khong_neu_ho_mo_hinh_thi_draft(tmp_path, g4_khoa_gia):
     p = d / "G4_A5_SAP_FINAL_TAY.md"
     p.write_text(p.read_text(encoding="utf-8").replace("Hồi quy tuyến tính (lm).", "Theo đề cương."), encoding="utf-8",
                  newline="\n")
+    _SC4.ghi(d)  # SAP sửa = bản ký lại G4 (dấu vết trùng băm bản mới)
     bao = G6Q.evaluate_study("TAY", d, write=False)
     assert _ck(bao, "G6-AUTO-09")["pass"] is None and bao["status"] == "DRAFT_NEEDS_HUMAN_PARAMETERS"
 
@@ -325,6 +329,7 @@ def test_g6_05_khong_doc_duoc_alpha_khuyen_ky_lai_khong_sua_tay(tmp_path, g4_kho
     p = d / "G4_A5_SAP_FINAL_TAY.md"
     p.write_text(p.read_text(encoding="utf-8").replace("Alpha: 0.05 hai phía.", "Ngưỡng: như đề cương."),
                  encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP sửa = bản ký lại G4 (dấu vết trùng băm bản mới)
     c = _ck(G6Q.evaluate_study("TAY", d, write=False), "G6-AUTO-03")
     assert c["pass"] is None and "SAP AMENDMENT" in c["detail"] and "approve_gate" in c["detail"]
 
@@ -381,6 +386,7 @@ def test_g6_08_ket_cuc_chinh_rut_tu_ngoac_va_phai_trung_bien_script(tmp_path, g4
     p.write_text(p.read_text(encoding="utf-8").replace("Kết cục chính: `diem` (thang 5 mức).",
                                                        "Kết cục chính: mức hài lòng chung."), encoding="utf-8",
                  newline="\n")
+    _SC4.ghi(d2)  # SAP sửa = bản ký lại G4 (dấu vết trùng băm bản mới)
     bao = G6Q.evaluate_study("TAY", d2, write=False)
     assert _ck(bao, "G6-AUTO-04")["pass"] is None and bao["status"] == "DRAFT_NEEDS_HUMAN_PARAMETERS"
 

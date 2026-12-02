@@ -997,7 +997,7 @@ def evaluate_g0_quality(
         p = Path(path)
         if p.exists():
             manifest[key] = {
-                "path": str(p),
+                "path": CS.duong_dan_bao_cao(p),  # tương đối theo gốc repo — không ghi /Users/… của máy sinh
                 "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
             }
 
@@ -1114,7 +1114,7 @@ def write_quality_report(study: str, out_dir: Path,
         ])
         for key, item in manifest.items():
             lines.append(
-                f"| {key} | {str(item['path']).replace('|', '/')} | `{item['sha256']}` |"
+                f"| {key} | {CS.duong_dan_bao_cao(item['path']).replace('|', '/')} | `{item['sha256']}` |"
             )
 
     lines.extend([

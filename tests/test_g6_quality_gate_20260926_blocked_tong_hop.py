@@ -26,6 +26,8 @@ if str(TOOLS_DIR) not in sys.path:
 
 import g6_quality_gate as G6Q  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 _STUDY = "ZZSYN-G6-QG-20260926"
 
 
@@ -43,6 +45,7 @@ def _dung(d: Path, *, seed_sap: int | None = 2026, seed_script: int | None = 202
             sap += f"Hạt giống ngẫu nhiên: set.seed({seed_sap})\n"
         sap += "\n### §11 Khác\nnội dung\n"
         (d / f"G4_A5_SAP_FINAL_{_STUDY}.md").write_text(sap, encoding="utf-8", newline="\n")
+        _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     (d / "G6_checkpoint.json").write_text(json.dumps({"g4_was_locked": True}),
                                           encoding="utf-8", newline="\n")
     return d

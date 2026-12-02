@@ -29,6 +29,11 @@ HÀM CÔNG KHAI (chỉ thư viện chuẩn; import lười bộ chấm nên khô
     «**<nhãn> (`<tên tệp>`):** `<64 hex>`». `trich_bam_a9(text)` trả {"ban_thao", "bao_cao_phan_bien"} (None nếu vắng);
     `bam_van_ban_tep(p)` = SHA-256 của NỘI DUNG CHỮ (đọc UTF-8, xuống dòng chuẩn hoá) — ĐÚNG cách run_g8_auto băm bản
     thảo. G8 sinh, G9/G10 so lại: bản thảo hay báo cáo phản biện đổi sau khi ký G8 ⇒ cổng sau không READY.
+  • duong_dan_bao_cao(p, goc=None) → str: đường dẫn GHI VÀO BÁO CÁO đã commit (bảng «Artifact | Đường dẫn | SHA-256»
+    của G0/G1/G3/G7) — tương đối theo gốc repo, dấu «/» (`.as_posix()`); ngoài gốc repo thì cắt từ đoạn `exports/`
+    cuối cùng, không có thì chỉ tên tệp. Không bao giờ là đường dẫn tuyệt đối (02/12/2026: báo cáo từng ghi
+    `/Users/<tên>/…` của máy sinh, đổi theo nơi checkout/worktree — không tái lập, lộ đường dẫn cục bộ, trái CLAUDE.md
+    §0.9 «không đường dẫn cứng một máy»).
 
 KHÔNG làm thay người: chỉ ĐO; không ghi checkpoint/sổ cái, không tự xác nhận, không chọn giá trị.
 Cần bác sĩ kiểm chứng.
@@ -45,7 +50,7 @@ import re
 import sys
 import unicodedata
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Dict, Mapping, Optional, Tuple
 
 KHONG_DO_DUOC = "KHONG_DO_DUOC"
@@ -62,6 +67,34 @@ NGUON_LOI = "loi"
 # GUARDRAIL_FAIL dù G1 chấm riêng là PASS_G1_CONFIRMED).
 _DEM: Dict[Tuple[str, str, str, Tuple], Dict[str, Any]] = {}
 _DANG_CHAM: set = set()
+#: gốc repo (tools/..) — mốc của đường dẫn tương đối trong báo cáo
+GOC_REPO = Path(__file__).resolve().parents[1]
+
+
+def duong_dan_bao_cao(p: Any, goc: Optional[Path] = None) -> str:
+    """Đường dẫn để GHI VÀO BÁO CÁO: tương đối theo gốc repo (`goc`, mặc định GOC_REPO), dấu «/».
+
+    Ngoài gốc repo (thư mục tạm của test, worktree khác) ⇒ cắt từ đoạn `exports/` cuối cùng; không có ⇒ tên tệp. Không
+    bao giờ trả đường dẫn tuyệt đối — báo cáo commit vào git phải giống nhau ở mọi máy, mọi nơi checkout (Mac lẫn
+    Windows)."""
+    chuoi = str(p)
+    duong = Path(chuoi)
+    # Đọc theo cú pháp Windows (nhận cả «/» lẫn «\\»): báo cáo cũ có thể sinh ở MÁY KHÁC — «/Users/…» đọc trên Windows
+    # KHÔNG là is_absolute() (thiếu ổ đĩa), «C:\\…» đọc trên Mac là MỘT tên tệp tương đối (CI windows 02/12/2026).
+    win = PureWindowsPath(chuoi)
+    if not (duong.is_absolute() or PurePosixPath(chuoi).is_absolute() or win.anchor):
+        return win.as_posix()  # đã tương đối (báo cáo đời mới đọc lại để in) — giữ nguyên, chỉ đổi dấu
+    if duong.is_absolute():  # tuyệt đối theo máy ĐANG chạy ⇒ thử tương đối theo gốc repo
+        moc = Path(goc) if goc else GOC_REPO
+        try:
+            return duong.resolve().relative_to(moc.resolve()).as_posix()
+        except (ValueError, OSError):
+            pass
+    phan = win.parts
+    if "exports" in phan:
+        i = len(phan) - 1 - phan[::-1].index("exports")
+        return "/".join(phan[i:])
+    return win.name
 
 
 def _doc_json(p: Path) -> Dict[str, Any]:

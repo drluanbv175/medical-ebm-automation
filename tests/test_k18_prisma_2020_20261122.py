@@ -26,6 +26,8 @@ import run_g7_auto as G7  # noqa: E402
 import sinh_chuan_bao_cao_items as SINH  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 TK = "systematic_review"
 
 #: bản thảo tổng quan TỔNG HỢP đạt đủ 42 dòng PRISMA 2020 — test thay từng đoạn để đo một mục
@@ -274,6 +276,7 @@ def _de_tai(tmp_path, g1=None, g7=None):
     (tmp_path / "study_meta.json").write_text(json.dumps({"gate_params": gp}, ensure_ascii=False), encoding="utf-8",
                                               newline="\n")
     (tmp_path / "G4_A5_SAP_FINAL_X.md").write_text(_SAP_TQ, encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     return tmp_path
 
 

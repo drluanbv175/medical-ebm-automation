@@ -32,6 +32,8 @@ import run_g10_assemble as G10  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 import skill_standards as S  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "ZZ-HE-THONG"
 
 
@@ -105,6 +107,7 @@ def _de_tai(tmp_path: Path, ma: str, sap: str) -> Path:
     (d / "G1_checkpoint.json").write_text(json.dumps({"design": {"internal_code": ma}}), encoding="utf-8",
                                           newline="\n")
     (d / f"G4_A5_SAP_FINAL_{STUDY}.md").write_text(sap, encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     return d
 
 

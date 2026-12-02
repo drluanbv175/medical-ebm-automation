@@ -26,15 +26,21 @@ Khoá và băm:
   • SAP ĐÃ KÝ trước khi có hợp đồng: hợp đồng suy từ chính văn bản đã ký, nguồn `suy_tu_ban_ky`, KHÔNG sửa SAP, không
     bắt ký lại — sổ cái phải có phê duyệt G4 trùng nội dung SAP hiện tại (01/12/2026: đo trên cây chính, SAP C1a đã sửa
     sau khi ký và BTM chưa ký G4 lần nào, nhưng cả hai từng mang hợp đồng «suy từ bản ký» lập ở worktree không có
-    sổ cái).
+    sổ cái). 02/12/2026: luật đó áp cả khi ĐỌC — `doc`/`kiem` soi lại nhãn nguồn của MỌI hợp đồng «suy từ bản ký»
+    (tệp lập trước luật, hoặc suy tại chỗ khi chưa có tệp): không có sổ cái chứng minh ⇒ lỗi «chưa đo được», không
+    bao giờ báo hợp lệ (đo 02/12: hợp đồng BTM lập 23/11 vẫn in «✓ hợp lệ» dù BTM không có sổ cái nào). Ngoại lệ duy
+    nhất: đề tài tổng hợp (study_kind = synthetic_test, không thuộc danh sách đề tài thật).
 
 Kiểm (`kiem`): đúng schema · băm hợp đồng khớp · SAP chưa đổi · hợp đồng = bộ đọc chạy lại trên SAP hiện tại · băm
-trong chứng chỉ khớp (nguồn `sinh_khi_dung`) hoặc SAP không có dòng băm (nguồn `suy_tu_ban_ky`). Bất kỳ lệch nào ⇒ lỗi;
-nơi tiêu thụ CHẶN.
+trong chứng chỉ khớp (nguồn `sinh_khi_dung`) hoặc SAP không có dòng băm (nguồn `suy_tu_ban_ky`) · nguồn
+`suy_tu_ban_ky` phải có sổ cái chứng minh SAP hiện tại đã ký G4 (`chung_minh_suy_tu_ban_ky`, áp trong `doc`). Bất kỳ
+lệch nào ⇒ lỗi; nơi tiêu thụ CHẶN.
 
 Dùng:
   python3 tools/hop_dong_sap.py ghi  --study <mã> [--suy-tu-ban-ky]   # lập/làm mới hợp đồng (+ băm vào chứng chỉ)
-  python3 tools/hop_dong_sap.py kiem --study <mã> [--json]            # mã 0 hợp lệ · 1 lệch/thiếu · 3 tham số sai
+  python3 tools/hop_dong_sap.py kiem --study <mã> [--json] [--goc-so-cai <cây chính>]
+                                                                    # mã 0 hợp lệ · 1 lệch/thiếu/chưa đo · 3 tham số sai
+  (ở worktree sổ cái không có cạnh SAP — thêm --goc-so-cai <gốc repo cây chính> để CHỈ ĐỌC sổ cái thật)
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -1279,12 +1285,40 @@ def loi_bam_van_ban(sap_text: str, study: str, out_dir: Optional[Path] = None) -
     return []
 
 
-def doc(out_dir: Path, study: str) -> Tuple[Optional[Dict[str, Any]], List[str]]:
+def chung_minh_suy_tu_ban_ky(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Optional[str]:
+    """None khi lời khai «SAP đã ký» của nguồn `suy_tu_ban_ky` CÓ chứng minh; ngược lại thông điệp lỗi (chưa đo được).
+
+    Chứng minh = sổ cái phê duyệt có bản ghi G4 cho ĐÚNG nội dung SAP hiện tại — cùng luật `ghi --suy-tu-ban-ky` dùng
+    (`_da_ky`: bản ghi xác minh được, hoặc dấu vết APPROVED trùng nội dung). Ngoại lệ duy nhất: đề tài tổng hợp
+    (study_kind = synthetic_test) KHÔNG thuộc danh sách đề tài thật. `goc_so_cai`: gốc repo cây chính khi SAP nằm ở
+    worktree — sổ cái chỉ được ĐỌC."""
+    out_dir = Path(out_dir)
+    try:
+        import gate_contract as GC  # noqa: PLC0415
+        that = GC.is_real_study_denylisted(study) or GC.is_real_study_denylisted(out_dir.name)
+    except ImportError:  # pragma: no cover - lưới an toàn: không biết ⇒ coi là đề tài thật (fail-closed)
+        that = True
+    if _la_de_tai_tong_hop(out_dir) and not that:
+        return None
+    if _da_ky(study, out_dir / ten_sap(study), goc_so_cai):
+        return None
+    so_cai_p = _so_cai(study, out_dir, goc_so_cai)
+    ly_do = (f"không có sổ cái phê duyệt {so_cai_p.name} của đề tài" if not so_cai_p.is_file()
+             else "sổ cái không có phê duyệt G4 trùng nội dung SAP hiện tại")
+    return (f"{ten_tep(study)} khai «suy từ bản ký» nhưng không chứng minh được SAP hiện tại đã ký G4 ({ly_do}) — "
+            "CHƯA ĐO ĐƯỢC tính hợp lệ nên không dùng; lập lại bằng `python3 tools/hop_dong_sap.py ghi --study "
+            f"{study}` khi sổ cái đã có bản ghi (ở worktree: thêm --goc-so-cai <gốc repo cây chính>, chỉ đọc)")
+
+
+def doc(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Tuple[Optional[Dict[str, Any]], List[str]]:
     """(hợp đồng, lỗi). Có tệp ⇒ đọc và kiểm. Không có tệp:
       • SAP mang dòng băm hợp đồng ⇒ lỗi «thiếu tệp hợp đồng»;
       • SAP KHÔNG mang dòng băm (SAP lập trước khi có hợp đồng — đã ký hoặc tệp thử) ⇒ hợp đồng suy từ chính văn bản
-        SAP (nguồn `suy_tu_ban_ky`, khoá `tep_vang`), không lỗi;
-      • không có SAP ⇒ (None, lỗi)."""
+        SAP (nguồn `suy_tu_ban_ky`, khoá `tep_vang`);
+      • không có SAP ⇒ (None, lỗi).
+    Mọi hợp đồng nguồn `suy_tu_ban_ky` (tệp hay suy tại chỗ) phải qua `chung_minh_suy_tu_ban_ky` — không chứng minh
+    được ⇒ lỗi «chưa đo được» (02/12/2026: xoá tệp hợp đồng cũng không thành đường vòng báo hợp lệ).
+    `goc_so_cai`: gốc repo cây chính khi đọc ở worktree (sổ cái chỉ được ĐỌC)."""
     out_dir = Path(out_dir)
     sap_p = out_dir / ten_sap(study)
     try:
@@ -1298,6 +1332,9 @@ def doc(out_dir: Path, study: str) -> Tuple[Optional[Dict[str, Any]], List[str]]
         except (OSError, ValueError, UnicodeDecodeError):
             return None, [f"{ten_tep(study)} hỏng (không đọc được JSON)"]
         loi = kiem(out_dir, study, hd, sap_text)
+        if isinstance(hd, dict) and not loi and hd.get("nguon") == NGUON_SUY:
+            cm = chung_minh_suy_tu_ban_ky(out_dir, study, goc_so_cai)
+            loi = [cm] if cm else []
         if isinstance(hd, dict) and not loi and hd.get("schema") in KHOA_THEO_SCHEMA:
             # v1/v2 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm (không lập lại/ký lại)
             hd = {**hd, "noi_dung": rut_noi_dung(sap_text, out_dir), "nang_cap_tu": hd.get("schema")}
@@ -1307,12 +1344,13 @@ def doc(out_dir: Path, study: str) -> Tuple[Optional[Dict[str, Any]], List[str]]
                       f"`python3 tools/hop_dong_sap.py ghi --study {study}`"]
     hd = lap(sap_text, study, out_dir, NGUON_SUY)
     hd["tep_vang"] = True
-    return hd, []
+    cm = chung_minh_suy_tu_ban_ky(out_dir, study, goc_so_cai)
+    return hd, ([cm] if cm else [])
 
 
-def doc_hop_le(out_dir: Path, study: str) -> Optional[Dict[str, Any]]:
+def doc_hop_le(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Optional[Dict[str, Any]]:
     """Hợp đồng nếu HỢP LỆ, ngược lại None (nơi tiêu thụ báo lỗi qua `doc`)."""
-    hd, loi = doc(out_dir, study)
+    hd, loi = doc(out_dir, study, goc_so_cai)
     return hd if hd is not None and not loi else None
 
 
@@ -1559,12 +1597,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     k = sub.add_parser("kiem", help="kiểm hợp đồng ↔ SAP hiện tại")
     k.add_argument("--study", required=True)
     k.add_argument("--json", action="store_true")
+    k.add_argument("--goc-so-cai", type=Path, default=None,
+                   help="gốc repo chứa sổ cái thật (cây chính) khi chạy ở worktree — chỉ đọc sổ cái")
     a = ap.parse_args(argv)
     if a.lenh == "ghi":
         ma, tb = ghi(a.study, suy_tu_ban_ky=a.suy_tu_ban_ky, goc_so_cai=a.goc_so_cai)
         print(("✓ " if ma == 0 else "⛔ ") + tb)
         return ma
-    hd, loi = doc(BASE / "exports" / a.study, a.study)
+    hd, loi = doc(BASE / "exports" / a.study, a.study, a.goc_so_cai)
     if a.json:
         print(json.dumps({"hop_le": hd is not None and not loi, "loi": loi,
                           "nguon": (hd or {}).get("nguon"), "tep_vang": bool((hd or {}).get("tep_vang")),

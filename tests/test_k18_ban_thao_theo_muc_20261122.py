@@ -23,6 +23,8 @@ import kiem_chuan_de_cuong_theo_muc as K  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 CO_SO = {
     "tom_tat": ("## TÓM TẮT\n\n**Mục tiêu:** Mô tả tỷ lệ kiểm soát huyết áp và phân tích yếu tố liên quan.\n\n"
                 "**Phương pháp:** Nghiên cứu cắt ngang trên 400 người tăng huyết áp tại Bệnh viện A năm 2026.\n\n"
@@ -299,12 +301,14 @@ def test_g7_sap_tom_tat_lay_bien_mo_hinh_bien_lien_tuc_ton_hai(tmp_path):
            "- **Giả định:** Kiểm dạng tuyến tính của tuổi\n\n### §13 GIỮA KỲ\n\n- **Có phân tích giữa kỳ:** Không\n\n"
            "### §15 TỔN HẠI\n\n- **Định nghĩa tổn hại (harms):** Biến cố bất lợi\n- **Cách đánh giá:** Hỏi chủ động\n")
     (tmp_path / "G4_A5_SAP_FINAL_X.md").write_text(sap, encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     ra = G7._sap_tom_tat(tmp_path, "X")
     assert ra["bien_da_bien"] == "tuoi (Tuổi), lý do: gây nhiễu" and ra["bien_lien_tuc"].startswith("trung bình")
     assert ra["gia_dinh_mo_hinh"] == "Kiểm dạng tuyến tính của tuổi" and ra["giua_ky"] == "Không"
     assert ra["ton_hai"] == "Biến cố bất lợi" and ra["danh_gia_ton_hai"] == "Hỏi chủ động"
     (tmp_path / "G4_A5_SAP_FINAL_X.md").write_text(sap.replace("`tuoi` (Tuổi) *(từ ma trận)*, lý do: gây nhiễu",
                                                                "Không áp dụng — mô tả"), encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     assert "bien_da_bien" not in G7._sap_tom_tat(tmp_path, "X")
 
 

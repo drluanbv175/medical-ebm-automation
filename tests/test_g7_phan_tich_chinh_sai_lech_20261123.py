@@ -26,6 +26,8 @@ if str(ROOT / "tools") not in sys.path:
 import run_g7_auto as G7  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "X"
 SHA = "cd" * 32
 
@@ -281,7 +283,9 @@ def test_phan_tich_chinh_cac_nhanh_va_rao_lech():
 
 
 def _sap(d: Path, than: str) -> Path:
-    return _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", f"# SAP\n\n## PHẦN 3\n\n{than}\n## PHẦN 4\n")
+    p = _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", f"# SAP\n\n## PHẦN 3\n\n{than}\n## PHẦN 4\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
+    return p
 
 
 def test_sap_tom_tat_doc_phuong_phap_chinh_va_mo_hinh_gop(tmp_path):

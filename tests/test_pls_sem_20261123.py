@@ -25,6 +25,8 @@ import quet_dien_sai_kieu as QDSK  # noqa: E402
 import run_g3_auto as G3A  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 KHOI = {
     "cau_truc": [
         {"ma": "GT", "ten": "Giao tiếp bác sĩ – người bệnh", "muc": ["gt_1", "gt_2", "gt_3"], "mode": "A"},
@@ -98,6 +100,7 @@ def test_hop_dong_v3_mang_khoi_pls_va_v2_van_hop_le(tmp_path):
     hong = HD.rut_noi_dung(_sap(k))["pls_sem"]
     assert hong["mo_hinh"] is None and any("chu trình" in x for x in hong["loi"])
     (tmp_path / HD.ten_sap("ZZ")).write_text(_sap(), encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # hợp đồng «suy từ bản ký» cần SAP đã ký G4 (02/12/2026)
     hd = HD.lap(_sap(), "ZZ", tmp_path, HD.NGUON_SUY)
     v2 = {**hd, "schema": HD.SCHEMA_V2, "noi_dung": {kk: hd["noi_dung"][kk] for kk in HD.KHOA_V2}}
     v2["sha256_hop_dong"] = HD.bam_hop_dong(v2)
@@ -443,6 +446,7 @@ def test_hinh_g6_pls_ve_cot_diem_trung_binh(tmp_path, monkeypatch):
     import pandas as pd
 
     (tmp_path / "G4_A5_SAP_FINAL_ZZ.md").write_text(_sap(), encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     monkeypatch.setattr(CN, "thu_muc_de_tai", lambda _s: tmp_path)
     rng = random.Random(3)
     cot = [m for c in KHOI["cau_truc"] for m in c["muc"]]

@@ -31,6 +31,8 @@ import chay_sap_g6 as CS  # noqa: E402
 import phan_tich_sap_bo_sung as P  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 CO_R = shutil.which("Rscript") is not None
 
 
@@ -310,6 +312,7 @@ def _de_tai(goc: Path) -> Path:
             w.writerow([t, "f", loai, t, lc, "", "", ""])
     (d / "G4_A5_SAP_FINAL_BS.md").write_text("# SAP\n### §4 PHÂN TÍCH CHÍNH\n- **Phương pháp:** thứ tự\n",
                                               encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     return d
 
 

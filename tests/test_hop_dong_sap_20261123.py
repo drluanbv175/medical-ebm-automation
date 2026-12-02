@@ -267,8 +267,10 @@ def test_sap_ky_truoc_hop_dong_suy_tu_ban_ky_khong_sua_sap(tmp_path):
     d = _thu_muc(tmp_path, _sap(), tong_hop=False)
     sap_p = d / HD.ten_sap(MA)
     goc = sap_p.read_bytes()
-    hd, loi = HD.doc(d, MA)  # chưa có tệp, SAP không mang băm ⇒ suy tại chỗ, không lỗi
-    assert loi == [] and hd["nguon"] == HD.NGUON_SUY and hd.get("tep_vang")
+    hd, loi = HD.doc(d, MA)  # chưa có tệp, SAP không mang băm ⇒ suy tại chỗ
+    # 02/12/2026: đề tài không phải tổng hợp, không có sổ cái chứng minh SAP đã ký ⇒ «chưa đo được», không hợp lệ
+    assert hd["nguon"] == HD.NGUON_SUY and hd.get("tep_vang")
+    assert len(loi) == 1 and "CHƯA ĐO ĐƯỢC" in loi[0] and "không có sổ cái" in loi[0], loi
     ma, tb = HD.ghi(MA, d)  # không có sổ cái, không phải đề tài tổng hợp ⇒ không sửa SAP
     assert ma == 1 and "KHÔNG sửa SAP" in tb and sap_p.read_bytes() == goc
     # 01/12/2026: lời khai «đã ký» KHÔNG có sổ cái chứng minh ⇒ từ chối, không ghi tệp nào (lỗi gốc #439/#453)
@@ -334,13 +336,22 @@ def test_goc_so_cai_doc_so_cai_cay_chinh_khi_o_worktree(tmp_path):
 def test_hop_dong_that_btm_c1a_hop_le_va_c1a_ky_duoc():
     """Đo 01/12/2026 trên cây chính có sổ cái: SAP C1a sửa đổi số 6 (Firth + KTC bootstrap theo cụm) CHƯA ký lại ⇒ hợp
     đồng sinh khi dựng, băm trong chứng chỉ khoá — thống kê viên ký được (G4-AUTO-13). BTM chưa có sổ cái phê duyệt
-    (chưa ký G4 lần nào); G4 BTM chưa tới lượt (sau G2) — hợp đồng hiện tại chỉ phải khớp văn bản SAP; lập lại sinh khi
-    dựng khi sinh lại G4 BTM."""
+    (chưa ký G4 lần nào) — 02/12/2026: hợp đồng BTM «suy từ bản ký» lập 23/11 (trước luật #544) KHÔNG còn được báo hợp
+    lệ: khớp văn bản SAP nhưng lời khai «SAP đã ký» không có sổ cái chứng minh ⇒ «chưa đo được» (trạng thái trung
+    thực); lập lại bằng `hop_dong_sap.py ghi` khi sổ cái BTM có bản ghi đầu tiên/sinh lại G4 BTM."""
     for ma in ("btm-dtd2-ngoai-tru-BVQY175", "hai-long-benh-nhan-C1a-BVQY175"):
         d = REPO_ROOT / "exports" / ma  # SAP đề tài thật được track trong git — luôn có
-        hd, loi = HD.doc(d, ma)
-        assert loi == [] and hd is not None, (ma, loi)
         assert (d / HD.ten_tep(ma)).is_file(), f"{ma}: thiếu tệp hợp đồng"
+    ma = "btm-dtd2-ngoai-tru-BVQY175"
+    d = REPO_ROOT / "exports" / ma
+    hd, loi = HD.doc(d, ma)
+    if hd is not None and hd.get("nguon") == HD.NGUON_SUY:
+        # khớp văn bản (kiem không lỗi) nhưng chưa chứng minh được đã ký ⇒ đúng MỘT lỗi «chưa đo được»
+        assert HD.kiem(d, ma, json.loads((d / HD.ten_tep(ma)).read_text(encoding="utf-8"))) == []
+        if not (d / "approval_ledger.json").is_file():
+            assert len(loi) == 1 and "CHƯA ĐO ĐƯỢC" in loi[0], loi
+    else:  # đã lập lại sinh khi dựng ⇒ phải hợp lệ
+        assert loi == [] and hd is not None, loi
     ma = "hai-long-benh-nhan-C1a-BVQY175"
     d = REPO_ROOT / "exports" / ma
     hd, _ = HD.doc(d, ma)
@@ -562,6 +573,7 @@ def _v1(hd: dict) -> dict:
 
 def test_v1_van_doc_duoc_va_nang_cap_tu_chinh_van_ban(tmp_path):
     d = _thu_muc(tmp_path, _sap(), tong_hop=False)
+    _so_cai_g4(d, d / HD.ten_sap(MA))  # 02/12/2026: «suy từ bản ký» phải có sổ cái chứng minh SAP đã ký
     hd = HD.lap((d / HD.ten_sap(MA)).read_text(encoding="utf-8"), MA, d, HD.NGUON_SUY)
     v1 = _v1(hd)
     HD.luu(d, MA, v1)
