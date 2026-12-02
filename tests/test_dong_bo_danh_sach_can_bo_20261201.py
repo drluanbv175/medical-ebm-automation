@@ -76,6 +76,27 @@ def test_vai_la_giu_o_cuoi_va_canh_bao():
     assert bao
 
 
+
+def test_thanh_vien_cua_vai_nhom_va_chu_thich_dem_la_da_co_vai():
+    """02/12/2026 (K21 B4 BTM): «Thành viên hội đồng chuyên gia (5 người)» là người của vai «Hội đồng chuyên gia» —
+    không thêm dòng trùng; vai trong bảng nhân lực có chú thích «(…)» cũng khớp."""
+    vai = ["Chủ nhiệm đề tài", "Hội đồng chuyên gia", "Người nhập liệu (2 người)"]
+    dong = _van("| 1 | BS. Người Thử | Khoa Mẫu | Chủ nhiệm đề tài |",
+                f"| 2 | {CHAM} | {CHAM} | Thành viên hội đồng chuyên gia (5 người) |",
+                f"| 3 | {CHAM} | {CHAM} | Người nhập liệu |")
+    truoc = list(dong)
+    assert K.dong_bo_danh_sach_can_bo(dong, vai) == ([], [])
+    assert dong == truoc
+
+
+def test_thanh_vien_khong_khop_vai_khac():
+    """Tiền tố «Thành viên» chỉ được bỏ để so ĐÚNG tên vai còn lại — «Thành viên nhóm khác» không lấp vai nào."""
+    dong = _van("| 1 | BS. Người Thử | Khoa Mẫu | Chủ nhiệm đề tài |",
+                f"| 2 | {CHAM} | {CHAM} | Thành viên nhóm khác |")
+    bao, canh = K.dong_bo_danh_sach_can_bo(dong, ["Chủ nhiệm đề tài", "Hội đồng chuyên gia"])
+    assert [x[3] for x in _bang(dong)] == ["Chủ nhiệm đề tài", "Hội đồng chuyên gia", "Thành viên nhóm khác"]
+    assert bao and any("Thành viên nhóm khác" in x for x in canh)
+
 def test_khong_co_bang_nhan_luc_thi_khong_dung():
     dong = _van(f"| 1 | {CHAM} | {CHAM} | Chủ nhiệm đề tài |")
     truoc = list(dong)
