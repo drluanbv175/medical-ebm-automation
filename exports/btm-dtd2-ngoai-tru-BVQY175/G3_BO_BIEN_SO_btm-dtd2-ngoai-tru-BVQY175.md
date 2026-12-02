@@ -5,8 +5,8 @@
 > **CHỦ NHIỆM ĐÃ DUYỆT B1–B9 (28/10/2026, nguyên văn «Áp dụng B1–B9»).** Còn bảng ánh xạ tên xét nghiệm trên eHospital (mục 7), làm cùng quy trình trích ở mục 2.8. Máy soạn ngày 28/10/2026 từ các quyết định đã chốt: G0 (dấu 858fd91d6edbd8eb), G1 (dấu 91fc5cdaaa5a689c), G3 (dấu e86410f1846a5b43, N = 385). Không biến nào là định danh người bệnh. Cần bác sĩ kiểm chứng.
 
 ## 1. Cách dùng
-- **74 trường REDCap** (72 trường nhập tay, 2 trường máy tự tính) trong 5 phần: sàng lọc hồ sơ, thông tin chung, ĐTĐ và bệnh kèm, xét nghiệm thận, thuốc.
-- **32 biến phái sinh** (23 duyệt 28/10/2026 + 8 duyệt 15/11/2026 + 1 thêm 18/11/2026, công thức chờ duyệt) tính ở bước phân tích (không nhập tay), trong đó có kết cục chính `xn_du`.
+- **77 trường REDCap** (75 trường nhập tay, 2 trường máy tự tính) trong 5 phần: sàng lọc hồ sơ, thông tin chung, ĐTĐ và bệnh kèm, xét nghiệm thận, thuốc.
+- **38 biến phái sinh** (32 đã duyệt công thức — 31 ngày 15/11/2026, 1 ngày 18/11/2026; 6 thêm 22/11/2026, công thức chờ duyệt — xem cột `nguoi_duyet` của `_bien-phai-sinh.csv`) tính ở bước phân tích (không nhập tay), trong đó có kết cục chính `xn_du`.
 - Tệp máy đọc:
   - `_bo-bien-rieng.csv`: từ điển REDCap 18 cột; nhập thẳng vào REDCap, và là nguồn biến duy nhất của G5;
   - `_bien-phai-sinh.csv`: công thức các biến phái sinh;
@@ -21,7 +21,7 @@
 5. Ngày lượt khám và ngày xét nghiệm được ghi vì cần cho quy tắc «2 lần đo cách nhau từ 90 ngày». Trước khi chia sẻ, tệp phân tích đổi ngày thành «ngày thứ mấy trong năm 2026».
 6. Không có kết quả xét nghiệm thì ghi số lượng = 0, không dùng mã thiếu.
 
-## 3. Bảng bộ biến (74 trường)
+## 3. Bảng bộ biến (77 trường)
 
 
 **Biểu mẫu `sang_loc_ho_so`**
@@ -137,7 +137,7 @@
 - 8. Kết cục: kết cục chính và kết cục phụ là biến phái sinh (mục 4) từ các trường nhóm 2, 4, 8; trường nhập tay thuộc nhóm này: `raasi`, `thuoc_ngoai_don`, `ccd_raasi`, `ccd_raasi_ly_do`, `ccd_sglt2i`, `ccd_sglt2i_ly_do`.
 - 9. Theo dõi, an toàn: không theo dõi dọc, không có biến cố bất lợi (không can thiệp); chỉ ghi mốc thời gian: `ngay_kham_dau`, `ngay_kham_cuoi`.
 
-## 4. Biến phái sinh (32 biến, tính ở bước phân tích)
+## 4. Biến phái sinh (38 biến, tính ở bước phân tích)
 
 | Tên | Nhãn | Kiểu | Định nghĩa / công thức | Biến nguồn | Quy tắc thiếu | Dùng ở | Nguồn |
 |---|---|---|---|---|---|---|---|
