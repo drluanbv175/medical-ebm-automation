@@ -134,7 +134,8 @@ def test_prior_co_nghien_cuu_goc_bo_sung_thi_doi_ly_do_va_cong_cu():
     md_long = _sua(md, "Sai lệch do báo cáo", "AMSTAR 2 là công cụ chuẩn.\n\nRoB 2 dùng cho thử nghiệm.\n\n"
                                               "Sai lệch do báo cáo")
     assert _muc(md_long, "sr_ma", "umbrella_review", "PRIOR 2022")["11c"].trang_thai == "thieu"
-    # (không viết «công bố sau …»: luật dùng chung coi «công bố sau» là trì hoãn, mệnh đề không là bằng chứng)
+    # (câu mẫu viết «ra đời sau» từ trước bản vá luật trì hoãn 02/12/2026; nay «công bố sau tổng quan» cũng là bằng
+    # chứng — xem test_kiem_de_cuong_ba_loi_nho_20261202.test_prior_5a_nhan_cau_cong_bo_sau_tong_quan)
     md2 = _sua(md, "Đề tài đưa nghiên cứu gốc bổ sung là thử nghiệm ra đời sau tổng quan mới nhất.",
                "Đề tài đưa nghiên cứu gốc bổ sung vì có thử nghiệm lớn ra đời sau tổng quan mới nhất.")
     md2 = _sua(md2, "Sai lệch do báo cáo", "Nghiên cứu gốc bổ sung đánh giá bằng công cụ RoB 2. Sai lệch do báo cáo")
