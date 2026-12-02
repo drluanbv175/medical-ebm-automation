@@ -305,8 +305,11 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
     return []
 
 
-def kiem_dac_ta(d: Path, dt: dict) -> dict:
-    """Kiểm cấu trúc + SAP còn khớp + trạng thái duyệt. Trả {loi[], canh_bao[], dau, duyet, sap_khop, phan_tich[]}."""
+def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
+    """Kiểm cấu trúc + SAP còn khớp + trạng thái duyệt. Trả {loi[], canh_bao[], dau, duyet, sap_khop, phan_tich[]}.
+
+    `goc_so_cai`: gốc repo cây chính khi kiểm ở worktree — hợp đồng SAP «suy từ bản ký» cần sổ cái chứng minh SAP đã
+    ký G4, sổ cái chỉ có ở cây chính (CHỈ ĐỌC; 02/12/2026)."""
     loi: list[str] = []
     canh_bao: list[str] = []
     sap = d / str(dt.get("nguon_sap") or "")
@@ -425,7 +428,7 @@ def kiem_dac_ta(d: Path, dt: dict) -> dict:
             loi.append(f"nguon_sap {dt.get('nguon_sap')!r} không theo tên SAP chuẩn G4_A5_SAP_FINAL_<mã>.md — "
                        "không đối chiếu được hợp đồng SAP")
         else:
-            hd, loi_hd = HD.doc(d, m_ten.group(1))
+            hd, loi_hd = HD.doc(d, m_ten.group(1), goc_so_cai)
             loi += [f"hợp đồng SAP: {x}" for x in loi_hd]
             if loi_hd:
                 hd = None
@@ -1004,7 +1007,7 @@ def lech_kiem_cheo(kc: dict, toi_da: int = 5) -> list:
 def lenh_kiem(args) -> int:
     d = thu_muc(args.study)
     dt = doc_dac_ta(d)
-    k = kiem_dac_ta(d, dt)
+    k = kiem_dac_ta(d, dt, getattr(args, "goc_so_cai", None))
     if args.json:
         print(json.dumps({x: k[x] for x in ("loi", "canh_bao", "dau", "duyet", "sap_khop")} | {
             "phan_tich": [{"id": p.get("id"), "vai": p.get("vai"), "sap_muc": p.get("sap_muc"),
@@ -1452,6 +1455,8 @@ def main(argv: list[str] | None = None) -> int:
     k = sp.add_parser("kiem")
     k.add_argument("--study", required=True)
     k.add_argument("--json", action="store_true")
+    k.add_argument("--goc-so-cai", type=Path, default=None,
+                   help="gốc repo cây chính khi kiểm ở worktree — CHỈ ĐỌC sổ cái (chứng minh hợp đồng «suy từ bản ký»)")
     c = sp.add_parser("chay")
     c.add_argument("--study", required=True)
     c.add_argument("--chi", default="")

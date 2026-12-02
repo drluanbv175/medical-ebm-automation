@@ -1,0 +1,636 @@
+{
+ "schema": "loai_van_de_nghien_cuu/v1",
+ "mo_ta": "Danh mục LOẠI VẤN ĐỀ trong nghiên cứu y khoa — mỗi loại: khâu gốc phải mở lại, agent chủ/kiểm, công cụ phát hiện, lệnh đánh giá lại, NGUYÊN TẮC XỬ LÝ RIÊNG, chuẩn quốc tế. Áp 10 nguyên tắc giải quyết vấn đề của bác sĩ (30/11/2026, `gq` = số thứ tự nguyên tắc). Bác sĩ 01/12/2026 yêu cầu «xây dựng nguyên tắc chuẩn mực cho từng cổng, từng Agent và từng vấn đề». Trạng thái: ĐÃ DUYỆT nguyên văn 02/12/2026 (TQ-11), khoá băm BAM_DA_DUYET — CAPA dùng mã loại để định tuyến, không coi nội dung là đã duyệt.",
+ "trang_thai": "da_duyet",
+ "nguyen_tac_giai_quyet": [
+  "Dựa trên bằng chứng (Evidence-Based)",
+  "Đặt quyền lợi người tham gia lên hàng đầu",
+  "Minh bạch và trung thực",
+  "Tìm nguyên nhân gốc (Root Cause Analysis)",
+  "Hiệu chỉnh và phòng ngừa tái diễn",
+  "Đánh giá lại sau khi sửa",
+  "Kiểm soát thay đổi",
+  "Tính khách quan",
+  "Tuân thủ chuẩn quốc tế",
+  "Cải tiến liên tục"
+ ],
+ "loai": [
+  {
+   "ma": "VD-01",
+   "ten": "Sai thiết kế",
+   "ten_bac_si": "sai thiết kế",
+   "vi_du": [
+    "thiết kế không trả lời được câu hỏi",
+    "nhóm chứng/so sánh không phù hợp",
+    "kết cục chính đo sai thời điểm"
+   ],
+   "tu_khoa": [
+    "thiết kế",
+    "nhóm chứng",
+    "nhóm so sánh",
+    "cắt ngang",
+    "thuần tập",
+    "bệnh chứng",
+    "ngẫu nhiên"
+   ],
+   "khau_goc": [
+    "G1"
+   ],
+   "agent_chu": "thiet-ke-nghien-cuu",
+   "agent_kiem": [
+    "binh-duyet"
+   ],
+   "phat_hien": [
+    "tools/g1_quality_gate.py",
+    "tools/check_de_cuong.py",
+    "tools/tam_nguyen_tac_de_cuong.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g1_quality_gate.py --study {study}",
+    "python3 tools/buoc_dang_mo.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Sửa tại G1 (gate_params.G1), không vá chữ ở đề cương hay SAP.",
+    "Thiết kế phải trả lời ĐÚNG câu hỏi đã chốt ở G0; đổi câu hỏi là quyết định của bác sĩ.",
+    "Sau khi G1 đạt chuẩn và khoá: sinh lại G3 (cỡ mẫu), G4 (SAP), đề cương — theo thứ tự."
+   ],
+   "gq": [
+    1,
+    4,
+    6,
+    7,
+    9
+   ],
+   "chuan": [
+    "SPIRIT 2025",
+    "CONSORT 2025 / STROBE / STARD 2015 / TRIPOD+AI theo thiết kế"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-02",
+   "ten": "Sai cỡ mẫu",
+   "ten_bac_si": "sai cỡ mẫu",
+   "vi_du": [
+    "effect size không có nguồn",
+    "công thức không khớp thiết kế",
+    "chưa hiệu chỉnh mất mẫu/thiết kế cụm"
+   ],
+   "tu_khoa": [
+    "cỡ mẫu",
+    "lực mẫu",
+    "power",
+    "effect size",
+    "mất mẫu",
+    "design effect"
+   ],
+   "khau_goc": [
+    "G3"
+   ],
+   "agent_chu": "co-mau-nghien-cuu",
+   "agent_kiem": [
+    "binh-duyet"
+   ],
+   "phat_hien": [
+    "tools/g3_quality_gate.py",
+    "tools/run_g3_auto.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g3_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Mọi giả định (effect size, độ lệch chuẩn, tỷ lệ) phải có nguồn PMID/DOI/MCID — không bịa, không ước lượng mò.",
+    "Công thức theo đúng thiết kế đã khoá ở G1; hiệu chỉnh mất mẫu và hệ số thiết kế khi có cụm.",
+    "Tính lại ở G3, khoá G3, rồi sinh lại SAP G4 và đề cương — không sửa con số ở văn bản sau."
+   ],
+   "gq": [
+    1,
+    4,
+    6,
+    7
+   ],
+   "chuan": [
+    "SPIRIT 2025 (mục cỡ mẫu)",
+    "ICH E9"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-03",
+   "ten": "Thiên lệch (sai lệch chọn, đo lường, nhiễu)",
+   "ten_bac_si": "thiên lệch",
+   "vi_du": [
+    "chọn mẫu thuận tiện mà khái quát hoá",
+    "người đo biết nhóm phơi nhiễm",
+    "thiếu điều chỉnh yếu tố nhiễu"
+   ],
+   "tu_khoa": [
+    "thiên lệch",
+    "sai lệch",
+    "nhiễu",
+    "chọn mẫu",
+    "đo lường",
+    "làm mù",
+    "bias"
+   ],
+   "khau_goc": [
+    "G1",
+    "G4"
+   ],
+   "agent_chu": "thiet-ke-nghien-cuu",
+   "agent_kiem": [
+    "binh-duyet"
+   ],
+   "phat_hien": [
+    "tools/g1_quality_gate.py",
+    "tools/g4_quality_gate.py",
+    "tools/tam_nguyen_tac_de_cuong.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g1_quality_gate.py --study {study}",
+    "python3 tools/g4_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Nhận diện sai lệch theo từng nguồn (chọn · đo lường · nhiễu) và ghi biện pháp kiểm soát ở G1.bias_controls.",
+    "Nhiễu đã nhận diện phải có trong SAP (điều chỉnh/phân tầng); sai lệch không kiểm soát được thì nêu ở hạn chế.",
+    "Không trình bày kết quả có sai lệch đã biết như kết quả không sai lệch."
+   ],
+   "gq": [
+    1,
+    3,
+    4,
+    8,
+    9
+   ],
+   "chuan": [
+    "ROBINS-I V2 / RoB 2 (đánh giá nguy cơ sai lệch)",
+    "STROBE mục 9"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-04",
+   "ten": "Xung đột lợi ích",
+   "ten_bac_si": "xung đột lợi ích",
+   "vi_du": [
+    "nhà tài trợ can thiệp phân tích/công bố",
+    "tác giả có quan hệ tài chính chưa khai",
+    "vai trò kép người làm–người chấm"
+   ],
+   "tu_khoa": [
+    "xung đột lợi ích",
+    "tài trợ",
+    "nhà tài trợ",
+    "COI",
+    "quan hệ tài chính",
+    "độc lập"
+   ],
+   "khau_goc": [
+    "G2",
+    "G9"
+   ],
+   "agent_chu": "dao-duc-dang-ky",
+   "agent_kiem": [
+    "nop-bai-phan-hoi"
+   ],
+   "phat_hien": [
+    "tools/g2_quality_gate.py",
+    "tools/g9_quality_gate.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g2_quality_gate.py --study {study}",
+    "python3 tools/g9_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Khai ĐỦ mọi quan hệ tài chính/phi tài chính theo mẫu ICMJE; không có thì khai «không có».",
+    "Nhà tài trợ không được kiểm soát thiết kế, phân tích, diễn giải, công bố — ghi rõ vai trò độc lập.",
+    "Xung đột cơ cấu (một người vừa làm vừa chấm) phải tách vai hoặc có người chấm độc lập."
+   ],
+   "gq": [
+    3,
+    8,
+    9
+   ],
+   "chuan": [
+    "ICMJE (khai báo xung đột lợi ích)",
+    "COPE",
+    "Tuyên bố Helsinki 2024"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-05",
+   "ten": "Dữ liệu bất thường",
+   "ten_bac_si": "dữ liệu bất thường",
+   "vi_du": [
+    "giá trị ngoài miền/vô lý",
+    "mâu thuẫn logic giữa các biến",
+    "bản ghi trùng",
+    "mẫu thiếu bất thường",
+    "nghi dữ liệu bịa"
+   ],
+   "tu_khoa": [
+    "dữ liệu bất thường",
+    "ngoại lai",
+    "ngoài miền",
+    "mâu thuẫn",
+    "trùng",
+    "nhập sai",
+    "dữ liệu thiếu"
+   ],
+   "khau_goc": [
+    "G5"
+   ],
+   "agent_chu": "quan-ly-du-lieu",
+   "agent_kiem": [
+    "phan-tich-thong-ke"
+   ],
+   "phat_hien": [
+    "tools/nhap_lieu_excel.py",
+    "tools/clean_research_dataset.py",
+    "tools/g5_quality_gate.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g5_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Không sửa dữ liệu nguồn; mỗi nghi vấn mở một query có vết, đối chiếu phiếu gốc rồi người có thẩm quyền đóng.",
+    "Không xoá giá trị ngoại lai để kết quả «đẹp»; xử lý theo luật đã định trước trong SAP/kế hoạch dữ liệu.",
+    "Nghi bịa/giả mạo dữ liệu ⇒ dừng phân tích, báo PI và hội đồng đạo đức."
+   ],
+   "gq": [
+    1,
+    3,
+    4,
+    7,
+    8
+   ],
+   "chuan": [
+    "ICH E6(R3) — toàn vẹn dữ liệu",
+    "ALCOA+"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-06",
+   "ten": "Kết quả không phù hợp",
+   "ten_bac_si": "kết quả không phù hợp",
+   "vi_du": [
+    "kết quả trái giả thuyết",
+    "hai phần mềm cho kết quả lệch",
+    "hiệu ứng phi lý về mặt lâm sàng"
+   ],
+   "tu_khoa": [
+    "kết quả không phù hợp",
+    "trái giả thuyết",
+    "bất ngờ",
+    "lệch kết quả",
+    "kiểm chéo",
+    "phi lý"
+   ],
+   "khau_goc": [
+    "G6"
+   ],
+   "agent_chu": "phan-tich-thong-ke",
+   "agent_kiem": [
+    "dien-giai-ket-qua"
+   ],
+   "phat_hien": [
+    "tools/kiem_cheo_g6.py",
+    "tools/g6_quality_gate.py",
+    "tools/chay_sap_g6.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g6_quality_gate.py --study {study}",
+    "python3 tools/kiem_cheo_g6.py trang-thai --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Trước hết loại trừ lỗi kỹ thuật: kiểm chéo hai phần mềm, dữ liệu đã khoá, đặc tả khớp SAP.",
+    "Kết quả đúng kỹ thuật thì báo cáo NGUYÊN như nó — không đổi giả thuyết sau khi thấy kết quả (HARKing), không thử nhiều phân tích để chọn p đẹp.",
+    "Phân tích ngoài SAP chỉ được ghi là thăm dò, kèm lý do."
+   ],
+   "gq": [
+    1,
+    3,
+    4,
+    6,
+    8
+   ],
+   "chuan": [
+    "ICH E9(R1)",
+    "SAP đã khoá (G4)",
+    "CONSORT 2025 / STROBE"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-07",
+   "ten": "Sai lệch đề cương / thay đổi sau khi khoá",
+   "ten_bac_si": null,
+   "vi_du": [
+    "sửa nội dung khâu đã khoá",
+    "thông số then chốt lệch giữa các cổng",
+    "làm khác quy trình đã duyệt"
+   ],
+   "tu_khoa": [
+    "sai lệch đề cương",
+    "sửa sau khoá",
+    "lệch giữa cổng",
+    "thay đổi đề cương",
+    "deviation"
+   ],
+   "khau_goc": [
+    "*"
+   ],
+   "agent_chu": "dieu-phoi-nghien-cuu",
+   "agent_kiem": [
+    "binh-duyet"
+   ],
+   "phat_hien": [
+    "tools/so_khoa.py",
+    "tools/vet_kiem_toan.py",
+    "tools/nhat_quan_xuyen_cong.py",
+    "tools/buoc_dang_mo.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/nhat_quan_xuyen_cong.py --study {study}",
+    "python3 tools/buoc_dang_mo.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Khâu đã khoá chỉ mở lại có kiểm soát qua CAPA; sửa tại khâu gốc rồi khoá lại, sinh lại khâu sau.",
+    "Thay đổi chạm đề cương đã được hội đồng đạo đức duyệt ⇒ phải trình sửa đổi trước khi áp dụng.",
+    "Mọi thay đổi có vết (sổ khoá, vết kiểm toán, commit)."
+   ],
+   "gq": [
+    3,
+    4,
+    7
+   ],
+   "chuan": [
+    "ICH E6(R3) — sai lệch đề cương"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-08",
+   "ten": "Đạo đức, đồng thuận, an toàn người tham gia",
+   "ten_bac_si": null,
+   "vi_du": [
+    "thiếu/không đúng phiếu đồng thuận",
+    "biến cố bất lợi chưa báo cáo",
+    "nguy cơ cho người tham gia chưa đánh giá"
+   ],
+   "tu_khoa": [
+    "đạo đức",
+    "đồng thuận",
+    "an toàn",
+    "biến cố bất lợi",
+    "SAE",
+    "người tham gia",
+    "IRB"
+   ],
+   "khau_goc": [
+    "G2"
+   ],
+   "agent_chu": "dao-duc-dang-ky",
+   "agent_kiem": [
+    "an-toan-nghien-cuu"
+   ],
+   "phat_hien": [
+    "tools/g2_quality_gate.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g2_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Quyền lợi và an toàn người tham gia đặt trước mọi việc khác — xử lý NGAY, trước mọi sửa chữa kỹ thuật.",
+    "Biến cố bất lợi nghiêm trọng báo theo đúng thời hạn của hội đồng đạo đức.",
+    "Đồng thuận phải có trước khi thu dữ liệu; thiếu ⇒ không dùng dữ liệu đó cho tới khi hội đồng quyết."
+   ],
+   "gq": [
+    2,
+    3,
+    9
+   ],
+   "chuan": [
+    "Tuyên bố Helsinki 2024",
+    "ICH E6(R3)",
+    "CIOMS 2016"
+   ],
+   "muc_do_goi_y": "nghiem_trong",
+   "uu_tien_an_toan": true
+  },
+  {
+   "ma": "VD-09",
+   "ten": "Trích dẫn sai hoặc nguồn bị rút",
+   "ten_bac_si": null,
+   "vi_du": [
+    "PMID/DOI không có thật",
+    "câu khẳng định không được nguồn ủng hộ",
+    "nguồn đã bị rút/expression of concern"
+   ],
+   "tu_khoa": [
+    "trích dẫn",
+    "tài liệu tham khảo",
+    "rút bài",
+    "PMID",
+    "DOI",
+    "nguồn"
+   ],
+   "khau_goc": [
+    "G0",
+    "G7",
+    "G10"
+   ],
+   "agent_chu": "kiem-chung-trich-dan",
+   "agent_kiem": [
+    "binh-duyet"
+   ],
+   "phat_hien": [
+    "tools/check_citation_retraction.py",
+    "tools/kiem_noi_dung_trich_dan.py",
+    "tools/kiem_so_lieu_toan_van.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/check_citation_retraction.py --pmid {pmid}"
+   ],
+   "nguyen_tac_rieng": [
+    "Mọi PMID/DOI phải tra bằng công cụ; không tra được ⇒ ghi «chưa kiểm rút bài», không bao giờ «chưa bị rút».",
+    "Nguồn đã rút ⇒ bỏ khỏi luận cứ; «rút và thay» ⇒ trích đúng bản đã thay.",
+    "Câu khẳng định phải đúng với nội dung nguồn (đối chiếu toàn văn khi có)."
+   ],
+   "gq": [
+    1,
+    3,
+    9
+   ],
+   "chuan": [
+    "ICMJE",
+    "COPE — hướng dẫn rút bài"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-10",
+   "ten": "Công cụ đo lường chưa kiểm định hoặc kém tin cậy",
+   "ten_bac_si": null,
+   "vi_du": [
+    "thang đo chưa thích nghi văn hoá",
+    "Cronbach α thấp",
+    "điểm cắt không có nguồn"
+   ],
+   "tu_khoa": [
+    "thang đo",
+    "bộ câu hỏi",
+    "độ tin cậy",
+    "Cronbach",
+    "kiểm định",
+    "điểm cắt",
+    "COSMIN"
+   ],
+   "khau_goc": [
+    "G1",
+    "G3"
+   ],
+   "agent_chu": "cong-cu-do-luong",
+   "agent_kiem": [
+    "binh-duyet"
+   ],
+   "phat_hien": [
+    "tools/g3_quality_gate.py",
+    "tools/tam_nguyen_tac_de_cuong.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g3_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Dùng công cụ đã kiểm định cho đúng quần thể; chưa có ⇒ có kế hoạch thích nghi/kiểm định theo COSMIN.",
+    "Hệ số tin cậy và điểm cắt phải có nguồn; không tự đặt ngưỡng.",
+    "Kết quả độ tin cậy thấp ⇒ báo cáo đúng, không loại câu hỏi tuỳ tiện để nâng hệ số."
+   ],
+   "gq": [
+    1,
+    8,
+    9
+   ],
+   "chuan": [
+    "COSMIN"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  },
+  {
+   "ma": "VD-11",
+   "ten": "Lộ thông tin định danh / bảo mật dữ liệu",
+   "ten_bac_si": null,
+   "vi_du": [
+    "cột họ tên/số điện thoại trong bộ phân tích",
+    "tệp dữ liệu trong repo",
+    "chia sẻ dữ liệu ngoài phạm vi đồng thuận"
+   ],
+   "tu_khoa": [
+    "định danh",
+    "PII",
+    "bảo mật",
+    "lộ dữ liệu",
+    "họ tên",
+    "số điện thoại"
+   ],
+   "khau_goc": [
+    "G5"
+   ],
+   "agent_chu": "quan-ly-du-lieu",
+   "agent_kiem": [
+    "dao-duc-dang-ky"
+   ],
+   "phat_hien": [
+    "tools/qms_chung.py",
+    "tools/g5_quality_gate.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g5_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Khoanh vùng NGAY (gỡ tệp, thu hồi chia sẻ) rồi mới phân tích nguyên nhân.",
+    "Bộ phân tích không chứa cột định danh trực tiếp; khoá giải mã tách riêng.",
+    "Sự cố lộ dữ liệu báo PI và hội đồng đạo đức theo quy định."
+   ],
+   "gq": [
+    2,
+    3,
+    7
+   ],
+   "chuan": [
+    "ICH E6(R3) — bảo mật",
+    "Tuyên bố Helsinki 2024 §24"
+   ],
+   "muc_do_goi_y": "nghiem_trong",
+   "uu_tien_an_toan": true
+  },
+  {
+   "ma": "VD-12",
+   "ten": "Sai phương pháp thống kê / SAP không khớp thiết kế",
+   "ten_bac_si": null,
+   "vi_du": [
+    "phép kiểm không hợp loại biến",
+    "SAP không có estimand",
+    "đặc tả phân tích lệch SAP đã ký"
+   ],
+   "tu_khoa": [
+    "phương pháp thống kê",
+    "SAP",
+    "kế hoạch phân tích",
+    "estimand",
+    "phép kiểm",
+    "mô hình"
+   ],
+   "khau_goc": [
+    "G4"
+   ],
+   "agent_chu": "thiet-ke-nghien-cuu",
+   "agent_kiem": [
+    "phan-tich-thong-ke"
+   ],
+   "phat_hien": [
+    "tools/g4_quality_gate.py",
+    "tools/hop_dong_sap.py"
+   ],
+   "danh_gia_lai": [
+    "python3 tools/g4_quality_gate.py --study {study}"
+   ],
+   "nguyen_tac_rieng": [
+    "Phương pháp chọn theo câu hỏi, thiết kế và loại biến đã khoá — không theo kết quả.",
+    "SAP khoá TRƯỚC khi xem dữ liệu; sửa SAP sau khoá là thay đổi có kiểm soát (VD-07).",
+    "Mỗi phân tích có estimand, cách xử lý dữ liệu thiếu và phân tích độ nhạy định trước."
+   ],
+   "gq": [
+    1,
+    4,
+    7,
+    9
+   ],
+   "chuan": [
+    "ICH E9(R1)",
+    "SPIRIT 2025 (mục phân tích)"
+   ],
+   "muc_do_goi_y": "chinh",
+   "uu_tien_an_toan": false
+  }
+ ],
+ "duyet": {
+  "ngay": "2026-12-02",
+  "nguon": "AskUserQuestion trong phiên Claude Code (gói quyết định audit/GOI-QUYET-DINH_20261202.md mục I)",
+  "cau_hoi": "Ba bộ nguyên tắc hiện vẫn sửa được mà không cần bác sĩ: KNT-04 (13 luật vận hành), KNT-05 (khối guardrail mọi agent), KNT-06 (rubric R1–R7/Q1–Q7). Hai bộ dự thảo mới chờ duyệt: 12 loại vấn đề nghiên cứu VD-01…12 và 12 nguyên tắc phần mềm thống kê PM-01…12 (PR y khoa #465 và PR gốc #553, đã gỡ xung đột, gộp được). Duyệt thế nào?",
+  "loi_bac_si": "Duyệt nguyên văn cả hai nhóm (Recommended)",
+  "tham_quyen": "TQ-11 + TQ-12",
+  "bam_noi_dung": "ae8a72d01d2a727f85aad2e4b38ece41ad2a4dd05b0775723ff8cd9063fd4345"
+ }
+}

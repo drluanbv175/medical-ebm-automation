@@ -40,6 +40,8 @@ import g4_quality_gate as G4Q  # noqa: E402
 import run_g3_auto as G3  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 # ───────────────────────────── (c) Dupont 1988 ─────────────────────────────
 #: 24/11/2026 — ψ là OR CÓ ĐIỀU KIỆN p10/p01 (OR mà phân tích ghép cặp ước lượng). Ví dụ ĐÃ CÔNG BỐ, số nguyên đã làm
 #: tròn lên: Stata [PSS] power mcc (Example 1–4) và StatsDirect «Sample Size for Matched Case-control Studies».
@@ -370,6 +372,7 @@ def test_thong_ke_vien_gia_lap_khai_bien_ghep(tmp_path):
     (tmp_path / "G4_A5_SAP_FINAL_S.md").write_text(
         "### §4 PHÂN TÍCH CHÍNH\n- **Phương pháp:** Hồi quy logistic có điều kiện (conditional logistic regression) "
         "theo bộ ghép → OR\n\n### §5\n- VIF\n\n### §6\n", encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     with open(tmp_path / "_ma-tran-muc-tieu-bien.csv", "w", encoding="utf-8", newline="") as f:
         w = _csv.writer(f)
         w.writerow(["muc_tieu", "khai_niem", "vai_tro", "bien", "kieu"])

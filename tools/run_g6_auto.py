@@ -3937,6 +3937,8 @@ def main():
 
     # Đường dẫn
     out = BASE / "exports" / study
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out, "G6")
     out.mkdir(parents=True, exist_ok=True)
     scripts_dir = out / "scripts"
     scripts_dir.mkdir(parents=True, exist_ok=True)

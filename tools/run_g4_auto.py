@@ -1382,6 +1382,8 @@ def main():
     GC.ensure_utf8_stdout()
     study = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
     out = BASE / "exports" / study
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out, "G4")
     out.mkdir(parents=True, exist_ok=True)
     run_date = datetime.now().strftime("%Y-%m-%d")
 

@@ -38,6 +38,8 @@ import g6_quality_gate as G6Q  # noqa: E402
 import run_g4_auto as G4  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 
 # ───────────────────────────── (3) n_imputations = 0 ⇒ ca đầy đủ ─────────────────────────────
 def _df_thieu(seed: int = 3) -> "pd.DataFrame":
@@ -163,6 +165,7 @@ def test_kiem_dac_ta_goi_kiem_bien_co_hiem(tmp_path):
     """Nối dây: `chay_sap_g6 kiem` (kiem_dac_ta) thật sự chạy kiểm biến cố hiếm trên SAP của đề tài."""
     sap = tmp_path / "G4_A5_SAP_FINAL_S.md"
     sap.write_text(SAP_BCH, encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     dt = {"nguon_sap": sap.name, "sha256_sap": CS6.sha256_tep(sap),
           "phan_tich": [{"id": "MT1", "vai": "chinh", "sap_muc": "§4", "mo_ta": "chính",
                          "tham_so": {"outcome": "y", "group": "g"}}]}

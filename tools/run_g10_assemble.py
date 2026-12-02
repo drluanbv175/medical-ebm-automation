@@ -3220,6 +3220,8 @@ def main() -> int:
         print("   Cần bác sĩ kiểm chứng.")
         return GC.EXIT_GUARDRAIL_FAIL
 
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out_dir, "G10")
     print(f"📦 G10 — Lắp ráp đề cương thống nhất cho: {study}")
     result = assemble(study, out_dir)
     print(f"  ✓ Markdown: {result['md'].relative_to(BASE)}")

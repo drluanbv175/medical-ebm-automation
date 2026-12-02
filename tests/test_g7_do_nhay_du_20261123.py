@@ -28,6 +28,8 @@ import g7_quality_gate as G7Q  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 from test_g7_tu_dien_ket_qua_g6_20261115 import SHA, _ghi_tom_tat, _manifest, _tom_tat_nhi_phan  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 PO_NI = {"outcome_type": "binary", "groups": ["0", "1"],
          "group_0": {"n": 415, "events": 246, "pct": 59.3}, "group_1": {"n": 334, "events": 188, "pct": 56.3},
          "or_crude": 0.885, "ci_95": [0.661, 1.184], "risk_diff": -0.0299, "risk_diff_ci_95": [-0.1011, 0.0413],
@@ -63,6 +65,7 @@ def _de_tai(tmp_path: Path, dac_ta: list = DAC_TA) -> Path:
     _manifest(out)
     _ghi_tom_tat(out, _tom_tat_nhi_phan(dac_ta_phan_tich={"outcome": "kq", "group": "nhom"}))
     sap = _ghi(out / "G4_A5_SAP_FINAL_THU.md", "# SAP\n\n### §9 PHÂN TÍCH ĐỘ NHẠY\n\n- Theo đề cương  \n")
+    _SC4.ghi(out)  # SAP đồ gá coi như đã ký G4
     _ghi(out / "G6_DAC_TA_SAP.json", json.dumps(
         {"nguon_sap": sap.name, "sha256_sap": hashlib.sha256(sap.read_bytes()).hexdigest(), "phan_tich": dac_ta},
         ensure_ascii=False))

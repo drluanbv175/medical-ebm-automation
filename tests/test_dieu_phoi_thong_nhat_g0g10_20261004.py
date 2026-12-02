@@ -65,7 +65,9 @@ def _de_tai(tmp_path: Path, *, n_g3=400, n_trds="400", n_sap=400, thiet_ke_g1="r
             quan_the_g0="Người lớn suy tim nhập viện tại khoa Nội tim mạch") -> Path:
     out = tmp_path / "exports" / STUDY
     out.mkdir(parents=True)
-    meta = {"design_code": thiet_ke_g1, "gate_params": {
+    # đề tài THỬ — khai study_kind = synthetic_test (hợp đồng SAP «suy từ bản ký» của đề tài không khai phải có sổ cái
+    # chứng minh, 02/12/2026; đồ gá này không có sổ cái)
+    meta = {"design_code": thiet_ke_g1, "study_kind": "synthetic_test", "gate_params": {
         "G0": {"primary_outcome": kc_g0, "population": quan_the_g0},
         "G1": {"design": thiet_ke_g1, "primary_outcome": {"name": kc_g0},
                "population": "Người lớn suy tim nhập viện tại khoa Nội tim mạch, đủ 18 tuổi"},

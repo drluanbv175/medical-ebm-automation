@@ -165,23 +165,23 @@
   "pending_actions": [],
   "artifact_manifest": {
     "A2": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "7a283dd7b65f5d992f0d29ecb174056e08754552401ad3337b38071eefb5c4b1"
     },
     "A1b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "c02cf8764a5a8eebf725a935883a99e84240e6629d83a82f4b2600d68cd02f39"
     },
     "A2b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "038f992ff6dc4fba526d9fd9a05286748cfed99d2314cdfa0cdadbd931618d39"
     },
     "A13": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d"
     },
     "A13b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb"
     }
   },
@@ -222,23 +222,23 @@
   "scope_statement": "PASS_G1_CONFIRMED chỉ xác nhận thiết kế/reporting map và bộ artifact G1 theo bằng chứng đã ghi; không thay IRB, khóa SAP, dữ liệu thật hoặc thẩm định khoa học độc lập. Checklist báo cáo đánh giá tính đầy đủ của mô tả, không tự chứng minh chất lượng thiết kế hay thực hiện.",
   "artifact_manifest_luc_sinh": {
     "A2": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "7a283dd7b65f5d992f0d29ecb174056e08754552401ad3337b38071eefb5c4b1"
     },
     "A1b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "c02cf8764a5a8eebf725a935883a99e84240e6629d83a82f4b2600d68cd02f39"
     },
     "A2b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "038f992ff6dc4fba526d9fd9a05286748cfed99d2314cdfa0cdadbd931618d39"
     },
     "A13": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d"
     },
     "A13b": {
-      "path": "/Users/nguyenluan/.ebm-worktrees/yk-ma-tran-8nt-dot2c-20261201/exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md",
       "sha256": "233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb"
     }
   }

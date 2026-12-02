@@ -26,6 +26,8 @@ for _p in (ROOT / "tools", ROOT / "tests"):
 import g7_quality_gate as G7Q  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 SAI_LECH = [
     {"sai_lech": "Nhiễu do chỉ định: người dùng thuốc A có nhiều bệnh kèm hơn",
      "bien_phap": "Hiệu chỉnh đa biến theo DAG; phân tích độ nhạy", "chieu": "cao hơn thực tế"},
@@ -89,6 +91,7 @@ def _de_tai(d: Path, *, g3: dict | None = None, g1_sai_lech: list | None = None)
     _ghi(d / "G4_A5_SAP_FINAL_X.md", "# SAP\n\n### §6 DỮ LIỆU THIẾU\n\n- **Chiến lược:** MI  \n\n"
                                      "### §9 PHÂN TÍCH ĐỘ NHẠY\n\n- Ca đầy đủ  \n\n"
                                      "### §10 PHẦN MỀM + SEED\n\n- **Phần mềm:** R 4.6  \n\n## PHẦN 4\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     return d
 
 

@@ -66,7 +66,18 @@ def _de_tai(goc: Path, duyet_ps: bool = True) -> Path:
                     f"TKV:T:2026-11-14:{B.dau_cong_thuc('hop_le', ct, '')}" if duyet_ps else ""])  # fmt: skip
     sap = d / "G4_A5_SAP_FINAL_SAP.md"
     sap.write_text("# SAP\n§4\n", encoding="utf-8", newline="\n")
+    # dữ liệu đã khoá ⇒ SAP đã ký G4: sổ cái mang dấu vết APPROVED G4 trùng băm SAP — hợp đồng SAP suy tại chỗ phải
+    # có sổ cái chứng minh (02/12/2026). Không khai synthetic_test: đề tài thử này kiểm cả luật chặn của đề tài thật.
+    so_cai_g4(d)
     return d
+
+
+def so_cai_g4(d: Path) -> None:
+    """Sổ cái thử: dấu vết APPROVED G4 trùng băm SAP HIỆN TẠI (không chữ ký) — gọi lại sau mỗi lần đồ gá thay SAP."""
+    sap = d / "G4_A5_SAP_FINAL_SAP.md"
+    (d / "approval_ledger.json").write_text(json.dumps([{"gate_id": "G4", "decision": "APPROVED", "evidence_hash":
+                                                         hashlib.sha256(sap.read_bytes()).hexdigest()}]),
+                                            encoding="utf-8", newline="\n")
 
 
 def _dac_ta(d: Path, duyet: bool = True, **sua) -> dict:
