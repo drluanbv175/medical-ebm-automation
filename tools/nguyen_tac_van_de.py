@@ -8,7 +8,9 @@ nguyên tắc chuẩn và hoàn thiện chưa». Trước đó nguyên tắc có
 nguyên tắc (`capa.py`), nhưng KHÔNG có danh mục loại vấn đề — CAPA mở cho «sai cỡ mẫu» không biết phải quay về khâu nào,
 agent nào chủ, công cụ nào phát hiện, lệnh nào đánh giá lại.
 
-Hai bộ (đều DỰ THẢO chờ bác sĩ duyệt, TQ-11):
+Hai bộ — bác sĩ ĐÃ DUYỆT NGUYÊN VĂN 02/12/2026 (TQ-11; AskUserQuestion, lời «Duyệt nguyên văn cả hai nhóm
+(Recommended)»), nội dung KHOÁ bằng băm `BAM_DA_DUYET` (cùng cơ chế KNT-03 của `nguyen_tac_cong.py`): sửa một chữ mà
+chưa có bác sĩ duyệt lại ⇒ `kiem_khoa` ĐỎ (`tat-ca`, test repo thật):
   config/loai_van_de_nghien_cuu.json      VD-01…VD-12 — khâu gốc, agent chủ/kiểm, công cụ phát hiện, lệnh đánh giá lại,
                                           nguyên tắc xử lý riêng, chuẩn quốc tế, 10 nguyên tắc áp dụng (`gq`).
   config/nguyen_tac_phan_mem_thong_ke.json PM-01…PM-12 — mỗi nguyên tắc gắn chốt test «tests/<tệp>.py::<hàm>».
@@ -20,7 +22,7 @@ Lệnh:
                                                                 tự phân loại thay
   python3 tools/nguyen_tac_van_de.py van-de mau-capa VD-02 --study <mã>   khung nhập CAPA (JSON) theo loại
   python3 tools/nguyen_tac_van_de.py phan-mem kiem             mỗi nguyên tắc có chốt; chốt phải tồn tại
-  python3 tools/nguyen_tac_van_de.py tat-ca                    cả hai bộ
+  python3 tools/nguyen_tac_van_de.py tat-ca                    cả hai bộ + khoá băm đã duyệt
 Mã thoát: 0 không đỏ · 1 có ĐỎ · 2 không đọc được tệp. ⚪ (chưa có chốt) KHÔNG phải đạt.
 
 Ranh giới: công cụ CHỈ ĐỌC — không mở/đóng CAPA, không sửa cổng, không đổi nội dung nguyên tắc (nội dung chỉ đổi khi bác
@@ -28,6 +30,7 @@ sĩ duyệt)."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -50,6 +53,13 @@ _CHOT = re.compile(r"^(tests/[A-Za-z0-9_]+\.py)::([A-Za-z_][A-Za-z0-9_]*)$")
 _TOOL = re.compile(r"tools/[A-Za-z0-9_]+\.py")
 
 DO, CHUA_DO = "DO", "CHUA_DO"
+# Băm nội dung ĐÃ ĐƯỢC BÁC SĨ DUYỆT (02/12/2026). Chỉ đổi khi bác sĩ duyệt lại văn bản mới — ghi lời duyệt vào khối
+# `duyet` của tệp dữ liệu trong cùng commit. Băm phủ mọi khoá trừ `mo_ta`, `trang_thai`, `duyet` (bam_noi_dung).
+BAM_DA_DUYET = {
+    "van_de": "ae8a72d01d2a727f85aad2e4b38ece41ad2a4dd05b0775723ff8cd9063fd4345",
+    "phan_mem": "d1372264a02d1d92a98ca8b68b91290199ab37dcaffc2f4c7a61e1e18ccd3849",
+}
+LOI_DUYET = "Duyệt nguyên văn cả hai nhóm (Recommended)"
 
 
 class KhongDocDuoc(Exception):
@@ -89,6 +99,31 @@ def _co(x: Any) -> bool:
 def _bo_dau(s: str) -> str:
     s = unicodedata.normalize("NFD", s.lower()).replace("đ", "d")
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def bam_noi_dung(d: Dict[str, Any]) -> str:
+    """Băm phần NỘI DUNG nguyên tắc (bỏ lời mô tả tệp, trạng thái và khối duyệt) — đổi một chữ ⇒ băm đổi."""
+    than = {k: v for k, v in d.items() if k not in ("mo_ta", "trang_thai", "duyet")}
+    return hashlib.sha256(json.dumps(than, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                          .encode("utf-8")).hexdigest()
+
+
+def kiem_khoa(goc: Path = REPO) -> List[Tuple[str, str, str]]:
+    """Khoá chốt (bác sĩ 01/12: «chỉ tôi mới có quyền thay đổi»): mỗi bộ phải ở trạng thái `da_duyet`, khối `duyet`
+    mang đúng lời bác sĩ và băm, và băm nội dung hiện tại trùng `BAM_DA_DUYET` — lệch ⇒ ĐỎ, cần bác sĩ duyệt lại."""
+    ra: List[Tuple[str, str, str]] = []
+    for loai, d, tep in (("van_de", nap_van_de(goc), TEP_VAN_DE), ("phan_mem", nap_phan_mem(goc), TEP_PHAN_MEM)):
+        ten = tep.as_posix()
+        if d.get("trang_thai") != "da_duyet":
+            ra.append((DO, ten, f"trạng thái phải «da_duyet» (bác sĩ duyệt 02/12/2026), đang {d.get('trang_thai')!r}"))
+        dy = d.get("duyet") if isinstance(d.get("duyet"), dict) else {}
+        if dy.get("loi_bac_si") != LOI_DUYET or dy.get("bam_noi_dung") != BAM_DA_DUYET[loai]:
+            ra.append((DO, ten, "khối «duyet» thiếu/lệch lời bác sĩ hoặc băm đã duyệt"))
+        bam = bam_noi_dung(d)
+        if bam != BAM_DA_DUYET[loai]:
+            ra.append((DO, ten, f"nội dung ĐÃ ĐỔI sau lần bác sĩ duyệt (băm {bam[:16]} ≠ {BAM_DA_DUYET[loai][:16]}) — "
+                                "cần bác sĩ duyệt lại (TQ-11)"))
+    return ra
 
 
 # ───────────────────────────── danh mục loại vấn đề
@@ -296,7 +331,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.bo in ("phan-mem", "tat-ca"):
             so_do += _in("Nguyên tắc phần mềm thống kê", kiem_phan_mem(goc),
                          len(nap_phan_mem(goc).get("nguyen_tac") or []))
-        print("Hai bộ là DỰ THẢO chờ bác sĩ duyệt (TQ-11). Cần bác sĩ kiểm chứng.")
+        if a.bo == "tat-ca":
+            so_do += _in("Khoá băm nội dung đã duyệt", kiem_khoa(goc), 2)
+        print("Hai bộ ĐÃ DUYỆT nguyên văn 02/12/2026, khoá băm — sửa phải qua bác sĩ (TQ-11). Cần bác sĩ kiểm chứng.")
         return 1 if so_do else 0
     except KhongDocDuoc as e:
         print(f"⚪ KHÔNG ĐO ĐƯỢC: {e}")

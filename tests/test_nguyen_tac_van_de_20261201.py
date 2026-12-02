@@ -206,3 +206,35 @@ def test_danh_muc_hong_thi_capa_de_tai_khong_mo_duoc(monkeypatch):
 
 def test_loai_van_de_sua_duoc_qua_cap_nhat():
     assert {"loai_van_de", "ly_do_khac_khau_goc"} <= set(C.TRUONG_SUA_DUOC)
+
+
+# ───────────────────────────── khoá băm nội dung đã duyệt (bác sĩ 02/12/2026, TQ-11)
+def test_hai_bo_that_da_duyet_va_khoa_bam():
+    """Repo thật: hai bộ ở trạng thái da_duyet, khối duyệt mang đúng lời bác sĩ, băm nội dung trùng BAM_DA_DUYET."""
+    assert N.kiem_khoa(ROOT) == [], N.kiem_khoa(ROOT)
+    for d in (N.nap_van_de(ROOT), N.nap_phan_mem(ROOT)):
+        assert d["duyet"]["loi_bac_si"] == "Duyệt nguyên văn cả hai nhóm (Recommended)"
+        assert d["duyet"]["ngay"] == "2026-12-02"
+
+
+@pytest.mark.parametrize("tep, sua, chu", [
+    (N.TEP_VAN_DE, lambda d: d["loai"][0]["nguyen_tac_rieng"].append("nguyên tắc chèn thêm chưa duyệt"), "ĐÃ ĐỔI"),
+    (N.TEP_PHAN_MEM, lambda d: d["nguyen_tac"][0].update(nguyen_tac="chữ khác"), "ĐÃ ĐỔI"),
+    (N.TEP_VAN_DE, lambda d: d.update(trang_thai="du_thao"), "da_duyet"),
+    (N.TEP_PHAN_MEM, lambda d: d["duyet"].update(loi_bac_si="Duyệt"), "lời bác sĩ"),
+    (N.TEP_PHAN_MEM, lambda d: d.pop("duyet"), "lời bác sĩ"),
+])
+def test_sua_noi_dung_da_duyet_la_do(tmp_path, tep, sua, chu):
+    g = _goc(tmp_path)
+    assert N.kiem_khoa(g) == []  # bản chép chưa sửa: sạch
+    _sua(g, tep, sua)
+    do = _do(N.kiem_khoa(g))
+    assert do and any(chu in x[2] for x in do), do
+    assert N.main(["--goc", str(g), "tat-ca"]) == 1
+
+
+def test_sua_mo_ta_khong_pha_khoa(tmp_path):
+    """Lời mô tả tệp không thuộc nội dung nguyên tắc ⇒ sửa mo_ta không đòi duyệt lại."""
+    g = _goc(tmp_path)
+    _sua(g, N.TEP_VAN_DE, lambda d: d.update(mo_ta=d["mo_ta"] + " (ghi chú)"))
+    assert N.kiem_khoa(g) == []

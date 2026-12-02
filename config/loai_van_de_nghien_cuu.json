@@ -1,7 +1,7 @@
 {
  "schema": "loai_van_de_nghien_cuu/v1",
- "mo_ta": "Danh mục LOẠI VẤN ĐỀ trong nghiên cứu y khoa — mỗi loại: khâu gốc phải mở lại, agent chủ/kiểm, công cụ phát hiện, lệnh đánh giá lại, NGUYÊN TẮC XỬ LÝ RIÊNG, chuẩn quốc tế. Áp 10 nguyên tắc giải quyết vấn đề của bác sĩ (30/11/2026, `gq` = số thứ tự nguyên tắc). Bác sĩ 01/12/2026 yêu cầu «xây dựng nguyên tắc chuẩn mực cho từng cổng, từng Agent và từng vấn đề». Trạng thái: DỰ THẢO chờ bác sĩ duyệt (TQ-11) — CAPA dùng mã loại để định tuyến, không coi nội dung là đã duyệt.",
- "trang_thai": "du_thao",
+ "mo_ta": "Danh mục LOẠI VẤN ĐỀ trong nghiên cứu y khoa — mỗi loại: khâu gốc phải mở lại, agent chủ/kiểm, công cụ phát hiện, lệnh đánh giá lại, NGUYÊN TẮC XỬ LÝ RIÊNG, chuẩn quốc tế. Áp 10 nguyên tắc giải quyết vấn đề của bác sĩ (30/11/2026, `gq` = số thứ tự nguyên tắc). Bác sĩ 01/12/2026 yêu cầu «xây dựng nguyên tắc chuẩn mực cho từng cổng, từng Agent và từng vấn đề». Trạng thái: ĐÃ DUYỆT nguyên văn 02/12/2026 (TQ-11), khoá băm BAM_DA_DUYET — CAPA dùng mã loại để định tuyến, không coi nội dung là đã duyệt.",
+ "trang_thai": "da_duyet",
  "nguyen_tac_giai_quyet": [
   "Dựa trên bằng chứng (Evidence-Based)",
   "Đặt quyền lợi người tham gia lên hàng đầu",
@@ -624,5 +624,13 @@
    "muc_do_goi_y": "chinh",
    "uu_tien_an_toan": false
   }
- ]
+ ],
+ "duyet": {
+  "ngay": "2026-12-02",
+  "nguon": "AskUserQuestion trong phiên Claude Code (gói quyết định audit/GOI-QUYET-DINH_20261202.md mục I)",
+  "cau_hoi": "Ba bộ nguyên tắc hiện vẫn sửa được mà không cần bác sĩ: KNT-04 (13 luật vận hành), KNT-05 (khối guardrail mọi agent), KNT-06 (rubric R1–R7/Q1–Q7). Hai bộ dự thảo mới chờ duyệt: 12 loại vấn đề nghiên cứu VD-01…12 và 12 nguyên tắc phần mềm thống kê PM-01…12 (PR y khoa #465 và PR gốc #553, đã gỡ xung đột, gộp được). Duyệt thế nào?",
+  "loi_bac_si": "Duyệt nguyên văn cả hai nhóm (Recommended)",
+  "tham_quyen": "TQ-11 + TQ-12",
+  "bam_noi_dung": "ae8a72d01d2a727f85aad2e4b38ece41ad2a4dd05b0775723ff8cd9063fd4345"
+ }
 }
