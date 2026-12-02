@@ -393,6 +393,36 @@ def _viec(nguon: str, mo_ta: str, lenh: str = "", **them: Any) -> Dict[str, Any]
     return d
 
 
+def _so_cong(g: Any) -> Optional[int]:
+    """«G4» ⇒ 4; không đúng dạng ⇒ None."""
+    m = re.fullmatch(r"G(\d{1,2})", str(g or ""))
+    return int(m.group(1)) if m else None
+
+
+def _nguon_thieu_chua_toi_luot(x: Dict[str, Any], kq: Dict[str, Any]) -> List[str]:
+    """Trục nhất quán «chưa đủ để so» (03/12/2026): các cổng chịu trách nhiệm (`cong_trach_nhiem` do NQ kèm trong JSON)
+    còn THIẾU nguồn mà TẤT CẢ đều chưa tới lượt — thuộc «chưa được làm tiếp», hoặc chưa có tài liệu và nằm SAU khâu đang
+    mở — ⇒ danh sách các cổng đó (việc hệ nhưng «chưa tới lượt», nguyên tắc tổng (a)). Có một cổng thiếu đã tới lượt (đã
+    khoá, đang mở, hoặc có tài liệu mà không ở diện chưa làm tiếp) ⇒ [] — việc hệ làm ngay. Thiếu trường (NQ cũ)
+    ⇒ []."""
+    ky_vong = [g for g in x.get("cong_trach_nhiem") or [] if isinstance(g, str)]
+    # Nguồn có GIÁ TRỊ mới tính là «có» — vài trục của NQ giữ cả nguồn rỗng (gia_tri None/"") trong danh sách.
+    co = {str(n.get("cong")) for n in x.get("nguon") or []
+          if isinstance(n, dict) and n.get("gia_tri") not in (None, "", [], {})}
+    thieu = [g for g in ky_vong if g not in co]
+    so_mo = _so_cong(kq.get("khau_can_hoan_thien") or kq.get("khau_dang_mo"))
+
+    def _chua_toi(g: str) -> bool:
+        if g in kq.get("da_khoa", []):
+            return False
+        if g in kq.get("chua_lam_tiep", []):
+            return True
+        so = _so_cong(g)
+        return g not in kq.get("co_tai_lieu", []) and so is not None and so_mo is not None and so > so_mo
+
+    return thieu if thieu and all(_chua_toi(g) for g in thieu) else []
+
+
 def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, Any]]]) -> Dict[str, Any]:
     """Đo một đề tài bằng các công cụ sẵn có; phân loại mọi phát hiện vào đúng nhóm. Không ghi gì."""
     kq: Dict[str, Any] = {"study": st, "khau_dang_mo": None, "khau_can_hoan_thien": None, "da_khoa": [],
@@ -498,7 +528,13 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
             if muc == "lech_cung":
                 kq["vo_khoa"].append(_viec("nhat_quan_xuyen_cong", f"LỆCH CỨNG {ten}", lenh))
             elif muc in ("lech_mem", "chua_du"):
-                kq["viec_he"].append(_viec("nhat_quan_xuyen_cong", f"{muc}: {ten}", lenh))
+                mo_ta = f"{muc}: {ten}"
+                cho = _nguon_thieu_chua_toi_luot(x, kq) if muc == "chua_du" else []
+                if cho:
+                    mo = kq.get("khau_can_hoan_thien") or kq.get("khau_dang_mo") or "khâu đang mở"
+                    mo_ta += (f" — chưa tới lượt: nguồn còn thiếu ở {', '.join(cho)} (khâu chưa được làm "
+                              f"tiếp/chưa tới); so được khi các khâu đó được làm sau khi {mo} khoá")
+                kq["viec_he"].append(_viec("nhat_quan_xuyen_cong", mo_ta, lenh))
             elif muc == "can_xem":
                 kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"cần xem: {ten}", lenh))
     # ⑥ Hợp đồng SAP ↔ SAP hiện tại — chỉ khi đề tài đã có tài liệu G4 (trước G4 chưa có SAP để đối chiếu).
