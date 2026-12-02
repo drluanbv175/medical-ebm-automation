@@ -25,6 +25,15 @@ CÔNG THỨC (CONG_THUC, in kèm mọi báo cáo):
   trạng thái cổng: CHUA_DAT (còn mục chưa đạt) > CHUA_DO_DU (còn ⚪) > CHO_NGUOI (chỉ còn việc của người) > DAT.
 Đây là THANG NỘI BỘ của hệ, KHÔNG phải chuẩn quốc tế; không thay thẩm định độc lập, không mở/khoá cổng nào.
 
+CỔNG KHÔNG CHẤM (không tính «đã bắt đầu»):
+  CHUA_TOI      — chưa có checkpoint lẫn tài liệu;
+  CHUA_LAM_TIEP — cổng đứng SAU khâu cần hoàn thiện, đã có tài liệu nhưng chưa khoá (`buoc_dang_mo` vị trí
+                  CHUA_LAM_TIEP): tài liệu đó phải SINH LẠI sau khi khâu mở được khoá, nên chấm nó là chấm bản sẽ bị
+                  thay. Vá 02/12/2026 sau đo sống: bảng điểm từng chấm G4 của BTM «CHO_NGUOI 60,8» (mời người ký G4)
+                  khi G2 còn mở, và chấm G6/G10 «CHUA_DAT» khiến điểm đề tài không bao giờ tính được — trái nguyên
+                  tắc tổng «chỉ chuyển sang bước tiếp theo khi bước hiện tại đã đạt chuẩn».
+  Không đo được chuỗi khoá ⇒ không biết vị trí ⇒ vẫn chấm cổng có tài liệu (kèm ⚪ «chuỗi khoá») — không đoán.
+
 Lệnh:  python3 tools/cham_diem_nghien_cuu.py --study <mã> [--cong G2 G4] [--json]
 Mã thoát: 0 không còn CHUA_DAT/CHUA_DO_DU · 1 có CHUA_DAT · 2 có CHUA_DO_DU (không CHUA_DAT) · 3 tham số sai.
 Cần bác sĩ kiểm chứng.
@@ -43,11 +52,16 @@ import qms_chung as Q  # noqa: E402
 
 CONG = list(Q.CONG)
 TRUC = ("khoa_hoc", "nguyen_tac", "chat_luong")
-TRANG_THAI = ("CHUA_TOI", "CHUA_DAT", "CHUA_DO_DU", "CHO_NGUOI", "DAT")
+TRANG_THAI = ("CHUA_TOI", "CHUA_LAM_TIEP", "CHUA_DAT", "CHUA_DO_DU", "CHO_NGUOI", "DAT")
+# Hai trạng thái KHÔNG chấm — không tính vào «cổng đã bắt đầu».
+KHONG_CHAM = ("CHUA_TOI", "CHUA_LAM_TIEP")
+# Phải trùng buoc_dang_mo.CHUA_LAM_TIEP (test khoá sự trùng khớp — không import ở đầu tệp để công cụ nhẹ).
+VI_TRI_CHUA_LAM_TIEP = "CHUA_LAM_TIEP"
 THANG = "thang nội bộ của hệ — KHÔNG phải chuẩn quốc tế; không thay thẩm định độc lập, không mở/khoá cổng"
 CONG_THUC = ("tỷ lệ đạt trục = đạt/(tổng − chưa đo); độ phủ trục = (tổng − chưa đo)/tổng; điểm cổng = 100 × trung "
-             "bình tỷ lệ đạt 3 trục, chỉ khi 3 trục độ phủ 100%; điểm đề tài = trung bình điểm các cổng đã bắt đầu, "
-             "chỉ khi mọi cổng đã bắt đầu có điểm; ⚪ không bao giờ tính đạt")
+             "bình tỷ lệ đạt 3 trục, chỉ khi 3 trục độ phủ 100%; điểm đề tài = trung bình điểm các cổng đã bắt đầu "
+             "(không tính CHUA_TOI, CHUA_LAM_TIEP — cổng đứng sau khâu đang mở), chỉ khi mọi cổng đã bắt đầu có "
+             "điểm; ⚪ không bao giờ tính đạt")
 # Chỉ CAPA mức này giữ cổng ở «chưa đạt» — cùng ngưỡng chốt trình ký (nguyen_tac_cong.TRANG_THAI_KHOA_CAPA).
 MUC_CAPA_CHAN = ("nghiem_trong", "chinh")
 
@@ -191,10 +205,11 @@ def diem_cong(truc: Dict[str, Dict[str, Any]]) -> Optional[float]:
 
 # ── bộ đo thật (tiêm được để kiểm thử) ──────────────────────────────────────────────────────────────────────────────
 def _trang_thai_that(study: str, out_dir: Path) -> Dict[str, Dict[str, Any]]:
-    """{cổng: {co_tai_lieu, da_khoa}} — cùng nguồn chuỗi khoá với chốt thứ tự khâu (buoc_dang_mo.phan_tich)."""
+    """{cổng: {co_tai_lieu, da_khoa, vi_tri}} — cùng nguồn chuỗi khoá với chốt thứ tự khâu (buoc_dang_mo.phan_tich);
+    `vi_tri` cho biết cổng có đứng sau khâu cần hoàn thiện (CHUA_LAM_TIEP) hay không."""
     import buoc_dang_mo as BDM  # noqa: PLC0415
 
-    return {r["gate"]: {"co_tai_lieu": r.get("co_tai_lieu"), "da_khoa": r.get("da_khoa")}
+    return {r["gate"]: {"co_tai_lieu": r.get("co_tai_lieu"), "da_khoa": r.get("da_khoa"), "vi_tri": r.get("vi_tri")}
             for r in BDM.phan_tich(study, out_dir)["cong"]}
 
 
@@ -273,6 +288,11 @@ def cham(study: str, out_dir: Path, *, cong: Optional[List[str]] = None,
             bang.append({"gate": g, "trang_thai": "CHUA_TOI", "diem": None, "truc": None,
                          "ly_do": "chưa có checkpoint lẫn tài liệu — chưa tới khâu này, không chấm"})
             continue
+        if tt_khoa is not None and r_k.get("vi_tri") == VI_TRI_CHUA_LAM_TIEP:
+            bang.append({"gate": g, "trang_thai": "CHUA_LAM_TIEP", "diem": None, "truc": None,
+                         "ly_do": "chưa được làm tiếp — đứng sau khâu cần hoàn thiện (buoc_dang_mo); tài liệu có sẵn "
+                                  "phải sinh lại sau khi khâu mở được khoá, không chấm"})
+            continue
         try:
             c = cham_cong(study, g, out_dir)
         except Exception as exc:  # noqa: BLE001
@@ -287,7 +307,7 @@ def cham(study: str, out_dir: Path, *, cong: Optional[List[str]] = None,
               else "chưa đo đủ ba trục — KHÔNG chấm điểm (⚪ không bao giờ tính đạt)")
         bang.append({"gate": g, "trang_thai": tt, "diem": d, "truc": truc, "status_bo_cham": c.get("status"),
                      "ly_do": ly + (f"; bộ chấm lỗi: {c['loi']}" if c.get("loi") else "")})
-    bat_dau = [r for r in bang if r["trang_thai"] != "CHUA_TOI"]
+    bat_dau = [r for r in bang if r["trang_thai"] not in KHONG_CHAM]
     co_diem = [r for r in bat_dau if r["diem"] is not None]
     diem_de_tai = (round(sum(r["diem"] for r in co_diem) / len(co_diem), 1)
                    if bat_dau and len(co_diem) == len(bat_dau) else None)
@@ -310,7 +330,8 @@ def in_bao_cao(kq: Dict[str, Any]) -> str:
             "  " + " · ".join(f"{t} {n}" for t, n in kq["dem"].items() if n)]
     for r in kq["cong"]:
         if r["truc"] is None:
-            dong.append(f"  {r['gate']:<4} CHUA_TOI")
+            dong.append(f"  {r['gate']:<4} {r['trang_thai']}"
+                        + (" — sinh lại sau khi khâu mở được khoá" if r["trang_thai"] == "CHUA_LAM_TIEP" else ""))
             continue
         o = " | ".join(f"{t[:10]} {_pct(r['truc'][t]['ty_le_dat'])} phủ {_pct(r['truc'][t]['do_phu'])}" for t in TRUC)
         diem = r["diem"] if r["diem"] is not None else "—"
