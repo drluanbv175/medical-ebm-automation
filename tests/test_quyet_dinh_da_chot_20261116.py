@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import go_khung_ban_thao_g7 as GK  # noqa: E402
 import quyet_dinh_da_chot as QD  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "ZZ-QDDC"
 SAP = """# SAP
 
@@ -94,6 +96,7 @@ def _de_tai(tmp_path: Path, meta_them: dict | None = None) -> Path:
     (out / "approval_ledger.json").write_text(json.dumps([{"gate_id": "G2", "decision": "APPROVED",
                                                            "timestamp_utc": "2026-11-15T10:00:00+00:00"}]),
                                               encoding="utf-8", newline="\n")
+    _SC4.ghi(out)  # SAP đồ gá coi như đã ký G4 (bổ sung vào sổ cái G2 vừa ghi)
     return out
 
 
@@ -134,6 +137,7 @@ def test_lop_phu_khong_chep_o_trong_cua_sap(tmp_path, ma_tran):
     p = out / f"G4_A5_SAP_FINAL_{STUDY}.md"
     p.write_text(p.read_text().replace("Hồi quy Poisson với sai số chuẩn robust → RR", "[CẦN THỐNG KÊ VIÊN]"),
                  encoding="utf-8", newline="\n")
+    _SC4.ghi(out)  # SAP đồ gá coi như đã ký G4
     _moi, ng = QD.lop_phu(json.loads((out / "study_meta.json").read_text()), out, STUDY)
     assert "primary_analysis" not in ng
 

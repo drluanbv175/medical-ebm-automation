@@ -22,6 +22,8 @@ if str(TOOLS) not in sys.path:
 import kiem_chuan_de_cuong_theo_muc as K  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "X"
 MUC_8 = ("3", "4", "8", "10", "20b", "21a", "23a", "24b")
 
@@ -59,6 +61,7 @@ def _de_tai(d: Path, *, meta: dict | None = None, g9: dict | None = None, sap: s
         _ghi(d / "G9_PUBLICATION_READINESS.json", json.dumps({"data_availability": g9}, ensure_ascii=False))
     if sap is not None:
         _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", sap)
+        _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     if url is not None:
         _ghi(d / f"G2_REGISTRATION_DRAFT_{STUDY}.json", json.dumps(
             {"items": [{"number": 23, "label": "Summary Results", "value": {"protocol_url": url}}]}))

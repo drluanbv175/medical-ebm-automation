@@ -27,6 +27,8 @@ import gia_lap_kich_ban_them as KBT  # noqa: E402
 import gia_lap_tron_vong as TV  # noqa: E402
 import hoi_dong_cong as HD  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 
 # ── E. G3-T2 dùng đúng luật biến định danh của G5-AUTO-02 ─────────────────────────────────────────────────────────
 def _dong(ten: str, loai: str) -> list:
@@ -59,6 +61,7 @@ def _de_tai_g6(tmp_path: Path, script: str) -> Path:
     (d / "scripts").mkdir(parents=True)
     (d / "G6_A7_ANALYSIS_SCRIPTS_S.md").write_text("# A7\n", encoding="utf-8", newline="\n")
     (d / "G4_A5_SAP_FINAL_S.md").write_text(_SAP, encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     (d / "G6_checkpoint.json").write_text("{}", encoding="utf-8", newline="\n")
     (d / "scripts" / "03_analysis.R").write_text(script, encoding="utf-8", newline="\n")
     return d

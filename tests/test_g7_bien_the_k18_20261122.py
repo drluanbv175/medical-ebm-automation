@@ -24,6 +24,8 @@ import run_g4_auto as G4A  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "X"
 
 
@@ -300,6 +302,7 @@ MUC_CHEERS = ("4", "8", "10", "13", "18", "19")
 def _sap_kinh_te(d: Path, kt: dict) -> None:
     _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", "## PHẦN 3, SAP\n\n### §15 TỔN HẠI\n\n- **Cách đánh giá:** Hỏi chủ động\n"
          + "\n".join(G4A.muc_kinh_te(kt)) + "\n## PHẦN 4, THAY ĐỔI SAU KHI KHÓA\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
 
 
 def test_kinh_te_phuong_phap_chep_sap_16_dat_cheers(tmp_path):
@@ -332,6 +335,7 @@ def test_kinh_te_sap_thieu_ba_muc_moi_thi_o_can_va_thieu(tmp_path):
 def test_khong_co_sap_16_thi_khong_in_khoi_kinh_te(tmp_path):
     d = _meta(tmp_path, {})
     _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", "### §15 TỔN HẠI\n\n- **Cách đánh giá:** Hỏi chủ động\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     assert G7._khoi_kinh_te_g7(d, STUDY) == [] and G7._khoi_kinh_te_g7(tmp_path / "khong", STUDY) == []
 
 
@@ -468,6 +472,7 @@ def _de_tai_cum(d: Path, g1: dict = CUM_G1, sha_lech: bool = False) -> Path:
 
     _meta(d, {"G1": g1, "G3": CUM_G3})
     _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", SAP_CUM)
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     _ghi(d / f"SO_DO_LUONG_{STUDY}.csv", LUONG_CUM)
     du_lieu = "nhom,ma_pk,y\n" + "".join(f"{g},{pk},1\n" for g, pk, n in (("1", "A", 4), ("1", "B", 4),
                                                                          ("0", "C", 4), ("0", "D", 3))

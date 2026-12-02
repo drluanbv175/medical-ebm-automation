@@ -27,6 +27,8 @@ import cau_noi_spss as S  # noqa: E402
 import chay_sap_g6 as CS  # noqa: E402
 import phan_tich_nhan_to_r as NT  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 C1A = "hai-long-benh-nhan-C1a-BVQY175"
 D_C1A = NT.BASE / "exports" / C1A
 SAP_C1A = D_C1A / f"G4_A5_SAP_FINAL_{C1A}.md"
@@ -391,6 +393,7 @@ def _de_tai_g6(goc: Path, ts_nt: dict) -> Path:
     d.mkdir(parents=True)
     sap = d / "G4_A5_SAP_FINAL_NT.md"
     sap.write_text("# SAP\n§4\n", encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     dt = {"nguon_sap": sap.name, "sha256_sap": hashlib.sha256(sap.read_bytes()).hexdigest(), "phan_tich": [
         {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "thứ tự", "tham_so": {"outcome": "g1"}},
         {"id": "MO_nhan_to", "vai": "mo_ta", "sap_muc": "§3", "mo_ta": "giá trị cấu trúc", "tham_so": ts_nt}]}
