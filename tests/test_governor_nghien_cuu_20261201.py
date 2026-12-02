@@ -43,9 +43,11 @@ def _j(x) -> str:
     return json.dumps(x, ensure_ascii=False)
 
 
-def _bdm(dang_mo="G2", can_ht="G2", khoa=("G0", "G1"), tai_lieu=None, ngoai=(), goi_ky=()):
+def _bdm(dang_mo="G2", can_ht="G2", khoa=("G0", "G1"), tai_lieu=None, ngoai=(), goi_ky=(), ma=None):
+    """JSON giả của buoc_dang_mo — mang `ma_thoat` như công cụ thật (0 khoá hết · 1 có khâu mở · 2 có chỗ không đo)."""
     tai_lieu = set(tai_lieu if tai_lieu is not None else khoa)
     return {"khau_dang_mo": dang_mo, "khau_can_hoan_thien": can_ht,
+            "ma_thoat": ma if ma is not None else (0 if dang_mo is None else 1),
             "cong": [{"gate": g, "da_khoa": g in khoa, "co_tai_lieu": g in tai_lieu or g in khoa} for g in CONG],
             "chua_lam_tiep": [], "khoa_ngoai_thu_tu": list(ngoai),
             "danh_sach_khoa": [{"thu_tu": i + 1, "gate": g, "vai": ["PI"], "status": "READY"}
@@ -86,7 +88,7 @@ def _mac_dinh():
                                                      "cho_cong_truoc": []}), ""),
         ("so_khoa.py", "kiem"): (0, "🟢 sổ khoá nguyên vẹn", ""),
         ("capa.py", "ds"): (0, "", ""),
-        ("nhat_quan_xuyen_cong.py", None): (0, _j({"thong_so": []}), ""),
+        ("nhat_quan_xuyen_cong.py", None): (0, _j({"thong_so": [], "trang_thai_g10": "PASS"}), ""),
         ("hop_dong_sap.py", "kiem"): (0, _j({"hop_le": True}), ""),
         ("nguyen_tac_cong.py", "thong-bao"): (0, "[]", ""),
         ("nguyen_tac_cong.py", "ba-truc"): (0, _j({"cho_ky": True, "trang_thai": "DUOC_TRINH", "bam_ly_do": "b" * 64,
@@ -432,8 +434,10 @@ def test_capa_mo_la_viec_he():
 def test_nhat_quan_lech_cung_va_can_xem():
     nq = {"thong_so": [{"ma": "co_mau", "muc": "lech_cung", "ten": "cỡ mẫu"},
                        {"ma": "ket_cuc", "muc": "can_xem", "ten": "kết cục"},
-                       {"ma": "tk", "muc": "lech_mem", "ten": "thiết kế"}]}
-    kq = _do(nhat_quan_xuyen_cong_py=(1, _j(nq), ""))
+                       {"ma": "tk", "muc": "lech_mem", "ten": "thiết kế"}], "trang_thai_g10": "BLOCK"}
+    # Fixture theo ĐÚNG hợp đồng công cụ thật: có lệch cứng ⇒ BLOCK ⇒ mã 2 (02/12/2026: fixture cũ dùng mã 1 nên lỗi
+    # «mã 2 = không đo được» của governor không bị bắt).
+    kq = _do(nhat_quan_xuyen_cong_py=(2, _j(nq), ""))
     assert any("LỆCH CỨNG cỡ mẫu" in x for x in _mo_ta(kq, "vo_khoa"))
     assert any("kết cục" in x for x in _mo_ta(kq, "cho_nguoi"))
     assert any("thiết kế" in x for x in _mo_ta(kq, "viec_he", "nhat_quan_xuyen_cong"))
