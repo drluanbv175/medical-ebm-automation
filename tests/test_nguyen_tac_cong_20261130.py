@@ -185,7 +185,8 @@ def test_trinh_ky_chan_khi_vet_hong(out):
 
 
 def _capa(q, muc_do, cong):
-    return C.mo(q, {"muc_do": muc_do, "nguon_phat_hien": {"loai": "chot_may", "tham_chieu": "x"},
+    return C.mo(q, {"muc_do": muc_do, "loai_van_de": "VD-07",
+                    "nguon_phat_hien": {"loai": "chot_may", "tham_chieu": "x"},
                     "pham_vi": {"loai": "de_tai", "study": ST, "cong": cong},
                     "van_de": {"mo_ta": "lỗi", "can_cu": [{"loai": "tieu_chi", "gia_tri": "G1-AUTO-01"}]}},
                 TN, study=ST)["ma"]
