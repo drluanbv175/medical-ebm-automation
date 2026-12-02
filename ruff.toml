@@ -22,6 +22,8 @@ select = ["E", "F", "W", "I", "FA102"]
 "app/clinical_scores/verified.py" = ["E501"]
 # Danh mục nguyên văn STROBE/RECORD do tools/sinh_chuan_bao_cao_items.py sinh: không bẻ dòng chuỗi nguyên văn.
 "tools/chuan_bao_cao_items.py" = ["E501"]
+# Nguyên văn CONSORT-SW 2018 / PRIOR 2022 do tools/sinh_chuan_bien_the_items.py sinh (02/12/2026): không bẻ dòng.
+"tools/chuan_bien_the_items.py" = ["E501"]
 "app/sources/_fixtures.py" = ["E501"]
 # Chronic Care synthetic shadow module có nhiều chuỗi lâm sàng/narrative dài đang ở nhánh khác;
 # giữ nguyên nội dung để không làm sai fixture khi chạy kiểm định Phase 2D.

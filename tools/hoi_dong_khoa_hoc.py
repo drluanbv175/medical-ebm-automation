@@ -731,7 +731,7 @@ def ho_so_kiem_may(study: str, out_dir: Path, van: str, la_ban_chinh: bool, loai
     try:
         import kiem_chuan_de_cuong_theo_muc as K17  # noqa: PLC0415
 
-        dc = K17.doi_chieu(van, ra["thiet_ke"])
+        dc = K17.doi_chieu(van, ra["thiet_ke"], bien_the=K17.bien_the_cua(out_dir))
         ra["chuan_ap_dung"] = [c for c, _ in dc["chuan"]]
         thieu = [r for r in dc["ket_qua"] if r.trang_thai in ("thieu", "canh_bao")]
         ra["k17"] = {"dat": sum(1 for r in dc["ket_qua"] if r.trang_thai == "dat"), "thieu": len(thieu),
