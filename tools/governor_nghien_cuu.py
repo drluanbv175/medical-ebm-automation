@@ -508,9 +508,17 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
         if not isinstance(hd, dict):
             kq["khong_do"].append(_viec("hop_dong_sap", f"không đo được hợp đồng SAP (mã {rc})"))
         elif not hd.get("hop_le"):
-            mo_ta = "; ".join(str(x) for x in hd.get("loi") or []) or "hợp đồng SAP không hợp lệ"
+            mo_ta = ("; ".join(str(x) for x in hd.get("loi") or []) or "hợp đồng SAP không hợp lệ")[:300]
             nhom = "vo_khoa" if "G4" in kq["da_khoa"] else "viec_he"
-            kq[nhom].append(_viec("hop_dong_sap", mo_ta[:300], f"python3 tools/hop_dong_sap.py kiem --study {st}"))
+            if nhom == "viec_he" and "G4" in kq["chua_lam_tiep"]:
+                # Nguyên tắc tổng (a) «sửa đúng khâu rồi khoá»: G4 thuộc diện CHƯA ĐƯỢC LÀM TIẾP (khâu trước còn mở) ⇒
+                # lập lại hợp đồng SAP lúc này là sửa khâu SAU — vẫn là việc hệ (R-14) nhưng CHƯA TỚI LƯỢT; làm khi khâu
+                # đang mở đã khoá và G4 được sinh lại (03/12/2026: BTM đang mở G2 mà governor ghi «hệ làm tiếp: chạy lại
+                # hop_dong_sap.py ghi»).
+                mo = kq.get("khau_can_hoan_thien") or kq.get("khau_dang_mo") or "khâu đang mở"
+                mo_ta = (f"{mo_ta} — chưa tới lượt: G4 chưa được làm tiếp; lập lại hợp đồng SAP sau khi {mo} khoá và "
+                         "G4 được sinh lại (không sửa khâu sau trước)")
+            kq[nhom].append(_viec("hop_dong_sap", mo_ta, f"python3 tools/hop_dong_sap.py kiem --study {st}"))
     # ⑦ Cổng đang chặn (đo một lần cho mọi đề tài): đã khoá mà bị chặn ⇒ vỡ khoá; lý do thuộc hệ ⇒ việc hệ; còn lại
     # ⇒ THÔNG BÁO cho bác sĩ (mở/cho qua cổng là quyền bác sĩ — P-08).
     if cong_chan is None:
