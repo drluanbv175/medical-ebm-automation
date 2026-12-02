@@ -76,7 +76,7 @@ def _mo_ta(kq, nhom, nguon=None):
     return [x["mo_ta"] for x in kq[nhom] if nguon is None or x["nguon"] == nguon]
 
 
-_NQ_BLOCK = {"thong_so": [{"ma": "hop_dong_sap", "muc": "lech_cung", "ten": "Hợp đồng SAP", "ghi_chu": "SAP đã đổi"},
+_NQ_BLOCK = {"thong_so": [{"ma": "co_mau", "muc": "lech_cung", "ten": "Cỡ mẫu", "ghi_chu": "G3 ≠ đề cương"},
                           {"ma": "ket_cuc_chinh", "muc": "lech_mem", "ten": "Kết cục chính", "ghi_chu": "lệch mềm"}],
              "trang_thai_g10": "BLOCK"}
 
@@ -84,7 +84,7 @@ _NQ_BLOCK = {"thong_so": [{"ma": "hop_dong_sap", "muc": "lech_cung", "ten": "H�
 # ───────────────────────────────────────────────────────────────────────────── nhất quán xuyên cổng
 def test_nhat_quan_ma_2_block_la_vo_khoa_khong_phai_khong_do():
     kq = _do({("nhat_quan_xuyen_cong.py", None): (2, _j(_NQ_BLOCK), "")})
-    assert any("LỆCH CỨNG Hợp đồng SAP" in x for x in _mo_ta(kq, "vo_khoa", "nhat_quan_xuyen_cong"))
+    assert any("LỆCH CỨNG Cỡ mẫu" in x for x in _mo_ta(kq, "vo_khoa", "nhat_quan_xuyen_cong"))
     assert any("lech_mem: Kết cục chính" in x for x in _mo_ta(kq, "viec_he", "nhat_quan_xuyen_cong"))
     assert not _mo_ta(kq, "khong_do", "nhat_quan_xuyen_cong")
     assert G.ket_luan(kq) == "VO_KHOA"
@@ -112,6 +112,40 @@ def test_nhat_quan_ma_1_review_la_viec_he():
     kq = _do({("nhat_quan_xuyen_cong.py", None): (1, _j(nq), "")})
     assert any("chua_du: alpha" in x for x in _mo_ta(kq, "viec_he", "nhat_quan_xuyen_cong"))
     assert not _mo_ta(kq, "khong_do", "nhat_quan_xuyen_cong")
+
+
+_NQ_SAP = {"thong_so": [{"ma": "hop_dong_sap", "muc": "lech_cung", "ten": "Hợp đồng SAP", "ghi_chu": "SAP đã đổi"}],
+           "trang_thai_g10": "BLOCK"}
+_SAP_SAI = (1, _j({"hop_le": False, "loi": ["SAP đã ĐỔI sau khi lập hợp đồng"]}), "")
+
+
+def test_r14_hop_dong_sap_lech_la_viec_he_khong_trung_khi_g4_chua_khoa():
+    # Đúng ca BTM 02/12/2026: G4 có tài liệu nhưng chưa khoá ⇒ R-14 «hợp đồng SAP lệch SAP ⇒ việc hệ»; ⑥ đo trực tiếp ⇒
+    # nhất quán KHÔNG ghi trùng, KHÔNG thành vỡ khoá.
+    bdm = _bdm()
+    bdm["cong"] = [dict(c, co_tai_lieu=c["co_tai_lieu"] or c["gate"] == "G4") for c in bdm["cong"]]
+    kq = _do({("buoc_dang_mo.py", None): (1, _j(bdm), ""), ("nhat_quan_xuyen_cong.py", None): (2, _j(_NQ_SAP), ""),
+              ("hop_dong_sap.py", "kiem"): _SAP_SAI})
+    assert not _mo_ta(kq, "vo_khoa")
+    assert not _mo_ta(kq, "viec_he", "nhat_quan_xuyen_cong") and not _mo_ta(kq, "khong_do", "nhat_quan_xuyen_cong")
+    assert [x for x in _mo_ta(kq, "viec_he", "hop_dong_sap") if "SAP đã ĐỔI" in x]
+
+
+def test_r14_hop_dong_sap_vo_khoa_khi_g4_da_khoa():
+    bdm = _bdm(dang_mo="G5")
+    bdm["cong"] = [dict(c, da_khoa=c["gate"] in ("G0", "G1", "G2", "G3", "G4"),
+                        co_tai_lieu=c["gate"] in ("G0", "G1", "G2", "G3", "G4")) for c in bdm["cong"]]
+    bdm["khau_can_hoan_thien"] = "G5"
+    kq = _do({("buoc_dang_mo.py", None): (1, _j(bdm), ""), ("nhat_quan_xuyen_cong.py", None): (2, _j(_NQ_SAP), ""),
+              ("hop_dong_sap.py", "kiem"): _SAP_SAI})
+    assert [x for x in _mo_ta(kq, "vo_khoa", "hop_dong_sap") if "SAP đã ĐỔI" in x]
+    assert not _mo_ta(kq, "vo_khoa", "nhat_quan_xuyen_cong")
+
+
+def test_r14_hop_dong_sap_khi_chua_co_tai_lieu_g4_la_viec_he_tu_nhat_quan():
+    kq = _do({("nhat_quan_xuyen_cong.py", None): (2, _j(_NQ_SAP), "")})
+    assert any("lech_cung: Hợp đồng SAP" in x for x in _mo_ta(kq, "viec_he", "nhat_quan_xuyen_cong"))
+    assert not _mo_ta(kq, "vo_khoa")
 
 
 # ───────────────────────────────────────────────────────────────────────────── khâu đang mở
@@ -142,13 +176,13 @@ def test_hop_dong_that_nhat_quan_block(monkeypatch, tmp_path, capsys):
     _de_tai_tam(tmp_path)
     monkeypatch.setattr(NQ, "BASE", tmp_path)
     ket = {"study": ST, "thiet_ke": None, "thong_so": [
-        {"ma": "hop_dong_sap", "muc": NQ.MUC_LECH_CUNG, "ten": "Hợp đồng SAP", "ghi_chu": "SAP đã đổi", "nguon": []}]}
+        {"ma": "co_mau", "muc": NQ.MUC_LECH_CUNG, "ten": "Cỡ mẫu", "ghi_chu": "G3 ≠ đề cương", "nguon": []}]}
     monkeypatch.setattr(NQ, "doi_chieu", lambda _out, _st: ket)
     rc = NQ.main(["--study", ST, "--json"])
     out = capsys.readouterr().out
     assert rc == 2  # hợp đồng thật: có lệch cứng ⇒ BLOCK ⇒ mã 2
     kq = _do({("nhat_quan_xuyen_cong.py", None): (rc, out, "")})
-    assert any("LỆCH CỨNG Hợp đồng SAP" in x for x in _mo_ta(kq, "vo_khoa", "nhat_quan_xuyen_cong"))
+    assert any("LỆCH CỨNG Cỡ mẫu" in x for x in _mo_ta(kq, "vo_khoa", "nhat_quan_xuyen_cong"))
     assert not _mo_ta(kq, "khong_do", "nhat_quan_xuyen_cong")
 
 

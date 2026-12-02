@@ -482,8 +482,19 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
         kq["khong_do"].append(_viec("nhat_quan_xuyen_cong", f"không đo được nhất quán (mã {rc}) {err.strip()[:120]}"))
     else:
         lenh = f"python3 tools/nhat_quan_xuyen_cong.py --study {st}"
+        sap_do_o_6 = "G4" in kq.get("co_tai_lieu", []) or "G4" in kq["da_khoa"]
         for x in nq["thong_so"]:
             muc, ten = x.get("muc"), f"{x.get('ten') or x.get('ma')}: {x.get('ghi_chu') or ''}".strip()
+            if x.get("ma") == "hop_dong_sap":
+                # R-14 nguyên văn: «hợp đồng SAP lệch SAP ⇒ việc hệ» (vỡ khoá chỉ khi G4 đã khoá — đo trực tiếp ở ⑥).
+                # ⑥ chạy ⇒ không ghi trùng; ⑥ không chạy (chưa có tài liệu G4) ⇒ ghi là việc hệ / cần xem.
+                if sap_do_o_6:
+                    continue
+                if muc in ("lech_cung", "lech_mem", "chua_du"):
+                    kq["viec_he"].append(_viec("nhat_quan_xuyen_cong", f"{muc}: {ten}", lenh))
+                elif muc == "can_xem":
+                    kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"cần xem: {ten}", lenh))
+                continue
             if muc == "lech_cung":
                 kq["vo_khoa"].append(_viec("nhat_quan_xuyen_cong", f"LỆCH CỨNG {ten}", lenh))
             elif muc in ("lech_mem", "chua_du"):
