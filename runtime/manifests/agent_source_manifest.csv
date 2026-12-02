@@ -1,6 +1,6 @@
 path,sha256,size_bytes
 .claude/agents/an-toan-nghien-cuu.md,d5ac76e249f0e13735de00b25817a4fe57f38d5e378e05e2a08675a44d155e57,28665
-.claude/agents/bien-so-nghien-cuu.md,7bbbabc731cdbd5fc1b8da4c4d62075a4ceb6e358dcf495cafeb4a6f2d9ee236,39816
+.claude/agents/bien-so-nghien-cuu.md,9721c16f37ec6997b788b86f1f935e533c06433fc7924ad6ef14b81db895e8cc,41532
 .claude/agents/binh-duyet.md,57474ee98e9632e4ed6fcb623ed452ebeabca7c3633753faef197674c9eea520,39782
 .claude/agents/cap-nhat-guideline.md,efba1b98babb263eedb3cf07904168bbae9150dc831366b2a5f4dfa2363c7d96,24865
 .claude/agents/cau-hoi-nghien-cuu.md,b77a292b7cd055245f3c760d3cbc43c05451acab4c1d1d8509e889507a0841cb,32318
@@ -16,7 +16,7 @@ path,sha256,size_bytes
 .claude/agents/dieu-phoi-g1.md,8538c05c7bb75a4a4a1d71429d7f17fcb96de52ff87160399254d7d212a587f5,35617
 .claude/agents/dieu-phoi-g10.md,299c0e875ef23f8e8ffe22e518664affd6df0ba5021e83108637a5937152bff5,40425
 .claude/agents/dieu-phoi-g2.md,59086eefbc46a3f25e72e9e16a4a3c28f7479fd177b864e2979f7771856be5e0,31284
-.claude/agents/dieu-phoi-g3.md,04bf0ada36e08d2be885a42e6b5d11ace786c938ecc498fd84f3095b10052045,28474
+.claude/agents/dieu-phoi-g3.md,dd6efe1c3d0acd7f1b1dc8aeccab801ef0dda74c4fc07fe9c19d2e89488e64a1,29052
 .claude/agents/dieu-phoi-g4.md,da1f6ff7dc9fe7e9bfffebd67a6655781776981c04a2211f10d05fba8e2ef193,31898
 .claude/agents/dieu-phoi-g5.md,c9b9495634d73ed76df3891ef6d046b2579efebd0699888dfb1649e4117ef2a6,29757
 .claude/agents/dieu-phoi-g6.md,e09568c4c8634b946c91fc6a956fac868c7ab0740ba853c165adaf1206c1dec7,30147
