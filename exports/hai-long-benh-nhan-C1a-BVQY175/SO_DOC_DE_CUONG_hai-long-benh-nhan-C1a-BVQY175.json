@@ -3315,11 +3315,11 @@
    "loai": "cau"
   },
   "cau:2.6.1.1:11": {
-   "bam": "b4136e8ba73fa03f",
+   "bam": "f4ad46b41b36e8e9",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 10 (C089↔[29]): agent đối chiếu Bảng 5 của [29] thấy câu cũ bỏ sót kết quả ngược chiều — chỉ số EQ-5D cao hơn đi với điểm hài lòng chung thấp hơn (−18,2*, KTC −33,9; −2,5); câu mới nêu đủ cả hai chiều trong ngoặc đơn, giữ [29] và phần giả định của nhóm nghiên cứu (Phụ lục D).",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
    "loai": "cau"
   },
   "cau:2.6.1.1:12": {
@@ -11243,11 +11243,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:15": {
-   "bam": "144cc149a720feed",
+   "bam": "9b483fb5756b31ef",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu B1 (mục 9–III), Phụ lục C (26 câu Phần 1 + 30 câu A–F + G1–G3 + câu mở), D (D.1–D.5) và E (Bảng E.1): số câu và mã câu khớp thân đề cương (câu 12/14/15/17/18/21/22/23/25/26 ở 2.6.1.1, 2.6.6, D.1); cấu trúc 6/8/10/3/2/1 = 30 câu; ô KSD đúng A3, A4, C8, D2, D3 và khớp mã 7 ở E.1; mã hoá E.1 khớp từng lựa chọn của phiếu; thời gian chờ hiệu dụng và hai chỉ báo khớp 2.6.4.3; kịch bản (8)–(12) khớp danh sách 2.6.6; trích dẫn ở D.1 khớp nguồn: [55] Tran 2017 (PubMed: chờ lâu hơn ở người có BHYT), [29] Hwang 2020 (PMC Bảng 5: đau/khó chịu −4,4*, lo âu/trầm cảm −2,5*, EQ-VAS không ý nghĩa), [6] Lê Đình Son 2026 (tóm tắt: nhóm đăng ký trực tuyến hài lòng cao hơn, p < 0,05).",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:53:15",
+   "can_cu": "Đọc trọn mục danh sách sau sửa 02/12/2026. Phân xử A12 mục 25 (C143↔[29]): bổ sung kết quả ngược chiều của chỉ số EQ-5D (Bảng 5 của [29]: hệ số −18,2*, KTC −33,9; −2,5) bên cạnh đau/khó chịu, lo âu/trầm cảm và EQ-VAS không có ý nghĩa; giữ [29] và phần giả định đường nhân quả của đề tài.",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
    "loai": "cau"
   },
   "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:16": {
@@ -27186,6 +27186,24 @@
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-01T21:54:31",
    "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.6.1.1:11",
+   "bam": "f4ad46b41b36e8e9",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 10 (C089↔[29]): agent đối chiếu Bảng 5 của [29] thấy câu cũ bỏ sót kết quả ngược chiều — chỉ số EQ-5D cao hơn đi với điểm hài lòng chung thấp hơn (−18,2*, KTC −33,9; −2,5); câu mới nêu đủ cả hai chiều trong ngoặc đơn, giữ [29] và phần giả định của nhóm nghiên cứu (Phụ lục D).",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:15",
+   "bam": "9b483fb5756b31ef",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn mục danh sách sau sửa 02/12/2026. Phân xử A12 mục 25 (C143↔[29]): bổ sung kết quả ngược chiều của chỉ số EQ-5D (Bảng 5 của [29]: hệ số −18,2*, KTC −33,9; −2,5) bên cạnh đau/khó chịu, lo âu/trầm cảm và EQ-VAS không có ý nghĩa; giữ [29] và phần giả định đường nhân quả của đề tài.",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
+   "loai": "cau"
   }
  ]
 }

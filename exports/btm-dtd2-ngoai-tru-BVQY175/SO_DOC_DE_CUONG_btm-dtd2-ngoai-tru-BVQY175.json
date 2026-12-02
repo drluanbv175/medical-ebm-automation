@@ -1587,11 +1587,11 @@
    "loai": "cau"
   },
   "cau:1.4:4": {
-   "bam": "1939248fb525201b",
+   "bam": "35cc36e175670798",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 203–275 (Chương 1): số liệu đối chiếu PubMed tóm tắt/toàn văn — [24] [29] [32] [42] [54] [58] [16] [19] [46] [49] [56] [60] [62] [17] (toàn văn PMC11538071 Bảng 3) khớp; bảng tổng hợp 1.4 khớp văn xuôi; khoảng trống 1.6 nhất quán với mục tiêu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 4 (C039↔[37]) máy đúng: nguồn [37] là nghiên cứu ở tám phòng khám đa khoa tuyến chăm sóc ban đầu bang Victoria, không đại diện toàn nước Úc; câu đã giới hạn đúng phạm vi, giữ 17% và [37]; vế REVEAL-CKD [58] không đổi.",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
    "loai": "cau"
   },
   "cau:1.4:5": {
@@ -2859,11 +2859,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.6.4:1:6": {
-   "bam": "bc4a2cc7d82108b9",
+   "bam": "0df867541b23f95c",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 327–388 (2.6.1–2.6.4): kiểm định phiếu ba bước (I-CVI theo Polit [51][52]; trích thử; độ tin cậy giữa hai người trích 10% = 39 hồ sơ, kappa và ICC theo [23][26][30][41][43], phương pháp trích hồ sơ theo [33]); quy trình 2.6.2 nhất quán mốc T0 và 2.2; biến 2.6.3 khớp Phụ lục C/D; bảng sai số 2.6.4 có biện pháp cho từng nguồn sai lệch",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc trọn hàng bảng sau sửa 02/12/2026. Phân xử PB mục 36 máy đúng (câu cụt «nêu ở mục 3.7.»): đã viết lại thành «hạn chế này được nêu ở mục 3.7.»; đối chiếu mục 3.7 dòng 786 có đúng hạn chế này; nội dung còn lại của hàng không đổi.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T20:34:51",
    "loai": "hang_bang"
   },
   "hang_bang:2.6.4:1:7": {
@@ -3355,11 +3355,11 @@
    "loai": "cau"
   },
   "cau:2.6.5:54": {
-   "bam": "71c95eb57f8cd1c8",
+   "bam": "8b6e556186741fcc",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 389–476 (2.6.5): phương pháp phân tích khớp SAP v1.0 đã khoá (Phụ lục A): hồi quy Poisson sai số chuẩn vững cho PR [18], gán đa trị 20 bộ [57][61], ĐN1–ĐN9; phần mềm có phiên bản",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 27 (C133↔[61]) máy đúng: [61] (White, Royston, Wood 2011) nêu quy tắc m ít nhất bằng phần trăm số ca không đầy đủ, không phải «xấp xỉ»; câu đã đổi thành «ít nhất bằng», giữ m = 20 và quy tắc nâng m khi tỷ lệ thiếu vượt 20%.",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
    "loai": "cau"
   },
   "cau:2.6.5:55": {
@@ -19021,6 +19021,33 @@
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-02T12:21:18",
    "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:1.4:4",
+   "bam": "35cc36e175670798",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 4 (C039↔[37]) máy đúng: nguồn [37] là nghiên cứu ở tám phòng khám đa khoa tuyến chăm sóc ban đầu bang Victoria, không đại diện toàn nước Úc; câu đã giới hạn đúng phạm vi, giữ 17% và [37]; vế REVEAL-CKD [58] không đổi.",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.6.4:1:6",
+   "bam": "0df867541b23f95c",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn hàng bảng sau sửa 02/12/2026. Phân xử PB mục 36 máy đúng (câu cụt «nêu ở mục 3.7.»): đã viết lại thành «hạn chế này được nêu ở mục 3.7.»; đối chiếu mục 3.7 dòng 786 có đúng hạn chế này; nội dung còn lại của hàng không đổi.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T20:34:51",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.6.5:54",
+   "bam": "8b6e556186741fcc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 27 (C133↔[61]) máy đúng: [61] (White, Royston, Wood 2011) nêu quy tắc m ít nhất bằng phần trăm số ca không đầy đủ, không phải «xấp xỉ»; câu đã đổi thành «ít nhất bằng», giữ m = 20 và quy tắc nâng m khi tỷ lệ thiếu vượt 20%.",
+   "vai": "agent — đọc đối chiếu toàn văn",
+   "thoi_diem": "2026-12-02T20:34:51",
+   "loai": "cau"
   }
  ]
 }
