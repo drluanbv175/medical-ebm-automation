@@ -1,0 +1,873 @@
+"""governor_nghien_cuu.py — RESEARCH GOVERNOR: kiểm hiến chương + lượt giám sát mọi đề tài thật (01/12/2026).
+
+VÌ SAO CÓ. Bác sĩ 01/12/2026 (nguyên văn): «Hãy hoàn thiện dieu-phoi-nghien-cuu như một "Research Governor Agent" làm
+trung tâm điều phối toàn bộ 10 cổng.Agent này sẽ thay tôi chịu trách nhiều điều phối cả hệ thống nghiên cứu.Xây dựng
+một cách tốt nhất cho tôi,xây dựng từ bộ nguyên tắc (Principles), yêu cầu (Requirements) và chức năng nhiệm vụ rõ
+ràng.Sau đó hoàn thiện các vấn đề được đề xuất và nâng cấp».
+
+Đo sống trước khi xây: hệ đã có đủ công cụ từng khâu (buoc_dang_mo, so_khoa, capa, nhat_quan_xuyen_cong, hop_dong_sap,
+nguyen_tac_cong, hoi_dong_cong) nhưng KHÔNG có nhịp nào tự rà mọi đề tài thật — agent chỉ chạy khi bác sĩ mở phiên và
+hỏi. Ví dụ thật: hợp đồng SAP của C1a lệch bản SAP (G4-AUTO-13) chỉ lộ khi pytest toàn bộ chạy trong một PR. Công cụ
+này KHÔNG viết lại phép đo nào: nó gọi đúng các công cụ sẵn có (chỉ đọc), gộp thành MỘT bảng theo đề tài, và kiểm
+hiến chương `config/research_governor.json` (nguyên tắc → yêu cầu → chức năng) có truy nguyên đủ hay không.
+
+Lệnh:
+  python3 tools/governor_nghien_cuu.py hien-chuong [--json]
+      0 đạt · 1 có lỗi · 2 không lỗi nhưng còn phần chưa đo được (⚪ — vd vắng repo gốc EBM) · 3 tham số sai
+  python3 tools/governor_nghien_cuu.py luot [--study <mã> ...] [--ghi] [--json]
+      0 mọi khâu đã khoá, không việc nào · 1 có việc (vỡ khoá · việc hệ · việc người · gói ký) · 2 có phần không đo
+      được · 3 tham số sai. `--ghi` lưu `state/governor/luot-gan-nhat.json` (+ bản theo ngày); không cờ thì không
+      ghi gì.
+  python3 tools/governor_nghien_cuu.py bao-cao [--tep <json>] [--toi-da-ngay N]
+      In báo cáo một trang từ lượt đã lưu; lượt cũ hơn hạn ⇒ ⚪ và mã 2.
+
+GIẢI THÍCH & TRUY VẾT (bác sĩ 01/12/2026: «…mọi quyết định phải có khả năng giải thích và truy vết.»): mỗi lệnh đo
+để lại một dòng `vet` (lệnh · mã thoát · SHA-256 đầu ra · số giây) và mỗi kết luận đề tài có `ly_do_ket_luan` (luật đã
+áp + nguồn của từng mục). Mỗi gói ký được kiểm BA TRỤC (`nguyen_tac_cong.py ba-truc` — khoa học · đạo đức & nguyên tắc
+· chất lượng; chỉ đọc): chưa đủ ⇒ không trình như gói sẵn sàng, ghi thành việc hệ kèm lý do theo trục.
+
+Ranh giới: công cụ CHỈ gọi các lệnh trong `LENH_DUOC_GOI` (đo, chỉ đọc) — không ký, không ghi sổ cái, không cho qua
+cổng, không mở khoá, không chụp sổ khoá. Cần bác sĩ kiểm chứng.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import datetime as dt
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import unicodedata
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows: ép UTF-8 cho tiếng Việt và ký hiệu màu
+
+REPO = Path(__file__).resolve().parents[1]
+TEP_HIEN_CHUONG = REPO / "config" / "research_governor.json"
+TEP_PHAN_CONG = REPO / "config" / "phan_cong_cong_cu.json"
+TEP_AGENT = REPO / ".claude" / "agents" / "dieu-phoi-nghien-cuu.md"
+THU_MUC_TRANG_THAI = REPO / "state" / "governor"
+TEP_LUOT_GAN_NHAT = THU_MUC_TRANG_THAI / "luot-gan-nhat.json"
+SCHEMA_HIEN_CHUONG = "ebm.research_governor/1"
+SCHEMA_LUOT = "ebm.governor_luot/1"
+AGENT = "dieu-phoi-nghien-cuu"
+TEN_CONG_CU = "governor_nghien_cuu.py"
+CONG = tuple(f"G{i}" for i in range(11))  # thứ tự cổng G0→G10 (không import engine)
+_MA = {"nguyen_tac": re.compile(r"^P-\d{2}$"), "yeu_cau": re.compile(r"^R-\d{2}$"),
+       "chuc_nang": re.compile(r"^F-\d{2}$")}
+
+# Mọi lệnh lượt giám sát được phép gọi: (tệp công cụ, lệnh con hoặc None). Toàn bộ là lệnh ĐO, chỉ đọc. Thêm lệnh ghi
+# (approve_gate, cho-qua, duyet, chup --ghi, so_khoa mo, capa mo…) vào đây là vượt thẩm quyền — test khoá danh sách.
+LENH_DUOC_GOI: frozenset = frozenset({
+    ("list_studies.py", None),
+    ("buoc_dang_mo.py", None),
+    ("nhat_quan_xuyen_cong.py", None),
+    ("hop_dong_sap.py", "kiem"),
+    ("so_khoa.py", "kiem"),
+    ("capa.py", "ds"),
+    ("nguyen_tac_cong.py", "thong-bao"),
+    ("hoi_dong_cong.py", "trach-nhiem"),
+    ("nguyen_tac_cong.py", "ba-truc"),
+    ("cham_diem_nghien_cuu.py", None),
+    ("quan_tri_du_lieu.py", None),
+    ("phan_tich_tac_dong.py", None),
+})
+# Miền quản trị dữ liệu (quan_tri_du_lieu.py) và nhóm khi CHƯA ĐẠT: D4 toàn vẹn sau khoá / D5 phả hệ G5→G6 hỏng là dữ
+# liệu ĐÃ KHOÁ bị lệch ⇒ vỡ khoá; D1 khai báo / D2 quy trình / D6 sàng PII ⇒ hệ sửa tại nguồn. D3 (chất lượng cổng G5)
+# chỉ tóm tắt — việc cụ thể của G5 đi qua bước ② khi G5 là khâu cần hoàn thiện (không sửa cổng sau khâu đang mở).
+_QTDL_VO_KHOA = ("D4", "D5")
+_QTDL_VIEC_HE = ("D1", "D2", "D6")
+_CO_CAM = ("--ghi", "--ap-dung", "--write")
+
+# Tiền tố lý do chặn thuộc VIỆC CỦA HỆ — đúng chuỗi do `nguyen_tac_cong.trinh_ky` sinh (khớp giác quan cổng chặn của
+# tools/tu_de_xuat_viec.py ở repo gốc). Lý do khác ⇒ thông báo cho bác sĩ (cho qua là quyền bác sĩ).
+_LY_DO_VIEC_HE = re.compile(r"^(hệ còn việc:|cổng tiền đề chưa đạt:|bộ chấm phát tiêu chí chưa gán trách nhiệm|"
+                            r"nguyên tắc \S+ «.*» chưa đo được)")
+
+ChayLenh = Callable[[List[str], int], Tuple[int, str, str]]
+
+
+# ───────────────────────────────────────────────────────────────────────────── tiện ích chung
+def goc_ebm() -> Path:
+    """Gốc repo EBM (chứa sync/, tools/ của repo gốc): biến EBM_WORKSPACE_ROOT, mặc định thư mục cha của repo này."""
+    bien = os.environ.get("EBM_WORKSPACE_ROOT", "").strip()
+    return Path(bien) if bien else REPO.parent
+
+
+def _gon(s: str) -> str:
+    """Gom mọi khoảng trắng (kể cả xuống dòng) thành một dấu cách — để so nguyên văn trong tệp có ngắt dòng."""
+    return re.sub(r"\s+", " ", unicodedata.normalize("NFC", s or "")).strip()
+
+
+def _doc_json(p: Path) -> Optional[Any]:
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _ghi_json_nguyen_tu(p: Path, du_lieu: Any) -> None:
+    """Ghi qua tệp .tam rồi os.replace — không bao giờ để lại tệp ghi dở."""
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tam = p.with_name(p.name + ".tam")
+    tam.write_text(json.dumps(du_lieu, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    os.replace(tam, p)
+
+
+# ───────────────────────────────────────────────────────────────────────────── HIẾN CHƯƠNG
+def _giai_duong(duong: str, repo: Path, goc: Path) -> Tuple[Path, bool]:
+    """(đường tuyệt đối, có phải repo gốc). «../x» thuộc repo gốc EBM, còn lại thuộc repo này."""
+    if duong.startswith("../"):
+        return goc / duong[3:], True
+    return repo / duong, False
+
+
+def kiem_hien_chuong(hc: Any, *, repo: Path, goc: Path, agent_md: Optional[str], phan_cong: Optional[Dict[str, Any]],
+                     so_khoa_nt: Optional[Dict[str, Any]], ntd: Optional[Dict[str, Any]],
+                     lich: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Kiểm truy nguyên P → R → F của hiến chương. Trả {loi, chua_do, dem}. Hàm thuần — mọi tệp do người gọi đọc.
+
+    `so_khoa_nt`/`ntd` = None nghĩa là tệp của repo gốc VẮNG ⇒ ⚪ (chưa đối chiếu được), không bao giờ là đạt.
+    `lich` = {"ky_vong": <sync/lich-nen-ky-vong.json>, "skill": <văn bản SKILL của tác vụ tuần hoặc None>}; `lich` None
+    hoặc `ky_vong` None ⇒ ⚪ (vắng repo gốc) — nhịp tuần khai trong hiến chương mà lịch nền không có thì lượt tuần không
+    bao giờ nổ và không ai canh (cảm biến lịch nền chỉ canh tác vụ có trong sổ kỳ vọng)."""
+    loi: List[str] = []
+    chua_do: List[str] = []
+    if not isinstance(hc, dict):
+        return {"loi": ["hiến chương không đọc được (không phải đối tượng JSON)"], "chua_do": [], "dem": {}}
+    if hc.get("schema") != SCHEMA_HIEN_CHUONG:
+        loi.append(f"schema phải là {SCHEMA_HIEN_CHUONG}")
+    if (hc.get("vai") or {}).get("agent") != AGENT:
+        loi.append(f"vai.agent phải là {AGENT}")
+    tang: Dict[str, List[Dict[str, Any]]] = {}
+    for khoa, mau in _MA.items():
+        ds = hc.get(khoa)
+        if not isinstance(ds, list) or not ds:
+            loi.append(f"thiếu tầng {khoa}")
+            tang[khoa] = []
+            continue
+        gap = set()
+        for x in ds:
+            ma = (x or {}).get("ma", "")
+            if not mau.match(str(ma)):
+                loi.append(f"{khoa}: mã sai khuôn «{ma}»")
+            if ma in gap:
+                loi.append(f"{khoa}: mã trùng {ma}")
+            gap.add(ma)
+        tang[khoa] = [x for x in ds if isinstance(x, dict)]
+    P = {x["ma"]: x for x in tang["nguyen_tac"] if "ma" in x}
+    R = {x["ma"]: x for x in tang["yeu_cau"] if "ma" in x}
+    F = {x["ma"]: x for x in tang["chuc_nang"] if "ma" in x}
+
+    def _kiem_cong_cu(ds: Any, chu: str) -> None:
+        if not isinstance(ds, list) or not ds:
+            loi.append(f"{chu}: không có công cụ/phép đo nào")
+            return
+        for d in ds:
+            p, la_goc = _giai_duong(str(d), repo, goc)
+            if p.is_file():
+                continue
+            if la_goc and not (goc / "tools").is_dir():
+                chua_do.append(f"{chu}: {d} thuộc repo gốc EBM — vắng repo gốc, chưa đo được")
+            else:
+                loi.append(f"{chu}: công cụ không tồn tại: {d}")
+
+    # Tầng nguyên tắc: nguyên văn hoặc tham chiếu có thật; mỗi nguyên tắc phải có yêu cầu thực thi.
+    dung_p = {p for r in R.values() for p in (r.get("tu_nguyen_tac") or [])}
+    for ma, p in P.items():
+        if not p.get("nguon"):
+            loi.append(f"{ma}: thiếu nguồn (mã trong sổ khoá nguyên tắc)")
+        nv = p.get("nguyen_van")
+        if nv is None:
+            tc = p.get("tham_chieu")
+            if not tc or not (repo / str(tc)).is_file():
+                loi.append(f"{ma}: không có nguyên văn và tham chiếu không tồn tại ({tc})")
+        elif not str(nv).strip():
+            loi.append(f"{ma}: nguyên văn rỗng")
+        if ma not in dung_p:
+            loi.append(f"{ma}: nguyên tắc không có yêu cầu nào thực thi")
+    # Tầng yêu cầu: từ nguyên tắc có thật, có phép đo, có chức năng đáp ứng.
+    dap_r = {r for f in F.values() for r in (f.get("dap_ung") or [])}
+    for ma, r in R.items():
+        tu = r.get("tu_nguyen_tac") or []
+        if not tu:
+            loi.append(f"{ma}: không truy về nguyên tắc nào")
+        for p in tu:
+            if p not in P:
+                loi.append(f"{ma}: trỏ nguyên tắc không có {p}")
+        if not str(r.get("noi_dung") or "").strip():
+            loi.append(f"{ma}: nội dung rỗng")
+        _kiem_cong_cu(r.get("do_bang"), f"{ma} (phép đo)")
+        if ma not in dap_r:
+            loi.append(f"{ma}: yêu cầu không có chức năng nào đáp ứng")
+    # Tầng chức năng: đáp ứng yêu cầu có thật, có công cụ thật.
+    for ma, f in F.items():
+        du = f.get("dap_ung") or []
+        if not du:
+            loi.append(f"{ma}: không đáp ứng yêu cầu nào")
+        for r in du:
+            if r not in R:
+                loi.append(f"{ma}: trỏ yêu cầu không có {r}")
+        _kiem_cong_cu(f.get("cong_cu"), f"{ma} (công cụ)")
+    # Thẩm quyền + nhịp.
+    tq = hc.get("tham_quyen") or {}
+    if not tq.get("duoc") or not tq.get("khong"):
+        loi.append("tham_quyen phải khai cả «duoc» lẫn «khong»")
+    nhip = ((hc.get("nhip") or {}).get("luot_tuan")) or {}
+    if not nhip.get("tac_vu") or not nhip.get("cron"):
+        loi.append("nhip.luot_tuan thiếu tac_vu/cron")
+    tdn = nhip.get("toi_da_ngay")
+    if not isinstance(tdn, int) or isinstance(tdn, bool) or not 1 <= tdn <= 14:
+        loi.append("nhip.luot_tuan.toi_da_ngay phải là số nguyên 1–14")
+    _kiem_nhip_lich(nhip, lich, loi, chua_do)
+    # Agent phải mang hiến chương: mọi mã, mọi nguyên văn, tên công cụ và tệp hiến chương.
+    if agent_md is None:
+        loi.append(f"không đọc được agent {AGENT}.md")
+    else:
+        gon_md = _gon(agent_md)
+        for ma in list(P) + list(R) + list(F):
+            if not re.search(rf"(?<![\w-]){re.escape(ma)}(?![\w])", agent_md):
+                loi.append(f"agent không nhắc {ma}")
+        for ma, p in P.items():
+            if p.get("nguyen_van") and _gon(str(p["nguyen_van"])) not in gon_md:
+                loi.append(f"agent không chứa NGUYÊN VĂN {ma} ({p.get('nguon')})")
+        for can in (TEN_CONG_CU, "research_governor.json"):
+            if can not in agent_md:
+                loi.append(f"agent không nhắc {can}")
+    # Nguyên văn phải khớp sổ khoá nguyên tắc của bác sĩ (repo gốc).
+    knt = {m.get("ma"): m for b in ((so_khoa_nt or {}).get("bo") or []) for m in (b.get("muc") or [])
+           if isinstance(m, dict)}
+    co_knt = any(str(p.get("nguon", "")).startswith("KNT-01.") for p in P.values())
+    if co_knt and so_khoa_nt is None:
+        chua_do.append("sổ khoá nguyên tắc (sync/khoa-nguyen-tac.json) chưa có ở repo gốc — chưa đối chiếu nguyên văn"
+                       " KNT")
+    for ma, p in P.items():
+        ng = str(p.get("nguon", ""))
+        if ng.startswith("KNT-01.") and so_khoa_nt is not None:
+            m = knt.get(ng)
+            if m is None:
+                loi.append(f"{ma}: không có {ng} trong sổ khoá nguyên tắc")
+            elif _gon(str(m.get("nguyen_van", ""))) != _gon(str(p.get("nguyen_van", ""))):
+                loi.append(f"{ma}: nguyên văn LỆCH {ng} của sổ khoá — chỉ bác sĩ được đổi nguyên tắc")
+        if ng.startswith("NTD-"):
+            if ntd is None:
+                chua_do.append(f"{ma}: sync/nguyen-tac-duyet.json vắng — chưa đối chiếu {ng}")
+                continue
+            m = next((x for x in (ntd.get("nguyen_tac") or []) if isinstance(x, dict) and x.get("ma") == ng), None)
+            if m is None:
+                loi.append(f"{ma}: không có {ng} trong nguyên tắc duyệt")
+            elif _gon(str(m.get("nguyen_van_bac_si", ""))) != _gon(str(p.get("nguyen_van", ""))):
+                loi.append(f"{ma}: nguyên văn LỆCH {ng} — chỉ bác sĩ được đổi nguyên tắc")
+    # Công cụ của governor phải có đúng chủ trong sổ phân công.
+    muc = ((phan_cong or {}).get("cong_cu") or {}).get(TEN_CONG_CU)
+    if phan_cong is None:
+        loi.append("không đọc được config/phan_cong_cong_cu.json")
+    elif not isinstance(muc, dict) or muc.get("chu") != AGENT:
+        loi.append(f"sổ phân công: {TEN_CONG_CU} phải có chủ {AGENT}")
+    return {"loi": loi, "chua_do": chua_do,
+            "dem": {"nguyen_tac": len(P), "yeu_cau": len(R), "chuc_nang": len(F)}}
+
+
+LENH_LUOT_TUAN = "governor_nghien_cuu.py luot --ghi"
+
+
+def _kiem_nhip_lich(nhip: Dict[str, Any], lich: Optional[Dict[str, Any]], loi: List[str], chua_do: List[str]) -> None:
+    """Nhịp tuần của hiến chương phải KHỚP lịch nền thật: cùng id + cron trong sổ kỳ vọng, có SKILL chạy lệnh lượt."""
+    tv = str(nhip.get("tac_vu") or "")
+    if not tv:
+        return
+    ky_vong = (lich or {}).get("ky_vong")
+    if ky_vong is None:
+        chua_do.append("sổ lịch nền (sync/lich-nen-ky-vong.json) vắng ở repo gốc — chưa đối chiếu nhịp tuần «"
+                       + tv + "» với lịch nền")
+        return
+    ds = ky_vong.get("tac_vu") if isinstance(ky_vong, dict) else None
+    muc = next((t for t in (ds or []) if isinstance(t, dict) and t.get("id") == tv), None)
+    if muc is None:
+        loi.append(f"nhịp tuần khai tác vụ «{tv}» mà sổ lịch nền không có — lượt tuần không được canh (kiem_lich_nen)")
+    elif str(muc.get("cron")) != str(nhip.get("cron")):
+        loi.append(f"cron nhịp tuần «{nhip.get('cron')}» lệch sổ lịch nền «{muc.get('cron')}» ({tv})")
+    skill = (lich or {}).get("skill")
+    if skill is None:
+        loi.append(f"không có sync/scheduled-tasks/{tv}/SKILL.md — nhịp tuần khai mà không có tác vụ lịch")
+    elif LENH_LUOT_TUAN not in skill:
+        loi.append(f"SKILL của {tv} không chạy «{LENH_LUOT_TUAN}» — lượt tuần không lưu được trạng thái")
+
+
+def kiem_hien_chuong_tep(repo: Path = REPO, goc: Optional[Path] = None) -> Dict[str, Any]:
+    """Đọc các tệp thật rồi gọi kiem_hien_chuong."""
+    goc = goc or goc_ebm()
+    tep_agent = repo / ".claude" / "agents" / f"{AGENT}.md"
+    try:
+        md = tep_agent.read_text(encoding="utf-8")
+    except OSError:
+        md = None
+    hc = _doc_json(repo / "config" / "research_governor.json")
+    nhip = ((hc.get("nhip") or {}).get("luot_tuan") or {}) if isinstance(hc, dict) else {}
+    tv = str(nhip.get("tac_vu") or "") if isinstance(nhip, dict) else ""
+    try:
+        skill = (goc / "sync" / "scheduled-tasks" / tv / "SKILL.md").read_text(encoding="utf-8") if tv else None
+    except OSError:
+        skill = None
+    return kiem_hien_chuong(hc, repo=repo, goc=goc, agent_md=md,
+                            phan_cong=_doc_json(repo / "config" / "phan_cong_cong_cu.json"),
+                            so_khoa_nt=_doc_json(goc / "sync" / "khoa-nguyen-tac.json"),
+                            ntd=_doc_json(goc / "sync" / "nguyen-tac-duyet.json"),
+                            lich={"ky_vong": _doc_json(goc / "sync" / "lich-nen-ky-vong.json"), "skill": skill})
+
+
+# ───────────────────────────────────────────────────────────────────────────── LƯỢT GIÁM SÁT
+def _chay_that(lenh: List[str], giay: int) -> Tuple[int, str, str]:
+    """Chạy một công cụ của repo này bằng chính trình thông dịch đang chạy (Mac lẫn Windows)."""
+    try:
+        r = subprocess.run([sys.executable, "-B", str(REPO / "tools" / lenh[0]), *lenh[1:]], cwd=REPO,
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=giay)
+    except subprocess.TimeoutExpired:
+        return -9, "", f"quá {giay} giây"
+    except (OSError, subprocess.SubprocessError) as exc:
+        return -8, "", f"không chạy được: {exc}"
+    return r.returncode, r.stdout or "", r.stderr or ""
+
+
+def _goi(chay: ChayLenh, lenh: List[str], giay: int,
+         vet: Optional[List[Dict[str, Any]]] = None) -> Tuple[int, str, str]:
+    """Rào thẩm quyền: chỉ cho chạy lệnh đo nằm trong LENH_DUOC_GOI, không cờ ghi. `vet` ⇒ nối MỘT dòng truy vết
+    (lệnh · mã thoát · SHA-256 stdout · giây) để mọi kết luận lần ngược được tới đúng đầu ra đã đọc."""
+    con = lenh[1] if len(lenh) > 1 and not lenh[1].startswith("-") else None
+    if (lenh[0], con) not in LENH_DUOC_GOI or any(c in lenh for c in _CO_CAM):
+        raise PermissionError(f"governor không được gọi: {' '.join(lenh)}")
+    t0 = time.monotonic()
+    rc, out, err = chay(lenh, giay)
+    if vet is not None:
+        vet.append({"lenh": "python3 tools/" + " ".join(lenh), "ma": rc,
+                    "sha256_ra": hashlib.sha256((out or "").encode("utf-8")).hexdigest(),
+                    "giay": round(time.monotonic() - t0, 2)})
+    return rc, out, err
+
+
+def _json_cuoi(van_ban: str) -> Optional[Any]:
+    """Đọc JSON: cả đầu ra, hoặc dòng cuối cùng bắt đầu bằng [ hay { (công cụ có in dòng chữ trước JSON)."""
+    try:
+        return json.loads(van_ban)
+    except ValueError:
+        pass
+    for dong in reversed(van_ban.splitlines()):
+        if dong.strip().startswith(("[", "{")):
+            try:
+                return json.loads(dong)
+            except ValueError:
+                return None
+    return None
+
+
+def de_tai_that(repo: Path = REPO) -> Optional[frozenset]:
+    """`REAL_STUDY_DENYLIST` của gate_contract (đọc bằng ast, không import engine); không đọc được ⇒ None."""
+    try:
+        cay = ast.parse((repo / "tools" / "gate_contract.py").read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError):
+        return None
+    for nut in cay.body:
+        dich = nut.targets if isinstance(nut, ast.Assign) else ([nut.target] if isinstance(nut, ast.AnnAssign) else [])
+        if not any(isinstance(t, ast.Name) and t.id == "REAL_STUDY_DENYLIST" for t in dich):
+            continue
+        gt = nut.value
+        if isinstance(gt, ast.Call) and getattr(gt.func, "id", "") == "frozenset" and len(gt.args) == 1:
+            gt = gt.args[0]
+        try:
+            ds = ast.literal_eval(gt)
+        except (ValueError, TypeError, SyntaxError):
+            return None
+        return frozenset(unicodedata.normalize("NFC", str(x)).casefold() for x in ds) or None
+    return None
+
+
+def _viec(nguon: str, mo_ta: str, lenh: str = "", **them: Any) -> Dict[str, Any]:
+    d = {"nguon": nguon, "mo_ta": mo_ta, "lenh": lenh}
+    d.update({k: v for k, v in them.items() if v is not None})
+    return d
+
+
+def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, Any]]]) -> Dict[str, Any]:
+    """Đo một đề tài bằng các công cụ sẵn có; phân loại mọi phát hiện vào đúng nhóm. Không ghi gì."""
+    kq: Dict[str, Any] = {"study": st, "khau_dang_mo": None, "khau_can_hoan_thien": None, "da_khoa": [],
+                          "co_tai_lieu": [],
+                          "chua_lam_tiep": [], "khoa_ngoai_thu_tu": [], "vo_khoa": [], "viec_he": [],
+                          "cho_nguoi": [], "goi_ky": [], "cong_chan_bao": [], "khong_do": [], "vet": []}
+    vet = kq["vet"]
+    # ① Khâu đang mở / cần hoàn thiện / đã khoá / gói ký.
+    rc, out, err = _goi(chay, ["buoc_dang_mo.py", "--study", st, "--json"], 240, vet)
+    bdm = _json_cuoi(out) if rc in (0, 1) else None
+    if not isinstance(bdm, dict):
+        kq["khong_do"].append(_viec("buoc_dang_mo", f"không đo được khâu đang mở (mã {rc}) {err.strip()[:120]}"))
+    else:
+        kq["khau_dang_mo"] = bdm.get("khau_dang_mo")
+        kq["khau_can_hoan_thien"] = bdm.get("khau_can_hoan_thien")
+        kq["da_khoa"] = [c.get("gate") for c in bdm.get("cong") or [] if c.get("da_khoa") is True]
+        kq["co_tai_lieu"] = [c.get("gate") for c in bdm.get("cong") or [] if c.get("co_tai_lieu") is True]
+        kq["chua_lam_tiep"] = list(bdm.get("chua_lam_tiep") or [])
+        kq["khoa_ngoai_thu_tu"] = list(bdm.get("khoa_ngoai_thu_tu") or [])
+        kq["goi_ky"] = [{"thu_tu": x.get("thu_tu"), "gate": x.get("gate"), "vai": x.get("vai"),
+                         "status": x.get("status")} for x in bdm.get("danh_sach_khoa") or []]
+        if rc == 1 and kq["khau_dang_mo"] is None:
+            kq["khong_do"].append(_viec("buoc_dang_mo", "mã 1 mà không nêu khâu đang mở"))
+    # ② Trách nhiệm ở khâu cần hoàn thiện: agent còn việc ⇒ việc hệ; chờ người ⇒ việc người (kèm vai).
+    khau = kq["khau_can_hoan_thien"]
+    if khau:
+        rc, out, err = _goi(chay, ["hoi_dong_cong.py", "trach-nhiem", "--study", st, "--gate", khau, "--json"], 240,
+                            vet)
+        tn = _json_cuoi(out) if rc in (0, 1) else None  # 0 phần agent xong · 1 còn việc · 2 không đo được
+        if not isinstance(tn, dict):
+            kq["khong_do"].append(_viec("hoi_dong_cong", f"không đo được trách nhiệm {khau} (mã {rc})"))
+        else:
+            lenh = f"python3 tools/hoi_dong_cong.py trach-nhiem --study {st} --gate {khau}"
+            for x in tn.get("agent_con_viec") or []:
+                mo_ta = f"{khau} {x.get('id', '?')}: {x.get('viec') or x.get('label')}"
+                kq["viec_he"].append(_viec("hoi_dong_cong", mo_ta,
+                                           lenh, agent=x.get("agent_chuan_bi") or x.get("agent")))
+            for x in tn.get("cho_nguoi") or []:
+                kq["cho_nguoi"].append(_viec("hoi_dong_cong", f"{khau} {x.get('id', '?')}: {x.get('label')}", lenh,
+                                             vai=x.get("vai")))
+            for x in tn.get("chua_phan_cong") or []:
+                kq["viec_he"].append(_viec("hoi_dong_cong", f"{khau}: tiêu chí chưa gán trách nhiệm {x}", lenh))
+            for x in tn.get("cho_cong_truoc") or []:
+                kq["viec_he"].append(_viec("hoi_dong_cong", f"{khau} chờ cổng tiền đề {x.get('id', '?')}: "
+                                           f"{x.get('viec') or x.get('label')}", lenh))
+    # ③ Sổ khoá: khâu đã khoá bị đổi ngoài CAPA ⇒ VỠ KHOÁ; chưa khởi tạo mà đã có khâu khoá ⇒ việc hệ.
+    rc, out, err = _goi(chay, ["so_khoa.py", "kiem", "--study", st], 60, vet)
+    if rc == 1:
+        dong = [d.strip() for d in out.splitlines() if d.strip().startswith("🔴")] or [out.strip()[:200]]
+        for d in dong:
+            kq["vo_khoa"].append(_viec("so_khoa", d.lstrip("🔴 ").strip(),
+                                       f"python3 tools/so_khoa.py kiem --study {st}"))
+    elif rc == 0 and "chưa có sổ khoá" in out:
+        if kq["da_khoa"]:
+            kq["viec_he"].append(_viec("so_khoa", f"chưa khởi tạo sổ khoá dù đã khoá {', '.join(kq['da_khoa'])}",
+                                       f"python3 tools/so_khoa.py chup --study {st} --ghi"))
+    elif rc == 0:
+        for d in out.splitlines():
+            if d.strip().startswith("🟡"):
+                kq["viec_he"].append(_viec("so_khoa", d.strip().lstrip("🟡 ").strip(),
+                                           f"python3 tools/so_khoa.py kiem --study {st}"))
+    else:
+        kq["khong_do"].append(_viec("so_khoa", f"không đo được sổ khoá (mã {rc}) {err.strip()[:120]}"))
+    # ④ CAPA đang mở = vấn đề chưa đóng ⇒ việc hệ (đóng cần đủ vòng đời; xác nhận PI là của PI).
+    rc, out, err = _goi(chay, ["capa.py", "ds", "--study", st, "--mo"], 60, vet)
+    if rc == 0:
+        for d in out.splitlines():
+            if d.strip():
+                kq["viec_he"].append(_viec("capa", f"CAPA đang mở: {d.strip()[:160]}",
+                                           f"python3 tools/capa.py xem --study {st} --ma {d.split()[0]}"))
+    else:
+        kq["khong_do"].append(_viec("capa", f"không đọc được CAPA (mã {rc}) {err.strip()[:120]}"))
+    # ⑤ Nhất quán xuyên cổng: lệch cứng ⇒ vỡ chuỗi; lệch mềm/chưa đủ ⇒ việc hệ; cần xem ⇒ người xem.
+    rc, out, err = _goi(chay, ["nhat_quan_xuyen_cong.py", "--study", st, "--json"], 120, vet)
+    nq = _json_cuoi(out) if rc in (0, 1) else None
+    if not isinstance(nq, dict) or not isinstance(nq.get("thong_so"), list):
+        kq["khong_do"].append(_viec("nhat_quan_xuyen_cong", f"không đo được nhất quán (mã {rc})"))
+    else:
+        lenh = f"python3 tools/nhat_quan_xuyen_cong.py --study {st}"
+        for x in nq["thong_so"]:
+            muc, ten = x.get("muc"), f"{x.get('ten') or x.get('ma')}: {x.get('ghi_chu') or ''}".strip()
+            if muc == "lech_cung":
+                kq["vo_khoa"].append(_viec("nhat_quan_xuyen_cong", f"LỆCH CỨNG {ten}", lenh))
+            elif muc in ("lech_mem", "chua_du"):
+                kq["viec_he"].append(_viec("nhat_quan_xuyen_cong", f"{muc}: {ten}", lenh))
+            elif muc == "can_xem":
+                kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"cần xem: {ten}", lenh))
+    # ⑥ Hợp đồng SAP ↔ SAP hiện tại — chỉ khi đề tài đã có tài liệu G4 (trước G4 chưa có SAP để đối chiếu).
+    if "G4" in kq.get("co_tai_lieu", []) or "G4" in kq["da_khoa"]:
+        rc, out, err = _goi(chay, ["hop_dong_sap.py", "kiem", "--study", st, "--json"], 60, vet)
+        hd = _json_cuoi(out)
+        if not isinstance(hd, dict):
+            kq["khong_do"].append(_viec("hop_dong_sap", f"không đo được hợp đồng SAP (mã {rc})"))
+        elif not hd.get("hop_le"):
+            mo_ta = "; ".join(str(x) for x in hd.get("loi") or []) or "hợp đồng SAP không hợp lệ"
+            nhom = "vo_khoa" if "G4" in kq["da_khoa"] else "viec_he"
+            kq[nhom].append(_viec("hop_dong_sap", mo_ta[:300], f"python3 tools/hop_dong_sap.py kiem --study {st}"))
+    # ⑦ Cổng đang chặn (đo một lần cho mọi đề tài): đã khoá mà bị chặn ⇒ vỡ khoá; lý do thuộc hệ ⇒ việc hệ; còn lại
+    # ⇒ THÔNG BÁO cho bác sĩ (mở/cho qua cổng là quyền bác sĩ — P-08).
+    if cong_chan is None:
+        kq["khong_do"].append(_viec("nguyen_tac_cong", "không đo được cổng đang chặn"))
+    for x in cong_chan or []:
+        if x.get("study") != st:
+            continue
+        g, ly = x.get("gate", "?"), [str(v) for v in x.get("ly_do_chan") or []]
+        lenh = f"python3 tools/nguyen_tac_cong.py trinh-ky --study {st} --cong {g}"
+        mo_ta = f"cổng {g} đang chặn: {ly[0][:160] if ly else 'không rõ lý do'}" + (f" (+{len(ly) - 1})" if len(ly) > 1
+                                                                                    else "")
+        if x.get("da_khoa"):
+            kq["vo_khoa"].append(_viec("nguyen_tac_cong", f"ĐÃ KHOÁ mà nay bị chặn — {mo_ta}", lenh))
+        elif ly and all(_LY_DO_VIEC_HE.search(v.strip()) for v in ly):
+            if not any(v.startswith("cổng tiền đề chưa đạt:") for v in ly):
+                kq["viec_he"].append(_viec("nguyen_tac_cong", mo_ta, lenh))
+        else:
+            kq["cong_chan_bao"].append(_viec("nguyen_tac_cong", mo_ta, lenh))
+    # ⑧ BA TRỤC cho từng gói ký (bác sĩ 01/12/2026): chỉ trình gói đủ khoa học · đạo đức & nguyên tắc · chất lượng.
+    da_bao = {x.get("gate") for x in cong_chan or [] if x.get("study") == st}
+    for g in kq["goi_ky"]:
+        gate = str(g.get("gate") or "")
+        rc, out, err = _goi(chay, ["nguyen_tac_cong.py", "ba-truc", "--study", st, "--cong", gate, "--json"], 300, vet)
+        bt = _json_cuoi(out) if rc in (0, 2, 3) else None
+        lenh = f"python3 tools/nguyen_tac_cong.py ba-truc --study {st} --cong {gate}"
+        if not isinstance(bt, dict) or not isinstance(bt.get("theo_truc"), dict) or bool(bt.get("cho_ky")) != (rc == 0):
+            g["ba_truc"] = {"ket": "KHONG_DO"}
+            kq["khong_do"].append(_viec("nguyen_tac_cong", f"không kiểm được ba trục gói ký {gate} (mã {rc})", lenh))
+            continue
+        theo = {t: [str(v) for v in bt["theo_truc"].get(t) or []] for t in ("khoa_hoc", "nguyen_tac", "chat_luong")}
+        g["ba_truc"] = {"ket": "DAT" if rc == 0 else "CHUA_DAT", "trang_thai": bt.get("trang_thai"),
+                        "bam_ly_do": bt.get("bam_ly_do"), "dem": {t: len(v) for t, v in theo.items()}}
+        if rc != 0 and gate not in da_bao:
+            ly = [f"[{t}] {v}" for t, ds in theo.items() for v in ds]
+            kq["viec_he"].append(_viec("nguyen_tac_cong", f"gói ký {gate} CHƯA đủ ba trục — hoàn thiện trước khi "
+                                       "trình: " + "; ".join(ly)[:300], lenh))
+    _do_diem(kq, st, chay, da_bao)
+    _do_du_lieu(kq, st, chay)
+    _do_tac_dong(kq, st, chay)
+    kq["ket_luan"] = ket_luan(kq)
+    kq["ly_do_ket_luan"] = giai_thich(kq)
+    return kq
+
+
+def _do_diem(kq: Dict[str, Any], st: str, chay: ChayLenh, da_bao: set) -> None:
+    """⑨ BẢNG ĐIỂM chất lượng (cham_diem_nghien_cuu — thang NỘI BỘ 0–100, không phải chuẩn quốc tế). Là thước đo tổng
+    hợp: không sinh việc trùng với ②–⑧; riêng khâu ĐÃ KHOÁ mà bảng điểm CHƯA ĐẠT và chưa bị ⑦ báo ⇒ vỡ khoá (bước đã
+    khoá nay không còn đạt chuẩn — P-12). Không chấm được / mã lệch nội dung ⇒ ⚪, không bao giờ xanh."""
+    lenh = f"python3 tools/cham_diem_nghien_cuu.py --study {st}"
+    rc, out, err = _goi(chay, ["cham_diem_nghien_cuu.py", "--study", st, "--json"], 600, kq["vet"])
+    cd = _json_cuoi(out) if rc in (0, 1, 2) else None
+    dem = cd.get("dem") if isinstance(cd, dict) else None
+    ma_dung = (1 if dem.get("CHUA_DAT") else 2 if dem.get("CHUA_DO_DU") else 0) if isinstance(dem, dict) else None
+    if not isinstance(cd, dict) or not isinstance(cd.get("cong"), list) or ma_dung != rc:
+        kq["diem"] = {"ket": "KHONG_DO"}
+        kq["khong_do"].append(_viec("cham_diem", f"không chấm được bảng điểm (mã {rc}) {err.strip()[:120]}", lenh))
+        return
+    cong = [{"gate": r.get("gate"), "trang_thai": r.get("trang_thai"), "diem": r.get("diem")} for r in cd["cong"]
+            if isinstance(r, dict)]
+    kq["diem"] = {"ket": "DO_DUOC", "diem_de_tai": cd.get("diem_de_tai"), "do_phu_cong": cd.get("do_phu_cong"),
+                  "dem": dem, "ly_do": cd.get("ly_do_diem_de_tai"), "cong": cong}
+    for r in cong:
+        if r["trang_thai"] == "CHUA_DAT" and r["gate"] in kq["da_khoa"] and r["gate"] not in da_bao:
+            kq["vo_khoa"].append(_viec("cham_diem", f"{r['gate']} ĐÃ KHOÁ mà bảng điểm CHƯA ĐẠT ba trục", lenh))
+
+
+def _do_du_lieu(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
+    """⑩ QUẢN TRỊ DỮ LIỆU (quan_tri_du_lieu — D1 khai báo · D2 quy trình · D3 cổng G5 · D4 toàn vẹn sau khoá · D5 phả
+    hệ G5→G6 · D6 sàng PII). Phân nhóm theo _QTDL_VO_KHOA / _QTDL_VIEC_HE; CHƯA ĐO (trừ D3) ⇒ ⚪."""
+    lenh = f"python3 tools/quan_tri_du_lieu.py --study {st}"
+    rc, out, err = _goi(chay, ["quan_tri_du_lieu.py", "--study", st, "--json"], 300, kq["vet"])
+    qt = _json_cuoi(out) if rc in (0, 1, 2) else None
+    muc = qt.get("muc") if isinstance(qt, dict) else None
+    ma_dung = {"CHUA_DAT": 1, "CHUA_DO_DU": 2}.get(qt.get("ket_luan"), 0) if isinstance(qt, dict) else None
+    if not isinstance(muc, list) or not all(isinstance(m, dict) and m.get("ma") for m in muc) or ma_dung != rc:
+        kq["du_lieu"] = {"ket": "KHONG_DO"}
+        kq["khong_do"].append(_viec("quan_tri_du_lieu", f"không kiểm được quản trị dữ liệu (mã {rc}) "
+                                    f"{err.strip()[:120]}", lenh))
+        return
+    kq["du_lieu"] = {"ket": "DO_DUOC", "ket_luan": qt.get("ket_luan"),
+                     "muc": {str(m["ma"]): m.get("trang_thai") for m in muc}}
+    for m in muc:
+        ma, tt = str(m["ma"]), m.get("trang_thai")
+        mo_ta = f"{ma} {m.get('ten', '')}: " + "; ".join(str(x) for x in m.get("chi_tiet") or [])[:240]
+        if tt == "CHUA_DAT" and ma in _QTDL_VO_KHOA:
+            kq["vo_khoa"].append(_viec("quan_tri_du_lieu", mo_ta, lenh))
+        elif tt in ("CHUA_DAT", "CAN_XEM") and ma in _QTDL_VIEC_HE:
+            kq["viec_he"].append(_viec("quan_tri_du_lieu", mo_ta, lenh))
+        elif tt == "CHUA_DO" and ma != "D3":
+            kq["khong_do"].append(_viec("quan_tri_du_lieu", f"chưa đo được — {mo_ta}", lenh))
+
+
+def goc_tac_dong(kq: Dict[str, Any]) -> List[str]:
+    """Khâu phải đo tác động: khâu đang mở và khâu cần hoàn thiện (bỏ trùng) mà SAU nó đã có khâu khoá — hoàn thiện
+    khâu đó sẽ lan tới khâu đã khoá (khoá ngoài thứ tự). Không có khâu khoá phía sau ⇒ không đo (không có gì để lan)."""
+    ra: List[str] = []
+    for g in (kq.get("khau_dang_mo"), kq.get("khau_can_hoan_thien")):
+        if g in CONG and g not in ra and any(k in CONG and CONG.index(k) > CONG.index(g) for k in kq["da_khoa"]):
+            ra.append(g)
+    return ra
+
+
+def _do_tac_dong(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
+    """⑪ TÁC ĐỘNG (phan_tich_tac_dong — NTD-00 «xem xét tác động»): với mỗi khâu ở goc_tac_dong, đo phạm vi lan tới khâu
+    đã khoá/chữ ký phải làm lại + trình tự khoá lại. Chỉ tóm tắt (việc cụ thể đã có ở ②–⑩); không đo được hoặc mức
+    KHONG_DO_DUOC ⇒ ⚪."""
+    kq["tac_dong"] = []
+    for khau in goc_tac_dong(kq):
+        lenh = f"python3 tools/phan_tich_tac_dong.py --study {st} --cong {khau}"
+        rc, out, err = _goi(chay, ["phan_tich_tac_dong.py", "--study", st, "--cong", khau, "--json"], 300, kq["vet"])
+        td = _json_cuoi(out) if rc in (0, 1, 2) else None
+        md = td.get("muc_do") if isinstance(td, dict) else None
+        ma_dung = {"THAP": 0, "TRUNG_BINH": 1, "CAO": 1}.get(md, 2) if isinstance(td, dict) else None
+        if not isinstance(td, dict) or not isinstance(td.get("anh_huong"), list) or ma_dung != rc:
+            kq["tac_dong"].append({"ket": "KHONG_DO", "cong_goc": khau})
+            kq["khong_do"].append(_viec("phan_tich_tac_dong", f"không đo được tác động khi sửa {khau} (mã {rc})", lenh))
+            continue
+        anh = [{"gate": a.get("gate"), "da_khoa": a.get("da_khoa"), "chu_ky": a.get("chu_ky")}
+               for a in td["anh_huong"] if isinstance(a, dict)]
+        kq["tac_dong"].append({"ket": "DO_DUOC", "cong_goc": khau, "muc_do": md, "anh_huong": anh,
+                               "trinh_tu": [str(x) for x in td.get("trinh_tu") or []]})
+        if md == "KHONG_DO_DUOC":
+            kq["khong_do"].append(_viec("phan_tich_tac_dong", f"tác động khi sửa {khau} chưa đo đủ", lenh))
+
+
+def ket_luan(kq: Dict[str, Any]) -> str:
+    """Kết luận một đề tài — ưu tiên điều nghiêm trọng nhất. ⚪ không bao giờ thành «đã khoá hết»."""
+    if kq["vo_khoa"]:
+        return "VO_KHOA"
+    if kq["viec_he"]:
+        return "CO_VIEC_HE"
+    if kq["cho_nguoi"] or kq["goi_ky"] or kq["cong_chan_bao"]:
+        return "CHO_NGUOI"
+    if kq["khong_do"]:
+        return "KHONG_DO_DUOC"
+    if kq["khau_dang_mo"] is None and kq["da_khoa"]:
+        return "DA_KHOA_HET"
+    return "KHONG_DO_DUOC"
+
+
+_LUAT = {"VO_KHOA": "có mục vỡ khoá (khâu đã khoá bị đổi/chặn) — ưu tiên cao nhất",
+         "CO_VIEC_HE": "không vỡ khoá nhưng hệ còn việc phải làm trước khi trình người",
+         "CHO_NGUOI": "phần của hệ đã xong; còn việc/gói ký thuộc người có thẩm quyền hoặc cổng chặn cần bác sĩ quyết",
+         "KHONG_DO_DUOC": "có phần không đo được — ⚪ không bao giờ tính là xanh",
+         "DA_KHOA_HET": "mọi khâu đã khoá, không còn việc nào"}
+
+
+def _tom_tat_os(kq: Dict[str, Any]) -> List[str]:
+    """Ba dòng tóm tắt lớp «Research OS» (bảng điểm · quản trị dữ liệu · tác động) — dùng chung cho lý do kết luận và
+    báo cáo một trang. Phần không đo được hiện ⚪, không bao giờ in như đạt."""
+    ra: List[str] = []
+    dm = kq.get("diem")
+    if isinstance(dm, dict):
+        if dm.get("ket") != "DO_DUOC":
+            ra.append("bảng điểm: ⚪ chưa chấm được")
+        else:
+            d = dm.get("diem_de_tai")
+            tung = ", ".join(f"{r['gate']} {r['trang_thai']}" + (f" {r['diem']}" if r.get("diem") is not None else "")
+                             for r in dm.get("cong") or [] if r.get("trang_thai") != "CHUA_TOI")
+            ra.append(f"bảng điểm (thang nội bộ, không phải chuẩn quốc tế): "
+                      f"{'⚪ chưa đủ để chấm đề tài' if d is None else f'{d}/100'} — {tung or 'chưa cổng nào bắt đầu'}")
+    dl = kq.get("du_lieu")
+    if isinstance(dl, dict):
+        if dl.get("ket") != "DO_DUOC":
+            ra.append("quản trị dữ liệu: ⚪ chưa kiểm được")
+        else:
+            ra.append(f"quản trị dữ liệu: {dl.get('ket_luan')} — "
+                      + ", ".join(f"{k} {v}" for k, v in (dl.get("muc") or {}).items()))
+    for td in kq.get("tac_dong") or []:
+        if not isinstance(td, dict):
+            continue
+        if td.get("ket") != "DO_DUOC":
+            ra.append(f"tác động khi sửa {td.get('cong_goc')}: ⚪ chưa đo được")
+        else:
+            lan = [f"{a['gate']}" + (" (đã khoá)" if a.get("da_khoa") else "")
+                   + (f" (chữ ký {'/'.join(sorted({str(v) for v in a['chu_ky']}))})" if a.get("chu_ky") else "")
+                   for a in td.get("anh_huong") or [] if a.get("da_khoa") or a.get("chu_ky")]
+            ra.append(f"tác động khi sửa {td.get('cong_goc')}: mức {td.get('muc_do')}"
+                      + (f" — lan tới {', '.join(lan)}" if lan else ""))
+    return ra
+
+
+def giai_thich(kq: Dict[str, Any]) -> List[str]:
+    """Giải thích kết luận: luật đã áp + số mục của từng nhóm + nguồn (công cụ đo) — đọc ngược được qua `vet`."""
+    kl = kq.get("ket_luan") or ket_luan(kq)
+    ra = [f"{kl}: {_LUAT.get(kl, 'kết luận lạ')}"]
+    for nhom in ("vo_khoa", "viec_he", "cho_nguoi", "cong_chan_bao", "khong_do"):
+        ds = kq.get(nhom) or []
+        if ds:
+            nguon = sorted({str(x.get("nguon")) for x in ds})
+            ra.append(f"{nhom}: {len(ds)} mục — nguồn {', '.join(nguon)}")
+    if kq.get("goi_ky"):
+        ra.append("gói ký: " + ", ".join(f"{g.get('gate')}={(g.get('ba_truc') or {}).get('ket', '?')}"
+                                         for g in kq["goi_ky"]))
+    ra.append(f"truy vết: {len(kq.get('vet') or [])} lệnh đo (lệnh · mã · sha256 đầu ra · giây)")
+    return ra
+
+
+def luot(studies: Optional[List[str]] = None, chay: ChayLenh = _chay_that, *, repo: Path = REPO,
+         bay_gio: Optional[dt.datetime] = None) -> Dict[str, Any]:
+    """Một lượt governor: chọn đề tài thật (hoặc --study), đo từng đề tài, tổng hợp. Không ghi gì."""
+    luc = (bay_gio or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    chung: List[Dict[str, Any]] = []
+    viec_he_chung: List[Dict[str, Any]] = []
+    vet: List[Dict[str, Any]] = []
+    if not studies:
+        rc, out, _ = _goi(chay, ["list_studies.py", "--json"], 120, vet)
+        ds = _json_cuoi(out) if rc == 0 else None
+        that = de_tai_that(repo)
+        if not isinstance(ds, list):
+            chung.append(_viec("list_studies", f"không liệt kê được đề tài (mã {rc})"))
+            ds = []
+        if that is None:
+            chung.append(_viec("gate_contract", "không đọc được REAL_STUDY_DENYLIST — không xác định được đề tài thật"))
+        studies = []
+        for x in ds:
+            if not (isinstance(x, dict) and x.get("recognized") and not x.get("system")) or that is None:
+                continue
+            st = str(x["study"])
+            if unicodedata.normalize("NFC", st).casefold() in that:
+                studies.append(st)
+            elif not la_gia_lap(st, repo):
+                # Đề tài có hồ sơ thật mà thiếu ở REAL_STUDY_DENYLIST ⇒ rào chống «ký giả lập» không che nó: vẫn
+                # giám sát, và ghi việc hệ (thêm vào danh sách + test canh) — không đoán thay bác sĩ đề tài nào là thật.
+                studies.append(st)
+                viec_he_chung.append(_viec("gate_contract", f"đề tài {st} chưa có trong REAL_STUDY_DENYLIST và không "
+                                           "đánh dấu synthetic_test — thêm vào danh sách đề tài thật",
+                                           "tools/gate_contract.py::REAL_STUDY_DENYLIST"))
+        if not studies and not chung:
+            chung.append(_viec("list_studies", "không tìm thấy đề tài thật nào trong exports/"))
+    rc, out, _ = _goi(chay, ["nguyen_tac_cong.py", "thong-bao", "--json"], 300, vet)
+    cong_chan = _json_cuoi(out) if rc in (0, 3) else None
+    if not isinstance(cong_chan, list) or (rc == 3) != bool(cong_chan):
+        cong_chan = None
+    de_tai = [do_mot_de_tai(st, chay, cong_chan) for st in studies]
+    tong = {k: sum(len(d[k]) for d in de_tai) for k in ("vo_khoa", "viec_he", "cho_nguoi", "goi_ky",
+                                                          "cong_chan_bao", "khong_do")}
+    tong["khong_do"] += len(chung)
+    tong["viec_he"] += len(viec_he_chung)
+    if tong["khong_do"]:
+        ma = 2
+    elif any(tong[k] for k in ("vo_khoa", "viec_he", "cho_nguoi", "goi_ky", "cong_chan_bao")):
+        ma = 1
+    else:
+        ma = 0
+    return {"schema": SCHEMA_LUOT, "luc": luc.isoformat(timespec="seconds"), "de_tai": de_tai,
+            "khong_do_chung": chung, "viec_he_chung": viec_he_chung, "vet_chung": vet, "tong": tong, "ma_thoat": ma}
+
+
+def la_gia_lap(st: str, repo: Path = REPO) -> bool:
+    """Đề tài đã TỰ TAY đánh dấu study_kind == "synthetic_test" (đọc study_meta.json, không import engine)."""
+    meta = _doc_json(repo / "exports" / st / "study_meta.json")
+    return isinstance(meta, dict) and str(meta.get("study_kind", "")).strip().casefold() == "synthetic_test"
+
+
+def ghi_luot(kq: Dict[str, Any], thu_muc: Path = THU_MUC_TRANG_THAI) -> Path:
+    """Lưu lượt (bản gần nhất + bản theo ngày) vào state/governor/ — thư mục bị git bỏ qua."""
+    ngay = str(kq.get("luc", ""))[:10].replace("-", "") or dt.date.today().strftime("%Y%m%d")
+    _ghi_json_nguyen_tu(thu_muc / f"luot-{ngay}.json", kq)
+    _ghi_json_nguyen_tu(thu_muc / "luot-gan-nhat.json", kq)
+    return thu_muc / "luot-gan-nhat.json"
+
+
+def tuoi_ngay(kq: Dict[str, Any], bay_gio: Optional[dt.datetime] = None) -> Optional[float]:
+    """Số ngày kể từ lượt; không đọc được mốc ⇒ None."""
+    try:
+        luc = dt.datetime.fromisoformat(str(kq.get("luc")))
+    except (TypeError, ValueError):
+        return None
+    if luc.tzinfo is None:
+        luc = luc.replace(tzinfo=dt.timezone.utc)
+    return ((bay_gio or dt.datetime.now(dt.timezone.utc)) - luc).total_seconds() / 86400
+
+
+_NHAN = {"VO_KHOA": "🔴 vỡ khoá", "CO_VIEC_HE": "🤖 hệ còn việc", "CHO_NGUOI": "👤 chờ người có thẩm quyền",
+         "KHONG_DO_DUOC": "⚪ chưa đo được", "DA_KHOA_HET": "🟢 mọi khâu đã khoá"}
+
+
+def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
+               bay_gio: Optional[dt.datetime] = None) -> str:
+    """Báo cáo MỘT TRANG: mỗi đề tài — đã khoá · đang mở · vỡ khoá · việc hệ · việc người · gói ký · chưa đo được."""
+    d = [f"# Research Governor — lượt {kq.get('luc', '?')}", ""]
+    t = tuoi_ngay(kq, bay_gio)
+    if toi_da_ngay is not None and (t is None or t > toi_da_ngay):
+        d += [f"⚪ Lượt này cũ {'?' if t is None else f'{t:.1f}'} ngày (hạn {toi_da_ngay}) — "
+              "chưa đo được tuần này.", ""]
+    for x in kq.get("khong_do_chung") or []:
+        d.append(f"⚪ {x['mo_ta']}")
+    for x in kq.get("viec_he_chung") or []:
+        d.append(f"🤖 {x['mo_ta']} — `{x['lenh']}`")
+    for st in kq.get("de_tai") or []:
+        d += [f"## {st['study']} — {_NHAN.get(st.get('ket_luan'), st.get('ket_luan'))}",
+              f"- Đã khoá: {', '.join(st['da_khoa']) or '—'} · khâu đang mở: {st['khau_dang_mo'] or '—'} · "
+              f"khâu cần hoàn thiện: {st['khau_can_hoan_thien'] or '—'}"]
+        if st.get("khoa_ngoai_thu_tu"):
+            d.append("- Khoá ngoài thứ tự (xác nhận lại sau khi khâu trước khoá): "
+                     + ", ".join(st["khoa_ngoai_thu_tu"]))
+        for nhom, nhan in (("vo_khoa", "🔴 Vỡ khoá"), ("viec_he", "🤖 Hệ làm tiếp"), ("cong_chan_bao", "🔔 Cổng chặn"),
+                           ("cho_nguoi", "👤 Chờ người"), ("khong_do", "⚪ Chưa đo được")):
+            for v in st.get(nhom) or []:
+                vai = f" [{v['vai']}]" if v.get("vai") else ""
+                d.append(f"- {nhan}{vai}: {v['mo_ta']}" + (f" — `{v['lenh']}`" if v.get("lenh") else ""))
+        for g in sorted(st.get("goi_ky") or [], key=lambda z: z.get("thu_tu") or 0):
+            vai = "/".join(g.get("vai") or []) if isinstance(g.get("vai"), list) else str(g.get("vai"))
+            bt = g.get("ba_truc") or {}
+            nhan_bt = {"DAT": "ba trục 🟢 đạt", "CHUA_DAT": "ba trục 🔴 CHƯA đạt — chưa trình",
+                       "KHONG_DO": "ba trục ⚪ chưa đo được — chưa trình"}.get(bt.get("ket"), "ba trục ⚪ chưa kiểm")
+            dau = f", dấu {str(bt['bam_ly_do'])[:12]}" if bt.get("bam_ly_do") else ""
+            d.append(f"- ✍️ Gói ký {g.get('thu_tu')}: {g.get('gate')} — {vai} ({g.get('status')}) · {nhan_bt}{dau}")
+        for dong in _tom_tat_os(st):
+            d.append(f"- 📊 {dong}")
+        for ly in st.get("ly_do_ket_luan") or []:
+            d.append(f"  - vì: {ly}")
+        d.append("")
+    tg = kq.get("tong") or {}
+    d += [f"Tổng: vỡ khoá {tg.get('vo_khoa', 0)} · việc hệ {tg.get('viec_he', 0)} · chờ người {tg.get('cho_nguoi', 0)}"
+          f" · gói ký {tg.get('goi_ky', 0)} · cổng chặn {tg.get('cong_chan_bao', 0)} · chưa đo được "
+          f"{tg.get('khong_do', 0)}",
+          "Không ký, không ghi sổ cái, không cho qua cổng — cho qua cổng là quyền bác sĩ. Cần bác sĩ kiểm chứng."]
+    return "\n".join(d)
+
+
+# ───────────────────────────────────────────────────────────────────────────── CLI
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(description="Research Governor — hiến chương + lượt giám sát đề tài (chỉ đo).")
+    sub = ap.add_subparsers(dest="lenh")
+    p = sub.add_parser("hien-chuong", help="kiểm truy nguyên nguyên tắc → yêu cầu → chức năng")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("luot", help="một lượt giám sát mọi đề tài thật")
+    p.add_argument("--study", action="append")
+    p.add_argument("--ghi", action="store_true", help="lưu state/governor/luot-gan-nhat.json")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("bao-cao", help="báo cáo một trang từ lượt đã lưu")
+    p.add_argument("--tep", type=Path, default=TEP_LUOT_GAN_NHAT)
+    p.add_argument("--toi-da-ngay", type=int, default=None)
+    try:
+        a = ap.parse_args(argv)
+    except SystemExit:
+        return 3
+    if a.lenh is None:
+        ap.print_help()
+        return 3
+    if a.lenh == "hien-chuong":
+        kq = kiem_hien_chuong_tep()
+        if a.json:
+            print(json.dumps(kq, ensure_ascii=False, indent=1))
+        else:
+            dm = kq["dem"]
+            print(f"HIẾN CHƯƠNG RESEARCH GOVERNOR — {dm.get('nguyen_tac', 0)} nguyên tắc · "
+                  f"{dm.get('yeu_cau', 0)} yêu cầu"
+                  f" · {dm.get('chuc_nang', 0)} chức năng")
+            for x in kq["loi"]:
+                print(f"  🔴 {x}")
+            for x in kq["chua_do"]:
+                print(f"  ⚪ {x}")
+            if not kq["loi"] and not kq["chua_do"]:
+                print("  🟢 truy nguyên đủ P → R → F; nguyên văn khớp sổ khoá; agent mang đủ hiến chương")
+            print("Cần bác sĩ kiểm chứng.")
+        return 1 if kq["loi"] else (2 if kq["chua_do"] else 0)
+    if a.lenh == "luot":
+        kq = luot(a.study)
+        if a.ghi:
+            ghi_luot(kq)
+        print(json.dumps(kq, ensure_ascii=False, indent=1) if a.json else bao_cao_md(kq))
+        return int(kq["ma_thoat"])
+    kq = _doc_json(a.tep)
+    if not isinstance(kq, dict) or kq.get("schema") != SCHEMA_LUOT:
+        print(f"⚪ chưa có lượt governor đọc được ở {a.tep} — chạy `python3 tools/governor_nghien_cuu.py luot --ghi`")
+        return 2
+    toi_da = a.toi_da_ngay
+    if toi_da is None:
+        toi_da = (((_doc_json(TEP_HIEN_CHUONG) or {}).get("nhip") or {}).get("luot_tuan") or {}).get("toi_da_ngay")
+    print(bao_cao_md(kq, toi_da))
+    t = tuoi_ngay(kq)
+    if toi_da is not None and (t is None or t > toi_da):
+        return 2
+    return int(kq.get("ma_thoat", 2))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

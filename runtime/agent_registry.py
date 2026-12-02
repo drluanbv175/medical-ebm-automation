@@ -276,9 +276,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 01/12/2026: thiet-ke-nghien-cuu — «suy từ bản ký» phải có sổ cái chứng minh, worktree dùng --goc-so-cai
 # (drluanbv175/EBM-drluanbv175#544); gộp với biến thể thiết kế (#457) — sinh lại manifest.
 # 01/12/2026: chép 4 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 01/12/2026: dieu-phoi-nghien-cuu — hiến chương Research Governor (P/R/F, chốt ba trục, tác động · bảng điểm ·
+# quản trị dữ liệu); đồng bộ kèm mục NGUYÊN TẮC DUYỆT của repo gốc — sinh lại manifest.
 # 01/12/2026: chép 3 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 02/12/2026: gộp nhánh chính (Research Governor #466) vào PR nguyên tắc vấn đề/phần mềm — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "9d84aa49addd64fcf1e79757c52e37f055df2ed56b5121fbb3fca9f5c2d4be63"
+    "f1e2c000eb2ea30a60334b4056bb9aca786a168d84e258cc6a2c3c489b4ac925"
 )
 
 MINIMUM_AGENT_COUNT = 64
