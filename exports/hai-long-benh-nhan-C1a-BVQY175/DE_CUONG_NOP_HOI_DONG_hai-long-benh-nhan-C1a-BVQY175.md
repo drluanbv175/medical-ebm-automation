@@ -607,7 +607,7 @@ Nội dung phiếu khảo sát là khuyết danh; riêng khâu ghép thời gian
 
 Kế hoạch phân tích được tóm tắt dưới đây và trình bày chi tiết trong Kế hoạch phân tích thống kê (Phụ lục A); kế hoạch được khóa (ký, ghi ngày) trước khi tiếp cận số liệu mẫu chính và không thay đổi kết cục chính, ngưỡng định nghĩa hài lòng và mô hình chính sau khi khóa.
 
-**Phần mềm:** R phiên bản 4.3 trở lên.
+**Phần mềm:** Python 3.14 (các gói statsmodels, pandas, numpy) cho thống kê mô tả, độ tin cậy, tương quan, mô hình logistic thứ tự chính và các mô hình hồi quy phụ, và R phiên bản 4.3 trở lên cho các phân tích cần gói chuyên dụng (các biến thể của mô hình thứ tự, mô hình tỷ số chênh tương xứng một phần, mô hình có hệ số chặn ngẫu nhiên, hiệu chỉnh Firth, trọng số hậu phân tầng, phân tích trung gian, phân tích nhân tố khám phá và khẳng định); phiên bản phần mềm và gói thực tế được ghi lại khi chạy.
 
 **Nguyên tắc chung:** mức ý nghĩa α = 0,05 hai phía; mọi ước lượng được trình bày kèm khoảng tin cậy 95%; giá trị p không được trình bày đơn độc mà luôn kèm độ lớn của mối liên quan. Phân tích phát sinh sau khi xem số liệu được ghi rõ là phân tích thăm dò.
 
@@ -642,6 +642,8 @@ Kế hoạch phân tích được tóm tắt dưới đây và trình bày chi t
 **Câu hỏi mở.** Hai người mã hóa độc lập, không thuộc Khoa C1a, đọc toàn bộ ý kiến, xây dựng bộ mã chủ đề theo hướng quy nạp, mã hóa độc lập rồi thống nhất; bất đồng do người thứ ba phân xử. Kết quả trình bày bằng tần suất chủ đề kèm trích dẫn minh họa đã loại bỏ chi tiết có thể nhận diện người trả lời.
 
 **Phạm vi phân tích.** Dữ liệu chỉ được dùng cho các mục tiêu đã nêu trong đề cương; mọi sửa đổi đề cương hoặc kế hoạch phân tích và mọi phân tích ngoài các mục tiêu này chỉ thực hiện sau khi Hội đồng Y đức Bệnh viện Quân y 175 chấp thuận.
+
+**Kiểm tra chéo kết quả.** Trước khi báo cáo, mô hình chính được chạy lại độc lập bằng phần mềm thứ hai (R; IBM SPSS Statistics khi sẵn có tại đơn vị) trên cùng cơ sở dữ liệu đã khóa; mọi chênh lệch vượt sai số làm tròn được truy nguyên và giải quyết trước khi báo cáo, và kết quả đối chiếu được lưu cùng hồ sơ phân tích.
 
 ## 2.7. Đạo đức trong nghiên cứu
 
@@ -1140,7 +1142,7 @@ Kế hoạch phân tích thống kê chi tiết là tài liệu riêng, được
 | Đa so sánh | Một kết cục chính, α = 0,05; không hiệu chỉnh đa so sánh cho bảng đơn biến |
 | Phân tích độ nhạy | Mười ba kịch bản ở mục 2.6.6 cùng các phân tích có điều kiện đã định trước (mô hình tỷ số chênh tương xứng một phần, hồi quy nhị phân thứ cấp với hiệu chỉnh Firth khi dưới 10 trường hợp chưa hài lòng mỗi tham số hoặc khi tách biệt hoàn toàn, gộp mức G1, trọng số hậu phân tầng, phân tích giới hạn cho người bỏ về); không dùng mô hình rút gọn bộ biến ngoài quy tắc bỏ biến thưa đã định trước của hai biến được hẹn trước một giờ khám cụ thể và được xếp diện ưu tiên thứ tự khám; tổng hợp ở Bảng 3.7 |
 | Đặc tính đo lường | Cronbach's alpha, omega; tỷ lệ điểm sàn – trần; phân tích nhân tố khám phá và khẳng định năm nhân tố A–E trên hai nửa mẫu; giá trị hội tụ giữa điểm hài lòng tổng hợp và G1 (hệ số Spearman ρ kèm KTC 95%, giả thuyết định trước ρ > 0,50) |
-| Phần mềm | R ≥ 4.3 (các gói stats, MASS, ordinal, rms, brant, VGAM, car, logistf, mice; psych và lavaan cho phân tích nhân tố khám phá và khẳng định; sandwich và lmtest cho sai số chuẩn vững theo cụm; survey cho ước lượng theo thiết kế); hạt giống ngẫu nhiên do nhà thống kê ấn định khi khóa kế hoạch |
+| Phần mềm | Python 3.14 (statsmodels, pandas, numpy) cho thống kê mô tả, độ tin cậy, tương quan, mô hình chính và các mô hình hồi quy phụ; R ≥ 4.3 cho các phân tích chuyên dụng (các gói stats, MASS, ordinal, rms, brant, VGAM, car, logistf, mice; psych và lavaan cho phân tích nhân tố khám phá và khẳng định; sandwich và lmtest cho sai số chuẩn vững theo cụm; survey cho ước lượng theo thiết kế); mô hình chính được kiểm tra chéo bằng phần mềm thứ hai trước khi báo cáo; hạt giống ngẫu nhiên do nhà thống kê ấn định khi khóa kế hoạch |
 | Khung bảng kết quả | Theo Chương 3 |
 
 ---
@@ -1558,7 +1560,7 @@ Nguồn kinh phí: tự túc (chủ nhiệm đề tài tự chi trả). Đơn gi
 | 5 | Thù lao giám sát chất lượng | ……… công | ……… | ……… |
 | 6 | Nhập liệu kép | ≈ 2.000 lượt nhập | ……… | ……… |
 | 7 | Thù lao nhà thống kê | ……… công | ……… | ……… |
-| 8 | Phần mềm thống kê (R – miễn phí) | – | 0 | 0 |
+| 8 | Phần mềm thống kê (Python và R – miễn phí) | – | 0 | 0 |
 | 9 | Văn phòng phẩm, hòm phiếu, vật tư | Theo nhu cầu | ……… | ……… |
 | 10 | Phí công bố bài báo (nếu có) | 1 bài | ……… | ……… |
 | 11 | Dự phòng | – | – | ……… |

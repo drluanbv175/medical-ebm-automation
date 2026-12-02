@@ -4763,11 +4763,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:2": {
-   "bam": "e4b3a292be4655c7",
+   "bam": "644e8dbc9d0590b2",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Đối chiếu đặc tả G6_DAC_TA_SAP.json và mã nguồn: mô hình thứ tự chính chạy bằng statsmodels OrderedModel (run_stats_analysis.ordinal_model), thống kê mô tả/độ tin cậy/tương quan/hồi quy phụ là loại Python; các loại thu_tu, ppo, hon_hop, firth, trong_so, trung_gian (phan_tich_sap_bo_sung.LOAI_R) và phân tích nhân tố (phan_tich_nhan_to_r) chạy bằng R — câu liệt kê đúng. Phiên bản Python 3.14.6, statsmodels 0.14.6 đo trên venv. Một câu, thay đúng một câu cũ nên không dời mã đơn vị sau.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
    "loai": "cau"
   },
   "cau:2.6.6:3": {
@@ -9011,11 +9011,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1:17": {
-   "bam": "d5d012f4f3444a65",
+   "bam": "7f9117c99d5b60c7",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại trọn đơn vị K21 02/12/2026 sau khi sửa theo phát hiện 16 (đọc K21 01–02/12/2026); nội dung mới khớp nguồn đối chiếu (đề cương các mục liên quan, SAP §2–§3, Phụ lục A/E) — đạt",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T04:32:42",
+   "can_cu": "Đọc trọn hàng bảng sau sửa 02/12/2026. Khớp câu phần mềm mục 2.6.6 và SAP §10 (Python cho mô tả/độ tin cậy/tương quan/mô hình chính/hồi quy phụ; R cho phân tích chuyên dụng, danh sách gói giữ nguyên), thêm cam kết kiểm tra chéo mô hình chính; hạt giống giữ nguyên.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1:18": {
@@ -12307,11 +12307,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:du-tru-kinh-phi:1:8": {
-   "bam": "7489250f9809ba80",
+   "bam": "a685bbc31e6740bc",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu Phụ lục F (F.1–F.4, kế hoạch quản lý dữ liệu, phổ biến) và G: vai trò khớp Bảng 2.8; tiến độ khớp mục 2.2 (12/2026–12/2028); số phiếu in ≈ 1.300 khớp 1.180–1.250 lượt mời (mục 2.5.2), 1.700 lượt mời ở tỷ lệ đồng ý 60% khớp; chia sẻ số liệu, lưu 2 năm, gộp nhóm < 5 người khớp Phụ lục B và 2.6.6; căn cứ pháp lý khớp bản đã ghim (Luật 91/2025/QH15 Điều 23 khoản 1 — thông báo vi phạm; Nghị định 356/2025/NĐ-CP có hiệu lực, Công báo 18/01/2026); chuẩn báo cáo STROBE/CROSS/RECORD khớp TLTK [59]/[45]/[15]; Phụ lục G khớp tên đề tài, đơn vị, cỡ mẫu, thời gian, Hội đồng Y đức.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:54:31",
+   "can_cu": "Đọc trọn hàng bảng sau sửa 02/12/2026. Python và R đều miễn phí nên chi phí 0 giữ nguyên; IBM SPSS chỉ dùng khi sẵn có tại đơn vị (câu kiểm tra chéo) nên không phát sinh dòng chi.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
    "loai": "hang_bang"
   },
   "hang_bang:du-tru-kinh-phi:1:9": {
@@ -12793,6 +12793,14 @@
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-01T21:54:31",
    "loai": "hang_bang"
+  },
+  "cau:2.6.6:63": {
+   "bam": "8ad19743b53d7159",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới 02/12/2026. Đúng bước G6 có thật: tools/kiem_cheo_g6.py chạy lại phân tích chính (gate G6) bằng R (ordinal::clm) và IBM SPSS (PLUM), máy thiếu phần mềm thì phần đó «không đo được»; agent dieu-phoi-g6 gọi sau phân tích chính; study_readiness theo dõi chưa kiểm chéo/CŨ/LỆCH như việc treo. Đặt cuối mục 2.6.6 cùng kiểu nhãn đậm các đoạn lân cận.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
+   "loai": "cau"
   }
  },
  "lich_su": [
@@ -27204,6 +27212,42 @@
    "vai": "agent — đọc đối chiếu toàn văn",
    "thoi_diem": "2026-12-02T20:34:51",
    "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:2",
+   "bam": "644e8dbc9d0590b2",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Đối chiếu đặc tả G6_DAC_TA_SAP.json và mã nguồn: mô hình thứ tự chính chạy bằng statsmodels OrderedModel (run_stats_analysis.ordinal_model), thống kê mô tả/độ tin cậy/tương quan/hồi quy phụ là loại Python; các loại thu_tu, ppo, hon_hop, firth, trong_so, trung_gian (phan_tich_sap_bo_sung.LOAI_R) và phân tích nhân tố (phan_tich_nhan_to_r) chạy bằng R — câu liệt kê đúng. Phiên bản Python 3.14.6, statsmodels 0.14.6 đo trên venv. Một câu, thay đúng một câu cũ nên không dời mã đơn vị sau.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:63",
+   "bam": "8ad19743b53d7159",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới 02/12/2026. Đúng bước G6 có thật: tools/kiem_cheo_g6.py chạy lại phân tích chính (gate G6) bằng R (ordinal::clm) và IBM SPSS (PLUM), máy thiếu phần mềm thì phần đó «không đo được»; agent dieu-phoi-g6 gọi sau phân tích chính; study_readiness theo dõi chưa kiểm chéo/CŨ/LỆCH như việc treo. Đặt cuối mục 2.6.6 cùng kiểu nhãn đậm các đoạn lân cận.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:phu-luc-a-tom-tat-ke-hoach-phan-tich-tho:1:17",
+   "bam": "7f9117c99d5b60c7",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn hàng bảng sau sửa 02/12/2026. Khớp câu phần mềm mục 2.6.6 và SAP §10 (Python cho mô tả/độ tin cậy/tương quan/mô hình chính/hồi quy phụ; R cho phân tích chuyên dụng, danh sách gói giữ nguyên), thêm cam kết kiểm tra chéo mô hình chính; hạt giống giữ nguyên.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:du-tru-kinh-phi:1:8",
+   "bam": "a685bbc31e6740bc",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn hàng bảng sau sửa 02/12/2026. Python và R đều miễn phí nên chi phí 0 giữ nguyên; IBM SPSS chỉ dùng khi sẵn có tại đơn vị (câu kiểm tra chéo) nên không phát sinh dòng chi.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:45",
+   "loai": "hang_bang"
   }
  ]
 }

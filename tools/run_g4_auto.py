@@ -801,7 +801,13 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                "PLSpredict), cSEM v0.7.1 (kiểm chéo độc lập); phiên bản thực chạy ghi trong tóm tắt G6  ",
                "- **Packages:** seminr, cSEM, jsonlite  "] if pls_sem else [
                 "- **Phần mềm:** [CẦN — R v4.x / Stata v18 / SPSS v29]  ",
-                "- **Packages:** [CẦN — survival, lme4, mice, gtsummary...]  "]),
+                "- **Packages:** [CẦN — survival, lme4, mice, gtsummary...]  ",
+                # 02/12/2026 (ma trận 8 nguyên tắc TN-QC-08 ⚪ ở cả hai đề tài thật): G6 luôn có bước kiểm chéo bằng
+                # phần mềm thứ hai (tools/kiem_cheo_g6.py — SPSS + R) nhưng SAP/đề cương không cam kết ⇒ ô «kiểm soát
+                # chất lượng» của phần phân tích không chứng minh được. Khuôn mang cam kết đúng việc hệ làm thật.
+                "- **Kiểm tra chéo:** trước khi báo cáo, phân tích chính được chạy lại độc lập bằng phần mềm thứ hai "
+                "(R; IBM SPSS Statistics khi sẵn có) trên cùng cơ sở dữ liệu đã khoá (`tools/kiem_cheo_g6.py`); chênh lệch "
+                "vượt sai số làm tròn được truy nguyên và giải quyết trước khi báo cáo; báo cáo đối chiếu lưu cùng gói tái lập  "]),
             "- **Random seed:** [CẦN BÁC SĨ ẤN ĐỊNH — ví dụ: set.seed(2026)]  ",
             "",
         ]

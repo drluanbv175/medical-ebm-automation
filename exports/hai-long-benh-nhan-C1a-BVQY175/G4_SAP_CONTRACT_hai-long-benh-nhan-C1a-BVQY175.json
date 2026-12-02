@@ -4,7 +4,7 @@
   "tep_sap": "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md",
   "nguon": "sinh_khi_dung",
   "ngay_lap": "2026-12-02",
-  "sha256_sap_noi_dung": "c8fb44e9d2bbffd7a40094ab3fd1c2b940842e5e193be42e1cc4c08719615dc9",
+  "sha256_sap_noi_dung": "fef9f81a67607ef547a5dd9aba4f84b8a49ee445c708603760364c2f6e2e08b2",
   "noi_dung": {
     "thiet_ke": {
       "ma": "cross_sectional",
@@ -259,8 +259,8 @@
     ],
     "nhom_con": [],
     "phan_mem": {
-      "mo_ta": "R ≥ 4.3 (đề cương 2.6.6)",
-      "goi": "psych (tương quan polychoric, phân tích song song, phân tích nhân tố khám phá) và lavaan (phân tích nhân tố khẳng định, WLSMV) cho đề cương 2.6.1.3; MASS (polr, mvrnorm) cho mô phỏng quasi-Bayes của phân tích thăm dò trung gian §5 (cùng thuật toán Imai 2010 mà gói mediation cài đặt; PI chọn phương án A, 15/11/2026); stats, car, rms, logistf, mice (mô hình phụ trợ); MASS::polr / rms::orm / ordinal::clm (mô hình chính — logistic thứ tự); brant, VGAM, ordinal (kiểm định & mở rộng proportional odds); sandwich + lmtest (sai số chuẩn vững theo chùm vcovCL); survey ≥ 4.5 (DE/n hiệu dụng deff = \"replace\", hậu phân tầng postStratify, svyolr; phiên bản chính xác ghi bằng sessionInfo() khi chạy)",
+      "mo_ta": "Python 3.14 (statsmodels, pandas, numpy) qua công cụ phân tích của hệ thống (tools/run_stats_analysis.py, statsmodels.OrderedModel cho mô hình chính §4) cho thống kê mô tả, độ tin cậy, tương quan, mô hình logistic thứ tự chính và các mô hình hồi quy phụ; R ≥ 4.3 cho các phân tích cần gói chuyên dụng liệt kê dưới đây (đề cương 2.6.6); phiên bản thực chạy ghi trong nhật ký phân tích",
+      "goi": "psych (tương quan polychoric, phân tích song song, phân tích nhân tố khám phá) và lavaan (phân tích nhân tố khẳng định, WLSMV) cho đề cương 2.6.1.3; MASS (polr, mvrnorm) cho mô phỏng quasi-Bayes của phân tích thăm dò trung gian §5 (cùng thuật toán Imai 2010 mà gói mediation cài đặt; PI chọn phương án A, 15/11/2026); stats, car, rms, logistf, mice (mô hình phụ trợ); MASS::polr / rms::orm / ordinal::clm (kiểm tra chéo mô hình chính và các biến thể của mô hình thứ tự); brant, VGAM, ordinal (kiểm định & mở rộng proportional odds); sandwich + lmtest (sai số chuẩn vững theo chùm vcovCL); survey ≥ 4.5 (DE/n hiệu dụng deff = \"replace\", hậu phân tầng postStratify, svyolr; phiên bản chính xác ghi bằng sessionInfo() khi chạy)",
       "seed": "20260830",
       "r_toi_thieu": "4.3"
     },
@@ -559,13 +559,15 @@
       "10": {
         "tieu_de": "PHẦN MỀM + SEED",
         "dong": [
-          "- **Phần mềm:** R ≥ 4.3 (đề cương 2.6.6)",
-          "- **Packages:** `psych` (tương quan polychoric, phân tích song song, phân tích nhân tố khám phá) và `lavaan` (phân tích nhân tố khẳng định, WLSMV) cho đề cương 2.6.1.3; `MASS` (`polr`, `mvrnorm`) cho mô phỏng quasi-Bayes của phân tích thăm dò trung gian §5 (cùng thuật toán Imai 2010 mà gói `mediation` cài đặt; PI chọn phương án A, 15/11/2026); `stats`, `car`, `rms`, `logistf`, `mice` (mô hình phụ trợ); `MASS::polr` / `rms::orm` / `ordinal::clm` (mô hình chính — logistic thứ tự); `brant`, `VGAM`, `ordinal` (kiểm định & mở rộng proportional odds); `sandwich` + `lmtest` (sai số chuẩn vững theo chùm `vcovCL`); `survey` ≥ 4.5 (DE/n hiệu dụng `deff = \"replace\"`, hậu phân tầng `postStratify`, `svyolr`; phiên bản chính xác ghi bằng `sessionInfo()` khi chạy)",
+          "- **Phần mềm:** Python 3.14 (statsmodels, pandas, numpy) qua công cụ phân tích của hệ thống (`tools/run_stats_analysis.py`, `statsmodels.OrderedModel` cho mô hình chính §4) cho thống kê mô tả, độ tin cậy, tương quan, mô hình logistic thứ tự chính và các mô hình hồi quy phụ; R ≥ 4.3 cho các phân tích cần gói chuyên dụng liệt kê dưới đây (đề cương 2.6.6); phiên bản thực chạy ghi trong nhật ký phân tích",
+          "- **Kiểm tra chéo:** trước khi báo cáo, mô hình chính được chạy lại độc lập bằng phần mềm thứ hai trên cùng cơ sở dữ liệu đã khoá — R (`ordinal::clm`, sai số chuẩn vững theo chùm `sandwich::vcovCL`) và IBM SPSS Statistics (PLUM) khi sẵn có (`tools/kiem_cheo_g6.py`); chênh lệch vượt sai số làm tròn được truy nguyên và giải quyết trước khi báo cáo; báo cáo đối chiếu lưu cùng gói tái lập (đề cương 2.6.6)",
+          "- **Packages:** `psych` (tương quan polychoric, phân tích song song, phân tích nhân tố khám phá) và `lavaan` (phân tích nhân tố khẳng định, WLSMV) cho đề cương 2.6.1.3; `MASS` (`polr`, `mvrnorm`) cho mô phỏng quasi-Bayes của phân tích thăm dò trung gian §5 (cùng thuật toán Imai 2010 mà gói `mediation` cài đặt; PI chọn phương án A, 15/11/2026); `stats`, `car`, `rms`, `logistf`, `mice` (mô hình phụ trợ); `MASS::polr` / `rms::orm` / `ordinal::clm` (kiểm tra chéo mô hình chính và các biến thể của mô hình thứ tự); `brant`, `VGAM`, `ordinal` (kiểm định & mở rộng proportional odds); `sandwich` + `lmtest` (sai số chuẩn vững theo chùm `vcovCL`); `survey` ≥ 4.5 (DE/n hiệu dụng `deff = \"replace\"`, hậu phân tầng `postStratify`, `svyolr`; phiên bản chính xác ghi bằng `sessionInfo()` khi chạy)",
           "- **Random seed:** `set.seed(20260830)` — giá trị ĐỀ XUẤT của bản nháp, dùng chung cho MICE/bootstrap/chia đôi mẫu EFA-CFA; chủ nhiệm/nhà thống kê xác nhận hoặc thay giá trị khi ký (đề cương 2.6.1.3: hạt giống ngẫu nhiên ghi trong kế hoạch phân tích)"
         ],
         "nhan": {
-          "Phần mềm": "R ≥ 4.3 (đề cương 2.6.6)",
-          "Packages": "`psych` (tương quan polychoric, phân tích song song, phân tích nhân tố khám phá) và `lavaan` (phân tích nhân tố khẳng định, WLSMV) cho đề cương 2.6.1.3; `MASS` (`polr`, `mvrnorm`) cho mô phỏng quasi-Bayes của phân tích thăm dò trung gian §5 (cùng thuật toán Imai 2010 mà gói `mediation` cài đặt; PI chọn phương án A, 15/11/2026); `stats`, `car`, `rms`, `logistf`, `mice` (mô hình phụ trợ); `MASS::polr` / `rms::orm` / `ordinal::clm` (mô hình chính — logistic thứ tự); `brant`, `VGAM`, `ordinal` (kiểm định & mở rộng proportional odds); `sandwich` + `lmtest` (sai số chuẩn vững theo chùm `vcovCL`); `survey` ≥ 4.5 (DE/n hiệu dụng `deff = \"replace\"`, hậu phân tầng `postStratify`, `svyolr`; phiên bản chính xác ghi bằng `sessionInfo()` khi chạy)",
+          "Phần mềm": "Python 3.14 (statsmodels, pandas, numpy) qua công cụ phân tích của hệ thống (`tools/run_stats_analysis.py`, `statsmodels.OrderedModel` cho mô hình chính §4) cho thống kê mô tả, độ tin cậy, tương quan, mô hình logistic thứ tự chính và các mô hình hồi quy phụ; R ≥ 4.3 cho các phân tích cần gói chuyên dụng liệt kê dưới đây (đề cương 2.6.6); phiên bản thực chạy ghi trong nhật ký phân tích",
+          "Kiểm tra chéo": "trước khi báo cáo, mô hình chính được chạy lại độc lập bằng phần mềm thứ hai trên cùng cơ sở dữ liệu đã khoá — R (`ordinal::clm`, sai số chuẩn vững theo chùm `sandwich::vcovCL`) và IBM SPSS Statistics (PLUM) khi sẵn có (`tools/kiem_cheo_g6.py`); chênh lệch vượt sai số làm tròn được truy nguyên và giải quyết trước khi báo cáo; báo cáo đối chiếu lưu cùng gói tái lập (đề cương 2.6.6)",
+          "Packages": "`psych` (tương quan polychoric, phân tích song song, phân tích nhân tố khám phá) và `lavaan` (phân tích nhân tố khẳng định, WLSMV) cho đề cương 2.6.1.3; `MASS` (`polr`, `mvrnorm`) cho mô phỏng quasi-Bayes của phân tích thăm dò trung gian §5 (cùng thuật toán Imai 2010 mà gói `mediation` cài đặt; PI chọn phương án A, 15/11/2026); `stats`, `car`, `rms`, `logistf`, `mice` (mô hình phụ trợ); `MASS::polr` / `rms::orm` / `ordinal::clm` (kiểm tra chéo mô hình chính và các biến thể của mô hình thứ tự); `brant`, `VGAM`, `ordinal` (kiểm định & mở rộng proportional odds); `sandwich` + `lmtest` (sai số chuẩn vững theo chùm `vcovCL`); `survey` ≥ 4.5 (DE/n hiệu dụng `deff = \"replace\"`, hậu phân tầng `postStratify`, `svyolr`; phiên bản chính xác ghi bằng `sessionInfo()` khi chạy)",
           "Random seed": "`set.seed(20260830)` — giá trị ĐỀ XUẤT của bản nháp, dùng chung cho MICE/bootstrap/chia đôi mẫu EFA-CFA; chủ nhiệm/nhà thống kê xác nhận hoặc thay giá trị khi ký (đề cương 2.6.1.3: hạt giống ngẫu nhiên ghi trong kế hoạch phân tích)"
         }
       },
@@ -755,6 +757,7 @@
         "1.5",
         "1.5",
         "1.5",
+        "1.5",
         "1.5"
       ]
     },
@@ -779,6 +782,7 @@
       "bien_sau_chum": [
         "G2",
         "ma_ban_kham",
+        "sandwich::vcovCL",
         "vcovCL"
       ],
       "n_toi_thieu": [
@@ -804,5 +808,5 @@
     },
     "pls_sem": null
   },
-  "sha256_hop_dong": "7ca479f9353493aaf4054de45fb1c834a44da2e989267232d98f6685692f583a"
+  "sha256_hop_dong": "cfe6e76df3a71f7d8241d43f1160c66addfc0d7177c0577ca9c445431b0c83a2"
 }

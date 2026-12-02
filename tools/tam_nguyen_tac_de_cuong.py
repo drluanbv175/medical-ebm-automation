@@ -1396,6 +1396,65 @@ def tn_qc_08(ctx: NguCanh) -> KetQuaDo:
                    ("sap",))
 
 
+# 02/12/2026 (bác sĩ: «Tiếp tục nâng cấp và hoàn thiện các vấn đề còn lại») — khi sửa ô TN-QC-08, agent đọc đặc tả G6
+# của C1a và thấy đề cương + SAP §10 khai phần mềm «R ≥ 4.3» trong khi mô hình chính và thống kê mô tả chạy bằng Python
+# statsmodels (`run_stats_analysis.py`, OrderedModel), R chỉ chạy các loại `LOAI_R` và phân tích nhân tố. Không phép đo
+# nào so câu phần mềm của đề cương với động cơ THẬT của đặc tả ⇒ lệch không ai thấy. Phép đo này đóng khe đó.
+_DONG_PHAN_MEM_RE = re.compile(r"^\s*(?:[-*+]\s*)?(?:\*\*)?Phần mềm(?:\s+(?:dự kiến|phân tích|thống kê))?\s*[:.]",
+                               re.IGNORECASE)
+_PYTHON_RE = re.compile(r"(?<![\w])Python(?![\w])")
+_R_RE = re.compile(r"(?<![\w])R(?![\w])")  # `\w` của Python đã gồm «²» ⇒ «R²» không khớp
+_CHO_TRONG_RE = re.compile(r"\[CẦN|………|\.\.\.\.\.")
+
+
+def _dong_co_dac_ta(dac_ta: Dict[str, Any]) -> Dict[str, List[str]]:
+    """{«Python»|«R»: [mã phân tích]} — động cơ mà `chay_sap_g6.py` sẽ dùng cho từng phân tích của đặc tả G6."""
+    import phan_tich_sap_bo_sung as PSB  # noqa: PLC0415 — chỉ cần hằng LOAI_R (một nguồn sự thật)
+
+    ra: Dict[str, List[str]] = {"Python": [], "R": []}
+    for pt in dac_ta.get("phan_tich") or []:
+        if not isinstance(pt, dict) or pt.get("chua_tu_dong"):
+            continue
+        ts = pt.get("tham_so") if isinstance(pt.get("tham_so"), dict) else {}
+        pid = str(pt.get("id") or "?")
+        if ts.get("bang_chung"):
+            continue  # tổng hợp bằng chứng định tính — không có động cơ thống kê
+        if ts.get("phan_tich_nhan_to") or ts.get("pls_sem") or ts.get("loai_bo_sung") in PSB.LOAI_R:
+            ra["R"].append(pid)
+        else:  # run_stats_analysis.py · loại bổ sung Python · phan_tich_thiet_ke_dac_thu.py
+            ra["Python"].append(pid)
+    return ra
+
+
+def tn_tt_08(ctx: NguCanh) -> Optional[KetQuaDo]:
+    """Câu «Phần mềm» của phần phân tích trong đề cương nêu ĐỦ các phần mềm mà đặc tả G6 sẽ thực chạy (Python cho
+    `run_stats_analysis`/loại Python, R cho loại `LOAI_R`/phân tích nhân tố/PLS-SEM). Không có đặc tả G6 hoặc câu phần
+    mềm còn để trống ⇒ không tạo kết quả (chưa có đối tượng để so)."""
+    ma, ten, p, nt = "TN-TT-08", "Phần mềm khai trong đề cương đúng phần mềm thực chạy", "sap", "trung_thuc"
+    ly = ("đề cương phải khai đúng công cụ sẽ tạo ra con số được báo cáo (Singapore: trung thực, minh bạch; SAP — mục "
+          "phần mềm thống kê); khai một phần mềm mà chạy phần mềm khác là mô tả sai phương pháp")
+    try:
+        dac_ta = json.loads((ctx.out_dir / "G6_DAC_TA_SAP.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(dac_ta, dict):
+        return None
+    dong = [d for d in ctx.van_phan(p).split("\n") if _DONG_PHAN_MEM_RE.match(d)]
+    khai = " ".join(dong)
+    if not khai.strip() or _CHO_TRONG_RE.search(khai) or not (_PYTHON_RE.search(khai) or _R_RE.search(khai)):
+        return None
+    can = {k: v for k, v in _dong_co_dac_ta(dac_ta).items() if v}
+    co = {"Python": bool(_PYTHON_RE.search(khai)), "R": bool(_R_RE.search(khai))}
+    thieu = [k for k in can if not co[k]]
+    if thieu:
+        return _kq(ma, ten, p, nt, DO, ly,
+                   [f"đặc tả G6 chạy {len(can[k])} phân tích bằng {k} (vd {', '.join(can[k][:3])}) nhưng câu phần mềm "
+                    f"của đề cương không nêu {k}: «{khai.strip()[:160]}»" for k in thieu])
+    return _kq(ma, ten, p, nt, XANH, ly,
+               ["câu phần mềm nêu đủ động cơ thực chạy: "
+                + " · ".join(f"{k} {len(v)} phân tích" for k, v in can.items())])
+
+
 # ═════════════════════════════ H. CỘT ĐẠO ĐỨC VÀ TÔN TRỌNG THEO TỪNG PHẦN (29/11/2026) ═════════════════════════════
 # Đo sống 29/11/2026 (C1a, BTM): cột Đạo đức chỉ có phép đo ở 2/18 phần, cột Tôn trọng ở 4/18 phần — đạo đức bị đo như
 # MỘT chương, trong khi mỗi phần đề cương đều có câu hỏi đạo đức riêng (chọn người tham gia công bằng ở «đối tượng», bảo
@@ -3366,7 +3425,7 @@ PHEP_DO_MOI: Tuple[Tuple[str, Callable[[NguCanh], Any]], ...] = (
     ("TN-TT-05", tn_tt_05), ("TN-KQ-08", tn_kq_08), ("TN-KQ-09", tn_kq_09), ("TN-KQ-10", tn_kq_10),
     ("TN-TL-10", tn_tl_10), ("TN-TT-06", tn_tt_06),
     ("TN-KQ-11", tn_kq_11), ("TN-DD-08", tn_dd_08), ("TN-DD-09", tn_dd_09), ("TN-TON-12", tn_ton_12),
-    ("TN-KQ-12", tn_kq_12), ("TN-DD-10", tn_dd_10), ("TN-TT-07", tn_tt_07),
+    ("TN-KQ-12", tn_kq_12), ("TN-DD-10", tn_dd_10), ("TN-TT-07", tn_tt_07), ("TN-TT-08", tn_tt_08),
 )
 # Vị trí tĩnh của phép đo mới (để in bảng ánh xạ và báo khi một phép đo hỏng).
 VI_TRI_PHEP_DO_MOI: Dict[str, Tuple[str, str]] = {
@@ -3410,6 +3469,8 @@ VI_TRI_PHEP_DO_MOI: Dict[str, Tuple[str, str]] = {
     # Nhóm L (01/12/2026, đợt 2c) — ô mà mọi phép đo đều «—»: Công cụ × Khách quan · SAP × Đạo đức · Biến số × Trung
     # thực
     "TN-KQ-12": ("congcu", "khach_quan"), "TN-DD-10": ("sap", "dao_duc"), "TN-TT-07": ("bienso", "trung_thuc"),
+    # 02/12/2026 — phần mềm khai ↔ động cơ thật của đặc tả G6
+    "TN-TT-08": ("sap", "trung_thuc"),
 }
 
 
