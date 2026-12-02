@@ -196,6 +196,14 @@ _STANDARDS_BASIS = (
 # Tiện ích
 # ════════════════════════════════════════════════════════════════════════════
 
+def _duong_dan_bao_cao(p: Any) -> str:
+    """Đường dẫn ghi vào báo cáo — tương đối theo gốc repo (cong_song.duong_dan_bao_cao; import lười như các chỗ khác
+    của tệp này)."""
+    import cong_song as CS  # noqa: PLC0415
+
+    return CS.duong_dan_bao_cao(p)
+
+
 def _present(value: Any) -> bool:
     if value is None:
         return False
@@ -1158,7 +1166,7 @@ def evaluate_g7_quality(
     for key, path in artifact_paths.items():
         p = Path(path)
         if p.exists():
-            manifest[key] = {"path": str(p),
+            manifest[key] = {"path": _duong_dan_bao_cao(p),  # tương đối theo gốc repo — không ghi /Users/…
                              "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
 
     report: Dict[str, Any] = {
@@ -1261,7 +1269,7 @@ def write_quality_report(study: str, out_dir: Path,
         lines.extend(["", "## Manifest artifact",
                       "| Artifact | Đường dẫn | SHA-256 |", "|---|---|---|"])
         for key, item in manifest.items():
-            lines.append(f"| {key} | {str(item['path']).replace('|', '/')} | "
+            lines.append(f"| {key} | {_duong_dan_bao_cao(item['path']).replace('|', '/')} | "
                          f"`{item['sha256']}` |")
 
     lines.extend(["", "## Nền chuẩn", "| Chuẩn | Phạm vi | Nguồn |", "|---|---|---|"])

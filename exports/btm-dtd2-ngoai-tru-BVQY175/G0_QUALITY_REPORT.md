@@ -38,7 +38,7 @@
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A1 | /Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G0_A1_PICO_FINER_btm-dtd2-ngoai-tru-BVQY175.md | `053e18598b9e2f12cab184d40f595562beecf5c5797a92e8d420ce8347d46ad4` |
+| A1 | exports/btm-dtd2-ngoai-tru-BVQY175/G0_A1_PICO_FINER_btm-dtd2-ngoai-tru-BVQY175.md | `053e18598b9e2f12cab184d40f595562beecf5c5797a92e8d420ce8347d46ad4` |
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | PMID/DOI/URL |
