@@ -111,6 +111,61 @@ def test_kq_02_chi_chu_nguoi_trich_hoac_trich_thu_cung_la_trich_tay(tmp_path):
         assert _k(T.tn_kq_02, tmp_path / str(i), md).trang_thai == T.DO, dong
 
 
+# 02/12/2026 — «độc lập» chỉ tính khi nói về NGƯỜI; một luật đo dùng chung cho chốt và bộ sinh (CI #464: 11 kịch bản
+# giả lập trích hồ sơ đỏ TN-KQ-02 vì nguồn không có người trích lại — bộ sinh nay viết phần thiếu)
+_MD_TRICH = ("## CHƯƠNG 2. ĐỐI TƯỢNG VÀ PHƯƠNG PHÁP NGHIÊN CỨU\n\n### 2.4. Biến số nghiên cứu\n\n{bien}\n\n"
+             "### 2.5. Công cụ và kỹ thuật thu thập số liệu\n\n- Công cụ: trích hồ sơ bệnh án theo phiếu.\n{cc}\n")
+_KHONG_TRICH = "### 2.5. Công cụ và kỹ thuật thu thập số liệu\n\n- Phỏng vấn trực tiếp theo bộ câu hỏi.\n"
+
+
+def test_kq_02_bien_doc_lap_khong_phai_nguoi_trich_lai():
+    """Bản cũ: «độc lập» trần ⇒ «Biến độc lập»/«liên quan độc lập» làm XANH GIẢ dù không có ai trích lại."""
+    md = _MD_TRICH.format(bien="- Biến độc lập: tuổi, giới; yếu tố liên quan độc lập ước lượng bằng hồi quy.", cc="")
+    assert T.thieu_trich_lai_ho_so(md) == ["trích lại/đánh giá độc lập", "hệ số đồng thuận"]
+
+
+@pytest.mark.parametrize("cc", ["- Một người thứ hai trích lại 10% hồ sơ chọn ngẫu nhiên.",
+                                "- Người đánh giá độc lập với chủ nhiệm đọc lại hồ sơ.",
+                                "- Hai người trích hồ sơ một cách độc lập."])
+def test_kq_02_nguoi_trich_lai_duoc_nhan(cc):
+    assert T.thieu_trich_lai_ho_so(_MD_TRICH.format(bien="", cc=cc + " Báo hệ số kappa.")) == []
+
+
+def test_kq_02_khong_trich_tay_la_khong_ap_dung():
+    assert T.thieu_trich_lai_ho_so(_KHONG_TRICH) is None
+
+
+def test_bo_sinh_trich_lai_doc_lap_viet_dung_phan_thieu():
+    from types import SimpleNamespace
+
+    n = SimpleNamespace(thiet_ke="cohort")
+    md = _MD_TRICH.format(bien="", cc=SDC.DAU_TRICH_LAI)
+    dong = SDC.trich_lai_doc_lap(n, md)
+    assert dong == [SDC.TRICH_LAI_DAY_DU]
+    assert T.thieu_trich_lai_ho_so(md.replace(SDC.DAU_TRICH_LAI, dong[0])) == []
+    # nguồn đã có người trích lại, chỉ thiếu hệ số ⇒ chỉ viết câu hệ số (không chép trùng người trích lại)
+    md2 = _MD_TRICH.format(bien="", cc="- Người thứ hai trích lại 10% hồ sơ.\n" + SDC.DAU_TRICH_LAI)
+    dong2 = SDC.trich_lai_doc_lap(n, md2)
+    assert dong2 == [SDC.TRICH_LAI_HE_SO]
+    assert T.thieu_trich_lai_ho_so(md2.replace(SDC.DAU_TRICH_LAI, dong2[0])) == []
+    # nguồn đủ · tổng quan hệ thống · không trích tay ⇒ không viết gì
+    md3 = _MD_TRICH.format(bien="", cc="- Người thứ hai trích lại, báo hệ số kappa.\n" + SDC.DAU_TRICH_LAI)
+    assert SDC.trich_lai_doc_lap(n, md3) == []
+    assert SDC.trich_lai_doc_lap(SimpleNamespace(thiet_ke="sr_ma"), md) == []
+    assert SDC.trich_lai_doc_lap(n, _KHONG_TRICH + SDC.DAU_TRICH_LAI) == []
+
+
+def test_cau_trich_lai_khong_gay_dieu_kien_chon_mau_cum_k17():
+    """02/12/2026 — giả lập cắt ngang đỏ K17 STROBE 12d sau bản vá TN-KQ-02: câu chèn có «ICC» làm điều kiện CUM tưởng
+    đề tài chọn mẫu cụm. Câu độ tin cậy giữa người trích KHÔNG được kích điều kiện cụm, nhưng vẫn phải được K20 nhận
+    là có hệ số đồng thuận."""
+    import kiem_chuan_de_cuong_theo_muc as KC
+
+    for cau in (SDC.TRICH_LAI_DAY_DU, SDC.TRICH_LAI_HE_SO):
+        assert not KC.co_dieu_kien(KC.CUM, cau), cau
+        assert T._DONG_THUAN_HS_RE.search(cau), cau
+
+
 # ───────────────────────────────────────── TN-DD-10 — phạm vi Hội đồng Đạo đức chấp thuận
 def test_dd_10_vang_cam_ket_la_chua_do(tmp_path):
     k = _k(T.tn_dd_10, tmp_path)
@@ -223,6 +278,7 @@ def test_bo_sinh_mang_cam_ket_pham_vi_va_dem_khong_tham_gia(tmp_path, tk):
     for f in (T.tn_dd_10, T.tn_dd_09, T.tn_kq_12, T.tn_tt_07):
         k = f(ctx)
         assert k.trang_thai == T.XANH, (f.__name__, k.chi_tiet)
+    assert T.tn_kq_02(ctx).trang_thai != T.DO and SDC.DAU_TRICH_LAI not in ctx.md
 
 
 def test_bo_sinh_khong_chep_trung_khi_nguon_da_cam_ket(tmp_path):

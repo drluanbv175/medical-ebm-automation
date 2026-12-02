@@ -2333,6 +2333,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
                        f"{ten_phieu} (Phụ lục C), xây dựng từ bộ biến số của đề tài", str(x))
             dong.append(f"- {nhan}: {_cau(x)}")
     dong += do_luong_nhu_nhau(n)
+    dong.append(DAU_TRICH_LAI)  # TN-KQ-02 — thay ở `dung_de_cuong` khi đã có toàn văn (`trich_lai_doc_lap`)
     dong.append("")
     # Quy trình
     so_do = n.g1.get("study_schema_timeline") or n.s("design_specific", "schedule")
@@ -2923,7 +2924,39 @@ def dung_de_cuong(n: Nguon) -> str:
     van = van.replace(DAU_DOI_CHIEU_MA, "\n".join(kiem_dinh_ma(n, van)))
     chon = chon_quan_the_thuong_quy(n, van)
     van = van.replace(DAU_CHON_THUONG_QUY, "\n".join(chon + dem_khong_tham_gia(n, van + "\n" + "\n".join(chon))))
+    van = van.replace(DAU_TRICH_LAI, "\n".join(trich_lai_doc_lap(n, van)))
     return don_cuoi(van)
+
+
+DAU_TRICH_LAI = "@@TRICH_LAI_DOC_LAP@@"
+# 02/12/2026: KHÔNG viết tắt «ICC» trong hai câu dưới. Lượt giả lập cắt ngang đo được: chữ «ICC» làm điều kiện CUM của
+# K17 (`kiem_chuan_de_cuong_theo_muc.CUM` có `\bICC\b`) tưởng đề tài chọn mẫu cụm ⇒ đòi STROBE 12d «phân tích tính
+# chiến lược chọn mẫu» cho đề tài không có cụm; bảng chữ viết tắt của bộ sinh cũng định nghĩa ICC là «tương quan nội
+# CỤM» (_VIET_TAT) ⇒ sai nghĩa với ICC độ tin cậy. Thuật ngữ đầy đủ «hệ số tương quan nội lớp» vẫn được K20 nhận.
+TRICH_LAI_DAY_DU = ("- Độ tin cậy giữa người trích: một người thứ hai, độc lập với người trích chính và không"
+                    " xem bản trích chính, trích lại một mẫu hồ sơ chọn ngẫu nhiên theo cùng phiếu và quy tắc trích;"
+                    " đồng thuận giữa hai người trích được báo bằng hệ số kappa (biến phân loại) hoặc hệ số tương quan"
+                    " nội lớp (biến liên tục) kèm khoảng tin cậy 95%, tính trên bản trích trước hoà giải; bất đồng"
+                    " được hoà giải theo quy tắc trích viết sẵn.")
+TRICH_LAI_HE_SO = ("- Đồng thuận giữa hai người trích được báo bằng hệ số kappa (biến phân loại) hoặc hệ số tương quan"
+                   " nội lớp (biến liên tục) kèm khoảng tin cậy 95%, tính trên bản trích trước hoà giải.")
+
+
+def trich_lai_doc_lap(n: "Nguon", van: str) -> List[str]:
+    """02/12/2026 (TN-KQ-02, CI #464 đỏ 11 kịch bản giả lập): đề tài trích hồ sơ bệnh án thủ công mà nguồn chưa nêu
+    người thứ hai trích lại độc lập kèm hệ số đồng thuận ⇒ bộ sinh viết phần còn thiếu vào mục công cụ (đo độ tin cậy
+    giữa người trích — Gilbert 1996, PMID 8599488). Đo bằng CHÍNH luật của K20 (`thieu_trich_lai_ho_so`, trên toàn văn
+    đã chia phần) nên câu chèn và chốt không bao giờ lệch nhau. Không trích tay hoặc nguồn đã đủ ⇒ rỗng; tổng quan hệ
+    thống theo nhánh PRISMA-P riêng ⇒ rỗng. Không tự đặt tỷ lệ hồ sơ trích lại (không có nguồn) — chủ nhiệm khai ở
+    nguồn khi cần."""
+    if n.thiet_ke == "sr_ma":
+        return []
+    from tam_nguyen_tac_de_cuong import thieu_trich_lai_ho_so  # noqa: PLC0415 — một luật đo duy nhất (K20)
+
+    thieu = thieu_trich_lai_ho_so(van.replace(DAU_TRICH_LAI, ""))
+    if not thieu:
+        return []
+    return [TRICH_LAI_HE_SO if thieu == ["hệ số đồng thuận"] else TRICH_LAI_DAY_DU]
 
 
 def dem_khong_tham_gia(n: "Nguon", van: str) -> List[str]:

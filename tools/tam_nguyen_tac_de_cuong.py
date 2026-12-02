@@ -952,8 +952,12 @@ _XUNG_DOT_RE = re.compile(r"xung đột lợi ích", re.IGNORECASE)
 _TRICH_TAY_RE = re.compile(r"phiếu trích xuất|BỆNH ÁN NGHIÊN CỨU|trích (?:(?:xuất|lục) )?(?:số liệu |dữ liệu )?(?:từ )?"
                            r"(?:hồ sơ|bệnh án)|hồi cứu (?:hồ sơ|bệnh án)|đọc hồ sơ bệnh án|người trích\b|trích thử",
                            re.IGNORECASE)
-_TRICH_LAI_RE = re.compile(r"trích (lại|xuất lại|độc lập)|người (trích|nhập|đánh giá) thứ hai|hai người (trích|đọc|"
-                           r"đánh giá|sàng lọc)|độc lập", re.IGNORECASE)
+# 02/12/2026: bản cũ có nhánh «độc lập» trần ⇒ «biến độc lập»/«liên quan độc lập» ở phần biến số làm TN-KQ-02
+# XANH GIẢ dù không có người trích lại. Nay «độc lập» chỉ tính khi nói về NGƯỜI (người/nghiên cứu viên … độc lập ·
+# độc lập với …).
+_TRICH_LAI_RE = re.compile(r"trích (lại|xuất lại|độc lập)|người (trích|nhập|đánh giá|đọc) thứ hai|người thứ hai|"
+                           r"hai người (trích|đọc|đánh giá|sàng lọc)|(?:người|nghiên cứu viên)\b[^.\n]{0,40}\bđộc lập|"
+                           r"độc lập với (?:chủ nhiệm|người)", re.IGNORECASE)
 _DONG_THUAN_HS_RE = re.compile(r"kappa|κ|\bICC\b|tương quan nội lớp|tỷ lệ (đồng thuận|khớp|trùng khớp)|% (đồng "
                                r"thuận|khớp)", re.IGNORECASE)
 _RR_TRUONG_BIEN_PHAP = ("giam_thieu", "capa", "chu_nhan")
@@ -1131,6 +1135,23 @@ def tn_kq_01(ctx: NguCanh) -> KetQuaDo:
     return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"chưa có dữ liệu; G4 chấm sống: {st} — chưa tới mốc so"])
 
 
+_PHAN_TRICH_LAI = ("congcu", "quantri_dulieu", "sailech", "bienso", "doituong")
+
+
+def thieu_trich_lai_ho_so(md: str) -> Optional[List[str]]:
+    """TN-KQ-02 cho đề tài trích hồ sơ bệnh án thủ công — MỘT luật đo dùng chung cho chốt và bộ sinh đề cương.
+
+    None = đề cương không có trích xuất thủ công (không áp dụng). Danh sách rỗng = đã có trích lại độc lập kèm hệ số
+    đồng thuận ở các phần công cụ/quản trị dữ liệu/sai số/biến số/đối tượng; còn lại = những mục còn thiếu (Gilbert
+    1996, PMID 8599488: đo độ tin cậy giữa người trích)."""
+    md = _nfc(md)
+    if not _TRICH_TAY_RE.search(md):
+        return None
+    van = "\n".join(d for d, k in zip(md.split("\n"), phan_theo_dong(md)) if k in _PHAN_TRICH_LAI)
+    return [t for t, rx in (("trích lại/đánh giá độc lập", _TRICH_LAI_RE), ("hệ số đồng thuận", _DONG_THUAN_HS_RE))
+            if not rx.search(van)]
+
+
 def tn_kq_02(ctx: NguCanh) -> KetQuaDo:
     """Trích xuất thủ công (hồ sơ bệnh án, tổng quan hệ thống) có trích lại độc lập kèm hệ số đồng thuận."""
     ma, ten, p, nt = "TN-KQ-02", "Trích xuất thủ công có trích lại độc lập kèm hệ số đồng thuận", "congcu", "khach_quan"
@@ -1138,19 +1159,15 @@ def tn_kq_02(ctx: NguCanh) -> KetQuaDo:
           "8599488); tổng quan hệ thống: hai người độc lập (PRISMA-P 11b/11c)")
     if ctx.md is None:
         return _kq(ma, ten, p, nt, CHUA_DO, ly, ["chưa có đề cương nộp"])
-    sr = ctx.thiet_ke == "systematic_review"
-    if not sr and not _TRICH_TAY_RE.search(ctx.md):
-        return _kq(ma, ten, p, nt, KAD, ly, ["đề cương không có trích xuất thủ công từ hồ sơ/nghiên cứu"])
-    van = ctx.van_phan("congcu", "quantri_dulieu", "sailech", "bienso", "doituong")
-    if sr:
+    if ctx.thiet_ke == "systematic_review":
         # PRISMA-P 2015 mục 11b/11c: chọn nghiên cứu và trích xuất do HAI người ĐỘC LẬP — hệ số đồng thuận không
         # bắt buộc
-        if _TRICH_LAI_RE.search(van):
+        if _TRICH_LAI_RE.search(ctx.van_phan(*_PHAN_TRICH_LAI)):
             return _kq(ma, ten, p, nt, XANH, ly, ["chọn/trích xuất do hai người độc lập (PRISMA-P 11b/11c)"])
         return _kq(ma, ten, p, nt, DO, ly, ["tổng quan hệ thống không nêu hai người độc lập chọn/trích xuất"])
-    # Trích hồ sơ bệnh án: đo độ tin cậy giữa người trích (Gilbert 1996, PMID 8599488)
-    thieu = [t for t, rx in (("trích lại/đánh giá độc lập", _TRICH_LAI_RE), ("hệ số đồng thuận", _DONG_THUAN_HS_RE))
-             if not rx.search(van)]
+    thieu = thieu_trich_lai_ho_so(ctx.md)
+    if thieu is None:
+        return _kq(ma, ten, p, nt, KAD, ly, ["đề cương không có trích xuất thủ công từ hồ sơ/nghiên cứu"])
     if thieu:
         return _kq(ma, ten, p, nt, DO, ly, ["thiếu: " + "; ".join(thieu)])
     return _kq(ma, ten, p, nt, XANH, ly, ["có trích lại độc lập và hệ số đồng thuận"])
