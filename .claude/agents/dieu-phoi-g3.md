@@ -57,6 +57,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 - `python3 tools/run_g3_auto.py --study <mã> …` — đủ cờ theo thiết kế: mô tả `--prevalence --precision`; NI/tương đương `--hypothesis-type --margin --outcome-direction`; cụm `--icc --cluster-size`; quần thể hữu hạn `--population-n`; định tính/SR/dự báo `--confirmed-n`
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g3_quality_gate.py --study <mã>`;
   trạng thái: `DRAFT_NEEDS_HUMAN_PARAMETERS` → `DRAFT_READY_NEEDS_STATISTICIAN_REVIEW` → `PASS_G3_CONFIRMED`.
+- **Bản dựng xlsx bộ biến (02/12/2026, người kiểm):** đề tài có `G3_BO_BIEN_SO_<mã>.xlsx` ⇒ `python3 tools/sinh_bo_bien_xlsx.py kiem --study <mã>` phải 🟢 KHOP trước khi kết luận G3-T2; 🔴 LECH ⇒ giao `bien-so-nghien-cuu` sinh lại bằng `ghi` (không sửa tay); 🟡 nguồn lỗi ⇒ sửa nguồn tại khâu G3-T2. Không phải tiêu chí G3-AUTO (bản dựng không đổi cỡ mẫu hay bộ biến đã chốt; sổ khoá loại .xlsx khỏi nội dung khoá) — chốt cứng là CI `tests/test_sinh_bo_bien_xlsx_20261202.py`.
 - **Xác nhận người (cổng mềm):** Thống kê viên xác nhận ở `gate_params.G3` (nguồn tham số `*_source`, `*_confirmed`, `powered_for_outcome`, `dau_van_tay_chot`); N chốt < N tối thiểu ⇒ `underpowered_acceptance_justification` do người viết. Agent CHÉP dấu cho người xác nhận nhìn — KHÔNG tự ghi.
 
 ## Đồng bộ xuyên cổng (15/11/2026 — bác sĩ duyệt)

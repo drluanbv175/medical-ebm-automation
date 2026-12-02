@@ -2280,6 +2280,21 @@
     "nt:trung_thuc": "chữ ký theo vai chứng minh được ai đã ký"
    }
   },
+  "sinh_bo_bien_xlsx.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "bien-so-nghien-cuu",
+   "cong": ["G3"],
+   "nhiem_vu": ["G3-T2"],
+   "viec": "sinh tất định G3_BO_BIEN_SO_<mã>.xlsx từ bộ biến máy + bảng .md người duyệt; kiem báo lệch từng ô",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["dieu-phoi-g3"],
+   "chot_kiem": ["tests/test_sinh_bo_bien_xlsx_20261202.py"],
+   "nguyen_tac": {
+    "nt:tai_lap": "sinh lại tất định từ nguồn đã duyệt, cùng nguồn ra cùng giá trị ô",
+    "nt:trung_thuc": "không ô nào tự nghĩ ra; nguồn mâu thuẫn thì dừng và báo",
+    "nt:kiem_soat_cl": "chốt CI đỏ khi xlsx trôi khỏi nguồn"
+   }
+  },
   "sinh_chuan_bao_cao_items.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
