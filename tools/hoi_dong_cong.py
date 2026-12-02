@@ -1744,6 +1744,17 @@ def _kiem_luat_dq(out_dir: Path, rows: list) -> List[str]:
         if not bt or bt.count("(") != bt.count(")") or bt.count("[") != bt.count("]"):
             loi.append(f"{ma}: biểu thức trống hoặc lệch ngoặc")
             continue
+        # tham số `'{{TÊN}}'` (02/12/2026, vd T0 = ngày Hội đồng Y đức phê duyệt): chỉ tên trong danh mục, nằm trong
+        # nháy đơn; «{»/«}» lẻ ⇒ lỗi (REDCap báo lỗi cú pháp lúc dán)
+        import nhap_lieu_excel as NLE  # noqa: PLC0415 — import lười
+
+        for ten in NLE.THAM_SO_DQ_RE.findall(bt):
+            if ten not in NLE.THAM_SO_DQ:
+                loi.append(f"{ma}: tham số {{{{{ten}}}}} không có trong danh mục ({', '.join(NLE.THAM_SO_DQ)})")
+            elif f"'{{{{{ten}}}}}'" not in bt:
+                loi.append(f"{ma}: tham số {{{{{ten}}}}} phải nằm trong nháy đơn '…'")
+        if "{" in NLE.THAM_SO_DQ_RE.sub("", bt) or "}" in NLE.THAM_SO_DQ_RE.sub("", bt):
+            loi.append(f"{ma}: dấu ngoặc nhọn lẻ — tham số viết đúng dạng '{{{{TÊN}}}}'")
         for ten, ma_cb in re.findall(r"\[([A-Za-z][A-Za-z0-9_]*)(?:\(([^)]*)\))?\]", bt):
             r = bien.get(ten)
             if r is None:

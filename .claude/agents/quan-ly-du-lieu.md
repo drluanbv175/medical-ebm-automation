@@ -49,6 +49,14 @@ python medical-ebm-automation/tools/run_g5_auto.py --study "MA-DE-TAI"
 >    mục/khoảng, thiếu câu bắt buộc, logic nhánh, luật `_luat-dq.csv`) ⇒ sửa TRONG EXCEL theo phiếu gốc rồi nhập lại;
 >    `--tiep-nhan` chỉ chạy cổng `import_real_dataset.py` khi sạch. Máy KHÔNG tự sửa giá trị; logic nhánh/luật DQ
 >    không đánh giá được ⇒ cảnh báo, không phải «đạt».
+>    **So ngày + tham số T0 (02/12/2026):** luật DQ so lớn/nhỏ NGÀY khi hai vế là ngày ISO `YYYY-MM-DD` (hoặc
+>    `YYYY-MM-DD HH:MM`) có thật, cùng loại; vế ngày trống/sai định dạng/không có thật ⇒ «không đánh giá được» (logic
+>    ba trị: sai «and» bất kỳ = sai, đúng «or» bất kỳ = đúng) ⇒ trạng thái CHƯA ĐỦ, không bao giờ «sạch» — luật ngày
+>    rào ô trống bằng `[biến] <> '' and …` (ô trống do kiểm câu bắt buộc lo). Tham số `'{{T0}}'` (ngày Hội đồng Y đức
+>    phê duyệt) lấy từ `study_meta.json` → `irb_approval_date` khi `irb_approved = true` — PI nhập, agent KHÔNG tự
+>    điền, không điền ngày dự kiến; chưa có ⇒ luật «chưa chạy được» ở MỌI hàng (⚪; TN-QC-05 chưa đo). Trước khi dán
+>    luật vào mô-đun Data Quality của REDCap phải thay `'{{T0}}'` bằng ngày thật. BTM: `DQ01` (mức chặn) «ngày trích
+>    không sớm hơn T0». Chốt kiểm `tests/test_dq_so_sanh_ngay_t0_20261202.py` (repo y khoa).
 >    Muốn gõ thẳng trong SPSS thay Excel: `mau --study <mã> --dang sav` ⇒ gõ trong Data View (chọn nhãn giá trị; SPSS
 >    KHÔNG chặn lỗi lúc gõ) ⇒ `nhap`/`so-sanh` với tệp `.sav` — CÙNG kiểm và nhập kép như Excel.
 >
