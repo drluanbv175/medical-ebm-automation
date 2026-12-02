@@ -21,7 +21,7 @@
     },
     {
       "id": "G0-AUTO-02",
-      "label": "Có bằng chứng THẬT làm nền (≥1 PMID từ PubMed)",
+      "label": "Có bằng chứng THẬT làm nền (≥ 1 PMID từ PubMed)",
       "status": "PASS",
       "evidence": "n_pmids=30",
       "action": "Chạy lại với --query-en \"<từ khóa tiếng Anh>\"; hệ KHÔNG bịa PMID."
@@ -60,6 +60,13 @@
       "status": "PASS",
       "evidence": "không thấy mẫu PII trong gate_params.G0 + chủ đề",
       "action": "Xoá thông tin định danh khỏi các khoá đã nêu (tên, SĐT, CCCD, BHYT, ngày sinh, email) — chỉ mô tả quần thể ở mức nhóm."
+    },
+    {
+      "id": "G0-AUTO-08",
+      "label": "Truy vấn PubMed và ClinicalTrials.gov phủ khái niệm PICO đã chốt (P · I/E · O)",
+      "status": "PASS",
+      "evidence": "đủ khái niệm; O không có trong từ điển — truy vấn PI tự viết (query_en), PI chịu trách nhiệm phủ",
+      "action": "Viết query_en (PubMed, MeSH) phủ đủ P · I/E · O rồi chạy lại run_g0_auto.py --query-en …; hoặc khai gate_params.G0.khai_niem_tim_kiem = {\"P\": [...], \"I\": [...], \"O\": [...]} (thuật ngữ tiếng Anh)."
     }
   ],
   "human_criteria": [
@@ -109,8 +116,8 @@
       "id": "G0-HUMAN-07",
       "label": "Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung)",
       "status": "PASS",
-      "evidence": "pico_confirmed=True; vai trò=chủ nhiệm đề tài; reviewed_at=2026-10-28T15:29:00+07:00; xác nhận gắn đúng nội dung hiện tại",
-      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"858fd91d6edbd8eb\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
+      "evidence": "pico_confirmed=True; vai trò=chủ nhiệm đề tài; reviewed_at=2026-12-02T17:38:27+07:00; xác nhận gắn đúng nội dung hiện tại",
+      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"5f3baa104db5315f\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
     },
     {
       "id": "G0-HUMAN-08",
@@ -124,7 +131,7 @@
   "artifact_manifest": {
     "A1": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G0_A1_PICO_FINER_btm-dtd2-ngoai-tru-BVQY175.md",
-      "sha256": "053e18598b9e2f12cab184d40f595562beecf5c5797a92e8d420ce8347d46ad4"
+      "sha256": "18382d5dae38c1d186893e7e8eac6d0fe1a04aa53095232edca9264704dd8dc0"
     }
   },
   "standards_basis": [
@@ -154,6 +161,6 @@
     "primary": "STROBE",
     "protocol": "Protocol định trước; đăng ký nếu cần minh bạch"
   },
-  "dau_van_tay_hien_tai": "858fd91d6edbd8eb",
+  "dau_van_tay_hien_tai": "5f3baa104db5315f",
   "scope_statement": "PASS_G0_CONFIRMED chỉ xác nhận rằng câu hỏi nghiên cứu ĐÃ ĐƯỢC MỘT NGƯỜI THẬT VIẾT RA VÀ CHỐT, và nền bằng chứng máy dựng là thật. KHÔNG thẩm định chất lượng khoa học của câu hỏi, không thay tổng quan y văn có hệ thống, không thay Hội đồng Đạo đức. Một PICO đầy đủ vẫn có thể là một PICO tồi."
 }
