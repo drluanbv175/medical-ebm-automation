@@ -313,14 +313,21 @@ def _de_cuong(tmp_path, ma):
 
 def test_de_cuong_nop_chep_muc_18_cua_sap_vao_phan_tich(tmp_path):
     kq, van = _de_cuong(tmp_path, "n_of_1")
-    assert kq["ma"] == 0, kq.get("loi")
     assert "**Yếu tố riêng của biến thể thiết kế — thử nghiệm n-of-1.**" in van
     assert "- Số chu kỳ (cặp giai đoạn) và độ dài mỗi giai đoạn: " in van and "CENT 2015" in van
+    # 02/12/2026 (K17 nối biến thể): CENT 2015 + SPENT 2019 là chuẩn CƠ SỞ của biến thể mà hệ CHƯA ĐO ĐƯỢC (bảng mục gốc
+    # chưa đọc được qua kênh được phép) ⇒ đề cương bị chặn ĐÚNG bằng hai dòng đó — trước đây báo đạt là xanh giả
+    assert kq["ma"] == 1
+    assert sorted(x.split(" CHƯA ĐO ĐƯỢC")[0] for x in kq["loi"]) == ["K17 CENT 2015",
+                                                                      "K17 SPENT 2019 (đề cương N-of-1)"], kq["loi"]
 
 
 def test_stepped_wedge_trong_de_cuong_kich_hoat_k17_consort_cum(tmp_path):
-    """Stepped-wedge là thử nghiệm ngẫu nhiên THEO CỤM: §18 vào đề cương ⇒ K17 đòi đủ mục CONSORT Cluster 2012 (đề
-    cương mẫu không phải đề cương cụm nên bị chặn — đúng hành vi, không nới)."""
+    """Stepped-wedge là thử nghiệm ngẫu nhiên THEO CỤM: §18 vào đề cương ⇒ K17 đòi đủ mục chuẩn báo cáo cụm (đề cương
+    mẫu không phải đề cương cụm nên bị chặn — đúng hành vi, không nới). 02/12/2026: biến thể khai ở G1 ⇒ chuẩn là
+    CONSORT-SW 2018 (phần mở rộng riêng cho cụm bậc thang, Hemming 2018) THAY CONSORT Cluster 2012 — không đòi đồng
+    thời hai bộ mục cụm khác nhau."""
     kq, van = _de_cuong(tmp_path, "stepped_wedge")
     assert "thử nghiệm ngẫu nhiên theo cụm bậc thang" in van
-    assert kq["ma"] == 1 and any("CONSORT Cluster 2012" in x for x in kq["loi"])
+    assert kq["ma"] == 1 and any(x.startswith("K17 CONSORT-SW 2018 mục") for x in kq["loi"])
+    assert not any("CONSORT Cluster 2012" in x for x in kq["loi"])

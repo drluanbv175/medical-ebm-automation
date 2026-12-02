@@ -437,6 +437,18 @@
     "nt:trung_thuc": "nguyên văn chuẩn từ bản CC, không dịch, không chép bản có bản quyền"
    }
   },
+  "chuan_bien_the_items.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G10"],
+   "viec": "nguyên văn mục CONSORT-SW 2018 và PRIOR 2022 (giấy phép CC nhất quán) cho chuẩn báo cáo của biến thể thiết kế (sinh tự động)",
+   "nguoi_dung_phu": ["thiet-ke-nghien-cuu", "binh-duyet", "tong-quan-y-van"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/sinh_chuan_bien_the_items.py", "tests/test_k17_chuan_bien_the_20261202.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ chép nguyên văn khi giấy phép Creative Commons nhất quán; chuẩn bản quyền hoặc giấy phép mâu thuẫn (STROBE-MR E&E) chỉ lưu mã và chủ đề"
+   }
+  },
   "chuan_trinh_bay.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -1153,7 +1165,7 @@
    "viec": "danh mục nhiệm vụ, phân công tiêu chí, biên bản đánh giá chéo/tranh biện, bảng trách nhiệm",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/tieu_chuan_hoan_thien.py", "tests/test_hoi_dong_cong_20261006.py"],
+   "chot_kiem": ["tools/tieu_chuan_hoan_thien.py", "tests/test_hoi_dong_cong_20261006.py", "tests/test_dq_so_sanh_ngay_t0_20261202.py"],
    "nguyen_tac": {
     "tong:kiem_chung": "đầu ra mỗi nhiệm vụ được chấm chéo độc lập theo RQ1–RQ8",
     "nt:khach_quan": "điểm quyết định qua tranh biện có trọng tài",
@@ -1398,7 +1410,8 @@
    "viec": "K17 — đề cương (và bản thảo) theo từng mục mọi chuẩn",
    "nguoi_dung_phu": ["thiet-ke-nghien-cuu"],
    "nguoi_kiem": ["binh-duyet"],
-   "chot_kiem": ["K17", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_k17_chuan_them_20261121.py"],
+   "chot_kiem": ["K17", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_k17_chuan_them_20261121.py",
+    "tests/test_k17_chuan_bien_the_20261202.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "từng mục chuẩn quốc tế và Việt Nam áp dụng cho thiết kế",
     "dct:phuong_phap": "phương pháp đủ yếu tố cụ thể của chuẩn theo thiết kế",
@@ -1683,12 +1696,13 @@
    "chu": "quan-ly-du-lieu",
    "cong": ["G5"],
    "nhiem_vu": ["G5-T1"],
-   "viec": "nhập liệu tay qua Excel → CSV chuẩn cho cổng tiếp nhận",
+   "viec": "nhập liệu tay qua Excel → CSV chuẩn cho cổng tiếp nhận; bộ đánh giá logic REDCap (nhánh, calc, luật DQ — so ngày ISO ba trị, tham số luật DQ {{T0}} từ study_meta)",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/g5_quality_gate.py", "tests/test_nhap_lieu_excel_20261114.py"],
+   "chot_kiem": ["tools/g5_quality_gate.py", "tests/test_nhap_lieu_excel_20261114.py", "tests/test_dq_so_sanh_ngay_t0_20261202.py"],
    "nguyen_tac": {
-    "nt:kiem_soat_cl": "kiểm khuôn và luật nhập liệu trước khi tiếp nhận"
+    "nt:kiem_soat_cl": "kiểm khuôn và luật nhập liệu trước khi tiếp nhận",
+    "nt:hop_le_tin_cay": "so sánh ngày có vế không hợp lệ ⇒ «không đánh giá được», không bao giờ coi là đạt; tham số chưa có giá trị thật ⇒ luật chưa chạy được"
    }
   },
   "nhap_lieu_cuc_bo.py": {
@@ -2278,6 +2292,18 @@
     "nt:tai_lap": "sinh lại tất định từ nguồn chính thức"
    }
   },
+  "sinh_chuan_bien_the_items.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G10"],
+   "viec": "sinh chuan_bien_the_items.py từ toàn văn PMC (công cụ PubMed) sau khi đọc giấy phép; kiểm số dòng kỳ vọng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_k17_chuan_bien_the_20261202.py"],
+   "nguyen_tac": {
+    "nt:tai_lap": "sinh lại tất định từ nguồn chính thức, ghi sha256 tệp nguồn"
+   }
+  },
   "sinh_de_cuong_nop_hoi_dong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -2408,7 +2434,7 @@
    "viec": "K20 — ma trận phần đề cương × chuẩn áp dụng × 8 nguyên tắc và trục tổng 5 tiêu chí đề cương tốt",
    "nguoi_dung_phu": [],
    "nguoi_kiem": ["binh-duyet", "tham-dinh-dau-ra"],
-   "chot_kiem": ["K20", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_tam_nguyen_tac_de_cuong_20261122.py"],
+   "chot_kiem": ["K20", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_tam_nguyen_tac_de_cuong_20261122.py", "tests/test_dq_so_sanh_ngay_t0_20261202.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "mỗi ô của ma trận gắn với phép đo máy hoặc phân xử có căn cứ của hội đồng",
     "dct:gia_tri": "trục tổng hỏi đề cương có trả lời được một câu hỏi có giá trị hay không",
@@ -2479,10 +2505,11 @@
    "chu": "viet-ban-thao",
    "cong": ["G10"],
    "nhiem_vu": ["G10-T4"],
-   "viec": "tiêu chí từng mục của 12 chuẩn ngoài STROBE/RECORD/CROSS cho K17",
+   "viec": "tiêu chí từng mục của các chuẩn ngoài STROBE/RECORD/CROSS cho K17 (kể cả chuẩn báo cáo của biến thể thiết kế: CONSORT-SW 2018, PRIOR 2022, STROBE-MR 2021)",
    "nguoi_dung_phu": ["tong-quan-y-van"],
    "nguoi_kiem": [],
-   "chot_kiem": ["K17", "tests/test_k17_chuan_them_20261121.py", "tests/test_sanra_tong_quan_20261122.py"],
+   "chot_kiem": ["K17", "tests/test_k17_chuan_them_20261121.py", "tests/test_sanra_tong_quan_20261122.py",
+    "tests/test_k17_chuan_bien_the_20261202.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "tiêu chí bám nguyên văn chuẩn gốc của từng thiết kế",
     "nt:trung_thuc": "chuẩn chưa đối chiếu bảng gốc chỉ cảnh báo, không giả đạt"
