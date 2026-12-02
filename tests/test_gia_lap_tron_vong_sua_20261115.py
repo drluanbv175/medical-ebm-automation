@@ -19,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import run_g4_auto as G4A  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 TEN = "Gãy xương mọi vị trí trong thời gian theo dõi"
 DO = "Chẩn đoán gãy xương mới có phim X-quang xác nhận trong hồ sơ"
 TD = "Trong 3 năm kể từ ngày bắt đầu theo dõi"
@@ -60,6 +62,7 @@ def _de_tai(tmp_path: Path, dong_sap: str) -> Path:
                             "G1": {"primary_outcome": po}}}
     (out / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
     (out / "G4_A5_SAP_FINAL_ZZT-KC.md").write_text(_sap(dong_sap), encoding="utf-8", newline="\n")
+    _SC4.ghi(out)  # SAP đồ gá coi như đã ký G4
     return out
 
 

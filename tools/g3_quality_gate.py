@@ -1758,7 +1758,7 @@ def evaluate_g3_quality(
     artifact_manifest: dict[str, dict[str, str]] = {}
     if artifact_path.exists():
         artifact_manifest["A4_SAMPLE_SIZE"] = {
-            "path": str(artifact_path),
+            "path": CS.duong_dan_bao_cao(artifact_path),  # tương đối theo gốc repo — không ghi /Users/… của máy sinh
             "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest(),
         }
 

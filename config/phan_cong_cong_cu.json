@@ -437,6 +437,18 @@
     "nt:trung_thuc": "nguyên văn chuẩn từ bản CC, không dịch, không chép bản có bản quyền"
    }
   },
+  "chuan_bien_the_items.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G10"],
+   "viec": "nguyên văn mục CONSORT-SW 2018 và PRIOR 2022 (giấy phép CC nhất quán) cho chuẩn báo cáo của biến thể thiết kế (sinh tự động)",
+   "nguoi_dung_phu": ["thiet-ke-nghien-cuu", "binh-duyet", "tong-quan-y-van"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/sinh_chuan_bien_the_items.py", "tests/test_k17_chuan_bien_the_20261202.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ chép nguyên văn khi giấy phép Creative Commons nhất quán; chuẩn bản quyền hoặc giấy phép mâu thuẫn (STROBE-MR E&E) chỉ lưu mã và chủ đề"
+   }
+  },
   "chuan_trinh_bay.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -1398,7 +1410,8 @@
    "viec": "K17 — đề cương (và bản thảo) theo từng mục mọi chuẩn",
    "nguoi_dung_phu": ["thiet-ke-nghien-cuu"],
    "nguoi_kiem": ["binh-duyet"],
-   "chot_kiem": ["K17", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_k17_chuan_them_20261121.py"],
+   "chot_kiem": ["K17", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_k17_chuan_them_20261121.py",
+    "tests/test_k17_chuan_bien_the_20261202.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "từng mục chuẩn quốc tế và Việt Nam áp dụng cho thiết kế",
     "dct:phuong_phap": "phương pháp đủ yếu tố cụ thể của chuẩn theo thiết kế",
@@ -2293,6 +2306,18 @@
     "nt:tai_lap": "sinh lại tất định từ nguồn chính thức"
    }
   },
+  "sinh_chuan_bien_the_items.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G10"],
+   "viec": "sinh chuan_bien_the_items.py từ toàn văn PMC (công cụ PubMed) sau khi đọc giấy phép; kiểm số dòng kỳ vọng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_k17_chuan_bien_the_20261202.py"],
+   "nguyen_tac": {
+    "nt:tai_lap": "sinh lại tất định từ nguồn chính thức, ghi sha256 tệp nguồn"
+   }
+  },
   "sinh_de_cuong_nop_hoi_dong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -2494,10 +2519,11 @@
    "chu": "viet-ban-thao",
    "cong": ["G10"],
    "nhiem_vu": ["G10-T4"],
-   "viec": "tiêu chí từng mục của 12 chuẩn ngoài STROBE/RECORD/CROSS cho K17",
+   "viec": "tiêu chí từng mục của các chuẩn ngoài STROBE/RECORD/CROSS cho K17 (kể cả chuẩn báo cáo của biến thể thiết kế: CONSORT-SW 2018, PRIOR 2022, STROBE-MR 2021)",
    "nguoi_dung_phu": ["tong-quan-y-van"],
    "nguoi_kiem": [],
-   "chot_kiem": ["K17", "tests/test_k17_chuan_them_20261121.py", "tests/test_sanra_tong_quan_20261122.py"],
+   "chot_kiem": ["K17", "tests/test_k17_chuan_them_20261121.py", "tests/test_sanra_tong_quan_20261122.py",
+    "tests/test_k17_chuan_bien_the_20261202.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "tiêu chí bám nguyên văn chuẩn gốc của từng thiết kế",
     "nt:trung_thuc": "chuẩn chưa đối chiếu bảng gốc chỉ cảnh báo, không giả đạt"

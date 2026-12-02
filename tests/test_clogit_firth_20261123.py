@@ -37,6 +37,8 @@ import g4_quality_gate as G4Q  # noqa: E402
 import g6_quality_gate as G6Q  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 
 # ───────────────────────────── dữ liệu tất định + số tham chiếu R ─────────────────────────────
 def _df_ghep(so_bo: int = 90, seed: int = 7) -> "pd.DataFrame":
@@ -189,6 +191,7 @@ def test_kiem_bo_ghep_sap_hai_chieu():
 def test_kiem_dac_ta_goi_kiem_bo_ghep(tmp_path):
     sap = tmp_path / "G4_A5_SAP_FINAL_S.md"
     sap.write_text(SAP_DK, encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     dt = {"nguon_sap": sap.name, "sha256_sap": CS6.sha256_tep(sap),
           "phan_tich": [{"id": "MT1", "vai": "chinh", "sap_muc": "§4", "mo_ta": "chính",
                          "tham_so": {"outcome": "y", "group": "x"}}]}
@@ -504,6 +507,7 @@ def test_thong_ke_vien_gia_lap_khai_bo_ghep_theo_sap_va_ma_tran(tmp_path):
     import csv as _csv
 
     (tmp_path / "G4_A5_SAP_FINAL_S.md").write_text(SAP_DK, encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     with open(tmp_path / "_ma-tran-muc-tieu-bien.csv", "w", encoding="utf-8", newline="") as f:
         w = _csv.writer(f)
         w.writerow(["muc_tieu", "khai_niem", "vai_tro", "bien", "kieu"])
@@ -519,6 +523,7 @@ def test_thong_ke_vien_gia_lap_khai_bo_ghep_theo_sap_va_ma_tran(tmp_path):
     ts = {pt["id"]: pt.get("tham_so") or {} for pt in dt["phan_tich"]}
     assert ts["MT1"]["bo_ghep"] == "bo" and ts["NC"]["bo_ghep"] == "bo", ts
     (tmp_path / "G4_A5_SAP_FINAL_S.md").write_text(SAP_KDK, encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     assert "bo_ghep" not in {k for pt in tv._dac_ta_g6()["phan_tich"] for k in (pt.get("tham_so") or {})}
 
 

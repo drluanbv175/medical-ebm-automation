@@ -21,6 +21,8 @@ for _p in (str(ROOT / "tools"), str(ROOT)):
 import chay_sap_g6 as CS  # noqa: E402
 import nhat_quan_xuyen_cong as NQ  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "ZZTEST-PHAN-TICH-20261115"
 SAP = """# SAP
 ### §1 QUẦN THỂ
@@ -56,6 +58,7 @@ def _de_tai(tmp_path: Path, *, phan_tich=None, sap: str = SAP, sha_cu: bool = Fa
     d.mkdir(parents=True)
     ten_sap = f"G4_A5_SAP_FINAL_{STUDY}.md"
     (d / ten_sap).write_text(sap, encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     sha = "0" * 64 if sha_cu else hashlib.sha256((d / ten_sap).read_bytes()).hexdigest()
     dt = {"nguon_sap": ten_sap, "sha256_sap": sha,
           "phan_tich": PHAN_TICH if phan_tich is None else phan_tich, "nguoi_duyet": ""}

@@ -23,6 +23,8 @@ pytest.importorskip("pandas")
 import chay_sap_g6 as CS  # noqa: E402
 import kiem_noi_dung_trich_dan as KND  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 # ───────────────────────────── (2) cụm neo trong câu phủ định ─────────────────────────────
 
 
@@ -63,6 +65,7 @@ def _de_tai_g6(tmp_path: Path, sap: str, neo_phu: str) -> tuple[Path, dict]:
     d.mkdir(parents=True)
     p = d / "G4_A5_SAP_FINAL_S.md"
     p.write_text(sap, encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     dt = {"nguon_sap": p.name, "sha256_sap": hashlib.sha256(p.read_bytes()).hexdigest(), "phan_tich": [
         {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "tỷ lệ", "sap_neo": ["KTC Wilson"],
          "tham_so": {"ty_le": ["y"], "nguong_ty_le": 1}},
@@ -129,6 +132,7 @@ def test_kiem_dac_ta_bao_loi_khi_phan_tich_phu_chua_vao_dac_ta(tmp_path):
     d.mkdir(parents=True)
     p = d / "G4_A5_SAP_FINAL_S.md"
     p.write_text(SAP_PHU, encoding="utf-8", newline="\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     dt = {"nguon_sap": p.name, "sha256_sap": hashlib.sha256(p.read_bytes()).hexdigest(), "phan_tich": [
         {"id": "chinh", "vai": "chinh", "sap_muc": "§4", "mo_ta": "tỷ lệ", "sap_neo": ["KTC Wilson"],
          "tham_so": {"ty_le": ["y"], "nguong_ty_le": 1}},

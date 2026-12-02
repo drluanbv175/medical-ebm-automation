@@ -30,6 +30,8 @@ import g7_quality_gate as G7Q  # noqa: E402
 import run_g4_auto as G4A  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 SAP_DT = {"phan_mem": "Mã tay theo bộ mã", "tin_cay": "Credibility: kiểm tra lại với người tham gia",
           "bao_hoa": "Dừng khi 3 phỏng vấn liên tiếp không có mã mới"}
 
@@ -125,6 +127,7 @@ def test_sap_dinh_tinh_doc_do_tin_cay_va_bao_hoa(tmp_path):
          "tiếp không có mã mới *(điền sẵn từ quyết định đã chốt)*  \n\n### §9 TRUSTWORTHINESS\n\n"
          "- **Credibility:** Kiểm tra lại với người tham gia  \n- **Transferability:** [CẦN — mô tả dày]  \n"
          "- **Dependability:** Nhật ký quyết định mã hoá  \n\n## PHẦN 4\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     s = G7._sap_tom_tat(tmp_path, "X")
     assert s["tin_cay"] == "Credibility: kiểm tra lại với người tham gia; Dependability: nhật ký quyết định mã hoá"
     assert s["bao_hoa"] == "Dừng khi 3 phỏng vấn liên tiếp không có mã mới"
@@ -136,6 +139,7 @@ def test_lap_o_khong_lui_ve_sap_khi_g1_khai_danh_sach(tmp_path):
     _ghi(tmp_path / "study_meta.json", json.dumps({"gate_params": {"G1": {"secondary_outcomes": []}}}))
     _ghi(tmp_path / "G4_A5_SAP_FINAL_X.md", "# SAP\n\n### §2 KẾT CỤC\n\n- **Kết cục phụ 1:** chưa có thông tin  \n"
                                             "- **Kết cục phụ 2:** chưa có thông tin  \n\n## PHẦN 4\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     van, _ = G7.lap_o_da_chot_g7("Kết cục phụ: [CẦN]\n[CẦN — liệt kê từ SAP §2]\n", tmp_path, "X")
     assert "chưa có thông tin" not in van
     _ghi(tmp_path / "study_meta.json", json.dumps({"gate_params": {"G1": {}}}))
@@ -245,6 +249,7 @@ SAP_NI = "### §12 ALPHA + POWER\n\n- **Alpha (one-sided):** 0.025  \n- **Power:
 
 def test_alpha_theo_sap_12_va_du_phong_g3(tmp_path):
     _ghi(tmp_path / "G4_A5_SAP_FINAL_X.md", "# SAP\n\n" + SAP_NI)
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     sap = G7._sap_tom_tat(tmp_path, "X")
     assert (sap["alpha"], sap["alpha_phia"], sap["loai_gia_thuyet"]) == (0.025, "một phía", "non_inferiority")
     assert G7.alpha_theo_sap_g7(sap, 0.05, "superiority") == (0.025, "một phía", "không kém hơn")
@@ -267,6 +272,7 @@ def test_ban_thao_khong_kem_hon_alpha_mot_phia_so_kieu_viet():
 
 def test_chot_alpha_lech_so_phia_va_dau_cham(tmp_path):
     _ghi(tmp_path / "G4_A5_SAP_FINAL_X.md", "# SAP\n\n" + SAP_NI)
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     sai = "Ngưỡng ý nghĩa thống kê: α = 0.025 (two-sided); N = 10, alpha = 0,05 (một phía)."
     loi = G7Q.lech_alpha_g7(tmp_path, "X", sai)
     assert any("dấu phẩy" in x for x in loi) and any("ghi hai phía" in x for x in loi)
@@ -289,6 +295,7 @@ def test_g7_auto_06_chan_alpha_trai_sap(tmp_path):
     assert row["status"] == "BLOCK" and "α/số phía trái SAP đã chốt" in row["evidence"]
     d = tmp_path / "exports" / "X"
     _ghi(d / "G4_A5_SAP_FINAL_X.md", "# SAP\n\n" + SAP_NI)
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     _ghi(d / "G7_A8_MANUSCRIPT_X.md", "## III. KẾT QUẢ\nα = 0.025 (two-sided)\n## IV. BÀN LUẬN\n")
     row = next(r for r in G7Q.evaluate_study("X", d, write=False, repo_root=tmp_path)["automatic_criteria"]
                if r["id"] == "G7-AUTO-06")

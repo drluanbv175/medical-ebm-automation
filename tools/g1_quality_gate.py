@@ -2071,7 +2071,7 @@ def evaluate_g1_quality(
         if not artifact_path.exists():
             continue
         artifact_manifest[key] = {
-            "path": str(artifact_path),
+            "path": CS.duong_dan_bao_cao(artifact_path),  # tương đối theo gốc repo — không ghi /Users/… của máy sinh
             "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest(),
         }
     return {
@@ -2137,7 +2137,7 @@ def write_quality_report(study: str, out_dir: Path, report: Mapping[str, Any]) -
     ])
     for key, item in report.get("artifact_manifest", {}).items():
         lines.append(
-            f"| {key} | {str(item['path']).replace('|', '/')} | `{item['sha256']}` |"
+            f"| {key} | {CS.duong_dan_bao_cao(item['path']).replace('|', '/')} | `{item['sha256']}` |"
         )
     lines.extend([
         "",
@@ -2219,7 +2219,9 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True) -> Dict[str
             report.get("pending_actions") or [])
     # Giữ manifest LÚC SINH của lượt run_g1_auto (để phát hiện sửa tay) — chấm lại không được ghi đè mốc đó.
     cu = _doc_json(out_dir / "G1_QUALITY_REPORT.json")
-    report["artifact_manifest_luc_sinh"] = cu.get("artifact_manifest_luc_sinh") or {}
+    report["artifact_manifest_luc_sinh"] = {  # mốc lúc sinh giữ nguyên băm; đường dẫn chuẩn hoá về tương đối
+        k: ({**v, "path": CS.duong_dan_bao_cao(v["path"])} if isinstance(v, dict) and v.get("path") else v)
+        for k, v in (cu.get("artifact_manifest_luc_sinh") or {}).items()}
     if write:
         write_quality_report(study, out_dir, report)
         if cp:

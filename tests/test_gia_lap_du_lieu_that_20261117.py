@@ -30,6 +30,8 @@ import g5_quality_gate as G5Q  # noqa: E402
 import nhap_lieu_excel as N  # noqa: E402
 import sinh_du_lieu_redcap as SR  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "zz-calc-thu"
 COT_TD = [
     "Variable / Field Name", "Form Name", "Section Header", "Field Type", "Field Label",
@@ -375,6 +377,7 @@ def _dac_ta(tmp_path: Path, loc: str | None, loc_phu: str | None = None) -> dict
     # 23/11/2026: SAP mang tên chuẩn G4_A5_SAP_FINAL_<mã>.md — `kiem` đọc hợp đồng SAP theo mã đề tài
     sap = tmp_path / "G4_A5_SAP_FINAL_QT.md"
     sap.write_text(SAP_QT, encoding="utf-8", newline="\n")
+    _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
     ts = {"ty_le": ["xn_du"], **({"loc": loc} if loc else {})}
     ts_phu = {"ty_le": ["phan_loai_btm"], **({"loc": loc_phu} if loc_phu else {})}
     dt = {"nguon_sap": sap.name, "sha256_sap": CS6.sha256_tep(sap), "phan_tich": [

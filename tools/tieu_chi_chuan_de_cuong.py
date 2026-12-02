@@ -56,6 +56,11 @@ tả 21 mục S1–S21 in ở PMC13289893 (PLoS One). Sau đối chiếu đã s�
 khớp cả 53 mục. Bật CHẶN 22/11/2026 sau khi bộ sinh đề cương nộp và bản thảo G7 viết đủ mục cho ba kịch bản có cấu
 phần định tính (0 mục thiếu ở cả ba tầng văn bản) — nguồn ghi ở `NGUON_DOI_CHIEU_BAN_IN_LAI`.
 
+CHUẨN BÁO CÁO CỦA BIẾN THỂ THIẾT KẾ (02/12/2026): CONSORT-SW 2018 và PRIOR 2022 lưu nguyên văn (CC BY-NC, qua
+`chuan_bien_the_items.py`); STROBE-MR 2021 chỉ mã + tên phần + tiêu chí hệ viết (giấy phép không nhất quán); CENT
+2015, PRISMA-ScR 2018, PRISMA-NMA 2015 ở `CHUAN_CHUA_CO_NGUON` (⚪ — chưa có bảng gốc qua kênh được phép). Nối dây
+theo `gate_params.G1.bien_the_thiet_ke` ở `kiem_chuan_de_cuong_theo_muc.chuan_ap_dung(…, bien_the=…)`.
+
 GIỚI HẠN (như K17): yếu tố có mặt ≠ nội dung đúng. Bộ kiểm bắt THIẾU một cách tin cậy; ĐẠT chỉ là «có dấu hiệu đủ yếu
 tố», người phân xử đọc bằng chứng từng dòng.
 """
@@ -65,11 +70,13 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 import chuan_bao_cao_items as CBC
+import chuan_bien_the_items as CBT
 import protocol_checklist_items as PCI
 from kiem_chuan_de_cuong_theo_muc import (
     DIEU_KIEN_HAM,
     DINH_TINH_CP,
     KINH_TE,
+    MIEN_DONG_THUAN,
     NGAY,
     NOI,
     MucKiem,
@@ -1593,6 +1600,468 @@ NGUON_CHUAN_THEM["SANRA 2019"] = (
     "Baethge C, Goldbeck-Wood S, Mertens S. Res Integr Peer Rev 2019;4:5 (PMID 30962953); mục 3 đối chiếu PRISMA-S — "
     "Rethlefsen ML et al. J Med Libr Assoc 2021;109(2):174-200 (PMID 34285662)")
 
+# ═════════════════ CHUẨN BÁO CÁO CỦA BIẾN THỂ THIẾT KẾ (02/12/2026 — `bien_the_thiet_ke.BIEN_THE`) ═════════════════
+# VÌ SAO (bác sĩ giao việc 02/12/2026: «Viết tiêu chí K17 cho 6 chuẩn báo cáo biến thể thiết kế»): lớp biến thể thiết
+# kế (01/12/2026) gắn mỗi biến thể với chuẩn báo cáo riêng, nhưng K17 chỉ đo chuẩn của MÃ CHUỖI (SPIRIT cho
+# stepped-wedge, PRISMA-P cho tổng quan ô…) — đề cương stepped-wedge thiếu sơ đồ trình tự hay tổng quan ô thiếu cách xử
+# lý chồng lấn nghiên cứu gốc vẫn «đạt». Nay `kiem_chuan_de_cuong_theo_muc.chuan_ap_dung(…, bien_the=…)` cộng chuẩn của
+# biến thể như chuẩn CƠ SỞ (lý do «thiết kế … · biến thể …»): đo được thì chặn mục thiếu, chưa đo được thì là lỗi.
+# Như phần mở rộng CONSORT cụm: bảng chỉ gồm mục RIÊNG của biến thể — mục chung do chuẩn của mã chuỗi đo.
+#
+# NGUỒN — đọc toàn văn qua kênh PubMed/PMC được phép (công cụ MCP), giấy phép đọc bằng `get_copyright_status`
+# (02/12/2026), lưu ngoài OneDrive ở `~/.ebm-worktrees/_du_lieu_chuan_bao_cao_20261121/`; `check_citation_retraction.py`
+# (Retraction Watch + PubMed) 02/12/2026: cả 7 PMID dưới đây «OK».
+#   · CONSORT-SW 2018 — Hemming K et al. BMJ 2018;363:k1614 (PMID 30413417; PMC6225589; CC BY-NC 4.0): NGUYÊN VĂN 40
+#     dòng Bảng 3 qua `sinh_chuan_bien_the_items.py` → `chuan_bien_the_items.CONSORT_SW_2018_ITEMS`.
+#   · PRIOR 2022 — Gates M et al. BMJ 2022;378:e070849 (PMID 35944924; PMC9361065; «Re-use permitted under CC BY-NC»):
+#     NGUYÊN VĂN 46 dòng Bảng 2 → `chuan_bien_the_items.PRIOR_2022_ITEMS`.
+#   · STROBE-MR 2021 — Skrivankova VW et al. JAMA 2021;326(16):1614-21 (PMID 34698778, © JAMA) và bản E&E BMJ
+#     2021;375:n2233 (PMID 34702754; PMC8546498): siêu dữ liệu PMC ghi «CC BY 4.0» nhưng câu bản quyền ghi «No
+#     commercial re-use» ⇒ giấy phép KHÔNG nhất quán ⇒ không lưu nguyên văn; đối chiếu từng mục với Bảng 3 của bản E&E,
+#     chỉ lưu mã mục + tên phần tiếng Anh của bảng + tiêu chí do hệ viết.
+#   · CENT 2015 (PMID 25976398), PRISMA-ScR 2018 (PMID 30178033), PRISMA-NMA 2015 (PMID 26030634): bảng mục gốc chưa đọc
+#     được qua kênh được phép ⇒ `CHUAN_CHUA_CO_NGUON` (⚪, không viết mục từ trí nhớ).
+# Chưa có văn bản đề cương nào của hệ thuộc biến thể (chưa đề tài thật nào khai biến thể); tiêu chí kiểm chứng trên văn
+# bản mẫu trong `tests/test_k17_chuan_bien_the_20261202.py` (đạt + bỏ từng yếu tố ⇒ thiếu).
+
+#: Chuẩn báo cáo của biến thể mà hệ CHƯA có nguồn bảng mục gốc đọc qua kênh được phép (chuẩn thuộc bản quyền nhà xuất
+#: bản; tải toàn văn bị hook mạng chặn, kênh PubMed/PMC không có toàn văn) — K17 báo «chưa đo được» với lý do này, KHÔNG
+#: viết mục từ trí nhớ. Gỡ dòng khi có bảng gốc (bác sĩ tự tải tệp, hoặc duyệt một lượt mạng ra ngoài) và đã viết tiêu
+#: chí.
+CHUAN_CHUA_CO_NGUON: Dict[str, str] = {
+    "CENT 2015": ("bảng mục gốc (Vohra S et al. BMJ 2015;350:h1738, PMID 25976398) chưa đọc được qua kênh được phép — "
+                  "chưa có tiêu chí theo mục, KHÔNG ĐO ĐƯỢC, không tính là đạt"),
+    "PRISMA-ScR 2018": ("bảng mục gốc (Tricco AC et al. Ann Intern Med 2018;169(7):467-73, PMID 30178033, © ACP) chưa"
+                        " đọc "
+                        "được qua kênh được phép — chưa có tiêu chí theo mục, KHÔNG ĐO ĐƯỢC, không tính là đạt"),
+    "PRISMA-NMA 2015": ("bảng mục gốc (Hutton B et al. Ann Intern Med 2015;162(11):777-84, PMID 26030634, © ACP) chưa"
+                        " đọc "
+                        "được qua kênh được phép — chưa có tiêu chí theo mục, KHÔNG ĐO ĐƯỢC, không tính là đạt"),
+}
+NGUON_CHUAN_THEM.update({
+    "CONSORT-SW 2018": "Hemming K et al. BMJ 2018;363:k1614 (PMID 30413417)",
+    "PRIOR 2022": "Gates M et al. BMJ 2022;378:e070849 (PMID 35944924)",
+    "STROBE-MR 2021": "Skrivankova VW et al. JAMA 2021;326(16):1614-21 (PMID 34698778); E&E BMJ 2021 (PMID 34702754)",
+})
+NGUON_DOI_CHIEU_BAN_IN_LAI["STROBE-MR 2021"] = (
+    "đối chiếu từng mục với Bảng 3 của bản E&E PMC8546498 (giấy phép không nhất quán — không lưu nguyên văn)")
+
+# ─────────────── CONSORT-SW 2018 (thử nghiệm ngẫu nhiên theo cụm bậc thang — biến thể stepped_wedge) ───────────────
+#: Mục có nội dung riêng cho thiết kế cụm/bậc thang. Mục chuẩn của thử nghiệm (đăng ký, làm mù, tác hại…) do SPIRIT 2025
+#: đo. Mục kết quả là `ke_hoach`: đề cương lên kế hoạch báo cáo theo trình tự và ở cả mức cụm, mức cá nhân.
+BAC_THANG = r"bậc thang|stepped[\s-]?wedge"
+TRINH_TU_SW = r"trình tự|lượt chuyển|nhóm chuyển"
+NOI_CUM = r"(cụm|phòng khám|cơ sở|khoa)"
+_CONSORT_SW: Dict[str, tuple] = {
+    "1a": (("dau",), "bat_buoc", "Tiêu đề nêu rõ thử nghiệm ngẫu nhiên theo cụm bậc thang.",
+           (_y("thiết kế bậc thang trong tiêu đề", BAC_THANG, de_muc=True),)),
+    "1b": ((), "bao_cao", "Tóm tắt theo bảng kiểm tóm tắt riêng của thử nghiệm cụm bậc thang.", ()),
+    "2a": (("thiet_ke", "dat_van_de", "tong_quan"), "bat_buoc",
+           "Nêu lý do dùng thiết kế cụm và lý do dùng thiết kế bậc thang.",
+           (_y("lý do thiết kế cụm", r"cụm[^.]{0,200}(vì|do|nhằm|để|tránh|nhiễm chéo)|(nhiễm chéo|triển khai ở "
+                                     r"(cấp|mức) (phòng khám|cơ sở|cụm|khoa|cộng đồng))[^.]{0,200}cụm"),
+            _y("lý do thiết kế bậc thang", r"(" + BAC_THANG + r")[^.]{0,240}(vì|do|nhằm|để|cho phép|bảo đảm|không thể)|"
+                                           r"(triển khai (dần|lần lượt|theo (giai đoạn|lộ trình))|mọi " + NOI_CUM
+                                           + r" (đều )?(được|sẽ) nhận)[^.]{0,240}(" + BAC_THANG + ")"))),
+    "3a": (("thiet_ke",), "bat_buoc",
+           "Mô tả và vẽ sơ đồ thiết kế: định nghĩa cụm, số trình tự, số cụm ngẫu nhiên vào mỗi trình tự, số giai đoạn, "
+           "thời gian giữa các bước, và người được đánh giá ở các giai đoạn là cùng người, người khác hay hỗn hợp.",
+           (_y("định nghĩa cụm", r"cụm là|mỗi cụm là|đơn vị ngẫu nhiên ho[áa] là"),
+            _y("số trình tự", r"\d+\s*(" + TRINH_TU_SW + ")"),
+            _y("số cụm mỗi trình tự", r"\d+\s*" + NOI_CUM + r"\s*(mỗi|cho mỗi|trong mỗi|ở mỗi)\s*(" + TRINH_TU_SW
+               + r"|bước)|(mỗi|từng) (" + TRINH_TU_SW + r"|bước)[^.]{0,60}\d+\s*" + NOI_CUM),
+            _y("số giai đoạn", r"\d+\s*(giai đoạn|thời kỳ|kỳ đo)"),
+            _y("thời gian giữa các bước", r"(mỗi (bước|giai đoạn)|giữa (các|hai) bước)[^.]{0,80}\d+\s*(ngày|tuần"
+                                          r"|tháng)|"
+                                          r"\d+\s*(ngày|tuần|tháng)\s*(mỗi|một|cho mỗi) (bước|giai đoạn)"),
+            _y("cùng người hay khác người giữa các giai đoạn",
+               r"cắt ngang lặp lại|đoàn hệ (trong cụm|đóng|mở)|cùng (những )?người[^.]{0,80}(giai đoạn|lần đo)|"
+               r"người khác nhau[^.]{0,80}(giai đoạn|lần đo)|(giai đoạn|lần đo)[^.]{0,80}(cùng|khác) (những )?người"),
+            _y("sơ đồ thiết kế", r"(" + SO_DO + r"|hình\s*\d|bảng\s*\d)[^.\n]{0,120}(bậc thang|trình tự|giai đoạn"
+                                                r"|bước)|"
+                                 r"(bậc thang|trình tự|giai đoạn|bước)[^.\n]{0,120}(" + SO_DO + r"|hình\s*\d)"))),
+    "4a": (("doi_tuong", "chon_mau"), "bat_buoc", "Nêu tiêu chuẩn chọn cụm và tiêu chuẩn chọn người tham gia.",
+           (_y("tiêu chuẩn chọn cụm", r"tiêu chuẩn (chọn|lựa chọn) (cụm|phòng khám|cơ sở|khoa|đơn vị)", de_muc=True),
+            _y("tiêu chuẩn chọn người tham gia", r"tiêu chuẩn (chọn|lựa chọn) (người (tham gia|bệnh)|bệnh nhân|đối "
+                                                 r"tượng)", de_muc=True))),
+    "5": (("can_thiep", "thiet_ke"), "bat_buoc",
+          "Mô tả điều kiện can thiệp và điều kiện chứng đủ để lặp lại, nêu can thiệp được duy trì hay lặp lại và áp ở "
+          "mức cụm, mức cá nhân hay cả hai.",
+          (_y("điều kiện chứng", r"(điều kiện|giai đoạn) (chứng|đối chứng|kiểm soát)|chăm sóc (thường quy|thông thường)"
+                                 r"[^.]{0,120}(trước khi|chưa) chuyển"),
+           _y("duy trì hay lặp lại", r"(duy trì|lặp lại|tiếp tục)[^.]{0,120}(can thiệp|sau khi chuyển)|"
+                                     r"can thiệp[^.]{0,120}(được duy trì|được lặp lại|tiếp tục)"),
+           _y("mức của can thiệp", r"can thiệp[^.]{0,160}" + MUC_CUM + "|" + MUC_CUM + r"[^.]{0,160}can thiệp"))),
+    "7a": (("co_mau",), "bat_buoc",
+           "Cỡ mẫu: cách xác định, phương pháp tính và tham số đủ để lặp lại phép tính; giả định về tương quan kết cục "
+           "giữa người tham gia cùng cụm.",
+           (_y("phương pháp tính cho bậc thang", r"Hussey|Hemming|Hooper|mô phỏng|(" + BAC_THANG + r")[^.]{0,160}(công "
+                                                 r"thức|phương pháp tính|hiệu ứng thiết kế)"),
+            _y("số cụm và số bước", r"\d+\s*" + NOI_CUM + r"[^.]{0,160}\d+\s*(bước|" + TRINH_TU_SW + r"|giai đoạn)|"
+                                    r"\d+\s*(bước|" + TRINH_TU_SW + r"|giai đoạn)[^.]{0,160}\d+\s*" + NOI_CUM),
+            _y("tương quan nội cụm", r"\bICC\b|tương quan nội cụm"))),
+    "8a": (("ngau_nhien",), "bat_buoc", "Nêu phương pháp sinh phân bổ ngẫu nhiên các cụm vào các trình tự.",
+           (_y("ngẫu nhiên hoá cụm vào trình tự", r"(ngẫu nhiên|bốc thăm|phần mềm|máy tính)[^.]{0,160}(" + TRINH_TU_SW
+               + r"|thứ tự chuyển)|(" + TRINH_TU_SW + r"|thứ tự chuyển)[^.]{0,160}(ngẫu nhiên|bốc thăm)"),)),
+    "8b": (("ngau_nhien",), "bat_buoc",
+           "Nêu loại ngẫu nhiên hoá; chi tiết ngẫu nhiên hoá có ràng buộc hoặc phân tầng nếu dùng.",
+           (_y("loại ngẫu nhiên hoá", r"ngẫu nhiên (ho[áa] )?(đơn giản|có ràng buộc|phân tầng|theo khối)|phân tầng|"
+                                      r"ràng buộc"),)),
+    "9": (("ngau_nhien",), "bat_buoc", "Nêu phân bổ dựa trên cụm và cách giấu phân bổ với các cụm cho tới sau khi"
+                                       " tuyển.",
+          (_y("phân bổ theo cụm", r"(phân bổ|ngẫu nhiên ho[áa])[^.]{0,120}" + NOI_CUM),
+           _y("giấu phân bổ tới sau khi tuyển", r"(giấu|che giấu|không (được )?thông báo|chưa (được )?biết)[^.]{0,200}"
+                                                r"(sau khi|đến khi|tới khi|cho đến khi) (tuyển|đã tuyển|hoàn tất"
+                                                r" tuyển)"))),
+    "10a": (("ngau_nhien",), "bat_buoc", "Nêu ai sinh lịch ngẫu nhiên, ai tuyển cụm và ai gán cụm vào trình tự.",
+            (_y("người sinh lịch ngẫu nhiên", r"(sinh|tạo|giữ) (lịch|trình tự|danh sách)"),
+             _y("người tuyển cụm", r"(mời|tuyển|đưa vào) (các )?" + NOI_CUM),
+             _y("người gán cụm vào trình tự", r"(gán|phân bổ|thông báo)[^.]{0,80}" + NOI_CUM + r"[^.]{0,80}("
+                                              + TRINH_TU_SW + ")|" + NOI_CUM + r"[^.]{0,60}(được gán|được phân bổ)[^.]"
+                                              r"{0,60}(" + TRINH_TU_SW + ")"))),
+    "10b": (("chon_mau", "doi_tuong"), "bat_buoc",
+            "Nêu cách đưa người tham gia vào cụm (liệt kê toàn bộ, chọn ngẫu nhiên, tuyển liên tục hay tại một thời "
+            "điểm) và ai tuyển hoặc xác định người tham gia.",
+            (_y("cách đưa người vào cụm", r"(tuyển|chọn|lấy|liệt kê)[^.]{0,40}(liên tiếp|liên tục|toàn bộ|ngẫu nhiên|"
+                                          r"tại (một )?thời điểm)[^.]{0,120}(mỗi|từng|trong) " + NOI_CUM),
+             _y("người tuyển/xác định người tham gia", r"(điều tra viên|nhân viên|điều dưỡng|bác sĩ|nghiên cứu viên)"
+                                                       r"[^.]{0,80}(tuyển|xác định|sàng lọc|mời)"))),
+    "10c": (("dao_duc", "ngau_nhien", "doi_tuong"), "bat_buoc",
+            "Nêu có xin đồng ý không, từ ai, khi nào và cho việc gì; có khác nhau giữa điều kiện can thiệp và chứng "
+            "không.",
+            (_y("đồng ý ở mức cụm/cá nhân", r"(đồng ý|chấp thuận)[^.]{0,160}(cụm|phòng khám|cơ sở|khoa|lãnh đạo|đại "
+                                            r"diện|người tham gia)"),
+             _y("thời điểm xin đồng ý", r"(trước|sau) (khi )?(ngẫu nhiên ho[áa]|phân bổ|chuyển|tuyển|thu thập)"),
+             _y("khác nhau giữa hai điều kiện", r"(giống|như nhau|khác nhau|không khác)[^.]{0,120}(điều kiện|giai đoạn|"
+                                                r"can thiệp và chứng)|(cả hai|mọi) (điều kiện|giai đoạn)"))),
+    "12a": (("phan_tich",), "bat_buoc",
+            "Nêu phương pháp so sánh các điều kiện cho kết cục chính và phụ, kể cả cách tính đến hiệu ứng thời gian, "
+            "cấu trúc cụm và đo lặp lại.",
+            (_y("hiệu ứng thời gian", r"hiệu ứng (cố định )?(của )?(thời gian|giai đoạn)|xu hướng thời gian|"
+                                      r"(điều chỉnh|hiệu chỉnh)[^.]{0,60}(thời gian|giai đoạn)"),
+             _y("cấu trúc cụm", r"hiệu ứng ngẫu nhiên[^.]{0,40}cụm|hiệu ứng hỗn hợp|\bGEE\b|đa tầng|cluster-robust|"
+                                r"tính (đến )?cấu trúc cụm"),
+             _y("đo lặp lại", r"đo lặp lại|lặp lại trên cùng|cụm\s*[×x]\s*giai đoạn|tương quan (trong|theo) (người|cá "
+                              r"nhân)", khi=r"đoàn hệ (trong cụm|đóng|mở)|cùng (những )?người[^.]{0,80}(giai đoạn|lần "
+                                            r"đo)"))),
+    "12b": (("phan_tich",), "bat_buoc", "Nêu phương pháp phân tích bổ sung (phân nhóm, độ nhạy, hiệu chỉnh).",
+            (_y("phân tích bổ sung", r"phân tích (dưới nhóm|phân nhóm|độ nhạy|nhạy cảm|hiệu chỉnh|bổ sung)"),)),
+    "13a": (("du_kien_kq", "phan_tich", "quy_trinh"), "ke_hoach",
+            "Lên kế hoạch báo cáo, theo điều kiện hoặc trình tự, số cụm và số người được đánh giá, phân bổ, nhận can "
+            "thiệp và phân tích.",
+            (_y("số cụm theo trình tự", r"số " + NOI_CUM + r"[^.]{0,200}(" + TRINH_TU_SW + r"|điều kiện|phân bổ)"),
+             _y("số người tham gia", r"số (người( tham gia)?|bệnh nhân|đối tượng)[^.]{0,200}(phân tích|đánh giá|"
+                                     r"tuyển)"))),
+    "13b": (("du_kien_kq", "phan_tich", "quy_trinh"), "ke_hoach",
+            "Lên kế hoạch báo cáo mất và loại ở cả mức cụm và mức cá nhân kèm lý do.",
+            # hai thứ tự: «mất/loại … cụm … cá nhân» hoặc «số cụm rút … và số cá nhân mất» — vẫn đòi đủ hai mức
+            (_y("mất/loại ở hai mức", r"(mất|loại|rút)[^.]{0,160}" + NOI_CUM + r"[^.]{0,80}(cá nhân|người)|"
+                + NOI_CUM + r"[^.]{0,40}(mất|loại|rút)[^.]{0,160}(cá nhân|người)"),
+             _y("lý do mất/loại", r"(mất|loại|rút)[^.]{0,200}(lý do|nguyên nhân)|(lý do|nguyên nhân)[^.]{0,120}"
+                r"(mất|loại|rút)"))),
+    "14a": (("du_kien_kq", "tien_do", "quy_trinh"), "ke_hoach",
+            "Lên kế hoạch báo cáo ngày của các bước, ngày bắt đầu can thiệp và sai lệch so với lịch dự kiến.",
+            (_y("lịch các bước", r"(ngày|thời điểm|lịch)[^.]{0,120}(bước|chuyển|bắt đầu can thiệp)"),
+             _y("sai lệch so với lịch", r"(sai lệch|chậm|lệch|thay đổi)[^.]{0,120}(lịch|ngày dự kiến|kế hoạch)"))),
+    "15": (("du_kien_kq", "phan_tich"), "ke_hoach",
+           "Lên kế hoạch mô tả đặc điểm nền ở mức cá nhân và mức cụm theo điều kiện hoặc trình tự.",
+           (_y("đặc điểm nền hai mức", r"(đặc điểm|nền)[^.]{0,160}" + MUC_CUM),)),
+    "16": (("du_kien_kq", "phan_tich"), "ke_hoach",
+           "Lên kế hoạch báo cáo số quan sát và số cụm trong từng phân tích, và phân tích có theo lịch đã phân bổ"
+           " không.",
+           (_y("số quan sát/cụm phân tích", r"số (quan sát|" + NOI_CUM[1:-1] + r")[^.]{0,200}(phân tích|đưa vào)"),
+            _y("theo lịch đã phân bổ", r"(theo|đúng) (lịch|trình tự) (đã )?(được )?phân bổ|theo phân bổ ban đầu|"
+                                       r"ý định điều trị|\bITT\b"))),
+    "17a": (("du_kien_kq", "phan_tich"), "ke_hoach",
+            "Lên kế hoạch báo cáo hiệu ứng ước tính kèm độ chính xác, cùng tương quan và hiệu ứng thời gian ước tính "
+            "trong phân tích.",
+            (_y("tương quan ước tính", r"(ICC|tương quan nội cụm|tương quan)[^.]{0,120}(ước tính|ước lượng)|"
+                                       r"(báo cáo|ước tính|ước lượng)[^.]{0,120}(ICC|tương quan nội cụm)"),
+             _y("hiệu ứng thời gian ước tính", r"(hiệu ứng|xu hướng) (của )?(thời gian|giai đoạn)[^.]{0,120}(ước tính|"
+                                               r"ước lượng|báo cáo)|(báo cáo|ước tính|ước lượng)[^.]{0,120}(hiệu ứng|"
+                                               r"xu hướng) (của )?(thời gian|giai đoạn)"))),
+    "21": (("han_che", "ban_luan"), "ke_hoach", "Bàn khả năng suy rộng cho cụm và/hoặc cá nhân.",
+           (_y("suy rộng cho cụm/cá nhân", r"(suy rộng|khái quát|áp dụng cho)[^.]{0,260}" + NOI_CUM),)),
+    "26": (("dao_duc",), "bat_buoc",
+           "Nêu hội đồng đạo đức phê duyệt; nếu miễn hoặc điều chỉnh yêu cầu đồng ý thì nêu lý do.",
+           (_y("hội đồng đạo đức", HOI_DONG + r"|Hội đồng Y đức|phê duyệt đạo đức"),
+            _y("lý do miễn/điều chỉnh đồng ý", r"(miễn|điều chỉnh)[^.]{0,120}đồng (ý|thuận)[^.]{0,240}(vì|do|lý do|"
+                                               r"nhằm|bởi)", khi=MIEN_DONG_THUAN))),
+}
+
+# ─────────────── PRIOR 2022 (tổng quan của các tổng quan hệ thống — biến thể umbrella_review) ───────────────
+#: Mục riêng của tổng quan ô. Mục chung của đề cương tổng quan hệ thống (đăng ký, nguồn tìm, chiến lược tìm, quy trình
+#: chọn, trích xuất, tổng hợp) do PRISMA-P 2015 đo.
+TONG_QUAN_O = r"tổng quan ô|tổng quan (của|về) (các )?tổng quan|overview of (systematic )?reviews|umbrella review"
+NC_GOC_BO_SUNG = r"nghiên cứu gốc bổ sung|bổ sung (các |thêm )?nghiên cứu gốc"
+LAY_TU_TONG_QUAN = (r"(lấy|thu thập|trích|dùng|sử dụng)[^.]{0,80}(từ|theo|của) (các )?tổng quan|đánh giá lại|"
+                    r"tự đánh giá|đánh giá mới")
+_PRIOR: Dict[str, tuple] = {
+    "1": (("dau",), "bat_buoc", "Tiêu đề nêu đây là tổng quan của các tổng quan (tổng quan ô).",
+          (_y("tổng quan ô trong tiêu đề", TONG_QUAN_O, de_muc=True),)),
+    "2": ((), "bao_cao", "Tóm tắt đầy đủ và chính xác mục đích, phương pháp, kết quả của tổng quan ô.", ()),
+    "3": (("dat_van_de", "tong_quan", "thiet_ke"), "bat_buoc",
+          "Nêu lý do thực hiện tổng quan ô trong bối cảnh hiểu biết hiện có.",
+          (_y("lý do tổng quan ô", r"(lý do|cần"
+                                   r" thiết)[^.]{0,160}(" + TONG_QUAN_O + r")|(" + TONG_QUAN_O + r")[^.]{0,200}"
+                                   r"(vì|do|nhằm|để|cần thiết)|(nhiều|các) tổng quan hệ thống[^.]{0,200}(mâu thuẫn"
+                                   r"|khác "
+                                   r"nhau|không thống nhất|rời rạc|chưa (được )?tổng hợp)"),)),
+    "5a": (("doi_tuong", "chon_nc"), "bat_buoc",
+           "Nêu tiêu chuẩn chọn và loại; nêu có đưa nghiên cứu gốc bổ sung không, nếu có thì nêu lý do.",
+           (_y("tiêu chuẩn chọn", r"Tiêu chuẩn (lựa )?chọn", de_muc=True),
+            _y("tiêu chuẩn loại", r"Tiêu chuẩn loại", de_muc=True),
+            _y("có/không đưa nghiên cứu gốc bổ sung", NC_GOC_BO_SUNG + r"|chỉ (đưa vào|gồm|tổng hợp) (các )?tổng quan|"
+                                                       r"không (đưa|tìm) (thêm )?(các )?nghiên cứu gốc"),
+            _y("lý do đưa nghiên cứu gốc bổ sung", r"(" + NC_GOC_BO_SUNG + r")[^.]{0,200}(vì|do|nhằm|để|khi)",
+               khi=NC_GOC_BO_SUNG))),
+    "5b": (("doi_tuong", "chon_nc"), "bat_buoc",
+           "Nêu định nghĩa «tổng quan hệ thống» dùng trong tiêu chuẩn chọn.",
+           (_y("định nghĩa tổng quan hệ thống", r"(định nghĩa|được coi là|được xem là|tiêu chí xác định)[^.]{0,160}"
+                                                r"tổng quan hệ thống|tổng quan hệ thống[^.]{0,60}(là|được định nghĩa|"
+                                                r"khi (có|đáp ứng))"),)),
+    "8b": (("chon_nc", "quy_trinh"), "bat_buoc",
+           "Nêu cách nhận diện và xử lý chồng lấn về quần thể, can thiệp, so sánh, kết cục giữa các tổng quan khi "
+           "chọn.",
+           (_y("nhận diện chồng lấn PICO", r"chồng lấn[^.]{0,160}(quần thể|can thiệp|so sánh|kết cục|PICO|câu hỏi)|"
+                                           r"(quần thể|can thiệp|kết cục|PICO)[^.]{0,120}chồng lấn"),
+            _y("cách xử lý khi chọn", r"(chọn|giữ|ưu tiên)[^.]{0,120}(tổng quan )?(mới nhất|chất lượng (cao|tốt) (nhất|"
+                                      r"hơn)|đầy đủ nhất|toàn diện nhất)|giữ (lại )?(tất cả|mọi) tổng quan"))),
+    "9b": (("trich_xuat", "phan_tich", "tong_hop"), "bat_buoc",
+           "Nêu cách nhận diện, xử lý chồng lấn nghiên cứu gốc giữa các tổng quan, và cách minh hoạ/định lượng mức "
+           "chồng lấn cho từng kết cục.",
+           (_y("chồng lấn nghiên cứu gốc", r"chồng lấn (các )?nghiên cứu gốc|nghiên cứu gốc[^.]{0,80}chồng lấn"),
+            _y("minh hoạ/định lượng chồng lấn", r"ma trận trích dẫn|\bCCA\b|tỷ lệ phủ (đã )?hiệu chỉnh|corrected "
+                                                r"covered area|GROOVE"))),
+    "9c": (("trich_xuat", "phan_tich"), "bat_buoc",
+           "Nêu cách xử lý dữ liệu không thống nhất giữa các tổng quan khi trích xuất.",
+           (_y("dữ liệu không thống nhất", r"(dữ liệu|kết quả|số liệu)[^.]{0,80}(không (khớp|thống nhất|nhất quán)"
+                                           r"|khác "
+                                           r"nhau|mâu thuẫn)[^.]{0,160}(giữa|ở) (các )?tổng quan"),
+            _y("cách xử lý", r"(đối chiếu|kiểm tra|tra|quay lại) (với )?(bài|nghiên cứu) gốc|ưu tiên[^.]{0,80}tổng"
+                             r" quan"))),
+    "11a": (("nguy_co",), "bat_buoc",
+            "Nêu phương pháp đánh giá nguy cơ sai lệch/chất lượng phương pháp của các tổng quan đưa vào.",
+            (_y("công cụ đánh giá tổng quan", r"AMSTAR[\s-]?2|\bROBIS\b"),
+             _y("cách tiến hành", r"(hai|2) (người|nghiên cứu viên)[^.]{0,120}(độc lập|đánh giá)|độc lập|bất đồng"))),
+    "11b": (("nguy_co",), "bat_buoc",
+            "Nêu cách lấy (từ tổng quan) hoặc đánh giá nguy cơ sai lệch của nghiên cứu gốc; lý do khi không đánh giá "
+            "lại đánh giá thiếu hoặc sai sót.",
+            (_y("nguy cơ sai lệch nghiên cứu gốc", r"(nguy cơ sai lệch|chất lượng)[^.]{0,80}(của )?(các )?nghiên cứu "
+                                                   r"gốc"),
+             _y("lấy từ tổng quan hay đánh giá lại", LAY_TU_TONG_QUAN),
+             _y("lý do khi không đánh giá lại", r"(không|chưa) đánh giá lại[^.]{0,160}(vì|do|lý do)|(đánh giá lại|tự "
+                                                r"đánh giá)[^.]{0,120}khi[^.]{0,80}(thiếu|không đầy đủ|sai sót|không "
+                                                r"có)"))),
+    "11c": (("nguy_co",), "bat_buoc", "Nêu phương pháp đánh giá nguy cơ sai lệch của nghiên cứu gốc bổ sung.",
+            # công cụ phải nói CHO nghiên cứu gốc bổ sung (cùng đoạn) — «công cụ» chung chung hay AMSTAR của tổng quan
+            # không tính
+            (_y("công cụ cho nghiên cứu gốc", r"RoB[\s-]?2|ROBINS|Newcastle|\bJBI\b|QUADAS|công cụ (đánh giá )?"
+                                              r"(nguy cơ sai lệch|chất lượng)"),
+             _y("áp cho nghiên cứu gốc bổ sung", NC_GOC_BO_SUNG)),
+            NC_GOC_BO_SUNG, "có đưa nghiên cứu gốc bổ sung", True),
+    "13": (("nguy_co", "tong_hop", "phan_tich"), "bat_buoc",
+           "Nêu cách lấy hoặc đánh giá nguy cơ sai lệch do thiếu kết quả (sai lệch báo cáo) ở mức tổng quan, nghiên"
+           " cứu "
+           "gốc và nghiên cứu gốc bổ sung.",
+           (_y("sai lệch báo cáo", r"sai lệch (do )?(báo cáo|công bố|thiếu kết quả)|thiên lệch (báo cáo|công bố)|"
+                                   r"reporting bias|kết quả (bị )?thiếu"),
+            _y("các mức đánh giá", r"(mức|cấp|ở) (các )?tổng quan[^.]{0,120}nghiên cứu gốc|nghiên cứu gốc[^.]{0,120}"
+                                   r"(mức|cấp|ở) (các )?tổng quan"))),
+    "14": (("tong_hop", "nguy_co", "phan_tich"), "bat_buoc",
+           "Nêu cách lấy (từ tổng quan) hoặc đánh giá độ chắc chắn của bằng chứng cho từng kết cục.",
+           # cùng đoạn: nguồn độ chắc chắn phải nói ở chính đoạn về GRADE (không mượn câu nguồn của nguy cơ sai lệch)
+           (_y("độ chắc chắn", r"GRADE|độ chắc chắn|mức (độ )?tin cậy của bằng chứng"),
+            _y("lấy từ tổng quan hay đánh giá lại", LAY_TU_TONG_QUAN)), None, "", True),
+    "17": (("du_kien_kq", "tong_hop", "phan_tich"), "ke_hoach",
+           "Lên kế hoạch mô tả mức chồng lấn nghiên cứu gốc giữa các tổng quan.",
+           (_y("mức chồng lấn", r"(mức (độ)?|tỷ lệ) chồng lấn|chồng lấn[^.]{0,120}(trình bày|báo cáo|mô tả|bảng|ma "
+                                r"trận)"),)),
+    "18a": (("du_kien_kq", "nguy_co"), "ke_hoach",
+            "Lên kế hoạch trình bày đánh giá nguy cơ sai lệch/chất lượng của từng tổng quan.",
+            (_y("đánh giá từng tổng quan", r"(trình bày|báo cáo|bảng|mô tả)[^.]{0,160}(AMSTAR|ROBIS|chất lượng|nguy cơ "
+                                           r"sai lệch)[^.]{0,80}(từng|mỗi) tổng quan|(trình bày|báo cáo|bảng|mô tả)"
+                                           r"[^.]{0,80}(từng|mỗi) tổng quan[^.]{0,120}(AMSTAR|ROBIS|chất lượng|nguy cơ "
+                                           r"sai lệch)"),)),
+    "18b": (("du_kien_kq", "nguy_co"), "ke_hoach",
+            "Lên kế hoạch trình bày nguy cơ sai lệch của nghiên cứu gốc (lấy từ tổng quan hoặc đánh giá mới).",
+            (_y("nguy cơ sai lệch nghiên cứu gốc", r"(trình bày|báo cáo|bảng|mô tả)[^.]{0,160}(nguy cơ sai lệch|chất "
+                                                   r"lượng)[^.]{0,80}nghiên cứu gốc"),)),
+    "22a": (("ban_luan", "du_kien_kq", "han_che"), "ke_hoach",
+            "Lên kế hoạch bàn các khác biệt kết quả giữa các tổng quan (và nghiên cứu gốc bổ sung).",
+            (_y("khác biệt giữa các tổng quan", r"(khác biệt|mâu thuẫn|không thống nhất|bất đồng)[^.]{0,160}(giữa )?"
+                                                r"các tổng quan"),)),
+    "27": (("pho_bien", "quan_ly_dl"), "bat_buoc",
+           "Nêu tài liệu nào được cung cấp (biểu mẫu trích xuất, dữ liệu đã trích, mã phân tích), ở đâu và điều kiện "
+           "truy cập.",
+           (_y("khả năng truy cập tài liệu", r"(biểu mẫu|dữ liệu (đã )?trích|mã (phân tích|lệnh)|script)[^.]{0,160}"
+                                             r"(chia sẻ|cung cấp|công bố|theo yêu cầu|đăng tải|truy cập)"),)),
+}
+
+# ─────────────── STROBE-MR 2021 (ngẫu nhiên Mendel — biến thể mendelian_randomization) ───────────────
+#: Mục riêng của ngẫu nhiên Mendel; mục chung của nghiên cứu quan sát (bối cảnh, biến số, dữ liệu thiếu…) do STROBE 2007
+#: của mã chuỗi đo. Chủ đề = tên phần của Bảng 3 bản E&E (không lưu nguyên văn mục).
+NGAU_NHIEN_MENDEL = r"ngẫu nhiên Mendel|Mendelian randomi[sz]ation|\bMR\b"
+HAI_MAU = r"hai mẫu|two[\s-]sample"
+_STROBE_MR_CHU_DE = {
+    "1": "Title and abstract", "2": "Background", "3": "Objectives",
+    "4a": "Study design and data sources", "4b": "Study design and data sources", "4c": "Study design and data sources",
+    "4d": "Study design and data sources", "4e": "Study design and data sources", "5": "Assumptions",
+    "6a": "Statistical methods: main analysis", "6b": "Statistical methods: main analysis",
+    "6c": "Statistical methods: main analysis", "6e": "Statistical methods: main analysis",
+    "7": "Assessment of assumptions", "8": "Sensitivity analyses and additional analyses",
+    "9a": "Software and pre-registration", "9b": "Software and pre-registration",
+    "10c": "Descriptive data", "10d": "Descriptive data", "11a": "Main results", "11b": "Main results",
+    "12b": "Assessment of assumptions", "15": "Limitations", "16b": "Interpretation", "17": "Generalisability",
+    "19": "Data and data sharing",
+}
+_STROBE_MR: Dict[str, tuple] = {
+    "1": (("dau", "tom_tat"), "bat_buoc", "Tiêu đề hoặc tóm tắt nêu ngẫu nhiên Mendel là thiết kế của nghiên cứu.",
+          (_y("ngẫu nhiên Mendel trong tiêu đề/tóm tắt", NGAU_NHIEN_MENDEL, de_muc=True),)),
+    "2": (("dat_van_de", "tong_quan", "thiet_ke"), "bat_buoc",
+          "Nêu phơi nhiễm, tính hợp lý của liên quan nhân quả phơi nhiễm–kết cục, và lý do ngẫu nhiên Mendel hữu ích "
+          "cho câu hỏi.",
+          (_y("phơi nhiễm và liên quan nhân quả", r"phơi nhiễm[^.]{0,200}(nhân quả|kết cục)"),
+           _y("lý do dùng ngẫu nhiên Mendel", r"(" + NGAU_NHIEN_MENDEL + r")[^.]{0,240}(vì|do|nhằm|để|giúp|khắc phục|"
+                                              r"hạn chế|tránh)[^.]{0,120}(nhiễu|nhân quả ngược|nhân quả)|(nhiễu|nhân "
+                                              r"quả ngược)[^.]{0,200}(" + NGAU_NHIEN_MENDEL + ")"))),
+    "3": (("muc_tieu", "cau_hoi"), "bat_buoc",
+          "Nêu mục tiêu cụ thể kèm giả thuyết nhân quả định trước (nếu có) và nêu ngẫu nhiên Mendel chỉ ước tính hiệu "
+          "ứng nhân quả dưới các giả định riêng.",
+          (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE),
+           _y("ước tính nhân quả dưới giả định", r"(dưới|với|khi thoả|nếu thoả|khi thỏa|nếu thỏa) (các |ba )?giả định"
+                                                 r"[^.]{0,160}(nhân quả|ước tính)|(nhân quả|ước tính)[^.]{0,160}(dưới|"
+                                                 r"khi thoả|nếu thoả|khi thỏa|nếu thỏa) (các |ba )?giả định"))),
+    "4a": (("thiet_ke", "dia_diem", "doi_tuong"), "bat_buoc",
+           "Với mỗi nguồn dữ liệu: thiết kế và quần thể nền, bối cảnh, thời gian (tốt nhất lập bảng nguồn dữ liệu).",
+           (_y("nguồn dữ liệu", r"\bGWAS\b|biobank|ngân hàng sinh học|consortium|liên minh|thống kê tóm tắt|dữ liệu"
+                                r" (cá "
+                                r"thể|mức cá nhân)"),
+            _y("quần thể nền/tổ tiên", r"tổ tiên|châu (Âu|Á|Phi)|người (Việt|châu Á|châu Âu)|quần thể (nền|gốc)"))),
+    "4b": (("doi_tuong", "co_mau", "chon_mau"), "bat_buoc",
+           "Với mỗi nguồn dữ liệu: tiêu chuẩn chọn, nguồn và cách chọn người tham gia, cỡ mẫu, và có tính lực/cỡ mẫu "
+           "trước phân tích chính không.",
+           (_y("cỡ mẫu của nguồn", CO_MAU_CUOI),
+            _y("tính lực/cỡ mẫu", r"lực (thống kê|mẫu)|\bpower\b|tính (toán )?cỡ mẫu|(không|chưa) tính (lực|cỡ mẫu)|"
+                                  r"Brion|mRnd"))),
+    "4c": (("bien_so", "cong_cu", "phoi_nhiem", "thiet_ke"), "bat_buoc",
+           "Mô tả đo lường, kiểm soát chất lượng và cách chọn biến thể di truyền.",
+           (_y("cách chọn biến thể di truyền", r"(chọn|lựa chọn|tiêu chí)[^.]{0,120}(biến thể di truyền|\bSNP|đa hình)|"
+                                               r"(biến thể di truyền|\bSNP)[^.]{0,160}(ngưỡng|p\s*<|mất cân bằng liên "
+                                               r"kết|clumping)"),
+            _y("đo lường/kiểm soát chất lượng", r"kiểm soát chất lượng|\bQC\b|tỷ lệ gọi|call rate|định kiểu gen|"
+                                                r"genotyp|tần số alen|\bMAF\b|Hardy"))),
+    "4d": (("bien_so", "phoi_nhiem", "bang_bien"), "bat_buoc",
+           "Với mỗi phơi nhiễm, kết cục và biến liên quan: phương pháp đánh giá và tiêu chuẩn chẩn đoán bệnh.",
+           (_y("đánh giá phơi nhiễm", r"phơi nhiễm[^.]{0,160}(đo|đánh giá|xác định|định nghĩa)"),
+            _y("tiêu chuẩn chẩn đoán kết cục", r"(kết cục|bệnh)[^.]{0,160}(tiêu chuẩn chẩn đoán|\bICD|định nghĩa|xác "
+                                               r"định)"))),
+    "4e": (("dao_duc",), "bat_buoc", "Nêu phê duyệt đạo đức và đồng ý của người tham gia (nếu liên quan).",
+           (_y("phê duyệt đạo đức", HOI_DONG + r"|Hội đồng Y đức|phê duyệt đạo đức|đã được (các )?nghiên cứu gốc phê "
+                                               r"duyệt"),
+            _y("đồng ý của người tham gia", DONG_Y + r"|không cần (xin )?đồng ý|dữ liệu (công khai|tóm tắt)"))),
+    "5": (("thiet_ke", "phan_tich", "cau_hoi"), "bat_buoc",
+          "Nêu rõ ba giả định biến công cụ của phân tích chính (liên quan, độc lập, loại trừ) và giả định của phân"
+          " tích "
+          "bổ sung/độ nhạy.",
+          (_y("giả định liên quan", r"(giả định|điều kiện)[^.]{0,80}liên quan|liên quan (mạnh |chặt )?(với|đến) phơi "
+                                    r"nhiễm|\brelevance\b"),
+           _y("giả định độc lập", r"(giả định|điều kiện)[^.]{0,80}độc lập|độc lập (với|khỏi) (các )?(yếu tố )?nhiễu|"
+                                  r"\bindependence\b"),
+           _y("giả định loại trừ", r"loại trừ|exclusion restriction|(chỉ|duy nhất) (qua|thông qua) phơi nhiễm"),
+           _y("giả định của phân tích độ nhạy", r"(MR-Egger|trung vị|weighted median|phân tích (độ nhạy|nhạy cảm))"
+                                                r"[^.]{0,200}giả định|giả định[^.]{0,200}(MR-Egger|trung vị|InSIDE"
+                                                r"|phân "
+                                                r"tích (độ nhạy|nhạy cảm))"))),
+    "6a": (("phan_tich", "bien_so"), "bat_buoc", "Mô tả cách xử lý biến định lượng (thang đo, đơn vị, mô hình).",
+           (_y("thang/đơn vị", r"(mỗi|trên mỗi|theo) (1 )?(độ lệch chuẩn|\bSD\b|đơn vị|log)|đơn vị (đo|của phơi nhiễm)|"
+                               r"thang (log|logarit)|chuẩn hoá|chuẩn hóa"),)),
+    "6b": (("phan_tich",), "bat_buoc", "Mô tả cách xử lý biến thể di truyền trong phân tích và cách chọn trọng số.",
+           (_y("xử lý biến thể/trọng số", r"trọng số|điểm (nguy cơ )?đa gen|điểm di truyền|allele score|polygenic|"
+                                          r"(gộp|kết hợp) (các )?(biến thể|SNP)|từng (biến thể|SNP)"),)),
+    "6c": (("phan_tich",), "bat_buoc",
+           "Nêu ước lượng ngẫu nhiên Mendel (vd hai giai đoạn, tỷ số Wald, nghịch đảo phương sai) và thống kê liên "
+           "quan, các đồng biến; với hai mẫu — có dùng cùng bộ đồng biến ở hai mẫu không.",
+           (_y("ước lượng ngẫu nhiên Mendel", r"\bIVW\b|nghịch đảo phương sai|inverse[\s-]variance|tỷ số Wald|Wald "
+                                              r"ratio|hai giai đoạn|two[\s-]stage|\b2SLS\b"),
+            _y("đồng biến", r"đồng biến|biến (hiệu chỉnh|điều chỉnh)|hiệu chỉnh (theo|cho)|covariate|thành phần chính"),
+            _y("cùng bộ đồng biến ở hai mẫu", r"(cùng|giống|khác) (bộ |các )?(đồng biến|biến hiệu chỉnh)[^.]{0,120}("
+                                              + HAI_MAU + r")|(" + HAI_MAU + r")[^.]{0,160}(cùng|giống|khác) (bộ |các"
+                                                                             r" )?"
+                                              r"(đồng biến|biến hiệu chỉnh)", khi=HAI_MAU))),
+    "6e": (("phan_tich",), "bat_buoc", "Nêu cách xử lý kiểm định bội.",
+           (_y("kiểm định bội", r"Bonferroni|\bFDR\b|tỷ lệ phát hiện sai|kiểm định bội|so sánh bội|multiple testing"),),
+           r"nhiều (phơi nhiễm|kết cục)|kiểm định bội|multiple testing", "nhiều phơi nhiễm/kết cục hoặc kiểm định bội"),
+    "7": (("phan_tich",), "bat_buoc",
+          "Mô tả phương pháp hoặc tri thức có trước dùng để đánh giá các giả định hoặc biện minh tính hợp lệ của"
+          " chúng.",
+          (_y("đánh giá giả định", r"thống kê F|F-statistic|\bF\s*[>≥]\s*10|độ mạnh (của )?(biến )?công cụ"
+                                   r"|PhenoScanner|"
+                                   r"đa hiệu|pleiotrop|kiểm định (Cochran|Q)|MR-PRESSO|hệ số chặn"),)),
+    "8": (("phan_tich",), "bat_buoc",
+          "Mô tả phân tích độ nhạy và phân tích bổ sung (so sánh các cách ước lượng, lặp lại độc lập, kỹ thuật phân "
+          "tích sai lệch, kiểm định công cụ, mô phỏng).",
+          (_y("phân tích độ nhạy", r"MR-Egger|trung vị có trọng số|weighted median|weighted mode|MR-PRESSO|bỏ (lần "
+                                   r"lượt )?từng|leave-one-out|lặp lại (độc lập|trên mẫu)|phân tích (độ nhạy|nhạy"
+                                   r" cảm)"),)),
+    "9a": (("phan_tich",), "bat_buoc", "Nêu phần mềm, gói thống kê, phiên bản và thiết lập.",
+           (_y("phần mềm/gói", r"\bR\s*(phiên bản|version|\d)|Stata|Python|TwoSampleMR|MendelianRandomization|gói "
+                               r"(thống kê|R)|package|phần mềm"),
+            # số phiên bản phải đi liền tên phần mềm hoặc có tiền tố v — «163.835 người» (dấu nghìn kiểu Việt) không
+            # phải phiên bản
+            _y("phiên bản", r"phiên bản|version|\bv\d+(\.\d+)+\b|\b(R|Stata|Python|TwoSampleMR|"
+                            r"MendelianRandomization)\s*\d+(\.\d+)+"),
+            _y("thiết lập", r"thiết lập|tham số (mặc định|của (gói|hàm|phần mềm))|mặc định|cài đặt|\bsettings?\b"))),
+    "9b": (("pho_bien", "phan_tich", "dao_duc"), "bat_buoc",
+           "Nêu đề cương và chi tiết nghiên cứu có đăng ký trước không (khi nào, ở đâu).",
+           (_y("đăng ký trước", DANG_KY + r"|đăng ký trước|pre-?regist|(không|chưa) đăng ký"),)),
+    "10c": (("du_kien_kq", "phan_tich"), "ke_hoach",
+            "Nếu nguồn dữ liệu là phân tích gộp các nghiên cứu trước: lên kế hoạch báo cáo đánh giá không đồng nhất "
+            "giữa các nghiên cứu đó.",
+            (_y("không đồng nhất giữa nghiên cứu nguồn", r"không đồng nhất|\bI²|\bI2\b|heterogen"),),
+            r"phân tích gộp|meta-analys|consortium|liên minh", "nguồn dữ liệu là phân tích gộp/liên minh GWAS"),
+    "10d": (("du_kien_kq", "phan_tich", "thiet_ke"), "ke_hoach",
+            "Với ngẫu nhiên Mendel hai mẫu: biện minh sự tương đồng của liên quan biến thể–phơi nhiễm giữa hai mẫu và "
+            "nêu số người chồng lấn giữa hai mẫu.",
+            (_y("tương đồng hai mẫu", r"(tương đồng|tương tự|giống|cùng) (quần thể|tổ tiên)[^.]{0,120}(" + HAI_MAU
+                + r")|(" + HAI_MAU + r")[^.]{0,160}(tương đồng|tương tự|cùng (quần thể|tổ tiên))"),
+             _y("chồng lấn mẫu", r"chồng lấn (mẫu|người tham gia|cá thể)|(trùng|chung) (người tham gia|mẫu)|sample "
+                                 r"overlap")),
+            HAI_MAU, "ngẫu nhiên Mendel hai mẫu"),
+    "11a": (("du_kien_kq", "phan_tich"), "ke_hoach",
+            "Lên kế hoạch báo cáo liên quan biến thể–phơi nhiễm và biến thể–kết cục trên thang dễ diễn giải.",
+            (_y("liên quan biến thể–phơi nhiễm/kết cục", r"(liên quan|hệ số)[^.]{0,80}(biến thể|SNP)[^.]{0,80}(phơi "
+                                                         r"nhiễm|kết cục)|(biến thể|SNP)\s*[–-]\s*(phơi nhiễm|kết"
+                                                         r" cục)"),)),
+    "11b": (("du_kien_kq", "phan_tich"), "ke_hoach",
+            "Lên kế hoạch báo cáo ước lượng ngẫu nhiên Mendel và độ bất định trên thang dễ diễn giải (vd OR mỗi độ "
+            "lệch chuẩn).",
+            (_y("thang diễn giải", r"(mỗi|trên mỗi) (1 )?(độ lệch chuẩn|\bSD\b|đơn vị)|tỷ số chênh|\bOR\b|nguy cơ"
+                                   r" tương "
+                                   r"đối"),
+             _y("độ bất định", r"khoảng tin cậy|\bKTC\b|95\s*%"))),
+    "12b": (("du_kien_kq", "phan_tich"), "ke_hoach",
+            "Lên kế hoạch báo cáo thống kê bổ sung (vd không đồng nhất giữa các biến thể: I², Q, giá trị E).",
+            (_y("không đồng nhất giữa các biến thể", r"Cochran|\bQ\b|\bI²|\bI2\b|không đồng nhất (giữa|của) (các"
+                                                     r" )?(biến "
+                                                     r"thể|SNP)|E[\s-]?value|giá trị E"),)),
+    "15": (("han_che", "ban_luan"), "ke_hoach",
+           "Bàn hạn chế có xét tính hợp lệ của các giả định biến công cụ, nguồn sai lệch khác và độ không chính xác.",
+           (_y("hạn chế do giả định biến công cụ", r"(vi phạm|không thoả|không thỏa|hợp lệ của)[^.]{0,120}giả định|đa "
+                                                   r"hiệu|pleiotrop"),)),
+    "16b": ((), "bao_cao", "Bàn cơ chế sinh học và dùng ngôn ngữ nhân quả thận trọng.", ()),
+    "17": (("han_che", "ban_luan"), "ke_hoach",
+           "Bàn khả năng suy rộng sang quần thể khác, thời kỳ phơi nhiễm khác và mức phơi nhiễm khác.",
+           (_y("suy rộng", r"(suy rộng|khái quát|áp dụng)[^.]{0,200}(quần thể|tổ tiên|thời (kỳ|điểm) phơi nhiễm|mức "
+                           r"(độ )?phơi nhiễm)"),)),
+    "19": (("pho_bien", "quan_ly_dl"), "bat_buoc",
+           "Nêu dữ liệu dùng cho mọi phân tích (hoặc nơi và cách truy cập) và mã thống kê để tái lập kết quả.",
+           (_y("nơi truy cập dữ liệu", r"(dữ liệu|thống kê tóm tắt|GWAS)[^.]{0,160}(công khai|truy cập|tải (về|từ)"
+                                       r"|cung "
+                                       r"cấp|theo yêu cầu)"),
+            _y("mã thống kê", CHIA_SE_MA))),
+}
+
 # ───────────────────────────── lắp mục kiểm ─────────────────────────────
 #: chuẩn → (bảng tiêu chí, {mã: (chủ đề, nguyên văn|None)})
 
@@ -1629,6 +2098,10 @@ BANG: Dict[str, tuple] = {
     "CONSORT Cluster 2012": (_CONSORT_CUM, lambda: _chi_chu_de(_CONSORT_CUM_CHU_DE)),
     "CONSORT NI 2012": (_CONSORT_NI, lambda: _chi_chu_de(_CONSORT_NI_CHU_DE)),
     "SANRA 2019": (_SANRA, lambda: _chi_chu_de(_SANRA_CHU_DE)),
+    # 02/12/2026 — chuẩn báo cáo của biến thể thiết kế (`bien_the_thiet_ke.BIEN_THE`)
+    "CONSORT-SW 2018": (_CONSORT_SW, lambda: _nguon_4(CBT.CONSORT_SW_2018_ITEMS)),
+    "PRIOR 2022": (_PRIOR, lambda: _nguon_4(CBT.PRIOR_2022_ITEMS)),
+    "STROBE-MR 2021": (_STROBE_MR, lambda: _chi_chu_de(_STROBE_MR_CHU_DE)),
 }
 
 

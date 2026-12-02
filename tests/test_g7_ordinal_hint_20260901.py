@@ -26,6 +26,8 @@ import gate_contract as GC  # noqa: E402
 import run_g6_auto as G6  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 
 def _kwargs(**override):
     """Bộ tham số tối thiểu hợp lệ cho generate_manuscript (cắt ngang C1a-style)."""
@@ -49,6 +51,7 @@ class TestNguonDuyNhat:
         (tmp_path / "G4_A5_SAP_FINAL_S.md").write_text(
             "Mô hình chính: hồi quy logistic THỨ TỰ (proportional odds)",
             encoding="utf-8", newline="\n")
+        _SC4.ghi(tmp_path)  # SAP đồ gá coi như đã ký G4
         assert GC.sap_declares_ordinal(tmp_path, "S")
         assert G6._sap_declares_ordinal(tmp_path, "S"), "G6 phải delegate về GC"
 

@@ -29,6 +29,8 @@ import go_khung_ban_thao_g7 as GK  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import tieu_chi_ban_thao as TB  # noqa: E402
 
+from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
+
 STUDY = "X"
 
 
@@ -104,6 +106,7 @@ def test_loi_khai_khong_thay_doi_mau_thuan_bang_thay_doi_sap_thi_khong_in(tmp_pa
     d = _meta(tmp_path, {"G7": TAC_GIA})
     _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", "## PHẦN 4, THAY ĐỔI SAU KHI KHÓA\n\n| Ngày | Mô tả thay đổi | Loại |\n"
                                             "|---|---|---|\n| 02/05/2027 | Thêm phân tích độ nhạy | THĂM DÒ |\n")
+    _SC4.ghi(d)  # SAP đồ gá coi như đã ký G4
     pp = "\n".join(G7.khoi_consort_bo_sung_g7(d, STUDY, "rct")["phuong_phap"])
     assert "02/05/2027: Thêm phân tích độ nhạy" in pp
     assert "Không có thay đổi nào" not in pp and "mâu thuẫn với bảng thay đổi" in pp
