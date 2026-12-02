@@ -24,22 +24,33 @@ THIẾT KẾ.
     (run_g0…g9_auto, run_g10_assemble) — cổng đang KHOÁ trong sổ mà không mở bởi CAPA ⇒ dừng mã 2, không ghi đè;
     sổ có mà không đọc được ⇒ dừng (fail-closed). Lý do đo được: CAPA-20261202-01 của C1a — G1 khoá 00:07Z, lúc
     04:20Z `run_g1_auto.py --khong-tra-pubmed` sinh lại A1b/A2/A2b mà không mở CAPA; sổ chỉ PHÁT HIỆN sau, không chặn.
+  • DỰ BÁO PHÁ KHOÁ (02/12/2026): sổ khoá chỉ có ở CÂY CHÍNH (`qms/` bị gitignore) nên phiên sửa trên worktree không
+    thấy khoá, và chốt chặn ghi ở trên chỉ gắn vào run_gN_auto — sửa tay study_meta.gate_params.GN / tệp GN_* lọt
+    qua tới PR (CAPA-20261202-01 của BTM: PR #471 đổi tên hội đồng trong gate_params G0/G1 + G3 §8, chỉ phát hiện
+    khi mô phỏng gộp). `du-bao` đọc sổ của cây chính (`git config ebm.cayChinh`) và báo cổng nào thay đổi đang xét
+    (commit sắp ghi — `--staged`, gắn vào pre-commit; hoặc cả nhánh so với một ref — `--so-voi`) sẽ PHÁ khoá: cổng bị
+    CHẠM (tệp GN_* đổi, hoặc gate_params.GN khác trước/sau) VÀ đang khoá không mở bởi CAPA VÀ nội dung sau thay đổi
+    khác dấu khoá. Điều kiện cuối tránh báo giả khi commit merge mang về đúng nội dung cây chính đã khoá.
 Sổ: `exports/<mã>/qms/SO_KHOA.json`. Không ký, không đổi cờ cổng, không sửa tài liệu cổng.
 
 Lệnh:
   python3 tools/so_khoa.py kiem --study <mã>                              # mã 1 khi 🔴
   python3 tools/so_khoa.py chup --study <mã> [--ghi] --vai he_thong --ma so_khoa   # chạy bộ chấm sống (chậm)
   python3 tools/so_khoa.py mo   --study <mã> --cong G4 --capa CAPA-YYYYMMDD-NN --ly-do "…" --vai agent --ma dieu-phoi-g4
+  python3 tools/so_khoa.py du-bao --staged                 # pre-commit: mã 1 khi commit sẽ phá khoá
+  python3 tools/so_khoa.py du-bao --so-voi origin/<nhánh>  # cả nhánh, trước khi gộp PR đề tài
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
 
 import argparse
 import copy
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
@@ -252,6 +263,156 @@ def dung_neu_cong_khoa(out_dir: Path, gate: str) -> None:
         raise SystemExit(MA_THOAT_CONG_KHOA)
 
 
+# ── DỰ BÁO PHÁ KHOÁ trước khi thay đổi vào cây chính (02/12/2026) ───────────────────────────────────────────────
+_RE_CONG_TEP = re.compile(r"^(G(?:10|[0-9]))_")
+_RE_TEP_DE_TAI = re.compile(r"^exports/([^/]+)/([^/]+)$")
+
+
+def cong_cua_tep(ten: str) -> Optional[str]:
+    """Cổng mà tệp tên `ten` thuộc NỘI DUNG KHOÁ — cùng luật với `tep_noi_dung`; None khi không thuộc."""
+    m = _RE_CONG_TEP.match(ten)
+    if not m:
+        return None
+    gate = m.group(1)
+    if ten == f"{gate}_checkpoint.json" or _LOAI_TRU.search(ten) or Path(ten).suffix.lower() not in DUOI_NOI_DUNG:
+        return None
+    return gate
+
+
+def cong_bi_cham(ten_tep_doi: Iterable[str], meta_truoc: Optional[Dict[str, Any]],
+                 meta_sau: Optional[Dict[str, Any]]) -> Set[str]:
+    """Cổng bị thay đổi CHẠM: có tệp GN_* (tên trơn) đổi, hoặc `gate_params.GN` khác giữa trước/sau.
+    Hai meta None (study_meta.json không đổi) ⇒ chỉ xét tệp."""
+    cham = {g for g in (cong_cua_tep(t) for t in ten_tep_doi) if g}
+    gp_t = (meta_truoc or {}).get("gate_params") or {}
+    gp_s = (meta_sau or {}).get("gate_params") or {}
+    cham |= {g for g in Q.CONG if gp_t.get(g) != gp_s.get(g)}
+    return cham
+
+
+def du_bao(so: Any, out_dir: Path, cham: Set[str], meta: Optional[Dict[str, Any]] = None) -> Dict[str, List[str]]:
+    """Cổng nào trong `cham` sẽ PHÁ khoá của sổ `so` (sổ cây chính) nếu nội dung ở `out_dir` vào cây chính.
+
+    🔴 khi cổng đang KHOÁ, không mở bởi CAPA, và dấu nội dung ở `out_dir` ≠ dấu khoá. 🟡 khi đang mở bởi CAPA
+    (sửa có kiểm soát). Sổ/mục sổ sai cấu trúc ⇒ 🔴 (fail-closed, như `chan_ghi_cong_khoa`)."""
+    cong = so.get("cong") if isinstance(so, dict) else None
+    if not isinstance(cong, dict):
+        return {"do": ["sổ khoá cây chính sai cấu trúc (thiếu «cong») — không dự báo được (fail-closed)"], "vang": []}
+    do: List[str] = []
+    vang: List[str] = []
+    for gate in Q.CONG:
+        if gate not in cham or gate not in cong:
+            continue
+        e = cong[gate]
+        if not isinstance(e, dict):
+            do.append(f"{gate}: mục sổ khoá cây chính sai cấu trúc (fail-closed)")
+            continue
+        if e.get("mo_boi_capa"):
+            vang.append(f"{gate}: đang MỞ CÓ KIỂM SOÁT bởi {e['mo_boi_capa']} — sửa được; xong thì khoá lại")
+            continue
+        bam_nay, _ = noi_dung_khoa(out_dir, gate, meta)
+        if bam_nay != e.get("bam"):
+            do.append(f"{gate}: đang KHOÁ ở cây chính (lúc {e.get('khoa_luc') or '?'}) — thay đổi này sẽ PHÁ KHOÁ "
+                      f"khi vào cây chính. Mở CAPA trên CÂY CHÍNH trước: `capa.py mo --study <mã> …` rồi "
+                      f"`so_khoa.py mo --study <mã> --cong {gate} --capa <mã CAPA> --ly-do …`")
+    return {"do": do, "vang": vang}
+
+
+def _git(repo: Path, *args: str) -> Optional[str]:
+    try:
+        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def _meta_o(repo: Path, ref: str, study: str) -> Optional[Dict[str, Any]]:
+    """study_meta.json của đề tài ở `ref` (":" = chỉ mục); None khi không có ở đó hoặc không đọc được."""
+    txt = _git(repo, "show", f"{ref}:exports/{study}/study_meta.json")
+    if txt is None:
+        return None
+    try:
+        d = json.loads(txt)
+    except ValueError:
+        return None
+    return d if isinstance(d, dict) else None
+
+
+def thay_doi(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, Set[str]]]:
+    """{mã đề tài: cổng bị chạm} của thay đổi đang xét; None khi không đo được (git lỗi).
+
+    `so_voi` None ⇒ commit sắp ghi (chỉ mục so với HEAD); có ⇒ cả nhánh HEAD so với merge-base với `so_voi`."""
+    if so_voi is None:
+        truoc, sau = "HEAD", ""
+        ds = _git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z")
+    else:
+        mb = _git(repo, "merge-base", so_voi, "HEAD")
+        if not mb:
+            return None
+        truoc, sau = mb.strip(), "HEAD"
+        ds = _git(repo, "diff", "--name-only", "--no-renames", "-z", truoc, "HEAD")
+    if ds is None:
+        return None
+    theo_de_tai: Dict[str, List[str]] = {}
+    for duong in (x for x in ds.split("\0") if x):
+        m = _RE_TEP_DE_TAI.match(duong)
+        if m:
+            theo_de_tai.setdefault(m.group(1), []).append(m.group(2))
+    ra: Dict[str, Set[str]] = {}
+    for study, ten in theo_de_tai.items():
+        mt = ms = None
+        if "study_meta.json" in ten:
+            mt, ms = _meta_o(repo, truoc, study), _meta_o(repo, sau, study)
+        cham = cong_bi_cham(ten, mt, ms)
+        if cham:
+            ra[study] = cham
+    return ra
+
+
+def thu_muc_cay_chinh(repo: Path) -> Tuple[Path, str]:
+    """(gốc cây chính, ghi chú). Sổ khoá chỉ có ở cây chính — `git config ebm.cayChinh`; không cấu hình ⇒ chính repo
+    đang đứng (ghi chú nói rõ để người đọc biết đang so với sổ nào)."""
+    cay = (_git(repo, "config", "--get", "ebm.cayChinh") or "").strip()
+    if cay:
+        return Path(cay), ""
+    return Path(repo), "không có `git config ebm.cayChinh` — dùng sổ khoá của chính repo này"
+
+
+def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
+                cay_chinh: Optional[Path] = None) -> Dict[str, Any]:
+    """Dự báo cho thay đổi đang xét ở `repo`. Trả {do, vang, xam, ghi_chu}; `xam` = không đo được."""
+    ghi_chu: List[str] = []
+    if cay_chinh is None:
+        cay_chinh, gc = thu_muc_cay_chinh(repo)
+        if gc:
+            ghi_chu.append(gc)
+    tt = thay_doi(repo, so_voi)
+    if tt is None:
+        return {"do": [], "vang": [], "xam": ["git không trả được danh sách thay đổi — không dự báo được"],
+                "ghi_chu": ghi_chu}
+    do: List[str] = []
+    vang: List[str] = []
+    xam: List[str] = []
+    for study in sorted(tt):
+        cc_out = Path(cay_chinh) / "exports" / study
+        if not cc_out.is_dir():
+            ghi_chu.append(f"{study}: cây chính chưa có đề tài — chưa có khoá để phá")
+            continue
+        p = tep_so(cc_out / "qms")
+        if not p.is_file():
+            continue  # chưa khâu nào khoá
+        try:
+            so = Q.doc_json(p)
+        except (OSError, ValueError) as exc:
+            do.append(f"{study}: sổ khoá cây chính không đọc được ({exc.__class__.__name__}) — fail-closed")
+            continue
+        kq = du_bao(so, Path(repo) / "exports" / study, tt[study])
+        do += [f"{study} · {x}" for x in kq["do"]]
+        vang += [f"{study} · {x}" for x in kq["vang"]]
+    return {"do": do, "vang": vang, "xam": xam, "ghi_chu": ghi_chu}
+
+
 def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: str) -> Dict[str, Any]:
     import capa as C  # noqa: PLC0415
 
@@ -299,7 +460,32 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--ly-do", required=True)
     p.add_argument("--vai", required=True, choices=[v for v in Q.VAI if v != "PI"])
     p.add_argument("--ma", required=True)
+    p = sub.add_parser("du-bao", help="thay đổi đang xét có PHÁ khoá ở cây chính không")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--staged", action="store_true", help="commit sắp ghi (chỉ mục so với HEAD) — dùng ở pre-commit")
+    g.add_argument("--so-voi", metavar="REF", help="cả nhánh HEAD so với merge-base với REF (vd origin/<nhánh>)")
+    p.add_argument("--repo", default=str(Path(__file__).resolve().parents[1]),
+                   help="repo đang xét (mặc định: repo này)")
+    p.add_argument("--cay-chinh", default=None, help="gốc cây chính chứa sổ khoá (mặc định: git config ebm.cayChinh)")
     a = ap.parse_args(argv)
+    if a.viec == "du-bao":
+        kq = du_bao_repo(Path(a.repo), None if a.staged else a.so_voi,
+                         Path(a.cay_chinh) if a.cay_chinh else None)
+        for x in kq["ghi_chu"]:
+            print(f"  ⚪ {x}")
+        for x in kq["xam"]:
+            print(f"⚪ dự báo phá khoá: KHÔNG ĐO ĐƯỢC — {x}")
+        for x in kq["vang"]:
+            print(f"🟡 {x}")
+        for x in kq["do"]:
+            print(f"🔴 {x}", file=sys.stderr)
+        if kq["do"]:
+            return 1
+        if kq["xam"]:
+            return 2
+        if not kq["vang"]:
+            print("🟢 dự báo phá khoá: thay đổi không chạm cổng nào đang khoá ở cây chính")
+        return 0
     out = Q.thu_muc_de_tai(a.study)
     if not out.is_dir():
         print(f"❌ không có exports/{a.study}", file=sys.stderr)

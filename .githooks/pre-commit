@@ -92,6 +92,23 @@ if [ -f tools/verify_exports_integrity.py ]; then
   fi
 fi
 
+# Them 02/12/2026 (CAPA-20261202-01 de tai BTM): commit 1de2e4ca sua gate_params G0/G1 + G3 cua cong DANG KHOA tren
+# worktree (so khoa nam o cay chinh, bi gitignore) — khong chot nao bao, chi phat hien khi mo phong gop PR #471.
+# du-bao doc so khoa CAY CHINH (git config ebm.cayChinh): cong bi CHAM + dang khoa khong mo boi CAPA + noi dung khac dau
+# khoa ⇒ ma 1 CHAN. Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan («khong do duoc» ≠ «loi»).
+if [ -f tools/so_khoa.py ]; then
+  python3 tools/so_khoa.py du-bao --staged
+  MA_KHOA=$?
+  if [ "$MA_KHOA" -eq 1 ]; then
+    echo "" >&2
+    echo "CHAN COMMIT: thay doi nay se PHA KHOA cong nghien cuu o cay chinh (xem 🔴 o tren)." >&2
+    echo "  Mo CAPA tren CAY CHINH truoc (capa.py mo → so_khoa.py mo --cong GN), roi commit lai." >&2
+    exit 1
+  elif [ "$MA_KHOA" -ne 0 ]; then
+    echo "⚪ pre-commit: khong du bao duoc pha khoa (ma $MA_KHOA) — kiem tay: python3 tools/so_khoa.py du-bao --staged" >&2
+  fi
+fi
+
 # Them 03/10/2026: repo nay CONG KHAI; Routine Cloud commit reports/giam-sat-cloud/<ngay>/ (commit 7fc55a2 da dang 79 lien
 # ket scopus.com). Dieu khoan Elsevier cam phat tan du lieu Scopus ⇒ CHAN phan da stage duoi reports/ con lien ket/EID
 # Scopus. Ma 2 = khong do duoc ⇒ ⚪ bao, KHONG chan (CI van quet moi tep da track duoi reports/).
