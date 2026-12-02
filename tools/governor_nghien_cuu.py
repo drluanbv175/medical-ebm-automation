@@ -402,10 +402,16 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
     vet = kq["vet"]
     # ① Khâu đang mở / cần hoàn thiện / đã khoá / gói ký.
     rc, out, err = _goi(chay, ["buoc_dang_mo.py", "--study", st, "--json"], 240, vet)
-    bdm = _json_cuoi(out) if rc in (0, 1) else None
-    if not isinstance(bdm, dict):
+    # Hợp đồng mã thoát của buoc_dang_mo: 0 khoá hết · 1 có khâu đang mở · 2 CÓ CHỖ KHÔNG ĐO ĐƯỢC trên đường quyết định
+    # (JSON vẫn đủ ⇒ vẫn đọc khâu, đồng thời ghi ⚪) · 3 hỏng. Mã phải khớp `ma_thoat` trong JSON; lệch ⇒ ⚪
+    # (02/12/2026: trước đây chỉ nhận 0/1 nên mã 2 làm mất cả thông tin khâu).
+    bdm = _json_cuoi(out) if rc in (0, 1, 2) else None
+    if not isinstance(bdm, dict) or bdm.get("ma_thoat") != rc:
         kq["khong_do"].append(_viec("buoc_dang_mo", f"không đo được khâu đang mở (mã {rc}) {err.strip()[:120]}"))
     else:
+        if rc == 2:
+            kq["khong_do"].append(_viec("buoc_dang_mo", "có chỗ không đo được trên đường quyết định (mã 2) — «không "
+                                        "đo được» không phải «đã khoá»", f"python3 tools/buoc_dang_mo.py --study {st}"))
         kq["khau_dang_mo"] = bdm.get("khau_dang_mo")
         kq["khau_can_hoan_thien"] = bdm.get("khau_can_hoan_thien")
         kq["da_khoa"] = [c.get("gate") for c in bdm.get("cong") or [] if c.get("da_khoa") is True]
@@ -467,9 +473,13 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
         kq["khong_do"].append(_viec("capa", f"không đọc được CAPA (mã {rc}) {err.strip()[:120]}"))
     # ⑤ Nhất quán xuyên cổng: lệch cứng ⇒ vỡ chuỗi; lệch mềm/chưa đủ ⇒ việc hệ; cần xem ⇒ người xem.
     rc, out, err = _goi(chay, ["nhat_quan_xuyen_cong.py", "--study", st, "--json"], 120, vet)
-    nq = _json_cuoi(out) if rc in (0, 1) else None
-    if not isinstance(nq, dict) or not isinstance(nq.get("thong_so"), list):
-        kq["khong_do"].append(_viec("nhat_quan_xuyen_cong", f"không đo được nhất quán (mã {rc})"))
+    # Hợp đồng mã thoát của nhat_quan_xuyen_cong: 0 PASS · 1 REVIEW (lệch mềm/chưa đủ) · 2 BLOCK = có LỆCH CỨNG (JSON
+    # vẫn đủ — là KẾT QUẢ ĐO, không phải «không đo được») · 3 hỏng. Mã phải khớp `trang_thai_g10` trong JSON; lệch ⇒ ⚪.
+    # 02/12/2026: trước đây chỉ nhận 0/1 ⇒ lệch cứng thật của đề tài bị báo thành ⚪ «không đo được».
+    nq = _json_cuoi(out) if rc in (0, 1, 2) else None
+    ma_dung = {"PASS": 0, "REVIEW": 1, "BLOCK": 2}.get(nq.get("trang_thai_g10")) if isinstance(nq, dict) else None
+    if not isinstance(nq, dict) or not isinstance(nq.get("thong_so"), list) or ma_dung != rc:
+        kq["khong_do"].append(_viec("nhat_quan_xuyen_cong", f"không đo được nhất quán (mã {rc}) {err.strip()[:120]}"))
     else:
         lenh = f"python3 tools/nhat_quan_xuyen_cong.py --study {st}"
         for x in nq["thong_so"]:
