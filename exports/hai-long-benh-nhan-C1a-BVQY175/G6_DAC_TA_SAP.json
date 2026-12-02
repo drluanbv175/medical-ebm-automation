@@ -1,7 +1,7 @@
 {
  "nguon_sap": "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md",
- "sha256_sap": "debcc29e875005970c28dba8ea1e2b92c32193e13fc18e553838655b8e2190a5",
- "trang_thai_de_xuat": "Neo lại 01/12/2026 theo SAP hiện hành (sửa nháp 29/11 — bảo mật khi trình bày; sửa đổi số 6 ngày 30/11 — Firth kèm KTC 95% bootstrap theo cụm bàn khám ở §5 và §9): 9 phân tích nhị phân có cột cụm (MT2_chinh, MT2_tho, P1_nhi_phan, DN_dung_bacsi, DN_tu_dien, DN_khong_hen, DN_hieu_dung, DN_co_cau_truc, DN_mo_rong_mo_hinh) khai bien_co_hiem «firth_bootstrap_cum» đúng mã SAP §5 — engine chạy khi rào EPV chặn; hạt giống theo SAP §10; quy tắc gộp nhóm dưới 5 người áp khi trình bày bảng công bố (G7), không đổi phép tính. Trước đó: Soạn lại 22/11/2026 theo SAP hiện hành (208 thay thế của hội đồng nghiên cứu 22/11/2026, 51 sửa SAP): mô hình chính hiệu chỉnh co_yeucau_bacsi thay duoc_dung_bacsi, thêm co_hen_gio và uu_tien_kham với quy tắc bỏ biến thưa (tham_so.bien_thua); đủ mọi phân tích của SAP — chính, mô hình thô, phụ 1–2, mô tả §3 (tỷ lệ, phân bố, đặc tính đo lường, đáp ứng, đơn biến), thăm dò định trước §5 (sáu mô hình riêng từng yếu tố, trung gian, tương tác), dữ liệu thiếu §6, các kịch bản độ nhạy §9 (đề cương (1)–(13) và các phân tích có điều kiện); không còn mục chờ làm tay — các mục trước đây «chua_tu_dong» chạy bằng tools/phan_tich_sap_bo_sung.py (tham_so.loai_bo_sung). Chưa duyệt: thống kê viên/PI ghi bằng `chay_sap_g6.py duyet`.",
+ "sha256_sap": "05d4ee79081dd82cd7c5a3acea249b189ee66869d33bd64fc00b2d394f84af7c",
+ "trang_thai_de_xuat": "Neo lại 02/12/2026 theo SAP hiện hành (sửa nháp 02/12 — đồng bộ số mục đề cương nộp; dòng đơn biến §3 dẫn Bảng 3.5 đề cương thay Bảng 5.3, cụm neo của ba phân tích đơn biến sửa theo; MO_don_bien_g1 sap_muc trỏ Bảng 3.5 đề cương thay Bảng 3.3). Không đổi danh sách hay tham số phân tích. Trước đó: Neo lại 01/12/2026 theo SAP hiện hành (sửa nháp 29/11 — bảo mật khi trình bày; sửa đổi số 6 ngày 30/11 — Firth kèm KTC 95% bootstrap theo cụm bàn khám ở §5 và §9): 9 phân tích nhị phân có cột cụm (MT2_chinh, MT2_tho, P1_nhi_phan, DN_dung_bacsi, DN_tu_dien, DN_khong_hen, DN_hieu_dung, DN_co_cau_truc, DN_mo_rong_mo_hinh) khai bien_co_hiem «firth_bootstrap_cum» đúng mã SAP §5 — engine chạy khi rào EPV chặn; hạt giống theo SAP §10; quy tắc gộp nhóm dưới 5 người áp khi trình bày bảng công bố (G7), không đổi phép tính. Trước đó: Soạn lại 22/11/2026 theo SAP hiện hành (208 thay thế của hội đồng nghiên cứu 22/11/2026, 51 sửa SAP): mô hình chính hiệu chỉnh co_yeucau_bacsi thay duoc_dung_bacsi, thêm co_hen_gio và uu_tien_kham với quy tắc bỏ biến thưa (tham_so.bien_thua); đủ mọi phân tích của SAP — chính, mô hình thô, phụ 1–2, mô tả §3 (tỷ lệ, phân bố, đặc tính đo lường, đáp ứng, đơn biến), thăm dò định trước §5 (sáu mô hình riêng từng yếu tố, trung gian, tương tác), dữ liệu thiếu §6, các kịch bản độ nhạy §9 (đề cương (1)–(13) và các phân tích có điều kiện); không còn mục chờ làm tay — các mục trước đây «chua_tu_dong» chạy bằng tools/phan_tich_sap_bo_sung.py (tham_so.loai_bo_sung). Chưa duyệt: thống kê viên/PI ghi bằng `chay_sap_g6.py duyet`.",
  "phu_thuoc_sua_doi_sap": "Đi cùng tệp sửa đổi hai-long-benh-nhan-C1a-BVQY175_g6_sap_bo_sung.json (hội đồng vai G6/G4): SAP §5 thay gói `mediation` bằng mô phỏng quasi-Bayes cùng thuật toán (gói chưa có trên máy phân tích) và định nghĩa đại lượng ước lượng; §9 định nghĩa điểm ảnh hưởng (Cook > 4/n) và «vi phạm» giả định tỷ lệ odds (Brant p < 0,05); §3 dữ liệu thiếu theo cặp cho EFA/CFA; sổ theo dõi chọn mẫu thêm cột số theo mã kết quả; quy định tệp số tổng hợp HIS (his_tong_hop/N_tang_HIS.csv, his_tong_hop/bo_ve_HIS.csv có trung vị và tứ phân vị thời gian chờ nhóm bỏ về). Sau khi áp, cập nhật sha256_sap theo SAP mới.",
  "phan_tich": [
   {
@@ -461,9 +461,9 @@
   {
    "id": "MO_don_bien_g1",
    "vai": "mo_ta",
-   "sap_muc": "§3, Bảng 3.3",
+   "sap_muc": "§3, Bảng 3.5 đề cương",
    "sap_neo": [
-    "Đơn biến (Bảng 5.3)"
+    "Đơn biến (Bảng 3.5 đề cương"
    ],
    "mo_ta": "Đơn biến các yếu tố với G1 (chỉ mô tả, không lọc biến): Mann–Whitney/Kruskal–Wallis/Spearman kèm hiệu ứng và KTC 95%, cOR thô từng mức (sai số chuẩn theo chùm), số và tỷ lệ hài lòng theo mức",
    "tham_so": {
@@ -518,7 +518,7 @@
    "vai": "mo_ta",
    "sap_muc": "§3",
    "sap_neo": [
-    "Đơn biến (Bảng 5.3)"
+    "Đơn biến (Bảng 3.5 đề cương"
    ],
    "mo_ta": "Đơn biến các yếu tố với kết cục nhị phân thứ cấp (G1 ≥ 4/5): χ²/Fisher kèm OR hoặc V Cramér, KTC 95%",
    "tham_so": {
@@ -568,7 +568,7 @@
    "vai": "mo_ta",
    "sap_muc": "§3",
    "sap_neo": [
-    "Đơn biến (Bảng 5.3)"
+    "Đơn biến (Bảng 3.5 đề cương"
    ],
    "mo_ta": "Đơn biến các yếu tố với điểm hài lòng tổng hợp (kết cục liên tục): t-test/ANOVA hoặc Pearson/Spearman kèm hiệu ứng và KTC 95%",
    "tham_so": {

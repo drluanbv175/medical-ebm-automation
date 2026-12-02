@@ -178,8 +178,11 @@ Luật chung của nhóm:
 | TN-TT-06 | Sai lệch, hạn chế và kiểm soát × Tính trung thực và minh bạch | Nêu chiều tác động của sai lệch |
 | TN-KQ-11 | Đối tượng nghiên cứu × Tính khách quan | Đưa đối tượng vào mẫu không theo lựa chọn của người thu thập |
 | TN-DD-08 | Kế hoạch phân tích thống kê × Tính đạo đức | Phân tích giữa kỳ/quy tắc dừng vì an toàn (thiết kế can thiệp) |
-| TN-DD-09 | Sai lệch, hạn chế và kiểm soát × Tính đạo đức | Thông tin người từ chối thu tối thiểu, không định danh |
+| TN-DD-09 | Sai lệch, hạn chế và kiểm soát × Tính đạo đức | Thông tin người từ chối/bị loại chỉ tối thiểu, không định danh |
 | TN-TON-12 | Tiến độ và nguồn lực × Tôn trọng đối tượng nghiên cứu | Không tiếp cận người tham gia/hồ sơ của họ trước khi được phê duyệt |
+| TN-KQ-12 | Công cụ thu thập dữ liệu × Tính khách quan | Thu thập/đo chuẩn hoá, không phụ thuộc người thu thập |
+| TN-DD-10 | Kế hoạch phân tích thống kê × Tính đạo đức | Phân tích và dùng dữ liệu trong phạm vi Hội đồng Đạo đức chấp thuận |
+| TN-TT-07 | Biến số và kết cục × Tính trung thực và minh bạch | Mỗi biến khai nguồn dữ liệu |
 
 Quyết định thiết kế của đợt 2b (01/12/2026):
 - TN-TL-09: loại giả thuyết đọc từ G3 `hypothesis_type` (study_meta, dự phòng `G3_checkpoint.json`). Có cả H0 và H1 ⇒ xanh.
@@ -209,6 +212,28 @@ Quyết định thiết kế của đợt 2b (01/12/2026):
 - Bộ sinh đề cương đổi theo: cắt ngang có H1 phân tích (không mô tả) không còn ghi «không kiểm định»; làm sạch số liệu cam
   kết nhật ký truy vấn kèm trạng thái và mã băm nhật ký trong báo cáo làm sạch/hồ sơ khoá; phổ biến khai nơi lưu mã phân
   tích; đạo đức nêu giá trị khoa học–xã hội từ khoảng trống bằng chứng G1.
+
+Quyết định thiết kế của đợt 2c (01/12/2026) — ô chỉ có phép đo «—» trên hai đề tài thật về 0:
+- TN-KQ-12 (Công cụ × Khách quan) áp dụng cho MỌI cách thu thập, thay cho TN-KQ-02 chỉ đo trích xuất thủ công: xanh khi
+  đề cương nêu ít nhất một biện pháp chuẩn hoá (tập huấn, kịch bản/quy trình/hướng dẫn chuẩn, SOP, tự điền, hiệu chuẩn,
+  trích thử, làm mù người đánh giá); không nêu ⇒ ⚪. Căn cứ: SPIRIT 2025 mục 18a; STROBE 2007 mục 8; Gilbert 1996
+  (PMID 8599488) cho trích xuất hồ sơ.
+- TN-DD-10 (SAP × Đạo đức) cho thiết kế quan sát: xanh khi có một câu đủ ba ý — phạm vi chung (mọi sửa đổi đề cương/kế
+  hoạch phân tích, phân tích ngoài mục tiêu) + Hội đồng Đạo đức + «chấp thuận/phê duyệt». «Báo Hội đồng» không đủ: thông
+  báo không phải chấp thuận (Helsinki 2024 §23; CIOMS 2016 HD 12; ICH E6(R3); TT43/2024). Không có người tham gia ⇒ «—».
+- TN-TT-07 (Biến số × Trung thực): đọc bảng biến của phần biến số; mỗi biến phải có ô nguồn dữ liệu (cột «nguồn …» hoặc
+  «phương pháp/cách/công cụ thu thập»). Thiếu nguồn, không có cột nguồn, không có bảng biến ⇒ ⚪ (SPIRIT 2025 mục 25a; STROBE
+  mục 8; RECORD 7.1).
+- TN-DD-09 mở rộng sang người/hồ sơ BỊ LOẠI (không chỉ người từ chối): đếm theo lý do ở dạng tổng hợp, không định danh ⇒
+  xanh; ghi chép kèm mã người bệnh ⇒ ⚪ (STROBE mục 13; RECORD 13.1).
+- TN-KQ-02 nhận cả cách viết «trích hồ sơ/bệnh án» không có chữ «xuất» — trước đây BTM (trích bệnh án thủ công có trích
+  lại độc lập và kappa) bị đo «—» nhầm; nay xanh.
+- Bộ sinh đề cương: thêm câu phạm vi phân tích sau dòng «Sửa đổi đề cương» (mục 6.5) và dòng đếm người/hồ sơ bị loại theo
+  lý do trong sơ đồ chọn (mỗi câu chỉ chèn khi đề cương chưa có câu đạt — chung MỘT luật đo với ma trận). Tổng quan–gộp
+  không chèn. Đề cương C1a và BTM thêm đoạn «Phạm vi phân tích» trước mục 2.7; câu biến số của BTM đổi «báo Hội đồng»
+  thành «trình Hội đồng Đạo đức chấp thuận trước khi áp dụng».
+- Đo ma trận PHẢI chạy ngoài pytest: nạp pytest (kể cả gián tiếp qua mô-đun phép thử) làm bộ khoá ký từ chối khoá thật
+  (`KhoaThatKhiKiemThuError`, đúng thiết kế an toàn) ⇒ cổng G4 không chấm sống được ⇒ 2 ô SAP (Trung thực, Hợp lệ) ⚪ giả.
 
 ## 7. Sổ đọc từng đơn vị (K21)
 
@@ -430,9 +455,26 @@ Hai đề tài thật đo ở `~/.ebm-worktrees/hdkh-du-lieu-20261122` (chỉ đ
 - Đề cương sinh có nhiều ⚪ hơn hai đề tài thật vì hồ sơ giả lập không có sổ đọc K21, biên bản Hội đồng Khoa học, G5 — phép
   đo có, dữ kiện chưa có.
 
+### Đo lại ngày 01/12/2026 (sau đợt 2c, đo ngoài pytest trên worktree của PR)
+
+| Đề tài | 🟢 | 🔴 | ⚪ | — | Ô không có phép đo nào | Ô chỉ có phép đo «—» |
+|---|---|---|---|---|---|---|
+| C1a (cắt ngang) | 117 | 1 | 26 | 0 | 0 | 0 |
+| BTM (cắt ngang hồi cứu) | 113 | 0 | 31 | 0 | 0 | 0 |
+| Thử nghiệm ngẫu nhiên (sinh) | 64 | 0 | 80 | 0 | 0 | 2 |
+| Cắt ngang (sinh) | 66 | 0 | 78 | 0 | 0 | 2 |
+| Thuần tập (sinh) | 65 | 0 | 79 | 0 | 0 | 2 |
+| Bệnh chứng (sinh) | 65 | 0 | 79 | 0 | 0 | 2 |
+| Chẩn đoán (sinh) | 65 | 0 | 79 | 0 | 0 | 2 |
+| Dự báo (sinh) | 64 | 0 | 80 | 0 | 0 | 3 |
+| Tổng quan–gộp (sinh) | 40 | 0 | 79 | 25 | 0 | 19 |
+
+- So với đợt 2b: C1a +3 xanh (Biến số × Trung thực, Công cụ × Khách quan, SAP × Đạo đức), BTM +3 xanh (Công cụ × Khách
+  quan, SAP × Đạo đức, Sai lệch × Đạo đức); 0 ô mất xanh trên cả 9 đề cương.
+
 ## 10. Ô ⚪ còn lại (01/12/2026)
 
-C1a còn 29 ô ⚪; không ô nào thiếu phép đo hoàn toàn. Theo lý do:
+C1a còn 26 ô ⚪ (sau đợt 2c); không ô nào thiếu phép đo hoàn toàn. Theo lý do:
 - 11 ô «HDKH» (Đặt vấn đề, Tổng quan, Mục tiêu, Thiết kế, Biến số, Công cụ, Quản trị dữ liệu, SAP, Dự kiến kết quả, Sai lệch
   × Khoa học; Tài liệu tham khảo × Trung thực): chưa có biên bản Hội đồng Khoa học còn hiệu lực cho đúng bản đề cương — cần
   phiên họp thật của Hội đồng.
@@ -444,15 +486,12 @@ C1a còn 29 ô ⚪; không ô nào thiếu phép đo hoàn toàn. Theo lý do:
 - 4 ô SAP/TLTK: TN-KQ-01 chưa tới mốc so (chưa có dữ liệu, G4 READY_FOR_SIGNATURE); NQ:dac_ta_phan_tich (đặc tả G6
   CHUA_DUYET); TN-QC-08 (đề cương chưa nêu kiểm tra chéo kết quả phân tích); TN-KQ-10 (sổ kiểm nội dung trích dẫn: cây chính
   53/186 cặp đã phán, còn lại chưa đọc).
-- 3 ô chỉ có phép đo «—»: Biến số × Trung thực (không viện dẫn chuẩn ngoài), Công cụ × Khách quan (không trích xuất thủ
-  công), SAP × Đạo đức (không can thiệp).
+- 0 ô chỉ có phép đo «—» (đợt 2b còn 3: Biến số × Trung thực, Công cụ × Khách quan, SAP × Đạo đức — đợt 2c đã đo).
 
-**Việc hệ xây tiếp (đợt 2c) — ô chỉ có phép đo «—»** (đếm trên 9 đề cương ở bảng trên):
-- Công cụ × Khách quan (9/9): cần phép đo áp dụng cho mọi cách thu thập — ví dụ người thu thập không biết giả thuyết/nhóm
-  so sánh, hoặc hỏi theo kịch bản chuẩn hoá.
-- SAP × Đạo đức (thiết kế không can thiệp): cần phép đo cho thiết kế quan sát — ví dụ kế hoạch phân tích không đòi thu thêm
-  dữ liệu ngoài phạm vi đã được Hội đồng duyệt.
-- Sai lệch × Đạo đức (đề tài không thu thông tin người từ chối), Câu hỏi × Khách quan (NQ:loai_gia_thuyet «—» trên đề
-  cương sinh), Tài liệu tham khảo × Khoa học (K14 «—» trên đề cương sinh), Biến số × Trung thực (không viện dẫn chuẩn ngoài).
-- Tổng quan–gộp: các ô Đạo đức theo phần (TN-DD-03 «—» vì không có người tham gia) — cần định nghĩa vận hành «đạo đức»
-  của tổng quan (liêm chính công bố, xung đột lợi ích của nghiên cứu gốc, đăng ký PROSPERO).
+**Việc hệ xây tiếp (sau đợt 2c) — ô chỉ có phép đo «—» chỉ còn trên đề cương SINH** (hai đề tài thật: 0):
+- Câu hỏi × Khách quan (7/7 đề cương sinh, NQ:loai_gia_thuyet) và Tài liệu tham khảo × Khoa học (7/7, K14): hồ sơ giả
+  lập thiếu dữ kiện đầu vào (loại giả thuyết G3, danh mục tài liệu đã kiểm) — sửa tại FIXTURE giả lập, không nới phép đo.
+- Tài liệu tham khảo × Hợp lệ–tin cậy (dự báo, TN-HL-14).
+- Tổng quan–gộp: 19 ô Đạo đức theo phần (TN-DD-03 «—» vì không có người tham gia) — cần định nghĩa vận hành «đạo đức»
+  của tổng quan: đăng ký PROSPERO trước khi tìm, khai xung đột lợi ích, kiểm rút bài/liêm chính của nghiên cứu gốc, cam
+  kết công bố mọi kết quả (PRISMA-P 2015; PRISMA 2020).
