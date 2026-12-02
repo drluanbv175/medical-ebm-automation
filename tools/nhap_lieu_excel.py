@@ -355,7 +355,39 @@ def _so_logic(s) -> float | None:
     return _so_chat(s)
 
 
-def _so_sanh(a, op: str, b) -> bool:
+_NGAY_ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_NGAY_GIO_ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?")
+#: trông như một ngày (kể cả sai định dạng/không có thật): 2026-13-45, 12/03/2026, 3.12.2026…
+_GIONG_NGAY_RE = re.compile(r"\s*\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}\b")
+#: lý do «không đánh giá được» của phép so ngày — in kèm LogicKhongHo
+LY_DO_NGAY_KHONG_DANH_GIA = ("so sánh ngày có vế trống hoặc không phải ngày hợp lệ YYYY-MM-DD (hay YYYY-MM-DD HH:MM) "
+                             "cùng loại — không đánh giá được, KHÔNG coi là đạt; đối chiếu phiếu gốc")
+
+
+def doc_ngay(s) -> tuple[str, date | datetime] | None:
+    """(«ngay», date) hoặc («ngay_gio», datetime) khi `s` là ngày ISO CÓ THẬT (dạng REDCap lưu và công cụ chuẩn hoá ô
+    ngày: YYYY-MM-DD, YYYY-MM-DD HH:MM[:SS]); còn lại None (kể cả 2026-02-30, 12/03/2026, số sê-ri Excel)."""
+    if not isinstance(s, str):
+        return None
+    t = s.strip()
+    try:
+        if _NGAY_ISO_RE.fullmatch(t):
+            return "ngay", date.fromisoformat(t)
+        if _NGAY_GIO_ISO_RE.fullmatch(t):
+            return "ngay_gio", datetime.fromisoformat(t.replace("T", " "))
+    except ValueError:
+        return None
+    return None
+
+
+def _so_sanh(a, op: str, b) -> bool | None:
+    """So sánh hai giá trị như REDCap. Trả None = KHÔNG ĐÁNH GIÁ ĐƯỢC (chỉ ở phép so lớn/nhỏ có vế là ngày).
+
+    VÁ 02/12/2026 (luật «ngày trích ≥ T0» của BTM): trước đây so lớn/nhỏ giữa hai chuỗi không phải số luôn trả sai ⇒
+    luật «[ngay_trich] < '2026-12-14'» không bao giờ bắn — xanh giả. Nay: hai vế đều là ngày ISO có thật CÙNG loại
+    (ngày với ngày, ngày giờ với ngày giờ) ⇒ so theo thời gian; một vế là ngày (hoặc trông như ngày) mà vế kia trống,
+    sai định dạng, ngày không có thật hay khác loại ⇒ None — luật không bắn mà cũng không được tính là đạt. Phép so số
+    và so bằng/khác (chuỗi) giữ nguyên hành vi cũ."""
     if a is None or b is None:
         return op in ("<>", "!=")  # phép tính có toán hạng không phải số ⇒ NaN: NaN <> x đúng, mọi so sánh khác sai
     na, nb = _so_logic(a), _so_logic(b)
@@ -364,7 +396,13 @@ def _so_sanh(a, op: str, b) -> bool:
     elif op in ("=", "<>", "!="):
         x, y = str(a), str(b)  # so chuỗi: '' = '' đúng; '' = '2' sai
     else:
-        return False  # so lớn/nhỏ với ô trống/chữ: REDCap cho sai
+        da, db = doc_ngay(a), doc_ngay(b)
+        co_ngay = da or db or any(isinstance(v, str) and _GIONG_NGAY_RE.match(v) for v in (a, b))
+        if not co_ngay:
+            return False  # so lớn/nhỏ với ô trống/chữ: REDCap cho sai
+        if not (da and db and da[0] == db[0]):
+            return None
+        x, y = da[1], db[1]
     return {
         "=": x == y,
         "<>": x != y,
@@ -376,11 +414,32 @@ def _so_sanh(a, op: str, b) -> bool:
     }[op]
 
 
+def _va_ba_tri(a: bool | None, b: bool | None) -> bool | None:
+    """«and» ba trị (Kleene): sai thắng; còn vế không đánh giá được ⇒ None."""
+    if a is False or b is False:
+        return False
+    return None if a is None or b is None else True
+
+
+def _hoac_ba_tri(a: bool | None, b: bool | None) -> bool | None:
+    """«or» ba trị (Kleene): đúng thắng; còn vế không đánh giá được ⇒ None."""
+    if a is True or b is True:
+        return True
+    return None if a is None or b is None else False
+
+
 def danh_gia_logic(bt: str, dong: dict[str, str]) -> bool:
     """Đánh giá biểu thức REDCap tập con: [biến], [biến(mã)] (checkbox), '…', số, + - * / (toán hạng không phải số
     ⇒ NaN ⇒ so sánh sai, như REDCap), = <> != > < >= <=, and/or, ngoặc. Ngoài tập con hoặc biến không có trong
-    dòng ⇒ LogicKhongHo (không bao giờ âm thầm coi là đúng/sai)."""
-    return _phan_tich(bt, dong, che_do_so=False)
+    dòng ⇒ LogicKhongHo (không bao giờ âm thầm coi là đúng/sai).
+
+    So lớn/nhỏ NGÀY (02/12/2026): hai vế là ngày ISO hợp lệ ⇒ so theo thời gian; vế ngày trống/sai ⇒ phép so «không
+    đánh giá được» và lan theo logic ba trị (sai «and» bất kỳ = sai; đúng «or» bất kỳ = đúng) — kết luận cuối còn
+    không đánh giá được ⇒ LogicKhongHo, nơi tiêu thụ báo «chưa đủ kiểm», không bao giờ coi là đạt."""
+    kq = _phan_tich(bt, dong, che_do_so=False)
+    if kq is None:
+        raise LogicKhongHo(LY_DO_NGAY_KHONG_DANH_GIA)
+    return kq
 
 
 def _phan_tich(bt: str, dong: dict[str, str], *, che_do_so: bool):
@@ -442,7 +501,7 @@ def _phan_tich(bt: str, dong: dict[str, str], *, che_do_so: bool):
             kq = tinh(kq, op, tich())
         return kq
 
-    def so_sanh() -> bool:
+    def so_sanh() -> bool | None:
         nonlocal vt
         if nhin() == ("par", "("):
             luu = vt
@@ -460,20 +519,20 @@ def _phan_tich(bt: str, dong: dict[str, str], *, che_do_so: bool):
             raise LogicKhongHo("biểu thức không có phép so sánh")
         return _so_sanh(a, op, bieu_thuc_so())
 
-    def va() -> bool:
+    def va() -> bool | None:
         kq = so_sanh()
         while (nhin()[1] or "").lower() == "and":
             lay()
             rhs = so_sanh()
-            kq = kq and rhs
+            kq = _va_ba_tri(kq, rhs)
         return kq
 
-    def hoac() -> bool:
+    def hoac() -> bool | None:
         kq = va()
         while (nhin()[1] or "").lower() == "or":
             lay()
             rhs = va()
-            kq = kq or rhs
+            kq = _hoac_ba_tri(kq, rhs)
         return kq
 
     if not tk:
@@ -590,15 +649,65 @@ def dong_kem_calc(dong: dict[str, str], ds_calc: list[tuple[str, str]]) -> tuple
     return ra, loi
 
 
-def doc_luat_dq(p: Path | None) -> list[dict]:
+#: Tham số của luật DQ (02/12/2026): `'{{TÊN}}'` trong biểu thức được thay bằng giá trị THẬT do PI nhập ở
+#: `study_meta.json` cạnh tệp luật. Chưa có giá trị ⇒ luật «không đánh giá được» ở MỌI hàng (chưa đủ kiểm — không bao
+#: giờ coi là đạt), máy KHÔNG tự điền. Trước khi dán luật vào mô-đun Data Quality của REDCap phải thay tham số bằng
+#: ngày thật (REDCap không biết `{{…}}`).
+THAM_SO_DQ: dict[str, str] = {
+    "T0": "ngày Hội đồng Y đức phê duyệt đề tài (T0) — PI nhập study_meta.json → irb_approval_date (YYYY-MM-DD) cùng "
+          "irb_approved = true khi nhận quyết định phê duyệt",
+}
+THAM_SO_DQ_RE = re.compile(r"\{\{([^{}]*)\}\}")
+
+
+def tham_so_dq(meta_p: Path | None) -> dict[str, tuple[str | None, str]]:
+    """{tên: (giá trị hoặc None, lý do khi None)} cho mọi tham số của THAM_SO_DQ, đọc `study_meta.json`.
+
+    T0 chỉ có giá trị khi `irb_approved` là true VÀ `irb_approval_date` là ngày ISO có thật — ngày dự kiến điền trước
+    khi được duyệt không được dùng làm T0."""
+    meta: dict = {}
+    if meta_p and Path(meta_p).is_file():
+        try:
+            meta = json.loads(Path(meta_p).read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeDecodeError):
+            meta = {}
+    meta = meta if isinstance(meta, dict) else {}
+    ngay = doc_ngay(meta.get("irb_approval_date"))
+    if meta.get("irb_approved") is True and ngay and ngay[0] == "ngay":
+        t0: tuple[str | None, str] = (ngay[1].isoformat(), "")
+    else:
+        t0 = (None, "tham số {{T0}} chưa có giá trị thật — " + THAM_SO_DQ["T0"] + "; máy không tự điền")
+    return {"T0": t0}
+
+
+def doc_luat_dq(p: Path | None, meta_p: Path | None = None) -> list[dict]:
+    """Đọc `_luat-dq.csv`. Biểu thức có tham số `{{TÊN}}` (THAM_SO_DQ) được thay bằng giá trị từ `study_meta.json`
+    (mặc định cạnh tệp luật); tham số lạ hoặc chưa có giá trị ⇒ luật mang khoá `khong_ho` (lý do) — nơi tiêu thụ báo
+    «không đánh giá được» cho mọi hàng thay vì chạy biểu thức."""
     if not p or not p.exists():
         return []
     with open(p, encoding="utf-8-sig", newline="") as f:
-        return [
+        ds = [
             {k: (r.get(k) or "").strip() for k in ("ma_luat", "muc_do", "mo_ta", "bieu_thuc_redcap")}
             for r in csv.DictReader(f)
             if (r.get("bieu_thuc_redcap") or "").strip()
         ]
+    if not any(THAM_SO_DQ_RE.search(luat["bieu_thuc_redcap"]) for luat in ds):
+        return ds
+    gia_tri = tham_so_dq(Path(meta_p) if meta_p else Path(p).parent / "study_meta.json")
+    for luat in ds:
+        ly_do = []
+        for ten in THAM_SO_DQ_RE.findall(luat["bieu_thuc_redcap"]):
+            if ten not in gia_tri:
+                ly_do.append(f"tham số {{{{{ten}}}}} không có trong danh mục tham số luật DQ")
+            elif gia_tri[ten][0] is None:
+                ly_do.append(gia_tri[ten][1])
+        if ly_do:
+            luat["khong_ho"] = "; ".join(dict.fromkeys(ly_do))
+        else:
+            bt = luat["bieu_thuc_redcap"]
+            luat["bieu_thuc_redcap"] = THAM_SO_DQ_RE.sub(lambda m: str(gia_tri[m.group(1)][0]), bt)
+    return ds
 
 
 # ───────────────────────────── sinh mẫu Excel ─────────────────────────────
@@ -1759,6 +1868,9 @@ def kiem_gia_tri(bang: Bang, luat_dq: list[dict], ds_calc: list[tuple[str, str]]
             if tran and sum(dong.get(c.ten) == "1" for c in ds) > tran:
                 tv("vuot_toi_da_chon", ds[0], f"chọn quá {tran} đáp án ở {truong}")
         for luat in luat_dq:
+            if luat.get("khong_ho"):  # tham số chưa có giá trị thật ⇒ không chạy biểu thức, báo chưa đủ kiểm
+                dq_khong_ho.setdefault(luat["ma_luat"], [luat["khong_ho"], 0])[1] += 1
+                continue
             try:
                 if danh_gia_logic(luat["bieu_thuc_redcap"], dong):
                     c0 = next((c for c in cot if f"[{c.truong}" in luat["bieu_thuc_redcap"]), bang.cot[0])

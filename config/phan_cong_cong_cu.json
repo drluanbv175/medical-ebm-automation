@@ -1153,7 +1153,7 @@
    "viec": "danh mục nhiệm vụ, phân công tiêu chí, biên bản đánh giá chéo/tranh biện, bảng trách nhiệm",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/tieu_chuan_hoan_thien.py", "tests/test_hoi_dong_cong_20261006.py"],
+   "chot_kiem": ["tools/tieu_chuan_hoan_thien.py", "tests/test_hoi_dong_cong_20261006.py", "tests/test_dq_so_sanh_ngay_t0_20261202.py"],
    "nguyen_tac": {
     "tong:kiem_chung": "đầu ra mỗi nhiệm vụ được chấm chéo độc lập theo RQ1–RQ8",
     "nt:khach_quan": "điểm quyết định qua tranh biện có trọng tài",
@@ -1683,12 +1683,13 @@
    "chu": "quan-ly-du-lieu",
    "cong": ["G5"],
    "nhiem_vu": ["G5-T1"],
-   "viec": "nhập liệu tay qua Excel → CSV chuẩn cho cổng tiếp nhận",
+   "viec": "nhập liệu tay qua Excel → CSV chuẩn cho cổng tiếp nhận; bộ đánh giá logic REDCap (nhánh, calc, luật DQ — so ngày ISO ba trị, tham số luật DQ {{T0}} từ study_meta)",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/g5_quality_gate.py", "tests/test_nhap_lieu_excel_20261114.py"],
+   "chot_kiem": ["tools/g5_quality_gate.py", "tests/test_nhap_lieu_excel_20261114.py", "tests/test_dq_so_sanh_ngay_t0_20261202.py"],
    "nguyen_tac": {
-    "nt:kiem_soat_cl": "kiểm khuôn và luật nhập liệu trước khi tiếp nhận"
+    "nt:kiem_soat_cl": "kiểm khuôn và luật nhập liệu trước khi tiếp nhận",
+    "nt:hop_le_tin_cay": "so sánh ngày có vế không hợp lệ ⇒ «không đánh giá được», không bao giờ coi là đạt; tham số chưa có giá trị thật ⇒ luật chưa chạy được"
    }
   },
   "nhap_lieu_cuc_bo.py": {
@@ -2408,7 +2409,7 @@
    "viec": "K20 — ma trận phần đề cương × chuẩn áp dụng × 8 nguyên tắc và trục tổng 5 tiêu chí đề cương tốt",
    "nguoi_dung_phu": [],
    "nguoi_kiem": ["binh-duyet", "tham-dinh-dau-ra"],
-   "chot_kiem": ["K20", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_tam_nguyen_tac_de_cuong_20261122.py"],
+   "chot_kiem": ["K20", "tools/kiem_de_cuong_nop_hoi_dong.py", "tests/test_tam_nguyen_tac_de_cuong_20261122.py", "tests/test_dq_so_sanh_ngay_t0_20261202.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "mỗi ô của ma trận gắn với phép đo máy hoặc phân xử có căn cứ của hội đồng",
     "dct:gia_tri": "trục tổng hỏi đề cương có trả lời được một câu hỏi có giá trị hay không",

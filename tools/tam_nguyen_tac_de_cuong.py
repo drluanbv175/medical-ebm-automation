@@ -1262,6 +1262,13 @@ def tn_qc_05(ctx: NguCanh) -> KetQuaDo:
                 la.append(f"{r.get('ma_luat')}: [{b}]")
     if la:
         return _kq(ma, ten, p, nt, DO, ly, ["luật trỏ biến không có trong bộ biến: " + "; ".join(la[:8])])
+    import nhap_lieu_excel as NLE  # noqa: PLC0415 — import lười
+
+    # 02/12/2026: luật có tham số (vd {{T0}}) chưa có giá trị thật thì chưa chạy được trên dữ liệu ⇒ chưa đo, không xanh
+    chua = [f"{r['ma_luat']}: {r['khong_ho']}" for r in NLE.doc_luat_dq(tep) if r.get("khong_ho")]
+    if chua:
+        return _kq(ma, ten, p, nt, CHUA_DO, ly, [f"{len(dong)} luật trỏ đúng biến; luật chưa chạy được: "
+                                                 + "; ".join(chua[:4])])
     return _kq(ma, ten, p, nt, XANH, ly, [f"{len(dong)} luật, mọi biến được trỏ có trong bộ biến"])
 
 
