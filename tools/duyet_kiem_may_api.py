@@ -268,20 +268,50 @@ def tep_phan_xu(study: str, goc: Path = REPO) -> Path:
     return thu_muc(study, goc) / f"PHAN_XU_KIEM_MAY_{study}.json"
 
 
+def _luc_19(x: Any) -> str:
+    """19 ký tự đầu của dấu thời gian ISO («2026-12-02T19:48:40») — so chuỗi được khi cùng máy, cùng múi giờ."""
+    s = str(x or "")
+    return s[:19] if len(s) >= 19 and s[4] == "-" and s[10] == "T" else ""
+
+
+def con_hieu_luc_voi_luot(muc_luc: Any, bc: Dict[str, Any]) -> bool:
+    """Phân xử/nhãn ghi TRƯỚC giờ chạy báo cáo thì không thể nói về lượt đó ⇒ hết hiệu lực. Không đọc được giờ ⇒ True
+    (không tự chặn — luật mã băm vẫn áp dụng)."""
+    a, b = _luc_19(muc_luc), _luc_19((bc.get("bc") or {}).get("luc"))
+    return not (a and b and a < b)
+
+
 def doc_phan_xu(study: str, bcs: Optional[Dict[str, Dict[str, Any]]] = None, goc: Path = REPO) -> Dict[str, Any]:
-    """{khoá mục: phân xử} — chỉ phần thuộc báo cáo CÒN đúng mã băm lúc phân xử (máy chạy lại ⇒ phân xử cũ bỏ)."""
+    """{khoá mục: phân xử} — chỉ mục còn hiệu lực với ĐÚNG lượt báo cáo hiện có.
+
+    02/12/2026 (phân xử A12 BTM/C1a): mã băm từng chỉ ghi ở CẤP TỆP và mỗi lần `ghi_phan_xu` đóng lại mã băm của MỌI
+    loại ⇒ ghi phân xử phản biện máy làm 21 phân xử A12 của lượt 01/12 «sống lại» cho lượt A12 chạy lại 02/12 (BTM 4,
+    C1a 17) dù chưa ai phân xử lại. Nay mỗi mục mang mã băm của báo cáo nó phân xử; mục cũ không có mã băm riêng thì
+    dùng mã băm cấp tệp (hành vi cũ) — và mọi mục ghi trước giờ chạy báo cáo đều hết hiệu lực."""
     d = _doc_json(tep_phan_xu(study, goc))
     if not isinstance(d, dict) or not isinstance(d.get("muc"), dict):
         return {}
     bcs = doc_bao_cao(study, goc) if bcs is None else bcs
-    sha = d.get("sha_bao_cao") or {}
-    con = {loai for loai, x in bcs.items() if not x.get("hong") and sha.get(loai) == x.get("sha_bao_cao")}
-    return {k: v for k, v in d["muc"].items() if isinstance(v, dict) and str(v.get("loai")) in con}
+    sha_tep = d.get("sha_bao_cao") or {}
+    ra: Dict[str, Any] = {}
+    for k, v in d["muc"].items():
+        if not isinstance(v, dict):
+            continue
+        x = bcs.get(str(v.get("loai")))
+        if not x or x.get("hong"):
+            continue
+        sha = v["sha_bao_cao"] if "sha_bao_cao" in v else sha_tep.get(str(v.get("loai")))
+        if sha == x.get("sha_bao_cao") and con_hieu_luc_voi_luot(v.get("luc"), x):
+            ra[k] = v
+    return ra
 
 
 def nhan_hop_nhat(study: str, bcs: Dict[str, Dict[str, Any]], goc: Path = REPO) -> Dict[str, Any]:
     """Nhãn dùng để đo: nhãn bác sĩ đi trước; mục chưa có thì lấy phân xử (nguồn «phan_xu»)."""
-    ra: Dict[str, Any] = {k: {**v, "nguon": "bac_si"} for k, v in doc_nhan(study, goc)["nhan"].items()}
+    loai_cua = {m["khoa"]: loai for loai, x in bcs.items() if not x.get("hong") for m in x["muc"]}
+    ra: Dict[str, Any] = {k: {**v, "nguon": "bac_si"} for k, v in doc_nhan(study, goc)["nhan"].items()
+                          if isinstance(v, dict) and (k not in loai_cua
+                                                      or con_hieu_luc_voi_luot(v.get("luc"), bcs[loai_cua[k]]))}
     for k, v in doc_phan_xu(study, bcs, goc).items():
         if k not in ra and v.get("ket_luan") in KET_LUAN_PHAN_XU:
             ra[k] = {"nhan": KET_LUAN_PHAN_XU[v["ket_luan"]], "nguon": "phan_xu", "hanh_dong": v.get("hanh_dong")}
@@ -513,6 +543,10 @@ def ghi_phan_xu(study: str, du_lieu: Any, ap_dung: bool, goc: Path = REPO) -> Di
     loai_cua = {m["khoa"]: loai for loai, x in bcs.items() if not x.get("hong") for m in x["muc"]}
     d = _doc_json(tep_phan_xu(study, goc))
     d = d if isinstance(d, dict) and isinstance(d.get("muc"), dict) else {"muc": {}}
+    sha_tep_cu = d.get("sha_bao_cao") or {}
+    for v in d["muc"].values():  # mục cũ chưa có mã băm riêng: chốt mã băm cấp tệp CŨ trước khi tệp được đóng lại
+        if isinstance(v, dict) and "sha_bao_cao" not in v:
+            v["sha_bao_cao"] = sha_tep_cu.get(str(v.get("loai")))
     luc = dt.datetime.now().isoformat(timespec="seconds")
     moi: Dict[str, Any] = {}
     for i, x in enumerate(du_lieu["muc"], 1):
@@ -536,8 +570,10 @@ def ghi_phan_xu(study: str, du_lieu: Any, ap_dung: bool, goc: Path = REPO) -> Di
             raise ValueError(f"mục {so} phân xử hai lần")
         khoa = ph["so_khoa"][so]
         moi[so] = khoa
-        d["muc"][khoa] = {"loai": loai_cua.get(khoa, ""), "ket_luan": kl, "hanh_dong": hd, "ly_do": ly_do[:600],
-                          "can_cu": can_cu[:600], "luc": luc, "phieu_so": int(so)}
+        loai = loai_cua.get(khoa, "")
+        d["muc"][khoa] = {"loai": loai, "ket_luan": kl, "hanh_dong": hd, "ly_do": ly_do[:600],
+                          "can_cu": can_cu[:600], "luc": luc, "phieu_so": int(so),
+                          "sha_bao_cao": (bcs.get(loai) or {}).get("sha_bao_cao")}
     d.update({"schema": "kiem_may/phan_xu/v1", "study": study, "nguoi_phan_xu": nguoi, "luc": luc,
               "sha_bao_cao": {loai: x.get("sha_bao_cao") for loai, x in bcs.items() if not x.get("hong")},
               "ghi_chu": "Phân xử của AGENT (đối chiếu toàn văn) — không phải nhãn bác sĩ."})
