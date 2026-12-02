@@ -269,7 +269,13 @@ CONG_CU_DO = (r"\bCVI\b|giá trị nội dung|phỏng vấn nhận thức|phân 
 # bệnh–chứng ghép là KHÔNG ghép ⇒ STROBE 6b/12d «không áp dụng» sai)
 GHEP_CAP = (r"ghép cặp|bắt cặp|ghép (theo|với)\b|\bmatching\b|\bmatched\b|\d+\s*chứng\s*(:\s*\d+\s*ca|"
             r"(cho )?mỗi ca)")
-CUM = r"chọn mẫu cụm|mẫu cụm|gom cụm|nhiều giai đoạn|phân tầng|tương quan nội cụm|\bICC\b|hiệu ứng thiết kế"
+# 02/12/2026: «ICC» chỉ là dấu hiệu chọn mẫu cụm khi CÙNG đoạn có «cụm»/hiệu ứng thiết kế. ICC còn là hệ số độ tin cậy
+# giữa người đo (đồng thuận hai người trích, test–retest) — bản cũ `\bICC\b` trần làm đề cương BTM (chọn mẫu ngẫu nhiên
+# đơn, «ICC hai chiều ngẫu nhiên, đồng thuận tuyệt đối, một người đo») bị coi là có chọn mẫu cụm ⇒ STROBE 12d «áp dụng»
+# sai; giả lập cắt ngang 02/12 đỏ 12d chỉ vì câu độ tin cậy giữa người trích có chữ ICC.
+_CUM_GAN = r"cụm|hiệu ứng thiết kế|design effect|cluster"
+CUM = (r"chọn mẫu cụm|mẫu cụm|gom cụm|nhiều giai đoạn|phân tầng|tương quan nội cụm|"
+       rf"\bICC\b(?=[^\n]{{0,200}}(?:{_CUM_GAN}))|(?:{_CUM_GAN})[^\n]{{0,200}}\bICC\b|hiệu ứng thiết kế")
 LIEN_KET = r"liên kết (dữ liệu|cơ sở dữ liệu)|ghép nối (dữ liệu|cơ sở)|\blinkage\b"
 TRUC_TUYEN = r"khảo sát trực tuyến|phiếu (điện tử|trực tuyến)|Google Forms|SurveyMonkey|biểu mẫu (điện tử|trực tuyến)"
 THEO_DOI_DOC = r"theo dõi dọc|nhiều lần (đo|khảo sát)|khảo sát lặp lại"
