@@ -857,15 +857,27 @@ def _o_tick(g0: dict, *khoa) -> str:
     return "☑" if all(_co_gia_tri(g0.get(k)) for k in khoa) else "☐"
 
 
+_NGAY_TRA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")  # ngày tra PubMed đã lưu: YYYY-MM-DD[THH:MM:SS]
+
+
 def generate_a1_artifact(topic: str, study_name: str, queries: dict,
                           results: dict, gaps: dict, run_date: str,
                           registry: Optional[dict] = None, meta: Optional[dict] = None,
-                          out_dir: Optional[Path] = None) -> str:
+                          out_dir: Optional[Path] = None, ngay_tra: Optional[str] = None) -> str:
     """Sinh artifact A1 hoàn chỉnh với kết quả PubMed thật.
+
+    `ngay_tra` (02/12/2026): ngày THẬT của lượt tra PubMed (`G0_pubmed_raw.json → search_provenance.ngay_tra`) khi DỰNG
+    LẠI văn bản từ dữ liệu đã lưu. PHẦN 3 và khoảng năm §3.5 ghi theo ngày tra, không theo ngày dựng lại — trước đây
+    bản dựng lại 02/12 ghi «từ PubMed — 2026-12-02» cho lượt tra ngày 25/10 (sai sự thật về độ mới của bằng chứng).
+    None hoặc sai dạng ⇒ dùng `run_date` (lượt chạy đầy đủ: tra ngay lúc đó).
 
     `out_dir` (10/10/2026): thư mục đề tài để đọc hai tệp do agent soạn — `G0_TONG_HOP_BANG_CHUNG_<mã>.json` (G0-T3) và
     `G0_KHOANG_TRONG_<mã>.json` (G0-T4) — xem `tools/g0_tong_hop.py`. None ⇒ in nhãn [CẦN …] chỉ đúng agent, đúng tệp."""
 
+    ngay_bc = ngay_tra if isinstance(ngay_tra, str) and _NGAY_TRA_RE.match(ngay_tra) else run_date
+    dung_lai = ngay_bc[:10] != run_date[:10]
+    dong_tao = (f"> Tạo tự động: {run_date} | Dựng lại văn bản từ lượt tra PubMed thật ngày {ngay_bc[:10]} "
+                "(không tra lại)" if dung_lai else f"> Tạo tự động: {run_date} | Truy vấn PubMed thật")
     sr_list = _format_article_list(results["sr_ma"])
     rct_list = _format_article_list(results["rct"])
     guide_list = _format_article_list(results["guideline"])
@@ -1051,7 +1063,7 @@ CÂU HỎI NGHIÊN CỨU (dự thảo — bác sĩ điều chỉnh):
 """
 
     artifact = f"""# A1 — CÂU HỎI NGHIÊN CỨU & PICO | {study_name}
-> Tạo tự động: {run_date} | Truy vấn PubMed thật
+{dong_tao}
 {_dong_pico_dau}> Thứ G0 làm được là dựng NỀN BẰNG CHỨNG (PHẦN 3) và chỉ ra khoảng trống (PHẦN 4) để bác sĩ
 > viết PICO có căn cứ. (Câu cũ ở dòng này ghi "xác nhận hoặc chỉnh PICO, không điền
 > lại từ đầu" — đã bỏ 2026-07-28 vì mô tả sai việc hệ thật sự làm.)
@@ -1069,7 +1081,7 @@ CÂU HỎI NGHIÊN CỨU (dự thảo — bác sĩ điều chỉnh):
 
 {phan_2}---
 
-## PHẦN 3 — BẰNG CHỨNG HIỆN CÓ ({_evidence_source_label()} — {run_date[:10]})
+## PHẦN 3 — BẰNG CHỨNG HIỆN CÓ ({_evidence_source_label()} — {ngay_bc[:10]})
 
 > **Lưu ý:** {_evidence_source_warning()}
 > Bác sĩ cần đọc toàn văn để kiểm chứng nội dung.
@@ -1102,7 +1114,7 @@ CÂU HỎI NGHIÊN CỨU (dự thảo — bác sĩ điều chỉnh):
 > này đã có nền quan sát hay chưa", KHÔNG dùng làm số nghiên cứu quan sát thuần, và CHƯA sàng
 > lọc mức liên quan (xem §3.0).
 
-### {_section_heading(f"3.5 SR/MA · RCT · guideline gần đây {int(run_date[:4]) - 5}-{run_date[:4]}", gaps['n_recent'], results['recent'], _real)}
+### {_section_heading(f"3.5 SR/MA · RCT · guideline gần đây {int(ngay_bc[:4]) - 5}-{ngay_bc[:4]}", gaps['n_recent'], results['recent'], _real)}
 {recent_list}
 > ⚠️ Nhánh này chạy với bộ lọc SR/MA·RCT·guideline, nên nó KHÔNG trả lời "có nghiên cứu
 > nào mới không" nói chung — nghiên cứu quan sát mới không xuất hiện ở đây.
@@ -1712,7 +1724,8 @@ def dung_lai_a1(study: str, out_dir: Path, chi_van_ban: bool = False) -> int:
     gaps = analyze_evidence_gaps(results, topic, registry=registry, meta=meta, base_query=base)
     run_date = datetime.now().strftime("%Y-%m-%d %H:%M")
     artifact_md = generate_a1_artifact(topic, study, {"base": base}, results, gaps, run_date,
-                                       registry=registry, meta=meta, out_dir=out_dir)
+                                       registry=registry, meta=meta, out_dir=out_dir,
+                                       ngay_tra=(raw.get("search_provenance") or {}).get("ngay_tra"))
     md_path = out_dir / f"G0_A1_PICO_FINER_{study}.md"
     if chi_van_ban:  # chỉ văn bản: guardrail TRƯỚC khi ghi — lỗi thì không đụng bản đang có
         guardrail = guardrail_check_g0(artifact_md, results)

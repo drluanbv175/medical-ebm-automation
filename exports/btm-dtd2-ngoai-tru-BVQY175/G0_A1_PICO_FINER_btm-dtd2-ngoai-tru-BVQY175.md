@@ -1,5 +1,5 @@
 # A1 — CÂU HỎI NGHIÊN CỨU & PICO | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-11-30 17:13 | Truy vấn PubMed thật
+> Tạo tự động: 2026-12-02 15:03 | Dựng lại văn bản từ lượt tra PubMed thật ngày 2026-10-25 (không tra lại)
 > PICO, giả thuyết và FINER ĐÃ được PI chốt — PHẦN 1/1b/2 hiển thị giá trị đã chốt (chỉ đọc); khung soạn lần đầu được ẩn.
 > Thứ G0 làm được là dựng NỀN BẰNG CHỨNG (PHẦN 3) và chỉ ra khoảng trống (PHẦN 4) để bác sĩ
 > viết PICO có căn cứ. (Câu cũ ở dòng này ghi "xác nhận hoặc chỉnh PICO, không điền
@@ -43,14 +43,14 @@
 - **F — Khả thi:** ĐẠT có điều kiện — điều kiện: chủ nhiệm tự trích dữ liệu bằng cách mở từng hồ sơ trên phần mềm eHospital (HIS của BVQY175) và lập được danh sách người bệnh có mã E11 khám ngoại trú năm 2026 làm khung chọn mẫu; hồ sơ eHospital có kết quả creatinin, UACR, mã ICD-10 và đơn thuốc của cửa sổ 01/01/2026–31/12/2026; cỡ mẫu ngẫu nhiên theo G3 để khối lượng trích thủ công nằm trong thời gian thu thập. Rủi ro đã biết: UACR làm ở cơ sở khác không có trong eHospital ⇒ ghi là hạn chế và phân tích độ nhạy.
 - **I — Có giá trị khoa học:** ĐẠT — trả lời trực tiếp mức bỏ sót xét nghiệm và điều trị bảo vệ thận tại Khoa Khám bệnh; y văn nước ngoài cho thấy chỉ 24,9% đến 43,3% được làm UACR (PMID 38922613, 33722396).
 - **N — Tính mới:** ĐẠT ở mức «mở rộng bối cảnh» — không mới trên thế giới; trong nước chủ yếu đo tỷ lệ BTM hoặc kê đơn ở người đã có BTM; trong phạm vi PubMed + Crossref đã tra (2026-10-25) chưa thấy bài đo cả chuỗi xét nghiệm → ghi nhận → điều trị ở ĐTĐ típ 2 ngoại trú bệnh viện quân đội.
-- **E — Đạo đức:** ĐẠT — hồi cứu hồ sơ, không can thiệp, rủi ro tối thiểu; khử định danh ngay khi trích xuất, chỉ dùng mã nghiên cứu ẩn danh, không lấy trường định danh nào; hình thức đồng thuận (miễn hay rút gọn) do Hội đồng Đạo đức BVQY175 quyết định.
+- **E — Đạo đức:** ĐẠT — hồi cứu hồ sơ, không can thiệp, rủi ro tối thiểu; khử định danh ngay khi trích xuất, chỉ dùng mã nghiên cứu ẩn danh, không lấy trường định danh nào; hình thức đồng thuận (miễn hay rút gọn) do Hội đồng Y đức Bệnh viện Quân y 175 quyết định.
 - **R — Liên quan thực hành:** ĐẠT — phục vụ cải tiến chất lượng chăm sóc bệnh mạn ngoại trú tại chính BVQY175; tạp chí đích là Tạp chí Y Dược Thực hành 175; là số liệu nền cho nghiên cứu can thiệp nhắc xét nghiệm tiếp nối.
 
 **Thông tin máy (từ PubMed thật):** mức bằng chứng YẾU — mới 1 RCT (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan); SR/MA 0 · RCT 1 · guideline 0 · quan sát 27; năm mới nhất 2026; sau sàng lọc (G0-T3): Sau sàng lọc 62 bản ghi PubMed: 13 bài liên quan trực tiếp trong nền G0, gần như toàn bộ là nghiên cứu quan sát (cắt ngang/cohort hồi cứu trên dữ liệu thường quy ở Âu–Mỹ–Úc, Kenya, Thái Lan; vd PMID 38922613, 33722396, 41741270) và 1 RCT can thiệp nhắc xét nghiệm (PMID 42031191); bổ sung 1 tổng quan hệ thống + phân tích gộp tỷ lệ xét nghiệm albumin niệu (PMID 41345917). Trong nước (Crossref): nhiều nghiên cứu cắt ngang về TỶ LỆ BTM ở ĐTĐ típ 2 ngoại trú và vài nghiên cứu mô tả kê đơn; một nghiên cứu nội trú đo tỷ lệ làm UACR (PMID 41916900). G0 không chấm GRADE cho tập này..
 
 ---
 
-## PHẦN 3 — BẰNG CHỨNG HIỆN CÓ (THẬT — từ PubMed — 2026-11-30)
+## PHẦN 3 — BẰNG CHỨNG HIỆN CÓ (THẬT — từ PubMed — 2026-10-25)
 
 > **Lưu ý:** Danh sách dưới đây là kết quả THẬT từ PubMed E-utilities — PMID được xác minh TỒN TẠI trên PubMed. Trạng thái rút bài KHÔNG được khẳng định ở đây: xem §3.0 (nếu agent đã kiểm) và guardrail R1C trong G0_checkpoint.json; không kiểm được là «chưa kiểm», không phải «chưa bị rút».
 > Bác sĩ cần đọc toàn văn để kiểm chứng nội dung.
