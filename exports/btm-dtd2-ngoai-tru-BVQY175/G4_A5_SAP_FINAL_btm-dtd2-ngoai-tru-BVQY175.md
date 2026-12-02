@@ -37,6 +37,7 @@
 | 1.0 (sửa nháp 8) | 2026-11-22 | Máy (chưa ký) | §2 Phụ 1 viết lại quy tắc xếp nhóm bệnh thận mạn theo quyết định của chủ nhiệm cho yêu cầu N2_01 (QUYET_DINH_CHU_NHIEM_N2_01_20261122.md): BTM xác nhận khi có 2 kết quả eGFR < 60 hoặc 2 kết quả UACR ≥ 30 mg/g cách nhau từ 90 ngày, cùng một dấu ấn — khớp biến phái sinh `phan_loai_btm`, `egfr_thap_xn`, `alb_xn` đã duyệt 15/11/2026. Không đổi kết cục, mô hình hay phân tích. |
 | 1.0 (sửa nháp 9) | 2026-11-22 | Máy (chưa ký) | Hoàn thiện theo mục tiêu và STROBE, RECORD trước khi ký: §4 ghi mẫu số của phân bố nhóm G, nhóm A, bảng chéo G × A và dòng «không đủ xét nghiệm để phân loại»; Phụ 2 báo riêng theo dấu ấn xác nhận; thêm chuỗi chăm sóc thận trên cùng người bệnh và tỷ lệ điều trị theo tình trạng ghi nhận mã (mô tả); §5 nêu lý do chọn tập biến (STROBE 16a); §6 sửa câu HbA1c cho khớp quy tắc mã thiếu của `hba1c_3muc`, ghi so khớp trung bình dự đoán cho mọi biến có thiếu, quy tắc kết quả xét nghiệm mang mã KDD và bước làm sạch dữ liệu (RECORD 12.2); §8 xếp các phân tích mô tả mới vào nhóm không kiểm định; §9 thêm ĐN10 (chỉ định ACEi/ARB không dựa vào mã tăng huyết áp) và ĐN11 (lượt khám cuối là lượt kê đơn điều trị ĐTĐ), có hai biến phái sinh mới `chi_dinh_raasi_alb`, `dn11_kham_cuoi_dtd`; §11 thêm Bảng 5b. Không đổi kết cục chính, mô hình chính, tập biến của MT3 hay cỡ mẫu. |
 | 1.0 (sửa nháp 10) | 2026-11-22 | Máy (chưa ký) | Đặc tả máy đọc G6 chạy được mọi phân tích, không còn mục làm tay: §1 ghi ba trường phần A cho hồ sơ bị loại vì chỉ có 1 lượt khám (`sl_tuoi`, `sl_gioi`, `sl_nhom_doi_tuong`); §4 KTC có hiệu chỉnh quần thể hữu hạn lấy N khung mẫu từ Sổ khung mẫu; §5 gọi tên biến gộp mức của quy tắc EPV; §5, §9 ĐN9 luôn chạy với tứ phân vị trên cùng tập ca đầy đủ; §9 ĐN7 gọi tên biến phái sinh. Không đổi kết cục chính, mô hình chính, tập biến MT3 hay cỡ mẫu. |
+| 1.0 (sửa nháp 11) | 2026-12-02 | Máy (chưa ký) | Đồng bộ với đề cương nộp Hội đồng và SOP-TR-01 sau lượt đọc từng câu (K21): §1 «không tính các hồ sơ tập trích» ghi đủ 10 hồ sơ và tối đa 20 khi trích thử vòng hai (SOP-TR-01; đề cương 2.6.1 bước 2); §11 Hình 1 đặt người chỉ có mã E14 ở ô bên trước khung mẫu E11 cho khớp §1 «không vào khung mẫu» và Hình 3.1 của đề cương. Không đổi kết cục, mô hình, biến, phân tích hay cỡ mẫu. |
 
 ---
 
@@ -44,7 +45,7 @@
 
 ### §1 QUẦN THỂ PHÂN TÍCH
 
-- **Quần thể chính:** mọi hồ sơ có `du_tieu_chuan` = 1, chọn theo thứ tự ngẫu nhiên từ khung mẫu eHospital (SOP-TR-01). Không tính 10 hồ sơ tập trích.  
+- **Quần thể chính:** mọi hồ sơ có `du_tieu_chuan` = 1, chọn theo thứ tự ngẫu nhiên từ khung mẫu eHospital (SOP-TR-01). Không tính các hồ sơ tập trích (10 hồ sơ; tối đa 20 nếu phải trích thử vòng hai theo SOP-TR-01).  
 - **Cỡ mẫu cuối:** N = 385 (độ tin cậy 95%, sai số tuyệt đối d = ±0.05)  
 - **Tiêu chí nhận:** từ 18 tuổi tại lượt khám đầu tiên năm 2026; có mã ICD-10 E11 (chẩn đoán chính hoặc kèm theo) ở ít nhất một lượt khám ngoại trú tại Khoa Khám bệnh BVQY175 từ 01/01/2026 đến 31/12/2026; có từ 2 lượt khám ngoại trú tại Khoa Khám bệnh trong cùng cửa sổ.  
 - **Tiêu chí loại:** đang lọc máu hoặc đã ghép thận (Z49, Z99.2, Z94.0, T86.1 hoặc chỉ định lọc máu); có thai trong cửa sổ (chương O, Z33); có mã E10, E12 hoặc E13 ở bất kỳ lượt khám nào; trùng người đã có trong mẫu. Người chỉ có mã E14 không vào khung mẫu, chỉ được đếm trong sơ đồ chọn.  
@@ -146,7 +147,7 @@ Mỗi phân tích độ nhạy được định trước; không thay kết qu�
 
 ### §11 DUMMY TABLES (Khung bảng kết quả)
 
-**Hình 1, Sơ đồ chọn (STROBE, RECORD):** khung mẫu → chỉ E14 (đếm riêng) → hồ sơ đã mở → loại theo lý do → hồ sơ tập → N phân tích.
+**Hình 1, Sơ đồ chọn (STROBE, RECORD):** người có mã E11 hoặc chỉ có mã E14 → [ô bên: người chỉ có mã E14, đếm riêng, không vào khung mẫu] → khung mẫu (E11) → hồ sơ đã mở → loại theo lý do → hồ sơ tập → N phân tích.
 
 **Bảng 1, Đặc điểm mẫu nghiên cứu (mô tả toàn mẫu):**
 | Biến | Toàn mẫu (N = 385): n (%) hoặc trung bình ± SD / trung vị [IQR] | Số thiếu (%) |

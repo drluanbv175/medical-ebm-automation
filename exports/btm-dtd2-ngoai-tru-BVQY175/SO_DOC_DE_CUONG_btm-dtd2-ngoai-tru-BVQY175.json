@@ -947,11 +947,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:danh-muc-cac-chu-viet-tat:1:43": {
-   "bam": "704a920a0cdd68f2",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "ee858cb5c87aef6d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A (02/12, tên «Hội đồng Y đức Bệnh viện Quân y 175»): định nghĩa T0 khớp 2.2 (điều kiện cần, không phải đủ — «mốc sớm nhất») và 2.6.2 bước 4–7",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "hang_bang"
   },
   "hang_bang:danh-muc-cac-chu-viet-tat:1:44": {
@@ -2163,11 +2163,11 @@
    "loai": "cau"
   },
   "cau:2.2:5": {
-   "bam": "2ce7d0d1cc70be8f",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "f2ff00c117824ac5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: điều kiện truy cập 4 vế khớp 2.6.2 bước 4–7; «(sớm nhất tháng 02/2027)» là văn bản PI đã chốt (gate_params.G1.study_period) và khớp lịch xét duyệt 14/12/2026–15/02/2027 + trích thử 16–19/02/2027; cửa sổ khép 31/12/2026 ở bước 6",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "tieu_de:2.3:1": {
@@ -2331,19 +2331,19 @@
    "loai": "cau"
   },
   "cau:2.5.2:2": {
-   "bam": "04d774d1dc8fc41b",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "32eae8b2535e2a93",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: tham chiếu «mục 2.6.2, bước 7» đúng (bước 7 = «Sau T0: lập khung mẫu»); khớp 2.6.2 bước 4 (trước T0 không lập danh sách, không mở hồ sơ)",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.5.2:3": {
-   "bam": "8cfe5f35b315333b",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "384ce1408cf1f080",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: phương án dự phòng khung mẫu (CNTT xuất danh sách; không lập được thì dừng và nộp sửa đổi) khớp 2.6.2 bước 7 «không lập được thì xử lý theo mục 2.5.2»",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.5.2:4": {
@@ -2443,11 +2443,11 @@
    "loai": "cau"
   },
   "cau:2.6.1:10": {
-   "bam": "04d1b3171b2a3514",
+   "bam": "fd483aae34f391d3",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 327–388 (2.6.1–2.6.4): kiểm định phiếu ba bước (I-CVI theo Polit [51][52]; trích thử; độ tin cậy giữa hai người trích 10% = 39 hồ sơ, kappa và ICC theo [23][26][30][41][43], phương pháp trích hồ sơ theo [33]); quy trình 2.6.2 nhất quán mốc T0 và 2.2; biến 2.6.3 khớp Phụ lục C/D; bảng sai số 2.6.4 có biện pháp cho từng nguồn sai lệch",
+   "can_cu": "Đọc lại sau A: trích thử sau khi Hội đồng Y đức duyệt — khớp 2.6.2 bước 7 (sau T0, 16–19/02/2027); 10 hồ sơ tập + tối đa 10 vòng hai khớp 2.6.5 và bảng kinh phí dòng 3",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.6.1:11": {
@@ -2467,11 +2467,11 @@
    "loai": "cau"
   },
   "cau:2.6.1:13": {
-   "bam": "51a9c695b32a20b6",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "e381843d3fb3fa64",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: sửa đổi biến số trình Hội đồng Y đức chấp thuận trước khi áp dụng — khớp 2.6.5 «Phạm vi phân tích» và 2.7",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.6.1:14": {
@@ -2563,19 +2563,19 @@
    "loai": "cau"
   },
   "cau:2.6.2:4": {
-   "bam": "40ae6fe1a7a9b3ae",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "9b6887d8e3d3e20f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: nộp 14/12/2026 sau mốc sẵn sàng 11/12/2026 (bước 2–3); xét duyệt 14/12/2026–15/02/2027 khớp 2.2 và Phụ lục G",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.6.2:5": {
-   "bam": "4bbcae3f2c3a367a",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "9d3b0deef044ec67",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: định nghĩa T0 khớp bảng chữ viết tắt và 2.2",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.6.2:6": {
@@ -3627,11 +3627,11 @@
    "loai": "cau"
   },
   "cau:2.6.5:88": {
-   "bam": "bddfe74beb5f45e3",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "06f24b6ca0b8fe31",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: phạm vi sử dụng dữ liệu và yêu cầu chấp thuận sửa đổi khớp 2.6.1 bước 2 và 2.7",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "tieu_de:2.7:1": {
@@ -3643,19 +3643,19 @@
    "loai": "tieu_de"
   },
   "cau:2.7:1": {
-   "bam": "48a96711978b4658",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "067bac5204c08ba4",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: Helsinki + quy định Việt Nam; chỉ triển khai sau chấp thuận — khớp 2.6.2 bước 4 và 7",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.7:2": {
-   "bam": "782470679e3836b2",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "6698a275c17a714f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: nguy cơ tối thiểu khớp Phụ lục B điều kiện (3); để Hội đồng quyết mức cuối cùng",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.7:3": {
@@ -3667,11 +3667,11 @@
    "loai": "cau"
   },
   "cau:2.7:4": {
-   "bam": "ece583af03a8aebf",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "b302305e7c1cc79f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: miễn đồng thuận theo Thông tư 43/2024/TT-BYT Điều 7 khoản 1 điểm b — khớp căn cứ Phụ lục B; trỏ đúng Phụ lục B",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.7:5": {
@@ -3771,11 +3771,11 @@
    "loai": "cau"
   },
   "cau:2.7:17": {
-   "bam": "28d5b786c9cb13bd",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "b4a4cb34f4ada6f8",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: khai xung đột lợi ích tài chính/phi tài chính và báo cáo kết thúc — khớp bảng 3.7 dòng chủ nhiệm kiêm bác sĩ khoa",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:2.7:18": {
@@ -5995,11 +5995,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:9": {
-   "bam": "f668cb054a5a37df",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "9248219e2f4c9130",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: biện pháp giảm sai lệch (trích thử, người thứ hai 10%, tách vai quản lý dữ liệu/thống kê, khai COI với Hội đồng Y đức) khớp 2.6.1, 2.6.4, 2.7",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "hang_bang"
   },
   "hang_bang:3.7:1:10": {
@@ -6899,11 +6899,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-b-don-de-nghi-mien-dong-thuan-th:13": {
-   "bam": "72e0e87f1444a949",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "235705b3b7bce7e3",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: lời đề nghị gửi đúng Hội đồng Y đức; khớp 2.7 quy trình đồng thuận",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "cau:phu-luc-b-don-de-nghi-mien-dong-thuan-th:14": {
@@ -7723,11 +7723,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-d-bang-bien-so-va-ma-hoa:1:4": {
-   "bam": "35659ef0e8241fed",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B15: khoảng hợp lệ ngay_trich 01/11/2026–31/12/2027 cho phép ngày trước T0 (sớm nhất 14/12/2026) trong khi đề cương cấm truy cập trước T0 — bảng G3 người soạn (có băm), PI duyệt",
+   "bam": "74bfbd4e3fff7ce5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau B (02/12): ngay_trich 14/12/2026–31/12/2027 «không sớm hơn T0» — cận dưới = ngày nộp hồ sơ (T0 không thể sớm hơn); khớp _bo-bien-rieng.csv min 2026-12-14 và G3_BO_BIEN_SO",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-d-bang-bien-so-va-ma-hoa:1:5": {
@@ -8691,11 +8691,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:du-tru-kinh-phi:1:6": {
-   "bam": "f530c505839e23a9",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "d0787a815be599db",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: dòng kinh phí hồ sơ Hội đồng Khoa học, Hội đồng Y đức và công bố — tự túc, khớp nguồn kinh phí",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "hang_bang"
   },
   "tieu_de:ke-hoach-quan-ly-du-lieu:1": {
@@ -8747,11 +8747,11 @@
    "loai": "cau"
   },
   "cau:ke-hoach-quan-ly-du-lieu:6": {
-   "bam": "f3ee97a72368ab82",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "cfc8b0a9fcfe6e13",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: chia sẻ dữ liệu chỉ khi Hội đồng Y đức cho phép, sau khử định danh thêm (ngày tương đối, gộp nhóm tuổi < 5) — khớp cam kết Phụ lục B",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "cau"
   },
   "tieu_de:dang-ky-nghien-cuu-va-pho-bien-ket-qua:1": {
@@ -8835,11 +8835,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-g-thong-tin-chung-ve-de-tai:1:5": {
-   "bam": "1042503015beeb46",
-   "ket_qua": "sua",
-   "can_cu": "Chờ quyết định bác sĩ B6: tên hội đồng — trường PI irb_name «Hội đồng Y đức Bệnh viện Quân y 175» (C1a dùng) khác ~15 chỗ «Hội đồng Đạo đức (BVQY175)» sinh từ trường PI G1; máy không tự chọn tên chính thức",
+   "bam": "77f89ea48dd08d5e",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: thời gian (cửa sổ 2026; thực hiện 11/2026–09/2027; trích 16/02–02/04/2027 sau phê duyệt) khớp 2.2 và 2.6.2 bước 7–8",
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T07:30:06",
+   "thoi_diem": "2026-12-02T12:21:18",
    "loai": "hang_bang"
   },
   "hang_bang:phu-luc-g-thong-tin-chung-ve-de-tai:1:6": {
@@ -18850,6 +18850,177 @@
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-02T07:45:13",
    "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:danh-muc-cac-chu-viet-tat:1:43",
+   "bam": "ee858cb5c87aef6d",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A (02/12, tên «Hội đồng Y đức Bệnh viện Quân y 175»): định nghĩa T0 khớp 2.2 (điều kiện cần, không phải đủ — «mốc sớm nhất») và 2.6.2 bước 4–7",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.2:5",
+   "bam": "f2ff00c117824ac5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: điều kiện truy cập 4 vế khớp 2.6.2 bước 4–7; «(sớm nhất tháng 02/2027)» là văn bản PI đã chốt (gate_params.G1.study_period) và khớp lịch xét duyệt 14/12/2026–15/02/2027 + trích thử 16–19/02/2027; cửa sổ khép 31/12/2026 ở bước 6",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.2:2",
+   "bam": "32eae8b2535e2a93",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: tham chiếu «mục 2.6.2, bước 7» đúng (bước 7 = «Sau T0: lập khung mẫu»); khớp 2.6.2 bước 4 (trước T0 không lập danh sách, không mở hồ sơ)",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.2:3",
+   "bam": "384ce1408cf1f080",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: phương án dự phòng khung mẫu (CNTT xuất danh sách; không lập được thì dừng và nộp sửa đổi) khớp 2.6.2 bước 7 «không lập được thì xử lý theo mục 2.5.2»",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:10",
+   "bam": "fd483aae34f391d3",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: trích thử sau khi Hội đồng Y đức duyệt — khớp 2.6.2 bước 7 (sau T0, 16–19/02/2027); 10 hồ sơ tập + tối đa 10 vòng hai khớp 2.6.5 và bảng kinh phí dòng 3",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1:13",
+   "bam": "e381843d3fb3fa64",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: sửa đổi biến số trình Hội đồng Y đức chấp thuận trước khi áp dụng — khớp 2.6.5 «Phạm vi phân tích» và 2.7",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.2:4",
+   "bam": "9b6887d8e3d3e20f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: nộp 14/12/2026 sau mốc sẵn sàng 11/12/2026 (bước 2–3); xét duyệt 14/12/2026–15/02/2027 khớp 2.2 và Phụ lục G",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.2:5",
+   "bam": "9d3b0deef044ec67",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: định nghĩa T0 khớp bảng chữ viết tắt và 2.2",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.5:88",
+   "bam": "06f24b6ca0b8fe31",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: phạm vi sử dụng dữ liệu và yêu cầu chấp thuận sửa đổi khớp 2.6.1 bước 2 và 2.7",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:1",
+   "bam": "067bac5204c08ba4",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: Helsinki + quy định Việt Nam; chỉ triển khai sau chấp thuận — khớp 2.6.2 bước 4 và 7",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:2",
+   "bam": "6698a275c17a714f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: nguy cơ tối thiểu khớp Phụ lục B điều kiện (3); để Hội đồng quyết mức cuối cùng",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:4",
+   "bam": "b302305e7c1cc79f",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: miễn đồng thuận theo Thông tư 43/2024/TT-BYT Điều 7 khoản 1 điểm b — khớp căn cứ Phụ lục B; trỏ đúng Phụ lục B",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.7:17",
+   "bam": "b4a4cb34f4ada6f8",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: khai xung đột lợi ích tài chính/phi tài chính và báo cáo kết thúc — khớp bảng 3.7 dòng chủ nhiệm kiêm bác sĩ khoa",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:3.7:1:9",
+   "bam": "9248219e2f4c9130",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: biện pháp giảm sai lệch (trích thử, người thứ hai 10%, tách vai quản lý dữ liệu/thống kê, khai COI với Hội đồng Y đức) khớp 2.6.1, 2.6.4, 2.7",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:phu-luc-b-don-de-nghi-mien-dong-thuan-th:13",
+   "bam": "235705b3b7bce7e3",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: lời đề nghị gửi đúng Hội đồng Y đức; khớp 2.7 quy trình đồng thuận",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:phu-luc-d-bang-bien-so-va-ma-hoa:1:4",
+   "bam": "74bfbd4e3fff7ce5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau B (02/12): ngay_trich 14/12/2026–31/12/2027 «không sớm hơn T0» — cận dưới = ngày nộp hồ sơ (T0 không thể sớm hơn); khớp _bo-bien-rieng.csv min 2026-12-14 và G3_BO_BIEN_SO",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "hang_bang:du-tru-kinh-phi:1:6",
+   "bam": "d0787a815be599db",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: dòng kinh phí hồ sơ Hội đồng Khoa học, Hội đồng Y đức và công bố — tự túc, khớp nguồn kinh phí",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:ke-hoach-quan-ly-du-lieu:6",
+   "bam": "cfc8b0a9fcfe6e13",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: chia sẻ dữ liệu chỉ khi Hội đồng Y đức cho phép, sau khử định danh thêm (ngày tương đối, gộp nhóm tuổi < 5) — khớp cam kết Phụ lục B",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:phu-luc-g-thong-tin-chung-ve-de-tai:1:5",
+   "bam": "77f89ea48dd08d5e",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại sau A: thời gian (cửa sổ 2026; thực hiện 11/2026–09/2027; trích 16/02–02/04/2027 sau phê duyệt) khớp 2.2 và 2.6.2 bước 7–8",
+   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
+   "thoi_diem": "2026-12-02T12:21:18",
+   "loai": "hang_bang"
   }
  ]
 }

@@ -31,7 +31,7 @@
 | `record_id` | Mã nghiên cứu — *Dạng BTM-001, BTM-002… cấp theo thứ tự mở hồ sơ. KHÔNG dùng mã người bệnh của eHospital* | chữ |  | Sàng lọc, chọn mẫu, chất lượng | Nhận dạng bản ghi | — | có | — | Khoá bản ghi; nối với sổ chọn mẫu qua số thứ tự ngẫu nhiên |
 | `thu_tu_ngau_nhien` | Số thứ tự của hồ sơ trong danh sách đã xếp ngẫu nhiên — *Số dòng trong danh sách khung mẫu sau khi xếp ngẫu nhiên (đã ghi hạt giống)* | số nguyên | 1 – 100000 | Sàng lọc, chọn mẫu, chất lượng | Chọn mẫu | — | có | — | Chứng minh mở hồ sơ đúng thứ tự ngẫu nhiên (CTQ 2) |
 | `nguoi_trich` | Người trích — *Bản trích lại 10% nhập vào một dự án REDCap riêng dùng chung từ điển này, giữ nguyên mã nghiên cứu* | chọn một | 1, Chủ nhiệm; 2, Người trích lại (kiểm chứng 10%) | Sàng lọc, chọn mẫu, chất lượng | Kiểm soát chất lượng | — | có | — | Đo đồng thuận giữa hai người trích (CTQ 3, R9) |
-| `ngay_trich` | Ngày trích hồ sơ | ngày | 2026-11-01 – 2027-12-31 | Sàng lọc, chọn mẫu, chất lượng | Kiểm soát chất lượng | — | có | — | Truy vết tiến độ trích |
+| `ngay_trich` | Ngày trích hồ sơ | ngày | 2026-12-14 – 2027-12-31 (không sớm hơn T0) | Sàng lọc, chọn mẫu, chất lượng | Kiểm soát chất lượng | — | có | — | Truy vết tiến độ trích |
 | `thoi_gian_trich_phut` | Thời gian trích hồ sơ này (phút) — *Bắt buộc ghi ở 10 hồ sơ đầu để ước tổng thời gian trích (sổ rủi ro R8)* | số nguyên | 1 – 240 | Sàng lọc, chọn mẫu, chất lượng | Kiểm soát chất lượng | — | không | — | Biện pháp giảm thiểu rủi ro R8 |
 | `ho_so_mo_duoc` | Mở được hồ sơ trên eHospital | chọn một | 1, Có; 0, Không | Sàng lọc, chọn mẫu, chất lượng | Chọn mẫu | — | có | — | Sơ đồ chọn STROBE/RECORD: lý do «không mở được hồ sơ» |
 | `tc_tuoi18` | Từ 18 tuổi trở lên tại lượt khám đầu tiên trong năm 2026 | chọn một | 1, Có; 0, Không | Sàng lọc, chọn mẫu, chất lượng | Chọn mẫu | — | có | [ho_so_mo_duoc] = '1' | Tiêu chuẩn chọn 1 — G1 đã chốt |
@@ -226,9 +226,9 @@ Bảng sai lệch G1 yêu cầu bảng này do hai người duyệt trước khi
 | Loại trừ | Có thai | Chương O (O00–O99), Z33 | ICD-10 (WHO); G1 |
 | Tăng huyết áp | Bệnh tăng huyết áp | I10–I15 | ICD-10 (WHO) |
 | Tim mạch do xơ vữa | Bệnh tim thiếu máu cục bộ; nhồi máu não, đột quỵ, hẹp tắc động mạch não/trước não; cơn thiếu máu não thoáng qua; xơ vữa động mạch; bệnh mạch máu ngoại biên; tình trạng sau bắc cầu hoặc can thiệp mạch vành | I20–I25, I63–I66, G45, I70, I73.9, Z95.1, Z95.5 | ICD-10 (WHO) |
-| Suy tim | Suy tim; bệnh tim do tăng huyết áp có suy tim | I50, I11.0, I13.0, I13.2 | ICD-10 (WHO) |
+| Suy tim | Suy tim; bệnh tim do tăng huyết áp có suy tim; bệnh tim và thận do tăng huyết áp có suy tim | I50, I11.0, I13.0, I13.2 | ICD-10 (WHO) |
 | BTM đã ghi nhận (Phụ 2) | Bệnh thận mạn; ĐTĐ típ 2 có biến chứng thận; bệnh cầu thận trong ĐTĐ | N18, E11.2, N08.3 | ICD-10 (WHO) |
-| BTM — danh mục mở rộng (độ nhạy) | Suy thận không xác định; bệnh thận do tăng huyết áp; protein niệu | N19, I12, I13, R80 | ICD-10 (WHO) |
+| BTM — danh mục mở rộng (độ nhạy) | Suy thận không xác định; bệnh thận do tăng huyết áp; bệnh tim và thận do tăng huyết áp; protein niệu đơn độc | N19, I12, I13, R80 | ICD-10 (WHO) |
 | Thuốc | Metformin | A10BA02 | ATC (WHO) |
 | Thuốc | Sulfonylurea | A10BB | ATC (WHO) |
 | Thuốc | Ức chế DPP-4 | A10BH | ATC (WHO) |
@@ -237,10 +237,11 @@ Bảng sai lệch G1 yêu cầu bảng này do hai người duyệt trước khi
 | Thuốc | Thiazolidinedion | A10BG | ATC (WHO) |
 | Thuốc | Ức chế alpha-glucosidase | A10BF | ATC (WHO) |
 | Thuốc | Insulin | A10A | ATC (WHO) |
+| Thuốc | Phối hợp thuốc hạ glucose uống (đánh dấu mọi nhóm thành phần) | A10BD | ATC (WHO) |
 | Thuốc | ACEi đơn chất / phối hợp | C09A / C09B | ATC (WHO) |
 | Thuốc | ARB đơn chất / phối hợp | C09C / C09D | ATC (WHO) |
 
-Mã ICD-10 theo bảng WHO mà eHospital đang dùng. Mã LOINC ghi ở bảng biến chỉ để tham khảo, cần đối chiếu trên loinc.org trước khi dùng.
+Mã ICD-10 theo bảng WHO mà eHospital đang dùng; viên phối hợp (A10BD, C09B, C09D) được tính cho mọi nhóm thành phần. Mã LOINC ghi ở bảng biến chỉ để tham khảo, cần đối chiếu trên loinc.org trước khi dùng.
 
 ## 9. Mã thiếu
 
