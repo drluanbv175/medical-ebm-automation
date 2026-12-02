@@ -6,7 +6,7 @@
 ## Chiến lược tìm kiếm
 - Nguồn tối thiểu: PubMed + ít nhất một nguồn phù hợp khác.
 - Truy vấn G0: `("Diabetes Mellitus, Type 2"[Mesh] OR "type 2 diabetes"[tiab]) AND ("Renal Insufficiency, Chronic"[Mesh] OR "Diabetic Nephropathies"[Mesh] OR "chronic kidney disease"[tiab] OR albuminuria[tiab]) AND ("Guideline Adherence"[Mesh] OR "Practice Patterns, Physicians'"[Mesh] OR "care gap"[tiab] OR "albuminuria testing"[tiab] OR "albuminuria screening"[tiab] OR undiagnosed[tiab] OR underdiagnos*[tiab] OR underuse[tiab] OR underutili*[tiab]) AND (outpatient*[tiab] OR "Ambulatory Care"[Mesh] OR "Primary Health Care"[Mesh] OR "primary care"[tiab]) AND 2019:2026[dp]`
-- Ngày tìm cuối (PubMed, truy vấn G0): 2026-10-25 · lượt tìm bổ sung: theo tệp PRISMA-S ở dòng dưới · ngày sinh sổ: 2026-11-30
+- Ngày tìm cuối (PubMed, truy vấn G0): 2026-10-25 · lượt tìm bổ sung: theo tệp PRISMA-S ở dòng dưới · ngày sinh sổ: 2026-12-02
 - Nguồn của các dòng trong sổ (khoá `cach_tim` của sàng lọc G0): PubMed — truy vấn G0 (18); PubMed — lượt bổ sung (12); Crossref (12)
 - Giới hạn truy xuất/recall: [CẦN XÁC NHẬN]
 - Kiểm rút bài (G0, khoá `rut_bai` của `G0_TONG_HOP_BANG_CHUNG_btm-dtd2-ngoai-tru-BVQY175.json`): 2026-10-25 — 56 PMID đã kiểm (30 PMID nền G0, 15 PMID nguồn bổ sung từ nhánh không lọc, 8 PMID tra bổ sung, 3 guideline): không phát hiện rút bài hay expression of concern. 14 nguồn trong nước chỉ có DOI (không có PMID): CHƯA kiểm rút bài. 17 PMID lạc đề của nhánh không lọc không đưa vào kết luận nên không kiểm.
