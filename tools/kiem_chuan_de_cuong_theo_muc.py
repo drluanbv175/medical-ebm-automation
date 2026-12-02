@@ -46,6 +46,7 @@ Mã thoát: 0 không thiếu mục bắt buộc/kế hoạch · 1 có mục thi�
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import sys
@@ -909,9 +910,11 @@ def _bo_chuong_mo_dau(md: str, cac_phan: Sequence[Phan]) -> str:
 def co_dieu_kien(mau: str, md: str) -> bool:
     """Điều kiện có mặt THẬT ở đề cương: bỏ lần khớp nằm trong câu phủ định («Không có phân tích phân nhóm…»,
     «… bộ câu hỏi … — không áp dụng»). Câu phủ định từng làm bộ kiểm đòi mục không áp dụng (21/11/2026).
-    Biểu thức «§<tên>» ⇒ hàm điều kiện đã đăng ký (`DIEU_KIEN_HAM`)."""
+    Biểu thức «§<tên>» ⇒ hàm điều kiện đã đăng ký (`DIEU_KIEN_HAM`). So khớp trên văn bản đã phẳng hoá ngắt dòng mềm
+    (`phang_hoa_ngat_dong`, 02/12/2026): «câu» là dòng LOGIC của đoạn, không phải dòng vật lý."""
     if mau.startswith("§"):
         return bool(_ham_dieu_kien(mau[1:])(md))
+    md = phang_hoa_ngat_dong(md)
     for m in re.finditer(mau, md, _C):
         dau = md.rfind("\n", 0, m.start()) + 1
         cuoi = md.find("\n", m.end())
@@ -992,6 +995,43 @@ def _don_vi(p: Phan, de_muc: bool = False) -> List[Tuple[int, str]]:
     return ra
 
 
+#: dòng MỞ khối Markdown mới — dòng sau như vậy không bao giờ là phần nối của đoạn trước: dòng trống, mục danh sách,
+#: trích dẫn, bảng, đề mục, rào mã, đường kẻ ngang
+_MO_KHOI_RE = re.compile(r"\s*(?:$|[-*+]\s|\d{1,3}[.)]\s|>|\||#{1,6}\s|```|~~~|(?:-{3,}|={3,}|\*{3,}|_{3,})\s*$)")
+#: dòng là trọn một khối (dòng sau không nối vào được): bảng, đề mục, rào mã, đường kẻ ngang
+_KHOI_MOT_DONG_RE = re.compile(r"\s*(?:\||#{1,6}\s|```|~~~|(?:-{3,}|={3,}|\*{3,}|_{3,})\s*$)")
+#: dòng kết thúc TRỌN câu/vế (dấu kết câu, có thể kèm ngoặc/nháy/nhấn mạnh/trích dẫn đóng) — quy ước «mỗi đoạn một
+#: dòng» của bộ sinh: xuống dòng sau dòng như vậy là RANH GIỚI đơn vị (cụm «[^\n]{0,N}» của điều kiện CUM… chủ ý
+#: không vượt), không phải ngắt dòng cứng giữa câu
+_HET_CAU_CUOI_DONG_RE = re.compile(r"[.!?:;…][\s\"”»)\]*_]*$")
+
+
+@functools.lru_cache(maxsize=512)
+def phang_hoa_ngat_dong(van: str) -> str:
+    """(02/12/2026) Thay mỗi ngắt dòng MỀM bằng MỘT dấu cách — cùng độ dài, nên vị trí lần khớp và số dòng giữ nguyên.
+
+    Ngắt mềm là ngắt Markdown hiển thị thành dấu cách: dòng sau là phần nối của cùng đoạn (người soạn tay hay trình
+    soạn thảo ngắt dòng cứng ở ~72–120 ký tự). Trước bản vá K17 so khớp trên TỪNG DÒNG VẬT LÝ: mẫu chứa dấu cách
+    («phân tích độ nhạy») hay khoảng «.{0,N}» không vượt được ngắt dòng ⇒ cùng nội dung nhưng ngắt dòng khác thì báo
+    thiếu GIẢ (ba văn bản mẫu ngắt ở 72 ký tự: 2–3 mục thiếu giả mỗi văn bản; đề cương nộp C1a: 1 mục), còn điều kiện
+    áp dụng của mục có thể không khớp ⇒ mục bị coi «không áp dụng».
+
+    Không nới tiêu chí: ranh giới khối GIỮ NGUYÊN — dòng trống, mục danh sách, trích dẫn, bảng, đề mục, rào mã, đường
+    kẻ ngang, ngắt cứng Markdown (hai dấu cách hoặc «\\» cuối dòng), dòng tên mục nhấn mạnh, dòng mở bằng nhãn
+    («*Phân bố…:* …») và dòng kết thúc TRỌN câu (`_HET_CAU_CUOI_DONG_RE` — quy ước mỗi đoạn một dòng của bộ sinh,
+    các dòng liền nhau không dòng trống vẫn là đơn vị riêng; test CUM/ICC 02/12/2026) vẫn tách như trước. Chỉ nối dòng
+    dừng GIỮA câu. Văn bản mỗi đoạn một dòng (đầu ra của bộ sinh) không đổi."""
+    dong = van.split("\n")
+    ra = [dong[0]]
+    for truoc, sau in zip(dong, dong[1:]):
+        t = truoc.split("\t⟦")[0]
+        mem = (bool(t.strip()) and not _KHOI_MOT_DONG_RE.match(t) and not t.endswith(("  ", "\\"))
+               and not _HET_CAU_CUOI_DONG_RE.search(t)
+               and not _MO_KHOI_RE.match(sau) and not la_tieu_de_nhan_manh(t) and not _la_dong_nhan_nhan_manh(sau))
+        ra.append((" " if mem else "\n") + sau)
+    return "".join(ra)
+
+
 #: Ô trống để chủ nhiệm điền tay («………», «……………», «.....»). Dòng còn ô trống KHÔNG làm bằng chứng cho yếu tố nào
 #: (21/11/2026): nhãn có mặt ≠ nội dung có mặt — «Lý do chọn nhóm bệnh và nhóm chứng: ………» từng đủ để «lý do» được
 #: tính là đạt; hàng bảng sai lệch có ô «Chiều ảnh hưởng» bỏ trống vẫn mượn chữ «chiều» của hàng tiêu đề cột.
@@ -1011,7 +1051,13 @@ KHONG_THONG_TIN_RE = re.compile(
     r"(khác|riêng|sau)\b"
     # «báo cáo riêng» một mình KHÔNG tính — «kết quả không xác định được báo cáo riêng» (dòng riêng của bảng, STARD) là
     # thông tin; chỉ nhận trì hoãn rõ: «báo cáo sau», «ở bài/báo cáo/ấn phẩm khác|riêng|sau», «để sau»
-    r"|\b(báo cáo|trình bày|bổ sung|công bố|cập nhật) sau\b(?!\s+(khi|đó|này|cùng|ngày|tháng|năm))|\bđể sau\b"
+    # (02/12/2026) «… sau» là trì hoãn CHỈ khi «sau» là trạng từ «về sau»: đứng cuối mệnh đề, hoặc trước hư từ dẫn vế
+    # khác («báo cáo sau.», «công bố sau, khi…», «trình bày sau ở bài riêng», «để sau do…»). «sau» dẫn một danh ngữ là
+    # giới từ thời điểm/thứ tự — thông tin có thật: «nghiên cứu gốc bổ sung công bố sau tổng quan mới nhất» (PRIOR 5a),
+    # «báo cáo sau mỗi 6 tháng», «trình bày sau đây», «công bố sau 12 tháng», «lưu để sau này định lượng»; trước vá
+    # các câu đó bị coi «không cung cấp thông tin» và mất bằng chứng (đã phải viết lại câu mẫu để né, 02/12/2026)
+    r"|\b(?:báo cáo|trình bày|bổ sung|công bố|cập nhật|để) sau"
+    r"(?=\s*(?:$|[.,;:!?…|)\]»\"])|\s+(?:ở|trong|tại|và|hoặc|nếu|cho|vì|do|bởi)\b)"
     r"|\bkhông (được )?(đánh giá|phân tích|đo lường|thu thập)\b"
     r"|\bnot (yet )?(analy[sz]ed|assessed|reported|available)\b|\bwill be reported (later|separately|elsewhere)\b"
     r"|\bno information\b", re.IGNORECASE)
@@ -1166,13 +1212,19 @@ def _tim(mau: str, don_vi: Sequence[Tuple[int, str]], nhan: bool = False, de_muc
     """Bằng chứng «dòng N: «…»» của lần khớp đầu tiên trong các đơn vị; None nếu không khớp. Bỏ qua lần khớp nằm trong
     mệnh đề còn ô trống cho chủ nhiệm điền (`o_trong_quanh`) hoặc chỉ ở tên mục/nhãn mà nội dung còn trống
     (`chi_o_nhan`), hoặc trong mệnh đề không cung cấp thông tin («chưa phân tích», «báo cáo sau» —
-    `khong_cung_cap_thong_tin`, luật dùng chung 23/11/2026) — trừ yếu tố NHÃN cấu trúc (`nhan`)."""
+    `khong_cung_cap_thong_tin`, luật dùng chung 23/11/2026) — trừ yếu tố NHÃN cấu trúc (`nhan`).
+
+    02/12/2026: so khớp và xét mệnh đề trên DÒNG LOGIC (`phang_hoa_ngat_dong` — ngắt dòng mềm thành dấu cách, cùng
+    độ dài); số dòng của bằng chứng là dòng VẬT LÝ nơi lần khớp bắt đầu; `chi_o_nhan` vẫn xét cấu trúc dòng gốc."""
     for so, chu in don_vi:
-        for m in re.finditer(mau, chu, _C):
+        phang = phang_hoa_ngat_dong(chu)
+        for m in re.finditer(mau, phang, _C):
             vi_tri = m.start() + (len(m.group(0)) - len(m.group(0).lstrip()))
             n = chu.count("\n", 0, vi_tri)
-            dong_day = chu.split("\n")[n]
-            vt_dong = vi_tri - (chu.rfind("\n", 0, vi_tri) + 1)
+            dau_dong = phang.rfind("\n", 0, vi_tri) + 1
+            cuoi_dong = phang.find("\n", vi_tri)
+            dong_day = phang[dau_dong:cuoi_dong if cuoi_dong >= 0 else len(phang)]
+            vt_dong = vi_tri - dau_dong
             if not nhan and (o_trong_quanh(dong_day, vt_dong) or chi_o_nhan(chu, vi_tri, de_muc)
                              or khong_cung_cap_thong_tin(dong_day, vt_dong, vt_dong + len(m.group(0).strip()))):
                 continue
@@ -1190,8 +1242,10 @@ _CAU_RE = re.compile(r"(?<=[.!?])\s+(?=\S)")
 
 def _tim_cam(mau: str, don_vi: Sequence[Tuple[int, str]]) -> Optional[str]:
     """(K18) Câu khẳng định chứa biểu thức CẤM: bỏ câu có trích dẫn (giải thích cơ chế theo y văn) và câu có rào đón
-    hay phủ định. Trả bằng chứng «dòng N: «…»» của câu đầu tiên vi phạm."""
+    hay phủ định. Trả bằng chứng «dòng N: «…»» của câu đầu tiên vi phạm. Câu tách trên văn bản đã phẳng hoá ngắt
+    dòng mềm (02/12/2026) — câu khẳng định bị ngắt dòng cứng giữa cụm vẫn bị bắt."""
     for so, chu in don_vi:
+        chu = phang_hoa_ngat_dong(chu)
         vt = 0
         for cau in _CAU_RE.split(chu):
             bd = chu.find(cau, vt)

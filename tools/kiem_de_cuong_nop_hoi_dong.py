@@ -983,13 +983,19 @@ def loi_k19(md: str, don_vi: str = "") -> List[str]:
 
 def loi_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]:
     """K17 (21/11/2026, bác sĩ: «từng tiêu chuẩn trong từng cấu trúc đề cương phải đạt tiêu chuẩn», cho MỌI thiết kế) —
-    đề cương nộp phải đủ yếu tố của từng mục phương pháp/kế hoạch của mọi chuẩn áp dụng: STROBE 2007 (quan sát), RECORD
-    2015 (dữ liệu thường quy), CROSS 2021 (khảo sát bằng bộ câu hỏi), chuẩn Việt Nam (TT43/2024, Luật 91/2025),
-    COSMIN 2021 (kiểm định bộ câu hỏi), SPIRIT 2025, PRISMA-P 2015, STARD 2015, TRIPOD+AI 2024, CHEERS 2022, COREQ 2007,
-    SRQR 2014, GRAMMS 2008, SANRA 2019 và phần mở rộng CONSORT cho thử nghiệm cụm/không kém hơn (22/11/2026 — gỡ tập
-    miễn chặn «chờ bộ sinh phủ»). Bộ đo ở `kiem_chuan_de_cuong_theo_muc.py`. Chuẩn cơ sở của thiết kế CHƯA ĐO ĐƯỢC
-    (SQUIRE, CARE, TREND chưa có văn bản kiểm chứng) là lỗi — không báo đạt; chuẩn đã đối chiếu nhưng chưa bật chặn
-    (`TC.CHUAN_DA_DOI_CHIEU_CHUA_CHAN`, hiện rỗng) chỉ CẢNH BÁO (`canh_bao_k17`, in ⚠ kèm).
+    đề cương nộp phải đủ yếu tố của từng mục phương pháp/kế hoạch của MỌI chuẩn áp dụng cho thiết kế — danh sách
+    sống là `kiem_chuan_de_cuong_theo_muc.chuan_ap_dung` (chuẩn cơ sở theo mã thiết kế, chuẩn Việt Nam TT43/2024 +
+    Luật 91/2025, chuẩn có điều kiện như COSMIN/RECORD/CROSS/phần mở rộng CONSORT, chuẩn của biến thể); không chép
+    danh sách vào đây vì nó đổi theo từng đợt thêm chuẩn (22/11/2026 — gỡ tập miễn chặn «chờ bộ sinh phủ»). Bộ đo ở
+    `kiem_chuan_de_cuong_theo_muc.py`; so khớp trên dòng logic — ngắt dòng cứng giữa đoạn không làm thiếu giả
+    (02/12/2026, `phang_hoa_ngat_dong`).
+
+    Hai loại «chưa đo được» (đo sống 02/12/2026): chuẩn CƠ SỞ của thiết kế chưa đo (`chuan_co_so_chua_do` — hiện còn
+    TREND 2004 trong `TC.CHUAN_CHUA_CO_VAN_BAN`, mã thiết kế ngoài bảng, chuẩn biến thể chưa có nguồn bảng gốc, ISPOR
+    BIA GPP II 2014 khi thay CHEERS làm chuẩn của đề tài chỉ phân tích tác động ngân sách) là LỖI — không báo đạt;
+    SQUIRE 2.0 và CARE 2013 đã đo từ 22/11/2026. Chuẩn KÈM THEO có điều kiện chưa đo (vd ISPOR BIA bên cạnh CHEERS)
+    và mục thiếu của chuẩn đã đối chiếu nhưng chưa bật chặn (`TC.CHUAN_DA_DOI_CHIEU_CHUA_CHAN`, hiện rỗng) chỉ CẢNH
+    BÁO (`canh_bao_k17`, in ⚠ kèm) — không tính là đạt.
 
     Chặn MỌI đề cương nộp, cả bản nháp cấu trúc cũ 1–7 (21/11/2026): trước đó chỉ chặn bản theo khuôn «# CHƯƠNG 1.»
     (cùng điều kiện K14) vì bộ sinh còn tạo đề cương thiếu ~50 mục chuẩn trên 8 giả lập; nay bộ sinh dựng từng mục từ
