@@ -204,7 +204,7 @@
   "dau_van_tay_hien_tai": "e86410f1846a5b43",
   "artifact_manifest": {
     "A4_SAMPLE_SIZE": {
-      "path": "/Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/btm-dtd2-ngoai-tru-BVQY175/G3_A4_SAMPLE_SIZE_btm-dtd2-ngoai-tru-BVQY175.md",
+      "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G3_A4_SAMPLE_SIZE_btm-dtd2-ngoai-tru-BVQY175.md",
       "sha256": "b9409da69aad95b82d2a63c934c40efc261a900d1e540cd99a0a467dee7d88da"
     }
   },
