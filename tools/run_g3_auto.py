@@ -1595,6 +1595,8 @@ def main():
     # exports/) — G3 trước đây dùng thẳng args.study, lệch chuẩn với 3 cổng anh em.
     study = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
     out_dir = BASE / "exports" / study
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out_dir, "G3")
     out_dir.mkdir(parents=True, exist_ok=True)
     run_date = datetime.now().strftime("%Y-%m-%d")
 

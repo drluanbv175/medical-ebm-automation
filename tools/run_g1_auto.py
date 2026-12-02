@@ -2769,6 +2769,8 @@ def main():
     if args.repo_root:
         global _REPO_ROOT
         _REPO_ROOT = Path(args.repo_root).resolve()
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(_thu_muc_de_tai(re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))), "G1")
     if args.dung_lai_ho_tro:
         _ma = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
         return dung_lai_ho_tro(_ma, _thu_muc_de_tai(_ma))

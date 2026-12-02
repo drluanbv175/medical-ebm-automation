@@ -2164,6 +2164,8 @@ def main():
     study = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
     run_date = datetime.now().strftime("%Y-%m-%d %H:%M")
     out_dir = BASE / "exports" / study
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out_dir, "G8")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # THÊM 2026-07-08 (CRIT-05): gọi thẳng script (không qua run_pipeline.py)

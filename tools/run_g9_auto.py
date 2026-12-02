@@ -1639,6 +1639,8 @@ def main():
 
     # Thư mục xuất — luôn dùng đường dẫn tuyệt đối từ repo root
     out_dir = _REPO_ROOT / "exports" / study
+    import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
+    SK.dung_neu_cong_khoa(out_dir, "G9")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # THÊM 2026-07-08 (CRIT-05): gọi thẳng script (không qua run_pipeline.py)
