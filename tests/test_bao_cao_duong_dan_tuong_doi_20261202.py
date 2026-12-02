@@ -57,6 +57,33 @@ def test_da_tuong_doi_giu_nguyen():
     assert CS.duong_dan_bao_cao(Path("exports") / "s" / "G3_A4_s.md") == "exports/s/G3_A4_s.md"
 
 
+
+@pytest.mark.parametrize("chuoi,mong", [
+    # báo cáo sinh trên Windows, đọc lại trên Mac/Linux: cả chuỗi từng bị coi là MỘT tên tệp tương đối
+    ("C:\\Users\\ai\\wt-cu\\exports\\s\\G1_A2_s.md", "exports/s/G1_A2_s.md"),
+    ("D:/work/medical/exports/s/G0_A1_s.md", "exports/s/G0_A1_s.md"),
+    ("C:\\tam\\G3_A4_s.md", "G3_A4_s.md"),
+    # báo cáo sinh trên Mac, đọc lại trên Windows: «/Users/…» thiếu ổ đĩa nên Path(...).is_absolute() là False ở đó
+    ("/Users/ai/.ebm-worktrees/wt-cu/exports/s/G1_A2_s.md", "exports/s/G1_A2_s.md"),
+    ("/home/runner/tam/G1_A2_s.md", "G1_A2_s.md"),
+    # tương đối kiểu Windows ⇒ chỉ đổi dấu
+    ("exports\\s\\G3_A4_s.md", "exports/s/G3_A4_s.md"),
+])
+def test_duong_dan_tuyet_doi_cua_may_khac(chuoi, mong):
+    """Chuẩn hoá phải đúng BẤT KỂ máy đang chạy (CI windows 02/12/2026 bắt «/Users/…» lọt qua nguyên văn)."""
+    kq = CS.duong_dan_bao_cao(chuoi)
+    assert kq == mong
+    assert "\\" not in kq and ":" not in kq and not kq.startswith("/")
+
+
+def test_gia_lap_windows_duong_dan_posix_cua_mac(monkeypatch):
+    """Giả lập đúng lỗi CI windows 02/12/2026 trên MỌI máy: dưới Windows `Path("/Users/…").is_absolute()` là False."""
+    from pathlib import PureWindowsPath  # noqa: PLC0415
+
+    monkeypatch.setattr(CS, "Path", PureWindowsPath)
+    assert CS.duong_dan_bao_cao("/Users/ai/.ebm-worktrees/wt-cu/exports/s/G1_A2_s.md") == "exports/s/G1_A2_s.md"
+    assert CS.duong_dan_bao_cao("/home/runner/tam/G1_A2_s.md") == "G1_A2_s.md"
+
 # ───────────────────────── bộ sinh báo cáo thật ─────────────────────────
 @pytest.fixture()
 def de_tai(tmp_path: Path) -> Path:

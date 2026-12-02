@@ -50,7 +50,7 @@ import re
 import sys
 import unicodedata
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Any, Dict, Mapping, Optional, Tuple
 
 KHONG_DO_DUOC = "KHONG_DO_DUOC"
@@ -77,19 +77,24 @@ def duong_dan_bao_cao(p: Any, goc: Optional[Path] = None) -> str:
     Ngoài gốc repo (thư mục tạm của test, worktree khác) ⇒ cắt từ đoạn `exports/` cuối cùng; không có ⇒ tên tệp. Không
     bao giờ trả đường dẫn tuyệt đối — báo cáo commit vào git phải giống nhau ở mọi máy, mọi nơi checkout (Mac lẫn
     Windows)."""
-    duong = Path(p)
-    if not duong.is_absolute():  # đã tương đối (báo cáo đời mới đọc lại để in) — giữ nguyên, chỉ đổi dấu
-        return duong.as_posix()
-    moc = Path(goc) if goc else GOC_REPO
-    try:
-        return duong.resolve().relative_to(moc.resolve()).as_posix()
-    except (ValueError, OSError):
-        pass
-    phan = duong.parts
+    chuoi = str(p)
+    duong = Path(chuoi)
+    # Đọc theo cú pháp Windows (nhận cả «/» lẫn «\\»): báo cáo cũ có thể sinh ở MÁY KHÁC — «/Users/…» đọc trên Windows
+    # KHÔNG là is_absolute() (thiếu ổ đĩa), «C:\\…» đọc trên Mac là MỘT tên tệp tương đối (CI windows 02/12/2026).
+    win = PureWindowsPath(chuoi)
+    if not (duong.is_absolute() or PurePosixPath(chuoi).is_absolute() or win.anchor):
+        return win.as_posix()  # đã tương đối (báo cáo đời mới đọc lại để in) — giữ nguyên, chỉ đổi dấu
+    if duong.is_absolute():  # tuyệt đối theo máy ĐANG chạy ⇒ thử tương đối theo gốc repo
+        moc = Path(goc) if goc else GOC_REPO
+        try:
+            return duong.resolve().relative_to(moc.resolve()).as_posix()
+        except (ValueError, OSError):
+            pass
+    phan = win.parts
     if "exports" in phan:
         i = len(phan) - 1 - phan[::-1].index("exports")
-        return Path(*phan[i:]).as_posix()
-    return duong.name
+        return "/".join(phan[i:])
+    return win.name
 
 
 def _doc_json(p: Path) -> Dict[str, Any]:
