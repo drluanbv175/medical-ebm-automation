@@ -616,7 +616,7 @@ def test_g4_09_dong_ky_tay_khong_phai_o_trong():
 
 # ── G4-10 ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 def test_g4_10_phan_mem_ok_va_seed_42_khong_qua():
-    text = _filled_comparative_sap().replace("- **Phần mềm:** R v4.3.1  ", "- **Phần mềm:** OK  ").replace(
+    text = re.sub(r"- \*\*Phần mềm:\*\*[^\n]*", "- **Phần mềm:** OK  ", _filled_comparative_sap(), count=1).replace(
         "- **Random seed:** set.seed(20260730)  ", "- **Random seed:** seed 42  ")
     row = _row(_evaluate(artifact_text=text), "G4-AUTO-08")
     assert row["status"] == "REVIEW" and "phần mềm" in row["evidence"]

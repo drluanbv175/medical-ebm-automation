@@ -3627,11 +3627,11 @@
    "loai": "cau"
   },
   "cau:2.6.5:88": {
-   "bam": "06f24b6ca0b8fe31",
+   "bam": "0b45888c0ecb8c0b",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại sau A: phạm vi sử dụng dữ liệu và yêu cầu chấp thuận sửa đổi khớp 2.6.1 bước 2 và 2.7",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T12:21:18",
+   "can_cu": "Đọc trọn câu mới 02/12/2026. Đúng bước G6 có thật: tools/kiem_cheo_g6.py chạy lại phân tích chính (gate G6) bằng R và IBM SPSS, máy thiếu phần mềm thì phần đó «không đo được»; nằm dưới mục Phần mềm, sau dòng phần mềm dự kiến Python (khớp SAP §10 BTM).",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:46",
    "loai": "cau"
   },
   "tieu_de:2.7:1": {
@@ -8849,6 +8849,14 @@
    "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
    "thoi_diem": "2026-12-02T07:30:06",
    "loai": "hang_bang"
+  },
+  "cau:2.6.5:89": {
+   "bam": "06f24b6ca0b8fe31",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại trọn câu 02/12/2026: nội dung không đổi, chỉ dời thứ tự một vị trí do thêm dòng kiểm tra chéo ngay trước; phạm vi phân tích và điều kiện Hội đồng Y đức chấp thuận vẫn đúng.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:46",
+   "loai": "cau"
   }
  },
  "lich_su": [
@@ -19047,6 +19055,24 @@
    "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 27 (C133↔[61]) máy đúng: [61] (White, Royston, Wood 2011) nêu quy tắc m ít nhất bằng phần trăm số ca không đầy đủ, không phải «xấp xỉ»; câu đã đổi thành «ít nhất bằng», giữ m = 20 và quy tắc nâng m khi tỷ lệ thiếu vượt 20%.",
    "vai": "agent — đọc đối chiếu toàn văn",
    "thoi_diem": "2026-12-02T20:34:51",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.5:88",
+   "bam": "0b45888c0ecb8c0b",
+   "ket_qua": "dat",
+   "can_cu": "Đọc trọn câu mới 02/12/2026. Đúng bước G6 có thật: tools/kiem_cheo_g6.py chạy lại phân tích chính (gate G6) bằng R và IBM SPSS, máy thiếu phần mềm thì phần đó «không đo được»; nằm dưới mục Phần mềm, sau dòng phần mềm dự kiến Python (khớp SAP §10 BTM).",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:46",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.5:89",
+   "bam": "06f24b6ca0b8fe31",
+   "ket_qua": "dat",
+   "can_cu": "Đọc lại trọn câu 02/12/2026: nội dung không đổi, chỉ dời thứ tự một vị trí do thêm dòng kiểm tra chéo ngay trước; phạm vi phân tích và điều kiện Hội đồng Y đức chấp thuận vẫn đúng.",
+   "vai": "agent — đọc đối chiếu",
+   "thoi_diem": "2026-12-02T22:33:46",
    "loai": "cau"
   }
  ]

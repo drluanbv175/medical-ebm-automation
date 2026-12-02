@@ -471,6 +471,7 @@ Kế hoạch phân tích thống kê (phiên bản 1.0) được khoá trước 
 **Phần mềm.**
 
 - Phần mềm dự kiến: Python 3.14.6 (statsmodels 0.14.6, pandas 2.3.3, numpy 2.4.6); script phân tích và phiên bản phần mềm thực tế dùng khi phân tích được lưu cùng gói tái lặp.
+- Kiểm tra chéo kết quả: trước khi báo cáo, phân tích chính được chạy lại độc lập bằng phần mềm thứ hai (R; IBM SPSS Statistics khi sẵn có tại đơn vị) trên cùng cơ sở dữ liệu đã khóa; mọi chênh lệch vượt sai số làm tròn được truy nguyên và giải quyết trước khi báo cáo, và kết quả đối chiếu được lưu cùng gói tái lặp.
 
 **Phạm vi phân tích.** Dữ liệu chỉ được dùng cho các mục tiêu đã nêu trong đề cương; mọi sửa đổi đề cương hoặc kế hoạch phân tích và mọi phân tích ngoài các mục tiêu này chỉ thực hiện sau khi Hội đồng Y đức chấp thuận.
 
