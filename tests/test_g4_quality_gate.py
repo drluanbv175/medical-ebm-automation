@@ -15,6 +15,7 @@ gate_contract.py/skill_standards.py), không chỉ ở logic nội bộ module.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -76,7 +77,7 @@ _COMPARATIVE_FILLS = [
     ("- **Điều chỉnh:** [CẦN — Bonferroni / FDR nếu > 3 kết cục chính]  ",
      "- **Điều chỉnh:** Chỉ 1 kết cục chính nên không cần hiệu chỉnh  "),
     ("- [CẦN BÁC SĨ thêm kịch bản cụ thể]  ", "- Kịch bản: loại trừ bỏ thuốc >30% thời gian theo dõi  "),
-    ("- **Phần mềm:** [CẦN — R v4.x / Stata v18 / SPSS v29]  ", "- **Phần mềm:** R v4.3.1  "),
+    # 02/12/2026 (TN-TT-08): §10 «Phần mềm» không còn ô trống — khuôn khai đúng động cơ G6 (Python + R chuyên dụng).
     ("- **Packages:** [CẦN — survival, lme4, mice, gtsummary...]  ", "- **Packages:** survival, mice  "),
     ("- **Random seed:** [CẦN BÁC SĨ ẤN ĐỊNH — ví dụ: set.seed(2026)]  ", "- **Random seed:** set.seed(20260730)  "),
     # THÊM 2026-07-31 (audit tautology vòng 2, G4-F1 — hồi quy R6): 5 trường
@@ -118,8 +119,9 @@ _QUALITATIVE_FILLS = [
     ("- **Kết cục phụ 2:** [CẦN — câu hỏi/chủ đề nghiên cứu phụ, hoặc KHÔNG ÁP DỤNG]  ",
      "- **Kết cục phụ 2:** KHÔNG ÁP DỤNG  "),
     # 04/10/2026 (G4-06): §10 định tính có khuôn riêng — Packages/Random seed in sẵn «KHÔNG ÁP DỤNG».
-    ("- **Phần mềm:** [CẦN — phần mềm phân tích định tính và phiên bản (vd NVivo 14 / ATLAS.ti 23 / "
-     "MAXQDA 2022) hoặc mã tay theo codebook]  ", "- **Phần mềm:** NVivo v14  "),
+    # 02/12/2026 (TN-TT-08): ô chỉ còn phần mềm mã hoá định tính; vế «phần định lượng … Python 3» in sẵn.
+    ("[CẦN — phần mềm phân tích định tính và phiên bản (vd NVivo 14 / ATLAS.ti 23 / MAXQDA 2022) hoặc mã tay "
+     "theo codebook]", "NVivo v14"),
 ]
 
 
@@ -525,7 +527,7 @@ def test_thay_can_bang_OK_khong_qua_duoc_kiem_phan_mem_seed():
     """Đúng lỗ hổng F4: đếm '[CẦN' một mình để 'OK' lách qua — kiểm bổ sung
     đòi tên+phiên bản phần mềm VÀ seed số nguyên cụ thể."""
     text = _filled_comparative_sap()
-    text = text.replace("- **Phần mềm:** R v4.3.1  ", "- **Phần mềm:** OK  ")
+    text = re.sub(r"- \*\*Phần mềm:\*\*[^\n]*", "- **Phần mềm:** OK  ", text, count=1)
     text = text.replace("- **Random seed:** set.seed(20260730)  ", "- **Random seed:** OK  ")
     report = _evaluate(artifact_text=text)
     row = _row(report, "G4-AUTO-08")

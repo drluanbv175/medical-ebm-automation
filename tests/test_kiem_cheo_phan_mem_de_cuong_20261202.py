@@ -23,6 +23,7 @@ for _p in (str(_GOC / "tools"),):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+import hop_dong_sap as HD  # noqa: E402
 import phan_tich_sap_bo_sung as PSB  # noqa: E402
 import run_g4_auto as G4  # noqa: E402
 import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: E402
@@ -142,6 +143,28 @@ def test_khuon_sap_moi_co_kiem_tra_cheo_va_qua_lop_lam_sach():
     sach = SDC.lam_sach(dong[0].lstrip("- ").replace("**", ""))
     assert "tools/" not in sach and "kiem_cheo_g6" not in sach  # văn bản nộp không mang dấu vết máy
     assert T.re.search(r"kiểm tra chéo", sach, T.re.IGNORECASE)
+
+
+@pytest.mark.parametrize("thiet_ke", ["cohort", "cross_sectional", "rct", "diagnostic", "sr_ma", "qualitative"])
+def test_khuon_sap_khai_dung_dong_co_g6(thiet_ke):
+    """Gốc của lệch C1a là CHÍNH khuôn §10: ô «[CẦN — R v4.x / Stata v18 / SPSS v29]» mời khai phần mềm mà G6 không
+    chạy (đo trên CI 02/12/2026: 6 kịch bản giả lập đỏ ở TN-TT-08). Mọi nhánh khuôn phải nêu Python — động cơ của
+    `run_stats_analysis.py`/`phan_tich_thiet_ke_dac_thu.py` — trong câu phần mềm đã qua lớp làm sạch của đề cương nộp;
+    ô còn lại (định tính) chỉ dành cho phần mềm mã hoá định tính."""
+    sap = G4.generate("S", "Chủ đề", thiet_ke, "Thiết kế", "STROBE", 300, 0.05, 0.8, 1.5, "OR", "2026-12-02")
+    doan = sap[sap.index("### §10 PHẦN MỀM + SEED"):]
+    doan = doan[:doan.index("\n### ", 5)]
+    dong = [d for d in doan.split("\n") if T._DONG_PHAN_MEM_RE.match(d)]
+    assert len(dong) == 1, doan
+    da_dien = T.re.sub(r"\[CẦN[^\]]*\]", "NVivo 14", dong[0])  # người điền ô phần mềm định tính
+    sach = SDC.lam_sach(da_dien.lstrip("- ").replace("**", ""))
+    assert T._PYTHON_RE.search(sach), sach
+    assert "tools/" not in sach, sach
+    if thiet_ke == "sr_ma":  # R metafor là kiểm chéo — câu phải cam kết đúng vai đó (TN-QC-08)
+        assert T.re.search(r"kiểm tra chéo", sach, T.re.IGNORECASE) and T._R_RE.search(sach), sach
+    # câu phần mềm không phải lời hứa phân tích phụ: bộ dò hợp đồng SAP không được bắt gì ở §10 (giả lập cohort
+    # 02/12/2026 đỏ K20 «Tính tái lập» vì câu khuôn mang cụm «các phân tích phụ»)
+    assert [x for x in HD.menh_de_phan_tich_phu(sap) if x[0] == "§10"] == []
 
 
 def test_khuon_sap_pls_sem_giu_kiem_cheo_csem():

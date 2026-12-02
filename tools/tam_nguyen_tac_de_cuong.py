@@ -1448,8 +1448,9 @@ def tn_tt_08(ctx: NguCanh) -> Optional[KetQuaDo]:
     thieu = [k for k in can if not co[k]]
     if thieu:
         return _kq(ma, ten, p, nt, DO, ly,
-                   [f"đặc tả G6 chạy {len(can[k])} phân tích bằng {k} (vd {', '.join(can[k][:3])}) nhưng câu phần mềm "
-                    f"của đề cương không nêu {k}: «{khai.strip()[:160]}»" for k in thieu])
+                   # ý chính đứng đầu: thông điệp K20 bị cắt cụt (đo trên CI 02/12/2026) — câu khai để cuối
+                   [f"câu phần mềm không nêu {k} — đặc tả G6 chạy {len(can[k])} phân tích bằng {k} "
+                    f"(vd {', '.join(can[k][:3])}); câu khai: «{khai.strip()[:160]}»" for k in thieu])
     return _kq(ma, ten, p, nt, XANH, ly,
                ["câu phần mềm nêu đủ động cơ thực chạy: "
                 + " · ".join(f"{k} {len(v)} phân tích" for k, v in can.items())])

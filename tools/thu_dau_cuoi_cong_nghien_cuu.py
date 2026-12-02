@@ -232,7 +232,7 @@ _COMPARATIVE_FILLS: Sequence[tuple] = (
     ("- **Điều chỉnh:** [CẦN — Bonferroni / FDR nếu > 3 kết cục chính]  ",
      "- **Điều chỉnh:** Chỉ 1 kết cục chính nên không cần hiệu chỉnh  "),
     ("- [CẦN BÁC SĨ thêm kịch bản cụ thể]  ", "- Kịch bản: loại trừ bỏ thuốc > 30% thời gian theo dõi  "),
-    ("- **Phần mềm:** [CẦN — R v4.x / Stata v18 / SPSS v29]  ", "- **Phần mềm:** R v4.3.1  "),
+    # 02/12/2026 (TN-TT-08): §10 «Phần mềm» không còn ô trống — khuôn khai đúng động cơ G6.
     ("- **Packages:** [CẦN — survival, lme4, mice, gtsummary...]  ", "- **Packages:** survival, mice  "),
     ("- **Random seed:** [CẦN BÁC SĨ ẤN ĐỊNH — ví dụ: set.seed(2026)]  ", "- **Random seed:** set.seed(20260822)  "),
     ("| 1.0 | 2026-08-22 | [CẦN TÊN TÁC GIẢ] | Bản đầu tiên (tự động từ G1) |",

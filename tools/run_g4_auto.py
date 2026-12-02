@@ -666,8 +666,12 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         muc_10 = [
             "### §10 PHẦN MỀM + SEED",
             "",
+            # 02/12/2026 (TN-TT-08): phần định lượng của đặc tả G6 (nếu có) chạy bằng Python — câu phần mềm phải nêu
+            # đúng động cơ đó; ô [CẦN] chỉ còn cho phần mềm mã hoá định tính (việc hệ không làm thay).
             "- **Phần mềm:** [CẦN — phần mềm phân tích định tính và phiên bản (vd NVivo 14 / ATLAS.ti 23 / "
-            "MAXQDA 2022) hoặc mã tay theo codebook]  ",
+            "MAXQDA 2022) hoặc mã tay theo codebook]; phần định lượng nếu kế hoạch có (vd mô tả đặc điểm người tham "
+            "gia) chạy bằng Python 3 (statsmodels, pandas) qua công cụ phân tích của hệ thống "
+            "(`tools/run_stats_analysis.py`)  ",
             "- **Packages:** KHÔNG ÁP DỤNG (định tính)  ",
             "- **Random seed:** KHÔNG ÁP DỤNG — định tính không có bước ngẫu nhiên trong phân tích  ",
             "",
@@ -720,7 +724,13 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         muc_10 = [
             "### §10 PHẦN MỀM + SEED",
             "",
-            "- **Phần mềm:** [CẦN — R v4.x (metafor/meta) / Stata v18 (meta) / RevMan 5.4]  ",
+            # 02/12/2026 (TN-TT-08): G6 gộp bằng Python (`phan_tich_thiet_ke_dac_thu.py`, DerSimonian–Laird + cố định,
+            # Egger, phân nhóm); R metafor chỉ chạy lại để KIỂM CHÉO. Ô cũ mời khai «R/Stata/RevMan» — phần mềm hệ
+            # không chạy — nên câu khai đúng động cơ thật, không để trống.
+            "- **Phần mềm:** Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`) cho "
+            "gộp hiệu ứng ngẫu nhiên và cố định, kiểm định bất đối xứng và phân nhóm; R ≥ 4.3 (metafor) chạy lại "
+            "độc lập cùng phép tính để kiểm tra chéo trước khi báo cáo; phiên bản thực chạy ghi trong nhật ký phân "
+            "tích  ",
             "- **Packages:** [CẦN — metafor, meta...]  ",
             "- **Random seed:** [CẦN BÁC SĨ ẤN ĐỊNH — ví dụ: set.seed(2026); cần cho bootstrap/hoán vị/Bayes của phân "
             "tích gộp]  ",
@@ -800,7 +810,18 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             *(["- **Phần mềm:** R v4.3 trở lên; seminr v2.6.0 trở lên (ước lượng chính; bản sửa lỗi lặp fold của "
                "PLSpredict), cSEM v0.7.1 (kiểm chéo độc lập); phiên bản thực chạy ghi trong tóm tắt G6  ",
                "- **Packages:** seminr, cSEM, jsonlite  "] if pls_sem else [
-                "- **Phần mềm:** [CẦN — R v4.x / Stata v18 / SPSS v29]  ",
+                # 02/12/2026 (TN-TT-08): ô cũ «[CẦN — R v4.x / Stata v18 / SPSS v29]» mời khai một phần mềm mà G6
+                # không chạy — gốc của lệch ở C1a (đề cương + SAP khai «R ≥ 4.3» trong khi mô hình chính chạy Python
+                # statsmodels). Động cơ G6 là sự thật của hệ: Python cho mô tả/phân tích chính/phụ, R cho các loại
+                # `phan_tich_sap_bo_sung.LOAI_R` và phân tích nhân tố ⇒ khuôn khai đúng động cơ, không để trống.
+                # Câu phần mềm KHÔNG được mang cụm «phân tích phụ»/«phân tích bổ sung»: bộ dò hợp đồng SAP
+                # (`hop_dong_sap.menh_de_phan_tich_phu`) đọc cụm đó là một lời hứa phân tích phụ phải có mục đặc tả
+                # (giả lập cohort 02/12/2026 bắt đúng lỗi này ở K20 «Tính tái lập»).
+                "- **Phần mềm:** Python 3 (statsmodels, pandas, numpy) qua công cụ phân tích của hệ thống "
+                "(`tools/run_stats_analysis.py`, `tools/phan_tich_thiet_ke_dac_thu.py`) cho thống kê mô tả và các "
+                "mô hình đã khai trong kế hoạch này; R ≥ 4.3 cho các phân tích cần gói chuyên dụng khi SAP có (biến thể mô "
+                "hình thứ tự, hiệu chỉnh Firth, mô hình hỗn hợp, trọng số, trung gian, phân tích nhân tố); phiên bản "
+                "thực chạy ghi trong nhật ký phân tích  ",
                 "- **Packages:** [CẦN — survival, lme4, mice, gtsummary...]  ",
                 # 02/12/2026 (ma trận 8 nguyên tắc TN-QC-08 ⚪ ở cả hai đề tài thật): G6 luôn có bước kiểm chéo bằng
                 # phần mềm thứ hai (tools/kiem_cheo_g6.py — SPSS + R) nhưng SAP/đề cương không cam kết ⇒ ô «kiểm soát
