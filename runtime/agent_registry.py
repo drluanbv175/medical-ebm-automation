@@ -283,7 +283,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 02/12/2026: dieu-phoi-nghien-cuu — hai bộ VD-01…12/PM-01…12 ĐÃ DUYỆT nguyên văn, khoá băm BAM_DA_DUYET — sinh lại.
 # 02/12/2026: chép 3 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "437e7baad45b13729c26c9f568c87cc6be085e7c0bf74e5dce556592b3c2cd7e"
+    "872c0a11247264eedd1fb14ce88b822b9818828e3eb06654a512116fed1b9e0b"
 )
 
 MINIMUM_AGENT_COUNT = 64
