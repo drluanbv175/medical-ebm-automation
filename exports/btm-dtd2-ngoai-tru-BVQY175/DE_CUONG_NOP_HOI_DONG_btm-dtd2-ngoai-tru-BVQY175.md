@@ -1,3 +1,4 @@
+**BỘ QUỐC PHÒNG**
 **BỆNH VIỆN QUÂN Y 175**
 **KHOA KHÁM BỆNH**
 
@@ -7,14 +8,15 @@
 
 **THỰC TRẠNG PHÁT HIỆN VÀ ĐIỀU TRỊ BẢO VỆ THẬN Ở BỆNH NHÂN ĐÁI THÁO ĐƯỜNG TÍP 2 ĐIỀU TRỊ NGOẠI TRÚ TẠI BỆNH VIỆN QUÂN Y 175 THEO KDIGO 2022, KDIGO 2024 VÀ ADA 2026**
 
-**Chủ nhiệm đề tài: ………**
+**Chủ nhiệm đề tài: BS.CKI Nguyễn Hà Luân**
 
-**Phiên bản đề cương:** 1.0, ngày ……/……/……
+**Phiên bản đề cương:** 1.0, ngày ……/……/2026
 
 **THÀNH PHỐ HỒ CHÍ MINH, 2026**
 
 ---
 
+**BỘ QUỐC PHÒNG**
 **BỆNH VIỆN QUÂN Y 175**
 **KHOA KHÁM BỆNH**
 
@@ -24,7 +26,7 @@
 
 **THỰC TRẠNG PHÁT HIỆN VÀ ĐIỀU TRỊ BẢO VỆ THẬN Ở BỆNH NHÂN ĐÁI THÁO ĐƯỜNG TÍP 2 ĐIỀU TRỊ NGOẠI TRÚ TẠI BỆNH VIỆN QUÂN Y 175 THEO KDIGO 2022, KDIGO 2024 VÀ ADA 2026**
 
-**Phiên bản đề cương:** 1.0, ngày ……/……/……
+**Phiên bản đề cương:** 1.0, ngày ……/……/2026
 
 **CHỦ NHIỆM ĐỀ TÀI**
 
@@ -42,11 +44,11 @@
 
 | STT | Chức danh, họ và tên | Đơn vị công tác | Nhiệm vụ trong đề tài |
 |---|---|---|---|
-| 1 | ……… | Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh | Chủ nhiệm đề tài |
+| 1 | BS.CKI Nguyễn Hà Luân | Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh | Chủ nhiệm đề tài |
 | 2 | ……… | ……… | Nhà phương pháp/thống kê |
 | 3 | ……… | ……… | Quản lý dữ liệu |
 | 4 | ……… | ……… | Người trích lại |
-| 5 | ……… | ……… | Hội đồng chuyên gia |
+| 5 | ……… | ……… | Thành viên hội đồng chuyên gia (5 người) |
 
 Chủ nhiệm đề tài (ký và ghi rõ họ tên): ………
 
@@ -180,7 +182,7 @@ Phòng Khoa học Quân sự (ký và ghi rõ họ tên): ………
 
 # ĐẶT VẤN ĐỀ
 
-Bệnh thận mạn thường gặp ở người ĐTĐ típ 2 [28]; phát hiện sớm cần cả eGFR lẫn UACR — ADA 2026 khuyến cáo đánh giá UACR và eGFR ít nhất mỗi năm [13]; KDIGO 2024 định nghĩa và phân loại bệnh thận mạn theo eGFR và albumin niệu (A1–A3) [39]; hướng dẫn KDIGO 2022 về quản lý đái tháo đường trong bệnh thận mạn nêu chỉ định điều trị bảo vệ thận (ACEi/ARB, SGLT2i) ở người ĐTĐ có bệnh thận mạn [40]. KDIGO 2024 khuyến cáo xét nghiệm người có nguy cơ bằng cả albumin niệu lẫn GFR, vì phát hiện sớm cho phép bắt đầu điều trị sớm hơn [39]. Theo định nghĩa của KDIGO 2024, người có eGFR ≥ 60 mL/phút/1,73 m² chỉ được xác định có bệnh thận mạn khi có dấu hiệu tổn thương thận kéo dài như albumin niệu tăng [39], nên không làm UACR thì dễ bỏ sót nhóm này. Người ĐTĐ típ 2 có bệnh thận mạn và eGFR ≥ 20 mL/phút/1,73 m² được khuyến cáo dùng SGLT2i, người ĐTĐ có tăng huyết áp kèm albumin niệu được khuyến cáo dùng ACEi hoặc ARB [40]. Tại Khoa Khám bệnh BVQY175 chưa có số liệu về mức độ được xét nghiệm, ghi nhận và điều trị bệnh thận mạn ở người ĐTĐ típ 2 ngoại trú.
+Bệnh thận mạn thường gặp ở người ĐTĐ típ 2 [28]; phát hiện sớm cần cả eGFR lẫn UACR — ADA 2026 khuyến cáo đánh giá UACR và eGFR ít nhất mỗi năm [13]; KDIGO 2024 định nghĩa và phân loại bệnh thận mạn theo eGFR và albumin niệu (A1–A3) [39]; hướng dẫn KDIGO 2022 về quản lý đái tháo đường trong bệnh thận mạn nêu chỉ định điều trị bảo vệ thận (ACEi/ARB, SGLT2i) ở người ĐTĐ có bệnh thận mạn [40]. KDIGO 2024 nêu cần xét nghiệm người có nguy cơ bằng cả albumin niệu lẫn GFR (điểm thực hành 1.1.1.1), vì phát hiện sớm cho phép bắt đầu điều trị sớm hơn [39]. Theo định nghĩa của KDIGO 2024, người có eGFR ≥ 60 mL/phút/1,73 m² chỉ được xác định có bệnh thận mạn khi có dấu hiệu tổn thương thận kéo dài như albumin niệu tăng [39], nên không làm UACR thì dễ bỏ sót nhóm này. Người ĐTĐ típ 2 có bệnh thận mạn và eGFR ≥ 20 mL/phút/1,73 m² được khuyến cáo dùng SGLT2i, người ĐTĐ có tăng huyết áp kèm albumin niệu được khuyến cáo dùng ACEi hoặc ARB [40]. Tại Khoa Khám bệnh BVQY175 chưa có số liệu về mức độ được xét nghiệm, ghi nhận và điều trị bệnh thận mạn ở người ĐTĐ típ 2 ngoại trú.
 
 Ở Việt Nam, trong phạm vi đã tra (PubMed và Crossref, tháng 10/2026), chúng tôi chưa tìm thấy nghiên cứu đo đồng thời cả chuỗi chăm sóc thận (xét nghiệm, phát hiện, ghi nhận chẩn đoán và điều trị) ở người ĐTĐ típ 2 ngoại trú; tám nghiên cứu tìm được ước tính tỷ lệ bệnh thận mạn ở người đã được xét nghiệm, với định nghĩa không thống nhất — từ tiêu chuẩn KDIGO về thời gian tồn tại ít nhất 3 tháng [4, 7, 8] đến chỉ dùng eGFR [10], không nêu đủ tiêu chuẩn chẩn đoán [2, 5] hoặc chỉ đo albumin niệu một lần [6, 9]; năm nghiên cứu mô tả kê đơn, trong đó ba nghiên cứu ở người đã có bệnh thận mạn hoặc suy giảm chức năng thận [3, 11, 27] và hai nghiên cứu ở người ĐTĐ típ 2 nói chung [1, 2]. Trên thế giới, các mắt xích ghi nhận chẩn đoán và điều trị đã được đo riêng lẻ ở người ĐTĐ típ 2 tại Tây Ban Nha [24], ở người bệnh thận do ĐTĐ tại Hoa Kỳ [54], ở người bệnh thận mạn ngoại trú tại Đức, có số liệu riêng cho nhóm ĐTĐ típ 2 [42], và ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, tại chín quốc gia trong nghiên cứu REVEAL-CKD [58], nhưng ở trong nước, trong phạm vi đã tra, chưa thấy nghiên cứu nào đo trọn chuỗi chăm sóc thận ở người ĐTĐ típ 2 ngoại trú.
 
@@ -232,9 +234,9 @@ Khoảng cách giữa khuyến cáo và thực hành đã được các nhóm ch
 
 Các can thiệp nhắc chỉ định cải thiện được khâu này. Trong thử nghiệm ngẫu nhiên CKD-DETECT, cảnh báo điện tử gửi bác sĩ làm tỷ lệ chỉ định UACR trong 90 ngày tăng từ 11,5% lên 36,0% (OR 5,71; KTC 95%: 2,58–12,64) [34]; một dự án cải tiến chất lượng nâng tỷ lệ xét nghiệm albumin niệu hằng năm từ 69% lên 82% sau 6 tháng [38]; một can thiệp giáo dục cho bác sĩ tuyến chăm sóc ban đầu làm tỷ lệ làm UACR hằng năm tăng 44% [55].
 
-**Ghi nhận chẩn đoán.** Trong nghiên cứu đa trung tâm DIAMOND2 tại tuyến chăm sóc ban đầu Tây Ban Nha (5.009 người ĐTĐ típ 2), tỷ lệ bệnh thận mạn theo KDIGO 2024 là 32,0%, trong đó 54% chưa được chẩn đoán [24]. Các trường hợp chưa được chẩn đoán chủ yếu chỉ có bất thường đơn độc của eGFR hoặc UACR [24]. Ở 113.996 người bệnh thận mạn ngoại trú tại phòng khám đa khoa ở Đức, chẩn đoán chỉ được ghi ở 46,9% (52,7% ở nhóm có ĐTĐ típ 2) [42]. Tại Đan Mạch, bác sĩ đa khoa xếp 19% người ĐTĐ típ 2 vào nhóm có bệnh thận mạn trong khi dữ liệu xét nghiệm gợi ý bệnh thận mạn ở 30% [25]. Ở người bệnh nội khoa ngoại trú tại một bệnh viện tuyến cuối ở Trung Âu, tỷ lệ bệnh thận mạn là 32,5% và cứ sàng lọc 5,2 người thì phát hiện một ca mới [62]. Tại một bệnh viện hạt ở Kenya, khi được xét nghiệm chủ động, 39,0% (KTC 95%: 34,3–44,2) người ĐTĐ típ 2 ngoại trú có eGFR ở mức bệnh thận mạn giai đoạn 3–5 theo KDIGO, tính bằng công thức Cockcroft–Gault từ một lần đo creatinin (nghiên cứu cắt ngang, không nêu xét nghiệm lặp lại sau 3 tháng) [49]; tác giả kết luận bệnh thận mạn giai đoạn 3–5 chưa được nhận biết gặp ở hơn 30% người bệnh [49].
+**Ghi nhận chẩn đoán.** Trong nghiên cứu đa trung tâm DIAMOND2 tại tuyến chăm sóc ban đầu Tây Ban Nha (5.009 người ĐTĐ típ 2), tỷ lệ bệnh thận mạn theo KDIGO 2024 là 32,0%, trong đó 54% chưa được chẩn đoán [24]. Các trường hợp chưa được chẩn đoán chủ yếu chỉ có bất thường đơn độc của eGFR hoặc UACR [24]. Ở 113.996 người bệnh thận mạn ngoại trú tại phòng khám bác sĩ đa khoa ở Đức, chẩn đoán chỉ được ghi ở 46,9% (52,7% ở nhóm có ĐTĐ típ 2) [42]. Tại Đan Mạch, bác sĩ đa khoa xếp 19% người ĐTĐ típ 2 vào nhóm có bệnh thận mạn trong khi dữ liệu xét nghiệm gợi ý bệnh thận mạn ở 30% [25]. Ở người bệnh nội khoa ngoại trú có nguy cơ bệnh thận mạn tại một bệnh viện tuyến cuối ở Trung Âu, tỷ lệ bệnh thận mạn là 32,5% và cứ sàng lọc 5,2 người thì phát hiện một ca mới [62]. Tại một bệnh viện hạt ở Kenya, khi được xét nghiệm chủ động, 39,0% (KTC 95%: 34,3–44,2) người ĐTĐ típ 2 ngoại trú có eGFR ở mức bệnh thận mạn giai đoạn 3–5 theo KDIGO, tính bằng công thức Cockcroft–Gault từ một lần đo creatinin (nghiên cứu cắt ngang, không nêu xét nghiệm lặp lại sau 3 tháng) [49]; tác giả kết luận bệnh thận mạn giai đoạn 3–5 chưa được nhận biết gặp ở hơn 30% người bệnh [49].
 
-**Điều trị.** Trong 7.199 người bệnh thận do ĐTĐ ở tuyến chăm sóc ban đầu tại Bronx (Hoa Kỳ), 80,3% chưa được kê SGLT2i và 42,0% chưa được kê RAASi [54]. Người đã đạt mục tiêu HbA1c dễ có khoảng trống kê SGLT2i hơn (aOR 2,32) và người đã đạt mục tiêu huyết áp dễ có khoảng trống kê RAASi hơn (aOR 1,34) [54]; theo tác giả, điều này gợi ý bệnh thận do ĐTĐ chưa được nhìn nhận như một chỉ định độc lập của hai nhóm thuốc này [54]. Trong 4.215 người có bệnh thận mạn kèm albumin niệu ở nghiên cứu Hoa Kỳ nêu trên, 78,0% được dùng ACEi hoặc ARB nhưng chỉ 4,6% được dùng SGLT2i [29]. Tỷ lệ kê SGLT2i còn thấp ở nhiều hệ thống y tế: 14,4% ở người ĐTĐ típ 2 có bệnh thận mạn tại tuyến chăm sóc ban đầu nước Úc [60]; 3,8% ở người chỉ có chỉ định SGLT2i do bệnh thận mạn tại tuyến chăm sóc ban đầu nước Anh [56]; dưới 21% ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, tại chín quốc gia trong nghiên cứu REVEAL-CKD [58]; 14,9% ở người ĐTĐ có chỉ định tim – thận tại Canada, thấp hơn ở người không có chỉ định này (21,2%) [35]; và 42% ở người đủ chỉ định trong nghiên cứu tại bệnh viện tuyến cuối ở Trung Âu [62]. Tại Bỉ năm 2023, trong 9.088 người ĐTĐ típ 2 có bệnh tim mạch do xơ vữa, suy tim hoặc bệnh thận mạn, chỉ 1.632 người được kê SGLT2i hoặc thuốc đồng vận thụ thể GLP-1 [53], tức chưa đến một phần năm số người có chỉ định. Bài báo ghi tỷ lệ 7,5% cho nhóm này [53]; con số đó bằng 1.632 chia cho toàn bộ 21.764 người ĐTĐ típ 2 của quần thể nghiên cứu chứ không phải cho 9.088 người có chỉ định, nên đề cương trình bày số tuyệt đối thay cho tỷ lệ bài báo nêu. Tại ba vùng y tế của Tây Ban Nha, 60% người có bệnh tim mạch hoặc bệnh thận mạn được dùng một trong hai nhóm thuốc này nhưng chỉ 15% được phối hợp cả hai [16]. Với thuốc ức chế hệ renin–angiotensin, tỷ lệ kê ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh là 64,1% [50]; ở tuyến chăm sóc ban đầu của năm nước châu Âu, tỷ lệ này dao động 66,7–87,4% giữa các nước [28]; tại vùng y tế Girona Sud (Tây Ban Nha), thuốc bảo vệ thận chủ yếu được kê ở giai đoạn sớm và ít được dùng ở giai đoạn muộn [19]. Một khảo sát người cung cấp dịch vụ chăm sóc ban đầu tại một bệnh viện cộng đồng ở Hoa Kỳ ghi nhận tăng kali máu và eGFR dưới 30 mL/phút/1,73 m² là rào cản chính khi khởi trị RAASi, còn bảo hiểm y tế là rào cản chính khi khởi trị SGLT2i [55].
+**Điều trị.** Trong 7.199 người bệnh thận do ĐTĐ ở tuyến chăm sóc ban đầu tại Bronx (Hoa Kỳ), 80,3% chưa được kê SGLT2i và 42,0% chưa được kê RAASi [54]. Người đã đạt mục tiêu HbA1c dễ có khoảng trống kê SGLT2i hơn (aOR 2,32) và người đã đạt mục tiêu huyết áp dễ có khoảng trống kê RAASi hơn (aOR 1,34) [54]; theo tác giả, điều này gợi ý bệnh thận do ĐTĐ chưa được nhìn nhận như một chỉ định độc lập của hai nhóm thuốc này [54]. Trong 4.215 người có bệnh thận mạn kèm albumin niệu ở nghiên cứu Hoa Kỳ nêu trên, 78,0% được kê ACEi hoặc ARB nhưng chỉ 4,6% được kê SGLT2i [29]. Tỷ lệ kê SGLT2i còn thấp ở nhiều hệ thống y tế: 14,4% ở người ĐTĐ típ 2 có bệnh thận mạn tại tuyến chăm sóc ban đầu nước Úc [60]; 3,8% ở người chỉ có chỉ định SGLT2i do bệnh thận mạn tại tuyến chăm sóc ban đầu nước Anh [56]; dưới 21% ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, tại chín quốc gia trong nghiên cứu REVEAL-CKD [58]; 14,9% ở người ĐTĐ có chỉ định tim – thận tại Canada, thấp hơn ở người không có chỉ định này (21,2%) [35]; và 42% ở người đủ chỉ định trong nghiên cứu tại bệnh viện tuyến cuối ở Trung Âu [62]. Tại Bỉ năm 2023, trong 9.088 người ĐTĐ típ 2 có bệnh tim mạch do xơ vữa, suy tim hoặc bệnh thận mạn, chỉ 1.632 người được kê SGLT2i hoặc thuốc đồng vận thụ thể GLP-1 [53], tức chưa đến một phần năm số người có chỉ định. Bài báo ghi tỷ lệ 7,5% cho nhóm này [53]; con số đó bằng 1.632 chia cho toàn bộ 21.764 người ĐTĐ típ 2 của quần thể nghiên cứu chứ không phải cho 9.088 người có chỉ định, nên đề cương trình bày số tuyệt đối thay cho tỷ lệ bài báo nêu. Tại ba vùng y tế của Tây Ban Nha, 60% người có bệnh tim mạch hoặc bệnh thận mạn được dùng một trong hai nhóm thuốc này nhưng chỉ 15% được phối hợp cả hai [16]. Với thuốc ức chế hệ renin–angiotensin, tỷ lệ kê ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh là 64,1% [50]; ở tuyến chăm sóc ban đầu của năm nước châu Âu, tỷ lệ này dao động 66,7–87,4% giữa các nước [28]; tại vùng y tế Girona Sud (Tây Ban Nha), thuốc bảo vệ thận chủ yếu được kê ở giai đoạn sớm và ít được dùng ở giai đoạn muộn [19]. Một khảo sát người cung cấp dịch vụ chăm sóc ban đầu tại một bệnh viện cộng đồng ở Hoa Kỳ ghi nhận tăng kali máu và eGFR dưới 30 mL/phút/1,73 m² là rào cản chính khi khởi trị RAASi, còn bảo hiểm y tế là rào cản chính khi khởi trị SGLT2i [55].
 
 Ngoài một tổng quan hệ thống và phân tích gộp [12], một thử nghiệm ngẫu nhiên đơn trung tâm tại Hoa Kỳ [34] và hai can thiệp trước – sau [38, 55], các bằng chứng trên là nghiên cứu quan sát trên dữ liệu thường quy hoặc khảo sát, thực hiện ở Bắc Mỹ, châu Âu và Úc; ngoài các khu vực này chỉ có một nghiên cứu ở Đông Nam Á (Thái Lan) [17], một ở Trinidad [46], một ở Kenya [49] và nghiên cứu REVEAL-CKD ở chín quốc gia [58]. Khác biệt về quần thể (chưa biết hay đã có bệnh thận mạn), khung thời gian (12 hay 15 tháng) và cách xác định xét nghiệm làm các tỷ lệ khó so sánh trực tiếp; vì vậy đề tài định nghĩa cách đo theo năm lịch và theo khuyến cáo ADA 2026 để có thể đối chiếu khi bàn luận. Bảng 1.1 tóm tắt các nghiên cứu chính.
 
@@ -246,7 +248,7 @@ Ngoài một tổng quan hệ thống và phân tích gộp [12], một thử ng
 | Folkerts và cộng sự, 2021 [32] | Hoa Kỳ, dữ liệu bảo hiểm | 1.881.447 người | Creatinin 84,8% và UACR 43,3% trong năm theo dõi |
 | Albekery và cộng sự, 2025 [12] | Tổng quan hệ thống và phân tích gộp 30 nghiên cứu | Hơn 29 triệu người | Tỷ lệ làm UACR gộp 22% (hiệu ứng cố định) và 49% (hiệu ứng ngẫu nhiên) |
 | Cebrián Cuenca và cộng sự, 2026 [24] | Tây Ban Nha, tuyến chăm sóc ban đầu | 5.009 người | Bệnh thận mạn 32,0%, trong đó 54% chưa được chẩn đoán |
-| Kostev và cộng sự, 2025 [42] | Đức, phòng khám đa khoa | 113.996 người bệnh thận mạn | Chẩn đoán được ghi ở 46,9% (52,7% ở người ĐTĐ típ 2) |
+| Kostev và cộng sự, 2025 [42] | Đức, phòng khám bác sĩ đa khoa | 113.996 người bệnh thận mạn | Chẩn đoán được ghi ở 46,9% (52,7% ở người ĐTĐ típ 2) |
 | Rikin và cộng sự, 2023 [54] | Hoa Kỳ, tuyến chăm sóc ban đầu | 7.199 người bệnh thận do ĐTĐ | Chưa được kê SGLT2i 80,3% và chưa được kê RAASi 42,0% |
 | Goldhaber và cộng sự, 2026 [34] | Thử nghiệm ngẫu nhiên CKD-DETECT | 400 người | Cảnh báo điện tử: chỉ định UACR 36,0% so với 11,5% |
 | Bui và cộng sự, 2026 [22] | Việt Nam, người tăng huyết áp điều trị nội trú | 315 người | UACR được làm ở 34,3% |
@@ -409,7 +411,7 @@ Kế hoạch phân tích thống kê (phiên bản 1.0) được khoá trước 
 
 **Phân tích chính.**
 
-- Phương pháp: Ước lượng tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trên toàn bộ N kèm KTC 95% Wilson; không kiểm định giả thuyết (thiết kế theo độ chính xác). Không áp hiệu chỉnh quần thể hữu hạn ở phân tích chính, cho thống nhất với cách tính cỡ mẫu; báo thêm KTC có hiệu chỉnh quần thể hữu hạn như một thông tin phụ, với số người trong khung mẫu lấy từ Sổ khung mẫu.
+- Phương pháp: Ước lượng tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trên toàn bộ N kèm KTC 95% Wilson; không kiểm định giả thuyết (thiết kế theo độ chính xác). Không áp hiệu chỉnh quần thể hữu hạn ở phân tích chính, cho thống nhất với cách tính cỡ mẫu; báo thêm KTC có hiệu chỉnh quần thể hữu hạn như một thông tin phụ, với số người trong khung mẫu lấy từ Sổ khung mẫu (sổ ghi các số đếm khi lập khung mẫu: số người sau gộp lượt khám, hạt giống, số người chỉ có E14 và vị trí hồ sơ tập; không ghi mã người bệnh).
 - Quần thể: Toàn bộ hồ sơ đủ tiêu chuẩn.
 - Trình bày: Tỷ lệ (%) và KTC 95%; kèm hai thành phần: tỷ lệ có ít nhất một creatinin và tỷ lệ có ít nhất một UACR dạng tỷ số. Không báo giá trị p đơn độc.
 - Kết cục phụ 1–3 (phụ 1–2: MT1; phụ 3: MT2): Tỷ lệ và KTC 95% Wilson trên đúng quần thể con; bảng chéo nhóm eGFR × nhóm albumin niệu (A1–A3) theo KDIGO 2024. Mẫu số: dòng “không đủ xét nghiệm để phân loại” tính trên toàn mẫu, ba mức còn lại của Phụ 1 tính trên người đủ xét nghiệm để phân loại; phân bố nhóm eGFR tính trên người có ít nhất một creatinin, phân bố nhóm albumin niệu tính trên người có ít nhất một UACR; bảng chéo tính trên người có ít nhất một trong hai xét nghiệm, phần lõi G1–G5 × A1–A3 là người có cả hai, thêm cột “chưa có UACR” và dòng “chưa có creatinin”. Phụ 2 được báo riêng theo dấu ấn xác nhận bệnh thận mạn (chỉ eGFR, chỉ albumin niệu, cả hai). Người bị loại khỏi mẫu số Phụ 3a, Phụ 3b vì chống chỉ định hoặc không dung nạp ghi trong hồ sơ được báo số lượng.
@@ -669,7 +671,7 @@ Kết quả được trình bày theo thứ tự đặc điểm đối tượng 
 |   | Nội chung (nội tổng hợp) | … (… – …) | … | … (… – …) |
 |   | Khác | … (… – …) | … | … (… – …) |
 
-*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; PR: tỷ số tỷ lệ hiện mắc. PR hiệu chỉnh đồng thời cho mọi biến trong bảng; mô hình hồi quy Poisson với sai số chuẩn vững. Dữ liệu thiếu xử lý bằng gán đa trị (20 bộ dữ liệu); cột cuối là phân tích trên ca đủ dữ liệu (complete case), phân tích độ nhạy về dữ liệu thiếu.
+*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy; PR: tỷ số tỷ lệ hiện mắc. PR hiệu chỉnh đồng thời cho mọi biến trong bảng; mô hình hồi quy Poisson với sai số chuẩn vững. Dữ liệu thiếu xử lý bằng gán đa trị (20 bộ dữ liệu); cột cuối là phân tích trên ca đủ dữ liệu (complete case), phân tích độ nhạy về dữ liệu thiếu (ĐN8).
 
 ![Biểu đồ 3.3](bieu-bang/bieu-do-5-3.png)
 
@@ -704,7 +706,7 @@ Kết quả được trình bày theo thứ tự đặc điểm đối tượng 
 | ĐN11 — Phụ 3a chỉ trên người có lượt khám cuối là lượt kê đơn điều trị ĐTĐ | độ nhạy | … | … (… – …) | chênh … điểm % |
 | ĐN11 — Phụ 3b chỉ trên người có lượt khám cuối là lượt kê đơn điều trị ĐTĐ | độ nhạy | … | … (… – …) | chênh … điểm % |
 
-*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy. Các phân tích đã định trước trong kế hoạch phân tích; phân tích nhóm nhỏ chỉ mang tính thăm dò. Cột cuối: với tỷ lệ ghi chênh lệch (điểm phần trăm) so với ước lượng của phân tích chính; với tỷ số ghi cùng chiều hay khác chiều với mô hình chính. Các dòng nhóm nhỏ: tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trong từng nhóm. Phân tích trên ca đủ dữ liệu so với gán đa trị (dữ liệu thiếu) trình bày ở cột cuối bảng mô hình đa biến.
+*Ghi chú:* Chữ viết tắt — KTC: khoảng tin cậy. Các phân tích đã định trước trong kế hoạch phân tích; phân tích nhóm nhỏ chỉ mang tính thăm dò. Cột cuối: với tỷ lệ ghi chênh lệch (điểm phần trăm) so với ước lượng của phân tích chính; với tỷ số ghi cùng chiều hay khác chiều với mô hình chính. Các dòng nhóm nhỏ: tỷ lệ được xét nghiệm đủ UACR và creatinin năm 2026 trong từng nhóm. Phân tích trên ca đủ dữ liệu so với gán đa trị (ĐN8, dữ liệu thiếu) trình bày ở cột cuối bảng mô hình đa biến (Bảng 3.5).
 
 ![Biểu đồ 3.4](bieu-bang/bieu-do-5-4.png)
 
@@ -738,7 +740,7 @@ Bàn luận lần lượt các kết quả trả lời mục tiêu 2 (Bảng 3.3
 
 Các ý bàn luận chính dự kiến:
 
-1. Mẫu số của Phụ 3a là người có tăng huyết áp và albumin niệu đã xác nhận, đúng khuyến cáo 1.2.1 của KDIGO 2022 [40], nên khi so với y văn cần nêu rõ khác biệt mẫu số. Ở Hoa Kỳ, 78,0% người ĐTĐ típ 2 có bệnh thận mạn kèm albumin niệu được dùng ACEi hoặc ARB, nhưng nghiên cứu này chỉ gồm người có UACR từ 200 đến 5.000 mg/g [29]. Tỷ lệ kê thuốc ức chế hệ renin–angiotensin dao động 66,7–87,4% giữa năm nước châu Âu [28] và là 64,1% ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh [50]. Tại Bệnh viện Nội tiết Trung ương, trong 475 người ĐTĐ típ 2 có bệnh thận mạn được phân tích thuốc kiểm soát huyết áp, 94,73% được kê ACEi hoặc ARB đơn độc hay phối hợp [11]. Phân tích độ nhạy ĐN10 cho biết kết quả của đề tài phụ thuộc bao nhiêu vào việc mã tăng huyết áp được ghi đủ hay thiếu.
+1. Mẫu số của Phụ 3a là người có tăng huyết áp và albumin niệu đã xác nhận, đúng khuyến cáo 1.2.1 của KDIGO 2022 [40], nên khi so với y văn cần nêu rõ khác biệt mẫu số. Ở Hoa Kỳ, 78,0% người ĐTĐ típ 2 có bệnh thận mạn kèm albumin niệu được kê ACEi hoặc ARB, nhưng nghiên cứu này chỉ gồm người có UACR từ 200 đến 5.000 mg/g [29]. Tỷ lệ kê thuốc ức chế hệ renin–angiotensin dao động 66,7–87,4% giữa năm nước châu Âu [28] và là 64,1% ở người có cả bệnh thận mạn và ĐTĐ típ 2 tại Anh [50]. Tại Bệnh viện Nội tiết Trung ương, trong 475 người ĐTĐ típ 2 có bệnh thận mạn được phân tích thuốc kiểm soát huyết áp, 94,73% được kê ACEi hoặc ARB đơn độc hay phối hợp [11]. Phân tích độ nhạy ĐN10 cho biết kết quả của đề tài phụ thuộc bao nhiêu vào việc mã tăng huyết áp được ghi đủ hay thiếu.
 
 2. Tỷ lệ dùng SGLT2i ở người đủ chỉ định thấp ở các hệ thống y tế đã được mô tả. Tỷ lệ này là 4,6% ở người bệnh thận mạn kèm albumin niệu tại Hoa Kỳ [29], 3,8% ở người chỉ có chỉ định do bệnh thận mạn tại Anh [56], 14,4% ở người ĐTĐ típ 2 có bệnh thận mạn tại Úc [60], dưới 21% ở người bệnh thận mạn giai đoạn 3 chưa được ghi nhận chẩn đoán, không giới hạn ở người ĐTĐ, trong nghiên cứu REVEAL-CKD [58] và 42% ở người đủ chỉ định tại một bệnh viện tuyến cuối ở Trung Âu [62]. Trong nước, tỷ lệ kê SGLT2i là 42,09% ở người ĐTĐ típ 2 có bệnh thận mạn tại Bệnh viện Nội tiết Trung ương [11] và 1,1% ở người ĐTĐ típ 2 ngoại trú tại Bệnh viện Nhân dân Gia Định với số liệu năm 2021–2022 [2]. Một phần khác biệt đến từ định nghĩa “đang dùng”: tại Bệnh viện Thanh Nhàn, ở nhóm có suy tim, tỷ lệ được kê SGLT2i ít nhất một lần là 69,2% nhưng tỷ lệ kê liên tục chỉ 7,7% [1]. Đề tài định nghĩa “đang dùng” là có đơn tại lượt khám cuối, gần với tình trạng đang điều trị hơn là “từng được kê”, nên tỷ lệ có thể thấp hơn các tỷ lệ “ít nhất một lần”; ĐN7 và ĐN11 cho biết ước lượng thay đổi bao nhiêu khi tính thuốc ngoài đơn và khi lượt khám cuối là lượt kê đơn điều trị ĐTĐ.
 
@@ -974,7 +976,7 @@ Chủ nhiệm đề tài (ký, ghi rõ họ tên): ………………………�
 |---|---|---|---|
 | 34 | Số kết quả creatinin huyết thanh trong eHospital năm 2026 | ……… (từ 0 đến 100) | so_lan_creat |
 | 35 | Đơn vị creatinin trên eHospital | ☐ 1. µmol/L  ☐ 2. mg/dL | creat_don_vi |
-| 36 | Creatinin — kết quả thứ 1: ngày | …… /…… /………… | creat_1_ngay |
+| 36 | Creatinin — kết quả thứ 1: ngày (xếp theo thời gian; có nhiều hơn 6 kết quả thì ô 1 là kết quả đầu tiên năm 2026, ô 2–6 là 5 kết quả gần nhất) | …… /…… /………… | creat_1_ngay |
 | 37 | Creatinin — kết quả thứ 1: giá trị | ……… (từ 0,1 đến 2000) | creat_1_gt |
 | 38 | Creatinin — kết quả thứ 2: ngày | …… /…… /………… | creat_2_ngay |
 | 39 | Creatinin — kết quả thứ 2: giá trị | ……… (từ 0,1 đến 2000) | creat_2_gt |
@@ -987,16 +989,16 @@ Chủ nhiệm đề tài (ký, ghi rõ họ tên): ………………………�
 | 46 | Creatinin — kết quả thứ 6: ngày | …… /…… /………… | creat_6_ngay |
 | 47 | Creatinin — kết quả thứ 6: giá trị | ……… (từ 0,1 đến 2000) | creat_6_gt |
 | 48 | Số kết quả UACR (tỷ số albumin/creatinin niệu) trong eHospital năm 2026 | ……… (từ 0 đến 60) | so_lan_uacr |
-| 49 | Có xét nghiệm albumin hoặc protein niệu dạng KHÁC trong eHospital năm 2026 (nồng độ microalbumin niệu, que nhúng…) | ☐ 1. Có  ☐ 0. Không | alb_khac |
-| 50 | Đơn vị UACR trên eHospital | ☐ 1. mg/g  ☐ 2. mg/mmol | uacr_don_vi |
-| 51 | UACR — kết quả thứ 1: ngày | …… /…… /………… | uacr_1_ngay |
-| 52 | UACR — kết quả thứ 1: giá trị | ……… (từ 0 đến 10.000) | uacr_1_gt |
-| 53 | UACR — kết quả thứ 2: ngày | …… /…… /………… | uacr_2_ngay |
-| 54 | UACR — kết quả thứ 2: giá trị | ……… (từ 0 đến 10.000) | uacr_2_gt |
-| 55 | UACR — kết quả thứ 3: ngày | …… /…… /………… | uacr_3_ngay |
-| 56 | UACR — kết quả thứ 3: giá trị | ……… (từ 0 đến 10.000) | uacr_3_gt |
-| 57 | UACR — kết quả thứ 4: ngày | …… /…… /………… | uacr_4_ngay |
-| 58 | UACR — kết quả thứ 4: giá trị | ……… (từ 0 đến 10.000) | uacr_4_gt |
+| 49 | Đơn vị UACR trên eHospital | ☐ 1. mg/g  ☐ 2. mg/mmol | uacr_don_vi |
+| 50 | UACR — kết quả thứ 1: ngày (xếp theo thời gian; có nhiều hơn 4 kết quả thì ô 1 là kết quả đầu tiên năm 2026, ô 2–4 là 3 kết quả gần nhất) | …… /…… /………… | uacr_1_ngay |
+| 51 | UACR — kết quả thứ 1: giá trị | ……… (từ 0 đến 10.000) | uacr_1_gt |
+| 52 | UACR — kết quả thứ 2: ngày | …… /…… /………… | uacr_2_ngay |
+| 53 | UACR — kết quả thứ 2: giá trị | ……… (từ 0 đến 10.000) | uacr_2_gt |
+| 54 | UACR — kết quả thứ 3: ngày | …… /…… /………… | uacr_3_ngay |
+| 55 | UACR — kết quả thứ 3: giá trị | ……… (từ 0 đến 10.000) | uacr_3_gt |
+| 56 | UACR — kết quả thứ 4: ngày | …… /…… /………… | uacr_4_ngay |
+| 57 | UACR — kết quả thứ 4: giá trị | ……… (từ 0 đến 10.000) | uacr_4_gt |
+| 58 | Có xét nghiệm albumin hoặc protein niệu dạng KHÁC trong eHospital năm 2026 (nồng độ microalbumin niệu, que nhúng…) | ☐ 1. Có  ☐ 0. Không | alb_khac |
 | 59 | Loại xét nghiệm albumin/protein niệu dạng khác | ☐ 1. Nồng độ microalbumin niệu  ☐ 2. Que nhúng protein niệu  ☐ 3. Protein niệu 24 giờ hoặc tỷ số protein/creatinin  ☐ 4. Khác | alb_khac_loai |
 | 60 | Có ít nhất một kết quả dạng khác vượt giới hạn tham chiếu của phòng xét nghiệm | ☐ 1. Có  ☐ 0. Không | alb_khac_bat_thuong |
 
@@ -1015,9 +1017,9 @@ Chủ nhiệm đề tài (ký, ghi rõ họ tên): ………………………�
 
 | Câu | Nội dung | Trả lời | Mã biến |
 |---|---|---|---|
-| 67 | Nhóm thuốc hạ glucose có trong đơn tại lượt khám cuối năm 2026 (chọn mọi nhóm có trong đơn) | ☐ 1. Metformin  ☐ 2. Sulfonylurea  ☐ 3. Ức chế DPP-4  ☐ 4. Ức chế SGLT2  ☐ 5. Đồng vận thụ thể GLP-1  ☐ 6. Thiazolidinedion  ☐ 7. Ức chế alpha-glucosidase  ☐ 8. Insulin  ☐ 9. Nhóm khác  ☐ 0. Không có thuốc hạ glucose | thuoc_ha_glucose |
+| 67 | Nhóm thuốc hạ glucose có trong đơn tại lượt khám cuối năm 2026 (chọn mọi nhóm có trong đơn; viên phối hợp đánh dấu mọi nhóm thành phần) | ☐ 1. Metformin  ☐ 2. Sulfonylurea  ☐ 3. Ức chế DPP-4  ☐ 4. Ức chế SGLT2  ☐ 5. Đồng vận thụ thể GLP-1  ☐ 6. Thiazolidinedion  ☐ 7. Ức chế alpha-glucosidase  ☐ 8. Insulin  ☐ 9. Nhóm khác  ☐ 0. Không có thuốc hạ glucose | thuoc_ha_glucose |
 | 68 | Có ít nhất một đơn thuốc hạ glucose ở bất kỳ lượt khám nào năm 2026 | ☐ 1. Có  ☐ 0. Không | don_ha_glucose_nam |
-| 69 | ACEi hoặc ARB có trong đơn tại lượt khám cuối năm 2026 | ☐ 0. Không  ☐ 1. ACEi  ☐ 2. ARB  ☐ 3. Cả ACEi và ARB | raasi |
+| 69 | ACEi hoặc ARB có trong đơn tại lượt khám cuối năm 2026 (kể cả viên phối hợp, ví dụ perindopril/amlodipin) | ☐ 0. Không  ☐ 1. ACEi  ☐ 2. ARB  ☐ 3. Cả ACEi và ARB | raasi |
 | 70 | Bệnh án ghi người bệnh đang dùng nhưng KHÔNG có trong đơn eHospital (thuốc kê hoặc mua ngoài; có thể chọn cả hai) | ☐ 1. ACEi hoặc ARB  ☐ 2. Ức chế SGLT2  ☐ 0. Không có | thuoc_ngoai_don |
 | 71 | Hồ sơ ghi rõ chống chỉ định hoặc không dung nạp ACEi/ARB | ☐ 1. Có  ☐ 0. Không | ccd_raasi |
 | 72 | Lý do được ghi | ☐ 1. Tăng kali máu  ☐ 2. Phù mạch  ☐ 3. Hạ huyết áp  ☐ 4. Tăng creatinin hoặc tổn thương thận cấp  ☐ 5. Có thai hoặc dự định có thai  ☐ 6. Khác | ccd_raasi_ly_do |
@@ -1127,9 +1129,9 @@ Người thu thập: ……………………………   Ngày thu thập: …�
 | Loại trừ | Có thai | Chương O (O00–O99), Z33 | ICD-10 (WHO) |
 | Tăng huyết áp | Bệnh tăng huyết áp | I10–I15 | ICD-10 (WHO) |
 | Tim mạch do xơ vữa | Bệnh tim thiếu máu cục bộ; nhồi máu não, đột quỵ, hẹp tắc động mạch não/trước não; cơn thiếu máu não thoáng qua; xơ vữa động mạch; bệnh mạch máu ngoại biên; tình trạng sau bắc cầu hoặc can thiệp mạch vành | I20–I25, I63–I66, G45, I70, I73.9, Z95.1, Z95.5 | ICD-10 (WHO) |
-| Suy tim | Suy tim; bệnh tim do tăng huyết áp có suy tim | I50, I11.0, I13.0, I13.2 | ICD-10 (WHO) |
+| Suy tim | Suy tim; bệnh tim do tăng huyết áp có suy tim; bệnh tim và thận do tăng huyết áp có suy tim | I50, I11.0, I13.0, I13.2 | ICD-10 (WHO) |
 | BTM đã được ghi nhận (kết cục phụ) | Bệnh thận mạn; ĐTĐ típ 2 có biến chứng thận; bệnh cầu thận trong ĐTĐ | N18, E11.2, N08.3 | ICD-10 (WHO) |
-| BTM — danh mục mở rộng (phân tích độ nhạy) | Suy thận không xác định; bệnh thận do tăng huyết áp; protein niệu | N19, I12, I13, R80 | ICD-10 (WHO) |
+| BTM — danh mục mở rộng (phân tích độ nhạy) | Suy thận không xác định; bệnh thận do tăng huyết áp; bệnh tim và thận do tăng huyết áp; protein niệu đơn độc | N19, I12, I13, R80 | ICD-10 (WHO) |
 | Thuốc | Metformin | A10BA02 | ATC (WHO) |
 | Thuốc | Sulfonylurea | A10BB | ATC (WHO) |
 | Thuốc | Ức chế DPP-4 | A10BH | ATC (WHO) |
@@ -1138,10 +1140,11 @@ Người thu thập: ……………………………   Ngày thu thập: …�
 | Thuốc | Thiazolidinedion | A10BG | ATC (WHO) |
 | Thuốc | Ức chế alpha-glucosidase | A10BF | ATC (WHO) |
 | Thuốc | Insulin | A10A | ATC (WHO) |
+| Thuốc | Phối hợp thuốc hạ glucose uống (đánh dấu mọi nhóm thành phần) | A10BD | ATC (WHO) |
 | Thuốc | ACEi đơn chất / phối hợp | C09A / C09B | ATC (WHO) |
 | Thuốc | ARB đơn chất / phối hợp | C09C / C09D | ATC (WHO) |
 
-Mã ICD-10 theo bảng WHO mà eHospital đang dùng; mã thuốc theo hệ phân loại ATC của WHO.
+Mã ICD-10 theo bảng WHO mà eHospital đang dùng; mã thuốc theo hệ phân loại ATC của WHO; viên phối hợp (A10BD, C09B, C09D) được tính cho mọi nhóm thành phần.
 
 ---
 
@@ -1189,7 +1192,7 @@ Tiến độ thực hiện theo các mốc ở mục 2.6.2, từ chốt đề c�
 | Mục | Nội dung |
 |---|---|
 | Tên đề tài | Thực trạng phát hiện và điều trị bảo vệ thận ở bệnh nhân đái tháo đường típ 2 điều trị ngoại trú tại Bệnh viện Quân y 175 theo KDIGO 2022, KDIGO 2024 và ADA 2026 |
-| Chủ nhiệm đề tài | ……… |
+| Chủ nhiệm đề tài | BS.CKI Nguyễn Hà Luân – Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175 |
 | Đơn vị thực hiện | Khoa Khám bệnh, Bệnh viện Quân y 175, Thành phố Hồ Chí Minh |
 | Thiết kế | Nghiên cứu cắt ngang mô tả có phân tích |
 | Thời gian thực hiện | Cửa sổ dữ liệu hồi cứu 01/01/2026–31/12/2026; thực hiện dự kiến 11/2026–09/2027; trích hồ sơ dự kiến 16/02–02/04/2027, sau khi Hội đồng Đạo đức phê duyệt (chi tiết ở mục 2.2 và 2.6.2) |
