@@ -124,7 +124,10 @@ PHAN: Dict[str, str] = {
 _DE_MUC_RE = re.compile(r"^(#{1,4})\s+(.*\S)\s*$", re.M)
 #: Mục phương pháp không lấy bằng chứng ở Đặt vấn đề/Tổng quan (vd «1.2. Công cụ đo lường…» của tổng quan KHÔNG phải
 #: công cụ của đề tài — từng làm CROSS 7a «đạt» nhờ đoạn tổng quan về SERVQUAL, 21/11/2026).
-_PHAN_MO_DAU = frozenset({"bia", "dat_van_de", "tong_quan", "muc_tieu"})
+#: 02/12/2026: thêm «dau» — đề mục tên đề cương cấp 1 «# ĐỀ CƯƠNG TỔNG QUAN Ô/TỔNG QUAN HỆ THỐNG…» từng bị coi là
+#: chương «Tổng quan tài liệu» (khớp `_CHUONG_MO_DAU`) nên rơi khỏi khối tiêu đề ⇒ mục «tiêu đề nêu thiết kế» của
+#: PRIOR/PRISMA-P báo thiếu dù tiêu đề có ghi.
+_PHAN_MO_DAU = frozenset({"bia", "dau", "dat_van_de", "tong_quan", "muc_tieu"})
 _CHUONG_MO_DAU = re.compile(r"ĐẶT VẤN ĐỀ|TỔNG QUAN", re.IGNORECASE)
 
 
@@ -796,25 +799,74 @@ def _muc_bang(chuan: str, bang: Dict[str, tuple]) -> List[MucKiem]:
     return ra
 
 
-def chuan_ap_dung(thiet_ke: str, md: str) -> List[Tuple[str, str]]:
-    """[(tên chuẩn, lý do áp dụng)] cho thiết kế và nội dung đề cương."""
+#: (02/12/2026) Biến thể khai trong study_meta nhưng không có trong sổ `bien_the_thiet_ke.BIEN_THE` — không xác
+#: định được chuẩn báo cáo riêng ⇒ một dòng chuẩn CƠ SỞ «chưa đo được» (fail-closed; G1-AUTO-02f cũng chặn ở cổng G1).
+CHUAN_BIEN_THE_LA = "(biến thể không xác định)"
+#: Chuẩn của biến thể THAY cho chuẩn điều kiện của mã chuỗi: CONSORT-SW 2018 là phần mở rộng riêng cho thử nghiệm cụm
+#: bậc thang và lệch khỏi phần mở rộng cụm (Campbell 2012) ở mục 2b và 9 (Hemming 2018, Box 1) — đề cương stepped-wedge
+#: không bị đòi đồng thời hai bộ mục cụm khác nhau.
+_THAY_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"CONSORT-SW 2018": ("CONSORT Cluster 2012",)}
+
+
+def bien_the_tu_meta(meta: object) -> str:
+    """Mã biến thể thiết kế khai ở `gate_params.G1.bien_the_thiet_ke.ma` ("" khi không khai)."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    return str(BT.khoi(meta if isinstance(meta, dict) else None).get("ma") or "").strip()
+
+
+def bien_the_cua(out_dir: Path) -> str:
+    """Mã biến thể thiết kế của đề tài (đọc `study_meta.json`); "" khi không khai hoặc không đọc được."""
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return bien_the_tu_meta(meta)
+
+
+def chuan_cua_bien_the(ma_thiet_ke: str, bien_the: Optional[str]) -> List[Tuple[str, str]]:
+    """[(tên chuẩn, lý do)] chuẩn báo cáo RIÊNG của biến thể (`bien_the_thiet_ke.BIEN_THE[…]["chuan_bao_cao"]`).
+
+    Lý do bắt đầu bằng «thiết kế» ⇒ tính là chuẩn CƠ SỞ (`chuan_co_so_chua_do`): chuẩn của biến thể chưa đo được thì
+    `loi_k17` báo lỗi, không bao giờ đạt. Biến thể ngoài sổ ⇒ `CHUAN_BIEN_THE_LA`."""
+    bt = str(bien_the or "").strip()
+    if not bt:
+        return []
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    nhan = f"thiết kế {ma_thiet_ke} · biến thể {bt}"
+    muc = BT.BIEN_THE.get(bt)
+    if muc is None:
+        return [(CHUAN_BIEN_THE_LA, nhan)]
+    return [(ten, nhan) for ten, _trich, _pmid in muc.get("chuan_bao_cao") or ()]
+
+
+def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> List[Tuple[str, str]]:
+    """[(tên chuẩn, lý do áp dụng)] cho thiết kế và nội dung đề cương.
+
+    `bien_the` (02/12/2026): mã biến thể ở `gate_params.G1.bien_the_thiet_ke.ma` (`bien_the_cua`) — cộng chuẩn báo cáo
+    riêng của biến thể như chuẩn cơ sở; chuẩn thay thế (`_THAY_BOI_BIEN_THE`) bỏ chuẩn điều kiện tương ứng."""
     ma = S.canonical_design_code(thiet_ke) or ""
     ra = [(c, f"thiết kế {ma}") for c in CHUAN_CO_SO.get(ma, ())]
     if ma == "economic" and co_dieu_kien(TAC_DONG_NGAN_SACH, md) and not co_dieu_kien(KINH_TE, md):
         ra = [("ISPOR BIA GPP II 2014", "thiết kế economic — phân tích tác động ngân sách (không dùng CHEERS)")]
     if not ra:
         ra.append(("(không xác định)", f"mã thiết kế «{thiet_ke}» ngoài bảng chuẩn"))
+    da_co = {c for c, _ in ra}
+    ra += [(c, ly) for c, ly in chuan_cua_bien_the(ma, bien_the) if c not in da_co]
+    bi_thay = {x for c, _ in ra for x in _THAY_BOI_BIEN_THE.get(c, ())}
     if ma in _KHONG_NGUOI_THAM_GIA:
         # Tổng quan hệ thống: dữ liệu là các nghiên cứu đã công bố — không có người tham gia, không dữ liệu thường quy.
         return ra
     for ten, mau, ly_do in CHUAN_DIEU_KIEN:
-        if ten in {c for c, _ in ra}:
+        if ten in {c for c, _ in ra} or ten in bi_thay:
             continue  # chuẩn cơ sở của thiết kế đã có (vd COREQ cho thiết kế định tính)
         if all(co_dieu_kien(m, md) for m in ((mau,) if isinstance(mau, str) else mau)):
             ra.append((ten, ly_do))
     if ma == "rct":
         van_tk = van_thiet_ke_de_tai(md)
-        ra += [(ten, ly_do) for ten, mau, ly_do in CHUAN_DIEU_KIEN_RCT if co_dieu_kien(mau, van_tk)]
+        ra += [(ten, ly_do) for ten, mau, ly_do in CHUAN_DIEU_KIEN_RCT
+               if ten not in bi_thay and co_dieu_kien(mau, van_tk)]
     ra.append(("Việt Nam", "mọi đề tài có người tham gia thực hiện tại Việt Nam"))
     return ra
 
@@ -1248,13 +1300,16 @@ def danh_sach_muc(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]:
     return TC.danh_sach_muc_them(chuan)
 
 
-def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Optional[bool] = None
-              ) -> Dict[str, object]:
+def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Optional[bool] = None,
+              bien_the: Optional[str] = None) -> Dict[str, object]:
     """Đối chiếu đầy đủ: {'chuan': [...], 'ket_qua': [KetQua], 'chua_do': [(chuẩn, lý do)]}.
 
     `che_do="ban_thao"` (K18, 22/11/2026): đối chiếu BẢN THẢO — mục `ke_hoach`/`bao_cao` thành bắt buộc, tìm theo
     chương IMRAD, RCT dùng CONSORT 2025; `co_so_lieu` False (mặc định: tự nhận khi còn ô [CẦN…]) ⇒ phần kết quả/bàn
-    luận báo «chua_do». Thêm khoá 'cau_truc' (chương IMRAD thiếu). Chi tiết: `tieu_chi_ban_thao.py`."""
+    luận báo «chua_do». Thêm khoá 'cau_truc' (chương IMRAD thiếu). Chi tiết: `tieu_chi_ban_thao.py`.
+
+    `bien_the` (02/12/2026, chỉ chế độ đề cương): mã biến thể thiết kế — xem `chuan_ap_dung`. K18 (bản thảo) chưa
+    nối biến thể."""
     if che_do in ("ban_thao", "giao_thuc"):
         import tieu_chi_ban_thao as TB  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
 
@@ -1266,7 +1321,7 @@ def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Opti
         raise ValueError(f"che_do phải là de_cuong, ban_thao hoặc giao_thuc, nhận {che_do!r}")
     md = unicodedata.normalize("NFC", md)
     cac_phan = tach_phan(md)
-    ap_dung = chuan_ap_dung(thiet_ke, md)
+    ap_dung = chuan_ap_dung(thiet_ke, md, bien_the)
     ket_qua: List[KetQua] = []
     chua_do: List[Tuple[str, str]] = []
     import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
@@ -1274,7 +1329,13 @@ def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Opti
     for chuan, _ly_do in ap_dung:
         muc = danh_sach_muc(chuan, thiet_ke)
         if muc is None:
-            chua_do.append((chuan, "chuẩn chưa có tiêu chí kiểm tự động theo mục — KHÔNG ĐO ĐƯỢC, không tính là đạt"))
+            if chuan == CHUAN_BIEN_THE_LA:
+                ly = (f"biến thể «{bien_the}» không có trong sổ bien_the_thiet_ke — không xác định được chuẩn báo cáo "
+                      "riêng, KHÔNG ĐO ĐƯỢC, không tính là đạt")
+            else:
+                ly = TC.CHUAN_CHUA_CO_NGUON.get(chuan) or ("chuẩn chưa có tiêu chí kiểm tự động theo mục — KHÔNG ĐO "
+                                                           "ĐƯỢC, không tính là đạt")
+            chua_do.append((chuan, ly))
             continue
         # (22/11/2026) chuẩn có tiêu chí nhưng CHƯA kiểm chứng trên văn bản nào của hệ ⇒ mọi mục «chưa đo được»
         chua_kiem = TC.CHUAN_CHUA_CO_VAN_BAN.get(chuan)
@@ -1294,7 +1355,7 @@ def chuan_co_so_chua_do(kq: Dict[str, object]) -> set:
     return {c for c, ly_do in kq["chuan"] if ly_do.startswith("thiết kế")} & {c for c, _l in kq["chua_do"]}
 
 
-def loi_k17(md: str, thiet_ke: str) -> List[str]:
+def loi_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]:
     """Lỗi K17 cho bộ kiểm đề cương nộp: mục bắt buộc/kế hoạch còn thiếu yếu tố của MỌI chuẩn đã đối chiếu.
 
     22/11/2026: gỡ tập miễn chặn «chờ bộ sinh phủ» (SPIRIT, PRISMA-P, STARD, TRIPOD+AI, CHEERS) — bộ sinh đề
@@ -1302,19 +1363,20 @@ def loi_k17(md: str, thiet_ke: str) -> List[str]:
     (COREQ, SRQR, GRAMMS cũng vậy — `tieu_chi_chuan_de_cuong.CHUAN_DA_DOI_CHIEU_CHUA_CHAN` rỗng). Chuẩn CƠ SỞ của
     thiết kế mà hệ CHƯA ĐO ĐƯỢC (không có tiêu chí, hoặc tiêu chí chưa kiểm chứng trên văn bản nào —
     `tieu_chi_chuan_de_cuong.CHUAN_CHUA_CO_VAN_BAN`) cũng là một dòng lỗi: «không đo được» không bao giờ là «đạt», nên
-    đề cương không được báo đạt K17 khi chuẩn chính của chính thiết kế đó chưa đo."""
-    kq = doi_chieu(md, thiet_ke)
+    đề cương không được báo đạt K17 khi chuẩn chính của chính thiết kế đó chưa đo. `bien_the` (02/12/2026): chuẩn
+    báo cáo của biến thể thiết kế tính là chuẩn cơ sở (`chuan_cua_bien_the`)."""
+    kq = doi_chieu(md, thiet_ke, bien_the=bien_the)
     ra = [_dong_k17(r) for r in kq["ket_qua"] if r.trang_thai == "thieu"]
     co_so = chuan_co_so_chua_do(kq)
     ra += [f"K17 {c} CHƯA ĐO ĐƯỢC — {ly_do}" for c, ly_do in kq["chua_do"] if c in co_so]
     return ra
 
 
-def canh_bao_k17(md: str, thiet_ke: str) -> List[str]:
+def canh_bao_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]:
     """Cảnh báo K17 (không chặn nộp): mục thiếu của chuẩn đã đối chiếu bảng gốc nhưng chưa bật chặn
     (`tieu_chi_chuan_de_cuong.CHUAN_DA_DOI_CHIEU_CHUA_CHAN` — hiện rỗng) và chuẩn CÓ ĐIỀU KIỆN chưa đo được (vd ISPOR
     BIA) — không tính là đạt."""
-    kq = doi_chieu(md, thiet_ke)
+    kq = doi_chieu(md, thiet_ke, bien_the=bien_the)
     ra = [_dong_k17(r) + " [chưa đối chiếu bảng gốc]" for r in kq["ket_qua"] if r.trang_thai == "canh_bao"]
     co_so = chuan_co_so_chua_do(kq)
     ra += [f"K17 {c} chưa đo được — {ly_do} [không tính là đạt]" for c, ly_do in kq["chua_do"] if c not in co_so]
@@ -1335,6 +1397,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--study", required=True)
     ap.add_argument("--tep", type=Path, help="tệp Markdown (mặc định: đề cương nộp Hội đồng của đề tài)")
     ap.add_argument("--thiet-ke", help="ghi đè mã thiết kế (mặc định: study_meta gate_params.G1.design)")
+    ap.add_argument("--bien-the",
+                    help="ghi đè mã biến thể thiết kế (mặc định: study_meta gate_params.G1.bien_the_thiet_ke.ma)")
     ap.add_argument("--chi-tiet", action="store_true", help="in cả bằng chứng của mục đạt")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--che-do", choices=("de_cuong", "ban_thao", "giao_thuc"), default="de_cuong",
@@ -1355,9 +1419,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Không thấy tệp: {tep}")
         return 2
     thiet_ke = a.thiet_ke or _thiet_ke_cua(out_dir)
+    bien_the = a.bien_the if a.bien_the is not None else bien_the_cua(out_dir)
     van = tep.read_text(encoding="utf-8")
     kq = doi_chieu(van, thiet_ke, che_do=a.che_do,
-                   co_so_lieu=True if a.nop else (False if a.che_do == "giao_thuc" else None))
+                   co_so_lieu=True if a.nop else (False if a.che_do == "giao_thuc" else None),
+                   bien_the=bien_the if a.che_do == "de_cuong" else None)
     kqs: List[KetQua] = kq["ket_qua"]
     thieu = [r for r in kqs if r.trang_thai == "thieu"]
     cau_truc: List[str] = list(kq.get("cau_truc") or [])
@@ -1365,13 +1431,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     co_so = chuan_co_so_chua_do(kq)
     chua_do_co_so = [c for c, _l in kq["chua_do"] if c in co_so] if a.che_do == "de_cuong" else []
     if a.json:
-        print(json.dumps({"study": a.study, "thiet_ke": thiet_ke, "che_do": a.che_do, "chuan": kq["chuan"],
+        print(json.dumps({"study": a.study, "thiet_ke": thiet_ke, "bien_the": bien_the, "che_do": a.che_do,
+                          "chuan": kq["chuan"],
                           "chua_do": kq["chua_do"], "cau_truc": cau_truc, "co_so_lieu": kq.get("co_so_lieu"),
                           "ket_qua": [asdict(r) for r in kqs]}, ensure_ascii=False, indent=1))
         return 1 if (thieu or cau_truc or chua_do_co_so) else 0
     loai = {"ban_thao": "bản thảo (K18)", "giao_thuc": "bài báo giao thức (K18 · tiêu chí K17)"}.get(a.che_do,
                                                                                                "đề cương (K17)")
-    print(f"Đối chiếu chuẩn theo mục — {loai} — {a.study} (thiết kế: {thiet_ke or 'chưa ghi'})")
+    print(f"Đối chiếu chuẩn theo mục — {loai} — {a.study} (thiết kế: {thiet_ke or 'chưa ghi'}"
+          + (f" · biến thể: {bien_the}" if bien_the and a.che_do == "de_cuong" else "") + ")")
     if a.che_do == "ban_thao":
         print("  số liệu: " + ("đã có — chấm cả kết quả/bàn luận" if kq.get("co_so_lieu") else
                                "CHƯA CÓ (còn ô [CẦN…]) — kết quả/bàn luận báo «chưa đo được»"))

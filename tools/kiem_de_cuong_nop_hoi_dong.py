@@ -981,7 +981,7 @@ def loi_k19(md: str, don_vi: str = "") -> List[str]:
     return loi
 
 
-def loi_k17(md: str, thiet_ke: str) -> List[str]:
+def loi_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]:
     """K17 (21/11/2026, bác sĩ: «từng tiêu chuẩn trong từng cấu trúc đề cương phải đạt tiêu chuẩn», cho MỌI thiết kế) —
     đề cương nộp phải đủ yếu tố của từng mục phương pháp/kế hoạch của mọi chuẩn áp dụng: STROBE 2007 (quan sát), RECORD
     2015 (dữ liệu thường quy), CROSS 2021 (khảo sát bằng bộ câu hỏi), chuẩn Việt Nam (TT43/2024, Luật 91/2025),
@@ -994,10 +994,13 @@ def loi_k17(md: str, thiet_ke: str) -> List[str]:
     Chặn MỌI đề cương nộp, cả bản nháp cấu trúc cũ 1–7 (21/11/2026): trước đó chỉ chặn bản theo khuôn «# CHƯƠNG 1.»
     (cùng điều kiện K14) vì bộ sinh còn tạo đề cương thiếu ~50 mục chuẩn trên 8 giả lập; nay bộ sinh dựng từng mục từ
     quyết định đã chốt và 8 thiết kế giả lập đạt K17, nên bản nháp cũng phải đạt trước khi đến tay Hội đồng. Dòng còn ô
-    trống «………» không làm bằng chứng cho yếu tố nào (`kiem_chuan_de_cuong_theo_muc.o_trong_quanh`)."""
+    trống «………» không làm bằng chứng cho yếu tố nào (`kiem_chuan_de_cuong_theo_muc.o_trong_quanh`).
+
+    `bien_the` (02/12/2026): mã biến thể thiết kế (`gate_params.G1.bien_the_thiet_ke.ma`) — chuẩn báo cáo riêng của
+    biến thể (CONSORT-SW, PRIOR, STROBE-MR…) đo như chuẩn cơ sở; chuẩn chưa có nguồn bảng gốc ⇒ «chưa đo được» (lỗi)."""
     import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
 
-    return KCM.loi_k17(md, thiet_ke)
+    return KCM.loi_k17(md, thiet_ke, bien_the)
 
 
 def loi_k9(out_dir: Path, md: str, thiet_ke: str) -> List[str]:
@@ -1021,7 +1024,7 @@ def canh_bao_k17(out_dir: Path, study: str) -> List[str]:
         return []
     import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
 
-    return KCM.canh_bao_k17(md, _thiet_ke(Path(out_dir)))
+    return KCM.canh_bao_k17(md, _thiet_ke(Path(out_dir)), KCM.bien_the_cua(Path(out_dir)))
 
 
 def loi_k20(out_dir: Path, study: str, loi_truoc: List[str]) -> List[str]:
@@ -1156,7 +1159,9 @@ def kiem(out_dir: Path, study: str) -> List[str]:
     loi.extend(loi_k14(md))
     loi.extend(loi_k15(md))
     loi.extend(loi_k16(out_dir, md))
-    loi.extend(loi_k17(md, tk))
+    import kiem_chuan_de_cuong_theo_muc as _KCM  # noqa: PLC0415
+
+    loi.extend(loi_k17(md, tk, _KCM.bien_the_cua(out_dir)))
     try:
         import khuon_de_cuong_bvqy175 as KDC  # noqa: PLC0415
 
