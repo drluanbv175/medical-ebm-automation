@@ -288,10 +288,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 03/12/2026: đồng bộ bản sao dieu-phoi-g1.md, dieu-phoi-nghien-cuu.md, ke-hoach-trien-khai.md với nguồn gốc
 # (tools/dong_bo_agent_y_khoa.py).
 # 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 03/12/2026: merge nhánh gốc y khoa vào #495 — sinh lại manifest cho agent G1-AUTO-08 (dieu-phoi-g1,
-# ke-hoach-trien-khai) từ PR cặp gốc #596.
+# 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 04/12/2026: merge nhánh gốc vào #495 (sau #497) — sinh lại manifest agent (tools/dong_bo_agent_y_khoa.py).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "4489816cbaabb8c06d833e9e0e62c0eaa0101e5c2484538354ad83d3e361fa08"
+    "308480e54c9908577bb6e3f5b3ca43e75b4f2136f788fba1734deb2651f7da79"
 )
 
 MINIMUM_AGENT_COUNT = 64
