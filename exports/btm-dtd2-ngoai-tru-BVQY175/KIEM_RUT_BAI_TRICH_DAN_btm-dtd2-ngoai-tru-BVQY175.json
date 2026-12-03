@@ -1,307 +1,307 @@
 {
   "schema": "de_tai/kiem_rut_bai_trich_dan/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "checked_at": "2026-11-20T13:22:22+00:00",
+  "checked_at": "2026-12-03T13:46:50+00:00",
   "cong_cu": "tools/kiem_rut_bai_trich_dan.py — PMID: RetractionChain (Retraction Watch → NCBI → Europe PMC); DOI không PMID: Crossref updated-by + Retraction Watch theo DOI",
   "tong": {
     "ok": 63
   },
   "ket_qua": {
-    "pmid:30238781": {
+    "doi:10.52389/ydls.v20i0.2832": {
       "status": "ok",
-      "source": "pubmed",
+      "source": "crossref",
       "reason": "",
       "nguon": "TLTK số 1"
-    },
-    "pmid:41358881": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 2"
-    },
-    "pmid:38490803": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 3"
-    },
-    "pmid:36272764": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 4"
-    },
-    "doi:10.51298/vmj.v556i3.16531": {
-      "status": "ok",
-      "source": "crossref",
-      "reason": "",
-      "nguon": "TLTK số 5"
-    },
-    "doi:10.32895/hcjm.m.2025.11.21": {
-      "status": "ok",
-      "source": "crossref",
-      "reason": "",
-      "nguon": "TLTK số 6"
-    },
-    "doi:10.56283/1859-0381/390": {
-      "status": "ok",
-      "source": "crossref",
-      "reason": "",
-      "nguon": "TLTK số 7"
-    },
-    "doi:10.51298/vmj.v545i1.12165": {
-      "status": "ok",
-      "source": "crossref",
-      "reason": "",
-      "nguon": "TLTK số 8"
-    },
-    "doi:10.51298/vmj.v542i3.11221": {
-      "status": "ok",
-      "source": "crossref",
-      "reason": "",
-      "nguon": "TLTK số 9"
-    },
-    "pmid:41358893": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 10"
-    },
-    "pmid:41358900": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 11"
-    },
-    "pmid:37153973": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 12"
-    },
-    "pmid:40814615": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 13"
-    },
-    "pmid:41541781": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 14"
-    },
-    "pmid:38922613": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 15"
-    },
-    "pmid:33722396": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 16"
-    },
-    "pmid:41345917": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 17"
-    },
-    "pmid:35177470": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 18"
-    },
-    "pmid:39023418": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 19"
-    },
-    "pmid:39507052": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 20"
-    },
-    "pmid:42541306": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 21"
-    },
-    "pmid:39156845": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 22"
-    },
-    "pmid:42031191": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 23"
-    },
-    "pmid:35101868": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 24"
-    },
-    "pmid:40902917": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 25"
-    },
-    "pmid:41741270": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 26"
-    },
-    "pmid:40428801": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 27"
-    },
-    "pmid:40335370": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 28"
-    },
-    "pmid:42838586": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 29"
-    },
-    "pmid:32111192": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 30"
-    },
-    "pmid:36352203": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 31"
-    },
-    "pmid:40667713": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 32"
-    },
-    "pmid:42723263": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 33"
-    },
-    "pmid:35606699": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 34"
-    },
-    "pmid:39487060": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 35"
-    },
-    "pmid:42575755": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 36"
-    },
-    "pmid:40037768": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 37"
-    },
-    "pmid:41276836": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 38"
-    },
-    "pmid:41916900": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 39"
     },
     "doi:10.51298/vmj.v534i2.8190": {
       "status": "ok",
       "source": "crossref",
       "reason": "",
-      "nguon": "TLTK số 40"
+      "nguon": "TLTK số 2"
+    },
+    "doi:10.51298/vmj.v542i3.11221": {
+      "status": "ok",
+      "source": "crossref",
+      "reason": "",
+      "nguon": "TLTK số 3"
     },
     "doi:10.34071/jmp.2026.5.914": {
       "status": "ok",
       "source": "crossref",
       "reason": "",
-      "nguon": "TLTK số 41"
+      "nguon": "TLTK số 4"
     },
     "doi:10.51298/vmj.v531i1b.7074": {
       "status": "ok",
       "source": "crossref",
       "reason": "",
-      "nguon": "TLTK số 42"
+      "nguon": "TLTK số 5"
+    },
+    "doi:10.56283/1859-0381/390": {
+      "status": "ok",
+      "source": "crossref",
+      "reason": "",
+      "nguon": "TLTK số 6"
     },
     "doi:10.51298/vmj.v548i3.13725": {
       "status": "ok",
       "source": "crossref",
       "reason": "",
-      "nguon": "TLTK số 43"
+      "nguon": "TLTK số 7"
+    },
+    "doi:10.32895/hcjm.m.2025.11.21": {
+      "status": "ok",
+      "source": "crossref",
+      "reason": "",
+      "nguon": "TLTK số 8"
     },
     "doi:10.51298/vmj.v556i1.16273": {
       "status": "ok",
       "source": "crossref",
       "reason": "",
-      "nguon": "TLTK số 44"
+      "nguon": "TLTK số 9"
     },
-    "pmid:39391521": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "TLTK số 45"
-    },
-    "doi:10.52389/ydls.v20i0.2832": {
+    "doi:10.51298/vmj.v556i3.16531": {
       "status": "ok",
       "source": "crossref",
       "reason": "",
-      "nguon": "TLTK số 46"
+      "nguon": "TLTK số 10"
+    },
+    "doi:10.51298/vmj.v545i1.12165": {
+      "status": "ok",
+      "source": "crossref",
+      "reason": "",
+      "nguon": "TLTK số 11"
+    },
+    "pmid:41345917": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 12"
+    },
+    "pmid:41358881": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 13"
+    },
+    "pmid:41358893": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 14"
+    },
+    "pmid:41358900": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 15"
+    },
+    "pmid:42575755": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 16"
+    },
+    "pmid:39507052": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 17"
+    },
+    "pmid:14567763": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 18"
+    },
+    "pmid:41276836": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 19"
     },
     "pmid:26440803": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
-      "nguon": "TLTK số 47"
+      "nguon": "TLTK số 20"
     },
-    "pmid:27881078": {
+    "pmid:2868172": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
-      "nguon": "TLTK số 48"
+      "nguon": "TLTK số 21"
+    },
+    "pmid:41916900": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 22"
+    },
+    "pmid:8501467": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 23"
+    },
+    "pmid:41741270": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 24"
+    },
+    "pmid:40335370": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 25"
+    },
+    "pmid:2189948": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 26"
+    },
+    "pmid:39391521": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 27"
+    },
+    "pmid:30238781": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 28"
+    },
+    "pmid:38922613": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 29"
+    },
+    "pmid:2348207": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 30"
+    },
+    "pmid:41541781": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 31"
+    },
+    "pmid:33722396": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 32"
+    },
+    "pmid:8599488": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 33"
+    },
+    "pmid:42031191": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 34"
+    },
+    "pmid:35606699": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 35"
     },
     "pmid:34554658": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
+      "nguon": "TLTK số 36"
+    },
+    "pmid:35177470": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 37"
+    },
+    "pmid:35101868": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 38"
+    },
+    "pmid:38490803": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 39"
+    },
+    "pmid:36272764": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 40"
+    },
+    "pmid:27330520": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 41"
+    },
+    "pmid:40428801": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 42"
+    },
+    "pmid:21130355": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 43"
+    },
+    "pmid:40814615": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 44"
+    },
+    "pmid:37153973": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 45"
+    },
+    "pmid:39156845": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 46"
+    },
+    "pmid:42541306": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 47"
+    },
+    "pmid:26964707": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "TLTK số 48"
+    },
+    "pmid:32111192": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
       "nguon": "TLTK số 49"
     },
-    "pmid:17654487": {
+    "pmid:40037768": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
@@ -313,55 +313,55 @@
       "reason": "",
       "nguon": "TLTK số 51"
     },
-    "pmid:8599488": {
+    "pmid:17654487": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 52"
     },
-    "pmid:2348207": {
+    "pmid:39487060": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 53"
     },
-    "pmid:2189948": {
+    "pmid:36352203": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 54"
     },
-    "pmid:8501467": {
+    "pmid:40902917": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 55"
     },
-    "pmid:27330520": {
+    "pmid:42723263": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 56"
     },
-    "pmid:2868172": {
+    "pmid:19564179": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 57"
     },
-    "pmid:21130355": {
+    "pmid:39023418": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 58"
     },
-    "pmid:14567763": {
+    "pmid:27881078": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
       "nguon": "TLTK số 59"
     },
-    "pmid:26964707": {
+    "pmid:40667713": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",
@@ -373,7 +373,7 @@
       "reason": "",
       "nguon": "TLTK số 61"
     },
-    "pmid:19564179": {
+    "pmid:42838586": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",

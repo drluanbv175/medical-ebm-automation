@@ -294,3 +294,32 @@ def test_cli_kiem_toan_ma_thoat(tmp_path, monkeypatch, capsys):
     ra = json.loads(capsys.readouterr().out)
     assert rc == 2 and ra["ket_luan"] == CK.CHUA_DO
     assert not (Q.thu_muc_qms(ST, tmp_path) / CK.TEP_BAO_CAO).exists()  # không --ghi ⇒ không ghi
+
+
+# ───────────────────────────────────────────────────────────────────────────── kiểm rút bài phủ văn bản luận cứ
+def test_kiem_rut_bai_thu_thap_dinh_danh_luan_cu(tmp_path):
+    """Lỗi thật: 8 định danh G0 C1a ngoài TLTK chưa từng được kiểm rút bài (công cụ chỉ đọc TLTK/danh mục/gói G10)."""
+    import kiem_rut_bai_trich_dan as KRB
+
+    out = tmp_path / "exports" / ST
+    out.mkdir(parents=True)
+    meta = {"gate_params": {"G0": {"pico": "Theo PMID 16162387"}, "G3": {"icc_source": "doi:10.1093/ije/dyv113"}}}
+    (out / "study_meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
+    (out / f"G0_TONG_HOP_BANG_CHUNG_{ST}.json").write_text(json.dumps({"tong_hop": "PMID 22548036"}),
+                                                           encoding="utf-8", newline="\n")
+    assert KRB.dinh_danh_luan_cu(out, ST) == [("G0", "pmid:16162387"), ("G0", "pmid:22548036"),
+                                              ("G3", "doi:10.1093/ije/dyv113")]
+    muc = KRB.thu_thap(out, ST)
+    assert {m["nguon"] for m in muc} == {"luận cứ G0", "luận cứ G3"}
+    assert {m["pmid"] or m["doi"] for m in muc} == {"16162387", "22548036", "10.1093/ije/dyv113"}
+
+
+def test_muc_luan_cu_cho_bien_nhan_toan_van(tmp_path, monkeypatch):
+    """Định danh luận cứ NGOÀI TLTK thành mục giả-TLTK (so = -1) cho bộ đo toàn văn; trùng TLTK ⇒ bỏ."""
+    import kiem_rut_bai_trich_dan as KRB
+    import toan_van_trich_dan as TV
+
+    monkeypatch.setattr(KRB, "dinh_danh_luan_cu", lambda o, s: [("G0", "pmid:1"), ("G0", "pmid:2"), ("G3", "pmid:1")])
+    tltk = [{"tai_lieu": "DE_CUONG_NOP_HOI_DONG_x.md", "so": 4, "khoa": ["pmid:2"]}]
+    ra = TV.muc_luan_cu(tmp_path, ST, tltk)
+    assert ra == [{"tai_lieu": "LUAN_CU_G0", "ten": "văn bản luận cứ G0", "so": -1, "van": "", "khoa": ["pmid:1"]}]

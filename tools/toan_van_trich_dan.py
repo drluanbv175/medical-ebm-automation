@@ -177,6 +177,26 @@ def tltk_de_tai(out_dir: Path, study: str) -> Tuple[List[Dict[str, Any]], List[s
     return ra, co
 
 
+def muc_luan_cu(out_dir: Path, study: str, tltk: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """Mục GIẢ-TLTK cho định danh trong VĂN BẢN LUẬN CỨ của từng khâu (`so_khoa.van_ban_luan_cu`) mà KHÔNG có trong
+    TLTK — cùng khuôn `tltk_de_tai` (`so` = -1, `tai_lieu` = «LUAN_CU_GN») để bộ đo toàn văn của repo gốc
+    (`nap_endnote_de_tai --ghi-bien-nhan-toan-van`) ghi biên nhận cho cả chúng (03/12/2026 — chuẩn khoá, bước 1: kiểm
+    toán khoá thật thấy 8 định danh G0 của C1a ngoài TLTK chưa từng có biên nhận toàn văn trong khi luật toàn văn
+    18/11 áp cho MỌI trích dẫn của nghiên cứu)."""
+    import kiem_rut_bai_trich_dan as KRB  # noqa: PLC0415
+
+    if tltk is None:
+        tltk, _vb = tltk_de_tai(out_dir, study)
+    da = {str(k).lower() for t in tltk for k in t.get("khoa") or []}
+    ra: List[Dict[str, Any]] = []
+    for g, k in KRB.dinh_danh_luan_cu(out_dir, study):
+        if k in da:
+            continue
+        da.add(k)
+        ra.append({"tai_lieu": f"LUAN_CU_{g}", "ten": f"văn bản luận cứ {g}", "so": -1, "van": "", "khoa": [k]})
+    return ra
+
+
 # ── biên nhận ─────────────────────────────────────────────────────────────────────────────────────────────────────
 def doc_bien_nhan(out_dir: Path, study: str) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     """(biên nhận, lỗi). Vắng ⇒ (None, None); có mà hỏng/sai schema ⇒ (None, lỗi) — không đọc được ≠ «không có»."""
