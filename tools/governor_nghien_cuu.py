@@ -564,7 +564,9 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                                        f"python3 tools/so_khoa.py chup --study {st} --ghi"))
     elif rc == 0:
         for d in out.splitlines():
-            if d.strip().startswith("🟡"):
+            # Dòng tổng «🟡 sổ khoá <mã>: nguyên vẹn N cổng» chỉ là nhãn — việc là các dòng 🟡 thụt lề bên dưới
+            # (03/12/2026: governor từng ghi «việc hệ: sổ khoá … nguyên vẹn 2 cổng»).
+            if d.strip().startswith("🟡") and not d.strip().startswith("🟡 sổ khoá "):
                 kq["viec_he"].append(_viec("so_khoa", d.strip().lstrip("🟡 ").strip(),
                                            f"python3 tools/so_khoa.py kiem --study {st}"))
     else:
