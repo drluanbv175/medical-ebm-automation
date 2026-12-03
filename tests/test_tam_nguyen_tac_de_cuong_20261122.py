@@ -487,3 +487,22 @@ def test_nguon_nguyen_tac_co_dinh_danh_da_kiem():
     assert len(T.NGUYEN_TAC) == 8 and all(n.nguon and n.dinh_nghia for n in T.NGUYEN_TAC)
     assert all(not x.pmid for n in T.NGUYEN_TAC for x in n.nguon if x.ten.startswith(("Thông tư", "Luật", "CIOMS",
                                                                                      "ICH")))
+
+
+# ── 03/12/2026 — KIỂM CHỨNG HỆ THỐNG (R-11): ô chưa đo được phải là ⚪, không bao giờ xanh ─────────────────────────
+def test_nhat_quan_can_xem_va_chua_du_la_xam_khong_xanh():
+    from types import SimpleNamespace
+    nq = {"thong_so": [{"ma": "co_mau", "ten": "Cỡ mẫu", "muc": "can_xem", "ghi_chu": "x"},
+                       {"ma": "alpha", "ten": "Alpha", "muc": "chua_du", "ghi_chu": "y"},
+                       {"ma": "power", "ten": "Lực mẫu", "muc": "khop", "ghi_chu": "z"}]}
+    ra = {r.ma: r.trang_thai for r in T.do_nhat_quan(SimpleNamespace(nq=lambda: nq, thiet_ke_tho="cross_sectional"))}
+    assert ra["NQ:co_mau"] == T.CHUA_DO and ra["NQ:alpha"] == T.CHUA_DO and ra["NQ:power"] == T.XANH
+
+
+def test_k17_trang_thai_canh_bao_la_xam_khong_xanh():
+    from types import SimpleNamespace
+    r = SimpleNamespace(chuan="STROBE", ma="9", chu_de="Bias", trang_thai="canh_bao", thieu=[], ly_do="")
+    ctx = SimpleNamespace(md="# đề cương", thiet_ke_tho="cross_sectional",
+                          k17=lambda: {"chuan": [], "ket_qua": [r]})
+    ra = T.do_k17(ctx)
+    assert [x.trang_thai for x in ra] == [T.CHUA_DO]

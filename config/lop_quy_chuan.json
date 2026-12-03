@@ -1,0 +1,350 @@
+{
+ "schema": "ebm.lop_quy_chuan/1",
+ "cap_nhat": "03/12/2026",
+ "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
+ "han_ra_soat_ngay": 365,
+ "chuan": [
+  {
+   "ma": "HELSINKI-2024",
+   "ten": "WMA Declaration of Helsinki — Ethical Principles for Medical Research Involving Human Participants",
+   "phien_ban": "Bản sửa đổi 2024 — 75th WMA General Assembly, Helsinki, 10/2024",
+   "nguon": "https://www.wma.net/policies-post/wma-declaration-of-helsinki/",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "Helsinki",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "WMA Declaration of Helsinki 2024"
+    }
+   ],
+   "dieu_khoan": [
+    "14",
+    "16",
+    "18",
+    "19",
+    "21",
+    "22",
+    "23",
+    "24",
+    "26",
+    "29",
+    "32",
+    "35",
+    "36"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "Trang WMA ghi «adopted by the 75th WMA General Assembly, Helsinki, Finland, October 2024»."
+  },
+  {
+   "ma": "ICH-E6R3",
+   "ten": "ICH E6(R3) Guideline for Good Clinical Practice",
+   "phien_ban": "Final version (Step 4) — adopted 06/01/2025",
+   "nguon": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf",
+   "ap_dung_cong": [
+    "G1",
+    "G2",
+    "G5",
+    "G10"
+   ],
+   "khop_co_so": "ICH E6\\(R3\\)(?!\\s*Annex 2)",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "ICH E6(R3)"
+    }
+   ],
+   "dieu_khoan": [
+    "2.8.10",
+    "4.2"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "PDF trang 1: «Final version Adopted on 06 January 2025»."
+  },
+  {
+   "ma": "ICH-E6R3-ANNEX2",
+   "ten": "ICH E6(R3) Annex 2 — thử nghiệm phi tập trung, thực dụng, dữ liệu thực tế",
+   "phien_ban": "Annex 2 — Step 4, adopted 03/06/2026",
+   "nguon": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf",
+   "ap_dung_cong": [
+    "G1",
+    "G2"
+   ],
+   "khop_co_so": "E6\\(R3\\)\\s*Annex 2",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/annex2_quality_gate.py",
+     "chuoi": "ICH E6(R3) Annex 2 Step 4"
+    },
+    {
+     "tep": "tools/annex2_quality_gate.py",
+     "chuoi": "2026-06-03"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "PDF trang 1: «E6(R3) Annex 2 Final version Adopted on 03 June 2026»."
+  },
+  {
+   "ma": "ICH-E9R1",
+   "ten": "ICH E9(R1) Addendum on Estimands and Sensitivity Analysis in Clinical Trials",
+   "phien_ban": "Final version (Step 4) — adopted 20/11/2019",
+   "nguon": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf",
+   "ap_dung_cong": [
+    "G3",
+    "G4",
+    "G6"
+   ],
+   "khop_co_so": "E9\\(R1\\)",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g4_quality_gate.py",
+     "chuoi": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis"
+    },
+    {
+     "tep": "tools/g6_quality_gate.py",
+     "chuoi": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis"
+    }
+   ],
+   "dieu_khoan": [
+    "A.4"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "PDF trang 1: «E9(R1) Final version Adopted on 20 November 2019»."
+  },
+  {
+   "ma": "CIOMS-2016",
+   "ten": "International Ethical Guidelines for Health-related Research Involving Humans (CIOMS/WHO)",
+   "phien_ban": "Geneva 2016",
+   "nguon": "https://cioms.ch/wp-content/uploads/2017/01/WEB-CIOMS-EthicalGuidelines.pdf",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "CIOMS",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/can_cu_dao_duc.py",
+     "chuoi": "CIOMS 2016"
+    }
+   ],
+   "dieu_khoan": [
+    "10"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "PDF trang 1: «Prepared by the Council for International Organizations of Medical Sciences (CIOMS) in collaboration with the World Health Organization (WHO) Geneva 2016»."
+  },
+  {
+   "ma": "WHO-TRDS-1.3.1",
+   "ten": "WHO Trial Registration Data Set",
+   "phien_ban": "Version 1.3.1 — 24 mục",
+   "nguon": "https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set",
+   "ap_dung_cong": [
+    "G2",
+    "G10"
+   ],
+   "khop_co_so": "WHO Trial Registration Data Set",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "1.3.1"
+    }
+   ],
+   "dieu_khoan": [
+    "1",
+    "2",
+    "3",
+    "10",
+    "14",
+    "15",
+    "16",
+    "17",
+    "19",
+    "21",
+    "22",
+    "23"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "Trang WHO ghi «WHO Trial Registration Data Set (Version 1.3.1)» và 24 mục."
+  },
+  {
+   "ma": "TT-43-2024-BYT",
+   "ten": "Thông tư 43/2024/TT-BYT — tổ chức và hoạt động Hội đồng đạo đức trong nghiên cứu y sinh học",
+   "phien_ban": "43/2024/TT-BYT",
+   "nguon": "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-thong-tu-43-2024-tt-byt-quy-dinh-viec-thanh-lap-to-chuc-va-hoat-dong-cua-hoi-dong-dao-duc-trong-nghien-cuu-y-sinh-hoc-do-bo-truong-bo-y-te-ban-hanh--172919",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "43/2024/TT-BYT",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Thông tư 43/2024/TT-BYT"
+    }
+   ],
+   "dieu_khoan": [
+    "6.1.a",
+    "7",
+    "7.1.b",
+    "15",
+    "16.6",
+    "18.2.a"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "vbpl.vn (CSDL quốc gia về pháp luật), văn bản gốc: «Số: 43/2024/TT-BYT — Hà Nội, ngày 12 tháng 12 năm 2024», trạng thái «Còn hiệu lực», hiệu lực 01/02/2025. Đối chiếu từng điều khoản mã trích: Điều 7 khoản 1 điểm b (miễn lấy bản cung cấp thông tin và phiếu tình nguyện) · Điều 15 (chuyên gia tư vấn độc lập) · Điều 16 khoản 6 (thẩm định rút gọn chỉ cho nghiên cứu nguy cơ tối thiểu …) · Điều 18 khoản 2 điểm a–đ và khoản 3 điểm a–c (nội dung thẩm định nghiên cứu đang triển khai / báo cáo kết quả) — khớp mệnh đề trong mã. Điều 6 khoản 1 điểm a có thật nhưng phạm vi là thử nghiệm lâm sàng thuốc, thiết bị y tế, kỹ thuật mới (trước khi gửi Hội đồng cấp quốc gia) — tools/ho_so_sau_chap_thuan.py dùng nó làm căn cứ cho mọi đề tài, kể cả nghiên cứu quan sát (ghi ở luu_y_ap_dung).",
+   "luu_y_ap_dung": [
+    "Điều 6 khoản 1 điểm a chỉ áp dụng thử nghiệm lâm sàng thuốc/thiết bị y tế/kỹ thuật mới; với nghiên cứu khác, căn cứ hồ sơ sau chấp thuận nằm ở Điều 6 khoản 1 điểm c (theo dõi, giám sát tuân thủ đề cương) và Điều 18 khoản 2–3 — rà lại CAN_CU của tools/ho_so_sau_chap_thuan.py (03/12/2026)."
+   ]
+  },
+  {
+   "ma": "LUAT-91-2025",
+   "ten": "Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15",
+   "phien_ban": "Ban hành 26/06/2025 — hiệu lực 01/01/2026",
+   "nguon": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "91/2025/QH15",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Luật 91/2025/QH15"
+    }
+   ],
+   "dieu_khoan": [
+    "3.3",
+    "23.1"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "vanban.chinhphu.vn: «Luật số 91/2025/QH15 của Quốc hội: Luật Bảo vệ dữ liệu cá nhân», ban hành 26-06-2025, hiệu lực 01-01-2026. Đối chiếu thêm văn bản gốc trên vbpl.vn (03/12/2026): Điều 23 khoản 1 (thông báo cơ quan chuyên trách chậm nhất 72 giờ kể từ khi phát hiện) và Điều 3 khoản 3 (lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý) khớp mệnh đề trong mã."
+  },
+  {
+   "ma": "ND-356-2025",
+   "ten": "Nghị định 356/2025/NĐ-CP — bảo vệ dữ liệu cá nhân",
+   "phien_ban": "356/2025/NĐ-CP",
+   "ap_dung_cong": [
+    "G2"
+   ],
+   "khop_co_so": "356/2025/NĐ-CP",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g2_quality_gate.py",
+     "chuoi": "Nghị định 356/2025/NĐ-CP"
+    }
+   ],
+   "dieu_khoan": [
+    "4.2",
+    "23",
+    "28"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "nguon": "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-356-2025-nd-cp-quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-luat-bao-ve-du-lieu-ca-nhan--187276",
+   "can_cu_ra_soat": "vbpl.vn, văn bản gốc: «Số: 356/2025/NĐ-CP — Hà Nội, ngày 31 tháng 12 năm 2025», «Quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân», trạng thái «Còn hiệu lực», hiệu lực 01/01/2026. Điều 4 khoản 1 điểm d (tình trạng sức khoẻ là dữ liệu nhạy cảm) và khoản 2 (phân quyền giới hạn truy cập) · Điều 28 (nội dung thông báo vi phạm, Mẫu số 08) khớp mã; Điều 23 của Nghị định là trách nhiệm tổ chức kinh doanh dịch vụ xử lý dữ liệu — xác nhận «NĐ 356 Điều 23 = 72 giờ» là căn cứ SAI, đúng như tools/can_cu_dao_duc.py đã chặn (72 giờ ở Luật 91/2025 Điều 23 khoản 1)."
+  },
+  {
+   "ma": "CFR-21-PART-11",
+   "ten": "21 CFR Part 11 — Electronic Records; Electronic Signatures",
+   "phien_ban": "CFR ấn bản 2024 (Title 21 Vol 1)",
+   "nguon": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol1/pdf/CFR-2024-title21-vol1-part11.pdf",
+   "ap_dung_cong": [
+    "G5"
+   ],
+   "khop_co_so": "21 CFR Part 11",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/vet_kiem_toan.py",
+     "chuoi": "21 CFR Part 11 §11.10(e)"
+    }
+   ],
+   "dieu_khoan": [
+    "11.10",
+    "11.10(e)"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "PDF GPO: «PART 11—ELECTRONIC RECORDS; ELECTRONIC SIGNATURES»; §11.10(e) «secure, computer-generated, time-stamped audit trails»."
+  },
+  {
+   "ma": "FDA-ESERS-CI-2024",
+   "ten": "FDA — Electronic Systems, Electronic Records, and Electronic Signatures in Clinical Investigations: Questions and Answers",
+   "phien_ban": "Final — 10/2024",
+   "nguon": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/electronic-systems-electronic-records-and-electronic-signatures-clinical-investigations-questions",
+   "ap_dung_cong": [
+    "G5"
+   ],
+   "khop_co_so": "FDA Electronic Systems, Electronic Records and Signatures",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "FDA Electronic Systems, Electronic Records and Signatures (2024)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "Trang FDA: tiêu đề có «October 2024», trạng thái Final, docket FDA-2017-D-1105."
+  },
+  {
+   "ma": "EU-GMP-ANNEX-11",
+   "ten": "EudraLex Volume 4 — GMP Annex 11: Computerised Systems",
+   "phien_ban": "Annex 11 (SANCO/C8/AM/sl/ares(2010)1064599)",
+   "nguon": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+   "ap_dung_cong": [
+    "G5"
+   ],
+   "khop_co_so": "Annex 11",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/vet_kiem_toan.py",
+     "chuoi": "EU GMP Annex 11 §9"
+    }
+   ],
+   "dieu_khoan": [
+    "9"
+   ],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "PDF trang 1: «EudraLex … Volume 4 … Annex 11: Computerised Systems»."
+  },
+  {
+   "ma": "ICMJE-2026",
+   "ten": "ICMJE Recommendations for the Conduct, Reporting, Editing, and Publication of Scholarly Work in Medical Journals",
+   "phien_ban": "Updated January 2026",
+   "nguon": "https://www.icmje.org/icmje-recommendations.pdf",
+   "ap_dung_cong": [
+    "G0",
+    "G7",
+    "G8",
+    "G9",
+    "G10"
+   ],
+   "khop_co_so": "ICMJE",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g8_quality_gate.py",
+     "chuoi": "ICMJE Recommendations (Updated January 2026)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-03",
+   "can_cu_ra_soat": "PDF trang 1: «Updated January 2026»."
+  },
+  {
+   "ma": "COPE",
+   "ten": "Committee on Publication Ethics — guidance",
+   "phien_ban": "Hướng dẫn hiện hành trên publicationethics.org",
+   "nguon": "https://publicationethics.org/guidance",
+   "ap_dung_cong": [
+    "G7",
+    "G9"
+   ],
+   "khop_co_so": "COPE",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g7_quality_gate.py",
+     "chuoi": "COPE"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": null,
+   "ghi_chu_ra_soat": "03/12/2026: publicationethics.org đặt lớp xác minh người thật Cloudflare Turnstile (HTTP 403 «Thực hiện xác minh bảo mật») — hệ KHÔNG bấm, KHÔNG vượt lớp này nên nội dung trang hướng dẫn chưa đọc lại. Đã xác minh qua Crossref (sổ DOI do chính COPE nộp, thành viên 10419): 10.24318/ccvrzbms «Authorship and AI tools» (20/08/2024) và 10.24318/cope.2019.1.8 «A Short Guide to Ethical Editing for New Editors» (2016) — hai văn bản cổng G9 trích còn tồn tại, trỏ về publicationethics.org. Mở trang trong trình duyệt, qua lớp xác minh rồi đọc ⇒ ghi ngay_ra_soat."
+  }
+ ]
+}
