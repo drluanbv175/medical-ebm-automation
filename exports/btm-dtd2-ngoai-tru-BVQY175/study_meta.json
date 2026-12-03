@@ -219,6 +219,50 @@
           "capa": "Sửa quy tắc trích, trích lại các hồ sơ bị ảnh hưởng",
           "chu_nhan": "Chủ nhiệm đề tài",
           "trang_thai": "Mở"
+        },
+        {
+          "id": "R10",
+          "loai": "Sai lệch chọn",
+          "rui_ro": "Sai lệch chọn do tiêu chí từ 2 lượt khám: mẫu nghiêng về người được theo dõi đều nên có thể ước lượng cao tỷ lệ được xét nghiệm so với mọi người ĐTĐ típ 2 từng đến khám",
+          "xac_suat": "Cao (máy ước — chủ nhiệm chỉnh)",
+          "tac_dong": "Trung bình",
+          "giam_thieu": "Sơ đồ chọn đếm hồ sơ bị loại vì chỉ 1 lượt khám và so sánh tuổi, giới, nhóm đối tượng với mẫu nghiên cứu (G1.bias_controls; Bảng 2.1 đề cương)",
+          "capa": "Diễn giải tỷ lệ là ước lượng ở người được theo dõi đều; nêu chiều sai lệch ở phần hạn chế (Bảng 3.7)",
+          "chu_nhan": "Nhà phương pháp/thống kê",
+          "trang_thai": "Mở"
+        },
+        {
+          "id": "R11",
+          "loai": "Sai lệch thông tin",
+          "rui_ro": "Sai lệch người trích: chủ nhiệm vừa trích dữ liệu vừa là bác sĩ của khoa được đánh giá, có thể ghi nhận xét nghiệm hoặc thuốc ở chỗ không rõ ràng, dẫn đến ước lượng cao chất lượng chăm sóc",
+          "xac_suat": "Trung bình (máy ước — chủ nhiệm chỉnh)",
+          "tac_dong": "Cao",
+          "giam_thieu": "Quy tắc trích và định nghĩa từng biến viết trước; chỉ ghi dữ kiện khách quan có trong hồ sơ, không diễn giải; người thứ hai độc lập trích lại 10% hồ sơ chọn ngẫu nhiên, báo đồng thuận (kappa) ở từng biến chính (G1.bias_controls; Bảng 2.1 đề cương)",
+          "capa": "Đồng thuận dưới ngưỡng thì sửa quy tắc trích và trích lại các hồ sơ bị ảnh hưởng (cùng R9); nêu ở phần hạn chế",
+          "chu_nhan": "Người quản lý dữ liệu (chọn hồ sơ trích lại) và nhà phương pháp/thống kê — cả hai khác chủ nhiệm",
+          "trang_thai": "Mở"
+        },
+        {
+          "id": "R12",
+          "loai": "Phân tích số liệu",
+          "rui_ro": "Dữ liệu thiếu không ngẫu nhiên ở biến giải thích của MT3: người ít được theo dõi vừa thiếu BMI vừa ít được xét nghiệm, gán đa trị dựa trên giả định thiếu ngẫu nhiên có thể không loại hết sai lệch",
+          "xac_suat": "Trung bình (máy ước — chủ nhiệm chỉnh)",
+          "tac_dong": "Trung bình",
+          "giam_thieu": "Báo số và tỷ lệ thiếu của từng biến (Bảng 3.1); gán đa trị theo kế hoạch phân tích; so sánh đặc điểm người thiếu với người đủ dữ liệu (đề cương mục «Dữ liệu thiếu», Bảng 3.7)",
+          "capa": "Báo cáo song song phân tích trên ca đủ dữ liệu (phân tích độ nhạy ĐN8); nêu chiều sai lệch ở phần hạn chế",
+          "chu_nhan": "Nhà phương pháp/thống kê",
+          "trang_thai": "Mở"
+        },
+        {
+          "id": "R13",
+          "loai": "Phân tích số liệu",
+          "rui_ro": "Sai lệch báo cáo và phân tích có chọn lọc: chỉ báo các chỉ số thuận lợi hoặc đổi định nghĩa sau khi thấy số liệu",
+          "xac_suat": "Thấp (máy ước — chủ nhiệm chỉnh)",
+          "tac_dong": "Cao",
+          "giam_thieu": "Khoá kế hoạch phân tích thống kê ở G4 trước khi nhận dữ liệu; báo cáo đủ mọi kết cục đã định trước theo STROBE và RECORD (G1.bias_controls; Bảng 2.1 đề cương)",
+          "capa": "Mọi phân tích ngoài kế hoạch ghi rõ là thăm dò; thay đổi kế hoạch sau khoá đi qua CAPA (sai lệch đề cương) và được báo cáo",
+          "chu_nhan": "Nhà phương pháp/thống kê",
+          "trang_thai": "Mở"
         }
       ],
       "budget": [
