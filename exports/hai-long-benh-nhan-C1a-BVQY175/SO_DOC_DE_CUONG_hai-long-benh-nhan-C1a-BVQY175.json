@@ -1331,11 +1331,11 @@
    "loai": "cau"
   },
   "cau:dat-van-de:5": {
-   "bam": "afe2bbb5529d45dd",
+   "bam": "30265868c8281abf",
    "ket_qua": "dat",
-   "can_cu": "Thay TLTK 03/12: bỏ nguồn Thach 2023 (không có toàn văn). [19] Dang 2026: người có BHYT hài lòng cao hơn; [21] Duc Thanh 2022: người có BHYT hài lòng gấp 3,5 lần; [26] Hwang 2020: người không có BHYT hài lòng cao hơn ⇒ «chiều liên quan chưa nhất quán» đúng cả ba nguồn, khớp mục 1.3; giả định vẫn ghi chưa kiểm định trực tiếp.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V5: thêm «theo nhận định của nhóm nghiên cứu» vì coi BHYT là bằng chứng gián tiếp là nhận định của nhóm, không phải của nguồn; vế «chiều liên quan chưa nhất quán [19, 21, 26]» giữ nguyên, đúng nguồn ([19] có BHYT 3,94 so với 3,75; [21] OR 3,5; [26] không có BHYT hài lòng cao hơn).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:dat-van-de:6": {
@@ -1347,11 +1347,11 @@
    "loai": "cau"
   },
   "cau:dat-van-de:7": {
-   "bam": "f396788854fb7e21",
+   "bam": "b713e66e1e4da8c2",
    "ket_qua": "dat",
-   "can_cu": "Thay nguồn Thach 2023: [21] Duc Thanh 2022 Bảng 2 — «Prices for medical services are posted in an easy-to-see position» 4,08 là điểm trung bình thấp nhất trong mọi câu; [19] Dang 2026 — «Price satisfaction» điểm trung bình cao nhất 4,05; khảo sát 10/2024–9/2025. [26] [54] [41] giữ nội dung, chỉ đổi số.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V4: tách rõ hai nội dung — [21] Bảng 2: «Prices for medical services are posted in an easy-to-see position» điểm thấp nhất 4,08; [19]: «price satisfaction» cao nhất 4,05 — ghi rõ hài lòng với giá là nội dung khác với niêm yết giá, bỏ chữ «lại» gợi mâu thuẫn giả. [26] [54] [41] không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:dat-van-de:8": {
@@ -1611,11 +1611,11 @@
    "loai": "cau"
   },
   "cau:1.2.2:5": {
-   "bam": "3ed9f6df787871b8",
+   "bam": "eceddd13dfee560e",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.2:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Lưu ý 🟡 Đ1: Alhasan 2025 (PMC12257647) — Methods: «pilot testing with 30 patients»; «final sample of 397 valid responses»; Table 2 «Overall PSQ-18 Scale … 0.880», tiểu thang 0.405–0.725 và −0.853 (Time with Doctor). α 0,88 tính trên mẫu 397, không phải nhóm thử 30 ⇒ câu tách «thử trước trên 30 người bệnh; trên mẫu 397 người bệnh, … α = 0,88 … một số tiểu thang thấp». [27] giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn PMC; sửa theo hai lưu ý 🟡 của tham-dinh-dau-ra vòng 2 (03/12/2026)",
+   "thoi_diem": "2026-12-03T17:24:25",
    "loai": "cau"
   },
   "cau:1.2.2:6": {
@@ -1643,11 +1643,11 @@
    "loai": "tieu_de"
   },
   "cau:1.3:1": {
-   "bam": "389fef89935efefb",
+   "bam": "3ce4f3d08a9db2c3",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:1; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Chỉ đổi số [32]→[31] (Li Y 2020 tổng quan hệ thống bệnh viện tuyến ba Trung Quốc) do xếp lại «Li» trước «Liu» theo khoá xếp họ từng từ; đối chiếu máy khứ hồi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:1.3:2": {
@@ -1675,11 +1675,11 @@
    "loai": "cau"
   },
   "cau:1.3:5": {
-   "bam": "075ed6644646c62d",
+   "bam": "c5902518ad401bb2",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Chỉ đổi số 32→31 trong [20, 31, 35, 56] (Li Y 2020) do xếp lại «Li» trước «Liu»; đối chiếu máy khứ hồi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:1.3:6": {
@@ -1715,11 +1715,11 @@
    "loai": "cau"
   },
   "cau:1.3:10": {
-   "bam": "983c204ff0ac7f15",
+   "bam": "550dfca6f94df1b5",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:10; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Đọc cả BẢNG (không chỉ tóm tắt) Dang 2026 (PMC13490074) Table 3: BHYT — Overall evaluation có 3,94 ± 0,73 vs không 3,75 ± 0,83; Recommendation có cao hơn (mean rank 1.400 vs 920); Total score có 3,84 ± 0,48 vs không 3,94 ± 0,50 (p < 0,001, chiều NGƯỢC). Nông thôn: Overall evaluation + Recommendation cao hơn, Total score không khác (p = 0,144). Tái khám: cả ba cao hơn. Câu cũ chỉ chép kết luận tác giả («cao hơn») ⇒ viết lại đủ hai chiều. [21], [26] không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn PMC; sửa theo hai lưu ý 🟡 của tham-dinh-dau-ra vòng 2 (03/12/2026)",
+   "thoi_diem": "2026-12-03T17:24:25",
    "loai": "cau"
   },
   "cau:1.3:11": {
@@ -2019,11 +2019,11 @@
    "loai": "cau"
   },
   "cau:1.5:8": {
-   "bam": "009f5d878d1da52e",
+   "bam": "d8b130ad8540ba7b",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V3: [13] Adams và [45] Singh đều ở chăm sóc ban đầu; ý chăm sóc thứ cấp chỉ có qua câu Singh dẫn Campbell («ICCs were significantly higher for secondary care outcomes») ⇒ viết «ở chăm sóc ban đầu, trong đó có ghi nhận được dẫn lại rằng hệ số này ở chăm sóc thứ cấp cao hơn [13, 45]».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "tieu_de:1.6:1": {
@@ -2563,11 +2563,11 @@
    "loai": "cong_thuc"
   },
   "cau:2.5.1:7": {
-   "bam": "b4c8e8dd9f1723e5",
+   "bam": "c82b952b1ef22462",
    "ket_qua": "dat",
-   "can_cu": "Thay Campbell 2005 (không có toàn văn) bằng [45] Singh 2015 (PMC4369059): «Campbell et al. found that ICCs were significantly higher for secondary care outcomes compared with primary care outcomes» ⇒ câu ghi «theo tổng hợp của Singh và cộng sự»; [13] và các số DE 1,39, 535, 630, 808 không đổi.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V2: «theo tổng hợp của Singh» → «được Singh và cộng sự dẫn lại» (Singh chỉ nhắc Campbell một câu ở Bàn luận); nội dung và số liệu ICC 0,02, [13] trung vị 0,010, IQR 0–0,032 không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.5.1:8": {
@@ -2843,11 +2843,11 @@
    "loai": "cau"
   },
   "cau:2.5.1:33": {
-   "bam": "2f152ff8c1fc9b24",
+   "bam": "1bba7d1140e668c5",
    "ket_qua": "dat",
-   "can_cu": "Thay Green 1991 (không có toàn văn) bằng [29] Jenkins 2020 (PMC7034864): «Others have offered advice based on the number of predictors (p) … N > 50 + 8 * p [Green 1991]»; «Suggested minimum N clearly varies». 50 + 8×20 = 210 ≪ 630. Tránh cụm «cỡ mẫu tối thiểu» (bẫy bộ dò hop_dong_sap).",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V2: ghi rõ quy tắc N > 50 + 8p của Green «được Jenkins và Quintana-Ascencio dẫn lại» [29] (PMC7034864 Giới thiệu: «N > 50 + 8 * p [Green 1991]»); 50 + 8×20 = 210, 20 tham số theo mục 2.5.1.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "tieu_de:2.5.2:1": {
@@ -3659,99 +3659,99 @@
    "loai": "cau"
   },
   "cau:2.6.1.3:7": {
-   "bam": "5ece4c11633f96c5",
+   "bam": "fcbe1882a7c97956",
    "ket_qua": "dat",
-   "can_cu": "Thay Hu & Bentler 1999 (không có toàn văn) bằng [31] Liu 2026 (PMC13736407): «Hu and Bentler (1999) proposed widely used benchmarks such as CFI and TLI around .95 or higher, RMSEA near .06 or lower, and SRMR near .08 or lower» — ngưỡng không đổi.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V2: ngưỡng Hu & Bentler «được Liu và cộng sự dẫn lại» [32] (Liu 2026: «Hu and Bentler (1999) proposed widely used benchmarks…»); số [31]→[32] do xếp lại «Li» trước «Liu».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:8": {
-   "bam": "7a16aec4eb8ac903",
+   "bam": "7f35464798b48de5",
    "ket_qua": "dat",
-   "can_cu": "Thay Browne & Cudeck 1992 (không có toàn văn) bằng [28] Jak 2021 (PMC8367885): «Browne and Cudeck (1992) suggested that an RMSEA < .05 indicates close fit, an RMSEA between .05 and .08 is thought to indicate a reasonable error of approximation» ⇒ câu ghi «theo đề xuất của Browne và Cudeck, được Jak và cộng sự tổng hợp». CFI, TLI ≥ 0,90 vẫn ghi là quy ước thực hành, không gán nguồn. Ngưỡng không đổi.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V2: «được Jak và cộng sự tổng hợp» → «dẫn lại» [28] (Jak 2021 dẫn Browne & Cudeck: RMSEA .05–.08 «reasonable error of approximation»); CFI, TLI ≥ 0,90 vẫn ghi là quy ước, không gán nguồn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:9": {
-   "bam": "3a452a92a8d3ae3f",
+   "bam": "6441c6b7ec30064b",
    "ket_qua": "dat",
-   "can_cu": "Thay Bentler & Bonett 1980 bằng [24] Goretzko 2024 (TLI và CFI so với independence model — không có liên hệ giữa các biến quan sát) + [31] Liu 2026 («incremental indices such as CFI and TLI»; hai chỉ số dùng cùng thông tin độ phù hợp của mô hình đích và mô hình cơ sở). Bỏ mệnh đề gán khái niệm cho Bentler–Bonett.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Chỉ đổi số [24, 31]→[24, 32] (Liu) do xếp lại; nội dung không đổi: [24] Goretzko — CFI/TLI so với independence model; [32] Liu — «incremental indices such as CFI and TLI».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:10": {
-   "bam": "afe372e2e8b921ef",
+   "bam": "d79e40393697e79d",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Lưu ý 🟡 V1: Liu 2026 (PMC13736407) tóm tắt «RMSEA and SRMR cutoffs were generally far below conventional benchmarks»; ở kịch bản WLSMV N = 250 ngưỡng SRMR ≈ 0,065 nên không phải luôn «thấp hơn nhiều» ⇒ thêm «thường». Vế CFI/TLI xuống dưới 0,95 khi lượng thông tin thấp giữ nguyên, đúng nguồn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn PMC; sửa theo hai lưu ý 🟡 của tham-dinh-dau-ra vòng 2 (03/12/2026)",
+   "thoi_diem": "2026-12-03T17:24:25",
    "loai": "cau"
   },
   "cau:2.6.1.3:11": {
-   "bam": "49a23fa5115796ce",
+   "bam": "afe372e2e8b921ef",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:10 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:12": {
-   "bam": "5d12df3c40963e85",
+   "bam": "49a23fa5115796ce",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:11 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:13": {
-   "bam": "dd42725fa3a5c5a5",
+   "bam": "5d12df3c40963e85",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:12 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:14": {
-   "bam": "e9e71391c9b7c540",
+   "bam": "dd42725fa3a5c5a5",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:13 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:15": {
-   "bam": "a4871e66af8df365",
+   "bam": "e9e71391c9b7c540",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:14 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:16": {
-   "bam": "46d53322d56d6f80",
+   "bam": "a4871e66af8df365",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:15 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:17": {
-   "bam": "3fa979544dc38141",
+   "bam": "46d53322d56d6f80",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:16 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.1.3:18": {
-   "bam": "734aca78bb9d8ed8",
+   "bam": "3fa979544dc38141",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:17 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "tieu_de:2.6.2:1": {
@@ -4395,11 +4395,11 @@
    "loai": "cau"
   },
   "cau:2.6.4.2:8": {
-   "bam": "54e59d8b8e44b704",
+   "bam": "55a6fb4b5f07732b",
    "ket_qua": "dat",
-   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.4.2:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "V3: như mục 1.5 — [13, 45] là nghiên cứu ở chăm sóc ban đầu; ý chăm sóc thứ cấp ghi là ghi nhận được dẫn lại.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   },
   "cau:2.6.4.2:9": {
@@ -8587,19 +8587,19 @@
    "loai": "tltk"
   },
   "tltk:31": {
-   "bam": "11945948ba2af353",
+   "bam": "1f23841b5e9255b3",
    "ket_qua": "dat",
-   "can_cu": "Mục mới thay Hu & Bentler 1999: Liu 2026, Behav Res Methods 58(12):341 — metadata đối chiếu PubMed (PMID 42980737, PMC13736407), CC BY.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ (Li Y 2020), chỉ đổi số 32→31: khoá xếp họ so từng từ («Li» trước «Liu»), sửa khuon_de_cuong_bvqy175.khoa_tac_gia 03/12/2026.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "tltk"
   },
   "tltk:32": {
-   "bam": "35996ab54c937e7d",
+   "bam": "7bc47855d15fe413",
    "ket_qua": "dat",
-   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:33) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
-   "thoi_diem": "2026-12-03T16:28:20",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ (Liu L 2026), chỉ đổi số 31→32 do khoá xếp họ so từng từ.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "tltk"
   },
   "tltk:33": {
@@ -12800,6 +12800,14 @@
    "can_cu": "Đọc trọn câu mới 02/12/2026. Đúng bước G6 có thật: tools/kiem_cheo_g6.py chạy lại phân tích chính (gate G6) bằng R (ordinal::clm) và IBM SPSS (PLUM), máy thiếu phần mềm thì phần đó «không đo được»; agent dieu-phoi-g6 gọi sau phân tích chính; study_readiness theo dõi chưa kiểm chéo/CŨ/LỆCH như việc treo. Đặt cuối mục 2.6.6 cùng kiểu nhãn đậm các đoạn lân cận.",
    "vai": "agent — đọc đối chiếu",
    "thoi_diem": "2026-12-02T22:33:45",
+   "loai": "cau"
+  },
+  "cau:2.6.1.3:19": {
+   "bam": "734aca78bb9d8ed8",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:18 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
    "loai": "cau"
   }
  },
@@ -28202,6 +28210,249 @@
    "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
    "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
+  },
+  {
+   "ma": "cau:dat-van-de:5",
+   "bam": "30265868c8281abf",
+   "ket_qua": "dat",
+   "can_cu": "V5: thêm «theo nhận định của nhóm nghiên cứu» vì coi BHYT là bằng chứng gián tiếp là nhận định của nhóm, không phải của nguồn; vế «chiều liên quan chưa nhất quán [19, 21, 26]» giữ nguyên, đúng nguồn ([19] có BHYT 3,94 so với 3,75; [21] OR 3,5; [26] không có BHYT hài lòng cao hơn).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:7",
+   "bam": "b713e66e1e4da8c2",
+   "ket_qua": "dat",
+   "can_cu": "V4: tách rõ hai nội dung — [21] Bảng 2: «Prices for medical services are posted in an easy-to-see position» điểm thấp nhất 4,08; [19]: «price satisfaction» cao nhất 4,05 — ghi rõ hài lòng với giá là nội dung khác với niêm yết giá, bỏ chữ «lại» gợi mâu thuẫn giả. [26] [54] [41] không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.2.2:5",
+   "bam": "9c82cc2c4d098a96",
+   "ket_qua": "dat",
+   "can_cu": "Đ1 (lỗi đỏ): [27] Iglesias-Puzas 2021 là nghiên cứu chuyển ngữ và kiểm định PSQ-18 tiếng Tây Ban Nha (tiêu đề + tóm tắt); [14] Alhasan 2025 chỉ dịch xuôi–ngược: «forward–backward translation methodology», thử «with 30 patients», Bảng 2 α toàn thang 0,880, tiểu thang 0,409/0,405/0,431/−0,853 ⇒ câu chỉ gán cho [14] đúng điều nguồn làm. [52] không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:1",
+   "bam": "3ce4f3d08a9db2c3",
+   "ket_qua": "dat",
+   "can_cu": "Chỉ đổi số [32]→[31] (Li Y 2020 tổng quan hệ thống bệnh viện tuyến ba Trung Quốc) do xếp lại «Li» trước «Liu» theo khoá xếp họ từng từ; đối chiếu máy khứ hồi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:5",
+   "bam": "c5902518ad401bb2",
+   "ket_qua": "dat",
+   "can_cu": "Chỉ đổi số 32→31 trong [20, 31, 35, 56] (Li Y 2020) do xếp lại «Li» trước «Liu»; đối chiếu máy khứ hồi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.5:8",
+   "bam": "d8b130ad8540ba7b",
+   "ket_qua": "dat",
+   "can_cu": "V3: [13] Adams và [45] Singh đều ở chăm sóc ban đầu; ý chăm sóc thứ cấp chỉ có qua câu Singh dẫn Campbell («ICCs were significantly higher for secondary care outcomes») ⇒ viết «ở chăm sóc ban đầu, trong đó có ghi nhận được dẫn lại rằng hệ số này ở chăm sóc thứ cấp cao hơn [13, 45]».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:7",
+   "bam": "c82b952b1ef22462",
+   "ket_qua": "dat",
+   "can_cu": "V2: «theo tổng hợp của Singh» → «được Singh và cộng sự dẫn lại» (Singh chỉ nhắc Campbell một câu ở Bàn luận); nội dung và số liệu ICC 0,02, [13] trung vị 0,010, IQR 0–0,032 không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:33",
+   "bam": "1bba7d1140e668c5",
+   "ket_qua": "dat",
+   "can_cu": "V2: ghi rõ quy tắc N > 50 + 8p của Green «được Jenkins và Quintana-Ascencio dẫn lại» [29] (PMC7034864 Giới thiệu: «N > 50 + 8 * p [Green 1991]»); 50 + 8×20 = 210, 20 tham số theo mục 2.5.1.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:7",
+   "bam": "fcbe1882a7c97956",
+   "ket_qua": "dat",
+   "can_cu": "V2: ngưỡng Hu & Bentler «được Liu và cộng sự dẫn lại» [32] (Liu 2026: «Hu and Bentler (1999) proposed widely used benchmarks…»); số [31]→[32] do xếp lại «Li» trước «Liu».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:8",
+   "bam": "7f35464798b48de5",
+   "ket_qua": "dat",
+   "can_cu": "V2: «được Jak và cộng sự tổng hợp» → «dẫn lại» [28] (Jak 2021 dẫn Browne & Cudeck: RMSEA .05–.08 «reasonable error of approximation»); CFI, TLI ≥ 0,90 vẫn ghi là quy ước, không gán nguồn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:9",
+   "bam": "6441c6b7ec30064b",
+   "ket_qua": "dat",
+   "can_cu": "Chỉ đổi số [24, 31]→[24, 32] (Liu) do xếp lại; nội dung không đổi: [24] Goretzko — CFI/TLI so với independence model; [32] Liu — «incremental indices such as CFI and TLI».",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:10",
+   "bam": "d69f42ddd9c31945",
+   "ket_qua": "dat",
+   "can_cu": "V1 (câu mới): Liu 2026 Tóm tắt/Kết quả: «RMSEA and SRMR cutoffs were generally far below conventional benchmarks, whereas CFI and TLI cutoffs varied with sample size and loading strength, falling below .95 in lower-information settings»; mô phỏng CFA thứ bậc thưa với MLR, MLMV, WLSMV — đúng phương pháp ước lượng WLSMV của đề tài ⇒ ngưỡng cố định chỉ là tham chiếu, diễn giải thận trọng. Không thêm cam kết phân tích mới so với SAP.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:11",
+   "bam": "afe372e2e8b921ef",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:10 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:12",
+   "bam": "49a23fa5115796ce",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:11 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:13",
+   "bam": "5d12df3c40963e85",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:12 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:14",
+   "bam": "dd42725fa3a5c5a5",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:13 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:15",
+   "bam": "e9e71391c9b7c540",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:14 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:16",
+   "bam": "a4871e66af8df365",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:15 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:17",
+   "bam": "46d53322d56d6f80",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:16 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:18",
+   "bam": "3fa979544dc38141",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:17 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:19",
+   "bam": "734aca78bb9d8ed8",
+   "ket_qua": "dat",
+   "can_cu": "Nội dung câu giữ nguyên từng chữ so với đơn vị cũ cau:2.6.1.3:18 (cùng mã băm); chỉ dời vị trí do thêm câu 2.6.1.3:10 về giới hạn của ngưỡng cố định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.4.2:8",
+   "bam": "55a6fb4b5f07732b",
+   "ket_qua": "dat",
+   "can_cu": "V3: như mục 1.5 — [13, 45] là nghiên cứu ở chăm sóc ban đầu; ý chăm sóc thứ cấp ghi là ghi nhận được dẫn lại.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn; sửa theo phán định TRẢ-VỀ-SỬA của tham-dinh-dau-ra 03/12/2026",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "cau"
+  },
+  {
+   "ma": "tltk:31",
+   "bam": "1f23841b5e9255b3",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ (Li Y 2020), chỉ đổi số 32→31: khoá xếp họ so từng từ («Li» trước «Liu»), sửa khuon_de_cuong_bvqy175.khoa_tac_gia 03/12/2026.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:32",
+   "bam": "7bc47855d15fe413",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ (Liu L 2026), chỉ đổi số 31→32 do khoá xếp họ so từng từ.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu máy bản trước/sau sửa (khứ hồi đổi số)",
+   "thoi_diem": "2026-12-03T17:01:37",
+   "loai": "tltk"
+  },
+  {
+   "ma": "cau:1.2.2:5",
+   "bam": "eceddd13dfee560e",
+   "ket_qua": "dat",
+   "can_cu": "Lưu ý 🟡 Đ1: Alhasan 2025 (PMC12257647) — Methods: «pilot testing with 30 patients»; «final sample of 397 valid responses»; Table 2 «Overall PSQ-18 Scale … 0.880», tiểu thang 0.405–0.725 và −0.853 (Time with Doctor). α 0,88 tính trên mẫu 397, không phải nhóm thử 30 ⇒ câu tách «thử trước trên 30 người bệnh; trên mẫu 397 người bệnh, … α = 0,88 … một số tiểu thang thấp». [27] giữ nguyên.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn PMC; sửa theo hai lưu ý 🟡 của tham-dinh-dau-ra vòng 2 (03/12/2026)",
+   "thoi_diem": "2026-12-03T17:24:25",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:10",
+   "bam": "d79e40393697e79d",
+   "ket_qua": "dat",
+   "can_cu": "Lưu ý 🟡 V1: Liu 2026 (PMC13736407) tóm tắt «RMSEA and SRMR cutoffs were generally far below conventional benchmarks»; ở kịch bản WLSMV N = 250 ngưỡng SRMR ≈ 0,065 nên không phải luôn «thấp hơn nhiều» ⇒ thêm «thường». Vế CFI/TLI xuống dưới 0,95 khi lượng thông tin thấp giữ nguyên, đúng nguồn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn PMC; sửa theo hai lưu ý 🟡 của tham-dinh-dau-ra vòng 2 (03/12/2026)",
+   "thoi_diem": "2026-12-03T17:24:25",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:10",
+   "bam": "550dfca6f94df1b5",
+   "ket_qua": "dat",
+   "can_cu": "Đọc cả BẢNG (không chỉ tóm tắt) Dang 2026 (PMC13490074) Table 3: BHYT — Overall evaluation có 3,94 ± 0,73 vs không 3,75 ± 0,83; Recommendation có cao hơn (mean rank 1.400 vs 920); Total score có 3,84 ± 0,48 vs không 3,94 ± 0,50 (p < 0,001, chiều NGƯỢC). Nông thôn: Overall evaluation + Recommendation cao hơn, Total score không khác (p = 0,144). Tái khám: cả ba cao hơn. Câu cũ chỉ chép kết luận tác giả («cao hơn») ⇒ viết lại đủ hai chiều. [21], [26] không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn PMC; sửa theo hai lưu ý 🟡 của tham-dinh-dau-ra vòng 2 (03/12/2026)",
+   "thoi_diem": "2026-12-03T17:24:25",
+   "loai": "cau"
   }
  ]
 }

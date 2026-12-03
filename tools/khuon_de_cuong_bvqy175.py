@@ -432,12 +432,26 @@ def la_tieng_viet(muc: str) -> bool:
     return bool(_VIET_RE.search(muc.split(". ")[0] + " " + (muc.split(". ")[1] if ". " in muc else "")))
 
 
+_MA_DAU_CACH = 100 + ord(" ")  # mã khoa_viet gán cho dấu cách (ký tự ngoài bảng chữ ⇒ 100 + ord)
+
+
+def khoa_viet_tung_tu(s: str) -> Tuple:
+    """Như khoa_viet nhưng so TỪNG TỪ: dấu cách đứng TRƯỚC mọi chữ cái («Li Y» trước «Liu L», «Li PK» trước
+    «Liew A») — cách xếp họ tác giả của Vancouver/NLM. khoa_viet gốc cho dấu cách mã 132, lớn hơn mọi chữ cái, nên
+    so liền chữ («LiuL» < «LiY») và xếp sai họ ngắn hơn ra sau (đo C1a + BTM 03/12/2026)."""
+    chu, thanh = khoa_viet(s)
+    return (tuple(-1 if c == _MA_DAU_CACH else c for c in chu), thanh)
+
+
 def khoa_tac_gia(muc: str) -> Tuple:
     """Khoá xếp một mục: tác giả Việt theo TÊN (từ cuối của họ tên đầu tiên) rồi cả họ tên; tác giả nước ngoài theo HỌ
-    (từ đầu, kiểu Vancouver «Smith J»); cơ quan theo chữ đầu tên cơ quan (Bộ Y tế ⇒ vần B)."""
+    (từ đầu, kiểu Vancouver «Smith J»), so từng từ để họ ngắn đứng trước họ dài cùng tiền tố («Li» trước «Liu»);
+    cơ quan theo chữ đầu tên cơ quan (Bộ Y tế ⇒ vần B)."""
     tac = muc.split(". ")[0]
     dau = tac.split(",")[0].strip()
-    if _CO_QUAN_RE.match(dau) or not la_tieng_viet(muc):
+    if not la_tieng_viet(muc):
+        return (khoa_viet_tung_tu(dau), khoa_viet_tung_tu(tac))
+    if _CO_QUAN_RE.match(dau):
         return (khoa_viet(dau), khoa_viet(tac))
     tu = dau.split()
     return (khoa_viet(tu[-1] if tu else dau), khoa_viet(dau))
