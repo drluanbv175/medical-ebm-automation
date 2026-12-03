@@ -492,6 +492,34 @@ def ban_sao_nguyen_van_cua_tap_da_xac_nhan(nguon_kc: List[Dict[str, Any]], dau_x
     return None
 
 
+NOI_KET_CUC_SAP = "SAP §2 «Kết cục chính»"
+
+
+def nguon_kc_kem_sap_khi_hop_dong_cu(out_dir: Path, study: str, nguon_kc: List[Dict[str, Any]],
+                                     loi_hop_dong: List[str]) -> Optional[List[Dict[str, Any]]]:
+    """Tập mô tả kết cục chính ĐỦ (thêm SAP §2 đọc từ SAP HIỆN TẠI) khi phía SAP vắng chỉ vì hợp đồng SAP không dùng
+    được; None nếu không áp dụng (hợp đồng dùng được · đã có nguồn G4 · không có SAP · SAP không có dòng kết cục chính).
+
+    THÊM 03/12/2026 (Research Governor nhận việc «kết cục chính BTM» bác sĩ giao): SAP BTM được sửa 02/12 ở chỗ KHÁC §2
+    mà hợp đồng SAP chưa lập lại ⇒ mọi trục coi như «chưa có SAP» (24/11) ⇒ tập kết cục chính còn 3 nơi thay vì 4 ⇒ dấu
+    đổi ⇒ lời xác nhận «cùng một kết cục» chủ nhiệm ký 15/11 (gắn tập 4 nơi, dấu be7a10ba…) bị báo «mô tả đã đổi» và đề
+    tài bị gắn cờ đổi kết cục (outcome switching) dù KHÔNG một chữ nào trong các mô tả đổi. Một nơi tạm không đọc được
+    không phải là mô tả đổi. Hàm này chỉ dùng để KIỂM LỜI XÁC NHẬN với tập đủ, đọc SAP qua bộ đọc SAP DUY NHẤT
+    (`hop_dong_sap.rut_noi_dung` — cùng bộ đọc lập hợp đồng), không dò chữ SAP kiểu riêng: xác nhận chỉ còn hiệu lực khi
+    dấu của tập đủ — gồm SAP §2 HIỆN TẠI — trùng ĐÚNG dấu đã xác nhận; SAP §2 đổi dù một chữ ⇒ dấu khác ⇒ vẫn lệch mềm.
+    Trục `hop_dong_sap` vẫn báo hợp đồng cũ như trước (không bị che)."""
+    if not loi_hop_dong or any(n.get("cong") == "G4" for n in nguon_kc):
+        return None
+    try:
+        chu_sap = (Path(out_dir) / HD.ten_sap(study)).read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    ten = _ten_ket_cuc_sap(chu_sap)
+    if not _co_that(ten):
+        return None
+    return list(nguon_kc) + [{"cong": "G4", "noi": NOI_KET_CUC_SAP, "gia_tri": ten}]
+
+
 def _xac_nhan_ket_cuc(meta: Dict[str, Any], dau: str,
                       nguon_kc: Optional[List[Dict[str, Any]]] = None) -> Tuple[bool, str]:
     """(hợp lệ?, lý do) của `gate_params.G10.xac_nhan_ket_cuc_chinh` cho tập mô tả có dấu `dau`."""
@@ -727,7 +755,7 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
                 {"cong": "G1", "noi": "study_meta.gate_params.G1.primary_outcome",
                  "gia_tri": _ten_ket_cuc(_gp(meta, "G1").get("primary_outcome"))},
                 {"cong": "G2", "noi": "đăng ký TRDS mục 19 (Primary Outcome)", "gia_tri": _ten_ket_cuc(trds.get("19"))},
-                {"cong": "G4", "noi": "SAP §2 «Kết cục chính»", "gia_tri": _ten_ket_cuc_sap(sap_text)},
+                {"cong": "G4", "noi": NOI_KET_CUC_SAP, "gia_tri": _ten_ket_cuc_sap(sap_text)},
                 {"cong": "G8", "noi": "study_meta.gate_params.G8.primary_outcome",
                  "gia_tri": _ten_ket_cuc(_gp(meta, "G8").get("primary_outcome"))}]
     nguon_kc = [n for n in nguon_kc if _co_that(n["gia_tri"])]
@@ -743,23 +771,39 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
             ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_CAN_XEM, ghi_sd))
         elif lech:
             ok, ly_do = _xac_nhan_ket_cuc(meta, dau, nguon_kc)
-            noi_lech = ", ".join(n["cong"] + " (" + n["noi"] + ")" for n in lech)
+            nguon_bc, dau_bc, ghi_sap = nguon_kc, dau, ""
+            if not ok:
+                day_du = nguon_kc_kem_sap_khi_hop_dong_cu(out_dir, study, nguon_kc, loi_hop_dong)
+                if day_du is not None:
+                    dau_dd = dau_van_tay_ket_cuc(day_du)
+                    ok_dd, ly_dd = _xac_nhan_ket_cuc(meta, dau_dd, day_du)
+                    if ok_dd:
+                        ok, ly_do, nguon_bc, dau_bc = True, ly_dd, day_du, dau_dd
+                        ghi_sap = (" — phía SAP đọc từ SAP HIỆN TẠI (hợp đồng SAP cũ hơn SAP, chờ lập lại): tập đủ "
+                                   f"{len(day_du)} nơi khớp đúng dấu chủ nhiệm đã xác nhận")
+            noi_lech = ", ".join(n["cong"] + " (" + n["noi"] + ")" for n in nguon_bc[1:]
+                                 if not cung_ket_cuc(goc["gia_tri"], n["gia_tri"]))
             if ok:
                 # 18/11/2026 (bác sĩ đồng ý): khác CÁCH DIỄN ĐẠT mà chủ nhiệm đã xác nhận cùng một kết cục, gắn đúng
                 # dấu vân tay của tập mô tả hiện tại ⇒ trục ĐÓNG (khớp) nhưng vẫn in lời xác nhận cho người đọc. Trước
                 # đây để «cần xem» vĩnh viễn ⇒ đề tài không bao giờ tự báo được «đồng bộ hoàn toàn» dù không còn việc
                 # gì để làm. Diễn đạt đổi ⇒ dấu đổi ⇒ xác nhận hết hiệu lực ⇒ quay về lệch mềm (nhánh dưới).
-                ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_KHOP,
+                ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_bc, MUC_KHOP,
                                 f"{noi_lech} diễn đạt khác «{goc['cong']}» — chủ nhiệm ĐÃ xác nhận là cùng một kết cục "
-                                f"(dấu {dau}): «{ly_do[:120]}»"))
+                                f"(dấu {dau_bc}): «{ly_do[:120]}»{ghi_sap}"))
             else:
-                ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_LECH_MEM,
-                                f"{noi_lech} khác «{goc['cong']}» — đổi kết cục chính phải có chủ nhiệm giải trình "
-                                "công khai (outcome switching); thống nhất về MỘT kết cục; nếu chỉ khác cách diễn đạt "
-                                f"thì ghi gate_params.G10.xac_nhan_ket_cuc_chinh với dau_van_tay={dau} ({ly_do}); nếu "
-                                "ĐÃ ĐỔI kết cục thật (sửa đổi đề cương có lý do, Hội đồng đạo đức chấp thuận, đăng ký "
-                                "cập nhật) thì khai gate_params.G10.sua_doi_ket_cuc_chinh với dau_van_tay="
-                                f"{dau}" + (f" — {ghi_sd}" if ghi_sd else "")))
+                k_kc = _ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_LECH_MEM,
+                            f"{noi_lech} khác «{goc['cong']}» — đổi kết cục chính phải có chủ nhiệm giải trình "
+                            "công khai (outcome switching); thống nhất về MỘT kết cục; nếu chỉ khác cách diễn đạt "
+                            f"thì ghi gate_params.G10.xac_nhan_ket_cuc_chinh với dau_van_tay={dau} ({ly_do}); nếu "
+                            "ĐÃ ĐỔI kết cục thật (sửa đổi đề cương có lý do, Hội đồng đạo đức chấp thuận, đăng ký "
+                            "cập nhật) thì khai gate_params.G10.sua_doi_ket_cuc_chinh với dau_van_tay="
+                            f"{dau}" + (f" — {ghi_sd}" if ghi_sd else ""))
+                # 03/12/2026: lối ra DUY NHẤT của lệch này là lời của chủ nhiệm (xác nhận «cùng kết cục» hoặc khai sửa
+                # đổi đề cương) — máy không có đường sửa. Khai vai cho nơi tiêu thụ đọc qua JSON (governor xếp 👤 [PI],
+                # không xếp «việc hệ» — việc hệ máy không làm được thì nằm mãi trên hòm việc như việc của máy).
+                k_kc["vai_giai_quyet"] = "PI"
+                ket.append(k_kc)
         else:
             ket.append(_ket("ket_cuc_chinh", "Kết cục chính", nguon_kc, MUC_KHOP if muc_sd is None else MUC_CAN_XEM,
                             f"{len(nguon_kc)} nơi cùng chỉ một kết cục" + (f" — {ghi_sd}" if ghi_sd else "")))

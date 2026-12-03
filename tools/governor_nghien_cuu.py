@@ -535,6 +535,12 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                 continue
             if muc == "lech_cung":
                 kq["vo_khoa"].append(_viec("nhat_quan_xuyen_cong", f"LỆCH CỨNG {ten}", lenh))
+            elif muc == "lech_mem" and x.get("vai_giai_quyet"):
+                # 03/12/2026: NQ khai lối ra DUY NHẤT là lời của người (kết cục chính lệch: chủ nhiệm xác nhận «cùng
+                # kết cục» hoặc khai sửa đổi đề cương) ⇒ 👤 đúng vai. Trước đây rơi vào «việc hệ» ⇒ hòm việc ghi «🤖
+                # hệ còn 1 việc» mà máy không có đường nào làm — việc nằm mãi dưới tên máy, không tới tay người.
+                kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"{muc}: {ten}", lenh,
+                                             vai=str(x["vai_giai_quyet"])))
             elif muc in ("lech_mem", "chua_du"):
                 mo_ta = f"{muc}: {ten}"
                 cho = _nguon_thieu_chua_toi_luot(x, kq) if muc == "chua_du" else []
