@@ -77,6 +77,7 @@ if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
 import skill_standards as S  # noqa: E402
+import so_rui_ro as RR  # noqa: E402 — bảng khâu rủi ro dùng chung với G1-AUTO-08
 
 XANH, DO, CHUA_DO, KAD = "xanh", "do", "chua_do", "khong_ap_dung"
 BIEU_TUONG = {XANH: "🟢", DO: "🔴", CHUA_DO: "⚪", KAD: "—"}
@@ -1951,24 +1952,17 @@ def tn_qc_09(ctx: NguCanh) -> List[KetQuaDo]:
     return ra
 
 
-# Khâu vận hành của phần ↔ rủi ro trong sổ A13b (khớp trên «loai» + «rui_ro»). Phần không có trong bảng này: kiểm soát
-# chất lượng đã đo bằng phép đo khác (tiến độ: TN-QC-02/03/04) hoặc là phần thuần văn bản (TN-QC-09).
-_KHAU_RUI_RO: Tuple[Tuple[str, str, str], ...] = (
-    ("doituong", r"tuyển|chọn mẫu|khung mẫu|sàng lọc", "tuyển/chọn mẫu"),
-    ("comau", r"tuyển|từ chối|cỡ mẫu|tỷ lệ (?:đồng ý|tham gia|đáp ứng)", "đạt cỡ mẫu kế hoạch"),
-    ("bienso", r"đo lường|xét nghiệm|mã hoá|mã hóa|định nghĩa biến|đồng thuận giữa", "đo biến"),
-    ("quantri_dulieu", r"dữ liệu|bảo mật|định danh|trích xuất|nhập liệu|\bHIS\b|eHospital", "quản trị dữ liệu"),
-    ("sailech", r"sai lệch|thiên lệch|\bbias\b|mong muốn xã hội|trùng lặp|tham gia trùng", "khống chế sai lệch"),
-    ("sap", r"phân tích|dữ liệu thiếu|thiếu dữ liệu", "phân tích số liệu"),
-    ("daoduc", r"đạo đức|phê duyệt|hội đồng|đồng ý tham gia|đồng thuận tham gia", "lộ trình đạo đức"),
-)
+# Khâu vận hành của phần ↔ rủi ro trong sổ A13b — bảng đã dời về `so_rui_ro.KHAU_RUI_RO` (03/12/2026, nguồn duy nhất
+# dùng chung với tiêu chí cổng G1-AUTO-08). Phần không có trong bảng: kiểm soát chất lượng đã đo bằng phép đo khác
+# (tiến độ: TN-QC-02/03/04) hoặc là phần thuần văn bản (TN-QC-09).
+_KHAU_RUI_RO = RR.KHAU_RUI_RO
 
 
 def tn_qc_10(ctx: NguCanh) -> List[KetQuaDo]:
     ten = "Sổ rủi ro có rủi ro của khâu thuộc phần, đủ biện pháp, CAPA, người chịu trách nhiệm"
     rr = ctx.gp.get("G1", {}).get("risk_register")
     ra: List[KetQuaDo] = []
-    for p, mau, khau in _KHAU_RUI_RO:
+    for p, _mau, khau in _KHAU_RUI_RO:
         if not ctx.van_phan(p).strip():
             continue
         ly = (f"quản lý chất lượng dựa trên rủi ro theo khâu «{khau}»: rủi ro trọng yếu được nhận diện, có biện pháp "
@@ -1976,8 +1970,7 @@ def tn_qc_10(ctx: NguCanh) -> List[KetQuaDo]:
         if not isinstance(rr, list) or not rr:
             ra.append(_kq("TN-QC-10", ten, p, "kiem_soat_cl", CHUA_DO, ly, ["G1.risk_register chưa khai"]))
             continue
-        khop = [r for r in rr if isinstance(r, dict)
-                and re.search(mau, f"{_nfc(r.get('loai'))} {_nfc(r.get('rui_ro'))}", re.IGNORECASE)]
+        khop = RR.rui_ro_cua_khau(rr, p)
         if not khop:
             ra.append(_kq("TN-QC-10", ten, p, "kiem_soat_cl", CHUA_DO, ly,
                           [f"sổ rủi ro ({len(rr)} dòng) chưa có rủi ro nào của khâu «{khau}» — chưa chứng minh được "

@@ -15,6 +15,7 @@ sys.path.insert(0, str(TOOLS_DIR))
 import audit_research_gates as ARG  # noqa: E402
 import g1_quality_gate as G1Q  # noqa: E402
 import run_g1_auto as G1  # noqa: E402
+from gia_lap_kich_ban_them import so_rui_ro_mau  # noqa: E402
 
 
 def _design(**overrides):
@@ -101,6 +102,10 @@ def _confirmed_meta():
                 "reviewed_at": "2026-07-27T10:00:00+07:00",
                 # 04/10/2026 (G1-11/QĐ-15): RCT khai tường minh Annex 2 không áp dụng.
                 "annex2": {"applicable": False, "methodologies": []},
+                # 03/12/2026 (G1-AUTO-08, CAPA-20261203-01): G1 chốt hợp lệ phải có sổ rủi ro phủ khâu phân tích số
+                # liệu và khâu sai lệch — đồ gá cũ không khai sổ (A13b là khuôn mặc định) nên nay không còn là «G1 đã
+                # chốt». Dùng chung sổ mẫu với canary giả lập (một nguồn).
+                "risk_register": so_rui_ro_mau(lambda s: s),
             }
         },
     }
