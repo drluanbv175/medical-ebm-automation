@@ -434,3 +434,44 @@ def test_cli_ds_danh_dau_capa_thieu_tac_dong_cho_governor(repo, monkeypatch, cap
     C.tac_dong(q, ma, TN)
     C.main(["ds", "--study", ST, "--mo"])
     assert "⛔" not in capsys.readouterr().out
+
+
+# ───────────────────────────────────────────────────────────────────────────── nguồn khoá của phan_tich_tac_dong (CLI)
+def test_ptd_khoa_lay_tu_so_khoa_ke_ca_khau_dang_mo_theo_capa(repo, monkeypatch):
+    """Đo C1a 03/12: khâu đang mở theo CAPA bị báo «chưa khoá», khâu chấm sống chưa đo ⇒ None ⇒ KHONG_DO_DUOC.
+    Nay «đã khoá» = có mục trong SỔ KHOÁ (vN vẫn khoá tới khi v(N+1) thay — P-13); ngoài sổ là False, không None."""
+    import buoc_dang_mo as BDM
+
+    monkeypatch.setattr(BDM, "phan_tich", lambda *a, **k: pytest.fail("có sổ khoá thì không được rơi về buoc_dang_mo"))
+    q = _q(repo)
+    so = K.doc_so(q)
+    so["cong"]["G1"]["mo_boi_capa"] = "CAPA-X"  # đang mở phiên bản mới — vẫn là khâu đã khoá
+    K._luu_so(q, so, "MO_KHOA", "G1", TN, "G1: mở (kiểm thử)", {})
+    kq = PTD.phan_tich(ST, repo / "exports" / ST, cong="G0")
+    hang = {a["gate"]: a for a in kq["anh_huong"]}
+    assert [g for g, a in hang.items() if a["da_khoa"] is True] == ["G0", "G1", "G3"]
+    assert all(a["da_khoa"] is False for g, a in hang.items() if g not in ("G0", "G1", "G3"))
+    assert hang["G0"]["co_tai_lieu"] is True and hang["G2"]["co_tai_lieu"] is False
+    assert kq["khong_do"] == [] and kq["muc_do"] == "CAO"
+    assert PTD.ma_thoat(kq) == 1
+
+
+def test_ptd_chua_co_so_khoa_thi_dung_buoc_dang_mo(tmp_path, monkeypatch):
+    import buoc_dang_mo as BDM
+
+    out = tmp_path / "exports" / ST
+    out.mkdir(parents=True)
+    goi = []
+    monkeypatch.setattr(BDM, "phan_tich", lambda s, o: goi.append(s) or {"cong": [
+        {"gate": g, "da_khoa": g == "G0", "co_tai_lieu": g == "G0"} for g in Q.CONG]})
+    kq = PTD.phan_tich(ST, out, cong="G0")
+    assert goi == [ST]
+    assert [a["gate"] for a in kq["anh_huong"] if a["da_khoa"]] == ["G0"]
+
+
+def test_ptd_so_khoa_hong_la_khong_do_duoc(repo):
+    q = _q(repo)
+    K.tep_so(q).write_text("{hỏng", encoding="utf-8", newline="\n")
+    kq = PTD.phan_tich(ST, repo / "exports" / ST, cong="G0")
+    assert kq["muc_do"] == "KHONG_DO_DUOC" and PTD.ma_thoat(kq) == 2
+    assert any(x.startswith("trạng thái khoá (sổ khoá") for x in kq["khong_do"])

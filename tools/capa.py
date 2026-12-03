@@ -219,13 +219,6 @@ def _bam_tac_dong(td: Dict[str, Any]) -> str:
                                 if isinstance(a, dict)]})
 
 
-def _co_tai_lieu(out_dir: Path, gate: str) -> bool:
-    try:
-        return any(p.is_file() and p.name.startswith(f"{gate}_") for p in Path(out_dir).iterdir())
-    except OSError:
-        return False
-
-
 def tinh_tac_dong_that(capa: Dict[str, Any], qms_dir: Path, **kw: Any) -> Dict[str, Any]:
     """Danh sách tác động do MÁY tính: `phan_tich_tac_dong.phan_tich` cho từng khâu gốc, trạng thái khoá lấy từ SỔ KHOÁ
     của đề tài (nguồn sự thật của khoá — đúng thứ `so_khoa.py mo` đòi). `kw` (ds_thong_so/so_cai/deps) để kiểm thử."""
@@ -243,7 +236,7 @@ def tinh_tac_dong_that(capa: Dict[str, Any], qms_dir: Path, **kw: Any) -> Dict[s
         khong_do.append(f"sổ khoá: {type(exc).__name__}: {str(exc)[:120]}")
 
     def trang_thai(_s: str, o: Path) -> Dict[str, Any]:
-        return {"cong": [{"gate": g, "da_khoa": g in so_cong, "co_tai_lieu": _co_tai_lieu(o, g)} for g in Q.CONG]}
+        return PTD.trang_thai_tu_so_khoa(so_cong, o)
 
     anh: Dict[str, Dict[str, Any]] = {}
     muc: List[str] = []

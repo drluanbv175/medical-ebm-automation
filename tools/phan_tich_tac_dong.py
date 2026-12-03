@@ -85,10 +85,29 @@ def _mo_rong_cong(gt: Any) -> List[str]:
     return [s] if s in CONG else []
 
 
-def _trang_thai_that(study: str, out_dir: Path) -> Dict[str, Any]:
-    import buoc_dang_mo as BDM  # noqa: PLC0415
+def trang_thai_tu_so_khoa(so_cong: Dict[str, Any], out_dir: Path) -> Dict[str, Any]:
+    """Bảng trạng thái từ SỔ KHOÁ: khâu ĐÃ KHOÁ ⇔ có mục trong sổ (kể cả đang mở phiên bản mới theo CAPA — vN vẫn khoá,
+    dấu khoá/chữ ký gắn vN; chỉ thay bằng v(N+1) sau khi khoá lại — P-13)."""
+    import buoc_dang_mo as BDM  # noqa: PLC0415 — «có tài liệu» dùng ĐÚNG định nghĩa của buoc_dang_mo (checkpoint + GN_*)
 
-    return BDM.phan_tich(study, out_dir)
+    o = Path(out_dir)
+    return {"cong": [{"gate": g, "da_khoa": g in so_cong, "co_tai_lieu": BDM.co_tai_lieu(o, g)} for g in CONG]}
+
+
+def _trang_thai_that(study: str, out_dir: Path) -> Dict[str, Any]:
+    """KHOÁ = SỔ KHOÁ (03/12/2026, bước 3 bác sĩ duyệt): «khâu đã khoá» là khâu có phiên bản khoá trong
+    `qms/SO_KHOA.json` — đúng thứ `so_khoa.py mo` đòi và đúng nghĩa trong lời bác sĩ. Trước đây lấy `buoc_dang_mo` (tiến
+    độ quy trình): đo C1a 03/12 — G0/G1/G3 đang mở theo CAPA bị báo «chưa khoá», G4/G5/G10 chấm sống chưa đo ⇒ None ⇒ cả
+    báo cáo KHONG_DO_DUOC, danh sách trình bác sĩ thiếu đúng các khâu đã khoá. Chưa có sổ (worktree — sổ bị gitignore,
+    R-04; hoặc đề tài chưa khoá khâu nào) ⇒ dùng `buoc_dang_mo` như cũ. Sổ hỏng ⇒ ném lỗi ⇒ «không đo được»."""
+    import so_khoa as K  # noqa: PLC0415
+
+    qms = Path(out_dir) / Q.THU_MUC_QMS
+    if not K.tep_so(qms).is_file():
+        import buoc_dang_mo as BDM  # noqa: PLC0415
+
+        return BDM.phan_tich(study, out_dir)
+    return trang_thai_tu_so_khoa(dict(K.doc_so(qms).get("cong") or {}), out_dir)
 
 
 def _so_cai_that(out_dir: Path) -> Dict[str, List[str]]:
@@ -202,7 +221,7 @@ def phan_tich(study: str, out_dir: Path, *, cong: Optional[str] = None, thong_so
         hang = {r.get("gate"): r for r in tt.get("cong") or [] if isinstance(r, dict)}
     except Exception as exc:  # noqa: BLE001
         hang = None
-        kq["khong_do"].append(f"trạng thái khoá (buoc_dang_mo): {type(exc).__name__}: {str(exc)[:120]}")
+        kq["khong_do"].append(f"trạng thái khoá (sổ khoá · buoc_dang_mo): {type(exc).__name__}: {str(exc)[:120]}")
     try:
         ky = so_cai(out_dir)
     except Exception as exc:  # noqa: BLE001
@@ -214,7 +233,8 @@ def phan_tich(study: str, out_dir: Path, *, cong: Optional[str] = None, thong_so
         r = (hang or {}).get(g) or {}
         da_khoa = r.get("da_khoa") if hang is not None else None
         co_tl = r.get("co_tai_lieu") if hang is not None else None
-        vai = list((ky or {}).get(g) or []) if ky is not None else None
+        # Mỗi vai MỘT lần (sổ cái giữ mọi lần ký lại — đo C1a 03/12: «STATISTICIAN» ×4 trong danh sách trình).
+        vai = sorted({str(v) for v in (ky or {}).get(g) or []}) if ky is not None else None
         quan_he = "goc" if g in goc else ("ha_nguon" if g in ha else "chua_thong_so")
         hau_qua: List[str] = []
         if quan_he == "goc":
