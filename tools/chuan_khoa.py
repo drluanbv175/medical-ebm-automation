@@ -250,21 +250,26 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
     chua_do: List[str] = []
     for k in dd:
         ma = k.split(":", 1)[1]
-        if k in loai:
+        # Cùng MỘT nguồn có thể mang cả PMID lẫn DOI: khâu dẫn bằng DOI, sổ rút bài ghi theo PMID (C1a G3 dẫn
+        # doi:10.1093/ije/dyv113, sổ ghi pmid:26174515 ⇒ ⚪ giả 03/12). Gom mọi khoá tương đương từ TLTK + biên nhận.
+        t = next((x for x in tltk if k in {str(z).lower() for z in x.get("khoa") or []}), None)
+        muc = TV._tim_muc([k], bn) if bn else None
+        khoa = sorted({k} | {str(z).lower() for z in (t or {}).get("khoa") or []}
+                      | {str(z).lower() for z in (muc or {}).get("khoa") or []})
+        if loai & set(khoa):
             do.append(f"{ma}: đã bị LOẠI khỏi danh mục trích dẫn mà {gate} vẫn dẫn — sửa tại nguồn {gate}")
             continue
-        rut, mo_rut = TV._kiem_rut([k], so)
+        rut, mo_rut = TV._kiem_rut(khoa, so)
         if rut == "rut":
             do.append(f"{ma}: nguồn ĐÃ RÚT/có thông báo quan ngại ({mo_rut}) — {gate} không được dẫn")
             continue
         if rut in ("chua", "cu"):
             chua_do.append(f"{ma}: rút bài — {mo_rut}")
-        muc = TV._tim_muc([k], bn) if bn else None
+        muc = muc or (TV._tim_muc(khoa, bn) if bn else None)
         kl = TV.ket_luan_muc(muc) if muc else "khong_do"
         if kl == "co":
             continue
-        t = next((x for x in tltk if k in {str(z).lower() for z in x.get("khoa") or []}), None)
-        mg = TV._tim_muc([k], giu) if giu and t else None
+        mg = TV._tim_muc(khoa, giu) if giu and t else None
         giu_kq = TV._giu_hop_le(t, mg, so)[0] if mg and t else None
         if giu_kq == "giu":
             continue

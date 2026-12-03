@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "luc": "2026-11-29T15:05:24",
+  "luc": "2026-12-03T20:56:09",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md"
@@ -204,6 +204,18 @@
       "so": 14,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
+        "doi:10.1186/s12913-025-13116-7",
+        "pmid:40660224"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": 15,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
         "doi:10.1177/23743735221079144",
         "pmid:35155757"
       ],
@@ -213,7 +225,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 15,
+      "so": 16,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1371/journal.pmed.1001885",
@@ -225,7 +237,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 16,
+      "so": 17,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1016/s0895-4356(98)00066-3",
@@ -237,56 +249,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 17,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
-        "doi:10.1037/0033-2909.88.3.588"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
-        }
-      ]
-    },
-    {
       "so": 18,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
-        "doi:10.1177/0049124192021002005"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-18",
-          "ket_qua": "SAGE Sociol Methods Res 1992: «Get access/purchase» — không quyền (TLTK 48 C1a) — phiên 20261118-193655"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
-        }
-      ]
-    },
-    {
-      "so": 19,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1111/1475-6773.13187",
@@ -298,40 +261,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 20,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
-        "doi:10.1191/1740774505cn071oa",
-        "pmid:16279131"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-18",
-          "ket_qua": "SAGE Clinical Trials 2005: «Get access/purchase» — IP VPN hôm nay không được nhận thuê bao tổ chức (TLTK 37 C1a) — phiên 20261118-193655"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-20",
-          "ket_qua": "SAGE Clinical Trials 2005: /doi/pdf trả HTTP 403 (185 KB, không phải PDF) — IP thoát hôm nay không được nhận thuê bao tổ chức (TLTK 37 C1a) — phiên 20261120-045831"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
-    },
-    {
-      "so": 21,
+      "so": 19,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.3389/frhs.2026.1844842",
@@ -343,7 +273,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 22,
+      "so": 20,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1136/bmjopen-2024-093501",
@@ -355,7 +285,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 23,
+      "so": 21,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.3389/ijph.2022.1605055",
@@ -367,68 +297,42 @@
       "lan_da_thu": []
     },
     {
+      "so": 22,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
+        "doi:10.1111/j.1467-9868.2007.00593.x"
+      ],
+      "toan_van": true,
+      "nguon": "toan_van_tltk",
+      "tep": "DOI-10.1111_j.1467-9868.2007.00593.x.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": 23,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
+        "doi:10.1177/0962280216666111",
+        "pmid:27647810"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
       "so": 24,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
-        "doi:10.1093/ije/dyl129",
-        "pmid:16943232"
+        "doi:10.1177/00131644231163813",
+        "pmid:38250508"
       ],
       "toan_van": false,
       "nguon": null,
       "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-18",
-          "ket_qua": "OUP IJE 2006: redirectedFrom=fulltext, «You do not currently have access» — IP VPN hôm nay không được nhận thuê bao tổ chức (TLTK 35 C1a) — phiên 20261118-193655"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
+      "lan_da_thu": []
     },
     {
       "so": 25,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
-        "doi:10.1207/s15327906mbr2603_7",
-        "pmid:26776715"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-18",
-          "ket_qua": "T&F Multivariate Behav Res 1991: /doi/full chuyển về /doi/abs, /doi/pdf trả trang HTML 200 KB (không phải PDF) — IP VPN hôm nay không được nhận thuê bao tổ chức (TLTK 41 C1a) — phiên 20261118-193655"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-20",
-          "ket_qua": "T&F Multivariate Behav Res 1991: /doi/pdf trả trang HTML 198 KB (không phải PDF) — IP thoát hôm nay không được nhận thuê bao tổ chức (TLTK 41 C1a) — phiên 20261120-045831"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
-    },
-    {
-      "so": 26,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1002/sim.1047",
@@ -451,34 +355,7 @@
       ]
     },
     {
-      "so": 27,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
-        "doi:10.1080/10705519909540118"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-18",
-          "ket_qua": "T&F Struct Equ Modeling 1999: /doi/full chuyển /doi/abs, /doi/pdf trả trang HTML 203 KB (không phải PDF) — không quyền (TLTK 46 C1a) — phiên 20261118-193655"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
-        }
-      ]
-    },
-    {
-      "so": 28,
+      "so": 26,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1371/journal.pone.0235333",
@@ -490,7 +367,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 29,
+      "so": 27,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1016/j.jhqr.2021.04.004",
@@ -518,30 +395,31 @@
       ]
     },
     {
-      "so": 30,
+      "so": 28,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
-        "doi:10.1037/a0020761",
-        "pmid:20954780"
+        "doi:10.3758/s13428-020-01479-0",
+        "pmid:33140375"
       ],
       "toan_van": false,
       "nguon": null,
       "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
+      "lan_da_thu": []
     },
     {
-      "so": 31,
+      "so": 29,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
+        "doi:10.1371/journal.pone.0229345",
+        "pmid:32084211"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": 30,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1001/jama.2021.14075",
@@ -553,7 +431,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 32,
+      "so": 31,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.3390/ijerph17197070",
@@ -561,6 +439,18 @@
       ],
       "toan_van": true,
       "nguon": "endnote",
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": 32,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
+        "doi:10.3758/s13428-026-03221-8",
+        "pmid:42980737"
+      ],
+      "toan_van": false,
+      "nguon": null,
       "tep": null,
       "lan_da_thu": []
     },
@@ -602,29 +492,6 @@
       "so": 36,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
-        "doi:10.1037/1082-989x.12.1.23",
-        "pmid:17402810"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
-    },
-    {
-      "so": 37,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
         "doi:10.1016/j.jclinepi.2010.02.006",
         "pmid:20494804"
       ],
@@ -634,7 +501,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 38,
+      "so": 37,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.3390/healthcare10101945",
@@ -646,7 +513,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 39,
+      "so": 38,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1371/journal.pone.0239306",
@@ -658,7 +525,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 40,
+      "so": 39,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1016/s0895-4356(96)00236-3",
@@ -670,7 +537,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 41,
+      "so": 40,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1002/nur.20199",
@@ -693,7 +560,7 @@
       ]
     },
     {
-      "so": 42,
+      "so": 41,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1177/20551029211015117",
@@ -705,14 +572,14 @@
       "lan_da_thu": []
     },
     {
-      "so": 43,
+      "so": 42,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1002/9780470316696"
       ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
+      "toan_van": true,
+      "nguon": "toan_van_tltk",
+      "tep": "DOI-10.1002_9780470316696.pdf",
       "lan_da_thu": [
         {
           "lan": "truy_cap_mo",
@@ -725,6 +592,18 @@
           "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
         }
       ]
+    },
+    {
+      "so": 43,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
+        "doi:10.1093/ije/dyv113",
+        "pmid:26174515"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
     },
     {
       "so": 44,
@@ -742,27 +621,28 @@
       "so": 45,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
-        "doi:10.1108/ijhcqa-07-2025-0100",
-        "pmid:41645935"
+        "doi:10.1186/s13104-015-1042-y",
+        "pmid:25888958"
       ],
       "toan_van": false,
       "nguon": null,
       "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
+      "lan_da_thu": []
     },
     {
       "so": 46,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
+        "doi:10.1097/ede.0000000000001064",
+        "pmid:31348008"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": 47,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1136/bmj.b2393",
@@ -774,7 +654,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 47,
+      "so": 48,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1016/j.jclinepi.2006.03.012",
@@ -786,7 +666,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 48,
+      "so": 49,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1007/s11136-018-1829-0",
@@ -796,34 +676,6 @@
       "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
-    },
-    {
-      "so": 49,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
-        "doi:10.1080/00185868.2021.1969871",
-        "pmid:34445940"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-11-18",
-          "ket_qua": "T&F Hospital Topics: trang «Get Access/Purchase», không có vùng thân bài (.hlFld-Fulltext) — phiên 20261118-193655 (TLTK 5 C1a)"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
     },
     {
       "so": 50,
@@ -865,6 +717,17 @@
       "so": 53,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
+        "doi:10.18637/jss.v059.i05"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": 54,
+      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
+      "khoa": [
         "doi:10.1371/journal.pone.0223723",
         "pmid:31703089"
       ],
@@ -874,7 +737,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 54,
+      "so": 55,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.12688/f1000research.11045.3",
@@ -886,7 +749,7 @@
       "lan_da_thu": []
     },
     {
-      "so": 55,
+      "so": 56,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
       "khoa": [
         "doi:10.1177/00469580251371387",
@@ -896,29 +759,6 @@
       "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
-    },
-    {
-      "so": 56,
-      "tai_lieu": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-      "khoa": [
-        "doi:10.1146/annurev-publhealth-032315-021402",
-        "pmid:26653405"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-18",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-11-29",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
     },
     {
       "so": 57,
@@ -966,6 +806,94 @@
           "ket_qua": "--gom-toan-van (PMC + Unpaywall): không có bản truy cập mở hợp lệ"
         }
       ]
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "doi:10.52163/yhc.v67i2.4385"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "doi:10.54436/jns.2024.03.766"
+      ],
+      "toan_van": true,
+      "nguon": "endnote",
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "doi:10.55401/y8fmp830"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:16162387"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:22548036"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:29915440"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:32244937"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:33116425"
+      ],
+      "toan_van": false,
+      "nguon": null,
+      "tep": null,
+      "lan_da_thu": []
     }
   ]
 }

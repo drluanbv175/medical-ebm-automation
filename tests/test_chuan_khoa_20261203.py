@@ -323,3 +323,21 @@ def test_muc_luan_cu_cho_bien_nhan_toan_van(tmp_path, monkeypatch):
     tltk = [{"tai_lieu": "DE_CUONG_NOP_HOI_DONG_x.md", "so": 4, "khoa": ["pmid:2"]}]
     ra = TV.muc_luan_cu(tmp_path, ST, tltk)
     assert ra == [{"tai_lieu": "LUAN_CU_G0", "ten": "văn bản luận cứ G0", "so": -1, "van": "", "khoa": ["pmid:1"]}]
+
+
+def test_trich_dan_khoa_tuong_duong_pmid_doi(tmp_path):
+    """Lỗi thật 03/12: C1a G3 dẫn doi:10.1093/ije/dyv113, sổ rút bài ghi pmid:26174515 (cùng bài) ⇒ ⚪ «chưa có kết
+    luận rút bài» giả. Khoá tương đương lấy từ TLTK/biên nhận."""
+    import toan_van_trich_dan as TV
+
+    out = _de_tai_trich_dan(tmp_path, "")
+    (out / "study_meta.json").write_text(json.dumps({"gate_params": {"G3": {"icc_source": "doi:10.1093/ije/dyv113"}}}),
+                                         encoding="utf-8", newline="\n")
+    (out / f"KIEM_RUT_BAI_TRICH_DAN_{ST}.json").write_text(json.dumps({
+        "schema": "de_tai/kiem_rut_bai_trich_dan/v1", "checked_at": Q.bay_gio(),
+        "ket_qua": {"pmid:26174515": {"status": "ok", "nguon": "TLTK số 43"}}}), encoding="utf-8", newline="\n")
+    (out / TV.TEP_BIEN_NHAN.format(study=ST)).write_text(json.dumps({
+        "schema": TV.SCHEMA, "muc": [{"so": 43, "khoa": ["doi:10.1093/ije/dyv113", "pmid:26174515"],
+                                      "toan_van": True}]}), encoding="utf-8", newline="\n")
+    kq = CK.truc_trich_dan(out, ST, "G3")
+    assert kq["ket"] == CK.DAT and kq["ghi_chu"] == ["1 định danh trong văn bản luận cứ G3"], kq
