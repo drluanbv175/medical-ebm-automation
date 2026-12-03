@@ -155,6 +155,16 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
   cấp (G1-HUMAN-01 chỉ PASS khi pin khớp thiết kế ⇒ luôn rơi vào nhánh «đã ghim»).
 - Quyết định G1 nuôi thẳng đề cương G10 (StudySpec) — không khai lại ở khoá cấp cao.
 - A13/A13b sinh từ `gate_params.G1.risk_register/budget` — không sửa tay .md.
+- **Sổ rủi ro phủ khâu (03/12/2026 — CAPA-20261203-01 của BTM):** trước khi trình khoá G1, chạy
+  `python3 tools/tam_nguyen_tac_de_cuong.py --study <mã>` — `TN-QC-10` ở phần «sap» (phân tích số liệu: dữ liệu thiếu,
+  báo cáo chọn lọc) và «sailech» (sai lệch chọn, sai lệch thông tin) phải xanh; ⚪ ⇒ giao `ke-hoach-trien-khai` bổ sung
+  `gate_params.G1.risk_register` (xác suất máy ước ghi «máy ước — chủ nhiệm chỉnh»), dựng lại A13b, PI đọc lại
+  (G1-HUMAN-08) rồi mới khoá. Bộ chấm G1 chỉ kiểm HÌNH THỨC sổ (có dòng, có mức) nên thiếu khâu vẫn lọt — tiêu chí
+  máy G1-AUTO-08 (phủ khâu) đang chờ bác sĩ duyệt ánh xạ nguyên tắc; tới khi đó phép đo trên là chốt.
+- **G1 mở có kiểm soát:** sổ khoá ghi G1 «đang MỞ CÓ KIỂM SOÁT bởi CAPA» ⇒ `buoc_dang_mo` báo G1 là KHÂU CẦN HOÀN
+  THIỆN (không «đã khoá», không «vỡ khoá») và không trình ký cổng sau; trình tự: sửa nguồn theo CAPA → kiểm lại →
+  PI xác nhận lại tiêu chí người trên nội dung mới → `so_khoa.py chup --ghi` khoá lại → chấm lại khâu sau đã khoá →
+  đánh giá hiệu lực, đóng CAPA.
 - **Hồ sơ đăng ký chủ trì đề tài cơ sở BVQY175 (DKCT.01–03, 21/11/2026):** khi bác sĩ cần hồ sơ gửi Phòng Khoa học
   quân sự, giao `ke-hoach-trien-khai` chạy `tools/ho_so_dtcs_bvqy175.py` (`mau` → `nap-ly-lich --tu` → `trich` →
   `dung` → `kiem`, chạy khô mặc định, `--ghi` chỉ khi bác sĩ đồng ý). Đây là hồ sơ hành chính, KHÔNG phải nhiệm vụ

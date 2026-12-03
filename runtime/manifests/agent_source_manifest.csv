@@ -13,7 +13,7 @@ path,sha256,size_bytes
 .claude/agents/dien-giai-can-lam-sang.md,b99a2abb292e2f52a7cb05449b035991dea5491f887ff0d83231d60481f187f8,23402
 .claude/agents/dien-giai-ket-qua.md,de4644d2baf92a3b4b11c2e29065007bc540a2f3cbf82c5d4780c0b76476a960,29028
 .claude/agents/dieu-phoi-g0.md,9d91a83ad8bba09a312a0108ebe73ce8be23116b8520793b2dda99e1a2e090b5,29848
-.claude/agents/dieu-phoi-g1.md,b0c1b361b770c77df48c679ebcb7ecde0d1a488fa41beb1a729531fe799ef45f,35943
+.claude/agents/dieu-phoi-g1.md,c9cf66f9ef08941d1b63ecd144d8a4ffc6a1ea4b3a832d52be37e8a71b0d9b05,37240
 .claude/agents/dieu-phoi-g10.md,299c0e875ef23f8e8ffe22e518664affd6df0ba5021e83108637a5937152bff5,40425
 .claude/agents/dieu-phoi-g2.md,59086eefbc46a3f25e72e9e16a4a3c28f7479fd177b864e2979f7771856be5e0,31284
 .claude/agents/dieu-phoi-g3.md,dd6efe1c3d0acd7f1b1dc8aeccab801ef0dda74c4fc07fe9c19d2e89488e64a1,29052
@@ -24,13 +24,13 @@ path,sha256,size_bytes
 .claude/agents/dieu-phoi-g8.md,15e4a58a32c796a97ea116982cd663f20fb04faa4568c13926d78326a8b35b37,24203
 .claude/agents/dieu-phoi-g9.md,9429bf2c4a8ef0dbffab9ee0561c6af504f43bf9df955fe217913d50eec2aee1,25138
 .claude/agents/dieu-phoi-lam-sang.md,02820231f7dc6ce7505151d4a9e171f9608e21f25be43cebc8a3eb083a0dff00,41712
-.claude/agents/dieu-phoi-nghien-cuu.md,101bb867b43b1f2c291f256c776349651867901a3f80cb77676e54e5302be274,125594
+.claude/agents/dieu-phoi-nghien-cuu.md,2fd5b214d5843fc60a705423f3983e5d9964729987fa57b2e549cfd1cdb8a951,127014
 .claude/agents/du-phong-tam-soat.md,327b1f48fe71244f631bf2b9a804e463bc3ade68a860201e44d55d47ff2de983,21628
 .claude/agents/giam-khao-cong.md,4d2d4d8a5a543d022a9e7476eeea5571cc4e2fbb6f4869226c492a4d4d5c56b2,15824
 .claude/agents/hieu-dinh-song-ngu.md,6a05119caa9472f583e2533d25c7b42ac5969b1d51eb09868f069e89f8ab2054,21437
 .claude/agents/huong-dan-lam-sang.md,26bce617a9561dda0f32e53e755061a7ca338abee80ebb6c3979188dfc420a5f,24777
 .claude/agents/ke-don-an-toan.md,51c43edda3ad69e31658ab8d32a7794c8b5a8273ef504250b8a9fdf3478347b1,28314
-.claude/agents/ke-hoach-trien-khai.md,450ecbe994e3c292826d3470dd211fba3a3144f73d90dff1b274468b528f053a,28334
+.claude/agents/ke-hoach-trien-khai.md,7f165d10c98471c919613f65cf54ba30a903f994382a859ad02ab23c5603eae2,29669
 .claude/agents/ket-qua-hoc-tap.md,aaf91fdb3154a441344f1e75405d113668f65c084d046687e8b739193992bc69,21629
 .claude/agents/khai-thac-benh-su-kham.md,cb5ac91be1daaafb4dba82c3e794685f4f1ca3b20face053be33578e71ab8f44,18286
 .claude/agents/khoang-trong-nghien-cuu.md,da762f30d46521b9810dae639882391ec86263a7f53d1bed36714245c017b0c8,20718
