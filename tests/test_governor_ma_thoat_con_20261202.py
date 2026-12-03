@@ -57,6 +57,8 @@ def _mac_dinh():
         ("cham_diem_nghien_cuu.py", None): (0, _j({"cong": [], "dem": {}, "diem_de_tai": None}), ""),
         ("quan_tri_du_lieu.py", None): (0, _j({"ket_luan": "DAT", "muc": []}), ""),
         ("phan_tich_tac_dong.py", None): (0, _j({"muc_do": "THAP", "anh_huong": [], "trinh_tu": []}), ""),
+        ("tam_nguyen_tac_de_cuong.py", None): (0, _j({"tong": {"xanh": 1, "do": 0, "chua_do": 0,
+                                                              "khong_ap_dung": 0}, "o": {}}), ""),
     }
 
 
