@@ -52,7 +52,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterable, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
@@ -412,6 +412,24 @@ def chi_chan_vi_cong_truoc(kq: Dict[str, Any]) -> bool:
             and all(v.startswith(TIEN_TO_CONG_TIEN_DE) for v in ly))
 
 
+TIEN_TO_CAPA = "CAPA "  # khớp lý do do _capa_chan sinh: «CAPA <mã> (<mức>, <trạng thái>) còn mở ở …»
+
+
+def chi_chan_vi_capa_mo_khoa(kq: Dict[str, Any], capa_mo_khoa: Iterable[str]) -> bool:
+    """Gói trình bị chặn CHỈ vì CAPA đang giữ một khâu MỞ CÓ KIỂM SOÁT trong sổ khoá (`so_khoa.py mo`) ⇒ True.
+
+    03/12/2026 (CAPA-20261203-01 của BTM): bác sĩ đã quyết mở lại G1 qua CAPA; G1 và G3 (đã khoá, phụ thuộc G1) bị báo
+    «ĐÃ KHOÁ nhưng nay bị chặn» ⇒ governor xếp vỡ khoá, hòm việc xin bác sĩ «cho qua» — cho chính việc sửa bác sĩ vừa
+    ra lệnh. CAPA đó đã được báo đúng chỗ (governor ④ việc hệ, sổ khoá 🟡); khâu sau sẽ được chấm lại khi khâu mở khoá
+    lại (`so_khoa.chup` đặt `can_cham_lai_vi`). Có bất kỳ lý do khác (CAPA không giữ khâu nào mở, hội đồng hỏng, khoá
+    bị phá…) ⇒ False — vẫn báo."""
+    ma = {str(m) for m in capa_mo_khoa}
+    ly = [str(v).strip() for v in kq.get("ly_do_chan") or []]
+    if kq.get("trang_thai") != "CHUA_DUOC_TRINH" or not ly or not ma:
+        return False
+    return all(v.startswith(TIEN_TO_CAPA) and v[len(TIEN_TO_CAPA):].split(" ", 1)[0] in ma for v in ly)
+
+
 def la_de_tai_gia_lap(out_dir: Path) -> bool:
     """study_meta.json tự tay đánh dấu `study_kind == "synthetic_test"` (đề tài diễn tập/giả lập — cổng không thật,
     `ledger_approved` chỉ mở cho loại này). Không đọc được ⇒ False (fail-closed: vẫn báo)."""
@@ -427,10 +445,14 @@ def thong_bao(study: str, out_dir: Path) -> List[Dict[str, Any]]:
     import buoc_dang_mo as B  # noqa: PLC0415
 
     ra = []
-    for c in B.phan_tich(study, Path(out_dir))["cong"]:
+    hang = B.phan_tich(study, Path(out_dir))["cong"]
+    capa_mo_khoa = {c["mo_boi_capa"] for c in hang if c.get("mo_boi_capa")}
+    for c in hang:
         if c.get("vi_tri") not in CONG_CAN_THONG_BAO + CONG_DA_KHOA:
             continue
         kq = trinh_ky(study, c["gate"], Path(out_dir))
+        if chi_chan_vi_capa_mo_khoa(kq, capa_mo_khoa):
+            continue  # đang sửa có kiểm soát theo quyết định đã có — CAPA được báo ở governor ④ / sổ khoá
         if chi_chan_vi_cong_truoc(kq) and c.get("vi_tri") not in CONG_DA_KHOA:
             # 03/12/2026: khâu cần hoàn thiện mà MỌI lý do chặn là «cổng tiền đề chưa đạt» = chặn vì cổng trước ⇒
             # chưa tới lượt, đúng luật đã ghi ở CONG_DA_KHOA (C1a G5 chờ G2+G4 từng hiện «🤖 phần của hệ chưa xong»
