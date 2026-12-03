@@ -1,24 +1,18 @@
 {
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "checked_at_utc": "2026-12-03T09:24:20.018714+00:00",
+  "checked_at_utc": "2026-12-03T12:28:14.053325+00:00",
   "pmids_checked": [
     "12210625",
     "15485730",
-    "16279131",
-    "16943232",
     "17161752",
-    "17402810",
     "17654487",
     "18313558",
     "19564179",
     "20494804",
-    "20954780",
     "23883565",
     "25888958",
     "26174515",
     "26440803",
-    "26653405",
-    "26776715",
     "27094345",
     "27647810",
     "27881078",
@@ -35,7 +29,6 @@
     "33886027",
     "34017606",
     "34053882",
-    "34445940",
     "34546296",
     "35155757",
     "36292392",
@@ -46,7 +39,6 @@
     "40432693",
     "40660224",
     "40995744",
-    "41645935",
     "42582692",
     "42625778",
     "42980737",
@@ -54,30 +46,9 @@
     "8970487",
     "9762873"
   ],
-  "pmids_hash": "31d5dfe46a8ecfd04776bc11aa2c1e5491b0212f6eb8ae2e25af1bd3c05bf65d",
+  "pmids_hash": "18764a522dec5a022f7738ee6e852cead856c80124f0ddb2792d26a1fa2dd35e",
   "all_clean": true,
   "results": {
-    "8134732": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
-    "8970487": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
-    "9762873": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
     "12210625": {
       "status": "ok",
       "sources_tried": [
@@ -92,28 +63,7 @@
       ],
       "source": "pubmed"
     },
-    "16279131": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
-    "16943232": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
     "17161752": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
-    "17402810": {
       "status": "ok",
       "sources_tried": [
         "pubmed"
@@ -148,13 +98,6 @@
       ],
       "source": "pubmed"
     },
-    "20954780": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
     "23883565": {
       "status": "ok",
       "sources_tried": [
@@ -177,20 +120,6 @@
       "source": "pubmed"
     },
     "26440803": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
-    "26653405": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
-    "26776715": {
       "status": "ok",
       "sources_tried": [
         "pubmed"
@@ -309,13 +238,6 @@
       ],
       "source": "pubmed"
     },
-    "34445940": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
     "34546296": {
       "status": "ok",
       "sources_tried": [
@@ -386,13 +308,6 @@
       ],
       "source": "pubmed"
     },
-    "41645935": {
-      "status": "ok",
-      "sources_tried": [
-        "pubmed"
-      ],
-      "source": "pubmed"
-    },
     "42582692": {
       "status": "ok",
       "sources_tried": [
@@ -413,7 +328,28 @@
         "pubmed"
       ],
       "source": "pubmed"
+    },
+    "8134732": {
+      "status": "ok",
+      "sources_tried": [
+        "pubmed"
+      ],
+      "source": "pubmed"
+    },
+    "8970487": {
+      "status": "ok",
+      "sources_tried": [
+        "pubmed"
+      ],
+      "source": "pubmed"
+    },
+    "9762873": {
+      "status": "ok",
+      "sources_tried": [
+        "pubmed"
+      ],
+      "source": "pubmed"
     }
   },
-  "receipt_signature": "v4:shared:63b1d2139e636e1fdb913d1750c97193faa40b8b6994a23df61794849caa3d3a"
+  "receipt_signature": "v4:shared:d60bff31d9ae1fde6db47121e51390dc09879c85ccd98da032ed5dba1004ae8c"
 }

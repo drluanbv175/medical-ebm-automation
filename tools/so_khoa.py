@@ -24,6 +24,10 @@ THIẾT KẾ.
     (run_g0…g9_auto, run_g10_assemble) — cổng đang KHOÁ trong sổ mà không mở bởi CAPA ⇒ dừng mã 2, không ghi đè;
     sổ có mà không đọc được ⇒ dừng (fail-closed). Lý do đo được: CAPA-20261202-01 của C1a — G1 khoá 00:07Z, lúc
     04:20Z `run_g1_auto.py --khong-tra-pubmed` sinh lại A1b/A2/A2b mà không mở CAPA; sổ chỉ PHÁT HIỆN sau, không chặn.
+  • NGUỒN BỊ BỎ KHỎI TLTK (03/12/2026, CAPA-20261203-01): `du-bao` còn báo 🔴 khi thay đổi BỎ một định danh khỏi
+    TLTK đề cương nộp mà khâu đang KHOÁ (không mở bởi CAPA) còn dẫn trong văn bản luận cứ (`van_ban_luan_cu`:
+    gate_params.GN + tệp VAN_BAN_CONG_TRICH của khâu + G0 `tong_hop`) — kể cả khi thay đổi không chạm tệp GN_* nào
+    (PR #490 thay 11 TLTK C1a khi G1/G3 đang khoá còn dẫn Thach 2023, Campbell 2005; `du-bao` từng báo 🟢).
   • DỰ BÁO PHÁ KHOÁ (02/12/2026): sổ khoá chỉ có ở CÂY CHÍNH (`qms/` bị gitignore) nên phiên sửa trên worktree không
     thấy khoá, và chốt chặn ghi ở trên chỉ gắn vào run_gN_auto — sửa tay study_meta.gate_params.GN / tệp GN_* lọt
     qua tới PR (CAPA-20261202-01 của BTM: PR #471 đổi tên hội đồng trong gate_params G0/G1 + G3 §8, chỉ phát hiện
@@ -370,6 +374,124 @@ def thay_doi(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, Set[str]]]
     return ra
 
 
+# ── NGUỒN BỊ BỎ KHỎI TLTK mà khâu đang KHOÁ còn dẫn (03/12/2026, CAPA-20261203-01 phòng ngừa) ───────────────────
+# Lỗi có thật: PR y khoa #490 thay 11 TLTK của đề cương nộp C1a (khâu SAU) trong khi G1 (A2 dẫn Thach 2023) và G3
+# (`icc_source` dẫn Campbell 2005) đang KHOÁ — `du-bao` chỉ soi tệp GN_* / gate_params.GN bị chạm nên báo 🟢, khâu
+# nguồn bị bỏ lại với trích dẫn không còn trong TLTK, phải mở CAPA lần nữa để sửa ngược. NGUYÊN TẮC TỔNG: lỗi ở khâu
+# nào sửa tại NGUỒN khâu đó trước, rồi mới sinh lại khâu sau — nay thay đổi bỏ một định danh khỏi TLTK đề cương nộp
+# mà khâu đang KHOÁ (không mở bởi CAPA) còn dẫn trong văn bản luận cứ ⇒ 🔴 trước khi vào cây chính.
+TEP_DE_CUONG_NOP = "DE_CUONG_NOP_HOI_DONG_{s}.md"
+
+
+def _chuoi_trong(o: Any) -> Iterable[str]:
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from _chuoi_trong(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _chuoi_trong(v)
+    elif isinstance(o, str):
+        yield o
+
+
+def van_ban_luan_cu(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str, Any]] = None) -> str:
+    """Văn bản LUẬN CỨ của cổng `gate` — nơi khâu đó DẪN nguồn: chuỗi `gate_params.GN` + tệp của cổng trong
+    `danh_muc_trich_dan.VAN_BAN_CONG_TRICH` (cùng danh sách với trục trich_dan_tong_quan) + riêng G0 là trường
+    `tong_hop` của tổng hợp bằng chứng. KHÔNG gồm bảng sàng lọc / kết quả tìm kiếm (vết tìm, không phải căn cứ)."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    if meta is None:
+        try:
+            meta = Q.doc_json(out_dir / "study_meta.json")
+        except (OSError, ValueError):
+            meta = {}
+    phan: List[str] = list(_chuoi_trong(((meta or {}).get("gate_params") or {}).get(gate)))
+    for g, mau, _nhan in DMT.VAN_BAN_CONG_TRICH:
+        if g == gate:
+            try:
+                phan.append((out_dir / mau.format(s=study)).read_text(encoding="utf-8"))
+            except OSError:
+                pass
+    if gate == "G0":
+        try:
+            th = Q.doc_json(out_dir / f"G0_TONG_HOP_BANG_CHUNG_{study}.json")
+        except (OSError, ValueError):
+            th = {}
+        if isinstance(th, dict) and isinstance(th.get("tong_hop"), str):
+            phan.append(th["tong_hop"])
+    return "\n".join(phan)
+
+
+def dinh_danh_tltk(van_ban_de_cuong: Optional[str]) -> Set[str]:
+    """Định danh («pmid:…»/«doi:…») của danh mục TLTK một đề cương nộp; văn bản None/không tách được ⇒ rỗng."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    tach = DMT.tach_tltk(van_ban_de_cuong) if van_ban_de_cuong else None
+    if not tach:
+        return set()
+    return set().union(set(), *(DMT.dinh_danh(v) for v in tach[0].values()))
+
+
+def nguon_bo_khoi_tltk(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, Set[str]]]:
+    """{mã đề tài: định danh BỊ BỎ khỏi TLTK đề cương nộp} của thay đổi đang xét (chỉ đề tài có đề cương nộp đổi);
+    None khi git lỗi. Cùng hai chế độ với `thay_doi`: chỉ mục so với HEAD, hoặc HEAD so với merge-base."""
+    if so_voi is None:
+        truoc, sau = "HEAD", ""
+        ds = _git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z")
+    else:
+        mb = _git(repo, "merge-base", so_voi, "HEAD")
+        if not mb:
+            return None
+        truoc, sau = mb.strip(), "HEAD"
+        ds = _git(repo, "diff", "--name-only", "--no-renames", "-z", truoc, "HEAD")
+    if ds is None:
+        return None
+    ra: Dict[str, Set[str]] = {}
+    for duong in (x for x in ds.split("\0") if x):
+        m = _RE_TEP_DE_TAI.match(duong)
+        if not m or m.group(2) != TEP_DE_CUONG_NOP.format(s=m.group(1)):
+            continue
+        bo = (dinh_danh_tltk(_git(repo, "show", f"{truoc}:{duong}"))
+              - dinh_danh_tltk(_git(repo, "show", f"{sau}:{duong}")))
+        if bo:
+            ra[m.group(1)] = bo
+    return ra
+
+
+def du_bao_nguon_bo(so: Any, out_dir: Path, study: str, bo: Set[str],
+                    meta: Optional[Dict[str, Any]] = None) -> Dict[str, List[str]]:
+    """Khâu đang KHOÁ (không mở bởi CAPA) còn dẫn định danh trong `bo` ⇒ 🔴; đang mở bởi CAPA ⇒ 🟡 nhắc sửa tại nguồn
+    trước khi khoá lại. Sổ sai cấu trúc ⇒ 🔴 (fail-closed)."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    cong = so.get("cong") if isinstance(so, dict) else None
+    if not isinstance(cong, dict):
+        return {"do": ["sổ khoá cây chính sai cấu trúc (thiếu «cong») — không dự báo được (fail-closed)"], "vang": []}
+    do: List[str] = []
+    vang: List[str] = []
+    for gate in Q.CONG:
+        e = cong.get(gate)
+        if e is None:
+            continue
+        if not isinstance(e, dict):
+            do.append(f"{gate}: mục sổ khoá cây chính sai cấu trúc (fail-closed)")
+            continue
+        con_dan = sorted(DMT.dinh_danh(van_ban_luan_cu(out_dir, study, gate, meta)) & set(bo))
+        if not con_dan:
+            continue
+        ma = ", ".join(k.split(":", 1)[1] for k in con_dan)
+        if e.get("mo_boi_capa"):
+            vang.append(f"{gate}: đang MỞ bởi {e['mo_boi_capa']} và còn dẫn {ma} — nguồn vừa bỏ khỏi TLTK đề cương "
+                        "nộp; sửa tại nguồn khâu này trước khi khoá lại")
+            continue
+        do.append(f"{gate}: đang KHOÁ ở cây chính và còn dẫn {ma} trong văn bản luận cứ — thay đổi này bỏ các nguồn "
+                  f"đó khỏi TLTK đề cương nộp, để lại khâu nguồn với trích dẫn ngoài danh mục. Sửa tại NGUỒN {gate} "
+                  "trước (NGUYÊN TẮC TỔNG): mở CAPA trên CÂY CHÍNH, `so_khoa.py mo --study <mã> --cong "
+                  f"{gate} --capa <mã CAPA> --ly-do …`, sửa và khoá lại, rồi mới đổi đề cương nộp")
+    return {"do": do, "vang": vang}
+
+
 def thu_muc_cay_chinh(repo: Path) -> Tuple[Path, str]:
     """(gốc cây chính, ghi chú). Sổ khoá chỉ có ở cây chính — `git config ebm.cayChinh`; không cấu hình ⇒ chính repo
     đang đứng (ghi chú nói rõ để người đọc biết đang so với sổ nào)."""
@@ -388,13 +510,15 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
         if gc:
             ghi_chu.append(gc)
     tt = thay_doi(repo, so_voi)
-    if tt is None:
+    bo = nguon_bo_khoi_tltk(repo, so_voi)
+    if tt is None or bo is None:
         return {"do": [], "vang": [], "xam": ["git không trả được danh sách thay đổi — không dự báo được"],
                 "ghi_chu": ghi_chu}
     do: List[str] = []
     vang: List[str] = []
     xam: List[str] = []
-    for study in sorted(tt):
+    # đề tài chỉ đổi đề cương nộp (không chạm tệp GN_*) vẫn phải xét — đúng ca PR #490 (03/12/2026)
+    for study in sorted(set(tt) | set(bo)):
         cc_out = Path(cay_chinh) / "exports" / study
         if not cc_out.is_dir():
             ghi_chu.append(f"{study}: cây chính chưa có đề tài — chưa có khoá để phá")
@@ -407,9 +531,14 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
         except (OSError, ValueError) as exc:
             do.append(f"{study}: sổ khoá cây chính không đọc được ({exc.__class__.__name__}) — fail-closed")
             continue
-        kq = du_bao(so, Path(repo) / "exports" / study, tt[study])
+        out = Path(repo) / "exports" / study
+        kq = du_bao(so, out, tt.get(study, set()))
         do += [f"{study} · {x}" for x in kq["do"]]
         vang += [f"{study} · {x}" for x in kq["vang"]]
+        if bo.get(study):
+            kb = du_bao_nguon_bo(so, out, study, bo[study])
+            do += [f"{study} · {x}" for x in kb["do"]]
+            vang += [f"{study} · {x}" for x in kb["vang"]]
     return {"do": do, "vang": vang, "xam": xam, "ghi_chu": ghi_chu}
 
 

@@ -352,7 +352,7 @@ def apply_fpc_and_cluster_de(n_total, population_n=None, icc=None, cluster_size=
         )
         # 23/11/2026 (chốt «điền sai kiểu» Q4): câu này nối vào công thức G3 ⇒ đề cương/bản thảo — số kiểu Việt
         cong_thuc = ("1+(m-1)×ICC" if cluster_cv is None
-                     else f"1+((CV²+1)m-1)×ICC, CV={_v(cluster_cv)} — Eldridge 2006")
+                     else f"1+((CV²+1)m-1)×ICC, CV={_v(cluster_cv)} — Rutterford 2015, PT (17)")
         note += (f" Đã áp design effect cụm (DE={cong_thuc}={_v(de, 2)}, m={_v(cluster_size)}, "
                  f"ICC={_v(icc)}): n {n:.0f}→{math.ceil(n_cluster)} (~{num_clusters} cụm).{small_k_warning}")
         n = n_cluster
@@ -987,8 +987,8 @@ def _phan_luc_muc_tieu_phu(kq):
         "",
         f"n hiệu dụng = {kq['n_danh_nghia']} × (1 − dự phòng phiếu hỏng) = {kq['n_phan_tich']}, chia DE "
         f"{kq['design_effect']:g} của kết cục chính. DE này là CHẶN TRÊN: với phơi nhiễm đo ở cấp cá nhân, phương "
-        "sai của hệ số hồi quy phóng đại khoảng 1 + (m − 1)·ρₓ·ρᵧ ≤ DE (Scott & Holt 1982, "
-        "doi:10.1080/01621459.1982.10477897); ICC thật của phơi nhiễm ước lượng từ dữ liệu.",
+        "sai của hệ số hồi quy phóng đại khoảng 1 + (m − 1)·ρₓ·ρᵧ ≤ DE — giả định thận trọng của nhóm, "
+        "[CẦN THỐNG KÊ VIÊN KIỂM]; ICC thật của phơi nhiễm ước lượng từ dữ liệu.",
         "",
         f"Nguồn giả định: {kq['nguon']}. [CẦN THỐNG KÊ VIÊN KIỂM] — tính lại khi có số liệu khảo sát thử và HIS; "
         "thay đổi sau khi khoá SAP ghi «SAP AMENDMENT».",
@@ -1584,7 +1584,7 @@ def main():
                          help="Hệ số tương quan nội cụm (ICC/rho) — dùng khi ngẫu nhiên hóa/lấy "
                               "mẫu THEO CỤM (cluster-randomized), PHẢI đi cùng --cluster-size")
     parser.add_argument("--cluster-cv", type=float, default=None,
-                        help="Hệ số biến thiên cỡ cụm (CV) — cụm KHÔNG đều: DE = 1+((CV²+1)m−1)·ICC (Eldridge 2006)")
+                        help="Hệ số biến thiên cỡ cụm (CV) — cụm KHÔNG đều: DE = 1+((CV²+1)m−1)·ICC (Rutterford 2015, PT (17))")
     parser.add_argument("--cluster-size", type=int, default=None,
                          help="Cỡ cụm trung bình (m) — bắt buộc cùng --icc để tính design effect")
     args = parser.parse_args()

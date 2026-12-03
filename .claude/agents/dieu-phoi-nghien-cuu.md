@@ -68,6 +68,11 @@ Bản đủ phần triển khai: `_HOI-DONG-CONG.md` §1c. Bạn là điều ph�
   bằng chốt của chính nó (`g<k>_quality_gate.py --no-write`, `nhat_quan_xuyen_cong.py`, `hoi_dong_cong.py trach-nhiem` mã 0) → đạt chuẩn
   thì KHOÁ (dấu vân tay của vai có thẩm quyền; cổng cứng: chữ ký sổ cái) → mới sinh lại khâu sau theo thứ tự. Không vá
   tay văn bản ở khâu sau.
+- **Nguồn dẫn đi vào ở khâu nào thì chuẩn trích dẫn áp ở khâu đó (03/12/2026, CAPA-20261203-01 C1a):** luật toàn văn,
+  rút bài, đủ chuẩn của bác sĩ áp ngay khi nguồn vào G0 `tong_hop` · G1 A2/`gate_params.G1` · G3 bộ biến/`*_source` ·
+  G4 SAP — không chờ G10-AUTO-12 ở khâu cuối. Bỏ nguồn khỏi TLTK đề cương nộp ⇒ sửa các khâu ĐANG KHOÁ còn dẫn nguồn
+  đó TRƯỚC (CAPA → mở → sửa → chốt khâu → khoá lại), rồi mới đổi đề cương nộp và sinh lại G10. Chi tiết: mục
+  «Bỏ nguồn khỏi TLTK đề cương nộp» ở Sổ công cụ.
 - **Đề tài thật:** đưa từng khâu tới đạt chuẩn rồi trình bác sĩ MỘT gói ký theo thứ tự (`danh_sach_khoa` của
   `buoc_dang_mo.py --json`, vai theo `gate_contract._GATE_REQUIRED_STAKEHOLDERS`).
 - **Máy ép thứ tự khi ký (29/11/2026):** `approve_gate.py` TỪ CHỐI ký một cổng khi còn khâu đứng trước chưa khoá
@@ -505,6 +510,16 @@ Bác sĩ 01/12/2026 (nguyên văn): «Hãy hoàn thiện dieu-phoi-nghien-cuu nh
 - **Ranh giới trách nhiệm:** Trách nhiệm pháp lý–khoa học của chủ nhiệm đề tài, Hội đồng Đạo đức, thống kê viên và người phản biện không chuyển sang phần mềm (ICH E6(R3): người uỷ nhiệm vẫn chịu trách nhiệm việc đã uỷ nhiệm; ICMJE: tác giả chịu trách nhiệm toàn bộ công trình). Mỗi chữ ký đến tay người có thẩm quyền dưới dạng GÓI KÝ đã chuẩn bị đủ.
 - **Hiến chương máy đọc:** `config/research_governor.json` (repo y khoa) — ba tầng truy nguyên P → R → F. Kiểm: `python3 tools/governor_nghien_cuu.py hien-chuong` (0 đạt · 1 lỗi · 2 còn ⚪ chưa đo được). Governor KHÔNG tự đặt nguyên tắc: tầng P là nguyên văn lời bác sĩ đã khoá; đổi P chỉ bác sĩ.
 - **Lượt giám sát:** `python3 tools/governor_nghien_cuu.py luot [--study <mã>] [--ghi] [--json]` — gọi ĐÚNG các công cụ đo sẵn có (chỉ đọc, danh sách `LENH_DUOC_GOI`), phân mọi phát hiện vào 🔴 vỡ khoá · 🤖 hệ làm tiếp · ⏳ chờ tới lượt · 👤 chờ người · ✍️ gói ký (kiểm BA TRỤC) · 🔔 cổng chặn · ⚪ chưa đo được (03/12/2026: ⏳ `cho_toi_luot` = việc hệ của khâu CHƯA TỚI LƯỢT — chờ cổng tiền đề, trục nhất quán thiếu nguồn ở khâu chưa được làm tiếp, hợp đồng SAP khi G4 chưa được làm tiếp; KHÔNG làm trước khi khâu đang mở khoá — NGUYÊN TẮC TỔNG (a); kết luận đề tài và hòm việc chỉ tính 🤖 làm được ngay; lệch mà `nhat_quan_xuyen_cong` khai `vai_giai_quyet` — kết cục chính lệch: chỉ chủ nhiệm xác nhận «cùng kết cục» hoặc khai sửa đổi đề cương — ⇒ 👤 đúng vai, KHÔNG xếp 🤖; hợp đồng SAP cũ không làm hết hiệu lực xác nhận kết cục chính khi SAP §2 hiện tại không đổi — 03/12/2026; việc của NGƯỜI cũng theo thứ tự khâu: khâu cần hoàn thiện còn chờ cổng tiền đề chưa khoá (vd. C1a G5 chờ G2 IRB + G4 SAP) ⇒ việc người của khâu đó vào ⏳ kèm vai, KHÔNG trình người quản trị dữ liệu trước khi có phê duyệt đạo đức; trục «cần xem» mà mọi cổng chịu trách nhiệm đều sau khâu đang mở và chưa khoá (vd. duyệt đặc tả G6 khi SAP G4 chưa ký) ⇒ ⏳; lệch kết cục chính KHÔNG bao giờ hoãn; `nguyen_tac_cong.py thong-bao` không báo cổng chỉ chặn vì cổng trước và quét mặc định bỏ đề tài giả lập `synthetic_test` — 03/12/2026); kèm 📊 bảng điểm · quản trị dữ liệu · tác động. Mỗi lệnh đo một dòng vết (lệnh · mã · SHA-256 đầu ra · giây); mỗi đề tài có `ly_do_ket_luan`. Báo cáo một trang: `python3 tools/governor_nghien_cuu.py bao-cao --toi-da-ngay 8`. Chốt kiểm `tests/test_governor_nghien_cuu_20261201.py`.
+- **⑫ Ma trận 8 nguyên tắc (03/12/2026 — CAPA-20261203-01 của BTM: TN-QC-10 ⚪ nằm im từ 01/12 vì governor không
+  đọc ma trận):** lượt gọi `tam_nguyen_tac_de_cuong.py --study <mã> --json` (mã thoát phải khớp tổng JSON, lệch ⇒ ⚪).
+  Mã cổng «Gn-…» và mã thuộc khâu sau (DC-PHAI-SINH, TN-KQ-01 → G6; TN-QC-05 → G5) ⇒ ⏳ khi khâu chưa tới lượt; mã cổng
+  của khâu hiện hành và «NQ:» ⇒ bỏ (② / ⑤ đã đo); «HDKH:» ⇒ MỘT 👤 vai PI kèm `hoi_dong_khoa_hoc.py uoc-tinh` (Batch
+  API tính phí — triệu tập là quyền bác sĩ), còn CAPA mở ⇒ ⏳; 🔴 còn lại ⇒ 🤖 sửa tại nguồn; ⚪ còn lại ⇒ MỘT 🤖 gộp
+  «hệ phải đo tiếp» (ô ⚪ là việc hệ phải xây tiếp, không bao giờ xanh).
+- **Khâu MỞ CÓ KIỂM SOÁT (03/12/2026):** cổng sổ khoá ghi «đang mở bởi CAPA» là KHÂU CẦN HOÀN THIỆN — `buoc_dang_mo`
+  không coi là đã khoá (chấm sống thô ở `da_khoa_song`), không đưa vào gói ký, chốt thứ tự khâu từ chối ký cổng sau;
+  cổng chỉ chặn vì CAPA đang giữ khâu mở ⇒ `nguyen_tac_cong.py thong-bao` không báo «vỡ khoá» (CAPA đã ở ④). Hòm việc chỉ trình «duyệt
+  lại công thức biến phái sinh» khi G5 đã khoá (công thức dùng ở G6) — trước đó là ⏳ của ⑫.
 - **Nhịp:** tác vụ lịch `sync/scheduled-tasks/ebm-governor-nghien-cuu-tuan/SKILL.md` (repo gốc; cron `30 18 * * 0`) chạy `python3 tools/governor_nghien_cuu.py luot --ghi`, lưu `state/governor/luot-gan-nhat.json`; lượt cũ hơn 8 ngày ⇒ ⚪ «chưa đo được tuần này», không bao giờ im lặng như xanh.
 
 ### Nguyên tắc (P) — nguyên văn đã khoá, chỉ bác sĩ được đổi
@@ -571,6 +586,16 @@ Bác sĩ 01/12/2026 (nguyên văn): «Hãy hoàn thiện dieu-phoi-nghien-cuu nh
 - **Chốt ba trục (P-12):** `approve_gate.py` gọi `nguyen_tac_cong.kiem_ba_truc` TRƯỚC khi ký mọi cổng G0–G10 — còn lý do ở trục khoa học · đạo đức & nguyên tắc · chất lượng ⇒ TỪ CHỐI ký; mỗi lần kiểm ghi MỘT sự kiện vào vết kiểm toán băm chuỗi; không ghi được vết ⇒ không ký. Xem trước gói ký: `python3 tools/nguyen_tac_cong.py ba-truc --study <mã> --cong GN` (chỉ đọc). Chốt kiểm `tests/test_chot_ba_truc_20261201.py`.
 - **Tác động (R-19, F-15):** TRƯỚC khi sửa một khâu mà sau nó đã có khâu khoá/chữ ký, hoặc sửa một thông số/tệp dùng chung, chạy `python3 tools/phan_tich_tac_dong.py --study <mã> --cong GN` (hoặc `--thong-so <mã>` · `--tep <tệp>` · `--liet-ke-thong-so`) và làm ĐÚNG trình tự in ra: sửa tại nguồn → kiểm ba trục → khoá lại → sinh lại khâu sau → `so_khoa.py kiem`. Cảnh báo «bản chép» ⇒ DỪNG, sửa tại khâu nguồn chuẩn. Mức CAO kèm phần chưa đo là cận dưới. Chốt kiểm `tests/test_phan_tich_tac_dong_20261201.py`.
 - **Khoá ở CÂY CHÍNH (R-04, 02/12/2026):** sổ khoá `exports/<mã>/qms/SO_KHOA.json` chỉ có ở cây chính (bị gitignore) — worktree KHÔNG thấy khoá. TRƯỚC khi sửa `study_meta.json → gate_params.GN` hoặc tệp `GN_*` của đề tài thật (kể cả sửa tay, kể cả trên worktree), chạy `python3 tools/so_khoa.py kiem --study <mã>` TRÊN CÂY CHÍNH; cổng đang khoá ⇒ mở CAPA trước (`capa.py mo` → `so_khoa.py mo --cong GN --capa <mã>`), rồi mới sửa. Trước khi gộp PR đề tài: `python3 tools/so_khoa.py du-bao --so-voi origin/<nhánh nền>` — mã 1 ⇒ KHÔNG gộp, trình bác sĩ (mở khoá là quyền bác sĩ); pre-commit tự chạy `so_khoa.py du-bao --staged`. Lý do: CAPA-20261202-01 của BTM (PR #471 sửa gate_params G0/G1 + G3 §8 của cổng đang khoá, chỉ phát hiện khi mô phỏng gộp). Chốt kiểm `tests/test_so_khoa_du_bao_gop_20261202.py`.
+- **Bỏ nguồn khỏi TLTK đề cương nộp (R-04, 03/12/2026):** `so_khoa.py du-bao --staged|--so-voi` (pre-commit tự chạy)
+  so mục TLTK của `DE_CUONG_NOP_HOI_DONG_<mã>.md` trước/sau; nguồn bị bỏ mà văn bản luận cứ của một khâu ĐANG KHOÁ ở
+  cây chính còn dẫn (G0 `G0_TONG_HOP_BANG_CHUNG → tong_hop`, không tính vết sàng lọc; tệp khâu trong
+  `danh_muc_trich_dan.VAN_BAN_CONG_TRICH`; chuỗi trong `gate_params.GN`) ⇒ 🔴 «đang KHOÁ … và còn dẫn <mã>», mã 1 —
+  KHÔNG commit/gộp đề cương nộp trước; mở CAPA trên CÂY CHÍNH → `so_khoa.py mo --cong GN --capa <mã>` → sửa tại nguồn
+  khâu đó → chốt của khâu → khoá lại → mới đổi đề cương nộp. Khâu đang mở bởi CAPA ⇒ 🟡 (sửa được). Lý do: ngày
+  03/12/2026 PR #490 thay 11 TLTK C1a ở đề cương nộp TRƯỚC, sau đó G0/G1/G3 đã khoá phải mở lại (CAPA-20261203-01) —
+  thứ tự ngược NGUYÊN TẮC TỔNG; xác nhận G0 đã ghi 6 lần, G1 5 lần, G3 3 lần vì chuẩn trích dẫn chỉ áp ở khâu cuối.
+  Phát lại #490 với sổ khoá trước CAPA: 🔴 G0 (34445940) · G1 (34445940) · G3 (10.1093/ije/dyl129, 16279131). Chốt
+  kiểm `tests/test_so_khoa_bo_nguon_tltk_20261203.py` (repo y khoa).
 - **Bảng điểm (R-20, F-16):** `python3 tools/cham_diem_nghien_cuu.py --study <mã> [--cong GN …]` — điểm 0–100 theo ba trục là thang NỘI BỘ (không phải chuẩn quốc tế; nói rõ khi trình); khâu chưa đo đủ ba trục không có điểm (⚪ không bao giờ tính đạt); khâu đã khoá mà chưa đạt ⇒ vỡ khoá. Chốt kiểm `tests/test_cham_diem_nghien_cuu_20261201.py`.
 - **Quản trị dữ liệu (R-21, F-17):** `python3 tools/quan_tri_du_lieu.py --study <mã>` — D1 khai báo · D2 quy trình · D3 cổng G5 · D4 toàn vẹn sau khoá (băm lại) · D5 phả hệ G5→G6 · D6 sàng PII (chỉ in mẫu đã che). D4/D5 đỏ ⇒ vỡ khoá ⇒ mở CAPA; D6 nghi PII ⇒ khử định danh tại nguồn, không in giá trị thô; tệp bị bỏ qua ⇒ ⚪, không bao giờ «sạch». Chốt kiểm `tests/test_quan_tri_du_lieu_20261201.py`.
 - Lượt governor tự gọi cả ba (bảng điểm và quản trị dữ liệu cho mọi đề tài; tác động khi khâu đang mở/cần hoàn thiện nằm trước một khâu đã khoá). Ba công cụ đều chỉ đọc, không ký, không ghi sổ cái. Cần bác sĩ kiểm chứng.

@@ -1,24 +1,18 @@
 {
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "checked_at_utc": "2026-12-03T09:24:20.019463+00:00",
+  "checked_at_utc": "2026-12-03T12:28:14.053963+00:00",
   "pmids_checked": [
     "12210625",
     "15485730",
-    "16279131",
-    "16943232",
     "17161752",
-    "17402810",
     "17654487",
     "18313558",
     "19564179",
     "20494804",
-    "20954780",
     "23883565",
     "25888958",
     "26174515",
     "26440803",
-    "26653405",
-    "26776715",
     "27094345",
     "27647810",
     "27881078",
@@ -35,7 +29,6 @@
     "33886027",
     "34017606",
     "34053882",
-    "34445940",
     "34546296",
     "35155757",
     "36292392",
@@ -46,7 +39,6 @@
     "40432693",
     "40660224",
     "40995744",
-    "41645935",
     "42582692",
     "42625778",
     "42980737",
@@ -54,62 +46,9 @@
     "8970487",
     "9762873"
   ],
-  "pmids_hash": "31d5dfe46a8ecfd04776bc11aa2c1e5491b0212f6eb8ae2e25af1bd3c05bf65d",
+  "pmids_hash": "18764a522dec5a022f7738ee6e852cead856c80124f0ddb2792d26a1fa2dd35e",
   "all_resolved": true,
   "metadata": {
-    "8134732": {
-      "status": "resolved",
-      "title": "Sample size calculations for ordered categorical data.",
-      "authors": "Whitehead J",
-      "journal": "Statistics in medicine",
-      "year": "1993",
-      "doi": "10.1002/sim.4780122404",
-      "n_authors": 1,
-      "authors_6": [
-        "Whitehead J"
-      ],
-      "journal_abbr": "Stat Med",
-      "volume": "12",
-      "issue": "24",
-      "pages": "2257-71"
-    },
-    "8970487": {
-      "status": "resolved",
-      "title": "A simulation study of the number of events per variable in logistic regression analysis.",
-      "authors": "Peduzzi P, Concato J, Kemper E, Holford TR, Feinstein AR",
-      "journal": "Journal of clinical epidemiology",
-      "year": "1996",
-      "doi": "10.1016/s0895-4356(96)00236-3",
-      "n_authors": 5,
-      "authors_6": [
-        "Peduzzi P",
-        "Concato J",
-        "Kemper E",
-        "Holford TR",
-        "Feinstein AR"
-      ],
-      "journal_abbr": "J Clin Epidemiol",
-      "volume": "49",
-      "issue": "12",
-      "pages": "1373-9"
-    },
-    "9762873": {
-      "status": "resolved",
-      "title": "Using binary logistic regression models for ordinal data with non-proportional odds.",
-      "authors": "Bender R, Grouven U",
-      "journal": "Journal of clinical epidemiology",
-      "year": "1998",
-      "doi": "10.1016/s0895-4356(98)00066-3",
-      "n_authors": 2,
-      "authors_6": [
-        "Bender R",
-        "Grouven U"
-      ],
-      "journal_abbr": "J Clin Epidemiol",
-      "volume": "51",
-      "issue": "10",
-      "pages": "809-16"
-    },
     "12210625": {
       "status": "resolved",
       "title": "A solution to the problem of separation in logistic regression.",
@@ -148,42 +87,6 @@
       "issue": "8",
       "pages": "785-94"
     },
-    "16279131": {
-      "status": "resolved",
-      "title": "Determinants of the intracluster correlation coefficient in cluster randomized trials: the case of implementation research.",
-      "authors": "Campbell MK, Fayers PM, Grimshaw JM",
-      "journal": "Clinical trials (London, England)",
-      "year": "2005",
-      "doi": "10.1191/1740774505cn071oa",
-      "n_authors": 3,
-      "authors_6": [
-        "Campbell MK",
-        "Fayers PM",
-        "Grimshaw JM"
-      ],
-      "journal_abbr": "Clin Trials",
-      "volume": "2",
-      "issue": "2",
-      "pages": "99-107"
-    },
-    "16943232": {
-      "status": "resolved",
-      "title": "Sample size for cluster randomized trials: effect of coefficient of variation of cluster size and analysis method.",
-      "authors": "Eldridge SM, Ashby D, Kerry S",
-      "journal": "International journal of epidemiology",
-      "year": "2006",
-      "doi": "10.1093/ije/dyl129",
-      "n_authors": 3,
-      "authors_6": [
-        "Eldridge SM",
-        "Ashby D",
-        "Kerry S"
-      ],
-      "journal_abbr": "Int J Epidemiol",
-      "volume": "35",
-      "issue": "5",
-      "pages": "1292-300"
-    },
     "17161752": {
       "status": "resolved",
       "title": "Quality criteria were proposed for measurement properties of health status questionnaires.",
@@ -204,23 +107,6 @@
       "volume": "60",
       "issue": "1",
       "pages": "34-42"
-    },
-    "17402810": {
-      "status": "resolved",
-      "title": "Bias in cross-sectional analyses of longitudinal mediation.",
-      "authors": "Maxwell SE, Cole DA",
-      "journal": "Psychological methods",
-      "year": "2007",
-      "doi": "10.1037/1082-989X.12.1.23",
-      "n_authors": 2,
-      "authors_6": [
-        "Maxwell SE",
-        "Cole DA"
-      ],
-      "journal_abbr": "Psychol Methods",
-      "volume": "12",
-      "issue": "1",
-      "pages": "23-44"
     },
     "17654487": {
       "status": "resolved",
@@ -306,24 +192,6 @@
       "issue": "7",
       "pages": "737-45"
     },
-    "20954780": {
-      "status": "resolved",
-      "title": "A general approach to causal mediation analysis.",
-      "authors": "Imai K, Keele L, Tingley D",
-      "journal": "Psychological methods",
-      "year": "2010",
-      "doi": "10.1037/a0020761",
-      "n_authors": 3,
-      "authors_6": [
-        "Imai K",
-        "Keele L",
-        "Tingley D"
-      ],
-      "journal_abbr": "Psychol Methods",
-      "volume": "15",
-      "issue": "4",
-      "pages": "309-34"
-    },
     "23883565": {
       "status": "resolved",
       "title": "The Patient Satisfaction Questionnaire Short Form (PSQ-18) as an adaptable, reliable, and validated tool for use in various settings.",
@@ -403,37 +271,6 @@
       "issue": "10",
       "pages": "e1001885",
       "pmcid": "PMC4595218"
-    },
-    "26653405": {
-      "status": "resolved",
-      "title": "Mediation Analysis: A Practitioner's Guide.",
-      "authors": "VanderWeele TJ",
-      "journal": "Annual review of public health",
-      "year": "2016",
-      "doi": "10.1146/annurev-publhealth-032315-021402",
-      "n_authors": 1,
-      "authors_6": [
-        "VanderWeele TJ"
-      ],
-      "journal_abbr": "Annu Rev Public Health",
-      "volume": "37",
-      "pages": "17-32"
-    },
-    "26776715": {
-      "status": "resolved",
-      "title": "How Many Subjects Does It Take To Do A Regression Analysis.",
-      "authors": "Green SB",
-      "journal": "Multivariate behavioral research",
-      "year": "1991",
-      "doi": "10.1207/s15327906mbr2603_7",
-      "n_authors": 1,
-      "authors_6": [
-        "Green SB"
-      ],
-      "journal_abbr": "Multivariate Behav Res",
-      "volume": "26",
-      "issue": "3",
-      "pages": "499-510"
     },
     "27094345": {
       "status": "resolved",
@@ -759,26 +596,6 @@
       "issue": "5",
       "pages": "269-274"
     },
-    "34445940": {
-      "status": "resolved",
-      "title": "Improving Hospital's Quality of Service in Vietnam: The Patient Satisfaction Evaluation in Multiple Health Facilities.",
-      "authors": "Thach Phuong N, Vu Hoang P, Mac Dang T, Nguyen Thi Huyen T, Ngo Thi T",
-      "journal": "Hospital topics",
-      "year": "2023",
-      "doi": "10.1080/00185868.2021.1969871",
-      "n_authors": 5,
-      "authors_6": [
-        "Thach Phuong N",
-        "Vu Hoang P",
-        "Mac Dang T",
-        "Nguyen Thi Huyen T",
-        "Ngo Thi T"
-      ],
-      "journal_abbr": "Hosp Top",
-      "volume": "101",
-      "issue": "2",
-      "pages": "73-83"
-    },
     "34546296": {
       "status": "resolved",
       "title": "A Guideline for Reporting Mediation Analyses of Randomized Trials and Observational Studies: The AGReMA Statement.",
@@ -990,25 +807,6 @@
       "pages": "469580251371387",
       "pmcid": "PMC12464433"
     },
-    "41645935": {
-      "status": "resolved",
-      "title": "Translation, cross-cultural adaptation and validation of short-form patient satisfaction questionnaire (PSQ-18) in Bengali.",
-      "authors": "Sinha S, Islam MN, Hassan MM, Karim MR, Khan AH",
-      "journal": "International journal of health care quality assurance",
-      "year": "2026",
-      "doi": "10.1108/IJHCQA-07-2025-0100",
-      "n_authors": 9,
-      "authors_6": [
-        "Sinha S",
-        "Islam MN",
-        "Hassan MM",
-        "Karim MR",
-        "Khan AH",
-        "Kamruzzaman AKM"
-      ],
-      "journal_abbr": "Int J Health Care Qual Assur",
-      "pages": "1-11"
-    },
     "42582692": {
       "status": "resolved",
       "title": "Perceived Healthcare Service Quality of Patients in the Post COVID-19 Pandemic: A Cross-Sectional Study at a Public District Hospital in Vietnam.",
@@ -1068,7 +866,60 @@
       "issue": "12",
       "pages": "341",
       "pmcid": "PMC13736407"
+    },
+    "8134732": {
+      "status": "resolved",
+      "title": "Sample size calculations for ordered categorical data.",
+      "authors": "Whitehead J",
+      "journal": "Statistics in medicine",
+      "year": "1993",
+      "doi": "10.1002/sim.4780122404",
+      "n_authors": 1,
+      "authors_6": [
+        "Whitehead J"
+      ],
+      "journal_abbr": "Stat Med",
+      "volume": "12",
+      "issue": "24",
+      "pages": "2257-71"
+    },
+    "8970487": {
+      "status": "resolved",
+      "title": "A simulation study of the number of events per variable in logistic regression analysis.",
+      "authors": "Peduzzi P, Concato J, Kemper E, Holford TR, Feinstein AR",
+      "journal": "Journal of clinical epidemiology",
+      "year": "1996",
+      "doi": "10.1016/s0895-4356(96)00236-3",
+      "n_authors": 5,
+      "authors_6": [
+        "Peduzzi P",
+        "Concato J",
+        "Kemper E",
+        "Holford TR",
+        "Feinstein AR"
+      ],
+      "journal_abbr": "J Clin Epidemiol",
+      "volume": "49",
+      "issue": "12",
+      "pages": "1373-9"
+    },
+    "9762873": {
+      "status": "resolved",
+      "title": "Using binary logistic regression models for ordinal data with non-proportional odds.",
+      "authors": "Bender R, Grouven U",
+      "journal": "Journal of clinical epidemiology",
+      "year": "1998",
+      "doi": "10.1016/s0895-4356(98)00066-3",
+      "n_authors": 2,
+      "authors_6": [
+        "Bender R",
+        "Grouven U"
+      ],
+      "journal_abbr": "J Clin Epidemiol",
+      "volume": "51",
+      "issue": "10",
+      "pages": "809-16"
     }
   },
-  "receipt_signature": "v4:shared:ba6ba61b5484e9327346c87909897db627e55e22b3106d557654081d82913b5a"
+  "receipt_signature": "v4:shared:f33751c510a0bae71ad202d663441e8c50bdafd9686d84e5b8f8a29df5f9daf1"
 }

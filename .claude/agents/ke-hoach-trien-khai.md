@@ -178,6 +178,18 @@ và mục 29 [Trial monitoring]):
   quả lên nơi đã đăng ký thử nghiệm (nếu registry hỗ trợ result-posting) — bất kể kết
   quả dương tính hay âm tính (SAP định trước + pre-registration đã ghi ở rủi ro #5 trên).
 
+PHỦ KHÂU BẮT BUỘC (03/12/2026 — CAPA-20261203-01 của BTM: sổ 9 dòng chỉ có rủi ro triển khai, thiếu hẳn
+khâu phân tích và khâu sai lệch, vẫn qua G1 và bị khoá; phải mở lại G1 qua CAPA). Với MỌI nghiên cứu định lượng,
+sổ phải có ít nhất:
+  • khâu PHÂN TÍCH SỐ LIỆU (loại «Phân tích số liệu»): dữ liệu thiếu (cơ chế MAR/MNAR, ngưỡng phải phân tích độ
+    nhạy — ICH E9(R1)) và báo cáo chọn lọc kết cục/phân tích (SAP khoá trước + đăng ký);
+  • khâu SAI LỆCH (loại «Sai lệch chọn» / «Sai lệch thông tin»): sai lệch chọn mẫu theo tiêu chí vào, sai lệch
+    người trích xuất/đo (mù, nhập kép, kiểm mẫu) — STROBE mục 9.
+Mỗi dòng có biện pháp là CÔNG CỤ/QUY TRÌNH có thật, CAPA, chủ trì; xác suất do máy ước ghi «(máy ước — chủ nhiệm
+chỉnh)». Phép đo: ma trận 8 nguyên tắc `TN-QC-10` (`tools/tam_nguyen_tac_de_cuong.py --study <mã>` — phần «sap» và
+«sailech» phải xanh) — chạy TRƯỚC khi trình khoá G1. Thiếu ⇒ bổ sung vào `gate_params.G1.risk_register` rồi
+`run_g1_auto` dựng lại A13b; G1 đã khoá ⇒ chỉ sửa sau khi mở có kiểm soát qua CAPA (`capa.py` + `so_khoa.py mo`).
+
 Thang mức rủi ro (sửa 2026-07-11 — công thức trước không khớp dòng #3/#5 trong chính bảng trên):
 CAO = Hậu quả RẤT CAO (bất kể xác suất — rủi ro hiếm nhưng hại lớn vẫn ưu tiên CAO, vd #3)
       HOẶC Xác suất TB/Cao + Hậu quả Cao (vd #1, #2); TB = các trường hợp còn lại (vd #4);

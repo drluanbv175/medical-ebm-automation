@@ -1,9 +1,9 @@
 {
   "schema_version": "1.1",
   "contract_version": "G1-2026.1",
-  "status": "PASS_G1_CONFIRMED",
+  "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
   "automated_checks_passed": true,
-  "human_confirmation_complete": true,
+  "human_confirmation_complete": false,
   "automatic_criteria": [
     {
       "id": "G1-AUTO-00",
@@ -15,8 +15,8 @@
     {
       "id": "G1-AUTO-01",
       "label": "Tiền đề G0 có checkpoint và guardrail sạch",
-      "status": "PASS",
-      "evidence": "G0 chấm sống=PASS_G0_CONFIRMED",
+      "status": "REVIEW",
+      "evidence": "G0 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — câu hỏi nghiên cứu chưa được chốt; bản LƯU=PASS_G0_CONFIRMED",
       "action": "Hoàn thiện G0 trước khi xác nhận G1."
     },
     {
@@ -157,24 +157,27 @@
     {
       "id": "G1-HUMAN-08",
       "label": "Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung",
-      "status": "PASS",
-      "evidence": "reviewed_by_role=pi; reviewed_at=2026-11-29T14:56:24+07:00; xác nhận gắn đúng nội dung hiện tại",
-      "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"bc3d57b0d6e08644\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+      "status": "REVIEW",
+      "evidence": "reviewed_by_role=pi; reviewed_at=2026-11-29T14:56:24+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận bc3d57b0d6e08644 ≠ hiện tại 290d121ede21ed84) — chủ nhiệm đọc lại rồi xác nhận lại",
+      "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"290d121ede21ed84\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
     }
   ],
-  "pending_actions": [],
+  "pending_actions": [
+    "Hoàn thiện G0 trước khi xác nhận G1.",
+    "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"290d121ede21ed84\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+  ],
   "artifact_manifest": {
-    "A2": {
-      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "7a283dd7b65f5d992f0d29ecb174056e08754552401ad3337b38071eefb5c4b1"
-    },
     "A1b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "c02cf8764a5a8eebf725a935883a99e84240e6629d83a82f4b2600d68cd02f39"
+      "sha256": "63c7d7f9a29f276d3d3bcd9536264e66ff72912492b765045e9abea5ed710653"
+    },
+    "A2": {
+      "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
+      "sha256": "f67c2469eb74901f4ff4973661e542e7ac102cabdc4168c5f3e12b15a90ec982"
     },
     "A2b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "038f992ff6dc4fba526d9fd9a05286748cfed99d2314cdfa0cdadbd931618d39"
+      "sha256": "c6cc00faadf195d5fa68e03f86070eabb42e557093aea80a2f8cfc599f1bd2dc"
     },
     "A13": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -185,7 +188,7 @@
       "sha256": "233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb"
     }
   },
-  "dau_van_tay_hien_tai": "bc3d57b0d6e08644",
+  "dau_van_tay_hien_tai": "290d121ede21ed84",
   "standards_basis": [
     {
       "standard": "EQUATOR Network",
@@ -223,15 +226,15 @@
   "artifact_manifest_luc_sinh": {
     "A2": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "7a283dd7b65f5d992f0d29ecb174056e08754552401ad3337b38071eefb5c4b1"
+      "sha256": "f67c2469eb74901f4ff4973661e542e7ac102cabdc4168c5f3e12b15a90ec982"
     },
     "A1b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "c02cf8764a5a8eebf725a935883a99e84240e6629d83a82f4b2600d68cd02f39"
+      "sha256": "34d363fac23a83affd4287b8f240d2cf7532267fa195b4a2c84b248fd5a7c033"
     },
     "A2b": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "038f992ff6dc4fba526d9fd9a05286748cfed99d2314cdfa0cdadbd931618d39"
+      "sha256": "3a8e4cc650d870bfe68744061000f8349cf9736d68cb34596dbfcfb05281e09f"
     },
     "A13": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md",

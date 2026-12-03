@@ -2,9 +2,9 @@
   "contract_version": "G2-2026.1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "gate": "G2",
-  "status": "READY_FOR_IRB_SUBMISSION",
+  "status": "DRAFT_NEEDS_HUMAN_COMPLETION",
   "package_checks_passed": true,
-  "package_ready_for_submission": true,
+  "package_ready_for_submission": false,
   "human_approval_complete": false,
   "automatic_criteria": [
     {
@@ -17,8 +17,8 @@
     {
       "id": "G2-AUTO-02",
       "label": "G1 đã được PI/methodologist xác nhận (chấm sống)",
-      "status": "PASS",
-      "evidence": "G1 chấm sống=PASS_G1_CONFIRMED",
+      "status": "REVIEW",
+      "evidence": "G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW",
       "action": "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa."
     },
     {
@@ -161,6 +161,7 @@
     "[CẦN CẬP NHẬT sau nghiên cứu, ngày đăng kết quả/tác phẩm,"
   ],
   "pending_actions": [
+    "Hoàn tất xác nhận phương pháp G1; có thể soạn G2 song song nhưng chưa khóa.",
     "Hội đồng/đầu mối được ủy quyền ghi quyết định bằng approve_gate.py.",
     "Người có thẩm quyền IRB tự ký; agent không được chạy lệnh phê duyệt."
   ],
