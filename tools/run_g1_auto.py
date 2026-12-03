@@ -382,17 +382,22 @@ def _bang_cosmin(out_dir: Optional[Path], study: Optional[str]) -> Optional[list
             return 2
         return 0 if any(muc == g or muc.startswith(g + ".") for g in goc_cong_cu) else 1
 
+    tu_xd = [c for c in ((m.start(), _muc_cua(dc, m.start())) for m in _TU_XAY_DUNG.finditer(dc)) if c[1]]
     ra = []
     for nhan, rx, can, tim_sap in _COSMIN_MUC:
         cho = [(m.start(), _muc_cua(dc, m.start())) for m in re.finditer(rx, dc, re.I)]
         cho = [c for c in cho if c[1] is not None]
+        if (nhan.startswith("Dịch thuật") and any(_uu_tien(c[1]) == 0 for c in tu_xd)
+                and not any(_uu_tien(c[1]) == 0 for c in cho)):
+            # 03/12/2026: mục công cụ ghi «tự xây dựng», còn «dịch xuôi – dịch ngược» chỉ nằm NGOÀI mục công cụ (tổng quan
+            # kể việc chuyển ngữ công cụ của NGƯỜI KHÁC, vd PSQ-18 ở C1a 1.2.2) ⇒ không phải công cụ của đề tài được dịch.
+            cho = []
         ngoai = [c for c in cho if _NGOAI_PHAM_VI.search(dc[max(0, dc.rfind(".", 0, c[0]) + 1):dc.find(".", c[0]) + 1])]
         if ngoai:
             ra.append(f"- {nhan}: ngoài phạm vi đề tài (đề cương nộp mục {min(ngoai, key=lambda c: _uu_tien(c[1]))[1]} "
                       "ghi rõ)")
             continue
         if not cho:
-            tu_xd = [c for c in ((m.start(), _muc_cua(dc, m.start())) for m in _TU_XAY_DUNG.finditer(dc)) if c[1]]
             if nhan.startswith("Dịch thuật") and tu_xd:
                 ra.append(f"- {nhan}: không áp dụng — công cụ do nhóm tự xây dựng (đề cương nộp mục "
                           f"{min(tu_xd, key=lambda c: (_uu_tien(c[1]), c[0]))[1]})")
