@@ -305,7 +305,7 @@ def trinh_tu(study: str, kq: Dict[str, Any]) -> List[str]:
     for a in goc:
         if a["da_khoa"] is True:
             buoc.append(f"Mở khoá CÓ KIỂM SOÁT {a['gate']}: `python3 tools/capa.py mo --study {study} …` rồi "
-                        f"`python3 tools/so_khoa.py mo --study {study} --cong {a['gate']} --capa <mã>`")
+                        f"`python3 tools/so_khoa.py mo --study {study} --cong {a['gate']} --capa <mã> --nguyen-nhan …`")
     for a in goc:
         buoc.append(f"Sửa tại nguồn {a['gate']} → kiểm: `python3 tools/nguyen_tac_cong.py ba-truc --study {study} "
                     f"--cong {a['gate']}` (khoa học · đạo đức & nguyên tắc · chất lượng)")

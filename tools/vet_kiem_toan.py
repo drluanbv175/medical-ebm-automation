@@ -54,6 +54,9 @@ LOAI = (
     # ghi khoá khi chuẩn khoá của khâu (tools/chuan_khoa.py — ba trục cổng · ma trận 8 nguyên tắc · nhất quán ·
     # trích dẫn) chưa DAT.
     "TU_CHOI_KHOA",
+    # 03/12/2026 — bước 4 bác sĩ duyệt (đo hiệu lực biện pháp): so_khoa.py phan-loai-mo ghi nguyên nhân HỒI CỨU cho lần
+    # mở khoá TRƯỚC luật (lần mở sau luật ghi nguyên nhân ngay trong MO_KHOA).
+    "PHAN_LOAI_MO_KHOA",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000

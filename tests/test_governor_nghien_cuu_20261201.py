@@ -114,6 +114,9 @@ def _mac_dinh():
         # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑬ kiểm toán chuẩn khoá (mặc định «sạch»)
         ("chuan_khoa.py", "kiem"): (0, _j({"ket": "DAT", "do": [], "chua_do": [], "bam": "c" * 64}), ""),
         ("chuan_khoa.py", "kiem-toan"): (0, _j({"khau": [], "dem": {}, "loi": [], "ket_luan": "DAT"}), ""),
+        # 03/12/2026 — bước 4: ⑭ hiệu lực biện pháp khoá (mặc định «sạch»)
+        ("so_khoa.py", "hieu-luc"): (0, _j({"ket": "DAT", "moc": "2026-12-03T13:00:00Z", "do": [], "viec_he": [],
+                                            "loi": [], "truoc_moc": {}, "sau_moc": {}, "lap_lai_cung_loai": {}}), ""),
     }
 
 
@@ -384,13 +387,15 @@ def test_danh_sach_lenh_duoc_goi_dung_tap_da_duyet():
         ("hop_dong_sap.py", "kiem"), ("so_khoa.py", "kiem"), ("capa.py", "ds"), ("nguyen_tac_cong.py", "thong-bao"),
         ("hoi_dong_cong.py", "trach-nhiem"), ("nguyen_tac_cong.py", "ba-truc"), ("cham_diem_nghien_cuu.py", None),
         ("quan_tri_du_lieu.py", None), ("phan_tich_tac_dong.py", None), ("tam_nguyen_tac_de_cuong.py", None),
-        ("chuan_khoa.py", "kiem"), ("chuan_khoa.py", "kiem-toan")})
+        ("chuan_khoa.py", "kiem"), ("chuan_khoa.py", "kiem-toan"), ("so_khoa.py", "hieu-luc")})
 
 
 @pytest.mark.parametrize("lenh", [
     ["approve_gate.py", "--study", ST, "--gate", "G4"],
     ["so_khoa.py", "chup", "--study", ST],
     ["so_khoa.py", "mo", "--study", ST],
+    ["so_khoa.py", "phan-loai-mo", "--study", ST, "--stt", "1"],
+    ["so_khoa.py", "hieu-luc", "--study", ST, "--ghi"],
     ["capa.py", "mo", "--study", ST],
     ["nguyen_tac_cong.py", "cho-qua", "--study", ST],
     ["buoc_dang_mo.py", "--study", ST, "--ghi"],
@@ -414,7 +419,7 @@ def test_vet_ghi_lenh_ma_va_bam_dau_ra():
 
 def test_ma_nguon_governor_khong_goi_lenh_ghi():
     nguon = (ROOT / "tools" / G.TEN_CONG_CU).read_text(encoding="utf-8")
-    for cam in ('"approve_gate.py"', '"cho-qua"', '"chup"', 'capa.py", "mo"'):
+    for cam in ('"approve_gate.py"', '"cho-qua"', '"chup"', 'capa.py", "mo"', '"phan-loai-mo"'):
         assert cam not in nguon, cam
 
 

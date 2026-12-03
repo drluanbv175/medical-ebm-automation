@@ -62,6 +62,9 @@ def _mac_dinh():
         # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑬ kiểm toán chuẩn khoá (mặc định «sạch»)
         ("chuan_khoa.py", "kiem"): (0, _j({"ket": "DAT", "do": [], "chua_do": [], "bam": "c" * 64}), ""),
         ("chuan_khoa.py", "kiem-toan"): (0, _j({"khau": [], "dem": {}, "loi": [], "ket_luan": "DAT"}), ""),
+        # 03/12/2026 — bước 4: ⑭ hiệu lực biện pháp khoá (mặc định «sạch»)
+        ("so_khoa.py", "hieu-luc"): (0, _j({"ket": "DAT", "moc": "2026-12-03T13:00:00Z", "do": [], "viec_he": [],
+                                            "loi": [], "truoc_moc": {}, "sau_moc": {}, "lap_lai_cung_loai": {}}), ""),
     }
 
 

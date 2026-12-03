@@ -102,7 +102,7 @@ if [ -f tools/so_khoa.py ]; then
   if [ "$MA_KHOA" -eq 1 ]; then
     echo "" >&2
     echo "CHAN COMMIT: thay doi nay se PHA KHOA cong nghien cuu o cay chinh (xem 🔴 o tren)." >&2
-    echo "  Mo CAPA tren CAY CHINH truoc (capa.py mo → so_khoa.py mo --cong GN), roi commit lai." >&2
+    echo "  Mo CAPA tren CAY CHINH truoc (capa.py mo → so_khoa.py mo --cong GN --nguyen-nhan ...), roi commit lai." >&2
     exit 1
   elif [ "$MA_KHOA" -ne 0 ]; then
     echo "⚪ pre-commit: khong du bao duoc pha khoa (ma $MA_KHOA) — kiem tay: python3 tools/so_khoa.py du-bao --staged" >&2

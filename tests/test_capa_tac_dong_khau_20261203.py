@@ -24,6 +24,15 @@ import qms_chung as Q  # noqa: E402
 import so_khoa as K  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _nguyen_nhan_mo(monkeypatch):
+    """Bước 4 (03/12/2026): `so_khoa.mo` bắt buộc nguyên nhân — test cũ (không đo nguyên nhân) được tiêm mặc định
+    «quyết định mới của bác sĩ»; test nào truyền `nguyen_nhan` thì giữ nguyên của nó."""
+    goc = K.mo
+    monkeypatch.setattr(K, "mo", lambda *a, **k: goc(*a, **{
+        "nguyen_nhan": {"loai": "quyet_dinh_bac_si", "loi_bac_si": "duyệt sửa"}, **k}))
+
 ST = "de-tai-tac-dong"
 TN = {"vai": "agent", "ma": "dieu-phoi-g0"}
 PHAN_TICH = {

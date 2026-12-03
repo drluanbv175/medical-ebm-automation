@@ -90,6 +90,9 @@ LENH_DUOC_GOI: frozenset = frozenset({
     # trước khi trình (NTD-00) · ⑬ kiểm toán chuẩn khoá mọi khoá hiện có. Cả hai CHỈ ĐỌC (kiem-toan không --ghi).
     ("chuan_khoa.py", "kiem"),
     ("chuan_khoa.py", "kiem-toan"),
+    # 03/12/2026 — bước 4 bác sĩ duyệt (đo biện pháp có tác dụng không): ⑭ hiệu lực biện pháp khoá. CHỈ ĐỌC vết kiểm
+    # toán (phân loại hồi cứu `phan-loai-mo --ghi` KHÔNG thuộc lượt giám sát).
+    ("so_khoa.py", "hieu-luc"),
 })
 # Miền quản trị dữ liệu (quan_tri_du_lieu.py) và nhóm khi CHƯA ĐẠT: D4 toàn vẹn sau khoá / D5 phả hệ G5→G6 hỏng là dữ
 # liệu ĐÃ KHOÁ bị lệch ⇒ vỡ khoá; D1 khai báo / D2 quy trình / D6 sàng PII ⇒ hệ sửa tại nguồn. D3 (chất lượng cổng G5)
@@ -695,6 +698,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
     _do_tac_dong(kq, st, chay)
     _do_ma_tran(kq, st, chay)
     _do_kiem_toan_khoa(kq, st, chay, vet)
+    _do_hieu_luc_khoa(kq, st, chay, vet)
     kq["ket_luan"] = ket_luan(kq)
     kq["ly_do_ket_luan"] = giai_thich(kq)
     return kq
@@ -751,6 +755,38 @@ def _do_kiem_toan_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) ->
                             "quyết định)")}[nhom]
         kq[nhom].append(_viec("chuan_khoa", f"{x.get('gate')}: {nhan}" + (": " + "; ".join(ly) if ly else "")[:300],
                               lenh))
+
+
+# ⑭ HIỆU LỰC BIỆN PHÁP KHOÁ (03/12/2026 — bước 4 bác sĩ duyệt). Nguyên văn: «mỗi lần mở khoá phải ghi rõ nguyên nhân là
+# quyết định mới của bác sĩ hay lỗi hệ thống. Nếu một lỗi hệ thống cùng loại tái diễn thì Research Governor báo đỏ. Chỉ
+# tiêu: không còn lần mở khoá nào do lỗi hệ thống.» `so_khoa.py hieu-luc` đọc vết kiểm toán của MỌI đề tài thật (tái
+# diễn có thể ở đề tài khác), kết luận cho đề tài đang đo:
+#  • sau mốc biện pháp: mở khoá do lỗi hệ thống (kèm «TÁI DIỄN» nếu cùng cơ chế LH-xx đã gặp ở CAPA khác) hoặc mở khoá
+#    không ghi nguyên nhân ⇒ 🔴 nhóm vo_khoa, nguồn `so_khoa_hieu_luc` (hòm việc ghi «biện pháp khoá chưa hiệu lực»,
+#    không phải «mở lại khâu»: việc phải làm là sửa BIỆN PHÁP của cơ chế đó, không phải mở thêm khoá);
+#  • lần mở trước mốc chưa phân loại ⇒ việc hệ (phân loại hồi cứu một lần, theo nguyên nhân gốc của CAPA);
+#  • vết hỏng / giờ không đọc được / mã thoát lệch kết luận ⇒ ⚪ — không bao giờ in như đạt.
+_MA_HIEU_LUC = {"DAT": 0, "KHONG_DAT": 1, "KHONG_DO": 2}
+
+
+def _do_hieu_luc_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) -> None:
+    lenh = f"python3 tools/so_khoa.py hieu-luc --study {st}"
+    rc, out, err = _goi(chay, ["so_khoa.py", "hieu-luc", "--study", st, "--json"], 120, vet)
+    hl = _json_cuoi(out) if rc in (0, 1, 2) else None
+    if (not isinstance(hl, dict) or _MA_HIEU_LUC.get(hl.get("ket")) != rc
+            or not all(isinstance(hl.get(k), list) for k in ("do", "viec_he", "loi"))):
+        kq["hieu_luc_khoa"] = {"ket": "KHONG_DO"}
+        kq["khong_do"].append(_viec("so_khoa_hieu_luc", f"không đo được hiệu lực biện pháp khoá (mã {rc}) "
+                                    f"{err.strip()[:120]}", lenh))
+        return
+    kq["hieu_luc_khoa"] = {"ket": hl["ket"], "moc": hl.get("moc"), "truoc_moc": hl.get("truoc_moc"),
+                           "sau_moc": hl.get("sau_moc"), "lap_lai_cung_loai": hl.get("lap_lai_cung_loai") or {}}
+    for x in hl["do"]:
+        kq["vo_khoa"].append(_viec("so_khoa_hieu_luc", f"BIỆN PHÁP KHOÁ CHƯA HIỆU LỰC — {str(x)[:300]}", lenh))
+    for x in hl["viec_he"]:
+        kq["viec_he"].append(_viec("so_khoa_hieu_luc", str(x)[:300], lenh))
+    for x in hl["loi"]:
+        kq["khong_do"].append(_viec("so_khoa_hieu_luc", f"hiệu lực biện pháp khoá: {str(x)[:200]}", lenh))
 
 
 def _do_diem(kq: Dict[str, Any], st: str, chay: ChayLenh, da_bao: set) -> None:
@@ -920,7 +956,7 @@ def ket_luan(kq: Dict[str, Any]) -> str:
     return "KHONG_DO_DUOC"
 
 
-_LUAT = {"VO_KHOA": "có mục vỡ khoá (khâu đã khoá bị đổi/chặn) — ưu tiên cao nhất",
+_LUAT = {"VO_KHOA": "có mục vỡ khoá (khâu đã khoá bị đổi/chặn, hoặc biện pháp khoá chưa hiệu lực) — ưu tiên cao nhất",
          "CO_VIEC_HE": "không vỡ khoá nhưng hệ còn việc phải làm trước khi trình người",
          "CHO_NGUOI": "phần của hệ đã xong; còn việc/gói ký thuộc người có thẩm quyền hoặc cổng chặn cần bác sĩ quyết",
          "KHONG_DO_DUOC": "có phần không đo được — ⚪ không bao giờ tính là xanh",
@@ -967,6 +1003,19 @@ def _tom_tat_os(kq: Dict[str, Any]) -> List[str]:
                    for a in td.get("anh_huong") or [] if a.get("da_khoa") or a.get("chu_ky")]
             ra.append(f"tác động khi sửa {td.get('cong_goc')}: mức {td.get('muc_do')}"
                       + (f" — lan tới {', '.join(lan)}" if lan else ""))
+    hl = kq.get("hieu_luc_khoa")
+    if isinstance(hl, dict):
+        if hl.get("ket") not in ("DAT", "KHONG_DAT"):
+            ra.append("hiệu lực biện pháp khoá: ⚪ chưa đo được")
+        else:
+            s, t = hl.get("sau_moc") or {}, hl.get("truoc_moc") or {}
+            ll = hl.get("lap_lai_cung_loai") or {}
+            ra.append(f"hiệu lực biện pháp khoá (chỉ tiêu: 0 lần mở khoá do lỗi hệ thống sau mốc {hl.get('moc')}): "
+                      f"{'🟢 đạt' if hl['ket'] == 'DAT' else '🔴 KHÔNG đạt'} — sau mốc {s.get('loi_he_thong', 0)} lỗi "
+                      f"hệ thống · {s.get('quyet_dinh_bac_si', 0)} quyết định bác sĩ · {s.get('chua_phan_loai', 0)} "
+                      f"không ghi nguyên nhân; đường nền {t.get('loi_he_thong', 0)} lỗi hệ thống · "
+                      f"{t.get('quyet_dinh_bac_si', 0)} quyết định bác sĩ · {t.get('chua_phan_loai', 0)} chưa phân loại"
+                      + (f"; cơ chế đã lặp: {', '.join(ll)}" if ll else ""))
     return ra
 
 
