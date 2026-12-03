@@ -185,15 +185,16 @@
    "dieu_khoan": [
     "6.1.a",
     "7",
+    "7.1.a",
     "7.1.b",
     "15",
     "16.6",
     "18.2.a"
    ],
-   "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "vbpl.vn (CSDL quốc gia về pháp luật), văn bản gốc: «Số: 43/2024/TT-BYT — Hà Nội, ngày 12 tháng 12 năm 2024», trạng thái «Còn hiệu lực», hiệu lực 01/02/2025. Đối chiếu từng điều khoản mã trích: Điều 7 khoản 1 điểm b (miễn lấy bản cung cấp thông tin và phiếu tình nguyện) · Điều 15 (chuyên gia tư vấn độc lập) · Điều 16 khoản 6 (thẩm định rút gọn chỉ cho nghiên cứu nguy cơ tối thiểu …) · Điều 18 khoản 2 điểm a–đ và khoản 3 điểm a–c (nội dung thẩm định nghiên cứu đang triển khai / báo cáo kết quả) — khớp mệnh đề trong mã. Điều 6 khoản 1 điểm a có thật nhưng phạm vi là thử nghiệm lâm sàng thuốc, thiết bị y tế, kỹ thuật mới (trước khi gửi Hội đồng cấp quốc gia) — tools/ho_so_sau_chap_thuan.py dùng nó làm căn cứ cho mọi đề tài, kể cả nghiên cứu quan sát (ghi ở luu_y_ap_dung).",
+   "ngay_ra_soat": "2026-12-04",
+   "can_cu_ra_soat": "vbpl.vn (CSDL quốc gia về pháp luật), văn bản gốc: «Số: 43/2024/TT-BYT — Hà Nội, ngày 12 tháng 12 năm 2024», trạng thái «Còn hiệu lực», hiệu lực 01/02/2025. Đối chiếu từng điều khoản mã trích: Điều 7 khoản 1 điểm b (miễn lấy bản cung cấp thông tin và phiếu tình nguyện) · Điều 15 (chuyên gia tư vấn độc lập) · Điều 16 khoản 6 (thẩm định rút gọn chỉ cho nghiên cứu nguy cơ tối thiểu …) · Điều 18 khoản 2 điểm a–đ và khoản 3 điểm a–c (nội dung thẩm định nghiên cứu đang triển khai / báo cáo kết quả) — khớp mệnh đề trong mã. 04/12/2026 đọc lại văn bản gốc trên vbpl.vn: Điều 6 khoản 1 điểm a (Hội đồng cấp cơ sở thẩm định hồ sơ, thay đổi đề cương, báo cáo kết quả «đối với nghiên cứu thử nghiệm lâm sàng thuốc, thử nghiệm lâm sàng thiết bị y tế và thử nghiệm lâm sàng kỹ thuật mới, phương pháp mới … trước khi gửi Hội đồng đạo đức cấp quốc gia») · điểm c (theo dõi, giám sát tuân thủ đề cương, biến cố bất lợi) · Điều 7 khoản 1 điểm a (chấp thuận hoặc không chấp thuận hồ sơ, đề cương, bản sửa đổi, bổ sung đề cương, báo cáo kết quả) · Điều 8 khoản 2 (thẩm định định kỳ tối thiểu mỗi năm một lần đối với thử nghiệm lâm sàng) · Điều 19 khoản 2–3 (Phụ lục II, III) · Điều 20 khoản 1 (giám sát qua báo cáo tiến độ, kết quả) · Phụ lục I mục 6 khoản 1–7 (trách nhiệm nghiên cứu viên chính) — khớp mệnh đề trong tools/ho_so_sau_chap_thuan.py sau khi sửa.",
    "luu_y_ap_dung": [
-    "Điều 6 khoản 1 điểm a chỉ áp dụng thử nghiệm lâm sàng thuốc/thiết bị y tế/kỹ thuật mới; với nghiên cứu khác, căn cứ hồ sơ sau chấp thuận nằm ở Điều 6 khoản 1 điểm c (theo dõi, giám sát tuân thủ đề cương) và Điều 18 khoản 2–3 — rà lại CAN_CU của tools/ho_so_sau_chap_thuan.py (03/12/2026)."
+    "Điều 6 khoản 1 điểm a chỉ áp dụng thử nghiệm lâm sàng thuốc/thiết bị y tế/kỹ thuật mới, phương pháp mới. tools/ho_so_sau_chap_thuan.py (04/12/2026): căn cứ chung CAN_CU (Điều 7 khoản 1 điểm a · Điều 18 khoản 2–3 · Điều 19 khoản 2–3 · Điều 20 khoản 1 · Điều 6 khoản 1 điểm c · Phụ lục I mục 6) cho mọi đề tài; CAN_CU_THU_NGHIEM (thêm Điều 6 khoản 1 điểm a, Điều 8 khoản 2) chỉ khi Phụ lục 11 «Thử nghiệm lâm sàng» khai Có; chưa khai mà thiết kế không loại trừ được thử nghiệm ⇒ dữ kiện cần nhập (pham_vi_thu_nghiem)."
    ]
   },
   {

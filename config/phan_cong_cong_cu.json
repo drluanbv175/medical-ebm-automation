@@ -1148,7 +1148,7 @@
    "chu": "dao-duc-dang-ky",
    "cong": ["G2"],
    "nhiem_vu": ["G2-T1"],
-   "viec": "đơn đề nghị thay đổi đề cương, báo cáo tiến độ, báo cáo kết quả gửi Hội đồng Đạo đức sau chấp thuận (nội dung Thông tư 43/2024/TT-BYT Điều 6 khoản 1 điểm a, Điều 18 khoản 2–3, Phụ lục I mục 6)",
+   "viec": "đơn đề nghị thay đổi đề cương, báo cáo tiến độ, báo cáo kết quả gửi Hội đồng Đạo đức sau chấp thuận (nội dung Thông tư 43/2024/TT-BYT Điều 7 khoản 1 điểm a, Điều 18 khoản 2–3, Điều 19 khoản 2–3, Điều 20 khoản 1, Phụ lục I mục 6; Điều 6 khoản 1 điểm a và Điều 8 khoản 2 chỉ khi Phụ lục 11 khai thử nghiệm lâm sàng)",
    "nguoi_dung_phu": ["an-toan-nghien-cuu", "quan-ly-du-lieu", "dieu-phoi-g5", "dieu-phoi-g6"],
    "nguoi_kiem": ["tham-dinh-dau-ra"],
    "chot_kiem": ["tests/test_ho_so_sau_chap_thuan_pdx_20261122.py"],
