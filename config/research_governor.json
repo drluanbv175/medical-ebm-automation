@@ -1,6 +1,6 @@
 {
  "schema": "ebm.research_governor/1",
- "cap_nhat": "01/12/2026",
+ "cap_nhat": "03/12/2026",
  "mo_ta": "HIẾN CHƯƠNG RESEARCH GOVERNOR — dieu-phoi-nghien-cuu là trung tâm điều phối G0–G10. Ba tầng truy nguyên: NGUYÊN TẮC (P, nguyên văn lời bác sĩ đã khoá — governor không tự đặt nguyên tắc) → YÊU CẦU (R, mỗi yêu cầu có phép đo) → CHỨC NĂNG (F, mỗi chức năng có công cụ thật). Kiểm: python3 tools/governor_nghien_cuu.py hien-chuong. Đường dẫn bắt đầu bằng ../ thuộc repo gốc EBM (vắng repo gốc ⇒ ⚪ chưa đo được, không bao giờ tính là đạt).",
  "vai": {
   "ten": "Research Governor",
@@ -98,6 +98,14 @@
    "ngay": "01/12/2026",
    "nguyen_van": "Không cho phép bất kỳ nghiên cứu nào chuyển sang bước tiếp theo cho đến khi bước hiện tại đáp ứng đầy đủ các tiêu chuẩn khoa học, đạo đức và chất lượng đã được định nghĩa trước, đồng thời mọi quyết định phải có khả năng giải thích và truy vết.",
    "ghi_chu": "Nguyên văn bác sĩ nói trong chat 01/12/2026; chưa có mục trong sổ khoá nguyên tắc (sync/khoa-nguyen-tac.json của repo gốc) — đề xuất ghi thành mục KNT qua đường duyệt nguyên tắc, chỉ bác sĩ được thêm."
+  },
+  {
+   "ma": "P-13",
+   "nguon": "LOI-BAC-SI-20261203",
+   "ten": "Cổng đã khoá là phiên bản bất biến — chỉ thay bằng phiên bản mới",
+   "ngay": "03/12/2026",
+   "nguyen_van": "Một cổng đã khóa không bao giờ bị chỉnh sửa trực tiếp; nó chỉ được thay thế bằng một phiên bản mới thông qua quy trình thay đổi có kiểm soát.",
+   "ghi_chu": "Nguyên văn bác sĩ nói trong chat 03/12/2026 (mã tự bắt LD-20261203-1959-64b7), sau khi đo bốn CAPA 02–03/12 đều sửa thẳng nội dung khâu đã khoá; chưa có mục trong sổ khoá nguyên tắc (sync/khoa-nguyen-tac.json của repo gốc) — đề xuất ghi thành mục KNT qua đường duyệt nguyên tắc, chỉ bác sĩ được thêm."
   }
  ],
  "yeu_cau": [
@@ -140,10 +148,11 @@
   },
   {
    "ma": "R-04",
-   "noi_dung": "Khâu đã khoá bị vỡ ⇒ mở lại CÓ KIỂM SOÁT qua CAPA, tìm nguyên nhân gốc, sửa tại nguồn, kiểm bằng chốt của khâu, khoá lại, rồi sinh lại khâu sau theo thứ tự.",
+   "noi_dung": "Khâu đã khoá cần thay đổi (vỡ chuẩn hoặc quyết định mới của bác sĩ) ⇒ KHÔNG sửa trực tiếp: mở CAPA, mở PHIÊN BẢN MỚI có kiểm soát, tìm nguyên nhân gốc, sửa tại nguồn, kiểm bằng chốt của khâu, khoá phiên bản mới (phiên bản cũ ghi «đã bị thay thế», giữ bản lưu), rồi sinh lại khâu sau theo thứ tự.",
    "tu_nguyen_tac": [
     "P-02",
-    "P-03"
+    "P-03",
+    "P-13"
    ],
    "do_bang": [
     "tools/so_khoa.py",
@@ -353,6 +362,19 @@
     "tools/quan_tri_du_lieu.py",
     "tools/governor_nghien_cuu.py"
    ]
+  },
+  {
+   "ma": "R-22",
+   "noi_dung": "Mỗi lần khoá một cổng ghi một PHIÊN BẢN vN bất biến: nội dung khoá (tệp GN_* + gate_params.GN) chép vào bản lưu qms/luu_tru/GN/vN/ kèm MANIFEST SHA-256, không bao giờ ghi lại; thay đổi chỉ bằng phiên bản v(N+1) mở theo CAPA (so_khoa.py mo), khoá xong thì vN «đã bị thay thế». Đo: dựng lại dấu vân tay TỪ bản lưu của mọi phiên bản — lệch/mất ⇒ 🔴; nội dung khoá đổi không qua phiên bản mới ⇒ 🔴 KHOÁ BỊ PHÁ; không mở phiên bản mới khi chưa giữ được phiên bản cũ; sổ cũ chưa có bản lưu ⇒ 🟡 (luu-tru).",
+   "tu_nguyen_tac": [
+    "P-13",
+    "P-03",
+    "P-12"
+   ],
+   "do_bang": [
+    "tools/so_khoa.py",
+    "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+   ]
   }
  ],
  "chuc_nang": [
@@ -385,9 +407,10 @@
   },
   {
    "ma": "F-03",
-   "ten": "Mở lại khâu có kiểm soát và sửa tại nguồn",
+   "ten": "Thay khâu đã khoá bằng phiên bản mới có kiểm soát (không sửa trực tiếp), sửa tại nguồn",
    "dap_ung": [
-    "R-04"
+    "R-04",
+    "R-22"
    ],
    "cong_cu": [
     "tools/so_khoa.py",
