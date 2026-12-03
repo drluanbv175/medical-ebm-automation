@@ -1276,6 +1276,15 @@ def _ky(args: argparse.Namespace) -> int:
     if _sealed:
         print("🔏 Đã niêm phong lại sổ cái (approval_ledger.seal.json) — chống cắt đuôi.")
 
+    # Kết nối PHỤ (KN-09, 03/12/2026): sổ cái + niêm phong đã xong ⇒ đăng ký làm mới bản sao Obsidian lúc
+    # thoát (nền, tách tiến trình) để lớp «Nghiên cứu» của vault hiện ngay chữ ký mới. Nuốt mọi lỗi: KHÔNG
+    # đổi mã thoát, sổ cái hay con dấu.
+    try:
+        import lam_moi_obsidian_sau_ky as _LMO
+        _LMO.dang_ky_khi_thoat(ledger_path)
+    except Exception:  # noqa: BLE001 — vault là bản sao phụ, không bao giờ chặn việc ký
+        pass
+
     print(f"✅ Đã ghi phê duyệt THẬT cho {args.gate} — đề tài {args.study}")
     print(f"   approval_id : {record.approval_id}")
     print(f"   evidence_hash (SHA256 của {artifact_path.name}): {record.evidence_hash[:16]}…")
