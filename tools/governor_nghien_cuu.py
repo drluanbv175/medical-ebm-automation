@@ -14,7 +14,8 @@ hiến chương `config/research_governor.json` (nguyên tắc → yêu cầu �
 Lệnh:
   python3 tools/governor_nghien_cuu.py hien-chuong [--json]
       0 đạt · 1 có lỗi · 2 không lỗi nhưng còn phần chưa đo được (⚪ — vd vắng repo gốc EBM) · 3 tham số sai
-  python3 tools/governor_nghien_cuu.py luot [--study <mã> ...] [--ghi] [--json]
+  ~/.ebm-venv/bin/python tools/governor_nghien_cuu.py luot [--study <mã> ...] [--ghi] [--json]
+      (PHẢI là venv có `cryptography`: python3 hệ thống ⇒ lượt «không đo được», --ghi không đè lượt đã lưu)
       0 mọi khâu đã khoá, không việc nào · 1 có việc (vỡ khoá · việc hệ · chờ tới lượt · việc người · gói ký) · 2 có
       phần không đo được · 3 tham số sai. `--ghi` lưu `state/governor/luot-gan-nhat.json` (+ bản theo ngày); không cờ
       thì không ghi gì.
@@ -372,6 +373,31 @@ def kiem_hien_chuong_tep(repo: Path = REPO, goc: Optional[Path] = None) -> Dict[
 
 
 # ───────────────────────────────────────────────────────────────────────────── LƯỢT GIÁM SÁT
+# 03/12/2026 — lượt chạy bằng `python3` hệ thống (thiếu `cryptography`) KHÔNG kiểm được chữ ký sổ cái
+# ⇒ mọi số đo cổng của các công cụ con (cùng `sys.executable`) đều lệch: đo thật C1a bảng điểm 74,7
+# thay vì 83,3, 2 «cổng chặn» giả, 28 ô ⚪ thay vì 17 — mà tổng vẫn ghi «chưa đo được 0», và `--ghi`
+# đè lên lượt đúng đã lưu. Không đo nửa vời: thiếu thư viện ⇒ cả lượt là «không đo được» (mã 2), và
+# `--ghi` giữ nguyên lượt đã lưu (nhật ký repo gốc: audit/nhat-ky/2026-12-03-governor-thieu-cryptography.md).
+def co_cryptography() -> bool:
+    """True khi trình thông dịch đang chạy nạp được phần Ed25519 của `cryptography` — cùng phép thử với
+    `gate_contract.thu_vien_ed25519_san_co` (không import engine). Thiếu/hỏng thư viện (pyo3 `PanicException` là
+    BaseException) đều = không kiểm được; luôn ném lại KeyboardInterrupt/SystemExit."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric import ed25519  # noqa: F401
+        from cryptography.hazmat.primitives.serialization import load_pem_public_key  # noqa: F401
+        return True
+    except (KeyboardInterrupt, SystemExit):
+        raise
+    except BaseException:  # noqa: BLE001
+        return False
+
+
+def ly_do_thieu_cryptography() -> str:
+    return (f"Python đang chạy ({sys.executable}) THIẾU thư viện cryptography — chữ ký sổ cái không kiểm được "
+            "nên số đo cổng, khâu và bảng điểm của lượt này không tin được; chạy lại bằng ~/.ebm-venv/bin/python "
+            "(Windows: ~/.ebm-venv/Scripts/python.exe)")
+
+
 def _chay_that(lenh: List[str], giay: int) -> Tuple[int, str, str]:
     """Chạy một công cụ của repo này bằng chính trình thông dịch đang chạy (Mac lẫn Windows)."""
     try:
@@ -950,9 +976,18 @@ def giai_thich(kq: Dict[str, Any]) -> List[str]:
 
 
 def luot(studies: Optional[List[str]] = None, chay: ChayLenh = _chay_that, *, repo: Path = REPO,
-         bay_gio: Optional[dt.datetime] = None) -> Dict[str, Any]:
-    """Một lượt governor: chọn đề tài thật (hoặc --study), đo từng đề tài, tổng hợp. Không ghi gì."""
+         bay_gio: Optional[dt.datetime] = None, co_crypto: Optional[Callable[[], bool]] = None) -> Dict[str, Any]:
+    """Một lượt governor: chọn đề tài thật (hoặc --study), đo từng đề tài, tổng hợp. Không ghi gì.
+    Trình thông dịch thiếu `cryptography` ⇒ KHÔNG đo (số đo con sẽ lệch): lượt «không đo được» mã 2,
+    cờ `thieu_cryptography` để `--ghi` không đè lượt đã lưu."""
     luc = (bay_gio or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    if not (co_crypto or co_cryptography)():
+        tong0 = {k: 0 for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky", "cong_chan_bao")}
+        return {"schema": SCHEMA_LUOT, "luc": luc.isoformat(timespec="seconds"), "de_tai": [],
+                "khong_do_chung": [_viec("cryptography", ly_do_thieu_cryptography(),
+                                         "~/.ebm-venv/bin/python tools/governor_nghien_cuu.py luot --ghi")],
+                "viec_he_chung": [], "vet_chung": [], "tong": {**tong0, "khong_do": 1}, "ma_thoat": 2,
+                "thieu_cryptography": True}
     chung: List[Dict[str, Any]] = []
     viec_he_chung: List[Dict[str, Any]] = []
     vet: List[Dict[str, Any]] = []
@@ -1184,13 +1219,17 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1 if kq["loi"] else (2 if kq["chua_do"] else 0)
     if a.lenh == "luot":
         kq = luot(a.study)
-        if a.ghi:
+        if a.ghi and kq.get("thieu_cryptography"):
+            print("⚪ KHÔNG ghi lượt — lượt này không đo được (thiếu cryptography); giữ nguyên lượt đã lưu",
+                  file=sys.stderr)
+        elif a.ghi:
             ghi_luot(kq)
         print(json.dumps(kq, ensure_ascii=False, indent=1) if a.json else bao_cao_md(kq))
         return int(kq["ma_thoat"])
     kq = _doc_json(a.tep)
     if not isinstance(kq, dict) or kq.get("schema") != SCHEMA_LUOT:
-        print(f"⚪ chưa có lượt governor đọc được ở {a.tep} — chạy `python3 tools/governor_nghien_cuu.py luot --ghi`")
+        print(f"⚪ chưa có lượt governor đọc được ở {a.tep} — chạy "
+              "`~/.ebm-venv/bin/python tools/governor_nghien_cuu.py luot --ghi`")
         return 2
     toi_da = a.toi_da_ngay
     if toi_da is None:
