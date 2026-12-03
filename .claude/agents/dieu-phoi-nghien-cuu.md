@@ -513,7 +513,7 @@ Bác sĩ 01/12/2026 (nguyên văn): «Hãy hoàn thiện dieu-phoi-nghien-cuu nh
   «hệ phải đo tiếp» (ô ⚪ là việc hệ phải xây tiếp, không bao giờ xanh).
 - **Khâu MỞ CÓ KIỂM SOÁT (03/12/2026):** cổng sổ khoá ghi «đang mở bởi CAPA» là KHÂU CẦN HOÀN THIỆN — `buoc_dang_mo`
   không coi là đã khoá (chấm sống thô ở `da_khoa_song`), không đưa vào gói ký, chốt thứ tự khâu từ chối ký cổng sau;
-  cổng chỉ chặn vì CAPA đang giữ khâu mở ⇒ `thong-bao` không báo «vỡ khoá» (CAPA đã ở ④). Hòm việc chỉ trình «duyệt
+  cổng chỉ chặn vì CAPA đang giữ khâu mở ⇒ `nguyen_tac_cong.py thong-bao` không báo «vỡ khoá» (CAPA đã ở ④). Hòm việc chỉ trình «duyệt
   lại công thức biến phái sinh» khi G5 đã khoá (công thức dùng ở G6) — trước đó là ⏳ của ⑫.
 - **Nhịp:** tác vụ lịch `sync/scheduled-tasks/ebm-governor-nghien-cuu-tuan/SKILL.md` (repo gốc; cron `30 18 * * 0`) chạy `python3 tools/governor_nghien_cuu.py luot --ghi`, lưu `state/governor/luot-gan-nhat.json`; lượt cũ hơn 8 ngày ⇒ ⚪ «chưa đo được tuần này», không bao giờ im lặng như xanh.
 
