@@ -50,6 +50,14 @@ def _de_tai(goc: Path) -> Path:
     return out
 
 
+
+@pytest.fixture(autouse=True)
+def _chuan_khoa_dat(monkeypatch):
+    """03/12/2026 (bước 2): `chup` chỉ khoá khi chuẩn khoá DAT. Tệp này kiểm sổ khoá/phiên bản, không kiểm chuẩn khoá
+    (có tệp riêng `test_so_khoa_chuan_khoa_20261203.py`) ⇒ tiêm chuẩn DAT thay bộ chấm thật."""
+    monkeypatch.setattr(K, "chuan_khoa_that", lambda *a, **k: {"ket": "DAT", "do": [], "chua_do": [], "bam": "dat"})
+
+
 @pytest.fixture()
 def repo(tmp_path):
     _de_tai(tmp_path)

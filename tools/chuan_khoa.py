@@ -135,13 +135,16 @@ def _khong_do(ly_do: str) -> TrucKq:
 
 # ───────────────────────────────────────────────────────────────────────────── bốn trục (hàm thuần trên dữ liệu đo)
 def truc_ba_truc(tk: Dict[str, Any], gate: str, capa_mo: Optional[str],
-                 capa_dang_mo_khau: Sequence[str] = ()) -> TrucKq:
+                 capa_dang_mo_khau: Sequence[str] = (), truoc_ky: bool = False) -> TrucKq:
     """Trục 1 từ kết quả `trinh_ky` (+ `_ket_trach` = kết luận trách nhiệm cổng).
 
     Lý do «CAPA <mã> … còn mở» của `capa_mo` (CAPA đang mở phiên bản CHÍNH khâu này) bị bỏ — khoá lại là bước của nó.
     Lý do của CAPA trong `capa_dang_mo_khau` (CAPA đang mở phiên bản một khâu KHÁC — chỉ truyền khi KIỂM TOÁN một khoá
     đã có) thành ghi chú «chờ khâu đó khoá lại»: khoá đã có không hỏng vì khâu trước đang sửa có kiểm soát, nhưng phải
-    chấm lại sau khi khâu đó khoá lại (`can_cham_lai_vi`). Khi KHOÁ MỚI thì không truyền ⇒ vẫn chặn (P-04 thứ tự)."""
+    chấm lại sau khi khâu đó khoá lại (`can_cham_lai_vi`). Khi KHOÁ MỚI thì không truyền ⇒ vẫn chặn (P-04 thứ tự).
+
+    `truoc_ky=True` (kiểm gói ký TRƯỚC khi trình — NTD-00, governor ⑧): phần hệ đã xong, chỉ còn tiêu chí người chờ ký
+    (`DUOC_TRINH`/`AGENT_XONG_CHO_NGUOI`) là trạng thái ĐÚNG của một gói sắp trình ⇒ ghi chú, không phải 🔴."""
     if not isinstance(tk, dict):
         return _khong_do("kết quả trình ký sai dạng")
     tt = tk.get("trang_thai")
@@ -164,7 +167,10 @@ def truc_ba_truc(tk: Dict[str, Any], gate: str, capa_mo: Optional[str],
         return _truc(ghi_chu=ghi)
     if ket == "AGENT_XONG_CHO_NGUOI" or tt == "DUOC_TRINH":
         viec = "; ".join(f"{v.get('id')} [{v.get('vai')}]" for v in tk.get("viec_cua_nguoi") or [])
-        return _truc([f"tiêu chí người của {gate} chưa được xác nhận/ký còn hiệu lực{': ' + viec if viec else ''}"])
+        ly_nguoi = f"tiêu chí người của {gate} chưa được xác nhận/ký còn hiệu lực{': ' + viec if viec else ''}"
+        if truoc_ky:
+            return _truc(ghi_chu=[*ghi, f"trước khi ký: {ly_nguoi} — đúng trạng thái gói sắp trình"])
+        return _truc([ly_nguoi])
     return _khong_do(f"không xác định được kết luận trách nhiệm {gate} ({ket!r}, {tt!r})")
 
 
@@ -332,7 +338,7 @@ class BoDem:
 
 def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = None,
              capa_dang_mo_khau: Sequence[str] = (), meta: Optional[Dict[str, Any]] = None,
-             bo_dem: Optional[BoDem] = None) -> Dict[str, Any]:
+             bo_dem: Optional[BoDem] = None, truoc_ky: bool = False) -> Dict[str, Any]:
     """Chuẩn khoá của MỘT khâu. `capa_mo` = CAPA đang mở phiên bản khâu này (lý do «CAPA … còn mở» của chính nó bỏ);
     `capa_dang_mo_khau` chỉ dùng khi kiểm toán khoá đã có (xem `truc_ba_truc`)."""
     if gate not in Q.CONG:
@@ -341,7 +347,8 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
     bd = bo_dem or BoDem()
     truc: Dict[str, TrucKq] = {}
     try:
-        truc["ba_truc"] = truc_ba_truc(bd.nguon["ba_truc"](study, gate, out_dir), gate, capa_mo, capa_dang_mo_khau)
+        truc["ba_truc"] = truc_ba_truc(bd.nguon["ba_truc"](study, gate, out_dir), gate, capa_mo, capa_dang_mo_khau,
+                                       truoc_ky)
     except Exception as exc:  # noqa: BLE001
         truc["ba_truc"] = _khong_do(f"trình ký {gate}: {type(exc).__name__}: {str(exc)[:160]}")
     tt, mt = bd.lay("ma_tran", study, out_dir)
@@ -356,7 +363,7 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
     chua_do = [f"[{t}] {x}" for t in TRUC for x in truc[t]["chua_do"]]
     ket = CHUA_DAT if do else CHUA_DO if chua_do else DAT
     return {"study": study, "gate": gate, "ket": ket, "capa_mo": capa_mo, "truc": truc, "do": do, "chua_do": chua_do,
-            "bam": Q.bam({"gate": gate, "do": do, "chua_do": chua_do})}
+            "truoc_ky": truoc_ky, "bam": Q.bam({"gate": gate, "do": do, "chua_do": chua_do})}
 
 
 def ma_thoat(ket: str) -> int:
@@ -389,6 +396,7 @@ def kiem_toan_de_tai(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = N
     qd = Q.thu_muc_qms(study, Path(goc))
     so = K.doc_so(qd)
     cong_so = so.get("cong") if isinstance(so.get("cong"), dict) else {}
+    tu_choi = so.get("tu_choi") if isinstance(so.get("tu_choi"), dict) else {}
     loi: List[str] = []
     try:
         song = (trang_thai or _gate_song_dang_khoa)(study, out_dir)
@@ -412,13 +420,16 @@ def kiem_toan_de_tai(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = N
                    "phien_ban": e.get("phien_ban_hien_hanh"), "khoa_luc": e.get("khoa_luc")})
         if capa:
             kq["loai"] = "DANG_MO_CO_KIEM_SOAT"
+        elif g not in cong_so and g in tu_choi:
+            kq["loai"] = "TU_CHOI_KHOA"  # sổ khoá đã từ chối khoá (bước 2, 03/12/2026): chưa phải khoá — việc hệ
         elif g not in cong_so:
             kq["loai"] = "KHOA_SONG_CHUA_VAO_SO"
         else:
             kq["loai"] = {DAT: "KHOA_DAT", CHUA_DAT: "KHOA_KHONG_DAT", CHUA_DO: "KHOA_CON_CHUA_DO"}[kq["ket"]]
         ra.append(kq)
     dem = {k: sum(1 for x in ra if x["loai"] == k) for k in
-           ("KHOA_DAT", "KHOA_KHONG_DAT", "KHOA_CON_CHUA_DO", "DANG_MO_CO_KIEM_SOAT", "KHOA_SONG_CHUA_VAO_SO")}
+           ("KHOA_DAT", "KHOA_KHONG_DAT", "KHOA_CON_CHUA_DO", "DANG_MO_CO_KIEM_SOAT", "KHOA_SONG_CHUA_VAO_SO",
+            "TU_CHOI_KHOA")}
     return {"study": study, "luc": Q.bay_gio(), "khau": ra, "dem": dem, "loi": loi}
 
 
@@ -428,8 +439,9 @@ BIEU_TUONG[CON_VIEC_MO] = "🟡"
 
 def ket_de_tai(kt: Dict[str, Any]) -> str:
     """Kết luận kiểm toán một đề tài: khoá (không mở bởi CAPA) không đạt ⇒ CHUA_DAT; còn ⚪ hoặc lỗi đo ⇒ CHUA_DO; khoá
-    hiện có đều đạt nhưng khâu đang mở có kiểm soát chưa đủ chuẩn để khoá lại ⇒ CON_VIEC_MO; còn lại DAT."""
-    khoa = [x for x in kt["khau"] if x["loai"] != "DANG_MO_CO_KIEM_SOAT"]
+    hiện có đều đạt nhưng khâu đang mở có kiểm soát (hoặc bị sổ khoá từ chối khoá) chưa đủ chuẩn để khoá ⇒ CON_VIEC_MO;
+    còn lại DAT."""
+    khoa = [x for x in kt["khau"] if x["loai"] not in ("DANG_MO_CO_KIEM_SOAT", "TU_CHOI_KHOA")]
     if any(x["ket"] == CHUA_DAT for x in khoa):
         return CHUA_DAT
     if kt["loi"] or any(x["ket"] == CHUA_DO for x in khoa):
@@ -471,7 +483,9 @@ _NHAN_LOAI = {"KHOA_DAT": "🟢 khoá đạt chuẩn",
               "KHOA_KHONG_DAT": "🔴 khoá hiện có KHÔNG đạt chuẩn — mở CAPA, sửa tại nguồn",
               "KHOA_CON_CHUA_DO": "⚪ khoá hiện có còn phần chưa đo — hệ đo tiếp (không bao giờ tính xanh)",
               "DANG_MO_CO_KIEM_SOAT": "🟡 đang mở có kiểm soát — các mục dưới phải xong trước khi khoá lại",
-              "KHOA_SONG_CHUA_VAO_SO": "🟡 chấm sống đang khoá nhưng chưa vào sổ khoá"}
+              "KHOA_SONG_CHUA_VAO_SO": "🟡 chấm sống đang khoá nhưng chưa vào sổ khoá",
+              "TU_CHOI_KHOA": "🟡 sổ khoá TỪ CHỐI khoá vì chuẩn chưa đạt — hệ làm cho đạt mọi chuẩn rồi "
+                              "`so_khoa.py chup`"}
 
 
 def in_kiem_toan(kt: Dict[str, Any]) -> str:
@@ -497,6 +511,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--study", required=True)
     p.add_argument("--cong", required=True)
     p.add_argument("--capa-mo")
+    p.add_argument("--truoc-ky", action="store_true",
+                   help="kiểm gói ký TRƯỚC khi trình: tiêu chí người chờ ký là ghi chú, không phải 🔴 (NTD-00)")
     p.add_argument("--goc", type=Path, default=BASE)
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("kiem-toan")
@@ -518,7 +534,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if not Q.ma_de_tai_hop_le(a.study) or a.cong not in Q.CONG:
             print("tham số sai: --study/--cong", file=sys.stderr)
             return 3
-        kq = danh_gia(a.study, a.cong, Path(a.goc) / "exports" / a.study, capa_mo=a.capa_mo)
+        kq = danh_gia(a.study, a.cong, Path(a.goc) / "exports" / a.study, capa_mo=a.capa_mo, truoc_ky=a.truoc_ky)
         print(json.dumps(kq, ensure_ascii=False, indent=1) if a.json else in_danh_gia(kq))
         return ma_thoat(kq["ket"])
     studies = list(a.study)

@@ -67,6 +67,9 @@ def _bang(bdm=None, capa="", mt=None):
         ("quan_tri_du_lieu.py", None): (0, _j({"ket_luan": "DAT", "muc": []}), ""),
         ("phan_tich_tac_dong.py", None): (0, _j({"muc_do": "THAP", "anh_huong": [], "trinh_tu": []}), ""),
         ("tam_nguyen_tac_de_cuong.py", None): mt if mt is not None else _mt({}),
+        # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑬ kiểm toán chuẩn khoá (mặc định «sạch»)
+        ("chuan_khoa.py", "kiem"): (0, _j({"ket": "DAT", "do": [], "chua_do": [], "bam": "c" * 64}), ""),
+        ("chuan_khoa.py", "kiem-toan"): (0, _j({"khau": [], "dem": {}, "loi": [], "ket_luan": "DAT"}), ""),
     }
 
 

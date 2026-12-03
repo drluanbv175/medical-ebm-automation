@@ -86,6 +86,10 @@ LENH_DUOC_GOI: frozenset = frozenset({
     ("quan_tri_du_lieu.py", None),
     ("phan_tich_tac_dong.py", None),
     ("tam_nguyen_tac_de_cuong.py", None),
+    # 03/12/2026 — bước 2 bác sĩ duyệt (chỉ khoá khi mọi chuẩn của khâu đã đo và đều đạt): ⑧ chuẩn khoá của gói ký
+    # trước khi trình (NTD-00) · ⑬ kiểm toán chuẩn khoá mọi khoá hiện có. Cả hai CHỈ ĐỌC (kiem-toan không --ghi).
+    ("chuan_khoa.py", "kiem"),
+    ("chuan_khoa.py", "kiem-toan"),
 })
 # Miền quản trị dữ liệu (quan_tri_du_lieu.py) và nhóm khi CHƯA ĐẠT: D4 toàn vẹn sau khoá / D5 phả hệ G5→G6 hỏng là dữ
 # liệu ĐÃ KHOÁ bị lệch ⇒ vỡ khoá; D1 khai báo / D2 quy trình / D6 sàng PII ⇒ hệ sửa tại nguồn. D3 (chất lượng cổng G5)
@@ -685,13 +689,68 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
             ly = [f"[{t}] {v}" for t, ds in theo.items() for v in ds]
             kq["viec_he"].append(_viec("nguyen_tac_cong", f"gói ký {gate} CHƯA đủ ba trục — hoàn thiện trước khi "
                                        "trình: " + "; ".join(ly)[:300], lenh))
+        _do_chuan_goi_ky(kq, st, g, chay, vet)
     _do_diem(kq, st, chay, da_bao)
     _do_du_lieu(kq, st, chay)
     _do_tac_dong(kq, st, chay)
     _do_ma_tran(kq, st, chay)
+    _do_kiem_toan_khoa(kq, st, chay, vet)
     kq["ket_luan"] = ket_luan(kq)
     kq["ly_do_ket_luan"] = giai_thich(kq)
     return kq
+
+
+def _do_chuan_goi_ky(kq: Dict[str, Any], st: str, g: Dict[str, Any], chay: ChayLenh, vet: Any) -> None:
+    """⑧b CHUẨN KHOÁ của gói ký TRƯỚC khi trình (03/12/2026 — bước 2; NTD-00 «hệ quyết trước và hoàn thiện cả bốn trụ
+    trước khi trình»): chữ ký chỉ chuyển trạng thái thành khoá khi chuẩn khoá DAT, nên trình một gói còn 🔴/⚪ là bắt
+    người ký một khâu sẽ bị từ chối khoá. Chưa DAT ⇒ việc hệ; gói không đi hòm việc (`chuan_khoa.ket` ≠ DAT)."""
+    gate = str(g.get("gate") or "")
+    lenh = f"python3 tools/chuan_khoa.py kiem --study {st} --cong {gate} --truoc-ky"
+    rc, out, err = _goi(chay, ["chuan_khoa.py", "kiem", "--study", st, "--cong", gate, "--truoc-ky", "--json"], 300,
+                        vet)
+    ck = _json_cuoi(out) if rc in (0, 1, 2) else None
+    ma_dung = {"DAT": 0, "CHUA_DAT": 1, "CHUA_DO": 2}.get(ck.get("ket")) if isinstance(ck, dict) else None
+    if ma_dung is None or ma_dung != rc:
+        g["chuan_khoa"] = {"ket": "KHONG_DO"}
+        kq["khong_do"].append(_viec("chuan_khoa", f"không kiểm được chuẩn khoá gói ký {gate} (mã {rc}) "
+                                    f"{err.strip()[:120]}", lenh))
+        return
+    g["chuan_khoa"] = {"ket": ck["ket"], "bam": ck.get("bam"), "do": len(ck.get("do") or []),
+                       "chua_do": len(ck.get("chua_do") or [])}
+    if ck["ket"] != "DAT":
+        ly = [f"🔴 {v}" for v in ck.get("do") or []] + [f"⚪ {v}" for v in ck.get("chua_do") or []]
+        kq["viec_he"].append(_viec("chuan_khoa", f"gói ký {gate} CHƯA đạt chuẩn khoá ({ck['ket']}) — hoàn thiện trước "
+                                   "khi trình: " + "; ".join(ly)[:300], lenh))
+
+
+# ⑬ KIỂM TOÁN CHUẨN KHOÁ mọi khoá hiện có (03/12/2026 — bước 1+2 bác sĩ duyệt): nhãn của `chuan_khoa.py kiem-toan` →
+# nhóm governor. Khoá hiện có KHÔNG đạt ⇒ vỡ khoá (mở lại là quyền bác sĩ — P-13: chỉ thay bằng phiên bản mới qua CAPA);
+# còn ⚪ / chưa vào sổ ⇒ việc hệ; đang mở có kiểm soát / bị từ chối khoá đã có dòng ở ③ (sổ khoá) và ④ (CAPA).
+_KIEM_TOAN_NHOM = {"KHOA_KHONG_DAT": "vo_khoa", "KHOA_CON_CHUA_DO": "viec_he", "KHOA_SONG_CHUA_VAO_SO": "viec_he"}
+
+
+def _do_kiem_toan_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) -> None:
+    lenh = f"python3 tools/chuan_khoa.py kiem-toan --study {st}"
+    rc, out, err = _goi(chay, ["chuan_khoa.py", "kiem-toan", "--study", st, "--json"], 600, vet)
+    kt = _json_cuoi(out) if rc in (0, 1, 2) else None
+    if not isinstance(kt, dict) or not isinstance(kt.get("khau"), list):
+        kq["khong_do"].append(_viec("chuan_khoa", f"không kiểm toán được chuẩn khoá (mã {rc}) {err.strip()[:120]}",
+                                    lenh))
+        return
+    kq["kiem_toan_khoa"] = {"ket_luan": kt.get("ket_luan"), "dem": kt.get("dem")}
+    for x in kt.get("loi") or []:
+        kq["khong_do"].append(_viec("chuan_khoa", f"kiểm toán khoá: {str(x)[:200]}", lenh))
+    for x in kt["khau"]:
+        nhom = _KIEM_TOAN_NHOM.get(str(x.get("loai")))
+        if not nhom:
+            continue
+        ly = [f"🔴 {v}" for v in x.get("do") or []] + [f"⚪ {v}" for v in x.get("chua_do") or []]
+        nhan = {"vo_khoa": "khoá hiện có KHÔNG đạt chuẩn khoá — mở CAPA, thay bằng phiên bản mới (P-13)",
+                "viec_he": ("khoá hiện có còn phần chưa đo — hệ đo cho được" if x.get("loai") == "KHOA_CON_CHUA_DO"
+                            else "chấm sống đang khoá nhưng chưa vào sổ khoá — `so_khoa.py chup --ghi` (chuẩn khoá "
+                            "quyết định)")}[nhom]
+        kq[nhom].append(_viec("chuan_khoa", f"{x.get('gate')}: {nhan}" + (": " + "; ".join(ly) if ly else "")[:300],
+                              lenh))
 
 
 def _do_diem(kq: Dict[str, Any], st: str, chay: ChayLenh, da_bao: set) -> None:

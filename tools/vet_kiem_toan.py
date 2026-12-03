@@ -50,6 +50,10 @@ LOAI = (
     # 03/12/2026 — P-13: «Một cổng đã khóa không bao giờ bị chỉnh sửa trực tiếp; nó chỉ được thay thế bằng một phiên bản
     # mới thông qua quy trình thay đổi có kiểm soát.» — so_khoa.py ghi khi lưu bản bất biến của một phiên bản đã khoá.
     "LUU_TRU_PHIEN_BAN",
+    # 03/12/2026 — bước 2 bác sĩ duyệt («làm theo thứ tự 1 → 2 → 3 → 4 các bước chưa»): so_khoa.py chup TỪ CHỐI
+    # ghi khoá khi chuẩn khoá của khâu (tools/chuan_khoa.py — ba trục cổng · ma trận 8 nguyên tắc · nhất quán ·
+    # trích dẫn) chưa DAT.
+    "TU_CHOI_KHOA",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000

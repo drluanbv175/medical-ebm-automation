@@ -205,6 +205,9 @@ def test_governor_dong_tong_so_khoa_khong_phai_viec_he():
         ("phan_tich_tac_dong.py", None): (0, json.dumps({"muc_do": "THAP", "anh_huong": [], "trinh_tu": []}), ""),
         ("tam_nguyen_tac_de_cuong.py", None): (0, json.dumps({"tong": {"xanh": 1, "do": 0, "chua_do": 0},
                                                               "o": {}}), ""),
+        # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑬ kiểm toán chuẩn khoá (mặc định «sạch»)
+        ("chuan_khoa.py", "kiem"): (0, json.dumps({"ket": "DAT", "do": [], "chua_do": [], "bam": "c" * 64}), ""),
+        ("chuan_khoa.py", "kiem-toan"): (0, json.dumps({"khau": [], "dem": {}, "loi": [], "ket_luan": "DAT"}), ""),
     }
 
     def chay(lenh, _giay):

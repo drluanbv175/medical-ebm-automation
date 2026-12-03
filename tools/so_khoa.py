@@ -398,10 +398,31 @@ def kiem(qms_dir: Path, out_dir: Path, meta: Optional[Dict[str, Any]] = None) ->
             vang.append(f"{gate}: khâu trước ({e['can_cham_lai_vi']}) đã sửa có kiểm soát — cần chấm sống lại {gate}")
         else:
             xanh.append(gate)
+    for gate, tc in sorted((so.get("tu_choi") or {}).items(), key=lambda kv: Q.CONG.index(kv[0])
+                           if kv[0] in Q.CONG else 99):
+        if isinstance(tc, dict):
+            vang.append(f"{gate}: chuẩn khoá TỪ CHỐI khoá lúc {tc.get('luc')} ({tc.get('ket')}) — khâu CHƯA khoá; hệ "
+                        f"làm cho đạt mọi chuẩn rồi chạy lại `so_khoa.py chup --ghi`: "
+                        + "; ".join(str(x)[:120] for x in (tc.get("ly_do") or [])[:3]))
     return {"do": do, "vang": vang, "xanh": xanh, "chua_chup": False}
 
 
 TrangThaiKhoa = Callable[[str, Path], Dict[str, bool]]
+ChuanKhoa = Callable[..., Dict[str, Any]]
+
+
+def chuan_khoa_that(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = None,
+                    meta: Optional[Dict[str, Any]] = None, dem: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Chuẩn khoá 4 trục của MỘT khâu (`tools/chuan_khoa.py`). `dem` giữ bộ đệm đo chung trong một lượt `chup`."""
+    import chuan_khoa as CK  # noqa: PLC0415
+
+    bd = (dem if dem is not None else {}).setdefault("bo_dem", CK.BoDem())
+    return CK.danh_gia(study, gate, out_dir, capa_mo=capa_mo, meta=meta, bo_dem=bd)
+
+
+def _tom_chuan(kq: Dict[str, Any], toi_da: int = 4) -> str:
+    ds = list(kq.get("do") or []) + list(kq.get("chua_do") or [])
+    return "; ".join(str(x)[:140] for x in ds[:toi_da]) + (f" (+{len(ds) - toi_da})" if len(ds) > toi_da else "")
 
 
 def trang_thai_khoa_that(study: str, out_dir: Path) -> Dict[str, bool]:
@@ -414,8 +435,15 @@ def trang_thai_khoa_that(study: str, out_dir: Path) -> Dict[str, bool]:
 
 
 def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, ghi: bool = False,
-         trang_thai: TrangThaiKhoa = trang_thai_khoa_that, meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Đồng bộ sổ với trạng thái khoá SỐNG. `ghi=False` ⇒ chỉ báo kế hoạch."""
+         trang_thai: TrangThaiKhoa = trang_thai_khoa_that, meta: Optional[Dict[str, Any]] = None,
+         chuan: Optional[ChuanKhoa] = None) -> Dict[str, Any]:
+    """Đồng bộ sổ với trạng thái khoá SỐNG. `ghi=False` ⇒ chỉ báo kế hoạch.
+
+    CHUẨN KHOÁ (03/12/2026 — bước 2 bác sĩ duyệt): MỌI lần ghi khoá — khoá mới v1, khoá lại không đổi nội dung, phiên
+    bản mới v(N+1), xác nhận lại khâu «cần chấm lại» — chỉ khi `chuan` (mặc định `chuan_khoa_that`) trả DAT. Còn 🔴 hay
+    ⚪ ⇒ KHÔNG khoá, ghi `so["tu_choi"][GN]` + sự kiện TU_CHOI_KHOA (một lần cho mỗi cặp dấu nội dung × dấu chuẩn).
+    Trước đây lần khoá chỉ CHÉP trạng thái «chấm sống đang khoá» ⇒ khâu khoá khi ô ⚪ còn đó (BTM G1 02/12, TN-QC-10),
+    rồi mỗi lỗi lộ ra là một lần mở khoá (4 CAPA, 8 lần mở khoá 02–03/12)."""
     khoa = trang_thai(study, out_dir)
     so = copy.deepcopy(doc_so(qms_dir))
     so.setdefault("schema", SCHEMA)
@@ -423,15 +451,62 @@ def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, 
     cong = so.setdefault("cong", {})
     viec: List[Tuple[str, str, str, Dict[str, Any]]] = []  # (loại, cổng, lý do, chi tiết)
     luu: List[Tuple[str, Dict[str, Any], Any]] = []  # (cổng, bản ghi phiên bản cần bản lưu, cách lưu)
+    cham = chuan if chuan is not None else chuan_khoa_that
+    dem: Dict[str, Any] = {}
+    tu_choi: List[Tuple[str, str]] = []  # (cổng, tóm tắt) — kể cả lần từ chối đã ghi trước (không ghi lặp)
+
+    def _dat(gate: str, bam_nay: str, capa: Optional[str]) -> bool:
+        """Chấm chuẩn khoá; không DAT ⇒ ghi từ chối (một lần cho mỗi cặp dấu), trả False. Phép đo hỏng ⇒ không khoá.
+
+        Thứ tự khâu (NGUYÊN TẮC TỔNG — «chỉ được chuyển sang bước tiếp theo khi bước hiện tại đã đạt chuẩn»): khâu
+        trước còn MỞ CÓ KIỂM SOÁT hoặc vừa bị chuẩn khoá TỪ CHỐI trong lượt này ⇒ khâu sau không khoá (kể cả khi cùng
+        một CAPA — lý do «CAPA … còn mở» của chính CAPA bị bỏ ở trục ba_truc nên trục đó không thấy)."""
+        truoc = [g for g in Q.CONG[: Q.CONG.index(gate)]
+                 if (cong.get(g) or {}).get("mo_boi_capa") or any(t == g for t, _ in tu_choi)]
+        try:
+            if truoc:
+                ly_tt = (f"[thu_tu] khâu trước {', '.join(truoc)} chưa khoá lại (đang mở có kiểm soát hoặc chuẩn khoá "
+                         "từ chối) — khoá theo thứ tự G0→G10")
+                kq = {"ket": "CHUA_DAT", "do": [ly_tt], "chua_do": [], "bam": Q.bam({"gate": gate, "do": [ly_tt]})}
+            else:
+                kq = cham(study, gate, out_dir, capa_mo=capa, meta=meta, dem=dem)
+            ket = kq.get("ket")
+        except Exception as exc:  # noqa: BLE001 — không đo được chuẩn khoá ≠ đạt
+            kq = {"ket": "CHUA_DO", "do": [], "chua_do": [f"không đo được chuẩn khoá: {type(exc).__name__}: "
+                                                            f"{str(exc)[:160]}"], "bam": None}
+            ket = "CHUA_DO"
+        if ket == "DAT":
+            (so.get("tu_choi") or {}).pop(gate, None)
+            return True
+        tom = _tom_chuan(kq)
+        if not any(g == gate for g, _ in tu_choi):
+            tu_choi.append((gate, f"{ket}: {tom}"))
+        cu = (so.get("tu_choi") or {}).get(gate) or {}
+        if cu.get("bam_chuan") == kq.get("bam") and cu.get("bam_noi_dung") == bam_nay:
+            return False
+        so.setdefault("tu_choi", {})[gate] = {"luc": Q.bay_gio(), "ket": ket, "bam_chuan": kq.get("bam"),
+                                              "bam_noi_dung": bam_nay, "capa": capa,
+                                              "ly_do": [str(x)[:300] for x in (list(kq.get("do") or [])
+                                                                               + list(kq.get("chua_do") or []))[:12]]}
+        viec.append(("TU_CHOI_KHOA", gate, f"{gate}: TỪ CHỐI khoá — chuẩn khoá {ket} (chỉ khoá khi mọi chuẩn của khâu "
+                     f"đã đo và đều đạt): {tom}"[:1800],
+                     {"ket": ket, "bam_chuan": kq.get("bam"), "bam_noi_dung": bam_nay, "capa": capa}))
+        return False
+
     for i, gate in enumerate(Q.CONG):
         e = cong.get(gate)
         if e and e.get("can_cham_lai_vi") and khoa.get(gate):
-            e.pop("can_cham_lai_vi", None)
-            viec.append(("KHOA", gate, f"{gate}: chấm sống lại đã khoá sau khi khâu trước sửa có kiểm soát", {}))
+            if _dat(gate, noi_dung_khoa(out_dir, gate, meta)[0], e.get("mo_boi_capa")):
+                e.pop("can_cham_lai_vi", None)
+                viec.append(("KHOA", gate, f"{gate}: chấm sống lại đã khoá sau khi khâu trước sửa có kiểm soát", {}))
         if not khoa.get(gate):
+            # khâu không còn ở trạng thái khoá sống ⇒ lần từ chối cũ hết đối tượng (ghi cùng lần ghi sổ kế tiếp)
+            (so.get("tu_choi") or {}).pop(gate, None)
             continue
         bam_nay, tep = noi_dung_khoa(out_dir, gate, meta)
         if not e:
+            if not _dat(gate, bam_nay, None):
+                continue
             rec = {"so": 1, "bam": bam_nay, "khoa_luc": Q.bay_gio(), "capa": None, "thay_the": None,
                    "trang_thai": HIEN_HANH, "bi_thay_the_boi": None, "bi_thay_the_luc": None, "luu_tru": None}
             cong[gate] = {"bam": bam_nay, "tep": tep, "khoa_luc": rec["khoa_luc"], "mo_boi_capa": None,
@@ -452,12 +527,16 @@ def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, 
         if bam_nay == e.get("bam"):
             if e.get("mo_boi_capa"):
                 ma = e["mo_boi_capa"]
+                if not _dat(gate, bam_nay, ma):
+                    continue
                 e.update({"mo_boi_capa": None, "khoa_luc": Q.bay_gio(), "ban_nhap": None})
                 viec.append(("KHOA", gate, f"{gate}: khoá lại không đổi nội dung — đóng bản nháp của {ma}, phiên bản "
                              f"v{e.get('phien_ban_hien_hanh') or 1} giữ nguyên", {"capa": ma}))
             continue
         if e.get("mo_boi_capa"):
             ma = e["mo_boi_capa"]
+            if not _dat(gate, bam_nay, ma):
+                continue
             bam_cu = e.get("bam")
             cu = _phien_ban_hien_hanh(e)
             n_cu = int(e.get("phien_ban_hien_hanh") or 1)
@@ -497,7 +576,7 @@ def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, 
             _luu_so(qms_dir, so, loai, gate, tac_nhan, ly_do, ct)
         if not viec and not tep_so(qms_dir).is_file():
             pass  # chưa khâu nào khoá — không tạo sổ rỗng
-    return {"viec": [(lo, g, ly) for lo, g, ly, _ in viec], "khoa_song": khoa, "da_ghi": ghi}
+    return {"viec": [(lo, g, ly) for lo, g, ly, _ in viec], "khoa_song": khoa, "da_ghi": ghi, "tu_choi": tu_choi}
 
 
 def chan_ghi_cong_khoa(out_dir: Path, gate: str) -> Optional[str]:
@@ -965,12 +1044,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             dang = [g for g, k in kq["khoa_song"].items() if k]
             print(f"Chấm sống: đang khoá {', '.join(dang) or '—'}")
             for lo, g, ly in kq["viec"]:
-                print(f"  {'🔴' if lo == 'KHOA_BI_PHA' else '•'} {ly}")
-            if not kq["viec"]:
+                print(f"  {'🔴' if lo == 'KHOA_BI_PHA' else '⛔' if lo == 'TU_CHOI_KHOA' else '•'} {ly}")
+            da_in = {g for lo, g, _ in kq["viec"] if lo == "TU_CHOI_KHOA"}
+            for g, tom in kq.get("tu_choi") or []:
+                if g not in da_in:
+                    print(f"  ⛔ {g}: vẫn TỪ CHỐI khoá (đã ghi trước, không đổi) — chuẩn khoá {tom}")
+            if not kq["viec"] and not kq.get("tu_choi"):
                 print("  (sổ đã khớp — không có gì ghi)")
-            elif not a.ghi:
+            elif kq["viec"] and not a.ghi:
                 print("  (chạy thử — thêm --ghi để ghi sổ + vết kiểm toán)")
-            return 1 if any(lo == "KHOA_BI_PHA" for lo, _, _ in kq["viec"]) else 0
+            if any(lo == "KHOA_BI_PHA" for lo, _, _ in kq["viec"]):
+                return 1
+            return MA_THOAT_CONG_KHOA if kq.get("tu_choi") else 0
         if a.viec == "luu-tru":
             kq = luu_tru(qd, out, {"vai": a.vai, "ma": a.ma}, ghi=a.ghi)
             for x in kq["viec"]:
