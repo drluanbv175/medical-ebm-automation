@@ -21,6 +21,15 @@ import so_khoa as K  # noqa: E402
 import so_rui_ro as R  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _tac_dong_dat(monkeypatch):
+    """03/12/2026 (bước 3): CAPA đề tài phải kèm danh sách khâu bị ảnh hưởng do máy tính (`capa.py tac-dong`). Tệp này
+    không kiểm luật đó (có tệp riêng `test_capa_tac_dong_khau_20261203.py`) ⇒ coi danh sách là đạt."""
+    monkeypatch.setattr(C, "loi_tac_dong", lambda capa: [])
+    monkeypatch.setattr(C, "kiem_tac_dong_moi", lambda *a, **k: [])
+
+
 ST = "de-tai-thu"
 TN = {"vai": "agent", "ma": "dieu-phoi-g4"}
 

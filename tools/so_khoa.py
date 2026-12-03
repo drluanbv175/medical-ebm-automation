@@ -895,7 +895,8 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
 
 
 def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: str,
-       out_dir: Optional[Path] = None) -> Dict[str, Any]:
+       out_dir: Optional[Path] = None, *, tinh_tac_dong: Optional[Callable[..., Dict[str, Any]]] = None
+       ) -> Dict[str, Any]:
     """MỞ PHIÊN BẢN MỚI v(N+1) của cổng đã khoá theo CAPA — phiên bản vN KHÔNG bị sửa: nó đã (hoặc được) lưu bất biến
     trước khi bản nháp mở. `out_dir` mặc định = thư mục cha của `qms_dir`."""
     import capa as C  # noqa: PLC0415
@@ -921,6 +922,13 @@ def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: 
     if gate not in pham:
         raise ValueError(f"{ma_capa} không nêu {gate} trong anh_huong.khau_phai_mo_lai/pham_vi.cong — cập nhật CAPA "
                          "(đánh giá ảnh hưởng) trước khi mở")
+    # Bước 3 bác sĩ duyệt 03/12/2026: quyết định chạm khâu đã khoá ⇒ gói phải kèm ĐỦ danh sách khâu bị ảnh hưởng do máy
+    # tính (phan_tich_tac_dong.py), còn mới, phủ mọi khâu đã khoá bị kéo theo — thiếu ⇒ CHẶN mở khoá. Đóng luôn lỗ cũ:
+    # CAPA vừa MỞ (chưa phân tích) từng mở khoá được từng khâu một.
+    loi_td = C.loi_tac_dong(capa) or C.kiem_tac_dong_moi(capa, qms_dir, tinh_tac_dong)
+    if loi_td:
+        raise ValueError(f"{ma_capa} chưa kèm đủ danh sách khâu bị ảnh hưởng — không mở khoá {gate}: "
+                         + "; ".join(loi_td))
     if not e.get("phien_ban"):
         # phiên bản đang khoá phải có bản lưu bất biến TRƯỚC khi mở bản nháp phiên bản mới
         if out_dir is None:

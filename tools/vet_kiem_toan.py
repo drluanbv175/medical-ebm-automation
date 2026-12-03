@@ -43,7 +43,7 @@ TEN_TEP = "VET_KIEM_TOAN.jsonl"
 GENESIS = "GENESIS"
 LOAI = (
     "CAPA_MO", "CAPA_CAP_NHAT", "CAPA_CHUYEN_TRANG_THAI", "CAPA_DANH_GIA_HIEU_LUC", "CAPA_XAC_NHAN_PI", "CAPA_DONG",
-    "CAPA_HUY", "KHOA", "MO_KHOA", "KHOA_BI_PHA", "RUI_RO_DANH_GIA", "GHI_CHU",
+    "CAPA_HUY", "CAPA_TAC_DONG", "KHOA", "MO_KHOA", "KHOA_BI_PHA", "RUI_RO_DANH_GIA", "GHI_CHU",
     # 30/11/2026 — bác sĩ: «Khi cổng chặn hãy thông báo, việc mở cổng, cho qua cổng là quyền quyết định của tôi».
     # Chỉ ghi NGUYÊN VĂN lời bác sĩ nói trong chat (tools/nguyen_tac_cong.py cho-qua); agent không tự tạo sự kiện này.
     "QUYET_DINH_BAC_SI",
