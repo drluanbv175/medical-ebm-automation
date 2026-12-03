@@ -1331,11 +1331,11 @@
    "loai": "cau"
   },
   "cau:dat-van-de:5": {
-   "bam": "d272f2bc7c9ef3ad",
+   "bam": "afe2bbb5529d45dd",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại trọn đơn vị K21 02/12/2026 sau khi sửa theo phát hiện 1 (đọc K21 01–02/12/2026); nội dung mới khớp nguồn đối chiếu (đề cương các mục liên quan, SAP §2–§3, Phụ lục A/E) — đạt",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T04:32:42",
+   "can_cu": "Thay TLTK 03/12: bỏ nguồn Thach 2023 (không có toàn văn). [19] Dang 2026: người có BHYT hài lòng cao hơn; [21] Duc Thanh 2022: người có BHYT hài lòng gấp 3,5 lần; [26] Hwang 2020: người không có BHYT hài lòng cao hơn ⇒ «chiều liên quan chưa nhất quán» đúng cả ba nguồn, khớp mục 1.3; giả định vẫn ghi chưa kiểm định trực tiếp.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:dat-van-de:6": {
@@ -1347,11 +1347,11 @@
    "loai": "cau"
   },
   "cau:dat-van-de:7": {
-   "bam": "7d27d8e96f1b81cc",
+   "bam": "f396788854fb7e21",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay nguồn Thach 2023: [21] Duc Thanh 2022 Bảng 2 — «Prices for medical services are posted in an easy-to-see position» 4,08 là điểm trung bình thấp nhất trong mọi câu; [19] Dang 2026 — «Price satisfaction» điểm trung bình cao nhất 4,05; khảo sát 10/2024–9/2025. [26] [54] [41] giữ nội dung, chỉ đổi số.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:dat-van-de:8": {
@@ -1363,11 +1363,11 @@
    "loai": "cau"
   },
   "cau:dat-van-de:9": {
-   "bam": "2e98dd3b2b55a102",
+   "bam": "f3f34ad2018cacf6",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay nguồn Thach 2023: [19] Dang 2026 phần Bàn luận — «lower scores in some private settings may stem from higher patient expectations relative to service costs»; câu ghi rõ là giả thuyết tác giả nêu khi bàn luận, chưa kiểm định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:dat-van-de:10": {
@@ -1379,11 +1379,11 @@
    "loai": "cau"
   },
   "cau:dat-van-de:11": {
-   "bam": "82c26adc5db5daa4",
+   "bam": "42400283fae628bd",
    "ket_qua": "dat",
-   "can_cu": "Đọc lại trọn đơn vị K21 02/12/2026 sau khi sửa theo phát hiện 2 (đọc K21 01–02/12/2026); nội dung mới khớp nguồn đối chiếu (đề cương các mục liên quan, SAP §2–§3, Phụ lục A/E) — đạt",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-02T04:32:42",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:dat-van-de:11; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:dat-van-de:12": {
@@ -1475,11 +1475,11 @@
    "loai": "cau"
   },
   "cau:1.1:3": {
-   "bam": "ba1a789945385f6c",
+   "bam": "89728ecbc427d111",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.1:3; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.1:4": {
@@ -1523,19 +1523,19 @@
    "loai": "cau"
   },
   "cau:1.2.1:3": {
-   "bam": "0cb53ff56cd6ec64",
+   "bam": "04501f1adacd20c8",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.1:3; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.2.1:4": {
-   "bam": "c49145a6d60717e7",
+   "bam": "71259bcc6c1e363d",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.1:4; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.2.1:5": {
@@ -1587,11 +1587,11 @@
    "loai": "cau"
   },
   "cau:1.2.2:2": {
-   "bam": "90ab185a51956b37",
+   "bam": "adb98a2597e965f9",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.2:2; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.2.2:3": {
@@ -1611,11 +1611,11 @@
    "loai": "cau"
   },
   "cau:1.2.2:5": {
-   "bam": "1a069d14426862a3",
+   "bam": "3ed9f6df787871b8",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.2:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.2.2:6": {
@@ -1643,11 +1643,11 @@
    "loai": "tieu_de"
   },
   "cau:1.3:1": {
-   "bam": "b9071e9f8ad007dd",
+   "bam": "389fef89935efefb",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:1; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:2": {
@@ -1659,27 +1659,27 @@
    "loai": "cau"
   },
   "cau:1.3:3": {
-   "bam": "cc26e24e71c7178d",
+   "bam": "f79c456405d041e0",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:3; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:4": {
-   "bam": "ac798ce51ebcaa4f",
+   "bam": "b254c99571620753",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:4; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:5": {
-   "bam": "8ba1ee653571c0d6",
+   "bam": "075ed6644646c62d",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:6": {
@@ -1691,19 +1691,19 @@
    "loai": "cau"
   },
   "cau:1.3:7": {
-   "bam": "16b7eba771e348bb",
+   "bam": "9b20b73474103692",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:8": {
-   "bam": "63817c2e3f1ebeed",
+   "bam": "22e000df129eb4be",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:9": {
@@ -1715,19 +1715,19 @@
    "loai": "cau"
   },
   "cau:1.3:10": {
-   "bam": "bb89c1e0081be2a5",
+   "bam": "983c204ff0ac7f15",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:10; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:11": {
-   "bam": "209e7c9964a91a2d",
+   "bam": "25176b8ed1ef101e",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:11; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:12": {
@@ -1747,11 +1747,11 @@
    "loai": "cau"
   },
   "cau:1.3:14": {
-   "bam": "24a9cbf123ddc8e5",
+   "bam": "8aeadb4b17a4af31",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Bỏ nguồn Thach 2023 khỏi (2) nơi cư trú và khoảng cách: còn [10] Bùi Thị Thanh Vân, [19] Dang 2026 (nông thôn, khoảng cách), [20] Dibba 2025 (khoảng cách xa aOR 0,40) — đủ đỡ mệnh đề; các nhóm số khác chỉ đổi số theo bảng ánh xạ.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.3:15": {
@@ -1803,51 +1803,51 @@
    "loai": "cau"
   },
   "cau:1.4:4": {
-   "bam": "7bec0ba305a32a50",
+   "bam": "7d45eadfda30fa13",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.4:5": {
-   "bam": "7d45eadfda30fa13",
+   "bam": "ea17f9067e15e5c5",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.4:6": {
-   "bam": "ea17f9067e15e5c5",
+   "bam": "6622cc5b7ed1c6ca",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.4:7": {
-   "bam": "6622cc5b7ed1c6ca",
+   "bam": "e7c2d981778992cb",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.4:8": {
-   "bam": "3d3aee3f29127f73",
+   "bam": "c7c8fbc46d895a71",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:9; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.4:9": {
-   "bam": "c7c8fbc46d895a71",
+   "bam": "849243de35e4d6e6",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:10; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.4:10": {
@@ -1995,11 +1995,11 @@
    "loai": "cau"
   },
   "cau:1.5:5": {
-   "bam": "62b0be68404f42f1",
+   "bam": "3cd5b1391919fa2a",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.5:6": {
@@ -2011,19 +2011,19 @@
    "loai": "cau"
   },
   "cau:1.5:7": {
-   "bam": "9165239b5072c0cd",
+   "bam": "2fbdb5b3fa07e259",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:1.5:8": {
-   "bam": "ed309baa159c4a4c",
+   "bam": "009f5d878d1da52e",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 141–300 (viết tắt, danh mục bảng/hình, Đặt vấn đề, Mục tiêu, Chương 1): chính tả/ngữ pháp; số quyết định/ngày (3869/QĐ-BYT 28/8/2019; 56/QĐ-BYT 08/01/2024) đúng; danh mục 27 bảng/hình khớp đủ chú thích thật (đối chiếu bằng máy); Hình 1.1 xem ảnh — đúng khung lý thuyết sáu lĩnh vực; số liệu trích dẫn khớp ngữ cảnh (nội dung nguồn do A12 kiểm)",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:23:13",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "tieu_de:1.6:1": {
@@ -2355,11 +2355,11 @@
    "loai": "cau"
   },
   "cau:2.3:2": {
-   "bam": "41d297e89cdc69da",
+   "bam": "5e3f8fac6ce8f3e5",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.3:2; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.3:3": {
@@ -2371,11 +2371,11 @@
    "loai": "cau"
   },
   "cau:2.3:4": {
-   "bam": "30750b6ce218e2ed",
+   "bam": "9bb8472716a61f43",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.3:4; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.3:5": {
@@ -2475,11 +2475,11 @@
    "loai": "cau"
   },
   "cau:2.4.2:5": {
-   "bam": "d913bf126a1161c8",
+   "bam": "73f3eb674f564c4b",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.4.2:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "tieu_de:2.5:1": {
@@ -2499,11 +2499,11 @@
    "loai": "tieu_de"
   },
   "cau:2.5.1:1": {
-   "bam": "7be17100f6c4abf2",
+   "bam": "3b967a628d82478e",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:1; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cong_thuc:2.5.1:1": {
@@ -2547,11 +2547,11 @@
    "loai": "cau"
   },
   "cau:2.5.1:6": {
-   "bam": "6daf96e75ec2ad16",
+   "bam": "e6c8bf68b0f21627",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cong_thuc:2.5.1:2": {
@@ -2563,11 +2563,11 @@
    "loai": "cong_thuc"
   },
   "cau:2.5.1:7": {
-   "bam": "577fff6300e6e2ce",
+   "bam": "b4c8e8dd9f1723e5",
    "ket_qua": "dat",
-   "can_cu": "TN-KQ-10 C079: tách ICC = 0,02 (lựa chọn của đề tài) khỏi mệnh đề mang [13]; [13] chỉ còn đỡ phân bố ICC trung vị 0,010, IQR 0–0,032 — đúng abstract Results.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
-   "thoi_diem": "2026-12-02T23:42:33",
+   "can_cu": "Thay Campbell 2005 (không có toàn văn) bằng [45] Singh 2015 (PMC4369059): «Campbell et al. found that ICCs were significantly higher for secondary care outcomes compared with primary care outcomes» ⇒ câu ghi «theo tổng hợp của Singh và cộng sự»; [13] và các số DE 1,39, 535, 630, 808 không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.5.1:8": {
@@ -2675,11 +2675,11 @@
    "loai": "cau"
   },
   "cau:2.5.1:17": {
-   "bam": "33dd67bf81eeb7d6",
+   "bam": "a40ccd038a82ed0b",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:17; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cong_thuc:2.5.1:3": {
@@ -2819,11 +2819,11 @@
    "loai": "cau"
   },
   "cau:2.5.1:30": {
-   "bam": "d5f5404295e5d72b",
+   "bam": "532d20bfcf1e10a5",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 301–433 (2.1–2.5): tiêu chuẩn chọn/loại; tính lại bằng tay n₀=385, DE=1,388 (CV=0,144 từ phân bố đều 60–100), 535→630, CV=1 ⇒ 808, ngưỡng CV≈1,44, nửa độ rộng ±3,7%/±4,0%, ICC tới hạn 0,083/0,063, cả 12 ô Bảng 2.1, Σpᵢ³ ba dòng và 9 ô OR Bảng 2.2 (Whitehead), cỡ mẫu hiệu dụng 612/478, khoảng OR 1,09–1,20 / 1,10–1,22 / R²=0,30; 7,1–18,9 trường hợp/tham số; số lượt mời 1.180–1.250/1.700/1.960 — đều khớp",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:30; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.5.1:31": {
@@ -2843,11 +2843,11 @@
    "loai": "cau"
   },
   "cau:2.5.1:33": {
-   "bam": "52429e5770701cec",
+   "bam": "2f152ff8c1fc9b24",
    "ket_qua": "dat",
-   "can_cu": "TN-KQ-10 C087: viết đúng phạm vi quy tắc Green [26] — quy tắc kinh nghiệm cho kiểm định từng hệ số, giả định cỡ hiệu ứng trung bình, m = số biến dự báo; 104 + 20 ≪ 630.",
-   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
-   "thoi_diem": "2026-12-02T23:42:33",
+   "can_cu": "Thay Green 1991 (không có toàn văn) bằng [29] Jenkins 2020 (PMC7034864): «Others have offered advice based on the number of predictors (p) … N > 50 + 8 * p [Green 1991]»; «Suggested minimum N clearly varies». 50 + 8×20 = 210 ≪ 630. Tránh cụm «cỡ mẫu tối thiểu» (bẫy bộ dò hop_dong_sap).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "tieu_de:2.5.2:1": {
@@ -3315,11 +3315,11 @@
    "loai": "cau"
   },
   "cau:2.6.1.1:11": {
-   "bam": "f4ad46b41b36e8e9",
+   "bam": "e77bcf116645bd75",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn câu sau sửa 02/12/2026. Phân xử A12 mục 10 (C089↔[29]): agent đối chiếu Bảng 5 của [29] thấy câu cũ bỏ sót kết quả ngược chiều — chỉ số EQ-5D cao hơn đi với điểm hài lòng chung thấp hơn (−18,2*, KTC −33,9; −2,5); câu mới nêu đủ cả hai chiều trong ngoặc đơn, giữ [29] và phần giả định của nhóm nghiên cứu (Phụ lục D).",
-   "vai": "agent — đọc đối chiếu toàn văn",
-   "thoi_diem": "2026-12-02T20:34:51",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:11; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.1.1:12": {
@@ -3403,27 +3403,27 @@
    "loai": "cau"
   },
   "cau:2.6.1.1:22": {
-   "bam": "40629d1634055bce",
+   "bam": "5aecaf44f8882de2",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:22; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.1.1:23": {
-   "bam": "ef343e9556cde597",
+   "bam": "5c9dd82a1e9dc890",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:23; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.1.1:24": {
-   "bam": "0c6db3fa293c3e68",
+   "bam": "12f1f8506840f12c",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:24; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.1.1:25": {
@@ -3659,27 +3659,27 @@
    "loai": "cau"
   },
   "cau:2.6.1.3:7": {
-   "bam": "03b3a534d1912205",
+   "bam": "5ece4c11633f96c5",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay Hu & Bentler 1999 (không có toàn văn) bằng [31] Liu 2026 (PMC13736407): «Hu and Bentler (1999) proposed widely used benchmarks such as CFI and TLI around .95 or higher, RMSEA near .06 or lower, and SRMR near .08 or lower» — ngưỡng không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.1.3:8": {
-   "bam": "d038fdb5293391f0",
+   "bam": "7a16aec4eb8ac903",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay Browne & Cudeck 1992 (không có toàn văn) bằng [28] Jak 2021 (PMC8367885): «Browne and Cudeck (1992) suggested that an RMSEA < .05 indicates close fit, an RMSEA between .05 and .08 is thought to indicate a reasonable error of approximation» ⇒ câu ghi «theo đề xuất của Browne và Cudeck, được Jak và cộng sự tổng hợp». CFI, TLI ≥ 0,90 vẫn ghi là quy ước thực hành, không gán nguồn. Ngưỡng không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.1.3:9": {
-   "bam": "521b40b210d68534",
+   "bam": "3a452a92a8d3ae3f",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay Bentler & Bonett 1980 bằng [24] Goretzko 2024 (TLI và CFI so với independence model — không có liên hệ giữa các biến quan sát) + [31] Liu 2026 («incremental indices such as CFI and TLI»; hai chỉ số dùng cùng thông tin độ phù hợp của mô hình đích và mô hình cơ sở). Bỏ mệnh đề gán khái niệm cho Bentler–Bonett.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.1.3:10": {
@@ -3763,11 +3763,11 @@
    "loai": "tieu_de"
   },
   "cau:2.6.2:1": {
-   "bam": "cc09d426a24afea6",
+   "bam": "eac30f674089146c",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 434–515 (2.6.1–2.6.3): tổng câu 26+30+3+1=60, lĩnh vực 6+8+10+3+2+1=30, 29 câu A–E (~17 quan sát/câu với nửa mẫu 500); ngưỡng I-CVI 0,78 / S-CVI/Ave 0,90 (Polit), CFI/TLI/RMSEA/SRMR đúng nguồn; quy trình 14 bước nhất quán với 2.5.2 và Bảng 2.4; số câu 17/18/21/22/23/25 đối chiếu Phụ lục C ở lượt đọc phụ lục",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:02",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.2:1; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.2:2": {
@@ -4395,11 +4395,11 @@
    "loai": "cau"
   },
   "cau:2.6.4.2:8": {
-   "bam": "c58e90ea66a88ccc",
+   "bam": "54e59d8b8e44b704",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 516–605 (2.6.4–2.6.5): Bảng 2.5–2.7 nhất quán với 2.6.1; đếm bộ hiệu chỉnh bắt buộc Bảng 2.6 = 11 biến và tham số mô hình chính = 1+1+1+1+1+4 (lý do khám 5 mức)+1+3 (4 khung giờ)+4 (5 ngày)+1+1+1 = 20, khớp mục 2.5.1; câu 25/26 khớp 2.6.1.1; quy trình giả danh hoá 5 bước nhất quán với 2.6.3 bước 9; khoảng nghỉ trưa 11 giờ 30–13 giờ khớp 2.5.1",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:34",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.4.2:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.4.2:9": {
@@ -4627,11 +4627,11 @@
    "loai": "cau"
   },
   "cau:2.6.4.3:21": {
-   "bam": "0b9759f4262c626c",
+   "bam": "bd5d769322770e39",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 516–605 (2.6.4–2.6.5): Bảng 2.5–2.7 nhất quán với 2.6.1; đếm bộ hiệu chỉnh bắt buộc Bảng 2.6 = 11 biến và tham số mô hình chính = 1+1+1+1+1+4 (lý do khám 5 mức)+1+3 (4 khung giờ)+4 (5 ngày)+1+1+1 = 20, khớp mục 2.5.1; câu 25/26 khớp 2.6.1.1; quy trình giả danh hoá 5 bước nhất quán với 2.6.3 bước 9; khoảng nghỉ trưa 11 giờ 30–13 giờ khớp 2.5.1",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:34",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.4.3:21; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "tieu_de:2.6.5:1": {
@@ -4699,11 +4699,11 @@
    "loai": "hang_bang"
   },
   "hang_bang:2.6.5:1:6": {
-   "bam": "151509bd6f1f75a2",
+   "bam": "7f3d75b96a78209a",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 516–605 (2.6.4–2.6.5): Bảng 2.5–2.7 nhất quán với 2.6.1; đếm bộ hiệu chỉnh bắt buộc Bảng 2.6 = 11 biến và tham số mô hình chính = 1+1+1+1+1+4 (lý do khám 5 mức)+1+3 (4 khung giờ)+4 (5 ngày)+1+1+1 = 20, khớp mục 2.5.1; câu 25/26 khớp 2.6.1.1; quy trình giả danh hoá 5 bước nhất quán với 2.6.3 bước 9; khoảng nghỉ trưa 11 giờ 30–13 giờ khớp 2.5.1",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:34",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ hang_bang:2.6.5:1:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "hang_bang"
   },
   "hang_bang:2.6.5:1:7": {
@@ -4939,11 +4939,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:24": {
-   "bam": "66fab00ddad7ebe4",
+   "bam": "8f04dcee5d6904d4",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:24; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.6:25": {
@@ -5059,11 +5059,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:39": {
-   "bam": "795153e10078f4bb",
+   "bam": "dd083686b3d343bd",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:39; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.6:40": {
@@ -5099,11 +5099,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:44": {
-   "bam": "77daa936c9333e94",
+   "bam": "02d265ee984d8b40",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:44; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.6:45": {
@@ -5115,11 +5115,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:46": {
-   "bam": "05a78f373f2986b5",
+   "bam": "1d05ba1ab8894287",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:46; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.6:47": {
@@ -5147,11 +5147,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:50": {
-   "bam": "fbf5d9e29f38ee86",
+   "bam": "3827adbbe80914d2",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:50; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.6:51": {
@@ -5171,11 +5171,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:53": {
-   "bam": "1f7034bdbcaca766",
+   "bam": "d9bb73f753fccb3b",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Thay Maxwell & Cole 2007 bằng [23] Goldsmith 2018 (PMC5958412): «mediation is assumed to be a temporally ordered longitudinal process, but estimation in most mediation studies to date has been cross-sectional and unable to explore this assumption» ⇒ câu viết lại đúng phạm vi đó; [30] AGReMA chỉ đổi số.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.6:54": {
@@ -5203,11 +5203,11 @@
    "loai": "cau"
   },
   "cau:2.6.6:57": {
-   "bam": "be07a8db634317a7",
+   "bam": "716941b80f19febe",
    "ket_qua": "dat",
-   "can_cu": "Đọc K21 dòng 606–645 (2.6.6): công thức khoảng giới hạn [p̂(1−f); p̂(1−f)+f] đúng chiều; estimand 5 thành phần khớp 2.4.2; bộ 11 biến hiệu chỉnh khớp Bảng 2.6; danh sách 13 kịch bản độ nhạy khớp tham chiếu (8) ở Bảng 2.6, (10)(11) ở 2.6.4.3, (13) ở 2.1.2; quy tắc gộp mức, Firth, bootstrap cụm 1.000 lần, MICE ≥ 20 bộ, Rubin nhất quán với 2.5.1; số câu 12/14/15/25/26 đối chiếu Phụ lục C ở lượt đọc phụ lục; 8/21 tham số mô hình thăm dò đối chiếu Phụ lục D.5",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:26:55",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:57; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:2.6.6:58": {
@@ -7955,11 +7955,11 @@
    "loai": "cau"
   },
   "cau:3.6.1:6": {
-   "bam": "008bb5f69e14dbce",
+   "bam": "0697f99516b727ff",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng dòng Bảng 3.7–3.8 và 3.6.1. Đã đối chiếu: 13 kịch bản (1)–(13) dòng 636 cùng các phân tích có điều kiện dòng 618/624/630/632/634 khớp từng hàng; cách tính tỷ lệ đáp ứng khớp SAP dòng 79; mã kết quả sổ theo dõi khớp dòng 413; trích dẫn [1, 4], [5, 8], [6], [9–11], [29], [50] khớp nội dung danh mục tài liệu tham khảo. Câu E4–E5 Mẫu số 2 QĐ 56/QĐ-BYT: luatvietnam (01/12/2026) xác nhận NGUYÊN VĂN số hiệu, ngày, Mẫu số 2 = ngoại trú và 5 nhóm (nhóm 5 «kết quả» có 4 tiêu chí); nội dung E4 (giá cả) và E5 (số tiền chi trả so với chất lượng) chỉ có từ bản tóm tắt của trang, CHƯA đối chiếu nguyên văn biểu mẫu",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:37:59",
+   "can_cu": "Thay nguồn Thach 2023 bằng [21] Duc Thanh 2022: niêm yết giá dịch vụ có điểm thấp nhất ⇒ «chi phí hoặc việc niêm yết giá dịch vụ»; [5] giữ nguyên nguồn; [9, 26] chỉ đổi số.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.1:7": {
@@ -8051,19 +8051,19 @@
    "loai": "cau"
   },
   "cau:3.6.2:6": {
-   "bam": "f6cfc413ddbfa97e",
+   "bam": "241703d358b16603",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 3.6.2, Bảng 3.9, 3.7. Đã đối chiếu: trích dẫn bàn luận ↔ Chương 1 (dòng 206, 245, 249, 253: [7, 22, 43], [10, 21, 22, 50], [21, 23, 29], [22, 40], [11, 40] — [40] có kết quả về thu nhập ở dòng 245, [50] Hà Nội 108 người); kịch bản (10)–(12) khớp dòng 636; tỷ lệ không ghép được ↔ Bảng 3.8; thử cách hỏi neo câu 23 ↔ dòng 457; tương ứng chữ cái lĩnh vực B/C/D ↔ C/D/B của Mẫu số 2 khớp thứ tự 5 nhóm trong nguyên văn QĐ 56/QĐ-BYT mục 2.4 (luatvietnam, 01/12/2026); phạm vi suy rộng khớp tiêu chuẩn chọn 2.2",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:38:37",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:3.6.2:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.2:7": {
-   "bam": "ff003bf785f2ee55",
+   "bam": "064f31a339bd20ca",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 3.6.2, Bảng 3.9, 3.7. Đã đối chiếu: trích dẫn bàn luận ↔ Chương 1 (dòng 206, 245, 249, 253: [7, 22, 43], [10, 21, 22, 50], [21, 23, 29], [22, 40], [11, 40] — [40] có kết quả về thu nhập ở dòng 245, [50] Hà Nội 108 người); kịch bản (10)–(12) khớp dòng 636; tỷ lệ không ghép được ↔ Bảng 3.8; thử cách hỏi neo câu 23 ↔ dòng 457; tương ứng chữ cái lĩnh vực B/C/D ↔ C/D/B của Mẫu số 2 khớp thứ tự 5 nhóm trong nguyên văn QĐ 56/QĐ-BYT mục 2.4 (luatvietnam, 01/12/2026); phạm vi suy rộng khớp tiêu chuẩn chọn 2.2",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:38:37",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:3.6.2:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.2:8": {
@@ -8091,11 +8091,11 @@
    "loai": "cau"
   },
   "cau:3.6.2:11": {
-   "bam": "b05615b5748ec572",
+   "bam": "2a677a8ee725f0a9",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 3.6.2, Bảng 3.9, 3.7. Đã đối chiếu: trích dẫn bàn luận ↔ Chương 1 (dòng 206, 245, 249, 253: [7, 22, 43], [10, 21, 22, 50], [21, 23, 29], [22, 40], [11, 40] — [40] có kết quả về thu nhập ở dòng 245, [50] Hà Nội 108 người); kịch bản (10)–(12) khớp dòng 636; tỷ lệ không ghép được ↔ Bảng 3.8; thử cách hỏi neo câu 23 ↔ dòng 457; tương ứng chữ cái lĩnh vực B/C/D ↔ C/D/B của Mẫu số 2 khớp thứ tự 5 nhóm trong nguyên văn QĐ 56/QĐ-BYT mục 2.4 (luatvietnam, 01/12/2026); phạm vi suy rộng khớp tiêu chuẩn chọn 2.2",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:38:37",
+   "can_cu": "Bỏ nguồn Thach 2023 khỏi «nơi cư trú và khoảng cách» (còn [10, 19, 20]); các nhóm số khác chỉ đổi số theo bảng ánh xạ, nội dung không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.2:12": {
@@ -8107,35 +8107,35 @@
    "loai": "cau"
   },
   "cau:3.6.2:13": {
-   "bam": "8b2d7b2149b881a2",
+   "bam": "488549a662266c36",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 3.6.2, Bảng 3.9, 3.7. Đã đối chiếu: trích dẫn bàn luận ↔ Chương 1 (dòng 206, 245, 249, 253: [7, 22, 43], [10, 21, 22, 50], [21, 23, 29], [22, 40], [11, 40] — [40] có kết quả về thu nhập ở dòng 245, [50] Hà Nội 108 người); kịch bản (10)–(12) khớp dòng 636; tỷ lệ không ghép được ↔ Bảng 3.8; thử cách hỏi neo câu 23 ↔ dòng 457; tương ứng chữ cái lĩnh vực B/C/D ↔ C/D/B của Mẫu số 2 khớp thứ tự 5 nhóm trong nguyên văn QĐ 56/QĐ-BYT mục 2.4 (luatvietnam, 01/12/2026); phạm vi suy rộng khớp tiêu chuẩn chọn 2.2",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:38:37",
+   "can_cu": "Thay ghi nhận của Thach 2023 bằng giả thuyết của [19] Dang 2026 (Bàn luận: điểm thấp hơn ở cơ sở tư nhân có thể do kỳ vọng cao so với chi phí) — khớp nội dung kỳ vọng của phân tích trung gian.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.2:14": {
-   "bam": "b139c9b93dd68956",
+   "bam": "ee34c174fd80e3de",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 3.6.2, Bảng 3.9, 3.7. Đã đối chiếu: trích dẫn bàn luận ↔ Chương 1 (dòng 206, 245, 249, 253: [7, 22, 43], [10, 21, 22, 50], [21, 23, 29], [22, 40], [11, 40] — [40] có kết quả về thu nhập ở dòng 245, [50] Hà Nội 108 người); kịch bản (10)–(12) khớp dòng 636; tỷ lệ không ghép được ↔ Bảng 3.8; thử cách hỏi neo câu 23 ↔ dòng 457; tương ứng chữ cái lĩnh vực B/C/D ↔ C/D/B của Mẫu số 2 khớp thứ tự 5 nhóm trong nguyên văn QĐ 56/QĐ-BYT mục 2.4 (luatvietnam, 01/12/2026); phạm vi suy rộng khớp tiêu chuẩn chọn 2.2",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:38:37",
+   "can_cu": "[19] Dang 2026: nhận định «may stem from» nằm ở phần Bàn luận, không có phép kiểm định ⇒ «giả thuyết… chưa được kiểm định trong nghiên cứu đó» đúng.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.2:15": {
-   "bam": "1f672717212f81a3",
+   "bam": "5e71ee239a0f999e",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 3.6.2, Bảng 3.9, 3.7. Đã đối chiếu: trích dẫn bàn luận ↔ Chương 1 (dòng 206, 245, 249, 253: [7, 22, 43], [10, 21, 22, 50], [21, 23, 29], [22, 40], [11, 40] — [40] có kết quả về thu nhập ở dòng 245, [50] Hà Nội 108 người); kịch bản (10)–(12) khớp dòng 636; tỷ lệ không ghép được ↔ Bảng 3.8; thử cách hỏi neo câu 23 ↔ dòng 457; tương ứng chữ cái lĩnh vực B/C/D ↔ C/D/B của Mẫu số 2 khớp thứ tự 5 nhóm trong nguyên văn QĐ 56/QĐ-BYT mục 2.4 (luatvietnam, 01/12/2026); phạm vi suy rộng khớp tiêu chuẩn chọn 2.2",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:38:37",
+   "can_cu": "Thay Maxwell & Cole 2007 bằng [23] Goldsmith 2018: số liệu cắt ngang không kiểm được giả định trình tự thời gian của phân tích trung gian — đúng câu nguồn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.2:16": {
-   "bam": "fa7647f74bbcf3e8",
+   "bam": "17a2d0b528e56337",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu 3.6.2, Bảng 3.9, 3.7. Đã đối chiếu: trích dẫn bàn luận ↔ Chương 1 (dòng 206, 245, 249, 253: [7, 22, 43], [10, 21, 22, 50], [21, 23, 29], [22, 40], [11, 40] — [40] có kết quả về thu nhập ở dòng 245, [50] Hà Nội 108 người); kịch bản (10)–(12) khớp dòng 636; tỷ lệ không ghép được ↔ Bảng 3.8; thử cách hỏi neo câu 23 ↔ dòng 457; tương ứng chữ cái lĩnh vực B/C/D ↔ C/D/B của Mẫu số 2 khớp thứ tự 5 nhóm trong nguyên văn QĐ 56/QĐ-BYT mục 2.4 (luatvietnam, 01/12/2026); phạm vi suy rộng khớp tiêu chuẩn chọn 2.2",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:38:37",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:3.6.2:16; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:3.6.2:17": {
@@ -8451,267 +8451,267 @@
    "loai": "tltk"
   },
   "tltk:14": {
-   "bam": "933f0ca801486d45",
+   "bam": "e6d620843e495965",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Sinha 2026 (không có toàn văn): Alhasan 2025, BMC Health Serv Res — metadata đối chiếu PubMed esummary (PMID 40660224, PMC12257647, DOI); đỡ câu [14, 27] về PSQ-18 được chuyển ngữ (dịch xuôi–ngược sang tiếng Ả Rập, thử trên 30 người bệnh) và kiểm định (α tổng 0,88).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:15": {
-   "bam": "1d495a216ee0efd1",
+   "bam": "c3f9c43417adfc6d",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:14) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:16": {
-   "bam": "97679b97be6c1bb9",
+   "bam": "5fcb2675b7f99f97",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:15) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:17": {
-   "bam": "1aeb6a71ebd8eb3f",
+   "bam": "f242ded3119859a9",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:16) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:18": {
-   "bam": "add4a56415ce6ef1",
+   "bam": "e23a48bef50fe8ac",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:19) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:19": {
-   "bam": "84d8aaa1836b1852",
+   "bam": "d651230254144959",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:21) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:20": {
-   "bam": "85d628a13cdf0cd9",
+   "bam": "5a3157633ca83d41",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:22) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:21": {
-   "bam": "b4f5571eaa7ee6b9",
+   "bam": "3ce27a56fd8f91f1",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:23) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:22": {
-   "bam": "fd038a5f39ada9e9",
+   "bam": "c6dbde5925380f57",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:25) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:23": {
-   "bam": "7788a96c79238f8c",
+   "bam": "af7e45eca8b741cd",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Maxwell & Cole 2007: Goldsmith 2018, Stat Methods Med Res 27(6):1615-1633 — metadata đối chiếu PubMed (PMID 27647810, PMC5958412, DOI), giấy phép CC BY.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:24": {
-   "bam": "b2f9a3f28c22b4f8",
+   "bam": "4f0a57da2c55c908",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Bentler & Bonett 1980: Goretzko 2024, Educ Psychol Meas 84(1):123-144 — metadata đối chiếu PubMed (PMID 38250508, PMC10795573, DOI).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:25": {
-   "bam": "5aaf2d52d86f5582",
+   "bam": "45d995858ab9a5f4",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:27) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:26": {
-   "bam": "0bed5bc9ca6d5e57",
+   "bam": "baa84d644ba3a579",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:29) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:27": {
-   "bam": "f00331296e6cebbb",
+   "bam": "0d027e7e91259a83",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:30) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:28": {
-   "bam": "8886df2e6ae6ca7e",
+   "bam": "17be979304f537cb",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Browne & Cudeck 1992: Jak 2021, Behav Res Methods 53(4):1385-1406 — metadata đối chiếu PubMed (PMID 33140375, PMC8367885, DOI 10.3758/s13428-020-01479-0); kiểm rút bài ✅.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:29": {
-   "bam": "ba064c601d533a79",
+   "bam": "79186eb5f3731f97",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Green 1991: Jenkins 2020, PLoS One 15(2):e0229345 — metadata đối chiếu PubMed (PMID 32084211, PMC7034864), CC BY.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:30": {
-   "bam": "04e58c5ef0268500",
+   "bam": "c1da063ddeaa57f8",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:32) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:31": {
-   "bam": "608d794e848f389a",
+   "bam": "11945948ba2af353",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Hu & Bentler 1999: Liu 2026, Behav Res Methods 58(12):341 — metadata đối chiếu PubMed (PMID 42980737, PMC13736407), CC BY.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:32": {
-   "bam": "9bdafb4efa0458e1",
+   "bam": "35996ab54c937e7d",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:33) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:33": {
-   "bam": "15dc4b6abcc1e312",
+   "bam": "716d94dd9a7a5a81",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:34) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:34": {
-   "bam": "708d830534592bec",
+   "bam": "dbbbc91bd62ac236",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:35) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:35": {
-   "bam": "39030b6d0699b4fc",
+   "bam": "1d8bdf8768b9369b",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:36) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:36": {
-   "bam": "61a4542d80e4e664",
+   "bam": "f1e08b1d152d47d0",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:38) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:37": {
-   "bam": "014f4c46d31ce1a8",
+   "bam": "716be1137567c0c3",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:39) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:38": {
-   "bam": "b824d73a12c730f7",
+   "bam": "8b9a819833ad4360",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:40) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:39": {
-   "bam": "c2ba70807063093a",
+   "bam": "d22cce3200318790",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:41) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:40": {
-   "bam": "5ab41041ef9672ff",
+   "bam": "859d5fe08a0ab4fa",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:42) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:41": {
-   "bam": "fa7a899076945962",
+   "bam": "e3da7bf5e8272fbc",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:43) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:42": {
-   "bam": "780206773ced7210",
+   "bam": "b3a55d47f137d1b5",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:44) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:43": {
-   "bam": "81851b3db5c22745",
+   "bam": "256477b886a74e3a",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Eldridge 2006: Rutterford 2015, Int J Epidemiol 44(3):1051-67 — PubMed (PMID 26174515, PMC4521133), CC BY; phương trình (17) DE = 1 + {(CV²+1)n̄ − 1}ρ khớp công thức mục 2.5.1.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:44": {
-   "bam": "fbc9c6c90a731ed6",
+   "bam": "77ad9e7e1ae4e97c",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:45) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:45": {
-   "bam": "0599672fab8c6a13",
+   "bam": "e6c48fc9be7bfc50",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Campbell 2005: Singh 2015, BMC Res Notes 8:89 — PubMed (PMID 25888958, PMC4369059).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:46": {
-   "bam": "97ea5aa1efd3fb12",
+   "bam": "5884a6174ab239b1",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay VanderWeele 2016: Smith & VanderWeele 2019, Epidemiology 30(6):835-837 — PubMed (PMID 31348008, PMC6768718); E-value trung gian cho nhiễu chưa đo giữa biến trung gian và kết cục — khớp câu mục 2.6.6.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:47": {
@@ -8739,35 +8739,35 @@
    "loai": "tltk"
   },
   "tltk:50": {
-   "bam": "50f4bcc72393c362",
+   "bam": "e2915ada2007475e",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:51) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:51": {
-   "bam": "d1d8850b60a5abbf",
+   "bam": "f6a77288a1ace813",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:52) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:52": {
-   "bam": "c2fcf481a3eefaa3",
+   "bam": "e45cee5121dea5b7",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:53) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:53": {
-   "bam": "854b2c6d5b2b85b6",
+   "bam": "a0585f7df33b2715",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục mới thay Imai 2010: Tingley 2014, J Stat Softw 59(5):1-38 — DOI qua Crossref (5 tác giả khớp), CC BY 3.0; khung kết cục tiềm năng, hỗ trợ mô hình logistic thứ tự (polr) cho biến trung gian và kết cục — khớp câu mục 2.6.6.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:54": {
@@ -8795,27 +8795,27 @@
    "loai": "tltk"
   },
   "tltk:57": {
-   "bam": "1f0bcda4f7822991",
+   "bam": "64a61513c7455f58",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:58) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:58": {
-   "bam": "603c6ba9673961ce",
+   "bam": "296110155b263004",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:59) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:59": {
-   "bam": "e9398630a45eb93d",
+   "bam": "2c401a212f471c65",
    "ket_qua": "dat",
-   "can_cu": "Đối chiếu từng mục TLTK: 42 PMID khớp PubMed (tác giả, tiêu đề, tạp chí, năm, tập, trang); 15 mục chỉ có DOI khớp Crossref hoặc PDF gốc của tạp chí ([4] đủ 6 tác giả theo dòng tác giả in trang 258–266; [9] thứ tự 6 tác giả đầu khớp dòng tác giả in trang 113–116 — trang web tạp chí xếp khác bản in, lấy bản in); [2]/[3] số hiệu, ngày, trích yếu khớp lời viện dẫn trong QĐ 3652/QĐ-BYT; [35] khớp WHO IRIS (ISBN 9241544058); thứ tự: tiếng Việt theo tên, tiếng nước ngoài theo họ, đúng khuôn BVQY175.",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:47:33",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:60) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "tltk"
   },
   "tltk:60": {
@@ -11171,11 +11171,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:6": {
-   "bam": "6b47391361efc320",
+   "bam": "58f1912efca54d67",
    "ket_qua": "dat",
-   "can_cu": "Đọc từng câu B1 (mục 9–III), Phụ lục C (26 câu Phần 1 + 30 câu A–F + G1–G3 + câu mở), D (D.1–D.5) và E (Bảng E.1): số câu và mã câu khớp thân đề cương (câu 12/14/15/17/18/21/22/23/25/26 ở 2.6.1.1, 2.6.6, D.1); cấu trúc 6/8/10/3/2/1 = 30 câu; ô KSD đúng A3, A4, C8, D2, D3 và khớp mã 7 ở E.1; mã hoá E.1 khớp từng lựa chọn của phiếu; thời gian chờ hiệu dụng và hai chỉ báo khớp 2.6.4.3; kịch bản (8)–(12) khớp danh sách 2.6.6; trích dẫn ở D.1 khớp nguồn: [55] Tran 2017 (PubMed: chờ lâu hơn ở người có BHYT), [29] Hwang 2020 (PMC Bảng 5: đau/khó chịu −4,4*, lo âu/trầm cảm −2,5*, EQ-VAS không ý nghĩa), [6] Lê Đình Son 2026 (tóm tắt: nhóm đăng ký trực tuyến hài lòng cao hơn, p < 0,05).",
-   "vai": "Claude (tham-dinh-dau-ra, đọc K21)",
-   "thoi_diem": "2026-12-01T21:53:15",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:7": {
@@ -11243,11 +11243,11 @@
    "loai": "cau"
   },
   "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:15": {
-   "bam": "9b483fb5756b31ef",
+   "bam": "e6c09e66dd19335c",
    "ket_qua": "dat",
-   "can_cu": "Đọc trọn mục danh sách sau sửa 02/12/2026. Phân xử A12 mục 25 (C143↔[29]): bổ sung kết quả ngược chiều của chỉ số EQ-5D (Bảng 5 của [29]: hệ số −18,2*, KTC −33,9; −2,5) bên cạnh đau/khó chịu, lo âu/trầm cảm và EQ-VAS không có ý nghĩa; giữ [29] và phần giả định đường nhân quả của đề tài.",
-   "vai": "agent — đọc đối chiếu toàn văn",
-   "thoi_diem": "2026-12-02T20:34:51",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:15; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
    "loai": "cau"
   },
   "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:16": {
@@ -27266,6 +27266,942 @@
    "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn câu sau sửa, đối chiếu nguồn TLTK",
    "thoi_diem": "2026-12-02T23:42:33",
    "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:5",
+   "bam": "afe2bbb5529d45dd",
+   "ket_qua": "dat",
+   "can_cu": "Thay TLTK 03/12: bỏ nguồn Thach 2023 (không có toàn văn). [19] Dang 2026: người có BHYT hài lòng cao hơn; [21] Duc Thanh 2022: người có BHYT hài lòng gấp 3,5 lần; [26] Hwang 2020: người không có BHYT hài lòng cao hơn ⇒ «chiều liên quan chưa nhất quán» đúng cả ba nguồn, khớp mục 1.3; giả định vẫn ghi chưa kiểm định trực tiếp.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:7",
+   "bam": "f396788854fb7e21",
+   "ket_qua": "dat",
+   "can_cu": "Thay nguồn Thach 2023: [21] Duc Thanh 2022 Bảng 2 — «Prices for medical services are posted in an easy-to-see position» 4,08 là điểm trung bình thấp nhất trong mọi câu; [19] Dang 2026 — «Price satisfaction» điểm trung bình cao nhất 4,05; khảo sát 10/2024–9/2025. [26] [54] [41] giữ nội dung, chỉ đổi số.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:dat-van-de:9",
+   "bam": "f3f34ad2018cacf6",
+   "ket_qua": "dat",
+   "can_cu": "Thay nguồn Thach 2023: [19] Dang 2026 phần Bàn luận — «lower scores in some private settings may stem from higher patient expectations relative to service costs»; câu ghi rõ là giả thuyết tác giả nêu khi bàn luận, chưa kiểm định.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:14",
+   "bam": "8aeadb4b17a4af31",
+   "ket_qua": "dat",
+   "can_cu": "Bỏ nguồn Thach 2023 khỏi (2) nơi cư trú và khoảng cách: còn [10] Bùi Thị Thanh Vân, [19] Dang 2026 (nông thôn, khoảng cách), [20] Dibba 2025 (khoảng cách xa aOR 0,40) — đủ đỡ mệnh đề; các nhóm số khác chỉ đổi số theo bảng ánh xạ.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:7",
+   "bam": "b4c8e8dd9f1723e5",
+   "ket_qua": "dat",
+   "can_cu": "Thay Campbell 2005 (không có toàn văn) bằng [45] Singh 2015 (PMC4369059): «Campbell et al. found that ICCs were significantly higher for secondary care outcomes compared with primary care outcomes» ⇒ câu ghi «theo tổng hợp của Singh và cộng sự»; [13] và các số DE 1,39, 535, 630, 808 không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:33",
+   "bam": "2f152ff8c1fc9b24",
+   "ket_qua": "dat",
+   "can_cu": "Thay Green 1991 (không có toàn văn) bằng [29] Jenkins 2020 (PMC7034864): «Others have offered advice based on the number of predictors (p) … N > 50 + 8 * p [Green 1991]»; «Suggested minimum N clearly varies». 50 + 8×20 = 210 ≪ 630. Tránh cụm «cỡ mẫu tối thiểu» (bẫy bộ dò hop_dong_sap).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:7",
+   "bam": "5ece4c11633f96c5",
+   "ket_qua": "dat",
+   "can_cu": "Thay Hu & Bentler 1999 (không có toàn văn) bằng [31] Liu 2026 (PMC13736407): «Hu and Bentler (1999) proposed widely used benchmarks such as CFI and TLI around .95 or higher, RMSEA near .06 or lower, and SRMR near .08 or lower» — ngưỡng không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:8",
+   "bam": "7a16aec4eb8ac903",
+   "ket_qua": "dat",
+   "can_cu": "Thay Browne & Cudeck 1992 (không có toàn văn) bằng [28] Jak 2021 (PMC8367885): «Browne and Cudeck (1992) suggested that an RMSEA < .05 indicates close fit, an RMSEA between .05 and .08 is thought to indicate a reasonable error of approximation» ⇒ câu ghi «theo đề xuất của Browne và Cudeck, được Jak và cộng sự tổng hợp». CFI, TLI ≥ 0,90 vẫn ghi là quy ước thực hành, không gán nguồn. Ngưỡng không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.3:9",
+   "bam": "3a452a92a8d3ae3f",
+   "ket_qua": "dat",
+   "can_cu": "Thay Bentler & Bonett 1980 bằng [24] Goretzko 2024 (TLI và CFI so với independence model — không có liên hệ giữa các biến quan sát) + [31] Liu 2026 («incremental indices such as CFI and TLI»; hai chỉ số dùng cùng thông tin độ phù hợp của mô hình đích và mô hình cơ sở). Bỏ mệnh đề gán khái niệm cho Bentler–Bonett.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:53",
+   "bam": "d9bb73f753fccb3b",
+   "ket_qua": "dat",
+   "can_cu": "Thay Maxwell & Cole 2007 bằng [23] Goldsmith 2018 (PMC5958412): «mediation is assumed to be a temporally ordered longitudinal process, but estimation in most mediation studies to date has been cross-sectional and unable to explore this assumption» ⇒ câu viết lại đúng phạm vi đó; [30] AGReMA chỉ đổi số.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.1:6",
+   "bam": "0697f99516b727ff",
+   "ket_qua": "dat",
+   "can_cu": "Thay nguồn Thach 2023 bằng [21] Duc Thanh 2022: niêm yết giá dịch vụ có điểm thấp nhất ⇒ «chi phí hoặc việc niêm yết giá dịch vụ»; [5] giữ nguyên nguồn; [9, 26] chỉ đổi số.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:11",
+   "bam": "2a677a8ee725f0a9",
+   "ket_qua": "dat",
+   "can_cu": "Bỏ nguồn Thach 2023 khỏi «nơi cư trú và khoảng cách» (còn [10, 19, 20]); các nhóm số khác chỉ đổi số theo bảng ánh xạ, nội dung không đổi.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:13",
+   "bam": "488549a662266c36",
+   "ket_qua": "dat",
+   "can_cu": "Thay ghi nhận của Thach 2023 bằng giả thuyết của [19] Dang 2026 (Bàn luận: điểm thấp hơn ở cơ sở tư nhân có thể do kỳ vọng cao so với chi phí) — khớp nội dung kỳ vọng của phân tích trung gian.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:14",
+   "bam": "ee34c174fd80e3de",
+   "ket_qua": "dat",
+   "can_cu": "[19] Dang 2026: nhận định «may stem from» nằm ở phần Bàn luận, không có phép kiểm định ⇒ «giả thuyết… chưa được kiểm định trong nghiên cứu đó» đúng.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:15",
+   "bam": "5e71ee239a0f999e",
+   "ket_qua": "dat",
+   "can_cu": "Thay Maxwell & Cole 2007 bằng [23] Goldsmith 2018: số liệu cắt ngang không kiểm được giả định trình tự thời gian của phân tích trung gian — đúng câu nguồn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "tltk:14",
+   "bam": "e6d620843e495965",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Sinha 2026 (không có toàn văn): Alhasan 2025, BMC Health Serv Res — metadata đối chiếu PubMed esummary (PMID 40660224, PMC12257647, DOI); đỡ câu [14, 27] về PSQ-18 được chuyển ngữ (dịch xuôi–ngược sang tiếng Ả Rập, thử trên 30 người bệnh) và kiểm định (α tổng 0,88).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:23",
+   "bam": "af7e45eca8b741cd",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Maxwell & Cole 2007: Goldsmith 2018, Stat Methods Med Res 27(6):1615-1633 — metadata đối chiếu PubMed (PMID 27647810, PMC5958412, DOI), giấy phép CC BY.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:24",
+   "bam": "4f0a57da2c55c908",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Bentler & Bonett 1980: Goretzko 2024, Educ Psychol Meas 84(1):123-144 — metadata đối chiếu PubMed (PMID 38250508, PMC10795573, DOI).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:28",
+   "bam": "17be979304f537cb",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Browne & Cudeck 1992: Jak 2021, Behav Res Methods 53(4):1385-1406 — metadata đối chiếu PubMed (PMID 33140375, PMC8367885, DOI 10.3758/s13428-020-01479-0); kiểm rút bài ✅.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:29",
+   "bam": "79186eb5f3731f97",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Green 1991: Jenkins 2020, PLoS One 15(2):e0229345 — metadata đối chiếu PubMed (PMID 32084211, PMC7034864), CC BY.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:31",
+   "bam": "11945948ba2af353",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Hu & Bentler 1999: Liu 2026, Behav Res Methods 58(12):341 — metadata đối chiếu PubMed (PMID 42980737, PMC13736407), CC BY.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:43",
+   "bam": "256477b886a74e3a",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Eldridge 2006: Rutterford 2015, Int J Epidemiol 44(3):1051-67 — PubMed (PMID 26174515, PMC4521133), CC BY; phương trình (17) DE = 1 + {(CV²+1)n̄ − 1}ρ khớp công thức mục 2.5.1.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:45",
+   "bam": "e6c48fc9be7bfc50",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Campbell 2005: Singh 2015, BMC Res Notes 8:89 — PubMed (PMID 25888958, PMC4369059).",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:46",
+   "bam": "5884a6174ab239b1",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay VanderWeele 2016: Smith & VanderWeele 2019, Epidemiology 30(6):835-837 — PubMed (PMID 31348008, PMC6768718); E-value trung gian cho nhiễu chưa đo giữa biến trung gian và kết cục — khớp câu mục 2.6.6.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:53",
+   "bam": "a0585f7df33b2715",
+   "ket_qua": "dat",
+   "can_cu": "Mục mới thay Imai 2010: Tingley 2014, J Stat Softw 59(5):1-38 — DOI qua Crossref (5 tác giả khớp), CC BY 3.0; khung kết cục tiềm năng, hỗ trợ mô hình logistic thứ tự (polr) cho biến trung gian và kết cục — khớp câu mục 2.6.6.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đọc trọn đơn vị sau sửa, đối chiếu toàn văn nguồn TLTK mới",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "cau:dat-van-de:11",
+   "bam": "42400283fae628bd",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:dat-van-de:11; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.1:3",
+   "bam": "89728ecbc427d111",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.1:3; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.2.1:3",
+   "bam": "04501f1adacd20c8",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.1:3; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.2.1:4",
+   "bam": "71259bcc6c1e363d",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.1:4; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.2.2:2",
+   "bam": "adb98a2597e965f9",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.2:2; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.2.2:5",
+   "bam": "3ed9f6df787871b8",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.2.2:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:1",
+   "bam": "389fef89935efefb",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:1; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:3",
+   "bam": "f79c456405d041e0",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:3; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:4",
+   "bam": "b254c99571620753",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:4; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:5",
+   "bam": "075ed6644646c62d",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:7",
+   "bam": "9b20b73474103692",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:8",
+   "bam": "22e000df129eb4be",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:10",
+   "bam": "983c204ff0ac7f15",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:10; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.3:11",
+   "bam": "25176b8ed1ef101e",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.3:11; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.5:5",
+   "bam": "3cd5b1391919fa2a",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.5:7",
+   "bam": "2fbdb5b3fa07e259",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.5:8",
+   "bam": "009f5d878d1da52e",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.5:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.3:2",
+   "bam": "5e3f8fac6ce8f3e5",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.3:2; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.3:4",
+   "bam": "9bb8472716a61f43",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.3:4; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.4.2:5",
+   "bam": "73f3eb674f564c4b",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.4.2:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:1",
+   "bam": "3b967a628d82478e",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:1; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:6",
+   "bam": "e6c8bf68b0f21627",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:17",
+   "bam": "a40ccd038a82ed0b",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:17; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.5.1:30",
+   "bam": "532d20bfcf1e10a5",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.5.1:30; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.1:11",
+   "bam": "e77bcf116645bd75",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:11; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.1:22",
+   "bam": "5aecaf44f8882de2",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:22; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.1:23",
+   "bam": "5c9dd82a1e9dc890",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:23; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.1.1:24",
+   "bam": "12f1f8506840f12c",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.1.1:24; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.2:1",
+   "bam": "eac30f674089146c",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.2:1; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.4.2:8",
+   "bam": "54e59d8b8e44b704",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.4.2:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.4.3:21",
+   "bam": "bd5d769322770e39",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.4.3:21; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "hang_bang:2.6.5:1:6",
+   "bam": "7f3d75b96a78209a",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ hang_bang:2.6.5:1:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "hang_bang"
+  },
+  {
+   "ma": "cau:2.6.6:24",
+   "bam": "8f04dcee5d6904d4",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:24; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:39",
+   "bam": "dd083686b3d343bd",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:39; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:44",
+   "bam": "02d265ee984d8b40",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:44; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:46",
+   "bam": "1d05ba1ab8894287",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:46; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:50",
+   "bam": "3827adbbe80914d2",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:50; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:2.6.6:57",
+   "bam": "716941b80f19febe",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:2.6.6:57; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:6",
+   "bam": "241703d358b16603",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:3.6.2:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:7",
+   "bam": "064f31a339bd20ca",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:3.6.2:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:3.6.2:16",
+   "bam": "17a2d0b528e56337",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:3.6.2:16; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:6",
+   "bam": "58f1912efca54d67",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:15",
+   "bam": "e6c09e66dd19335c",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:phu-luc-d-so-do-nhan-qua-dag-lua-chon-bi:15; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:4",
+   "bam": "7d45eadfda30fa13",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:5; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:5",
+   "bam": "ea17f9067e15e5c5",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:6; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:6",
+   "bam": "6622cc5b7ed1c6ca",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:7; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:7",
+   "bam": "e7c2d981778992cb",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:8; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:8",
+   "bam": "c7c8fbc46d895a71",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:9; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "cau:1.4:9",
+   "bam": "849243de35e4d6e6",
+   "ket_qua": "dat",
+   "can_cu": "Thay 11 TLTK 03/12/2026: nội dung câu giữ nguyên so với đơn vị cũ cau:1.4:10; mọi nhóm số trích dẫn khớp bảng ánh xạ số cũ → số mới (đối chiếu máy), mỗi số mới trỏ đúng tài liệu cũ đã đọc.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "cau"
+  },
+  {
+   "ma": "tltk:15",
+   "bam": "c3f9c43417adfc6d",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:14) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:16",
+   "bam": "5fcb2675b7f99f97",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:15) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:17",
+   "bam": "f242ded3119859a9",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:16) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:18",
+   "bam": "e23a48bef50fe8ac",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:19) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:19",
+   "bam": "d651230254144959",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:21) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:20",
+   "bam": "5a3157633ca83d41",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:22) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:21",
+   "bam": "3ce27a56fd8f91f1",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:23) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:22",
+   "bam": "c6dbde5925380f57",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:25) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:25",
+   "bam": "45d995858ab9a5f4",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:27) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:26",
+   "bam": "baa84d644ba3a579",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:29) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:27",
+   "bam": "0d027e7e91259a83",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:30) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:30",
+   "bam": "c1da063ddeaa57f8",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:32) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:32",
+   "bam": "35996ab54c937e7d",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:33) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:33",
+   "bam": "716d94dd9a7a5a81",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:34) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:34",
+   "bam": "dbbbc91bd62ac236",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:35) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:35",
+   "bam": "1d8bdf8768b9369b",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:36) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:36",
+   "bam": "f1e08b1d152d47d0",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:38) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:37",
+   "bam": "716be1137567c0c3",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:39) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:38",
+   "bam": "8b9a819833ad4360",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:40) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:39",
+   "bam": "d22cce3200318790",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:41) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:40",
+   "bam": "859d5fe08a0ab4fa",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:42) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:41",
+   "bam": "e3da7bf5e8272fbc",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:43) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:42",
+   "bam": "b3a55d47f137d1b5",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:44) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:44",
+   "bam": "77ad9e7e1ae4e97c",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:45) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:50",
+   "bam": "e2915ada2007475e",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:51) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:51",
+   "bam": "f6a77288a1ace813",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:52) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:52",
+   "bam": "e45cee5121dea5b7",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:53) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:57",
+   "bam": "64a61513c7455f58",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:58) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:58",
+   "bam": "296110155b263004",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:59) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
+  },
+  {
+   "ma": "tltk:59",
+   "bam": "2c401a212f471c65",
+   "ket_qua": "dat",
+   "can_cu": "Mục TLTK giữ nguyên từng chữ, chỉ đổi số thứ tự (cũ tltk:60) do xếp lại ABC sau khi thay 11 mục chưa có toàn văn.",
+   "vai": "agent Claude Opus 5.5 (phiên chính) — đối chiếu bản trước/sau sửa theo bảng ánh xạ số TLTK",
+   "thoi_diem": "2026-12-03T16:28:20",
+   "loai": "tltk"
   }
  ]
 }
