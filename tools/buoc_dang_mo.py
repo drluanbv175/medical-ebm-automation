@@ -52,6 +52,13 @@ danh sách khác rỗng ⇒ TỪ CHỐI ký (mã 1, không ghi ledger, không gh
 và GATE_A/GATE_B không bị chặn. Khoá ngoài thứ tự đã có từ trước vẫn giữ (không gỡ chữ ký cũ), nhưng từ nay không tạo
 thêm được. Test: `tests/test_chot_thu_tu_khau_20261129.py`.
 
+KHÂU MỞ CÓ KIỂM SOÁT (03/12/2026 — CAPA-20261203-01 của BTM). Sổ khoá (`exports/<mã>/qms/SO_KHOA.json`, công cụ
+`so_khoa.py mo`) ghi cổng đang MỞ bởi một CAPA ⇒ cổng đó KHÔNG phải «đã khoá», dù chấm sống còn PASS (nội dung chưa đổi
+từ lúc mở): nó là KHÂU CẦN HOÀN THIỆN — chỗ duy nhất được sửa — và chặn danh sách khoá phía sau (không trình ký cổng sau
+khi khâu trước đang sửa). Trước ngày này công cụ bỏ qua sổ khoá: BTM mở G1 qua CAPA mà khâu đang mở vẫn báo G2, governor
+và hòm việc báo «ĐÃ KHOÁ mà nay bị chặn» (vỡ khoá) cho chính khâu đang sửa có kiểm soát. Trạng thái chấm sống thô giữ ở
+`da_khoa_song` (so_khoa.chup dùng nó để KHOÁ LẠI). Sổ có mà không đọc được ⇒ cổng chấm sống PASS thành «không đo được»
+(fail-closed — không biết nó có đang mở hay không).
 MÃ THOÁT: 0 mọi khâu đã khoá · 1 có khâu mở · 2 không đo được (trên đường quyết định có cổng/chữ ký/bảng trách nhiệm
 không đo được) · 3 tham số sai (thiếu/sai mã đề tài, thư mục không có).
 
@@ -108,6 +115,7 @@ GHI_CHU_KHOA_NGOAI_THU_TU = ("đã khoá trước khi khâu trước nó đượ
 Cham = Callable[[str, str, Path], Dict[str, Any]]
 KhoaG2 = Callable[[str, Path], Tuple[bool, str]]
 TrachNhiem = Callable[[str, str, Path], Dict[str, Any]]
+MoKhoa = Callable[[str, Path], Dict[str, str]]  # {cổng: mã CAPA đang mở khoá cổng đó}
 
 
 def cong_cung() -> Tuple[str, ...]:
@@ -132,6 +140,51 @@ def _khoa_g2_that(study: str, out_dir: Path) -> Tuple[bool, str]:
     import g7_quality_gate as G7Q  # noqa: PLC0415 — import lười
 
     return G7Q.g2_da_duyet(study, out_dir, repo_root=out_dir.parent.parent)
+
+
+def _mo_khoa_that(study: str, out_dir: Path) -> Dict[str, str]:
+    """{cổng: mã CAPA} các cổng sổ khoá ghi đang MỞ CÓ KIỂM SOÁT (`mo_boi_capa`). Chưa có sổ ⇒ {}. Sổ có mà hỏng/sai
+    dạng ⇒ ném lỗi (người gọi coi là không đo được)."""
+    tep = Path(out_dir) / "qms" / "SO_KHOA.json"
+    if not tep.is_file():
+        return {}
+    so = json.loads(tep.read_text(encoding="utf-8"))
+    cong = so.get("cong") if isinstance(so, dict) else None
+    if not isinstance(cong, dict):
+        raise ValueError("sổ khoá sai dạng (thiếu «cong»)")
+    return {str(g): str(e["mo_boi_capa"]) for g, e in cong.items() if isinstance(e, dict) and e.get("mo_boi_capa")}
+
+
+def _doc_mo_khoa(mo_khoa: MoKhoa, study: str, out_dir: Path) -> Tuple[Dict[str, str], Optional[str]]:
+    """(bản đồ cổng→CAPA, lỗi đọc hoặc None)."""
+    try:
+        kq = mo_khoa(study, out_dir) or {}
+    except Exception as exc:  # noqa: BLE001 — không đọc được sổ ≠ không có khâu nào đang mở
+        return {}, f"{type(exc).__name__}: {str(exc)[:120]}"
+    return {str(k): str(v) for k, v in kq.items() if v}, None
+
+
+def _ap_so_khoa(gate: str, khoa: Optional[bool], ly: str, mo: Dict[str, str],
+                loi_so: Optional[str]) -> Tuple[Optional[bool], str]:
+    """Chấm sống đã khoá nhưng sổ khoá ghi cổng đang MỞ bởi CAPA ⇒ chưa khoá; sổ không đọc được ⇒ không đo được."""
+    if khoa is not True:
+        return khoa, ly
+    if loi_so:
+        return None, f"không đọc được sổ khoá ({loi_so}) — không biết {gate} có đang mở bởi CAPA hay không"
+    if gate in mo:
+        return False, (f"đang MỞ CÓ KIỂM SOÁT bởi {mo[gate]} (sổ khoá) — chấm sống: {ly}; chưa khoá lại thì không "
+                       "phải khoá")
+    return khoa, ly
+
+
+def ghi_chu_mo_khoa(study: str, gate: str, ma_capa: str, muc: str) -> str:
+    """Việc tại khâu đang mở có kiểm soát — trình tự: sửa tại nguồn theo CAPA → kiểm bằng chốt của chính khâu → người
+    có vai xác nhận lại tiêu chí người mà bộ chấm đòi (dấu vân tay nội dung mới) → khoá lại bằng sổ khoá → đóng CAPA.
+    Khâu này không vào danh sách ký cùng cổng sau: cổng sau ký được chỉ khi khâu này đã khoá lại (chốt thứ tự)."""
+    return (f"đang MỞ CÓ KIỂM SOÁT bởi {ma_capa} (chấm sống hiện: {muc}) — trình tự: sửa tại nguồn theo hành động "
+            f"khắc phục của CAPA → kiểm lại bằng chốt của {gate} → người có vai xác nhận lại tiêu chí người trên nội "
+            f"dung mới (nếu bộ chấm đòi) → khoá lại: `python3 tools/so_khoa.py chup --study {study} --ghi --vai "
+            "he_thong --ma so_khoa` → đánh giá hiệu lực, đóng CAPA; cổng sau chỉ trình ký khi khâu này đã khoá lại")
 
 
 def _trach_nhiem_that(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
@@ -183,21 +236,22 @@ def _do_cong(gate: str, study: str, out_dir: Path, cham: Cham) -> Tuple[bool, Di
 
 
 def khau_truoc_chua_khoa(study: str, gate: str, out_dir: Path, *, cham: Optional[Cham] = None,
-                         khoa_g2: Optional[KhoaG2] = None) -> List[Dict[str, Any]]:
+                         khoa_g2: Optional[KhoaG2] = None, mo_khoa: Optional[MoKhoa] = None) -> List[Dict[str, Any]]:
     """CHỐT THỨ TỰ KHÂU (bác sĩ 22/11 và 29/11/2026): các cổng ĐỨNG TRƯỚC `gate` (thứ tự số G0→G10) CHƯA khoá.
 
     Danh sách rỗng ⇒ mọi khâu trước đã khoá, được phép khoá `gate`. «Không đo được» tính là CHƯA khoá (fail-closed);
     cổng trước chưa có tài liệu cũng là chưa khoá. Dùng chung cho mọi nơi khoá một cổng (approve_gate…) để không nơi
-    nào cho khoá cổng sau khi khâu trước còn mở. Chỉ đọc."""
+    nào cho khoá cổng sau khi khâu trước còn mở. Cổng sổ khoá ghi đang MỞ bởi CAPA là CHƯA khoá. Chỉ đọc."""
     if gate not in CONG:
         raise ValueError(f"cổng không hợp lệ: {gate!r} (chỉ G0…G10)")
     cham = cham or _cham_that
     khoa_g2 = khoa_g2 or _khoa_g2_that
     out_dir = Path(out_dir)
+    mo, loi_so = _doc_mo_khoa(mo_khoa or _mo_khoa_that, study, out_dir)
     chua: List[Dict[str, Any]] = []
     for g in CONG[: CONG.index(gate)]:
         _co, song, muc = _do_cong(g, study, out_dir, cham)
-        khoa, ly = _da_khoa(g, muc, study, out_dir, khoa_g2)
+        khoa, ly = _ap_so_khoa(g, *_da_khoa(g, muc, study, out_dir, khoa_g2), mo, loi_so)
         if khoa is not True:
             chua.append({"gate": g, "muc": muc, "status": str(song.get("status") or muc), "da_khoa": khoa,
                          "ly_do": ly})
@@ -290,19 +344,22 @@ def _muc_khoa(gate: str, r: Dict[str, Any], tom: Optional[Dict[str, Any]]) -> Di
 
 
 def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2: Optional[KhoaG2] = None,
-              trach_nhiem: Optional[TrachNhiem] = None) -> Dict[str, Any]:
-    """Phân tích chuỗi khoá G0→G10 của một đề tài (chỉ đọc). Ba bộ đo tiêm được để kiểm thử; mặc định là bộ đo thật."""
+              trach_nhiem: Optional[TrachNhiem] = None, mo_khoa: Optional[MoKhoa] = None) -> Dict[str, Any]:
+    """Phân tích chuỗi khoá G0→G10 của một đề tài (chỉ đọc). Bốn bộ đo tiêm được để kiểm thử; mặc định là bộ đo thật."""
     cham = cham or _cham_that
     khoa_g2 = khoa_g2 or _khoa_g2_that
     trach_nhiem = trach_nhiem or _trach_nhiem_that
     out_dir = Path(out_dir)
+    mo, loi_so = _doc_mo_khoa(mo_khoa or _mo_khoa_that, study, out_dir)
     hang: List[Dict[str, Any]] = []
     for gate in CONG:  # thứ tự SỐ — mọi kết luận phía dưới dựa vào thứ tự này
         co, song, muc = _do_cong(gate, study, out_dir, cham)
-        khoa, ly_khoa = _da_khoa(gate, muc, study, out_dir, khoa_g2)
+        khoa_song, ly_song = _da_khoa(gate, muc, study, out_dir, khoa_g2)
+        khoa, ly_khoa = _ap_so_khoa(gate, khoa_song, ly_song, mo, loi_so)
         hang.append({"gate": gate, "cung": gate in cong_cung(), "muc": muc,
                      "status": str(song.get("status") or muc), "nguon": song.get("nguon"),
                      "ly_do_cham": song.get("ly_do"), "co_tai_lieu": co, "da_khoa": khoa, "ly_do_khoa": ly_khoa,
+                     "da_khoa_song": khoa_song, "mo_boi_capa": mo.get(gate),
                      "khong_do": muc == CS.KHONG_DO_DUOC or khoa is None, "vi_tri": None, "ghi_chu": None,
                      "hoan_thien": None})
 
@@ -325,6 +382,13 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
                 r["hoan_thien"] = tom
             if dat_muc and tom is not None and tom["ket_luan"] == CS.KHONG_DO_DUOC:
                 r["khong_do"] = True  # đúng mức để khoá mà không đo được bảng trách nhiệm ⇒ không tuyên «đạt chuẩn»
+            if r["mo_boi_capa"]:
+                # Khâu đang MỞ CÓ KIỂM SOÁT: không bao giờ «đạt chuẩn để khoá» qua chữ ký — khoá lại là việc của sổ khoá
+                # sau khi sửa tại nguồn và kiểm lại; danh sách khoá dừng ở đây.
+                i_chan = i
+                r["vi_tri"] = KHAU_CAN_HOAN_THIEN
+                r["ghi_chu"] = ghi_chu_mo_khoa(study, r["gate"], r["mo_boi_capa"], r["muc"])
+                break
             if dat_muc and tom is not None and tom["ket_luan"] in _HOAN_THIEN_MA_0:
                 r["vi_tri"] = CHO_KY
                 r["ghi_chu"] = f"đạt chuẩn để khoá ({ly_muc}; {tom['ket_luan']}) — gói ký đã chuẩn bị"
