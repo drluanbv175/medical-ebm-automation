@@ -85,6 +85,7 @@ LENH_DUOC_GOI: frozenset = frozenset({
     ("cham_diem_nghien_cuu.py", None),
     ("quan_tri_du_lieu.py", None),
     ("phan_tich_tac_dong.py", None),
+    ("tam_nguyen_tac_de_cuong.py", None),
 })
 # Miền quản trị dữ liệu (quan_tri_du_lieu.py) và nhóm khi CHƯA ĐẠT: D4 toàn vẹn sau khoá / D5 phả hệ G5→G6 hỏng là dữ
 # liệu ĐÃ KHOÁ bị lệch ⇒ vỡ khoá; D1 khai báo / D2 quy trình / D6 sàng PII ⇒ hệ sửa tại nguồn. D3 (chất lượng cổng G5)
@@ -97,6 +98,24 @@ _CO_CAM = ("--ghi", "--ap-dung", "--write")
 # tools/tu_de_xuat_viec.py ở repo gốc). Lý do khác ⇒ thông báo cho bác sĩ (cho qua là quyền bác sĩ).
 _LY_DO_VIEC_HE = re.compile(r"^(hệ còn việc:|cổng tiền đề chưa đạt:|bộ chấm phát tiêu chí chưa gán trách nhiệm|"
                             r"nguyên tắc \S+ «.*» chưa đo được)")
+
+# ⑫ MA TRẬN 8 NGUYÊN TẮC (03/12/2026 — CAPA-20261203-01 của BTM): ô 🔴/⚪ của ma trận đề cương trước đây không thành
+# việc của ai — TN-QC-10 ⚪ của BTM (sổ rủi ro thiếu khâu phân tích và khâu sai lệch) nằm im từ 01/12 tới khi bác sĩ
+# hỏi.
+# Phân loại theo MÃ PHÉP ĐO, theo đúng thứ tự khâu:
+#  • tiêu chí cổng «Gn-…» ⇒ khâu Gn; «NQ:…» ⇒ bỏ — bước ② (trách nhiệm cổng) và ⑤ (nhất quán xuyên cổng) đã đo đúng chỗ
+#    đó, chỉ giữ ⏳ khi khâu chưa tới lượt để báo cáo không mất dấu;
+#  • phép đo thuộc khâu SAU (_MT_KHAU — căn cứ ghi cạnh từng mã) ⇒ ⏳ khi khâu chưa tới lượt;
+#  • «HDKH:…» (biên bản Hội đồng Khoa học máy cho ĐÚNG bản đề cương — `hoi_dong_khoa_hoc.py`, Batch API tính phí) ⇒ MỘT
+#    việc người/đề tài: triệu tập là quyền bác sĩ; còn CAPA mở (đề cương đang sửa) ⇒ ⏳ — họp trên bản sắp đổi là phí;
+#  • còn lại: 🔴 ⇒ việc hệ (sửa tại nguồn); ⚪ ⇒ GỘP thành MỘT việc hệ/đề tài «hệ phải đo tiếp» (bác sĩ 30/11: ô ⚪ là
+#    việc hệ phải xây tiếp, không bao giờ xanh).
+_MT_KHAU = {
+    "DC-PHAI-SINH": "G6",  # công thức biến phái sinh tính SAU khi khoá G5, dùng ở G6 (g5_quality_gate: «calc» sau khoá)
+    "TN-KQ-01": "G6",  # so kết quả với SAP — cần dữ liệu đã khoá
+    "TN-QC-05": "G5",  # luật kiểm dữ liệu chạy ở G5; tham số T0 = ngày Hội đồng Y đức duyệt (có sau G2)
+}
+_MT_CONG = re.compile(r"^(G\d{1,2})-")
 
 ChayLenh = Callable[[List[str], int], Tuple[int, str, str]]
 
@@ -667,6 +686,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
     _do_diem(kq, st, chay, da_bao)
     _do_du_lieu(kq, st, chay)
     _do_tac_dong(kq, st, chay)
+    _do_ma_tran(kq, st, chay)
     kq["ket_luan"] = ket_luan(kq)
     kq["ly_do_ket_luan"] = giai_thich(kq)
     return kq
@@ -718,6 +738,76 @@ def _do_du_lieu(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
             kq["viec_he"].append(_viec("quan_tri_du_lieu", mo_ta, lenh))
         elif tt == "CHUA_DO" and ma != "D3":
             kq["khong_do"].append(_viec("quan_tri_du_lieu", f"chưa đo được — {mo_ta}", lenh))
+
+
+def _khau_chua_toi_luot(g: Optional[str], kq: Dict[str, Any]) -> bool:
+    """Khâu `g` chưa tới lượt: chưa khoá và đứng SAU khâu đang mở (không thấy khâu đang mở ⇒ False — không hoãn khi
+    không đo được thứ tự)."""
+    so, so_mo = _so_cong(g), _so_cong(kq.get("khau_dang_mo"))
+    return bool(g) and g not in (kq.get("da_khoa") or []) and so is not None and so_mo is not None and so > so_mo
+
+
+def _do_ma_tran(kq: Dict[str, Any], st: str, chay: ChayLenh) -> None:
+    """⑫ MA TRẬN 8 NGUYÊN TẮC (`tam_nguyen_tac_de_cuong`): ô 🔴/⚪ thành việc đúng nhóm theo thứ tự khâu (luật ở khối
+    _MT_KHAU). Mã thoát phải khớp tổng của JSON (0 không đỏ không ⚪ · 1 có đỏ · 2 có ⚪); lệch/không đọc được ⇒ ⚪."""
+    lenh = f"python3 tools/tam_nguyen_tac_de_cuong.py --study {st}"
+    rc, out, err = _goi(chay, ["tam_nguyen_tac_de_cuong.py", "--study", st, "--json"], 600, kq["vet"])
+    mt = _json_cuoi(out) if rc in (0, 1, 2) else None
+    tong = mt.get("tong") if isinstance(mt, dict) else None
+    o = mt.get("o") if isinstance(mt, dict) else None
+    ma_dung = (1 if tong.get("do") else 2 if tong.get("chua_do") else 0) if isinstance(tong, dict) else None
+    if not isinstance(o, dict) or ma_dung != rc:
+        kq["ma_tran"] = {"ket": "KHONG_DO"}
+        kq["khong_do"].append(_viec("ma_tran_8nt", f"không đọc được ma trận 8 nguyên tắc (mã {rc}) "
+                                    f"{err.strip()[:120]}", lenh))
+        return
+    kq["ma_tran"] = {"ket": "DO_DUOC", "tong": tong}
+    # Gộp theo mã phép đo (một mã có thể nằm ở nhiều ô) — giữ trạng thái nặng nhất và chi tiết đầu tiên.
+    theo_ma: Dict[str, Dict[str, Any]] = {}
+    for phan, hang in o.items():
+        for nt, o_ in (hang or {}).items() if isinstance(hang, dict) else []:
+            for pd in (o_ or {}).get("phep_do") or [] if isinstance(o_, dict) else []:
+                tt = pd.get("trang_thai") if isinstance(pd, dict) else None
+                if tt not in ("do", "chua_do") or not pd.get("ma"):
+                    continue
+                m = theo_ma.setdefault(str(pd["ma"]), {"trang_thai": tt, "o": [], "chi_tiet": ""})
+                if tt == "do":
+                    m["trang_thai"] = "do"
+                m["o"].append(f"{phan}×{nt}")
+                if not m["chi_tiet"]:
+                    m["chi_tiet"] = "; ".join(str(x) for x in pd.get("chi_tiet") or [])[:200]
+    hdkh: List[str] = []
+    con_lai: List[str] = []
+    capa_mo = any(x.get("nguon") == "capa" for x in kq.get("viec_he") or [])
+    mo = kq.get("khau_dang_mo") or "khâu đang mở"
+    for ma, m in sorted(theo_ma.items()):
+        mo_ta = f"{ma} ({len(m['o'])} ô, {'🔴' if m['trang_thai'] == 'do' else '⚪'}): {m['chi_tiet']}"
+        mc = _MT_CONG.match(ma)
+        khau = mc.group(1) if mc else _MT_KHAU.get(ma)
+        if khau and _khau_chua_toi_luot(khau, kq):
+            kq["cho_toi_luot"].append(_viec("ma_tran_8nt", f"{mo_ta} — chưa tới lượt: thuộc {khau} (chưa khoá, sau "
+                                            f"{mo}); làm khi {khau} tới lượt", lenh))
+        elif mc or ma.startswith("NQ:"):
+            continue  # ② / ⑤ đã đo đúng tiêu chí/trục này ở khâu hiện hành — không ghi trùng
+        elif ma.startswith("HDKH:"):
+            hdkh.append(ma)
+        elif m["trang_thai"] == "do":
+            kq["viec_he"].append(_viec("ma_tran_8nt", f"ô ĐỎ — sửa tại nguồn: {mo_ta}", lenh))
+        else:
+            con_lai.append(mo_ta)
+    if hdkh:
+        mo_ta = (f"{len(hdkh)} mục phiếu Hội đồng Khoa học ⚪ ({', '.join(hdkh)}): chưa có biên bản Hội đồng Khoa học "
+                 "còn hiệu lực cho ĐÚNG bản đề cương hiện hành — triệu tập Hội đồng Khoa học máy (Batch API, tính phí) "
+                 "là quyết định của bác sĩ; ước chi trước bằng `hoi_dong_khoa_hoc.py uoc-tinh`")
+        lenh_hd = f"python3 tools/hoi_dong_khoa_hoc.py uoc-tinh --study {st}"
+        if capa_mo:
+            kq["cho_toi_luot"].append(_viec("ma_tran_8nt", f"{mo_ta} — chưa tới lượt: đề tài còn CAPA mở (đề cương "
+                                            "đang sửa); triệu tập trên bản đã khoá lại", lenh_hd))
+        else:
+            kq["cho_nguoi"].append(_viec("ma_tran_8nt", mo_ta, lenh_hd, vai="PI"))
+    if con_lai:
+        kq["viec_he"].append(_viec("ma_tran_8nt", f"ma trận 8 nguyên tắc còn {len(con_lai)} phép đo ⚪ hệ phải đo "
+                                   "tiếp: " + " · ".join(con_lai)[:600], lenh))
 
 
 def goc_tac_dong(kq: Dict[str, Any]) -> List[str]:
@@ -777,8 +867,8 @@ _LUAT = {"VO_KHOA": "có mục vỡ khoá (khâu đã khoá bị đổi/chặn) 
 
 
 def _tom_tat_os(kq: Dict[str, Any]) -> List[str]:
-    """Ba dòng tóm tắt lớp «Research OS» (bảng điểm · quản trị dữ liệu · tác động) — dùng chung cho lý do kết luận và
-    báo cáo một trang. Phần không đo được hiện ⚪, không bao giờ in như đạt."""
+    """Các dòng tóm tắt lớp «Research OS» (bảng điểm · quản trị dữ liệu · ma trận 8 nguyên tắc · tác động) — dùng chung
+    cho lý do kết luận và báo cáo một trang. Phần không đo được hiện ⚪, không bao giờ in như đạt."""
     ra: List[str] = []
     dm = kq.get("diem")
     if isinstance(dm, dict):
@@ -797,6 +887,14 @@ def _tom_tat_os(kq: Dict[str, Any]) -> List[str]:
         else:
             ra.append(f"quản trị dữ liệu: {dl.get('ket_luan')} — "
                       + ", ".join(f"{k} {v}" for k, v in (dl.get("muc") or {}).items()))
+    mt = kq.get("ma_tran")
+    if isinstance(mt, dict):
+        if mt.get("ket") != "DO_DUOC":
+            ra.append("ma trận 8 nguyên tắc đề cương: ⚪ chưa đọc được")
+        else:
+            t = mt.get("tong") or {}
+            ra.append(f"ma trận 8 nguyên tắc đề cương: {t.get('xanh', 0)} ✅ · {t.get('do', 0)} 🔴 · "
+                      f"{t.get('chua_do', 0)} ⚪ (⚪ là việc hệ phải đo tiếp, không bao giờ xanh)")
     for td in kq.get("tac_dong") or []:
         if not isinstance(td, dict):
             continue
