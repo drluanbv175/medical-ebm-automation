@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-11-30",
+ "cap_nhat": "2026-12-03",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -1590,6 +1590,10 @@
    "nguyen_tac": {
     "tong:bang_chung": "quyết định dựa trên toàn văn, không chỉ abstract"
    }
+  },
+  "lam_moi_obsidian_sau_ky.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "kết nối phụ KN-09 (03/12/2026): approve_gate.py ghi sổ + niêm phong xong thì đăng ký làm mới bản sao Obsidian đọc một chiều lúc thoát — không tạo artifact cổng, không đọc/ghi sổ cái, nuốt lỗi, không đổi mã thoát"
   },
   "list_studies.py": {
    "pham_vi": "nghien_cuu",
