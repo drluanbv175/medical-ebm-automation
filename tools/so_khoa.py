@@ -175,7 +175,9 @@ def trang_thai_khoa_that(study: str, out_dir: Path) -> Dict[str, bool]:
     import buoc_dang_mo as BDM  # noqa: PLC0415
 
     kq = BDM.phan_tich(study, out_dir)
-    return {r["gate"]: r["da_khoa"] is True for r in kq["cong"]}
+    # Chấm sống THÔ (`da_khoa_song`): `da_khoa` coi cổng đang mở bởi CAPA là chưa khoá (03/12/2026) — dùng nó ở đây thì
+    # `chup` không bao giờ khoá lại được cổng vừa sửa có kiểm soát.
+    return {r["gate"]: r.get("da_khoa_song", r["da_khoa"]) is True for r in kq["cong"]}
 
 
 def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, ghi: bool = False,

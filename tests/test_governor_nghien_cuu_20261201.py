@@ -80,6 +80,19 @@ def _tacdong(muc_do="CAO", ma=None, anh=None):
     return (rc if ma is None else ma, _j({"muc_do": muc_do, "anh_huong": anh, "trinh_tu": ["b1", "b2"]}), "")
 
 
+def _mt(o=None, ma=None):
+    """JSON giả của tam_nguyen_tac_de_cuong --json: `o` = {phần: {nguyên tắc: [(mã, trạng thái), …]}}; mã thoát như
+    công cụ thật (1 có đỏ · 2 có ⚪ · 0 sạch)."""
+    o = o or {}
+    oo = {ph: {nt: {"trang_thai": "chua_do", "phep_do": [{"ma": m, "trang_thai": t, "chi_tiet": [f"ct {m}"]}
+                                                         for m, t in ds]}
+               for nt, ds in hang.items()} for ph, hang in o.items()}
+    tt = [t for hang in o.values() for ds in hang.values() for _m, t in ds]
+    tong = {"xanh": 5, "do": tt.count("do"), "chua_do": tt.count("chua_do"), "khong_ap_dung": 0}
+    rc = 1 if tong["do"] else 2 if tong["chua_do"] else 0
+    return (rc if ma is None else ma, _j({"tong": tong, "o": oo}), "")
+
+
 def _mac_dinh():
     return {
         ("list_studies.py", None): (0, _j([{"study": ST, "recognized": True, "system": False}]), ""),
@@ -97,6 +110,7 @@ def _mac_dinh():
         ("cham_diem_nghien_cuu.py", None): _diem(),
         ("quan_tri_du_lieu.py", None): _qtdl(),
         ("phan_tich_tac_dong.py", None): _tacdong(),
+        ("tam_nguyen_tac_de_cuong.py", None): _mt(),
     }
 
 
@@ -366,7 +380,7 @@ def test_danh_sach_lenh_duoc_goi_dung_tap_da_duyet():
         ("list_studies.py", None), ("buoc_dang_mo.py", None), ("nhat_quan_xuyen_cong.py", None),
         ("hop_dong_sap.py", "kiem"), ("so_khoa.py", "kiem"), ("capa.py", "ds"), ("nguyen_tac_cong.py", "thong-bao"),
         ("hoi_dong_cong.py", "trach-nhiem"), ("nguyen_tac_cong.py", "ba-truc"), ("cham_diem_nghien_cuu.py", None),
-        ("quan_tri_du_lieu.py", None), ("phan_tich_tac_dong.py", None)})
+        ("quan_tri_du_lieu.py", None), ("phan_tich_tac_dong.py", None), ("tam_nguyen_tac_de_cuong.py", None)})
 
 
 @pytest.mark.parametrize("lenh", [
