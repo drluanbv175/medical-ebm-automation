@@ -91,7 +91,8 @@ def trang_thai_tu_so_khoa(so_cong: Dict[str, Any], out_dir: Path) -> Dict[str, A
     import buoc_dang_mo as BDM  # noqa: PLC0415 — «có tài liệu» dùng ĐÚNG định nghĩa của buoc_dang_mo (checkpoint + GN_*)
 
     o = Path(out_dir)
-    return {"cong": [{"gate": g, "da_khoa": g in so_cong, "co_tai_lieu": BDM.co_tai_lieu(o, g)} for g in CONG]}
+    return {"cong": [{"gate": g, "da_khoa": g in so_cong, "co_tai_lieu": BDM.co_tai_lieu(o, g)} for g in CONG],
+            "nguon": "so_khoa"}
 
 
 def _trang_thai_that(study: str, out_dir: Path) -> Dict[str, Any]:
@@ -106,7 +107,7 @@ def _trang_thai_that(study: str, out_dir: Path) -> Dict[str, Any]:
     if not K.tep_so(qms).is_file():
         import buoc_dang_mo as BDM  # noqa: PLC0415
 
-        return BDM.phan_tich(study, out_dir)
+        return {**BDM.phan_tich(study, out_dir), "nguon": "buoc_dang_mo"}
     return trang_thai_tu_so_khoa(dict(K.doc_so(qms).get("cong") or {}), out_dir)
 
 
@@ -159,7 +160,7 @@ def phan_tich(study: str, out_dir: Path, *, cong: Optional[str] = None, thong_so
     deps = deps or phu_thuoc()
     kq: Dict[str, Any] = {"study": study, "diem_goc": None, "cong_goc": [], "anh_huong": [], "thong_so_lien_quan": [],
                           "muc_do": "KHONG_DO_DUOC", "ly_do_muc_do": [], "trinh_tu": [], "khong_do": [],
-                          "canh_bao_nguon": []}
+                          "canh_bao_nguon": [], "nguon_khoa": None}
     try:
         tat_ca_ts = ds_thong_so(study, out_dir)
     except Exception as exc:  # noqa: BLE001 — không đo được ⇒ ghi rõ, không đoán
@@ -219,6 +220,9 @@ def phan_tich(study: str, out_dir: Path, *, cong: Optional[str] = None, thong_so
     try:
         tt = trang_thai(study, out_dir)
         hang = {r.get("gate"): r for r in tt.get("cong") or [] if isinstance(r, dict)}
+        # Nguồn trạng thái khoá khai RÕ để bên đọc (gói trình ở repo gốc) phân biệt bản lấy khoá từ SỔ KHOÁ với bản cũ
+        # lấy theo tiến độ (báo sai khâu đang mở theo CAPA là «chưa khoá») — thiếu trường ⇒ bên đọc coi là chưa đủ tin.
+        kq["nguon_khoa"] = tt.get("nguon")
     except Exception as exc:  # noqa: BLE001
         hang = None
         kq["khong_do"].append(f"trạng thái khoá (sổ khoá · buoc_dang_mo): {type(exc).__name__}: {str(exc)[:120]}")
@@ -321,7 +325,10 @@ def trinh_tu(study: str, kq: Dict[str, Any]) -> List[str]:
 def in_bao_cao(kq: Dict[str, Any]) -> str:
     dg = kq.get("diem_goc") or {}
     dong = [f"PHÂN TÍCH TÁC ĐỘNG — {kq['study']} · thay đổi {dg.get('loai', '?')} «{dg.get('gia_tri', '?')}»",
-            f"Mức tác động: {kq['muc_do']} — " + "; ".join(kq["ly_do_muc_do"] or kq["khong_do"] or ["—"])]
+            f"Mức tác động: {kq['muc_do']} — " + "; ".join(kq["ly_do_muc_do"] or kq["khong_do"] or ["—"]),
+            "Trạng thái khoá theo: " + {"so_khoa": "SỔ KHOÁ (qms/SO_KHOA.json)",
+                                         "buoc_dang_mo": "tiến độ buoc_dang_mo (đề tài chưa có sổ khoá)"}.get(
+                str(kq.get("nguon_khoa")), "không rõ")]
     for a in kq["anh_huong"]:
         nhan = {"goc": "● gốc", "ha_nguon": "↳ hạ nguồn", "chua_thong_so": "≡ cùng thông số"}[a["quan_he"]]
         dong.append(f"  {nhan} {a['gate']}: " + " · ".join(a["hau_qua"]))

@@ -452,7 +452,7 @@ def test_ptd_khoa_lay_tu_so_khoa_ke_ca_khau_dang_mo_theo_capa(repo, monkeypatch)
     assert [g for g, a in hang.items() if a["da_khoa"] is True] == ["G0", "G1", "G3"]
     assert all(a["da_khoa"] is False for g, a in hang.items() if g not in ("G0", "G1", "G3"))
     assert hang["G0"]["co_tai_lieu"] is True and hang["G2"]["co_tai_lieu"] is False
-    assert kq["khong_do"] == [] and kq["muc_do"] == "CAO"
+    assert kq["khong_do"] == [] and kq["muc_do"] == "CAO" and kq["nguon_khoa"] == "so_khoa"
     assert PTD.ma_thoat(kq) == 1
 
 
@@ -465,7 +465,7 @@ def test_ptd_chua_co_so_khoa_thi_dung_buoc_dang_mo(tmp_path, monkeypatch):
     monkeypatch.setattr(BDM, "phan_tich", lambda s, o: goi.append(s) or {"cong": [
         {"gate": g, "da_khoa": g == "G0", "co_tai_lieu": g == "G0"} for g in Q.CONG]})
     kq = PTD.phan_tich(ST, out, cong="G0")
-    assert goi == [ST]
+    assert goi == [ST] and kq["nguon_khoa"] == "buoc_dang_mo"
     assert [a["gate"] for a in kq["anh_huong"] if a["da_khoa"]] == ["G0"]
 
 
@@ -473,5 +473,5 @@ def test_ptd_so_khoa_hong_la_khong_do_duoc(repo):
     q = _q(repo)
     K.tep_so(q).write_text("{hỏng", encoding="utf-8", newline="\n")
     kq = PTD.phan_tich(ST, repo / "exports" / ST, cong="G0")
-    assert kq["muc_do"] == "KHONG_DO_DUOC" and PTD.ma_thoat(kq) == 2
+    assert kq["muc_do"] == "KHONG_DO_DUOC" and PTD.ma_thoat(kq) == 2 and kq["nguon_khoa"] is None
     assert any(x.startswith("trạng thái khoá (sổ khoá") for x in kq["khong_do"])
