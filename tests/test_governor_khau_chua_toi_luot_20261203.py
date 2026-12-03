@@ -36,8 +36,9 @@ def _bdm_btm(chua_lam_tiep=("G4", "G6")):
 
 def test_g4_chua_lam_tiep_thi_hop_dong_sap_la_chua_toi_luot():
     kq = G.do_mot_de_tai(ST, Chay(buoc_dang_mo_py=(1, _j(_bdm_btm()), ""), hop_dong_sap_py__kiem=SAI), [])
-    he = _mo_ta(kq, "viec_he", "hop_dong_sap")
-    assert len(he) == 1 and not _mo_ta(kq, "vo_khoa")
+    # 03/12/2026 (#486): việc chưa tới lượt vào nhóm ⏳ `cho_toi_luot`, KHÔNG ở 🤖 «hệ làm tiếp».
+    he = _mo_ta(kq, "cho_toi_luot", "hop_dong_sap")
+    assert len(he) == 1 and not _mo_ta(kq, "vo_khoa") and not _mo_ta(kq, "viec_he", "hop_dong_sap")
     assert "chưa tới lượt" in he[0] and "G4 chưa được làm tiếp" in he[0]
     assert "sau khi G2 khoá" in he[0]  # điều kiện tới lượt nêu đúng khâu đang mở
     assert he[0].startswith("SAP đã ĐỔI")  # lỗi gốc của công cụ vẫn đứng đầu (truy vết)
@@ -48,7 +49,7 @@ def test_g4_da_duoc_lam_tiep_thi_van_la_viec_he_lam_ngay():
     kq = G.do_mot_de_tai(ST, Chay(buoc_dang_mo_py=(1, _j(_bdm_btm(chua_lam_tiep=("G6",))), ""),
                                   hop_dong_sap_py__kiem=SAI), [])
     he = _mo_ta(kq, "viec_he", "hop_dong_sap")
-    assert len(he) == 1 and "chưa tới lượt" not in he[0]
+    assert len(he) == 1 and "chưa tới lượt" not in he[0] and not _mo_ta(kq, "cho_toi_luot")
 
 
 def test_g4_da_khoa_van_la_vo_khoa_du_co_trong_chua_lam_tiep():
@@ -57,5 +58,5 @@ def test_g4_da_khoa_van_la_vo_khoa_du_co_trong_chua_lam_tiep():
     b["chua_lam_tiep"] = ["G4"]  # dữ liệu mâu thuẫn có chủ ý: khoá thắng
     kq = G.do_mot_de_tai(ST, Chay(buoc_dang_mo_py=(1, _j(b), ""), hop_dong_sap_py__kiem=SAI), [])
     vo = _mo_ta(kq, "vo_khoa", "hop_dong_sap")
-    assert vo and not _mo_ta(kq, "viec_he", "hop_dong_sap")
+    assert vo and not _mo_ta(kq, "viec_he", "hop_dong_sap") and not _mo_ta(kq, "cho_toi_luot")
     assert "chưa tới lượt" not in vo[0]  # vỡ khoá không bao giờ được nói như việc «chờ tới lượt»

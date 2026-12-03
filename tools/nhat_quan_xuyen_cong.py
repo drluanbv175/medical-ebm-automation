@@ -857,6 +857,10 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
                                  _ty_le))
 
     ket += truc_chuoi(out_dir, study, meta, sap_text)  # 15/11/2026: chuỗi đầy đủ vấn đề → … → đề cương
+    for k in ket:
+        # 03/12/2026: cổng chịu trách nhiệm của trục (TRUC_THEO_CONG) đi kèm trong JSON — governor đọc qua tiến trình
+        # con (không import) để biết nguồn còn thiếu thuộc khâu nào (khâu chưa được làm tiếp ⇒ «chưa tới lượt»).
+        k.setdefault("cong_trach_nhiem", list(TRUC_THEO_CONG.get(k["ma"], ())))
     tong = {m: sum(1 for k in ket if k["muc"] == m) for m in _THU_TU_MUC}
     thiet_ke = next(iter(ma_tk)) if len(ma_tk) == 1 else None
     return {"study": study, "thiet_ke": thiet_ke, "thong_so": ket, "tong": tong,

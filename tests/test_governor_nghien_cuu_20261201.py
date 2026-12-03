@@ -407,7 +407,10 @@ def test_trach_nhiem_phan_viec_he_va_cho_nguoi():
           "chua_phan_cong": ["G2-X"], "cho_cong_truoc": [{"id": "G2-AUTO-2", "viec": "đợi G1"}]}
     kq = _do(hoi_dong_cong_py__trach_nhiem=(1, _j(tn), ""))
     he = _mo_ta(kq, "viec_he", "hoi_dong_cong")
-    assert any("G2-AUTO-1" in x for x in he) and any("G2-X" in x for x in he) and any("G2-AUTO-2" in x for x in he)
+    assert any("G2-AUTO-1" in x for x in he) and any("G2-X" in x for x in he)
+    # 03/12/2026: việc chờ cổng tiền đề là ⏳ chờ tới lượt (điều phối cổng trước chịu trách nhiệm), không phải 🤖.
+    assert not any("G2-AUTO-2" in x for x in he)
+    assert any("G2-AUTO-2" in x for x in _mo_ta(kq, "cho_toi_luot", "hoi_dong_cong"))
     assert kq["cho_nguoi"][0]["vai"] == "IRB"
     assert kq["ket_luan"] == "CO_VIEC_HE"
 
@@ -676,7 +679,8 @@ def test_luot_sach_ma_0():
     bdm = _bdm(dang_mo=None, can_ht=None, khoa=tuple(CONG))
     kq = G.luot([ST], Chay(buoc_dang_mo_py=(0, _j(bdm), "")))
     assert kq["de_tai"][0]["ket_luan"] == "DA_KHOA_HET" and kq["ma_thoat"] == 0
-    assert kq["tong"] == {k: 0 for k in ("vo_khoa", "viec_he", "cho_nguoi", "goi_ky", "cong_chan_bao", "khong_do")}
+    assert kq["tong"] == {k: 0 for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky",
+                                         "cong_chan_bao", "khong_do")}
 
 
 def test_de_tai_that_doc_tu_gate_contract():

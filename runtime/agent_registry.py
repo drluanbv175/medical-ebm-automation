@@ -282,8 +282,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 02/12/2026: gộp nhánh chính (Research Governor #466) vào PR nguyên tắc vấn đề/phần mềm — sinh lại manifest.
 # 02/12/2026: dieu-phoi-nghien-cuu — hai bộ VD-01…12/PM-01…12 ĐÃ DUYỆT nguyên văn, khoá băm BAM_DA_DUYET — sinh lại.
 # 02/12/2026: chép 3 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "234ba4cf81b9ced980d052126dfb27ec3653772e574a6e7fb31b45fc7072693c"
+    "9101b8e03f14b08918110321df26af6b43a544073f255f9dd8c0634ace2d466f"
 )
 
 MINIMUM_AGENT_COUNT = 64
