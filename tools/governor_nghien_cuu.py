@@ -15,9 +15,9 @@ Lệnh:
   python3 tools/governor_nghien_cuu.py hien-chuong [--json]
       0 đạt · 1 có lỗi · 2 không lỗi nhưng còn phần chưa đo được (⚪ — vd vắng repo gốc EBM) · 3 tham số sai
   python3 tools/governor_nghien_cuu.py luot [--study <mã> ...] [--ghi] [--json]
-      0 mọi khâu đã khoá, không việc nào · 1 có việc (vỡ khoá · việc hệ · việc người · gói ký) · 2 có phần không đo
-      được · 3 tham số sai. `--ghi` lưu `state/governor/luot-gan-nhat.json` (+ bản theo ngày); không cờ thì không
-      ghi gì.
+      0 mọi khâu đã khoá, không việc nào · 1 có việc (vỡ khoá · việc hệ · chờ tới lượt · việc người · gói ký) · 2 có
+      phần không đo được · 3 tham số sai. `--ghi` lưu `state/governor/luot-gan-nhat.json` (+ bản theo ngày); không cờ
+      thì không ghi gì.
   python3 tools/governor_nghien_cuu.py bao-cao [--tep <json>] [--toi-da-ngay N]
       In báo cáo một trang từ lượt đã lưu; lượt cũ hơn hạn ⇒ ⚪ và mã 2.
 
@@ -25,6 +25,11 @@ GIẢI THÍCH & TRUY VẾT (bác sĩ 01/12/2026: «…mọi quyết định ph�
 để lại một dòng `vet` (lệnh · mã thoát · SHA-256 đầu ra · số giây) và mỗi kết luận đề tài có `ly_do_ket_luan` (luật đã
 áp + nguồn của từng mục). Mỗi gói ký được kiểm BA TRỤC (`nguyen_tac_cong.py ba-truc` — khoa học · đạo đức & nguyên tắc
 · chất lượng; chỉ đọc): chưa đủ ⇒ không trình như gói sẵn sàng, ghi thành việc hệ kèm lý do theo trục.
+
+THỨ TỰ KHÂU (03/12/2026 — NGUYÊN TẮC TỔNG (a) «sửa đúng khâu rồi khoá»): việc hệ của khâu CHƯA TỚI LƯỢT (chờ cổng
+tiền đề · trục nhất quán thiếu nguồn ở khâu chưa được làm tiếp · hợp đồng SAP khi G4 chưa được làm tiếp) vào nhóm
+riêng `cho_toi_luot` (⏳), không vào `viec_he` (🤖 «hệ làm tiếp»). Kết luận đề tài và hòm việc chỉ tính việc hệ làm
+được NGAY; nhóm ⏳ vẫn hiện đủ trong báo cáo một trang để không mất dấu.
 
 Ranh giới: công cụ CHỈ gọi các lệnh trong `LENH_DUOC_GOI` (đo, chỉ đọc) — không ký, không ghi sổ cái, không cho qua
 cổng, không mở khoá, không chụp sổ khoá. Cần bác sĩ kiểm chứng.
@@ -428,7 +433,8 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
     kq: Dict[str, Any] = {"study": st, "khau_dang_mo": None, "khau_can_hoan_thien": None, "da_khoa": [],
                           "co_tai_lieu": [],
                           "chua_lam_tiep": [], "khoa_ngoai_thu_tu": [], "vo_khoa": [], "viec_he": [],
-                          "cho_nguoi": [], "goi_ky": [], "cong_chan_bao": [], "khong_do": [], "vet": []}
+                          "cho_toi_luot": [], "cho_nguoi": [], "goi_ky": [], "cong_chan_bao": [], "khong_do": [],
+                          "vet": []}
     vet = kq["vet"]
     # ① Khâu đang mở / cần hoàn thiện / đã khoá / gói ký.
     rc, out, err = _goi(chay, ["buoc_dang_mo.py", "--study", st, "--json"], 240, vet)
@@ -471,9 +477,11 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                                              vai=x.get("vai")))
             for x in tn.get("chua_phan_cong") or []:
                 kq["viec_he"].append(_viec("hoi_dong_cong", f"{khau}: tiêu chí chưa gán trách nhiệm {x}", lenh))
+            # Việc của khâu này nhưng đang chờ cổng tiền đề (điều phối cổng TRƯỚC chịu trách nhiệm) ⇒ ⏳ chờ tới lượt,
+            # không phải «hệ làm tiếp» (03/12/2026 — NGUYÊN TẮC TỔNG (a)).
             for x in tn.get("cho_cong_truoc") or []:
-                kq["viec_he"].append(_viec("hoi_dong_cong", f"{khau} chờ cổng tiền đề {x.get('id', '?')}: "
-                                           f"{x.get('viec') or x.get('label')}", lenh))
+                kq["cho_toi_luot"].append(_viec("hoi_dong_cong", f"{khau} chờ cổng tiền đề {x.get('id', '?')}: "
+                                                f"{x.get('viec') or x.get('label')}", lenh))
     # ③ Sổ khoá: khâu đã khoá bị đổi ngoài CAPA ⇒ VỠ KHOÁ; chưa khởi tạo mà đã có khâu khoá ⇒ việc hệ.
     rc, out, err = _goi(chay, ["so_khoa.py", "kiem", "--study", st], 60, vet)
     if rc == 1:
@@ -534,7 +542,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                     mo = kq.get("khau_can_hoan_thien") or kq.get("khau_dang_mo") or "khâu đang mở"
                     mo_ta += (f" — chưa tới lượt: nguồn còn thiếu ở {', '.join(cho)} (khâu chưa được làm "
                               f"tiếp/chưa tới); so được khi các khâu đó được làm sau khi {mo} khoá")
-                kq["viec_he"].append(_viec("nhat_quan_xuyen_cong", mo_ta, lenh))
+                kq["cho_toi_luot" if cho else "viec_he"].append(_viec("nhat_quan_xuyen_cong", mo_ta, lenh))
             elif muc == "can_xem":
                 kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"cần xem: {ten}", lenh))
     # ⑥ Hợp đồng SAP ↔ SAP hiện tại — chỉ khi đề tài đã có tài liệu G4 (trước G4 chưa có SAP để đối chiếu).
@@ -554,6 +562,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                 mo = kq.get("khau_can_hoan_thien") or kq.get("khau_dang_mo") or "khâu đang mở"
                 mo_ta = (f"{mo_ta} — chưa tới lượt: G4 chưa được làm tiếp; lập lại hợp đồng SAP sau khi {mo} khoá và "
                          "G4 được sinh lại (không sửa khâu sau trước)")
+                nhom = "cho_toi_luot"
             kq[nhom].append(_viec("hop_dong_sap", mo_ta, f"python3 tools/hop_dong_sap.py kiem --study {st}"))
     # ⑦ Cổng đang chặn (đo một lần cho mọi đề tài): đã khoá mà bị chặn ⇒ vỡ khoá; lý do thuộc hệ ⇒ việc hệ; còn lại
     # ⇒ THÔNG BÁO cho bác sĩ (mở/cho qua cổng là quyền bác sĩ — P-08).
@@ -690,7 +699,8 @@ def ket_luan(kq: Dict[str, Any]) -> str:
         return "CHO_NGUOI"
     if kq["khong_do"]:
         return "KHONG_DO_DUOC"
-    if kq["khau_dang_mo"] is None and kq["da_khoa"]:
+    # ⏳ còn việc hệ chờ tới lượt mà không thấy khâu đang mở ⇒ dữ liệu mâu thuẫn — không bao giờ «đã khoá hết».
+    if kq["khau_dang_mo"] is None and kq["da_khoa"] and not kq.get("cho_toi_luot"):
         return "DA_KHOA_HET"
     return "KHONG_DO_DUOC"
 
@@ -741,7 +751,7 @@ def giai_thich(kq: Dict[str, Any]) -> List[str]:
     """Giải thích kết luận: luật đã áp + số mục của từng nhóm + nguồn (công cụ đo) — đọc ngược được qua `vet`."""
     kl = kq.get("ket_luan") or ket_luan(kq)
     ra = [f"{kl}: {_LUAT.get(kl, 'kết luận lạ')}"]
-    for nhom in ("vo_khoa", "viec_he", "cho_nguoi", "cong_chan_bao", "khong_do"):
+    for nhom in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "cong_chan_bao", "khong_do"):
         ds = kq.get(nhom) or []
         if ds:
             nguon = sorted({str(x.get("nguon")) for x in ds})
@@ -790,13 +800,13 @@ def luot(studies: Optional[List[str]] = None, chay: ChayLenh = _chay_that, *, re
     if not isinstance(cong_chan, list) or (rc == 3) != bool(cong_chan):
         cong_chan = None
     de_tai = [do_mot_de_tai(st, chay, cong_chan) for st in studies]
-    tong = {k: sum(len(d[k]) for d in de_tai) for k in ("vo_khoa", "viec_he", "cho_nguoi", "goi_ky",
+    tong = {k: sum(len(d[k]) for d in de_tai) for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky",
                                                           "cong_chan_bao", "khong_do")}
     tong["khong_do"] += len(chung)
     tong["viec_he"] += len(viec_he_chung)
     if tong["khong_do"]:
         ma = 2
-    elif any(tong[k] for k in ("vo_khoa", "viec_he", "cho_nguoi", "goi_ky", "cong_chan_bao")):
+    elif any(tong[k] for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky", "cong_chan_bao")):
         ma = 1
     else:
         ma = 0
@@ -852,8 +862,10 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
         if st.get("khoa_ngoai_thu_tu"):
             d.append("- Khoá ngoài thứ tự (xác nhận lại sau khi khâu trước khoá): "
                      + ", ".join(st["khoa_ngoai_thu_tu"]))
-        for nhom, nhan in (("vo_khoa", "🔴 Vỡ khoá"), ("viec_he", "🤖 Hệ làm tiếp"), ("cong_chan_bao", "🔔 Cổng chặn"),
-                           ("cho_nguoi", "👤 Chờ người"), ("khong_do", "⚪ Chưa đo được")):
+        for nhom, nhan in (("vo_khoa", "🔴 Vỡ khoá"), ("viec_he", "🤖 Hệ làm tiếp"),
+                           ("cho_toi_luot", "⏳ Chờ tới lượt (việc hệ xếp sau khâu đang mở)"),
+                           ("cong_chan_bao", "🔔 Cổng chặn"), ("cho_nguoi", "👤 Chờ người"),
+                           ("khong_do", "⚪ Chưa đo được")):
             for v in st.get(nhom) or []:
                 vai = f" [{v['vai']}]" if v.get("vai") else ""
                 d.append(f"- {nhan}{vai}: {v['mo_ta']}" + (f" — `{v['lenh']}`" if v.get("lenh") else ""))
@@ -870,7 +882,8 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
             d.append(f"  - vì: {ly}")
         d.append("")
     tg = kq.get("tong") or {}
-    d += [f"Tổng: vỡ khoá {tg.get('vo_khoa', 0)} · việc hệ {tg.get('viec_he', 0)} · chờ người {tg.get('cho_nguoi', 0)}"
+    d += [f"Tổng: vỡ khoá {tg.get('vo_khoa', 0)} · việc hệ {tg.get('viec_he', 0)} · chờ tới lượt "
+          f"{tg.get('cho_toi_luot', 0)} · chờ người {tg.get('cho_nguoi', 0)}"
           f" · gói ký {tg.get('goi_ky', 0)} · cổng chặn {tg.get('cong_chan_bao', 0)} · chưa đo được "
           f"{tg.get('khong_do', 0)}",
           "Không ký, không ghi sổ cái, không cho qua cổng — cho qua cổng là quyền bác sĩ. Cần bác sĩ kiểm chứng."]

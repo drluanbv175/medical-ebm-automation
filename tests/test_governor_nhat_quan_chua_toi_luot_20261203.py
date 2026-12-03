@@ -8,7 +8,9 @@ lên đầu «🤖 Hệ làm tiếp» như thể hệ phải bổ sung ngay — 
 TỔNG NGHIÊN CỨU (a). Cùng loại lỗi đã vá ở mục ⑥ (hợp đồng SAP, PR y khoa #485), nay ở mục ⑤.
 Cách vá: NQ kèm `cong_trach_nhiem` (TRUC_THEO_CONG) cho từng trục trong JSON (governor đo qua tiến trình con, không
 import); governor lấy các cổng chịu trách nhiệm còn THIẾU nguồn có giá trị — tất cả chưa tới lượt (chưa được làm tiếp,
-hoặc chưa có tài liệu và sau khâu đang mở) ⇒ gắn «chưa tới lượt». Một cổng thiếu đã tới lượt ⇒ việc hệ thường.
+hoặc chưa có tài liệu và sau khâu đang mở) ⇒ gắn «chưa tới lượt» và vào nhóm ⏳ `cho_toi_luot` (không vào 🤖
+`viec_he`). Một cổng thiếu đã tới lượt ⇒ việc hệ thường. Cùng lượt: ② việc «chờ cổng tiền đề» cũng vào ⏳; kết luận đề
+tài chỉ tính việc hệ làm được NGAY.
 Bộ chạy lệnh giả (ngoại tuyến), không chạm đề tài thật. Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -55,8 +57,8 @@ def _do(bdm, *truc):
 
 def test_btm_alpha_thieu_phia_sap_o_g4_chua_lam_tiep_la_chua_toi_luot():
     kq = _do(_bdm_btm(), _truc())
-    he = _mo_ta(kq, "viec_he", "nhat_quan_xuyen_cong")
-    assert len(he) == 1 and not _mo_ta(kq, "vo_khoa")
+    he = _mo_ta(kq, "cho_toi_luot", "nhat_quan_xuyen_cong")
+    assert len(he) == 1 and not _mo_ta(kq, "vo_khoa") and not _mo_ta(kq, "viec_he", "nhat_quan_xuyen_cong")
     assert he[0].startswith("chua_du: Alpha (α)")  # mô tả gốc của NQ vẫn đứng đầu (truy vết)
     assert "chưa tới lượt" in he[0]
     assert "G4" in he[0] and "G10" in he[0]  # nêu đúng các cổng còn thiếu nguồn
@@ -68,7 +70,7 @@ def test_nguon_rong_khong_tinh_la_co():
     nguon = [{"cong": "G3", "noi": "G3_checkpoint.alpha", "gia_tri": 0.05},
              {"cong": "G4", "noi": "SAP §12 Alpha (α)", "gia_tri": None},
              {"cong": "G4", "noi": "SAP §2", "gia_tri": ""}]
-    he = _mo_ta(_do(_bdm_btm(), _truc(nguon=nguon)), "viec_he", "nhat_quan_xuyen_cong")
+    he = _mo_ta(_do(_bdm_btm(), _truc(nguon=nguon)), "cho_toi_luot", "nhat_quan_xuyen_cong")
     assert len(he) == 1 and "chưa tới lượt" in he[0] and "G4" in he[0]
 
 
@@ -139,3 +141,48 @@ def test_nq_kem_cong_trach_nhiem_cho_moi_truc(tmp_path):
     for k in r["thong_so"]:
         assert k["cong_trach_nhiem"] == list(NQ.TRUC_THEO_CONG.get(k["ma"], ())), k["ma"]
     assert any(k["ma"] == "alpha" and k["cong_trach_nhiem"] == TRACH_ALPHA for k in r["thong_so"])
+
+
+def _khong_cho(kq):
+    return not kq["cho_toi_luot"]
+
+
+def test_viec_he_lam_ngay_khong_lot_vao_nhom_cho():
+    """Ba ca «việc hệ làm ngay» ở trên: nhóm ⏳ phải rỗng (không giấu việc hiện tại vào nhóm chờ)."""
+    b_mo_g4 = _bdm_btm(chua_lam_tiep=("G6",), dang_mo="G4", khoa=("G0", "G1", "G2", "G3"))
+    assert _khong_cho(_do(b_mo_g4, _truc()))
+    assert _khong_cho(_do(_bdm_btm(), _truc(trach=None)))
+    nguon = [{"cong": "G3", "noi": "a", "gia_tri": 0.05}, {"cong": "G4", "noi": "b", "gia_tri": 0.01}]
+    assert _khong_cho(_do(_bdm_btm(), _truc(muc="lech_mem", nguon=nguon)))
+
+
+def test_chi_con_viec_cho_toi_luot_thi_ket_luan_cho_nguoi_khong_phai_co_viec_he():
+    """Đúng hình C1a 03/12: mọi việc hệ của khâu cần hoàn thiện (G5) đều chờ cổng tiền đề G2/G4 (chữ ký người) ⇒ phần
+    của hệ HIỆN TẠI đã xong ⇒ CHO_NGUOI (không còn «🤖 hệ còn 6 việc» trên hòm việc)."""
+    tn = {"agent_con_viec": [], "chua_phan_cong": [],
+          "cho_nguoi": [{"id": "G5-HUMAN-01", "label": "PI phê duyệt G5", "vai": "DATA_MANAGER"}],
+          "cho_cong_truoc": [{"id": "G5-AUTO-05", "viec": "Hoàn tất G2 IRB/IEC và G4 SAP trong approval ledger"},
+                             {"id": "G5-AUTO-06", "viec": "Nạp dữ liệu — chưa tới lượt: chờ G5-AUTO-05 (G2, G4)"}]}
+    b = _bdm(dang_mo="G2", can_ht="G5", khoa=("G0", "G1", "G3", "G4"))
+    b["chua_lam_tiep"] = ["G6", "G10"]
+    kq = G.do_mot_de_tai(ST, Chay(buoc_dang_mo_py=(1, _j(b), ""),
+                                  hoi_dong_cong_py__trach_nhiem=(1, _j(tn), "")), [])
+    assert not kq["viec_he"] and len(_mo_ta(kq, "cho_toi_luot", "hoi_dong_cong")) == 2
+    assert kq["ket_luan"] == "CHO_NGUOI"
+    assert any(ly.startswith("cho_toi_luot: 2 mục") for ly in kq["ly_do_ket_luan"])
+
+
+def test_cho_toi_luot_khong_bao_gio_thanh_da_khoa_het():
+    """Dữ liệu mâu thuẫn (không thấy khâu đang mở mà vẫn có việc ⏳) ⇒ ⚪, không bao giờ 🟢 «mọi khâu đã khoá»."""
+    kq = {"vo_khoa": [], "viec_he": [], "cho_toi_luot": [{"nguon": "x", "mo_ta": "y"}], "cho_nguoi": [],
+          "goi_ky": [], "cong_chan_bao": [], "khong_do": [], "khau_dang_mo": None, "da_khoa": list(G.CONG)}
+    assert G.ket_luan(kq) == "KHONG_DO_DUOC"
+
+
+def test_luot_dem_va_bao_cao_hien_nhom_cho_toi_luot():
+    """Lượt đếm nhóm ⏳ vào tổng + mã thoát 1 (còn việc), báo cáo một trang in nhóm ⏳ — không mất dấu."""
+    kq = G.luot([ST], Chay(buoc_dang_mo_py=(1, _j(_bdm_btm()), ""), nhat_quan_xuyen_cong_py=_nq(_truc())))
+    assert kq["tong"]["cho_toi_luot"] == 1 and kq["tong"]["viec_he"] == 0 and kq["ma_thoat"] in (1, 2)
+    md = G.bao_cao_md(kq)
+    assert "⏳ Chờ tới lượt" in md and "chưa tới lượt: nguồn còn thiếu ở G4, G10" in md
+    assert "chờ tới lượt 1" in md
