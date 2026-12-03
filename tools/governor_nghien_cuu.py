@@ -29,7 +29,10 @@ GIẢI THÍCH & TRUY VẾT (bác sĩ 01/12/2026: «…mọi quyết định ph�
 THỨ TỰ KHÂU (03/12/2026 — NGUYÊN TẮC TỔNG (a) «sửa đúng khâu rồi khoá»): việc hệ của khâu CHƯA TỚI LƯỢT (chờ cổng
 tiền đề · trục nhất quán thiếu nguồn ở khâu chưa được làm tiếp · hợp đồng SAP khi G4 chưa được làm tiếp) vào nhóm
 riêng `cho_toi_luot` (⏳), không vào `viec_he` (🤖 «hệ làm tiếp»). Kết luận đề tài và hòm việc chỉ tính việc hệ làm
-được NGAY; nhóm ⏳ vẫn hiện đủ trong báo cáo một trang để không mất dấu.
+được NGAY; nhóm ⏳ vẫn hiện đủ trong báo cáo một trang để không mất dấu. Việc của NGƯỜI cũng theo thứ tự đó: khâu cần
+hoàn thiện còn chờ cổng tiền đề chưa khoá (vd. G5 chờ G2 IRB + G4 SAP) ⇒ việc người của khâu đó vào ⏳ kèm vai; trục
+«cần xem» mà mọi cổng chịu trách nhiệm đều sau khâu đang mở và chưa khoá ⇒ ⏳. Lệch kết cục chính (khai
+`vai_giai_quyet`) KHÔNG bao giờ hoãn — liêm chính luôn trình ngay.
 
 Ranh giới: công cụ CHỈ gọi các lệnh trong `LENH_DUOC_GOI` (đo, chỉ đọc) — không ký, không ghi sổ cái, không cho qua
 cổng, không mở khoá, không chụp sổ khoá. Cần bác sĩ kiểm chứng.
@@ -428,11 +431,46 @@ def _nguon_thieu_chua_toi_luot(x: Dict[str, Any], kq: Dict[str, Any]) -> List[st
     return thieu if thieu and all(_chua_toi(g) for g in thieu) else []
 
 
+def cong_tien_de_chua_khoa(tn: Dict[str, Any], kq: Dict[str, Any]) -> List[str]:
+    """Cổng tiền đề CHƯA KHOÁ mà khâu cần hoàn thiện đang chờ (03/12/2026). Đọc `cho_cong_truoc[*].cong` của bảng trách
+    nhiệm (`hoi_dong_cong.py trach-nhiem` — cùng nguồn `buoc_dang_mo` dùng để kết luận CHO_CONG_TRUOC); bỏ cổng đã khoá
+    (dữ liệu mâu thuẫn ⇒ không hoãn việc người). Rỗng ⇒ khâu không chờ ai, việc của người là việc HIỆN HÀNH."""
+    da = set(kq.get("da_khoa") or [])
+    ra: List[str] = []
+    for x in tn.get("cho_cong_truoc") or []:
+        for g in (x.get("cong") or []) if isinstance(x, dict) else []:
+            if isinstance(g, str) and _so_cong(g) is not None and g not in da and g not in ra:
+                ra.append(g)
+    return sorted(ra, key=lambda g: _so_cong(g) or 0)
+
+
+def cong_xem_chua_toi_luot(x: Dict[str, Any], kq: Dict[str, Any]) -> List[str]:
+    """Trục «cần xem» của NQ mà MỌI cổng chịu trách nhiệm (`cong_trach_nhiem`) đều chưa tới lượt người xem (03/12/2026):
+    chưa khoá và không phải khâu hiện hành — khâu đang mở, hoặc khâu cần hoàn thiện khi khâu đó không chờ cổng tiền đề.
+    Ví dụ C1a: «SAP ↔ đặc tả phân tích G6» (G4, G6, G10) khi khâu đang mở là G2 — đặc tả G6 dựng từ SAP G4 CHƯA KÝ
+    (thống kê viên còn có thể yêu cầu sửa SAP khi ký) ⇒ duyệt đặc tả lúc này là làm khâu sau trước khâu trước. Có một
+    cổng đã khoá hoặc hiện hành ⇒ [] — người xem ngay. Thiếu `cong_trach_nhiem` (NQ cũ) hoặc không thấy khâu đang
+    mở ⇒ []."""
+    ky_vong = [g for g in x.get("cong_trach_nhiem") or [] if isinstance(g, str) and _so_cong(g) is not None]
+    mo = kq.get("khau_dang_mo")
+    if not ky_vong or not mo:
+        return []
+    hien_hanh = {mo}
+    if kq.get("khau_can_hoan_thien") and not kq.get("khau_ht_cho_cong_truoc"):
+        hien_hanh.add(kq["khau_can_hoan_thien"])
+    da = set(kq.get("da_khoa") or [])
+    if any(g in da or g in hien_hanh for g in ky_vong):
+        return []
+    so_mo = _so_cong(mo) or 0
+    return ky_vong if all((_so_cong(g) or 0) > so_mo for g in ky_vong) else []
+
+
 def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, Any]]]) -> Dict[str, Any]:
     """Đo một đề tài bằng các công cụ sẵn có; phân loại mọi phát hiện vào đúng nhóm. Không ghi gì."""
     kq: Dict[str, Any] = {"study": st, "khau_dang_mo": None, "khau_can_hoan_thien": None, "da_khoa": [],
                           "co_tai_lieu": [],
-                          "chua_lam_tiep": [], "khoa_ngoai_thu_tu": [], "vo_khoa": [], "viec_he": [],
+                          "chua_lam_tiep": [], "khoa_ngoai_thu_tu": [], "khau_ht_cho_cong_truoc": [],
+                          "vo_khoa": [], "viec_he": [],
                           "cho_toi_luot": [], "cho_nguoi": [], "goi_ky": [], "cong_chan_bao": [], "khong_do": [],
                           "vet": []}
     vet = kq["vet"]
@@ -472,9 +510,21 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                 mo_ta = f"{khau} {x.get('id', '?')}: {x.get('viec') or x.get('label')}"
                 kq["viec_he"].append(_viec("hoi_dong_cong", mo_ta,
                                            lenh, agent=x.get("agent_chuan_bi") or x.get("agent")))
+            tien_de = cong_tien_de_chua_khoa(tn, kq)
+            kq["khau_ht_cho_cong_truoc"] = tien_de
             for x in tn.get("cho_nguoi") or []:
-                kq["cho_nguoi"].append(_viec("hoi_dong_cong", f"{khau} {x.get('id', '?')}: {x.get('label')}", lenh,
-                                             vai=x.get("vai")))
+                mo_ta = f"{khau} {x.get('id', '?')}: {x.get('label')}"
+                if tien_de:
+                    # 03/12/2026 — NGUYÊN TẮC TỔNG (a): khâu này còn CHỜ CỔNG TIỀN ĐỀ chưa khoá (vd. C1a G5 chờ G2 IRB +
+                    # G4 SAP) ⇒ việc của người ở khâu này CHƯA TỚI LƯỢT. Trình người quản trị dữ liệu xác nhận vận
+                    # hành/SDV/sai số nhập liệu khi chưa có phê duyệt đạo đức là trình việc của khâu SAU trước khâu
+                    # trước — trước đây governor ghi 👤 «chờ người [DATA_MANAGER]» còn hòm việc đổi thành 🤖.
+                    kq["cho_toi_luot"].append(_viec(
+                        "hoi_dong_cong", f"{mo_ta} [{x.get('vai') or '?'}] — chưa tới lượt: {khau} chờ "
+                        f"{', '.join(tien_de)} khoá trước (gói ký theo thứ tự); trình người sau khi các cổng đó khoá",
+                        lenh, vai=x.get("vai")))
+                else:
+                    kq["cho_nguoi"].append(_viec("hoi_dong_cong", mo_ta, lenh, vai=x.get("vai")))
             for x in tn.get("chua_phan_cong") or []:
                 kq["viec_he"].append(_viec("hoi_dong_cong", f"{khau}: tiêu chí chưa gán trách nhiệm {x}", lenh))
             # Việc của khâu này nhưng đang chờ cổng tiền đề (điều phối cổng TRƯỚC chịu trách nhiệm) ⇒ ⏳ chờ tới lượt,
@@ -550,7 +600,15 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                               f"tiếp/chưa tới); so được khi các khâu đó được làm sau khi {mo} khoá")
                 kq["cho_toi_luot" if cho else "viec_he"].append(_viec("nhat_quan_xuyen_cong", mo_ta, lenh))
             elif muc == "can_xem":
-                kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"cần xem: {ten}", lenh))
+                cho = cong_xem_chua_toi_luot(x, kq)
+                if cho:
+                    # 03/12/2026 — NGUYÊN TẮC TỔNG (a): người xem khi các khâu chịu trách nhiệm tới lượt, theo thứ tự.
+                    kq["cho_toi_luot"].append(_viec(
+                        "nhat_quan_xuyen_cong", f"cần xem: {ten} — chưa tới lượt: thuộc {', '.join(cho)} (chưa khoá, "
+                        f"sau khâu đang mở {kq['khau_dang_mo']}); trình người khi các khâu đó tới lượt, sau khi "
+                        f"{kq['khau_dang_mo']} khoá", lenh))
+                else:
+                    kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"cần xem: {ten}", lenh))
     # ⑥ Hợp đồng SAP ↔ SAP hiện tại — chỉ khi đề tài đã có tài liệu G4 (trước G4 chưa có SAP để đối chiếu).
     if "G4" in kq.get("co_tai_lieu", []) or "G4" in kq["da_khoa"]:
         rc, out, err = _goi(chay, ["hop_dong_sap.py", "kiem", "--study", st, "--json"], 60, vet)

@@ -246,7 +246,7 @@ def trinh_ky(study: str, gate: str, out_dir: Path, *, trach: Optional[Dict[str, 
         chan += [f"hệ còn việc: {r['id']} — {str(r.get('viec') or '')[:140]}"
                  for r in trach.get("agent_con_viec") or []]
     elif ket == "CHO_CONG_TRUOC":
-        chan += [f"cổng tiền đề chưa đạt: {r['id']} — {str(r.get('viec') or '')[:140]}"
+        chan += [f"{TIEN_TO_CONG_TIEN_DE} {r['id']} — {str(r.get('viec') or '')[:140]}"
                  for r in trach.get("cho_cong_truoc") or []]
     elif ket == "CHUA_PHAN_CONG":
         chan.append("bộ chấm phát tiêu chí chưa gán trách nhiệm — lỗi hệ, sửa bảng phân công trước")
@@ -401,6 +401,27 @@ CONG_CAN_THONG_BAO = ("CHO_KY", "KHAU_CAN_HOAN_THIEN")
 CONG_DA_KHOA = ("DA_KHOA", "KHOA_NGOAI_THU_TU")
 
 
+TIEN_TO_CONG_TIEN_DE = "cổng tiền đề chưa đạt:"
+
+
+def chi_chan_vi_cong_truoc(kq: Dict[str, Any]) -> bool:
+    """Gói trình bị chặn CHỈ vì cổng tiền đề chưa đạt (không còn lý do nào khác: hệ còn việc, nguyên tắc đỏ, sổ khoá,
+    CAPA, vết kiểm toán, ⚪…) ⇒ True. Không có lý do ⇒ False."""
+    ly = [str(v).strip() for v in kq.get("ly_do_chan") or []]
+    return (kq.get("trang_thai") == "CHUA_DUOC_TRINH" and bool(ly)
+            and all(v.startswith(TIEN_TO_CONG_TIEN_DE) for v in ly))
+
+
+def la_de_tai_gia_lap(out_dir: Path) -> bool:
+    """study_meta.json tự tay đánh dấu `study_kind == "synthetic_test"` (đề tài diễn tập/giả lập — cổng không thật,
+    `ledger_approved` chỉ mở cho loại này). Không đọc được ⇒ False (fail-closed: vẫn báo)."""
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(meta, dict) and str(meta.get("study_kind", "")).strip().casefold() == "synthetic_test"
+
+
 def thong_bao(study: str, out_dir: Path) -> List[Dict[str, Any]]:
     """Cổng ĐANG CHẶN của một đề tài (chờ ký / khâu cần hoàn thiện / ĐÃ khoá mà nay bị chặn) — để báo bác sĩ."""
     import buoc_dang_mo as B  # noqa: PLC0415
@@ -410,6 +431,11 @@ def thong_bao(study: str, out_dir: Path) -> List[Dict[str, Any]]:
         if c.get("vi_tri") not in CONG_CAN_THONG_BAO + CONG_DA_KHOA:
             continue
         kq = trinh_ky(study, c["gate"], Path(out_dir))
+        if chi_chan_vi_cong_truoc(kq) and c.get("vi_tri") not in CONG_DA_KHOA:
+            # 03/12/2026: khâu cần hoàn thiện mà MỌI lý do chặn là «cổng tiền đề chưa đạt» = chặn vì cổng trước ⇒
+            # chưa tới lượt, đúng luật đã ghi ở CONG_DA_KHOA (C1a G5 chờ G2+G4 từng hiện «🤖 phần của hệ chưa xong»
+            # trên hòm việc dù hệ không có việc gì). Cổng ĐÃ khoá vẫn luôn báo.
+            continue
         if kq["trang_thai"] in ("CHUA_DUOC_TRINH", "KHONG_DO_DUOC"):
             ra.append({"study": study, "gate": c["gate"], "vi_tri": c["vi_tri"], "trang_thai": kq["trang_thai"],
                        "ly_do_chan": kq["ly_do_chan"], "da_khoa": c["vi_tri"] in CONG_DA_KHOA})
@@ -508,8 +534,12 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(khoi_tai_lieu_agent(g, d) + "\n")
         return 0
     if a.viec == "thong-bao":
+        # Quét mặc định bỏ đề tài giả lập (synthetic_test) — cùng phạm vi Research Governor giám sát; `--study` vẫn
+        # báo được cho một đề tài giả lập khi gọi đích danh (03/12/2026: «🤖 G0 · gia-lap-C1a ĐANG CHẶN — hệ làm tiếp»
+        # lên hòm việc của bác sĩ, mời hệ chạy lại G0 trên một bài diễn tập nhập liệu).
         ds_st = [a.study] if a.study else sorted(
-            p.parent.name for p in (Q.BASE / "exports").glob("*/study_meta.json") if Q.ma_de_tai_hop_le(p.parent.name))
+            p.parent.name for p in (Q.BASE / "exports").glob("*/study_meta.json")
+            if Q.ma_de_tai_hop_le(p.parent.name) and not la_de_tai_gia_lap(p.parent))
         tb = [x for st in ds_st for x in thong_bao(st, Q.thu_muc_de_tai(st))]
         if a.json:
             print(json.dumps(tb, ensure_ascii=False))
