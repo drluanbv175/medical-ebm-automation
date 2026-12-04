@@ -1527,7 +1527,19 @@ def doan_co_mau(n: Nguon) -> List[str]:
                     "lựa chọn đều được đưa vào. " + _cau(g3.get("confirmed_n_method") or "") +
                     (f" Cỡ thông tin cần thiết cho kết cục chính là {_n(chot)} người." if chot else ""))
         return [d.replace("  ", " ") for d in dong]
-    if n.thiet_ke == "prediction" or (chot and not c.get("n_total") and g3.get("confirmed_n_method")):
+    bt = c.get("bien_the_co_mau") if isinstance(c.get("bien_the_co_mau"), dict) else {}
+    if bt and not bt.get("loi") and bt.get("n"):
+        # 04/12/2026: G3 tính N bằng bộ tính của biến thể thiết kế (stepped-wedge: Hussey & Hughes) — câu «công thức so
+        # sánh hai tỷ lệ … N mỗi nhóm» của mã chuỗi sẽ khai SAI phương pháp cho hội đồng (CONSORT-SW mục 7a).
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        ten = str((BTTK.BIEN_THE.get(str(bt.get("ma") or "")) or {}).get("ten") or bt.get("ma") or "")
+        nguon_bt = str(bt.get("nguon") or "")
+        dong.append(td.thay(
+            f"Cỡ mẫu được tính theo phương pháp dành riêng cho {ten}" + (f" ({nguon_bt})" if nguon_bt else "")
+            + f": {lam_sach(str(bt.get('mo_ta') or '')).rstrip('.')}. Số người phân tích được (trước khi bù mất "
+            f"theo dõi) là {_n(bt.get('n'))} người."))
+    elif n.thiet_ke == "prediction" or (chot and not c.get("n_total") and g3.get("confirmed_n_method")):
         cach = _cau(td.thay(str(g3.get("confirmed_n_method") or "")))
         dong.append(f"{cach} Cỡ mẫu được chốt là {_n(chot)} người." if cach else
                     f"Cỡ mẫu được chốt là {_n(chot)} người.")

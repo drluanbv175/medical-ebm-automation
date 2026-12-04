@@ -1400,6 +1400,118 @@
    "cu": "uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0",
    "moi": "uses: actions/cache/save@v6 # v6.1.0",
    "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-BT-G3-GOI",
+   "chot": "[Biến thể→G3] run_g3_auto gọi bộ tính biến thể",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "bien_the_g3 = ap_co_mau_bien_the(_study_meta, design_code, alpha, power, dropout, n_adjusted)",
+   "moi": "bien_the_g3 = None",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-G3-BU-BO-CUOC",
+   "chot": "[Biến thể→G3] N điều chỉnh = ⌈N/(1−bỏ cuộc)⌉",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "n_adjusted = math.ceil(n_total / (1 - dropout))\n    tham_khao = ",
+   "moi": "n_adjusted = n_total\n    tham_khao = ",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-G3-SO-NHOM",
+   "chot": "[Biến thể→G3] N mỗi nhóm chia theo số nhóm của bộ tính",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "\"n_per_group\": -(-n_total // int(kq[\"so_nhom\"] or 1)),",
+   "moi": "\"n_per_group\": n_total,",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-CONG-N-LECH",
+   "chot": "[Biến thể→cổng G3] bắt lệch cả N bù bỏ cuộc",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if n_total != n or n_adjusted != n_adj:",
+   "moi": "if n_total != n:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-CONG-ALPHA-LUC",
+   "chot": "[Biến thể→cổng G3] α/lực G1 ≠ G3 bị bắt",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "abs(float(khai) - g3v) > 1e-6",
+   "moi": "abs(float(khai) - g3v) > 1",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-CONG-CP-THIEU",
+   "chot": "[Biến thể→cổng G3] checkpoint còn N mã chuỗi",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if not isinstance(cp, Mapping) or cp.get(\"loi\"):",
+   "moi": "if False:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-CONG-META-BO",
+   "chot": "[Biến thể→cổng G3] meta bỏ biến thể mà checkpoint còn",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if isinstance(cp, Mapping) and not cp.get(\"loi\"):",
+   "moi": "if False:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-CONG-04-REVIEW",
+   "chot": "[Biến thể→cổng G3] vấn đề biến thể hạ G3-AUTO-04",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "core_status = \"REVIEW\" if core_status == \"PASS\" else core_status",
+   "moi": "core_status = core_status",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-CONG-12-BO-DE",
+   "chot": "[Biến thể→cổng G3] N bộ tính không đòi hệ số thiết kế cụm song song",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if icc is not None and cluster_size and n_total and not bien_the_ap:",
+   "moi": "if icc is not None and cluster_size and n_total:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-DE-CUONG",
+   "chot": "[Biến thể→đề cương] câu cỡ mẫu theo phương pháp biến thể",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if bt and not bt.get(\"loi\") and bt.get(\"n\"):",
+   "moi": "if False:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-KIEM-NGHIN",
+   "chot": "[Biến thể G1] so kết quả khai bỏ dấu chấm nhóm nghìn",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "ket_qua = re.sub(r\"(?<=\\d)\\.(?=\\d{3}(?!\\d))\", \"\", re.sub(r\"\\s+\", \" \", str(cm.get(\"ket_qua\") or \"\")))",
+   "moi": "ket_qua = re.sub(r\"\\s+\", \" \", str(cm.get(\"ket_qua\") or \"\"))",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SO-VN",
+   "chot": "[Bộ tính biến thể] số thập phân dấu phẩy",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "return f\"{x:.{le}f}\".replace(\".\", \",\")",
+   "moi": "return f\"{x:.{le}f}\"",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-CHO-G3-THAM-SO",
+   "chot": "[Biến thể→G3] chỉ áp khi có tham_so",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "if ma not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get(\"tham_so\"), Mapping):",
+   "moi": "if ma not in CMB.BIEN_THE_CO_BO_TINH:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SINH-LICH",
+   "chot": "[Giả lập bậc thang] phơi nhiễm theo lịch bậc thang",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "r[pn] = 1 if j >= buoc[k] else 0",
+   "moi": "r[pn] = 1 if j > buoc[k] else 0",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   }
  ]
 }
