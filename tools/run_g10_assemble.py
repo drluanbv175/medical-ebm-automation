@@ -1306,6 +1306,10 @@ def _vancouver(pid: str, md: dict) -> Optional[str]:
         vi_tri += f";{md['volume']}" + (f"({md['issue']})" if RS.is_present(md.get("issue")) else "")
         if RS.is_present(md.get("pages")):
             vi_tri += f":{md['pages']}"
+    elif RS.is_present(vi_tri) and RS.is_present(md.get("pages")):
+        # 04/12/2026 (lượt trọn vòng ITS): bài đăng trước số (online first) — PubMed đã có mã bài (e-locator, vd
+        # «e2624169») mà chưa có tập ⇒ NLM «năm:mã bài». Trước bản vá mục chỉ ghi «JAMA. 2026.» ⇒ K13 đỏ.
+        vi_tri = f"{vi_tri}:{md['pages']}"
     tap_chi = md.get("journal_abbr") if RS.is_present(md.get("journal_abbr")) else md.get("journal")
     dong = " ".join(x for x in ((ten + ".") if RS.is_present(ten) else "", tieu_de,
                                 (f"{tap_chi}." if RS.is_present(tap_chi) else ""),

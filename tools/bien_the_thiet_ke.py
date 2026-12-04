@@ -201,6 +201,11 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "(β2) và thay đổi độ dốc (β3) sau can thiệp so với xu hướng trước; sai số tự tương quan "
                              "bậc 1, ước lượng REML, bậc tự do Satterthwaite sàn 2 (Bernal 2017, PMID 27283160; "
                              "Turner 2021, PMID 34454418)"),
+        # 04/12/2026 (lượt trọn vòng 3): khuôn §7 luôn in «Kiểm định tương tác: Mô hình với interaction term» — với một
+        # chuỗi tổng hợp không có số hạng tương tác nào để kiểm (bộ máy G6 `chuoi_thoi_gian` khớp đúng một chuỗi) ⇒
+        # đề cương nộp mang cam kết không thực hiện được và K17 STROBE 7 đòi «biến điều chỉnh tác động».
+        "tuong_tac_sap7": ("Không áp dụng — hồi quy phân đoạn trên một chuỗi tổng hợp, mô hình không có số hạng tương "
+                           "tác; nhóm nhỏ (nếu có) phân tích bằng chuỗi riêng của từng nhóm, chỉ diễn giải thăm dò"),
     },
     "before_after": {
         "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
@@ -444,6 +449,13 @@ def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     chuỗi. `run_g4_auto` dùng dòng này thay dòng theo effect_type, nên họ mô hình SAP (hop_dong_sap.ho_mo_hinh) khớp
     phân tích G6 thật."""
     v = tra(meta).get("phuong_phap_sap4")
+    return str(v) if v else None
+
+
+def tuong_tac_sap7(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Dòng «Kiểm định tương tác» của SAP §7 khi biến thể không có số hạng tương tác (04/12/2026 — ITS một chuỗi tổng
+    hợp); None ⇒ giữ dòng khuôn của mã chuỗi."""
+    v = tra(meta).get("tuong_tac_sap7")
     return str(v) if v else None
 
 

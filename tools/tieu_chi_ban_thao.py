@@ -257,7 +257,8 @@ NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
 }
 
 # ───────────────────────────── mẫu dùng cho bản thảo ─────────────────────────────
-THIET_KE_QS = r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cross[\s-]*sectional|cohort|case[\s–-]*control"
+THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cross[\s-]*sectional|cohort|case[\s–-]*control|"
+               r"chuỗi thời gian ngắt quãng|interrupted time series")  # ITS (04/12/2026)
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"

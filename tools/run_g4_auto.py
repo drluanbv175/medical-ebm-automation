@@ -789,7 +789,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "",
             "- **Nhóm nhỏ tiền định:** [CẦN BÁC SĨ — phải ghi TRƯỚC khi xem dữ liệu]  ",
             ("- **So sánh nhóm:** mô hình PLS-SEM riêng từng nhóm, mô tả hệ số đường dẫn kèm KTC (thăm dò — không kiểm "
-             "định khác biệt giữa nhóm)  " if pls_sem else "- **Kiểm định tương tác:** Mô hình với interaction term  "),
+             "định khác biệt giữa nhóm)  " if pls_sem else
+             f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  "),
             "- **Cảnh báo:** Phân tích nhóm nhỏ chỉ diễn giải thăm dò  ",
             "",
             "### §8 ĐA SO SÁNH",

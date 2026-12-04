@@ -425,3 +425,130 @@ def test_nhan_hiep_bien_its_chi_khi_khong_khai_hiep_bien():
     assert G6._nhan_hiep_bien([], "cohort", its=True).startswith("Không áp dụng")
     assert G6._nhan_hiep_bien([], "cohort") == "[xem SAP §5]"  # thuần tập thường vẫn đòi điền
     assert G6._nhan_hiep_bien(["tuoi"], "cohort", its=True) == "tuoi"
+
+
+# ── 04/12/2026 (lượt trọn vòng 3 — đề cương nộp còn lỗi K13/K15/K17/K20) ─────────────────────────────────────────────
+import csv  # noqa: E402
+import re  # noqa: E402
+
+import doi_chieu_sai_lech_sap as DS  # noqa: E402
+import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: E402
+import run_g10_assemble as G10A  # noqa: E402
+import tieu_chi_ban_thao as TBT  # noqa: E402
+import tieu_chi_chuan_de_cuong as TCC  # noqa: E402
+
+
+def _yt(ma: str, ten: str):
+    """Yếu tố `ten` của mục STROBE `ma` (đề cương)."""
+    return next(y for y in KCM._STROBE_TIEU_CHI[(ma, "chung")][3] if y.ten == ten)
+
+
+def test_sap7_its_khong_cam_ket_kiem_dinh_tuong_tac():
+    """Một chuỗi tổng hợp không có số hạng tương tác để kiểm — SAP §7 khuôn («Mô hình với interaction term») là cam kết
+    không thực hiện được và bật điều kiện STROBE 7 «biến điều chỉnh tác động» ở đề cương nộp."""
+    dong = BTTK.tuong_tac_sap7(_meta_its())
+    assert dong and dong.startswith("Không áp dụng")
+    assert BTTK.tuong_tac_sap7({"gate_params": {"G1": {}}}) is None  # không khai biến thể ⇒ giữ dòng khuôn
+    import run_g4_auto as G4  # noqa: PLC0415
+
+    nguon = [d.strip() for d in inspect.getsource(G4.generate).splitlines()
+             if "Kiểm định tương tác" in d and not d.strip().startswith("#")]
+    # dòng khuôn chung (không phải nhánh gộp/PLS-SEM) phải hỏi biến thể trước khi in «interaction term»
+    assert any("BT.tuong_tac_sap7(hon_hop)" in d and "interaction term" in d for d in nguon), nguon
+
+
+def test_dieu_kien_strobe7_khong_bat_tu_cau_phu_dinh_cua_its():
+    """Điều kiện «biến điều chỉnh tác động» của STROBE 7 chỉ bật khi đề cương THẬT có kiểm định tương tác/nhóm nhỏ tiền
+    định. Hai dòng SAP §7 của ITS (nhóm nhỏ + tương tác) đều là phủ định ⇒ không bật; dòng khuôn cũ thì bật."""
+    khi = _yt("7", "biến điều chỉnh tác động").khi
+    nho = dict(KB["ho_so_tron_vong"]["tra_loi_G4"])[r"nhom nho tien dinh"]
+    moi = f"- **Nhóm nhỏ tiền định:** {nho}\n- **Kiểm định tương tác:** {BTTK.tuong_tac_sap7(_meta_its())}\n"
+    assert not KCM.co_dieu_kien(khi, moi), moi
+    assert KCM.co_dieu_kien(khi, "- **Kiểm định tương tác:** Mô hình với số hạng tương tác.\n")
+    assert KCM.co_dieu_kien(khi, "- Nhóm nhỏ tiền định: Không có — chuỗi tổng hợp theo tháng.\n")
+
+
+@pytest.mark.parametrize("mau, cau", [
+    (_yt("3", "mục tiêu cụ thể").mau, "1. Ước lượng thay đổi mức của tỷ lệ kiểm soát huyết áp sau chương trình."),
+    (TCC.MUC_TIEU_CU_THE, "- Ước lượng thay đổi độ dốc của tỷ lệ kiểm soát huyết áp."),
+    (_yt("4", "tên thiết kế").mau, "Thiết kế chuỗi thời gian ngắt quãng hồi cứu trên hồ sơ điện tử."),
+    (TBT.THIET_KE_QS, "We conducted an interrupted time series analysis."),
+    (TBT.THIET_KE_QS, "Nghiên cứu chuỗi thời gian ngắt quãng."),
+    (_yt("10", "cỡ mẫu cuối cùng").mau, "Chuỗi cần tối thiểu 48 điểm thời gian (24 trước + 24 sau)."),
+    (TCC.CO_MAU_CUOI, "Tổng số 48 điểm thời gian."),
+])
+def test_k17_nhan_tu_ngu_cua_chuoi_thoi_gian_ngat_quang(mau, cau):
+    """Mục tiêu «Ước lượng …», tên thiết kế «chuỗi thời gian ngắt quãng», cỡ mẫu đếm «điểm thời gian» là cách viết
+    đúng của ITS (Turner 2021, PMID 34454418) — bộ kiểm cũ chỉ nhận người/hồ sơ và tên ba thiết kế quan sát cổ điển."""
+    assert re.search(mau, cau, re.IGNORECASE | re.MULTILINE), (mau, cau)
+
+
+def test_vancouver_bai_truoc_so_ghi_ma_bai():
+    """Bài đăng trước số: PubMed có mã bài (e-locator) mà chưa có tập ⇒ NLM «năm:mã bài» (K13 so trang/mã bài với
+    PubMed). Có tập thì giữ «năm;tập(số):trang»; không có mã bài thì chỉ năm."""
+    md = {"status": "resolved", "title": "Một thử nghiệm.", "authors": ["Nguyen A"], "journal": "JAMA", "year": "2026",
+          "pages": "e2624169"}
+    assert " JAMA. 2026:e2624169. " in G10A._vancouver("43000001", md) + " "
+    co_tap = G10A._vancouver("1", dict(md, volume="335", issue="4", pages="301-9"))
+    assert " JAMA. 2026;335(4):301-9." in co_tap
+    assert " JAMA. 2026. " in G10A._vancouver("1", dict(md, pages="")) + " "
+
+
+def _ma_tran(bien: str) -> tuple:
+    return next(d for d in KB["bien_so"]["ma_tran"] if d[3] == bien)
+
+
+def test_record71_ket_cuc_va_mau_so_mang_danh_muc_ma():
+    """RECORD 7.1: đề cương chọn quần thể bằng mã ICD-10 I10 thì bảng biến phải ghi danh mục mã cho kết cục/mẫu số lấy
+    từ dữ liệu thường quy — cùng mã với tiêu chuẩn chọn."""
+    yt = next(y for y in KCM._RECORD_TIEU_CHI["7.1"][3] if y.ten == "danh mục mã")
+    assert any("ICD-10 I10" in t for t in KB["pi"]["G1"]["inclusion_criteria"])
+    for bien in ("ty_le_kiem_soat", "so_benh_nhan"):
+        assert re.search(yt.mau, _ma_tran(bien)[6], re.IGNORECASE) and "ICD-10 I10" in _ma_tran(bien)[6], bien
+
+
+def test_sai_lech_its_neu_loai_va_bien_phap_cung_dong():
+    """STROBE 9 (cùng dòng bảng): mỗi nguồn sai lệch nêu LOẠI (nhiễu · sai lệch đo lường · sai lệch chọn); ít nhất một
+    dòng có cả biện pháp khống chế. K15: tổng hợp y văn không dùng «phần lớn» mà không nguồn."""
+    nguon, bien_phap = _yt("9", "nguồn sai lệch cụ thể").mau, _yt("9", "biện pháp khống chế").mau
+    bc = KB["pi"]["G1"]["bias_controls"]
+    assert all(re.search(nguon, b["sai_lech"], re.IGNORECASE) for b in bc), [b["sai_lech"] for b in bc]
+    assert any(re.search(bien_phap, b["sai_lech"] + " " + b["bien_phap"], re.IGNORECASE) for b in bc)
+    dong = KB["ho_so_tron_vong"]["dac_ta_G10"]["literature_consensus"]
+    assert "phần lớn" not in dong and "PMID 23989679" in dong
+
+
+_SAP_ITS = """# SAP
+
+### §8 ĐA SO SÁNH
+
+- **Điều chỉnh:** Không điều chỉnh — một kết cục chính; định nghĩa thay thế và độ nhạy chỉ diễn giải thăm dò
+
+### §9 PHÂN TÍCH ĐỘ NHẠY
+
+- Định nghĩa thay thế của kết cục chính `ty_le_kiem_soat`: `ha_tt_trung_binh`. Huyết áp tâm thu trung bình hằng tháng.
+- Giới hạn chuỗi sau can thiệp ở 18 tháng đầu (bỏ 6 tháng cuối)
+
+### §18 YẾU TỐ RIÊNG CỦA BIẾN THỂ THIẾT KẾ
+
+- **Sự kiện đồng thời:** ghi nhận theo tháng, độ nhạy giới hạn chuỗi sau ở 18 tháng đầu
+"""
+
+
+def test_doi_chieu_sai_lech_its_neo_dinh_nghia_thay_the_vao_sap9(tmp_path):
+    """Biện pháp «Định nghĩa thay thế …» neo vào DÒNG SAP §9 khai định nghĩa thay thế của kết cục chính — không phải §8
+    (đứng trước, chỉ nhắc cụm) và không để «[CẦN §]» (K20 DC-SAI-LECH SL-05 của lượt trọn vòng 3)."""
+    s = "ZZTEST-ITS-SL"
+    out = tmp_path / s
+    out.mkdir()
+    (out / f"G4_A5_SAP_FINAL_{s}.md").write_text(_SAP_ITS, encoding="utf-8", newline="\n")
+    meta = {"gate_params": {"G1": {"bias_controls": KB["pi"]["G1"]["bias_controls"]}}}
+    (out / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
+    ns = SimpleNamespace(out=out, study=s, _meta=lambda: meta, _NEO_PHAN_TICH=TV.TronVong._NEO_PHAN_TICH,
+                         _tim_nguyen_van=TV.TronVong._tim_nguyen_van)
+    TV.TronVong._ghi_doi_chieu_sai_lech_sap(ns)
+    with (out / "_doi-chieu-sai-lech-sap.csv").open(encoding="utf-8") as fh:
+        d = {r["sai_lech"]: r for r in csv.DictReader(fh)}
+    do_luong = next(r for k, r in d.items() if k.startswith("Sai lệch đo lường"))
+    assert do_luong["sap_muc"] == "§9" and do_luong["sap_neo"] == "Định nghĩa thay thế của kết cục chính", do_luong
+    assert DS.kiem(out, s)["trang_thai"] == "DAT", DS.kiem(out, s)

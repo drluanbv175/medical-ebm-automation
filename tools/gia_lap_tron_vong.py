@@ -1258,6 +1258,10 @@ class TronVong:
         ("hiệu chỉnh đa biến", ("hiệu chỉnh đa biến", "đa biến")),
         ("DAG", ("DAG",)),
         ("phân tầng", ("phân tầng",)),
+        # 04/12/2026 (kịch bản ITS): biện pháp «định nghĩa thay thế …» neo vào DÒNG SAP §9 do dinh_nghia_thay_the sinh
+        # («Định nghĩa thay thế của kết cục chính `…`») — không neo cụm trơn «định nghĩa thay thế» vì §8 («Điều chỉnh: …
+        # định nghĩa thay thế và độ nhạy chỉ diễn giải thăm dò») đứng trước và không phải nơi xử lý sai lệch
+        ("định nghĩa thay thế", ("định nghĩa thay thế của kết cục chính",)),
     )
 
     @staticmethod

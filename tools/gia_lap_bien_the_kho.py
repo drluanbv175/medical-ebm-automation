@@ -1323,8 +1323,8 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
              "number", "100", "180")],
         "ma_tran": [
             ("1", "Tỷ lệ kiểm soát huyết áp hằng tháng", "ket_cuc_chinh", "ty_le_kiem_soat", "lien_tuc", "KC1",
-             "Hồ sơ điện tử: người có huyết áp lần khám cuối trong tháng < 140/90 mmHg chia cho số người tăng huyết áp "
-             "có lần khám trong tháng", "SAP §4 kết cục chính"),
+             "Hồ sơ điện tử: người mang mã ICD-10 I10 có huyết áp lần khám cuối trong tháng < 140/90 mmHg chia cho số "
+             "người mang mã ICD-10 I10 có lần khám trong tháng", "SAP §4 kết cục chính"),
             ("1", "Giai đoạn sau khi bắt đầu chương trình", "phoi_nhiem", "sau_can_thiep", "nhi_phan", "PN1",
              "Lịch triển khai chương trình (bắt đầu tháng 25)", "SAP §4 thay đổi mức và độ dốc"),
             ("1", "Tháng thứ của chuỗi", "thoi_gian", "thang_thu", "dem", "TG1", "Lịch tháng của chuỗi",
@@ -1333,7 +1333,7 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
              "Huyết áp tâm thu trung bình hằng tháng thay cho tỷ lệ đạt ngưỡng — trị số liên tục không phụ thuộc "
              "ngưỡng kiểm soát (Jaffe 2013 báo cả tỷ lệ kiểm soát, PMID 23989679)", "SAP §9 định nghĩa thay thế"),
             ("1", "Số người tăng huyết áp có lần khám trong tháng", "mo_ta", "so_benh_nhan", "dem", "MT1",
-             "Hồ sơ điện tử", "Mô tả quy mô chuỗi")]}
+             "Hồ sơ điện tử: số người mang mã ICD-10 I10 có ít nhất một lần khám trong tháng", "Mô tả quy mô chuỗi")]}
     g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
     ket_cuc = "Tỷ lệ kiểm soát huyết áp hằng tháng"
     do_kc = ("Số người tăng huyết áp có huyết áp lần khám cuối trong tháng < 140/90 mmHg chia cho số người tăng huyết "
@@ -1403,14 +1403,15 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
                                   "chiếu hồ sơ giấy"),
         "monitoring_plan": vi("Kiểm chất lượng trích dữ liệu sau mỗi 12 tháng của chuỗi"),
         "bias_controls": [
-            {"sai_lech": "Sự kiện đồng thời với chương trình (đổi hướng dẫn quốc gia, đổi phần mềm hồ sơ)",
+            {"sai_lech": "Nhiễu do sự kiện đồng thời với chương trình (đổi hướng dẫn quốc gia, đổi phần mềm hồ sơ)",
              "bien_phap": "Ghi nhận sự kiện theo tháng; phân tích độ nhạy giới hạn chuỗi sau ở 18 tháng đầu",
              "chieu": "Sự kiện cùng chiều với chương trình làm thay đổi mức được ước lượng cao hơn thực tế"},
-            {"sai_lech": "Thay đổi cách ghi trị số huyết áp sau chương trình (điều dưỡng đo lại khi chưa đạt)",
+            {"sai_lech": ("Sai lệch đo lường do thay đổi cách ghi trị số huyết áp sau chương trình (điều dưỡng đo "
+                          "lại khi chưa đạt)"),
              "bien_phap": "Định nghĩa thay thế bằng huyết áp tâm thu trung bình hằng tháng (SAP §9)",
              "chieu": "Đo lại chọn lọc làm tỷ lệ kiểm soát sau chương trình cao hơn thực tế"},
-            {"sai_lech": "Thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)",
-             "bien_phap": "Mô tả số người tăng huyết áp mỗi tháng; định nghĩa mẫu số thống nhất",
+            {"sai_lech": "Sai lệch chọn do thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)",
+             "bien_phap": "Mô tả số người tăng huyết áp mỗi tháng; chuẩn hoá định nghĩa mẫu số cho mọi tháng",
              "chieu": "Chiều lệch không xác định trước; người nặng rời phòng khám làm tỷ lệ cao hơn thực tế"}],
         "bien_the_thiet_ke": {
             "ma": "interrupted_time_series",
@@ -1474,7 +1475,7 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
                                 "theo thời gian được kiểm soát bằng xu hướng nền trước chương trình (β1)"),
         (r"^gia dinh", "Tuyến tính của xu hướng trong từng giai đoạn (biểu đồ chuỗi + đường khớp), phần dư tự tương "
                        "quan bậc 1, phương sai không đổi theo thời gian"),
-        (r"nhom nho tien dinh", "Không có — chuỗi tổng hợp theo tháng, không có dữ liệu cá thể để phân nhóm"),
+        (r"nhom nho tien dinh", "Không áp dụng — chuỗi tổng hợp theo tháng, không có dữ liệu cá thể để phân nhóm"),
         (r"^dieu chinh", "Không điều chỉnh — một kết cục chính; định nghĩa thay thế và độ nhạy chỉ diễn giải thăm dò"),
         (r"kich ban cu the", "Giới hạn chuỗi sau can thiệp ở 18 tháng đầu (bỏ 6 tháng cuối)")]
     hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
@@ -1566,8 +1567,9 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
         "theoretical_framework_not_applicable": ("Đánh giá chương trình cải tiến chất lượng bằng dữ liệu thường quy — "
                                                  "không dựa trên khung lý thuyết hành vi; logic chương trình mô tả "
                                                  "bằng sơ đồ thành phần"),
-        "literature_consensus": ("Các chương trình có sổ quản lý và phác đồ chuẩn hoá đi kèm tỷ lệ kiểm soát huyết áp "
-                                 "tăng; phần lớn chứng cứ là quan sát"),
+        "literature_consensus": ("Chương trình có sổ quản lý và phác đồ chuẩn hoá đi kèm tỷ lệ kiểm soát huyết áp tăng "
+                                 "(Jaffe 2013, PMID 23989679); chứng cứ đó là đánh giá quan sát trước–sau, không có "
+                                 "nhóm đối chứng ngẫu nhiên"),
         "literature_disagreements": "Độ lớn khác nhau theo hệ thống y tế, thành phần chương trình và cách đo huyết áp",
         "summary": ("Bối cảnh: tỷ lệ kiểm soát huyết áp ở người tăng huyết áp còn thấp. Mục tiêu: ước lượng thay đổi "
                     "mức và độ dốc của tỷ lệ kiểm soát hằng tháng sau chương trình chuẩn hoá. Phương pháp: chuỗi thời "

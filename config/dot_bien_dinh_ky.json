@@ -2464,6 +2464,118 @@
    "cu": "        f\"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |\",",
    "moi": "        f\"{'1=biến cố, 0=censored'} |\",",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SAP7-TUONG-TAC",
+   "chot": "[ITS·SAP §7] dòng «Kiểm định tương tác» hỏi biến thể trước khi in khuôn",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "             f\"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  \"),",
+   "moi": "             f\"- **Kiểm định tương tác:** {'Mô hình với interaction term'}  \"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-TUONG-TAC",
+   "chot": "[ITS·biến thể] tuong_tac_sap7 đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"tuong_tac_sap7\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-UOC-LUONG",
+   "chot": "[K17·STROBE 3] mục tiêu «Ước lượng …» là mục tiêu cụ thể",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                                          r\"So sánh|Ước tính|Ước lượng|Khảo sát|Xây dựng|Kiểm định)\"),",
+   "moi": "                                          r\"So sánh|Ước tính|Khảo sát|Xây dựng|Kiểm định)\"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-MUC-TIEU",
+   "chot": "[K17·tiêu chí] MUC_TIEU_CU_THE nhận «Ước lượng»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "                   r\"So sánh|Ước tính|Ước lượng|Khảo sát|Xây dựng|Kiểm định|Tìm hiểu|Khám phá|Tổng hợp|Phát triển)\")",
+   "moi": "                   r\"So sánh|Ước tính|Khảo sát|Xây dựng|Kiểm định|Tìm hiểu|Khám phá|Tổng hợp|Phát triển)\")",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-TEN-TK",
+   "chot": "[K17·STROBE 4] «chuỗi thời gian ngắt quãng» là tên thiết kế",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                     (_y(\"tên thiết kế\", r\"cắt ngang|thuần tập|bệnh[\\s–-]*chứng|chuỗi thời gian ngắt quãng\"),",
+   "moi": "                     (_y(\"tên thiết kế\", r\"cắt ngang|thuần tập|bệnh[\\s–-]*chứng\"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-CO-MAU",
+   "chot": "[K17·STROBE 10] cỡ mẫu cuối đếm «điểm thời gian»",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                                              r\"điểm thời gian)\"))),",
+   "moi": "                                              r\"ngày)\"))),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-CO-MAU-CUOI",
+   "chot": "[K17·tiêu chí] CO_MAU_CUOI đếm «điểm thời gian»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)\"",
+   "moi": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp)\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-THIET-KE-QS",
+   "chot": "[K18·bản thảo] THIET_KE_QS nhận «interrupted time series»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "               r\"chuỗi thời gian ngắt quãng|interrupted time series\")  # ITS (04/12/2026)",
+   "moi": "               r\"chuỗi thời gian ngắt quãng\")  # ITS (04/12/2026)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-VANCOUVER-MA-BAI",
+   "chot": "[K13·Vancouver] bài trước số ghi «năm:mã bài»",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        vi_tri = f\"{vi_tri}:{md['pages']}\"",
+   "moi": "        vi_tri = f\"{vi_tri}\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-NEO-DNTT",
+   "chot": "[K20·đối chiếu sai lệch] neo «định nghĩa thay thế» là dòng SAP §9, không cụm trơn ở §8",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        (\"định nghĩa thay thế\", (\"định nghĩa thay thế của kết cục chính\",)),",
+   "moi": "        (\"định nghĩa thay thế\", (\"định nghĩa thay thế\",)),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-SAI-LECH-LOAI",
+   "chot": "[ITS·kịch bản] nguồn sai lệch nêu loại (STROBE 9)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "            {\"sai_lech\": \"Sai lệch chọn do thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)\",",
+   "moi": "            {\"sai_lech\": \"Thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)\",",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-ICD",
+   "chot": "[ITS·kịch bản] mẫu số chuỗi mang mã ICD-10 (RECORD 7.1)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "             \"Hồ sơ điện tử: số người mang mã ICD-10 I10 có ít nhất một lần khám trong tháng\", \"Mô tả quy mô chuỗi\")]}",
+   "moi": "             \"Hồ sơ điện tử\", \"Mô tả quy mô chuỗi\")]}",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-NHOM-NHO",
+   "chot": "[ITS·kịch bản] SAP §7 nhóm nhỏ là phủ định bộ kiểm nhận (STROBE 7)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "        (r\"nhom nho tien dinh\", \"Không áp dụng — chuỗi tổng hợp theo tháng, không có dữ liệu cá thể để phân nhóm\"),",
+   "moi": "        (r\"nhom nho tien dinh\", \"Không có — chuỗi tổng hợp theo tháng, không có dữ liệu cá thể để phân nhóm\"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-K15",
+   "chot": "[ITS·kịch bản] tổng hợp y văn không «phần lớn» không nguồn (K15)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                                 \"(Jaffe 2013, PMID 23989679); chứng cứ đó là đánh giá quan sát trước–sau, không có \"",
+   "moi": "                                 \"phần lớn chứng cứ là quan sát; \"",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }

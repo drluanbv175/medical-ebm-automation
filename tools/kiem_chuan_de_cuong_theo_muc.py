@@ -318,11 +318,13 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                      "Nêu mục tiêu cụ thể; mục tiêu phân tích liên quan phải kèm giả thuyết định trước.",
                      (_y("mục tiêu cụ thể", r"^[ \t]*(?:\d[.)]|-|\*)[ \t]*[*_]*[ \t]*(?:MT\d+[ \t]*:[ \t]*)?(?:Mô tả|"
                                             r"Xác định|Phân tích|Đánh giá|"
-                                          r"So sánh|Ước tính|Khảo sát|Xây dựng|Kiểm định)"),
+                                          # «Ước lượng» (04/12/2026, kịch bản ITS: «Ước lượng thay đổi mức…»)
+                                          r"So sánh|Ước tính|Ước lượng|Khảo sát|Xây dựng|Kiểm định)"),
                       _y("giả thuyết định trước", r"giả thuyết|\bH[0₀1₁]\b", khi=MUC_TIEU_PHAN_TICH))),
     ("4", "chung"): (("thiet_ke",), "bat_buoc",
                      "Nêu các yếu tố then chốt của thiết kế: tên thiết kế và hướng thời gian thu thập.",
-                     (_y("tên thiết kế", r"cắt ngang|thuần tập|bệnh[\s–-]*chứng"),
+                     # «chuỗi thời gian ngắt quãng» (04/12/2026): biến thể ITS báo theo STROBE của mã chuỗi
+                     (_y("tên thiết kế", r"cắt ngang|thuần tập|bệnh[\s–-]*chứng|chuỗi thời gian ngắt quãng"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",
@@ -397,7 +399,9 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                        # (không phải tham số bịa) — 21/11/2026
                        _y("tham số có nguồn", r"\[\d+|tham khảo|nghiên cứu (trước|thử|của)|"
                                               r"p\s*=\s*0[,.]5\b.{0,100}(lớn nhất|tối đa|thận trọng)"),
-                       _y("cỡ mẫu cuối cùng", r"\d[\d.,]*\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp)"))),
+                       # «điểm thời gian» (04/12/2026): đơn vị cỡ mẫu của chuỗi thời gian ngắt quãng (Turner 2021)
+                       _y("cỡ mẫu cuối cùng", r"\d[\d.,]*\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|"
+                                              r"điểm thời gian)"))),
     ("11", "chung"): (("phan_tich", "bien_so", "bang_bien"), "bat_buoc",
                       "Nêu cách xử lý biến định lượng trong phân tích (giữ liên tục hay phân nhóm, ngưỡng và lý do).",
                       (_y("biến định lượng", r"định lượng|liên tục"),
