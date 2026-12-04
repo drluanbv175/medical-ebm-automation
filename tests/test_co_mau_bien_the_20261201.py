@@ -338,6 +338,11 @@ def test_tinh_bat_cheo():
     du = CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 70})
     assert du["loi"] == [] and du["ket_qua"]["n"] == 70 and du["ket_qua"]["luc"] > 0.80
     assert CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 61})["loi"]  # lẻ: hai trình tự không cân bằng
+    # lẻ nhưng ĐỦ lực (≥ 66): lỗi phải đến từ luật «n chẵn», không mượn lỗi thiếu lực (61 thiếu lực nên che mất luật)
+    le = CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 67})
+    assert any("chẵn" in x for x in le["loi"]) and le["ket_qua"] is None
+    with pytest.raises(ValueError, match="chẵn"):
+        CMB.luc_bat_cheo(67, 8, 4)
     assert CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 60.5})["loi"]
     assert CMB.tinh("crossover", {"sd_trong": 8})["loi"]
     assert CMB.tinh("crossover", {"sd_trong": 0, "hieu_ung": 4})["loi"]
