@@ -280,3 +280,13 @@ def test_gia_lap_o_sau_khi_co_du_lieu_khong_phai_hoi_lai_g3():
     cps = {"G3": {"n": 4396, "confirmed_n": 4396}}
     o = GL.phan_loai_o(dong, "G7", "G7_A8_MANUSCRIPT_X.md", {}, cps, "cohort", [], {})
     assert o and all(x["loai"] != "hoi_lai_da_chot" for x in o)
+
+
+def test_rut_nguon_dac_thu_thiet_ke_thang_ma_tran(tmp_path, monkeypatch):
+    """03/12/2026 — KIỂM CHỨNG HỆ THỐNG (R-16): quyết định đã chốt theo thiết kế (đi TRƯỚC) không bị ma trận G3 ghi đè.
+    Đột biến «nguồn sau ghi đè nguồn trước» từng SỐNG SÓT: thiết kế dự báo sẽ bị gọi yếu tố dự báo là «yếu tố nhiễu»."""
+    hang = [{"vai_tro": "hiep_bien", "khai_niem": "Tuổi", "bien": "tuoi"}]
+    monkeypatch.setattr(QD, "ma_tran", lambda out_dir, study: hang)
+    monkeypatch.setattr(QD, "ma_thiet_ke", lambda out_dir, meta: "diagnostic")
+    ra = QD.rut(tmp_path, "gia-lap-x", {"gate_params": {}})
+    assert ra["confounders"][0] == [QD.KHONG_NHIEU["diagnostic"]], ra.get("confounders")
