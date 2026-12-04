@@ -648,6 +648,11 @@ def _ap_chuan_bao_cao_de_tai(d: dict, code: str, meta: Optional[dict]) -> None:
     _g1m = (((meta or {}).get("gate_params") or {}).get("G1") or {}) if isinstance(meta, dict) else {}
     _g1m = _g1m if isinstance(_g1m, dict) else {}
     d["primary"] = S.nhan_thiet_ke_theo_muc_tieu(code, _g1m.get("objectives"), d["primary"])
+    # 05/12/2026 (lượt trọn vòng 5): biến thể có nhãn riêng (ITS) ⇒ nhãn đó — G1 chép nhãn mã chuỗi «Đoàn hệ (Cohort)»
+    # nên bản thảo G7, báo cáo G8, gói G9/G10 khai sai thiết kế (STROBE 4)
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    d["primary"] = BTTK.nhan_thiet_ke(meta) or d["primary"]
     _cb = S.chuan_bao_cao_de_tai(code, _g1m)
     if _cb["chuoi"]:
         d["reporting_standard"] = _cb["chuoi"]

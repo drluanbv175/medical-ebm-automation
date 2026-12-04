@@ -687,3 +687,187 @@ def test_hinh_2_g10_cua_its_la_chuoi_thoi_gian():
     assert "chuỗi thời gian ngắt quãng" in van and "Kaplan-Meier" not in van, van
     assert "Kaplan-Meier" in G10A.build_display_items(cps, {"gate_params": {"G1": {}}})
     assert BTTK.hinh_2_g10({"gate_params": {"G1": {}}}) is None
+
+
+# ───────────── 05/12/2026 (lượt trọn vòng 5) — bản thảo G7 của ITS theo khuôn thuần tập người ─────────────
+# `kiem_gia_lap_16 --kich-ban cohort_its` đỏ: bản thảo thiếu STROBE 6a «cách theo dõi», 12d «xử lý mất theo dõi», 14c
+# «thời gian theo dõi», 15 «chỉ số tóm tắt theo thời gian»; bản thảo/G8/G9/G10 gọi thiết kế là «đoàn hệ (Cohort)»; §5
+# in «N = 40 (bao gồm bù thất lạc chưa có thông tin) … Cần 40 người tham gia»; §1 Tuyển chọn «48 người» cho 48 tháng.
+import nhat_quan_xuyen_cong as NQ  # noqa: E402
+import run_g1_auto as G1A  # noqa: E402
+import run_g7_auto as G7  # noqa: E402
+
+_NHAN_COHORT = "Nghiên cứu Đoàn hệ (Cohort)"
+
+
+def _thu_muc_its(tmp_path, g1_them=None) -> Path:
+    d = tmp_path / "ZZTEST-ITS-G7"
+    d.mkdir()
+    meta = _meta_its()
+    meta["gate_params"]["G1"].update(g1_them or {})
+    (d / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
+    return d
+
+
+def test_nhan_thiet_ke_g1_theo_bien_the():
+    d = {"primary": _NHAN_COHORT}
+    G1A._ap_chuan_bao_cao_de_tai(d, "cohort", _meta_its())
+    assert d["primary"] == BTTK.nhan_thiet_ke(_meta_its()) and "chuỗi thời gian ngắt quãng" in d["primary"], d
+    d2 = {"primary": _NHAN_COHORT}
+    G1A._ap_chuan_bao_cao_de_tai(d2, "cohort", {"gate_params": {"G1": {}}})
+    assert d2["primary"] == _NHAN_COHORT  # không khai biến thể ⇒ nhãn mã chuỗi như cũ
+    assert BTTK.nhan_thiet_ke({"gate_params": {"G1": {}}}) is None
+
+
+def test_truc_tk01_khong_doi_co_phan_tich_khi_nhan_cua_bien_the(tmp_path):
+    """ITS trên mã chuỗi cắt ngang có mục tiêu phân tích: nhãn G1 là của biến thể ⇒ TK-01 không đòi «có phân tích»."""
+    d = _thu_muc_its(tmp_path, {"design": "cross_sectional",
+                                "objectives": ["MT1 (phân tích): Đánh giá thay đổi tỷ lệ kiểm soát sau chương trình"]})
+    (d / "G1_checkpoint.json").write_text(json.dumps(
+        {"design": {"internal_code": "cross_sectional", "primary": BTTK.nhan_thiet_ke(_meta_its())}},
+        ensure_ascii=False), encoding="utf-8", newline="\n")
+    meta = json.loads((d / "study_meta.json").read_text(encoding="utf-8"))
+    kq = NQ._truc_mo_ta_thiet_ke(d, d.name, meta, "") or {}
+    assert "có phân tích" not in kq.get("ghi_chu", "") and kq.get("muc") != NQ.MUC_CAN_XEM, kq
+
+
+def test_doi_tuong_g7_co_cach_theo_doi_cua_chuoi(tmp_path):
+    dong = G7._khoi_doi_tuong_g7(_thu_muc_its(tmp_path))
+    td = [x for x in dong if x.startswith("*Cách theo dõi:*")]
+    assert td and "khoảng đo" in td[0] and "không theo dõi từng người" in td[0], dong
+    d2 = tmp_path / "khong-bien-the"
+    d2.mkdir()
+    (d2 / "study_meta.json").write_text("{}", encoding="utf-8", newline="\n")
+    assert not any(x.startswith("*Cách theo dõi:*") for x in G7._khoi_doi_tuong_g7(d2))
+
+
+def test_phuong_phap_g7_co_xu_ly_mat_theo_doi_cua_chuoi(tmp_path):
+    ra = G7.khoi_chuan_bao_cao_g7(_thu_muc_its(tmp_path), "ZZTEST-ITS-G7", "cohort")
+    mat = [x for x in ra["phuong_phap"] if x.startswith("*Xử lý mất theo dõi:*")]
+    assert mat and "điểm thời gian" in mat[0] and "SAP" in mat[0], ra["phuong_phap"]
+
+
+def _kq_chuoi() -> dict:
+    he = lambda u: {"uoc": u, "se": 0.1, "df": 13.0, "CI_95": [u - 0.2, u + 0.2], "p": 0.5}  # noqa: E731
+    return {"n_truoc": 24, "n_sau": 24, "rho": 0.08, "phuong_phap": "hồi quy phân đoạn",
+            "doc_truoc": he(0.0691), "muc": he(16.1819), "doc": he(0.0853), "doc_sau": he(0.1544)}
+
+
+def test_ket_qua_g6_its_co_thoi_gian_theo_doi_va_chi_so_tom_tat():
+    ra = G7._khoi_dac_thu_g6("chuoi_thoi_gian", _kq_chuoi(), "G6_analysis_summary.json")
+    van = "\n".join(ra)
+    assert "Thời gian theo dõi của chuỗi: 24 điểm thời gian trước và 24 điểm thời gian sau" in van, van
+    tt = [x for x in ra if x.startswith("Chỉ số tóm tắt theo thời gian:")]
+    # số chép NGUYÊN VĂN tóm tắt G6 (dấu thập phân đổi ở bước văn phong sau)
+    assert tt and all(re.search(x, tt[0]) for x in (r"0[.,]0691", r"0[.,]1544", r"16[.,]1819")), ra
+    # dòng văn sau bảng phải cách bảng một dòng trống (không bị nhập vào bảng markdown)
+    i = next(i for i, x in enumerate(ra) if x.startswith("Thời gian theo dõi"))
+    assert ra[i - 1] == "" and ra[i - 2].startswith("| Độ dốc sau can thiệp"), ra
+
+
+def test_k18_strobe15_thuan_tap_nhan_chi_so_tom_tat_theo_thoi_gian_co_so():
+    mau = TBT._GHI_DE[("STROBE 2007", "15", "thuan_tap")]["yeu_to"][0].mau
+    assert re.search(mau, "Chỉ số tóm tắt theo thời gian: độ dốc 0,0691 mỗi khoảng đo", re.I)
+    assert not re.search(mau, "Chỉ số tóm tắt theo thời gian: [CẦN — độ dốc 1 và 2 từ G6]", re.I)
+    assert not re.search(mau, "Chỉ số tóm tắt theo thời gian được trình bày ở bảng.", re.I)
+
+
+def test_co_mau_g7_its_dem_diem_thoi_gian_khong_bu_bo_cuoc():
+    g3 = {"bien_the_co_mau": {"ma": "interrupted_time_series", "don_vi": "diem_thoi_gian", "n": 40}}
+    assert G7.don_vi_diem_g3(g3) and not G7.don_vi_diem_g3({"bien_the_co_mau": {"ma": "stepped_wedge"}})
+    cau = G7.chi_tiet_co_mau_g7(40, "[CẦN — tỷ lệ bù thất lạc từ G3]", "α = 0,05 (hai phía)", 0.8, True)
+    assert cau.startswith("N = 40 điểm thời gian (không bù bỏ cuộc") and "bù thất lạc" not in cau, cau
+    assert G7.chi_tiet_co_mau_g7(40, "20%", "α = 0,05 (hai phía)", 0.8) == \
+        "N = 40 (bao gồm bù thất lạc 20%), α = 0,05 (hai phía), power = 80%"  # thiết kế khác giữ nguyên câu cũ
+    assert G7.don_vi_n_g7(True) == "điểm thời gian" and G7.don_vi_n_g7(False) == "người tham gia"
+
+
+def test_tuyen_chon_g7_its_dem_diem_thoi_gian():
+    k = {"nhanh": {"": [{"buoc": "Hồ sơ trong khung chọn mẫu", "n": 72, "loai": "chinh", "ly_do": []},
+                        {"buoc": "Đưa vào phân tích", "n": 48, "loai": "chinh", "ly_do": []}]}}
+    van = " ".join(G7.khoi_tuyen_chon_g7(k, "cohort", "điểm thời gian"))
+    assert "48 điểm thời gian được đưa vào phân tích" in van and " người" not in van, van
+    assert "48 người được đưa vào phân tích" in " ".join(G7.khoi_tuyen_chon_g7(k, "cohort"))
+
+
+# ───────────── 05/12/2026 (khoảng hở 13) — Bảng 1 của chuỗi thời gian ngắt quãng theo GIAI ĐOẠN ─────────────
+# Bản thảo lượt trọn vòng: «Bảng 1. Đặc điểm nền người tham gia (N = 48 — G6)» toàn ô «chưa có thông tin» — tóm tắt G6
+# của ITS không có `table1` vì `bang1_dac_thu` không nhận loại «chuoi_thoi_gian».
+_TS_CHUOI = {"outcome": "ty_le_kiem_soat", "thoi_diem": "thang_thu", "sau_can_thiep": "sau_can_thiep"}
+_LUA_GIAI_DOAN = "0, Trước chương trình | 1, Sau khi bắt đầu chương trình"
+
+
+def _df_chuoi():
+    import pandas as pd  # noqa: PLC0415
+
+    return pd.DataFrame({"record_id": [f"R{i:04d}" for i in range(1, 9)], "thang_thu": list(range(1, 9)),
+                         "sau_can_thiep": [0] * 4 + [1] * 4, "so_benh_nhan": [270, 271, 220, 294, 280, 265, 300, 290],
+                         "ty_le_kiem_soat": [47.5, 43.3, 41.9, 46.3, 55.0, 57.1, 58.2, 60.4],
+                         "ha_tt_trung_binh": [145.4, 144.8, 145.9, 146.3, 140.2, 139.8, 138.5, 137.9]})
+
+
+def test_bang1_g6_its_theo_giai_doan_khong_kiem_dinh(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "_doc_df_khoa", lambda study, can, loc=None: (_df_chuoi(), tmp_path / "x.csv", {}))
+    monkeypatch.setattr(P, "thu_muc_de_tai", lambda study: tmp_path / "dt")
+    t1 = P.bang1_dac_thu("ZZTEST-ITS", "chuoi_thoi_gian", dict(_TS_CHUOI))
+    assert t1 is not None and not t1.get("error"), t1
+    assert [int(g) for g in t1["groups"]] == [0, 1]
+    assert {int(k): v for k, v in t1["n_per_group"].items()} == {0: 4, 1: 4}
+    # bỏ định danh, cột thời điểm (chỉ số thứ tự), biến chia giai đoạn và kết cục chính (so ở bảng kết quả)
+    assert [r["variable"] for r in t1["rows"]] == ["so_benh_nhan", "ha_tt_trung_binh"], t1["rows"]
+    assert all(r.get("test") == P.KHONG_KIEM_DINH_CHUOI and r.get("p") is None for r in t1["rows"]), t1["rows"]
+    assert "RCT" not in P.KHONG_KIEM_DINH_CHUOI and "hồi quy phân đoạn" in P.KHONG_KIEM_DINH_CHUOI
+    assert len(P.KHONG_KIEM_DINH_CHUOI) <= 80
+    # loại không có bảng đặc điểm mẫu riêng giữ nguyên (kinh tế)
+    assert P.bang1_dac_thu("ZZTEST-ITS", "kinh_te", {}) is None
+
+
+def test_nhan_nhom_bang1_its_theo_giai_doan():
+    tom = {"loai_dac_thu": "chuoi_thoi_gian", "dac_ta_phan_tich": dict(_TS_CHUOI),
+           "table1": {"n_per_group": {"0": 24, "1": 24}}}
+    tu_dien = [{"variable": "sau_can_thiep", "choices": _LUA_GIAI_DOAN}]
+    assert G7.nhan_nhom_bang1(tom, tu_dien) == {"0": "Trước chương trình", "1": "Sau khi bắt đầu chương trình"}
+    # loại khác không có `group` ⇒ không tự lấy cột «sau can thiệp»
+    assert G7.nhan_nhom_bang1({**tom, "loai_dac_thu": "du_bao"}, tu_dien) == {}
+
+
+def _g6_chuoi_co_bang1() -> dict:
+    t1 = {"n_per_group": {"0": 24, "1": 24}, "groups": ["0", "1"],
+          "rows": [{"variable": "so_benh_nhan", "type": "continuous",
+                    "gia_tri": {"0": "262.40 ± 21.30", "1": "271.80 ± 19.70"}, "p": None,
+                    "test": P.KHONG_KIEM_DINH_CHUOI}]}
+    tt = {"gate": "G6", "study": "ZZTEST-ITS", "loai_dac_thu": "chuoi_thoi_gian", "n_total": 48,
+          "dac_ta_phan_tich": {"loai_dac_thu": "chuoi_thoi_gian", **_TS_CHUOI}, "dac_thu": _kq_chuoi(), "table1": t1}
+    return {"hop_le": True, "tom_tat": tt, "nguon": "G6_analysis_summary.json",
+            "van_ban": json.dumps(tt, ensure_ascii=False)}
+
+
+def test_ket_qua_g7_its_bang1_dem_diem_thoi_gian_theo_giai_doan():
+    kq = G7.dung_ket_qua_tu_g6(_g6_chuoi_co_bang1(), [{"variable": "sau_can_thiep", "choices": _LUA_GIAI_DOAN}])
+    assert kq["da_dung"] and kq["bien_bang1"] == ["so_benh_nhan"], kq.get("ly_do")
+    s2 = "\n".join(kq["s2"])
+    assert "Số điểm thời gian theo nhóm (G6)" in s2 and "Số người" not in s2, s2
+    # số chép NGUYÊN VĂN tóm tắt G6 (hiển thị dấu thập phân phẩy); nhãn không kiểm định trọn vẹn — ô G7 cắt ở 80 ký tự
+    assert re.search(r"262[.,]40 ± 21[.,]30", s2) and P.KHONG_KIEM_DINH_CHUOI in s2, s2
+    assert kq.get("nhan_nhom") == {"0": "Trước chương trình", "1": "Sau khi bắt đầu chương trình"}, kq.get("nhan_nhom")
+
+
+def _kw_ban_thao(**them) -> dict:
+    kw = dict(study="ZZTEST-ITS", topic="T", n_sr=1, n_rct=1, n_guideline=1, research_gaps=["k"], pmids=["11111111"],
+              pmid_meta={}, design_code="cohort", design_primary="Nghiên cứu chuỗi thời gian ngắt quãng",
+              reporting_std="STROBE", irb_number="[CẦN]", icf_version="[CẦN]", registration="[CẦN]", n_total=48,
+              n_adjusted=40, alpha=0.05, power=0.8, effect_val=None, effect_type=None, formula_used="",
+              g4_status="PENDING", g4_lock_date=None, target_journal="[CẦN]", word_limit=3500, run_date="2026-12-05")
+    kw.update(them)
+    return kw
+
+
+def test_tieu_de_bang1_g7_its_la_dac_diem_cua_chuoi():
+    m = G7.generate_manuscript(**_kw_ban_thao(don_vi_diem=True))
+    assert "*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*" in m
+    assert "Đặc điểm nền người tham gia" not in m
+    assert "*Bảng 1. Đặc điểm nền người tham gia (N = [CẦN KẾT QUẢ THẬT])*" in G7.generate_manuscript(**_kw_ban_thao())
+    kq = G7.dung_ket_qua_tu_g6(_g6_chuoi_co_bang1(), [{"variable": "sau_can_thiep", "choices": _LUA_GIAI_DOAN}])
+    m2 = G7.generate_manuscript(**_kw_ban_thao(don_vi_diem=True, ket_qua_g6=kq))
+    assert "*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = 48 điểm thời gian — G6)*" in m2, m2[:3000]
+    assert "Đặc điểm nền người tham gia" not in m2

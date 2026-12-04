@@ -667,12 +667,21 @@ def doc_du_lieu(study: str, can: Sequence[str], loc: Optional[str] = None) -> tu
 # điểm mẫu của chuẩn báo cáo: dự báo — theo có/không kết cục (TRIPOD+AI mục 23a); chẩn đoán — theo chuẩn tham chiếu
 # (STARD mục 20); định tính — mô tả người tham gia (COREQ mục 16); tổng quan–gộp — đặc điểm các nghiên cứu đưa vào
 # (PRISMA 2020 mục 17). Một nhóm ⇒ không kiểm định.
+# 05/12/2026 (kịch bản trọn vòng ITS): chuỗi thời gian ngắt quãng — đặc điểm của chuỗi theo GIAI ĐOẠN (trước/sau mốc
+# can thiệp; STROBE mục 14a áp cho đơn vị của chuỗi). Bỏ cột thời điểm (chỉ là chỉ số thứ tự) và kết cục chính (so
+# hai giai đoạn của kết cục là hồi quy phân đoạn ở bảng kết quả — trung bình thô trước/sau đặt cạnh nó dễ bị đọc như
+# hiệu quả can thiệp); KHÔNG kiểm định: so trung bình hai giai đoạn bỏ qua xu hướng nền và tự tương quan (Bernal
+# 2017, PMID 27283160).
+KHONG_KIEM_DINH_CHUOI = "không kiểm định (chuỗi thời gian — so hai giai đoạn bằng hồi quy phân đoạn)"  # ≤ 80 ký tự
+
+
 def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> List[str]:
     """Biến mô tả của Bảng 1 — bộ lọc chung `run_stats_analysis.bien_bang1_mo_ta`; bỏ thêm biến chia nhóm, nhãn nghiên
     cứu (gộp) và chính kết cục định tính (chủ đề) — kết cục trình bày ở bảng kết quả, không ở Bảng 1."""
     import run_stats_analysis as RSA  # noqa: PLC0415
 
-    return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de")))
+    bo_chuoi = (ts.get("thoi_diem"), ts.get("outcome")) if loai == "chuoi_thoi_gian" else ()
+    return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de"), *bo_chuoi))
 
 
 def _nhan_lua_chon(study: str, toi_thieu: int = 3) -> Dict[str, Dict[str, str]]:
@@ -704,8 +713,9 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
     đặc điểm mẫu riêng (kinh tế — đi kèm thử nghiệm đã có Bảng 1). Lỗi tính ⇒ {"error": …}, không im lặng."""
     import run_stats_analysis as RSA  # noqa: PLC0415
 
-    nhom = {"du_bao": ts.get("outcome"), "chan_doan": ts.get("tham_chieu")}.get(loai)
-    if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop"):
+    nhom = {"du_bao": ts.get("outcome"), "chan_doan": ts.get("tham_chieu"),
+            "chuoi_thoi_gian": ts.get("sau_can_thiep")}.get(loai)
+    if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian"):
         return None
     can = [str(x) for x in (ts.get(k) for k in LOAI[loai] if k not in ("nguong", "covariates")) if x]
     try:
@@ -717,7 +727,12 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             if bien in df.columns and bien != nhom:
                 df[bien] = df[bien].map(lambda v, _l=lua: None if v is None or v != v else _l.get(
                     str(int(v)) if isinstance(v, float) and v.is_integer() else str(v), str(v)))
-        return RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=True)
+        chuoi = loai == "chuoi_thoi_gian"
+        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not chuoi)
+        if chuoi:  # thay nhãn «RCT — CONSORT» mà kiem_dinh_nen=False gắn
+            for r in t1.get("rows") or []:
+                r["test"] = KHONG_KIEM_DINH_CHUOI
+        return t1
     except (TuChoi, ValueError, ZeroDivisionError, KeyError) as e:
         return {"error": f"không dựng được Bảng 1: {e}"}
 

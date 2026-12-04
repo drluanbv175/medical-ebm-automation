@@ -2664,6 +2664,182 @@
    "cu": "    fig2_title, fig2_requirements = BT.hinh_2_g10(meta) or (fig2_title, fig2_requirements)",
    "moi": "    fig2_title, fig2_requirements = (fig2_title, fig2_requirements)",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G1-NHAN",
+   "chot": "[G1·nhãn thiết kế] biến thể có nhãn riêng thay nhãn mã chuỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    d[\"primary\"] = BTTK.nhan_thiet_ke(meta) or d[\"primary\"]",
+   "moi": "    d[\"primary\"] = d[\"primary\"]",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-NHAN",
+   "chot": "[ITS·biến thể] nhan_thiet_ke đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"nhan_thiet_ke\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TK01-NHAN-BT",
+   "chot": "[trục TK-01] nhãn của biến thể không bị đòi «có phân tích»",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if code == \"cross_sectional\" and SK.co_muc_tieu_phan_tich(g1m.get(\"objectives\")) and not BTTK.nhan_thiet_ke(meta):",
+   "moi": "    if code == \"cross_sectional\" and SK.co_muc_tieu_phan_tich(g1m.get(\"objectives\")):",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-THEO-DOI",
+   "chot": "[G7·§2] cách theo dõi của biến thể (STROBE 6a)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    theo_doi = BTTK.ban_thao_g7(_doc_meta_g7(out_dir), \"theo_doi\")",
+   "moi": "    theo_doi = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-MAT-THEO-DOI",
+   "chot": "[G7·§6] xử lý mất theo dõi của biến thể (STROBE 12d)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    mat = BTTK.ban_thao_g7(meta, \"mat_theo_doi\")",
+   "moi": "    mat = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-BAN-THAO",
+   "chot": "[ITS·biến thể] ban_thao_g7 đọc đúng khoá",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = v.get(khoa) if isinstance(v, dict) else None",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TG-THEO-DOI",
+   "chot": "[G7·kết quả ITS] thời gian theo dõi của chuỗi (STROBE 14c)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if kq.get(\"n_truoc\") is not None and kq.get(\"n_sau\") is not None:",
+   "moi": "        if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHI-SO-TT",
+   "chot": "[G7·kết quả ITS] chỉ số tóm tắt theo thời gian (STROBE 15)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if dt.get(\"uoc\") is not None and ds.get(\"uoc\") is not None:",
+   "moi": "        if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K18-15-CHI-SO",
+   "chot": "[K18·STROBE 15] nhận «chỉ số tóm tắt theo thời gian» kèm số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "                                                                                   r\"chỉ số tóm tắt theo thời gian\"\n                                                                                   r\"[^.\\n\\[]{0,40}\\d\"),)),",
+   "moi": "                                                                                   r\"chỉ số tóm tắt theo thời gian\"\n                                                                                   r\"\"),)),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CO-MAU",
+   "chot": "[G7·§5] N của ITS là điểm thời gian, không bù thất lạc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    bu = (\"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\" if don_vi_diem",
+   "moi": "    bu = (\"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\" if False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-DON-VI-G3",
+   "chot": "[G7·G3] nhận đơn vị điểm thời gian từ bien_the_co_mau",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return isinstance(bt, dict) and bt.get(\"don_vi\") == \"diem_thoi_gian\"",
+   "moi": "    return False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-DON-VI-N",
+   "chot": "[G7·§5] «Cần N điểm thời gian» của ITS",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return \"điểm thời gian\" if don_vi_diem else \"người tham gia\"",
+   "moi": "    return \"người tham gia\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TUYEN-CHON",
+   "chot": "[G7·kết quả §1] đơn vị của sổ sàng lọc theo biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    dv = \"\" if tong_quan else f\" {don_vi or 'người'}\"",
+   "moi": "    dv = \"\" if tong_quan else \" người\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-LOAI",
+   "chot": "[G6·Bảng 1] chuỗi thời gian có bảng đặc điểm riêng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\"):",
+   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\"):",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-NHOM",
+   "chot": "[G6·Bảng 1] chuỗi thời gian chia theo giai đoạn trước/sau",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            \"chuoi_thoi_gian\": ts.get(\"sau_can_thiep\")}.get(loai)",
+   "moi": "            \"chuoi_thoi_gian\": None}.get(loai)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-BO",
+   "chot": "[G6·Bảng 1] bỏ cột thời điểm và kết cục chính của chuỗi",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    bo_chuoi = (ts.get(\"thoi_diem\"), ts.get(\"outcome\")) if loai == \"chuoi_thoi_gian\" else ()",
+   "moi": "    bo_chuoi = ()",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-KHONG-KD",
+   "chot": "[G6·Bảng 1] chuỗi thời gian không kiểm định hai giai đoạn",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not chuoi)",
+   "moi": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=True)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-NHAN-KD",
+   "chot": "[G6·Bảng 1] lý do không kiểm định của chuỗi (không phải nhãn RCT)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                r[\"test\"] = KHONG_KIEM_DINH_CHUOI",
+   "moi": "                pass",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-NHAN-GIAI-DOAN",
+   "chot": "[G7·Bảng 1] tên giai đoạn từ từ điển G5 cho chuỗi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    chuoi = tom_tat.get(\"loai_dac_thu\") == \"chuoi_thoi_gian\"",
+   "moi": "    chuoi = False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-DV-NHOM",
+   "chot": "[G7·§2] «Số điểm thời gian theo nhóm» của chuỗi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        dv_nhom = \"điểm thời gian\" if tt.get(\"loai_dac_thu\") == \"chuoi_thoi_gian\" else \"người\"  # 05/12/2026 (ITS)",
+   "moi": "        dv_nhom = \"người\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TIEU-DE-BANG1",
+   "chot": "[G7·§2] tiêu đề Bảng 1 của chuỗi khi có G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "               f\"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = {kq6['n_total_txt']} điểm thời gian — G6)*  \"]\n              if don_vi_diem else",
+   "moi": "               f\"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = {kq6['n_total_txt']} điểm thời gian — G6)*  \"]\n              if False else",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TIEU-DE-BANG1-KHUNG",
+   "chot": "[G7·§2] tiêu đề Bảng 1 của chuỗi khi chưa có G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "               \"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  \"]\n              if don_vi_diem else",
+   "moi": "               \"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  \"]\n              if False else",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }

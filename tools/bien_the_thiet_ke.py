@@ -220,6 +220,20 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "hinh_2_g10": ("Biểu đồ chuỗi thời gian ngắt quãng: điểm quan sát, đường hồi quy phân đoạn và đường phản thực",
                        "Trục thời gian theo đơn vị của chuỗi, vạch mốc can thiệp, thay đổi mức và thay đổi độ dốc kèm "
                        "KTC 95% theo SAP."),
+        # 05/12/2026 (lượt trọn vòng 5): G1 chép nhãn của MÃ CHUỖI («Nghiên cứu Đoàn hệ (Cohort)») ⇒ bản thảo G7, báo
+        # cáo phản biện G8, gói G9/G10 khai sai thiết kế (STROBE 4). Nhãn riêng của biến thể thay nhãn mã chuỗi ở G1.
+        "nhan_thiet_ke": "Nghiên cứu chuỗi thời gian ngắt quãng (Interrupted time series)",
+        # 05/12/2026 (lượt trọn vòng 5): K18 STROBE 6a «cách theo dõi», 12d «xử lý mất theo dõi» — bản thảo G7 không có
+        # câu nào vì khuôn thuần tập nói về theo dõi TỪNG NGƯỜI. Với chuỗi tổng hợp, câu trả lời là sự thật cấu trúc của
+        # thiết kế (Bernal 2017, PMID 27283160): theo dõi chuỗi qua từng khoảng đo, không có cá thể để mất theo dõi.
+        "ban_thao_g7": {
+            "theo_doi": ("chuỗi tổng hợp được theo dõi liên tục theo từng khoảng đo, trước và sau mốc can thiệp, "
+                         "từ cùng nguồn dữ liệu với cùng định nghĩa kết cục; không theo dõi từng người tham gia"),
+            "mat_theo_doi": ("không áp dụng ở mức cá thể — đơn vị phân tích là điểm thời gian của chuỗi tổng hợp; "
+                             "người bệnh ra vào cơ sở chỉ làm đổi mẫu số của từng khoảng đo (trình bày ở mục kiểm "
+                             "soát sai lệch), khoảng đo thiếu xử lý theo kế hoạch dữ liệu thiếu của SAP và không bị "
+                             "bỏ khỏi chuỗi"),
+        },
     },
     "before_after": {
         "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
@@ -492,6 +506,20 @@ def hinh_2_g10(meta: Optional[Mapping[str, Any]]) -> Optional[Tuple[str, str]]:
     — ITS); None ⇒ `skill_standards.hinh_theo_thiet_ke` theo mã chuỗi."""
     v = tra(meta).get("hinh_2_g10")
     return (str(v[0]), str(v[1])) if v else None
+
+
+def nhan_thiet_ke(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Nhãn thiết kế G1 (`design.primary`) của biến thể có nhãn riêng (05/12/2026 — ITS); None ⇒ nhãn của mã chuỗi."""
+    v = tra(meta).get("nhan_thiet_ke")
+    return str(v) if v else None
+
+
+def ban_thao_g7(meta: Optional[Mapping[str, Any]], khoa: str) -> Optional[str]:
+    """Câu bản thảo G7 của biến thể theo khoá («theo_doi» — STROBE 6a, «mat_theo_doi» — STROBE 12d; 05/12/2026 — ITS);
+    None ⇒ G7 giữ khuôn của mã chuỗi."""
+    v = tra(meta).get("ban_thao_g7")
+    v = v.get(khoa) if isinstance(v, dict) else None
+    return str(v) if v else None
 
 
 def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:

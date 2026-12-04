@@ -1710,8 +1710,10 @@ def nhan_nhom_bang1(tom_tat: Any, redcap_vars: Optional[list]) -> dict:
     Biến chia nhóm lấy từ `dac_ta_phan_tich.group` của chính tóm tắt G6; không có biến/nhãn ⇒ {} (giữ mã như cũ)."""
     if not isinstance(tom_tat, dict):
         return {}
-    bien = str(((tom_tat.get("dac_ta_phan_tich") or {}) if isinstance(tom_tat.get("dac_ta_phan_tich"), dict)
-                else {}).get("group") or "").strip()
+    dac_ta = tom_tat.get("dac_ta_phan_tich") if isinstance(tom_tat.get("dac_ta_phan_tich"), dict) else {}
+    # 05/12/2026: chuỗi thời gian ngắt quãng chia Bảng 1 theo GIAI ĐOẠN — cột 0/1 «sau can thiệp» của đặc tả G6
+    chuoi = tom_tat.get("loai_dac_thu") == "chuoi_thoi_gian"
+    bien = str(dac_ta.get("group") or (dac_ta.get("sau_can_thiep") if chuoi else "") or "").strip()
     t1 = tom_tat.get("table1") if isinstance(tom_tat.get("table1"), dict) else {}
     if not bien or not isinstance(t1.get("n_per_group"), dict):
         return {}
@@ -1786,7 +1788,7 @@ def _cau_buoc_luong(b: dict, dv: str) -> str:
             + (", vì " + _noi_va([f"{_ha_chu_dau(d['ly_do'])} ({d['n']})" for d in ly]) if ly else "") + ".")
 
 
-def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str) -> list:
+def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str] = None) -> list:
     """Khối §1 Tuyển chọn từ sổ sàng lọc đã kiểm (22/11/2026 — STROBE 2007 13a/13b; CONSORT 2025 22a/22b; STARD 2015 19;
     PRISMA 2020 16a). Trước đây chương Kết quả luôn là «Sàng lọc: N = ___; Đủ tiêu chí: N = ___» dù sổ đã đủ số và khớp
     số học. Chép đúng số của sổ; tên nhánh là tên nhóm có nghĩa («Can thiệp», «Ca bệnh» — không phải mã 0/1). RCT có câu
@@ -1795,7 +1797,8 @@ def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str) -> list:
         return []
     nhanh = k["nhanh"]
     tong_quan = design_code in ("sr_ma", "dta_ma")
-    dv = "" if tong_quan else " người"
+    # 05/12/2026: `don_vi` — ITS đếm điểm thời gian (sổ khớp N của G6 = số điểm của chuỗi), không đếm người
+    dv = "" if tong_quan else f" {don_vi or 'người'}"
     chung = nhanh.get("", [])
     ten_nhanh = [t for t in nhanh if t]
     ra: list = []
@@ -1934,6 +1937,17 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
             v = kq.get(khoa) if isinstance(kq.get(khoa), dict) else {}
             ra.append(f"| {ten} | {_so_g6(v.get('uoc'))} | {_so_g6(v.get('se'))} | {_so_g6(v.get('df'))} | "
                       f"{_ci_g6(v.get('CI_95'))} | {_p_g6(v.get('p'))} |")
+        # 05/12/2026 (lượt trọn vòng 5, K18 STROBE 14c/15): thời gian theo dõi của CHUỖI và chỉ số tóm tắt theo thời
+        # gian — khuôn thuần tập nói về người-năm/số biến cố, chuỗi tổng hợp không có. Chỉ chép số G6 (không tự cộng:
+        # `kiem_so_trich_g6` bỏ bản nháp khi một số không có nguyên văn trong tóm tắt).
+        if kq.get("n_truoc") is not None and kq.get("n_sau") is not None:
+            ra += ["", f"Thời gian theo dõi của chuỗi: {_so_g6(kq.get('n_truoc'))} điểm thời gian trước và "
+                       f"{_so_g6(kq.get('n_sau'))} điểm thời gian sau mốc can thiệp, liên tiếp theo đơn vị của chuỗi {N}  "]
+        dt, ds, mc = (kq.get(k) if isinstance(kq.get(k), dict) else {} for k in ("doc_truoc", "doc_sau", "muc"))
+        if dt.get("uoc") is not None and ds.get("uoc") is not None:
+            ra.append(f"Chỉ số tóm tắt theo thời gian: độ dốc {_so_g6(dt.get('uoc'))} mỗi khoảng đo trước can thiệp và "
+                      f"{_so_g6(ds.get('uoc'))} mỗi khoảng đo sau can thiệp; thay đổi mức ngay sau can thiệp "
+                      f"{_so_g6(mc.get('uoc'))} (95% CI {_ci_g6(mc.get('CI_95'))}) {N}  ")
         ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
     else:
         return []
@@ -2482,7 +2496,8 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
         s2.append(f"[CẦN THỐNG KÊ VIÊN — G6 báo lỗi Bảng 1: {_trong_o(t1['error'])}]  ")
     elif isinstance(t1, dict) and isinstance(t1.get("n_per_group"), dict) and t1["n_per_group"]:
         n_theo_nhom = {_mot_dong(g): v for g, v in t1["n_per_group"].items()}
-        s2.append("Số người theo nhóm (G6): " + "; ".join(f"`{g}`: {_so_g6(v)}" for g, v in n_theo_nhom.items())
+        dv_nhom = "điểm thời gian" if tt.get("loai_dac_thu") == "chuoi_thoi_gian" else "người"  # 05/12/2026 (ITS)
+        s2.append(f"Số {dv_nhom} theo nhóm (G6): " + "; ".join(f"`{g}`: {_so_g6(v)}" for g, v in n_theo_nhom.items())
                   + f" {N}  ")
     # 15/11/2026 (giả lập lần 3): G6 nay ghi giá trị từng biến của Bảng 1 vào tóm tắt (table1.rows —
     # run_stats_analysis.bang1_cho_tom_tat) ⇒ chép NGUYÊN VĂN chuỗi G6 đã định dạng; tóm tắt cũ (chỉ n_per_group) ⇒ ô
@@ -2824,6 +2839,29 @@ def _cong_thuc_g3_sach(f: str) -> str:
     s = re.sub(r"^Two-proportion \([a-z_]+, ", "công thức so sánh hai tỷ lệ (", s).replace(" vs ", " so với ")
     return s.strip() or str(f or "")
 
+def don_vi_diem_g3(g3: Any) -> bool:
+    """G3 tính cỡ mẫu bằng bộ tính của biến thể đếm ĐIỂM THỜI GIAN (ITS — `bien_the_co_mau.don_vi`), không đếm người."""
+    bt = g3.get("bien_the_co_mau") if isinstance(g3, dict) else None
+    return isinstance(bt, dict) and bt.get("don_vi") == "diem_thoi_gian"
+
+
+def don_vi_n_g7(don_vi_diem: bool) -> str:
+    """Đơn vị của N kế hoạch trong bản thảo (05/12/2026 — ITS in «Cần 40 người tham gia» cho 40 điểm thời gian)."""
+    return "điểm thời gian" if don_vi_diem else "người tham gia"
+
+
+def chi_tiet_co_mau_g7(n_adjusted: int, dropout_display: Optional[str], alpha_txt: str, power: float,
+                       don_vi_diem: bool = False) -> str:
+    """Chi tiết N của câu cỡ mẫu §5. 05/12/2026 (lượt trọn vòng 5): ITS đếm điểm thời gian của chuỗi tổng hợp — câu cũ
+    in «N = 40 (bao gồm bù thất lạc [CẦN — tỷ lệ bù thất lạc từ G3])» (ô rơi về «chưa có thông tin») trong khi G3 đã
+    chốt «không bù bỏ cuộc»."""
+    if n_adjusted <= 0:
+        return "N = [CẦN — từ G3]"
+    bu = ("điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)" if don_vi_diem
+          else f"(bao gồm bù thất lạc {dropout_display})")
+    return f"N = {n_viet(n_adjusted)} {bu}, {alpha_txt}, power = {int(power*100)}%"
+
+
 # Câu mô tả cỡ mẫu đã chốt cho thiết kế không dùng công thức lực (G3 ghi confirmed_n, formula_used là lời hướng dẫn)
 _N_THEO_THIET_KE = {
     "sr_ma": "tổng số người tham gia cộng dồn dự kiến từ các nghiên cứu đưa vào; RIS/TSA tính sau bước trích xuất",
@@ -3033,6 +3071,12 @@ def _khoi_doi_tuong_g7(out_dir: Path) -> list[str]:
     huong = _HUONG_THEO_TUYEN_MAU.get(str(g2.get("recruitment_mode") or "").strip())
     if huong:
         dong.append(f"*Hướng thời gian:* {huong}.  ")
+    # 05/12/2026 (lượt trọn vòng 5, K18 STROBE 6a): cách theo dõi của biến thể (ITS: theo dõi chuỗi theo khoảng đo)
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    theo_doi = BTTK.ban_thao_g7(_doc_meta_g7(out_dir), "theo_doi")
+    if theo_doi:
+        dong.append(f"*Cách theo dõi:* {_ha_dau(theo_doi)}.  ")
     return dong
 
 
@@ -4414,6 +4458,13 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     if nguon_dt:
         for k, v in khoi_dinh_tinh_g7(out_dir, meta, nguon_dt).items():
             ra[k] += v
+    # 05/12/2026 (lượt trọn vòng 5, K18 STROBE 12d): xử lý mất theo dõi của biến thể (ITS: không có cá thể để mất theo
+    # dõi — đơn vị phân tích là điểm thời gian)
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    mat = BTTK.ban_thao_g7(meta, "mat_theo_doi")
+    if mat:
+        ra["phuong_phap"] += [f"*Xử lý mất theo dõi:* {_ha_dau(mat)}.  ", ""]
     return ra
 
 
@@ -4466,6 +4517,7 @@ def generate_manuscript(
     boi_canh_vn: Optional[str] = None,
     hon_hop_cau: Optional[str] = None,
     khoi_chuan: Optional[dict] = None,  # 22/11/2026 chiều: RECORD/STARD/TRIPOD+AI/PRISMA theo thiết kế (`khoi_chuan_bao_cao_g7`)
+    don_vi_diem: bool = False,  # 05/12/2026: G3 đếm điểm thời gian của chuỗi (ITS — `don_vi_diem_g3`)
 ) -> str:
     """
     Sinh toàn bộ bản thảo IMRAD skeleton A8.
@@ -4574,10 +4626,8 @@ def generate_manuscript(
     # không nêu α hai lần, một lần dấu chấm thập phân
     formula_used = re.sub(r",?\s*\balpha\s*=\s*\d+(?:[.,]\d+)?", "", formula_used or "")
     nguong_alpha = f"α = {so_viet(_a)} ({_phia}" + (f", khung {_khung_gt}" if _khung_gt else "") + ")"
-    sample_size_detail = (
-        f"N = {n_viet(n_adjusted)} (bao gồm bù thất lạc {dropout_display}), "
-        f"α = {so_viet(_a)} ({_phia}), power = {int(power*100)}%"
-    ) if n_adjusted > 0 else "N = [CẦN — từ G3]"
+    sample_size_detail = chi_tiet_co_mau_g7(n_adjusted, dropout_display, f"α = {so_viet(_a)} ({_phia})", power,
+                                            don_vi_diem)
 
     # 23/11/2026 (chốt «điền sai kiểu» Q4): tham số G3 in dấu phẩy thập phân («RR = 0,7»)
     # 23/11/2026 (PLS-SEM): mã nội bộ «PLS_PATH = 0.2» không vào bản thảo ⇒ tên đại lượng + số kiểu Việt hai chữ số
@@ -4745,6 +4795,10 @@ def generate_manuscript(
             *(["**§2 Đặc điểm các nghiên cứu — Bảng 1:**  ",
                f"*Bảng 1. Đặc điểm các nghiên cứu được đưa vào tổng hợp (k = {kq6['k_nghien_cuu']} — G6)*  "]
               if kq6.get("k_nghien_cuu") else
+              # 05/12/2026 (ITS): đơn vị của Bảng 1 là điểm thời gian của chuỗi, chia theo giai đoạn
+              ["**§2 Đặc điểm của chuỗi — Bảng 1:**  ",
+               f"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = {kq6['n_total_txt']} điểm thời gian — G6)*  "]
+              if don_vi_diem else
               ["**§2 Đặc điểm nền — Bảng 1:**  ",
                f"*Bảng 1. Đặc điểm nền người tham gia (N = {kq6['n_total_txt']} — G6)*  "]),
             *kq6["s2"],
@@ -4786,8 +4840,11 @@ def generate_manuscript(
                 "*Lý do loại trừ chính:* [CẦN KẾT QUẢ THẬT — liệt kê số/lý do]  "]),
             f"*(Xem {flow_label} — sinh từ kết quả thật)*",
             "",
-            "**§2 Đặc điểm nền — Bảng 1:**  ",
-            "*Bảng 1. Đặc điểm nền người tham gia (N = [CẦN KẾT QUẢ THẬT])*  ",
+            *(["**§2 Đặc điểm của chuỗi — Bảng 1:**  ",
+               "*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  "]
+              if don_vi_diem else
+              ["**§2 Đặc điểm nền — Bảng 1:**  ",
+               "*Bảng 1. Đặc điểm nền người tham gia (N = [CẦN KẾT QUẢ THẬT])*  "]),
             table1_shell,
             "",
             khung_dt["nhan_ket_qua_chinh"],
@@ -4966,7 +5023,7 @@ def generate_manuscript(
         # việc chưa làm, vừa in ra con số 0 như thể đó là kết quả tính toán.
         (
             f"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. "
-            f"Cần {n_adjusted} người tham gia (chi tiết xem Bảng S1 — G3 checkpoint).  "
+            f"Cần {n_adjusted} {don_vi_n_g7(don_vi_diem)} (chi tiết xem Bảng S1 — G3 checkpoint).  "
             if (formula_used and n_adjusted)
             # 16/11/2026: thiết kế KHÔNG tính N theo lực (tổng quan–gộp, định tính, dự báo) có N PI đã chốt ở G3.
             # 22/11/2026: N kèm ĐƠN VỊ «người» — K18 (TRIPOD+AI 10 «cỡ mẫu cuối cùng») đòi số kèm đơn vị; trước đó mục
@@ -6020,7 +6077,8 @@ def main() -> None:
         khoi_chan_doan_du_bao=_khoi_chan_doan_du_bao_g7(out_dir, design_code),
         khoi_tong_quan=(_khoi_tong_quan_g7(out_dir, study, redcap_vars) if design_code == "sr_ma" else None),
         tom_tat_tong_quan=(_tom_tat_tong_quan_g7(out_dir, study) if design_code == "sr_ma" else None),
-        khoi_tuyen_chon=khoi_tuyen_chon_g7(doc_so_do_luong_g7(out_dir, study), design_code),
+        khoi_tuyen_chon=khoi_tuyen_chon_g7(doc_so_do_luong_g7(out_dir, study), design_code,
+                                           "điểm thời gian" if don_vi_diem_g3(g3) else None),
         boi_canh_vn=_boi_canh_vn(out_dir),
         hon_hop_cau=_hon_hop_g7(out_dir),
         g3_n_chot=g3.get("confirmed_n"),
@@ -6041,6 +6099,7 @@ def main() -> None:
         mien_dong_thuan=g2_da_duyet and g2.get("g2_icf_waiver_approved") is True,
         ket_qua_g6=ket_qua_g6,
         khoi_consort=khoi_consort_bo_sung_g7(out_dir, study, design_code),
+        don_vi_diem=don_vi_diem_g3(g3),
         khoi_chuan=khoi_chuan_bao_cao_g7(out_dir, study, design_code, redcap_vars,
                                          (g1.get("design") or {}).get("reporting_extensions") or []),
     )
