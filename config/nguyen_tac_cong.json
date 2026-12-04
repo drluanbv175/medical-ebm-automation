@@ -137,7 +137,8 @@
     "tieu_chi": [
      "G1-AUTO-02b",
      "G1-AUTO-04b",
-     "G1-HUMAN-06"
+     "G1-HUMAN-06",
+     "G1-AUTO-08"
     ],
     "chung": [
      "CL",
@@ -1042,6 +1043,13 @@
    "hinh_thuc": "chọn trên thẻ hỏi trong chat",
    "pham_vi": "gắn chốt máy của lớp biến thể thiết kế ngoài 8 mã: NTC-G1-4 += G1-AUTO-02f · NTC-G4-2 += G4-AUTO-16; chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
    "loi_bac_si": "Duyệt nguyên văn (Recommended)"
+  },
+  {
+   "ngay": "2026-12-04",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "gắn chốt máy G1-AUTO-08 (sổ rủi ro A13b phủ khâu phân tích số liệu + khâu khống chế sai lệch; bảng khâu dùng chung so_rui_ro.KHAU_RUI_RO) vào NTC-G1-2: NTC-G1-2 += G1-AUTO-08; chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
+   "loi_bac_si": "duyệt nguyên văn ánh xạ G1-AUTO-08 → NTC-G1-2 giúp tôi"
   }
  ]
 }

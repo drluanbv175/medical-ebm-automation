@@ -26,7 +26,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
 |---|---|---|---|---|---|---|
 | NTC-G1-1 | Thiết kế theo câu hỏi, không theo thói quen | Thiết kế hợp loại câu hỏi đã chốt, thuộc từ vựng chuẩn, đúng thiết kế bác sĩ đã ghim; so sánh ít nhất ba phương án trước khi chọn; không còn suy luận mơ hồ. | ICH E8(R1) 2021 (thiết kế phù hợp mục đích) | G1-AUTO-02, G1-AUTO-02c, G1-AUTO-02d, G1-AUTO-04, G1-HUMAN-01 | Khoa học, Khách quan | Hệ đề xuất ≥ 3 phương án (thiet-ke-nghien-cuu); bác sĩ chốt thiết kế |
-| NTC-G1-2 | Chất lượng xây từ thiết kế | Xác định yếu tố trọng yếu chất lượng (CTQ) kèm giới hạn chấp nhận; kiểm soát đủ nhóm sai lệch theo thiết kế; phương pháp mới phải đủ fitness-for-purpose. | ICH E8(R1) 2021; ICH E6(R3) 2025 (quality by design, Annex 2) | G1-AUTO-02b, G1-AUTO-04b, G1-HUMAN-06 | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | Hệ soạn bảng sai lệch + CTQ; bác sĩ xác nhận |
+| NTC-G1-2 | Chất lượng xây từ thiết kế | Xác định yếu tố trọng yếu chất lượng (CTQ) kèm giới hạn chấp nhận; kiểm soát đủ nhóm sai lệch theo thiết kế; phương pháp mới phải đủ fitness-for-purpose. | ICH E8(R1) 2021; ICH E6(R3) 2025 (quality by design, Annex 2) | G1-AUTO-02b, G1-AUTO-04b, G1-HUMAN-06, G1-AUTO-08 | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | Hệ soạn bảng sai lệch + CTQ; bác sĩ xác nhận |
 | NTC-G1-3 | Mục tiêu và quần thể vận hành hoá rõ | Mục tiêu, kết cục chính vận hành; quần thể, tiêu chí chọn/loại, tuyển mẫu, bối cảnh, thời gian; can thiệp/phơi nhiễm, đối chứng, lịch theo dõi; estimand đủ 5 thuộc tính khi RCT. | ICH E9(R1) 2019; SPIRIT 2025 | G1-HUMAN-02, G1-HUMAN-03, G1-HUMAN-04, G1-HUMAN-05 | Khoa học, Hợp lệ – tin cậy | Bác sĩ chốt mục tiêu; hệ vận hành hoá phần còn lại |
 | NTC-G1-4 | Chọn đúng chuẩn báo cáo và chuẩn đề cương từ đầu | Chuẩn báo cáo + chuẩn đề cương khớp thiết kế, dùng MỘT chuỗi chung tới G7; thiết kế hỗn hợp khai đủ cấu phần định tính và kế hoạch tích hợp. | EQUATOR (SPIRIT/CONSORT/STROBE/STARD/TRIPOD+AI/PRISMA); GRAMMS | G1-AUTO-03, G1-AUTO-03b, G1-AUTO-02e, G1-AUTO-02f | Trung thực – minh bạch, Tái lập | Hệ (máy chọn + kiểm) |
 | NTC-G1-5 | Đề cương lõi không lỗ hổng, trích dẫn có thật | Tiền đề G0 sạch; đủ bộ A1b/A2/A2b/A13/A13b; không ô trống phạm vi G1; SAP không mâu thuẫn thiết kế; trích dẫn nền có PMID/DOI và người thật đọc lại. | Singapore Statement 2010; ICMJE (trích dẫn chính xác) | G1-AUTO-00, G1-AUTO-01, G1-AUTO-04c, G1-AUTO-05, G1-AUTO-06, G1-AUTO-07, G1-HUMAN-07, G1-HUMAN-08 | Trung thực – minh bạch, Kiểm soát chất lượng liên tục | Hệ soạn + kiểm; bác sĩ đọc lại |
@@ -75,7 +75,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G1 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (24) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (25) của
 `tools/g1_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
@@ -83,6 +83,7 @@ của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm v
 |---|---|
 | `G1-T1` — agent `thiet-ke-nghien-cuu` | G1-AUTO-00, G1-AUTO-02, G1-AUTO-02b, G1-AUTO-02c, G1-AUTO-02d, G1-AUTO-02e, G1-AUTO-02f, G1-AUTO-03, G1-AUTO-03b, G1-AUTO-04, G1-AUTO-04b, G1-AUTO-04c, G1-AUTO-05, G1-AUTO-07 |
 | `G1-T2` — agent `tong-quan-y-van` | G1-AUTO-06 |
+| `G1-T3` — agent `ke-hoach-trien-khai` | G1-AUTO-08 |
 | `PI@G1-T1` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `thiet-ke-nghien-cuu` | G1-HUMAN-01, G1-HUMAN-02, G1-HUMAN-03, G1-HUMAN-04, G1-HUMAN-05, G1-HUMAN-08 |
 | `PI@G1-T2` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `tong-quan-y-van` | G1-HUMAN-07 |
 | `PI@G1-T3` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `ke-hoach-trien-khai` | G1-HUMAN-06 |

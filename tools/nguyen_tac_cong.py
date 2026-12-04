@@ -64,7 +64,9 @@ SCHEMA = "nguyen_tac_cong/v1"
 # 30/11/2026 (lần 2): bác sĩ duyệt ánh xạ 4 chốt máy mới (NTC-G2-6/G5-6/G6-5/G7-6) — nguyên văn ở khối «duyet_anh_xa».
 # 01/12/2026: bác sĩ duyệt ánh xạ chốt của lớp biến thể thiết kế (NTC-G1-4 += G1-AUTO-02f · NTC-G4-2 += G4-AUTO-16) —
 # bản ghi thứ hai của «duyet_anh_xa».
-BAM_DA_DUYET = "f1fb6385e2c499bb683efc156c58115fef4216ab685a163c5b54b59fc8cf1609"
+# 04/12/2026: bác sĩ duyệt ánh xạ NTC-G1-2 += G1-AUTO-08 (sổ rủi ro phủ khâu phân tích + khâu sai lệch) — bản ghi thứ
+# ba của «duyet_anh_xa».
+BAM_DA_DUYET = "0f5b100781d6b776e5b110d86dd2adda121eb5e5f3622ced2da35332b3ac3063"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
