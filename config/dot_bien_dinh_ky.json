@@ -912,6 +912,54 @@
    "cu": "    viec_he_chung += lop_he[\"viec_he\"]",
    "moi": "    pass",
    "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-CAN-CU-CHUNG",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] căn cứ chung không trích Điều 6 khoản 1 điểm a",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    \"sua_doi\": (\"Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm a; Điều 18 khoản 2 điểm đ; Điều 19 khoản 2;\"",
+   "moi": "    \"sua_doi\": (\"Thông tư 43/2024/TT-BYT, Điều 6 khoản 1 điểm a; Điều 18 khoản 2 điểm đ; Điều 19 khoản 2;\"",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-THIET-KE",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] rct chưa khai ⇒ chưa xác định, không suy «không» từ thiết kế",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "THIET_KE_KHONG_CAN_THIEP = frozenset({\"cross_sectional\",",
+   "moi": "THIET_KE_KHONG_CAN_THIEP = frozenset({\"rct\", \"cross_sectional\",",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-MAU-THUAN",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] Phụ lục 11 Có + C4 Không ⇒ mâu thuẫn, không đoán",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "        if c4 is False:",
+   "moi": "        if c4 is None and False:",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-KHAI-KHONG",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] Phụ lục 11 Không ⇒ không áp Điều 6 khoản 1 điểm a",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    if qc is False:",
+   "moi": "    if qc is False and False:",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-CHUA-XAC-DINH",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] chưa xác định ⇒ căn cứ chung kèm dữ kiện cần nhập",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    if pham_vi is False:",
+   "moi": "    if not pham_vi:",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-TRICH-THEO-PHAM-VI",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] trich() dùng căn cứ theo phạm vi của đề tài",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "        \"can_cu\": can_cu_theo_de_tai(pham_vi)}",
+   "moi": "        \"can_cu\": dict(CAN_CU)}",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
   }
  ]
 }
