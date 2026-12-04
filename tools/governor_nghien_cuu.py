@@ -66,6 +66,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")  # Windows: ép UTF-8 cho tiếng Việt và ký hiệu màu
 
 REPO = Path(__file__).resolve().parents[1]
+TOOLS_DIR = Path(__file__).resolve().parent
 TEP_HIEN_CHUONG = REPO / "config" / "research_governor.json"
 TEP_PHAN_CONG = REPO / "config" / "phan_cong_cong_cu.json"
 TEP_AGENT = REPO / ".claude" / "agents" / "dieu-phoi-nghien-cuu.md"
@@ -475,6 +476,21 @@ def _viec(nguon: str, mo_ta: str, lenh: str = "", **them: Any) -> Dict[str, Any]
     return d
 
 
+def _lenh_cho_nguoi(study: str, khau: str, x: Dict[str, Any], mac_dinh: str) -> str:
+    """Lệnh gói ký cho một việc 👤 ở khâu cần hoàn thiện.
+
+    04/12/2026: tiêu chí «xác nhận gắn dấu vân tay» (G0-HUMAN-07 · G1-HUMAN-08 · G3-HUMAN-06 · G4-HUMAN-08) về REVIEW
+    sau khi nội dung được sửa (vd. qua CAPA) ⇒ trỏ thẳng tới gói ký `xac_nhan_lai_cong.py`. Trước đây lệnh chỉ là bảng
+    trách nhiệm, người ký phải tự gõ tay chuỗi hex vào study_meta.json. Việc khác giữ lệnh mặc định."""
+    if str(TOOLS_DIR) not in sys.path:
+        sys.path.insert(0, str(TOOLS_DIR))
+    import xac_nhan_lai_cong as XNL  # noqa: PLC0415 — chỉ thư viện chuẩn lúc nạp; bộ chấm cổng nạp lười
+
+    if x.get("id") in XNL.TIEU_CHI_XAC_NHAN_LAI and XNL.CONG_HO_TRO.get(khau, ("", ""))[1] == x.get("id"):
+        return XNL.lenh_xem(study, khau)
+    return mac_dinh
+
+
 def _so_cong(g: Any) -> Optional[int]:
     """«G4» ⇒ 4; không đúng dạng ⇒ None."""
     m = re.fullmatch(r"G(\d{1,2})", str(g or ""))
@@ -598,7 +614,8 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                         f"{', '.join(tien_de)} khoá trước (gói ký theo thứ tự); trình người sau khi các cổng đó khoá",
                         lenh, vai=x.get("vai")))
                 else:
-                    kq["cho_nguoi"].append(_viec("hoi_dong_cong", mo_ta, lenh, vai=x.get("vai")))
+                    kq["cho_nguoi"].append(_viec("hoi_dong_cong", mo_ta, _lenh_cho_nguoi(st, khau, x, lenh),
+                                                 vai=x.get("vai")))
             for x in tn.get("chua_phan_cong") or []:
                 kq["viec_he"].append(_viec("hoi_dong_cong", f"{khau}: tiêu chí chưa gán trách nhiệm {x}", lenh))
             # Việc của khâu này nhưng đang chờ cổng tiền đề (điều phối cổng TRƯỚC chịu trách nhiệm) ⇒ ⏳ chờ tới lượt,
