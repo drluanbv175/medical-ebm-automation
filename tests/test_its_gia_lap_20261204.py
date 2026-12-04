@@ -602,3 +602,88 @@ def test_yeu_to_nhieu_g10_cua_its_tu_bien_the(tmp_path):
     QD._theo_thiet_ke(tmp_path, "ZZTEST-ITS", meta, None, dat)
     assert ra["confounders"][0] == [BTTK.nhieu_g10(meta)] and ra["confounders"][0][0].startswith("Không hiệu chỉnh")
     assert BTTK.nhieu_g10({"gate_params": {"G1": {}}}) is None
+
+
+# ── 05/12/2026 (lượt trọn vòng 4 — G6 «thiếu bắt buộc: forest_uoc_luong», Hình 2 G10 «Kaplan-Meier/forest plot HR») ──
+import bieu_do_bao_cao as BBC  # noqa: E402
+import hinh_g6 as HG6  # noqa: E402
+import ve_bieu_do as VBD  # noqa: E402
+
+
+def _chuoi_csv(p: Path, n_truoc: int = 12, n_sau: int = 12, bo: tuple = ()) -> Path:
+    """Chuỗi tổng hợp một dòng mỗi tháng (mức nền 50, độ dốc 0,2; sau can thiệp +6 mức, +0,4 độ dốc)."""
+    rng = random.Random(3)
+    dong = ["thang,sau,ty_le"]
+    for i in range(1, n_truoc + n_sau + 1):
+        if i in bo:
+            continue
+        sau = int(i > n_truoc)
+        y = 50 + 0.2 * i + sau * (6 + 0.4 * (i - n_truoc - 1)) + rng.gauss(0, 1)
+        dong.append(f"{i},{sau},{y:.3f}")
+    p.write_text("\n".join(dong) + "\n", encoding="utf-8", newline="\n")
+    return p
+
+
+def _ve_chuoi(csv_p: Path, ra: Path) -> int:
+    return BBC.main(["chuoi-thoi-gian", "--du-lieu", str(csv_p), "--cot-thoi-diem", "thang", "--cot-sau", "sau",
+                     "--cot-ket-cuc", "ty_le", "--ra", str(ra)])
+
+
+def test_danh_muc_hinh_its_tu_bien_the():
+    """ITS không có ước lượng thô/hiệu chỉnh ⇒ danh mục riêng: sơ đồ luồng + chuỗi thời gian (Bernal 2017, PMID
+    27283160), không đòi forest_uoc_luong của thuần tập; mẫu sơ đồ luồng trùng thuần tập (khung đề cương
+    đọc mã chuỗi)."""
+    assert BTTK.thiet_ke_hinh(_meta_its()) == "its"
+    assert BTTK.thiet_ke_hinh({"gate_params": {"G1": {}}}) is None
+    dm = VBD.DANH_MUC["its"]
+    assert dm["bat_buoc"] == ["so_do_luong", "chuoi_thoi_gian"] and "forest_uoc_luong" not in dm["bat_buoc"]
+    assert VBD.HINH["chuoi_thoi_gian"][:2] == ("bieu_do_bao_cao.py", "chuoi-thoi-gian")
+    for hc in (False, True):
+        assert VBD.mau_so_do_luong("its", hc) == VBD.mau_so_do_luong("cohort", hc)
+
+
+def test_lenh_chuoi_thoi_gian_ve_dung_he_so_g6(tmp_path):
+    """Lệnh dòng lệnh của hình ITS lấy β̂ từ ĐÚNG hàm phân tích G6 (cùng luật từ chối)."""
+    import csv  # noqa: PLC0415
+
+    csv_p = _chuoi_csv(tmp_path / "chuoi.csv")
+    ra = tmp_path / "hinh" / "g6-chuoi"
+    assert _ve_chuoi(csv_p, ra) == 0
+    so = json.loads(ra.with_suffix(".json").read_text(encoding="utf-8"))
+    with csv_p.open(encoding="utf-8", newline="") as fh:
+        kq = P.chuoi_thoi_gian(list(csv.DictReader(fh)), "ty_le", "thang", "sau")
+    assert so["loai"] == "chuoi_thoi_gian" and so["n_truoc"] == 12 and so["n"] == 24
+    assert so["he_so"] == pytest.approx(kq["he_so"])
+    assert BBC.main(["chuoi-thoi-gian", "--du-lieu", str(csv_p), "--ra", str(ra)]) == 3  # thiếu tên cột
+    # thiếu một tháng giữa chuỗi ⇒ thời điểm không cách đều ⇒ bộ phân tích từ chối, không vẽ
+    assert _ve_chuoi(_chuoi_csv(tmp_path / "hong.csv", bo=(5,)), tmp_path / "hinh" / "hong") == 2
+
+
+def test_kiem_thu_muc_its_nhan_hinh_chuoi_khong_doi_forest(tmp_path):
+    thu_muc = tmp_path / "bieu-bang"
+    assert _ve_chuoi(_chuoi_csv(tmp_path / "chuoi.csv"), thu_muc / "g6-chuoi") == 0
+    k = VBD.kiem_thu_muc(thu_muc, "its")
+    assert "chuoi_thoi_gian" in k["da_co"] and k["thieu_bat_buoc"] == ["so_do_luong"] and not k["loi_tep"], k
+    assert "forest_uoc_luong" in VBD.kiem_thu_muc(thu_muc, "cohort")["thieu_bat_buoc"]  # lý do cần danh mục riêng
+
+
+def test_hinh_g6_chon_danh_muc_theo_bien_the(tmp_path):
+    """Lượt 4: G6 của ITS kiểm hình theo mã chuỗi cohort ⇒ luôn «thiếu bắt buộc: forest_uoc_luong»."""
+    d = tmp_path / "ZZTEST-ITS"
+    d.mkdir()
+    (d / "study_meta.json").write_text(json.dumps(_meta_its(), ensure_ascii=False), encoding="utf-8", newline="\n")
+    k = HG6.sinh("ZZTEST-ITS", d, [], {}, "cohort")["kiem_danh_muc"]
+    assert k["thiet_ke"] == "its" and "forest_uoc_luong" not in k["thieu_bat_buoc"], k
+    d2 = tmp_path / "ZZTEST-COHORT"
+    d2.mkdir()
+    (d2 / "study_meta.json").write_text("{}", encoding="utf-8", newline="\n")
+    assert HG6.sinh("ZZTEST-COHORT", d2, [], {}, "cohort")["kiem_danh_muc"]["thiet_ke"] == "cohort"
+
+
+def test_hinh_2_g10_cua_its_la_chuoi_thoi_gian():
+    """Đề cương thống nhất G10 của ITS từng ghi Hình 2 «Kaplan-Meier/forest plot HR» của mã chuỗi cohort."""
+    cps = {"G1": {"design": {"internal_code": "cohort"}}}
+    van = G10A.build_display_items(cps, _meta_its())
+    assert "chuỗi thời gian ngắt quãng" in van and "Kaplan-Meier" not in van, van
+    assert "Kaplan-Meier" in G10A.build_display_items(cps, {"gate_params": {"G1": {}}})
+    assert BTTK.hinh_2_g10({"gate_params": {"G1": {}}}) is None

@@ -212,6 +212,14 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "nhieu_g10": ("Không hiệu chỉnh hiệp biến cá thể — đơn vị phân tích là điểm thời gian của chuỗi tổng hợp; "
                       "yếu tố thay đổi chậm theo thời gian được kiểm soát bằng xu hướng nền trước can thiệp, sự kiện "
                       "đồng thời và thay đổi cách đo trình bày ở mục sai lệch"),
+        # 05/12/2026 (lượt trọn vòng 4): G6 kiểm hình theo danh mục của mã chuỗi cohort ⇒ luôn «thiếu bắt buộc:
+        # forest_uoc_luong» (ITS không có ước lượng thô/hiệu chỉnh) và không nhận hình chuỗi thời gian đã vẽ; đề cương
+        # thống nhất G10 ghi Hình 2 «Kaplan-Meier/forest plot HR». Bernal 2017 (PMID 27283160): luôn vẽ chuỗi quan sát
+        # cùng đường hồi quy phân đoạn và phản thực.
+        "thiet_ke_hinh": "its",
+        "hinh_2_g10": ("Biểu đồ chuỗi thời gian ngắt quãng: điểm quan sát, đường hồi quy phân đoạn và đường phản thực",
+                       "Trục thời gian theo đơn vị của chuỗi, vạch mốc can thiệp, thay đổi mức và thay đổi độ dốc kèm "
+                       "KTC 95% theo SAP."),
     },
     "before_after": {
         "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
@@ -470,6 +478,20 @@ def nhieu_g10(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     None ⇒ quyet_dinh_da_chot rút từ mã chuỗi/ma trận G3 như cũ."""
     v = tra(meta).get("nhieu_g10")
     return str(v) if v else None
+
+
+def thiet_ke_hinh(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Khoá danh mục hình riêng của biến thể ở `ve_bieu_do.DANH_MUC` (05/12/2026 — ITS: hình chuỗi thời gian thay forest
+    ước lượng hiệu chỉnh của thuần tập); None ⇒ G6 kiểm hình theo mã chuỗi như cũ."""
+    v = tra(meta).get("thiet_ke_hinh")
+    return str(v) if v else None
+
+
+def hinh_2_g10(meta: Optional[Mapping[str, Any]]) -> Optional[Tuple[str, str]]:
+    """(tên, yêu cầu) Hình 2 của danh mục bảng/hình đề cương thống nhất G10 khi biến thể có hình chính riêng (05/12/2026
+    — ITS); None ⇒ `skill_standards.hinh_theo_thiet_ke` theo mã chuỗi."""
+    v = tra(meta).get("hinh_2_g10")
+    return (str(v[0]), str(v[1])) if v else None
 
 
 def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:

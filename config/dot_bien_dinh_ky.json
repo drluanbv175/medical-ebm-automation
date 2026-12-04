@@ -2616,6 +2616,54 @@
    "cu": "    v = tra(meta).get(\"nhieu_g10\")",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-DANH-MUC",
+   "chot": "[G6·danh mục hình] ITS bắt buộc hình chuỗi thời gian, không forest ước lượng",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "            \"bat_buoc\": [\"so_do_luong\", \"chuoi_thoi_gian\"], \"khuyen_nghi\": [\"thieu\"], \"khi_phu_hop\": {}},",
+   "moi": "            \"bat_buoc\": [\"so_do_luong\", \"forest_uoc_luong\"], \"khuyen_nghi\": [\"thieu\"], \"khi_phu_hop\": {}},",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-MAU-LUONG",
+   "chot": "[G6·sơ đồ luồng] mẫu sơ đồ của ITS trùng thuần tập (khung đề cương đọc mã chuỗi)",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = MAU_SO_DO_LUONG_HOI_CUU[\"cohort\"]",
+   "moi": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = MAU_SO_DO_LUONG_HOI_CUU[\"prediction\"]",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-BT",
+   "chot": "[ITS·biến thể] thiet_ke_hinh đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"thiet_ke_hinh\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-G6-CHON",
+   "chot": "[G6·hinh_g6] danh mục hình theo biến thể đi trước mã chuỗi",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    tk = _thiet_ke_hinh_bien_the(Path(d)) or VB.BI_DANH.get(thiet_ke or \"\", thiet_ke or \"\")",
+   "moi": "    tk = VB.BI_DANH.get(thiet_ke or \"\", thiet_ke or \"\")",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-CLI-HE-SO",
+   "chot": "[hình·chuoi-thoi-gian] β̂ của lệnh dòng lệnh từ đúng hàm phân tích G6",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    return ve_chuoi_thoi_gian([r[cot_t] for r in xep], [r[cot_y] for r in xep], kq[\"n_truoc\"], kq[\"he_so\"], dich,",
+   "moi": "    return ve_chuoi_thoi_gian([r[cot_t] for r in xep], [r[cot_y] for r in xep], kq[\"n_truoc\"], kq[\"he_so\"][::-1], dich,",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-G10",
+   "chot": "[G10·danh mục bảng/hình] Hình 2 của ITS theo biến thể",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    fig2_title, fig2_requirements = BT.hinh_2_g10(meta) or (fig2_title, fig2_requirements)",
+   "moi": "    fig2_title, fig2_requirements = (fig2_title, fig2_requirements)",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }

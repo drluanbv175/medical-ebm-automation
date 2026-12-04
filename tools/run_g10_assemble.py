@@ -1811,6 +1811,11 @@ def build_display_items(cps, meta=None) -> str:
     # 22/11/2026: Hình 2 theo thiết kế VÀ mục tiêu G1 — cắt ngang chỉ mô tả không có «forest plot yếu tố liên quan».
     g1 = (((meta or {}).get("gate_params") or {}).get("G1") or {}) if isinstance(meta, dict) else {}
     fig2_title, fig2_requirements = S.hinh_theo_thiet_ke(code, g1.get("objectives"))
+    # 05/12/2026 (lượt trọn vòng ITS 4): biến thể có hình chính riêng — ITS từng nhận «Kaplan-Meier/forest plot HR» của
+    # mã chuỗi cohort trong khi G6 vẽ chuỗi thời gian ngắt quãng
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    fig2_title, fig2_requirements = BT.hinh_2_g10(meta) or (fig2_title, fig2_requirements)
     rows = list(S.DISPLAY_ITEM_CORE) + [
         ("Hình 2", fig2_title, fig2_requirements),
     ]
