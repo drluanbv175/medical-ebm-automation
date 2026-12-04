@@ -368,8 +368,8 @@
     }
    ],
    "dieu_khoan": [],
-   "ngay_ra_soat": null,
-   "ghi_chu_ra_soat": "03/12/2026: publicationethics.org đặt lớp xác minh người thật Cloudflare Turnstile (HTTP 403 «Thực hiện xác minh bảo mật») — hệ KHÔNG bấm, KHÔNG vượt lớp này nên nội dung trang hướng dẫn chưa đọc lại. Đã xác minh qua Crossref (sổ DOI do chính COPE nộp, thành viên 10419): 10.24318/ccvrzbms «Authorship and AI tools» (20/08/2024) và 10.24318/cope.2019.1.8 «A Short Guide to Ethical Editing for New Editors» (2016) — hai văn bản cổng G9 trích còn tồn tại, trỏ về publicationethics.org. Mở trang trong trình duyệt, qua lớp xác minh rồi đọc ⇒ ghi ngay_ra_soat."
+   "ngay_ra_soat": "2026-12-04",
+   "can_cu_ra_soat": "Đọc qua làn Chrome (bác sĩ tự qua lớp xác minh Cloudflare Turnstile, 04/12/2026): trang publicationethics.org/guidance mở được; «Authorship and AI tools» là COPE position, «Last reviewed: 13 February 2023», trích dẫn https://doi.org/10.24318/cCVRZBms (khớp g9_quality_gate.py); «A short guide to ethical editing for new editors» là Guideline, «Last reviewed: 3 May 2019», trích dẫn https://doi.org/10.24318/cope.2019.1.8 (khớp g9_quality_gate.py)."
   }
  ],
  "ngay_cap_nhat": null
