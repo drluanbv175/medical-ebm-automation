@@ -425,6 +425,20 @@
     "tong:dat_chuan": "chạy trước khi giao đề cương"
    }
   },
+  "chep_toan_van_tltk.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "kiem-chung-trich-dan",
+   "cong": ["G7", "G10"],
+   "nhiem_vu": ["G10-T2"],
+   "viec": "chép toàn văn TLTK từ EndNote vào exports/<mã>/toan_van_tltk/ (kiểm định danh, loại bản tóm tắt)",
+   "nguoi_dung_phu": ["thu-thu-tai-lieu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_so_lieu_toan_van.py", "tests/test_chep_toan_van_tltk_20261203.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ nhận toàn văn đúng định danh (DOI/PMID/tiêu đề), không nhận bản tóm tắt",
+    "nt:tai_lap": "phép đo số liệu chạy tất định trên tệp của đề tài, không trên thư viện EndNote thay đổi theo ngày"
+   }
+  },
   "chuan_bao_cao_items.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
