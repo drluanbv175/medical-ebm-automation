@@ -25,6 +25,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(TOOLS))
 
+import bien_the_thiet_ke as BTTK  # noqa: E402  (biến thể thiết kế — cỡ mẫu theo bộ tính riêng, 04/12/2026)
 import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g3_quality_gate as G3Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G3)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
@@ -867,6 +868,49 @@ def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_eve
     return rows, mults
 
 
+def bang_do_nhay_bien_the(meta, power, alpha):
+    """Bảng độ nhạy cho đề tài khai BIẾN THỂ có bộ tính (04/12/2026): cùng khuôn `sensitivity_table` (hàng = power,
+    cột = hiệu ứng × 0,8/1,0/1,2) nhưng mỗi ô là N tối thiểu của CHÍNH bộ tính biến thể (bien_the_thiet_ke.co_mau_cho_g3)
+    ⇒ ô (power đang dùng, ×1,0) BẰNG N chính theo cấu trúc. Ô bộ tính không ra số ⇒ «N/A»."""
+    powers = sorted({0.70, 0.80, 0.90, round(float(power), 4)})
+    mults = [0.80, 1.00, 1.20]
+    rows = []
+    for pwr in powers:
+        row = []
+        for m in mults:
+            kq = BTTK.co_mau_cho_g3(meta, he_so=m, luc=pwr, alpha=alpha)
+            row.append(kq["n"] if kq and kq.get("n") else "N/A")
+        rows.append((pwr, row))
+    return rows, mults
+
+
+def ap_co_mau_bien_the(meta, design_code, alpha, power, dropout, n_adjusted_chuoi):
+    """N theo BỘ TÍNH của biến thể thiết kế G1 (04/12/2026) — None khi không áp (xem co_mau_cho_g3).
+
+    Vì sao: kịch bản trọn vòng bậc thang (24 phòng khám × 4 bước) — G3 không đọc khối biến thể nên tính stepped-wedge như
+    RCT cụm song song (DE = 1 + 49 × 0,05 = 3,45 ⇒ N tối thiểu 1.484 > 1.200 đã chốt) ⇒ G3-AUTO-13 «thiếu lực» sai,
+    trong khi Hussey & Hughes 2007 cho 24 cụm × 5 giai đoạn × 8 người = 960 người phân tích được, lực 82,5 %. G3 vẫn là
+    chủ của α/lực: bộ tính chạy với α/lực của G3 (cổng đối chiếu với tham_so khai ở G1). Trả dict: n_total (phân tích
+    được, trước bỏ cuộc), n_per_group, n_adjusted, n_clusters, formula, ket_qua (ghi checkpoint `bien_the_co_mau`)."""
+    kq = BTTK.co_mau_cho_g3(meta, luc=power, alpha=alpha)
+    if kq is None or kq.get("chua_do") and not kq.get("loi"):
+        return None
+    ma = kq["ma"]
+    ten = (BTTK.BIEN_THE.get(ma) or {}).get("ten") or ma
+    ghi = {k: kq.get(k) for k in ("ma", "n", "so_nhom", "so_cum", "mo_ta", "nguon", "loi")}
+    if kq.get("loi") or not kq.get("n"):
+        return {"ket_qua": ghi, "loi": kq.get("loi") or ["bộ tính không ra số"]}
+    n_total = int(kq["n"])
+    n_adjusted = math.ceil(n_total / (1 - dropout))
+    tham_khao = (f" Công thức của mã thiết kế chuỗi «{design_code}» cho N tối thiểu {QDSK.viet_so(n_adjusted_chuoi)} — chỉ "
+                 "để đối chiếu, KHÔNG dùng cho thiết kế này." if n_adjusted_chuoi else "")
+    ghi.update(n_adjusted=n_adjusted, n_adjusted_chuoi=n_adjusted_chuoi or None)
+    return {"ket_qua": ghi, "loi": [], "n_total": n_total, "n_per_group": -(-n_total // int(kq["so_nhom"] or 1)),
+            "n_adjusted": n_adjusted, "n_clusters": kq.get("so_cum"),
+            "formula": (f"bộ tính của biến thể {ten} — {kq['nguon']}: {kq['mo_ta']}. N phân tích được "
+                        f"{QDSK.viet_so(n_total)} người (trước bù bỏ cuộc).{tham_khao}")}
+
+
 def load_checkpoint(path):
     """Đọc checkpoint JSON nếu tồn tại."""
     if Path(path).exists():
@@ -1003,7 +1047,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                       hypothesis_type="superiority", nguon_tham_so=None, nguon_hieu_qua=None,
                       outcome_direction=None, margin=None, precision=0.05, prevalence=None, n_benh=None,
                       n_khong_benh=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None, nguon_mo_ta=None,
-                      luc_phu=None):
+                      luc_phu=None, bien_the=None):
     """Sinh A4 — Kế hoạch cỡ mẫu.
 
     VÁ 04/10/2026 (soát từng cổng, G3-08): cột «Nguồn» in theo XUẤT XỨ THẬT của từng tham số (CLI / study_meta / đặc
@@ -1266,7 +1310,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             "(AUC − 0,5)" if effect_type == "AUC" else "ES")
         lines += [
             f"Bảng: Power × {_tham} → N tổng (TRƯỚC khi bù {int(dropout*100)}% dropout"
-            + ("; đã áp FPC/hệ số thiết kế cụm như N chính" if (population_n or icc is not None) else "") + ")",
+            + (f"; theo bộ tính biến thể «{bien_the['ma']}» như N chính" if bien_the and not bien_the.get("loi")
+               else "; đã áp FPC/hệ số thiết kế cụm như N chính" if (population_n or icc is not None) else "") + ")",
             "",
             f"| Power | {_tham} × {sens_mults[0]} ({int(sens_mults[0]*100)}%) | {_tham} × {sens_mults[1]} (cơ sở) | "
             f"{_tham} × {sens_mults[2]} ({int(sens_mults[2]*100)}%) |",
@@ -2056,6 +2101,21 @@ def main():
             icc=args.icc, cluster_size=args.cluster_size, cluster_cv=args.cluster_cv, ghep_ca_the=ghep_ca_the)
         print(f"  → N mỗi nhóm: {n_per_group}, N tổng: {n_total}, N điều chỉnh: {n_adjusted}")
 
+    # 04/12/2026 (kịch bản trọn vòng bậc thang): G1 khai BIẾN THỂ có bộ tính của hệ (stepped-wedge · Simon hai giai
+    # đoạn · MR) ⇒ N theo bộ tính, không theo công thức của mã chuỗi — xem ap_co_mau_bien_the. Bộ tính báo lỗi ⇒ giữ
+    # số của mã chuỗi nhưng ghi lỗi vào checkpoint để cổng G3 chặn (không lặng lẽ dùng công thức sai thiết kế).
+    bien_the_g3 = ap_co_mau_bien_the(_study_meta, design_code, alpha, power, dropout, n_adjusted)
+    if bien_the_g3 and not bien_the_g3["loi"]:
+        n_total, n_per_group = bien_the_g3["n_total"], bien_the_g3["n_per_group"]
+        n_adjusted, n_clusters = bien_the_g3["n_adjusted"], bien_the_g3["n_clusters"]
+        design_effect = n_total_truoc_de = None
+        formula_used = bien_the_g3["formula"]
+        sens_rows, sens_mults = bang_do_nhay_bien_the(_study_meta, power, alpha)
+        print(f"  → Biến thể «{bien_the_g3['ket_qua']['ma']}»: N theo bộ tính = {n_total} (điều chỉnh bỏ cuộc "
+              f"{n_adjusted}) — thay công thức của mã chuỗi {design_code}")
+    elif bien_the_g3:
+        print(f"  ⚠️  Biến thể khai bộ tính nhưng bộ tính báo lỗi: {'; '.join(bien_the_g3['loi'])}")
+
     # 17/10/2026 (hội đồng G0 C1a, DP-G0-1): lực cho mục tiêu phụ khai ở study_meta — chỉ báo cáo, không đổi N.
     luc_phu = (tinh_luc_muc_tieu_phu(_g3_pinned["luc_muc_tieu_phu"], args.confirmed_n or n_adjusted, dropout,
                                      design_effect, alpha, power)
@@ -2072,7 +2132,7 @@ def main():
         n_khong_benh=n_khong_benh, population_n=args.population_n, icc=args.icc, cluster_size=args.cluster_size,
         cluster_cv=args.cluster_cv,
         nguon_mo_ta={k: _g3_pinned.get(k) for k in ("effect_source", "prevalence_source", "margin_source")},
-        luc_phu=luc_phu,
+        luc_phu=luc_phu, bien_the=(bien_the_g3 or {}).get("ket_qua"),
     )
     md_path = out_dir / f"G3_A4_SAMPLE_SIZE_{study}.md"
     md_path.write_text(artifact, encoding="utf-8", newline="\n")
@@ -2314,6 +2374,8 @@ def main():
                             "cong_thuc": NGUON_DUPONT}} if ghep_ca_the else {}),
         "n_total_truoc_de": n_total_truoc_de,
         "n_clusters": n_clusters,
+        # 04/12/2026: N theo bộ tính của biến thể thiết kế G1 (cổng G3-AUTO-04 tính lại SỐNG và đối chiếu)
+        **({"bien_the_co_mau": bien_the_g3["ket_qua"]} if bien_the_g3 else {}),
         **({"luc_muc_tieu_phu": luc_phu} if luc_phu is not None else {}),
         "population_n": args.population_n,
         "nguon_tham_so": nguon_tham_so,

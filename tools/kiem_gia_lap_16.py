@@ -32,6 +32,8 @@ KICH_BAN = {
     # 23/11/2026 — PLS-SEM: khảo sát cắt ngang có cấu trúc tiềm ẩn (seminr chính + cSEM kiểm chéo; job CI cài R)
     "cross_sectional_pls_sem": "cat_ngang_pls_sem",
     "cross_sectional_doi_chung": "cat_ngang_doi_chung_qft",
+    # 04/12/2026 — RCT cụm bậc thang (stepped-wedge): N theo bộ tính Hussey & Hughes, CONSORT-SW, hiệu ứng giai đoạn
+    "rct_buoc_thang": "rct_buoc_thang",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

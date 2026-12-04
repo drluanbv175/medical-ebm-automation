@@ -3765,20 +3765,81 @@ def _khoi_kinh_te_g7(out_dir: Path, study: str) -> list:
     return dong
 
 
-def _cum_theo_nhom_g7(out_dir: Path, cot_cum: str, cot_nhom: str) -> dict:
-    """{mã nhóm: số cụm khác nhau} đếm trên bộ dữ liệu ĐÃ KHOÁ (đường dẫn + sha256 của DATA_LOCK_manifest; sha lệch,
-    thiếu cột hay không đọc được ⇒ {}). Chỉ đếm, không tính thống kê — tóm tắt G6 (`icc_cluster`) chỉ ghi tổng số cụm."""
+def _doc_du_lieu_khoa_g7(out_dir: Path) -> list:
+    """Hàng của bộ dữ liệu ĐÃ KHOÁ (đường dẫn + sha256 của DATA_LOCK_manifest); sha lệch hay không đọc được ⇒ []."""
     import hashlib  # noqa: PLC0415
 
     try:
         mf = json.loads((Path(out_dir) / "DATA_LOCK_manifest.json").read_text(encoding="utf-8"))
         p = Path(out_dir) / str(mf.get("locked_dataset_path") or "")
         if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest() != str(mf.get("sha256") or "").lower():
-            return {}
+            return []
         with p.open(encoding="utf-8-sig", newline="") as f:
-            hang = list(csv.DictReader(f))
+            return list(csv.DictReader(f))
     except (OSError, ValueError, csv.Error, TypeError):
-        return {}
+        return []
+
+
+def trinh_tu_bac_thang(hang: list, cot_cum: str, cot_nhom: str, ung_vien: list) -> dict:
+    """Trình tự chuyển của thử nghiệm cụm BẬC THANG đọc từ dữ liệu (04/12/2026 — kịch bản trọn vòng bậc thang: bản thảo
+    ghi «24 cụm vào nhóm chưa triển khai và 24 cụm vào nhóm đã triển khai», vì mỗi cụm có số liệu ở CẢ HAI điều kiện;
+    CONSORT-SW 13a đếm cụm theo TRÌNH TỰ).
+
+    Cột giai đoạn là cột ứng viên (hiệp biến của đặc tả phân tích) mang chữ ký bậc thang: giá trị số, ≥ 3 mức; trong
+    mỗi cụm, mỗi giai đoạn chỉ một điều kiện; mọi cụm cùng điều kiện chứng ở giai đoạn đầu, rồi chuyển ĐÚNG MỘT LẦN sang
+    cùng một điều kiện can thiệp và giữ tới hết. Trả {cot_giai_doan, nhom_chung, nhom_can_thiep, so_trinh_tu,
+    cum_theo_trinh_tu: {giai đoạn chuyển: số cụm}} khi đúng MỘT cột thoả; không cột nào hay nhiều cột ⇒ {}."""
+    tim = []
+    for cot in ung_vien:
+        if not hang or cot not in hang[0] or cot_cum not in hang[0] or cot_nhom not in hang[0]:
+            continue
+        o: dict = {}
+        hong = False
+        for r in hang:
+            c, g, t = (str(r.get(k) or "").strip() for k in (cot_cum, cot_nhom, cot))
+            if not (c and g and t):
+                continue
+            try:
+                v = float(t.replace(",", "."))
+            except ValueError:
+                hong = True
+                break
+            if o.setdefault(c, {}).setdefault(v, g) != g:  # một cụm-giai đoạn mang hai điều kiện
+                hong = True
+                break
+        if hong or len(o) < 2 or len({v for d in o.values() for v in d}) < 3:
+            continue
+        dau = {d[min(d)] for d in o.values()}
+        if len(dau) != 1:
+            continue
+        chung = dau.pop()
+        chuyen: dict = {}
+        sau: set = set()
+        for c, d in o.items():
+            ky = sorted(d)
+            day = [d[v] for v in ky]
+            khac = [i for i, g in enumerate(day) if g != chung]
+            if not khac:  # cụm không bao giờ chuyển
+                hong = True
+                break
+            # Từ lúc chuyển tới hết, mọi cụm chỉ được mang MỘT điều kiện chung (≠ chứng): quay lại chứng (bắt chéo) hay
+            # chuyển sang mức can thiệp khác ⇒ `sau` có ≥ 2 phần tử ⇒ không phải bậc thang (chốt ở dòng ngay dưới vòng).
+            sau.update(day[khac[0]:])
+            chuyen[c] = ky[khac[0]]
+        if hong or len(sau) != 1:
+            continue
+        dem: dict = {}
+        for v in chuyen.values():
+            dem[v] = dem.get(v, 0) + 1
+        tim.append({"cot_giai_doan": cot, "nhom_chung": chung, "nhom_can_thiep": sau.pop(), "so_trinh_tu": len(dem),
+                    "cum_theo_trinh_tu": dict(sorted(dem.items()))})
+    return tim[0] if len(tim) == 1 else {}
+
+
+def _cum_theo_nhom_g7(out_dir: Path, cot_cum: str, cot_nhom: str) -> dict:
+    """{mã nhóm: số cụm khác nhau} đếm trên bộ dữ liệu ĐÃ KHOÁ (đường dẫn + sha256 của DATA_LOCK_manifest; sha lệch,
+    thiếu cột hay không đọc được ⇒ {}). Chỉ đếm, không tính thống kê — tóm tắt G6 (`icc_cluster`) chỉ ghi tổng số cụm."""
+    hang = _doc_du_lieu_khoa_g7(out_dir)
     if not hang or cot_cum not in hang[0] or cot_nhom not in hang[0]:
         return {}
     cum: dict = {}
@@ -3852,8 +3913,33 @@ def _khoi_mo_rong_consort_g7(out_dir: Path, study: str, meta: dict, g1: dict, g3
     ten = lambda g: f"nhóm {_ha_chu_dau(nhan[g])}" if g in nhan else f"nhóm `{g}`"  # noqa: E731
     so_cum_nhom = {g: dem.get(_ma_nhom(g)) or dem.get(str(g)) for g in n_nhom}
     theo_nhom = [f"{so_cum_nhom[g]} cụm vào {ten(g)} ({n} người)" for g, n in n_nhom.items() if so_cum_nhom[g]]
+    # 04/12/2026 (kịch bản trọn vòng bậc thang): cụm có số liệu ở NHIỀU nhóm — bậc thang: mỗi phòng khám qua cả hai điều
+    # kiện — thì «X cụm vào nhóm Y» sai nghĩa phân bổ ⇒ đếm theo TRÌNH TỰ chuyển đọc từ dữ liệu đã khoá (CONSORT-SW 13a);
+    # không nhận ra trình tự ⇒ ô [CẦN], không in câu theo nhóm. Hiệu ứng thiết kế 1 + (m − 1)·ICC giả định cụm lồng trong
+    # nhánh ⇒ không in cho thiết kế này.
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    cum_nhieu_nhom = str(BTTK.khoi(meta).get("ma") or "") == "stepped_wedge" or sum(dem.values()) > ic["so_cum"]
+    trinh_tu: dict = {}
+    if cum_nhieu_nhom:
+        dac_ta = tt.get("dac_ta_phan_tich") if isinstance(tt.get("dac_ta_phan_tich"), dict) else {}
+        trinh_tu = trinh_tu_bac_thang(_doc_du_lieu_khoa_g7(out_dir), str(ic["cot_cum"]), nhom,
+                                      [str(x) for x in dac_ta.get("covariates") or [] if str(x) != nhom])
+        if sum((trinh_tu.get("cum_theo_trinh_tu") or {}).values()) != ic["so_cum"]:
+            trinh_tu = {}
+    ky = lambda v: str(int(v)) if float(v).is_integer() else so_viet(v)  # noqa: E731
+    theo_trinh_tu = [f"{n} cụm chuyển ở giai đoạn {ky(v)}" for v, n in (trinh_tu.get("cum_theo_trinh_tu") or {}).items()]
     kq = []
-    if theo_nhom and len(theo_nhom) == len(n_nhom) and sum(dem.values()) == ic["so_cum"]:
+    if cum_nhieu_nhom and trinh_tu:
+        dk = [(f"điều kiện {_ha_chu_dau(nhan[g])}" if g in nhan else f"điều kiện `{g}`") + f" ({n} người)"
+              for g, n in n_nhom.items()]
+        kq.append(f"*Số cụm theo trình tự:* {ic['so_cum']} cụm được phân bổ ngẫu nhiên vào {trinh_tu['so_trinh_tu']} "
+                  f"trình tự chuyển ({_noi_va(theo_trinh_tu)}) và đưa vào phân tích kết cục chính; mỗi cụm đóng góp số "
+                  f"liệu cho cả hai điều kiện — {_noi_va(dk)}; n = {_so_g6(ic.get('n'))} {N}  ")
+    elif cum_nhieu_nhom:
+        kq.append(_dong_khai("Số cụm theo trình tự", "", "số cụm được phân bổ vào mỗi trình tự chuyển và đưa vào phân "
+                             "tích kết cục chính (không nhận ra trình tự chuyển từ dữ liệu đã khoá)"))
+    elif theo_nhom and len(theo_nhom) == len(n_nhom) and sum(dem.values()) == ic["so_cum"]:
         kq.append(f"*Số cụm theo nhóm:* {_noi_va(theo_nhom)} được phân bổ và đưa vào phân tích kết cục chính; tổng "
                   f"{ic['so_cum']} cụm, n = {_so_g6(ic.get('n'))} {N}  ")
     ke_hoach = g3.get("n_clusters") if isinstance(g3.get("n_clusters"), int) else None
@@ -3877,12 +3963,16 @@ def _khoi_mo_rong_consort_g7(out_dir: Path, study: str, meta: dict, g1: dict, g3
     if isinstance(ic.get("icc"), (int, float)):
         kq.append(f"*Hệ số tương quan nội cụm ước tính cho kết cục chính:* ICC = {_so_g6(ic['icc'])}"
                   + (f"; hiệu ứng thiết kế {_so_g6(ic['hieu_ung_thiet_ke'])}"
-                     if isinstance(ic.get("hieu_ung_thiet_ke"), (int, float)) else "")
+                     if isinstance(ic.get("hieu_ung_thiet_ke"), (int, float)) and not cum_nhieu_nhom else "")
                   + f" (G6, `G6_icc_cluster.txt`) {N}  ")
     if kq:
         ra["ket_qua"] += ["", "**Cụm và người tham gia (CONSORT mở rộng cho thử nghiệm cụm):**  ",
                           *[x for d in hien_so_g6(kq) for x in (d, "")]]
-        if theo_nhom and len(theo_nhom) == len(n_nhom):
+        if trinh_tu:
+            ra["tom_tat"] += [f"**Clusters:** {ic['so_cum']} cụm được phân bổ ngẫu nhiên vào {trinh_tu['so_trinh_tu']} "
+                              f"trình tự chuyển ({_noi_va(theo_trinh_tu)}); mỗi cụm đóng góp số liệu cho cả hai điều "
+                              f"kiện {N}  ", ""]
+        elif theo_nhom and len(theo_nhom) == len(n_nhom) and not cum_nhieu_nhom:
             ra["tom_tat"] += [f"**Clusters:** {ic['so_cum']} cụm được phân bổ ngẫu nhiên theo cụm ({_noi_va(theo_nhom)}) "
                               f"{N}  ", ""]
     return ra

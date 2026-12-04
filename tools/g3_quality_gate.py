@@ -47,6 +47,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
@@ -728,6 +729,49 @@ def _tieu_chi_ma_tran(study: str, out_dir: Path, meta: Mapping[str, Any]) -> dic
     return _criterion("G3-AUTO-19", nhan, "REVIEW", loi or kq["trang_thai"], hanh_dong)
 
 
+def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any], n_total: int, n_adjusted: int,
+                         dropout: Optional[float], alpha: Optional[float],
+                         power: Optional[float]) -> tuple[Optional[str], str, bool]:
+    """(vấn đề | None, bằng chứng, N đang theo bộ tính) — biến thể thiết kế G1 có bộ tính của hệ (04/12/2026).
+
+    Tính lại SỐNG từ study_meta (bien_the_thiet_ke.co_mau_cho_g3 — cùng hàm bộ sinh dùng) với α/lực của G3 rồi đối
+    chiếu checkpoint: G1 khai biến thể có bộ tính mà checkpoint còn N của công thức mã chuỗi, N lệch bộ tính, bộ tính
+    báo lỗi, hay α/lực khai ở co_mau.tham_so lệch α/lực của G3 ⇒ vấn đề. Vì sao: kịch bản trọn vòng bậc thang cho thấy
+    G3 tính stepped-wedge như RCT cụm song song (N tối thiểu 1.484 thay vì 960 người phân tích được của Hussey & Hughes
+    2007) — cổng không có phép nào bắt được vì nó cũng không đọc khối biến thể."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    cp = checkpoint.get("bien_the_co_mau")
+    song = BTTK.co_mau_cho_g3(meta, luc=power, alpha=alpha)
+    if song is None or (song.get("chua_do") and not song.get("loi")):
+        if isinstance(cp, Mapping) and not cp.get("loi"):
+            return ("checkpoint tính N theo bộ tính biến thể nhưng study_meta không còn khai biến thể có bộ tính — "
+                    "chạy lại run_g3_auto", "", False)
+        return None, "", False
+    ma = song["ma"]
+    if song.get("loi"):
+        return f"bộ tính biến thể «{ma}» báo lỗi: {'; '.join(song['loi'])[:200]}", "", False
+    n = int(song["n"])
+    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto
+    ts = (BTTK.khoi(meta).get("co_mau") or {}).get("tham_so") or {}
+    lech = []
+    luc_khai = ts.get("luc") if ma != "single_arm" else (1 - float(ts["beta"]) if _as_float(ts.get("beta")) is not None
+                                                         else None)
+    for ten, khai, g3v in (("alpha", ts.get("alpha"), alpha), ("lực", luc_khai, power)):
+        if _as_float(khai) is not None and g3v is not None and abs(float(khai) - g3v) > 1e-6:
+            lech.append(f"{ten} khai ở G1 co_mau.tham_so = {khai} ≠ G3 = {g3v}")
+    if lech:
+        return "; ".join(lech) + " — thống nhất một giá trị (G3 là chủ của α/lực)", "", False
+    if not isinstance(cp, Mapping) or cp.get("loi"):
+        return (f"G1 khai biến thể «{ma}» có bộ tính ({song['nguon']}: N tối thiểu {n} người phân tích được) nhưng "
+                "checkpoint G3 còn N của công thức mã chuỗi — chạy lại run_g3_auto", "", False)
+    if n_total != n or n_adjusted != n_adj:
+        return (f"N checkpoint {n_total} (bù bỏ cuộc {n_adjusted}) ≠ bộ tính biến thể «{ma}» tính lại {n} (bù bỏ cuộc "
+                f"{n_adj}) — chạy lại run_g3_auto", "", False)
+    return None, (f"N theo bộ tính biến thể «{ma}» ({song['nguon']}) = {n} người phân tích được, {n_adj} sau bù bỏ "
+                  "cuộc — khớp tính lại sống"), True
+
+
 def evaluate_g3_quality(
     *,
     study: str,
@@ -921,13 +965,22 @@ def evaluate_g3_quality(
             f"chưa có cỡ mẫu dùng được (n_adjusted={n_adjusted}, "
             f"confirmed_n={confirmed_n})"
         )
+    # 04/12/2026: biến thể thiết kế G1 có bộ tính của hệ ⇒ N phải theo bộ tính (tính lại sống, cùng hàm bộ sinh dùng)
+    bt_van_de, bt_bang_chung, bien_the_ap = kiem_bien_the_co_mau(meta, checkpoint, n_total, n_adjusted, dropout,
+                                                                  alpha, power)
+    if bt_van_de:
+        core_status = "REVIEW" if core_status == "PASS" else core_status
+        core_evidence += f"; {bt_van_de}"
+    elif bt_bang_chung:
+        core_evidence += f"; {bt_bang_chung}"
     automatic.append(
         _criterion(
             "G3-AUTO-04",
             "Có giá trị cỡ mẫu dùng được (hoặc N thay thế hợp lệ)",
             core_status,
             core_evidence,
-            "Cấp effect size có nguồn, hoặc N tính bằng phương pháp thay thế của thiết kế.",
+            "Cấp effect size có nguồn, hoặc N tính bằng phương pháp thay thế của thiết kế; biến thể G1 có bộ tính "
+            "của hệ ⇒ N theo bộ tính (chạy lại run_g3_auto).",
         )
     )
 
@@ -1226,7 +1279,9 @@ def evaluate_g3_quality(
             cluster_problems.append(f"cỡ chùm lệch: checkpoint {m_cp} ≠ study_meta {m_meta}")
         de_cp = _as_float(checkpoint.get("design_effect"))
         n_truoc = _as_int(checkpoint.get("n_total_truoc_de"))
-        if icc is not None and cluster_size and n_total:
+        # 04/12/2026: N theo bộ tính biến thể (vd stepped-wedge — Hussey & Hughes đã gồm ICC trong phương sai) ⇒ KHÔNG
+        # đòi nhân hệ số thiết kế của RCT cụm song song
+        if icc is not None and cluster_size and n_total and not bien_the_ap:
             if de_cp is None:
                 cluster_block = True
                 cluster_problems.append("khai thiết kế theo chùm nhưng N trong checkpoint CHƯA nhân hệ số thiết kế "

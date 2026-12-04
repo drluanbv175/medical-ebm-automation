@@ -339,7 +339,8 @@ def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any]) -> List[str]:
                 "để máy tính lại cỡ mẫu"]
     kq = CMB.tinh(ma, ts)
     loi = list(kq["loi"])
-    ket_qua = re.sub(r"\s+", " ", str(cm.get("ket_qua") or ""))
+    # 04/12/2026: «38.852 người» (nhóm nghìn K11) khớp bộ tính ra 38852 — bỏ dấu chấm nhóm nghìn trước khi so
+    ket_qua = re.sub(r"(?<=\d)\.(?=\d{3}(?!\d))", "", re.sub(r"\s+", " ", str(cm.get("ket_qua") or "")))
     thieu = [x for x in kq["can_co"] if x not in ket_qua]
     if thieu:
         loi.append(f"co_mau.ket_qua không khớp bộ tính — thiếu {thieu}; bộ tính ra: {kq['mo_ta']}")
@@ -356,6 +357,26 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
         return ""
     kq = CMB.tinh(str(k["ma"]), cm["tham_so"])
     return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
+
+
+
+def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Optional[float] = None,
+                  alpha: Optional[float] = None) -> Optional[Dict[str, Any]]:
+    """Cỡ mẫu của BIẾN THỂ cho G3 (04/12/2026) — MỘT nguồn cho bộ sinh `run_g3_auto.py` và cổng `g3_quality_gate.py`.
+
+    Đề tài khai biến thể có bộ tính của hệ VÀ có `co_mau.tham_so` ⇒ `co_mau_bien_the.n_toi_thieu` (N tối thiểu phân tích
+    được, số nhóm, số cụm, mô tả, nguồn, lỗi). None ⇒ không áp (không khai biến thể · biến thể chưa có bộ tính · thiếu
+    tham_so — trường hợp cuối G1-AUTO-02f đã chặn). Vì sao: kịch bản trọn vòng bậc thang (24 phòng khám, 4 bước) cho
+    thấy G3 tính stepped-wedge như RCT cụm song song (DE 3,45 ⇒ N tối thiểu 1.484) trong khi Hussey & Hughes 2007 cho
+    960 người phân tích được đủ lực 82,5 % — G3-AUTO-13 báo «thiếu lực» sai."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    k = khoi(meta)
+    ma = str(k.get("ma") or "")
+    cm = k.get("co_mau") if isinstance(k.get("co_mau"), Mapping) else {}
+    if ma not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
+        return None
+    return CMB.n_toi_thieu(ma, cm["tham_so"], he_so=he_so, luc=luc, alpha=alpha)
 
 
 def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:

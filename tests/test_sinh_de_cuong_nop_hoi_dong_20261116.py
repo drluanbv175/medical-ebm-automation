@@ -139,7 +139,10 @@ def _de_tai(tmp_path: Path, thiet_ke: str = "rct") -> Path:
                 "inclusion_criteria": ["Tuổi ≥ 18", "Đang dùng thuốc hạ áp"],
                 "exclusion_criteria": ["Không đọc được tin nhắn"],
                 "intervention_or_exposure": "Tin nhắn SMS nhắc uống thuốc mỗi ngày trong 6 tháng",
-                "comparator": "Chăm sóc thường quy",
+                # 04/12/2026: SPIRIT 9b đòi LÝ DO chọn nhóm chứng — trước đây chỉ khớp nhờ chuỗi «có đối chứng …
+                # do bác sĩ» trong tên thiết kế (xanh giả, lộ ra khi đề cương ghi tên biến thể) ⇒ khai lý do thật
+                "comparator": ("Chăm sóc thường quy — là thực hành chuẩn hiện tại tại phòng khám, nên chọn làm nhóm "
+                               "chứng"),
                 "randomisation": "Ngẫu nhiên khối, tỷ lệ 1:1 (SPIRIT 21b)",
                 "blinding": "Người đo huyết áp được làm mù; người tham gia không làm mù được",
                 "follow_up_schedule": "Ban đầu, tháng 3 và tháng 6",

@@ -484,6 +484,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["benh_chung_ghep_cap_thieu"] = _ghep_cap_thieu(kb["benh_chung_ghep_cap"])
     kb["benh_chung_ghep_cap_hiem"] = _ghep_cap_hiem(kb["benh_chung_ghep_cap"])
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
+    kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -679,6 +680,239 @@ def _ghep_cap_hiem(gc: Dict[str, Any]) -> Dict[str, Any]:
                                     "{or_firth} (KTC 95% {or_firth_duoi}–{or_firth_tren}); cần thảo luận độ chắc chắn "
                                     "của ước lượng.")}
     return k
+
+
+#: 04/12/2026 — thử nghiệm bậc thang (stepped-wedge): tham số MÔ PHỎNG của kịch bản `rct_buoc_thang`. Bộ tính
+#: Hussey & Hughes 2007 (tools/co_mau_bien_the.py) với 4 bước, 8 người phân tích được mỗi phòng khám mỗi giai đoạn,
+#: ICC 0,05, sd = √(0,555 × 0,445) (p̄ giữa 0,48 và 0,63), hiệu ứng 15 điểm % ⇒ 24 phòng khám, lực 82,5 %.
+BUOC_THANG = {"so_cum": 24, "so_buoc": 4, "moi_cum_ky_phan_tich": 8, "moi_cum_ky_tuyen": 10, "icc": 0.05,
+              "sd": 0.497, "hieu_ung": 0.15}
+
+
+def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
+    """THỬ NGHIỆM NGẪU NHIÊN THEO CỤM BẬC THANG (04/12/2026 — bác sĩ: «Thực hiện nâng cấp hệ thống tốt nhất theo đề
+    xuất»: biến thể thiết kế ngoài 8 mã phải có kịch bản trọn vòng trên CI).
+
+    Kế thừa kịch bản RCT theo cụm (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`); khác từ G1: mọi
+    phòng khám đều nhận chương trình tin nhắn, chỉ THỨ TỰ triển khai được ngẫu nhiên hoá — 24 phòng khám, 4 bước,
+    5 giai đoạn 6 tháng, cắt ngang lặp lại (người bệnh mới mỗi giai đoạn). Khối `gate_params.G1.bien_the_thiet_ke`
+    mã «stepped_wedge» ⇒ G1-AUTO-02f (bộ tính Hussey & Hughes tính lại số cụm), SAP §18 (G4-AUTO-16), chuẩn
+    CONSORT-SW 2018 (PMID 30413417) ở đề cương và bản thảo. Phân tích chính hiệu chỉnh GIAI ĐOẠN (hiệu ứng thời gian
+    cố định — thời gian lịch là yếu tố gây nhiễu bắt buộc của thiết kế bậc thang). Mọi số liệu là MÔ PHỎNG."""
+    p = BUOC_THANG
+    so_gd = p["so_buoc"] + 1
+    n_tuyen = p["so_cum"] * so_gd * p["moi_cum_ky_tuyen"]
+    bt = _sao(cum, id_test="rct_buoc_thang", goc="rct_nhi_phan", nen_g0_tu="rct_cum",
+              mo_ta=f"RCT theo cụm bậc thang (stepped-wedge): {p['so_cum']} phòng khám, {p['so_buoc']} bước",
+              bien_the={"buoc_thang": {"cot_cum": "ma_phong_kham", "cot_giai_doan": "giai_doan",
+                                       "so_cum": p["so_cum"], "so_buoc": p["so_buoc"], "sd_cum": 0.35,
+                                       "xu_huong": 0.04}})
+    bs = bt["bien_so"]
+    bs["bo_bien"] = [
+        ("nhom", "radio", "Phòng khám đã triển khai chương trình tin nhắn ở giai đoạn người bệnh vào nghiên cứu",
+         "1, Đã triển khai | 0, Chưa triển khai (chăm sóc thường quy)", "", "", "") if d[0] == "nhom" else
+        ("ngay_ngau_nhien", "text", "Ngày vào nghiên cứu", "", "date_dmy", "", "") if d[0] == "ngay_ngau_nhien" else d
+        for d in bs["bo_bien"]] + [
+        ("giai_doan", "radio", "Giai đoạn (6 tháng) người bệnh vào nghiên cứu",
+         " | ".join(f"{j}, Giai đoạn {j}" + (" (nền — chưa phòng khám nào triển khai)" if j == 0 else "")
+                    for j in range(so_gd)), "", "", "")]
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "nhom", (
+        "1", "phòng khám đã triển khai chương trình tin nhắn", "phoi_nhiem", "nhom", "nhi_phan", "R1",
+        "lịch chuyển bậc thang đã ngẫu nhiên hoá", "SAP §4 nhóm so sánh")) + [
+        ("1", "giai đoạn (thời gian lịch — hiệu ứng thời gian cố định)", "hiep_bien", "giai_doan", "thu_tu", "K2",
+         "lịch chuyển bậc thang", "SAP §4 hiệu chỉnh thời gian")]
+    # 04/12/2026: bậc thang không có NHÁNH phân bổ — tuân thủ đề cương định nghĩa theo ĐIỀU KIỆN của giai đoạn người
+    # bệnh vào nghiên cứu (bản gốc RCT song song ghi «theo kế hoạch của nhánh phân bổ»)
+    tt_nhan = ("Tuân thủ đề cương (≥ 80% tin nhắn theo kế hoạch ở giai đoạn đã triển khai, không nhận tin nhắn của "
+               "chương trình ở giai đoạn chưa triển khai, không vi phạm đề cương chính)")
+    bs["bo_bien"] = [(d[0], d[1], tt_nhan) + tuple(d[3:]) if d[0] == "tuan_thu_de_cuong" else d
+                     for d in bs["bo_bien"]]
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "tuan_thu_de_cuong", (
+        "1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
+        "Tuân thủ đề cương: người vào ở giai đoạn phòng khám đã triển khai nhận ≥ 80% số tin nhắn theo kế hoạch, người "
+        "vào ở giai đoạn chưa triển khai không nhận tin nhắn của chương trình, và không vi phạm đề cương chính",
+        "SAP §9 phân tích theo đề cương"))
+    g1, g3 = bt["pi"]["G1"], bt["pi"]["G3"]
+    # 04/12/2026: tiêu đề nói rõ bậc thang (CONSORT-SW 1a) — chủ đề G0 giữ nguyên để đọc chung nền G0 của gốc
+    bt["tieu_de"] = f"{cum['topic']} bậc thang"
+    bt["pi"]["G0"].update({
+        "primary_outcome_timepoint": "Tháng thứ 6 sau khi vào nghiên cứu",
+        "hypothesis_h0": ("Tỷ lệ kiểm soát huyết áp ở giai đoạn phòng khám đã triển khai chương trình tin nhắn bằng "
+                          "giai đoạn chưa triển khai"),
+        "hypothesis_h1": ("Tỷ lệ kiểm soát huyết áp ở giai đoạn phòng khám đã triển khai chương trình tin nhắn khác "
+                          "giai đoạn chưa triển khai"),
+        "expected_direction": "Giai đoạn đã triển khai có tỷ lệ kiểm soát cao hơn"})
+    g1.update({
+        # 04/12/2026 (CONSORT-SW 2a): nêu lý do thiết kế CỤM và lý do BẬC THANG; tỷ lệ phân bổ (SPIRIT 2025 mục 12)
+        "design_rationale": vi(f"Ngẫu nhiên hoá theo cụm (phòng khám) vì chương trình tin nhắn triển khai ở mức phòng "
+                               f"khám và để tránh nhiễm chéo giữa người bệnh cùng phòng khám. Ban giám đốc đã quyết "
+                               f"định triển khai chương trình cho mọi phòng khám nhưng nhân lực chỉ đủ triển khai dần, "
+                               f"nên chọn thiết kế bậc thang: {p['so_cum']} phòng khám chuyển sang can thiệp theo thứ "
+                               f"tự ngẫu nhiên trong {p['so_buoc']} bước, tỷ lệ phân bổ cụm đều giữa "
+                               f"{p['so_buoc']} trình tự ({p['so_cum'] // p['so_buoc']} phòng khám mỗi trình tự)"),
+        "primary_outcome": {**g1["primary_outcome"], "timepoint": "Tháng thứ 6 sau khi vào nghiên cứu"},
+        "blinding": ("Người đo huyết áp (điều dưỡng của nhóm nghiên cứu, không làm việc tại phòng khám) và thống kê "
+                     "viên không biết phòng khám đã chuyển hay chưa; người tham gia và nhân viên phòng khám không làm "
+                     "mù được"),
+        "objectives": ["So sánh tỷ lệ kiểm soát huyết áp tại tháng 6 giữa giai đoạn phòng khám đã triển khai và chưa "
+                       "triển khai chương trình tin nhắn, hiệu chỉnh xu hướng thời gian"],
+        "study_period": "2027-03 đến 2030-03",
+        # CONSORT-SW 14a: kế hoạch ghi ngày từng bước và sai lệch so với lịch
+        "study_schema_timeline": (f"Giai đoạn 0 (6 tháng, mọi phòng khám chăm sóc thường quy) → {p['so_buoc']} bước, "
+                                  f"mỗi bước 6 tháng có {p['so_cum'] // p['so_buoc']} phòng khám chuyển sang chương "
+                                  "trình tin nhắn → mỗi người bệnh theo dõi 6 tháng kể từ khi vào nghiên cứu → ghi "
+                                  "ngày bắt đầu từng bước và ngày mỗi phòng khám thực sự bắt đầu can thiệp; mọi sai "
+                                  "lệch so với lịch dự kiến (chuyển sớm, chuyển chậm) được ghi kèm lý do và báo cáo"),
+        "randomisation": vi(f"Ngẫu nhiên hoá THỨ TỰ CHUYỂN theo cụm: {p['so_cum']} phòng khám được xếp ngẫu nhiên "
+                            f"vào {p['so_buoc']} bước ({p['so_cum'] // p['so_buoc']} phòng khám mỗi bước), phân tầng "
+                            "theo quy mô phòng khám"),
+        # CONSORT-SW 9 (giấu tới khi tuyển xong cụm) · 10a (ai sinh lịch, ai tuyển cụm, ai gán cụm vào trình tự)
+        # CONSORT 2025 mục 19: người tuyển có tiếp cận trình tự hay không
+        "allocation_concealment": (f"Phân bổ dựa trên cụm: thứ tự chuyển được giấu với các phòng khám cho tới khi đã "
+                                   f"tuyển đủ {p['so_cum']} phòng khám — chủ nhiệm đề tài mời và tuyển các phòng khám, "
+                                   "không tiếp cận trình tự chuyển trước khi tuyển đủ; "
+                                   "thống kê viên độc lập (không tham gia tuyển phòng khám hay người bệnh) sinh lịch "
+                                   "chuyển cùng một lượt rồi gán từng phòng khám vào trình tự theo lịch đã sinh. Mỗi "
+                                   "phòng khám chỉ được báo bước của mình 4 tuần trước khi bước bắt đầu để chuẩn bị "
+                                   "nhân lực; người tuyển người bệnh biết phòng khám đã hay chưa triển khai, sai lệch "
+                                   f"tuyển chọn được hạn chế bằng cách tuyển liên tiếp đúng {p['moi_cum_ky_tuyen']} "
+                                   "người bệnh mới đủ tiêu chuẩn mỗi phòng khám mỗi giai đoạn"),
+        # CONSORT-SW 10b: cách đưa người vào cụm VÀ ai tuyển
+        "recruitment_strategy": (f"Mỗi giai đoạn 6 tháng tuyển liên tiếp ĐÚNG {p['moi_cum_ky_tuyen']} người bệnh MỚI "
+                                 f"đủ tiêu chuẩn mỗi phòng khám ({p['so_cum']} phòng khám × {so_gd} giai đoạn = "
+                                 f"{n_tuyen} người — cắt ngang lặp lại, cỡ chùm đều); điều dưỡng nghiên cứu tại từng "
+                                 "phòng khám sàng lọc và tuyển người bệnh theo thứ tự đến khám"),
+        # CONSORT-SW 5: điều kiện can thiệp/chứng, duy trì hay lặp lại, mức áp dụng
+        "intervention_or_exposure": ("Tin nhắn SMS tự động nhắc uống thuốc hạ áp mỗi ngày trong 6 tháng, kèm chăm sóc "
+                                     "thường quy — cho người bệnh vào nghiên cứu khi phòng khám đã triển khai; phòng "
+                                     "khám đã chuyển thì duy trì can thiệp tới hết nghiên cứu"),
+        "comparator": ("Chăm sóc thường quy ở các giai đoạn phòng khám chưa chuyển sang chương trình (giai đoạn 0 với "
+                       "mọi phòng khám và các giai đoạn trước bước chuyển của từng phòng khám)"),
+        # CONSORT cụm 2b: mục tiêu ở mức cụm hay mức cá nhân
+        "cluster_definition": vi("Cụm là phòng khám ngoại trú; can thiệp áp ở mức cụm (phòng khám triển khai chương "
+                                 "trình theo lịch bậc thang) và tin nhắn gửi tới từng người bệnh ở mức cá nhân; mục "
+                                 "tiêu và kết cục chính (kiểm soát huyết áp tháng 6) đánh giá ở mức cá nhân"),
+        # CONSORT-SW 10c: ai đồng ý, khi nào, cho việc gì; có khác nhau giữa hai điều kiện không
+        "cluster_consent": vi("Lãnh đạo từng phòng khám ký đồng ý tham gia và chấp nhận thời điểm triển khai do ngẫu "
+                              "nhiên quyết định trước khi ngẫu nhiên hoá thứ tự; từng người bệnh được giải thích và ký "
+                              "phiếu đồng ý khi vào nghiên cứu, trước khi thu thập số liệu; quy trình xin đồng ý như "
+                              "nhau ở giai đoạn chứng và giai đoạn can thiệp"),
+        "bien_the_thiet_ke": {
+            "ma": "stepped_wedge",
+            "ly_do": ("Chương trình sẽ được triển khai cho mọi phòng khám (quyết định của bệnh viện), nhưng nhân lực "
+                      "chỉ đủ triển khai dần; thiết kế bậc thang đánh giá được hiệu quả trong khi mọi phòng khám đều "
+                      "nhận chương trình, thứ tự triển khai do ngẫu nhiên quyết định"),
+            "so_cum": (f"{p['so_cum']} phòng khám ngoại trú thuộc chương trình của bệnh viện chủ trì — toàn bộ phòng "
+                       "khám đủ tiêu chuẩn cụm, không chọn mẫu cụm"),
+            # CONSORT-SW 3a: số trình tự, số cụm mỗi trình tự, số giai đoạn, thời gian giữa các bước
+            "lich_chuyen": (f"{p['so_buoc']} bước ({p['so_buoc']} trình tự chuyển), {so_gd} giai đoạn, mỗi giai đoạn "
+                            f"6 tháng; giai đoạn 0 chưa phòng khám nào triển khai; đầu mỗi giai đoạn 1–{p['so_buoc']} "
+                            f"có {p['so_cum'] // p['so_buoc']} phòng khám mỗi trình tự chuyển sang chương trình và duy "
+                            "trì can thiệp đến hết nghiên cứu (phân bổ cụm đều 1:1:1:1 giữa các trình tự)"),
+            "ngau_nhien_thu_tu": (f"Thống kê viên độc lập xếp ngẫu nhiên {p['so_cum']} phòng khám vào {p['so_buoc']} "
+                                  "bước bằng phần mềm có hạt giống ghi lại, phân tầng theo quy mô phòng khám, cùng một "
+                                  "lượt sau khi mọi phòng khám đã ghi danh"),
+            "kieu_lay_mau": (f"Cắt ngang lặp lại: mỗi giai đoạn tuyển người bệnh MỚI, {p['moi_cum_ky_tuyen']} người "
+                             f"mỗi phòng khám mỗi giai đoạn (dự kiến {p['moi_cum_ky_phan_tich']} người phân tích được "
+                             "sau mất theo dõi 20%); mỗi người chỉ thuộc một giai đoạn"),
+            "tuong_quan": ("ICC 0,05 giữa phòng khám (Adams 2004, PMID 15485730 — ICC huyết áp tâm thu 0–0,052 trong 4 "
+                           "bộ dữ liệu chăm sóc ban đầu, chọn cận trên); tự tương quan cụm theo thời gian giả định "
+                           "bằng 1 như mô hình Hussey & Hughes 2007 (hiệu ứng cụm không đổi qua giai đoạn) — chưa có "
+                           "nguồn ước lượng tự tương quan cho kết cục này"),
+            "mo_hinh": ("Hồi quy Poisson ước lượng RR; giai đoạn là hiệu ứng thời gian cố định (biến phân loại "
+                        f"{so_gd} mức), hiệu chỉnh tuổi và giới; tương quan nội cụm xử lý bằng sai số chuẩn sandwich "
+                        "theo phòng khám (hiệu chỉnh cỡ mẫu nhỏ, suy luận t với số bậc tự do bằng số cụm trừ một); "
+                        "mô hình hiệu ứng ngẫu nhiên của cụm (Hussey & Hughes) dùng ở bước tính cỡ mẫu; không đưa "
+                        "hiệu ứng cụm × giai đoạn"),
+            "co_mau": {
+                "phuong_phap": ("Hussey & Hughes 2007 — phương sai của ước lượng hiệu ứng can thiệp trong mô hình hiệu "
+                                "ứng ngẫu nhiên cụm, hiệu ứng thời gian cố định, cắt ngang lặp lại; kết cục nhị phân "
+                                "xấp xỉ chuẩn với độ lệch chuẩn √(p̄(1−p̄))"),
+                "nguon": ("PMID 16829207 (Hussey & Hughes 2007); tham số: tỷ lệ nền 0,48 (PMID 35342691), ICC 0,05 "
+                          "(PMID 15485730), hiệu ứng 15 điểm % — giả định thận trọng nhỏ hơn 22 điểm % của TEXT4BP "
+                          "vì triển khai cấp phòng khám làm loãng hiệu ứng"),
+                "ket_qua": (f"{p['so_cum']} cụm × {p['so_buoc']} bước ({so_gd} giai đoạn), "
+                            f"{p['so_cum'] * so_gd * p['moi_cum_ky_phan_tich']} người phân tích được; lực 82,5%"),
+                "tham_so": {"so_buoc": p["so_buoc"], "n_moi_cum_ky": p["moi_cum_ky_phan_tich"], "icc": p["icc"],
+                            "sd": p["sd"], "hieu_ung": p["hieu_ung"], "so_cum": p["so_cum"], "alpha": 0.05,
+                            "luc": 0.80}}}})
+    g3.update({"effect_size": 1.3125, "cluster_size": so_gd * p["moi_cum_ky_tuyen"], "n_clusters": p["so_cum"],
+               "confirmed_n": n_tuyen,
+               # 24 cụm < 40 ⇒ G3-AUTO-12 đòi hiệu chỉnh mẫu nhỏ — khớp phân tích G6 (sandwich CR1 + t(G−1))
+               "small_sample_correction": vi("sai số chuẩn sandwich CR1 với bậc tự do t(G − 1) = 23 vì chỉ có 24 cụm"),
+               "effect_source": ("Giả định thận trọng: tỷ lệ kiểm soát 63% so với 48% (RR 1,3125) — hiệu số 15 điểm %, "
+                                 "nhỏ hơn 22 điểm % của TEXT4BP (PMID 35342691) vì triển khai cấp phòng khám làm loãng "
+                                 "hiệu ứng"),
+               "confirmed_n_method": vi(f"{p['so_cum']} phòng khám × {so_gd} giai đoạn × {p['moi_cum_ky_tuyen']} người "
+                                        f"(dự kiến {p['moi_cum_ky_phan_tich']} người phân tích được sau mất theo dõi "
+                                        "20%) — số cụm theo Hussey & Hughes 2007 khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau")})
+    bt["pi"]["G1"]["sampling_design"] = ["cum", "khac:tuyển liên tiếp người bệnh mới trong từng phòng khám mỗi giai "
+                                                "đoạn"]
+    hs = copy.deepcopy(cum["ho_so_tron_vong"])
+    hs["tra_loi_G4"] = [(r"cau truc cum", "Hồi quy Poisson với sai số chuẩn theo cụm (cluster-robust), phòng khám là "
+                                          "cụm; giai đoạn là hiệu ứng thời gian cố định theo thiết kế bậc thang")] + [
+        x for x in hs["tra_loi_G4"] if x[0] != r"cau truc cum"]
+    for a in hs["g6"]:
+        ts = a.get("tham_so") or {}
+        if a["id"] == "MT1_chinh":
+            a["mo_ta"] = "Kiểm soát HA tháng 6: RR hiệu chỉnh giai đoạn, tuổi, giới; sai số theo cụm phòng khám"
+            ts["covariates"] = ["giai_doan", "tuoi", "gioi"]
+            ts["hiep_bien_phan_loai"] = ["giai_doan", "gioi"]
+        elif a["id"] == "DN_tho":  # thiết kế bậc thang: thời gian lịch gây nhiễu ⇒ mô hình thô vẫn giữ giai đoạn
+            a["mo_ta"] = "Chỉ hiệu chỉnh giai đoạn (không hiệu chỉnh tuổi, giới)"
+            ts["covariates"] = ["giai_doan"]
+            ts["hiep_bien_phan_loai"] = ["giai_doan"]
+    dg = copy.deepcopy(hs["dien_giai"])
+    dg["muc_2"] = dg["muc_2"].replace("khoảng tin cậy đã tính cấu trúc cụm phòng khám",
+                                      "ước lượng đã hiệu chỉnh xu hướng thời gian (giai đoạn) và khoảng tin cậy đã "
+                                      "tính cấu trúc cụm phòng khám")
+    # 04/12/2026: hiệu ứng thiết kế 1 + (m − 1)·ICC của RCT cụm song song (cụm lồng trong nhánh) không áp dụng cho bậc
+    # thang — bản kế thừa in «hiệu ứng thiết kế 1,71» ở bàn luận và bảng diễn giải
+    dg["muc_2"] = dg["muc_2"].replace("; hiệu ứng thiết kế {de}", "")
+    dg["bang"] = [{**d, "y_nghia": d["y_nghia"].replace(", hiệu ứng thiết kế {de}", "")} for d in dg["bang"]]
+    dg["muc_4"] = ("Điểm mạnh: thứ tự triển khai do ngẫu nhiên quyết định, mọi phòng khám đều nhận chương trình, so "
+                   "sánh cả trong cùng phòng khám (trước–sau khi chuyển) lẫn giữa phòng khám ở cùng giai đoạn; phân "
+                   "tích hiệu chỉnh giai đoạn và tính cấu trúc cụm, cỡ mẫu {n} người. Hạn chế: thời gian lịch là "
+                   "yếu tố gây nhiễu nên kết luận phụ thuộc mô hình xu hướng thời gian; giả định hiệu ứng không đổi "
+                   "theo thời gian kể từ khi phòng khám triển khai; người tuyển biết phòng khám đã hay chưa triển "
+                   "khai; kết quả khái quát cho các phòng khám có cách tổ chức tương tự.")
+    hs["dien_giai"] = dg
+    hs["phan_bien_G8"] = {**hs["phan_bien_G8"], "thiet_ke": "Thử nghiệm ngẫu nhiên theo cụm bậc thang (stepped-wedge)",
+                          "checklist": "CONSORT-SW 2018 (PMID 30413417)"}
+    hs["dac_ta_G10"] = {**hs["dac_ta_G10"],
+                        "randomization_type": (f"Ngẫu nhiên thứ tự chuyển của {p['so_cum']} phòng khám vào "
+                                               f"{p['so_buoc']} bước (thiết kế bậc thang), phân tầng theo quy mô "
+                                               "(SPIRIT 21b)"),
+                        "allocation_access_control": ("Thống kê viên độc lập sinh và giữ lịch chuyển; chủ nhiệm mời "
+                                                      "phòng khám tham gia; mỗi phòng khám được báo bước của mình 4 "
+                                                      "tuần trước khi bước bắt đầu (SPIRIT 23)"),
+                        # 04/12/2026: lời khai kế thừa từ RCT cá nhân nói «nhánh», «khối», «nhóm» — sai với bậc thang
+                        "summary": ("Bối cảnh: tuân thủ thuốc hạ áp còn thấp. Mục tiêu: so sánh tỷ lệ kiểm soát huyết "
+                                    "áp tháng 6 giữa giai đoạn phòng khám đã triển khai và chưa triển khai "
+                                    "chương trình tin nhắn. Phương pháp: thử nghiệm ngẫu nhiên theo cụm bậc thang, "
+                                    f"{p['so_cum']} phòng khám, {p['so_buoc']} bước; hồi quy Poisson hiệu chỉnh giai "
+                                    "đoạn, sai số chuẩn theo phòng khám, ước lượng RR hiệu chỉnh."),
+                        "bias_risks": ("Xu hướng thời gian (thời gian lịch gây nhiễu); không làm mù người tham gia và "
+                                       "nhân viên phòng khám; người tuyển biết phòng khám đã chuyển hay chưa; nhiễm "
+                                       "chéo (người bệnh giai đoạn chứng tự cài nhắc thuốc); mất theo dõi"),
+                        "bias_controls": ("Ngẫu nhiên hoá thứ tự chuyển theo cụm có phân tầng, giấu lịch chuyển; hiệu "
+                                          "chỉnh giai đoạn trong phân tích; tuyển liên tiếp số người cố định mỗi phòng "
+                                          "khám mỗi giai đoạn; người đo huyết áp không biết phòng khám đã chuyển hay "
+                                          "chưa; phân tích theo lịch đã phân bổ"),
+                        "blinding_how": ("Người đo huyết áp là điều dưỡng của nhóm nghiên cứu, đo tại phòng đo riêng "
+                                         "và phiếu đo không ghi giai đoạn hay trạng thái chuyển của phòng khám; thống "
+                                         "kê viên nhận dữ liệu với mã điều kiện che đến khi khoá phân tích; người "
+                                         "tham gia và nhân viên phòng khám biết phòng khám đã triển khai hay chưa "
+                                         "(SPIRIT 24b)"),
+                        "unblinding_procedure": ("Người đo huyết áp và thống kê viên không biết điều kiện; mở mã điều "
+                                                 "kiện chỉ khi có biến cố cần biết, do PI quyết định và ghi biên bản "
+                                                 "(SPIRIT 24c)"),
+                        "concomitant_care_policy": ("Mọi điều chỉnh thuốc hạ áp theo bác sĩ điều trị ở cả hai điều "
+                                                    "kiện; không cấm ứng dụng nhắc thuốc khác nhưng ghi nhận khi tái "
+                                                    "khám (SPIRIT 15d)")}
+    bt["ho_so_tron_vong"] = hs
+    return bt
 
 
 def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_loi_sap) -> None:  # noqa: PLR0913

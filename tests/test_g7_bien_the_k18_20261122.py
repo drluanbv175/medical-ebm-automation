@@ -530,3 +530,119 @@ def test_mo_rong_cum_thieu_du_kien_thi_o_can_khong_so(tmp_path, monkeypatch):
     assert G7._cum_theo_nhom_g7(d, "ma_pk", "nhom") == {}
     tt = _tt(_ban_thao_cum(d, None), "rct", "CONSORT Cluster 2012")
     assert {m: tt[m] for m in ("3a", "4a", "10c", "13a")} == {m: "thieu" for m in ("3a", "4a", "10c", "13a")}, tt
+
+
+# ───── 04/12/2026: thử nghiệm cụm BẬC THANG — đếm cụm theo TRÌNH TỰ (kịch bản trọn vòng rct_buoc_thang) ─────
+# Lượt trọn vòng bậc thang: bản thảo ghi «24 cụm vào nhóm chưa triển khai và 24 cụm vào nhóm đã triển khai» (mỗi phòng
+# khám có số liệu ở CẢ HAI điều kiện) và K18 báo CONSORT cụm 13a thiếu «số cụm theo nhóm».
+
+def _hang_bac_thang(lich: dict, so_gd: int = 4, moi_o: int = 2) -> list:
+    """Hàng dữ liệu bậc thang: `lich` = {cụm: giai đoạn chuyển}; giai đoạn ≥ mốc chuyển ⇒ điều kiện «1»."""
+    return [{"ma_pk": c, "giai_doan": str(j), "nhom": "1" if j >= k else "0", "tuoi": str(40 + j + i)}
+            for c, k in lich.items() for j in range(so_gd) for i in range(moi_o)]
+
+
+def test_trinh_tu_bac_thang_doc_tu_du_lieu():
+    lich = {"A": 1, "B": 1, "C": 2, "D": 3}
+    tt = G7.trinh_tu_bac_thang(_hang_bac_thang(lich), "ma_pk", "nhom", ["tuoi", "giai_doan"])
+    assert tt == {"cot_giai_doan": "giai_doan", "nhom_chung": "0", "nhom_can_thiep": "1", "so_trinh_tu": 3,
+                  "cum_theo_trinh_tu": {1.0: 2, 2.0: 1, 3.0: 1}}
+    # cụm song song (mỗi cụm một điều kiện suốt nghiên cứu) ⇒ không phải bậc thang
+    song_song = [dict(h, nhom="1" if h["ma_pk"] in "AB" else "0") for h in _hang_bac_thang(lich)]
+    assert G7.trinh_tu_bac_thang(song_song, "ma_pk", "nhom", ["giai_doan"]) == {}
+    # một cụm quay lại điều kiện chứng (bắt chéo, không phải bậc thang) ⇒ {}
+    quay_lai = [dict(h, nhom="0") if h["ma_pk"] == "A" and h["giai_doan"] == "3" else h for h in _hang_bac_thang(lich)]
+    assert G7.trinh_tu_bac_thang(quay_lai, "ma_pk", "nhom", ["giai_doan"]) == {}
+    # hai cụm chuyển sang hai mức can thiệp khác nhau ⇒ không phải một điều kiện can thiệp chung ⇒ {}
+    hai_muc = [dict(h, nhom="2") if h["ma_pk"] == "D" and h["nhom"] == "1" else h for h in _hang_bac_thang(lich)]
+    assert G7.trinh_tu_bac_thang(hai_muc, "ma_pk", "nhom", ["giai_doan"]) == {}
+    # một cụm-giai đoạn mang hai điều kiện ⇒ {}
+    tron = _hang_bac_thang(lich) + [{"ma_pk": "D", "giai_doan": "0", "nhom": "1", "tuoi": "50"}]
+    assert G7.trinh_tu_bac_thang(tron, "ma_pk", "nhom", ["giai_doan"]) == {}
+    # hai cột cùng mang chữ ký bậc thang ⇒ không đoán cột nào là giai đoạn
+    hai_cot = [dict(h, quy=h["giai_doan"]) for h in _hang_bac_thang(lich)]
+    assert G7.trinh_tu_bac_thang(hai_cot, "ma_pk", "nhom", ["giai_doan", "quy"]) == {}
+    # dưới 3 giai đoạn ⇒ không nhận
+    assert G7.trinh_tu_bac_thang(_hang_bac_thang({"A": 1, "B": 1}, so_gd=2), "ma_pk", "nhom", ["giai_doan"]) == {}
+
+
+G6_BAC_THANG = {"hop_le": True, "nguon": "G6_analysis_summary.json", "tom_tat": {
+    "dac_ta_phan_tich": {"group": "nhom", "covariates": ["giai_doan", "tuoi"]},
+    "table1": {"n_per_group": {"0": 12, "1": 20}},
+    "icc_cluster": {"cot_cum": "ma_pk", "so_cum": 4, "n": 32, "co_cum_trung_binh": 8, "co_cum_min": 8,
+                    "co_cum_max": 8, "icc": 0.02, "hieu_ung_thiet_ke": 1.14}}}
+
+
+def _de_tai_bac_thang(d: Path, hang: list, bien_the: bool = True) -> Path:
+    import csv
+    import hashlib
+    import io
+
+    g1 = {**CUM_G1, **({"bien_the_thiet_ke": {"ma": "stepped_wedge"}} if bien_the else {})}
+    _meta(d, {"G1": g1, "G3": CUM_G3})
+    _ghi(d / f"G4_A5_SAP_FINAL_{STUDY}.md", SAP_CUM)
+    _SC4.ghi(d)
+    _ghi(d / f"SO_DO_LUONG_{STUDY}.csv", LUONG_CUM)
+    f = io.StringIO()
+    w = csv.DictWriter(f, fieldnames=list(hang[0]), lineterminator="\n")
+    w.writeheader()
+    w.writerows(hang)
+    _ghi(d / "05_clean_locked/df.locked.csv", f.getvalue())
+    sha = hashlib.sha256((d / "05_clean_locked/df.locked.csv").read_bytes()).hexdigest()
+    _ghi(d / "DATA_LOCK_manifest.json", json.dumps({"locked_dataset_path": "05_clean_locked/df.locked.csv",
+                                                    "sha256": sha}))
+    return d
+
+
+def test_g7_bac_thang_dem_cum_theo_trinh_tu_va_bo_hieu_ung_thiet_ke(tmp_path, monkeypatch):
+    monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda out_dir: G6_BAC_THANG)
+    d = _de_tai_bac_thang(tmp_path, _hang_bac_thang({"A": 1, "B": 2, "C": 3, "D": 3}))
+    rv = [{"variable": "nhom", "choices": "1, Đã triển khai | 0, Chưa triển khai"}]
+    k = G7.khoi_chuan_bao_cao_g7(d, STUDY, "rct", rv, [])
+    kq = "\n".join(k["ket_qua"])
+    assert ("*Số cụm theo trình tự:* 4 cụm được phân bổ ngẫu nhiên vào 3 trình tự chuyển (1 cụm chuyển ở giai đoạn 1, "
+            "1 cụm chuyển ở giai đoạn 2 và 2 cụm chuyển ở giai đoạn 3) và đưa vào phân tích kết cục chính; mỗi cụm "
+            "đóng góp số liệu cho cả hai điều kiện — điều kiện chưa triển khai (12 người) và điều kiện đã triển khai "
+            "(20 người)") in kq, kq
+    assert "Số cụm theo nhóm" not in kq and "cụm vào nhóm" not in kq
+    assert "ICC = 0,02" in kq and "hiệu ứng thiết kế" not in kq           # DE 1+(m−1)·ICC giả định cụm lồng trong nhánh
+    assert k["tom_tat"][0].startswith("**Clusters:** 4 cụm được phân bổ ngẫu nhiên vào 3 trình tự chuyển")
+    tt = _tt(_ban_thao_cum(d, rv), "rct", "CONSORT Cluster 2012")
+    assert tt["13a"] == "dat", tt
+
+
+def test_g7_bac_thang_khong_nhan_ra_trinh_tu_thi_o_can(tmp_path, monkeypatch):
+    """Khai bậc thang nhưng dữ liệu không mang chữ ký bậc thang (cụm quay lại điều kiện chứng) ⇒ ô [CẦN], không câu
+    «cụm vào nhóm», K18 13a thiếu."""
+    monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda out_dir: G6_BAC_THANG)
+    hang = [dict(h, nhom="0") if h["ma_pk"] == "A" and h["giai_doan"] == "3" else h
+            for h in _hang_bac_thang({"A": 1, "B": 2, "C": 3, "D": 3})]
+    d = _de_tai_bac_thang(tmp_path, hang)
+    k = G7.khoi_chuan_bao_cao_g7(d, STUDY, "rct", None, [])
+    kq = "\n".join(k["ket_qua"])
+    assert "*Số cụm theo trình tự:* [CẦN — " in kq and "cụm vào nhóm" not in kq and k["tom_tat"] == []
+    assert _tt(_ban_thao_cum(d, None), "rct", "CONSORT Cluster 2012")["13a"] == "thieu"
+
+
+def test_g7_cum_chong_nhom_khong_khai_bien_the_cung_khong_in_cau_theo_nhom(tmp_path, monkeypatch):
+    """Không khai biến thể nhưng mỗi cụm có số liệu ở hai nhóm ⇒ vẫn không in «X cụm vào nhóm Y» (sai nghĩa phân bổ)."""
+    monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda out_dir: G6_BAC_THANG)
+    d = _de_tai_bac_thang(tmp_path, _hang_bac_thang({"A": 1, "B": 2, "C": 3, "D": 3}), bien_the=False)
+    kq = "\n".join(G7.khoi_chuan_bao_cao_g7(d, STUDY, "rct", None, [])["ket_qua"])
+    assert "*Số cụm theo trình tự:* 4 cụm được phân bổ ngẫu nhiên vào 3 trình tự chuyển" in kq
+    assert "cụm vào nhóm" not in kq
+
+
+def test_gia_lap_bac_thang_khai_du_muc_19_va_muc_tieu_cum_2b():
+    """Kịch bản bậc thang khai người tuyển KHÔNG tiếp cận trình tự (CONSORT 2025 mục 19) và mục tiêu ở mức cá nhân
+    (CONSORT cụm 2b) — lượt trọn vòng 04/12/2026 thiếu cả hai ở bản thảo và báo cáo tổng hợp."""
+    import gia_lap_bien_the_kho as BTK
+
+    kb = BTK.kich_ban_kho()
+    g1 = kb["rct_buoc_thang"]["pi"]["G1"]
+    assert re.search(TB._CONSORT["19"][2][0].mau, g1["allocation_concealment"], re.IGNORECASE)
+    assert re.search(_mau("CONSORT Cluster 2012", "2b", "rct")[0].mau, g1["cluster_definition"], re.IGNORECASE)
+    # bàn luận và bảng diễn giải không in hiệu ứng thiết kế của RCT cụm song song (bản gốc cụm vẫn in)
+    dg = kb["rct_buoc_thang"]["ho_so_tron_vong"]["dien_giai"]
+    assert "hiệu ứng thiết kế" not in dg["muc_2"] + " ".join(d["y_nghia"] for d in dg["bang"])
+    assert "hiệu ứng thiết kế" in kb["rct_cum"]["ho_so_tron_vong"]["dien_giai"]["muc_2"]

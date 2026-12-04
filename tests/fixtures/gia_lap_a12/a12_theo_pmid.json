@@ -28,6 +28,13 @@
    ],
    "source": "pubmed"
   },
+  "16829207": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "16918879": {
    "status": "ok",
    "sources_tried": [
@@ -405,6 +412,13 @@
    "source": "pubmed"
   },
   "30383903": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "30413417": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1371,7 +1385,20 @@
    "authors": "Adams G, Gulliford MC, Ukoumunne OC, Eldridge S, Chinn S",
    "journal": "Journal of clinical epidemiology",
    "year": "2004",
-   "doi": "10.1016/j.jclinepi.2003.12.013"
+   "doi": "10.1016/j.jclinepi.2003.12.013",
+   "n_authors": 6,
+   "authors_6": [
+    "Adams G",
+    "Gulliford MC",
+    "Ukoumunne OC",
+    "Eldridge S",
+    "Chinn S",
+    "Campbell MJ"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "57",
+   "issue": "8",
+   "pages": "785-94"
   },
   "16217841": {
    "status": "resolved",
@@ -1428,6 +1455,23 @@
    "volume": "337",
    "issue": "8733",
    "pages": "85-9"
+  },
+  "16829207": {
+   "status": "resolved",
+   "title": "Design and analysis of stepped wedge cluster randomized trials.",
+   "authors": "Hussey MA, Hughes JP",
+   "journal": "Contemporary clinical trials",
+   "year": "2007",
+   "doi": "10.1016/j.cct.2006.05.007",
+   "n_authors": 2,
+   "authors_6": [
+    "Hussey MA",
+    "Hughes JP"
+   ],
+   "journal_abbr": "Contemp Clin Trials",
+   "volume": "28",
+   "issue": "2",
+   "pages": "182-91"
   },
   "16918879": {
    "status": "resolved",
@@ -2195,6 +2239,27 @@
    "year": "2019",
    "doi": "10.1111/fcp.12430"
   },
+  "30413417": {
+   "status": "resolved",
+   "title": "Reporting of stepped wedge cluster randomised trials: extension of the CONSORT 2010 statement with explanation and elaboration.",
+   "authors": "Hemming K, Taljaard M, McKenzie JE, Hooper R, Copas A",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2018",
+   "doi": "10.1136/bmj.k1614",
+   "n_authors": 20,
+   "authors_6": [
+    "Hemming K",
+    "Taljaard M",
+    "McKenzie JE",
+    "Hooper R",
+    "Copas A",
+    "Thompson JA"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "363",
+   "pages": "k1614",
+   "pmcid": "PMC6225589"
+  },
   "30424892": {
    "status": "resolved",
    "title": "SGLT2 inhibitors for primary and secondary prevention of cardiovascular and renal outcomes in type 2 diabetes: a systematic review and meta-analysis of cardiovascular outcome trials.",
@@ -2870,7 +2935,19 @@
    "authors": "Kahan BC, Hindley J, Edwards M, Cro S, Morris TP",
    "journal": "BMJ (Clinical research ed.)",
    "year": "2024",
-   "doi": "10.1136/bmj-2023-076316"
+   "doi": "10.1136/bmj-2023-076316",
+   "n_authors": 5,
+   "authors_6": [
+    "Kahan BC",
+    "Hindley J",
+    "Edwards M",
+    "Cro S",
+    "Morris TP"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "384",
+   "pages": "e076316",
+   "pmcid": "PMC10802140"
   },
   "38366854": {
    "status": "resolved",

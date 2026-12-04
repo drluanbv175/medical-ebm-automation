@@ -405,7 +405,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     HR = effect_size), kiểm duyệt hành chính đều 6–toi_da. thieu: hiệp biến thiếu MAR — xác suất thiếu tăng theo biến
     phu_thuoc (tuổi). ghep_cap (23/11/2026): bệnh–chứng ghép cặp cá thể 1 ca : so_chung chứng — dòng ca (sinh_du_lieu
     đặt ở mỗi (so_chung + 1) dòng) cùng so_chung dòng sau là MỘT bộ ghép (mã ở cột `cot`); chứng chép đúng biến `dung`
-    của ca và lệch không quá `lech[biến]` đơn vị ở biến liên tục."""
+    của ca và lệch không quá `lech[biến]` đơn vị ở biến liên tục. buoc_thang (04/12/2026): RCT cụm bậc thang — xem
+    `_sinh_buoc_thang`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -425,6 +426,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
             p = min(0.95, p0 * (eff if r[pn] else 1.0))
             lg = math.log(p / (1 - p)) + u[k]
             r[kc] = _bern(rng, 1 / (1 + math.exp(-lg)))
+    bt = bien_the.get("buoc_thang")
+    if bt and kc and pn:
+        _sinh_buoc_thang(rows, bt, kc, pn, p0, eff, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -472,6 +476,37 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
             for cot in th.get("cot") or []:
                 if rng.random() < nen:
                     r[cot] = None
+
+
+def _sinh_buoc_thang(rows: List[Dict[str, Any]], bt: Mapping[str, Any], kc: str, pn: str, p0: float, eff: float,
+                     rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho RCT cụm bậc thang (04/12/2026): `so_cum` cụm × (`so_buoc` + 1) giai đoạn, cắt ngang lặp
+    lại — dòng i thuộc cụm i // (T·m), giai đoạn (i % (T·m)) // m với m = số người mỗi cụm mỗi giai đoạn. Lịch chuyển
+    ngẫu nhiên: mỗi bước nhận đúng so_cum / so_buoc cụm (cân bằng rồi xáo); phơi nhiễm = 1 khi giai đoạn ≥ bước của
+    cụm. Kết cục: logit(p) = logit(p0 · eff^X) + xu_huong · giai đoạn + u_cụm (hiệu ứng thời gian chung — yếu tố gây
+    nhiễu của thiết kế bậc thang). Huyết áp tháng 6 khớp lại kết cục; ngày vào nghiên cứu nằm trong giai đoạn
+    6 tháng."""
+    so_cum = int(bt["so_cum"])
+    so_gd = int(bt["so_buoc"]) + 1
+    m = max(1, len(rows) // (so_cum * so_gd))
+    buoc = [1 + k % int(bt["so_buoc"]) for k in range(so_cum)]
+    rng.shuffle(buoc)
+    u = [rng.gauss(0, float(bt.get("sd_cum") or 0.3)) for _ in range(so_cum)]
+    xu = float(bt.get("xu_huong") or 0.0)
+    for i, r in enumerate(rows):
+        k = min(i // (so_gd * m), so_cum - 1)
+        j = min((i % (so_gd * m)) // m, so_gd - 1)
+        r[bt["cot_cum"]] = k + 1
+        r[bt["cot_giai_doan"]] = j
+        r[pn] = 1 if j >= buoc[k] else 0
+        p = min(0.95, p0 * (eff if r[pn] else 1.0))
+        lg = math.log(p / (1 - p)) + xu * j + u[k]
+        r[kc] = _bern(rng, 1 / (1 + math.exp(-lg)))
+        if "ha_tt_t6" in r:
+            r["ha_tt_t6"] = (rng.randint(112, 139) if r[kc] else rng.randint(140, 172)) - (3 if r[pn] else 0)
+            r["ha_tt_t6"] = min(r["ha_tt_t6"], 139) if r[kc] else max(r["ha_tt_t6"], 140)
+        if "ngay_ngau_nhien" in r:
+            r["ngay_ngau_nhien"] = (date(2027, 3, 1) + timedelta(days=182 * j + rng.randint(0, 150))).isoformat()
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:

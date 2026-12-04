@@ -58,8 +58,34 @@ _N = NormalDist()
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization")
 BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "interrupted_time_series", "before_after", "case_series")
 SO_CUM_TOI_DA = 2000
+#: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
+NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single_arm": "Simon 1989, PMID 2702835",
+                 "mendelian_randomization": "Brion 2013, PMID 24159078"}
+#: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
+#: ⇒ U = ΣX_ij = I·T/2 — đúng MỘT NỬA số ô cụm–giai đoạn ở mỗi điều kiện, nên N mỗi điều kiện = N/2 (không ước lượng).
+SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1}
 N_SIMON_TOI_DA = 400
 N_MR_TOI_DA = 100_000_000
+
+
+def _vn(x: float, le: int) -> str:
+    """Số thập phân theo văn bản tiếng Việt (dấu phẩy). Mô tả của bộ tính đi thẳng vào SAP §18, A4 và đề cương —
+    04/12/2026 kịch bản trọn vòng bậc thang bắt «lực 82.5%» ở SAP (chốt «điền sai kiểu» Q4)."""
+    return f"{x:.{le}f}".replace(".", ",")
+
+
+def _pt(x: float, le: int = 1) -> str:
+    return _vn(100 * x, le) + "%"
+
+
+def _nghin(n: int) -> str:
+    """Số nguyên từ 5 chữ số nhóm nghìn bằng dấu chấm (quy ước K11): 38.852."""
+    return f"{n:,}".replace(",", ".") if abs(n) >= 10000 else str(n)
+
+
+def _vs(x: float) -> str:
+    """Số ngắn gọn (α, β…) — giữ đủ chữ số có nghĩa: 0,05 · 0,025."""
+    return f"{x:g}".replace(".", ",")
 
 
 # ───────────────────────────────────────────────────────────────────────────── stepped-wedge (Hussey & Hughes 2007)
@@ -103,7 +129,7 @@ def so_cum_stepped_wedge(so_buoc: int, n_moi_cum_ky: float, icc: float, sd: floa
         if p >= luc:
             return {"so_cum": so_cum, "so_buoc": so_buoc, "so_giai_doan": so_buoc + 1, "luc": p,
                     "tong_nguoi": round(so_cum * (so_buoc + 1) * n_moi_cum_ky)}
-    raise ValueError(f"không đạt lực {luc:.0%} với ≤ {SO_CUM_TOI_DA} cụm — xem lại hiệu ứng/ICC/số người mỗi cụm")
+    raise ValueError(f"không đạt lực {_pt(luc, 0)} với ≤ {SO_CUM_TOI_DA} cụm — xem lại hiệu ứng/ICC/số người mỗi cụm")
 
 
 # ───────────────────────────────────────────────────────────────────────────── Simon hai giai đoạn (Simon 1989)
@@ -183,8 +209,8 @@ def simon_hai_giai_doan(p0: float, p1: float, alpha: float = 0.05, beta: float =
 
 
 def mo_ta_simon(tk: Mapping[str, Any]) -> str:
-    return (f"{tk['r1']}/{tk['n1']} → {tk['r']}/{tk['n']} (EN(p0) = {tk['en_p0']:.1f}; PET(p0) = {tk['pet_p0']:.2f}; "
-            f"α thực = {tk['alpha_thuc']:.3f}; lực thực = {tk['luc_thuc']:.3f})")
+    return (f"{tk['r1']}/{tk['n1']} → {tk['r']}/{tk['n']} (EN(p0) = {_vn(tk['en_p0'], 1)}; PET(p0) = "
+            f"{_vn(tk['pet_p0'], 2)}; α thực = {_vn(tk['alpha_thuc'], 3)}; lực thực = {_vn(tk['luc_thuc'], 3)})")
 
 
 # ───────────────────────────────────────────────────────────────────────────── ngẫu nhiên Mendel (Brion 2013)
@@ -305,12 +331,12 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                 luc_khai = luc_stepped_wedge(int(so_cum), buoc, so["n_moi_cum_ky"], so["icc"], so["sd"],
                                              so["hieu_ung"], alpha)
                 if luc_khai < luc:
-                    loi.append(f"so_cum={int(so_cum)} chỉ đạt lực {luc_khai:.1%} < {luc:.0%} (Hussey & Hughes 2007) "
-                               f"— cần ≥ {kq['so_cum']} cụm")
+                    loi.append(f"so_cum={int(so_cum)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Hussey & Hughes "
+                               f"2007) — cần ≥ {kq['so_cum']} cụm")
                 kq = {**kq, "so_cum": int(so_cum), "luc": luc_khai,
                       "tong_nguoi": round(int(so_cum) * (buoc + 1) * so["n_moi_cum_ky"])}
             mo_ta = (f"{kq['so_cum']} cụm × {buoc} bước ({kq['so_giai_doan']} giai đoạn), {kq['tong_nguoi']} người; "
-                     f"lực {kq['luc']:.1%} (Hussey & Hughes 2007, α hai phía {alpha})")
+                     f"lực {_pt(kq['luc'])} (Hussey & Hughes 2007, α hai phía {_vs(alpha)})")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['so_cum']} cụm"]}
         if ma == "single_arm":
             beta = _so(tham_so.get("beta")) or 0.20
@@ -318,7 +344,7 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
             if loai not in ("toi_uu", "minimax"):
                 raise ValueError("loai phải là «toi_uu» hoặc «minimax»")
             tk = simon_hai_giai_doan(so["p0"], so["p1"], alpha, beta)[loai]
-            mo_ta = f"Simon 1989 {loai.replace('_', ' ')}: {mo_ta_simon(tk)}"
+            mo_ta = f"Simon 1989 {'tối ưu' if loai == 'toi_uu' else 'minimax'}: {mo_ta_simon(tk)}"
             return {"loi": loi, "ket_qua": tk, "mo_ta": mo_ta,
                     "can_co": [f"{tk['r1']}/{tk['n1']}", f"{tk['r']}/{tk['n']}"]}
         if ma == "mendelian_randomization":
@@ -340,17 +366,61 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                     loi.append(f"n={n_khai_nguyen} nằm trong vùng độ chệch 2SLS về phía OLS (n < {kq['n_don_dieu']}) — "
                                f"«lực» ở đây không phản ánh hiệu ứng nhân quả; cần ≥ {kq['n']} người")
                 elif luc_khai < luc:
-                    loi.append(f"n={n_khai_nguyen} chỉ đạt lực {luc_khai:.1%} < {luc:.0%} (Brion 2013) — cần ≥ "
+                    loi.append(f"n={n_khai_nguyen} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Brion 2013) — cần ≥ "
                                f"{kq['n']} người")
                 kq = {**kq, "n": n_khai_nguyen, "luc": luc_khai,
                       "ncp": ncp_mr(n_khai_nguyen, so["r2_xz"], so["beta_yx"], tuy["var_x"], tuy["var_y"],
                                     tuy["beta_ols"])}
-            mo_ta = (f"{kq['n']} người; lực {kq['luc']:.1%}, NCP {kq['ncp']:.2f} (Brion 2013 — 2SLS một công cụ, kết "
-                     f"cục liên tục, α hai phía {alpha})")
+            mo_ta = (f"{_nghin(kq['n'])} người; lực {_pt(kq['luc'])}, NCP {_vn(kq['ncp'], 2)} (Brion 2013 — 2SLS "
+                     f"một công cụ, kết cục liên tục, α hai phía {_vs(alpha)})")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
     except ValueError as exc:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
     return {"loi": [], "ket_qua": None, "mo_ta": "", "can_co": []}
+
+
+#: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
+_KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n"}
+_KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx"}
+
+
+def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
+                alpha: Optional[float] = None) -> Dict[str, Any]:
+    """N TỐI THIỂU (TRƯỚC bỏ cuộc) theo bộ tính của biến thể — cho G3 (04/12/2026, kịch bản trọn vòng bậc thang).
+
+    Trả {ma, n, so_nhom, so_cum, mo_ta, nguon, loi, chua_do}. `n` = số người PHÂN TÍCH ĐƯỢC (stepped-wedge: số cụm
+    nhỏ nhất × giai đoạn × `n_moi_cum_ky` — `n_moi_cum_ky` là số người phân tích được mỗi cụm mỗi giai đoạn; Simon:
+    n tối đa của thiết kế; MR: n nhỏ nhất đạt lực). Số đã khai (`so_cum`, `n`) bị bỏ — đây là mức TỐI THIỂU, việc số
+    khai có đủ hay không thuộc G1-AUTO-02f. `luc`/`alpha` (vắng ⇒ theo tham_so) do G3 truyền — G3 là chủ của α/lực.
+    `he_so` nhân hiệu ứng (stepped-wedge: hieu_ung; MR: beta_yx; Simon: p1 − p0) cho bảng độ nhạy. `n` = None khi
+    tham số lỗi (`loi`) hoặc nằm ngoài phạm vi bộ tính (`chua_do`)."""
+    ra: Dict[str, Any] = {"ma": ma, "n": None, "so_nhom": SO_NHOM.get(ma, 1), "so_cum": None, "mo_ta": "",
+                          "nguon": NGUON_BO_TINH.get(ma, ""), "loi": [], "chua_do": False}
+    if ma not in BIEN_THE_CO_BO_TINH:
+        ra["chua_do"] = True
+        return ra
+    ts = {k: v for k, v in tham_so.items() if k != _KHOA_SO_KHAI.get(ma)}
+    if alpha is not None:
+        ts["alpha"] = alpha
+    if luc is not None:
+        ts["beta" if ma == "single_arm" else "luc"] = round(1 - luc, 10) if ma == "single_arm" else luc
+    if he_so != 1.0:
+        if ma == "single_arm":
+            p0, p1 = _so(ts.get("p0")), _so(ts.get("p1"))
+            if p0 is not None and p1 is not None:
+                ts["p1"] = p0 + (p1 - p0) * he_so
+        elif _so(ts.get(_KHOA_HIEU_UNG[ma])) is not None:
+            ts[_KHOA_HIEU_UNG[ma]] = _so(ts[_KHOA_HIEU_UNG[ma]]) * he_so
+    kq = tinh(ma, ts)
+    ra.update(mo_ta=kq["mo_ta"], loi=list(kq["loi"]), chua_do=bool(kq.get("chua_do")))
+    k = kq["ket_qua"]
+    if ra["loi"] or not isinstance(k, Mapping):
+        return ra
+    if ma == "stepped_wedge":
+        ra.update(n=int(k["tong_nguoi"]), so_cum=int(k["so_cum"]))
+    else:
+        ra["n"] = int(k["n"])
+    return ra
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -382,10 +452,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         if a.lenh == "stepped-wedge":
             kq = so_cum_stepped_wedge(a.buoc, a.n, a.icc, a.sd, a.hieu_ung, a.alpha, a.luc)
             print(f"Stepped-wedge: {kq['so_cum']} cụm × {a.buoc} bước ({kq['so_giai_doan']} giai đoạn), "
-                  f"{kq['tong_nguoi']} người; lực {kq['luc']:.1%} — Hussey & Hughes 2007 (PMID 16829207)")
+                  f"{kq['tong_nguoi']} người; lực {_pt(kq['luc'])} — Hussey & Hughes 2007 (PMID 16829207)")
         elif a.lenh == "mr":
             kq = co_mau_mr(a.r2, a.beta, a.alpha, a.luc, a.var_x, a.var_y, a.beta_ols)
-            print(f"Ngẫu nhiên Mendel: {kq['n']} người; lực {kq['luc']:.1%}, NCP {kq['ncp']:.2f} — Brion 2013 "
+            print(f"Ngẫu nhiên Mendel: {kq['n']} người; lực {_pt(kq['luc'])}, NCP {_vn(kq['ncp'], 2)} — Brion 2013 "
                   "(PMID 24159078)")
         else:
             kq = simon_hai_giai_doan(a.p0, a.p1, a.alpha, a.beta)

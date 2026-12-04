@@ -27,6 +27,7 @@ import csv
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
@@ -118,6 +119,17 @@ def co_noi_dung(v: Any) -> bool:
 
 # 24/11/2026: SAP G4 đọc qua HỢP ĐỒNG SAP máy đọc (hop_dong_sap) — mô-đun này không còn bộ cắt mục/dò nhãn SAP
 # riêng (nhan/gach/bang/dong_gach_co là accessor của hợp đồng).
+
+
+#: Nguồn đo là thang đo/bộ câu hỏi/PROM ⇒ PI phải khai công cụ ĐÃ KIỂM ĐỊNH. 04/12/2026: «bậc thang» (thiết kế
+#: stepped-wedge, «lịch chuyển bậc thang») KHÔNG phải thang đo — trước đây khớp «thang» làm G10 để trống công cụ đo
+#: của thử nghiệm bậc thang ⇒ gói không khoá được.
+_THANG_DO = re.compile(r"(?<!bậc )thang|bộ câu hỏi|câu hỏi|phỏng vấn|questionnaire|scale|prom|tự điền|tự báo cáo",
+                       re.I)
+
+
+def nguon_la_thang_do(nguon: str) -> bool:
+    return bool(_THANG_DO.search(unicodedata.normalize("NFC", str(nguon or ""))))
 
 
 def ma_tran(out_dir: Path, study: str) -> List[Dict[str, str]]:
@@ -354,8 +366,7 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
             "ma trận mục tiêu–biến G3 (cột công cụ)")
         # Mọi nguồn là hồ sơ/đơn thuốc/xét nghiệm (không thang đo, bộ câu hỏi, phỏng vấn) ⇒ công cụ = phiếu trích hồ sơ
         # dựng từ bộ biến G3; đề tài có thang đo/PROM thì PI khai công cụ ĐÃ KIỂM ĐỊNH — máy không điền thay.
-        if not any(re.search(r"thang|bộ câu hỏi|câu hỏi|phỏng vấn|questionnaire|scale|prom|tự điền|tự báo cáo",
-                             c, re.I) for c in cong_cu):
+        if not any(nguon_la_thang_do(c) for c in cong_cu):
             dat("instrument", {"name": "Phiếu trích hồ sơ (CRF) dựng từ bộ biến đã duyệt ở G3 — từ điển dữ liệu G5",
                                "source": "; ".join(cong_cu),
                                "note": "Không phải thang đo/PROM nên không cần kiểm định COSMIN (ma trận G3)."},
