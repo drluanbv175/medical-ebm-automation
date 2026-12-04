@@ -83,9 +83,9 @@
   "quality_gate": {
     "schema_version": "1.1",
     "contract_version": "G1-2026.1",
-    "status": "PASS_G1_CONFIRMED",
+    "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
     "automated_checks_passed": true,
-    "human_confirmation_complete": true,
+    "human_confirmation_complete": false,
     "automatic_criteria": [
       {
         "id": "G1-AUTO-00",
@@ -239,16 +239,18 @@
       {
         "id": "G1-HUMAN-08",
         "label": "Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung",
-        "status": "PASS",
-        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-02T17:38:27+07:00; xác nhận gắn đúng nội dung hiện tại",
-        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"bf5ea4ffe3612398\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+        "status": "REVIEW",
+        "evidence": "reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-02T17:38:27+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận bf5ea4ffe3612398 ≠ hiện tại 01bae922182beffc) — chủ nhiệm đọc lại rồi xác nhận lại",
+        "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"01bae922182beffc\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
       }
     ],
-    "pending_actions": [],
+    "pending_actions": [
+      "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"01bae922182beffc\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+    ],
     "artifact_manifest": {
       "A1b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A1b_PROJECT_CHARTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "3c180e448125db233ad40440ec82081a2569a8cc8cab50d940161c57d5116790"
+        "sha256": "c1f524e6dc6f6f64fe0f7fb956cc8b3072228377b56967a5dc70254743662fe3"
       },
       "A2": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2_PROTOCOL_DESIGN_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -256,7 +258,7 @@
       },
       "A2b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A2b_EVIDENCE_LEDGER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "689728c43f05ef8f85c0d3e794f660df9ed3cce0c2d2c15f65b665b7323f6fe0"
+        "sha256": "3783e4a07ba3775e2799c603364ae09b4d80fd01b6a8c07f2cee55609851717e"
       },
       "A13": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13_IMPLEMENTATION_PLAN_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -264,10 +266,10 @@
       },
       "A13b": {
         "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G1_A13b_RISK_REGISTER_btm-dtd2-ngoai-tru-BVQY175.md",
-        "sha256": "912ffca9fcef94b6cc627e209f80b6327e20b618f6020a4e44913da32091a729"
+        "sha256": "6f46de5463638a9bee7c196a9024311da9cb125d371202f0c0b31f40724c0764"
       }
     },
-    "dau_van_tay_hien_tai": "bf5ea4ffe3612398",
+    "dau_van_tay_hien_tai": "01bae922182beffc",
     "standards_basis": [
       {
         "standard": "EQUATOR Network",
@@ -324,7 +326,7 @@
         "sha256": "912ffca9fcef94b6cc627e209f80b6327e20b618f6020a4e44913da32091a729"
       }
     },
-    "dau_van_tay_luc_cham": "bf5ea4ffe3612398"
+    "dau_van_tay_luc_cham": "01bae922182beffc"
   },
   "quality_contract_version": "G1-2026.1",
   "artifacts": {
