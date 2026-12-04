@@ -13,7 +13,8 @@ trong toàn văn của CÁC tài liệu được dẫn ở chính vế đó. So 
 `mau_so`.
 
 Nguồn toàn văn (theo thứ tự): `exports/<mã>/toan_van_oa/PMID-<pmid>_*.xml` (JATS) → `toan_van_trong_nuoc/` và
-`toan_van_tltk/` (`DOI-<doi, «/» thành «_»>.pdf`, `TLTK-<n>.pdf`) → PDF đính kèm trong thư viện EndNote khai ở
+`toan_van_tltk/` (`DOI-<doi, «/» thành «_»>.pdf`, `PMID-<pmid>*.pdf`, `TLTK-<n>.pdf`; chép từ EndNote bằng
+`tools/chep_toan_van_tltk.py`) → PDF đính kèm trong thư viện EndNote khai ở
 `~/.ebm-endnote.json` (đọc BẢN SAO `sdb.eni`, chỉ đọc; BỎ tệp `*TomTatChungCu*` — đó là bản tóm tắt do hệ thống dựng,
 không phải nguồn: ngày 20/11/2026 tệp đính kèm đầu tiên của KDIGO 2022/2024 là bản tóm tắt).
 
@@ -182,6 +183,10 @@ def tep_va_van_toan_van(out_dir: Path, khoa: Dict[str, Optional[str]],
     if khoa.get("doi"):
         ten = "DOI-" + str(khoa["doi"]).replace("/", "_") + ".pdf"
         ung_vien += [out_dir / "toan_van_trong_nuoc" / ten, out_dir / "toan_van_tltk" / ten]
+    # 03/12/2026: TLTK chỉ có PMID — cùng luật `kiem_trich_dan_toan_van._tim_toan_van_tho` (`PMID-<pmid>*.pdf`);
+    # `chep_toan_van_tltk.py` chép từ EndNote theo tên định danh (số TLTK đổi khi sinh lại đề cương, định danh không).
+    if khoa.get("pmid"):
+        ung_vien += sorted((out_dir / "toan_van_tltk").glob(f"PMID-{khoa['pmid']}*.pdf"))
     ung_vien.append(out_dir / "toan_van_tltk" / f"TLTK-{khoa['so']}.pdf")
     for p in ung_vien:
         if p.is_file():
@@ -324,6 +329,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"⚪ [{', '.join(map(str, v.tai_lieu))}] chưa đối chiếu được — máy chưa có toàn văn "
                   f"{v.thieu_toan_van} (con số chưa thấy: {v.khong_thay or 'không'}): {v.trich[:120]}…")
         if chua:
+            print(f"   Toàn văn đã có trong EndNote mà thư mục đề tài chưa có: `python3 tools/chep_toan_van_tltk.py "
+                  f"--study {a.study}` (chạy khô) rồi `--ap-dung` — kiểm định danh, loại bản tóm tắt.")
             print(f"   Hướng xử lý của hệ: `python3 tools/toan_van_trich_dan.py kiem --study {a.study}` xếp từng TLTK "
                   "thiếu toàn văn vào làn gom (còn làn chưa thử ⇒ thu-thu-tai-lieu gom tiếp; đã thử đủ làn ⇒ "
                   "`loai-bo`), rồi chạy lại công cụ này.")

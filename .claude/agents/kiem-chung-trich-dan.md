@@ -167,6 +167,13 @@ của bác sĩ: hỏi trước, đưa con số ước tính. Kết quả ở `ex
 - `tools/kiem_so_lieu_toan_van.py --study <mã>` (repo y khoa, TƯ VẤN, không mạng, không phí): mọi con số trong vế có [n]
   phải có trong TOÀN VĂN của đúng tài liệu được dẫn. «⚪ chưa đối chiếu được» = tài liệu chưa có toàn văn trên máy, KHÔNG
   phải đạt. Giới hạn: số viết bằng chữ trong nguồn, số ngắn trùng ngẫu nhiên, không kiểm quần thể/chiều liên quan.
+- `tools/chep_toan_van_tltk.py --study <mã>` (repo y khoa, 03/12/2026; chạy khô mặc định, `--ap-dung` mới chép): ô ma trận
+  DC-SO-LIEU-TOAN-VAN CỐ Ý không đọc EndNote ⇒ toàn văn có trong EndNote mà thư mục đề tài chưa có vẫn là ⚪. Công cụ chép
+  PDF đính kèm EndNote vào `exports/<mã>/toan_van_tltk/` theo tên ĐỊNH DANH (`DOI-<doi, «/»→«_»>.pdf` / `PMID-<pmid>.pdf`,
+  không theo số TLTK). Chỉ chép khi PDF ≥ 2 trang và ≥ 2000 ký tự (loại bản tóm tắt, ảnh quét) VÀ định danh khớp (DOI hoặc
+  PMID trong toàn văn, hoặc ≥ 60% cặp từ của tiêu đề TLTK). Không ghi đè; ghi biên nhận `CHEP_TU_ENDNOTE.jsonl` kèm SHA-256.
+  Dòng «khong_xac_minh_dinh_danh» = đọc trang đầu PDF đối chiếu tay (có thể EndNote gắn nhầm bài) — không chép ép. Chạy khi
+  OneDrive 🟢 (`tools/sync_safety_check.py`), vì chép hàng loạt PDF vào cây OneDrive lúc log đồng bộ đang nóng làm nặng thêm.
 - Biên nhận A12 metadata (từ 20/11/2026) mang `n_authors`, `authors_6`, `journal_abbr`, `volume`, `issue`, `pages` ⇒
   danh mục dựng từ đó (G10, bộ sinh đề cương) đúng Vancouver/NLM; K13 của `kiem_de_cuong_nop_hoi_dong.py` chặn mục lệch.
   Biên nhận cũ chưa có các khoá này ⇒ chạy lại `check_citations.py --study <mã>` rồi mới trông vào K13.
@@ -238,6 +245,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/tai_retraction_watch.py` (chủ) — tải danh mục Retraction Watch ngoại tuyến (tầng 1 chuỗi rút bài); chốt kiểm `tools/check_citation_retraction.py`; nguyên tắc: trung thực–minh bạch.
 - Công cụ `tools/tham_dinh_toan_van.py` (chủ) — đối chiếu số liệu tường thuật với toàn văn OA; chốt kiểm `tools/kiem_so_lieu_toan_van.py`; nguyên tắc: trung thực–minh bạch.
 - Công cụ `tools/toan_van_trich_dan.py` (chủ) — chốt toàn văn cho mọi trích dẫn đề tài (G10-AUTO-12); chốt kiểm `tools/g10_quality_gate.py`; nguyên tắc: bằng chứng.
+- Công cụ `tools/chep_toan_van_tltk.py` (chủ) — chép toàn văn TLTK từ EndNote vào `exports/<mã>/toan_van_tltk/` (kiểm định danh, loại bản tóm tắt); chốt kiểm `tools/kiem_so_lieu_toan_van.py`; nguyên tắc: trung thực–minh bạch · tái lập.
 - Công cụ `tools/run_g8_auto.py` (kiểm) — đầu ra của `binh-duyet`: bảng rà trước nộp A9 (bình duyệt đối kháng); chốt kiểm `tools/g8_quality_gate.py`; nguyên tắc: khách quan · kiểm chứng khách quan.
 - Công cụ `tools/run_g9_auto.py` (kiểm) — đầu ra của `nop-bai-phan-hoi`: liêm chính tác giả: ICMJE/CRediT, COI, khai AI, chia sẻ dữ liệu; chốt kiểm `tools/g9_quality_gate.py`; nguyên tắc: trung thực–minh bạch · đạo đức.
 - Công cụ `tools/g10_quality_gate.py` (dùng phụ) — bộ chấm cổng G10 đo đầu ra nhiệm vụ G10-T2 của agent này: tự chấm trước khi trả, tiêu chí đỏ thì sửa tại nguồn (chủ `dieu-phoi-g10`); nguyên tắc: đạt chuẩn định trước · kết quả kiểm chứng được.
