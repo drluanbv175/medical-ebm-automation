@@ -56,10 +56,11 @@ tả 21 mục S1–S21 in ở PMC13289893 (PLoS One). Sau đối chiếu đã s�
 khớp cả 53 mục. Bật CHẶN 22/11/2026 sau khi bộ sinh đề cương nộp và bản thảo G7 viết đủ mục cho ba kịch bản có cấu
 phần định tính (0 mục thiếu ở cả ba tầng văn bản) — nguồn ghi ở `NGUON_DOI_CHIEU_BAN_IN_LAI`.
 
-CHUẨN BÁO CÁO CỦA BIẾN THỂ THIẾT KẾ (02/12/2026): CONSORT-SW 2018 và PRIOR 2022 lưu nguyên văn (CC BY-NC, qua
-`chuan_bien_the_items.py`); STROBE-MR 2021 chỉ mã + tên phần + tiêu chí hệ viết (giấy phép không nhất quán); CENT
-2015, PRISMA-ScR 2018, PRISMA-NMA 2015 ở `CHUAN_CHUA_CO_NGUON` (⚪ — chưa có bảng gốc qua kênh được phép). Nối dây
-theo `gate_params.G1.bien_the_thiet_ke` ở `kiem_chuan_de_cuong_theo_muc.chuan_ap_dung(…, bien_the=…)`.
+CHUẨN BÁO CÁO CỦA BIẾN THỂ THIẾT KẾ (02/12/2026): CONSORT-SW 2018, PRIOR 2022 và CONSORT crossover 2019 (04/12/2026)
+lưu nguyên văn (CC BY-NC, qua `chuan_bien_the_items.py`); STROBE-MR 2021 chỉ mã + tên phần + tiêu chí hệ viết (giấy
+phép không nhất quán); CENT 2015, PRISMA-ScR 2018, PRISMA-NMA 2015 ở `CHUAN_CHUA_CO_NGUON` (⚪ — chưa có bảng gốc
+qua kênh được phép). Nối dây theo `gate_params.G1.bien_the_thiet_ke` ở
+`kiem_chuan_de_cuong_theo_muc.chuan_ap_dung(…, bien_the=…)`.
 
 GIỚI HẠN (như K17): yếu tố có mặt ≠ nội dung đúng. Bộ kiểm bắt THIẾU một cách tin cậy; ĐẠT chỉ là «có dấu hiệu đủ yếu
 tố», người phân xử đọc bằng chứng từng dòng.
@@ -1618,6 +1619,9 @@ NGUON_CHUAN_THEM["SANRA 2019"] = (
 #     dòng Bảng 3 qua `sinh_chuan_bien_the_items.py` → `chuan_bien_the_items.CONSORT_SW_2018_ITEMS`.
 #   · PRIOR 2022 — Gates M et al. BMJ 2022;378:e070849 (PMID 35944924; PMC9361065; «Re-use permitted under CC BY-NC»):
 #     NGUYÊN VĂN 46 dòng Bảng 2 → `chuan_bien_the_items.PRIOR_2022_ITEMS`.
+#   · CONSORT crossover 2019 (thêm 04/12/2026) — Dwan K et al. BMJ 2019;366:l4378 (PMID 31366597; PMC6667942; CC BY-NC
+#     4.0): NGUYÊN VĂN 37 dòng Bảng 1 → `chuan_bien_the_items.CONSORT_CROSSOVER_2019_ITEMS`; Retraction Watch + PubMed
+#     04/12/2026 «OK».
 #   · STROBE-MR 2021 — Skrivankova VW et al. JAMA 2021;326(16):1614-21 (PMID 34698778, © JAMA) và bản E&E BMJ
 #     2021;375:n2233 (PMID 34702754; PMC8546498): siêu dữ liệu PMC ghi «CC BY 4.0» nhưng câu bản quyền ghi «No
 #     commercial re-use» ⇒ giấy phép KHÔNG nhất quán ⇒ không lưu nguyên văn; đối chiếu từng mục với Bảng 3 của bản E&E,
@@ -1644,6 +1648,7 @@ CHUAN_CHUA_CO_NGUON: Dict[str, str] = {
 NGUON_CHUAN_THEM.update({
     "CONSORT-SW 2018": "Hemming K et al. BMJ 2018;363:k1614 (PMID 30413417)",
     "PRIOR 2022": "Gates M et al. BMJ 2022;378:e070849 (PMID 35944924)",
+    "CONSORT crossover 2019": "Dwan K et al. BMJ 2019;366:l4378 (PMID 31366597)",
     "STROBE-MR 2021": "Skrivankova VW et al. JAMA 2021;326(16):1614-21 (PMID 34698778); E&E BMJ 2021 (PMID 34702754)",
 })
 NGUON_DOI_CHIEU_BAN_IN_LAI["STROBE-MR 2021"] = (
@@ -1790,6 +1795,118 @@ _CONSORT_SW: Dict[str, tuple] = {
            (_y("hội đồng đạo đức", HOI_DONG + r"|Hội đồng Y đức|phê duyệt đạo đức"),
             _y("lý do miễn/điều chỉnh đồng ý", r"(miễn|điều chỉnh)[^.]{0,120}đồng (ý|thuận)[^.]{0,240}(vì|do|lý do|"
                                                r"nhằm|bởi)", khi=MIEN_DONG_THUAN))),
+}
+
+# ─────────────── CONSORT crossover 2019 (thử nghiệm ngẫu nhiên bắt chéo — biến thể crossover) ───────────────
+#: 04/12/2026 — mục ĐÃ SỬA cho thiết kế bắt chéo (dấu † ở Bảng 1 của Dwan 2019: 1a, 1b, 3a, 5, 7a, 10, 12a, 13a, 13b,
+#: 15, 16, 17a, 19, 20). Mục chuẩn của thử nghiệm (đăng ký, làm mù, giám sát…) do SPIRIT 2025 đo. Mục kết quả là
+#: `ke_hoach`: đề cương lên kế hoạch báo cáo riêng cho từng trình tự và từng giai đoạn, ước lượng từ so sánh trong
+#: người.
+BAT_CHEO = r"bắt chéo|cross[\s-]?over"
+TRINH_TU_BC = r"trình tự|thứ tự (can thiệp|điều trị|dùng thuốc)"
+GIAI_DOAN_BC = r"giai đoạn|kỳ điều trị"
+TRONG_NGUOI = (r"so sánh trong (cùng )?(một )?(người|cá nhân|đối tượng|bệnh nhân)|trong (cùng )?(một )?(người|cá nhân|"
+               r"đối tượng|bệnh nhân)|nội cá thể|within[\s-]?(participant|subject)")
+#: «theo từng trình tự và từng giai đoạn» (hai thứ tự)
+TRINH_TU_VA_GIAI_DOAN = (r"(" + TRINH_TU_BC + r")[^.]{0,80}(" + GIAI_DOAN_BC + r")|(" + GIAI_DOAN_BC + r")[^.]{0,80}("
+                         + TRINH_TU_BC + ")")
+
+
+def _cung_cau(neo: str, mau: str, xa: int = 200) -> str:
+    """`neo` và `mau` trong CÙNG một câu (hai thứ tự) — mục 13a/13b/15 đều đòi «theo trình tự và giai đoạn» nhưng mỗi
+    mục phải tự nói điều đó cho nội dung của mình, không mượn câu của mục khác."""
+    return r"(" + neo + r")[^.]{0," + str(xa) + r"}(" + mau + r")|(" + mau + r")[^.]{0," + str(xa) + r"}(" + neo + ")"
+
+
+_CONSORT_CROSSOVER: Dict[str, tuple] = {
+    "1a": (("dau",), "bat_buoc", "Tiêu đề nêu rõ thử nghiệm ngẫu nhiên bắt chéo.",
+           (_y("thiết kế bắt chéo trong tiêu đề", BAT_CHEO, de_muc=True),)),
+    "1b": ((), "bao_cao", "Tóm tắt nêu thiết kế bắt chéo và đủ thông tin theo bảng kiểm tóm tắt riêng (Bảng 2).", ()),
+    "3a": (("thiet_ke",), "bat_buoc",
+           "Nêu lý do chọn thiết kế bắt chéo và mô tả đặc điểm thiết kế: tỷ lệ phân bổ, số và độ dài giai đoạn, độ dài "
+           "thời gian rửa thải, cách xem xét hiệu ứng mang sang.",
+           (_y("lý do chọn thiết kế bắt chéo", r"(" + BAT_CHEO + r")[^.]{0,240}(vì|do|nhằm|để|cho phép|phù hợp)|"
+                                               r"(bệnh (mạn|ổn định)|ổn định|hồi phục|hết tác dụng)[^.]{0,240}("
+                                               + BAT_CHEO + ")"),
+            _y("tỷ lệ phân bổ vào trình tự", r"\d+\s*:\s*\d+|tỷ lệ (phân bổ )?(ngang nhau|bằng nhau|cân bằng)"),
+            _y("số giai đoạn", r"(\d+|hai|ba|bốn)\s*(" + GIAI_DOAN_BC + ")"),
+            _y("độ dài mỗi giai đoạn", r"(mỗi|từng) (" + GIAI_DOAN_BC + r")[^.]{0,80}\d+\s*(ngày|tuần|tháng)|"
+                                       r"\d+\s*(ngày|tuần|tháng)\s*(mỗi|cho mỗi|một) (" + GIAI_DOAN_BC + r")|("
+                                       + GIAI_DOAN_BC + r") (kéo dài|dài)\s*\d+\s*(ngày|tuần|tháng)"),
+            # thứ tự ngược chỉ nhận «2 tuần (để) rửa thải» liền nhau — «kéo dài 8 tuần; giữa hai giai đoạn có thời gian
+            # rửa thải» là độ dài GIAI ĐOẠN, không phải độ dài rửa thải (đột biến bỏ «2 tuần» từng vẫn đạt)
+            _y("thời gian rửa thải", r"(rửa thải|washout)[^.]{0,120}\d+\s*(ngày|tuần|tháng)|\d+\s*(ngày|tuần|tháng)"
+                                     r"\s*(để |cho )?(rửa thải|washout)"),
+            _y("xem xét hiệu ứng mang sang", r"mang sang|carry[\s-]?over"))),
+    "5": (("can_thiep", "thiet_ke"), "bat_buoc",
+          "Mô tả các can thiệp đủ để lặp lại, gồm cách và thời điểm dùng; mỗi người tham gia nhận lần lượt các can "
+          "thiệp theo trình tự được phân bổ (không có «nhóm» nhận riêng một can thiệp).",
+          (_y("mỗi người nhận lần lượt các can thiệp",
+              r"(mỗi|từng|mọi) (người tham gia|người bệnh|bệnh nhân|đối tượng)[^.]{0,200}(cả hai|lần lượt|hai) (can "
+              r"thiệp|phác đồ|chế độ|cách dùng)|(cả hai|lần lượt hai|lần lượt các) (can thiệp|phác đồ|chế độ|cách "
+              r"dùng)[^.]{0,200}(mỗi|từng|mọi) (người|bệnh nhân|đối tượng)"),
+           _y("cách và thời điểm dùng", r"(liều|thuốc)[^.]{0,160}(buổi (sáng|tối|trưa)|lúc \d|giờ|trước khi ngủ|sau "
+                                        r"(khi )?(ăn|thức dậy)|mỗi ngày|hằng ngày)"))),
+    "7a": (("co_mau",), "bat_buoc",
+           "Nêu cách xác định cỡ mẫu có tính đến biến thiên trong người (so sánh trong người của thiết kế bắt chéo).",
+           (_y("phương pháp tính cho bắt chéo", r"Julious|Senn|Jones và Kenward|" + _cung_cau(BAT_CHEO, r"công thức|"
+                                                r"phương pháp tính|cỡ mẫu", 160)),
+            _y("biến thiên trong người", _cung_cau(r"độ lệch chuẩn|phương sai|biến thiên|\bSD\b|σ", TRONG_NGUOI, 60)))),
+    "10": (("ngau_nhien",), "bat_buoc",
+           "Nêu ai sinh trình tự phân bổ ngẫu nhiên, ai tuyển người tham gia và ai gán người tham gia vào trình tự can "
+           "thiệp.",
+           (_y("người sinh trình tự ngẫu nhiên", r"(sinh|tạo|giữ) (lịch|trình tự|danh sách|bảng)"),
+            _y("người tuyển người tham gia", r"(tuyển|mời|ghi danh|đưa vào|sàng lọc)[^.]{0,40}(người tham gia|người "
+                                             r"bệnh|bệnh nhân|đối tượng)"),
+            _y("người gán vào trình tự can thiệp", r"(gán|phân bổ|thông báo|mở phong bì)[^.]{0,120}(" + TRINH_TU_BC
+               + r")|(" + TRINH_TU_BC + r")[^.]{0,80}(được gán|được phân bổ|được thông báo)"))),
+    "12a": (("phan_tich",), "bat_buoc",
+            "Nêu phương pháp thống kê so sánh can thiệp cho kết cục chính và phụ phù hợp thiết kế bắt chéo — dựa trên "
+            "so sánh trong người, có tính hiệu ứng giai đoạn.",
+            (_y("so sánh trong người", TRONG_NGUOI + r"|(hiệu ứng ngẫu nhiên|sai số chuẩn( vững)? theo cụm|cụm)[^.]"
+                                       r"{0,60}(người tham gia|người bệnh|bệnh nhân|cá nhân|đối tượng)|t ghép cặp"),
+             _y("hiệu ứng giai đoạn", r"(hiệu ứng|ảnh hưởng)[^.]{0,30}(của )?(" + GIAI_DOAN_BC + r")|(điều chỉnh|hiệu "
+                                      r"chỉnh)[^.]{0,60}(" + GIAI_DOAN_BC + r")|(" + GIAI_DOAN_BC + r")[^.]{0,40}("
+                                      r"hiệp biến|biến điều chỉnh)"))),
+    "13a": (("du_kien_kq", "phan_tich", "quy_trinh"), "ke_hoach",
+            "Lên kế hoạch báo cáo, riêng cho từng trình tự và từng giai đoạn, số người được phân bổ ngẫu nhiên, nhận "
+            "can thiệp dự định và được phân tích kết cục chính.",
+            (_y("số người phân bổ/nhận/phân tích", r"số (người( tham gia)?|bệnh nhân|đối tượng)[^.]{0,200}(phân bổ|"
+                                                   r"nhận|phân tích)"),
+             _y("theo trình tự và giai đoạn", _cung_cau(r"phân bổ|nhận can thiệp|phân tích", TRINH_TU_VA_GIAI_DOAN)))),
+    "13b": (("du_kien_kq", "phan_tich", "quy_trinh"), "ke_hoach",
+            "Lên kế hoạch báo cáo số người bị loại ở mỗi bước kèm lý do, riêng cho từng trình tự và từng giai đoạn.",
+            (_y("mất/loại theo trình tự và giai đoạn", _cung_cau(r"loại|mất|rút|bỏ cuộc", TRINH_TU_VA_GIAI_DOAN)),
+             _y("lý do mất/loại", r"(loại|mất|rút|bỏ cuộc)[^.]{0,200}(lý do|nguyên nhân)|(lý do|nguyên nhân)[^.]{0,120}"
+                                  r"(loại|mất|rút|bỏ cuộc)"))),
+    "15": (("du_kien_kq", "phan_tich"), "ke_hoach",
+           "Lên kế hoạch bảng đặc điểm nền nhân khẩu và lâm sàng theo trình tự và giai đoạn.",
+           (_y("đặc điểm nền theo trình tự và giai đoạn",
+               _cung_cau(r"đặc điểm (nền|ban đầu)|nền", TRINH_TU_VA_GIAI_DOAN)),)),
+    "16": (("du_kien_kq", "phan_tich"), "ke_hoach",
+           "Lên kế hoạch báo cáo số người (mẫu số) trong từng phân tích và phân tích có theo trình tự đã phân bổ ban "
+           "đầu không.",
+           (_y("số người trong từng phân tích", r"số (người( tham gia)?|bệnh nhân|đối tượng|quan sát)[^.]{0,200}(mỗi|"
+                                                r"từng) phân tích|mẫu số"),
+            _y("theo trình tự đã phân bổ", r"(theo|đúng) (trình tự|nhóm|lịch) (đã )?(được )?phân bổ|phân bổ ban đầu|"
+                                           r"ý định điều trị|\bITT\b"))),
+    "17a": (("du_kien_kq", "phan_tich"), "ke_hoach",
+            "Lên kế hoạch báo cáo hiệu ứng ước tính kèm độ chính xác dựa trên so sánh trong người, và (khuyến nghị) "
+            "kết quả của từng can thiệp ở từng giai đoạn.",
+            (_y("ước lượng từ so sánh trong người kèm độ chính xác",
+                _cung_cau(r"khoảng tin cậy|\bKTC\b|\bCI\b|độ chính xác", TRONG_NGUOI)),
+             _y("kết quả từng can thiệp ở từng giai đoạn", r"(từng|mỗi) can thiệp[^.]{0,80}(từng|mỗi|cả hai) ("
+                                                           + GIAI_DOAN_BC + r")|(từng|mỗi) (" + GIAI_DOAN_BC
+                                                           + r")[^.]{0,80}(từng|mỗi|hai) can thiệp|(can thiệp|trình "
+                                                             r"tự)\s*[×x]\s*(" + GIAI_DOAN_BC + ")"))),
+    "19": (("giam_sat", "du_kien_kq", "quy_trinh"), "ke_hoach",
+           "Lên kế hoạch mô tả tác hại theo cách tính đến thiết kế: quy biến cố về can thiệp và giai đoạn xảy ra, kể "
+           "cả thời gian rửa thải.",
+           (_y("biến cố quy theo giai đoạn/can thiệp", _cung_cau(r"biến cố|tác dụng (không mong muốn|phụ)|tác hại",
+                                                                 GIAI_DOAN_BC + r"|rửa thải|can thiệp đang (dùng|"
+                                                                 r"nhận)")),)),
+    "20": (("han_che", "ban_luan"), "ke_hoach", "Bàn hạn chế của thử nghiệm, gồm khả năng còn hiệu ứng mang sang.",
+           (_y("hiệu ứng mang sang trong phần hạn chế", r"mang sang|carry[\s-]?over"),)),
 }
 
 # ─────────────── PRIOR 2022 (tổng quan của các tổng quan hệ thống — biến thể umbrella_review) ───────────────
@@ -2104,6 +2221,7 @@ BANG: Dict[str, tuple] = {
     # 02/12/2026 — chuẩn báo cáo của biến thể thiết kế (`bien_the_thiet_ke.BIEN_THE`)
     "CONSORT-SW 2018": (_CONSORT_SW, lambda: _nguon_4(CBT.CONSORT_SW_2018_ITEMS)),
     "PRIOR 2022": (_PRIOR, lambda: _nguon_4(CBT.PRIOR_2022_ITEMS)),
+    "CONSORT crossover 2019": (_CONSORT_CROSSOVER, lambda: _nguon_4(CBT.CONSORT_CROSSOVER_2019_ITEMS)),
     "STROBE-MR 2021": (_STROBE_MR, lambda: _chi_chu_de(_STROBE_MR_CHU_DE)),
 }
 

@@ -52,6 +52,9 @@ THAM_SO_HOP_LE = {
     "single_arm": {"tham_so": {"p0": 0.10, "p1": 0.30}, "ket_qua": "Simon tối ưu 1/10 → 5/29"},
     "mendelian_randomization": {"tham_so": {"r2_xz": 0.02, "beta_yx": 0.1},
                                 "ket_qua": "38852 người; lực 80,0% (Brion 2013)"},
+    # 04/12/2026 — bắt chéo 2×2 (Julious 2004): σw = 8, Δ = 4 ⇒ 66 người, lực 80,8 %
+    "crossover": {"tham_so": {"sd_trong": 8, "hieu_ung": 4},
+                  "ket_qua": "66 người (33 mỗi trình tự AB/BA); lực 80,8% (Julious 2004)"},
 }
 
 
@@ -65,7 +68,7 @@ def _meta(khoi=None, design=None):
 
 # ─────────────────────────────────────────────────────────────────────────────────────── sổ biến thể
 def test_so_bien_the_hop_le():
-    assert len(BT.BIEN_THE) == 11
+    assert len(BT.BIEN_THE) == 12
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

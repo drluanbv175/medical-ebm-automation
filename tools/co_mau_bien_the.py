@@ -29,6 +29,12 @@ tính lại:
     với thống kê kiểm định là χ² KHÔNG trung tâm 1 bậc tự do tham số NCP, ngưỡng là phân vị 1 − α của χ²₁ trung tâm ⇒
     lực = P(χ'²₁(NCP) > χ²₁,₁₋α) = Φ(√NCP − z₁₋α/₂) + Φ(−√NCP − z₁₋α/₂) (hai phía). Kết cục NHỊ PHÂN nằm ngoài phạm vi
     bài (phần Kết luận của bài) ⇒ khai `ket_cuc: "nhi_phan"` thì bộ tính trả ⚪, không chặn, không xanh.
+  • crossover (04/12/2026) — Julious SA. Stat Med 2004;23:1921–86 (PMID 15195324): thử nghiệm bắt chéo 2×2 (AB/BA)
+    cân bằng, kết cục liên tục, so sánh TRONG người. Ước lượng hiệu can thiệp = nửa hiệu trung bình (giai đoạn 1 −
+    giai đoạn 2) giữa hai trình tự ⇒ Var(d̂) = 2σw²/n với σw là độ lệch chuẩn TRONG người (sai số của mô hình bắt chéo),
+    n tổng số người (n/2 mỗi trình tự). Lực CHÍNH XÁC theo t không trung tâm, bậc tự do n − 2, NCP = Δ/√(2σw²/n), hai
+    phía; n chẵn nhỏ nhất đạt lực. Giả định không có hiệu ứng mang sang (rửa thải đủ). Kiểm bằng mô phỏng (σw = 10,
+    Δ = 5 ⇒ 66 người; công thức xấp xỉ chuẩn của cùng bài cho ≈ 63 + hiệu chỉnh t). Cần scipy (nạp trễ); thiếu ⇒ ⚪.
 
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, interrupted_time_series, before_after, case_series,
 và MR kết cục nhị phân — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
@@ -39,6 +45,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py stepped-wedge --buoc 4 --n 20 --icc 0.05 --sd 10 --hieu-ung 4
     python3 tools/co_mau_bien_the.py simon --p0 0.10 --p1 0.30
     python3 tools/co_mau_bien_the.py mr --r2 0.02 --beta 0.1
+    python3 tools/co_mau_bien_the.py bat-cheo --sd-trong 10 --hieu-ung 5
 """
 
 from __future__ import annotations
@@ -55,17 +62,19 @@ if hasattr(sys.stdout, "reconfigure"):
 _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
-BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization")
+BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover")
 BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "interrupted_time_series", "before_after", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
 NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single_arm": "Simon 1989, PMID 2702835",
-                 "mendelian_randomization": "Brion 2013, PMID 24159078"}
+                 "mendelian_randomization": "Brion 2013, PMID 24159078", "crossover": "Julious 2004, PMID 15195324"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
 #: ⇒ U = ΣX_ij = I·T/2 — đúng MỘT NỬA số ô cụm–giai đoạn ở mỗi điều kiện, nên N mỗi điều kiện = N/2 (không ước lượng).
-SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1}
+#: Bắt chéo: mỗi người nhận CẢ HAI can thiệp — «nhóm» là hai TRÌNH TỰ (AB/BA), n/2 người mỗi trình tự.
+SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2}
 N_SIMON_TOI_DA = 400
 N_MR_TOI_DA = 100_000_000
+N_BAT_CHEO_TOI_DA = 100_000
 
 
 def _vn(x: float, le: int) -> str:
@@ -277,6 +286,38 @@ def co_mau_mr(r2_xz: float, beta_yx: float, alpha: float = 0.05, luc: float = 0.
             "n_don_dieu": max(2, math.ceil(c / abs(beta_yx)))}
 
 
+# ───────────────────────────────────────────────────────────────────────────── bắt chéo 2×2 (Julious 2004)
+def luc_bat_cheo(n: int, sd_trong: float, hieu_ung: float, alpha: float = 0.05) -> float:
+    """Lực hai phía của thử nghiệm bắt chéo 2×2 cân bằng với `n` người (n/2 mỗi trình tự): t không trung tâm, bậc tự do
+    n − 2, NCP = |Δ| / √(2σw²/n). ImportError khi thiếu scipy (người gọi đổi thành ⚪)."""
+    from scipy import stats  # noqa: PLC0415 — nạp trễ: bộ tính khác không cần scipy
+
+    if int(n) != n or n < 4 or n % 2:
+        raise ValueError("n phải là số nguyên chẵn ≥ 4 (hai trình tự cân bằng)")
+    if sd_trong <= 0 or hieu_ung == 0 or not 0 < alpha < 1:
+        raise ValueError("sd_trong phải > 0, hieu_ung ≠ 0 và 0 < alpha < 1")
+    df = int(n) - 2
+    ncp = abs(hieu_ung) / math.sqrt(2 * sd_trong ** 2 / n)
+    tc = float(stats.t.ppf(1 - alpha / 2, df))
+    return float(stats.nct.sf(tc, df, ncp) + stats.nct.cdf(-tc, df, ncp))
+
+
+def co_mau_bat_cheo(sd_trong: float, hieu_ung: float, alpha: float = 0.05, luc: float = 0.80) -> Dict[str, Any]:
+    """n chẵn NHỎ NHẤT đạt lực: bắt đầu dưới điểm xấp xỉ chuẩn 2·(z₁₋α/₂ + z₁₋β)²·σw²/Δ² rồi tăng từng 2 (lực đơn điệu
+    tăng theo n)."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    if sd_trong <= 0 or hieu_ung == 0:  # chặn TRƯỚC phép chia (ZeroDivisionError lọt qua `except ValueError` của tinh)
+        raise ValueError("sd_trong phải > 0 và hieu_ung ≠ 0")
+    xap_xi = 2 * (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 * sd_trong ** 2 / hieu_ung ** 2
+    n = max(4, 2 * (int(xap_xi) // 2) - 4)
+    while luc_bat_cheo(n, sd_trong, hieu_ung, alpha) < luc:
+        n += 2
+        if n > N_BAT_CHEO_TOI_DA:
+            raise ValueError(f"cỡ mẫu vượt {N_BAT_CHEO_TOI_DA} — kiểm lại hiệu ứng/độ lệch chuẩn trong người")
+    return {"n": n, "moi_trinh_tu": n // 2, "luc": luc_bat_cheo(n, sd_trong, hieu_ung, alpha)}
+
+
 # ───────────────────────────────────────────────────────────────────────────── kiểm khối co_mau.tham_so
 _THAM_SO = {
     "stepped_wedge": (("so_buoc", "số bước chuyển"), ("n_moi_cum_ky", "số người mỗi cụm mỗi giai đoạn"),
@@ -285,6 +326,9 @@ _THAM_SO = {
     "single_arm": (("p0", "tỷ lệ đáp ứng không chấp nhận"), ("p1", "tỷ lệ đáp ứng mong muốn")),
     "mendelian_randomization": (("r2_xz", "ρ² — tỷ lệ phương sai phơi nhiễm do công cụ di truyền giải thích"),
                                 ("beta_yx", "hiệu ứng nhân quả X→Y cần phát hiện (đơn vị theo σx, σy đã khai)")),
+    "crossover": (("sd_trong", "độ lệch chuẩn TRONG người (sai số của mô hình bắt chéo — không phải độ lệch chuẩn giữa "
+                               "người)"),
+                  ("hieu_ung", "hiệu hai can thiệp cần phát hiện (cùng đơn vị với sd_trong)")),
 }
 
 
@@ -374,14 +418,34 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
             mo_ta = (f"{_nghin(kq['n'])} người; lực {_pt(kq['luc'])}, NCP {_vn(kq['ncp'], 2)} (Brion 2013 — 2SLS "
                      f"một công cụ, kết cục liên tục, α hai phía {_vs(alpha)})")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
+        if ma == "crossover":
+            luc = _so(tham_so.get("luc")) or 0.80
+            try:
+                kq = co_mau_bat_cheo(so["sd_trong"], so["hieu_ung"], alpha, luc)
+                n_khai = _so(tham_so.get("n"))
+                if n_khai is not None:
+                    n_khai_nguyen = int(n_khai)
+                    luc_khai = luc_bat_cheo(n_khai_nguyen if n_khai_nguyen == n_khai else n_khai, so["sd_trong"],
+                                            so["hieu_ung"], alpha)
+                    if luc_khai < luc:
+                        loi.append(f"n={n_khai_nguyen} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Julious 2004) — "
+                                   f"cần ≥ {kq['n']} người")
+                    kq = {"n": n_khai_nguyen, "moi_trinh_tu": n_khai_nguyen // 2, "luc": luc_khai}
+            except ImportError:
+                return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
+                        "mo_ta": "⚪ bộ tính bắt chéo cần scipy (t không trung tâm) — môi trường này thiếu; con số ở "
+                                 "co_mau do thống kê viên tính và khai nguồn"}
+            mo_ta = (f"{kq['n']} người ({kq['moi_trinh_tu']} mỗi trình tự AB/BA); lực {_pt(kq['luc'])} (Julious 2004 — "
+                     f"so sánh trong người, t không trung tâm bậc tự do n − 2, α hai phía {_vs(alpha)})")
+            return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
     except ValueError as exc:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
     return {"loi": [], "ket_qua": None, "mo_ta": "", "can_co": []}
 
 
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
-_KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n"}
-_KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx"}
+_KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n"}
+_KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -390,9 +454,10 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 
     Trả {ma, n, so_nhom, so_cum, mo_ta, nguon, loi, chua_do}. `n` = số người PHÂN TÍCH ĐƯỢC (stepped-wedge: số cụm
     nhỏ nhất × giai đoạn × `n_moi_cum_ky` — `n_moi_cum_ky` là số người phân tích được mỗi cụm mỗi giai đoạn; Simon:
-    n tối đa của thiết kế; MR: n nhỏ nhất đạt lực). Số đã khai (`so_cum`, `n`) bị bỏ — đây là mức TỐI THIỂU, việc số
-    khai có đủ hay không thuộc G1-AUTO-02f. `luc`/`alpha` (vắng ⇒ theo tham_so) do G3 truyền — G3 là chủ của α/lực.
-    `he_so` nhân hiệu ứng (stepped-wedge: hieu_ung; MR: beta_yx; Simon: p1 − p0) cho bảng độ nhạy. `n` = None khi
+    n tối đa của thiết kế; MR, bắt chéo: n nhỏ nhất đạt lực — bắt chéo đếm NGƯỜI, mỗi người hai giai đoạn). Số đã
+    khai (`so_cum`, `n`) bị bỏ — đây là mức TỐI THIỂU, việc số khai có đủ hay không thuộc G1-AUTO-02f. `luc`/`alpha`
+    (vắng ⇒ theo tham_so) do G3 truyền — G3 là chủ của α/lực. `he_so` nhân hiệu ứng (stepped-wedge, bắt chéo:
+    hieu_ung; MR: beta_yx; Simon: p1 − p0) cho bảng độ nhạy. `n` = None khi
     tham số lỗi (`loi`) hoặc nằm ngoài phạm vi bộ tính (`chua_do`)."""
     ra: Dict[str, Any] = {"ma": ma, "n": None, "so_nhom": SO_NHOM.get(ma, 1), "so_cum": None, "mo_ta": "",
                           "nguon": NGUON_BO_TINH.get(ma, ""), "loi": [], "chua_do": False}
@@ -424,7 +489,8 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR).")
+    ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR, "
+                                             "bắt chéo).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -447,12 +513,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     mr.add_argument("--beta-ols", type=float, default=None)
     mr.add_argument("--alpha", type=float, default=0.05)
     mr.add_argument("--luc", type=float, default=0.80)
+    bc = sub.add_parser("bat-cheo", help="Julious 2004 — bắt chéo 2×2 AB/BA, kết cục liên tục")
+    bc.add_argument("--sd-trong", type=float, required=True, help="độ lệch chuẩn trong người σw")
+    bc.add_argument("--hieu-ung", type=float, required=True)
+    bc.add_argument("--alpha", type=float, default=0.05)
+    bc.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
         if a.lenh == "stepped-wedge":
             kq = so_cum_stepped_wedge(a.buoc, a.n, a.icc, a.sd, a.hieu_ung, a.alpha, a.luc)
             print(f"Stepped-wedge: {kq['so_cum']} cụm × {a.buoc} bước ({kq['so_giai_doan']} giai đoạn), "
                   f"{kq['tong_nguoi']} người; lực {_pt(kq['luc'])} — Hussey & Hughes 2007 (PMID 16829207)")
+        elif a.lenh == "bat-cheo":
+            kq = co_mau_bat_cheo(a.sd_trong, a.hieu_ung, a.alpha, a.luc)
+            print(f"Bắt chéo 2×2: {kq['n']} người ({kq['moi_trinh_tu']} mỗi trình tự); lực {_pt(kq['luc'])} — Julious "
+                  "2004 (PMID 15195324)")
         elif a.lenh == "mr":
             kq = co_mau_mr(a.r2, a.beta, a.alpha, a.luc, a.var_x, a.var_y, a.beta_ols)
             print(f"Ngẫu nhiên Mendel: {kq['n']} người; lực {_pt(kq['luc'])}, NCP {_vn(kq['ncp'], 2)} — Brion 2013 "

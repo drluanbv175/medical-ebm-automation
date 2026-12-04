@@ -19,6 +19,11 @@ Chuẩn đã chép (đối chiếu giấy phép 02/12/2026, công cụ PubMed `g
     already granted under a licence)…» — nhất quán với phi thương mại. Table 3 (40 dòng mục 1a–26).
   - PRIOR 2022 — Gates M et al. BMJ 2022;378:e070849 (PMID 35944924; PMC9361065; DOI 10.1136/bmj-2022-070849),
     «Re-use permitted under CC BY-NC. No commercial re-use.» (nguồn pubmed) — nhất quán. Table 2 (46 dòng mục 1–27).
+  - CONSORT bắt chéo 2019 — Dwan K et al. BMJ 2019;366:l4378 (PMID 31366597; PMC6667942; DOI 10.1136/bmj.l4378), CC
+    BY-NC 4.0 (nguồn pmc; đối chiếu 04/12/2026 cùng công cụ); dòng bản quyền như CONSORT-SW — nhất quán. Table 1 (37
+    dòng). Bảng này ghi phần kèm dấu hai chấm («Introduction:»), chủ đề kèm dấu chú thích †/‡ (mục CONSORT đã sửa/giữ
+    nguyên) và KHÔNG có hàng phần «Title and abstract» ⇒ bộ đọc bỏ «:», bỏ †‡ khỏi tên chủ đề, và lấy chủ đề «Title»/
+    «Abstract» làm tên phần.
 KHÔNG chép (chỉ mã mục, chủ đề ngắn tiếng Anh, tiêu chí do hệ viết — ở `tieu_chi_chuan_de_cuong.py`):
   - STROBE-MR 2021: bài statement JAMA (PMID 34698778) không có bản PMC mở; bản E&E BMJ 2021;375:n2233 (PMID
     34702754; PMC8546498) có khối CC BY 4.0 nhưng dòng bản quyền ghi «No commercial re-use» — MÂU THUẪN ⇒ theo tiền lệ
@@ -65,7 +70,14 @@ NGUON: Dict[str, Tuple[str, str, str, str, int, str, str]] = {
                    40, "CONSORT_SW_2018_ITEMS", "CONSORT-SW 2018 Table 3"),
     "PRIOR": ("PMC9361065", "35944924", "10.1136/bmj-2022-070849",
               "Table 2 PRIOR checklist", 46, "PRIOR_2022_ITEMS", "PRIOR 2022 Table 2"),
+    "CONSORT_CROSSOVER": ("PMC6667942", "31366597", "10.1136/bmj.l4378",
+                          "Table 1 CONSORT checklist of information to include when reporting randomised "
+                          "crossover trials",
+                          37, "CONSORT_CROSSOVER_2019_ITEMS", "CONSORT crossover 2019 Table 1"),
 }
+
+#: dấu chú thích sau tên chủ đề (Dwan 2019: † mục CONSORT đã sửa, ‡ giữ nguyên) — không thuộc tên chủ đề
+_DAU_CHU_THICH_CHU_DE = re.compile(r"[\u2020\u2021]+$")
 
 
 def _sach(s: str) -> str:
@@ -118,14 +130,17 @@ def muc_bang_4_cot(hang: List[List[str]]) -> List[Tuple[str, str, str, str]]:
     for o in hang:
         o = (o + ["", "", "", ""])[:4]
         if not o[1] and not o[2]:
-            if o[0] in PHAN_LON:
-                phan, chu_de = o[0], ""
+            ten = o[0].rstrip(":").strip()  # Dwan 2019 ghi «Introduction:», «Methods:»…
+            if ten in PHAN_LON:
+                phan, chu_de = ten, ""
             continue
         if not o[1] or not o[2]:
             raise ValueError(f"hàng thiếu mã hoặc nội dung: {o!r}")
         if o[0]:
-            chu_de = o[0]
-        ra.append((o[1], phan, chu_de or phan, o[2]))
+            chu_de = _DAU_CHU_THICH_CHU_DE.sub("", o[0]).strip()
+        # bảng không có hàng phần «Title and abstract» (Dwan 2019: «Title†» 1a, «Abstract†» 1b) ⇒ chủ đề là tên phần
+        phan_muc = phan or (chu_de if chu_de in PHAN_LON else "")
+        ra.append((o[1], phan_muc, chu_de or phan_muc, o[2]))
     return ra
 
 

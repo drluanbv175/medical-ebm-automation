@@ -35,6 +35,7 @@ MAU = BASE / "tests" / "fixtures" / "k17_bien_the"
 SW = (MAU / "de_cuong_bac_thang.md").read_text(encoding="utf-8")
 TQO = (MAU / "de_cuong_tong_quan_o.md").read_text(encoding="utf-8")
 MR = (MAU / "de_cuong_ngau_nhien_mendel.md").read_text(encoding="utf-8")
+BC = (MAU / "de_cuong_bat_cheo.md").read_text(encoding="utf-8")
 
 
 def _muc(md: str, tk: str, bt: str, chuan: str) -> dict:
@@ -87,6 +88,61 @@ def test_consort_sw_13b_nhan_ca_hai_thu_tu_hai_muc():
     md = _sua(SW, "Báo cáo số phòng khám rút khỏi nghiên cứu và số cá nhân mất theo dõi, kèm lý do.",
               "Báo cáo số phòng khám rút khỏi nghiên cứu, kèm lý do.")
     assert _muc(md, "rct", "stepped_wedge", "CONSORT-SW 2018")["13b"].trang_thai == "thieu"
+
+
+# ── CONSORT crossover 2019 (04/12/2026 — biến thể crossover, việc (b) của đề xuất nâng cấp)
+def test_consort_bat_cheo_dat_tren_de_cuong_mau():
+    kq = _muc(BC, "rct", "crossover", "CONSORT crossover 2019")
+    assert list(kq) == ["1a", "1b", "3a", "5", "7a", "10", "12a", "13a", "13b", "15", "16", "17a", "19", "20"]
+    assert not _chua_dat(kq), _chua_dat(kq)
+    assert all(r.nguyen_van for r in kq.values())  # CC BY-NC: mỗi mục mang nguyên văn Bảng 1 của Dwan 2019
+    assert not [x for x in K.loi_k17(BC, "rct", "crossover") if x.startswith("K17 CONSORT crossover")]
+
+
+@pytest.mark.parametrize("ma, cu, moi", [
+    ("1a", "NGẪU NHIÊN BẮT CHÉO:", "NGẪU NHIÊN:"),
+    ("3a", " Thiết kế bắt chéo được chọn vì tăng huyết áp là bệnh mạn ổn định và tác dụng của việc đổi giờ uống thuốc "
+           "hồi phục sau khi trở lại cách uống cũ, nên mỗi người là đối chứng của chính mình.", ""),
+    ("3a", " theo tỷ lệ 1:1", ""),
+    ("3a", "hai giai đoạn", "các giai đoạn"),
+    ("3a", "Mỗi giai đoạn kéo dài 8 tuần; giữa", "Giữa"),
+    ("3a", "thời gian rửa thải 2 tuần", "thời gian rửa thải"),
+    ("3a", " Hiệu ứng mang sang được hạn chế bằng thời gian rửa thải dài hơn năm lần thời gian bán thải của thuốc; "
+           "không dùng kiểm định mang sang để chọn mô hình.", ""),
+    ("5", "Mỗi người tham gia nhận lần lượt cả hai cách dùng theo trình tự được phân bổ. ", ""),
+    ("5", "vào buổi tối trước khi ngủ; điều kiện chứng: uống cùng liều vào buổi sáng sau khi thức dậy",
+          "; điều kiện chứng: uống cùng liều theo thói quen"),
+    ("7a", "Julious 2004 cho thiết kế bắt chéo 2×2", "công thức chuẩn"),
+    ("7a", "độ lệch chuẩn trong người", "độ lệch chuẩn"),
+    ("10", "Thống kê viên độc lập sinh trình tự ngẫu nhiên theo khối bằng phần mềm; ", ""),
+    ("10", "điều dưỡng nghiên cứu tuyển người tham gia; ", ""),
+    ("10", " và gán người tham gia vào trình tự AB hoặc BA", ""),
+    ("12a", "Mô hình hồi quy tuyến tính so sánh trong người: huyết áp tâm trương theo can thiệp, có hiệu ứng cố định "
+            "của giai đoạn, sai số chuẩn vững theo cụm người tham gia.",
+            "Mô hình hồi quy tuyến tính: huyết áp tâm trương theo can thiệp, có hiệu ứng cố định của giai đoạn."),
+    ("12a", "có hiệu ứng cố định của giai đoạn, ", ""),
+    ("13a", "được phân tích kết cục chính theo từng trình tự và từng giai đoạn", "được phân tích kết cục chính"),
+    ("13b", "theo từng trình tự và từng giai đoạn được báo cáo kèm lý do", "được báo cáo kèm lý do"),
+    ("13b", " kèm lý do", ""),
+    ("15", "Bảng đặc điểm nền trình bày theo trình tự và giai đoạn.", "Bảng đặc điểm nền được trình bày."),
+    ("16", "Số người trong từng phân tích được báo cáo. ", ""),
+    ("16", " Phân tích theo trình tự đã được phân bổ (ý định điều trị).", ""),
+    ("17a", "từ so sánh trong người kèm khoảng tin cậy 95%", "kèm khoảng tin cậy 95%"),
+    ("17a", "; trung bình huyết áp của từng can thiệp ở từng giai đoạn được trình bày", ""),
+    ("19", " và quy về can thiệp của giai đoạn đang dùng; biến cố trong thời gian rửa thải được báo cáo riêng", ""),
+    ("20", "Hiệu ứng mang sang có thể còn nếu thời gian rửa thải chưa đủ; kết quả", "Kết quả"),
+])
+def test_consort_bat_cheo_bo_yeu_to_thi_muc_thieu(ma, cu, moi):
+    assert _muc(_sua(BC, cu, moi), "rct", "crossover", "CONSORT crossover 2019")[ma].trang_thai == "thieu"
+
+
+def test_consort_bat_cheo_13a_13b_15_khong_muon_cau_cua_nhau():
+    """«theo trình tự và giai đoạn» phải nằm trong câu của CHÍNH mục — một câu 13a đủ ý không làm 13b/15 đạt."""
+    md = _sua(BC, "Số người bỏ cuộc hoặc bị loại theo từng trình tự và từng giai đoạn được báo cáo kèm lý do. Bảng đặc "
+                  "điểm nền trình bày theo trình tự và giai đoạn.",
+              "Số người bỏ cuộc hoặc bị loại được báo cáo kèm lý do. Bảng đặc điểm nền được trình bày.")
+    kq = _muc(md, "rct", "crossover", "CONSORT crossover 2019")
+    assert (kq["13a"].trang_thai, kq["13b"].trang_thai, kq["15"].trang_thai) == ("dat", "thieu", "thieu")
 
 
 def test_prior_dat_tren_de_cuong_tong_quan_o_mau():
@@ -188,7 +244,7 @@ def test_strobe_mr_mot_mau_khong_doi_muc_hai_mau():
 
 
 def test_ba_chuan_da_kiem_chung_khong_nam_trong_tap_chua_co_van_ban():
-    for c in ("CONSORT-SW 2018", "PRIOR 2022", "STROBE-MR 2021"):
+    for c in ("CONSORT-SW 2018", "PRIOR 2022", "STROBE-MR 2021", "CONSORT crossover 2019"):
         assert c not in TC.CHUAN_CHUA_CO_VAN_BAN
         assert TC.danh_sach_muc_them(c)
 
@@ -201,6 +257,15 @@ def test_khong_khai_bien_the_giu_hanh_vi_cu():
     assert K.chuan_ap_dung("rct", _CUM) == K.chuan_ap_dung("rct", _CUM, None) == K.chuan_ap_dung("rct", _CUM, "")
     ten = [c for c, _l in K.chuan_ap_dung("rct", _CUM)]
     assert "CONSORT Cluster 2012" in ten and "CONSORT-SW 2018" not in ten
+
+
+def test_bat_cheo_cong_chuan_rieng_khong_keo_consort_cum():
+    """Bắt chéo: CONSORT crossover 2019 là chuẩn CƠ SỞ cộng vào SPIRIT 2025; «sai số chuẩn vững theo cụm người tham gia»
+    (phân tích trong người) không biến đề cương thành thử nghiệm theo cụm."""
+    ap = K.chuan_ap_dung("rct", BC, "crossover")
+    ten = [c for c, _l in ap]
+    assert ten[:2] == ["SPIRIT 2025", "CONSORT crossover 2019"] and "CONSORT Cluster 2012" not in ten
+    assert dict(ap)["CONSORT crossover 2019"] == "thiết kế rct · biến thể crossover"
 
 
 def test_bac_thang_thay_consort_cum_va_la_chuan_co_so():
@@ -287,7 +352,14 @@ def test_bo_kiem_de_cuong_nop_truyen_bien_the():
 # ═══════════════════════════════════ bộ sinh nguyên văn + dữ liệu
 def test_du_lieu_nguyen_van_dung_so_dong_va_giay_phep():
     assert (len(CBT.CONSORT_SW_2018_ITEMS), len(CBT.PRIOR_2022_ITEMS)) == (40, 46)
-    assert set(CBT.GIAY_PHEP) == {"CONSORT_SW", "PRIOR"} and all(G.la_cc_nhat_quan(v) for v in CBT.GIAY_PHEP.values())
+    assert len(CBT.CONSORT_CROSSOVER_2019_ITEMS) == 37
+    assert set(CBT.GIAY_PHEP) == {"CONSORT_SW", "PRIOR", "CONSORT_CROSSOVER"}
+    assert all(G.la_cc_nhat_quan(v) for v in CBT.GIAY_PHEP.values())
+    assert CBT.NGUON["CONSORT_CROSSOVER"][:3] == ("PMC6667942", "31366597", "10.1136/bmj.l4378")
+    bc = {m: (p, c, v) for m, p, c, v in CBT.CONSORT_CROSSOVER_2019_ITEMS}
+    assert bc["3a"][1:] == ("Trial design", bc["3a"][2]) and bc["3a"][2].startswith("Rationale for a crossover design")
+    assert bc["2a"][:2] == ("Introduction", "Background")  # «Introduction:» bỏ dấu hai chấm; † không lọt vào chủ đề
+    assert not any("†" in p or "†" in c for p, c, _v in bc.values())
     assert CBT.NGUON["CONSORT_SW"][:3] == ("PMC6225589", "30413417", "10.1136/bmj.k1614")
     assert CBT.NGUON["PRIOR"][:3] == ("PMC9361065", "35944924", "10.1136/bmj-2022-070849")
     sw = {m: (p, c, v) for m, p, c, v in CBT.CONSORT_SW_2018_ITEMS}

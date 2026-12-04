@@ -76,6 +76,9 @@ _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18
 _STROBE_MR = ("STROBE-MR 2021", "Skrivankova VW và cs. JAMA 2021;326(16):1614-21", "34698778")
 _HUSSEY = ("Hussey & Hughes 2007", "Hussey MA, Hughes JP. Contemp Clin Trials 2007;28(2):182-91", "16829207")
 _SIMON = ("Simon 1989 (thiết kế hai giai đoạn)", "Simon R. Control Clin Trials 1989;10(1):1-10", "2702835")
+_CONSORT_BAT_CHEO = ("CONSORT crossover 2019", "Dwan K và cs. BMJ 2019;366:l4378", "31366597")
+_JULIOUS = ("Julious 2004 (cỡ mẫu song song và bắt chéo, dữ liệu chuẩn)", "Julious SA. Stat Med 2004;23(12):1921-86",
+            "15195324")
 _BRION = ("Brion 2013", "Brion MJ và cs. Int J Epidemiol 2013;42(5):1497-501", "24159078")
 
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
@@ -98,6 +101,23 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("mo_hinh", "Mô hình phân tích: hiệu ứng thời gian cố định, hiệu ứng ngẫu nhiên của cụm (và cụm × giai "
                             "đoạn nếu có)")),
         "co_mau": "rieng", "nguon_co_mau": (_HUSSEY,),
+    },
+    # 04/12/2026 — việc (b) của đề xuất nâng cấp: RCT bắt chéo 2×2 có chuẩn báo cáo riêng (CONSORT crossover 2019)
+    # và bộ tính (so sánh TRONG người — Julious 2004); khác N-of-1 (nhiều chu kỳ trên MỘT người, suy luận cho từng
+    # người).
+    "crossover": {
+        "ten": "thử nghiệm ngẫu nhiên bắt chéo (crossover)",
+        "ma_chuoi": ("rct",),
+        "chuan_bao_cao": (_CONSORT_BAT_CHEO,),
+        "danh_gia_sai_lech": ("RoB 2 — biến thể cho thử nghiệm bắt chéo",),
+        "muc": (("trinh_tu", "Các trình tự can thiệp (vd AB/BA) và tỷ lệ phân bổ người tham gia vào trình tự"),
+                ("giai_doan", "Số giai đoạn và độ dài mỗi giai đoạn (gồm thời gian dẫn nhập nếu có)"),
+                ("rua_thai", "Thời gian rửa thải giữa hai giai đoạn và căn cứ (thời gian bán thải, thời gian hết "
+                             "tác dụng)"),
+                ("mang_sang", "Cách xem xét hiệu ứng mang sang (rửa thải đủ dài, không kiểm định mang sang làm "
+                              "bước chọn mô hình)"),
+                ("mo_hinh", "Mô hình phân tích dựa trên so sánh trong người: hiệu can thiệp, hiệu chỉnh giai đoạn")),
+        "co_mau": "rieng", "nguon_co_mau": (_JULIOUS,),
     },
     "n_of_1": {
         "ten": "thử nghiệm N-of-1 (ngẫu nhiên bắt chéo trên từng người)",
@@ -236,6 +256,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
 BI_DANH: Dict[str, str] = {
     "stepped_wedge": "stepped_wedge", "steppedwedge": "stepped_wedge", "sw_crt": "stepped_wedge",
     "n_of_1": "n_of_1", "nof1": "n_of_1", "n_of_one": "n_of_1",
+    "crossover": "crossover", "cross_over": "crossover", "bat_cheo": "crossover", "rct_bat_cheo": "crossover",
     "scoping": "scoping_review", "scoping_review": "scoping_review", "tong_quan_pham_vi": "scoping_review",
     "umbrella": "umbrella_review", "umbrella_review": "umbrella_review", "overview_of_reviews": "umbrella_review",
     "tong_quan_o": "umbrella_review",
