@@ -752,7 +752,9 @@ def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any],
     if song.get("loi"):
         return f"bộ tính biến thể «{ma}» báo lỗi: {'; '.join(song['loi'])[:200]}", "", False
     n = int(song["n"])
-    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto
+    diem = song.get("don_vi") == "diem_thoi_gian"  # ITS: điểm thời gian, không bù bỏ cuộc (04/12/2026)
+    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto
+    don_vi = "điểm thời gian" if diem else "người phân tích được"
     ts = (BTTK.khoi(meta).get("co_mau") or {}).get("tham_so") or {}
     lech = []
     luc_khai = ts.get("luc") if ma != "single_arm" else (1 - float(ts["beta"]) if _as_float(ts.get("beta")) is not None
@@ -763,13 +765,13 @@ def kiem_bien_the_co_mau(meta: Mapping[str, Any], checkpoint: Mapping[str, Any],
     if lech:
         return "; ".join(lech) + " — thống nhất một giá trị (G3 là chủ của α/lực)", "", False
     if not isinstance(cp, Mapping) or cp.get("loi"):
-        return (f"G1 khai biến thể «{ma}» có bộ tính ({song['nguon']}: N tối thiểu {n} người phân tích được) nhưng "
+        return (f"G1 khai biến thể «{ma}» có bộ tính ({song['nguon']}: N tối thiểu {n} {don_vi}) nhưng "
                 "checkpoint G3 còn N của công thức mã chuỗi — chạy lại run_g3_auto", "", False)
     if n_total != n or n_adjusted != n_adj:
         return (f"N checkpoint {n_total} (bù bỏ cuộc {n_adjusted}) ≠ bộ tính biến thể «{ma}» tính lại {n} (bù bỏ cuộc "
                 f"{n_adj}) — chạy lại run_g3_auto", "", False)
-    return None, (f"N theo bộ tính biến thể «{ma}» ({song['nguon']}) = {n} người phân tích được, {n_adj} sau bù bỏ "
-                  "cuộc — khớp tính lại sống"), True
+    return None, (f"N theo bộ tính biến thể «{ma}» ({song['nguon']}) = {n} {don_vi}, "
+                  + ("không bù bỏ cuộc" if diem else f"{n_adj} sau bù bỏ cuộc") + " — khớp tính lại sống"), True
 
 
 def evaluate_g3_quality(

@@ -897,18 +897,24 @@ def ap_co_mau_bien_the(meta, design_code, alpha, power, dropout, n_adjusted_chuo
         return None
     ma = kq["ma"]
     ten = (BTTK.BIEN_THE.get(ma) or {}).get("ten") or ma
-    ghi = {k: kq.get(k) for k in ("ma", "n", "so_nhom", "so_cum", "mo_ta", "nguon", "loi")}
+    ghi = {k: kq.get(k) for k in ("ma", "n", "so_nhom", "so_cum", "mo_ta", "nguon", "loi", "don_vi", "n_truoc",
+                                  "n_sau") if k in kq}
     if kq.get("loi") or not kq.get("n"):
         return {"ket_qua": ghi, "loi": kq.get("loi") or ["bộ tính không ra số"]}
     n_total = int(kq["n"])
-    n_adjusted = math.ceil(n_total / (1 - dropout))
+    # 04/12/2026: ITS đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp — không có «người bỏ cuộc» khỏi một điểm ⇒ không bù bỏ
+    # cuộc (chia cho 1 − dropout sẽ đòi thêm tháng dữ liệu không có căn cứ).
+    diem = kq.get("don_vi") == "diem_thoi_gian"
+    n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))
     tham_khao = (f" Công thức của mã thiết kế chuỗi «{design_code}» cho N tối thiểu {QDSK.viet_so(n_adjusted_chuoi)} — chỉ "
                  "để đối chiếu, KHÔNG dùng cho thiết kế này." if n_adjusted_chuoi else "")
     ghi.update(n_adjusted=n_adjusted, n_adjusted_chuoi=n_adjusted_chuoi or None)
+    so_luong = (f"Tổng {QDSK.viet_so(n_total)} điểm thời gian ({kq.get('n_truoc')} trước + {kq.get('n_sau')} sau can "
+                "thiệp; đơn vị là điểm của chuỗi tổng hợp, không phải người — không bù bỏ cuộc)." if diem else
+                f"N phân tích được {QDSK.viet_so(n_total)} người (trước bù bỏ cuộc).")
     return {"ket_qua": ghi, "loi": [], "n_total": n_total, "n_per_group": -(-n_total // int(kq["so_nhom"] or 1)),
             "n_adjusted": n_adjusted, "n_clusters": kq.get("so_cum"),
-            "formula": (f"bộ tính của biến thể {ten} — {kq['nguon']}: {kq['mo_ta']}. N phân tích được "
-                        f"{QDSK.viet_so(n_total)} người (trước bù bỏ cuộc).{tham_khao}")}
+            "formula": f"bộ tính của biến thể {ten} — {kq['nguon']}: {kq['mo_ta']}. {so_luong}{tham_khao}"}
 
 
 def load_checkpoint(path):

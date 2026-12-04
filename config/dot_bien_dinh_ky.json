@@ -1413,8 +1413,8 @@
    "ma": "KC-BT-G3-BU-BO-CUOC",
    "chot": "[Biến thể→G3] N điều chỉnh = ⌈N/(1−bỏ cuộc)⌉",
    "tep": "tools/run_g3_auto.py",
-   "cu": "n_adjusted = math.ceil(n_total / (1 - dropout))\n    tham_khao = ",
-   "moi": "n_adjusted = n_total\n    tham_khao = ",
+   "cu": "n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
+   "moi": "n_adjusted = n_total",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
   {
@@ -2056,6 +2056,78 @@
    "cu": "str(pt.get(\"sap_muc\") or \"\").strip() != \"§15\" or not ts.get(\"ty_le\")",
    "moi": "str(pt.get(\"sap_muc\") or \"\").strip() != \"§9\" or not ts.get(\"ty_le\")",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-PRAIS",
+   "chot": "[ITS·G6] Prais–Winsten: hàng đầu nhân √(1 − ρ²) — khớp R nlme::gls",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "    c = np.sqrt(1 - rho ** 2)[:, None, None]",
+   "moi": "    c = np.ones_like(rho)[:, None, None]",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SATT",
+   "chot": "[ITS·G6] Satterthwaite df = 2·v²/(gᵀAg) — khớp emmeans",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "        df_tho = np.where(np.isfinite(mau) & (mau > 0), 2 * v * v / mau, np.nan)",
+   "moi": "        df_tho = np.where(np.isfinite(mau) & (mau > 0), v * v / mau, np.nan)",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SAN",
+   "chot": "[ITS·G6] bậc tự do < 2 thay bằng 2 (Turner 2021)",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "    df = np.where(np.isfinite(df_tho), np.maximum(df_tho, SAN_DF), SAN_DF)",
+   "moi": "    df = np.where(np.isfinite(df_tho), df_tho, SAN_DF)",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BAO-THU",
+   "chot": "[ITS·G3] lực bảo thủ hiệu chỉnh kích thước khi kiểm định danh nghĩa phóng khoáng",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "    nguong = min(alpha, p_sao)",
+   "moi": "    nguong = alpha",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KHAI",
+   "chot": "[ITS·G1] số điểm sau đã khai chưa đạt chuẩn ⇒ lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "            if chua_dat:",
+   "moi": "            if False:",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TIEM",
+   "chot": "[ITS·G1] số điểm của bộ tính LẤY TỪ so_diem_truoc/so_diem_sau của khối",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        ra[khoa_ts] = v",
+   "moi": "        pass",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-LECH",
+   "chot": "[ITS·G1] tham_so khai số điểm lệch khối ⇒ lỗi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        if khoa_ts in ts and ts[khoa_ts] != v:",
+   "moi": "        if False:",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-DIEM",
+   "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (bộ sinh)",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
+   "moi": "    n_adjusted = math.ceil(n_total / (1 - dropout))",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3Q-DIEM",
+   "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (cổng)",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
+   "moi": "    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
+   "test": "tests/test_co_mau_its_20261204.py"
   }
  ]
 }

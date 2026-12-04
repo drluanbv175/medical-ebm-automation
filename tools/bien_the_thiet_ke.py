@@ -15,15 +15,17 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
   <mục>     mọi khoá trong `BIEN_THE[ma]["muc"]` (chuỗi có nội dung thật, không «[CẦN …]»)
   co_mau    {phuong_phap, nguon, ket_qua} — BẮT BUỘC khi biến thể có cỡ mẫu riêng (`co_mau == "rieng"`): công thức
             của mã chuỗi ở G3 KHÔNG đại diện cho thiết kế này. Biến thể CÓ bộ tính của hệ (stepped_wedge, single_arm,
-            mendelian_randomization — `tools/co_mau_bien_the.py`) phải khai thêm `tham_so` để máy tính lại: ket_qua
-            phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của Simon; «N người» của MR), lực không đạt ⇒ chặn;
-            MR kết cục nhị phân khai `tham_so.ket_cuc = "nhi_phan"` ⇒ ⚪ (ngoài phạm vi Brion 2013)
+            mendelian_randomization, crossover, interrupted_time_series — `tools/co_mau_bien_the.py`) phải khai thêm
+            `tham_so` để máy tính lại: ket_qua phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của Simon; «N người»
+            của MR và bắt chéo; «K điểm sau can thiệp» của ITS), lực không đạt ⇒ chặn; MR kết cục nhị phân khai
+            `tham_so.ket_cuc = "nhi_phan"` ⇒ ⚪ (ngoài phạm vi Brion 2013). ITS: n_truoc/n_sau của bộ tính LẤY TỪ
+            `so_diem_truoc`/`so_diem_sau` của khối (tham_so khai số khác ⇒ lỗi)
 
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
-Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, chuỗi thời gian ngắt
-quãng, trước–sau, chuỗi ca (`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) và MR kết cục nhị phân — con số ở khối
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, trước–sau, chuỗi ca
+(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) và MR kết cục nhị phân — con số ở khối
 `co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các
 chuẩn báo cáo riêng của biến thể.
 
@@ -72,6 +74,10 @@ _TREND = ("TREND 2004", "Des Jarlais DC và cs. Am J Public Health 2004;94(3):36
 _ROBINS_I = ("ROBINS-I", "Sterne JA và cs. BMJ 2016;355:i4919", "27733354")
 _ITS = ("Hồi quy chuỗi thời gian ngắt quãng (hướng dẫn)", "Bernal JL và cs. Int J Epidemiol 2017;46(1):348-55",
         "27283160")
+#: 04/12/2026: so sánh mô phỏng các phương pháp phân tích ITS — REML + Satterthwaite là phương pháp duy nhất giữ độ phủ
+#: KTC ≥ danh nghĩa (đọc toàn văn PMC8403376); bộ tính cỡ mẫu ITS của hệ mô phỏng đúng phương pháp này.
+_TURNER_ITS = ("Phương pháp phân tích chuỗi thời gian ngắt quãng (so sánh mô phỏng)",
+               "Turner SL và cs. BMC Med Res Methodol 2021;21(1):181", "34454418")
 _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
 _STROBE_MR = ("STROBE-MR 2021", "Skrivankova VW và cs. JAMA 2021;326(16):1614-21", "34698778")
 _HUSSEY = ("Hussey & Hughes 2007", "Hussey MA, Hughes JP. Contemp Clin Trials 2007;28(2):182-91", "16829207")
@@ -180,12 +186,13 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "muc": (("chuoi_du_lieu", "Nguồn dữ liệu và đơn vị thời gian của chuỗi"),
                 ("thoi_diem_can_thiep", "Thời điểm bắt đầu can thiệp và giai đoạn chuyển tiếp (nếu có)"),
                 ("mo_hinh", "Hồi quy phân đoạn: thay đổi mức và thay đổi độ dốc sau can thiệp"),
-                ("tu_tuong_quan", "Xử lý tự tương quan và tính mùa vụ (vd Newey–West, ARIMA)"),
+                ("tu_tuong_quan", "Xử lý tự tương quan và tính mùa vụ (vd REML + bậc tự do Satterthwaite — "
+                                  "Turner 2021; ARIMA)"),
                 ("su_kien_dong_thoi", "Can thiệp hoặc sự kiện đồng thời có thể gây nhiễu và cách xử lý (vd chuỗi đối "
                                       "chứng)")),
         "so_diem": True,
-        "co_mau": "rieng", "nguon_co_mau": (_ITS,),
-        "nguon_phuong_phap": (_ITS,),
+        "co_mau": "rieng", "nguon_co_mau": (_TURNER_ITS, _ITS),
+        "nguon_phuong_phap": (_ITS, _TURNER_ITS),
     },
     "before_after": {
         "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
@@ -343,13 +350,35 @@ def kiem(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> L
             if not _co(cm.get(khoa)):
                 loi.append(f"co_mau thiếu «{khoa}» — {nhan} (công thức của mã chuỗi ở G3 không đại diện cho "
                            "thiết kế này)")
-        loi += _kiem_bo_tinh(ma, cm)
+        loi += _kiem_bo_tinh(ma, cm, k)
     return loi
 
 
-def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any]) -> List[str]:
+#: Khối biến thể → tham số bộ tính mà G1 đã khai ở chỗ khác: ITS — số điểm trước/sau là MỘT chuỗi (04/12/2026).
+_THAM_SO_TU_KHOI = {"interrupted_time_series": (("so_diem_truoc", "n_truoc"), ("so_diem_sau", "n_sau"))}
+
+
+def _tham_so_bo_tinh(ma: str, k: Optional[Mapping[str, Any]],
+                     ts: Mapping[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+    """(tham số đem vào bộ tính, lỗi lệch). ITS: `so_diem_truoc`/`so_diem_sau` của khối là nguồn DUY NHẤT của
+    n_truoc/n_sau — tham_so khai số khác ⇒ lỗi (không để bộ tính chứng lực cho một chuỗi khác chuỗi đề tài khai). Số
+    điểm không hợp lệ đã bị `kiem` báo ⇒ không tiêm."""
+    ra, loi = dict(ts), []
+    for khoa_khoi, khoa_ts in _THAM_SO_TU_KHOI.get(ma, ()):
+        v = (k or {}).get(khoa_khoi)
+        if isinstance(v, bool) or not isinstance(v, int) or v < SO_DIEM_TOI_THIEU_ITS:
+            continue
+        if khoa_ts in ts and ts[khoa_ts] != v:
+            loi.append(f"co_mau.tham_so.{khoa_ts} = {ts[khoa_ts]} lệch «{khoa_khoi}» = {v} của khối biến thể — một "
+                       "chuỗi chỉ có một số điểm; sửa cho khớp")
+        ra[khoa_ts] = v
+    return ra, loi
+
+
+def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any], k: Optional[Mapping[str, Any]] = None) -> List[str]:
     """01/12/2026: biến thể có bộ tính của hệ ⇒ máy TÍNH LẠI từ `co_mau.tham_so`; kết quả khai phải chứa đúng số bộ tính
-    ra. Biến thể chưa có bộ tính ⇒ [] (⚪, vẫn dựa vào khai báo có nguồn)."""
+    ra. Biến thể chưa có bộ tính ⇒ [] (⚪, vẫn dựa vào khai báo có nguồn). `k`: khối biến thể (ITS lấy số điểm từ
+    đó)."""
     import co_mau_bien_the as CMB  # noqa: PLC0415
 
     if ma not in CMB.BIEN_THE_CO_BO_TINH:
@@ -358,8 +387,9 @@ def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any]) -> List[str]:
     if not isinstance(ts, Mapping):
         return [f"co_mau thiếu «tham_so» — biến thể «{ma}» có bộ tính của hệ (tools/co_mau_bien_the.py): khai tham số "
                 "để máy tính lại cỡ mẫu"]
+    ts, loi_lech = _tham_so_bo_tinh(ma, k, ts)
     kq = CMB.tinh(ma, ts)
-    loi = list(kq["loi"])
+    loi = loi_lech + list(kq["loi"])
     # 04/12/2026: «38.852 người» (nhóm nghìn K11) khớp bộ tính ra 38852 — bỏ dấu chấm nhóm nghìn trước khi so
     ket_qua = re.sub(r"(?<=\d)\.(?=\d{3}(?!\d))", "", re.sub(r"\s+", " ", str(cm.get("ket_qua") or "")))
     thieu = [x for x in kq["can_co"] if x not in ket_qua]
@@ -376,7 +406,7 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
     cm = k.get("co_mau") if isinstance(k.get("co_mau"), dict) else {}
     if k.get("ma") not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return ""
-    kq = CMB.tinh(str(k["ma"]), cm["tham_so"])
+    kq = CMB.tinh(str(k["ma"]), _tham_so_bo_tinh(str(k["ma"]), k, cm["tham_so"])[0])
     return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
 
 
@@ -397,7 +427,7 @@ def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Op
     cm = k.get("co_mau") if isinstance(k.get("co_mau"), Mapping) else {}
     if ma not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return None
-    return CMB.n_toi_thieu(ma, cm["tham_so"], he_so=he_so, luc=luc, alpha=alpha)
+    return CMB.n_toi_thieu(ma, _tham_so_bo_tinh(ma, k, cm["tham_so"])[0], he_so=he_so, luc=luc, alpha=alpha)
 
 
 def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:
