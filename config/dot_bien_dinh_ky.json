@@ -1984,6 +1984,14 @@
    "cu": "BAT_CHEO = {\"n_phan_tich\": 66, \"n_tuyen\": 74,",
    "moi": "BAT_CHEO = {\"n_phan_tich\": 66, \"n_tuyen\": 70,",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-KB-K10",
+   "chot": "[Bắt chéo·kịch bản] mỗi mệnh đề số liệu của bằng chứng nền tự có trích dẫn (K10)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"cậy (PMID 38353289); rất ít tin cậy",
+   "moi": "\"cậy; rất ít tin cậy",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
   }
  ]
 }

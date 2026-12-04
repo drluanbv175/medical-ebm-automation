@@ -1030,12 +1030,13 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         "background_problem": ("Huyết áp tăng vào buổi sáng sớm; thời điểm uống thuốc hạ áp một lần mỗi ngày có thể "
                                "ảnh hưởng mức kiểm soát huyết áp nhưng chứng cứ còn mâu thuẫn"),
         "knowledge_gap": "Thiếu thử nghiệm tại Việt Nam so sánh uống thuốc hạ áp buổi tối với buổi sáng",
-        # số liệu trích từ tóm tắt Cochrane (PMID 38353289, đối chiếu PubMed 04/12/2026) — SANRA 6 đòi ước lượng kèm KTC
+        # số liệu trích từ tóm tắt Cochrane (PMID 38353289, đối chiếu PubMed 04/12/2026) — SANRA 6 đòi ước lượng kèm
+        # KTC; K10 đòi MỖI mệnh đề (tách ở «;») mang số liệu tự có trích dẫn ⇒ PMID nhắc lại ở từng mệnh đề
         "evidence_summary": ("Tổng quan Cochrane 2024 (PMID 38353289): 25 thử nghiệm, 3.016 người tăng huyết áp "
                              "nguyên phát, 10 thử nghiệm bắt chéo; biến cố bất lợi chung RR 0,89 (KTC 95% 0,67–1,20), "
                              "rút khỏi điều trị do biến cố bất lợi RR 0,76 (KTC 95% 0,47–1,23), chứng cứ rất ít tin "
-                             "cậy; rất ít tin cậy vào chứng cứ rằng uống buổi tối không hơn không kém buổi sáng trong "
-                             "hạ huyết áp 24 giờ"),
+                             "cậy (PMID 38353289); rất ít tin cậy vào chứng cứ rằng uống buổi tối không hơn không kém "
+                             "buổi sáng trong hạ huyết áp 24 giờ (PMID 38353289)"),
         "benefit_risk_rationale": ("Cùng thuốc, cùng liều, chỉ đổi giờ uống — nguy cơ tối thiểu (chóng mặt, hạ huyết "
                                    "áp tư thế, tiểu đêm), lợi ích tiềm năng kiểm soát huyết áp tốt hơn"),
         "objectives": ["So sánh huyết áp tâm trương phòng khám cuối giai đoạn giữa điều kiện uống thuốc hạ áp buổi tối "

@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import bien_the_thiet_ke as BTTK  # noqa: E402
 import gia_lap_bien_the_kho as BTK  # noqa: E402
 import gia_lap_tron_vong as TV  # noqa: E402
+import kiem_de_cuong_nop_hoi_dong as KDC  # noqa: E402
 import run_g3_auto as G3  # noqa: E402
 
 KB = BTK.kich_ban_kho()["rct_bat_cheo"]
@@ -175,3 +176,12 @@ def test_ma_tran_co_dinh_nghia_thay_the_cung_khai_niem():
     assert thay[1] == chinh[1]  # cùng khái niệm ⇒ SAP §9 nhận là định nghĩa thay thế của kết cục chính
     assert "PMID" in thay[6]
     assert {chinh[3], thay[3]} == set(BC["calc"])  # cả hai là nửa hiệu số tính sau khoá
+
+
+def test_bang_chung_nen_moi_menh_de_co_so_lieu_tu_co_trich_dan():
+    """K10 của đề cương nộp tách câu ở «;» ngoài ngoặc và đòi MỖI mệnh đề mang số liệu kiểu kết quả có trích dẫn — lời
+    khai bằng chứng nền của kịch bản phải tự đạt (lượt trọn vòng 04/12/2026 từng trượt vì chỉ mệnh đề đầu có PMID)."""
+    es = KB["pi"]["G1"]["evidence_summary"]
+    so_lieu = [m for m in KDC._menh_de(es) if KDC._SO_KET_QUA_RE.search(m)]
+    assert any("RR 0,89" in m for m in so_lieu)  # mệnh đề ước lượng Cochrane được K10 nhận là số liệu kết quả
+    assert all("PMID 38353289" in m for m in so_lieu), so_lieu
