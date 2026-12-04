@@ -206,6 +206,12 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # đề cương nộp mang cam kết không thực hiện được và K17 STROBE 7 đòi «biến điều chỉnh tác động».
         "tuong_tac_sap7": ("Không áp dụng — hồi quy phân đoạn trên một chuỗi tổng hợp, mô hình không có số hạng tương "
                            "tác; nhóm nhỏ (nếu có) phân tích bằng chuỗi riêng của từng nhóm, chỉ diễn giải thăm dò"),
+        # 05/12/2026 (lượt trọn vòng 4): mã chuỗi «cohort» không có hiệp biến ở ma trận G3 ⇒ đề cương thống nhất G10
+        # in «Yếu tố nhiễu: [CẦN BỔ SUNG]» ⇒ G10-AUTO-09 (placeholder) + AUTO-06 REVIEW. Với ITS, nhiễu được kiểm soát
+        # bằng THIẾT KẾ — sự thật cấu trúc, như KHONG_NHIEU của chẩn đoán/dự báo trong quyet_dinh_da_chot.
+        "nhieu_g10": ("Không hiệu chỉnh hiệp biến cá thể — đơn vị phân tích là điểm thời gian của chuỗi tổng hợp; "
+                      "yếu tố thay đổi chậm theo thời gian được kiểm soát bằng xu hướng nền trước can thiệp, sự kiện "
+                      "đồng thời và thay đổi cách đo trình bày ở mục sai lệch"),
     },
     "before_after": {
         "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
@@ -456,6 +462,13 @@ def tuong_tac_sap7(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Dòng «Kiểm định tương tác» của SAP §7 khi biến thể không có số hạng tương tác (04/12/2026 — ITS một chuỗi tổng
     hợp); None ⇒ giữ dòng khuôn của mã chuỗi."""
     v = tra(meta).get("tuong_tac_sap7")
+    return str(v) if v else None
+
+
+def nhieu_g10(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Dòng «Yếu tố nhiễu» của đề cương thống nhất G10 khi biến thể kiểm soát nhiễu bằng thiết kế (05/12/2026 — ITS);
+    None ⇒ quyet_dinh_da_chot rút từ mã chuỗi/ma trận G3 như cũ."""
+    v = tra(meta).get("nhieu_g10")
     return str(v) if v else None
 
 

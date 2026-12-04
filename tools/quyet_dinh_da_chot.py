@@ -241,11 +241,16 @@ def _theo_thiet_ke(out_dir: Path, study: str, meta: Mapping[str, Any], hd: Optio
                    dat: Any) -> None:
     """Quyết định ĐẶC THÙ thiết kế đã chốt ở G1/G4 ⇒ khoá StudySpec đòi (X01 · S01 · Q01/Q02 · M01 · D10 · D13) và dòng
     yếu tố nhiễu — PI không khai lại ở G10 (16/11/2026, giả lập trọn vòng 8 thiết kế)."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
     import gate_contract as GC  # noqa: PLC0415
 
     ma = ma_thiet_ke(out_dir, meta)
     g1 = _gp(meta, "G1")
     mt = ma_tran(out_dir, study)
+    # 05/12/2026: biến thể thiết kế kiểm soát nhiễu bằng thiết kế (ITS) — đi trước mã chuỗi (cohort) vì `dat` giữ giá
+    # trị ĐẦU TIÊN; trước bản vá đề cương G10 của ITS còn «Yếu tố nhiễu: [CẦN BỔ SUNG]»
+    if BT.nhieu_g10(meta):
+        dat("confounders", [BT.nhieu_g10(meta)], "biến thể thiết kế G1 (sự thật cấu trúc)")
     if ma == "prediction":
         yt = [r for r in mt if r.get("vai_tro") in ("yeu_to", "hiep_bien") and r.get("khai_niem")]
         dat("confounders", [KHONG_NHIEU[ma] + (f" (yếu tố dự báo: {', '.join(r['khai_niem'] for r in yt)})"

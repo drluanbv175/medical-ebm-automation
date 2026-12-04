@@ -552,3 +552,53 @@ def test_doi_chieu_sai_lech_its_neo_dinh_nghia_thay_the_vao_sap9(tmp_path):
     do_luong = next(r for k, r in d.items() if k.startswith("Sai lệch đo lường"))
     assert do_luong["sap_muc"] == "§9" and do_luong["sap_neo"] == "Định nghĩa thay thế của kết cục chính", do_luong
     assert DS.kiem(out, s)["trang_thai"] == "DAT", DS.kiem(out, s)
+
+
+# ── 05/12/2026 (lượt trọn vòng 4 — G10 DRAFT: «Yếu tố nhiễu: [CẦN BỔ SUNG]», thứ tự Vancouver) ────────────────────────
+import co_mau_bien_the as CMBT  # noqa: E402
+import quyet_dinh_da_chot as QD  # noqa: E402
+
+
+def test_trich_dan_nhieu_pmid_mot_ngoac_khong_mat_pmid_sau():
+    """«(Bernal 2017, PMID a; Turner 2021, PMID b)» — PMID sau dấu «;» từng bị bỏ cùng phần đuôi (câu phương pháp ITS
+    của đề cương nộp mất Turner 2021). Nay đánh số đủ, gộp một ngoặc vuông."""
+    td = SDC.TrichDan({"27283160": {}, "34454418": {}}, ["27283160", "34454418"])
+    assert td.thay("Phương pháp (Bernal 2017, PMID 27283160; Turner 2021, PMID 34454418).") == "Phương pháp [1, 2]."
+    assert td.thu_tu == ["27283160", "34454418"]
+    # PMID chưa kiểm chứng trong cùng ngoặc: bỏ, giữ PMID đã kiểm
+    td = SDC.TrichDan({"34454418": {}}, ["34454418"])
+    assert td.thay("Câu (X 2020, PMID 9999999; Turner 2021, PMID 34454418).") == "Câu [1]."
+
+
+def test_trich_dan_ngoac_long_danh_so_theo_thu_tu_doc():
+    """Ngoặc lồng: phép thay xử lý ngoặc TRONG CÙNG trước — Bernal (đứng sau) từng nhận số nhỏ hơn Turner ⇒ đề cương
+    nộp lệch thứ tự Vancouver (trục trich_dan_tong_quan LỆCH MỀM, G10-AUTO-11 REVIEW)."""
+    td = SDC.TrichDan({"27283160": {}, "34454418": {}}, ["27283160", "34454418"])
+    ra = td.thay("Cỡ mẫu (Turner 2021, PMID 34454418 (REML; mô hình Bernal 2017, PMID 27283160)).")
+    assert td.thu_tu == ["34454418", "27283160"], ra
+    so = [int(x) for x in re.findall(r"\d+", "".join(re.findall(r"\[[\d, ]+\]", ra)))]
+    assert so == sorted(so), ra
+
+
+def test_nguon_bo_tinh_its_khong_long_ngoac():
+    """Nguồn bộ tính được bọc thêm một cặp ngoặc ở đề cương nộp — nguồn tự có ngoặc thì thành ngoặc lồng."""
+    nguon = CMBT.NGUON_BO_TINH["interrupted_time_series"]
+    assert "(" not in nguon and "PMID 34454418" in nguon and "PMID 27283160" in nguon
+    td = SDC.TrichDan({"27283160": {}, "34454418": {}}, ["27283160", "34454418"])
+    assert td.thay(f"Cỡ mẫu ({nguon}): mô tả.") == "Cỡ mẫu [1, 2]: mô tả."
+
+
+def test_yeu_to_nhieu_g10_cua_its_tu_bien_the(tmp_path):
+    """Mã chuỗi «cohort» không có hiệp biến ở ma trận G3 ⇒ đề cương thống nhất G10 từng in «Yếu tố nhiễu: [CẦN BỔ SUNG]»
+    (G10-AUTO-09 placeholder). ITS kiểm soát nhiễu bằng thiết kế — rút từ sổ biến thể, đi trước mã chuỗi."""
+    meta = {"design_code": "cohort", "gate_params": {"G1": {"design": "cohort",
+                                                           BTTK.KHOA_G1: KB["pi"]["G1"]["bien_the_thiet_ke"]}}}
+    ra = {}
+
+    def dat(khoa, v, nguon):
+        if v and khoa not in ra:
+            ra[khoa] = (v, nguon)
+
+    QD._theo_thiet_ke(tmp_path, "ZZTEST-ITS", meta, None, dat)
+    assert ra["confounders"][0] == [BTTK.nhieu_g10(meta)] and ra["confounders"][0][0].startswith("Không hiệu chỉnh")
+    assert BTTK.nhieu_g10({"gate_params": {"G1": {}}}) is None

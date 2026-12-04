@@ -2576,6 +2576,46 @@
    "cu": "                                 \"(Jaffe 2013, PMID 23989679); chứng cứ đó là đánh giá quan sát trước–sau, không có \"",
    "moi": "                                 \"phần lớn chứng cứ là quan sát; \"",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TD-THU-TU-DOC",
+   "chot": "[đề cương nộp·TrichDan] đánh số PMID theo thứ tự đọc trước khi thay (ngoặc lồng)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", text):",
+   "moi": "        for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", \"\"):",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TD-NHIEU-PMID",
+   "chot": "[đề cương nộp·TrichDan] PMID sau «;» trong cùng ngoặc được đánh số, không bỏ",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "                them = [x for x in (self.so(p) for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", duoi)) if x]",
+   "moi": "                them = []",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-NGUON-LONG",
+   "chot": "[G3·nguồn bộ tính] nguồn ITS không lồng ngoặc",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160\"}",
+   "moi": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418 (mô hình Bernal 2017, PMID 27283160)\"}",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-QD-NHIEU",
+   "chot": "[G10·quyết định đã chốt] yếu tố nhiễu rút từ biến thể trước mã chuỗi",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if BT.nhieu_g10(meta):",
+   "moi": "    if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-NHIEU",
+   "chot": "[ITS·biến thể] nhieu_g10 đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"nhieu_g10\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }

@@ -306,6 +306,12 @@ class TrichDan:
 
     def thay(self, text: str) -> str:
         """Đổi «(Tác giả năm, PMID n)» / «PMID: n» trong câu thành số [k]; PMID ngoài phạm vi kiểm chứng ⇒ bỏ số."""
+        # 05/12/2026 (lượt trọn vòng ITS 4): đánh số theo THỨ TỰ ĐỌC trước khi thay — phép thay bên dưới xử lý ngoặc
+        # TRONG CÙNG trước, nên «(Turner 2021, PMID a (… Bernal 2017, PMID b))» từng cho Bernal số nhỏ hơn Turner dù
+        # đứng sau ⇒ đề cương nộp lệch thứ tự Vancouver (trục trich_dan_tong_quan LỆCH MỀM, G10-AUTO-11 REVIEW)
+        for p in re.findall(r"PMID:?\s*(\d{5,9})", text):
+            self.so(p)
+
         def _ngoac(m: re.Match) -> str:
             k = self.so(m.group(2))
             truoc = m.group(1).strip(" ,;")
@@ -313,11 +319,19 @@ class TrichDan:
             # nên dựa vào dữ liệu, không phải quy tắc cứng)» từng thành «[41]» trần — mất lời giải thích, câu đọc như
             # bài [41] ủng hộ ngưỡng cứng mà bài phản đối. Lời sau dấu «:»/«—» là NỘI DUNG, phải giữ.
             duoi = re.sub(r"^\s*[,;]?\s*(?:DOI|doi)\s*:?\s*10\.\d{4,9}/\S+?(?=[:;—–]|$)", "", m.group(3) or "")
+            # 05/12/2026: «(Bernal 2017, PMID a; Turner 2021, PMID b)» — PMID sau dấu «;»/«,» nằm ở phần đuôi và từng
+            # bị BỎ cùng phần đuôi (câu phương pháp ITS của đề cương nộp mất Turner 2021) ⇒ đánh số đủ, gộp một ngoặc
+            them: List[int] = []
+            if re.match(r"^\s*[;,]", duoi) and re.search(r"PMID:?\s*\d{5,9}", duoi):
+                them = [x for x in (self.so(p) for p in re.findall(r"PMID:?\s*(\d{5,9})", duoi)) if x]
+                duoi = ""
             ghi = re.sub(r"^\s*[:—–]\s*", "", duoi).strip(" ,;") if re.match(r"^\s*[:—–]", duoi) else ""
-            if k is None:
+            so = list(dict.fromkeys(x for x in (k, *them) if x))
+            if not so:
                 noi = "; ".join(x for x in (truoc, ghi) if x)
                 return f" ({noi})" if noi else ""
-            return f" ({ghi} [{k}])" if ghi else f" [{k}]"
+            nhan = ", ".join(str(x) for x in so)
+            return f" ({ghi} [{nhan}])" if ghi else f" [{nhan}]"
 
         text = re.sub(r"\s*\(([^()]*?)[,;]?\s*PMID:?\s*(\d{5,9})([^()]*)\)", _ngoac, text)
 
