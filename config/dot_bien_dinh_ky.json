@@ -1072,6 +1072,94 @@
    "cu": "    if not ds:\n        return [], [f\"{gate}: phiên bản đang khoá chưa có bản lưu",
    "moi": "    if not ds:\n        return [], []  # [f\"{gate}: phiên bản đang khoá chưa có bản lưu",
    "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-TIMEOUT-JOB",
+   "chot": "[CI cache R] job giả lập giữ 40 phút — không nới thời hạn để che mạng chậm",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "    timeout-minutes: 40      # đo trên máy",
+   "moi": "    timeout-minutes: 60      # đo trên máy",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-LUU-ALWAYS",
+   "chot": "[CI cache R] chỉ lưu cache khi bước kiểm gói ĐẠT — always() sẽ cache thư viện thiếu/hỏng",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "        if: ${{ matrix.r && steps.r-cache.outputs.cache-hit != 'true' }}",
+   "moi": "        if: ${{ always() && matrix.r && steps.r-cache.outputs.cache-hit != 'true' }}",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-RESTORE-KEYS",
+   "chot": "[CI cache R] chỉ khôi phục khi khớp ĐÚNG khoá — restore-keys giữ gói cũ rồi lưu dưới khoá mới",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          key: ${{ steps.r-khoa.outputs.khoa }}\n\n      - name: Cài seminr/cSEM",
+   "moi": "          key: ${{ steps.r-khoa.outputs.khoa }}\n          restore-keys: thu-vien-r-\n\n      - name: Cài seminr/cSEM",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-LUU-KHOA-LECH",
+   "chot": "[CI cache R] bước lưu dùng ĐÚNG path + key của bước khôi phục",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          key: ${{ steps.r-khoa.outputs.khoa }}\n\n      - name: Chạy trọn",
+   "moi": "          key: ${{ steps.r-khoa.outputs.khoa }}-luu\n\n      - name: Chạy trọn",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-SYSREQS",
+   "chot": "[CI cache R] thư viện hệ thống không nằm trong cache ⇒ sysreqs_fix_installed luôn chạy",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          pak::sysreqs_fix_installed(library = lib)",
+   "moi": "          # pak::sysreqs_fix_installed(library = lib)",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-KIEM-PLS",
+   "chot": "[CI cache R] bước kiểm giữ pls_sem kiem (PLS-SEM chạy được) trước khi lưu cache",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          python tools/pls_sem.py kiem",
+   "moi": "          # python tools/pls_sem.py kiem",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-KHOP-ENV",
+   "chot": "[CI cache R] bỏ pak chỉ khi cache khớp ĐÚNG khoá (cache-hit), không theo đầu ra khác",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          R_CACHE_KHOP: ${{ steps.r-cache.outputs.cache-hit }}",
+   "moi": "          R_CACHE_KHOP: ${{ steps.r-cache.outputs.cache-matched-key }}",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-KHOA-R",
+   "chot": "[CI cache R] khoá cache đổi theo phiên bản R",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "KHOA=\"thu-vien-r-${HDH}-${RUNNER_ARCH}-R${PHIEN_BAN_R}-${BAM}-$(date -u +%Y-%m)\"",
+   "moi": "KHOA=\"thu-vien-r-${HDH}-${RUNNER_ARCH}-${BAM}-$(date -u +%Y-%m)\"",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-KHOA-THANG",
+   "chot": "[CI cache R] khoá cache có THÁNG — gói làm mới mỗi tháng, không đóng băng mãi",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "KHOA=\"thu-vien-r-${HDH}-${RUNNER_ARCH}-R${PHIEN_BAN_R}-${BAM}-$(date -u +%Y-%m)\"",
+   "moi": "KHOA=\"thu-vien-r-${HDH}-${RUNNER_ARCH}-R${PHIEN_BAN_R}-${BAM}\"",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-BAM-KHO",
+   "chot": "[CI cache R] băm khoá gồm cả kho CRAN (đổi kho ⇒ khoá mới)",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "BAM=\"$(printf '%s\\n%s\\n' \"$GOI_R\" \"$EBM_KHO_CRAN\" | sha256sum | cut -c1-16)\"",
+   "moi": "BAM=\"$(printf '%s\\n' \"$GOI_R\" | sha256sum | cut -c1-16)\"",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
+  },
+  {
+   "ma": "KC-CI-RCACHE-GHIM-SHA",
+   "chot": "[CI cache R] action cache ghim bằng SHA 40 ký tự",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0",
+   "moi": "uses: actions/cache/save@v6 # v6.1.0",
+   "test": "tests/test_ci_cache_thu_vien_r_20261204.py"
   }
  ]
 }
