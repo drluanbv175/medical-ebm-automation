@@ -319,6 +319,9 @@ def _bo_doc(tmp_path, tom: dict):
         # 22/11/2026: _gia_tri_ket_qua gộp câu cân đối lợi ích–tác hại (đọc tóm tắt G6 tổn hại nếu có)
         _TON_HAI_RCT = TV.TronVong._TON_HAI_RCT
         _ton_hai_g6 = TV.TronVong._ton_hai_g6
+        # 04/12/2026: tác hại dạng tỷ lệ theo từng điều kiện (bắt chéo) — _cau_ton_hai gọi thêm hai phương thức này
+        _ton_hai_ty_le_g6 = TV.TronVong._ton_hai_ty_le_g6
+        _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
         _cau_ton_hai = TV.TronVong._cau_ton_hai
 
     o = _O()

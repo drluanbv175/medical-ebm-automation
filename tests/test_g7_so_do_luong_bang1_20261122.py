@@ -354,11 +354,14 @@ def test_gia_lap_cau_ton_hai_vao_muc_2_cua_rct_va_dat_k18_muc_29(tmp_path):
         _so_vn = staticmethod(TV.TronVong._so_vn)
         _TON_HAI_RCT = TV.TronVong._TON_HAI_RCT
         _ton_hai_g6 = TV.TronVong._ton_hai_g6
+        # 04/12/2026: tác hại dạng tỷ lệ theo từng điều kiện (bắt chéo) — gắn đủ phương thức _cau_ton_hai gọi
+        _ton_hai_ty_le_g6 = TV.TronVong._ton_hai_ty_le_g6
+        _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
         _cau_ton_hai = TV.TronVong._cau_ton_hai
         _muc_dien_giai = TV.TronVong._muc_dien_giai
 
     o = _O()
-    o.out, o.thiet_ke = tmp_path, "rct"
+    o.out, o.thiet_ke, o.kb = tmp_path, "rct", {}
     assert o._cau_ton_hai() == ""                                           # chưa có phân tích tổn hại ⇒ không nói
     (tmp_path / "G6_TH_bien_co_analysis_summary.json").write_text(json.dumps({"primary_outcome": TH}),
                                                                    encoding="utf-8", newline="\n")
