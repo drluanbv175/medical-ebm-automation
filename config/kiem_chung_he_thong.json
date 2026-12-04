@@ -310,6 +310,63 @@
     "KC-R25-MAT-CU-VAN-MO",
     "KC-R25-SO-CU-VANG"
    ]
+  },
+  "R-26": {
+   "test": [
+    "tests/test_chuan_khoa_20261203.py",
+    "tests/test_governor_chuan_khoa_20261203.py",
+    "tests/test_so_khoa_chuan_khoa_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R26-CHUP-CHI-DAT",
+    "KC-R26-KHOA-MOI-CAN-DAT",
+    "KC-R26-CLI-MA-2",
+    "KC-R26-LOI-DO-LA-CHUA-DO",
+    "KC-R26-GOI-KY-DAT",
+    "KC-R26-KIEM-TOAN-VO-KHOA",
+    "KC-R26-TRUOC-KY",
+    "KC-R26-TRUC-CHUA-DO",
+    "KC-R26-MA-TRAN-CHUA-DO",
+    "KC-R26-LOI-DEM-XANH",
+    "KC-R26-CLI-CHUA-DO-MA-2"
+   ]
+  },
+  "R-27": {
+   "test": [
+    "tests/test_capa_tac_dong_khau_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R27-CHUYEN-THIEU-TAC-DONG",
+    "KC-R27-THIEU-KHAU-KHOA",
+    "KC-R27-BAM-TAC-DONG",
+    "KC-R27-KHONG-DO-DUOC",
+    "KC-R27-LY-DO-RONG",
+    "KC-R27-SO-KHOA-MO-CAN-TAC-DONG",
+    "KC-R27-PTD-NGUON-SO-KHOA",
+    "KC-R27-PTD-KHAI-NGUON"
+   ]
+  },
+  "R-28": {
+   "test": [
+    "tests/test_governor_hieu_luc_khoa_20261203.py",
+    "tests/test_so_khoa_nguyen_nhan_mo_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R28-MO-CAN-NGUYEN-NHAN",
+    "KC-R28-MA-LOI-LH",
+    "KC-R28-CUNG-LOAI-THEO-LH",
+    "KC-R28-SAU-MOC-THIEU-NN",
+    "KC-R28-LOI-HE-THONG-SAU-MOC",
+    "KC-R28-LOI-DO-KHONG-DO",
+    "KC-R28-CLI-MA",
+    "KC-R28-PHAN-LOAI-MOT-LAN",
+    "KC-R28-GOV-DO-LA-VO-KHOA",
+    "KC-R28-GOV-MA-THOAT",
+    "KC-R28-GOV-LOI-DO"
+   ]
   }
  }
 }

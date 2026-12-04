@@ -1,10 +1,10 @@
 {
   "schema": "de_tai/kiem_rut_bai_trich_dan/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "checked_at": "2026-12-03T10:12:27+00:00",
+  "checked_at": "2026-12-03T13:46:35+00:00",
   "cong_cu": "tools/kiem_rut_bai_trich_dan.py — PMID: RetractionChain (Retraction Watch → NCBI → Europe PMC); DOI không PMID: Crossref updated-by + Retraction Watch theo DOI",
   "tong": {
-    "ok": 63
+    "ok": 71
   },
   "ket_qua": {
     "doi:10.51298/vmj.v540i1.10302": {
@@ -349,12 +349,6 @@
       "reason": "",
       "nguon": "văn bản gói phát hành"
     },
-    "doi:10.1080/00185868.2021.1969871": {
-      "status": "ok",
-      "source": "crossref",
-      "reason": "",
-      "nguon": "văn bản gói phát hành"
-    },
     "doi:10.1080/10705519909540118": {
       "status": "ok",
       "source": "crossref",
@@ -384,6 +378,60 @@
       "source": "crossref",
       "reason": "",
       "nguon": "văn bản gói phát hành"
+    },
+    "doi:10.52163/yhc.v67i2.4385": {
+      "status": "ok",
+      "source": "crossref",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "doi:10.54436/jns.2024.03.766": {
+      "status": "ok",
+      "source": "crossref",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "doi:10.55401/y8fmp830": {
+      "status": "ok",
+      "source": "crossref",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "pmid:16162387": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "pmid:22548036": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "pmid:29915440": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "pmid:32244937": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "pmid:33116425": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "luận cứ G0"
+    },
+    "pmid:34445940": {
+      "status": "ok",
+      "source": "pubmed",
+      "reason": "",
+      "nguon": "luận cứ G0"
     }
   },
   "disclaimer": "Cần bác sĩ kiểm chứng. «ok» chỉ khi một nguồn ĐÃ lấy được bản ghi; mã không kết luận được giữ trạng thái không biết — KHÔNG phải «chưa bị rút»."

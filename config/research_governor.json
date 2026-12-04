@@ -416,6 +416,53 @@
     "tools/so_khoa.py",
     "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
    ]
+  },
+  {
+   "ma": "R-26",
+   "noi_dung": "Chỉ khoá một khâu khi MỌI chuẩn của khâu đã đo và đều đạt (bước 1+2 bác sĩ duyệt 03/12/2026): chuẩn khoá `chuan_khoa.py` đo bốn trục — ba trục khoa học · đạo đức & nguyên tắc · chất lượng, ma trận 8 nguyên tắc, nhất quán xuyên cổng, trích dẫn (toàn văn + rút bài, kể cả định danh trong văn bản luận cứ) — cộng chốt thứ tự khâu; còn 🔴 hoặc ô ⚪ chưa đo ⇒ `so_khoa.py chup` TỪ CHỐI khoá (TU_CHOI_KHOA), không chụp lại trạng thái; gói ký chỉ trình khi chuẩn khoá DAT (`kiem --truoc-ky`); mỗi lượt kiểm toán MỌI khoá hiện có (`kiem-toan`) — khoá không đạt ⇒ 🔴, còn ⚪ ⇒ việc hệ.",
+   "tu_nguyen_tac": [
+    "P-12",
+    "P-13",
+    "P-03"
+   ],
+   "do_bang": [
+    "tools/chuan_khoa.py",
+    "tools/so_khoa.py",
+    "tools/governor_nghien_cuu.py",
+    "tests/test_chuan_khoa_20261203.py",
+    "tests/test_so_khoa_chuan_khoa_20261203.py",
+    "tests/test_governor_chuan_khoa_20261203.py"
+   ]
+  },
+  {
+   "ma": "R-27",
+   "noi_dung": "Quyết định mới chạm khâu đã khoá phải kèm ĐỦ danh sách khâu bị ảnh hưởng do máy tính (bước 3 bác sĩ duyệt 03/12/2026): `capa.py tac-dong` ghi `anh_huong.tac_dong` từ `phan_tich_tac_dong.py` (khâu đã khoá lấy từ SỔ KHOÁ); danh sách thiếu, cũ hay không phủ mọi khâu khoá bị kéo theo (bớt khâu phải có lý do) ⇒ CHẶN `capa chuyen` từ DA_PHAN_TICH, `capa cap-nhat` và `so_khoa mo` (kể cả CAPA còn ở MO); gói trình chạm khâu đề tài (TQ-01/04/12) thiếu danh sách ⇒ chưa sẵn sàng.",
+   "tu_nguyen_tac": [
+    "P-13",
+    "P-10",
+    "P-03"
+   ],
+   "do_bang": [
+    "tools/capa.py",
+    "tools/phan_tich_tac_dong.py",
+    "tools/so_khoa.py",
+    "tests/test_capa_tac_dong_khau_20261203.py"
+   ]
+  },
+  {
+   "ma": "R-28",
+   "noi_dung": "Đo hiệu lực biện pháp khoá (bước 4 bác sĩ duyệt 03/12/2026 — «mỗi lần mở khoá phải ghi rõ nguyên nhân là quyết định mới của bác sĩ hay lỗi hệ thống. Nếu một lỗi hệ thống cùng loại tái diễn thì Research Governor báo đỏ. Chỉ tiêu: không còn lần mở khoá nào do lỗi hệ thống.»): `so_khoa.py mo` bắt buộc nguyên nhân (quyết định bác sĩ kèm NGUYÊN VĂN; lỗi hệ thống kèm cơ chế hỏng LH-xx + nơi hỏng); «cùng loại» = cùng cơ chế hỏng, đếm theo CAPA trên mọi đề tài thật; `so_khoa.py hieu-luc`: sau mốc biện pháp, mở khoá do lỗi hệ thống hoặc không ghi nguyên nhân ⇒ 🔴 (governor ⑮; tái diễn ghi rõ biện pháp chưa hiệu lực); lần mở trước mốc phân loại hồi cứu một lần (`phan-loai-mo`); vết hỏng ⇒ ⚪.",
+   "tu_nguyen_tac": [
+    "P-13",
+    "P-02",
+    "P-12"
+   ],
+   "do_bang": [
+    "tools/so_khoa.py",
+    "tools/governor_nghien_cuu.py",
+    "tests/test_so_khoa_nguyen_nhan_mo_20261203.py",
+    "tests/test_governor_hieu_luc_khoa_20261203.py"
+   ]
   }
  ],
  "chuc_nang": [
@@ -646,6 +693,22 @@
    ],
    "cong_cu": [
     "tools/lop_quy_chuan.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "F-21",
+   "ten": "Chuẩn khoá có đo — chỉ khoá khi đạt, thay đổi kèm tác động, đo hiệu lực biện pháp khoá",
+   "dap_ung": [
+    "R-26",
+    "R-27",
+    "R-28"
+   ],
+   "cong_cu": [
+    "tools/chuan_khoa.py",
+    "tools/capa.py",
+    "tools/phan_tich_tac_dong.py",
+    "tools/so_khoa.py",
     "tools/governor_nghien_cuu.py"
    ]
   }
