@@ -34,6 +34,9 @@ _NHAN_VAI = {"ket_cuc_chinh": "kết cục chính", "phoi_nhiem": "phơi nhiễm
 NEO = "Định nghĩa thay thế của"
 DONG_CHUNG = "- Định nghĩa thay thế của phơi nhiễm/kết cục, khai trước khi xem dữ liệu  "
 LIEN_TUC = ("lien_tuc", "dem")
+#: phân tích đặc thù có cột `outcome` mà kiểu kết cục do CHÍNH loại quy định (không có tham số `outcome_type`):
+#: chuỗi thời gian ngắt quãng — giá trị tổng hợp liên tục mỗi thời điểm; dự báo — biến cố nhị phân
+DAC_THU_KET_CUC_LIEN_TUC = frozenset({"chuoi_thoi_gian"})
 
 
 def _chuan(s: Any) -> str:
@@ -112,6 +115,13 @@ def phan_tich_g6(ds: List[Dict[str, Any]], ts_chinh: Mapping[str, Any]) -> List[
                 ts["nguong"] = 1  # chỉ số thay thế nhị phân: dương tính = 1
         elif dac_thu == "du_bao" and d["thay"] in (ts.get("covariates") or []):
             ts["covariates"] = [d["bien"] if c == d["thay"] else c for c in ts["covariates"]]
+        elif d["vai_thay"] == "ket_cuc_chinh" and ts.get("outcome") == d["thay"] and dac_thu:
+            # 04/12/2026 (kịch bản trọn vòng ITS): trước bản vá mọi kết cục liên tục được gắn `outcome_type` — tham số
+            # của run_stats_analysis mà phân tích đặc thù không nhận ⇒ chay_sap_g6 TỪ CHỐI cả bộ đặc tả, G6 không có
+            # số. Phân tích đặc thù chỉ thay được kết cục CÙNG KIỂU loại đó quy định; khác kiểu ⇒ không tự động.
+            if lt != (dac_thu in DAC_THU_KET_CUC_LIEN_TUC):
+                continue
+            ts["outcome"] = d["bien"]
         elif d["vai_thay"] == "ket_cuc_chinh" and ts.get("outcome") == d["thay"]:
             ts["outcome"] = d["bien"]
             if lt:

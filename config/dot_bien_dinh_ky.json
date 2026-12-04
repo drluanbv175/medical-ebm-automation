@@ -2424,6 +2424,22 @@
    "cu": "           if not any(d in than for d in _dang_nhan_sap(nhan))]",
    "moi": "           if f\"**{nhan}:**\" not in than]",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-DTT-DAC-THU",
+   "chot": "[ITS·G6] định nghĩa thay thế trên phân tích đặc thù không gắn outcome_type",
+   "tep": "tools/dinh_nghia_thay_the.py",
+   "cu": "        elif d[\"vai_thay\"] == \"ket_cuc_chinh\" and ts.get(\"outcome\") == d[\"thay\"] and dac_thu:",
+   "moi": "        elif False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-DTT-CUNG-KIEU",
+   "chot": "[ITS·G6] phân tích đặc thù chỉ thay kết cục CÙNG kiểu loại quy định",
+   "tep": "tools/dinh_nghia_thay_the.py",
+   "cu": "            if lt != (dac_thu in DAC_THU_KET_CUC_LIEN_TUC):",
+   "moi": "            if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }

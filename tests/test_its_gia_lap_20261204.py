@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import bien_the_thiet_ke as BTTK  # noqa: E402
+import dinh_nghia_thay_the as DTT  # noqa: E402
 import g3_quality_gate as G3Q  # noqa: E402
 import g6_quality_gate as G6Q  # noqa: E402
 import gia_lap_bien_the_kho as BTK  # noqa: E402
@@ -360,3 +361,41 @@ def test_kiem_sap_nhan_dong_sau_chuan_hoa_van_phong(ma):
     nhan = next(n for _, n in bt["muc"] if "—" in n)
     thieu = "\n".join(d for d in sap.splitlines() if not d.startswith(f"- **{nhan.split(' (')[0]}"))
     assert any(f"thiếu dòng «{nhan}»" in loi for loi in BTTK.kiem_sap(meta, thieu))
+
+
+# ── G6: định nghĩa thay thế của kết cục trên phân tích ĐẶC THÙ
+# Lượt trọn vòng trực tuyến 3 (04/12/2026) dừng ở G6: mục DN_dinh_nghia_ha_tt_trung_binh mang `outcome_type` (tham số
+# của run_stats_analysis) ⇒ chay_sap_g6 «tham số không áp dụng cho phân tích chuoi_thoi_gian: outcome_type», từ chối
+# cả bộ đặc tả ⇒ G6 DRAFT, G6.5 sập KeyError 'its_muc'.
+def _dong_ma_tran(kb_dong: tuple) -> dict:
+    return {"vai_tro": kb_dong[2], "bien": kb_dong[3], "khai_niem": kb_dong[1], "kieu": kb_dong[4],
+            "cong_cu": kb_dong[6]}
+
+
+def test_dinh_nghia_thay_the_its_chi_mang_tham_so_cua_chuoi_thoi_gian():
+    ds = DTT.tu_dong_ma_tran([_dong_ma_tran(r) for r in KB["bien_so"]["ma_tran"]])
+    assert [(d["bien"], d["thay"], d["vai_thay"]) for d in ds] == [("ha_tt_trung_binh", KC, "ket_cuc_chinh")]
+    chinh = next(a for a in KB["ho_so_tron_vong"]["g6"]
+                 if (a.get("tham_so") or {}).get("loai_dac_thu") == "chuoi_thoi_gian")
+    (pt,) = DTT.phan_tich_g6(ds, chinh["tham_so"])
+    assert pt["tham_so"] == {**chinh["tham_so"], "outcome": "ha_tt_trung_binh"}
+    # đúng tập khoá chay_sap_g6 nhận cho loại này (thừa một khoá ⇒ từ chối cả bộ đặc tả)
+    assert set(pt["tham_so"]) <= {*P.LOAI["chuoi_thoi_gian"], *P.LOAI_TUY_CHON.get("chuoi_thoi_gian", ()),
+                                  "loai_dac_thu", "loc"}
+
+
+@pytest.mark.parametrize("ts, kieu, mong", [
+    ({"loai_dac_thu": "chuoi_thoi_gian", "outcome": "y", "thoi_diem": "t", "sau_can_thiep": "s"}, "dem",
+     {"loai_dac_thu": "chuoi_thoi_gian", "outcome": "y2", "thoi_diem": "t", "sau_can_thiep": "s"}),
+    ({"loai_dac_thu": "chuoi_thoi_gian", "outcome": "y", "thoi_diem": "t", "sau_can_thiep": "s"}, "nhi_phan", None),
+    ({"loai_dac_thu": "du_bao", "outcome": "y", "covariates": ["a"]}, "nhi_phan",
+     {"loai_dac_thu": "du_bao", "outcome": "y2", "covariates": ["a"]}),
+    ({"loai_dac_thu": "du_bao", "outcome": "y", "covariates": ["a"]}, "lien_tuc", None),
+])
+def test_dinh_nghia_thay_the_dac_thu_chi_thay_cung_kieu(ts, kieu, mong):
+    """Phân tích đặc thù không có `outcome_type`: kết cục thay thế CÙNG kiểu ⇒ chỉ đổi cột; khác kiểu (chuỗi thời gian
+    nhận giá trị liên tục, dự báo nhận biến cố nhị phân) ⇒ không dựng mục tự động (SAP §9 rơi vào «chờ làm tay»)."""
+    d = {"bien": "y2", "kieu": kieu, "thay": "y", "vai_thay": "ket_cuc_chinh", "dinh_nghia": "căn cứ",
+         "khai_niem": "k"}
+    ra = DTT.phan_tich_g6([d], ts)
+    assert [pt["tham_so"] for pt in ra] == ([mong] if mong else [])
