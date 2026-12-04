@@ -59,6 +59,12 @@ def _mac_dinh():
         ("phan_tich_tac_dong.py", None): (0, _j({"muc_do": "THAP", "anh_huong": [], "trinh_tu": []}), ""),
         ("tam_nguyen_tac_de_cuong.py", None): (0, _j({"tong": {"xanh": 1, "do": 0, "chua_do": 0,
                                                               "khong_ap_dung": 0}, "o": {}}), ""),
+        # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑭ kiểm toán chuẩn khoá (mặc định «sạch»)
+        ("chuan_khoa.py", "kiem"): (0, _j({"ket": "DAT", "do": [], "chua_do": [], "bam": "c" * 64}), ""),
+        ("chuan_khoa.py", "kiem-toan"): (0, _j({"khau": [], "dem": {}, "loi": [], "ket_luan": "DAT"}), ""),
+        # 03/12/2026 — bước 4: ⑮ hiệu lực biện pháp khoá (mặc định «sạch»)
+        ("so_khoa.py", "hieu-luc"): (0, _j({"ket": "DAT", "moc": "2026-12-03T13:00:00Z", "do": [], "viec_he": [],
+                                            "loi": [], "truoc_moc": {}, "sau_moc": {}, "lap_lai_cung_loai": {}}), ""),
     }
 
 

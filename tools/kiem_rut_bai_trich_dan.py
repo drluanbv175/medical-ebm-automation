@@ -7,6 +7,7 @@ băm nên không được ghi đè. Công cụ này kiểm MỌI định danh c�
 - PMID: chuỗi 3 tầng `app.sources.retraction_chain.RetractionChain` (Retraction Watch ngoại tuyến → NCBI → Europe PMC);
 - DOI không có PMID: Crossref `updated-by` (`CrossrefRetraction`) + Retraction Watch theo DOI;
 - từ 20/11/2026 thêm DOI CHỈ có trong văn bản gói phát hành mà G10 quét (tài liệu phương pháp SAP dẫn…);
+- từ 03/12/2026 thêm MỌI định danh trong văn bản luận cứ của từng khâu G0…G10 (chuẩn khoá — `tools/chuan_khoa.py`);
 và ghi `exports/<mã>/KIEM_RUT_BAI_TRICH_DAN_<mã>.json` (tệp RIÊNG, không đụng biên nhận A12 đã băm). Luật gộp bất đối
 xứng giữ nguyên: tín hiệu DƯƠNG từ bất kỳ nguồn nào là nhận; không kết luận được ⇒ KHÔNG BIẾT, không bao giờ «ok».
 
@@ -23,7 +24,7 @@ import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -72,7 +73,23 @@ def thu_thap(out_dir: Path, study: str) -> List[Dict[str, Any]]:
         van_ban.append(tep_a12.read_text(encoding="utf-8"))
     for d in sorted(G10A._dois_from_text("\n".join(van_ban)), key=str.lower):
         _them("văn bản gói phát hành", {f"doi:{G10A._chuan_doi(d)}"})
+    # 03/12/2026 (chuẩn khoá — bước 1 bác sĩ duyệt): định danh trong VĂN BẢN LUẬN CỨ của TỪNG khâu (gate_params, tệp
+    # GN_* dẫn nguồn, `tong_hop` G0 — `so_khoa.van_ban_luan_cu`). Kiểm toán khoá thật 03/12: 8 định danh G0 của C1a
+    # nằm ngoài TLTK nộp nên chưa từng được kiểm rút bài, trong khi G0 đã khoá dựa trên chúng.
+    for g, khoa in dinh_danh_luan_cu(out_dir, study):
+        _them(f"luận cứ {g}", {khoa})
     return ra
+
+
+def dinh_danh_luan_cu(out_dir: Path, study: str) -> List[Tuple[str, str]]:
+    """[(khâu, khoá «pmid:/doi:»)] — mọi định danh trong văn bản luận cứ của G0…G10, theo thứ tự khâu."""
+    import so_khoa as K  # noqa: PLC0415
+
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        meta = {}
+    return [(g, k) for g in K.Q.CONG for k in sorted(DMT.dinh_danh(K.van_ban_luan_cu(out_dir, study, g, meta)))]
 
 
 def kiem(muc: List[Dict[str, Any]], chain: Any = None, crossref: Any = None,

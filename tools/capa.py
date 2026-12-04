@@ -15,6 +15,8 @@ VÒNG ĐỜI (mỗi bước chỉ mở khi bước trước đạt — đúng «
   DA_PHAN_TICH           + nguyên nhân gốc (5 tại sao ≥ 3 tầng / xương cá) + đánh giá ảnh hưởng
                            (người tham gia · dữ liệu · kết quả · khâu phải mở lại)       (2 quyền lợi trước, 4)
                            khâu mở lại không gồm khâu gốc của loại ⇒ phải có ly_do_khac_khau_goc
+                           + CAPA đề tài: danh sách khâu bị ảnh hưởng do MÁY tính (`tac-dong`, phan_tich_tac_dong.py),
+                           còn mới, phủ mọi khâu đã khoá bị kéo theo (mở lại hoặc ly_do_khong_mo) — 03/12/2026
   DANG_KHAC_PHUC         + khắc phục tại NGUỒN (khâu cổng) + phòng tái diễn             (5)
   CHO_DANH_GIA_HIEU_LUC  mọi khắc phục xong có bằng chứng; ≥ 1 phòng tái diễn là CHỐT MÁY (hoặc lý do vì sao
                            không thể) — xong cả                                          (5, 7 kiểm soát thay đổi)
@@ -30,6 +32,7 @@ Hạn xử lý mặc định do MÁY đặt (nghiêm trọng 7 ngày · chính 3
 Lệnh (mọi lệnh ghi cần --vai/--ma của tác nhân; nội dung có cấu trúc đưa qua --tu-tep <json>):
   python3 tools/capa.py mo        (--study <mã> | --he-thong) --tu-tep moi.json --vai agent --ma dieu-phoi-g4
   python3 tools/capa.py cap-nhat  <MÃ> (--study|--he-thong) --tu-tep sua.json --vai … --ma …
+  python3 tools/capa.py tac-dong  <MÃ> --study <mã> --vai … --ma … [--chay-thu]  # danh sách khâu bị ảnh hưởng
   python3 tools/capa.py chuyen    <MÃ> (--study|--he-thong) --sang DA_PHAN_TICH --vai … --ma … [--ly-do "…"]
   python3 tools/capa.py danh-gia  <MÃ> (--study|--he-thong) --vai … --ma … \
       --lenh "python3 tools/g4_quality_gate.py --study X --no-write"
@@ -181,6 +184,150 @@ def _loai_van_de(capa: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], List[s
     return loai, []
 
 
+# ─────────────────────────────────────────────────────────────────────────────────────────── tác động khâu (bước 3)
+# Bác sĩ duyệt 03/12/2026 (bước 3/4): «Khi bác sĩ ra quyết định mới chạm tới khâu đã khoá: gói trình phải kèm đủ danh
+# sách các khâu bị ảnh hưởng (lấy từ `phan_tich_tac_dong.py`). Thiếu danh sách đó thì máy chặn.»
+# Lỗ hổng đo được trước khi vá: `anh_huong.khau_phai_mo_lai` là danh sách NGƯỜI/AGENT tự gõ — không gì đối chiếu nó với
+# khâu đã khoá thật bị kéo theo; CAPA ở MO (chưa phân tích) đã mở khoá được từng khâu (`so_khoa.CAPA_MO_DUOC`).
+# Vá: danh sách tác động do MÁY tính (`anh_huong.tac_dong`, chỉ ghi bằng lệnh `tac-dong`, không qua `cap-nhat`) và phải
+# (1) có mặt, đo được, đúng khuôn, băm tự khớp; (2) còn MỚI — gốc hiện tại đã được phân tích, và tính lại lúc
+# chuyển trạng thái/mở khoá ra cùng băm; (3) PHỦ — mọi khâu đã khoá bị kéo theo nằm trong `khau_phai_mo_lai` hoặc có
+# lý do không mở (`anh_huong.ly_do_khong_mo[GN]`). Áp cho CAPA ĐỀ TÀI chưa đóng: bản ghi đã DONG là lịch sử bất biến
+# (P-13) — sau luật này không bản ghi nào tới được DONG mà không qua kiểm (`dong` gọi `thieu_de_dat(…, "DONG")`).
+NGUON_TAC_DONG = "phan_tich_tac_dong.py"
+_THU_TU_QH = {"goc": 0, "ha_nguon": 1, "chua_thong_so": 2}
+TinhTacDong = Callable[[Dict[str, Any], Path], Dict[str, Any]]
+
+
+def _mien_tac_dong(capa: Dict[str, Any]) -> bool:
+    """CAPA hệ thống (không có khâu của đề tài) hoặc bản ghi đã ĐÓNG (lịch sử bất biến) ⇒ không áp luật tác động."""
+    return (capa.get("pham_vi") or {}).get("loai") != "de_tai" or capa.get("trang_thai") == "DONG"
+
+
+def goc_tac_dong(capa: Dict[str, Any]) -> List[str]:
+    """Các khâu GỐC của quyết định = cổng trong phạm vi ∪ khâu nguồn của mọi hành động khắc phục (theo thứ tự cổng)."""
+    tap = set((capa.get("pham_vi") or {}).get("cong") or [])
+    tap |= {(h or {}).get("khau") for h in capa.get("khac_phuc") or [] if isinstance(h, dict)}
+    return [g for g in Q.CONG if g in tap]
+
+
+def _bam_tac_dong(td: Dict[str, Any]) -> str:
+    """Băm phần QUYẾT ĐỊNH của danh sách tác động (gốc · khâu bị ảnh hưởng · khâu đã khoá · đo được) — không gồm giờ đo,
+    chữ ký (ký lại trong lúc khắc phục là chuyện thường) hay văn bản lỗi."""
+    return Q.bam({"goc": td.get("goc"), "khau_da_khoa": td.get("khau_da_khoa"), "do_duoc": td.get("do_duoc"),
+                  "anh_huong": [[a.get("gate"), a.get("quan_he")] for a in td.get("anh_huong") or []
+                                if isinstance(a, dict)]})
+
+
+def tinh_tac_dong_that(capa: Dict[str, Any], qms_dir: Path, **kw: Any) -> Dict[str, Any]:
+    """Danh sách tác động do MÁY tính: `phan_tich_tac_dong.phan_tich` cho từng khâu gốc, trạng thái khoá lấy từ SỔ KHOÁ
+    của đề tài (nguồn sự thật của khoá — đúng thứ `so_khoa.py mo` đòi). `kw` (ds_thong_so/so_cai/deps) để kiểm thử."""
+    import phan_tich_tac_dong as PTD  # noqa: PLC0415 — nhập muộn tránh vòng
+    import so_khoa as K  # noqa: PLC0415
+
+    study = (capa.get("pham_vi") or {}).get("study")
+    out_dir = Path(qms_dir).parent
+    goc = goc_tac_dong(capa)
+    khong_do: List[str] = []
+    try:
+        so_cong = dict(K.doc_so(qms_dir).get("cong") or {})
+    except Exception as exc:  # noqa: BLE001 — sổ khoá hỏng ⇒ không đo được, không đoán «chưa khoá»
+        so_cong = {}
+        khong_do.append(f"sổ khoá: {type(exc).__name__}: {str(exc)[:120]}")
+
+    def trang_thai(_s: str, o: Path) -> Dict[str, Any]:
+        return PTD.trang_thai_tu_so_khoa(so_cong, o)
+
+    anh: Dict[str, Dict[str, Any]] = {}
+    muc: List[str] = []
+    for g in goc:
+        kq = PTD.phan_tich(str(study), out_dir, cong=g, trang_thai=trang_thai, **kw)
+        muc.append(str(kq.get("muc_do")))
+        khong_do += [x for x in kq.get("khong_do") or [] if x not in khong_do]
+        for a in kq.get("anh_huong") or []:
+            gate = a.get("gate")
+            qh = "goc" if gate in goc else str(a.get("quan_he"))
+            cu = anh.get(gate)
+            ky = sorted(set((cu or {}).get("chu_ky") or []) | set(a.get("chu_ky") or []))
+            if cu is None or _THU_TU_QH.get(qh, 9) < _THU_TU_QH.get(cu["quan_he"], 9):
+                anh[gate] = {"gate": gate, "quan_he": qh, "da_khoa": a.get("da_khoa"),
+                             "co_tai_lieu": a.get("co_tai_lieu"), "chu_ky": ky}
+            else:
+                cu["chu_ky"] = ky
+    ds = [anh[g] for g in Q.CONG if g in anh]
+    # Chỉ lỗi sổ cái là KHÔNG làm sai danh sách khâu (chỉ thiếu phần chữ ký) — mọi lỗi khác ⇒ danh sách không tin được.
+    lech_ds = [x for x in khong_do if not x.startswith("sổ cái phê duyệt")]
+    td: Dict[str, Any] = {
+        "nguon": NGUON_TAC_DONG, "luc": Q.bay_gio(), "goc": goc, "anh_huong": ds,
+        "khau_da_khoa": [a["gate"] for a in ds if a["gate"] in so_cong],
+        "khau_co_chu_ky": [a["gate"] for a in ds if a["chu_ky"]],
+        "muc_do": next((m for m in ("CAO", "KHONG_DO_DUOC", "TRUNG_BINH", "THAP") if m in muc), "THAP"),
+        "khong_do": khong_do, "do_duoc": not lech_ds, "chu_ky_do_duoc": len(lech_ds) == len(khong_do),
+    }
+    td["bam"] = _bam_tac_dong(td)
+    return td
+
+
+def loi_tac_dong(capa: Dict[str, Any]) -> List[str]:
+    """Kiểm THUẦN (không đọc đĩa) danh sách tác động đã ghi: có mặt · đúng khuôn · băm tự khớp · đo được · gốc còn mới ·
+    phủ mọi khâu đã khoá bị kéo theo. Rỗng = đạt (hoặc không áp — `_mien_tac_dong`)."""
+    if _mien_tac_dong(capa):
+        return []
+    ah = capa.get("anh_huong") or {}
+    td = ah.get("tac_dong")
+    ma = capa.get("ma", "<MÃ>")
+    lenh = f"`python3 tools/capa.py tac-dong {ma} --study {(capa.get('pham_vi') or {}).get('study')} --vai … --ma …`"
+    if not isinstance(td, dict):
+        return [f"anh_huong.tac_dong — danh sách khâu bị ảnh hưởng do máy tính ({NGUON_TAC_DONG}); chạy {lenh}"]
+    if (td.get("nguon") != NGUON_TAC_DONG or not isinstance(td.get("goc"), list)
+            or not isinstance(td.get("khau_da_khoa"), list) or not isinstance(td.get("anh_huong"), list)):
+        return [f"anh_huong.tac_dong sai khuôn (phải do {NGUON_TAC_DONG} sinh) — chạy lại {lenh}"]
+    if td.get("bam") != _bam_tac_dong(td):
+        return [f"anh_huong.tac_dong không khớp băm của chính nó — bị sửa tay; chạy lại {lenh}"]
+    if td.get("do_duoc") is not True:
+        return ["anh_huong.tac_dong KHÔNG đo được (" + "; ".join(map(str, (td.get("khong_do") or [])[:2]))
+                + f") — danh sách không đủ tin để trình; sửa nguồn đo rồi chạy lại {lenh}"]
+    loi: List[str] = []
+    chua = [g for g in goc_tac_dong(capa) if g not in td["goc"]]
+    if chua:
+        loi.append(f"tác động đã CŨ: khâu gốc {chua} (phạm vi/khắc phục mới) chưa được phân tích — chạy lại {lenh}")
+    mo_lai = set(ah.get("khau_phai_mo_lai") or [])
+    ly = {g for g, r in (ah.get("ly_do_khong_mo") or {}).items() if Q.co_noi_dung(r)} if isinstance(
+        ah.get("ly_do_khong_mo"), dict) else set()
+    thieu = [g for g in td["khau_da_khoa"] if g not in mo_lai and g not in ly]
+    if thieu:
+        loi.append(f"khâu ĐÃ KHOÁ bị tác động {thieu} chưa nằm trong anh_huong.khau_phai_mo_lai — thêm vào, hoặc ghi "
+                   "anh_huong.ly_do_khong_mo[GN] (vì sao khâu đó không phải làm lại)")
+    return loi
+
+
+def kiem_tac_dong_moi(capa: Dict[str, Any], qms_dir: Path, tinh: Optional[TinhTacDong] = None) -> List[str]:
+    """Tính LẠI tác động lúc này và so băm với bản đã ghi — khâu mới khoá/gốc mới kể từ lần phân tích ⇒ CŨ, phải chạy
+    lại. Không tính được / không đo được ⇒ lỗi (fail-closed, không coi là «không đổi»)."""
+    if _mien_tac_dong(capa):
+        return []
+    cu = (capa.get("anh_huong") or {}).get("tac_dong")
+    if not isinstance(cu, dict):
+        return ["chưa có anh_huong.tac_dong — chạy `capa.py tac-dong`"]
+    try:
+        moi = (tinh or tinh_tac_dong_that)(capa, qms_dir)
+    except Exception as exc:  # noqa: BLE001
+        return [f"không tính lại được tác động lúc này ({type(exc).__name__}: {str(exc)[:120]}) — không coi là "
+                "«không đổi»"]
+    if not moi.get("do_duoc"):
+        return ["không đo được tác động lúc này: " + "; ".join(map(str, (moi.get("khong_do") or [])[:2]))]
+    if moi.get("bam") == cu.get("bam"):
+        return []
+    khac = []
+    for k, nhan in (("goc", "gốc"), ("khau_da_khoa", "khâu đã khoá")):
+        them = [g for g in moi.get(k) or [] if g not in (cu.get(k) or [])]
+        bot = [g for g in cu.get(k) or [] if g not in (moi.get(k) or [])]
+        if them or bot:
+            khac.append(f"{nhan} +{them} −{bot}")
+    return [f"tác động đã ĐỔI kể từ lần phân tích {cu.get('luc')} ({'; '.join(khac) or 'khâu bị ảnh hưởng đổi'}) — "
+            f"chạy lại `capa.py tac-dong {capa.get('ma')}` rồi trình lại"]
+
+
 def thieu_de_dat(capa: Dict[str, Any], dich: str) -> List[str]:
     """Những gì CÒN THIẾU để bản ghi được ở trạng thái `dich` (điều kiện CỘNG DỒN theo vòng đời)."""
     if dich == "HUY":
@@ -235,6 +382,8 @@ def thieu_de_dat(capa: Dict[str, Any], dich: str) -> List[str]:
                              f"{loai['ma']} — sửa đúng khâu gốc, hoặc ghi ly_do_khac_khau_goc (căn cứ nguyên nhân gốc)")
         if not Q.co_noi_dung(capa.get("hieu_chinh_tuc_thi")):
             thieu.append("hieu_chinh_tuc_thi (đã khoanh vùng/ngăn lan thế nào — «chưa cần» kèm lý do cũng được)")
+        # bước 3 (03/12/2026): danh sách khâu bị ảnh hưởng do MÁY tính, còn mới, phủ mọi khâu đã khoá bị kéo theo
+        thieu += loi_tac_dong(capa)
     if muc >= THU_TU["DANG_KHAC_PHUC"]:
         kp = capa.get("khac_phuc") or []
         if not kp:
@@ -336,7 +485,21 @@ def mo(qms_dir: Path, nhap: Dict[str, Any], tac_nhan: Dict[str, str], *, luc: Op
     return capa
 
 
-def cap_nhat(qms_dir: Path, ma: str, sua: Dict[str, Any], tac_nhan: Dict[str, str]) -> Dict[str, Any]:
+def _ap_tac_dong(moi: Dict[str, Any], td: Dict[str, Any]) -> List[str]:
+    """Ghi danh sách tác động vào bản ghi + GỘP khâu đã khoá bị kéo theo vào `khau_phai_mo_lai` (trừ khâu đã có lý do
+    không mở). Trả các khâu vừa thêm. Chiều an toàn: máy thêm, chỉ NGƯỜI bớt — và bớt thì phải ghi lý do."""
+    ah = dict(moi.get("anh_huong") or {})
+    ly = ah.get("ly_do_khong_mo") if isinstance(ah.get("ly_do_khong_mo"), dict) else {}
+    cu = [g for g in ah.get("khau_phai_mo_lai") or [] if g in Q.CONG]
+    them = [g for g in td.get("khau_da_khoa") or [] if g not in cu and not Q.co_noi_dung(ly.get(g))]
+    ah["khau_phai_mo_lai"] = [g for g in Q.CONG if g in set(cu) | set(them)]
+    ah["tac_dong"] = td
+    moi["anh_huong"] = ah
+    return them
+
+
+def cap_nhat(qms_dir: Path, ma: str, sua: Dict[str, Any], tac_nhan: Dict[str, str], *,
+             tinh_tac_dong: Optional[TinhTacDong] = None) -> Dict[str, Any]:
     capa = doc_capa(qms_dir, ma)
     if capa["trang_thai"] in ("CHO_DANH_GIA_HIEU_LUC", "DONG", "HUY"):
         raise ValueError(f"{ma} đang {capa['trang_thai']} — muốn sửa thì `chuyen --sang DANG_KHAC_PHUC` kèm lý do")
@@ -344,6 +507,7 @@ def cap_nhat(qms_dir: Path, ma: str, sua: Dict[str, Any], tac_nhan: Dict[str, st
     if la:
         raise ValueError(f"không được sửa trường {la} (chỉ {TRUONG_SUA_DUOC})")
     moi = copy.deepcopy(capa)
+    td_cu = (capa.get("anh_huong") or {}).get("tac_dong")
     for k, v in sua.items():
         if k == "pham_vi":
             pv = dict(moi.get("pham_vi") or {})
@@ -352,20 +516,76 @@ def cap_nhat(qms_dir: Path, ma: str, sua: Dict[str, Any], tac_nhan: Dict[str, st
                     raise ValueError(f"không đổi pham_vi.{kk} — mở CAPA mới ở đúng phạm vi")
             pv.update(v)
             moi["pham_vi"] = pv
+        elif k == "anh_huong":
+            # danh sách tác động do MÁY tính — không ghi/sửa/xoá bằng tay qua cap-nhat (bước 3, 03/12/2026)
+            if not isinstance(v, dict):
+                raise ValueError("anh_huong phải là object")
+            if "tac_dong" in v and v["tac_dong"] != td_cu:
+                raise ValueError("anh_huong.tac_dong chỉ ghi bằng `capa.py tac-dong` (máy tính từ "
+                                 f"{NGUON_TAC_DONG}) — không ghi tay")
+            moi[k] = dict(v, **({"tac_dong": td_cu} if td_cu is not None else {}))
         else:
             moi[k] = v
+    tinh_lai = None
+    if isinstance(td_cu, dict) and not _mien_tac_dong(moi) and goc_tac_dong(moi) != goc_tac_dong(capa):
+        # gốc đổi (thêm cổng phạm vi / khâu khắc phục) ⇒ tính lại NGAY trong cùng lần ghi — danh sách luôn khớp gốc
+        tinh_lai = (tinh_tac_dong or tinh_tac_dong_that)(moi, qms_dir)
+        if not tinh_lai.get("do_duoc"):
+            raise ValueError("gốc tác động đổi nhưng không đo lại được: "
+                             + "; ".join(map(str, (tinh_lai.get("khong_do") or [])[:2])) + " — không ghi")
+        _ap_tac_dong(moi, tinh_lai)
     loi = [x for x in thieu_de_dat(moi, moi["trang_thai"])]
     if loi:
         raise ValueError(f"bản sửa làm {ma} không còn đủ điều kiện trạng thái {moi['trang_thai']}: {loi[0]}")
     pii = Q.quet_pii(moi)
     if pii:
         raise ValueError(f"nghi định danh người bệnh — không ghi: {'; '.join(pii[:3])}")
-    _luu(qms_dir, moi, "CAPA_CAP_NHAT", tac_nhan, f"cập nhật {ma}: {', '.join(sorted(sua))}",
-         {"bam_truoc": Q.bam(capa), "truong": sorted(sua)})
+    them = {"bam_truoc": Q.bam(capa), "truong": sorted(sua)}
+    if tinh_lai is not None:
+        them["bam_tac_dong"] = tinh_lai["bam"]
+    _luu(qms_dir, moi, "CAPA_CAP_NHAT", tac_nhan, f"cập nhật {ma}: {', '.join(sorted(sua))}"
+         + (" (gốc đổi ⇒ máy tính lại tác động)" if tinh_lai is not None else ""), them)
     return moi
 
 
-def chuyen(qms_dir: Path, ma: str, dich: str, tac_nhan: Dict[str, str], ly_do: str = "") -> Dict[str, Any]:
+def tac_dong(qms_dir: Path, ma: str, tac_nhan: Dict[str, str], *, tinh: Optional[TinhTacDong] = None,
+             chay_thu: bool = False) -> Dict[str, Any]:
+    """Máy tính danh sách khâu bị ảnh hưởng của CAPA đề tài (`phan_tich_tac_dong.py`) rồi ghi vào `anh_huong.tac_dong`,
+    gộp khâu đã khoá bị kéo theo vào `khau_phai_mo_lai`. Đang CHO_DANH_GIA_HIEU_LUC mà lộ khâu MỚI phải mở ⇒ quay về
+    DANG_KHAC_PHUC (tác động mới = việc khắc phục mới). Không đo được ⇒ KHÔNG ghi danh sách thiếu."""
+    capa = doc_capa(qms_dir, ma)
+    if capa["trang_thai"] in ("DONG", "HUY"):
+        raise ValueError(f"{ma} đã {capa['trang_thai']} — mở CAPA mới nếu có quyết định mới")
+    if (capa.get("pham_vi") or {}).get("loai") != "de_tai":
+        raise ValueError("phân tích tác động khâu chỉ áp cho CAPA ĐỀ TÀI (CAPA hệ thống không có khâu khoá)")
+    td = (tinh or tinh_tac_dong_that)(capa, qms_dir)
+    moi = copy.deepcopy(capa)
+    them: List[str] = []
+    lui = False
+    if td.get("do_duoc"):
+        them = _ap_tac_dong(moi, td)
+        if them and moi["trang_thai"] == "CHO_DANH_GIA_HIEU_LUC":
+            moi["trang_thai"] = "DANG_KHAC_PHUC"
+            moi["vao_cho_danh_gia_stt"] = None
+            lui = True
+    kq = {"capa": moi, "tac_dong": td, "them": them, "lui": lui, "da_ghi": False,
+          "con_thieu": thieu_de_dat(moi, moi["trang_thai"]) if td.get("do_duoc") else []}
+    if chay_thu:
+        return kq
+    if not td.get("do_duoc"):
+        raise ValueError("không đo được tác động — KHÔNG ghi danh sách thiếu: "
+                         + "; ".join(map(str, (td.get("khong_do") or [])[:3])))
+    _luu(qms_dir, moi, "CAPA_TAC_DONG", tac_nhan,
+         f"{ma}: phân tích tác động gốc {td['goc']} ⇒ khâu đã khoá bị kéo theo {td['khau_da_khoa']}"
+         + (f"; thêm vào khâu phải mở lại {them}" if them else "")
+         + (" ⇒ quay về DANG_KHAC_PHUC" if lui else ""),
+         {"bam_truoc": Q.bam(capa), "bam_tac_dong": td["bam"], "them": them, "lui": lui})
+    kq["da_ghi"] = True
+    return kq
+
+
+def chuyen(qms_dir: Path, ma: str, dich: str, tac_nhan: Dict[str, str], ly_do: str = "", *,
+           tinh_tac_dong: Optional[TinhTacDong] = None) -> Dict[str, Any]:
     capa = doc_capa(qms_dir, ma)
     hien = capa["trang_thai"]
     if hien in ("DONG", "HUY"):
@@ -379,6 +599,9 @@ def chuyen(qms_dir: Path, ma: str, dich: str, tac_nhan: Dict[str, str], ly_do: s
     if lui and not Q.co_noi_dung(ly_do):
         raise ValueError("lùi trạng thái cần --ly-do")
     thieu = thieu_de_dat(capa, dich)
+    if not thieu and THU_TU[dich] >= THU_TU["DA_PHAN_TICH"]:
+        # danh sách đã ghi đạt ⇒ tính LẠI lúc này: khâu mới khoá/gốc mới kể từ lần phân tích ⇒ cũ (bước 3)
+        thieu = kiem_tac_dong_moi(capa, qms_dir, tinh_tac_dong)
     if thieu:
         raise ValueError(f"chưa đủ để sang {dich}: " + "; ".join(thieu))
     moi = copy.deepcopy(capa)
@@ -510,6 +733,31 @@ def kiem_so(qms_dir: Path, hom_nay: Optional[str] = None) -> Dict[str, Any]:
     return {"do": do, "vang": vang, "dem": dem, "tong": len(ds)}
 
 
+_NHAN_QH = {"goc": "● gốc", "ha_nguon": "↳ hạ nguồn", "chua_thong_so": "≡ cùng thông số"}
+
+
+def in_tac_dong(capa: Dict[str, Any]) -> List[str]:
+    """Danh sách khâu bị ảnh hưởng dạng đọc được — phần bắt buộc của gói trình khi quyết định chạm khâu đã khoá."""
+    ah = capa.get("anh_huong") or {}
+    td = ah.get("tac_dong")
+    if not isinstance(td, dict):
+        return ["(chưa có — CAPA đề tài phải chạy `capa.py tac-dong` trước khi phân tích xong/mở khoá)"]
+    mo_lai = set(ah.get("khau_phai_mo_lai") or [])
+    ly = ah.get("ly_do_khong_mo") if isinstance(ah.get("ly_do_khong_mo"), dict) else {}
+    ra = [f"Nguồn {td.get('nguon')} · đo lúc {td.get('luc')} · gốc {td.get('goc')} · mức {td.get('muc_do')}"
+          + ("" if td.get("do_duoc") else " · ⚪ KHÔNG đo được")]
+    for a in td.get("anh_huong") or []:
+        g = a.get("gate")
+        tt = ("ĐÃ KHOÁ" if g in (td.get("khau_da_khoa") or []) else "chưa khoá")
+        xu = ("→ mở lại" if g in mo_lai else (f"→ không mở: {ly[g]}" if Q.co_noi_dung(ly.get(g)) else
+                                              ("→ ⛔ CHƯA xử lý" if tt == "ĐÃ KHOÁ" else "")))
+        ra.append(f"- {_NHAN_QH.get(a.get('quan_he'), a.get('quan_he'))} {g}: {tt}"
+                  + (f" · chữ ký {', '.join(a.get('chu_ky') or [])}" if a.get("chu_ky") else "") + f" {xu}".rstrip())
+    for x in td.get("khong_do") or []:
+        ra.append(f"- ⚪ {x}")
+    return ra
+
+
 def bao_cao_md(capa: Dict[str, Any]) -> str:
     """Bản đọc của một CAPA (minh bạch — nguyên tắc 3)."""
     vd = capa.get("van_de") or {}
@@ -518,7 +766,8 @@ def bao_cao_md(capa: Dict[str, Any]) -> str:
              f"- Mở: {capa.get('mo_luc')} · hạn: {capa.get('han_xu_ly')} · nguồn: {capa.get('nguon_phat_hien')}",
              f"- Phạm vi: {Q.json_chuan(capa.get('pham_vi'))}", "", "## Vấn đề", vd.get("mo_ta") or "",
              "Căn cứ: " + "; ".join(f"{c.get('loai')}: {c.get('gia_tri')}" for c in vd.get("can_cu") or []), "",
-             "## Ảnh hưởng", Q.json_chuan(capa.get("anh_huong")), "",
+             "## Ảnh hưởng", Q.json_chuan({k: v for k, v in (capa.get("anh_huong") or {}).items() if k != "tac_dong"}),
+             "", "## Khâu bị ảnh hưởng (máy tính)", *in_tac_dong(capa), "",
              "## Hiệu chỉnh tức thì", capa.get("hieu_chinh_tuc_thi") or "", "",
              f"## Nguyên nhân gốc ({nn.get('phuong_phap')})"]
     dong_ += [f"{i}. {x}" for i, x in enumerate(nn.get("chuoi") or [], 1)]
@@ -568,6 +817,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--tu-tep", required=True)
     p = sub.add_parser("chuyen"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
     p.add_argument("--sang", required=True, choices=TRANG_THAI[:4]); p.add_argument("--ly-do", default="")  # noqa: E702
+    p = sub.add_parser("tac-dong"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
+    p.add_argument("--chay-thu", action="store_true", help="chỉ tính và in, không ghi")
     p = sub.add_parser("danh-gia"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
     p.add_argument("--lenh", dest="lenh_chay", required=True); p.add_argument("--ghi-chu", default="")  # noqa: E702
     p = sub.add_parser("dong"); p.add_argument("ma"); _pham_vi(p); _tac_nhan(p)  # noqa: E702
@@ -608,6 +859,22 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif a.lenh == "chuyen":
             c = chuyen(qd, a.ma, a.sang, tn, a.ly_do)
             print(f"✅ {c['ma']} → {c['trang_thai']}")
+        elif a.lenh == "tac-dong":
+            kq = tac_dong(qd, a.ma, tn, chay_thu=a.chay_thu)
+            c = kq["capa"]
+            print(("✅ đã ghi" if kq["da_ghi"] else "🔎 chạy thử (chưa ghi)") + f" tác động của {c['ma']}:")
+            for x in in_tac_dong(c if kq["tac_dong"].get("do_duoc") else
+                                 dict(c, anh_huong=dict(c.get("anh_huong") or {}, tac_dong=kq["tac_dong"]))):
+                print(f"  {x}")
+            if kq["them"]:
+                print(f"  ＋ thêm vào khâu phải mở lại: {', '.join(kq['them'])}")
+            if kq["lui"]:
+                print("  ↩ lộ khâu mới phải mở ⇒ CAPA quay về DANG_KHAC_PHUC")
+            for x in kq["con_thieu"]:
+                print(f"  ⛔ còn thiếu ở {c['trang_thai']}: {x}")
+            if not kq["tac_dong"].get("do_duoc"):
+                return 2
+            return 1 if kq["con_thieu"] else 0
         elif a.lenh == "danh-gia":
             c = danh_gia(qd, a.ma, a.lenh_chay, tn, ghi_chu=a.ghi_chu)
             d = c["danh_gia_hieu_luc"][-1]
@@ -623,8 +890,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             for c in ds_capa(qd):
                 if a.mo and c.get("trang_thai") in ("DONG", "HUY"):
                     continue
+                # ⛔ đứng TRƯỚC mô tả để governor (④ cắt 160 ký tự) luôn thấy — bước 3, 03/12/2026
+                td = " ⛔ thiếu/cũ danh sách khâu bị ảnh hưởng (capa.py tac-dong)" if (
+                    c.get("trang_thai") not in ("DONG", "HUY") and not c.get("_hong") and loi_tac_dong(c)) else ""
                 print(f"{c.get('ma')}  {c.get('trang_thai', '?'):<22} {c.get('muc_do', '?'):<13} "
-                      f"hạn {c.get('han_xu_ly')}"
+                      f"hạn {c.get('han_xu_ly')}{td}"
                       f" — {((c.get('van_de') or {}).get('mo_ta') or '')[:90]}")
         elif a.lenh == "xem":
             print(bao_cao_md(doc_capa(qd, a.ma)))
