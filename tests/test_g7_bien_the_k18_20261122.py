@@ -553,6 +553,9 @@ def test_trinh_tu_bac_thang_doc_tu_du_lieu():
     # một cụm quay lại điều kiện chứng (bắt chéo, không phải bậc thang) ⇒ {}
     quay_lai = [dict(h, nhom="0") if h["ma_pk"] == "A" and h["giai_doan"] == "3" else h for h in _hang_bac_thang(lich)]
     assert G7.trinh_tu_bac_thang(quay_lai, "ma_pk", "nhom", ["giai_doan"]) == {}
+    # hai cụm chuyển sang hai mức can thiệp khác nhau ⇒ không phải một điều kiện can thiệp chung ⇒ {}
+    hai_muc = [dict(h, nhom="2") if h["ma_pk"] == "D" and h["nhom"] == "1" else h for h in _hang_bac_thang(lich)]
+    assert G7.trinh_tu_bac_thang(hai_muc, "ma_pk", "nhom", ["giai_doan"]) == {}
     # một cụm-giai đoạn mang hai điều kiện ⇒ {}
     tron = _hang_bac_thang(lich) + [{"ma_pk": "D", "giai_doan": "0", "nhom": "1", "tuoi": "50"}]
     assert G7.trinh_tu_bac_thang(tron, "ma_pk", "nhom", ["giai_doan"]) == {}

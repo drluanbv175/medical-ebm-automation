@@ -1715,10 +1715,10 @@
   },
   {
    "ma": "KC-BT-G7-CHUYEN-1-LAN",
-   "chot": "[G7] bậc thang: cụm chuyển đúng một lần, không quay lại điều kiện chứng",
+   "chot": "[G7] bậc thang: cụm chuyển đúng một lần sang cùng một điều kiện, không quay lại điều kiện chứng",
    "tep": "tools/run_g7_auto.py",
-   "cu": "if not khac or chung in day[khac[0]:]:",
-   "moi": "if not khac:",
+   "cu": "if hong or len(sau) != 1:",
+   "moi": "if hong:",
    "test": "tests/test_g7_bien_the_k18_20261122.py"
   },
   {

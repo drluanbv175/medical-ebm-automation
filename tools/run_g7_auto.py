@@ -3819,9 +3819,11 @@ def trinh_tu_bac_thang(hang: list, cot_cum: str, cot_nhom: str, ung_vien: list) 
             ky = sorted(d)
             day = [d[v] for v in ky]
             khac = [i for i, g in enumerate(day) if g != chung]
-            if not khac or chung in day[khac[0]:]:
+            if not khac:  # cụm không bao giờ chuyển
                 hong = True
                 break
+            # Từ lúc chuyển tới hết, mọi cụm chỉ được mang MỘT điều kiện chung (≠ chứng): quay lại chứng (bắt chéo) hay
+            # chuyển sang mức can thiệp khác ⇒ `sau` có ≥ 2 phần tử ⇒ không phải bậc thang (chốt ở dòng ngay dưới vòng).
             sau.update(day[khac[0]:])
             chuyen[c] = ky[khac[0]]
         if hong or len(sau) != 1:
