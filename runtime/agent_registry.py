@@ -308,8 +308,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # (tools/dong_bo_agent_y_khoa.py).
 # 04/12/2026: merge nhánh gốc (#500 chép toàn văn TLTK · #504) vào #505; dieu-phoi-nghien-cuu.md thêm gói ký xác nhận
 # lại cổng — sinh lại manifest agent.
+# 04/12/2026: co-mau-nghien-cuu.md — G3 đọc bộ tính biến thể thiết kế (kịch bản rct_buoc_thang) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "a6e35a4bb89b5a312dd50009646d83c036b989136a02e3fb2d069d788e233788"
+    "922fafadeacdca3415db042e440a4ade71a9b9a210d0fd7b2ab0d3d62b05f750"
 )
 
 MINIMUM_AGENT_COUNT = 64

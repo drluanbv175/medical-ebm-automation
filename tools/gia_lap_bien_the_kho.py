@@ -721,38 +721,82 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
         "lịch chuyển bậc thang đã ngẫu nhiên hoá", "SAP §4 nhóm so sánh")) + [
         ("1", "giai đoạn (thời gian lịch — hiệu ứng thời gian cố định)", "hiep_bien", "giai_doan", "thu_tu", "K2",
          "lịch chuyển bậc thang", "SAP §4 hiệu chỉnh thời gian")]
+    # 04/12/2026: bậc thang không có NHÁNH phân bổ — tuân thủ đề cương định nghĩa theo ĐIỀU KIỆN của giai đoạn người
+    # bệnh vào nghiên cứu (bản gốc RCT song song ghi «theo kế hoạch của nhánh phân bổ»)
+    tt_nhan = ("Tuân thủ đề cương (≥ 80% tin nhắn theo kế hoạch ở giai đoạn đã triển khai, không nhận tin nhắn của "
+               "chương trình ở giai đoạn chưa triển khai, không vi phạm đề cương chính)")
+    bs["bo_bien"] = [(d[0], d[1], tt_nhan) + tuple(d[3:]) if d[0] == "tuan_thu_de_cuong" else d
+                     for d in bs["bo_bien"]]
+    bs["ma_tran"] = _thay_ma_tran(bs["ma_tran"], "tuan_thu_de_cuong", (
+        "1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
+        "Tuân thủ đề cương: người vào ở giai đoạn phòng khám đã triển khai nhận ≥ 80% số tin nhắn theo kế hoạch, người "
+        "vào ở giai đoạn chưa triển khai không nhận tin nhắn của chương trình, và không vi phạm đề cương chính",
+        "SAP §9 phân tích theo đề cương"))
     g1, g3 = bt["pi"]["G1"], bt["pi"]["G3"]
+    # 04/12/2026: tiêu đề nói rõ bậc thang (CONSORT-SW 1a) — chủ đề G0 giữ nguyên để đọc chung nền G0 của gốc
+    bt["tieu_de"] = f"{cum['topic']} bậc thang"
+    bt["pi"]["G0"].update({
+        "primary_outcome_timepoint": "Tháng thứ 6 sau khi vào nghiên cứu",
+        "hypothesis_h0": ("Tỷ lệ kiểm soát huyết áp ở giai đoạn phòng khám đã triển khai chương trình tin nhắn bằng "
+                          "giai đoạn chưa triển khai"),
+        "hypothesis_h1": ("Tỷ lệ kiểm soát huyết áp ở giai đoạn phòng khám đã triển khai chương trình tin nhắn khác "
+                          "giai đoạn chưa triển khai"),
+        "expected_direction": "Giai đoạn đã triển khai có tỷ lệ kiểm soát cao hơn"})
     g1.update({
-        "design_rationale": vi(f"Ban giám đốc đã quyết định triển khai chương trình tin nhắn cho mọi phòng khám nhưng "
-                               f"không đủ nhân lực triển khai cùng lúc — RCT theo cụm BẬC THANG: {p['so_cum']} phòng "
-                               f"khám chuyển dần sang can thiệp theo thứ tự ngẫu nhiên trong {p['so_buoc']} bước"),
+        # 04/12/2026 (CONSORT-SW 2a): nêu lý do thiết kế CỤM và lý do BẬC THANG; tỷ lệ phân bổ (SPIRIT 2025 mục 12)
+        "design_rationale": vi(f"Ngẫu nhiên hoá theo cụm (phòng khám) vì chương trình tin nhắn triển khai ở mức phòng "
+                               f"khám và để tránh nhiễm chéo giữa người bệnh cùng phòng khám. Ban giám đốc đã quyết "
+                               f"định triển khai chương trình cho mọi phòng khám nhưng nhân lực chỉ đủ triển khai dần, "
+                               f"nên chọn thiết kế bậc thang: {p['so_cum']} phòng khám chuyển sang can thiệp theo thứ "
+                               f"tự ngẫu nhiên trong {p['so_buoc']} bước, tỷ lệ phân bổ cụm đều giữa "
+                               f"{p['so_buoc']} trình tự ({p['so_cum'] // p['so_buoc']} phòng khám mỗi trình tự)"),
+        "primary_outcome": {**g1["primary_outcome"], "timepoint": "Tháng thứ 6 sau khi vào nghiên cứu"},
+        "blinding": ("Người đo huyết áp (điều dưỡng của nhóm nghiên cứu, không làm việc tại phòng khám) và thống kê "
+                     "viên không biết phòng khám đã chuyển hay chưa; người tham gia và nhân viên phòng khám không làm "
+                     "mù được"),
         "objectives": ["So sánh tỷ lệ kiểm soát huyết áp tại tháng 6 giữa giai đoạn phòng khám đã triển khai và chưa "
                        "triển khai chương trình tin nhắn, hiệu chỉnh xu hướng thời gian"],
         "study_period": "2027-03 đến 2030-03",
+        # CONSORT-SW 14a: kế hoạch ghi ngày từng bước và sai lệch so với lịch
         "study_schema_timeline": (f"Giai đoạn 0 (6 tháng, mọi phòng khám chăm sóc thường quy) → {p['so_buoc']} bước, "
                                   f"mỗi bước 6 tháng có {p['so_cum'] // p['so_buoc']} phòng khám chuyển sang chương "
-                                  "trình tin nhắn → mỗi người bệnh theo dõi 6 tháng kể từ khi vào nghiên cứu"),
+                                  "trình tin nhắn → mỗi người bệnh theo dõi 6 tháng kể từ khi vào nghiên cứu → ghi "
+                                  "ngày bắt đầu từng bước và ngày mỗi phòng khám thực sự bắt đầu can thiệp; mọi sai "
+                                  "lệch so với lịch dự kiến (chuyển sớm, chuyển chậm) được ghi kèm lý do và báo cáo"),
         "randomisation": vi(f"Ngẫu nhiên hoá THỨ TỰ CHUYỂN theo cụm: {p['so_cum']} phòng khám được xếp ngẫu nhiên "
                             f"vào {p['so_buoc']} bước ({p['so_cum'] // p['so_buoc']} phòng khám mỗi bước), phân tầng "
                             "theo quy mô phòng khám"),
-        "allocation_concealment": (f"Thống kê viên độc lập, không tham gia tuyển phòng khám hay người bệnh, sinh và "
-                                   f"giữ lịch chuyển; {p['so_cum']} phòng khám được ghi danh trước rồi mới ngẫu nhiên "
-                                   "hoá thứ tự cùng một lượt. Mỗi phòng khám chỉ được báo bước của mình 4 tuần trước "
-                                   "khi bước bắt đầu để chuẩn bị nhân lực; người tuyển người bệnh biết phòng khám đã "
-                                   "hay chưa triển khai, sai lệch tuyển chọn được hạn chế bằng cách tuyển liên tiếp "
-                                   f"đúng {p['moi_cum_ky_tuyen']} người bệnh mới đủ tiêu chuẩn mỗi phòng khám mỗi "
-                                   "giai đoạn"),
+        # CONSORT-SW 9 (giấu tới khi tuyển xong cụm) · 10a (ai sinh lịch, ai tuyển cụm, ai gán cụm vào trình tự)
+        # CONSORT 2025 mục 19: người tuyển có tiếp cận trình tự hay không
+        "allocation_concealment": (f"Phân bổ dựa trên cụm: thứ tự chuyển được giấu với các phòng khám cho tới khi đã "
+                                   f"tuyển đủ {p['so_cum']} phòng khám — chủ nhiệm đề tài mời và tuyển các phòng khám, "
+                                   "không tiếp cận trình tự chuyển trước khi tuyển đủ; "
+                                   "thống kê viên độc lập (không tham gia tuyển phòng khám hay người bệnh) sinh lịch "
+                                   "chuyển cùng một lượt rồi gán từng phòng khám vào trình tự theo lịch đã sinh. Mỗi "
+                                   "phòng khám chỉ được báo bước của mình 4 tuần trước khi bước bắt đầu để chuẩn bị "
+                                   "nhân lực; người tuyển người bệnh biết phòng khám đã hay chưa triển khai, sai lệch "
+                                   f"tuyển chọn được hạn chế bằng cách tuyển liên tiếp đúng {p['moi_cum_ky_tuyen']} "
+                                   "người bệnh mới đủ tiêu chuẩn mỗi phòng khám mỗi giai đoạn"),
+        # CONSORT-SW 10b: cách đưa người vào cụm VÀ ai tuyển
         "recruitment_strategy": (f"Mỗi giai đoạn 6 tháng tuyển liên tiếp ĐÚNG {p['moi_cum_ky_tuyen']} người bệnh MỚI "
                                  f"đủ tiêu chuẩn mỗi phòng khám ({p['so_cum']} phòng khám × {so_gd} giai đoạn = "
-                                 f"{n_tuyen} người — cắt ngang lặp lại, cỡ chùm đều)"),
+                                 f"{n_tuyen} người — cắt ngang lặp lại, cỡ chùm đều); điều dưỡng nghiên cứu tại từng "
+                                 "phòng khám sàng lọc và tuyển người bệnh theo thứ tự đến khám"),
+        # CONSORT-SW 5: điều kiện can thiệp/chứng, duy trì hay lặp lại, mức áp dụng
         "intervention_or_exposure": ("Tin nhắn SMS tự động nhắc uống thuốc hạ áp mỗi ngày trong 6 tháng, kèm chăm sóc "
-                                     "thường quy — cho người bệnh vào nghiên cứu khi phòng khám đã triển khai"),
-        "comparator": "Chăm sóc thường quy ở giai đoạn phòng khám chưa triển khai chương trình",
-        "cluster_definition": vi("Cụm là phòng khám ngoại trú; chương trình tin nhắn triển khai ở mức cụm theo lịch "
-                                 "bậc thang, kết cục chính (kiểm soát huyết áp tháng 6) đánh giá ở mức cá nhân"),
+                                     "thường quy — cho người bệnh vào nghiên cứu khi phòng khám đã triển khai; phòng "
+                                     "khám đã chuyển thì duy trì can thiệp tới hết nghiên cứu"),
+        "comparator": ("Chăm sóc thường quy ở các giai đoạn phòng khám chưa chuyển sang chương trình (giai đoạn 0 với "
+                       "mọi phòng khám và các giai đoạn trước bước chuyển của từng phòng khám)"),
+        # CONSORT cụm 2b: mục tiêu ở mức cụm hay mức cá nhân
+        "cluster_definition": vi("Cụm là phòng khám ngoại trú; can thiệp áp ở mức cụm (phòng khám triển khai chương "
+                                 "trình theo lịch bậc thang) và tin nhắn gửi tới từng người bệnh ở mức cá nhân; mục "
+                                 "tiêu và kết cục chính (kiểm soát huyết áp tháng 6) đánh giá ở mức cá nhân"),
+        # CONSORT-SW 10c: ai đồng ý, khi nào, cho việc gì; có khác nhau giữa hai điều kiện không
         "cluster_consent": vi("Lãnh đạo từng phòng khám ký đồng ý tham gia và chấp nhận thời điểm triển khai do ngẫu "
                               "nhiên quyết định trước khi ngẫu nhiên hoá thứ tự; từng người bệnh được giải thích và ký "
-                              "phiếu đồng ý khi vào nghiên cứu, trước khi thu thập số liệu"),
+                              "phiếu đồng ý khi vào nghiên cứu, trước khi thu thập số liệu; quy trình xin đồng ý như "
+                              "nhau ở giai đoạn chứng và giai đoạn can thiệp"),
         "bien_the_thiet_ke": {
             "ma": "stepped_wedge",
             "ly_do": ("Chương trình sẽ được triển khai cho mọi phòng khám (quyết định của bệnh viện), nhưng nhân lực "
@@ -760,9 +804,11 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                       "nhận chương trình, thứ tự triển khai do ngẫu nhiên quyết định"),
             "so_cum": (f"{p['so_cum']} phòng khám ngoại trú thuộc chương trình của bệnh viện chủ trì — toàn bộ phòng "
                        "khám đủ tiêu chuẩn cụm, không chọn mẫu cụm"),
-            "lich_chuyen": (f"{p['so_buoc']} bước, {so_gd} giai đoạn mỗi giai đoạn 6 tháng; giai đoạn 0 chưa phòng "
-                            f"khám nào triển khai; đầu mỗi giai đoạn 1–{p['so_buoc']} có {p['so_cum'] // p['so_buoc']} "
-                            "phòng khám chuyển sang chương trình và giữ đến hết nghiên cứu"),
+            # CONSORT-SW 3a: số trình tự, số cụm mỗi trình tự, số giai đoạn, thời gian giữa các bước
+            "lich_chuyen": (f"{p['so_buoc']} bước ({p['so_buoc']} trình tự chuyển), {so_gd} giai đoạn, mỗi giai đoạn "
+                            f"6 tháng; giai đoạn 0 chưa phòng khám nào triển khai; đầu mỗi giai đoạn 1–{p['so_buoc']} "
+                            f"có {p['so_cum'] // p['so_buoc']} phòng khám mỗi trình tự chuyển sang chương trình và duy "
+                            "trì can thiệp đến hết nghiên cứu (phân bổ cụm đều 1:1:1:1 giữa các trình tự)"),
             "ngau_nhien_thu_tu": (f"Thống kê viên độc lập xếp ngẫu nhiên {p['so_cum']} phòng khám vào {p['so_buoc']} "
                                   "bước bằng phần mềm có hạt giống ghi lại, phân tầng theo quy mô phòng khám, cùng một "
                                   "lượt sau khi mọi phòng khám đã ghi danh"),
@@ -821,6 +867,10 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
     dg["muc_2"] = dg["muc_2"].replace("khoảng tin cậy đã tính cấu trúc cụm phòng khám",
                                       "ước lượng đã hiệu chỉnh xu hướng thời gian (giai đoạn) và khoảng tin cậy đã "
                                       "tính cấu trúc cụm phòng khám")
+    # 04/12/2026: hiệu ứng thiết kế 1 + (m − 1)·ICC của RCT cụm song song (cụm lồng trong nhánh) không áp dụng cho bậc
+    # thang — bản kế thừa in «hiệu ứng thiết kế 1,71» ở bàn luận và bảng diễn giải
+    dg["muc_2"] = dg["muc_2"].replace("; hiệu ứng thiết kế {de}", "")
+    dg["bang"] = [{**d, "y_nghia": d["y_nghia"].replace(", hiệu ứng thiết kế {de}", "")} for d in dg["bang"]]
     dg["muc_4"] = ("Điểm mạnh: thứ tự triển khai do ngẫu nhiên quyết định, mọi phòng khám đều nhận chương trình, so "
                    "sánh cả trong cùng phòng khám (trước–sau khi chuyển) lẫn giữa phòng khám ở cùng giai đoạn; phân "
                    "tích hiệu chỉnh giai đoạn và tính cấu trúc cụm, cỡ mẫu {n} người. Hạn chế: thời gian lịch là "
@@ -836,7 +886,31 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                                                "(SPIRIT 21b)"),
                         "allocation_access_control": ("Thống kê viên độc lập sinh và giữ lịch chuyển; chủ nhiệm mời "
                                                       "phòng khám tham gia; mỗi phòng khám được báo bước của mình 4 "
-                                                      "tuần trước khi bước bắt đầu (SPIRIT 23)")}
+                                                      "tuần trước khi bước bắt đầu (SPIRIT 23)"),
+                        # 04/12/2026: lời khai kế thừa từ RCT cá nhân nói «nhánh», «khối», «nhóm» — sai với bậc thang
+                        "summary": ("Bối cảnh: tuân thủ thuốc hạ áp còn thấp. Mục tiêu: so sánh tỷ lệ kiểm soát huyết "
+                                    "áp tháng 6 giữa giai đoạn phòng khám đã triển khai và chưa triển khai "
+                                    "chương trình tin nhắn. Phương pháp: thử nghiệm ngẫu nhiên theo cụm bậc thang, "
+                                    f"{p['so_cum']} phòng khám, {p['so_buoc']} bước; hồi quy Poisson hiệu chỉnh giai "
+                                    "đoạn, sai số chuẩn theo phòng khám, ước lượng RR hiệu chỉnh."),
+                        "bias_risks": ("Xu hướng thời gian (thời gian lịch gây nhiễu); không làm mù người tham gia và "
+                                       "nhân viên phòng khám; người tuyển biết phòng khám đã chuyển hay chưa; nhiễm "
+                                       "chéo (người bệnh giai đoạn chứng tự cài nhắc thuốc); mất theo dõi"),
+                        "bias_controls": ("Ngẫu nhiên hoá thứ tự chuyển theo cụm có phân tầng, giấu lịch chuyển; hiệu "
+                                          "chỉnh giai đoạn trong phân tích; tuyển liên tiếp số người cố định mỗi phòng "
+                                          "khám mỗi giai đoạn; người đo huyết áp không biết phòng khám đã chuyển hay "
+                                          "chưa; phân tích theo lịch đã phân bổ"),
+                        "blinding_how": ("Người đo huyết áp là điều dưỡng của nhóm nghiên cứu, đo tại phòng đo riêng "
+                                         "và phiếu đo không ghi giai đoạn hay trạng thái chuyển của phòng khám; thống "
+                                         "kê viên nhận dữ liệu với mã điều kiện che đến khi khoá phân tích; người "
+                                         "tham gia và nhân viên phòng khám biết phòng khám đã triển khai hay chưa "
+                                         "(SPIRIT 24b)"),
+                        "unblinding_procedure": ("Người đo huyết áp và thống kê viên không biết điều kiện; mở mã điều "
+                                                 "kiện chỉ khi có biến cố cần biết, do PI quyết định và ghi biên bản "
+                                                 "(SPIRIT 24c)"),
+                        "concomitant_care_policy": ("Mọi điều chỉnh thuốc hạ áp theo bác sĩ điều trị ở cả hai điều "
+                                                    "kiện; không cấm ứng dụng nhắc thuốc khác nhưng ghi nhận khi tái "
+                                                    "khám (SPIRIT 15d)")}
     bt["ho_so_tron_vong"] = hs
     return bt
 

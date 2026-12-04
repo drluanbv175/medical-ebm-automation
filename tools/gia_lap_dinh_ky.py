@@ -762,7 +762,9 @@ class GiaLap:
             if p.is_file() and p.name.startswith("G0_"):
                 shutil.copy2(p, self.out / p.name)
         meta = self._meta()
-        meta.update({"title": thong_tin.get("topic"), "topic": thong_tin.get("topic"),
+        # 04/12/2026: kịch bản kế thừa nền G0 (cùng chủ đề) mà thiết kế khác — `tieu_de` riêng (vd «… bậc thang»,
+        # CONSORT-SW 1a); chủ đề vẫn là chủ đề của nền
+        meta.update({"title": self.kb.get("tieu_de") or thong_tin.get("topic"), "topic": thong_tin.get("topic"),
                      "query_en": thong_tin.get("query_en")})
         self._ghi_meta(meta)
         self.ghi_chu.append(f"G0 dùng nền lưu lúc {thong_tin.get('luc')} — tra PubMed KHÔNG đo lượt này")
@@ -772,6 +774,10 @@ class GiaLap:
         """Lượt đầu: chủ đề → G0. Trả False nếu không có nền G0 dùng được (kịch bản không đo được)."""
         if self.truc_tuyen:
             self.chay_pipeline(self.kb["topic"])
+            if self.kb.get("tieu_de"):  # cùng luật với nap_nen_g0
+                meta = self._meta()
+                meta["title"] = self.kb["tieu_de"]
+                self._ghi_meta(meta)
             if not self._g0_bi_chan_vi_nguon():
                 self.g0_do_duoc = True
                 return True

@@ -1477,8 +1477,8 @@
    "ma": "KC-BT-DE-CUONG",
    "chot": "[Biến thể→đề cương] câu cỡ mẫu theo phương pháp biến thể",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "if bt and not bt.get(\"loi\") and bt.get(\"n\"):",
-   "moi": "if False:",
+   "cu": "return isinstance(bt, dict) and not bt.get(\"loi\") and bool(bt.get(\"n\"))",
+   "moi": "return False",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
   {
@@ -1512,6 +1512,294 @@
    "cu": "r[pn] = 1 if j >= buoc[k] else 0",
    "moi": "r[pn] = 1 if j > buoc[k] else 0",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-TEN-BIEN-THE",
+   "chot": "[Biến thể→đề cương] tên thiết kế 4.1/thông tin chung là tên biến thể",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        return str(bt[\"ten\"])",
+   "moi": "        pass",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-TEN-CUM",
+   "chot": "[Đề cương] thử nghiệm cụm ghi rõ «theo cụm» ở tên thiết kế",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if la_thu_nghiem_cum(n):  # ngẫu nhiên hoá theo CỤM",
+   "moi": "if False:  # ngẫu nhiên hoá theo CỤM",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-PHAN-BO-SW",
+   "chot": "[Biến thể→đề cương] bậc thang: không phân bổ ngẫu nhiên từng người",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if ma_bien_the(n) == \"stepped_wedge\":",
+   "moi": "if False:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-PHAN-BO-CUM",
+   "chot": "[Đề cương] thử nghiệm cụm: đơn vị ngẫu nhiên hoá là cụm",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "\"Đơn vị ngẫu nhiên hoá là cụm: các cụm được phân bổ ngẫu nhiên vào hai nhánh, người tham gia nhận \"",
+   "moi": "\"Người tham gia được phân bổ ngẫu nhiên vào hai nhóm, người tham gia nhận \"",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SO-DO",
+   "chot": "[Biến thể→đề cương] sơ đồ bậc thang đúng hình bậc thang",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "o = (\"Can thiệp\" if j > i else \"Chứng\" for j in range(buoc + 1))",
+   "moi": "o = (\"Can thiệp\" if j >= i else \"Chứng\" for j in range(buoc + 1))",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SO-DO-CHIA",
+   "chot": "[Biến thể→đề cương] sơ đồ bậc thang chia đủ số cụm",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "chia = [cum // buoc + (1 if i < cum % buoc else 0) for i in range(buoc)]",
+   "moi": "chia = [cum // buoc for i in range(buoc)]",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SO-DO-RAO",
+   "chot": "[Biến thể→đề cương] không vẽ sơ đồ khi số cụm < số bước",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if buoc < 1 or cum < buoc:",
+   "moi": "if buoc < 1:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-KHOI-LY-DO",
+   "chot": "[Biến thể→đề cương] 4.1 in lý do chọn biến thể",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "dong.append(f\"- Lý do chọn {bt['ten']}: {ly}\")",
+   "moi": "pass",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-KHOI-CHUAN",
+   "chot": "[Biến thể→đề cương] chuẩn báo cáo riêng mang số trích dẫn",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "chuan.append(f\"{ten} [{so}]\" if so else ten)",
+   "moi": "chuan.append(ten)",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-KHOI-SO-DO",
+   "chot": "[Biến thể→đề cương] 4.1 có sơ đồ bậc thang",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        dong += so_do_bac_thang(ts.get(\"so_cum\"), ts.get(\"so_buoc\"))",
+   "moi": "        dong += []",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-KHOI-BO-ICC",
+   "chot": "[Biến thể→đề cương] ICC không chép hai lần khi đoạn cỡ mẫu đã in",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if khoa == \"tuong_quan\" and co_mau_bien_the_dung(n):",
+   "moi": "if False:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-NHAN-MUC",
+   "chot": "[Biến thể→đề cương] nhãn mục bỏ phần lời dặn PI",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "ten_muc = re.sub(r\",?\\s*kèm nguồn$\", \"\", nhan.split(\":\")[0]).strip()",
+   "moi": "ten_muc = nhan",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-ICC-THAM-SO",
+   "chot": "[Biến thể→đề cương] ICC của bộ tính khi không khai tuong_quan",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "elif isinstance(icc, (int, float)):",
+   "moi": "elif False:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-LOC-18",
+   "chot": "[Biến thể→đề cương] §18 chép vào phân tích bỏ dòng đã in ở 4.1",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "bo_cha = (nh or \"\").strip().rstrip(\":\").lower() in da_in",
+   "moi": "bo_cha = False",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-LOC-18-NOI",
+   "chot": "[Biến thể→đề cương] phần phân tích dùng bộ lọc §18",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "cac = _ve_muc_sap(td, loc_muc_18_da_in(n, muc[so]) if so == 18 else muc[so])",
+   "moi": "cac = _ve_muc_sap(td, muc[so])",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-LOC-18-CON",
+   "chot": "[Biến thể→đề cương] dòng con «•» theo số phận dòng cha",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "            if not bo_cha:\n                ra.append((nh, nd))\n            continue",
+   "moi": "            ra.append((nh, nd))\n            continue",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-LOC-18-CO-MAU",
+   "chot": "[Biến thể→đề cương] §18 bỏ cỡ mẫu khi 4.4 đã in bộ tính",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        da_in |= {\"cỡ mẫu theo thiết kế biến thể\", \"bộ tính của hệ tính lại (tools/co_mau_bien_the.py)\"}",
+   "moi": "        da_in |= set()",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-41-PHAN-TICH",
+   "chot": "[Biến thể→đề cương] 4.1 không in mục phân tích khi SAP có §18",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "if khoa in _MUC_PHAN_TICH_BIEN_THE and sap18:",
+   "moi": "if False:",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-NHAN-LY-DO",
+   "chot": "[Biến thể→đề cương] bậc thang: lý do chọn ĐIỀU KIỆN chứng",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "\"Điều kiện chứng\", \"Lý do chọn điều kiện chứng\")}",
+   "moi": "\"Điều kiện chứng\", \"Lý do chọn nhóm chứng\")}",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-NHAN-LY-DO-NOI",
+   "chot": "[Biến thể→đề cương] 4.5 dùng nhãn lý do theo biến thể",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "for nhan, k in ((nh[3], (\"exposure_intervention\", \"comparator_rationale\")),",
+   "moi": "for nhan, k in ((\"Lý do chọn nhóm chứng\", (\"exposure_intervention\", \"comparator_rationale\")),",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SPIRIT-15A-CT",
+   "chot": "[K17] SPIRIT 15a nhận «điều kiện can thiệp» của bậc thang",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "_y(\"nhóm can thiệp\", r\"nhóm can thiệp|nhánh can thiệp|điều kiện can thiệp\")",
+   "moi": "_y(\"nhóm can thiệp\", r\"nhóm can thiệp|nhánh can thiệp\")",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SPIRIT-15A-C",
+   "chot": "[K17] SPIRIT 15a nhận «điều kiện chứng» của bậc thang",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "_y(\"nhóm chứng\", r\"nhóm (đối )?chứng|nhánh chứng|điều kiện chứng\")",
+   "moi": "_y(\"nhóm chứng\", r\"nhóm (đối )?chứng|nhánh chứng\")",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SPIRIT-9B",
+   "chot": "[K17] SPIRIT 9b nhận «lý do chọn điều kiện chứng»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"lý do chọn (nhóm |điều kiện )?(chứng|so sánh|đối chứng)|(nhóm chứng|\"",
+   "moi": "r\"lý do chọn (nhóm )?(chứng|so sánh|đối chứng)|(nhóm chứng|\"",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-THANG-DO",
+   "chot": "[G10] «bậc thang» không phải thang đo (công cụ đo tự điền)",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "_THANG_DO = re.compile(r\"(?<!bậc )thang|",
+   "moi": "_THANG_DO = re.compile(r\"thang|",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-DE-TAI-LIEU-NOP",
+   "chot": "[Nhất quán] tài liệu nộp không đòi DE cụm song song khi G3 dùng bộ tính biến thể",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "if isinstance(btcm, dict) and not btcm.get(\"loi\") and btcm.get(\"n\"):\n        de = None",
+   "moi": "if False:\n        de = None",
+   "test": "tests/test_co_mau_bien_the_g3_20261204.py"
+  },
+  {
+   "ma": "KC-BT-G7-CHUYEN-1-LAN",
+   "chot": "[G7] bậc thang: cụm chuyển đúng một lần, không quay lại điều kiện chứng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if not khac or chung in day[khac[0]:]:",
+   "moi": "if not khac:",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-G7-MOT-COT",
+   "chot": "[G7] bậc thang: hai cột cùng chữ ký ⇒ không đoán cột giai đoạn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return tim[0] if len(tim) == 1 else {}",
+   "moi": "    return tim[0] if tim else {}",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-G7-BA-KY",
+   "chot": "[G7] bậc thang: cần ≥ 3 giai đoạn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if hong or len(o) < 2 or len({v for d in o.values() for v in d}) < 3:",
+   "moi": "if hong or len(o) < 2 or len({v for d in o.values() for v in d}) < 2:",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-G7-O-HAI-DK",
+   "chot": "[G7] bậc thang: một cụm-giai đoạn mang hai điều kiện ⇒ không nhận",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if o.setdefault(c, {}).setdefault(v, g) != g:",
+   "moi": "if o.setdefault(c, {}).setdefault(v, g) != g and False:",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-G7-CHONG-NHOM",
+   "chot": "[G7] cụm có số liệu ở nhiều nhóm (không khai biến thể) ⇒ không in «cụm vào nhóm»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "== \"stepped_wedge\" or sum(dem.values()) > ic[\"so_cum\"]",
+   "moi": "== \"stepped_wedge\"",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-G7-BO-DE",
+   "chot": "[G7] bậc thang: không in hiệu ứng thiết kế của RCT cụm song song",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if isinstance(ic.get(\"hieu_ung_thiet_ke\"), (int, float)) and not cum_nhieu_nhom else \"\")",
+   "moi": "if isinstance(ic.get(\"hieu_ung_thiet_ke\"), (int, float)) else \"\")",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-G7-TOM-TAT",
+   "chot": "[G7] bậc thang không nhận ra trình tự ⇒ tóm tắt không ghi «cụm vào nhóm»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "elif theo_nhom and len(theo_nhom) == len(n_nhom) and not cum_nhieu_nhom:",
+   "moi": "elif theo_nhom and len(theo_nhom) == len(n_nhom):",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-G7-CAN",
+   "chot": "[G7] bậc thang không nhận ra trình tự ⇒ ô [CẦN] thay câu theo nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    elif cum_nhieu_nhom:\n        kq.append(_dong_khai(\"Số cụm theo trình tự\"",
+   "moi": "    elif False:\n        kq.append(_dong_khai(\"Số cụm theo trình tự\"",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-KB-19",
+   "chot": "[kịch bản] bậc thang: người tuyển không tiếp cận trình tự (CONSORT 2025 mục 19)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"không tiếp cận trình tự chuyển trước khi tuyển đủ; \"",
+   "moi": "\"\"",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-KB-2B",
+   "chot": "[kịch bản] bậc thang: mục tiêu ở mức cá nhân (CONSORT cụm 2b)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "ở mức cá nhân; mục \"\n                                 \"tiêu và kết cục chính",
+   "moi": "ở mức cá nhân; \"\n                                 \"kết cục chính",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BT-KB-DE",
+   "chot": "[kịch bản] bậc thang: bàn luận không in hiệu ứng thiết kế RCT cụm song song",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    dg[\"muc_2\"] = dg[\"muc_2\"].replace(\"; hiệu ứng thiết kế {de}\", \"\")",
+   "moi": "    pass",
+   "test": "tests/test_g7_bien_the_k18_20261122.py"
   }
  ]
 }

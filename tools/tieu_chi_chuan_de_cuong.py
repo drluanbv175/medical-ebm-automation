@@ -225,8 +225,11 @@ _SPIRIT: Dict[str, tuple] = {
            (_y("trích dẫn nguồn", TRICH_DAN), _y("lợi ích", r"lợi ích|hiệu quả|cải thiện"),
             _y("tác hại", r"tác hại|nguy cơ|an toàn|bất lợi|tác dụng (phụ|không mong muốn)"))),
     "9b": (("can_thiep", "thiet_ke", "tong_quan"), "bat_buoc", "Giải thích lý do chọn nhóm so sánh.",
-           (_y("lý do chọn nhóm chứng", r"lý do chọn (nhóm )?(chứng|so sánh|đối chứng)|(nhóm chứng|đối chứng|so sánh)"
-                                       r".{0,160}(vì|do|nhằm|là thực hành|cho biết)"),)),
+           # 04/12/2026: thiết kế bậc thang không có NHÓM — so sánh hai ĐIỀU KIỆN trên cùng cụm (CONSORT-SW 5) ⇒ nhận
+           # «điều kiện chứng/can thiệp» là tên đúng của nhóm so sánh, không nới nội dung đòi hỏi
+           (_y("lý do chọn nhóm chứng", r"lý do chọn (nhóm |điều kiện )?(chứng|so sánh|đối chứng)|(nhóm chứng|"
+                                       r"điều kiện chứng|đối chứng|so sánh).{0,160}"
+                                       r"(vì|do|nhằm|là thực hành|cho biết)"),)),
     "10": (("muc_tieu", "cau_hoi"), "bat_buoc", "Nêu mục tiêu cụ thể về lợi ích và tác hại.",
            (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE),
             _y("mục tiêu về tác hại/an toàn", r"an toàn|tác hại|biến cố|bất lợi|tác dụng (phụ|không mong muốn)"))),
@@ -248,8 +251,8 @@ _SPIRIT: Dict[str, tuple] = {
             "can thiệp do người có kỹ năng riêng thực hiện hoặc đa cơ sở"),
     "15a": (("can_thiep",), "bat_buoc",
             "Mô tả can thiệp và nhóm chứng đủ để lặp lại: thực hiện thế nào, khi nào, bởi ai.",
-            (_y("nhóm can thiệp", r"nhóm can thiệp|nhánh can thiệp"), _y("nhóm chứng", r"nhóm (đối )?chứng|nhánh "
-                                                                                       r"chứng"),
+            (_y("nhóm can thiệp", r"nhóm can thiệp|nhánh can thiệp|điều kiện can thiệp"),
+             _y("nhóm chứng", r"nhóm (đối )?chứng|nhánh chứng|điều kiện chứng"),
              _y("liều/tần suất/thời gian", r"mỗi (ngày|tuần|tháng)|\d+\s*(lần|tin nhắn|buổi)\s*/|trong \d+ (ngày|tuần|"
                                           r"tháng)|hằng (ngày|tuần)|liều"))),
     "15b": (("can_thiep", "giam_sat", "quy_trinh", "dao_duc"), "bat_buoc",

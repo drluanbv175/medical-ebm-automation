@@ -1367,6 +1367,11 @@ def _truc_tai_lieu_nop(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optio
     icc, m = _so_dau(g3.get("icc")), _so_dau(g3.get("cluster_size"))
     cv = _so_dau(g3.get("cluster_size_cv")) or 0.0
     de = 1 + ((cv * cv + 1) * m - 1) * icc if icc and m else None
+    # 04/12/2026: G3 tính bằng bộ tính của BIẾN THỂ (bậc thang — Hussey & Hughes) ⇒ hiệu ứng thiết kế của RCT cụm
+    # song song KHÔNG áp dụng; tài liệu nộp bàn về ICC (CONSORT-SW 7a) không phải ghi một DE không ai dùng
+    btcm = cp.get("bien_the_co_mau")
+    if isinstance(btcm, dict) and not btcm.get("loi") and btcm.get("n"):
+        de = None
     tep = sorted({p for t in TAI_LIEU_NOP_TIEN_TO for p in out_dir.glob(f"{t}*.md")})
     if not tep or n is None:
         return None
