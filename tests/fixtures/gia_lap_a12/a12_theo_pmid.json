@@ -35,6 +35,13 @@
    ],
    "source": "pubmed"
   },
+  "16799359": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "16829207": {
    "status": "ok",
    "sources_tried": [
@@ -229,6 +236,13 @@
    ],
    "source": "pubmed"
   },
+  "23989679": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "24221694": {
    "status": "ok",
    "sources_tried": [
@@ -251,6 +265,13 @@
    "source": "pubmed"
   },
   "24846373": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "24933494": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -355,6 +376,13 @@
    ],
    "source": "pubmed"
   },
+  "27283160": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "27422768": {
    "status": "ok",
    "sources_tried": [
@@ -363,6 +391,13 @@
    "source": "pubmed"
   },
   "27492293": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "27733354": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -586,6 +621,13 @@
    ],
    "source": "pubmed"
   },
+  "34454418": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "34622475": {
    "status": "ok",
    "sources_tried": [
@@ -712,6 +754,13 @@
    ],
    "source": "pubmed"
   },
+  "36695297": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "36803662": {
    "status": "ok",
    "sources_tried": [
@@ -734,6 +783,13 @@
    "source": "pubmed"
   },
   "36972254": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "37121447": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1034,6 +1090,13 @@
    ],
    "source": "pubmed"
   },
+  "40281211": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "40294593": {
    "status": "ok",
    "sources_tried": [
@@ -1153,6 +1216,13 @@
    ],
    "source": "pubmed"
   },
+  "41186866": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "41191358": {
    "status": "ok",
    "sources_tried": [
@@ -1224,6 +1294,13 @@
    "source": "pubmed"
   },
   "41875030": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "41950472": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1370,6 +1447,13 @@
    ],
    "source": "pubmed"
   },
+  "42552813": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "42566081": {
    "status": "ok",
    "sources_tried": [
@@ -1462,6 +1546,20 @@
    "source": "pubmed"
   },
   "42952754": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "43000000": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "43000001": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1569,6 +1667,27 @@
    "volume": "337",
    "issue": "8733",
    "pages": "85-9"
+  },
+  "16799359": {
+   "status": "resolved",
+   "title": "Quality improvement strategies for hypertension management: a systematic review.",
+   "authors": "Walsh JM, McDonald KM, Shojania KG, Sundaram V, Nayak S",
+   "journal": "Medical care",
+   "year": "2006",
+   "doi": "10.1097/01.mlr.0000220260.30768.32",
+   "n_authors": 8,
+   "authors_6": [
+    "Walsh JM",
+    "McDonald KM",
+    "Shojania KG",
+    "Sundaram V",
+    "Nayak S",
+    "Lewis R"
+   ],
+   "journal_abbr": "Med Care",
+   "volume": "44",
+   "issue": "7",
+   "pages": "646-57"
   },
   "16829207": {
    "status": "resolved",
@@ -1941,6 +2060,27 @@
    "year": "2013",
    "doi": "10.1002/clc.22181"
   },
+  "23989679": {
+   "status": "resolved",
+   "title": "Improved blood pressure control associated with a large-scale hypertension program.",
+   "authors": "Jaffe MG, Lee GA, Young JD, Sidney S, Go AS",
+   "journal": "JAMA",
+   "year": "2013",
+   "doi": "10.1001/jama.2013.108769",
+   "n_authors": 5,
+   "authors_6": [
+    "Jaffe MG",
+    "Lee GA",
+    "Young JD",
+    "Sidney S",
+    "Go AS"
+   ],
+   "journal_abbr": "JAMA",
+   "volume": "310",
+   "issue": "7",
+   "pages": "699-705",
+   "pmcid": "PMC4270203"
+  },
   "24221694": {
    "status": "resolved",
    "title": "Aspirin and non-aspirin NSAIDs increase risk of colonic diverticular bleeding: a systematic review and meta-analysis.",
@@ -2011,6 +2151,31 @@
    "journal": "Heart rhythm",
    "year": "2014",
    "doi": "10.1016/j.hrthm.2014.05.015"
+  },
+  "24933494": {
+   "status": "resolved",
+   "title": "Team-based care and improved blood pressure control: a community guide systematic review.",
+   "authors": "Proia KK, Thota AB, Njie GJ, Finnie RK, Hopkins DP",
+   "journal": "American journal of preventive medicine",
+   "year": "2014",
+   "doi": "10.1016/j.amepre.2014.03.004",
+   "n_authors": 14,
+   "authors_6": [
+    "Proia KK",
+    "Thota AB",
+    "Njie GJ",
+    "Finnie RK",
+    "Hopkins DP",
+    "Mukhtar Q"
+   ],
+   "nhom_tac_gia": [
+    "Community Preventive Services Task Force"
+   ],
+   "journal_abbr": "Am J Prev Med",
+   "volume": "47",
+   "issue": "1",
+   "pages": "86-99",
+   "pmcid": "PMC4672378"
   },
   "24937265": {
    "status": "resolved",
@@ -2228,6 +2393,25 @@
    "issue": "1",
    "pages": "109-20"
   },
+  "27283160": {
+   "status": "resolved",
+   "title": "Interrupted time series regression for the evaluation of public health interventions: a tutorial.",
+   "authors": "Bernal JL, Cummins S, Gasparrini A",
+   "journal": "International journal of epidemiology",
+   "year": "2017",
+   "doi": "10.1093/ije/dyw098",
+   "n_authors": 3,
+   "authors_6": [
+    "Bernal JL",
+    "Cummins S",
+    "Gasparrini A"
+   ],
+   "journal_abbr": "Int J Epidemiol",
+   "volume": "46",
+   "issue": "1",
+   "pages": "348-355",
+   "pmcid": "PMC5407170"
+  },
   "27422768": {
    "status": "resolved",
    "title": "Safety of metamizole: a systematic review of the literature.",
@@ -2243,6 +2427,27 @@
    "journal": "Hu li za zhi The journal of nursing",
    "year": "2016",
    "doi": "10.6224/JN.63.4.25"
+  },
+  "27733354": {
+   "status": "resolved",
+   "title": "ROBINS-I: a tool for assessing risk of bias in non-randomised studies of interventions.",
+   "authors": "Sterne JA, Hernán MA, Reeves BC, Savović J, Berkman ND",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2016",
+   "doi": "10.1136/bmj.i4919",
+   "n_authors": 35,
+   "authors_6": [
+    "Sterne JA",
+    "Hernán MA",
+    "Reeves BC",
+    "Savović J",
+    "Berkman ND",
+    "Viswanathan M"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "355",
+   "pages": "i4919",
+   "pmcid": "PMC5062054"
   },
   "27881078": {
    "status": "resolved",
@@ -2734,6 +2939,27 @@
    "pages": "957-980",
    "pmcid": "PMC8446938"
   },
+  "34454418": {
+   "status": "resolved",
+   "title": "Evaluation of statistical methods used in the analysis of interrupted time series studies: a simulation study.",
+   "authors": "Turner SL, Forbes AB, Karahalios A, Taljaard M, McKenzie JE",
+   "journal": "BMC medical research methodology",
+   "year": "2021",
+   "doi": "10.1186/s12874-021-01364-0",
+   "n_authors": 5,
+   "authors_6": [
+    "Turner SL",
+    "Forbes AB",
+    "Karahalios A",
+    "Taljaard M",
+    "McKenzie JE"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "21",
+   "issue": "1",
+   "pages": "181",
+   "pmcid": "PMC8403376"
+  },
   "34622475": {
    "status": "resolved",
    "title": "Association of proton-pump inhibitor use with adverse health outcomes: A systematic umbrella review of meta-analyses of cohort studies and randomised controlled trials.",
@@ -3037,6 +3263,28 @@
    "issue": "5",
    "pages": "1975-1982"
   },
+  "36695297": {
+   "status": "resolved",
+   "title": "Improvement in Blood Pressure Control in Safety Net Clinics Receiving 2 Versions of a Scalable Quality Improvement Intervention: BP MAP A Pragmatic Cluster Randomized Trial.",
+   "authors": "Fontil V, Modrow MF, Cooper-DeHoff RM, Wozniak G, Rakotz M",
+   "journal": "Journal of the American Heart Association",
+   "year": "2023",
+   "doi": "10.1161/JAHA.121.024975",
+   "n_authors": 14,
+   "authors_6": [
+    "Fontil V",
+    "Modrow MF",
+    "Cooper-DeHoff RM",
+    "Wozniak G",
+    "Rakotz M",
+    "Todd J"
+   ],
+   "journal_abbr": "J Am Heart Assoc",
+   "volume": "12",
+   "issue": "3",
+   "pages": "e024975",
+   "pmcid": "PMC9973613"
+  },
   "36803662": {
    "status": "resolved",
    "title": "Impact of health literacy and social support on medication adherence in patients with hypertension: a cross-sectional community-based study.",
@@ -3112,6 +3360,31 @@
    "issue": "3",
    "pages": "e0281559",
    "pmcid": "PMC10042355"
+  },
+  "37121447": {
+   "status": "resolved",
+   "title": "Economics of Team-Based Care for Blood Pressure Control: Updated Community Guide Systematic Review.",
+   "authors": "Jacob V, Reynolds JA, Chattopadhyay SK, Nowak K, Hopkins DP",
+   "journal": "American journal of preventive medicine",
+   "year": "2023",
+   "doi": "10.1016/j.amepre.2023.04.013",
+   "n_authors": 12,
+   "authors_6": [
+    "Jacob V",
+    "Reynolds JA",
+    "Chattopadhyay SK",
+    "Nowak K",
+    "Hopkins DP",
+    "Fulmer E"
+   ],
+   "nhom_tac_gia": [
+    "Community Preventive Services Task Force"
+   ],
+   "journal_abbr": "Am J Prev Med",
+   "volume": "65",
+   "issue": "4",
+   "pages": "735-754",
+   "pmcid": "PMC10527860"
   },
   "37203233": {
    "status": "resolved",
@@ -3674,6 +3947,28 @@
    "issue": "5",
    "pages": "633-654"
   },
+  "40281211": {
+   "status": "resolved",
+   "title": "Blood pressure control, hypertension phenotypes, and albuminuria: outcomes of the comprehensive Basel Postpartum Hypertension Registry.",
+   "authors": "Hotz LN, Burkard T, Rana A, Wenker CA, Jalanthiran S",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "year": "2025",
+   "doi": "10.1038/s41440-025-02191-2",
+   "n_authors": 18,
+   "authors_6": [
+    "Hotz LN",
+    "Burkard T",
+    "Rana A",
+    "Wenker CA",
+    "Jalanthiran S",
+    "Piattini L"
+   ],
+   "journal_abbr": "Hypertens Res",
+   "volume": "48",
+   "issue": "7",
+   "pages": "2095-2107",
+   "pmcid": "PMC12229887"
+  },
   "40294593": {
    "status": "resolved",
    "title": "SPIRIT 2025 Statement: Updated Guideline for Protocols of Randomized Trials.",
@@ -3940,6 +4235,28 @@
    "issue": "1",
    "pages": "151"
   },
+  "41186866": {
+   "status": "resolved",
+   "title": "Effectiveness of Mailed Patient Activation Letters for Blood Pressure Control: A Randomized Quality Improvement Trial.",
+   "authors": "Cheng MKW, Eseigbe MO, Orozco JH, Park S, Modrow MF",
+   "journal": "Journal of general internal medicine",
+   "year": "2026",
+   "doi": "10.1007/s11606-025-09946-0",
+   "n_authors": 7,
+   "authors_6": [
+    "Cheng MKW",
+    "Eseigbe MO",
+    "Orozco JH",
+    "Park S",
+    "Modrow MF",
+    "Fontil V"
+   ],
+   "journal_abbr": "J Gen Intern Med",
+   "volume": "41",
+   "issue": "7",
+   "pages": "1920-1927",
+   "pmcid": "PMC13176366"
+  },
   "41191358": {
    "status": "resolved",
    "title": "Text Messaging and Video Stories to Support Hypertension Self-Management in Black Veterans: A Randomized Clinical Trial.",
@@ -4091,6 +4408,28 @@
    "volume": "14",
    "pages": "e69546",
    "pmcid": "PMC13011998"
+  },
+  "41950472": {
+   "status": "resolved",
+   "title": "Multifaceted Strategies for Hypertension Control in Low-Income Patients.",
+   "authors": "Mills KT, Krousel-Wood M, Peacock EM, Chen J, Allouch F",
+   "journal": "The New England journal of medicine",
+   "year": "2026",
+   "doi": "10.1056/NEJMoa2504068",
+   "n_authors": 20,
+   "authors_6": [
+    "Mills KT",
+    "Krousel-Wood M",
+    "Peacock EM",
+    "Chen J",
+    "Allouch F",
+    "Carreras AK"
+   ],
+   "journal_abbr": "N Engl J Med",
+   "volume": "394",
+   "issue": "14",
+   "pages": "1376-1387",
+   "pmcid": "PMC13124202"
   },
   "41980662": {
    "status": "resolved",
@@ -4435,6 +4774,26 @@
    "pages": "58",
    "pmcid": "PMC13426450"
   },
+  "42552813": {
+   "status": "resolved",
+   "title": "Hypertension Control Rates Before and After Implementation of a Multicomponent Quality Improvement Program in Medicare Beneficiaries Primarily of Hispanic Origin in a Large Health System in South Florida, 2011-2018.",
+   "authors": "Chaves PHM, DeSoria M, Roque L, Mas RJ",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "year": "2026",
+   "doi": "10.1111/jch.70297",
+   "n_authors": 4,
+   "authors_6": [
+    "Chaves PHM",
+    "DeSoria M",
+    "Roque L",
+    "Mas RJ"
+   ],
+   "journal_abbr": "J Clin Hypertens (Greenwich)",
+   "volume": "28",
+   "issue": "8",
+   "pages": "e70297",
+   "pmcid": "PMC13438882"
+  },
   "42566081": {
    "status": "resolved",
    "title": "Are SGLT2 inhibitors really associated with increased urinary tract infection risk? A trial-level meta-analysis across type 2 diabetes, heart failure, and chronic kidney disease.",
@@ -4657,6 +5016,36 @@
    "journal_abbr": "Front Endocrinol (Lausanne)",
    "volume": "17",
    "pages": "1955431"
+  },
+  "43000000": {
+   "status": "resolved",
+   "title": "Implementation of Single-Pill Combination Therapy Through Team-Based Care for Hypertension Control in Resource-Constrained Settings: Research Summary.",
+   "authors": null,
+   "journal": "JAMA",
+   "year": "2026",
+   "doi": "10.1001/jama.2026.24330",
+   "journal_abbr": "JAMA",
+   "pages": "e2624330"
+  },
+  "43000001": {
+   "status": "resolved",
+   "title": "Implementation of Single-Pill Combination Therapy Through Team-Based Care for Hypertension Control in Resource-Constrained Settings: A Cluster Randomized Clinical Trial.",
+   "authors": "Lopez-Lopez JP, Duncan J, Chen J, Mills KT, Ferguson T",
+   "journal": "JAMA",
+   "year": "2026",
+   "doi": "10.1001/jama.2026.24169",
+   "n_authors": 26,
+   "authors_6": [
+    "Lopez-Lopez JP",
+    "Duncan J",
+    "Chen J",
+    "Mills KT",
+    "Ferguson T",
+    "Reyes M"
+   ],
+   "journal_abbr": "JAMA",
+   "pages": "e2624169",
+   "pmcid": "PMC13746250"
   },
   "7063747": {
    "status": "resolved",

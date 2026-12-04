@@ -1070,11 +1070,17 @@ def _cohort_style_wrong_method_warning(design_code: str, script_name: str) -> st
     )
 
 
-def _nhan_hiep_bien(covars, design_code: str) -> str:
+def _nhan_hiep_bien(covars, design_code: str, its: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
-    nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền)."""
+    nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
+
+    04/12/2026 (kịch bản trọn vòng ITS): hồi quy phân đoạn chạy trên chuỗi TỔNG HỢP (một giá trị mỗi thời điểm) với ba
+    số hạng SAP §4 khoá — không có hiệp biến cấp cá nhân. Trước bản vá ô «[xem SAP §5]» giữ G6 ở
+    DRAFT_NEEDS_HUMAN_PARAMETERS (G6-AUTO-07) dù cả bốn phân tích đã chạy và kiểm chéo R/SPSS khớp."""
     if covars:
         return ", ".join(covars)
+    if its:
+        return "Không áp dụng — hồi quy phân đoạn trên chuỗi tổng hợp (mô hình SAP §4 không có hiệp biến)"
     if design_code == "sr_ma":
         return "Không áp dụng — tổng hợp cấp nghiên cứu (yếu tố điều chỉnh là moderator của meta-regression nếu SAP §7 "\
                "khai)"
@@ -1147,7 +1153,7 @@ def make_r01_cleaning(v: dict, design_code: str = "cohort", out: Optional[Path] 
 # Biến phơi nhiễm: {exposure}
 # Biến kết cục  : {outcome}
 # Thời gian TD  : {time_col if time_col in can else "— (thiết kế không có biến thời gian)"}
-# Covariates    : {_nhan_hiep_bien(covars, design_code)}
+# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}
 # KHÔNG đọc dữ liệu thô, KHÔNG làm sạch lại (làm sạch đã xong và khoá ở G5) —
 # chỉ tính biến phái sinh đã duyệt và chuyển kiểu XÁC ĐỊNH; mọi thay đổi giá trị phải quay lại G5 + khoá lại.
 # ============================================================
@@ -1258,7 +1264,7 @@ def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
 # ============================================================
 # 02_tables.R — Bảng đặc điểm nền (Table 1) và thống kê mô tả
 # Biến phân nhóm: {group_note}
-# Covariates    : {_nhan_hiep_bien(covars, design_code)}
+# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}
 # ============================================================
 
 source(here::here("scripts", "00_setup.R"))
@@ -3256,6 +3262,22 @@ TABLE_SHELLS = {
 # định khi SAP không khai mô hình thứ bậc); generate_artifact() chọn bộ này
 # khi v["outcome_ordinal"] bật, cùng nhánh với _r03_cross_ordinal_with_vars
 # để bảng kết quả và script không nói hai thứ khác nhau.
+#: 04/12/2026: chuỗi thời gian ngắt quãng (SAP §4 họ «its») — bảng theo hồi quy phân đoạn, không phải Cox/HR.
+TABLE_SHELLS_ITS = [
+    ("Bảng 1 — Mô tả chuỗi theo giai đoạn (scripts/02_tables.R)", [
+        ("Giai đoạn", "Số thời điểm", "Kết cục TB±SD", "Min–max"),
+        ("Trước can thiệp", "[chạy 02_tables.R]", "[chạy]", "[chạy]"),
+        ("Sau can thiệp", "[chạy 02_tables.R]", "[chạy]", "[chạy]"),
+    ]),
+    ("Bảng 2 — Hồi quy phân đoạn, sai số AR(1), REML, bậc tự do Satterthwaite (SAP §4)", [
+        ("Tham số", "Ước lượng", "95%CI", "p"),
+        ("Độ dốc trước can thiệp (β1)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+        ("Thay đổi mức (β2)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+        ("Thay đổi độ dốc (β3)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+        ("Tự tương quan bậc 1 (ρ)", "[chạy 03_analysis.R]", "—", "—"),
+    ]),
+]
+
 TABLE_SHELLS_CROSS_ORDINAL = [
     ("Bảng 1 — Đặc điểm nền", [
         ("Biến", "Phơi nhiễm+ (N=[CẦN])", "Phơi nhiễm- (N=[CẦN])", "SMD / p"),
@@ -3628,7 +3650,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     # SỬA: fallback về TABLE_SHELLS["cohort"] cho design_code lạ (không nằm
     # trong 6 key đã định nghĩa) sẽ hiện bảng Cox/HR sai — dùng placeholder
     # trung lập [CẦN] thay vì bịa loại phân tích không khớp thiết kế thật.
-    if outcome_ordinal:
+    if v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = TABLE_SHELLS_ITS
+    elif outcome_ordinal:
         tables = TABLE_SHELLS_CROSS_ORDINAL
     elif design_code == "case_control":  # 23/11/2026: tiêu đề Bảng 2 theo họ SAP §4 (không in cứng «Conditional»)
         tables = [(t.replace("(Conditional logistic)", "(logistic có điều kiện theo bộ ghép)" if v.get("logistic_dk")
@@ -3688,6 +3712,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "qualitative":     _SCRIPT03_INFO["qualitative"][0],
     }
     analysis_name = analysis_name_map.get(design_code, "[CẦN XÁC ĐỊNH THEO SAP]")
+    if v.get("its"):  # 04/12/2026: cùng cờ với R_ANALYSIS_MAP_FUNC — nhãn trung thực với 03_analysis.R thật
+        analysis_name = ("Chuỗi thời gian ngắt quãng — hồi quy phân đoạn, sai số AR(1), REML, bậc tự do Satterthwaite "
+                         "(thay đổi mức β2, thay đổi độ dốc β3)")
 
     lines = [
         "# A7 — R ANALYSIS SCRIPTS + PYTHON CLI + SAP THỰC THI (DRAFT — SKELETON)",
@@ -3708,9 +3735,11 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "| Vai trò | Tên biến | Ghi chú |",
         "|---|---|---|",
         f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
-        f"| Kết cục chính (outcome) | `{outcome}` | 1=biến cố, 0=censored |",
-        f"| Thời gian theo dõi | `{time_col}` | Đơn vị: tháng |",
-        f"| Covariates | `{_nhan_hiep_bien(covars, design_code)}` | Nhân khẩu + lab + bệnh nền |",
+        f"| Kết cục chính (outcome) | `{outcome}` | "
+        f"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |",
+        f"| Thời gian theo dõi | `{time_col}` | {'Thời điểm của chuỗi' if v.get('its') else 'Đơn vị: tháng'} |",
+        f"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}` | "
+        f"{'Không có — đơn vị phân tích là điểm thời gian' if v.get('its') else 'Nhân khẩu + lab + bệnh nền'} |",
         "",
         "**Log phát hiện biến:**",
         det_log,
@@ -4031,6 +4060,10 @@ def main():
                 v["pls_sem"] = PLS.mo_hinh_hop_dong(_hd_pls)
             except PLS.TuChoi as e:
                 v.setdefault("detection_log", []).append(f"⚠️  SAP §4 khai PLS-SEM nhưng khối mô hình hỏng: {e}")
+    # 04/12/2026 (kịch bản trọn vòng cohort_its): SAP §4 khoá họ «its» (hồi quy phân đoạn — họ độc quyền của hợp đồng
+    # SAP) ⇒ 03_analysis.R là hồi quy phân đoạn AR(1)-REML; khuôn theo effect_type (MD ⇒ lm) sẽ làm G6-AUTO-09 chặn vì
+    # họ «linear» không thuộc SAP. Cùng nguồn hợp đồng với cổng G6 và chay_sap_g6.
+    v["its"] = (not _loi_hd_pls and "its" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
     if v["mo_ta_ty_le"] or v["pls_sem"] or design_code in ("sr_ma", "qualitative"):
         v["detection_log"] = [("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
@@ -4086,7 +4119,7 @@ def main():
     print(f"  → Phơi nhiễm : {v['exposure']}")
     print(f"  → Kết cục    : {v['outcome']}")
     print(f"  → Thời gian  : {v['time_col']}")
-    print(f"  → Covariates : {', '.join(v['covariates']) if v['covariates'] else '(fallback: age,sex,dm,htn)'}")
+    print(f"  → Covariates : {_nhan_hiep_bien(v['covariates'], design_code, bool(v.get('its')))}")
     print("  → Detection log:")
     for log_line in v["detection_log"]:
         print(f"     {log_line}")
@@ -4294,6 +4327,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
     # vòng 2 xác nhận đây là bug thiếu sót (bug of omission) thật.
     if v.get("pls_sem"):  # 23/11/2026: SAP §4 khoá PLS-SEM — mọi thiết kế, trước mọi nhánh theo effect_type
         return _r03_pls_sem(v)
+    if v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn (chuỗi thời gian ngắt quãng) — trước nhánh effect_type
+        return _r03_its_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -4604,6 +4639,40 @@ summary(boot, alpha = 0.10)  # KTC 90% hai phía cho HTMT
 
 message("03_analysis.R (PLS-SEM) — dữ liệu ĐÃ KHOÁ (G5)")
 """)
+
+
+def _r03_its_with_vars(v: dict) -> str:
+    """04/12/2026 (kịch bản trọn vòng cohort_its): chuỗi thời gian ngắt quãng — hồi quy phân đoạn, sai số tự tương quan
+    bậc 1, REML, bậc tự do Satterthwaite sàn 2 (SAP §4 họ «its»; Bernal 2017 PMID 27283160; Turner 2021 PMID 34454418).
+
+    CÙNG tham số hoá với lượt chạy chính thức (`phan_tich_thiet_ke_dac_thu`, loại `chuoi_thoi_gian`): sắp theo thời
+    điểm, t = 1..n, X = giai đoạn sau, tX = (t − t₁)·X ⇒ β2 = thay đổi mức tại điểm sau đầu tiên, β3 = thay đổi độ dốc.
+    Biến: kết cục theo SAP §2, thời điểm = vai «thoi_gian» của ma trận biến, giai đoạn = vai «phoi_nhiem». Dòng mô hình
+    THI HÀNH (◆) để G6-AUTO-09 đối chiếu họ «its»; ước lượng chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    y, t, x = v["outcome"], v["time_col"], v["exposure"]
+    return f"""\
+# 03_analysis.R — Chuỗi thời gian ngắt quãng: hồi quy phân đoạn, sai số AR(1), REML (SAP §4)
+# Biến: kết cục={y} | thời điểm={t} | giai đoạn sau can thiệp={x} (0 = trước, 1 = sau)
+# Một hàng = một thời điểm (dữ liệu chuỗi tổng hợp); mô hình KHÔNG dùng OLS (sai số tự tương quan).
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# d <- df[order(df${t}), ]  # ◆ MÔ HÌNH CHÍNH (SAP §4) — sắp chuỗi theo thời điểm
+# d$its_t <- seq_len(nrow(d)); d$its_x <- as.numeric(d${x})  # ◆ MÔ HÌNH CHÍNH (SAP §4) — trục thời gian, giai đoạn
+# n0 <- sum(d$its_x == 0); d$its_tx <- (d$its_t - (n0 + 1)) * d$its_x  # ◆ MÔ HÌNH CHÍNH (SAP §4) — số hạng độ dốc
+# fit_its <- nlme::gls({y} ~ its_t + its_x + its_tx, data = d, correlation = nlme::corAR1(form = ~ its_t),  # ◆ MÔ HÌNH CHÍNH (SAP §4)
+#                      method = "REML")
+# summary(fit_its)
+
+# Bậc tự do Satterthwaite (Turner 2021) qua emmeans — báo cáo với sàn 2 theo SAP §4:
+# muc <- emmeans::emmeans(fit_its, ~its_x, at = list(its_x = c(0, 1), its_t = n0 + 1, its_tx = 0),
+#                         mode = "satterthwaite")
+# doc <- emmeans::emmeans(fit_its, ~its_tx, at = list(its_x = 1, its_t = n0 + 1, its_tx = c(0, 1)),
+#                         mode = "satterthwaite")
+# print(summary(pairs(muc, reverse = TRUE)))  # β2 — thay đổi mức + 95%CI
+# print(summary(pairs(doc, reverse = TRUE)))  # β3 — thay đổi độ dốc + 95%CI
+
+message("03_analysis.R (chuỗi thời gian ngắt quãng) — Biến: {y}/{t}/{x} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
 
 
 def _r03_cross_ty_le_with_vars(v: dict) -> str:

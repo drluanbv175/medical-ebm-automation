@@ -1306,6 +1306,10 @@ def _vancouver(pid: str, md: dict) -> Optional[str]:
         vi_tri += f";{md['volume']}" + (f"({md['issue']})" if RS.is_present(md.get("issue")) else "")
         if RS.is_present(md.get("pages")):
             vi_tri += f":{md['pages']}"
+    elif RS.is_present(vi_tri) and RS.is_present(md.get("pages")):
+        # 04/12/2026 (lượt trọn vòng ITS): bài đăng trước số (online first) — PubMed đã có mã bài (e-locator, vd
+        # «e2624169») mà chưa có tập ⇒ NLM «năm:mã bài». Trước bản vá mục chỉ ghi «JAMA. 2026.» ⇒ K13 đỏ.
+        vi_tri = f"{vi_tri}:{md['pages']}"
     tap_chi = md.get("journal_abbr") if RS.is_present(md.get("journal_abbr")) else md.get("journal")
     dong = " ".join(x for x in ((ten + ".") if RS.is_present(ten) else "", tieu_de,
                                 (f"{tap_chi}." if RS.is_present(tap_chi) else ""),
@@ -1807,6 +1811,11 @@ def build_display_items(cps, meta=None) -> str:
     # 22/11/2026: Hình 2 theo thiết kế VÀ mục tiêu G1 — cắt ngang chỉ mô tả không có «forest plot yếu tố liên quan».
     g1 = (((meta or {}).get("gate_params") or {}).get("G1") or {}) if isinstance(meta, dict) else {}
     fig2_title, fig2_requirements = S.hinh_theo_thiet_ke(code, g1.get("objectives"))
+    # 05/12/2026 (lượt trọn vòng ITS 4): biến thể có hình chính riêng — ITS từng nhận «Kaplan-Meier/forest plot HR» của
+    # mã chuỗi cohort trong khi G6 vẽ chuỗi thời gian ngắt quãng
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    fig2_title, fig2_requirements = BT.hinh_2_g10(meta) or (fig2_title, fig2_requirements)
     rows = list(S.DISPLAY_ITEM_CORE) + [
         ("Hình 2", fig2_title, fig2_requirements),
     ]

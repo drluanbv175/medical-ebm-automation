@@ -406,7 +406,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     phu_thuoc (tuổi). ghep_cap (23/11/2026): bệnh–chứng ghép cặp cá thể 1 ca : so_chung chứng — dòng ca (sinh_du_lieu
     đặt ở mỗi (so_chung + 1) dòng) cùng so_chung dòng sau là MỘT bộ ghép (mã ở cột `cot`); chứng chép đúng biến `dung`
     của ca và lệch không quá `lech[biến]` đơn vị ở biến liên tục. buoc_thang (04/12/2026): RCT cụm bậc thang — xem
-    `_sinh_buoc_thang`. bat_cheo (04/12/2026): RCT bắt chéo 2 × 2, mỗi người một dòng — xem `_sinh_bat_cheo`."""
+    `_sinh_buoc_thang`. bat_cheo (04/12/2026): RCT bắt chéo 2 × 2, mỗi người một dòng — xem `_sinh_bat_cheo`.
+    chuoi_thoi_gian (04/12/2026): chuỗi thời gian ngắt quãng, mỗi dòng MỘT thời điểm — xem `_sinh_chuoi_thoi_gian`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -432,6 +433,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     bc = bien_the.get("bat_cheo")
     if bc and pn:
         _sinh_bat_cheo(rows, bc, pn, rng)
+    ct = bien_the.get("chuoi_thoi_gian")
+    if ct and kc and pn:
+        _sinh_chuoi_thoi_gian(rows, ct, kc, pn, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -539,6 +543,43 @@ def _sinh_bat_cheo(rows: List[Dict[str, Any]], bc: Mapping[str, Any], pn: str, r
             r[cot] = None
         for cot, ty_le in (bc.get("bien_co") or {}).items():
             r[cot] = _bern(rng, float(ty_le))
+
+
+def _sinh_chuoi_thoi_gian(rows: List[Dict[str, Any]], ct: Mapping[str, Any], kc: str, pn: str,
+                          rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho chuỗi thời gian ngắt quãng (04/12/2026), mỗi dòng MỘT thời điểm t = 1…n (tháng).
+
+    Mô hình hồi quy phân đoạn (Bernal 2017, PMID 27283160) với sai số AR(1) — đúng giả định của bộ tính G3
+    (`co_mau_bien_the._tinh_its`, `sd` là độ lệch chuẩn sai số ĐỔI MỚI u_t):
+    Y_t = nền + β1·t + β2·X_t + β3·(t − (n0 + 1))·X_t + e_t, X_t = [t > n0], e_t = ρ·e_(t−1) + u_t, u_t ~ N(0, sd);
+    e_1 lấy từ phân phối dừng N(0, sd/√(1 − ρ²)). Kết cục ép vào `khoang`, làm tròn 1 chữ số. Cột phụ (nếu khai):
+    huyết áp tâm thu trung bình = nền + he_so·(Y − nền_Y) + nhiễu (định nghĩa thay thế cùng chiều), số người khám mỗi
+    tháng là số nguyên đều trong khoảng. Mã dòng giữ nguyên. Không dùng lâm sàng."""
+    n0 = int(ct["so_diem_truoc"])
+    sd = float(ct["sd"])
+    rho = float(ct["rho"])
+    nen = float(ct["nen"])
+    lo, hi = (float(x) for x in ct["khoang"])
+    ha = ct.get("ha_tt")
+    sn = ct.get("so_nguoi")
+    e = rng.gauss(0, sd / math.sqrt(1 - rho ** 2))
+    for i, r in enumerate(rows):
+        t = i + 1
+        if i:
+            e = rho * e + rng.gauss(0, sd)
+        x = 1 if t > n0 else 0
+        y = (nen + float(ct["doc_truoc"]) * t + float(ct["muc"]) * x
+             + float(ct["doi_doc"]) * (t - (n0 + 1)) * x + e)
+        r[ct["thoi_diem"]] = t
+        r[pn] = x
+        r[kc] = round(min(max(y, lo), hi), 1)
+        if ha:
+            h_lo, h_hi = (float(v) for v in ha["khoang"])
+            h = float(ha["nen"]) + float(ha["he_so"]) * (y - nen) + rng.gauss(0, float(ha["sd"]))
+            r[ha["cot"]] = round(min(max(h, h_lo), h_hi), 1)
+        if sn:
+            s_lo, s_hi = (int(v) for v in sn["khoang"])
+            r[sn["cot"]] = rng.randint(s_lo, s_hi)
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -1217,6 +1258,10 @@ class TronVong:
         ("hiệu chỉnh đa biến", ("hiệu chỉnh đa biến", "đa biến")),
         ("DAG", ("DAG",)),
         ("phân tầng", ("phân tầng",)),
+        # 04/12/2026 (kịch bản ITS): biện pháp «định nghĩa thay thế …» neo vào DÒNG SAP §9 do dinh_nghia_thay_the sinh
+        # («Định nghĩa thay thế của kết cục chính `…`») — không neo cụm trơn «định nghĩa thay thế» vì §8 («Điều chỉnh: …
+        # định nghĩa thay thế và độ nhạy chỉ diễn giải thăm dò») đứng trước và không phải nơi xử lý sai lệch
+        ("định nghĩa thay thế", ("định nghĩa thay thế của kết cục chính",)),
     )
 
     @staticmethod
@@ -2168,7 +2213,8 @@ class TronVong:
     # engine ghi và dẫn ĐÚNG tệp kết quả chứa số đó (bản diễn giải đối chiếu số với tệp nguồn).
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
-                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh")
+                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
+                "its_doc_truoc")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2243,6 +2289,13 @@ class TronVong:
         if lay == "chu_de_1":
             t = next(iter(dt.get("chu_de") or []), None) or {}
             return kq(t.get("ty_le"), t.get("ci_95_wilson"), None, tep_tom, 2)
+        if lay in ("its_muc", "its_doc", "its_doc_truoc"):
+            # 04/12/2026: chuỗi thời gian ngắt quãng — thay đổi mức (β2), thay đổi độ dốc (β3), độ dốc trước (β1); KTC
+            # theo bậc tự do Satterthwaite ĐÃ chặn sàn 2, đúng đơn vị của kết cục. Chỉ đọc khi tóm tắt là lượt ITS.
+            if tom.get("loai_dac_thu") != "chuoi_thoi_gian":
+                return None
+            t = dt.get(lay[len("its_"):]) or {}
+            return kq(t.get("uoc"), t.get("CI_95"), t.get("p"), tep_tom, 2)
         if lay == "pls_beta":  # 23/11/2026: hệ số đường dẫn của giả thuyết chính (đường dẫn khai ở bien_the.pls_sem)
             dd = ((self.kb.get("bien_the") or {}).get("pls_sem") or {}).get("duong_dan_chinh")
             x = next((c for c in (((tom.get("pls_sem") or {}).get("danh_gia") or {}).get("cau_truc") or [])

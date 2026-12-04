@@ -15,15 +15,17 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
   <mục>     mọi khoá trong `BIEN_THE[ma]["muc"]` (chuỗi có nội dung thật, không «[CẦN …]»)
   co_mau    {phuong_phap, nguon, ket_qua} — BẮT BUỘC khi biến thể có cỡ mẫu riêng (`co_mau == "rieng"`): công thức
             của mã chuỗi ở G3 KHÔNG đại diện cho thiết kế này. Biến thể CÓ bộ tính của hệ (stepped_wedge, single_arm,
-            mendelian_randomization — `tools/co_mau_bien_the.py`) phải khai thêm `tham_so` để máy tính lại: ket_qua
-            phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của Simon; «N người» của MR), lực không đạt ⇒ chặn;
-            MR kết cục nhị phân khai `tham_so.ket_cuc = "nhi_phan"` ⇒ ⚪ (ngoài phạm vi Brion 2013)
+            mendelian_randomization, crossover, interrupted_time_series — `tools/co_mau_bien_the.py`) phải khai thêm
+            `tham_so` để máy tính lại: ket_qua phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của Simon; «N người»
+            của MR và bắt chéo; «K điểm sau can thiệp» của ITS), lực không đạt ⇒ chặn; MR kết cục nhị phân khai
+            `tham_so.ket_cuc = "nhi_phan"` ⇒ ⚪ (ngoài phạm vi Brion 2013). ITS: n_truoc/n_sau của bộ tính LẤY TỪ
+            `so_diem_truoc`/`so_diem_sau` của khối (tham_so khai số khác ⇒ lỗi)
 
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
-Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, chuỗi thời gian ngắt
-quãng, trước–sau, chuỗi ca (`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) và MR kết cục nhị phân — con số ở khối
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, trước–sau, chuỗi ca
+(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) và MR kết cục nhị phân — con số ở khối
 `co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các
 chuẩn báo cáo riêng của biến thể.
 
@@ -72,6 +74,10 @@ _TREND = ("TREND 2004", "Des Jarlais DC và cs. Am J Public Health 2004;94(3):36
 _ROBINS_I = ("ROBINS-I", "Sterne JA và cs. BMJ 2016;355:i4919", "27733354")
 _ITS = ("Hồi quy chuỗi thời gian ngắt quãng (hướng dẫn)", "Bernal JL và cs. Int J Epidemiol 2017;46(1):348-55",
         "27283160")
+#: 04/12/2026: so sánh mô phỏng các phương pháp phân tích ITS — REML + Satterthwaite là phương pháp duy nhất giữ độ phủ
+#: KTC ≥ danh nghĩa (đọc toàn văn PMC8403376); bộ tính cỡ mẫu ITS của hệ mô phỏng đúng phương pháp này.
+_TURNER_ITS = ("Phương pháp phân tích chuỗi thời gian ngắt quãng (so sánh mô phỏng)",
+               "Turner SL và cs. BMC Med Res Methodol 2021;21(1):181", "34454418")
 _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
 _STROBE_MR = ("STROBE-MR 2021", "Skrivankova VW và cs. JAMA 2021;326(16):1614-21", "34698778")
 _HUSSEY = ("Hussey & Hughes 2007", "Hussey MA, Hughes JP. Contemp Clin Trials 2007;28(2):182-91", "16829207")
@@ -180,12 +186,54 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "muc": (("chuoi_du_lieu", "Nguồn dữ liệu và đơn vị thời gian của chuỗi"),
                 ("thoi_diem_can_thiep", "Thời điểm bắt đầu can thiệp và giai đoạn chuyển tiếp (nếu có)"),
                 ("mo_hinh", "Hồi quy phân đoạn: thay đổi mức và thay đổi độ dốc sau can thiệp"),
-                ("tu_tuong_quan", "Xử lý tự tương quan và tính mùa vụ (vd Newey–West, ARIMA)"),
+                ("tu_tuong_quan", "Xử lý tự tương quan và tính mùa vụ (vd REML + bậc tự do Satterthwaite — "
+                                  "Turner 2021; ARIMA)"),
                 ("su_kien_dong_thoi", "Can thiệp hoặc sự kiện đồng thời có thể gây nhiễu và cách xử lý (vd chuỗi đối "
                                       "chứng)")),
         "so_diem": True,
-        "co_mau": "rieng", "nguon_co_mau": (_ITS,),
-        "nguon_phuong_phap": (_ITS,),
+        "co_mau": "rieng", "nguon_co_mau": (_TURNER_ITS, _ITS),
+        "nguon_phuong_phap": (_ITS, _TURNER_ITS),
+        # 04/12/2026 (kịch bản trọn vòng cohort_its): mã chuỗi cohort in §4 theo effect_type («t-test hoặc
+        # Mann-Whitney; ANCOVA…» cho MD) ⇒ họ mô hình của SAP là tuyến tính trong khi G6 chạy hồi quy phân đoạn (họ
+        # «its» độc quyền) ⇒ G6-AUTO-09 báo lệch họ. Phân tích chính của ITS không phụ thuộc thước đo hiệu ứng của mã
+        # chuỗi ⇒ §4 in dòng này (phuong_phap_sap4).
+        "phuong_phap_sap4": ("Hồi quy phân đoạn (segmented regression) của chuỗi thời gian ngắt quãng: thay đổi mức "
+                             "(β2) và thay đổi độ dốc (β3) sau can thiệp so với xu hướng trước; sai số tự tương quan "
+                             "bậc 1, ước lượng REML, bậc tự do Satterthwaite sàn 2 (Bernal 2017, PMID 27283160; "
+                             "Turner 2021, PMID 34454418)"),
+        # 04/12/2026 (lượt trọn vòng 3): khuôn §7 luôn in «Kiểm định tương tác: Mô hình với interaction term» — với một
+        # chuỗi tổng hợp không có số hạng tương tác nào để kiểm (bộ máy G6 `chuoi_thoi_gian` khớp đúng một chuỗi) ⇒
+        # đề cương nộp mang cam kết không thực hiện được và K17 STROBE 7 đòi «biến điều chỉnh tác động».
+        "tuong_tac_sap7": ("Không áp dụng — hồi quy phân đoạn trên một chuỗi tổng hợp, mô hình không có số hạng tương "
+                           "tác; nhóm nhỏ (nếu có) phân tích bằng chuỗi riêng của từng nhóm, chỉ diễn giải thăm dò"),
+        # 05/12/2026 (lượt trọn vòng 4): mã chuỗi «cohort» không có hiệp biến ở ma trận G3 ⇒ đề cương thống nhất G10
+        # in «Yếu tố nhiễu: [CẦN BỔ SUNG]» ⇒ G10-AUTO-09 (placeholder) + AUTO-06 REVIEW. Với ITS, nhiễu được kiểm soát
+        # bằng THIẾT KẾ — sự thật cấu trúc, như KHONG_NHIEU của chẩn đoán/dự báo trong quyet_dinh_da_chot.
+        "nhieu_g10": ("Không hiệu chỉnh hiệp biến cá thể — đơn vị phân tích là điểm thời gian của chuỗi tổng hợp; "
+                      "yếu tố thay đổi chậm theo thời gian được kiểm soát bằng xu hướng nền trước can thiệp, sự kiện "
+                      "đồng thời và thay đổi cách đo trình bày ở mục sai lệch"),
+        # 05/12/2026 (lượt trọn vòng 4): G6 kiểm hình theo danh mục của mã chuỗi cohort ⇒ luôn «thiếu bắt buộc:
+        # forest_uoc_luong» (ITS không có ước lượng thô/hiệu chỉnh) và không nhận hình chuỗi thời gian đã vẽ; đề cương
+        # thống nhất G10 ghi Hình 2 «Kaplan-Meier/forest plot HR». Bernal 2017 (PMID 27283160): luôn vẽ chuỗi quan sát
+        # cùng đường hồi quy phân đoạn và phản thực.
+        "thiet_ke_hinh": "its",
+        "hinh_2_g10": ("Biểu đồ chuỗi thời gian ngắt quãng: điểm quan sát, đường hồi quy phân đoạn và đường phản thực",
+                       "Trục thời gian theo đơn vị của chuỗi, vạch mốc can thiệp, thay đổi mức và thay đổi độ dốc kèm "
+                       "KTC 95% theo SAP."),
+        # 05/12/2026 (lượt trọn vòng 5): G1 chép nhãn của MÃ CHUỖI («Nghiên cứu Đoàn hệ (Cohort)») ⇒ bản thảo G7, báo
+        # cáo phản biện G8, gói G9/G10 khai sai thiết kế (STROBE 4). Nhãn riêng của biến thể thay nhãn mã chuỗi ở G1.
+        "nhan_thiet_ke": "Nghiên cứu chuỗi thời gian ngắt quãng (Interrupted time series)",
+        # 05/12/2026 (lượt trọn vòng 5): K18 STROBE 6a «cách theo dõi», 12d «xử lý mất theo dõi» — bản thảo G7 không có
+        # câu nào vì khuôn thuần tập nói về theo dõi TỪNG NGƯỜI. Với chuỗi tổng hợp, câu trả lời là sự thật cấu trúc của
+        # thiết kế (Bernal 2017, PMID 27283160): theo dõi chuỗi qua từng khoảng đo, không có cá thể để mất theo dõi.
+        "ban_thao_g7": {
+            "theo_doi": ("chuỗi tổng hợp được theo dõi liên tục theo từng khoảng đo, trước và sau mốc can thiệp, "
+                         "từ cùng nguồn dữ liệu với cùng định nghĩa kết cục; không theo dõi từng người tham gia"),
+            "mat_theo_doi": ("không áp dụng ở mức cá thể — đơn vị phân tích là điểm thời gian của chuỗi tổng hợp; "
+                             "người bệnh ra vào cơ sở chỉ làm đổi mẫu số của từng khoảng đo (trình bày ở mục kiểm "
+                             "soát sai lệch), khoảng đo thiếu xử lý theo kế hoạch dữ liệu thiếu của SAP và không bị "
+                             "bỏ khỏi chuỗi"),
+        },
     },
     "before_after": {
         "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
@@ -343,13 +391,35 @@ def kiem(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> L
             if not _co(cm.get(khoa)):
                 loi.append(f"co_mau thiếu «{khoa}» — {nhan} (công thức của mã chuỗi ở G3 không đại diện cho "
                            "thiết kế này)")
-        loi += _kiem_bo_tinh(ma, cm)
+        loi += _kiem_bo_tinh(ma, cm, k)
     return loi
 
 
-def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any]) -> List[str]:
+#: Khối biến thể → tham số bộ tính mà G1 đã khai ở chỗ khác: ITS — số điểm trước/sau là MỘT chuỗi (04/12/2026).
+_THAM_SO_TU_KHOI = {"interrupted_time_series": (("so_diem_truoc", "n_truoc"), ("so_diem_sau", "n_sau"))}
+
+
+def _tham_so_bo_tinh(ma: str, k: Optional[Mapping[str, Any]],
+                     ts: Mapping[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
+    """(tham số đem vào bộ tính, lỗi lệch). ITS: `so_diem_truoc`/`so_diem_sau` của khối là nguồn DUY NHẤT của
+    n_truoc/n_sau — tham_so khai số khác ⇒ lỗi (không để bộ tính chứng lực cho một chuỗi khác chuỗi đề tài khai). Số
+    điểm không hợp lệ đã bị `kiem` báo ⇒ không tiêm."""
+    ra, loi = dict(ts), []
+    for khoa_khoi, khoa_ts in _THAM_SO_TU_KHOI.get(ma, ()):
+        v = (k or {}).get(khoa_khoi)
+        if isinstance(v, bool) or not isinstance(v, int) or v < SO_DIEM_TOI_THIEU_ITS:
+            continue
+        if khoa_ts in ts and ts[khoa_ts] != v:
+            loi.append(f"co_mau.tham_so.{khoa_ts} = {ts[khoa_ts]} lệch «{khoa_khoi}» = {v} của khối biến thể — một "
+                       "chuỗi chỉ có một số điểm; sửa cho khớp")
+        ra[khoa_ts] = v
+    return ra, loi
+
+
+def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any], k: Optional[Mapping[str, Any]] = None) -> List[str]:
     """01/12/2026: biến thể có bộ tính của hệ ⇒ máy TÍNH LẠI từ `co_mau.tham_so`; kết quả khai phải chứa đúng số bộ tính
-    ra. Biến thể chưa có bộ tính ⇒ [] (⚪, vẫn dựa vào khai báo có nguồn)."""
+    ra. Biến thể chưa có bộ tính ⇒ [] (⚪, vẫn dựa vào khai báo có nguồn). `k`: khối biến thể (ITS lấy số điểm từ
+    đó)."""
     import co_mau_bien_the as CMB  # noqa: PLC0415
 
     if ma not in CMB.BIEN_THE_CO_BO_TINH:
@@ -358,8 +428,9 @@ def _kiem_bo_tinh(ma: str, cm: Mapping[str, Any]) -> List[str]:
     if not isinstance(ts, Mapping):
         return [f"co_mau thiếu «tham_so» — biến thể «{ma}» có bộ tính của hệ (tools/co_mau_bien_the.py): khai tham số "
                 "để máy tính lại cỡ mẫu"]
+    ts, loi_lech = _tham_so_bo_tinh(ma, k, ts)
     kq = CMB.tinh(ma, ts)
-    loi = list(kq["loi"])
+    loi = loi_lech + list(kq["loi"])
     # 04/12/2026: «38.852 người» (nhóm nghìn K11) khớp bộ tính ra 38852 — bỏ dấu chấm nhóm nghìn trước khi so
     ket_qua = re.sub(r"(?<=\d)\.(?=\d{3}(?!\d))", "", re.sub(r"\s+", " ", str(cm.get("ket_qua") or "")))
     thieu = [x for x in kq["can_co"] if x not in ket_qua]
@@ -376,7 +447,7 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
     cm = k.get("co_mau") if isinstance(k.get("co_mau"), dict) else {}
     if k.get("ma") not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return ""
-    kq = CMB.tinh(str(k["ma"]), cm["tham_so"])
+    kq = CMB.tinh(str(k["ma"]), _tham_so_bo_tinh(str(k["ma"]), k, cm["tham_so"])[0])
     return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
 
 
@@ -397,7 +468,58 @@ def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Op
     cm = k.get("co_mau") if isinstance(k.get("co_mau"), Mapping) else {}
     if ma not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return None
-    return CMB.n_toi_thieu(ma, cm["tham_so"], he_so=he_so, luc=luc, alpha=alpha)
+    return CMB.n_toi_thieu(ma, _tham_so_bo_tinh(ma, k, cm["tham_so"])[0], he_so=he_so, luc=luc, alpha=alpha)
+
+
+def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Phương pháp CHÍNH mà SAP §4 phải in khi biến thể có phân tích riêng không suy được từ thước đo hiệu ứng của mã
+    chuỗi (04/12/2026 — ITS: hồi quy phân đoạn); None khi không khai biến thể hoặc biến thể dùng phương pháp của mã
+    chuỗi. `run_g4_auto` dùng dòng này thay dòng theo effect_type, nên họ mô hình SAP (hop_dong_sap.ho_mo_hinh) khớp
+    phân tích G6 thật."""
+    v = tra(meta).get("phuong_phap_sap4")
+    return str(v) if v else None
+
+
+def tuong_tac_sap7(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Dòng «Kiểm định tương tác» của SAP §7 khi biến thể không có số hạng tương tác (04/12/2026 — ITS một chuỗi tổng
+    hợp); None ⇒ giữ dòng khuôn của mã chuỗi."""
+    v = tra(meta).get("tuong_tac_sap7")
+    return str(v) if v else None
+
+
+def nhieu_g10(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Dòng «Yếu tố nhiễu» của đề cương thống nhất G10 khi biến thể kiểm soát nhiễu bằng thiết kế (05/12/2026 — ITS);
+    None ⇒ quyet_dinh_da_chot rút từ mã chuỗi/ma trận G3 như cũ."""
+    v = tra(meta).get("nhieu_g10")
+    return str(v) if v else None
+
+
+def thiet_ke_hinh(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Khoá danh mục hình riêng của biến thể ở `ve_bieu_do.DANH_MUC` (05/12/2026 — ITS: hình chuỗi thời gian thay forest
+    ước lượng hiệu chỉnh của thuần tập); None ⇒ G6 kiểm hình theo mã chuỗi như cũ."""
+    v = tra(meta).get("thiet_ke_hinh")
+    return str(v) if v else None
+
+
+def hinh_2_g10(meta: Optional[Mapping[str, Any]]) -> Optional[Tuple[str, str]]:
+    """(tên, yêu cầu) Hình 2 của danh mục bảng/hình đề cương thống nhất G10 khi biến thể có hình chính riêng (05/12/2026
+    — ITS); None ⇒ `skill_standards.hinh_theo_thiet_ke` theo mã chuỗi."""
+    v = tra(meta).get("hinh_2_g10")
+    return (str(v[0]), str(v[1])) if v else None
+
+
+def nhan_thiet_ke(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Nhãn thiết kế G1 (`design.primary`) của biến thể có nhãn riêng (05/12/2026 — ITS); None ⇒ nhãn của mã chuỗi."""
+    v = tra(meta).get("nhan_thiet_ke")
+    return str(v) if v else None
+
+
+def ban_thao_g7(meta: Optional[Mapping[str, Any]], khoa: str) -> Optional[str]:
+    """Câu bản thảo G7 của biến thể theo khoá («theo_doi» — STROBE 6a, «mat_theo_doi» — STROBE 12d; 05/12/2026 — ITS);
+    None ⇒ G7 giữ khuôn của mã chuỗi."""
+    v = tra(meta).get("ban_thao_g7")
+    v = v.get(khoa) if isinstance(v, dict) else None
+    return str(v) if v else None
 
 
 def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:
@@ -488,6 +610,18 @@ def than_muc_sap(sap_text: str) -> Optional[str]:
     return "\n".join(dong[bat_dau:ket])
 
 
+def _dang_nhan_sap(nhan: str) -> Tuple[str, ...]:
+    """Dạng dòng nhãn có thể gặp trong SAP: nguyên văn sổ VÀ sau chuẩn hoá văn phong run_g4_auto áp khi ghi SAP.
+
+    04/12/2026 (kịch bản trọn vòng ITS): run_g4_auto cho SAP qua `vn_prose_style.clean_generated_prose` — dấu «—» ngắt
+    câu thành «,» — nên nhãn có «—» («… Satterthwaite — Turner 2021 …») không bao giờ khớp nguyên văn ⇒ G4-AUTO-16
+    REVIEW vĩnh viễn cho ITS, MR và scoping review. Giữ dạng nguyên văn cho SAP biên tập tay/sinh trước chuẩn hoá."""
+    import vn_prose_style as _VPS  # noqa: PLC0415
+
+    goc = f"**{nhan}:**"
+    return tuple(dict.fromkeys((goc, _VPS.clean_generated_prose(goc, keep_box=True))))
+
+
 def kiem_sap(meta: Optional[Mapping[str, Any]], sap_text: str) -> List[str]:
     """Lỗi của SAP §18 so với khối biến thể (rỗng = đạt; đề tài không khai ⇒ rỗng)."""
     k, bt = khoi(meta), tra(meta)
@@ -499,7 +633,7 @@ def kiem_sap(meta: Optional[Mapping[str, Any]], sap_text: str) -> List[str]:
     if not bt:
         return [f"mã biến thể «{k.get('ma')}» không thuộc sổ"]
     loi = [f"{SO_MUC_SAP} thiếu dòng «{nhan}»" for _, nhan in (_LY_DO,) + tuple(bt["muc"])
-           if f"**{nhan}:**" not in than]
+           if not any(d in than for d in _dang_nhan_sap(nhan))]
     if bt["co_mau"] == "rieng" and "**Cỡ mẫu theo thiết kế biến thể:**" not in than:
         loi.append(f"{SO_MUC_SAP} thiếu dòng cỡ mẫu theo thiết kế biến thể")
     if _KHUON_O_TRONG.search(than):

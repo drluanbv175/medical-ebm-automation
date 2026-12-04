@@ -184,6 +184,8 @@ _THU_MUC_KET_QUA = ("", "06_ket_qua", "06_phan_tich_R/output")
 _HO_SAP = HD.HO_SAP
 _HO_SCRIPT = (
     ("pls_sem", re.compile(r"\bestimate_pls\s*\(|\bcsem\s*\(", re.I)),
+    # 04/12/2026: hồi quy phân đoạn có sai số AR(1) — nlme::gls(correlation = corAR1) hoặc hàm dùng chung của hệ
+    ("its", re.compile(r"\bcorAR1\s*\(|\bhoi_quy_phan_doan\s*\(", re.I)),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -452,7 +454,8 @@ KC_HIEU_SO_CHUA_HO_TRO = HD.KC_HIEU_SO_CHUA_HO_TRO
 phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 
 
-_HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"}}
+_HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
+               "chuoi_thoi_gian": {"its"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

@@ -88,7 +88,8 @@ from kiem_chuan_de_cuong_theo_muc import (
 TRICH_DAN = r"\[\d+(?:[,–-]\s*\d+)*\]"
 MUC_TIEU_CU_THE = (r"^[ \t]*(?:\d[.)]|-|\*)[ \t]*[*_]*[ \t]*(?:MT\d+[ \t]*:[ \t]*)?(?:Mô tả|Xác định|Phân tích|Đánh "
                    r"giá|"
-                   r"So sánh|Ước tính|Khảo sát|Xây dựng|Kiểm định|Tìm hiểu|Khám phá|Tổng hợp|Phát triển)")
+                   # «Ước lượng» cùng nghĩa «Ước tính» (04/12/2026 — mục tiêu của kịch bản ITS từng bị coi là thiếu)
+                   r"So sánh|Ước tính|Ước lượng|Khảo sát|Xây dựng|Kiểm định|Tìm hiểu|Khám phá|Tổng hợp|Phát triển)")
 TIEU_CHUAN_CHON = r"Tiêu chuẩn (lựa )?chọn"
 TIEU_CHUAN_LOAI = r"Tiêu chuẩn loại"
 KINH_PHI = r"kinh phí|nguồn (tài trợ|kinh phí)"
@@ -108,7 +109,8 @@ XU_LY_THIEU = (r"ca đầy đủ|complete case|đa quy|điền khuyết|imputati
 PP_THONG_KE = (r"hồi quy|kiểm định|chi bình phương|χ²|Mann|Wilcoxon|Fisher|logistic|Poisson|\bCox\b|khoảng tin cậy|KTC"
                r"|phân tích gộp|hiệu ứng ngẫu nhiên")
 CONG_THUC_CO_MAU = r"công thức|Cochran|lực mẫu|độ chính xác|\bpower\b|Riley|\bEPV\b|n\s*=|toàn bộ|bão hoà|bão hòa"
-CO_MAU_CUOI = r"\d[\d.,]*\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp)"
+#: «điểm thời gian» (04/12/2026): cỡ mẫu của chuỗi thời gian ngắt quãng đếm điểm của chuỗi, không đếm người
+CO_MAU_CUOI = r"\d[\d.,]*\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)"
 THAM_SO_NGUON = r"\[\d+|tham khảo|nghiên cứu (trước|thử|của)"
 HAN_CHE = r"hạn chế|sai lệch|sai số"
 SUY_RONG = r"suy rộng|khái quát|giá trị ngoại|tính đại diện|áp dụng cho|chuyển giao"

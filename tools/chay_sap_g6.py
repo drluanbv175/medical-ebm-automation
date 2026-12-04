@@ -135,6 +135,10 @@ THAM_SO = {
     "chi_phi": ("--chi-phi", "s"),
     "hieu_qua": ("--hieu-qua", "s"),
     "nguong_wtp": ("--nguong-wtp", "so"),
+    # 04/12/2026: chuỗi thời gian ngắt quãng — cột thời điểm (số, cách đều) + cột 0/1 giai đoạn sau can thiệp; kết cục
+    # là `outcome` (giá trị tổng hợp mỗi thời điểm). Hồi quy phân đoạn REML-AR(1)-Satterthwaite (Turner 2021).
+    "thoi_diem": ("--thoi-diem", "s"),
+    "sau_can_thiep": ("--sau-can-thiep", "s"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -162,7 +166,7 @@ THAM_SO = {
 }
 DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên quần thể phân tích (tính lúc chạy)
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
-DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te")
+DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -921,7 +925,11 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
         elif loai == "kinh_te":
             ra["kinh_te"] = {"icer": dt_["icer"], "delta_c": dt_["delta_c"], "delta_e": dt_["delta_e"],
                              "goc_phan_tu": dt_["goc_phan_tu"], "nmb_tai_wtp": dt_["nmb_tai_wtp"]}
-        else:
+        elif loai == "chuoi_thoi_gian":  # 04/12/2026: thay đổi mức + độ dốc (REML-AR(1), Satterthwaite sàn 2)
+            ra["chuoi_thoi_gian"] = {"n_truoc": dt_["n_truoc"], "n_sau": dt_["n_sau"], "rho": dt_["rho"],
+                                     **{k: {"uoc_luong": dt_[k]["uoc"], "ci_95": dt_[k]["CI_95"], "p": dt_[k]["p"],
+                                            "df": dt_[k]["df"]} for k in ("muc", "doc")}}
+        elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
                 dth = dt_["dong_thuan_hai_nguoi"]
@@ -1373,6 +1381,12 @@ def dinh_dang_uoc_luong(u: dict) -> str:
     if u.get("dinh_tinh"):
         x = u["dinh_tinh"]
         return f"{x.get('so_chu_de')} chủ đề từ {x.get('n')} bản ghi"
+    if u.get("chuoi_thoi_gian"):
+        x = u["chuoi_thoi_gian"]
+        m, d = x.get("muc") or {}, x.get("doc") or {}
+        return (f"Thay đổi mức {_so(m.get('uoc_luong'))}{_ktc(m.get('ci_95'))}; {_p(m.get('p'))} · thay đổi độ dốc "
+                f"{_so(d.get('uoc_luong'))}{_ktc(d.get('ci_95'))}; {_p(d.get('p'))} · {x.get('n_truoc')} + "
+                f"{x.get('n_sau')} điểm, ρ {_so(x.get('rho'))}")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

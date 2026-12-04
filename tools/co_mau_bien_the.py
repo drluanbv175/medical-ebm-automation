@@ -35,9 +35,18 @@ tính lại:
     n tổng số người (n/2 mỗi trình tự). Lực CHÍNH XÁC theo t không trung tâm, bậc tự do n − 2, NCP = Δ/√(2σw²/n), hai
     phía; n chẵn nhỏ nhất đạt lực. Giả định không có hiệu ứng mang sang (rửa thải đủ). Kiểm bằng mô phỏng (σw = 10,
     Δ = 5 ⇒ 66 người; công thức xấp xỉ chuẩn của cùng bài cho ≈ 63 + hiệu chỉnh t). Cần scipy (nạp trễ); thiếu ⇒ ⚪.
+  • interrupted_time_series (04/12/2026) — hồi quy phân đoạn hai giai đoạn (Bernal 2017, PMID 27283160), sai số AR(1),
+    ước lượng REML + bậc tự do Satterthwaite (Turner 2021, PMID 34454418 — phương pháp duy nhất giữ độ phủ KTC ≥ danh
+    nghĩa trong mô phỏng của bài). Không có công thức đóng cho lực khi ρ phải ước lượng ⇒ lực MÔ PHỎNG tất định (hạt
+    cố định) bằng CHÍNH hàm phân tích G6 (`tools/hoi_quy_phan_doan.py` — một nguồn sự thật), báo kèm sai lầm loại I
+    thực nghiệm. Đơn vị là ĐIỂM THỜI GIAN của chuỗi tổng hợp, không phải người: cho n_truoc điểm trước sẵn có, tìm số
+    điểm SAU nhỏ nhất có lực BẢO THỦ ≥ mục tiêu — khi kiểm định danh nghĩa phóng khoáng (sai lầm loại I thực nghiệm
+    > α; Turner 2021: độ phủ dưới danh nghĩa làm lực gây hiểu lầm) lực được hiệu chỉnh kích thước nên không phóng đại
+    (`hoi_quy_phan_doan.luc_mo_phong`, `ly_do_chua_dat`). Thay đổi mức có trần lực khi chuỗi trước ngắn ⇒ báo trần và
+    số điểm mỗi giai đoạn cần.
 
-CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, interrupted_time_series, before_after, case_series,
-và MR kết cục nhị phân — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
+CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, before_after, case_series, và MR kết cục nhị phân —
+chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
 Chỉ tính toán — không đọc/ghi tệp, không gọi mạng. Effect size, ICC, p0/p1 phải có NGUỒN (khai ở `co_mau.nguon`) — bộ
 tính không bịa tham số.
@@ -46,6 +55,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py simon --p0 0.10 --p1 0.30
     python3 tools/co_mau_bien_the.py mr --r2 0.02 --beta 0.1
     python3 tools/co_mau_bien_the.py bat-cheo --sd-trong 10 --hieu-ung 5
+    python3 tools/co_mau_bien_the.py its --truoc 24 --sd 1 --rho 0.2 --hieu-ung 0.13 --he-so doc
 """
 
 from __future__ import annotations
@@ -62,16 +72,22 @@ if hasattr(sys.stdout, "reconfigure"):
 _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
-BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover")
-BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "interrupted_time_series", "before_after", "case_series")
+BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series")
+BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "before_after", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
 NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single_arm": "Simon 1989, PMID 2702835",
-                 "mendelian_randomization": "Brion 2013, PMID 24159078", "crossover": "Julious 2004, PMID 15195324"}
+                 "mendelian_randomization": "Brion 2013, PMID 24159078", "crossover": "Julious 2004, PMID 15195324",
+                 # 05/12/2026: không lồng ngoặc — chuỗi này được bọc thêm một cặp ngoặc ở đề cương nộp
+                 "interrupted_time_series": "Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
 #: ⇒ U = ΣX_ij = I·T/2 — đúng MỘT NỬA số ô cụm–giai đoạn ở mỗi điều kiện, nên N mỗi điều kiện = N/2 (không ước lượng).
 #: Bắt chéo: mỗi người nhận CẢ HAI can thiệp — «nhóm» là hai TRÌNH TỰ (AB/BA), n/2 người mỗi trình tự.
-SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2}
+#: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
+SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
+           "interrupted_time_series": 1}
+#: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
+DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
 N_MR_TOI_DA = 100_000_000
 N_BAT_CHEO_TOI_DA = 100_000
@@ -318,6 +334,18 @@ def co_mau_bat_cheo(sd_trong: float, hieu_ung: float, alpha: float = 0.05, luc: 
     return {"n": n, "moi_trinh_tu": n // 2, "luc": luc_bat_cheo(n, sd_trong, hieu_ung, alpha)}
 
 
+# ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
+def _nap_hqpd():
+    """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
+    import hoi_quy_phan_doan as HQPD  # noqa: PLC0415
+
+    return HQPD
+
+
+def _ten_he_so(he_so: str) -> str:
+    return "mức" if he_so == "muc" else "độ dốc"
+
+
 # ───────────────────────────────────────────────────────────────────────────── kiểm khối co_mau.tham_so
 _THAM_SO = {
     "stepped_wedge": (("so_buoc", "số bước chuyển"), ("n_moi_cum_ky", "số người mỗi cụm mỗi giai đoạn"),
@@ -329,6 +357,12 @@ _THAM_SO = {
     "crossover": (("sd_trong", "độ lệch chuẩn TRONG người (sai số của mô hình bắt chéo — không phải độ lệch chuẩn giữa "
                                "người)"),
                   ("hieu_ung", "hiệu hai can thiệp cần phát hiện (cùng đơn vị với sd_trong)")),
+    "interrupted_time_series": (("n_truoc", "số điểm thời gian TRƯỚC can thiệp sẵn có"),
+                                ("sd", "độ lệch chuẩn của sai số đổi mới quanh đường xu hướng (u_t của AR(1)) — từ "
+                                       "chuỗi lịch sử"),
+                                ("rho", "tự tương quan bậc 1 ρ của sai số — từ chuỗi lịch sử hoặc y văn"),
+                                ("hieu_ung", "thay đổi cần phát hiện — MỨC (đơn vị kết cục) khi he_so «muc», ĐỘ DỐC "
+                                             "(đơn vị kết cục mỗi khoảng thời gian) khi he_so «doc»")),
 }
 
 
@@ -439,14 +473,62 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                      f"so sánh trong người; công thức lực chính xác theo phân phối t không trung tâm, bậc tự do "
                      f"n − 2, α hai phía {_vs(alpha)})")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
+        if ma == "interrupted_time_series":
+            return _tinh_its(so, tham_so, alpha, loi)
     except ValueError as exc:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
     return {"loi": [], "ket_qua": None, "mo_ta": "", "can_co": []}
 
 
+def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, loi: List[str]) -> Dict[str, Any]:
+    """Nhánh ITS của `tinh` — số điểm sau tối thiểu (và lực của `n_sau` đã khai nếu có), mô phỏng tất định."""
+    luc = _so(tham_so.get("luc")) or 0.80
+    he_so = str(tham_so.get("he_so") or "muc")
+    if he_so not in ("muc", "doc"):
+        raise ValueError("he_so phải là «muc» (thay đổi mức) hoặc «doc» (thay đổi độ dốc)")
+    n_truoc = int(so["n_truoc"])
+    if n_truoc != so["n_truoc"]:
+        raise ValueError("n_truoc phải là số nguyên")
+    so_lan = int(_so(tham_so.get("so_lan")) or 0) or None
+    try:
+        H = _nap_hqpd()
+        chung = {"sd": so["sd"], "rho": so["rho"], "alpha": alpha, "so_lan": so_lan or H.SO_LAN_MAC_DINH,
+                 "hat": int(_so(tham_so.get("hat")) or H.HAT_MAC_DINH)}
+        hu = {"muc": so["hieu_ung"], "doc": 0.0} if he_so == "muc" else {"muc": 0.0, "doc": so["hieu_ung"]}
+        kq = H.so_diem_sau_toi_thieu(n_truoc, he_so=he_so, luc=luc, **chung, **hu)
+        n_sau_khai = _so(tham_so.get("n_sau"))
+        if n_sau_khai is not None:
+            n_sau = int(n_sau_khai)
+            if n_sau != n_sau_khai:
+                raise ValueError("n_sau phải là số nguyên")
+            kq_khai = H.luc_mo_phong(n_truoc, n_sau, chung["sd"], chung["rho"], hu["muc"], hu["doc"], he_so, alpha,
+                                     chung["so_lan"], chung["hat"])
+            chua_dat = H.ly_do_chua_dat(kq_khai, luc, alpha)
+            if chua_dat:
+                loi.append(f"n_sau={n_sau} chưa đạt chuẩn ({'; '.join(chua_dat)}; mô phỏng REML-AR(1)-Satterthwaite, "
+                           f"Turner 2021) — cần ≥ {kq['n_sau']} điểm sau can thiệp")
+            kq = {**kq_khai, "canh_bao": H._canh_bao(kq_khai, alpha)}
+    except ImportError:
+        return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
+                "mo_ta": "⚪ bộ tính chuỗi thời gian ngắt quãng cần numpy + scipy — môi trường này thiếu; con số ở "
+                         "co_mau do thống kê viên tính và khai nguồn"}
+    kq = {**kq, "he_so": he_so, "tong_diem": kq["n_truoc"] + kq["n_sau"]}
+    canh = "; ".join(kq.get("canh_bao") or [])
+    hc = (f" — đã hiệu chỉnh kích thước, lực danh nghĩa {_pt(kq['luc_danh_nghia'])}" if kq.get("hieu_chinh_kich_thuoc")
+          else "")
+    mo_ta = (f"{kq['n_truoc']} điểm trước + {kq['n_sau']} điểm sau can thiệp ({kq['tong_diem']} điểm thời gian); lực "
+             f"{_pt(kq['luc'])}{hc} phát hiện thay đổi {_ten_he_so(he_so)} {_vs(so['hieu_ung'])} (mô phỏng "
+             f"{_nghin(kq['so_lan'])} chuỗi sai số AR(1) ρ = {_vs(so['rho'])}, độ lệch chuẩn {_vs(so['sd'])}; hồi quy "
+             f"phân đoạn REML + bậc tự do Satterthwaite — Turner 2021; sai lầm loại I thực nghiệm "
+             f"{_pt(kq['alpha_thuc'])}, α hai phía {_vs(alpha)})" + (f" — cảnh báo: {canh}" if canh else ""))
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n_sau']} điểm sau can thiệp"]}
+
+
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
-_KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n"}
-_KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung"}
+_KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
+                 "interrupted_time_series": "n_sau"}
+_KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
+                  "interrupted_time_series": "hieu_ung"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -455,13 +537,15 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 
     Trả {ma, n, so_nhom, so_cum, mo_ta, nguon, loi, chua_do}. `n` = số người PHÂN TÍCH ĐƯỢC (stepped-wedge: số cụm
     nhỏ nhất × giai đoạn × `n_moi_cum_ky` — `n_moi_cum_ky` là số người phân tích được mỗi cụm mỗi giai đoạn; Simon:
-    n tối đa của thiết kế; MR, bắt chéo: n nhỏ nhất đạt lực — bắt chéo đếm NGƯỜI, mỗi người hai giai đoạn). Số đã
+    n tối đa của thiết kế; MR, bắt chéo: n nhỏ nhất đạt lực — bắt chéo đếm NGƯỜI, mỗi người hai giai đoạn; ITS: tổng
+    ĐIỂM THỜI GIAN n_truoc + n_sau nhỏ nhất, `don_vi` = «diem_thoi_gian», kèm n_truoc/n_sau). Số đã
     khai (`so_cum`, `n`) bị bỏ — đây là mức TỐI THIỂU, việc số khai có đủ hay không thuộc G1-AUTO-02f. `luc`/`alpha`
     (vắng ⇒ theo tham_so) do G3 truyền — G3 là chủ của α/lực. `he_so` nhân hiệu ứng (stepped-wedge, bắt chéo:
     hieu_ung; MR: beta_yx; Simon: p1 − p0) cho bảng độ nhạy. `n` = None khi
     tham số lỗi (`loi`) hoặc nằm ngoài phạm vi bộ tính (`chua_do`)."""
     ra: Dict[str, Any] = {"ma": ma, "n": None, "so_nhom": SO_NHOM.get(ma, 1), "so_cum": None, "mo_ta": "",
-                          "nguon": NGUON_BO_TINH.get(ma, ""), "loi": [], "chua_do": False}
+                          "nguon": NGUON_BO_TINH.get(ma, ""), "loi": [], "chua_do": False,
+                          "don_vi": DON_VI.get(ma, "nguoi")}
     if ma not in BIEN_THE_CO_BO_TINH:
         ra["chua_do"] = True
         return ra
@@ -484,6 +568,8 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
         return ra
     if ma == "stepped_wedge":
         ra.update(n=int(k["tong_nguoi"]), so_cum=int(k["so_cum"]))
+    elif ma == "interrupted_time_series":
+        ra.update(n=int(k["tong_diem"]), n_truoc=int(k["n_truoc"]), n_sau=int(k["n_sau"]))
     else:
         ra["n"] = int(k["n"])
     return ra
@@ -491,7 +577,7 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR, "
-                                             "bắt chéo).")
+                                             "bắt chéo, chuỗi thời gian ngắt quãng).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -519,6 +605,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     bc.add_argument("--hieu-ung", type=float, required=True)
     bc.add_argument("--alpha", type=float, default=0.05)
     bc.add_argument("--luc", type=float, default=0.80)
+    it = sub.add_parser("its", help="Turner 2021 — chuỗi thời gian ngắt quãng, REML-AR(1)-Satterthwaite (mô phỏng)")
+    it.add_argument("--truoc", type=int, required=True, help="số điểm thời gian trước can thiệp sẵn có")
+    it.add_argument("--sd", type=float, required=True, help="độ lệch chuẩn sai số đổi mới u_t")
+    it.add_argument("--rho", type=float, required=True, help="tự tương quan bậc 1")
+    it.add_argument("--hieu-ung", type=float, required=True)
+    it.add_argument("--he-so", choices=("muc", "doc"), default="muc")
+    it.add_argument("--alpha", type=float, default=0.05)
+    it.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
         if a.lenh == "stepped-wedge":
@@ -529,6 +623,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             kq = co_mau_bat_cheo(a.sd_trong, a.hieu_ung, a.alpha, a.luc)
             print(f"Bắt chéo 2×2: {kq['n']} người ({kq['moi_trinh_tu']} mỗi trình tự); lực {_pt(kq['luc'])} — Julious "
                   "2004 (PMID 15195324)")
+        elif a.lenh == "its":
+            kq = tinh("interrupted_time_series", {"n_truoc": a.truoc, "sd": a.sd, "rho": a.rho,
+                                                  "hieu_ung": a.hieu_ung, "he_so": a.he_so, "alpha": a.alpha,
+                                                  "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Chuỗi thời gian ngắt quãng: {kq['mo_ta']}")
         elif a.lenh == "mr":
             kq = co_mau_mr(a.r2, a.beta, a.alpha, a.luc, a.var_x, a.var_y, a.beta_ols)
             print(f"Ngẫu nhiên Mendel: {kq['n']} người; lực {_pt(kq['luc'])}, NCP {_vn(kq['ncp'], 2)} — Brion 2013 "
@@ -540,7 +641,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ValueError as exc:
         print(f"❌ {exc}")
         return 1
-    print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx) phải có nguồn — cần bác sĩ kiểm chứng.")
+    print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi) phải có nguồn — cần bác sĩ kiểm chứng.")
     return 0
 
 

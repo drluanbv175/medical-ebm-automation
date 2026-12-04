@@ -1261,13 +1261,27 @@
    "chu": "co-mau-nghien-cuu",
    "cong": ["G1", "G3"],
    "nhiem_vu": ["G3-T1"],
-   "viec": "bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007), một nhánh Simon hai giai đoạn (Simon 1989), ngẫu nhiên Mendel kết cục liên tục (Brion 2013)",
+   "viec": "bộ tính cỡ mẫu riêng của biến thể: stepped-wedge (Hussey & Hughes 2007), một nhánh Simon hai giai đoạn (Simon 1989), ngẫu nhiên Mendel kết cục liên tục (Brion 2013), bắt chéo 2×2 (Julious 2004), chuỗi thời gian ngắt quãng (Turner 2021 — lực mô phỏng)",
    "nguoi_dung_phu": [],
    "nguoi_kiem": ["thiet-ke-nghien-cuu"],
-   "chot_kiem": ["tools/g1_quality_gate.py", "tools/g3_quality_gate.py", "tests/test_co_mau_bien_the_20261201.py", "tests/test_co_mau_bien_the_g3_20261204.py"],
+   "chot_kiem": ["tools/g1_quality_gate.py", "tools/g3_quality_gate.py", "tests/test_co_mau_bien_the_20261201.py", "tests/test_co_mau_bien_the_g3_20261204.py", "tests/test_co_mau_its_20261204.py"],
    "nguyen_tac": {
     "nt:khoa_hoc": "cỡ mẫu của biến thể tính bằng đúng công thức của thiết kế, máy tính lại được",
     "nt:tai_lap": "bộ tính tất định — cùng tham số có nguồn cho cùng kết quả"
+   }
+  },
+  "hoi_quy_phan_doan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G3", "G6"],
+   "nhiem_vu": ["G3-T1", "G6-T1"],
+   "viec": "hồi quy phân đoạn cho chuỗi thời gian ngắt quãng (Bernal 2017): REML + AR(1) + bậc tự do Satterthwaite (Turner 2021) — một nguồn sự thật cho phân tích G6 và lực mô phỏng của bộ tính cỡ mẫu G3",
+   "nguoi_dung_phu": ["co-mau-nghien-cuu"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_co_mau_its_20261204.py", "tests/test_its_g6_20261204.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "ước lượng thay đổi mức và độ dốc bằng phương pháp giữ độ phủ KTC tốt nhất trong mô phỏng của Turner 2021",
+    "nt:tai_lap": "khớp R nlme::gls + emmeans và SPSS MIXED AR1 trên cùng chuỗi"
    }
   },
   "hon_hop.py": {

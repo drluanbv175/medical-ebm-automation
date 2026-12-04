@@ -18,6 +18,11 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              hiệu quả trung bình từng nhánh, ΔC, ΔE, ICER + góc phần tư (dùng health_econ_calc.icer), bootstrap phi
              tham số PHÂN TẦNG theo nhánh (B = 2000, seed cố định) cho KTC 95% của ΔC/ΔE/NMB, mặt phẳng chi phí–hiệu
              quả và đường CEAC tại các bội số của ngưỡng WTP SAP khai. Báo cáo theo CHEERS 2022 (PMID 35017145).
+  chuoi_thoi_gian  (04/12/2026) chuỗi thời gian ngắt quãng: hồi quy phân đoạn trên chuỗi TỔNG HỢP (một giá trị mỗi
+             thời điểm, cách đều) — thay đổi mức β2, thay đổi độ dốc β3, độ dốc trước β1 và sau β1 + β3; REML với sai số
+             AR(1) (Prais–Winsten), bậc tự do Satterthwaite (sàn 2) theo Turner 2021 (PMID 34454418), khung Bernal 2017
+             (PMID 27283160). Cùng hàm `hoi_quy_phan_doan` với bộ tính cỡ mẫu G3 (một nguồn sự thật). Kiểm chéo: R
+             nlme::gls(corAR1, REML) + emmeans(mode = "satterthwaite") và SPSS MIXED /REPEATED COVTYPE(AR1) REML.
 
 Mỗi lượt: đọc dữ liệu ĐÃ KHOÁ (G5, đúng hàm kiểm khoá của cổng) khi G4 đã khoá → ghi `<gate>_analysis_summary.json`
 (ước lượng + đặc tả), `<gate>_ket_qua.md`, và — với `--kiem-cheo` — chạy CÙNG phép tính bằng R (pROC/glm/metafor) và
@@ -67,6 +72,9 @@ LOAI = {
     "gop": ("nhan_nghien_cuu", "su_kien_can_thiep", "n_can_thiep", "su_kien_chung", "n_chung"),
     "dinh_tinh": ("chu_de",),
     "kinh_te": ("nhom", "chi_phi", "hieu_qua", "nguong_wtp"),
+    # 04/12/2026: chuỗi thời gian ngắt quãng — cột kết cục (giá trị tổng hợp mỗi thời điểm), cột thời điểm (số, cách
+    # đều) và cột 0/1 đánh dấu giai đoạn SAU can thiệp
+    "chuoi_thoi_gian": ("outcome", "thoi_diem", "sau_can_thiep"),
 }
 #: tham số TUỲ CHỌN theo loại (22/11/2026): gộp — biến phân nhóm tiền định của SAP §7 (Q giữa nhóm) và `mo_hinh`
 #: («ngau_nhien» mặc định = DerSimonian–Laird của phân tích chính; «co_dinh» = nghịch đảo phương sai — độ nhạy SAP §9
@@ -94,6 +102,12 @@ BOI_SO_WTP = (0.0, 0.25, 0.5, 1.0, 1.5, 2.0, 3.0)  # CEAC: λ = bội số × ng
 NHAN_GOC = {"dong_bac": "Đông Bắc (tốn hơn, hiệu quả hơn)", "dong_nam": "Đông Nam (rẻ hơn, hiệu quả hơn)",
             "tay_bac": "Tây Bắc (tốn hơn, kém hiệu quả hơn)", "tay_nam": "Tây Nam (rẻ hơn, kém hiệu quả hơn)"}
 SAI_SO = {"mac_dinh": 1e-6, "brier": 1e-5, "or": 1e-4}
+#: Dung sai RIÊNG theo phần mềm (04/12/2026). Chuỗi thời gian ngắt quãng: emmeans tính bậc tự do Satterthwaite từ
+#: Hessian SỐ `apVar` của nlme — lệch 0,25–0,3% so với Hessian của Python và SPSS MIXED (hai bên này khớp nhau tới 1e-7,
+#: đo 04/12/2026 trên chuỗi tham chiếu của tests/test_co_mau_its_20261204.py); ước lượng, sai số chuẩn và ρ vẫn so 1e-6.
+DUNG_SAI_R = {"chuoi_thoi_gian": {"df_muc": 0.02, "df_doc": 0.02, "df_doc_truoc": 0.02}}
+#: thời điểm cách đều: sai số tương đối cho phép giữa các khoảng (số thực đọc từ CSV)
+DUNG_SAI_KHOANG = 1e-9
 
 
 class TuChoi(RuntimeError):
@@ -407,6 +421,64 @@ def dong_thuan_hai_nguoi(hang: List[Dict[str, Any]], a: str, b: str) -> Dict[str
             "cach_tinh": "kappa Cohen trên các bản có mã của cả hai người (một mã chính mỗi bản)"}
 
 
+def chuoi_thoi_gian(hang: List[Dict[str, Any]], outcome: str, thoi_diem: str, sau_can_thiep: str) -> Dict[str, Any]:
+    """Hồi quy phân đoạn của chuỗi thời gian ngắt quãng (Bernal 2017, PMID 27283160): Y = β0 + β1·t + β2·X +
+    β3·(t − t₁)·X + ε, ε AR(1); ước lượng REML, bậc tự do Satterthwaite sàn 2 (Turner 2021, PMID 34454418) bằng ĐÚNG hàm
+    `hoi_quy_phan_doan.hoi_quy_phan_doan` mà bộ tính cỡ mẫu G3 dùng.
+
+    Dữ liệu: MỘT dòng mỗi thời điểm của chuỗi tổng hợp. Từ chối (TuChoi, không đoán) khi: giá trị không phải số; cột
+    giai đoạn khác 0/1; hai dòng cùng thời điểm; thời điểm không cách đều (AR(1) giả định khoảng đo bằng nhau); giai
+    đoạn không liền mạch (0…0 rồi 1…1); dưới 3 điểm mỗi giai đoạn (EPOC). Độ dốc tính trên MỘT khoảng đo."""
+    import hoi_quy_phan_doan as H  # noqa: PLC0415
+
+    dong = []
+    for i, r in enumerate(hang, 1):
+        try:
+            t, x, y = float(r[thoi_diem]), float(r[sau_can_thiep]), float(r[outcome])
+        except (TypeError, ValueError) as e:
+            raise TuChoi(f"chuỗi thời gian — dòng {i}: «{thoi_diem}», «{sau_can_thiep}», «{outcome}» phải là số "
+                         f"({e})") from e
+        if x not in (0.0, 1.0):
+            raise TuChoi(f"chuỗi thời gian — «{sau_can_thiep}» phải là 0 (trước) hoặc 1 (sau can thiệp); dòng {i} = "
+                         f"{x:g}")
+        dong.append((t, int(x), y))
+    dong.sort()
+    tg = [d[0] for d in dong]
+    trung = sorted({a for a, b in zip(tg, tg[1:]) if a == b})
+    if trung:
+        raise TuChoi(f"chuỗi thời gian — nhiều dòng cùng thời điểm ({', '.join(f'{v:g}' for v in trung[:5])}): chuỗi "
+                     "tổng hợp có MỘT giá trị mỗi thời điểm")
+    kc = [b - a for a, b in zip(tg, tg[1:])]
+    if kc and max(kc) - min(kc) > DUNG_SAI_KHOANG * max(1.0, abs(max(kc))):
+        raise TuChoi(f"chuỗi thời gian — thời điểm không cách đều (khoảng {min(kc):g} đến {max(kc):g} đơn vị "
+                     f"«{thoi_diem}»): sai số AR(1) giả định các điểm cách đều")
+    xs = [d[1] for d in dong]
+    if xs != sorted(xs):
+        raise TuChoi(f"chuỗi thời gian — «{sau_can_thiep}» phải liền mạch theo thời gian (mọi điểm 0 rồi mọi điểm 1); "
+                     "có điểm trước can thiệp nằm sau điểm can thiệp đầu tiên")
+    n_truoc = xs.count(0)
+    try:
+        kq = H.hoi_quy_phan_doan([d[2] for d in dong], n_truoc)
+    except ValueError as e:
+        raise TuChoi(f"chuỗi thời gian — {n_truoc} điểm trước + {len(xs) - n_truoc} điểm sau: {e}") from e
+    san = [k for k in ("muc", "doc", "doc_truoc", "doc_sau") if not kq[k]["df_tho"] >= H.SAN_DF]
+    canh_bao = []
+    if len(dong) < H.SO_DIEM_TONG_CANH_BAO:
+        canh_bao.append(f"chuỗi chỉ có {len(dong)} điểm (< {H.SO_DIEM_TONG_CANH_BAO}) — ước lượng ρ kém chính xác, "
+                        "KTC rộng (Turner 2021)")
+    if san:
+        canh_bao.append("bậc tự do Satterthwaite dưới 2 đã thay bằng 2 (Turner 2021) cho: " + ", ".join(san))
+    if abs(kq["rho"]) >= 0.95:
+        canh_bao.append(f"ρ ước lượng = {kq['rho']:.3f} sát biên — kiểm tra xu hướng/mùa vụ chưa mô hình hoá")
+    return {**kq, "n": len(dong), "khoang_cach": kc[0] if kc else None, "don_vi_thoi_gian": thoi_diem,
+            "thoi_diem_dau": tg[0], "thoi_diem_can_thiep": tg[n_truoc], "thoi_diem_cuoi": tg[-1],
+            "san_df": san, "canh_bao": canh_bao,
+            "phuong_phap": ("hồi quy phân đoạn; REML với sai số tự tương quan bậc 1 (Prais–Winsten); bậc tự do "
+                            "Satterthwaite, sàn 2"),
+            "nguon": ["Bernal JL và cs. Int J Epidemiol 2017 (PMID 27283160)",
+                      "Turner SL và cs. BMC Med Res Methodol 2021;21:181 (PMID 34454418)"]}
+
+
 def dinh_tinh(hang: List[Dict[str, Any]], chu_de: str, chu_de_nguoi_2: Optional[str] = None) -> Dict[str, Any]:
     dem: Dict[str, int] = {}
     for r in hang:
@@ -498,6 +570,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
     if loai == "kinh_te":
         return kinh_te(hang, ts["nhom"], ts["chi_phi"], ts["hieu_qua"], float(ts["nguong_wtp"]),
                        hat_giong=hat_giong_cua(ts, HAT_GIONG_KT))
+    if loai == "chuoi_thoi_gian":
+        return chuoi_thoi_gian(hang, ts["outcome"], ts["thoi_diem"], ts["sau_can_thiep"])
     return dinh_tinh(hang, ts["chu_de"], ts.get("chu_de_nguoi_2") or None)
 
 
@@ -532,6 +606,11 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
               "hieu_qua_tb_1": kq["hieu_qua_tb"]["can_thiep"], "hieu_qua_tb_0": kq["hieu_qua_tb"]["so_sanh"],
               "delta_c": kq["delta_c"], "delta_e": kq["delta_e"]}
         return ra | ({"icer": kq["icer"]} if kq["icer"] is not None else {})
+    if loai == "chuoi_thoi_gian":  # bậc tự do so bản CHƯA chặn sàn (R/SPSS không áp sàn Turner)
+        ra = {"rho": kq["rho"]}
+        for k in ("muc", "doc", "doc_truoc"):
+            ra |= {f"{k}_uoc": kq[k]["uoc"], f"{k}_se": kq[k]["se"], f"df_{k}": kq[k]["df_tho"]}
+        return ra
     ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])}
     dt = kq.get("dong_thuan_hai_nguoi") or {}
     return ra | ({"kappa": dt["kappa"]} if dt.get("kappa") is not None else {})
@@ -588,12 +667,21 @@ def doc_du_lieu(study: str, can: Sequence[str], loc: Optional[str] = None) -> tu
 # điểm mẫu của chuẩn báo cáo: dự báo — theo có/không kết cục (TRIPOD+AI mục 23a); chẩn đoán — theo chuẩn tham chiếu
 # (STARD mục 20); định tính — mô tả người tham gia (COREQ mục 16); tổng quan–gộp — đặc điểm các nghiên cứu đưa vào
 # (PRISMA 2020 mục 17). Một nhóm ⇒ không kiểm định.
+# 05/12/2026 (kịch bản trọn vòng ITS): chuỗi thời gian ngắt quãng — đặc điểm của chuỗi theo GIAI ĐOẠN (trước/sau mốc
+# can thiệp; STROBE mục 14a áp cho đơn vị của chuỗi). Bỏ cột thời điểm (chỉ là chỉ số thứ tự) và kết cục chính (so
+# hai giai đoạn của kết cục là hồi quy phân đoạn ở bảng kết quả — trung bình thô trước/sau đặt cạnh nó dễ bị đọc như
+# hiệu quả can thiệp); KHÔNG kiểm định: so trung bình hai giai đoạn bỏ qua xu hướng nền và tự tương quan (Bernal
+# 2017, PMID 27283160).
+KHONG_KIEM_DINH_CHUOI = "không kiểm định (chuỗi thời gian — so hai giai đoạn bằng hồi quy phân đoạn)"  # ≤ 80 ký tự
+
+
 def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> List[str]:
     """Biến mô tả của Bảng 1 — bộ lọc chung `run_stats_analysis.bien_bang1_mo_ta`; bỏ thêm biến chia nhóm, nhãn nghiên
     cứu (gộp) và chính kết cục định tính (chủ đề) — kết cục trình bày ở bảng kết quả, không ở Bảng 1."""
     import run_stats_analysis as RSA  # noqa: PLC0415
 
-    return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de")))
+    bo_chuoi = (ts.get("thoi_diem"), ts.get("outcome")) if loai == "chuoi_thoi_gian" else ()
+    return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de"), *bo_chuoi))
 
 
 def _nhan_lua_chon(study: str, toi_thieu: int = 3) -> Dict[str, Dict[str, str]]:
@@ -625,8 +713,9 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
     đặc điểm mẫu riêng (kinh tế — đi kèm thử nghiệm đã có Bảng 1). Lỗi tính ⇒ {"error": …}, không im lặng."""
     import run_stats_analysis as RSA  # noqa: PLC0415
 
-    nhom = {"du_bao": ts.get("outcome"), "chan_doan": ts.get("tham_chieu")}.get(loai)
-    if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop"):
+    nhom = {"du_bao": ts.get("outcome"), "chan_doan": ts.get("tham_chieu"),
+            "chuoi_thoi_gian": ts.get("sau_can_thiep")}.get(loai)
+    if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian"):
         return None
     can = [str(x) for x in (ts.get(k) for k in LOAI[loai] if k not in ("nguong", "covariates")) if x]
     try:
@@ -638,7 +727,12 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             if bien in df.columns and bien != nhom:
                 df[bien] = df[bien].map(lambda v, _l=lua: None if v is None or v != v else _l.get(
                     str(int(v)) if isinstance(v, float) and v.is_integer() else str(v), str(v)))
-        return RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=True)
+        chuoi = loai == "chuoi_thoi_gian"
+        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not chuoi)
+        if chuoi:  # thay nhãn «RCT — CONSORT» mà kiem_dinh_nen=False gắn
+            for r in t1.get("rows") or []:
+                r["test"] = KHONG_KIEM_DINH_CHUOI
+        return t1
     except (TuChoi, ValueError, ZeroDivisionError, KeyError) as e:
         return {"error": f"không dựng được Bảng 1: {e}"}
 
@@ -857,6 +951,26 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 f'for (b in c({boi})) cat(sprintf("CEAC WTP=%.0f: %.3f\\n", b * {lam!r}, '
                 f'mean(b * {lam!r} * bt[2, ] - bt[1, ] > 0)))\n'
                 '# plot(bt[2, ], bt[1, ], xlab = "ΔE", ylab = "ΔC")  # mặt phẳng chi phí–hiệu quả\n')
+    elif loai == "chuoi_thoi_gian":
+        yy, tt, xx = ts["outcome"], ts["thoi_diem"], ts["sau_can_thiep"]
+        than = ('suppressMessages({library(nlme); library(emmeans)})\n'
+                '# Hồi quy phân đoạn: sắp theo thời điểm, t = 1..n, X = giai đoạn sau, tX = (t − t₁)·X (Bernal 2017)\n'
+                f'd <- df[order(df[["{tt}"]]), ]\nd$its_t <- seq_len(nrow(d)); d$its_x <- as.numeric(d[["{xx}"]])\n'
+                'n0 <- sum(d$its_x == 0); d$its_tx <- (d$its_t - (n0 + 1)) * d$its_x\n'
+                f'd$its_y <- as.numeric(d[["{yy}"]])\n'
+                'f <- gls(its_y ~ its_t + its_x + its_tx, data = d, correlation = corAR1(form = ~ its_t), '
+                'method = "REML",\n         control = glsControl(maxIter = 500, msMaxIter = 500, tolerance = 1e-10, '
+                'msTol = 1e-10))\n'
+                '# Satterthwaite (Turner 2021) qua emmeans — tương phản đúng β2, β3, β1\n'
+                'tp <- function(spec, at) as.data.frame(summary(pairs(emmeans(f, spec, at = at, '
+                'mode = "satterthwaite"), reverse = TRUE)))\n'
+                'a <- tp(~its_x, list(its_x = c(0, 1), its_t = n0 + 1, its_tx = 0))\n'
+                'b <- tp(~its_tx, list(its_x = 1, its_t = n0 + 1, its_tx = c(0, 1)))\n'
+                'c0 <- tp(~its_t, list(its_x = 0, its_t = c(0, 1), its_tx = 0))\n'
+                'ghi("muc_uoc", a$estimate); ghi("muc_se", a$SE); ghi("df_muc", a$df)\n'
+                'ghi("doc_uoc", b$estimate); ghi("doc_se", b$SE); ghi("df_doc", b$df)\n'
+                'ghi("doc_truoc_uoc", c0$estimate); ghi("doc_truoc_se", c0$SE); ghi("df_doc_truoc", c0$df)\n'
+                'ghi("rho", coef(f$modelStruct$corStruct, unconstrained = FALSE))\nprint(summary(f))\n')
     else:
         cd = ts["chu_de"]
         than = (f'bang <- sort(table(df[["{cd}"]][df[["{cd}"]] != ""]), decreasing = TRUE)\n'
@@ -880,6 +994,8 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
                 *([(ts["phan_nhom"], "A60")] if ts.get("phan_nhom") else [])]
     if loai == "kinh_te":
         return [(ts["nhom"], "F8.0"), (ts["chi_phi"], "F20.4"), (ts["hieu_qua"], "F20.10")]
+    if loai == "chuoi_thoi_gian":
+        return [(ts["thoi_diem"], "F20.10"), (ts["sau_can_thiep"], "F8.0"), (ts["outcome"], "F20.10")]
     # định tính: cột người mã hoá thứ hai (tuỳ chọn) cũng vào tệp dữ liệu — R tính kappa trên chính tệp này
     return [(ts["chu_de"], "A400"), *([(ts["chu_de_nguoi_2"], "A400")] if ts.get("chu_de_nguoi_2") else [])]
 
@@ -887,6 +1003,7 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
 def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
     bien = _gia_tri_spss(loai, ts)
     dau = ["* SPSS — " + loai + " (sinh bởi phan_tich_thiet_ke_dac_thu.py; mở và Run trong SPSS).",
+           *(["SET OLANG=ENGLISH."] if loai == "chuoi_thoi_gian" else []),  # nhãn bảng OMS cố định để đọc lại
            f"GET DATA /TYPE=TXT /FILE='{csv_p}' /ENCODING='UTF8' /DELIMITERS=',' /QUALIFIER='\"' "
            "/ARRANGEMENT=DELIMITED /FIRSTCASE=2",
            "  /VARIABLES=" + " ".join(f"{b} {f}" for b, f in bien) + ".", "DATASET NAME dl."]
@@ -957,6 +1074,20 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 "FORMATS chi_phi_tb_1 chi_phi_tb_0 delta_c icer (F24.6) hieu_qua_tb_1 hieu_qua_tb_0 delta_e (F24.15).",
                 f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
                 "/KEEP=chi_phi_tb_1 chi_phi_tb_0 hieu_qua_tb_1 hieu_qua_tb_0 delta_c delta_e icer."]
+    elif loai == "chuoi_thoi_gian":
+        tt, xx, yy = ts["thoi_diem"], ts["sau_can_thiep"], ts["outcome"]
+        # MIXED một chủ thể + REPEATED AR1 + REML = gls(corAR1, REML); bậc tự do Satterthwaite là mặc định của MIXED.
+        # Kết quả đọc từ OXML (OMS) — `ra` là tệp XML, không phải CSV.
+        than = [f"SORT CASES BY {tt} (A).", "COMPUTE its_t = $CASENUM.", f"COMPUTE its_x = {xx}.",
+                f"COMPUTE its_truoc = ({xx} = 0).", "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /its_n0 = SUM(its_truoc).",
+                "COMPUTE its_tx = (its_t - (its_n0 + 1)) * its_x.", "COMPUTE its_s = 1.",
+                "OMS /SELECT TABLES /IF COMMANDS=['Mixed'] SUBTYPES=['Parameter Estimates' "
+                f"'Covariance Parameter Estimates'] /DESTINATION FORMAT=OXML OUTFILE='{ra}' VIEWER=NO.",
+                f"MIXED {yy} WITH its_t its_x its_tx /FIXED=its_t its_x its_tx /METHOD=REML",
+                "  /REPEATED=its_t | SUBJECT(its_s) COVTYPE(AR1)",
+                "  /CRITERIA=MXITER(500) SCORING(1) SINGULAR(0.000000000001) HCONVERGE(0, ABSOLUTE) "
+                "LCONVERGE(0, ABSOLUTE) PCONVERGE(0.000000000001, ABSOLUTE)",
+                "  /PRINT=SOLUTION.", "OMSEND."]
     else:
         cd = ts["chu_de"]
         than = [f"SELECT IF ({cd} <> '').", f"AGGREGATE /OUTFILE=* /BREAK={cd} /n=N.", "SORT CASES BY n (D).",
@@ -974,7 +1105,35 @@ def _doc_kq_r(p: Path) -> Dict[str, float]:
     return ra
 
 
+#: chuỗi thời gian — hàng của bảng «Estimates of Fixed Effects» (OXML) ⇒ tiền tố khoá đối chiếu
+_HANG_SPSS_ITS = {"its_x": "muc", "its_tx": "doc", "its_t": "doc_truoc"}
+
+
+def _doc_oxml_its(p: Path) -> Dict[str, float]:
+    """Đọc OXML của SPSS MIXED (OMS): ba ô đầu mỗi hàng hệ số là Estimate · Std. Error · df; hàng «AR1 rho» của bảng
+    tham số hiệp phương sai là ρ. Thiếu hàng ⇒ không có khoá (so_khop báo «thiếu»), không gán 0."""
+    import xml.etree.ElementTree as ET  # noqa: PLC0415
+
+    def ten(e: Any) -> str:
+        return str(e.tag).rsplit("}", 1)[-1]
+
+    ra: Dict[str, float] = {}
+    for bang in ET.parse(p).getroot().iter():
+        if ten(bang) != "pivotTable":
+            continue
+        for hang in (e for e in bang.iter() if ten(e) == "category"):
+            o = [float(c.get("number")) for c in hang.iter() if ten(c) == "cell" and c.get("number") is not None]
+            k = _HANG_SPSS_ITS.get(str(hang.get("text")))
+            if bang.get("subType") == "Parameter Estimates" and k and len(o) >= 3:
+                ra |= {f"{k}_uoc": o[0], f"{k}_se": o[1], f"df_{k}": o[2]}
+            elif bang.get("subType") == "Covariance Parameter Estimates" and hang.get("text") == "AR1 rho" and o:
+                ra["rho"] = o[0]
+    return ra
+
+
 def _doc_kq_spss(p: Path, loai: str) -> Dict[str, float]:
+    if loai == "chuoi_thoi_gian":
+        return _doc_oxml_its(p)
     with p.open(encoding="utf-8-sig", newline="") as f:
         dong = list(csv.DictReader(f))
     if loai == "dinh_tinh":
@@ -1002,13 +1161,16 @@ def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
     return list(DAI_LUONG_SPSS[loai]) if loai in DAI_LUONG_SPSS else None
 
 
-def so_khop(py: Dict[str, float], khac: Dict[str, float], chi: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+def so_khop(py: Dict[str, float], khac: Dict[str, float], chi: Optional[Sequence[str]] = None,
+            dung_sai: Optional[Dict[str, float]] = None) -> Dict[str, Any]:
+    """So từng đại lượng (sai số tương đối theo SAI_SO; `dung_sai` đè riêng từng khoá — xem DUNG_SAI_R)."""
     lech = []
     for k, v in ((k, py[k]) for k in (chi or py)):
         if k not in khac:
             lech.append(f"{k}: thiếu")
             continue
         tol = SAI_SO["brier"] if k == "brier" else SAI_SO["or"] if k.startswith("or_") else SAI_SO["mac_dinh"]
+        tol = (dung_sai or {}).get(k, tol)
         if abs(float(v) - float(khac[k])) > tol * max(1.0, abs(float(v))):
             lech.append(f"{k}: Python {v:.10g} ≠ {khac[k]:.10g}")
     return {"trang_thai": "KHOP" if not lech else "LECH", "lech": lech, "so_dai_luong": len(chi or py)}
@@ -1039,7 +1201,7 @@ def kiem_cheo(loai: str, ts: Dict[str, Any], hang: List[Dict[str, Any]], d: Path
             (tam / "kb.R").write_text(ma_r, encoding="utf-8", newline="\n")
             kq = subprocess.run([str(CR.tim_r()), str(tam / "kb.R")], capture_output=True, text=True, timeout=900,
                                 cwd=str(tam), check=False)
-            ket["r"] = (so_khop(py, _doc_kq_r(r_ra)) if r_ra.is_file() else
+            ket["r"] = (so_khop(py, _doc_kq_r(r_ra), dung_sai=DUNG_SAI_R.get(loai)) if r_ra.is_file() else
                         {"trang_thai": "LOI", "lech": [(kq.stderr or kq.stdout).strip()[-400:]]})
             if boot is not None and r_ra.is_file():  # bootstrap lạc quan — sai số Monte Carlo, không đòi khớp tất định
                 kr = _doc_kq_r(r_ra)
@@ -1057,11 +1219,12 @@ def kiem_cheo(loai: str, ts: Dict[str, Any], hang: List[Dict[str, Any]], d: Path
 
             ngan = Path(tempfile.mkdtemp(prefix="ptdt", dir=str(S._goc_tam_ngan())))
             shutil.copy2(csv_p, ngan / "dl.csv")
-            sp_ra = ngan / "kq.csv"
+            sp_ra = ngan / ("kq.xml" if loai == "chuoi_thoi_gian" else "kq.csv")  # ITS: OXML của OMS
             ma_sps = kich_ban_spss(loai, ts, ngan / "dl.csv", sp_ra)
             (ngan / "kb.sps").write_text(ma_sps, encoding="utf-8", newline="\n")
             (d / "spss" / f"{gate}_{loai}.sps").write_text(
-                ma_sps.replace(str(ngan / "dl.csv"), "<du_lieu_khoa.csv>").replace(str(sp_ra), "<ket_qua.csv>"),
+                ma_sps.replace(str(ngan / "dl.csv"), "<du_lieu_khoa.csv>").replace(str(sp_ra),
+                                                                                 f"<ket_qua{sp_ra.suffix}>"),
                 encoding="utf-8", newline="\n")
             ma, _out, err = S.chay_spss(S.tim_spss(), ["--cu-phap", str(ngan / "kb.sps")], thu_muc=ngan, thoi_han=900)
             ket["spss"] = (so_khop(py, _doc_kq_spss(sp_ra, loai), dai_luong_spss(loai, py)) if sp_ra.is_file() else
@@ -1160,6 +1323,24 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += [f"| ×{so(x['boi_so'], 2)} | {tien(x['wtp'])} | {so(x['ty_le_chi_phi_hieu_qua'])} |" for x in kq["ceac"]]
         dl += ["", f"_Bootstrap {kq['bootstrap']['kieu']}, B = {kq['bootstrap']['so_lap']}, seed "
                    f"{kq['bootstrap']['hat_giong']}. Báo cáo theo {kq['chuan_bao_cao']}. {kq['ghi_chu']}_"]
+    elif loai == "chuoi_thoi_gian":
+        def df_(x):
+            return so(x["df"], 2) + (f" (sàn; Satterthwaite {so(x['df_tho'], 2)})" if x["df_tho"] != x["df"] else "")
+
+        dl += [f"- Chuỗi {kq['n']} điểm thời gian: {kq['n_truoc']} trước + {kq['n_sau']} sau can thiệp; thời điểm "
+               f"«{kq['don_vi_thoi_gian']}» {so(kq['thoi_diem_dau'], 0)}–{so(kq['thoi_diem_cuoi'], 0)}, cách đều "
+               f"{so(kq['khoang_cach'], 2)}; can thiệp từ thời điểm {so(kq['thoi_diem_can_thiep'], 0)}",
+               f"- Tự tương quan bậc 1: ρ = {so(kq['rho'], 3)}", "",
+               "| Hệ số | Ước lượng | Sai số chuẩn | Bậc tự do | KTC 95% | p |", "|---|---|---|---|---|---|"]
+        for k, nhan in (("doc_truoc", "Độ dốc trước can thiệp (mỗi khoảng đo)"),
+                        ("muc", "Thay đổi mức ngay sau can thiệp"),
+                        ("doc", "Thay đổi độ dốc sau can thiệp (mỗi khoảng đo)"),
+                        ("doc_sau", "Độ dốc sau can thiệp (mỗi khoảng đo)")):
+            x = kq[k]
+            dl.append(f"| {nhan} | {so(x['uoc'])} | {so(x['se'])} | {df_(x)} | {so(x['CI_95'][0])} đến "
+                      f"{so(x['CI_95'][1])} | {so(x['p'], 3)} |")
+        dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._"]
+        dl += [f"- Cảnh báo: {c}" for c in kq.get("canh_bao") or []]
     else:
         dl += [f"- {kq['n_ban_go_bang']} bản gỡ băng, {kq['so_chu_de']} chủ đề", "", "| Chủ đề | n | % |",
                "|---|---|---|"]
@@ -1242,13 +1423,13 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Phân tích chính + kiểm chéo SPSS/R: chẩn đoán · dự báo · gộp · định tính "
-                                             "· kinh tế")
+                                             "· kinh tế · chuỗi thời gian ngắt quãng")
     ap.add_argument("--study", required=True)
     ap.add_argument("--gate", default="G6")
     ap.add_argument("--data", default=None, help="(bỏ qua — luôn dùng dữ liệu ĐÃ KHOÁ của đề tài)")
     ap.add_argument("--loai", required=True, choices=sorted(LOAI))
     for k in ("tham_chieu", "chi_so", "outcome", "nhan_nghien_cuu", "su_kien_can_thiep", "n_can_thiep",
-              "su_kien_chung", "n_chung", "chu_de", "nhom", "chi_phi", "hieu_qua"):
+              "su_kien_chung", "n_chung", "chu_de", "nhom", "chi_phi", "hieu_qua", "thoi_diem", "sau_can_thiep"):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, default=None)
     ap.add_argument("--phan-nhom", dest="phan_nhom", default=None,
                     help="gop: biến phân nhóm tiền định của SAP §7 — gộp riêng từng nhóm + Q giữa nhóm")

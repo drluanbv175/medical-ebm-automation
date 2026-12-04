@@ -36,6 +36,8 @@ KICH_BAN = {
     "rct_buoc_thang": "rct_buoc_thang",
     # 04/12/2026 — RCT bắt chéo 2 × 2: N theo bộ tính Julious 2004, CONSORT bắt chéo 2019, so sánh trong người
     "rct_bat_cheo": "rct_bat_cheo",
+    # 04/12/2026 — chuỗi thời gian ngắt quãng: G3 theo bộ tính Turner 2021, hồi quy phân đoạn REML-AR(1), STROBE
+    "cohort_its": "thuan_tap_its",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

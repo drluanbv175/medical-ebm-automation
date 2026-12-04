@@ -14,6 +14,8 @@ Họ biểu đồ (PNG 300 dpi + PDF vector + JSON số liệu đã vẽ):
   ceac          đường cong chấp nhận hiệu quả chi phí: P(λ·ΔE − ΔC > 0) theo λ (CHEERS 2022).
   tornado       biểu đồ lốc xoáy phân tích độ nhạy một chiều: thanh từ kết quả ở giá trị thấp đến cao của từng
                 tham số, xếp theo độ rộng, đường kết quả cơ sở.
+  chuoi-thoi-gian  chuỗi thời gian ngắt quãng (05/12/2026): điểm quan sát, đường hồi quy phân đoạn REML-AR(1) và đường
+                phản thực — β̂ từ đúng hàm phân tích G6 (Bernal 2017, PMID 27283160).
 
 Ranh giới: vẽ đúng số khai; không mô phỏng PSA, không chấm RoB thay người đánh giá. Cần bác sĩ kiểm chứng.
 
@@ -24,6 +26,7 @@ Dữ liệu vào:
        Cao/High/− · Nghiêm trọng/Serious · Rất nghiêm trọng/Critical · Không thông tin/No information.
   ce-plane / ceac: CSV cột d_chi_phi, d_hieu_qua (mỗi dòng một lần lặp PSA).
   tornado: CSV cột tham_so, ket_qua_thap, ket_qua_cao [, gia_tri_thap, gia_tri_cao].
+  chuoi-thoi-gian: CSV một dòng mỗi thời điểm — cột thời điểm, giai đoạn 0/1, giá trị (đặt tên bằng --cot-…).
 
 Lệnh:
   python3 tools/bieu_do_bao_cao.py so-do-luong --du-lieu luong.csv [--chuan CONSORT] --ra …
@@ -359,6 +362,60 @@ def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: st
     return kq
 
 
+def ve_chuoi_thoi_gian(thoi_diem, y, n_truoc: int, he_so, dich: Path, ten_y: str = "", ten_t: str = "",
+                       ngon_ngu: str = "vi") -> Dict[str, Any]:
+    """Hình chuỗi thời gian ngắt quãng (04/12/2026; Bernal 2017, PMID 27283160, khuyến nghị LUÔN vẽ): điểm quan sát,
+    đường hồi quy phân đoạn khớp từ β̂ GLS của G6 (`hoi_quy_phan_doan` — chỉ số t = 1..n, β = [β0, β1, β2, β3]), đường
+    PHẢN THỰC (xu hướng trước kéo dài, nét đứt) và vạch can thiệp. Trục hoành là giá trị thật của cột thời điểm."""
+    BC.kiem_ngon_ngu(ngon_ngu)
+    thoi_diem, y = [float(v) for v in thoi_diem], [float(v) for v in y]
+    n = len(y)
+    if n != len(thoi_diem) or len(he_so) != 4 or not 0 < n_truoc < n:
+        raise LoiBieuDo("chuỗi thời gian: số điểm/hệ số không khớp")
+    b0, b1, b2, b3 = (float(v) for v in he_so)
+    t1 = n_truoc + 1
+    khop = [b0 + b1 * i + (b2 + b3 * (i - t1) if i >= t1 else 0.0) for i in range(1, n + 1)]
+    phan_thuc = [b0 + b1 * i for i in range(1, n + 1)]
+    plt = BC.plt_chuan()
+    vi = ngon_ngu == "vi"
+    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    ax.scatter(thoi_diem, y, s=16, color="#1f4e79", zorder=3, label="Quan sát" if vi else "Observed")
+    ax.plot(thoi_diem[:n_truoc], khop[:n_truoc], color="#1f4e79", lw=1.6,
+            label="Hồi quy phân đoạn" if vi else "Segmented regression")
+    ax.plot(thoi_diem[n_truoc:], khop[n_truoc:], color="#1f4e79", lw=1.6)
+    ax.plot(thoi_diem[n_truoc - 1:], phan_thuc[n_truoc - 1:], color="#a23b2a", lw=1.2, ls="--",
+            label="Phản thực (xu hướng trước kéo dài)" if vi else "Counterfactual (pre-trend extended)")
+    moc = (thoi_diem[n_truoc - 1] + thoi_diem[n_truoc]) / 2
+    ax.axvline(moc, color="#555555", lw=0.8, ls=":")
+    ax.set_xlabel(ten_t or ("Thời điểm" if vi else "Time"))
+    ax.set_ylabel(ten_y or ("Kết cục" if vi else "Outcome"))
+    BC.dinh_dang_truc(ax, ngon_ngu, "xy")
+    ax.legend(frameon=False, fontsize=7.8)
+    kq = {"loai": "chuoi_thoi_gian", "n": n, "n_truoc": n_truoc, "he_so": [b0, b1, b2, b3], "moc_can_thiep": moc,
+          "khop": khop, "phan_thuc": phan_thuc,
+          "ghi_chu": "Đường khớp và phản thực từ β̂ REML-AR(1) của G6 (cùng hàm hoi_quy_phan_doan). Cần bác sĩ kiểm "
+                     "chứng."}
+    BC.luu(fig, dich, so_lieu=kq)
+    return kq
+
+
+def ve_chuoi_thoi_gian_tu_bang(dong, cot_t: str, cot_sau: str, cot_y: str, dich: Path,
+                               ngon_ngu: str = "vi") -> Dict[str, Any]:
+    """Hình chuỗi thời gian từ bảng một-dòng-mỗi-thời-điểm (lệnh `chuoi-thoi-gian`, 05/12/2026): β̂ từ ĐÚNG hàm phân
+    tích G6 (`phan_tich_thiet_ke_dac_thu.chuoi_thoi_gian`, cùng các luật từ chối) rồi vẽ như hinh_g6. Dòng thiếu một
+    trong ba cột bị bỏ như hinh_g6 (dropna); chuỗi còn lại phải cách đều, nếu không bộ phân tích từ chối."""
+    import phan_tich_thiet_ke_dac_thu as PT  # noqa: PLC0415
+
+    hang = [r for r in dong if all(str(r.get(c, "")).strip() not in THIEU for c in (cot_t, cot_sau, cot_y))]
+    try:
+        kq = PT.chuoi_thoi_gian(hang, cot_y, cot_t, cot_sau)
+    except PT.TuChoi as exc:
+        raise LoiBieuDo(str(exc)) from exc
+    xep = sorted(hang, key=lambda r: float(r[cot_t]))
+    return ve_chuoi_thoi_gian([r[cot_t] for r in xep], [r[cot_y] for r in xep], kq["n_truoc"], kq["he_so"], dich,
+                              cot_y, cot_t, ngon_ngu)
+
+
 def ve_ceac(dc, de, dich: Path, lam_max: float, don_vi: str = "", ngon_ngu: str = "vi", diem: int = 101) -> Dict:
     BC.kiem_ngon_ngu(ngon_ngu)
     if lam_max <= 0:
@@ -470,7 +527,7 @@ def ve_chu_de(dong, cot: str, dich: Path, ngon_ngu: str = "vi", nhan: str = "") 
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("lenh", choices=("so-do-luong", "rob", "ce-plane", "ceac", "tornado", "chu-de"))
+    ap.add_argument("lenh", choices=("so-do-luong", "rob", "ce-plane", "ceac", "tornado", "chu-de", "chuoi-thoi-gian"))
     ap.add_argument("--du-lieu", required=True, type=Path)
     ap.add_argument("--ra", required=True, type=Path)
     ap.add_argument("--chuan", default="")
@@ -483,6 +540,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--co-so", type=float)
     ap.add_argument("--ten-ket-qua", default="")
     ap.add_argument("--cot", default="", help="chu-de: cột chứa chủ đề/mã đã gán")
+    ap.add_argument("--cot-thoi-diem", default="", help="chuoi-thoi-gian: cột thời điểm (cách đều)")
+    ap.add_argument("--cot-sau", default="", help="chuoi-thoi-gian: cột giai đoạn (0 trước, 1 sau can thiệp)")
+    ap.add_argument("--cot-ket-cuc", default="", help="chuoi-thoi-gian: cột giá trị tổng hợp của chuỗi")
     ap.add_argument("--ngon-ngu", default="vi", choices=BC.NGON_NGU)
     try:
         a = ap.parse_args(argv)
@@ -494,6 +554,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             kq = ve_so_do_luong(dong, a.ra, a.chuan, a.ngon_ngu, a.bo_kiem_so)
             print(f"✅ sơ đồ luồng: {sum(len(v) for v in kq['nhanh'].values())} hộp" +
                   (f" · ⚠ lệch số học: {kq['loi_so_hoc']}" if kq["loi_so_hoc"] else " · số học khớp"))
+        elif a.lenh == "chuoi-thoi-gian":
+            cot = (a.cot_thoi_diem, a.cot_sau, a.cot_ket_cuc)
+            if not all(cot):
+                print("❌ chuoi-thoi-gian cần --cot-thoi-diem, --cot-sau và --cot-ket-cuc")
+                return 3
+            kq = ve_chuoi_thoi_gian_tu_bang(dong, *cot, a.ra, a.ngon_ngu)
+            print(f"✅ chuỗi thời gian: {kq['n_truoc']} điểm trước + {kq['n'] - kq['n_truoc']} điểm sau can thiệp")
         elif a.lenh == "chu-de":
             if not a.cot:
                 print("❌ chu-de cần --cot")

@@ -257,7 +257,8 @@ NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
 }
 
 # ───────────────────────────── mẫu dùng cho bản thảo ─────────────────────────────
-THIET_KE_QS = r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cross[\s-]*sectional|cohort|case[\s–-]*control"
+THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cross[\s-]*sectional|cohort|case[\s–-]*control|"
+               r"chuỗi thời gian ngắt quãng|interrupted time series")  # ITS (04/12/2026)
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"
@@ -434,10 +435,14 @@ _GHI_DE: Dict[tuple, dict] = {
                                                               r" thiếu|đủ dữ liệu (mọi|tất cả|các) biến|"
                                                               r"complete case|ca đầy đủ|missing"),)),
     # thuần tập: «Nhóm 0: 254/2869 (8,9%)…» là số biến cố theo nhóm trong cửa sổ theo dõi (bản thảo G7) — 22/11/2026
+    # 05/12/2026 (ITS): «summary measures over time» của STROBE 15 — chuỗi tổng hợp không có biến cố đếm được; độ dốc
+    # theo khoảng đo là chỉ số tóm tắt theo thời gian. Phải kèm SỐ ngay sau cụm (ô chờ điền không là bằng chứng).
     ("STROBE 2007", "15", "thuan_tap"): _g(("ket_qua",), "Báo cáo số biến cố hoặc chỉ số tóm tắt theo thời gian.",
                                            (_y("số biến cố/chỉ số theo thời gian", r"số biến cố|tỷ suất|người[\s-]năm|"
                                                                                    r"tích luỹ|tích lũy|\d+\s*/\s*\d+"
-                                                                                   r"\s*\(\d|incidence|events?"),)),
+                                                                                   r"\s*\(\d|incidence|events?|"
+                                                                                   r"chỉ số tóm tắt theo thời gian"
+                                                                                   r"[^.\n\[]{0,40}\d"),)),
     ("STROBE 2007", "15", "cat_ngang"): _g(("ket_qua",), "Báo cáo số ca/tỷ lệ kết cục.",
                                            (_y("số ca/tỷ lệ kết cục có số", r"(tỷ lệ|số (ca|người))[^.\n]{0,80}\d"),)),
     ("STROBE 2007", "16a"): _g(("ket_qua",), "Trình bày ước lượng thô và hiệu chỉnh kèm KTC; nêu biến đã hiệu "

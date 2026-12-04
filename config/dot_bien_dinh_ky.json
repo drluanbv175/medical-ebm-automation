@@ -1413,8 +1413,8 @@
    "ma": "KC-BT-G3-BU-BO-CUOC",
    "chot": "[Biến thể→G3] N điều chỉnh = ⌈N/(1−bỏ cuộc)⌉",
    "tep": "tools/run_g3_auto.py",
-   "cu": "n_adjusted = math.ceil(n_total / (1 - dropout))\n    tham_khao = ",
-   "moi": "n_adjusted = n_total\n    tham_khao = ",
+   "cu": "n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
+   "moi": "n_adjusted = n_total",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
   {
@@ -2056,6 +2056,846 @@
    "cu": "str(pt.get(\"sap_muc\") or \"\").strip() != \"§15\" or not ts.get(\"ty_le\")",
    "moi": "str(pt.get(\"sap_muc\") or \"\").strip() != \"§9\" or not ts.get(\"ty_le\")",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-PRAIS",
+   "chot": "[ITS·G6] Prais–Winsten: hàng đầu nhân √(1 − ρ²) — khớp R nlme::gls",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "    c = np.sqrt(1 - rho ** 2)[:, None, None]",
+   "moi": "    c = np.ones_like(rho)[:, None, None]",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SATT",
+   "chot": "[ITS·G6] Satterthwaite df = 2·v²/(gᵀAg) — khớp emmeans",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "        df_tho = np.where(np.isfinite(mau) & (mau > 0), 2 * v * v / mau, np.nan)",
+   "moi": "        df_tho = np.where(np.isfinite(mau) & (mau > 0), v * v / mau, np.nan)",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SAN",
+   "chot": "[ITS·G6] bậc tự do < 2 thay bằng 2 (Turner 2021)",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "    df = np.where(np.isfinite(df_tho), np.maximum(df_tho, SAN_DF), SAN_DF)",
+   "moi": "    df = np.where(np.isfinite(df_tho), df_tho, SAN_DF)",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BAO-THU",
+   "chot": "[ITS·G3] lực bảo thủ hiệu chỉnh kích thước khi kiểm định danh nghĩa phóng khoáng",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "    nguong = min(alpha, p_sao)",
+   "moi": "    nguong = alpha",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KHAI",
+   "chot": "[ITS·G1] số điểm sau đã khai chưa đạt chuẩn ⇒ lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "            if chua_dat:",
+   "moi": "            if False:",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TIEM",
+   "chot": "[ITS·G1] số điểm của bộ tính LẤY TỪ so_diem_truoc/so_diem_sau của khối",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        ra[khoa_ts] = v",
+   "moi": "        pass",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-LECH",
+   "chot": "[ITS·G1] tham_so khai số điểm lệch khối ⇒ lỗi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        if khoa_ts in ts and ts[khoa_ts] != v:",
+   "moi": "        if False:",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-DIEM",
+   "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (bộ sinh)",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))",
+   "moi": "    n_adjusted = math.ceil(n_total / (1 - dropout))",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3Q-DIEM",
+   "chot": "[ITS·G3] điểm thời gian không bù bỏ cuộc (cổng)",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
+   "moi": "    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
+   "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-SAP-XEP",
+   "chot": "[ITS·G6] chuỗi sắp theo thời điểm trước khi khớp",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    dong.sort()",
+   "moi": "    pass  # dong.sort()",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-CACH-DEU",
+   "chot": "[ITS·G6] thời điểm không cách đều ⇒ từ chối (AR(1))",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if kc and max(kc) - min(kc) > DUNG_SAI_KHOANG * max(1.0, abs(max(kc))):",
+   "moi": "    if False:",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-LIEN-MACH",
+   "chot": "[ITS·G6] giai đoạn 0…0 rồi 1…1 — không liền mạch ⇒ từ chối",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if xs != sorted(xs):",
+   "moi": "    if False:",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DF-THO",
+   "chot": "[ITS·G6] đối chiếu R/SPSS bằng bậc tự do CHƯA chặn sàn",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            ra |= {f\"{k}_uoc\": kq[k][\"uoc\"], f\"{k}_se\": kq[k][\"se\"], f\"df_{k}\": kq[k][\"df_tho\"]}",
+   "moi": "            ra |= {f\"{k}_uoc\": kq[k][\"uoc\"], f\"{k}_se\": kq[k][\"se\"], f\"df_{k}\": kq[k][\"df\"]}",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DUNG-SAI",
+   "chot": "[ITS·G6] dung sai riêng từng khoá đè sai số mặc định",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        tol = (dung_sai or {}).get(k, tol)",
+   "moi": "        tol = tol",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DUNG-SAI-R",
+   "chot": "[ITS·G6] kiem_cheo truyền dung sai riêng của R (bậc tự do emmeans)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "so_khop(py, _doc_kq_r(r_ra), dung_sai=DUNG_SAI_R.get(loai))",
+   "moi": "so_khop(py, _doc_kq_r(r_ra))",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-OXML",
+   "chot": "[ITS·G6] hàng OXML của SPSS MIXED ⇒ đúng hệ số",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "_HANG_SPSS_ITS = {\"its_x\": \"muc\", \"its_tx\": \"doc\", \"its_t\": \"doc_truoc\"}",
+   "moi": "_HANG_SPSS_ITS = {\"its_x\": \"doc\", \"its_tx\": \"muc\", \"its_t\": \"doc_truoc\"}",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DOC-SAU",
+   "chot": "[ITS·G6] độ dốc sau can thiệp = β1 + β3",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "(\"doc_sau\", [0.0, 1, 0, 1])",
+   "moi": "(\"doc_sau\", [0.0, 0, 0, 1])",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HO-DOC-QUYEN",
+   "chot": "[ITS·SAP] họ «its» độc quyền — REML/tuyến tính không kéo theo meta/linear",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if \"its\" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng",
+   "moi": "    if False:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HO-DAC-THU",
+   "chot": "[ITS·G6 cổng] lượt chuoi_thoi_gian là họ «its»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "               \"chuoi_thoi_gian\": {\"its\"}}",
+   "moi": "               \"chuoi_thoi_gian\": set()}",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HO-SCRIPT",
+   "chot": "[ITS·G6 cổng] script gls(corAR1) nhận là họ «its»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    (\"its\", re.compile(r\"\\bcorAR1\\s*\\(|\\bhoi_quy_phan_doan\\s*\\(\", re.I)),",
+   "moi": "    (\"its\", re.compile(r\"\\bKHONG_CO_HAM_NAY\\s*\\(\", re.I)),",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-CS-CHI-MUC",
+   "chot": "[ITS·chay_sap_g6] chỉ mục đọc nhanh thay đổi mức/độ dốc",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        elif loai == \"chuoi_thoi_gian\":  # 04/12/2026: thay đổi mức + độ dốc (REML-AR(1), Satterthwaite sàn 2)",
+   "moi": "        elif loai == \"chuoi_thoi_gian_X\":  # 04/12/2026: thay đổi mức + độ dốc (REML-AR(1), Satterthwaite sàn 2)",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-NGUYEN-VAN",
+   "chot": "[ITS·G7] khối kết quả chép NGUYÊN VĂN số G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            ra.append(f\"| {ten} | {_so_g6(v.get('uoc'))} | {_so_g6(v.get('se'))} | {_so_g6(v.get('df'))} | \"",
+   "moi": "            ra.append(f\"| {ten} | {round(v.get('uoc') or 0, 2)} | {_so_g6(v.get('se'))} | {_so_g6(v.get('df'))} | \"",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-PHAN-THUC",
+   "chot": "[ITS·hình G6] đường phản thực = xu hướng trước kéo dài",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    phan_thuc = [b0 + b1 * i for i in range(1, n + 1)]",
+   "moi": "    phan_thuc = [b0 + b1 * i + b2 for i in range(1, n + 1)]",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SINH-GOC-B3",
+   "chot": "[ITS·giả lập] bộ sinh: số hạng độ dốc gốc tại điểm sau ĐẦU TIÊN (t − (n0 + 1))",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "+ float(ct[\"doi_doc\"]) * (t - (n0 + 1)) * x + e)",
+   "moi": "+ float(ct[\"doi_doc\"]) * (t - n0) * x + e)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SINH-DUNG",
+   "chot": "[ITS·giả lập] bộ sinh: điểm đầu từ phân phối dừng sd/√(1 − ρ²)",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "e = rng.gauss(0, sd / math.sqrt(1 - rho ** 2))",
+   "moi": "e = rng.gauss(0, sd)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SINH-RHO",
+   "chot": "[ITS·giả lập] bộ sinh: sai số AR(1) e_t = ρ·e_(t−1) + u_t",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "e = rho * e + rng.gauss(0, sd)",
+   "moi": "e = rng.gauss(0, sd)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SINH-LIEN-MACH",
+   "chot": "[ITS·giả lập] bộ sinh: giai đoạn sau bắt đầu ở t = n0 + 1",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "x = 1 if t > n0 else 0",
+   "moi": "x = 1 if t >= n0 else 0",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-AP-BIEN-THE",
+   "chot": "[ITS·giả lập] _ap_bien_the gọi bộ sinh chuỗi thời gian",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        _sinh_chuoi_thoi_gian(rows, ct, kc, pn, rng)",
+   "moi": "        pass",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-THUOC-DO-LOAI",
+   "chot": "[ITS·G6.5] thước đo its_* chỉ đọc tóm tắt của lượt chuoi_thoi_gian",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if tom.get(\"loai_dac_thu\") != \"chuoi_thoi_gian\":",
+   "moi": "if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SAP4-G4",
+   "chot": "[ITS·SAP §4] run_g4_auto dùng phương pháp §4 của biến thể",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "main_method = BT.phuong_phap_sap4(hon_hop) or main_method",
+   "moi": "main_method = main_method",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SAP4-NGUON",
+   "chot": "[ITS·SAP §4] phuong_phap_sap4 đọc dòng §4 khai ở sổ biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"phuong_phap_sap4\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-NHANH",
+   "chot": "[ITS·G6 script] SAP §4 họ «its» ⇒ script gls(corAR1) đứng trước nhánh MD",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if v.get(\"its\"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn (chuỗi thời gian ngắt quãng) — trước nhánh effect_type",
+   "moi": "    if False:  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn (chuỗi thời gian ngắt quãng) — trước nhánh effect_type",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DONG-DAU",
+   "chot": "[ITS·G6 script] dấu ◆ ở dòng đầu của biểu thức gls (dòng thi hành)",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "corAR1(form = ~ its_t),  # ◆ MÔ HÌNH CHÍNH (SAP §4)",
+   "moi": "corAR1(form = ~ its_t),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-GOC-B3",
+   "chot": "[ITS·G6 script] its_tx gốc tại điểm sau đầu tiên (n0 + 1)",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "d$its_tx <- (d$its_t - (n0 + 1)) * d$its_x",
+   "moi": "d$its_tx <- (d$its_t - n0) * d$its_x",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-A4-DIEM",
+   "chot": "[ITS·G3 A4] biến thể điểm thời gian nhận diện từ don_vi của bộ tính",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    diem_tg = bool(bien_the and not bien_the.get(\"loi\") and bien_the.get(\"don_vi\") == \"diem_thoi_gian\")",
+   "moi": "    diem_tg = False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-A4-BO-CUOC",
+   "chot": "[ITS·G3 A4] dòng bỏ cuộc ghi «không áp dụng» cho điểm thời gian",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        (\"| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |\"",
+   "moi": "        (\"| Tỷ lệ bỏ cuộc dự kiến | 20% | [CẦN BÁC SĨ XÁC NHẬN] |\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-A4-KET-QUA",
+   "chot": "[ITS·G3 A4] PHẦN 2 kết luận theo số điểm trước/sau, không «người mỗi nhóm»",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    elif effect_val and n_total and diem_tg:",
+   "moi": "    elif effect_val and n_total and False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-A4-KHOI-DE-CUONG",
+   "chot": "[ITS·G3 A4] PHẦN 4 khối dán đề cương đếm điểm thời gian, không bù bỏ cuộc",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        elif diem_tg:",
+   "moi": "        elif False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-A4-TIEU-CHI",
+   "chot": "[ITS·G3 A4] PHẦN 5 đòi xác nhận σ và ρ của chuỗi thay tỷ lệ bỏ cuộc",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if diem_tg:\n        tieu_chi_g3.append(",
+   "moi": "    if False:\n        tieu_chi_g3.append(",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3-CP-DROPOUT",
+   "chot": "[ITS·G3 checkpoint] không ghi tỷ lệ bỏ cuộc như thể đã áp",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        \"dropout\": None if diem_tg else dropout, \"formula_used\": formula_used, \"p_event\": p_event,",
+   "moi": "        \"dropout\": dropout, \"formula_used\": formula_used, \"p_event\": p_event,",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3Q-08-BO-CUOC",
+   "chot": "[ITS·cổng G3-AUTO-08] không đòi nguồn bỏ cuộc khi N là điểm thời gian",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        and not diem_tg  # ITS: điểm thời gian của chuỗi tổng hợp — tỷ lệ bỏ cuộc không vào phép tính nào",
+   "moi": "        and True",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G3Q-09-SO-NHOM",
+   "chot": "[ITS·cổng G3-AUTO-09] số nhóm theo bộ tính của biến thể đã áp",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        so_nhom = int(_as_int(bt_cp.get(\"so_nhom\")))  # ITS: 1 chuỗi ⇒ n_per_group = n_total (trước: 40×2 ≠ 40)",
+   "moi": "        so_nhom = 2",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-DE-CUONG-DIEM",
+   "chot": "[ITS·đề cương] đoạn cỡ mẫu đếm điểm thời gian, không «người phân tích được»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    diem = co_mau_bien_the_dung(n) and bt.get(\"don_vi\") == \"diem_thoi_gian\"",
+   "moi": "    diem = False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-DE-CUONG-MAT-THEO-DOI",
+   "chot": "[ITS·đề cương] không dự trù mất theo dõi cho điểm thời gian",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if bo and n_dc and not diem:",
+   "moi": "    if bo and n_dc:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-DE-CUONG-CHOT",
+   "chot": "[ITS·đề cương] số chốt ghi «điểm thời gian», không «người»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if diem and chot and n_dc and int(chot) != int(n_dc):",
+   "moi": "    if False and chot and n_dc and int(chot) != int(n_dc):",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SAP18-CHUAN-HOA",
+   "chot": "[biến thể·G4-AUTO-16] kiem_sap nhận nhãn §18 sau chuẩn hoá văn phong (nhãn có «—»)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "           if not any(d in than for d in _dang_nhan_sap(nhan))]",
+   "moi": "           if f\"**{nhan}:**\" not in than]",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-DTT-DAC-THU",
+   "chot": "[ITS·G6] định nghĩa thay thế trên phân tích đặc thù không gắn outcome_type",
+   "tep": "tools/dinh_nghia_thay_the.py",
+   "cu": "        elif d[\"vai_thay\"] == \"ket_cuc_chinh\" and ts.get(\"outcome\") == d[\"thay\"] and dac_thu:",
+   "moi": "        elif False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-DTT-CUNG-KIEU",
+   "chot": "[ITS·G6] phân tích đặc thù chỉ thay kết cục CÙNG kiểu loại quy định",
+   "tep": "tools/dinh_nghia_thay_the.py",
+   "cu": "            if lt != (dac_thu in DAC_THU_KET_CUC_LIEN_TUC):",
+   "moi": "            if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-HIEP-BIEN",
+   "chot": "[ITS·G6-AUTO-07] chuỗi tổng hợp không có hiệp biến — không còn ô «[xem SAP §5]»",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if its:",
+   "moi": "    if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-A7-HIEP-BIEN",
+   "chot": "[ITS·A7] dòng Covariates của A7 truyền cờ ITS",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}` | \"",
+   "moi": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code)}` | \"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-A7-KET-CUC",
+   "chot": "[ITS·A7] kết cục là giá trị tổng hợp của chuỗi, không «1=biến cố, 0=censored»",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        f\"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |\",",
+   "moi": "        f\"{'1=biến cố, 0=censored'} |\",",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-SAP7-TUONG-TAC",
+   "chot": "[ITS·SAP §7] dòng «Kiểm định tương tác» hỏi biến thể trước khi in khuôn",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "             f\"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  \"),",
+   "moi": "             f\"- **Kiểm định tương tác:** {'Mô hình với interaction term'}  \"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-TUONG-TAC",
+   "chot": "[ITS·biến thể] tuong_tac_sap7 đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"tuong_tac_sap7\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-UOC-LUONG",
+   "chot": "[K17·STROBE 3] mục tiêu «Ước lượng …» là mục tiêu cụ thể",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                                          r\"So sánh|Ước tính|Ước lượng|Khảo sát|Xây dựng|Kiểm định)\"),",
+   "moi": "                                          r\"So sánh|Ước tính|Khảo sát|Xây dựng|Kiểm định)\"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-MUC-TIEU",
+   "chot": "[K17·tiêu chí] MUC_TIEU_CU_THE nhận «Ước lượng»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "                   r\"So sánh|Ước tính|Ước lượng|Khảo sát|Xây dựng|Kiểm định|Tìm hiểu|Khám phá|Tổng hợp|Phát triển)\")",
+   "moi": "                   r\"So sánh|Ước tính|Khảo sát|Xây dựng|Kiểm định|Tìm hiểu|Khám phá|Tổng hợp|Phát triển)\")",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-TEN-TK",
+   "chot": "[K17·STROBE 4] «chuỗi thời gian ngắt quãng» là tên thiết kế",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                     (_y(\"tên thiết kế\", r\"cắt ngang|thuần tập|bệnh[\\s–-]*chứng|chuỗi thời gian ngắt quãng\"),",
+   "moi": "                     (_y(\"tên thiết kế\", r\"cắt ngang|thuần tập|bệnh[\\s–-]*chứng\"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-CO-MAU",
+   "chot": "[K17·STROBE 10] cỡ mẫu cuối đếm «điểm thời gian»",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                                              r\"điểm thời gian)\"))),",
+   "moi": "                                              r\"ngày)\"))),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K17-CO-MAU-CUOI",
+   "chot": "[K17·tiêu chí] CO_MAU_CUOI đếm «điểm thời gian»",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp|điểm thời gian)\"",
+   "moi": "CO_MAU_CUOI = r\"\\d[\\d.,]*\\s*(người|bệnh nhân|đối tượng|hồ sơ|lượt|trường hợp|nghiên cứu|phỏng vấn|cặp)\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-THIET-KE-QS",
+   "chot": "[K18·bản thảo] THIET_KE_QS nhận «interrupted time series»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "               r\"chuỗi thời gian ngắt quãng|interrupted time series\")  # ITS (04/12/2026)",
+   "moi": "               r\"chuỗi thời gian ngắt quãng\")  # ITS (04/12/2026)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-VANCOUVER-MA-BAI",
+   "chot": "[K13·Vancouver] bài trước số ghi «năm:mã bài»",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        vi_tri = f\"{vi_tri}:{md['pages']}\"",
+   "moi": "        vi_tri = f\"{vi_tri}\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-NEO-DNTT",
+   "chot": "[K20·đối chiếu sai lệch] neo «định nghĩa thay thế» là dòng SAP §9, không cụm trơn ở §8",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        (\"định nghĩa thay thế\", (\"định nghĩa thay thế của kết cục chính\",)),",
+   "moi": "        (\"định nghĩa thay thế\", (\"định nghĩa thay thế\",)),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-SAI-LECH-LOAI",
+   "chot": "[ITS·kịch bản] nguồn sai lệch nêu loại (STROBE 9)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "            {\"sai_lech\": \"Sai lệch chọn do thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)\",",
+   "moi": "            {\"sai_lech\": \"Thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)\",",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-ICD",
+   "chot": "[ITS·kịch bản] mẫu số chuỗi mang mã ICD-10 (RECORD 7.1)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "             \"Hồ sơ điện tử: số người mang mã ICD-10 I10 có ít nhất một lần khám trong tháng\", \"Mô tả quy mô chuỗi\")]}",
+   "moi": "             \"Hồ sơ điện tử\", \"Mô tả quy mô chuỗi\")]}",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-NHOM-NHO",
+   "chot": "[ITS·kịch bản] SAP §7 nhóm nhỏ là phủ định bộ kiểm nhận (STROBE 7)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "        (r\"nhom nho tien dinh\", \"Không áp dụng — chuỗi tổng hợp theo tháng, không có dữ liệu cá thể để phân nhóm\"),",
+   "moi": "        (r\"nhom nho tien dinh\", \"Không có — chuỗi tổng hợp theo tháng, không có dữ liệu cá thể để phân nhóm\"),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-KB-K15",
+   "chot": "[ITS·kịch bản] tổng hợp y văn không «phần lớn» không nguồn (K15)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                                 \"(Jaffe 2013, PMID 23989679); chứng cứ đó là đánh giá quan sát trước–sau, không có \"",
+   "moi": "                                 \"phần lớn chứng cứ là quan sát; \"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TD-THU-TU-DOC",
+   "chot": "[đề cương nộp·TrichDan] đánh số PMID theo thứ tự đọc trước khi thay (ngoặc lồng)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", text):",
+   "moi": "        for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", \"\"):",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TD-NHIEU-PMID",
+   "chot": "[đề cương nộp·TrichDan] PMID sau «;» trong cùng ngoặc được đánh số, không bỏ",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "                them = [x for x in (self.so(p) for p in re.findall(r\"PMID:?\\s*(\\d{5,9})\", duoi)) if x]",
+   "moi": "                them = []",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-NGUON-LONG",
+   "chot": "[G3·nguồn bộ tính] nguồn ITS không lồng ngoặc",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160\"}",
+   "moi": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418 (mô hình Bernal 2017, PMID 27283160)\"}",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-QD-NHIEU",
+   "chot": "[G10·quyết định đã chốt] yếu tố nhiễu rút từ biến thể trước mã chuỗi",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "    if BT.nhieu_g10(meta):",
+   "moi": "    if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-NHIEU",
+   "chot": "[ITS·biến thể] nhieu_g10 đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"nhieu_g10\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-DANH-MUC",
+   "chot": "[G6·danh mục hình] ITS bắt buộc hình chuỗi thời gian, không forest ước lượng",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "            \"bat_buoc\": [\"so_do_luong\", \"chuoi_thoi_gian\"], \"khuyen_nghi\": [\"thieu\"], \"khi_phu_hop\": {}},",
+   "moi": "            \"bat_buoc\": [\"so_do_luong\", \"forest_uoc_luong\"], \"khuyen_nghi\": [\"thieu\"], \"khi_phu_hop\": {}},",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-MAU-LUONG",
+   "chot": "[G6·sơ đồ luồng] mẫu sơ đồ của ITS trùng thuần tập (khung đề cương đọc mã chuỗi)",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = MAU_SO_DO_LUONG_HOI_CUU[\"cohort\"]",
+   "moi": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = MAU_SO_DO_LUONG_HOI_CUU[\"prediction\"]",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-BT",
+   "chot": "[ITS·biến thể] thiet_ke_hinh đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"thiet_ke_hinh\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-G6-CHON",
+   "chot": "[G6·hinh_g6] danh mục hình theo biến thể đi trước mã chuỗi",
+   "tep": "tools/hinh_g6.py",
+   "cu": "    tk = _thiet_ke_hinh_bien_the(Path(d)) or VB.BI_DANH.get(thiet_ke or \"\", thiet_ke or \"\")",
+   "moi": "    tk = VB.BI_DANH.get(thiet_ke or \"\", thiet_ke or \"\")",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-CLI-HE-SO",
+   "chot": "[hình·chuoi-thoi-gian] β̂ của lệnh dòng lệnh từ đúng hàm phân tích G6",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    return ve_chuoi_thoi_gian([r[cot_t] for r in xep], [r[cot_y] for r in xep], kq[\"n_truoc\"], kq[\"he_so\"], dich,",
+   "moi": "    return ve_chuoi_thoi_gian([r[cot_t] for r in xep], [r[cot_y] for r in xep], kq[\"n_truoc\"], kq[\"he_so\"][::-1], dich,",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-G10",
+   "chot": "[G10·danh mục bảng/hình] Hình 2 của ITS theo biến thể",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    fig2_title, fig2_requirements = BT.hinh_2_g10(meta) or (fig2_title, fig2_requirements)",
+   "moi": "    fig2_title, fig2_requirements = (fig2_title, fig2_requirements)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G1-NHAN",
+   "chot": "[G1·nhãn thiết kế] biến thể có nhãn riêng thay nhãn mã chuỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    d[\"primary\"] = BTTK.nhan_thiet_ke(meta) or d[\"primary\"]",
+   "moi": "    d[\"primary\"] = d[\"primary\"]",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-NHAN",
+   "chot": "[ITS·biến thể] nhan_thiet_ke đọc khoá của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = tra(meta).get(\"nhan_thiet_ke\")",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-TK01-NHAN-BT",
+   "chot": "[trục TK-01] nhãn của biến thể không bị đòi «có phân tích»",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if code == \"cross_sectional\" and SK.co_muc_tieu_phan_tich(g1m.get(\"objectives\")) and not BTTK.nhan_thiet_ke(meta):",
+   "moi": "    if code == \"cross_sectional\" and SK.co_muc_tieu_phan_tich(g1m.get(\"objectives\")):",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-THEO-DOI",
+   "chot": "[G7·§2] cách theo dõi của biến thể (STROBE 6a)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    theo_doi = BTTK.ban_thao_g7(_doc_meta_g7(out_dir), \"theo_doi\")",
+   "moi": "    theo_doi = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-MAT-THEO-DOI",
+   "chot": "[G7·§6] xử lý mất theo dõi của biến thể (STROBE 12d)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    mat = BTTK.ban_thao_g7(meta, \"mat_theo_doi\")",
+   "moi": "    mat = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BT-BAN-THAO",
+   "chot": "[ITS·biến thể] ban_thao_g7 đọc đúng khoá",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    v = v.get(khoa) if isinstance(v, dict) else None",
+   "moi": "    v = None",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TG-THEO-DOI",
+   "chot": "[G7·kết quả ITS] thời gian theo dõi của chuỗi (STROBE 14c)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if kq.get(\"n_truoc\") is not None and kq.get(\"n_sau\") is not None:",
+   "moi": "        if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHI-SO-TT",
+   "chot": "[G7·kết quả ITS] chỉ số tóm tắt theo thời gian (STROBE 15)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if dt.get(\"uoc\") is not None and ds.get(\"uoc\") is not None:",
+   "moi": "        if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-K18-15-CHI-SO",
+   "chot": "[K18·STROBE 15] nhận «chỉ số tóm tắt theo thời gian» kèm số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "                                                                                   r\"chỉ số tóm tắt theo thời gian\"\n                                                                                   r\"[^.\\n\\[]{0,40}\\d\"),)),",
+   "moi": "                                                                                   r\"chỉ số tóm tắt theo thời gian\"\n                                                                                   r\"\"),)),",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CO-MAU",
+   "chot": "[G7·§5] N của ITS là điểm thời gian, không bù thất lạc",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    bu = (\"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\" if don_vi_diem",
+   "moi": "    bu = (\"điểm thời gian (không bù bỏ cuộc — đơn vị là điểm của chuỗi tổng hợp)\" if False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-DON-VI-G3",
+   "chot": "[G7·G3] nhận đơn vị điểm thời gian từ bien_the_co_mau",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return isinstance(bt, dict) and bt.get(\"don_vi\") == \"diem_thoi_gian\"",
+   "moi": "    return False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-DON-VI-N",
+   "chot": "[G7·§5] «Cần N điểm thời gian» của ITS",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return \"điểm thời gian\" if don_vi_diem else \"người tham gia\"",
+   "moi": "    return \"người tham gia\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TUYEN-CHON",
+   "chot": "[G7·kết quả §1] đơn vị của sổ sàng lọc theo biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    dv = \"\" if tong_quan else f\" {don_vi or 'người'}\"",
+   "moi": "    dv = \"\" if tong_quan else \" người\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-LOAI",
+   "chot": "[G6·Bảng 1] chuỗi thời gian có bảng đặc điểm riêng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\"):",
+   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\"):",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-NHOM",
+   "chot": "[G6·Bảng 1] chuỗi thời gian chia theo giai đoạn trước/sau",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            \"chuoi_thoi_gian\": ts.get(\"sau_can_thiep\")}.get(loai)",
+   "moi": "            \"chuoi_thoi_gian\": None}.get(loai)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-BO",
+   "chot": "[G6·Bảng 1] bỏ cột thời điểm và kết cục chính của chuỗi",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    bo_chuoi = (ts.get(\"thoi_diem\"), ts.get(\"outcome\")) if loai == \"chuoi_thoi_gian\" else ()",
+   "moi": "    bo_chuoi = ()",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-KHONG-KD",
+   "chot": "[G6·Bảng 1] chuỗi thời gian không kiểm định hai giai đoạn",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not chuoi)",
+   "moi": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=True)",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-BANG1-NHAN-KD",
+   "chot": "[G6·Bảng 1] lý do không kiểm định của chuỗi (không phải nhãn RCT)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                r[\"test\"] = KHONG_KIEM_DINH_CHUOI",
+   "moi": "                pass",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-NHAN-GIAI-DOAN",
+   "chot": "[G7·Bảng 1] tên giai đoạn từ từ điển G5 cho chuỗi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    chuoi = tom_tat.get(\"loai_dac_thu\") == \"chuoi_thoi_gian\"",
+   "moi": "    chuoi = False",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-DV-NHOM",
+   "chot": "[G7·§2] «Số điểm thời gian theo nhóm» của chuỗi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        dv_nhom = \"điểm thời gian\" if tt.get(\"loai_dac_thu\") == \"chuoi_thoi_gian\" else \"người\"  # 05/12/2026 (ITS)",
+   "moi": "        dv_nhom = \"người\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TIEU-DE-BANG1",
+   "chot": "[G7·§2] tiêu đề Bảng 1 của chuỗi khi có G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "               f\"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = {kq6['n_total_txt']} điểm thời gian — G6)*  \"]\n              if don_vi_diem else",
+   "moi": "               f\"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = {kq6['n_total_txt']} điểm thời gian — G6)*  \"]\n              if False else",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-TIEU-DE-BANG1-KHUNG",
+   "chot": "[G7·§2] tiêu đề Bảng 1 của chuỗi khi chưa có G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "               \"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  \"]\n              if don_vi_diem else",
+   "moi": "               \"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  \"]\n              if False else",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHAM-CUOI",
+   "chot": "[G7·§5] bỏ dấu chấm cuối mô tả bộ tính trước «, N = …»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return t[:-1] if t.endswith(\".\") and not t.endswith(\"..\") else t",
+   "moi": "    return t",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHAM-CUOI-5",
+   "chot": "[G7·§5] câu cỡ mẫu dùng bo_cham_cuoi_g7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            f\"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. \"",
+   "moi": "            f\"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. \"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHAM-CUOI-BL",
+   "chot": "[G7·Bàn luận (2)] câu cỡ mẫu dùng bo_cham_cuoi_g7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        cong_thuc = bo_cham_cuoi_g7(formula_used) or \"công thức thống kê phù hợp\"",
+   "moi": "        cong_thuc = formula_used or \"công thức thống kê phù hợp\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-UTIME",
+   "chot": "[độ tươi] checkpoint đặt mốc sinh = lúc bắt đầu đọc thượng nguồn",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "        os.utime(path, (bay_gio, moc_doc))",
+   "moi": "        pass",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-TUONG-LAI",
+   "chot": "[độ tươi] mốc đọc ở tương lai không đẩy mốc sinh quá lúc ghi",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "    if moc_doc < bay_gio:",
+   "moi": "    if True:",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-GHI",
+   "chot": "[G3] checkpoint ghi bằng mốc đọc đầu vào, không phải mốc cuối lượt",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    PF.ghi_checkpoint_moc_doc_dau_vao(cp_path, json.dumps(cp, ensure_ascii=False, indent=2), moc_doc_dau_vao)",
+   "moi": "    cp_path.write_text(json.dumps(cp, ensure_ascii=False, indent=2), encoding=\"utf-8\", newline=\"\\n\")",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-LUC",
+   "chot": "[G3] mốc đọc lấy ngay đầu lượt",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    moc_doc_dau_vao = time.time()",
+   "moi": "    moc_doc_dau_vao = time.time() + 1e9",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
   }
  ]
 }

@@ -55,6 +55,10 @@ THAM_SO_HOP_LE = {
     # 04/12/2026 — bắt chéo 2×2 (Julious 2004): σw = 8, Δ = 4 ⇒ 66 người, lực 80,8 %
     "crossover": {"tham_so": {"sd_trong": 8, "hieu_ung": 4},
                   "ket_qua": "66 người (33 mỗi trình tự AB/BA); lực 80,8% (Julious 2004)"},
+    # 04/12/2026 — chuỗi thời gian ngắt quãng (Turner 2021): số điểm LẤY TỪ so_diem_truoc/so_diem_sau = 12/12 của khối;
+    # thay đổi mức 3,5σ, ρ = 0,2 ⇒ lực bảo thủ 86,8 % (2000 chuỗi mô phỏng, hạt cố định)
+    "interrupted_time_series": {"tham_so": {"sd": 1, "rho": 0.2, "hieu_ung": 3.5, "he_so": "muc"},
+                                "ket_qua": "12 điểm trước + 12 điểm sau can thiệp; lực 86,8% (Turner 2021)"},
 }
 
 
@@ -148,7 +152,11 @@ def test_its_can_it_nhat_ba_diem_truoc_va_sau(sua):
     k.update(sua)
     assert any("Cochrane EPOC" in x for x in BT.kiem(_meta(k)))
     k.update({"so_diem_truoc": 3, "so_diem_sau": 3})
-    assert BT.kiem(_meta(k)) == []
+    loi = BT.kiem(_meta(k))
+    assert not any("Cochrane EPOC" in x for x in loi)  # 3/3 đạt sàn EPOC…
+    # …nhưng từ 04/12/2026 bộ tính ITS chấm lực: 3 điểm trước thì thay đổi mức 3,5σ có TRẦN lực (≈ 62 % khi biết ρ) dù
+    # thêm bao nhiêu điểm sau ⇒ bộ tính chặn, chỉ ra phải thêm điểm TRƯỚC can thiệp
+    assert any("bộ tính" in x and "cần thêm điểm TRƯỚC can thiệp" in x for x in loi)
 
 
 @pytest.mark.parametrize("ma", [m for m, bt in BT.BIEN_THE.items() if bt["co_mau"] == "rieng"])

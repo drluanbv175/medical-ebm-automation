@@ -535,6 +535,11 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                                              or (g3.get("precision") and not effect_type)):
         main_method = "Ước lượng tỷ lệ + KTC 95% (Wilson); tỷ lệ theo phân nhóm tiền định ở §7"
 
+    # 04/12/2026 (kịch bản trọn vòng cohort_its): biến thể có phân tích chính RIÊNG (chuỗi thời gian ngắt quãng ⇒ hồi
+    # quy phân đoạn) — dòng theo effect_type của mã chuỗi («t-test…» cho MD) sẽ khoá họ tuyến tính vào SAP trong khi G6
+    # chạy hồi quy phân đoạn ⇒ G6-AUTO-09 báo lệch. hon_hop = study_meta đầy đủ (cùng nguồn của §18).
+    main_method = BT.phuong_phap_sap4(hon_hop) or main_method
+
     # THÊM 2026-07-24 (vòng 18): nhãn một/hai phía theo hypothesis_type — non_inferiority dùng z MỘT PHÍA.
     _alpha_sidedness = "one-sided" if hypothesis_type == "non_inferiority" else "two-sided"
 
@@ -784,7 +789,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "",
             "- **Nhóm nhỏ tiền định:** [CẦN BÁC SĨ — phải ghi TRƯỚC khi xem dữ liệu]  ",
             ("- **So sánh nhóm:** mô hình PLS-SEM riêng từng nhóm, mô tả hệ số đường dẫn kèm KTC (thăm dò — không kiểm "
-             "định khác biệt giữa nhóm)  " if pls_sem else "- **Kiểm định tương tác:** Mô hình với interaction term  "),
+             "định khác biệt giữa nhóm)  " if pls_sem else
+             f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or 'Mô hình với interaction term'}  "),
             "- **Cảnh báo:** Phân tích nhóm nhỏ chỉ diễn giải thăm dò  ",
             "",
             "### §8 ĐA SO SÁNH",

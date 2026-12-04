@@ -11,6 +11,7 @@ import sys
 
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
 import sys as _sys_r4
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -29,6 +30,7 @@ import bien_the_thiet_ke as BTTK  # noqa: E402  (biến thể thiết kế — c
 import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g3_quality_gate as G3Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G3)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
+import pipeline_freshness as PF  # noqa: E402  (mốc sinh checkpoint — luật độ tươi, 05/12/2026)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — chốt «điền sai kiểu», 23/11/2026)
 import skill_standards as S  # noqa: E402  (bản đồ chuẩn báo cáo theo thiết kế)
 import ten_de_tai as TDT  # noqa: E402  (tên đề tài chính thức — 15/11/2026)
@@ -897,18 +899,24 @@ def ap_co_mau_bien_the(meta, design_code, alpha, power, dropout, n_adjusted_chuo
         return None
     ma = kq["ma"]
     ten = (BTTK.BIEN_THE.get(ma) or {}).get("ten") or ma
-    ghi = {k: kq.get(k) for k in ("ma", "n", "so_nhom", "so_cum", "mo_ta", "nguon", "loi")}
+    ghi = {k: kq.get(k) for k in ("ma", "n", "so_nhom", "so_cum", "mo_ta", "nguon", "loi", "don_vi", "n_truoc",
+                                  "n_sau") if k in kq}
     if kq.get("loi") or not kq.get("n"):
         return {"ket_qua": ghi, "loi": kq.get("loi") or ["bộ tính không ra số"]}
     n_total = int(kq["n"])
-    n_adjusted = math.ceil(n_total / (1 - dropout))
+    # 04/12/2026: ITS đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp — không có «người bỏ cuộc» khỏi một điểm ⇒ không bù bỏ
+    # cuộc (chia cho 1 − dropout sẽ đòi thêm tháng dữ liệu không có căn cứ).
+    diem = kq.get("don_vi") == "diem_thoi_gian"
+    n_adjusted = n_total if diem else math.ceil(n_total / (1 - dropout))
     tham_khao = (f" Công thức của mã thiết kế chuỗi «{design_code}» cho N tối thiểu {QDSK.viet_so(n_adjusted_chuoi)} — chỉ "
                  "để đối chiếu, KHÔNG dùng cho thiết kế này." if n_adjusted_chuoi else "")
     ghi.update(n_adjusted=n_adjusted, n_adjusted_chuoi=n_adjusted_chuoi or None)
+    so_luong = (f"Tổng {QDSK.viet_so(n_total)} điểm thời gian ({kq.get('n_truoc')} trước + {kq.get('n_sau')} sau can "
+                "thiệp; đơn vị là điểm của chuỗi tổng hợp, không phải người — không bù bỏ cuộc)." if diem else
+                f"N phân tích được {QDSK.viet_so(n_total)} người (trước bù bỏ cuộc).")
     return {"ket_qua": ghi, "loi": [], "n_total": n_total, "n_per_group": -(-n_total // int(kq["so_nhom"] or 1)),
             "n_adjusted": n_adjusted, "n_clusters": kq.get("so_cum"),
-            "formula": (f"bộ tính của biến thể {ten} — {kq['nguon']}: {kq['mo_ta']}. N phân tích được "
-                        f"{QDSK.viet_so(n_total)} người (trước bù bỏ cuộc).{tham_khao}")}
+            "formula": f"bộ tính của biến thể {ten} — {kq['nguon']}: {kq['mo_ta']}. {so_luong}{tham_khao}"}
 
 
 def load_checkpoint(path):
@@ -1061,6 +1069,11 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
     khong_dung_power = design_code in N_NOT_APPLICABLE_DESIGNS
     mo_ta_chinh_xac = (effect_type == "PREVALENCE" or hypothesis_type == "descriptive_precision") and not khong_dung_power
     mot_nhom = design_code in ONE_GROUP_DESIGNS
+    # 04/12/2026 (kịch bản trọn vòng ITS): biến thể đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp (don_vi «diem_thoi_gian») —
+    # không có người bỏ cuộc khỏi một điểm nên N không bù bỏ cuộc (ap_co_mau_bien_the). Trước bản vá A4 vẫn in «Tỷ lệ bỏ
+    # cuộc 20% [CẦN BÁC SĨ XÁC NHẬN]», «cỡ mẫu cuối = 40 người», «40 người mỗi nhóm» và đòi xác nhận tỷ lệ bỏ cuộc.
+    diem_tg = bool(bien_the and not bien_the.get("loi") and bien_the.get("don_vi") == "diem_thoi_gian")
+    don_vi_n = "điểm thời gian" if diem_tg else "người"
 
     def _nguon(ten, mac_dinh="[CẦN XÁC NHẬN — mặc định máy]"):
         goc = nguon_tham_so.get(ten)
@@ -1101,8 +1114,10 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         _hang_gia_thuyet,
         _hang_alpha,
         *_hang_luc,
-        f"| Tỷ lệ {'không trả lời' if mo_ta_chinh_xac else 'bỏ cuộc'} dự kiến | {int(dropout*100)}% | "
-        "[CẦN BÁC SĨ XÁC NHẬN] |",
+        ("| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |"
+         if diem_tg else
+         f"| Tỷ lệ {'không trả lời' if mo_ta_chinh_xac else 'bỏ cuộc'} dự kiến | {int(dropout*100)}% | "
+         "[CẦN BÁC SĨ XÁC NHẬN] |"),
     ]
     if effect_val:
         if effect_type == "PREVALENCE":
@@ -1137,7 +1152,10 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         if design_code in ("cohort", "rct") and effect_type == "HR":
             lines.append(f"| Tỷ lệ biến cố nền | {p_event*100:.0f}% | [CẦN XÁC NHẬN — từ y văn/pilot] |")
         if design_code in ("cohort", "rct") and effect_type == "MD":
-            if sd is not None and sd > 0:
+            if sd is not None and sd > 0 and diem_tg:
+                lines.append(f"| Độ lệch chuẩn sai số đổi mới của chuỗi (σ) | {sd:.2f} | [CẦN XÁC NHẬN — chuỗi lịch sử/"
+                             "y văn] |")
+            elif sd is not None and sd > 0:
                 lines.append(f"| Độ lệch chuẩn (SD) kết cục | {sd:.2f} | [CẦN XÁC NHẬN — từ y văn/pilot] |")
             else:
                 lines.append("| Độ lệch chuẩn (SD) kết cục | **[CẦN BÁC SĨ ẤN ĐỊNH]** | Không thể tự trích từ abstract |")
@@ -1166,6 +1184,18 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             f"| N điều chỉnh ({int(dropout*100)}%) | **{n_adjusted}** |",
             "",
             f"**KẾT LUẬN:** Nghiên cứu cần tuyển **{n_adjusted} người tham gia**.",
+        ]
+    elif effect_val and n_total and diem_tg:
+        lines += [
+            "| Chỉ số | Kết quả |",
+            "|---|---|",
+            f"| Số điểm trước can thiệp | **{bien_the.get('n_truoc')}** |",
+            f"| Số điểm sau can thiệp | **{bien_the.get('n_sau')}** |",
+            f"| Tổng số điểm thời gian (không bù bỏ cuộc) | **{n_total}** |",
+            "",
+            f"**KẾT LUẬN:** Chuỗi cần tối thiểu **{n_total} điểm thời gian** ({bien_the.get('n_truoc')} trước + "
+            f"{bien_the.get('n_sau')} sau can thiệp) — đơn vị là điểm của chuỗi tổng hợp, không phải người; không bù "
+            "bỏ cuộc.",
         ]
     elif effect_val and n_total:
         lines += [
@@ -1219,7 +1249,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             "",
             "## PHẦN 2b — CỠ MẪU THỰC TẾ ĐÃ CHỐT (bác sĩ/chủ nhiệm quyết định)",
             "",
-            f"**N thực tế đã chốt:** **{confirmed_n}** người tham gia — quyết định của "
+            f"**N thực tế đã chốt:** **{confirmed_n}** {'điểm thời gian' if diem_tg else 'người tham gia'} — "
+            "quyết định của "
             "bác sĩ/chủ nhiệm đề tài (vd theo khả năng thu thập/thời gian/hành chính), "
             "KHÔNG thay thế công thức tính N tối thiểu ở PHẦN 2, chỉ ghi SONG SONG để "
             "đối chiếu.",
@@ -1309,7 +1340,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         _tham = "Δ" if hypothesis_type in ("non_inferiority", "equivalence") else (
             "(AUC − 0,5)" if effect_type == "AUC" else "ES")
         lines += [
-            f"Bảng: Power × {_tham} → N tổng (TRƯỚC khi bù {int(dropout*100)}% dropout"
+            (f"Bảng: Power × {_tham} → tổng số điểm thời gian (không bù bỏ cuộc" if diem_tg else
+             f"Bảng: Power × {_tham} → N tổng (TRƯỚC khi bù {int(dropout*100)}% dropout")
             + (f"; theo bộ tính biến thể «{bien_the['ma']}» như N chính" if bien_the and not bien_the.get("loi")
                else "; đã áp FPC/hệ số thiết kế cụm như N chính" if (population_n or icc is not None) else "") + ")",
             "",
@@ -1377,6 +1409,12 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                          f"và tỷ lệ hiện mắc p = {prevalence:.2f},")
             lines.append(f"cần {n_benh} người bệnh và {n_khong_benh} người không bệnh (N = {n_total}).")
             lines.append(f"Tính thêm {int(dropout*100)}% bỏ cuộc dự kiến, cỡ mẫu cuối = {n_adjusted} người.")
+        elif diem_tg:
+            lines.append(f"và {effect_type} = {effect_val:.2f} (nguồn: "
+                         f"{nguon_mo_ta.get('effect_source') or '[CẦN PMID/DOI/MCID]'}),")
+            lines.append(f"cần tối thiểu {n_total} điểm thời gian ({bien_the.get('n_truoc')} trước + "
+                         f"{bien_the.get('n_sau')} sau can thiệp).")
+            lines.append("Đơn vị là điểm của chuỗi tổng hợp, không phải người — không bù bỏ cuộc.")
         else:
             lines.append(f"và {effect_type} = {effect_val:.2f} (nguồn: "
                          f"{nguon_mo_ta.get('effect_source') or '[CẦN PMID/DOI/MCID]'}),")
@@ -1386,7 +1424,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         lines.append("cỡ mẫu = [CẦN EFFECT SIZE từ bác sĩ].")
     if confirmed_n is not None:
         lines.append(
-            f"N THỰC TẾ đã được bác sĩ/chủ nhiệm CHỐT = {confirmed_n} người "
+            f"N THỰC TẾ đã được bác sĩ/chủ nhiệm CHỐT = {confirmed_n} {don_vi_n} "
             f"({'≥' if (n_adjusted > 0 and confirmed_n >= n_adjusted) else '—'} N tối thiểu tính toán)."
         )
     if dong_luc_muc_tieu_phu(luc_phu):
@@ -1419,8 +1457,12 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
     tieu_chi_g3 = (["- [ ] Bác sĩ xác nhận tỷ lệ dự kiến p và sai số cho phép d (nguồn: PMID/DOI hoặc pilot) "
                     "[CẦN BÁC SĨ]"] if mo_ta_chinh_xac
                    else ["- [ ] Bác sĩ xác nhận effect size (nguồn: PMID/DOI) [CẦN BÁC SĨ]"])
-    tieu_chi_g3.append("- [ ] Bác sĩ xác nhận tỷ lệ dropout"
-                       + (" / không trả lời" if mo_ta_chinh_xac else "") + " [CẦN BÁC SĨ]")
+    if diem_tg:
+        tieu_chi_g3.append("- [ ] Bác sĩ xác nhận độ lệch chuẩn sai số và tự tương quan ρ của chuỗi (nguồn: chuỗi lịch "
+                           "sử/PMID/DOI) [CẦN BÁC SĨ]")
+    else:
+        tieu_chi_g3.append("- [ ] Bác sĩ xác nhận tỷ lệ dropout"
+                           + (" / không trả lời" if mo_ta_chinh_xac else "") + " [CẦN BÁC SĨ]")
     if effect_type == "HR":
         tieu_chi_g3.append("- [ ] Bác sĩ xác nhận tỷ lệ biến cố nền (thiết kế sống còn) [CẦN BÁC SĨ]")
     if icc is not None or cluster_size:
@@ -1634,6 +1676,9 @@ def main():
     parser.add_argument("--cluster-size", type=int, default=None,
                          help="Cỡ cụm trung bình (m) — bắt buộc cùng --icc để tính design effect")
     args = parser.parse_args()
+    # 05/12/2026: mốc sinh của checkpoint = lúc BẮT ĐẦU đọc thượng nguồn (G0/G1/G2) — G3 của biến thể mô phỏng
+    # (ITS) chạy hàng phút; xem pipeline_freshness.ghi_checkpoint_moc_doc_dau_vao
+    moc_doc_dau_vao = time.time()
     GC.ensure_utf8_stdout()
     _cli_da_truyen = {k for k in ("effect_size", "effect_type", "sd", "confirmed_n") if getattr(args, k) is not None}
 
@@ -2115,6 +2160,10 @@ def main():
               f"{n_adjusted}) — thay công thức của mã chuỗi {design_code}")
     elif bien_the_g3:
         print(f"  ⚠️  Biến thể khai bộ tính nhưng bộ tính báo lỗi: {'; '.join(bien_the_g3['loi'])}")
+    # 04/12/2026: ITS — N là ĐIỂM THỜI GIAN, không bù bỏ cuộc ⇒ checkpoint không mang tỷ lệ bỏ cuộc như thể đã áp (G4 §12
+    # và đề cương nộp hội đồng đọc khoá này để in «dự trù x% mất theo dõi»).
+    diem_tg = bool(bien_the_g3 and not bien_the_g3["loi"]
+                   and bien_the_g3["ket_qua"].get("don_vi") == "diem_thoi_gian")
 
     # 17/10/2026 (hội đồng G0 C1a, DP-G0-1): lực cho mục tiêu phụ khai ở study_meta — chỉ báo cáo, không đổi N.
     luc_phu = (tinh_luc_muc_tieu_phu(_g3_pinned["luc_muc_tieu_phu"], args.confirmed_n or n_adjusted, dropout,
@@ -2348,7 +2397,9 @@ def main():
         "confirmed_n_adequate": (
             (args.confirmed_n >= n_adjusted) if (args.confirmed_n is not None and n_adjusted > 0) else None
         ),
-        "dropout": dropout, "formula_used": formula_used, "p_event": p_event,
+        "dropout": None if diem_tg else dropout, "formula_used": formula_used, "p_event": p_event,
+        **({"dropout_khong_ap_dung": "đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc"}
+           if diem_tg else {}),
         "p0": args.p0,  # lưu tỷ lệ biến cố nhóm chứng → chạy lại KHÔNG mất (fix param recovery)
         "sd": args.sd,  # lưu SD kết cục liên tục (effect_type=MD) → chạy lại KHÔNG mất
         # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 16, phát hiện
@@ -2386,7 +2437,8 @@ def main():
         "core_value": core,
         "pending_doctor_actions": [
             "Xác nhận effect size (PMID/DOI từ y văn/pilot study)",
-            "Xác nhận tỷ lệ bỏ cuộc dự kiến",
+            ("Xác nhận độ lệch chuẩn sai số và tự tương quan ρ của chuỗi" if diem_tg
+             else "Xác nhận tỷ lệ bỏ cuộc dự kiến"),
             "Xác nhận tỷ lệ biến cố nền (với log-rank)",
             "Copy khối cỡ mẫu vào đề cương",
         ] + (
@@ -2409,7 +2461,7 @@ def main():
     if need is not None:
         cp["needs_input"] = need
     cp_path = out_dir / "G3_checkpoint.json"
-    cp_path.write_text(json.dumps(cp, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+    PF.ghi_checkpoint_moc_doc_dau_vao(cp_path, json.dumps(cp, ensure_ascii=False, indent=2), moc_doc_dau_vao)
     print("💾 Ghi checkpoint G3...")
     print(f"  → Lưu: {cp_path}")
     # ── HỢP ĐỒNG CHẤT LƯỢNG G3 ────────────────────────────────────────────
@@ -2446,7 +2498,8 @@ def main():
         print(f"  → {GC.blocked_detail(cp)}")
     else:
         print(f"\n✅ G3 TÍNH XONG — {study} (công thức đã chạy; CHƯA phải 'đạt cổng')")
-        print(f"  N mỗi nhóm: {n_per_group}, N tổng: {n_total}, N điều chỉnh (dropout {int(dropout*100)}%): {n_adjusted}")
+        print(f"  Tổng {n_total} điểm thời gian (không bù bỏ cuộc)" if diem_tg else
+              f"  N mỗi nhóm: {n_per_group}, N tổng: {n_total}, N điều chỉnh (dropout {int(dropout*100)}%): {n_adjusted}")
         print(f"  Alpha: {alpha}, Power: {int(power*100)}%, {effect_type}: {effect_val}")
     print(f"  → Guardrail: {status}")
     if quality:

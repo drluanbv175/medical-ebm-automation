@@ -229,6 +229,17 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             df = nap(study, [cot], loc)
             BB.ve_chu_de(_dong(df[[cot]]), cot, _them("chu-de", f"Tần suất chủ đề ({cot}) — mô tả, không thay phân "
                                                                 "tích chủ đề"), ngon_ngu)
+        elif dac_thu == "chuoi_thoi_gian":  # 04/12/2026: cùng quần thể + cùng β̂ của lượt G6
+            import bieu_do_bao_cao as BB  # noqa: PLC0415
+
+            tt, yt = ts["thoi_diem"], ts["outcome"]
+            cot = [tt, ts["sau_can_thiep"], yt]
+            df = nap(study, cot, loc)[cot].dropna()
+            kq = PT.chuoi_thoi_gian(df.to_dict("records"), yt, tt, ts["sau_can_thiep"])
+            df = df.astype(float).sort_values(tt)
+            BB.ve_chuoi_thoi_gian(df[tt].tolist(), df[yt].tolist(), kq["n_truoc"], kq["he_so"],
+                                  _them("chuoi-thoi-gian", "Chuỗi thời gian ngắt quãng: quan sát, hồi quy phân đoạn "
+                                                           "và đường phản thực (như G6)"), yt, tt, ngon_ngu)
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
@@ -439,6 +450,17 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
         ket.append({**goc, "trang_thai": "LOI", "ly_do": f"{p.name}: {type(e).__name__}: {str(e)[:300]}"})
 
 
+def _thiet_ke_hinh_bien_the(d: Path) -> Optional[str]:
+    """Danh mục hình riêng của biến thể thiết kế đề tài khai (`bien_the_thiet_ke.thiet_ke_hinh`); None ⇒ mã chuỗi."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    try:
+        meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return BT.thiet_ke_hinh(meta if isinstance(meta, dict) else {})
+
+
 def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Optional[Dict[str, Any]] = None,
          thiet_ke: Optional[str] = None, nap: Optional[Callable] = None, ngon_ngu: str = "vi") -> Dict[str, Any]:
     import bieu_do_mo_ta as MT  # noqa: PLC0415
@@ -485,7 +507,9 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
                             "mo_ta": "Kiểu dữ liệu thiếu của các biến phân tích chính", "trang_thai": "DA_VE"})
             except Exception as e:  # noqa: BLE001
                 ket.append({"id": chinh["id"], "loai": "thieu", "trang_thai": "LOI", "ly_do": str(e)[:300]})
-    tk = VB.BI_DANH.get(thiet_ke or "", thiet_ke or "")
+    # 05/12/2026 (lượt trọn vòng ITS 4): biến thể có danh mục hình riêng đi trước mã chuỗi — trước đó G6 của ITS luôn
+    # báo «thiếu bắt buộc: forest_uoc_luong» và bỏ qua hình chuỗi thời gian đã vẽ
+    tk = _thiet_ke_hinh_bien_the(Path(d)) or VB.BI_DANH.get(thiet_ke or "", thiet_ke or "")
     _so_do_luong(study, Path(d), thu_muc, chi_muc, tk, ket, ngon_ngu)
     kiem = VB.kiem_thu_muc(thu_muc, tk, ngon_ngu) if tk in VB.DANH_MUC else {
         "thiet_ke": thiet_ke, "ghi_chu": "thiết kế chưa có trong danh mục hình — bỏ qua kiểm"}

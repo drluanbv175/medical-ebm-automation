@@ -78,6 +78,10 @@ HINH: Dict[str, tuple] = {
     "ceac": ("bieu_do_bao_cao.py", "ceac", "đường cong chấp nhận hiệu quả chi phí"),
     "tornado": ("bieu_do_bao_cao.py", "tornado", "lốc xoáy phân tích độ nhạy một chiều"),
     "chu_de": ("bieu_do_bao_cao.py", "chu-de", "tần suất chủ đề/mã đã gán + KTC 95% Wilson (mô tả, định tính)"),
+    # 05/12/2026: hình G6 của chuỗi thời gian ngắt quãng (hinh_g6 đã vẽ từ 04/12 nhưng danh mục không biết loại này ⇒
+    # kiem_thu_muc bỏ qua nó)
+    "chuoi_thoi_gian": ("bieu_do_bao_cao.py", "chuoi-thoi-gian", "chuỗi thời gian ngắt quãng: quan sát + hồi quy phân "
+                        "đoạn + đường phản thực"),
 }
 
 # 22/11/2026 (kiểm toàn hệ 11 khâu): nhãn RCT trước ghi «CONSORT 2010 (mục 13)» — chuẩn hiện hành là CONSORT 2025
@@ -123,6 +127,11 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "survival": {"chuan": "STROBE/CONSORT với kết cục thời gian đến biến cố",
                  "bat_buoc": ["so_do_luong", "km"], "khuyen_nghi": ["loglog"],
                  "khi_phu_hop": {"cif": "có biến cố cạnh tranh", "forest_uoc_luong": "mô hình Cox đa biến"}},
+    # 05/12/2026 (lượt trọn vòng ITS 4): biến thể chuỗi thời gian ngắt quãng (`bien_the_thiet_ke.thiet_ke_hinh`) —
+    # không có ước lượng thô/hiệu chỉnh nên không đòi forest_uoc_luong của thuần tập; hình chính là chuỗi thời gian.
+    "its": {"chuan": "STROBE/RECORD (13a–b: luồng hồ sơ) · Bernal 2017, PMID 27283160 (luôn vẽ chuỗi quan sát, đường "
+                     "hồi quy phân đoạn và phản thực)",
+            "bat_buoc": ["so_do_luong", "chuoi_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -138,7 +147,8 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
 BI_DANH = {"rct_cluster": "rct", "ma": "sr_ma", "sr": "sr_ma", "meta": "sr_ma", "chan_doan": "diagnostic",
            "tien_luong": "prediction", "cat_ngang": "cross_sectional", "thuan_tap": "cohort",
            "benh_chung": "case_control",
-           "song_con": "survival", "do_luong": "instrument", "kinh_te": "economic", "dinh_tinh": "qualitative"}
+           "song_con": "survival", "do_luong": "instrument", "kinh_te": "economic", "dinh_tinh": "qualitative",
+           "interrupted_time_series": "its", "chuoi_thoi_gian": "its"}
 
 
 def _thiet_ke(tk: str) -> str:
@@ -199,6 +209,9 @@ MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
 }
 
 MAU_SO_DO_LUONG["dta_ma"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-DTA dùng cùng các hộp PRISMA 2020
+# 05/12/2026: ITS dùng CÙNG đối tượng mẫu của thuần tập — khung đề cương/khung bảng (đọc mã chuỗi cohort) nhận đúng các
+# hộp G6 tạo, không coi là sổ riêng của đề tài
+MAU_SO_DO_LUONG["its"] = MAU_SO_DO_LUONG["cohort"]
 
 # 22/11/2026 — đề tài HỒI CỨU trên hồ sơ có sẵn (miễn đồng thuận, không mời ai): khung mẫu → sàng lọc theo tiêu chuẩn
 # lựa chọn → loại theo tiêu chuẩn loại trừ → mẫu phân tích (STROBE 13a–b, RECORD 13.1). Trước đó G6 tự tạo mẫu tiến cứu
@@ -228,6 +241,7 @@ MAU_SO_DO_LUONG_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {
         ("Đưa vào phân tích", "chinh", "", "")],
     "prediction": MAU_SO_DO_LUONG["prediction"],
 }
+MAU_SO_DO_LUONG_HOI_CUU["its"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
 

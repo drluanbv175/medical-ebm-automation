@@ -1904,7 +1904,11 @@ def _truc_mo_ta_thiet_ke(out_dir: Path, study: str, meta: Dict[str, Any], sap_te
     muc: List[str] = []
     ghi: List[str] = []
     # TK-01
-    if code == "cross_sectional" and SK.co_muc_tieu_phan_tich(g1m.get("objectives")):
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    # 05/12/2026: biến thể có nhãn riêng (ITS trên mã chuỗi cắt ngang) — nhãn G1 là của biến thể, không phải «cắt ngang
+    # có phân tích» (run_g1_auto._ap_chuan_bao_cao_de_tai) ⇒ không đòi chữ «có phân tích»
+    if code == "cross_sectional" and SK.co_muc_tieu_phan_tich(g1m.get("objectives")) and not BTTK.nhan_thiet_ke(meta):
         g1 = _doc_json(out_dir / "G1_checkpoint.json").get("design")
         trds15 = _mo_repr(_trds(out_dir, study).get("15"))
         nhan = [("G1", "G1_checkpoint.design.primary", g1.get("primary") if isinstance(g1, dict) else None),
