@@ -1,0 +1,255 @@
+{
+  "study": "ZZCANARY-THUAN-TAP-ITS",
+  "gate": "G0",
+  "gate_status": "DRAFT — CHỜ BÁC SĨ: G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-05, G0-HUMAN-06, G0-HUMAN-07, G0-HUMAN-08",
+  "generated_at": "2026-12-04T22:12:37.285587",
+  "topic": "Chương trình chuẩn hoá kiểm soát tăng huyết áp và tỷ lệ kiểm soát huyết áp hằng tháng tại phòng khám ngoại trú: nghiên cứu chuỗi thời gian ngắt quãng",
+  "base_query": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])",
+  "pubmed_results": {
+    "total_found": 41,
+    "n_pmids": 41,
+    "all_pmids": [
+      "26477804",
+      "29205049",
+      "43104417",
+      "42265816",
+      "31345167",
+      "42301923",
+      "40698458",
+      "31362591",
+      "40127412",
+      "39215620",
+      "26893135",
+      "29331037",
+      "16799359",
+      "42560143",
+      "42397420",
+      "41592209",
+      "32949161",
+      "24933494",
+      "42015102",
+      "37121447",
+      "27988356",
+      "41186866",
+      "41586873",
+      "41950472",
+      "24721801",
+      "38156601",
+      "27299563",
+      "41287963",
+      "29632222",
+      "39947739",
+      "41575944",
+      "26718095",
+      "29277852",
+      "26852290",
+      "22683130",
+      "40045544",
+      "42552813",
+      "40655031",
+      "40281211",
+      "36695297",
+      "17984484"
+    ],
+    "n_sr": 11,
+    "n_rct": 34,
+    "n_guideline": 0,
+    "n_observational": 66,
+    "n_recent": 9,
+    "most_recent_year": 2026,
+    "counts_are_real": true,
+    "counts_unavailable": [],
+    "query_errors": {}
+  },
+  "n_sr": 11,
+  "n_rct": 34,
+  "n_pmids": 41,
+  "pmids_verified": [
+    "26477804",
+    "29205049",
+    "43104417",
+    "42265816",
+    "31345167",
+    "42301923",
+    "40698458",
+    "31362591",
+    "40127412",
+    "39215620",
+    "26893135",
+    "29331037",
+    "16799359",
+    "42560143",
+    "42397420",
+    "41592209",
+    "32949161",
+    "24933494",
+    "42015102",
+    "37121447",
+    "27988356",
+    "41186866",
+    "41586873",
+    "41950472",
+    "24721801",
+    "38156601",
+    "27299563",
+    "41287963",
+    "29632222",
+    "39947739",
+    "41575944",
+    "26718095",
+    "29277852",
+    "26852290",
+    "22683130",
+    "40045544",
+    "42552813",
+    "40655031",
+    "40281211",
+    "36695297",
+    "17984484"
+  ],
+  "evidence_note": "MẠNH — có SR/MA (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan)",
+  "evidence_level": "MẠNH — có SR/MA (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan)",
+  "research_gaps": [
+    "Không thấy guideline được PubMed đánh chỉ mục (PubMed, truy vấn G0 «(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])») — văn bản quy phạm trong nước (Bộ Y tế…) và trang hiệp hội KHÔNG nằm trên PubMed: phải rà trước khi kết luận «chưa có»",
+    "Có 28 nghiên cứu đang/sắp tuyển trên ClinicalTrials.gov — cần đối chiếu để tránh trùng lặp (xem §3.6 của G0_A1)"
+  ],
+  "design_suggestion": "Nghiên cứu phân tích dưới nhóm / quần thể đặc thù / pragmatic trial",
+  "novelty_concern": "⚠ Chủ đề đã có nhiều SR/MA → cần biện minh tính mới rõ ràng | ⚠ ClinicalTrials.gov: 28 nghiên cứu ĐANG/SẮP TUYỂN cho truy vấn này (tổng 130 hồ sơ đăng ký). 'Chưa công bố' KHÔNG có nghĩa 'chưa ai làm' — đọc các hồ sơ ở §3.6 trước khi biện minh tính mới; nguy cơ trùng đề tài thật.",
+  "registry_check": {
+    "registry": "ClinicalTrials.gov",
+    "query": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])",
+    "checked": true,
+    "n_trials": 130,
+    "n_active": 28,
+    "trials": [
+      {
+        "nct_id": "NCT07147413",
+        "title": "Digital Health Platform Blood Pressure Management Study",
+        "status": "RECRUITING",
+        "start_date": "2025-09-01",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension Prevention and Management",
+        "enrollment": 1726,
+        "url": "https://clinicaltrials.gov/study/NCT07147413"
+      },
+      {
+        "nct_id": "NCT01083017",
+        "title": "Resistant Arterial Hypertension Cohort Study",
+        "status": "COMPLETED",
+        "start_date": "2011-04",
+        "phases": null,
+        "study_type": "OBSERVATIONAL",
+        "conditions": "Hypertension, Essential Hypertension, Resistant Hypertension",
+        "enrollment": 74,
+        "url": "https://clinicaltrials.gov/study/NCT01083017"
+      },
+      {
+        "nct_id": "NCT00743808",
+        "title": "Hypertension and Diabetes Initiative - Improving Hypertension Control in Individuals With Diabetes",
+        "status": "COMPLETED",
+        "start_date": "2006-12",
+        "phases": null,
+        "study_type": "OBSERVATIONAL",
+        "conditions": "Hypertension",
+        "enrollment": 11510,
+        "url": "https://clinicaltrials.gov/study/NCT00743808"
+      },
+      {
+        "nct_id": "NCT00853957",
+        "title": "Efficacy and Safety of Aliskiren Administered in Combination With Amlodipine Versus Amlodipine Alone in African American Patients With Stage 2 Hypertension",
+        "status": "COMPLETED",
+        "start_date": "2009-02",
+        "phases": [
+          "PHASE4"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension",
+        "enrollment": 443,
+        "url": "https://clinicaltrials.gov/study/NCT00853957"
+      },
+      {
+        "nct_id": "NCT01677533",
+        "title": "Program for Research on the Outcomes of VA Education",
+        "status": "COMPLETED",
+        "start_date": "2009-09-01",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension, Smoking Cessation",
+        "enrollment": 5000,
+        "url": "https://clinicaltrials.gov/study/NCT01677533"
+      }
+    ],
+    "error": null,
+    "checked_at": "2026-12-04T22:12:34",
+    "query_gui_ctgov": "(\"Quality Improvement\" OR \"quality improvement\" OR \"treatment protocol*\" OR \"hypertension registry\" OR \"team-based care\" ) AND (hypertension OR hypertension ) AND (\"blood pressure control\" OR \"hypertension control\" OR \"controlled blood pressure\" )"
+  },
+  "guardrail": {
+    "passed": true,
+    "n_errors": 0,
+    "errors": []
+  },
+  "artifacts": {
+    "A1_markdown": "exports/ZZCANARY-THUAN-TAP-ITS/G0_A1_PICO_FINER_ZZCANARY-THUAN-TAP-ITS.md",
+    "A1_docx": "exports/ZZCANARY-THUAN-TAP-ITS/G0_A1_PICO_FINER_ZZCANARY-THUAN-TAP-ITS.docx"
+  },
+  "pending_doctor_actions": [
+    "Điền gate_params.G0.population/intervention/comparison/outcomes trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy).",
+    "Điền primary_outcome (1 kết cục) + primary_outcome_measure + primary_outcome_timepoint.",
+    "Điền test_type (superiority/non_inferiority/equivalence/descriptive); nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và expected_direction.",
+    "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+    "Viết cho mỗi khoá finer_* một câu kết luận + lý do (F và E máy KHÔNG thể tự đánh giá). Tiêu chí KHÔNG ĐẠT ⇒ đổi câu hỏi nghiên cứu, hoặc ghi rõ vì sao vẫn chấp nhận.",
+    "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true và viết novelty_justification.",
+    "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"0ff3a4fe4709a7fa\" (dấu của nội dung đang chốt). Không cần lưu danh tính.",
+    "Tự tra WHO ICTRP (trialsearch.who.int) — và PROSPERO nếu là tổng quan hệ thống — rồi ghi gate_params.G0.registry_manual_checked = {\"ictrp\": \"YYYY-MM-DD\", \"prospero\": \"YYYY-MM-DD\"}; có thử nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn).",
+    "Chạy: python tools/g0_quality_gate.py --study ZZCANARY-THUAN-TAP-ITS"
+  ],
+  "next_gate": "G1 — Thiết kế nghiên cứu (CHỈ sau khi G0 đạt PASS_G0_CONFIRMED)",
+  "disclaimer": "Cần bác sĩ kiểm chứng.",
+  "danh_muc_doc_bo_sung": [],
+  "quality_contract_version": "G0-2026.1",
+  "quality_gate": {
+    "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
+    "contract_version": "G0-2026.1",
+    "automated_checks_passed": true,
+    "human_confirmation_complete": false,
+    "pending_actions": [
+      "Điền gate_params.G0.population/intervention/comparison/outcomes trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy).",
+      "Điền primary_outcome (1 kết cục) + primary_outcome_measure + primary_outcome_timepoint.",
+      "Điền test_type (superiority/non_inferiority/equivalence/descriptive); nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và expected_direction.",
+      "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+      "Viết cho mỗi khoá finer_* một câu kết luận + lý do (F và E máy KHÔNG thể tự đánh giá). Tiêu chí KHÔNG ĐẠT ⇒ đổi câu hỏi nghiên cứu, hoặc ghi rõ vì sao vẫn chấp nhận.",
+      "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true và viết novelty_justification.",
+      "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"0ff3a4fe4709a7fa\" (dấu của nội dung đang chốt). Không cần lưu danh tính.",
+      "Tự tra WHO ICTRP (trialsearch.who.int) — và PROSPERO nếu là tổng quan hệ thống — rồi ghi gate_params.G0.registry_manual_checked = {\"ictrp\": \"YYYY-MM-DD\", \"prospero\": \"YYYY-MM-DD\"}; có thử nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn)."
+    ],
+    "dau_van_tay_luc_cham": "0ff3a4fe4709a7fa"
+  },
+  "needs_input": {
+    "blocked": true,
+    "reason_code": "MISSING_PICO",
+    "human_message": "G0 đã dựng xong NỀN BẰNG CHỨNG nhưng CÂU HỎI NGHIÊN CỨU chưa được bác sĩ chốt (còn chờ: G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-05, G0-HUMAN-06, G0-HUMAN-07, G0-HUMAN-08). Hệ KHÔNG tự viết PICO thay bác sĩ.",
+    "remediation": {
+      "action": "rerun_with_real_input",
+      "command": "sửa exports/<study>/study_meta.json → gate_params.G0 rồi chạy: python tools/g0_quality_gate.py --study <study>",
+      "study_meta_patch": {
+        "gate_params": {
+          "G0": {
+            "pico_confirmed": true
+          }
+        }
+      },
+      "must_not_fabricate": [
+        "PICO",
+        "primary_outcome",
+        "FINER",
+        "hypothesis"
+      ]
+    },
+    "supplied_by": "doctor"
+  }
+}

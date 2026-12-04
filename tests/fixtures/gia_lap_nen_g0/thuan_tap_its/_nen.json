@@ -1,0 +1,7 @@
+{
+  "luc": "2026-12-04T22:13:37+07:00",
+  "study": "ZZCANARY-THUAN-TAP-ITS",
+  "topic": "Chương trình chuẩn hoá kiểm soát tăng huyết áp và tỷ lệ kiểm soát huyết áp hằng tháng tại phòng khám ngoại trú: nghiên cứu chuỗi thời gian ngắt quãng",
+  "query_en": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])",
+  "base_query": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])"
+}

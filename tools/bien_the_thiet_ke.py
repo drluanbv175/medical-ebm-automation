@@ -193,6 +193,14 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "so_diem": True,
         "co_mau": "rieng", "nguon_co_mau": (_TURNER_ITS, _ITS),
         "nguon_phuong_phap": (_ITS, _TURNER_ITS),
+        # 04/12/2026 (kịch bản trọn vòng cohort_its): mã chuỗi cohort in §4 theo effect_type («t-test hoặc
+        # Mann-Whitney; ANCOVA…» cho MD) ⇒ họ mô hình của SAP là tuyến tính trong khi G6 chạy hồi quy phân đoạn (họ
+        # «its» độc quyền) ⇒ G6-AUTO-09 báo lệch họ. Phân tích chính của ITS không phụ thuộc thước đo hiệu ứng của mã
+        # chuỗi ⇒ §4 in dòng này (phuong_phap_sap4).
+        "phuong_phap_sap4": ("Hồi quy phân đoạn (segmented regression) của chuỗi thời gian ngắt quãng: thay đổi mức "
+                             "(β2) và thay đổi độ dốc (β3) sau can thiệp so với xu hướng trước; sai số tự tương quan "
+                             "bậc 1, ước lượng REML, bậc tự do Satterthwaite sàn 2 (Bernal 2017, PMID 27283160; "
+                             "Turner 2021, PMID 34454418)"),
     },
     "before_after": {
         "ten": "nghiên cứu trước–sau không nhóm chứng (uncontrolled before–after)",
@@ -428,6 +436,15 @@ def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Op
     if ma not in CMB.BIEN_THE_CO_BO_TINH or not isinstance(cm.get("tham_so"), Mapping):
         return None
     return CMB.n_toi_thieu(ma, _tham_so_bo_tinh(ma, k, cm["tham_so"])[0], he_so=he_so, luc=luc, alpha=alpha)
+
+
+def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Phương pháp CHÍNH mà SAP §4 phải in khi biến thể có phân tích riêng không suy được từ thước đo hiệu ứng của mã
+    chuỗi (04/12/2026 — ITS: hồi quy phân đoạn); None khi không khai biến thể hoặc biến thể dùng phương pháp của mã
+    chuỗi. `run_g4_auto` dùng dòng này thay dòng theo effect_type, nên họ mô hình SAP (hop_dong_sap.ho_mo_hinh) khớp
+    phân tích G6 thật."""
+    v = tra(meta).get("phuong_phap_sap4")
+    return str(v) if v else None
 
 
 def chuan_bao_cao(meta: Optional[Mapping[str, Any]]) -> List[str]:

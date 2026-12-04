@@ -78,6 +78,8 @@ jobs:
           - { kb: rct_buoc_thang, node: "test_gia_lap_bien_the_kho[rct_buoc_thang]" }
           # 04/12/2026 — RCT bắt chéo 2 × 2 (Hills–Armitage): G3 theo bộ tính Julious 2004, CONSORT bắt chéo 2019
           - { kb: rct_bat_cheo, node: "test_gia_lap_bien_the_kho[rct_bat_cheo]" }
+          # 04/12/2026 — chuỗi thời gian ngắt quãng (hồi quy phân đoạn REML-AR(1)): G3 theo bộ tính Turner 2021
+          - { kb: cohort_its, node: "test_gia_lap_bien_the_kho[cohort_its]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

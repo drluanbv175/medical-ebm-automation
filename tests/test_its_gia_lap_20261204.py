@@ -1,0 +1,342 @@
+"""Kịch bản trọn vòng CHUỖI THỜI GIAN NGẮT QUÃNG (04/12/2026): bộ sinh, SAP §4, script G6, thước đo «its_*», độ khớp.
+
+Vì sao có tệp này: kịch bản `thuan_tap_its` (gia_lap_bien_the_kho) là kịch bản trọn vòng đầu tiên cho ITS. Ba chỗ nối
+mới phải khớp nhau, nếu không mọi chốt sau G6 đo trên một phân tích khác với phân tích đã khoá:
+(1) bộ sinh `_sinh_chuoi_thoi_gian` phải sinh ĐÚNG mô hình mà bộ tính G3 (`co_mau_bien_the._tinh_its`, Turner 2021,
+PMID 34454418) giả định — hồi quy phân đoạn Bernal 2017 (PMID 27283160), sai số AR(1) với `sd` là độ lệch chuẩn sai
+số ĐỔI MỚI, điểm đầu lấy từ phân phối dừng; (2) SAP §4 của biến thể khoá họ «its» (`bien_the_thiet_ke.phuong_phap_sap4`
+→ `run_g4_auto`), và script G6 sinh cho họ đó là `nlme::gls(…corAR1…, method = "REML")` mà cổng G6 nhận là «its» —
+nếu không, cổng đối chiếu họ mô hình (G6-AUTO-09) đỏ hoặc script chạy Cox của thuần tập; (3) bản diễn giải chép số
+thay đổi mức/độ dốc từ ĐÚNG khoá engine ghi, chỉ khi tóm tắt là lượt ITS.
+"""
+
+from __future__ import annotations
+
+import inspect
+import json
+import random
+import statistics
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import bien_the_thiet_ke as BTTK  # noqa: E402
+import g3_quality_gate as G3Q  # noqa: E402
+import g6_quality_gate as G6Q  # noqa: E402
+import gia_lap_bien_the_kho as BTK  # noqa: E402
+import gia_lap_tron_vong as TV  # noqa: E402
+import hop_dong_sap as HD  # noqa: E402
+import phan_tich_thiet_ke_dac_thu as P  # noqa: E402
+import run_g3_auto as G3  # noqa: E402
+import run_g6_auto as G6  # noqa: E402
+import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: E402
+
+KB = BTK.kich_ban_kho()["thuan_tap_its"]
+CT = KB["bien_the"]["chuoi_thoi_gian"]
+KC, PN = "ty_le_kiem_soat", "sau_can_thiep"
+N = 2 * CT["so_diem_truoc"]
+
+
+def _sinh(n: int = N, hat: int = 20261204, ct: dict = CT) -> list:
+    rows = [{"record_id": f"R{i + 1:04d}"} for i in range(n)]
+    TV._sinh_chuoi_thoi_gian(rows, ct, KC, PN, random.Random(hat))
+    return rows
+
+
+def _x(t: np.ndarray, n0: int) -> np.ndarray:
+    x = (t > n0).astype(float)
+    return np.column_stack([np.ones_like(t), t, x, (t - (n0 + 1)) * x])
+
+
+def _ky_vong(t: int) -> float:
+    n0 = CT["so_diem_truoc"]
+    x = 1 if t > n0 else 0
+    return CT["nen"] + CT["doc_truoc"] * t + CT["muc"] * x + CT["doi_doc"] * (t - (n0 + 1)) * x
+
+
+@pytest.fixture(scope="module")
+def nhieu_chuoi() -> list:
+    return [_sinh(hat=h) for h in range(600)]
+
+
+# ── bộ sinh: đúng mô hình của bộ tính G3
+def test_ols_trung_binh_khoi_phuc_he_so_phan_doan(nhieu_chuoi):
+    """OLS không chệch dưới sai số AR(1): trung bình 600 chuỗi khôi phục β1 (độ dốc trước), β2 (thay đổi mức), β3
+    (thay đổi độ dốc). Đột biến lệch gốc thời gian của β3 (t − n0 thay t − (n0 + 1)) dồn β3 vào β2."""
+    t = np.arange(1, N + 1, dtype=float)
+    a = _x(t, CT["so_diem_truoc"])
+    b = np.array([np.linalg.lstsq(a, np.array([r[KC] for r in c]), rcond=None)[0] for c in nhieu_chuoi]).mean(axis=0)
+    # SE trung bình 600 chuỗi: β2 ≈ 0,09 · β3 ≈ 0,007 · β1 ≈ 0,005 ⇒ ngưỡng ≈ 4–5 SE
+    assert abs(b[1] - CT["doc_truoc"]) < 0.025, b
+    assert abs(b[2] - CT["muc"]) < 0.45, b
+    assert abs(b[3] - CT["doi_doc"]) < 0.035, b
+
+
+def test_khong_nhieu_bang_dung_gia_tri_ky_vong():
+    """sd = 0 ⇒ chuỗi bằng ĐÚNG Y = nền + β1·t + β2·X + β3·(t − (n0 + 1))·X (làm tròn 1 chữ số) — bắt mọi lệch công
+    thức, kể cả gốc thời gian của β3 (t − n0 dồn 0,2 vào β2, quá nhỏ để phép trung bình nhiều chuỗi phân biệt)."""
+    rows = _sinh(ct=dict(CT, sd=0))
+    assert [r[KC] for r in rows] == [round(_ky_vong(t), 1) for t in range(1, N + 1)]
+
+
+def test_sai_so_ar1_dung_rho_va_do_lech_chuan_doi_moi(nhieu_chuoi):
+    """Phần dư so với giá trị kỳ vọng: tự tương quan bậc 1 = ρ; phương sai dừng = sd²/(1 − ρ²) — `sd` là độ lệch chuẩn
+    sai số ĐỔI MỚI u_t (đúng tham số `--sd` của bộ tính G3), không phải độ lệch chuẩn biên."""
+    e = [[r[KC] - _ky_vong(i + 1) for i, r in enumerate(c)] for c in nhieu_chuoi]
+    cap = [(s[i], s[i + 1]) for s in e for i in range(len(s) - 1)]
+    rho = statistics.correlation([a for a, _ in cap], [b for _, b in cap])
+    assert abs(rho - CT["rho"]) < 0.035, rho
+    phuong_sai = statistics.pvariance([v for s in e for v in s])
+    assert abs(phuong_sai - CT["sd"] ** 2 / (1 - CT["rho"] ** 2)) < 0.8, phuong_sai
+
+
+def test_diem_dau_lay_tu_phan_phoi_dung():
+    """e_1 ~ N(0, sd/√(1 − ρ²)) — đúng giả định của Prais–Winsten (hàng đầu nhân √(1 − ρ²)) mà engine G6 dùng. Đột biến
+    khởi tạo e_1 ~ N(0, sd) làm phương sai điểm đầu hụt (16 thay 17,6)."""
+    dau = [_sinh(n=1, hat=h)[0][KC] - _ky_vong(1) for h in range(6000)]
+    mong = CT["sd"] ** 2 / (1 - CT["rho"] ** 2)
+    assert abs(statistics.pvariance(dau) - mong) < 0.85, statistics.pvariance(dau)
+
+
+def test_giai_doan_lien_mach_thoi_diem_cach_deu_va_cot_phu():
+    rows = _sinh()
+    n0 = CT["so_diem_truoc"]
+    assert [r["thang_thu"] for r in rows] == list(range(1, N + 1))
+    assert [r[PN] for r in rows] == [0] * n0 + [1] * (N - n0)
+    assert [r["record_id"] for r in rows] == [f"R{i + 1:04d}" for i in range(N)]  # mã dòng giữ nguyên
+    lo, hi = CT["khoang"]
+    ha, sn = CT["ha_tt"], CT["so_nguoi"]
+    for r in rows:
+        assert lo <= r[KC] <= hi and round(r[KC], 1) == r[KC]
+        assert ha["khoang"][0] <= r[ha["cot"]] <= ha["khoang"][1]
+        assert isinstance(r[sn["cot"]], int) and sn["khoang"][0] <= r[sn["cot"]] <= sn["khoang"][1]
+
+
+def test_dinh_nghia_thay_the_cung_chieu_voi_ket_cuc(nhieu_chuoi):
+    """Huyết áp tâm thu trung bình giảm khi tỷ lệ kiểm soát tăng (he_so < 0) — định nghĩa thay thế cùng khái niệm."""
+    ha = CT["ha_tt"]["cot"]
+    r = statistics.fmean(statistics.correlation([x[KC] for x in c], [x[ha] for x in c]) for c in nhieu_chuoi[:50])
+    assert r < -0.6, r
+
+
+def test_cung_hat_cung_du_lieu():
+    assert _sinh(hat=3) == _sinh(hat=3)
+
+
+def test_ap_bien_the_goi_bo_sinh_chuoi_thoi_gian():
+    """Đường thật của trọn vòng: `_ap_bien_the` đọc khối «chuoi_thoi_gian» của kịch bản và gọi bộ sinh — thiếu nhánh
+    này thì cột giai đoạn giữ Bernoulli của bước thuần tập chung (giai đoạn không liền mạch ⇒ engine từ chối)."""
+    rows = [{PN: random.Random(i).randint(0, 1), KC: 1} for i in range(N)]
+    TV._ap_bien_the(rows, KB["bien_the"], KC, PN, KB["pi"]["G3"], random.Random(5))
+    assert [r[PN] for r in rows] == [0] * CT["so_diem_truoc"] + [1] * (N - CT["so_diem_truoc"])
+    assert [r["thang_thu"] for r in rows] == list(range(1, N + 1))
+
+
+def test_du_lieu_sinh_qua_duong_chung_chay_duoc_engine_g6():
+    """`sinh_du_lieu` (bước thuần tập chung rồi biến thể) ⇒ engine ITS nhận chuỗi, đủ 24 + 24 điểm."""
+    hang = TV.sinh_du_lieu("cohort", KB["bien_so"], KB["pi"]["G3"], N, bien_the=KB["bien_the"])
+    kq = P.chuoi_thoi_gian(hang, KC, "thang_thu", PN)
+    assert (kq["n"], kq["n_truoc"], kq["n_sau"]) == (N, CT["so_diem_truoc"], N - CT["so_diem_truoc"])
+    assert kq["muc"]["CI_95"][0] < kq["muc"]["CI_95"][1]
+
+
+# ── SAP §4 và script G6 cùng họ «its»
+def _meta_its() -> dict:
+    return {"gate_params": {"G1": {BTTK.KHOA_G1: KB["pi"]["G1"]["bien_the_thiet_ke"]}}}
+
+
+def test_phuong_phap_sap4_khoa_ho_its():
+    """SAP §4 của biến thể ITS khoá họ «its» — thiếu thì run_g4_auto viết phương pháp thuần tập (Cox/Poisson) và cổng
+    G6 đối chiếu họ với lượt chuoi_thoi_gian sẽ đỏ."""
+    pp = BTTK.phuong_phap_sap4(_meta_its())
+    assert pp and "PMID 27283160" in pp and "PMID 34454418" in pp
+    assert HD.ho_mo_hinh(pp) == {"its"}
+    assert BTTK.phuong_phap_sap4({"gate_params": {"G1": {}}}) is None  # không khai biến thể ⇒ không ghi đè
+
+
+def test_run_g4_auto_dung_phuong_phap_sap4_cua_bien_the():
+    import inspect  # noqa: PLC0415
+
+    import run_g4_auto as G4  # noqa: PLC0415
+
+    nguon = inspect.getsource(G4.generate)
+    dong = [d.strip() for d in nguon.splitlines() if "phuong_phap_sap4(" in d and not d.strip().startswith("#")]
+    assert dong and dong[0].startswith("main_method = BT.phuong_phap_sap4("), dong
+
+
+def _v_its() -> dict:
+    return {"outcome": KC, "time_col": "thang_thu", "exposure": PN, "its": True}
+
+
+def test_script_g6_its_dong_thi_hanh_la_gls_corar1_reml():
+    """Script R của họ «its»: sau khi bật dòng thi hành, mô hình chính là `nlme::gls(… corAR1 …, method = "REML")`
+    liền một biểu thức (dấu ◆ ở DÒNG ĐẦU — đặt ở dòng sau thì bộ bật chỉ bỏ chú thích `method = "REML")` và R hỏng cú
+    pháp)."""
+    s = G6.R_ANALYSIS_MAP_FUNC("cohort", _v_its(), 48, 0.05, 0.8, 10, "MD")
+    assert s == G6._r03_its_with_vars(_v_its())
+    chay = G6.bat_dong_thi_hanh(s)
+    tt = [d for d in chay.splitlines() if d.strip() and not d.lstrip().startswith("#")]
+    i = next(k for k, d in enumerate(tt) if "nlme::gls(" in d)
+    bieu_thuc = tt[i] + tt[i + 1]
+    assert "corAR1(form = ~ its_t)" in bieu_thuc and 'method = "REML")' in tt[i + 1]
+    assert bieu_thuc.count("(") == bieu_thuc.count(")")
+    assert any("its_tx <-" in d and "(n0 + 1)" in d for d in tt)  # gốc thời gian của β3 = điểm sau đầu tiên
+    assert any("order(" in d for d in tt)  # sắp chuỗi theo thời điểm trước khi đánh số
+    assert G6Q._ho_mo_hinh_script("\n".join(G6Q._dong_thi_hanh(chay)))[0] == "its"
+    assert G6Q._ho_mo_hinh_script("\n".join(G6Q._dong_thi_hanh(s))) == []  # bản chưa bật: chỉ là chú thích
+
+
+def test_nhanh_its_dung_truoc_nhanh_md_cua_thuan_tap():
+    v = dict(_v_its(), its=False, covariates=[])
+    assert "nlme::gls(" not in G6.R_ANALYSIS_MAP_FUNC("cohort", v, 48, 0.05, 0.8, 10, "MD")
+
+
+def test_khung_bang_its_co_he_so_phan_doan():
+    chu = json.dumps(G6.TABLE_SHELLS_ITS, ensure_ascii=False)
+    for k in ("β1", "β2", "β3", "ρ"):
+        assert k in chu, k
+
+
+# ── thước đo «its_*» của bản diễn giải
+def _tom(tmp_path: Path, loai: str, dt: dict) -> SimpleNamespace:
+    (tmp_path / "G6_analysis_summary.json").write_text(
+        json.dumps({"loai_dac_thu": loai, "dac_thu": dt}), encoding="utf-8", newline="\n")
+    return SimpleNamespace(out=tmp_path, kb=KB)
+
+
+_DT = {"muc": {"uoc": 9.7, "CI_95": [5.1, 14.3], "p": 0.0004},
+       "doc": {"uoc": 0.21, "CI_95": [-0.1, 0.52], "p": 0.17},
+       "doc_truoc": {"uoc": 0.14, "CI_95": [0.02, 0.26], "p": 0.03}}
+
+
+@pytest.mark.parametrize("lay,khoa", [("its_muc", "muc"), ("its_doc", "doc"), ("its_doc_truoc", "doc_truoc")])
+def test_its_doc_dung_khoa_engine(tmp_path, lay, khoa):
+    assert lay in TV.TronVong.THUOC_DO
+    u = TV.TronVong._uoc_luong(_tom(tmp_path, "chuoi_thoi_gian", _DT), lay, "G6")
+    x = _DT[khoa]
+    assert u == {"uoc": x["uoc"], "ci": x["CI_95"], "p": x["p"], "nguon": "G6_analysis_summary.json", "so_le": 2}
+
+
+@pytest.mark.parametrize("loai,dt", [
+    ("kinh_te", _DT),  # khoá «muc» trùng tên ở phân tích khác ⇒ không đọc
+    ("chuoi_thoi_gian", {"muc": {"uoc": 9.7, "CI_95": [5.1, None], "p": 0.01}}),
+    ("chuoi_thoi_gian", {}),
+])
+def test_its_khong_xanh_gia(tmp_path, loai, dt):
+    assert not TV.TronVong._uoc_luong(_tom(tmp_path, loai, dt), "its_muc", "G6")
+
+
+# ── độ khớp của kịch bản
+def test_kich_ban_khop_giua_g1_g3_va_bo_sinh():
+    g1 = KB["pi"]["G1"]["bien_the_thiet_ke"]
+    g3 = KB["pi"]["G3"]
+    ts = g1["co_mau"]["tham_so"]
+    assert g1["ma"] == "interrupted_time_series" and KB["thiet_ke"] == "cohort"
+    assert g1["so_diem_truoc"] == g1["so_diem_sau"] == CT["so_diem_truoc"] == BTK.CHUOI_THOI_GIAN["so_diem_truoc"]
+    assert ts["sd"] == g3["sd"] == CT["sd"] and ts["rho"] == CT["rho"]
+    assert ts["hieu_ung"] == g3["effect_size"] == CT["muc"]
+    assert g3["confirmed_n"] == N  # điểm thời gian, không bù bỏ cuộc
+    assert "48 điểm thời gian" in g1["co_mau"]["ket_qua"]
+    # bộ tính G3 trả số điểm TỐI THIỂU đạt lực 80% (24 trước giữ nguyên, số điểm sau nhỏ nhất); kịch bản khai 24 + 24
+    kq = G3.ap_co_mau_bien_the(_meta_its(), "cohort", g3["alpha"], g3["power"], 0.0, 100)["ket_qua"]
+    assert kq["don_vi"] == "diem_thoi_gian" and kq["n_truoc"] == CT["so_diem_truoc"]
+    assert kq["n"] <= g3["confirmed_n"]
+
+
+def test_dac_ta_g6_chinh_va_do_nhay_dung_khoa_engine():
+    """Đặc tả G6 của phân tích chính đủ ĐÚNG ba khoá engine ITS đòi (thiếu/thừa ⇒ chay_sap_g6 chặn); phân tích độ nhạy
+    18 tháng đầu lọc bằng thời điểm, kế thừa đặc tả chính."""
+    g6 = KB["ho_so_tron_vong"]["g6"]
+    chinh = next(a for a in g6 if (a.get("tham_so") or {}).get("loai_dac_thu") == "chuoi_thoi_gian")
+    ts = {k: v for k, v in chinh["tham_so"].items() if k != "loai_dac_thu"}
+    assert set(ts) == set(P.LOAI["chuoi_thoi_gian"])
+    assert (ts["outcome"], ts["thoi_diem"], ts["sau_can_thiep"]) == (KC, "thang_thu", PN)
+    dn = next(a for a in g6 if a.get("id") == "DN_18_thang")
+    assert dn.get("ke_thua") and dn["tham_so"] == {"loc": f"thang_thu <= {CT['so_diem_truoc'] + 18}"}
+
+
+# ── G3: đơn vị của N là ĐIỂM THỜI GIAN — không bù bỏ cuộc, không «người», một chuỗi
+# Lượt dựng nền trực tuyến 04/12/2026 lộ ra: A4 in «Tỷ lệ bỏ cuộc dự kiến | 20% | [CẦN BÁC SĨ XÁC NHẬN]», «cỡ mẫu cuối =
+# 40 người», đòi «Bác sĩ xác nhận tỷ lệ dropout»; cổng REVIEW G3-AUTO-08 «thiếu nguồn: tỷ lệ bỏ cuộc dự kiến» và
+# G3-AUTO-09 «n_per_group×2=80 ≠ n_total=40»; đề cương nộp hội đồng ghi «Số người phân tích được … 40 người».
+@pytest.fixture(scope="module")
+def bt_its() -> dict:
+    g3 = KB["pi"]["G3"]
+    return G3.ap_co_mau_bien_the(_meta_its(), "cohort", g3["alpha"], g3["power"], 0.2, 100)
+
+
+def _a4(bt_its: dict, bien_the) -> str:
+    return G3.generate_artifact(
+        "ZZCANARY-ITS-KIEM", "chuỗi thời gian", "cohort", "Thuần tập — chuỗi thời gian ngắt quãng", 0.05, 0.8, 10.0,
+        "MD", bt_its["n_per_group"], bt_its["n_total"], bt_its["n_adjusted"], 0.2, bt_its["formula"],
+        [(0.8, [60, 40, 30])], [0.8, 1.0, 1.2], 0.3, "2026-12-04", 4.0, confirmed_n=N, bien_the=bien_the)
+
+
+def test_a4_its_dem_diem_thoi_gian_khong_bu_bo_cuoc(bt_its):
+    n = bt_its["n_total"]
+    assert bt_its["n_adjusted"] == n and bt_its["ket_qua"]["don_vi"] == "diem_thoi_gian"
+    a = _a4(bt_its, bt_its["ket_qua"])
+    assert "| Tỷ lệ bỏ cuộc dự kiến | không áp dụng |" in a and "bỏ cuộc dự kiến | 20%" not in a
+    assert f"**{n} điểm thời gian**" in a and f"**{N}** điểm thời gian" in a
+    assert f"cần tối thiểu {n} điểm thời gian" in a and f"CHỐT = {N} điểm thời gian" in a
+    assert "người mỗi nhóm" not in a and "cỡ mẫu cuối" not in a and "người tham gia" not in a
+    assert "TRƯỚC khi bù 20% dropout" not in a and "tổng số điểm thời gian (không bù bỏ cuộc" in a
+    assert "Bác sĩ xác nhận tỷ lệ dropout" not in a and "tự tương quan ρ" in a
+    assert "Độ lệch chuẩn sai số đổi mới của chuỗi (σ)" in a
+    # đối chứng: thiết kế không có biến thể điểm thời gian vẫn in bỏ cuộc như cũ
+    b = _a4(bt_its, None)
+    assert "bỏ cuộc dự kiến | 20%" in b and "Bác sĩ xác nhận tỷ lệ dropout" in b and "người mỗi nhóm" in b
+
+
+def test_checkpoint_g3_its_khong_mang_ty_le_bo_cuoc():
+    """Checkpoint là nguồn G4 §12 và đề cương đọc «dự trù x% mất theo dõi» — khớp DÒNG THI HÀNH của main."""
+    dong = [d.strip() for d in inspect.getsource(G3.main).splitlines()]
+    assert '"dropout": None if diem_tg else dropout, "formula_used": formula_used, "p_event": p_event,' in dong
+    assert 'and bien_the_g3["ket_qua"].get("don_vi") == "diem_thoi_gian")' in dong
+
+
+def _cp_its(bt_its: dict, **them) -> dict:
+    cp = {"design_code": "cohort", "effect_val": 10.0, "effect_type": "MD", "sd": 4.0, "alpha": 0.05, "power": 0.8,
+          "dropout": 0.2, "n_total": bt_its["n_total"], "n_per_group": bt_its["n_per_group"],
+          "n_adjusted": bt_its["n_adjusted"], "bien_the_co_mau": bt_its["ket_qua"]}
+    cp.update(them)
+    return cp
+
+
+def _cham_g3(tmp_path: Path, cp: dict, meta: dict) -> dict:
+    kq = G3Q.evaluate_g3_quality(study="ZZCANARY-ITS-KIEM", checkpoint=cp, artifact_path=tmp_path / "A4.md",
+                                 g0_checkpoint={}, g1_checkpoint={}, meta=meta)
+    return {c["id"]: c for c in kq["automatic_criteria"]}
+
+
+def test_cong_g3_its_khong_doi_nguon_bo_cuoc_va_dung_so_nhom_bo_tinh(tmp_path, bt_its):
+    meta = _meta_its()
+    meta["gate_params"]["G3"] = {"alpha": 0.05, "power": 0.8}
+    # dropout số (PI ghim / checkpoint cũ) — cổng vẫn không đòi nguồn vì N là điểm thời gian, không bù bỏ cuộc
+    tc = _cham_g3(tmp_path, _cp_its(bt_its), meta)
+    assert "khớp tính lại sống" in tc["G3-AUTO-04"]["evidence"]
+    assert "bỏ cuộc" not in tc["G3-AUTO-08"]["evidence"]
+    assert "n_per_group×" not in tc["G3-AUTO-09"]["evidence"]
+    # đối chứng: cùng số nhưng không có biến thể ⇒ cổng vẫn đòi nguồn bỏ cuộc và bắt N mỗi nhóm × 2 ≠ N tổng
+    cp0 = {k: v for k, v in _cp_its(bt_its).items() if k != "bien_the_co_mau"}
+    tc0 = _cham_g3(tmp_path, cp0, {"gate_params": {"G3": {"alpha": 0.05, "power": 0.8}}})
+    assert "tỷ lệ bỏ cuộc dự kiến" in tc0["G3-AUTO-08"]["evidence"]
+    assert f"n_per_group×2={2 * bt_its['n_per_group']}" in tc0["G3-AUTO-09"]["evidence"]
+
+
+def test_doan_co_mau_de_cuong_its_dem_diem_thoi_gian(bt_its):
+    n = bt_its["n_total"]
+    cp = {"effect_type": "MD", "n_adjusted": n, "dropout": 0.2, "confirmed_n": N, "bien_the_co_mau": bt_its["ket_qua"]}
+    ns = SimpleNamespace(meta=_meta_its(), thiet_ke="cohort", g1={}, g3={}, g3cp=cp, td=SDC.TrichDan({}, []),
+                         s=lambda *a: "")
+    van = " ".join(SDC.doan_co_mau(ns))
+    assert f"Chuỗi cần tối thiểu {n} điểm thời gian" in van and "không bù mất theo dõi" in van
+    assert f"chốt chuỗi {N} điểm thời gian" in van
+    assert "Số người phân tích được" not in van and "mất theo dõi hoặc phiếu" not in van
+    assert f"chốt cỡ mẫu {N} người" not in van

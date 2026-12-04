@@ -486,6 +486,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["cat_ngang_pls_sem"] = _pls_sem(GL.KICH_BAN["cat_ngang_mo_ta"], vi, tt, _ky_g2, _tra_loi_sap, _nhom_gioi)
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
+    kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -1268,6 +1269,319 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
                                  "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
     bt["ho_so_tron_vong"] = hs
     return bt
+
+
+#: 04/12/2026 — chuỗi thời gian ngắt quãng (ITS): tỷ lệ kiểm soát huyết áp hằng tháng của phòng khám, 24 tháng trước +
+#: 24 tháng sau chương trình chuẩn hoá kiểm soát tăng huyết áp. Bộ tính G3 (Turner 2021, PMID 34454418): độ lệch chuẩn
+#: phần dư 4 điểm % và ρ = 0,3 là GIẢ ĐỊNH (chưa có chuỗi tại cơ sở); thay đổi mức cần phát hiện 10 điểm % — chương
+#: trình Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát từ 43,6% lên 80,4% trong 2001–2009 (Jaffe 2013, PMID
+#: 23989679) ⇒ lực 83,8% (đã hiệu chỉnh kích thước). Nền 45% chọn gần mức 43,6% lúc bắt đầu của chương trình đó; xu
+#: hướng nền, thay đổi độ dốc là tham số MÔ PHỎNG.
+CHUOI_THOI_GIAN = {"so_diem_truoc": 24, "so_diem_sau": 24, "sd": 4, "rho": 0.3, "hieu_ung": 10, "nen": 45,
+                   "doc_truoc": 0.15, "doi_doc": 0.2}
+
+
+def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str, Any]:
+    """CHUỖI THỜI GIAN NGẮT QUÃNG (04/12/2026 — bác sĩ: «Thực hiện nâng cấp hệ thống tốt nhất theo đề xuất»: biến thể
+    thiết kế ngoài 8 mã phải có kịch bản trọn vòng trên CI; việc (c) sau bậc thang và bắt chéo).
+
+    Chương trình chuẩn hoá kiểm soát tăng huyết áp tại phòng khám ngoại trú (sổ quản lý người bệnh, phác đồ điều trị
+    theo bậc, điều dưỡng đo lại huyết áp) bắt đầu ở tháng 25; đánh giá bằng chuỗi TỔNG HỢP tỷ lệ người tăng huyết áp
+    đạt kiểm soát mỗi tháng (48 tháng, mỗi tháng MỘT dòng) — hồi cứu từ hồ sơ điện tử. Phân tích chính: hồi quy phân
+    đoạn, sai số AR(1), REML, bậc tự do Satterthwaite sàn 2 (Bernal 2017, PMID 27283160; Turner 2021, PMID 34454418).
+    N ở G3, G5, G6 là SỐ ĐIỂM THỜI GIAN. Chủ đề mới ⇒ nền G0 riêng (lượt trực tuyến đầu tiên lưu). Mọi số liệu là MÔ
+    PHỎNG."""
+    from gia_lap_kich_ban_them import _CC_DAC_THU, _sd_khong_ap_dung  # noqa: PLC0415
+
+    p = CHUOI_THOI_GIAN
+    n = p["so_diem_truoc"] + p["so_diem_sau"]
+    ct = _sao(coh, study=f"{tt}THUAN-TAP-ITS", id_test="cohort_its", goc="thuan_tap_phoi_nhiem",
+              mo_ta="Chuỗi thời gian ngắt quãng 24 + 24 tháng (chương trình chuẩn hoá kiểm soát tăng huyết áp)",
+              topic=("Chương trình chuẩn hoá kiểm soát tăng huyết áp và tỷ lệ kiểm soát huyết áp hằng tháng tại phòng "
+                     "khám ngoại trú: nghiên cứu chuỗi thời gian ngắt quãng"),
+              query_en=('("Quality Improvement"[MeSH] OR "quality improvement"[tiab] OR "treatment protocol*"[tiab] '
+                        'OR "hypertension registry"[tiab] OR "team-based care"[tiab]) AND (hypertension[MeSH] OR '
+                        'hypertension[tiab]) AND ("blood pressure control"[tiab] OR "hypertension control"[tiab] OR '
+                        '"controlled blood pressure"[tiab])'),
+              bien_the={"chuoi_thoi_gian": {
+                  "thoi_diem": "thang_thu", "so_diem_truoc": p["so_diem_truoc"], "nen": p["nen"],
+                  "doc_truoc": p["doc_truoc"], "muc": p["hieu_ung"], "doi_doc": p["doi_doc"], "sd": p["sd"],
+                  "rho": p["rho"], "khoang": [0, 100],
+                  "ha_tt": {"cot": "ha_tt_trung_binh", "nen": 146, "he_so": -0.35, "sd": 1.5, "khoang": [100, 180]},
+                  "so_nguoi": {"cot": "so_benh_nhan", "khoang": [180, 320]}}})
+    ct["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã dòng (một tháng của chuỗi)", "", "", "", ""),
+            ("thang_thu", "text", "Tháng thứ của chuỗi (1 = tháng đầu tiên)", "", "integer", "1", str(n)),
+            ("sau_can_thiep", "radio", "Giai đoạn của tháng", "0, Trước chương trình | 1, Sau khi bắt đầu chương trình",
+             "", "", ""),
+            ("so_benh_nhan", "text", "Số người tăng huyết áp có lần khám trong tháng (mẫu số)", "", "integer", "0",
+             "2000"),
+            ("ty_le_kiem_soat", "text", "Tỷ lệ người tăng huyết áp đạt kiểm soát huyết áp trong tháng (%)", "",
+             "number", "0", "100"),
+            ("ha_tt_trung_binh", "text", "Huyết áp tâm thu trung bình của lần khám cuối trong tháng (mmHg)", "",
+             "number", "100", "180")],
+        "ma_tran": [
+            ("1", "Tỷ lệ kiểm soát huyết áp hằng tháng", "ket_cuc_chinh", "ty_le_kiem_soat", "lien_tuc", "KC1",
+             "Hồ sơ điện tử: người có huyết áp lần khám cuối trong tháng < 140/90 mmHg chia cho số người tăng huyết áp "
+             "có lần khám trong tháng", "SAP §4 kết cục chính"),
+            ("1", "Giai đoạn sau khi bắt đầu chương trình", "phoi_nhiem", "sau_can_thiep", "nhi_phan", "PN1",
+             "Lịch triển khai chương trình (bắt đầu tháng 25)", "SAP §4 thay đổi mức và độ dốc"),
+            ("1", "Tháng thứ của chuỗi", "thoi_gian", "thang_thu", "dem", "TG1", "Lịch tháng của chuỗi",
+             "SAP §4 xu hướng thời gian"),
+            ("1", "Tỷ lệ kiểm soát huyết áp hằng tháng", "dinh_nghia_thay_the", "ha_tt_trung_binh", "lien_tuc", "KC2",
+             "Huyết áp tâm thu trung bình hằng tháng thay cho tỷ lệ đạt ngưỡng — trị số liên tục không phụ thuộc "
+             "ngưỡng kiểm soát (Jaffe 2013 báo cả tỷ lệ kiểm soát, PMID 23989679)", "SAP §9 định nghĩa thay thế"),
+            ("1", "Số người tăng huyết áp có lần khám trong tháng", "mo_ta", "so_benh_nhan", "dem", "MT1",
+             "Hồ sơ điện tử", "Mô tả quy mô chuỗi")]}
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    ket_cuc = "Tỷ lệ kiểm soát huyết áp hằng tháng"
+    do_kc = ("Số người tăng huyết áp có huyết áp lần khám cuối trong tháng < 140/90 mmHg chia cho số người tăng huyết "
+             "áp có ít nhất một lần khám trong tháng (%)")
+    moc = f"Mỗi tháng trong {n} tháng ({p['so_diem_truoc']} tháng trước và {p['so_diem_sau']} tháng sau chương trình)"
+    can_thiep = ("Chương trình chuẩn hoá kiểm soát tăng huyết áp: sổ quản lý người tăng huyết áp, phác đồ điều trị "
+                 "theo bậc và điều dưỡng đo lại huyết áp khi lần đo đầu chưa đạt")
+    g0.update({
+        "population": ("Người tăng huyết áp có ít nhất một lần khám trong tháng tại phòng khám ngoại trú; đơn vị phân "
+                       "tích là tháng"),
+        "intervention": can_thiep, "comparison": "Xu hướng của chuỗi trước chương trình kéo dài sang giai đoạn sau",
+        "outcomes": [ket_cuc, "Huyết áp tâm thu trung bình hằng tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Chương trình không làm thay đổi mức và độ dốc của tỷ lệ kiểm soát huyết áp hằng tháng",
+        "hypothesis_h1": "Chương trình làm thay đổi mức hoặc độ dốc của tỷ lệ kiểm soát huyết áp hằng tháng",
+        "expected_direction": "Tỷ lệ kiểm soát tăng ngay sau khi bắt đầu chương trình (thay đổi mức dương)",
+        "question_type": "therapy",
+        **_finer_its(vi),
+        "novelty_justification": vi("Chương trình của Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát huyết áp "
+                                    "từ 43,6% lên 80,4% (PMID 23989679) nhưng ở hệ thống y tế Hoa Kỳ; chưa có đánh "
+                                    "giá chuỗi thời gian ngắt quãng tại phòng khám ngoại trú Việt Nam"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; nghiên cứu "
+                                          "quan sát hồi cứu chuỗi tổng hợp tại một cơ sở")})
+    g1.update({
+        "design_rationale": vi("Chương trình đã triển khai cho toàn phòng khám từ một thời điểm xác định nên không thể "
+                               "phân bổ ngẫu nhiên; dữ liệu thường quy theo tháng có sẵn trước và sau, nên chọn chuỗi "
+                               "thời gian ngắt quãng — so sánh với xu hướng trước kéo dài, kiểm soát được xu hướng nền "
+                               "mà nghiên cứu trước–sau đơn thuần bỏ qua"),
+        "objectives": ["Ước lượng thay đổi mức và thay đổi độ dốc của tỷ lệ kiểm soát huyết áp hằng tháng sau khi bắt "
+                       "đầu chương trình chuẩn hoá kiểm soát tăng huyết áp"],
+        "research_question": ("Ở phòng khám ngoại trú, chương trình chuẩn hoá kiểm soát tăng huyết áp có làm thay đổi "
+                              "mức và xu hướng của tỷ lệ kiểm soát huyết áp hằng tháng so với xu hướng trước chương "
+                              "trình không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Huyết áp tâm thu trung bình hằng tháng"],
+        "population": g0["population"],
+        "inclusion_criteria": ["Tháng có dữ liệu khám của người tăng huyết áp (mã ICD-10 I10) trong giai đoạn "
+                               "nghiên cứu",
+                               "Người tăng huyết áp từ 18 tuổi có ít nhất một lần đo huyết áp trong tháng"],
+        "exclusion_criteria": ["Lần khám không ghi trị số huyết áp", "Người đang mang thai (mã ICD-10 O10–O16)"],
+        "setting": "Phòng khám ngoại trú bệnh viện",
+        "study_period": "Dữ liệu 2023-01 đến 2026-12 (chương trình bắt đầu 2025-01); phân tích 2027-03 đến 2027-06",
+        "intervention_or_exposure": can_thiep,
+        "comparator": "Xu hướng của 24 tháng trước chương trình kéo dài sang 24 tháng sau (phản thực)",
+        "recruitment_strategy": "Trích toàn bộ lần khám của người tăng huyết áp từ hồ sơ điện tử, tổng hợp theo tháng",
+        "follow_up_schedule": "Không theo dõi cá thể — mỗi tháng của chuỗi là một điểm đo",
+        "estimand": {"population": "Người tăng huyết áp khám tại phòng khám trong giai đoạn nghiên cứu",
+                     "treatment_condition": "Sau khi bắt đầu chương trình so với xu hướng trước kéo dài",
+                     "variable": ket_cuc,
+                     "intercurrent_events_strategy": ("Sự kiện đồng thời (đổi phần mềm hồ sơ, đổi hướng dẫn quốc gia)"
+                                                      " ghi nhận theo tháng và bàn ở phần hạn chế"),
+                     "population_summary_measure": "Thay đổi mức (điểm %) và thay đổi độ dốc (điểm % mỗi tháng)"},
+        "background_problem": vi("Tỷ lệ kiểm soát huyết áp ở người tăng huyết áp còn thấp; chương trình có sổ quản lý "
+                                 "và phác đồ chuẩn hoá đã nâng tỷ lệ kiểm soát ở hệ thống y tế lớn (PMID 23989679)"),
+        "evidence_summary": vi("Chương trình của Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát huyết áp từ "
+                               "43,6% (KTC 95%: 39,4–48,6) năm 2001 lên 80,4% (KTC 95%: 75,6–84,4) năm 2009 (PMID "
+                               "23989679); trung bình quốc gia cùng kỳ chỉ tăng từ 55,4% lên 64,1% (PMID 23989679)"),
+        "knowledge_gap": vi("Thiếu đánh giá có kiểm soát xu hướng nền của chương trình kiểm soát tăng huyết áp tại "
+                            "phòng khám ngoại trú Việt Nam"),
+        "benefit_risk_rationale": vi("Không can thiệp do nghiên cứu chỉ định; dữ liệu tổng hợp theo tháng, không định "
+                                     "danh — nguy cơ duy nhất là lộ dữ liệu khi trích, khử định danh trước tổng hợp"),
+        "study_schema_timeline": ("24 tháng trước chương trình → bắt đầu chương trình (tháng 25) → 24 tháng sau; tổng "
+                                  "hợp tỷ lệ kiểm soát mỗi tháng từ hồ sơ"),
+        "intervention_dose_adherence": ("Không can thiệp do nghiên cứu; mức triển khai chương trình ghi theo tháng (tỷ "
+                                        "lệ người có tên trong sổ quản lý)"),
+        "critical_to_quality": vi("Định nghĩa kiểm soát và mẫu số thống nhất mọi tháng; kiểm 5% lần khám bằng đối "
+                                  "chiếu hồ sơ giấy"),
+        "monitoring_plan": vi("Kiểm chất lượng trích dữ liệu sau mỗi 12 tháng của chuỗi"),
+        "bias_controls": [
+            {"sai_lech": "Sự kiện đồng thời với chương trình (đổi hướng dẫn quốc gia, đổi phần mềm hồ sơ)",
+             "bien_phap": "Ghi nhận sự kiện theo tháng; phân tích độ nhạy giới hạn chuỗi sau ở 18 tháng đầu",
+             "chieu": "Sự kiện cùng chiều với chương trình làm thay đổi mức được ước lượng cao hơn thực tế"},
+            {"sai_lech": "Thay đổi cách ghi trị số huyết áp sau chương trình (điều dưỡng đo lại khi chưa đạt)",
+             "bien_phap": "Định nghĩa thay thế bằng huyết áp tâm thu trung bình hằng tháng (SAP §9)",
+             "chieu": "Đo lại chọn lọc làm tỷ lệ kiểm soát sau chương trình cao hơn thực tế"},
+            {"sai_lech": "Thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)",
+             "bien_phap": "Mô tả số người tăng huyết áp mỗi tháng; định nghĩa mẫu số thống nhất",
+             "chieu": "Chiều lệch không xác định trước; người nặng rời phòng khám làm tỷ lệ cao hơn thực tế"}],
+        "bien_the_thiet_ke": {
+            "ma": "interrupted_time_series",
+            "ly_do": ("Chương trình áp dụng cho toàn phòng khám từ một tháng xác định; chuỗi tháng dài trước và sau "
+                      "cho phép tách tác động của chương trình khỏi xu hướng nền"),
+            "chuoi_du_lieu": (f"Hồ sơ điện tử ngoại trú, tổng hợp theo tháng — {n} tháng liên tiếp, mỗi tháng một tỷ "
+                              "lệ kiểm soát huyết áp"),
+            "thoi_diem_can_thiep": ("Chương trình bắt đầu tháng 25 (01/2025); không khai giai đoạn chuyển tiếp — tháng "
+                                    "25 là điểm sau đầu tiên"),
+            "mo_hinh": ("Hồi quy phân đoạn: Y = β0 + β1·tháng + β2·giai đoạn sau + β3·(tháng − 25)·giai đoạn sau; β2 "
+                        "là thay đổi mức ngay sau chương trình, β3 là thay đổi độ dốc mỗi tháng (Bernal 2017)"),
+            "tu_tuong_quan": ("Sai số tự tương quan bậc 1, ước lượng REML, bậc tự do Satterthwaite sàn 2 (Turner "
+                              "2021); chuỗi 48 tháng ghi nhận nhưng không mô hình hoá mùa vụ — bàn ở phần hạn chế"),
+            "su_kien_dong_thoi": ("Không có chuỗi đối chứng; sự kiện đồng thời ghi nhận theo tháng, độ nhạy giới hạn "
+                                  "chuỗi sau ở 18 tháng đầu"),
+            "so_diem_truoc": p["so_diem_truoc"], "so_diem_sau": p["so_diem_sau"],
+            "co_mau": {
+                "phuong_phap": ("Turner 2021 — mô phỏng chuỗi sai số AR(1), hồi quy phân đoạn REML + bậc tự do "
+                                "Satterthwaite; lực phát hiện thay đổi mức"),
+                "nguon": ("PMID 34454418 (Turner 2021); thay đổi mức 10 điểm % thận trọng so với mức tăng 43,6% → "
+                          "80,4% của Jaffe 2013 (PMID 23989679); độ lệch chuẩn phần dư 4 điểm % và ρ = 0,3 là giả "
+                          "định — chưa có chuỗi tại cơ sở"),
+                "ket_qua": (f"{p['so_diem_truoc']} điểm trước + {p['so_diem_sau']} điểm sau can thiệp ({n} điểm thời "
+                            "gian); lực 83,8%"),
+                "tham_so": {"sd": p["sd"], "rho": p["rho"], "hieu_ung": p["hieu_ung"], "he_so": "muc",
+                            "alpha": 0.05, "luc": 0.80}}}})
+    for k in ("p0", "p0_source", "dropout", "dropout_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu_ung"], "sd": p["sd"],
+               "sd_source": ("Giả định độ lệch chuẩn phần dư 4 điểm % của tỷ lệ kiểm soát hằng tháng — chưa có chuỗi "
+                             "tại cơ sở; dùng cho bộ tính chuỗi thời gian ngắt quãng (Turner 2021, PMID 34454418)"),
+               "effect_source": ("PMID: 23989679 (Jaffe 2013) — tỷ lệ kiểm soát tăng từ 43,6% lên 80,4% sau chương "
+                                 "trình; thay đổi mức 10 điểm % là giả định thận trọng"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": n,
+               "software": "run_g3_auto.py (bộ tính chuỗi thời gian ngắt quãng — Turner 2021)",
+               "confirmed_n_method": vi(f"{p['so_diem_truoc']} điểm trước + {p['so_diem_sau']} điểm sau theo bộ tính "
+                                        "Turner 2021 (khai ở gate_params.G1.bien_the_thiet_ke.co_mau); điểm thời gian "
+                                        "không bù bỏ cuộc")})
+    ct["ho_so_tron_vong"] = _ho_so_its(coh, _CC_DAC_THU, _sd_khong_ap_dung)
+    return ct
+
+
+def _finer_its(vi: Callable[[str], str]) -> Dict[str, str]:
+    return {"finer_feasible": vi("Đạt — hồ sơ điện tử lưu đủ 48 tháng, trích tự động theo tháng"),
+            "finer_interesting": vi("Đạt — phòng khám cần biết chương trình có thực sự nâng tỷ lệ kiểm soát"),
+            "finer_novel": vi("Đạt — chưa có đánh giá chuỗi thời gian ngắt quãng tại Việt Nam (theo nền bằng "
+                              "chứng G0)"),
+            "finer_ethical": vi("Đạt — dữ liệu hồi cứu tổng hợp theo tháng, không định danh"),
+            "finer_relevant": vi("Đạt — kết quả dùng để quyết định duy trì và mở rộng chương trình")}
+
+
+def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung: Callable) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của kịch bản chuỗi thời gian ngắt quãng — sao từ thuần tập gốc, ghi đè phần khác."""
+    hs = copy.deepcopy(coh["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Chương trình kiểm soát tăng huyết áp và tỷ lệ kiểm soát huyết áp",
+                "health_condition": "Tăng huyết áp nguyên phát (ICD-10 I10)"}
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", "Không áp dụng — nghiên cứu quan sát hồi cứu chuỗi tổng hợp, không có can thiệp do "
+                             "nghiên cứu chỉ định"),
+        (r"dag|ly do lam sang", "Không hiệu chỉnh hiệp biến cá thể — đơn vị phân tích là tháng; nhiễu thay đổi chậm "
+                                "theo thời gian được kiểm soát bằng xu hướng nền trước chương trình (β1)"),
+        (r"^gia dinh", "Tuyến tính của xu hướng trong từng giai đoạn (biểu đồ chuỗi + đường khớp), phần dư tự tương "
+                       "quan bậc 1, phương sai không đổi theo thời gian"),
+        (r"nhom nho tien dinh", "Không có — chuỗi tổng hợp theo tháng, không có dữ liệu cá thể để phân nhóm"),
+        (r"^dieu chinh", "Không điều chỉnh — một kết cục chính; định nghĩa thay thế và độ nhạy chỉ diễn giải thăm dò"),
+        (r"kich ban cu the", "Giới hạn chuỗi sau can thiệp ở 18 tháng đầu (bỏ 6 tháng cuối)")]
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": "Tỷ lệ kiểm soát huyết áp hằng tháng: thay đổi mức và độ dốc (hồi quy phân đoạn AR(1))",
+                 "tham_so": {"loai_dac_thu": "chuoi_thoi_gian", "outcome": "ty_le_kiem_soat",
+                             "thoi_diem": "thang_thu", "sau_can_thiep": "sau_can_thiep"}},
+                cc_dac_thu,
+                sd_khong_ap_dung("chuỗi thời gian — định nghĩa thay thế dựng từ ma trận (huyết áp tâm thu trung bình)"),
+                {"id": "DN_18_thang", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Giới hạn chuỗi sau can thiệp ở 18 tháng đầu",
+                 "mo_ta": "Chỉ 18 tháng đầu sau chương trình (tháng 1–42)", "ke_thua": True,
+                 "tham_so": {"loc": "thang_thu <= 42"}}]
+    hs["dien_giai"] = {
+        "bang": [_dong("Tỷ lệ kiểm soát huyết áp hằng tháng", "Thay đổi mức (β2), điểm %", "its_muc", "G6",
+                       "Mức tăng ngay sau khi bắt đầu chương trình, so với xu hướng trước kéo dài"),
+                 _dong("Tỷ lệ kiểm soát huyết áp hằng tháng", "Thay đổi độ dốc (β3), điểm % mỗi tháng", "its_doc", "G6",
+                       "Xu hướng sau chương trình so với trước; đọc cùng thay đổi mức"),
+                 _dong("Độ nhạy: 18 tháng đầu sau chương trình", "Thay đổi mức (β2), điểm %", "its_muc",
+                       "G6_DN_18_thang", "Thay đổi mức khi bỏ 6 tháng cuối của chuỗi"),
+                 _dong("Định nghĩa thay thế: huyết áp tâm thu trung bình", "Thay đổi mức (β2), mmHg", "its_muc",
+                       "G6_DN_dinh_nghia", "Cùng chiều với tỷ lệ kiểm soát nếu huyết áp giảm")],
+        "muc_2": ("Ngay sau khi bắt đầu chương trình, tỷ lệ kiểm soát huyết áp hằng tháng thay đổi {its_muc} điểm % "
+                  "(KTC 95% {its_muc_duoi} đến {its_muc_tren}; p = {its_muc_p}) so với xu hướng trước kéo dài; độ dốc "
+                  "thay đổi {its_doc} điểm % mỗi tháng (KTC 95% {its_doc_duoi} đến {its_doc_tren}). Về ý nghĩa lâm "
+                  "sàng, mức thay đổi này cần đặt cạnh mức tăng 43,6% → 80,4% sau 8 năm của chương trình Kaiser "
+                  "Permanente (PMID 23989679). Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ "
+                  "lớn lâm sàng."),
+        "muc_3": ("Chương trình của Jaffe và cộng sự (2013) ở Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát "
+                  "huyết áp từ 43,6% lên 80,4% trong 2001–2009, trong khi trung bình quốc gia chỉ tăng từ 55,4% lên "
+                  "64,1% (PMID 23989679). Nghiên cứu đó mô tả xu hướng theo năm của một hệ thống y tế lớn, còn ở đây "
+                  "là chuỗi tháng của một phòng khám có kiểm soát xu hướng nền, nên chỉ đối chiếu được chiều và độ "
+                  "lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: chuỗi {n} tháng đủ dài ở cả hai giai đoạn, mô hình có kiểm soát xu hướng nền và tự tương "
+                  "quan, kiểm chéo SPSS–R. Hạn chế: không có chuỗi đối chứng nên sự kiện đồng thời (đổi hướng dẫn, đổi "
+                  "phần mềm hồ sơ) gây nhiễu theo thời gian và có thể nhầm với tác động của chương trình; không mô "
+                  "hình hoá mùa vụ; sai lệch đo lường do điều dưỡng đo lại huyết áp có thể làm tỷ lệ kiểm soát sau "
+                  "chương trình cao hơn thực tế (phóng đại thay đổi mức); ρ ước lượng từ chính chuỗi {n} điểm nên "
+                  "khoảng tin cậy kém chính xác hơn khi chuỗi ngắn; kết quả chỉ khái quát cho phòng khám có cách tổ "
+                  "chức tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: nếu thay đổi mức vững ở định nghĩa thay thế và độ nhạy, phòng khám có căn cứ "
+                  "duy trì chương trình; chưa đủ để kết luận về biến cố tim mạch. Hướng tiếp: chuỗi có đối chứng ở "
+                  "phòng khám chưa triển khai và đánh giá chi phí.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong chuỗi {n} tháng, ngay sau khi bắt đầu chương trình tỷ lệ kiểm soát "
+                                            "huyết áp thay đổi {its_muc} điểm % (KTC 95% {its_muc_duoi} đến "
+                                            "{its_muc_tren}) và độ dốc thay đổi {its_doc} điểm % mỗi tháng (KTC 95% "
+                                            "{its_doc_duoi} đến {its_doc_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Tại phòng khám ngoại trú, tỷ lệ kiểm soát huyết áp hằng tháng thay đổi "
+                                            "{its_muc} điểm % ngay sau khi bắt đầu chương trình chuẩn hoá kiểm soát "
+                                            "tăng huyết áp, so với xu hướng trước kéo dài."),
+        r"khong chua ket cuc phu": ("Huyết áp tâm thu trung bình hằng tháng được phân tích như định nghĩa thay thế ở "
+                                    "phân tích độ nhạy (SAP §9)"),
+        r"khong chay gan da tri": ("Chuỗi không có tháng thiếu dữ liệu nên không gán đa trị; phân tích ca đầy đủ là "
+                                   "phân tích chính (khớp SAP §6)"),
+        r"giai thich sinh hoc": ("Cơ chế giả định là phác đồ theo bậc rút ngắn thời gian tăng liều và điều dưỡng đo "
+                                 "lại giảm phân loại sai do tăng huyết áp áo choàng trắng; nghiên cứu này không đánh "
+                                 "giá cơ chế"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với chương trình Kaiser Permanente "
+                                              "(Jaffe 2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
+        r"mesh terms": "Hypertension; Quality Improvement; Interrupted Time Series Analysis; Blood Pressure"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Chương trình chuẩn hoá kiểm soát tăng huyết áp: chuỗi thời gian ngắt quãng",
+        "thiet_ke": "Chuỗi thời gian ngắt quãng (hồi cứu, chuỗi tổng hợp theo tháng)",
+        "ly_do": ("Hồi quy phân đoạn theo SAP đã khoá có kiểm soát xu hướng nền và tự tương quan; thay đổi mức "
+                  "{its_muc} điểm % (KTC 95% {its_muc_duoi} đến {its_muc_tren}). Còn vài điểm trình bày và sự kiện "
+                  "đồng thời cần bàn."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — sự kiện đồng thời", "Liệt kê sự kiện đồng thời theo tháng (đổi hướng dẫn, đổi "
+                                                          "phần mềm hồ sơ)"),
+                      ("Kết quả — biểu đồ chuỗi", "Thêm biểu đồ chuỗi kèm đường phản thực (xu hướng trước kéo dài)")],
+        "cau_hoi": ["Có sự kiện nào khác trong tháng 25 có thể giải thích thay đổi mức không?",
+                    "Mẫu số (số người tăng huyết áp có lần khám) có thay đổi sau chương trình không?"],
+        "checklist": "STROBE + RECORD (dữ liệu thu thập thường quy)", "checklist_dat": "20/22 mục (91%)",
+        "checklist_thieu": "mục 13 (dòng dữ liệu theo tháng), mục 16c (thay đổi tuyệt đối tại các mốc)"}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": "Tỷ lệ kiểm soát huyết áp hằng tháng (ty_le_kiem_soat)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Sự kiện đồng thời với chương trình; thay đổi cách đo và ghi huyết áp; thay đổi thành phần "
+                       "người bệnh theo thời gian; không có chuỗi đối chứng"),
+        "bias_controls": ("Mô hình có xu hướng nền và tự tương quan; định nghĩa thay thế bằng huyết áp tâm thu trung "
+                          "bình; độ nhạy giới hạn chuỗi sau ở 18 tháng đầu"),
+        "timeline": "12 tháng: chuẩn bị và đạo đức 3 tháng; trích dữ liệu 3 tháng; phân tích 2 tháng; viết 4 tháng",
+        "literature_review": ("Chương trình Kaiser Permanente (Jaffe 2013, PMID 23989679) nâng tỷ lệ kiểm soát từ "
+                              "43,6% lên 80,4%; chưa có chuỗi thời gian ngắt quãng tại Việt Nam"),
+        "theoretical_framework_not_applicable": ("Đánh giá chương trình cải tiến chất lượng bằng dữ liệu thường quy — "
+                                                 "không dựa trên khung lý thuyết hành vi; logic chương trình mô tả "
+                                                 "bằng sơ đồ thành phần"),
+        "literature_consensus": ("Các chương trình có sổ quản lý và phác đồ chuẩn hoá đi kèm tỷ lệ kiểm soát huyết áp "
+                                 "tăng; phần lớn chứng cứ là quan sát"),
+        "literature_disagreements": "Độ lớn khác nhau theo hệ thống y tế, thành phần chương trình và cách đo huyết áp",
+        "summary": ("Bối cảnh: tỷ lệ kiểm soát huyết áp ở người tăng huyết áp còn thấp. Mục tiêu: ước lượng thay đổi "
+                    "mức và độ dốc của tỷ lệ kiểm soát hằng tháng sau chương trình chuẩn hoá. Phương pháp: chuỗi thời "
+                    "gian ngắt quãng 24 + 24 tháng từ hồ sơ điện tử, hồi quy phân đoạn sai số AR(1), REML."),
+        "pilot": ("Thử truy vấn tổng hợp trên 3 tháng ngoài giai đoạn nghiên cứu; đối chiếu với đếm tay từ hồ sơ trước "
+                  "khi trích chính thức"),
+        "limitations": ("Một cơ sở; không có chuỗi đối chứng; không mô hình hoá mùa vụ; định nghĩa kiểm soát dựa trên "
+                        "lần đo cuối trong tháng"),
+        "routine_code_validation": ("Đối chiếu mã ICD-10 I10 với chẩn đoán ghi trong hồ sơ của 100 lần khám chọn ngẫu "
+                                    "nhiên ở đợt thử truy vấn"),
+        "routine_database_access": ("Nhóm nghiên cứu được đơn vị cấp quyền truy vấn hồ sơ điện tử ngoại trú giai đoạn "
+                                    "2023–2026; quản lý dữ liệu chạy truy vấn tổng hợp, người phân tích chỉ nhận chuỗi "
+                                    "tổng hợp theo tháng")}
+    return hs
 
 
 def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_loi_sap) -> None:  # noqa: PLR0913

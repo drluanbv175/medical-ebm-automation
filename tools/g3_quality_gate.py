@@ -970,6 +970,10 @@ def evaluate_g3_quality(
     # 04/12/2026: biến thể thiết kế G1 có bộ tính của hệ ⇒ N phải theo bộ tính (tính lại sống, cùng hàm bộ sinh dùng)
     bt_van_de, bt_bang_chung, bien_the_ap = kiem_bien_the_co_mau(meta, checkpoint, n_total, n_adjusted, dropout,
                                                                   alpha, power)
+    # 04/12/2026: biến thể đã áp (khớp tính lại sống) ⇒ số nhóm/đơn vị của N theo BỘ TÍNH, không theo mã chuỗi — ITS là
+    # MỘT chuỗi đếm ĐIỂM THỜI GIAN (không bù bỏ cuộc), MR/Simon một nhóm (dùng ở G3-AUTO-08/09).
+    bt_cp = checkpoint.get("bien_the_co_mau") if isinstance(checkpoint.get("bien_the_co_mau"), Mapping) else {}
+    diem_tg = bool(bien_the_ap and bt_cp.get("don_vi") == "diem_thoi_gian")
     if bt_van_de:
         core_status = "REVIEW" if core_status == "PASS" else core_status
         core_evidence += f"; {bt_van_de}"
@@ -1114,6 +1118,7 @@ def evaluate_g3_quality(
         n_total > 0
         and dropout is not None
         and dropout > 0
+        and not diem_tg  # ITS: điểm thời gian của chuỗi tổng hợp — tỷ lệ bỏ cuộc không vào phép tính nào
         and not _present(g3.get("dropout_source"))
     ):
         nuisance_missing.append("tỷ lệ bỏ cuộc dự kiến")
@@ -1136,6 +1141,8 @@ def evaluate_g3_quality(
     consistency: list[str] = []
     # 23/11/2026: bệnh–chứng ghép cặp cá thể 1:M — n_per_group là số ca (= số bộ ghép), N tổng = số ca × (1 + M)
     so_nhom = 1 + int(_as_int(ghep.get("so_chung_moi_ca")) or 1) if ghep else 2
+    if bien_the_ap and _as_int(bt_cp.get("so_nhom")):
+        so_nhom = int(_as_int(bt_cp.get("so_nhom")))  # ITS: 1 chuỗi ⇒ n_per_group = n_total (trước: 40×2 ≠ 40)
     if n_total and n_per_group and design_code not in ONE_GROUP_DESIGNS:
         if abs(n_per_group * so_nhom - n_total) > 1:
             consistency.append(

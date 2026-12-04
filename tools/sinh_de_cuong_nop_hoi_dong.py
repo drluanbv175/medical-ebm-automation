@@ -1557,6 +1557,8 @@ def doan_co_mau(n: Nguon) -> List[str]:
                     (f" Cỡ thông tin cần thiết cho kết cục chính là {_n(chot)} người." if chot else ""))
         return [d.replace("  ", " ") for d in dong]
     bt = c.get("bien_the_co_mau") if isinstance(c.get("bien_the_co_mau"), dict) else {}
+    # 04/12/2026: ITS đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp — không «người phân tích được», không bù mất theo dõi
+    diem = co_mau_bien_the_dung(n) and bt.get("don_vi") == "diem_thoi_gian"
     if co_mau_bien_the_dung(n):
         # 04/12/2026: G3 tính N bằng bộ tính của biến thể thiết kế (stepped-wedge: Hussey & Hughes) — câu «công thức so
         # sánh hai tỷ lệ … N mỗi nhóm» của mã chuỗi sẽ khai SAI phương pháp cho hội đồng (CONSORT-SW mục 7a).
@@ -1566,8 +1568,11 @@ def doan_co_mau(n: Nguon) -> List[str]:
         nguon_bt = str(bt.get("nguon") or "")
         dong.append(td.thay(
             f"Cỡ mẫu được tính theo phương pháp dành riêng cho {ten}" + (f" ({nguon_bt})" if nguon_bt else "")
-            + f": {lam_sach(str(bt.get('mo_ta') or '')).rstrip('.')}. Số người phân tích được (trước khi bù mất "
-            f"theo dõi) là {_n(bt.get('n'))} người."))
+            + f": {lam_sach(str(bt.get('mo_ta') or '')).rstrip('.')}. "
+            + (f"Chuỗi cần tối thiểu {_n(bt.get('n'))} điểm thời gian ({_n(bt.get('n_truoc'))} trước và "
+               f"{_n(bt.get('n_sau'))} sau can thiệp); đơn vị là điểm của chuỗi tổng hợp, không phải người, nên không "
+               "bù mất theo dõi." if diem else
+               f"Số người phân tích được (trước khi bù mất theo dõi) là {_n(bt.get('n'))} người.")))
         # CONSORT cụm/bậc thang mục 7a: giả định tương quan kết cục giữa người cùng cụm phải nằm NGAY ở đoạn cỡ mẫu
         # (lời khai `tuong_quan` của khối biến thể; vắng ⇒ ICC trong tham_so của bộ tính)
         tq = BTTK.khoi(n.meta).get("tuong_quan")
@@ -1668,9 +1673,11 @@ def doan_co_mau(n: Nguon) -> List[str]:
             f"m = {_n(c.get('cluster_size'))} người mỗi cụm và ICC = {_so(c.get('icc'))}"
             + (f" theo {nguon_icc}" if nguon_icc else "") + (f" ({mo_ta_icc.rstrip('.')})" if _co(mo_ta_icc) else "")
             + ("; giả định cỡ cụm đều" if deu is True else "; cỡ cụm không đều" if deu is False else "") + ".")
-    if bo and n_dc:
+    if bo and n_dc and not diem:
         dong.append(f"Dự trù {_pt(bo)} mất theo dõi hoặc phiếu không dùng được, cỡ mẫu tối thiểu là {_n(n_dc)} người.")
-    if chot and n_dc and int(chot) != int(n_dc):
+    if diem and chot and n_dc and int(chot) != int(n_dc):
+        dong.append(f"Nhóm nghiên cứu chốt chuỗi {_n(chot)} điểm thời gian, không thấp hơn số điểm tối thiểu.")
+    elif chot and n_dc and int(chot) != int(n_dc):
         cum = ""
         if c.get("cluster_size") and int(chot) % int(c["cluster_size"]) == 0:
             cum = f" ({_n(int(chot) // int(c['cluster_size']))} cụm × {_n(c['cluster_size'])} người)"

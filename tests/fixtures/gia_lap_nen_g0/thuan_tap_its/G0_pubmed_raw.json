@@ -1,0 +1,816 @@
+{
+  "sr_ma": [
+    {
+      "pmid": "41575944",
+      "title": "Clinical characteristics, diagnostic modalities, and therapeutic strategies of spontaneous renal artery dissection: A systematic review and diagnostic analysis.",
+      "year": "2026",
+      "journal": "PloS one",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41575944/",
+      "authors": "Zhu J, Xu Z, Geng Y, Jiang M, Xu C"
+    },
+    {
+      "pmid": "37121447",
+      "title": "Economics of Team-Based Care for Blood Pressure Control: Updated Community Guide Systematic Review.",
+      "year": "2023",
+      "journal": "American journal of preventive medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37121447/",
+      "authors": "Jacob V, Reynolds JA, Chattopadhyay SK, Nowak K, Hopkins DP"
+    },
+    {
+      "pmid": "32949161",
+      "title": "Impact of pharmacist intervention for blood pressure control in patients with chronic kidney disease: A meta-analysis of randomized clinical trials.",
+      "year": "2021",
+      "journal": "Journal of clinical pharmacy and therapeutics",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32949161/",
+      "authors": "Nakanishi M, Mizuno T, Mizokami F, Koseki T, Takahashi K"
+    },
+    {
+      "pmid": "29277852",
+      "title": "Comparative Effectiveness of Implementation Strategies for Blood Pressure Control in Hypertensive Patients: A Systematic Review and Meta-analysis.",
+      "year": "2018",
+      "journal": "Annals of internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29277852/",
+      "authors": "Mills KT, Obst KM, Shen W, Molina S, Zhang HJ"
+    },
+    {
+      "pmid": "27299563",
+      "title": "Quality Improvement for Cardiovascular Disease Care in Low- and Middle-Income Countries: A Systematic Review.",
+      "year": "2016",
+      "journal": "PloS one",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27299563/",
+      "authors": "Lee ES, Vedanthan R, Jeemon P, Kamano JH, Kudesia P"
+    },
+    {
+      "pmid": "26477804",
+      "title": "Economics of Team-based Care in Controlling Blood Pressure: A Community Guide Systematic Review.",
+      "year": "2015",
+      "journal": "American journal of preventive medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26477804/",
+      "authors": "Jacob V, Chattopadhyay SK, Thota AB, Proia KK, Njie G"
+    },
+    {
+      "pmid": "24933494",
+      "title": "Team-based care and improved blood pressure control: a community guide systematic review.",
+      "year": "2014",
+      "journal": "American journal of preventive medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24933494/",
+      "authors": "Proia KK, Thota AB, Njie GJ, Finnie RK, Hopkins DP"
+    },
+    {
+      "pmid": "24721801",
+      "title": "Improving blood pressure control through pharmacist interventions: a meta-analysis of randomized controlled trials.",
+      "year": "2014",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24721801/",
+      "authors": "Santschi V, Chiolero A, Colosimo AL, Platt RW, Taffé P"
+    },
+    {
+      "pmid": "22683130",
+      "title": "Effectiveness of quality improvement strategies on the management of diabetes: a systematic review and meta-analysis.",
+      "year": "2012",
+      "journal": "Lancet (London, England)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/22683130/",
+      "authors": "Tricco AC, Ivers NM, Grimshaw JM, Moher D, Turner L"
+    },
+    {
+      "pmid": "17984484",
+      "title": "Systematic review: comparative effectiveness of angiotensin-converting enzyme inhibitors and angiotensin II receptor blockers for treating essential hypertension.",
+      "year": "2008",
+      "journal": "Annals of internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17984484/",
+      "authors": "Matchar DB, McCrory DC, Orlando LA, Patel MR, Patel UD"
+    },
+    {
+      "pmid": "16799359",
+      "title": "Quality improvement strategies for hypertension management: a systematic review.",
+      "year": "2006",
+      "journal": "Medical care",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16799359/",
+      "authors": "Walsh JM, McDonald KM, Shojania KG, Sundaram V, Nayak S"
+    }
+  ],
+  "rct": [
+    {
+      "pmid": "41950472",
+      "title": "Multifaceted Strategies for Hypertension Control in Low-Income Patients.",
+      "year": "2026",
+      "journal": "The New England journal of medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41950472/",
+      "authors": "Mills KT, Krousel-Wood M, Peacock EM, Chen J, Allouch F"
+    },
+    {
+      "pmid": "41186866",
+      "title": "Effectiveness of Mailed Patient Activation Letters for Blood Pressure Control: A Randomized Quality Improvement Trial.",
+      "year": "2026",
+      "journal": "Journal of general internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41186866/",
+      "authors": "Cheng MKW, Eseigbe MO, Orozco JH, Park S, Modrow MF"
+    },
+    {
+      "pmid": "40045544",
+      "title": "Wearable Devices as Tools for Better Hypertension Management in Elderly Patients.",
+      "year": "2025",
+      "journal": "Medical science monitor : international medical journal of experimental and clinical research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40045544/",
+      "authors": "Wang Y, Tan J, Zhao J, Wang T, Ma T"
+    },
+    {
+      "pmid": "39215620",
+      "title": "Low-Dose Triple-Pill vs Standard-Care Protocols for Hypertension Treatment in Nigeria: A Randomized Clinical Trial.",
+      "year": "2024",
+      "journal": "JAMA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39215620/",
+      "authors": "Ojji DB, Salam A, Sani MU, Ogah OS, Schutte AE"
+    },
+    {
+      "pmid": "38156601",
+      "title": "Process Evaluation of a Double-Blind Randomized Controlled Trial to Assess the Efficacy and Safety of a Quadruple Ultra-Low-Dose Treatment for Hypertension Within a Federally Qualified Health Center Network (QUARTET USA).",
+      "year": "2024",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38156601/",
+      "authors": "Sanuade OA, Jacobson TA, Quintana A, Flowers FM, Abbasi H"
+    },
+    {
+      "pmid": "36695297",
+      "title": "Improvement in Blood Pressure Control in Safety Net Clinics Receiving 2 Versions of a Scalable Quality Improvement Intervention: BP MAP A Pragmatic Cluster Randomized Trial.",
+      "year": "2023",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36695297/",
+      "authors": "Fontil V, Modrow MF, Cooper-DeHoff RM, Wozniak G, Rakotz M"
+    },
+    {
+      "pmid": "31362591",
+      "title": "Disparities in Socioeconomic Context and Association With Blood Pressure Control and Cardiovascular Outcomes in ALLHAT.",
+      "year": "2019",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31362591/",
+      "authors": "Shahu A, Herrin J, Dhruva SS, Desai NR, Davis BR"
+    },
+    {
+      "pmid": "31345167",
+      "title": "Assessing quality improvement capacity in primary care practices.",
+      "year": "2019",
+      "journal": "BMC family practice",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31345167/",
+      "authors": "Parchman ML, Anderson ML, Coleman K, Michaels LA, Schuttner L"
+    },
+    {
+      "pmid": "29632222",
+      "title": "Quality of Cardiovascular Disease Care in Small Urban Practices.",
+      "year": "2018",
+      "journal": "Annals of family medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29632222/",
+      "authors": "Shelley D, Blechter B, Siman N, Jiang N, Cleland C"
+    },
+    {
+      "pmid": "29331037",
+      "title": "Pharmacist Intervention for Blood Pressure Control in Patients with Diabetes and/or Chronic Kidney Disease.",
+      "year": "2018",
+      "journal": "Pharmacotherapy",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29331037/",
+      "authors": "Anderegg MD, Gums TH, Uribe L, MacLaughlin EJ, Hoehns J"
+    },
+    {
+      "pmid": "29205049",
+      "title": "Extracorporeal Shockwave Lithotripsy Could Lead to a Prolonged Increase in the Renal Fibrotic Process of Up to 2 Years.",
+      "year": "2018",
+      "journal": "Journal of endourology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29205049/",
+      "authors": "Ng CF, Luke S, Yee CH, Leung SCH, Teoh JYC"
+    },
+    {
+      "pmid": "27988356",
+      "title": "Race-ethnicity on blood pressure control after ischemic stroke: a prospective cohort study.",
+      "year": "2017",
+      "journal": "Journal of the American Society of Hypertension : JASH",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27988356/",
+      "authors": "Nguyen-Huynh MN, Hills NK, Sidney S, Klingman JG, Johnston SC"
+    },
+    {
+      "pmid": "26893135",
+      "title": "Evaluation of Pharmacists' Work in a Physician-Pharmacist Collaborative Model for the Management of Hypertension.",
+      "year": "2016",
+      "journal": "Pharmacotherapy",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26893135/",
+      "authors": "Isetts BJ, Buffington DE, Carter BL, Smith M, Polgreen LA"
+    },
+    {
+      "pmid": "26852290",
+      "title": "Physician-pharmacist collaboration versus usual care for treatment-resistant hypertension.",
+      "year": "2016",
+      "journal": "Journal of the American Society of Hypertension : JASH",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26852290/",
+      "authors": "Smith SM, Carris NW, Dietrich E, Gums JG, Uribe L"
+    },
+    {
+      "pmid": "26718095",
+      "title": "Improving management of resistant hypertension: Rationale and protocol for a cluster randomized trial addressing physician managers in primary care.",
+      "year": "2016",
+      "journal": "Contemporary clinical trials",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/26718095/",
+      "authors": "Weltermann B, Viehmann A, Kersting C"
+    }
+  ],
+  "guideline": [],
+  "recent": [
+    {
+      "pmid": "41575944",
+      "title": "Clinical characteristics, diagnostic modalities, and therapeutic strategies of spontaneous renal artery dissection: A systematic review and diagnostic analysis.",
+      "year": "2026",
+      "journal": "PloS one",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41575944/",
+      "authors": "Zhu J, Xu Z, Geng Y, Jiang M, Xu C"
+    },
+    {
+      "pmid": "37121447",
+      "title": "Economics of Team-Based Care for Blood Pressure Control: Updated Community Guide Systematic Review.",
+      "year": "2023",
+      "journal": "American journal of preventive medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37121447/",
+      "authors": "Jacob V, Reynolds JA, Chattopadhyay SK, Nowak K, Hopkins DP"
+    },
+    {
+      "pmid": "32949161",
+      "title": "Impact of pharmacist intervention for blood pressure control in patients with chronic kidney disease: A meta-analysis of randomized clinical trials.",
+      "year": "2021",
+      "journal": "Journal of clinical pharmacy and therapeutics",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32949161/",
+      "authors": "Nakanishi M, Mizuno T, Mizokami F, Koseki T, Takahashi K"
+    },
+    {
+      "pmid": "41950472",
+      "title": "Multifaceted Strategies for Hypertension Control in Low-Income Patients.",
+      "year": "2026",
+      "journal": "The New England journal of medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41950472/",
+      "authors": "Mills KT, Krousel-Wood M, Peacock EM, Chen J, Allouch F"
+    },
+    {
+      "pmid": "41186866",
+      "title": "Effectiveness of Mailed Patient Activation Letters for Blood Pressure Control: A Randomized Quality Improvement Trial.",
+      "year": "2026",
+      "journal": "Journal of general internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41186866/",
+      "authors": "Cheng MKW, Eseigbe MO, Orozco JH, Park S, Modrow MF"
+    },
+    {
+      "pmid": "40045544",
+      "title": "Wearable Devices as Tools for Better Hypertension Management in Elderly Patients.",
+      "year": "2025",
+      "journal": "Medical science monitor : international medical journal of experimental and clinical research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40045544/",
+      "authors": "Wang Y, Tan J, Zhao J, Wang T, Ma T"
+    },
+    {
+      "pmid": "39215620",
+      "title": "Low-Dose Triple-Pill vs Standard-Care Protocols for Hypertension Treatment in Nigeria: A Randomized Clinical Trial.",
+      "year": "2024",
+      "journal": "JAMA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39215620/",
+      "authors": "Ojji DB, Salam A, Sani MU, Ogah OS, Schutte AE"
+    },
+    {
+      "pmid": "38156601",
+      "title": "Process Evaluation of a Double-Blind Randomized Controlled Trial to Assess the Efficacy and Safety of a Quadruple Ultra-Low-Dose Treatment for Hypertension Within a Federally Qualified Health Center Network (QUARTET USA).",
+      "year": "2024",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38156601/",
+      "authors": "Sanuade OA, Jacobson TA, Quintana A, Flowers FM, Abbasi H"
+    },
+    {
+      "pmid": "36695297",
+      "title": "Improvement in Blood Pressure Control in Safety Net Clinics Receiving 2 Versions of a Scalable Quality Improvement Intervention: BP MAP A Pragmatic Cluster Randomized Trial.",
+      "year": "2023",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36695297/",
+      "authors": "Fontil V, Modrow MF, Cooper-DeHoff RM, Wozniak G, Rakotz M"
+    }
+  ],
+  "observational": [
+    {
+      "pmid": "43104417",
+      "title": "Quality of patient-centered care for individuals with uncontrolled hypertension: findings from the Mexican e-Cohort.",
+      "year": "2026",
+      "journal": "BMC health services research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43104417/",
+      "authors": "Doubova SV, Guzmán Medina E, Paredes-Cruz M, Pérez Moran D, García Méndez RC"
+    },
+    {
+      "pmid": "42560143",
+      "title": "Health system competence and care continuity in patients with hypertension: electronic cohort in Uruguay.",
+      "year": "2026",
+      "journal": "Blood pressure",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42560143/",
+      "authors": "Guglielmino M, Roberti J, Mazzoni A, Prado C, Gutiérrez L"
+    },
+    {
+      "pmid": "42552813",
+      "title": "Hypertension Control Rates Before and After Implementation of a Multicomponent Quality Improvement Program in Medicare Beneficiaries Primarily of Hispanic Origin in a Large Health System in South Florida, 2011-2018.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42552813/",
+      "authors": "Chaves PHM, DeSoria M, Roque L, Mas RJ"
+    },
+    {
+      "pmid": "42397420",
+      "title": "Blood pressure control in pediatric hemodialysis: data from the SCOPE collaborative.",
+      "year": "2026",
+      "journal": "Pediatric nephrology (Berlin, Germany)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42397420/",
+      "authors": "Brunson C, Mitsnefes M, Grills N, Richardson T, Anaya A"
+    },
+    {
+      "pmid": "42301923",
+      "title": "Assessing gaps in blood pressure control: results from a quality improvement program implemented at Cook County Health.",
+      "year": "2026",
+      "journal": "American journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42301923/",
+      "authors": "Zasadzinski L, Khan T, Sutherland SE, Sachdev N, Cleveland-Manchanda EC"
+    },
+    {
+      "pmid": "42265816",
+      "title": "The Association Between Federally Qualified Health Centers' Payer Mix and Clinical Outcomes Pre- and Post-COVID-19.",
+      "year": null,
+      "journal": "The Journal of ambulatory care management",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42265816/",
+      "authors": "Upadhye D, Alzeen M, Zuparova D, Cendoma P, Borkowski N"
+    },
+    {
+      "pmid": "42015102",
+      "title": "Contextual and landscape analysis of team-based care practices for hypertension management in Ghana, West Africa.",
+      "year": "2026",
+      "journal": "BMC health services research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42015102/",
+      "authors": "Hinneh T, Ahadzi D, Byiringiro S, Metlock FE, Ogungbe O"
+    },
+    {
+      "pmid": "41592209",
+      "title": "Telehealth intervention by pharmacists collaboratively enhances hypertension management and outcomes.",
+      "year": "2026",
+      "journal": "The American journal of managed care",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41592209/",
+      "authors": "Wolverton D, Liang D, Zhao L, Hill D, Henderson R"
+    },
+    {
+      "pmid": "41586873",
+      "title": "Heart Healthy Ohio Initiative: A Statewide Cooperative to Improve Cardiovascular Risk.",
+      "year": "2026",
+      "journal": "Journal of general internal medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41586873/",
+      "authors": "Bolen SD, Einstadter D, Fiegl J, Love TE, Wright JT"
+    },
+    {
+      "pmid": "41287963",
+      "title": "Importance of Adherence Versus Intensification in Attaining Blood Pressure Control.",
+      "year": "2026",
+      "journal": "Hypertension (Dallas, Tex. : 1979)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41287963/",
+      "authors": "Sabharwal P, Rothberg MB, Pfoh ER"
+    },
+    {
+      "pmid": "40698458",
+      "title": "A Mixed-Methods Evaluation of a Primary Care Remote Blood Pressure Monitoring Quality Improvement Pilot.",
+      "year": "2025",
+      "journal": "Journal of primary care & community health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40698458/",
+      "authors": "Bakhshandeh H, Tehal S, Fayanju O, Kodam SP, Rokicki-Parashar J"
+    },
+    {
+      "pmid": "40655031",
+      "title": "Blood Pressure Control and Anthropometric Differences in Afro-Descendants and Other Ethnic Groups in Hypertensive Brazilian Populations.",
+      "year": "2025",
+      "journal": "Global heart",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40655031/",
+      "authors": "Euzébio MB, de Oliveira Vitorino PV, Brandão AA, Barbosa ECD, Feitosa ADM"
+    },
+    {
+      "pmid": "40281211",
+      "title": "Blood pressure control, hypertension phenotypes, and albuminuria: outcomes of the comprehensive Basel Postpartum Hypertension Registry.",
+      "year": "2025",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40281211/",
+      "authors": "Hotz LN, Burkard T, Rana A, Wenker CA, Jalanthiran S"
+    },
+    {
+      "pmid": "40127412",
+      "title": "Nurse-Managed Hypertension Care in Primary Health Care Centers in Region Stockholm and Its Association With Blood Pressure Control and Key Indicators for Contractual Follow-Up.",
+      "year": "2025",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40127412/",
+      "authors": "Ivarsson C, Wändell P, Bergqvist M, Norrman A, Eriksson J"
+    },
+    {
+      "pmid": "39947739",
+      "title": "Improving follow-up visits among individuals with hypertension: Quality Improvement project in the District Hospital, Seoni, Madhya Pradesh, India, 2021-2022.",
+      "year": "2025",
+      "journal": "BMJ open quality",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39947739/",
+      "authors": "Bharadwaj R, Kaviprawin M, Neelkanth N, Navkar VK, Azarudeen MJ"
+    }
+  ],
+  "khong_loc": [
+    {
+      "pmid": "43118321",
+      "title": "Target blood pressure achievement in a structured guideline-based multidisciplinary care pathway for uncomplicated hypertension: a prospective single-centre evaluation.",
+      "year": "2026",
+      "journal": "Blood pressure",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43118321/"
+    },
+    {
+      "pmid": "43104417",
+      "title": "Quality of patient-centered care for individuals with uncontrolled hypertension: findings from the Mexican e-Cohort.",
+      "year": "2026",
+      "journal": "BMC health services research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43104417/"
+    },
+    {
+      "pmid": "43000001",
+      "title": "Implementation of Single-Pill Combination Therapy Through Team-Based Care for Hypertension Control in Resource-Constrained Settings: A Cluster Randomized Clinical Trial.",
+      "year": "2026",
+      "journal": "JAMA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43000001/"
+    },
+    {
+      "pmid": "43000000",
+      "title": "Implementation of Single-Pill Combination Therapy Through Team-Based Care for Hypertension Control in Resource-Constrained Settings: Research Summary.",
+      "year": "2026",
+      "journal": "JAMA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43000000/"
+    },
+    {
+      "pmid": "42997009",
+      "title": "WHO HEARTS programs in high-income countries: Implementation, outcomes, and implications for global hypertension control.",
+      "year": "2026",
+      "journal": "American journal of preventive cardiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42997009/"
+    },
+    {
+      "pmid": "42950338",
+      "title": "Innovative pharmacist-led hypertension management in urgent care: Bridging the gaps in cardiovascular disease.",
+      "year": "2026",
+      "journal": "Canadian pharmacists journal : CPJ = Revue des pharmaciens du Canada : RPC",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42950338/"
+    },
+    {
+      "pmid": "42911359",
+      "title": "Integrating Scalability and Equity into Hypertension Remote Patient Monitoring Program Design.",
+      "year": "2026",
+      "journal": "Current hypertension reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42911359/"
+    },
+    {
+      "pmid": "42847222",
+      "title": "Optimizing multidisciplinary and interprofessional collaboration in the management of patients with difficult-to-control and resistant hypertension.",
+      "year": "2026",
+      "journal": "American journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42847222/"
+    },
+    {
+      "pmid": "42666569",
+      "title": "Integrative Monitoring of Hypertension Care Using Routinely Collected Clinical Data in Mexico's Emerging Federalised Public Health Care Provider.",
+      "year": "2026",
+      "journal": "Health services insights",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42666569/"
+    },
+    {
+      "pmid": "42560143",
+      "title": "Health system competence and care continuity in patients with hypertension: electronic cohort in Uruguay.",
+      "year": "2026",
+      "journal": "Blood pressure",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42560143/"
+    },
+    {
+      "pmid": "42552813",
+      "title": "Hypertension Control Rates Before and After Implementation of a Multicomponent Quality Improvement Program in Medicare Beneficiaries Primarily of Hispanic Origin in a Large Health System in South Florida, 2011-2018.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42552813/"
+    },
+    {
+      "pmid": "42436073",
+      "title": "Improving Health Equity in Hypertension Control for Black Patients.",
+      "year": "2026",
+      "journal": "Joint Commission journal on quality and patient safety",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42436073/"
+    },
+    {
+      "pmid": "42403328",
+      "title": "Improving Hypertension in Rural Georgia: A Team-Based Quality Improvement Initiative.",
+      "year": "2026",
+      "journal": "Journal of health care for the poor and underserved",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42403328/"
+    },
+    {
+      "pmid": "42397420",
+      "title": "Blood pressure control in pediatric hemodialysis: data from the SCOPE collaborative.",
+      "year": "2026",
+      "journal": "Pediatric nephrology (Berlin, Germany)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42397420/"
+    },
+    {
+      "pmid": "42356562",
+      "title": "Antihypertensive Effects of Benzaldehyde in Rats: Involvement of Endothelium-Independent and Endothelium-Dependent Vasorelaxation via Prostacyclin (PGI2)/cAMP Pathway Activation and Calcium Channel Inhibition.",
+      "year": "2026",
+      "journal": "Pharmaceuticals (Basel, Switzerland)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42356562/"
+    },
+    {
+      "pmid": "42339110",
+      "title": "Antihypertensive Regimens in Stabilized Hypertensive Patients at a Malagasy Tertiary Hospital.",
+      "year": "2026",
+      "journal": "Cureus",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42339110/"
+    },
+    {
+      "pmid": "42327997",
+      "title": "A Thematic Analysis of Key Informant Interviews on the Implementation Experience of the HEARTS Hypertension Program in Nigeria.",
+      "year": "2026",
+      "journal": "Global heart",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42327997/"
+    },
+    {
+      "pmid": "42301923",
+      "title": "Assessing gaps in blood pressure control: results from a quality improvement program implemented at Cook County Health.",
+      "year": "2026",
+      "journal": "American journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42301923/"
+    },
+    {
+      "pmid": "42265816",
+      "title": "The Association Between Federally Qualified Health Centers' Payer Mix and Clinical Outcomes Pre- and Post-COVID-19.",
+      "year": null,
+      "journal": "The Journal of ambulatory care management",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42265816/"
+    },
+    {
+      "pmid": "42258308",
+      "title": "Optimizing Hypertension Control in CKD Through Collaborative Pharmacist Interventions.",
+      "year": "2026",
+      "journal": "Clinical journal of the American Society of Nephrology : CJASN",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42258308/"
+    },
+    {
+      "pmid": "42227201",
+      "title": "Fixed-Dose Combinations for Hypertension: Barriers to Use and Opportunities for Health Systems.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42227201/"
+    },
+    {
+      "pmid": "42191637",
+      "title": "Developing shared decision-making workflow for cardiovascular health: a modified delphi process.",
+      "year": "2026",
+      "journal": "European journal of cardiovascular nursing",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42191637/"
+    },
+    {
+      "pmid": "42160158",
+      "title": "From evidence to implementation: workforce development and team-based care lessons from the WHO hypertension reports.",
+      "year": "2026",
+      "journal": "Journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42160158/"
+    },
+    {
+      "pmid": "42137395",
+      "title": "Improving Hypertension Control through a Standardized Workflow at the University of Kansas SOM-Wichita Department of Internal Medicine Clinic.",
+      "year": "2026",
+      "journal": "Kansas journal of medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42137395/"
+    },
+    {
+      "pmid": "42073383",
+      "title": "Artificial Intelligence-Driven Hypertension Management: Implications for Quality Improvement and Prevention of End-Organ Damage.",
+      "year": "2026",
+      "journal": "Life (Basel, Switzerland)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42073383/"
+    },
+    {
+      "pmid": "42015102",
+      "title": "Contextual and landscape analysis of team-based care practices for hypertension management in Ghana, West Africa.",
+      "year": "2026",
+      "journal": "BMC health services research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42015102/"
+    },
+    {
+      "pmid": "42006574",
+      "title": "[Expanding team-based care for hypertension and cardiovascular risk management with HEARTS in the AmericasAmpliação da atenção baseada em equipe para a gestão do risco de hipertensão arterial e doenças cardiovasculares com a iniciativa HEARTS nas Américas].",
+      "year": "2026",
+      "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42006574/"
+    },
+    {
+      "pmid": "41982845",
+      "title": "[HEARTS Pharmacy: A framework for integrating pharmacists in hypertension and cardiovascular disease risk management in primary careFarmácia HEARTS: um modelo para a integração de farmacêuticos na gestão dos riscos de hipertensão arterial e doenças cardiovasculares na atenção primária].",
+      "year": "2026",
+      "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41982845/"
+    },
+    {
+      "pmid": "41950472",
+      "title": "Multifaceted Strategies for Hypertension Control in Low-Income Patients.",
+      "year": "2026",
+      "journal": "The New England journal of medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41950472/"
+    },
+    {
+      "pmid": "41944187",
+      "title": "Factors Influencing Quality Improvement Success in Primary Care: A Comparative Case Study of High- and Low-Performing Sites in Patient Hypertension Outcomes.",
+      "year": "2026",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41944187/"
+    }
+  ],
+  "true_counts": {
+    "sr_ma": 11,
+    "rct": 34,
+    "guideline": 0,
+    "observational": 66,
+    "recent": 9
+  },
+  "search_provenance": {
+    "co_so_du_lieu": "PubMed (MEDLINE và phần còn lại của PubMed)",
+    "giao_dien": "NCBI E-utilities (esearch/efetch) qua app.sources.pubmed.PubMedClient",
+    "ngay_tra": "2026-12-04T22:12:37",
+    "truy_van_goc": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])",
+    "query_en_do_nguoi_cung_cap": true,
+    "nhanh": {
+      "sr_ma": {
+        "nhom_ket_qua": "sr_ma",
+        "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND (systematic review[pt] OR meta-analysis[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND (systematic review[pt] OR meta-analysis[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 11,
+        "so_bai_lay_ve": 11,
+        "pmid_lay_ve": [
+          "41575944",
+          "37121447",
+          "32949161",
+          "29277852",
+          "27299563",
+          "26477804",
+          "24933494",
+          "24721801",
+          "22683130",
+          "17984484",
+          "16799359"
+        ]
+      },
+      "rct": {
+        "nhom_ket_qua": "rct",
+        "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND randomized controlled trial[pt]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND randomized controlled trial[pt]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 34,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "41950472",
+          "41186866",
+          "40045544",
+          "39215620",
+          "38156601",
+          "36695297",
+          "31362591",
+          "31345167",
+          "29632222",
+          "29331037",
+          "29205049",
+          "27988356",
+          "26893135",
+          "26852290",
+          "26718095"
+        ]
+      },
+      "guideline": {
+        "nhom_ket_qua": "guideline",
+        "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND (guideline[pt] OR practice guideline[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND (guideline[pt] OR practice guideline[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 5,
+        "loai_trung_pmid": true,
+        "so_hit_that": 0,
+        "so_bai_lay_ve": 0,
+        "pmid_lay_ve": []
+      },
+      "observational": {
+        "nhom_ket_qua": "observational",
+        "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])",
+        "bo_loc": "(\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "chuoi_hieu_luc": "((\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])) AND (\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 66,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "43104417",
+          "42560143",
+          "42552813",
+          "42397420",
+          "42301923",
+          "42265816",
+          "42015102",
+          "41592209",
+          "41586873",
+          "41287963",
+          "40698458",
+          "40655031",
+          "40281211",
+          "40127412",
+          "39947739"
+        ]
+      },
+      "recent_5yr": {
+        "nhom_ket_qua": "recent",
+        "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND 2021:2026[dp]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]) AND 2021:2026[dp]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 10,
+        "loai_trung_pmid": false,
+        "so_hit_that": 9,
+        "so_bai_lay_ve": 9,
+        "pmid_lay_ve": [
+          "41575944",
+          "37121447",
+          "32949161",
+          "41950472",
+          "41186866",
+          "40045544",
+          "39215620",
+          "38156601",
+          "36695297"
+        ]
+      },
+      "khong_loc": {
+        "nhom_ket_qua": null,
+        "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])",
+        "bo_loc": null,
+        "chuoi_hieu_luc": "((\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab]))",
+        "tran_so_bai": 30,
+        "loai_trung_pmid": false,
+        "chi_ghi_lai": true,
+        "so_hit_that": 362,
+        "so_bai_lay_ve": 30,
+        "pmid_lay_ve": [
+          "43118321",
+          "43104417",
+          "43000001",
+          "43000000",
+          "42997009",
+          "42950338",
+          "42911359",
+          "42847222",
+          "42666569",
+          "42560143",
+          "42552813",
+          "42436073",
+          "42403328",
+          "42397420",
+          "42356562",
+          "42339110",
+          "42327997",
+          "42301923",
+          "42265816",
+          "42258308",
+          "42227201",
+          "42191637",
+          "42160158",
+          "42137395",
+          "42073383",
+          "42015102",
+          "42006574",
+          "41982845",
+          "41950472",
+          "41944187"
+        ],
+        "pmid_bo_loc_da_loai": [
+          "43118321",
+          "43000001",
+          "43000000",
+          "42997009",
+          "42950338",
+          "42911359",
+          "42847222",
+          "42666569",
+          "42436073",
+          "42403328",
+          "42356562",
+          "42339110",
+          "42327997",
+          "42258308",
+          "42227201",
+          "42191637",
+          "42160158",
+          "42137395",
+          "42073383",
+          "42006574",
+          "41982845",
+          "41944187"
+        ]
+      }
+    },
+    "loi_nhanh": {}
+  }
+}

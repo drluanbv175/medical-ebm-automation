@@ -1,0 +1,3656 @@
+{
+ "schema": "gia_lap/khong_loc_day_du/v1",
+ "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension registry\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab] OR \"controlled blood pressure\"[tiab])",
+ "so_hit_that": 362,
+ "so_bai_lay_ve": 362,
+ "ngay_tai": "2026-12-04",
+ "cach": "PubMed E-utilities esearch (sort=date) + esummary, không lọc thiết kế",
+ "ban_ghi": [
+  {
+   "pmid": "43118321",
+   "title": "Target blood pressure achievement in a structured guideline-based multidisciplinary care pathway for uncomplicated hypertension: a prospective single-centre evaluation.",
+   "year": "2026",
+   "journal": "Blood pressure",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "43104417",
+   "title": "Quality of patient-centered care for individuals with uncontrolled hypertension: findings from the Mexican e-Cohort.",
+   "year": "2026",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "43000001",
+   "title": "Implementation of Single-Pill Combination Therapy Through Team-Based Care for Hypertension Control in Resource-Constrained Settings: A Cluster Randomized Clinical Trial.",
+   "year": "2026",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "43000000",
+   "title": "Implementation of Single-Pill Combination Therapy Through Team-Based Care for Hypertension Control in Resource-Constrained Settings: Research Summary.",
+   "year": "2026",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42997009",
+   "title": "WHO HEARTS programs in high-income countries: Implementation, outcomes, and implications for global hypertension control.",
+   "year": "2026",
+   "journal": "American journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42950338",
+   "title": "Innovative pharmacist-led hypertension management in urgent care: Bridging the gaps in cardiovascular disease.",
+   "year": "2026",
+   "journal": "Canadian pharmacists journal : CPJ = Revue des pharmaciens du Canada : RPC",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42911359",
+   "title": "Integrating Scalability and Equity into Hypertension Remote Patient Monitoring Program Design.",
+   "year": "2026",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42847222",
+   "title": "Optimizing multidisciplinary and interprofessional collaboration in the management of patients with difficult-to-control and resistant hypertension.",
+   "year": "2026",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42666569",
+   "title": "Integrative Monitoring of Hypertension Care Using Routinely Collected Clinical Data in Mexico's Emerging Federalised Public Health Care Provider.",
+   "year": "2026",
+   "journal": "Health services insights",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42560143",
+   "title": "Health system competence and care continuity in patients with hypertension: electronic cohort in Uruguay.",
+   "year": "2026",
+   "journal": "Blood pressure",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42552813",
+   "title": "Hypertension Control Rates Before and After Implementation of a Multicomponent Quality Improvement Program in Medicare Beneficiaries Primarily of Hispanic Origin in a Large Health System in South Florida, 2011-2018.",
+   "year": "2026",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "42436073",
+   "title": "Improving Health Equity in Hypertension Control for Black Patients.",
+   "year": "2026",
+   "journal": "Joint Commission journal on quality and patient safety",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42403328",
+   "title": "Improving Hypertension in Rural Georgia: A Team-Based Quality Improvement Initiative.",
+   "year": "2026",
+   "journal": "Journal of health care for the poor and underserved",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42397420",
+   "title": "Blood pressure control in pediatric hemodialysis: data from the SCOPE collaborative.",
+   "year": "2026",
+   "journal": "Pediatric nephrology (Berlin, Germany)",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "42356562",
+   "title": "Antihypertensive Effects of Benzaldehyde in Rats: Involvement of Endothelium-Independent and Endothelium-Dependent Vasorelaxation via Prostacyclin (PGI(2))/cAMP Pathway Activation and Calcium Channel Inhibition.",
+   "year": "2026",
+   "journal": "Pharmaceuticals (Basel, Switzerland)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42339110",
+   "title": "Antihypertensive Regimens in Stabilized Hypertensive Patients at a Malagasy Tertiary Hospital.",
+   "year": "2026",
+   "journal": "Cureus",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42327997",
+   "title": "A Thematic Analysis of Key Informant Interviews on the Implementation Experience of the HEARTS Hypertension Program in Nigeria.",
+   "year": "2026",
+   "journal": "Global heart",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "42301923",
+   "title": "Assessing gaps in blood pressure control: results from a quality improvement program implemented at Cook County Health.",
+   "year": "2026",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42265816",
+   "title": "The Association Between Federally Qualified Health Centers' Payer Mix and Clinical Outcomes Pre- and Post-COVID-19.",
+   "year": "2026",
+   "journal": "The Journal of ambulatory care management",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42258308",
+   "title": "Optimizing Hypertension Control in CKD Through Collaborative Pharmacist Interventions.",
+   "year": "2026",
+   "journal": "Clinical journal of the American Society of Nephrology : CJASN",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42227201",
+   "title": "Fixed-Dose Combinations for Hypertension: Barriers to Use and Opportunities for Health Systems.",
+   "year": "2026",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42191637",
+   "title": "Developing shared decision-making workflow for cardiovascular health: a modified delphi process.",
+   "year": "2026",
+   "journal": "European journal of cardiovascular nursing",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42160158",
+   "title": "From evidence to implementation: workforce development and team-based care lessons from the WHO hypertension reports.",
+   "year": "2026",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42137395",
+   "title": "Improving Hypertension Control through a Standardized Workflow at the University of Kansas SOM-Wichita Department of Internal Medicine Clinic.",
+   "year": "2026",
+   "journal": "Kansas journal of medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42073383",
+   "title": "Artificial Intelligence-Driven Hypertension Management: Implications for Quality Improvement and Prevention of End-Organ Damage.",
+   "year": "2026",
+   "journal": "Life (Basel, Switzerland)",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42015102",
+   "title": "Contextual and landscape analysis of team-based care practices for hypertension management in Ghana, West Africa.",
+   "year": "2026",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42006574",
+   "title": "[Expanding team-based care for hypertension and cardiovascular risk management with HEARTS in the AmericasAmpliação da atenção baseada em equipe para a gestão do risco de hipertensão arterial e doenças cardiovasculares com a iniciativa HEARTS nas Américas].",
+   "year": "2026",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Case Reports",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41982845",
+   "title": "[HEARTS Pharmacy: A framework for integrating pharmacists in hypertension and cardiovascular disease risk management in primary careFarmácia HEARTS: um modelo para a integração de farmacêuticos na gestão dos riscos de hipertensão arterial e doenças cardiovasculares na atenção primária].",
+   "year": "2026",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Case Reports",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41950472",
+   "title": "Multifaceted Strategies for Hypertension Control in Low-Income Patients.",
+   "year": "2026",
+   "journal": "The New England journal of medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "41944187",
+   "title": "Factors Influencing Quality Improvement Success in Primary Care: A Comparative Case Study of High- and Low-Performing Sites in Patient Hypertension Outcomes.",
+   "year": "2026",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Comparative Study",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41886200",
+   "title": "Attributable Risk of Hypertension for Cardiovascular Disease.",
+   "year": "2026",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41835165",
+   "title": "[HEARTS quality: a policy framework to strengthen hypertension and cardiovascular risk management in primary healthcare - insights from HEARTS in the AmericasQualidade da iniciativa HEARTS: marco de políticas para fortalecer o manejo da hipertensão e do risco cardiovascular na atenção primária à saúde. Perspectivas da iniciativa HEARTS nas Américas].",
+   "year": "2026",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Case Reports",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41592209",
+   "title": "Telehealth intervention by pharmacists collaboratively enhances hypertension management and outcomes.",
+   "year": "2026",
+   "journal": "The American journal of managed care",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "41586873",
+   "title": "Heart Healthy Ohio Initiative: A Statewide Cooperative to Improve Cardiovascular Risk.",
+   "year": "2026",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "41580674",
+   "title": "Provider perspectives on self-management of hypertension: a survey of perceptions and clinical pharmacist utilization.",
+   "year": "2026",
+   "journal": "BMC nephrology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41575944",
+   "title": "Clinical characteristics, diagnostic modalities, and therapeutic strategies of spontaneous renal artery dissection: A systematic review and diagnostic analysis.",
+   "year": "2026",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "41530631",
+   "title": "Learning Health System Implementation: Building a Hub-and-Spoke Model for Hypertension Management Through the QI Hub.",
+   "year": "2026",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41512169",
+   "title": "Continuity of care for people with hypertension in primary health care: a scoping review.",
+   "year": "2026",
+   "journal": "Revista da Escola de Enfermagem da U S P",
+   "pubtypes": [
+    "Journal Article",
+    "Scoping Review"
+   ]
+  },
+  {
+   "pmid": "41451005",
+   "title": "Efficacy of Narrative Nursing Model in psychological adjustment and improvement of treatment compliance in hypertension patients.",
+   "year": "2025",
+   "journal": "Pakistan journal of medical sciences",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41438613",
+   "title": "HEARTS quality: a policy framework to strengthen hypertension and cardiovascular risk management in primary healthcare-insights from HEARTS in the Americas.",
+   "year": "2026",
+   "journal": "Lancet regional health. Americas",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41433141",
+   "title": "A Multi-Intervention Approach to Blood Pressure Control: A Description of How a Large University Based Primary Care Clinic Tackled Hypertension.",
+   "year": "2026",
+   "journal": "Population health management",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41419163",
+   "title": "Caribbean and South American team-based strategy to control hypertension (CATCH): Rationale and study design of a cluster randomized trial.",
+   "year": "2026",
+   "journal": "American heart journal",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41409880",
+   "title": "Hypertension control applying the HEARTS in the Americas protocol in Trinidad: A cross-sectional study.",
+   "year": "2025",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41390954",
+   "title": "Clinician Fidelity with Hypertension Quality Improvement Program is Associated with Blood Pressure Control within a Clinician-Patient Panel.",
+   "year": "2026",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "41338844",
+   "title": "Lessons Learned From Treating 34 Million People With Hypertension: The Global HEARTS Initiative.",
+   "year": "2025",
+   "journal": "Journal of the American College of Cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41287963",
+   "title": "Importance of Adherence Versus Intensification in Attaining Blood Pressure Control.",
+   "year": "2026",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41259005",
+   "title": "Implementation of a Self-Measured Blood Pressure Pilot Program in an Academic Internal Medicine Practice.",
+   "year": "2026",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "41238263",
+   "title": "Improving Blood Pressure Control Through Standardization of Workflow in Outpatient Internal Medicine Clinics.",
+   "year": "2025",
+   "journal": "JACC. Case reports",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41225226",
+   "title": "Addressing the Burden of Asynchronous Work to Promote Clinician Retention in Ambulatory General Internal Medicine Practices.",
+   "year": "2026",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41186866",
+   "title": "Effectiveness of Mailed Patient Activation Letters for Blood Pressure Control: A Randomized Quality Improvement Trial.",
+   "year": "2026",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41162014",
+   "title": "Equity, Team-Based Care, and the Future of Blood Pressure Control.",
+   "year": "2025",
+   "journal": "Journal of the American College of Cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40992443",
+   "title": "Predicted Cardiovascular and Economic Impacts of the Measure Accurately, Act Rapidly, and Partner With Patients Program to Improve Hypertension Control.",
+   "year": "2026",
+   "journal": "American journal of preventive medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40918626",
+   "title": "Reducing Racial Disparities in Hypertension Control Using a Multicomponent, Equity-Centered Approach.",
+   "year": "2025",
+   "journal": "Health equity",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40796251",
+   "title": "Translating Guidelines, Protocols, and Care Pathways for Hypertension Into Effective Program Implementation.",
+   "year": "2026",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40698458",
+   "title": "A Mixed-Methods Evaluation of a Primary Care Remote Blood Pressure Monitoring Quality Improvement Pilot.",
+   "year": "2025",
+   "journal": "Journal of primary care & community health",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "40686566",
+   "title": "Calcium Channel Blockers: Key Medicine to Drive Global Hypertension Control.",
+   "year": "2025",
+   "journal": "Global heart",
+   "pubtypes": [
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "40685739",
+   "title": "Bring It Down: A Formative Evaluation of Reach and Effectiveness of a Blood Pressure Reduction Program in Detroit, Michigan USA.",
+   "year": "2025",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "40655031",
+   "title": "Blood Pressure Control and Anthropometric Differences in Afro-Descendants and Other Ethnic Groups in Hypertensive Brazilian Populations.",
+   "year": "2025",
+   "journal": "Global heart",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40633725",
+   "title": "Economic Evaluation of the HEARTS Standardized Hypertension Treatment Program With Fixed-Dose Combination Pills in Chile Primary Care Clinics.",
+   "year": "2025",
+   "journal": "Value in health : the journal of the International Society for Pharmacoeconomics and Outcomes Research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40598357",
+   "title": "Agile implementation for hypertension control in primary care.",
+   "year": "2025",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40571417",
+   "title": "Managing Resistant Hypertension in Rural Veterans: A Pharmacist-Led Telehealth Approach.",
+   "year": "2026",
+   "journal": "Journal of pharmacy practice",
+   "pubtypes": [
+    "Journal Article",
+    "Case Reports"
+   ]
+  },
+  {
+   "pmid": "40426221",
+   "title": "Analysis of costs in implementing the HEARTS hypertension program in Nigerian primary care.",
+   "year": "2025",
+   "journal": "Cost effectiveness and resource allocation : C/E",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40357407",
+   "title": "Expanding team-based care for hypertension and cardiovascular risk management with HEARTS in the Americas.",
+   "year": "2025",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40325453",
+   "title": "Community intervention to reduce cardiovascular disease in Chicago (CIRCL-Chicago): protocol for a type 3 hybrid effectiveness-implementation study using a parallel cluster-randomized trial design.",
+   "year": "2025",
+   "journal": "Implementation science : IS",
+   "pubtypes": [
+    "Journal Article",
+    "Clinical Trial Protocol",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40281211",
+   "title": "Blood pressure control, hypertension phenotypes, and albuminuria: outcomes of the comprehensive Basel Postpartum Hypertension Registry.",
+   "year": "2025",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40279123",
+   "title": "Integrating a High Blood Pressure Advisory Across a Primary Care Network.",
+   "year": "2025",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40255648",
+   "title": "HEARTS Pharmacy: A framework for integrating pharmacists in hypertension and cardiovascular disease risk management in primary care.",
+   "year": "2025",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40130431",
+   "title": "Strategies for Success: Million Hearts Hypertension Control Champions.",
+   "year": "2025",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40127412",
+   "title": "Nurse-Managed Hypertension Care in Primary Health Care Centers in Region Stockholm and Its Association With Blood Pressure Control and Key Indicators for Contractual Follow-Up.",
+   "year": "2025",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40084304",
+   "title": "Blood pressure control among Veterans with high cardiovascular disease risk.",
+   "year": "2025",
+   "journal": "American journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40045544",
+   "title": "Wearable Devices as Tools for Better Hypertension Management in Elderly Patients.",
+   "year": "2025",
+   "journal": "Medical science monitor : international medical journal of experimental and clinical research",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "39947739",
+   "title": "Improving follow-up visits among individuals with hypertension: Quality Improvement project in the District Hospital, Seoni, Madhya Pradesh, India, 2021-2022.",
+   "year": "2025",
+   "journal": "BMJ open quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39847698",
+   "title": "Implementing Self-Measured Blood Pressure in Primary Care: A Feasible and Systematic Approach.",
+   "year": "2025",
+   "journal": "American journal of medical quality : the official journal of the American College of Medical Quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39777442",
+   "title": "National Telehealth Contingency Staffing Program and Primary Care Quality in the VHA.",
+   "year": "2025",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39706585",
+   "title": "Improving Blood Pressure Control and Tobacco Use Cessation Intervention In Primary Care: Protocol for the Alabama Cardiovascular Cooperative Heart Health Improvement Project.",
+   "year": "2024",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "39494161",
+   "title": "Software-driven chronic disease management: Algorithm design and implementation in a community-based blood pressure control pilot.",
+   "year": "2024",
+   "journal": "SAGE open medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39374636",
+   "title": "Impact of non-immunosuppressive medical therapy on disease progression and complications of Takayasu arteritis: A narrative review.",
+   "year": "2024",
+   "journal": "Autoimmunity reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "39282534",
+   "title": "Blood pressure control in Türkiye: A primary healthcare pilot study.",
+   "year": "2024",
+   "journal": "Preventive medicine reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39215620",
+   "title": "Low-Dose Triple-Pill vs Standard-Care Protocols for Hypertension Treatment in Nigeria: A Randomized Clinical Trial.",
+   "year": "2024",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39155625",
+   "title": "Adoption of self-measured blood pressure monitoring in underserved communities: Program evaluation in primary care.",
+   "year": "2025",
+   "journal": "Journal of evaluation in clinical practice",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39095821",
+   "title": "India Hypertension Control Initiative: decentralization of hypertension care to health wellness centres in Punjab and Maharashtra, India, 2018-2022.",
+   "year": "2024",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39094841",
+   "title": "deliVERy of optimal blood pressure coNtrol in afrICA (VERONICA)-Nigeria study: Rationale and design of a randomized clinical trial.",
+   "year": "2024",
+   "journal": "American heart journal",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39069936",
+   "title": "Designing Health Center Self-Measured Blood Pressure Program Models to Improve Hypertension Control.",
+   "year": "2024",
+   "journal": "Journal of health care for the poor and underserved",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "39012170",
+   "title": "Implementation of an interprofessional model for the management of postpartum hypertension.",
+   "year": "2024",
+   "journal": "American journal of health-system pharmacy : AJHP : official journal of the American Society of Health-System Pharmacists",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39010244",
+   "title": "Improving hypertension control in Nigeria: early policy implications from the Hypertension Treatment in Nigeria program.",
+   "year": "2024",
+   "journal": "Global health research and policy",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "38870360",
+   "title": "Testing an Innovative Approach to Improve Hypertension Management at a Federally Qualified Health Center.",
+   "year": "2024",
+   "journal": "Journal of public health management and practice : JPHMP",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "38806206",
+   "title": "Breaking barriers: assessing the impact of clinical quality improvements on reducing health disparities in hypertension care among Mumbai's urban slums.",
+   "year": "2024",
+   "journal": "BMJ open quality",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38802267",
+   "title": "Resident-led improvement project to screen for primary hyperaldosteronism in patients with resistant hypertension in an outpatient clinic.",
+   "year": "2024",
+   "journal": "BMJ open quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38759910",
+   "title": "Design and rationale of the cardiometabolic health program linked with community health workers and mobile health telemonitoring to reduce health disparities (LINKED-HEARTS) program.",
+   "year": "2024",
+   "journal": "American heart journal",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "38669913",
+   "title": "Discharge medication delivery location and postpartum blood pressure control in patients with hypertensive disorders of pregnancy.",
+   "year": "2024",
+   "journal": "Pregnancy hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38555226",
+   "title": "Building Statewide Quality Improvement Capacity to Improve Cardiovascular Care and Health Equity: Lessons from the Tennessee Heart Health Network.",
+   "year": "2024",
+   "journal": "Joint Commission journal on quality and patient safety",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "38524909",
+   "title": "India Hypertension Control Initiative: Blood Pressure Control Using Drug and Dose-Specific Standard Treatment Protocol at Scale in Punjab and Maharashtra, India, 2022.",
+   "year": "2024",
+   "journal": "Global heart",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38464870",
+   "title": "[HEARTS in the Americas: targeting health system change to improve population hypertension controlHEARTS nas Américas: impulsionar mudanças no sistema de saúde para melhorar o controle da hipertensão arterial na população].",
+   "year": "2024",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Case Reports",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38313770",
+   "title": "Age and sex disparities in blood pressure control and therapeutic inertia: Impact of a quality improvement program.",
+   "year": "2024",
+   "journal": "American journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38214272",
+   "title": "Effectiveness of Hypertension Management Strategies in SPRINT-Eligible US Adults: A Simulation Study.",
+   "year": "2024",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38195600",
+   "title": "Implementing integrated hypertension and diabetes management using the World Health Organization's HEARTS model: protocol for a pilot study in the Guatemalan national primary care system.",
+   "year": "2024",
+   "journal": "Implementation science communications",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38156601",
+   "title": "Process Evaluation of a Double-Blind Randomized Controlled Trial to Assess the Efficacy and Safety of a Quadruple Ultra-Low-Dose Treatment for Hypertension Within a Federally Qualified Health Center Network (QUARTET USA).",
+   "year": "2024",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38108382",
+   "title": "Standardized treatment protocols for hypertension: global availability, characteristics, and alignment with the hypertension guideline recommendations.",
+   "year": "2024",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38041725",
+   "title": "HEARTS in the Americas: Targeting Health System Change to Improve Population Hypertension Control.",
+   "year": "2024",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37991224",
+   "title": "Age and Comorbidities Are Associated With Therapeutic Inertia Among Older Adults With Uncontrolled Blood Pressure.",
+   "year": "2024",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "37855141",
+   "title": "Target: BP™: A National Initiative to Improve Blood Pressure Control.",
+   "year": "2023",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37782914",
+   "title": "Improving Hypertension Control in the Black Patient Population: A Quality Improvement Study of Workflow Redesign Using the Electronic Health Record to Integrate Self-Monitoring, Education, and Reporting.",
+   "year": "2024",
+   "journal": "Journal of nursing care quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37727705",
+   "title": "Cost analysis of the WHO-HEARTS program for hypertension control and CVD prevention in primary health facilities in Ethiopia.",
+   "year": "2023",
+   "journal": "Public health in practice (Oxford, England)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37671245",
+   "title": "Rationale and design for Healthy Hearts for Michigan (HH4M): A pragmatic single-arm hybrid effectiveness-implementation study.",
+   "year": "2023",
+   "journal": "Contemporary clinical trials communications",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37658920",
+   "title": "Improving Hypertension Control in Vulnerable Populations Around the World.",
+   "year": "2023",
+   "journal": "Current cardiology reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37650292",
+   "title": "Implementation Strategies to Improve Blood Pressure Control in the United States: A Scientific Statement From the American Heart Association and American Medical Association.",
+   "year": "2023",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37641649",
+   "title": "Describing Racial Disparity in Hypertension Control in a Large Minnesota Outpatient Practice.",
+   "year": "2023",
+   "journal": "Health services research and managerial epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37626415",
+   "title": "Using the RE-AIM framework to evaluate the implementation and effectiveness of a WHO HEARTS-based intervention to integrate the management of hypertension into HIV care in Uganda: a process evaluation.",
+   "year": "2023",
+   "journal": "Implementation science communications",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37525267",
+   "title": "Implementing practice facilitation in research: how facilitators spend their time guiding practices to improve blood pressure control.",
+   "year": "2023",
+   "journal": "Implementation science communications",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37448199",
+   "title": "Improving Blood Pressure Control in the United States: At the Heart of Million Hearts 2027.",
+   "year": "2023",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37418304",
+   "title": "Leveraging Electronic Health Record Technology and Team Care to Address Medication Adherence: Protocol for a Cluster Randomized Controlled Trial.",
+   "year": "2023",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37389780",
+   "title": "A Mixed-Methods Approach for Evaluating Implementation Processes and Program Costs for a Hypertension Management Program Implemented in a Federally Qualified Health Center.",
+   "year": "2024",
+   "journal": "Prevention science : the official journal of the Society for Prevention Research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37283852",
+   "title": "Telehealth Use to Address Cardiovascular Disease and Hypertension in the United States: A Systematic Review and Meta-Analysis, 2011-2021.",
+   "year": "2023",
+   "journal": "Telemedicine reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37267122",
+   "title": "Team-Based Approach in Hypertension Management: A Quality Improvement Project.",
+   "year": "2024",
+   "journal": "Journal of nursing care quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37252596",
+   "title": "Monitoring of Non-communicable Diseases in a Primary Healthcare Setting in India: A Quality Improvement Initiative.",
+   "year": "2023",
+   "journal": "Cureus",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37140147",
+   "title": "Self-Measured Blood Pressure Telemonitoring Programs: A Pragmatic How-to Guide.",
+   "year": "2023",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37121447",
+   "title": "Economics of Team-Based Care for Blood Pressure Control: Updated Community Guide Systematic Review.",
+   "year": "2023",
+   "journal": "American journal of preventive medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "37067799",
+   "title": "Changes in Primary Care Quality Associated With Implementation of the Veterans Health Administration Preventive Health Inventory.",
+   "year": "2023",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "37065351",
+   "title": "A Medicaid Statewide Hypertension Quality Improvement Project: Initial Results.",
+   "year": "2023",
+   "journal": "Cureus",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37061162",
+   "title": "The design and rationale of a multicenter real-world trial: The Southeastern Collaboration to Improve Blood Pressure Control in the US Black Belt - Addressing the Triple Threat.",
+   "year": "2023",
+   "journal": "Contemporary clinical trials",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Clinical Trial Protocol"
+   ]
+  },
+  {
+   "pmid": "36876238",
+   "title": "Improvement in Hypertension Control Among Adults Seen in Federally Qualified Health Center Clinics in the Stroke Belt: Implementing a Program with a Dashboard and Process Metrics.",
+   "year": "2023",
+   "journal": "Health equity",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36695297",
+   "title": "Improvement in Blood Pressure Control in Safety Net Clinics Receiving 2 Versions of a Scalable Quality Improvement Intervention: BP MAP A Pragmatic Cluster Randomized Trial.",
+   "year": "2023",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Pragmatic Clinical Trial"
+   ]
+  },
+  {
+   "pmid": "36660886",
+   "title": "Fixed-dose combination therapy-based protocol compared with free pill combination protocol: Results of a cluster randomized trial.",
+   "year": "2023",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "36607636",
+   "title": "Blood Pressure Control Among Black and White Adults Following a Quality Improvement Program in a Large Integrated Health System.",
+   "year": "2023",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36504969",
+   "title": "Using implementation mapping for the adoption and implementation of Target:BP in community health centers.",
+   "year": "2022",
+   "journal": "Frontiers in public health",
+   "pubtypes": [
+    "Review",
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "36271130",
+   "title": "Financial implications of protocol-based hypertension treatment: an insight into medication costs in public and private health sectors in India.",
+   "year": "2023",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36224041",
+   "title": "Mobile Health Application and Hypertension Management in Rural, Middle-Aged Adults: A Quality Improvement Project.",
+   "year": "2023",
+   "journal": "Computers, informatics, nursing : CIN",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36168368",
+   "title": "Evaluating the Impact of the COVID-19 Pandemic on Monthly Trends in Primary Care.",
+   "year": "2022",
+   "journal": "Cureus",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36153383",
+   "title": "Delivering hypertension care in private-sector clinics of urban slum areas of India: the Mumbai Hypertension Project.",
+   "year": "2023",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36128474",
+   "title": "Developing population-based hypertension control programs.",
+   "year": "2022",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36071921",
+   "title": "HEARTS in the Americas appraisal checklist and clinical pathway for comprehensive hypertension management in primary care.",
+   "year": "2022",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36071919",
+   "title": "Improving cardiovascular health in primary care in Saint Lucia through the HEARTS Initiative.",
+   "year": "2022",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35945426",
+   "title": "The India Hypertension Control Initiative-early outcomes in 26 districts across five states of India, 2018-2020.",
+   "year": "2023",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35918703",
+   "title": "Hypertension Treatment in Nigeria (HTN) Program: rationale and design for a type 2 hybrid, effectiveness, and implementation interrupted time series trial.",
+   "year": "2022",
+   "journal": "Implementation science communications",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35787273",
+   "title": "The Perils of a \"My Work Here is Done\" perspective: a mixed methods evaluation of sustainment of an evidence-based intervention for transient ischemic attack.",
+   "year": "2022",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35711685",
+   "title": "Drivers and scorecards to improve hypertension control in primary care practice: Recommendations from the HEARTS in the Americas Innovation Group.",
+   "year": "2022",
+   "journal": "Lancet regional health. Americas",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35687380",
+   "title": "Patient and Health Professional Perceptions of Telemonitoring for Hypertension Management: Qualitative Study.",
+   "year": "2022",
+   "journal": "JMIR formative research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35610717",
+   "title": "Improved hypertension control at six months using an adapted WHO HEARTS-based implementation strategy at a large urban HIV clinic in Uganda.",
+   "year": "2022",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35580278",
+   "title": "Coaching quality improvement in primary care to improve hypertension control.",
+   "year": "2022",
+   "journal": "Journal of the American Association of Nurse Practitioners",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35573117",
+   "title": "[Drivers and scorecards to improve hypertension control in primary care practice: Recommendations from the HEARTS in the Americas Innovation GroupFatores impulsionadores e scorecards para melhorar o controle da hipertensão arterial na atenção primária: recomendações do Grupo de Inovação da Iniciativa HEARTS nas Américas].",
+   "year": "2022",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35573115",
+   "title": "[Drivers and scorecards to improve hypertension control in primary care practice: Recommendations from the HEARTS in the Americas Innovation GroupFactores impulsores y métodos de puntuación para mejorar el control de la hipertensión en la práctica clínica de la atención primaria: recomendaciones del grupo de innovación de HEARTS en las Américas].",
+   "year": "2022",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35480075",
+   "title": "Determining the frequency and level of task-sharing for hypertension management in LMICs: A systematic review and meta-analysis.",
+   "year": "2022",
+   "journal": "EClinicalMedicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35395471",
+   "title": "Quality of Care and Outcomes for Patients with Acute Ischemic Stroke and Transient Ischemic Attack During the COVID-19 Pandemic.",
+   "year": "2022",
+   "journal": "Journal of stroke and cerebrovascular diseases : the official journal of National Stroke Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35380749",
+   "title": "Relationship between Lifestyle Modification Counselling and Lifestyle Pattern in Hypertensive Patients attending the Family Medicine Clinic of a Tertiary Hospital in Nigeria.",
+   "year": "2022",
+   "journal": "West African journal of medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35259237",
+   "title": "Proceedings From a National Heart, Lung, and Blood Institute and the Centers for Disease Control and Prevention Workshop to Control Hypertension.",
+   "year": "2022",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "35137506",
+   "title": "Improving hypertension control and cardiovascular health: An urgent call to action for nursing.",
+   "year": "2022",
+   "journal": "Worldviews on evidence-based nursing",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35109952",
+   "title": "National electronic primary health care database in monitoring performance of primary care in Kyrgyzstan.",
+   "year": "2022",
+   "journal": "Primary health care research & development",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35067681",
+   "title": "Protocol to improve hypertension management in a VA outpatient clinic.",
+   "year": "2023",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "35023614",
+   "title": "Evaluating the efficacy of telephone-based outreach in addressing hypertension control among black men with severe hypertension: An observational study.",
+   "year": "2022",
+   "journal": "Worldviews on evidence-based nursing",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "34702957",
+   "title": "A simple six-step guide to National-Scale Hypertension Control Program implementation.",
+   "year": "2022",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "34661634",
+   "title": "Cost-Effectiveness of Recommendations From the Surgeon General's Call-to-Action to Control Hypertension.",
+   "year": "2022",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "34619718",
+   "title": "Postpartum Outcomes With Systematic Treatment and Management of Postpartum Hypertension.",
+   "year": "2021",
+   "journal": "Obstetrics and gynecology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34400071",
+   "title": "Practical implementation insights from 2 population health pharmacist project approaches to improve blood pressure control.",
+   "year": "2022",
+   "journal": "Journal of the American Pharmacists Association : JAPhA",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "34264812",
+   "title": "Efficacy of Hypertension Self-Management Classes Among Patients at a Federally Qualified Health Center.",
+   "year": "2021",
+   "journal": "Preventing chronic disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "34175098",
+   "title": "Evaluation of a collaborative VA network initiative to reduce racial disparities in blood pressure control among veterans with severe hypertension.",
+   "year": "2021",
+   "journal": "Healthcare (Amsterdam, Netherlands)",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "34144787",
+   "title": "[Impact of socioeconomic factors on blood pressure control: Observational study about 2887 hypertensive patients].",
+   "year": "2021",
+   "journal": "Annales de cardiologie et d'angeiologie",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "34010425",
+   "title": "Development, implementation, and use of an \"equity lens\" integrated into an institutional quality scorecard.",
+   "year": "2021",
+   "journal": "Journal of the American Medical Informatics Association : JAMIA",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34006266",
+   "title": "Evaluation and pilot implementation of essential interventions for the management of hypertension and prevention of cardiovascular diseases in primary health care in the Republic of Tajikistan.",
+   "year": "2021",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33884363",
+   "title": "Strategies to improve blood pressure control: A step forward to winning the battle.",
+   "year": "2021",
+   "journal": "International Journal of Cardiology. Hypertension",
+   "pubtypes": [
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "33821943",
+   "title": "Blood Pressure Control Among Older Adults With Hypertension: Narrative Review and Introduction of a Framework for Improving Care.",
+   "year": "2021",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "33738969",
+   "title": "Mapping stages, barriers and facilitators to the implementation of HEARTS in the Americas initiative in 12 countries: A qualitative study.",
+   "year": "2021",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33641362",
+   "title": "Impact of Therapeutic Inertia on Long-Term Blood Pressure Control: A Monte Carlo Simulation Study.",
+   "year": "2021",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33635782",
+   "title": "A Quality Improvement Initiative Targeting Chronic Kidney Disease Metrics Through Increased Urinary Albumin Testing.",
+   "year": "2020",
+   "journal": "The Permanente journal",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33501526",
+   "title": "Improving Regional Blood Pressure Control: a Positive Deviance Tiered Intensity Approach.",
+   "year": "2021",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "33492231",
+   "title": "Mobile Health Intervention to Close the Guidelines-To-Practice Gap in Hypertension Treatment: Protocol for the mGlide Randomized Controlled Trial.",
+   "year": "2021",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33447781",
+   "title": "Multifaceted strategies to improve blood pressure control in a primary care clinic: A quality improvement project.",
+   "year": "2020",
+   "journal": "International Journal of Cardiology. Hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33369074",
+   "title": "India Hypertension Control Initiative-Hypertension treatment and blood pressure control in a cohort in 24 sentinel site clinics.",
+   "year": "2021",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33310142",
+   "title": "WHO HEARTS: A Global Program to Reduce Cardiovascular Disease Burden: Experience Implementing in the Americas and Opportunities in Canada.",
+   "year": "2021",
+   "journal": "The Canadian journal of cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "33289944",
+   "title": "A perspective of private health care providers in the state of Madhya Pradesh on adopting key strategies of the India hypertension control initiative.",
+   "year": "2020",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "33045133",
+   "title": "Standardized treatment to improve hypertension control in primary health care: The HEARTS in the Americas Initiative.",
+   "year": "2020",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33008455",
+   "title": "Uptake of Task-Strengthening Strategy for Hypertension (TASSH) control within Community-Based Health Planning Services in Ghana: study protocol for a cluster randomized controlled trial.",
+   "year": "2020",
+   "journal": "Trials",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32949161",
+   "title": "Impact of pharmacist intervention for blood pressure control in patients with chronic kidney disease: A meta-analysis of randomized clinical trials.",
+   "year": "2021",
+   "journal": "Journal of clinical pharmacy and therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "32897372",
+   "title": "Assessment of the Protocol-Guided Rapid Evaluation of Veterans Experiencing New Transient Neurological Symptoms (PREVENT) Program for Improving Quality of Care for Transient Ischemic Attack: A Nonrandomized Cluster Trial.",
+   "year": "2020",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "32876180",
+   "title": "Blood Pressure Control and Associated Factors in a Real-World Team-Based Care Center.",
+   "year": "2020",
+   "journal": "Arquivos brasileiros de cardiologia",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32707794",
+   "title": "Expansion and Evaluation of Pharmacist Services in Primary Care.",
+   "year": "2020",
+   "journal": "Pharmacy (Basel, Switzerland)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35770206",
+   "title": "Preventive Care and Chronic Disease Management Comparison of Appalachian and Non-Appalachian Community Health Centers in the United States.",
+   "year": "2020",
+   "journal": "Journal of Appalachian health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32650725",
+   "title": "Blood pressure control in patients with a previous stroke/transient ischaemic attack in primary care in Ireland: a cross sectional study.",
+   "year": "2020",
+   "journal": "BMC family practice",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32532206",
+   "title": "Incorporating the patient-centered approach into clinical practice helps improve quality of care in cases of hypertension: a retrospective cohort study.",
+   "year": "2020",
+   "journal": "BMC family practice",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32142371",
+   "title": "The PCORnet Blood Pressure Control Laboratory: A Platform for Surveillance and Efficient Trials.",
+   "year": "2020",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31971896",
+   "title": "Evidence-Based Interventions for High Blood Pressure and Glycemic Control Among Illinois Health Systems.",
+   "year": "2020",
+   "journal": "Preventing chronic disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "31851988",
+   "title": "Using Bioimpedance Spectroscopy to Assess Volume Status in Dialysis Patients.",
+   "year": "2020",
+   "journal": "Blood purification",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "31704159",
+   "title": "Using Electronic Health Records to Measure Quality Improvement Efforts: Findings from a Large Practice Facilitation Initiative.",
+   "year": "2020",
+   "journal": "Joint Commission journal on quality and patient safety",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "31473665",
+   "title": "Impact of a system-wide quality improvement initiative on blood pressure control: a cohort analysis.",
+   "year": "2020",
+   "journal": "BMJ quality & safety",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "31441988",
+   "title": "A step in the global effort to control hypertension: Fixed dose combination antihypertensive drugs.",
+   "year": "2019",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "31441768",
+   "title": "Using Electronic Referrals to Address Health Disparities and Improve Blood Pressure Control.",
+   "year": "2019",
+   "journal": "Preventing chronic disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "31405873",
+   "title": "Practice Transformation Under the University of Colorado's Primary Care Redesign Model.",
+   "year": "2019",
+   "journal": "Annals of family medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31362591",
+   "title": "Disparities in Socioeconomic Context and Association With Blood Pressure Control and Cardiovascular Outcomes in ALLHAT.",
+   "year": "2019",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "31345167",
+   "title": "Assessing quality improvement capacity in primary care practices.",
+   "year": "2019",
+   "journal": "BMC family practice",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "31163981",
+   "title": "Clinic-Based Strategies to Reach United States Million Hearts 2022 Blood Pressure Control Goals.",
+   "year": "2019",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "31116155",
+   "title": "Comparison of routine and automated office blood pressure measurement.",
+   "year": "2019",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "31095056",
+   "title": "Feasibility and Outcomes of an Electronic Health Record Intervention to Improve Hypertension Management in Immigrant-serving Primary Care Practices.",
+   "year": "2019",
+   "journal": "Medical care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "30997412",
+   "title": "Using lean thinking to improve hypertension in a community health centre: a quality improvement report.",
+   "year": "2019",
+   "journal": "BMJ open quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30938688",
+   "title": "An Interactive Voice Response and Text Message Intervention to Improve Blood Pressure Control Among Individuals With Hypertension Receiving Care at an Urban Indian Health Organization: Protocol and Baseline Characteristics of a Pragmatic Randomized Controlled Trial.",
+   "year": "2019",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30753404",
+   "title": "Challenges and strategies for hypertension management: qualitative analysis of small primary care practices with varying blood pressure control.",
+   "year": "2019",
+   "journal": "Family practice",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30609230",
+   "title": "Barriers to blood pressure control initiatives: Regional diversity, inadequate measurement techniques, guideline inconsistencies, and health disparities.",
+   "year": "2019",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "30609182",
+   "title": "A community-wide quality improvement initiative to improve hypertension control and reduce disparities.",
+   "year": "2019",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30571231",
+   "title": "Improving Hypertension Control in Primary Care With the Measure Accurately, Act Rapidly, and Partner With Patients Protocol.",
+   "year": "2018",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "30450657",
+   "title": "Quality of hypertension care: An improvement initiative in two outpatient health care centers.",
+   "year": "2019",
+   "journal": "Journal of evaluation in clinical practice",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30413545",
+   "title": "Disparities in Hypertension Control Across and Within Three Health Systems Participating in a Data-Sharing Collaborative.",
+   "year": "2018",
+   "journal": "Journal of the American Board of Family Medicine : JABFM",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30346480",
+   "title": "Effectiveness of a Best Practice Alerts at Improving Hypertension Control.",
+   "year": "2019",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30320302",
+   "title": "Economic Evaluation of the Home Blood Pressure Telemonitoring and Pharmacist Case Management to Control Hypertension (Hyperlink) Trial.",
+   "year": "2018",
+   "journal": "Journal of the American College of Clinical Pharmacy : JACCP",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30231657",
+   "title": "Implementation of a standardized nurse initiated protocol to manage severe hypertension in pregnancy.",
+   "year": "2020",
+   "journal": "The journal of maternal-fetal & neonatal medicine : the official journal of the European Association of Perinatal Medicine, the Federation of Asia and Oceania Perinatal Societies, the International Society of Perinatal Obstetricians",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30166114",
+   "title": "Using mHealth strategies in a Diabetes Management Program to improve the quality of care in Argentina: Study design and baseline data.",
+   "year": "2018",
+   "journal": "Primary care diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30121609",
+   "title": "Process evaluation of a randomised controlled trial of a pharmacological strategy to improve hypertension control: protocol for a qualitative study.",
+   "year": "2018",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30009553",
+   "title": "Blood pressure control rates measured in specialty vs primary care practices within a large integrated health system.",
+   "year": "2018",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29948807",
+   "title": "Implementation of the Chronic Care Model to Reduce Disparities in Hypertension Control: Benefits Take Time.",
+   "year": "2018",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "29667200",
+   "title": "Treatment in a preventive cardiology clinic utilizing advanced practice providers effectively closes atherosclerotic cardiovascular disease risk-management gaps among a primary-prevention population compared with a propensity-matched primary-care cohort: A team-based care model and its impact on lipid and blood pressure management.",
+   "year": "2018",
+   "journal": "Clinical cardiology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29664482",
+   "title": "My Hypertension Education and Reaching Target (MyHEART): Development and Dissemination of a Patient-Centered Website for Young Adults with Hypertension.",
+   "year": "2017",
+   "journal": "JMIR cardio",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29632223",
+   "title": "Organizational Leadership and Adaptive Reserve in Blood Pressure Control: The Heart Health NOW Study.",
+   "year": "2018",
+   "journal": "Annals of family medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "29632222",
+   "title": "Quality of Cardiovascular Disease Care in Small Urban Practices.",
+   "year": "2018",
+   "journal": "Annals of family medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "29499808",
+   "title": "Improving Identification and Diagnosis of Hypertensive Patients Hiding in Plain Sight (HIPS) in Health Centers.",
+   "year": "2018",
+   "journal": "Joint Commission journal on quality and patient safety",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "29380142",
+   "title": "Therapeutic Inertia and Treatment Intensification.",
+   "year": "2018",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "29331037",
+   "title": "Pharmacist Intervention for Blood Pressure Control in Patients with Diabetes and/or Chronic Kidney Disease.",
+   "year": "2018",
+   "journal": "Pharmacotherapy",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "29316149",
+   "title": "Measure Accurately, Act Rapidly, and Partner With Patients (MAP) improves hypertension control in medically underserved patients: Care Coordination Institute and American Medical Association Hypertension Control Project Pilot Study results.",
+   "year": "2018",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "29284738",
+   "title": "Comparison of Risk Factor Control in the Year After Discharge for Ischemic Stroke Versus Acute Myocardial Infarction.",
+   "year": "2018",
+   "journal": "Stroke",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "29277852",
+   "title": "Comparative Effectiveness of Implementation Strategies for Blood Pressure Control in Hypertensive Patients: A Systematic Review and Meta-analysis.",
+   "year": "2018",
+   "journal": "Annals of internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "29265725",
+   "title": "Rationale and design for the Asia BP@Home study on home blood pressure control status in 12 Asian countries and regions.",
+   "year": "2018",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29207983",
+   "title": "Protocol for project IMPACT (improving millions hearts for provider and community transformation): a quasi-experimental evaluation of an integrated electronic health record and community health worker intervention study to improve hypertension management among South Asian patients.",
+   "year": "2017",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29205049",
+   "title": "Extracorporeal Shockwave Lithotripsy Could Lead to a Prolonged Increase in the Renal Fibrotic Process of Up to 2 Years.",
+   "year": "2018",
+   "journal": "Journal of endourology",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29202145",
+   "title": "The benefits of physician-pharmacist collaboration.",
+   "year": "2017",
+   "journal": "The Journal of family practice",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "29152588",
+   "title": "The Delivery Science Rapid Analysis Program: A Research and Operational Partnership at Kaiser Permanente Northern California.",
+   "year": "2017",
+   "journal": "Learning health systems",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29016396",
+   "title": "State Variation in Quality Outcomes and Disparities in Outcomes in Community Health Centers.",
+   "year": "2017",
+   "journal": "Medical care",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28910594",
+   "title": "Concordance Between Common Hypertension Control Algorithms in Electronic Medical Record Data.",
+   "year": "2017",
+   "journal": "Preventing chronic disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "28882886",
+   "title": "Potential Cardiovascular and Total Mortality Benefits of Air Pollution Control in Urban China.",
+   "year": "2017",
+   "journal": "Circulation",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "28862933",
+   "title": "Quality of Care of the Initial Patient Cohort of the Diabetes Collaborative Registry(®).",
+   "year": "2017",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "28761219",
+   "title": "Hypertension Control in the University of Chicago Primary Care Group.",
+   "year": "2017",
+   "journal": "Clinical diabetes : a publication of the American Diabetes Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28749775",
+   "title": "Implementing a Quality Improvement Collaborative to Improve Hypertension Control and Advance Million Hearts Among Low-Income Californians, 2014-2015.",
+   "year": "2017",
+   "journal": "Preventing chronic disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "31758763",
+   "title": "Assessing the Utility of a Novel SMS- and Phone-Based System for Blood Pressure Control in Hypertensive Patients: Feasibility Study.",
+   "year": "2017",
+   "journal": "JMIR cardio",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28684676",
+   "title": "Integrated Assessment of Pharmacological and Nutritional Cardiovascular Risk Management: Blood Pressure Control in the DIAbetes and LifEstyle Cohort Twente (DIALECT).",
+   "year": "2017",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28628583",
+   "title": "Improving Hypertension Control Population-wide in Minnesota.",
+   "year": "2018",
+   "journal": "Journal of public health management and practice : JPHMP",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28614461",
+   "title": "[Improved Blood Pressure Control to Reduce Cardiovascular Disease Morbidity and Mortality: The Standardized Hypertension Treatment and Prevention Project].",
+   "year": "2017",
+   "journal": "Revista panamericana de salud publica = Pan American journal of public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28525558",
+   "title": "Electronic clinical quality measure reporting challenges: findings from the Medicare EHR Incentive Program's Controlling High Blood Pressure Measure.",
+   "year": "2018",
+   "journal": "Journal of the American Medical Informatics Association : JAMIA",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28431590",
+   "title": "Delays in door-to-needle time for acute ischemic stroke in the emergency department: A comprehensive stroke center experience.",
+   "year": "2017",
+   "journal": "Journal of the neurological sciences",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28332303",
+   "title": "Measure accurately, Act rapidly, and Partner with patients: An intuitive and practical three-part framework to guide efforts to improve hypertension control.",
+   "year": "2017",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28282337",
+   "title": "Practice Level Costs of Office-Based Hypertension Performance Improvement: The Heart Healthy Lenoir Study.",
+   "year": "2017",
+   "journal": "Journal of healthcare management / American College of Healthcare Executives",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28174659",
+   "title": "Making an IMPAKT; Improving care of Chronic Kidney Disease patients in the community through collaborative working and utilizing Information Technology.",
+   "year": "2017",
+   "journal": "BMJ quality improvement reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28069845",
+   "title": "At Federally Funded Health Centers, Medicaid Expansion Was Associated With Improved Quality Of Care.",
+   "year": "2017",
+   "journal": "Health affairs (Project Hope)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "31363347",
+   "title": "Sustained Improvement in Blood Pressure Control for a Multiracial Cohort: Results of a Patient-centered Medical Home Quality Improvement Initiative.",
+   "year": "2017",
+   "journal": "Quality in primary care",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30085459",
+   "title": "Community Team-Based Care for Hypertension Management: A Public-Private Partnership in Rural Arkansas.",
+   "year": "2017",
+   "journal": "The Journal of the Arkansas Medical Society",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27988356",
+   "title": "Race-ethnicity on blood pressure control after ischemic stroke: a prospective cohort study.",
+   "year": "2017",
+   "journal": "Journal of the American Society of Hypertension : JASH",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "27886435",
+   "title": "A multicomponent quality improvement intervention to improve blood pressure and reduce racial disparities in rural primary care practices.",
+   "year": "2017",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27668560",
+   "title": "The Central Role of Physician Leadership for Driving Change in Value-Based Care Environments.",
+   "year": "2016",
+   "journal": "Journal of managed care & specialty pharmacy",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27567000",
+   "title": "Changes in the quality of care during progress from stage 1 to stage 2 of Meaningful Use.",
+   "year": "2017",
+   "journal": "Journal of the American Medical Informatics Association : JAMIA",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27558107",
+   "title": "The COMPASS initiative: description of a nationwide collaborative approach to the care of patients with depression and diabetes and/or cardiovascular disease.",
+   "year": "2017",
+   "journal": "General hospital psychiatry",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "27378199",
+   "title": "Improved Blood Pressure Control to Reduce Cardiovascular Disease Morbidity and Mortality: The Standardized Hypertension Treatment and Prevention Project.",
+   "year": "2016",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27372529",
+   "title": "Expanding the Role of Nurses to Improve Hypertension Care and Control Globally.",
+   "year": "2016",
+   "journal": "Annals of global health",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "27299563",
+   "title": "Quality Improvement for Cardiovascular Disease Care in Low- and Middle-Income Countries: A Systematic Review.",
+   "year": "2016",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "27106631",
+   "title": "Team-Based Hypertension Management to Improve Blood Pressure Control.",
+   "year": "2016",
+   "journal": "Journal of primary care & community health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27070001",
+   "title": "GIVING PHARMACISTS ABILITY TO PRESCRIBE ANTIHYPERTENSION MEDICATIONS CAN IMPROVE BLOOD PRESSURE CONTROL RATES.",
+   "year": "2015",
+   "journal": "Journal of the American Society of Hypertension : JASH",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27044960",
+   "title": "Reinventing The Wheel Of Medical Evidence: How The Boot Camp Translation Process Is Making Gains.",
+   "year": "2016",
+   "journal": "Health affairs (Project Hope)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "27001099",
+   "title": "Team-based care to improve control of hypertension in an inner city practice.",
+   "year": "2016",
+   "journal": "Healthcare (Amsterdam, Netherlands)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26931738",
+   "title": "Primary Care Physician-Pharmacist Collaborative Care Model: Strategies for Implementation.",
+   "year": "2016",
+   "journal": "Pharmacotherapy",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "26916899",
+   "title": "Stakeholder Perspectives on Changes in Hypertension Care Under the Patient-Centered Medical Home.",
+   "year": "2016",
+   "journal": "Preventing chronic disease",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "26893135",
+   "title": "Evaluation of Pharmacists' Work in a Physician-Pharmacist Collaborative Model for the Management of Hypertension.",
+   "year": "2016",
+   "journal": "Pharmacotherapy",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "26852290",
+   "title": "Physician-pharmacist collaboration versus usual care for treatment-resistant hypertension.",
+   "year": "2016",
+   "journal": "Journal of the American Society of Hypertension : JASH",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "28462273",
+   "title": "Impact of Work Conditions and Minority Patient Populations on Quality and Errors.",
+   "year": "2016",
+   "journal": "Health services research and managerial epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26776538",
+   "title": "Comparison of Prescribed and Measured Dialysate Sodium: A Quality Improvement Project.",
+   "year": "2016",
+   "journal": "American journal of kidney diseases : the official journal of the National Kidney Foundation",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32750997",
+   "title": "The Effect of a Comprehensive Provider and Patient Intervention to Improve Blood Pressure Control.",
+   "year": "2016",
+   "journal": "Journal of doctoral nursing practice",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26718095",
+   "title": "Improving management of resistant hypertension: Rationale and protocol for a cluster randomized trial addressing physician managers in primary care.",
+   "year": "2016",
+   "journal": "Contemporary clinical trials",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "26477804",
+   "title": "Economics of Team-based Care in Controlling Blood Pressure: A Community Guide Systematic Review.",
+   "year": "2015",
+   "journal": "American journal of preventive medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "26463572",
+   "title": "Mobile health medication adherence and blood pressure control in recent stroke patients.",
+   "year": "2015",
+   "journal": "Journal of the neurological sciences",
+   "pubtypes": [
+    "Letter",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "26362420",
+   "title": "A community-driven hypertension treatment group in rural Honduras.",
+   "year": "2015",
+   "journal": "Global health action",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "26355126",
+   "title": "Success in the Achieving CARdiovascular Excellence in Colorado (A CARE) Home Blood Pressure Monitoring Program: A Report from the Shared Networks of Colorado Ambulatory Practices and Partners (SNOCAP).",
+   "year": "2015",
+   "journal": "Journal of the American Board of Family Medicine : JABFM",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26232898",
+   "title": "Team-Based Care: A Step in the Right Direction for Hypertension Control.",
+   "year": "2015",
+   "journal": "American journal of preventive medicine",
+   "pubtypes": [
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "26077795",
+   "title": "Pharmacist intervention for blood pressure control: medication intensification and adherence.",
+   "year": "2015",
+   "journal": "Journal of the American Society of Hypertension : JASH",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "25928469",
+   "title": "Using electronic clinical quality measure reporting for public health surveillance.",
+   "year": "2015",
+   "journal": "MMWR. Morbidity and mortality weekly report",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "25805647",
+   "title": "Cluster-randomized trial of a physician/pharmacist collaborative model to improve blood pressure control.",
+   "year": "2015",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "25793267",
+   "title": "Patient-centered Medical Home capability and clinical performance in HRSA-supported health centers.",
+   "year": "2015",
+   "journal": "Medical care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "25785642",
+   "title": "Maintenance of Certification Part IV Quality-Improvement Project for Hypertension Control: A Preliminary Retrospective Analysis.",
+   "year": "2015",
+   "journal": "The Permanente journal",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "25771895",
+   "title": "Hypovitaminosis D and organ damage in patients with arterial hypertension: a multicenter double blind randomised controlled trial of cholecalciferol supplementation (HYPODD) : study design, clinical procedures and treatment protocol.",
+   "year": "2015",
+   "journal": "High blood pressure & cardiovascular prevention : the official journal of the Italian Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "25414982",
+   "title": "Using electronic health record clinical decision support is associated with improved quality of care.",
+   "year": "2014",
+   "journal": "The American journal of managed care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "25357259",
+   "title": "Improving blood pressure control in a large multiethnic California population through changes in health care delivery, 2004-2012.",
+   "year": "2014",
+   "journal": "Preventing chronic disease",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "25351480",
+   "title": "Check it, change it: a community-based, multifaceted intervention to improve blood pressure control.",
+   "year": "2014",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "25173553",
+   "title": "Current quality of cardiovascular prevention for Million Hearts: an analysis of 147,038 outpatients from The Guideline Advantage.",
+   "year": "2014",
+   "journal": "American heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25103629",
+   "title": "Family Physicians' Quality Interventions and Performance Improvement for Hypertension through Maintenance of Certification.",
+   "year": "2016",
+   "journal": "Journal for healthcare quality : official publication of the National Association for Healthcare Quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24933494",
+   "title": "Team-based care and improved blood pressure control: a community guide systematic review.",
+   "year": "2014",
+   "journal": "American journal of preventive medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "24933493",
+   "title": "Team-based care to improve blood pressure control: recommendation of the Community Preventive Services Task Force.",
+   "year": "2014",
+   "journal": "American journal of preventive medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24865784",
+   "title": "Factors that determine the length of stay after carotid endarterectomy represent opportunities to avoid financial losses.",
+   "year": "2014",
+   "journal": "Journal of vascular surgery",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "24847084",
+   "title": "An online spaced-education game among clinicians improves their patients' time to blood pressure control: a randomized controlled trial.",
+   "year": "2014",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "24721801",
+   "title": "Improving blood pressure control through pharmacist interventions: a meta-analysis of randomized controlled trials.",
+   "year": "2014",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "24683708",
+   "title": "Maryland physicians lead new quality improvement initiative: innovative pilot program tackles hypertension control in the ambulatory setting.",
+   "year": "2014",
+   "journal": "Maryland medicine : MM : a publication of MEDCHI, the Maryland State Medical Society",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "24648361",
+   "title": "Impact of performance improvement continuing medical education on cardiometabolic risk factor control: the COSEHC initiative.",
+   "year": "2014",
+   "journal": "The Journal of continuing education in the health professions",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26245397",
+   "title": "Improving the quality of care for patients with hypertension in Moshupa District, Botswana: quality improvement cycle.",
+   "year": "2014",
+   "journal": "African journal of primary health care & family medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24356533",
+   "title": "Implementing panel management for hypertension in a low-income, urban, primary care setting.",
+   "year": "2014",
+   "journal": "Journal of primary care & community health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24330411",
+   "title": "How many hypertensive patients can be controlled in \"real life\": an improvement strategy in primary care.",
+   "year": "2013",
+   "journal": "BMC family practice",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24304254",
+   "title": "Improving BP control through electronic communications: an economic evaluation.",
+   "year": "2013",
+   "journal": "The American journal of managed care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "24221840",
+   "title": "Check it, change it: a community-based intervention to improve blood pressure control.",
+   "year": "2013",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "24071661",
+   "title": "A European Renal Best Practice (ERBP) position statement on the Kidney Disease: Improving Global Outcomes (KDIGO) clinical practice guideline for the management of blood pressure in non-dialysis-dependent chronic kidney disease: an endorsement with some caveats for real-life application.",
+   "year": "2014",
+   "journal": "Nephrology, dialysis, transplantation : official publication of the European Dialysis and Transplant Association - European Renal Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24034658",
+   "title": "A randomized controlled trial of an automated telephone intervention to improve blood pressure control.",
+   "year": "2013",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "24026600",
+   "title": "Effect of pay-for-performance incentives on quality of care in small practices with electronic health records: a randomized trial.",
+   "year": "2013",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "23989806",
+   "title": "Health system-wide quality programs to improve blood pressure control.",
+   "year": "2013",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Editorial",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "23989679",
+   "title": "Improved blood pressure control associated with a large-scale hypertension program.",
+   "year": "2013",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "23918752",
+   "title": "Prevalence of optimal treatment regimens in patients with apparent treatment-resistant hypertension based on office blood pressure in a community-based practice network.",
+   "year": "2013",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "23901282",
+   "title": "The COSEHC™ Global Vascular Risk Management quality improvement program: first follow-up report.",
+   "year": "2013",
+   "journal": "Vascular health and risk management",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23750574",
+   "title": "Assessment of cardiovascular risk and target organ damage among adult patients with primary hypertension in Thika Level 5 Hospital, Kenya: a criteria-based clinical audit.",
+   "year": "2013",
+   "journal": "International journal of evidence-based healthcare",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23734703",
+   "title": "A multi-level system quality improvement intervention to reduce racial disparities in hypertension care and control: study protocol.",
+   "year": "2013",
+   "journal": "Implementation science : IS",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Pragmatic Clinical Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23657693",
+   "title": "Boot camp translation: a method for building a community of solution.",
+   "year": "2013",
+   "journal": "Journal of the American Board of Family Medicine : JABFM",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "23504809",
+   "title": "Clinical audit improves hypertension control in hemodialysis patients.",
+   "year": "2013",
+   "journal": "The International journal of artificial organs",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "23345408",
+   "title": "Meaningful measurement: developing a measurement system to improve blood pressure control in patients with chronic kidney disease.",
+   "year": "2013",
+   "journal": "Journal of the American Medical Informatics Association : JAMIA",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "23314577",
+   "title": "Improving hypertension control in diabetes: a multisite quality improvement project that applies a 3-step care bundle to a chronic disease care model for diabetes with hypertension.",
+   "year": "2013",
+   "journal": "American journal of medical quality : the official journal of the American College of Medical Quality",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "23222010",
+   "title": "Racial/ethnic differences in clinical quality performance among health centers.",
+   "year": "2013",
+   "journal": "The Journal of ambulatory care management",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "23029981",
+   "title": "[Team-based care involving pharmacists and nurses to improve the management of hypertension].",
+   "year": "2012",
+   "journal": "Revue medicale suisse",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "22970534",
+   "title": "Office-based nursing staff management of hypertension in primary care.",
+   "year": "2012",
+   "journal": "WMJ : official publication of the State Medical Society of Wisconsin",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22936716",
+   "title": "Is organizational justice associated with clinical performance in the care for patients with diabetes in primary care? Evidence from the improving Quality of care in Diabetes study.",
+   "year": "2013",
+   "journal": "Family practice",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22683130",
+   "title": "Effectiveness of quality improvement strategies on the management of diabetes: a systematic review and meta-analysis.",
+   "year": "2012",
+   "journal": "Lancet (London, England)",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "22576846",
+   "title": "A comparison between antihypertensive medication adherence and treatment intensification as potential clinical performance measures.",
+   "year": "2012",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "22565110",
+   "title": "Is a targeted intensive intervention effective for improvements in hypertension control? A randomized controlled trial.",
+   "year": "2012",
+   "journal": "Family practice",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22550131",
+   "title": "Hypertension control among patients followed by cardiologists.",
+   "year": "2012",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "22514242",
+   "title": "Intervention for control of hypertension in Catalonia, Spain (INCOTECA Project): results of a multicentric, non-randomised, quasi-experimental controlled intervention study.",
+   "year": "2012",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22429010",
+   "title": "Telmisartan in the management of diabetic nephropathy: a contemporary view.",
+   "year": "2012",
+   "journal": "Current diabetes reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "22439161",
+   "title": "",
+   "year": "2012",
+   "journal": "",
+   "pubtypes": [
+    "Review"
+   ]
+  },
+  {
+   "pmid": "22312749",
+   "title": "Intensive blood pressure control in diabetes.",
+   "year": "2011",
+   "journal": "South Dakota medicine : the journal of the South Dakota State Medical Association",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22235824",
+   "title": "The hypertension team: the role of the pharmacist, nurse, and teamwork in hypertension therapy.",
+   "year": "2012",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S.",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "22192273",
+   "title": "A practice-based trial of blood pressure control in African Americans (TLC-Clinic): study protocol for a randomized controlled trial.",
+   "year": "2011",
+   "journal": "Trials",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "22161903",
+   "title": "Quality measurement as a prerequisite for improving hypertension control in an academic medical center.",
+   "year": "2012",
+   "journal": "Clinical cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22099237",
+   "title": "Health information systems in small practices. Improving the delivery of clinical preventive services.",
+   "year": "2011",
+   "journal": "American journal of preventive medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "22098658",
+   "title": "Improving blood pressure control among adults with CKD and diabetes: provider-focused quality improvement using electronic health records.",
+   "year": "2011",
+   "journal": "Advances in chronic kidney disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "21835296",
+   "title": "Combination therapy as initial treatment for newly diagnosed hypertension.",
+   "year": "2011",
+   "journal": "American heart journal",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "21732195",
+   "title": "A randomized trial to improve patient-centered care and hypertension control in underserved primary care patients.",
+   "year": "2011",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21649843",
+   "title": "Sustained blood pressure control following discontinuation of a pharmacist intervention.",
+   "year": "2011",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "21500753",
+   "title": "Improving blood pressure control in individuals with diabetes: a quality improvement collaborative.",
+   "year": "2011",
+   "journal": "Joint Commission journal on quality and patient safety",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21472663",
+   "title": "Better HbA1c and blood pressure control in patients with diabetes mellitus treated at a primary health care level 10 years after initiation of a diabetes quality improvement program.",
+   "year": "2011",
+   "journal": "Experimental and clinical endocrinology & diabetes : official journal, German Society of Endocrinology [and] German Diabetes Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21287904",
+   "title": "A novel approach to quality improvement in a safety-net practice: concurrent peer review visits.",
+   "year": "2010",
+   "journal": "Journal of the National Medical Association",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20841550",
+   "title": "Quality improvement initiative for rapid induction of hypertension control in primary care.",
+   "year": "2010",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "20436147",
+   "title": "Team-based care interventions involving nurses and primary care or community pharmacists improve hypertension control.",
+   "year": "2010",
+   "journal": "Evidence-based nursing",
+   "pubtypes": [
+    "Comment",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "20367560",
+   "title": "The choice of home blood pressure result reporting method is essential: Results mailed to physicians did not improve hypertension control compared with ordinary office-based blood pressure treatment.",
+   "year": "2010",
+   "journal": "Blood pressure",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21949619",
+   "title": "Evidence-based approach for managing hypertension in type 2 diabetes.",
+   "year": "2010",
+   "journal": "Integrated blood pressure control",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "21931496",
+   "title": "COSEHC global vascular risk management quality improvement program: rationale and design.",
+   "year": "2010",
+   "journal": "Vascular health and risk management",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20031865",
+   "title": "Comparing methods of measuring treatment intensification in hypertension care.",
+   "year": "2009",
+   "journal": "Circulation. Cardiovascular quality and outcomes",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "19920081",
+   "title": "Hypertension improvement project: randomized trial of quality improvement for physicians and lifestyle modification for patients.",
+   "year": "2009",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "19449756",
+   "title": "[Improving blood pressure control with physician/pharmacist collaboration].",
+   "year": "2009",
+   "journal": "Vnitrni lekarstvi",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "19321009",
+   "title": "A quality improvement plan for hypertension control: the INCOTECA Project (INterventions for COntrol of hyperTEnsion in CAtalonia).",
+   "year": "2009",
+   "journal": "BMC public health",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "19256180",
+   "title": "Control of blood pressure in North Carolina primary care: baseline data from the GLAD Heart Trial.",
+   "year": "2008",
+   "journal": "North Carolina medical journal",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "19245692",
+   "title": "Hypertension Improvement Project (HIP): study protocol and implementation challenges.",
+   "year": "2009",
+   "journal": "Trials",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "19001300",
+   "title": "Ethnic disparities in blood pressure management in patients with hypertension after the introduction of pay for performance.",
+   "year": "2008",
+   "journal": "Annals of family medicine",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "18815843",
+   "title": "A randomized controlled trial of team-based care: impact of physician-pharmacist collaboration on uncontrolled hypertension.",
+   "year": "2008",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "18765090",
+   "title": "Using health information technology to improve hypertension management.",
+   "year": "2008",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "18554076",
+   "title": "Quality monitoring and management in commercial health plans.",
+   "year": "2008",
+   "journal": "The American journal of managed care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "18544250",
+   "title": "Survey of blood pressure control status in patients with ischemic stroke or transient ischemic attack in China.",
+   "year": "2008",
+   "journal": "Neurological research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "18401229",
+   "title": "Implementing effective hypertension quality improvement strategies: barriers and potential solutions.",
+   "year": "2008",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "18398551",
+   "title": "[Cycles of improvement of the hypertensive patient's care: risk-cycle study].",
+   "year": "2008",
+   "journal": "Revista espanola de salud publica",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "19412346",
+   "title": "Hypertension and hyperlipidemia management in patients treated at community health centers.",
+   "year": "2008",
+   "journal": "Journal of clinical outcomes management : JCOM",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "17984484",
+   "title": "Systematic review: comparative effectiveness of angiotensin-converting enzyme inhibitors and angiotensin II receptor blockers for treating essential hypertension.",
+   "year": "2008",
+   "journal": "Annals of internal medicine",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, U.S. Gov't, P.H.S.",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "17541326",
+   "title": "Patient and provider perceptions of hypertension treatment: do they agree?",
+   "year": "2007",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "17087861",
+   "title": "Role of community programs in controlling blood pressure.",
+   "year": "2006",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "17042984",
+   "title": "[Effectiveness of a quality improvement intervention in blood pressure control in Primary Care].",
+   "year": "2006",
+   "journal": "Revista clinica espanola",
+   "pubtypes": [
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "16799359",
+   "title": "Quality improvement strategies for hypertension management: a systematic review.",
+   "year": "2006",
+   "journal": "Medical care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S.",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "16599361",
+   "title": "Quality improvement for prevention of cardiovascular disease and stroke in an academic family medicine center: do racial differences in outcome exist?",
+   "year": "2006",
+   "journal": "Ethnicity & disease",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "16315390",
+   "title": "Morehouse Community Physicians Network (CPN) hypertension registry: patterns of care and opportunities for targeted medical education.",
+   "year": "2005",
+   "journal": "Ethnicity & disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20734527",
+   "title": "",
+   "year": "2005",
+   "journal": "",
+   "pubtypes": [
+    "Review"
+   ]
+  },
+  {
+   "pmid": "15466769",
+   "title": "A multimethod quality improvement intervention to improve preventive cardiovascular care: a cluster randomized trial.",
+   "year": "2004",
+   "journal": "Annals of internal medicine",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "15212315",
+   "title": "A collaborative initiative to improve the care of elderly Medicare patients with hypertension.",
+   "year": "2004",
+   "journal": "American journal of medical quality : the official journal of the American College of Medical Quality",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "15113780",
+   "title": "Cardiovascular risk factor control among veterans with diabetes: the ambulatory care quality improvement project.",
+   "year": "2004",
+   "journal": "Diabetes care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "15011794",
+   "title": "Office-based management of diabetes: two-year trial of primary care quality improvement.",
+   "year": "2004",
+   "journal": "The Journal of the Arkansas Medical Society",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "12860503",
+   "title": "Results of a pilot pharmacotherapy quality improvement program using fixed-dose, combination amlodipine/benazepril antihypertensive therapy in a long-term care setting.",
+   "year": "2003",
+   "journal": "Clinical therapeutics",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "12826768",
+   "title": "The hypertension management program: identifying opportunities for improvement.",
+   "year": "2003",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "12477156",
+   "title": "Determinants of uncontrolled hypertension in an African-American population.",
+   "year": "2002",
+   "journal": "Ethnicity & disease",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "11571815",
+   "title": "Opportunities for improving the quality of hypertension care in a managed care setting.",
+   "year": "2001",
+   "journal": "American journal of health-system pharmacy : AJHP : official journal of the American Society of Health-System Pharmacists",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "10763221",
+   "title": "Use of continuous quality improvement to identify barriers in the management of hypertension.",
+   "year": "2000",
+   "journal": "American journal of medical quality : the official journal of the American College of Medical Quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "9568553",
+   "title": "A randomized controlled trial of CQI teams and academic detailing: can they alter compliance with guidelines?",
+   "year": "1998",
+   "journal": "The Joint Commission journal on quality improvement",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "9257175",
+   "title": "The computer-based patient record as a CQI tool in a family medicine center.",
+   "year": "1997",
+   "journal": "The Joint Commission journal on quality improvement",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "7493256",
+   "title": "Hypertension: diagnosis, acute antihypertension therapy, and long-term management.",
+   "year": "1995",
+   "journal": "AACN clinical issues",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  }
+ ]
+}
