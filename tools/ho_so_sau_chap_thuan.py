@@ -9,12 +9,20 @@ Mẫu và căn cứ (đã tra 22/11/2026)
   cương, báo cáo tiến độ hay báo cáo kết quả (Điều 17: Hội đồng tự ban hành hướng dẫn và quy cách biểu mẫu).
 - Bộ mẫu Hội đồng Đạo đức BVQY175 (thư mục «Mau HDDD BV175») chỉ gồm hồ sơ ĐĂNG KÝ (tệp 1–8), không có mẫu sau chấp
   thuận.
-- Vì vậy ba văn bản ở đây dựng theo NỘI DUNG Thông tư 43 yêu cầu: Điều 6 khoản 1 điểm a (hồ sơ đề nghị thay đổi đề
-  cương; báo cáo kết quả nghiên cứu); Điều 18 khoản 2 điểm a–đ (nội dung thẩm định nghiên cứu đang triển khai: tuân thủ
-  đề cương; bảo vệ quyền, sức khỏe, an toàn người tham gia; biến cố bất lợi; vi phạm đề cương và khắc phục; sửa đổi đề
-  cương); Điều 18 khoản 3 điểm a–c (báo cáo kết quả: tuân thủ đề cương; toàn vẹn, chính xác, tin cậy của dữ liệu; tính
-  khoa học của báo cáo); Phụ lục I mục 6 khoản 3–6 (trình thay đổi trước khi áp dụng trừ khi để loại trừ nguy cơ trực
-  tiếp; báo cáo tiến độ hằng năm; báo cáo đột xuất; thông báo ngừng/kết thúc trước hạn kèm lý do).
+- Vì vậy ba văn bản ở đây dựng theo NỘI DUNG Thông tư 43 yêu cầu (đối chiếu lại văn bản gốc trên vbpl.vn 04/12/2026).
+  Căn cứ CHUNG cho mọi đề tài: Điều 7 khoản 1 điểm a (Hội đồng chấp thuận hoặc không chấp thuận bản sửa đổi, bổ sung đề
+  cương và báo cáo kết quả); Điều 18 khoản 2 điểm a–đ (nội dung thẩm định nghiên cứu đang triển khai: tuân thủ đề cương;
+  bảo vệ quyền, sức khỏe, an toàn người tham gia; biến cố bất lợi; vi phạm đề cương và khắc phục; sửa đổi đề cương);
+  Điều 18 khoản 3 điểm a–c (báo cáo kết quả: tuân thủ đề cương; toàn vẹn, chính xác, tin cậy của dữ liệu; tính khoa học
+  của báo cáo); Điều 19 khoản 2–3 (thông báo chấp thuận sửa đổi theo Phụ lục II, báo cáo kết quả theo Phụ lục III);
+  Điều 20 khoản 1 (Hội đồng giám sát qua báo cáo tiến độ, kết quả); Điều 6 khoản 1 điểm c (Hội đồng cấp cơ sở theo dõi,
+  giám sát tuân thủ đề cương, biến cố bất lợi); Phụ lục I mục 6 khoản 3–6 (trình thay đổi trước khi áp dụng trừ khi để
+  loại trừ nguy cơ trực tiếp; báo cáo tiến độ hằng năm; báo cáo đột xuất; thông báo ngừng/kết thúc trước hạn kèm lý do).
+- Điều 6 khoản 1 điểm a CHỈ áp cho thử nghiệm lâm sàng thuốc, thiết bị y tế, kỹ thuật mới/phương pháp mới (Hội đồng cấp
+  cơ sở thẩm định trước khi gửi Hội đồng cấp quốc gia), kèm Điều 8 khoản 2 (thẩm định định kỳ tối thiểu mỗi năm một lần
+  với thử nghiệm lâm sàng). Trước 04/12/2026 công cụ trích Điều 6 khoản 1 điểm a cho MỌI đề tài, kể cả nghiên cứu quan
+  sát — sai phạm vi. Nay `pham_vi_thu_nghiem()` quyết theo câu trả lời chủ nhiệm đã khai ở Phụ lục 11/Phụ lục 10; chưa
+  khai mà thiết kế không loại trừ được thử nghiệm ⇒ dữ kiện cần nhập, KHÔNG đoán.
 
 Ô chưa điền dùng cùng ba loại của `ho_so_nguon_chung.py`: dữ kiện chỉ có khi triển khai (số quyết định chấp thuận, số
 người đã tuyển, biến cố trong kỳ, kết quả…) là «dữ kiện cần nhập» có cấu trúc; chữ ký/ngày ký thuộc gói ký. Khi đề tài
@@ -36,11 +44,35 @@ LOAI = {
     "tien_do": ("BÁO CÁO TIẾN ĐỘ NGHIÊN CỨU", "HDD_BAO_CAO_TIEN_DO"),
     "ket_qua": ("BÁO CÁO KẾT QUẢ NGHIÊN CỨU", "HDD_BAO_CAO_KET_QUA"),
 }
+#: Căn cứ CHUNG — đúng cho mọi đề tài (quan sát, can thiệp, thử nghiệm lâm sàng).
 CAN_CU = {
-    "sua_doi": "Thông tư 43/2024/TT-BYT, Điều 6 khoản 1 điểm a; Điều 18 khoản 2 điểm đ; Phụ lục I mục 6 khoản 3.",
-    "tien_do": "Thông tư 43/2024/TT-BYT, Điều 18 khoản 2 điểm a–đ; Phụ lục I mục 6 khoản 4 và 5.",
-    "ket_qua": "Thông tư 43/2024/TT-BYT, Điều 6 khoản 1 điểm a; Điều 18 khoản 3 điểm a–c; Phụ lục I mục 6 khoản 6.",
+    "sua_doi": ("Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm a; Điều 18 khoản 2 điểm đ; Điều 19 khoản 2;"
+                " Phụ lục I mục 6 khoản 3."),
+    "tien_do": ("Thông tư 43/2024/TT-BYT, Điều 18 khoản 2 điểm a–đ; Điều 20 khoản 1; Điều 6 khoản 1 điểm c;"
+                " Phụ lục I mục 6 khoản 4 và 5."),
+    "ket_qua": ("Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm a; Điều 18 khoản 3 điểm a–c; Điều 19 khoản 3;"
+                " Phụ lục I mục 6 khoản 6."),
 }
+#: Thử nghiệm lâm sàng thuốc, thiết bị y tế, kỹ thuật mới/phương pháp mới: căn cứ chung + Điều 6 khoản 1 điểm a
+#: (+ Điều 8 khoản 2 cho báo cáo tiến độ — thẩm định định kỳ tối thiểu mỗi năm một lần).
+CAN_CU_THU_NGHIEM = {
+    "sua_doi": ("Thông tư 43/2024/TT-BYT, Điều 6 khoản 1 điểm a; Điều 7 khoản 1 điểm a; Điều 18 khoản 2 điểm đ;"
+                " Điều 19 khoản 2; Phụ lục I mục 6 khoản 3."),
+    "tien_do": ("Thông tư 43/2024/TT-BYT, Điều 6 khoản 1 điểm a; Điều 8 khoản 2; Điều 18 khoản 2 điểm a–đ;"
+                " Điều 20 khoản 1; Điều 6 khoản 1 điểm c; Phụ lục I mục 6 khoản 4 và 5."),
+    "ket_qua": ("Thông tư 43/2024/TT-BYT, Điều 6 khoản 1 điểm a; Điều 7 khoản 1 điểm a; Điều 18 khoản 3 điểm a–c;"
+                " Điều 19 khoản 3; Phụ lục I mục 6 khoản 6."),
+}
+#: Thiết kế không có can thiệp do nghiên cứu chỉ định ⇒ không thể là thử nghiệm lâm sàng. KHÔNG gồm «rct» và
+#: «diagnostic» (nghiên cứu độ chính xác của thiết bị chẩn đoán mới có thể là thử nghiệm lâm sàng thiết bị y tế).
+THIET_KE_KHONG_CAN_THIEP = frozenset({"cross_sectional", "cohort", "case_control", "sr_ma", "qualitative",
+                                      "prediction"})
+#: Câu tóm tắt căn cứ cho dòng báo cáo và danh mục hồ sơ (không phải dòng «Căn cứ» của văn bản nộp).
+NOI_DUNG_TT43 = ("Điều 7 khoản 1 điểm a, Điều 18 khoản 2–3, Điều 19 khoản 2–3, Điều 20 khoản 1, Điều 6 khoản 1 điểm c,"
+                 " Phụ lục I mục 6; Điều 6 khoản 1 điểm a và Điều 8 khoản 2 chỉ cho thử nghiệm lâm sàng thuốc, thiết"
+                 " bị y tế, kỹ thuật mới")
+_NHAN_PHAM_VI = {True: "áp dụng — thử nghiệm lâm sàng", False: "không áp dụng",
+                 None: "chưa xác định — dữ kiện cần nhập"}
 CHUAN_BAO_CAO = {"cross_sectional": "STROBE", "cohort": "STROBE", "case_control": "STROBE", "rct": "CONSORT 2025",
                  "diagnostic": "STARD 2015", "sr_ma": "PRISMA 2020", "prediction": "TRIPOD+AI",
                  "qualitative": "COREQ/SRQR"}
@@ -67,6 +99,55 @@ def _tien_do(n: HSC.NguonDeTai) -> list[dict]:
         return [{"noi_dung": h["noi_dung"], "thoi_gian": h["thoi_gian"]} for h in td if HSC.co(h.get("noi_dung"))]
     except Exception:  # noqa: BLE001 - không tách được ⇒ để dữ kiện cần nhập
         return []
+
+
+def _gia_tri_khai(o: object) -> bool | None:
+    """Câu trả lời Có/Không của biểu mẫu: giá trị trơn hoặc khối {"gia_tri": …}; khác bool ⇒ chưa khai."""
+    v = o.get("gia_tri") if isinstance(o, dict) else o
+    return v if isinstance(v, bool) else None
+
+
+def pham_vi_thu_nghiem(n: HSC.NguonDeTai) -> tuple[bool | None, str]:
+    """(có thuộc phạm vi Thông tư 43 Điều 6 khoản 1 điểm a không, lý do). True/False/None = có/không/chưa xác định.
+
+    Nguồn là câu trả lời chủ nhiệm đã khai ở hồ sơ đăng ký (`study_meta.ho_so_don_vi.hdd`): Phụ lục 11 ô «Thử nghiệm
+    lâm sàng» (`phu_luc_11.quy_che_dac_biet.thu_nghiem_lam_sang`) và Phụ lục 10 C4 «thử nghiệm thuốc/can thiệp». Chưa
+    khai ⇒ chỉ kết luận «không» khi thiết kế đã chốt là quan sát/tổng hợp; khai mâu thuẫn hay thiết kế không loại trừ
+    được thử nghiệm ⇒ None (dữ kiện cần nhập), không đoán. Giới hạn: Phụ lục 11 hỏi «thử nghiệm lâm sàng» chung —
+    chủ nhiệm khai «Có» thì áp Điều 6 khoản 1 điểm a."""
+    hdd = n.meta
+    for k in HSC.KHOI_HDD:
+        hdd = hdd.get(k) if isinstance(hdd, dict) else None
+    hdd = hdd if isinstance(hdd, dict) else {}
+    qc = _gia_tri_khai(((hdd.get("phu_luc_11") or {}).get("quy_che_dac_biet") or {}).get("thu_nghiem_lam_sang"))
+    c4 = _gia_tri_khai(((hdd.get("phu_luc_10") or {}).get("phan_nam") or {}).get("C4_thu_nghiem_thuoc_can_thiep"))
+    if qc is True:
+        if c4 is False:
+            return None, ("khai mâu thuẫn: Phụ lục 11 «Thử nghiệm lâm sàng» Có nhưng Phụ lục 10 C4 «thử nghiệm"
+                          " thuốc/can thiệp» Không")
+        return True, "Phụ lục 11: «Thử nghiệm lâm sàng» Có"
+    if qc is False:
+        return False, "Phụ lục 11: «Thử nghiệm lâm sàng» Không"
+    if c4 is True:
+        return None, "Phụ lục 10 C4 «thử nghiệm thuốc/can thiệp» Có, Phụ lục 11 chưa khai «Thử nghiệm lâm sàng»"
+    if c4 is False:
+        return False, "Phụ lục 10 C4: «thử nghiệm thuốc/can thiệp» Không"
+    if n.thiet_ke_ma in THIET_KE_KHONG_CAN_THIEP:
+        return False, f"thiết kế {n.thiet_ke_ma} không có can thiệp"
+    return None, f"chưa khai Phụ lục 11 «Thử nghiệm lâm sàng»; thiết kế «{n.thiet_ke_ma or 'chưa chốt'}»"
+
+
+def can_cu_theo_de_tai(pham_vi: bool | None) -> dict:
+    """Căn cứ từng văn bản theo phạm vi: thử nghiệm ⇒ CAN_CU_THU_NGHIEM; không ⇒ CAN_CU; chưa xác định ⇒ CAN_CU kèm
+    dữ kiện cần nhập (Word: dòng chấm ngay sau căn cứ, danh mục: mục cần nhập)."""
+    if pham_vi is True:
+        return dict(CAN_CU_THU_NGHIEM)
+    if pham_vi is False:
+        return dict(CAN_CU)
+    them = HSC.can_nhap("đề tài có phải thử nghiệm lâm sàng thuốc, thiết bị y tế, kỹ thuật mới không (Phụ lục 11,"
+                        " ô «Thử nghiệm lâm sàng») — nếu có, căn cứ thêm"
+                        " Thông tư 43/2024/TT-BYT Điều 6 khoản 1 điểm a")
+    return {k: f"{v} {them}" for k, v in CAN_CU.items()}
 
 
 def trich(exports_root: Path, study: str, so: dict | None = None) -> dict:
@@ -147,9 +228,11 @@ def trich(exports_root: Path, study: str, so: dict | None = None) -> dict:
                                      " thúc đúng kế hoạch)"),
     }
     ky = {k: HSC.goi_ky(f"chữ ký, họ tên và ngày ký của chủ nhiệm đề tài — {LOAI[k][0].lower()}") for k in LOAI}
+    pham_vi, ly_do = pham_vi_thu_nghiem(n)
     return {"phien_ban_schema": "1.0", "meta": {"study": study, "ngay_trich": datetime.now(timezone.utc).strftime(
-        "%Y-%m-%d"), "dau_nguon": n.dau_nguon()}, "chung": chung, "sua_doi": sua_doi, "tien_do": tien_do,
-        "ket_qua": ket_qua, "ky": ky, "can_cu": CAN_CU}
+        "%Y-%m-%d"), "dau_nguon": n.dau_nguon(), "thu_nghiem_lam_sang": pham_vi, "ly_do_pham_vi": ly_do},
+        "chung": chung, "sua_doi": sua_doi, "tien_do": tien_do, "ket_qua": ket_qua, "ky": ky,
+        "can_cu": can_cu_theo_de_tai(pham_vi)}
 
 
 def _docx_moi():
@@ -263,7 +346,9 @@ def chay(exports_root: Path, study: str, cac_loai: list[str], ghi: bool) -> tupl
             f"Ô chưa điền: (a) suy được từ nguồn đã chốt {len(ba['a'])} · (b) gói ký {len(ba['b'])} · (c) dữ kiện cần"
             f" nhập {len(ba['c'])}",
             "Mẫu: Thông tư 43/2024/TT-BYT và bộ mẫu BVQY175 không có mẫu nghiên cứu viên nộp sau chấp thuận — văn bản"
-            " dựng theo nội dung Điều 6 khoản 1 điểm a, Điều 18 khoản 2–3, Phụ lục I mục 6."]
+            f" dựng theo nội dung {NOI_DUNG_TT43}.",
+            f"Phạm vi Điều 6 khoản 1 điểm a: {_NHAN_PHAM_VI[d['meta']['thu_nghiem_lam_sang']]}"
+            f" ({d['meta']['ly_do_pham_vi']})."]
     dong += [f"  (a) {p}: {v[:100]}" for p, v in ba["a"]]
     if not ghi:
         dong.append("(chạy khô — thêm --ghi để dựng Word)")
@@ -286,13 +371,16 @@ def chay(exports_root: Path, study: str, cac_loai: list[str], ghi: bool) -> tupl
             loi_vet.append(f"{p.name}: {'; '.join(vet[:6])}")
     dm = [f"# Hồ sơ gửi Hội đồng Đạo đức sau chấp thuận — {study}", "",
           f"Đề tài: {d['chung']['ten_de_tai']}", "", "## Văn bản", ""]
-    dm += [f"- {LOAI[k][0].capitalize()}: `{ten_tep(k, study)}` — căn cứ {CAN_CU[k]}" for k in cac_loai]
+    can_cu_dm = {k: HSC.DAU_DANH_DAU.sub("", d["can_cu"][k]).strip() for k in cac_loai}
+    dm += [f"- {LOAI[k][0].capitalize()}: `{ten_tep(k, study)}` — căn cứ {can_cu_dm[k]}" for k in cac_loai]
     dm += ["", "## Gói ký", ""] + [f"{i}. {x[0].upper() + x[1:]}." for i, x in enumerate(goi_ky, 1)]
     dm += ["", "## Dữ kiện cần nhập (có khi triển khai)", ""]
     dm += [f"- {x[0].upper() + x[1:]} (tệp {', '.join(sorted(set(t)))})" for x, t in can_nhap.items()]
     dm += ["", "Mẫu: Thông tư 43/2024/TT-BYT (Phụ lục I–VI là văn bản của Hội đồng) và bộ mẫu Hội đồng Đạo đức"
            " BVQY175 (hồ sơ đăng ký, tệp 1–8) không có mẫu do nghiên cứu viên nộp sau chấp thuận; văn bản dựng theo"
-           " nội dung Thông tư 43 yêu cầu (Điều 6 khoản 1 điểm a; Điều 18 khoản 2, 3; Phụ lục I mục 6)."]
+           f" nội dung Thông tư 43 yêu cầu ({NOI_DUNG_TT43}).",
+           f"Phạm vi Điều 6 khoản 1 điểm a: {_NHAN_PHAM_VI[d['meta']['thu_nghiem_lam_sang']]}"
+           f" ({d['meta']['ly_do_pham_vi']})."]
     (ra / f"DANH_MUC_SAU_CHAP_THUAN_{study}.md").write_text("\n".join(dm) + "\n", encoding="utf-8", newline="\n")
     if loi_vet:
         dong += ["DẤU VẾT MÁY trong văn bản nộp — sửa tại nguồn rồi dựng lại:"] + [f"  ✗ {x}" for x in loi_vet]

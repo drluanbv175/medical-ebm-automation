@@ -82,6 +82,21 @@ import placeholder_contract as PC  # noqa: E402
 # `alpha_sap.can_hep/can_rong`) — cùng nghĩa, một bộ đọc.
 
 # SAP khai RÕ tham số không áp dụng (vd không có bước ngẫu nhiên) — không phải ô trống, không giữ DRAFT.
+# 03/12/2026 — lớp quy chuẩn (tools/lop_quy_chuan.py Q1): G6 là cổng DUY NHẤT chưa khai cơ sở chuẩn. Hai nguồn dưới đây
+# đã có sẵn trong mã (G4); ICH E9(R1) được đối chiếu nguồn chính thức 03/12/2026. Phạm vi chỉ ghi đúng điều G6 kiểm.
+STANDARDS_BASIS = (
+    {
+        "standard": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis",
+        "scope": "Phân tích chạy theo kế hoạch đã ấn định trước (SAP khoá ở G4) — G6 kiểm G4 khoá trước khi phân tích",
+        "url": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf",
+    },
+    {
+        "standard": "Gamble C et al. Guidelines for the Content of Statistical Analysis Plans in Clinical Trials. "
+                    "JAMA 2017;318(23):2337-43 (PMID 29260229)",
+        "scope": "Seed, mức alpha và phương pháp trong script phân tích phải khớp SAP đã khoá (G6-AUTO-02/03/09)",
+        "pmid": "29260229",
+    },
+)
 _KHONG_AP_DUNG = HD.KHONG_AP_DUNG_RE
 # 18/11/2026 — bước ngẫu nhiên / kiểm định thống kê trong script (R hoặc Python): có một trong hai thì «không áp dụng»
 # của đề tài định tính KHÔNG được tự công nhận — vẫn để thống kê viên xác nhận.
@@ -1086,7 +1101,7 @@ def _cham_dien_giai(study: str, thu_muc: Path, add, trang_thai: str) -> str:
 def _finish(study: str, thu_muc: Path, trang_thai: str, ket: list[dict],
             write: bool) -> dict:
     bao = {"gate": "G6_QUALITY", "version": VERSION, "study": study,
-           "status": trang_thai, "checks": ket,
+           "status": trang_thai, "checks": ket, "standards_basis": list(STANDARDS_BASIS),
            "generated_at": datetime.now().isoformat(timespec="seconds"),
            "disclaimer": "Tự khai có dấu vết — KHÔNG phải cổng ký; không thay "
                          "thống kê viên. Cần bác sĩ kiểm chứng."}

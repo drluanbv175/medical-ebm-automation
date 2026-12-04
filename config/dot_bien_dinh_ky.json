@@ -448,6 +448,574 @@
    "cu": "ra += re.findall(r\"\\d+(?:\\.\\d+)+\", chuoi)\n",
    "moi": "ra += re.findall(r\"\\d+(?:\\.\\d+)+\", chuoi)[:1]\n",
    "test": "tests/test_g1t4_truy_xuat_co_nguon_20261129.py::test_moi_so_muc_trong_menh_de_trich_de_cuong_deu_duoc_kiem"
+  },
+  {
+   "ma": "KC-R01-HAI-CHU",
+   "chot": "[R-01 · kiểm chứng hệ thống] công cụ có hai chủ (một agent vừa phụ vừa kiểm) bị bắt — chủ DUY NHẤT của trục",
+   "tep": "tools/tieu_chuan_hoan_thien.py",
+   "cu": "        if chu in phu or chu in kiem:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_phan_cong_cong_cu_20261122.py"
+  },
+  {
+   "ma": "KC-R01-CHU-THAT",
+   "chot": "[R-01 · kiểm chứng hệ thống] chủ công cụ phải là MỘT agent có thật",
+   "tep": "tools/tieu_chuan_hoan_thien.py",
+   "cu": "        if not isinstance(chu, str) or chu not in agent:\n",
+   "moi": "        if not isinstance(chu, str):\n",
+   "test": "tests/test_phan_cong_cong_cu_20261122.py"
+  },
+  {
+   "ma": "KC-R02-MA-THOAT-CON",
+   "chot": "[R-02 · kiểm chứng hệ thống] mã thoát lệnh con phải khớp `ma_thoat` trong JSON — đo trạng thái sống, không tin nhầm",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if not isinstance(bdm, dict) or bdm.get(\"ma_thoat\") != rc:\n",
+   "moi": "    if not isinstance(bdm, dict):\n",
+   "test": "tests/test_governor_ma_thoat_con_20261202.py"
+  },
+  {
+   "ma": "KC-R03-LUOT-CU",
+   "chot": "[R-03 · kiểm chứng hệ thống] lượt governor cũ quá hạn ⇒ ⚪ «chưa đo được tuần này»",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if toi_da_ngay is not None and (t is None or t > toi_da_ngay):",
+   "moi": "    if False:",
+   "test": "tests/test_governor_nghien_cuu_20261201.py"
+  },
+  {
+   "ma": "KC-R04-KHOA-BI-PHA",
+   "chot": "[R-04 · kiểm chứng hệ thống] khâu đã khoá bị phá ngoài CAPA ⇒ ghi sự kiện KHOA_BI_PHA",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if not da_bao:\n            viec.append((\"KHOA_BI_PHA\"",
+   "moi": "        if False:\n            viec.append((\"KHOA_BI_PHA\"",
+   "test": "tests/test_qms_he_chat_luong_20261130.py"
+  },
+  {
+   "ma": "KC-R04-CAPA-PHONG-NGUA",
+   "chot": "[R-04 · kiểm chứng hệ thống] CAPA chưa xong biện pháp phòng tái diễn không được sang đánh giá hiệu lực",
+   "tep": "tools/capa.py",
+   "cu": "            if not (h or {}).get(\"xong\"):\n                thieu.append(f\"phong_ngua #{i}: chưa xong\")",
+   "moi": "            if False:\n                thieu.append(f\"phong_ngua #{i}: chưa xong\")",
+   "test": "tests/test_qms_he_chat_luong_20261130.py"
+  },
+  {
+   "ma": "KC-R05-CHAN-GHI",
+   "chot": "[R-05 · kiểm chứng hệ thống] công cụ ghi tài liệu cổng dừng khi cổng đang KHOÁ mà chưa có CAPA mở khoá",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if e.get(\"mo_boi_capa\"):\n        return None\n    return (f\"{gate} đang KHOÁ",
+   "moi": "    if True:\n        return None\n    return (f\"{gate} đang KHOÁ",
+   "test": "tests/test_so_khoa_chan_ghi_20261202.py"
+  },
+  {
+   "ma": "KC-R05-CHUA-LAM-TIEP",
+   "chot": "[R-05 · kiểm chứng hệ thống] khâu sau đã có tài liệu trong khi khâu trước chưa khoá ⇒ «chưa làm tiếp»",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "            elif r[\"co_tai_lieu\"]:\n                r[\"vi_tri\"] = CHUA_LAM_TIEP",
+   "moi": "            elif False:\n                r[\"vi_tri\"] = CHUA_LAM_TIEP",
+   "test": "tests/test_buoc_dang_mo_20261122.py"
+  },
+  {
+   "ma": "KC-R06-KHONG-DO",
+   "chot": "[R-06 · kiểm chứng hệ thống] còn phép đo không đo được ⇒ kết luận KHONG_DO_DUOC, không bao giờ xanh",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if kq[\"khong_do\"]:\n        return \"KHONG_DO_DUOC\"",
+   "moi": "    if False:\n        return \"KHONG_DO_DUOC\"",
+   "test": "tests/test_governor_nghien_cuu_20261201.py"
+  },
+  {
+   "ma": "KC-R07-LOI-BAC-SI",
+   "chot": "[R-07 · kiểm chứng hệ thống] cho qua cổng đòi NGUYÊN VĂN lời bác sĩ",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "    if not Q.co_noi_dung(loi_bac_si):\n        raise ValueError(\"cần NGUYÊN VĂN lời quyết định của bác sĩ (--loi)\")",
+   "moi": "    if False:\n        raise ValueError(\"cần NGUYÊN VĂN lời quyết định của bác sĩ (--loi)\")",
+   "test": "tests/test_nguyen_tac_cong_20261130.py"
+  },
+  {
+   "ma": "KC-R07-RAO-GOI",
+   "chot": "[R-07 · kiểm chứng hệ thống] governor chỉ được gọi lệnh đo trong LENH_DUOC_GOI, không cờ ghi",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if (lenh[0], con) not in LENH_DUOC_GOI or any(c in lenh for c in _CO_CAM):",
+   "moi": "    if False:",
+   "test": "tests/test_governor_nghien_cuu_20261201.py"
+  },
+  {
+   "ma": "KC-R08-THU-TU-GOI-KY",
+   "chot": "[R-08 · kiểm chứng hệ thống] gói ký trình đúng thứ tự: cổng trước phải khoá trước",
+   "tep": "tools/dung_goi_ky.py",
+   "cu": "            ra.append(f\"{g} khoá trước\")",
+   "moi": "            pass",
+   "test": "tests/test_dung_goi_ky_20261123.py"
+  },
+  {
+   "ma": "KC-R09-BAO-CAO-VO-KHOA",
+   "chot": "[R-09 · kiểm chứng hệ thống] báo cáo một trang in dòng 🔴 vỡ khoá",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        for nhom, nhan in ((\"vo_khoa\", \"🔴 Vỡ khoá\"), (\"viec_he\", \"🤖 Hệ làm tiếp\"),",
+   "moi": "        for nhom, nhan in ((\"viec_he\", \"🤖 Hệ làm tiếp\"),",
+   "test": "tests/test_governor_nghien_cuu_20261201.py"
+  },
+  {
+   "ma": "KC-R10-BAM-DOC",
+   "chot": "[R-10 · kiểm chứng hệ thống] bản ghi đọc đề cương gắn mã băm — sửa đơn vị ⇒ chưa đọc",
+   "tep": "tools/so_doc_de_cuong.py",
+   "cu": "    if not isinstance(ban_ghi, dict) or ban_ghi.get(\"bam\") != dv.bam:\n        return \"chua_doc\"",
+   "moi": "    if not isinstance(ban_ghi, dict):\n        return \"chua_doc\"",
+   "test": "tests/test_so_doc_de_cuong_20261122.py"
+  },
+  {
+   "ma": "KC-R11-CANH-BAO-XAM",
+   "chot": "[R-11 · kiểm chứng hệ thống] ô ma trận chưa có phép đo dứt khoát là ⚪, không xanh",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "        tt = {\"dat\": XANH, \"thieu\": DO}.get(r.trang_thai, CHUA_DO)",
+   "moi": "        tt = {\"dat\": XANH, \"thieu\": DO}.get(r.trang_thai, XANH)",
+   "test": "tests/test_tam_nguyen_tac_de_cuong_20261122.py"
+  },
+  {
+   "ma": "KC-R12-NGUYEN-VAN",
+   "chot": "[R-12 · kiểm chứng hệ thống] tầng nguyên tắc của hiến chương phải khớp NGUYÊN VĂN sổ khoá",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            elif _gon(str(m.get(\"nguyen_van\", \"\"))) != _gon(str(p.get(\"nguyen_van\", \"\"))):\n                loi.append(f\"{ma}: nguyên văn LỆCH {ng} của sổ khoá",
+   "moi": "            elif False:\n                loi.append(f\"{ma}: nguyên văn LỆCH {ng} của sổ khoá",
+   "test": "tests/test_governor_nghien_cuu_20261201.py"
+  },
+  {
+   "ma": "KC-R13-GIAM-KHAO",
+   "chot": "[R-13 · kiểm chứng hệ thống] biên bản hội đồng phải có giám khảo độc lập",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "    if not any(isinstance(d, dict) and d.get(\"vai\") == \"giam_khao\" and d.get(\"nguoi_cham\") == GIAM_KHAO\n               for d in danh_gia):",
+   "moi": "    if False and not any(isinstance(d, dict) and d.get(\"vai\") == \"giam_khao\" and d.get(\"nguoi_cham\") == GIAM_KHAO\n               for d in danh_gia):",
+   "test": "tests/test_hoi_dong_cong_20261006.py"
+  },
+  {
+   "ma": "KC-R14-LECH-XUYEN-CONG",
+   "chot": "[R-14 · kiểm chứng hệ thống] thông số then chốt lệch giữa các cổng bị phát hiện",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    khac = sorted({chuan(n[\"gia_tri\"]) for n in co})\n    if len(khac) == 1:",
+   "moi": "    khac = sorted({chuan(n[\"gia_tri\"]) for n in co})\n    if True:",
+   "test": "tests/test_dieu_phoi_thong_nhat_g0g10_20261004.py"
+  },
+  {
+   "ma": "KC-R16-QD-DA-CHOT",
+   "chot": "[R-16 · kiểm chứng hệ thống] quyết định đã chốt ở cổng trước không bị ghi đè khi rút lại",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "        if co_noi_dung(v) and khoa not in ra:",
+   "moi": "        if co_noi_dung(v):",
+   "test": "tests/test_quyet_dinh_da_chot_20261116.py"
+  },
+  {
+   "ma": "KC-R17-BA-TRUC",
+   "chot": "[R-17 · kiểm chứng hệ thống] approve_gate từ chối ký khi bước hiện tại chưa đủ ba trục",
+   "tep": "tools/approve_gate.py",
+   "cu": "    if not kq[\"cho_ky\"]:\n        print(f\"✗ TỪ CHỐI ký {args.gate} — bước hiện tại CHƯA đủ ba trục",
+   "moi": "    if False:\n        print(f\"✗ TỪ CHỐI ký {args.gate} — bước hiện tại CHƯA đủ ba trục",
+   "test": "tests/test_chot_ba_truc_20261201.py"
+  },
+  {
+   "ma": "KC-R18-CHUOI-VET",
+   "chot": "[R-18 · kiểm chứng hệ thống] vết kiểm toán chuỗi băm: mắt xích lệch bị bắt",
+   "tep": "tools/vet_kiem_toan.py",
+   "cu": "        if prev is not None and sk[\"prev\"] != prev:",
+   "moi": "        if False:",
+   "test": "tests/test_qms_he_chat_luong_20261130.py"
+  },
+  {
+   "ma": "KC-R19-TAC-DONG",
+   "chot": "[R-19 · kiểm chứng hệ thống] phân tích tác động liệt kê các khâu đã khoá bị ảnh hưởng",
+   "tep": "tools/phan_tich_tac_dong.py",
+   "cu": "    khoa = [a[\"gate\"] for a in kq[\"anh_huong\"] if a[\"da_khoa\"] is True]",
+   "moi": "    khoa = []",
+   "test": "tests/test_phan_tich_tac_dong_20261201.py"
+  },
+  {
+   "ma": "KC-R20-DO-PHU",
+   "chot": "[R-20 · kiểm chứng hệ thống] trục chấm chưa phủ đủ phép đo thì không được kết luận đạt",
+   "tep": "tools/cham_diem_nghien_cuu.py",
+   "cu": "    if any(t[\"do_phu\"] != 1.0 or t[\"ty_le_dat\"] is None for t in truc.values()):",
+   "moi": "    if any(t[\"ty_le_dat\"] is None for t in truc.values()):",
+   "test": "tests/test_cham_diem_nghien_cuu_20261201.py"
+  },
+  {
+   "ma": "KC-R21-BAM-LECH",
+   "chot": "[R-21 · kiểm chứng hệ thống] dữ liệu đã khoá bị lệch băm ⇒ bắt",
+   "tep": "tools/quan_tri_du_lieu.py",
+   "cu": "    if that != sha:\n        ct.append(f\"BĂM LỆCH",
+   "moi": "    if False:\n        ct.append(f\"BĂM LỆCH",
+   "test": "tests/test_quan_tri_du_lieu_20261201.py"
+  },
+  {
+   "ma": "KC-R22-CHUA-KIEM-XANH",
+   "chot": "[R-22 · kiểm chứng hệ thống] chưa có lượt kiểm chứng ⇒ ⚪, không bao giờ đạt",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "                x.update(trang_thai=CHUA_KIEM, ly_do=[\"chưa có lượt kiểm chứng nào được ghi\"], lenh=LENH_CHAY)",
+   "moi": "                x.update(trang_thai=DAT, ly_do=[\"chưa có lượt kiểm chứng nào được ghi\"], lenh=LENH_CHAY)",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KC-R22-VAN-TAY",
+   "chot": "[R-22 · kiểm chứng hệ thống] tệp liên quan đổi sau lần kiểm ⇒ cần kiểm lại",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "            elif rec.get(\"van_tay\") != vt:",
+   "moi": "            elif False:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KC-R22-BAN-NHAP",
+   "chot": "[R-22 · kiểm chứng hệ thống] thay đổi chưa commit ⇒ cần kiểm lại",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "            elif nhap:\n",
+   "moi": "            elif False:\n",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KC-R22-SONG-SOT",
+   "chot": "[R-22 · kiểm chứng hệ thống] đột biến sống sót ⇒ HỎNG",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "                if k.get(\"ket_qua\") == \"song_sot\":",
+   "moi": "                if False:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KC-R22-SO-LECH",
+   "chot": "[R-22 · kiểm chứng hệ thống] đoạn «cu» không còn đúng một lần ⇒ thiếu phép kiểm",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "                t.append(f\"{ma}: đoạn «cu» xuất hiện {n} lần trong {m.get('tep')} — sổ lệch mã\")",
+   "moi": "                pass",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KC-R22-MA-2",
+   "chot": "[R-22 · kiểm chứng hệ thống] còn mục chưa đạt ⇒ mã thoát 2",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "    elif not ds or any(x[\"trang_thai\"] != DAT for x in ds):",
+   "moi": "    elif not ds:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KC-R22-HET-HAN",
+   "chot": "[R-22 · kiểm chứng hệ thống] lượt kiểm quá hạn ⇒ cần kiểm lại",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "            elif tuoi is None or tuoi > han:",
+   "moi": "            elif tuoi is None:",
+   "test": "tests/test_kiem_chung_he_thong_20261203.py"
+  },
+  {
+   "ma": "KC-R23-TU-CHAM",
+   "chot": "[R-23 · kiểm chứng hệ thống] tác giả tự chấm bài mình ⇒ lỗi độc lập",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "    if tac_gia in {d.get(\"nguoi_cham\") for d in dg}:",
+   "moi": "    if False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-GIAM-KHAO",
+   "chot": "[R-23 · kiểm chứng hệ thống] thiếu đánh giá của giám khảo ⇒ lỗi độc lập",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "    if not any(d.get(\"vai\") == \"giam_khao\" and d.get(\"nguoi_cham\") == giam_khao for d in dg):",
+   "moi": "    if False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-RAO-LENH",
+   "chot": "[R-23 · kiểm chứng hệ thống] lượt governor gọi lệnh ngoài rào/có cờ ghi ⇒ lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "        if (ds[0], con) not in G.LENH_DUOC_GOI or any(c in ds for c in G._CO_CAM):",
+   "moi": "        if False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-SO-CAI-HONG",
+   "chot": "[R-23 · kiểm chứng hệ thống] chuỗi sổ cái đề tài thật hỏng ⇒ lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "            loi.append(f\"{od.name}: {str(ly)[:160]}\")",
+   "moi": "            pass",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-NIEM-PHONG",
+   "chot": "[R-23 · kiểm chứng hệ thống] sổ cái thiếu niêm phong ⇒ lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "        if not gc.ledger_seal_path(od.name, repo).is_file():",
+   "moi": "        if False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-BAN-SAO",
+   "chot": "[R-23 · kiểm chứng hệ thống] bản sao agent lệch nguồn ⇒ lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "        elif p.read_bytes() != q.read_bytes():",
+   "moi": "        elif False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-RAO-KY",
+   "chot": "[R-23 · kiểm chứng hệ thống] agent thiếu rào ranh giới ký ⇒ lỗi",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "        if not RAO_KY.search(van):",
+   "moi": "        if False:",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R23-KHONG-DO",
+   "chot": "[R-23 · kiểm chứng hệ thống] không đo được ⇒ ⚪, không phải đạt",
+   "tep": "tools/giam_sat_agent.py",
+   "cu": "    tt = LOI if loi else (KHONG_DO if khong_do else DAT)",
+   "moi": "    tt = LOI if loi else DAT",
+   "test": "tests/test_giam_sat_agent_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q1-CO-SO",
+   "chot": "[R-24 · kiểm chứng hệ thống] cổng không khai STANDARDS_BASIS ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "            loi.append(f\"G{i}: cổng chưa khai cơ sở chuẩn (STANDARDS_BASIS)\")",
+   "moi": "            pass",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q2-NGUON",
+   "chot": "[R-24 · kiểm chứng hệ thống] chuẩn thiếu nguồn chính thức kiểm được ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "    return url.startswith(\"https://\") or pmid.isdigit() or doi.startswith(\"10.\")",
+   "moi": "    return True",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q3-MO-COI",
+   "chot": "[R-24 · kiểm chứng hệ thống] điều khoản trích trong mã mà sổ chưa đăng ký ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                loi.append(f\"{ma} {dk}: trích dẫn trong mã ({vt}) nhưng sổ chưa đăng ký — mồ côi\")",
+   "moi": "                pass",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q3-MAT-CHOT",
+   "chot": "[R-24 · kiểm chứng hệ thống] điều khoản đã đăng ký mà mất khỏi mã ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                loi.append(f\"{ma} {dk}: đã đăng ký nhưng không còn trong mã công cụ nào — mất chốt\")",
+   "moi": "                pass",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q4-CHUOI",
+   "chot": "[R-24 · kiểm chứng hệ thống] chốt khai mà chuỗi không còn ở dòng thi hành ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "            if not any(str(x.get(\"chuoi\")) in s for _, s in th):",
+   "moi": "            if False:",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-QUET-CHU-THICH",
+   "chot": "[R-24 · kiểm chứng hệ thống] chuỗi chỉ nằm trong chú thích không tính là thi hành",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                (chu_thich if tk.start[0] in doc else thi_hanh).append((tk.start[0], tk.string))",
+   "moi": "                thi_hanh.append((tk.start[0], tk.string))",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q5-HAN",
+   "chot": "[R-24 · kiểm chứng hệ thống] rà soát nguồn quá hạn ⇒ việc",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        if tuoi > han:",
+   "moi": "        if False:",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q5-CHUA-RA",
+   "chot": "[R-24 · kiểm chứng hệ thống] chưa rà soát nguồn ⇒ việc",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        if not ngay:",
+   "moi": "        if False:",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-MA-VIEC",
+   "chot": "[R-24 · kiểm chứng hệ thống] còn việc rà soát ⇒ mã thoát 1",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "    ma = 1 if tong[LOI] or tong[VIEC] else (2 if tong[KHONG_DO] else 0)",
+   "moi": "    ma = 1 if tong[LOI] else (2 if tong[KHONG_DO] else 0)",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q6-CONG-THUA",
+   "chot": "[R-24 · kiểm chứng hệ thống] cổng khai chuẩn mà sổ chưa gắn cổng ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        for g in sorted(co - gan, key=lambda x: int(x[1:])):",
+   "moi": "        for g in []:",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q6-SO-THUA",
+   "chot": "[R-24 · kiểm chứng hệ thống] sổ gắn cổng mà cổng không khai chuẩn ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        for g in sorted((gan - co) & set(ten_cong), key=lambda x: int(x[1:])):",
+   "moi": "        for g in []:",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-VIEC-HE",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] mục cần sửa của một lớp ⇒ dòng 🤖 trong lượt governor",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            viec_he.append(_viec(nguon, _gop_muc(ten, hong, \"cần sửa\"), str(hong[0].get(\"lenh\") or lenh_md)))",
+   "moi": "            pass",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-KHONG-DO",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] mục chưa đo được của một lớp ⇒ dòng ⚪ trong lượt governor",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            khong_do.append(_viec(nguon, _gop_muc(ten, chua, \"chưa đo được\"), str(chua[0].get(\"lenh\") or lenh_md)))",
+   "moi": "            pass",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-LECH-MA",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] mã thoát con lệch ma_thoat JSON ⇒ ⚪",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        if not isinstance(muc, list) or kq.get(\"ma_thoat\") != rc:",
+   "moi": "        if not isinstance(muc, list):",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-MAU-THUAN",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] kết quả tự mâu thuẫn ⇒ ⚪",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        if ky_vong != rc:",
+   "moi": "        if False:",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-TRANG-THAI-LA",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] trạng thái lạ ⇒ chưa đo được, không bao giờ đạt",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | {\"DAT\"})]",
+   "moi": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | {\"DAT\", \"XANH_LA\"})]",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-LOI-CHUNG",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] lỗi chung của một lớp ⇒ dòng 🤖",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            viec_he.append(_viec(nguon, f\"{ten}: {_gon(x)[:200]}\", f\"python3 tools/{tep} kiem\"))",
+   "moi": "            pass",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-GOP-KHONG-DO",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] ⚪ của ba lớp vào khong_do_chung của lượt",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    chung += lop_he[\"khong_do\"]",
+   "moi": "    pass",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-LOP-HE-GOV-GOP-VIEC-HE",
+   "chot": "[R-22/R-23/R-24 · governor ba lớp] 🤖 của ba lớp vào viec_he_chung của lượt",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    viec_he_chung += lop_he[\"viec_he\"]",
+   "moi": "    pass",
+   "test": "tests/test_governor_lop_he_20261203.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-CAN-CU-CHUNG",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] căn cứ chung không trích Điều 6 khoản 1 điểm a",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    \"sua_doi\": (\"Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm a; Điều 18 khoản 2 điểm đ; Điều 19 khoản 2;\"",
+   "moi": "    \"sua_doi\": (\"Thông tư 43/2024/TT-BYT, Điều 6 khoản 1 điểm a; Điều 18 khoản 2 điểm đ; Điều 19 khoản 2;\"",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-THIET-KE",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] rct chưa khai ⇒ chưa xác định, không suy «không» từ thiết kế",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "THIET_KE_KHONG_CAN_THIEP = frozenset({\"cross_sectional\",",
+   "moi": "THIET_KE_KHONG_CAN_THIEP = frozenset({\"rct\", \"cross_sectional\",",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-MAU-THUAN",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] Phụ lục 11 Có + C4 Không ⇒ mâu thuẫn, không đoán",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "        if c4 is False:",
+   "moi": "        if c4 is None and False:",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-KHAI-KHONG",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] Phụ lục 11 Không ⇒ không áp Điều 6 khoản 1 điểm a",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    if qc is False:",
+   "moi": "    if qc is False and False:",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-CHUA-XAC-DINH",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] chưa xác định ⇒ căn cứ chung kèm dữ kiện cần nhập",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    if pham_vi is False:",
+   "moi": "    if not pham_vi:",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-TT43-D61A-TRICH-THEO-PHAM-VI",
+   "chot": "[TT43 Điều 6.1.a · hồ sơ sau chấp thuận] trich() dùng căn cứ theo phạm vi của đề tài",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "        \"can_cu\": can_cu_theo_de_tai(pham_vi)}",
+   "moi": "        \"can_cu\": dict(CAN_CU)}",
+   "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-R25-GHI-LAI",
+   "chot": "[R-25 · phiên bản khoá bất biến] bản lưu phiên bản đã có ⇒ từ chối ghi lại (không bao giờ ghi đè)",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if dich.exists():\n        raise ValueError(f\"bản lưu {gate} v{so_pb} đã có",
+   "moi": "    if False:\n        raise ValueError(f\"bản lưu {gate} v{so_pb} đã có",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-CHUA-KHOA",
+   "chot": "[R-25 · phiên bản khoá bất biến] nội dung nguồn lệch dấu khoá ⇒ không lưu nội dung chưa từng được khoá",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if bam_nay != bam_khoa:\n        raise ValueError(f\"{gate}: nội dung nguồn",
+   "moi": "    if False:\n        raise ValueError(f\"{gate}: nội dung nguồn",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-SUA",
+   "chot": "[R-25 · phiên bản khoá bất biến] bản lưu bị sửa (tệp/MANIFEST/gate_params) ⇒ 🔴 «bị SỬA»",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if loi:\n            do.append(f\"{gate} v{r.get('so')}: bản lưu bị SỬA",
+   "moi": "        if False:\n            do.append(f\"{gate} v{r.get('so')}: bản lưu bị SỬA",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-MAT",
+   "chot": "[R-25 · phiên bản khoá bất biến] mất cả thư mục bản lưu ⇒ 🔴 «MẤT bản lưu»",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if not tm.is_dir():\n            do.append(f\"{gate} v{r.get('so')}: MẤT bản lưu",
+   "moi": "        if False:\n            do.append(f\"{gate} v{r.get('so')}: MẤT bản lưu",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-DAU-LECH",
+   "chot": "[R-25 · phiên bản khoá bất biến] bản lưu tự nhất quán nhưng dấu dựng lại ≠ dấu khoá đã ghi ⇒ 🔴",
+   "tep": "tools/so_khoa.py",
+   "cu": "        elif dung != r.get(\"bam\"):\n            do.append(f\"{gate} v{r.get('so')}: bản lưu dựng lại",
+   "moi": "        elif False:\n            do.append(f\"{gate} v{r.get('so')}: bản lưu dựng lại",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-MAT-CU-VAN-MO",
+   "chot": "[R-25 · phiên bản khoá bất biến] không giữ được phiên bản cũ ⇒ không mở phiên bản mới",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if rec1 is None:\n            raise ValueError(f\"{gate}: {nguon} — không mở phiên bản mới",
+   "moi": "        if False:\n            raise ValueError(f\"{gate}: {nguon} — không mở phiên bản mới",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-SO-CU-VANG",
+   "chot": "[R-25 · phiên bản khoá bất biến] sổ cũ chưa có bản lưu bất biến ⇒ 🟡 kèm lệnh luu-tru, không im lặng",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if not ds:\n        return [], [f\"{gate}: phiên bản đang khoá chưa có bản lưu",
+   "moi": "    if not ds:\n        return [], []  # [f\"{gate}: phiên bản đang khoá chưa có bản lưu",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
   }
  ]
 }

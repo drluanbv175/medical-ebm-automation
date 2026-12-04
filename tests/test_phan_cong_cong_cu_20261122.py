@@ -233,3 +233,13 @@ def test_gan_cong_dung_danh_muc():
     assert "G6" in TC.gan_cong("phan-tich-thong-ke") and "G3" in TC.gan_cong("phan-tich-thong-ke")
     assert TC.gan_cong("dieu-phoi-g4") == {"G4"}
     assert TC.gan_cong("dieu-phoi-nghien-cuu") == set(TC.HD.CONG)
+
+
+# ── 03/12/2026 — KIỂM CHỨNG HỆ THỐNG (R-01): đột biến «bỏ điều kiện chủ phải là agent có thật» từng SỐNG SÓT ──────
+def test_c2_chu_khong_phai_agent_that_bi_bat_va_dem_hai_chu():
+    so = copy.deepcopy(SO)
+    ten = "governor_nghien_cuu.py"  # công cụ phạm vi nghiên cứu — chiều C2 chỉ đo phạm vi này
+    so["cong_cu"][ten]["chu"] = "agent-khong-ton-tai-20261203"
+    kq = _do(so=so)
+    assert any(x.startswith(f"{ten}: chủ phải là MỘT agent có thật") for x in kq["loi"]["C2"]), kq["loi"]["C2"][:3]
+    assert kq["so_do"]["hai_chu"] >= 1 and not kq["dat"]

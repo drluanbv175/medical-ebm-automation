@@ -1,0 +1,315 @@
+{
+ "schema": "ebm.kiem_chung_he_thong/1",
+ "cap_nhat": "03/12/2026",
+ "mo_ta": "KHUNG KIỂM CHỨNG HỆ THỐNG (Validation Framework) của Research Governor — bác sĩ yêu cầu 03/12/2026. Mỗi YÊU CẦU (R) của hiến chương `config/research_governor.json` phải có: (a) test chạy được; (b) ít nhất một ĐỘT BIẾN làm yếu đúng dòng thi hành của chốt mà test đó PHẢI bắt (mã KC-… trong `config/dot_bien_dinh_ky.json`, hoặc `dot_bien_goc` cho chốt nằm ở repo gốc). Bản ghi lượt chạy ở `state/kiem_chung/` gắn dấu vân tay blob HEAD của mọi tệp liên quan — đổi tệp hay quá `han_ngay` ⇒ phải kiểm lại; không đo được ⇒ ⚪, không bao giờ xanh. Đường dẫn `test_goc`/`dot_bien_goc` thuộc repo gốc EBM. Kiểm: python3 tools/kiem_chung_he_thong.py kiem",
+ "han_ngay": 30,
+ "yeu_cau": {
+  "R-01": {
+   "test": [
+    "tests/test_phan_cong_cong_cu_20261122.py",
+    "tests/test_tieu_chuan_hoan_thien_20261010.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R01-HAI-CHU",
+    "KC-R01-CHU-THAT"
+   ]
+  },
+  "R-02": {
+   "test": [
+    "tests/test_buoc_dang_mo_20261122.py",
+    "tests/test_governor_ma_thoat_con_20261202.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R02-MA-THOAT-CON"
+   ]
+  },
+  "R-03": {
+   "test": [
+    "tests/test_governor_nghien_cuu_20261201.py"
+   ],
+   "test_goc": [
+    "tools/test_kiem_lich_nen.py"
+   ],
+   "dot_bien": [
+    "KC-R03-LUOT-CU"
+   ]
+  },
+  "R-04": {
+   "test": [
+    "tests/test_qms_he_chat_luong_20261130.py",
+    "tests/test_khau_mo_co_kiem_soat_capa_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R04-KHOA-BI-PHA",
+    "KC-R04-CAPA-PHONG-NGUA"
+   ]
+  },
+  "R-05": {
+   "test": [
+    "tests/test_so_khoa_chan_ghi_20261202.py",
+    "tests/test_buoc_dang_mo_20261122.py",
+    "tests/test_chot_thu_tu_khau_20261129.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R05-CHAN-GHI",
+    "KC-R05-CHUA-LAM-TIEP"
+   ]
+  },
+  "R-06": {
+   "test": [
+    "tests/test_governor_nghien_cuu_20261201.py",
+    "tests/test_qms_he_chat_luong_20261130.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R06-KHONG-DO"
+   ]
+  },
+  "R-07": {
+   "test": [
+    "tests/test_nguyen_tac_cong_20261130.py",
+    "tests/test_governor_nghien_cuu_20261201.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R07-LOI-BAC-SI",
+    "KC-R07-RAO-GOI"
+   ]
+  },
+  "R-08": {
+   "test": [
+    "tests/test_dung_goi_ky_20261123.py"
+   ],
+   "test_goc": [
+    "tools/test_nguyen_tac_duyet_20261201.py"
+   ],
+   "dot_bien": [
+    "KC-R08-THU-TU-GOI-KY"
+   ]
+  },
+  "R-09": {
+   "test": [
+    "tests/test_governor_nghien_cuu_20261201.py"
+   ],
+   "test_goc": [
+    "tools/test_giac_quan_governor_20261201.py"
+   ],
+   "dot_bien": [
+    "KC-R09-BAO-CAO-VO-KHOA"
+   ]
+  },
+  "R-10": {
+   "test": [
+    "tests/test_so_doc_de_cuong_20261122.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R10-BAM-DOC"
+   ]
+  },
+  "R-11": {
+   "test": [
+    "tests/test_tam_nguyen_tac_de_cuong_20261122.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R11-CANH-BAO-XAM"
+   ]
+  },
+  "R-12": {
+   "test": [
+    "tests/test_governor_nghien_cuu_20261201.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R12-NGUYEN-VAN"
+   ]
+  },
+  "R-13": {
+   "test": [
+    "tests/test_hoi_dong_cong_20261006.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R13-GIAM-KHAO"
+   ]
+  },
+  "R-14": {
+   "test": [
+    "tests/test_dieu_phoi_thong_nhat_g0g10_20261004.py",
+    "tests/test_hop_dong_sap_20261123.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R14-LECH-XUYEN-CONG"
+   ]
+  },
+  "R-15": {
+   "test": [],
+   "test_goc": [
+    "tools/test_nguyen_tac_duyet_20261201.py"
+   ],
+   "dot_bien": [],
+   "dot_bien_goc": [
+    {
+     "ma": "KC-R15-VUNG-Y-KHOA",
+     "chot": "[R-15 · kiểm chứng hệ thống] PR chạm vùng y khoa cần duyệt không được tự gộp",
+     "tep": "tools/tu_de_xuat_viec.py",
+     "cu": "    return any(_VUNG_Y_KHOA_CAN_DUYET.search(str((f or {}).get(\"path\") if isinstance(f, dict) else f)) for f in tep_doi or [])",
+     "moi": "    return False",
+     "test": "tools/test_nguyen_tac_duyet_20261201.py"
+    }
+   ]
+  },
+  "R-16": {
+   "test": [
+    "tests/test_quyet_dinh_da_chot_20261116.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R16-QD-DA-CHOT"
+   ]
+  },
+  "R-17": {
+   "test": [
+    "tests/test_chot_ba_truc_20261201.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R17-BA-TRUC"
+   ]
+  },
+  "R-18": {
+   "test": [
+    "tests/test_qms_he_chat_luong_20261130.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R18-CHUOI-VET"
+   ]
+  },
+  "R-19": {
+   "test": [
+    "tests/test_phan_tich_tac_dong_20261201.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R19-TAC-DONG"
+   ]
+  },
+  "R-20": {
+   "test": [
+    "tests/test_cham_diem_nghien_cuu_20261201.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R20-DO-PHU"
+   ]
+  },
+  "R-21": {
+   "test": [
+    "tests/test_quan_tri_du_lieu_20261201.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R21-BAM-LECH"
+   ]
+  },
+  "R-22": {
+   "test": [
+    "tests/test_kiem_chung_he_thong_20261203.py",
+    "tests/test_governor_lop_he_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R22-BAN-NHAP",
+    "KC-R22-CHUA-KIEM-XANH",
+    "KC-R22-HET-HAN",
+    "KC-R22-MA-2",
+    "KC-R22-SO-LECH",
+    "KC-R22-SONG-SOT",
+    "KC-R22-VAN-TAY",
+    "KC-LOP-HE-GOV-GOP-KHONG-DO",
+    "KC-LOP-HE-GOV-GOP-VIEC-HE",
+    "KC-LOP-HE-GOV-KHONG-DO",
+    "KC-LOP-HE-GOV-LECH-MA",
+    "KC-LOP-HE-GOV-LOI-CHUNG",
+    "KC-LOP-HE-GOV-MAU-THUAN",
+    "KC-LOP-HE-GOV-TRANG-THAI-LA",
+    "KC-LOP-HE-GOV-VIEC-HE"
+   ]
+  },
+  "R-23": {
+   "test": [
+    "tests/test_giam_sat_agent_20261203.py",
+    "tests/test_governor_lop_he_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R23-BAN-SAO",
+    "KC-R23-GIAM-KHAO",
+    "KC-R23-KHONG-DO",
+    "KC-R23-NIEM-PHONG",
+    "KC-R23-RAO-KY",
+    "KC-R23-RAO-LENH",
+    "KC-R23-SO-CAI-HONG",
+    "KC-R23-TU-CHAM",
+    "KC-LOP-HE-GOV-GOP-KHONG-DO",
+    "KC-LOP-HE-GOV-GOP-VIEC-HE",
+    "KC-LOP-HE-GOV-KHONG-DO",
+    "KC-LOP-HE-GOV-LECH-MA",
+    "KC-LOP-HE-GOV-LOI-CHUNG",
+    "KC-LOP-HE-GOV-MAU-THUAN",
+    "KC-LOP-HE-GOV-TRANG-THAI-LA",
+    "KC-LOP-HE-GOV-VIEC-HE"
+   ]
+  },
+  "R-24": {
+   "test": [
+    "tests/test_lop_quy_chuan_20261203.py",
+    "tests/test_governor_lop_he_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R24-MA-VIEC",
+    "KC-R24-Q1-CO-SO",
+    "KC-R24-Q2-NGUON",
+    "KC-R24-Q3-MAT-CHOT",
+    "KC-R24-Q3-MO-COI",
+    "KC-R24-Q4-CHUOI",
+    "KC-R24-Q5-CHUA-RA",
+    "KC-R24-Q5-HAN",
+    "KC-R24-Q6-CONG-THUA",
+    "KC-R24-Q6-SO-THUA",
+    "KC-R24-QUET-CHU-THICH",
+    "KC-LOP-HE-GOV-GOP-KHONG-DO",
+    "KC-LOP-HE-GOV-GOP-VIEC-HE",
+    "KC-LOP-HE-GOV-KHONG-DO",
+    "KC-LOP-HE-GOV-LECH-MA",
+    "KC-LOP-HE-GOV-LOI-CHUNG",
+    "KC-LOP-HE-GOV-MAU-THUAN",
+    "KC-LOP-HE-GOV-TRANG-THAI-LA",
+    "KC-LOP-HE-GOV-VIEC-HE"
+   ]
+  },
+  "R-25": {
+   "test": [
+    "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R25-GHI-LAI",
+    "KC-R25-CHUA-KHOA",
+    "KC-R25-SUA",
+    "KC-R25-MAT",
+    "KC-R25-DAU-LECH",
+    "KC-R25-MAT-CU-VAN-MO",
+    "KC-R25-SO-CU-VANG"
+   ]
+  }
+ }
+}

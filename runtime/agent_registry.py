@@ -291,8 +291,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 # 04/12/2026: gộp nhánh nền vào #496 — sinh lại manifest cho agent đã gộp hai nhánh (cùng quy trình
 # tools/dong_bo_agent_y_khoa.py --vao).
+# 04/12/2026: gộp nhánh nền (#498 ba lớp hệ thống, #501 TT43) vào #496 — quy tắc P-13 đổi số R-22 → R-25; sinh lại
+# manifest
 MANIFEST_SELF_CHECK_SHA256 = (
-    "57a8c76a652e205475a5d05327a2343569801e0606858557a57d901df3c511a5"
+    "663a17431fb4d8d494802447925b6c02f1cf5c9fee8837387f395b4f3fb7e2f4"
 )
 
 MINIMUM_AGENT_COUNT = 64

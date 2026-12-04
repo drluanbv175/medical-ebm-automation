@@ -131,6 +131,18 @@ STANDARDS_BASIS = (
             "signatures-clinical-investigations-questions"
         ),
     },
+    # 03/12/2026 (lớp quy chuẩn Q6): vết kiểm toán + sổ khoá (`vet_kiem_toan.py`, `so_khoa.py`) thi hành §11.10(e) và
+    # Annex 11 §9 cho hồ sơ khoá — cổng khoá dữ liệu khai làm cơ sở để sổ quy chuẩn và cổng khớp hai chiều.
+    {
+        "standard": "21 CFR Part 11 — Electronic Records; Electronic Signatures",
+        "scope": "Audit trail máy sinh, có dấu thời gian, không xoá dấu vết khi sửa hồ sơ điện tử (§11.10(e))",
+        "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title21-vol1/pdf/CFR-2024-title21-vol1-part11.pdf",
+    },
+    {
+        "standard": "EU GMP Annex 11 — Computerised Systems",
+        "scope": "Audit trail cho thay đổi dữ liệu trọng yếu của hệ thống máy tính (§9)",
+        "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
+    },
     {
         "standard": "CDISC CDASH",
         "scope": "Metadata và cấu trúc biến thu thập dữ liệu lâm sàng",

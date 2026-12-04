@@ -169,7 +169,25 @@ def test_ban_luu_bi_sua_hoac_mat_thi_do(repo, cach):
             f.unlink()
         tm.rmdir()
     do = K.kiem(q, out)["do"]
-    assert any("G0 v1" in x and ("bị SỬA" in x or "MẤT" in x) for x in do), do
+    # mỗi cách hỏng phải ra ĐÚNG loại lỗi: mất cả bản lưu ≠ bản lưu bị sửa (đột biến KC-R25-MAT, KC-R25-SUA)
+    can = "MẤT bản lưu" if cach == "xoa_ban_luu" else "bị SỬA"
+    assert any("G0 v1" in x and can in x for x in do), do
+
+
+def test_ban_luu_sua_ca_manifest_cho_khop_van_do_vi_dau_dung_lai_lech(repo):
+    """Sửa tệp rồi tính lại MANIFEST cho khớp (che dấu vết) — bản lưu tự nhất quán nhưng dấu dựng lại ≠ dấu khoá đã
+    ghi ⇒ vẫn 🔴 (đột biến KC-R25-DAU-LECH)."""
+    q, out = _q(repo), repo / "exports" / ST
+    K.chup(q, out, ST, TN, ghi=True, trang_thai=_khoa("G0"))
+    tm = K.thu_muc_ban_luu(q, "G0", 1)
+    _cho_ghi(tm)
+    _ghi(tm / "G0_A1_PICO.md", "PICO bị sửa tay\n")
+    man = Q.doc_json(tm / K.TEP_MANIFEST)
+    man["tep"]["G0_A1_PICO.md"] = K._sha256((tm / "G0_A1_PICO.md").read_bytes())
+    Q.ghi_json(tm / K.TEP_MANIFEST, man)
+    assert K.bam_ban_luu(tm, "G0")[1] == []
+    do = K.kiem(q, out)["do"]
+    assert any("G0 v1" in x and "dựng lại ra dấu" in x for x in do), do
 
 
 def test_ban_luu_khong_bao_gio_ghi_lai(repo):

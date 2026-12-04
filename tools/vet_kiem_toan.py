@@ -40,6 +40,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
 
 TEN_TEP = "VET_KIEM_TOAN.jsonl"
+# Căn cứ quy chuẩn của vết kiểm toán — in ra cùng kết quả kiểm để người đọc thấy chốt thi hành điều khoản nào
+# (lớp quy chuẩn tools/lop_quy_chuan.py đối chiếu chuỗi này với sổ config/lop_quy_chuan.json, 03/12/2026).
+CAN_CU = "21 CFR Part 11 §11.10(e) · EU GMP Annex 11 §9"
 GENESIS = "GENESIS"
 LOAI = (
     "CAPA_MO", "CAPA_CAP_NHAT", "CAPA_CHUYEN_TRANG_THAI", "CAPA_DANH_GIA_HIEU_LUC", "CAPA_XAC_NHAN_PI", "CAPA_DONG",
@@ -189,9 +192,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"⚪ chưa có sổ vết kiểm toán ở {qd.as_posix()} — chưa có sự kiện chất lượng nào")
             return 0
         if ok:
-            print(f"🟢 vết kiểm toán nguyên vẹn — {n} sự kiện · đầu chuỗi {dau_chuoi(qd)[:16]}")
+            print(f"🟢 vết kiểm toán nguyên vẹn — {n} sự kiện · đầu chuỗi {dau_chuoi(qd)[:16]} · căn cứ {CAN_CU}")
             return 0
-        print(f"🔴 vết kiểm toán HỎNG — {len(loi)} lỗi / {n} sự kiện")
+        print(f"🔴 vết kiểm toán HỎNG — {len(loi)} lỗi / {n} sự kiện · căn cứ {CAN_CU}")
         for x in loi[:20]:
             print(f"  • {x}")
         return 1
