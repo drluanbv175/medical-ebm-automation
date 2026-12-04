@@ -1800,6 +1800,190 @@
    "cu": "    dg[\"muc_2\"] = dg[\"muc_2\"].replace(\"; hiệu ứng thiết kế {de}\", \"\")",
    "moi": "    pass",
    "test": "tests/test_g7_bien_the_k18_20261122.py"
+  },
+  {
+   "ma": "KC-BC-G3-NCP",
+   "chot": "[Bắt chéo·G3] Julious 2004: Var(d̂) = 2σw²/n — tham số không trung tâm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "ncp = abs(hieu_ung) / math.sqrt(2 * sd_trong ** 2 / n)",
+   "moi": "ncp = abs(hieu_ung) / math.sqrt(sd_trong ** 2 / n)",
+   "test": "tests/test_co_mau_bien_the_20261201.py"
+  },
+  {
+   "ma": "KC-BC-G3-CHAN",
+   "chot": "[Bắt chéo·G3] n phải chẵn (hai trình tự cân bằng)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "if int(n) != n or n < 4 or n % 2:",
+   "moi": "if int(n) != n or n < 4:",
+   "test": "tests/test_co_mau_bien_the_20261201.py"
+  },
+  {
+   "ma": "KC-BC-G3-N-KHAI",
+   "chot": "[Bắt chéo·G3] n khai thiếu lực ⇒ lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                    if luc_khai < luc:\n                        loi.append(f\"n={n_khai_nguyen} chỉ đạt lực",
+   "moi": "                    if False:\n                        loi.append(f\"n={n_khai_nguyen} chỉ đạt lực",
+   "test": "tests/test_co_mau_bien_the_20261201.py"
+  },
+  {
+   "ma": "KC-BC-G3-MO-TA",
+   "chot": "[Bắt chéo·G3] mô tả bộ tính nêu công thức (SPIRIT 2025 mục 19)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "so sánh trong người; công thức lực chính xác theo phân phối t không trung tâm, bậc tự do \"",
+   "moi": "so sánh trong người, t không trung tâm, bậc tự do \"",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-DC-PHAN-BO",
+   "chot": "[Bắt chéo·đề cương] câu phân bổ theo trình tự (CONSORT bắt chéo 10)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if ma_bien_the(n) == \"crossover\":\n        return (\"Người tham gia đủ tiêu chuẩn",
+   "moi": "    if False:\n        return (\"Người tham gia đủ tiêu chuẩn",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-DC-NHAN",
+   "chot": "[Bắt chéo·đề cương] nhãn «điều kiện can thiệp/chứng», không «nhóm» (CONSORT bắt chéo 5)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "_NHAN_SO_SANH[\"crossover\"] = _NHAN_SO_SANH[\"stepped_wedge\"]",
+   "moi": "pass",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-DC-MUC-45",
+   "chot": "[Bắt chéo·đề cương] 4.5: mỗi người nhận lần lượt cả hai can thiệp",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if ma_bien_the(n) == \"crossover\":\n        # CONSORT mở rộng cho thử nghiệm bắt chéo 2019 mục 5",
+   "moi": "    if False:\n        # CONSORT mở rộng cho thử nghiệm bắt chéo 2019 mục 5",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-DC-GIA-DINH",
+   "chot": "[Bắt chéo·đề cương] câu giả định độ lệch chuẩn trong người (CONSORT bắt chéo 7a)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        dong += _gia_dinh_bat_cheo(n, bt)",
+   "moi": "        dong += []",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-DC-SO-DO-CHIA",
+   "chot": "[Bắt chéo·đề cương] sơ đồ: n lẻ ⇒ không chia bịa số người mỗi trình tự",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "moi = int(n_phan_tich) // 2 if int(n_phan_tich) > 0 and int(n_phan_tich) % 2 == 0 else None",
+   "moi": "moi = int(n_phan_tich) // 2 if int(n_phan_tich) > 0 else None",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-K17-17A",
+   "chot": "[Bắt chéo·K17] 17a: KTC phải đi cùng so sánh trong người",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "_cung_cau(r\"khoảng tin cậy|\\bKTC\\b|\\bCI\\b|độ chính xác\", TRONG_NGUOI)),",
+   "moi": "r\"khoảng tin cậy|\\bKTC\\b|\\bCI\\b|độ chính xác\"),",
+   "test": "tests/test_k17_chuan_bien_the_20261202.py"
+  },
+  {
+   "ma": "KC-BC-K17-3A-RUA-THAI",
+   "chot": "[Bắt chéo·K17] 3a: độ dài rửa thải phải có số",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"\\s*(để |cho )?(rửa thải|washout)\"),",
+   "moi": "r\"\\s*(để |cho )?(rửa thải|washout)|rửa thải\"),",
+   "test": "tests/test_k17_chuan_bien_the_20261202.py"
+  },
+  {
+   "ma": "KC-BC-K17-7A-TRONG-NGUOI",
+   "chot": "[Bắt chéo·K17] 7a: độ lệch chuẩn phải là TRONG người",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "_cung_cau(r\"độ lệch chuẩn|phương sai|biến thiên|\\bSD\\b|σ\", TRONG_NGUOI, 60)",
+   "moi": "r\"độ lệch chuẩn|phương sai|biến thiên|\\bSD\\b|σ\"",
+   "test": "tests/test_k17_chuan_bien_the_20261202.py"
+  },
+  {
+   "ma": "KC-BC-KBB-NHANH",
+   "chot": "[Bắt chéo·khung bảng] RCT bắt chéo dùng khung theo trình tự × giai đoạn",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if tk == \"rct\" and nc.bien_the == \"crossover\" and any(",
+   "moi": "    if False and any(",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-KBB-NGU-CANH",
+   "chot": "[Bắt chéo·khung bảng] biến thể chỉ đọc khi đúng mã chuỗi",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "bt = BTTK.khoi(meta).get(\"ma\") if tk in (BTTK.tra(meta).get(\"ma_chuoi\") or ()) else \"\"",
+   "moi": "bt = BTTK.khoi(meta).get(\"ma\")",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-KBB-HU-KTC",
+   "chot": "[Bắt chéo·khung bảng] ghi chú bảng hiệu ứng tự nêu KTC của so sánh trong người (17a)",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "Hiệu ứng điều trị kèm KTC 95% ước lượng từ so sánh trong người: hiệu trung ",
+   "moi": "Hiệu ứng điều trị ước lượng từ so sánh trong người: hiệu trung ",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-KBB-AN-TOAN",
+   "chot": "[Bắt chéo·khung bảng] biến cố theo điều kiện và giai đoạn (CONSORT bắt chéo 19)",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if nc.bien_the == \"crossover\":\n        # 04/12/2026 — CONSORT bắt chéo 2019 mục 19",
+   "moi": "    if False:\n        # 04/12/2026 — CONSORT bắt chéo 2019 mục 19",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-SINH-DOI-CHIEU",
+   "chot": "[Bắt chéo·mô phỏng] điều kiện đổi chiều theo trình tự giữa hai giai đoạn",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "toi = (gd == 1) == (t == 1)",
+   "moi": "toi = t == 1",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-SINH-NGUOI",
+   "chot": "[Bắt chéo·mô phỏng] hiệu ứng người chung hai giai đoạn",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "+ s + rng.gauss(0, float(bc[\"sd_trong\"][k])))",
+   "moi": "+ rng.gauss(0, float(bc[\"sd_trong\"][k])))",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-SINH-CAN-BANG",
+   "chot": "[Bắt chéo·mô phỏng] hai trình tự cân bằng 1:1",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "    tt = [k % 2 for k in range(n)]",
+   "moi": "    tt = [rng.randint(0, 1) for k in range(n)]",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-SINH-CALC",
+   "chot": "[Bắt chéo·mô phỏng] nửa hiệu số để trống, tính sau khoá ở G6",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        for cot in bc.get(\"calc\") or []:\n            r[cot] = None",
+   "moi": "        for cot in bc.get(\"calc\") or []:\n            r[cot] = 0",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-SINH-GOI",
+   "chot": "[Bắt chéo·mô phỏng] _ap_bien_the gọi bộ sinh bắt chéo",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "    if bc and pn:\n        _sinh_bat_cheo(rows, bc, pn, rng)",
+   "moi": "    if bc and pn:\n        pass",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-MD-TUYEN-TINH",
+   "chot": "[Bắt chéo·trọn vòng] md_hieu_chinh chỉ đọc β của mô hình tuyến tính",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if khoi.get(\"model\") == \"linear\" else None",
+   "moi": "if khoi.get(\"model\") != \"logistic\" else None",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-KB-N-TUYEN",
+   "chot": "[Bắt chéo·kịch bản] n tuyển = ⌈n phân tích/(1 − bỏ cuộc)⌉ khớp G3",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "BAT_CHEO = {\"n_phan_tich\": 66, \"n_tuyen\": 74,",
+   "moi": "BAT_CHEO = {\"n_phan_tich\": 66, \"n_tuyen\": 70,",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
   }
  ]
 }

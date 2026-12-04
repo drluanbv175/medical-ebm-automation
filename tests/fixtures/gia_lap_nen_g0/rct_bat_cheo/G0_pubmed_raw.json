@@ -1,0 +1,810 @@
+{
+  "sr_ma": [
+    {
+      "pmid": "35983870",
+      "title": "Bedtime dosing of antihypertensive medications: systematic review and consensus statement: International Society of Hypertension position paper endorsed by World Hypertension League and European Society of Hypertension.",
+      "year": "2022",
+      "journal": "Journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35983870/",
+      "authors": "Stergiou G, Brunström M, MacDonald T, Kyriakoulis KG, Bursztyn M"
+    },
+    {
+      "pmid": "42631975",
+      "title": "Phenotype-Dependent Effect of Bedtime Antihypertensive Dosing on Nocturnal Blood Pressure: A Meta-Analysis Guided by Non-Dipper Prevalence.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42631975/",
+      "authors": "Li M, Zhou Z, Fan F, Ma W, Li J"
+    },
+    {
+      "pmid": "42260096",
+      "title": "Chronotherapy in hypertension: a systematic review and meta-analysis of antihypertensive dosing timing on cardiovascular outcomes.",
+      "year": "2026",
+      "journal": "Journal of human hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42260096/",
+      "authors": "Parreira VV, Cheidde L, Silva AD, Megiolaro MDR, Giffoni BN"
+    },
+    {
+      "pmid": "41982670",
+      "title": "Timing of antihypertensive medication (bedtime versus morning) and cardiovascular risk: an updated systematic review and meta-analysis.",
+      "year": "2026",
+      "journal": "Frontiers in pharmacology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41982670/",
+      "authors": "Wang T, Lai S, Wang D, Wang X"
+    },
+    {
+      "pmid": "41605370",
+      "title": "The effect of bedtime vs. morning antihypertensive treatment on cardiovascular events: A meta-analysis.",
+      "year": "2026",
+      "journal": "Journal of cardiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41605370/",
+      "authors": "Hiruma Y, Shimoda TM, Watanabe A, Iwagami M, Slipczuk L"
+    },
+    {
+      "pmid": "41186654",
+      "title": "Bedtime Versus Morning Dosing of Anti-hypertensives: A GRADE-Assessed Meta-Analysis of Randomized Controlled Trials with Trial Sequential Evidence.",
+      "year": "2026",
+      "journal": "High blood pressure & cardiovascular prevention : the official journal of the Italian Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41186654/",
+      "authors": "Rakab MS, Elsalakawi BH, Shubietah A, Maamoun A, Mattar M"
+    },
+    {
+      "pmid": "41028404",
+      "title": "Improvement in nocturnal blood pressure with bedtime antihypertensive administration in older adults aged 65 and above: a systematic review and meta-analysis.",
+      "year": "2025",
+      "journal": "Clinical autonomic research : official journal of the Clinical Autonomic Research Society",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41028404/",
+      "authors": "Saren J, Lieten S, Petrovic M, Islamaj E, Bautmans I"
+    },
+    {
+      "pmid": "40251431",
+      "title": "Chronotherapy for Hypertension: A Meta-Analysis and Systematic Review of RCTs.",
+      "year": "2025",
+      "journal": "American journal of cardiovascular drugs : drugs, devices, and other interventions",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40251431/",
+      "authors": "Kuang H, Li Q, Yi Q, Du H"
+    },
+    {
+      "pmid": "40065523",
+      "title": "Bedtime vs. morning aspirin intake on the diurnal variability of blood pressure and platelet aggregation for the prevention of coronary artery diseases: a systematic review and meta-analysis.",
+      "year": "2025",
+      "journal": "Acta cardiologica",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40065523/",
+      "authors": "Ghazou A, El-Haddad M, Hasan AA, Saleh MA, Mahmoud TA"
+    },
+    {
+      "pmid": "39196688",
+      "title": "Evening dosing versus morning dosing of antihypertensive medications for nocturnal hypertension: a systematic review and meta-analysis of 107 randomized controlled trials.",
+      "year": "2024",
+      "journal": "Journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39196688/",
+      "authors": "Lee EK, Wang S, Ng WL, Ramdzan SN, Tse E"
+    },
+    {
+      "pmid": "38353289",
+      "title": "Evening versus morning dosing regimen drug therapy for hypertension.",
+      "year": "2024",
+      "journal": "The Cochrane database of systematic reviews",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38353289/",
+      "authors": "Wu C, Zhao P, Xu P, Wan C, Singh S"
+    },
+    {
+      "pmid": "37212152",
+      "title": "Timing of Antihypertensive Drug Therapy: A Systematic Review and Meta-Analysis of Randomized Clinical Trials.",
+      "year": "2023",
+      "journal": "Hypertension (Dallas, Tex. : 1979)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37212152/",
+      "authors": "Maqsood MH, Messerli FH, Skolnick AH, Newman JD, Berger JS"
+    },
+    {
+      "pmid": "34906002",
+      "title": "Ingestion-time differences in the pharmacodynamics of dual-combination hypertension therapies: Systematic review and meta-analysis of published human trials.",
+      "year": "2022",
+      "journal": "Chronobiology international",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34906002/",
+      "authors": "Hermida-Ayala RG, Mojón A, Fernández JR, Smolensky MH, Hermida RC"
+    },
+    {
+      "pmid": "34107831",
+      "title": "Systematic review and quality evaluation of published human ingestion-time trials of blood pressure-lowering medications and their combinations.",
+      "year": "2021",
+      "journal": "Chronobiology international",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34107831/",
+      "authors": "Hermida RC, Hermida-Ayala RG, Mojón A, Smolensky MH, Fernández JR"
+    },
+    {
+      "pmid": "34088274",
+      "title": "Chronotherapy for morning blood pressure surge in hypertensive patients: a systematic review and meta-analysis.",
+      "year": "2021",
+      "journal": "BMC cardiovascular disorders",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34088274/",
+      "authors": "Xie Z, Zhang J, Wang C, Yan X"
+    }
+  ],
+  "rct": [
+    {
+      "pmid": "42929421",
+      "title": "Beyond Mean Blood Pressure Reduction: Distributional and Responder Effects of Bedtime Antihypertensive Dosing in Nondipping Hypertension. A Secondary Analysis of a Randomized Controlled Study.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42929421/",
+      "authors": "Farah R, Bragazzi NL, Ceylan HI, Ballout N, Hanna T"
+    },
+    {
+      "pmid": "42230872",
+      "title": "Efficacy and safety of morning or evening antihypertensive drug administration on albuminuria in hypertensive patients: an open-label pilot randomized controlled trial.",
+      "year": "2026",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42230872/",
+      "authors": "Trakarnvanich T, Nochaiwong S, Ruengorn C, Koyratkoson K, Ngamvichchukorn T"
+    },
+    {
+      "pmid": "41766266",
+      "title": "Effect of Morning versus Bedtime Telmisartan on Ambulatory Blood Pressure and Exercise Response in Diabetic Hypertensive Patients: A Randomised Cross-over Trial.",
+      "year": "2026",
+      "journal": "The Nigerian postgraduate medical journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41766266/",
+      "authors": "Teja NR, Rani TS, Karra KR, Kumar JS, Kumar N"
+    },
+    {
+      "pmid": "40632538",
+      "title": "Morning vs Bedtime Dosing and Nocturnal Blood Pressure Reduction in Patients With Hypertension: The OMAN Randomized Clinical Trial.",
+      "year": "2025",
+      "journal": "JAMA network open",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40632538/",
+      "authors": "Ye R, Yang X, Zhang X, Zuo X, Li Y"
+    },
+    {
+      "pmid": "40354050",
+      "title": "Bedtime vs Morning Antihypertensive Medications in Frail Older Adults: The BedMed-Frail Randomized Clinical Trial.",
+      "year": "2025",
+      "journal": "JAMA network open",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40354050/",
+      "authors": "Garrison SR, Youngson ERE, Perry DA, Campbell FN, Korownyk CS"
+    },
+    {
+      "pmid": "40354045",
+      "title": "Antihypertensive Medication Timing and Cardiovascular Events and Death: The BedMed Randomized Clinical Trial.",
+      "year": "2025",
+      "journal": "JAMA",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40354045/",
+      "authors": "Garrison SR, Bakal JA, Kolber MR, Korownyk CS, Green LA"
+    },
+    {
+      "pmid": "37280022",
+      "title": "Tolerability of bedtime diuretics: a prospective cohort analysis.",
+      "year": "2023",
+      "journal": "BMJ open",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37280022/",
+      "authors": "Garrison SR, Kelmer M, Korownyk T, Kolber MR, Allan GM"
+    },
+    {
+      "pmid": "36639984",
+      "title": "Effect of administration of low-dose irbesartan and hydrochlorothiazide combined with levamlodipine at different times on the circadian rhythm of blood pressure and the levels of MMPs and TIMPs in non-dipper patients with grade 1 and 2 hypertension.",
+      "year": "2023",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36639984/",
+      "authors": "Yan P, Luo Y, Zhang J, Liu H, Chen J"
+    },
+    {
+      "pmid": "36240838",
+      "title": "Cardiovascular outcomes in adults with hypertension with evening versus morning dosing of usual antihypertensives in the UK (TIME study): a prospective, randomised, open-label, blinded-endpoint clinical trial.",
+      "year": "2022",
+      "journal": "Lancet (London, England)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36240838/",
+      "authors": "Mackenzie IS, Rogers A, Poulter NR, Williams B, Brown MJ"
+    },
+    {
+      "pmid": "32959110",
+      "title": "The impact of acetylsalicylic acid dosed at bedtime on circadian rhythms of blood pressure in the high-risk group of cardiovascular patients-a randomized, controlled trial.",
+      "year": "2021",
+      "journal": "European journal of clinical pharmacology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32959110/",
+      "authors": "Krasińska B, Paluszkiewicz L, Miciak-Ławicka E, Krasinski M, Rzymski P"
+    },
+    {
+      "pmid": "33026142",
+      "title": "Restoration of nocturnal blood pressure dip and reduction of nocturnal blood pressure with evening anti-hypertensive medication administration in pediatric kidney transplant recipients: A pilot randomized clinical trial.",
+      "year": "2020",
+      "journal": "Pediatric transplantation",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33026142/",
+      "authors": "Sethna CB, Grossman LG, Dhanantwari P, Gurusinghe S, Laney N"
+    },
+    {
+      "pmid": "30354703",
+      "title": "Randomized Crossover Trial of the Impact of Morning or Evening Dosing of Antihypertensive Agents on 24-Hour Ambulatory Blood Pressure.",
+      "year": "2018",
+      "journal": "Hypertension (Dallas, Tex. : 1979)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30354703/",
+      "authors": "Poulter NR, Savopoulos C, Anjum A, Apostolopoulou M, Chapman N"
+    },
+    {
+      "pmid": "29211509",
+      "title": "Pharmacist-based antihypertensive medication review and assignment of morning versus evening dosing of once-daily antihypertensive medications: A pilot study to assess feasibility and efficacy in chronic kidney disease patients.",
+      "year": "2018",
+      "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29211509/",
+      "authors": "Smith JR, Hillman L, Drawz PE"
+    },
+    {
+      "pmid": "29169373",
+      "title": "The Treatment In Morning versus Evening (TIME) study: analysis of recruitment, follow-up and retention rates post-recruitment.",
+      "year": "2017",
+      "journal": "Trials",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29169373/",
+      "authors": "Rorie DA, Flynn RWV, Mackenzie IS, MacDonald TM, Rogers A"
+    },
+    {
+      "pmid": "28598202",
+      "title": "Evaluation of the effect of time dependent dosing on pharmacokinetic and pharmacodynamics of amlodipine in normotensive and hypertensive human subjects.",
+      "year": "2017",
+      "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28598202/",
+      "authors": "Khodadoustan S, Nasri Ashrafi I, Vanaja Satheesh K, Kumar C, Hs S"
+    }
+  ],
+  "guideline": [],
+  "recent": [
+    {
+      "pmid": "36196465",
+      "title": "The HOPE Asia network 2022 up-date consensus statement on morning hypertension management.",
+      "year": "2022",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36196465/",
+      "authors": "Kario K, Wang JG, Chia YC, Wang TD, Li Y"
+    },
+    {
+      "pmid": "35983870",
+      "title": "Bedtime dosing of antihypertensive medications: systematic review and consensus statement: International Society of Hypertension position paper endorsed by World Hypertension League and European Society of Hypertension.",
+      "year": "2022",
+      "journal": "Journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35983870/",
+      "authors": "Stergiou G, Brunström M, MacDonald T, Kyriakoulis KG, Bursztyn M"
+    },
+    {
+      "pmid": "42631975",
+      "title": "Phenotype-Dependent Effect of Bedtime Antihypertensive Dosing on Nocturnal Blood Pressure: A Meta-Analysis Guided by Non-Dipper Prevalence.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42631975/",
+      "authors": "Li M, Zhou Z, Fan F, Ma W, Li J"
+    },
+    {
+      "pmid": "42260096",
+      "title": "Chronotherapy in hypertension: a systematic review and meta-analysis of antihypertensive dosing timing on cardiovascular outcomes.",
+      "year": "2026",
+      "journal": "Journal of human hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42260096/",
+      "authors": "Parreira VV, Cheidde L, Silva AD, Megiolaro MDR, Giffoni BN"
+    },
+    {
+      "pmid": "41982670",
+      "title": "Timing of antihypertensive medication (bedtime versus morning) and cardiovascular risk: an updated systematic review and meta-analysis.",
+      "year": "2026",
+      "journal": "Frontiers in pharmacology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41982670/",
+      "authors": "Wang T, Lai S, Wang D, Wang X"
+    },
+    {
+      "pmid": "41605370",
+      "title": "The effect of bedtime vs. morning antihypertensive treatment on cardiovascular events: A meta-analysis.",
+      "year": "2026",
+      "journal": "Journal of cardiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41605370/",
+      "authors": "Hiruma Y, Shimoda TM, Watanabe A, Iwagami M, Slipczuk L"
+    },
+    {
+      "pmid": "41186654",
+      "title": "Bedtime Versus Morning Dosing of Anti-hypertensives: A GRADE-Assessed Meta-Analysis of Randomized Controlled Trials with Trial Sequential Evidence.",
+      "year": "2026",
+      "journal": "High blood pressure & cardiovascular prevention : the official journal of the Italian Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41186654/",
+      "authors": "Rakab MS, Elsalakawi BH, Shubietah A, Maamoun A, Mattar M"
+    },
+    {
+      "pmid": "41028404",
+      "title": "Improvement in nocturnal blood pressure with bedtime antihypertensive administration in older adults aged 65 and above: a systematic review and meta-analysis.",
+      "year": "2025",
+      "journal": "Clinical autonomic research : official journal of the Clinical Autonomic Research Society",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41028404/",
+      "authors": "Saren J, Lieten S, Petrovic M, Islamaj E, Bautmans I"
+    },
+    {
+      "pmid": "40251431",
+      "title": "Chronotherapy for Hypertension: A Meta-Analysis and Systematic Review of RCTs.",
+      "year": "2025",
+      "journal": "American journal of cardiovascular drugs : drugs, devices, and other interventions",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40251431/",
+      "authors": "Kuang H, Li Q, Yi Q, Du H"
+    },
+    {
+      "pmid": "40065523",
+      "title": "Bedtime vs. morning aspirin intake on the diurnal variability of blood pressure and platelet aggregation for the prevention of coronary artery diseases: a systematic review and meta-analysis.",
+      "year": "2025",
+      "journal": "Acta cardiologica",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40065523/",
+      "authors": "Ghazou A, El-Haddad M, Hasan AA, Saleh MA, Mahmoud TA"
+    }
+  ],
+  "observational": [
+    {
+      "pmid": "42223692",
+      "title": "Influence of antihypertensive drug classes on circadian blood pressure patterns and left ventricular remodeling - a retrospective study.",
+      "year": "2026",
+      "journal": "European journal of clinical pharmacology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42223692/",
+      "authors": "Ma Q, Wang S, Chen H"
+    },
+    {
+      "pmid": "39291839",
+      "title": "Emergency Department and Critical Care Use of Clevidipine for Treatment of Hypertension in Patients With Acute Stroke.",
+      "year": "2025",
+      "journal": "Critical pathways in cardiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39291839/",
+      "authors": "Brehaut SS, Roche AM"
+    },
+    {
+      "pmid": "38017457",
+      "title": "The effects of Olmesartan/amlodipine administered in the Morning or At Night on nocturnal blood pressure reduction in Chinese patients with mild-moderate essential hypertension (OMAN Trial): study protocol for a prospective, multicenter, randomized, open-label clinical trial {1}.",
+      "year": "2023",
+      "journal": "Trials",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38017457/",
+      "authors": "Xu M, Zhang X, Ye R, Liu X, Sun L"
+    },
+    {
+      "pmid": "37796235",
+      "title": "Impact of timing of antihypertensive treatment on mortality: an observational study from the Spanish Ambulatory Blood Pressure Monitoring Registry.",
+      "year": "2024",
+      "journal": "Journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37796235/",
+      "authors": "de la Sierra A, Ruilope LM, Martínez-Camblor P, Vinyoles E, Gorostidi M"
+    },
+    {
+      "pmid": "36810303",
+      "title": "What does the TIME study tell us about morning and evening dosing of antihypertensive medication?",
+      "year": "2023",
+      "journal": "Drug and therapeutics bulletin",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36810303/",
+      "authors": "Khong TK, Lin GS"
+    },
+    {
+      "pmid": "36806380",
+      "title": "Significant Correlates of Nocturnal Hypertension in Patients With Hypertension Who Are Treated With Antihypertensive Drugs.",
+      "year": "2023",
+      "journal": "American journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36806380/",
+      "authors": "Maruhashi T, Kinoshita Y, Ozono R, Nakamaru M, Ninomiya M"
+    },
+    {
+      "pmid": "36625504",
+      "title": "The Controversy of Chronotherapy: Emerging Evidence regarding Bedtime Dosing of Antihypertensive Medications in Non-Arteritic Anterior Ischemic Optic Neuropathy.",
+      "year": "2023",
+      "journal": "Seminars in ophthalmology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36625504/",
+      "authors": "Labowsky MT, Rizzo JF"
+    },
+    {
+      "pmid": "35621005",
+      "title": "A comparison of country-level data from the VISIONARY study examining treatment outcomes with preservative-free tafluprost/timolol fixed-dose combination therapy.",
+      "year": "2022",
+      "journal": "Current medical research and opinion",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35621005/",
+      "authors": "Holló G, Kirwan J, Lopez-Lopez F, Zimina M, Fassari C"
+    },
+    {
+      "pmid": "34757122",
+      "title": "Diagnosis and treatment of arterial hypertension 2021.",
+      "year": "2022",
+      "journal": "Kidney international",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34757122/",
+      "authors": "Ott C, Schmieder RE"
+    }
+  ],
+  "khong_loc": [
+    {
+      "pmid": "43101613",
+      "title": "Circadian Clock: A Non-Negligible Role in Hypertension-Associated Ischemic Stroke.",
+      "year": "2026",
+      "journal": "Reviews in cardiovascular medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43101613/"
+    },
+    {
+      "pmid": "43087887",
+      "title": "Circadian Disruption and the 24-Hour Blood Pressure Phenotype in Arterial Hypertension.",
+      "year": "2026",
+      "journal": "Biomedicines",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43087887/"
+    },
+    {
+      "pmid": "43046313",
+      "title": "Morning Versus Evening Antihypertensive Medication and Risk of Cardiovascular Disease: A Meta-Analysis of Randomized Controlled Trials.",
+      "year": "2026",
+      "journal": "Cardiology in review",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43046313/"
+    },
+    {
+      "pmid": "42929421",
+      "title": "Beyond Mean Blood Pressure Reduction: Distributional and Responder Effects of Bedtime Antihypertensive Dosing in Nondipping Hypertension. A Secondary Analysis of a Randomized Controlled Study.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42929421/"
+    },
+    {
+      "pmid": "42790754",
+      "title": "The rhythm of pressure: Circadian disruption and chronotherapy.",
+      "year": "2026",
+      "journal": "Pharmacology & therapeutics",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42790754/"
+    },
+    {
+      "pmid": "42784004",
+      "title": "Comparative Efficacy of Antihypertensive Chronotherapy Strategies on Cardiovascular Outcomes: A Systematic Review and Exploratory Network Meta-analysis.",
+      "year": "2026",
+      "journal": "Annals of African medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42784004/"
+    },
+    {
+      "pmid": "42665647",
+      "title": "Antihypertensive therapy tailored to the circadian blood pressure profile as precision medicine.",
+      "year": "2026",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42665647/"
+    },
+    {
+      "pmid": "42631975",
+      "title": "Phenotype-Dependent Effect of Bedtime Antihypertensive Dosing on Nocturnal Blood Pressure: A Meta-Analysis Guided by Non-Dipper Prevalence.",
+      "year": "2026",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42631975/"
+    },
+    {
+      "pmid": "42260096",
+      "title": "Chronotherapy in hypertension: a systematic review and meta-analysis of antihypertensive dosing timing on cardiovascular outcomes.",
+      "year": "2026",
+      "journal": "Journal of human hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42260096/"
+    },
+    {
+      "pmid": "42230872",
+      "title": "Efficacy and safety of morning or evening antihypertensive drug administration on albuminuria in hypertensive patients: an open-label pilot randomized controlled trial.",
+      "year": "2026",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42230872/"
+    },
+    {
+      "pmid": "42223692",
+      "title": "Influence of antihypertensive drug classes on circadian blood pressure patterns and left ventricular remodeling - a retrospective study.",
+      "year": "2026",
+      "journal": "European journal of clinical pharmacology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42223692/"
+    },
+    {
+      "pmid": "42157233",
+      "title": "Design considerations for hypertension chronotherapy trials: insights from experience and modelling.",
+      "year": "2026",
+      "journal": "BMC medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42157233/"
+    },
+    {
+      "pmid": "42032275",
+      "title": "Response to Comment on: Effect of morning or evening antihypertensive therapy on heart failure in community resident patients: results of the TIME and BedMed trials.",
+      "year": "2026",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42032275/"
+    },
+    {
+      "pmid": "41994156",
+      "title": "Pre-Emptive Amlodipine for FOLFIRINOX-Induced Hypertensive Crises Without Primary Hypertension: A Novel Chronotherapeutic Strategy.",
+      "year": "2026",
+      "journal": "Clinical case reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41994156/"
+    },
+    {
+      "pmid": "41982670",
+      "title": "Timing of antihypertensive medication (bedtime versus morning) and cardiovascular risk: an updated systematic review and meta-analysis.",
+      "year": "2026",
+      "journal": "Frontiers in pharmacology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41982670/"
+    },
+    {
+      "pmid": "41936787",
+      "title": "Narrative review: The forgotten side of the coin-Hypotension and nocturnal blood pressure declines in ambulatory monitoring.",
+      "year": "2026",
+      "journal": "Medicina clinica",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41936787/"
+    },
+    {
+      "pmid": "41766266",
+      "title": "Effect of Morning versus Bedtime Telmisartan on Ambulatory Blood Pressure and Exercise Response in Diabetic Hypertensive Patients: A Randomised Cross-over Trial.",
+      "year": "2026",
+      "journal": "The Nigerian postgraduate medical journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41766266/"
+    },
+    {
+      "pmid": "41639111",
+      "title": "The effect of evening vs. morning medication on morning blood pressure surge.",
+      "year": "2026",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41639111/"
+    },
+    {
+      "pmid": "41605370",
+      "title": "The effect of bedtime vs. morning antihypertensive treatment on cardiovascular events: A meta-analysis.",
+      "year": "2026",
+      "journal": "Journal of cardiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41605370/"
+    },
+    {
+      "pmid": "41567047",
+      "title": "[Arterial hypertension : what's new in 2025].",
+      "year": "2026",
+      "journal": "Revue medicale suisse",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41567047/"
+    },
+    {
+      "pmid": "41523855",
+      "title": "The Effect of Chronotherapy on Clinical Outcomes in Hypertensive Patients: A Systematic Review and Meta-Analysis Comparing Bedtime Versus Morning Dosing of Antihypertensive Drugs.",
+      "year": "2026",
+      "journal": "Health science reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41523855/"
+    },
+    {
+      "pmid": "41514021",
+      "title": "Supine blood pressure measurement and its emerging role in cardiovascular risk stratification.",
+      "year": "2026",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41514021/"
+    },
+    {
+      "pmid": "41280984",
+      "title": "Unmasking the Clock: Diurnal Blood Pressure Variation in Patients With Type 2 Diabetes Mellitus With Hypertension via Ambulatory Blood Pressure Monitoring (ABPM).",
+      "year": "2025",
+      "journal": "Cureus",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41280984/"
+    },
+    {
+      "pmid": "41186654",
+      "title": "Bedtime Versus Morning Dosing of Anti-hypertensives: A GRADE-Assessed Meta-Analysis of Randomized Controlled Trials with Trial Sequential Evidence.",
+      "year": "2026",
+      "journal": "High blood pressure & cardiovascular prevention : the official journal of the Italian Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41186654/"
+    },
+    {
+      "pmid": "41065280",
+      "title": "Interaction Between Chronotype and the Timing of Antihypertensive Medication on Cardiovascular Events and Death.",
+      "year": "2025",
+      "journal": "Journal of the American Heart Association",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41065280/"
+    },
+    {
+      "pmid": "41028404",
+      "title": "Improvement in nocturnal blood pressure with bedtime antihypertensive administration in older adults aged 65 and above: a systematic review and meta-analysis.",
+      "year": "2025",
+      "journal": "Clinical autonomic research : official journal of the Clinical Autonomic Research Society",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41028404/"
+    },
+    {
+      "pmid": "41010793",
+      "title": "Analysis of 24-Hour Blood Pressure Profile and Antihypertensive Therapy in Male Heart Transplant Patients.",
+      "year": "2025",
+      "journal": "Journal of clinical medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41010793/"
+    },
+    {
+      "pmid": "40927380",
+      "title": "Hypertension burden in CKD: is nocturnal hypertension the primary culprit?",
+      "year": "2025",
+      "journal": "Clinical kidney journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40927380/"
+    },
+    {
+      "pmid": "40672455",
+      "title": "Comparison of nicardipine versus labetalol for time to alteplase administration in acute ischemic stroke.",
+      "year": "2025",
+      "journal": "Frontiers in neurology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40672455/"
+    },
+    {
+      "pmid": "40632538",
+      "title": "Morning vs Bedtime Dosing and Nocturnal Blood Pressure Reduction in Patients With Hypertension: The OMAN Randomized Clinical Trial.",
+      "year": "2025",
+      "journal": "JAMA network open",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40632538/"
+    }
+  ],
+  "true_counts": {
+    "sr_ma": 28,
+    "rct": 69,
+    "guideline": 0,
+    "observational": 60,
+    "recent": 28
+  },
+  "search_provenance": {
+    "co_so_du_lieu": "PubMed (MEDLINE và phần còn lại của PubMed)",
+    "giao_dien": "NCBI E-utilities (esearch/efetch) qua app.sources.pubmed.PubMedClient",
+    "ngay_tra": "2026-12-04T19:21:13",
+    "truy_van_goc": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])",
+    "query_en_do_nguoi_cung_cap": true,
+    "nhanh": {
+      "sr_ma": {
+        "nhom_ket_qua": "sr_ma",
+        "truy_van": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND (systematic review[pt] OR meta-analysis[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND (systematic review[pt] OR meta-analysis[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 28,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "35983870",
+          "42631975",
+          "42260096",
+          "41982670",
+          "41605370",
+          "41186654",
+          "41028404",
+          "40251431",
+          "40065523",
+          "39196688",
+          "38353289",
+          "37212152",
+          "34906002",
+          "34107831",
+          "34088274"
+        ]
+      },
+      "rct": {
+        "nhom_ket_qua": "rct",
+        "truy_van": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND randomized controlled trial[pt]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND randomized controlled trial[pt]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 69,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "42929421",
+          "42230872",
+          "41766266",
+          "40632538",
+          "40354050",
+          "40354045",
+          "37280022",
+          "36639984",
+          "36240838",
+          "32959110",
+          "33026142",
+          "30354703",
+          "29211509",
+          "29169373",
+          "28598202"
+        ]
+      },
+      "guideline": {
+        "nhom_ket_qua": "guideline",
+        "truy_van": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND (guideline[pt] OR practice guideline[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND (guideline[pt] OR practice guideline[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 5,
+        "loai_trung_pmid": true,
+        "so_hit_that": 0,
+        "so_bai_lay_ve": 0,
+        "pmid_lay_ve": []
+      },
+      "observational": {
+        "nhom_ket_qua": "observational",
+        "truy_van": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])",
+        "bo_loc": "(\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "chuoi_hieu_luc": "((\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])) AND (\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 60,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "42223692",
+          "40354045",
+          "39291839",
+          "38017457",
+          "37796235",
+          "37280022",
+          "36810303",
+          "36806380",
+          "36639984",
+          "36625504",
+          "36240838",
+          "35983870",
+          "35621005",
+          "34906002",
+          "34757122"
+        ]
+      },
+      "recent_5yr": {
+        "nhom_ket_qua": "recent",
+        "truy_van": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND 2021:2026[dp]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]) AND 2021:2026[dp]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 10,
+        "loai_trung_pmid": false,
+        "so_hit_that": 28,
+        "so_bai_lay_ve": 10,
+        "pmid_lay_ve": [
+          "36196465",
+          "35983870",
+          "42631975",
+          "42260096",
+          "41982670",
+          "41605370",
+          "41186654",
+          "41028404",
+          "40251431",
+          "40065523"
+        ]
+      },
+      "khong_loc": {
+        "nhom_ket_qua": null,
+        "truy_van": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])",
+        "bo_loc": null,
+        "chuoi_hieu_luc": "((\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH]))",
+        "tran_so_bai": 30,
+        "loai_trung_pmid": false,
+        "chi_ghi_lai": true,
+        "so_hit_that": 338,
+        "so_bai_lay_ve": 30,
+        "pmid_lay_ve": [
+          "43101613",
+          "43087887",
+          "43046313",
+          "42929421",
+          "42790754",
+          "42784004",
+          "42665647",
+          "42631975",
+          "42260096",
+          "42230872",
+          "42223692",
+          "42157233",
+          "42032275",
+          "41994156",
+          "41982670",
+          "41936787",
+          "41766266",
+          "41639111",
+          "41605370",
+          "41567047",
+          "41523855",
+          "41514021",
+          "41280984",
+          "41186654",
+          "41065280",
+          "41028404",
+          "41010793",
+          "40927380",
+          "40672455",
+          "40632538"
+        ],
+        "pmid_bo_loc_da_loai": [
+          "43101613",
+          "43087887",
+          "43046313",
+          "42790754",
+          "42784004",
+          "42665647",
+          "42157233",
+          "42032275",
+          "41994156",
+          "41936787",
+          "41639111",
+          "41567047",
+          "41523855",
+          "41514021",
+          "41280984",
+          "41065280",
+          "41010793",
+          "40927380",
+          "40672455"
+        ]
+      }
+    },
+    "loi_nhanh": {}
+  }
+}

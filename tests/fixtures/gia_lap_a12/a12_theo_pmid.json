@@ -1,5 +1,12 @@
 {
  "retraction": {
+  "15195324": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "15485730": {
    "status": "ok",
    "sources_tried": [
@@ -88,6 +95,13 @@
     "37594186"
    ],
    "withdrawn_correction_notice": false
+  },
+  "19454737": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   },
   "19523535": {
    "status": "ok",
@@ -397,6 +411,13 @@
    ],
    "source": "pubmed"
   },
+  "29211509": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "29632222": {
    "status": "ok",
    "sources_tried": [
@@ -405,6 +426,13 @@
    "source": "pubmed"
   },
   "30159775": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "30354703": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -425,6 +453,13 @@
    ],
    "source": "pubmed"
   },
+  "3042353": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "30424892": {
    "status": "ok",
    "sources_tried": [
@@ -433,6 +468,13 @@
    "source": "pubmed"
   },
   "30709604": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "31366597": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -614,6 +656,13 @@
    ],
    "source": "pubmed"
   },
+  "35983870": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "36002638": {
    "status": "ok",
    "sources_tried": [
@@ -622,6 +671,13 @@
    "source": "pubmed"
   },
   "36089508": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "36240838": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -740,6 +796,13 @@
    ],
    "source": "pubmed"
   },
+  "38353289": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "38366854": {
    "status": "ok",
    "sources_tried": [
@@ -804,6 +867,13 @@
    "source": "pubmed"
   },
   "39194352": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "39196688": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -957,6 +1027,13 @@
    ],
    "source": "pubmed"
   },
+  "40251431": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "40294593": {
    "status": "ok",
    "sources_tried": [
@@ -993,6 +1070,13 @@
    "source": "pubmed"
   },
   "40622370": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "40632538": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1202,6 +1286,13 @@
    ],
    "source": "pubmed"
   },
+  "42260096": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "42263266": {
    "status": "ok",
    "sources_tried": [
@@ -1363,6 +1454,13 @@
    ],
    "source": "pubmed"
   },
+  "42929421": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "42952754": {
    "status": "ok",
    "sources_tried": [
@@ -1379,6 +1477,22 @@
   }
  },
  "metadata": {
+  "15195324": {
+   "status": "resolved",
+   "title": "Sample sizes for clinical trials with normal data.",
+   "authors": "Julious SA",
+   "journal": "Statistics in medicine",
+   "year": "2004",
+   "doi": "10.1002/sim.1783",
+   "n_authors": 1,
+   "authors_6": [
+    "Julious SA"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "23",
+   "issue": "12",
+   "pages": "1921-86"
+  },
   "15485730": {
    "status": "resolved",
    "title": "Patterns of intra-cluster correlation from primary care research to inform study design and analysis.",
@@ -1536,6 +1650,24 @@
    "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
    "year": "2008",
    "doi": "10.1111/j.1751-7176.2008.07572.x"
+  },
+  "19454737": {
+   "status": "resolved",
+   "title": "Use of blood pressure lowering drugs in the prevention of cardiovascular disease: meta-analysis of 147 randomised trials in the context of expectations from prospective epidemiological studies.",
+   "authors": "Law MR, Morris JK, Wald NJ",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2009",
+   "doi": "10.1136/bmj.b1665",
+   "n_authors": 3,
+   "authors_6": [
+    "Law MR",
+    "Morris JK",
+    "Wald NJ"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "338",
+   "pages": "b1665",
+   "pmcid": "PMC2684577"
   },
   "19523535": {
    "status": "resolved",
@@ -2203,6 +2335,25 @@
    "year": "2017",
    "doi": "10.5152/tjg.2017.15"
   },
+  "29211509": {
+   "status": "resolved",
+   "title": "Pharmacist-based antihypertensive medication review and assignment of morning versus evening dosing of once-daily antihypertensive medications: A pilot study to assess feasibility and efficacy in chronic kidney disease patients.",
+   "authors": "Smith JR, Hillman L, Drawz PE",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "year": "2018",
+   "doi": "10.1080/10641963.2017.1411493",
+   "n_authors": 3,
+   "authors_6": [
+    "Smith JR",
+    "Hillman L",
+    "Drawz PE"
+   ],
+   "journal_abbr": "Clin Exp Hypertens",
+   "volume": "40",
+   "issue": "6",
+   "pages": "569-573",
+   "pmcid": "PMC6098414"
+  },
   "29632222": {
    "status": "resolved",
    "title": "Quality of Cardiovascular Disease Care in Small Urban Practices.",
@@ -2230,6 +2381,27 @@
    "volume": "38",
    "issue": "11",
    "pages": "1999-2014"
+  },
+  "30354703": {
+   "status": "resolved",
+   "title": "Randomized Crossover Trial of the Impact of Morning or Evening Dosing of Antihypertensive Agents on 24-Hour Ambulatory Blood Pressure.",
+   "authors": "Poulter NR, Savopoulos C, Anjum A, Apostolopoulou M, Chapman N",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "year": "2018",
+   "doi": "10.1161/HYPERTENSIONAHA.118.11101",
+   "n_authors": 15,
+   "authors_6": [
+    "Poulter NR",
+    "Savopoulos C",
+    "Anjum A",
+    "Apostolopoulou M",
+    "Chapman N",
+    "Cross M"
+   ],
+   "journal_abbr": "Hypertension",
+   "volume": "72",
+   "issue": "4",
+   "pages": "870-873"
   },
   "30383903": {
    "status": "resolved",
@@ -2260,6 +2432,21 @@
    "pages": "k1614",
    "pmcid": "PMC6225589"
   },
+  "3042353": {
+   "status": "resolved",
+   "title": "Responders and non-responders to antihypertensive treatment.",
+   "authors": "Bulpitt CJ",
+   "journal": "Drugs",
+   "year": "1988",
+   "doi": "10.2165/00003495-198800356-00019",
+   "n_authors": 1,
+   "authors_6": [
+    "Bulpitt CJ"
+   ],
+   "journal_abbr": "Drugs",
+   "volume": "35 Suppl 6",
+   "pages": "142-6"
+  },
   "30424892": {
    "status": "resolved",
    "title": "SGLT2 inhibitors for primary and secondary prevention of cardiovascular and renal outcomes in type 2 diabetes: a systematic review and meta-analysis of cardiovascular outcome trials.",
@@ -2288,6 +2475,25 @@
    "journal": "Journal of diabetes and its complications",
    "year": "2019",
    "doi": "10.1016/j.jdiacomp.2019.01.001"
+  },
+  "31366597": {
+   "status": "resolved",
+   "title": "CONSORT 2010 statement: extension to randomised crossover trials.",
+   "authors": "Dwan K, Li T, Altman DG, Elbourne D",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2019",
+   "doi": "10.1136/bmj.l4378",
+   "n_authors": 4,
+   "authors_6": [
+    "Dwan K",
+    "Li T",
+    "Altman DG",
+    "Elbourne D"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "366",
+   "pages": "l4378",
+   "pmcid": "PMC6667942"
   },
   "31535829": {
    "status": "resolved",
@@ -2685,6 +2891,27 @@
    "year": "2022",
    "doi": "10.1590/S0004-2803.202202000-40"
   },
+  "35983870": {
+   "status": "resolved",
+   "title": "Bedtime dosing of antihypertensive medications: systematic review and consensus statement: International Society of Hypertension position paper endorsed by World Hypertension League and European Society of Hypertension.",
+   "authors": "Stergiou G, Brunström M, MacDonald T, Kyriakoulis KG, Bursztyn M",
+   "journal": "Journal of hypertension",
+   "year": "2022",
+   "doi": "10.1097/HJH.0000000000003240",
+   "n_authors": 23,
+   "authors_6": [
+    "Stergiou G",
+    "Brunström M",
+    "MacDonald T",
+    "Kyriakoulis KG",
+    "Bursztyn M",
+    "Khan N"
+   ],
+   "journal_abbr": "J Hypertens",
+   "volume": "40",
+   "issue": "10",
+   "pages": "1847-1858"
+  },
   "36002638": {
    "status": "resolved",
    "title": "Selective serotonin reuptake inhibitors increase risk of upper gastrointestinal bleeding when used with NSAIDs: a systemic review and meta-analysis.",
@@ -2713,6 +2940,31 @@
    "journal": "Primary care diabetes",
    "year": "2022",
    "doi": "10.1016/j.pcd.2022.08.008"
+  },
+  "36240838": {
+   "status": "resolved",
+   "title": "Cardiovascular outcomes in adults with hypertension with evening versus morning dosing of usual antihypertensives in the UK (TIME study): a prospective, randomised, open-label, blinded-endpoint clinical trial.",
+   "authors": "Mackenzie IS, Rogers A, Poulter NR, Williams B, Brown MJ",
+   "journal": "Lancet (London, England)",
+   "year": "2022",
+   "doi": "10.1016/S0140-6736(22)01786-X",
+   "n_authors": 17,
+   "authors_6": [
+    "Mackenzie IS",
+    "Rogers A",
+    "Poulter NR",
+    "Williams B",
+    "Brown MJ",
+    "Webb DJ"
+   ],
+   "nhom_tac_gia": [
+    "TIME Study Group"
+   ],
+   "journal_abbr": "Lancet",
+   "volume": "400",
+   "issue": "10361",
+   "pages": "1417-1425",
+   "pmcid": "PMC9631239"
   },
   "36259143": {
    "status": "resolved",
@@ -2949,6 +3201,28 @@
    "pages": "e076316",
    "pmcid": "PMC10802140"
   },
+  "38353289": {
+   "status": "resolved",
+   "title": "Evening versus morning dosing regimen drug therapy for hypertension.",
+   "authors": "Wu C, Zhao P, Xu P, Wan C, Singh S",
+   "journal": "The Cochrane database of systematic reviews",
+   "year": "2024",
+   "doi": "10.1002/14651858.CD004184.pub3",
+   "n_authors": 7,
+   "authors_6": [
+    "Wu C",
+    "Zhao P",
+    "Xu P",
+    "Wan C",
+    "Singh S",
+    "Varthya SB"
+   ],
+   "journal_abbr": "Cochrane Database Syst Rev",
+   "volume": "2",
+   "issue": "2",
+   "pages": "CD004184",
+   "pmcid": "PMC10865448"
+  },
   "38366854": {
    "status": "resolved",
    "title": "The impact of non-pharmacological interventions on adherence to medication and persistence in dyslipidaemia and hypertension: a systematic review.",
@@ -3093,6 +3367,31 @@
    "journal": "Chronic illness",
    "year": "2025",
    "doi": "10.1177/17423953241277896"
+  },
+  "39196688": {
+   "status": "resolved",
+   "title": "Evening dosing versus morning dosing of antihypertensive medications for nocturnal hypertension: a systematic review and meta-analysis of 107 randomized controlled trials.",
+   "authors": "Lee EK, Wang S, Ng WL, Ramdzan SN, Tse E",
+   "journal": "Journal of hypertension",
+   "year": "2024",
+   "doi": "10.1097/HJH.0000000000003783",
+   "n_authors": 11,
+   "authors_6": [
+    "Lee EK",
+    "Wang S",
+    "Ng WL",
+    "Ramdzan SN",
+    "Tse E",
+    "Chan L"
+   ],
+   "nhom_tac_gia": [
+    "Asia-Pacific Academic Primary Care Group"
+   ],
+   "journal_abbr": "J Hypertens",
+   "volume": "42",
+   "issue": "10",
+   "pages": "1653-1664",
+   "pmcid": "PMC11356681"
   },
   "39332937": {
    "status": "resolved",
@@ -3356,6 +3655,25 @@
    "year": "2025",
    "doi": "10.1515/jpm-2024-0515"
   },
+  "40251431": {
+   "status": "resolved",
+   "title": "Chronotherapy for Hypertension: A Meta-Analysis and Systematic Review of RCTs.",
+   "authors": "Kuang H, Li Q, Yi Q, Du H",
+   "journal": "American journal of cardiovascular drugs : drugs, devices, and other interventions",
+   "year": "2025",
+   "doi": "10.1007/s40256-025-00731-2",
+   "n_authors": 4,
+   "authors_6": [
+    "Kuang H",
+    "Li Q",
+    "Yi Q",
+    "Du H"
+   ],
+   "journal_abbr": "Am J Cardiovasc Drugs",
+   "volume": "25",
+   "issue": "5",
+   "pages": "633-654"
+  },
   "40294593": {
    "status": "resolved",
    "title": "SPIRIT 2025 Statement: Updated Guideline for Protocols of Randomized Trials.",
@@ -3470,6 +3788,28 @@
    "issue": "Suppl 3",
    "pages": "e26500",
    "pmcid": "PMC12232486"
+  },
+  "40632538": {
+   "status": "resolved",
+   "title": "Morning vs Bedtime Dosing and Nocturnal Blood Pressure Reduction in Patients With Hypertension: The OMAN Randomized Clinical Trial.",
+   "authors": "Ye R, Yang X, Zhang X, Zuo X, Li Y",
+   "journal": "JAMA network open",
+   "year": "2025",
+   "doi": "10.1001/jamanetworkopen.2025.19354",
+   "n_authors": 29,
+   "authors_6": [
+    "Ye R",
+    "Yang X",
+    "Zhang X",
+    "Zuo X",
+    "Li Y",
+    "Jia S"
+   ],
+   "journal_abbr": "JAMA Netw Open",
+   "volume": "8",
+   "issue": "7",
+   "pages": "e2519354",
+   "pmcid": "PMC12242701"
   },
   "40678972": {
    "status": "resolved",
@@ -3919,6 +4259,27 @@
    "issue": "8",
    "pages": "7083-7093"
   },
+  "42260096": {
+   "status": "resolved",
+   "title": "Chronotherapy in hypertension: a systematic review and meta-analysis of antihypertensive dosing timing on cardiovascular outcomes.",
+   "authors": "Parreira VV, Cheidde L, Silva AD, Megiolaro MDR, Giffoni BN",
+   "journal": "Journal of human hypertension",
+   "year": "2026",
+   "doi": "10.1038/s41371-026-01164-3",
+   "n_authors": 8,
+   "authors_6": [
+    "Parreira VV",
+    "Cheidde L",
+    "Silva AD",
+    "Megiolaro MDR",
+    "Giffoni BN",
+    "Dos Santos KDA"
+   ],
+   "journal_abbr": "J Hum Hypertens",
+   "volume": "40",
+   "issue": "7",
+   "pages": "515-522"
+  },
   "42263266": {
    "status": "resolved",
    "title": "Effectiveness of Digital Health Interventions to Improve Self-Care in Patients With Chronic Diseases: Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
@@ -4255,6 +4616,28 @@
     "Albogami AF"
    ],
    "journal_abbr": "Diabetes Obes Metab"
+  },
+  "42929421": {
+   "status": "resolved",
+   "title": "Beyond Mean Blood Pressure Reduction: Distributional and Responder Effects of Bedtime Antihypertensive Dosing in Nondipping Hypertension. A Secondary Analysis of a Randomized Controlled Study.",
+   "authors": "Farah R, Bragazzi NL, Ceylan HI, Ballout N, Hanna T",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "year": "2026",
+   "doi": "10.1111/jch.70372",
+   "n_authors": 6,
+   "authors_6": [
+    "Farah R",
+    "Bragazzi NL",
+    "Ceylan HI",
+    "Ballout N",
+    "Hanna T",
+    "Khamisy-Farah R"
+   ],
+   "journal_abbr": "J Clin Hypertens (Greenwich)",
+   "volume": "28",
+   "issue": "10",
+   "pages": "e70372",
+   "pmcid": "PMC13700106"
   },
   "42952754": {
    "status": "resolved",

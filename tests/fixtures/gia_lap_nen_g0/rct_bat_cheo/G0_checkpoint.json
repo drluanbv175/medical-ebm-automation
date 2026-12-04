@@ -1,0 +1,257 @@
+{
+  "study": "ZZCANARY-RCT-BAT-CHEO",
+  "gate": "G0",
+  "gate_status": "DRAFT — CHỜ BÁC SĨ: G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-05, G0-HUMAN-06, G0-HUMAN-07, G0-HUMAN-08",
+  "generated_at": "2026-12-04T19:21:13.150866",
+  "topic": "Uống thuốc hạ áp buổi tối so với buổi sáng và huyết áp tâm trương phòng khám ở người tăng huyết áp ổn định điều trị ngoại trú: thử nghiệm ngẫu nhiên bắt chéo",
+  "base_query": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])",
+  "pubmed_results": {
+    "total_found": 40,
+    "n_pmids": 40,
+    "all_pmids": [
+      "37796235",
+      "30354703",
+      "35621005",
+      "42929421",
+      "40354050",
+      "36196465",
+      "34906002",
+      "40251431",
+      "41605370",
+      "35983870",
+      "34088274",
+      "42223692",
+      "39196688",
+      "33026142",
+      "28598202",
+      "36810303",
+      "41766266",
+      "34107831",
+      "42631975",
+      "40632538",
+      "39291839",
+      "41982670",
+      "36806380",
+      "34757122",
+      "36240838",
+      "29169373",
+      "42230872",
+      "41186654",
+      "38017457",
+      "40065523",
+      "29211509",
+      "37212152",
+      "40354045",
+      "37280022",
+      "36625504",
+      "38353289",
+      "42260096",
+      "41028404",
+      "32959110",
+      "36639984"
+    ],
+    "n_sr": 28,
+    "n_rct": 69,
+    "n_guideline": 0,
+    "n_observational": 60,
+    "n_recent": 28,
+    "most_recent_year": 2026,
+    "counts_are_real": true,
+    "counts_unavailable": [],
+    "query_errors": {}
+  },
+  "n_sr": 28,
+  "n_rct": 69,
+  "n_pmids": 40,
+  "pmids_verified": [
+    "37796235",
+    "30354703",
+    "35621005",
+    "42929421",
+    "40354050",
+    "36196465",
+    "34906002",
+    "40251431",
+    "41605370",
+    "35983870",
+    "34088274",
+    "42223692",
+    "39196688",
+    "33026142",
+    "28598202",
+    "36810303",
+    "41766266",
+    "34107831",
+    "42631975",
+    "40632538",
+    "39291839",
+    "41982670",
+    "36806380",
+    "34757122",
+    "36240838",
+    "29169373",
+    "42230872",
+    "41186654",
+    "38017457",
+    "40065523",
+    "29211509",
+    "37212152",
+    "40354045",
+    "37280022",
+    "36625504",
+    "38353289",
+    "42260096",
+    "41028404",
+    "32959110",
+    "36639984"
+  ],
+  "evidence_note": "MẠNH — có SR/MA (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan)",
+  "evidence_level": "MẠNH — có SR/MA (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan)",
+  "research_gaps": [
+    "Không thấy guideline được PubMed đánh chỉ mục (PubMed, truy vấn G0 «(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])») — văn bản quy phạm trong nước (Bộ Y tế…) và trang hiệp hội KHÔNG nằm trên PubMed: phải rà trước khi kết luận «chưa có»",
+    "Có 2 nghiên cứu đang/sắp tuyển trên ClinicalTrials.gov — cần đối chiếu để tránh trùng lặp (xem §3.6 của G0_A1)"
+  ],
+  "design_suggestion": "Nghiên cứu phân tích dưới nhóm / quần thể đặc thù / pragmatic trial",
+  "novelty_concern": "⚠ Chủ đề đã có nhiều SR/MA → cần biện minh tính mới rõ ràng | ⚠ ClinicalTrials.gov: 2 nghiên cứu ĐANG/SẮP TUYỂN cho truy vấn này (tổng 19 hồ sơ đăng ký). 'Chưa công bố' KHÔNG có nghĩa 'chưa ai làm' — đọc các hồ sơ ở §3.6 trước khi biện minh tính mới; nguy cơ trùng đề tài thật.",
+  "registry_check": {
+    "registry": "ClinicalTrials.gov",
+    "query": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])",
+    "checked": true,
+    "n_trials": 19,
+    "n_active": 2,
+    "trials": [
+      {
+        "nct_id": "NCT02922023",
+        "title": "Management of Uncontrolled Hypertension (HTN)",
+        "status": "TERMINATED",
+        "start_date": "2017-01",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension",
+        "enrollment": 2,
+        "url": "https://clinicaltrials.gov/study/NCT02922023"
+      },
+      {
+        "nct_id": "NCT05322967",
+        "title": "Effect of Chronotherapy on Blood Pressure - Time of Intake of Blood Pressure Lowering Drugs",
+        "status": "UNKNOWN",
+        "start_date": "2022-06-25",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension, Drug Therapy, Primary Health Care",
+        "enrollment": 120,
+        "url": "https://clinicaltrials.gov/study/NCT05322967"
+      },
+      {
+        "nct_id": "NCT05353335",
+        "title": "Chronotherapy in Children With Chronic Kidney Disease",
+        "status": "WITHDRAWN",
+        "start_date": "2025-04",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Chronic Kidney Diseases, Hypertension",
+        "enrollment": 0,
+        "url": "https://clinicaltrials.gov/study/NCT05353335"
+      },
+      {
+        "nct_id": "NCT03626259",
+        "title": "Losartan/Amlodipine on Hemodynamics Parameters and Arterial Stiffness in Arterial Hypertension",
+        "status": "UNKNOWN",
+        "start_date": "2018-08-06",
+        "phases": [
+          "PHASE4"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension",
+        "enrollment": 28,
+        "url": "https://clinicaltrials.gov/study/NCT03626259"
+      },
+      {
+        "nct_id": "NCT00241124",
+        "title": "Comparison Of Morning And Evening Dosing Of Valsartan And Lisinopril In Patients With Diabetes",
+        "status": "COMPLETED",
+        "start_date": "2004-04",
+        "phases": [
+          "PHASE4"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension",
+        "enrollment": 1099,
+        "url": "https://clinicaltrials.gov/study/NCT00241124"
+      }
+    ],
+    "error": null,
+    "checked_at": "2026-12-04T19:21:10",
+    "query_gui_ctgov": "(\"evening dosing\" OR \"bedtime dosing\" OR chronotherapy OR \"dosing time\" OR \"administration time\" ) AND (hypertension OR hypertension ) AND (antihypertensive OR \"Antihypertensive Agents\" )"
+  },
+  "guardrail": {
+    "passed": true,
+    "n_errors": 0,
+    "errors": []
+  },
+  "artifacts": {
+    "A1_markdown": "exports/ZZCANARY-RCT-BAT-CHEO/G0_A1_PICO_FINER_ZZCANARY-RCT-BAT-CHEO.md",
+    "A1_docx": "exports/ZZCANARY-RCT-BAT-CHEO/G0_A1_PICO_FINER_ZZCANARY-RCT-BAT-CHEO.docx"
+  },
+  "pending_doctor_actions": [
+    "Điền gate_params.G0.population/intervention/comparison/outcomes trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy).",
+    "Điền primary_outcome (1 kết cục) + primary_outcome_measure + primary_outcome_timepoint.",
+    "Điền test_type (superiority/non_inferiority/equivalence/descriptive); nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và expected_direction.",
+    "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+    "Viết cho mỗi khoá finer_* một câu kết luận + lý do (F và E máy KHÔNG thể tự đánh giá). Tiêu chí KHÔNG ĐẠT ⇒ đổi câu hỏi nghiên cứu, hoặc ghi rõ vì sao vẫn chấp nhận.",
+    "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true và viết novelty_justification.",
+    "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"35514549f14ee5b0\" (dấu của nội dung đang chốt). Không cần lưu danh tính.",
+    "Tự tra WHO ICTRP (trialsearch.who.int) — và PROSPERO nếu là tổng quan hệ thống — rồi ghi gate_params.G0.registry_manual_checked = {\"ictrp\": \"YYYY-MM-DD\", \"prospero\": \"YYYY-MM-DD\"}; có thử nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn).",
+    "Chạy: python tools/g0_quality_gate.py --study ZZCANARY-RCT-BAT-CHEO"
+  ],
+  "next_gate": "G1 — Thiết kế nghiên cứu (CHỈ sau khi G0 đạt PASS_G0_CONFIRMED)",
+  "disclaimer": "Cần bác sĩ kiểm chứng.",
+  "danh_muc_doc_bo_sung": [],
+  "quality_contract_version": "G0-2026.1",
+  "quality_gate": {
+    "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
+    "contract_version": "G0-2026.1",
+    "automated_checks_passed": true,
+    "human_confirmation_complete": false,
+    "pending_actions": [
+      "Điền gate_params.G0.population/intervention/comparison/outcomes trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy).",
+      "Điền primary_outcome (1 kết cục) + primary_outcome_measure + primary_outcome_timepoint.",
+      "Điền test_type (superiority/non_inferiority/equivalence/descriptive); nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và expected_direction.",
+      "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+      "Viết cho mỗi khoá finer_* một câu kết luận + lý do (F và E máy KHÔNG thể tự đánh giá). Tiêu chí KHÔNG ĐẠT ⇒ đổi câu hỏi nghiên cứu, hoặc ghi rõ vì sao vẫn chấp nhận.",
+      "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true và viết novelty_justification.",
+      "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"35514549f14ee5b0\" (dấu của nội dung đang chốt). Không cần lưu danh tính.",
+      "Tự tra WHO ICTRP (trialsearch.who.int) — và PROSPERO nếu là tổng quan hệ thống — rồi ghi gate_params.G0.registry_manual_checked = {\"ictrp\": \"YYYY-MM-DD\", \"prospero\": \"YYYY-MM-DD\"}; có thử nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn)."
+    ],
+    "dau_van_tay_luc_cham": "35514549f14ee5b0"
+  },
+  "needs_input": {
+    "blocked": true,
+    "reason_code": "MISSING_PICO",
+    "human_message": "G0 đã dựng xong NỀN BẰNG CHỨNG nhưng CÂU HỎI NGHIÊN CỨU chưa được bác sĩ chốt (còn chờ: G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-05, G0-HUMAN-06, G0-HUMAN-07, G0-HUMAN-08). Hệ KHÔNG tự viết PICO thay bác sĩ.",
+    "remediation": {
+      "action": "rerun_with_real_input",
+      "command": "sửa exports/<study>/study_meta.json → gate_params.G0 rồi chạy: python tools/g0_quality_gate.py --study <study>",
+      "study_meta_patch": {
+        "gate_params": {
+          "G0": {
+            "pico_confirmed": true
+          }
+        }
+      },
+      "must_not_fabricate": [
+        "PICO",
+        "primary_outcome",
+        "FINER",
+        "hypothesis"
+      ]
+    },
+    "supplied_by": "doctor"
+  }
+}

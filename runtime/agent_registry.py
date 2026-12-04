@@ -309,8 +309,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 04/12/2026: merge nhánh gốc (#500 chép toàn văn TLTK · #504) vào #505; dieu-phoi-nghien-cuu.md thêm gói ký xác nhận
 # lại cổng — sinh lại manifest agent.
 # 04/12/2026: co-mau-nghien-cuu.md — G3 đọc bộ tính biến thể thiết kế (kịch bản rct_buoc_thang) — sinh lại manifest.
+# 04/12/2026: co-mau-nghien-cuu.md — bộ tính bắt chéo 2×2 (Julious 2004) và CONSORT bắt chéo 2019 — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "922fafadeacdca3415db042e440a4ade71a9b9a210d0fd7b2ab0d3d62b05f750"
+    "174c47ce77d0f21990221a43365ee45e49c04d8a6c83d0abccdc171466de1b70"
 )
 
 MINIMUM_AGENT_COUNT = 64

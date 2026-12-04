@@ -406,7 +406,7 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     phu_thuoc (tuổi). ghep_cap (23/11/2026): bệnh–chứng ghép cặp cá thể 1 ca : so_chung chứng — dòng ca (sinh_du_lieu
     đặt ở mỗi (so_chung + 1) dòng) cùng so_chung dòng sau là MỘT bộ ghép (mã ở cột `cot`); chứng chép đúng biến `dung`
     của ca và lệch không quá `lech[biến]` đơn vị ở biến liên tục. buoc_thang (04/12/2026): RCT cụm bậc thang — xem
-    `_sinh_buoc_thang`."""
+    `_sinh_buoc_thang`. bat_cheo (04/12/2026): RCT bắt chéo 2 × 2, mỗi người một dòng — xem `_sinh_bat_cheo`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -429,6 +429,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     bt = bien_the.get("buoc_thang")
     if bt and kc and pn:
         _sinh_buoc_thang(rows, bt, kc, pn, p0, eff, rng)
+    bc = bien_the.get("bat_cheo")
+    if bc and pn:
+        _sinh_bat_cheo(rows, bc, pn, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -507,6 +510,35 @@ def _sinh_buoc_thang(rows: List[Dict[str, Any]], bt: Mapping[str, Any], kc: str,
             r["ha_tt_t6"] = min(r["ha_tt_t6"], 139) if r[kc] else max(r["ha_tt_t6"], 140)
         if "ngay_ngau_nhien" in r:
             r["ngay_ngau_nhien"] = (date(2027, 3, 1) + timedelta(days=182 * j + rng.randint(0, 150))).isoformat()
+
+
+def _sinh_bat_cheo(rows: List[Dict[str, Any]], bc: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho RCT bắt chéo 2 trình tự × 2 giai đoạn (04/12/2026), mỗi người MỘT dòng.
+
+    Trình tự (`pn`: 1 = tối → sáng, 0 = sáng → tối) cân bằng 1:1 rồi xáo. Với mỗi chỉ số k (khai ở `bc["cot"]`: hai
+    cột giai đoạn 1, 2): Y_gđ = nền + π·[gđ 2] + τ·[đang uống buổi tối] + s_người + e, s_người ~ N(0, sd_giua), e ~ N(0,
+    sd_trong) — đúng mô hình mà bộ tính Julious 2004 giả định (σw = sd_trong). Hiệu ứng người của các chỉ số tương quan
+    qua một nhân tố chung (huyết áp tâm thu và tâm trương cùng người). Làm tròn số nguyên, ép vào khoảng khai ở từ điển.
+    Trường calc (nửa hiệu số) để trống — tính SAU khoá ở G6 bằng công thức phái sinh đã duyệt. Biến cố bất lợi theo
+    từng điều kiện là Bernoulli với tỷ lệ khai ở `bc["bien_co"]`."""
+    n = len(rows)
+    tt = [k % 2 for k in range(n)]
+    rng.shuffle(tt)
+    for r, t in zip(rows, tt):
+        r[pn] = t
+        z = rng.gauss(0, 1)
+        for k, (cot1, cot2) in bc["cot"].items():
+            s = float(bc["sd_giua"][k]) * (z if k == "ha_ttr" else 0.6 * z + 0.8 * rng.gauss(0, 1))
+            lo, hi = bc["khoang"][k]
+            for gd, cot in ((1, cot1), (2, cot2)):
+                toi = (gd == 1) == (t == 1)
+                y = (float(bc["nen"][k]) + (float(bc["giai_doan"][k]) if gd == 2 else 0.0)
+                     + (float(bc["hieu_ung"][k]) if toi else 0.0) + s + rng.gauss(0, float(bc["sd_trong"][k])))
+                r[cot] = int(min(max(round(y), lo), hi))
+        for cot in bc.get("calc") or []:
+            r[cot] = None
+        for cot, ty_le in (bc.get("bien_co") or {}).items():
+            r[cot] = _bern(rng, float(ty_le))
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -2136,7 +2168,7 @@ class TronVong:
     # engine ghi và dẫn ĐÚNG tệp kết quả chứa số đó (bản diễn giải đối chiếu số với tệp nguồn).
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
-                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta")
+                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2173,6 +2205,12 @@ class TronVong:
         if lay == "or_hieu_chinh":
             r = theo_bien((tom.get("multivariate") or {}).get("results"), "OR_adj")
             return r and kq(r["OR_adj"], r.get("CI_95"), r.get("p"), f"{gate}_table4_multivariate.txt", 2)
+        if lay == "md_hieu_chinh":
+            # 04/12/2026: kết cục LIÊN TỤC (kịch bản bắt chéo) — hệ số β của biến nhóm trong hồi quy tuyến tính, đúng
+            # đơn vị đo của kết cục. Mô hình không phải tuyến tính (logistic có OR_adj) ⇒ không có thước đo này.
+            khoi = tom.get("multivariate") or {}
+            r = theo_bien(khoi.get("results"), "beta") if khoi.get("model") == "linear" else None
+            return r and kq(r["beta"], r.get("CI_95"), r.get("p"), f"{gate}_table4_multivariate.txt", 2)
         if lay == "or_firth":  # 23/11/2026: OR Firth (có điều kiện hoặc không) thay mô hình bị rào EPV chặn
             r = theo_bien((tom.get("bien_co_hiem") or {}).get("results"), "OR_adj")
             return r and kq(r["OR_adj"], r.get("CI_95"), r.get("p"), f"{gate}_table4b_bien_co_hiem.txt", 2)

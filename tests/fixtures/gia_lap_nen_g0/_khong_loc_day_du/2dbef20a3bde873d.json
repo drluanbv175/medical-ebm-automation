@@ -1,0 +1,3519 @@
+{
+ "schema": "gia_lap/khong_loc_day_du/v1",
+ "truy_van": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])",
+ "so_hit_that": 338,
+ "so_bai_lay_ve": 338,
+ "ngay_tai": "2026-12-04",
+ "cach": "PubMed E-utilities esearch (sort=date) + esummary, không lọc thiết kế",
+ "ban_ghi": [
+  {
+   "pmid": "43101613",
+   "title": "Circadian Clock: A Non-Negligible Role in Hypertension-Associated Ischemic Stroke.",
+   "year": "2026",
+   "journal": "Reviews in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "43087887",
+   "title": "Circadian Disruption and the 24-Hour Blood Pressure Phenotype in Arterial Hypertension.",
+   "year": "2026",
+   "journal": "Biomedicines",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "43046313",
+   "title": "Morning Versus Evening Antihypertensive Medication and Risk of Cardiovascular Disease: A Meta-Analysis of Randomized Controlled Trials.",
+   "year": "2026",
+   "journal": "Cardiology in review",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42929421",
+   "title": "Beyond Mean Blood Pressure Reduction: Distributional and Responder Effects of Bedtime Antihypertensive Dosing in Nondipping Hypertension. A Secondary Analysis of a Randomized Controlled Study.",
+   "year": "2026",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "42790754",
+   "title": "The rhythm of pressure: Circadian disruption and chronotherapy.",
+   "year": "2026",
+   "journal": "Pharmacology & therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42784004",
+   "title": "Comparative Efficacy of Antihypertensive Chronotherapy Strategies on Cardiovascular Outcomes: A Systematic Review and Exploratory Network Meta-analysis.",
+   "year": "2026",
+   "journal": "Annals of African medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42665647",
+   "title": "Antihypertensive therapy tailored to the circadian blood pressure profile as precision medicine.",
+   "year": "2026",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "42631975",
+   "title": "Phenotype-Dependent Effect of Bedtime Antihypertensive Dosing on Nocturnal Blood Pressure: A Meta-Analysis Guided by Non-Dipper Prevalence.",
+   "year": "2026",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "42260096",
+   "title": "Chronotherapy in hypertension: a systematic review and meta-analysis of antihypertensive dosing timing on cardiovascular outcomes.",
+   "year": "2026",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Systematic Review",
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "42230872",
+   "title": "Efficacy and safety of morning or evening antihypertensive drug administration on albuminuria in hypertensive patients: an open-label pilot randomized controlled trial.",
+   "year": "2026",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "42223692",
+   "title": "Influence of antihypertensive drug classes on circadian blood pressure patterns and left ventricular remodeling - a retrospective study.",
+   "year": "2026",
+   "journal": "European journal of clinical pharmacology",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "42157233",
+   "title": "Design considerations for hypertension chronotherapy trials: insights from experience and modelling.",
+   "year": "2026",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42032275",
+   "title": "Response to Comment on: Effect of morning or evening antihypertensive therapy on heart failure in community resident patients: results of the TIME and BedMed trials.",
+   "year": "2026",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Letter"
+   ]
+  },
+  {
+   "pmid": "41994156",
+   "title": "Pre-Emptive Amlodipine for FOLFIRINOX-Induced Hypertensive Crises Without Primary Hypertension: A Novel Chronotherapeutic Strategy.",
+   "year": "2026",
+   "journal": "Clinical case reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41982670",
+   "title": "Timing of antihypertensive medication (bedtime versus morning) and cardiovascular risk: an updated systematic review and meta-analysis.",
+   "year": "2026",
+   "journal": "Frontiers in pharmacology",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "41936787",
+   "title": "Narrative review: The forgotten side of the coin-Hypotension and nocturnal blood pressure declines in ambulatory monitoring.",
+   "year": "2026",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41766266",
+   "title": "Effect of Morning versus Bedtime Telmisartan on Ambulatory Blood Pressure and Exercise Response in Diabetic Hypertensive Patients: A Randomised Cross-over Trial.",
+   "year": "2026",
+   "journal": "The Nigerian postgraduate medical journal",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Comparative Study"
+   ]
+  },
+  {
+   "pmid": "41639111",
+   "title": "The effect of evening vs. morning medication on morning blood pressure surge.",
+   "year": "2026",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41605370",
+   "title": "The effect of bedtime vs. morning antihypertensive treatment on cardiovascular events: A meta-analysis.",
+   "year": "2026",
+   "journal": "Journal of cardiology",
+   "pubtypes": [
+    "Letter",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "41567047",
+   "title": "[Arterial hypertension : what's new in 2025].",
+   "year": "2026",
+   "journal": "Revue medicale suisse",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "English Abstract"
+   ]
+  },
+  {
+   "pmid": "41523855",
+   "title": "The Effect of Chronotherapy on Clinical Outcomes in Hypertensive Patients: A Systematic Review and Meta-Analysis Comparing Bedtime Versus Morning Dosing of Antihypertensive Drugs.",
+   "year": "2026",
+   "journal": "Health science reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41514021",
+   "title": "Supine blood pressure measurement and its emerging role in cardiovascular risk stratification.",
+   "year": "2026",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41280984",
+   "title": "Unmasking the Clock: Diurnal Blood Pressure Variation in Patients With Type 2 Diabetes Mellitus With Hypertension via Ambulatory Blood Pressure Monitoring (ABPM).",
+   "year": "2025",
+   "journal": "Cureus",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41186654",
+   "title": "Bedtime Versus Morning Dosing of Anti-hypertensives: A GRADE-Assessed Meta-Analysis of Randomized Controlled Trials with Trial Sequential Evidence.",
+   "year": "2026",
+   "journal": "High blood pressure & cardiovascular prevention : the official journal of the Italian Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "41065280",
+   "title": "Interaction Between Chronotype and the Timing of Antihypertensive Medication on Cardiovascular Events and Death.",
+   "year": "2025",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41028404",
+   "title": "Improvement in nocturnal blood pressure with bedtime antihypertensive administration in older adults aged 65 and above: a systematic review and meta-analysis.",
+   "year": "2025",
+   "journal": "Clinical autonomic research : official journal of the Clinical Autonomic Research Society",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "41010793",
+   "title": "Analysis of 24-Hour Blood Pressure Profile and Antihypertensive Therapy in Male Heart Transplant Patients.",
+   "year": "2025",
+   "journal": "Journal of clinical medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40927380",
+   "title": "Hypertension burden in CKD: is nocturnal hypertension the primary culprit?",
+   "year": "2025",
+   "journal": "Clinical kidney journal",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "40672455",
+   "title": "Comparison of nicardipine versus labetalol for time to alteplase administration in acute ischemic stroke.",
+   "year": "2025",
+   "journal": "Frontiers in neurology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40632538",
+   "title": "Morning vs Bedtime Dosing and Nocturnal Blood Pressure Reduction in Patients With Hypertension: The OMAN Randomized Clinical Trial.",
+   "year": "2025",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40354050",
+   "title": "Bedtime vs Morning Antihypertensive Medications in Frail Older Adults: The BedMed-Frail Randomized Clinical Trial.",
+   "year": "2025",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Multicenter Study",
+    "Pragmatic Clinical Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40354045",
+   "title": "Antihypertensive Medication Timing and Cardiovascular Events and Death: The BedMed Randomized Clinical Trial.",
+   "year": "2025",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Pragmatic Clinical Trial",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40271565",
+   "title": "Controversies in hypertension therapy: bedtime dosing or daytime dosing?",
+   "year": "2025",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "40251431",
+   "title": "Chronotherapy for Hypertension: A Meta-Analysis and Systematic Review of RCTs.",
+   "year": "2025",
+   "journal": "American journal of cardiovascular drugs : drugs, devices, and other interventions",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "40195953",
+   "title": "Prognostic Value of Blood Pressure Rhythmicity for Estimated Glomerular Filtration Rate in Male Hypertensive Patients Aged 55 and Older.",
+   "year": "2025",
+   "journal": "Kidney diseases (Basel, Switzerland)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40065523",
+   "title": "Bedtime vs. morning aspirin intake on the diurnal variability of blood pressure and platelet aggregation for the prevention of coronary artery diseases: a systematic review and meta-analysis.",
+   "year": "2025",
+   "journal": "Acta cardiologica",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "40064373",
+   "title": "Toward a personalized chronotherapy of blood pressure.",
+   "year": "2025",
+   "journal": "Biomedical journal",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "39968319",
+   "title": "Home blood pressure during night-time sleep - a feasible treatment target for patients with hypertension: a proof-of-concept randomised controlled trial.",
+   "year": "2025",
+   "journal": "Journal of pharmaceutical policy and practice",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39757639",
+   "title": "Understanding Efficacy of Using ACEIs and ARBs in Chronotherapeutic Treatment of Hypertension: Which Drug When?",
+   "year": "2025",
+   "journal": "Current hypertension reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "39291839",
+   "title": "Emergency Department and Critical Care Use of Clevidipine for Treatment of Hypertension in Patients With Acute Stroke.",
+   "year": "2025",
+   "journal": "Critical pathways in cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39196688",
+   "title": "Evening dosing versus morning dosing of antihypertensive medications for nocturnal hypertension: a systematic review and meta-analysis of 107 randomized controlled trials.",
+   "year": "2024",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "38903038",
+   "title": "Should antihypertensives be administrated at bedtime?",
+   "year": "2024",
+   "journal": "Ugeskrift for laeger",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "English Abstract"
+   ]
+  },
+  {
+   "pmid": "38774676",
+   "title": "Effect of timed dosing of usual antihypertensives according to patient chronotype on cardiovascular outcomes: the Chronotype sub-study cohort of the Treatment in Morning versus Evening (TIME) study.",
+   "year": "2024",
+   "journal": "EClinicalMedicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38506526",
+   "title": "The Option of Chronotherapy of Hypertension.",
+   "year": "2025",
+   "journal": "Cardiology in review",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "38353289",
+   "title": "Evening versus morning dosing regimen drug therapy for hypertension.",
+   "year": "2024",
+   "journal": "The Cochrane database of systematic reviews",
+   "pubtypes": [
+    "Systematic Review",
+    "Meta-Analysis",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38318257",
+   "title": "Demonstrating the Benefits of Antihypertensive Nighttime Dosing and Indapamide Usage in Hypertension Management.",
+   "year": "2024",
+   "journal": "The Journal of pharmacy technology : jPT : official publication of the Association of Pharmacy Technicians",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38197151",
+   "title": "Clinical trial design for assessing hypertension medications: are critical circadian chronopharmacological principles being taking into account?",
+   "year": "2024",
+   "journal": "Expert review of clinical pharmacology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38180364",
+   "title": "[Telmisartan chronotherapy and its influence on the indicators of the daily profile blood pressure.].",
+   "year": "2023",
+   "journal": "Advances in gerontology = Uspekhi gerontologii",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38017457",
+   "title": "The effects of Olmesartan/amlodipine administered in the Morning or At Night on nocturnal blood pressure reduction in Chinese patients with mild-moderate essential hypertension (OMAN Trial): study protocol for a prospective, multicenter, randomized, open-label clinical trial {1}.",
+   "year": "2023",
+   "journal": "Trials",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37967524",
+   "title": "Nighttime administration of antihypertensive medication: a review of chronotherapy in hypertension.",
+   "year": "2024",
+   "journal": "The Korean journal of internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37955827",
+   "title": "Non-Dipping Blood Pressure or Nocturnal Hypertension: Does One Matter More?",
+   "year": "2024",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "37796235",
+   "title": "Impact of timing of antihypertensive treatment on mortality: an observational study from the Spanish Ambulatory Blood Pressure Monitoring Registry.",
+   "year": "2024",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Observational Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37653547",
+   "title": "Statement on chronotherapy for the treatment of hypertension: consensus document from the Korean society of hypertension.",
+   "year": "2023",
+   "journal": "Clinical hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37443261",
+   "title": "Arterial Hypertension-clinical trials update 2023.",
+   "year": "2023",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37327181",
+   "title": "Morning and Bedtime Dosing of Antihypertensives Have Similar Rates of Major Cardiovascular Events.",
+   "year": "2023",
+   "journal": "American family physician",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37280022",
+   "title": "Tolerability of bedtime diuretics: a prospective cohort analysis.",
+   "year": "2023",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37212152",
+   "title": "Timing of Antihypertensive Drug Therapy: A Systematic Review and Meta-Analysis of Randomized Clinical Trials.",
+   "year": "2023",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37027043",
+   "title": "[Does evening dosing of antihypertensive drugs improve outcome?].",
+   "year": "2023",
+   "journal": "Innere Medizin (Heidelberg, Germany)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36967780",
+   "title": "Understanding the dosing-time-dependent antihypertensive effect of valsartan and aspirin through mathematical modeling.",
+   "year": "2023",
+   "journal": "Frontiers in endocrinology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36810303",
+   "title": "What does the TIME study tell us about morning and evening dosing of antihypertensive medication?",
+   "year": "2023",
+   "journal": "Drug and therapeutics bulletin",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "36806380",
+   "title": "Significant Correlates of Nocturnal Hypertension in Patients With Hypertension Who Are Treated With Antihypertensive Drugs.",
+   "year": "2023",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36639984",
+   "title": "Effect of administration of low-dose irbesartan and hydrochlorothiazide combined with levamlodipine at different times on the circadian rhythm of blood pressure and the levels of MMPs and TIMPs in non-dipper patients with grade 1 and 2 hypertension.",
+   "year": "2023",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36625504",
+   "title": "The Controversy of Chronotherapy: Emerging Evidence regarding Bedtime Dosing of Antihypertensive Medications in Non-Arteritic Anterior Ischemic Optic Neuropathy.",
+   "year": "2023",
+   "journal": "Seminars in ophthalmology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36624649",
+   "title": "Insight on Cardiac Chronobiology and Latest Developments of Chronotherapeutic Antihypertensive Interventions for Better Clinical Outcomes.",
+   "year": "2023",
+   "journal": "Current hypertension reviews",
+   "pubtypes": [
+    "Review",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36448463",
+   "title": "Toward Precision Medicine: Circadian Rhythm of Blood Pressure and Chronotherapy for Hypertension - 2021 NHLBI Workshop Report.",
+   "year": "2023",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "36374862",
+   "title": "Dosing time optimization of antihypertensive medications by including the circadian rhythm in pharmacokinetic-pharmacodynamic models.",
+   "year": "2022",
+   "journal": "PLoS computational biology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36369908",
+   "title": "TIME to face the reality about evening dosing of antihypertensive drugs in hypertension.",
+   "year": "2023",
+   "journal": "Blood pressure",
+   "pubtypes": [
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "36240838",
+   "title": "Cardiovascular outcomes in adults with hypertension with evening versus morning dosing of usual antihypertensives in the UK (TIME study): a prospective, randomised, open-label, blinded-endpoint clinical trial.",
+   "year": "2022",
+   "journal": "Lancet (London, England)",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Pragmatic Clinical Trial"
+   ]
+  },
+  {
+   "pmid": "36196467",
+   "title": "Role of α1-blockers in the current management of hypertension.",
+   "year": "2022",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36196465",
+   "title": "The HOPE Asia network 2022 up-date consensus statement on morning hypertension management.",
+   "year": "2022",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Consensus Statement"
+   ]
+  },
+  {
+   "pmid": "36109761",
+   "title": "Masked nocturnal hypertension as a result of high prevalence of non-dippers among apparently well-controlled hypertensive patients with type 2 diabetes mellitus: data from a prospective study.",
+   "year": "2022",
+   "journal": "Diabetology & metabolic syndrome",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35983870",
+   "title": "Bedtime dosing of antihypertensive medications: systematic review and consensus statement: International Society of Hypertension position paper endorsed by World Hypertension League and European Society of Hypertension.",
+   "year": "2022",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Consensus Statement"
+   ]
+  },
+  {
+   "pmid": "35636476",
+   "title": "Controversies in Hypertension I: The Optimal Assessment of Blood Pressure Load and Implications for Treatment.",
+   "year": "2022",
+   "journal": "The American journal of medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "35621005",
+   "title": "A comparison of country-level data from the VISIONARY study examining treatment outcomes with preservative-free tafluprost/timolol fixed-dose combination therapy.",
+   "year": "2022",
+   "journal": "Current medical research and opinion",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34912861",
+   "title": "Dosing Time Matters? Nighttime vs. Daytime Administration of Nifedipine Gastrointestinal Therapeutic System (GITS) or Amlodipine on Non-dipper Hypertension: A Randomized Controlled Trial of NARRAS.",
+   "year": "2021",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34906002",
+   "title": "Ingestion-time differences in the pharmacodynamics of dual-combination hypertension therapies: Systematic review and meta-analysis of published human trials.",
+   "year": "2022",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "34757122",
+   "title": "Diagnosis and treatment of arterial hypertension 2021.",
+   "year": "2022",
+   "journal": "Kidney international",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "34667251",
+   "title": "Factors influencing participation and long-term commitment to self-monitoring of blood pressure in a large remote clinical trial: The treatment in morning versus evening (TIME) study.",
+   "year": "2022",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34636881",
+   "title": "Comparison of premade clevidipine and pharmacy-prepared nicardipine in time to goal systolic blood pressure in acute cerebrovascular accident.",
+   "year": "2022",
+   "journal": "American journal of health-system pharmacy : AJHP : official journal of the American Society of Health-System Pharmacists",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "34601963",
+   "title": "Circadian Rhythm, Clock Genes, and Hypertension: Recent Advances in Hypertension.",
+   "year": "2021",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "34551083",
+   "title": "Impact of bedtime dosing of antihypertensives compared to morning therapy: A meta-analysis of randomised controlled trials.",
+   "year": "2021",
+   "journal": "European journal of preventive cardiology",
+   "pubtypes": [
+    "Letter"
+   ]
+  },
+  {
+   "pmid": "34483421",
+   "title": "Response to Lowering Nighttime Blood Pressure with Bedtime Dosing of Antihypertensive Medications: Controversies in Hypertension - Pro Side of the Argument.",
+   "year": "2021",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "34379438",
+   "title": "Lowering Nighttime Blood Pressure With Bedtime Dosing of Antihypertensive Medications: Controversies in Hypertension-Pro Side of the Argument.",
+   "year": "2021",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34379435",
+   "title": "Lowering Nighttime Blood Pressure With Bedtime Dosing of Antihypertensive Medications: Controversies in Hypertension - Con Side of the Argument.",
+   "year": "2021",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34232677",
+   "title": "Missing Verification of Source Data in Hypertension Research: The HYGIA PROJECT in Perspective.",
+   "year": "2021",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "34190016",
+   "title": "Elevated asleep blood pressure and non-dipper 24h patterning best predict risk for heart failure that can be averted by bedtime hypertension chronotherapy: A review of the published literature.",
+   "year": "2023",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "34107831",
+   "title": "Systematic review and quality evaluation of published human ingestion-time trials of blood pressure-lowering medications and their combinations.",
+   "year": "2021",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "34088274",
+   "title": "Chronotherapy for morning blood pressure surge in hypertensive patients: a systematic review and meta-analysis.",
+   "year": "2021",
+   "journal": "BMC cardiovascular disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "33994681",
+   "title": "Effect of Chronotherapy of Antihypertensives in Chronic Kidney Disease: A Randomized Control Trial.",
+   "year": "2021",
+   "journal": "Indian journal of nephrology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33964827",
+   "title": "CLINICAL, PHARMACOTHERAPEUTIC AND BIORHYTHMOLOGICAL PECULIARITIES OF DEPRESSIVE DISORDERS, COMORBID WITH CARDIOVASCULAR PATHOLOGY.",
+   "year": "2021",
+   "journal": "Georgian medical news",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33849417",
+   "title": "Psychological Continuum of Elderly Patients Suffering from Arterial Hypertension with Metabolic Syndrome, Against the Background of Chronotherapy with a Fixed Combination of Amlodipine, Lisinopril and Rosuvastatin.",
+   "year": "2021",
+   "journal": "Kardiologiia",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33596473",
+   "title": "An overview of the biology of a long-acting inhaled treprostinil prodrug.",
+   "year": "2020",
+   "journal": "Pulmonary pharmacology & therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "33592863",
+   "title": "Comparison of the antihypertensive efficacy of morning and bedtime dosing on reducing morning blood pressure surge: A protocol for systemic review and meta-analysis.",
+   "year": "2021",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33589759",
+   "title": "Home blood pressure monitors owned by participants in a large decentralised clinical trial in hypertension: the Treatment In Morning versus Evening (TIME) study.",
+   "year": "2022",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33571840",
+   "title": "Extent of asleep blood pressure reduction by hypertension medications is ingestion-time dependent: Systematic review and meta-analysis of published human trials.",
+   "year": "2021",
+   "journal": "Sleep medicine reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "33550755",
+   "title": "[The effect of antihypertensive chronotherapy on indicators of the daily blood pressure profile in elderly patients with arterial hypertension with a history of myocardial infarction.].",
+   "year": "2020",
+   "journal": "Advances in gerontology = Uspekhi gerontologii",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33486007",
+   "title": "Ingestion-time differences in the pharmacodynamics of hypertension medications: Systematic review of human chronopharmacology trials.",
+   "year": "2021",
+   "journal": "Advanced drug delivery reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "33437020",
+   "title": "Hypertension trials update.",
+   "year": "2021",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "33342316",
+   "title": "Guidelines for the design and conduct of human clinical trials on ingestion-time differences - chronopharmacology and chronotherapy - of hypertension medications.",
+   "year": "2021",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Clinical Trial Protocol"
+   ]
+  },
+  {
+   "pmid": "33279870",
+   "title": "Chronotherapy of cardiac and vascular disease: timing medications to circadian rhythms to optimize treatment effects and outcomes.",
+   "year": "2021",
+   "journal": "Current opinion in pharmacology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "33243928",
+   "title": "Hype and hope of bedtime dosing of antihypertensives: better to sleep on it?",
+   "year": "2020",
+   "journal": "Drug and therapeutics bulletin",
+   "pubtypes": [
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "33235411",
+   "title": "2020 Consensus Statement of the Taiwan Hypertension Society and the Taiwan Society of Cardiology on Home Blood Pressure Monitoring for the Management of Arterial Hypertension.",
+   "year": "2020",
+   "journal": "Acta Cardiologica Sinica",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "33026142",
+   "title": "Restoration of nocturnal blood pressure dip and reduction of nocturnal blood pressure with evening anti-hypertensive medication administration in pediatric kidney transplant recipients: A pilot randomized clinical trial.",
+   "year": "2020",
+   "journal": "Pediatric transplantation",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "32959110",
+   "title": "The impact of acetylsalicylic acid dosed at bedtime on circadian rhythms of blood pressure in the high-risk group of cardiovascular patients-a randomized, controlled trial.",
+   "year": "2021",
+   "journal": "European journal of clinical pharmacology",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "32948291",
+   "title": "Chronotherapy of Hypertension with Angiotensin Receptor Blockers-A Meta-Analysis of Blood Pressure Measured by Ambulatory Blood Pressure Monitoring in Randomized Trials.",
+   "year": "2021",
+   "journal": "The American journal of the medical sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32940072",
+   "title": "Ingestion-time - relative to circadian rhythms - differences in the pharmacokinetics and pharmacodynamics of hypertension medications.",
+   "year": "2020",
+   "journal": "Expert opinion on drug metabolism & toxicology",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "32936549",
+   "title": "[Anti-hypertensive treatment and chronotherapy : when should the pill be taken ?].",
+   "year": "2020",
+   "journal": "Revue medicale suisse",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32873092",
+   "title": "Ambulatory blood pressure-based inclusion criteria in the Hygia Chronotherapy Trial. Rebuttal to Lemmer and Middeke.",
+   "year": "2020",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "32798138",
+   "title": "[Antihypertensive chronotherapy in type 2 diabetes mellitus: application degree in a community health center in central Spain].",
+   "year": "2020",
+   "journal": "Atencion primaria",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32772186",
+   "title": "Does Timing of Antihypertensive Medication Dosing Matter?",
+   "year": "2020",
+   "journal": "Current cardiology reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "32684071",
+   "title": "Bedtime hypertension chronotherapy best reduces cardiovascular disease risk as corroborated by the Hygia Chronotherapy Trial. Rebuttal to European Society of Hypertension officials.",
+   "year": "2020",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32684008",
+   "title": "Bedtime hypertension chronotherapy best reduces cardiovascular disease risk as documented by MAPEC and Hygia Chronotherapy outcomes trials.",
+   "year": "2020",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32684006",
+   "title": "The Hygia Project and Hygia Chronotherapy Trial: insights of we clinical investigators on the impact of the embedded continuing medical education on primary-care practice and improved patient cardiovascular health.",
+   "year": "2020",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32684004",
+   "title": "Chronotherapy of hypertension: advantages of 48-h ambulatory blood pressure monitoring assessments in MAPEC and Hygia Chronotherapy Trial.",
+   "year": "2020",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32684003",
+   "title": "Blood pressure medication should be routinely dosed at bedtime. An internist's critical appraisal of the editorial by Rainhold Kreutz et al. (2020). Blood pressure medication should not be routinely dosed at bedtime. We must disregard the data from the HYGIA project. Blood Pressure. 29 (3):135-136.",
+   "year": "2020",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32683989",
+   "title": "Current evidence on the circadian-time-dependent effects of hypertension medications and their combinations in relation to findings of MAPEC and Hygia Chronotherapy Trial.",
+   "year": "2020",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32606122",
+   "title": "Translating research evidence into clinical practice: a reminder of important clinical lessons in management of resistant hypertension through a case study in general practice.",
+   "year": "2020",
+   "journal": "BMJ case reports",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32543325",
+   "title": "New perspectives on the definition, diagnosis, and treatment of true arterial hypertension.",
+   "year": "2020",
+   "journal": "Expert opinion on pharmacotherapy",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "32368135",
+   "title": "Isolated Nocturnal Hypertension: What Do We Know and What Can We Do?",
+   "year": "2020",
+   "journal": "Integrated blood pressure control",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "32336474",
+   "title": "Chronotherapy for reduction of cardiovascular risk.",
+   "year": "2020",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "32172412",
+   "title": "New Insights on Chronotherapy in Hypertension: Is Timing Everything?",
+   "year": "2020",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "32073800",
+   "title": "[Morning or evening; What is the best time to take antihypertensive drugs?].",
+   "year": "2020",
+   "journal": "Nederlands tijdschrift voor geneeskunde",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32037893",
+   "title": "Perspectives on the management of hypertension in Japan.",
+   "year": "2020",
+   "journal": "Expert opinion on pharmacotherapy",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "31873937",
+   "title": "[Evening dosing of antihypertensive drugs - future studies should be awaited before changing clinical practice].",
+   "year": "2019",
+   "journal": "Lakartidningen",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "31723974",
+   "title": "Chronotherapy for hypertension: improvement in patient outcomes with bedtime administration of antihypertensive drugs.",
+   "year": "2020",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Editorial",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "31641769",
+   "title": "Bedtime hypertension treatment improves cardiovascular risk reduction: the Hygia Chronotherapy Trial.",
+   "year": "2020",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Controlled Clinical Trial",
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31456375",
+   "title": "Clinical Significance and Therapeutic Implication of Nocturnal Hypertension: Relationship between Nighttime Blood Pressure and Quality of Sleep.",
+   "year": "2019",
+   "journal": "Korean circulation journal",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "31345001",
+   "title": "Anti-hypertensive efficacy of amlodipine dosing during morning versus evening: A meta-analysis.",
+   "year": "2019",
+   "journal": "Reviews in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "31222884",
+   "title": "Chronotherapy as a potential approach to hypertensive patients with elevated heart rate?",
+   "year": "2019",
+   "journal": "British journal of clinical pharmacology",
+   "pubtypes": [
+    "Letter",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31131750",
+   "title": "Considering Circadian Pattern of Blood Pressure in the Treatment of Hypertension via Chronotherapy: A Conducive or Maladroit Approach.",
+   "year": "2019",
+   "journal": "Current drug targets",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "31096810",
+   "title": "Valsartan chronotherapy reverts the non-dipper pattern and improves blood pressure control through mediation of circadian rhythms of the renin-angiotensin system in spontaneous hypertension rats.",
+   "year": "2019",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32422005",
+   "title": "Chronopharmacology: Appraising the Influence of Biorhythms on the Efficacy and Safety of Antihypertensive Drugs.",
+   "year": "2019",
+   "journal": "Critical reviews in eukaryotic gene expression",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "30354703",
+   "title": "Randomized Crossover Trial of the Impact of Morning or Evening Dosing of Antihypertensive Agents on 24-Hour Ambulatory Blood Pressure.",
+   "year": "2018",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30267334",
+   "title": "Chronotherapy for Hypertension.",
+   "year": "2018",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "29880573",
+   "title": "Protocol for assessment of sleep quality and duration in the Treatment In Morning versus Evening (TIME) study: a randomised controlled trial using online patient-reported outcome measures.",
+   "year": "2018",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Clinical Trial Protocol",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29423914",
+   "title": "Hypertension: New perspective on its definition and clinical management by bedtime therapy substantially reduces cardiovascular disease risk.",
+   "year": "2018",
+   "journal": "European journal of clinical investigation",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "29211509",
+   "title": "Pharmacist-based antihypertensive medication review and assignment of morning versus evening dosing of once-daily antihypertensive medications: A pilot study to assess feasibility and efficacy in chronic kidney disease patients.",
+   "year": "2018",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "29169373",
+   "title": "The Treatment In Morning versus Evening (TIME) study: analysis of recruitment, follow-up and retention rates post-recruitment.",
+   "year": "2017",
+   "journal": "Trials",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "29064793",
+   "title": "[Experience and comparison of antihypertensive effect of ace inhibitor spirapril and calcium antagonist amlodipinein standard and chronotherapeutic prescription mode].",
+   "year": "2017",
+   "journal": "Wiadomosci lekarskie (Warsaw, Poland : 1960)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28865784",
+   "title": "Bedtime Chronotherapy with Conventional Hypertension Medications to Target Increased Asleep Blood Pressure Results in Markedly Better Chronoprevention of Cardiovascular and Other Risks than Customary On-awakening Therapy.",
+   "year": "2017",
+   "journal": "Heart failure clinics",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "28865783",
+   "title": "Bedtime Blood Pressure Chronotherapy Significantly Improves Hypertension Management.",
+   "year": "2017",
+   "journal": "Heart failure clinics",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "28665713",
+   "title": "mRNA levels of circadian clock components Bmal1 and Per2 alter independently from dosing time-dependent efficacy of combination treatment with valsartan and amlodipine in spontaneously hypertensive rats.",
+   "year": "2017",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28598202",
+   "title": "Evaluation of the effect of time dependent dosing on pharmacokinetic and pharmacodynamics of amlodipine in normotensive and hypertensive human subjects.",
+   "year": "2017",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "28544243",
+   "title": "Evening versus morning dosing regimen drug therapy for chronic kidney disease patients with hypertension in blood pressure patterns: a systematic review and meta-analysis.",
+   "year": "2017",
+   "journal": "Internal medicine journal",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "28459764",
+   "title": "The effect of the bedtime-dosing doxazosin on nocturnal hypoxia-triggered blood pressure surge in a young adult man with severe obstructive sleep apnea syndrome and a history of three recurrent sleep-onset strokes.",
+   "year": "2017",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Case Reports",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28455314",
+   "title": "Sleep-Time Ambulatory BP Is an Independent Prognostic Marker of CKD.",
+   "year": "2017",
+   "journal": "Journal of the American Society of Nephrology : JASN",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28413970",
+   "title": "Optimizing the Management of Uncontrolled/Resistant Hypertension. The Importance of Sleep Apnoea Syndrome.",
+   "year": "2017",
+   "journal": "Current vascular pharmacology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "28360059",
+   "title": "The chronotherapy of hypertension: or the benefit of taking blood pressure tablets at bedtime.",
+   "year": "2017",
+   "journal": "The British journal of general practice : the journal of the Royal College of General Practitioners",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28164170",
+   "title": "Ambulatory Blood Pressure in Chronic Kidney Disease: Ready for Prime Time?",
+   "year": "2016",
+   "journal": "Kidney international reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27974526",
+   "title": "Chronotherapy for hypertension in obstructive sleep apnoea (CHOSA): a randomised, double-blind, placebo-controlled crossover trial.",
+   "year": "2017",
+   "journal": "Thorax",
+   "pubtypes": [
+    "Clinical Trial, Phase I",
+    "Clinical Trial, Phase II",
+    "Clinical Trial, Phase III",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "27920083",
+   "title": "Nocturnal antihypertensive treatment in patients with type 1 diabetes with autonomic neuropathy and non-dipping: a randomised, placebo-controlled, double-blind cross-over trial.",
+   "year": "2016",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "27844408",
+   "title": "Chronotherapy for hypertension in patients with chronic kidney disease: a systematic review and meta-analysis in non-black patients.",
+   "year": "2017",
+   "journal": "International urology and nephrology",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "27720507",
+   "title": "A pill at bedtime, and your heart is fine? Bedtime hypertension chronotherapy: An opportune and advantageous inexpensive treatment strategy.",
+   "year": "2017",
+   "journal": "Sleep medicine reviews",
+   "pubtypes": [
+    "Editorial",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "27316324",
+   "title": "Sleep-time blood pressure: Unique sensitive prognostic marker of vascular risk and therapeutic target for prevention.",
+   "year": "2017",
+   "journal": "Sleep medicine reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "27241550",
+   "title": "Nocturnal Hypertension: Neglected Issue in Comprehensive Hypertension Management.",
+   "year": "2016",
+   "journal": "Acta medica Indonesiana",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "27221952",
+   "title": "Sleep-time ambulatory blood pressure as a prognostic marker of vascular and other risks and therapeutic target for prevention by hypertension chronotherapy: Rationale and design of the Hygia Project.",
+   "year": "2016",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "27076261",
+   "title": "Circadian mechanisms of 24-hour blood pressure regulation and patterning.",
+   "year": "2017",
+   "journal": "Sleep medicine reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "26861939",
+   "title": "Methods of a large prospective, randomised, open-label, blinded end-point study comparing morning versus evening dosing in hypertensive patients: the Treatment In Morning versus Evening (TIME) study.",
+   "year": "2016",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26770548",
+   "title": "Administration time-dependent effects of combination therapy on ambulatory blood pressure in hypertensive subjects.",
+   "year": "2015",
+   "journal": "International journal of clinical and experimental medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26657008",
+   "title": "Chronotherapy with conventional blood pressure medications improves management of hypertension and reduces cardiovascular and stroke risks.",
+   "year": "2016",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "26643878",
+   "title": "Elevated asleep BP as predictor of type 2 diabetes and therapeutic target for prevention.",
+   "year": "2016",
+   "journal": "Diabetologia",
+   "pubtypes": [
+    "Letter",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "26619657",
+   "title": "[Chronotherapy of hypertension].",
+   "year": "2015",
+   "journal": "Nihon rinsho. Japanese journal of clinical medicine",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26587588",
+   "title": "Ambulatory Blood Pressure Monitoring (ABPM) as the reference standard for diagnosis of hypertension and assessment of vascular risk in adults.",
+   "year": "2015",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "26404624",
+   "title": "Ambulatory blood pressure monitoring in diabetes for the assessment and control of vascular risk.",
+   "year": "2015",
+   "journal": "Endocrinologia y nutricion : organo de la Sociedad Espanola de Endocrinologia y Nutricion",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "26228254",
+   "title": "[Ambulatory blood pressure, chronotherapy of hypertension and glaucoma].",
+   "year": "2016",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26180036",
+   "title": "[Chronotherapy in arterial hypertension].",
+   "year": "2015",
+   "journal": "Hipertension y riesgo vascular",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26160625",
+   "title": "Treatment of Hypertension: Favourable Effect of the Twice-Daily Compared to the Once-Daily (Evening) Administration of Perindopril and Losartan.",
+   "year": "2015",
+   "journal": "Kidney & blood pressure research",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "26077280",
+   "title": "[Chronotherapy with anti-hypertensive drugs and glaucoma].",
+   "year": "2016",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Letter",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "26005390",
+   "title": "Resistant hypertension and chronotherapy.",
+   "year": "2015",
+   "journal": "Materia socio-medica",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "25704348",
+   "title": "Management of hypertension in CKD: beyond the guidelines.",
+   "year": "2015",
+   "journal": "Advances in chronic kidney disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "25704020",
+   "title": "Different chronotherapeutic effects of valsartan and olmesartan in non-dipper hypertensive patients during valsartan treatment at morning.",
+   "year": "2015",
+   "journal": "Journal of pharmacological sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25629366",
+   "title": "Comment on 'Time of administration important? Morning versus evening dosing of valsartan'.",
+   "year": "2015",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Letter",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "25629365",
+   "title": "Comment on 'Time of administration important? Morning versus evening dosing of valsartan'.",
+   "year": "2015",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Letter",
+    "Research Support, Non-U.S. Gov't",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "25515866",
+   "title": "Treatment of hypertension with chronotherapy: is it time of drug administration?",
+   "year": "2015",
+   "journal": "The Annals of pharmacotherapy",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "25341857",
+   "title": "Antihypertensive drug treatment and circadian blood pressure rhythm: a review of the role of chronotherapy in hypertension.",
+   "year": "2015",
+   "journal": "Current pharmaceutical design",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "25341856",
+   "title": "Bedtime hypertension chronotherapy: concepts and patient outcomes.",
+   "year": "2015",
+   "journal": "Current pharmaceutical design",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "25318654",
+   "title": "Evening versus morning dosing of antihypertensive drugs in hypertensive patients with sleep apnoea: a cross-over study.",
+   "year": "2015",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "25293387",
+   "title": "Nocturnal antihypertensive treatment in patients with type 1 diabetes with autonomic neuropathy and non-dipping of blood pressure during night time: protocol for a randomised, placebo-controlled, double-blind, two-way crossover study.",
+   "year": "2014",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25259747",
+   "title": "Targeting nocturnal hypertension in type 2 diabetes mellitus.",
+   "year": "2014",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25259546",
+   "title": "Time of administration important? Morning versus evening dosing of valsartan.",
+   "year": "2015",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "25167754",
+   "title": "[Renin-angiotensin-aldosterone inhibitors for treatment of hypertension with abnormal circadian rhythm of blood pressure].",
+   "year": "2014",
+   "journal": "Nihon rinsho. Japanese journal of clinical medicine",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "25062612",
+   "title": "Hypertensive patients in a general practice setting: comparative analysis between controlled and uncontrolled hypertension.",
+   "year": "2014",
+   "journal": "Revista portuguesa de cardiologia : orgao oficial da Sociedade Portuguesa de Cardiologia = Portuguese journal of cardiology : an official journal of the Portuguese Society of Cardiology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "25056509",
+   "title": "The relationship between nocturnal blood pressure and hemorrhagic stroke in Chinese hypertensive patients.",
+   "year": "2014",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25039609",
+   "title": "Evening dosing of antihypertensive therapy to reduce cardiovascular events: a third type of evidence based on a systematic review and meta-analysis of randomized trials.",
+   "year": "2014",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "24957216",
+   "title": "Is evening dosing of antihypertensive therapy ready for prime time?",
+   "year": "2014",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "24919753",
+   "title": "Profile of interdialytic ambulatory blood pressure in a cohort of Chinese patients.",
+   "year": "2014",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "24787682",
+   "title": "[Chronotherapy with anti-hypertensive drugs to improve blood pressure control and reduce the vascular risk].",
+   "year": "2015",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Editorial",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "24400436",
+   "title": "Chronotherapy of hypertension with combination treatment.",
+   "year": "2013",
+   "journal": "Die Pharmazie",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "24393346",
+   "title": "The effect of continuous nursing intervention guided by chronotherapeutics on ambulatory blood pressure of older hypertensive patients in the community.",
+   "year": "2014",
+   "journal": "Journal of clinical nursing",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "24373519",
+   "title": "Efficacy and safety of nighttime dosing of antihypertensives: review of the literature and design of a pragmatic clinical trial.",
+   "year": "2014",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S.",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "24243991",
+   "title": "Diuretics: a review and update.",
+   "year": "2014",
+   "journal": "Journal of cardiovascular pharmacology and therapeutics",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "24158454",
+   "title": "Blood pressure control and primary prevention of stroke: summary of the recent clinical trial data and meta-analyses.",
+   "year": "2013",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "24009285",
+   "title": "Abnormalities in chronic kidney disease of ambulatory blood pressure 24 h patterning and normalization by bedtime hypertension chronotherapy.",
+   "year": "2014",
+   "journal": "Nephrology, dialysis, transplantation : official publication of the European Dialysis and Transplant Association - European Renal Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23965239",
+   "title": "[Antihypertensives: better evenings than mornings].",
+   "year": "2013",
+   "journal": "Nederlands tijdschrift voor geneeskunde",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "23771662",
+   "title": "Effects of chronotherapy of benazepril on the diurnal profile of RAAS and clock genes in the kidney of 5/6 nephrectomy rats.",
+   "year": "2013",
+   "journal": "Journal of Huazhong University of Science and Technology. Medical sciences = Hua zhong ke ji da xue xue bao. Yi xue Ying De wen ban = Huazhong keji daxue xuebao. Yixue Yingdewen ban",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23666414",
+   "title": "Circadian regulation of renal function and potential role in hypertension.",
+   "year": "2013",
+   "journal": "Current opinion in nephrology and hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "23609565",
+   "title": "Chronotherapy improves blood pressure control and reduces vascular risk in CKD.",
+   "year": "2013",
+   "journal": "Nature reviews. Nephrology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "23569382",
+   "title": "Antihypertensive therapy: nocturnal dippers and nondippers. Do we treat them differently?",
+   "year": "2013",
+   "journal": "Vascular health and risk management",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "23541237",
+   "title": "Toward a personalized chronotherapy of high blood pressure and a circadian overswing.",
+   "year": "2013",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "23514718",
+   "title": "How to use ambulatory blood pressure monitoring in resistant hypertension.",
+   "year": "2013",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "23496856",
+   "title": "Treatment satisfaction is associated with improved quality of life in patients treated with inhaled treprostinil for pulmonary arterial hypertension.",
+   "year": "2013",
+   "journal": "Health and quality of life outcomes",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "23425955",
+   "title": "Effect of tablets with a combination of telmisartan and amlodipine on patients with hypertension: the Cotalo study.",
+   "year": "2013",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23382539",
+   "title": "The evening versus morning polypill utilization study: the TEMPUS rationale and design.",
+   "year": "2014",
+   "journal": "European journal of preventive cardiology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "23282124",
+   "title": "Effect of valsartan with bedtime dosing on chronic kidney disease patients with nondipping blood pressure pattern.",
+   "year": "2013",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "25083241",
+   "title": "Diuretic drugs benefit patients with hypertension more with night-time dosing.",
+   "year": "2012",
+   "journal": "Therapeutic advances in drug safety",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "23181712",
+   "title": "Cardiovascular risk of essential hypertension: influence of class, number, and treatment-time regimen of hypertension medications.",
+   "year": "2013",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23172931",
+   "title": "A trial of 2 strategies to reduce nocturnal blood pressure in blacks with chronic kidney disease.",
+   "year": "2013",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23098160",
+   "title": "Treatment-time regimen of hypertension medications significantly affects ambulatory blood pressure and clinical characteristics of patients with resistant hypertension.",
+   "year": "2013",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23098134",
+   "title": "Administration-time-dependent effects of hypertension treatment on ambulatory blood pressure in patients with chronic kidney disease.",
+   "year": "2013",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23077971",
+   "title": "Administration-time differences in effects of hypertension medications on ambulatory blood pressure regulation.",
+   "year": "2013",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "23016964",
+   "title": "Non-dipping status in arterial hypertension: an overview.",
+   "year": "2014",
+   "journal": "Current vascular pharmacology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "22988714",
+   "title": "[Interest of chronotherapy in arterial hypertension].",
+   "year": "2012",
+   "journal": "Revue medicale suisse",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22844809",
+   "title": "[Drug chronotherapy: the coordination of biological rhythms with medical treatment].",
+   "year": "2012",
+   "journal": "Nihon rinsho. Japanese journal of clinical medicine",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22836387",
+   "title": "Nocturnal medications dosing: does it really make a difference in blood pressure control among patients with chronic kidney disease?",
+   "year": "2012",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "22563335",
+   "title": "Effect of an L- and T-type calcium channel blocker on 24-hour systolic blood pressure and heart rate in hypertensive patients.",
+   "year": "2012",
+   "journal": "Korean circulation journal",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22406464",
+   "title": "Association between asleep blood pressure and brain natriuretic peptide during antihypertensive treatment: the Japan Morning Surge-Target Organ Protection (J-TOP) study.",
+   "year": "2012",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22318846",
+   "title": "[Chronobiology of blood pressure and chronopharmacotherapy of arterial hypertension].",
+   "year": "2012",
+   "journal": "Deutsche medizinische Wochenschrift (1946)",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "22080422",
+   "title": "Chronotherapy in hypertension: a pill at night makes things right?",
+   "year": "2011",
+   "journal": "Journal of the American Society of Nephrology : JASN",
+   "pubtypes": [
+    "Editorial",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "22025630",
+   "title": "Bedtime dosing of antihypertensive medications reduces cardiovascular risk in CKD.",
+   "year": "2011",
+   "journal": "Journal of the American Society of Nephrology : JASN",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22024668",
+   "title": "Both morning and evening dosing of nebivolol reduces trough mean blood pressure surge in hypertensive patients.",
+   "year": "2012",
+   "journal": "Journal of the American Society of Hypertension : JASH",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21975743",
+   "title": "Evening versus morning dosing regimen drug therapy for hypertension.",
+   "year": "2011",
+   "journal": "The Cochrane database of systematic reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "21946541",
+   "title": "Morning dosing of once-daily glaucoma medication is more convenient and may lead to greater adherence than evening dosing.",
+   "year": "2013",
+   "journal": "Journal of glaucoma",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21940489",
+   "title": "Effects of chronotherapy on blood pressure control in non-dipper patients with refractory hypertension.",
+   "year": "2012",
+   "journal": "Nephrology, dialysis, transplantation : official publication of the European Dialysis and Transplant Association - European Renal Association",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "21884956",
+   "title": "Decreasing sleep-time blood pressure determined by ambulatory monitoring reduces cardiovascular risk.",
+   "year": "2011",
+   "journal": "Journal of the American College of Cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21851642",
+   "title": "Comparative efficacy and safety of the fixed versus unfixed combination of latanoprost and timolol in Chinese patients with open-angle glaucoma or ocular hypertension.",
+   "year": "2011",
+   "journal": "BMC ophthalmology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21823969",
+   "title": "Chronotherapy with valsartan/hydrochlorothiazide combination in essential hypertension: improved sleep-time blood pressure control with bedtime dosing.",
+   "year": "2011",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21794845",
+   "title": "Ocular hypotensive effect of the Rho kinase inhibitor AR-12286 in patients with glaucoma and ocular hypertension.",
+   "year": "2011",
+   "journal": "American journal of ophthalmology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21710375",
+   "title": "Is nocturnal blood pressure reduction the secret to reducing the rate of progression of hypertensive chronic kidney disease?",
+   "year": "2011",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "21623223",
+   "title": "Determinants of medication adherence to topical glaucoma therapy.",
+   "year": "2012",
+   "journal": "Journal of glaucoma",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21471971",
+   "title": "Fixed-combination of amlodipine and diuretic chronotherapy in the treatment of essential hypertension: improved blood pressure control with bedtime dosing-a multicenter, open-label randomized study.",
+   "year": "2011",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21383004",
+   "title": "Chronotherapy in Nigerian hypertensives.",
+   "year": "2011",
+   "journal": "Therapeutic advances in cardiovascular disease",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "21372694",
+   "title": "Efficacy of morning and evening dosing of amlodipine/valsartan combination in hypertensive patients uncontrolled by 5 mg of amlodipine.",
+   "year": "2011",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21282930",
+   "title": "Chronopharmacology of angiotensin II-receptor blockers in stroke-prone spontaneously hypertensive rats.",
+   "year": "2011",
+   "journal": "Journal of pharmacological sciences",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22568267",
+   "title": "New proofs concerning benefits from time-scheduled BP-lowering therapy.",
+   "year": "2011",
+   "journal": "Romanian journal of internal medicine = Revue roumaine de medecine interne",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "21166600",
+   "title": "Evaluation of dosing time-related anti-hypertensive efficacy of valsartan in patients with type 2 diabetes.",
+   "year": "2011",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "20930708",
+   "title": "Circadian rhythms in blood pressure regulation and optimization of hypertension treatment with ACE inhibitor and ARB medications.",
+   "year": "2011",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "20854140",
+   "title": "Perspectives on the chronotherapy of hypertension based on the results of the MAPEC study.",
+   "year": "2010",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "20854139",
+   "title": "Influence of circadian time of hypertension treatment on cardiovascular risk: results of the MAPEC study.",
+   "year": "2010",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20828223",
+   "title": "The bedtime administration ameliorates blood pressure variability and reduces urinary albumin excretion in amlodipine-olmesartan combination therapy.",
+   "year": "2010",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "20653455",
+   "title": "Chronotherapy with valsartan/amlodipine fixed combination: improved blood pressure control of essential hypertension with bedtime dosing.",
+   "year": "2010",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20571367",
+   "title": "Administration-time-dependent effects of blood pressure-lowering medications: basis for the chronotherapy of hypertension.",
+   "year": "2010",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "20538051",
+   "title": "Effect of food components and dosing times on the oral pharmacokinetics of nifedipine in rats.",
+   "year": "2010",
+   "journal": "International journal of pharmaceutics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20528636",
+   "title": "Nocturnal nondipping and left ventricular hypertrophy in hypertension: an updated review.",
+   "year": "2010",
+   "journal": "Expert review of cardiovascular therapy",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "20524801",
+   "title": "Administration-time-dependent effects of spirapril on ambulatory blood pressure in uncomplicated essential hypertension.",
+   "year": "2010",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20492060",
+   "title": "Effect on blood pressure of a continued nursing intervention using chronotherapeutics for adult Chinese hypertensive patients.",
+   "year": "2010",
+   "journal": "Journal of clinical nursing",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20404743",
+   "title": "Effect of dosing time of angiotensin II receptor blockade titrated by self-measured blood pressure recordings on cardiorenal protection in hypertensives: the Japan Morning Surge-Target Organ Protection (J-TOP) study.",
+   "year": "2010",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20164834",
+   "title": "A model-based meta-analysis of the effect of latanoprost chronotherapy on the circadian intraocular pressure of patients with glaucoma or ocular hypertension.",
+   "year": "2010",
+   "journal": "Clinical pharmacology and therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20087211",
+   "title": "Managing hypertension in obstructive sleep apnea: the interplay of continuous positive airway pressure, medication and chronotherapy.",
+   "year": "2010",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "19942848",
+   "title": "Treatment of resistant hypertension.",
+   "year": "2009",
+   "journal": "Minerva cardioangiologica",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "19570132",
+   "title": "Potential roles of melatonin and chronotherapy among the new trends in hypertension treatment.",
+   "year": "2009",
+   "journal": "Journal of pineal research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "19543080",
+   "title": "Reduction of morning blood pressure surge after treatment with nifedipine GITS at bedtime, but not upon awakening, in essential hypertension.",
+   "year": "2009",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "19505276",
+   "title": "Management of nocturnal hypertension.",
+   "year": "2009",
+   "journal": "Expert review of cardiovascular therapy",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "19494815",
+   "title": "Obstructive sleep apnea syndrome and hypertension: ambulatory blood pressure.",
+   "year": "2009",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "19449087",
+   "title": "Bedtime administration of long-acting antihypertensive drugs restores normal nocturnal blood pressure fall in nondippers with essential hypertension.",
+   "year": "2009",
+   "journal": "Clinical and experimental nephrology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "19142758",
+   "title": "Administration-time-dependent effects of olmesartan on the ambulatory blood pressure of essential hypertension patients.",
+   "year": "2009",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "21179917",
+   "title": "Bedtime versus at awakening administration of BP lowering drugs--is it the way to success?",
+   "year": "2009",
+   "journal": "Romanian journal of internal medicine = Revue roumaine de medecine interne",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "20230765",
+   "title": "Novel strategies and targets for the management of hypertension.",
+   "year": "2009",
+   "journal": "Advances in pharmacology (San Diego, Calif.)",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "19005898",
+   "title": "Comparison of the effects on ambulatory blood pressure of awakening versus bedtime administration of torasemide in essential hypertension.",
+   "year": "2008",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "18600215",
+   "title": "Chronotherapy with nifedipine GITS in hypertensive patients: improved efficacy and safety with bedtime dosing.",
+   "year": "2008",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "18589219",
+   "title": "Can changing antihypertensive administration time alone reduce the risk for CVD in nondipper patients with CKD?",
+   "year": "2008",
+   "journal": "American journal of kidney diseases : the official journal of the National Kidney Foundation",
+   "pubtypes": [
+    "Comment",
+    "Letter"
+   ]
+  },
+  {
+   "pmid": "18368737",
+   "title": "Chronotherapy in patients with chronic kidney disease to reduce nighttime blood pressure--not ready for prime time.",
+   "year": "2008",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Comment",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "18360620",
+   "title": "Optimal timing for antihypertensive dosing: focus on valsartan.",
+   "year": "2007",
+   "journal": "Therapeutics and clinical risk management",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "18318705",
+   "title": "Chronotherapy beyond blood pressure reduction?",
+   "year": "2008",
+   "journal": "Journal of pineal research",
+   "pubtypes": [
+    "Letter"
+   ]
+  },
+  {
+   "pmid": "18250559",
+   "title": "Add-on effect of bedtime dosing of the alpha(1)-adrenergic receptor antagonist doxazosin on morning hypertension and left ventricular hypertrophy in patients undergoing long-term amlodipine monotherapy.",
+   "year": "2007",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "19555033",
+   "title": "[Individual chronotherapy of essential hypertension and compliance of patients with treatment scheme].",
+   "year": "2008",
+   "journal": "Terapevticheskii arkhiv",
+   "pubtypes": [
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "19480292",
+   "title": "Chronotherapy of hypertension: when can be as important as with what.",
+   "year": "2008",
+   "journal": "Romanian journal of internal medicine = Revue roumaine de medecine interne",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "17968001",
+   "title": "Chronotherapy improves blood pressure control and reverts the nondipper pattern in patients with resistant hypertension.",
+   "year": "2008",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "17701685",
+   "title": "Ambulatory blood pressure monitoring in the prediction of cardiovascular events and effects of chronotherapy: rationale and design of the MAPEC study.",
+   "year": "2007",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "17659807",
+   "title": "Circadian variation of blood pressure: the basis for the chronotherapy of hypertension.",
+   "year": "2007",
+   "journal": "Advanced drug delivery reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "17659803",
+   "title": "Chronotherapy of hypertension: administration-time-dependent effects of treatment on the circadian pattern of blood pressure.",
+   "year": "2007",
+   "journal": "Advanced drug delivery reviews",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "17635851",
+   "title": "Comparison of the efficacy of morning versus evening administration of telmisartan in essential hypertension.",
+   "year": "2007",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "17612946",
+   "title": "Dose- and administration time-dependent effects of nifedipine gits on ambulatory blood pressure in hypertensive subjects.",
+   "year": "2007",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "17489671",
+   "title": "Chronotherapy in hypertensive patients: administration-time dependent effects of treatment on blood pressure regulation.",
+   "year": "2007",
+   "journal": "Expert review of cardiovascular therapy",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "17201272",
+   "title": "[Treatment of patients with essential hypertension using bifunctional 24-hour blood pressure and ECG monitoring].",
+   "year": "2006",
+   "journal": "Klinicheskaia meditsina",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "17198647",
+   "title": "[Chronotherapy with torasemide in hypertensive patients: increased efficacy and therapeutic coverage with bedtime administration].",
+   "year": "2006",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "16875366",
+   "title": "[Circadian rhythm variability in arterial blood pressure].",
+   "year": "2006",
+   "journal": "Revista de enfermeria (Barcelona, Spain)",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "16813211",
+   "title": "[Chronotherapy in hypertension].",
+   "year": "2006",
+   "journal": "Revista de enfermeria (Barcelona, Spain)",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "16763192",
+   "title": "Comparison of tissue plasminogen activator administration management between Telestroke Network hospitals and academic stroke centers: the Telemedical Pilot Project for Integrative Stroke Care in Bavaria/Germany.",
+   "year": "2006",
+   "journal": "Stroke",
+   "pubtypes": [
+    "Comparative Study",
+    "Evaluation Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "16750128",
+   "title": "[Chronotherapy of arterial hypertension].",
+   "year": "2006",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Comment",
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "16708561",
+   "title": "[Telmisartan in monotherapy of essential hypertension in young men--time of drug administration and 24-hours blood pressure and heart rate].",
+   "year": "2005",
+   "journal": "Polskie Archiwum Medycyny Wewnetrznej",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "16669551",
+   "title": "Clinical chronopharmacology of the cardiovascular system: hypertension and coronary heart disease.",
+   "year": "2006",
+   "journal": "La Clinica terapeutica",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "16480770",
+   "title": "The importance of circadian rhythms on drug response in hypertension and coronary heart disease--from mice and man.",
+   "year": "2006",
+   "journal": "Pharmacology & therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "16415538",
+   "title": "\"Cocktail\" antihypertensive chronotherapy for perfect control of morning hypertension in diabetic patients.",
+   "year": "2005",
+   "journal": "Internal medicine (Tokyo, Japan)",
+   "pubtypes": [
+    "Comment",
+    "Editorial"
+   ]
+  },
+  {
+   "pmid": "16148616",
+   "title": "Treatment of non-dipper hypertension with bedtime administration of valsartan.",
+   "year": "2005",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "16147905",
+   "title": "Administration time-dependent effects of valsartan on ambulatory blood pressure in elderly hypertensive subjects.",
+   "year": "2005",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "16046904",
+   "title": "Administration-time-dependent effects of antihypertensive treatment on the circadian pattern of blood pressure.",
+   "year": "2005",
+   "journal": "Current opinion in nephrology and hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "15934903",
+   "title": "Long-acting diltiazem HCl for the chronotherapeutic treatment of hypertension and chronic stable angina pectoris.",
+   "year": "2005",
+   "journal": "Expert opinion on pharmacotherapy",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "15835380",
+   "title": "ACE inhibitors and chronotherapy.",
+   "year": "2005",
+   "journal": "Clinical and experimental hypertension (New York, N.Y. : 1993)",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "15341693",
+   "title": "Nocturnal hypertension: will control of nighttime blood pressure prevent progression of diabetic renal disease?",
+   "year": "2004",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "15332347",
+   "title": "Administration-time-dependent effects of doxazosin GITS on ambulatory blood pressure of hypertensive subjects.",
+   "year": "2004",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "15300155",
+   "title": "Chronotherapy of hypertension.",
+   "year": "2004",
+   "journal": "Current opinion in nephrology and hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "14724422",
+   "title": "Roundtable discussion: chronotherapy and its importance in the management of hypertension.",
+   "year": "2004",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "14689711",
+   "title": "[Optimization of sanatorium treatment of patients with essential hypertension stage II by chronotherapy].",
+   "year": "2003",
+   "journal": "Klinicheskaia meditsina",
+   "pubtypes": [
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "14668570",
+   "title": "Effect of morning and bedtime dosing with cilnidipine on blood pressure, heart rate, and sympathetic nervous activity in essential hypertensive patients.",
+   "year": "2004",
+   "journal": "Journal of cardiovascular pharmacology",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "12874091",
+   "title": "Administration time-dependent effects of valsartan on ambulatory blood pressure in hypertensive subjects.",
+   "year": "2003",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "12781094",
+   "title": "[Administration-time dependent effects of acetyl-salicylic acid on blood pressure in patients with mild essential hypertension].",
+   "year": "2003",
+   "journal": "Medicina clinica",
+   "pubtypes": [
+    "Clinical Trial",
+    "English Abstract",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "12732586",
+   "title": "Administration time-dependent effects of aspirin on blood pressure in untreated hypertensive patients.",
+   "year": "2003",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "12658028",
+   "title": "Therapeutic effects of evening administration of guanabenz and clonidine on morning hypertension: evaluation using home-based blood pressure measurements.",
+   "year": "2003",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Controlled Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "12517683",
+   "title": "Efficacy and safety of a once daily graded-release diltiazem formulation in essential hypertension.",
+   "year": "2003",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "11878051",
+   "title": "[Advantages of capoten chronotherapy of patients with hypertension in an outpatient setting].",
+   "year": "2002",
+   "journal": "Terapevticheskii arkhiv",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "11583143",
+   "title": "Pharmacology of cardiovascular chronotherapeutic agents.",
+   "year": "2001",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "11424664",
+   "title": "[Controlled release diltiazem in monotherapy of hypertension--time of drug administration and circadian blood pressure pattern].",
+   "year": "2000",
+   "journal": "Polskie Archiwum Medycyny Wewnetrznej",
+   "pubtypes": [
+    "Clinical Trial",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "11261739",
+   "title": "Management of antihypertensive treatment with Lisinopril: a chronotherapeutic approach.",
+   "year": "1999",
+   "journal": "European review for medical and pharmacological sciences",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "11206672",
+   "title": "A new chronotherapeutic oral drug absorption system for verapamil optimizes blood pressure control in the morning.",
+   "year": "2001",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "11192138",
+   "title": "Treatment of hypertension in patients > or =65 years of age: experience with amlodipine.",
+   "year": "2000",
+   "journal": "Clinical therapeutics",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "11098347",
+   "title": "A chronobiologic approach to the pharmacotherapy of hypertension and angina.",
+   "year": "2000",
+   "journal": "The Annals of pharmacotherapy",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "10981084",
+   "title": "Chronotherapeutics: are there meaningful differences among antihypertensive drugs?",
+   "year": "1999",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "10975434",
+   "title": "Relevance for chronopharmacology in practical medicine.",
+   "year": "2000",
+   "journal": "Seminars in perinatology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "10904238",
+   "title": "Ambulatory blood pressure monitoring: dippers compared with non-dippers.",
+   "year": "2000",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "10894441",
+   "title": "Circadian heart rate response to chronotherapy versus conventional therapy in patients with hypertension and myocardial ischemia.",
+   "year": "2000",
+   "journal": "Clinical cardiology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "10822410",
+   "title": "Circadian variation of blood pressure and the assessment of antihypertensive therapy.",
+   "year": "1999",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "10757465",
+   "title": "Effect of imidapril in dipper and nondipper hypertensive patients: comparison between morning and evening administration.",
+   "year": "2000",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "10750125",
+   "title": "Hypertension, chronotherapy, and patient management.",
+   "year": "2000",
+   "journal": "The Nurse practitioner",
+   "pubtypes": [
+    "Conference Proceedings"
+   ]
+  },
+  {
+   "pmid": "10480474",
+   "title": "Differential effects of morning and evening dosing of nisoldipine ER on circadian blood pressure and heart rate.",
+   "year": "1999",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "9796379",
+   "title": "[Application of chronotherapy to cardiovascular diseases].",
+   "year": "1998",
+   "journal": "Recenti progressi in medicina",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "9593064",
+   "title": "Effects of amlodipine once or twice daily on circadian blood pressure profile, myocardial hypertrophy, and beta-adrenergic signaling in transgenic hypertensive TGR(mREN2)27 rats.",
+   "year": "1998",
+   "journal": "Journal of cardiovascular pharmacology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "9487426",
+   "title": "Medication compliance among Tanzanian hypertensives.",
+   "year": "1997",
+   "journal": "East African medical journal",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "9471641",
+   "title": "[Compliance and the chronotherapy of refractory arterial hypertension].",
+   "year": "1997",
+   "journal": "Recenti progressi in medicina",
+   "pubtypes": [
+    "Editorial",
+    "English Abstract",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "9462409",
+   "title": "Chronotherapy for coronary heart disease.",
+   "year": "1997",
+   "journal": "Japanese heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "9352396",
+   "title": "Chronopharmacological aspects of PK/PD modelling.",
+   "year": "1997",
+   "journal": "International journal of clinical pharmacology and therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "9042553",
+   "title": "Administration-time-dependent effects of diltiazem on the 24-hour blood pressure profile of essential hypertension patients.",
+   "year": "1997",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "9076842",
+   "title": "Can we use calcium antagonist better in antihypertensive therapy? Circadian consideration.",
+   "year": "1996",
+   "journal": "Pharmacological research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "8853650",
+   "title": "Ambulatory blood pressure monitoring. Application to clinical medicine and antihypertension medication trials.",
+   "year": "1996",
+   "journal": "Annals of the New York Academy of Sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "8853649",
+   "title": "Drug effects on BP rhythm in secondary hypertension.",
+   "year": "1996",
+   "journal": "Annals of the New York Academy of Sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "8725080",
+   "title": "[The treatability of refractory or resistant hypertension by personalized antihypertensive chronotherapy based on ambulatory monitoring of the arterial pressure].",
+   "year": "1996",
+   "journal": "Recenti progressi in medicina",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "9036212",
+   "title": "[A chronobiological approach to correcting disorders of time organization of clofelin hemodynamics in patients with stage II essential hypertension].",
+   "year": "1996",
+   "journal": "Klinicheskaia meditsina",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "7475045",
+   "title": "Effects of the angiotensin II receptor antagonist losartan on 24-hour blood pressure profiles of primary and secondary hypertensive rats.",
+   "year": "1995",
+   "journal": "Journal of cardiovascular pharmacology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "7546498",
+   "title": "Time-dependent effect of isradipine on the nocturnal hypertension in chronic renal failure.",
+   "year": "1995",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "7474823",
+   "title": "[Chronosensitivity to adelphane-esidrex and sinepres and effectiveness of treatment of patients with hypertension].",
+   "year": "1995",
+   "journal": "Klinicheskaia meditsina",
+   "pubtypes": [
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "7511762",
+   "title": "Effects of enalaprilat on circadian profiles in blood pressure and heart rate of spontaneously and transgenic hypertensive rats.",
+   "year": "1994",
+   "journal": "Journal of cardiovascular pharmacology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "1321186",
+   "title": "Candoxatril, a neutral endopeptidase inhibitor: efficacy and tolerability in essential hypertension.",
+   "year": "1992",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  },
+  {
+   "pmid": "1283574",
+   "title": "Use of ambulatory blood pressure monitoring in the management of antihypertensive therapy.",
+   "year": "1992",
+   "journal": "Drugs",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "1799931",
+   "title": "Chronopharmacology of captopril plus hydrochlorothiazide in hypertension: morning versus evening dosing.",
+   "year": "1991",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "3959515",
+   "title": "[Clofeline chronotherapy of patients with essential hypertension].",
+   "year": "1986",
+   "journal": "Klinicheskaia meditsina",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "3870465",
+   "title": "Compliance and compliance-improving strategies in hypertension: the Japanese experience.",
+   "year": "1985",
+   "journal": "Journal of hypertension. Supplement : official journal of the International Society of Hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "3156339",
+   "title": "[Ambulatory measurement of arterial pressure. Diagnostic, prognostic and therapeutic value].",
+   "year": "1985",
+   "journal": "Presse medicale (Paris, France : 1983)",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "3894256",
+   "title": "Influence of the administration time on the antihypertensive and hypokalaemic effects of chlorthalidone in patients with primary hypertension.",
+   "year": "1985",
+   "journal": "International journal of clinical pharmacology research",
+   "pubtypes": [
+    "Clinical Trial",
+    "Controlled Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "363434",
+   "title": "A comparison of slow release oxprenolol with conventional oxprenolol in the treatment of hypertension.",
+   "year": "1978",
+   "journal": "European journal of clinical pharmacology",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Controlled Clinical Trial",
+    "Journal Article"
+   ]
+  }
+ ]
+}

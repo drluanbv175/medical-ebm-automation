@@ -163,6 +163,10 @@ class NguCanh:
     tin_cay: List[Dict[str, Any]] = field(default_factory=list)
     nhan_to: bool = False
     pls: Optional[Dict[str, Any]] = None
+    # 04/12/2026: mã biến thể thiết kế (`gate_params.G1.bien_the_thiet_ke.ma`) khi biến thể chạy trên đúng mã chuỗi —
+    # thử nghiệm BẮT CHÉO trình bày kết cục và tác hại theo ĐIỀU KIỆN × GIAI ĐOẠN, không theo nhóm (CONSORT bắt chéo
+    # 2019 mục 17a, 19); rỗng khi không khai.
+    bien_the: str = ""
 
 
 # ─────────────────────────────── nạp dữ kiện ───────────────────────────────
@@ -327,8 +331,11 @@ def nap_ngu_canh(out_dir: Path, study: str, thiet_ke: str = "", muc_tieu: Option
     import pls_sem as PLS  # noqa: PLC0415
 
     pls = PLS.khoi_g1(meta) if tk == "cross_sectional" else None
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    bt = BTTK.khoi(meta).get("ma") if tk in (BTTK.tra(meta).get("ma_chuoi") or ()) else ""
     return NguCanh(tk, list(muc_tieu or []), bien, list(ma_tran or []), pt, n, hoi_cuu, luong,
-                   tin_cay=tin_cay, nhan_to=nhan_to, pls=pls)
+                   tin_cay=tin_cay, nhan_to=nhan_to, pls=pls, bien_the=str(bt or ""))
 
 
 _THANG_RE = re.compile(r"mức hợp lệ\s*(\d+(?:[.,]\d+)?)\s*[–-]\s*(\d+(?:[.,]\d+)?)", re.I)
@@ -1012,6 +1019,48 @@ def _khung_rct(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]],
                   ghi_chu=["Cột là tỷ lệ kết cục chính của từng nhóm; thanh sai số là KTC 95%."])]
 
 
+def _khung_bat_cheo(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]]) -> List[Khung]:
+    """Thử nghiệm bắt chéo 2 × 2 (04/12/2026): khuôn Hills–Armitage — kết cục của TỪNG trình tự ở mỗi giai đoạn, nửa
+    hiệu số giai đoạn, rồi hiệu ứng điều trị TRONG NGƯỜI (hiệu trung bình nửa hiệu số giữa hai trình tự) và hiệu ứng
+    giai đoạn kèm KTC 95% (CONSORT bắt chéo 2019 mục 17a: kết quả theo can thiệp và giai đoạn + ước lượng hiệu ứng
+    trong người). Khuôn RCT song song in «n/N (%) theo nhóm» và biểu đồ tỷ lệ theo nhóm phân bổ — sai cho thiết kế mà
+    mỗi người nhận cả hai điều kiện."""
+    tt = [c.replace(f"(n = {X})", "").strip() for c in _cot_nhom(nc, _bien_nhom(nc), ("Trình tự 1", "Trình tự 2"))[:2]]
+    kq = [r for r in dong_mt if (r.get("vai_tro") or "") in ("ket_cuc_chinh", "ket_cuc_phu")] or \
+        _dong_ma_tran(nc, vai=("ket_cuc_chinh", "ket_cuc_phu"))
+    cot = ["Kết cục / chỉ số"] + [f"{t}: TB ± ĐLC" for t in tt]
+    tb = f"{X} ± {X}"
+    dong: List[List[str]] = []
+    nhan_fp: List[str] = []
+    for r in kq or [{"bien": "", "khai_niem": "Kết cục chính", "vai_tro": "ket_cuc_chinh"}]:
+        vai = "chính" if (r.get("vai_tro") or "") == "ket_cuc_chinh" else "phụ"
+        ten = _nhan_bien(nc, (r.get("bien") or "").strip(), r.get("khai_niem") or "") if r.get("bien") else \
+            _hoa_dau(r.get("khai_niem") or "Kết cục chính")
+        nhan_fp.append(f"{ten} (kết cục {vai})")
+        dong += [[f"{ten} (kết cục {vai}) — giai đoạn 1", tb, tb],
+                 [f"{ten} (kết cục {vai}) — giai đoạn 2", tb, tb],
+                 [f"{ten} (kết cục {vai}) — nửa hiệu số (giai đoạn 1 − giai đoạn 2)/2", tb, tb]]
+    cot_hu = ["Kết cục", "Hiệu ứng điều trị trong người (can thiệp − chứng), MD (KTC 95%)",
+              "Hiệu ứng giai đoạn, MD (KTC 95%)", "p"]
+    dong_hu = [[x, f"{X} ({X} – {X})", f"{X} ({X} – {X})", X] for x in nhan_fp]
+    ghi = _ghi_chu(cot, dong, ["Bảng trình bày kết quả của từng can thiệp ở từng giai đoạn: mỗi người đóng góp số "
+                               "liệu ở cả hai giai đoạn, hàng giai đoạn 1 và giai đoạn 2 cho biết kết cục dưới điều "
+                               "kiện mà trình tự đã phân bổ; nửa hiệu số là đơn vị phân tích của so sánh trong người."])
+    ghi_hu = _ghi_chu(cot_hu, dong_hu, ["Hiệu ứng điều trị kèm KTC 95% ước lượng từ so sánh trong người: hiệu trung "
+                                        "bình nửa hiệu số giữa hai trình tự (hồi quy tuyến tính nửa hiệu số theo "
+                                        "trình tự, đã loại hiệu ứng giai đoạn); hiệu ứng "
+                                        "giai đoạn (giai đoạn 2 − giai đoạn 1) = tổng trung bình nửa hiệu số của "
+                                        "hai trình tự, đổi dấu. Phân tích theo trình tự đã phân bổ."])
+    return [Khung("bang", f"{_hoa_dau(ten_mt)} — kết cục theo trình tự và giai đoạn (Mục tiêu {k})", cot, dong, ghi),
+            Khung("bang", f"Hiệu ứng điều trị trong người và hiệu ứng giai đoạn (Mục tiêu {k})", cot_hu, dong_hu,
+                  ghi_hu),
+            Khung("bieu_do", f"Hiệu ứng điều trị trong người kèm KTC 95% (Mục tiêu {k})",
+                  dac_ta={"kieu": "forest", "nhan": nhan_fp, "ref": 0.0,
+                          "truc_x": "Hiệu can thiệp − chứng (KTC 95%)", "log": False},
+                  ghi_chu=["Điểm là hiệu ứng điều trị trong người, đoạn ngang là KTC 95%; đường dọc tại 0 là không "
+                           "có khác biệt giữa hai điều kiện."])]
+
+
 def _khung_chan_doan(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
     bang22 = Khung("bang", f"Kết quả xét nghiệm chỉ điểm so với tiêu chuẩn tham chiếu (Mục tiêu {k})",
                    ["Xét nghiệm chỉ điểm", "Tiêu chuẩn tham chiếu dương tính", "Tiêu chuẩn tham chiếu âm tính", "Tổng"],
@@ -1094,6 +1143,8 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
         return _khung_gop(nc, k, ten_mt)
     if tk == "qualitative":
         return _khung_dinh_tinh(nc, k, ten_mt)
+    if tk == "rct" and nc.bien_the == "crossover" and any((r.get("vai_tro") or "") == "phoi_nhiem" for r in dong_mt):
+        return _khung_bat_cheo(nc, k, ten_mt, dong_mt)
     if tk == "rct" and any((r.get("vai_tro") or "") == "phoi_nhiem" for r in dong_mt):
         return _khung_rct(nc, k, ten_mt, dong_mt, pts)
     if _la_muc_tieu_pls(nc, dong_mt, pts):
@@ -1342,6 +1393,18 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
 def _khung_an_toan(nc: NguCanh) -> List[Khung]:
     if nc.thiet_ke != "rct":
         return []
+    if nc.bien_the == "crossover":
+        # 04/12/2026 — CONSORT bắt chéo 2019 mục 19: tác hại quy về ĐIỀU KIỆN đang nhận và GIAI ĐOẠN xảy ra, kể cả rửa
+        # thải. Bảng theo trình tự phân bổ (khuôn song song) trộn biến cố của cả hai điều kiện trong mỗi cột.
+        cot = ["Biến cố", "Điều kiện can thiệp: n (%)", "Điều kiện chứng: n (%)", "Thời gian rửa thải: n (%)"]
+        dong = [[t, f"{X} ({X})", f"{X} ({X})", f"{X} ({X})"] for t in
+                ("Có ít nhất một biến cố bất lợi", "Biến cố bất lợi nghiêm trọng",
+                 "Ngừng can thiệp do biến cố bất lợi")]
+        return [Khung("bang", "Biến cố bất lợi theo điều kiện can thiệp và giai đoạn", cot, dong,
+                      _ghi_chu(cot, dong, ["Mỗi biến cố được quy về điều kiện đang nhận và giai đoạn xảy ra; biến cố "
+                                           "trong thời gian rửa thải trình bày ở cột riêng. Mẫu số của mỗi cột là số "
+                                           "người có theo dõi trong điều kiện hoặc giai đoạn đó; mỗi người được tính "
+                                           "một lần cho mỗi loại biến cố trong mỗi cột."]))]
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))[:2]]
     bc = [r for r in nc.ma_tran if re.search(r"biến cố|an toàn|tác dụng", str(r.get("khai_niem") or ""), re.I)]
     dong = [[_nhan_bien(nc, r["bien"].strip(), r.get("khai_niem") or ""), f"{X} ({X})", f"{X} ({X})"] for r in bc]

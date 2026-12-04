@@ -436,7 +436,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                         "mo_ta": "⚪ bộ tính bắt chéo cần scipy (t không trung tâm) — môi trường này thiếu; con số ở "
                                  "co_mau do thống kê viên tính và khai nguồn"}
             mo_ta = (f"{kq['n']} người ({kq['moi_trinh_tu']} mỗi trình tự AB/BA); lực {_pt(kq['luc'])} (Julious 2004 — "
-                     f"so sánh trong người, t không trung tâm bậc tự do n − 2, α hai phía {_vs(alpha)})")
+                     f"so sánh trong người; công thức lực chính xác theo phân phối t không trung tâm, bậc tự do "
+                     f"n − 2, α hai phía {_vs(alpha)})")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
     except ValueError as exc:
         return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
