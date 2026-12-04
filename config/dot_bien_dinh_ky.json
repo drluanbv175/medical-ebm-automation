@@ -2864,6 +2864,38 @@
    "cu": "        cong_thuc = bo_cham_cuoi_g7(formula_used) or \"công thức thống kê phù hợp\"",
    "moi": "        cong_thuc = formula_used or \"công thức thống kê phù hợp\"",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-UTIME",
+   "chot": "[độ tươi] checkpoint đặt mốc sinh = lúc bắt đầu đọc thượng nguồn",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "        os.utime(path, (bay_gio, moc_doc))",
+   "moi": "        pass",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-TUONG-LAI",
+   "chot": "[độ tươi] mốc đọc ở tương lai không đẩy mốc sinh quá lúc ghi",
+   "tep": "tools/pipeline_freshness.py",
+   "cu": "    if moc_doc < bay_gio:",
+   "moi": "    if True:",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-GHI",
+   "chot": "[G3] checkpoint ghi bằng mốc đọc đầu vào, không phải mốc cuối lượt",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    PF.ghi_checkpoint_moc_doc_dau_vao(cp_path, json.dumps(cp, ensure_ascii=False, indent=2), moc_doc_dau_vao)",
+   "moi": "    cp_path.write_text(json.dumps(cp, ensure_ascii=False, indent=2), encoding=\"utf-8\", newline=\"\\n\")",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "KC-G3-MOC-DOC-LUC",
+   "chot": "[G3] mốc đọc lấy ngay đầu lượt",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    moc_doc_dau_vao = time.time()",
+   "moi": "    moc_doc_dau_vao = time.time() + 1e9",
+   "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
   }
  ]
 }

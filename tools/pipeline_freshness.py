@@ -102,6 +102,24 @@ def ghi_checkpoint_giu_moc_sinh(path: Path, noi_dung: str) -> None:
         os.utime(path, (time.time(), cu))
 
 
+def ghi_checkpoint_moc_doc_dau_vao(path: Path, noi_dung: str, moc_doc: float) -> None:
+    """Bộ SINH cổng ghi checkpoint với mốc sinh (mtime) = lúc nó BẮT ĐẦU đọc thượng nguồn (`moc_doc`, epoch giây).
+
+    Vì sao (05/12/2026, CI kịch bản trọn vòng chuỗi thời gian ngắt quãng): luật độ tươi coi mtime checkpoint là lúc cổng
+    «đọc» thượng nguồn, ngầm giả định bộ sinh chạy tức thì. G3 của ITS mô phỏng REML-AR(1) cho N chính + 9 ô bảng độ
+    nhạy ≈ 90 s trên Mac, ≈ 200 s trên máy CI, rồi mới ghi checkpoint ⇒ G3 «mới hơn» G2 quá `SAME_RUN_TOLERANCE_S` ⇒
+    G2 (nhúng N của G3 — phụ thuộc HAI CHIỀU) bị báo cũ dù G3 đọc G2 SAU khi G2 ký xong ⇒ G10-AUTO-03 chặn. Mốc cuối
+    lượt còn sai theo chiều nguy hiểm: thượng nguồn đổi TRONG lúc bộ sinh đang chạy sẽ trông như đã được đọc. Mốc đầu
+    lượt sửa cả hai: thượng nguồn ghi sau `moc_doc` (dù bộ sinh đã đọc trước hay sau đó) ⇒ cổng bị báo cũ (bảo thủ).
+    `moc_doc` ở tương lai (đồng hồ lệch) ⇒ giữ mtime lúc ghi — không bao giờ đặt mốc sinh muộn hơn lúc ghi thật.
+    """
+    path = Path(path)
+    path.write_text(noi_dung, encoding="utf-8", newline="\n")
+    bay_gio = time.time()
+    if moc_doc < bay_gio:
+        os.utime(path, (bay_gio, moc_doc))
+
+
 def checkpoint_mtime(out_dir: Path, gate: str) -> Optional[float]:
     """Thời điểm sinh checkpoint (epoch giây), None nếu thiếu.
 

@@ -11,6 +11,7 @@ import sys
 
 # Windows: stdout mặc định cp1252 giết print() tiếng Việt — ép UTF-8 (chốt BH55/R4)
 import sys as _sys_r4
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -29,6 +30,7 @@ import bien_the_thiet_ke as BTTK  # noqa: E402  (biến thể thiết kế — c
 import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g3_quality_gate as G3Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G3)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
+import pipeline_freshness as PF  # noqa: E402  (mốc sinh checkpoint — luật độ tươi, 05/12/2026)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — chốt «điền sai kiểu», 23/11/2026)
 import skill_standards as S  # noqa: E402  (bản đồ chuẩn báo cáo theo thiết kế)
 import ten_de_tai as TDT  # noqa: E402  (tên đề tài chính thức — 15/11/2026)
@@ -1674,6 +1676,9 @@ def main():
     parser.add_argument("--cluster-size", type=int, default=None,
                          help="Cỡ cụm trung bình (m) — bắt buộc cùng --icc để tính design effect")
     args = parser.parse_args()
+    # 05/12/2026: mốc sinh của checkpoint = lúc BẮT ĐẦU đọc thượng nguồn (G0/G1/G2) — G3 của biến thể mô phỏng
+    # (ITS) chạy hàng phút; xem pipeline_freshness.ghi_checkpoint_moc_doc_dau_vao
+    moc_doc_dau_vao = time.time()
     GC.ensure_utf8_stdout()
     _cli_da_truyen = {k for k in ("effect_size", "effect_type", "sd", "confirmed_n") if getattr(args, k) is not None}
 
@@ -2456,7 +2461,7 @@ def main():
     if need is not None:
         cp["needs_input"] = need
     cp_path = out_dir / "G3_checkpoint.json"
-    cp_path.write_text(json.dumps(cp, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
+    PF.ghi_checkpoint_moc_doc_dau_vao(cp_path, json.dumps(cp, ensure_ascii=False, indent=2), moc_doc_dau_vao)
     print("💾 Ghi checkpoint G3...")
     print(f"  → Lưu: {cp_path}")
     # ── HỢP ĐỒNG CHẤT LƯỢNG G3 ────────────────────────────────────────────
