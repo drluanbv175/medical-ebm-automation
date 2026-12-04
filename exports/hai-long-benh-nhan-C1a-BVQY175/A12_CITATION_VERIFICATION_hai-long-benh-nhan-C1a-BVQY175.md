@@ -2,12 +2,15 @@
 
 > Phạm vi: mọi PMID và DOI trong `DE_CUONG_THONG_NHAT_hai-long-benh-nhan-C1a-BVQY175.md` (bản lắp G10 ngày 2026-10-14, mục đích ETHICS_SUBMISSION).
 > Người kiểm: Claude (agent, vai kiem-chung-trich-dan, làm trực tiếp trong phiên) — ngày 2026-10-14. Không thay đọc toàn văn của PI.
+>
+> **Cập nhật 2026-12-03 (CAPA-20261203-01, quyết định của bác sĩ 03/12/2026 «Gộp và duyệt trích dẫn»):** 11 tài liệu tham khảo không lấy được toàn văn đã được thay bằng nguồn toàn văn mở (PR y khoa #490) và Scott & Holt 1982 được gỡ khỏi A4 của G3 — đủ 12 mục ở `DANH_MUC_TRICH_DAN_hai-long-benh-nhan-C1a-BVQY175.json` → `loai_bo`. Biên nhận A12 lập lại cho đúng 43 PMID còn được dẫn (đề cương nộp, đề cương thống nhất G10 lắp lại 03/12, SAP sửa nháp 03/12). Mục 2–3b dưới đây là lượt đối chiếu 14–18/10/2026, giữ làm lịch sử; dòng của nguồn đã loại được đánh dấu «ĐÃ LOẠI».
 
 ## 1. Bằng chứng máy-kiểm
 
 | Bước | Công cụ | Kết quả |
 |---|---|---|
-| Rút bài + metadata 41 PMID (thêm 27094345 ngày 21/11/2026) | `tools/check_citations.py --study hai-long-benh-nhan-C1a-BVQY175` | `A12_RETRACTION_RECEIPT.json` all_clean=true (2026-11-21T13:58:57.738051+00:00); `A12_METADATA_RECEIPT.json` all_resolved=true (2026-11-21T13:58:57.738051+00:00) |
+| Rút bài + metadata 43 PMID | `tools/check_citations.py --study hai-long-benh-nhan-C1a-BVQY175` | `A12_RETRACTION_RECEIPT.json` all_clean=true (2026-12-03T12:28Z); `A12_METADATA_RECEIPT.json` all_resolved=true (2026-12-03T12:28Z) |
+| Rút bài theo từng mã định danh của TLTK đề cương nộp — 43 PMID + 20 DOI không có PMID | `tools/kiem_rut_bai_trich_dan.py --study hai-long-benh-nhan-C1a-BVQY175` (mã PMID tra Retraction Watch → NCBI → Europe PMC; DOI không có PMID tra Crossref `updated-by` + Retraction Watch theo DOI) | `KIEM_RUT_BAI_TRICH_DAN_hai-long-benh-nhan-C1a-BVQY175.json`: 63/63 «ok» (2026-12-03T10:12Z) |
 | 9 DOI tạp chí trong nước (không có PMID) | `app.sources.crossref_retraction.CrossrefRetraction.check` (Crossref) | 9/9 tồn tại, trạng thái ok — không có quan hệ rút/đính chính (updated-by) |
 
 Retraction Watch ngoại tuyến không được nạp trên máy ở lượt này; lượt kiểm 2026-10-11 (tổng hợp G0-T3) đã ghi 9/9 DOI không có bản ghi Retraction Watch.
@@ -20,7 +23,7 @@ Retraction Watch ngoại tuyến không được nạp trên máy ở lượt n�
 | 31703089 | Hài lòng với dịch vụ HIV ngoại trú tại Việt Nam (n=1133) | Thời gian chờ và thủ tục lặp lại là lĩnh vực hài lòng thấp nhất | ✅ khớp (lĩnh vực chất lượng–thuận tiện: chờ, thủ tục — tỷ lệ hoàn toàn hài lòng thấp nhất) |
 | 32584904 | Hài lòng người bệnh tim mạch, Bệnh viện Tim Hà Nội (n=600) | Thời gian chờ là lĩnh vực thấp nhất; chiều BHYT ngược với 36439278 và 42625778 | ✅ khớp (ngoại trú: «thời gian chờ» điểm thấp nhất; không BHYT hài lòng cao hơn) |
 | 34017606 | Hài lòng ngoại trú tuyến cơ sở, khảo sát quốc gia 2015 (n=4372) | Thời gian chờ dài hơn đi kèm hài lòng thấp hơn | ✅ khớp (đã hiệu chỉnh, chờ lâu hơn ít khả năng hài lòng hơn) |
-| 34445940 | Hài lòng tại 3 bệnh viện Hà Nội (n=108) | Người ở tỉnh khác và nhóm dùng dịch vụ theo yêu cầu có xu hướng hài lòng thấp hơn | ✅ khớp (đề cương đã nêu mẫu nhỏ) |
+| 34445940 | Hài lòng tại 3 bệnh viện Hà Nội (n=108) | Người ở tỉnh khác và nhóm dùng dịch vụ theo yêu cầu có xu hướng hài lòng thấp hơn | ✅ khớp (đề cương đã nêu mẫu nhỏ) — **ĐÃ LOẠI 03/12/2026 (không lấy được toàn văn; xem DANH_MUC_TRICH_DAN → loai_bo)** |
 | 36439278 | Hài lòng tại một phòng khám đa khoa Hà Nội (n=301) | Chiều liên quan của BHYT không nhất quán | ✅ khớp (có BHYT hài lòng cao hơn, OR 3,5) |
 | 39944421 | Hài lòng ngoại trú tại bệnh viện tuyến ba, Andaman và Nicobar (n=1298) | Thời gian chờ dài hơn đi kèm hài lòng thấp hơn, khá nhất quán | 🟠 ủng hộ một phần — tóm tắt có kiểm định chi bình phương giữa hài lòng và thời gian chờ, kết luận thời gian chờ là điểm cần cải thiện, nhưng KHÔNG nêu chiều/độ lớn của liên quan; bối cảnh khác (Ấn Độ). Đề nghị PI: giữ kèm nhãn bối cảnh, hoặc chuyển bài này sang câu «thời gian chờ là điểm cần cải thiện» |
 | 40295132 | Hài lòng tại 5 cơ sở chăm sóc ban đầu, Sierra Leone (n=290) | Thời gian chờ liên quan nghịch với hài lòng; học vấn AOR 0,53 (KTC 95% 0,28–0,98) | ✅ khớp (số chép đúng tóm tắt: học vấn AOR 0,53; thời gian chờ AOR 0,41) |
@@ -52,10 +55,10 @@ PMID song song. Đã tra bằng `app/sources/crossref_retraction.CrossrefRetract
 | DOI | Tiêu đề (Crossref, rút gọn) | Dùng ở | Crossref | Retraction Watch |
 |---|---|---|---|---|
 | 10.1002/9780470316696 | Multiple Imputation for Nonresponse in Surveys… | đề cương TLTK 49 (sách) | tồn tại, không có thông báo rút | không có bản ghi |
-| 10.1093/ije/dyl129 | Sample size for cluster randomized trials: effect of coefficient of va… | G3, SAP §3/§12, đề cương 4.4 | tồn tại, không có thông báo rút | không có bản ghi |
-| 10.1093/jssam/smv024 | Evaluating Confidence Interval Methods for Binomial Proportions in Clu… | SAP §3 | tồn tại, không có thông báo rút | không có bản ghi |
+| 10.1093/ije/dyl129 | Sample size for cluster randomized trials: effect of coefficient of va… | G3, SAP §3/§12, đề cương 4.4 | tồn tại, không có thông báo rút | không có bản ghi — **ĐÃ LOẠI 03/12/2026 (không lấy được toàn văn; xem DANH_MUC_TRICH_DAN → loai_bo)** |
+| 10.1093/jssam/smv024 | Evaluating Confidence Interval Methods for Binomial Proportions in Clu… | SAP §3 | tồn tại, không có thông báo rút | không có bản ghi — **ĐÃ LOẠI 15/11/2026 khỏi SAP 1.5 (không lấy được toàn văn)** |
 | 10.18637/jss.v009.i08 | Analysis of Complex Survey Samples… | SAP §4 | tồn tại, không có thông báo rút | không có bản ghi |
-| 10.3368/jhr.50.2.301 | What Are We Weighting For?… | SAP §4 | tồn tại, không có thông báo rút | không có bản ghi |
+| 10.3368/jhr.50.2.301 | What Are We Weighting For?… | SAP §4 | tồn tại, không có thông báo rút | không có bản ghi — **ĐÃ LOẠI 15/11/2026 khỏi SAP 1.5 (không lấy được toàn văn)** |
 | 10.38148/jhds.0706skpt23-064 | Đánh giá sự hài lòng của người bệnh khám ngoại trú tại khoa khám bệnh… | đề cương TLTK (tạp chí trong nước) | tồn tại, không có thông báo rút | không có bản ghi |
 | 10.51298/vmj.v540i1.10302 | MỘT SỐ YẾU TỐ LIÊN QUAN ĐẾN SỰ HÀI LÒNG CỦA NGƯỜI BỆNH VỀ DỊCH VỤ KHÁM… | đề cương TLTK (tạp chí trong nước) | tồn tại, không có thông báo rút | không có bản ghi |
 | 10.51298/vmj.v549i2.13771 | KHẢO SÁT SỰ HÀI LÒNG NGƯỜI BỆNH NGOẠI TRÚ TẠI KHU KHÁM BỆNH AB – KHOA… | đề cương TLTK (tạp chí trong nước) | tồn tại, không có thông báo rút | không có bản ghi |
@@ -65,9 +68,9 @@ PMID song song. Đã tra bằng `app/sources/crossref_retraction.CrossrefRetract
 | 10.52163/yhc.v66i1.1940 | 36. HÀI LÒNG NGƯỜI BỆNH VỀ DỊCH VỤ ĐÔNG Y TẠI KHOA Y HỌC CỔ TRUYỀN BỆ… | đề cương TLTK (tạp chí trong nước) | tồn tại, không có thông báo rút | không có bản ghi |
 | 10.52163/yhc.v67i7.5934 | THỰC TRẠNG THỜI GIAN CHỜ KHÁM BỆNH VÀ SỰ HÀI LÒNG CỦA NGƯỜI BỆNH TẠI K… | đề cương TLTK (tạp chí trong nước) | tồn tại, không có thông báo rút | không có bản ghi |
 | 10.52163/yhc.v67icd5.5018 | ĐÁNH GIÁ HIỆU QUẢ CỦA HỆ THỐNG ĐĂNG KÝ KHÁM BỆNH TRỰC TUYẾN TẠI KHOA K… | đề cương TLTK (tạp chí trong nước) | tồn tại, không có thông báo rút | không có bản ghi |
-| 10.1080/10705519909540118 | Cutoff criteria for fit indexes in covariance structure analysis… | đề cương 4.5.3 mục 4 (ngưỡng CFA), TLTK 45 | tồn tại, không có thông báo rút | không có bản ghi |
-| 10.1037/0033-2909.88.3.588 | Significance tests and goodness of fit in the analysis of covariance structures | đề cương 4.5.3 mục 4 (ngưỡng CFA), TLTK 46 | tồn tại, không có thông báo rút | không có bản ghi |
-| 10.1177/0049124192021002005 | Alternative Ways of Assessing Model Fit | đề cương 4.5.3 mục 4 (ngưỡng CFA), TLTK 47 | tồn tại, không có thông báo rút | không có bản ghi |
+| 10.1080/10705519909540118 | Cutoff criteria for fit indexes in covariance structure analysis… | đề cương 4.5.3 mục 4 (ngưỡng CFA), TLTK 45 | tồn tại, không có thông báo rút | không có bản ghi — **ĐÃ LOẠI 03/12/2026 (không lấy được toàn văn; xem DANH_MUC_TRICH_DAN → loai_bo)** |
+| 10.1037/0033-2909.88.3.588 | Significance tests and goodness of fit in the analysis of covariance structures | đề cương 4.5.3 mục 4 (ngưỡng CFA), TLTK 46 | tồn tại, không có thông báo rút | không có bản ghi — **ĐÃ LOẠI 03/12/2026 (không lấy được toàn văn; xem DANH_MUC_TRICH_DAN → loai_bo)** |
+| 10.1177/0049124192021002005 | Alternative Ways of Assessing Model Fit | đề cương 4.5.3 mục 4 (ngưỡng CFA), TLTK 47 | tồn tại, không có thông báo rút | không có bản ghi — **ĐÃ LOẠI 03/12/2026 (không lấy được toàn văn; xem DANH_MUC_TRICH_DAN → loai_bo)** |
 
 Ba DOI mới của SAP 1.2 đã được thẩm định độc lập (`tham-dinh-dau-ra`, 17/10/2026) đối chiếu nội dung: mỗi nguồn
 ủng hộ đúng mệnh đề gắn với nó (Dean & Pagano qua tóm tắt; Lumley 2004 qua toàn văn mục 2.3, 3, 5.1.2; Solon và cộng

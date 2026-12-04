@@ -1,0 +1,112 @@
+{
+  "schema": "de_tai/danh_muc_trich_dan/v1",
+  "study": "hai-long-benh-nhan-C1a-BVQY175",
+  "ngay": "2026-12-03",
+  "nguon": "Chỉ ghi quyết định LOẠI. Danh mục trích dẫn của C1a là mục TÀI LIỆU THAM KHẢO của đề cương nộp (DE_CUONG_NOP_HOI_DONG) — «trich_dan» để trống có chủ ý, KHÔNG có nghĩa đề tài không có trích dẫn.",
+  "trich_dan": [],
+  "loai_bo": [
+    {
+      "pmid": null,
+      "doi": "10.1037/0033-2909.88.3.588",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 17 của đề cương nộp trước PR #490; thay bằng Goretzko 2024 PMID 38250508",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": null,
+      "doi": "10.1177/0049124192021002005",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 18 của đề cương nộp trước PR #490; thay bằng Jak 2021 PMID 33140375 (dẫn lại ngưỡng RMSEA)",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "16279131",
+      "doi": "10.1191/1740774505cn071oa",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 20 của đề cương nộp trước PR #490; thay bằng Singh 2015 PMID 25888958 (dẫn lại phát hiện của Campbell)",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "16943232",
+      "doi": "10.1093/ije/dyl129",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 24 của đề cương nộp trước PR #490; thay bằng Rutterford 2015 PMID 26174515 (phương trình 17)",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "26776715",
+      "doi": "10.1207/s15327906mbr2603_7",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 26 của đề cương nộp trước PR #490; thay bằng Jenkins 2020 PMID 32084211 (N > 50 + 8p)",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": null,
+      "doi": "10.1080/10705519909540118",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 28 của đề cương nộp trước PR #490; thay bằng Liu 2026 PMID 42980737",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "20954780",
+      "doi": "10.1037/a0020761",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 31 của đề cương nộp trước PR #490; thay bằng Tingley 2014 doi:10.18637/jss.v059.i05",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "17402810",
+      "doi": "10.1037/1082-989x.12.1.23",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 37 của đề cương nộp trước PR #490; thay bằng Goldsmith 2018 PMID 27647810",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "41645935",
+      "doi": "10.1108/ijhcqa-07-2025-0100",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 46 của đề cương nộp trước PR #490; thay bằng Alhasan 2025 PMID 40660224",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "34445940",
+      "doi": "10.1080/00185868.2021.1969871",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 50 của đề cương nộp trước PR #490; thay bằng bỏ — mệnh đề dựa vào các nguồn khác của đề cương nộp",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": "26653405",
+      "doi": "10.1146/annurev-publhealth-032315-021402",
+      "vai": "tltk_de_tai",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Không lấy được toàn văn (bác sĩ không đăng nhập được nhà xuất bản, không có bản mở) — TLTK 57 của đề cương nộp trước PR #490; thay bằng Smith & VanderWeele 2019 PMID 31348008",
+      "ngay": "2026-12-03"
+    },
+    {
+      "pmid": null,
+      "doi": "10.1080/01621459.1982.10477897",
+      "vai": "phuong_phap",
+      "nhom_ly_do": "khong_lay_duoc_toan_van",
+      "ly_do": "Scott & Holt 1982 (JASA) — nguồn phương pháp do run_g3_auto dẫn trong A4 G3 (chặn trên DE cho phơi nhiễm cấp cá nhân); Unpaywall «closed», không lấy được toàn văn ⇒ A4 ghi là giả định thận trọng chờ thống kê viên (CAPA-20261203-01)",
+      "ngay": "2026-12-03"
+    }
+  ],
+  "quyet_dinh_loai_bo_toan_van": {
+    "ngay": "2026-12-03",
+    "loi_bac_si": "Bác sĩ 03/12/2026: «Tôi không thể đăng nhập,tìm các nguồn và tài liệu tham khảo khác phù hợp đủ tiêu chuẩn giúp tôi» và «Gộp và duyệt trích dẫn» (gói quyết định trích dẫn khâu trước, phương án A); luật toàn văn 18/11/2026 — Bác sĩ 18/11/2026: «xây dựng đảm bảo tất cả trích dẫn cho nghiên cứu trong hệ thống nghiên cứu phải luôn là toàn văn, nếu không phải toàn văn và không thể lấy được toàn thì loại bỏ» (cùng luật 25/10/2026)",
+    "capa": "CAPA-20261203-01",
+    "nguoi_de_xuat": "Claude (phiên Code, vai dieu-phoi-nghien-cuu) — bác sĩ duyệt lại; khôi phục mục nào thì gỡ khỏi loai_bo",
+    "ghi_chu_G0": "Hồ sơ sàng lọc G0 (G0_TONG_HOP_BANG_CHUNG, A1, G0_pubmed_raw) GIỮ bản ghi PMID 34445940 làm vết tìm kiếm — cổng G0 đòi đủ mọi PMID đã sàng; danh mục này là danh sách nguồn KHÔNG được dùng làm căn cứ."
+  }
+}

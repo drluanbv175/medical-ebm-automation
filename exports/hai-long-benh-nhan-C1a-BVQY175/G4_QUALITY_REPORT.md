@@ -1,8 +1,8 @@
 # BÁO CÁO CHẤT LƯỢNG G4 (KHÓA SAP) — hai-long-benh-nhan-C1a-BVQY175
 
-**Trạng thái:** `PASS_G4_SAP_LOCKED`
+**Trạng thái:** `DRAFT_NEEDS_HUMAN_CONTENT`
 **Phiên bản hợp đồng:** G4-2026.1
-**Phạm vi khóa ký:** role
+**Phạm vi khóa ký:** không xác định
 
 ## Kiểm tự động (máy kiểm NỘI DUNG SAP)
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
@@ -11,33 +11,38 @@
 | G4-AUTO-01 | G4 đã có cỡ mẫu hợp lệ từ G3 (không ở trạng thái BLOCKED) | PASS | g4_status='PENDING — CHỜ BÁC SĨ KÝ SAP' |
 | G4-AUTO-02 | design_code nhất quán giữa G1/G3 (cỡ mẫu) và G4 (SAP) | PASS | design_code=cross_sectional khớp giữa G1/G3/G4 |
 | G4-AUTO-03 | Số liệu đã ký (§12, N ở §1 và chứng chỉ khoá) đủ và khớp G3_checkpoint.json HIỆN TẠI | PASS | số liệu ký (§12 loại chinh_xac, N ở §1/chứng chỉ) khớp G3_checkpoint.json hiện tại |
-| G4-AUTO-04 | §5 phân tích đa biến có nhắc EPV/EPP/pmsampsize/VIF khi áp dụng | PASS | §5 có nhắc EPV/EPP/pmsampsize/VIF |
+| G4-AUTO-04 | §5 phân tích đa biến có nhắc EPV/EPP/pmsampsize/VIF khi áp dụng | PASS | §5 có nhắc EPV/EPP/pmsampsize/VIF; biến cố hiếm: hồi quy logistic Firth (logistf) với KTC bootstrap theo cụm (lấy mẫu lại cả cụm có hoàn lại, KTC bách phân vị) |
 | G4-AUTO-05 | §6 dữ liệu thiếu đã điền thật (không chỉ còn nhãn mặc định) | PASS | §6 đã điền biến imputation và còn nêu cơ chế dữ liệu thiếu |
 | G4-AUTO-06 | §8 đa so sánh đã điền; nếu Bonferroni thì alpha điều chỉnh khớp số học | PASS | §8 đã điền (không dùng Bonferroni hoặc không cần hiệu chỉnh) |
 | G4-AUTO-07 | §7 phân tích nhóm nhỏ/chọn mẫu đã điền (chống HARKing) | PASS | §7 đã điền |
 | G4-AUTO-08 | §10 phần mềm+seed cụ thể (không phải placeholder bị thay bằng 'OK') | PASS | §10 có tên+phiên bản phần mềm và seed số nguyên cụ thể |
 | G4-AUTO-09 | Margin(Δ) cho NI/equivalence có giá trị và có nguồn biện minh | PASS | hypothesis_type=descriptive_precision — không cần margin |
-| G4-AUTO-10 | Mục bắt buộc có mặt và không còn ô trống (§1/§2/§4/§5/§9/§10; RCT thêm §13/§14/§15; đánh giá kinh tế thêm §16) | PASS | không còn ô trống ở §1/§2/§4/§5/§9/§10 |
+| G4-AUTO-10 | Mục bắt buộc có mặt và không còn ô trống (§1/§2/§4/§5/§9/§10; RCT thêm §13/§14/§15; đánh giá kinh tế thêm §16) | REVIEW | CHỜ NGƯỜI (STATISTICIAN): còn ô trống hoặc VẮNG ở mục bắt buộc: §5 (Covariates/Phân tích đa biến) |
 | G4-AUTO-11 | Kết cục chính §2 khớp câu hỏi nghiên cứu đã chốt (G0/G1) | PASS | kết cục chính §2 chứa 'G1 — mức hài lòng chung, hỏi trực tiếp (biến SHLNBChung_Truc' đã chốt ở G0/G1 |
-| G4-AUTO-12 | G3 (cỡ mẫu) chấm sống đã chốt PASS_G3_CONFIRMED — không bị chặn | PASS | G3 chấm sống=PASS_G3_CONFIRMED |
-| G4-AUTO-13 | Chứng chỉ khoá SAP (PHẦN 5) đã điền đủ và «KQ chính» khớp §2 | PASS | chứng chỉ khoá đã điền, «KQ chính» cùng kết cục với §2 |
+| G4-AUTO-12 | G3 (cỡ mẫu) chấm sống đã chốt PASS_G3_CONFIRMED — không bị chặn | REVIEW | G3 chấm sống=DRAFT_NEEDS_HUMAN_PARAMETERS — G3 chưa đạt PASS_G3_CONFIRMED; tiêu chí G3 còn chờ: G3-AUTO-01; SAP không được khoá khi G3 chưa chốt |
+| G4-AUTO-13 | Chứng chỉ khoá SAP (PHẦN 5) đã điền đủ, «KQ chính» khớp §2 và mang băm hợp đồng SAP máy đọc khớp văn bản | PASS | chứng chỉ khoá đã điền, «KQ chính» cùng kết cục với §2; hợp đồng SAP máy đọc khớp văn bản SAP, băm nằm trong chứng chỉ khoá |
 | G4-AUTO-14 | N kế hoạch thấp hơn N tối thiểu được nêu thật và có giải trình | PASS | N kế hoạch ≥ N tối thiểu (hoặc chưa chốt N riêng) |
 | G4-AUTO-15 | RCT: §4 chứa estimand ICH E9(R1) đã khai ở G1 và quần thể phân tích chính | PASS | thiết kế cross_sectional — estimand bắt buộc (G1-HUMAN-05) chỉ cho RCT |
 
 ## Bằng chứng ký người thật
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|---|
-| G4-HUMAN-01 | Sổ cái có phê duyệt G4 hợp lệ đúng vai trò thống kê/PI | PASS | ledger_approved=True |
-| G4-HUMAN-02 | Mức bảo đảm của khóa ký được nêu đúng (không nói quá) | PASS | ký bằng khóa RIÊNG của nhóm thống kê/PI (scope=role) — có dấu vết tách bạch vận hành, NHƯNG vẫn không chứng minh được người ký khác chủ nhiệm |
-| G4-HUMAN-03 | Thống kê viên ký G4 khác người ký các vai khác (chỉ dấu độc lập) | PASS | reviewer_ref của thống kê viên ký G4 ('TKV-C1A-01') khác mọi bản ký vai khác (1 bản ký: G10/PI) |
+| G4-HUMAN-01 | Sổ cái có phê duyệt G4 hợp lệ đúng vai trò thống kê/PI | REVIEW | chưa có sổ cái phê duyệt (approval_ledger.json) cho đề tài này |
+| G4-HUMAN-02 | Mức bảo đảm của khóa ký được nêu đúng (không nói quá) | REVIEW | chưa xác định phạm vi khóa; khóa riêng nhóm thống kê/PI có sẵn=False |
+| G4-HUMAN-03 | Thống kê viên ký G4 khác người ký các vai khác (chỉ dấu độc lập) | REVIEW | chưa có bản ký G4 của vai thống kê viên (STATISTICIAN) |
 | G4-HUMAN-04 | Bác sĩ/thống kê viên xác nhận đã rà EPV/VIF ở §5 | PASS | gate_params.G4.epv_vif_reviewed=True |
 | G4-HUMAN-05 | Bác sĩ/thống kê viên xác nhận cơ chế dữ liệu thiếu ở §6 | PASS | gate_params.G4.missing_data_mechanism_confirmed=True |
 | G4-HUMAN-06 | Subgroup/đa so sánh xác nhận TIỀN ĐỊNH trước khi khóa dữ liệu (ngày ISO, ký trước khoá hoặc có amendment) | PASS | subgroup đã xác nhận tiền định, mốc thời gian hợp lý (hoặc chưa có data_lock_date để đối chiếu) |
 | G4-HUMAN-07 | reviewed_by_role khớp vai trò bắt buộc của G4 | PASS | gate_params.G4.reviewed_by_role='STATISTICIAN' |
-| G4-HUMAN-08 | Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay) | PASS | xác nhận gắn đúng nội dung hiện tại |
+| G4-HUMAN-08 | Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay) | REVIEW | nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 228e0cc82d488a0b ≠ hiện tại 68579b9508f2bc84) — chủ nhiệm đọc lại rồi xác nhận lại |
 
 ## Việc còn lại
-- Không còn mục chờ trong hợp đồng G4.
+- Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15 — approve_gate.py cũng từ chối ký khi mục bắt buộc còn ô trống hoặc vắng.
+- Chạy python3 tools/g3_quality_gate.py --study <đề tài>, xử lý mục BLOCK/REVIEW của G3 (thống kê viên/PI xác nhận tham số gắn dấu vân tay) rồi chấm lại G4.
+- Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR
+- Tạo khóa riêng: setup_gate_approval_key.py --role STATISTICIAN, và để thống kê viên giữ.
+- Cân nhắc để thống kê viên (không phải người đã ký vai PI/IRB/quản lý dữ liệu/phản biện) ký G4 bằng reviewer_ref riêng.
+- Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot="68579b9508f2bc84" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại.
 
 ## Nền chuẩn
 | Chuẩn | Phạm vi | Nguồn |

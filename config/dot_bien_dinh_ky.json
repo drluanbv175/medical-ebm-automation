@@ -1016,6 +1016,62 @@
    "cu": "        \"can_cu\": can_cu_theo_de_tai(pham_vi)}",
    "moi": "        \"can_cu\": dict(CAN_CU)}",
    "test": "tests/test_ho_so_sau_chap_thuan_can_cu_tt43_20261204.py"
+  },
+  {
+   "ma": "KC-R25-GHI-LAI",
+   "chot": "[R-25 · phiên bản khoá bất biến] bản lưu phiên bản đã có ⇒ từ chối ghi lại (không bao giờ ghi đè)",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if dich.exists():\n        raise ValueError(f\"bản lưu {gate} v{so_pb} đã có",
+   "moi": "    if False:\n        raise ValueError(f\"bản lưu {gate} v{so_pb} đã có",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-CHUA-KHOA",
+   "chot": "[R-25 · phiên bản khoá bất biến] nội dung nguồn lệch dấu khoá ⇒ không lưu nội dung chưa từng được khoá",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if bam_nay != bam_khoa:\n        raise ValueError(f\"{gate}: nội dung nguồn",
+   "moi": "    if False:\n        raise ValueError(f\"{gate}: nội dung nguồn",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-SUA",
+   "chot": "[R-25 · phiên bản khoá bất biến] bản lưu bị sửa (tệp/MANIFEST/gate_params) ⇒ 🔴 «bị SỬA»",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if loi:\n            do.append(f\"{gate} v{r.get('so')}: bản lưu bị SỬA",
+   "moi": "        if False:\n            do.append(f\"{gate} v{r.get('so')}: bản lưu bị SỬA",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-MAT",
+   "chot": "[R-25 · phiên bản khoá bất biến] mất cả thư mục bản lưu ⇒ 🔴 «MẤT bản lưu»",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if not tm.is_dir():\n            do.append(f\"{gate} v{r.get('so')}: MẤT bản lưu",
+   "moi": "        if False:\n            do.append(f\"{gate} v{r.get('so')}: MẤT bản lưu",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-DAU-LECH",
+   "chot": "[R-25 · phiên bản khoá bất biến] bản lưu tự nhất quán nhưng dấu dựng lại ≠ dấu khoá đã ghi ⇒ 🔴",
+   "tep": "tools/so_khoa.py",
+   "cu": "        elif dung != r.get(\"bam\"):\n            do.append(f\"{gate} v{r.get('so')}: bản lưu dựng lại",
+   "moi": "        elif False:\n            do.append(f\"{gate} v{r.get('so')}: bản lưu dựng lại",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-MAT-CU-VAN-MO",
+   "chot": "[R-25 · phiên bản khoá bất biến] không giữ được phiên bản cũ ⇒ không mở phiên bản mới",
+   "tep": "tools/so_khoa.py",
+   "cu": "        if rec1 is None:\n            raise ValueError(f\"{gate}: {nguon} — không mở phiên bản mới",
+   "moi": "        if False:\n            raise ValueError(f\"{gate}: {nguon} — không mở phiên bản mới",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  },
+  {
+   "ma": "KC-R25-SO-CU-VANG",
+   "chot": "[R-25 · phiên bản khoá bất biến] sổ cũ chưa có bản lưu bất biến ⇒ 🟡 kèm lệnh luu-tru, không im lặng",
+   "tep": "tools/so_khoa.py",
+   "cu": "    if not ds:\n        return [], [f\"{gate}: phiên bản đang khoá chưa có bản lưu",
+   "moi": "    if not ds:\n        return [], []  # [f\"{gate}: phiên bản đang khoá chưa có bản lưu",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
   }
  ]
 }
