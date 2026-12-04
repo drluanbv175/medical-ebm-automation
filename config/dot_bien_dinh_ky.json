@@ -2840,6 +2840,30 @@
    "cu": "               \"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  \"]\n              if don_vi_diem else",
    "moi": "               \"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  \"]\n              if False else",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHAM-CUOI",
+   "chot": "[G7·§5] bỏ dấu chấm cuối mô tả bộ tính trước «, N = …»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return t[:-1] if t.endswith(\".\") and not t.endswith(\"..\") else t",
+   "moi": "    return t",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHAM-CUOI-5",
+   "chot": "[G7·§5] câu cỡ mẫu dùng bo_cham_cuoi_g7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            f\"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. \"",
+   "moi": "            f\"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. \"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-CHAM-CUOI-BL",
+   "chot": "[G7·Bàn luận (2)] câu cỡ mẫu dùng bo_cham_cuoi_g7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        cong_thuc = bo_cham_cuoi_g7(formula_used) or \"công thức thống kê phù hợp\"",
+   "moi": "        cong_thuc = formula_used or \"công thức thống kê phù hợp\"",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }

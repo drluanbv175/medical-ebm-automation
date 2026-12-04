@@ -871,3 +871,24 @@ def test_tieu_de_bang1_g7_its_la_dac_diem_cua_chuoi():
     m2 = G7.generate_manuscript(**_kw_ban_thao(don_vi_diem=True, ket_qua_g6=kq))
     assert "*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = 48 điểm thời gian — G6)*" in m2, m2[:3000]
     assert "Đặc điểm nền người tham gia" not in m2
+
+
+# ───────────── 05/12/2026 (lượt trọn vòng 6) — «…thiết kế này., N = 40…» ở §5 và Bàn luận ─────────────
+# Mô tả bộ tính của biến thể (formula_used) kết thúc bằng câu đầy đủ, rồi bị nối «, N = …» / «: N = …».
+_CONG_THUC_CAU = "bộ tính của biến thể chuỗi thời gian ngắt quãng — chỉ để đối chiếu, KHÔNG dùng cho thiết kế này."
+
+
+def test_bo_cham_cuoi_g7_mot_dau_cham():
+    assert G7.bo_cham_cuoi_g7("thiết kế này. ") == "thiết kế này"
+    assert G7.bo_cham_cuoi_g7("còn tiếp...") == "còn tiếp..." and G7.bo_cham_cuoi_g7("") == ""
+    assert G7.bo_cham_cuoi_g7("công thức Fleiss") == "công thức Fleiss"
+
+
+def test_co_mau_g7_khong_noi_dau_cham_voi_dau_phay():
+    m = G7.generate_manuscript(**_kw_ban_thao(don_vi_diem=True, formula_used=_CONG_THUC_CAU))
+    assert "thiết kế này, N = 40 điểm thời gian" in m and "này., " not in m, m[m.find("§5"):m.find("§5") + 600]
+    hai = G7.diem_manh_tu_du_kien_g7(n_adjusted=40, formula_used=_CONG_THUC_CAU, sample_size_detail="N = 40",
+                                     effect_text="MD = 10", g3_n_chot=None, design_code="cohort", bias_controls=None,
+                                     tom_tat_g6=None, sap_tom_tat=None)
+    van = " ".join(hai)
+    assert "thiết kế này: N = 40" in van and "này.:" not in van, van

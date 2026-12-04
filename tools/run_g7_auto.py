@@ -2870,6 +2870,13 @@ _N_THEO_THIET_KE = {
 }
 
 
+def bo_cham_cuoi_g7(t: Any) -> str:
+    """Bỏ MỘT dấu chấm cuối của mệnh đề sắp được nối tiếp bằng «,»/«:» (05/12/2026 — kịch bản trọn vòng ITS: mô tả bộ
+    tính của biến thể kết thúc bằng câu đầy đủ ⇒ bản thảo in «…KHÔNG dùng cho thiết kế này., N = 40…»). Giữ «...»."""
+    t = str(t or "").rstrip()
+    return t[:-1] if t.endswith(".") and not t.endswith("..") else t
+
+
 def diem_manh_tu_du_kien_g7(*, n_adjusted: int, formula_used: str, sample_size_detail: str, effect_text: str,
                             g3_n_chot: Optional[int], design_code: str, bias_controls: Optional[list],
                             tom_tat_g6: Optional[dict], sap_tom_tat: Optional[dict]) -> list[str]:
@@ -2885,7 +2892,8 @@ def diem_manh_tu_du_kien_g7(*, n_adjusted: int, formula_used: str, sample_size_d
           chưa có số ⇒ không in (không phải điểm mạnh khi chưa đo).
     Tính đại diện của quần thể là NHẬN ĐỊNH sau khi có dữ liệu — không phải dữ kiện đã chốt, không để ô chờ ở đây."""
     if n_adjusted > 0:
-        hai = (f"*(2)* Cỡ mẫu được tính TRƯỚC (a priori) theo {formula_used or 'công thức thống kê phù hợp'}: "
+        cong_thuc = bo_cham_cuoi_g7(formula_used) or "công thức thống kê phù hợp"
+        hai = (f"*(2)* Cỡ mẫu được tính TRƯỚC (a priori) theo {cong_thuc}: "
                f"{sample_size_detail}, {effect_text} — không phải cỡ mẫu tiện lợi (convenience sample).  ")
     elif g3_n_chot:
         hai = (f"*(2)* Cỡ mẫu chốt trước khi thu thập dữ liệu (G3): N = {n_viet(g3_n_chot)} người — "
@@ -5022,7 +5030,7 @@ def generate_manuscript(
         # phương pháp thống kê phù hợp … Cần 0 người tham gia" — vừa khẳng định một
         # việc chưa làm, vừa in ra con số 0 như thể đó là kết quả tính toán.
         (
-            f"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. "
+            f"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. "
             f"Cần {n_adjusted} {don_vi_n_g7(don_vi_diem)} (chi tiết xem Bảng S1 — G3 checkpoint).  "
             if (formula_used and n_adjusted)
             # 16/11/2026: thiết kế KHÔNG tính N theo lực (tổng quan–gộp, định tính, dự báo) có N PI đã chốt ở G3.
