@@ -805,8 +805,8 @@
    "ma": "KC-R24-QUET-CHU-THICH",
    "chot": "[R-24 · kiểm chứng hệ thống] chuỗi chỉ nằm trong chú thích không tính là thi hành",
    "tep": "tools/lop_quy_chuan.py",
-   "cu": "                (chu_thich if tk.start[0] in doc else thi_hanh).append((tk.start[0], tk.string))",
-   "moi": "                thi_hanh.append((tk.start[0], tk.string))",
+   "cu": "            (chu_thich if id(nut) in doc else thi_hanh).append((nut.lineno, nut.value))",
+   "moi": "            thi_hanh.append((nut.lineno, nut.value))",
    "test": "tests/test_lop_quy_chuan_20261203.py"
   },
   {
@@ -848,6 +848,62 @@
    "cu": "        for g in sorted((gan - co) & set(ten_cong), key=lambda x: int(x[1:])):",
    "moi": "        for g in []:",
    "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KC-R24-Q3-CHUOI-NOI",
+   "chot": "[R-24 · Q3 chuỗi điều khoản] đi tiếp qua dấu nối — không chỉ điều khoản đầu tiên",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "            n = _RX_NOI.match(chuoi, vt)",
+   "moi": "            n = None",
+   "test": "tests/test_lop_quy_chuan_chuoi_dieu_khoan_20261204.py"
+  },
+  {
+   "ma": "KC-R24-Q3-CHUOI-VB-KHAC",
+   "chot": "[R-24 · Q3 chuỗi điều khoản] khe đầu không vượt qua tiền tố của văn bản khác",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "_KHE_DAU = re.compile(r\"(?:(?!\" + _VB_KHAC + r\")[^\\n]){0,40}?",
+   "moi": "_KHE_DAU = re.compile(r\"(?:[^\\n]){0,40}?",
+   "test": "tests/test_lop_quy_chuan_chuoi_dieu_khoan_20261204.py"
+  },
+  {
+   "ma": "KC-R24-Q3-CHUOI-DAI-DIEM",
+   "chot": "[R-24 · Q3 chuỗi điều khoản] dải điểm «a–đ» tách thành từng điểm",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                ra += list(_CHU_DIEM[_CHU_DIEM.index(dau) + 1:_CHU_DIEM.index(cuoi)])",
+   "moi": "                ra += []",
+   "test": "tests/test_lop_quy_chuan_chuoi_dieu_khoan_20261204.py"
+  },
+  {
+   "ma": "KC-R24-Q3-CHUOI-BANG-CHU",
+   "chot": "[R-24 · Q3 chuỗi điều khoản] bảng chữ đặt tên điểm không có f, j, w, z",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "_CHU_DIEM = \"abcdđeghiklmnopqrstuvxy\"",
+   "moi": "_CHU_DIEM = \"abcdđefghijklmnopqrstuvwxyz\"",
+   "test": "tests/test_lop_quy_chuan_chuoi_dieu_khoan_20261204.py"
+  },
+  {
+   "ma": "KC-R24-Q3-CHUOI-VIET-TAT",
+   "chot": "[R-24 · Q3 chuỗi điều khoản] viết tắt «Điều 7.1b» chuẩn hoá thành 7.1.b, không phải 7",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "_RX_DIEU = re.compile(r\"Điều\\s*(\\d+)(?:\\.(\\d+)",
+   "moi": "_RX_DIEU = re.compile(r\"Điều\\s*(\\d+)(?:(?!)\\.(\\d+)",
+   "test": "tests/test_lop_quy_chuan_chuoi_dieu_khoan_20261204.py"
+  },
+  {
+   "ma": "KC-R24-Q3-CHUOI-PHU-LUC-MUC",
+   "chot": "[R-24 · Q3 chuỗi điều khoản] «Phụ lục I mục 6 khoản 3» giữ mục ⇒ PL-I.6.3",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                goc = f\"PL-{pl[0]}\" + (f\".{p.group(3)}\" if p.group(3) else \"\")",
+   "moi": "                goc = f\"PL-{pl[0]}\"",
+   "test": "tests/test_lop_quy_chuan_chuoi_dieu_khoan_20261204.py"
+  },
+  {
+   "ma": "KC-R24-Q3-CHUOI-NOI-NGAM",
+   "chot": "[R-24 · Q3 chuỗi điều khoản] hằng chuỗi nối ngầm quét như MỘT chuỗi (không tách theo token)",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "            (chu_thich if id(nut) in doc else thi_hanh).append((nut.lineno, nut.value))",
+   "moi": "            (chu_thich if id(nut) in doc else thi_hanh).extend((nut.lineno, x) for x in re.split(r'\"\\s*\\n\\s*\"', ast.get_source_segment(nguon, nut) or ''))",
+   "test": "tests/test_lop_quy_chuan_chuoi_dieu_khoan_20261204.py"
   },
   {
    "ma": "KC-LOP-HE-GOV-VIEC-HE",

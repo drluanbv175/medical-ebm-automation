@@ -292,8 +292,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 04/12/2026: gộp nhánh chính (#497 — lệnh lượt governor dùng venv) vào bản ba lớp hệ thống; bản sao khớp byte.
 # 04/12/2026: dao-duc-dang-ky.md sửa căn cứ TT43 của hồ sơ sau chấp thuận (Điều 6.1.a chỉ cho thử nghiệm lâm
 # sàng) — chép byte từ nguồn gốc.
+# 04/12/2026: dieu-phoi-nghien-cuu.md dạy Q3 bắt cả chuỗi điều khoản văn bản pháp quy — chép byte từ nguồn gốc.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "9f8bee804df5031e9dc6b0edd90145ac7c4ff924412b8343462d80a7ecc9f151"
+    "0a67150c992984ce047f78982cbae01748d18869461f855411dc39a33b7be66b"
 )
 
 MINIMUM_AGENT_COUNT = 64
