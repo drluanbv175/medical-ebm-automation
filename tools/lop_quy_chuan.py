@@ -20,7 +20,10 @@ LÀM GÌ — sáu phép đo, mỗi phép có kết quả riêng
      chưa đăng ký ⇒ «mồ côi»; điều khoản đã đăng ký mà không còn trong mã công cụ nào ⇒ «mất chốt». Mỗi điều khoản ghi
      MỨC truy nguyên: «thi_hanh» (có trong hằng chuỗi mà công cụ phát ra) hay chỉ «chu_thich» (chú thích/docstring —
      vd danh mục WHO TRDS được thi hành bằng bảng mục số nên chú thích là chỗ duy nhất ghi số mục). Mức chỉ để báo
-     cáo; không bao giờ suy «đạt chuẩn» từ việc có trích dẫn.
+     cáo; không bao giờ suy «đạt chuẩn» từ việc có trích dẫn. Từ 04/12/2026: văn bản pháp quy Việt Nam (Thông tư
+     43/2024, Luật 91/2025, Nghị định 356/2025) được bắt CẢ CHUỖI điều khoản sau tiền tố (`chuoi_dieu_khoan`, quy ước
+     mã ở chú thích trên `TIEN_TO_VN`), và hằng chuỗi nối ngầm qua nhiều dòng được quét như MỘT chuỗi — trước đó chỉ
+     điều khoản đầu tiên của mỗi câu căn cứ được đối chiếu.
   Q4 Phiên bản khớp mã: chuỗi phiên bản khai trong sổ phải có trong chuỗi thi hành của tệp được khai (đổi phiên bản
      trong mã mà không sửa sổ, hay ngược lại ⇒ lệch).
   Q5 Rà soát nguồn chính thức: `ngay_ra_soat` trong hạn `han_ra_soat_ngay`; chưa rà (null) hoặc quá hạn ⇒ việc của
@@ -64,16 +67,11 @@ DAT, LOI, VIEC, KHONG_DO = "DAT", "LOI", "CAN_RA_SOAT", "KHONG_DO_DUOC"
 CONG = tuple(f"G{i}" for i in range(11))
 _BO_QUA = {"lop_quy_chuan.py"}  # chính công cụ này chứa mẫu nhận dạng — không phải trích dẫn
 
-# Mẫu nhận dạng trích dẫn cấp điều khoản theo từng chuẩn. Nhóm bắt ⇒ mã điều khoản chuẩn hoá (vd «7.1.b»).
+# Mẫu nhận dạng trích dẫn cấp điều khoản theo từng chuẩn quốc tế. Nhóm bắt ⇒ mã điều khoản chuẩn hoá.
 _SO_DS = r"\d+(?:\s*(?:,|/|và)\s*§?\s*\d+)*"
 MAU: Dict[str, List[re.Pattern]] = {
     "HELSINKI-2024": [re.compile(r"(?:Helsinki|DoH)[^\n§]{0,60}?§\s*(" + _SO_DS + ")")],
     "CIOMS-2016": [re.compile(r"CIOMS[^\n]{0,30}?(?:Hướng dẫn|Guideline)\s*(" + _SO_DS + ")")],
-    "TT-43-2024-BYT": [re.compile(r"(?:TT|Thông tư)\s*(?:số\s*)?43/2024(?:/TT-BYT)?[^\n]{0,40}?Điều\s*(\d+)"
-                                  r"(?:\s*khoản\s*(\d+))?(?:\s*điểm\s*([a-zđ]))?")],
-    "LUAT-91-2025": [re.compile(r"Luật\s*(?:số\s*)?91/2025(?:/QH15)?[^\n]{0,30}?Điều\s*(\d+)(?:\s*khoản\s*(\d+))?")],
-    "ND-356-2025": [re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?356/2025[^\n]{0,30}?Điều\s*(\d+)"
-                               r"(?:\s*khoản\s*(\d+))?")],
     "WHO-TRDS-1.3.1": [re.compile(r"TRDS[^\n]{0,20}?(?:mục|items?)\s*(" + _SO_DS + ")")],
     "CFR-21-PART-11": [re.compile(r"Part\s*11\s*§\s*(11\.\d+(?:\([a-z]\))?)")],
     "EU-GMP-ANNEX-11": [re.compile(r"Annex\s*11\s*§\s*(\d+)")],
@@ -91,9 +89,126 @@ def _ma_dieu(ma_chuan: str, m: re.Match) -> List[str]:
     return [".".join(nhom)]
 
 
+# Văn bản pháp quy Việt Nam — bắt CẢ CHUỖI điều khoản (04/12/2026). Một câu căn cứ thường trích nhiều điều khoản nối
+# tiếp sau MỘT tiền tố văn bản: «Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm a; Điều 18 khoản 2 điểm a–đ; Phụ lục I
+# mục 6 khoản 4 và 5». Mẫu cũ (một «Điều» mỗi lần khớp tiền tố) chỉ bắt điều khoản ĐẦU TIÊN — phần còn lại lọt qua Q3.
+# Bộ phân tích đi tiếp qua dấu nối «;» «,» «và» «·» (cho phép một chú giải trong ngoặc đứng trước dấu nối) và dừng ở
+# chữ đầu tiên không phải điều khoản — nên «…; Luật 91/2025 Điều 23» không bị tính cho Thông tư 43.
+# QUY ƯỚC MÃ: «Điều N» ⇒ «N» · «khoản K» ⇒ «N.K» · «điểm x» ⇒ «N.K.x» · viết tắt «Điều 7.1b» ⇒ «7.1.b» · «Phụ lục I
+# mục 6 khoản 3» ⇒ «PL-I.6.3». DẢI được TÁCH thành từng phần tử: «khoản 2–3» ⇒ N.2 và N.3; «điểm a–đ» ⇒ a, b, c, d, đ
+# theo thứ tự chữ cái đặt tên điểm của văn bản quy phạm pháp luật (không có f, j, w, z); «Phụ lục I–VI» ⇒ PL-I…PL-VI.
+# Dải không hợp lệ (đầu sau cuối, chữ ngoài bảng) ⇒ chỉ ghi hai đầu, không suy phần tử giữa.
+TIEN_TO_VN: Dict[str, re.Pattern] = {
+    "TT-43-2024-BYT": re.compile(r"(?:TT|Thông tư)\s*(?:số\s*)?43/2024(?:/TT-BYT)?"),
+    "LUAT-91-2025": re.compile(r"Luật\s*(?:số\s*)?91/2025(?:/QH15)?"),
+    "ND-356-2025": re.compile(r"(?:Nghị định|NĐ)\s*(?:số\s*)?356/2025(?:/NĐ-CP)?"),
+}
+_VB_KHAC = r"(?:Thông tư|TT|Luật|Nghị định|NĐ|Quyết định|QĐ)\s*(?:số\s*)?\d+/\d{4}"
+# Khoảng từ tiền tố tới điều khoản đầu tiên: ≤ 40 ký tự (được qua MỘT chỗ xuống dòng của docstring/chuỗi dài — tiền
+# tố cuối dòng, điều khoản đầu dòng sau), không vượt qua tiền tố của văn bản KHÁC.
+_KHE_DAU = re.compile(r"(?:(?!" + _VB_KHAC + r")[^\n]){0,40}?(?:\n\s*)?(?=Điều\s*\d|Phụ lục\s*[IVXLC])")
+_CHU_DIEM = "abcdđeghiklmnopqrstuvxy"
+_DIEM = r"[a-zđ](?![^\W\d_])"
+_NOI_DAI = r"\s*(?:,|và|–|—|-|đến)\s*"
+_RX_DIEU = re.compile(r"Điều\s*(\d+)(?:\.(\d+)(?:\.?(" + _DIEM + r"))?)?")
+_RX_PL = re.compile(r"Phụ lục\s*([IVXLC]+)(?![^\W\d_])(?:\s*(?:–|—|-|đến)\s*([IVXLC]+)(?![^\W\d_]))?"
+                    r"(?:\s*mục\s*(\d+))?")
+_RX_KHOAN = re.compile(r"\s*khoản\s*(\d+(?:" + _NOI_DAI + r"\d+(?!\d|/|\.\d))*)")
+_RX_DIEM = re.compile(r"\s*điểm\s*(" + _DIEM + r"(?:" + _NOI_DAI + _DIEM + r")*)")
+_RX_NOI = re.compile(r"\s*(?:\([^()\n]{0,160}\)\s*)?(?:;|,|và|·)\s*")
+_LA_MA = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100}
+
+
+def _so_la_ma(s: str) -> int:
+    """«IV» ⇒ 4. Chuỗi La Mã không hợp lệ ⇒ 0."""
+    tong = 0
+    for i, c in enumerate(s):
+        v = _LA_MA.get(c, 0)
+        tong += -v if i + 1 < len(s) and _LA_MA.get(s[i + 1], 0) > v else v
+    return tong if s and tong > 0 else 0
+
+
+def _la_ma(n: int) -> str:
+    bang = ((100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I"))
+    ra = ""
+    for v, k in bang:
+        while n >= v:
+            ra, n = ra + k, n - v
+    return ra
+
+
+def _tach_dai(ds: str, la_chu: bool) -> List[str]:
+    """«2–3» ⇒ [2, 3] · «a–đ» ⇒ [a, b, c, d, đ] · «4 và 5» ⇒ [4, 5]; dải không hợp lệ ⇒ chỉ hai đầu."""
+    phan = re.split(r"\s*(,|và|–|—|-|đến)\s*", ds.strip())
+    ra = [phan[0]]
+    for i in range(1, len(phan) - 1, 2):
+        noi, cuoi = phan[i], phan[i + 1]
+        dau = ra[-1]
+        if noi not in (",", "và"):
+            if la_chu and dau in _CHU_DIEM and cuoi in _CHU_DIEM and _CHU_DIEM.index(dau) < _CHU_DIEM.index(cuoi):
+                ra += list(_CHU_DIEM[_CHU_DIEM.index(dau) + 1:_CHU_DIEM.index(cuoi)])
+            elif not la_chu and dau.isdigit() and cuoi.isdigit() and int(dau) < int(cuoi) <= int(dau) + 30:
+                ra += [str(k) for k in range(int(dau) + 1, int(cuoi))]
+        ra.append(cuoi)
+    return list(dict.fromkeys(ra))
+
+
+def chuoi_dieu_khoan(tien_to: re.Pattern, chuoi: str) -> List[str]:
+    """Mọi mã điều khoản trích sau MỖI lần xuất hiện tiền tố văn bản trong `chuoi` (xem QUY ƯỚC MÃ ở trên)."""
+    ra: List[str] = []
+    for mt in tien_to.finditer(chuoi):
+        k = _KHE_DAU.match(chuoi, mt.end())
+        if not k:
+            continue
+        vt, goc, khoan = k.end(), "", [""]  # goc: «N» (điều) hoặc «PL-I.6» (phụ lục); khoan: khoản đang mở
+        while True:
+            m = _RX_DIEU.match(chuoi, vt)
+            p = None if m else _RX_PL.match(chuoi, vt)
+            if m:
+                goc, khoan, vt = m.group(1), [m.group(2) or ""], m.end()
+                diem = [m.group(3)] if m.group(3) else []
+            elif p:
+                dau = _so_la_ma(p.group(1))
+                cuoi = _so_la_ma(p.group(2) or "") if p.group(2) else dau
+                pl = [_la_ma(n) for n in range(dau, cuoi + 1)] if 0 < dau < cuoi <= dau + 20 else \
+                    [x for x in (p.group(1), p.group(2)) if x]
+                if len(pl) > 1:  # «Phụ lục I–VI …»: mục/khoản theo sau không gán được cho MỘT phụ lục ⇒ dừng
+                    ra += [f"PL-{x}" for x in pl]
+                    break
+                goc = f"PL-{pl[0]}" + (f".{p.group(3)}" if p.group(3) else "")
+                khoan, diem, vt = [""], [], p.end()
+            elif goc and chuoi.startswith(("khoản", "điểm"), vt):
+                diem = []  # khoản/điểm nối tiếp kế thừa điều (hoặc phụ lục) đang mở
+            else:
+                break
+            mk = _RX_KHOAN.match(chuoi, vt)
+            if mk:
+                khoan, vt = _tach_dai(mk.group(1), False), mk.end()
+            md = _RX_DIEM.match(chuoi, vt) if khoan != [""] else None
+            if md:
+                diem, vt = _tach_dai(md.group(1), True), md.end()
+            for kh in khoan:
+                if not kh:
+                    ra.append(goc)
+                elif diem:
+                    ra += [f"{goc}.{kh}.{d}" for d in diem]
+                else:
+                    ra.append(f"{goc}.{kh}")
+            n = _RX_NOI.match(chuoi, vt)
+            if not n:
+                break
+            vt = n.end()
+    return list(dict.fromkeys(x for x in ra if x))
+
+
 # ───────────────────────────────────────────────────────────────────────────── quét mã
 def _doan_thi_hanh(nguon: str) -> Tuple[List[Tuple[int, str]], List[Tuple[int, str]]]:
-    """(chuỗi THI HÀNH, chú thích + docstring) kèm số dòng. Lỗi cú pháp ⇒ cả tệp coi là chú thích (không làm xanh)."""
+    """(chuỗi THI HÀNH, chú thích + docstring) kèm số dòng. Lỗi cú pháp ⇒ cả tệp coi là chú thích (không làm xanh).
+
+    Chuỗi lấy từ cây cú pháp (04/12/2026), không từ từng token: hằng chuỗi viết bằng phép NỐI NGẦM qua nhiều dòng
+    («…Điều 19 khoản 2;» « Phụ lục I mục 6 khoản 3.») là MỘT giá trị — trước đây mỗi mảnh là một token riêng nên điều
+    khoản ở mảnh sau tiền tố văn bản không bao giờ được quét. Phần chữ của f-string là các hằng chuỗi con của nó.
+    """
     try:
         cay = ast.parse(nguon)
     except SyntaxError:
@@ -103,18 +218,19 @@ def _doan_thi_hanh(nguon: str) -> Tuple[List[Tuple[int, str]], List[Tuple[int, s
         if isinstance(nut, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and nut.body:
             dau = nut.body[0]
             if isinstance(dau, ast.Expr) and isinstance(dau.value, ast.Constant) and isinstance(dau.value.value, str):
-                doc.add(dau.lineno)
+                doc.add(id(dau.value))
     thi_hanh: List[Tuple[int, str]] = []
     chu_thich: List[Tuple[int, str]] = []
+    for nut in ast.walk(cay):
+        if isinstance(nut, ast.Constant) and isinstance(nut.value, str):
+            (chu_thich if id(nut) in doc else thi_hanh).append((nut.lineno, nut.value))
     try:
         for tk in tokenize.generate_tokens(io.StringIO(nguon).readline):
             if tk.type == tokenize.COMMENT:
                 chu_thich.append((tk.start[0], tk.string))
-            elif tk.type == tokenize.STRING or getattr(tokenize, "FSTRING_MIDDLE", -1) == tk.type:
-                (chu_thich if tk.start[0] in doc else thi_hanh).append((tk.start[0], tk.string))
     except (tokenize.TokenError, IndentationError):
         return [], [(1, nguon)]
-    return thi_hanh, chu_thich
+    return sorted(thi_hanh), sorted(chu_thich)
 
 
 def quet(thu_muc: Path = REPO / "tools") -> Dict[str, Dict[str, Dict[str, List[str]]]]:
@@ -130,12 +246,12 @@ def quet(thu_muc: Path = REPO / "tools") -> Dict[str, Dict[str, Dict[str, List[s
         th, ct = _doan_thi_hanh(nguon)
         for loai, ds in (("thi_hanh", th), ("chu_thich", ct)):
             for dong, chuoi in ds:
-                for ma, mau in MAU.items():
-                    for rx in mau:
-                        for m in rx.finditer(chuoi):
-                            for dk in _ma_dieu(ma, m):
-                                o = ra.setdefault(ma, {}).setdefault(dk, {"thi_hanh": [], "chu_thich": []})
-                                o[loai].append(f"tools/{p.name}:{dong}")
+                tim: List[Tuple[str, str]] = [(ma, dk) for ma, mau in MAU.items() for rx in mau
+                                              for m in rx.finditer(chuoi) for dk in _ma_dieu(ma, m)]
+                tim += [(ma, dk) for ma, tt in TIEN_TO_VN.items() for dk in chuoi_dieu_khoan(tt, chuoi)]
+                for ma, dk in tim:
+                    o = ra.setdefault(ma, {}).setdefault(dk, {"thi_hanh": [], "chu_thich": []})
+                    o[loai].append(f"tools/{p.name}:{dong}")
     return ra
 
 

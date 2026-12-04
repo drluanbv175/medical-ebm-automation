@@ -376,7 +376,8 @@ def chay(exports_root: Path, study: str, cac_loai: list[str], ghi: bool) -> tupl
     dm += ["", "## Gói ký", ""] + [f"{i}. {x[0].upper() + x[1:]}." for i, x in enumerate(goi_ky, 1)]
     dm += ["", "## Dữ kiện cần nhập (có khi triển khai)", ""]
     dm += [f"- {x[0].upper() + x[1:]} (tệp {', '.join(sorted(set(t)))})" for x, t in can_nhap.items()]
-    dm += ["", "Mẫu: Thông tư 43/2024/TT-BYT (Phụ lục I–VI là văn bản của Hội đồng) và bộ mẫu Hội đồng Đạo đức"
+    dm += ["", "Mẫu: Thông tư 43/2024/TT-BYT (Phụ lục I–V là giấy chứng nhận, thông báo do Hội đồng ban hành; Phụ lục"
+           " VI là thông báo thành lập Hội đồng) và bộ mẫu Hội đồng Đạo đức"
            " BVQY175 (hồ sơ đăng ký, tệp 1–8) không có mẫu do nghiên cứu viên nộp sau chấp thuận; văn bản dựng theo"
            f" nội dung Thông tư 43 yêu cầu ({NOI_DUNG_TT43}).",
            f"Phạm vi Điều 6 khoản 1 điểm a: {_NHAN_PHAM_VI[d['meta']['thu_nghiem_lam_sang']]}"
