@@ -94,7 +94,13 @@ TOOLS = REPO_ROOT / "tools"
 if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
-from gia_lap_kich_ban_them import SAI_LECH_PI, bien_so_them, ho_so_tron_vong, kich_ban_them  # noqa: E402
+from gia_lap_kich_ban_them import (  # noqa: E402
+    SAI_LECH_PI,
+    bien_so_them,
+    ho_so_tron_vong,
+    kich_ban_them,
+    so_rui_ro_mau,
+)
 
 PHIEN_BAN = 1
 STATE_PATH = REPO_ROOT / "state" / "gia-lap-dinh-ky-gan-nhat.json"
@@ -304,7 +310,7 @@ KICH_BAN: Dict[str, Dict[str, Any]] = {
                 "allocation_concealment": ("Phân bổ trung tâm qua phong bì đánh số kín do người không tham gia "
                                            "tuyển giữ"),
                 "blinding": "Người đo huyết áp và thống kê viên được làm mù; người tham gia không làm mù được",
-                "risk_register": [], "budget": [],
+                "risk_register": so_rui_ro_mau(_vi), "budget": [],
                 "annex2": {"applicable": False, "methodologies": []},
                 "bias_controls_confirmed": True, "protocol_core_confirmed": True,
                 "feasibility_confirmed": True, "evidence_review_confirmed": True,
@@ -433,7 +439,7 @@ KICH_BAN: Dict[str, Dict[str, Any]] = {
                 "monitoring_plan": _vi("Giám sát chất lượng dữ liệu hằng tháng"),
                 # 21/11/2026 (K17 STROBE 9/19): sổ sai lệch riêng của đề tài, có chiều ảnh hưởng dự kiến
                 "bias_controls": SAI_LECH_PI["cross_sectional"],
-                "risk_register": [], "budget": [],
+                "risk_register": so_rui_ro_mau(_vi), "budget": [],
                 "annex2": {"applicable": False, "methodologies": []},
                 "bias_controls_confirmed": True, "protocol_core_confirmed": True,
                 "feasibility_confirmed": True, "evidence_review_confirmed": True,

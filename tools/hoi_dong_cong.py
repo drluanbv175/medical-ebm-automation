@@ -347,6 +347,8 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G1-AUTO-03b": "G1-T1",
         "G1-AUTO-04": "G1-T1", "G1-AUTO-04b": "G1-T1", "G1-AUTO-04c": "G1-T1", "G1-AUTO-05": "G1-T1",
         "G1-AUTO-06": "G1-T2", "G1-AUTO-07": "G1-T1",
+        # 03/12/2026: sổ rủi ro phủ khâu phân tích + sai lệch (CAPA-20261203-01) — ke-hoach-trien-khai
+        "G1-AUTO-08": "G1-T3",
         "G1-HUMAN-01": "PI@G1-T1", "G1-HUMAN-02": "PI@G1-T1", "G1-HUMAN-03": "PI@G1-T1", "G1-HUMAN-04": "PI@G1-T1",
         "G1-HUMAN-05": "PI@G1-T1", "G1-HUMAN-06": "PI@G1-T3", "G1-HUMAN-07": "PI@G1-T2", "G1-HUMAN-08": "PI@G1-T1",
     },

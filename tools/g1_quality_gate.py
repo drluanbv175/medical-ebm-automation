@@ -32,6 +32,7 @@ import hon_hop as _HH
 import khung_de_tai as KD
 import placeholder_contract as PC
 import skill_standards as S
+import so_rui_ro as RR
 
 STATUS_BLOCKED = "BLOCKED"
 STATUS_DRAFT_READY = "DRAFT_READY_NEEDS_HUMAN_REVIEW"
@@ -1781,6 +1782,35 @@ def evaluate_g1_quality(
             "(khớp CHUỖI, KHÔNG gọi PubMed để xác minh tồn tại)"
         ),
         "Bổ sung Evidence Ledger có PMID/DOI thật; không bịa nguồn.",
+    ))
+
+    # 03/12/2026 (CAPA-20261203-01 của BTM): sổ rủi ro 9 dòng chỉ có rủi ro TRIỂN KHAI, thiếu hẳn khâu phân tích số liệu
+    # và khâu khống chế sai lệch, vẫn PASS_G1_CONFIRMED và được khoá — cổng chỉ chấm HÌNH THỨC sổ (G1-AUTO-05: đủ các
+    # phần). Nay chấm ĐỘ PHỦ: sổ đã khai phải có ≥ 1 rủi ro của mỗi khâu trong `so_rui_ro.KHAU_BAT_BUOC_G1`, cùng bộ
+    # nhận diện với TN-QC-10 của ma trận 8 nguyên tắc. Sổ chưa khai (A13b là KHUÔN MẶC ĐỊNH) ⇒ chưa chứng minh được ⇒
+    # REVIEW, không bao giờ PASS (ICH E6(R3) 2025: nhận diện rủi ro là bước bắt buộc).
+    so_rr = _g1_meta(meta).get("risk_register")
+    co_so = isinstance(so_rr, list) and any(isinstance(r, Mapping) for r in so_rr)
+    khau_thieu = RR.khau_g1_con_thieu(so_rr) if co_so else list(RR.KHAU_BAT_BUOC_G1)
+    if not co_so:
+        bc_rr = ("gate_params.G1.risk_register chưa khai — A13b đang là KHUÔN MẶC ĐỊNH, chưa chứng minh được sổ rủi ro "
+                 "phủ khâu " + ", ".join(f"«{RR.ten_khau(k)}»" for k in khau_thieu))
+    elif khau_thieu:
+        bc_rr = (f"sổ rủi ro ({len(so_rr)} dòng) chưa có rủi ro nào của khâu "
+                 + ", ".join(f"«{RR.ten_khau(k)}»" for k in khau_thieu))
+    else:
+        bc_rr = "; ".join(
+            f"«{RR.ten_khau(k)}»: " + ", ".join(str(r.get("id", "?")) for r in RR.rui_ro_cua_khau(so_rr, k))
+            for k in RR.KHAU_BAT_BUOC_G1)
+    automatic.append(_criterion(
+        "G1-AUTO-08",
+        "Sổ rủi ro phủ khâu phân tích số liệu và khâu khống chế sai lệch",
+        "REVIEW" if khau_thieu else "PASS",
+        bc_rr,
+        "Thêm vào study_meta.gate_params.G1.risk_register ít nhất một rủi ro cho mỗi khâu còn thiếu: phân tích số liệu "
+        "(dữ liệu thiếu, phân tích/báo cáo có chọn lọc…) và khống chế sai lệch (chép từ G1.bias_controls). Mỗi dòng "
+        "đủ id/loai/rui_ro/xac_suat/tac_dong/giam_thieu/capa/chu_nhan/trang_thai. Rồi chạy lại G1. G1 đã khoá thì "
+        "mở CAPA trước (so_khoa mo).",
     ))
 
     g1 = _g1_meta(meta)
