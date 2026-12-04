@@ -100,12 +100,43 @@ def _g0_chung(hom_nay: str) -> Dict[str, Any]:
             "registry_manual_checked": {"ictrp": hom_nay, "prospero": None}}
 
 
+def so_rui_ro_mau(vi: Callable[[str], str]) -> List[Dict[str, str]]:
+    """Sổ rủi ro G1 tối thiểu của một đề tài giả lập đạt chuẩn (03/12/2026, G1-AUTO-08).
+
+    Trước đây mọi kịch bản khai `risk_register: []` (A13b là khuôn mặc định). Từ G1-AUTO-08, sổ rủi ro phải có ít nhất
+    một rủi ro của khâu phân tích số liệu và một của khâu khống chế sai lệch (`so_rui_ro.KHAU_BAT_BUOC_G1`). Giả lập đề
+    tài ĐẠT CHUẨN thì phải khai sổ như một chủ nhiệm thật: một rủi ro triển khai, một sai lệch, một phân tích, một
+    dữ liệu cá nhân. Lời viết chung cho mọi thiết kế (định lượng, tổng quan, định tính)."""
+    chung = {"xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"}
+    return [
+        {"id": "R1", "loai": "Tuyển mẫu", "rui_ro": vi("Không đạt cỡ mẫu kế hoạch trong thời gian thu thập"),
+         "giam_thieu": vi("Theo dõi tiến độ tuyển hằng tháng so với kế hoạch"),
+         "capa": vi("Kéo dài thời gian thu thập theo sửa đổi đề cương đã được chấp thuận"),
+         "chu_nhan": "Chủ nhiệm đề tài", **chung},
+        {"id": "R2", "loai": "Sai lệch", "rui_ro": vi("Sai lệch chọn hoặc sai lệch thông tin làm lệch ước lượng "
+                                                     "chính so với giá trị thật"),
+         "giam_thieu": vi("Áp dụng đúng các biện pháp trong bảng kiểm soát sai lệch của đề cương"),
+         "capa": vi("Phân tích độ nhạy theo kế hoạch; nêu chiều sai lệch ở phần hạn chế"),
+         "chu_nhan": "Nhà phương pháp", **chung},
+        {"id": "R3", "loai": "Phân tích số liệu", "rui_ro": vi("Dữ liệu thiếu vượt mức dự kiến làm sai kết quả "
+                                                              "phân tích"),
+         "giam_thieu": vi("Báo tỷ lệ thiếu từng biến; xử lý dữ liệu thiếu đúng kế hoạch phân tích đã khoá"),
+         "capa": vi("Báo cáo song song phân tích trên ca đủ dữ liệu; ghi sai lệch so với kế hoạch"),
+         "chu_nhan": "Thống kê viên", **chung},
+        {"id": "R4", "loai": "Dữ liệu cá nhân", "rui_ro": vi("Lộ dữ liệu người tham gia khi trích xuất hoặc chép "
+                                                            "tệp"),
+         "giam_thieu": vi("Khử định danh trước phân tích; phân quyền và sao lưu theo kế hoạch quản lý dữ liệu"),
+         "capa": vi("Báo sự cố theo quy trình đơn vị; đánh giá tác động"),
+         "chu_nhan": "Quản lý dữ liệu", **chung},
+    ]
+
+
 def _g1_chung(vi: Callable[[str], str]) -> Dict[str, Any]:
     return {"protocol_version": "1.0", "design_confirmed": True,
             "team_roles": vi("Chủ nhiệm (PI), nhà phương pháp, thống kê viên, quản lý dữ liệu — vai trò, không ghi "
                              "danh "
                              "tính"),
-            "risk_register": [], "budget": [], "annex2": {"applicable": False, "methodologies": []},
+            "risk_register": so_rui_ro_mau(vi), "budget": [], "annex2": {"applicable": False, "methodologies": []},
             **_CO_XAC_NHAN_G1}
 
 

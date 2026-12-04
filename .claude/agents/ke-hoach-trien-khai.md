@@ -262,7 +262,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G1-T3` — Kế hoạch triển khai, sổ rủi ro, kinh phí | `G1_A13_IMPLEMENTATION_PLAN_<mã>.md`, `G1_A13b_RISK_REGISTER_<mã>.md` | — | PI: G1-HUMAN-06 |
+| `G1-T3` — Kế hoạch triển khai, sổ rủi ro, kinh phí | `G1_A13_IMPLEMENTATION_PLAN_<mã>.md`, `G1_A13b_RISK_REGISTER_<mã>.md` | G1-AUTO-08 | PI: G1-HUMAN-06 |
 
 Trước khi trả việc cho điều phối cổng: chạy lệnh đo của cổng đó — tiêu chí của bạn còn chưa đạt,
 đầu ra còn thiếu, hoặc biên bản đánh giá chéo «trả về sửa» ⇒ CHƯA xong. Không ký, không bật cờ, không

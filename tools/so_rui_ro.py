@@ -36,7 +36,7 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
@@ -50,6 +50,45 @@ _CHUA_UOC = re.compile(r"chua (uoc luong|danh gia|xac dinh|ro)|khong uoc luong")
 _DA_XAY_RA = re.compile(r"da xay ra|dang xay ra|kich hoat|\boccurred\b|\bmaterialised\b|\bmaterialized\b")
 _GIOI_HAN = re.compile(r"[≥≤<>]|\d+\s*%|\bnguong\b|gioi han")
 NGUONG_CAO, NGUONG_TB = 6, 3
+
+# KHÂU VẬN HÀNH ↔ RỦI RO trong sổ A13b (khớp trên «loai» + «rui_ro») — NGUỒN DUY NHẤT (03/12/2026), dùng chung cho
+# phép đo TN-QC-10 của ma trận 8 nguyên tắc (`tam_nguyen_tac_de_cuong.py`) và tiêu chí cổng G1-AUTO-08
+# (`g1_quality_gate.py`). Mỗi bộ: (phần đề cương, mẫu nhận diện, tên khâu).
+KHAU_RUI_RO: Tuple[Tuple[str, str, str], ...] = (
+    ("doituong", r"tuyển|chọn mẫu|khung mẫu|sàng lọc", "tuyển/chọn mẫu"),
+    ("comau", r"tuyển|từ chối|cỡ mẫu|tỷ lệ (?:đồng ý|tham gia|đáp ứng)", "đạt cỡ mẫu kế hoạch"),
+    ("bienso", r"đo lường|xét nghiệm|mã hoá|mã hóa|định nghĩa biến|đồng thuận giữa", "đo biến"),
+    ("quantri_dulieu", r"dữ liệu|bảo mật|định danh|trích xuất|nhập liệu|\bHIS\b|eHospital", "quản trị dữ liệu"),
+    ("sailech", r"sai lệch|thiên lệch|\bbias\b|mong muốn xã hội|trùng lặp|tham gia trùng", "khống chế sai lệch"),
+    ("sap", r"phân tích|dữ liệu thiếu|thiếu dữ liệu", "phân tích số liệu"),
+    ("daoduc", r"đạo đức|phê duyệt|hội đồng|đồng ý tham gia|đồng thuận tham gia", "lộ trình đạo đức"),
+)
+# Khâu sổ rủi ro G1 BẮT BUỘC phải phủ, mọi thiết kế (G1-AUTO-08). Lý do đo được: CAPA-20261203-01 của BTM — sổ 9
+# dòng chỉ có rủi ro triển khai, thiếu hẳn khâu phân tích và khâu sai lệch, vẫn đạt G1 và được khoá vì cổng chỉ chấm
+# HÌNH THỨC sổ.
+# Hai khâu này có ở mọi nghiên cứu định lượng (ICH E6(R3) 2025 — quản lý chất lượng dựa trên rủi ro; ICH E9 — dữ liệu
+# thiếu; STROBE mục 9 — sai lệch).
+KHAU_BAT_BUOC_G1: Tuple[str, ...] = ("sap", "sailech")
+
+
+def ten_khau(phan: str) -> str:
+    """Tên khâu của một phần (vd «sap» → «phân tích số liệu»)."""
+    return {p: k for p, _m, k in KHAU_RUI_RO}[phan]
+
+
+def rui_ro_cua_khau(so: Any, phan: str) -> List[Dict[str, Any]]:
+    """Các dòng sổ rủi ro thuộc khâu của `phan` (khớp mẫu trên «loai» + «rui_ro», chữ chuẩn hoá NFC, không phân biệt
+    hoa thường). Sổ không phải danh sách ⇒ []."""
+    mau = {p: m for p, m, _k in KHAU_RUI_RO}[phan]
+    if not isinstance(so, list):
+        return []
+    return [r for r in so if isinstance(r, dict) and re.search(
+        mau, unicodedata.normalize("NFC", f"{r.get('loai') or ''} {r.get('rui_ro') or ''}"), re.IGNORECASE)]
+
+
+def khau_g1_con_thieu(so: Any) -> List[str]:
+    """Phần (trong KHAU_BAT_BUOC_G1) mà sổ rủi ro chưa có dòng nào — [] khi đủ. Sổ chưa khai vẫn trả đủ danh sách."""
+    return [p for p in KHAU_BAT_BUOC_G1 if not rui_ro_cua_khau(so, p)]
 
 
 def _khong_dau(s: Any) -> str:
