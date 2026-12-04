@@ -873,6 +873,9 @@ def do_so_lieu_toan_van(ctx: NguCanh) -> List[KetQuaDo]:
     chi = [f"{len(co_van)}/{len(da_doc)} tài liệu được dẫn có toàn văn trên máy; {len(khong_thay)} vế có con số chưa "
            f"thấy; {len(chua)} vế chưa đối chiếu được"]
     chi += [f"[{', '.join(map(str, v.tai_lieu))}] chưa thấy {v.khong_thay}: {v.trich[:120]}" for v in khong_thay[:5]]
+    if chua:  # 03/12/2026: ô không đọc EndNote — đưa toàn văn vào thư mục đề tài là việc của máy, có công cụ chủ
+        chi.append(f"hướng xử lý: `python3 tools/chep_toan_van_tltk.py --study {ctx.study}` chép toàn văn từ EndNote "
+                   "vào toan_van_tltk/ (kiểm định danh, loại bản tóm tắt; chạy khô rồi --ap-dung), rồi đo lại")
     # Tư vấn có giới hạn đã biết (số viết bằng chữ, số ngắn trùng ngẫu nhiên) ⇒ «chưa thấy» là ⚪ phải đọc đối chiếu,
     # không phải 🔴; chỉ xanh khi mọi vế mang số đều đối chiếu được và thấy đủ.
     if da_doc and co_van and not khong_thay and not chua:

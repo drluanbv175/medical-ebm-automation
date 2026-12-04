@@ -105,23 +105,93 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.lock.txt
 
-      - name: Cài R + seminr/cSEM (chỉ kịch bản PLS-SEM) qua cau_noi_r cai-goi
+      # 29/11/2026: CI #432 đỏ — install.packages() bị phục vụ bản NGUỒN, biên dịch hỏng (thiếu trình biên dịch Fortran
+      # + thư viện hệ thống của chuỗi seminr → DiagrammeR → igraph, DiagrammeRsvg → V8) ⇒ 6 gói không cài được. Nay cài
+      # bằng pak: gói NHỊ PHÂN của Posit Package Manager + tự apt thư viện hệ thống (PKG_SYSREQS); danh sách gói lấy từ
+      # cau_noi_r.GOI_CAN (một nguồn). Bước «Kiểm đủ gói R» giữ nguyên cai-goi + pls_sem kiem làm phép KIỂM — thiếu ⇒ đỏ.
+      #
+      # 04/12/2026: CI #502 đỏ GIẢ — job PLS-SEM bị huỷ ở mốc 40 phút vì pak tải 146,91 MB gói R mất 26m49s (hai lượt xanh
+      # trước đó: 36 giây và 1m10s; mạng phía GitHub chậm, không phải mã). Nay CACHE thư viện R (R_LIBS_USER), job vẫn
+      # giữ 40 phút. Khoá = hệ điều hành + kiến trúc + phiên bản R + băm (GOI_CAN, kho CRAN) + THÁNG: đổi gói/kho/R ⇒
+      # khoá mới; sang tháng ⇒ tải mới một lần (gói không đóng băng mãi). Chỉ khôi phục khi khớp ĐÚNG khoá — không
+      # restore-keys, vì pak `upgrade = FALSE` sẽ giữ nguyên gói cũ của khoá gần đúng rồi lưu lại dưới khoá mới. Chỉ LƯU
+      # sau khi bước kiểm ĐẠT ⇒ không bao giờ cache một thư viện thiếu/hỏng. Thư viện hệ thống (libglpk, libv8…) không
+      # nằm trong cache ⇒ luôn chạy pak::sysreqs_fix_installed() trên thư viện đã khôi phục.
+      - name: Cài R (apt) + định khoá cache thư viện R (chỉ kịch bản PLS-SEM)
+        id: r-khoa
         if: ${{ matrix.r }}
         env:
           EBM_KHO_CRAN: https://packagemanager.posit.co/cran/__linux__/noble/latest
-          # 29/11/2026: CI #432 đỏ — install.packages() bị phục vụ bản NGUỒN, biên dịch hỏng (thiếu trình biên dịch Fortran
-          # + thư viện hệ thống của chuỗi seminr → DiagrammeR → igraph, DiagrammeRsvg → V8) ⇒ 6 gói không cài được.
-          # Nay cài bằng pak: gói NHỊ PHÂN của Posit Package Manager + tự apt thư viện hệ thống (PKG_SYSREQS); danh sách
-          # gói lấy từ cau_noi_r.GOI_CAN (một nguồn). Bước cai-goi phía sau giữ nguyên làm phép KIỂM — còn thiếu ⇒ đỏ.
-          PKG_SYSREQS: "true"
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends r-base-core r-recommended
-          export GOI_R="$(python -c "import sys; sys.path.insert(0, 'tools'); import cau_noi_r as C; print(','.join(C.GOI_CAN))")"
+          GOI_R="$(python -c "import sys; sys.path.insert(0, 'tools'); import cau_noi_r as C; print(','.join(C.GOI_CAN))")"
+          THU_VIEN="$(Rscript -e 'cat(path.expand(Sys.getenv("R_LIBS_USER")))')"
+          PHIEN_BAN_R="$(Rscript -e 'cat(as.character(getRversion()))')"
+          HDH="$(. /etc/os-release && echo "${ID}${VERSION_ID}")"
+          BAM="$(printf '%s\n%s\n' "$GOI_R" "$EBM_KHO_CRAN" | sha256sum | cut -c1-16)"
+          KHOA="thu-vien-r-${HDH}-${RUNNER_ARCH}-R${PHIEN_BAN_R}-${BAM}-$(date -u +%Y-%m)"
           echo "Gói R cần: $GOI_R"
-          Rscript -e 'lib <- path.expand(Sys.getenv("R_LIBS_USER")); dir.create(lib, recursive = TRUE, showWarnings = FALSE); .libPaths(c(lib, .libPaths())); install.packages("pak", lib = lib, repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s", .Platform$pkgType, R.Version()$os, R.Version()$arch)); options(repos = c(CRAN = Sys.getenv("EBM_KHO_CRAN"))); pak::pkg_install(strsplit(Sys.getenv("GOI_R"), ",")[[1]], lib = lib, upgrade = FALSE, dependencies = NA)'
+          echo "Thư viện R: $THU_VIEN · khoá cache: $KHOA"
+          {
+            echo "goi=$GOI_R"
+            echo "thu_vien=$THU_VIEN"
+            echo "kho=$EBM_KHO_CRAN"
+            echo "khoa=$KHOA"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Khôi phục thư viện R từ cache (chỉ khớp ĐÚNG khoá)
+        id: r-cache
+        if: ${{ matrix.r }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.r-khoa.outputs.thu_vien }}
+          key: ${{ steps.r-khoa.outputs.khoa }}
+
+      - name: Cài seminr/cSEM qua pak (bỏ qua khi cache khớp) + thư viện hệ thống
+        if: ${{ matrix.r }}
+        # Không có cache, pak tải ≈147 MB (bình thường ≈1 phút). Mốc 20 phút để mạng chậm làm ĐỎ NGAY bước này, ghi rõ
+        # nguyên nhân, thay vì job bị huỷ mơ hồ ở mốc 40 phút.
+        timeout-minutes: 20
+        env:
+          EBM_KHO_CRAN: ${{ steps.r-khoa.outputs.kho }}
+          GOI_R: ${{ steps.r-khoa.outputs.goi }}
+          R_CACHE_KHOP: ${{ steps.r-cache.outputs.cache-hit }}
+          PKG_SYSREQS: "true"
+        run: |
+          cat > "$RUNNER_TEMP/cai_goi_r.R" <<'R_EOF'
+          lib <- path.expand(Sys.getenv("R_LIBS_USER"))
+          dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+          .libPaths(c(lib, .libPaths()))
+          if (!requireNamespace("pak", quietly = TRUE)) {
+            install.packages("pak", lib = lib, repos = sprintf("https://r-lib.github.io/p/pak/stable/%s/%s/%s",
+                                                               .Platform$pkgType, R.Version()$os, R.Version()$arch))
+          }
+          options(repos = c(CRAN = Sys.getenv("EBM_KHO_CRAN")))
+          if (Sys.getenv("R_CACHE_KHOP") == "true") {
+            message("Cache khớp đúng khoá — không tải lại gói R.")
+          } else {
+            pak::pkg_install(strsplit(Sys.getenv("GOI_R"), ",")[[1]], lib = lib, upgrade = FALSE, dependencies = NA)
+          }
+          # Thư viện hệ thống không nằm trong cache: cài phần còn thiếu cho MỌI gói trong thư viện (có/không cache).
+          pak::sysreqs_fix_installed(library = lib)
+          R_EOF
+          Rscript "$RUNNER_TEMP/cai_goi_r.R"
+
+      - name: Kiểm đủ gói R cho cầu nối + PLS-SEM chạy được (thiếu ⇒ ĐỎ)
+        if: ${{ matrix.r }}
+        env:
+          EBM_KHO_CRAN: ${{ steps.r-khoa.outputs.kho }}
+        run: |
           python tools/cau_noi_r.py cai-goi --ap-dung --thoi-han 1500
           python tools/pls_sem.py kiem
+
+      - name: Lưu thư viện R vào cache (chỉ khi chưa khớp khoá và bước kiểm đã ĐẠT)
+        if: ${{ matrix.r && steps.r-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.r-khoa.outputs.thu_vien }}
+          key: ${{ steps.r-khoa.outputs.khoa }}
 
       - name: Chạy trọn G0→G10 cho kịch bản ${{ matrix.kb }}
         env:

@@ -34,7 +34,7 @@ path,sha256,size_bytes
 .claude/agents/ket-qua-hoc-tap.md,aaf91fdb3154a441344f1e75405d113668f65c084d046687e8b739193992bc69,21629
 .claude/agents/khai-thac-benh-su-kham.md,cb5ac91be1daaafb4dba82c3e794685f4f1ca3b20face053be33578e71ab8f44,18286
 .claude/agents/khoang-trong-nghien-cuu.md,da762f30d46521b9810dae639882391ec86263a7f53d1bed36714245c017b0c8,20718
-.claude/agents/kiem-chung-trich-dan.md,d4f08c08c69e78501493f08a9112eacd7706aacba6be96486feb62c0d01365ca,48818
+.claude/agents/kiem-chung-trich-dan.md,f843af68fa019ceb5a9b5b5c88a2f6e749b504b85e33a4d03d7d45f24d2df5df,50129
 .claude/agents/kinh-te-y-te.md,406efe0a4976d7823e411c828cc0ec27a2c797bd8e085e151f2e327e0972dfce,31622
 .claude/agents/loi-dan-tuan-thu.md,8e8c6b9c2af5a3d14fe99e9105787b15c7e2c91b063518f10c97485e8897e3eb,18523
 .claude/agents/meta-phan-tich.md,a36dd542b2a997086e9e1b8ae7d53d2417cba60a0082fde59750afa930bfc9d9,26007
@@ -56,7 +56,7 @@ path,sha256,size_bytes
 .claude/agents/thang-diem-nguy-co.md,23bbcdc1eb998ea5ed26b6b3b3966e45acba048abba45dc28ab30bc7aa7d644c,28256
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
 .claude/agents/thiet-ke-nghien-cuu.md,7c61d9e739d1a8a640789585e7d5e195afaf3626948237c4e84891af88357e2d,83262
-.claude/agents/thu-thu-tai-lieu.md,fddb9446040f297d648972fed2a70fbc4d931f25fe051bde2f446b7b77180c60,34041
+.claude/agents/thu-thu-tai-lieu.md,ca3140de0d70b1cc4f1cb64e683ebf14f1188883f6298520afdc22d7e0f3771a,34352
 .claude/agents/tong-quan-y-van.md,ad90b38553186c9e0ca12b7f3f2a7413f73876a59c866f5763f982247b25060c,35543
 .claude/agents/tra-cuu-chung-cu.md,9896da9cf5ce16b84b3ef180907eaf072bee8e78e2870f1f71c2d2a20814e963,26864
 .claude/agents/tram-cam-lo-au.md,8cef8285457f8273989e495fdc2ae226dd6e81346d7a02145063c13c267cab0a,24556

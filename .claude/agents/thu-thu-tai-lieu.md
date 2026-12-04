@@ -167,6 +167,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/g0_quality_gate.py` (dùng phụ) — bộ chấm cổng G0 đo đầu ra nhiệm vụ G0-T2 của agent này: tự chấm trước khi trả, tiêu chí đỏ thì sửa tại nguồn (chủ `dieu-phoi-g0`); nguyên tắc: đạt chuẩn định trước · câu hỏi giá trị.
 - Công cụ `tools/toan_van_trich_dan.py dinh-danh` (dùng phụ) — lập sổ định danh PMID/PMCID/DOI cho danh mục TLTK mới dựng và báo mục lệch siêu dữ liệu với Crossref/PubMed; chốt kiểm `tests/test_so_dinh_danh_tltk_20261122.py`; nguyên tắc: tái lập.
 - Công cụ `tools/danh_muc_trich_dan.py` (dùng phụ) — dựng mục TLTK đúng yếu tố NLM theo loại tài liệu (K13); chốt kiểm `tests/test_tltk_nlm_20261122.py`; nguyên tắc: khoa học.
+- Công cụ `tools/chep_toan_van_tltk.py` (dùng phụ) — sau khi gom toàn văn vào EndNote, chép sang `exports/<mã>/toan_van_tltk/` để phép đo số liệu chạy trên tệp của đề tài (chủ `kiem-chung-trich-dan`); chốt kiểm `tools/kiem_so_lieu_toan_van.py`; nguyên tắc: tái lập.
 
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
