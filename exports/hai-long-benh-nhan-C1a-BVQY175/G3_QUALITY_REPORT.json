@@ -3,9 +3,9 @@
   "contract_version": "G3-2026.1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "gate": "G3",
-  "status": "PASS_G3_CONFIRMED",
+  "status": "DRAFT_NEEDS_HUMAN_PARAMETERS",
   "automated_checks_passed": true,
-  "parameters_ready_for_review": true,
+  "parameters_ready_for_review": false,
   "human_confirmation_complete": true,
   "automatic_criteria": [
     {
@@ -18,8 +18,8 @@
     {
       "id": "G3-AUTO-01",
       "label": "Tiền đề G0/G1 có thật (thiết kế không do mặc định im lặng)",
-      "status": "PASS",
-      "evidence": "G1 chấm sống=PASS_G1_CONFIRMED",
+      "status": "REVIEW",
+      "evidence": "G1 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — thiết kế chưa được PI/methodologist chốt",
       "action": "Chạy G0/G1 trước; không tính cỡ mẫu trên thiết kế mặc định."
     },
     {
@@ -131,7 +131,7 @@
       "id": "G3-AUTO-19",
       "label": "Ma trận mục tiêu → biến → câu hỏi → phân tích SAP đủ, khớp bộ biến và đúng kiểu",
       "status": "PASS",
-      "evidence": "37 dòng phủ 2 mục tiêu; 0 cảnh báo",
+      "evidence": "45 dòng phủ 2 mục tiêu; 0 cảnh báo",
       "action": "Dựng khung: python tools/ma_tran_muc_tieu_bien.py mau --study hai-long-benh-nhan-C1a-BVQY175 --ghi; agent bien-so-nghien-cuu điền biến/kiểu/câu hỏi/mục SAP cho TỪNG yếu tố mục tiêu nêu; kiểm: python tools/ma_tran_muc_tieu_bien.py kiem --study hai-long-benh-nhan-C1a-BVQY175"
     },
     {
@@ -200,12 +200,14 @@
       "action": "Với thử nghiệm quyết định, mời nhà thống kê độc lập xác nhận và cân nhắc power 90%."
     }
   ],
-  "pending_actions": [],
+  "pending_actions": [
+    "Chạy G0/G1 trước; không tính cỡ mẫu trên thiết kế mặc định."
+  ],
   "dau_van_tay_hien_tai": "c57c765a4f74b34c",
   "artifact_manifest": {
     "A4_SAMPLE_SIZE": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G3_A4_SAMPLE_SIZE_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "4662288f100dfa026bac6b47441a4dd06371f73dbaaeed2f90a3726696bc2fcd"
+      "sha256": "91c0915e50bb457570fb4f885d4bdb2365d63a317c2a5b3d0552df7a42daa871"
     }
   },
   "sensitivity_table": {

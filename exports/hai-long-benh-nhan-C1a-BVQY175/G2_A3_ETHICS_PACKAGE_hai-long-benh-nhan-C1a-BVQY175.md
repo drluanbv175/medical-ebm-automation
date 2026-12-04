@@ -1,5 +1,5 @@
 # A3, HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU | hai-long-benh-nhan-C1a-BVQY175
-> Tạo tự động: 2026-12-01 07:20 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
+> Tạo tự động: 2026-12-03 19:30 | Theo Helsinki (WMA, bản sửa 2024) · ICH-GCP E6(R3) · TT43/2024/TT-BYT · Luật 91/2025/QH15
 > [BẢN NHÁP TỰ ĐỘNG — DRAFT Phiên bản 1.0 chờ phê duyệt]
 > Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.
 
@@ -545,17 +545,17 @@ Chữ ký chủ nhiệm: _______________ Ngày: ___/___/2026
 **Thời điểm:** BẮT BUỘC. Tiến cứu, tuyển người tham gia mới: đăng ký TRƯỚC người tham gia đầu tiên (Helsinki §35) (PI đã chốt, gate_params.G2.recruitment_mode)
 
 **Nghiên cứu tương tự đã đăng ký (prior art, tra thật trên ClinicalTrials.gov API v2):**
-> **ĐÃ TRA THẬT ngày 2026-12-01** trên ClinicalTrials.gov API v2 với truy vấn `("Patient Satisfaction"[Mesh] OR satisf*[tiab] OR "patient experience"[tiab]) AND ("Outpatients"[Mesh] OR "Ambulatory Care"[Mesh] OR outpatient*[tiab] OR ambulatory[tiab]) AND ("Vietnam"[Mesh] OR vietnam*[tiab] OR "viet nam"[tiab])` — **5 hồ sơ khớp**, trong đó **3 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Patient+Satisfaction%22+OR+satisf%2A+OR+%22patient+experience%22+%29+AND+%28%22Outpatients%22+OR+%22Ambulatory+Care%22+OR+outpatient%2A+OR+ambulatory+%29+AND+%28%22Vietnam%22+OR+vietnam%2A+OR+%22viet+nam%22+%29
+> **ĐÃ TRA THẬT ngày 2026-12-03** trên ClinicalTrials.gov API v2 với truy vấn `("Patient Satisfaction"[Mesh] OR satisf*[tiab] OR "patient experience"[tiab]) AND ("Outpatients"[Mesh] OR "Ambulatory Care"[Mesh] OR outpatient*[tiab] OR ambulatory[tiab]) AND ("Vietnam"[Mesh] OR vietnam*[tiab] OR "viet nam"[tiab])` — **5 hồ sơ khớp**, trong đó **3 đang/sắp tuyển**. Tra lại: https://clinicaltrials.gov/search?term=%28%22Patient+Satisfaction%22+OR+satisf%2A+OR+%22patient+experience%22+%29+AND+%28%22Outpatients%22+OR+%22Ambulatory+Care%22+OR+outpatient%2A+OR+ambulatory+%29+AND+%28%22Vietnam%22+OR+vietnam%2A+OR+%22viet+nam%22+%29
 
 | NCT ID | Tên nghiên cứu | Trạng thái | Cỡ mẫu | Năm | Phase |
 |--------|---------------|-----------|--------|-----|-------|
+| NCT07602231 | Effectiveness of Enhanced Recovery After Surgery (ERAS) Protocols for  | RECRUITING | 115 | 2026 | NA |
+| NCT01102764 | Prolonged Exposure (PE) for Post Traumatic Stress Disorder (PTSD): Tel | COMPLETED | 150 | 2010 | NA |
 | NCT07555704 | Remote App-based Rehabilitation After Rotator Cuff Repair | NOT_YET_RECRUITING | 102 | 2026 | NA |
 | NCT07540637 | Assessment of Treatment Adherence and Associated Factors in Chronic He | RECRUITING | 70 | 2026 | NA |
-| NCT01102764 | Prolonged Exposure (PE) for Post Traumatic Stress Disorder (PTSD): Tel | COMPLETED | 150 | 2010 | NA |
 | NCT02069301 | Evaluation of an Integrated Microfinance and Depression Care Program f | COMPLETED | 166 | 2014 | NA |
-| NCT07602231 | Effectiveness of Enhanced Recovery After Surgery (ERAS) Protocols for  | RECRUITING | 115 | 2026 | NA |
 
-*(Tham chiếu NCT: [NCT07555704](https://clinicaltrials.gov/study/NCT07555704) · [NCT07540637](https://clinicaltrials.gov/study/NCT07540637) · [NCT01102764](https://clinicaltrials.gov/study/NCT01102764))*
+*(Tham chiếu NCT: [NCT07602231](https://clinicaltrials.gov/study/NCT07602231) · [NCT01102764](https://clinicaltrials.gov/study/NCT01102764) · [NCT07555704](https://clinicaltrials.gov/study/NCT07555704))*
 
 > ClinicalTrials.gov KHÔNG bao phủ mọi đăng ký. Dù mục trên có kết quả hay không,
 > WHO ICTRP, PROSPERO (nếu SR/MA) và đăng ký trong nước vẫn cần bác sĩ tự tra, 

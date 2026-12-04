@@ -288,14 +288,15 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 03/12/2026: đồng bộ bản sao dieu-phoi-g1.md, dieu-phoi-nghien-cuu.md, ke-hoach-trien-khai.md với nguồn gốc
 # (tools/dong_bo_agent_y_khoa.py).
 # 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 03/12/2026: dieu-phoi-nghien-cuu.md thêm ba lớp hệ thống (R-22…R-24, F-18…F-20) — chép byte từ nguồn gốc.
-# 04/12/2026: gộp nhánh chính (#497 — lệnh lượt governor dùng venv) vào bản ba lớp hệ thống; bản sao khớp byte.
-# 04/12/2026: dao-duc-dang-ky.md sửa căn cứ TT43 của hồ sơ sau chấp thuận (Điều 6.1.a chỉ cho thử nghiệm lâm
-# sàng) — chép byte từ nguồn gốc.
-# 04/12/2026: merge nhánh gốc (#498 ba lớp hệ thống, #501 TT43) vào #495 — sinh lại manifest agent
+# 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 04/12/2026: gộp nhánh nền vào #496 — sinh lại manifest cho agent đã gộp hai nhánh (cùng quy trình
+# tools/dong_bo_agent_y_khoa.py --vao).
+# 04/12/2026: gộp nhánh nền (#498 ba lớp hệ thống, #501 TT43) vào #496 — quy tắc P-13 đổi số R-22 → R-25; sinh lại
+# manifest
+# 04/12/2026: merge nhánh gốc (#496 CAPA trích dẫn C1a) vào #495 — sinh lại manifest agent
 # (tools/dong_bo_agent_y_khoa.py).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "5b32f8822d6567e82f2ecfa19cef08daf280d81591a565400aa9e854c5387fc7"
+    "8e1a948d5d089e3a514dcac0ec66e027fe1d2624e8e5d03c034dc631319e9164"
 )
 
 MINIMUM_AGENT_COUNT = 64

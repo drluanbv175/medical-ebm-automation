@@ -295,6 +295,21 @@
     "KC-LOP-HE-GOV-TRANG-THAI-LA",
     "KC-LOP-HE-GOV-VIEC-HE"
    ]
+  },
+  "R-25": {
+   "test": [
+    "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+   ],
+   "test_goc": [],
+   "dot_bien": [
+    "KC-R25-GHI-LAI",
+    "KC-R25-CHUA-KHOA",
+    "KC-R25-SUA",
+    "KC-R25-MAT",
+    "KC-R25-DAU-LECH",
+    "KC-R25-MAT-CU-VAN-MO",
+    "KC-R25-SO-CU-VANG"
+   ]
   }
  }
 }

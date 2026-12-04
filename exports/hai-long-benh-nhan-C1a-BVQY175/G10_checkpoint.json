@@ -1,7 +1,7 @@
 {
   "gate": "G10",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "generated_at": "2026-11-22T16:14:35.054243",
+  "generated_at": "2026-12-03T19:31:30.016484",
   "gate_status": "BLOCKED — chờ input đời-thực",
   "quality_contract_version": "G10-2026.1",
   "guardrail": {
@@ -10,9 +10,9 @@
       "R1_sections": "PASS (đủ 18 mục)",
       "R2_gate_table": "PASS (10 cổng + 4 mốc)",
       "R3_valid_tags": "PASS",
-      "R4_pmid_traceable": "PASS (9/9 PMID đối chiếu PubMed raw)",
+      "R4_pmid_traceable": "PASS (14/14 PMID đối chiếu PubMed raw)",
       "R5_disclaimer": "PASS",
-      "R6_no_results": "WARN (1 mẫu)",
+      "R6_no_results": "WARN (2 mẫu)",
       "R7_display_items": "PASS (Bảng 1/2 + Hình 1/2 + checklist)",
       "R8_international_compliance": "PASS (reporting + ICH-GCP/IRB + SAP + transparency + reproducibility)",
       "R9_technical_completion": "PASS (10 bước + 16 đầu ra + kiểm định cuối + quy tắc hoàn thành)",
@@ -28,7 +28,7 @@
     },
     "errors": [],
     "warnings": [
-      "R6 CẢNH BÁO: thấy 1 mẫu số liệu KẾT QUẢ (OR/RR/HR+CI, p<0.00x, hoặc %+KTC) trong ĐỀ CƯƠNG — đề cương là TRƯỚC khi có dữ liệu, kiểm lại xem có số liệu thật/bịa lọt vào không."
+      "R6 CẢNH BÁO: thấy 2 mẫu số liệu KẾT QUẢ (OR/RR/HR+CI, p<0.00x, hoặc %+KTC) trong ĐỀ CƯƠNG — đề cương là TRƯỚC khi có dữ liệu, kiểm lại xem có số liệu thật/bịa lọt vào không."
     ],
     "study_spec_readiness": "SCIENTIFIC_CONTENT_COMPLETE_DRAFT",
     "scientific_content_complete": true,
@@ -56,7 +56,7 @@
   },
   "real_world_signals": {
     "irb_approved": false,
-    "sap_locked": true,
+    "sap_locked": false,
     "db_locked": false,
     "results_final": false,
     "peer_review_approved": false,
@@ -76,7 +76,7 @@
   "skill_gate_states": {
     "G0": "DỰ THẢO (ĐẠT guardrail)",
     "G1": "DỰ THẢO (ĐẠT guardrail)",
-    "G2": "KHOÁ",
+    "G2": "DỰ THẢO (ĐẠT guardrail)",
     "G3": "DỰ THẢO (ĐẠT guardrail)",
     "G4": "DỰ THẢO (ĐẠT guardrail)",
     "G5": "DỰ THẢO (ĐẠT guardrail)",
@@ -99,7 +99,7 @@
     {
       "moc": "Sẵn sàng phân tích chính",
       "dat": "CHƯA ĐẠT",
-      "chi_tiet": "BẮT BUỘC SAP đã ký khoá (sap_locked) VÀ dữ liệu đã khoá thật (db_locked) — khớp SKILL.md §Kết luận | Chặn bởi: thiếu dữ liệu đã khoá thật; cổng skill G6 (Dữ liệu): THIẾU"
+      "chi_tiet": "BẮT BUỘC SAP đã ký khoá (sap_locked) VÀ dữ liệu đã khoá thật (db_locked) — khớp SKILL.md §Kết luận | Chặn bởi: thiếu SAP đã ký khoá; thiếu dữ liệu đã khoá thật; cổng skill G6 (Dữ liệu): THIẾU"
     },
     {
       "moc": "Sẵn sàng nộp công bố/nghiệm thu",
@@ -113,17 +113,17 @@
     "study_spec_json": "exports/hai-long-benh-nhan-C1a-BVQY175/STUDY_SPEC_hai-long-benh-nhan-C1a-BVQY175.json",
     "decision_package_md": "exports/hai-long-benh-nhan-C1a-BVQY175/GOI_QUYET_DINH_hai-long-benh-nhan-C1a-BVQY175.md",
     "release_readiness_json": "exports/hai-long-benh-nhan-C1a-BVQY175/G10_RELEASE_READINESS.json",
-    "de_cuong_md_sha256": "cf9d054eaf102bd0b1c1bc9b3ddbd88e4e5ea730b142e5b6cfbd518b4657c7bc",
-    "de_cuong_docx_sha256": "e94f7f2c0c60184f3d7c76d7dbd3df67ca38904f3a1831845008f893a4fe53f9"
+    "de_cuong_md_sha256": "be63ecbf117bd51f579c285e8574e41eaa190b57d0a676111ee388d7d5253a19",
+    "de_cuong_docx_sha256": "8d99ac42f2cb562365f0ce378a1676f65e0ff6e08aa0e9b458bd900c2ad8653f"
   },
   "quality_gate": {
-    "status": "READY_FOR_G10_PI_RELEASE_APPROVAL",
+    "status": "DRAFT_ASSEMBLED_NEEDS_COMPLETION",
     "report": "G10_QUALITY_REPORT.json",
-    "package_sha256": "b67addb45eac637492e66ebcd4de209a0ab613442a731e2bd32dcfb4112752a8",
+    "package_sha256": "adb100c3f0e1d2153faede7edd6be3741af8b8975507baa6fa08f8a5ee43ee76",
     "human_approval_valid": false,
     "external_submission_state": "NOT_PERFORMED_OR_PROVEN_BY_G10"
   },
-  "release_package_ready": true,
+  "release_package_ready": false,
   "release_package_locked": false,
   "n_de_cuong_sections": 18,
   "n_protocol_core_items": 24,
@@ -133,15 +133,15 @@
     "files": {
       "final_protocol_md": {
         "path": "DE_CUONG_THONG_NHAT_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "cf9d054eaf102bd0b1c1bc9b3ddbd88e4e5ea730b142e5b6cfbd518b4657c7bc"
+        "sha256": "be63ecbf117bd51f579c285e8574e41eaa190b57d0a676111ee388d7d5253a19"
       },
       "final_protocol_docx": {
         "path": "DE_CUONG_THONG_NHAT_hai-long-benh-nhan-C1a-BVQY175.docx",
-        "sha256": "e94f7f2c0c60184f3d7c76d7dbd3df67ca38904f3a1831845008f893a4fe53f9"
+        "sha256": "8d99ac42f2cb562365f0ce378a1676f65e0ff6e08aa0e9b458bd900c2ad8653f"
       },
       "study_spec": {
         "path": "STUDY_SPEC_hai-long-benh-nhan-C1a-BVQY175.json",
-        "sha256": "bcafd0d72b83d6a1d797b1d2980ee955a840e0ebe12461e808b3fb99098a42b4"
+        "sha256": "1f8af668826cbe6bcaef305648869a246d4bb8c85176a546c3148bac08138be7"
       },
       "decision_package": {
         "path": "GOI_QUYET_DINH_hai-long-benh-nhan-C1a-BVQY175.md",
@@ -153,23 +153,23 @@
       },
       "citation_verification": {
         "path": "A12_CITATION_VERIFICATION_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "d57ac264d6b415e8c262fa307a0190baf76862add476cdc5e034ff269f101b12"
+        "sha256": "f59aa25065b5fd491fa244880bb10cb6be343eae346bffd032462f7b7044063b"
       },
       "citation_retraction_receipt": {
         "path": "A12_RETRACTION_RECEIPT.json",
-        "sha256": "ad9553bffc76283e82f71fa0ade02142ee4a0e2291a897d6eb9f5fd41c1e3228"
+        "sha256": "13d0eabced9bfb2a6a77f53547e6b0e88b015c884f100b552efd7e6a23a724f8"
       },
       "citation_metadata_receipt": {
         "path": "A12_METADATA_RECEIPT.json",
-        "sha256": "5899127afd89257ebfccafaa4051f63c8cc087c29729043d67766a116449ded4"
+        "sha256": "91bb056016d2ff2f1d9673f05213d765935727ede2f60a7f54ab03c60d13d262"
       },
       "g2_ethics_package": {
         "path": "G2_A3_ETHICS_PACKAGE_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "56244b3d41a26354f9d0d9158caaa9b764c8bd55861fde0041f70e8855ed944e"
+        "sha256": "6c4d2341aaf562dfb9db4a41d595107fa7853af39ed6a995778e01596ceed94f"
       },
       "g4_sap_final": {
         "path": "G4_A5_SAP_FINAL_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "d854c16f53141e29a5c28380d1f11fcdf9191ab0b3f3a55cfefc281791ecae6c"
+        "sha256": "3ffd6406e94c946fac1d2236c893f64e3d9a3860bdafa0e3f448524d04e481ab"
       },
       "checkpoint_g0": {
         "path": "G0_checkpoint.json",
@@ -177,50 +177,50 @@
       },
       "checkpoint_g1": {
         "path": "G1_checkpoint.json",
-        "sha256": "937b399cd660066fccd783b7679dfd06e7d962e277679c34f509d9384d81235e"
+        "sha256": "c7c1f0de5fe8b332d7fc2feee97b34a4918936f1aab75bb5967dc18dea0c2e43"
       },
       "checkpoint_g2": {
         "path": "G2_checkpoint.json",
-        "sha256": "59558ce375fa08820c77bb6458778d9f8e360cae587c3740b39ae8d2e663ee3d"
+        "sha256": "90ba04a19ea42a26434d8c2fd3b0567f2e577f6fc8fb914d5cdce477a17ea695"
       },
       "checkpoint_g3": {
         "path": "G3_checkpoint.json",
-        "sha256": "a6f6c8f2b7901745f1cda3f9cc0b460daddf635a9427fa69985572d978e53527"
+        "sha256": "94143e25fb80e69947bc2f632bfa8375763d8327cc8d59b270260dea47a5dca0"
       },
       "checkpoint_g4": {
         "path": "G4_checkpoint.json",
-        "sha256": "99df5dc8cbc5524736ea4ae92d8658e596443749fc509d5d8587d5bd33ba512a"
+        "sha256": "b63c767d20121c4af0b4a8470d162a07b6b8705e75d0bfd40381f7d06663092a"
       },
       "g1_protocol_design": {
         "path": "G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "4c103d664dbf0ffb5fe4db60cc826f79dd959d8180d1cfd011a348b0c1bf1e94"
+        "sha256": "f67c2469eb74901f4ff4973661e542e7ac102cabdc4168c5f3e12b15a90ec982"
       },
       "g2_registration_draft": {
         "path": "G2_REGISTRATION_DRAFT_hai-long-benh-nhan-C1a-BVQY175.json",
-        "sha256": "8bd075b7b9a312a3c11f9b0d2d56da72271587a199ccd143f5aae621027a5e7e"
+        "sha256": "776351ec65828f1a8d2f2320806c1c4ff5348e71e6e0589d1ad79867df921018"
       },
       "g3_sample_size": {
         "path": "G3_A4_SAMPLE_SIZE_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "4662288f100dfa026bac6b47441a4dd06371f73dbaaeed2f90a3726696bc2fcd"
+        "sha256": "91c0915e50bb457570fb4f885d4bdb2365d63a317c2a5b3d0552df7a42daa871"
       },
       "irb_protocol_md": {
         "path": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md",
-        "sha256": "5fe8cf4978ff9b9795554c4c14fc50896c4a60d9b63a602c8b5173b22b8033e1"
+        "sha256": "8b4867de7e0a22d9a5917b14591315de4056b66173a48bec08cfd6719388aa3a"
       },
       "irb_protocol_docx": {
         "path": "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.docx",
-        "sha256": "852e8f024ae94e55297d30835f08407dc0ba4e1a1d26fbd6e4d989a37b2bd707"
+        "sha256": "baf4e9ed785c13707aa28afaeec6a1bcf0ceedeb89b8ba407e79ebbe7d8fab2a"
       }
     },
-    "package_sha256": "b67addb45eac637492e66ebcd4de209a0ab613442a731e2bd32dcfb4112752a8"
+    "package_sha256": "adb100c3f0e1d2153faede7edd6be3741af8b8975507baa6fa08f8a5ee43ee76"
   },
   "needs_input": {
     "blocked": true,
-    "reason_code": "MISSING_G10_RELEASE_APPROVAL",
-    "human_message": "Gói G10 đã đủ tiêu chí kỹ thuật nhưng chưa có phê duyệt PI trên đúng manifest.",
+    "reason_code": "MISSING_G10_RELEASE_READINESS",
+    "human_message": "Gói G10 chưa đạt hợp đồng release-readiness/nhất quán/toàn vẹn.",
     "remediation": {
       "action": "rerun_with_real_input",
-      "command": "python tools/approve_gate.py --study hai-long-benh-nhan-C1a-BVQY175 --gate G10 --artifact /Users/nguyenluan/Library/CloudStorage/OneDrive-Personal/Claude AI/medical-ebm-automation/exports/hai-long-benh-nhan-C1a-BVQY175/G10_checkpoint.json --reviewer-role PI --reviewer-ref <MA_THAM_CHIEU_KHONG_PII>",
+      "command": "Hoàn tất exports/hai-long-benh-nhan-C1a-BVQY175/G10_RELEASE_READINESS.json rồi chạy python tools/g10_quality_gate.py --study hai-long-benh-nhan-C1a-BVQY175",
       "study_meta_patch": {},
       "must_not_fabricate": [
         "approval_ledger.json",
