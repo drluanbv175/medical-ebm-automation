@@ -155,17 +155,19 @@
     "2",
     "3",
     "10",
+    "13",
     "14",
     "15",
     "16",
     "17",
     "19",
+    "20",
     "21",
     "22",
     "23"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "Trang WHO ghi «WHO Trial Registration Data Set (Version 1.3.1)» và 24 mục."
+   "can_cu_ra_soat": "Trang WHO ghi «WHO Trial Registration Data Set (Version 1.3.1)» và 24 mục. 04/12/2026: đối chiếu thứ tự 24 mục trên trang WHO — mục 13 «Intervention(s)», mục 20 «Key Secondary Outcomes» (lộ ra khi Q3 quét hằng chuỗi nối ngầm ở tools/thu_dau_cuoi_cong_nghien_cuu.py: «24 mục WHO TRDS v1.3.1 (gồm mục 13/14/19/20)»)."
   },
   {
    "ma": "TT-43-2024-BYT",
@@ -183,18 +185,40 @@
     }
    ],
    "dieu_khoan": [
+    "2.1",
     "6.1.a",
-    "7",
+    "6.1.c",
     "7.1.a",
     "7.1.b",
+    "8.2",
     "15",
     "16.6",
-    "18.2.a"
+    "18.2.a",
+    "18.2.b",
+    "18.2.c",
+    "18.2.d",
+    "18.2.đ",
+    "18.3.a",
+    "18.3.b",
+    "18.3.c",
+    "19.2",
+    "19.3",
+    "20.1",
+    "PL-I",
+    "PL-I.6.3",
+    "PL-I.6.4",
+    "PL-I.6.5",
+    "PL-I.6.6",
+    "PL-II",
+    "PL-III",
+    "PL-IV",
+    "PL-V"
    ],
    "ngay_ra_soat": "2026-12-04",
-   "can_cu_ra_soat": "vbpl.vn (CSDL quốc gia về pháp luật), văn bản gốc: «Số: 43/2024/TT-BYT — Hà Nội, ngày 12 tháng 12 năm 2024», trạng thái «Còn hiệu lực», hiệu lực 01/02/2025. Đối chiếu từng điều khoản mã trích: Điều 7 khoản 1 điểm b (miễn lấy bản cung cấp thông tin và phiếu tình nguyện) · Điều 15 (chuyên gia tư vấn độc lập) · Điều 16 khoản 6 (thẩm định rút gọn chỉ cho nghiên cứu nguy cơ tối thiểu …) · Điều 18 khoản 2 điểm a–đ và khoản 3 điểm a–c (nội dung thẩm định nghiên cứu đang triển khai / báo cáo kết quả) — khớp mệnh đề trong mã. 04/12/2026 đọc lại văn bản gốc trên vbpl.vn: Điều 6 khoản 1 điểm a (Hội đồng cấp cơ sở thẩm định hồ sơ, thay đổi đề cương, báo cáo kết quả «đối với nghiên cứu thử nghiệm lâm sàng thuốc, thử nghiệm lâm sàng thiết bị y tế và thử nghiệm lâm sàng kỹ thuật mới, phương pháp mới … trước khi gửi Hội đồng đạo đức cấp quốc gia») · điểm c (theo dõi, giám sát tuân thủ đề cương, biến cố bất lợi) · Điều 7 khoản 1 điểm a (chấp thuận hoặc không chấp thuận hồ sơ, đề cương, bản sửa đổi, bổ sung đề cương, báo cáo kết quả) · Điều 8 khoản 2 (thẩm định định kỳ tối thiểu mỗi năm một lần đối với thử nghiệm lâm sàng) · Điều 19 khoản 2–3 (Phụ lục II, III) · Điều 20 khoản 1 (giám sát qua báo cáo tiến độ, kết quả) · Phụ lục I mục 6 khoản 1–7 (trách nhiệm nghiên cứu viên chính) — khớp mệnh đề trong tools/ho_so_sau_chap_thuan.py sau khi sửa.",
+   "can_cu_ra_soat": "vbpl.vn (CSDL quốc gia về pháp luật), văn bản gốc: «Số: 43/2024/TT-BYT — Hà Nội, ngày 12 tháng 12 năm 2024», trạng thái «Còn hiệu lực», hiệu lực 01/02/2025. Đối chiếu từng điều khoản mã trích: Điều 7 khoản 1 điểm b (miễn lấy bản cung cấp thông tin và phiếu tình nguyện) · Điều 15 (chuyên gia tư vấn độc lập) · Điều 16 khoản 6 (thẩm định rút gọn chỉ cho nghiên cứu nguy cơ tối thiểu …) · Điều 18 khoản 2 điểm a–đ và khoản 3 điểm a–c (nội dung thẩm định nghiên cứu đang triển khai / báo cáo kết quả) — khớp mệnh đề trong mã. 04/12/2026 đọc lại văn bản gốc trên vbpl.vn: Điều 6 khoản 1 điểm a (Hội đồng cấp cơ sở thẩm định hồ sơ, thay đổi đề cương, báo cáo kết quả «đối với nghiên cứu thử nghiệm lâm sàng thuốc, thử nghiệm lâm sàng thiết bị y tế và thử nghiệm lâm sàng kỹ thuật mới, phương pháp mới … trước khi gửi Hội đồng đạo đức cấp quốc gia») · điểm c (theo dõi, giám sát tuân thủ đề cương, biến cố bất lợi) · Điều 7 khoản 1 điểm a (chấp thuận hoặc không chấp thuận hồ sơ, đề cương, bản sửa đổi, bổ sung đề cương, báo cáo kết quả) · Điều 8 khoản 2 (thẩm định định kỳ tối thiểu mỗi năm một lần đối với thử nghiệm lâm sàng) · Điều 19 khoản 2–3 (Phụ lục II, III) · Điều 20 khoản 1 (giám sát qua báo cáo tiến độ, kết quả) · Phụ lục I mục 6 khoản 1–7 (trách nhiệm nghiên cứu viên chính) — khớp mệnh đề trong tools/ho_so_sau_chap_thuan.py sau khi sửa. 04/12/2026 (lượt 2, sau khi Q3 bắt CẢ CHUỖI điều khoản và hằng chuỗi nối ngầm): đọc lại văn bản gốc trên vbpl.vn — Điều 2 khoản 1 (định nghĩa xung đột lợi ích của nghiên cứu viên, thành viên Hội đồng, chuyên gia tư vấn độc lập) · Điều 18 khoản 2 điểm a–đ (tuân thủ đề cương · bảo vệ quyền, sức khoẻ, an toàn · biến cố bất lợi · vi phạm đề cương · nội dung sửa đổi, bổ sung đề cương) và khoản 3 điểm a–c (tuân thủ đề cương · toàn vẹn dữ liệu · tính khoa học của báo cáo kết quả) · Điều 19 khoản 2, 3 (thông báo theo mẫu Phụ lục II, III) · Điều 20 khoản 1 · Điều 8 khoản 2 · Phụ lục I «Giấy chứng nhận chấp thuận đề cương nghiên cứu» mục 6 khoản 3 (báo Hội đồng chấp thuận thay đổi đề cương, mẫu chấp thuận, tài liệu thông tin trước khi áp dụng), khoản 4 (báo cáo tiến độ hằng năm), khoản 5 (báo cáo tiến độ đột xuất khi Hội đồng yêu cầu), khoản 6 (thông báo ngừng, kết thúc sớm và lý do) · Phụ lục II (chứng nhận chấp thuận thay đổi đề cương), III (chứng nhận báo cáo kết quả), IV (thông báo chấp thuận có điều kiện), V (thông báo không chấp thuận), VI (thông báo thành lập Hội đồng do tổ chức thành lập gửi Bộ Y tế). Sửa tại nguồn: tools/ho_so_sau_chap_thuan.py ghi «Phụ lục I–VI là văn bản của Hội đồng» — Phụ lục VI không phải văn bản của Hội đồng; tools/xung_dot_loi_ich.py trích Phụ lục I mục 6 khoản 3 làm căn cứ cam kết khai bổ sung xung đột lợi ích — khoản này nói về thay đổi đề cương/tài liệu thông tin, Thông tư không có điều riêng buộc khai bổ sung xung đột lợi ích (docstring ghi rõ). Mã «7» (Điều 7 trơn) gỡ khỏi sổ: chỉ là dấu vết mẫu cũ đọc «Điều 7.1b» thành «Điều 7»; nay chuẩn hoá thành 7.1.b.",
    "luu_y_ap_dung": [
-    "Điều 6 khoản 1 điểm a chỉ áp dụng thử nghiệm lâm sàng thuốc/thiết bị y tế/kỹ thuật mới, phương pháp mới. tools/ho_so_sau_chap_thuan.py (04/12/2026): căn cứ chung CAN_CU (Điều 7 khoản 1 điểm a · Điều 18 khoản 2–3 · Điều 19 khoản 2–3 · Điều 20 khoản 1 · Điều 6 khoản 1 điểm c · Phụ lục I mục 6) cho mọi đề tài; CAN_CU_THU_NGHIEM (thêm Điều 6 khoản 1 điểm a, Điều 8 khoản 2) chỉ khi Phụ lục 11 «Thử nghiệm lâm sàng» khai Có; chưa khai mà thiết kế không loại trừ được thử nghiệm ⇒ dữ kiện cần nhập (pham_vi_thu_nghiem)."
+    "Điều 6 khoản 1 điểm a chỉ áp dụng thử nghiệm lâm sàng thuốc/thiết bị y tế/kỹ thuật mới, phương pháp mới. tools/ho_so_sau_chap_thuan.py (04/12/2026): căn cứ chung CAN_CU (Điều 7 khoản 1 điểm a · Điều 18 khoản 2–3 · Điều 19 khoản 2–3 · Điều 20 khoản 1 · Điều 6 khoản 1 điểm c · Phụ lục I mục 6) cho mọi đề tài; CAN_CU_THU_NGHIEM (thêm Điều 6 khoản 1 điểm a, Điều 8 khoản 2) chỉ khi Phụ lục 11 «Thử nghiệm lâm sàng» khai Có; chưa khai mà thiết kế không loại trừ được thử nghiệm ⇒ dữ kiện cần nhập (pham_vi_thu_nghiem).",
+    "Mã điều khoản Q3: «N» · «N.K» · «N.K.x»; viết tắt «Điều 7.1b» ⇒ 7.1.b; «Phụ lục I mục 6 khoản 3» ⇒ PL-I.6.3; dải «điểm a–đ» / «khoản 2–3» / «Phụ lục I–V» tách thành từng phần tử (tools/lop_quy_chuan.py::chuoi_dieu_khoan)."
    ]
   },
   {
@@ -347,5 +371,6 @@
    "ngay_ra_soat": null,
    "ghi_chu_ra_soat": "03/12/2026: publicationethics.org đặt lớp xác minh người thật Cloudflare Turnstile (HTTP 403 «Thực hiện xác minh bảo mật») — hệ KHÔNG bấm, KHÔNG vượt lớp này nên nội dung trang hướng dẫn chưa đọc lại. Đã xác minh qua Crossref (sổ DOI do chính COPE nộp, thành viên 10419): 10.24318/ccvrzbms «Authorship and AI tools» (20/08/2024) và 10.24318/cope.2019.1.8 «A Short Guide to Ethical Editing for New Editors» (2016) — hai văn bản cổng G9 trích còn tồn tại, trỏ về publicationethics.org. Mở trang trong trình duyệt, qua lớp xác minh rồi đọc ⇒ ghi ngay_ra_soat."
   }
- ]
+ ],
+ "ngay_cap_nhat": null
 }

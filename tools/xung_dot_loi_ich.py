@@ -206,8 +206,13 @@ def muc_d(k: Mapping[str, Any]) -> str:
 
 
 def cam_ket_khai_bo_sung(k: Mapping[str, Any], hoi_dong: str = "Hội đồng Đạo đức") -> str:
-    """Lời cam kết khai bổ sung đặt TRƯỚC chữ ký (Thông tư 43/2024/TT-BYT, Phụ lục I mục 6 khoản 3). `hoi_dong` = tên
-    ngắn của Hội đồng nơi nộp (vd «Hội đồng Y đức»)."""
+    """Lời cam kết khai bổ sung đặt TRƯỚC chữ ký. `hoi_dong` = tên ngắn của Hội đồng nơi nộp (vd «Hội đồng Y đức»).
+
+    Căn cứ (đối chiếu văn bản gốc trên vbpl.vn 04/12/2026): Thông tư 43/2024/TT-BYT, Điều 2 khoản 1 (xung đột lợi ích
+    của nghiên cứu viên) và Phụ lục I mục 6 khoản 3 (nghiên cứu viên chính báo Hội đồng xem xét, chấp thuận thay đổi
+    đề cương, mẫu chấp thuận tham gia và tài liệu cung cấp thông tin cho người tham gia TRƯỚC khi áp dụng — câu xung
+    đột lợi ích của phiếu đồng ý đổi thì thuộc khoản này). Thông tư KHÔNG có điều khoản riêng buộc khai bổ sung xung
+    đột lợi ích; lời cam kết là biện pháp quản lý của đề tài, không phải trích nguyên văn quy định."""
     noi = (hoi_dong or "Hội đồng Đạo đức") + (" và người giám sát độc lập" if k.get("giam_sat") else "")
     return boc(f"Tôi cam kết khai báo bổ sung bằng văn bản cho {noi} khi phát sinh quan hệ hoặc lợi ích mới có "
                "thể ảnh hưởng đến nghiên cứu.", thut="")
