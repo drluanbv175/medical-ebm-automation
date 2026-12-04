@@ -535,6 +535,18 @@ def than_muc_sap(sap_text: str) -> Optional[str]:
     return "\n".join(dong[bat_dau:ket])
 
 
+def _dang_nhan_sap(nhan: str) -> Tuple[str, ...]:
+    """Dạng dòng nhãn có thể gặp trong SAP: nguyên văn sổ VÀ sau chuẩn hoá văn phong run_g4_auto áp khi ghi SAP.
+
+    04/12/2026 (kịch bản trọn vòng ITS): run_g4_auto cho SAP qua `vn_prose_style.clean_generated_prose` — dấu «—» ngắt
+    câu thành «,» — nên nhãn có «—» («… Satterthwaite — Turner 2021 …») không bao giờ khớp nguyên văn ⇒ G4-AUTO-16
+    REVIEW vĩnh viễn cho ITS, MR và scoping review. Giữ dạng nguyên văn cho SAP biên tập tay/sinh trước chuẩn hoá."""
+    import vn_prose_style as _VPS  # noqa: PLC0415
+
+    goc = f"**{nhan}:**"
+    return tuple(dict.fromkeys((goc, _VPS.clean_generated_prose(goc, keep_box=True))))
+
+
 def kiem_sap(meta: Optional[Mapping[str, Any]], sap_text: str) -> List[str]:
     """Lỗi của SAP §18 so với khối biến thể (rỗng = đạt; đề tài không khai ⇒ rỗng)."""
     k, bt = khoi(meta), tra(meta)
@@ -546,7 +558,7 @@ def kiem_sap(meta: Optional[Mapping[str, Any]], sap_text: str) -> List[str]:
     if not bt:
         return [f"mã biến thể «{k.get('ma')}» không thuộc sổ"]
     loi = [f"{SO_MUC_SAP} thiếu dòng «{nhan}»" for _, nhan in (_LY_DO,) + tuple(bt["muc"])
-           if f"**{nhan}:**" not in than]
+           if not any(d in than for d in _dang_nhan_sap(nhan))]
     if bt["co_mau"] == "rieng" and "**Cỡ mẫu theo thiết kế biến thể:**" not in than:
         loi.append(f"{SO_MUC_SAP} thiếu dòng cỡ mẫu theo thiết kế biến thể")
     if _KHUON_O_TRONG.search(than):

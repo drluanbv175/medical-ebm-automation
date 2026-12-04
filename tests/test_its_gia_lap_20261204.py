@@ -36,6 +36,7 @@ import phan_tich_thiet_ke_dac_thu as P  # noqa: E402
 import run_g3_auto as G3  # noqa: E402
 import run_g6_auto as G6  # noqa: E402
 import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: E402
+import vn_prose_style as VPS  # noqa: E402
 
 KB = BTK.kich_ban_kho()["thuan_tap_its"]
 CT = KB["bien_the"]["chuoi_thoi_gian"]
@@ -340,3 +341,22 @@ def test_doan_co_mau_de_cuong_its_dem_diem_thoi_gian(bt_its):
     assert f"chốt chuỗi {N} điểm thời gian" in van
     assert "Số người phân tích được" not in van and "mất theo dõi hoặc phiếu" not in van
     assert f"chốt cỡ mẫu {N} người" not in van
+
+
+# ── G4-AUTO-16: SAP §18 ghi qua chuẩn hoá văn phong — nhãn có «—» vẫn phải khớp
+# Lượt trọn vòng trực tuyến 04/12/2026 dừng ở G4: run_g4_auto đổi «Satterthwaite — Turner 2021» thành «Satterthwaite,
+# Turner 2021» (vn_prose_style) còn kiem_sap tìm nhãn nguyên văn ⇒ «§18 thiếu dòng «Xử lý tự tương quan…»» dù dòng có
+# mặt. Cùng lỗi với hai biến thể khác có nhãn chứa «—» (MR, scoping review).
+@pytest.mark.parametrize("ma", ["interrupted_time_series", "mendelian_randomization", "scoping_review"])
+def test_kiem_sap_nhan_dong_sau_chuan_hoa_van_phong(ma):
+    bt = BTTK.BIEN_THE[ma]
+    assert any("—" in nhan for _, nhan in bt["muc"])  # ca này chỉ có nghĩa khi nhãn có «—»
+    khoi = {"ma": ma, "ly_do": "Lý do đã chốt", **{k: f"Nội dung {k}" for k, _ in bt["muc"]}}
+    meta = {"gate_params": {"G1": {BTTK.KHOA_G1: khoi}}}
+    sap = VPS.clean_generated_prose("\n".join(BTTK.muc_sap(meta)), keep_box=True)
+    assert not [loi for loi in BTTK.kiem_sap(meta, sap) if "thiếu dòng «" in loi]
+    # dạng nguyên văn (SAP biên tập tay) vẫn được nhận; dòng thật sự vắng vẫn bị bắt
+    assert not [loi for loi in BTTK.kiem_sap(meta, "\n".join(BTTK.muc_sap(meta))) if "thiếu dòng «" in loi]
+    nhan = next(n for _, n in bt["muc"] if "—" in n)
+    thieu = "\n".join(d for d in sap.splitlines() if not d.startswith(f"- **{nhan.split(' (')[0]}"))
+    assert any(f"thiếu dòng «{nhan}»" in loi for loi in BTTK.kiem_sap(meta, thieu))

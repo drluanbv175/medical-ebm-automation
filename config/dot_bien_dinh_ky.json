@@ -2416,6 +2416,14 @@
    "cu": "    if diem and chot and n_dc and int(chot) != int(n_dc):",
    "moi": "    if False and chot and n_dc and int(chot) != int(n_dc):",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BT-SAP18-CHUAN-HOA",
+   "chot": "[biến thể·G4-AUTO-16] kiem_sap nhận nhãn §18 sau chuẩn hoá văn phong (nhãn có «—»)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "           if not any(d in than for d in _dang_nhan_sap(nhan))]",
+   "moi": "           if f\"**{nhan}:**\" not in than]",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }
