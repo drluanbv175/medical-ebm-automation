@@ -103,9 +103,21 @@ STANDARDS_BASIS = (
         "url": "https://www.who.int/tools/clinical-trials-registry-platform/network/who-data-set",
     },
     {
+        # 03/12/2026 (lớp quy chuẩn Q6): run_g2_auto/can_cu_dao_duc trích CIOMS 2016 khi soạn hồ sơ đạo đức nhưng cổng
+        # chưa khai làm cơ sở — sổ `config/lop_quy_chuan.json` và cổng trôi lệch nhau.
+        "standard": "CIOMS International Ethical Guidelines for Health-related Research Involving Humans (2016)",
+        "scope": "Đánh giá đạo đức, đồng thuận, nhóm dễ tổn thương và chia sẻ lợi ích trong nghiên cứu sức khoẻ",
+        "url": "https://cioms.ch/wp-content/uploads/2017/01/WEB-CIOMS-EthicalGuidelines.pdf",
+    },
+    {
         "standard": "Thông tư 43/2024/TT-BYT",
         "scope": "Tổ chức và hoạt động Hội đồng Đạo đức trong nghiên cứu y sinh học tại Việt Nam",
-        "url": "https://vbpl.vn/TW/Pages/vbpq-van-ban-goc.aspx?ItemID=172919",
+        # 03/12/2026 (lớp quy chuẩn Q5): đường dẫn cũ «vbpq-van-ban-goc.aspx?ItemID=172919» nay chuyển về trang chủ
+        # vbpl.vn — thay bằng trang chi tiết văn bản của CSDL quốc gia về pháp luật (đã mở và đọc).
+        "url": (
+            "https://vbpl.vn/van-ban/chi-tiet/thong-tu-so-thong-tu-43-2024-tt-byt-quy-dinh-viec-thanh-lap-to-chuc-va-"
+            "hoat-dong-cua-hoi-dong-dao-duc-trong-nghien-cuu-y-sinh-hoc-do-bo-truong-bo-y-te-ban-hanh--172919"
+        ),
     },
     {
         "standard": "Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP",

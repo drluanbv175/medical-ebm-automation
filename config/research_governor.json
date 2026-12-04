@@ -1,6 +1,6 @@
 {
  "schema": "ebm.research_governor/1",
- "cap_nhat": "01/12/2026",
+ "cap_nhat": "03/12/2026",
  "mo_ta": "HIẾN CHƯƠNG RESEARCH GOVERNOR — dieu-phoi-nghien-cuu là trung tâm điều phối G0–G10. Ba tầng truy nguyên: NGUYÊN TẮC (P, nguyên văn lời bác sĩ đã khoá — governor không tự đặt nguyên tắc) → YÊU CẦU (R, mỗi yêu cầu có phép đo) → CHỨC NĂNG (F, mỗi chức năng có công cụ thật). Kiểm: python3 tools/governor_nghien_cuu.py hien-chuong. Đường dẫn bắt đầu bằng ../ thuộc repo gốc EBM (vắng repo gốc ⇒ ⚪ chưa đo được, không bao giờ tính là đạt).",
  "vai": {
   "ten": "Research Governor",
@@ -353,6 +353,47 @@
     "tools/quan_tri_du_lieu.py",
     "tools/governor_nghien_cuu.py"
    ]
+  },
+  {
+   "ma": "R-22",
+   "noi_dung": "Kiểm chứng hệ thống (Validation Framework): mỗi yêu cầu R của hiến chương có test chạy được VÀ ít nhất một đột biến làm yếu đúng chốt mà test bắt được (config/kiem_chung_he_thong.json ↔ sổ đột biến config/dot_bien_dinh_ky.json; đoạn mã bị đột biến phải còn đúng một lần trong mã). Kết quả lượt chạy (trên worktree tạm của HEAD) gắn dấu vân tay blob HEAD của test, tệp bị đột biến và công cụ đo của yêu cầu — đổi tệp, có thay đổi chưa commit hay quá hạn ⇒ cần kiểm lại. Chỉ «đạt» là xanh; chưa kiểm, cần kiểm lại, không đo được là ⚪.",
+   "tu_nguyen_tac": [
+    "P-01",
+    "P-02",
+    "P-12"
+   ],
+   "do_bang": [
+    "tools/kiem_chung_he_thong.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "R-23",
+   "noi_dung": "Giám sát agent (Meta-Governance): định kỳ rà lại DẤU VẾT THẬT của đội agent nghiên cứu, không hỏi agent — bản kê băm định nghĩa agent, bản sao agent khớp nguồn repo gốc, rào cấm ký trong định nghĩa agent, độc lập đánh giá trong biên bản hội đồng (tác giả không tự chấm, có giám khảo độc lập), lệnh governor đã thực thi nằm trong rào thẩm quyền và không mang cờ ghi, chuỗi băm + con dấu niêm phong của sổ cái phê duyệt đề tài thật. Chỉ đọc: không sửa agent, không ghi sổ cái, không đọc khoá ký.",
+   "tu_nguyen_tac": [
+    "P-05",
+    "P-08",
+    "P-09",
+    "P-12"
+   ],
+   "do_bang": [
+    "tools/giam_sat_agent.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "R-24",
+   "noi_dung": "Lớp quy chuẩn (Regulatory Layer): sổ config/lop_quy_chuan.json liệt kê chuẩn quốc tế và văn bản pháp quy hệ cam kết (mã, tên, phiên bản, nguồn chính thức, cổng áp dụng, điều khoản). Mỗi cổng G0–G10 khai cơ sở chuẩn truy được nguồn (url https/PMID/DOI); sổ ↔ cơ sở chuẩn của cổng khớp HAI CHIỀU; điều khoản trích trong mã công cụ phải có trong sổ và điều khoản trong sổ phải còn chốt trong mã; phiên bản khai khớp chuỗi thi hành (chú thích không tính); nguồn chính thức được rà trong hạn — chưa đọc được nguồn thì không ghi ngày rà soát.",
+   "tu_nguyen_tac": [
+    "P-01",
+    "P-02",
+    "P-06",
+    "P-11"
+   ],
+   "do_bang": [
+    "tools/lop_quy_chuan.py",
+    "tools/governor_nghien_cuu.py"
+   ]
   }
  ],
  "chuc_nang": [
@@ -548,6 +589,40 @@
    ],
    "cong_cu": [
     "tools/quan_tri_du_lieu.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "F-18",
+   "ten": "Kiểm chứng hệ thống (Validation Framework)",
+   "dap_ung": [
+    "R-22"
+   ],
+   "cong_cu": [
+    "tools/kiem_chung_he_thong.py",
+    "tools/kiem_dot_bien_dinh_ky.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "F-19",
+   "ten": "Giám sát agent (Meta-Governance)",
+   "dap_ung": [
+    "R-23"
+   ],
+   "cong_cu": [
+    "tools/giam_sat_agent.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "F-20",
+   "ten": "Lớp quy chuẩn (Regulatory Layer)",
+   "dap_ung": [
+    "R-24"
+   ],
+   "cong_cu": [
+    "tools/lop_quy_chuan.py",
     "tools/governor_nghien_cuu.py"
    ]
   }

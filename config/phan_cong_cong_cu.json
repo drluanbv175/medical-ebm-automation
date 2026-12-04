@@ -2719,6 +2719,48 @@
     "nt:trung_thuc": "mọi kết luận có lý do và vết đo (lệnh · mã · SHA-256 đầu ra); chưa đo được là ⚪"
    }
   },
+  "kiem_chung_he_thong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Kiểm chứng hệ thống (Validation Framework): mỗi yêu cầu R của hiến chương governor có test VÀ đột biến bị bắt; kết quả gắn dấu vân tay blob HEAD, tệp đổi/quá hạn ⇒ cần kiểm lại — kiem chỉ đọc, chay chạy trên worktree tạm",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_kiem_chung_he_thong_20261203.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "yêu cầu chỉ «đạt» khi test xanh VÀ chốt bị làm yếu thì test đỏ — đo độc lập với người viết chốt",
+    "nt:kiem_soat_cl": "kết quả cũ hơn mã (đổi tệp, thay đổi chưa commit, quá hạn) là cần kiểm lại, không dùng số cũ",
+    "nt:trung_thuc": "chưa kiểm, cần kiểm lại, không đo được là ⚪ — không bao giờ tính là đạt"
+   }
+  },
+  "giam_sat_agent.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Giám sát agent (Meta-Governance): bản kê băm agent · bản sao agent khớp nguồn · rào cấm ký · độc lập đánh giá trong biên bản hội đồng · lệnh governor đã chạy nằm trong rào · chuỗi băm + con dấu sổ cái — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_giam_sat_agent_20261203.py"],
+   "nguyen_tac": {
+    "tong:dao_duc": "agent không tự chấm, không ký, không chạy lệnh ngoài rào — giám sát lại trên dấu vết thật",
+    "tong:kiem_chung": "giám sát độc lập với agent bị giám sát: đọc biên bản, vết lệnh, sổ cái chứ không hỏi agent",
+    "nt:khach_quan": "tác giả đầu ra không được là người chấm; thiếu giám khảo độc lập là lỗi"
+   }
+  },
+  "lop_quy_chuan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Lớp quy chuẩn (Regulatory Layer): cơ sở chuẩn của từng cổng truy được nguồn · sổ chuẩn config/lop_quy_chuan.json · điều khoản trong mã ↔ sổ (mồ côi, mất chốt) · phiên bản khớp mã · rà nguồn chính thức trong hạn — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_lop_quy_chuan_20261203.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "mỗi chuẩn và điều khoản truy được văn bản chính thức (url/PMID/DOI) và phiên bản cụ thể",
+    "nt:khoa_hoc": "cổng nào cũng khai chuẩn quốc tế làm cơ sở; điều khoản trong mã phải có trong sổ",
+    "nt:trung_thuc": "chưa đọc được nguồn chính thức thì không ghi ngày rà soát — để là việc cần rà"
+   }
+  },
   "he_chat_luong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
