@@ -207,14 +207,20 @@ _PII = [
 ]
 # Ô mẫu để trống trên biểu mẫu (ICF) không phải PII thật.
 _FORM_BLANK = re.compile(r"[…\.]{3,}|_{3,}|x{6,}", re.IGNORECASE)
+# SỬA 04/12/2026: mã băm hex (MD5 32 · SHA-1 40 · SHA-256 64 ký tự) chứa những đoạn chữ số dài. Mẫu số điện thoại
+# chỉ chặn CHỮ SỐ đứng sát hai bên, nên khớp nhầm giữa chuỗi băm. Ca thật: dòng «sha256 7fd5…d01245999013f…» trong
+# SAP C1a bị báo «số điện thoại». Che nguyên chuỗi băm trước khi dò. Không nới mẫu PII nào: số điện thoại, căn cước
+# và email nằm NGOÀI chuỗi băm vẫn bị bắt như cũ.
+_HEX_BAM = re.compile(r"(?<![0-9A-Za-z])[0-9a-fA-F]{32,}(?![0-9A-Za-z])")
 
 
 def _check_pii(path: Path, lines: list[str], rep: Report) -> None:
     for i, line in enumerate(lines, 1):
         if _FORM_BLANK.search(line):
             continue
+        dong_do = _HEX_BAM.sub(" ", line)
         for pat, name in _PII:
-            m = pat.search(line)
+            m = pat.search(dong_do)
             if not m:
                 continue
             rep.findings.append(Finding(
