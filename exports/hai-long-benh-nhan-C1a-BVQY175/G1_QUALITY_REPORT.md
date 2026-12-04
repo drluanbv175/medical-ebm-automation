@@ -1,12 +1,12 @@
 # BÁO CÁO CHẤT LƯỢNG G1 — hai-long-benh-nhan-C1a-BVQY175
 
-**Trạng thái:** `PASS_G1_CONFIRMED`
+**Trạng thái:** `DRAFT_READY_NEEDS_HUMAN_REVIEW`
 
 ## Kiểm tra tự động
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
 |---|---|---|---|
 | G1-AUTO-00 | Guardrail liêm chính G1 sạch | PASS | guardrail_passed=True |
-| G1-AUTO-01 | Tiền đề G0 có checkpoint và guardrail sạch | PASS | G0 chấm sống=PASS_G0_CONFIRMED |
+| G1-AUTO-01 | Tiền đề G0 có checkpoint và guardrail sạch | REVIEW | G0 chấm sống=DRAFT_READY_NEEDS_HUMAN_REVIEW — câu hỏi nghiên cứu chưa được chốt; bản LƯU=PASS_G0_CONFIRMED |
 | G1-AUTO-02 | Mã thiết kế thuộc vocabulary canonical | PASS | internal_code='cross_sectional' |
 | G1-AUTO-02c | Thiết kế bác sĩ đã ghim được chuỗi G0–G10 hỗ trợ (không bị thay bằng suy luận) | PASS | không có pin bị từ chối |
 | G1-AUTO-02d | Thiết kế hợp với loại câu hỏi đã chốt ở G0 | PASS | thiết kế «cross_sectional» hợp với loại câu hỏi G0 «descriptive» |
@@ -30,14 +30,14 @@
 | G1-HUMAN-05 | Estimand đủ 5 thuộc tính khi là RCT | PASS | N/A cho thiết kế không phải RCT |
 | G1-HUMAN-06 | Đề cương lõi, kiểm soát sai lệch và tính khả thi được xác nhận | PASS | protocol_core_confirmed=True; bias_controls_confirmed=True; feasibility_confirmed=True |
 | G1-HUMAN-07 | Khoảng trống và nội dung trích dẫn đã được người thật đọc lại | PASS | evidence_review_confirmed=True; identifiers=57 |
-| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | PASS | reviewed_by_role=pi; reviewed_at=2026-11-29T14:56:24+07:00; xác nhận gắn đúng nội dung hiện tại |
+| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | REVIEW | reviewed_by_role=pi; reviewed_at=2026-11-29T14:56:24+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận bc3d57b0d6e08644 ≠ hiện tại 290d121ede21ed84) — chủ nhiệm đọc lại rồi xác nhận lại |
 
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
 |---|---|---|
-| A2 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md | `7a283dd7b65f5d992f0d29ecb174056e08754552401ad3337b38071eefb5c4b1` |
-| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `c02cf8764a5a8eebf725a935883a99e84240e6629d83a82f4b2600d68cd02f39` |
-| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `038f992ff6dc4fba526d9fd9a05286748cfed99d2314cdfa0cdadbd931618d39` |
+| A1b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A1b_PROJECT_CHARTER_hai-long-benh-nhan-C1a-BVQY175.md | `63c7d7f9a29f276d3d3bcd9536264e66ff72912492b765045e9abea5ed710653` |
+| A2 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2_PROTOCOL_DESIGN_hai-long-benh-nhan-C1a-BVQY175.md | `f67c2469eb74901f4ff4973661e542e7ac102cabdc4168c5f3e12b15a90ec982` |
+| A2b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A2b_EVIDENCE_LEDGER_hai-long-benh-nhan-C1a-BVQY175.md | `c6cc00faadf195d5fa68e03f86070eabb42e557093aea80a2f8cfc599f1bd2dc` |
 | A13 | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13_IMPLEMENTATION_PLAN_hai-long-benh-nhan-C1a-BVQY175.md | `b5447450de68773cb6885835d25b55247f24293ae6b1caf21890f6d667e99b9d` |
 | A13b | exports/hai-long-benh-nhan-C1a-BVQY175/G1_A13b_RISK_REGISTER_hai-long-benh-nhan-C1a-BVQY175.md | `233a0584ae77bccb1a2ca20550f07dbb9084da631cb6b44b99f74a135100f2bb` |
 

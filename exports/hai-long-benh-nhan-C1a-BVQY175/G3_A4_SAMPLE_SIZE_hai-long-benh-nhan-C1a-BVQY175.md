@@ -1,6 +1,6 @@
 # A4 — KẾ HOẠCH CỠ MẪU (DRAFT)
 **Đề tài:** Đánh giá sự hài lòng của bệnh nhân trong hoạt động khám chữa bệnh tại Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175  
-**Mã:** hai-long-benh-nhan-C1a-BVQY175 | **Ngày sinh:** 2026-11-22 | **Trạng thái:** DRAFT — CHỜ BÁC SĨ XÁC NHẬN
+**Mã:** hai-long-benh-nhan-C1a-BVQY175 | **Ngày sinh:** 2026-12-03 | **Trạng thái:** DRAFT — CHỜ BÁC SĨ XÁC NHẬN
 
 ---
 
@@ -15,7 +15,7 @@
 | Sai số tuyệt đối cho phép d | ±5% | ghim trong study_meta |
 
 > **Thiết kế:** Nghiên cứu Cắt ngang Mô tả có phân tích (Analytical cross-sectional)  
-> **Công thức:** Cỡ mẫu ước lượng một tỷ lệ theo độ chính xác (Lwanga & Lemeshow/Cochran, xấp xỉ chuẩn): tỷ lệ hiện mắc ước lượng p=0.50, sai số cho phép d=0.05, alpha=0.05 Đã áp design effect cụm (DE=1+((CV²+1)m-1)×ICC, CV=0.14 — Eldridge 2006=1.39, m=20, ICC=0.02): n 385→535 (~27 cụm).
+> **Công thức:** Cỡ mẫu ước lượng một tỷ lệ theo độ chính xác (Lwanga & Lemeshow/Cochran, xấp xỉ chuẩn): tỷ lệ hiện mắc ước lượng p=0,50, sai số cho phép d=0,05, alpha=0,05 Đã áp design effect cụm (DE=1+((CV²+1)m-1)×ICC, CV=0,14 — Rutterford 2015, PT (17)=1,39, m=20, ICC=0,02): n 385→535 (~27 cụm).
 
 ---
 
@@ -56,7 +56,7 @@ Công thức: β² = 3·(z₁₋α/₂ + z₁₋β)² / [n·(1 − Σpᵢ³)·(�
 
 **Thận trọng:** OR nhỏ nhất phát hiện được 1.09–1.20 cho mỗi 15 phút (chiều giảm 0.84–0.92).
 
-n hiệu dụng = 1000 × (1 − dự phòng phiếu hỏng) = 850, chia DE 1.38784 của kết cục chính. DE này là CHẶN TRÊN: với phơi nhiễm đo ở cấp cá nhân, phương sai của hệ số hồi quy phóng đại khoảng 1 + (m − 1)·ρₓ·ρᵧ ≤ DE (Scott & Holt 1982, doi:10.1080/01621459.1982.10477897); ICC thật của phơi nhiễm ước lượng từ dữ liệu.
+n hiệu dụng = 1000 × (1 − dự phòng phiếu hỏng) = 850, chia DE 1.38784 của kết cục chính. DE này là CHẶN TRÊN: với phơi nhiễm đo ở cấp cá nhân, phương sai của hệ số hồi quy phóng đại khoảng 1 + (m − 1)·ρₓ·ρᵧ ≤ DE — giả định thận trọng của nhóm, [CẦN THỐNG KÊ VIÊN KIỂM]; ICC thật của phơi nhiễm ước lượng từ dữ liệu.
 
 Nguồn giả định: Đề cương nộp Hội đồng §4.4.1 Bảng 4.2 — giả định lập kế hoạch của nhóm nghiên cứu (phân bố G1, ĐLC thời gian chờ 20/30/40 phút, R² 0,20); đưa vào G3 theo biên bản hội đồng G0 DP-G0-1 (G0-TB-20261017T100650-107f4acb); thống kê viên kiểm, PI quyết khi chốt G3/G4. [CẦN THỐNG KÊ VIÊN KIỂM] — tính lại khi có số liệu khảo sát thử và HIS; thay đổi sau khi khoá SAP ghi «SAP AMENDMENT».
 
@@ -80,13 +80,13 @@ Bảng: tỷ lệ ước lượng p × sai số cho phép d → N tối thiểu 
 ## PHẦN 4 — KHỐI CỠ MẪU (dán vào đề cương)
 
 ```
-Cỡ mẫu được tính theo Cỡ mẫu ước lượng một tỷ lệ theo độ chính xác (Lwanga & Lemeshow/Cochran, xấp xỉ chuẩn): tỷ lệ hiện mắc ước lượng p=0.50, sai số cho phép d=0.05, alpha=0.05 Đã áp design effect cụm (DE=1+((CV²+1)m-1)×ICC, CV=0.14 — Eldridge 2006=1.39, m=20, ICC=0.02): n 385→535 (~27 cụm)..
+Cỡ mẫu được tính theo Cỡ mẫu ước lượng một tỷ lệ theo độ chính xác (Lwanga & Lemeshow/Cochran, xấp xỉ chuẩn): tỷ lệ hiện mắc ước lượng p=0,50, sai số cho phép d=0,05, alpha=0,05 Đã áp design effect cụm (DE=1+((CV²+1)m-1)×ICC, CV=0,14 — Rutterford 2015, PT (17)=1,39, m=20, ICC=0,02): n 385→535 (~27 cụm)..
 Với độ tin cậy 95% (α = 0.05) và sai số tuyệt đối cho phép d = ±5%,
 với tỷ lệ ước lượng p = 0.50 (Quy ước thận trọng p = 0,50 — giá trị làm phương sai p(1-p) lớn nhất nên cho cỡ mẫu lớn nhất; dùng khi chưa có ước lượng tỷ lệ hài lòng tại chính Khoa C1a. Nguồn công thức: Lwanga SK, Lemeshow S. Sample size determination in health studies: a practical manual. WHO, 1991 (mục 4.4.1 đề cương)),
 cần 535 người.
 Tính thêm 15% không trả lời dự kiến, cỡ mẫu cuối = 630 người.
 N THỰC TẾ đã được bác sĩ/chủ nhiệm CHỐT = 1000 người (≥ N tối thiểu tính toán).
-Lực cho Mục tiêu 2 (hồi quy logistic thứ tự (tỷ số chênh tương xứng) — Whitehead 1993): với N = 1000, α = 0.05 hai phía, lực 80%, OR nhỏ nhất phát hiện được cho mỗi 15 phút thời gian chờ là 1.09–1.20 (chiều giảm 0.84–0.92) ở n hiệu dụng ≈ 612 (sau 150 phiếu dự phòng hỏng, ÷ DE 1.39); chưa gom cụm 1.07–1.15. Giả định phân bố kết cục, ĐLC phơi nhiễm và R² tính lại khi có số liệu khảo sát thử và HIS.
+Lực cho Mục tiêu 2 (hồi quy logistic thứ tự (tỷ số chênh tương xứng) — Whitehead 1993): với N = 1000, α = 0,05 hai phía, lực 80%, OR nhỏ nhất phát hiện được cho mỗi 15 phút thời gian chờ là 1,09–1,20 (chiều giảm 0,84–0,92) ở n hiệu dụng ≈ 612 (sau 150 phiếu dự phòng hỏng, ÷ DE 1,39); chưa gom cụm 1,07–1,15. Giả định phân bố kết cục, ĐLC phơi nhiễm và R² tính lại khi có số liệu khảo sát thử và HIS.
 ```
 
 > Trình bày cỡ mẫu theo mục cỡ mẫu của **STROBE** khi đưa vào đề cương/bản thảo (vd CONSORT 2025 mục 16a, SPIRIT 2025 mục 19, STROBE mục 10, STARD 2015 mục 18, TRIPOD+AI mục 10 — tùy thiết kế).

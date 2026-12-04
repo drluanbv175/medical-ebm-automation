@@ -50,6 +50,9 @@ LOAI = (
     # 30/11/2026 — bác sĩ: «Khi cổng chặn hãy thông báo, việc mở cổng, cho qua cổng là quyền quyết định của tôi».
     # Chỉ ghi NGUYÊN VĂN lời bác sĩ nói trong chat (tools/nguyen_tac_cong.py cho-qua); agent không tự tạo sự kiện này.
     "QUYET_DINH_BAC_SI",
+    # 03/12/2026 — P-13: «Một cổng đã khóa không bao giờ bị chỉnh sửa trực tiếp; nó chỉ được thay thế bằng một phiên bản
+    # mới thông qua quy trình thay đổi có kiểm soát.» — so_khoa.py ghi khi lưu bản bất biến của một phiên bản đã khoá.
+    "LUU_TRU_PHIEN_BAN",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000
