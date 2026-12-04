@@ -2676,6 +2676,19 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "hạ tầng tunnel MCP"
   },
+  "xac_nhan_lai_cong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["G0", "G1", "G3", "G4"],
+   "viec": "gói ký xác nhận lại tiêu chí gắn dấu vân tay (G0-HUMAN-07 · G1-HUMAN-08 · G3-HUMAN-06 · G4-HUMAN-08) sau khi nội dung đã chốt bị sửa",
+   "nguoi_dung_phu": ["dieu-phoi-g0", "dieu-phoi-g1", "dieu-phoi-g3", "dieu-phoi-g4"],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/cong_song.py", "tests/test_xac_nhan_lai_cong_20261204.py"],
+   "nguyen_tac": {
+    "tong:dao_duc": "người có thẩm quyền tự xác nhận ở terminal; agent không xác nhận thay",
+    "nt:trung_thuc": "dấu lấy từ bộ chấm của cổng, chỉ ghi hai trường, chấm lại chưa PASS thì hoàn nguyên"
+   }
+  },
   "xuat_docx_chuan.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",

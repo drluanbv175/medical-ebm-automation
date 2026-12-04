@@ -304,8 +304,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sinh lại manifest.
 # 04/12/2026: gộp nhánh nền (#502 Q3 chuỗi điều khoản) vào #499 — agent tự gộp, khớp byte nguồn gốc (gốc #602 đã gộp
 # master #605); sinh lại manifest.
+# 04/12/2026: dieu-phoi-nghien-cuu.md thêm gói ký xác nhận lại cổng (xac_nhan_lai_cong.py) — chép byte từ nguồn gốc.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "5a94eb7f9cda09be485a02253daed64e67386a32dc695bfbe77dcbf5fbdf09e3"
+    "0ec6f94ee7460e83d172fe7c52361e5af180e6061e18677e9a8ce62c5dbdd793"
 )
 
 MINIMUM_AGENT_COUNT = 64
