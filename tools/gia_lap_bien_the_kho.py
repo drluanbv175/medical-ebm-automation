@@ -1138,7 +1138,18 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         (r"^gia dinh", "Phân phối chuẩn của nửa hiệu số (biểu đồ Q–Q), phương sai bằng nhau giữa hai trình tự; "
                        "VIF < 5"),
         *[x for x in hs["tra_loi_G4"] if x[0] in (r"nhom nho tien dinh", r"^dieu chinh", r"bien co hiem")],
-        (r"kich ban cu the", "Mô hình không hiệu chỉnh hiệp biến (so sánh thô nửa hiệu số giữa hai trình tự)")]
+        (r"kich ban cu the", "Mô hình không hiệu chỉnh hiệp biến (so sánh thô nửa hiệu số giữa hai trình tự)"),
+        # 04/12/2026 (CONSORT 2025 mục 27, 29; CONSORT bắt chéo 2019): tác hại của bắt chéo báo theo TỪNG ĐIỀU KIỆN,
+        # không «theo nhóm phân bổ» — mỗi người nhận cả hai điều kiện nên hiệu số nguy cơ giữa hai trình tự không phải
+        # tác hại của can thiệp (câu của RCT song song chung từng được chép sang nguyên văn)
+        (r"dinh nghia ton hai|harms", "Biến cố bất lợi liên quan thời điểm uống thuốc: chóng mặt, hạ huyết áp tư thế, "
+                                      "tiểu đêm tăng"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG điều kiện (uống "
+                                     "buổi tối, uống buổi sáng), mẫu số là số người có dữ liệu biến cố của điều kiện "
+                                     "đó; KTC 95% Wilson; mang tính mô tả, không kiểm định so sánh")]
+    hs["g6"].append({"id": "TH_dieu_kien", "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại",
+                     "mo_ta": "Tác hại: người có ít nhất một biến cố bất lợi trong từng điều kiện",
+                     "tham_so": {"ty_le": list(bt["bien_the"]["bat_cheo"]["bien_co"])}})
     for a in hs["g6"]:
         ts = a.get("tham_so") or {}
         if a["id"] == "MT1_chinh":

@@ -1992,6 +1992,70 @@
    "cu": "\"cậy (PMID 38353289); rất ít tin cậy",
    "moi": "\"cậy; rất ít tin cậy",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-K17-ROUTINE",
+   "chot": "[Bắt chéo·K17] RCT dữ liệu thường quy dùng CONSORT-ROUTINE, không dùng RECORD (chỉ cho quan sát)",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "ten, ly_do = _CHUAN_DIEU_KIEN_THEO_THIET_KE.get((ma, ten), (ten, ly_do))",
+   "moi": "ten, ly_do = (ten, ly_do)",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-K17-ROUTINE-HO",
+   "chot": "[Bắt chéo·K17] đổi RECORD → CONSORT-ROUTINE chỉ cho họ thiết kế rct",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "_CHUAN_DIEU_KIEN_THEO_THIET_KE.get((ma, ten), (ten, ly_do))",
+   "moi": "_CHUAN_DIEU_KIEN_THEO_THIET_KE.get((\"rct\", ten), (ten, ly_do))",
+   "test": "tests/test_bat_cheo_de_cuong_20261204.py"
+  },
+  {
+   "ma": "KC-BC-TH-DAC-TA",
+   "chot": "[Bắt chéo·kịch bản] đặc tả G6 có tỷ lệ tổn hại theo từng điều kiện (SAP §15)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"g6\"].append({\"id\": \"TH_dieu_kien\"",
+   "moi": "    ({\"id\": \"TH_dieu_kien\"",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-TH-SAP15",
+   "chot": "[Bắt chéo·kịch bản] SAP §15 phân tích tổn hại theo điều kiện thắng câu «theo nhóm» của RCT song song",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "(r\"^cach phan tich ton hai\", \"Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG",
+   "moi": "(r\"^xx-cach phan tich ton hai\", \"Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-TH-UOC-100",
+   "chot": "[Bắt chéo·G6.5] dòng tác hại chép % (×100) đúng bảng 1b",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "kq(ty.get(\"ty_le\"), ci, None, f\"{gate}_table1b_proportions.txt\", 1, 100.0)",
+   "moi": "kq(ty.get(\"ty_le\"), ci, None, f\"{gate}_table1b_proportions.txt\", 1, 1.0)",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-TH-CAU",
+   "chot": "[Bắt chéo·Bàn luận] câu cân đối lợi ích–tác hại từ tỷ lệ theo điều kiện (CONSORT 2025 mục 29)",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "ve = \"; \".join(self._tom_ty_le_ton_hai(ten, ty) for _id, ten, ty in self._ton_hai_ty_le_g6())",
+   "moi": "ve = \"\"",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-TH-TEN",
+   "chot": "[Bắt chéo·Bàn luận] tên biến cố lấy từ khái niệm ma trận, bỏ đuôi «(tổn hại)»",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "re.sub(r\"\\s*\\(tổn hại\\)\\s*$\", \"\", str(d[1]))",
+   "moi": "str(d[1])",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-BC-TH-LOC-15",
+   "chot": "[Bắt chéo·G6] chỉ phân tích neo SAP §15 mới là tác hại",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "str(pt.get(\"sap_muc\") or \"\").strip() != \"§15\" or not ts.get(\"ty_le\")",
+   "moi": "str(pt.get(\"sap_muc\") or \"\").strip() != \"§9\" or not ts.get(\"ty_le\")",
+   "test": "tests/test_bat_cheo_gia_lap_20261204.py"
   }
  ]
 }

@@ -211,3 +211,39 @@ def test_mo_ta_bo_tinh_bat_cheo_neu_cong_thuc_dat_spirit_19():
     mo_ta = _bt_g3()["mo_ta"]
     assert "công thức lực chính xác theo phân phối t không trung tâm" in mo_ta
     assert re.search(_yeu_to_spirit("19")["công thức/phương pháp"], mo_ta, re.I)
+
+
+# ── RECORD chỉ cho nghiên cứu QUAN SÁT (lượt trọn vòng bắt chéo 04/12/2026: tiêu chí loại «… đã được chẩn đoán, ghi
+#    trong hồ sơ bệnh án» khớp điều kiện dữ liệu thường quy ⇒ RECORD áp cho THỬ NGHIỆM ngẫu nhiên, bản thảo trượt RECORD
+#    1.1/12.1/12.2/19.1). Thử nghiệm dùng dữ liệu thường quy có chuẩn riêng: CONSORT-ROUTINE (Kwakkenbos 2021, PMID
+#    33926904) — hệ chưa có tiêu chí ⇒ ⚪ «chưa đo được», chuẩn có điều kiện (không chặn, không bao giờ tính là đạt).
+VAN_THUONG_QUY = ("Tiêu chuẩn loại: người bệnh có bệnh thận mạn giai đoạn 4–5 đã được chẩn đoán, ghi trong hồ sơ bệnh "
+                  "án điện tử của bệnh viện.")
+
+
+def test_rct_du_lieu_thuong_quy_dung_consort_routine_khong_dung_record():
+    import kiem_chuan_de_cuong_theo_muc as K17  # noqa: PLC0415
+
+    ap = dict(K17.chuan_ap_dung("rct", VAN_THUONG_QUY, bien_the="crossover"))
+    assert "RECORD 2015" not in ap
+    assert "CONSORT-ROUTINE 2021" in ap and not ap["CONSORT-ROUTINE 2021"].startswith("thiết kế")
+    assert "33926904" in K17.NGUON_CHUAN["CONSORT-ROUTINE 2021"]
+
+
+def test_quan_sat_du_lieu_thuong_quy_van_dung_record():
+    """Chỉ đổi cho họ thiết kế «rct» — nghiên cứu quan sát vẫn nhận RECORD (phần mở rộng STROBE, PMID 26440803)."""
+    import kiem_chuan_de_cuong_theo_muc as K17  # noqa: PLC0415
+
+    for tk in ("cohort", "cross_sectional"):
+        ap = dict(K17.chuan_ap_dung(tk, VAN_THUONG_QUY))
+        assert "RECORD 2015" in ap and "CONSORT-ROUTINE 2021" not in ap, tk
+
+
+def test_consort_routine_la_chua_do_khong_phai_dat_trong_ban_thao():
+    """Bản thảo RCT dùng dữ liệu thường quy: CONSORT-ROUTINE vào danh sách «chưa đo được», không vào chuẩn đạt."""
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    md = "# Phương pháp\n\n" + VAN_THUONG_QUY + "\n\n# Kết quả\n\n[CẦN KẾT QUẢ THẬT]\n"
+    kq = TCB.doi_chieu_ban_thao(md, "rct")
+    assert "CONSORT-ROUTINE 2021" in {c for c, _ in kq["chua_do"]}
+    assert not any(k.chuan.startswith("RECORD") for k in kq["ket_qua"])

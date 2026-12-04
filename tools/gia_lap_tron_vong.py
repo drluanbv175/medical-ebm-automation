@@ -2202,6 +2202,13 @@ class TronVong:
             pc = tom.get("primary_outcome") or {}
             return kq(pc.get("risk_diff"), pc.get("risk_diff_ci_95"), pc.get("p_value"),
                       f"{gate}_table2_main_outcome.txt", 3)
+        if lay.startswith("ty_le:"):
+            # 04/12/2026: tỷ lệ MỘT cột (tác hại theo từng điều kiện của RCT bắt chéo) — %, KTC Wilson, không có p; số
+            # chép từ bảng 1b của chính phân tích đó (cùng cách in phần trăm một chữ số thập phân)
+            ty = next((x for x in tom.get("ty_le") or [] if isinstance(x, dict) and x.get("cot") == lay[len("ty_le:"):]
+                       and not x.get("error")), None) or {}
+            ci = ty.get("CI_95") if ty.get("CI_95") is not None else ty.get("CI_95_wilson_doc_lap")
+            return kq(ty.get("ty_le"), ci, None, f"{gate}_table1b_proportions.txt", 1, 100.0)
         if lay == "or_hieu_chinh":
             r = theo_bien((tom.get("multivariate") or {}).get("results"), "OR_adj")
             return r and kq(r["OR_adj"], r.get("CI_95"), r.get("p"), f"{gate}_table4_multivariate.txt", 2)
@@ -2316,6 +2323,11 @@ class TronVong:
                          "lay": "hieu_so_nguy_co", "gate": f"G6_{pid}",
                          "y_nghia": (f"{self._so_vn(g1.get('pct', 0), 1)}% so với {self._so_vn(g0.get('pct', 0), 1)}%"
                                      " — cân nhắc cùng lợi ích")} for pid, mo, g0, g1 in self._ton_hai_g6()]
+            # 04/12/2026: tác hại dạng tỷ lệ theo TỪNG điều kiện (RCT bắt chéo) — mỗi điều kiện một dòng
+            bang_dg += [{"ket_cuc": f"Tác hại: {ten}", "thuoc_do": "Tỷ lệ người có biến cố (%), KTC 95% Wilson",
+                         "lay": f"ty_le:{ty['cot']}", "gate": f"G6_{pid}",
+                         "y_nghia": "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích"}
+                        for pid, ten, ty in self._ton_hai_ty_le_g6()]
         for r in bang_dg:
             u = self._uoc_luong(r["lay"], r["gate"])
             if not u:
@@ -2428,16 +2440,46 @@ class TronVong:
                 ra.append((pid, mo_ta.split(": ", 1)[-1].replace(", theo nhóm", ""), pc["group_0"], pc["group_1"]))
         return ra
 
+    def _ton_hai_ty_le_g6(self) -> List[Tuple[str, str, Dict[str, Any]]]:
+        """[(id phân tích, tên biến cố, mục tỷ lệ G6)] cho phân tích tổn hại dạng TỶ LỆ từng cột của đặc tả G6 (SAP §15,
+        tham số `ty_le`) — vd RCT bắt chéo: biến cố trong TỪNG điều kiện, mỗi người nhận cả hai (04/12/2026; CONSORT bắt
+        chéo 2019). Tên biến cố = khái niệm ở ma trận mục tiêu–biến (bỏ đuôi «(tổn hại)»), không khai ⇒ tên cột. Đọc lại
+        tệp, không giữ số trong bộ nhớ; chưa chạy/lỗi ⇒ bỏ mục đó."""
+        import chay_sap_g6 as CS6  # noqa: PLC0415
+
+        khai = {d[3]: re.sub(r"\s*\(tổn hại\)\s*$", "", str(d[1]))
+                for d in (self.kb.get("bien_so") or {}).get("ma_tran") or ()}
+        ra = []
+        for pt in _doc_json(self.out / CS6.TEP_DAC_TA).get("phan_tich") or []:
+            ts = pt.get("tham_so") if isinstance(pt, dict) else None
+            if not isinstance(ts, dict) or str(pt.get("sap_muc") or "").strip() != "§15" or not ts.get("ty_le"):
+                continue
+            for ty in _doc_json(self.out / f"G6_{pt.get('id')}_analysis_summary.json").get("ty_le") or []:
+                if isinstance(ty, dict) and not ty.get("error") and ty.get("ty_le") is not None:
+                    ra.append((str(pt.get("id")), khai.get(ty.get("cot"), str(ty.get("cot"))), ty))
+        return ra
+
     def _cau_ton_hai(self) -> str:
         """Câu cân đối lợi ích–tác hại cho phần bàn luận (CONSORT 2025 mục 29) — số chép từ tóm tắt G6 tổn hại; không có
-        phân tích tổn hại ⇒ chuỗi rỗng (lời văn không nói tác hại khi không có số)."""
+        phân tích tổn hại ⇒ chuỗi rỗng (lời văn không nói tác hại khi không có số). RCT song song: theo nhóm; tác hại
+        dạng tỷ lệ theo TỪNG điều kiện (bắt chéo, 04/12/2026): mỗi điều kiện một tỷ lệ kèm KTC 95% Wilson."""
         th = self._ton_hai_g6()
-        if not th:
+        if th:
+            ve = "; ".join(f"tỷ lệ {mo} là {self._so_vn(g1.get('pct', 0), 1)}% ở nhóm can thiệp và "
+                           f"{self._so_vn(g0.get('pct', 0), 1)}% ở nhóm chứng" for _id, mo, g0, g1 in th)
+        else:
+            ve = "; ".join(self._tom_ty_le_ton_hai(ten, ty) for _id, ten, ty in self._ton_hai_ty_le_g6())
+        if not ve:
             return ""
-        ve = "; ".join(f"tỷ lệ {mo} là {self._so_vn(g1.get('pct', 0), 1)}% ở nhóm can thiệp và "
-                       f"{self._so_vn(g0.get('pct', 0), 1)}% ở nhóm chứng" for _id, mo, g0, g1 in th)
         return (f"Về tác hại, {ve}; lợi ích về hiệu quả cần được cân nhắc cùng các tác hại này khi áp dụng cho người "
                 "bệnh.")
+
+    def _tom_ty_le_ton_hai(self, ten: str, ty: Mapping[str, Any]) -> str:
+        """«tỷ lệ người có <biến cố> là x% (KTC 95% a–b%)» — cùng số và cách làm tròn với bảng 1b của G6."""
+        ci = ty.get("CI_95") if ty.get("CI_95") is not None else ty.get("CI_95_wilson_doc_lap")
+        ktc = (f" (KTC 95% {self._so_vn(100 * ci[0], 1)}–{self._so_vn(100 * ci[1], 1)}%)"
+               if isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci else "")
+        return f"tỷ lệ người có {ten} là {self._so_vn(100 * float(ty['ty_le']), 1)}%{ktc}"
 
     def _env_mang(self) -> Dict[str, str]:
         """Môi trường cho bước TRA CỨU mạng (kiểm trích dẫn): như phần A — bỏ biến pytest và khoá giả (bước này không

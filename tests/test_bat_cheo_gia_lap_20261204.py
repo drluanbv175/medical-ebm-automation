@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import random
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -185,3 +186,87 @@ def test_bang_chung_nen_moi_menh_de_co_so_lieu_tu_co_trich_dan():
     so_lieu = [m for m in KDC._menh_de(es) if KDC._SO_KET_QUA_RE.search(m)]
     assert any("RR 0,89" in m for m in so_lieu)  # mệnh đề ước lượng Cochrane được K10 nhận là số liệu kết quả
     assert all("PMID 38353289" in m for m in so_lieu), so_lieu
+
+
+# ── tác hại theo TỪNG điều kiện (CONSORT 2025 mục 27, 29; CONSORT bắt chéo 2019, PMID 31366597). Lượt trọn vòng
+#    04/12/2026: G6 không có phân tích tổn hại nào cho bắt chéo ⇒ bản thảo §4b chỉ là ô chờ, Bàn luận thiếu câu cân đối
+#    lợi ích–tác hại (K18 CONSORT 2025 mục 29 trượt); SAP §15 chép câu «theo nhóm được phân bổ; hiệu số nguy cơ» của RCT
+#    song song — sai đơn vị với bắt chéo (mỗi người nhận cả hai điều kiện).
+def _th_dac_ta() -> list:
+    return [a for a in KB["ho_so_tron_vong"]["g6"] if a.get("sap_muc") == "§15"]
+
+
+def test_dac_ta_g6_co_ty_le_ton_hai_theo_tung_dieu_kien():
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    th = _th_dac_ta()
+    assert len(th) == 1, th
+    assert th[0]["vai"] == "phu" and th[0]["sap_neo"] == "Cách phân tích tổn hại" and G7._la_ton_hai(th[0])
+    assert th[0]["tham_so"] == {"ty_le": list(BC["bien_co"])}  # tỷ lệ từng điều kiện — không so theo trình tự
+
+
+def _tra_loi_g4(khoa: str) -> str:
+    """Câu trả lời ĐẦU TIÊN khớp — đúng thứ tự `TronVong.g4`: hồ sơ kịch bản trước, câu chung của RCT sau."""
+    tl = [*KB["ho_so_tron_vong"]["tra_loi_G4"], *TV.TRA_LOI_G4_RCT]
+    return next(v for m, v in tl if re.search(m, khoa))
+
+
+def test_sap_15_theo_dieu_kien_thang_cau_rct_song_song():
+    cach = _tra_loi_g4("cach phan tich ton hai")
+    assert "từng điều kiện" in cach.casefold() and "wilson" in cach.casefold()
+    assert "nhóm được phân bổ" not in cach and "hiệu số nguy cơ" not in cach
+    dinh_nghia = _tra_loi_g4("dinh nghia ton hai (harms)")
+    assert "chóng mặt" in dinh_nghia and "180/110" not in dinh_nghia  # biến cố của thuốc hạ áp, không của tin nhắn
+
+
+@pytest.fixture
+def th_g6(tmp_path):
+    """Thư mục đề tài giả có đặc tả G6 + tóm tắt và bảng 1b do CHÍNH run_stats_analysis sinh (7/66 và 5/66)."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+    import pandas as pd  # noqa: PLC0415
+    import run_stats_analysis as RSA  # noqa: PLC0415
+
+    toi, sang = BC["bien_co"]
+    df = pd.DataFrame({toi: [1] * 7 + [0] * 59, sang: [1] * 5 + [0] * 61})
+    ds = [RSA.ty_le_wilson_cum(df, c) for c in (toi, sang)]
+    ghi = {CS6.TEP_DAC_TA: json.dumps({"phan_tich": _th_dac_ta()}, ensure_ascii=False),
+           "G6_TH_dieu_kien_analysis_summary.json": json.dumps({"ty_le": ds}, ensure_ascii=False),
+           "G6_TH_dieu_kien_table1b_proportions.txt": RSA.format_ty_le_text(ds)}
+    for ten, van in ghi.items():
+        (tmp_path / ten).write_text(van, encoding="utf-8", newline="\n")
+    o = object.__new__(TV.TronVong)
+    o.out, o.kb, o.thiet_ke = tmp_path, KB, "rct"
+    return o
+
+
+def test_uoc_luong_ty_le_chep_dung_bang_1b(th_g6):
+    """Dòng tác hại của bảng G6.5: % + KTC Wilson của đúng cột, nguồn là bảng 1b — dien_giai_ket_qua đối chiếu từng số
+    với tệp nguồn, nên số phải truy được về bảng in phần trăm của G6."""
+    import dien_giai_ket_qua as DG  # noqa: PLC0415
+
+    u = th_g6._uoc_luong(f"ty_le:{list(BC['bien_co'])[0]}", "G6_TH_dieu_kien")
+    assert u["nguon"] == "G6_TH_dieu_kien_table1b_proportions.txt" and u["p"] is None and u["so_le"] == 1
+    assert u["uoc"] == pytest.approx(100 * 7 / 66, abs=0.01) and u["ci"][0] < u["uoc"] < u["ci"][1]
+    van = (th_g6.out / u["nguon"]).read_text(encoding="utf-8")
+    for x in (u["uoc"], *u["ci"]):
+        assert DG._co_trong_nguon(float(th_g6._so_vn(x, 1).replace(",", ".")), 1, van), x
+    assert th_g6._uoc_luong("ty_le:khong_co_cot", "G6_TH_dieu_kien") is None
+
+
+def test_cau_ton_hai_theo_dieu_kien_dat_consort_29(th_g6):
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    cau = th_g6._cau_ton_hai()
+    assert "biến cố bất lợi khi uống thuốc buổi tối là 10,6% (KTC 95%" in cau
+    assert "biến cố bất lợi khi uống thuốc buổi sáng là 7,6% (KTC 95%" in cau
+    assert "(tổn hại)" not in cau and "nhóm can thiệp" not in cau
+    can_doi = next(y for y in TCB._CONSORT["29"][2] if y.ten == "cân đối lợi ích và tác hại")
+    assert re.search(can_doi.mau, cau)
+    # câu nối vào mục 2 (ý nghĩa lâm sàng) của bản diễn giải — dùng chung cho G6.5 và Bàn luận G7
+    van = th_g6._muc_dien_giai({"muc_2": "Hiệu {x} mmHg."}, 2, {"x": "−4,3", "cau_ton_hai": cau})
+    assert van == f"Hiệu −4,3 mmHg. {cau}"
+
+
+def test_khong_co_phan_tich_ton_hai_thi_khong_noi_tac_hai(th_g6):
+    (th_g6.out / "G6_TH_dieu_kien_analysis_summary.json").unlink()
+    assert th_g6._cau_ton_hai() == ""

@@ -743,9 +743,21 @@ _TEN_CHUAN_MO_RONG = re.compile(r"(CONSORT|phần mở rộng|mở rộng|extens
 
 
 _KHONG_NGUOI_THAM_GIA = frozenset({"systematic_review"})
+#: Cùng điều kiện, KHÁC chuẩn theo họ thiết kế (04/12/2026 — kịch bản trọn vòng bắt chéo: tiêu chí loại «… đã được chẩn
+#: đoán, ghi trong hồ sơ bệnh án» khớp điều kiện dữ liệu thường quy ⇒ RECORD áp cho THỬ NGHIỆM ngẫu nhiên, bản thảo
+#: trượt RECORD 1.1/12.1/12.2/19.1). RECORD là phần mở rộng của STROBE cho nghiên cứu QUAN SÁT (Benchimol 2015, PMID
+#: 26440803); thử nghiệm ngẫu nhiên dùng dữ liệu thường quy (xét đủ điều kiện, tuyển, can thiệp, thu kết cục) có chuẩn
+#: riêng CONSORT-ROUTINE (Kwakkenbos 2021, PMID 33926904). Hệ chưa có tiêu chí cho CONSORT-ROUTINE ⇒ ⚪ «chưa đo được»
+#: (chuẩn có điều kiện, không phải chuẩn cơ sở — không chặn, không bao giờ tính là đạt).
+_CHUAN_DIEU_KIEN_THEO_THIET_KE: Dict[Tuple[str, str], Tuple[str, str]] = {
+    ("rct", "RECORD 2015"): ("CONSORT-ROUTINE 2021",
+                             "thử nghiệm ngẫu nhiên dùng dữ liệu thu thập thường quy (HIS/hồ sơ bệnh án điện tử) — "
+                             "RECORD chỉ dành cho nghiên cứu quan sát"),
+}
 NGUON_CHUAN: Dict[str, str] = {
     "STROBE 2007": "von Elm E et al. PLoS Med 2007;4(10):e296 (PMID 17941714); E&E PMID 17941715",
     "RECORD 2015": "Benchimol EI et al. PLoS Med 2015;12(10):e1001885 (PMID 26440803)",
+    "CONSORT-ROUTINE 2021": "Kwakkenbos L et al. BMJ 2021;373:n857 (PMID 33926904)",
     "CROSS 2021": "Sharma A et al. J Gen Intern Med 2021;36(10):3179-3187 (PMID 33886027)",
     "COSMIN 2021": "Gagnier JJ et al. Qual Life Res 2021;30(8):2197-2218 (PMID 33818733)",
     "SPIRIT 2025": "Chan AW et al. JAMA 2025;334(5):435-443 (PMID 40294593); E&E BMJ 2025 (PMID 40294956)",
@@ -860,6 +872,7 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
         # Tổng quan hệ thống: dữ liệu là các nghiên cứu đã công bố — không có người tham gia, không dữ liệu thường quy.
         return ra
     for ten, mau, ly_do in CHUAN_DIEU_KIEN:
+        ten, ly_do = _CHUAN_DIEU_KIEN_THEO_THIET_KE.get((ma, ten), (ten, ly_do))
         if ten in {c for c, _ in ra} or ten in bi_thay:
             continue  # chuẩn cơ sở của thiết kế đã có (vd COREQ cho thiết kế định tính)
         if all(co_dieu_kien(m, md) for m in ((mau,) if isinstance(mau, str) else mau)):
