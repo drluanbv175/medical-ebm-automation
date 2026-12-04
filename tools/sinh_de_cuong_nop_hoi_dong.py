@@ -1510,6 +1510,27 @@ def huong_dan_phong_van(n: Nguon, g: Optional[Dict[str, Any]] = None) -> List[st
     return dong
 
 
+def _gia_dinh_bat_cheo(n: Nguon, bt: Dict[str, Any]) -> List[str]:
+    """Câu giả định của bộ tính bắt chéo (CONSORT mở rộng cho thử nghiệm bắt chéo 2019 mục 7a — cỡ mẫu phải tính tới
+    biến thiên TRONG người): độ lệch chuẩn trong người và hiệu cần phát hiện lấy từ `co_mau.tham_so` G3 đã tính lại,
+    căn cứ là `co_mau.nguon` PI khai (PMID ⇒ số trích dẫn). Không phải bắt chéo hoặc thiếu tham số ⇒ []."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    if str(bt.get("ma") or "") != "crossover":
+        return []
+    cm = BTTK.khoi(n.meta).get("co_mau")
+    cm = cm if isinstance(cm, dict) else {}
+    ts = bt.get("tham_so") if isinstance(bt.get("tham_so"), dict) else cm.get("tham_so")
+    ts = ts if isinstance(ts, dict) else {}
+    sd, hq = ts.get("sd_trong"), ts.get("hieu_ung")
+    if not isinstance(sd, (int, float)) or not isinstance(hq, (int, float)):
+        return []
+    cau = (f"Giả định độ lệch chuẩn trong người của kết cục chính bằng {_so(sd, 3)} và hiệu cần phát hiện giữa hai "
+           f"điều kiện bằng {_so(hq, 3)} (cùng đơn vị đo của kết cục chính)")
+    nguon = lam_sach(str(cm.get("nguon") or "")).rstrip(".")
+    return [n.td.thay(cau + (f"; căn cứ: {nguon}." if nguon else "."))]
+
+
 def doan_co_mau(n: Nguon) -> List[str]:
     """Đoạn cỡ mẫu tiếng Việt dựng từ con số G3 đã chốt (không chép khối «dán đề cương» còn lời dặn dòng lệnh)."""
     c, g3, td = n.g3cp, n.g3, n.td
@@ -1557,6 +1578,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
                                 f"{lam_sach(str(tq)).rstrip('.')}."))
         elif isinstance(icc, (int, float)):
             dong.append(f"Giả định hệ số tương quan nội cụm (ICC) bằng {_so(icc, 3)}.")
+        dong += _gia_dinh_bat_cheo(n, bt)
     elif n.thiet_ke == "prediction" or (chot and not c.get("n_total") and g3.get("confirmed_n_method")):
         cach = _cau(td.thay(str(g3.get("confirmed_n_method") or "")))
         dong.append(f"{cach} Cỡ mẫu được chốt là {_n(chot)} người." if cach else
@@ -2151,6 +2173,9 @@ def _g1(n: Nguon, k: str) -> str:
 _NHAN_SO_SANH = {"": ("Can thiệp và nhóm chứng", "Nhóm can thiệp", "Nhóm chứng", "Lý do chọn nhóm chứng"),
                  "stepped_wedge": ("Can thiệp và điều kiện chứng", "Điều kiện can thiệp",
                                    "Điều kiện chứng", "Lý do chọn điều kiện chứng")}
+# bắt chéo (04/12/2026): mỗi người nhận CẢ HAI điều kiện theo trình tự — cũng không có «nhóm» nhận riêng một can thiệp
+# (CONSORT mở rộng cho thử nghiệm bắt chéo 2019, mục 5)
+_NHAN_SO_SANH["crossover"] = _NHAN_SO_SANH["stepped_wedge"]
 
 
 def co_mau_bien_the_dung(n: "Nguon") -> bool:
@@ -2172,6 +2197,10 @@ def cau_phan_bo(n: "Nguon") -> str:
     """Câu «ai được phân bổ ngẫu nhiên» ở mục chọn mẫu của thử nghiệm (04/12/2026). Bản cũ luôn ghi «người tham gia …
     phân bổ ngẫu nhiên vào hai nhóm» — sai với thử nghiệm cụm (ngẫu nhiên hoá CỤM) và bậc thang (không ngẫu nhiên
     hoá người; người tham gia nhận điều kiện của giai đoạn cụm đang ở)."""
+    if ma_bien_the(n) == "crossover":
+        return ("Người tham gia đủ tiêu chuẩn và đồng ý tham gia được phân bổ ngẫu nhiên vào một trong hai trình tự "
+                "can thiệp (điều kiện can thiệp ở giai đoạn 1 rồi điều kiện chứng ở giai đoạn 2, hoặc ngược lại); mỗi "
+                "người nhận cả hai điều kiện nên là đối chứng của chính mình (mục ngẫu nhiên hoá dưới đây).")
     if ma_bien_the(n) == "stepped_wedge":
         return ("Người tham gia không được phân bổ ngẫu nhiên từng người: mỗi người nhận điều kiện (can thiệp hay "
                 "chứng) theo giai đoạn mà cụm của mình đang ở tại thời điểm vào nghiên cứu; thứ tự chuyển sang can "
@@ -2202,6 +2231,23 @@ def so_do_bac_thang(so_cum: Any, so_buoc: Any) -> List[str]:
         o = ("Can thiệp" if j > i else "Chứng" for j in range(buoc + 1))
         dong.append(f"| {i + 1} ({chia[i]} cụm) | " + " | ".join(o) + " |")
     return dong + [""]
+
+
+def so_do_bat_cheo(n_phan_tich: Any = None) -> List[str]:
+    """Bảng sơ đồ thiết kế bắt chéo hai trình tự × hai giai đoạn (CONSORT mở rộng cho thử nghiệm bắt chéo 2019 mục 3a:
+    đặc điểm thiết kế gồm trình tự, giai đoạn, rửa thải). `n_phan_tich` là số người phân tích được G3 đã chốt bằng bộ
+    tính (chẵn, phân bổ 1:1) — vắng hoặc lẻ ⇒ không ghi số người mỗi trình tự (không chia bịa). Độ dài giai đoạn và
+    rửa thải nằm ở lời khai PI phía trên bảng, bảng không chép lại số."""
+    try:
+        moi = int(n_phan_tich) // 2 if int(n_phan_tich) > 0 and int(n_phan_tich) % 2 == 0 else None
+    except (TypeError, ValueError):
+        moi = None
+    so = f" ({moi} người phân tích được)" if moi else ""
+    return ["", "**Bảng 4.1. Sơ đồ thiết kế bắt chéo: 2 trình tự × 2 giai đoạn, rửa thải giữa hai giai đoạn — điều "
+                "kiện của từng trình tự ở mỗi giai đoạn**", "",
+            "| Trình tự | Giai đoạn 1 | Giữa hai giai đoạn | Giai đoạn 2 |", "|---|---|---|---|",
+            f"| 1 — can thiệp trước{so} | Điều kiện can thiệp | Rửa thải | Điều kiện chứng |",
+            f"| 2 — chứng trước{so} | Điều kiện chứng | Rửa thải | Điều kiện can thiệp |", ""]
 
 
 # Mục của sổ biến thể thuộc PHÂN TÍCH (mô hình, hiệu chỉnh, tổng hợp…): in ở phần «Xử lý và phân tích số liệu» qua bản
@@ -2281,6 +2327,8 @@ def khoi_bien_the_thiet_ke(n: "Nguon") -> List[str]:
         ts = (k.get("co_mau") or {}).get("tham_so") if isinstance(k.get("co_mau"), dict) else None
         ts = ts if isinstance(ts, dict) else {}
         dong += so_do_bac_thang(ts.get("so_cum"), ts.get("so_buoc"))
+    elif ma == "crossover":
+        dong += so_do_bat_cheo(n.g3cp.get("bien_the_co_mau", {}).get("n") if co_mau_bien_the_dung(n) else None)
     return dong + ([""] if dong and dong[-1] else [])
 
 
@@ -2290,6 +2338,10 @@ def khoi_can_thiep_rct(n: "Nguon") -> Tuple[str, List[str]]:
     nh = _NHAN_SO_SANH.get(ma_bien_the(n), _NHAN_SO_SANH[""])
     ct = n.g1.get("intervention_or_exposure") or n.s("exposure_intervention", "description")
     dong = [f"- {nh[1]}: {_cau(ct)}"]
+    if ma_bien_the(n) == "crossover":
+        # CONSORT mở rộng cho thử nghiệm bắt chéo 2019 mục 5: can thiệp theo từng giai đoạn, không theo «nhóm»
+        dong.append("- Trình tự nhận can thiệp: mỗi người tham gia nhận lần lượt cả hai can thiệp, mỗi điều kiện trong "
+                    "một giai đoạn theo trình tự được phân bổ, giữa hai giai đoạn có thời gian rửa thải (mục 4.1).")
     if _co(n.g1.get("intervention_dose_adherence")):
         dong.append(f"- Liều lượng và tuân thủ can thiệp: {_cau(n.g1.get('intervention_dose_adherence'))}")
     dong.append(f"- {nh[2]}: {_cau(n.g1.get('comparator') or n.s('exposure_intervention', 'comparator'))}")

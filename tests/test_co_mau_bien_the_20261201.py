@@ -293,3 +293,86 @@ def test_cli_mr(capsys):
     out = capsys.readouterr().out
     assert "38852 người" in out and "PMID 24159078" in out
     assert CMB.main(["mr", "--r2", "0.02", "--beta", "0"]) == 1
+
+
+# ─────────────────────────────────────────────────────────────────────────── bắt chéo 2×2 (Julious 2004)
+#: 04/12/2026 — việc (b) của đề xuất nâng cấp. n chẵn nhỏ nhất đạt lực 80 %, α hai phía 0,05, t không trung tâm bậc tự
+#: do n − 2 (đo bằng bộ tính, đối chiếu mô phỏng dưới đây): σw = 10/Δ = 5 và σw = 8/Δ = 4 cùng tỷ lệ ⇒ cùng n.
+@pytest.mark.parametrize("sd, d, n", [(10, 5, 66), (8, 4, 66), (12, 5, 94), (8, 3.5, 84)])
+def test_bat_cheo_co_mau_nho_nhat(sd, d, n):
+    from statistics import NormalDist
+
+    pytest.importorskip("scipy")
+    kq = CMB.co_mau_bat_cheo(sd, d)
+    assert (kq["n"], kq["moi_trinh_tu"]) == (n, n // 2)
+    assert kq["luc"] >= 0.80 > CMB.luc_bat_cheo(n - 2, sd, d)  # n chẵn NHỎ NHẤT
+    z = NormalDist().inv_cdf
+    assert n >= 2 * (z(0.975) + z(0.80)) ** 2 * sd ** 2 / d ** 2  # t không trung tâm ≥ xấp xỉ chuẩn của cùng bài
+    assert CMB.luc_bat_cheo(n, sd, -d) == pytest.approx(kq["luc"])  # hai phía: dấu hiệu ứng không đổi lực
+
+
+def test_bat_cheo_luc_khop_mo_phong_phan_tich_hieu_giai_doan():
+    """Mô phỏng độc lập: hiệu ứng ngẫu nhiên của người (σb = 15, triệt tiêu trong so sánh trong người), hiệu ứng giai
+    đoạn 3, σw = 10, Δ = 5, n = 66 (33 AB + 33 BA); phân tích chuẩn của bắt chéo 2×2 = kiểm định t hai mẫu trên hiệu
+    (giai đoạn 1 − giai đoạn 2) giữa hai trình tự. Lực mô phỏng phải khớp bộ tính (sai số chuẩn ≈ 0,006 với 4000
+    lượt)."""
+    np = pytest.importorskip("numpy")
+    stats = pytest.importorskip("scipy.stats")
+    rng = np.random.default_rng(20261204)
+    lan, m, sw, d, pi = 4000, 33, 10.0, 5.0, 3.0
+    b_ab, b_ba = rng.normal(0, 15, (lan, m)), rng.normal(0, 15, (lan, m))
+    y1_ab = b_ab + d + rng.normal(0, sw, (lan, m))           # AB: giai đoạn 1 nhận A (hiệu Δ so với B)
+    y2_ab = b_ab + pi + rng.normal(0, sw, (lan, m))          #     giai đoạn 2 nhận B
+    y1_ba = b_ba + rng.normal(0, sw, (lan, m))               # BA: giai đoạn 1 nhận B
+    y2_ba = b_ba + pi + d + rng.normal(0, sw, (lan, m))      #     giai đoạn 2 nhận A
+    p = stats.ttest_ind(y1_ab - y2_ab, y1_ba - y2_ba, axis=1).pvalue
+    assert float(np.mean(p < 0.05)) == pytest.approx(CMB.luc_bat_cheo(66, sw, d), abs=0.025)
+
+
+def test_tinh_bat_cheo():
+    pytest.importorskip("scipy")
+    kq = CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4})
+    assert kq["loi"] == [] and kq["can_co"] == ["66 người"] and "33 mỗi trình tự" in kq["mo_ta"]
+    thieu = CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 60})
+    assert any("chỉ đạt lực" in x and "≥ 66 người" in x for x in thieu["loi"]) and thieu["can_co"] == ["60 người"]
+    du = CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 70})
+    assert du["loi"] == [] and du["ket_qua"]["n"] == 70 and du["ket_qua"]["luc"] > 0.80
+    assert CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 61})["loi"]  # lẻ: hai trình tự không cân bằng
+    # lẻ nhưng ĐỦ lực (≥ 66): lỗi phải đến từ luật «n chẵn», không mượn lỗi thiếu lực (61 thiếu lực nên che mất luật)
+    le = CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 67})
+    assert any("chẵn" in x for x in le["loi"]) and le["ket_qua"] is None
+    with pytest.raises(ValueError, match="chẵn"):
+        CMB.luc_bat_cheo(67, 8, 4)
+    assert CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 60.5})["loi"]
+    assert CMB.tinh("crossover", {"sd_trong": 8})["loi"]
+    assert CMB.tinh("crossover", {"sd_trong": 0, "hieu_ung": 4})["loi"]
+    assert CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 0})["loi"]
+    nt = CMB.n_toi_thieu("crossover", {"sd_trong": 8, "hieu_ung": 4, "n": 70})
+    assert (nt["n"], nt["so_nhom"], nt["loi"]) == (66, 2, [])  # n khai bị bỏ: đây là mức TỐI THIỂU
+    assert CMB.n_toi_thieu("crossover", {"sd_trong": 8, "hieu_ung": 4}, he_so=0.8)["n"] == 102
+
+
+def test_bat_cheo_thieu_scipy_la_cho_trong(monkeypatch):
+    """Thiếu scipy ⇒ ⚪ «chưa đo được» (không chặn, không xanh) — không bao giờ nuốt thành con số."""
+    import builtins
+
+    goc = builtins.__import__
+
+    def gia(name, *a, **k):
+        if name == "scipy" or name.startswith("scipy."):
+            raise ImportError("giả lập thiếu scipy")
+        return goc(name, *a, **k)
+
+    monkeypatch.setattr(builtins, "__import__", gia)
+    kq = CMB.tinh("crossover", {"sd_trong": 8, "hieu_ung": 4})
+    assert kq["loi"] == [] and kq["ket_qua"] is None and kq["chua_do"] and kq["mo_ta"].startswith("⚪")
+    k = _khoi("crossover")
+    assert BT.kiem(_meta(k)) == [] and BT.mo_ta_bo_tinh(_meta(k)).startswith("⚪")
+
+
+def test_cli_bat_cheo(capsys):
+    pytest.importorskip("scipy")
+    assert CMB.main(["bat-cheo", "--sd-trong", "10", "--hieu-ung", "5"]) == 0
+    out = capsys.readouterr().out
+    assert "66 người (33 mỗi trình tự)" in out and "PMID 15195324" in out
+    assert CMB.main(["bat-cheo", "--sd-trong", "10", "--hieu-ung", "0"]) == 1

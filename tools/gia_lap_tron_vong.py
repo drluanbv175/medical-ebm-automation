@@ -406,7 +406,7 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     phu_thuoc (tuổi). ghep_cap (23/11/2026): bệnh–chứng ghép cặp cá thể 1 ca : so_chung chứng — dòng ca (sinh_du_lieu
     đặt ở mỗi (so_chung + 1) dòng) cùng so_chung dòng sau là MỘT bộ ghép (mã ở cột `cot`); chứng chép đúng biến `dung`
     của ca và lệch không quá `lech[biến]` đơn vị ở biến liên tục. buoc_thang (04/12/2026): RCT cụm bậc thang — xem
-    `_sinh_buoc_thang`."""
+    `_sinh_buoc_thang`. bat_cheo (04/12/2026): RCT bắt chéo 2 × 2, mỗi người một dòng — xem `_sinh_bat_cheo`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -429,6 +429,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     bt = bien_the.get("buoc_thang")
     if bt and kc and pn:
         _sinh_buoc_thang(rows, bt, kc, pn, p0, eff, rng)
+    bc = bien_the.get("bat_cheo")
+    if bc and pn:
+        _sinh_bat_cheo(rows, bc, pn, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -507,6 +510,35 @@ def _sinh_buoc_thang(rows: List[Dict[str, Any]], bt: Mapping[str, Any], kc: str,
             r["ha_tt_t6"] = min(r["ha_tt_t6"], 139) if r[kc] else max(r["ha_tt_t6"], 140)
         if "ngay_ngau_nhien" in r:
             r["ngay_ngau_nhien"] = (date(2027, 3, 1) + timedelta(days=182 * j + rng.randint(0, 150))).isoformat()
+
+
+def _sinh_bat_cheo(rows: List[Dict[str, Any]], bc: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho RCT bắt chéo 2 trình tự × 2 giai đoạn (04/12/2026), mỗi người MỘT dòng.
+
+    Trình tự (`pn`: 1 = tối → sáng, 0 = sáng → tối) cân bằng 1:1 rồi xáo. Với mỗi chỉ số k (khai ở `bc["cot"]`: hai
+    cột giai đoạn 1, 2): Y_gđ = nền + π·[gđ 2] + τ·[đang uống buổi tối] + s_người + e, s_người ~ N(0, sd_giua), e ~ N(0,
+    sd_trong) — đúng mô hình mà bộ tính Julious 2004 giả định (σw = sd_trong). Hiệu ứng người của các chỉ số tương quan
+    qua một nhân tố chung (huyết áp tâm thu và tâm trương cùng người). Làm tròn số nguyên, ép vào khoảng khai ở từ điển.
+    Trường calc (nửa hiệu số) để trống — tính SAU khoá ở G6 bằng công thức phái sinh đã duyệt. Biến cố bất lợi theo
+    từng điều kiện là Bernoulli với tỷ lệ khai ở `bc["bien_co"]`."""
+    n = len(rows)
+    tt = [k % 2 for k in range(n)]
+    rng.shuffle(tt)
+    for r, t in zip(rows, tt):
+        r[pn] = t
+        z = rng.gauss(0, 1)
+        for k, (cot1, cot2) in bc["cot"].items():
+            s = float(bc["sd_giua"][k]) * (z if k == "ha_ttr" else 0.6 * z + 0.8 * rng.gauss(0, 1))
+            lo, hi = bc["khoang"][k]
+            for gd, cot in ((1, cot1), (2, cot2)):
+                toi = (gd == 1) == (t == 1)
+                y = (float(bc["nen"][k]) + (float(bc["giai_doan"][k]) if gd == 2 else 0.0)
+                     + (float(bc["hieu_ung"][k]) if toi else 0.0) + s + rng.gauss(0, float(bc["sd_trong"][k])))
+                r[cot] = int(min(max(round(y), lo), hi))
+        for cot in bc.get("calc") or []:
+            r[cot] = None
+        for cot, ty_le in (bc.get("bien_co") or {}).items():
+            r[cot] = _bern(rng, float(ty_le))
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -2136,7 +2168,7 @@ class TronVong:
     # engine ghi và dẫn ĐÚNG tệp kết quả chứa số đó (bản diễn giải đối chiếu số với tệp nguồn).
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
-                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta")
+                "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2170,9 +2202,22 @@ class TronVong:
             pc = tom.get("primary_outcome") or {}
             return kq(pc.get("risk_diff"), pc.get("risk_diff_ci_95"), pc.get("p_value"),
                       f"{gate}_table2_main_outcome.txt", 3)
+        if lay.startswith("ty_le:"):
+            # 04/12/2026: tỷ lệ MỘT cột (tác hại theo từng điều kiện của RCT bắt chéo) — %, KTC Wilson, không có p; số
+            # chép từ bảng 1b của chính phân tích đó (cùng cách in phần trăm một chữ số thập phân)
+            ty = next((x for x in tom.get("ty_le") or [] if isinstance(x, dict) and x.get("cot") == lay[len("ty_le:"):]
+                       and not x.get("error")), None) or {}
+            ci = ty.get("CI_95") if ty.get("CI_95") is not None else ty.get("CI_95_wilson_doc_lap")
+            return kq(ty.get("ty_le"), ci, None, f"{gate}_table1b_proportions.txt", 1, 100.0)
         if lay == "or_hieu_chinh":
             r = theo_bien((tom.get("multivariate") or {}).get("results"), "OR_adj")
             return r and kq(r["OR_adj"], r.get("CI_95"), r.get("p"), f"{gate}_table4_multivariate.txt", 2)
+        if lay == "md_hieu_chinh":
+            # 04/12/2026: kết cục LIÊN TỤC (kịch bản bắt chéo) — hệ số β của biến nhóm trong hồi quy tuyến tính, đúng
+            # đơn vị đo của kết cục. Mô hình không phải tuyến tính (logistic có OR_adj) ⇒ không có thước đo này.
+            khoi = tom.get("multivariate") or {}
+            r = theo_bien(khoi.get("results"), "beta") if khoi.get("model") == "linear" else None
+            return r and kq(r["beta"], r.get("CI_95"), r.get("p"), f"{gate}_table4_multivariate.txt", 2)
         if lay == "or_firth":  # 23/11/2026: OR Firth (có điều kiện hoặc không) thay mô hình bị rào EPV chặn
             r = theo_bien((tom.get("bien_co_hiem") or {}).get("results"), "OR_adj")
             return r and kq(r["OR_adj"], r.get("CI_95"), r.get("p"), f"{gate}_table4b_bien_co_hiem.txt", 2)
@@ -2278,6 +2323,11 @@ class TronVong:
                          "lay": "hieu_so_nguy_co", "gate": f"G6_{pid}",
                          "y_nghia": (f"{self._so_vn(g1.get('pct', 0), 1)}% so với {self._so_vn(g0.get('pct', 0), 1)}%"
                                      " — cân nhắc cùng lợi ích")} for pid, mo, g0, g1 in self._ton_hai_g6()]
+            # 04/12/2026: tác hại dạng tỷ lệ theo TỪNG điều kiện (RCT bắt chéo) — mỗi điều kiện một dòng
+            bang_dg += [{"ket_cuc": f"Tác hại: {ten}", "thuoc_do": "Tỷ lệ người có biến cố (%), KTC 95% Wilson",
+                         "lay": f"ty_le:{ty['cot']}", "gate": f"G6_{pid}",
+                         "y_nghia": "Mô tả theo điều kiện, không kiểm định — cân nhắc cùng lợi ích"}
+                        for pid, ten, ty in self._ton_hai_ty_le_g6()]
         for r in bang_dg:
             u = self._uoc_luong(r["lay"], r["gate"])
             if not u:
@@ -2390,16 +2440,46 @@ class TronVong:
                 ra.append((pid, mo_ta.split(": ", 1)[-1].replace(", theo nhóm", ""), pc["group_0"], pc["group_1"]))
         return ra
 
+    def _ton_hai_ty_le_g6(self) -> List[Tuple[str, str, Dict[str, Any]]]:
+        """[(id phân tích, tên biến cố, mục tỷ lệ G6)] cho phân tích tổn hại dạng TỶ LỆ từng cột của đặc tả G6 (SAP §15,
+        tham số `ty_le`) — vd RCT bắt chéo: biến cố trong TỪNG điều kiện, mỗi người nhận cả hai (04/12/2026; CONSORT bắt
+        chéo 2019). Tên biến cố = khái niệm ở ma trận mục tiêu–biến (bỏ đuôi «(tổn hại)»), không khai ⇒ tên cột. Đọc lại
+        tệp, không giữ số trong bộ nhớ; chưa chạy/lỗi ⇒ bỏ mục đó."""
+        import chay_sap_g6 as CS6  # noqa: PLC0415
+
+        khai = {d[3]: re.sub(r"\s*\(tổn hại\)\s*$", "", str(d[1]))
+                for d in (self.kb.get("bien_so") or {}).get("ma_tran") or ()}
+        ra = []
+        for pt in _doc_json(self.out / CS6.TEP_DAC_TA).get("phan_tich") or []:
+            ts = pt.get("tham_so") if isinstance(pt, dict) else None
+            if not isinstance(ts, dict) or str(pt.get("sap_muc") or "").strip() != "§15" or not ts.get("ty_le"):
+                continue
+            for ty in _doc_json(self.out / f"G6_{pt.get('id')}_analysis_summary.json").get("ty_le") or []:
+                if isinstance(ty, dict) and not ty.get("error") and ty.get("ty_le") is not None:
+                    ra.append((str(pt.get("id")), khai.get(ty.get("cot"), str(ty.get("cot"))), ty))
+        return ra
+
     def _cau_ton_hai(self) -> str:
         """Câu cân đối lợi ích–tác hại cho phần bàn luận (CONSORT 2025 mục 29) — số chép từ tóm tắt G6 tổn hại; không có
-        phân tích tổn hại ⇒ chuỗi rỗng (lời văn không nói tác hại khi không có số)."""
+        phân tích tổn hại ⇒ chuỗi rỗng (lời văn không nói tác hại khi không có số). RCT song song: theo nhóm; tác hại
+        dạng tỷ lệ theo TỪNG điều kiện (bắt chéo, 04/12/2026): mỗi điều kiện một tỷ lệ kèm KTC 95% Wilson."""
         th = self._ton_hai_g6()
-        if not th:
+        if th:
+            ve = "; ".join(f"tỷ lệ {mo} là {self._so_vn(g1.get('pct', 0), 1)}% ở nhóm can thiệp và "
+                           f"{self._so_vn(g0.get('pct', 0), 1)}% ở nhóm chứng" for _id, mo, g0, g1 in th)
+        else:
+            ve = "; ".join(self._tom_ty_le_ton_hai(ten, ty) for _id, ten, ty in self._ton_hai_ty_le_g6())
+        if not ve:
             return ""
-        ve = "; ".join(f"tỷ lệ {mo} là {self._so_vn(g1.get('pct', 0), 1)}% ở nhóm can thiệp và "
-                       f"{self._so_vn(g0.get('pct', 0), 1)}% ở nhóm chứng" for _id, mo, g0, g1 in th)
         return (f"Về tác hại, {ve}; lợi ích về hiệu quả cần được cân nhắc cùng các tác hại này khi áp dụng cho người "
                 "bệnh.")
+
+    def _tom_ty_le_ton_hai(self, ten: str, ty: Mapping[str, Any]) -> str:
+        """«tỷ lệ người có <biến cố> là x% (KTC 95% a–b%)» — cùng số và cách làm tròn với bảng 1b của G6."""
+        ci = ty.get("CI_95") if ty.get("CI_95") is not None else ty.get("CI_95_wilson_doc_lap")
+        ktc = (f" (KTC 95% {self._so_vn(100 * ci[0], 1)}–{self._so_vn(100 * ci[1], 1)}%)"
+               if isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci else "")
+        return f"tỷ lệ người có {ten} là {self._so_vn(100 * float(ty['ty_le']), 1)}%{ktc}"
 
     def _env_mang(self) -> Dict[str, str]:
         """Môi trường cho bước TRA CỨU mạng (kiểm trích dẫn): như phần A — bỏ biến pytest và khoá giả (bước này không

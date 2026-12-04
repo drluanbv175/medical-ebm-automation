@@ -1,0 +1,7 @@
+{
+  "luc": "2026-12-04T19:21:51+07:00",
+  "study": "ZZCANARY-RCT-BAT-CHEO",
+  "topic": "Uống thuốc hạ áp buổi tối so với buổi sáng và huyết áp tâm trương phòng khám ở người tăng huyết áp ổn định điều trị ngoại trú: thử nghiệm ngẫu nhiên bắt chéo",
+  "query_en": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])",
+  "base_query": "(\"evening dosing\"[tiab] OR \"bedtime dosing\"[tiab] OR chronotherapy[tiab] OR \"dosing time\"[tiab] OR \"administration time\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (antihypertensive[tiab] OR \"Antihypertensive Agents\"[MeSH])"
+}

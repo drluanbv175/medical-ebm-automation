@@ -312,8 +312,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 04/12/2026: gộp nhánh chính (tới a82cdb17 feat(gói ký·governor): xac_nhan_lai_cong.py — xác nhận lại…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 04/12/2026: gộp nhánh chính (tới 3e297a31 G1-AUTO-08) vào #508 — sinh lại manifest sau gộp.
+# 04/12/2026: co-mau-nghien-cuu.md — bộ tính bắt chéo 2×2 (Julious 2004) và CONSORT bắt chéo 2019; gộp nhánh chính
+# vào nhánh bắt chéo — sinh lại manifest sau gộp.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "fb9b655003707255681b48b654232cd7606eddc0e51485ef0452f05e65a472ad"
+    "790be1bab43eb4da705765c7b5cf6b9c880ed0e88907a9a534a30365f1fd9690"
 )
 
 MINIMUM_AGENT_COUNT = 64

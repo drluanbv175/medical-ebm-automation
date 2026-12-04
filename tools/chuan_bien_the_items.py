@@ -6,9 +6,9 @@ chuẩn KHÔNG chép và lý do: docstring của bộ sinh.
 """
 
 #: giấy phép theo chuẩn (chuỗi từ get_copyright_status)
-GIAY_PHEP = {'CONSORT_SW': 'CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · Published by the BMJ Publishing Group Limited. For permission to use (where not already granted under a licence) please go to · nguồn pmc', 'PRIOR': 'Creative Commons · © Author(s) (or their employer(s)) 2019. Re-use permitted under CC BY-NC. No commercial re-use. See rights and permissions. Published by BMJ. · nguồn pubmed'}
+GIAY_PHEP = {'CONSORT_SW': 'CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · Published by the BMJ Publishing Group Limited. For permission to use (where not already granted under a licence) please go to · nguồn pmc', 'PRIOR': 'Creative Commons · © Author(s) (or their employer(s)) 2019. Re-use permitted under CC BY-NC. No commercial re-use. See rights and permissions. Published by BMJ. · nguồn pubmed', 'CONSORT_CROSSOVER': 'CC BY-NC 4.0 · https://creativecommons.org/licenses/by-nc/4.0/ · Published by the BMJ Publishing Group Limited. For permission to use (where not already granted under a licence) please go to · nguồn pmc'}
 #: chuẩn → (PMCID, PMID, DOI, sha256 tệp JSON nguồn)
-NGUON = {'CONSORT_SW': ('PMC6225589', '30413417', '10.1136/bmj.k1614', '67f51bce1fd15e7ff11913774dd42263d81e52e9dd91a5f8359dcfbc7c2970c3'), 'PRIOR': ('PMC9361065', '35944924', '10.1136/bmj-2022-070849', 'b6df781fc9ee0d574b4919d1c5293dd998adee946ca0295c7b5ea1341e1ec7e4')}
+NGUON = {'CONSORT_SW': ('PMC6225589', '30413417', '10.1136/bmj.k1614', '67f51bce1fd15e7ff11913774dd42263d81e52e9dd91a5f8359dcfbc7c2970c3'), 'PRIOR': ('PMC9361065', '35944924', '10.1136/bmj-2022-070849', 'b6df781fc9ee0d574b4919d1c5293dd998adee946ca0295c7b5ea1341e1ec7e4'), 'CONSORT_CROSSOVER': ('PMC6667942', '31366597', '10.1136/bmj.l4378', '2afe225ff6a91fbf8a01788d3b9d01b6f85b79229ea436984cb2b8db0b561d77')}
 
 # CONSORT-SW 2018 Table 3: (mã, phần, chủ đề, nguyên văn)
 CONSORT_SW_2018_ITEMS = (
@@ -104,5 +104,47 @@ PRIOR_2022_ITEMS = (
     ('27', 'Other information', 'Availability of data and other materials', 'Report which of the following are available, where they can be found, and under which conditions they may be accessed: template data collection forms; data collected from included systematic reviews and supplemental primary studies; analytic code; any other materials used in the overview of reviews.'),
 )
 
+# CONSORT crossover 2019 Table 1: (mã, phần, chủ đề, nguyên văn)
+CONSORT_CROSSOVER_2019_ITEMS = (
+    ('1a', 'Title', 'Title', 'Identification as a randomised crossover trial in the title'),
+    ('1b', 'Abstract', 'Abstract', 'Specify a crossover design and report all information outlined in table 2'),
+    ('2a', 'Introduction', 'Background', 'Scientific background and explanation of rationale'),
+    ('2b', 'Introduction', 'Objectives', 'Specific objectives or hypotheses'),
+    ('3a', 'Methods', 'Trial design', 'Rationale for a crossover design. Description of the design features including allocation ratio, especially the number and duration of periods, duration of washout period, and consideration of carry over effect'),
+    ('3b', 'Methods', 'Change from protocol', 'Important changes to methods after trial commencement (such as eligibility criteria), with reasons'),
+    ('4a', 'Methods', 'Participants', 'Eligibility criteria for participants'),
+    ('4b', 'Methods', 'Settings and location', 'Settings and locations where the data were collected'),
+    ('5', 'Methods', 'Interventions', 'The interventions with sufficient details to allow replication, including how and when they were actually administered'),
+    ('6a', 'Methods', 'Outcomes', 'Completely defined prespecified primary and secondary outcome measures, including how and when they were assessed'),
+    ('6b', 'Methods', 'Changes to outcomes', 'Any changes to trial outcomes after the trial commenced, with reasons'),
+    ('7a', 'Methods', 'Sample size', 'How sample size was determined, accounting for within participant variability'),
+    ('7b', 'Methods', 'Interim analyses and stopping guidelines', 'When applicable, explanation of any interim analyses and stopping guidelines'),
+    ('8a', 'Methods', 'Sequence generation', 'Method used to generate the random allocation sequence'),
+    ('8b', 'Methods', 'Sequence generation', 'Type of randomisation; details of any restriction (such as blocking and block size)'),
+    ('9', 'Methods', 'Allocation concealment mechanism', 'Mechanism used to implement the random allocation sequence§ (such as sequentially numbered containers), describing any steps taken to conceal the sequence until interventions were assigned'),
+    ('10', 'Methods', 'Implementation', 'Who generated the random allocation sequence,§ who enrolled participants, and who assigned participants to the sequence of interventions'),
+    ('11a', 'Methods', 'Blinding', 'If done, who was blinded after assignment to interventions (for example, participants, care providers, those assessing outcomes) and how'),
+    ('11b', 'Methods', 'Similarity of interventions', 'If relevant, description of the similarity of interventions'),
+    ('12a', 'Methods', 'Statistical methods', 'Statistical methods used to compare groups for primary and secondary outcomes which are appropriate for crossover design (that is, based on within participant comparison)'),
+    ('12b', 'Methods', 'Additional analyses', 'Methods for additional analyses, such as subgroup analyses and adjusted analyses'),
+    ('13a', 'Results', 'Participant flow (a diagram is strongly recommended)', 'The numbers of participants who were randomly assigned, received intended treatment, and were analysed for the primary outcome, separately for each sequence and period'),
+    ('13b', 'Results', 'Losses and exclusions', 'No of participants excluded at each stage, with reasons, separately for each sequence and period'),
+    ('14a', 'Results', 'Recruitment', 'Dates defining the periods of recruitment and follow-up'),
+    ('14b', 'Results', 'Trial end', 'Why the trial ended or was stopped'),
+    ('15', 'Results', 'Baseline data', 'A table showing baseline demographic and clinical characteristics by sequence and period'),
+    ('16', 'Results', 'Numbers analysed', 'Number of participants (denominator) included in each analysis and whether the analysis was by original assigned groups'),
+    ('17a', 'Results', 'Outcomes and estimation', 'For each primary and secondary outcome, results including estimated effect size and its precision (such as 95% confidence interval) should be based on within participant comparisons.¶ In addition, results for each intervention in each period are recommended'),
+    ('17b', 'Results', 'Binary outcomes', 'For binary outcomes, presentation of both absolute and relative effect sizes is recommended'),
+    ('18', 'Results', 'Ancillary analyses', 'Results of any other analyses performed, including subgroup analyses and adjusted analyses, distinguishing prespecified from exploratory'),
+    ('19', 'Results', 'Harms', 'Describe all important harms or untended effects in a way that accounts for the design (for specific guidance, see CONSORT for harms[32])'),
+    ('20', 'Discussion', 'Limitations', 'Trial limitations, addressing sources of potential bias, imprecision, and if relevant, multiplicity of analyses. Consider potential carry over effects'),
+    ('21', 'Discussion', 'Generalisability', 'Generalisability (external validity, applicability) of the trial findings'),
+    ('22', 'Discussion', 'Interpretation', 'Interpretation consistent with results, balancing benefits and harms, and considering other relevant evidence'),
+    ('23', 'Other information', 'Registration', 'Registration number and name of trial registry'),
+    ('24', 'Other information', 'Protocol', 'Where the full trial protocol can be accessed, if available'),
+    ('25', 'Other information', 'Funding', 'Sources of funding and other support (such as supply of drugs), role of funders'),
+)
+
 assert (len(CONSORT_SW_2018_ITEMS) == 40
-        and len(PRIOR_2022_ITEMS) == 46)
+        and len(PRIOR_2022_ITEMS) == 46
+        and len(CONSORT_CROSSOVER_2019_ITEMS) == 37)
