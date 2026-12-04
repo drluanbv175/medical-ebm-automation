@@ -2,7 +2,7 @@
 
 ⑧b: gói ký chỉ trình khi chuẩn khoá DAT (NTD-00 — hệ hoàn thiện trước khi trình). Chữ ký trên một khâu còn 🔴/⚪ sẽ bị
 `so_khoa.py chup` từ chối khoá ⇒ trình nó là bắt người ký vô ích.
-⑬: kiểm toán chuẩn khoá mọi khoá hiện có mỗi lượt — khoá không đạt ⇒ vỡ khoá; còn ⚪ / chưa vào sổ ⇒ việc hệ.
+⑭: kiểm toán chuẩn khoá mọi khoá hiện có mỗi lượt — khoá không đạt ⇒ vỡ khoá; còn ⚪ / chưa vào sổ ⇒ việc hệ.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def test_ma_thoat_lech_ket_la_khong_do():
     assert kq["goi_ky"][0]["chuan_khoa"]["ket"] == "KHONG_DO" and _mo_ta(kq, "khong_do", "chuan_khoa")
 
 
-# ───────────────────────────────────────────────────────────────────────────── ⑬ kiểm toán
+# ───────────────────────────────────────────────────────────────────────────── ⑭ kiểm toán
 def test_kiem_toan_phan_nhom_theo_nhan():
     kt = _kt(("G0", "KHOA_KHONG_DAT", "CHUA_DAT", ["[trich_dan] nguồn đã LOẠI"], []),
              ("G1", "KHOA_CON_CHUA_DO", "CHUA_DO", [], ["[ma_tran] ô ⚪"]),

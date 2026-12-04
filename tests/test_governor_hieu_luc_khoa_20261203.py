@@ -1,4 +1,4 @@
-"""Bước 4 bác sĩ duyệt 03/12/2026 — ⑭ hiệu lực biện pháp khoá trong Research Governor.
+"""Bước 4 bác sĩ duyệt 03/12/2026 — ⑮ hiệu lực biện pháp khoá trong Research Governor.
 
 Nguyên văn: «Nếu một lỗi hệ thống cùng loại tái diễn thì Research Governor báo đỏ. Chỉ tiêu: không còn lần mở khoá nào
 do lỗi hệ thống.» Governor CHỈ ĐỌC `so_khoa.py hieu-luc`: mục đỏ ⇒ vo_khoa (nguồn so_khoa_hieu_luc) · lần mở trước mốc

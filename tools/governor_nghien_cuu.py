@@ -35,6 +35,14 @@ hoàn thiện còn chờ cổng tiền đề chưa khoá (vd. G5 chờ G2 IRB + 
 «cần xem» mà mọi cổng chịu trách nhiệm đều sau khâu đang mở và chưa khoá ⇒ ⏳. Lệch kết cục chính (khai
 `vai_giai_quyet`) KHÔNG bao giờ hoãn — liêm chính luôn trình ngay.
 
+BA LỚP HỆ THỐNG (03/12/2026 — bác sĩ: «Validation Framework (kiểm chứng hệ thống), Meta-Governance (giám sát Agent),
+và Regulatory Layer (gắn chặt với các chuẩn quốc tế)»): mỗi lượt gọi thêm ba phép đo CẢ HỆ (không theo đề tài) —
+`kiem_chung_he_thong.py kiem` (mỗi yêu cầu R có test + đột biến bị bắt, kết quả còn hiện hành), `giam_sat_agent.py
+kiem` (bản kê băm agent, bản sao agent, rào ký, độc lập đánh giá, lệnh đã chạy trong rào, chuỗi sổ cái),
+`lop_quy_chuan.py kiem` (cơ sở chuẩn từng cổng, sổ chuẩn, điều khoản ↔ mã, phiên bản, rà nguồn chính thức). Mục cần
+sửa ⇒ MỘT dòng `viec_he_chung` mỗi lớp; mục chưa đo được ⇒ MỘT dòng `khong_do_chung` mỗi lớp (⚪ không bao giờ xanh);
+mã thoát con lệch `ma_thoat` trong JSON hay kết quả tự mâu thuẫn ⇒ ⚪. Tóm tắt theo lớp ở khoá `lop_he`.
+
 Ranh giới: công cụ CHỈ gọi các lệnh trong `LENH_DUOC_GOI` (đo, chỉ đọc) — không ký, không ghi sổ cái, không cho qua
 cổng, không mở khoá, không chụp sổ khoá. Cần bác sĩ kiểm chứng.
 """
@@ -88,12 +96,16 @@ LENH_DUOC_GOI: frozenset = frozenset({
     ("phan_tich_tac_dong.py", None),
     ("tam_nguyen_tac_de_cuong.py", None),
     # 03/12/2026 — bước 2 bác sĩ duyệt (chỉ khoá khi mọi chuẩn của khâu đã đo và đều đạt): ⑧ chuẩn khoá của gói ký
-    # trước khi trình (NTD-00) · ⑬ kiểm toán chuẩn khoá mọi khoá hiện có. Cả hai CHỈ ĐỌC (kiem-toan không --ghi).
+    # trước khi trình (NTD-00) · ⑭ kiểm toán chuẩn khoá mọi khoá hiện có. Cả hai CHỈ ĐỌC (kiem-toan không --ghi).
     ("chuan_khoa.py", "kiem"),
     ("chuan_khoa.py", "kiem-toan"),
-    # 03/12/2026 — bước 4 bác sĩ duyệt (đo biện pháp có tác dụng không): ⑭ hiệu lực biện pháp khoá. CHỈ ĐỌC vết kiểm
+    # 03/12/2026 — bước 4 bác sĩ duyệt (đo biện pháp có tác dụng không): ⑮ hiệu lực biện pháp khoá. CHỈ ĐỌC vết kiểm
     # toán (phân loại hồi cứu `phan-loai-mo --ghi` KHÔNG thuộc lượt giám sát).
     ("so_khoa.py", "hieu-luc"),
+    # Ba lớp hệ thống (03/12/2026) — đều CHỈ ĐỌC; `kiem_chung_he_thong.py chay --ghi` (chạy đột biến) KHÔNG nằm ở đây.
+    ("kiem_chung_he_thong.py", "kiem"),
+    ("giam_sat_agent.py", "kiem"),
+    ("lop_quy_chuan.py", "kiem"),
 })
 # Miền quản trị dữ liệu (quan_tri_du_lieu.py) và nhóm khi CHƯA ĐẠT: D4 toàn vẹn sau khoá / D5 phả hệ G5→G6 hỏng là dữ
 # liệu ĐÃ KHOÁ bị lệch ⇒ vỡ khoá; D1 khai báo / D2 quy trình / D6 sàng PII ⇒ hệ sửa tại nguồn. D3 (chất lượng cổng G5)
@@ -124,6 +136,16 @@ _MT_KHAU = {
     "TN-QC-05": "G5",  # luật kiểm dữ liệu chạy ở G5; tham số T0 = ngày Hội đồng Y đức duyệt (có sau G2)
 }
 _MT_CONG = re.compile(r"^(G\d{1,2})-")
+
+# ⑬ BA LỚP HỆ THỐNG (03/12/2026): (tệp, tên lớp, khoá danh sách mục trong JSON, lệnh mặc định khi mục không khai lệnh).
+_LOP_HE = (
+    ("kiem_chung_he_thong.py", "Kiểm chứng hệ thống", "yeu_cau", "python3 tools/kiem_chung_he_thong.py chay --ghi"),
+    ("giam_sat_agent.py", "Giám sát agent", "phep_giam_sat", "python3 tools/giam_sat_agent.py kiem"),
+    ("lop_quy_chuan.py", "Lớp quy chuẩn", "phep_do", "python3 tools/lop_quy_chuan.py kiem"),
+)
+# Trạng thái mục của ba lớp: cần sửa (việc hệ) · chưa đo được (⚪). Trạng thái lạ ⇒ ⚪ (không bao giờ tính là đạt).
+_LOP_HE_VIEC = frozenset({"HONG", "THIEU_PHEP_KIEM", "LOI", "CAN_RA_SOAT"})
+_LOP_HE_KHONG_DO = frozenset({"CHUA_KIEM", "CAN_KIEM_LAI", "KHONG_DO_DUOC"})
 
 ChayLenh = Callable[[List[str], int], Tuple[int, str, str]]
 
@@ -753,7 +775,7 @@ def _do_chuan_goi_ky(kq: Dict[str, Any], st: str, g: Dict[str, Any], chay: ChayL
                                    "khi trình: " + "; ".join(ly)[:300], lenh))
 
 
-# ⑬ KIỂM TOÁN CHUẨN KHOÁ mọi khoá hiện có (03/12/2026 — bước 1+2 bác sĩ duyệt): nhãn của `chuan_khoa.py kiem-toan` →
+# ⑭ KIỂM TOÁN CHUẨN KHOÁ mọi khoá hiện có (03/12/2026 — bước 1+2 bác sĩ duyệt): nhãn của `chuan_khoa.py kiem-toan` →
 # nhóm governor. Khoá hiện có KHÔNG đạt ⇒ vỡ khoá (mở lại là quyền bác sĩ — P-13: chỉ thay bằng phiên bản mới qua CAPA);
 # còn ⚪ / chưa vào sổ ⇒ việc hệ; đang mở có kiểm soát / bị từ chối khoá đã có dòng ở ③ (sổ khoá) và ④ (CAPA).
 _KIEM_TOAN_NHOM = {"KHOA_KHONG_DAT": "vo_khoa", "KHOA_CON_CHUA_DO": "viec_he", "KHOA_SONG_CHUA_VAO_SO": "viec_he"}
@@ -783,7 +805,7 @@ def _do_kiem_toan_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) ->
                               lenh))
 
 
-# ⑭ HIỆU LỰC BIỆN PHÁP KHOÁ (03/12/2026 — bước 4 bác sĩ duyệt). Nguyên văn: «mỗi lần mở khoá phải ghi rõ nguyên nhân là
+# ⑮ HIỆU LỰC BIỆN PHÁP KHOÁ (03/12/2026 — bước 4 bác sĩ duyệt). Nguyên văn: «mỗi lần mở khoá phải ghi rõ nguyên nhân là
 # quyết định mới của bác sĩ hay lỗi hệ thống. Nếu một lỗi hệ thống cùng loại tái diễn thì Research Governor báo đỏ. Chỉ
 # tiêu: không còn lần mở khoá nào do lỗi hệ thống.» `so_khoa.py hieu-luc` đọc vết kiểm toán của MỌI đề tài thật (tái
 # diễn có thể ở đề tài khác), kết luận cho đề tài đang đo:
@@ -1106,6 +1128,9 @@ def luot(studies: Optional[List[str]] = None, chay: ChayLenh = _chay_that, *, re
     cong_chan = _json_cuoi(out) if rc in (0, 3) else None
     if not isinstance(cong_chan, list) or (rc == 3) != bool(cong_chan):
         cong_chan = None
+    lop_he = do_lop_he(chay, vet)
+    chung += lop_he["khong_do"]
+    viec_he_chung += lop_he["viec_he"]
     de_tai = [do_mot_de_tai(st, chay, cong_chan) for st in studies]
     tong = {k: sum(len(d[k]) for d in de_tai) for k in ("vo_khoa", "viec_he", "cho_toi_luot", "cho_nguoi", "goi_ky",
                                                           "cong_chan_bao", "khong_do")}
@@ -1118,7 +1143,63 @@ def luot(studies: Optional[List[str]] = None, chay: ChayLenh = _chay_that, *, re
     else:
         ma = 0
     return {"schema": SCHEMA_LUOT, "luc": luc.isoformat(timespec="seconds"), "de_tai": de_tai,
-            "khong_do_chung": chung, "viec_he_chung": viec_he_chung, "vet_chung": vet, "tong": tong, "ma_thoat": ma}
+            "khong_do_chung": chung, "viec_he_chung": viec_he_chung, "vet_chung": vet, "lop_he": lop_he["tom_tat"],
+            "tong": tong, "ma_thoat": ma}
+
+
+def _gop_muc(ten: str, ds: List[Dict[str, Any]], loai: str) -> str:
+    """Một dòng gộp cho cả lớp: số mục · mã · chi tiết của mục đầu (hòm việc giữ ≤ 12 dòng)."""
+    ma = [str(x.get("ma")) for x in ds]
+    ct = ds[0].get("chi_tiet") or ds[0].get("ly_do") or []
+    dau = "; ".join(str(c) for c in (ct if isinstance(ct, list) else [ct])[:2])
+    return (f"{ten}: {len(ds)} mục {loai} ({', '.join(ma[:8])}{' …' if len(ma) > 8 else ''})"
+            + (f" — {ma[0]}: {_gon(dau)[:160]}" if dau else ""))
+
+
+def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """⑬ Đo ba lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn) — chỉ đọc. Trả {khong_do, viec_he, tom_tat}."""
+    khong_do: List[Dict[str, Any]] = []
+    viec_he: List[Dict[str, Any]] = []
+    tom_tat: Dict[str, Any] = {}
+    for tep, ten, khoa, lenh_md in _LOP_HE:
+        nguon = tep[:-3]
+        rc, out, err = _goi(chay, [tep, "kiem", "--json"], 600, vet)
+        kq = _json_cuoi(out) if rc in (0, 1, 2) else None
+        muc = kq.get(khoa) if isinstance(kq, dict) else None
+        if not isinstance(muc, list) or kq.get("ma_thoat") != rc:
+            ly = (f"không đọc được kết quả (mã {rc})" if not isinstance(kq, dict)
+                  else f"JSON thiếu danh sách «{khoa}»" if not isinstance(muc, list)
+                  else f"mã {rc} lệch ma_thoat {kq.get('ma_thoat')!r} trong JSON")
+            khong_do.append(_viec(nguon, f"{ten}: {ly}" + (f" — {_gon(err)[:120]}" if err and not kq else ""),
+                                  f"python3 tools/{tep} kiem"))
+            tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": False}
+            continue
+        hong = [x for x in muc if isinstance(x, dict) and x.get("trang_thai") in _LOP_HE_VIEC]
+        chua = [x for x in muc if isinstance(x, dict) and x.get("trang_thai") in _LOP_HE_KHONG_DO]
+        chua += [{"ma": str(x.get("ma") if isinstance(x, dict) else "?"),
+                  "chi_tiet": [f"trạng thái lạ {x.get('trang_thai') if isinstance(x, dict) else x!r}"]}
+                 for x in muc if not (isinstance(x, dict)
+                                      and x.get("trang_thai") in _LOP_HE_VIEC | _LOP_HE_KHONG_DO | {"DAT"})]
+        loi_chung = [str(x) for x in kq.get("loi_chung") or []]
+        dat = len(muc) - len(hong) - len(chua)
+        ky_vong = 1 if (hong or loi_chung) else (2 if (chua or not muc) else 0)
+        if ky_vong != rc:
+            # Mã thoát nói một đằng, danh sách mục nói một nẻo ⇒ không tin cả hai (fail-closed, không đoán chiều).
+            khong_do.append(_viec(nguon, f"{ten}: kết quả tự mâu thuẫn (mã {rc}, mục suy ra {ky_vong})",
+                                  f"python3 tools/{tep} kiem"))
+            tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": False}
+            continue
+        for x in loi_chung:
+            viec_he.append(_viec(nguon, f"{ten}: {_gon(x)[:200]}", f"python3 tools/{tep} kiem"))
+        if hong:
+            viec_he.append(_viec(nguon, _gop_muc(ten, hong, "cần sửa"), str(hong[0].get("lenh") or lenh_md)))
+        if chua:
+            khong_do.append(_viec(nguon, _gop_muc(ten, chua, "chưa đo được"), str(chua[0].get("lenh") or lenh_md)))
+        if not muc:
+            khong_do.append(_viec(nguon, f"{ten}: không có mục nào để đo", f"python3 tools/{tep} kiem"))
+        tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": True, "dat": dat, "can_sua": len(hong),
+                          "chua_do": len(chua), "loi_chung": len(loi_chung)}
+    return {"khong_do": khong_do, "viec_he": viec_he, "tom_tat": tom_tat}
 
 
 def la_gia_lap(st: str, repo: Path = REPO) -> bool:
@@ -1162,6 +1243,16 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
         d.append(f"⚪ {x['mo_ta']}")
     for x in kq.get("viec_he_chung") or []:
         d.append(f"🤖 {x['mo_ta']} — `{x['lenh']}`")
+    lh = kq.get("lop_he")
+    if isinstance(lh, dict) and lh:
+        d += ["", "## Ba lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn)"]
+        for x in lh.values():
+            if not x.get("doc_duoc"):
+                d.append(f"- {x.get('ten')}: ⚪ chưa đọc được kết quả (mã {x.get('ma_thoat')})")
+            else:
+                d.append(f"- {x.get('ten')}: 🟢 {x.get('dat', 0)} đạt · 🤖 {x.get('can_sua', 0)} cần sửa · "
+                         f"⚪ {x.get('chua_do', 0)} chưa đo được")
+        d.append("")
     for st in kq.get("de_tai") or []:
         d += [f"## {st['study']} — {_NHAN.get(st.get('ket_luan'), st.get('ket_luan'))}",
               f"- Đã khoá: {', '.join(st['da_khoa']) or '—'} · khâu đang mở: {st['khau_dang_mo'] or '—'} · "

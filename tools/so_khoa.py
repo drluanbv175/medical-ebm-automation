@@ -51,7 +51,7 @@ THIẾT KẾ.
     quyet_dinh_bac_si (kèm NGUYÊN VĂN lời bác sĩ) | loi_he_thong (kèm cơ chế hỏng LH-xx + hệ hỏng ở đâu); ghi vào
     bản nháp và sự kiện MO_KHOA. `hieu-luc` (chỉ đọc) đếm mọi lần mở khoá theo nguyên nhân trên MỌI đề tài thật, trước/
     sau mốc biện pháp: sau mốc mà mở do lỗi hệ thống (TÁI DIỄN nếu cùng cơ chế đã gặp ở CAPA khác) hoặc không ghi
-    nguyên nhân ⇒ 🔴 (Research Governor ⑭). Lần mở trước luật: `phan-loai-mo` phân loại hồi cứu MỘT lần.
+    nguyên nhân ⇒ 🔴 (Research Governor ⑮). Lần mở trước luật: `phan-loai-mo` phân loại hồi cứu MỘT lần.
 Sổ: `exports/<mã>/qms/SO_KHOA.json`. Không ký, không đổi cờ cổng, không sửa tài liệu cổng.
 
 Lệnh:

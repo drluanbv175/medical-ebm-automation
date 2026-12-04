@@ -365,6 +365,47 @@
   },
   {
    "ma": "R-22",
+   "noi_dung": "Kiểm chứng hệ thống (Validation Framework): mỗi yêu cầu R của hiến chương có test chạy được VÀ ít nhất một đột biến làm yếu đúng chốt mà test bắt được (config/kiem_chung_he_thong.json ↔ sổ đột biến config/dot_bien_dinh_ky.json; đoạn mã bị đột biến phải còn đúng một lần trong mã). Kết quả lượt chạy (trên worktree tạm của HEAD) gắn dấu vân tay blob HEAD của test, tệp bị đột biến và công cụ đo của yêu cầu — đổi tệp, có thay đổi chưa commit hay quá hạn ⇒ cần kiểm lại. Chỉ «đạt» là xanh; chưa kiểm, cần kiểm lại, không đo được là ⚪.",
+   "tu_nguyen_tac": [
+    "P-01",
+    "P-02",
+    "P-12"
+   ],
+   "do_bang": [
+    "tools/kiem_chung_he_thong.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "R-23",
+   "noi_dung": "Giám sát agent (Meta-Governance): định kỳ rà lại DẤU VẾT THẬT của đội agent nghiên cứu, không hỏi agent — bản kê băm định nghĩa agent, bản sao agent khớp nguồn repo gốc, rào cấm ký trong định nghĩa agent, độc lập đánh giá trong biên bản hội đồng (tác giả không tự chấm, có giám khảo độc lập), lệnh governor đã thực thi nằm trong rào thẩm quyền và không mang cờ ghi, chuỗi băm + con dấu niêm phong của sổ cái phê duyệt đề tài thật. Chỉ đọc: không sửa agent, không ghi sổ cái, không đọc khoá ký.",
+   "tu_nguyen_tac": [
+    "P-05",
+    "P-08",
+    "P-09",
+    "P-12"
+   ],
+   "do_bang": [
+    "tools/giam_sat_agent.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "R-24",
+   "noi_dung": "Lớp quy chuẩn (Regulatory Layer): sổ config/lop_quy_chuan.json liệt kê chuẩn quốc tế và văn bản pháp quy hệ cam kết (mã, tên, phiên bản, nguồn chính thức, cổng áp dụng, điều khoản). Mỗi cổng G0–G10 khai cơ sở chuẩn truy được nguồn (url https/PMID/DOI); sổ ↔ cơ sở chuẩn của cổng khớp HAI CHIỀU; điều khoản trích trong mã công cụ phải có trong sổ và điều khoản trong sổ phải còn chốt trong mã; phiên bản khai khớp chuỗi thi hành (chú thích không tính); nguồn chính thức được rà trong hạn — chưa đọc được nguồn thì không ghi ngày rà soát.",
+   "tu_nguyen_tac": [
+    "P-01",
+    "P-02",
+    "P-06",
+    "P-11"
+   ],
+   "do_bang": [
+    "tools/lop_quy_chuan.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "R-25",
    "noi_dung": "Mỗi lần khoá một cổng ghi một PHIÊN BẢN vN bất biến: nội dung khoá (tệp GN_* + gate_params.GN) chép vào bản lưu qms/luu_tru/GN/vN/ kèm MANIFEST SHA-256, không bao giờ ghi lại; thay đổi chỉ bằng phiên bản v(N+1) mở theo CAPA (so_khoa.py mo), khoá xong thì vN «đã bị thay thế». Đo: dựng lại dấu vân tay TỪ bản lưu của mọi phiên bản — lệch/mất ⇒ 🔴; nội dung khoá đổi không qua phiên bản mới ⇒ 🔴 KHOÁ BỊ PHÁ; không mở phiên bản mới khi chưa giữ được phiên bản cũ; sổ cũ chưa có bản lưu ⇒ 🟡 (luu-tru).",
    "tu_nguyen_tac": [
     "P-13",
@@ -377,7 +418,7 @@
    ]
   },
   {
-   "ma": "R-25",
+   "ma": "R-26",
    "noi_dung": "Chỉ khoá một khâu khi MỌI chuẩn của khâu đã đo và đều đạt (bước 1+2 bác sĩ duyệt 03/12/2026): chuẩn khoá `chuan_khoa.py` đo bốn trục — ba trục khoa học · đạo đức & nguyên tắc · chất lượng, ma trận 8 nguyên tắc, nhất quán xuyên cổng, trích dẫn (toàn văn + rút bài, kể cả định danh trong văn bản luận cứ) — cộng chốt thứ tự khâu; còn 🔴 hoặc ô ⚪ chưa đo ⇒ `so_khoa.py chup` TỪ CHỐI khoá (TU_CHOI_KHOA), không chụp lại trạng thái; gói ký chỉ trình khi chuẩn khoá DAT (`kiem --truoc-ky`); mỗi lượt kiểm toán MỌI khoá hiện có (`kiem-toan`) — khoá không đạt ⇒ 🔴, còn ⚪ ⇒ việc hệ.",
    "tu_nguyen_tac": [
     "P-12",
@@ -394,7 +435,7 @@
    ]
   },
   {
-   "ma": "R-26",
+   "ma": "R-27",
    "noi_dung": "Quyết định mới chạm khâu đã khoá phải kèm ĐỦ danh sách khâu bị ảnh hưởng do máy tính (bước 3 bác sĩ duyệt 03/12/2026): `capa.py tac-dong` ghi `anh_huong.tac_dong` từ `phan_tich_tac_dong.py` (khâu đã khoá lấy từ SỔ KHOÁ); danh sách thiếu, cũ hay không phủ mọi khâu khoá bị kéo theo (bớt khâu phải có lý do) ⇒ CHẶN `capa chuyen` từ DA_PHAN_TICH, `capa cap-nhat` và `so_khoa mo` (kể cả CAPA còn ở MO); gói trình chạm khâu đề tài (TQ-01/04/12) thiếu danh sách ⇒ chưa sẵn sàng.",
    "tu_nguyen_tac": [
     "P-13",
@@ -409,8 +450,8 @@
    ]
   },
   {
-   "ma": "R-27",
-   "noi_dung": "Đo hiệu lực biện pháp khoá (bước 4 bác sĩ duyệt 03/12/2026 — «mỗi lần mở khoá phải ghi rõ nguyên nhân là quyết định mới của bác sĩ hay lỗi hệ thống. Nếu một lỗi hệ thống cùng loại tái diễn thì Research Governor báo đỏ. Chỉ tiêu: không còn lần mở khoá nào do lỗi hệ thống.»): `so_khoa.py mo` bắt buộc nguyên nhân (quyết định bác sĩ kèm NGUYÊN VĂN; lỗi hệ thống kèm cơ chế hỏng LH-xx + nơi hỏng); «cùng loại» = cùng cơ chế hỏng, đếm theo CAPA trên mọi đề tài thật; `so_khoa.py hieu-luc`: sau mốc biện pháp, mở khoá do lỗi hệ thống hoặc không ghi nguyên nhân ⇒ 🔴 (governor ⑭; tái diễn ghi rõ biện pháp chưa hiệu lực); lần mở trước mốc phân loại hồi cứu một lần (`phan-loai-mo`); vết hỏng ⇒ ⚪.",
+   "ma": "R-28",
+   "noi_dung": "Đo hiệu lực biện pháp khoá (bước 4 bác sĩ duyệt 03/12/2026 — «mỗi lần mở khoá phải ghi rõ nguyên nhân là quyết định mới của bác sĩ hay lỗi hệ thống. Nếu một lỗi hệ thống cùng loại tái diễn thì Research Governor báo đỏ. Chỉ tiêu: không còn lần mở khoá nào do lỗi hệ thống.»): `so_khoa.py mo` bắt buộc nguyên nhân (quyết định bác sĩ kèm NGUYÊN VĂN; lỗi hệ thống kèm cơ chế hỏng LH-xx + nơi hỏng); «cùng loại» = cùng cơ chế hỏng, đếm theo CAPA trên mọi đề tài thật; `so_khoa.py hieu-luc`: sau mốc biện pháp, mở khoá do lỗi hệ thống hoặc không ghi nguyên nhân ⇒ 🔴 (governor ⑮; tái diễn ghi rõ biện pháp chưa hiệu lực); lần mở trước mốc phân loại hồi cứu một lần (`phan-loai-mo`); vết hỏng ⇒ ⚪.",
    "tu_nguyen_tac": [
     "P-13",
     "P-02",
@@ -457,7 +498,7 @@
    "ten": "Thay khâu đã khoá bằng phiên bản mới có kiểm soát (không sửa trực tiếp), sửa tại nguồn",
    "dap_ung": [
     "R-04",
-    "R-22"
+    "R-25"
    ],
    "cong_cu": [
     "tools/so_khoa.py",
@@ -622,12 +663,46 @@
    ]
   },
   {
+   "ma": "F-18",
+   "ten": "Kiểm chứng hệ thống (Validation Framework)",
+   "dap_ung": [
+    "R-22"
+   ],
+   "cong_cu": [
+    "tools/kiem_chung_he_thong.py",
+    "tools/kiem_dot_bien_dinh_ky.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "F-19",
+   "ten": "Giám sát agent (Meta-Governance)",
+   "dap_ung": [
+    "R-23"
+   ],
+   "cong_cu": [
+    "tools/giam_sat_agent.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "F-20",
+   "ten": "Lớp quy chuẩn (Regulatory Layer)",
+   "dap_ung": [
+    "R-24"
+   ],
+   "cong_cu": [
+    "tools/lop_quy_chuan.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
    "ma": "F-21",
    "ten": "Chuẩn khoá có đo — chỉ khoá khi đạt, thay đổi kèm tác động, đo hiệu lực biện pháp khoá",
    "dap_ung": [
-    "R-25",
     "R-26",
-    "R-27"
+    "R-27",
+    "R-28"
    ],
    "cong_cu": [
     "tools/chuan_khoa.py",

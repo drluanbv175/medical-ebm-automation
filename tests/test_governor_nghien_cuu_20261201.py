@@ -93,6 +93,12 @@ def _mt(o=None, ma=None):
     return (rc if ma is None else ma, _j({"tong": tong, "o": oo}), "")
 
 
+def _lop(khoa, n=2, ma_thoat=0, trang_thai="DAT"):
+    """Kết quả «sạch» (hoặc theo tham số) của một lớp hệ thống — đúng khuôn JSON của công cụ thật."""
+    return (ma_thoat, _j({khoa: [{"ma": f"X-{i}", "trang_thai": trang_thai, "chi_tiet": []} for i in range(n)],
+                          "ma_thoat": ma_thoat}), "")
+
+
 def _mac_dinh():
     return {
         ("list_studies.py", None): (0, _j([{"study": ST, "recognized": True, "system": False}]), ""),
@@ -111,12 +117,15 @@ def _mac_dinh():
         ("quan_tri_du_lieu.py", None): _qtdl(),
         ("phan_tich_tac_dong.py", None): _tacdong(),
         ("tam_nguyen_tac_de_cuong.py", None): _mt(),
-        # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑬ kiểm toán chuẩn khoá (mặc định «sạch»)
+        # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑭ kiểm toán chuẩn khoá (mặc định «sạch»)
         ("chuan_khoa.py", "kiem"): (0, _j({"ket": "DAT", "do": [], "chua_do": [], "bam": "c" * 64}), ""),
         ("chuan_khoa.py", "kiem-toan"): (0, _j({"khau": [], "dem": {}, "loi": [], "ket_luan": "DAT"}), ""),
-        # 03/12/2026 — bước 4: ⑭ hiệu lực biện pháp khoá (mặc định «sạch»)
+        # 03/12/2026 — bước 4: ⑮ hiệu lực biện pháp khoá (mặc định «sạch»)
         ("so_khoa.py", "hieu-luc"): (0, _j({"ket": "DAT", "moc": "2026-12-03T13:00:00Z", "do": [], "viec_he": [],
                                             "loi": [], "truoc_moc": {}, "sau_moc": {}, "lap_lai_cung_loai": {}}), ""),
+        ("kiem_chung_he_thong.py", "kiem"): _lop("yeu_cau"),
+        ("giam_sat_agent.py", "kiem"): _lop("phep_giam_sat"),
+        ("lop_quy_chuan.py", "kiem"): _lop("phep_do"),
     }
 
 
@@ -387,7 +396,8 @@ def test_danh_sach_lenh_duoc_goi_dung_tap_da_duyet():
         ("hop_dong_sap.py", "kiem"), ("so_khoa.py", "kiem"), ("capa.py", "ds"), ("nguyen_tac_cong.py", "thong-bao"),
         ("hoi_dong_cong.py", "trach-nhiem"), ("nguyen_tac_cong.py", "ba-truc"), ("cham_diem_nghien_cuu.py", None),
         ("quan_tri_du_lieu.py", None), ("phan_tich_tac_dong.py", None), ("tam_nguyen_tac_de_cuong.py", None),
-        ("chuan_khoa.py", "kiem"), ("chuan_khoa.py", "kiem-toan"), ("so_khoa.py", "hieu-luc")})
+        ("chuan_khoa.py", "kiem"), ("chuan_khoa.py", "kiem-toan"), ("so_khoa.py", "hieu-luc"),
+        ("kiem_chung_he_thong.py", "kiem"), ("giam_sat_agent.py", "kiem"), ("lop_quy_chuan.py", "kiem")})
 
 
 @pytest.mark.parametrize("lenh", [
@@ -747,3 +757,11 @@ def test_cli_tham_so_sai_ma_3():
 
 def test_hang_cong_dung_thu_tu():
     assert list(G.CONG) == CONG and copy.copy(G.CONG) == tuple(CONG)
+
+
+def test_bao_cao_mot_trang_in_dong_vo_khoa():
+    """03/12/2026 — KIỂM CHỨNG HỆ THỐNG (R-09): đột biến bỏ nhóm «vỡ khoá» khỏi báo cáo một trang từng SỐNG SÓT."""
+    kq = G.luot([ST], Chay(), bay_gio=dt.datetime(2026, 12, 7, tzinfo=dt.timezone.utc))
+    kq["de_tai"][0]["vo_khoa"] = [{"nguon": "so_khoa", "mo_ta": "G1 khoá bị phá ngoài CAPA", "lenh": ""}]
+    md = G.bao_cao_md(kq)
+    assert "- 🔴 Vỡ khoá: G1 khoá bị phá ngoài CAPA" in md

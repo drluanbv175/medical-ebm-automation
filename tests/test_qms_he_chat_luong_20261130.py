@@ -479,3 +479,20 @@ def test_tong_quan_bao_do_khi_vet_hong(repo):
     sua = V.tep_so(q).read_text(encoding="utf-8").replace("một", "hai")
     V.tep_so(q).write_text(sua, encoding="utf-8", newline="\n")
     assert HCL.tong_hop(ST, repo, "2026-12-01")[0][0] == "🔴"
+
+
+def test_capa_phong_ngua_chua_xong_khong_duoc_cho_danh_gia_hieu_luc(repo):
+    """03/12/2026 — KIỂM CHỨNG HỆ THỐNG (R-04): đột biến bỏ điều kiện «phòng ngừa phải xong» trước khi chuyển sang đánh
+    giá hiệu lực từng SỐNG SÓT — chưa test nào giữ luật đó."""
+    q = qd(repo)
+    ma = C.mo(q, _nhap_capa(), TN, study=ST)["ma"]
+    C.cap_nhat(q, ma, PHAN_TICH, TN)
+    C.chuyen(q, ma, "DA_PHAN_TICH", TN)
+    C.cap_nhat(q, ma, KHAC_PHUC, TN)
+    C.chuyen(q, ma, "DANG_KHAC_PHUC", TN)
+    c = C.doc_capa(q, ma)
+    dang_do = dict(c, khac_phuc=XONG["khac_phuc"],
+                   phong_ngua=[{"mo_ta": "chốt máy", "loai": "chot_may", "chot": "tests/x.py", "xong": False}])
+    assert "phong_ngua #1: chưa xong" in C.thieu_de_dat(dang_do, "CHO_DANH_GIA_HIEU_LUC")
+    xong = dict(dang_do, phong_ngua=[dict(dang_do["phong_ngua"][0], xong=True)])
+    assert "phong_ngua #1: chưa xong" not in C.thieu_de_dat(xong, "CHO_DANH_GIA_HIEU_LUC")

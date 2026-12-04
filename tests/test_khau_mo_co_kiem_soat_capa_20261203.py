@@ -205,10 +205,10 @@ def test_governor_dong_tong_so_khoa_khong_phai_viec_he():
         ("phan_tich_tac_dong.py", None): (0, json.dumps({"muc_do": "THAP", "anh_huong": [], "trinh_tu": []}), ""),
         ("tam_nguyen_tac_de_cuong.py", None): (0, json.dumps({"tong": {"xanh": 1, "do": 0, "chua_do": 0},
                                                               "o": {}}), ""),
-        # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑬ kiểm toán chuẩn khoá (mặc định «sạch»)
+        # 03/12/2026 — bước 2: ⑧ chuẩn khoá gói ký · ⑭ kiểm toán chuẩn khoá (mặc định «sạch»)
         ("chuan_khoa.py", "kiem"): (0, json.dumps({"ket": "DAT", "do": [], "chua_do": [], "bam": "c" * 64}), ""),
         ("chuan_khoa.py", "kiem-toan"): (0, json.dumps({"khau": [], "dem": {}, "loi": [], "ket_luan": "DAT"}), ""),
-        # 03/12/2026 — bước 4: ⑭ hiệu lực biện pháp khoá (mặc định «sạch»)
+        # 03/12/2026 — bước 4: ⑮ hiệu lực biện pháp khoá (mặc định «sạch»)
         ("so_khoa.py", "hieu-luc"): (0, json.dumps({"ket": "DAT", "moc": "2026-12-03T13:00:00Z", "do": [],
                                                     "viec_he": [], "loi": [], "truoc_moc": {}, "sau_moc": {},
                                                     "lap_lai_cung_loai": {}}), ""),
