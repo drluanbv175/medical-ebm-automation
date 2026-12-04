@@ -21,8 +21,34 @@ import so_khoa as K  # noqa: E402
 import so_rui_ro as R  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _nguyen_nhan_mo(monkeypatch):
+    """Bước 4 (03/12/2026): `so_khoa.mo` bắt buộc nguyên nhân — test cũ (không đo nguyên nhân) được tiêm mặc định
+    «quyết định mới của bác sĩ»; test nào truyền `nguyen_nhan` thì giữ nguyên của nó."""
+    goc = K.mo
+    monkeypatch.setattr(K, "mo", lambda *a, **k: goc(*a, **{
+        "nguyen_nhan": {"loai": "quyet_dinh_bac_si", "loi_bac_si": "duyệt sửa"}, **k}))
+
+
+@pytest.fixture(autouse=True)
+def _tac_dong_dat(monkeypatch):
+    """03/12/2026 (bước 3): CAPA đề tài phải kèm danh sách khâu bị ảnh hưởng do máy tính (`capa.py tac-dong`). Tệp này
+    không kiểm luật đó (có tệp riêng `test_capa_tac_dong_khau_20261203.py`) ⇒ coi danh sách là đạt."""
+    monkeypatch.setattr(C, "loi_tac_dong", lambda capa: [])
+    monkeypatch.setattr(C, "kiem_tac_dong_moi", lambda *a, **k: [])
+
+
 ST = "de-tai-thu"
 TN = {"vai": "agent", "ma": "dieu-phoi-g4"}
+
+
+
+@pytest.fixture(autouse=True)
+def _chuan_khoa_dat(monkeypatch):
+    """03/12/2026 (bước 2): `chup` chỉ khoá khi chuẩn khoá DAT. Tệp này kiểm sổ khoá/phiên bản, không kiểm chuẩn khoá
+    (có tệp riêng `test_so_khoa_chuan_khoa_20261203.py`) ⇒ tiêm chuẩn DAT thay bộ chấm thật."""
+    monkeypatch.setattr(K, "chuan_khoa_that", lambda *a, **k: {"ket": "DAT", "do": [], "chua_do": [], "bam": "dat"})
 
 
 @pytest.fixture()

@@ -289,9 +289,11 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # (tools/dong_bo_agent_y_khoa.py).
 # 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 # 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 04/12/2026: gộp nhánh nền vào #496 — sinh lại manifest cho agent đã gộp hai nhánh (cùng quy trình
+# 03/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 04/12/2026: chép 1 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 04/12/2026: gộp #496 (đã gộp nền) vào #499 — sinh lại manifest cho agent đã gộp (cùng quy trình
 # tools/dong_bo_agent_y_khoa.py --vao).
-# 04/12/2026: gộp nhánh nền (#498 ba lớp hệ thống, #501 TT43) vào #496 — quy tắc P-13 đổi số R-22 → R-25; sinh lại
+# 04/12/2026: gộp #496 (đã gộp #498 ba lớp, P-13 = R-25) vào #499 — chuẩn khoá đổi số R-26…R-28, governor ⑭/⑮; sinh lại
 # manifest
 # 03/12/2026: dieu-phoi-nghien-cuu.md thêm ba lớp hệ thống (R-22…R-24, F-18…F-20) — chép byte từ nguồn gốc.
 # 04/12/2026: gộp nhánh chính (#497 — lệnh lượt governor dùng venv) vào bản ba lớp hệ thống; bản sao khớp byte.
@@ -300,10 +302,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 04/12/2026: dieu-phoi-nghien-cuu.md dạy Q3 bắt cả chuỗi điều khoản văn bản pháp quy — chép byte từ nguồn gốc.
 # 04/12/2026: gộp nhánh nền (#496 P-13) vào nhánh Q3 chuỗi điều khoản — agent tự gộp, khớp byte nguồn gốc;
 # sinh lại manifest.
-# 04/12/2026: merge nhánh gốc (#502 Q3 chuỗi điều khoản) vào #500 — sinh lại manifest agent
+# 04/12/2026: gộp nhánh nền (#502 Q3 chuỗi điều khoản) vào #499 — agent tự gộp, khớp byte nguồn gốc (gốc #602 đã gộp
+# master #605); sinh lại manifest.
+# 04/12/2026: merge nhánh gốc (#499 chuẩn khoá có đo) vào #500 — sinh lại manifest agent
 # (tools/dong_bo_agent_y_khoa.py).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "c36915f9c545ae14876b87210b55ad384b958fb1faf177ed12a3bb137bcf982e"
+    "7781c3216257ba801c087fe2e30335ca531d35d40f28459dd4c83242c99f2cb4"
 )
 
 MINIMUM_AGENT_COUNT = 64

@@ -155,8 +155,25 @@ def _mo_khoa_that(study: str, out_dir: Path) -> Dict[str, str]:
     return {str(g): str(e["mo_boi_capa"]) for g, e in cong.items() if isinstance(e, dict) and e.get("mo_boi_capa")}
 
 
+def _tu_choi_that(study: str, out_dir: Path) -> Dict[str, str]:
+    """{cổng: tóm tắt} các cổng `so_khoa.py chup` đã TỪ CHỐI khoá vì chuẩn khoá chưa DAT (`so["tu_choi"]`, 03/12/2026
+    — bước 2 bác sĩ duyệt). Chưa có sổ ⇒ {}. Sổ sai dạng ⇒ ném lỗi (người gọi coi là không đo được)."""
+    tep = Path(out_dir) / "qms" / "SO_KHOA.json"
+    if not tep.is_file():
+        return {}
+    so = json.loads(tep.read_text(encoding="utf-8"))
+    tc = so.get("tu_choi") if isinstance(so, dict) else None
+    if tc is None:
+        return {}
+    if not isinstance(tc, dict):
+        raise ValueError("sổ khoá sai dạng («tu_choi» không phải bảng)")
+    return {str(g): (f"{e.get('ket')} lúc {e.get('luc')}: "
+                     + "; ".join(str(x)[:120] for x in (e.get("ly_do") or [])[:3]))
+            for g, e in tc.items() if isinstance(e, dict)}
+
+
 def _doc_mo_khoa(mo_khoa: MoKhoa, study: str, out_dir: Path) -> Tuple[Dict[str, str], Optional[str]]:
-    """(bản đồ cổng→CAPA, lỗi đọc hoặc None)."""
+    """(bản đồ cổng→CAPA — hoặc cổng→tóm tắt từ chối khi gọi với `_tu_choi_that`, lỗi đọc hoặc None)."""
     try:
         kq = mo_khoa(study, out_dir) or {}
     except Exception as exc:  # noqa: BLE001 — không đọc được sổ ≠ không có khâu nào đang mở
@@ -165,8 +182,9 @@ def _doc_mo_khoa(mo_khoa: MoKhoa, study: str, out_dir: Path) -> Tuple[Dict[str, 
 
 
 def _ap_so_khoa(gate: str, khoa: Optional[bool], ly: str, mo: Dict[str, str],
-                loi_so: Optional[str]) -> Tuple[Optional[bool], str]:
-    """Chấm sống đã khoá nhưng sổ khoá ghi cổng đang MỞ bởi CAPA ⇒ chưa khoá; sổ không đọc được ⇒ không đo được."""
+                loi_so: Optional[str], tu_choi: Optional[Dict[str, str]] = None) -> Tuple[Optional[bool], str]:
+    """Chấm sống đã khoá nhưng sổ khoá ghi cổng đang MỞ bởi CAPA ⇒ chưa khoá; sổ khoá TỪ CHỐI khoá vì chuẩn khoá chưa
+    DAT ⇒ chưa khoá; sổ không đọc được ⇒ không đo được."""
     if khoa is not True:
         return khoa, ly
     if loi_so:
@@ -174,7 +192,17 @@ def _ap_so_khoa(gate: str, khoa: Optional[bool], ly: str, mo: Dict[str, str],
     if gate in mo:
         return False, (f"đang MỞ CÓ KIỂM SOÁT bởi {mo[gate]} (sổ khoá) — chấm sống: {ly}; chưa khoá lại thì không "
                        "phải khoá")
+    if tu_choi and gate in tu_choi:
+        return False, (f"chuẩn khoá TỪ CHỐI khoá ({tu_choi[gate]}) — chấm sống: {ly}; chỉ khoá khi mọi chuẩn của khâu "
+                       "đã đo và đều đạt")
     return khoa, ly
+
+
+def ghi_chu_tu_choi_khoa(study: str, gate: str, ly: str) -> str:
+    """Việc tại khâu bị chuẩn khoá từ chối: hệ làm cho đạt mọi chuẩn (ô 🔴 sửa tại nguồn, ô ⚪ đo cho được) → chup."""
+    return (f"chuẩn khoá TỪ CHỐI khoá ({ly}) — việc HỆ: sửa ô 🔴 tại nguồn, đo cho được ô ⚪ "
+            f"(`python3 tools/chuan_khoa.py kiem --study {study} --gate {gate}`), rồi khoá: `python3 tools/so_khoa.py "
+            f"chup --study {study} --ghi --vai he_thong --ma so_khoa`; cổng sau chỉ trình ký khi khâu này đã khoá")
 
 
 def ghi_chu_mo_khoa(study: str, gate: str, ma_capa: str, muc: str) -> str:
@@ -236,7 +264,8 @@ def _do_cong(gate: str, study: str, out_dir: Path, cham: Cham) -> Tuple[bool, Di
 
 
 def khau_truoc_chua_khoa(study: str, gate: str, out_dir: Path, *, cham: Optional[Cham] = None,
-                         khoa_g2: Optional[KhoaG2] = None, mo_khoa: Optional[MoKhoa] = None) -> List[Dict[str, Any]]:
+                         khoa_g2: Optional[KhoaG2] = None, mo_khoa: Optional[MoKhoa] = None,
+                         tu_choi_khoa: Optional[MoKhoa] = None) -> List[Dict[str, Any]]:
     """CHỐT THỨ TỰ KHÂU (bác sĩ 22/11 và 29/11/2026): các cổng ĐỨNG TRƯỚC `gate` (thứ tự số G0→G10) CHƯA khoá.
 
     Danh sách rỗng ⇒ mọi khâu trước đã khoá, được phép khoá `gate`. «Không đo được» tính là CHƯA khoá (fail-closed);
@@ -248,10 +277,12 @@ def khau_truoc_chua_khoa(study: str, gate: str, out_dir: Path, *, cham: Optional
     khoa_g2 = khoa_g2 or _khoa_g2_that
     out_dir = Path(out_dir)
     mo, loi_so = _doc_mo_khoa(mo_khoa or _mo_khoa_that, study, out_dir)
+    tc, loi_tc = _doc_mo_khoa(tu_choi_khoa or _tu_choi_that, study, out_dir)
+    loi_so = loi_so or loi_tc
     chua: List[Dict[str, Any]] = []
     for g in CONG[: CONG.index(gate)]:
         _co, song, muc = _do_cong(g, study, out_dir, cham)
-        khoa, ly = _ap_so_khoa(g, *_da_khoa(g, muc, study, out_dir, khoa_g2), mo, loi_so)
+        khoa, ly = _ap_so_khoa(g, *_da_khoa(g, muc, study, out_dir, khoa_g2), mo, loi_so, tc)
         if khoa is not True:
             chua.append({"gate": g, "muc": muc, "status": str(song.get("status") or muc), "da_khoa": khoa,
                          "ly_do": ly})
@@ -344,22 +375,26 @@ def _muc_khoa(gate: str, r: Dict[str, Any], tom: Optional[Dict[str, Any]]) -> Di
 
 
 def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2: Optional[KhoaG2] = None,
-              trach_nhiem: Optional[TrachNhiem] = None, mo_khoa: Optional[MoKhoa] = None) -> Dict[str, Any]:
+              trach_nhiem: Optional[TrachNhiem] = None, mo_khoa: Optional[MoKhoa] = None,
+              tu_choi_khoa: Optional[MoKhoa] = None) -> Dict[str, Any]:
     """Phân tích chuỗi khoá G0→G10 của một đề tài (chỉ đọc). Bốn bộ đo tiêm được để kiểm thử; mặc định là bộ đo thật."""
     cham = cham or _cham_that
     khoa_g2 = khoa_g2 or _khoa_g2_that
     trach_nhiem = trach_nhiem or _trach_nhiem_that
     out_dir = Path(out_dir)
     mo, loi_so = _doc_mo_khoa(mo_khoa or _mo_khoa_that, study, out_dir)
+    tc, loi_tc = _doc_mo_khoa(tu_choi_khoa or _tu_choi_that, study, out_dir)
+    loi_so = loi_so or loi_tc
     hang: List[Dict[str, Any]] = []
     for gate in CONG:  # thứ tự SỐ — mọi kết luận phía dưới dựa vào thứ tự này
         co, song, muc = _do_cong(gate, study, out_dir, cham)
         khoa_song, ly_song = _da_khoa(gate, muc, study, out_dir, khoa_g2)
-        khoa, ly_khoa = _ap_so_khoa(gate, khoa_song, ly_song, mo, loi_so)
+        khoa, ly_khoa = _ap_so_khoa(gate, khoa_song, ly_song, mo, loi_so, tc)
         hang.append({"gate": gate, "cung": gate in cong_cung(), "muc": muc,
                      "status": str(song.get("status") or muc), "nguon": song.get("nguon"),
                      "ly_do_cham": song.get("ly_do"), "co_tai_lieu": co, "da_khoa": khoa, "ly_do_khoa": ly_khoa,
                      "da_khoa_song": khoa_song, "mo_boi_capa": mo.get(gate),
+                     "tu_choi_khoa": tc.get(gate) if khoa_song is True and gate not in mo else None,
                      "khong_do": muc == CS.KHONG_DO_DUOC or khoa is None, "vi_tri": None, "ghi_chu": None,
                      "hoan_thien": None})
 
@@ -388,6 +423,12 @@ def phan_tich(study: str, out_dir: Path, *, cham: Optional[Cham] = None, khoa_g2
                 i_chan = i
                 r["vi_tri"] = KHAU_CAN_HOAN_THIEN
                 r["ghi_chu"] = ghi_chu_mo_khoa(study, r["gate"], r["mo_boi_capa"], r["muc"])
+                break
+            if r["tu_choi_khoa"]:
+                # Khâu đã ký/chốt mà chuẩn khoá TỪ CHỐI khoá: việc của hệ (đạt chuẩn rồi chup), không phải chữ ký mới.
+                i_chan = i
+                r["vi_tri"] = KHAU_CAN_HOAN_THIEN
+                r["ghi_chu"] = ghi_chu_tu_choi_khoa(study, r["gate"], r["tu_choi_khoa"])
                 break
             if dat_muc and tom is not None and tom["ket_luan"] in _HOAN_THIEN_MA_0:
                 r["vi_tri"] = CHO_KY

@@ -230,3 +230,9 @@ def test_cong_cu_khong_co_lenh_ghi():
     van = "\n".join(dong_thi_hanh)
     for cam in ("write_text(", "write_bytes(", "open(", "subprocess", "os.replace(", "approve_gate"):
         assert cam not in van, cam
+
+
+def test_chu_ky_lap_lai_o_so_cai_chi_liet_ke_moi_vai_mot_lan():
+    """Đo C1a 03/12: sổ cái giữ mọi lần ký lại ⇒ «STATISTICIAN» ×4 trong danh sách trình bác sĩ."""
+    kq = _chay(cong="G3", trang_thai=_hang(G4=(True, True)), so_cai=_ky(G4=["STATISTICIAN", "PI", "STATISTICIAN"]))
+    assert next(a for a in kq["anh_huong"] if a["gate"] == "G4")["chu_ky"] == ["PI", "STATISTICIAN"]
