@@ -399,3 +399,29 @@ def test_dinh_nghia_thay_the_dac_thu_chi_thay_cung_kieu(ts, kieu, mong):
          "khai_niem": "k"}
     ra = DTT.phan_tich_g6([d], ts)
     assert [pt["tham_so"] for pt in ra] == ([mong] if mong else [])
+
+
+# ── G6-AUTO-07: ITS không có hiệp biến cấp cá nhân
+# Lượt trọn vòng 3 (chạy tiếp từ G6, 04/12/2026): bốn phân tích chạy và kiểm chéo R/SPSS khớp, nhưng A7 + 01/02 R vẫn in
+# ô «Covariates | [xem SAP §5]» ⇒ G6-AUTO-07 giữ G6 ở DRAFT_NEEDS_HUMAN_PARAMETERS ⇒ G7–G10 BLOCKED.
+def _v_its_day_du() -> dict:
+    return dict(_v_its(), covariates=[], detection_log=[], subgroups=[])
+
+
+def test_a7_va_script_its_khong_con_tham_so_cho_dien(tmp_path):
+    v = _v_its_day_du()
+    a7 = G6.generate_artifact("ZZ-ITS", "chuỗi thời gian", "cohort", "STROBE", N, 0.05, 0.8, 10, "MD", "PASS",
+                              "2026-12-04", tmp_path, v, tham_so_sap={"seed": 20261115})
+    for ten, van in (("A7", a7), ("01_cleaning.R", G6.make_r01_cleaning(v, "cohort")),
+                     ("02_tables.R", G6.make_r02_tables(v, "cohort"))):
+        assert not [m for m in G6Q._THAM_SO_KHUON_G6 if m.casefold() in van.casefold()], ten
+    dong_cov = next(d for d in a7.splitlines() if d.startswith("| Covariates |"))
+    assert "Không áp dụng" in dong_cov and "chuỗi tổng hợp" in dong_cov and "Nhân khẩu" not in dong_cov
+    dong_kc = next(d for d in a7.splitlines() if d.startswith("| Kết cục chính (outcome) |"))
+    assert "censored" not in dong_kc and "tổng hợp" in dong_kc
+
+
+def test_nhan_hiep_bien_its_chi_khi_khong_khai_hiep_bien():
+    assert G6._nhan_hiep_bien([], "cohort", its=True).startswith("Không áp dụng")
+    assert G6._nhan_hiep_bien([], "cohort") == "[xem SAP §5]"  # thuần tập thường vẫn đòi điền
+    assert G6._nhan_hiep_bien(["tuoi"], "cohort", its=True) == "tuoi"

@@ -2440,6 +2440,30 @@
    "cu": "            if lt != (dac_thu in DAC_THU_KET_CUC_LIEN_TUC):",
    "moi": "            if False:",
    "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-HIEP-BIEN",
+   "chot": "[ITS·G6-AUTO-07] chuỗi tổng hợp không có hiệp biến — không còn ô «[xem SAP §5]»",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if its:",
+   "moi": "    if False:",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-A7-HIEP-BIEN",
+   "chot": "[ITS·A7] dòng Covariates của A7 truyền cờ ITS",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}` | \"",
+   "moi": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code)}` | \"",
+   "test": "tests/test_its_gia_lap_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-A7-KET-CUC",
+   "chot": "[ITS·A7] kết cục là giá trị tổng hợp của chuỗi, không «1=biến cố, 0=censored»",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        f\"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |\",",
+   "moi": "        f\"{'1=biến cố, 0=censored'} |\",",
+   "test": "tests/test_its_gia_lap_20261204.py"
   }
  ]
 }

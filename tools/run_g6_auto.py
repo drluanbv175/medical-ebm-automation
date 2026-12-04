@@ -1070,11 +1070,17 @@ def _cohort_style_wrong_method_warning(design_code: str, script_name: str) -> st
     )
 
 
-def _nhan_hiep_bien(covars, design_code: str) -> str:
+def _nhan_hiep_bien(covars, design_code: str, its: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
-    nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền)."""
+    nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
+
+    04/12/2026 (kịch bản trọn vòng ITS): hồi quy phân đoạn chạy trên chuỗi TỔNG HỢP (một giá trị mỗi thời điểm) với ba
+    số hạng SAP §4 khoá — không có hiệp biến cấp cá nhân. Trước bản vá ô «[xem SAP §5]» giữ G6 ở
+    DRAFT_NEEDS_HUMAN_PARAMETERS (G6-AUTO-07) dù cả bốn phân tích đã chạy và kiểm chéo R/SPSS khớp."""
     if covars:
         return ", ".join(covars)
+    if its:
+        return "Không áp dụng — hồi quy phân đoạn trên chuỗi tổng hợp (mô hình SAP §4 không có hiệp biến)"
     if design_code == "sr_ma":
         return "Không áp dụng — tổng hợp cấp nghiên cứu (yếu tố điều chỉnh là moderator của meta-regression nếu SAP §7 "\
                "khai)"
@@ -1147,7 +1153,7 @@ def make_r01_cleaning(v: dict, design_code: str = "cohort", out: Optional[Path] 
 # Biến phơi nhiễm: {exposure}
 # Biến kết cục  : {outcome}
 # Thời gian TD  : {time_col if time_col in can else "— (thiết kế không có biến thời gian)"}
-# Covariates    : {_nhan_hiep_bien(covars, design_code)}
+# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}
 # KHÔNG đọc dữ liệu thô, KHÔNG làm sạch lại (làm sạch đã xong và khoá ở G5) —
 # chỉ tính biến phái sinh đã duyệt và chuyển kiểu XÁC ĐỊNH; mọi thay đổi giá trị phải quay lại G5 + khoá lại.
 # ============================================================
@@ -1258,7 +1264,7 @@ def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
 # ============================================================
 # 02_tables.R — Bảng đặc điểm nền (Table 1) và thống kê mô tả
 # Biến phân nhóm: {group_note}
-# Covariates    : {_nhan_hiep_bien(covars, design_code)}
+# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}
 # ============================================================
 
 source(here::here("scripts", "00_setup.R"))
@@ -3729,9 +3735,11 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "| Vai trò | Tên biến | Ghi chú |",
         "|---|---|---|",
         f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
-        f"| Kết cục chính (outcome) | `{outcome}` | 1=biến cố, 0=censored |",
-        f"| Thời gian theo dõi | `{time_col}` | Đơn vị: tháng |",
-        f"| Covariates | `{_nhan_hiep_bien(covars, design_code)}` | Nhân khẩu + lab + bệnh nền |",
+        f"| Kết cục chính (outcome) | `{outcome}` | "
+        f"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |",
+        f"| Thời gian theo dõi | `{time_col}` | {'Thời điểm của chuỗi' if v.get('its') else 'Đơn vị: tháng'} |",
+        f"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}` | "
+        f"{'Không có — đơn vị phân tích là điểm thời gian' if v.get('its') else 'Nhân khẩu + lab + bệnh nền'} |",
         "",
         "**Log phát hiện biến:**",
         det_log,
@@ -4111,7 +4119,7 @@ def main():
     print(f"  → Phơi nhiễm : {v['exposure']}")
     print(f"  → Kết cục    : {v['outcome']}")
     print(f"  → Thời gian  : {v['time_col']}")
-    print(f"  → Covariates : {', '.join(v['covariates']) if v['covariates'] else '(fallback: age,sex,dm,htn)'}")
+    print(f"  → Covariates : {_nhan_hiep_bien(v['covariates'], design_code, bool(v.get('its')))}")
     print("  → Detection log:")
     for log_line in v["detection_log"]:
         print(f"     {log_line}")
