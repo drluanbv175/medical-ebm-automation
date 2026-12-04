@@ -449,6 +449,20 @@
     "nt:trung_thuc": "chỉ chép nguyên văn khi giấy phép Creative Commons nhất quán; chuẩn bản quyền hoặc giấy phép mâu thuẫn (STROBE-MR E&E) chỉ lưu mã và chủ đề"
    }
   },
+  "chuan_khoa.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "chuẩn khoá của một khâu (ba trục · ma trận 8 nguyên tắc · nhất quán xuyên cổng · trích dẫn toàn văn + rút bài) — so_khoa chup chỉ khoá khi DAT; kiem --truoc-ky trước khi trình gói ký; kiem-toan mọi khoá hiện có — chỉ đọc (kiem-toan --ghi chỉ ghi vết)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_chuan_khoa_20261203.py", "tests/test_so_khoa_chuan_khoa_20261203.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "chỉ khoá khi MỌI chuẩn của khâu đã đo và đều đạt — ô ⚪ chưa đo không bao giờ khoá được (bước 2 bác sĩ duyệt 03/12/2026)",
+    "tong:kiem_chung": "chuẩn khoá đo lại từ công cụ chuẩn của từng trục, không chụp lại trạng thái đã có",
+    "nt:kiem_soat_cl": "kiểm toán mọi khoá hiện có mỗi lượt governor — khoá không đạt thành CAPA thay vì lộ ra dần"
+   }
+  },
   "chuan_trinh_bay.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
@@ -2712,7 +2726,7 @@
    "viec": "Research Governor: kiểm hiến chương P→R→F và lượt giám sát mọi đề tài thật (vỡ khoá · việc hệ · việc người · gói ký ba trục · bảng điểm · quản trị dữ liệu · tác động), mỗi phép đo có vết — chỉ đọc",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tests/test_governor_nghien_cuu_20261201.py"],
+   "chot_kiem": ["tests/test_governor_nghien_cuu_20261201.py", "tests/test_governor_hieu_luc_khoa_20261203.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "chỉ trình gói ký đủ ba trục; khâu chưa đạt thì hệ làm tiếp, không chuyển bước",
     "tong:dao_duc": "không ký, không cho qua cổng, không mở khoá — cho qua cổng là quyền bác sĩ",
@@ -2825,7 +2839,7 @@
    "viec": "sổ khoá khâu đã đạt theo băm nội dung + gate_params; khoá bị phá khi đổi không có CAPA",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py"],
+   "chot_kiem": ["tests/test_qms_he_chat_luong_20261130.py", "tests/test_so_khoa_nguyen_nhan_mo_20261203.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "khâu đã đạt chuẩn thì khoá; đổi khâu đã khoá phải qua CAPA và khâu sau chấm lại",
     "nt:tai_lap": "đầu ra đã khoá truy lại được bằng băm nội dung"

@@ -46,13 +46,20 @@ CAN_CU = "21 CFR Part 11 §11.10(e) · EU GMP Annex 11 §9"
 GENESIS = "GENESIS"
 LOAI = (
     "CAPA_MO", "CAPA_CAP_NHAT", "CAPA_CHUYEN_TRANG_THAI", "CAPA_DANH_GIA_HIEU_LUC", "CAPA_XAC_NHAN_PI", "CAPA_DONG",
-    "CAPA_HUY", "KHOA", "MO_KHOA", "KHOA_BI_PHA", "RUI_RO_DANH_GIA", "GHI_CHU",
+    "CAPA_HUY", "CAPA_TAC_DONG", "KHOA", "MO_KHOA", "KHOA_BI_PHA", "RUI_RO_DANH_GIA", "GHI_CHU",
     # 30/11/2026 — bác sĩ: «Khi cổng chặn hãy thông báo, việc mở cổng, cho qua cổng là quyền quyết định của tôi».
     # Chỉ ghi NGUYÊN VĂN lời bác sĩ nói trong chat (tools/nguyen_tac_cong.py cho-qua); agent không tự tạo sự kiện này.
     "QUYET_DINH_BAC_SI",
     # 03/12/2026 — P-13: «Một cổng đã khóa không bao giờ bị chỉnh sửa trực tiếp; nó chỉ được thay thế bằng một phiên bản
     # mới thông qua quy trình thay đổi có kiểm soát.» — so_khoa.py ghi khi lưu bản bất biến của một phiên bản đã khoá.
     "LUU_TRU_PHIEN_BAN",
+    # 03/12/2026 — bước 2 bác sĩ duyệt («làm theo thứ tự 1 → 2 → 3 → 4 các bước chưa»): so_khoa.py chup TỪ CHỐI
+    # ghi khoá khi chuẩn khoá của khâu (tools/chuan_khoa.py — ba trục cổng · ma trận 8 nguyên tắc · nhất quán ·
+    # trích dẫn) chưa DAT.
+    "TU_CHOI_KHOA",
+    # 03/12/2026 — bước 4 bác sĩ duyệt (đo hiệu lực biện pháp): so_khoa.py phan-loai-mo ghi nguyên nhân HỒI CỨU cho lần
+    # mở khoá TRƯỚC luật (lần mở sau luật ghi nguyên nhân ngay trong MO_KHOA).
+    "PHAN_LOAI_MO_KHOA",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000
