@@ -359,6 +359,43 @@ def ve_ce_plane(dc, de, dich: Path, lam: float, don_vi_c: str = "", don_vi_e: st
     return kq
 
 
+def ve_chuoi_thoi_gian(thoi_diem, y, n_truoc: int, he_so, dich: Path, ten_y: str = "", ten_t: str = "",
+                       ngon_ngu: str = "vi") -> Dict[str, Any]:
+    """Hình chuỗi thời gian ngắt quãng (04/12/2026; Bernal 2017, PMID 27283160, khuyến nghị LUÔN vẽ): điểm quan sát,
+    đường hồi quy phân đoạn khớp từ β̂ GLS của G6 (`hoi_quy_phan_doan` — chỉ số t = 1..n, β = [β0, β1, β2, β3]), đường
+    PHẢN THỰC (xu hướng trước kéo dài, nét đứt) và vạch can thiệp. Trục hoành là giá trị thật của cột thời điểm."""
+    BC.kiem_ngon_ngu(ngon_ngu)
+    thoi_diem, y = [float(v) for v in thoi_diem], [float(v) for v in y]
+    n = len(y)
+    if n != len(thoi_diem) or len(he_so) != 4 or not 0 < n_truoc < n:
+        raise LoiBieuDo("chuỗi thời gian: số điểm/hệ số không khớp")
+    b0, b1, b2, b3 = (float(v) for v in he_so)
+    t1 = n_truoc + 1
+    khop = [b0 + b1 * i + (b2 + b3 * (i - t1) if i >= t1 else 0.0) for i in range(1, n + 1)]
+    phan_thuc = [b0 + b1 * i for i in range(1, n + 1)]
+    plt = BC.plt_chuan()
+    vi = ngon_ngu == "vi"
+    fig, ax = plt.subplots(figsize=(6.4, 4.0))
+    ax.scatter(thoi_diem, y, s=16, color="#1f4e79", zorder=3, label="Quan sát" if vi else "Observed")
+    ax.plot(thoi_diem[:n_truoc], khop[:n_truoc], color="#1f4e79", lw=1.6,
+            label="Hồi quy phân đoạn" if vi else "Segmented regression")
+    ax.plot(thoi_diem[n_truoc:], khop[n_truoc:], color="#1f4e79", lw=1.6)
+    ax.plot(thoi_diem[n_truoc - 1:], phan_thuc[n_truoc - 1:], color="#a23b2a", lw=1.2, ls="--",
+            label="Phản thực (xu hướng trước kéo dài)" if vi else "Counterfactual (pre-trend extended)")
+    moc = (thoi_diem[n_truoc - 1] + thoi_diem[n_truoc]) / 2
+    ax.axvline(moc, color="#555555", lw=0.8, ls=":")
+    ax.set_xlabel(ten_t or ("Thời điểm" if vi else "Time"))
+    ax.set_ylabel(ten_y or ("Kết cục" if vi else "Outcome"))
+    BC.dinh_dang_truc(ax, ngon_ngu, "xy")
+    ax.legend(frameon=False, fontsize=7.8)
+    kq = {"loai": "chuoi_thoi_gian", "n": n, "n_truoc": n_truoc, "he_so": [b0, b1, b2, b3], "moc_can_thiep": moc,
+          "khop": khop, "phan_thuc": phan_thuc,
+          "ghi_chu": "Đường khớp và phản thực từ β̂ REML-AR(1) của G6 (cùng hàm hoi_quy_phan_doan). Cần bác sĩ kiểm "
+                     "chứng."}
+    BC.luu(fig, dich, so_lieu=kq)
+    return kq
+
+
 def ve_ceac(dc, de, dich: Path, lam_max: float, don_vi: str = "", ngon_ngu: str = "vi", diem: int = 101) -> Dict:
     BC.kiem_ngon_ngu(ngon_ngu)
     if lam_max <= 0:

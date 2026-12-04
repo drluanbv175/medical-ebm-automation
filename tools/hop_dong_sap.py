@@ -202,6 +202,9 @@ HO_SAP = (
     # PLS-SEM (23/11/2026) là họ RIÊNG và ĐỘC QUYỀN (ho_mo_hinh): khối PLS-SEM nhắc «CB-SEM», «mô hình tuyến tính
     # chuẩn» (PLSpredict)… không được kéo theo họ tuyến tính/logistic
     ("pls_sem", ("pls-sem", "pls path", "partial least squares", "binh phuong toi thieu tung phan")),
+    # chuỗi thời gian ngắt quãng (04/12/2026) — họ RIÊNG và ĐỘC QUYỀN: khối hồi quy phân đoạn nhắc «REML» (từ khoá của
+    # meta) và «tuyến tính»; để các họ đó lọt vào thì script G6 chạy OLS `lm()` bỏ qua tự tương quan vẫn qua G6-AUTO-09
+    ("its", ("hoi quy phan doan", "segmented regression", "interrupted time series", "chuoi thoi gian ngat quang")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -225,11 +228,13 @@ def ho_mo_hinh(sap4: str) -> set:
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if any(t in (bd_d if ten == "logistic_dk" else bd) for t in tu)}
+    ho = {ten for ten, tu in HO_SAP if any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
     if "pls_sem" in ho:
         return {"pls_sem"}
+    if "its" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng
+        return {"its"}
     # «logistic thứ tự»/«proportional odds» là họ THỨ BẬC — không để chữ «logistic» trong đó cho qua logistic nhị phân
     if "ordinal" in ho and not re.search(r"logistic\s+(?:nhi\s+phan|binary)|binomial", bd):
         ho.discard("logistic")

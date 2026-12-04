@@ -1922,6 +1922,19 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
             ra += ["", f"Tỷ số khả dĩ: LR+ = {_so_g6(kq.get('lr_duong'))}; LR− = {_so_g6(kq.get('lr_am'))} {N}  "]
     elif loai == "kinh_te":
         ra += _khoi_kinh_te_g6(kq, nguon)
+    elif loai == "chuoi_thoi_gian":  # 04/12/2026: hồi quy phân đoạn REML-AR(1)-Satterthwaite (Turner 2021)
+        ra += [f"Chuỗi thời gian ngắt quãng (G6, `{nguon}`): {_so_g6(kq.get('n_truoc'))} điểm trước + "
+               f"{_so_g6(kq.get('n_sau'))} điểm sau can thiệp; tự tương quan bậc 1 ρ = {_so_g6(kq.get('rho'))}; "
+               f"{_mot_dong(kq.get('phuong_phap'), 200)} {N}  ", "",
+               "| Hệ số | Ước lượng | Sai số chuẩn | Bậc tự do | 95% CI | p |", "|---|---|---|---|---|---|"]
+        for khoa, ten in (("doc_truoc", "Độ dốc trước can thiệp (mỗi khoảng đo)"),
+                          ("muc", "Thay đổi mức ngay sau can thiệp"),
+                          ("doc", "Thay đổi độ dốc sau can thiệp (mỗi khoảng đo)"),
+                          ("doc_sau", "Độ dốc sau can thiệp (mỗi khoảng đo)")):
+            v = kq.get(khoa) if isinstance(kq.get(khoa), dict) else {}
+            ra.append(f"| {ten} | {_so_g6(v.get('uoc'))} | {_so_g6(v.get('se'))} | {_so_g6(v.get('df'))} | "
+                      f"{_ci_g6(v.get('CI_95'))} | {_p_g6(v.get('p'))} |")
+        ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
     else:
         return []
     return ra + [""]

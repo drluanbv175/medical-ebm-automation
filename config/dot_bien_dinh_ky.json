@@ -2128,6 +2128,118 @@
    "cu": "    n_adj = n if diem else math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
    "moi": "    n_adj = math.ceil(n / (1 - (dropout or 0.0)))  # đúng biểu thức của run_g3_auto",
    "test": "tests/test_co_mau_its_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-SAP-XEP",
+   "chot": "[ITS·G6] chuỗi sắp theo thời điểm trước khi khớp",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    dong.sort()",
+   "moi": "    pass  # dong.sort()",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-CACH-DEU",
+   "chot": "[ITS·G6] thời điểm không cách đều ⇒ từ chối (AR(1))",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if kc and max(kc) - min(kc) > DUNG_SAI_KHOANG * max(1.0, abs(max(kc))):",
+   "moi": "    if False:",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-LIEN-MACH",
+   "chot": "[ITS·G6] giai đoạn 0…0 rồi 1…1 — không liền mạch ⇒ từ chối",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if xs != sorted(xs):",
+   "moi": "    if False:",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DF-THO",
+   "chot": "[ITS·G6] đối chiếu R/SPSS bằng bậc tự do CHƯA chặn sàn",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            ra |= {f\"{k}_uoc\": kq[k][\"uoc\"], f\"{k}_se\": kq[k][\"se\"], f\"df_{k}\": kq[k][\"df_tho\"]}",
+   "moi": "            ra |= {f\"{k}_uoc\": kq[k][\"uoc\"], f\"{k}_se\": kq[k][\"se\"], f\"df_{k}\": kq[k][\"df\"]}",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DUNG-SAI",
+   "chot": "[ITS·G6] dung sai riêng từng khoá đè sai số mặc định",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        tol = (dung_sai or {}).get(k, tol)",
+   "moi": "        tol = tol",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DUNG-SAI-R",
+   "chot": "[ITS·G6] kiem_cheo truyền dung sai riêng của R (bậc tự do emmeans)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "so_khop(py, _doc_kq_r(r_ra), dung_sai=DUNG_SAI_R.get(loai))",
+   "moi": "so_khop(py, _doc_kq_r(r_ra))",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-OXML",
+   "chot": "[ITS·G6] hàng OXML của SPSS MIXED ⇒ đúng hệ số",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "_HANG_SPSS_ITS = {\"its_x\": \"muc\", \"its_tx\": \"doc\", \"its_t\": \"doc_truoc\"}",
+   "moi": "_HANG_SPSS_ITS = {\"its_x\": \"doc\", \"its_tx\": \"muc\", \"its_t\": \"doc_truoc\"}",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G6-DOC-SAU",
+   "chot": "[ITS·G6] độ dốc sau can thiệp = β1 + β3",
+   "tep": "tools/hoi_quy_phan_doan.py",
+   "cu": "(\"doc_sau\", [0.0, 1, 0, 1])",
+   "moi": "(\"doc_sau\", [0.0, 0, 0, 1])",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HO-DOC-QUYEN",
+   "chot": "[ITS·SAP] họ «its» độc quyền — REML/tuyến tính không kéo theo meta/linear",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if \"its\" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng",
+   "moi": "    if False:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HO-DAC-THU",
+   "chot": "[ITS·G6 cổng] lượt chuoi_thoi_gian là họ «its»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "               \"chuoi_thoi_gian\": {\"its\"}}",
+   "moi": "               \"chuoi_thoi_gian\": set()}",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HO-SCRIPT",
+   "chot": "[ITS·G6 cổng] script gls(corAR1) nhận là họ «its»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    (\"its\", re.compile(r\"\\bcorAR1\\s*\\(|\\bhoi_quy_phan_doan\\s*\\(\", re.I)),",
+   "moi": "    (\"its\", re.compile(r\"\\bKHONG_CO_HAM_NAY\\s*\\(\", re.I)),",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-CS-CHI-MUC",
+   "chot": "[ITS·chay_sap_g6] chỉ mục đọc nhanh thay đổi mức/độ dốc",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        elif loai == \"chuoi_thoi_gian\":  # 04/12/2026: thay đổi mức + độ dốc (REML-AR(1), Satterthwaite sàn 2)",
+   "moi": "        elif loai == \"chuoi_thoi_gian_X\":  # 04/12/2026: thay đổi mức + độ dốc (REML-AR(1), Satterthwaite sàn 2)",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-G7-NGUYEN-VAN",
+   "chot": "[ITS·G7] khối kết quả chép NGUYÊN VĂN số G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            ra.append(f\"| {ten} | {_so_g6(v.get('uoc'))} | {_so_g6(v.get('se'))} | {_so_g6(v.get('df'))} | \"",
+   "moi": "            ra.append(f\"| {ten} | {round(v.get('uoc') or 0, 2)} | {_so_g6(v.get('se'))} | {_so_g6(v.get('df'))} | \"",
+   "test": "tests/test_its_g6_20261204.py"
+  },
+  {
+   "ma": "KC-ITS-HINH-PHAN-THUC",
+   "chot": "[ITS·hình G6] đường phản thực = xu hướng trước kéo dài",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "    phan_thuc = [b0 + b1 * i for i in range(1, n + 1)]",
+   "moi": "    phan_thuc = [b0 + b1 * i + b2 for i in range(1, n + 1)]",
+   "test": "tests/test_its_g6_20261204.py"
   }
  ]
 }

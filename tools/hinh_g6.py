@@ -229,6 +229,17 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             df = nap(study, [cot], loc)
             BB.ve_chu_de(_dong(df[[cot]]), cot, _them("chu-de", f"Tần suất chủ đề ({cot}) — mô tả, không thay phân "
                                                                 "tích chủ đề"), ngon_ngu)
+        elif dac_thu == "chuoi_thoi_gian":  # 04/12/2026: cùng quần thể + cùng β̂ của lượt G6
+            import bieu_do_bao_cao as BB  # noqa: PLC0415
+
+            tt, yt = ts["thoi_diem"], ts["outcome"]
+            cot = [tt, ts["sau_can_thiep"], yt]
+            df = nap(study, cot, loc)[cot].dropna()
+            kq = PT.chuoi_thoi_gian(df.to_dict("records"), yt, tt, ts["sau_can_thiep"])
+            df = df.astype(float).sort_values(tt)
+            BB.ve_chuoi_thoi_gian(df[tt].tolist(), df[yt].tolist(), kq["n_truoc"], kq["he_so"],
+                                  _them("chuoi-thoi-gian", "Chuỗi thời gian ngắt quãng: quan sát, hồi quy phân đoạn "
+                                                           "và đường phản thực (như G6)"), yt, tt, ngon_ngu)
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 

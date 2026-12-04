@@ -346,18 +346,22 @@ def so_diem_sau_toi_thieu(n_truoc: int, sd: float, rho: float, muc: float = 0.0,
 
 
 def hoi_quy_phan_doan(y, n_truoc: int) -> Dict[str, Any]:
-    """Phân tích G6: {muc: {...}, doc: {...}, rho, n_truoc, n_sau} — mỗi hệ số REML-AR(1) + Satterthwaite + KTC 95%."""
+    """Phân tích G6: {muc, doc, doc_truoc, doc_sau, rho, sigma2_doi_moi, he_so, n_truoc, n_sau} — mỗi tương phản
+    REML-AR(1) + Satterthwaite (sàn 2) + KTC 95%. «muc» = β2 (thay đổi mức ngay tại điểm sau can thiệp đầu tiên),
+    «doc» = β3 (thay đổi độ dốc), «doc_truoc» = β1 (độ dốc trước can thiệp), «doc_sau» = β1 + β3 (độ dốc sau can
+    thiệp); độ dốc tính trên MỘT khoảng đo. `he_so` = β̂ GLS đủ bốn hệ số (vẽ đường khớp và đường phản thực)."""
     np = _np()
     from scipy import stats  # noqa: PLC0415
 
     y = np.asarray(y, dtype=float)
     X = ma_tran_thiet_ke(n_truoc, len(y) - n_truoc)
     ra: Dict[str, Any] = {"n_truoc": n_truoc, "n_sau": len(y) - n_truoc}
-    for ten, c in (("muc", np.array([0.0, 0, 1, 0])), ("doc", np.array([0.0, 0, 0, 1]))):
-        r = uoc_luong_reml_ar1(X, y, c)
+    for ten, c in (("muc", [0.0, 0, 1, 0]), ("doc", [0.0, 0, 0, 1]), ("doc_truoc", [0.0, 1, 0, 0]),
+                   ("doc_sau", [0.0, 1, 0, 1])):
+        r = uoc_luong_reml_ar1(X, y, np.array(c))
         tc = float(stats.t.ppf(0.975, r["df"]))
         p = float(2 * stats.t.sf(abs(r["uoc"] / r["se"]), r["df"]))
         ra[ten] = {**{k: v for k, v in r.items() if k != "b"}, "CI_95": [r["uoc"] - tc * r["se"],
                                                                           r["uoc"] + tc * r["se"]], "p": p}
-        ra["rho"] = r["rho"]
+        ra |= {"rho": r["rho"], "sigma2_doi_moi": r["sigma2_doi_moi"], "he_so": r["b"]}
     return ra
