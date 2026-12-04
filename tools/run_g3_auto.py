@@ -352,7 +352,7 @@ def apply_fpc_and_cluster_de(n_total, population_n=None, icc=None, cluster_size=
         )
         # 23/11/2026 (chốt «điền sai kiểu» Q4): câu này nối vào công thức G3 ⇒ đề cương/bản thảo — số kiểu Việt
         cong_thuc = ("1+(m-1)×ICC" if cluster_cv is None
-                     else f"1+((CV²+1)m-1)×ICC, CV={_v(cluster_cv)} — Eldridge 2006")
+                     else f"1+((CV²+1)m-1)×ICC, CV={_v(cluster_cv)} — Rutterford 2015, PT (17)")
         note += (f" Đã áp design effect cụm (DE={cong_thuc}={_v(de, 2)}, m={_v(cluster_size)}, "
                  f"ICC={_v(icc)}): n {n:.0f}→{math.ceil(n_cluster)} (~{num_clusters} cụm).{small_k_warning}")
         n = n_cluster
@@ -713,7 +713,8 @@ def tinh_n_loi(design_code, effect_type, effect_val, alpha, power, *, p0=0.30, p
 
 def he_so_thiet_ke(icc, cluster_size, cluster_cv=None):
     """Hiệu ứng thiết kế cụm. Không khai CV ⇒ 1 + (m − 1)·ICC (cụm bằng nhau). Khai CV cỡ cụm ⇒ công thức cụm KHÔNG đều
-    1 + ((CV² + 1)·m − 1)·ICC (Eldridge, Ashby & Kerry 2006, Int J Epidemiol 35:1292–1300, doi:10.1093/ije/dyl129).
+    1 + ((CV² + 1)·m − 1)·ICC (Rutterford, Copas & Eldridge 2015, phương trình (17), doi:10.1093/ije/dyv113 — đổi nguồn
+    03/12/2026 theo CAPA-20261203-01: bài Eldridge 2006 không lấy được toàn văn).
     Thêm 16/10/2026 (diễn tập C1a, F1): đề cương nộp dùng CV 1,0 (DE 1,78) trong khi G3 chỉ tính được DE 1,38."""
     if cluster_cv is None:
         return 1 + (cluster_size - 1) * icc
@@ -987,8 +988,8 @@ def _phan_luc_muc_tieu_phu(kq):
         "",
         f"n hiệu dụng = {kq['n_danh_nghia']} × (1 − dự phòng phiếu hỏng) = {kq['n_phan_tich']}, chia DE "
         f"{kq['design_effect']:g} của kết cục chính. DE này là CHẶN TRÊN: với phơi nhiễm đo ở cấp cá nhân, phương "
-        "sai của hệ số hồi quy phóng đại khoảng 1 + (m − 1)·ρₓ·ρᵧ ≤ DE (Scott & Holt 1982, "
-        "doi:10.1080/01621459.1982.10477897); ICC thật của phơi nhiễm ước lượng từ dữ liệu.",
+        "sai của hệ số hồi quy phóng đại khoảng 1 + (m − 1)·ρₓ·ρᵧ ≤ DE — giả định thận trọng của nhóm, "
+        "[CẦN THỐNG KÊ VIÊN KIỂM]; ICC thật của phơi nhiễm ước lượng từ dữ liệu.",
         "",
         f"Nguồn giả định: {kq['nguon']}. [CẦN THỐNG KÊ VIÊN KIỂM] — tính lại khi có số liệu khảo sát thử và HIS; "
         "thay đổi sau khi khoá SAP ghi «SAP AMENDMENT».",
@@ -1242,7 +1243,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
             f"Bảng: tỷ lệ ước lượng p × sai số cho phép d → N tối thiểu "
             f"(TRƯỚC khi bù {int(dropout*100)}% không trả lời"
             + (f"; đã hiệu chỉnh quần thể hữu hạn N={population_n}" if population_n else "")
-            # 26/10/2026: có CV cỡ cụm thì DE theo Eldridge (cụm KHÔNG đều) — nhãn cũ luôn in công thức cụm đều.
+            # 26/10/2026: có CV cỡ cụm thì DE cụm KHÔNG đều (Rutterford 2015, PT (17)) — nhãn cũ luôn in công thức cụm đều.
             + (f"; đã nhân hiệu ứng thiết kế cụm DE = {_de_cum:.2f} ("
                + (f"= 1+((CV²+1)×m−1)×ICC, CV = {cluster_cv}, " if cluster_cv is not None else "= 1+(m−1)×ICC, ")
                + f"m = {cluster_size}, ICC = {icc})" if _de_cum is not None else "") + ")",
@@ -1584,7 +1585,7 @@ def main():
                          help="Hệ số tương quan nội cụm (ICC/rho) — dùng khi ngẫu nhiên hóa/lấy "
                               "mẫu THEO CỤM (cluster-randomized), PHẢI đi cùng --cluster-size")
     parser.add_argument("--cluster-cv", type=float, default=None,
-                        help="Hệ số biến thiên cỡ cụm (CV) — cụm KHÔNG đều: DE = 1+((CV²+1)m−1)·ICC (Eldridge 2006)")
+                        help="Hệ số biến thiên cỡ cụm (CV) — cụm KHÔNG đều: DE = 1+((CV²+1)m−1)·ICC (Rutterford 2015, PT (17))")
     parser.add_argument("--cluster-size", type=int, default=None,
                          help="Cỡ cụm trung bình (m) — bắt buộc cùng --icc để tính design effect")
     args = parser.parse_args()

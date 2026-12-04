@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""SỔ KHOÁ (Locking) — khâu đã khoá thì nội dung đứng yên; muốn sửa phải MỞ KHOÁ CÓ KIỂM SOÁT qua CAPA (30/11/2026).
+"""SỔ KHOÁ (Locking) — khâu đã khoá là PHIÊN BẢN BẤT BIẾN; thay đổi = PHIÊN BẢN MỚI qua CAPA (30/11 · 03/12/2026).
+
+NGUYÊN TẮC (bác sĩ, nguyên văn 03/12/2026 — P-13 của config/research_governor.json): «Một cổng đã khóa không bao giờ bị
+chỉnh sửa trực tiếp; nó chỉ được thay thế bằng một phiên bản mới thông qua quy trình thay đổi có kiểm soát.»
 
 VÌ SAO CÓ. `buoc_dang_mo.py` đo SỐNG khâu nào đang khoá (chấm cổng + chữ ký/xác nhận gắn dấu vân tay). Nhưng khi nội
 dung của một khâu đã khoá bị sửa, cổng chỉ «rơi khỏi trạng thái khoá» — không ai biết đó là sửa CÓ KIỂM SOÁT (có lý
@@ -24,6 +27,10 @@ THIẾT KẾ.
     (run_g0…g9_auto, run_g10_assemble) — cổng đang KHOÁ trong sổ mà không mở bởi CAPA ⇒ dừng mã 2, không ghi đè;
     sổ có mà không đọc được ⇒ dừng (fail-closed). Lý do đo được: CAPA-20261202-01 của C1a — G1 khoá 00:07Z, lúc
     04:20Z `run_g1_auto.py --khong-tra-pubmed` sinh lại A1b/A2/A2b mà không mở CAPA; sổ chỉ PHÁT HIỆN sau, không chặn.
+  • NGUỒN BỊ BỎ KHỎI TLTK (03/12/2026, CAPA-20261203-01): `du-bao` còn báo 🔴 khi thay đổi BỎ một định danh khỏi
+    TLTK đề cương nộp mà khâu đang KHOÁ (không mở bởi CAPA) còn dẫn trong văn bản luận cứ (`van_ban_luan_cu`:
+    gate_params.GN + tệp VAN_BAN_CONG_TRICH của khâu + G0 `tong_hop`) — kể cả khi thay đổi không chạm tệp GN_* nào
+    (PR #490 thay 11 TLTK C1a khi G1/G3 đang khoá còn dẫn Thach 2023, Campbell 2005; `du-bao` từng báo 🟢).
   • DỰ BÁO PHÁ KHOÁ (02/12/2026): sổ khoá chỉ có ở CÂY CHÍNH (`qms/` bị gitignore) nên phiên sửa trên worktree không
     thấy khoá, và chốt chặn ghi ở trên chỉ gắn vào run_gN_auto — sửa tay study_meta.gate_params.GN / tệp GN_* lọt
     qua tới PR (CAPA-20261202-01 của BTM: PR #471 đổi tên hội đồng trong gate_params G0/G1 + G3 §8, chỉ phát hiện
@@ -31,12 +38,24 @@ THIẾT KẾ.
     (commit sắp ghi — `--staged`, gắn vào pre-commit; hoặc cả nhánh so với một ref — `--so-voi`) sẽ PHÁ khoá: cổng bị
     CHẠM (tệp GN_* đổi, hoặc gate_params.GN khác trước/sau) VÀ đang khoá không mở bởi CAPA VÀ nội dung sau thay đổi
     khác dấu khoá. Điều kiện cuối tránh báo giả khi commit merge mang về đúng nội dung cây chính đã khoá.
+  • PHIÊN BẢN BẤT BIẾN (03/12/2026, P-13): mỗi lần khoá ghi một PHIÊN BẢN `vN` của cổng và chép nội dung khoá
+    (tệp GN_* + `gate_params.GN`) vào bản lưu `qms/luu_tru/GN/vN/` kèm MANIFEST băm SHA-256 — bản lưu không bao giờ
+    ghi lại (đã có ⇒ từ chối), tệp đặt chỉ-đọc. `mo` = MỞ PHIÊN BẢN MỚI `v(N+1)` (bản nháp) theo CAPA — trước khi mở,
+    phiên bản đang khoá phải có bản lưu (chưa có thì lưu ngay; nội dung đã lệch dấu khoá thì tìm đúng bản trong lịch
+    sử git; không tìm được ⇒ từ chối mở). `chup` khoá lại với nội dung khác ⇒ ghi `v(N+1)` HIEN_HANH, `vN`
+    DA_BI_THAY_THE (giữ nguyên bản lưu); nội dung không đổi ⇒ đóng bản nháp, không sinh phiên bản. `kiem` dựng lại
+    dấu vân tay TỪ bản lưu của mọi phiên bản: lệch/mất ⇒ 🔴 (phiên bản đã khoá bị sửa); mục sổ cũ chưa có bản lưu ⇒
+    🟡 (`luu-tru --ghi` chuyển sổ). Lý do đo được: bốn CAPA 02–03/12/2026 (C1a, BTM) đều sửa thẳng nội dung khâu đã
+    khoá rồi «khoá lại» đè dấu — phiên bản cũ chỉ còn trong git, không có bản đối chiếu bất biến.
 Sổ: `exports/<mã>/qms/SO_KHOA.json`. Không ký, không đổi cờ cổng, không sửa tài liệu cổng.
 
 Lệnh:
   python3 tools/so_khoa.py kiem --study <mã>                              # mã 1 khi 🔴
   python3 tools/so_khoa.py chup --study <mã> [--ghi] --vai he_thong --ma so_khoa   # chạy bộ chấm sống (chậm)
   python3 tools/so_khoa.py mo   --study <mã> --cong G4 --capa CAPA-YYYYMMDD-NN --ly-do "…" --vai agent --ma dieu-phoi-g4
+                                                           # = mo-phien-ban: mở phiên bản mới v(N+1), vN giữ nguyên
+  python3 tools/so_khoa.py luu-tru  --study <mã> [--ghi]   # chuyển sổ cũ: lưu bản bất biến cho phiên bản đang khoá
+  python3 tools/so_khoa.py phien-ban --study <mã>          # lịch sử phiên bản từng cổng + tình trạng bản lưu
   python3 tools/so_khoa.py du-bao --staged                 # pre-commit: mã 1 khi commit sẽ phá khoá
   python3 tools/so_khoa.py du-bao --so-voi origin/<nhánh>  # cả nhánh, trước khi gộp PR đề tài
 Cần bác sĩ kiểm chứng.
@@ -45,10 +64,14 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -56,8 +79,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
-SCHEMA = "so_khoa/v1"
+SCHEMA = "so_khoa/v2"  # v2 (03/12/2026): thêm phien_ban/phien_ban_hien_hanh/ban_nhap; đọc được sổ v1
 TEN_TEP = "SO_KHOA.json"
+THU_MUC_LUU_TRU = "luu_tru"
+SCHEMA_BAN_LUU = "so_khoa_ban_luu/v1"
+TEP_MANIFEST = "MANIFEST.json"
+TEP_GATE_PARAMS = "gate_params.json"
+HIEN_HANH = "HIEN_HANH"
+DA_BI_THAY_THE = "DA_BI_THAY_THE"
 DUOI_NOI_DUNG = (".md", ".json", ".csv", ".r", ".py", ".txt", ".yaml", ".yml")
 _LOAI_TRU = re.compile(r"QUALITY_REPORT|\.bak|~\$")
 CAPA_MO_DUOC = ("MO", "DA_PHAN_TICH", "DANG_KHAC_PHUC")
@@ -120,6 +149,207 @@ def _bam_so_ghi_cuoi(qms_dir: Path) -> Optional[str]:
     return None
 
 
+# ── PHIÊN BẢN BẤT BIẾN (03/12/2026 — P-13) ─────────────────────────────────────────────────────────────────────
+def _sha256(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def thu_muc_ban_luu(qms_dir: Path, gate: str, so_pb: int) -> Path:
+    return Path(qms_dir) / THU_MUC_LUU_TRU / gate / f"v{int(so_pb)}"
+
+
+def _gp_van_ban(gp: Any) -> str:
+    return json.dumps(gp, ensure_ascii=False, sort_keys=True, indent=1) + "\n"
+
+
+def bam_ban_luu(thu_muc: Path, gate: str) -> Tuple[Optional[str], List[str]]:
+    """(dấu vân tay dựng lại TỪ bản lưu, lỗi). Dấu tính đúng như `noi_dung_khoa` — khớp dấu khoá ⇒ bản lưu tái lập
+    được đúng nội dung đã khoá."""
+    import cong_song as CS  # noqa: PLC0415
+
+    loi: List[str] = []
+    try:
+        man = Q.doc_json(Path(thu_muc) / TEP_MANIFEST)
+    except (OSError, ValueError):
+        return None, ["thiếu hoặc hỏng MANIFEST.json"]
+    tep = man.get("tep") if isinstance(man, dict) else None
+    if not isinstance(tep, dict):
+        return None, ["MANIFEST.json sai cấu trúc (thiếu «tep»)"]
+    for ten, bam in sorted(tep.items()):
+        f = Path(thu_muc) / ten
+        if not f.is_file():
+            loi.append(f"mất tệp {ten}")
+        elif _sha256(f.read_bytes()) != bam:
+            loi.append(f"tệp {ten} bị sửa (SHA-256 khác MANIFEST)")
+    thua = sorted(x.name for x in Path(thu_muc).iterdir()
+                  if x.name not in tep and x.name not in (TEP_MANIFEST, TEP_GATE_PARAMS))
+    if thua:
+        loi.append(f"có tệp lạ không thuộc phiên bản: {', '.join(thua)}")
+    gp_tep = Path(thu_muc) / TEP_GATE_PARAMS
+    if not gp_tep.is_file() or _sha256(gp_tep.read_bytes()) != man.get("gate_params_sha256"):
+        loi.append("gate_params.json mất hoặc bị sửa")
+    if loi:
+        return None, loi
+    gp = json.loads(gp_tep.read_text(encoding="utf-8"))
+    ten = sorted(tep)
+    return CS.dau_van_tay(gate, gp, ten, CS.dau_van_tay_tep(*[Path(thu_muc) / t for t in ten])), []
+
+
+def luu_ban_bat_bien(qms_dir: Path, nguon_dir: Path, gate: str, so_pb: int, bam_khoa: str,
+                     meta: Optional[Dict[str, Any]] = None, nguon: str = "tep_lam_viec") -> Dict[str, Any]:
+    """Chép nội dung khoá của `gate` ở `nguon_dir` thành bản lưu bất biến v`so_pb`. KHÔNG BAO GIỜ ghi đè: bản lưu đã
+    có ⇒ ValueError. Nội dung nguồn phải khớp `bam_khoa` (không lưu nhầm một nội dung chưa từng được khoá)."""
+    dich = thu_muc_ban_luu(qms_dir, gate, so_pb)
+    if dich.exists():
+        raise ValueError(f"bản lưu {gate} v{so_pb} đã có — phiên bản đã khoá không bao giờ được ghi lại")
+    if meta is None:
+        try:
+            meta = Q.doc_json(Path(nguon_dir) / "study_meta.json")
+        except (OSError, ValueError):
+            meta = {}
+    bam_nay, _ = noi_dung_khoa(nguon_dir, gate, meta)
+    if bam_nay != bam_khoa:
+        raise ValueError(f"{gate}: nội dung nguồn ({nguon}) có dấu {bam_nay} ≠ dấu khoá {bam_khoa} — không lưu "
+                         "nội dung chưa từng được khoá")
+    gp = ((meta or {}).get("gate_params") or {}).get(gate)
+    tam = dich.with_name(dich.name + ".dang-ghi")
+    if tam.exists():
+        shutil.rmtree(tam)
+    tam.mkdir(parents=True)
+    tep_bam: Dict[str, str] = {}
+    for f in tep_noi_dung(nguon_dir, gate):
+        b = f.read_bytes()
+        (tam / f.name).write_bytes(b)
+        tep_bam[f.name] = _sha256(b)
+    gp_txt = _gp_van_ban(gp)
+    (tam / TEP_GATE_PARAMS).write_text(gp_txt, encoding="utf-8", newline="\n")
+    man = {"schema": SCHEMA_BAN_LUU, "cong": gate, "phien_ban": int(so_pb), "bam": bam_khoa, "tep": tep_bam,
+           "gate_params_sha256": _sha256(gp_txt.encode("utf-8")), "luc": Q.bay_gio(), "nguon": nguon}
+    Q.ghi_json(tam / TEP_MANIFEST, man)
+    dung, loi = bam_ban_luu(tam, gate)
+    if loi or dung != bam_khoa:
+        shutil.rmtree(tam)
+        raise ValueError(f"{gate} v{so_pb}: bản lưu dựng lại không ra đúng dấu khoá ({'; '.join(loi) or dung})")
+    tam.rename(dich)
+    for f in dich.iterdir():
+        try:
+            os.chmod(f, 0o444)  # chỉ-đọc: rào vật lý chống sửa tay
+        except OSError:
+            pass
+    return {"luu_tru": f"{THU_MUC_LUU_TRU}/{gate}/v{int(so_pb)}", "tep_sha256": tep_bam,
+            "gate_params_sha256": man["gate_params_sha256"], "nguon": nguon}
+
+
+def _git_bytes(repo: Path, *args: str) -> Optional[bytes]:
+    try:
+        r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def _la_tep_noi_dung(ten: str, gate: str) -> bool:
+    return (ten.startswith(f"{gate}_") and ten != f"{gate}_checkpoint.json" and not _LOAI_TRU.search(ten)
+            and Path(ten).suffix.lower() in DUOI_NOI_DUNG)
+
+
+def _dung_ban_git(repo: Path, commit: str, study: str, gate: str, dich: Path) -> bool:
+    """Dựng thư mục đề tài thu gọn (study_meta + tệp GN_*) ở `commit` vào `dich`; False khi không có đề tài ở đó."""
+    goc = f"exports/{study}/"
+    ds = _git(repo, "ls-tree", "--name-only", commit, "--", goc)
+    meta = _git_bytes(repo, "show", f"{commit}:{goc}study_meta.json")
+    if ds is None or meta is None:
+        return False
+    dich.mkdir(parents=True, exist_ok=True)
+    (dich / "study_meta.json").write_bytes(meta)
+    for dong in ds.splitlines():
+        ten = dong.strip().rsplit("/", 1)[-1]
+        if _la_tep_noi_dung(ten, gate):
+            b = _git_bytes(repo, "show", f"{commit}:{goc}{ten}")
+            if b is not None:
+                (dich / ten).write_bytes(b)
+    return True
+
+
+def tim_ban_khoa_trong_git(out_dir: Path, gate: str, bam_khoa: str, toi_da: int = 300) -> Optional[str]:
+    """Commit (mới → cũ) mà nội dung `gate` của đề tài cho đúng `bam_khoa`; None khi không tìm được."""
+    repo, study = Path(out_dir).resolve().parents[1], Path(out_dir).name
+    ds = _git(repo, "log", "--format=%H", "-n", str(toi_da), "--", f"exports/{study}")
+    for c in (ds or "").split():
+        with tempfile.TemporaryDirectory() as td:
+            if _dung_ban_git(repo, c, study, gate, Path(td) / study):
+                if noi_dung_khoa(Path(td) / study, gate)[0] == bam_khoa:
+                    return c
+    return None
+
+
+def _luu_phien_ban_dang_khoa(qms_dir: Path, out_dir: Path, gate: str, e: Dict[str, Any], *, ghi: bool,
+                             meta: Optional[Dict[str, Any]] = None) -> Tuple[Optional[Dict[str, Any]], str]:
+    """Mục sổ cũ (chưa có `phien_ban`): lập bản ghi v1 cho phiên bản đang khoá + (khi `ghi`) lưu bản bất biến — từ tệp
+    làm việc nếu còn đúng dấu khoá, không thì từ lịch sử git. Trả (bản ghi | None, nguồn/lý do)."""
+    bam = e.get("bam")
+    if not bam:
+        return None, "mục sổ không có dấu khoá"
+    if noi_dung_khoa(out_dir, gate, meta)[0] == bam:
+        nguon, ct = "tep_lam_viec", None
+    else:
+        ct = tim_ban_khoa_trong_git(out_dir, gate, bam)
+        if ct is None:
+            return None, ("nội dung hiện tại đã khác dấu khoá và không tìm được bản khớp trong lịch sử git — không "
+                          "lưu được phiên bản đang khoá")
+        nguon = f"git:{ct[:12]}"
+    rec = {"so": 1, "bam": bam, "khoa_luc": e.get("khoa_luc"), "capa": None, "thay_the": None,
+           "trang_thai": HIEN_HANH, "bi_thay_the_boi": None, "bi_thay_the_luc": None, "luu_tru": None, "nguon": nguon}
+    if ghi:
+        if ct is None:
+            rec.update(luu_ban_bat_bien(qms_dir, out_dir, gate, 1, bam, meta, nguon))
+        else:
+            with tempfile.TemporaryDirectory() as td:
+                study = Path(out_dir).name
+                _dung_ban_git(Path(out_dir).resolve().parents[1], ct, study, gate, Path(td) / study)
+                rec.update(luu_ban_bat_bien(qms_dir, Path(td) / study, gate, 1, bam, None, nguon))
+    return rec, nguon
+
+
+def _phien_ban_hien_hanh(e: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    n = e.get("phien_ban_hien_hanh")
+    return next((r for r in e.get("phien_ban") or [] if isinstance(r, dict) and r.get("so") == n), None)
+
+
+def kiem_phien_ban(qms_dir: Path, gate: str, e: Dict[str, Any]) -> Tuple[List[str], List[str]]:
+    """(đỏ, vàng) về phiên bản + bản lưu bất biến của một mục sổ."""
+    ds = e.get("phien_ban")
+    if not ds:
+        return [], [f"{gate}: phiên bản đang khoá chưa có bản lưu bất biến (sổ cũ) — `so_khoa.py luu-tru --study <mã> "
+                    "--ghi`"]
+    do: List[str] = []
+    hh = [r for r in ds if isinstance(r, dict) and r.get("trang_thai") == HIEN_HANH]
+    cur = _phien_ban_hien_hanh(e)
+    if len(hh) != 1 or cur is None or cur.get("trang_thai") != HIEN_HANH:
+        do.append(f"{gate}: sổ phiên bản sai — phải có đúng MỘT phiên bản HIEN_HANH trùng phien_ban_hien_hanh")
+    elif cur.get("bam") != e.get("bam"):
+        do.append(f"{gate}: dấu khoá của sổ ≠ dấu phiên bản hiện hành v{cur.get('so')}")
+    for r in ds:
+        if not isinstance(r, dict):
+            do.append(f"{gate}: bản ghi phiên bản sai cấu trúc")
+            continue
+        if not r.get("luu_tru"):
+            do.append(f"{gate} v{r.get('so')}: không có bản lưu bất biến — không chứng minh được phiên bản đã khoá còn "
+                      "nguyên")
+            continue
+        tm = Path(qms_dir) / str(r["luu_tru"])
+        if not tm.is_dir():
+            do.append(f"{gate} v{r.get('so')}: MẤT bản lưu {r['luu_tru']} — phiên bản đã khoá không bao giờ được xoá")
+            continue
+        dung, loi = bam_ban_luu(tm, gate)
+        if loi:
+            do.append(f"{gate} v{r.get('so')}: bản lưu bị SỬA ({'; '.join(loi)}) — phiên bản đã khoá không bao giờ "
+                      "được sửa trực tiếp")
+        elif dung != r.get("bam"):
+            do.append(f"{gate} v{r.get('so')}: bản lưu dựng lại ra dấu {dung} ≠ dấu khoá {r.get('bam')}")
+    return do, []
+
+
 def kiem(qms_dir: Path, out_dir: Path, meta: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Kiểm RẺ — không chạy bộ chấm. Trả {do, vang, xanh, chua_chup}."""
     so = doc_so(qms_dir)
@@ -143,6 +373,9 @@ def kiem(qms_dir: Path, out_dir: Path, meta: Optional[Dict[str, Any]] = None) ->
         e = (so.get("cong") or {}).get(gate)
         if not e:
             continue
+        d_pb, v_pb = kiem_phien_ban(qms_dir, gate, e)
+        do += d_pb
+        vang += v_pb
         bam_nay, _ = noi_dung_khoa(out_dir, gate, meta)
         mo_boi = e.get("mo_boi_capa")
         if mo_boi:
@@ -153,10 +386,14 @@ def kiem(qms_dir: Path, out_dir: Path, meta: Optional[Dict[str, Any]] = None) ->
             if tt not in CAPA_MO_DUOC + ("CHO_DANH_GIA_HIEU_LUC",):
                 do.append(f"{gate}: đang mở bởi {mo_boi} nhưng CAPA đó {tt or 'không tồn tại'} — mở khoá mồ côi")
             else:
-                vang.append(f"{gate}: đang MỞ CÓ KIỂM SOÁT bởi {mo_boi} — sửa tại nguồn, kiểm lại, rồi khoá lại")
+                bn = (e.get("ban_nhap") or {}).get("so")
+                vang.append(f"{gate}: đang MỞ CÓ KIỂM SOÁT bởi {mo_boi}"
+                            + (f" — bản nháp phiên bản v{bn}" if bn else "")
+                            + " — sửa tại nguồn, kiểm lại, rồi khoá phiên bản mới")
             continue
         if bam_nay != e.get("bam"):
-            do.append(f"{gate}: KHOÁ BỊ PHÁ — nội dung đổi sau khi khoá mà không có CAPA mở khoá")
+            do.append(f"{gate}: KHOÁ BỊ PHÁ — nội dung đổi sau khi khoá mà không có CAPA mở phiên bản mới (cổng đã "
+                      "khoá không bao giờ bị sửa trực tiếp)")
         elif e.get("can_cham_lai_vi"):
             vang.append(f"{gate}: khâu trước ({e['can_cham_lai_vi']}) đã sửa có kiểm soát — cần chấm sống lại {gate}")
         else:
@@ -185,6 +422,7 @@ def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, 
     so["study"] = study
     cong = so.setdefault("cong", {})
     viec: List[Tuple[str, str, str, Dict[str, Any]]] = []  # (loại, cổng, lý do, chi tiết)
+    luu: List[Tuple[str, Dict[str, Any], Any]] = []  # (cổng, bản ghi phiên bản cần bản lưu, cách lưu)
     for i, gate in enumerate(Q.CONG):
         e = cong.get(gate)
         if e and e.get("can_cham_lai_vi") and khoa.get(gate):
@@ -194,22 +432,48 @@ def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, 
             continue
         bam_nay, tep = noi_dung_khoa(out_dir, gate, meta)
         if not e:
-            cong[gate] = {"bam": bam_nay, "tep": tep, "khoa_luc": Q.bay_gio(), "mo_boi_capa": None}
-            viec.append(("KHOA", gate, f"{gate}: ghi khoá (chấm sống đang khoá)", {"bam": bam_nay}))
+            rec = {"so": 1, "bam": bam_nay, "khoa_luc": Q.bay_gio(), "capa": None, "thay_the": None,
+                   "trang_thai": HIEN_HANH, "bi_thay_the_boi": None, "bi_thay_the_luc": None, "luu_tru": None}
+            cong[gate] = {"bam": bam_nay, "tep": tep, "khoa_luc": rec["khoa_luc"], "mo_boi_capa": None,
+                          "phien_ban_hien_hanh": 1, "ban_nhap": None, "phien_ban": [rec]}
+            viec.append(("KHOA", gate, f"{gate}: ghi khoá phiên bản v1 (chấm sống đang khoá)",
+                         {"bam": bam_nay, "phien_ban": 1}))
+            luu.append((gate, rec, "tep_lam_viec"))
             continue
+        if not e.get("phien_ban"):
+            # sổ cũ: lập v1 cho phiên bản đang khoá TRƯỚC mọi thay đổi (nội dung lệch ⇒ tìm trong git)
+            rec1, nguon = _luu_phien_ban_dang_khoa(qms_dir, out_dir, gate, e, ghi=False, meta=meta)
+            if rec1 is not None:
+                e.update({"phien_ban_hien_hanh": 1, "phien_ban": [rec1]})
+                e.setdefault("ban_nhap", None)
+                viec.append(("LUU_TRU_PHIEN_BAN", gate, f"{gate}: lưu bản bất biến v1 của phiên bản đang khoá "
+                             f"(chuyển sổ sang phiên bản; nguồn {nguon})", {"phien_ban": 1, "nguon": nguon}))
+                luu.append((gate, rec1, "chuyen_so"))
         if bam_nay == e.get("bam"):
             if e.get("mo_boi_capa"):
                 ma = e["mo_boi_capa"]
-                e.update({"mo_boi_capa": None, "khoa_luc": Q.bay_gio()})
-                viec.append(("KHOA", gate, f"{gate}: khoá lại không đổi nội dung (đóng phần mở của {ma})",
-                             {"capa": ma}))
+                e.update({"mo_boi_capa": None, "khoa_luc": Q.bay_gio(), "ban_nhap": None})
+                viec.append(("KHOA", gate, f"{gate}: khoá lại không đổi nội dung — đóng bản nháp của {ma}, phiên bản "
+                             f"v{e.get('phien_ban_hien_hanh') or 1} giữ nguyên", {"capa": ma}))
             continue
         if e.get("mo_boi_capa"):
             ma = e["mo_boi_capa"]
             bam_cu = e.get("bam")
-            e.update({"bam": bam_nay, "tep": tep, "khoa_luc": Q.bay_gio(), "mo_boi_capa": None})
-            viec.append(("KHOA", gate, f"{gate}: khoá lại sau sửa có kiểm soát ({ma})",
-                         {"capa": ma, "bam_cu": bam_cu, "bam_moi": bam_nay}))
+            cu = _phien_ban_hien_hanh(e)
+            n_cu = int(e.get("phien_ban_hien_hanh") or 1)
+            n_moi = n_cu + 1
+            luc = Q.bay_gio()
+            if cu is not None:
+                cu.update({"trang_thai": DA_BI_THAY_THE, "bi_thay_the_boi": n_moi, "bi_thay_the_luc": luc})
+            rec = {"so": n_moi, "bam": bam_nay, "khoa_luc": luc, "capa": ma, "thay_the": n_cu,
+                   "trang_thai": HIEN_HANH, "bi_thay_the_boi": None, "bi_thay_the_luc": None, "luu_tru": None}
+            e.setdefault("phien_ban", []).append(rec)
+            e.update({"bam": bam_nay, "tep": tep, "khoa_luc": luc, "mo_boi_capa": None, "ban_nhap": None,
+                      "phien_ban_hien_hanh": n_moi})
+            viec.append(("KHOA", gate, f"{gate}: khoá phiên bản v{n_moi} THAY THẾ v{n_cu} sau thay đổi có kiểm soát "
+                         f"({ma}) — v{n_cu} giữ nguyên trong bản lưu",
+                         {"capa": ma, "bam_cu": bam_cu, "bam_moi": bam_nay, "phien_ban": n_moi, "thay_the": n_cu}))
+            luu.append((gate, rec, "tep_lam_viec"))
             for sau in Q.CONG[i + 1:]:
                 if sau in cong and not cong[sau].get("mo_boi_capa"):
                     cong[sau]["can_cham_lai_vi"] = gate
@@ -220,6 +484,15 @@ def chup(qms_dir: Path, out_dir: Path, study: str, tac_nhan: Dict[str, str], *, 
             viec.append(("KHOA_BI_PHA", gate, f"{gate}: nội dung đổi sau khi khoá mà KHÔNG có CAPA mở khoá — giữ dấu "
                          "cũ; mở CAPA, đánh giá ảnh hưởng", {"bam_khoa": e.get("bam"), "bam_moi": bam_nay}))
     if ghi:
+        # bản lưu bất biến TRƯỚC khi sổ ghi nhận phiên bản (lưu hỏng ⇒ dừng, sổ không đổi)
+        for gate, rec, cach in luu:
+            if cach == "chuyen_so":
+                da, _ = _luu_phien_ban_dang_khoa(qms_dir, out_dir, gate, {"bam": rec["bam"],
+                                                 "khoa_luc": rec.get("khoa_luc")}, ghi=True, meta=meta)
+                rec.update({k: v for k, v in (da or {}).items() if k in ("luu_tru", "tep_sha256",
+                                                                          "gate_params_sha256", "nguon")})
+            else:
+                rec.update(luu_ban_bat_bien(qms_dir, out_dir, gate, rec["so"], rec["bam"], meta))
         for loai, gate, ly_do, ct in viec:
             _luu_so(qms_dir, so, loai, gate, tac_nhan, ly_do, ct)
         if not viec and not tep_so(qms_dir).is_file():
@@ -251,9 +524,10 @@ def chan_ghi_cong_khoa(out_dir: Path, gate: str) -> Optional[str]:
         return f"sổ khoá {p.name}: mục {gate} sai cấu trúc — dừng, không ghi tài liệu {gate} (fail-closed)"
     if e.get("mo_boi_capa"):
         return None
-    return (f"{gate} đang KHOÁ trong sổ khoá (khoá lúc {e.get('khoa_luc') or '?'}) — công cụ không ghi đè tài liệu "
-            f"của cổng đã khoá. Muốn sửa: mở CAPA (`capa.py mo`), rồi `so_khoa.py mo --study <mã> --cong {gate} "
-            f"--capa <mã CAPA> --ly-do …`; sửa xong khoá lại bằng `so_khoa.py chup --study <mã> --ghi`.")
+    return (f"{gate} đang KHOÁ trong sổ khoá (phiên bản v{e.get('phien_ban_hien_hanh') or 1}, khoá lúc "
+            f"{e.get('khoa_luc') or '?'}) — cổng đã khoá không bao giờ bị sửa trực tiếp; công cụ không ghi đè. Muốn "
+            f"thay đổi: mở CAPA (`capa.py mo`), rồi mở PHIÊN BẢN MỚI `so_khoa.py mo --study <mã> --cong {gate} "
+            f"--capa <mã CAPA> --ly-do …`; sửa xong khoá phiên bản mới bằng `so_khoa.py chup --study <mã> --ghi`.")
 
 
 def dung_neu_cong_khoa(out_dir: Path, gate: str) -> None:
@@ -314,8 +588,9 @@ def du_bao(so: Any, out_dir: Path, cham: Set[str], meta: Optional[Dict[str, Any]
             continue
         bam_nay, _ = noi_dung_khoa(out_dir, gate, meta)
         if bam_nay != e.get("bam"):
-            do.append(f"{gate}: đang KHOÁ ở cây chính (lúc {e.get('khoa_luc') or '?'}) — thay đổi này sẽ PHÁ KHOÁ "
-                      f"khi vào cây chính. Mở CAPA trên CÂY CHÍNH trước: `capa.py mo --study <mã> …` rồi "
+            do.append(f"{gate}: đang KHOÁ ở cây chính (phiên bản v{e.get('phien_ban_hien_hanh') or 1}, lúc "
+                      f"{e.get('khoa_luc') or '?'}) — thay đổi này sẽ PHÁ KHOÁ (sửa trực tiếp cổng đã khoá) khi vào "
+                      f"cây chính. Mở CAPA trên CÂY CHÍNH trước: `capa.py mo --study <mã> …` rồi mở phiên bản mới "
                       f"`so_khoa.py mo --study <mã> --cong {gate} --capa <mã CAPA> --ly-do …`")
     return {"do": do, "vang": vang}
 
@@ -372,6 +647,124 @@ def thay_doi(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, Set[str]]]
     return ra
 
 
+# ── NGUỒN BỊ BỎ KHỎI TLTK mà khâu đang KHOÁ còn dẫn (03/12/2026, CAPA-20261203-01 phòng ngừa) ───────────────────
+# Lỗi có thật: PR y khoa #490 thay 11 TLTK của đề cương nộp C1a (khâu SAU) trong khi G1 (A2 dẫn Thach 2023) và G3
+# (`icc_source` dẫn Campbell 2005) đang KHOÁ — `du-bao` chỉ soi tệp GN_* / gate_params.GN bị chạm nên báo 🟢, khâu
+# nguồn bị bỏ lại với trích dẫn không còn trong TLTK, phải mở CAPA lần nữa để sửa ngược. NGUYÊN TẮC TỔNG: lỗi ở khâu
+# nào sửa tại NGUỒN khâu đó trước, rồi mới sinh lại khâu sau — nay thay đổi bỏ một định danh khỏi TLTK đề cương nộp
+# mà khâu đang KHOÁ (không mở bởi CAPA) còn dẫn trong văn bản luận cứ ⇒ 🔴 trước khi vào cây chính.
+TEP_DE_CUONG_NOP = "DE_CUONG_NOP_HOI_DONG_{s}.md"
+
+
+def _chuoi_trong(o: Any) -> Iterable[str]:
+    if isinstance(o, dict):
+        for v in o.values():
+            yield from _chuoi_trong(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _chuoi_trong(v)
+    elif isinstance(o, str):
+        yield o
+
+
+def van_ban_luan_cu(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str, Any]] = None) -> str:
+    """Văn bản LUẬN CỨ của cổng `gate` — nơi khâu đó DẪN nguồn: chuỗi `gate_params.GN` + tệp của cổng trong
+    `danh_muc_trich_dan.VAN_BAN_CONG_TRICH` (cùng danh sách với trục trich_dan_tong_quan) + riêng G0 là trường
+    `tong_hop` của tổng hợp bằng chứng. KHÔNG gồm bảng sàng lọc / kết quả tìm kiếm (vết tìm, không phải căn cứ)."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    out_dir = Path(out_dir)
+    if meta is None:
+        try:
+            meta = Q.doc_json(out_dir / "study_meta.json")
+        except (OSError, ValueError):
+            meta = {}
+    phan: List[str] = list(_chuoi_trong(((meta or {}).get("gate_params") or {}).get(gate)))
+    for g, mau, _nhan in DMT.VAN_BAN_CONG_TRICH:
+        if g == gate:
+            try:
+                phan.append((out_dir / mau.format(s=study)).read_text(encoding="utf-8"))
+            except OSError:
+                pass
+    if gate == "G0":
+        try:
+            th = Q.doc_json(out_dir / f"G0_TONG_HOP_BANG_CHUNG_{study}.json")
+        except (OSError, ValueError):
+            th = {}
+        if isinstance(th, dict) and isinstance(th.get("tong_hop"), str):
+            phan.append(th["tong_hop"])
+    return "\n".join(phan)
+
+
+def dinh_danh_tltk(van_ban_de_cuong: Optional[str]) -> Set[str]:
+    """Định danh («pmid:…»/«doi:…») của danh mục TLTK một đề cương nộp; văn bản None/không tách được ⇒ rỗng."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    tach = DMT.tach_tltk(van_ban_de_cuong) if van_ban_de_cuong else None
+    if not tach:
+        return set()
+    return set().union(set(), *(DMT.dinh_danh(v) for v in tach[0].values()))
+
+
+def nguon_bo_khoi_tltk(repo: Path, so_voi: Optional[str]) -> Optional[Dict[str, Set[str]]]:
+    """{mã đề tài: định danh BỊ BỎ khỏi TLTK đề cương nộp} của thay đổi đang xét (chỉ đề tài có đề cương nộp đổi);
+    None khi git lỗi. Cùng hai chế độ với `thay_doi`: chỉ mục so với HEAD, hoặc HEAD so với merge-base."""
+    if so_voi is None:
+        truoc, sau = "HEAD", ""
+        ds = _git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z")
+    else:
+        mb = _git(repo, "merge-base", so_voi, "HEAD")
+        if not mb:
+            return None
+        truoc, sau = mb.strip(), "HEAD"
+        ds = _git(repo, "diff", "--name-only", "--no-renames", "-z", truoc, "HEAD")
+    if ds is None:
+        return None
+    ra: Dict[str, Set[str]] = {}
+    for duong in (x for x in ds.split("\0") if x):
+        m = _RE_TEP_DE_TAI.match(duong)
+        if not m or m.group(2) != TEP_DE_CUONG_NOP.format(s=m.group(1)):
+            continue
+        bo = (dinh_danh_tltk(_git(repo, "show", f"{truoc}:{duong}"))
+              - dinh_danh_tltk(_git(repo, "show", f"{sau}:{duong}")))
+        if bo:
+            ra[m.group(1)] = bo
+    return ra
+
+
+def du_bao_nguon_bo(so: Any, out_dir: Path, study: str, bo: Set[str],
+                    meta: Optional[Dict[str, Any]] = None) -> Dict[str, List[str]]:
+    """Khâu đang KHOÁ (không mở bởi CAPA) còn dẫn định danh trong `bo` ⇒ 🔴; đang mở bởi CAPA ⇒ 🟡 nhắc sửa tại nguồn
+    trước khi khoá lại. Sổ sai cấu trúc ⇒ 🔴 (fail-closed)."""
+    import danh_muc_trich_dan as DMT  # noqa: PLC0415
+
+    cong = so.get("cong") if isinstance(so, dict) else None
+    if not isinstance(cong, dict):
+        return {"do": ["sổ khoá cây chính sai cấu trúc (thiếu «cong») — không dự báo được (fail-closed)"], "vang": []}
+    do: List[str] = []
+    vang: List[str] = []
+    for gate in Q.CONG:
+        e = cong.get(gate)
+        if e is None:
+            continue
+        if not isinstance(e, dict):
+            do.append(f"{gate}: mục sổ khoá cây chính sai cấu trúc (fail-closed)")
+            continue
+        con_dan = sorted(DMT.dinh_danh(van_ban_luan_cu(out_dir, study, gate, meta)) & set(bo))
+        if not con_dan:
+            continue
+        ma = ", ".join(k.split(":", 1)[1] for k in con_dan)
+        if e.get("mo_boi_capa"):
+            vang.append(f"{gate}: đang MỞ bởi {e['mo_boi_capa']} và còn dẫn {ma} — nguồn vừa bỏ khỏi TLTK đề cương "
+                        "nộp; sửa tại nguồn khâu này trước khi khoá lại")
+            continue
+        do.append(f"{gate}: đang KHOÁ ở cây chính và còn dẫn {ma} trong văn bản luận cứ — thay đổi này bỏ các nguồn "
+                  f"đó khỏi TLTK đề cương nộp, để lại khâu nguồn với trích dẫn ngoài danh mục. Sửa tại NGUỒN {gate} "
+                  "trước (NGUYÊN TẮC TỔNG): mở CAPA trên CÂY CHÍNH, `so_khoa.py mo --study <mã> --cong "
+                  f"{gate} --capa <mã CAPA> --ly-do …`, sửa và khoá lại, rồi mới đổi đề cương nộp")
+    return {"do": do, "vang": vang}
+
+
 def thu_muc_cay_chinh(repo: Path) -> Tuple[Path, str]:
     """(gốc cây chính, ghi chú). Sổ khoá chỉ có ở cây chính — `git config ebm.cayChinh`; không cấu hình ⇒ chính repo
     đang đứng (ghi chú nói rõ để người đọc biết đang so với sổ nào)."""
@@ -390,13 +783,15 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
         if gc:
             ghi_chu.append(gc)
     tt = thay_doi(repo, so_voi)
-    if tt is None:
+    bo = nguon_bo_khoi_tltk(repo, so_voi)
+    if tt is None or bo is None:
         return {"do": [], "vang": [], "xam": ["git không trả được danh sách thay đổi — không dự báo được"],
                 "ghi_chu": ghi_chu}
     do: List[str] = []
     vang: List[str] = []
     xam: List[str] = []
-    for study in sorted(tt):
+    # đề tài chỉ đổi đề cương nộp (không chạm tệp GN_*) vẫn phải xét — đúng ca PR #490 (03/12/2026)
+    for study in sorted(set(tt) | set(bo)):
         cc_out = Path(cay_chinh) / "exports" / study
         if not cc_out.is_dir():
             ghi_chu.append(f"{study}: cây chính chưa có đề tài — chưa có khoá để phá")
@@ -409,14 +804,25 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
         except (OSError, ValueError) as exc:
             do.append(f"{study}: sổ khoá cây chính không đọc được ({exc.__class__.__name__}) — fail-closed")
             continue
-        kq = du_bao(so, Path(repo) / "exports" / study, tt[study])
+        out = Path(repo) / "exports" / study
+        kq = du_bao(so, out, tt.get(study, set()))
         do += [f"{study} · {x}" for x in kq["do"]]
         vang += [f"{study} · {x}" for x in kq["vang"]]
+        if bo.get(study):
+            kb = du_bao_nguon_bo(so, out, study, bo[study])
+            do += [f"{study} · {x}" for x in kb["do"]]
+            vang += [f"{study} · {x}" for x in kb["vang"]]
     return {"do": do, "vang": vang, "xam": xam, "ghi_chu": ghi_chu}
 
 
-def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: str) -> Dict[str, Any]:
+def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: str,
+       out_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """MỞ PHIÊN BẢN MỚI v(N+1) của cổng đã khoá theo CAPA — phiên bản vN KHÔNG bị sửa: nó đã (hoặc được) lưu bất biến
+    trước khi bản nháp mở. `out_dir` mặc định = thư mục cha của `qms_dir`."""
     import capa as C  # noqa: PLC0415
+
+    if out_dir is None:
+        out_dir = Path(qms_dir).parent
 
     if gate not in Q.CONG:
         raise ValueError(f"cổng lạ {gate!r}")
@@ -436,12 +842,53 @@ def mo(qms_dir: Path, gate: str, ma_capa: str, tac_nhan: Dict[str, str], ly_do: 
     if gate not in pham:
         raise ValueError(f"{ma_capa} không nêu {gate} trong anh_huong.khau_phai_mo_lai/pham_vi.cong — cập nhật CAPA "
                          "(đánh giá ảnh hưởng) trước khi mở")
+    if not e.get("phien_ban"):
+        # phiên bản đang khoá phải có bản lưu bất biến TRƯỚC khi mở bản nháp phiên bản mới
+        if out_dir is None:
+            raise ValueError(f"{gate}: sổ cũ chưa có bản lưu phiên bản đang khoá — cần thư mục đề tài để lưu trước khi "
+                             "mở phiên bản mới")
+        rec1, nguon = _luu_phien_ban_dang_khoa(qms_dir, out_dir, gate, e, ghi=True)
+        if rec1 is None:
+            raise ValueError(f"{gate}: {nguon} — không mở phiên bản mới khi chưa giữ được phiên bản cũ")
+        e.update({"phien_ban_hien_hanh": 1, "phien_ban": [rec1]})
+        _luu_so(qms_dir, so, "LUU_TRU_PHIEN_BAN", gate, tac_nhan,
+                f"{gate}: lưu bản bất biến v1 của phiên bản đang khoá trước khi mở phiên bản mới (nguồn {nguon})",
+                {"phien_ban": 1, "nguon": nguon})
+    n = int(e.get("phien_ban_hien_hanh") or 1)
     e["mo_boi_capa"] = ma_capa
     e["mo_luc"] = Q.bay_gio()
+    e["ban_nhap"] = {"so": n + 1, "capa": ma_capa, "mo_luc": e["mo_luc"], "ly_do": ly_do}
     sau = [g for g in Q.CONG[Q.CONG.index(gate) + 1:] if g in so["cong"]]
-    _luu_so(qms_dir, so, "MO_KHOA", gate, tac_nhan, f"mở khoá {gate} theo {ma_capa}: {ly_do}",
-            {"capa": ma_capa, "khau_sau_da_khoa": sau})
-    return {"gate": gate, "capa": ma_capa, "khau_sau_da_khoa": sau}
+    _luu_so(qms_dir, so, "MO_KHOA", gate, tac_nhan,
+            f"mở phiên bản mới v{n + 1} của {gate} theo {ma_capa} (v{n} đã khoá giữ nguyên trong bản lưu): {ly_do}",
+            {"capa": ma_capa, "khau_sau_da_khoa": sau, "ban_nhap": n + 1, "phien_ban_khoa": n})
+    return {"gate": gate, "capa": ma_capa, "khau_sau_da_khoa": sau, "ban_nhap": n + 1, "phien_ban_khoa": n}
+
+
+def luu_tru(qms_dir: Path, out_dir: Path, tac_nhan: Dict[str, str], *, ghi: bool = False) -> Dict[str, Any]:
+    """Chuyển sổ cũ: mục chưa có `phien_ban` ⇒ lập v1 + bản lưu bất biến (tệp làm việc nếu còn đúng dấu khoá, không
+    thì lịch sử git). Trả {viec, khong_duoc}."""
+    so = copy.deepcopy(doc_so(qms_dir))
+    viec: List[str] = []
+    khong: List[str] = []
+    for gate in Q.CONG:
+        e = (so.get("cong") or {}).get(gate)
+        if not isinstance(e, dict) or e.get("phien_ban"):
+            continue
+        rec, nguon = _luu_phien_ban_dang_khoa(qms_dir, out_dir, gate, e, ghi=ghi)
+        if rec is None:
+            khong.append(f"{gate}: {nguon}")
+            continue
+        viec.append(f"{gate}: lưu bản bất biến v1 (nguồn {nguon})")
+        if ghi:
+            e.update({"phien_ban_hien_hanh": 1, "phien_ban": [rec]})
+            e.setdefault("ban_nhap", ({"so": 2, "capa": e["mo_boi_capa"], "mo_luc": e.get("mo_luc"), "ly_do": None}
+                                      if e.get("mo_boi_capa") else None))
+            so["schema"] = SCHEMA
+            _luu_so(qms_dir, so, "LUU_TRU_PHIEN_BAN", gate, tac_nhan,
+                    f"{gate}: chuyển sổ sang phiên bản — lưu bản bất biến v1 của phiên bản đang khoá (nguồn {nguon})",
+                    {"phien_ban": 1, "nguon": nguon})
+    return {"viec": viec, "khong_duoc": khong, "da_ghi": ghi}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -455,13 +902,20 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--ghi", action="store_true")
     p.add_argument("--vai", default="he_thong", choices=[v for v in Q.VAI if v != "PI"])
     p.add_argument("--ma", default="so_khoa")
-    p = sub.add_parser("mo")
+    p = sub.add_parser("mo", aliases=["mo-phien-ban"], help="mở PHIÊN BẢN MỚI v(N+1) theo CAPA; vN giữ nguyên")
     p.add_argument("--study", required=True)
     p.add_argument("--cong", required=True)
     p.add_argument("--capa", required=True)
     p.add_argument("--ly-do", required=True)
     p.add_argument("--vai", required=True, choices=[v for v in Q.VAI if v != "PI"])
     p.add_argument("--ma", required=True)
+    p = sub.add_parser("luu-tru", help="chuyển sổ cũ: lưu bản bất biến cho phiên bản đang khoá")
+    p.add_argument("--study", required=True)
+    p.add_argument("--ghi", action="store_true")
+    p.add_argument("--vai", default="he_thong", choices=[v for v in Q.VAI if v != "PI"])
+    p.add_argument("--ma", default="so_khoa")
+    p = sub.add_parser("phien-ban", help="lịch sử phiên bản từng cổng + tình trạng bản lưu")
+    p.add_argument("--study", required=True)
     p = sub.add_parser("du-bao", help="thay đổi đang xét có PHÁ khoá ở cây chính không")
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--staged", action="store_true", help="commit sắp ghi (chỉ mục so với HEAD) — dùng ở pre-commit")
@@ -517,10 +971,43 @@ def main(argv: Optional[List[str]] = None) -> int:
             elif not a.ghi:
                 print("  (chạy thử — thêm --ghi để ghi sổ + vết kiểm toán)")
             return 1 if any(lo == "KHOA_BI_PHA" for lo, _, _ in kq["viec"]) else 0
-        kq = mo(qd, a.cong, a.capa, {"vai": a.vai, "ma": a.ma}, a.ly_do)
-        print(f"✅ đã mở khoá {kq['gate']} theo {kq['capa']}"
-              + (f" — khâu sau đã khoá sẽ phải chấm lại khi {kq['gate']} khoá lại: {', '.join(kq['khau_sau_da_khoa'])}"
-                 if kq["khau_sau_da_khoa"] else ""))
+        if a.viec == "luu-tru":
+            kq = luu_tru(qd, out, {"vai": a.vai, "ma": a.ma}, ghi=a.ghi)
+            for x in kq["viec"]:
+                print(f"  • {x}")
+            for x in kq["khong_duoc"]:
+                print(f"  🔴 {x}")
+            if not kq["viec"] and not kq["khong_duoc"]:
+                print("  (mọi cổng trong sổ đã có phiên bản + bản lưu)")
+            elif kq["viec"] and not a.ghi:
+                print("  (chạy thử — thêm --ghi để lưu bản bất biến + ghi sổ)")
+            return 1 if kq["khong_duoc"] else 0
+        if a.viec == "phien-ban":
+            so = doc_so(qd)
+            for g in Q.CONG:
+                e = (so.get("cong") or {}).get(g)
+                if not isinstance(e, dict):
+                    continue
+                d_pb, v_pb = kiem_phien_ban(qd, g, e)
+                bn = e.get("ban_nhap") or {}
+                print(f"{g}: hiện hành v{e.get('phien_ban_hien_hanh') or '?'}"
+                      + (f" · bản nháp v{bn.get('so')} ({bn.get('capa')})" if bn else ""))
+                for r in e.get("phien_ban") or []:
+                    print(f"  v{r.get('so')} {r.get('trang_thai')} · khoá {r.get('khoa_luc') or '?'}"
+                          + f" · dấu {r.get('bam')}"
+                          + (f" · thay v{r['thay_the']} ({r.get('capa')})" if r.get("thay_the") else "")
+                          + (f" · bị thay bởi v{r['bi_thay_the_boi']}" if r.get("bi_thay_the_boi") else "")
+                          + f" · bản lưu {r.get('luu_tru') or '—'}")
+                for x in d_pb:
+                    print(f"  🔴 {x}")
+                for x in v_pb:
+                    print(f"  🟡 {x}")
+            return 0
+        kq = mo(qd, a.cong, a.capa, {"vai": a.vai, "ma": a.ma}, a.ly_do, out_dir=out)
+        print(f"✅ đã mở phiên bản mới v{kq['ban_nhap']} của {kq['gate']} theo {kq['capa']} — v{kq['phien_ban_khoa']} "
+              "đã khoá giữ nguyên trong bản lưu"
+              + (f"; khâu sau đã khoá sẽ phải chấm lại khi {kq['gate']} khoá phiên bản mới: "
+                 f"{', '.join(kq['khau_sau_da_khoa'])}" if kq["khau_sau_da_khoa"] else ""))
         return 0
     except ValueError as exc:
         print(f"❌ {exc}", file=sys.stderr)

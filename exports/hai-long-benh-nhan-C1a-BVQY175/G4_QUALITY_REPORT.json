@@ -3,11 +3,11 @@
   "contract_version": "G4-2026.1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
   "gate": "G4",
-  "status": "PASS_G4_SAP_LOCKED",
+  "status": "DRAFT_NEEDS_HUMAN_CONTENT",
   "automated_checks_passed": true,
-  "sap_ready_for_signature": true,
-  "human_confirmation_complete": true,
-  "signature_scope": "role",
+  "sap_ready_for_signature": false,
+  "human_confirmation_complete": false,
+  "signature_scope": null,
   "automatic_criteria": [
     {
       "id": "G4-AUTO-00",
@@ -41,8 +41,8 @@
       "id": "G4-AUTO-04",
       "label": "§5 phân tích đa biến có nhắc EPV/EPP/pmsampsize/VIF khi áp dụng",
       "status": "PASS",
-      "evidence": "§5 có nhắc EPV/EPP/pmsampsize/VIF",
-      "action": "Ghi rõ EPV (Ogundimu 2016, PMID 26964707) hoặc VIF cho từng biến độc lập ở §5."
+      "evidence": "§5 có nhắc EPV/EPP/pmsampsize/VIF; biến cố hiếm: hồi quy logistic Firth (logistf) với KTC bootstrap theo cụm (lấy mẫu lại cả cụm có hoàn lại, KTC bách phân vị)",
+      "action": "Ghi rõ EPV (Ogundimu 2016, PMID 26964707) hoặc VIF cho từng biến độc lập ở §5; thiết kế có hồi quy nhị phân khai dòng «Biến cố hiếm (số biến cố dưới 10 lần số tham số của mô hình)» với một phương pháp: mô tả số biến cố từng nhóm + KTC chính xác Clopper–Pearson + p chính xác Fisher | hồi quy logistic Firth (logistf) | hồi quy logistic Firth (logistf) với KTC bootstrap theo cụm (lấy mẫu lại cả cụm có hoàn lại, KTC bách phân vị) | hồi quy logistic có điều kiện có phạt Firth theo bộ ghép (Heinze–Puhr 2010)."
     },
     {
       "id": "G4-AUTO-05",
@@ -82,8 +82,8 @@
     {
       "id": "G4-AUTO-10",
       "label": "Mục bắt buộc có mặt và không còn ô trống (§1/§2/§4/§5/§9/§10; RCT thêm §13/§14/§15; đánh giá kinh tế thêm §16)",
-      "status": "PASS",
-      "evidence": "không còn ô trống ở §1/§2/§4/§5/§9/§10",
+      "status": "REVIEW",
+      "evidence": "CHỜ NGƯỜI (STATISTICIAN): còn ô trống hoặc VẮNG ở mục bắt buộc: §5 (Covariates/Phân tích đa biến)",
       "action": "Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15 — approve_gate.py cũng từ chối ký khi mục bắt buộc còn ô trống hoặc vắng."
     },
     {
@@ -96,16 +96,16 @@
     {
       "id": "G4-AUTO-12",
       "label": "G3 (cỡ mẫu) chấm sống đã chốt PASS_G3_CONFIRMED — không bị chặn",
-      "status": "PASS",
-      "evidence": "G3 chấm sống=PASS_G3_CONFIRMED",
+      "status": "REVIEW",
+      "evidence": "G3 chấm sống=DRAFT_NEEDS_HUMAN_PARAMETERS — G3 chưa đạt PASS_G3_CONFIRMED; tiêu chí G3 còn chờ: G3-AUTO-01; SAP không được khoá khi G3 chưa chốt",
       "action": "Chạy python3 tools/g3_quality_gate.py --study <đề tài>, xử lý mục BLOCK/REVIEW của G3 (thống kê viên/PI xác nhận tham số gắn dấu vân tay) rồi chấm lại G4."
     },
     {
       "id": "G4-AUTO-13",
-      "label": "Chứng chỉ khoá SAP (PHẦN 5) đã điền đủ và «KQ chính» khớp §2",
+      "label": "Chứng chỉ khoá SAP (PHẦN 5) đã điền đủ, «KQ chính» khớp §2 và mang băm hợp đồng SAP máy đọc khớp văn bản",
       "status": "PASS",
-      "evidence": "chứng chỉ khoá đã điền, «KQ chính» cùng kết cục với §2",
-      "action": "Điền «KQ chính»/«Phân tích» ở chứng chỉ khoá (PHẦN 5) đúng như §2/§4 trước khi ký."
+      "evidence": "chứng chỉ khoá đã điền, «KQ chính» cùng kết cục với §2; hợp đồng SAP máy đọc khớp văn bản SAP, băm nằm trong chứng chỉ khoá",
+      "action": "Điền «KQ chính»/«Phân tích» ở chứng chỉ khoá (PHẦN 5) đúng như §2/§4, rồi chạy `python3 tools/hop_dong_sap.py ghi --study <đề tài>` (lập G4_SAP_CONTRACT_<đề tài>.json và ghi băm vào chứng chỉ khoá) trước khi ký."
     },
     {
       "id": "G4-AUTO-14",
@@ -126,22 +126,22 @@
     {
       "id": "G4-HUMAN-01",
       "label": "Sổ cái có phê duyệt G4 hợp lệ đúng vai trò thống kê/PI",
-      "status": "PASS",
-      "evidence": "ledger_approved=True",
+      "status": "REVIEW",
+      "evidence": "chưa có sổ cái phê duyệt (approval_ledger.json) cho đề tài này",
       "action": "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR"
     },
     {
       "id": "G4-HUMAN-02",
       "label": "Mức bảo đảm của khóa ký được nêu đúng (không nói quá)",
-      "status": "PASS",
-      "evidence": "ký bằng khóa RIÊNG của nhóm thống kê/PI (scope=role) — có dấu vết tách bạch vận hành, NHƯNG vẫn không chứng minh được người ký khác chủ nhiệm",
+      "status": "REVIEW",
+      "evidence": "chưa xác định phạm vi khóa; khóa riêng nhóm thống kê/PI có sẵn=False",
       "action": "Tạo khóa riêng: setup_gate_approval_key.py --role STATISTICIAN, và để thống kê viên giữ."
     },
     {
       "id": "G4-HUMAN-03",
       "label": "Thống kê viên ký G4 khác người ký các vai khác (chỉ dấu độc lập)",
-      "status": "PASS",
-      "evidence": "reviewer_ref của thống kê viên ký G4 ('TKV-C1A-01') khác mọi bản ký vai khác (1 bản ký: G10/PI)",
+      "status": "REVIEW",
+      "evidence": "chưa có bản ký G4 của vai thống kê viên (STATISTICIAN)",
       "action": "Cân nhắc để thống kê viên (không phải người đã ký vai PI/IRB/quản lý dữ liệu/phản biện) ký G4 bằng reviewer_ref riêng."
     },
     {
@@ -175,12 +175,19 @@
     {
       "id": "G4-HUMAN-08",
       "label": "Xác nhận G4 của thống kê viên/PI gắn đúng nội dung SAP hiện tại (dấu vân tay)",
-      "status": "PASS",
-      "evidence": "xác nhận gắn đúng nội dung hiện tại",
-      "action": "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"228e0cc82d488a0b\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
+      "status": "REVIEW",
+      "evidence": "nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 228e0cc82d488a0b ≠ hiện tại 68579b9508f2bc84) — chủ nhiệm đọc lại rồi xác nhận lại",
+      "action": "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"68579b9508f2bc84\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
     }
   ],
-  "pending_actions": [],
+  "pending_actions": [
+    "Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15 — approve_gate.py cũng từ chối ký khi mục bắt buộc còn ô trống hoặc vắng.",
+    "Chạy python3 tools/g3_quality_gate.py --study <đề tài>, xử lý mục BLOCK/REVIEW của G3 (thống kê viên/PI xác nhận tham số gắn dấu vân tay) rồi chấm lại G4.",
+    "Thống kê viên/PI tự ký: approve_gate.py --gate G4 --reviewer-role METHODS_STATISTICS_REVIEWER / BIOSTATISTICIAN / STATISTICIAN HOẶC PI / PI_PROJECT_OWNER / PRINCIPAL_INVESTIGATOR",
+    "Tạo khóa riêng: setup_gate_approval_key.py --role STATISTICIAN, và để thống kê viên giữ.",
+    "Cân nhắc để thống kê viên (không phải người đã ký vai PI/IRB/quản lý dữ liệu/phản biện) ký G4 bằng reviewer_ref riêng.",
+    "Sau khi đọc lại SAP, ghi gate_params.G4.dau_van_tay_chot=\"68579b9508f2bc84\" (dấu nội dung PHẦN 3 hiện tại) cùng reviewed_at dạng ISO-8601; sửa SAP sau đó phải xác nhận lại."
+  ],
   "standards_basis": [
     {
       "standard": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis",
