@@ -99,6 +99,33 @@ def test_theo_de_cuong_chen_dau_muc_9_va_dac_ta_loc():
     assert pt["tham_so"]["loc"] == "du == 1 and tuan_thu == 1" and pt["sap_neo"] == DTT.NEO_THEO_DE_CUONG
 
 
+def test_ma_tran_co_mat_khong_khai_thi_sap_ghi_khong_co_05_12():
+    """05/12/2026 (G6-AUTO-13 chạy trọn SAP, giả lập đối chứng công khai): ma trận G3 có mặt mà không khai định nghĩa
+    thay thế ⇒ §9 ghi «không có» bằng dòng THƯỜNG — hợp đồng SAP không còn đòi một phân tích độ nhạy không có nội dung
+    (đặc tả G6 từng chỉ ghi được «chờ làm tay» ⇒ cổng G6 không bao giờ xong)."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    sap = "### §9 PHÂN TÍCH ĐỘ NHẠY\n\n" + DTT.DONG_CHUNG + "\n- Complete case vs MI  \n"
+    assert [d for _m, d in HD.muc_sap_bat_buoc(sap)] == [DTT.DONG_CHUNG.strip(), "- Complete case vs MI"]
+    moi = DTT.thay_dong_chung(sap, [], co_ma_tran=True)
+    assert DTT.DONG_CHUNG.strip() not in moi and DTT.DONG_KHONG_CO.strip() in moi
+    assert not DTT.DONG_KHONG_CO.lstrip().startswith("-")
+    assert [d for _m, d in HD.muc_sap_bat_buoc(moi)] == ["- Complete case vs MI"]
+    # có định nghĩa ⇒ vẫn chép định nghĩa cụ thể (không ghi «không có»); ma trận vắng ⇒ giữ nguyên dòng chung
+    co_dn = DTT.thay_dong_chung(sap, DTT.tu_dong_ma_tran(MA_TRAN), co_ma_tran=True)
+    assert "`kiem_soat_130`" in co_dn and DTT.DONG_KHONG_CO.strip() not in co_dn
+    assert DTT.thay_dong_chung(sap, [], co_ma_tran=False) == sap
+    # G4 truyền đúng cờ từ khung
+    assert DTT.DONG_KHONG_CO.strip() in G4._dien_khung(sap, {"dinh_nghia_thay_the": [], "co_ma_tran_g3": True},
+                                                       "cross_sectional")
+    assert DTT.DONG_CHUNG.strip() in G4._dien_khung(sap, {"dinh_nghia_thay_the": [], "co_ma_tran_g3": False},
+                                                    "cross_sectional")
+    # khung SAP đặt cờ từ ma trận đọc được — chốt khớp DÒNG THI HÀNH, không khớp chú thích
+    dong = [d.strip() for d in (TOOLS / "run_g4_auto.py").read_text(encoding="utf-8").splitlines()
+            if not d.strip().startswith("#")]
+    assert '"co_ma_tran_g3": bool(dong_mt),' in dong
+
+
 def test_g4_dien_khung_chep_dinh_nghia_va_theo_de_cuong_cho_rct():
     sap = "### §9 PHÂN TÍCH ĐỘ NHẠY\n\n" + DTT.DONG_CHUNG + "\n- Complete case vs MI  \n"
     khung = {"dinh_nghia_thay_the": DTT.tu_dong_ma_tran(MA_TRAN),
