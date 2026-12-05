@@ -873,6 +873,10 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
     # thang — bản kế thừa in «hiệu ứng thiết kế 1,71» ở bàn luận và bảng diễn giải
     dg["muc_2"] = dg["muc_2"].replace("; hiệu ứng thiết kế {de}", "")
     dg["bang"] = [{**d, "y_nghia": d["y_nghia"].replace(", hiệu ứng thiết kế {de}", "")} for d in dg["bang"]]
+    # 05/12/2026 (Đ6): hiệu số THÔ của bậc thang bị thời gian lịch gây nhiễu — không quy đổi NNT (engine không tính NNT
+    # khi G1 khai biến thể; bản kế thừa RCT cụm từng ghi «NNT khoảng {nnh}» từ hiệu số thô)
+    dg["bang"] = [{**d, "y_nghia": "Thô, chưa hiệu chỉnh giai đoạn — không quy đổi NNT (thời gian lịch gây nhiễu)"}
+                  if d["lay"] == "hieu_so_nguy_co" and d["gate"] == "G6" else d for d in dg["bang"]]
     dg["muc_4"] = ("Điểm mạnh: thứ tự triển khai do ngẫu nhiên quyết định, mọi phòng khám đều nhận chương trình, so "
                    "sánh cả trong cùng phòng khám (trước–sau khi chuyển) lẫn giữa phòng khám ở cùng giai đoạn; phân "
                    "tích hiệu chỉnh giai đoạn và tính cấu trúc cụm, cỡ mẫu {n} người. Hạn chế: thời gian lịch là "
@@ -1691,7 +1695,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["dien_giai"]["bang"] = [
         _dong("Kiểm soát huyết áp tháng 6", "RR hiệu chỉnh (Poisson, sai số theo cụm)", "pr_hieu_chinh", "G6",
               "ICC {icc}, hiệu ứng thiết kế {de}"),
-        _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6", "NNT khoảng {nnh}"),
+        _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
+              "NNT khoảng {nnh} (engine tính từ hiệu số theo cụm)"),
         _dong("Nhóm nhỏ: nữ", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
         _dong("Nhóm nhỏ: nam", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò")]
     hs["dien_giai"]["muc_2"] = (
@@ -1821,13 +1826,19 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
               "Phân tích chính theo SAP §6 ({pct_thieu}% số dòng thiếu ≥ 1 biến)"),
         _dong("Gãy xương mọi vị trí trong 3 năm", "RR hiệu chỉnh — ca đầy đủ", "pr_hieu_chinh", "G6",
               "Đối chiếu: ca đầy đủ có thể lệch nếu thiếu không hoàn toàn ngẫu nhiên"),
+        # 05/12/2026 (Đ6, CI giả lập khối 4): kết cục nhị phân chính của thuần tập phải có dòng hiệu số nguy cơ + KTC
+        # và NNH của ENGINE — bảng thay thế của biến thể MI từng bỏ dòng này (bảng thuần tập gốc có). Chỉ hiệp biến
+        # thiếu (gán đa trị); phơi nhiễm và kết cục đủ ⇒ hiệu số thô tính trên toàn bộ người tham gia.
+        _dong("Gãy xương mọi vị trí trong 3 năm", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
+              "Độ lớn tuyệt đối: thêm khoảng {rd_phan_tram} ca gãy xương trên 100 người trong 3 năm (NNH {nnh})"),
         _dong("Nhóm nhỏ: nữ", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
         _dong("Nhóm nhỏ: nam", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò")]
     hs["dien_giai"]["muc_2"] = (
         "Sau gán đa trị 20 bộ dữ liệu cho hiệp biến thiếu ({pct_thieu}% số dòng thiếu ít nhất một biến), dùng PPI kéo "
         "dài đi kèm nguy cơ gãy xương cao hơn: RR hiệu chỉnh {pr_mi} (KTC 95% {pr_mi_duoi}–{pr_mi_tren}); phân "
         "tích ca đầy đủ cho RR {pr_hieu_chinh} ({pr_hieu_chinh_duoi}–{pr_hieu_chinh_tren}). Về ý nghĩa lâm sàng, "
-        "hiệu số nguy cơ khoảng {rd_phan_tram} điểm %. Hai trục được báo tách riêng.")
+        "hiệu số nguy cơ khoảng {rd_phan_tram} điểm % trong 3 năm ({pct1}% so với {pct0}%), tức NNH {nnh}. Hai trục "
+        "được báo tách riêng.")
     hs["dien_giai"]["muc_4"] = (
         "Điểm mạnh: kế hoạch gán đa trị định trước (SAP §6), báo song song ca đầy đủ, cỡ mẫu {n} người, kiểm chéo "
         "SPSS–R khớp. Hạn chế: gán đa trị đúng khi thiếu ngẫu nhiên có điều kiện (MAR) — không kiểm chứng được từ "

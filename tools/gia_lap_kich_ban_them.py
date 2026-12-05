@@ -1250,8 +1250,8 @@ _DIEN_GIAI_THUAN_TAP: Dict[str, Any] = {
     "muc_2": ("Phơi nhiễm PPI kéo dài đi kèm nguy cơ gãy xương cao hơn có ý nghĩa thống kê (RR hiệu chỉnh "
               "{rr}; KTC 95% {rr_duoi}–{rr_tren}). Về ý nghĩa lâm sàng, hiệu số nguy cơ tuyệt đối khoảng "
               "{rd_phan_tram} điểm phần trăm trong 3 năm ({pct1}% so với {pct0}%), tức số người cần dùng PPI kéo "
-              "dài để thêm một ca gãy xương vào khoảng {nnh}. Hai trục được báo tách riêng: ý nghĩa thống kê không "
-              "đồng nghĩa với độ lớn lâm sàng."),
+              "dài để thêm một ca gãy xương vào khoảng {nnh} (NNH {nnh}). Hai trục được báo tách riêng: ý nghĩa "
+              "thống kê không đồng nghĩa với độ lớn lâm sàng."),
     "muc_3": ("Ước lượng tương đồng với phân tích gộp các nghiên cứu quan sát của Zhou và cộng sự (2016): gãy xương "
               "mọi vị trí RR 1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Phân tích gộp đó có "
               "không đồng nhất đáng kể giữa các nghiên cứu, nên mức tương đồng chỉ là đối chiếu chiều và độ lớn."),
