@@ -7,7 +7,9 @@ Tải một lần rồi tra offline: không cần khoá API, không hạn mức,
 
 Dùng:
     python tools/tai_retraction_watch.py                # tải/làm mới (Crossref → gương GitLab)
-    python tools/tai_retraction_watch.py --kiem         # chỉ xem bản trên đĩa còn tươi không
+    python tools/tai_retraction_watch.py --kiem         # bản trên đĩa còn tươi không (1 = quá hạn HOẶC sắp quá hạn)
+    python tools/tai_retraction_watch.py --neu-can      # chỉ tải khi --kiem ≠ 0 (tươi ⇒ không gọi mạng)
+    python tools/tai_retraction_watch.py --phong-nen    # (tu_sua_chua mỗi phiên) phóng --neu-can ở nền, có khoá
     python tools/tai_retraction_watch.py --email a@b.c  # Crossref Labs API bắt buộc email
     python tools/tai_retraction_watch.py --nguon gitlab # chỉ dùng gương GitLab của Crossref
 
@@ -20,7 +22,14 @@ chính thức `gitlab.com/crossref/retraction-watch-data`, và gitlab.com nằm 
 «Trusted». Thứ tự mặc định: Crossref Labs API (nếu có email) → gương GitLab. Cả hai đi qua
 CÙNG một cổng kiểm schema + số dòng tối thiểu trước khi thay bản cũ.
 
-Mã thoát: 0 = có bản dùng được · 1 = bản trên đĩa quá hạn · 2 = không tải được.
+SẮP QUÁ HẠN (05/12/2026, bác sĩ: «Tiếp tục nâng cấp các vấn đề được phát hiện và đề xuất»): bản tải 07/11
+quá hạn 07/12, mà tác vụ tháng `kiem-rut-bai-kho-thang` chạy 04/12 chỉ tải lại khi «> 30 ngày» (lúc đó 27) ⇒ kỳ tải
+kế 04/01 ⇒ ~4 tuần mọi lớp canh rút bài (EndNote, dashboard, Obsidian) chạy trên nền quá hạn. Nguyên nhân gốc:
+ngưỡng làm mới BẰNG đúng chu kỳ tác vụ. Sửa: `--kiem` trả mã 1 cả khi bản còn ≤ DU_PHONG_NGAY ngày tới hạn (tác vụ
+tháng tải sớm), và lượt tự sửa mỗi phiên (`tools/tu_sua_chua.py` của repo gốc) phóng `--phong-nen` khi `--kiem` ≠ 0
+— HAN_NGAY không đổi (vẫn 30).
+
+Mã thoát: 0 = dùng được (còn > DU_PHONG_NGAY ngày tới hạn) · 1 = quá hạn hoặc sắp quá hạn · 2 = không tải được/vắng.
 """
 from __future__ import annotations
 
@@ -57,6 +66,9 @@ from app.sources.retraction_watch import (  # noqa: E402
 # KHÁC tầng "tồn tại + metadata" 180 ngày: một bài đang tốt hôm nay có thể bị rút
 # ngày mai, nên danh mục rút bài phải làm mới thường xuyên hơn nhiều.
 HAN_NGAY = 30
+# Tải lại SỚM khi còn ≤ 7 ngày tới hạn: tác vụ tháng (chu kỳ 28–31 ngày + trễ) và phiên làm việc không đều ⇒ chờ đúng
+# ngày 30 thì kỳ sau luôn tới muộn. 7 ngày = một tuần phiên làm việc bình thường.
+DU_PHONG_NGAY = 7
 
 # Cột bắt buộc phải có thì file mới dùng được. Kiểm TRƯỚC khi thay bản cũ để một
 # lần Crossref đổi schema (hoặc trả trang lỗi) không âm thầm xoá mất nền đang chạy.
@@ -112,6 +124,11 @@ def in_trang_thai(idx: RetractionWatchIndex) -> int:
     if tuoi > HAN_NGAY:
         print(f"🟡 Bản trên đĩa {tuoi:.0f} ngày tuổi (hạn {HAN_NGAY}) — QUÁ HẠN, tải lại.")
         print(f"   {so} PMID có phán quyết. Vẫn dùng được nhưng có thể bỏ sót bài mới bị rút.")
+        return 1
+    if tuoi > HAN_NGAY - DU_PHONG_NGAY:
+        print(f"🟡 Bản trên đĩa {tuoi:.1f} ngày tuổi — SẮP QUÁ HẠN (hạn {HAN_NGAY}, còn "
+              f"{HAN_NGAY - tuoi:.1f} ngày): tải lại sớm để kỳ kế không rơi vào khoảng quá hạn. "
+              f"{so} PMID có phán quyết, hiện vẫn trong hạn.")
         return 1
     print(f"🟢 Bản trên đĩa còn tươi: {tuoi:.1f} ngày tuổi, {so} PMID có phán quyết.")
     return 0
@@ -198,9 +215,92 @@ def tai(email: str, nguon: str = "tu-dong") -> int:
     return 2
 
 
+THU_MUC_KHOA = Path(os.environ.get("EBM_KHOA_DIR") or (Path.home() / ".claude" / "ebm-khoa"))
+TEP_KHOA = THU_MUC_KHOA / "tai_retraction_watch.lock"
+HAN_KHOA_GIAY = 1800  # khoá cũ hơn 30 phút = lượt trước đã chết giữa chừng ⇒ được chiếm lại
+
+
+def _dang_kiem_thu() -> bool:
+    return "pytest" in sys.modules or bool(os.environ.get("PYTEST_CURRENT_TEST"))
+
+
+def _python_nen() -> str:
+    """Python cho lượt nền: venv EBM (có certifi — Python cài tay trên Mac thiếu CA hệ thống) nếu có,
+    không thì chính mình."""
+    for ung in (Path.home() / ".ebm-venv" / "bin" / "python", Path.home() / ".ebm-venv" / "Scripts" / "python.exe"):
+        if ung.is_file():
+            return str(ung)
+    return sys.executable
+
+
+def lay_khoa(tep: Path | None = None, bay_gio: float | None = None) -> bool:
+    """Khoá ngoài OneDrive để hai phiên không tải 67 MB cùng lúc. Khoá cũ quá HAN_KHOA_GIAY ⇒ chiếm lại."""
+    import time
+    tep = tep or TEP_KHOA
+    tep.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        if (bay_gio if bay_gio is not None else time.time()) - tep.stat().st_mtime >= HAN_KHOA_GIAY:
+            tep.unlink()
+    except OSError:
+        pass
+    try:
+        fd = os.open(str(tep), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+        f.write(str(os.getpid()))
+    return True
+
+
+def nha_khoa(tep: Path | None = None) -> None:
+    try:
+        (tep or TEP_KHOA).unlink()
+    except OSError:
+        pass
+
+
+def phong_nen(spawner=None, tep_khoa: Path | None = None) -> bool:
+    """Phóng `--neu-can --trong-nen` ở tiến trình nền tách hẳn (hook chỉ có 60 giây; tải ~67 MB). True nếu đã phóng.
+    Dưới pytest KHÔNG phóng thật (chỉ qua `spawner` do test cấp); lượt khác đang giữ khoá ⇒ False;
+    lỗi ⇒ nhả khoá, False."""
+    import subprocess
+    tep_khoa = tep_khoa or TEP_KHOA
+    if spawner is None and _dang_kiem_thu():
+        return False
+    if not lay_khoa(tep_khoa):
+        return False
+    lenh = [_python_nen(), str(Path(__file__).resolve()), "--neu-can", "--trong-nen"]
+    if spawner is not None:
+        spawner(lenh)
+        return True
+    kw: dict = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL, "stdin": subprocess.DEVNULL,
+                "cwd": str(REPO)}
+    if os.name == "nt":
+        kw["creationflags"] = 0x00000008 | 0x08000000 | 0x00004000
+    else:
+        kw["start_new_session"] = True
+    try:
+        subprocess.Popen(lenh, **kw)
+    except OSError:
+        nha_khoa(tep_khoa)
+        return False
+    return True
+
+
+def neu_can(idx: RetractionWatchIndex, email: str, nguon: str, ham_tai=None) -> int:
+    """Tải CHỈ khi bản trên đĩa quá hạn/sắp quá hạn/vắng (`in_trang_thai` ≠ 0). Tươi ⇒ 0, không gọi mạng."""
+    if in_trang_thai(idx) == 0:
+        return 0
+    return (ham_tai or tai)(email, nguon)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("Dùng:")[0])
-    ap.add_argument("--kiem", action="store_true", help="chỉ xem trạng thái bản trên đĩa")
+    ap.add_argument("--kiem", action="store_true",
+                    help="chỉ xem trạng thái bản trên đĩa (mã 1 = quá hạn hoặc sắp quá hạn)")
+    ap.add_argument("--neu-can", action="store_true", help="chỉ tải khi --kiem ≠ 0")
+    ap.add_argument("--phong-nen", action="store_true", help="phóng --neu-can ở nền (có khoá ngoài OneDrive)")
+    ap.add_argument("--trong-nen", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--email", default="", help="email gửi Crossref (bắt buộc theo API của họ)")
     ap.add_argument("--nguon", choices=("tu-dong", "crossref", "gitlab"), default="tu-dong",
                     help="tu-dong = Crossref Labs API (nếu có email) rồi gương GitLab của Crossref")
@@ -209,8 +309,18 @@ def main() -> int:
     idx = RetractionWatchIndex()
     if args.kiem:
         return in_trang_thai(idx)
-
-    return tai(args.email or _email(), args.nguon)
+    if args.phong_nen:
+        da = phong_nen()
+        print("Đã phóng tải Retraction Watch ở nền." if da
+              else "Không phóng: lượt khác đang tải hoặc đang chạy kiểm thử.")
+        return 0
+    try:
+        if args.neu_can:
+            return neu_can(idx, args.email or _email(), args.nguon)
+        return tai(args.email or _email(), args.nguon)
+    finally:
+        if args.trong_nen:
+            nha_khoa()
 
 
 if __name__ == "__main__":

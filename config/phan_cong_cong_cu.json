@@ -2482,7 +2482,7 @@
    "viec": "tải danh mục Retraction Watch ngoại tuyến (tầng 1 chuỗi rút bài)",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tools/check_citation_retraction.py", "tests/test_tai_retraction_watch_guong_gitlab_20260924.py"],
+   "chot_kiem": ["tools/check_citation_retraction.py", "tests/test_tai_retraction_watch_guong_gitlab_20260924.py", "tests/test_tai_retraction_watch_sap_qua_han_20261205.py"],
    "nguyen_tac": {
     "nt:trung_thuc": "nền rút bài ngoại tuyến, không bao giờ tự nói «ok»"
    }
