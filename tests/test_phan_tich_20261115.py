@@ -36,6 +36,9 @@ SAP = """# SAP
 - **Phân tích thăm dò định trước — trung gian:** [CẦN THỐNG KÊ VIÊN CHỌN]
 ### §7 NHÓM NHỎ
 - **Nhóm nhỏ tiền định:** KHÔNG CÓ
+### §8 ĐA SO SÁNH
+- **Điều chỉnh:** Không hiệu chỉnh (1 kết cục chính)
+- **Kết cục được coi là kết cục chính:** chỉ 1
 ### §9 ĐỘ NHẠY
 - **ĐN1 — dạng albumin:** tính cả dạng khác
 - **ĐN2 — ngoài viện:** tính cả ngoài viện

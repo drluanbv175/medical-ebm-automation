@@ -50,6 +50,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -467,6 +468,9 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         loi += kiem_du_lieu_thieu_sap(ds, hd)
         loi += kiem_hat_giong_sap(ds, hd)
         loi += kiem_pls_sap(ds, hd)
+        loi_dss, canh_dss = kiem_da_so_sanh_sap(ds, hd)
+        loi += loi_dss
+        canh_bao += canh_dss
         qt = quan_the_chinh_sap(hd)
         for pt in ds:
             if not qt or not isinstance(pt, dict) or not isinstance(pt.get("tham_so"), dict):
@@ -488,7 +492,10 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
                         f"(ghi nguoi_duyet «<VAI>:<tham chiếu>:<YYYY-MM-DD>:{dau}»)")
     return {"loi": loi, "canh_bao": canh_bao, "dau": dau, "duyet": duyet, "sap_khop": sap_khop, "phan_tich": ds,
             "phu_sap": phu, "hop_dong_sap": (hd or {}).get("sha256_hop_dong"),
-            "seed_sap": seed_sap_so(hd) if hd is not None else None}
+            "seed_sap": seed_sap_so(hd) if hd is not None else None,
+            "da_so_sanh_sap": dss_hop_dong(hd) if hd is not None else None,
+            "alpha_sap": (((hd or {}).get("noi_dung") or {}).get("gia_thuyet") or {}).get("alpha")
+            if hd is not None else None}
 
 
 def _noi_dung(sap) -> dict:
@@ -655,6 +662,193 @@ def kiem_pls_sap(ds: list, hd: dict | None) -> list[str]:
             loi.append(f"{pt.get('id')}: bootstrap_pls {ts.get('bootstrap_pls')} lệch SAP §4 ({mh['bootstrap']} mẫu "
                        "lặp) — sửa đặc tả theo SAP")
     return loi
+
+
+# ─────────── ĐA SO SÁNH SAP §8 (05/12/2026 — khối 2 cổng G6: M6 + G6-AUTO-16 · NTC-G6-3) ───────────
+# SAP §8 cam kết hiệu chỉnh (Bonferroni/Holm/FDR) nhưng bộ máy chưa từng tính p hiệu chỉnh, và cổng không đối chiếu.
+# Nay: phương pháp đọc từ HỢP ĐỒNG SAP (`da_so_sanh` — hop_dong_sap.da_so_sanh_sap); thống kê viên đánh dấu họ hiệu
+# chỉnh trong đặc tả bằng `ho_hieu_chinh: true` trên từng phân tích (nằm trong `phan_tich` ⇒ thuộc dấu duyệt đặc tả);
+# lượt chạy ghi khối `da_so_sanh` vào chỉ mục (p thô · p hiệu chỉnh · nhãn THĂM DÒ cho phân tích phụ/nhóm nhỏ có p mà
+# không được hiệu chỉnh); cổng G6-AUTO-16 TÍNH LẠI bằng cùng các hàm dưới đây và so với chỉ mục.
+#: vai của phân tích có p mà KHÔNG nằm trong họ hiệu chỉnh ⇒ phải dán nhãn THĂM DÒ (kết cục phụ, nhóm nhỏ)
+VAI_THAM_DO = ("phu", "nhom_con")
+#: sai số cho phép khi so p trong chỉ mục với p tính lại (cùng phép tính số thực — không phải dung sai làm tròn)
+SAI_SO_P = 1e-9
+
+
+def _la_p(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and 0.0 <= float(x) <= 1.0
+
+
+def p_chinh(u: dict) -> float | None:
+    """p của ước lượng chính MỘT lượt trong chỉ mục — cùng thước đo `ty_so_g6` chọn để in, rồi hiệu số trung bình, rồi
+    thay đổi mức của chuỗi thời gian ngắt quãng. Thước đo được chọn mà không có p số hợp lệ (0–1) ⇒ None: lượt mô tả,
+    AUC, tỷ lệ không có kiểm định giả thuyết."""
+    u = u or {}
+    for khoa, _nhan, k_ul, _k_ci in _THUOC_DO_G6:
+        x = u.get(khoa)
+        if isinstance(x, dict) and (x.get(k_ul) is not None or (khoa == "da_bien" and x.get("beta") is not None)):
+            return float(x["p"]) if _la_p(x.get("p")) else None
+    ctg = u.get("chuoi_thoi_gian") if isinstance(u.get("chuoi_thoi_gian"), dict) else {}
+    for x in (u.get("md_tho"), ctg.get("muc")):
+        if isinstance(x, dict) and x.get("uoc_luong") is not None:
+            return float(x["p"]) if _la_p(x.get("p")) else None
+    return None
+
+
+def hieu_chinh_p(phuong_phap: str, ps: list[float]) -> list[float]:
+    """p hiệu chỉnh, giữ thứ tự đầu vào. Bonferroni: min(1, m·p). Holm (giảm dần từng bước): p₍ᵢ₎·(m−i+1), giữ đơn
+    điệu không giảm. Benjamini–Hochberg (FDR, tăng dần từng bước): p₍ᵢ₎·m/i, giữ đơn điệu từ trên xuống; trần 1.
+    Trùng `statsmodels.stats.multitest.multipletests` (bonferroni · holm · fdr_bh) — test đối chiếu."""
+    if phuong_phap not in HD.PP_DA_SO_SANH:
+        raise ValueError(f"phương pháp đa so sánh không hỗ trợ: {phuong_phap!r} (chỉ {HD.PP_DA_SO_SANH})")
+    m = len(ps)
+    if phuong_phap == "bonferroni":
+        return [min(1.0, p * m) for p in ps]
+    thu_tu = sorted(range(m), key=lambda i: ps[i])
+    ra = [0.0] * m
+    if phuong_phap == "holm":
+        cao = 0.0
+        for r, i in enumerate(thu_tu):
+            cao = max(cao, min(1.0, (m - r) * ps[i]))
+            ra[i] = cao
+    else:
+        thap = 1.0
+        for r in range(m - 1, -1, -1):
+            i = thu_tu[r]
+            thap = min(thap, ps[i] * m / (r + 1))
+            ra[i] = thap
+    return ra
+
+
+def dss_hop_dong(hd: dict | None) -> dict:
+    """Trường `da_so_sanh` của hợp đồng SAP ({} khi hợp đồng vắng/cũ chưa có trường)."""
+    v = ((hd or {}).get("noi_dung") or {}).get("da_so_sanh")
+    return v if isinstance(v, dict) else {}
+
+
+def ho_hieu_chinh(ds: list) -> list[str]:
+    """id các phân tích thống kê viên đánh dấu vào họ hiệu chỉnh đa so sánh (theo thứ tự đặc tả)."""
+    return [pt["id"] for pt in ds if isinstance(pt, dict) and pt.get("ho_hieu_chinh") is True and pt.get("id")]
+
+
+def kiem_da_so_sanh_sap(ds: list, hd: dict | None) -> tuple[list[str], list[str]]:
+    """(lỗi, cảnh báo) của họ hiệu chỉnh trong đặc tả so với SAP §8 (hợp đồng).
+
+    SAP khai Bonferroni/Holm/FDR ⇒ họ phải có phân tích chính và ≥ 2 phân tích (đúng số so sánh SAP khai nếu có);
+    SAP khai không hiệu chỉnh hoặc §8 chưa đọc được ⇒ đặc tả KHÔNG được đánh dấu họ (hiệu chỉnh ngoài SAP)."""
+    dss = dss_hop_dong(hd)
+    pp = dss.get("phuong_phap")
+    loi: list[str] = []
+    canh_bao: list[str] = []
+    ho: list[dict] = []
+    for pt in ds:
+        if not isinstance(pt, dict) or "ho_hieu_chinh" not in pt:
+            continue
+        if pt["ho_hieu_chinh"] is not True:
+            loi.append(f"{pt.get('id')}: ho_hieu_chinh chỉ nhận true (không thuộc họ thì bỏ khoá)")
+        elif pt.get("chua_tu_dong"):
+            loi.append(f"{pt.get('id')}: phân tích «chưa tự động» không vào họ hiệu chỉnh được (máy không có p)")
+        else:
+            ho.append(pt)
+    ten = {"bonferroni": "Bonferroni", "holm": "Holm", "bh": "FDR Benjamini–Hochberg"}
+    if pp in HD.PP_DA_SO_SANH:
+        if not any(pt.get("vai") == "chinh" for pt in ho):
+            loi.append(f"SAP §8 khai hiệu chỉnh {ten[pp]} — phân tích chính phải nằm trong họ (ho_hieu_chinh: true)")
+        if len(ho) < 2:
+            loi.append(f"SAP §8 khai hiệu chỉnh {ten[pp]} — họ cần ≥ 2 phân tích đánh dấu ho_hieu_chinh: true "
+                       f"(đang có {len(ho)})")
+        n = dss.get("so_so_sanh")
+        if isinstance(n, int) and ho and len(ho) != n:
+            loi.append(f"SAP §8 khai {n} so sánh cho {ten[pp]} nhưng đặc tả có {len(ho)} phân tích trong họ")
+    elif ho:
+        ly = "khai KHÔNG hiệu chỉnh" if pp == "khong" else "chưa đọc được phương pháp hiệu chỉnh"
+        loi.append(f"đặc tả đánh dấu họ hiệu chỉnh ({', '.join(str(pt.get('id')) for pt in ho)}) nhưng SAP §8 {ly} — "
+                   "hiệu chỉnh ngoài SAP")
+    if hd is not None and pp is None:
+        canh_bao.append("SAP §8 chưa đọc được phương pháp đa so sánh ("
+                        + "; ".join(dss.get("mo_ho") or ["hợp đồng chưa có trường da_so_sanh"])
+                        + ") — G6-AUTO-16 sẽ «chưa đo được» khi có phân tích kiểm định")
+    return loi, canh_bao
+
+
+def khoi_da_so_sanh(dss: dict | None, ds: list, ket: list, alpha=None) -> dict:
+    """Khối `da_so_sanh` của chỉ mục từ kết quả lượt chạy `ket` — hàm DUY NHẤT; cổng G6-AUTO-16 gọi lại để tính lại."""
+    dss = dss or {}
+    pp = dss.get("phuong_phap")
+    p = {x["id"]: p_chinh(x.get("uoc_luong") or {}) for x in ket
+         if isinstance(x, dict) and x.get("trang_thai") == "DA_CHAY" and x.get("id")}
+    ra: dict = {"nguon": "SAP §8 — hợp đồng SAP (da_so_sanh)", "phuong_phap_sap": pp,
+                "so_ket_cuc_chinh": dss.get("so_ket_cuc_chinh")}
+    trong_ho: set[str] = set()
+    if pp in HD.PP_DA_SO_SANH:
+        ho = ho_hieu_chinh(ds)
+        trong_ho = set(ho)
+        ps = [p.get(i) for i in ho]
+        if not ho or any(v is None for v in ps):
+            thieu = [i for i in ho if p.get(i) is None]
+            ra |= {"trang_thai": "KHONG_TINH_DUOC", "ho": [{"id": i, "p_tho": p.get(i)} for i in ho],
+                   "ly_do": ("họ hiệu chỉnh trống" if not ho else
+                             "phân tích trong họ chưa chạy xong hoặc không có p số: " + ", ".join(thieu))}
+        else:
+            hc = hieu_chinh_p(pp, ps)
+            ra |= {"trang_thai": "DA_HIEU_CHINH", "alpha": alpha if _la_p(alpha) else None,
+                   "ho": [{"id": i, "p_tho": v, "p_hieu_chinh": a,
+                           **({"dat_alpha": a < float(alpha)} if _la_p(alpha) else {})}
+                          for i, v, a in zip(ho, ps, hc)]}
+    else:
+        ra["trang_thai"] = "KHONG_HIEU_CHINH" if pp == "khong" else "CHUA_DOC_DUOC_SAP"
+    vai = {x.get("id"): x.get("vai") for x in ket if isinstance(x, dict)}
+    ra["tham_do"] = sorted(i for i, v in p.items() if v is not None and vai.get(i) in VAI_THAM_DO and i not in trong_ho)
+    return ra
+
+
+def cham_da_so_sanh(dss: dict | None, ds: list, chi_muc: dict, alpha=None) -> tuple[bool | None, str]:
+    """G6-AUTO-16: (đạt | None = chưa đo được, chi tiết). Tính lại khối đa so sánh từ chính các ước lượng trong chỉ mục
+    và đặc tả hiện hành rồi so với khối đã ghi — sai/thiếu ⇒ không đạt; SAP §8 chưa đọc được mà có kiểm định ⇒ None."""
+    dss = dss or {}
+    ket = [x for x in (chi_muc or {}).get("phan_tich") or [] if isinstance(x, dict)]
+    co_p = [x.get("id") for x in ket
+            if x.get("trang_thai") == "DA_CHAY" and p_chinh(x.get("uoc_luong") or {}) is not None]
+    pp = dss.get("phuong_phap")
+    if not co_p and not ho_hieu_chinh(ds):
+        return True, "không có phân tích kiểm định giả thuyết (không có p) — đa so sánh không áp dụng"
+    if pp is None:
+        return None, ("SAP §8 chưa đọc được phương pháp đa so sánh ("
+                      + "; ".join(dss.get("mo_ho") or ["hợp đồng chưa có trường da_so_sanh"])
+                      + f") trong khi {len(co_p)} phân tích có p — chưa đo được")
+    cm = (chi_muc or {}).get("da_so_sanh")
+    if not isinstance(cm, dict):
+        return False, ("chỉ mục chưa có khối đa so sánh (lượt chạy trước khi có G6-AUTO-16) — chạy lại "
+                       "`python3 tools/chay_sap_g6.py chay --study <mã>`")
+    can = khoi_da_so_sanh(dss, ds, ket, alpha)
+    loi: list[str] = []
+    for k in ("phuong_phap_sap", "trang_thai", "tham_do"):
+        if cm.get(k) != can.get(k):
+            loi.append(f"{k}: chỉ mục ghi {cm.get(k)!r}, tính lại ra {can.get(k)!r}")
+    if pp in HD.PP_DA_SO_SANH:
+        if can["trang_thai"] != "DA_HIEU_CHINH":
+            loi.append(f"không tính được p hiệu chỉnh — {can.get('ly_do')}")
+        ghi = {x.get("id"): x for x in cm.get("ho") or [] if isinstance(x, dict)}
+        tinh = {x["id"]: x for x in can.get("ho") or []}
+        if set(ghi) != set(tinh):
+            loi.append(f"họ hiệu chỉnh trong chỉ mục ({', '.join(map(str, ghi))}) khác đặc tả hiện hành "
+                       f"({', '.join(tinh)})")
+        for i, x in tinh.items():
+            g = ghi.get(i) or {}
+            for kp in ("p_tho", "p_hieu_chinh"):
+                if x.get(kp) is None:
+                    continue
+                if not _la_p(g.get(kp)) or abs(float(g[kp]) - x[kp]) > SAI_SO_P:
+                    loi.append(f"{i}: {kp} trong chỉ mục {g.get(kp)!r} ≠ tính lại {x[kp]:.6g}")
+    if loi:
+        return False, "đa so sánh SAP §8 không khớp: " + "; ".join(loi[:4])
+    if pp in HD.PP_DA_SO_SANH:
+        ten = {"bonferroni": "Bonferroni", "holm": "Holm", "bh": "FDR Benjamini–Hochberg"}[pp]
+        return True, (f"SAP §8 {ten}: {len(can['ho'])} p hiệu chỉnh khớp tính lại; {len(can['tham_do'])} phân tích "
+                      "phụ/nhóm nhỏ ngoài họ dán nhãn thăm dò")
+    return True, (f"SAP §8 không hiệu chỉnh: {len(can['tham_do'])} phân tích phụ/nhóm nhỏ có p dán nhãn thăm dò "
+                  "(không hiệu chỉnh đa so sánh)")
 
 
 def neo_cua(pt: dict) -> list[str]:
@@ -1296,6 +1490,8 @@ def lenh_chay(args) -> int:
         "canh_bao": (["ĐỀ TÀI GIẢ LẬP — đặc tả chưa duyệt"] if k["duyet"] != "DA_DUYET" else []),
         "disclaimer": CAN_KIEM,
     }
+    # 05/12/2026 (G6-AUTO-16): p hiệu chỉnh theo SAP §8 + nhãn thăm dò — cổng tính lại bằng ĐÚNG khoi_da_so_sanh
+    chi_muc["da_so_sanh"] = khoi_da_so_sanh(k.get("da_so_sanh_sap"), k["phan_tich"], ket, k.get("alpha_sap"))
     md_hinh = ""
     if not getattr(args, "khong_ve", False):  # 21/11/2026: tự sinh biểu đồ kết quả theo thiết kế (hinh_g6)
         try:
@@ -1462,9 +1658,13 @@ def md_chi_muc(cm: dict, hinh: str | None = None) -> str:
             f"{'có' if cm['kiem_cheo'] else 'không'}", "",
             "| id | vai | SAP | trạng thái | gate | ước lượng chính | kiểm chéo |",
             "|---|---|---|---|---|---|---|"]  # fmt: skip
+    dss = cm.get("da_so_sanh") if isinstance(cm.get("da_so_sanh"), dict) else {}
+    tham_do = set(dss.get("tham_do") or [])
     for x in cm["phan_tich"]:
         u = x.get("uoc_luong") or {}
         chinh = dinh_dang_uoc_luong(u) or x.get("ly_do") or ""
+        if x["id"] in tham_do:
+            chinh = f"{chinh} — *thăm dò*"
         dong.append(f"| {x['id']} | {x['vai']} | {x.get('sap_muc') or ''} | {x['trang_thai']} | {x.get('gate', '—')} | "
                     f"{str(chinh)[:160].replace('|', '/')} | {x.get('kiem_cheo', '—')} |")  # fmt: skip
     dong += ["", "*Ghi chú:* PR: tỷ số tỷ lệ hiện mắc; OR: tỷ số chênh; HR: tỷ số nguy cơ tức thời; AUC: diện tích "
@@ -1474,6 +1674,7 @@ def md_chi_muc(cm: dict, hinh: str | None = None) -> str:
                  "**Biểu đồ. Ước lượng của phân tích chính, phân tích nhóm nhỏ và phân tích độ nhạy kèm KTC 95%**", "",
                  "*Ghi chú:* Điểm là ước lượng, đoạn ngang là KTC 95%; đường dọc tại 1 là không có liên quan; trục "
                  "hoành theo thang log."]
+    dong += md_da_so_sanh(dss)
     cho = [x for x in cm["phan_tich"] if x["trang_thai"] == "CHUA_TU_DONG"]
     if cho:
         dong += ["", "## Chờ thống kê viên làm tay (hệ chưa có công cụ)", ""]
@@ -1481,6 +1682,34 @@ def md_chi_muc(cm: dict, hinh: str | None = None) -> str:
     dong += ["", "Bảng đầy đủ của từng phân tích: các tệp `<gate>_*.txt` và `<gate>_analysis_summary.json`.", "",
              CAN_KIEM]  # fmt: skip
     return "\n".join(dong) + "\n"
+
+
+def md_da_so_sanh(dss: dict) -> list[str]:
+    """Mục «Đa so sánh (SAP §8)» của chỉ mục Markdown — trống khi chỉ mục chưa có khối (lượt chạy cũ)."""
+    if not dss:
+        return []
+    ten = {"bonferroni": "Bonferroni", "holm": "Holm", "bh": "FDR Benjamini–Hochberg"}
+    tt = dss.get("trang_thai")
+    dong = ["", "## Đa so sánh (SAP §8)", ""]
+    if tt == "DA_HIEU_CHINH":
+        a = dss.get("alpha")
+        dong += [f"Hiệu chỉnh theo SAP §8: **{ten.get(dss.get('phuong_phap_sap'), dss.get('phuong_phap_sap'))}**"
+                 + (f" — so với α = {_so(a, 3)}" if a is not None else "") + ".", "",
+                 "| id | p thô | p hiệu chỉnh |", "|---|---|---|"]
+        dong += [f"| {x.get('id')} | {_p(x.get('p_tho'))} | {_p(x.get('p_hieu_chinh'))} |" for x in dss.get("ho") or []]
+    elif tt == "KHONG_HIEU_CHINH":
+        n = dss.get("so_ket_cuc_chinh")
+        dong.append("SAP §8 khai KHÔNG hiệu chỉnh đa so sánh" + (f" ({n} kết cục chính)" if n else "") + ".")
+    elif tt == "KHONG_TINH_DUOC":
+        dong.append(f"⚠ Không tính được p hiệu chỉnh theo SAP §8: {dss.get('ly_do')}.")
+    else:
+        dong.append("⚪ SAP §8 chưa đọc được phương pháp đa so sánh — chưa đo được "
+                    "(không phải «không cần hiệu chỉnh»).")
+    if dss.get("tham_do"):
+        dong += ["", "Phân tích **thăm dò** (có p nhưng không hiệu chỉnh đa so sánh — chỉ diễn giải như tạo giả "
+                     "thuyết, "
+                 "không dùng để xác nhận): " + ", ".join(f"`{i}`" for i in dss["tham_do"]) + "."]
+    return dong
 
 
 def lenh_ket_qua(args) -> int:

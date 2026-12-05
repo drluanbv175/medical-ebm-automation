@@ -102,9 +102,11 @@ def test_chung_h_dau_cuoi_g6_8_thiet_ke_toi_ready_va_xac_nhan_gan_dau(tmp_path, 
             if k["pass"] is not True and k["id"] != "G6-HUMAN-01"
             and not (thiet_ke == "qualitative" and k["id"] in ("G6-AUTO-02", "G6-AUTO-03"))]
     # 05/12/2026 (G6-AUTO-13/14, phương án (b) bác sĩ duyệt): script đã sinh + kiểm nhưng SAP CHƯA chạy trên dữ liệu
-    # khoá ⇒ bản nháp, lý do DUY NHẤT là G6-AUTO-13 ◌ (diễn giải 12 và nguồn gốc 14 chưa đo được vì chưa có kết quả).
+    # khoá ⇒ bản nháp, lý do DUY NHẤT là G6-AUTO-13 ◌ (diễn giải 12 và nguồn gốc 14 chưa đo được vì chưa có kết quả;
+    # 05/12/2026 khối 2: đa so sánh 16 cũng chưa đo được khi chưa có chỉ mục — không phải vi phạm).
     assert bao["status"] == "DRAFT_NEEDS_HUMAN_PARAMETERS", chua
-    assert [c for c in chua if c[0] not in ("G6-AUTO-12", "G6-AUTO-13", "G6-AUTO-14")] == [], chua
+    assert [c for c in chua if c[0] not in ("G6-AUTO-12", "G6-AUTO-13", "G6-AUTO-14", "G6-AUTO-16")] == [], chua
+    assert _ck(bao, "G6-AUTO-16")["pass"] is None and "chưa có chỉ mục" in _ck(bao, "G6-AUTO-16")["detail"]
     assert _ck(bao, "G6-AUTO-13")["pass"] is None and "chưa có chỉ mục G6_SAP_ket_qua.json" in \
         _ck(bao, "G6-AUTO-13")["detail"]
     # Thống kê viên chạy TRỌN SAP theo đặc tả đã duyệt (đồ gá phủ đủ SAP của thiết kế) ⇒ READY
