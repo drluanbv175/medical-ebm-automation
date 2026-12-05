@@ -339,8 +339,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: gộp nhánh chính (tới 495e232b, đã có #524) vào M7 bước 3 — gỡ xung đột SHA, sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (đã có #532 đồng bộ tham-dinh-grade-nnt, tham-dinh-phe-binh) — gỡ xung đột SHA, sinh
 # lại manifest.
+# 06/12/2026: đồng bộ bản sao tham-dinh-grade-nnt.md, tham-dinh-phe-binh.md với nguồn gốc
+# (tools/dong_bo_agent_y_khoa.py).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "5c8f0b958745f89133c2087a24751193bc159dbad9c9116ec7d30775b249a150"
+    "c64406fd03ade2ba934c3e9415696a422a14816d064b7bbfdc91e68b626c22a8"
 )
 
 MINIMUM_AGENT_COUNT = 64
