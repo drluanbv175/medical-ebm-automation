@@ -99,6 +99,17 @@ def _them_khoa(q: Path, gate: str) -> None:
     K._luu_so(q, so, "KHOA", gate, TN, f"{gate}: khoá (kiểm thử)", {"bam": "b" * 16})
 
 
+def _mo_lai_va_khoa(goc: Path, ma: str) -> None:
+    """P-13 (05/12/2026, việc M4): khắc phục đi qua PHIÊN BẢN MỚI — mở từng khâu CAPA khai phải mở lại rồi khoá lại
+    (chụp sổ; chuẩn khoá DAT ngoại tuyến) trước khi sang đánh giá hiệu lực. Fixture cũ đi thẳng tới
+    CHO_DANH_GIA_HIEU_LUC mà không mở khâu nào — đúng lỗ M4 đóng lại (`capa.khau_chua_mo_theo_capa`)."""
+    q = _q(goc)
+    for g in C.doc_capa(q, ma)["anh_huong"]["khau_phai_mo_lai"]:
+        K.mo(q, g, ma, TN, f"sửa {g} theo {ma}")
+    K.chup(q, goc / "exports" / ST, ST, TN, ghi=True,
+           trang_thai=lambda s, o: {g: g in ("G0", "G1", "G3") for g in Q.CONG})
+
+
 def _toi_da_phan_tich(q: Path, **ah) -> str:
     ma = _capa(q)
     pt = dict(PHAN_TICH, anh_huong=dict(PHAN_TICH["anh_huong"], **ah))
@@ -352,6 +363,7 @@ def test_cho_danh_gia_lo_khau_moi_quay_ve_dang_khac_phuc(repo):
     ma = _toi_da_phan_tich(q)
     C.cap_nhat(q, ma, KHAC_PHUC, TN)
     C.chuyen(q, ma, "DANG_KHAC_PHUC", TN)
+    _mo_lai_va_khoa(repo, ma)
     C.cap_nhat(q, ma, XONG, TN)
     C.chuyen(q, ma, "CHO_DANH_GIA_HIEU_LUC", TN)
     _them_khoa(q, "G5")
@@ -366,6 +378,7 @@ def test_cho_danh_gia_khong_lo_khau_moi_thi_giu_trang_thai(repo):
     ma = _toi_da_phan_tich(q)
     C.cap_nhat(q, ma, KHAC_PHUC, TN)
     C.chuyen(q, ma, "DANG_KHAC_PHUC", TN)
+    _mo_lai_va_khoa(repo, ma)
     C.cap_nhat(q, ma, XONG, TN)
     C.chuyen(q, ma, "CHO_DANH_GIA_HIEU_LUC", TN)
     kq = C.tac_dong(q, ma, TN)
