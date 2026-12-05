@@ -330,11 +330,14 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: dieu-phoi-nghien-cuu.md — khâu PHẢI MỞ LẠI theo CAPA (buoc_dang_mo, việc N2); gộp nhánh chính lần 2
 # (tới cf53e361) — gỡ xung đột SHA, sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 495e232b Merge pull request #524 from drluanbv175/fix/buoc-dang-mo-doc-…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: dạy bien-so-nghien-cuu / thiet-ke-nghien-cuu vai «ton_hai» (biến tổn hại → SAP §15, không vào Bảng
 # 1; MT-13), bản gốc PR docs/tach-ton-hai-bang1-20261205, sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (tới 495e232b #524) — gỡ xung đột SHA, sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (đã có #532) vào tách tổn hại — gỡ xung đột SHA, sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "f97f778c2910b629c8ef2d024988bc3c948091e7cea64025d71e1021fa0ee9a2"
+    "f64854f6b67db9cd9cc4c8a7ce43fbaec4b85ea358c128ec33f7bd3e98b862f4"
 )
 
 MINIMUM_AGENT_COUNT = 64
