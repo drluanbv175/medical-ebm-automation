@@ -61,6 +61,12 @@ SAP khai Bonferroni/Holm/FDR ⇒ chỉ mục phải có p hiệu chỉnh của �
 LẠI ra cùng giá trị; phân tích phụ/nhóm nhỏ có p mà ngoài họ ⇒ phải dán nhãn THĂM DÒ (cả khi SAP khai không hiệu
 chỉnh). Sai/thiếu ⇒ CHẶN; §8 chưa đọc được mà có kiểm định ⇒ ◌ + bản nháp. Trước đây SAP cam kết hiệu chỉnh nhưng bộ
 máy không tính và cổng không đối chiếu.
+(4) G6-AUTO-15 — giả định của mô hình chính được kiểm và xử lý theo SAP (NTC-G6-6 MỚI, cùng lời duyệt; SAMPL PMID
+25441757): bộ máy ghi chẩn đoán THẬT vào tóm tắt (Cox: Schoenfeld · thứ bậc: Brant · tuyến tính: Breusch–Pagan + HC3 ·
+Poisson vững: phân tán · logistic/dự báo: EPV, hội tụ · gộp: Q · chuỗi thời gian: ρ); `gia_dinh_mo_hinh.khoi` phán theo
+cách xử lý ô «Giả định» SAP §5 định trước (hợp đồng `gia_dinh`). Vi phạm mà SAP không định trước cách xử lý, hoặc bộ
+máy chưa chạy được cách xử lý đó, hoặc khối chỉ mục lệch tính lại ⇒ CHẶN; chẩn đoán vắng/lỗi ⇒ ◌ + bản nháp. Trước đây
+giả định mô hình không phải tiêu chí cổng.
 
 Dùng:  python3 tools/g6_quality_gate.py --study <mã>     (tự chạy cuối run_g6_auto)
 """
@@ -82,7 +88,8 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.6.0"  # 05/12/2026: + G6-AUTO-16 (đa so sánh khớp SAP §8 — NTC-G6-3)
+VERSION = "1.7.0"  # 05/12/2026: + G6-AUTO-15 (giả định mô hình chính kiểm và xử lý theo SAP §5 — NTC-G6-6)
+# 1.6.0 (05/12/2026): G6-AUTO-16 (đa so sánh khớp SAP §8 — NTC-G6-3)
 # 1.5.0 (05/12/2026): G6-AUTO-13 (chạy TRỌN SAP) + G6-AUTO-14 (nguồn gốc dữ liệu khoá) — NTC-G6-1
 # 1.4.0 (23/11/2026): G6-AUTO-09 thêm phần lượt chạy — phương pháp SAP §4 ↔ tóm tắt G6 đã chạy
 # 1.3.0 (14/11/2026): G6-AUTO-11 — SAP §4 gọi postStratify( ⇒ script phải chạy svydesign( + postStratify(
@@ -1089,6 +1096,9 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     # ── G6-AUTO-16 (NTC-G6-3; cùng lời duyệt 05/12/2026): đa so sánh khớp SAP §8 — p hiệu chỉnh tính lại khớp chỉ mục,
     #     phân tích phụ/nhóm nhỏ có p ngoài họ dán nhãn thăm dò. Sai/thiếu ⇒ CHẶN; §8 chưa đọc được ⇒ ◌ bản nháp.
     trang_thai = _cham_da_so_sanh(thu_muc, add, trang_thai, hop_dong if not loi_hop_dong else None)
+    # ── G6-AUTO-15 (NTC-G6-6 MỚI; cùng lời duyệt 05/12/2026): giả định của mô hình chính được kiểm và xử lý theo SAP §5
+    #     — chẩn đoán THẬT trong tóm tắt lượt chính, phán lại bằng ĐÚNG gia_dinh_mo_hinh.khoi, so với khối chỉ mục.
+    trang_thai = _cham_gia_dinh(thu_muc, add, trang_thai, hop_dong if not loi_hop_dong else None)
 
     if any(k["blocking"] and k["pass"] is False for k in ket):
         trang_thai = "BLOCKED"
@@ -1204,6 +1214,56 @@ def _cham_da_so_sanh(thu_muc: Path, add, trang_thai: str, hop_dong: dict | None)
     alpha = ((hop_dong.get("noi_dung") or {}).get("gia_thuyet") or {}).get("alpha")
     dat, chi_tiet = CS6.cham_da_so_sanh(CS6.dss_hop_dong(hop_dong), ds, cm, alpha)
     add("G6-AUTO-16", dat, chi_tiet, dat is False)
+    return trang_thai if dat else _DRAFT
+
+
+def _cham_gia_dinh(thu_muc: Path, add, trang_thai: str, hop_dong: dict | None) -> str:
+    """G6-AUTO-15 — giả định của mô hình chính được kiểm và xử lý theo SAP (NTC-G6-6). Trả trạng thái cổng.
+
+    Tính lại khối `gia_dinh` bằng ĐÚNG `gia_dinh_mo_hinh.khoi` từ tóm tắt lượt chính `G6_analysis_summary.json` (chẩn
+    đoán THẬT bộ máy tính trên dữ liệu đã khoá) + hợp đồng SAP (ô «Giả định» §5, phương pháp biến cố hiếm §5), rồi so
+    với khối chỉ mục đã ghi. Vi phạm không có cách xử lý SAP định trước/bộ máy chưa chạy được cách xử lý, khối thiếu hay
+    lệch ⇒ CHẶN — ước lượng của mô hình vi phạm giả định không được báo như hợp lệ (SAMPL, PMID 25441757). Chưa có tóm
+    tắt/chỉ mục, hợp đồng không dùng được (G6-AUTO-09 đã chặn), chẩn đoán vắng ⇒ ◌ + bản nháp."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415 — import lười (chay_sap_g6 import lười cổng này)
+    import gia_dinh_mo_hinh as GD  # noqa: PLC0415
+
+    tom_p, cm_p = thu_muc / CS6.TEP_TOM_TAT_CHINH, thu_muc / CS6.TEP_KQ_JSON
+    if not cm_p.is_file():
+        add("G6-AUTO-15", None, f"chưa có chỉ mục {CS6.TEP_KQ_JSON} (SAP chưa chạy) — chưa đo được giả định của mô "
+                                "hình chính")
+        return _DRAFT
+    if hop_dong is None:
+        add("G6-AUTO-15", None, "hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiết) — chưa đối chiếu được "
+                                "cách xử lý giả định theo SAP §5")
+        return _DRAFT
+    try:
+        cm = json.loads(cm_p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        add("G6-AUTO-15", None, f"không đọc được chỉ mục ({type(exc).__name__}) — chưa đo được giả định")
+        return _DRAFT
+    if not isinstance(cm, dict):
+        add("G6-AUTO-15", None, "chỉ mục không phải đối tượng JSON — chưa đo được giả định")
+        return _DRAFT
+    # phân tích chính định tính (kiểm bằng chứng thủ tục) không có mô hình thống kê, không sinh tóm tắt ⇒ không áp dụng
+    dinh_tinh = GD.chinh_dinh_tinh(cm.get("phan_tich"))
+    tom = None
+    if not dinh_tinh:
+        if not tom_p.is_file():
+            add("G6-AUTO-15", None, f"chưa có {CS6.TEP_TOM_TAT_CHINH} (phân tích chính chưa chạy) — chưa đo được giả "
+                                    "định của mô hình chính")
+            return _DRAFT
+        try:
+            tom = json.loads(tom_p.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            add("G6-AUTO-15", None, f"không đọc được {CS6.TEP_TOM_TAT_CHINH} ({type(exc).__name__}) — chưa đo được giả "
+                                    "định")
+            return _DRAFT
+        if not isinstance(tom, dict):
+            add("G6-AUTO-15", None, f"{CS6.TEP_TOM_TAT_CHINH} không phải đối tượng JSON — chưa đo được giả định")
+            return _DRAFT
+    dat, chi_tiet = GD.cham(cm.get("gia_dinh"), tom, hop_dong, dinh_tinh=dinh_tinh)
+    add("G6-AUTO-15", dat, chi_tiet, dat is False)
     return trang_thai if dat else _DRAFT
 
 

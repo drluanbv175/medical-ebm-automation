@@ -133,6 +133,10 @@ def _dien_ban_thao(text: str, n: int) -> str:
     # chép kết quả của chính phân tích đó vào ô, KHÔNG xoá tiêu đề (xoá = báo cáo chọn lọc, G7-AUTO-08 chặn).
     text = re.sub(r"^(\*\*`[^`]+`\*\*[^\n]*?): \[CẦN KẾT QUẢ THẬT[^\]\n]*\]",
                   r"\1: kết quả tác giả đã chép từ tóm tắt G6 của chính phân tích này", text, flags=re.MULTILINE)
+    # 05/12/2026: mục §5 bộ sinh ĐÃ chép từ G6 (vd bằng chứng thủ tục định tính DA_KIEM) mang nhãn «đối chiếu G6» ở
+    # cuối — tác giả đối chiếu với chỉ mục G6 rồi GỠ NHÃN, giữ nguyên dòng (xoá dòng = báo cáo chọn lọc, G7-AUTO-08).
+    text = re.sub(r"^(\*\*`[^`]+`\*\*[^\n]*?) " + re.escape(G7A.NHAN_DOI_CHIEU_G6) + r"[ \t]*$", r"\1", text,
+                  flags=re.MULTILINE)
     chu_thich = G8Q._G7_TEMPLATE_PATTERNS[1][1]
     giu = []
     for dong in text.splitlines():
@@ -177,11 +181,18 @@ def _ghi_tom_tat_g6(out: Path, study: str, thiet_ke: str, n: int, **de) -> Path:
                     else "extracted", "n_total": n, "locked_data_sha256": sha, "generated": bay_gio}
     else:
         p = out / "G6_analysis_summary.json"
-        # 05/12/2026 (G6-AUTO-14): bộ máy ghi kèm sha256 ĐO LẠI trên tệp khoá lúc chạy (đồ gá: = tệp khoá thật)
-        noi_dung = _G6LT.co_nguon_goc({"study": study, "gate": "G6", "generated": bay_gio, "data_lock": {"sha256": sha},
-                                       "n_total": n, "disclaimer": "Cần bác sĩ kiểm chứng."}, out)
+        # 05/12/2026 (G6-AUTO-14): bộ máy ghi kèm sha256 ĐO LẠI trên tệp khoá lúc chạy (đồ gá: = tệp khoá thật).
+        # 05/12/2026 (G6-AUTO-15): tóm tắt lượt chính mang khối MÔ HÌNH CHÍNH (lượt chạy của đồ gá _G6LT đã ghi) — giữ
+        # khối đó, chỉ cập nhật siêu dữ liệu; chỉ mục tính lại khối giả định như lượt chạy thật ghi cùng lúc.
+        cu = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+        noi_dung = _G6LT.co_nguon_goc({**cu, "study": study, "gate": "G6", "generated": bay_gio,
+                                       "data_lock": {"sha256": sha}, "n_total": n,
+                                       "disclaimer": "Cần bác sĩ kiểm chứng."}, out)
     noi_dung.update(de)
-    return _ghi(p, json.dumps(noi_dung, ensure_ascii=False))
+    ra = _ghi(p, json.dumps(noi_dung, ensure_ascii=False))
+    if p.parent == out and (out / "G6_SAP_ket_qua.json").is_file():
+        _G6LT.cap_nhat_gia_dinh(out)
+    return ra
 
 
 # 30/11/2026 (G7-AUTO-10, NTC-G7-6 — bác sĩ duyệt): người thật viết bản diễn giải G6.5 (dien-giai-ket-qua) TRƯỚC bản
@@ -295,8 +306,17 @@ def test_chung_h_dau_cuoi_g7_8_thiet_ke_toi_pass_va_xac_nhan_gan_dau(tmp_path, m
     assert bao["status"] == G7Q.STATUS_DRAFT_READY, _chua_dat(bao)
     for ma_tc in ("G7-AUTO-00", "G7-AUTO-01", "G7-AUTO-01b", "G7-AUTO-02", "G7-AUTO-04", "G7-AUTO-06"):
         assert _ck(bao, ma_tc)["status"] == "PASS", (ma_tc, _ck(bao, ma_tc)["evidence"])
-    assert _ck(bao, "G7-AUTO-03")["status"] == "REVIEW" and "thiếu G6_analysis_summary" in _ck(bao, "G7-AUTO-03")[
-        "evidence"], "chưa chạy phân tích ⇒ chưa có kết quả thật"
+    # 05/12/2026 (G6-AUTO-15): G6 PASS nghĩa là SAP ĐÃ chạy trọn — tóm tắt lượt chính có mặt (chay_sap_g6 coi thiếu tóm
+    # tắt là LỖI). Khung G7 vẫn REVIEW vì bác sĩ chưa chốt results_final; nhánh «thiếu tóm tắt» kiểm bằng cách gỡ tạm.
+    k3 = _ck(bao, "G7-AUTO-03")
+    assert k3["status"] == "REVIEW" and "results_final=False" in k3["evidence"], k3
+    tom_g6 = out / "G6_analysis_summary.json"
+    luu = tom_g6.read_bytes()
+    tom_g6.unlink()
+    k3 = _ck(_cham(study, out, goc), "G7-AUTO-03")
+    assert k3["status"] == "REVIEW" and "thiếu G6_analysis_summary" in k3["evidence"], \
+        "chưa có tóm tắt phân tích ⇒ chưa có kết quả thật"
+    tom_g6.write_bytes(luu)
     ban_khung = (out / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")
     assert "(G4=LOCKED)" not in ban_khung and "Helsinki 2013" not in ban_khung
 

@@ -320,8 +320,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 # 05/12/2026: chép 2 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 # 05/12/2026: chép 3 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 05/12/2026: chép 7 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 05/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (người kiểm gia_dinh_mo_hinh.py — G6-AUTO-15).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "15e14036e327247fc94271c0e66985c5f00ca2c64ce37cfd7f2d04be0571feaf"
+    "68eba5978fe8a77174b8d0fbd9d3749509e71c7fbf266240ec841800e5985406"
 )
 
 MINIMUM_AGENT_COUNT = 64

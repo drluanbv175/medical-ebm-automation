@@ -104,7 +104,9 @@ def test_hop_dong_v4_mang_da_so_sanh_v3_van_hop_le():
     sap = "# SAP\n\n### §8 ĐA SO SÁNH\n\n" + _than8("Holm cho 2 kết cục chính", "2")
     nd = HD.rut_noi_dung(sap)
     assert nd["da_so_sanh"]["phuong_phap"] == "holm" and nd["da_so_sanh"]["so_ket_cuc_chinh"] == 2
-    assert HD.SCHEMA == "ebm.g4_sap_contract/4" and HD.SCHEMA_V3 in HD.SCHEMA_HO_TRO
+    # khối 3 (05/12/2026) nâng hiện hành lên v5 (`gia_dinh`); v4 — phiên bản đưa `da_so_sanh` vào — vẫn hợp lệ
+    assert HD.SCHEMA_V4 == "ebm.g4_sap_contract/4" and {HD.SCHEMA_V4, HD.SCHEMA_V3} <= set(HD.SCHEMA_HO_TRO)
+    assert "da_so_sanh" in HD.KHOA_V4 and HD.KHOA_THEO_SCHEMA[HD.SCHEMA_V4] == HD.KHOA_V4
     assert "da_so_sanh" not in HD.KHOA_V3 and HD.KHOA_THEO_SCHEMA[HD.SCHEMA_V3] == HD.KHOA_V3
 
 

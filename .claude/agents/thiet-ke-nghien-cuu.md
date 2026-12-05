@@ -281,6 +281,19 @@ máy tính tự động — khai trong SAP, phần tính do thống kê viên l�
 tầng (kết cục chính không hiệu chỉnh, Holm/FDR chỉ cho họ kết cục phụ; gatekeeping) cũng chưa có bộ máy đối chiếu: máy
 đọc là «chưa đo được» (không đoán thành họ chính) — ghi rõ trong SAP để thống kê viên xử lý.
 
+**Máy đọc ô «Giả định» §5 (05/12/2026 — G6-AUTO-15, NTC-G6-6; SAMPL, PMID 25441757):** cổng G6 đọc ĐÚNG ô
+`- **Giả định:** …` của §5 (bộ đọc `tools/hop_dong_sap.py::gia_dinh_sap`; ô «Giả định: MAR» của §6 là dữ liệu thiếu, không
+thuộc trường này) để biết cách XỬ LÝ đã định trước khi giả định của mô hình chính bị vi phạm. Ghi theo từng phép kiểm của
+họ mô hình: tuyến tính «Breusch–Pagan; phương sai không đều ⇒ sai số vững HC3»; thứ bậc «Brant; vi phạm ⇒ partial
+proportional odds / generalized ordered logit»; Cox «Schoenfeld; vi phạm ⇒ Cox phân tầng / hệ số thay đổi theo thời gian /
+RMST»; logistic/EPV thấp ⇒ dòng «Biến cố hiếm» §5 (đã có). Để nguyên nhãn «[CẦN kiểm tra PH / normality …]» = không định
+trước gì: vi phạm trên dữ liệu thật ⇒ G6 CHẶN (không ai được chọn cách xử lý sau khi thấy dữ liệu). Cụm đứng sau từ phủ
+định cùng mệnh đề («không dùng HC3») không tính; vế điều kiện trước «⇒ / → / thì» không phủ định vế xử lý. Bộ máy G6 hiện
+chạy được HC3 và phương pháp biến cố hiếm; tỷ lệ odds từng phần và Cox phân tầng/theo thời gian CHƯA có bộ máy ⇒ vẫn khai
+trong SAP (định trước là đúng chuẩn), vi phạm thật sẽ được báo chặn để bác sĩ quyết. Agent này là NGƯỜI KIỂM của `tools/gia_dinh_mo_hinh.py` (sổ
+công cụ): đối chiếu mục «Giả định của mô hình chính (SAP §5)» trong `G6_SAP_ket_qua.md` với đúng ô §5 đã khoá —
+cách xử lý máy ghi «đã áp dụng» phải là cách SAP định trước, không phải cách chọn sau khi xem dữ liệu.
+
 ### SAP §9 — Phân tích nhạy cảm
 ```
 1. ___ (lý do: ___) → kỳ vọng: ___
