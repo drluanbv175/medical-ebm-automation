@@ -317,9 +317,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 04/12/2026: co-mau-nghien-cuu.md + phan-tich-thong-ke.md — chuỗi thời gian ngắt quãng (bộ tính G3 Turner 2021, phân
 # tích G6 hồi quy phân đoạn tools/hoi_quy_phan_doan.py) — sinh lại manifest.
 # 05/12/2026: phan-tich-thong-ke.md — danh mục hình «its» + lệnh bieu_do_bao_cao.py chuoi-thoi-gian — sinh lại manifest.
+# 05/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
 # 05/12/2026: co-mau-nghien-cuu.md — bộ tính trước–sau ghép cặp (t ghép cặp / McNemar) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "465dc0a0cef00c9a21808918970c18da01a7ef9835ef43f5a36a1eb28de84f75"
+    "0307416a64395aa5a4911c7f7121a931cbf3a9c9c6ce83499089fa14fb4b2234"
 )
 
 MINIMUM_AGENT_COUNT = 64
