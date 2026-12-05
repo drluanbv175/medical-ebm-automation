@@ -965,12 +965,50 @@ _CONSORT: Dict[str, tuple] = {
 }
 
 
-def _muc_consort() -> List[MucKiem]:
+#: 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», trọn vòng `rct_buoc_thang`): CONSORT 2025 22a/25 đòi số và
+#: bảng nền «theo từng NHÓM» — thử nghiệm bậc thang và bắt chéo không có nhóm song song. Chuẩn của biến thể thay đơn vị
+#: (nguyên văn, đã đọc toàn văn PMC): CONSORT-SW 2018 (Hemming 2018, PMID 30413417) mục 13a/15 «for each treatment
+#: condition or allocated sequence»; CONSORT crossover 2019 (Dwan 2019, PMID 31366597) mục 13a «separately for each
+#: sequence and period», mục 15 «by sequence and period» (E&E: đặc điểm ổn định trình bày một lần; bảng mẫu của bài theo
+#: trình tự). Từ khi G7 viết đúng đơn vị đó, đòi chữ «nhóm» làm 22a/25 THIẾU giả (đo: bản thảo bậc thang trọn vòng).
+#: Chỉ thay ĐÚNG yếu tố đơn vị (và «nhận can thiệp» của bậc thang — hộp «Nhận điều kiện theo lịch đã phân bổ»), chỉ khi
+#: biến thể được khai — mẫu chung của RCT song song giữ nguyên.
+_DON_VI_SW = (r"(điều kiện|trình tự) (can thiệp|chứng)|(mỗi|từng|theo) (điều kiện|trình tự)|"
+              r"each (treatment )?condition|allocated sequence")
+_DON_VI_BC_NEN = r"(theo|mỗi|từng) trình tự|trình tự (can thiệp|chứng)|by sequence"
+_CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
+    "stepped_wedge": {
+        "22a": ("Theo từng điều kiện hoặc trình tự được phân bổ (CONSORT-SW 2018 mục 13a): số được phân bổ, nhận điều "
+                "kiện dự định, được phân tích kết cục chính.",
+                {"số nhận can thiệp": _y("số nhận điều kiện dự định",
+                                         r"(?<!hông )nhận (điều kiện|can thiệp)[^.;\n]{0,40}\d|received intended",
+                                         so_lieu=True),
+                 "theo từng nhóm": _y("theo từng điều kiện hoặc trình tự", _DON_VI_SW)}),
+        "25": ("Có bảng đặc điểm nền theo điều kiện hoặc trình tự được phân bổ (CONSORT-SW 2018 mục 15).",
+               {"theo nhóm": _y("theo điều kiện hoặc trình tự", _DON_VI_SW)}),
+    },
+    "crossover": {
+        "22a": ("Số được phân bổ, nhận can thiệp dự định, được phân tích kết cục chính — riêng từng trình tự và giai "
+                "đoạn (CONSORT crossover 2019 mục 13a).",
+                {"theo từng nhóm": _y("theo từng trình tự và giai đoạn", TC.TRINH_TU_VA_GIAI_DOAN)}),
+        "25": ("Có bảng đặc điểm nền theo trình tự (CONSORT crossover 2019 mục 15).",
+               {"theo nhóm": _y("theo trình tự", _DON_VI_BC_NEN)}),
+    },
+}
+
+
+def _muc_consort(bien_the: Optional[str] = None) -> List[MucKiem]:
+    """Mục CONSORT 2025 của bản thảo; `bien_the` thay yếu tố đơn vị theo `_CONSORT_BIEN_THE` (05/12/2026)."""
     van = {ma: (phan, chu_de, nv) for ma, phan, chu_de, nv in CBC.CONSORT_2025_ITEMS}
     assert set(van) == set(_CONSORT), "mã CONSORT 2025 lệch giữa kho nguyên văn và bảng tiêu chí"
+    doi_bt = _CONSORT_BIEN_THE.get(str(bien_the or ""), {})
     ra = []
     for ma, tc in _CONSORT.items():
         phan, tieu_chi, yeu_to = tc[:3]
+        if ma in doi_bt:
+            tieu_chi, doi = doi_bt[ma]
+            assert set(doi) <= {y.ten for y in yeu_to}, f"CONSORT 2025 {ma}: yếu tố thay theo biến thể lệch mục gốc"
+            yeu_to = tuple(doi.get(y.ten, y) for y in yeu_to)
         khi, ly_do = (tc[3], tc[4]) if len(tc) > 4 else (None, "")
         cung = bool(tc[5]) if len(tc) > 5 else False
         ra.append(MucKiem("CONSORT 2025", ma, van[ma][1], van[ma][2], tieu_chi, tuple(phan),
@@ -1310,10 +1348,11 @@ def sang_ban_thao(muc: MucKiem, thiet_ke: str) -> Optional[MucKiem]:
                    yeu_to=tuple(_thay_mau(replace(y, khi=_pham_vi(y.khi, phan))) for y in muc.yeu_to))
 
 
-def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]:
-    """Mục kiểm bản thảo của một chuẩn; None khi chuẩn chưa có tiêu chí tự động."""
+def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str, bien_the: Optional[str] = None) -> Optional[List[MucKiem]]:
+    """Mục kiểm bản thảo của một chuẩn; None khi chuẩn chưa có tiêu chí tự động. `bien_the`: đơn vị so sánh của biến
+    thể cho CONSORT 2025 22a/25 (`_CONSORT_BIEN_THE`)."""
     if chuan == "CONSORT 2025":
-        return _muc_consort()
+        return _muc_consort(bien_the)
     if chuan == "PRISMA 2020":
         return _muc_prisma()
     goc = K.danh_sach_muc(chuan, thiet_ke)
@@ -1419,7 +1458,7 @@ def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None
     ly_do_kq = ("bản thảo chưa có số liệu (còn ô [CẦN…], chưa chạy chế độ nộp) — phần kết quả/bàn luận CHƯA ĐO ĐƯỢC, "
                 "không tính là đạt")
     for chuan, _ly in ap_dung:
-        muc = danh_sach_muc_ban_thao(chuan, thiet_ke)
+        muc = danh_sach_muc_ban_thao(chuan, thiet_ke, bien_the)
         if muc is None:
             chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "cho bản thảo")))
             continue

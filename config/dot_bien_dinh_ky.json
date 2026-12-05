@@ -3504,6 +3504,46 @@
    "cu": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         \"step_schedule_actual\")",
    "moi": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         )",
    "test": "tests/test_gia_lap_khai_truoc_g7_20261122.py"
+  },
+  {
+   "ma": "K18BT-CONSORT-DON-VI-TRUYEN",
+   "chot": "[K18 biến thể] CONSORT 2025 nhận mã biến thể",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        return _muc_consort(bien_the)\n",
+   "moi": "        return _muc_consort()\n",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-CONSORT-DON-VI-GOI",
+   "chot": "[K18 biến thể] đối chiếu bản thảo truyền biến thể vào danh sách mục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        muc = danh_sach_muc_ban_thao(chuan, thiet_ke, bien_the)\n",
+   "moi": "        muc = danh_sach_muc_ban_thao(chuan, thiet_ke)\n",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-22A-KHONG-NHAN",
+   "chot": "[K18 biến thể] bậc thang 22a: câu «Không nhận điều kiện» không là số nhận",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"(?<!hông )nhận (điều kiện|can thiệp)[^.;\\n]{0,40}\\d|received intended\"",
+   "moi": "r\"nhận (điều kiện|can thiệp)[^.;\\n]{0,40}\\d|received intended\"",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-BC-22A-GIAI-DOAN",
+   "chot": "[K18 biến thể] bắt chéo 22a đòi cả trình tự và giai đoạn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{\"theo từng nhóm\": _y(\"theo từng trình tự và giai đoạn\", TC.TRINH_TU_VA_GIAI_DOAN)}",
+   "moi": "{\"theo từng nhóm\": _y(\"theo từng trình tự và giai đoạn\", _DON_VI_BC_NEN)}",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-CONSORT-RAO-TEN",
+   "chot": "[K18 biến thể] rào tên yếu tố thay theo biến thể",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "            assert set(doi) <= {y.ten for y in yeu_to}, ",
+   "moi": "            assert True or set(doi) <= {y.ten for y in yeu_to}, ",
+   "test": "tests/test_k18_bien_the_20261205.py"
   }
  ]
 }

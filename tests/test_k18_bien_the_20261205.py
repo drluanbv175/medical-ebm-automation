@@ -437,3 +437,72 @@ def test_bat_cheo_theo_giai_doan_chi_khi_cong_thuc_nua_hieu_da_duyet():
     for ct in ("hatt_gd1 - hatt_gd2", "(hatt_gd1 - hatt_gd2)", "(a - b) / 2"):
         assert RSA.bat_cheo_theo_giai_doan(df, "hieu", "trinh_tu", {"bien": {"hieu": {"cong_thuc": ct}}}) is None
     assert RSA.bat_cheo_theo_giai_doan(df, "hieu", "trinh_tu", None) is None
+
+
+# ──── Phần 7 — CONSORT 2025 22a/25 theo ĐƠN VỊ của biến thể (05/12/2026, trọn vòng rct_buoc_thang trượt 22a, 25) ────
+# CONSORT-SW 2018 mục 13a/15: «for each treatment condition or allocated sequence»; CONSORT crossover 2019 mục 13a:
+# «separately for each sequence and period», mục 15: «by sequence and period» (Hemming 2018 PMID 30413417; Dwan 2019
+# PMID 31366597 — nguyên văn đọc từ toàn văn PMC).
+_DAU_SW = MD_SW.split("## KẾT QUẢ")[0]
+_KQ_SW = (
+    "## KẾT QUẢ\n\n"
+    "1302 người được tuyển theo lịch chuyển đã phân bổ ngẫu nhiên của cụm: 649 người vào điều kiện can thiệp và 653 "
+    "người vào điều kiện chứng.\n\n"
+    "*Điều kiện can thiệp:* Không nhận điều kiện theo lịch đã phân bổ: 23 người, vì cụm chuyển lệch lịch. Nhận điều "
+    "kiện theo lịch đã phân bổ: 626 người.\n\n"
+    "1200 người được đưa vào phân tích (600 người ở điều kiện can thiệp, 600 người ở điều kiện chứng).\n\n"
+    "*Bảng 1. Đặc điểm nền người tham gia*\n\n| Đặc điểm | Can thiệp | Chứng |\n|---|---|---|\n| Tuổi | 61 | 62 |\n")
+_DAU_BC = MD_BC.split("## KẾT QUẢ")[0]
+_KQ_BC = (
+    "## KẾT QUẢ\n\n"
+    "120 người được phân bổ ngẫu nhiên: 60 người vào trình tự sáng trước và 60 người vào trình tự tối trước.\n\n"
+    "Theo từng trình tự và giai đoạn: trình tự sáng trước — 58 người nhận can thiệp ở giai đoạn 1, 55 người ở giai "
+    "đoạn 2; 109 người được phân tích.\n\n"
+    "*Bảng 1. Đặc điểm nền theo từng trình tự*\n\n| Đặc điểm | Sáng trước | Tối trước |\n|---|---|---|\n"
+    "| Tuổi | 58 | 59 |\n")
+
+
+def _consort(md: str, bien_the) -> dict:
+    return {r.ma: r for r in TBT.doi_chieu_ban_thao(md, "rct", bien_the=bien_the)["ket_qua"]
+            if r.chuan == "CONSORT 2025" and r.ma in ("22a", "25")}
+
+
+@pytest.mark.parametrize("md,bt", [(_DAU_SW + _KQ_SW, "stepped_wedge"), (_DAU_BC + _KQ_BC, "crossover")])
+def test_consort_2025_22a_25_theo_don_vi_bien_the_la_dat(md, bt):
+    """Bản thảo báo theo điều kiện (bậc thang) / trình tự và giai đoạn (bắt chéo) ⇒ CONSORT 2025 22a, 25 đạt."""
+    kq = _consort(md, bt)
+    assert {m: (kq[m].trang_thai, kq[m].thieu) for m in kq} == {"22a": ("dat", []), "25": ("dat", [])}
+
+
+@pytest.mark.parametrize("md", [_DAU_SW + _KQ_SW, _DAU_BC + _KQ_BC])
+def test_consort_2025_khong_khai_bien_the_van_doi_nhom(md):
+    """Đơn vị biến thể chỉ áp khi biến thể được khai — RCT song song vẫn đòi «theo từng nhóm» (mẫu chung không nới)."""
+    kq = _consort(md, None)
+    assert "theo từng nhóm" in kq["22a"].thieu and "theo nhóm" in kq["25"].thieu
+
+
+def test_consort_2025_22a_bac_thang_chi_co_khong_nhan_la_thieu():
+    """Bậc thang: chỉ có hộp «Không nhận điều kiện…» (không có số NHẬN điều kiện dự định) ⇒ 22a thiếu."""
+    md = _DAU_SW + _KQ_SW.replace(" Nhận điều kiện theo lịch đã phân bổ: 626 người.", "")
+    assert _consort(md, "stepped_wedge")["22a"].thieu == ["số nhận điều kiện dự định"]
+
+
+def test_consort_2025_22a_bat_cheo_thieu_giai_doan_la_thieu():
+    """Bắt chéo: số theo trình tự nhưng không tách giai đoạn ⇒ 22a thiếu (CONSORT crossover 13a «each sequence AND
+    period»)."""
+    md = _DAU_BC + _KQ_BC.replace(
+        "Theo từng trình tự và giai đoạn: trình tự sáng trước — 58 người nhận can thiệp ở giai đoạn 1, 55 người ở giai "
+        "đoạn 2; 109 người được phân tích.", "58 người nhận can thiệp; 109 người được phân tích.")
+    assert _consort(md, "crossover")["22a"].thieu == ["theo từng trình tự và giai đoạn"]
+
+
+def test_consort_bien_the_rao_ten_yeu_to(monkeypatch):
+    """Yếu tố thay theo biến thể phải có ở mục gốc — đổi tên yếu tố của `_CONSORT` mà quên bảng biến thể thì nổ ngay,
+    không âm thầm giữ mẫu «nhóm»."""
+    for bt in TBT._CONSORT_BIEN_THE:
+        ten = {m.ma: {y.ten for y in m.yeu_to} for m in TBT._muc_consort(bt)}
+        for ma, (_tc, doi) in TBT._CONSORT_BIEN_THE[bt].items():
+            assert {y.ten for y in doi.values()} <= ten[ma]
+    monkeypatch.setitem(TBT._CONSORT_BIEN_THE, "zz", {"25": ("x", {"không có yếu tố này": TBT._y("a", "b")})})
+    with pytest.raises(AssertionError):
+        TBT._muc_consort("zz")

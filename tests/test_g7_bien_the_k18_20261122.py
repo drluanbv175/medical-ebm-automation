@@ -613,14 +613,17 @@ def test_g7_bac_thang_dem_cum_theo_trinh_tu_va_bo_hieu_ung_thiet_ke(tmp_path, mo
 
 def test_g7_bac_thang_khong_nhan_ra_trinh_tu_thi_o_can(tmp_path, monkeypatch):
     """Khai bậc thang nhưng dữ liệu không mang chữ ký bậc thang (cụm quay lại điều kiện chứng) ⇒ ô [CẦN], không câu
-    «cụm vào nhóm», K18 13a thiếu."""
+    «cụm vào nhóm», K18 13a thiếu. Tóm tắt không có câu «Clusters:» khẳng định từ dữ liệu; từ 05/12/2026 (CONSORT-SW
+    2018 mục 1b — khối bậc thang G7) tóm tắt mang ô [CẦN] cho thiết kế/số phân tích, KHÔNG câu có số."""
     monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le", lambda out_dir: G6_BAC_THANG)
     hang = [dict(h, nhom="0") if h["ma_pk"] == "A" and h["giai_doan"] == "3" else h
             for h in _hang_bac_thang({"A": 1, "B": 2, "C": 3, "D": 3})]
     d = _de_tai_bac_thang(tmp_path, hang)
     k = G7.khoi_chuan_bao_cao_g7(d, STUDY, "rct", None, [])
     kq = "\n".join(k["ket_qua"])
-    assert "*Số cụm theo trình tự:* [CẦN — " in kq and "cụm vào nhóm" not in kq and k["tom_tat"] == []
+    assert "*Số cụm theo trình tự:* [CẦN — " in kq and "cụm vào nhóm" not in kq
+    tt = [x for x in k["tom_tat"] if x.strip()]
+    assert not any(x.startswith("**Clusters:**") for x in tt) and all("[CẦN — " in x for x in tt), tt
     assert _tt(_ban_thao_cum(d, None), "rct", "CONSORT Cluster 2012")["13a"] == "thieu"
 
 
