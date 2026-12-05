@@ -33,6 +33,10 @@ _NHAN_VAI = {"ket_cuc_chinh": "kết cục chính", "phoi_nhiem": "phơi nhiễm
 #: chữ neo chung của mọi dòng §9 mô-đun sinh — đặc tả G6 neo vào đoạn có tên biến (duy nhất trong SAP)
 NEO = "Định nghĩa thay thế của"
 DONG_CHUNG = "- Định nghĩa thay thế của phơi nhiễm/kết cục, khai trước khi xem dữ liệu  "
+#: 05/12/2026 — §9 khi ma trận G3 CÓ MẶT mà không khai định nghĩa thay thế nào: dòng THƯỜNG (không gạch đầu dòng ⇒
+#: `hop_dong_sap.muc_sap_bat_buoc` — chỉ đọc gạch đầu dòng của §9 — không đòi đặc tả G6 phủ một phân tích không có)
+DONG_KHONG_CO = ("Không có phân tích độ nhạy theo định nghĩa thay thế: bộ biến G3 (ma trận mục tiêu–biến) không khai "
+                 "định nghĩa thay thế nào cho phơi nhiễm hay kết cục  ")
 LIEN_TUC = ("lien_tuc", "dem")
 #: phân tích đặc thù có cột `outcome` mà kiểu kết cục do CHÍNH loại quy định (không có tham số `outcome_type`):
 #: chuỗi thời gian ngắt quãng — giá trị tổng hợp liên tục mỗi thời điểm; dự báo — biến cố nhị phân
@@ -88,12 +92,19 @@ def dong_sap(ds: List[Dict[str, Any]]) -> List[str]:
     return ra
 
 
-def thay_dong_chung(sap: str, ds: List[Dict[str, Any]]) -> str:
-    """Thay dòng chung của §9 bằng các định nghĩa cụ thể; không có định nghĩa nào ⇒ giữ nguyên SAP."""
-    if not ds or DONG_CHUNG.strip() not in sap:
+def thay_dong_chung(sap: str, ds: List[Dict[str, Any]], co_ma_tran: bool = False) -> str:
+    """Thay dòng chung của §9 bằng các định nghĩa cụ thể. Không có định nghĩa nào: ma trận G3 VẮNG/chưa đạt ⇒ giữ
+    nguyên SAP (dòng chung nhắc người soạn khai ở G3); ma trận CÓ MẶT mà không khai dòng nào (`co_ma_tran`) ⇒ thay bằng
+    dòng thường `DONG_KHONG_CO`.
+
+    VÌ SAO (05/12/2026 — G6-AUTO-13 «chạy trọn SAP», bác sĩ duyệt phương án (b), bắt ở giả lập đối chứng công khai):
+    dòng chung là lời hứa một phân tích độ nhạy KHÔNG có nội dung — đặc tả G6 chỉ ghi được «chờ làm tay» nên cổng G6
+    không bao giờ xong, còn nếu thống kê viên tự chọn một định nghĩa sau khi xem dữ liệu thì đó là phân tích hậu nghiệm.
+    Nguồn sự thật là ma trận G3: không khai ⇒ SAP nói rõ không có."""
+    if DONG_CHUNG.strip() not in sap or not (ds or co_ma_tran):
         return sap
-    return re.sub(r"^" + re.escape(DONG_CHUNG.strip()) + r"[ \t]*$", lambda _m: "\n".join(dong_sap(ds)), sap,
-                  count=1, flags=re.M)
+    moi = "\n".join(dong_sap(ds)) if ds else DONG_KHONG_CO
+    return re.sub(r"^" + re.escape(DONG_CHUNG.strip()) + r"[ \t]*$", lambda _m: moi, sap, count=1, flags=re.M)
 
 
 def neo_cua(d: Mapping[str, Any]) -> str:

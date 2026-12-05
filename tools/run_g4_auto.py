@@ -1158,7 +1158,7 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
     # cứ) thay dòng chung; G6 chạy tự động theo đúng các dòng này (tools/dinh_nghia_thay_the.py)
     import dinh_nghia_thay_the as DTT  # noqa: PLC0415
 
-    sap = DTT.thay_dong_chung(sap, khung.get("dinh_nghia_thay_the") or [])
+    sap = DTT.thay_dong_chung(sap, khung.get("dinh_nghia_thay_the") or [], co_ma_tran=bool(khung.get("co_ma_tran_g3")))
     if design_code == "rct":  # CONSORT: quần thể theo đề cương định trước bằng biến tuân thủ của ma trận G3
         sap = DTT.chen_theo_de_cuong(sap, khung.get("tuan_thu_de_cuong"), hypothesis_type)
     thay = {}
@@ -1299,6 +1299,8 @@ def _khung_sap(out, meta):
         "bien_cau_truc": {k: vt.get(k) for k in ("cum", "thoi_gian", "su_kien", "trong_so", "bo_ghep")},
         "bien_mo_ta": list(vt.get("mo_ta") or []),
         "dinh_nghia_thay_the": _DTT_tu_ma_tran(dong_mt),
+        # 05/12/2026: ma trận ĐẠT có mặt ⇒ §9 nói rõ «không có» khi ma trận không khai định nghĩa thay thế nào
+        "co_ma_tran_g3": bool(dong_mt),
         "tuan_thu_de_cuong": _DTT_tuan_thu(dong_mt),
         # 16/11/2026 (giả lập trọn vòng — định tính): G1 đã chốt cách tiếp cận, tiêu chí bão hoà và chiến lược chọn mẫu
         # ⇒ SAP định tính không hỏi lại

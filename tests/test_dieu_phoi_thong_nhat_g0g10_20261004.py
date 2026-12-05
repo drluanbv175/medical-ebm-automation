@@ -92,6 +92,16 @@ def _muc(ket, ma):
     return next(k for k in ket["thong_so"] if k["ma"] == ma)
 
 
+def _khau_mo_g4(study, out_dir, phan_tich=None):
+    """Khâu đang mở của một đề tài ĐÃ KHOÁ G0–G3, đang hoàn thiện G4 (05/12/2026 — M1). Đồ gá `_de_tai` không có sổ
+    cái nên `buoc_dang_mo` thật xếp G0 là khâu cần hoàn thiện và mọi cổng sau «chưa tới lượt» ⇒ lệch N giữa G2/G3/G4
+    được HOÃN (⏸, NGUYÊN TẮC TỔNG (a)). Test kiểm nhánh 🔴 phải mô tả đề tài đã tới các khâu nguồn đó."""
+    vi_tri = {f"G{i}": "DA_KHOA" for i in range(4)}
+    vi_tri["G4"] = "KHAU_CAN_HOAN_THIEN"
+    vi_tri.update({f"G{i}": "CHUA_TOI_LUOT" for i in range(5, 11)})
+    return {"vi_tri": vi_tri, "khau_dang_mo": "G4", "khau_can_hoan_thien": "G4", "loi": None}
+
+
 def _sua_meta(out: Path, sua) -> None:
     meta = json.loads((out / "study_meta.json").read_text(encoding="utf-8"))
     sua(meta)
@@ -263,8 +273,13 @@ def test_g10_that_co_tieu_chi_xuyen_cong_va_chan_khi_lech_cung(tmp_path):
     assert row["status"] == "BLOCK" and "Cỡ mẫu" in row["evidence"], row
 
 
-def test_kiem_chi_tiet_co_muc_xuyen_cong_va_cong_cung_tu_gate_contract(tmp_path):
-    muc = KCT.kiem_xuyen_cong(STUDY, _de_tai(tmp_path, n_trds="380"))
+def test_kiem_chi_tiet_co_muc_xuyen_cong_va_cong_cung_tu_gate_contract(tmp_path, monkeypatch):
+    out = _de_tai(tmp_path, n_trds="380")
+    # Chiều ngược (05/12/2026 — M1): đồ gá chưa khoá cổng nào ⇒ G0 là khâu cần hoàn thiện ⇒ lệch N ở G2/G3/G4 HOÃN.
+    hoan = next(m for m in KCT.kiem_xuyen_cong(STUDY, out) if m.nhan.startswith("Cỡ mẫu kế hoạch"))
+    assert hoan.muc == KCT.TRANG and "CHƯA TỚI LƯỢT" in hoan.bang_chung and not hoan.may_sua
+    monkeypatch.setattr(NQ, "doc_khau_mo", _khau_mo_g4)
+    muc = KCT.kiem_xuyen_cong(STUDY, out)
     co_mau = next(m for m in muc if m.nhan.startswith("Cỡ mẫu kế hoạch"))
     assert co_mau.muc == KCT.DO and co_mau.cong == "XUYÊN"
     assert list(KCT.CONG_CUNG) == SAU_CONG_CUNG
@@ -457,7 +472,8 @@ def test_nhac_truong_dua_tom_tat_xuyen_cong_vao_bao_cao(tmp_path):
     assert tt["muc_cao_nhat"] == NQ.MUC_LECH_CUNG and any(k["ma"] == "co_mau" for k in tt["lech"])
 
 
-def test_kiem_de_tai_that_co_muc_xuyen_cong(tmp_path):
+def test_kiem_de_tai_that_co_muc_xuyen_cong(tmp_path, monkeypatch):
+    monkeypatch.setattr(NQ, "doc_khau_mo", _khau_mo_g4)  # đề tài đã tới G4 (xem _khau_mo_g4)
     r = KCT.kiem_de_tai(STUDY, _de_tai(tmp_path, n_trds="380"), canary=False)
     xc = [m for m in r["muc"] if m["cong"] == "XUYÊN"]
     assert xc and any(m["muc"] == KCT.DO for m in xc), xc
