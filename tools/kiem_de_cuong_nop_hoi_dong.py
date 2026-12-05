@@ -991,7 +991,8 @@ def loi_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]
     (02/12/2026, `phang_hoa_ngat_dong`).
 
     Hai loại «chưa đo được» (đo sống 02/12/2026): chuẩn CƠ SỞ của thiết kế chưa đo (`chuan_co_so_chua_do` — hiện còn
-    TREND 2004 trong `TC.CHUAN_CHUA_CO_VAN_BAN`, mã thiết kế ngoài bảng, chuẩn biến thể chưa có nguồn bảng gốc, ISPOR
+    TREND 2004 trong `TC.CHUAN_CHUA_CO_VAN_BAN` trừ biến thể trước–sau đã kiểm chứng (`TC.DA_KIEM_CHUNG_THEO_BIEN_THE`,
+    05/12/2026), mã thiết kế ngoài bảng, chuẩn biến thể chưa có nguồn bảng gốc, ISPOR
     BIA GPP II 2014 khi thay CHEERS làm chuẩn của đề tài chỉ phân tích tác động ngân sách) là LỖI — không báo đạt;
     SQUIRE 2.0 và CARE 2013 đã đo từ 22/11/2026. Chuẩn KÈM THEO có điều kiện chưa đo (vd ISPOR BIA bên cạnh CHEERS)
     và mục thiếu của chuẩn đã đối chiếu nhưng chưa bật chặn (`TC.CHUAN_DA_DOI_CHIEU_CHUA_CHAN`, hiện rỗng) chỉ CẢNH

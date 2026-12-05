@@ -240,6 +240,29 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             BB.ve_chuoi_thoi_gian(df[tt].tolist(), df[yt].tolist(), kq["n_truoc"], kq["he_so"],
                                   _them("chuoi-thoi-gian", "Chuỗi thời gian ngắt quãng: quan sát, hồi quy phân đoạn "
                                                            "và đường phản thực (như G6)"), yt, tt, ngon_ngu)
+        elif dac_thu == "truoc_sau":
+            # 05/12/2026 (M7 bước 3, lượt trọn vòng ts2): CÙNG quần thể của lượt G6 (người đủ hai lần đo, cùng bộ lọc
+            # SAP) — mỗi người hai dòng (lúc vào / lần đo sau). KTC của TỪNG lần đo (Wilson cho tỷ lệ, t cho trung
+            # bình); hiệu ghép cặp và KTC của nó KHÔNG đọc được từ hai thanh này ⇒ chú thích nói rõ, số ở bảng G6.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+
+            tr, sa = ts["truoc"], ts["sau"]
+            df = nap(study, [tr, sa], loc)[[tr, sa]].dropna()
+            nhi_phan = (ts.get("kieu_ket_cuc") or "lien_tuc") == "nhi_phan"
+            vi = ngon_ngu == "vi"
+            moc = ("Lúc vào", "Lần đo sau") if vi else ("Baseline", "Follow-up")
+            dai = [{"lan_do": m, "gia_tri": (str(int(float(r[c]))) if nhi_phan else repr(float(r[c])))}
+                   for r in df.to_dict("records") for m, c in zip(moc, (tr, sa))]
+            ten = (f"{sa} ở hai lần đo trên cùng người (n = {len(df)} người đủ hai lần đo), KTC 95% của từng lần đo; "
+                   "hiệu sau − trước và KTC của nó ở bảng G6") if vi else (
+                f"{sa} at both measurements in the same people (n = {len(df)} with both), 95% CI per measurement; "
+                "paired difference and its CI in the G6 table")
+            if nhi_phan:
+                MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="lan_do", ktc="wilson",
+                              ngon_ngu=ngon_ngu, nhan_bien="Tỷ lệ có kết cục" if vi else "Proportion with outcome")
+            else:
+                MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), cot_nhom="lan_do", trung_binh=True,
+                              ngon_ngu=ngon_ngu, nhan_bien="Trung bình" if vi else "Mean")
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
@@ -424,8 +447,10 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
                 meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 meta = {}
-            hoi_cuu = VB.la_hoi_cuu(meta if isinstance(meta, dict) else {})
-            VB.ghi_mau_so_do_luong(tk, p, hoi_cuu)
+            meta = meta if isinstance(meta, dict) else {}
+            hoi_cuu = VB.la_hoi_cuu(meta)
+            # 05/12/2026: trước–sau hai mẫu độc lập ⇒ mỗi thời kỳ một nhánh (không có «lần đo sau» của cùng người)
+            VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, ghep_cap=VB.ghep_cap_luong(tk, meta))
             ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": f"đã tạo mẫu {p.name} theo chuẩn"
                         + (" (hồ sơ có sẵn: khung mẫu → tiêu chuẩn lựa chọn → loại trừ → phân tích)" if hoi_cuu else "")
                         + " — điền cột n bằng số THẬT từ sổ sàng lọc rồi chạy lại G6"})
@@ -496,7 +521,8 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     chinh = next((p for p in phan_tich if p.get("vai") == "chinh" and not p.get("chua_tu_dong")), None)
     if chinh:
         ts = chinh.get("tham_so") or {}
-        can = [ts.get(k) for k in ("outcome", "group", "time", "event")] + list(ts.get("covariates") or []) + \
+        can = [ts.get(k) for k in ("outcome", "group", "time", "event", "truoc", "sau")] + \
+            list(ts.get("covariates") or []) + \
             list(ts.get("ty_le") or []) + list(ts.get("vars") or [])
         can = [c for c in can if c]
         if len(can) >= 2:

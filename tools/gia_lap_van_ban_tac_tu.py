@@ -79,6 +79,12 @@ TU_THIET_KE = frozenset({
     # 23/11/2026 (kịch bản PLS-SEM): phương pháp phân tích là THIẾT KẾ/kỹ thuật, không phải khái niệm của câu hỏi — bài
     # cùng quần thể, phơi nhiễm, kết cục mà tiêu đề không nêu «structural equation» vẫn là liên quan trực tiếp
     "structural equation", "structural equation modeling", "path analysis", "partial least squares", "pls-sem",
+    # 05/12/2026 (lượt trọn vòng trước–sau ts3): khối «before-after/pre-post/Controlled Before-After Studies[MeSH]» bị
+    # tính là KHÁI NIỆM ⇒ mọi bài phải nêu «before-after» ở tiêu đề mới là trực tiếp ⇒ 0 bài trực tiếp, tổng hợp G0-T3
+    # không qua `kiem_tong_hop`, lượt sau soạn lại và dựng lại A1 SAU G2 ⇒ G0 mới hơn G1 ⇒ G10-AUTO-03 chặn. Thiết kế
+    # trước–sau và chuỗi thời gian ngắt quãng là THIẾT KẾ như cohort/RCT — không thuộc khái niệm của câu hỏi.
+    "before-after", "before and after", "pre-post", "controlled before-after studies", "controlled before-after",
+    "uncontrolled before-after", "interrupted time series", "interrupted time series analysis",
 })
 # Thuật ngữ BỐI CẢNH — theo thang mức liên quan bác sĩ chốt 18/11/2026 (`g0_tong_hop.DINH_NGHIA_LIEN_QUAN`): khác nước
 # hay khác bối cảnh VẪN là trực tiếp ⇒ khối chỉ gồm bối cảnh (ngoại trú, chăm sóc ban đầu…) không tính khi xếp mức.
