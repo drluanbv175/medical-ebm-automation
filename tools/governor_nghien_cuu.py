@@ -42,6 +42,8 @@ kiem` (bản kê băm agent, bản sao agent, rào ký, độc lập đánh giá
 `lop_quy_chuan.py kiem` (cơ sở chuẩn từng cổng, sổ chuẩn, điều khoản ↔ mã, phiên bản, rà nguồn chính thức). Mục cần
 sửa ⇒ MỘT dòng `viec_he_chung` mỗi lớp; mục chưa đo được ⇒ MỘT dòng `khong_do_chung` mỗi lớp (⚪ không bao giờ xanh);
 mã thoát con lệch `ma_thoat` trong JSON hay kết quả tự mâu thuẫn ⇒ ⚪. Tóm tắt theo lớp ở khoá `lop_he`.
+Lệnh `lop-he [--json]` (05/12/2026, việc N1) đo SỐNG riêng ba lớp này (vài giây, không cần `cryptography`) — hòm việc
+ở repo gốc dùng nó thay cho phần ba lớp của lượt tuần đã lưu, để không báo số của ảnh chụp cũ.
 
 Ranh giới: công cụ CHỈ gọi các lệnh trong `LENH_DUOC_GOI` (đo, chỉ đọc) — không ký, không ghi sổ cái, không cho qua
 cổng, không mở khoá, không chụp sổ khoá. Cần bác sĩ kiểm chứng.
@@ -74,6 +76,8 @@ THU_MUC_TRANG_THAI = REPO / "state" / "governor"
 TEP_LUOT_GAN_NHAT = THU_MUC_TRANG_THAI / "luot-gan-nhat.json"
 SCHEMA_HIEN_CHUONG = "ebm.research_governor/1"
 SCHEMA_LUOT = "ebm.governor_luot/1"
+# 05/12/2026 (kiểm toán, việc N1): đo SỐNG riêng ba lớp hệ thống cho hòm việc ở repo gốc (`lop-he --json`).
+SCHEMA_LOP_HE = "ebm.governor_lop_he/1"
 AGENT = "dieu-phoi-nghien-cuu"
 TEN_CONG_CU = "governor_nghien_cuu.py"
 CONG = tuple(f"G{i}" for i in range(11))  # thứ tự cổng G0→G10 (không import engine)
@@ -1243,6 +1247,23 @@ def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dic
     return {"khong_do": khong_do, "viec_he": viec_he, "tom_tat": tom_tat}
 
 
+def lop_he_song(chay: Optional[ChayLenh] = None, *, bay_gio: Optional[dt.datetime] = None) -> Dict[str, Any]:
+    """Đo SỐNG riêng ba lớp hệ thống (`lop-he`) — cùng `do_lop_he` của lượt tuần, không đo đề tài, không ghi gì.
+
+    05/12/2026 (kiểm toán, việc N1): hòm việc ở repo gốc chép `khong_do_chung`/`viec_he_chung` của LƯỢT TUẦN đã lưu
+    (04/12 08:54: «Kiểm chứng hệ thống: 16 mục chưa đo được») trong khi `kiem_chung_he_thong.py kiem --json` sống chỉ
+    còn 4 mục chờ đo lại — lượt nền `lam-moi-nen` (M5) đã làm tươi nhưng ảnh chụp tuần không biết. Ba lớp này đo
+    trong vài giây và không cần `cryptography` (không kiểm chữ ký sổ cái) ⇒ hòm việc gọi lệnh này mỗi lần làm mới
+    thay cho phần tương ứng của ảnh chụp tuần. Phân loại DUY NHẤT ở `do_lop_he` — không chép logic sang repo gốc.
+    Mã thoát như lượt: 2 còn mục chưa đo được · 1 còn việc hệ · 0 sạch."""
+    luc = (bay_gio or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    vet: List[Dict[str, Any]] = []
+    lh = do_lop_he(chay or _chay_that, vet)
+    ma = 2 if lh["khong_do"] else (1 if lh["viec_he"] else 0)
+    return {"schema": SCHEMA_LOP_HE, "luc": luc.isoformat(timespec="seconds"), "khong_do": lh["khong_do"],
+            "viec_he": lh["viec_he"], "tom_tat": lh["tom_tat"], "vet": vet, "ma_thoat": ma}
+
+
 def la_gia_lap(st: str, repo: Path = REPO) -> bool:
     """Đề tài đã TỰ TAY đánh dấu study_kind == "synthetic_test" (đọc study_meta.json, không import engine)."""
     meta = _doc_json(repo / "exports" / st / "study_meta.json")
@@ -1339,6 +1360,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--study", action="append")
     p.add_argument("--ghi", action="store_true", help="lưu state/governor/luot-gan-nhat.json")
     p.add_argument("--json", action="store_true")
+    p = sub.add_parser("lop-he", help="đo SỐNG riêng ba lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn)")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("bao-cao", help="báo cáo một trang từ lượt đã lưu")
     p.add_argument("--tep", type=Path, default=TEP_LUOT_GAN_NHAT)
     p.add_argument("--toi-da-ngay", type=int, default=None)
@@ -1366,6 +1389,23 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print("  🟢 truy nguyên đủ P → R → F; nguyên văn khớp sổ khoá; agent mang đủ hiến chương")
             print("Cần bác sĩ kiểm chứng.")
         return 1 if kq["loi"] else (2 if kq["chua_do"] else 0)
+    if a.lenh == "lop-he":
+        kq = lop_he_song()
+        if a.json:
+            print(json.dumps(kq, ensure_ascii=False, indent=1))
+        else:
+            print(f"# Ba lớp hệ thống — đo sống {kq['luc']}")
+            for x in kq["tom_tat"].values():
+                print(f"- {x.get('ten')}: " + (f"⚪ chưa đọc được kết quả (mã {x.get('ma_thoat')})"
+                                                if not x.get("doc_duoc") else
+                                                f"🟢 {x.get('dat', 0)} đạt · 🤖 {x.get('can_sua', 0)} cần sửa · "
+                                                f"⚪ {x.get('chua_do', 0)} chưa đo được"))
+            for x in kq["viec_he"]:
+                print(f"🤖 {x['mo_ta']} — `{x['lenh']}`")
+            for x in kq["khong_do"]:
+                print(f"⚪ {x['mo_ta']}")
+            print("Cần bác sĩ kiểm chứng.")
+        return int(kq["ma_thoat"])
     if a.lenh == "luot":
         kq = luot(a.study)
         if a.ghi and kq.get("thieu_cryptography"):
