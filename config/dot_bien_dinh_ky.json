@@ -3800,6 +3800,54 @@
    "cu": "before[\\s–-]*after (study|design)|",
    "moi": "before[\\s–-]*after_x (study|design)|",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-NHANH",
+   "chot": "[trước–sau trọn vòng] G6-AUTO-15 không nhận họ paired (phân tích chính trước–sau «chưa đo» mãi)",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "        return _truoc_sau(dt)",
+   "moi": "        return []",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-DAT",
+   "chot": "[trước–sau trọn vòng] hiệu chuẩn (p ≥ 0,05) bị phán vi phạm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"dat\", gt)]",
+   "moi": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"vi_pham\", gt)]",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-VI-PHAM",
+   "chot": "[trước–sau trọn vòng] hiệu không chuẩn vẫn đạt dù bộ máy chưa chạy Wilcoxon",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"vi_pham\", gt, None, None,",
+   "moi": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"dat\", gt, None, None,",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-MCNEMAR",
+   "chot": "[trước–sau trọn vòng] McNemar có cặp bất tương hợp vẫn «chưa đo»",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return [_kiem(\"paired\", \"mcnemar\", ten, \"dat\",",
+   "moi": "return [_kiem(\"paired\", \"mcnemar\", ten, \"chua_do\",",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-BM-CHUAN-HIEU",
+   "chot": "[trước–sau trọn vòng] bộ máy không ghi phép kiểm chuẩn của hiệu",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"d_z\": tb / sd, \"chuan_hieu\": chuan_hieu,",
+   "moi": "\"d_z\": tb / sd, \"chuan_hieu\": None,",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-BM-NGUONG-50",
+   "chot": "[trước–sau trọn vòng] bộ máy lệch quy ước Shapiro–Wilk n < 50",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "stats.shapiro(d[:5000])) if n < 50",
+   "moi": "stats.shapiro(d[:5000])) if n < 5",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   }
  ]
 }

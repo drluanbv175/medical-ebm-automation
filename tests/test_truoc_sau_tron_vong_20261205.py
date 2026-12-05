@@ -594,3 +594,66 @@ def test_strobe_1a_nhan_ten_thiet_ke_truoc_sau(tieu_de, mong):
     và sau …» không phải tên thiết kế nên vẫn thiếu."""
     r = _strobe_1a(tieu_de)
     assert r.trang_thai == mong, (r.trang_thai, r.thieu)
+
+
+# ── (CI #529, 05/12/2026) G6-AUTO-15 nhận họ «paired» — G6 của cohort_truoc_sau kẹt nháp sau khi gộp #526
+def _tom_ts(**dt):
+    return {"loai_dac_thu": "truoc_sau", "dac_thu": dt}
+
+
+def _nhi_phan(b=14, c=37, p=0.00128, p_mid=0.0012):
+    return _tom_ts(kieu_ket_cuc="nhi_phan", n=120, p=p, p_mid=p_mid,
+                   bang_cap={"ca_hai_duong": 29, "truoc_duong_sau_am": b, "truoc_am_sau_duong": c,
+                             "ca_hai_am": 120 - 29 - b - c})
+
+
+def test_g6_auto_15_truoc_sau_nhi_phan_mcnemar_doi_chieu_mid_p():
+    """Lượt CI của #529: `gia_dinh_mo_hinh.chan_doan` không có nhánh cho phân tích chính trước–sau (họ «paired») ⇒
+    «không nhận ra họ mô hình» ⇒ G6-AUTO-15 «chưa đo được» mãi ⇒ G6 DRAFT, G7–G10 bị chặn theo thứ tự. McNemar không có
+    mô hình hồi quy; xấp xỉ tiệm cận đối chiếu bằng mid-p bộ máy luôn tính (Fagerland 2013, PMID 23848987)."""
+    import gia_dinh_mo_hinh as GD  # noqa: PLC0415
+
+    kiem = GD.chan_doan(_nhi_phan())
+    assert [(k["ho"], k["kiem"], k["ket_qua"]) for k in kiem] == [("paired", "mcnemar", "dat")], kiem
+    assert "b + c = 51" in kiem[0]["gia_tri"] and "23848987" in kiem[0]["ghi_chu"]
+    assert GD.phan_quyet(kiem, None) == (True, [])
+
+
+def test_g6_auto_15_truoc_sau_nhi_phan_khong_cap_bat_tuong_hop_la_chua_do():
+    import gia_dinh_mo_hinh as GD  # noqa: PLC0415
+
+    kiem = GD.chan_doan(_nhi_phan(b=0, c=0, p=None, p_mid=None))
+    assert [k["ket_qua"] for k in kiem] == ["chua_do"]
+    assert GD.phan_quyet(kiem, None) == (None, [])
+
+
+@pytest.mark.parametrize("ch, mong, dat", [
+    ({"phep": "Shapiro–Wilk", "p": 0.41}, "dat", True),
+    ({"phep": "Shapiro–Wilk", "p": 0.003}, "vi_pham", False),
+    (None, "chua_do", None),
+])
+def test_g6_auto_15_truoc_sau_lien_tuc_chuan_cua_hieu(ch, mong, dat):
+    """t ghép cặp giả định HIỆU sau − trước chuẩn; bác bỏ ⇒ bộ máy chưa chạy Wilcoxon dấu-hạng ⇒ chặn (không tự đổi
+    phép kiểm); tóm tắt không ghi phép kiểm ⇒ chưa đo được (không bao giờ đạt)."""
+    import gia_dinh_mo_hinh as GD  # noqa: PLC0415
+
+    kiem = GD.chan_doan(_tom_ts(kieu_ket_cuc="lien_tuc", n=40, chuan_hieu=ch))
+    assert [(k["ho"], k["kiem"], k["ket_qua"]) for k in kiem] == [("paired", "chuan_hieu", mong)], kiem
+    ket, loi = GD.phan_quyet(kiem, None)
+    assert ket is dat
+    assert bool(loi) is (dat is False)
+
+
+@pytest.mark.parametrize("n, phep", [(20, "Shapiro–Wilk"), (60, "D'Agostino–Pearson")])
+def test_bo_may_truoc_sau_lien_tuc_ghi_kiem_chuan_cua_hieu(n, phep):
+    """Bộ máy ghi phép kiểm chuẩn của hiệu theo cùng quy ước `run_stats_analysis.detect_normality` (n < 50 Shapiro–Wilk,
+    n ≥ 50 D'Agostino–Pearson) để G6-AUTO-15 phán từ con số THẬT, không tính lại."""
+    import phan_tich_thiet_ke_dac_thu as PT  # noqa: PLC0415
+    from scipy import stats  # noqa: PLC0415
+
+    hang = [{"t": 100 + i, "s": 100 + i + (i % 7) - 2.5} for i in range(n)]
+    kq = PT.truoc_sau(hang, "t", "s", "lien_tuc")
+    d = [r["s"] - r["t"] for r in hang]
+    p = (stats.shapiro(d) if n < 50 else stats.normaltest(d))[1]
+    assert kq["chuan_hieu"] == {"phep": phep, "p": pytest.approx(float(p))}
+    assert PT.truoc_sau(hang[:2], "t", "s", "lien_tuc")["chuan_hieu"] is None

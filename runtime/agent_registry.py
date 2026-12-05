@@ -330,8 +330,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: M7 bước 3 — dạy phan-tich-thong-ke / thiet-ke-nghien-cuu / bien-so-nghien-cuu luật trước–sau trọn
 # vòng (bản gốc PR docs/truoc-sau-tron-vong-20261205), sinh lại manifest.
+# 05/12/2026: CI #529 — dạy phan-tich-thong-ke G6-AUTO-15 họ «paired» (McNemar/mid-p, chuẩn của hiệu), sinh lại
+# manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "370e1bcf40c969b3a49e3d356dd23577f48f6e1e1eb51d3f9cc53bc0fbe15b7d"
+    "4a31ea25eb7458cf4f14cc37693f216ce9acfc9dff2af34aed129b17be3c9720"
 )
 
 MINIMUM_AGENT_COUNT = 64
