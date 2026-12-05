@@ -45,8 +45,22 @@ tính lại:
     (`hoi_quy_phan_doan.luc_mo_phong`, `ly_do_chua_dat`). Thay đổi mức có trần lực khi chuỗi trước ngắn ⇒ báo trần và
     số điểm mỗi giai đoạn cần.
 
-CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, before_after, case_series, và MR kết cục nhị phân —
-chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
+  • before_after (05/12/2026) — nghiên cứu trước–sau không nhóm chứng, GHÉP CẶP (cùng người đo trước và sau).
+    Kết cục liên tục: phép thử t ghép cặp trên hiệu d = sau − trước (thiết kế ghép cặp, kết cục liên tục của Dupont
+    WD, Plummer WD. Control Clin Trials 1990;11:116–28, PMID 2161310); lực CHÍNH XÁC theo t không trung tâm, bậc tự do
+    n − 1, NCP = |Δ|/(σ_d/√n), hai phía; n nhỏ nhất đạt lực. σ_d khai thẳng (`sd_hieu`) hoặc suy từ độ lệch chuẩn σ
+    chung của hai lần đo và tương quan trước–sau ρ: Var(Y₂ − Y₁) = σ² + σ² − 2ρσ² ⇒ σ_d = σ·√(2(1 − ρ)) (đẳng thức
+    phương sai, giả định hai lần đo cùng độ lệch chuẩn). Kết cục nhị phân: phép thử McNemar — Connor RJ. Biometrics
+    1987;43:207–11 (PMID 3567305), phương trình (3) (xấp xỉ bảo thủ hơn Miettinen 1968):
+        n = [z₁₋α/₂·√ψ + z₁₋β·√(ψ − δ²)]² / δ²
+    ψ = p₁₀ + p₀₁ tỷ lệ cặp BẤT TƯƠNG HỢP, δ = p₁₀ − p₀₁ (p₁₀: chỉ có kết cục ở lần đo sau, p₀₁: chỉ ở lần đo trước).
+    Dạng tham số hoá theo tỷ số hai ô bất tương hợp (máy tính cỡ mẫu công khai, SAS PROC POWER METHOD=CONNOR) tương
+    đương đại số. Bài viết cho một phía; hai phía dùng z₁₋α/₂. Lực của n đã khai: Φ([√n·|δ| − z₁₋α/₂·√ψ]/√(ψ − δ²)).
+    Kiểm bằng mô phỏng McNemar tiệm cận (tests/test_co_mau_truoc_sau_20261205.py): lực thực ≥ lực mục tiêu (bảo thủ).
+    Hai mẫu KHÁC nhau trước và sau (không ghép cặp) ⇒ ⚪ — đó là so sánh hai nhóm độc lập, không phải bộ tính này.
+
+CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, case_series, MR kết cục nhị phân, và trước–sau KHÔNG
+ghép cặp — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
 Chỉ tính toán — không đọc/ghi tệp, không gọi mạng. Effect size, ICC, p0/p1 phải có NGUỒN (khai ở `co_mau.nguon`) — bộ
 tính không bịa tham số.
@@ -56,6 +70,8 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py mr --r2 0.02 --beta 0.1
     python3 tools/co_mau_bien_the.py bat-cheo --sd-trong 10 --hieu-ung 5
     python3 tools/co_mau_bien_the.py its --truoc 24 --sd 1 --rho 0.2 --hieu-ung 0.13 --he-so doc
+    python3 tools/co_mau_bien_the.py truoc-sau --hieu-ung 5 --sd 12 --tuong-quan 0.5
+    python3 tools/co_mau_bien_the.py truoc-sau --p-chi-sau 0.25 --p-chi-truoc 0.10
 """
 
 from __future__ import annotations
@@ -72,25 +88,30 @@ if hasattr(sys.stdout, "reconfigure"):
 _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
-BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series")
-BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "before_after", "case_series")
+BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
+                       "before_after")
+BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
 NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single_arm": "Simon 1989, PMID 2702835",
                  "mendelian_randomization": "Brion 2013, PMID 24159078", "crossover": "Julious 2004, PMID 15195324",
                  # 05/12/2026: không lồng ngoặc — chuỗi này được bọc thêm một cặp ngoặc ở đề cương nộp
-                 "interrupted_time_series": "Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160"}
+                 "interrupted_time_series": "Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160",
+                 "before_after": "Dupont & Plummer 1990, PMID 2161310; Connor 1987, PMID 3567305"}
+#: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
+NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
 #: ⇒ U = ΣX_ij = I·T/2 — đúng MỘT NỬA số ô cụm–giai đoạn ở mỗi điều kiện, nên N mỗi điều kiện = N/2 (không ước lượng).
 #: Bắt chéo: mỗi người nhận CẢ HAI can thiệp — «nhóm» là hai TRÌNH TỰ (AB/BA), n/2 người mỗi trình tự.
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
-           "interrupted_time_series": 1}
+           "interrupted_time_series": 1, "before_after": 1}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
 N_MR_TOI_DA = 100_000_000
 N_BAT_CHEO_TOI_DA = 100_000
+N_TRUOC_SAU_TOI_DA = 100_000
 
 
 def _vn(x: float, le: int) -> str:
@@ -334,6 +355,160 @@ def co_mau_bat_cheo(sd_trong: float, hieu_ung: float, alpha: float = 0.05, luc: 
     return {"n": n, "moi_trinh_tu": n // 2, "luc": luc_bat_cheo(n, sd_trong, hieu_ung, alpha)}
 
 
+# ───────────────────────────────────────────────────────────── trước–sau ghép cặp (Dupont & Plummer 1990; Connor 1987)
+def sd_hieu_tu_tuong_quan(sd: float, tuong_quan: float) -> float:
+    """σ_d của hiệu (sau − trước) khi hai lần đo cùng độ lệch chuẩn σ và tương quan ρ: Var(Y₂ − Y₁) = 2σ²(1 − ρ)."""
+    if sd <= 0 or not -1 < tuong_quan < 1:
+        raise ValueError("sd phải > 0 và −1 < tuong_quan < 1")
+    return sd * math.sqrt(2 * (1 - tuong_quan))
+
+
+def luc_truoc_sau_lien_tuc(n: int, sd_hieu: float, hieu_ung: float, alpha: float = 0.05) -> float:
+    """Lực hai phía của phép thử t ghép cặp với `n` người (mỗi người hai lần đo): t không trung tâm, bậc tự do n − 1,
+    NCP = |Δ| / (σ_d/√n). ImportError khi thiếu scipy (người gọi đổi thành ⚪)."""
+    from scipy import stats  # noqa: PLC0415 — nạp trễ: bộ tính khác không cần scipy
+
+    if int(n) != n or n < 2:
+        raise ValueError("n phải là số nguyên ≥ 2")
+    if sd_hieu <= 0 or hieu_ung == 0 or not 0 < alpha < 1:
+        raise ValueError("sd_hieu phải > 0, hieu_ung ≠ 0 và 0 < alpha < 1")
+    df = int(n) - 1
+    ncp = abs(hieu_ung) / (sd_hieu / math.sqrt(n))
+    tc = float(stats.t.ppf(1 - alpha / 2, df))
+    return float(stats.nct.sf(tc, df, ncp) + stats.nct.cdf(-tc, df, ncp))
+
+
+def co_mau_truoc_sau_lien_tuc(sd_hieu: float, hieu_ung: float, alpha: float = 0.05,
+                              luc: float = 0.80) -> Dict[str, Any]:
+    """n NHỎ NHẤT đạt lực: bắt đầu dưới điểm xấp xỉ chuẩn (z₁₋α/₂ + z₁₋β)²·σ_d²/Δ² rồi tăng từng 1 (lực đơn điệu tăng
+    theo n)."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    if sd_hieu <= 0 or hieu_ung == 0:  # chặn TRƯỚC phép chia
+        raise ValueError("sd_hieu phải > 0 và hieu_ung ≠ 0")
+    xap_xi = ((_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) * sd_hieu / hieu_ung) ** 2
+    n = max(2, int(xap_xi) - 2)
+    while luc_truoc_sau_lien_tuc(n, sd_hieu, hieu_ung, alpha) < luc:
+        n += 1
+        if n > N_TRUOC_SAU_TOI_DA:
+            raise ValueError(f"cỡ mẫu vượt {N_TRUOC_SAU_TOI_DA} — kiểm lại hiệu ứng/độ lệch chuẩn của hiệu")
+    return {"n": n, "luc": luc_truoc_sau_lien_tuc(n, sd_hieu, hieu_ung, alpha), "sd_hieu": sd_hieu}
+
+
+def _kiem_cap_bat_tuong_hop(p_chi_sau: float, p_chi_truoc: float) -> tuple:
+    """(ψ, δ) sau khi kiểm: hai tỷ lệ trong [0, 1], tổng trong (0, 1], khác nhau, ψ − δ² > 0."""
+    if not (0 <= p_chi_sau <= 1 and 0 <= p_chi_truoc <= 1 and 0 < p_chi_sau + p_chi_truoc <= 1):
+        raise ValueError("p_chi_sau, p_chi_truoc phải trong [0, 1] và tổng (tỷ lệ cặp bất tương hợp) trong (0, 1]")
+    psi, delta = p_chi_sau + p_chi_truoc, p_chi_sau - p_chi_truoc
+    if delta == 0:
+        raise ValueError("p_chi_sau = p_chi_truoc — không có thay đổi để phát hiện")
+    if psi - delta * delta <= 0:
+        raise ValueError("ψ − δ² = 0 (mọi cặp bất tương hợp cùng một chiều và chiếm toàn bộ mẫu) — công thức Connor "
+                         "không xác định")
+    return psi, delta
+
+
+def luc_truoc_sau_nhi_phan(n: int, p_chi_sau: float, p_chi_truoc: float, alpha: float = 0.05) -> float:
+    """Lực hai phía của phép thử McNemar với `n` cặp (Connor 1987): Φ([√n·|δ| − z₁₋α/₂·√ψ] / √(ψ − δ²))."""
+    if int(n) != n or n < 1 or not 0 < alpha < 1:
+        raise ValueError("n phải là số nguyên ≥ 1 và 0 < alpha < 1")
+    psi, delta = _kiem_cap_bat_tuong_hop(p_chi_sau, p_chi_truoc)
+    za = _N.inv_cdf(1 - alpha / 2)
+    return _N.cdf((math.sqrt(n) * abs(delta) - za * math.sqrt(psi)) / math.sqrt(psi - delta * delta))
+
+
+def co_mau_truoc_sau_nhi_phan(p_chi_sau: float, p_chi_truoc: float, alpha: float = 0.05,
+                              luc: float = 0.80) -> Dict[str, Any]:
+    """Số cặp theo phương trình (3) của Connor 1987, hai phía (z₁₋α/₂), làm tròn LÊN."""
+    if not 0 < luc < 1 or not 0 < alpha < 1:
+        raise ValueError("luc và alpha phải trong (0, 1)")
+    psi, delta = _kiem_cap_bat_tuong_hop(p_chi_sau, p_chi_truoc)
+    za, zb = _N.inv_cdf(1 - alpha / 2), _N.inv_cdf(luc)
+    n = max(1, math.ceil(((za * math.sqrt(psi) + zb * math.sqrt(psi - delta * delta)) / delta) ** 2 - 1e-9))
+    if n > N_TRUOC_SAU_TOI_DA:
+        raise ValueError(f"cỡ mẫu vượt {N_TRUOC_SAU_TOI_DA} — kiểm lại tỷ lệ cặp bất tương hợp")
+    return {"n": n, "luc": luc_truoc_sau_nhi_phan(n, p_chi_sau, p_chi_truoc, alpha), "psi": psi, "delta": delta}
+
+
+def _khong_ghep_cap(v: Any) -> bool:
+    return v is False or str(v).strip().lower() in ("false", "khong", "không", "0", "no")
+
+
+def _tinh_truoc_sau(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh trước–sau của `tinh`: ghép cặp; kết cục liên tục (t ghép cặp) hoặc nhị phân (McNemar)."""
+    if _khong_ghep_cap(tham_so.get("ghep_cap", True)):
+        return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
+                "mo_ta": "⚪ hai mẫu khác nhau trước và sau (không ghép cặp) — bộ tính của hệ chỉ cho thiết kế ghép "
+                         "cặp (cùng người đo hai lần); con số ở co_mau do thống kê viên tính và khai nguồn"}
+    ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
+    if ket_cuc not in NGUON_TRUOC_SAU:
+        return {"loi": [f"co_mau.tham_so.ket_cuc phải là «lien_tuc» hoặc «nhi_phan» (đang là «{ket_cuc}»)"],
+                "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    n_khai = _so(tham_so.get("n"))
+    loi: List[str] = []
+    try:
+        if n_khai is not None and (int(n_khai) != n_khai or n_khai < 2):
+            raise ValueError("n phải là số nguyên ≥ 2")
+        if ket_cuc == "lien_tuc":
+            hieu_ung, sd_hieu = _so(tham_so.get("hieu_ung")), _so(tham_so.get("sd_hieu"))
+            sd, tq = _so(tham_so.get("sd")), _so(tham_so.get("tuong_quan"))
+            if hieu_ung is None:
+                loi.append("co_mau.tham_so thiếu/không phải số «hieu_ung» — thay đổi trung bình (sau − trước) cần "
+                           "phát hiện")
+            cach = ""
+            if sd_hieu is not None and (sd is not None or tq is not None):
+                loi.append("co_mau.tham_so khai CẢ «sd_hieu» lẫn «sd»/«tuong_quan» — chỉ khai một cách để không có "
+                           "hai độ lệch chuẩn của hiệu khác nhau")
+            elif sd_hieu is None:
+                if sd is None or tq is None:
+                    loi.append("co_mau.tham_so cần «sd_hieu» (độ lệch chuẩn của hiệu sau − trước) HOẶC cả «sd» "
+                               "(độ lệch chuẩn kết cục mỗi lần đo) và «tuong_quan» (tương quan trước–sau)")
+                else:
+                    sd_hieu = sd_hieu_tu_tuong_quan(sd, tq)
+                    cach = f" = σ·√(2(1 − ρ)) với σ = {_vs(sd)}, ρ = {_vs(tq)}"
+            if loi:
+                return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+            try:
+                kq = co_mau_truoc_sau_lien_tuc(sd_hieu, hieu_ung, alpha, luc)
+                if n_khai is not None:
+                    luc_khai = luc_truoc_sau_lien_tuc(int(n_khai), sd_hieu, hieu_ung, alpha)
+                    if luc_khai < luc:
+                        loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (t ghép cặp) — cần ≥ "
+                                   f"{kq['n']} người")
+                    kq = {**kq, "n": int(n_khai), "luc": luc_khai}
+            except ImportError:
+                return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
+                        "mo_ta": "⚪ bộ tính trước–sau liên tục cần scipy (t không trung tâm) — môi trường này thiếu; "
+                                 "con số ở co_mau do thống kê viên tính và khai nguồn"}
+            mo_ta = (f"{kq['n']} người, mỗi người đo hai lần (trước và sau); lực {_pt(kq['luc'])} phát hiện thay đổi "
+                     f"trung bình {_vs(hieu_ung)} với độ lệch chuẩn của hiệu {_vn(sd_hieu, 2)}{cach} (phép thử t ghép "
+                     f"cặp — Dupont & Plummer 1990; lực chính xác theo phân phối t không trung tâm, bậc tự do n − 1, "
+                     f"α hai phía {_vs(alpha)})")
+        else:
+            p_sau, p_truoc = _so(tham_so.get("p_chi_sau")), _so(tham_so.get("p_chi_truoc"))
+            for khoa, x, nhan in (("p_chi_sau", p_sau, "tỷ lệ cặp CHỈ có kết cục ở lần đo sau (p₁₀)"),
+                                  ("p_chi_truoc", p_truoc, "tỷ lệ cặp CHỈ có kết cục ở lần đo trước (p₀₁)")):
+                if x is None:
+                    loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+            if loi:
+                return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+            kq = co_mau_truoc_sau_nhi_phan(p_sau, p_truoc, alpha, luc)
+            if n_khai is not None:
+                luc_khai = luc_truoc_sau_nhi_phan(int(n_khai), p_sau, p_truoc, alpha)
+                if luc_khai < luc:
+                    loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (McNemar, Connor 1987) — "
+                               f"cần ≥ {kq['n']} người")
+                kq = {**kq, "n": int(n_khai), "luc": luc_khai}
+            mo_ta = (f"{kq['n']} người (cặp trước–sau); lực {_pt(kq['luc'])} (phép thử McNemar — Connor 1987; tỷ lệ "
+                     f"cặp bất tương hợp {_pt(kq['psi'])}: chỉ có kết cục ở lần đo sau {_pt(p_sau)}, chỉ ở lần đo "
+                     f"trước {_pt(p_truoc)}; α hai phía {_vs(alpha)})")
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    return {"loi": loi, "ket_qua": {**kq, "ket_cuc": ket_cuc}, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -379,6 +554,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     """{loi: [..], ket_qua: dict|None, mo_ta: str, can_co: [chuỗi phải có trong co_mau.ket_qua]} — thêm
     `chua_do: True` khi tham số rơi ngoài phạm vi bộ tính (⚪: không chặn, không xanh)."""
     loi: List[str] = []
+    if ma == "before_after":
+        return _tinh_truoc_sau(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -526,9 +703,9 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
-                 "interrupted_time_series": "n_sau"}
+                 "interrupted_time_series": "n_sau", "before_after": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
-                  "interrupted_time_series": "hieu_ung"}
+                  "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -554,11 +731,19 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
         ts["alpha"] = alpha
     if luc is not None:
         ts["beta" if ma == "single_arm" else "luc"] = round(1 - luc, 10) if ma == "single_arm" else luc
+    if ma == "before_after":
+        ra["nguon"] = NGUON_TRUOC_SAU.get(str(ts.get("ket_cuc") or "lien_tuc"), ra["nguon"])
     if he_so != 1.0:
         if ma == "single_arm":
             p0, p1 = _so(ts.get("p0")), _so(ts.get("p1"))
             if p0 is not None and p1 is not None:
                 ts["p1"] = p0 + (p1 - p0) * he_so
+        elif ma == "before_after" and str(ts.get("ket_cuc") or "lien_tuc") == "nhi_phan":
+            # Giữ tỷ lệ cặp bất tương hợp ψ, nhân hiệu δ = p₁₀ − p₀₁ (hiệu ứng của McNemar).
+            ps, pt = _so(ts.get("p_chi_sau")), _so(ts.get("p_chi_truoc"))
+            if ps is not None and pt is not None:
+                psi, delta = ps + pt, (ps - pt) * he_so
+                ts["p_chi_sau"], ts["p_chi_truoc"] = (psi + delta) / 2, (psi - delta) / 2
         elif _so(ts.get(_KHOA_HIEU_UNG[ma])) is not None:
             ts[_KHOA_HIEU_UNG[ma]] = _so(ts[_KHOA_HIEU_UNG[ma]]) * he_so
     kq = tinh(ma, ts)
@@ -577,7 +762,7 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR, "
-                                             "bắt chéo, chuỗi thời gian ngắt quãng).")
+                                             "bắt chéo, chuỗi thời gian ngắt quãng, trước–sau ghép cặp).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -613,9 +798,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     it.add_argument("--he-so", choices=("muc", "doc"), default="muc")
     it.add_argument("--alpha", type=float, default=0.05)
     it.add_argument("--luc", type=float, default=0.80)
+    ts_ = sub.add_parser("truoc-sau", help="trước–sau ghép cặp — t ghép cặp (Dupont & Plummer 1990) hoặc McNemar "
+                                            "(Connor 1987)")
+    ts_.add_argument("--hieu-ung", type=float, help="liên tục: thay đổi trung bình sau − trước")
+    ts_.add_argument("--sd-hieu", type=float, help="liên tục: độ lệch chuẩn của hiệu")
+    ts_.add_argument("--sd", type=float, help="liên tục: độ lệch chuẩn mỗi lần đo (cùng --tuong-quan)")
+    ts_.add_argument("--tuong-quan", type=float, help="liên tục: tương quan trước–sau")
+    ts_.add_argument("--p-chi-sau", type=float, help="nhị phân: tỷ lệ cặp chỉ có kết cục ở lần đo sau")
+    ts_.add_argument("--p-chi-truoc", type=float, help="nhị phân: tỷ lệ cặp chỉ có kết cục ở lần đo trước")
+    ts_.add_argument("--alpha", type=float, default=0.05)
+    ts_.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "stepped-wedge":
+        if a.lenh == "truoc-sau":
+            nhi = a.p_chi_sau is not None or a.p_chi_truoc is not None
+            tsx = {"ket_cuc": "nhi_phan" if nhi else "lien_tuc", "alpha": a.alpha, "luc": a.luc}
+            for k_, v_ in (("hieu_ung", a.hieu_ung), ("sd_hieu", a.sd_hieu), ("sd", a.sd), ("tuong_quan", a.tuong_quan),
+                           ("p_chi_sau", a.p_chi_sau), ("p_chi_truoc", a.p_chi_truoc)):
+                if v_ is not None:
+                    tsx[k_] = v_
+            kq = tinh("before_after", tsx)
+            if kq["loi"] or kq.get("chua_do"):
+                raise ValueError("; ".join(kq["loi"]) or kq["mo_ta"])
+            print(f"Trước–sau ghép cặp: {kq['mo_ta']}")
+        elif a.lenh == "stepped-wedge":
             kq = so_cum_stepped_wedge(a.buoc, a.n, a.icc, a.sd, a.hieu_ung, a.alpha, a.luc)
             print(f"Stepped-wedge: {kq['so_cum']} cụm × {a.buoc} bước ({kq['so_giai_doan']} giai đoạn), "
                   f"{kq['tong_nguoi']} người; lực {_pt(kq['luc'])} — Hussey & Hughes 2007 (PMID 16829207)")
@@ -641,7 +847,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ValueError as exc:
         print(f"❌ {exc}")
         return 1
-    print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi) phải có nguồn — cần bác sĩ kiểm chứng.")
+    print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi, tương quan trước–sau, tỷ lệ cặp bất tương hợp) "
+          "phải có nguồn — cần bác sĩ kiểm chứng.")
     return 0
 
 

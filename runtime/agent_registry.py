@@ -317,15 +317,21 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 04/12/2026: co-mau-nghien-cuu.md + phan-tich-thong-ke.md — chuỗi thời gian ngắt quãng (bộ tính G3 Turner 2021, phân
 # tích G6 hồi quy phân đoạn tools/hoi_quy_phan_doan.py) — sinh lại manifest.
 # 05/12/2026: phan-tich-thong-ke.md — danh mục hình «its» + lệnh bieu_do_bao_cao.py chuoi-thoi-gian — sinh lại manifest.
-# 05/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 05/12/2026: chép 2 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 05/12/2026: chép 3 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 05/12/2026: chép 7 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 05/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (người kiểm gia_dinh_mo_hinh.py — G6-AUTO-15).
-# 05/12/2026: chép 2 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 05/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 05/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
+# 05/12/2026: co-mau-nghien-cuu.md — bộ tính trước–sau ghép cặp (t ghép cặp / McNemar) — sinh lại manifest.
+# 05/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6/SAP §4 trước–sau ghép cặp — sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 3c9b905b Merge pull request #506 from…) — gỡ xung đột sổ đăng ký agent, sinh lại
+# manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: gộp nhánh chính (tới 943ba803 feat(G6): G6-AUTO-13 chạy TRỌN SAP + G6-AUTO-14 nguồn gốc dữ…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: gộp nhánh chính (tới c76d6064 merge: gộp origin/feat/r1-1-2-design-gap-remediation vào khối…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: gộp nhánh chính (tới cf53e361 merge: gộp khối 2 (đã kèm origin) vào khối 3 G6 (G6-AUTO-15) —…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: gộp nhánh chính (tới db95c201 merge: gộp khối 3 (đã kèm khối 2 + origin) vào khối 4 G6 (Đ6…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "250058eab0df04fce25b2e87791d51eaf170a740a48e8b54fb5b3906bfb6216a"
+    "568b1ce1f45ad430d14071bbdee0e749bafeefb96ea6fb34a936785c877bc624"
 )
 
 MINIMUM_AGENT_COUNT = 64
