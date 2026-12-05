@@ -65,7 +65,11 @@ THU_MUC_KET_QUA = ("06_ket_qua", "06_phan_tich_R/output")
 # g6_quality_gate đọc cả gốc (`_THU_MUC_KET_QUA` có ""), riêng bản diễn giải từ chối ⇒ người diễn giải dẫn ĐÚNG tệp kết
 # quả thật bị báo sai và phải chép số sang 06_ket_qua/ cho vừa luật. Nay nhận thêm tệp kết quả của engine ở gốc — chỉ
 # đúng khuôn tên engine ghi, không nhận mọi tệp ở gốc (G6_DIEN_GIAI, SAP… không phải tệp kết quả).
-TEP_KET_QUA_GOC = re.compile(r"G6[A-Za-z0-9_-]*_(?:table\w+|analysis_summary|missing_data_summary)\.(?:txt|json|csv)")
+# SỬA 05/12/2026 (giả lập trọn vòng trước–sau ghép cặp): engine thiết kế đặc thù (`phan_tich_thiet_ke_dac_thu.py`) chỉ
+# in hiệu tỷ lệ theo ĐIỂM % ở `<gate>_ket_qua.md`; tóm tắt JSON giữ tỷ lệ 0–1 ⇒ «19,2 điểm %» không truy được về đâu
+# dù đúng số engine in. Nay nhận thêm `G6…_ket_qua.md` ở gốc — vẫn chỉ đúng khuôn tên engine ghi.
+TEP_KET_QUA_GOC = re.compile(r"G6[A-Za-z0-9_-]*_(?:table\w+|analysis_summary|missing_data_summary)\.(?:txt|json|csv)"
+                             r"|G6[A-Za-z0-9_-]*_ket_qua\.md")
 DUOI_VAN_BAN = (".txt", ".csv", ".tsv", ".json", ".md", ".log")
 THIET_KE_KHONG_CAN_THIEP = ("cross_sectional", "case_control", "cohort", "diagnostic", "prediction", "qualitative")
 
@@ -509,7 +513,7 @@ def _kiem_bang_chinh(out_dir: Path, bang: List[List[str]], ra: List[str]) -> Non
         if (not duong or dp.is_absolute() or ".." in dp.parts
                 or not (o_goc or any(duong.startswith(t + "/") for t in THU_MUC_KET_QUA))):
             ra.append(f"{nhan}: «Nguồn kết quả» phải là tệp trong {' hoặc '.join(THU_MUC_KET_QUA)}/ của đề tài, "
-                      "hoặc tệp kết quả engine ghi ở gốc đề tài (G6…_table…/_analysis_summary.json)")
+                      "hoặc tệp kết quả engine ghi ở gốc đề tài (G6…_table…/_analysis_summary.json/_ket_qua.md)")
             continue
         tep = Path(out_dir) / dp
         if not tep.is_file():

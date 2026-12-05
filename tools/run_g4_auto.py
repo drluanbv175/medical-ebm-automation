@@ -298,14 +298,19 @@ def _bang_theo_muc_tieu(muc_tieu, dinh_tinh=frozenset()):
     return ra
 
 
-def _thong_ke_mo_ta(design_code, loai12):
-    """§3 — mô tả theo thiết kế (VÁ 04/10/2026, G4-06: bản cũ «so sánh đặc điểm nền t-test…» cho MỌI thiết kế)."""
+def _thong_ke_mo_ta(design_code, loai12, so_sanh_bien_the=None):
+    """§3 — mô tả theo thiết kế (VÁ 04/10/2026, G4-06: bản cũ «so sánh đặc điểm nền t-test…» cho MỌI thiết kế).
+
+    05/12/2026: biến thể khai câu so sánh riêng (`BT.sap_g4(meta, "mo_ta")` — trước–sau ghép cặp: một nhóm tự đối chứng,
+    so người thiếu lần đo sau với người đủ hai lần đo) ⇒ câu đó thay dòng «so sánh đặc điểm nền giữa các nhóm»."""
     chung = [
         "- Biến liên tục: trung bình ± SD (phân phối chuẩn) hoặc trung vị [IQR] (lệch)  ",
         "- Biến phân loại: n (%)  ",
     ]
     if design_code == "qualitative":
         return ["- Đặc điểm người tham gia: mô tả tần số, không kiểm định thống kê (COREQ/SRQR)  "]
+    if so_sanh_bien_the:
+        return chung + [f"- {so_sanh_bien_the}  "]
     if design_code == "rct":
         return chung + [
             "- Đặc điểm nền trình bày theo nhóm ngẫu nhiên hoá; KHÔNG kiểm định ý nghĩa khác biệt nền — khác biệt "
@@ -539,6 +544,10 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     # quy phân đoạn) — dòng theo effect_type của mã chuỗi («t-test…» cho MD) sẽ khoá họ tuyến tính vào SAP trong khi G6
     # chạy hồi quy phân đoạn ⇒ G6-AUTO-09 báo lệch. hon_hop = study_meta đầy đủ (cùng nguồn của §18).
     main_method = BT.phuong_phap_sap4(hon_hop) or main_method
+    # 05/12/2026 (trước–sau ghép cặp): quần thể và dữ liệu thiếu theo phân tích chính của biến thể (ca đủ, không MI)
+    analysis_pop = BT.sap_g4(hon_hop, "quan_the") or analysis_pop
+    thieu_bt = BT.sap_g4(hon_hop, "du_lieu_thieu")
+    da_bien_bt = BT.sap_g4(hon_hop, "da_bien")
 
     # THÊM 2026-07-24 (vòng 18): nhãn một/hai phía theo hypothesis_type — non_inferiority dùng z MỘT PHÍA.
     _alpha_sidedness = "one-sided" if hypothesis_type == "non_inferiority" else "two-sided"
@@ -756,8 +765,12 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                "- **Đa cộng tuyến:** VIF của chỉ báo cấu tạo và VIF của các cấu trúc tiền tố, ngưỡng ghi ở SAP §4  ",
                "- **Giả định:** PLS-SEM không giả định phân phối chuẩn của chỉ báo; suy luận bằng KTC bootstrap phân vị  "]
               if pls_sem else []),
-            *([] if pls_sem else ["- **Biến độc lập đưa vào:** [CẦN BÁC SĨ LIỆT KÊ — kèm lý do lâm sàng / DAG]  "]),
-            "- **Phương pháp chọn biến:** Đưa vào toàn bộ (không stepwise)  ",
+            # 05/12/2026: biến thể không có mô hình đa biến (trước–sau ghép cặp) ⇒ dòng «Không áp dụng — …» từ sổ biến
+            # thể (hop_dong_sap bỏ «Không áp dụng» khỏi biến đa biến của G7; G4-AUTO-04 đọc đúng câu này), không hỏi
+            # bác sĩ liệt kê biến, không dòng chọn biến, không khuôn biến cố hiếm của hồi quy
+            *([] if pls_sem else [f"- **Biến độc lập đưa vào:** Không áp dụng — {da_bien_bt}  "] if da_bien_bt else
+              ["- **Biến độc lập đưa vào:** [CẦN BÁC SĨ LIỆT KÊ — kèm lý do lâm sàng / DAG]  "]),
+            *([] if da_bien_bt else ["- **Phương pháp chọn biến:** Đưa vào toàn bộ (không stepwise)  "]),
             *([] if pls_sem else ["- **Giả định:** [CẦN kiểm tra PH / normality theo thiết kế]  "]),
             # 23/11/2026 (G7 phát hiện ở rct_cum: tổn hại 2 biến cố ⇒ rào EPV chặn logistic, bảng đa biến bản thảo để
             # trống): khai TRƯỚC phương pháp khi số biến cố không đủ cho hồi quy — G6 chạy đúng phương pháp này.
@@ -765,7 +778,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             # 30/11/2026: §4 có «Hiệu chỉnh cụm» ⇒ khuôn thay Firth thường bằng Firth + KTC bootstrap theo cụm
             *([G4Q.dong_khuon_bien_co_hiem((khung or {}).get("kieu_ghep") if design_code == "case_control" else None,
                                           co_cum)]
-              if G4Q.ap_dung_bien_co_hiem(design_code, main_method, bool(str(gia_thuyet_phu or "").strip()))
+              if not da_bien_bt and G4Q.ap_dung_bien_co_hiem(design_code, main_method,
+                                                             bool(str(gia_thuyet_phu or "").strip()))
               else []),
             "",
             "### §6 DỮ LIỆU THIẾU",
@@ -777,13 +791,14 @@ def generate(study, topic, design_code, design_primary, reporting_std,
                "- **Giả định:** loại ca thiếu hoặc thay trung bình chỉ hợp lý khi ô thiếu ít và thiếu hoàn toàn ngẫu nhiên "
                "(MCAR); nếu nghi MAR/MNAR thì diễn giải thận trọng, đối chiếu phân tích độ nhạy của SAP §9  ",
                "- **Báo cáo:** số ô thiếu từng chỉ báo và số ca phân tích  "] if pls_sem else [
+                f"- **Chiến lược:** {thieu_bt[0]}  ", f"- **Giả định:** {thieu_bt[1]}  "] if thieu_bt else [
                 "- **Chiến lược:** Multiple Imputation (MI, m=20, method=pmm)  ",
                 "- **Giả định:** MAR (missing at random)  ",
                 "- **Biến đưa vào mô hình imputation:** [CẦN BÁC SĨ ĐIỀN]  "]),
             # 23/11/2026: bệnh–chứng ghép cặp cá thể — gán giữ cấu trúc ghép, phân tích có điều kiện trong từng bộ
             *([DONG_MI_GHEP_CAP] if design_code == "case_control" and (khung or {}).get("kieu_ghep") == "ca_the"
               else []),
-            *([] if pls_sem else ["- **Phân tích hoàn chỉnh (complete case):** báo cáo song song với MI  "]),
+            *([] if pls_sem or thieu_bt else ["- **Phân tích hoàn chỉnh (complete case):** báo cáo song song với MI  "]),
             "",
             "### §7 PHÂN TÍCH NHÓM NHỎ (Subgroup Analysis)",
             "",
@@ -806,7 +821,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             *(["- Dữ liệu thiếu: ước lượng lại mô hình với ô thiếu thay bằng trung bình chỉ báo (phân tích chính xử lý "
                 "theo dòng dữ liệu thiếu của SAP §4), so sánh hệ số đường dẫn và R²  "] if pls_sem else [
                 "- Định nghĩa thay thế của phơi nhiễm/kết cục, khai trước khi xem dữ liệu  ",
-                "- Complete case vs MI  ",
+                *([] if thieu_bt else ["- Complete case vs MI  "]),
                 "- [CẦN BÁC SĨ thêm kịch bản cụ thể]  "]),
             "",
         ]
@@ -1041,7 +1056,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         "",
         "### §3 THỐNG KÊ MÔ TẢ",
         "",
-        *_thong_ke_mo_ta(design_code, loai12),
+        *_thong_ke_mo_ta(design_code, loai12, BT.sap_g4(hon_hop, "mo_ta")),
         "",
         "### §4 PHÂN TÍCH CHÍNH",
         "",

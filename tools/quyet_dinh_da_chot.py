@@ -251,6 +251,14 @@ def _theo_thiet_ke(out_dir: Path, study: str, meta: Mapping[str, Any], hd: Optio
     # trị ĐẦU TIÊN; trước bản vá đề cương G10 của ITS còn «Yếu tố nhiễu: [CẦN BỔ SUNG]»
     if BT.nhieu_g10(meta):
         dat("confounders", [BT.nhieu_g10(meta)], "biến thể thiết kế G1 (sự thật cấu trúc)")
+    # 05/12/2026 (trước–sau không nhóm chứng, lượt trọn vòng ts2): ma trận không có biến vai trò phơi nhiễm — «yếu tố
+    # chính» của ma trận truy xuất G10 là CAN THIỆP, điều kiện so sánh là lần đo lúc vào (G1 đã chốt cả hai); trước bản
+    # vá ô này in «[CẦN BỔ SUNG]» (G10-AUTO-09)
+    if str(BT.khoi(meta).get("ma") or "") == "before_after" and co_noi_dung(g1.get("intervention_or_exposure")):
+        ss = g1.get("comparator")
+        dat("exposure", f"Can thiệp: {str(g1['intervention_or_exposure']).rstrip('. ')}"
+            + (f" — điều kiện so sánh: {str(ss).rstrip('. ')}" if co_noi_dung(ss) else ""),
+            "G1 (can thiệp và điều kiện so sánh — biến thể trước–sau)")
     if ma == "prediction":
         yt = [r for r in mt if r.get("vai_tro") in ("yeu_to", "hiep_bien") and r.get("khai_niem")]
         dat("confounders", [KHONG_NHIEU[ma] + (f" (yếu tố dự báo: {', '.join(r['khai_niem'] for r in yt)})"

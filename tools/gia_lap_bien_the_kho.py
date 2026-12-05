@@ -487,6 +487,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_buoc_thang"] = _buoc_thang(kb["rct_cum"], vi)  # 04/12/2026: biến thể stepped-wedge
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
+    kb["thuan_tap_truoc_sau"] = _truoc_sau(coh, vi, tt)  # 05/12/2026: trước–sau ghép cặp (McNemar, t ghép cặp)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -1587,6 +1588,371 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
         "routine_database_access": ("Nhóm nghiên cứu được đơn vị cấp quyền truy vấn hồ sơ điện tử ngoại trú giai đoạn "
                                     "2023–2026; quản lý dữ liệu chạy truy vấn tổng hợp, người phân tích chỉ nhận chuỗi "
                                     "tổng hợp theo tháng")}
+    return hs
+
+
+#: 05/12/2026 — TRƯỚC–SAU GHÉP CẶP không nhóm chứng (M7 bước 3): người tăng huyết áp vào liên tiếp lúc phòng khám bắt
+#: đầu chương trình chuẩn hoá kiểm soát tăng huyết áp, đo huyết áp chuẩn hoá lúc vào và sau 6 tháng. Bộ tính G3 McNemar
+#: (Connor 1987, PMID 3567305): tỷ lệ cặp CHỈ đạt kiểm soát ở lần sau p₁₀ = 0,25 và CHỈ đạt ở lần trước p₀₁ = 0,10 là
+#: GIẢ ĐỊNH (chưa có số liệu tại cơ sở; hiệu ròng 15 điểm % thận trọng so với mức tăng 43,6% → 80,4% sau 8 năm của
+#: Kaiser Permanente — Jaffe 2013, PMID 23989679) ⇒ 120 người phân tích được, lực 80,1%; bù 15% mất dấu ⇒ 142.
+#: Bộ sinh huyết áp tâm thu: lúc vào ~ N(142; 12), sau = lúc vào + N(−7; 21), kiểm soát = < 140 mmHg — ra đúng các tỷ
+#: lệ cặp bất tương hợp giả định ở trên (tương quan hai lần đo ≈ 0,5). Mọi số liệu là MÔ PHỎNG.
+TRUOC_SAU = {"n_phan_tich": 120, "bo_cuoc": 0.15, "n_tuyen": 142, "p_chi_sau": 0.25, "p_chi_truoc": 0.10,
+             "nen": 142, "sd_nen": 12, "doi": -7, "sd_doi": 21, "nguong": 140, "so_mat_dau": 22}
+
+
+def _finer_truoc_sau(vi: Callable[[str], str]) -> Dict[str, str]:
+    return {"finer_feasible": vi("Đạt — phòng khám nhận khoảng 30 người tăng huyết áp mới mỗi tháng; tuyển 142 người "
+                                 "trong 6 tháng"),
+            "finer_interesting": vi("Đạt — phòng khám cần biết người bệnh có đạt kiểm soát tốt hơn sau khi vào chương "
+                                    "trình"),
+            "finer_novel": vi("Đạt — chưa có đánh giá trước–sau đo chuẩn hoá trên cùng người tại phòng khám ngoại trú "
+                              "Việt Nam (theo nền bằng chứng G0)"),
+            "finer_ethical": vi("Đạt — chỉ đo huyết áp chuẩn hoá hai lần trong chăm sóc thường quy, có phiếu đồng ý"),
+            "finer_relevant": vi("Đạt — kết quả dùng để quyết định duy trì chương trình và thiết kế đánh giá có nhóm "
+                                 "chứng")}
+
+
+def _truoc_sau(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str, Any]:
+    """TRƯỚC–SAU GHÉP CẶP không nhóm chứng (05/12/2026 — bác sĩ: «Hoàn thiện các vấn đề còn lại», M7 bước 3: biến thể
+    before_after phải có kịch bản trọn vòng trên CI như ITS và bắt chéo).
+
+    Phòng khám ngoại trú bắt đầu chương trình chuẩn hoá kiểm soát tăng huyết áp (sổ quản lý, phác đồ theo bậc, điều
+    dưỡng đo lại huyết áp). Người tăng huyết áp vào liên tiếp lúc chương trình bắt đầu — KHÔNG chọn theo huyết áp cực
+    đoan (hạn chế hồi quy về trung bình) — được điều dưỡng nghiên cứu đo huyết áp chuẩn hoá lúc vào và sau 6 tháng.
+    Kết cục chính: kiểm soát huyết áp tâm thu < 140 mmHg (nhị phân, hiệu tỷ lệ ghép cặp + KTC Newcombe, McNemar); kết
+    cục phụ: huyết áp tâm thu (t ghép cặp). Một dòng mỗi người, lần đo trước/sau là hai cột ghép bằng vai trò
+    `do_truoc` của ma trận (MT-13). Tiến cứu có phiếu đồng ý ⇒ G2 tuyển người mới, đăng ký trước người đầu tiên. Chủ đề
+    mới ⇒ nền G0 riêng (lượt trực tuyến đầu tiên lưu). Mọi số liệu là MÔ PHỎNG."""
+    from gia_lap_kich_ban_them import _ky_g2  # noqa: PLC0415
+
+    p = TRUOC_SAU
+    ct = _sao(coh, study=f"{tt}THUAN-TAP-TRUOC-SAU", id_test="cohort_truoc_sau", goc="thuan_tap_phoi_nhiem",
+              mo_ta="Trước–sau ghép cặp không nhóm chứng (đo huyết áp lúc vào và sau 6 tháng chương trình)",
+              topic=("Kiểm soát huyết áp sau 6 tháng tham gia chương trình chuẩn hoá kiểm soát tăng huyết áp so với "
+                     "lúc vào chương trình ở người tăng huyết áp ngoại trú: nghiên cứu trước–sau không nhóm chứng"),
+              query_en=('("Quality Improvement"[MeSH] OR "quality improvement"[tiab] OR "treatment protocol*"[tiab] '
+                        'OR "hypertension program*"[tiab] OR "team-based care"[tiab]) AND (hypertension[MeSH] OR '
+                        'hypertension[tiab]) AND ("blood pressure control"[tiab] OR "hypertension control"[tiab]) '
+                        'AND ("before-after"[tiab] OR "pre-post"[tiab] OR "Controlled Before-After Studies"[MeSH] '
+                        'OR "uncontrolled before-after"[tiab])'),
+              bien_the={"truoc_sau": {
+                  "ha_truoc": "ha_tt_truoc", "ha_sau": "ha_tt_sau", "ks_truoc": "kiem_soat_truoc",
+                  "ks_sau": "kiem_soat_sau", "theo_doi": "tai_kham_t6", "nen": p["nen"], "sd_nen": p["sd_nen"],
+                  "doi": p["doi"], "sd_doi": p["sd_doi"], "nguong": p["nguong"], "khoang": [80, 220],
+                  "so_mat_dau": p["so_mat_dau"]}})
+    dat = "1, Đạt (< 140 mmHg) | 0, Chưa đạt (≥ 140 mmHg)"
+    ct["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã người tham gia", "", "", "", ""),
+            ("ngay_vao", "text", "Ngày vào nghiên cứu (đo lần 1)", "", "date_dmy", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 0, Nữ", "", "", ""),
+            ("so_thuoc_nen", "text", "Số thuốc hạ huyết áp đang dùng lúc vào", "", "integer", "1", "4"),
+            ("ha_tt_truoc", "text", "Huyết áp tâm thu lúc vào (mmHg, trung bình 2 lần đo chuẩn hoá)", "", "integer",
+             "80", "220"),
+            ("kiem_soat_truoc", "radio", "Kiểm soát huyết áp tâm thu lúc vào", dat, "", "", ""),
+            ("tai_kham_t6", "radio", "Đo lại huyết áp ở tháng 6", "1, Có đo lại tháng 6 | 0, Không đo được (mất dấu)",
+             "", "", ""),
+            # 05/12/2026 (lượt trọn vòng ts3; STROBE 14c, TREND 2004 mục 14): đề cương hẹn «đo lần 2 ở tháng 6 (± 2
+            # tuần)» — không ghi ngày đo lần 2 thì không kiểm được cửa sổ đo và không tóm tắt được thời gian theo dõi.
+            ("ngay_do_sau", "text", "Ngày đo huyết áp lần 2 (tháng 6)", "", "date_dmy", "", ""),
+            ("ha_tt_sau", "text", "Huyết áp tâm thu tháng 6 (mmHg, trung bình 2 lần đo chuẩn hoá)", "", "integer",
+             "80", "220"),
+            ("kiem_soat_sau", "radio", "Kiểm soát huyết áp tâm thu tháng 6", dat, "", "", "")],
+        "meta_bien": {"ha_tt_sau": {"nhanh": "[tai_kham_t6] = '1'"},
+                      "kiem_soat_sau": {"nhanh": "[tai_kham_t6] = '1'"},
+                      "ngay_do_sau": {"nhanh": "[tai_kham_t6] = '1'"}},
+        "ma_tran": [
+            ("1", "Kiểm soát huyết áp tâm thu", "ket_cuc_chinh", "kiem_soat_sau", "nhi_phan", "KC1",
+             "Đo chuẩn hoá tháng 6: trung bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn; đạt khi "
+             "< 140 mmHg (ngưỡng kiểm soát huyết áp tâm thu, cố định trước khi thu dữ liệu)",
+             "SAP §4 kết cục chính (lần đo sau)"),
+            ("1", "Kiểm soát huyết áp tâm thu", "do_truoc", "kiem_soat_truoc", "nhi_phan", "KC1T",
+             "Đo chuẩn hoá lúc vào: cùng máy, cùng quy trình với lần đo tháng 6", "SAP §4 lần đo trước (ghép cặp)"),
+            ("1", "Huyết áp tâm thu", "ket_cuc_phu", "ha_tt_sau", "lien_tuc", "KC2",
+             "Đo chuẩn hoá tháng 6 (mmHg), giữ dạng liên tục — không phân nhóm",
+             "Kết cục phụ — t ghép cặp (lần đo sau)"),
+            ("1", "Huyết áp tâm thu", "do_truoc", "ha_tt_truoc", "lien_tuc", "KC2T",
+             "Đo chuẩn hoá lúc vào (mmHg)", "Kết cục phụ — lần đo trước (ghép cặp)"),
+            ("1", "Tuổi", "mo_ta", "tuoi", "lien_tuc", "MT1", "Phiếu thu thập lúc vào", "Mô tả mẫu"),
+            ("1", "Giới", "mo_ta", "gioi", "nhi_phan", "MT2", "Phiếu thu thập lúc vào", "Mô tả mẫu"),
+            ("1", "Số thuốc hạ huyết áp lúc vào", "mo_ta", "so_thuoc_nen", "dem", "MT3", "Đơn thuốc lúc vào",
+             "Mô tả mẫu"),
+            ("1", "Đo lại huyết áp ở tháng 6", "mo_ta", "tai_kham_t6", "nhi_phan", "MT4",
+             "Phiếu thu thập tháng 6", "Mô tả mất dấu (TREND)")]}
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    ket_cuc = "Kiểm soát huyết áp tâm thu sau 6 tháng"
+    do_kc = ("Huyết áp tâm thu < 140 mmHg (trung bình 2 lần đo chuẩn hoá) ở lần đo tháng 6, so với lần đo lúc vào trên "
+             "cùng người")
+    moc = "Lúc vào chương trình và sau 6 tháng"
+    phu = "Huyết áp tâm thu sau 6 tháng so với lúc vào (mmHg) trên cùng người"
+    can_thiep = ("Chương trình chuẩn hoá kiểm soát tăng huyết áp: sổ quản lý người tăng huyết áp, phác đồ điều trị "
+                 "theo bậc và điều dưỡng đo lại huyết áp khi lần đo đầu chưa đạt")
+    g0.update({
+        "population": "Người tăng huyết áp từ 18 tuổi điều trị ngoại trú, vào chương trình khi chương trình bắt đầu",
+        "intervention": can_thiep, "comparison": "Lần đo lúc vào chương trình của chính người đó (không nhóm chứng)",
+        "outcomes": [ket_cuc, phu], "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc,
+        "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Tỷ lệ kiểm soát huyết áp tâm thu sau 6 tháng bằng tỷ lệ lúc vào trên cùng người",
+        "hypothesis_h1": "Tỷ lệ kiểm soát huyết áp tâm thu sau 6 tháng khác tỷ lệ lúc vào trên cùng người",
+        "expected_direction": "Tỷ lệ kiểm soát sau 6 tháng cao hơn lúc vào (hiệu tỷ lệ dương)",
+        "question_type": "therapy",
+        **_finer_truoc_sau(vi),
+        "novelty_justification": vi("Chương trình của Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát huyết áp "
+                                    "từ 43,6% lên 80,4% (PMID 23989679) nhưng ở hệ thống y tế Hoa Kỳ; chưa có đánh "
+                                    "giá đo chuẩn hoá trên cùng người tại phòng khám ngoại trú Việt Nam"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; nghiên cứu "
+                                          "trước–sau tiến cứu tại một cơ sở")})
+    g1.update({
+        "design_rationale": vi("Chương trình áp dụng cho toàn phòng khám cùng lúc nên không có nhóm chứng đồng thời "
+                               "trong cơ sở; chưa có chuỗi thường quy đủ dài để làm chuỗi thời gian ngắt quãng. Chọn "
+                               "trước–sau ghép cặp: mỗi người là đối chứng của chính mình, đo chuẩn hoá cùng quy trình "
+                               "ở hai lần — biết rõ giới hạn về xu hướng nền và sự kiện đồng thời (ROBINS-I)"),
+        "objectives": ["Ước lượng thay đổi tỷ lệ kiểm soát huyết áp tâm thu và huyết áp tâm thu trung bình sau 6 tháng "
+                       "tham gia chương trình chuẩn hoá kiểm soát tăng huyết áp so với lúc vào chương trình, trên cùng "
+                       "người bệnh"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, sau 6 tháng tham gia chương trình chuẩn hoá "
+                              "kiểm soát tăng huyết áp, tỷ lệ kiểm soát huyết áp tâm thu có thay đổi so với lúc vào "
+                              "chương trình trên cùng người không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "nhị phân"},
+        "secondary_outcomes": [phu],
+        "population": g0["population"],
+        "inclusion_criteria": ["Người từ 18 tuổi có chẩn đoán tăng huyết áp (ICD-10 I10) đang điều trị ngoại trú",
+                               "Vào chương trình trong 6 tháng đầu triển khai, đồng ý tham gia"],
+        "exclusion_criteria": ["Đang mang thai (tự khai lúc vào chương trình)",
+                               "Bệnh nặng dự kiến không tái khám được trong 6 tháng (ung thư giai đoạn cuối, lọc máu "
+                               "chu kỳ)"],
+        "setting": "Phòng khám ngoại trú bệnh viện",
+        "study_period": "Tuyển 2027-04 đến 2027-09; đo lần 2 đến 2028-03; phân tích 2028-04 đến 2028-06",
+        "intervention_or_exposure": can_thiep,
+        "comparator": "Lần đo lúc vào chương trình của chính người đó",
+        "recruitment_strategy": ("Mời liên tiếp mọi người tăng huyết áp đủ tiêu chuẩn vào chương trình trong 6 tháng "
+                                 "đầu, không chọn theo trị số huyết áp"),
+        "sampling_design": ["khac:chọn mẫu liên tiếp"],
+        "data_collection_method": ("Thu mới: điều dưỡng nghiên cứu đo huyết áp chuẩn hoá (trung bình 2 lần đo sau 5 "
+                                   "phút nghỉ, máy đo tự động đã hiệu chuẩn) lúc vào và sau 6 tháng, ghi phiếu thu "
+                                   "thập"),
+        "follow_up_schedule": "Đo lần 2 ở tháng 6 (± 2 tuần); gọi nhắc trước hẹn 1 tuần",
+        "stopping_rescue_rules": ("Huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào ⇒ chuyển ngay bác sĩ điều trị; nghiên "
+                                  "cứu không chỉ định thuốc"),
+        "estimand": {"population": "Người tăng huyết áp vào chương trình khi chương trình bắt đầu",
+                     "treatment_condition": "Sau 6 tháng tham gia chương trình so với lúc vào (cùng người)",
+                     "variable": ket_cuc,
+                     "intercurrent_events_strategy": ("Mất dấu không đo được tháng 6: phân tích ca đủ hai lần đo; mô "
+                                                      "tả đặc điểm lúc vào của người mất dấu (TREND)"),
+                     "population_summary_measure": "Hiệu tỷ lệ ghép cặp (sau − trước, điểm %) kèm KTC 95% Newcombe"},
+        "background_problem": vi("Tỷ lệ kiểm soát huyết áp ở người tăng huyết áp còn thấp; chương trình có sổ quản lý "
+                                 "và phác đồ chuẩn hoá đã nâng tỷ lệ kiểm soát ở hệ thống y tế lớn (PMID 23989679)"),
+        "evidence_summary": vi("Chương trình của Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát huyết áp từ "
+                               "43,6% (KTC 95%: 39,4–48,6) năm 2001 lên 80,4% (KTC 95%: 75,6–84,4) năm 2009 (PMID "
+                               "23989679); đó là đánh giá quan sát theo năm, không có nhóm đối chứng ngẫu nhiên"),
+        "knowledge_gap": vi("Thiếu đánh giá đo chuẩn hoá trên cùng người của chương trình kiểm soát tăng huyết áp "
+                            "tại phòng khám ngoại trú Việt Nam"),
+        "benefit_risk_rationale": vi("Không can thiệp do nghiên cứu chỉ định; người tham gia chỉ được đo huyết áp "
+                                     "chuẩn hoá thêm — lợi ích phát hiện huyết áp chưa đạt sớm, nguy cơ tối thiểu"),
+        "study_schema_timeline": ("Vào chương trình → đo lần 1 (lúc vào) → chăm sóc theo chương trình 6 tháng → đo "
+                                  "lần 2 (tháng 6)"),
+        # 05/12/2026 (lượt trọn vòng ts3 — TREND 2004 mục 4/6/9): các yếu tố can thiệp, độ giá trị công cụ, làm mù
+        "intervention_dose_adherence": ("Cường độ theo phác đồ của chương trình, không do nghiên cứu chỉ định: tái "
+                                        "khám mỗi tháng trong 6 tháng, đo lại huyết áp khi lần đo đầu chưa đạt; điều "
+                                        "dưỡng gọi nhắc trước mỗi hẹn để tăng tuân thủ tái khám; ghi số lần khám "
+                                        "trong 6 tháng để mô tả mức tham gia"),
+        "intervention_provider": ("Điều dưỡng chương trình đo lại huyết áp và cập nhật sổ quản lý; bác sĩ điều trị "
+                                  "chỉnh thuốc theo phác đồ theo bậc"),
+        "intervention_delivery": "Trực tiếp, từng người, tại mỗi lần tái khám theo lịch của chương trình",
+        "intervention_setting": "Phòng khám ngoại trú bệnh viện — cùng nơi tuyển người tham gia",
+        "blinding": ("Không làm mù người tham gia và người thực hiện can thiệp vì chương trình áp dụng công khai cho "
+                     "toàn phòng khám; điều dưỡng đo lần tháng 6 không xem kết quả lần đo lúc vào"),
+        "critical_to_quality": vi("Máy đo tự động đã được kiểm định độ chính xác theo giao thức AAMI/ESH/ISO và hiệu "
+                                  "chuẩn trước khi tuyển; cùng máy đo, cùng quy trình đo ở hai lần; điều dưỡng đo "
+                                  "không xem kết quả lần trước"),
+        "monitoring_plan": vi("Kiểm 10% phiếu thu thập mỗi tháng tuyển; theo dõi tỷ lệ mất dấu"),
+        "bias_controls": [
+            {"sai_lech": "Nhiễu do xu hướng nền và sự kiện đồng thời (không có nhóm chứng)",
+             "bien_phap": "Ghi nhận sự kiện đồng thời; diễn giải hiệu như thay đổi, không phải tác động nhân quả",
+             "chieu": "Xu hướng cải thiện chung làm hiệu sau − trước cao hơn tác động thật của chương trình"},
+            {"sai_lech": "Hồi quy về trung bình",
+             # 05/12/2026 (lượt trọn vòng ts2): «độ nhạy loại…» không có chữ «phân tích độ nhạy» ⇒ thống kê viên không
+             # nối được với SAP §9 (DC-SAI-LECH SL-05 «[CẦN §]»)
+             "bien_phap": ("Tuyển liên tiếp, không chọn theo huyết áp cực đoan; lần đo là trung bình 2 lần đo; phân "
+                           "tích độ nhạy loại người có huyết áp tâm thu lúc vào ≥ 160 mmHg"),
+             "chieu": "Người có huyết áp lúc vào cao bất thường tự giảm ở lần sau, phóng đại hiệu"},
+            {"sai_lech": "Sai lệch do mất dấu (người không đo được tháng 6)",
+             "bien_phap": "Gọi nhắc trước hẹn; mô tả đặc điểm lúc vào của người mất dấu so với người đủ hai lần đo",
+             "chieu": "Người kiểm soát kém dễ bỏ tái khám hơn ⇒ hiệu cao hơn thực tế"}],
+        "bien_the_thiet_ke": {
+            "ma": "before_after",
+            "ly_do": ("Chương trình triển khai cho toàn phòng khám cùng lúc, không có nhóm chứng đồng thời; đo chuẩn "
+                      "hoá trên cùng người trước và sau là thiết kế khả thi nhất trong cơ sở"),
+            "ly_do_khong_nhom_chung": ("Mọi người tăng huyết áp của phòng khám đều vào chương trình từ cùng thời điểm "
+                                       "— không còn người cùng cơ sở để làm nhóm chứng đồng thời"),
+            "do_luong": ("Cùng máy đo tự động đã hiệu chuẩn, cùng quy trình (trung bình 2 lần đo sau 5 phút nghỉ), "
+                         "lần đo lúc vào và lần đo tháng 6 cách nhau 6 tháng"),
+            "ghep_cap": "Ghép cặp: cùng người được đo hai lần; phân tích ca đủ cả hai lần đo",
+            "xu_huong_nen": ("Không có chuỗi trước chương trình để ước lượng xu hướng nền; ghi nhận sự kiện đồng thời "
+                             "(đổi hướng dẫn quốc gia, đổi thuốc trong danh mục) và bàn ở phần hạn chế"),
+            "hoi_quy_trung_binh": ("Tuyển liên tiếp, không chọn theo huyết áp cực đoan; mỗi lần đo là trung bình 2 lần "
+                                   "đo; phân tích độ nhạy loại người có huyết áp tâm thu lúc vào ≥ 160 mmHg"),
+            "co_mau": {
+                "phuong_phap": "McNemar — Connor 1987: hiệu hai tỷ lệ ghép cặp, kiểm định hai phía",
+                "nguon": ("PMID 3567305 (Connor 1987); tỷ lệ cặp bất tương hợp p₁₀ = 0,25 và p₀₁ = 0,10 là giả định — "
+                          "chưa có số liệu tại cơ sở; hiệu ròng 15 điểm % thận trọng so với mức tăng 43,6% → 80,4% của "
+                          "Jaffe 2013 (PMID 23989679)"),
+                "ket_qua": (f"{p['n_phan_tich']} người phân tích được (đủ hai lần đo); lực 80,1%; bù "
+                            f"{round(100 * p['bo_cuoc'])}% mất dấu ⇒ tuyển {p['n_tuyen']} người"),
+                "tham_so": {"ket_cuc": "nhi_phan", "p_chi_sau": p["p_chi_sau"], "p_chi_truoc": p["p_chi_truoc"],
+                            "alpha": 0.05, "luc": 0.80, "ghep_cap": True}}}})
+    g3.update({"effect_type": "RR", "effect_size": 1.35, "p0": 0.436,
+               "p0_source": ("PMID: 23989679 (Jaffe 2013) — tỷ lệ kiểm soát huyết áp lúc bắt đầu chương trình 43,6% "
+                             "(KTC 95%: 39,4–48,6)"),
+               "effect_source": ("PMID: 23989679 (Jaffe 2013) — tỷ lệ kiểm soát tăng từ 43,6% lên 80,4% sau chương "
+                                 "trình; tăng 15 điểm % (RR ≈ 1,35) sau 6 tháng là giả định thận trọng"),
+               "dropout": p["bo_cuoc"],
+               "dropout_source": "Giả định 15% không đo được tháng 6 (mất dấu) — chưa có số liệu tại cơ sở",
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính trước–sau ghép cặp — McNemar, Connor 1987)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo bộ tính McNemar (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 15% mất dấu ⇒ "
+                                        f"{p['n_tuyen']} người")})
+    ct["ho_so_tron_vong"] = _ho_so_truoc_sau(coh, _ky_g2)
+    return ct
+
+
+def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của kịch bản trước–sau ghép cặp — sao từ thuần tập gốc, ghi đè phần khác."""
+    hs = copy.deepcopy(coh["ho_so_tron_vong"])
+    hs["G2"] = {"protocol_version": "1.0", "icf_version": "1.0",
+                "public_title": "Kiểm soát huyết áp trước và sau 6 tháng chương trình chuẩn hoá tăng huyết áp",
+                "health_condition": "Tăng huyết áp nguyên phát (ICD-10 I10)", "recruitment_mode": TIEN_CUU,
+                "registration_required": True, "registration_registry": "ClinicalTrials.gov"}
+    hs["ky_G2"] = ky_g2(TIEN_CUU, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999977")
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", "Không áp dụng — nghiên cứu không chỉ định can thiệp; huyết áp ≥ 180/110 mmHg ở bất kỳ "
+                             "lần đo nào được chuyển ngay bác sĩ điều trị"),
+        # «Biến độc lập đưa vào» không còn là ô hỏi: SAP §5 in lời khai «không có mô hình đa biến» của sổ biến thể
+        (r"^gia dinh", "Hiệu sau − trước xấp xỉ phân phối chuẩn (biểu đồ tần suất, Q–Q) cho t ghép cặp; McNemar tiệm "
+                       "cận cần đủ cặp bất tương hợp (b + c ≥ 10), ít hơn thì đọc mid-p"),
+        (r"nhom nho tien dinh", "Không có nhóm nhỏ tiền định — cỡ mẫu tính cho một phép so sánh trong toàn mẫu"),
+        (r"^dieu chinh", "Không điều chỉnh — một kết cục chính; huyết áp tâm thu (kết cục phụ) và độ nhạy chỉ diễn "
+                         "giải thăm dò"),
+        (r"kich ban cu the", "Loại người có huyết áp tâm thu lúc vào ≥ 160 mmHg (hạn chế hồi quy về trung bình)")]
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Kiểm soát huyết áp tâm thu < 140 mmHg: tháng 6 so với lúc vào trên cùng người (hiệu tỷ lệ "
+                           "ghép cặp, KTC Newcombe, McNemar)"),
+                 "tham_so": {"loai_dac_thu": "truoc_sau", "truoc": "kiem_soat_truoc", "sau": "kiem_soat_sau",
+                             "kieu_ket_cuc": "nhi_phan"}},
+                {"id": "MT1_ha_tt", "vai": "phu", "sap_muc": "§2",
+                 "sap_neo": "Huyết áp tâm thu sau 6 tháng so với lúc vào",
+                 "mo_ta": "Huyết áp tâm thu: hiệu trung bình tháng 6 − lúc vào trên cùng người (t ghép cặp)",
+                 "tham_so": {"loai_dac_thu": "truoc_sau", "truoc": "ha_tt_truoc", "sau": "ha_tt_sau",
+                             "kieu_ket_cuc": "lien_tuc"}},
+                # không có độ nhạy «ca đủ so với gán đa trị»: phân tích chính đã là ca đủ ghép cặp và SAP §6 không gán
+                # đa trị (BT.sap_g4 «du_lieu_thieu») — một mục như thế chỉ lặp lại phân tích chính
+                # ngưỡng 160 (tăng huyết áp độ 2): với nền 142 ± 12 mmHg loại ≈ 7% người — 180 gần như không loại ai
+                {"id": "DN_vao_duoi_160", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Loại người có huyết áp tâm thu lúc vào ≥ 160 mmHg",
+                 "mo_ta": "Loại người có huyết áp tâm thu lúc vào ≥ 160 mmHg (hồi quy về trung bình)", "ke_thua": True,
+                 "tham_so": {"loc": "ha_tt_truoc < 160"}}]
+    hs["dien_giai"] = {
+        "bang": [_dong("Kiểm soát huyết áp tâm thu < 140 mmHg", "Hiệu tỷ lệ ghép cặp (tháng 6 − lúc vào), điểm %",
+                       "ts_hieu_ty_le", "G6", "Thay đổi tỷ lệ kiểm soát trên cùng người; chưa tách được xu hướng nền"),
+                 _dong("Huyết áp tâm thu", "Hiệu trung bình (tháng 6 − lúc vào), mmHg", "ts_hieu_tb", "G6_MT1_ha_tt",
+                       "Âm là huyết áp giảm; đọc cùng tỷ lệ kiểm soát"),
+                 _dong("Độ nhạy: loại huyết áp lúc vào ≥ 160 mmHg", "Hiệu tỷ lệ ghép cặp, điểm %", "ts_hieu_ty_le",
+                       "G6_DN_vao_duoi_160", "Hiệu khi bỏ người có trị số lúc vào cực đoan (hồi quy về trung bình)")],
+        "muc_2": ("Trên {n} người đủ hai lần đo, tỷ lệ kiểm soát huyết áp tâm thu thay đổi {ts_hieu_ty_le} điểm % "
+                  "sau 6 tháng so với lúc vào (KTC 95% {ts_hieu_ty_le_duoi} đến {ts_hieu_ty_le_tren}; p = "
+                  "{ts_hieu_ty_le_p}); huyết áp tâm thu trung bình thay đổi {ts_hieu_tb} mmHg (KTC 95% "
+                  "{ts_hieu_tb_duoi} đến {ts_hieu_tb_tren}). Đây là thay đổi trên cùng người, không phải tác động "
+                  "nhân quả của chương trình: không có nhóm chứng nên xu hướng nền và sự kiện đồng thời chưa được "
+                  "tách. Về ý nghĩa lâm sàng: cứ 100 người được theo dõi thì có thêm khoảng {ts_hieu_ty_le} người đạt "
+                  "huyết áp tâm thu < 140 mmHg ở tháng 6 so với lúc vào; đề cương chưa khai trước ngưỡng thay đổi có ý "
+                  "nghĩa lâm sàng có nguồn nên không kết luận mức thay đổi là đủ lớn. Mức thay đổi cần đặt cạnh mức "
+                  "tăng 43,6% → 80,4% sau 8 năm của chương trình Kaiser Permanente (PMID 23989679)."),
+        "muc_3": ("Chương trình của Jaffe và cộng sự (2013) ở Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát "
+                  "huyết áp từ 43,6% lên 80,4% trong 2001–2009 (PMID 23989679). Nghiên cứu đó mô tả xu hướng theo năm "
+                  "của một hệ thống y tế lớn, còn ở đây là hai lần đo chuẩn hoá trên cùng người sau 6 tháng, nên chỉ "
+                  "đối chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: tiến cứu, đo chuẩn hoá cùng quy trình ở hai lần, tuyển liên tiếp, kiểm chéo SPSS–R. Hạn "
+                  "chế: không có nhóm chứng nên không tách được xu hướng nền và sự kiện đồng thời; hồi quy về trung "
+                  "bình có thể phóng đại hiệu dù đã tuyển liên tiếp và đo trung bình 2 lần; người mất dấu có thể "
+                  "kiểm soát kém hơn nên hiệu trên ca đủ hai lần đo có thể cao hơn thực tế; hiệu ứng Hawthorne khi "
+                  "người bệnh biết được đo lại; kết quả chỉ khái quát cho phòng khám có cách tổ chức tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: thay đổi vững ở độ nhạy là tín hiệu để duy trì chương trình, nhưng chưa đủ để "
+                  "quy thay đổi cho chương trình. Hướng tiếp: đánh giá có nhóm chứng (phòng khám chưa triển "
+                  "khai) hoặc chuỗi thời gian ngắt quãng khi đủ dữ liệu thường quy.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trên {n} người đủ hai lần đo, tỷ lệ kiểm soát huyết áp tâm thu thay đổi "
+                                            "{ts_hieu_ty_le} điểm % sau 6 tháng so với lúc vào (KTC 95% "
+                                            "{ts_hieu_ty_le_duoi} đến {ts_hieu_ty_le_tren}); huyết áp tâm thu trung "
+                                            "bình thay đổi {ts_hieu_tb} mmHg."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp ngoại trú, tỷ lệ kiểm soát huyết áp tâm thu "
+                                            "thay đổi {ts_hieu_ty_le} điểm % sau 6 tháng tham gia chương trình chuẩn "
+                                            "hoá so với lúc vào; thiết kế không nhóm chứng nên đây là thay đổi, chưa "
+                                            "phải tác động nhân quả."),
+        r"khong chua ket cuc phu": ("Huyết áp tâm thu (kết cục phụ) được phân tích bằng t ghép cặp trên cùng người "
+                                    "(SAP §2)"),
+        r"khong chay gan da tri": ("Phân tích ca đủ hai lần đo theo SAP §4; người mất dấu không gán đa trị, đặc điểm "
+                                   "lúc vào của họ được mô tả riêng (khớp SAP §6)"),
+        r"giai thich sinh hoc": ("Cơ chế giả định là phác đồ theo bậc rút ngắn thời gian tăng liều và điều dưỡng đo "
+                                 "lại giảm phân loại sai do tăng huyết áp áo choàng trắng; nghiên cứu này không đánh "
+                                 "giá cơ chế"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với chương trình Kaiser Permanente "
+                                              "(Jaffe 2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
+        r"mesh terms": "Hypertension; Quality Improvement; Controlled Before-After Studies; Blood Pressure"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Kiểm soát huyết áp trước và sau 6 tháng chương trình chuẩn hoá: nghiên cứu trước–sau",
+        "thiet_ke": "Trước–sau ghép cặp không nhóm chứng (tiến cứu, đo hai lần trên cùng người)",
+        "ly_do": ("Phân tích ghép cặp theo SAP đã khoá; tỷ lệ kiểm soát thay đổi {ts_hieu_ty_le} điểm % (KTC 95% "
+                  "{ts_hieu_ty_le_duoi} đến {ts_hieu_ty_le_tren}). Cần bàn rõ hơn giới hạn không nhóm chứng và mất "
+                  "dấu."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — mất dấu", "Báo số người mất dấu và đặc điểm lúc vào của họ (TREND mục 16)"),
+                      ("Kết quả — bảng ghép cặp", "Thêm bảng 2 × 2 cặp (đạt/chưa đạt lúc vào × tháng 6)")],
+        "cau_hoi": ["Có sự kiện nào trong 6 tháng (đổi hướng dẫn, đổi thuốc) có thể giải thích thay đổi không?",
+                    "Người mất dấu khác người đủ hai lần đo ra sao về huyết áp lúc vào?"],
+        "checklist": "TREND (nghiên cứu can thiệp không ngẫu nhiên)", "checklist_dat": "20/22 mục (91%)",
+        "checklist_thieu": "mục 16 (số phân tích mỗi nhóm, người mất dấu), mục 20 (diễn giải theo nguồn sai lệch)"}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"],
+                        "primary_outcome": "Kiểm soát huyết áp tâm thu sau 6 tháng so với lúc vào (kiem_soat_sau)"}
+    hs["dac_ta_G10"] = {
+        **{k: v for k, v in hs["dac_ta_G10"].items()
+           if k not in ("routine_code_validation", "routine_database_access")},
+        "bias_risks": ("Không có nhóm chứng (xu hướng nền, sự kiện đồng thời); hồi quy về trung bình; mất dấu; hiệu "
+                       "ứng Hawthorne"),
+        # 05/12/2026: cùng ngưỡng độ nhạy 160 mmHg với G1/SAP §9 (bản cũ còn 180 sau khi đổi ngưỡng)
+        "bias_controls": ("Tuyển liên tiếp, đo chuẩn hoá trung bình 2 lần, cùng quy trình hai lần đo; phân tích độ "
+                          "nhạy loại huyết áp tâm thu lúc vào ≥ 160 mmHg; mô tả người mất dấu"),
+        "timeline": "18 tháng: chuẩn bị và đạo đức 3 tháng; tuyển 6 tháng; đo lần 2 đến tháng 12; phân tích và viết 6 "
+                    "tháng",
+        "team": "Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, quản lý dữ liệu, 2 điều dưỡng nghiên cứu",
+        "budget": "Kinh phí đơn vị cấp cho đo huyết áp chuẩn hoá, gọi nhắc tái khám và phân tích",
+        "literature_review": ("Chương trình Kaiser Permanente (Jaffe 2013, PMID 23989679) nâng tỷ lệ kiểm soát từ "
+                              "43,6% lên 80,4%; chưa có đánh giá đo chuẩn hoá trên cùng người tại Việt Nam"),
+        "theoretical_framework_not_applicable": ("Đánh giá chương trình cải tiến chất lượng — không dựa trên khung lý "
+                                                 "thuyết hành vi; logic chương trình mô tả bằng sơ đồ thành phần"),
+        "literature_consensus": ("Chương trình có sổ quản lý và phác đồ chuẩn hoá đi kèm tỷ lệ kiểm soát huyết áp tăng "
+                                 "(Jaffe 2013, PMID 23989679); chứng cứ đó là đánh giá quan sát, không có nhóm đối "
+                                 "chứng ngẫu nhiên"),
+        "literature_disagreements": "Độ lớn khác nhau theo hệ thống y tế, thành phần chương trình và cách đo huyết áp",
+        "summary": ("Bối cảnh: tỷ lệ kiểm soát huyết áp ở người tăng huyết áp còn thấp. Mục tiêu: ước lượng thay đổi "
+                    "tỷ lệ kiểm soát huyết áp tâm thu sau 6 tháng chương trình chuẩn hoá so với lúc vào. Phương pháp: "
+                    "trước–sau ghép cặp tiến cứu, đo chuẩn hoá hai lần trên cùng người, hiệu tỷ lệ ghép cặp kèm KTC "
+                    "Newcombe và kiểm định McNemar."),
+        "pilot": "Thử quy trình đo chuẩn hoá và phiếu thu thập trên 10 người ngoài mẫu; chỉnh phiếu trước khi tuyển",
+        # TREND 2004 mục 19: kế hoạch ghi nhận biến cố bất lợi (05/12/2026, lượt trọn vòng ts3)
+        "safety_plan": ("Không can thiệp do nghiên cứu; huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào được chuyển ngay "
+                        "bác sĩ điều trị; biến cố bất lợi nghiêm trọng trong 6 tháng (nhập viện, ngất, té ngã có chấn "
+                        "thương) ghi vào sổ biến cố của nghiên cứu — tách khỏi bộ dữ liệu phân tích —, báo cáo Hội "
+                        "đồng Đạo đức theo quy trình đơn vị và tổng hợp số người trong báo cáo kết quả; sự cố bảo mật "
+                        "dữ liệu báo cáo theo quy trình đơn vị"),
+        "limitations": "Một cơ sở; không có nhóm chứng; chỉ hai lần đo; mất dấu có thể không ngẫu nhiên"}
     return hs
 
 

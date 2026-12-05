@@ -68,12 +68,15 @@ COT_BAT_BUOC = ("muc_tieu", "khai_niem", "vai_tro", "bien", "kieu")
 #: chạy hồi quy logistic có điều kiện theo biến này. «bien_ghep» — BIẾN DÙNG ĐỂ GHÉP (vd giới, tuổi): không vào mô
 #: hình có điều kiện (hằng/gần hằng trong bộ) nhưng là biến dự báo của mô hình gán đa trị (Seaman & Keogh 2015,
 #: PMID 26237003).
+#: 05/12/2026 (M7 bước 3 — trước–sau ghép cặp): «do_truoc» — LẦN ĐO TRƯỚC của một kết cục trên CÙNG người (kết cục
+#: ở dòng ket_cuc_chinh/ket_cuc_phu là lần đo sau). Ghép với kết cục cùng mục tiêu, cùng khái niệm, cùng kiểu (MT-13);
+#: G6 dùng cặp này cho phân tích ghép cặp (t ghép cặp / McNemar + Newcombe), không đưa vào mô hình như hiệp biến.
 #: 05/12/2026: «ton_hai» — biến TỔN HẠI (biến cố bất lợi, SAP §15; CONSORT 2025 mục 27, SPIRIT 2025 mục 17): xảy
 #: ra SAU phân bổ nên KHÔNG vào bảng đặc điểm nền (CONSORT 2025 mục 25) hay «biến mô tả đặc điểm mẫu» của SAP §3;
 #: SAP §15 liệt kê, G6 tóm tắt theo nhóm. Trước đây phải mượn vai «mo_ta» ⇒ biến tổn hại lọt vào Bảng 1.
 VAI_TRO = frozenset({"ket_cuc_chinh", "ket_cuc_phu", "phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang", "thoi_gian",
                      "su_kien", "mo_ta", "cum", "trong_so", "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep",
-                     "bien_ghep", "ton_hai"})
+                     "bien_ghep", "do_truoc", "ton_hai"})
 KIEU = frozenset({"nhi_phan", "danh_dinh", "thu_tu", "lien_tuc", "dem", "ngay", "thoi_gian_den_su_kien", "van_ban"})
 
 #: Mốc luật (bác sĩ duyệt). Cổng đã KÝ trước mốc (G4 hoặc G10) không bị hạ cấp ở G3 — luật mới không hạ cấp quyết
@@ -460,6 +463,8 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
             vd.append(_van_de("MT-07", "loi", f"biến «{ten}» khai kiểu KHÁC nhau ở các dòng ({', '.join(sorted(ks))}) "
                                               "— một biến chỉ có một kiểu/mức đo"))
 
+    vd += _mt13(dong, meta)   # MT-13 — lần đo trước ghép đúng kết cục (trước–sau ghép cặp)
+
     # MT-06/07/08 — biến có thật, đúng kiểu; phái sinh có nguồn
     for i, r in enumerate(dong, 2):
         ten = str(r.get("bien") or "").strip()
@@ -593,6 +598,50 @@ def _mt11(out_dir: Path, study: str, dong: Sequence[Mapping[str, str]], mt: Sequ
     return ra
 
 
+def cap_do_truoc(dong: Iterable[Mapping[str, str]]) -> Tuple[Dict[str, str], List[str]]:
+    """Ghép mỗi dòng «do_truoc» với ĐÚNG một kết cục (ket_cuc_chinh/ket_cuc_phu) cùng mục tiêu, cùng khái niệm (so sau
+    bo_dau) và cùng kiểu. Trả ({biến kết cục (lần sau): biến đo trước}, [lỗi]) — MỘT chỗ ghép cho MT-13 và
+    vai_tro_tu_dong, để G6 không tự đoán cặp theo tên biến."""
+    dong = [r for r in dong if not _trong(r.get("bien"))]
+    ket_cuc = [r for r in dong if r.get("vai_tro") in ("ket_cuc_chinh", "ket_cuc_phu")]
+    cap: Dict[str, str] = {}
+    loi: List[str] = []
+    for r in dong:
+        if r.get("vai_tro") != "do_truoc":
+            continue
+        b = str(r["bien"]).strip()
+        khop = [k for k in ket_cuc if str(k.get("muc_tieu") or "").strip() == str(r.get("muc_tieu") or "").strip()
+                and bo_dau(k.get("khai_niem")) == bo_dau(r.get("khai_niem")) and k.get("kieu") == r.get("kieu")]
+        if len(khop) != 1:
+            loi.append(f"lần đo trước «{b}» (mục tiêu {r.get('muc_tieu')}, «{r.get('khai_niem')}», {r.get('kieu')}) "
+                       f"ghép được {len(khop)} kết cục — cần ĐÚNG một dòng ket_cuc_chinh/ket_cuc_phu cùng mục tiêu, "
+                       "cùng khái niệm, cùng kiểu (kết cục là lần đo sau)")
+            continue
+        kc = str(khop[0]["bien"]).strip()
+        if kc == b:
+            loi.append(f"lần đo trước «{b}» trùng biến kết cục — hai lần đo phải là hai biến (trước/sau)")
+        elif kc in cap:
+            loi.append(f"kết cục «{kc}» có hơn một lần đo trước ({cap[kc]}, {b}) — mỗi kết cục một biến đo trước")
+        else:
+            cap[kc] = b
+    return cap, loi
+
+
+def _mt13(dong: Sequence[Mapping[str, str]], meta: Mapping[str, Any]) -> List[Dict[str, str]]:
+    """MT-13 (05/12/2026, M7 bước 3): lần đo trước phải ghép đúng kết cục; đề tài khai biến thể trước–sau GHÉP CẶP
+    (G1.bien_the_thiet_ke) mà kết cục chính không có lần đo trước ⇒ G6 không có cặp để phân tích ghép cặp ⇒ lỗi."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    cap, loi = cap_do_truoc(dong)
+    ra = [_van_de("MT-13", "loi", x) for x in loi]
+    kc = [str(r.get("bien") or "").strip() for r in dong if r.get("vai_tro") == "ket_cuc_chinh"]
+    if BT.truoc_sau_ghep_cap(meta) and len(kc) == 1 and not _trong(kc[0]) and kc[0] not in cap:
+        ra.append(_van_de("MT-13", "loi", f"G1 khai biến thể trước–sau ghép cặp nhưng kết cục chính «{kc[0]}» chưa có "
+                                          "dòng vai_tro=do_truoc (lần đo trước cùng mục tiêu, khái niệm, kiểu) — G6 "
+                                          "không có cặp trước/sau để phân tích ghép cặp"))
+    return ra
+
+
 def _ket(trang_thai: str, vd: List[Dict[str, str]], dong: Sequence[Mapping[str, str]],
          meta: Mapping[str, Any]) -> Dict[str, Any]:
     loi = [x for x in vd if x["muc"] == "loi"]
@@ -608,7 +657,8 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
     ra: Dict[str, Any] = {"ket_cuc": None, "ket_cuc_kieu": None, "ket_cuc_phu": [], "phoi_nhiem": [], "yeu_to": [],
                           "hiep_bien": [], "phan_tang": [], "thoi_gian": None, "su_kien": None, "cum": None,
                           "trong_so": None, "mo_ta": [], "dinh_nghia_thay_the": [], "tuan_thu_de_cuong": None,
-                          "bo_ghep": None, "bien_ghep": [], "ton_hai": []}
+                          "bo_ghep": None, "bien_ghep": [], "do_truoc": {}, "ton_hai": []}
+    dong = list(dong)
     for r in dong:
         v, b = r.get("vai_tro"), str(r.get("bien") or "").strip()
         if not b or _trong(b):
@@ -619,6 +669,7 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
             ra[v] = ra[v] or b
         elif v in ra and isinstance(ra[v], list) and b not in ra[v]:
             ra[v].append(b)
+    ra["do_truoc"] = cap_do_truoc(dong)[0]  # {kết cục (lần sau): lần đo trước}
     return ra
 
 

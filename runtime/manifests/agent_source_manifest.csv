@@ -1,6 +1,6 @@
 path,sha256,size_bytes
 .claude/agents/an-toan-nghien-cuu.md,d5ac76e249f0e13735de00b25817a4fe57f38d5e378e05e2a08675a44d155e57,28665
-.claude/agents/bien-so-nghien-cuu.md,5e33d4317954c945e6aa5b981adaf67b458c558b1923e370eed6442be7b29a03,42542
+.claude/agents/bien-so-nghien-cuu.md,963b3153f2bd9b188ef21071906f9e992a1a76dbbbad9d6b38c47a7e6bfa48cb,44069
 .claude/agents/binh-duyet.md,57474ee98e9632e4ed6fcb623ed452ebeabca7c3633753faef197674c9eea520,39782
 .claude/agents/cap-nhat-guideline.md,efba1b98babb263eedb3cf07904168bbae9150dc831366b2a5f4dfa2363c7d96,24865
 .claude/agents/cau-hoi-nghien-cuu.md,b77a292b7cd055245f3c760d3cbc43c05451acab4c1d1d8509e889507a0841cb,32318
@@ -42,7 +42,7 @@ path,sha256,size_bytes
 .claude/agents/nghien-cuu-dinh-tinh.md,59bafa3f9f36d2dd92c652a00650aea786008e9d93e88e77476eeebcacdb5b77,29217
 .claude/agents/nop-bai-phan-hoi.md,6b65e0ae5ccd3ea48c92e45e987956e31e2e3317f5ab0ba04578808b994d0bed,42635
 .claude/agents/phan-bien-tranh-bien.md,0bf0c8f8d3fc68e57225e2ffdf8be743e6c03358831ce3862abdb2e2997b713e,12746
-.claude/agents/phan-tich-thong-ke.md,c3a2b114cb421d37ec64a1c37abe0903b7d92f39acd84137130d90febc323fb9,83725
+.claude/agents/phan-tich-thong-ke.md,d14fbeb52bf8abf7796ccebfeaea8f5e7afb6d69eededc753692a82ca66fb993,85152
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 .claude/agents/quan-ly-du-lieu.md,1f357b92cc141e55f444127b1e99342db1fee41fb4facb99ac59c67abc9cb6b8,57545
 .claude/agents/quan-ly-khang-dong.md,95ce195ce5514d0b6f18544591762a4b76630e2c223c4a451b3bf6ac4d833701,29500
@@ -55,7 +55,7 @@ path,sha256,size_bytes
 .claude/agents/tham-dinh-phe-binh.md,370bce36a47c708024f0ee385ab3999c82bb910a0e31c11c9b01d7b5a0983985,25470
 .claude/agents/thang-diem-nguy-co.md,23bbcdc1eb998ea5ed26b6b3b3966e45acba048abba45dc28ab30bc7aa7d644c,28256
 .claude/agents/theo-doi-benh-man.md,c24609e03deef88cf345d3de0d4121ec7c2b636526574034702b808ca305e2e4,25915
-.claude/agents/thiet-ke-nghien-cuu.md,a1078197943e5d69157f6adf9f7f9e28355fae6ea90dabc15cb1b82e15fd9a9e,88632
+.claude/agents/thiet-ke-nghien-cuu.md,f631f5c0911d8412beeb9158bbd6032d49617f6d5114e780fc9531deae5e26f2,90141
 .claude/agents/thu-thu-tai-lieu.md,ca3140de0d70b1cc4f1cb64e683ebf14f1188883f6298520afdc22d7e0f3771a,34352
 .claude/agents/tong-quan-y-van.md,ad90b38553186c9e0ca12b7f3f2a7413f73876a59c866f5763f982247b25060c,35543
 .claude/agents/tra-cuu-chung-cu.md,9896da9cf5ce16b84b3ef180907eaf072bee8e78e2870f1f71c2d2a20814e963,26864

@@ -17,7 +17,9 @@ Lệnh:
   python3 tools/ve_bieu_do.py danh-muc [--thiet-ke rct] [--json]
       bảng hình BẮT BUỘC / KHUYẾN NGHỊ / KHI PHÙ HỢP cho thiết kế, chuẩn báo cáo và lệnh chạy đúng.
   python3 tools/ve_bieu_do.py mau-so-do-luong --thiet-ke <tk> --ra exports/<mã>/SO_DO_LUONG_<mã>.csv [--hoi-cuu]
-      mẫu sơ đồ luồng (cột n trống); --hoi-cuu: hồ sơ có sẵn, không có bước mời/từ chối (G6 tự chọn theo study_meta).
+                              [--hai-mau]
+      mẫu sơ đồ luồng (cột n trống); --hoi-cuu: hồ sơ có sẵn, không có bước mời/từ chối (G6 tự chọn theo study_meta);
+      --hai-mau: trước–sau hai mẫu độc lập, mỗi thời kỳ một nhánh (G6 tự chọn theo co_mau.tham_so.ghep_cap).
   python3 tools/ve_bieu_do.py kiem --thu-muc exports/<mã>/bieu-bang --thiet-ke cross_sectional [--json]
       đọc JSON số liệu cạnh từng hình: hình bắt buộc nào còn thiếu, PNG có đủ 300 dpi, có PDF vector, có đúng
       ngôn ngữ tài liệu. Mã 0 = đủ hình bắt buộc và đạt chuẩn tệp · 1 = thiếu/không đạt · 3 = tham số sai.
@@ -132,6 +134,11 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "its": {"chuan": "STROBE/RECORD (13a–b: luồng hồ sơ) · Bernal 2017, PMID 27283160 (luôn vẽ chuỗi quan sát, đường "
                      "hồi quy phân đoạn và phản thực)",
             "bat_buoc": ["so_do_luong", "chuoi_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    # 05/12/2026 (M7 bước 3, lượt trọn vòng ts2): biến thể trước–sau không nhóm chứng — không có ước lượng thô/hiệu
+    # chỉnh nên không đòi forest_uoc_luong; hình chính là kết cục ở hai lần đo kèm KTC 95% của TỪNG lần đo (hiệu ghép
+    # cặp và KTC của nó ở bảng — KTC từng lần đo không cho biết độ chính xác của hiệu trong người).
+    "truoc_sau": {"chuan": "TREND 2004 (mục 13: luồng người tham gia; mục 17: kết quả từng lần đo kèm độ chính xác)",
+                  "bat_buoc": ["so_do_luong", "cot_ktc"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -148,7 +155,7 @@ BI_DANH = {"rct_cluster": "rct", "ma": "sr_ma", "sr": "sr_ma", "meta": "sr_ma", 
            "tien_luong": "prediction", "cat_ngang": "cross_sectional", "thuan_tap": "cohort",
            "benh_chung": "case_control",
            "song_con": "survival", "do_luong": "instrument", "kinh_te": "economic", "dinh_tinh": "qualitative",
-           "interrupted_time_series": "its", "chuoi_thoi_gian": "its"}
+           "interrupted_time_series": "its", "chuoi_thoi_gian": "its", "before_after": "truoc_sau"}
 
 
 def _thiet_ke(tk: str) -> str:
@@ -212,6 +219,21 @@ MAU_SO_DO_LUONG["dta_ma"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-DTA dùng cùng 
 # 05/12/2026: ITS dùng CÙNG đối tượng mẫu của thuần tập — khung đề cương/khung bảng (đọc mã chuỗi cohort) nhận đúng các
 # hộp G6 tạo, không coi là sổ riêng của đề tài
 MAU_SO_DO_LUONG["its"] = MAU_SO_DO_LUONG["cohort"]
+# 05/12/2026 (M7 bước 3, lượt trọn vòng ts3): trước–sau GHÉP CẶP có hộp riêng — khuôn thuần tập ghi «Loại khỏi phân
+# tích: thiếu dữ liệu kết cục chính», trong khi người ra khỏi phân tích ghép cặp là người KHÔNG CÓ LẦN ĐO SAU (TREND
+# 2004 mục 13: luồng qua từng giai đoạn, kể cả theo dõi). Hai mẫu khác nhau ở hai thời kỳ (không ghép cặp) không theo
+# dõi ai qua hai lần đo ⇒ mỗi thời kỳ một nhánh tuyển chọn riêng.
+_TRUC_TS = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", ""),
+            ("Không tham gia", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
+            ("Tham gia nghiên cứu, có lần đo trước", "chinh", "", ""),
+            ("Không có lần đo sau", "loai", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
+            ("Đủ hai lần đo, đưa vào phân tích ghép cặp", "chinh", "", "")]
+MAU_SO_DO_LUONG["truoc_sau"] = _TRUC_TS
+MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
+    x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
+        ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
+        ("Không tham gia", "loai", nh, "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
+        ("Đưa vào phân tích", "chinh", nh, ""))]}
 
 # 22/11/2026 — đề tài HỒI CỨU trên hồ sơ có sẵn (miễn đồng thuận, không mời ai): khung mẫu → sàng lọc theo tiêu chuẩn
 # lựa chọn → loại theo tiêu chuẩn loại trừ → mẫu phân tích (STROBE 13a–b, RECORD 13.1). Trước đó G6 tự tạo mẫu tiến cứu
@@ -242,6 +264,18 @@ MAU_SO_DO_LUONG_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {
     "prediction": MAU_SO_DO_LUONG["prediction"],
 }
 MAU_SO_DO_LUONG_HOI_CUU["its"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
+MAU_SO_DO_LUONG_HOI_CUU["truoc_sau"] = _TRUC_HC[:3] + [
+    ("Thuộc tiêu chuẩn loại trừ", "loai", "", _LY_DO_LOAI_TRU),
+    ("Hồ sơ có lần đo trước", "chinh", "", ""),
+    ("Không có lần đo sau", "loai", "", "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
+    ("Đủ hai lần đo, đưa vào phân tích ghép cặp", "chinh", "", "")]
+MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
+    x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
+        ("Hồ sơ trong khung chọn mẫu", "chinh", nh, ""),
+        ("Không đủ tiêu chuẩn lựa chọn", "loai", nh, _LY_DO_LUA_CHON),
+        ("Hồ sơ đủ tiêu chuẩn lựa chọn", "chinh", nh, ""),
+        ("Thuộc tiêu chuẩn loại trừ", "loai", nh, _LY_DO_LOAI_TRU),
+        ("Đưa vào phân tích", "chinh", nh, ""))]}
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
 
@@ -258,17 +292,31 @@ def la_hoi_cuu(meta: Dict[str, Any]) -> bool:
     return bool(_HOI_CUU_RE.search(cach))
 
 
-def mau_so_do_luong(tk: str, hoi_cuu: bool = False) -> List[Dict[str, str]]:
+def ghep_cap_luong(tk: str, meta: Optional[Dict[str, Any]]) -> bool:
+    """Khuôn sơ đồ luồng ghép cặp (mặc định) hay hai mẫu — MỘT quy tắc cho G6, khung đề cương và đề cương nộp
+    (05/12/2026): chỉ trước–sau khai KHÔNG ghép cặp (`bien_the_thiet_ke.truoc_sau_ghep_cap`) mới là hai mẫu."""
+    if BI_DANH.get(tk, tk) != "truoc_sau":
+        return True
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    return BT.truoc_sau_ghep_cap(meta or {})
+
+
+def mau_so_do_luong(tk: str, hoi_cuu: bool = False, ghep_cap: bool = True) -> List[Dict[str, str]]:
     """Các hộp sơ đồ luồng chuẩn của thiết kế, cột n TRỐNG (điền số thật từ sổ sàng lọc). `hoi_cuu` ⇒ khuôn hồ sơ có
-    sẵn (không mời, không từ chối) khi thiết kế có khuôn đó."""
+    sẵn (không mời, không từ chối) khi thiết kế có khuôn đó. `ghep_cap=False` (trước–sau hai mẫu độc lập,
+    `bien_the_thiet_ke.truoc_sau_ghep_cap`) ⇒ khuôn mỗi thời kỳ một nhánh khi thiết kế có khuôn đó."""
     t = _thiet_ke(tk)
     if t not in MAU_SO_DO_LUONG:
         raise SystemExit(f"thiết kế «{tk}» chưa có mẫu sơ đồ luồng")
-    hop = MAU_SO_DO_LUONG_HOI_CUU[t] if hoi_cuu and t in MAU_SO_DO_LUONG_HOI_CUU else MAU_SO_DO_LUONG[t]
+    if not ghep_cap and t in MAU_SO_DO_LUONG_HAI_MAU:
+        hop = (MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU if hoi_cuu else MAU_SO_DO_LUONG_HAI_MAU)[t]
+    else:
+        hop = MAU_SO_DO_LUONG_HOI_CUU[t] if hoi_cuu and t in MAU_SO_DO_LUONG_HOI_CUU else MAU_SO_DO_LUONG[t]
     return [{"buoc": b, "n": "", "loai": lo, "nhanh": nh, "ly_do": ly} for b, lo, nh, ly in hop]
 
 
-def ghi_mau_so_do_luong(tk: str, dich: Path, hoi_cuu: bool = False) -> Path:
+def ghi_mau_so_do_luong(tk: str, dich: Path, hoi_cuu: bool = False, ghep_cap: bool = True) -> Path:
     """Ghi mẫu CSV — KHÔNG ghi đè tệp đã có (có thể đang chứa số thật)."""
     if Path(dich).exists():
         raise SystemExit(f"{dich} đã có — không ghi đè (có thể đang chứa số thật)")
@@ -278,7 +326,7 @@ def ghi_mau_so_do_luong(tk: str, dich: Path, hoi_cuu: bool = False) -> Path:
     b = io.StringIO()
     w = csv.DictWriter(b, fieldnames=["buoc", "n", "loai", "nhanh", "ly_do"], lineterminator="\n")
     w.writeheader()
-    w.writerows(mau_so_do_luong(tk, hoi_cuu))
+    w.writerows(mau_so_do_luong(tk, hoi_cuu, ghep_cap))
     Path(dich).parent.mkdir(parents=True, exist_ok=True)
     tam = Path(str(dich) + ".tam")
     tam.write_text(b.getvalue(), encoding="utf-8", newline="\n")
@@ -342,6 +390,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="mau-so-do-luong: tệp CSV ghi mẫu (thường exports/<mã>/SO_DO_LUONG_<mã>.csv)")
     ap.add_argument("--hoi-cuu", action="store_true",
                     help="mau-so-do-luong: khuôn hồ sơ có sẵn — khung mẫu → tiêu chuẩn lựa chọn → loại trừ → phân tích")
+    ap.add_argument("--hai-mau", action="store_true",
+                    help="mau-so-do-luong (truoc_sau): hai mẫu độc lập ở hai thời kỳ — mỗi thời kỳ một nhánh")
     ap.add_argument("--ngon-ngu", default="vi")
     ap.add_argument("--json", action="store_true")
     try:
@@ -367,7 +417,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if not (a.thiet_ke and a.ra):
                 print("❌ mau-so-do-luong cần --thiet-ke và --ra")
                 return 3
-            p = ghi_mau_so_do_luong(a.thiet_ke, a.ra, a.hoi_cuu)
+            p = ghi_mau_so_do_luong(a.thiet_ke, a.ra, a.hoi_cuu, ghep_cap=not a.hai_mau)
             print(f"✅ mẫu sơ đồ luồng {_thiet_ke(a.thiet_ke)} → {p}\n   Điền cột n bằng số THẬT từ sổ sàng lọc; G6 "
                   "tự vẽ, tự kiểm số học và đối chiếu n phân tích. Cần bác sĩ kiểm chứng.")
             return 0
