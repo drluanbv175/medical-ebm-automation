@@ -1503,7 +1503,9 @@ KIEU_SANG_MUC_DO = {"nhi_phan": "NOMINAL", "danh_dinh": "NOMINAL", "thu_tu": "OR
                     "dem": "SCALE", "thoi_gian_den_su_kien": "SCALE", "ngay": "SCALE"}
 #: Vai trò ma trận ⇒ Role SPSS. Kết cục (cả thời gian/biến cố của sống còn) ⇒ TARGET; biến giải thích/mô tả ⇒ INPUT;
 #: cụm/trọng số ⇒ NONE (SPLIT của SPSS chỉ là nhãn tương thích Modeler, không phải split-file — dễ hiểu nhầm).
+#: 05/12/2026: «ton_hai» (biến cố bất lợi, SAP §15) là KẾT CỤC an toàn ⇒ TARGET như kết cục phụ.
 _VAI_TRO_SPSS = {"ket_cuc_chinh": "TARGET", "ket_cuc_phu": "TARGET", "thoi_gian": "TARGET", "su_kien": "TARGET",
+                 "ton_hai": "TARGET",
                  "phoi_nhiem": "INPUT", "yeu_to": "INPUT", "hiep_bien": "INPUT", "phan_tang": "INPUT",
                  "mo_ta": "INPUT", "dinh_nghia_thay_the": "INPUT", "tuan_thu_de_cuong": "INPUT", "cum": "NONE",
                  "trong_so": "NONE", "bo_ghep": "NONE", "bien_ghep": "INPUT"}
@@ -1578,7 +1580,7 @@ def thuoc_tinh_ky_vong(b: dict) -> dict[str, str]:
 
 #: Một biến có thể nằm ở nhiều dòng ma trận (vd tuổi: mô tả ở MT1, yếu tố ở MT3) ⇒ vai trò gộp theo thứ tự ưu tiên;
 #: vai trò ĐẦU quyết định VARIABLE ROLE.
-UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang", "cum",
+UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "ton_hai", "phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang", "cum",
                    "thoi_gian", "su_kien", "trong_so", "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep",
                    "bien_ghep", "mo_ta")
 

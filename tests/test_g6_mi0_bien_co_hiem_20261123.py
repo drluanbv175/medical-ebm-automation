@@ -4,7 +4,8 @@
 (3) `n_imputations = 0` (độ nhạy «ca đầy đủ» của SAP §9, vd DN_ca_day_du của cohort_mi): engine vẫn gọi MICE.fit với
     m = 0 và ghi lỗi nội bộ statsmodels «cannot access local variable 'result'». Nay m = 0 nghĩa là phân tích ca đầy
     đủ: không gán đa trị, không lỗi; ước lượng là mô hình ca đầy đủ ở Bảng 4.
-(4) rct_cum, tổn hại G6_TH_nghiem_trong: chỉ 2 biến cố ⇒ rào EPV từ chối logistic ⇒ bảng đa biến bản thảo để trống
+(4) rct_cum, tổn hại G6_TH_bien_co_nghiem_trong: chỉ 2 biến cố ⇒ rào EPV từ chối logistic ⇒ bảng đa biến bản
+    thảo để trống
     («chưa có thông tin»). Sửa theo thứ tự khâu: khuôn SAP G4 khai TRƯỚC phương pháp biến cố hiếm (G4-AUTO-04 đòi, SAP
     chưa ký mà thiếu ⇒ chưa khoá); đặc tả G6 mang phương pháp (chay_sap_g6 `kiem`); engine chạy đúng phương pháp khi
     rào EPV chặn (số biến cố từng nhóm + KTC chính xác Clopper–Pearson + p chính xác Fisher), ghi vào tóm tắt; cầu nối

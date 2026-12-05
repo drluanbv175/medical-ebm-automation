@@ -328,8 +328,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: gộp nhánh chính (tới cf53e361 merge: gộp khối 2 (đã kèm origin) vào khối 3 G6 (G6-AUTO-15) —…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: dạy bien-so-nghien-cuu / thiet-ke-nghien-cuu vai «ton_hai» (biến tổn hại → SAP §15, không vào Bảng
+# 1; MT-13), bản gốc PR docs/tach-ton-hai-bang1-20261205, sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "bb7c92468f0d2d374f0c88914c03e63558acbd865cef6d91047b91ee956036e3"
+    "221cc27731f0e2c28b6493ec8bc6554bc0cfea9d3a9620153f08b693252c4d30"
 )
 
 MINIMUM_AGENT_COUNT = 64

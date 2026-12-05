@@ -1265,7 +1265,31 @@ def _them_bien_vai_tro(sap: str, khung) -> str:
             cuoi = sap[:m4.start()].rstrip("\n")
             sap = (cuoi + f"\n- **Biến mô tả đặc điểm mẫu:** {', '.join(mo_ta)} *(từ ma trận mục tiêu–biến)*  \n\n"
                    + sap[m4.start():])
-    return sap
+    return _them_bien_ton_hai(sap, khung, _chua_nhac)
+
+
+def _them_bien_ton_hai(sap: str, khung, chua_nhac) -> str:
+    """Biến TỔN HẠI của ma trận (vai «ton_hai», 05/12/2026) gọi đúng tên ở SAP §15 — ngay dưới tiêu đề mục, trước các
+    dòng định nghĩa/cách phân tích tổn hại — để thống kê viên tóm tắt THEO NHÓM (CONSORT 2025 mục 27). Không bao giờ
+    vào «Biến mô tả đặc điểm mẫu» §3: biến cố xảy ra sau phân bổ không phải đặc điểm nền (CONSORT 2025 mục 25). SAP
+    không có §15 (thiết kế không can thiệp) ⇒ ghi riêng cuối §3, nói rõ không thuộc bảng đặc điểm mẫu."""
+    khai = khung.get("khai_niem") or {}
+    # mục §15 đã là tổn hại ⇒ bỏ đuôi «(tổn hại)» của khái niệm (tránh «(biến cố bất lợi (tổn hại))»)
+    ten = {b: re.sub(r"\s*\(tổn hại\)\s*$", "", str(khai.get(b) or b)) for b in khung.get("bien_ton_hai") or []}
+    th = [f"`{b}` ({t})" for b, t in ten.items() if chua_nhac(b)]
+    if not th:
+        return sap
+    m15 = re.search(r"^### §15[^\n]*\n\n?", sap, re.M)
+    if m15:
+        return (sap[:m15.end()] + f"- **Biến tổn hại theo dõi:** {', '.join(th)} *(từ ma trận mục tiêu–biến; tóm tắt "
+                "theo nhóm, không đưa vào Bảng 1 đặc điểm nền)*  \n" + sap[m15.end():])
+    m3 = re.search(r"^### §3[^\n]*\n", sap, re.M)
+    m4 = re.compile(r"^### §4", re.M).search(sap, m3.end()) if m3 else None
+    if not m4:
+        return sap
+    cuoi = sap[:m4.start()].rstrip("\n")
+    return (cuoi + f"\n- **Biến tổn hại (báo riêng, không thuộc đặc điểm mẫu):** {', '.join(th)} *(từ ma trận "
+            "mục tiêu–biến)*  \n\n" + sap[m4.start():])
 
 
 def _khung_sap(out, meta):
@@ -1298,6 +1322,8 @@ def _khung_sap(out, meta):
         "khai_niem": khai,
         "bien_cau_truc": {k: vt.get(k) for k in ("cum", "thoi_gian", "su_kien", "trong_so", "bo_ghep")},
         "bien_mo_ta": list(vt.get("mo_ta") or []),
+        # 05/12/2026: biến tổn hại (vai «ton_hai») ⇒ SAP §15, không vào §3/Bảng 1
+        "bien_ton_hai": list(vt.get("ton_hai") or []),
         "dinh_nghia_thay_the": _DTT_tu_ma_tran(dong_mt),
         # 05/12/2026: ma trận ĐẠT có mặt ⇒ §9 nói rõ «không có» khi ma trận không khai định nghĩa thay thế nào
         "co_ma_tran_g3": bool(dong_mt),
