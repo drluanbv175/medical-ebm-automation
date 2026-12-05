@@ -317,8 +317,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 04/12/2026: co-mau-nghien-cuu.md + phan-tich-thong-ke.md — chuỗi thời gian ngắt quãng (bộ tính G3 Turner 2021, phân
 # tích G6 hồi quy phân đoạn tools/hoi_quy_phan_doan.py) — sinh lại manifest.
 # 05/12/2026: phan-tich-thong-ke.md — danh mục hình «its» + lệnh bieu_do_bao_cao.py chuoi-thoi-gian — sinh lại manifest.
-# 05/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 05/12/2026: chép 2 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 05/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
+# 05/12/2026: gộp nhánh chính (tới 571e0cf7 fix(sổ khoá): du-bao phủ tệp nội dung cổng NGOÀI git bằng bản…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
     "dbe4f0cef9df59b3dbef50d0e0325009595885564fba309720c16864fe1631a0"
 )
