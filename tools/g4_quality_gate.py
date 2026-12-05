@@ -382,6 +382,37 @@ def co_muc_tieu_phu_phan_tich(sap_text: str) -> bool:
     return NHAN_GIA_THUYET_PHU.casefold() in (sap_text or "").casefold()
 
 
+def _chu_tron(van: Any) -> str:
+    """Chuỗi chỉ còn chữ/số, chữ thường, cách nhau một dấu cách — so lời khai bất kể dấu câu bị bộ văn phong đổi."""
+    return " ".join(re.findall(r"\w+", str(van or "").lower()))
+
+
+def epv_bien_the_khong_da_bien(meta: Optional[Mapping[str, Any]], artifact_text: str) -> Optional[tuple]:
+    """G4-AUTO-04 cho biến thể KHÔNG có mô hình đa biến: None khi đề tài không khai; (trạng thái, bằng chứng) khi khai.
+
+    05/12/2026 (giả lập trọn vòng trước–sau): biến thể ghép cặp so sánh trong người (McNemar / t ghép cặp), không có mô
+    hình hồi quy — trước đây chốt đòi EPV/VIF nên bộ giả lập phải chèn «EPV ≈ 62 biến cố / 1 tham số» vào SAP, một câu
+    vô nghĩa. Miễn CHỈ khi §5 mang TRỌN lời khai của sổ biến thể (không khớp từ khoá): SAP sửa tay bỏ lời khai ⇒
+    REVIEW. So sau khi bỏ dấu câu + chữ thường: bộ chuẩn văn phong đổi « — » thành «. »/«, »."""
+    khai = _khai_khong_da_bien(meta)
+    if not khai:
+        return None
+    if _chu_tron(khai) in _chu_tron(_section_body(artifact_text, "§5")):
+        return ("PASS", "biến thể trước–sau ghép cặp — §5 khai không có mô hình đa biến: không áp dụng EPV/VIF và "
+                        "phương pháp biến cố hiếm của hồi quy")
+    return ("REVIEW", "biến thể trước–sau ghép cặp — §5 chưa mang lời khai «không có mô hình đa biến» của sổ biến thể "
+                      "(tools/bien_the_thiet_ke.py) — chạy lại run_g4_auto.py")
+
+
+def _khai_khong_da_bien(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Lời khai «không có mô hình đa biến» của biến thể (trước–sau ghép cặp — `BT.sap_g4(meta, "da_bien")`) hoặc
+    None."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    v = BT.sap_g4(meta, "da_bien")
+    return str(v) if v else None
+
+
 def ap_dung_bien_co_hiem(design_code: Any, sap4: str = "", co_muc_tieu_phu: bool = False) -> bool:
     """Thiết kế có hồi quy trên kết cục nhị phân (kể cả phân tích tổn hại của RCT) ⇒ SAP phải khai phương pháp biến cố
     hiếm. Cắt ngang MÔ TẢ (§4 ước lượng tỷ lệ, không mô hình) chỉ áp dụng khi có MỤC TIÊU PHỤ phân tích yếu tố liên
@@ -847,6 +878,8 @@ def evaluate_g4_quality(
         epv_status, epv_evidence = "PASS", "qualitative — §5 là CHIẾN LƯỢC MÃ HÓA, không áp dụng EPV/VIF"
     elif design_code == "sr_ma":  # 16/11/2026: gộp ở cấp nghiên cứu — không có mô hình hồi quy cá thể
         epv_status, epv_evidence = "PASS", "sr_ma — §5 là TỔNG HỢP ĐỊNH LƯỢNG cấp nghiên cứu, không áp dụng EPV/VIF"
+    elif (epv_bt := epv_bien_the_khong_da_bien(meta, artifact_text)) is not None:
+        epv_status, epv_evidence = epv_bt
     else:
         body5 = _section_body(artifact_text, "§5")
         has_epv_terms = bool(re.search(r"\b(EPV|EPP|pmsampsize|VIF)\b", body5, re.IGNORECASE))

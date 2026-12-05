@@ -565,9 +565,17 @@ def truoc_sau(hang: List[Dict[str, Any]], truoc: str, sau: str, kieu_ket_cuc: Op
         sx = math.sqrt(sum((v - mx) ** 2 for v in xs) / (n - 1))
         sy = math.sqrt(sum((v - my) ** 2 for v in ys) / (n - 1))
         r_ = (sum((a - mx) * (b - my) for a, b in cap) / ((n - 1) * sx * sy)) if sx > 0 and sy > 0 else None
+        # 05/12/2026 (CI #529 — G6-AUTO-15): giả định của t ghép cặp là HIỆU sau − trước phân phối chuẩn; kiểm theo
+        # cùng quy ước `run_stats_analysis.detect_normality` (Shapiro–Wilk n < 50, D'Agostino–Pearson n ≥ 50).
+        # Dưới 3 cặp Shapiro–Wilk không xác định ⇒ không ghi (cổng báo «chưa đo được», không bao giờ đạt).
+        chuan_hieu = None
+        if n >= 3:
+            phep, kq_c = (("Shapiro–Wilk", stats.shapiro(d[:5000])) if n < 50
+                          else ("D'Agostino–Pearson", stats.normaltest(d)))
+            chuan_hieu = {"phep": phep, "p": float(kq_c[1])}
         return ra | {"tb_truoc": mx, "tb_sau": my, "sd_truoc": sx, "sd_sau": sy, "hieu_tb": tb, "sd_hieu": sd,
                      "se": se, "t": t, "df": df, "p": float(2 * stats.t.sf(abs(t), df)),
-                     "ci_95": [tb - q * se, tb + q * se], "tuong_quan": r_, "d_z": tb / sd,
+                     "ci_95": [tb - q * se, tb + q * se], "tuong_quan": r_, "d_z": tb / sd, "chuan_hieu": chuan_hieu,
                      "phuong_phap": "phép thử t ghép cặp; hiệu trung bình sau − trước, KTC 95% theo t (df = n − 1)"}
     a = sum(1 for x, y in cap if x == 1 and y == 1)
     b = sum(1 for x, y in cap if x == 1 and y == 0)  # trước dương → sau âm
@@ -1007,6 +1015,22 @@ def so_khop_bootstrap(bt: Dict[str, Any], r: Dict[str, float]) -> Dict[str, Any]
             "dung_sai": f"z(1 − {ALPHA_BOOT:g}/2) = {z:.3f} × sai số Monte Carlo"}
 
 
+#: Mã R tính bảng cặp và KTC 95% square-and-add của Newcombe (phương pháp 10, PMID 9839354) cho hiệu hai tỷ lệ GHÉP CẶP
+#: trên hai vectơ 0/1 `x` (trước), `y` (sau) độ dài `n` — đặt `ci_lo`, `ci_hi`. MỘT bản dùng chung cho kịch bản R kiểm
+#: chéo (`kich_ban_r`, đã đối chiếu KHOP với `kc_newcombe_ghep_cap`) và 03_analysis.R của gói G6 (`run_g6_auto`,
+#: 05/12/2026 — guardrail R6 đòi script phân tích có KTC; trước đó 03 chỉ có McNemar + hiệu tỷ lệ).
+R_NEWCOMBE_GHEP_CAP = (
+    'a <- sum(x == 1 & y == 1); b <- sum(x == 1 & y == 0); c <- sum(x == 0 & y == 1)\n'
+    'dd <- n - a - b - c; p1 <- (a + c) / n; p2 <- (a + b) / n  # p1 = tỷ lệ SAU, p2 = TRƯỚC\n'
+    '# KTC square-and-add Newcombe (phương pháp 10): Wilson = prop.test(correct = FALSE)\n'
+    'w1 <- suppressWarnings(prop.test(a + c, n, correct = FALSE))$conf.int\n'
+    'w2 <- suppressWarnings(prop.test(a + b, n, correct = FALSE))$conf.int\n'
+    'A <- (a + b) * (c + dd) * (a + c) * (b + dd); B <- a * dd - b * c\n'
+    'C <- if (B > n / 2) B - n / 2 else if (B >= 0) 0 else B; phi <- if (A == 0) 0 else C / sqrt(A)\n'
+    'ci_lo <- (p1 - p2) - sqrt(max(0, (p1 - w1[1])^2 - 2 * phi * (p1 - w1[1]) * (w2[2] - p2) + (w2[2] - p2)^2))\n'
+    'ci_hi <- (p1 - p2) + sqrt(max(0, (p2 - w2[1])^2 - 2 * phi * (p2 - w2[1]) * (w1[2] - p1) + (w1[2] - p1)^2))\n')
+
+
 def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
     dau = (f'# R — {loai} (sinh bởi phan_tich_thiet_ke_dac_thu.py; chạy được trong RStudio)\n'
            f'df <- read.csv("{csv_p.as_posix()}", stringsAsFactors = FALSE, check.names = FALSE)\n'
@@ -1113,19 +1137,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                      'ghi("ci_duoi", tt$conf.int[1]); ghi("ci_tren", tt$conf.int[2])\n'
                      'ghi2("tuong_quan", suppressWarnings(cor(x, y))); ghi("d_z", mean(d) / sd(d))\nprint(tt)\n')
         else:
-            than += ('a <- sum(x == 1 & y == 1); b <- sum(x == 1 & y == 0); c <- sum(x == 0 & y == 1)\n'
-                     'dd <- n - a - b - c; p1 <- (a + c) / n; p2 <- (a + b) / n  # p1 = tỷ lệ SAU, p2 = TRƯỚC\n'
+            than += (R_NEWCOMBE_GHEP_CAP +
                      'ghi("n", n); ghi("cap_1_0", b); ghi("cap_0_1", c)\n'
                      'ghi("ty_le_truoc", p2); ghi("ty_le_sau", p1); ghi("hieu_ty_le", p1 - p2)\n'
-                     '# KTC square-and-add Newcombe (phương pháp 10): Wilson = prop.test(correct = FALSE)\n'
-                     'w1 <- suppressWarnings(prop.test(a + c, n, correct = FALSE))$conf.int\n'
-                     'w2 <- suppressWarnings(prop.test(a + b, n, correct = FALSE))$conf.int\n'
-                     'A <- (a + b) * (c + dd) * (a + c) * (b + dd); B <- a * dd - b * c\n'
-                     'C <- if (B > n / 2) B - n / 2 else if (B >= 0) 0 else B; phi <- if (A == 0) 0 else C / sqrt(A)\n'
-                     'ghi("ci_duoi", (p1 - p2) - sqrt(max(0, (p1 - w1[1])^2 - 2 * phi * (p1 - w1[1]) * (w2[2] - p2) +\n'
-                     '    (w2[2] - p2)^2)))\n'
-                     'ghi("ci_tren", (p1 - p2) + sqrt(max(0, (p2 - w2[1])^2 - 2 * phi * (p2 - w2[1]) * (w1[2] - p1) +\n'
-                     '    (w1[2] - p1)^2)))\n'
+                     'ghi("ci_duoi", ci_lo); ghi("ci_tren", ci_hi)\n'
                      'if (b + c > 0) {\n'
                      '  m <- mcnemar.test(matrix(c(a, c, b, dd), 2), correct = FALSE)  # McNemar tiệm cận\n'
                      '  ghi("chi2", unname(m$statistic)); ghi("p", m$p.value)\n'

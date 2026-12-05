@@ -482,7 +482,10 @@ def _tinh_truoc_sau(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                 return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
                         "mo_ta": "⚪ bộ tính trước–sau liên tục cần scipy (t không trung tâm) — môi trường này thiếu; "
                                  "con số ở co_mau do thống kê viên tính và khai nguồn"}
-            mo_ta = (f"{kq['n']} người, mỗi người đo hai lần (trước và sau); lực {_pt(kq['luc'])} phát hiện thay đổi "
+            # 05/12/2026 (lượt trọn vòng ts2): «lực 80,1%» trơn không nêu PHƯƠNG PHÁP tính ⇒ K17 STROBE 10 «thiếu
+            # công thức/phương pháp» trên đề cương nộp; nêu tên công thức và «lực mẫu» như mọi bộ tính khác
+            mo_ta = (f"{kq['n']} người, mỗi người đo hai lần (trước và sau); tính theo công thức của Dupont & Plummer "
+                     f"1990 cho thiết kế ghép cặp; lực mẫu {_pt(kq['luc'])} phát hiện thay đổi "
                      f"trung bình {_vs(hieu_ung)} với độ lệch chuẩn của hiệu {_vn(sd_hieu, 2)}{cach} (phép thử t ghép "
                      f"cặp — Dupont & Plummer 1990; lực chính xác theo phân phối t không trung tâm, bậc tự do n − 1, "
                      f"α hai phía {_vs(alpha)})")
@@ -501,7 +504,8 @@ def _tinh_truoc_sau(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                     loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (McNemar, Connor 1987) — "
                                f"cần ≥ {kq['n']} người")
                 kq = {**kq, "n": int(n_khai), "luc": luc_khai}
-            mo_ta = (f"{kq['n']} người (cặp trước–sau); lực {_pt(kq['luc'])} (phép thử McNemar — Connor 1987; tỷ lệ "
+            mo_ta = (f"{kq['n']} người (cặp trước–sau); tính theo công thức của Connor 1987 cho phép thử McNemar; lực "
+                     f"mẫu {_pt(kq['luc'])} (phép thử McNemar — Connor 1987; tỷ lệ "
                      f"cặp bất tương hợp {_pt(kq['psi'])}: chỉ có kết cục ở lần đo sau {_pt(p_sau)}, chỉ ở lần đo "
                      f"trước {_pt(p_truoc)}; α hai phía {_vs(alpha)})")
     except ValueError as exc:

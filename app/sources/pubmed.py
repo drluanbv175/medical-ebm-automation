@@ -241,6 +241,15 @@ def _full_text(elem: Optional[ET.Element]) -> str:
     return "".join(elem.itertext())
 
 
+def _nam_tu_medline_date(medline_date: Optional[str]) -> Optional[str]:
+    """Năm (4 chữ số) trong `PubDate/MedlineDate` của PubMed — vd «2024 Jan-Mar 01», «1998 Dec-1999 Jan».
+
+    Chỉ lấy năm ĐẦU (năm của số phát hành); không có năm hợp lệ ⇒ None (không đoán).
+    """
+    m = re.search(r"(?<!\d)(1[89]\d{2}|2\d{3})(?!\d)", medline_date or "")
+    return m.group(1) if m else None
+
+
 def _own_article_pmid(art: ET.Element) -> Optional[str]:
     """Lấy PMID CỦA CHÍNH BÀI — cùng họ lỗi với `_own_article_doi()`.
 
@@ -597,7 +606,9 @@ class PubMedClient(SourceClient):
             title = _full_text(art.find(".//ArticleTitle"))
             abstract = " ".join(_full_text(t) for t in art.findall(".//AbstractText"))
             journal = art.findtext(".//Journal/Title")
-            year = art.findtext(".//PubDate/Year")
+            # 05/12/2026: số phát hành theo quý/mùa chỉ có `PubDate/MedlineDate` («2024 Jan-Mar 01»), không có
+            # `PubDate/Year` ⇒ năm rỗng ⇒ G7 §2 in «năm None» và bị chặn (PMID 37267122, 42265816).
+            year = art.findtext(".//PubDate/Year") or _nam_tu_medline_date(art.findtext(".//PubDate/MedlineDate"))
             pubtypes = [pt.text for pt in art.findall(".//PublicationType") if pt.text]
             mesh = [m.text for m in art.findall(".//MeshHeading/DescriptorName") if m.text]
             # DOI của CHÍNH bài — KHÔNG quét `.//` để khỏi nhặt phải DOI trong

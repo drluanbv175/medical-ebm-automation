@@ -1,0 +1,88 @@
+{
+ "schema": "gia_lap/khong_loc_day_du/v1",
+ "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension program*\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab]) AND (\"before-after\"[tiab] OR \"pre-post\"[tiab] OR \"Controlled Before-After Studies\"[MeSH] OR \"uncontrolled before-after\"[tiab])",
+ "so_hit_that": 8,
+ "so_bai_lay_ve": 8,
+ "ngay_tai": "2026-12-05",
+ "cach": "PubMed E-utilities esearch (sort=date) + esummary, không lọc thiết kế",
+ "ban_ghi": [
+  {
+   "pmid": "41586873",
+   "title": "Heart Healthy Ohio Initiative: A Statewide Cooperative to Improve Cardiovascular Risk.",
+   "year": "2026",
+   "journal": "Journal of general internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "41451005",
+   "title": "Efficacy of Narrative Nursing Model in psychological adjustment and improvement of treatment compliance in hypertension patients.",
+   "year": "2025",
+   "journal": "Pakistan journal of medical sciences",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39706585",
+   "title": "Improving Blood Pressure Control and Tobacco Use Cessation Intervention In Primary Care: Protocol for the Alabama Cardiovascular Cooperative Heart Health Improvement Project.",
+   "year": "2024",
+   "journal": "JMIR research protocols",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "37267122",
+   "title": "Team-Based Approach in Hypertension Management: A Quality Improvement Project.",
+   "year": "2024",
+   "journal": "Journal of nursing care quality",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35610717",
+   "title": "Improved hypertension control at six months using an adapted WHO HEARTS-based implementation strategy at a large urban HIV clinic in Uganda.",
+   "year": "2022",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "19321009",
+   "title": "A quality improvement plan for hypertension control: the INCOTECA Project (INterventions for COntrol of hyperTEnsion in CAtalonia).",
+   "year": "2009",
+   "journal": "BMC public health",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "16799359",
+   "title": "Quality improvement strategies for hypertension management: a systematic review.",
+   "year": "2006",
+   "journal": "Medical care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S.",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "20734527",
+   "title": "",
+   "year": "2005",
+   "journal": "",
+   "pubtypes": [
+    "Review"
+   ]
+  }
+ ]
+}

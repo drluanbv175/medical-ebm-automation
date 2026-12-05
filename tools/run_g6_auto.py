@@ -87,6 +87,7 @@ def _reject_if_variable_names_invalid(v: dict) -> None:
             ("exposure", v.get("exposure")),
             ("outcome", v.get("outcome")),
             ("time_col", v.get("time_col")),
+            ("cap_truoc", v.get("cap_truoc")),
         )
         if name and not _VALID_R_IDENTIFIER.match(str(name))
     }
@@ -1070,7 +1071,60 @@ def _cohort_style_wrong_method_warning(design_code: str, script_name: str) -> st
     )
 
 
-def _nhan_hiep_bien(covars, design_code: str, its: bool = False) -> str:
+def _dac_thu(v: dict) -> Optional[dict]:
+    """05/12/2026 (M7 bước 3, kịch bản trọn vòng cohort_truoc_sau): SAP §4 khoá họ phân tích ĐẶC THÙ — chuỗi thời gian
+    ngắt quãng («its») hoặc trước–sau ghép cặp («paired»). Khuôn Cox/logistic/tuyến tính theo mã chuỗi + effect_type khi
+    đó SAI phương pháp: CLI Python và tệp độ nhạy chỉ còn DẪN ĐƯỜNG tới chay_sap_g6 (ước lượng chính thức + kiểm chéo
+    R/SPSS), A7 mô tả đúng phương pháp. Mọi lớp rẽ theo CÙNG cờ với R_ANALYSIS_MAP_FUNC. Trước bản vá: trước–sau không
+    có biến phơi nhiễm ⇒ make_run_analysis_cli sập (`replace(..., None)`); ITS nhận CLI Cox chạy ra HR vô nghĩa."""
+    if v.get("paired"):
+        nhi = v.get("ket_cuc_kieu") == "nhi_phan"
+        return {"nhan": "trước–sau ghép cặp",
+                "phuong_phap": ("McNemar tiệm cận + hiệu tỷ lệ sau − trước (KTC 95% Newcombe)" if nhi
+                                else "t ghép cặp trên hiệu sau − trước (hiệu trung bình + KTC 95%)"),
+                "thu_vien": "stats", "bien": f"{v.get('cap_truoc')} → {v.get('outcome')}"}
+    if v.get("its"):
+        return {"nhan": "chuỗi thời gian ngắt quãng",
+                "phuong_phap": "hồi quy phân đoạn, sai số AR(1), REML, bậc tự do Satterthwaite",
+                "thu_vien": "nlme, emmeans", "bien": f"{v.get('outcome')}/{v.get('time_col')}/{v.get('exposure')}"}
+    return None
+
+
+def _nhan_phoi_nhiem(v: dict) -> str:
+    """Nhãn biến phơi nhiễm trong script/A7 — trước–sau ghép cặp không có (mỗi người là đối chứng của chính mình)."""
+    if v.get("paired"):
+        return f"không có — trước–sau ghép cặp (lần đo trước: {v.get('cap_truoc')})"
+    return str(v.get("exposure"))
+
+
+def ap_cap_truoc_sau(v: dict) -> Optional[str]:
+    """05/12/2026 (M7 bước 3): cặp lần đo trước–sau của kết cục chính THEO MA TRẬN mục tiêu–biến (vai «do_truoc», MT-13
+    — `ma_tran_muc_tieu_bien.cap_do_truoc`, cùng chỗ ghép với bộ kiểm G3). G6 không đoán cặp theo tên biến. Trả lý do DỪNG
+    khi SAP §4 khoá ghép cặp mà ma trận không ghép được lần đo trước hoặc không rõ kiểu kết cục; None khi đi tiếp.
+    Ghép cặp không hiệu chỉnh hiệp biến (SAP §4) ⇒ covariates rỗng; Bảng 1 mô tả lần đo trước + biến «mo_ta»."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    kc = str(v.get("outcome") or "")
+    cap = {str(k).lower(): t for k, t in (vt.get("do_truoc") or {}).items()}
+    truoc = cap.get(kc.lower())
+    kieu = vt.get("ket_cuc_kieu") if str(vt.get("ket_cuc") or "").lower() == kc.lower() else None
+    if not truoc:
+        return (f"SAP §4 khoá trước–sau ghép cặp nhưng ma trận mục tiêu–biến không ghép lần đo trước cho kết cục chính "
+                f"`{kc}` (vai «do_truoc», MT-13) — G6 không đoán cặp theo tên biến. Việc tiếp: agent bien-so-nghien-cuu "
+                "thêm dòng «do_truoc» cùng mục tiêu, khái niệm, kiểu với kết cục rồi chạy "
+                "python tools/ma_tran_muc_tieu_bien.py kiem")
+    if kieu not in ("nhi_phan", "lien_tuc"):
+        return (f"SAP §4 khoá trước–sau ghép cặp nhưng kiểu của kết cục chính `{kc}` theo ma trận là `{kieu}` — chỉ "
+                "nhận «nhi_phan» (McNemar) hoặc «lien_tuc» (t ghép cặp); kết cục SAP §2 lệch ma trận thì thống nhất ở G3/G4")
+    v["cap_truoc"], v["ket_cuc_kieu"] = truoc, kieu
+    v["exposure"], v["covariates"] = None, []
+    v["bien_bang1"] = [b for b in dict.fromkeys([truoc, *(vt.get("mo_ta") or [])]) if b and b != kc]
+    v.setdefault("detection_log", []).append(
+        f"✅ Cặp trước–sau THEO MA TRẬN (MT-13): {truoc} → {kc} ({kieu}); không có biến phơi nhiễm, không hiệu chỉnh "
+        "hiệp biến (mỗi người là đối chứng của chính mình — SAP §4)")
+    return None
+
+
+def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1081,6 +1135,8 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False) -> str:
         return ", ".join(covars)
     if its:
         return "Không áp dụng — hồi quy phân đoạn trên chuỗi tổng hợp (mô hình SAP §4 không có hiệp biến)"
+    if paired:  # 05/12/2026: trước–sau ghép cặp — SAP §4 không hiệu chỉnh (đặc điểm không đổi theo thời gian đã loại)
+        return "Không áp dụng — trước–sau ghép cặp (mỗi người là đối chứng của chính mình; SAP §4 không hiệu chỉnh)"
     if design_code == "sr_ma":
         return "Không áp dụng — tổng hợp cấp nghiên cứu (yếu tố điều chỉnh là moderator của meta-regression nếu SAP §7 "\
                "khai)"
@@ -1097,7 +1153,8 @@ def bien_can_cho_r(v: dict) -> list[str]:
     """Biến script R dùng (phơi nhiễm · kết cục · thời gian · hiệp biến · cụm) — chỉ biến CÓ THẬT (từ điển G5 hoặc biến
     phái sinh có công thức), bỏ tên dự phòng như «follow_time» khi dictionary không có biến thời gian."""
     co = {str(x) for x in (v.get("all_vars") or [])} | set(v.get("bien_phai_sinh") or {})
-    ds = [v.get("exposure"), v.get("outcome"), v.get("time_col"), *(v.get("covariates") or []), v.get("cluster_col")]
+    ds = [v.get("exposure"), v.get("outcome"), v.get("time_col"), *(v.get("covariates") or []), v.get("cluster_col"),
+          v.get("cap_truoc"), *(v.get("bien_bang1") or [])]  # 05/12/2026: lần đo trước + biến Bảng 1 (ghép cặp)
     return [x for x in dict.fromkeys(str(t) for t in ds if t) if x in co]
 
 
@@ -1142,7 +1199,7 @@ def make_r01_cleaning(v: dict, design_code: str = "cohort", out: Optional[Path] 
     phai_sinh = khoi_r_phai_sinh(out, study, can)
     chuyen = []
     for c in can:
-        if kieu.get(c, "") in _KIEU_PHAN_LOAI_R and c not in (outcome, exposure):
+        if kieu.get(c, "") in _KIEU_PHAN_LOAI_R and c not in (outcome, exposure, v.get("cap_truoc")):
             chuyen.append(f'df[["{c}"]] <- factor(df[["{c}"]])')
         else:
             chuyen.append(f'df[["{c}"]] <- suppressWarnings(as.numeric(df[["{c}"]]))')
@@ -1150,10 +1207,10 @@ def make_r01_cleaning(v: dict, design_code: str = "cohort", out: Optional[Path] 
     code = f"""\
 # ============================================================
 # 01_cleaning.R — Chuẩn bị dữ liệu phân tích TỪ DATASET ĐÃ KHOÁ (G5)
-# Biến phơi nhiễm: {exposure}
+# Biến phơi nhiễm: {_nhan_phoi_nhiem(v)}
 # Biến kết cục  : {outcome}
 # Thời gian TD  : {time_col if time_col in can else "— (thiết kế không có biến thời gian)"}
-# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}
+# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}
 # KHÔNG đọc dữ liệu thô, KHÔNG làm sạch lại (làm sạch đã xong và khoá ở G5) —
 # chỉ tính biến phái sinh đã duyệt và chuyển kiểu XÁC ĐỊNH; mọi thay đổi giá trị phải quay lại G5 + khoá lại.
 # ============================================================
@@ -1189,7 +1246,7 @@ write.csv(missing_pct[order(-missing_pct$pct_missing), ], file.path(OUTPUT, "mis
 # ----------------------------------------------------------
 attr(df, "sha256_khoa") <- LOCKED_SHA
 saveRDS(df, file.path(DATA_PROC, "df_clean.rds"))
-message("01_cleaning.R — đã lưu df_clean: ", nrow(df), " hàng x ", ncol(df), " cột | biến: {exposure}/{outcome}")
+message("01_cleaning.R — đã lưu df_clean: ", nrow(df), " hàng x ", ncol(df), " cột | biến: {v.get('cap_truoc') or exposure}/{outcome}")
 """
     if design_code in _WRONG_METHOD_DESIGNS:
         code = _insert_warning_after_shebang(
@@ -1237,12 +1294,19 @@ def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
             group_note = (f"KẾT QUẢ TIÊU CHUẨN THAM CHIẾU ({outcome}) — có/không có bệnh đích "
                           f"(STARD mục 20 + 21a + 21b)")
             caption = f"Bảng 1. Đặc điểm nền theo kết quả tiêu chuẩn tham chiếu ({outcome})"
+    elif v.get("paired"):  # 05/12/2026: trước–sau ghép cặp — một nhóm (không có phơi nhiễm để phân tầng)
+        group_var = None
+        group_note = f"không phân tầng — trước–sau ghép cặp, một nhóm (lần đo trước: {v.get('cap_truoc')})"
+        caption = "Bảng 1. Đặc điểm lúc vào của người tham gia (một nhóm — trước–sau ghép cặp)"
+        vars_list = ", ".join(f'"{c}"' for c in v.get("bien_bang1") or []) or vars_list
     else:
         group_var = exposure
         group_note = exposure
         caption = f"Bảng 1. Đặc điểm nền theo nhóm {exposure}"
 
-    if design_code in _TABLE1_NO_BASELINE_PVALUE:
+    if group_var is None:  # một nhóm: không so sánh nhóm ⇒ không p, không SMD
+        pvalue_block = ""
+    elif design_code in _TABLE1_NO_BASELINE_PVALUE:
         pvalue_block = (
             "#   # KHÔNG add_p() cho đặc điểm nền của thử nghiệm ngẫu nhiên:\n"
             "#   #   khác biệt nền là do NGẪU NHIÊN, nên p-value ở đây không trả lời câu hỏi nào.\n"
@@ -1260,11 +1324,14 @@ def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
             "#   ) %>%\n"
         )
 
+    chon_bang1 = f'c(vars_table1, "{group_var}")' if group_var else "vars_table1"
+    dong_by = f'#   by      = "{group_var}",\n' if group_var else ""
+    dong_smd = "#   gtsummary::add_smd() %>%\n" if group_var else ""
     code = f"""\
 # ============================================================
 # 02_tables.R — Bảng đặc điểm nền (Table 1) và thống kê mô tả
 # Biến phân nhóm: {group_note}
-# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}
+# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}
 # ============================================================
 
 source(here::here("scripts", "00_setup.R"))
@@ -1277,24 +1344,22 @@ source(here::here("scripts", "00_setup.R"))
 # vars_table1 <- c({vars_list})
 
 # tbl1 <- gtsummary::tbl_summary(
-#   data    = df %>% dplyr::select(all_of(c(vars_table1, "{group_var}"))),
-#   by      = "{group_var}",
-#   missing = "ifany",
+#   data    = df %>% dplyr::select(all_of({chon_bang1})),
+{dong_by}#   missing = "ifany",
 #   statistic = list(
 #     all_continuous()  ~ "{{mean}} ± {{sd}}",
 #     all_categorical() ~ "{{n}} ({{p}}%)"
 #   ),
 #   digits  = all_continuous() ~ 1
 # ) %>%
-{pvalue_block}#   gtsummary::add_smd() %>%
-#   gtsummary::bold_labels() %>%
+{pvalue_block}{dong_smd}#   gtsummary::bold_labels() %>%
 #   gtsummary::modify_caption("**{caption}**")
 
 # Xuất Word
 # gtsummary::as_flex_table(tbl1) %>%
 #   flextable::save_as_docx(path = file.path(OUTPUT, "Table1_baseline.docx"))
 
-message("02_tables.R — Biến nhóm: {group_var} | [CẦN DỮ LIỆU THẬT]")
+message("02_tables.R — Biến nhóm: {group_var or "không phân tầng (một nhóm)"} | [CẦN DỮ LIỆU THẬT]")
 """
     if design_code in _WRONG_METHOD_DESIGNS:
         code = _insert_warning_after_shebang(
@@ -2399,13 +2464,19 @@ if __name__ == "__main__":
 '''
 
 
-def _make_py_dan_duong(v: dict, study: str, design_code: str, ten_tep: str) -> str:
+def _make_py_dan_duong(v: dict, study: str, design_code: str, ten_tep: str,
+                       dac_thu: Optional[dict] = None) -> str:
     """Script Python «DẪN ĐƯỜNG» cho thiết kế KHÔNG có trục thời gian-đến-biến-cố — KHÔNG chứa mã Cox/Kaplan-Meier.
 
     SỬA 16/10/2026 (F14, diễn tập C1a): 5 thiết kế trong _WRONG_METHOD_DESIGNS từng nhận nguyên khuôn Cox+KM (lifelines)
     kèm dải cảnh báo ở đầu tệp — chạy nhầm vẫn ra HR vô nghĩa và tệp kết quả trông như thật. Nay tệp chỉ in phương pháp
     đúng + lệnh cần chạy rồi thoát mã 2: R 03_analysis.R (nhánh đúng cho thiết kế) và, với cắt ngang, công cụ chuẩn
-    tools/run_stats_analysis.py với biến theo SAP. Không đọc dữ liệu ⇒ không cần chốt khoá riêng (chốt nằm ở nơi chạy)."""
+    tools/run_stats_analysis.py với biến theo SAP. Không đọc dữ liệu ⇒ không cần chốt khoá riêng (chốt nằm ở nơi chạy).
+
+    05/12/2026 (M7 bước 3): `dac_thu` (xem `_dac_thu`) — SAP §4 khoá phân tích đặc thù (ITS, trước–sau ghép cặp) ⇒ cùng
+    tệp dẫn đường, phương pháp theo SAP, lệnh chính thức là chay_sap_g6 (ước lượng + kiểm chéo R/SPSS)."""
+    hint = f"{dac_thu['nhan']} — {dac_thu['phuong_phap']}" if dac_thu else _METHOD_HINT_BY_DESIGN[design_code]
+    nhan_tk = f"{design_code.upper()} — {dac_thu['nhan'].upper()}" if dac_thu else design_code.upper()
     exposure = v.get("exposure") or "[CẦN BIẾN PHƠI NHIỄM THEO SAP]"
     outcome = v.get("outcome") or "[CẦN KẾT CỤC CHÍNH THEO SAP]"
     lenh = [f"Rscript exports/{study}/scripts/{ten}" for ten in
@@ -2416,11 +2487,14 @@ def _make_py_dan_duong(v: dict, study: str, design_code: str, ten_tep: str) -> s
         lenh += [f"python3 tools/kiem_khoa_phan_tich.py --study {study}   # in LOCKED_DATA=<tệp đã khoá>",
                  f"python3 tools/run_stats_analysis.py --study {study} --data <LOCKED_DATA> --outcome {outcome} "
                  f"--outcome-type {loai} --group {exposure}{cum}"]
+    if dac_thu:
+        lenh += [f"python3 tools/kiem_khoa_phan_tich.py --study {study}   # in LOCKED_DATA=<tệp đã khoá>",
+                 f"python3 tools/chay_sap_g6.py chay --study {study} --kiem-cheo   # ước lượng chính thức theo SAP"]
     dong_lenh = "\n".join(f"    {x!r}," for x in lenh)
     return f'''#!/usr/bin/env python3
-# ⚠️  [CẦN CHÚ Ý — THIẾT KẾ {design_code.upper()}]
+# ⚠️  [CẦN CHÚ Ý — THIẾT KẾ {nhan_tk}]
 # {ten_tep} — DẪN ĐƯỜNG (đề tài {study}): thiết kế này KHÔNG có trục thời gian-đến-biến-cố nên
-# KHÔNG sinh mã Cox/Kaplan-Meier. Phương pháp đúng: {_METHOD_HINT_BY_DESIGN[design_code]}.
+# KHÔNG sinh mã Cox/Kaplan-Meier. Phương pháp đúng: {hint}.
 """{ten_tep} — dẫn đường tới phân tích đúng phương pháp cho thiết kế {design_code} (sinh bởi run_g6_auto.py).
 
 Tệp này KHÔNG phân tích dữ liệu: nó in các lệnh cần chạy rồi thoát mã 2 để không ai nhầm là đã có kết quả.
@@ -2435,7 +2509,7 @@ LENH = [
 
 def main() -> int:
     print("{ten_tep}: thiết kế {design_code} — KHÔNG có phân tích Cox/Kaplan-Meier.")
-    print("Phương pháp đúng: {_METHOD_HINT_BY_DESIGN[design_code]}.")
+    print("Phương pháp đúng: {hint}.")
     print("Chạy theo thứ tự (từ gốc repo):")
     for dong in LENH:
         print("  " + dong)
@@ -2460,6 +2534,8 @@ def make_run_analysis_cli(v: dict, n_adjusted: int, study: str, design_code: str
     BÁO ĐẦU FILE để bác sĩ KHÔNG chạy nhầm Cox trên kết cục liên tục (script R
     03_analysis.R đã có nhánh t-test/ANCOVA đúng — dùng bản đó cho MD).
     """
+    if _dac_thu(v):  # 05/12/2026: ITS / trước–sau ghép cặp — khuôn Cox sai phương pháp (ghép cặp: exposure None ⇒ sập)
+        return _make_py_dan_duong(v, study, design_code, "run_analysis_cli.py", _dac_thu(v))
     exposure      = v["exposure"]
     outcome       = v["outcome"]
     time_col      = v["time_col"]
@@ -3049,7 +3125,11 @@ def make_sensitivity_analysis(v: dict, study: str, design_code: str = "cohort", 
     design_code — case-control sai phương pháp thống kê hoàn toàn. Nay tách
     riêng _CASE_CONTROL_SENSITIVITY_TEMPLATE (logistic/OR + E-value đã xử lý
     xấp xỉ OR→RR khi outcome không hiếm).
+    05/12/2026: phân tích đặc thù theo SAP §4 (ITS, trước–sau ghép cặp) ⇒ dẫn đường; độ nhạy theo SAP §9 do
+    chay_sap_g6 chạy (đặc tả G6_DAC_TA_SAP.json).
     """
+    if _dac_thu(v):
+        return _make_py_dan_duong(v, study, design_code, "sensitivity_analysis.py", _dac_thu(v))
     exposure       = v["exposure"]
     outcome        = v["outcome"]
     time_col       = v["time_col"]
@@ -3278,6 +3358,26 @@ TABLE_SHELLS_ITS = [
     ]),
 ]
 
+def _bang_truoc_sau(kieu: Optional[str]) -> list:
+    """05/12/2026 (M7 bước 3): bảng khung A7 của trước–sau ghép cặp — cùng phân tích với 03_analysis.R thật."""
+    b1 = ("Bảng 1 — Đặc điểm lúc vào, một nhóm (scripts/02_tables.R)", [
+        ("Biến", "Toàn bộ người tham gia", "Đủ hai lần đo", "Mất dấu"),
+        ("[biến Bảng 1 theo ma trận]", "[chạy 02_tables.R]", "[chạy]", "[chạy]"),
+    ])
+    if kieu == "nhi_phan":
+        return [b1, ("Bảng 2 — Trước–sau ghép cặp: bảng cặp, McNemar, hiệu tỷ lệ + KTC 95% Newcombe (SAP §4)", [
+            ("Trước \\ Sau", "Sau = 1", "Sau = 0", "Tổng"),
+            ("Trước = 1", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            ("Trước = 0", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            ("Hiệu tỷ lệ sau − trước (95%CI) · p McNemar", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+        ])]
+    return [b1, ("Bảng 2 — Trước–sau ghép cặp: t ghép cặp trên hiệu sau − trước (SAP §4)", [
+        ("Lần đo", "TB ± ĐLC", "Hiệu sau − trước (95%CI)", "p"),
+        ("Trước", "[chạy 03_analysis.R]", "—", "—"),
+        ("Sau", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+    ])]
+
+
 TABLE_SHELLS_CROSS_ORDINAL = [
     ("Bảng 1 — Đặc điểm nền", [
         ("Biến", "Phơi nhiễm+ (N=[CẦN])", "Phơi nhiễm- (N=[CẦN])", "SMD / p"),
@@ -3487,9 +3587,14 @@ _SCRIPT03_INFO = {
 }
 
 
-def _dong_py_a7(design_code, exposure, outcome, time_col) -> list:
+def _dong_py_a7(design_code, exposure, outcome, time_col, dac_thu: Optional[dict] = None) -> list:
     """Hai dòng run_analysis_cli.py / sensitivity_analysis.py của PHẦN 3 — khớp tệp THẬT được sinh (F14, 16/10/2026):
-    thiết kế không có thời gian-đến-biến-cố chỉ nhận tệp DẪN ĐƯỜNG, không còn ghi «CLI đầy đủ — lifelines»."""
+    thiết kế không có thời gian-đến-biến-cố chỉ nhận tệp DẪN ĐƯỜNG, không còn ghi «CLI đầy đủ — lifelines».
+    05/12/2026: phân tích đặc thù theo SAP §4 (`_dac_thu`) cũng chỉ nhận tệp dẫn đường tới chay_sap_g6."""
+    if dac_thu:
+        return [f"| `run_analysis_cli.py` | **Dẫn đường** — KHÔNG phân tích ({dac_thu['nhan']}); in lệnh chay_sap_g6 rồi "
+                "thoát mã 2 | — | — |",
+                "| `sensitivity_analysis.py` | **Dẫn đường** — độ nhạy theo SAP §9 do chay_sap_g6 chạy | — | — |"]
     if design_code in _WRONG_METHOD_DESIGNS:
         return ["| `run_analysis_cli.py` | **Dẫn đường** — KHÔNG phân tích (thiết kế không có thời gian-đến-biến-cố); "
                 "in lệnh đúng phương pháp rồi thoát mã 2 | — | — |",
@@ -3504,6 +3609,8 @@ def _khoi_chay_py_a7(study, design_code, v, exposure, outcome, time_col, covars)
     (cắt ngang) hoặc chỉ đường R, không in lệnh Cox với --time (F14, 16/10/2026)."""
     dau = ["**Chạy Python CLI (sau khi khoá — `--data` là LOCKED_DATA do `tools/kiem_khoa_phan_tich.py` in ra):**",
            "```bash", f"python3 tools/kiem_khoa_phan_tich.py --study {study}"]
+    if _dac_thu(v):  # 05/12/2026: phân tích đặc thù theo SAP §4 — đường chính thức là chay_sap_g6
+        return dau + [f"python3 tools/chay_sap_g6.py chay --study {study} --kiem-cheo", "```"]
     if design_code == "cross_sectional":
         loai = "ordinal" if v.get("outcome_ordinal") else "binary"
         cum = f" --cot-cum {v['cluster_col']}" if v.get("cluster_col") else ""
@@ -3535,10 +3642,13 @@ def _mo_ta_benh_chung(logistic_dk: bool) -> tuple[str, str]:
 
 
 def _script03_row(design_code, effect_type, exposure, outcome, time_col,
-                  outcome_ordinal=False, logistic_dk=False):
+                  outcome_ordinal=False, logistic_dk=False, dac_thu: Optional[dict] = None):
     """Dòng '03_analysis.R' của PHẦN 3 — khớp ĐÚNG phương pháp thật dùng cho
     từng thiết kế (xem các hàm _r03_*_with_vars và nhánh Cox/regression trong
-    _RUN_CLI_TEMPLATE), tránh mâu thuẫn đã bị vòng 5 phát hiện."""
+    _RUN_CLI_TEMPLATE), tránh mâu thuẫn đã bị vòng 5 phát hiện. 05/12/2026: phân tích đặc thù theo SAP §4 (`_dac_thu`)
+    — mô tả + biến của chính phân tích đó (trước bản vá ITS hiện «Hồi quy tuyến tính/ANCOVA» theo effect_type)."""
+    if dac_thu:
+        return f"| `03_analysis.R` | {dac_thu['phuong_phap']} | {dac_thu['bien']} | {dac_thu['thu_vien']} |"
     if _is_cox_like(design_code, effect_type):
         desc, libs = "Cox + KM + MI (m=20)", "survival, survminer, mice"
     elif design_code in ("rct", "cohort") and effect_type == "MD":
@@ -3558,10 +3668,19 @@ def _script03_row(design_code, effect_type, exposure, outcome, time_col,
     return f"| `03_analysis.R` | {desc} | {exposure}/{outcome}/{time_col} | {libs} |"
 
 
-def _phan5_checklist(design_code, effect_type, outcome_ordinal=False):
+def _phan5_checklist(design_code, effect_type, outcome_ordinal=False, paired=False):
     """Checklist PHẦN 5 — mỗi mục phải THẬT SỰ áp dụng cho phương pháp phân
     tích của thiết kế đó (cox.zph()/KM/E-value chỉ có nghĩa cho mô hình Cox)."""
     ci_line = "- [ ] Mọi ước lượng kèm **95%CI** — KHÔNG báo p-value đơn độc"
+    if paired:  # 05/12/2026: trước–sau ghép cặp — không hồi quy, không MI hiệp biến, không E-value
+        return [
+            ci_line,
+            "- [ ] **Bảng cặp** (b, c — cặp bất tương hợp) báo cáo; b + c < 10 ⇒ đọc McNemar mid-p (SAP §4)",
+            "- [ ] Kết cục liên tục: kiểm phân phối của **hiệu sau − trước** (biểu đồ tần suất, Q–Q) cho t ghép cặp",
+            "- [ ] Phân tích **ca đủ hai lần đo** + mô tả người mất dấu so với người đủ hai lần đo (SAP §6)",
+            "- [ ] **Độ nhạy** chỉ chạy đúng kịch bản SAP §9 đã khóa",
+            "- [ ] Diễn giải là **thay đổi trên cùng người**, không phải tác động nhân quả (không nhóm chứng)",
+        ]
     if design_code == "cross_sectional" and outcome_ordinal:
         # THÊM 2026-09-01: checklist khớp script thứ bậc thật (Brant/cụm/RCS
         # thay cho cox.zph/KM vốn vô nghĩa với proportional odds).
@@ -3624,6 +3743,19 @@ def _phan5_checklist(design_code, effect_type, outcome_ordinal=False):
     return [ci_line, f"- [ ] [CẦN xác định checklist phù hợp thiết kế '{design_code}' thủ công]"]
 
 
+def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
+    """Ba dòng vai trò biến PHẦN 1 của A7 (05/12/2026: tách hàm — trước–sau ghép cặp không có phơi nhiễm/thời gian)."""
+    if v.get("paired"):
+        nhi = v.get("ket_cuc_kieu") == "nhi_phan"
+        return [f"| Lần đo trước (ghép cặp) | `{v.get('cap_truoc')}` | Ma trận mục tiêu–biến, vai «do_truoc» (MT-13) |",
+                f"| Kết cục chính — lần đo sau | `{outcome}` | {'1 = đạt, 0 = không' if nhi else 'Liên tục, đúng đơn vị đo'} |",
+                "| Phơi nhiễm / thời gian theo dõi | — | Không áp dụng — trước–sau ghép cặp, hai lần đo cố định |"]
+    return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
+            f"| Kết cục chính (outcome) | `{outcome}` | "
+            f"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |",
+            f"| Thời gian theo dõi | `{time_col}` | {'Thời điểm của chuỗi' if v.get('its') else 'Đơn vị: tháng'} |"]
+
+
 def generate_artifact(study, topic, design_code, reporting_std,
                       n_total, alpha, power, effect_val, effect_type,
                       g4_status, run_date, scripts_dir, v: dict,
@@ -3650,7 +3782,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     # SỬA: fallback về TABLE_SHELLS["cohort"] cho design_code lạ (không nằm
     # trong 6 key đã định nghĩa) sẽ hiện bảng Cox/HR sai — dùng placeholder
     # trung lập [CẦN] thay vì bịa loại phân tích không khớp thiết kế thật.
-    if v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
+    if v.get("paired"):  # 05/12/2026: SAP §4 khoá trước–sau ghép cặp — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_truoc_sau(v.get("ket_cuc_kieu"))
+    elif v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = TABLE_SHELLS_ITS
     elif outcome_ordinal:
         tables = TABLE_SHELLS_CROSS_ORDINAL
@@ -3715,6 +3849,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     if v.get("its"):  # 04/12/2026: cùng cờ với R_ANALYSIS_MAP_FUNC — nhãn trung thực với 03_analysis.R thật
         analysis_name = ("Chuỗi thời gian ngắt quãng — hồi quy phân đoạn, sai số AR(1), REML, bậc tự do Satterthwaite "
                          "(thay đổi mức β2, thay đổi độ dốc β3)")
+    dac_thu = _dac_thu(v)
+    if v.get("paired"):  # 05/12/2026: cùng cờ với R_ANALYSIS_MAP_FUNC — nhãn trung thực với 03_analysis.R thật
+        analysis_name = f"Trước–sau ghép cặp — {dac_thu['phuong_phap']}; ca đủ hai lần đo, không có nhóm chứng"
 
     lines = [
         "# A7 — R ANALYSIS SCRIPTS + PYTHON CLI + SAP THỰC THI (DRAFT — SKELETON)",
@@ -3734,11 +3871,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "",
         "| Vai trò | Tên biến | Ghi chú |",
         "|---|---|---|",
-        f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
-        f"| Kết cục chính (outcome) | `{outcome}` | "
-        f"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |",
-        f"| Thời gian theo dõi | `{time_col}` | {'Thời điểm của chuỗi' if v.get('its') else 'Đơn vị: tháng'} |",
-        f"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}` | "
+        *(_dong_bien_a7(v, exposure, outcome, time_col)),
+        f"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}` | "
         f"{'Không có — đơn vị phân tích là điểm thời gian' if v.get('its') else 'Nhân khẩu + lab + bệnh nền'} |",
         "",
         "**Log phát hiện biến:**",
@@ -3770,12 +3904,17 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "|---|---|---|---|",
         "| `00_setup.R` | Cài packages R + seed/alpha theo SAP + **CHỐT KHOÁ dữ liệu** (G2/G4/G5 + checksum) | — | "
         f"{', '.join(goi_r) if goi_r else 'tidyverse, survival, mice, gtsummary'} |",
-        f"| `01_cleaning.R` | Đọc dataset ĐÃ KHOÁ, chuyển kiểu (không làm sạch lại) | {exposure}, {outcome}, {time_col} | "
-        "tidyverse |",
-        f"| `02_tables.R` | Table 1 theo nhóm {exposure} | {', '.join(covars[:4]) if covars else 'age,sex,dm,htn'} | gtsummary, flextable |",
+        (f"| `01_cleaning.R` | Đọc dataset ĐÃ KHOÁ, chuyển kiểu (không làm sạch lại) | {v.get('cap_truoc')}, {outcome} | "
+         "tidyverse |" if v.get("paired") else
+         f"| `01_cleaning.R` | Đọc dataset ĐÃ KHOÁ, chuyển kiểu (không làm sạch lại) | {exposure}, {outcome}, {time_col} | "
+         "tidyverse |"),
+        (f"| `02_tables.R` | Table 1 một nhóm (không phân tầng) | {', '.join((v.get('bien_bang1') or [])[:4])} | "
+         "gtsummary, flextable |" if v.get("paired") else
+         f"| `02_tables.R` | Table 1 theo nhóm {exposure} | {', '.join(covars[:4]) if covars else 'age,sex,dm,htn'} | "
+         "gtsummary, flextable |"),
         _script03_row(design_code, effect_type, exposure, outcome, time_col,
-                      outcome_ordinal=outcome_ordinal, logistic_dk=bool(v.get("logistic_dk"))),
-        *(_dong_py_a7(design_code, exposure, outcome, time_col)),
+                      outcome_ordinal=outcome_ordinal, logistic_dk=bool(v.get("logistic_dk")), dac_thu=dac_thu),
+        *(_dong_py_a7(design_code, exposure, outcome, time_col, dac_thu=dac_thu)),
         "",
         "**Thứ tự chạy (R, từ gốc repo — 00_setup.R dừng nếu dữ liệu chưa khoá):**",
         "```bash",
@@ -3809,7 +3948,7 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "",
         "## PHẦN 5 — CHECKLIST TRƯỚC BÁO CÁO",
         "",
-        *_phan5_checklist(design_code, effect_type, outcome_ordinal=outcome_ordinal),
+        *_phan5_checklist(design_code, effect_type, outcome_ordinal=outcome_ordinal, paired=bool(v.get("paired"))),
         "",
         "---",
         "",
@@ -4064,8 +4203,14 @@ def main():
     # SAP) ⇒ 03_analysis.R là hồi quy phân đoạn AR(1)-REML; khuôn theo effect_type (MD ⇒ lm) sẽ làm G6-AUTO-09 chặn vì
     # họ «linear» không thuộc SAP. Cùng nguồn hợp đồng với cổng G6 và chay_sap_g6.
     v["its"] = (not _loi_hd_pls and "its" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
-    if v["mo_ta_ty_le"] or v["pls_sem"] or design_code in ("sr_ma", "qualitative"):
-        v["detection_log"] = [("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
+    # 05/12/2026 (M7 bước 3, kịch bản trọn vòng cohort_truoc_sau): SAP §4 khoá họ «paired» (độc quyền của hợp đồng SAP)
+    # ⇒ 03_analysis.R là McNemar / t ghép cặp trên cặp lần đo lấy từ ma trận (ap_cap_truoc_sau); thiết kế không có biến
+    # phơi nhiễm cấp cá nhân. Trước bản vá khuôn theo effect_type sinh `glm(kết cục ~ None + …)` và CLI sập.
+    v["paired"] = (not _loi_hd_pls and "paired" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    if v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or design_code in ("sr_ma", "qualitative"):
+        v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
+                                "đối chứng của chính mình)") if v["paired"] else
+                               "ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
                               for d in v.get("detection_log") or []]
 
@@ -4102,6 +4247,8 @@ def main():
     # và cú pháp SPSS xem trước cùng đọc `v`. SAP chưa điền/viết văn xuôi ⇒ giữ biến dò từ dictionary (log A7 nói rõ).
     ap_bien_sap_5(v, sap_text, ten_goc)
     _ly_do_vai_tro = ap_vai_tro_ma_tran(v, out, study, ten_goc, design_code)
+    if not _ly_do_vai_tro and v.get("paired"):
+        _ly_do_vai_tro = ap_cap_truoc_sau(v)
     if _ly_do_vai_tro:
         print(f"\n🚧 G6 DỪNG: {_ly_do_vai_tro}")
         for _dong in v.get("detection_log") or []:
@@ -4116,10 +4263,10 @@ def main():
             print("     ⚠️  SAP khai mô hình thứ bậc nhưng dictionary chưa đọc được "
                   "số mức của kết cục — kiểm tra cột Choices của biến kết cục.")
 
-    print(f"  → Phơi nhiễm : {v['exposure']}")
+    print(f"  → Phơi nhiễm : {_nhan_phoi_nhiem(v)}")
     print(f"  → Kết cục    : {v['outcome']}")
     print(f"  → Thời gian  : {v['time_col']}")
-    print(f"  → Covariates : {_nhan_hiep_bien(v['covariates'], design_code, bool(v.get('its')))}")
+    print(f"  → Covariates : {_nhan_hiep_bien(v['covariates'], design_code, bool(v.get('its')), bool(v.get('paired')))}")
     print("  → Detection log:")
     for log_line in v["detection_log"]:
         print(f"     {log_line}")
@@ -4198,9 +4345,13 @@ def main():
     try:
         import cau_noi_spss as CNS  # noqa: PLC0415
 
-        sps, cb_sps = CNS.sps_tu_tu_dien(
-            study, out, v, ts_trong_so, design_code, sinh_ton=_is_cox_like(design_code, effect_type)
-        )
+        if v.get("paired"):  # 05/12/2026: bản xem trước theo mô hình hồi quy không có cho ghép cặp — không sinh sai
+            sps, cb_sps = {}, ["trước–sau ghép cặp: cú pháp SPSS (McNemar / T-TEST PAIRS) do chay_sap_g6 --kiem-cheo sinh "
+                               "theo đặc tả SAP, không có bản xem trước theo mô hình hồi quy"]
+        else:
+            sps, cb_sps = CNS.sps_tu_tu_dien(
+                study, out, v, ts_trong_so, design_code, sinh_ton=_is_cox_like(design_code, effect_type)
+            )
         for ten_cu in (CNS.TEP_SPS_G6, CNS.TEP_SPS_G6_BS):
             p_cu = scripts_dir / ten_cu
             if ten_cu not in sps and p_cu.exists() and "BẢN XEM TRƯỚC do run_g6_auto.py" in p_cu.read_text(
@@ -4260,6 +4411,10 @@ def main():
             "outcome_ordinal": bool(v.get("outcome_ordinal")),
             "outcome_levels":  v.get("outcome_levels", []),
             "cluster_col":     v.get("cluster_col"),
+            # 05/12/2026: trước–sau ghép cặp — cặp lần đo theo ma trận (MT-13) và kiểu kết cục
+            "paired":          bool(v.get("paired")),
+            "cap_truoc":       v.get("cap_truoc"),
+            "ket_cuc_kieu":    v.get("ket_cuc_kieu"),
         },
         "scripts_generated": generated_paths,
         "n_scripts":         len(generated_paths),
@@ -4329,6 +4484,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_pls_sem(v)
     if v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn (chuỗi thời gian ngắt quãng) — trước nhánh effect_type
         return _r03_its_with_vars(v)
+    if v.get("paired"):  # 05/12/2026: SAP §4 khoá trước–sau ghép cặp (họ «paired», độc quyền) — trước nhánh effect_type
+        return _r03_truoc_sau_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -4672,6 +4829,43 @@ source(here::here("scripts", "00_setup.R"))
 # print(summary(pairs(doc, reverse = TRUE)))  # β3 — thay đổi độ dốc + 95%CI
 
 message("03_analysis.R (chuỗi thời gian ngắt quãng) — Biến: {y}/{t}/{x} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_truoc_sau_with_vars(v: dict) -> str:
+    """05/12/2026 (M7 bước 3, kịch bản trọn vòng cohort_truoc_sau): trước–sau GHÉP CẶP — cùng người đo hai lần (SAP §4
+    họ «paired»). Nhị phân 0/1: McNemar tiệm cận không hiệu chỉnh liên tục (Fagerland 2013, PMID 23848987) trên bảng cặp
+    + hiệu tỷ lệ sau − trước; liên tục: t ghép cặp trên hiệu sau − trước. CÙNG tham số hoá với lượt chạy chính thức
+    (`phan_tich_thiet_ke_dac_thu.truoc_sau`): một dòng mỗi người, ca đủ cả hai lần đo. Cặp lần đo từ ma trận mục tiêu–biến
+    (vai «do_truoc», MT-13 — `ap_cap_truoc_sau`). Dòng mô hình THI HÀNH (◆) để G6-AUTO-09 đối chiếu họ «paired»; ước
+    lượng chính thức + KTC Newcombe do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    y, x, kieu = v["outcome"], v["cap_truoc"], v["ket_cuc_kieu"]
+    if kieu == "nhi_phan":
+        # 05/12/2026 (lượt trọn vòng ts2): guardrail R6 đòi script có KTC — trước đó nhánh này chỉ có McNemar + hiệu tỷ
+        # lệ ⇒ G6 FAIL. KTC Newcombe là MỘT bản mã R dùng chung với kịch bản kiểm chéo (đã đối chiếu KHOP).
+        import phan_tich_thiet_ke_dac_thu as PTDT  # noqa: PLC0415
+
+        newcombe = "".join(f"# {dong}\n" for dong in PTDT.R_NEWCOMBE_GHEP_CAP.splitlines())
+        than = (f"# tab <- table(truoc = factor(d${x}, levels = c(1, 0)), sau = factor(d${y}, levels = c(1, 0)))  "
+                "# ◆ MÔ HÌNH CHÍNH (SAP §4) — bảng cặp\n"
+                "# fit_ts <- mcnemar.test(tab, correct = FALSE)  # ◆ MÔ HÌNH CHÍNH (SAP §4) — McNemar tiệm cận\n"
+                "# print(tab); print(fit_ts)\n"
+                f"# x <- d${x}; y <- d${y}; n <- nrow(d)   # hiệu tỷ lệ sau − trước + 95%CI Newcombe (PMID 9839354)\n"
+                + newcombe +
+                '# cat(sprintf("Hiệu tỷ lệ sau − trước = %.4f (95%CI %.4f; %.4f)\\n", p1 - p2, ci_lo, ci_hi))\n')
+    else:
+        than = (f"# fit_ts <- t.test(d${y}, d${x}, paired = TRUE)  # ◆ MÔ HÌNH CHÍNH (SAP §4) — t ghép cặp\n"
+                "# print(fit_ts)   # hiệu trung bình sau − trước + 95%CI\n"
+                "# ci_lo <- fit_ts$conf.int[1]; ci_hi <- fit_ts$conf.int[2]   # KTC 95% theo t, df = n − 1\n")
+    return f"""\
+# 03_analysis.R — Trước–sau GHÉP CẶP (SAP §4): cùng người đo hai lần, ca đủ cả hai lần đo
+# Biến: lần đo trước={x} | lần đo sau (kết cục chính)={y} | kiểu kết cục={kieu}
+# Không có nhóm chứng: hiệu sau − trước là THAY ĐỔI trên cùng người, không phải tác động nhân quả.
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# d <- df[!is.na(df${x}) & !is.na(df${y}), ]  # ◆ MÔ HÌNH CHÍNH (SAP §4) — ca đủ hai lần đo
+{than}
+message("03_analysis.R (trước–sau ghép cặp) — Biến: {x} → {y} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

@@ -151,10 +151,19 @@ CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {}
 #: SQUIRE 2.0 và CARE 2013 đã rời tập này (22/11/2026, tối): đối chiếu từng mục với bảng gốc (docstring) và tiêu chí
 #: kiểm chứng trên văn bản mẫu đề cương cải tiến chất lượng / báo cáo ca trong `tests/test_chuan_de_cuong_mo_rong_*`.
 CHUAN_CHUA_CO_VAN_BAN: Dict[str, str] = {
-    "TREND 2004": ("tiêu chí đã đối chiếu Bảng 1 bản gốc nhưng chưa kiểm chứng trên văn bản nào của hệ — cần kịch bản "
-                   "giả lập trọn vòng thiết kế non_randomized (thử nghiệm can thiệp không ngẫu nhiên: đơn vị phân bổ, "
-                   "biện pháp giảm sai lệch do không ngẫu nhiên, đơn vị phân tích) để bộ sinh viết và K17 đo; "
-                   "không tính là đạt"),
+    "TREND 2004": ("tiêu chí đã đối chiếu Bảng 1 bản gốc, mới kiểm chứng trên đề cương của biến thể trước–sau không "
+                   "nhóm chứng — chưa kiểm chứng trên văn bản nào có NHÓM CHỨNG — cần kịch bản giả lập trọn vòng thiết "
+                   "kế non_randomized (thử nghiệm can thiệp không ngẫu nhiên: đơn vị phân bổ, biện pháp giảm sai lệch "
+                   "do không ngẫu nhiên, đơn vị phân tích) để bộ sinh viết và K17 đo; không tính là đạt"),
+}
+#: (05/12/2026) Chuẩn của `CHUAN_CHUA_CO_VAN_BAN` ĐÃ kiểm chứng trên văn bản của riêng một số BIẾN THỂ thiết kế
+#: (`bien_the_thiet_ke`) — K17 đo bình thường khi đề cương khai đúng biến thể đó; thiết kế/biến thể khác vẫn «chưa đo
+#: được». TREND 2004 × before_after: đề cương nộp của kịch bản trọn vòng `cohort_truoc_sau`
+#: (`gia_lap_bien_the_kho._truoc_sau`) — bộ sinh viết đủ 22 mục, mọi mục bắt buộc/kế hoạch đo đạt ở lượt ts3; mục 4 và 8
+#: được đo ở dạng MỘT NHÓM (điều kiện so sánh = lần đo lúc vào, «không phân bổ»), nên chưa phải bằng chứng cho dạng
+#: có nhóm chứng.
+DA_KIEM_CHUNG_THEO_BIEN_THE: Dict[str, Tuple[str, ...]] = {
+    "TREND 2004": ("before_after",),
 }
 #: Chuẩn ĐÃ đối chiếu từng mục với bản in lại toàn văn bảng gốc nhưng CHƯA bật chặn (lý do là khoảng hở đo được của
 #: bộ sinh). 22/11/2026: COREQ 2007 và SRQR 2014 đã gỡ khỏi tập — bộ sinh đề cương nộp và bản thảo G7 viết đủ mục cho
@@ -1197,7 +1206,10 @@ _TREND: Dict[str, tuple] = {
     "4": (("can_thiep",), "bat_buoc",
           "Mô tả can thiệp từng nhóm: nội dung, cách chuyển tải, người thực hiện, liều–thời lượng, hoạt động tăng tuân "
           "thủ.",
-          (_y("nội dung can thiệp", r"nhóm can thiệp|can thiệp"), _y("nhóm so sánh", r"nhóm (chứng|so sánh)"),
+          # 05/12/2026 (trước–sau không nhóm chứng): «each study condition» — thiết kế một nhóm mô tả ĐIỀU KIỆN so sánh
+          # (lần đo lúc vào / thời kỳ trước), không có nhóm; bậc thang cũng dùng «điều kiện chứng»
+          (_y("nội dung can thiệp", r"nhóm can thiệp|can thiệp"),
+           _y("nhóm/điều kiện so sánh", r"nhóm (chứng|so sánh)|điều kiện (chứng|so sánh)"),
            _y("liều/thời lượng", r"mỗi (ngày|tuần|tháng)|trong \d+ (ngày|tuần|tháng)|\d+\s*(buổi|lần)|thời lượng"),
            _y("người thực hiện", r"(do|bởi) .{0,60}(thực hiện|chuyển tải)|người thực hiện|điều dưỡng|bác sĩ|nhân "
                                  r"viên"),
