@@ -2896,6 +2896,70 @@
    "cu": "    moc_doc_dau_vao = time.time()",
    "moi": "    moc_doc_dau_vao = time.time() + 1e9",
    "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "M1-NQ-MOI-CONG-NGUON",
+   "chot": "[M1] chỉ hoãn khi MỌI cổng nguồn chưa tới lượt",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "if not cong or not all(vi_tri.get(g) in VI_TRI_CHUA_TOI_LUOT for g in cong):",
+   "moi": "if not cong or not any(vi_tri.get(g) in VI_TRI_CHUA_TOI_LUOT for g in cong):",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  },
+  {
+   "ma": "M1-NQ-NGUON-KHONG-CONG",
+   "chot": "[M1] nguồn không gắn cổng ⇒ không hoãn",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        if ds is None:\n            return []",
+   "moi": "        if ds is None:\n            continue",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  },
+  {
+   "ma": "M1-NQ-CHI-TRUC-HANH-DONG",
+   "chot": "[M1] chỉ hoãn trục có hành động",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "if k.get(\"muc\") not in MUC_CO_HANH_DONG or not vi_tri:",
+   "moi": "if not vi_tri:",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  },
+  {
+   "ma": "M1-NQ-KHAU-MO-JSON",
+   "chot": "[M1] CLI dùng vị trí khâu Governor truyền, không đo lại",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    km = _km_tu_tham_so(a.khau_mo_json) if a.khau_mo_json is not None else doc_khau_mo(a.study, out_dir)",
+   "moi": "    km = doc_khau_mo(a.study, out_dir)",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  },
+  {
+   "ma": "M1-KCT-TRANG-KHONG-MAY-SUA",
+   "chot": "[M1] kiem_chi_tiet: trục hoãn là ⚪, không máy-sửa",
+   "tep": "tools/kiem_chi_tiet_he_nghien_cuu.py",
+   "cu": "ra.append(Muc(\"XUYÊN\", \"X\", TRANG, k[\"ten\"],",
+   "moi": "ra.append(Muc(\"XUYÊN\", \"X\", DO, k[\"ten\"],",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  },
+  {
+   "ma": "M1-KCT-LOI-KHAU-BAO",
+   "chot": "[M1] kiem_chi_tiet: không đọc được khâu thì nói rõ",
+   "tep": "tools/kiem_chi_tiet_he_nghien_cuu.py",
+   "cu": "    if loi_km:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  },
+  {
+   "ma": "M1-GOV-CHO-TOI-LUOT",
+   "chot": "[M1] Governor: trục hoãn vào cho_toi_luot, không vào vo_khoa",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            if cho_km and muc in (\"lech_cung\", \"lech_mem\", \"can_xem\"):",
+   "moi": "            if False:",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
+  },
+  {
+   "ma": "M1-GOV-TRUYEN-KHAU-MO",
+   "chot": "[M1] Governor truyền vị trí khâu ① cho NQ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "[\"nhat_quan_xuyen_cong.py\", \"--study\", st, \"--json\", \"--khau-mo-json\", km]",
+   "moi": "[\"nhat_quan_xuyen_cong.py\", \"--study\", st, \"--json\"]",
+   "test": "tests/test_nhat_quan_ton_trong_khau_mo_20261205.py"
   }
  ]
 }
