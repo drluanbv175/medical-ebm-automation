@@ -1831,7 +1831,15 @@ def do_luong_nhu_nhau(n: "Nguon") -> List[str]:
             continue  # thử nghiệm: kế hoạch giám sát in ở mục quản lý dữ liệu (SPIRIT 2025 mục 29)
         if _co(n.g1.get(k)):
             ra.append(f"- {nhan}: {_cau(n.g1.get(k))}")
-    if n.thiet_ke in _NHOM_SO_SANH:
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    # 05/12/2026 (trước–sau không nhóm chứng): không có nhóm phơi nhiễm/không phơi nhiễm — tương đồng cách đo là giữa
+    # HAI LẦN ĐO (ghép cặp) hoặc hai mẫu của hai thời kỳ
+    do_bt = BTTK.de_cuong_nop(n.meta, "do_luong") if ma_bien_the(n) else None
+    if do_bt:
+        nhan = "hai lần đo" if BTTK.truoc_sau_ghep_cap(n.meta) else "hai thời kỳ"
+        ra.append(f"- Đo lường như nhau giữa {nhan}: {_cau(do_bt)}")
+    elif n.thiet_ke in _NHOM_SO_SANH:
         a, b = _NHOM_SO_SANH[n.thiet_ke]
         ra.append(f"- Đo lường như nhau giữa các nhóm: {a} và {b} được thu thập bằng cùng một phiếu (Phụ lục C), cùng "
                   "định nghĩa biến (Phụ lục D) và theo cùng lịch thu thập.")
@@ -1992,8 +2000,13 @@ def so_do_chon(n: "Nguon") -> Tuple[List[str], List[str]]:
         with p.open(encoding="utf-8", newline="") as fh:
             hang = list(csv.DictReader(fh))
     else:
+        # 05/12/2026: biến thể có khuôn sơ đồ riêng (trước–sau: «không có lần đo sau») ⇒ đúng khuôn G6 sẽ tạo
+        # (`hinh_g6._so_do_luong` đọc `bien_the_thiet_ke.thiet_ke_hinh`), không khuôn của mã chuỗi
+        import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+        tk = BT.thiet_ke_hinh(n.meta) or n.thiet_ke
         try:
-            hang = VB.mau_so_do_luong(n.thiet_ke, hoi_cuu=VB.la_hoi_cuu(n.meta))
+            hang = VB.mau_so_do_luong(tk, hoi_cuu=VB.la_hoi_cuu(n.meta), ghep_cap=VB.ghep_cap_luong(tk, n.meta))
         except SystemExit:  # thiết kế chưa có khuôn sơ đồ
             hang = []
     chinh = list(dict.fromkeys(lam_sach(r.get("buoc")) for r in hang
@@ -2373,6 +2386,31 @@ def khoi_can_thiep_rct(n: "Nguon") -> Tuple[str, List[str]]:
     return nh[0], dong + [""]
 
 
+def khoi_can_thiep_truoc_sau(n: "Nguon") -> List[str]:
+    """Mục can thiệp của nghiên cứu trước–sau không nhóm chứng (05/12/2026 — M7 bước 3, lượt trọn vòng ts2).
+
+    Khuôn thuần tập in «Nhóm phơi nhiễm / Nhóm không phơi nhiễm» — sai với thiết kế một nhóm (không có nhóm không phơi
+    nhiễm; điều kiện so sánh là lần đo lúc vào) và bỏ trống các yếu tố TREND 2004 mục 4 (nội dung, người thực hiện,
+    cách và nơi chuyển tải, liều–thời lượng, hoạt động tăng tuân thủ), mục 8 (đơn vị và cách phân bổ) và mục 9 (làm
+    mù). Câu phân bổ là sự thật cấu trúc của biến thể (`bien_the_thiet_ke.de_cuong_nop`); mọi yếu tố còn lại do chủ
+    nhiệm khai ở G1 — chưa khai ⇒ ô «………» (K17 báo đúng mục), không câu nào dựng thay quyết định của người."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ct = n.g1.get("intervention_or_exposure") or n.s("exposure_intervention", "description")
+    ss = n.g1.get("comparator") or n.s("exposure_intervention", "comparator")
+    dong = [f"- Can thiệp: {_cau(ct) or CHAM}", f"- Điều kiện so sánh: {_cau(ss) or CHAM}"]
+    phan_bo = BTTK.de_cuong_nop(n.meta, "phan_bo")
+    if phan_bo:
+        dong.append(f"- Đơn vị và cách phân bổ: {_cau(phan_bo)}")
+    for nhan, k in (("Người thực hiện can thiệp", "intervention_provider"),
+                    ("Cách và đơn vị chuyển tải", "intervention_delivery"),
+                    ("Nơi chuyển tải", "intervention_setting"),
+                    ("Liều lượng, thời lượng và hoạt động tăng tuân thủ", "intervention_dose_adherence"),
+                    ("Làm mù", "blinding")):
+        dong += _dong_khai(n, nhan, _khai(n, k), True)
+    return dong + [""]
+
+
 def chuong_phuong_phap(n: Nguon) -> List[str]:
     tk = n.thiet_ke
     dong = ["# 4. ĐỐI TƯỢNG VÀ PHƯƠNG PHÁP NGHIÊN CỨU", ""]
@@ -2482,6 +2520,9 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
         if la_thu_nghiem_cum(n):
             dong += _dong_khai(n, "Đồng ý tham gia ở mức cụm và mức cá nhân", _khai(n, "cluster_consent"), True)
         dong.append("")
+    elif tk == "cohort" and ma_bien_the(n) == "before_after":
+        muc("Can thiệp và điều kiện so sánh")
+        dong += khoi_can_thiep_truoc_sau(n)
     elif tk == "cohort":
         muc("Phơi nhiễm và nhóm so sánh")
         pn = n.g1.get("intervention_or_exposure") or n.s("exposure_intervention", "description")
@@ -2559,9 +2600,19 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
             dong.append("- Biến độc lập (phơi nhiễm, yếu tố khảo sát): " + "; ".join(doc_lap) + ".")
     hiep = [lam_sach(r.get("khai_niem")) for r in n.ma_tran if r.get("vai_tro") in ("hiep_bien", "nhieu", "mo_ta")]
     hiep = list(dict.fromkeys(x for x in hiep if x))
+    # 05/12/2026 (M7 bước 3): biến thể kiểm soát nhiễu BẰNG THIẾT KẾ (ITS, trước–sau ghép cặp — sự thật cấu trúc ở
+    # `bien_the_thiet_ke.nhieu_g10`, cùng câu đề cương thống nhất G10 dùng) ⇒ nêu cách xử lý yếu tố nhiễu (STROBE 7) và
+    # không gọi biến mô tả mẫu là «biến hiệu chỉnh» khi ma trận không có biến vai trò hiệp biến/nhiễu nào.
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    nhieu_bt = BTTK.nhieu_g10(n.meta) if ma_bien_the(n) else None
     if hiep:
+        co_hieu_chinh = not nhieu_bt or any(r.get("vai_tro") in ("hiep_bien", "nhieu") for r in n.ma_tran)
         dong.append(("- Đặc điểm người tham gia: " if tk == "qualitative" else
-                     "- Các biến khác (đặc điểm chung, biến hiệu chỉnh): ") + "; ".join(hiep) + ".")
+                     "- Các biến khác (đặc điểm chung, biến hiệu chỉnh): " if co_hieu_chinh else
+                     "- Các biến khác (đặc điểm chung, mô tả mẫu): ") + "; ".join(hiep) + ".")
+    if nhieu_bt:
+        dong.append(f"- Yếu tố nhiễu: {_cau(nhieu_bt)}")
     dong += bien_dieu_chinh_tac_dong(n)
     if tk == "prediction":
         dong += _dong_khai(n, "Điều trị của người tham gia và cách xử lý khi xây dựng mô hình",
