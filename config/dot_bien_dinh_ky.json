@@ -2205,8 +2205,8 @@
    "ma": "KC-ITS-HO-DAC-THU",
    "chot": "[ITS·G6 cổng] lượt chuoi_thoi_gian là họ «its»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "               \"chuoi_thoi_gian\": {\"its\"}}",
-   "moi": "               \"chuoi_thoi_gian\": set()}",
+   "cu": "               \"chuoi_thoi_gian\": {\"its\"}, \"truoc_sau\"",
+   "moi": "               \"chuoi_thoi_gian\": set(), \"truoc_sau\"",
    "test": "tests/test_its_g6_20261204.py"
   },
   {
@@ -2773,8 +2773,8 @@
    "ma": "KC-ITS-BANG1-LOAI",
    "chot": "[G6·Bảng 1] chuỗi thời gian có bảng đặc điểm riêng",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\"):",
-   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\"):",
+   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\", \"truoc_sau\"):",
+   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"truoc_sau\"):",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -2789,8 +2789,8 @@
    "ma": "KC-ITS-BANG1-BO",
    "chot": "[G6·Bảng 1] bỏ cột thời điểm và kết cục chính của chuỗi",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    bo_chuoi = (ts.get(\"thoi_diem\"), ts.get(\"outcome\")) if loai == \"chuoi_thoi_gian\" else ()",
-   "moi": "    bo_chuoi = ()",
+   "cu": "    bo_chuoi = ((ts.get(\"thoi_diem\"), ts.get(\"outcome\")) if loai == \"chuoi_thoi_gian\" else\n",
+   "moi": "    bo_chuoi = (() if loai == \"chuoi_thoi_gian\" else\n",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3112,6 +3112,150 @@
    "cu": "\"co_mau\": \"rieng\", \"nguon_co_mau\": (_DUPONT, _CONNOR),",
    "moi": "\"co_mau\": \"rieng\", \"nguon_co_mau\": (),",
    "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-G6-PHI-HC",
+   "chot": "[trước–sau G6] φ có hiệu chỉnh của Newcombe (không φ thô)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            phi = (bb - n / 2 if bb > n / 2 else 0.0 if bb >= 0 else bb) / math.sqrt(tich)\n",
+   "moi": "            phi = bb / math.sqrt(tich)\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-PHI-NUA",
+   "chot": "[trước–sau G6] hiệu chỉnh φ trừ n/2",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(bb - n / 2 if bb > n / 2 else",
+   "moi": "(bb - n if bb > n / 2 else",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-NEWCOMBE-DAU",
+   "chot": "[trước–sau G6] cận dưới Newcombe trừ 2φ(p₁−l₁)(u₂−p₂)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2)",
+   "moi": "(p1 - l1) ** 2 + 2 * phi * (p1 - l1) * (u2 - p2)",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-HUONG",
+   "chot": "[trước–sau G6] hiệu tỷ lệ theo hướng sau − trước",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    kc = kc_newcombe_ghep_cap(a, c, b, dd)",
+   "moi": "    kc = kc_newcombe_ghep_cap(a, b, c, dd)",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-MCNEMAR-CC",
+   "chot": "[trước–sau G6] McNemar KHÔNG hiệu chỉnh liên tục",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        chi2 = (b - c) ** 2 / lech\n",
+   "moi": "        chi2 = (abs(b - c) - 1) ** 2 / lech\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-MIDP",
+   "chot": "[trước–sau G6] mid-p trừ nửa xác suất điểm",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(stats.binom.cdf(m, lech, 0.5) - 0.5 * stats.binom.pmf(m, lech, 0.5))",
+   "moi": "(stats.binom.cdf(m, lech, 0.5) - 0.0 * stats.binom.pmf(m, lech, 0.5))",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-DF",
+   "chot": "[trước–sau G6] t ghép cặp bậc tự do n − 1",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        se, df = sd / math.sqrt(n), n - 1\n",
+   "moi": "        se, df = sd / math.sqrt(n), n - 2\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-BC0",
+   "chot": "[trước–sau G6] b + c = 0 ⇒ không kiểm định (không chia 0)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    lech = b + c\n    if lech:\n",
+   "moi": "    lech = b + c\n    if True:\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-R-PAIRED",
+   "chot": "[trước–sau G6] kịch bản R dùng t.test ghép cặp",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "tt <- t.test(y, x, paired = TRUE,",
+   "moi": "tt <- t.test(y, x, paired = FALSE,",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-BANG1",
+   "chot": "[trước–sau G6] Bảng 1 bỏ hai cột đo kết cục",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(ts.get(\"truoc\"), ts.get(\"sau\")) if loai == \"truoc_sau\" else ())",
+   "moi": "())",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-HO-DOC-QUYEN",
+   "chot": "[trước–sau G6] họ «paired» độc quyền trong hợp đồng SAP",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "            return {\"paired\"}\n",
+   "moi": "            pass\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-HO-GIU-CU",
+   "chot": "[trước–sau G6] McNemar phụ của SAP chẩn đoán/bệnh–chứng giữ họ cũ",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        if ho & {\"roc\", \"logistic_dk\", \"meta\", \"cox\"}:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-HO-SAP-TU",
+   "chot": "[trước–sau G6] từ khoá SAP họ paired có «t ghép cặp»",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    (\"paired\", (\"t ghep cap\", \"paired t\", \"paired-sample\", \"mcnemar\")),\n",
+   "moi": "    (\"paired\", (\"paired t\", \"paired-sample\", \"mcnemar\")),\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-SCRIPT-THU-TU",
+   "chot": "[trước–sau G6] trùng vị trí ⇒ họ đứng trước trong bảng thắng",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            vi_tri.append((m.start(), thu_tu, ten))\n",
+   "moi": "            vi_tri.append((m.start(), 0, ten))\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-HO-DAC-THU",
+   "chot": "[trước–sau G6] lượt chạy truoc_sau là họ paired",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": ", \"truoc_sau\": {\"paired\"}}",
+   "moi": "}",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-SAP4-CHON",
+   "chot": "[trước–sau G4] SAP §4 chọn phương pháp theo loại kết cục",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        v = v.get(str(ts.get(\"ket_cuc\") or \"lien_tuc\"))\n",
+   "moi": "        v = v.get(\"lien_tuc\")\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-SAP4-GHEP",
+   "chot": "[trước–sau G4] không ghép cặp ⇒ giữ dòng của mã chuỗi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        if CMB._khong_ghep_cap(ts.get(\"ghep_cap\", True)):\n            return None\n",
+   "moi": "        if False:\n            return None\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
+  },
+  {
+   "ma": "M7-G6-CS-KIEU",
+   "chot": "[trước–sau G6] chay_sap_g6 kiểm kieu_ket_cuc",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            if v not in PTD.KIEU_KET_CUC_TS:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_truoc_sau_g6_20261205.py"
   }
  ]
 }

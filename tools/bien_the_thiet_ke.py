@@ -253,6 +253,19 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("hoi_quy_trung_binh", "Cách hạn chế hồi quy về trung bình (vd không chọn người vì giá trị cực đoan, "
                                        "đo nền nhiều lần)")),
         "co_mau": "rieng", "nguon_co_mau": (_DUPONT, _CONNOR),
+        # 05/12/2026 (M7 bước 2): mã chuỗi cohort in §4 theo effect_type («t-test hoặc Mann-Whitney…» cho MD, RR cho
+        # nhị phân) — phép so sánh HAI NHÓM ĐỘC LẬP, trong khi trước–sau ghép cặp so sánh TRONG người. §4 in phương pháp
+        # ghép cặp theo `co_mau.tham_so.ket_cuc` (cùng khoá bộ tính G3 đọc) ⇒ họ «paired» độc quyền của hop_dong_sap;
+        # không ghép cặp ⇒ giữ dòng của mã chuỗi.
+        "phuong_phap_sap4": {
+            "lien_tuc": ("Phép thử t ghép cặp (paired t-test) trên hiệu sau − trước của cùng người: hiệu trung bình, "
+                         "KTC 95% theo phân phối t với bậc tự do n − 1, kèm tương quan trước–sau và hiệu chuẩn hoá "
+                         "d_z; người thiếu một trong hai lần đo không vào phân tích chính"),
+            "nhi_phan": ("Hiệu hai tỷ lệ ghép cặp (sau − trước) với KTC 95% Newcombe phương pháp 10 (PMID 9839354); "
+                         "kiểm định McNemar tiệm cận không hiệu chỉnh liên tục, McNemar mid-p là phân tích độ nhạy "
+                         "(Fagerland 2013, PMID 23848987); người thiếu một trong hai lần đo không vào phân tích "
+                         "chính"),
+        },
     },
     "quasi_experimental": {
         "ten": "nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (quasi-experimental)",
@@ -481,8 +494,17 @@ def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Phương pháp CHÍNH mà SAP §4 phải in khi biến thể có phân tích riêng không suy được từ thước đo hiệu ứng của mã
     chuỗi (04/12/2026 — ITS: hồi quy phân đoạn); None khi không khai biến thể hoặc biến thể dùng phương pháp của mã
     chuỗi. `run_g4_auto` dùng dòng này thay dòng theo effect_type, nên họ mô hình SAP (hop_dong_sap.ho_mo_hinh) khớp
-    phân tích G6 thật."""
+    phân tích G6 thật. Mục sổ là dict (05/12/2026 — trước–sau) ⇒ chọn theo `co_mau.tham_so.ket_cuc` (vắng ⇒
+    «lien_tuc», như bộ tính G3); khối khai KHÔNG ghép cặp ⇒ None (hai mẫu độc lập — dòng của mã chuỗi đúng)."""
     v = tra(meta).get("phuong_phap_sap4")
+    if isinstance(v, Mapping):
+        import co_mau_bien_the as CMB  # noqa: PLC0415
+
+        cm = khoi(meta).get("co_mau")
+        ts = cm.get("tham_so") if isinstance(cm, Mapping) and isinstance(cm.get("tham_so"), Mapping) else {}
+        if CMB._khong_ghep_cap(ts.get("ghep_cap", True)):
+            return None
+        v = v.get(str(ts.get("ket_cuc") or "lien_tuc"))
     return str(v) if v else None
 
 

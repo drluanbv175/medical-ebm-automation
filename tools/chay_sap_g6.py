@@ -139,6 +139,11 @@ THAM_SO = {
     # là `outcome` (giá trị tổng hợp mỗi thời điểm). Hồi quy phân đoạn REML-AR(1)-Satterthwaite (Turner 2021).
     "thoi_diem": ("--thoi-diem", "s"),
     "sau_can_thiep": ("--sau-can-thiep", "s"),
+    # 05/12/2026 (M7): trước–sau GHÉP CẶP không nhóm chứng — cột đo lần trước + cột đo lần sau của CÙNG người (một dòng
+    # mỗi người); kieu_ket_cuc lien_tuc (t ghép cặp, mặc định) | nhi_phan 0/1 (McNemar + KTC Newcombe).
+    "truoc": ("--truoc", "s"),
+    "sau": ("--sau", "s"),
+    "kieu_ket_cuc": ("--kieu-ket-cuc", "s"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -166,7 +171,8 @@ THAM_SO = {
 }
 DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên quần thể phân tích (tính lúc chạy)
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
-DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian")  # = phan_tich_thiet_ke_dac_thu.LOAI
+DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
+           "truoc_sau")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -232,6 +238,11 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
             return [f"outcome_type phải thuộc {LOAI_KC}"]
         if ten == "mo_hinh" and v not in MO_HINH_GOP:
             return [f"mo_hinh phải thuộc {MO_HINH_GOP}"]
+        if ten == "kieu_ket_cuc":
+            import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
+
+            if v not in PTD.KIEU_KET_CUC_TS:
+                return [f"kieu_ket_cuc phải thuộc {PTD.KIEU_KET_CUC_TS}"]
     elif kieu in ("ds", "ds_rieng"):
         if not isinstance(v, list) or not v or not all(chuoi_an_toan(x) and TEN_RE.match(x) for x in v):
             return [f"{ten}: cần danh sách tên cột hợp lệ (không rỗng)"]
@@ -929,6 +940,15 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
             ra["chuoi_thoi_gian"] = {"n_truoc": dt_["n_truoc"], "n_sau": dt_["n_sau"], "rho": dt_["rho"],
                                      **{k: {"uoc_luong": dt_[k]["uoc"], "ci_95": dt_[k]["CI_95"], "p": dt_[k]["p"],
                                             "df": dt_[k]["df"]} for k in ("muc", "doc")}}
+        elif loai == "truoc_sau":  # 05/12/2026 (M7): hiệu sau − trước ghép cặp
+            if dt_["kieu_ket_cuc"] == "nhi_phan":
+                ra["truoc_sau"] = {"kieu_ket_cuc": "nhi_phan", "n": dt_["n"], "ty_le_truoc": dt_["ty_le_truoc"],
+                                   "ty_le_sau": dt_["ty_le_sau"], "hieu_ty_le": dt_["hieu_ty_le"],
+                                   "ci_95": dt_["ci_95"], "p": dt_["p"], "p_mid": dt_["p_mid"]}
+            else:
+                ra["truoc_sau"] = {"kieu_ket_cuc": "lien_tuc", "n": dt_["n"], "tb_truoc": dt_["tb_truoc"],
+                                   "tb_sau": dt_["tb_sau"], "hieu_tb": dt_["hieu_tb"], "ci_95": dt_["ci_95"],
+                                   "p": dt_["p"], "d_z": dt_["d_z"]}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1387,6 +1407,18 @@ def dinh_dang_uoc_luong(u: dict) -> str:
         return (f"Thay đổi mức {_so(m.get('uoc_luong'))}{_ktc(m.get('ci_95'))}; {_p(m.get('p'))} · thay đổi độ dốc "
                 f"{_so(d.get('uoc_luong'))}{_ktc(d.get('ci_95'))}; {_p(d.get('p'))} · {x.get('n_truoc')} + "
                 f"{x.get('n_sau')} điểm, ρ {_so(x.get('rho'))}")
+    if u.get("truoc_sau"):
+        x = u["truoc_sau"]
+        if x.get("kieu_ket_cuc") == "nhi_phan":
+            ci = x.get("ci_95")
+            ktc = (f" (KTC 95% Newcombe {_so(100 * ci[0], 1)}–{_so(100 * ci[1], 1)})"
+                   if isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci else "")
+            hieu = x.get("hieu_ty_le")
+            return (f"Hiệu tỷ lệ sau − trước {_so(None if hieu is None else 100 * hieu, 1)} điểm %{ktc}; "
+                    f"McNemar {_p(x.get('p')) or 'không tính (0 cặp bất tương hợp)'} "
+                    f"(mid-p {_so(x.get('p_mid'), 3)}); n = {x.get('n')} cặp")
+        return (f"Hiệu trung bình sau − trước {_so(x.get('hieu_tb'))}{_ktc(x.get('ci_95'))}; {_p(x.get('p'))}; "
+                f"d_z {_so(x.get('d_z'))}; n = {x.get('n')} cặp")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

@@ -23,6 +23,14 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              AR(1) (Prais–Winsten), bậc tự do Satterthwaite (sàn 2) theo Turner 2021 (PMID 34454418), khung Bernal 2017
              (PMID 27283160). Cùng hàm `hoi_quy_phan_doan` với bộ tính cỡ mẫu G3 (một nguồn sự thật). Kiểm chéo: R
              nlme::gls(corAR1, REML) + emmeans(mode = "satterthwaite") và SPSS MIXED /REPEATED COVTYPE(AR1) REML.
+  truoc_sau  (05/12/2026, biến thể trước–sau không nhóm chứng) CÙNG người đo hai lần, dữ liệu dạng rộng (một dòng mỗi
+             người: cột trước, cột sau; ca thiếu một lần đo bị loại như mọi loại khác — phân tích cặp đủ). Liên tục:
+             phép thử t ghép cặp — hiệu trung bình (sau − trước) + KTC 95% theo t, df = n − 1, tương quan trước–sau,
+             hiệu chuẩn hoá d_z. Nhị phân (0/1): hiệu hai tỷ lệ (sau − trước) + KTC «square-and-add» của Newcombe
+             (phương pháp 10, hai khoảng Wilson + hệ số tương quan cặp có hiệu chỉnh; PMID 9839354); kiểm định
+             McNemar tiệm cận (không hiệu chỉnh liên tục) là chính, McNemar mid-p là độ nhạy (Fagerland 2013 PMID
+             23848987; 2014 PMID 24648355). Kiểm chéo: R t.test(paired = TRUE) / mcnemar.test(correct = FALSE) +
+             prop.test (Wilson) và SPSS T-TEST PAIRS / CROSSTABS MCNEMAR (số đối chiếu tính bằng AGGREGATE/COMPUTE).
 
 Mỗi lượt: đọc dữ liệu ĐÃ KHOÁ (G5, đúng hàm kiểm khoá của cổng) khi G4 đã khoá → ghi `<gate>_analysis_summary.json`
 (ước lượng + đặc tả), `<gate>_ket_qua.md`, và — với `--kiem-cheo` — chạy CÙNG phép tính bằng R (pROC/glm/metafor) và
@@ -75,6 +83,8 @@ LOAI = {
     # 04/12/2026: chuỗi thời gian ngắt quãng — cột kết cục (giá trị tổng hợp mỗi thời điểm), cột thời điểm (số, cách
     # đều) và cột 0/1 đánh dấu giai đoạn SAU can thiệp
     "chuoi_thoi_gian": ("outcome", "thoi_diem", "sau_can_thiep"),
+    # 05/12/2026: trước–sau ghép cặp — cột lần đo TRƯỚC và cột lần đo SAU của cùng người (dạng rộng)
+    "truoc_sau": ("truoc", "sau"),
 }
 #: tham số TUỲ CHỌN theo loại (22/11/2026): gộp — biến phân nhóm tiền định của SAP §7 (Q giữa nhóm) và `mo_hinh`
 #: («ngau_nhien» mặc định = DerSimonian–Laird của phân tích chính; «co_dinh» = nghịch đảo phương sai — độ nhạy SAP §9
@@ -87,10 +97,19 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh"),
                  "dinh_tinh": ("chu_de_nguoi_2",),
                  # 30/11/2026: hạt giống của bootstrap — `chay_sap_g6` điền hạt giống SAP §10 khi đặc tả không khai
                  "du_bao": ("bootstrap", "hat_giong"),
-                 "kinh_te": ("hat_giong",)}
+                 "kinh_te": ("hat_giong",),
+                 # trước–sau: kiểu kết cục (lien_tuc mặc định | nhi_phan 0/1) — chọn t ghép cặp hay McNemar
+                 "truoc_sau": ("kieu_ket_cuc",)}
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
-THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong"})
+THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_ket_cuc"})
+#: trước–sau: kiểu kết cục — liên tục (t ghép cặp) | nhị phân 0/1 (McNemar + KTC Newcombe)
+KIEU_KET_CUC_TS = ("lien_tuc", "nhi_phan")
+NGUON_TS = {"lien_tuc": ["phép thử t ghép cặp (Student), KTC 95% theo phân phối t, bậc tự do n − 1"],
+            "nhi_phan": ["Newcombe RG. Stat Med 1998;17:2635-50 (PMID 9839354) — KTC phương pháp 10",
+                         "Fagerland MW và cs. BMC Med Res Methodol 2013;13:91 (PMID 23848987) — McNemar tiệm cận "
+                         "và mid-p",
+                         "Fagerland MW và cs. Stat Med 2014;33:2850-75 (PMID 24648355)"]}
 #: Bootstrap hiệu chỉnh lạc quan (Harrell, Lee & Mark, Stat Med 1996, PMID 8668867): R dùng cùng thuật toán với bộ
 #: sinh số của R ⇒ đối chiếu theo sai số Monte Carlo √(Var(lạc quan)/B), lượng tử z(1 − α/2). 30/11/2026: hạt giống
 #: là `hat_giong` của đặc tả (= hạt giống SAP §10, do `chay_sap_g6` điền); hằng dưới chỉ dùng khi chạy tay không khai.
@@ -479,6 +498,99 @@ def chuoi_thoi_gian(hang: List[Dict[str, Any]], outcome: str, thoi_diem: str, sa
                       "Turner SL và cs. BMC Med Res Methodol 2021;21:181 (PMID 34454418)"]}
 
 
+def kc_newcombe_ghep_cap(a: int, b: int, c: int, d: int, hieu_chinh_phi: bool = True) -> Dict[str, Any]:
+    """KTC 95% của hiệu hai tỷ lệ GHÉP CẶP θ = p₁ − p₂, p₁ = (a + b)/n, p₂ = (a + c)/n — «square-and-add» của Newcombe
+    (Stat Med 1998, PMID 9839354, phương pháp 10): hai khoảng Wilson của từng tỷ lệ biên ghép theo hệ số tương quan cặp
+    φ. φ có HIỆU CHỈNH của Newcombe: B = ad − bc; B > n/2 ⇒ C = B − n/2; 0 ≤ B ≤ n/2 ⇒ C = 0; B < 0 ⇒ C = B;
+    φ = C/√A với A = (a+b)(c+d)(a+c)(b+d), A = 0 ⇒ φ = 0. Đối chiếu 05/12/2026 với số in của ratesci
+    (MOVER-NW, ô 1/1/7/12 ⇒ −0,5069 đến −0,0256) và CAMIS (ô 20/15/6/5 ⇒ 0,0026 đến 0,3699).
+    `hieu_chinh_phi=False` chỉ để KIỂM nhánh φ (φ thô = B/√A — MOVER-W của ratesci: −0,5017 đến −0,0361);
+    phân tích G6 luôn dùng φ có hiệu chỉnh."""
+    n = a + b + c + d
+    p1, p2 = (a + b) / n, (a + c) / n
+    l1, u1 = wilson(a + b, n)
+    l2, u2 = wilson(a + c, n)
+    tich = (a + b) * (c + d) * (a + c) * (b + d)
+    if tich == 0:
+        phi = 0.0
+    else:
+        bb = a * d - b * c
+        if not hieu_chinh_phi:
+            phi = bb / math.sqrt(tich)
+        else:
+            phi = (bb - n / 2 if bb > n / 2 else 0.0 if bb >= 0 else bb) / math.sqrt(tich)
+    th = p1 - p2
+    duoi = th - math.sqrt(max(0.0, (p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2))
+    tren = th + math.sqrt(max(0.0, (p2 - l2) ** 2 - 2 * phi * (p2 - l2) * (u1 - p1) + (u1 - p1) ** 2))
+    return {"hieu": th, "ci_95": [duoi, tren], "phi": phi}
+
+
+def truoc_sau(hang: List[Dict[str, Any]], truoc: str, sau: str, kieu_ket_cuc: Optional[str] = None) -> Dict[str, Any]:
+    """Trước–sau GHÉP CẶP (cùng người đo hai lần; một dòng mỗi người). Liên tục: t ghép cặp trên hiệu d = sau − trước.
+    Nhị phân 0/1: hiệu tỷ lệ sau − trước + KTC Newcombe (`kc_newcombe_ghep_cap`), McNemar tiệm cận
+    (χ² = (b − c)²/(b + c), không hiệu chỉnh liên tục) là kiểm định chính, mid-p là độ nhạy (Fagerland 2013,
+    PMID 23848987). Từ chối (TuChoi, không đoán) khi: giá trị không phải số; nhị phân mà không phải 0/1; dưới
+    2 cặp; liên tục mà mọi hiệu bằng nhau."""
+    from scipy import stats  # noqa: PLC0415
+
+    kieu = kieu_ket_cuc or "lien_tuc"
+    if kieu not in KIEU_KET_CUC_TS:
+        raise TuChoi(f"trước–sau — kieu_ket_cuc phải thuộc {list(KIEU_KET_CUC_TS)}")
+    cap = []
+    for i, r in enumerate(hang, 1):
+        try:
+            x, y = float(r[truoc]), float(r[sau])
+        except (TypeError, ValueError) as e:
+            raise TuChoi(f"trước–sau — dòng {i}: «{truoc}», «{sau}» phải là số ({e})") from e
+        if kieu == "nhi_phan" and (x not in (0.0, 1.0) or y not in (0.0, 1.0)):
+            raise TuChoi(f"trước–sau nhị phân — «{truoc}»/«{sau}» phải là 0 hoặc 1; dòng {i} = {x:g}/{y:g}")
+        cap.append((x, y))
+    n = len(cap)
+    if n < 2:
+        raise TuChoi(f"trước–sau — chỉ có {n} cặp đủ hai lần đo (cần ≥ 2)")
+    ra: Dict[str, Any] = {"kieu_ket_cuc": kieu, "n": n, "cot_truoc": truoc, "cot_sau": sau,
+                          "nguon": list(NGUON_TS[kieu]), "canh_bao": []}
+    if kieu == "lien_tuc":
+        d = [y - x for x, y in cap]
+        tb = sum(d) / n
+        sd = math.sqrt(sum((v - tb) ** 2 for v in d) / (n - 1))
+        if sd == 0:
+            raise TuChoi("trước–sau — mọi hiệu sau − trước bằng nhau (độ lệch chuẩn của hiệu = 0): phép thử t ghép cặp "
+                         "không xác định")
+        se, df = sd / math.sqrt(n), n - 1
+        t = tb / se
+        q = float(stats.t.ppf(0.975, df))
+        xs, ys = [c[0] for c in cap], [c[1] for c in cap]
+        mx, my = sum(xs) / n, sum(ys) / n
+        sx = math.sqrt(sum((v - mx) ** 2 for v in xs) / (n - 1))
+        sy = math.sqrt(sum((v - my) ** 2 for v in ys) / (n - 1))
+        r_ = (sum((a - mx) * (b - my) for a, b in cap) / ((n - 1) * sx * sy)) if sx > 0 and sy > 0 else None
+        return ra | {"tb_truoc": mx, "tb_sau": my, "sd_truoc": sx, "sd_sau": sy, "hieu_tb": tb, "sd_hieu": sd,
+                     "se": se, "t": t, "df": df, "p": float(2 * stats.t.sf(abs(t), df)),
+                     "ci_95": [tb - q * se, tb + q * se], "tuong_quan": r_, "d_z": tb / sd,
+                     "phuong_phap": "phép thử t ghép cặp; hiệu trung bình sau − trước, KTC 95% theo t (df = n − 1)"}
+    a = sum(1 for x, y in cap if x == 1 and y == 1)
+    b = sum(1 for x, y in cap if x == 1 and y == 0)  # trước dương → sau âm
+    c = sum(1 for x, y in cap if x == 0 and y == 1)  # trước âm → sau dương
+    dd = n - a - b - c
+    kc = kc_newcombe_ghep_cap(a, c, b, dd)  # p₁ = tỷ lệ SAU = (a + c)/n, p₂ = tỷ lệ TRƯỚC = (a + b)/n
+    lech = b + c
+    if lech:
+        chi2 = (b - c) ** 2 / lech
+        p = float(stats.chi2.sf(chi2, 1))
+        m = min(b, c)
+        p_mid = min(1.0, float(2 * (stats.binom.cdf(m, lech, 0.5) - 0.5 * stats.binom.pmf(m, lech, 0.5))))
+    else:
+        chi2 = p = p_mid = None
+        ra["canh_bao"].append("không có cặp bất tương hợp (b + c = 0) — McNemar không kiểm định được")
+    return ra | {"bang_cap": {"ca_hai_duong": a, "truoc_duong_sau_am": b, "truoc_am_sau_duong": c,
+                              "ca_hai_am": dd},
+                 "ty_le_truoc": (a + b) / n, "ty_le_sau": (a + c) / n, "hieu_ty_le": kc["hieu"], "ci_95": kc["ci_95"],
+                 "phi_hieu_chinh": kc["phi"], "chi2": chi2, "p": p, "p_mid": p_mid,
+                 "phuong_phap": ("hiệu hai tỷ lệ ghép cặp (sau − trước), KTC 95% square-and-add của Newcombe (phương "
+                                 "pháp 10); McNemar tiệm cận không hiệu chỉnh liên tục, McNemar mid-p (độ nhạy)")}
+
+
 def dinh_tinh(hang: List[Dict[str, Any]], chu_de: str, chu_de_nguoi_2: Optional[str] = None) -> Dict[str, Any]:
     dem: Dict[str, int] = {}
     for r in hang:
@@ -572,6 +684,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
                        hat_giong=hat_giong_cua(ts, HAT_GIONG_KT))
     if loai == "chuoi_thoi_gian":
         return chuoi_thoi_gian(hang, ts["outcome"], ts["thoi_diem"], ts["sau_can_thiep"])
+    if loai == "truoc_sau":
+        return truoc_sau(hang, ts["truoc"], ts["sau"], ts.get("kieu_ket_cuc") or None)
     return dinh_tinh(hang, ts["chu_de"], ts.get("chu_de_nguoi_2") or None)
 
 
@@ -611,6 +725,18 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         for k in ("muc", "doc", "doc_truoc"):
             ra |= {f"{k}_uoc": kq[k]["uoc"], f"{k}_se": kq[k]["se"], f"df_{k}": kq[k]["df_tho"]}
         return ra
+    if loai == "truoc_sau":  # đại lượng None (McNemar khi b + c = 0, tương quan khi một lần đo hằng) ⇒ không so
+        if kq["kieu_ket_cuc"] == "lien_tuc":
+            ra = {"n": kq["n"], "tb_truoc": kq["tb_truoc"], "tb_sau": kq["tb_sau"], "hieu_tb": kq["hieu_tb"],
+                  "sd_hieu": kq["sd_hieu"], "t": kq["t"], "df": kq["df"], "p": kq["p"], "ci_duoi": kq["ci_95"][0],
+                  "ci_tren": kq["ci_95"][1], "tuong_quan": kq["tuong_quan"], "d_z": kq["d_z"]}
+        else:
+            bc = kq["bang_cap"]
+            ra = {"n": kq["n"], "cap_1_0": bc["truoc_duong_sau_am"], "cap_0_1": bc["truoc_am_sau_duong"],
+                  "ty_le_truoc": kq["ty_le_truoc"], "ty_le_sau": kq["ty_le_sau"], "hieu_ty_le": kq["hieu_ty_le"],
+                  "ci_duoi": kq["ci_95"][0], "ci_tren": kq["ci_95"][1], "chi2": kq["chi2"], "p": kq["p"],
+                  "p_mid": kq["p_mid"]}
+        return {k: v for k, v in ra.items() if v is not None}
     ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])}
     dt = kq.get("dong_thuan_hai_nguoi") or {}
     return ra | ({"kappa": dt["kappa"]} if dt.get("kappa") is not None else {})
@@ -672,6 +798,8 @@ def doc_du_lieu(study: str, can: Sequence[str], loc: Optional[str] = None) -> tu
 # hai giai đoạn của kết cục là hồi quy phân đoạn ở bảng kết quả — trung bình thô trước/sau đặt cạnh nó dễ bị đọc như
 # hiệu quả can thiệp); KHÔNG kiểm định: so trung bình hai giai đoạn bỏ qua xu hướng nền và tự tương quan (Bernal
 # 2017, PMID 27283160).
+# 05/12/2026 (M7): trước–sau ghép cặp — một nhóm (toàn bộ người tham gia, TREND mục 14); bỏ hai cột đo kết cục
+# trước/sau: so hai lần đo là bảng kết quả (t ghép cặp/McNemar), không phải đặc điểm nền.
 KHONG_KIEM_DINH_CHUOI = "không kiểm định (chuỗi thời gian — so hai giai đoạn bằng hồi quy phân đoạn)"  # ≤ 80 ký tự
 
 
@@ -680,7 +808,8 @@ def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> 
     cứu (gộp) và chính kết cục định tính (chủ đề) — kết cục trình bày ở bảng kết quả, không ở Bảng 1."""
     import run_stats_analysis as RSA  # noqa: PLC0415
 
-    bo_chuoi = (ts.get("thoi_diem"), ts.get("outcome")) if loai == "chuoi_thoi_gian" else ()
+    bo_chuoi = ((ts.get("thoi_diem"), ts.get("outcome")) if loai == "chuoi_thoi_gian" else
+                (ts.get("truoc"), ts.get("sau")) if loai == "truoc_sau" else ())
     return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de"), *bo_chuoi))
 
 
@@ -715,7 +844,7 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
 
     nhom = {"du_bao": ts.get("outcome"), "chan_doan": ts.get("tham_chieu"),
             "chuoi_thoi_gian": ts.get("sau_can_thiep")}.get(loai)
-    if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian"):
+    if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian", "truoc_sau"):
         return None
     can = [str(x) for x in (ts.get(k) for k in LOAI[loai] if k not in ("nguong", "covariates")) if x]
     try:
@@ -971,6 +1100,38 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 'ghi("doc_uoc", b$estimate); ghi("doc_se", b$SE); ghi("df_doc", b$df)\n'
                 'ghi("doc_truoc_uoc", c0$estimate); ghi("doc_truoc_se", c0$SE); ghi("df_doc_truoc", c0$df)\n'
                 'ghi("rho", coef(f$modelStruct$corStruct, unconstrained = FALSE))\nprint(summary(f))\n')
+    elif loai == "truoc_sau":
+        xt, yt = ts["truoc"], ts["sau"]
+        than = (f'x <- as.numeric(df[["{xt}"]]); y <- as.numeric(df[["{yt}"]]); n <- length(x)\n'
+                '# đại lượng không xác định (NA/NaN) không ghi — Python cũng bỏ khoá None\n'
+                'ghi2 <- function(k, v) if (is.finite(v)) ghi(k, v)\n')
+        if (ts.get("kieu_ket_cuc") or "lien_tuc") == "lien_tuc":
+            than += ('tt <- t.test(y, x, paired = TRUE, conf.level = 0.95)  # phép thử t ghép cặp: sau − trước\n'
+                     'd <- y - x\nghi("n", n); ghi("tb_truoc", mean(x)); ghi("tb_sau", mean(y))\n'
+                     'ghi("hieu_tb", unname(tt$estimate)); ghi("sd_hieu", sd(d)); ghi("t", unname(tt$statistic))\n'
+                     'ghi("df", unname(tt$parameter)); ghi("p", tt$p.value)\n'
+                     'ghi("ci_duoi", tt$conf.int[1]); ghi("ci_tren", tt$conf.int[2])\n'
+                     'ghi2("tuong_quan", suppressWarnings(cor(x, y))); ghi("d_z", mean(d) / sd(d))\nprint(tt)\n')
+        else:
+            than += ('a <- sum(x == 1 & y == 1); b <- sum(x == 1 & y == 0); c <- sum(x == 0 & y == 1)\n'
+                     'dd <- n - a - b - c; p1 <- (a + c) / n; p2 <- (a + b) / n  # p1 = tỷ lệ SAU, p2 = TRƯỚC\n'
+                     'ghi("n", n); ghi("cap_1_0", b); ghi("cap_0_1", c)\n'
+                     'ghi("ty_le_truoc", p2); ghi("ty_le_sau", p1); ghi("hieu_ty_le", p1 - p2)\n'
+                     '# KTC square-and-add Newcombe (phương pháp 10): Wilson = prop.test(correct = FALSE)\n'
+                     'w1 <- suppressWarnings(prop.test(a + c, n, correct = FALSE))$conf.int\n'
+                     'w2 <- suppressWarnings(prop.test(a + b, n, correct = FALSE))$conf.int\n'
+                     'A <- (a + b) * (c + dd) * (a + c) * (b + dd); B <- a * dd - b * c\n'
+                     'C <- if (B > n / 2) B - n / 2 else if (B >= 0) 0 else B; phi <- if (A == 0) 0 else C / sqrt(A)\n'
+                     'ghi("ci_duoi", (p1 - p2) - sqrt(max(0, (p1 - w1[1])^2 - 2 * phi * (p1 - w1[1]) * (w2[2] - p2) +\n'
+                     '    (w2[2] - p2)^2)))\n'
+                     'ghi("ci_tren", (p1 - p2) + sqrt(max(0, (p2 - w2[1])^2 - 2 * phi * (p2 - w2[1]) * (w1[2] - p1) +\n'
+                     '    (w1[2] - p1)^2)))\n'
+                     'if (b + c > 0) {\n'
+                     '  m <- mcnemar.test(matrix(c(a, c, b, dd), 2), correct = FALSE)  # McNemar tiệm cận\n'
+                     '  ghi("chi2", unname(m$statistic)); ghi("p", m$p.value)\n'
+                     '  k <- min(b, c)\n'
+                     '  ghi("p_mid", min(1, 2 * (pbinom(k, b + c, 0.5) - 0.5 * dbinom(k, b + c, 0.5))))\n'
+                     '  print(m)\n}\n')
     else:
         cd = ts["chu_de"]
         than = (f'bang <- sort(table(df[["{cd}"]][df[["{cd}"]] != ""]), decreasing = TRUE)\n'
@@ -996,6 +1157,8 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
         return [(ts["nhom"], "F8.0"), (ts["chi_phi"], "F20.4"), (ts["hieu_qua"], "F20.10")]
     if loai == "chuoi_thoi_gian":
         return [(ts["thoi_diem"], "F20.10"), (ts["sau_can_thiep"], "F8.0"), (ts["outcome"], "F20.10")]
+    if loai == "truoc_sau":
+        return [(ts["truoc"], "F20.10"), (ts["sau"], "F20.10")]
     # định tính: cột người mã hoá thứ hai (tuỳ chọn) cũng vào tệp dữ liệu — R tính kappa trên chính tệp này
     return [(ts["chu_de"], "A400"), *([(ts["chu_de_nguoi_2"], "A400")] if ts.get("chu_de_nguoi_2") else [])]
 
@@ -1088,6 +1251,59 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 "  /CRITERIA=MXITER(500) SCORING(1) SINGULAR(0.000000000001) HCONVERGE(0, ABSOLUTE) "
                 "LCONVERGE(0, ABSOLUTE) PCONVERGE(0.000000000001, ABSOLUTE)",
                 "  /PRINT=SOLUTION.", "OMSEND."]
+    elif loai == "truoc_sau":
+        xt, yt = ts["truoc"], ts["sau"]
+        luu = (f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
+               "/KEEP=")
+        if (ts.get("kieu_ket_cuc") or "lien_tuc") == "lien_tuc":
+            # T-TEST PAIRS cho bảng xem; số đối chiếu tính dạng đóng (AGGREGATE/COMPUTE) như các loại khác
+            giu = "n tb_truoc tb_sau hieu_tb sd_hieu t df p ci_duoi ci_tren tuong_quan d_z"
+            than = [f"T-TEST PAIRS={yt} WITH {xt} (PAIRED) /CRITERIA=CI(.95) /MISSING=ANALYSIS.",
+                    f"COMPUTE ts_d = {yt} - {xt}.",
+                    f"AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /n=N(ts_d) /tb_truoc=MEAN({xt}) /tb_sau=MEAN({yt}) "
+                    f"/hieu_tb=MEAN(ts_d) /sd_hieu=SD(ts_d) /ts_sx=SD({xt}) /ts_sy=SD({yt}).",
+                    f"COMPUTE ts_cxy = ({xt} - tb_truoc) * ({yt} - tb_sau).",
+                    "AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /ts_scxy=SUM(ts_cxy).",
+                    "COMPUTE df = n - 1.", "COMPUTE ts_se = sd_hieu / SQRT(n).", "COMPUTE t = hieu_tb / ts_se.",
+                    "COMPUTE p = 2 * (1 - CDF.T(ABS(t), df)).", "COMPUTE ts_q = IDF.T(0.975, df).",
+                    "COMPUTE ci_duoi = hieu_tb - ts_q * ts_se.", "COMPUTE ci_tren = hieu_tb + ts_q * ts_se.",
+                    "COMPUTE tuong_quan = ts_scxy / ((n - 1) * ts_sx * ts_sy).",
+                    "COMPUTE d_z = hieu_tb / sd_hieu.", "SELECT IF $CASENUM = 1.",
+                    f"FORMATS {giu} (F24.15).", luu + giu + "."]
+        else:
+            giu = "n cap_1_0 cap_0_1 ty_le_truoc ty_le_sau hieu_ty_le ci_duoi ci_tren chi2 p p_mid"
+            z = repr(Z)
+
+            def wilson_sps(ten: str, k: str) -> List[str]:  # khoảng Wilson của tỷ lệ k/n (cùng công thức `wilson`)
+                return [f"COMPUTE ts_p = {k} / n.", f"COMPUTE ts_m = 1 + {z}**2 / n.",
+                        f"COMPUTE ts_tam = (ts_p + {z}**2 / (2 * n)) / ts_m.",
+                        f"COMPUTE ts_nua = {z} * SQRT(ts_p * (1 - ts_p) / n + {z}**2 / (4 * n * n)) / ts_m.",
+                        f"COMPUTE ts_l{ten} = MAX(0, ts_tam - ts_nua).",
+                        f"COMPUTE ts_u{ten} = MIN(1, ts_tam + ts_nua)."]
+
+            than = [f"CROSSTABS /TABLES={xt} BY {yt} /STATISTICS=MCNEMAR.",
+                    f"COMPUTE ts_a = ({xt} = 1 AND {yt} = 1).", f"COMPUTE ts_b = ({xt} = 1 AND {yt} = 0).",
+                    f"COMPUTE ts_c = ({xt} = 0 AND {yt} = 1).",
+                    f"AGGREGATE /OUTFILE=* MODE=ADDVARIABLES /n=N({xt}) /ts_sa=SUM(ts_a) /cap_1_0=SUM(ts_b) "
+                    "/cap_0_1=SUM(ts_c).",
+                    "COMPUTE ts_dd = n - ts_sa - cap_1_0 - cap_0_1.",
+                    "COMPUTE ty_le_sau = (ts_sa + cap_0_1) / n.", "COMPUTE ty_le_truoc = (ts_sa + cap_1_0) / n.",
+                    "COMPUTE hieu_ty_le = ty_le_sau - ty_le_truoc.",
+                    *wilson_sps("1", "(ts_sa + cap_0_1)"), *wilson_sps("2", "(ts_sa + cap_1_0)"),
+                    "COMPUTE ts_tich = (ts_sa + cap_1_0) * (cap_0_1 + ts_dd) * (ts_sa + cap_0_1) * (cap_1_0 + ts_dd).",
+                    "COMPUTE ts_bb = ts_sa * ts_dd - cap_1_0 * cap_0_1.", "COMPUTE ts_cc = ts_bb.",
+                    "IF (ts_bb >= 0 AND ts_bb <= n / 2) ts_cc = 0.", "IF (ts_bb > n / 2) ts_cc = ts_bb - n / 2.",
+                    "COMPUTE ts_phi = 0.", "IF (ts_tich > 0) ts_phi = ts_cc / SQRT(ts_tich).",
+                    "COMPUTE ci_duoi = hieu_ty_le - SQRT(MAX(0, (ty_le_sau - ts_l1)**2 - 2 * ts_phi * (ty_le_sau - "
+                    "ts_l1) * (ts_u2 - ty_le_truoc) + (ts_u2 - ty_le_truoc)**2)).",
+                    "COMPUTE ci_tren = hieu_ty_le + SQRT(MAX(0, (ty_le_truoc - ts_l2)**2 - 2 * ts_phi * (ty_le_truoc "
+                    "- ts_l2) * (ts_u1 - ty_le_sau) + (ts_u1 - ty_le_sau)**2)).",
+                    "DO IF (cap_1_0 + cap_0_1 > 0).",
+                    "  COMPUTE chi2 = (cap_1_0 - cap_0_1)**2 / (cap_1_0 + cap_0_1).",
+                    "  COMPUTE p = SIG.CHISQ(chi2, 1).", "  COMPUTE ts_k = MIN(cap_1_0, cap_0_1).",
+                    "  COMPUTE p_mid = MIN(1, 2 * (CDF.BINOM(ts_k, cap_1_0 + cap_0_1, 0.5) - 0.5 * "
+                    "PDF.BINOM(ts_k, cap_1_0 + cap_0_1, 0.5))).", "END IF.", "SELECT IF $CASENUM = 1.",
+                    f"FORMATS {giu} (F24.15).", luu + giu + "."]
     else:
         cd = ts["chu_de"]
         than = [f"SELECT IF ({cd} <> '').", f"AGGREGATE /OUTFILE=* /BREAK={cd} /n=N.", "SORT CASES BY n (D).",
@@ -1341,6 +1557,27 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
                       f"{so(x['CI_95'][1])} | {so(x['p'], 3)} |")
         dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._"]
         dl += [f"- Cảnh báo: {c}" for c in kq.get("canh_bao") or []]
+    elif loai == "truoc_sau":
+        if kq["kieu_ket_cuc"] == "lien_tuc":
+            dl += [f"- {kq['n']} người đủ hai lần đo («{kq['cot_truoc']}» → «{kq['cot_sau']}»): trung bình trước "
+                   f"{so(kq['tb_truoc'])} (ĐLC {so(kq['sd_truoc'])}), sau {so(kq['tb_sau'])} (ĐLC {so(kq['sd_sau'])})"
+                   f"; tương quan trước–sau r = {so(kq['tuong_quan'])}",
+                   f"- Hiệu trung bình (sau − trước) = {so(kq['hieu_tb'])} (KTC 95% {so(kq['ci_95'][0])} đến "
+                   f"{so(kq['ci_95'][1])}); ĐLC của hiệu {so(kq['sd_hieu'])}; t = {so(kq['t'], 2)} (df {kq['df']}), "
+                   f"p = {so(kq['p'], 4)}; hiệu chuẩn hoá d_z = {so(kq['d_z'])}"]
+        else:
+            bc = kq["bang_cap"]
+            dl += [f"- {kq['n']} người đủ hai lần đo («{kq['cot_truoc']}» → «{kq['cot_sau']}»): tỷ lệ trước "
+                   f"{so(100 * kq['ty_le_truoc'], 1)}%, sau {so(100 * kq['ty_le_sau'], 1)}%", "",
+                   "| Trước \\ Sau | Sau = 1 | Sau = 0 |", "|---|---|---|",
+                   f"| Trước = 1 | {bc['ca_hai_duong']} | {bc['truoc_duong_sau_am']} |",
+                   f"| Trước = 0 | {bc['truoc_am_sau_duong']} | {bc['ca_hai_am']} |", "",
+                   f"- Hiệu tỷ lệ (sau − trước) = {so(100 * kq['hieu_ty_le'], 1)} điểm % (KTC 95% Newcombe "
+                   f"{so(100 * kq['ci_95'][0], 1)} đến {so(100 * kq['ci_95'][1], 1)})",
+                   f"- McNemar tiệm cận: χ² = {so(kq['chi2'], 3)}, p = {so(kq['p'], 4)}; McNemar mid-p (độ nhạy): "
+                   f"p = {so(kq['p_mid'], 4)}"]
+        dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._"]
+        dl += [f"- Cảnh báo: {c}" for c in kq.get("canh_bao") or []]
     else:
         dl += [f"- {kq['n_ban_go_bang']} bản gỡ băng, {kq['so_chu_de']} chủ đề", "", "| Chủ đề | n | % |",
                "|---|---|---|"]
@@ -1423,13 +1660,14 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Phân tích chính + kiểm chéo SPSS/R: chẩn đoán · dự báo · gộp · định tính "
-                                             "· kinh tế · chuỗi thời gian ngắt quãng")
+                                             "· kinh tế · chuỗi thời gian ngắt quãng · trước–sau ghép cặp")
     ap.add_argument("--study", required=True)
     ap.add_argument("--gate", default="G6")
     ap.add_argument("--data", default=None, help="(bỏ qua — luôn dùng dữ liệu ĐÃ KHOÁ của đề tài)")
     ap.add_argument("--loai", required=True, choices=sorted(LOAI))
     for k in ("tham_chieu", "chi_so", "outcome", "nhan_nghien_cuu", "su_kien_can_thiep", "n_can_thiep",
-              "su_kien_chung", "n_chung", "chu_de", "nhom", "chi_phi", "hieu_qua", "thoi_diem", "sau_can_thiep"):
+              "su_kien_chung", "n_chung", "chu_de", "nhom", "chi_phi", "hieu_qua", "thoi_diem", "sau_can_thiep",
+              "truoc", "sau"):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, default=None)
     ap.add_argument("--phan-nhom", dest="phan_nhom", default=None,
                     help="gop: biến phân nhóm tiền định của SAP §7 — gộp riêng từng nhóm + Q giữa nhóm")
@@ -1439,6 +1677,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="gop: ước lượng báo làm kết quả — ngau_nhien (DL, mặc định) hoặc co_dinh "
                          "(nghịch đảo phương sai)")
     ap.add_argument("--nguong", type=float, default=None)
+    ap.add_argument("--kieu-ket-cuc", dest="kieu_ket_cuc", default=None, choices=KIEU_KET_CUC_TS,
+                    help="truoc_sau: lien_tuc (t ghép cặp, mặc định) hoặc nhi_phan 0/1 (McNemar + KTC Newcombe)")
     ap.add_argument("--nguong-wtp", dest="nguong_wtp", type=float, default=None,
                     help="kinh_te: ngưỡng sẵn lòng chi trả cho một đơn vị hiệu quả (SAP khai)")
     ap.add_argument("--covariates", default="")
