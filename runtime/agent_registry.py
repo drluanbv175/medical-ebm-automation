@@ -320,8 +320,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
 # 05/12/2026: co-mau-nghien-cuu.md — bộ tính trước–sau ghép cặp (t ghép cặp / McNemar) — sinh lại manifest.
 # 05/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6/SAP §4 trước–sau ghép cặp — sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 3c9b905b Merge pull request #506 from…) — gỡ xung đột sổ đăng ký agent, sinh lại
+# manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "956e70302939303f0c1e189f46d320fb4fcaaacb8a68a2de90715b45d4296924"
+    "711cbfa20095bf6016e9eb8367bcda67d8d0d283fe075ed1f62154bbeb25c6d2"
 )
 
 MINIMUM_AGENT_COUNT = 64

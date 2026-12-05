@@ -404,6 +404,9 @@ def test_chay_bien_thua_bo_bien_va_bo_sung_ghi_tom_tat(tmp_path, monkeypatch):
     assert lenh_chinh[lenh_chinh.index("--hiep-bien-phan-loai") + 1] == "kg"
     tom = json.loads((d / "G6_bang_analysis_summary.json").read_text(encoding="utf-8"))
     assert tom["loai_bo_sung"] == "bang_cheo" and tom["bo_sung"]["N"] == 240
+    # G6-AUTO-14 (05/12/2026): tóm tắt mang sha256 ĐO trên tệp khoá lúc chạy, không chép sha của manifest
+    sha_khoa = hashlib.sha256((d / "05_clean_locked" / "k.csv").read_bytes()).hexdigest()
+    assert tom["data_lock"]["sha256_do_luc_chay"] == sha_khoa == tom["data_lock"]["sha256"]
     assert next(x for x in cm["phan_tich"] if x["id"] == "bang")["uoc_luong"]["bo_sung"]["loai"] == "bang_cheo"
 
 

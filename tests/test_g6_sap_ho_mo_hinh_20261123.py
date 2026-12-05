@@ -346,6 +346,7 @@ def test_kich_ban_benh_chung_khai_ghep_tan_suat_va_dac_ta_g6_co_bien_ghep():
 
 
 # ───────────────────────────── tích hợp: G6-AUTO-09 (phần lượt chạy) trong evaluate_study ─────────────────
+from tests import _g6_luot_chay_tron as _G6LT  # noqa: E402 — lượt chạy trọn SAP hợp lệ (G6-AUTO-13/14, 05/12/2026)
 from tests.test_g6_quality_gate_20260815 import de_tai_g6  # noqa: E402,F401 — fixture đề tài G6 chuỗi thật
 
 
@@ -356,24 +357,29 @@ def _ck(bao, ma):
 def test_auto09_luot_chay_trong_cong(de_tai_g6):  # noqa: F811 — fixture nạp ở trên
     """Fixture RCT: SAP §4 họ tuyến tính, script tuyến tính ⇒ phần script ĐẠT; phần lượt chạy quyết định kết quả."""
     study, out, goc = de_tai_g6
+    # 05/12/2026: «mẫu lành» = SAP đã chạy TRỌN trên dữ liệu khoá (G6-AUTO-13/14); tóm tắt test tự ghi mang nguồn gốc
+    # của đúng bộ khoá (co_nguon_goc) để chỉ G6-AUTO-09 quyết định kết quả.
+    _G6LT.ghi(out, study, phan_tich=_G6LT.phan_tich_chuoi_that())
     tom_p = out / "G6_analysis_summary.json"
     bao = G6Q.evaluate_study(study, out, write=False, repo_root=goc)
     k = _ck(bao, "G6-AUTO-09")
     assert k["pass"] is True and "chưa có G6_analysis_summary.json" in k["detail"]  # chưa chạy: giữ kết quả script
     assert bao["status"] == "READY_FOR_STATISTICIAN_REVIEW"  # tiền đề: mẫu lành không DRAFT
-    tom_p.write_text(json.dumps(TOM_BC), encoding="utf-8", newline="\n")  # engine chạy logistic, SAP khoá tuyến tính
+    tom_p.write_text(json.dumps(_G6LT.co_nguon_goc(TOM_BC, out)), encoding="utf-8", newline="\n")  # logistic ≠ SAP
     bao = G6Q.evaluate_study(study, out, write=False, repo_root=goc)
     k = _ck(bao, "G6-AUTO-09")
     assert k["pass"] is False and k["blocking"] and bao["status"] == "BLOCKED" and "ĐÃ CHẠY" in k["detail"], k
-    tom_p.write_text(json.dumps({"multivariate": {"model": "linear"}}), encoding="utf-8", newline="\n")
+    tom_p.write_text(json.dumps(_G6LT.co_nguon_goc({"multivariate": {"model": "linear"}}, out)), encoding="utf-8",
+                     newline="\n")
     k = _ck(G6Q.evaluate_study(study, out, write=False, repo_root=goc), "G6-AUTO-09")
     assert k["pass"] is True and "LƯỢT CHẠY: phân tích chính đã chạy họ ['linear']" in k["detail"], k
     # khối mô hình chính có mà lỗi (không nhận ra họ đã chạy) ⇒ chưa đối chiếu được ⇒ không PASS
-    tom_p.write_text(json.dumps({"multivariate": {"error": "không hội tụ"}}), encoding="utf-8", newline="\n")
+    tom_p.write_text(json.dumps(_G6LT.co_nguon_goc({"multivariate": {"error": "không hội tụ"}}, out)), encoding="utf-8",
+                     newline="\n")
     bao = G6Q.evaluate_study(study, out, write=False, repo_root=goc)
     assert _ck(bao, "G6-AUTO-09")["pass"] is None and bao["status"] == "DRAFT_NEEDS_HUMAN_PARAMETERS"
     # tóm tắt chỉ có siêu dữ liệu (chưa ghi lượt chạy nào) ⇒ như chưa có tóm tắt: giữ kết quả script, ghi rõ chưa đo
-    tom_p.write_text(json.dumps({"n_total": 6, "data_lock": {"sha256": "a" * 64}}), encoding="utf-8", newline="\n")
+    tom_p.write_text(json.dumps(_G6LT.co_nguon_goc({"n_total": 6}, out)), encoding="utf-8", newline="\n")
     k = _ck(G6Q.evaluate_study(study, out, write=False, repo_root=goc), "G6-AUTO-09")
     assert k["pass"] is True and "chỉ siêu dữ liệu" in k["detail"], k
     tom_p.write_text("{hỏng", encoding="utf-8", newline="\n")

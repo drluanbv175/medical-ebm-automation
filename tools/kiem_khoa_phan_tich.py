@@ -21,6 +21,7 @@ Chỉ đọc — không ghi gì.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -78,7 +79,12 @@ def kiem(study: str, data: Optional[str] = None,
     du_lieu = data or (str(tep_khoa) if tep_khoa else "")
     chan_du_lieu, manifest = GC.locked_analysis_dataset_blockers(study, du_lieu, repo_root=root)
     ly_do.extend(chan_du_lieu)
-    return ly_do, (tep_khoa.resolve() if tep_khoa and tep_khoa.exists() else None), manifest.get("sha256")
+    # 05/12/2026 (G6-AUTO-14, NTC-G6-1): «SHA256=» là sha256 ĐO LẠI trên tệp khoá lúc chạy (không chép manifest) —
+    # đường R ghi giá trị này vào tóm tắt `locked_data_sha256`, cổng G6 đối chiếu với manifest + tệp khoá đo lại
+    # khi chấm.
+    co_tep = bool(tep_khoa and tep_khoa.exists())
+    sha = hashlib.sha256(tep_khoa.read_bytes()).hexdigest() if co_tep else manifest.get("sha256")
+    return ly_do, (tep_khoa.resolve() if co_tep else None), sha
 
 
 def main() -> int:

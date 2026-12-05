@@ -1634,6 +1634,9 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
            # và bản thảo 4 thiết kế đặc thù luôn là khung trống.
            "generated": luc,
            "data_lock": {"locked_dataset_path": man.get("locked_dataset_path"), "sha256": man.get("sha256"),
+                         # 05/12/2026 (G6-AUTO-14): sha256 ĐO LẠI trên chính tệp khoá vừa đọc (tệp không còn ⇒ None;
+                         # cổng G6 coi THIẾU ⇒ chặn — không bao giờ chép sha256 của manifest thay cho phép đo)
+                         "sha256_do_luc_chay": S.sha256_tep(csv_khoa) if Path(csv_khoa).is_file() else None,
                          "lock_date": man.get("lock_date"), "approved_by": man.get("approved_by"),
                          "sap_version": man.get("sap_version")},
            "disclaimer": CAN_KIEM}

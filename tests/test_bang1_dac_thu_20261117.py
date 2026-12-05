@@ -97,9 +97,14 @@ def test_chay_ghi_nguon_goc_khoa_va_table1(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "_doc_df_khoa", lambda study, can, loc=None: (
         pd.DataFrame({"tuoi": [40, 50, 60], "chu_de": ["A", "B", "A"]}), tmp_path / "khoa.csv", {}))
     monkeypatch.setattr(S, "tim_du_lieu_khoa", lambda study: (tmp_path / "khoa.csv", {"sha256": "ab" * 32}))
+    # 05/12/2026 (G6-AUTO-14): bộ máy đo sha256 trên tệp khoá ⇒ đồ gá ghi THẬT tệp nó khai
+    pd.DataFrame({"tuoi": [40, 50, 60], "chu_de": ["A", "B", "A"]}).to_csv(tmp_path / "khoa.csv", index=False)
     assert P.chay("X", "G6", "dinh_tinh", {"chu_de": "chu_de"}, False) == 0
     tom = json.loads((d / "G6_analysis_summary.json").read_text(encoding="utf-8"))
     assert tom["data_lock"]["sha256"] == "ab" * 32 and tom["generated"]
+    import hashlib  # noqa: PLC0415
+
+    assert tom["data_lock"]["sha256_do_luc_chay"] == hashlib.sha256((tmp_path / "khoa.csv").read_bytes()).hexdigest()
     assert tom["table1"]["rows"][0]["variable"] == "tuoi" and (d / "G6_table1_descriptive.txt").is_file()
 
 

@@ -866,9 +866,7 @@ def lenh_chay(args) -> int:
            "nhan_to": nt, "du_lieu": c["csv_p"].name, "chay_luc": luc, "generated": luc,
            "canh_bao": dac["canh_bao"], "disclaimer": CAN_KIEM}
     if not dac["ban_nhap"]:  # cùng khoá nguồn gốc với tóm tắt run_stats_analysis (G7 chỉ nhận tóm tắt từ ĐÚNG bản khoá)
-        tom["data_lock"] = {"locked_dataset_path": man.get("locked_dataset_path"), "sha256": man.get("sha256"),
-                            "lock_date": man.get("lock_date"), "approved_by": man.get("approved_by"),
-                            "sap_version": man.get("sap_version")}
+        tom["data_lock"] = S.khoi_data_lock(man, c["csv_p"])  # 05/12/2026 (G6-AUTO-14): + sha256 ĐO LẠI lúc chạy
     p_tom, p_md = c["ra_tom"] / f"{args.gate}_analysis_summary.json", c["ra_tom"] / f"{args.gate}_ket_qua.md"
     p_tom.write_text(json.dumps(tom, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     p_md.write_text(md_bao_cao(tom), encoding="utf-8", newline="\n")

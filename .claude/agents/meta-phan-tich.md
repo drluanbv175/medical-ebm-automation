@@ -110,7 +110,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G6-T2` — Phân tích gộp (tổng quan hệ thống) (chỉ khi tổng quan hệ thống có gộp định lượng) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng) | — |
+| `G6-T2` — Phân tích gộp (tổng quan hệ thống) (chỉ khi tổng quan hệ thống có gộp định lượng) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng), G6-AUTO-13 (nếu áp dụng) | — |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G5-T2` (trich-xuat-y-van). Không bao giờ chấm đầu ra do chính bạn làm.
 

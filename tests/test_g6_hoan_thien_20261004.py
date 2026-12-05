@@ -40,6 +40,7 @@ import run_g4_auto as G4A  # noqa: E402
 import run_g6_auto as G6A  # noqa: E402
 import run_stats_analysis as RSA  # noqa: E402
 
+from tests import _g6_luot_chay_tron as _G6LT  # noqa: E402 — lượt chạy trọn SAP hợp lệ (G6-AUTO-13/14, 05/12/2026)
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
 from tests.g5_test_helpers import (  # noqa: E402
     bat_mo_hinh_chinh_g6,
@@ -100,7 +101,20 @@ def test_chung_h_dau_cuoi_g6_8_thiet_ke_toi_ready_va_xac_nhan_gan_dau(tmp_path, 
     chua = [(k["id"], k["pass"], k["detail"][:120]) for k in bao["checks"]
             if k["pass"] is not True and k["id"] != "G6-HUMAN-01"
             and not (thiet_ke == "qualitative" and k["id"] in ("G6-AUTO-02", "G6-AUTO-03"))]
+    # 05/12/2026 (G6-AUTO-13/14, phương án (b) bác sĩ duyệt): script đã sinh + kiểm nhưng SAP CHƯA chạy trên dữ liệu
+    # khoá ⇒ bản nháp, lý do DUY NHẤT là G6-AUTO-13 ◌ (diễn giải 12 và nguồn gốc 14 chưa đo được vì chưa có kết quả).
+    assert bao["status"] == "DRAFT_NEEDS_HUMAN_PARAMETERS", chua
+    assert [c for c in chua if c[0] not in ("G6-AUTO-12", "G6-AUTO-13", "G6-AUTO-14")] == [], chua
+    assert _ck(bao, "G6-AUTO-13")["pass"] is None and "chưa có chỉ mục G6_SAP_ket_qua.json" in \
+        _ck(bao, "G6-AUTO-13")["detail"]
+    # Thống kê viên chạy TRỌN SAP theo đặc tả đã duyệt (đồ gá phủ đủ SAP của thiết kế) ⇒ READY
+    _G6LT.ghi_theo_g1(out, study)
+    bao = G6Q.evaluate_study(study, out, write=False, repo_root=goc)
+    chua = [(k["id"], k["pass"], k["detail"][:120]) for k in bao["checks"]
+            if k["pass"] is not True and k["id"] != "G6-HUMAN-01"
+            and not (thiet_ke == "qualitative" and k["id"] in ("G6-AUTO-02", "G6-AUTO-03"))]
     assert bao["status"] == "READY_FOR_STATISTICIAN_REVIEW", chua
+    assert _ck(bao, "G6-AUTO-13")["pass"] is True and _ck(bao, "G6-AUTO-14")["pass"] is True, chua
     assert _ck(bao, "G6-AUTO-01")["pass"] is True, "G4 khoá THẬT (sổ cái + G4 chấm trực tiếp)"
     assert _ck(bao, "G6-AUTO-08")["pass"] is True and _ck(bao, "G6-AUTO-09")["pass"] is True
     setup = (out / "scripts" / "00_setup.R").read_text(encoding="utf-8")
@@ -432,6 +446,7 @@ def test_g6_09_seed_sap_chua_chot_thi_g6_draft(tmp_path, g4_khoa_gia):
 def test_g6_10_xac_nhan_khong_hop_le_thi_khong_pass(tmp_path, g4_khoa_gia, ghi_de, ly_do):
     d = _de_tai_tay(tmp_path, {"01.R": _R_DUOC},
                     cp={"run_date": "2026-10-04", "variables_detected": {"outcome": "diem"}})
+    _G6LT.ghi(d)  # 05/12/2026: PASS đòi SAP đã chạy TRỌN trên dữ liệu khoá (G6-AUTO-13/14) — đồ gá mang trạng thái đó
     g6 = {"scripts_match_sap_confirmed": True, "reviewed_by_role": "STATISTICIAN", "reviewed_at": "2026-10-05",
           "dau_van_tay_chot": G6Q.dau_van_tay_script(d, "TAY")}
     _ghi(d / "study_meta.json", json.dumps({"gate_params": {"G6": g6}}))

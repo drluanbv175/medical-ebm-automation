@@ -92,6 +92,20 @@ def sha256_tep(p: Path) -> str:
     return h.hexdigest()
 
 
+def khoi_data_lock(man: dict | None, tep: Path) -> dict:
+    """Khối `data_lock` của tóm tắt G6 do bộ máy R ghi (nhân tố EFA/CFA, PLS-SEM) — 05/12/2026 (G6-AUTO-14).
+
+    Siêu dữ liệu chép từ manifest khoá + `sha256_do_luc_chay` ĐO LẠI trên chính tệp khoá vừa đọc lúc chạy. Cổng G6 đối
+    chiếu ba bên (đo lúc chạy · manifest · tệp khoá đo lại). Tệp không còn ⇒ None (cổng coi là THIẾU ⇒ chặn) — không bao
+    giờ chép sha của manifest sang ô «đo lúc chạy» (chép là tự xác nhận, mất ý nghĩa đối chiếu)."""
+    man = man or {}
+    tep = Path(tep)
+    return {"locked_dataset_path": man.get("locked_dataset_path"), "sha256": man.get("sha256"),
+            "sha256_do_luc_chay": sha256_tep(tep) if tep.is_file() else None,
+            "lock_date": man.get("lock_date"), "approved_by": man.get("approved_by"),
+            "sap_version": man.get("sap_version")}
+
+
 def cat_byte(s: str, tran: int) -> str:
     """Cắt chuỗi theo số byte UTF-8, không cắt giữa một ký tự."""
     b = s.encode("utf-8")

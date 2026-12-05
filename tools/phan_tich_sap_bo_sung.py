@@ -52,6 +52,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import os
@@ -1350,6 +1351,9 @@ def tinh(study: str, loai: str, ch: Dict[str, Any], loc: Optional[str], gate: st
     """(kết quả, n dòng sau lọc, manifest khoá)."""
     d = thu_muc_de_tai(study)
     df, _csv, man = doc_df(study, cot_can(loai, ch), loc if loai not in QUAN_THE_RIENG else loc)
+    # 05/12/2026 (G6-AUTO-14): sha256 ĐO LẠI trên chính tệp khoá vừa đọc — chép vào BẢN SAO manifest để `chay` ghi
+    # tóm tắt
+    man = {**(man or {}), "sha256_do_luc_chay": hashlib.sha256(Path(_csv).read_bytes()).hexdigest()}
     try:
         import bien_phai_sinh as BPS  # noqa: PLC0415
 
@@ -1444,6 +1448,7 @@ def chay(study: str, gate: str, loai: str, ch: Dict[str, Any], loc: Optional[str
            "dac_ta_phan_tich": {"loai_bo_sung": loai, "cau_hinh": ch, **({"loc": loc} if loc else {})},
            "generated": luc, "chay_luc": luc,
            "data_lock": {"locked_dataset_path": man.get("locked_dataset_path"), "sha256": man.get("sha256"),
+                         "sha256_do_luc_chay": man.get("sha256_do_luc_chay"),
                          "lock_date": man.get("lock_date"), "approved_by": man.get("approved_by"),
                          "sap_version": man.get("sap_version")},
            "disclaimer": CAN_KIEM}

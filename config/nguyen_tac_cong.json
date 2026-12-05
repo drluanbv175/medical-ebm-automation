@@ -589,7 +589,9 @@
      "G6-AUTO-01",
      "G6-AUTO-06",
      "G6-AUTO-08",
-     "G6-AUTO-09"
+     "G6-AUTO-09",
+     "G6-AUTO-13",
+     "G6-AUTO-14"
     ],
     "chung": [
      "KQ",
@@ -1050,6 +1052,13 @@
    "hinh_thuc": "lời gõ trong chat",
    "pham_vi": "gắn chốt máy G1-AUTO-08 (sổ rủi ro A13b phủ khâu phân tích số liệu + khâu khống chế sai lệch; bảng khâu dùng chung so_rui_ro.KHAU_RUI_RO) vào NTC-G1-2: NTC-G1-2 += G1-AUTO-08; chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
    "loi_bac_si": "duyệt nguyên văn ánh xạ G1-AUTO-08 → NTC-G1-2 giúp tôi"
+  },
+  {
+   "ngay": "2026-12-05",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "phương án (b) của gói quyết định cổng G6 (audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md), phần ánh xạ (i) cho NTC-G6-1: NTC-G6-1 += G6-AUTO-13 (SAP đã chạy TRỌN theo đặc tả đã duyệt — chỉ mục chay_sap_g6) · G6-AUTO-14 (sha256 đo lúc chạy ↔ manifest khoá ↔ tệp khoá đo lại); chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
+   "loi_bac_si": "Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị (vì phương án đó được đưa ra dựa trên tất cả nguyên tắc hệ thống xây dựng và được cho là tốt nhất)"
   }
  ]
 }

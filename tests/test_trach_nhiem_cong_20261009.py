@@ -99,7 +99,9 @@ def test_tong_so_tieu_chi_da_gan():
     # biến thể, G4-T1) — tools/bien_the_thiet_ke.py.
     # 03/12/2026: 220 → 221 — thêm G1-AUTO-08 (sổ rủi ro G1 phủ khâu phân tích số liệu + khâu sai lệch, G1-T3 —
     # CAPA-20261203-01 của BTM; ánh xạ NTC-G1-2 chờ bác sĩ duyệt).
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 221
+    # 05/12/2026: 221 → 223 — thêm G6-AUTO-13 (SAP chạy trọn theo đặc tả đã duyệt) và G6-AUTO-14 (sha256 dữ liệu khoá đo
+    # lúc chạy) — NTC-G6-1, bác sĩ duyệt phương án (b) của gói quyết định cổng G6.
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 223
 
 
 @pytest.mark.parametrize("gate", HD.CONG)
