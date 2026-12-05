@@ -922,8 +922,10 @@ _CONSORT: Dict[str, tuple] = {
             r"dừng sớm|kết thúc sớm|ngừng (thử nghiệm|tuyển) sớm|stopped early", "thử nghiệm dừng sớm"),
     "24a": (("ket_qua",), "Mô tả can thiệp và nhóm chứng như thực tế đã thực hiện (người thực hiện, tuân thủ, đúng kế "
                           "hoạch).",
-            (_y("thực hiện thực tế/tuân thủ", r"tuân thủ|thực tế (nhận|được)|đúng (kế hoạch|đề cương)|nhận đủ|"
-                                              r"fidelity|adhere"),)),
+            # 05/12/2026: «tuân thủ» sau «lọc theo»/«bất kể» là câu MẪU SỐ của phân tích (mục 16: «… không lọc theo
+            # tuân thủ»), không nói can thiệp đã thực hiện thế nào — từng làm 24a đạt giả ở bản thảo bắt chéo, bậc thang
+            (_y("thực hiện thực tế/tuân thủ", r"(?<!lọc theo )(?<!bất kể )tuân thủ|thực tế (nhận|được)|đúng (kế hoạch|"
+                                              r"đề cương)|nhận đủ|fidelity|adhere"),)),
     # 22/11/2026 (giả lập đầu–cuối RCT): «chăm sóc thường quy» là TÊN NHÓM CHỨNG — «`0` = Chăm sóc thường quy» (mã
     # nhóm trong dữ liệu khoá), «nhóm chăm sóc thường quy: 118», «so với chăm sóc thường quy» — từng làm 24b ĐẠT GIẢ.
     # Chỉ nhận cụm này khi câu nói mỗi nhóm NHẬN nó («cả hai nhóm tiếp tục chăm sóc thường quy»).

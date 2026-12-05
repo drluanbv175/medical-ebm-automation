@@ -506,3 +506,68 @@ def test_consort_bien_the_rao_ten_yeu_to(monkeypatch):
     monkeypatch.setitem(TBT._CONSORT_BIEN_THE, "zz", {"25": ("x", {"không có yếu tố này": TBT._y("a", "b")})})
     with pytest.raises(AssertionError):
         TBT._muc_consort("zz")
+
+
+# ──── Phần 8 — CONSORT 2025 24a theo đơn vị của biến thể (05/12/2026, trọn vòng bậc thang/bắt chéo 24a đạt giả) ────
+# Bậc thang: sổ không có hộp «Nhận can thiệp…» mà là «Nhận điều kiện theo lịch đã phân bổ» ⇒ khối «can thiệp như đã
+# triển khai» không in, 24a đạt nhờ câu MẪU SỐ «… không lọc theo tuân thủ» (mục 16). Bắt chéo: khối in «người ở NHÓM can
+# thiệp trước», chỉ giai đoạn 1 — câu đó làm 22a/25 «theo nhóm» đạt giả.
+_SO_BC = {"Đánh giá đủ tiêu chuẩn": 106, "Loại trừ": 21, "Phân bổ ngẫu nhiên": 85}
+_NHANH_BC = {"Can thiệp trước": [42, 1, 41, 2, 39, 2, 37], "Chứng trước": [43, 2, 41, 2, 39, 2, 37]}
+_SO_SW = {"Đánh giá đủ tiêu chuẩn": 1593, "Loại trừ": 292, "Được tuyển vào nghiên cứu": 1301}
+_NHANH_SW = {"Can thiệp": [649, 23, 626, 26, 600], "Chứng": [652, 19, 633, 33, 600]}
+
+
+def _so_bien_the(tmp_path: Path, bien_the: str) -> Path:
+    meta = _meta_sw() if bien_the == "stepped_wedge" else _meta(bien_the)
+    (tmp_path / "study_meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
+    so, nhanh = (_SO_SW, _NHANH_SW) if bien_the == "stepped_wedge" else (_SO_BC, _NHANH_BC)
+    _ghi_so_luong(tmp_path, "X", bien_the, so, nhanh)
+    assert G7.doc_so_do_luong_g7(tmp_path, "X"), "sổ sàng lọc biến thể đủ số và khớp số học phải dùng được"
+    return tmp_path
+
+
+def test_can_thiep_thuc_te_bac_thang_theo_dieu_kien(tmp_path):
+    """Bậc thang: khối 24a lấy hộp «Nhận điều kiện theo lịch đã phân bổ», báo theo ĐIỀU KIỆN (không phải nhóm)."""
+    d = _so_bien_the(tmp_path, "stepped_wedge")
+    assert G7._can_thiep_thuc_te_g7(d, "X") == [
+        "**Can thiệp như đã thực hiện:**  ",
+        "*Can thiệp theo từng điều kiện như đã triển khai:* 626/649 người ở điều kiện can thiệp; 633/652 người ở điều "
+        "kiện chứng thực tế nhận đúng điều kiện theo lịch đã phân bổ (sổ sàng lọc).  ", ""]
+
+
+def test_can_thiep_thuc_te_bat_cheo_theo_trinh_tu_va_giai_doan(tmp_path):
+    """Bắt chéo: khối 24a báo theo TRÌNH TỰ, đủ CẢ HAI giai đoạn — không «nhóm», không chỉ giai đoạn 1."""
+    d = _so_bien_the(tmp_path, "crossover")
+    dong = G7._can_thiep_thuc_te_g7(d, "X")[1]
+    assert dong == ("*Can thiệp theo từng trình tự như đã triển khai:* trình tự can thiệp trước: 41/42 người ở giai "
+                    "đoạn 1, 39/42 người ở giai đoạn 2; trình tự chứng trước: 41/43 người ở giai đoạn 1, 39/43 người "
+                    "ở giai đoạn 2 thực tế nhận đúng can thiệp theo phân bổ (sổ sàng lọc).  ")
+    assert "nhóm" not in dong
+
+
+_MAU_SO_24A = ("Phân tích kết cục chính trên toàn bộ người được tuyển, theo điều kiện của cụm ở giai đoạn vào nghiên "
+               "cứu, không lọc theo tuân thủ.")
+
+
+def _muc_24a(md: str, bien_the) -> object:
+    return next(r for r in TBT.doi_chieu_ban_thao(md, "rct", bien_the=bien_the)["ket_qua"]
+                if r.chuan == "CONSORT 2025" and r.ma == "24a")
+
+
+@pytest.mark.parametrize("cau", [_MAU_SO_24A, _MAU_SO_24A.replace("không lọc theo tuân thủ", "bất kể tuân thủ")])
+def test_24a_cau_mau_so_khong_lam_bang_chung(cau):
+    """«tuân thủ» sau «lọc theo»/«bất kể» là câu MẪU SỐ của phân tích (mục 16), không nói can thiệp đã thực hiện ra
+    sao ⇒ 24a thiếu."""
+    md = _DAU_SW + _KQ_SW + "\n" + cau + "\n"
+    assert _muc_24a(md, "stepped_wedge").thieu == ["thực hiện thực tế/tuân thủ"]
+
+
+@pytest.mark.parametrize("bt", ["stepped_wedge", "crossover"])
+def test_24a_khoi_g7_bien_the_la_bang_chung(tmp_path, bt):
+    """Khối G7 «can thiệp như đã triển khai» của biến thể đặt vào chương Kết quả ⇒ 24a đạt (cùng câu mẫu số)."""
+    d = _so_bien_the(tmp_path, bt)
+    dau, kq = (_DAU_SW, _KQ_SW) if bt == "stepped_wedge" else (_DAU_BC, _KQ_BC)
+    md = dau + kq + "\n" + _MAU_SO_24A + "\n\n" + "\n".join(G7._can_thiep_thuc_te_g7(d, "X")) + "\n"
+    r = _muc_24a(md, bt)
+    assert r.trang_thai == "dat" and "như đã triển khai" in r.bang_chung[0], r.bang_chung

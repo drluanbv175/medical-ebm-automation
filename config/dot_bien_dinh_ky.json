@@ -3544,6 +3544,46 @@
    "cu": "            assert set(doi) <= {y.ten for y in yeu_to}, ",
    "moi": "            assert True or set(doi) <= {y.ten for y in yeu_to}, ",
    "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-MAU-SO",
+   "chot": "[K18 biến thể] 24a: «tuân thủ» của câu mẫu số không làm bằng chứng",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"(?<!lọc theo )(?<!bất kể )tuân thủ|",
+   "moi": "r\"tuân thủ|",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-NHAN-DIEU-KIEN",
+   "chot": "[K18 biến thể] khối 24a nhận hộp «Nhận điều kiện…» của bậc thang",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nhan = [b for b in chinh if b[\"buoc\"].casefold().startswith((\"nhận can thiệp\", \"nhận điều kiện\"))]",
+   "moi": "nhan = [b for b in chinh if b[\"buoc\"].casefold().startswith((\"nhận can thiệp\",))]",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-DON-VI",
+   "chot": "[K18 biến thể] khối 24a gắn đơn vị biến thể (điều kiện/trình tự)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{chinh[0]['n']} người ở {nn} {_ha_chu_dau(t)}\")",
+   "moi": "{chinh[0]['n']} người ở nhóm {_ha_chu_dau(t)}\")",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-GIAI-DOAN",
+   "chot": "[K18 biến thể] khối 24a bắt chéo báo đủ từng giai đoạn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if len(nhan) > 1 and all(gd):",
+   "moi": "if False and all(gd):",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-DUOI-DIEU-KIEN",
+   "chot": "[K18 biến thể] khối 24a bậc thang nói «nhận đúng điều kiện theo lịch»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "phân bổ\" if dieu_kien else",
+   "moi": "phân bổ\" if False else",
+   "test": "tests/test_k18_bien_the_20261205.py"
   }
  ]
 }

@@ -3626,18 +3626,33 @@ def _can_thiep_thuc_te_g7(out_dir: Path, study: str) -> list:
     bổ. Sổ chưa dùng được hoặc thiếu hộp «Nhận can thiệp theo phân bổ» ⇒ không in (chương Kết quả đã giữ ô chờ số của
     sổ ở §1; K18 báo thiếu 24a — trung thực, không thêm ô trùng). Tiêu đề không mang từ khoá của mục."""
     nhanh = ((doc_so_do_luong_g7(out_dir, study) or {}).get("nhanh") or {})
+    # 05/12/2026 (chip K18 biến thể): nhánh của sổ biến thể không phải NHÓM — bắt chéo là trình tự (mỗi giai đoạn một hộp
+    # «Nhận can thiệp theo phân bổ ở giai đoạn k»), bậc thang là điều kiện (hộp «Nhận điều kiện theo lịch đã phân bổ»).
+    # Trước ngày này: bắt chéo in «… người ở NHÓM can thiệp trước» (chỉ giai đoạn 1) — câu đó làm CONSORT 2025 22a/25 «theo
+    # nhóm» đạt giả; bậc thang không có hộp «nhận can thiệp» ⇒ khối không in và 24a đạt nhờ câu «không lọc theo tuân thủ»
+    # của mẫu số mục 16.
+    nn = _nhan_nhanh_luong_g7(out_dir)
     phan: list = []
     for t in [x for x in nhanh if x]:
         chinh = [b for b in nhanh[t] if b["loai"] == "chinh"]
-        nhan = next((b for b in chinh if b["buoc"].casefold().startswith("nhận can thiệp")), None)
-        if not chinh or nhan is None or nhan is chinh[0]:
+        nhan = [b for b in chinh if b["buoc"].casefold().startswith(("nhận can thiệp", "nhận điều kiện"))]
+        if not chinh or not nhan or nhan[0] is chinh[0]:
             phan = []
             break
-        phan.append(f"{nhan['n']}/{chinh[0]['n']} người ở nhóm {_ha_chu_dau(t)}")
+        gd = [re.search(r"giai đoạn \d+", b["buoc"]) for b in nhan]
+        if len(nhan) > 1 and all(gd):
+            phan.append(f"{nn} {_ha_chu_dau(t)}: " + ", ".join(f"{b['n']}/{chinh[0]['n']} người ở {g.group(0)}"
+                                                                for b, g in zip(nhan, gd)))
+        else:
+            phan.append(f"{nhan[0]['n']}/{chinh[0]['n']} người ở {nn} {_ha_chu_dau(t)}")
     if len(phan) < 2:
         return []
-    return ["**Can thiệp như đã thực hiện:**  ", "*Can thiệp và nhóm chứng như đã triển khai:* " + _noi_va(phan)
-            + " thực tế nhận đúng can thiệp theo phân bổ (sổ sàng lọc).  ", ""]
+    dieu_kien = all(b["buoc"].casefold().startswith("nhận điều kiện") for t in nhanh if t for b in nhanh[t]
+                    if b["loai"] == "chinh" and b["buoc"].casefold().startswith(("nhận can thiệp", "nhận điều kiện")))
+    ten = "*Can thiệp và nhóm chứng như đã triển khai:* " if nn == "nhóm" else f"*Can thiệp theo từng {nn} như đã triển khai:* "
+    return ["**Can thiệp như đã thực hiện:**  ", ten + (_noi_va(phan) if nn == "nhóm" else "; ".join(phan))
+            + (" thực tế nhận đúng điều kiện theo lịch đã phân bổ" if dieu_kien else " thực tế nhận đúng can thiệp theo phân bổ")
+            + " (sổ sàng lọc).  ", ""]
 
 
 # ── 22/11/2026 (chiều) — K18 bản thảo theo 5 thiết kế ─────────────────────────────────────────────────────────────────
