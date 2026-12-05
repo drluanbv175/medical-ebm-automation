@@ -1,5 +1,12 @@
 {
  "retraction": {
+  "14998794": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "15195324": {
    "status": "ok",
    "sources_tried": [
@@ -103,6 +110,13 @@
    ],
    "withdrawn_correction_notice": false
   },
+  "19321009": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "19454737": {
    "status": "ok",
    "sources_tried": [
@@ -173,6 +187,13 @@
    ],
    "source": "pubmed"
   },
+  "2161310": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "21701389": {
    "status": "ok",
    "sources_tried": [
@@ -223,6 +244,13 @@
    "source": "pubmed"
   },
   "23279139": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "23848987": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -691,6 +719,20 @@
    ],
    "source": "pubmed"
   },
+  "35610717": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "3567305": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "35830032": {
    "status": "ok",
    "sources_tried": [
@@ -804,6 +846,13 @@
    "source": "pubmed"
   },
   "37257517": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "37267122": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1572,9 +1621,38 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "9839354": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
+  "14998794": {
+   "status": "resolved",
+   "title": "Improving the reporting quality of nonrandomized evaluations of behavioral and public health interventions: the TREND statement.",
+   "authors": "Des Jarlais DC, Lyles C, Crepaz N,",
+   "journal": "American journal of public health",
+   "year": "2004",
+   "doi": "10.2105/ajph.94.3.361",
+   "n_authors": 3,
+   "authors_6": [
+    "Des Jarlais DC",
+    "Lyles C",
+    "Crepaz N"
+   ],
+   "nhom_tac_gia": [
+    "TREND Group"
+   ],
+   "journal_abbr": "Am J Public Health",
+   "volume": "94",
+   "issue": "3",
+   "pages": "361-6",
+   "pmcid": "PMC1448256"
+  },
   "15195324": {
    "status": "resolved",
    "title": "Sample sizes for clinical trials with normal data.",
@@ -1770,6 +1848,30 @@
    "year": "2008",
    "doi": "10.1111/j.1751-7176.2008.07572.x"
   },
+  "19321009": {
+   "status": "resolved",
+   "title": "A quality improvement plan for hypertension control: the INCOTECA Project (INterventions for COntrol of hyperTEnsion in CAtalonia).",
+   "authors": "Vallès-Fernandez R, Rosell-Murphy M, Correcher-Aventin O, Mengual-Martínez L, Aznar-Martínez N",
+   "journal": "BMC public health",
+   "year": "2009",
+   "doi": "10.1186/1471-2458-9-89",
+   "n_authors": 9,
+   "authors_6": [
+    "Vallès-Fernandez R",
+    "Rosell-Murphy M",
+    "Correcher-Aventin O",
+    "Mengual-Martínez L",
+    "Aznar-Martínez N",
+    "Prieto-De Lamo G"
+   ],
+   "nhom_tac_gia": [
+    "INCOTECA Research Group"
+   ],
+   "journal_abbr": "BMC Public Health",
+   "volume": "9",
+   "pages": "89",
+   "pmcid": "PMC2676268"
+  },
   "19454737": {
    "status": "resolved",
    "title": "Use of blood pressure lowering drugs in the prevention of cardiovascular disease: meta-analysis of 147 randomised trials in the context of expectations from prospective epidemiological studies.",
@@ -1929,6 +2031,23 @@
    "pages": "519-26",
    "pmcid": "PMC3101476"
   },
+  "2161310": {
+   "status": "resolved",
+   "title": "Power and sample size calculations. A review and computer program.",
+   "authors": "Dupont WD, Plummer WD",
+   "journal": "Controlled clinical trials",
+   "year": "1990",
+   "doi": "10.1016/0197-2456(90)90005-m",
+   "n_authors": 2,
+   "authors_6": [
+    "Dupont WD",
+    "Plummer WD"
+   ],
+   "journal_abbr": "Control Clin Trials",
+   "volume": "11",
+   "issue": "2",
+   "pages": "116-28"
+  },
   "21701389": {
    "status": "resolved",
    "title": "Proton pump inhibitors therapy and risk of hip fracture: a systematic review and meta-analysis.",
@@ -2051,6 +2170,24 @@
    "journal": "Congestive heart failure (Greenwich, Conn.)",
    "year": "2013",
    "doi": "10.1111/chf.12016"
+  },
+  "23848987": {
+   "status": "resolved",
+   "title": "The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional.",
+   "authors": "Fagerland MW, Lydersen S, Laake P",
+   "journal": "BMC medical research methodology",
+   "year": "2013",
+   "doi": "10.1186/1471-2288-13-91",
+   "n_authors": 3,
+   "authors_6": [
+    "Fagerland MW",
+    "Lydersen S",
+    "Laake P"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "13",
+   "pages": "91",
+   "pmcid": "PMC3716987"
   },
   "23929781": {
    "status": "resolved",
@@ -3109,6 +3246,44 @@
    "pages": "7762",
    "pmcid": "PMC9095603"
   },
+  "35610717": {
+   "status": "resolved",
+   "title": "Improved hypertension control at six months using an adapted WHO HEARTS-based implementation strategy at a large urban HIV clinic in Uganda.",
+   "authors": "Muddu M, Semitala FC, Kimera I, Mbuliro M, Ssennyonjo R",
+   "journal": "BMC health services research",
+   "year": "2022",
+   "doi": "10.1186/s12913-022-08045-8",
+   "n_authors": 15,
+   "authors_6": [
+    "Muddu M",
+    "Semitala FC",
+    "Kimera I",
+    "Mbuliro M",
+    "Ssennyonjo R",
+    "Kigozi SP"
+   ],
+   "journal_abbr": "BMC Health Serv Res",
+   "volume": "22",
+   "issue": "1",
+   "pages": "699",
+   "pmcid": "PMC9131679"
+  },
+  "3567305": {
+   "status": "resolved",
+   "title": "Sample size for testing differences in proportions for the paired-sample design.",
+   "authors": "Connor RJ",
+   "journal": "Biometrics",
+   "year": "1987",
+   "doi": null,
+   "n_authors": 1,
+   "authors_6": [
+    "Connor RJ"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "43",
+   "issue": "1",
+   "pages": "207-11"
+  },
   "35830032": {
    "status": "resolved",
    "title": "SAFETY OF LONG-TERM PROTON PUMP INHIBITORS: FACTS AND MYTHS.",
@@ -3413,6 +3588,23 @@
    "journal_abbr": "Int J Cardiol",
    "volume": "385",
    "pages": "34-40"
+  },
+  "37267122": {
+   "status": "resolved",
+   "title": "Team-Based Approach in Hypertension Management: A Quality Improvement Project.",
+   "authors": "Anand V",
+   "journal": "Journal of nursing care quality",
+   "year": "2024 Jan-Mar 01",
+   "doi": "10.1097/NCQ.0000000000000726",
+   "n_authors": 1,
+   "authors_6": [
+    "Anand V"
+   ],
+   "journal_abbr": "J Nurs Care Qual",
+   "volume": "39",
+   "issue": "1",
+   "pages": "76-83",
+   "pmcid": "PMC10655909"
   },
   "37278999": {
    "status": "resolved",
@@ -5054,6 +5246,22 @@
    "journal": "Radiology",
    "year": "1982",
    "doi": "10.1148/radiology.143.1.7063747"
+  },
+  "9839354": {
+   "status": "resolved",
+   "title": "Improved confidence intervals for the difference between binomial proportions based on paired data.",
+   "authors": "Newcombe RG",
+   "journal": "Statistics in medicine",
+   "year": "1998",
+   "doi": null,
+   "n_authors": 1,
+   "authors_6": [
+    "Newcombe RG"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "17",
+   "issue": "22",
+   "pages": "2635-50"
   }
  }
 }

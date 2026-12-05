@@ -311,9 +311,18 @@ def test_bien_the_khong_co_chuan_rieng_khong_them_gi():
 
 
 def test_bien_the_trend_chua_kiem_chung_van_ban_la_loi():
-    """Trước–sau/bán thực nghiệm/một nhánh ⇒ TREND 2004 (đã có tiêu chí nhưng chưa văn bản kiểm chứng) ⇒ ⚪ + lỗi."""
+    """Bán thực nghiệm/một nhánh ⇒ TREND 2004 (đã có tiêu chí nhưng chưa văn bản kiểm chứng) ⇒ ⚪ + lỗi.
+
+    05/12/2026 (M7 bước 3): trước–sau đã kiểm chứng tiêu chí TREND trên đề cương trọn vòng `cohort_truoc_sau`
+    (`TC.DA_KIEM_CHUNG_THEO_BIEN_THE`) ⇒ RIÊNG biến thể đó đo thật: văn bản thiếu mục là lỗi «thiếu», không còn ⚪."""
     md = "# ĐỀ CƯƠNG\n\n# 1. ĐẶT VẤN ĐỀ\n\nNội dung.\n"
-    for bt in ("before_after", "quasi_experimental", "single_arm"):
+    kq = K.doi_chieu(md, "cohort", bien_the="before_after")
+    assert "TREND 2004" not in dict(kq["chua_do"])
+    assert not any(r.trang_thai == "chua_do" for r in kq["ket_qua"] if r.chuan == "TREND 2004")
+    loi = K.loi_k17(md, "cohort", "before_after")
+    assert not any(x.startswith("K17 TREND 2004 CHƯA ĐO ĐƯỢC") for x in loi)
+    assert any(x.startswith("K17 TREND 2004 mục") for x in loi)  # đo thật ⇒ văn bản rỗng thiếu mục ⇒ lỗi
+    for bt in ("quasi_experimental", "single_arm"):
         kq = K.doi_chieu(md, "cohort", bien_the=bt)
         assert dict(kq["chua_do"])["TREND 2004"] == TC.CHUAN_CHUA_CO_VAN_BAN["TREND 2004"]
         # mục bat_buoc/ke_hoach ⇒ «chưa đo được»; mục bao_cao chỉ liệt kê — không mục nào «đạt»
