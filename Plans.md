@@ -5,6 +5,16 @@ _harness_version: "4.3.3"
 
 # medical-ebm-automation — Plans.md
 
+> **⚠ ĐỌC TRƯỚC (05/12/2026 — kiểm toán hệ nghiên cứu, việc M10):** sprint bên dưới là **LỊCH SỬ**, cập nhật lần cuối
+> 06/09/2026. Tệp này KHÔNG còn là nguồn «việc phải làm» — chép tiến độ vào đây chỉ tạo nguồn thứ hai lệch với nguồn sống.
+> Đo SỐNG bằng:
+> - việc cần quyết của bác sĩ: `python3 ../tools/hom_viec_mot_cua.py` (hòm việc một cửa);
+> - việc hệ còn làm được (🤖/🛎/👤): `python3 ../tools/tu_de_xuat_viec.py`;
+> - lượt Research Governor (khâu mở, ba lớp hệ thống): `python3 tools/governor_nghien_cuu.py luot`;
+> - tiến độ từng đề tài: `python3 tools/study_readiness.py --study <mã>` · khâu đang mở:
+>   `python3 tools/buoc_dang_mo.py --study <mã>`;
+> - báo cáo kiểm toán và nhật ký: thư mục `audit/` của repo gốc.
+
 > **Project**: medical-ebm-automation
 > **Created**: 2026-06-07
 > **Updated by**: Claude Code (harness-plan create)

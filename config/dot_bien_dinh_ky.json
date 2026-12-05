@@ -2898,6 +2898,62 @@
    "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
   },
   {
+   "ma": "M9-VEI-BANG-DEM",
+   "chot": "verify_exports_integrity (M9 05/12/2026)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": "        print(\"    theo mã: \" + \" · \".join(f\"{ma} {so}\" for ma, so in dem_theo_ma(rep.warnings).items()))\n",
+   "moi": "        pass\n",
+   "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
+   "ma": "M9-VEI-TAT-CA",
+   "chot": "verify_exports_integrity (M9 05/12/2026)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": "in_ra = rep.warnings if args.tat_ca else rep.warnings[:GIOI_HAN_IN_CANH_BAO]",
+   "moi": "in_ra = rep.warnings[:GIOI_HAN_IN_CANH_BAO]",
+   "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
+   "ma": "M9-VEI-JSON-DU",
+   "chot": "verify_exports_integrity (M9 05/12/2026)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": "\"warnings\": [_f(f) for f in rep.warnings],",
+   "moi": "\"warnings\": [_f(f) for f in rep.warnings[:GIOI_HAN_IN_CANH_BAO]],",
+   "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
+   "ma": "M9-VEI-JSON-MA-THOAT",
+   "chot": "verify_exports_integrity (M9 05/12/2026)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": "        print(json.dumps(bao_cao_json(rep), ensure_ascii=False, indent=1))\n        return 1 if rep.blocking else 0",
+   "moi": "        print(json.dumps(bao_cao_json(rep), ensure_ascii=False, indent=1))\n        return 0",
+   "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
+   "ma": "M9-VEI-MIEN-BAN-LUU",
+   "chot": "verify_exports_integrity (M9 05/12/2026)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": " or _is_fixture(path) or _la_ban_luu(path):",
+   "moi": " or _is_fixture(path):",
+   "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
+   "ma": "M9-VEI-CHI-DUOI-EXPORTS",
+   "chot": "verify_exports_integrity (M9 05/12/2026)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": "cha = phan[len(phan) - phan[::-1].index(\"exports\"):]",
+   "moi": "cha = phan",
+   "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
+   "ma": "M9-VEI-QMS-LUU-TRU",
+   "chot": "verify_exports_integrity (M9 05/12/2026)",
+   "tep": "tools/verify_exports_integrity.py",
+   "cu": "cha[i] == \"qms\" and cha[i + 1] == \"luu_tru\"",
+   "moi": "cha[i + 1] == \"luu_tru\"",
+   "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
    "ma": "M5-KC-MAC-DINH-KHONG-LAM-MOI",
    "chot": "[M5] mặc định không làm mới (chưa commit/hỏng/đạt/thiếu)",
    "tep": "tools/kiem_chung_he_thong.py",
