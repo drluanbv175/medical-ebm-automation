@@ -104,6 +104,9 @@ LENH_DUOC_GOI: frozenset = frozenset({
     # toán (phân loại hồi cứu `phan-loai-mo --ghi` KHÔNG thuộc lượt giám sát).
     ("so_khoa.py", "hieu-luc"),
     # Ba lớp hệ thống (03/12/2026) — đều CHỈ ĐỌC; `kiem_chung_he_thong.py chay --ghi` (chạy đột biến) KHÔNG nằm ở đây.
+    # Bản ghi kiểm chứng được làm tươi bởi `kiem_chung_he_thong.py lam-moi-nen` — lượt NỀN do hook SessionStart của repo
+    # gốc phóng tách rời (`tools/chot_hoi_quy_nen.py`, 05/12/2026 M5); governor chỉ đọc `kiem --json` (có
+    # `dang_lam_moi_nen` khi lượt nền đang chạy).
     ("kiem_chung_he_thong.py", "kiem"),
     ("giam_sat_agent.py", "kiem"),
     ("lop_quy_chuan.py", "kiem"),
@@ -1211,7 +1214,11 @@ def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dic
         if hong:
             viec_he.append(_viec(nguon, _gop_muc(ten, hong, "cần sửa"), str(hong[0].get("lenh") or lenh_md)))
         if chua:
-            khong_do.append(_viec(nguon, _gop_muc(ten, chua, "chưa đo được"), str(chua[0].get("lenh") or lenh_md)))
+            # 05/12/2026 (M5): lượt nền đang đo lại (khoá máy của `lam-moi-nen`) ⇒ nói rõ, không để ⚪ trơn như hỏng.
+            nen = kq.get("dang_lam_moi_nen")
+            khong_do.append(_viec(nguon, _gop_muc(ten, chua, "chưa đo được")
+                                  + (f" — đang đo lại ở nền từ {str(nen)[11:16]} UTC" if isinstance(nen, str) else ""),
+                                  str(chua[0].get("lenh") or lenh_md)))
         if not muc:
             khong_do.append(_viec(nguon, f"{ten}: không có mục nào để đo", f"python3 tools/{tep} kiem"))
         tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": True, "dat": dat, "can_sua": len(hong),

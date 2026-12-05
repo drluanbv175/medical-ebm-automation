@@ -645,8 +645,8 @@
    "ma": "KC-R22-CHUA-KIEM-XANH",
    "chot": "[R-22 · kiểm chứng hệ thống] chưa có lượt kiểm chứng ⇒ ⚪, không bao giờ đạt",
    "tep": "tools/kiem_chung_he_thong.py",
-   "cu": "                x.update(trang_thai=CHUA_KIEM, ly_do=[\"chưa có lượt kiểm chứng nào được ghi\"], lenh=LENH_CHAY)",
-   "moi": "                x.update(trang_thai=DAT, ly_do=[\"chưa có lượt kiểm chứng nào được ghi\"], lenh=LENH_CHAY)",
+   "cu": "                x.update(trang_thai=CHUA_KIEM, ly_do=[\"chưa có lượt kiểm chứng nào được ghi\"], lenh=LENH_CHAY,",
+   "moi": "                x.update(trang_thai=DAT, ly_do=[\"chưa có lượt kiểm chứng nào được ghi\"], lenh=LENH_CHAY,",
    "test": "tests/test_kiem_chung_he_thong_20261203.py"
   },
   {
@@ -917,8 +917,8 @@
    "ma": "KC-LOP-HE-GOV-KHONG-DO",
    "chot": "[R-22/R-23/R-24 · governor ba lớp] mục chưa đo được của một lớp ⇒ dòng ⚪ trong lượt governor",
    "tep": "tools/governor_nghien_cuu.py",
-   "cu": "            khong_do.append(_viec(nguon, _gop_muc(ten, chua, \"chưa đo được\"), str(chua[0].get(\"lenh\") or lenh_md)))",
-   "moi": "            pass",
+   "cu": "            khong_do.append(_viec(nguon, _gop_muc(ten, chua, \"chưa đo được\")",
+   "moi": "            [].append(_viec(nguon, _gop_muc(ten, chua, \"chưa đo được\")",
    "test": "tests/test_governor_lop_he_20261203.py"
   },
   {
@@ -2896,6 +2896,86 @@
    "cu": "    moc_doc_dau_vao = time.time()",
    "moi": "    moc_doc_dau_vao = time.time() + 1e9",
    "test": "tests/test_g3_moc_doc_dau_vao_20261205.py"
+  },
+  {
+   "ma": "M5-KC-MAC-DINH-KHONG-LAM-MOI",
+   "chot": "[M5] mặc định không làm mới (chưa commit/hỏng/đạt/thiếu)",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "\"lenh\": \"\", \"lam_moi\": None}",
+   "moi": "\"lenh\": \"\", \"lam_moi\": LAM_MOI_DOI_TEP}",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-THU-LAI-CO-NGHI",
+   "chot": "[M5] «thử lại» có nghỉ",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "if tuoi is not None and tuoi * 1440 < nghi_phut:",
+   "moi": "if False:",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-LOI-CHUNG-RONG",
+   "chot": "[M5] cấu hình hỏng ⇒ không chọn gì",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "if not isinstance(kq, dict) or kq.get(\"loi_chung\"):",
+   "moi": "if not isinstance(kq, dict):",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-KHONG-GO-KHOA-NGUOI-KHAC",
+   "chot": "[M5] khoá còn hiệu lực của lượt khác không bị gỡ",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "if tep.exists() and khoa_dang_giu(bay_gio, tep) is None:",
+   "moi": "if tep.exists():",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-KHOA-HET-HAN",
+   "chot": "[M5] khoá quá hạn là mồ côi",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "return t if (luc - t) <= dt.timedelta(minutes=KHOA_HET_HAN_PHUT) else None",
+   "moi": "return t",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-TRA-KHOA",
+   "chot": "[M5] lượt nền luôn trả khoá",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "            khoa.unlink()",
+   "moi": "            khoa.exists()",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-CHI-CHAY-DUOC-CHON",
+   "chot": "[M5] chỉ chạy yêu cầu được chọn",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "moi = chay_fn(chon, repo, goc)",
+   "moi": "moi = chay_fn(None, repo, goc)",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-KHONG-GHI-KHI-LOI",
+   "chot": "[M5] lượt chạy lỗi chung thì không ghi",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "        if moi.get(\"loi_chung\"):\n            return {\"ket\": \"LOI\", \"chon\": chon,",
+   "moi": "        if False:\n            return {\"ket\": \"LOI\", \"chon\": chon,",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-KC-KIEM-BAO-DANG-NEN",
+   "chot": "[M5] kiem --json nói lượt nền đang đo",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "kq[\"dang_lam_moi_nen\"] = giu.isoformat(timespec=\"seconds\") if giu else None",
+   "moi": "kq[\"dang_lam_moi_nen\"] = None",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
+  },
+  {
+   "ma": "M5-GOV-DANG-DO-NEN",
+   "chot": "[M5] Governor ⑬ nói «đang đo lại ở nền»",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "+ (f\" — đang đo lại ở nền từ {str(nen)[11:16]} UTC\" if isinstance(nen, str) else \"\")",
+   "moi": "+ \"\"",
+   "test": "tests/test_kiem_chung_lam_moi_nen_20261205.py"
   }
  ]
 }
