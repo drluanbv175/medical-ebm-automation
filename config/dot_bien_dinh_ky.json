@@ -3418,6 +3418,126 @@
    "test": "tests/test_governor_lop_he_song_20261205.py"
   },
   {
+   "ma": "N2-BDM-AP-PHAI-MO",
+   "chot": "[N2 khâu phải mở lại] _ap_so_khoa coi khâu CAPA khai phải mở lại là chưa khoá",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "    if phai_mo and gate in phai_mo:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-NHANH-PHAI-MO",
+   "chot": "[N2] khâu phải mở lại là KHÂU CẦN HOÀN THIỆN với lệnh so_khoa mo",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "            if r[\"phai_mo_lai_capa\"]:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-TRUONG",
+   "chot": "[N2] dòng cổng mang phai_mo_lai_capa",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "                     \"phai_mo_lai_capa\": pm.get(gate) if gate not in mo else None,\n",
+   "moi": "                     \"phai_mo_lai_capa\": None,\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-UU-TIEN-MO",
+   "chot": "[N2] đang mở bởi CAPA ưu tiên hơn phải mở lại",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "                     \"phai_mo_lai_capa\": pm.get(gate) if gate not in mo else None,\n",
+   "moi": "                     \"phai_mo_lai_capa\": pm.get(gate),\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-UU-TIEN-TU-CHOI",
+   "chot": "[N2] phải mở lại ưu tiên hơn chuẩn khoá từ chối",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "\"tu_choi_khoa\": (tc.get(gate) if khoa_song is True and gate not in mo and gate not in pm\n",
+   "moi": "\"tu_choi_khoa\": (tc.get(gate) if khoa_song is True and gate not in mo\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-THAT-TRANG-THAI",
+   "chot": "[N2 bộ đo thật] chỉ CAPA từ DANG_KHAC_PHUC (capa.KHAU_PHAI_DA_MO)",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "    can = [c for c in ds if c.get(\"trang_thai\") in CP.KHAU_PHAI_DA_MO\n",
+   "moi": "    can = [c for c in ds if True\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-THAT-HONG",
+   "chot": "[N2 bộ đo thật] bản ghi CAPA hỏng ⇒ ném lỗi (không đo được)",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "    if hong:\n        raise ValueError(f\"bản ghi CAPA hỏng",
+   "moi": "    if False:\n        raise ValueError(f\"bản ghi CAPA hỏng",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-THAT-VET",
+   "chot": "[N2 bộ đo thật] vết kiểm toán hỏng ⇒ ném lỗi",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "    if not ok:\n        raise ValueError(f\"vết kiểm toán hỏng ({loi[0] if loi else '?'})",
+   "moi": "    if False:\n        raise ValueError(f\"vết kiểm toán hỏng ({loi[0] if loi else '?'})",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-LOI-CAPA",
+   "chot": "[N2] đọc CAPA lỗi ⇒ cổng PASS thành không đo được (phan_tich)",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "    loi_so = loi_so or loi_tc or (f\"CAPA: {loi_pm}\" if loi_pm else None)\n    hang: List",
+   "moi": "    loi_so = loi_so or loi_tc\n    hang: List",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-CHOT-THU-TU",
+   "chot": "[N2] chốt thứ tự khâu (approve_gate) coi khâu phải mở lại là chưa khoá",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "        khoa, ly = _ap_so_khoa(g, *_da_khoa(g, muc, study, out_dir, khoa_g2), mo, loi_so, tc, pm)\n",
+   "moi": "        khoa, ly = _ap_so_khoa(g, *_da_khoa(g, muc, study, out_dir, khoa_g2), mo, loi_so, tc)\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-LENH-MO-CAPA",
+   "chot": "[N2] lệnh mở phiên bản mới nêu đúng CAPA",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "--cong {gate} --capa {ma} --ly-do",
+   "moi": "--cong {gate} --ly-do",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-IN-GHI-CHU",
+   "chot": "[N2] bản in dùng ghi chú sổ khoá/CAPA thay câu «chưa đạt chuẩn (… 0 việc)»",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "            viec = ht[\"ghi_chu\"] if vi_so and ht.get(\"ghi_chu\") else viec_tai_khau(g, ht[\"muc\"], pa)\n",
+   "moi": "            viec = viec_tai_khau(g, ht[\"muc\"], pa)\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-BDM-IN-KHONG-SUA-THANG",
+   "chot": "[N2] bản in không bảo sửa thẳng nguồn khâu phải mở lại (P-13)",
+   "tep": "tools/buoc_dang_mo.py",
+   "cu": "            if ht.get(\"phai_mo_lai_capa\"):\n                pass",
+   "moi": "            if False:\n                pass",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-NTC-THONG-BAO-PHAI-MO",
+   "chot": "[N2 thông báo] CAPA phải mở lại cũng là CAPA giữ khâu — không xin bác sĩ cho qua",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "    capa_mo_khoa |= {m.strip() for c in hang if c.get(\"phai_mo_lai_capa\")\n",
+   "moi": "    capa_mo_khoa |= {m.strip() for c in hang if False\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "N2-NTC-TACH-MA",
+   "chot": "[N2 thông báo] tách nhiều mã CAPA trong phai_mo_lai_capa",
+   "tep": "tools/nguyen_tac_cong.py",
+   "cu": "                     for m in str(c[\"phai_mo_lai_capa\"]).split(\",\") if m.strip()}\n",
+   "moi": "                     for m in [str(c[\"phai_mo_lai_capa\"])] if m.strip()}\n",
+   "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
    "ma": "TH-VAI",
    "chot": "[tách biến tổn hại khỏi Bảng 1] vai «ton_hai» không hợp lệ",
    "tep": "tools/ma_tran_muc_tieu_bien.py",
