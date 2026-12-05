@@ -104,10 +104,12 @@ def test_chung_h_dau_cuoi_g6_8_thiet_ke_toi_ready_va_xac_nhan_gan_dau(tmp_path, 
     # 05/12/2026 (G6-AUTO-13/14, phương án (b) bác sĩ duyệt): script đã sinh + kiểm nhưng SAP CHƯA chạy trên dữ liệu
     # khoá ⇒ bản nháp, lý do DUY NHẤT là G6-AUTO-13 ◌ (diễn giải 12 và nguồn gốc 14 chưa đo được vì chưa có kết quả;
     # 05/12/2026 khối 2: đa so sánh 16 cũng chưa đo được khi chưa có chỉ mục — không phải vi phạm; khối 3: giả định
-    # mô hình chính 15 cũng vậy — chưa có lượt chạy thì chưa có chẩn đoán).
+    # mô hình chính 15 cũng vậy — chưa có lượt chạy thì chưa có chẩn đoán; khối 5: tái chạy tất định 17 cũng vậy —
+    # chưa có chỉ mục thì chưa có gì để tái chạy).
     assert bao["status"] == "DRAFT_NEEDS_HUMAN_PARAMETERS", chua
     assert [c for c in chua if c[0] not in ("G6-AUTO-12", "G6-AUTO-13", "G6-AUTO-14", "G6-AUTO-15",
-                                            "G6-AUTO-16")] == [], chua
+                                            "G6-AUTO-16", "G6-AUTO-17")] == [], chua
+    assert _ck(bao, "G6-AUTO-17")["pass"] is None and "chưa có chỉ mục" in _ck(bao, "G6-AUTO-17")["detail"]
     assert _ck(bao, "G6-AUTO-16")["pass"] is None and "chưa có chỉ mục" in _ck(bao, "G6-AUTO-16")["detail"]
     assert _ck(bao, "G6-AUTO-15")["pass"] is None and "chưa có chỉ mục" in _ck(bao, "G6-AUTO-15")["detail"]
     assert _ck(bao, "G6-AUTO-13")["pass"] is None and "chưa có chỉ mục G6_SAP_ket_qua.json" in \
@@ -120,6 +122,7 @@ def test_chung_h_dau_cuoi_g6_8_thiet_ke_toi_ready_va_xac_nhan_gan_dau(tmp_path, 
             and not (thiet_ke == "qualitative" and k["id"] in ("G6-AUTO-02", "G6-AUTO-03"))]
     assert bao["status"] == "READY_FOR_STATISTICIAN_REVIEW", chua
     assert _ck(bao, "G6-AUTO-13")["pass"] is True and _ck(bao, "G6-AUTO-14")["pass"] is True, chua
+    assert _ck(bao, "G6-AUTO-17")["pass"] is True, chua  # đồ gá ghi biên nhận tái chạy khớp (khối 5)
     assert _ck(bao, "G6-AUTO-01")["pass"] is True, "G4 khoá THẬT (sổ cái + G4 chấm trực tiếp)"
     assert _ck(bao, "G6-AUTO-08")["pass"] is True and _ck(bao, "G6-AUTO-09")["pass"] is True
     setup = (out / "scripts" / "00_setup.R").read_text(encoding="utf-8")

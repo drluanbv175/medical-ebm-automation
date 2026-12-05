@@ -7,6 +7,12 @@ Từ 05/12/2026 (phương án (b) cổng G6, bác sĩ duyệt nguyên văn: «N�
 - G6-AUTO-15 (cùng lời duyệt; NTC-G6-6): chỉ mục mang khối `gia_dinh` = chẩn đoán giả định của MÔ HÌNH CHÍNH tính
   từ tóm tắt lượt chính `G6_analysis_summary.json` + ô «Giả định» SAP §5 (lượt chạy thật LUÔN ghi tóm tắt này khi
   phân tích chính DA_CHAY — chay_sap_g6 coi thiếu tóm tắt là LOI).
+- G6-AUTO-17 (cùng lời duyệt; NTC-G6-4 — Đ5a): có biên nhận tái chạy tất định `G6_tai_chay_tat_dinh.json` gắn ĐÚNG băm
+  chỉ mục + băm từng tóm tắt hiện có, mọi phân tích KHỚP. Đồ gá dựng biên nhận bằng ĐÚNG `tai_chay_g6.doi_chieu_luot`
+  đối chiếu lượt với chính nó (đề tài thử không có bộ máy chạy lại trong tiến trình — đường tái chạy THẬT trên bản sao
+  có test riêng tests/test_g6_auto_17_tai_chay_tat_dinh_20261205.py + CI giả lập trọn vòng); mỗi phân tích DA_CHAY
+  mang khối `uoc_luong` (n_total) như lượt thật. Ghi chỉ mục/tóm tắt (`ghi`, `ghi_tom_tat`, `cap_nhat_gia_dinh`) ⇒
+  biên nhận dựng lại — như phan-tich-thong-ke tái chạy sau mỗi lượt.
 Đồ gá nào giả lập một đề tài «G6 đã xong phần máy» (tới READY hay PASS) phải mang trạng thái đó cho thật — không nới
 assertion, không tắt luật trong test (cùng tinh thần `_so_cai_g4_thu.py`).
 
@@ -101,12 +107,15 @@ def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, 
     ket = [{"id": pt["id"], "vai": pt["vai"], "sap_muc": pt.get("sap_muc"), "mo_ta": pt.get("mo_ta"),
             "gate": CS6.gate_cua(pt),
             "trang_thai": "DA_KIEM" if (pt.get("tham_so") or {}).get("bang_chung") else "DA_CHAY"} for pt in phan_tich]
+    for x in ket:  # khối ước lượng như lượt thật (chay_sap_g6: _tom_tat_uoc_luong ⇒ n_total; định tính ⇒ bằng chứng)
+        x["uoc_luong"] = ({"trang_thai": "DA_KIEM", "nhan": "đủ bằng chứng thủ tục (đồ gá)", "thieu": []}
+                          if x["trang_thai"] == "DA_KIEM" else {"n_total": _so_dong_khoa(d)})
     dem = {t: sum(1 for x in ket if x["trang_thai"] == t) for t in ("DA_CHAY", "DA_KIEM")}
     chi_muc = {"study": study, "chay_luc": datetime.now().isoformat(timespec="seconds"),
                "dac_ta": {"tep": CS6.TEP_DAC_TA, "dau": k["dau"], "duyet": k["duyet"], "sha256_sap": dt["sha256_sap"]},
                "du_lieu_khoa": {"tep": tep.relative_to(d).as_posix() if tep.is_relative_to(d) else tep.name,
                                 "sha256": _sha(tep)},
-               "kiem_cheo": False, "phan_tich": ket,
+               "kiem_cheo": False, "dau_ma_nguon": CS6.dau_ma_nguon(), "phan_tich": ket,
                "dem": {"DA_CHAY": dem["DA_CHAY"], "LOI": 0, "CHUA_TU_DONG": 0,
                        **({"DA_KIEM": dem["DA_KIEM"]} if dem["DA_KIEM"] else {})}, "canh_bao": [],
                "ghi_chu": "chỉ mục THỬ của đồ gá _g6_luot_chay_tron — dữ liệu giả"}
@@ -122,7 +131,27 @@ def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, 
     chi_muc["gia_dinh"] = _khoi_gia_dinh(d, k, ket)
     (d / CS6.TEP_KQ_JSON).write_text(json.dumps(chi_muc, ensure_ascii=False, indent=1), encoding="utf-8",
                                      newline="\n")
+    ghi_bien_nhan_tai_chay(d)
     return dt
+
+
+def ghi_bien_nhan_tai_chay(d: Path) -> dict:
+    """Biên nhận tái chạy (G6-AUTO-17) của lượt hiện có — dựng bằng ĐÚNG `tai_chay_g6.doi_chieu_luot` đối chiếu lượt với
+    chính nó, gắn băm chỉ mục + băm từng tóm tắt như `tai_chay_g6.chay`. Trả biên nhận."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+    import tai_chay_g6 as TC  # noqa: PLC0415
+
+    d = Path(d)
+    cm_p = d / CS6.TEP_KQ_JSON
+    cm = _doc(cm_p)
+    assert cm is not None, "đồ gá chưa có chỉ mục — gọi ghi() trước"
+    bn = {"phien_ban": TC.PHIEN_BAN, "study": cm.get("study"), "luc": datetime.now().isoformat(timespec="seconds"),
+          "chi_muc": {"tep": CS6.TEP_KQ_JSON, "sha256": _sha(cm_p), "dau_dac_ta": (cm.get("dac_ta") or {}).get("dau")},
+          "dau_ma_nguon": {"luot_goc": cm.get("dau_ma_nguon"), "tai_chay": cm.get("dau_ma_nguon")},
+          **TC.doi_chieu_luot(d, d, cm, cm), "disclaimer": TC.CAN_KIEM,
+          "ghi_chu": "biên nhận THỬ của đồ gá _g6_luot_chay_tron — đối chiếu lượt với chính nó"}
+    (d / TC.TEP_BIEN_NHAN).write_text(json.dumps(bn, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    return bn
 
 
 def _doc(p: Path):
@@ -165,6 +194,7 @@ def cap_nhat_gia_dinh(d: Path) -> None:
     assert cm is not None and dt is not None, "đồ gá chưa có chỉ mục/đặc tả — gọi ghi() trước"
     cm["gia_dinh"] = _khoi_gia_dinh(d, CS6.kiem_dac_ta(d, dt), cm.get("phan_tich") or [])
     cm_p.write_text(json.dumps(cm, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+    ghi_bien_nhan_tai_chay(d)
 
 
 #: tóm tắt THỬ theo loại phân tích đặc thù (phan_tich_thiet_ke_dac_thu) — số giả, chẩn đoán ĐẠT

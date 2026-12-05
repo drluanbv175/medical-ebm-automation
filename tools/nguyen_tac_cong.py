@@ -71,7 +71,9 @@ SCHEMA = "nguyen_tac_cong/v1"
 # 05/12/2026 (cùng lời duyệt phương án (b)): NTC-G6-3 += G6-AUTO-16 (đa so sánh khớp SAP §8) — bản ghi thứ năm.
 # 05/12/2026 (cùng lời duyệt phương án (b), phần (ii)): THÊM NTC-G6-6 «Giả định của phương pháp được kiểm và xử lý theo
 # SAP» kèm G6-AUTO-15 (58 → 59 nguyên tắc riêng) — bản ghi thứ sáu.
-BAM_DA_DUYET = "63d5e4d6750a6c2656a5093fa8b4a267e018851fa12d427c1d0ee21a1b1de83d"
+# 05/12/2026 (cùng lời duyệt phương án (b)): NTC-G6-4 += G6-AUTO-17 (Đ5a — tái chạy tất định trên bản sao tạm) — bản ghi
+# thứ bảy; kiểm chéo SPSS/R (Đ5b) giữ vai tư vấn.
+BAM_DA_DUYET = "02f12d5a0e74d2a26cc117bccab6382b2246943191a1ae00a7ed781015f2db24"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
