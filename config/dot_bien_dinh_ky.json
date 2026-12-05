@@ -3784,6 +3784,22 @@
    "cu": "journal = meta.get(\"journal\") or \"[Tạp chí]\"",
    "moi": "journal = meta.get(\"journal\", \"[Tạp chí]\")",
    "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "TS-STROBE-1A-VN",
+   "chot": "[trước–sau trọn vòng] STROBE 1a không nhận «nghiên cứu trước–sau»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"(nghiên cứu|thiết kế) trước[\\s–-]*sau|before",
+   "moi": "r\"(nghiên cứu|thiết kế) trước[\\s–-]*sau_x|before",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-STROBE-1A-EN",
+   "chot": "[trước–sau trọn vòng] STROBE 1a không nhận «before-after study»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "before[\\s–-]*after (study|design)|",
+   "moi": "before[\\s–-]*after_x (study|design)|",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   }
  ]
 }

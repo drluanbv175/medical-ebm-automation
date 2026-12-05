@@ -570,3 +570,27 @@ def test_khoi_thiet_ke_truoc_sau_khong_la_khai_niem_cua_tong_hop_g0():
     bai = {b["pmid"]: b["title"] for v in raw.values() if isinstance(v, list) for b in v}
     truc_tiep = [p for p, td in bai.items() if V.xep_lien_quan(td, khoi)[0] == "truc_tiep"]
     assert "19321009" in truc_tiep
+
+
+# ── (CI #529, 05/12/2026) STROBE 1a: tên thiết kế trước–sau trong tiêu đề/tóm tắt
+def _strobe_1a(tieu_de: str):
+    import tieu_chi_ban_thao as TBT  # noqa: PLC0415
+
+    md = (f"# {tieu_de}\n\n## TIÊU ĐỀ\n\n{tieu_de}\n\n## TÓM TẮT CÓ CẤU TRÚC\n\n**Objective:** Ước lượng thay đổi "
+          "tỷ lệ kiểm soát huyết áp.\n\n## PHƯƠNG PHÁP\n\nĐo huyết áp chuẩn hoá lúc vào và sau 6 tháng.\n")
+    kq = TBT.doi_chieu_ban_thao(md, "cohort")
+    return next(r for r in kq["ket_qua"] if (r.chuan, r.ma) == ("STROBE 2007", "1a"))
+
+
+@pytest.mark.parametrize("tieu_de, mong", [
+    ("Kiểm soát huyết áp sau 6 tháng tham gia chương trình so với lúc vào: nghiên cứu trước–sau không nhóm chứng",
+     "dat"),
+    ("Blood pressure control after a standardised programme: an uncontrolled before-after study", "dat"),
+    ("Kiểm soát huyết áp trước và sau 6 tháng tham gia chương trình chuẩn hoá", "thieu"),
+])
+def test_strobe_1a_nhan_ten_thiet_ke_truoc_sau(tieu_de, mong):
+    """Lượt CI của #529: bản thảo cohort_truoc_sau ghi đúng «nghiên cứu trước–sau không nhóm chứng» ở tiêu đề và tóm tắt
+    nhưng K18 báo STROBE 1a «thiếu» vì `THIET_KE_QS` chỉ nhận tên ba thiết kế quan sát cổ điển và ITS. Lời mô tả «trước
+    và sau …» không phải tên thiết kế nên vẫn thiếu."""
+    r = _strobe_1a(tieu_de)
+    assert r.trang_thai == mong, (r.trang_thai, r.thieu)
