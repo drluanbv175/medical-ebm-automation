@@ -4,6 +4,9 @@ Từ 05/12/2026 (phương án (b) cổng G6, bác sĩ duyệt nguyên văn: «N�
 được khuyến nghị…») cổng G6 chỉ tới READY/PASS khi:
 - G6-AUTO-13: có chỉ mục `G6_SAP_ket_qua.json` của lượt chạy theo ĐÚNG đặc tả hiện hành đã DUYỆT, mọi phân tích DA_CHAY;
 - G6-AUTO-14: mọi kết quả ghi sha256 đo lúc chạy = manifest khoá LOCKED_FOR_ANALYSIS = tệp khoá đo lại.
+- G6-AUTO-15 (cùng lời duyệt; NTC-G6-6): chỉ mục mang khối `gia_dinh` = chẩn đoán giả định của MÔ HÌNH CHÍNH tính
+  từ tóm tắt lượt chính `G6_analysis_summary.json` + ô «Giả định» SAP §5 (lượt chạy thật LUÔN ghi tóm tắt này khi
+  phân tích chính DA_CHAY — chay_sap_g6 coi thiếu tóm tắt là LOI).
 Đồ gá nào giả lập một đề tài «G6 đã xong phần máy» (tới READY hay PASS) phải mang trạng thái đó cho thật — không nới
 assertion, không tắt luật trong test (cùng tinh thần `_so_cai_g4_thu.py`).
 
@@ -12,6 +15,11 @@ ghi âm thầm), duyệt bằng dấu đặc tả (đề tài thử trong thư m
 khoá một tệp dữ liệu thử nhỏ — rồi ghi chỉ mục đúng khuôn `chay_sap_g6 chay`. Đồ gá muốn phép tính THẬT thì gọi
 `chay_sap_g6.main(["chay", …])` như tests/test_g6_auto_13_14_chay_tron_sap_nguon_goc_20261205.py; mô-đun này chỉ dựng
 trạng thái cho các test kiểm phần KHÁC của cổng (script, xác nhận người, họ mô hình…). Dữ liệu giả, không PII.
+
+`ghi()` chưa thấy tóm tắt chính thì ghi một TÓM TẮT THỬ (`tom_tat_chinh_thu`): đúng họ mô hình SAP §4 (hợp đồng),
+chẩn đoán giả định ĐẠT, nguồn gốc đúng bộ khoá — số giả, nhãn `do_ga`. Test tự ghi tóm tắt khác thì dùng
+`ghi_tom_tat(d, tom)` (ghi + tính lại khối `gia_dinh` như lượt chạy) — ghi tay tóm tắt sau `ghi()` mà không tính lại
+khối thì cổng thấy khối lệch và CHẶN (đúng luật: tóm tắt đổi sau lượt chạy).
 """
 
 from __future__ import annotations
@@ -60,11 +68,14 @@ def _khoa_du_lieu_thu(d: Path, study: str) -> dict:
     return man
 
 
-def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, outcome: str = "diem") -> dict:
+def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, outcome: str = "diem",
+        tom_tat: Optional[dict] = None, tu_ghi_tom_tat: bool = True) -> dict:
     """Ghi đặc tả đã duyệt + chỉ mục chạy TRỌN SAP cho đề tài thử ở `d`. Trả đặc tả.
 
     `phan_tich` mặc định: MỘT phân tích chính `outcome` neo vào dòng phân tích chính SAP §4. SAP của đồ gá khai thêm
-    phân tích bắt buộc (phụ, độ nhạy §9, dữ liệu thiếu §6…) thì truyền `phan_tich` phủ đủ — kiem_dac_ta báo thiếu gì."""
+    phân tích bắt buộc (phụ, độ nhạy §9, dữ liệu thiếu §6…) thì truyền `phan_tich` phủ đủ — kiem_dac_ta báo thiếu gì.
+    `tom_tat`: tóm tắt lượt chính muốn ghi (kèm nguồn gốc bộ khoá); không truyền mà chưa có tóm tắt ⇒ tóm tắt thử
+    theo họ SAP §4 (`tu_ghi_tom_tat=False` để giữ trạng thái «chưa có tóm tắt» — G6-AUTO-15 ◌)."""
     import chay_sap_g6 as CS6  # noqa: PLC0415
 
     d = Path(d)
@@ -99,9 +110,122 @@ def ghi(d: Path, study: Optional[str] = None, phan_tich: Optional[list] = None, 
                "dem": {"DA_CHAY": dem["DA_CHAY"], "LOI": 0, "CHUA_TU_DONG": 0,
                        **({"DA_KIEM": dem["DA_KIEM"]} if dem["DA_KIEM"] else {})}, "canh_bao": [],
                "ghi_chu": "chỉ mục THỬ của đồ gá _g6_luot_chay_tron — dữ liệu giả"}
+    tom_p = d / CS6.TEP_TOM_TAT_CHINH
+    if tom_tat is not None:
+        tom_p.write_text(json.dumps(co_nguon_goc(tom_tat, d), ensure_ascii=False), encoding="utf-8", newline="\n")
+    elif tu_ghi_tom_tat and not tom_p.is_file() and any(x["vai"] == "chinh" and x["trang_thai"] == "DA_CHAY"
+                                                        for x in ket):
+        chinh = next(pt for pt in phan_tich if pt["vai"] == "chinh")
+        tom_p.write_text(json.dumps(co_nguon_goc(tom_tat_chinh_thu(d, study, chinh.get("tham_so") or {}), d),
+                                    ensure_ascii=False), encoding="utf-8", newline="\n")
+    # khối giả định (G6-AUTO-15) bằng ĐÚNG hàm lượt chạy dùng — tóm tắt chính + ô «Giả định» SAP §5
+    chi_muc["gia_dinh"] = _khoi_gia_dinh(d, k, ket)
     (d / CS6.TEP_KQ_JSON).write_text(json.dumps(chi_muc, ensure_ascii=False, indent=1), encoding="utf-8",
                                      newline="\n")
     return dt
+
+
+def _doc(p: Path):
+    try:
+        x = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return x if isinstance(x, dict) else None
+
+
+def _khoi_gia_dinh(d: Path, k: dict, ket: list) -> dict:
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+    import gia_dinh_mo_hinh as GD  # noqa: PLC0415
+
+    return GD.khoi_tu_sap(_doc(d / CS6.TEP_TOM_TAT_CHINH), k.get("gia_dinh_sap"), dinh_tinh=GD.chinh_dinh_tinh(ket))
+
+
+def ghi_tom_tat(d: Path, tom: Optional[dict], nguon_goc: bool = True) -> None:
+    """Lượt chính ghi tóm tắt `tom` (mặc định kèm nguồn gốc đúng bộ khoá; `tom=None` ⇒ xoá tóm tắt) rồi chỉ mục tính
+    lại khối `gia_dinh` — như chay_sap_g6 ghi tóm tắt và chỉ mục trong CÙNG một lượt."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+
+    d = Path(d)
+    tom_p = d / CS6.TEP_TOM_TAT_CHINH
+    if tom is None:
+        tom_p.unlink(missing_ok=True)
+    else:
+        tom_p.write_text(json.dumps(co_nguon_goc(tom, d) if nguon_goc else tom, ensure_ascii=False),
+                         encoding="utf-8", newline="\n")
+    cap_nhat_gia_dinh(d)
+
+
+def cap_nhat_gia_dinh(d: Path) -> None:
+    """Tính lại khối `gia_dinh` của chỉ mục từ tóm tắt chính HIỆN CÓ (test đã đổi tóm tắt sau `ghi()`)."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415
+
+    d = Path(d)
+    cm_p, dt = d / CS6.TEP_KQ_JSON, _doc(d / CS6.TEP_DAC_TA)
+    cm = _doc(cm_p)
+    assert cm is not None and dt is not None, "đồ gá chưa có chỉ mục/đặc tả — gọi ghi() trước"
+    cm["gia_dinh"] = _khoi_gia_dinh(d, CS6.kiem_dac_ta(d, dt), cm.get("phan_tich") or [])
+    cm_p.write_text(json.dumps(cm, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+
+
+#: tóm tắt THỬ theo loại phân tích đặc thù (phan_tich_thiet_ke_dac_thu) — số giả, chẩn đoán ĐẠT
+_DAC_THU_THU = {
+    "gop": {"i2_pct": 0.0, "q": 0.5, "df": 2},
+    "chan_doan": {"auc": 0.75},
+    "du_bao": {"epv": 12.0},
+    "dinh_tinh": {"so_chu_de": 3},
+    "chuoi_thoi_gian": {"rho": 0.1},
+}
+#: khối mô hình THỬ theo họ SAP §4 (thứ tự ưu tiên khi SAP khai nhiều họ) — số giả, chẩn đoán giả định ĐẠT
+_HO_THU = (
+    ("cox", {"survival": {"n": 120, "n_events": 60, "crude": {"HR": 1.2, "CI_95": [0.9, 1.6], "p": 0.21,
+                                                              "schoenfeld": {"p_nhom": 0.5}}}}),
+    ("ordinal", {"ordinal": {"model": "ordinal_logit", "brant": {"tong": {"p": 0.5}}}}),
+    ("poisson", {"poisson_pr": {"model": "poisson_robust_hc0", "phuong_sai": "HC0 (sandwich) — Zou 2004 PMID 15033648",
+                                "phan_tan_pearson": 1.0}}),
+    ("logistic_dk", {"multivariate": {"model": "logistic_dk", "so_bien_co": 100, "so_tham_so": 2,
+                                      "convergence": True}}),
+    ("logistic", {"multivariate": {"model": "logistic", "so_bien_co": 100, "so_tham_so": 2, "convergence": True}}),
+    ("linear", {"multivariate": {"model": "linear", "gia_dinh": {"breusch_pagan": {"p": 0.5}}}}),
+    ("its", {"loai_dac_thu": "chuoi_thoi_gian", "dac_thu": dict(_DAC_THU_THU["chuoi_thoi_gian"])}),
+    ("proportion", {"ty_le": [{"bien": "primary_outcome", "ty_le": 0.5, "ci_95": [0.4, 0.6],
+                               "phuong_phap": "Wilson"}]}),
+    ("risk_diff", {"primary_outcome": {"risk_diff": 0.05, "risk_diff_ci_method": "newcombe"}}),
+)
+
+
+def _so_dong_khoa(d: Path) -> int:
+    """Số bản ghi của tệp dữ liệu khoá hiện hành (N phân tích của tóm tắt thử = N thật của bộ khoá đồ gá)."""
+    _p, man = _manifest(d)
+    tep = Path(str(man.get("locked_dataset_path") or ""))
+    tep = tep if tep.is_absolute() else d / tep
+    dong = [x for x in tep.read_text(encoding="utf-8").splitlines() if x.strip()]
+    return max(len(dong) - 1, 0)
+
+
+def tom_tat_chinh_thu(d: Path, study: str, tham_so: dict) -> dict:
+    """Tóm tắt lượt chính THỬ: loại đặc thù của đặc tả (gộp · chẩn đoán · dự báo · định tính · chuỗi thời gian) hoặc
+    đúng họ mô hình hợp đồng SAP §4; SAP khai KTC hiệu số nguy cơ ⇒ kèm hiệu số theo đúng phương pháp đó. Không nhận
+    ra họ ⇒ AssertionError (đồ gá tự bổ sung, không ghi tóm tắt sai họ)."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    tom: dict = {"study": study, "gate": "G6", "n_total": _so_dong_khoa(Path(d)),
+                 "disclaimer": "Cần bác sĩ kiểm chứng.",
+                 "do_ga": "tóm tắt THỬ của đồ gá _g6_luot_chay_tron — số giả, không phải kết quả"}
+    loai = str(tham_so.get("loai_dac_thu") or "")
+    if loai:
+        assert loai in _DAC_THU_THU, f"đồ gá chưa có tóm tắt thử cho loại đặc thù {loai!r}"
+        return {**tom, "loai_dac_thu": loai, "dac_thu": dict(_DAC_THU_THU[loai]),
+                "dac_ta_phan_tich": {"mo_hinh": tham_so.get("mo_hinh") or "ngau_nhien"}}
+    hd, _loi = HD.doc(Path(d), study)
+    nd = (hd or {}).get("noi_dung") or {}
+    ho = set((nd.get("phan_tich_chinh") or {}).get("ho_mo_hinh") or [])
+    khoi = next((json.loads(json.dumps(k)) for h, k in _HO_THU if h in ho), None)
+    assert khoi is not None, f"đồ gá chưa có tóm tắt thử cho họ SAP §4 {sorted(ho)} — bổ sung _HO_THU"
+    tom.update(khoi)
+    kc = (nd.get("khoang_tin_cay") or {}).get("hieu_so_nguy_co")
+    if kc:
+        tom["primary_outcome"] = {"risk_diff": 0.05, "risk_diff_ci_method": kc}
+    return tom
 
 
 def phan_tich_chuoi_that(outcome: str = "primary_outcome", group: str = "exposure_var",

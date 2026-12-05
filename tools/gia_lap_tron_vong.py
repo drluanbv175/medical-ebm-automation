@@ -2491,7 +2491,9 @@ class TronVong:
                    "rr_tren": self._so_vn(ci[1], 2), "rd_phan_tram": self._so_vn(100 * rd.get("uoc", 0), 1),
                    "pct1": self._so_vn((pc.get("group_1") or {}).get("pct", 0), 1),
                    "pct0": self._so_vn((pc.get("group_0") or {}).get("pct", 0), 1),
-                   "nnh": round(1 / rd["uoc"]) if rd.get("uoc") else "—",
+                   # 05/12/2026 (Đ6): NNT/NNH là số ENGINE ghi (⌈1/|hiệu số|⌉, Altman 1998) — không tự tính lại ở
+                   # lời văn; engine không tính (KTC chứa 0, biến thể G1, giả thuyết so với biên) ⇒ «—»
+                   "nnh": pc["nnt"] if pc.get("nnt") is not None else "—",
                    "bien_co": (tom.get("poisson_pr") or {}).get("n_bien_co"),
                    "p": "< 0,001" if (chinh.get("p") or 1) < 0.001 else self._so_vn(chinh.get("p") or 0, 3)})
         # Số đếm/thống kê phụ của phân tích đặc thù (đọc thẳng khoá engine ghi)

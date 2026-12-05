@@ -37,9 +37,11 @@ Loại ước lượng: ☐ MD ☐ OR ☐ RR ☐ HR ☐ SMD ☐ cOR (kết cục
 Lưu ý: p < 0,05 CHỈ nghĩa là "không phải ngẫu nhiên", KHÔNG phải "quan trọng lâm sàng"
 
 ════ Ý NGHĨA LÂM SÀNG ════
-MCID / ngưỡng quan trọng tối thiểu: ___ [nguồn: PMID/DOI hoặc [CẦN CHỦ NHIỆM ẤN ĐỊNH]]
-  → Hiệu ứng quan sát [vượt / không vượt / gần] ngưỡng MCID
-  → Đánh giá: ☐ Quan trọng lâm sàng ☐ Không quan trọng lâm sàng ☐ Không chắc (thiếu MCID)
+MCID / ngưỡng quan trọng tối thiểu: ___ — CHỈ ngưỡng đã khoá ở G3 (giá trị G3_checkpoint.effect_val khi
+  gate_params.G3.effect_source là MCID/MID) + PMID/DOI của nguồn đó; G3 không khoá MCID ⇒ KHÔNG nêu ngưỡng
+  (không chọn ngưỡng sau khi xem dữ liệu) — ghi «chưa có ngưỡng MCID khoá trước»
+  → KTC 95% so với MCID: [vượt hẳn / chồng lấn / dưới ngưỡng] — đúng MỘT nhãn ở cột «Ý nghĩa lâm sàng»
+  → Đánh giá: ☐ Quan trọng lâm sàng ☐ Không quan trọng lâm sàng ☐ Không chắc (thiếu MCID / KTC chồng lấn)
 
 Kết luận được phép (theo thiết kế ___):
   ☐ Nghiên cứu CAN THIỆP → có thể suy nhân quả với giới hạn
@@ -70,6 +72,17 @@ Ba luật cứng khi diễn giải cOR:
 ---
 
 ### MODULE 2 — TÍNH NNT/NNH (khi kết cục nhị phân) — GỌI CÔNG CỤ (không tự tính tay)
+
+**Kết cục chính của ĐỀ TÀI (05/12/2026 — Đ6, mở rộng G6-AUTO-12; bác sĩ duyệt phương án (b)):** NNT/NNH của kết cục
+nhị phân chính trong thử nghiệm/thuần tập song song chuẩn, giả thuyết vượt trội, là số ENGINE đã ghi trong
+`G6_analysis_summary.json → primary_outcome` (dòng «NNT = …» của `G6_table2_main_outcome.txt`): `nnt` = ⌈1/|hiệu số
+nguy cơ|⌉ (làm tròn LÊN), `nnt_chinh_xac` = 1/|hiệu số| (bốn lẻ), `nnt_ci_95` = nghịch đảo hai cận KTC hiệu số
+(Laupacis 1988, PMID 3374545; Altman 1998, BMJ 317:1309, PMID 9804726); có ước lượng theo cụm thì dùng hiệu số theo cụm
+(`nnt_tu: "cum"`). CHÉP đúng số đó — viết số nguyên thì phải bằng `nnt` (không tự làm tròn gần nhất), viết có lẻ thì
+khớp `nnt_chinh_xac` theo số lẻ đã viết; ghi rõ «NNT <số>» hoặc «NNH <số>» (NNT/NNH đứng liền trước con số). KTC hiệu số
+chứa 0 (`nnt_ghi_chu`) ⇒ KHÔNG báo NNT/NNH điểm; muốn báo KTC thì dạng «NNTB … → vô cực → NNTH …». Biến thể G1 (bắt chéo,
+bậc thang, trước–sau, ITS…) và giả thuyết không kém hơn/tương đương: engine không tính NNT (có cặp/đo lặp, hoặc thước đo
+là biên đã khoá) — KHÔNG tự tính từ so sánh thô. Công cụ dưới đây chỉ cho kết cục engine không báo NNT.
 
 Dùng ĐÚNG công cụ `tham-dinh-grade-nnt` đã dùng (một nguồn sự thật cho NNT/ARR, không
 tính trùng lặp bằng tay ở đây):
@@ -219,6 +232,16 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact interpretation
 **Cổng G6 chấm bản diễn giải (30/11/2026 — G6-AUTO-12, NTC-G6-5 «diễn giải không nói quá»):** `g6_quality_gate` gọi CHÍNH hàm kiểm trên, với thiết kế đã chốt (G1). Lỗi văn phong — «đã chứng minh», «gần có ý nghĩa», «xu hướng có ý nghĩa», «rất có ý nghĩa thống kê», «p = 0,000», hay ngôn ngữ nhân quả («gây ra», «là nguyên nhân») với thiết kế quan sát — là lỗi LIÊM CHÍNH ⇒ cổng G6 CHẶN; lỗi số liệu/bảng ⇒ cổng về bản nháp tới khi sửa. Chưa có bản hoặc chưa suy được thiết kế ⇒ ◌ «chưa đo được», không bao giờ xanh. Bản thảo G7 dùng Bảng kết quả chính của tệp này để chấm chống «spin» (G7-AUTO-10) — giữ đúng tiêu đề cột «Kết cục · Thước đo · … · KTC 95%» và ghi kết cục chính ở hàng đầu.
 - **Năm mục cố định:** 1. Kết quả chính · 2. Ý nghĩa thống kê và ý nghĩa lâm sàng · 3. Đối chiếu y văn (PMID/DOI) · 4. Điểm mạnh và hạn chế · 5. Hàm ý thực hành và hướng nghiên cứu tiếp; hết «[CẦN …]»; kèm «Cần bác sĩ kiểm chứng».
 - **Số liệu:** Bảng kết quả chính có đủ cột «Kết cục · Thước đo · Ước lượng điểm · KTC 95% · p · Ý nghĩa lâm sàng · Nguồn kết quả»; mỗi dòng dẫn MỘT tệp kết quả có thật trong `06_ket_qua/` hoặc `06_phan_tich_R/output/` và mọi số (ước lượng, hai cận) phải CÓ trong tệp đó (theo số chữ số thập phân đã báo) — chép đúng, không làm tròn khác, không tự tính lại; cận dưới ≤ ước lượng ≤ cận trên; p dưới 0,001 ghi «< 0,001» (không «0,000»); một dấu thập phân thống nhất.
+- **Ý nghĩa lâm sàng (05/12/2026 — Đ6, mở rộng G6-AUTO-12, NTC-G6-5; bác sĩ duyệt phương án (b)):** `kiem` chạy thêm
+  `kiem_y_nghia_lam_sang` — (1) mọi số MCID/MID/«ngưỡng (khác biệt tối thiểu) có ý nghĩa lâm sàng» nêu khẳng định trong
+  bản phải TRÙNG ngưỡng đã khoá ở G3 (`G3_checkpoint.effect_val`, nguồn `gate_params.G3.effect_source` loại MCID; G3 ghi
+  điểm % thì bảng thang tỷ lệ cũng so được) và PMID/DOI của nguồn đó phải có trong bản; G3 không khoá MCID ⇒ nêu một số
+  MCID là lỗi (ngưỡng chọn sau khi xem dữ liệu); câu phủ định («không có MCID») không bị bắt; (2) G3 khoá MCID ⇒ dòng đầu
+  của Bảng kết quả chính có thước đo cùng thang (MD · hiệu số nguy cơ · HR · OR · RR) ghi ĐÚNG MỘT nhãn «vượt hẳn» (cả KTC
+  vượt ngưỡng về một phía) · «chồng lấn» (KTC chứa ngưỡng) · «dưới ngưỡng» (cả KTC trong ±ngưỡng) — trùng nhãn máy tính;
+  thang tỷ số so trên log (ngưỡng 0,8 ≡ 1,25); (3) kết cục nhị phân chính của rct/cohort song song chuẩn: Bảng kết quả
+  chính có dòng hiệu số nguy cơ + KTC 95% (tỷ số một mình không cho độ lớn tuyệt đối) và NNT/NNH đúng số engine (MODULE
+  2). Không áp dụng (không đỏ giả): biến thể G1, NI/tương đương, thiết kế không báo nguy cơ tích luỹ, tóm tắt G6 vắng.
 - **Văn phong:** không «đã chứng minh», «chứng minh rằng», «khẳng định chắc chắn», «xu hướng/gần có ý nghĩa», «rất có ý nghĩa thống kê»; thiết kế không can thiệp (cắt ngang, bệnh–chứng, thuần tập, chẩn đoán, dự báo, định tính) không dùng «gây ra»/«là nguyên nhân» — chỉ «liên quan»; mục 2 tách ý nghĩa LÂM SÀNG khỏi ý nghĩa thống kê; mục 4 nêu hạn chế.
 - **Hạn chế & khả năng khái quát theo chuẩn của thiết kế (22/11/2026, kiểm toàn hệ 11 khâu):** mục 4 phải nêu NGUỒN sai lệch hoặc độ không chính xác; mục 4 hoặc 5 phải bàn khả năng khái quát. Số mục theo danh mục chuẩn đã đối chiếu (`run_g7_auto.CHECKLIST_ITEMS`):
   - RCT: CONSORT 2025 mục 30.

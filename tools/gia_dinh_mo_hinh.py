@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""Giả định của mô hình chính được KIỂM và XỬ LÝ THEO SAP — G6-AUTO-15 (NTC-G6-6, 05/12/2026).
+
+VÌ SAO (gói audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md, Đ3 — bác sĩ duyệt phương án (b) nguyên văn 05/12/2026
+«Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị …»): giả định mô hình KHÔNG phải tiêu chí
+cổng — Cox ở đường chính không kiểm nguy cơ tỷ lệ, Poisson không ghi phân tán, kết quả kiểm giả định (khi có) không được
+cổng đọc. SAMPL (Lang & Altman 2015, PMID 25441757) đòi báo cáo phép kiểm giả định của từng phương pháp và cách xử lý
+khi vi phạm.
+
+Nguồn số liệu: tóm tắt của lượt chạy phân tích chính `G6_analysis_summary.json` (bộ máy `run_stats_analysis` /
+`phan_tich_thiet_ke_dac_thu` ghi chẩn đoán THẬT tính trên dữ liệu đã khoá). Mô-đun này KHÔNG tính lại thống kê — nó
+phán từ các con số đó theo luật cố định, để chay_sap_g6 ghi khối `gia_dinh` vào chỉ mục và cổng G6-AUTO-15 tính lại bằng
+ĐÚNG hàm `khoi` rồi so (khối ghi tay/lệch ⇒ chặn).
+
+Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận — bộ nhận họ DUY NHẤT, cùng G6-AUTO-09):
+  • logistic / logistic có điều kiện — EPV ≥ 10 biến cố/tham số (Peduzzi 1996) và mô hình hội tụ (không tách biệt).
+    Rào EPV chặn hồi quy ⇒ cách xử lý là phương pháp biến cố hiếm SAP §5 khai (Firth …) và lượt chạy phải dùng đúng nó.
+  • tuyến tính — Breusch–Pagan (phương sai sai số không đổi); vi phạm ⇒ HC3 (bộ máy luôn tính) và SAP §5 «Giả định»
+    phải định trước sai số vững. Có hiệu chỉnh cụm ⇒ sai số sandwich vốn vững. Chuẩn phần dư: chỉ ghi thông tin.
+  • Poisson vững — sai số sandwich không dựa giả định phương sai = trung bình (Zou 2004, PMID 15033648); phân tán
+    Pearson ghi thông tin; mô hình không hội tụ ⇒ vi phạm không có cách xử lý.
+  • thứ bậc — Brant (tỷ lệ odds); vi phạm ⇒ SAP định trước tỷ lệ odds từng phần — bộ máy G6 CHƯA chạy được ⇒ chặn.
+  • Cox — Schoenfeld của biến nhóm (nguy cơ tỷ lệ); vi phạm ⇒ SAP định trước phân tầng/hệ số theo thời gian/RMST — bộ
+    máy G6 CHƯA chạy được ⇒ chặn.
+  • dự báo — EPV ≥ 10 (Peduzzi 1996); vi phạm ⇒ chưa có cách xử lý trong bộ máy ⇒ chặn.
+  • gộp — mô hình hiệu ứng ngẫu nhiên không giả định đồng nhất; mô hình cố định làm chính mà Q có p < 0,10 (Cochrane
+    Handbook §10.10.2) ⇒ vi phạm.
+  • chuỗi thời gian — tự tương quan bậc 1 được mô hình hoá (REML-AR(1)); |ρ| ≥ 0,95 ⇒ vi phạm (xu hướng/mùa vụ chưa
+    mô hình hoá — cảnh báo của chính bộ máy).
+  • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
+    phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
+Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
+
+Cần bác sĩ kiểm chứng.
+"""
+from __future__ import annotations
+
+import math
+from typing import Any, Dict, List, Optional, Tuple
+
+PHIEN_BAN = 1
+NGUONG_P = 0.05          # mức bác bỏ của phép kiểm giả định (Breusch–Pagan, Brant, Schoenfeld)
+NGUONG_P_Q_GOP = 0.10    # kiểm định Q dị biệt — Cochrane Handbook §10.10.2 (công suất thấp ⇒ dùng 0,10)
+NGUONG_EPV = 10          # Peduzzi 1996 (J Clin Epidemiol 49:1373–1379)
+NGUONG_RHO = 0.95        # cùng ngưỡng cảnh báo của phan_tich_thiet_ke_dac_thu.chuoi_thoi_gian
+KET_QUA = ("dat", "vi_pham", "khong_ap_dung", "chua_do", "thong_tin")
+#: mã cách xử lý — khớp `hop_dong_sap.XU_LY_GIA_DINH`; giá trị: tên đọc + bộ máy G6 đã chạy được chưa
+XU_LY: Dict[str, Tuple[str, bool]] = {
+    "hc3": ("sai số chuẩn vững HC3", True),
+    "partial_po": ("tỷ lệ odds từng phần / logit thứ tự tổng quát", False),
+    "cox_thoi_gian": ("Cox phân tầng / hệ số thay đổi theo thời gian / RMST", False),
+    "bien_co_hiem": ("phương pháp biến cố hiếm SAP §5", True),
+}
+CAN_KIEM = "Cần bác sĩ kiểm chứng."
+
+
+def _p(x: Any) -> Optional[float]:
+    if isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(float(x)):
+        return None
+    return float(x)
+
+
+def _so(x: Optional[float], le: int = 4) -> str:
+    return "—" if x is None else f"{x:.{le}f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def _kiem(ho: str, kiem: str, ten: str, ket_qua: str, gia_tri: str = "", xu_ly_can: Optional[str] = None,
+          xu_ly_da_chay: Optional[str] = None, ghi_chu: str = "") -> Dict[str, Any]:
+    assert ket_qua in KET_QUA
+    return {"ho": ho, "kiem": kiem, "ten": ten, "ket_qua": ket_qua, "gia_tri": gia_tri, "xu_ly_can": xu_ly_can,
+            "xu_ly_da_chay": xu_ly_da_chay, "ghi_chu": ghi_chu}
+
+
+def _bien_co_hiem_da_chay(tom: dict) -> Optional[str]:
+    b = tom.get("bien_co_hiem") if isinstance(tom.get("bien_co_hiem"), dict) else {}
+    return b.get("phuong_phap") if b.get("phuong_phap") and not b.get("error") else None
+
+
+def _logistic(ho: str, mv: dict, tom: dict) -> List[Dict[str, Any]]:
+    ra: List[Dict[str, Any]] = []
+    n_bc, n_ts = mv.get("so_bien_co"), mv.get("so_tham_so")
+    if mv.get("rao_epv"):
+        ra.append(_kiem(ho, "epv", "Số biến cố trên tham số (EPV ≥ 10, Peduzzi 1996)", "vi_pham",
+                        f"{n_bc} biến cố / {n_ts} tham số", "bien_co_hiem", _bien_co_hiem_da_chay(tom),
+                        "rào EPV chặn hồi quy — dùng phương pháp biến cố hiếm SAP §5 định trước"))
+        return ra
+    if isinstance(n_bc, int) and isinstance(n_ts, int) and n_ts > 0:
+        epv = n_bc / n_ts
+        ra.append(_kiem(ho, "epv", "Số biến cố trên tham số (EPV ≥ 10, Peduzzi 1996)",
+                        "dat" if epv >= NGUONG_EPV else "vi_pham", f"{n_bc} / {n_ts} = {_so(epv, 1)}",
+                        None if epv >= NGUONG_EPV else "bien_co_hiem",
+                        None if epv >= NGUONG_EPV else _bien_co_hiem_da_chay(tom)))
+    else:
+        ra.append(_kiem(ho, "epv", "Số biến cố trên tham số (EPV ≥ 10, Peduzzi 1996)", "chua_do",
+                        ghi_chu="tóm tắt không ghi số biến cố/tham số (lượt chạy trước 05/12/2026) — chạy lại"))
+    if mv.get("khong_hoi_tu"):
+        ra.append(_kiem(ho, "hoi_tu", "Mô hình hội tụ, không tách biệt", "vi_pham",
+                        "; ".join(str(x) for x in (mv.get("ly_do") or []))[:200], "bien_co_hiem",
+                        _bien_co_hiem_da_chay(tom), "không hội tụ/tách biệt ⇒ ước lượng không tin cậy"))
+    else:
+        ra.append(_kiem(ho, "hoi_tu", "Mô hình hội tụ, không tách biệt", "dat", "hội tụ"))
+    return ra
+
+
+def _cum(ho: str, k: dict) -> List[Dict[str, Any]]:
+    cl = k.get("cluster") if isinstance(k.get("cluster"), dict) else {}
+    if not cl.get("so_cum"):
+        return []
+    return [_kiem(ho, "so_cum", "Gom cụm — sai số sandwich theo cụm", "thong_tin", f"{cl['so_cum']} cụm",
+                  ghi_chu="suy luận t với G−1 bậc tự do (hiệu chỉnh cỡ mẫu nhỏ CR1)")]
+
+
+def _tuyen_tinh(mv: dict) -> List[Dict[str, Any]]:
+    gd = mv.get("gia_dinh") if isinstance(mv.get("gia_dinh"), dict) else None
+    if gd is None:
+        return [_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "chua_do",
+                      ghi_chu="tóm tắt không ghi chẩn đoán tuyến tính (lượt chạy trước 05/12/2026) — chạy lại")]
+    ra: List[Dict[str, Any]] = []
+    bp = gd.get("breusch_pagan") if isinstance(gd.get("breusch_pagan"), dict) else {}
+    p_bp = _p(bp.get("p"))
+    co_cum = bool(gd.get("sai_so_vung")) or mv.get("cov_type") == "cluster"
+    if p_bp is None:
+        ra.append(_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "chua_do",
+                        ghi_chu=str(bp.get("loi") or "không có p Breusch–Pagan")))
+    elif co_cum:
+        ra.append(_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "dat",
+                        f"p = {_so(p_bp)}", ghi_chu="sai số sandwich theo cụm vốn vững với phương sai không đều"))
+    elif p_bp >= NGUONG_P:
+        ra.append(_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "dat",
+                        f"p = {_so(p_bp)}"))
+    else:
+        hc3 = gd.get("hc3")
+        ra.append(_kiem("linear", "phuong_sai", "Phương sai sai số không đổi (Breusch–Pagan)", "vi_pham",
+                        f"p = {_so(p_bp)}", "hc3", "hc3" if isinstance(hc3, list) and hc3 else None,
+                        "báo kèm β/KTC/p theo HC3"))
+    cp = gd.get("chuan_phan_du") if isinstance(gd.get("chuan_phan_du"), dict) else {}
+    if _p(cp.get("p")) is not None:
+        ra.append(_kiem("linear", "chuan_phan_du", f"Chuẩn phần dư ({cp.get('phuong_phap')})", "thong_tin",
+                        f"p = {_so(_p(cp.get('p')))}", ghi_chu="suy luận OLS vững với lệch chuẩn khi cỡ mẫu lớn"))
+    return ra + _cum("linear", mv)
+
+
+def _so_sanh_tho(po: dict) -> List[Dict[str, Any]]:
+    """Kết cục liên tục chỉ so sánh thô hai nhóm: bộ máy kiểm chuẩn từng nhóm (Shapiro–Wilk n < 50 / D'Agostino n ≥ 50)
+    rồi chọn Welch (không giả định phương sai bằng nhau) hoặc Mann–Whitney — giả định được kiểm và xử lý ngay trong
+    phép chọn; phép kiểm khác/không rõ ⇒ chưa đo được."""
+    test = str(po.get("test") or "")
+    ten = "Phân phối chuẩn từng nhóm → chọn phép kiểm (Welch / Mann–Whitney)"
+    if test in ("Welch's t-test", "Mann-Whitney"):
+        return [_kiem("linear", "chon_phep_kiem", ten, "dat", test,
+                      ghi_chu="chuẩn ⇒ Welch (không giả định phương sai bằng nhau); không chuẩn ⇒ Mann–Whitney")]
+    return [_kiem("linear", "chon_phep_kiem", ten, "chua_do", test, ghi_chu="không nhận ra phép kiểm thô đã dùng")]
+
+
+def _poisson(pr: dict) -> List[Dict[str, Any]]:
+    ra: List[Dict[str, Any]] = []
+    vung = str(pr.get("model") or "").startswith("poisson_robust")
+    if pr.get("khong_hoi_tu"):
+        ra.append(_kiem("poisson", "hoi_tu", "Mô hình hội tụ", "vi_pham",
+                        "; ".join(str(x) for x in (pr.get("ly_do") or []))[:200],
+                        ghi_chu="Poisson không hội tụ ⇒ PR không tin cậy"))
+    ra.append(_kiem("poisson", "phuong_sai", "Phương sai — sai số vững (sandwich)", "dat" if vung else "chua_do",
+                    str(pr.get("phuong_sai") or pr.get("model") or ""),
+                    ghi_chu="sai số vững không dựa giả định phương sai = trung bình (Zou 2004, PMID 15033648)"
+                    if vung else "không nhận ra kiểu sai số của mô hình Poisson"))
+    if _p(pr.get("phan_tan_pearson")) is not None:
+        ra.append(_kiem("poisson", "phan_tan", "Phân tán Pearson (χ²/bậc tự do)", "thong_tin",
+                        _so(_p(pr.get("phan_tan_pearson")), 3), ghi_chu="thông tin — không ảnh hưởng sai số vững"))
+    return ra + _cum("poisson", pr)
+
+
+def _thu_bac(od: dict) -> List[Dict[str, Any]]:
+    br = od.get("brant") if isinstance(od.get("brant"), dict) else None
+    ten = "Tỷ lệ odds (Brant, tổng thể)"
+    if br is None:
+        return [_kiem("ordinal", "ty_le_odds", ten, "chua_do", ghi_chu="tóm tắt không có kiểm định Brant")]
+    p = _p((br.get("tong") or {}).get("p")) if isinstance(br.get("tong"), dict) else None
+    if p is None:
+        return [_kiem("ordinal", "ty_le_odds", ten, "chua_do", ghi_chu=str(br.get("loi") or "không có p Brant"))]
+    canh = "; ".join(br.get("canh_bao") or [])
+    if p >= NGUONG_P:
+        return [_kiem("ordinal", "ty_le_odds", ten, "dat", f"p = {_so(p)}", ghi_chu=canh)] + _cum("ordinal", od)
+    return [_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", "partial_po", None, canh)] + \
+        _cum("ordinal", od)
+
+
+def _cox(sv: dict) -> List[Dict[str, Any]]:
+    mh = sv.get("adjusted") if isinstance(sv.get("adjusted"), dict) else sv.get("crude")
+    ten = "Nguy cơ tỷ lệ (Schoenfeld, biến nhóm)"
+    if not isinstance(mh, dict):
+        return [_kiem("cox", "nguy_co_ty_le", ten, "chua_do", ghi_chu="tóm tắt không có mô hình Cox đã khớp")]
+    sc = mh.get("schoenfeld") if isinstance(mh.get("schoenfeld"), dict) else None
+    if sc is None:
+        return [_kiem("cox", "nguy_co_ty_le", ten, "chua_do",
+                      ghi_chu="tóm tắt không ghi Schoenfeld (lượt chạy trước 05/12/2026) — chạy lại")]
+    p = _p(sc.get("p_nhom"))
+    if p is None:
+        return [_kiem("cox", "nguy_co_ty_le", ten, "chua_do", ghi_chu=str(sc.get("loi") or "không có p biến nhóm"))]
+    loai = "hiệu chỉnh" if mh is sv.get("adjusted") else "thô"
+    if p >= NGUONG_P:
+        return [_kiem("cox", "nguy_co_ty_le", ten, "dat", f"p = {_so(p)} (mô hình {loai})")]
+    return [_kiem("cox", "nguy_co_ty_le", ten, "vi_pham", f"p = {_so(p)} (mô hình {loai})", "cox_thoi_gian", None)]
+
+
+def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
+    if loai == "du_bao":
+        epv = _p(dt.get("epv"))
+        ten = "Số biến cố trên yếu tố dự báo (EPV ≥ 10, Peduzzi 1996)"
+        if epv is None:
+            return [_kiem("logistic", "epv", ten, "chua_do", ghi_chu="tóm tắt dự báo không ghi EPV")]
+        return [_kiem("logistic", "epv", ten, "dat" if epv >= NGUONG_EPV else "vi_pham", _so(epv, 2))]
+    if loai == "gop":
+        co_dinh = (tom.get("dac_ta_phan_tich") or {}).get("mo_hinh") == "co_dinh"
+        q, df = _p(dt.get("q")), dt.get("df")
+        i2 = _p(dt.get("i2_pct"))
+        if not co_dinh:
+            return [_kiem("meta", "di_biet", "Dị biệt giữa nghiên cứu", "dat",
+                          f"I² = {_so(i2, 1)}%" if i2 is not None else "",
+                          ghi_chu="mô hình hiệu ứng ngẫu nhiên không giả định đồng nhất")]
+        if q is None or not isinstance(df, int) or df < 1:
+            return [_kiem("meta", "di_biet", "Đồng nhất (kiểm định Q) — mô hình cố định", "chua_do",
+                          ghi_chu="tóm tắt không có Q/bậc tự do")]
+        from scipy import stats as _st  # noqa: PLC0415
+
+        p_q = float(_st.chi2.sf(q, df))
+        return [_kiem("meta", "di_biet", "Đồng nhất (kiểm định Q) — mô hình cố định",
+                      "dat" if p_q >= NGUONG_P_Q_GOP else "vi_pham", f"Q = {_so(q, 2)} (df {df}), p = {_so(p_q)}",
+                      ghi_chu="Cochrane Handbook §10.10.2: ngưỡng p 0,10")]
+    if loai == "chuoi_thoi_gian":
+        rho = _p(dt.get("rho"))
+        ten = "Tự tương quan phần dư (AR(1), REML)"
+        if rho is None:
+            return [_kiem("its", "tu_tuong_quan", ten, "chua_do", ghi_chu="tóm tắt không có ρ")]
+        return [_kiem("its", "tu_tuong_quan", ten, "dat" if abs(rho) < NGUONG_RHO else "vi_pham", f"ρ = {_so(rho, 3)}",
+                      ghi_chu="tự tương quan được mô hình hoá" if abs(rho) < NGUONG_RHO
+                      else "ρ sát biên — xu hướng/mùa vụ chưa mô hình hoá")]
+    return []
+
+
+_KHONG_AP_DUNG = {
+    "proportion": "ước lượng tỷ lệ (Wilson/Clopper–Pearson, hiệu ứng thiết kế khi gom cụm) — không có mô hình hồi quy",
+    "risk_diff": "hiệu số nguy cơ (Newcombe/Wald) — không giả định mô hình",
+    "roc": "độ chính xác chẩn đoán — Se/Sp/AUC phi tham số, không có mô hình hồi quy",
+    "qualitative": "nghiên cứu định tính — không có thống kê suy luận",
+    "pls_sem": "PLS-SEM không giả định phân phối chuẩn; suy luận bằng KTC bootstrap (chất lượng đo lường chấm riêng)",
+}
+
+
+def chan_doan(tom: Optional[dict]) -> List[Dict[str, Any]]:
+    """Danh sách phép kiểm giả định của MÔ HÌNH CHÍNH theo tóm tắt `tom` — hàm DUY NHẤT (cổng gọi lại để tính lại)."""
+    if not isinstance(tom, dict):
+        return []
+    import g6_quality_gate as G6Q  # noqa: PLC0415 — bộ nhận họ mô hình DUY NHẤT (G6-AUTO-09); import lười tránh vòng
+
+    ho = set(G6Q.ho_mo_hinh_tom_tat(tom))
+    mv = tom.get("multivariate") if isinstance(tom.get("multivariate"), dict) else {}
+    if mv.get("rao_epv"):  # rào EPV: khối không mang «model» (logistic) — vẫn là họ logistic cần kiểm
+        ho.add("logistic_dk" if str(mv.get("model") or "").startswith("logistic_dk") else "logistic")
+    ra: List[Dict[str, Any]] = []
+    for h in ("logistic", "logistic_dk"):
+        if h in ho and mv and (mv.get("rao_epv") or str(mv.get("model") or "").startswith(h)):
+            ra += _logistic(h, mv, tom)
+    if "linear" in ho and str(mv.get("model") or "").startswith("linear"):
+        ra += _tuyen_tinh(mv)
+    elif "linear" in ho:  # chỉ có so sánh thô hai nhóm của kết cục liên tục (không có hồi quy tuyến tính)
+        ra += _so_sanh_tho(tom.get("primary_outcome") or {})
+    if "poisson" in ho:
+        ra += _poisson(tom["poisson_pr"])
+    if "ordinal" in ho:
+        ra += _thu_bac(tom["ordinal"])
+    if "cox" in ho:
+        ra += _cox(tom["survival"])
+    loai = str(tom.get("loai_dac_thu") or "")
+    if loai and isinstance(tom.get("dac_thu"), dict):
+        ra += _dac_thu(loai, tom["dac_thu"], tom)
+    for h, ly in _KHONG_AP_DUNG.items():
+        if h in ho:
+            ra.append(_kiem(h, "khong_ap_dung", "Giả định mô hình hồi quy", "khong_ap_dung", ghi_chu=ly))
+    if not ra:
+        ra.append(_kiem("?", "ho_mo_hinh", "Nhận họ mô hình chính", "chua_do",
+                        ghi_chu=f"không nhận ra họ mô hình có bộ chẩn đoán (họ: {sorted(ho) or 'trống'})"))
+    return ra
+
+
+def sap_tu_hop_dong(hd: Optional[dict]) -> Optional[Dict[str, Any]]:
+    """Phần hợp đồng SAP G6-AUTO-15 cần: ô «Giả định» §5 (`gia_dinh`) + phương pháp biến cố hiếm §5. None = không có
+    hợp đồng dùng được."""
+    if not isinstance(hd, dict):
+        return None
+    nd = hd.get("noi_dung") if isinstance(hd.get("noi_dung"), dict) else hd
+    gd = nd.get("gia_dinh") if isinstance(nd.get("gia_dinh"), dict) else None
+    bch = nd.get("bien_co_hiem") if isinstance(nd.get("bien_co_hiem"), dict) else {}
+    return {"co_truong": gd is not None, "xu_ly": sorted((gd or {}).get("xu_ly") or []),
+            "o_trong": bool((gd or {}).get("o_trong", True)), "bien_co_hiem": bch.get("phuong_phap")}
+
+
+def phan_quyet(kiem: List[Dict[str, Any]], sap: Optional[Dict[str, Any]]) -> Tuple[Optional[bool], List[str]]:
+    """(đạt?, lỗi) — vi phạm phải có cách xử lý SAP ĐỊNH TRƯỚC và bộ máy ĐÃ chạy đúng cách đó; chưa đo được ⇒ None."""
+    loi: List[str] = []
+    for k in kiem:
+        if k["ket_qua"] != "vi_pham":
+            continue
+        can, da = k.get("xu_ly_can"), k.get("xu_ly_da_chay")
+        dau = f"{k['ho']} · {k['ten']}: vi phạm ({k['gia_tri']})"
+        if can is None:
+            loi.append(f"{dau} — bộ máy G6 chưa có cách xử lý định trước cho vi phạm này; ước lượng của mô hình chính "
+                       "không dùng được như đã báo")
+        elif can == "bien_co_hiem":
+            pp = (sap or {}).get("bien_co_hiem")
+            if not pp:
+                loi.append(f"{dau} — SAP §5 không khai phương pháp biến cố hiếm")
+            elif da != pp:
+                loi.append(f"{dau} — lượt chạy {'không có' if not da else f'dùng «{da}»'} phương pháp biến cố hiếm SAP "
+                           f"§5 khai «{pp}»")
+        else:
+            ten, chay_duoc = XU_LY[can]
+            if sap is None or not sap.get("co_truong"):
+                loi.append(f"{dau} — hợp đồng SAP chưa có trường «gia_dinh» (ô «Giả định» §5) để đối chiếu cách xử lý")
+            elif can not in sap.get("xu_ly", []):
+                loi.append(f"{dau} — SAP §5 «Giả định» không định trước «{ten}»: xử lý ngoài SAP không được tự chọn")
+            elif not chay_duoc or da != can:
+                loi.append(f"{dau} — SAP định trước «{ten}» nhưng bộ máy G6 chưa chạy được cách xử lý này")
+    if loi:
+        return False, loi
+    if any(k["ket_qua"] == "chua_do" for k in kiem):
+        return None, []
+    return True, []
+
+
+def chinh_dinh_tinh(phan_tich: Any) -> bool:
+    """Phân tích CHÍNH của lượt chạy (danh sách `phan_tich` của chỉ mục chay_sap_g6) là kiểm bằng chứng thủ tục định
+    tính đã đủ (DA_KIEM) — không có mô hình thống kê, không sinh G6_analysis_summary.json. Hàm DUY NHẤT: lượt chạy và
+    cổng cùng gọi (định tính không bao giờ có tóm tắt ⇒ nếu không nhận ra, G6-AUTO-15 sẽ «chưa đo được» mãi)."""
+    return isinstance(phan_tich, list) and any(
+        isinstance(x, dict) and x.get("vai") == "chinh" and x.get("trang_thai") == "DA_KIEM" for x in phan_tich)
+
+
+def khoi(tom: Optional[dict], hd: Optional[dict], nguon: str = "G6_analysis_summary.json",
+         dinh_tinh: bool = False) -> Dict[str, Any]:
+    """Khối `gia_dinh` của chỉ mục từ tóm tắt + HỢP ĐỒNG SAP — cổng G6-AUTO-15 gọi để tính lại rồi so."""
+    return khoi_tu_sap(tom, sap_tu_hop_dong(hd), nguon, dinh_tinh)
+
+
+def khoi_tu_sap(tom: Optional[dict], sap: Optional[Dict[str, Any]],
+                nguon: str = "G6_analysis_summary.json", dinh_tinh: bool = False) -> Dict[str, Any]:
+    """Khối `gia_dinh` từ tóm tắt + phần hợp đồng đã rút (`sap_tu_hop_dong`) — hàm DUY NHẤT dựng khối (chay_sap_g6 ghi,
+    `khoi` của cổng đi qua đây). `dinh_tinh` (= `chinh_dinh_tinh` của chỉ mục) ⇒ «không áp dụng», bỏ qua tóm tắt."""
+    if dinh_tinh:
+        kiem = [_kiem("qualitative", "khong_ap_dung", "Giả định mô hình hồi quy", "khong_ap_dung",
+                      ghi_chu=_KHONG_AP_DUNG["qualitative"]
+                      + " — phân tích chính là kiểm bằng chứng thủ tục (DA_KIEM)")]
+        return {"phien_ban": PHIEN_BAN, "nguon": "chỉ mục (phân tích chính định tính)", "kiem": kiem, "sap": sap,
+                "dat": True, "loi": [], "chi_tiet": tom_tat(kiem, True, [])}
+    if not isinstance(tom, dict):
+        return {"phien_ban": PHIEN_BAN, "nguon": nguon, "kiem": [], "sap": sap, "dat": None, "loi": [],
+                "chi_tiet": f"chưa có tóm tắt phân tích chính ({nguon}) — chưa đo được giả định"}
+    kiem = chan_doan(tom)
+    dat, loi = phan_quyet(kiem, sap)
+    return {"phien_ban": PHIEN_BAN, "nguon": nguon, "kiem": kiem, "sap": sap, "dat": dat, "loi": loi,
+            "chi_tiet": tom_tat(kiem, dat, loi)}
+
+
+def tom_tat(kiem: List[Dict[str, Any]], dat: Optional[bool], loi: List[str]) -> str:
+    dem = {kq: sum(1 for k in kiem if k["ket_qua"] == kq) for kq in KET_QUA}
+    dau = (f"{dem['dat']} đạt · {dem['vi_pham']} vi phạm · {dem['khong_ap_dung']} không áp dụng · "
+           f"{dem['chua_do']} chưa đo")
+    if dat is False:
+        return f"{dau} — " + "; ".join(loi)
+    if dat is None:
+        cho = [f"{k['ho']} · {k['ten']}: {k['ghi_chu']}" for k in kiem if k["ket_qua"] == "chua_do"]
+        return f"{dau} — chưa đo được: " + "; ".join(cho)
+    vp = [f"{k['ten']} → {XU_LY[k['xu_ly_can']][0] if k['xu_ly_can'] in XU_LY else k['xu_ly_can']}"
+          for k in kiem if k["ket_qua"] == "vi_pham"]
+    return dau + (f" — vi phạm đã xử lý theo SAP: {'; '.join(vp)}" if vp else "")
+
+
+def cham(ghi: Any, tom: Optional[dict], hd: Optional[dict], dinh_tinh: bool = False) -> Tuple[Optional[bool], str]:
+    """G6-AUTO-15: tính lại khối từ tóm tắt + hợp đồng, so với khối chỉ mục đã ghi; trả (đạt?, chi tiết)."""
+    tinh = khoi(tom, hd, dinh_tinh=dinh_tinh)
+    if not dinh_tinh and not isinstance(tom, dict):
+        return None, tinh["chi_tiet"]
+    if not isinstance(ghi, dict):
+        return False, ("chỉ mục chưa có khối «gia_dinh» (lượt chạy trước 05/12/2026 hoặc khối bị gỡ) — chạy lại "
+                       "chay_sap_g6 để ghi chẩn đoán giả định của mô hình chính")
+    lech = [x for x in ("kiem", "dat", "loi") if ghi.get(x) != tinh.get(x)]
+    if lech:
+        return False, ("khối «gia_dinh» trong chỉ mục lệch so với tính lại từ tóm tắt + hợp đồng SAP "
+                       f"({', '.join(lech)}) — chạy lại chay_sap_g6, không sửa tay chỉ mục")
+    return tinh["dat"], tinh["chi_tiet"]
+
+
+def md_gia_dinh(gd: Any) -> List[str]:
+    """Mục «Giả định của mô hình chính (SAP §5)» của chỉ mục Markdown — trống khi chưa có khối."""
+    if not isinstance(gd, dict) or not gd.get("kiem"):
+        return []
+    nhan = {"dat": "đạt", "vi_pham": "VI PHẠM", "khong_ap_dung": "không áp dụng", "chua_do": "chưa đo được",
+            "thong_tin": "thông tin"}
+    dong = ["", "## Giả định của mô hình chính (SAP §5)", "",
+            "| họ | phép kiểm | giá trị | kết quả | xử lý | ghi chú |", "|---|---|---|---|---|---|"]
+    for k in gd["kiem"]:
+        xl = XU_LY[k["xu_ly_can"]][0] if k.get("xu_ly_can") in XU_LY else (k.get("xu_ly_can") or "")
+        dong.append(f"| {k['ho']} | {k['ten']} | {k['gia_tri']} | {nhan[k['ket_qua']]} | {xl} | "
+                    f"{str(k.get('ghi_chu') or '').replace('|', '/')[:160]} |")
+    dat = gd.get("dat")
+    dong += ["", f"*Phán quyết:* {'đạt' if dat else 'CHƯA ĐẠT' if dat is False else 'chưa đo được'} — "
+                 f"{gd.get('chi_tiet', '')}", "",
+             "*Căn cứ:* SAMPL (Lang & Altman 2015, PMID 25441757) — báo cáo phép kiểm giả định và cách xử lý khi vi "
+             "phạm."]
+    return dong

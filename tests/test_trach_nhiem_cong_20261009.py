@@ -101,7 +101,9 @@ def test_tong_so_tieu_chi_da_gan():
     # CAPA-20261203-01 của BTM; ánh xạ NTC-G1-2 chờ bác sĩ duyệt).
     # 05/12/2026: 221 → 223 — thêm G6-AUTO-13 (SAP chạy trọn theo đặc tả đã duyệt) và G6-AUTO-14 (sha256 dữ liệu khoá đo
     # lúc chạy) — NTC-G6-1, bác sĩ duyệt phương án (b) của gói quyết định cổng G6.
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 223
+    # 05/12/2026: 223 → 224 — thêm G6-AUTO-16 (đa so sánh khớp SAP §8, G6-T1) — NTC-G6-3, cùng lời duyệt phương án (b).
+    # 05/12/2026: 224 → 225 — thêm G6-AUTO-15 (giả định mô hình chính theo SAP §5) — NTC-G6-6 MỚI, cùng lời duyệt.
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 225
 
 
 @pytest.mark.parametrize("gate", HD.CONG)

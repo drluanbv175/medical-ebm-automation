@@ -504,6 +504,57 @@ def bo_hieu_so_benh_chung(res: dict) -> dict:
     return ra
 
 
+# 05/12/2026 (Đ6 — mở rộng G6-AUTO-12, NTC-G6-5; bác sĩ duyệt phương án (b)): kết cục nhị phân chính của thử nghiệm/
+# thuần tập (nguy cơ tích luỹ) báo số cần điều trị/phơi nhiễm để thêm hoặc bớt MỘT biến cố. Người diễn giải từng tự tính
+# 1/hiệu số rồi làm tròn GẦN NHẤT, không ai đối chiếu được với tệp kết quả. Quy tắc: NNT = 1/|hiệu số nguy cơ| làm tròn
+# LÊN số nguyên (Laupacis 1988, PMID 3374545; Altman 1998, BMJ 317:1309, PMID 9804726); KTC 95% của NNT = nghịch đảo hai
+# cận KTC hiệu số, CHỈ khi KTC đó không chứa 0 — chứa 0 thì KTC của NNT đi qua vô cực, không báo một NNT điểm (Altman
+# 1998). Có ước lượng theo cụm ⇒ dùng hiệu số + KTC theo cụm (KTC thô bỏ qua tương quan trong cụm).
+#: giả thuyết so với biên (G3 `hypothesis_type`) — không tính NNT
+GIA_THUYET_SO_VOI_BIEN = ("non_inferiority", "equivalence")
+NNT_KHONG_BAO = ("KTC 95% của hiệu số nguy cơ chứa 0 — không báo NNT điểm (KTC của NNT đi qua vô cực, báo dạng "
+                 "«NNTB … → vô cực → NNTH …»; Altman 1998, PMID 9804726)")
+
+
+def them_nnt(res: dict) -> dict:
+    """Thêm `nnt` (⌈1/|hiệu số|⌉), `nnt_chinh_xac` (1/|hiệu số|, bốn lẻ), `nnt_ci_95` (1/|cận xa|, 1/|cận gần|, một lẻ),
+    `nnt_tu` ("cum"/"tho") khi KTC 95% của hiệu số nguy cơ không chứa 0; chứa 0 ⇒ chỉ `nnt_ghi_chu`. Không gán
+    NNTB/NNTH: engine không biết nhóm nào là can thiệp, kết cục là lợi hay hại — người diễn giải gọi tên theo bối
+    cảnh."""
+    if not isinstance(res, dict) or res.get("error") or res.get("outcome_type") != "binary":
+        return res
+    cum = res.get("cum") if isinstance(res.get("cum"), dict) else {}
+    if cum.get("risk_diff_ci_95_cum") and cum.get("risk_diff_cum") is not None:
+        rd, kc, nguon = cum["risk_diff_cum"], cum["risk_diff_ci_95_cum"], "cum"
+    elif res.get("risk_diff_ci_95") and res.get("risk_diff") is not None:
+        rd, kc, nguon = res["risk_diff"], res["risk_diff_ci_95"], "tho"
+    else:
+        return res
+    lo, hi = float(kc[0]), float(kc[1])
+    ra = dict(res)
+    if lo <= 0 <= hi or not rd:
+        ra["nnt_ghi_chu"] = NNT_KHONG_BAO
+        return ra
+    gan, xa = sorted((abs(lo), abs(hi)))
+    ra["nnt"] = math.ceil(round(1 / abs(float(rd)), 9))
+    ra["nnt_chinh_xac"] = round(1 / abs(float(rd)), 4)  # 4 lẻ: người viết chép 1 hay 2 lẻ đều so được
+    ra["nnt_ci_95"] = (round(1 / xa, 1), round(1 / gan, 1))
+    ra["nnt_tu"] = nguon
+    return ra
+
+
+def dong_nnt(res: dict) -> str:
+    """Dòng NNT cho Bảng 2 (rỗng khi không có gì để báo)."""
+    if res.get("nnt") is not None:
+        a, b = res["nnt_ci_95"]
+        tu = " — từ hiệu số theo cụm" if res.get("nnt_tu") == "cum" else ""
+        return (f"  NNT = {res['nnt']} (1/|hiệu số nguy cơ| = {res['nnt_chinh_xac']}, làm tròn lên; 95%CI {a}–{b})"
+                f"{tu} — Altman 1998, PMID 9804726\n")
+    if res.get("nnt_ghi_chu"):
+        return f"  NNT: không báo — {res['nnt_ghi_chu']}\n"
+    return ""
+
+
 # 23/11/2026 (G7 phát hiện G6 lệch SAP ở thử nghiệm không kém hơn): SAP §4 khai «Hiệu tỷ lệ (risk difference) + 95%CI
 # (Newcombe)» nhưng engine luôn tính KTC Wald và không ghi tên phương pháp — kết luận không kém hơn đọc VỊ TRÍ cận KTC
 # so với biên Δ, nên đổi phương pháp KTC có thể đổi kết luận. Nay: SAP khai phương pháp nào, đặc tả G6 truyền đúng
@@ -1406,6 +1457,46 @@ def _gan_thong_tin_cum(out: dict, data: pd.DataFrame, cluster_col: str | None) -
     return out
 
 
+def chan_doan_tuyen_tinh(model, y: pd.Series, X: pd.DataFrame, co_cum: bool) -> dict:
+    """Chẩn đoán giả định của hồi quy tuyến tính chính (05/12/2026 — G6-AUTO-15, NTC-G6-6; SAMPL PMID 25441757).
+
+    • Breusch–Pagan (statsmodels `het_breuschpagan`, phần dư trên CÙNG ma trận dự báo): H0 phương sai sai số không đổi.
+    • Chuẩn phần dư — Shapiro–Wilk (n < 50) / D'Agostino–Pearson (n ≥ 50), cùng quy tắc `detect_normality`: chỉ ghi
+      thông tin (suy luận OLS vững với lệch chuẩn khi n lớn), không phải tiêu chí chặn.
+    • HC3 (Long & Ervin 2000, Am Stat 54:217–224): β, KTC 95%, p với sai số vững — cách xử lý định sẵn khi Breusch–Pagan
+      bác bỏ. Có hiệu chỉnh cụm ⇒ sai số sandwich theo cụm vốn vững với phương sai không đều ⇒ không tính thêm HC3.
+    Lỗi tính toán ⇒ ghi {"loi": …}, không bịa thống kê."""
+    gd: dict = {}
+    try:
+        from statsmodels.stats.diagnostic import het_breuschpagan  # noqa: PLC0415
+
+        lm, lm_p, _f, _f_p = het_breuschpagan(np.asarray(model.resid, float), np.asarray(X, float))
+        gd["breusch_pagan"] = {"lm": round(float(lm), 3), "p": round(float(lm_p), 4)}
+    except Exception as exc:  # noqa: BLE001 — chẩn đoán lỗi ⇒ ghi lỗi, G6-AUTO-15 coi là chưa đo được
+        gd["breusch_pagan"] = {"loi": f"{type(exc).__name__}: {exc}"}
+    r = np.asarray(model.resid, float)
+    if HAS_SCIPY and len(r) >= 3:
+        if len(r) < 50:
+            _, p_n = sp_stats.shapiro(r[:5000])
+            ten = "Shapiro–Wilk"
+        else:
+            _, p_n = sp_stats.normaltest(r)
+            ten = "D'Agostino–Pearson"
+        gd["chuan_phan_du"] = {"phuong_phap": ten, "p": round(float(p_n), 4)}
+    if co_cum:
+        gd["sai_so_vung"] = "sandwich theo cụm (vững với phương sai không đều)"
+        return gd
+    try:
+        m3 = sm.OLS(y, X).fit(cov_type="HC3")
+        c3 = m3.conf_int()
+        gd["hc3"] = [{"variable": str(v), "beta": round(float(m3.params[v]), 4),
+                      "CI_95": [round(float(c3.loc[v, 0]), 4), round(float(c3.loc[v, 1]), 4)],
+                      "p": round(float(m3.pvalues[v]), 4)} for v in m3.params.index if v != "const"]
+    except Exception as exc:  # noqa: BLE001
+        gd["hc3"] = {"loi": f"{type(exc).__name__}: {exc}"}
+    return gd
+
+
 def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                         covariates: list, outcome_type: str = "auto",
                         cluster_col: str | None = None) -> dict:
@@ -1483,7 +1574,9 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                     {"variable": var, "OR_adj": or_adj, "CI_95": [ci_low, ci_up], "p": p},
                     ly_do_mo_hinh, ("OR_adj", "CI_95", "p")))
             out = {"model": "logistic", "n": len(data), "aic": round(model.aic, 2),
-                   "results": results, "convergence": converged}
+                   "results": results, "convergence": converged,
+                   # 05/12/2026 (G6-AUTO-15): EPV của mô hình ĐÃ chạy — Peduzzi 1996 (≥ 10 biến cố/tham số)
+                   "so_bien_co": n_events, "so_tham_so": len(predictors)}
             if ly_do_mo_hinh:
                 out["khong_hoi_tu"] = True
                 out["ly_do"] = ly_do_mo_hinh
@@ -1492,6 +1585,7 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
             model = sm.OLS(y, X).fit(**fit_cum)
             coefs = model.params
             conf = model.conf_int()
+            gia_dinh = chan_doan_tuyen_tinh(model, y, X, bool(cluster_col))
             results = []
             for var in coefs.index:
                 if var == "const":
@@ -1501,7 +1595,7 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                 p = round(float(model.pvalues[var]), 4)
                 results.append({"variable": var, "beta": beta, "CI_95": ci, "p": p})
             return _gan_thong_tin_cum({"model": "linear", "n": len(data), "r_squared": round(model.rsquared, 4),
-                                       "results": results}, data, cluster_col)
+                                       "results": results, "gia_dinh": gia_dinh}, data, cluster_col)
     except Exception as e:
         # Lỗi ở đây gồm cả lỗi DỮ LIỆU (kiểu biến, ma trận suy biến) — không chỉ không hội tụ; ghi đúng bản chất.
         return {"error": str(e), "note": "[CẦN BIOSTATISTICIAN — mô hình không chạy được (dữ liệu đầu vào, ma trận "
@@ -1582,7 +1676,9 @@ def conditional_logit_model(df: pd.DataFrame, outcome_col: str, group_col: str, 
     except Exception as e:  # noqa: BLE001 — ma trận suy biến/không hội tụ: ghi đúng bản chất như multivariate_model
         return {"error": str(e), "note": "[CẦN BIOSTATISTICIAN — hồi quy có điều kiện không chạy được]", **chung}
     out = {**chung, "results": results, "crude": crude, "convergence": not ly_do,
-           "phuong_phap": "hợp lý có điều kiện chính xác (statsmodels ConditionalLogit, Newton); KTC Wald, p z"}
+           "phuong_phap": "hợp lý có điều kiện chính xác (statsmodels ConditionalLogit, Newton); KTC Wald, p z",
+           # 05/12/2026 (G6-AUTO-15): EPV của mô hình ĐÃ chạy (rào EPV ở trên dùng cùng hai số này)
+           "so_bien_co": n_events, "so_tham_so": len(predictors)}
     if ly_do:
         out["khong_hoi_tu"] = True
         out["ly_do"] = ly_do
@@ -1706,7 +1802,11 @@ def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covaria
                "phuong_sai": (f"sandwich theo cụm «{cluster_col}» (CR1: G/(G−1)·(N−1)/(N−K), suy luận t(G−1)) — Zou & "
                               "Donner, PMID 22072596" if cluster_col else "HC0 (sandwich) — Zou 2004 PMID 15033648"),
                "tho": tho, "results": dong(m, conf, ly_do, tat_ca, "PR_adj"),
-               "nhom_bien": {b: ds for b, ds in nhom_bien}}
+               "nhom_bien": {b: ds for b, ds in nhom_bien},
+               # 05/12/2026 (G6-AUTO-15): χ² Pearson / bậc tự do phần dư — chỉ là thông tin: sai số vững (sandwich)
+               # không dựa trên giả định phương sai = trung bình (Zou 2004, PMID 15033648)
+               "phan_tan_pearson": (round(float(m.pearson_chi2 / m.df_resid), 4)
+                                    if getattr(m, "df_resid", 0) else None)}
         if cluster_col:
             out.update(cov_type="cluster", cluster={"cot": cluster_col, "so_cum": so_cum})
         if ly_do:
@@ -2296,6 +2396,21 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
             f"báo (cần ≥ 10 biến cố/biến — Peduzzi 1995, J Clin Epidemiol 1995;48(12):1503-1510)."
         )
 
+    def _schoenfeld(cph, cols: list) -> dict:
+        """Kiểm định phần dư Schoenfeld (Grambsch & Therneau 1994, Biometrika 81:515–526) cho giả định nguy cơ tỷ lệ —
+        lifelines `proportional_hazard_test`, biến đổi thời gian theo hạng (time_transform="rank"). 05/12/2026
+        (G6-AUTO-15): trước đây đường chính KHÔNG kiểm PH (Schoenfeld chỉ có trong khuôn CLI cũ, in ra rồi bỏ)."""
+        try:
+            from lifelines.statistics import proportional_hazard_test  # noqa: PLC0415
+
+            bang = proportional_hazard_test(cph, data[cols], time_transform="rank").summary
+            theo = {str(i): {"chi2": round(float(bang.loc[i, "test_statistic"]), 3),
+                             "p": round(float(bang.loc[i, "p"]), 4)} for i in bang.index}
+            return {"phuong_phap": "Schoenfeld — lifelines proportional_hazard_test, time_transform='rank'",
+                    "theo_bien": theo, "bien_nhom": group_col, "p_nhom": (theo.get(group_col) or {}).get("p")}
+        except Exception as exc:  # noqa: BLE001 — không tính được ⇒ ghi lỗi, G6-AUTO-15 coi là chưa đo được
+            return {"loi": f"{type(exc).__name__}: {exc}"}
+
     def _fit(cols: list) -> dict:
         cph = CoxPHFitter()
         _, caught = _chay_fit_bat_canh_bao(
@@ -2315,6 +2430,7 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
         return _gan_co_khong_hoi_tu({
             "HR": round(hr, 3), "CI_95": [round(ci_low, 3), round(ci_up, 3)],
             "p": round(p, 4), "concordance": round(float(cph.concordance_index_), 4),
+            "schoenfeld": _schoenfeld(cph, cols),
         }, ly_do, ("HR", "CI_95", "p", "concordance"))
 
     try:
@@ -3796,6 +3912,11 @@ def main():
     g3_cp = _load_checkpoint(args.study, "G3")
     hypothesis_type = g3_cp.get("hypothesis_type", "superiority")
     hypothesis_margin = g3_cp.get("margin")
+    # 05/12/2026 (Đ6): biến thể thiết kế khai ở G1 (bắt chéo, bậc thang, trước–sau, ITS…) — có cặp/đo lặp/cụm theo thời
+    # gian nên NNT từ so sánh thô hai nhóm KHÔNG đúng phương pháp ⇒ không tính (thiết kế song song chuẩn mới tính)
+    import bien_the_thiet_ke as BTT  # noqa: PLC0415
+
+    bien_the_g1 = str(BTT.khoi(GC.load_study_meta(_thu_muc_de_tai(args.study))).get("ma") or "")
     if hypothesis_type and hypothesis_type != "superiority":
         print(f"ℹ️  G3 checkpoint: hypothesis_type={hypothesis_type}, margin={hypothesis_margin} "
               "— sẽ diễn giải kết cục chính theo khung này (không chỉ p-value superiority).")
@@ -4212,6 +4333,12 @@ def main():
                                               kc_hieu_so_pp=args.kc_hieu_so)
                 if design_code == "case_control":
                     res = bo_hieu_so_benh_chung(res)
+                elif (design_code in THIET_KE_NGUY_CO_TICH_LUY and hypothesis_type not in GIA_THUYET_SO_VOI_BIEN
+                      and not bien_the_g1):
+                    # 05/12/2026 Đ6: NNT có nguồn trong tệp kết quả — chỉ thiết kế song song chuẩn, giả thuyết vượt
+                    # trội. Không kém hơn/tương đương: độ lớn lâm sàng so với BIÊN đã khoá ở G3
+                    # (interpret_hypothesis_type), NNT không phải thước đo của khung đó.
+                    res = them_nnt(res)
                 if bo_ghep and not res.get("error"):
                     res["ghep_ca_the"] = GHI_CHU_OR_THO_GHEP_CA_THE
         except (ZeroDivisionError, ValueError) as exc:
@@ -4221,6 +4348,8 @@ def main():
         res_txt = format_outcome_text(res, args.outcome, hypothesis_interp)
         if res.get("hieu_so_khong_ap_dung"):
             res_txt = res_txt.rstrip("\n") + f"\n  Hiệu số nguy cơ: không báo — {res['hieu_so_khong_ap_dung']}\n"
+        if dong_nnt(res):
+            res_txt = res_txt.rstrip("\n") + "\n" + dong_nnt(res)
         if res.get("ghep_ca_the"):
             res_txt = res_txt.rstrip("\n") + f"\n  Ghép cặp cá thể: {res['ghep_ca_the']}\n"
         (prefix.parent / f"{args.gate}_table2_main_outcome.txt").write_text(res_txt, encoding="utf-8", newline="\n")

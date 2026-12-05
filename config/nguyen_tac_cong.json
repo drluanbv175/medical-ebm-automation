@@ -623,7 +623,8 @@
      "G6-AUTO-02",
      "G6-AUTO-03",
      "G6-AUTO-07",
-     "G6-AUTO-11"
+     "G6-AUTO-11",
+     "G6-AUTO-16"
     ],
     "chung": [
      "KH",
@@ -660,6 +661,20 @@
      "KQ"
     ],
     "ai_lam": "Hệ (dien-giai-ket-qua); cổng G6 chấm bằng dien_giai_ket_qua.kiem"
+   },
+   {
+    "ma": "NTC-G6-6",
+    "ten": "Giả định của phương pháp được kiểm và xử lý theo SAP",
+    "noi_dung": "Mỗi mô hình chính ghi chẩn đoán giả định vào tóm tắt (Cox: Schoenfeld; thứ bậc: Brant; Poisson: quá phân tán; logistic: EPV/tách biệt; tuyến tính: phần dư/HC3; cụm: số cụm) + cách xử lý theo SAP khi vi phạm.",
+    "can_cu": "SAMPL (Lang & Altman 2015, PMID 25441757)",
+    "tieu_chi": [
+     "G6-AUTO-15"
+    ],
+    "chung": [
+     "KH",
+     "HL"
+    ],
+    "ai_lam": "Hệ (máy chặn)"
    }
   ],
   "G7": [
@@ -1058,6 +1073,20 @@
    "nguoi": "bac_si",
    "hinh_thuc": "lời gõ trong chat",
    "pham_vi": "phương án (b) của gói quyết định cổng G6 (audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md), phần ánh xạ (i) cho NTC-G6-1: NTC-G6-1 += G6-AUTO-13 (SAP đã chạy TRỌN theo đặc tả đã duyệt — chỉ mục chay_sap_g6) · G6-AUTO-14 (sha256 đo lúc chạy ↔ manifest khoá ↔ tệp khoá đo lại); chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
+   "loi_bac_si": "Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị (vì phương án đó được đưa ra dựa trên tất cả nguyên tắc hệ thống xây dựng và được cho là tốt nhất)"
+  },
+  {
+   "ngay": "2026-12-05",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "phương án (b) của gói quyết định cổng G6 (audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md), phần ánh xạ (i) cho NTC-G6-3: NTC-G6-3 += G6-AUTO-16 (đa so sánh khớp SAP §8 — p hiệu chỉnh Bonferroni/Holm/FDR tính lại khớp chỉ mục chay_sap_g6, phân tích phụ/nhóm nhỏ có p ngoài họ dán nhãn thăm dò); chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
+   "loi_bac_si": "Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị (vì phương án đó được đưa ra dựa trên tất cả nguyên tắc hệ thống xây dựng và được cho là tốt nhất)"
+  },
+  {
+   "ngay": "2026-12-05",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "phương án (b) của gói quyết định cổng G6 (audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md), phần (ii): THÊM nguyên tắc riêng NTC-G6-6 «Giả định của phương pháp được kiểm và xử lý theo SAP» — tên, nội dung (Đ3 của gói) và căn cứ SAMPL (PMID 25441757) chép nguyên văn từ gói đã trình — kèm tiêu chí máy G6-AUTO-15 (chẩn đoán giả định của mô hình chính trong tóm tắt lượt chạy, phán theo cách xử lý ô «Giả định» SAP §5 định trước); 58 → 59 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
    "loi_bac_si": "Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị (vì phương án đó được đưa ra dựa trên tất cả nguyên tắc hệ thống xây dựng và được cho là tốt nhất)"
   }
  ]

@@ -2453,7 +2453,7 @@
    "ma": "KC-ITS-A7-HIEP-BIEN",
    "chot": "[ITS·A7] dòng Covariates của A7 truyền cờ ITS",
    "tep": "tools/run_g6_auto.py",
-   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}` | \"",
+   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}` | \"",
    "moi": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code)}` | \"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2477,7 +2477,7 @@
    "ma": "KC-ITS-BT-TUONG-TAC",
    "chot": "[ITS·biến thể] tuong_tac_sap7 đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"tuong_tac_sap7\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"tuong_tac_sap7\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2613,7 +2613,7 @@
    "ma": "KC-ITS-BT-NHIEU",
    "chot": "[ITS·biến thể] nhieu_g10 đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"nhieu_g10\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"nhieu_g10\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2637,7 +2637,7 @@
    "ma": "KC-ITS-HINH-BT",
    "chot": "[ITS·biến thể] thiet_ke_hinh đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"thiet_ke_hinh\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"thiet_ke_hinh\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2677,7 +2677,7 @@
    "ma": "KC-ITS-BT-NHAN",
    "chot": "[ITS·biến thể] nhan_thiet_ke đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"nhan_thiet_ke\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"nhan_thiet_ke\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2709,8 +2709,8 @@
    "ma": "KC-ITS-BT-BAN-THAO",
    "chot": "[ITS·biến thể] ban_thao_g7 đọc đúng khoá",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = v.get(khoa) if isinstance(v, dict) else None",
-   "moi": "    v = None",
+   "cu": "    v = tra(meta).get(\"ban_thao_g7\")\n    v = _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None",
+   "moi": "    v = tra(meta).get(\"ban_thao_g7\")\n    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3373,7 +3373,7 @@
    "ma": "M7-G6-SAP4-CHON",
    "chot": "[trước–sau G4] SAP §4 chọn phương pháp theo loại kết cục",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "        v = v.get(str(ts.get(\"ket_cuc\") or \"lien_tuc\"))\n",
+   "cu": "        v = v.get(str(_tham_so_khoi(meta).get(\"ket_cuc\") or \"lien_tuc\"))\n",
    "moi": "        v = v.get(\"lien_tuc\")\n",
    "test": "tests/test_truoc_sau_g6_20261205.py"
   },
@@ -3381,7 +3381,7 @@
    "ma": "M7-G6-SAP4-GHEP",
    "chot": "[trước–sau G4] không ghép cặp ⇒ giữ dòng của mã chuỗi",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "        if CMB._khong_ghep_cap(ts.get(\"ghep_cap\", True)):\n            return None\n",
+   "cu": "        if not truoc_sau_ghep_cap(meta):\n            return None\n",
    "moi": "        if False:\n            return None\n",
    "test": "tests/test_truoc_sau_g6_20261205.py"
   },

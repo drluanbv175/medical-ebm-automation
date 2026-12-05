@@ -102,9 +102,14 @@ def test_chung_h_dau_cuoi_g6_8_thiet_ke_toi_ready_va_xac_nhan_gan_dau(tmp_path, 
             if k["pass"] is not True and k["id"] != "G6-HUMAN-01"
             and not (thiet_ke == "qualitative" and k["id"] in ("G6-AUTO-02", "G6-AUTO-03"))]
     # 05/12/2026 (G6-AUTO-13/14, phương án (b) bác sĩ duyệt): script đã sinh + kiểm nhưng SAP CHƯA chạy trên dữ liệu
-    # khoá ⇒ bản nháp, lý do DUY NHẤT là G6-AUTO-13 ◌ (diễn giải 12 và nguồn gốc 14 chưa đo được vì chưa có kết quả).
+    # khoá ⇒ bản nháp, lý do DUY NHẤT là G6-AUTO-13 ◌ (diễn giải 12 và nguồn gốc 14 chưa đo được vì chưa có kết quả;
+    # 05/12/2026 khối 2: đa so sánh 16 cũng chưa đo được khi chưa có chỉ mục — không phải vi phạm; khối 3: giả định
+    # mô hình chính 15 cũng vậy — chưa có lượt chạy thì chưa có chẩn đoán).
     assert bao["status"] == "DRAFT_NEEDS_HUMAN_PARAMETERS", chua
-    assert [c for c in chua if c[0] not in ("G6-AUTO-12", "G6-AUTO-13", "G6-AUTO-14")] == [], chua
+    assert [c for c in chua if c[0] not in ("G6-AUTO-12", "G6-AUTO-13", "G6-AUTO-14", "G6-AUTO-15",
+                                            "G6-AUTO-16")] == [], chua
+    assert _ck(bao, "G6-AUTO-16")["pass"] is None and "chưa có chỉ mục" in _ck(bao, "G6-AUTO-16")["detail"]
+    assert _ck(bao, "G6-AUTO-15")["pass"] is None and "chưa có chỉ mục" in _ck(bao, "G6-AUTO-15")["detail"]
     assert _ck(bao, "G6-AUTO-13")["pass"] is None and "chưa có chỉ mục G6_SAP_ket_qua.json" in \
         _ck(bao, "G6-AUTO-13")["detail"]
     # Thống kê viên chạy TRỌN SAP theo đặc tả đã duyệt (đồ gá phủ đủ SAP của thiết kế) ⇒ READY
@@ -220,6 +225,14 @@ _R_DUOC = "SEED <- 2026\nset.seed(SEED)\nalpha <- 0.05\nfit <- lm(diem ~ tuoi, d
 @pytest.fixture()
 def g4_khoa_gia(monkeypatch):
     monkeypatch.setattr(G6Q, "_g4_da_khoa", lambda *a, **k: (True, "giả lập: sổ cái + G4 PASS_G4_SAP_LOCKED"))
+
+
+@pytest.fixture()
+def g5_ky_gia(monkeypatch):
+    """05/12/2026 (G6-AUTO-15): đề tài đã chạy SAP thì có tóm tắt kết quả ⇒ G6-AUTO-06 áp kiểm thứ tự khoá — manifest
+    THẬT của đồ gá, chỉ chữ ký G5 là giả lập (như G4 ở trên)."""
+    monkeypatch.setattr(G6Q, "_g5_da_khoa", lambda study, thu_muc, root: (
+        True, json.loads((Path(thu_muc) / "DATA_LOCK_manifest.json").read_text(encoding="utf-8"))))
 
 
 @pytest.mark.parametrize(("scripts", "thieu"), [
@@ -443,7 +456,7 @@ def test_g6_09_seed_sap_chua_chot_thi_g6_draft(tmp_path, g4_khoa_gia):
     ({"dau_van_tay_chot": "0" * 16}, "dau_van_tay_chot"),
     ({"reviewed_by_role": "PI_ASSISTANT"}, "reviewed_by_role"),
 ])
-def test_g6_10_xac_nhan_khong_hop_le_thi_khong_pass(tmp_path, g4_khoa_gia, ghi_de, ly_do):
+def test_g6_10_xac_nhan_khong_hop_le_thi_khong_pass(tmp_path, g4_khoa_gia, g5_ky_gia, ghi_de, ly_do):
     d = _de_tai_tay(tmp_path, {"01.R": _R_DUOC},
                     cp={"run_date": "2026-10-04", "variables_detected": {"outcome": "diem"}})
     _G6LT.ghi(d)  # 05/12/2026: PASS đòi SAP đã chạy TRỌN trên dữ liệu khoá (G6-AUTO-13/14) — đồ gá mang trạng thái đó

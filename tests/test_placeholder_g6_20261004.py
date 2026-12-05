@@ -42,6 +42,17 @@ def _g4_khoa_that(monkeypatch):
     monkeypatch.setattr(G6, "_g4_da_khoa", lambda *a, **k: (True, "giả lập: sổ cái + G4 PASS_G4_SAP_LOCKED"))
 
 
+def _g5_ky_that(study, thu_muc, root):
+    """Giả lập «dữ liệu đã khoá + G5 đã ký thật» (05/12/2026, G6-AUTO-15): đề tài điền thật đã chạy SAP thì có tóm tắt
+    kết quả ⇒ G6-AUTO-06 áp kiểm thứ tự khoá — manifest THẬT của đồ gá, chỉ chữ ký G5 là giả lập (như G4 ở trên)."""
+    return True, json.loads((Path(thu_muc) / "DATA_LOCK_manifest.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(autouse=True)
+def _g5_khoa_that(monkeypatch):
+    monkeypatch.setattr(G6, "_g5_da_khoa", _g5_ky_that)
+
+
 SEED_THAT = "Seed ngẫu nhiên: set.seed(2026) cho bootstrap/đa phép gán."
 ALPHA_THAT = "Alpha: 0.05 hai phía."
 

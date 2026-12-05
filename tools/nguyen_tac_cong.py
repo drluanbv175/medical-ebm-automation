@@ -68,7 +68,10 @@ SCHEMA = "nguyen_tac_cong/v1"
 # ba của «duyet_anh_xa».
 # 05/12/2026: bác sĩ duyệt phương án (b) của gói quyết định cổng G6 — phần NTC-G6-1 += G6-AUTO-13 (chạy trọn SAP) ·
 # G6-AUTO-14 (nguồn gốc dữ liệu khoá) — bản ghi thứ tư của «duyet_anh_xa».
-BAM_DA_DUYET = "bacd031d4728aa019ddf430ed9e32a90246045c47ccde61e052ff0ceac186063"
+# 05/12/2026 (cùng lời duyệt phương án (b)): NTC-G6-3 += G6-AUTO-16 (đa so sánh khớp SAP §8) — bản ghi thứ năm.
+# 05/12/2026 (cùng lời duyệt phương án (b), phần (ii)): THÊM NTC-G6-6 «Giả định của phương pháp được kiểm và xử lý theo
+# SAP» kèm G6-AUTO-15 (58 → 59 nguyên tắc riêng) — bản ghi thứ sáu.
+BAM_DA_DUYET = "63d5e4d6750a6c2656a5093fa8b4a267e018851fa12d427c1d0ee21a1b1de83d"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
