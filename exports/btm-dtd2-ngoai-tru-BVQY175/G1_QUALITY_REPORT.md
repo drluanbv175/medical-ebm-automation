@@ -1,6 +1,6 @@
 # BÁO CÁO CHẤT LƯỢNG G1 — btm-dtd2-ngoai-tru-BVQY175
 
-**Trạng thái:** `DRAFT_READY_NEEDS_HUMAN_REVIEW`
+**Trạng thái:** `PASS_G1_CONFIRMED`
 
 ## Kiểm tra tự động
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
@@ -19,6 +19,7 @@
 | G1-AUTO-05 | Đủ bộ A1b/A2/A2b/A13/A13b và các phần bắt buộc | PASS | 5/5 artifact có mặt và qua kiểm cấu trúc |
 | G1-AUTO-07 | Đề cương lõi không còn ô trống thuộc phạm vi G1 (dòng hoãn cho cổng sau được bỏ qua) | PASS | mọi dòng thuộc G1 của PHẦN 0 đã có nội dung |
 | G1-AUTO-06 | Có định danh PMID/DOI khớp chuỗi trong Evidence Ledger (CHƯA xác minh qua PubMed/Crossref — việc đó thuộc cổng A12 kiem-chung-trich-dan) | PASS | 90 PMID/DOI được thu, ledger_traceable=True (khớp CHUỖI, KHÔNG gọi PubMed để xác minh tồn tại) |
+| G1-AUTO-08 | Sổ rủi ro phủ khâu phân tích số liệu và khâu khống chế sai lệch | PASS | «phân tích số liệu»: R12, R13; «khống chế sai lệch»: R10, R11, R12, R13 |
 
 ## Xác nhận người thật
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
@@ -30,7 +31,7 @@
 | G1-HUMAN-05 | Estimand đủ 5 thuộc tính khi là RCT | PASS | N/A cho thiết kế không phải RCT |
 | G1-HUMAN-06 | Đề cương lõi, kiểm soát sai lệch và tính khả thi được xác nhận | PASS | protocol_core_confirmed=True; bias_controls_confirmed=True; feasibility_confirmed=True |
 | G1-HUMAN-07 | Khoảng trống và nội dung trích dẫn đã được người thật đọc lại | PASS | evidence_review_confirmed=True; identifiers=90 |
-| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | REVIEW | reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-02T17:38:27+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận bf5ea4ffe3612398 ≠ hiện tại 01bae922182beffc) — chủ nhiệm đọc lại rồi xác nhận lại |
+| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | PASS | reviewed_by_role=chủ nhiệm; reviewed_at=2026-12-05T08:14:15+07:00; xác nhận gắn đúng nội dung hiện tại |
 
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |

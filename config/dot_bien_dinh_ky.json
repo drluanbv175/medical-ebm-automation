@@ -2952,6 +2952,70 @@
    "cu": "cha[i] == \"qms\" and cha[i + 1] == \"luu_tru\"",
    "moi": "cha[i + 1] == \"luu_tru\"",
    "test": "tests/test_verify_exports_integrity_20261205_tat_ca_json.py"
+  },
+  {
+   "ma": "M4-CAPA-MO-KHOA-CUA-CAPA",
+   "chot": "[CAPA] chỉ MO_KHOA của CHÍNH CAPA mới tính là đã mở lại",
+   "tep": "tools/capa.py",
+   "cu": "             if x.get(\"loai\") == \"MO_KHOA\" and (x.get(\"chi_tiet\") or {}).get(\"capa\") == ma}",
+   "moi": "             if x.get(\"loai\") == \"MO_KHOA\"}",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M4-CAPA-CHI-KHAU-TRONG-SO",
+   "chot": "[CAPA] khâu chưa vào sổ khoá không phải mở lại",
+   "tep": "tools/capa.py",
+   "cu": "    can = [g for g in mo_lai if g in da_khoa]",
+   "moi": "    can = list(mo_lai)",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M4-CAPA-CHAN-CHO-DANH-GIA",
+   "chot": "[CAPA] chuyen → CHO_DANH_GIA_HIEU_LUC chặn khi khâu chưa mở lại",
+   "tep": "tools/capa.py",
+   "cu": "    if dich == \"CHO_DANH_GIA_HIEU_LUC\" and not lui:",
+   "moi": "    if False:",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M4-CAPA-CHAN-DONG",
+   "chot": "[CAPA] dong chặn khi khâu chưa mở lại",
+   "tep": "tools/capa.py",
+   "cu": "    chua = khau_chua_mo_theo_capa(qms_dir, capa)  # 05/12/2026 (M4) — vết hỏng ⇒ ValueError ⇒ không đóng",
+   "moi": "    chua = []",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M4-CAPA-KIEM-SO-DO-KHI-MUON",
+   "chot": "[CAPA] kiem_so: tới đánh giá hiệu lực/đóng mà chưa mở lại ⇒ ĐỎ",
+   "tep": "tools/capa.py",
+   "cu": "                    muon = THU_TU[c[\"trang_thai\"]] >= THU_TU[\"CHO_DANH_GIA_HIEU_LUC\"]",
+   "moi": "                    muon = False",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M4-CAPA-KIEM-SO-KHONG-DO-DUOC",
+   "chot": "[CAPA] kiem_so: sổ khoá hỏng ⇒ vàng «chưa đo được», không im",
+   "tep": "tools/capa.py",
+   "cu": "                vang.append(f\"{ma}: chưa đo được khâu đã mở theo CAPA — {ex}\")",
+   "moi": "                pass",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M4-CAPA-DS-DAU-GOVERNOR",
+   "chot": "[CAPA] ds đánh dấu ⛔ khâu chưa mở lại cho governor ④",
+   "tep": "tools/capa.py",
+   "cu": "                            td = f\" ⛔ chưa mở lại {','.join(chua)} (so_khoa mo)\" + td",
+   "moi": "                            td = td",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M4-CAPA-TRANG-THAI-PHAI-DA-MO",
+   "chot": "[CAPA] MO/DA_PHAN_TICH chưa tới lúc mở khoá — không báo",
+   "tep": "tools/capa.py",
+   "cu": "KHAU_PHAI_DA_MO = (\"DANG_KHAC_PHUC\", \"CHO_DANH_GIA_HIEU_LUC\", \"DONG\")",
+   "moi": "KHAU_PHAI_DA_MO = (\"MO\", \"DA_PHAN_TICH\", \"DANG_KHAC_PHUC\", \"CHO_DANH_GIA_HIEU_LUC\", \"DONG\")",
+   "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
   }
  ]
 }
