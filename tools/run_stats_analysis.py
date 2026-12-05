@@ -504,6 +504,57 @@ def bo_hieu_so_benh_chung(res: dict) -> dict:
     return ra
 
 
+# 05/12/2026 (Đ6 — mở rộng G6-AUTO-12, NTC-G6-5; bác sĩ duyệt phương án (b)): kết cục nhị phân chính của thử nghiệm/
+# thuần tập (nguy cơ tích luỹ) báo số cần điều trị/phơi nhiễm để thêm hoặc bớt MỘT biến cố. Người diễn giải từng tự tính
+# 1/hiệu số rồi làm tròn GẦN NHẤT, không ai đối chiếu được với tệp kết quả. Quy tắc: NNT = 1/|hiệu số nguy cơ| làm tròn
+# LÊN số nguyên (Laupacis 1988, PMID 3374545; Altman 1998, BMJ 317:1309, PMID 9804726); KTC 95% của NNT = nghịch đảo hai
+# cận KTC hiệu số, CHỈ khi KTC đó không chứa 0 — chứa 0 thì KTC của NNT đi qua vô cực, không báo một NNT điểm (Altman
+# 1998). Có ước lượng theo cụm ⇒ dùng hiệu số + KTC theo cụm (KTC thô bỏ qua tương quan trong cụm).
+#: giả thuyết so với biên (G3 `hypothesis_type`) — không tính NNT
+GIA_THUYET_SO_VOI_BIEN = ("non_inferiority", "equivalence")
+NNT_KHONG_BAO = ("KTC 95% của hiệu số nguy cơ chứa 0 — không báo NNT điểm (KTC của NNT đi qua vô cực, báo dạng "
+                 "«NNTB … → vô cực → NNTH …»; Altman 1998, PMID 9804726)")
+
+
+def them_nnt(res: dict) -> dict:
+    """Thêm `nnt` (⌈1/|hiệu số|⌉), `nnt_chinh_xac` (1/|hiệu số|, bốn lẻ), `nnt_ci_95` (1/|cận xa|, 1/|cận gần|, một lẻ),
+    `nnt_tu` ("cum"/"tho") khi KTC 95% của hiệu số nguy cơ không chứa 0; chứa 0 ⇒ chỉ `nnt_ghi_chu`. Không gán
+    NNTB/NNTH: engine không biết nhóm nào là can thiệp, kết cục là lợi hay hại — người diễn giải gọi tên theo bối
+    cảnh."""
+    if not isinstance(res, dict) or res.get("error") or res.get("outcome_type") != "binary":
+        return res
+    cum = res.get("cum") if isinstance(res.get("cum"), dict) else {}
+    if cum.get("risk_diff_ci_95_cum") and cum.get("risk_diff_cum") is not None:
+        rd, kc, nguon = cum["risk_diff_cum"], cum["risk_diff_ci_95_cum"], "cum"
+    elif res.get("risk_diff_ci_95") and res.get("risk_diff") is not None:
+        rd, kc, nguon = res["risk_diff"], res["risk_diff_ci_95"], "tho"
+    else:
+        return res
+    lo, hi = float(kc[0]), float(kc[1])
+    ra = dict(res)
+    if lo <= 0 <= hi or not rd:
+        ra["nnt_ghi_chu"] = NNT_KHONG_BAO
+        return ra
+    gan, xa = sorted((abs(lo), abs(hi)))
+    ra["nnt"] = math.ceil(round(1 / abs(float(rd)), 9))
+    ra["nnt_chinh_xac"] = round(1 / abs(float(rd)), 4)  # 4 lẻ: người viết chép 1 hay 2 lẻ đều so được
+    ra["nnt_ci_95"] = (round(1 / xa, 1), round(1 / gan, 1))
+    ra["nnt_tu"] = nguon
+    return ra
+
+
+def dong_nnt(res: dict) -> str:
+    """Dòng NNT cho Bảng 2 (rỗng khi không có gì để báo)."""
+    if res.get("nnt") is not None:
+        a, b = res["nnt_ci_95"]
+        tu = " — từ hiệu số theo cụm" if res.get("nnt_tu") == "cum" else ""
+        return (f"  NNT = {res['nnt']} (1/|hiệu số nguy cơ| = {res['nnt_chinh_xac']}, làm tròn lên; 95%CI {a}–{b})"
+                f"{tu} — Altman 1998, PMID 9804726\n")
+    if res.get("nnt_ghi_chu"):
+        return f"  NNT: không báo — {res['nnt_ghi_chu']}\n"
+    return ""
+
+
 # 23/11/2026 (G7 phát hiện G6 lệch SAP ở thử nghiệm không kém hơn): SAP §4 khai «Hiệu tỷ lệ (risk difference) + 95%CI
 # (Newcombe)» nhưng engine luôn tính KTC Wald và không ghi tên phương pháp — kết luận không kém hơn đọc VỊ TRÍ cận KTC
 # so với biên Δ, nên đổi phương pháp KTC có thể đổi kết luận. Nay: SAP khai phương pháp nào, đặc tả G6 truyền đúng
@@ -3861,6 +3912,11 @@ def main():
     g3_cp = _load_checkpoint(args.study, "G3")
     hypothesis_type = g3_cp.get("hypothesis_type", "superiority")
     hypothesis_margin = g3_cp.get("margin")
+    # 05/12/2026 (Đ6): biến thể thiết kế khai ở G1 (bắt chéo, bậc thang, trước–sau, ITS…) — có cặp/đo lặp/cụm theo thời
+    # gian nên NNT từ so sánh thô hai nhóm KHÔNG đúng phương pháp ⇒ không tính (thiết kế song song chuẩn mới tính)
+    import bien_the_thiet_ke as BTT  # noqa: PLC0415
+
+    bien_the_g1 = str(BTT.khoi(GC.load_study_meta(_thu_muc_de_tai(args.study))).get("ma") or "")
     if hypothesis_type and hypothesis_type != "superiority":
         print(f"ℹ️  G3 checkpoint: hypothesis_type={hypothesis_type}, margin={hypothesis_margin} "
               "— sẽ diễn giải kết cục chính theo khung này (không chỉ p-value superiority).")
@@ -4277,6 +4333,12 @@ def main():
                                               kc_hieu_so_pp=args.kc_hieu_so)
                 if design_code == "case_control":
                     res = bo_hieu_so_benh_chung(res)
+                elif (design_code in THIET_KE_NGUY_CO_TICH_LUY and hypothesis_type not in GIA_THUYET_SO_VOI_BIEN
+                      and not bien_the_g1):
+                    # 05/12/2026 Đ6: NNT có nguồn trong tệp kết quả — chỉ thiết kế song song chuẩn, giả thuyết vượt
+                    # trội. Không kém hơn/tương đương: độ lớn lâm sàng so với BIÊN đã khoá ở G3
+                    # (interpret_hypothesis_type), NNT không phải thước đo của khung đó.
+                    res = them_nnt(res)
                 if bo_ghep and not res.get("error"):
                     res["ghep_ca_the"] = GHI_CHU_OR_THO_GHEP_CA_THE
         except (ZeroDivisionError, ValueError) as exc:
@@ -4286,6 +4348,8 @@ def main():
         res_txt = format_outcome_text(res, args.outcome, hypothesis_interp)
         if res.get("hieu_so_khong_ap_dung"):
             res_txt = res_txt.rstrip("\n") + f"\n  Hiệu số nguy cơ: không báo — {res['hieu_so_khong_ap_dung']}\n"
+        if dong_nnt(res):
+            res_txt = res_txt.rstrip("\n") + "\n" + dong_nnt(res)
         if res.get("ghep_ca_the"):
             res_txt = res_txt.rstrip("\n") + f"\n  Ghép cặp cá thể: {res['ghep_ca_the']}\n"
         (prefix.parent / f"{args.gate}_table2_main_outcome.txt").write_text(res_txt, encoding="utf-8", newline="\n")

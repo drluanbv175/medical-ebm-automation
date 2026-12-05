@@ -88,7 +88,7 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.7.0"  # 05/12/2026: + G6-AUTO-15 (giả định mô hình chính kiểm và xử lý theo SAP §5 — NTC-G6-6)
+VERSION = "1.8.0"  # 05/12/2026: G6-AUTO-12 + ý nghĩa lâm sàng (Đ6: MCID khoá ở G3 · nhãn KTC/MCID · hiệu số + NNT)
 # 1.6.0 (05/12/2026): G6-AUTO-16 (đa so sánh khớp SAP §8 — NTC-G6-3)
 # 1.5.0 (05/12/2026): G6-AUTO-13 (chạy TRỌN SAP) + G6-AUTO-14 (nguồn gốc dữ liệu khoá) — NTC-G6-1
 # 1.4.0 (23/11/2026): G6-AUTO-09 thêm phần lượt chạy — phương pháp SAP §4 ↔ tóm tắt G6 đã chạy
@@ -1085,6 +1085,9 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     # ước lượng + KTC 95% truy nguyên tệp kết quả, tách ý nghĩa thống kê/lâm sàng, không ngôn ngữ nhân quả với thiết kế
     # quan sát, không «gần có ý nghĩa». Chưa có bản ⇒ ◌ «chưa đo được» (không bao giờ ✅). Lỗi VĂN PHONG (nói quá) là
     # lỗi liêm chính ⇒ chặn; lỗi số liệu/bảng ⇒ chưa đạt, cổng ở bản nháp.
+    # 05/12/2026 (Đ6, phương án (b) bác sĩ duyệt — mở rộng phép kiểm, NTC-G6-5 đã ánh xạ): + ý nghĩa lâm sàng — MCID
+    # trùng ngưỡng khoá ở G3 (giá trị + PMID/DOI), nhãn KTC so với MCID, kết cục nhị phân chính có hiệu số nguy cơ + KTC
+    # và NNT trùng số engine ghi (dien_giai_ket_qua.kiem_y_nghia_lam_sang).
     trang_thai = _cham_dien_giai(study, thu_muc, add, trang_thai)
 
     # ── G6-AUTO-13 + G6-AUTO-14 (NTC-G6-1; bác sĩ duyệt phương án (b) nguyên văn 05/12/2026) ──
@@ -1403,7 +1406,8 @@ def _cham_dien_giai(study: str, thu_muc: Path, add, trang_thai: str) -> str:
                                 "đã chốt ⇒ chưa kiểm ngôn ngữ nhân quả — chưa đo được trọn")
         return trang_thai
     if not loi:
-        add("G6-AUTO-12", True, f"bản diễn giải qua đủ kiểm số liệu · văn phong · bảng biểu (thiết kế {tk})")
+        add("G6-AUTO-12", True, f"bản diễn giải qua đủ kiểm số liệu · văn phong · bảng biểu · ý nghĩa lâm sàng (thiết "
+                                f"kế {tk})")
         return trang_thai
     noi_qua = [x for x in loi if x.startswith("văn phong:")]
     add("G6-AUTO-12", False, f"{len(loi)} lỗi bản diễn giải: " + "; ".join(loi[:6]) + (" …" if len(loi) > 6 else ""),

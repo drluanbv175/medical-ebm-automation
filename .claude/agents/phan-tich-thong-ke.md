@@ -57,6 +57,11 @@ python medical-ebm-automation/tools/run_stats_analysis.py \
 
 → Đọc `exports/TEN-DE-TAI/G6_analysis_summary.json` → **điền số thật** trực tiếp vào MODULE 4 (Bảng kết quả).
 Cũng sinh `G6_table1_descriptive.txt`, `G6_table2_main_outcome.txt`, `G6_table4_multivariate.txt`, `G6_analysis_syntax.R`.
+**NNT của kết cục nhị phân chính (05/12/2026 — Đ6, G6-AUTO-12):** thử nghiệm/thuần tập song song chuẩn, giả thuyết vượt
+trội ⇒ engine ghi `primary_outcome.nnt` (⌈1/|hiệu số|⌉), `nnt_chinh_xac`, `nnt_ci_95` (nghịch đảo hai cận; Altman 1998,
+PMID 9804726), `nnt_tu` (ưu tiên hiệu số theo cụm) và in dòng «NNT = …» ở Bảng 2; KTC hiệu số chứa 0 ⇒ chỉ `nnt_ghi_chu`.
+Biến thể G1 (bắt chéo, bậc thang, trước–sau…) và NI/tương đương: KHÔNG tính (NNT từ so sánh thô sai phương pháp / thước
+đo là biên). Đây là nguồn DUY NHẤT của NNT mà bản diễn giải G6.5 được chép — không tính lại ở khâu sau.
 
 **G4 theo TRẠNG THÁI SỐNG (14/11/2026, y khoa #255 — đã gộp, N1):** `run_stats_analysis.py`, `run_g6_auto.py` và script
 G6 sinh ra coi G4 đã khoá khi chữ ký sổ cái đúng vai khớp băm SAP HIỆN TẠI VÀ G4 chấm trực tiếp `PASS_G4_SAP_LOCKED`

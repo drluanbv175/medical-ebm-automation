@@ -873,6 +873,10 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
     # thang — bản kế thừa in «hiệu ứng thiết kế 1,71» ở bàn luận và bảng diễn giải
     dg["muc_2"] = dg["muc_2"].replace("; hiệu ứng thiết kế {de}", "")
     dg["bang"] = [{**d, "y_nghia": d["y_nghia"].replace(", hiệu ứng thiết kế {de}", "")} for d in dg["bang"]]
+    # 05/12/2026 (Đ6): hiệu số THÔ của bậc thang bị thời gian lịch gây nhiễu — không quy đổi NNT (engine không tính NNT
+    # khi G1 khai biến thể; bản kế thừa RCT cụm từng ghi «NNT khoảng {nnh}» từ hiệu số thô)
+    dg["bang"] = [{**d, "y_nghia": "Thô, chưa hiệu chỉnh giai đoạn — không quy đổi NNT (thời gian lịch gây nhiễu)"}
+                  if d["lay"] == "hieu_so_nguy_co" and d["gate"] == "G6" else d for d in dg["bang"]]
     dg["muc_4"] = ("Điểm mạnh: thứ tự triển khai do ngẫu nhiên quyết định, mọi phòng khám đều nhận chương trình, so "
                    "sánh cả trong cùng phòng khám (trước–sau khi chuyển) lẫn giữa phòng khám ở cùng giai đoạn; phân "
                    "tích hiệu chỉnh giai đoạn và tính cấu trúc cụm, cỡ mẫu {n} người. Hạn chế: thời gian lịch là "
@@ -1691,7 +1695,8 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["dien_giai"]["bang"] = [
         _dong("Kiểm soát huyết áp tháng 6", "RR hiệu chỉnh (Poisson, sai số theo cụm)", "pr_hieu_chinh", "G6",
               "ICC {icc}, hiệu ứng thiết kế {de}"),
-        _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6", "NNT khoảng {nnh}"),
+        _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
+              "NNT khoảng {nnh} (engine tính từ hiệu số theo cụm)"),
         _dong("Nhóm nhỏ: nữ", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
         _dong("Nhóm nhỏ: nam", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò")]
     hs["dien_giai"]["muc_2"] = (

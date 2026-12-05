@@ -106,7 +106,7 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
             _dong("Kiểm soát huyết áp tháng 6", "RR hiệu chỉnh (Poisson, sai số robust)", "pr_hieu_chinh", "G6",
                   "Khả năng đạt kiểm soát cao hơn khoảng {pct1}% so với {pct0}% ở nhóm chứng"),
             _dong("Kiểm soát huyết áp tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
-                  "Cứ khoảng {nnh} người được nhắn tin thì thêm 1 người đạt kiểm soát (NNT)"),
+                  "Nhắn tin cho {nnh} người thì thêm 1 người đạt kiểm soát (NNT {nnh})"),
             _dong(_GIOI.format(gioi="nữ"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò; cùng chiều chính"),
             _dong(_GIOI.format(gioi="nam"), "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò; KTC rộng hơn"),
             _dong("Độ nhạy: không hiệu chỉnh hiệp biến", "RR", "pr_hieu_chinh", "G6_DN_tho",
@@ -115,9 +115,9 @@ def ho_so_sau_g6() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         muc=(
             ("Nhắn tin nhắc uống thuốc đi kèm tỷ lệ kiểm soát huyết áp tháng 6 cao hơn có ý nghĩa thống kê (RR hiệu "
              "chỉnh {rr}; KTC 95% {rr_duoi}–{rr_tren}; p = {p}). Về ý nghĩa lâm sàng, hiệu số tuyệt đối khoảng "
-             "{rd_phan_tram} điểm phần trăm ({pct1}% so với {pct0}%), tức cần nhắn tin cho khoảng {nnh} người để thêm "
-             "một người đạt kiểm soát. Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm "
-             "sàng."),
+             "{rd_phan_tram} điểm phần trăm ({pct1}% so với {pct0}%), tức NNT {nnh}: cần nhắn tin cho {nnh} người "
+             "để thêm một người đạt kiểm soát. Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ "
+             "lớn lâm sàng."),
             ("Chiều hiệu quả phù hợp với phân tích gộp 16 thử nghiệm của Thakkar và cộng sự (2016): tin nhắn làm tăng "
              "tuân thủ dùng thuốc (OR 2,11; KTC 95% 1,52–2,93; I² 62%) (PMID 26831740). Kết cục của phân tích gộp đó "
              "là tuân thủ, phần lớn tự khai, không phải kiểm soát huyết áp, nên chỉ đối chiếu được chiều tác động; "
