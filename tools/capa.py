@@ -602,6 +602,12 @@ def chuyen(qms_dir: Path, ma: str, dich: str, tac_nhan: Dict[str, str], ly_do: s
     if not thieu and THU_TU[dich] >= THU_TU["DA_PHAN_TICH"]:
         # danh sách đã ghi đạt ⇒ tính LẠI lúc này: khâu mới khoá/gốc mới kể từ lần phân tích ⇒ cũ (bước 3)
         thieu = kiem_tac_dong_moi(capa, qms_dir, tinh_tac_dong)
+    if dich == "CHO_DANH_GIA_HIEU_LUC" and not lui:
+        # 05/12/2026 (M4): khắc phục «xong» mà khâu khai phải mở lại chưa từng được mở phiên bản mới ⇒ chưa sửa tại
+        # nguồn theo P-13 — không cho vào đánh giá hiệu lực.
+        chua = khau_chua_mo_theo_capa(qms_dir, capa)
+        if chua:
+            thieu.append(loi_khau_chua_mo(ma, chua))
     if thieu:
         raise ValueError(f"chưa đủ để sang {dich}: " + "; ".join(thieu))
     moi = copy.deepcopy(capa)
@@ -654,6 +660,51 @@ def _khau_con_mo(qms_dir: Path, ma: str) -> List[str]:
     return sorted(g for g, e in (so.get("cong") or {}).items() if (e or {}).get("mo_boi_capa") == ma)
 
 
+# 05/12/2026 (kiểm toán hệ nghiên cứu, việc M4). Đo trên vết kiểm toán thật: CAPA-20261203-01 của BTM khai
+# `anh_huong.khau_phai_mo_lai` gồm G0 và G3 (cả hai đã khoá trước khi CAPA mở) nhưng vết KHÔNG có sự kiện MO_KHOA nào
+# của CAPA đó cho hai khâu này. `_khau_con_mo` chỉ nhìn khâu ĐANG mở bởi CAPA (`mo_boi_capa`) — khâu CHƯA BAO GIỜ được
+# mở thì không hiện ở đâu, nên CAPA đi tới CHO_DANH_GIA_HIEU_LUC/DONG được mà phiên bản cũ vẫn nằm nguyên: sửa không qua
+# phiên bản mới (trái P-13, bác sĩ 03/12/2026: «Một cổng đã khóa không bao giờ bị chỉnh sửa trực tiếp; nó chỉ được thay
+# thế bằng một phiên bản mới thông qua quy trình thay đổi có kiểm soát.»), và NGUYÊN TẮC TỔNG (a) «sửa đúng khâu rồi
+# khoá» không có bằng chứng.
+def khau_chua_mo_theo_capa(qms_dir: Path, capa: Dict[str, Any],
+                           su_kien: Optional[List[Dict[str, Any]]] = None) -> List[str]:
+    """Khâu trong `anh_huong.khau_phai_mo_lai` (mã cổng hợp lệ) đã có trong sổ khoá mà vết kiểm toán KHÔNG có sự kiện
+    MO_KHOA nào của chính CAPA này (`chi_tiet.capa == ma`). KHÔNG miễn khâu khoá trong lúc CAPA đang mở: phiên bản đó có
+    thể dựng trên bản cũ của khâu gốc — khâu không phải làm lại thì NGƯỜI bỏ khỏi danh sách kèm
+    `anh_huong.ly_do_khong_mo[GN]` (máy thêm, chỉ người bớt — `_ap_tac_dong`). Vết hỏng ⇒ ValueError (không đo được —
+    người gọi xử lý: chặn khi chuyển trạng thái, vàng khi kiểm sổ)."""
+    import so_khoa as K  # noqa: PLC0415 — nhập muộn tránh vòng
+
+    ma = capa.get("ma")
+    mo_lai = [g for g in ((capa.get("anh_huong") or {}).get("khau_phai_mo_lai") or []) if g in Q.CONG]
+    if not mo_lai:
+        return []
+    da_khoa = set((K.doc_so(qms_dir).get("cong") or {}))
+    can = [g for g in mo_lai if g in da_khoa]
+    if not can:
+        return []
+    if su_kien is None:
+        ok, loi, _ = V.kiem_chuoi(qms_dir)
+        if not ok:
+            raise ValueError(f"vết kiểm toán hỏng ({loi[0]}) — không đo được khâu đã mở theo {ma}")
+        su_kien = V.doc(qms_dir)
+    da_mo = {str(x.get("doi_tuong")) for x in su_kien
+             if x.get("loai") == "MO_KHOA" and (x.get("chi_tiet") or {}).get("capa") == ma}
+    return [g for g in can if g not in da_mo]
+
+
+# Trạng thái mà khâu khai phải mở lại PHẢI đã được mở (DANG_KHAC_PHUC: lần cuối `so_khoa mo` còn cho phép —
+# `so_khoa.CAPA_MO_DUOC`; sau đó là đánh giá hiệu lực/đóng).
+KHAU_PHAI_DA_MO = ("DANG_KHAC_PHUC", "CHO_DANH_GIA_HIEU_LUC", "DONG")
+
+
+def loi_khau_chua_mo(ma: str, chua: List[str]) -> str:
+    return (f"khâu {', '.join(chua)} nêu ở anh_huong.khau_phai_mo_lai, có trong sổ khoá, nhưng CHƯA được mở phiên "
+            f"bản mới theo {ma} (P-13: so_khoa.py mo → sửa tại nguồn → khoá vN+1) — hoặc bỏ khỏi khau_phai_mo_lai "
+            "kèm anh_huong.ly_do_khong_mo[GN] (vì sao khâu đó không phải làm lại)")
+
+
 def xac_nhan_pi(qms_dir: Path, ma: str, ma_pi: str, cau_go: str) -> Dict[str, Any]:
     """PI xác nhận CAPA nghiêm trọng của đề tài — GÓI KÝ: lệnh CLI đòi PI gõ đúng câu xác nhận ở terminal thật."""
     capa = doc_capa(qms_dir, ma)
@@ -675,6 +726,9 @@ def dong(qms_dir: Path, ma: str, tac_nhan: Dict[str, str]) -> Dict[str, Any]:
     con_mo = _khau_con_mo(qms_dir, ma)
     if con_mo:
         thieu.append(f"khâu {', '.join(con_mo)} đã mở khoá vì {ma} nhưng CHƯA khoá lại (sửa → kiểm → khoá)")
+    chua = khau_chua_mo_theo_capa(qms_dir, capa)  # 05/12/2026 (M4) — vết hỏng ⇒ ValueError ⇒ không đóng
+    if chua:
+        thieu.append(loi_khau_chua_mo(ma, chua))
     if thieu:
         raise ValueError(f"chưa đủ để ĐÓNG {ma}: " + "; ".join(thieu))
     moi = copy.deepcopy(capa)
@@ -726,6 +780,21 @@ def kiem_so(qms_dir: Path, hom_nay: Optional[str] = None) -> Dict[str, Any]:
                 do.append(f"{ma}: không có sự kiện nào trong vết kiểm toán — tệp tạo ngoài công cụ")
             elif bam_cuoi[ma] != Q.bam(c):
                 do.append(f"{ma}: nội dung khác băm ghi ở vết kiểm toán — tệp bị SỬA TAY ngoài công cụ")
+        if ok_chuoi and not c.get("_hong") and c.get("trang_thai") in KHAU_PHAI_DA_MO:
+            # 05/12/2026 (M4): khâu khai phải mở lại mà chưa từng mở theo CAPA. MO/DA_PHAN_TICH: chưa tới lúc (mở
+            # khoá là bước của khắc phục) ⇒ không báo. DANG_KHAC_PHUC ⇒ vàng (việc hệ: mở trước khi sang đánh giá hiệu
+            # lực). Đã tới CHO_DANH_GIA_HIEU_LUC/DONG ⇒ đỏ (vòng đời đi qua mà không sửa qua phiên bản mới; DONG là lịch
+            # sử bất biến ⇒ mở CAPA mới). Sổ khoá/vết đọc hỏng ⇒ vàng «chưa đo được», không xanh.
+            try:
+                chua = khau_chua_mo_theo_capa(qms_dir, c, su_kien)
+            except (ValueError, OSError) as ex:
+                vang.append(f"{ma}: chưa đo được khâu đã mở theo CAPA — {ex}")
+            else:
+                if chua:
+                    muon = THU_TU[c["trang_thai"]] >= THU_TU["CHO_DANH_GIA_HIEU_LUC"]
+                    (do if muon else vang).append(f"{ma} ({c['trang_thai']}): {loi_khau_chua_mo(ma, chua)}"
+                                                  + (" — CAPA đã đóng: mở CAPA mới" if c["trang_thai"] == "DONG"
+                                                     else ""))
         han = c.get("han_xu_ly")
         if c.get("trang_thai") not in ("DONG", "HUY") and isinstance(han, str) and han < hom_nay:
             dich = (do if c.get("muc_do") == "nghiem_trong" else vang)
@@ -893,6 +962,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                 # ⛔ đứng TRƯỚC mô tả để governor (④ cắt 160 ký tự) luôn thấy — bước 3, 03/12/2026
                 td = " ⛔ thiếu/cũ danh sách khâu bị ảnh hưởng (capa.py tac-dong)" if (
                     c.get("trang_thai") not in ("DONG", "HUY") and not c.get("_hong") and loi_tac_dong(c)) else ""
+                # 05/12/2026 (M4): khâu khai phải mở lại mà chưa mở phiên bản mới — governor ④ thấy qua dòng này
+                if c.get("trang_thai") in KHAU_PHAI_DA_MO and not c.get("_hong"):
+                    try:
+                        chua = khau_chua_mo_theo_capa(qd, c)
+                    except (ValueError, OSError):
+                        td = " ⛔ chưa đo được khâu đã mở (so_khoa/vết)" + td
+                    else:
+                        if chua:
+                            td = f" ⛔ chưa mở lại {','.join(chua)} (so_khoa mo)" + td
                 print(f"{c.get('ma')}  {c.get('trang_thai', '?'):<22} {c.get('muc_do', '?'):<13} "
                       f"hạn {c.get('han_xu_ly')}{td}"
                       f" — {((c.get('van_de') or {}).get('mo_ta') or '')[:90]}")
