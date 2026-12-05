@@ -408,7 +408,8 @@
         "pk_2",
         "pk_3"
       ]
-    }
+    },
+    "phan_tan_pearson": 0.7101
   },
   "multiple_imputation": {
     "skipped": true,

@@ -4,7 +4,7 @@
 > (Recommended)» · «Dùng như dự thảo (Recommended)»; rồi lời bác sĩ về NTD-00). Nguồn sự thật DUY NHẤT:
 > `sync/nguyen-tac-duyet.json` (NTD-00 + 15 NTD + danh mục thẩm quyền ĐÓNG 15 loại + sổ duyệt nối chuỗi băm). Tài liệu này
 > chỉ DẠY cách áp — không thay nội dung nguyên tắc.
-> Đi CÙNG, không thay: 58 nguyên tắc riêng cổng + NTC-XN · Cổng A/B · ranh giới CLAUDE.md §0.5.
+> Đi CÙNG, không thay: 59 nguyên tắc riêng cổng + NTC-XN · Cổng A/B · ranh giới CLAUDE.md §0.5.
 
 ## NTD-00 — nguyên tắc CỐT LÕI: bốn trụ duyệt đúng, hệ quyết trước
 

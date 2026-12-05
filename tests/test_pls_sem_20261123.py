@@ -92,9 +92,10 @@ def test_hop_dong_v3_mang_khoi_pls_va_v2_van_hop_le(tmp_path):
     mô hình chính ĐỘC QUYỀN «pls_sem»; hợp đồng v2 (BTM/C1a suy từ bản ký) vẫn hợp lệ — kiem chỉ so khoá v2, rồi nâng
     cấp nội dung từ CHÍNH văn bản SAP khớp băm."""
     nd = HD.rut_noi_dung(_sap())
-    # 05/12/2026: schema hiện hành lên v4 (thêm `da_so_sanh` — G6-AUTO-16); `pls_sem` vào từ v3 và v3 vẫn hợp lệ.
+    # 05/12/2026: schema hiện hành lên v5 (v4 thêm `da_so_sanh` — G6-AUTO-16; v5 thêm `gia_dinh` — G6-AUTO-15);
+    # `pls_sem` vào từ v3 và v3 vẫn hợp lệ.
     assert HD.SCHEMA_V3 == "ebm.g4_sap_contract/3" and "pls_sem" in HD.KHOA_V3 and HD.SCHEMA_V3 in HD.SCHEMA_HO_TRO
-    assert HD.SCHEMA == "ebm.g4_sap_contract/4" and nd["pls_sem"]["loi"] == []
+    assert HD.SCHEMA == "ebm.g4_sap_contract/5" and nd["pls_sem"]["loi"] == []
     assert nd["pls_sem"]["mo_hinh"] == PLS.doc_sap(_sap()) and nd["phan_tich_chinh"]["ho_mo_hinh"] == ["pls_sem"]
     assert HD.rut_noi_dung("### §4 PHÂN TÍCH CHÍNH\n\n- **Phương pháp:** Cox\n")["pls_sem"] is None
     k = copy.deepcopy(KHOI)

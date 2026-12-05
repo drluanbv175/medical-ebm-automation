@@ -125,7 +125,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
 | `G1-T6` — Đặc tả mô hình dự báo (TRIPOD+AI): yếu tố dự báo ứng viên, khung thời gian dự báo (chỉ khi thiết kế mô hình dự báo (prediction)) | `G1_A2_PROTOCOL_DESIGN_<mã>.md` | — (không có tiêu chí cổng; kiểm máy cấp nhiệm vụ: đề cương lõi: dòng yếu tố dự báo ứng viên + khung thời gian dự báo có mặt và đã điền; nội dung bảo đảm bằng đánh giá chéo) | — |
-| `G6-T4` — Phát triển và kiểm định mô hình dự báo (TRIPOD+AI) (chỉ khi thiết kế mô hình dự báo (prediction)) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng), G6-AUTO-13 (nếu áp dụng) | — |
+| `G6-T4` — Phát triển và kiểm định mô hình dự báo (TRIPOD+AI) (chỉ khi thiết kế mô hình dự báo (prediction)) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng), G6-AUTO-13 (nếu áp dụng), G6-AUTO-15 (nếu áp dụng) | — |
 
 Trước khi trả việc cho điều phối cổng: chạy lệnh đo của cổng đó — tiêu chí của bạn còn chưa đạt,
 đầu ra còn thiếu, hoặc biên bản đánh giá chéo «trả về sửa» ⇒ CHƯA xong. Không ký, không bật cờ, không

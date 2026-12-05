@@ -213,7 +213,10 @@ def _tom_tat_nhi_phan(**de) -> dict:
                             "or_crude": 2.783, "ci_95": [1.536, 5.043],
                             "risk_diff": 0.2481, "risk_diff_ci_95": [0.1093, 0.3869],
                             "p_value": 0.0008, "test": "Chi-square"},
-        "multivariate": {"model": "logistic", "n": 184, "aic": 241.37, "convergence": True, "results": [
+        # 05/12/2026 (G6-AUTO-15): bộ máy ghi kèm số biến cố/số tham số của mô hình đã chạy (EPV) — 31 + 52 biến cố,
+        # 3 tham số
+        "multivariate": {"model": "logistic", "n": 184, "aic": 241.37, "convergence": True,
+                         "so_bien_co": 83, "so_tham_so": 3, "results": [
             {"variable": "nhom", "OR_adj": 2.914, "CI_95": [1.581, 5.371], "p": 0.0006},
             {"variable": "tuoi", "OR_adj": 1.012, "CI_95": [0.987, 1.038], "p": 0.3471},
             {"variable": "gioi_2", "so_tho_khong_tin_cay": {"OR_adj": 41.27, "CI_95": [0.113, 9999.0], "p": 0.9871},
@@ -706,6 +709,7 @@ def test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6(tmp_path, monkeypatc
     _ghi_tom_tat(out, _G6LT.co_nguon_goc(_tom_tat_nhi_phan(
         study=study, n_total=6, missing_data={"n_total": 6, "n_complete_cases": 6, "pct_complete": 100.0},
         table1={"n_per_group": {"0": 3, "1": 3}}), out))
+    _G6LT.cap_nhat_gia_dinh(out)  # 05/12/2026 (G6-AUTO-15): lượt chạy ghi tóm tắt + khối giả định của chỉ mục cùng lúc
     assert _chay_g7(goc, study, monkeypatch) == GC.EXIT_BLOCKED, \
         "có nháp Kết quả: guardrail không chặn (mã 3), vẫn DỪNG chờ bác sĩ đối chiếu (mã 2)"
     text = (out / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")

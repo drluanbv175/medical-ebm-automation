@@ -31,13 +31,15 @@
       "HR": 1.789,
       "CI_95": [1.171, 2.733],
       "p": 0.0071,
-      "concordance": 0.5626
+      "concordance": 0.5626,
+      "schoenfeld": {"phuong_phap": "Schoenfeld — lifelines proportional_hazard_test, time_transform='rank'", "theo_bien": {"exposure_var": {"chi2": 0.679, "p": 0.4098}}, "bien_nhom": "exposure_var", "p_nhom": 0.4098}
     },
     "adjusted": {
       "HR": 1.764,
       "CI_95": [1.152, 2.701],
       "p": 0.0091,
-      "concordance": 0.5713
+      "concordance": 0.5713,
+      "schoenfeld": {"phuong_phap": "Schoenfeld — lifelines proportional_hazard_test, time_transform='rank'", "theo_bien": {"age": {"chi2": 0.906, "p": 0.3413}, "exposure_var": {"chi2": 0.429, "p": 0.5124}}, "bien_nhom": "exposure_var", "p_nhom": 0.5124}
     },
     "adjusted_covariates": ["age"]
   },
@@ -46,5 +48,6 @@
   "approved_by_pi": false,
   "approved_by": null,
   "approved_date": null,
-  "notes_for_pi": "PI/thống kê viên cần xác nhận kịch bản Cox synthetic này đủ đại diện cho kiểm thử G6 thường quy hay chưa trước khi coi AC-04 đóng. AI chỉ dựng mốc hồi quy kỹ thuật và không tự đặt approved_by_pi=true."
+  "notes_for_pi": "PI/thống kê viên cần xác nhận kịch bản Cox synthetic này đủ đại diện cho kiểm thử G6 thường quy hay chưa trước khi coi AC-04 đóng. AI chỉ dựng mốc hồi quy kỹ thuật và không tự đặt approved_by_pi=true.",
+  "cap_nhat_2026-12-05": "G6-AUTO-15 (NTC-G6-6): bộ máy ghi thêm chẩn đoán giả định vào output — kiểm Schoenfeld (lifelines proportional_hazard_test, time_transform='rank') cho mô hình thô và hiệu chỉnh. Mọi ước lượng cũ (OR/HR, KTC 95%, p, AIC/concordance) giữ NGUYÊN — kiểm bằng phép so «chỉ thêm khoá»; approved_by_pi giữ nguyên false (AI không tự đặt)."
 }
