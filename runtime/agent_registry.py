@@ -330,8 +330,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: dieu-phoi-nghien-cuu.md — khâu PHẢI MỞ LẠI theo CAPA (buoc_dang_mo, việc N2); gộp nhánh chính lần 2
 # (tới cf53e361) — gỡ xung đột SHA, sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 495e232b Merge pull request #524 from drluanbv175/fix/buoc-dang-mo-doc-…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "9d7cd074d52e5a6da5a5297e999b86fa5cd1731a2690c6387593e7cfc71336c9"
+    "a5f2ee2a72d21318655e0b8648cfc3d5642e064220b0d82abafbf02e13fd903a"
 )
 
 MINIMUM_AGENT_COUNT = 64
