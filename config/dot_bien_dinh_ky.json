@@ -2045,8 +2045,8 @@
    "ma": "KC-BC-TH-TEN",
    "chot": "[Bắt chéo·Bàn luận] tên biến cố lấy từ khái niệm ma trận, bỏ đuôi «(tổn hại)»",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "re.sub(r\"\\s*\\(tổn hại\\)\\s*$\", \"\", str(d[1]))",
-   "moi": "str(d[1])",
+   "cu": "return cls._DUOI_TON_HAI.sub(\"\", str(khai_niem or \"\")).strip()",
+   "moi": "return str(khai_niem or \"\").strip()",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
   },
   {
