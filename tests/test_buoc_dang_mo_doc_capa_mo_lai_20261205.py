@@ -14,7 +14,8 @@ Test khoá HÀNH VI:
     đó là chưa khoá; bản in không còn câu «chưa đạt chuẩn (DAT_TIEU_CHI, 0 việc)» và không bảo sửa thẳng nguồn;
   • bộ đo thật `_phai_mo_lai_that` trên CAPA + sổ khoá + vết kiểm toán thật (thư mục tạm): cùng phép đo với
     `capa.khau_chua_mo_theo_capa`; chỉ CAPA từ DANG_KHAC_PHUC; `ly_do_khong_mo` (người bớt) được tôn trọng; bản ghi
-    CAPA hỏng / vết hỏng ⇒ ném lỗi; trọn đường `phan_tich` + `khau_truoc_chua_khoa` với bộ đọc sổ/CAPA thật.
+    CAPA hỏng / vết hỏng ⇒ ném lỗi; trọn đường `phan_tich` + `khau_truoc_chua_khoa` với bộ đọc sổ/CAPA thật;
+  • `nguyen_tac_cong.thong_bao`: cổng chặn CHỈ vì CAPA phải mở lại không xin bác sĩ «cho qua» (việc hệ).
 Dữ liệu tổng hợp, không PII, không gọi mạng. Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -302,3 +303,40 @@ def test_tron_duong_voi_bo_doc_that(goc):
     assert _hang(kq, "G3")["phai_mo_lai_capa"] == ma and _hang(kq, "G3")["vi_tri"] == B.CHUA_LAM_TIEP
     chua = B.khau_truoc_chua_khoa(ST, "G2", _out(goc), cham=cham, khoa_g2=g2)
     assert [c["gate"] for c in chua] == ["G0"]
+
+
+# ───────────────────────────────────────────────────────────────────────────── phần 3 — thông báo cổng chặn
+def _ly_capa(g: str) -> str:
+    return f"CAPA {CAPA} (chinh, DANG_KHAC_PHUC) còn mở ở {g}"
+
+
+def test_thong_bao_khong_xin_cho_qua_khi_chi_chan_vi_capa_phai_mo_lai(monkeypatch, tmp_path):
+    """Đo trên BTM sau vá (chỉ đọc): `thong_bao` báo G0 (khâu cần hoàn thiện) và G1 (khoá ngoài thứ tự) bị chặn CHỈ vì
+    «CAPA … còn mở» ⇒ hòm việc xin bác sĩ «cho qua» cho đúng việc HỆ phải làm (mở phiên bản mới theo CAPA). Lý do khác
+    (khoá bị phá) vẫn báo; CAPA khác vẫn báo."""
+    import nguyen_tac_cong as N
+
+    hang = [{"gate": "G0", "vi_tri": B.KHAU_CAN_HOAN_THIEN, "mo_boi_capa": None, "phai_mo_lai_capa": CAPA},
+            {"gate": "G1", "vi_tri": B.KHOA_NGOAI_THU_TU, "mo_boi_capa": None, "phai_mo_lai_capa": None},
+            {"gate": "G3", "vi_tri": B.KHOA_NGOAI_THU_TU, "mo_boi_capa": None, "phai_mo_lai_capa": None},
+            {"gate": "G4", "vi_tri": B.KHOA_NGOAI_THU_TU, "mo_boi_capa": None, "phai_mo_lai_capa": None}]
+    ly = {"G0": [_ly_capa("G0")], "G1": [_ly_capa("G0, G1")],
+          "G3": [_ly_capa("G0"), "G3: KHOÁ BỊ PHÁ — nội dung đổi"],
+          "G4": ["CAPA CAPA-20991231-02 (chinh, DANG_KHAC_PHUC) còn mở ở G4"]}
+    monkeypatch.setattr(B, "phan_tich", lambda study, out_dir: {"cong": hang})
+    monkeypatch.setattr(N, "trinh_ky", lambda study, g, out_dir: {"trang_thai": "CHUA_DUOC_TRINH",
+                                                                  "ly_do_chan": ly[g]})
+    assert [x["gate"] for x in N.thong_bao(ST, tmp_path)] == ["G3", "G4"]
+
+
+def test_thong_bao_tach_nhieu_ma_capa(monkeypatch, tmp_path):
+    import nguyen_tac_cong as N
+
+    hai = "CAPA-20991231-02"
+    hang = [{"gate": "G0", "vi_tri": B.KHAU_CAN_HOAN_THIEN, "mo_boi_capa": None,
+             "phai_mo_lai_capa": f"{CAPA}, {hai}"}]
+    monkeypatch.setattr(B, "phan_tich", lambda study, out_dir: {"cong": hang})
+    monkeypatch.setattr(N, "trinh_ky", lambda study, g, out_dir: {
+        "trang_thai": "CHUA_DUOC_TRINH",
+        "ly_do_chan": [_ly_capa("G0"), f"CAPA {hai} (nhe, DANG_KHAC_PHUC) còn mở ở G0"]})
+    assert N.thong_bao(ST, tmp_path) == []
