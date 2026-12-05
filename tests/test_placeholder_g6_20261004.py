@@ -9,6 +9,7 @@ Lệch seed/alpha vẫn BLOCKED như cũ; đề tài điền thật vẫn tới 
 04/10/2026 (soát từng cổng G6): G6-AUTO-01 đòi G4 khoá THẬT (sổ cái + G4 chấm trực tiếp), không nhận g4_was_locked tự
 khai — đề tài giả trong tmp_path giả lập đúng kết quả đó qua _g4_da_khoa; SAP có §4 (G6-AUTO-09 họ mô hình) và script
 ghi sessionInfo() (G6-AUTO-10) như một đề tài điền thật.
+05/12/2026: đề tài điền thật còn có lượt chạy TRỌN SAP trên dữ liệu khoá (G6-AUTO-13/14) — đồ gá _g6_luot_chay_tron.
 """
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from pathlib import Path
 
 import pytest
 
+from tests import _g6_luot_chay_tron as _G6LT  # noqa: E402 — lượt chạy TRỌN SAP của đồ gá (G6-AUTO-13/14, 05/12)
 from tests import _so_cai_g4_thu as _SC4  # noqa: E402 — dấu vết ký G4 cho SAP của đồ gá (02/12/2026)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +69,8 @@ def _de_tai(tmp_path: Path, sap: str, script: str = SCRIPT_THAT, a7: str = "**Ph
     (d / f"G6_A7_ANALYSIS_SCRIPTS_{STUDY}.md").write_text(a7, encoding="utf-8", newline="\n")
     (d / "G6_checkpoint.json").write_text(json.dumps({"g4_was_locked": True}), encoding="utf-8", newline="\n")
     (d / "scripts" / "01_analysis.R").write_text(script, encoding="utf-8", newline="\n")
+    # đề tài «điền thật» đã chạy TRỌN SAP trên dữ liệu khoá (G6-AUTO-13/14) — thiếu lượt chạy thì cổng giữ DRAFT đúng
+    _G6LT.ghi(d, STUDY, outcome="diem_hai_long")
     return G6.evaluate_study(STUDY, d, write=False)
 
 

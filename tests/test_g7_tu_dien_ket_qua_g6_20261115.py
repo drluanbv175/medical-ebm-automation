@@ -700,10 +700,12 @@ def test_dau_cuoi_g7_doc_tu_dien_g5_that_va_dung_nhap_tu_g6(tmp_path, monkeypatc
     assert "`age`" in bang1 and "`sex`" in bang1, "Bảng 1 có dòng cho biến nền của từ điển G5"
     assert "OR = " not in _muc_ket_qua(khung), "chưa có tóm tắt G6 ⇒ khung trống"
 
-    sha = json.loads((out / "DATA_LOCK_manifest.json").read_text(encoding="utf-8"))["sha256"]
-    _ghi_tom_tat(out, _tom_tat_nhi_phan(study=study, data_lock={"sha256": sha}, n_total=6,
-                                        missing_data={"n_total": 6, "n_complete_cases": 6, "pct_complete": 100.0},
-                                        table1={"n_per_group": {"0": 3, "1": 3}}))
+    # 05/12/2026: tóm tắt mang nguồn gốc đúng bộ khoá (sha256 manifest + sha256 ĐO trên tệp khoá lúc chạy) như bộ máy
+    # thật ghi — thiếu sha đo lúc chạy là G6-AUTO-14 chặn đúng; sửa đồ gá, không nới cổng.
+    from tests import _g6_luot_chay_tron as _G6LT  # noqa: PLC0415
+    _ghi_tom_tat(out, _G6LT.co_nguon_goc(_tom_tat_nhi_phan(
+        study=study, n_total=6, missing_data={"n_total": 6, "n_complete_cases": 6, "pct_complete": 100.0},
+        table1={"n_per_group": {"0": 3, "1": 3}}), out))
     assert _chay_g7(goc, study, monkeypatch) == GC.EXIT_BLOCKED, \
         "có nháp Kết quả: guardrail không chặn (mã 3), vẫn DỪNG chờ bác sĩ đối chiếu (mã 2)"
     text = (out / f"G7_A8_MANUSCRIPT_{study}.md").read_text(encoding="utf-8")

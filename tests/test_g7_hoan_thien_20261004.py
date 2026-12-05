@@ -54,6 +54,7 @@ import run_g7_auto as G7A  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 import skill_standards as S  # noqa: E402
 
+from tests import _g6_luot_chay_tron as _G6LT  # noqa: E402 — lượt chạy trọn SAP hợp lệ (G6-AUTO-13/14, 05/12/2026)
 from tests.test_g6_hoan_thien_20261004 import _de_tai_g6_that  # noqa: E402
 
 THIET_KE = ["rct", "cohort", "case_control", "cross_sectional", "diagnostic", "prediction", "sr_ma", "qualitative"]
@@ -91,6 +92,9 @@ def _chua_dat(bao: dict) -> list:
 # ── Chuỗi THẬT G0→G6 rồi G7 ────────────────────────────────────────────────────────────────────────────────────────
 
 def _xac_nhan_g6(out: Path, study: str) -> None:
+    """Thống kê viên chạy TRỌN SAP trên dữ liệu khoá (G6-AUTO-13/14 — đồ gá phủ đủ SAP theo thiết kế G1) rồi xác nhận
+    script gắn dấu (G6-HUMAN-01) ⇒ G6 PASS như đề tài thật."""
+    _G6LT.ghi_theo_g1(out, study)
     meta_p = out / "study_meta.json"
     meta = json.loads(meta_p.read_text(encoding="utf-8"))
     meta.setdefault("gate_params", {})["G6"] = {
@@ -125,6 +129,10 @@ def _de_tai_g7_that(tmp_path: Path, monkeypatch, thiet_ke: str) -> tuple[str, Pa
 def _dien_ban_thao(text: str, n: int) -> str:
     """Tác giả hoàn thiện bản thảo như người thật: gỡ dòng chỉ dẫn của khuôn (banner DRAFT, gợi ý cấu trúc, trỏ tệp
     bảng nội bộ), bỏ chú thích khuôn ở tiêu đề mục, soạn mọi ô [CẦN …], điền số N phân tích vào mục Kết quả."""
+    # 05/12/2026: §5 — mỗi phân tích độ nhạy đặc tả G6 cam kết là MỘT tiêu đề «**`mã`**» kèm ô chờ kết quả; tác giả
+    # chép kết quả của chính phân tích đó vào ô, KHÔNG xoá tiêu đề (xoá = báo cáo chọn lọc, G7-AUTO-08 chặn).
+    text = re.sub(r"^(\*\*`[^`]+`\*\*[^\n]*?): \[CẦN KẾT QUẢ THẬT[^\]\n]*\]",
+                  r"\1: kết quả tác giả đã chép từ tóm tắt G6 của chính phân tích này", text, flags=re.MULTILINE)
     chu_thich = G8Q._G7_TEMPLATE_PATTERNS[1][1]
     giu = []
     for dong in text.splitlines():
@@ -169,8 +177,9 @@ def _ghi_tom_tat_g6(out: Path, study: str, thiet_ke: str, n: int, **de) -> Path:
                     else "extracted", "n_total": n, "locked_data_sha256": sha, "generated": bay_gio}
     else:
         p = out / "G6_analysis_summary.json"
-        noi_dung = {"study": study, "gate": "G6", "generated": bay_gio, "data_lock": {"sha256": sha}, "n_total": n,
-                    "disclaimer": "Cần bác sĩ kiểm chứng."}
+        # 05/12/2026 (G6-AUTO-14): bộ máy ghi kèm sha256 ĐO LẠI trên tệp khoá lúc chạy (đồ gá: = tệp khoá thật)
+        noi_dung = _G6LT.co_nguon_goc({"study": study, "gate": "G6", "generated": bay_gio, "data_lock": {"sha256": sha},
+                                       "n_total": n, "disclaimer": "Cần bác sĩ kiểm chứng."}, out)
     noi_dung.update(de)
     return _ghi(p, json.dumps(noi_dung, ensure_ascii=False))
 

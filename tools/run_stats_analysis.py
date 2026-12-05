@@ -4028,6 +4028,9 @@ def main():
             "manifest": str(_data_lock_manifest_path(args.study)),
             "locked_dataset_path": data_lock_manifest.get("locked_dataset_path"),
             "sha256": data_lock_manifest.get("sha256"),
+            # 05/12/2026 (G6-AUTO-14, NTC-G6-1): sha256 ĐO LẠI trên chính tệp vừa đọc — bằng chứng độc lập với bản chép
+            # manifest; cổng G6 so ba bên (đo lúc chạy · manifest hiện hành · tệp khoá đo lại khi chấm).
+            "sha256_do_luc_chay": _sha256_file(Path(args.data)),
             "lock_date": data_lock_manifest.get("lock_date"),
             "approved_by": data_lock_manifest.get("approved_by"),
             "sap_version": data_lock_manifest.get("sap_version"),

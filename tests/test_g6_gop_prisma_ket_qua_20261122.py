@@ -199,6 +199,8 @@ def de_tai_gop(tmp_path, monkeypatch):
     d = tmp_path / "exports" / "GOP"
     d.mkdir(parents=True)
     (d / "G5_REDCap_dictionary_GOP.csv").write_text(_TU_DIEN, encoding="utf-8", newline="\n")
+    # 05/12/2026 (G6-AUTO-14): bộ máy đo sha256 trên chính tệp khoá đã đọc ⇒ đồ gá ghi THẬT tệp khoá nó khai
+    _df_gop().to_csv(d / "khoa.csv", index=False, encoding="utf-8")
     monkeypatch.setattr(P, "thu_muc_de_tai", lambda study: d)
     monkeypatch.setattr(P, "_doc_df_khoa", lambda study, can, loc=None: (_df_gop(), d / "khoa.csv", {}))
     return d
@@ -229,6 +231,9 @@ def test_chay_gop_ghi_tom_tat_du_so_qua_tep_tam(de_tai_gop, monkeypatch):
     monkeypatch.setattr(S, "tim_du_lieu_khoa", lambda study: (de_tai_gop / "khoa.csv", {"sha256": "ab" * 32}))
     assert P.chay("GOP", "G6_NC", "gop", dict(TS, phan_nhom="g"), False) == 0
     tom = json.loads((de_tai_gop / "G6_NC_analysis_summary.json").read_text(encoding="utf-8"))
+    # G6-AUTO-14 (05/12/2026): sha256 đo trên chính tệp khoá vừa đọc — không chép sha256 của manifest
+    assert tom["data_lock"]["sha256_do_luc_chay"] == hashlib.sha256((de_tai_gop / "khoa.csv").read_bytes()).hexdigest()
+    assert tom["data_lock"]["sha256"] == "ab" * 32
     dt = tom["dac_thu"]
     assert dt["egger"]["da_chay"] and dt["phan_nhom"]["nhom"][0]["nhan"] == "Empagliflozin"
     assert _gan(dt["phan_nhom"]["q_giua_nhom"], R_Q) and dt["tung_nghien_cuu"][0]["n_can_thiep"] == 3264

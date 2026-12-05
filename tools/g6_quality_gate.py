@@ -46,6 +46,17 @@ pháp KTC hiệu số nguy cơ (Newcombe/Wald) ⇒ tóm tắt phải ghi đúng 
 khai phương pháp G6 chưa tính (Miettinen–Nurminen, Agresti–Caffo, Newcombe có hiệu chỉnh liên tục…) ⇒ CHẶN, không
 tự lùi về Wald.
 
+THÊM 05/12/2026 (bác sĩ duyệt phương án (b) — «Mọi kết quả thống kê phải xuất phát từ dữ liệu đã được xác thực…»):
+(1) G6-AUTO-13 — SAP đã chạy TRỌN: chỉ mục `G6_SAP_ket_qua.json` của chay_sap_g6 đối chiếu với đặc tả HIỆN HÀNH bằng
+ĐÚNG `chay_sap_g6.kiem_dac_ta` (phủ mọi phân tích SAP bắt buộc, SAP còn khớp, đã duyệt); mọi phân tích phải
+DA_CHAY/DA_KIEM — lỗi, chưa chạy, chờ làm tay (đặc tả khai `chua_tu_dong` thì không bao giờ tính là xong) ⇒ bản nháp
+(không chặn).
+Trước đây G6 có thể PASS khi phân tích phụ/độ nhạy chưa chạy.
+(2) G6-AUTO-14 — nguồn gốc dữ liệu: sha256 ĐO LẠI lúc chạy ghi trong từng tóm tắt (`data_lock.sha256_do_luc_chay`) ↔
+manifest khoá hiện hành ↔ tệp khoá đo lại bây giờ; lệch hay thiếu ⇒ CHẶN; tệp hỏng không đọc được ⇒ ◌ + bản nháp
+(không đo được ≠ vi phạm). Trước đây cổng chỉ đọc mốc locked_at.
+Cả hai thuộc NTC-G6-1 (ánh xạ bác sĩ duyệt nguyên văn 05/12/2026, config/nguyen_tac_cong.json → duyet_anh_xa).
+
 Dùng:  python3 tools/g6_quality_gate.py --study <mã>     (tự chạy cuối run_g6_auto)
 """
 from __future__ import annotations
@@ -66,7 +77,8 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.4.0"  # 23/11/2026: G6-AUTO-09 thêm phần lượt chạy — phương pháp SAP §4 ↔ tóm tắt G6 đã chạy
+VERSION = "1.5.0"  # 05/12/2026: G6-AUTO-13 (chạy TRỌN SAP) + G6-AUTO-14 (nguồn gốc dữ liệu khoá) — NTC-G6-1
+# 1.4.0 (23/11/2026): G6-AUTO-09 thêm phần lượt chạy — phương pháp SAP §4 ↔ tóm tắt G6 đã chạy
 # 1.3.0 (14/11/2026): G6-AUTO-11 — SAP §4 gọi postStratify( ⇒ script phải chạy svydesign( + postStratify(
 
 # Test nạp module này bằng spec_from_file_location (không qua sys.path) — tự thêm thư mục tools/ để
@@ -1062,11 +1074,206 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     # lỗi liêm chính ⇒ chặn; lỗi số liệu/bảng ⇒ chưa đạt, cổng ở bản nháp.
     trang_thai = _cham_dien_giai(study, thu_muc, add, trang_thai)
 
+    # ── G6-AUTO-13 + G6-AUTO-14 (NTC-G6-1; bác sĩ duyệt phương án (b) nguyên văn 05/12/2026) ──
+    # 13: SAP đã chạy TRỌN theo đặc tả đã duyệt (chỉ mục chay_sap_g6) — thiếu/lỗi/chờ làm tay ⇒ chưa đạt (bản nháp).
+    # 14: mọi kết quả xuất phát từ ĐÚNG bộ dữ liệu đã khoá — sha256 đo lúc chạy ↔ manifest ↔ tệp khoá hiện tại; lệch hay
+    #     thiếu ⇒ CHẶN (kết quả không truy nguyên được về dữ liệu đã xác thực là lỗi liêm chính, không phải việc dở).
+    trang_thai = _cham_chay_tron_sap(thu_muc, add, trang_thai, co_ket_qua=bool(kq))
+    trang_thai = _cham_nguon_goc_du_lieu(thu_muc, add, trang_thai)
+
     if any(k["blocking"] and k["pass"] is False for k in ket):
         trang_thai = "BLOCKED"
     elif trang_thai != _DRAFT and nguoi_ok:
         trang_thai = "PASS_G6_SCRIPTS_CONFIRMED"
     return _finish(study, thu_muc, trang_thai, ket, write)
+
+
+#: Trạng thái một phân tích trong chỉ mục chay_sap_g6 được coi là ĐÃ XONG (DA_KIEM = bằng chứng định tính đủ).
+TRANG_THAI_XONG = ("DA_CHAY", "DA_KIEM")
+#: Nơi bộ máy G6 ghi tóm tắt phân tích ngoài gốc đề tài (đường CLI cũ và đường R `03_analysis.R`).
+TOM_TAT_PHU = ("06_ket_qua/G6_analysis_summary.json", "06_phan_tich_R/output/G6_analysis_summary.json")
+TOM_TAT_R = "06_phan_tich_R/output/G6_analysis_summary.json"
+
+
+def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -> str:
+    """G6-AUTO-13 — SAP đã chạy TRỌN theo đặc tả đã duyệt. Trả trạng thái cổng (hạ về _DRAFT khi chưa đạt).
+
+    Đọc chỉ mục `G6_SAP_ket_qua.json` (chay_sap_g6 `chay`) và đối chiếu với đặc tả HIỆN HÀNH bằng ĐÚNG hàm
+    `chay_sap_g6.kiem_dac_ta` (cấu trúc · SAP còn khớp · phủ mọi phân tích SAP bắt buộc — chính, phụ, nhóm con, độ nhạy
+    §9, dữ liệu thiếu §6 — · trạng thái duyệt). Đạt khi: đặc tả không lỗi và DA_DUYET; chỉ mục chạy đúng dấu đặc tả đó
+    với đặc tả đã duyệt; MỌI phân tích của đặc tả có trong chỉ mục ở trạng thái DA_CHAY/DA_KIEM. Không bao giờ chặn:
+    phân tích lỗi, chưa chạy, chờ làm tay hay thiếu bằng chứng là việc DỞ (cổng ở bản nháp, không đi tiếp được), không
+    phải vi phạm — kết quả từ dữ liệu sai là việc của G6-AUTO-14."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415 — import lười (chay_sap_g6 import lười cổng này)
+
+    lenh_chay = "python3 tools/chay_sap_g6.py chay --study <mã>"
+    cm_p = thu_muc / CS6.TEP_KQ_JSON
+    if not cm_p.is_file():
+        add("G6-AUTO-13", None, ("có tệp kết quả phân tích nhưng " if co_ket_qua else "")
+            + f"chưa có chỉ mục {CS6.TEP_KQ_JSON} — chưa chứng minh được đã chạy TRỌN SAP (chính · phụ · nhóm con · độ "
+              f"nhạy §9 · dữ liệu thiếu §6); chạy `{lenh_chay}` trên dữ liệu đã khoá")
+        return _DRAFT
+    try:
+        cm = json.loads(cm_p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError) as exc:
+        add("G6-AUTO-13", None, f"{CS6.TEP_KQ_JSON} không đọc được ({type(exc).__name__}) — chạy lại `{lenh_chay}`")
+        return _DRAFT
+    try:
+        dt = CS6.doc_dac_ta(thu_muc)
+        k = CS6.kiem_dac_ta(thu_muc, dt)
+    except Exception as exc:  # noqa: BLE001 — không đọc/kiểm được đặc tả ≠ đạt
+        add("G6-AUTO-13", None, f"không kiểm được đặc tả {CS6.TEP_DAC_TA}: {exc}"[:400])
+        return _DRAFT
+    if not isinstance(cm, dict):
+        add("G6-AUTO-13", None, f"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chạy lại `{lenh_chay}`")
+        return _DRAFT
+    van_de: list[str] = []
+    if k["loi"]:
+        van_de.append(f"đặc tả hiện hành còn {len(k['loi'])} lỗi (SAP đổi/phân tích SAP chưa vào đặc tả…): "
+                      + " | ".join(str(x)[:120] for x in k["loi"][:3]))
+    if k["duyet"] != "DA_DUYET":
+        van_de.append(f"đặc tả {k['duyet']} — thống kê viên/PI duyệt bằng `chay_sap_g6.py duyet` rồi chạy lại")
+    cm_dt = cm.get("dac_ta") if isinstance(cm.get("dac_ta"), dict) else {}
+    if cm_dt.get("dau") != k["dau"]:
+        van_de.append(f"lượt chạy theo đặc tả dấu {cm_dt.get('dau')} nhưng đặc tả hiện hành dấu {k['dau']} — chạy lại")
+    elif cm_dt.get("duyet") != "DA_DUYET":
+        van_de.append(f"lượt chạy dùng đặc tả {cm_dt.get('duyet')} (chưa duyệt lúc chạy) — chạy lại sau khi duyệt")
+    ds = [pt for pt in k["phan_tich"] or [] if isinstance(pt, dict)]
+    theo_id = {str(x.get("id")): x for x in cm.get("phan_tich") or [] if isinstance(x, dict)}
+    nhom: dict[str, list[str]] = {}
+    for pt in ds:
+        pid = str(pt.get("id"))
+        tt = (theo_id.get(pid) or {}).get("trang_thai") if pid in theo_id else "CHUA_CHAY"
+        if pt.get("chua_tu_dong"):  # đặc tả khai «chờ làm tay» ⇒ không bao giờ là xong, dù chỉ mục ghi gì
+            tt = "CHUA_TU_DONG"
+        if tt not in TRANG_THAI_XONG:
+            nhom.setdefault(str(tt), []).append(f"{pid} ({pt.get('vai')}, {pt.get('sap_muc') or '?'})")
+    ten = {"CHUA_CHAY": "chưa có trong lượt chạy (lượt --chi?)", "LOI": "chạy LỖI",
+           "CHUA_TU_DONG": "chờ thống kê viên làm tay — chưa có kết quả máy đọc",
+           "THIEU_BANG_CHUNG": "thiếu bằng chứng thủ tục định tính"}
+    van_de += [f"{len(v)} phân tích {ten.get(t, f'trạng thái {t}')}: {', '.join(v[:4])}" for t, v in nhom.items()]
+    if van_de:
+        add("G6-AUTO-13", False, "SAP chưa chạy TRỌN: " + "; ".join(van_de)[:900])
+        return _DRAFT
+    dem: dict[str, int] = {}
+    for pt in ds:
+        vai = str(pt.get("vai"))
+        dem[vai] = dem.get(vai, 0) + 1
+    add("G6-AUTO-13", True, f"chạy TRỌN SAP: {len(ds)} phân tích của đặc tả đã duyệt (dấu {k['dau']}) đều xong — "
+                            + ", ".join(f"{v} {n}" for v, n in sorted(dem.items())))
+    return trang_thai
+
+
+def _manifest_khoa(thu_muc: Path) -> tuple[Path, dict]:
+    """(đường dẫn, nội dung) manifest khoá dữ liệu — tôn trọng `study_meta.real_data_lock.manifest` như
+    gate_contract.locked_analysis_dataset_blockers (không tự mặc định khi đề tài đã ghim đường khác)."""
+    try:
+        meta = json.loads((thu_muc / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        meta = {}
+    rel = ((meta.get("real_data_lock") or {}) if isinstance(meta, dict) else {}).get("manifest")
+    p = thu_muc / rel if rel else thu_muc / "DATA_LOCK_manifest.json"
+    try:
+        man = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        man = {}
+    return p, man if isinstance(man, dict) else {}
+
+
+def _sha256_tep(p: Path) -> str:
+    import hashlib  # noqa: PLC0415
+
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for khoi in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(khoi)
+    return h.hexdigest()
+
+
+def _cham_nguon_goc_du_lieu(thu_muc: Path, add, trang_thai: str) -> str:
+    """G6-AUTO-14 — mọi kết quả G6 xuất phát từ ĐÚNG bộ dữ liệu đã khoá.
+
+    Ba bên phải trùng: (1) sha256 mỗi tệp kết quả ĐO LẠI lúc chạy — `data_lock.sha256_do_luc_chay` của tóm tắt
+    `G6*_analysis_summary.json` (bộ máy Python đo trên chính tệp đã đọc), `locked_data_sha256` của tóm tắt đường R (do
+    kiem_khoa_phan_tich.py đo lại lúc chạy), `du_lieu_khoa.sha256` của chỉ mục chay_sap_g6; (2) sha256 trong manifest
+    khoá HIỆN HÀNH; (3) sha256 tệp khoá đo lại NGAY BÂY GIỜ. Tóm tắt còn mang sha256 manifest lúc chạy
+    (`data_lock.sha256`) thì cũng phải trùng (khoá lại dữ liệu sau khi chạy ⇒ kết quả cũ). Lệch hay thiếu ⇒ CHẶN. Chưa
+    có kết quả nào ⇒ ◌.
+    Tệp kết quả/chỉ mục hỏng KHÔNG đọc được ⇒ ◌ «chưa đo được» + bản nháp (CLAUDE.md §0.2: không đo được ≠ vi phạm),
+    trừ khi tệp khác đã lệch/thiếu (chặn). Trả trạng thái cổng."""
+    tom = sorted(p for p in thu_muc.glob("G6*_analysis_summary.json") if p.is_file())
+    tom += [thu_muc / rel for rel in TOM_TAT_PHU if (thu_muc / rel).is_file()]
+    cm_p = thu_muc / "G6_SAP_ket_qua.json"
+    if not tom and not cm_p.is_file():
+        add("G6-AUTO-14", None, "chưa có kết quả phân tích — chưa đo được nguồn gốc dữ liệu của kết quả")
+        return trang_thai
+    man_p, man = _manifest_khoa(thu_muc)
+    sha_man = str(man.get("sha256") or "").strip().lower()
+    if man.get("status") != "LOCKED_FOR_ANALYSIS" or not re.fullmatch(r"[0-9a-f]{64}", sha_man):
+        add("G6-AUTO-14", False, f"đã có kết quả phân tích mà {man_p.name} không ở LOCKED_FOR_ANALYSIS kèm sha256 "
+                                 "hợp lệ — kết quả không truy nguyên được về bộ dữ liệu đã khoá", True)
+        return trang_thai
+    rel = str(man.get("locked_dataset_path") or "")
+    tep = Path(rel) if rel and Path(rel).is_absolute() else thu_muc / rel
+    if not rel or not tep.is_file():
+        add("G6-AUTO-14", False, f"manifest khoá trỏ tới «{rel}» nhưng tệp không còn — không đo lại được bộ dữ liệu đã "
+                                 "khoá mà kết quả dựa vào", True)
+        return trang_thai
+    sha_nay = _sha256_tep(tep)
+    if sha_nay != sha_man:
+        add("G6-AUTO-14", False, f"tệp khoá {tep.name} đo lại sha256 {sha_nay[:12]}… KHÁC manifest {sha_man[:12]}… "
+                                 "— dữ liệu đã đổi sau khi khoá; mọi kết quả G6 mất căn cứ", True)
+        return trang_thai
+    lech: list[str] = []
+    thieu: list[str] = []
+    hong: list[str] = []
+    for p in tom:
+        ten = p.relative_to(thu_muc).as_posix()
+        try:
+            tt = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError):
+            tt = None
+        if not isinstance(tt, dict):
+            hong.append(ten)
+            continue
+        dl = tt.get("data_lock") if isinstance(tt.get("data_lock"), dict) else {}
+        do = tt.get("locked_data_sha256") if ten == TOM_TAT_R else dl.get("sha256_do_luc_chay")
+        do = str(do or "").strip().lower()
+        if not do:
+            thieu.append(ten)
+        elif do != sha_man or (dl.get("sha256") and str(dl["sha256"]).strip().lower() != sha_man):
+            lech.append(ten)
+    if cm_p.is_file():
+        try:
+            cm = json.loads(cm_p.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError):
+            cm = None
+        sha_cm = str((cm.get("du_lieu_khoa") or {}).get("sha256") or "").strip().lower() \
+            if isinstance(cm, dict) and isinstance(cm.get("du_lieu_khoa"), dict) else ""
+        if not isinstance(cm, dict):
+            hong.append(cm_p.name)
+        elif not sha_cm:
+            thieu.append(cm_p.name)
+        elif sha_cm != sha_man:
+            lech.append(cm_p.name)
+    if lech or thieu:
+        add("G6-AUTO-14", False, "kết quả không chứng minh được xuất phát từ bộ dữ liệu khoá hiện hành "
+                                 f"(sha256 {sha_man[:12]}…): "
+            + (f"LỆCH ở {', '.join(lech[:5])}" if lech else "")
+            + ("; " if lech and thieu else "")
+            + (f"THIẾU sha256 đo lúc chạy ở {', '.join(thieu[:5])} (sinh bởi bộ máy cũ)" if thieu else "")
+            + (f"; không đọc được {', '.join(hong[:5])}" if hong else "")
+            + " — chạy lại `python3 tools/chay_sap_g6.py chay --study <mã>` trên dữ liệu đã khoá, "
+              "bỏ tệp kết quả cũ", True)
+        return trang_thai
+    if hong:
+        add("G6-AUTO-14", None, f"không đọc được {', '.join(hong[:5])} — chưa đo được nguồn gốc dữ liệu của kết quả đó "
+                                "(tệp hỏng/ghi dở); chạy lại `python3 tools/chay_sap_g6.py chay --study <mã>`")
+        return _DRAFT
+    them_cm = " + chỉ mục chạy SAP" if cm_p.is_file() else ""
+    add("G6-AUTO-14", True, f"{len(tom)} tệp tóm tắt{them_cm} ghi sha256 đo lúc "
+                            f"chạy = manifest khoá = tệp khoá đo lại ({sha_man[:12]}…)")
+    return trang_thai
 
 
 def _cham_dien_giai(study: str, thu_muc: Path, add, trang_thai: str) -> str:

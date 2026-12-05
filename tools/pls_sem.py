@@ -917,9 +917,7 @@ def lam_tom_tat(args, c: dict, kq: dict, ma_r: int, loi_r: str, chay_bang: str) 
            "disclaimer": CAN_KIEM}
     man = c["man"] or {}
     if not dac["ban_nhap"]:  # cùng khoá nguồn gốc với tóm tắt run_stats_analysis (G7 chỉ nhận tóm tắt đúng bản khoá)
-        tom["data_lock"] = {"locked_dataset_path": man.get("locked_dataset_path"), "sha256": man.get("sha256"),
-                            "lock_date": man.get("lock_date"), "approved_by": man.get("approved_by"),
-                            "sap_version": man.get("sap_version")}
+        tom["data_lock"] = S.khoi_data_lock(man, c["csv_p"])  # 05/12/2026 (G6-AUTO-14): + sha256 ĐO LẠI lúc chạy
     ma = MA_OK
     if loi.get("seminr") or loi.get("du_lieu") or not s:
         ma = MA_LECH

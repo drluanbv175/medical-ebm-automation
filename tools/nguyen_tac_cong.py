@@ -66,7 +66,9 @@ SCHEMA = "nguyen_tac_cong/v1"
 # bản ghi thứ hai của «duyet_anh_xa».
 # 04/12/2026: bác sĩ duyệt ánh xạ NTC-G1-2 += G1-AUTO-08 (sổ rủi ro phủ khâu phân tích + khâu sai lệch) — bản ghi thứ
 # ba của «duyet_anh_xa».
-BAM_DA_DUYET = "0f5b100781d6b776e5b110d86dd2adda121eb5e5f3622ced2da35332b3ac3063"
+# 05/12/2026: bác sĩ duyệt phương án (b) của gói quyết định cổng G6 — phần NTC-G6-1 += G6-AUTO-13 (chạy trọn SAP) ·
+# G6-AUTO-14 (nguồn gốc dữ liệu khoá) — bản ghi thứ tư của «duyet_anh_xa».
+BAM_DA_DUYET = "bacd031d4728aa019ddf430ed9e32a90246045c47ccde61e052ff0ceac186063"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 

@@ -159,6 +159,7 @@ def test_chay_ghi_bootstrap_python_va_r_vao_tom_tat(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "doc_du_lieu", _doc)
     monkeypatch.setattr(P, "bang1_dac_thu", lambda *a, **k: None)
     monkeypatch.setattr(S, "tim_du_lieu_khoa", lambda study: (tmp_path / "khoa.csv", {"sha256": "ab" * 32}))
+    df.to_csv(tmp_path / "khoa.csv", index=False)  # 05/12/2026 (G6-AUTO-14): tệp khoá đồ gá khai phải có thật
     monkeypatch.setattr(P, "kiem_cheo", lambda *a, **k: {"trang_thai": "KHOP", "phan_mem": {
         "r": {"trang_thai": "KHOP", "bootstrap": {"trang_thai": "KHOP", "r": r_gia}}}})
     assert P.chay("X", "G6", "du_bao", {"outcome": "y", "covariates": ["x0", "x1"], "bootstrap": 40}, True) == 0
