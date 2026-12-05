@@ -71,7 +71,7 @@ Câu hỏi PICO + (các) nguồn nghiên cứu (tốt nhất từ `tra-cuu-chung
 
 ## 3. Quy trình (BƯỚC 0 = kiểm tiền đề nguồn)
 **BƯỚC 0:** xác nhận có đủ nguồn phân giải được (PMID/DOI) và đúng câu hỏi; thiếu/không phân giải → trả `tra-cuu-chung-cu` bổ sung, đánh dấu PARTIAL, KHÔNG chấm "ép". Cần đọc TOÀN VĂN để chấm RoB 2/GRADE → lấy qua `mcp__plugin_healthcare_PubMed__get_full_text_article` (PMC) hoặc `get_article_metadata` (`_CONNECTOR-CHUNG-CU.md`); không có toàn văn → chỉ chấm phần có, nêu giới hạn.
-1. **Phân loại thiết kế** từng nguồn (SR/meta · RCT · cohort · bệnh-chứng · ca lâm sàng) → **gán ĐÚNG công cụ nguy cơ sai lệch:** RCT → **RoB 2**; quan sát về CAN THIỆP (NRSI/cohort điều trị) → **ROBINS-I** (ưu tiên **V2 — DRAFT 20/11/2025, chỉ phủ cohort/theo dõi**; quan sát khác cohort dùng ROBINS-I gốc [Sterne 2016]); quan sát về PHƠI NHIỄM/nguyên nhân → **ROBINS-E**; SR → **AMSTAR-2**; độ chính xác chẩn đoán → **QUADAS-3**. Đây là đầu vào cho domain 'risk of bias' của GRADE — KHÔNG dùng RoB 2 cho nghiên cứu không phải RCT.
+1. **Phân loại thiết kế** từng nguồn (SR/meta · RCT · cohort · bệnh-chứng · ca lâm sàng) → **gán ĐÚNG công cụ nguy cơ sai lệch:** RCT → **RoB 2**; quan sát về CAN THIỆP (NRSI/cohort điều trị) → **ROBINS-I** (ưu tiên **V2 — DRAFT 20/11/2025, chỉ phủ cohort/theo dõi**; quan sát khác cohort dùng ROBINS-I gốc [Sterne 2016]); quan sát về PHƠI NHIỄM/nguyên nhân → **ROBINS-E**; SR → **AMSTAR-2** (overview/umbrella review KHÔNG chấm AMSTAR-2 — xem mục «Tổng quan các tổng quan»); độ chính xác chẩn đoán → **QUADAS-3**. Đây là đầu vào cho domain 'risk of bias' của GRADE — KHÔNG dùng RoB 2 cho nghiên cứu không phải RCT.
 2. **GRADE theo từng outcome quan trọng — GỌI CÔNG CỤ (không tự cộng/trừ bậc bằng tay):** trước hết chọn **biến thể GRADE đúng loại câu hỏi**: can thiệp → GRADE chuẩn; **độ chính xác chẩn đoán/test → GRADE guidelines 21 phần 1+2** (phần 1 — risk of bias/indirectness: Schünemann HJ et al., J Clin Epidemiol 2020;122:129-141, PMID 32060007; phần 2 — inconsistency/imprecision/publication bias/domain khác: Schünemann HJ et al., J Clin Epidemiol 2020;122:142-152, PMID 32058069 — 2026-07-11: bổ sung, module này đòi hỏi chấm cả 2 phần nhưng trước đó chỉ trích phần 1); **tiên lượng → GRADE cho prognosis** (Iorio A et al., BMJ 2015;350:h870, PMID 25775931); **thích ứng guideline có sẵn → GRADE-ADOLOPMENT** (Schünemann HJ et al., J Clin Epidemiol 2017;81:101-110, PMID 27713072). (2026-07-07: sửa 2 PMID sai — PMID 31866471 cũ thực ra là một bài về thiết kế "trials within cohorts" trong ung thư, không liên quan GRADE; PMID 25630660 cũ là một bài về tế bào gốc tim mạch, không phải bài Iorio — đã xác minh lại qua PubMed trước khi sửa.) Sau đó bạn (agent) chấm mức độ NGHIÊM TRỌNG từng domain từ nguồn (0=không có vấn đề, 1=nghiêm trọng, 2=rất nghiêm trọng) — **tiêu chí VẬN HÀNH tối thiểu từng domain** (vá 2026-07-17 round audit đối kháng 4 — trước đây chỉ gọi tên domain, không nêu NGƯỠNG cụ thể khi nào chấm 1 hay 2; xem đầy đủ ở PMID đã dẫn ở trên cho từng domain, đây chỉ là tóm tắt điều hướng, KHÔNG thay việc đọc nguồn):
    - **Risk of bias** (PMID 21247734): tỷ lệ nghiên cứu RoB cao/một số quan ngại nghiêm trọng trong tổng trọng số bằng chứng — đa số RCT RoB thấp → 0; một phần đáng kể RoB cao ảnh hưởng ước lượng → 1; đa số/toàn bộ RoB cao → 2.
    - **Inconsistency** (PMID 21803546): I² lớn + khoảng tin cậy các nghiên cứu KHÔNG chồng lấp + không giải thích được nguồn không đồng nhất (khác thiết kế/liều/quần thể) → 1-2 tùy mức độ; I² thấp + CI chồng lấp tốt → 0.
@@ -213,6 +213,21 @@ chính khuyến cáo. Dùng khi phải quyết một khuyến cáo có áp cho b
 ⚠️ Không chấm đủ 23 mục cho mọi guideline — không thực tế tại điểm khám. Tối thiểu: **nêu Miền
 3 có được mô tả hay không**, và nếu guideline không mô tả cách tìm/chọn chứng cứ thì ghi rõ
 điều đó cạnh khuyến cáo thay vì im lặng.
+
+<!-- EBM-OVERVIEW-KHONG-PHAI-SR (05/12/2026) -->
+## Tổng quan các tổng quan (overview / umbrella review) ≠ tổng quan hệ thống — KHÔNG chấm AMSTAR-2
+
+Bài **tự gọi** là «overview of (Cochrane/systematic) reviews», «umbrella review» hay «review of reviews» thì đơn vị được gộp là
+CÁC TỔNG QUAN, không phải nghiên cứu gốc. **AMSTAR-2** là công cụ cho tổng quan hệ thống gồm thử nghiệm ngẫu nhiên và/hoặc
+nghiên cứu không ngẫu nhiên (Shea 2017, PMID 28935701, doi:10.1136/bmj.j4008) ⇒ **không chấm AMSTAR-2 cho chính overview**.
+- Nhãn `design` đúng: «Tổng quan hệ thống các tổng quan (overview of reviews)» hoặc «… (umbrella review)». Nhãn này thuộc bảng
+  họ của cổng (tiền tố «tổng quan hệ thống»). KHÔNG gắn `Meta`, và tiêu đề hiển thị không ghi «SR».
+- Chuẩn báo cáo là **PRIOR** (Gates 2022, PMID 35944924, doi:10.1136/bmj-2022-070849), không phải PRISMA. Khi cần, ghi chất lượng
+  các tổng quan THÀNH PHẦN mà chính overview đã chấm (AMSTAR-2/ROBIS do tác giả overview chấm), kèm nguồn. KHÔNG tự gán một mức
+  AMSTAR-2 chung cho overview.
+- Sửa nhãn trên dashboard đã qua cổng: đơn vị `cong_cu: "thiet_ke"` của `python3 tools/tham_dinh_trong_phien.py`
+  (`kiem` → `ap-dung --ghi`, ra BẢN NỐI TIẾP). Đơn vị phải có `design_cu`, `design_moi`, một trích dẫn NGUYÊN VĂN ≤ 15 từ chứa
+  đúng cụm overview/umbrella, và `ly_do`. Công cụ TỪ CHỐI đơn vị `amstar2` trên mục overview. KHÔNG đổi `decision`/`gradeLevel`/`gradeSource`.
 
 <!-- EBM-MANDATORY-FINAL-GUARDRAIL -->
 ## Cổng bắt buộc trước khi trả lời
