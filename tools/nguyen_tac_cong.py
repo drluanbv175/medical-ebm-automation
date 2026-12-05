@@ -429,7 +429,8 @@ def chi_chan_vi_capa_mo_khoa(kq: Dict[str, Any], capa_mo_khoa: Iterable[str]) ->
     «ĐÃ KHOÁ nhưng nay bị chặn» ⇒ governor xếp vỡ khoá, hòm việc xin bác sĩ «cho qua» — cho chính việc sửa bác sĩ vừa
     ra lệnh. CAPA đó đã được báo đúng chỗ (governor ④ việc hệ, sổ khoá 🟡); khâu sau sẽ được chấm lại khi khâu mở khoá
     lại (`so_khoa.chup` đặt `can_cham_lai_vi`). Có bất kỳ lý do khác (CAPA không giữ khâu nào mở, hội đồng hỏng, khoá
-    bị phá…) ⇒ False — vẫn báo."""
+    bị phá…) ⇒ False — vẫn báo. Từ 05/12/2026 «giữ khâu» gồm cả khâu CAPA khai PHẢI MỞ LẠI mà chưa mở (nơi gọi gom
+    mã)."""
     ma = {str(m) for m in capa_mo_khoa}
     ly = [str(v).strip() for v in kq.get("ly_do_chan") or []]
     if kq.get("trang_thai") != "CHUA_DUOC_TRINH" or not ly or not ma:
@@ -454,6 +455,11 @@ def thong_bao(study: str, out_dir: Path) -> List[Dict[str, Any]]:
     ra = []
     hang = B.phan_tich(study, Path(out_dir))["cong"]
     capa_mo_khoa = {c["mo_boi_capa"] for c in hang if c.get("mo_boi_capa")}
+    # 05/12/2026 (kiểm toán, N2): CAPA khai khâu PHẢI MỞ LẠI mà chưa mở phiên bản mới (`phai_mo_lai_capa` của
+    # buoc_dang_mo) cũng đang giữ khâu — việc HỆ (so_khoa mo → sửa tại nguồn → khoá vN+1), không phải «cho qua» của
+    # bác sĩ.
+    capa_mo_khoa |= {m.strip() for c in hang if c.get("phai_mo_lai_capa")
+                     for m in str(c["phai_mo_lai_capa"]).split(",") if m.strip()}
     for c in hang:
         if c.get("vi_tri") not in CONG_CAN_THONG_BAO + CONG_DA_KHOA:
             continue

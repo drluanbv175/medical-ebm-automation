@@ -332,8 +332,11 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # vòng (bản gốc PR docs/truoc-sau-tron-vong-20261205), sinh lại manifest.
 # 05/12/2026: CI #529 — dạy phan-tich-thong-ke G6-AUTO-15 họ «paired» (McNemar/mid-p, chuẩn của hiệu), sinh lại
 # manifest.
+# 05/12/2026: dieu-phoi-nghien-cuu.md — khâu PHẢI MỞ LẠI theo CAPA (buoc_dang_mo, việc N2); gộp nhánh chính lần 2
+# (tới cf53e361) — gỡ xung đột SHA, sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 495e232b, đã có #524) vào M7 bước 3 — gỡ xung đột SHA, sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "4a31ea25eb7458cf4f14cc37693f216ce9acfc9dff2af34aed129b17be3c9720"
+    "b9df876e9b7a7f7383d25d601f31186d82bd41f0d624e38c1b5e69a57c89088b"
 )
 
 MINIMUM_AGENT_COUNT = 64
