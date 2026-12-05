@@ -27,8 +27,17 @@ Dùng:
     python3 tools/verify_exports_integrity.py            # kiểm toàn bộ exports/
     python3 tools/verify_exports_integrity.py --staged   # chỉ file đang stage (hook)
     python3 tools/verify_exports_integrity.py --path F   # kiểm một file
+    python3 tools/verify_exports_integrity.py --tat-ca   # in ĐỦ mọi cảnh báo (mặc định in 12 + bảng đếm theo mã)
+    python3 tools/verify_exports_integrity.py --json     # đầu ra máy đọc (cùng mã thoát)
 
 Mã thoát: 0 = đạt (có thể kèm cảnh báo) · 1 = có lỗi CHẶN.
+
+THÊM 05/12/2026 — kiểm toán hệ nghiên cứu, việc M9: trên `exports/` thật (355 tài liệu, 33 cảnh báo) công cụ chỉ in 12
+cảnh báo rồi «… và 21 cảnh báo nữa», không có cách xem đủ ⇒ cảnh báo bị cắt không ai rà. Nay luôn in BẢNG ĐẾM THEO MÃ
+(cắt danh sách không giấu được loại cảnh báo), `--tat-ca` in đủ, `--json` cho máy đọc. Luật disclaimer miễn BẢN LƯU:
+thư mục cha mang tiền tố `_` (`_sao_luu`, `_ban_luu…` — cùng quy ước `INTERNAL_PREFIX` cho tên tệp) và bản lưu trữ
+băm `qms/luu_tru/` của sổ khoá (P-13: bất biến, không sửa tại chỗ được — nhãn phải sửa ở tài liệu HIỆN HÀNH rồi khoá
+phiên bản mới). Các luật khác (placeholder, PII, markdown…) vẫn áp cho bản lưu.
 
 THÊM 15/11/2026 — EXP-DOCX-STALE (chỉ ở `--staged`): kiểm toàn hệ theo khung 12 bước phát hiện ba bản Word (gói G2
 C1a, SAP C1a, SAP BTM) KHÔNG được xuất lại sau khi `.md` sửa ở giai đoạn 4 — người ký/Hội đồng đọc bản Word nên đọc
@@ -40,6 +49,7 @@ bản cũ. Luật: `exports/…/X.md` đổi trong commit mà `X.docx` cùng tê
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import subprocess
 import sys
@@ -166,6 +176,20 @@ def _is_fixture(path: Path) -> bool:
     return any(_FIXTURE.match(part) for part in path.parts)
 
 
+def _la_ban_luu(path: Path) -> bool:
+    """Bản lưu không phải tài liệu hiện hành: thư mục cha tiền tố `_` hoặc lưu trữ băm `qms/luu_tru/` của sổ khoá.
+
+    Chỉ xét các thư mục NẰM DƯỚI `exports/` (thành phần `exports` cuối cùng của đường dẫn) — một thư mục tổ tiên tình
+    cờ có tiền tố `_` không được làm miễn nhãn cả cây. Đường dẫn không đi qua `exports/` ⇒ không miễn."""
+    phan = path.parts[:-1]
+    if "exports" not in phan:
+        return False
+    cha = phan[len(phan) - phan[::-1].index("exports"):]
+    if any(phan.startswith(INTERNAL_PREFIX) for phan in cha):
+        return True
+    return any(cha[i] == "qms" and cha[i + 1] == "luu_tru" for i in range(len(cha) - 1))
+
+
 # 19/11/2026 (kiểm toàn diện): đề cương NỘP Hội đồng theo luật K8 (`kiem_de_cuong_nop_hoi_dong.py`, bác sĩ 17/11/2026)
 # KHÔNG được mang «Cần bác sĩ kiểm chứng»/«bản nháp» — đòi nhãn ở đây làm MỌI đề cương nộp đúng luật bị cảnh báo. Nhãn
 # trạng thái của văn bản nộp nằm ở checkpoint/báo cáo cổng, không ở văn bản người đọc. K1–K8 vẫn do công cụ kia kiểm.
@@ -173,7 +197,7 @@ _VAN_BAN_NOP_KHONG_NHAN = ("DE_CUONG_NOP_HOI_DONG_",)
 
 
 def _check_disclaimer(path: Path, text: str, rep: Report) -> None:
-    if path.name.startswith(INTERNAL_PREFIX) or _is_fixture(path):
+    if path.name.startswith(INTERNAL_PREFIX) or _is_fixture(path) or _la_ban_luu(path):
         return
     if path.name.startswith(_VAN_BAN_NOP_KHONG_NHAN):
         return
@@ -321,6 +345,37 @@ def _check_docx_staged(rep: Report) -> None:
         ))
 
 
+GIOI_HAN_IN_CANH_BAO = 12
+
+
+def dem_theo_ma(findings: list[Finding]) -> dict[str, int]:
+    """Đếm phát hiện theo mã, mã nhiều nhất trước (cùng số thì theo tên mã)."""
+    dem: dict[str, int] = {}
+    for f in findings:
+        dem[f.code] = dem.get(f.code, 0) + 1
+    return dict(sorted(dem.items(), key=lambda kv: (-kv[1], kv[0])))
+
+
+def _tuong_doi(ten: str) -> str:
+    return str(Path(ten).relative_to(REPO)) if str(ten).startswith(str(REPO)) else str(ten)
+
+
+def bao_cao_json(rep: Report) -> dict:
+    """Đầu ra máy đọc — đủ MỌI phát hiện, không cắt."""
+    def _f(f: Finding) -> dict:
+        return {"file": _tuong_doi(f.file), "line": f.line, "code": f.code, "message": f.message,
+                "evidence": f.evidence}
+    return {
+        "schema": "verify_exports_integrity/v1",
+        "files_checked": rep.files_checked,
+        "blocking": [_f(f) for f in rep.blocking],
+        "warnings": [_f(f) for f in rep.warnings],
+        "dem_chan_theo_ma": dem_theo_ma(rep.blocking),
+        "dem_canh_bao_theo_ma": dem_theo_ma(rep.warnings),
+        "ma_thoat": 1 if rep.blocking else 0,
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         description="Kiểm liêm chính nội dung tài liệu nghiên cứu trong exports/."
@@ -328,6 +383,9 @@ def main() -> int:
     ap.add_argument("--staged", action="store_true",
                     help="Chỉ kiểm file .md dưới exports/ đang được stage (dùng cho pre-commit).")
     ap.add_argument("--path", type=Path, help="Kiểm một file/thư mục cụ thể.")
+    ap.add_argument("--tat-ca", action="store_true",
+                    help=f"In ĐỦ mọi cảnh báo (mặc định in {GIOI_HAN_IN_CANH_BAO} + bảng đếm theo mã).")
+    ap.add_argument("--json", action="store_true", help="In JSON đủ mọi phát hiện (mã thoát như bản chữ).")
     args = ap.parse_args()
 
     if args.path:
@@ -338,7 +396,10 @@ def main() -> int:
         targets = sorted(EXPORTS.rglob("*.md")) if EXPORTS.exists() else []
 
     if not targets:
-        print("Không có tài liệu nào cần kiểm.")
+        if args.json:
+            print(json.dumps(bao_cao_json(Report()), ensure_ascii=False, indent=1))
+        else:
+            print("Không có tài liệu nào cần kiểm.")
         return 0
 
     rep = Report()
@@ -346,6 +407,10 @@ def main() -> int:
         check_file(path, rep)
     if args.staged and not args.path:
         _check_docx_staged(rep)
+
+    if args.json:
+        print(json.dumps(bao_cao_json(rep), ensure_ascii=False, indent=1))
+        return 1 if rep.blocking else 0
 
     print("=" * 78)
     print(" KIỂM LIÊM CHÍNH NỘI DUNG — exports/")
@@ -363,11 +428,13 @@ def main() -> int:
 
     if rep.warnings:
         print(f"\n  🟡 CẢNH BÁO ({len(rep.warnings)}) — không chặn commit:")
-        for f in rep.warnings[:12]:
-            rel = Path(f.file).relative_to(REPO) if str(f.file).startswith(str(REPO)) else f.file
-            print(f"    [{f.code}] {rel}:{f.line} — {f.message}")
-        if len(rep.warnings) > 12:
-            print(f"    ... và {len(rep.warnings) - 12} cảnh báo nữa")
+        print("    theo mã: " + " · ".join(f"{ma} {so}" for ma, so in dem_theo_ma(rep.warnings).items()))
+        in_ra = rep.warnings if args.tat_ca else rep.warnings[:GIOI_HAN_IN_CANH_BAO]
+        for f in in_ra:
+            print(f"    [{f.code}] {_tuong_doi(f.file)}:{f.line} — {f.message}")
+        if len(rep.warnings) > len(in_ra):
+            print(f"    ... và {len(rep.warnings) - len(in_ra)} cảnh báo nữa — chạy lại với --tat-ca (hoặc --json) "
+                  "để xem đủ")
 
     if not rep.findings:
         print("\n  ✅ Không phát hiện lỗi liêm chính nội dung.")
