@@ -332,8 +332,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # bậc thang) — sinh lại manifest.
 # 05/12/2026: viet-ban-thao — CONSORT 2025 22a/25 chấm theo đơn vị của biến thể (điều kiện/trình tự) — sinh lại
 # manifest.
+# 05/12/2026: viet-ban-thao — CONSORT 2025 24a theo đơn vị của biến thể; câu mẫu số «không lọc theo tuân thủ» không là
+# bằng chứng — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "b6b95795b727ac3d4961bb7568d5ce8fe4edb8e4fb6e91fe0509254502e106b4"
+    "6ea088c62b364d8889f11f75f921587d2a8533f33fe74cacb6dceb5916ed14fb"
 )
 
 MINIMUM_AGENT_COUNT = 64
