@@ -258,7 +258,10 @@ NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
 
 # ───────────────────────────── mẫu dùng cho bản thảo ─────────────────────────────
 THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cross[\s-]*sectional|cohort|case[\s–-]*control|"
-               r"chuỗi thời gian ngắt quãng|interrupted time series")  # ITS (04/12/2026)
+               r"chuỗi thời gian ngắt quãng|interrupted time series|"  # ITS (04/12/2026)
+               # 05/12/2026 (CI #529, cohort_truoc_sau: STROBE 1a «thiếu» dù tiêu đề ghi «nghiên cứu trước–sau không
+               # nhóm chứng»): tên thiết kế trước–sau; «trước và sau can thiệp» là lời mô tả, không phải tên thiết kế
+               r"(nghiên cứu|thiết kế) trước[\s–-]*sau|before[\s–-]*after (study|design)|pre[\s–-]*post (study|design)")
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"
