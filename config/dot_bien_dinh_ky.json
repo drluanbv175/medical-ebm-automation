@@ -3394,6 +3394,30 @@
    "test": "tests/test_truoc_sau_g6_20261205.py"
   },
   {
+   "ma": "N1-GOV-MA-THOAT",
+   "chot": "[governor lop-he] chưa đo được thắng việc hệ ở mã thoát",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    ma = 2 if lh[\"khong_do\"] else (1 if lh[\"viec_he\"] else 0)\n",
+   "moi": "    ma = 1 if lh[\"viec_he\"] else (2 if lh[\"khong_do\"] else 0)\n",
+   "test": "tests/test_governor_lop_he_song_20261205.py"
+  },
+  {
+   "ma": "N1-GOV-SCHEMA",
+   "chot": "[governor lop-he] schema là hợp đồng với hòm việc repo gốc",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "SCHEMA_LOP_HE = \"ebm.governor_lop_he/1\"\n",
+   "moi": "SCHEMA_LOP_HE = \"ebm.governor_lop_he/2\"\n",
+   "test": "tests/test_governor_lop_he_song_20261205.py"
+  },
+  {
+   "ma": "N1-GOV-CLI-MA",
+   "chot": "[governor lop-he] CLI trả đúng mã thoát của phép đo",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            print(\"Cần bác sĩ kiểm chứng.\")\n        return int(kq[\"ma_thoat\"])\n",
+   "moi": "            print(\"Cần bác sĩ kiểm chứng.\")\n        return 0\n",
+   "test": "tests/test_governor_lop_he_song_20261205.py"
+  },
+  {
    "ma": "C27-YEU-TO",
    "chot": "[K18 CONSORT 2025 mục 27] yếu tố đòi thuật ngữ tác hại cùng số",
    "tep": "tools/tieu_chi_ban_thao.py",
