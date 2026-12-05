@@ -523,6 +523,12 @@ Bác sĩ 01/12/2026 (nguyên văn): «Hãy hoàn thiện dieu-phoi-nghien-cuu nh
   không coi là đã khoá (chấm sống thô ở `da_khoa_song`), không đưa vào gói ký, chốt thứ tự khâu từ chối ký cổng sau;
   cổng chỉ chặn vì CAPA đang giữ khâu mở ⇒ `nguyen_tac_cong.py thong-bao` không báo «vỡ khoá» (CAPA đã ở ④). Hòm việc chỉ trình «duyệt
   lại công thức biến phái sinh» khi G5 đã khoá (công thức dùng ở G6) — trước đó là ⏳ của ⑫.
+- **Khâu PHẢI MỞ LẠI theo CAPA (05/12/2026):** CAPA từ DANG_KHAC_PHUC trở đi khai khâu ở `anh_huong.khau_phai_mo_lai`,
+  khâu đó có trong sổ khoá mà vết kiểm toán chưa có MO_KHOA của chính CAPA ấy ⇒ `buoc_dang_mo` KHÔNG coi là đã khoá
+  (trường `phai_mo_lai_capa`; cùng phép đo `capa kiem`), là KHÂU CẦN HOÀN THIỆN, không trình ký cổng sau; chốt thứ tự
+  khâu của `approve_gate` từ chối ký cổng sau. Việc hệ: `so_khoa.py mo --cong GN --capa <mã>` (P-13) → sửa tại nguồn →
+  kiểm bằng chốt của khâu → khoá vN+1. Khâu thật sự không phải làm lại thì NGƯỜI bỏ khỏi danh sách kèm
+  `ly_do_khong_mo[GN]` — agent không tự bớt. Bản ghi CAPA hoặc vết kiểm toán hỏng ⇒ «không đo được», không phải «đã khoá».
 - **Nhịp:** tác vụ lịch `sync/scheduled-tasks/ebm-governor-nghien-cuu-tuan/SKILL.md` (repo gốc; cron `30 18 * * 0`) chạy `~/.ebm-venv/bin/python tools/governor_nghien_cuu.py luot --ghi`, lưu `state/governor/luot-gan-nhat.json`; lượt cũ hơn 8 ngày ⇒ ⚪ «chưa đo được tuần này», không bao giờ im lặng như xanh.
 
 ### Nguyên tắc (P) — nguyên văn đã khoá, chỉ bác sĩ được đổi

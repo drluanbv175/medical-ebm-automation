@@ -328,14 +328,20 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: gộp nhánh chính (tới cf53e361 merge: gộp khối 2 (đã kèm origin) vào khối 3 G6 (G6-AUTO-15) —…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: dieu-phoi-nghien-cuu.md — khâu PHẢI MỞ LẠI theo CAPA (buoc_dang_mo, việc N2); gộp nhánh chính lần 2
+# (tới cf53e361) — gỡ xung đột SHA, sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 495e232b Merge pull request #524 from drluanbv175/fix/buoc-dang-mo-doc-…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: dạy viet-ban-thao, binh-duyet, dieu-phoi-g7, phan-tich-thong-ke K18 theo biến thể thiết kế (bắt chéo,
 # bậc thang) — sinh lại manifest.
 # 05/12/2026: viet-ban-thao — CONSORT 2025 22a/25 chấm theo đơn vị của biến thể (điều kiện/trình tự) — sinh lại
 # manifest.
 # 05/12/2026: viet-ban-thao — CONSORT 2025 24a theo đơn vị của biến thể; câu mẫu số «không lọc theo tuân thủ» không là
 # bằng chứng — sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 4021402a, đã có #524 #525 #532) vào K18 biến thể — gỡ xung đột SHA, sinh lại
+# manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "6ea088c62b364d8889f11f75f921587d2a8533f33fe74cacb6dceb5916ed14fb"
+    "3c9aa695d5d4c03cfe1f4ff209ca20017bf26160a379a86d20b36b17b6399251"
 )
 
 MINIMUM_AGENT_COUNT = 64

@@ -54,7 +54,7 @@ Bài/nghiên cứu (ưu tiên toàn văn/PDF) + định danh PMID/DOI · loại 
    - Quan sát về **CAN THIỆP** (NRSI/cohort điều trị) → **ROBINS-I** (ưu tiên bản **V2 — vẫn là DRAFT, bản sửa đổi mới nhất 20/11/2025 theo riskofbias.info, hiện CHỈ phủ thiết kế cohort/theo dõi; dùng ROBINS-I gốc [Sterne et al., BMJ 2016] cho quan sát khác cohort** — SỬA 2026-07-23, vòng lặp kiểm tra-hoàn thiện vòng 14, đồng bộ `tham-dinh-grade-nnt.md`: mốc cũ "11/2024" là bản draft đã bị thay; SỬA THÊM 2026-07-26, vòng lặp vòng 29, phát hiện MEDIUM: bổ sung cảnh báo phạm vi phủ cohort-only đã có ở `tham-dinh-grade-nnt.md`/`tong-quan-y-van.md` nhưng bị thiếu ở đây) / Newcastle-Ottawa.
    - Quan sát về **PHƠI NHIỄM/nguyên nhân, thiết kế cohort/theo dõi** → **ROBINS-E** (SỬA 2026-07-26, vòng lặp vòng 29, phát hiện HIGH: ROBINS-E hiện CHỈ phủ thiết kế cohort/follow-up — Higgins JPT et al., "A tool to assess risk of bias in non-randomized follow-up studies of exposure effects", Environment International 2024, PMC11098530, tự ghi rõ "targets cohort (follow-up) studies" và biến thể case-control "còn đang phát triển", CHƯA công bố). **Case-control/bệnh-chứng** → dùng **Newcastle-Ottawa Scale (bản case-control)** cho tới khi có biến thể ROBINS-E chính thức.
    - Độ chính xác chẩn đoán → thẩm định ĐẦY ĐỦ (khung GRADE-cho-test chuyên biệt, KHÔNG dùng GRADE-kết-cục/NNT ở mục 4 dưới) → giao `tham-dinh-do-chinh-xac-chan-doan`; ở đây chỉ dùng **QUADAS-3**/**QUADAS-C** để sàng lọc nhanh/nhận diện thiết kế.
-   - Tổng quan hệ thống → **AMSTAR-2**.
+   - Tổng quan hệ thống → **AMSTAR-2** (KHÔNG cho overview/umbrella review — xem mục «Tổng quan các tổng quan» dưới).
    - **Mô hình tiên lượng/dự báo** (dự đoán nguy cơ/biến cố tương lai, KHÔNG phải kiểm định độ chính xác chẩn đoán) → KHÔNG dùng RoB 2/ROBINS-I/ROBINS-E ở đây (thêm 2026-07-26, vòng lặp vòng 29, phát hiện MEDIUM: file trước đây thiếu hẳn nhánh cho design code "prediction" đã được hệ thống công nhận, xem `mo-hinh-tien-luong.md`/`dieu-phoi-nghien-cuu.md`) — giao `mo-hinh-tien-luong` dùng **PROBAST**/**PROBAST+AI** (Moons KGM et al., BMJ 2025;388:e082505).
 3. **Đối chiếu chuẩn báo cáo** tương ứng (CONSORT/STROBE/PRISMA/STARD/TRIPOD) — nêu mục thiếu.
 4. **GRADE theo từng kết cục:** chất lượng (cao→rất thấp) + lý do hạ/nâng bậc.
@@ -138,6 +138,21 @@ doi:10.1016/j.jclinepi.2015.06.005) — đo **nguy cơ sai lệch của tổng q
 Dùng ROBIS khi tổng quan đó là **căn cứ chính** cho một khuyến cáo `apply` — 4 miền: tiêu chí
 chọn · tìm và chọn nghiên cứu · trích xuất và thẩm định · tổng hợp và phát hiện.
 
+
+<!-- EBM-OVERVIEW-KHONG-PHAI-SR (05/12/2026) -->
+## Tổng quan các tổng quan (overview / umbrella review) ≠ tổng quan hệ thống — KHÔNG chấm AMSTAR-2
+
+Bài **tự gọi** là «overview of (Cochrane/systematic) reviews», «umbrella review» hay «review of reviews» thì đơn vị được gộp là
+CÁC TỔNG QUAN, không phải nghiên cứu gốc. **AMSTAR-2** là công cụ cho tổng quan hệ thống gồm thử nghiệm ngẫu nhiên và/hoặc
+nghiên cứu không ngẫu nhiên (Shea 2017, PMID 28935701, doi:10.1136/bmj.j4008) ⇒ **không chấm AMSTAR-2 cho chính overview**.
+- Nhãn `design` đúng: «Tổng quan hệ thống các tổng quan (overview of reviews)» hoặc «… (umbrella review)». Nhãn này thuộc bảng
+  họ của cổng (tiền tố «tổng quan hệ thống»). KHÔNG gắn `Meta`, và tiêu đề hiển thị không ghi «SR».
+- Chuẩn báo cáo là **PRIOR** (Gates 2022, PMID 35944924, doi:10.1136/bmj-2022-070849), không phải PRISMA. Khi cần, ghi chất lượng
+  các tổng quan THÀNH PHẦN mà chính overview đã chấm (AMSTAR-2/ROBIS do tác giả overview chấm), kèm nguồn. KHÔNG tự gán một mức
+  AMSTAR-2 chung cho overview.
+- Sửa nhãn trên dashboard đã qua cổng: đơn vị `cong_cu: "thiet_ke"` của `python3 tools/tham_dinh_trong_phien.py`
+  (`kiem` → `ap-dung --ghi`, ra BẢN NỐI TIẾP). Đơn vị phải có `design_cu`, `design_moi`, một trích dẫn NGUYÊN VĂN ≤ 15 từ chứa
+  đúng cụm overview/umbrella, và `ly_do`. Công cụ TỪ CHỐI đơn vị `amstar2` trên mục overview. KHÔNG đổi `decision`/`gradeLevel`/`gradeSource`.
 
 <!-- EBM-CONGCU-CHUNGCU-LAMSANG -->
 ## Công cụ chứng cứ bắt buộc biết
