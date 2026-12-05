@@ -2597,8 +2597,8 @@
    "ma": "KC-ITS-NGUON-LONG",
    "chot": "[G3·nguồn bộ tính] nguồn ITS không lồng ngoặc",
    "tep": "tools/co_mau_bien_the.py",
-   "cu": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160\"}",
-   "moi": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418 (mô hình Bernal 2017, PMID 27283160)\"}",
+   "cu": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160\",",
+   "moi": "                 \"interrupted_time_series\": \"Turner 2021, PMID 34454418 (mô hình Bernal 2017, PMID 27283160)\",",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
