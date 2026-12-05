@@ -27,6 +27,9 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     Handbook §10.10.2) ⇒ vi phạm.
   • chuỗi thời gian — tự tương quan bậc 1 được mô hình hoá (REML-AR(1)); |ρ| ≥ 0,95 ⇒ vi phạm (xu hướng/mùa vụ chưa
     mô hình hoá — cảnh báo của chính bộ máy).
+  • trước–sau ghép cặp (05/12/2026) — nhị phân: xấp xỉ tiệm cận McNemar đối chiếu bằng mid-p bộ máy luôn tính (Fagerland
+    2013, PMID 23848987), 0 cặp bất tương hợp ⇒ chưa đo; liên tục: hiệu sau − trước chuẩn (Shapiro–Wilk/D'Agostino),
+    bác bỏ ⇒ Wilcoxon dấu-hạng bộ máy G6 CHƯA chạy được ⇒ chặn.
   • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
     phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
 Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
@@ -234,7 +237,42 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return [_kiem("its", "tu_tuong_quan", ten, "dat" if abs(rho) < NGUONG_RHO else "vi_pham", f"ρ = {_so(rho, 3)}",
                       ghi_chu="tự tương quan được mô hình hoá" if abs(rho) < NGUONG_RHO
                       else "ρ sát biên — xu hướng/mùa vụ chưa mô hình hoá")]
+    if loai == "truoc_sau":
+        return _truoc_sau(dt)
     return []
+
+
+def _truoc_sau(dt: dict) -> List[Dict[str, Any]]:
+    """Trước–sau GHÉP CẶP (họ «paired»). 05/12/2026 — CI #529: G6-AUTO-15 vào nền SAU khi có họ này nên phân tích chính
+    trước–sau luôn «chưa đo được» ⇒ G6 kẹt nháp ở kịch bản trọn vòng cohort_truoc_sau.
+
+    Nhị phân: hiệu tỷ lệ Newcombe + McNemar không có mô hình hồi quy; xấp xỉ tiệm cận của McNemar được đối chiếu bằng
+    McNemar mid-p mà bộ máy LUÔN tính — mid-p không vượt mức danh nghĩa ở bất kỳ kịch bản nào trong 9595 kịch bản
+    (Fagerland 2013, PMID 23848987). 0 cặp bất tương hợp ⇒ McNemar không kiểm định được ⇒ chưa đo.
+    Liên tục: t ghép cặp giả định HIỆU sau − trước phân phối chuẩn (`chuan_hieu` của bộ máy); bác bỏ ⇒ bộ máy G6 CHƯA
+    chạy phép thay thế (Wilcoxon dấu-hạng) ⇒ vi phạm không có cách xử lý (chặn, không tự đổi phép kiểm)."""
+    if dt.get("kieu_ket_cuc") == "nhi_phan":
+        ten = "Xấp xỉ tiệm cận McNemar — đối chiếu McNemar mid-p (Fagerland 2013)"
+        bc = dt.get("bang_cap") if isinstance(dt.get("bang_cap"), dict) else {}
+        b, c = bc.get("truoc_duong_sau_am"), bc.get("truoc_am_sau_duong")
+        p, p_mid = _p(dt.get("p")), _p(dt.get("p_mid"))
+        if not isinstance(b, int) or not isinstance(c, int) or b + c == 0 or p is None or p_mid is None:
+            return [_kiem("paired", "mcnemar", ten, "chua_do",
+                          ghi_chu="không có cặp bất tương hợp hoặc tóm tắt thiếu p/mid-p — McNemar không kiểm "
+                                  "định được")]
+        gt = f"b + c = {b + c}; p tiệm cận = {_so(p)}; p mid-p = {_so(p_mid)}"
+        return [_kiem("paired", "mcnemar", ten, "dat", gt,
+                      ghi_chu="mid-p không vượt mức danh nghĩa trong 9595 kịch bản (Fagerland 2013, PMID 23848987)")]
+    ten = "Phân phối chuẩn của hiệu sau − trước (t ghép cặp)"
+    ch = dt.get("chuan_hieu") if isinstance(dt.get("chuan_hieu"), dict) else {}
+    p = _p(ch.get("p"))
+    if p is None:
+        return [_kiem("paired", "chuan_hieu", ten, "chua_do", ghi_chu="tóm tắt không ghi phép kiểm chuẩn của hiệu")]
+    gt = f"{ch.get('phep') or '?'} p = {_so(p)}"
+    if p >= NGUONG_P:
+        return [_kiem("paired", "chuan_hieu", ten, "dat", gt)]
+    return [_kiem("paired", "chuan_hieu", ten, "vi_pham", gt, None, None,
+                  ghi_chu="bộ máy G6 chưa chạy Wilcoxon dấu-hạng — không tự đổi phép kiểm")]
 
 
 _KHONG_AP_DUNG = {

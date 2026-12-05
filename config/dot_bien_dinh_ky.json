@@ -2453,7 +2453,7 @@
    "ma": "KC-ITS-A7-HIEP-BIEN",
    "chot": "[ITS·A7] dòng Covariates của A7 truyền cờ ITS",
    "tep": "tools/run_g6_auto.py",
-   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')))}` | \"",
+   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}` | \"",
    "moi": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code)}` | \"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2477,7 +2477,7 @@
    "ma": "KC-ITS-BT-TUONG-TAC",
    "chot": "[ITS·biến thể] tuong_tac_sap7 đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"tuong_tac_sap7\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"tuong_tac_sap7\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2525,8 +2525,8 @@
    "ma": "KC-ITS-THIET-KE-QS",
    "chot": "[K18·bản thảo] THIET_KE_QS nhận «interrupted time series»",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "               r\"chuỗi thời gian ngắt quãng|interrupted time series\")  # ITS (04/12/2026)",
-   "moi": "               r\"chuỗi thời gian ngắt quãng\")  # ITS (04/12/2026)",
+   "cu": "               r\"chuỗi thời gian ngắt quãng|interrupted time series|\"  # ITS (04/12/2026)",
+   "moi": "               r\"chuỗi thời gian ngắt quãng|\"  # ITS (04/12/2026)",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -2613,7 +2613,7 @@
    "ma": "KC-ITS-BT-NHIEU",
    "chot": "[ITS·biến thể] nhieu_g10 đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"nhieu_g10\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"nhieu_g10\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2637,7 +2637,7 @@
    "ma": "KC-ITS-HINH-BT",
    "chot": "[ITS·biến thể] thiet_ke_hinh đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"thiet_ke_hinh\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"thiet_ke_hinh\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2677,7 +2677,7 @@
    "ma": "KC-ITS-BT-NHAN",
    "chot": "[ITS·biến thể] nhan_thiet_ke đọc khoá của biến thể",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = tra(meta).get(\"nhan_thiet_ke\")",
+   "cu": "    v = _theo_ghep(meta, tra(meta).get(\"nhan_thiet_ke\"))",
    "moi": "    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2709,8 +2709,8 @@
    "ma": "KC-ITS-BT-BAN-THAO",
    "chot": "[ITS·biến thể] ban_thao_g7 đọc đúng khoá",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    v = v.get(khoa) if isinstance(v, dict) else None",
-   "moi": "    v = None",
+   "cu": "    v = tra(meta).get(\"ban_thao_g7\")\n    v = _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None",
+   "moi": "    v = tra(meta).get(\"ban_thao_g7\")\n    v = None",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3373,7 +3373,7 @@
    "ma": "M7-G6-SAP4-CHON",
    "chot": "[trước–sau G4] SAP §4 chọn phương pháp theo loại kết cục",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "        v = v.get(str(ts.get(\"ket_cuc\") or \"lien_tuc\"))\n",
+   "cu": "        v = v.get(str(_tham_so_khoi(meta).get(\"ket_cuc\") or \"lien_tuc\"))\n",
    "moi": "        v = v.get(\"lien_tuc\")\n",
    "test": "tests/test_truoc_sau_g6_20261205.py"
   },
@@ -3381,7 +3381,7 @@
    "ma": "M7-G6-SAP4-GHEP",
    "chot": "[trước–sau G4] không ghép cặp ⇒ giữ dòng của mã chuỗi",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "        if CMB._khong_ghep_cap(ts.get(\"ghep_cap\", True)):\n            return None\n",
+   "cu": "        if not truoc_sau_ghep_cap(meta):\n            return None\n",
    "moi": "        if False:\n            return None\n",
    "test": "tests/test_truoc_sau_g6_20261205.py"
   },
@@ -3536,6 +3536,438 @@
    "cu": "                     for m in str(c[\"phai_mo_lai_capa\"]).split(\",\") if m.strip()}\n",
    "moi": "                     for m in [str(c[\"phai_mo_lai_capa\"])] if m.strip()}\n",
    "test": "tests/test_buoc_dang_mo_doc_capa_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-01",
+   "chot": "[M7 bước 3 trước–sau] ve_bieu_do: khuôn truoc_sau = cohort",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "MAU_SO_DO_LUONG[\"truoc_sau\"] = _TRUC_TS",
+   "moi": "MAU_SO_DO_LUONG[\"truoc_sau\"] = _TRUC_QS",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-02",
+   "chot": "[M7 bước 3 trước–sau] ve_bieu_do: bỏ khuôn hai mẫu",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "    if not ghep_cap and t in MAU_SO_DO_LUONG_HAI_MAU:",
+   "moi": "    if False:",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-03",
+   "chot": "[M7 bước 3 trước–sau] ve_bieu_do: ghep_cap_luong luôn True",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "    return BT.truoc_sau_ghep_cap(meta or {})",
+   "moi": "    return True",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-04",
+   "chot": "[M7 bước 3 trước–sau] hinh_g6: bỏ ghep_cap",
+   "tep": "tools/hinh_g6.py",
+   "cu": "VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, ghep_cap=VB.ghep_cap_luong(tk, meta),",
+   "moi": "VB.ghi_mau_so_do_luong(tk, p, hoi_cuu,",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-05",
+   "chot": "[M7 bước 3 trước–sau] khung: nạp ngữ cảnh không hỏi khuôn biến thể",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "(tk_hinh and _la_mau_chung_luong(luong, tk_hinh, ghep))",
+   "moi": "False",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-06",
+   "chot": "[M7 bước 3 trước–sau] khung: sơ đồ bỏ nhánh trước–sau",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if nc.bien_the == \"before_after\":\n        # 05/12/2026 (TREND 2004 mục 13",
+   "moi": "    if False:\n        # 05/12/2026 (TREND 2004 mục 13",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-07",
+   "chot": "[M7 bước 3 trước–sau] khung: sơ đồ bỏ GHI_MOT_LAN cho mẫu",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if luong and any(len(_ly_do_luong(r))",
+   "moi": "    if nc.luong and any(len(_ly_do_luong(r))",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-08",
+   "chot": "[M7 bước 3 trước–sau] khung: Bảng 1 bỏ nhánh ghép cặp",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    elif nc.bien_the == \"before_after\" and nc.ghep_cap:",
+   "moi": "    elif False:",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-09",
+   "chot": "[M7 bước 3 trước–sau] khung: Bảng 1 bỏ nhánh hai mẫu",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    elif nc.bien_the == \"before_after\":\n        nhom = [f\"Thời kỳ trước",
+   "moi": "    elif False:\n        nhom = [f\"Thời kỳ trước",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-10",
+   "chot": "[M7 bước 3 trước–sau] khung: Bảng 1 biến theo thuần tập",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "(_bien_nen_truoc_sau(nc) if nc.bien_the == \"before_after\" else _bien_nen(nc))",
+   "moi": "_bien_nen(nc)",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-11",
+   "chot": "[M7 bước 3 trước–sau] khung: biến lần đo trước không đứng đầu",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    for vai in ((\"do_truoc\",), (\"mo_ta\", \"hiep_bien\", \"phan_tang\")):",
+   "moi": "    for vai in ((\"mo_ta\", \"hiep_bien\", \"phan_tang\"), (\"do_truoc\",)):",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-12",
+   "chot": "[M7 bước 3 trước–sau] khung: bảng biến cố thuần tập cho trước–sau",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": " or nc.bien_the == \"before_after\":\n        return None",
+   "moi": ":\n        return None",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-13",
+   "chot": "[M7 bước 3 trước–sau] khung: mục tiêu bỏ nhánh trước–sau",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if nc.bien_the == \"before_after\" and any((r.get(\"vai_tro\") or \"\") in (\"ket_cuc_chinh\", \"ket_cuc_phu\")",
+   "moi": "    if False and any((r.get(\"vai_tro\") or \"\") in (\"ket_cuc_chinh\", \"ket_cuc_phu\")",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-14",
+   "chot": "[M7 bước 3 trước–sau] khung: bỏ bảng chéo",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if ghep and chinh and chinh[1]:",
+   "moi": "    if False:",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-15",
+   "chot": "[M7 bước 3 trước–sau] khung: ghi chú bỏ McNemar",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "giá trị p theo kiểm định McNemar.",
+   "moi": "giá trị p.",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-16",
+   "chot": "[M7 bước 3 trước–sau] đề cương nộp: khuôn mã chuỗi",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        tk = BT.thiet_ke_hinh(n.meta) or n.thiet_ke",
+   "moi": "        tk = n.thiet_ke",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-17",
+   "chot": "[M7 bước 3 trước–sau] giả lập: bỏ hộp không có lần đo sau",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "_HOP_LOAI_THEO_DU_LIEU = (\"loại khỏi phân tích\", \"không có lần đo sau\")",
+   "moi": "_HOP_LOAI_THEO_DU_LIEU = (\"loại khỏi phân tích\",)",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TS-18",
+   "chot": "[M7 bước 3 trước–sau] sổ: chiến lược quay về gán đa trị",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "không điền khuyết lần đo thiếu",
+   "moi": "không gán đa trị lần đo thiếu",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-K9-1",
+   "chot": "[M7 bước 3 trước–sau] TS-K9: tên sơ đồ ghép cặp cũ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "\"Sơ đồ chọn đối tượng nghiên cứu và theo dõi qua hai lần đo (theo TREND)\"",
+   "moi": "\"Sơ đồ chọn và theo dõi đối tượng nghiên cứu qua hai lần đo (theo TREND)\"",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-14c-1",
+   "chot": "[M7 bước 3 trước–sau] TS-14c: ngày lần sau không xét nhánh",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "b.kieu == \"ngay\" and b.nhanh == kc.nhanh and b.ten != kc.ten",
+   "moi": "b.kieu == \"ngay\" and b.ten != kc.ten",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-14c-2",
+   "chot": "[M7 bước 3 trước–sau] TS-14c: kết cục không nhánh vẫn suy",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if not kc or not kc.nhanh:\n        return None",
+   "moi": "    if not kc:\n        return None",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-14c-3",
+   "chot": "[M7 bước 3 trước–sau] TS-14c: ngày lúc vào không đòi vắng nhánh",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "b.kieu == \"ngay\" and not b.nhanh), None)",
+   "moi": "b.kieu == \"ngay\"), None)",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-14c-4",
+   "chot": "[M7 bước 3 trước–sau] TS-14c: hàng lập cả khi hai mẫu",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "_ngay_hai_lan_do(nc) if nc.bien_the == \"before_after\" and nc.ghep_cap else None",
+   "moi": "_ngay_hai_lan_do(nc) if nc.bien_the == \"before_after\" else None",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-14c-5",
+   "chot": "[M7 bước 3 trước–sau] TS-14c: bỏ hàng khoảng thời gian",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if hai_ngay:  # STROBE 14c",
+   "moi": "    if False:  # STROBE 14c",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-14c-6",
+   "chot": "[M7 bước 3 trước–sau] TS-14c: nạp từ điển bỏ logic nhánh",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "nhanh=(r.get(\"Branching Logic (Show field only if...)\") or \"\").strip())",
+   "moi": "nhanh=\"\")",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-15-1",
+   "chot": "[M7 bước 3 trước–sau] TS-15: bỏ ghi chú số biến cố",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if co_nhi:  # STROBE 2007 mục 15",
+   "moi": "    if False:  # STROBE 2007 mục 15",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-15-2",
+   "chot": "[M7 bước 3 trước–sau] TS-15: ghi chú số biến cố cả khi không nhị phân",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if co_nhi:  # STROBE 2007 mục 15",
+   "moi": "    if True:  # STROBE 2007 mục 15",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-15-3",
+   "chot": "[M7 bước 3 trước–sau] TS-15: nhãn hàng nhị phân cũ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "(\"số người có kết cục, n (%)\" if nhi else \"TB ± ĐLC\")",
+   "moi": "(\"n (%)\" if nhi else \"TB ± ĐLC\")",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-NGAY-1",
+   "chot": "[M7 bước 3 trước–sau] TS-NGAY: bộ biến không có ngày đo lần 2",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "            (\"ngay_do_sau\", \"text\", \"Ngày đo huyết áp lần 2 (tháng 6)\", \"\", \"date_dmy\", \"\", \"\"),\n",
+   "moi": "            # đột biến: bỏ biến ngay_do_sau khỏi bộ biến\n",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-NGAY-2",
+   "chot": "[M7 bước 3 trước–sau] TS-NGAY: ngày đo lần 2 không cùng nhánh",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"ngay_do_sau\": {\"nhanh\": \"[tai_kham_t6] = '1'\"}}",
+   "moi": "\"ngay_do_sau\": {\"nhanh\": \"\"}}",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-NGAY-3",
+   "chot": "[M7 bước 3 trước–sau] TS-NGAY: sinh trong vòng chính",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "\"chu_de_nguoi_2\",\n                             \"ngay_do_sau\"})",
+   "moi": "\"chu_de_nguoi_2\"})",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-NGAY-4",
+   "chot": "[M7 bước 3 trước–sau] TS-NGAY: ngày đo lần 2 ngẫu nhiên",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "timedelta(days=182 + rng.randint(-14, 14))",
+   "moi": "timedelta(days=rng.randint(0, 300))",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-NGAY-5",
+   "chot": "[M7 bước 3 trước–sau] TS-NGAY: mất dấu vẫn có ngày",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": ").isoformat() if co else None",
+   "moi": ").isoformat() if r.get(\"ngay_vao\") else None",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M7B3-TU-TK-1",
+   "chot": "[G0 giả lập — từ thiết kế trước–sau/ITS] TU-TK: bỏ cả hai dòng vá",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    \"before-after\", \"before and after\", \"pre-post\", \"controlled before-after studies\", \"controlled before-after\",\n    \"uncontrolled before-after\", \"interrupted time series\", \"interrupted time series analysis\",\n",
+   "moi": "    # đột biến: bỏ hai dòng thuật ngữ trước–sau/ITS\n",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py::test_khoi_thiet_ke_truoc_sau_khong_la_khai_niem_cua_tong_hop_g0"
+  },
+  {
+   "ma": "M7B3-TU-TK-2",
+   "chot": "[G0 giả lập — từ thiết kế trước–sau/ITS] TU-TK: bỏ dòng before-after/pre-post",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    \"before-after\", \"before and after\", \"pre-post\", \"controlled before-after studies\", \"controlled before-after\",\n",
+   "moi": "    # đột biến: bỏ dòng before-after/pre-post\n",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py::test_khoi_thiet_ke_truoc_sau_khong_la_khai_niem_cua_tong_hop_g0"
+  },
+  {
+   "ma": "M7B3-TU-TK-3",
+   "chot": "[G0 giả lập — từ thiết kế trước–sau/ITS] TU-TK: bỏ dòng ITS/uncontrolled",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    \"uncontrolled before-after\", \"interrupted time series\", \"interrupted time series analysis\",\n",
+   "moi": "    # đột biến: bỏ dòng ITS/uncontrolled\n",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py::test_khoi_thiet_ke_truoc_sau_khong_la_khai_niem_cua_tong_hop_g0"
+  },
+  {
+   "ma": "M7B3-TU-TK-4",
+   "chot": "[G0 giả lập — từ thiết kế trước–sau/ITS] TU-TK: bỏ riêng 'pre-post'",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "\"before and after\", \"pre-post\", ",
+   "moi": "\"before and after\", ",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py::test_khoi_thiet_ke_truoc_sau_khong_la_khai_niem_cua_tong_hop_g0"
+  },
+  {
+   "ma": "M7B3-TU-TK-5",
+   "chot": "[G0 giả lập — từ thiết kế trước–sau/ITS] TU-TK: bỏ riêng 'interrupted time series analysis'",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": ", \"interrupted time series analysis\",",
+   "moi": ",",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py::test_khoi_thiet_ke_truoc_sau_khong_la_khai_niem_cua_tong_hop_g0"
+  },
+  {
+   "ma": "M7B3-NAM-01",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-01: bỏ lùi MedlineDate ở _parse_efetch",
+   "tep": "app/sources/pubmed.py",
+   "cu": " or _nam_tu_medline_date(art.findtext(\".//PubDate/MedlineDate\"))\n",
+   "moi": "\n",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "M7B3-NAM-02",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-02: regex chỉ nhận năm 2xxx",
+   "tep": "app/sources/pubmed.py",
+   "cu": "(1[89]\\d{2}|2\\d{3})",
+   "moi": "(2\\d{3})",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "M7B3-NAM-03",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-03: lấy năm CUỐI của MedlineDate",
+   "tep": "app/sources/pubmed.py",
+   "cu": "    return m.group(1) if m else None\n",
+   "moi": "    ms = re.findall(r\"(?<!\\d)(1[89]\\d{2}|2\\d{3})(?!\\d)\", medline_date or \"\")\n    return ms[-1] if ms else None\n",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "M7B3-NAM-04",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-04: build_pmid_meta str(None)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"year\":    str(art.get(\"year\") or \"\"),",
+   "moi": "\"year\":    str(art.get(\"year\", \"\")),",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "M7B3-NAM-05",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-05: build_pmid_meta tạp chí None",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "\"journal\": art.get(\"journal\") or \"\",",
+   "moi": "\"journal\": art.get(\"journal\", \"\"),",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "M7B3-NAM-06",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-06: §2 Bàn luận .get mặc định",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "year = meta.get(\"year\") or \"[CẦN năm xuất bản — tra PubMed]\"",
+   "moi": "year = meta.get(\"year\", \"[CẦN năm xuất bản — tra PubMed]\")",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "M7B3-NAM-07",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-07: tham khảo năm .get mặc định",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "year    = meta.get(\"year\") or \"[Năm]\"",
+   "moi": "year    = meta.get(\"year\", \"[Năm]\")",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "M7B3-NAM-08",
+   "chot": "[năm MedlineDate PubMed → G7] NAM-08: tham khảo tạp chí .get mặc định",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "journal = meta.get(\"journal\") or \"[Tạp chí]\"",
+   "moi": "journal = meta.get(\"journal\", \"[Tạp chí]\")",
+   "test": "tests/test_pubmed_medline_date_20261205.py"
+  },
+  {
+   "ma": "TS-STROBE-1A-VN",
+   "chot": "[trước–sau trọn vòng] STROBE 1a không nhận «nghiên cứu trước–sau»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"(nghiên cứu|thiết kế) trước[\\s–-]*sau|before",
+   "moi": "r\"(nghiên cứu|thiết kế) trước[\\s–-]*sau_x|before",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-STROBE-1A-EN",
+   "chot": "[trước–sau trọn vòng] STROBE 1a không nhận «before-after study»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "before[\\s–-]*after (study|design)|",
+   "moi": "before[\\s–-]*after_x (study|design)|",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-NHANH",
+   "chot": "[trước–sau trọn vòng] G6-AUTO-15 không nhận họ paired (phân tích chính trước–sau «chưa đo» mãi)",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "        return _truoc_sau(dt)",
+   "moi": "        return []",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-DAT",
+   "chot": "[trước–sau trọn vòng] hiệu chuẩn (p ≥ 0,05) bị phán vi phạm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"dat\", gt)]",
+   "moi": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"vi_pham\", gt)]",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-VI-PHAM",
+   "chot": "[trước–sau trọn vòng] hiệu không chuẩn vẫn đạt dù bộ máy chưa chạy Wilcoxon",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"vi_pham\", gt, None, None,",
+   "moi": "return [_kiem(\"paired\", \"chuan_hieu\", ten, \"dat\", gt, None, None,",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-G6A15-MCNEMAR",
+   "chot": "[trước–sau trọn vòng] McNemar có cặp bất tương hợp vẫn «chưa đo»",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return [_kiem(\"paired\", \"mcnemar\", ten, \"dat\",",
+   "moi": "return [_kiem(\"paired\", \"mcnemar\", ten, \"chua_do\",",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-BM-CHUAN-HIEU",
+   "chot": "[trước–sau trọn vòng] bộ máy không ghi phép kiểm chuẩn của hiệu",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"d_z\": tb / sd, \"chuan_hieu\": chuan_hieu,",
+   "moi": "\"d_z\": tb / sd, \"chuan_hieu\": None,",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "TS-BM-NGUONG-50",
+   "chot": "[trước–sau trọn vòng] bộ máy lệch quy ước Shapiro–Wilk n < 50",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "stats.shapiro(d[:5000])) if n < 50",
+   "moi": "stats.shapiro(d[:5000])) if n < 5",
+   "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   },
   {
    "ma": "K18BT-CHUAN-AP-DUNG",

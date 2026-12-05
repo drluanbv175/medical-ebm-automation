@@ -276,11 +276,99 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "phuong_phap_sap4": {
             "lien_tuc": ("Phép thử t ghép cặp (paired t-test) trên hiệu sau − trước của cùng người: hiệu trung bình, "
                          "KTC 95% theo phân phối t với bậc tự do n − 1, kèm tương quan trước–sau và hiệu chuẩn hoá "
-                         "d_z; người thiếu một trong hai lần đo không vào phân tích chính"),
+                         "d_z; kết cục giữ dạng liên tục, không phân nhóm; người thiếu một trong hai lần đo "
+                         "không vào phân tích chính"),
             "nhi_phan": ("Hiệu hai tỷ lệ ghép cặp (sau − trước) với KTC 95% Newcombe phương pháp 10 (PMID 9839354); "
                          "kiểm định McNemar tiệm cận không hiệu chỉnh liên tục, McNemar mid-p là phân tích độ nhạy "
                          "(Fagerland 2013, PMID 23848987); người thiếu một trong hai lần đo không vào phân tích "
                          "chính"),
+        },
+        # 05/12/2026 (M7 bước 3, lượt trọn vòng ts2): các khoá dưới đây có cùng lý do như ITS — mã chuỗi cohort sinh câu
+        # của thuần tập HAI NHÓM. Giá trị dạng {"ghep_cap": …, "khong_ghep_cap": …} chọn theo `truoc_sau_ghep_cap`;
+        # khoá chỉ có "ghep_cap" ⇒ thiết kế hai mẫu độc lập giữ câu của mã chuỗi (so sánh hai nhóm là đúng với nó).
+        # SAP §7 khuôn in «Mô hình với interaction term» — phân tích chính so sánh TRONG người, không có số hạng nào.
+        "tuong_tac_sap7": {"ghep_cap": (
+            "Không áp dụng — phân tích chính so sánh trong người (trước–sau ghép cặp), mô hình không có số hạng tương "
+            "tác; nhóm nhỏ (nếu có) mô tả hiệu sau − trước riêng từng nhóm, chỉ diễn giải thăm dò")},
+        # Đề cương thống nhất G10 in «Yếu tố nhiễu: [CẦN BỔ SUNG]» (ma trận G3 không có hiệp biến) ⇒ G10-AUTO-09/06.
+        # Ghép cặp: mỗi người là đối chứng của chính mình — sự thật cấu trúc như KHONG_NHIEU của chẩn đoán/dự báo.
+        "nhieu_g10": {"ghep_cap": (
+            "Không hiệu chỉnh hiệp biến — mỗi người là đối chứng của chính mình nên đặc điểm không đổi theo thời gian "
+            "tự triệt tiêu trong hiệu sau − trước; yếu tố thay đổi theo thời gian (xu hướng nền, sự kiện đồng thời, "
+            "hồi quy về trung bình) trình bày ở mục kiểm soát sai lệch")},
+        # G6 kiểm hình theo danh mục cohort ⇒ luôn «thiếu bắt buộc: forest_uoc_luong» (không có ước lượng thô/hiệu
+        # chỉnh) và không vẽ hình nào cho kết cục chính; đề cương G10 ghi Hình 2 «Kaplan-Meier/forest plot HR».
+        "thiet_ke_hinh": "truoc_sau",
+        "hinh_2_g10": ("Biểu đồ kết cục chính ở lần đo lúc vào và lần đo sau, kèm KTC 95% của từng lần đo",
+                       "Cùng quần thể phân tích chính (người đủ hai lần đo); hiệu sau − trước và KTC 95% của nó trình "
+                       "bày ở bảng kết quả theo SAP."),
+        # G1 chép nhãn của mã chuỗi («Nghiên cứu Đoàn hệ (Cohort)») ⇒ G7–G10 khai sai thiết kế (STROBE 4).
+        "nhan_thiet_ke": "Nghiên cứu trước–sau không nhóm chứng (Uncontrolled before–after)",
+        # K18 STROBE 6a «cách theo dõi», 12d «xử lý mất theo dõi» — khuôn thuần tập không sinh câu nào cho hai lần đo.
+        "ban_thao_g7": {
+            "theo_doi": {
+                "ghep_cap": ("mỗi người được đo hai lần — lúc vào chương trình và ở mốc theo dõi của đề cương — bằng "
+                             "cùng công cụ và cùng quy trình đo"),
+                "khong_ghep_cap": ("hai mẫu khác nhau được đo ở hai thời kỳ trước và sau bằng cùng công cụ và cùng quy "
+                                   "trình đo; không theo dõi từng người qua hai thời kỳ"),
+            },
+            "mat_theo_doi": {
+                "ghep_cap": ("người thiếu lần đo sau không vào phân tích chính (ca đủ hai lần đo theo SAP); số người "
+                             "mất dấu và đặc điểm lúc vào của họ được mô tả, so với người đủ hai lần đo"),
+                "khong_ghep_cap": ("không áp dụng — mỗi người chỉ được đo một lần trong một thời kỳ; người thiếu kết "
+                                   "cục xử lý theo kế hoạch dữ liệu thiếu của SAP"),
+            },
+        },
+        # SAP (lượt trọn vòng ts2): mã chuỗi cohort in §4 «Quần thể: complete case + MI» và §6 «Chiến lược: Multiple
+        # Imputation» — trái chính dòng §4 của biến thể («người thiếu một trong hai lần đo không vào phân tích chính»)
+        # và trái G6: phân tích đặc thù trước–sau không gán đa trị nên đặc tả độ nhạy «Complete case vs MI» chỉ chạy lại
+        # đúng phân tích chính. Ghép cặp: phép so sánh trong người cần CẢ HAI lần đo ⇒ ca đủ là phân tích chính, mất dấu
+        # mô tả và bàn như nguồn sai lệch; không hứa gán đa trị. Hai mẫu độc lập ⇒ giữ khuôn của mã chuỗi.
+        "sap_g4": {
+            "quan_the": {"ghep_cap": "Người đủ hai lần đo (ca đủ — phân tích ghép cặp); người thiếu lần đo sau mô tả "
+                                     "riêng theo SAP §6"},
+            "du_lieu_thieu": {"ghep_cap": (
+                # «phân tích chính là complete case» — đúng khuôn bộ đọc hợp đồng SAP (hop_dong_sap._du_lieu_thieu
+                # ⇒ complete_case); bản đầu viết «ca đủ … không gán đa trị» bị đọc thành MI (chữ «gán đa trị» trong
+                # câu phủ định) và K17 (STROBE 12c, TREND 11) không thấy «dữ liệu thiếu»
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — người thiếu một trong hai lần đo "
+                 "không vào phân tích ghép cặp, không điền khuyết lần đo thiếu vì phép so sánh trong người cần cả hai "
+                 "lần đo thật; báo cáo số người thiếu từng lần đo và so đặc điểm lúc vào của người thiếu lần đo sau "
+                 "với người đủ hai lần đo"),
+                # phép so ghép cặp ca đủ KHÔNG hiệu chỉnh ⇒ chỉ không lệch khi thiếu hoàn toàn ngẫu nhiên, hoặc ít nhất
+                # thiếu không liên quan mức thay đổi; MAR theo đặc điểm lúc vào đã đủ làm lệch (không có hiệp biến để
+                # điều kiện hoá) — gọi đúng tên cơ chế (G4-AUTO-05 đòi tên cơ chế, không nhận nhãn khuôn)
+                ("MCAR — thiếu lần đo sau không liên quan đến mức thay đổi sau − trước; so đặc điểm lúc vào của người "
+                 "thiếu với người đủ hai lần đo để soi vi phạm; thiếu phụ thuộc đặc điểm lúc vào (MAR) hoặc trị số lần "
+                 "đo sau (MNAR) làm ước lượng ca đủ có thể lệch — nguồn sai lệch do mất dấu, bàn ở phần hạn chế"))},
+            # §3: một nhóm tự đối chứng — không có «nhóm» để so đặc điểm nền; phép so có nghĩa là người thiếu lần đo
+            # sau với người đủ hai lần đo (cùng lời hứa của «du_lieu_thieu»)
+            "mo_ta": {"ghep_cap": "So sánh đặc điểm lúc vào của người thiếu lần đo sau với người đủ hai lần đo (mô tả "
+                                  "nguy cơ sai lệch do mất dấu, không kiểm định ý nghĩa) — một nhóm tự đối chứng nên "
+                                  "không có so sánh đặc điểm nền giữa các nhóm"},
+            # §5: phân tích chính là McNemar / t ghép cặp, không có mô hình hồi quy. Câu KHÔNG chứa chữ EPV/VIF/EPP —
+            # G4-AUTO-04 miễn bằng nhánh riêng đọc ĐÚNG câu này ở §5, không bằng việc khớp từ khoá
+            "da_bien": {"ghep_cap": "không có mô hình đa biến — phân tích chính so sánh trong người, mỗi người là đối "
+                                    "chứng của chính mình nên đặc điểm không đổi theo thời gian đã được loại; không "
+                                    "hiệu chỉnh hiệp biến, không chọn biến; nhiễu thay đổi theo thời gian (sự kiện "
+                                    "đồng thời) không kiểm soát được, bàn ở phần hạn chế"},
+        },
+        # Đề cương nộp (TREND 2004 mục 8 «đơn vị và cách phân bổ»; STROBE 8 «đo lường như nhau»): khuôn thuần tập in
+        # «Nhóm phơi nhiễm / Nhóm không phơi nhiễm» — thiết kế một nhóm không có nhóm nào để phân bổ hay so cách đo;
+        # điều kiện so sánh là LẦN ĐO (ghép cặp) hoặc THỜI KỲ (hai mẫu). Câu là sự thật cấu trúc của thiết kế.
+        "de_cuong": {
+            "phan_bo": {
+                "ghep_cap": ("không phân bổ — mọi người đủ tiêu chuẩn vào chương trình đều nhận can thiệp; so sánh "
+                             "trong người, mỗi người là đối chứng của chính mình (trước–sau ghép cặp)"),
+                "khong_ghep_cap": ("không phân bổ — mẫu trước và mẫu sau là hai mẫu khác nhau lấy ở thời kỳ trước và "
+                                   "thời kỳ sau khi triển khai can thiệp"),
+            },
+            "do_luong": {
+                "ghep_cap": ("lần đo lúc vào và lần đo sau dùng cùng một phiếu (Phụ lục C), cùng định nghĩa biến "
+                             "(Phụ lục D) và cùng quy trình đo"),
+                "khong_ghep_cap": ("mẫu trước và mẫu sau được thu thập bằng cùng một phiếu (Phụ lục C), cùng định "
+                                   "nghĩa biến (Phụ lục D) và cùng quy trình đo"),
+            },
         },
     },
     "quasi_experimental": {
@@ -514,47 +602,65 @@ def phuong_phap_sap4(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     «lien_tuc», như bộ tính G3); khối khai KHÔNG ghép cặp ⇒ None (hai mẫu độc lập — dòng của mã chuỗi đúng)."""
     v = tra(meta).get("phuong_phap_sap4")
     if isinstance(v, Mapping):
-        import co_mau_bien_the as CMB  # noqa: PLC0415
-
-        cm = khoi(meta).get("co_mau")
-        ts = cm.get("tham_so") if isinstance(cm, Mapping) and isinstance(cm.get("tham_so"), Mapping) else {}
-        if CMB._khong_ghep_cap(ts.get("ghep_cap", True)):
+        if not truoc_sau_ghep_cap(meta):
             return None
-        v = v.get(str(ts.get("ket_cuc") or "lien_tuc"))
+        v = v.get(str(_tham_so_khoi(meta).get("ket_cuc") or "lien_tuc"))
     return str(v) if v else None
+
+
+def _tham_so_khoi(meta: Optional[Mapping[str, Any]]) -> Mapping[str, Any]:
+    cm = khoi(meta).get("co_mau")
+    return cm["tham_so"] if isinstance(cm, Mapping) and isinstance(cm.get("tham_so"), Mapping) else {}
+
+
+def truoc_sau_ghep_cap(meta: Optional[Mapping[str, Any]]) -> bool:
+    """Đề tài khai biến thể trước–sau GHÉP CẶP (cùng người đo hai lần) — MỘT chỗ quyết định cho SAP §4, ma trận MT-13
+    và G6. `co_mau.tham_so.ghep_cap` vắng ⇒ ghép cặp (mặc định của bộ tính G3); khai không ghép cặp ⇒ False."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    return str(khoi(meta).get("ma") or "") == "before_after" and \
+        not CMB._khong_ghep_cap(_tham_so_khoi(meta).get("ghep_cap", True))
+
+
+def _theo_ghep(meta: Optional[Mapping[str, Any]], v: Any) -> Any:
+    """Giá trị sổ dạng {"ghep_cap": …, "khong_ghep_cap": …} (05/12/2026 — trước–sau) ⇒ chọn theo `truoc_sau_ghep_cap`;
+    vắng nhánh ⇒ None (giữ câu của mã chuỗi). Giá trị thường trả nguyên."""
+    if isinstance(v, Mapping) and v and set(v) <= {"ghep_cap", "khong_ghep_cap"}:
+        return v.get("ghep_cap" if truoc_sau_ghep_cap(meta) else "khong_ghep_cap")
+    return v
 
 
 def tuong_tac_sap7(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Dòng «Kiểm định tương tác» của SAP §7 khi biến thể không có số hạng tương tác (04/12/2026 — ITS một chuỗi tổng
     hợp); None ⇒ giữ dòng khuôn của mã chuỗi."""
-    v = tra(meta).get("tuong_tac_sap7")
+    v = _theo_ghep(meta, tra(meta).get("tuong_tac_sap7"))
     return str(v) if v else None
 
 
 def nhieu_g10(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Dòng «Yếu tố nhiễu» của đề cương thống nhất G10 khi biến thể kiểm soát nhiễu bằng thiết kế (05/12/2026 — ITS);
     None ⇒ quyet_dinh_da_chot rút từ mã chuỗi/ma trận G3 như cũ."""
-    v = tra(meta).get("nhieu_g10")
+    v = _theo_ghep(meta, tra(meta).get("nhieu_g10"))
     return str(v) if v else None
 
 
 def thiet_ke_hinh(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Khoá danh mục hình riêng của biến thể ở `ve_bieu_do.DANH_MUC` (05/12/2026 — ITS: hình chuỗi thời gian thay forest
     ước lượng hiệu chỉnh của thuần tập); None ⇒ G6 kiểm hình theo mã chuỗi như cũ."""
-    v = tra(meta).get("thiet_ke_hinh")
+    v = _theo_ghep(meta, tra(meta).get("thiet_ke_hinh"))
     return str(v) if v else None
 
 
 def hinh_2_g10(meta: Optional[Mapping[str, Any]]) -> Optional[Tuple[str, str]]:
     """(tên, yêu cầu) Hình 2 của danh mục bảng/hình đề cương thống nhất G10 khi biến thể có hình chính riêng (05/12/2026
     — ITS); None ⇒ `skill_standards.hinh_theo_thiet_ke` theo mã chuỗi."""
-    v = tra(meta).get("hinh_2_g10")
+    v = _theo_ghep(meta, tra(meta).get("hinh_2_g10"))
     return (str(v[0]), str(v[1])) if v else None
 
 
 def nhan_thiet_ke(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Nhãn thiết kế G1 (`design.primary`) của biến thể có nhãn riêng (05/12/2026 — ITS); None ⇒ nhãn của mã chuỗi."""
-    v = tra(meta).get("nhan_thiet_ke")
+    v = _theo_ghep(meta, tra(meta).get("nhan_thiet_ke"))
     return str(v) if v else None
 
 
@@ -569,7 +675,22 @@ def ban_thao_g7(meta: Optional[Mapping[str, Any]], khoa: str) -> Optional[str]:
     """Câu bản thảo G7 của biến thể theo khoá («theo_doi» — STROBE 6a, «mat_theo_doi» — STROBE 12d; 05/12/2026 — ITS);
     None ⇒ G7 giữ khuôn của mã chuỗi."""
     v = tra(meta).get("ban_thao_g7")
-    v = v.get(khoa) if isinstance(v, dict) else None
+    v = _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None
+    return str(v) if v else None
+
+
+def sap_g4(meta: Optional[Mapping[str, Any]], khoa: str) -> Any:
+    """Dòng SAP G4 của biến thể theo khoá («quan_the» — §4, «du_lieu_thieu» — §6 dạng (chiến lược, giả định);
+    05/12/2026 — trước–sau ghép cặp); None ⇒ G4 giữ khuôn của mã chuỗi."""
+    v = tra(meta).get("sap_g4")
+    return _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None
+
+
+def de_cuong_nop(meta: Optional[Mapping[str, Any]], khoa: str) -> Optional[str]:
+    """Câu đề cương nộp của biến thể theo khoá («phan_bo» — TREND 8, «do_luong» — STROBE 8; 05/12/2026 — trước–sau);
+    None ⇒ bộ sinh đề cương giữ khuôn của mã chuỗi."""
+    v = tra(meta).get("de_cuong")
+    v = _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None
     return str(v) if v else None
 
 

@@ -931,10 +931,12 @@ def build_pmid_meta(pubmed_raw: dict) -> dict:
         for art in category_articles:
             pmid = str(art.get("pmid", "")).strip()
             if pmid:
+                # 05/12/2026: khoá có mặt nhưng giá trị None (bài chỉ có MedlineDate) ⇒ `str(None)` = «None» lọt vào
+                # bản thảo («năm None») ⇒ rỗng thật để bên dùng tự in ô chờ.
                 meta[pmid] = {
-                    "title":   art.get("title", ""),
-                    "year":    str(art.get("year", "")),
-                    "journal": art.get("journal", ""),
+                    "title":   art.get("title") or "",
+                    "year":    str(art.get("year") or ""),
+                    "journal": art.get("journal") or "",
                     "url":     art.get("url", f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"),
                 }
     return meta
@@ -1972,9 +1974,48 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
                       f"{_so_g6(ds.get('uoc'))} mỗi khoảng đo sau can thiệp; thay đổi mức ngay sau can thiệp "
                       f"{_so_g6(mc.get('uoc'))} (95% CI {_ci_g6(mc.get('CI_95'))}) {N}  ")
         ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
+    elif loai == "truoc_sau":
+        ra += _khoi_truoc_sau_g6(kq, nguon, f" — {nhan[0]}" if chinh == "truoc_sau" else "")
     else:
         return []
     return ra + [""]
+
+
+def _khoi_truoc_sau_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Trước–sau GHÉP CẶP (`phan_tich_thiet_ke_dac_thu.truoc_sau`) — 05/12/2026 (M7 bước 3, lượt trọn vòng ts2): G7
+    không đọc loại này nên §3 kết cục chính, §4 kết cục phụ và §5 độ nhạy của bản thảo chỉ là ô chờ dù G6 đã tính đủ.
+    Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`). STROBE 14c/15: thời gian theo dõi là hai lần đo trên cùng người
+    (không có người-năm), chỉ số tóm tắt theo thời gian là tỷ lệ/trung bình ở từng lần đo; nhị phân kèm bảng cặp 2×2
+    (bảng nền của McNemar). Không chép mốc theo dõi (vd «6 tháng») vì số đó không nằm trong tóm tắt G6."""
+    N = NHAN_DOI_CHIEU_G6
+    ra = [f"Trước–sau ghép cặp (G6, `{nguon}`): {_so_g6(kq.get('n'))} người đủ hai lần đo; "
+          f"{_mot_dong(kq.get('phuong_phap'), 220)} {N}  ",
+          "Thời gian theo dõi: hai lần đo trên cùng người — lúc vào và ở mốc theo dõi của đề cương (mục Phương pháp); "
+          "người thiếu một trong hai lần đo không vào phân tích.  ", ""]
+    if kq.get("kieu_ket_cuc") == "nhi_phan":
+        bc = kq.get("bang_cap") if isinstance(kq.get("bang_cap"), dict) else {}
+        ra += ["*Bảng cặp trước–sau (số người):*  ", "",
+               "| Lúc vào | Lần đo sau: có kết cục | Lần đo sau: không có kết cục |", "|---|---|---|",
+               f"| Có kết cục | {_so_g6(bc.get('ca_hai_duong'))} | {_so_g6(bc.get('truoc_duong_sau_am'))} |",
+               f"| Không có kết cục | {_so_g6(bc.get('truoc_am_sau_duong'))} | {_so_g6(bc.get('ca_hai_am'))} |", "",
+               f"Chỉ số tóm tắt theo thời gian: tỷ lệ có kết cục lúc vào {_so_g6(kq.get('ty_le_truoc'))}, ở lần đo sau "
+               f"{_so_g6(kq.get('ty_le_sau'))} {N}  ",
+               f"Hiệu tỷ lệ ghép cặp (sau − trước){vai}: {_so_g6(kq.get('hieu_ty_le'))} (95% CI "
+               f"{_ci_g6(kq.get('ci_95'))}); McNemar χ² = {_so_g6(kq.get('chi2'))}, p = {_p_g6(kq.get('p'))}; "
+               f"McNemar mid-p (phân tích độ nhạy) p = {_p_g6(kq.get('p_mid'))} {N}  "]
+    else:
+        ra += [f"Chỉ số tóm tắt theo thời gian: trung bình lúc vào {_so_g6(kq.get('tb_truoc'))} (SD "
+               f"{_so_g6(kq.get('sd_truoc'))}), ở lần đo sau {_so_g6(kq.get('tb_sau'))} (SD {_so_g6(kq.get('sd_sau'))}) "
+               f"{N}  ",
+               f"Hiệu trung bình ghép cặp (sau − trước){vai}: {_so_g6(kq.get('hieu_tb'))} (95% CI "
+               f"{_ci_g6(kq.get('ci_95'))}); SD của hiệu = {_so_g6(kq.get('sd_hieu'))}; t = {_so_g6(kq.get('t'))} "
+               f"(df = {_so_g6(kq.get('df'))}), p = {_p_g6(kq.get('p'))}; hiệu chuẩn hoá d_z = {_so_g6(kq.get('d_z'))} "
+               f"{N}  "]
+        if kq.get("tuong_quan") is not None:
+            # «r = …» sau dấu hai chấm bị bộ đổi số coi là ký hiệu tiếng Anh, giữ nguyên 16 chữ số lẻ ⇒ «(r) = …»
+            ra.append(f"Tương quan giữa hai lần đo (r) = {_so_g6(kq.get('tuong_quan'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
+    return ra
 
 
 def _tien_g6(v: Any) -> str:
@@ -2295,6 +2336,12 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
             return None
     if dac_ta.get("loai_dac_thu") == "gop" or tt.get("loai_dac_thu") == "gop":
         return _mo_hinh_gop_chinh(sap.get("mo_hinh_gop"))
+    # 05/12/2026 (M7 bước 3): trước–sau ghép cặp — SAP §4 khoá đúng một phép so sánh trong người; tóm tắt phải cùng cặp
+    # lần đo với đặc tả (lượt khác cặp ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "truoc_sau" and tt.get("loai_dac_thu") == "truoc_sau":
+        dt_ts = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        return "truoc_sau" if (str(dt_ts.get("cot_truoc")), str(dt_ts.get("cot_sau"))) == \
+            (str(dac_ta.get("truoc")), str(dac_ta.get("sau"))) else None
     if dac_ta.get("loai_dac_thu"):
         return None
     if dac_ta.get("pls_sem"):  # 23/11/2026: PLS-SEM — phân tích chính là khối pls_sem của tóm tắt (nếu có)
@@ -2750,6 +2797,20 @@ def _cite(pmids: list[str], limit: int = 3) -> str:
 def _cite_range(start: int, end: int) -> str:
     """Tạo chuỗi [start]...[end]."""
     return "".join(f"[{i}]" for i in range(start, end + 1))
+
+
+def _cite_gioi_thieu_2(pmids: list[str]) -> str:
+    """Trích dẫn cho câu §2 Giới thiệu («Mặc dù có bằng chứng đáng kể trên thế giới…»); §1 đã trích [1]–[3].
+
+    05/12/2026 (giả lập trọn vòng trước–sau): bản cũ `_cite(pmids[3:], 2)` luôn đánh số từ [1] nên câu §2 trích nhầm tài
+    liệu 1–2 thay vì 4–5; khi ≤ 3 PMID nhãn «[CẦN PMID]» dính liền chữ «thế giới» (giả lập điền ô ⇒ «thế giớichưa có
+    thông tin»). Nay: > 3 PMID ⇒ [4][5]; 1–3 PMID ⇒ §2 nói về CÙNG bằng chứng đã trích ở §1 nên dùng lại số đó; 0 PMID
+    ⇒ nhãn có dấu cách đứng trước."""
+    if len(pmids) > 3:
+        return _cite_range(4, 3 + min(2, len(pmids) - 3))
+    if pmids:
+        return _cite(pmids, 3)
+    return " [CẦN PMID]"
 
 
 def lap_o_da_chot_g7(van: str, out_dir: Path, study: str) -> tuple[str, list[str]]:
@@ -4925,8 +4986,8 @@ def generate_manuscript(
     for i, pmid in enumerate(pmids_used, 1):
         meta = pmid_meta.get(str(pmid), {})
         title   = meta.get("title", "")[:90] + ("..." if len(meta.get("title","")) > 90 else "")
-        year    = meta.get("year", "[Năm]")
-        journal = meta.get("journal", "[Tạp chí]")
+        year    = meta.get("year") or "[Năm]"
+        journal = meta.get("journal") or "[Tạp chí]"
         if title:
             # Vancouver format với metadata thật từ G0
             ref_lines.append(
@@ -4948,7 +5009,7 @@ def generate_manuscript(
 
     # ── Chuẩn bị snippet cho Introduction §1 ──
     cite_intro_1 = _cite(pmids_used, 3)
-    cite_intro_2 = _cite(pmids_used[3:], 2) if len(pmids_used) > 3 else "[CẦN PMID]"
+    cite_intro_2 = _cite_gioi_thieu_2(pmids_used)
     gaps_text    = research_gaps[0] if research_gaps else "[CẦN mô tả khoảng trống từ G0 research_gaps]"
 
     # ── Chuẩn bị snippet cho Methods §5 ──
@@ -5056,7 +5117,8 @@ def generate_manuscript(
     lit_compare_lines = []
     for i, pmid in enumerate(pmids_used[:3], 1):
         meta = pmid_meta.get(str(pmid), {})
-        year = meta.get("year", "[Năm]")
+        # 05/12/2026: khoá «year» có mặt nhưng rỗng (None) ⇒ `.get(k, mặc định)` trả None ⇒ «năm None».
+        year = meta.get("year") or "[CẦN năm xuất bản — tra PubMed]"
         lit_compare_lines.append(
             f"So với [{i}] (PMID:{pmid}, năm {year}): "
             f"[CẦN phân tích so sánh khi có kết quả thật — phù hợp hay khác biệt và lý do]"

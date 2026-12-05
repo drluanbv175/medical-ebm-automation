@@ -328,10 +328,17 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: gộp nhánh chính (tới cf53e361 merge: gộp khối 2 (đã kèm origin) vào khối 3 G6 (G6-AUTO-15) —…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: M7 bước 3 — dạy phan-tich-thong-ke / thiet-ke-nghien-cuu / bien-so-nghien-cuu luật trước–sau trọn
+# vòng (bản gốc PR docs/truoc-sau-tron-vong-20261205), sinh lại manifest.
+# 05/12/2026: CI #529 — dạy phan-tich-thong-ke G6-AUTO-15 họ «paired» (McNemar/mid-p, chuẩn của hiệu), sinh lại
+# manifest.
 # 05/12/2026: dieu-phoi-nghien-cuu.md — khâu PHẢI MỞ LẠI theo CAPA (buoc_dang_mo, việc N2); gộp nhánh chính lần 2
 # (tới cf53e361) — gỡ xung đột SHA, sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (tới 495e232b Merge pull request #524 from drluanbv175/fix/buoc-dang-mo-doc-…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: gộp nhánh chính (tới 495e232b, đã có #524) vào M7 bước 3 — gỡ xung đột SHA, sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (đã có #532 đồng bộ tham-dinh-grade-nnt, tham-dinh-phe-binh) — gỡ xung đột SHA, sinh
+# lại manifest.
 # 05/12/2026: dạy viet-ban-thao, binh-duyet, dieu-phoi-g7, phan-tich-thong-ke K18 theo biến thể thiết kế (bắt chéo,
 # bậc thang) — sinh lại manifest.
 # 05/12/2026: viet-ban-thao — CONSORT 2025 22a/25 chấm theo đơn vị của biến thể (điều kiện/trình tự) — sinh lại
@@ -340,8 +347,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # bằng chứng — sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (tới 4021402a, đã có #524 #525 #532) vào K18 biến thể — gỡ xung đột SHA, sinh lại
 # manifest.
+# 05/12/2026: gộp nhánh chính (đã có #529 trước–sau trọn vòng) vào K18 biến thể — gỡ xung đột, sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "3c9aa695d5d4c03cfe1f4ff209ca20017bf26160a379a86d20b36b17b6399251"
+    "549b00343281d0806f90d5a920b614009ee5312b187a8db78f4da98106511dc9"
 )
 
 MINIMUM_AGENT_COUNT = 64

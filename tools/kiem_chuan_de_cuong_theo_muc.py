@@ -24,7 +24,8 @@ CÁCH KIỂM (tất định, không gọi mạng):
      2022 cho các kịch bản giả lập ⇒ gỡ tập miễn chặn «chờ bộ sinh phủ»: mục thiếu của mọi chuẩn đã đối chiếu là lỗi
      chặn (COREQ, SRQR, GRAMMS cũng chặn — `CHUAN_DA_DOI_CHIEU_CHUA_CHAN` rỗng). TREND 2004 đối chiếu từng mục với
      Bảng 1 bản gốc. SQUIRE 2.0, CARE 2013, TREND 2004 chưa có văn bản nào trong hệ để kiểm chứng tiêu chí ⇒ ⚪ «chưa
-     đo được» (`CHUAN_CHUA_CO_VAN_BAN`), chuẩn cơ sở chưa đo ⇒ không báo đạt. Thêm phần mở rộng CONSORT 2010 cho thử
+     đo được» (`CHUAN_CHUA_CO_VAN_BAN`), chuẩn cơ sở chưa đo ⇒ không báo đạt (05/12/2026: TREND 2004 đo bình thường
+     khi đề cương khai biến thể trước–sau — `DA_KIEM_CHUNG_THEO_BIEN_THE`). Thêm phần mở rộng CONSORT 2010 cho thử
      nghiệm cụm và không kém hơn (`CHUAN_DIEU_KIEN_RCT`) — điều kiện chỉ đọc phần đề tài tự nêu thiết kế
      (`van_thiet_ke_de_tai`: bỏ Đặt vấn đề/Tổng quan, tài liệu tham khảo, phụ lục, bàn luận).
 
@@ -271,8 +272,13 @@ CONG_CU_DO = (r"\bCVI\b|giá trị nội dung|phỏng vấn nhận thức|phân 
               r"|thích ứng (văn hoá|văn hóa|xuyên)")
 # «ghép theo giới và nhóm tuổi…, 2 chứng : 1 ca» là ghép cặp dù không viết chữ «ghép cặp» (21/11/2026: bản cũ coi đề tài
 # bệnh–chứng ghép là KHÔNG ghép ⇒ STROBE 6b/12d «không áp dụng» sai)
-GHEP_CAP = (r"ghép cặp|bắt cặp|ghép (theo|với)\b|\bmatching\b|\bmatched\b|\d+\s*chứng\s*(:\s*\d+\s*ca|"
-            r"(cho )?mỗi ca)")
+# 05/12/2026 (M7 bước 3, lượt trọn vòng ts2): «ghép cặp» còn là tên của PHÉP ĐO TRONG NGƯỜI — trước–sau ghép cặp, hiệu
+# tỷ lệ/t/Wilcoxon ghép cặp, «matched-pairs data» (McNemar), «Ghép cặp: cùng người được đo hai lần». STROBE 6b/12d nói
+# về GHÉP ĐỐI TƯỢNG KHÁC NHAU (phơi nhiễm–không phơi nhiễm, ca–chứng); bản cũ coi đề cương trước–sau là nghiên cứu
+# ghép cặp ⇒ đòi «tiêu chí ghép; tỷ lệ ghép» không thể có. «ghép cặp theo/cá thể/tần suất/<số>» luôn là ghép đối tượng.
+GHEP_CAP = (r"ghép cặp\s+(?:theo|cá thể|tần suất|\d)|(?<!trước–sau )(?<!trước-sau )(?<!trước sau )(?<!tỷ lệ )"
+            r"(?<![\s(]t )(?<!Wilcoxon )(?<!\()ghép cặp(?!\s*\))(?!\s*:\s*cùng người)|bắt cặp|"
+            r"ghép (theo|với)\b|\bmatching\b|\bmatched\b(?![\s-]pairs?\b)|\d+\s*chứng\s*(:\s*\d+\s*ca|(cho )?mỗi ca)")
 # 02/12/2026: «ICC» chỉ là dấu hiệu chọn mẫu cụm khi CÙNG đoạn có «cụm»/hiệu ứng thiết kế. ICC còn là hệ số độ tin cậy
 # giữa người đo (đồng thuận hai người trích, test–retest) — bản cũ `\bICC\b` trần làm đề cương BTM (chọn mẫu ngẫu nhiên
 # đơn, «ICC hai chiều ngẫu nhiên, đồng thuận tuyệt đối, một người đo») bị coi là có chọn mẫu cụm ⇒ STROBE 12d «áp dụng»
@@ -1408,8 +1414,11 @@ def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Opti
                                                            "ĐƯỢC, không tính là đạt")
             chua_do.append((chuan, ly))
             continue
-        # (22/11/2026) chuẩn có tiêu chí nhưng CHƯA kiểm chứng trên văn bản nào của hệ ⇒ mọi mục «chưa đo được»
+        # (22/11/2026) chuẩn có tiêu chí nhưng CHƯA kiểm chứng trên văn bản nào của hệ ⇒ mọi mục «chưa đo được»;
+        # (05/12/2026) trừ biến thể thiết kế đã có văn bản kiểm chứng riêng (`TC.DA_KIEM_CHUNG_THEO_BIEN_THE`)
         chua_kiem = TC.CHUAN_CHUA_CO_VAN_BAN.get(chuan)
+        if chua_kiem and bien_the and bien_the in TC.DA_KIEM_CHUNG_THEO_BIEN_THE.get(chuan, ()):
+            chua_kiem = None
         if chua_kiem:
             chua_do.append((chuan, chua_kiem))
         ket_qua += [cham_muc(m, md, cac_phan, chua_do_ly_do=chua_kiem) for m in muc]
