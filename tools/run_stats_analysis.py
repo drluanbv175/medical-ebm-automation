@@ -1406,6 +1406,46 @@ def _gan_thong_tin_cum(out: dict, data: pd.DataFrame, cluster_col: str | None) -
     return out
 
 
+def chan_doan_tuyen_tinh(model, y: pd.Series, X: pd.DataFrame, co_cum: bool) -> dict:
+    """Chẩn đoán giả định của hồi quy tuyến tính chính (05/12/2026 — G6-AUTO-15, NTC-G6-6; SAMPL PMID 25441757).
+
+    • Breusch–Pagan (statsmodels `het_breuschpagan`, phần dư trên CÙNG ma trận dự báo): H0 phương sai sai số không đổi.
+    • Chuẩn phần dư — Shapiro–Wilk (n < 50) / D'Agostino–Pearson (n ≥ 50), cùng quy tắc `detect_normality`: chỉ ghi
+      thông tin (suy luận OLS vững với lệch chuẩn khi n lớn), không phải tiêu chí chặn.
+    • HC3 (Long & Ervin 2000, Am Stat 54:217–224): β, KTC 95%, p với sai số vững — cách xử lý định sẵn khi Breusch–Pagan
+      bác bỏ. Có hiệu chỉnh cụm ⇒ sai số sandwich theo cụm vốn vững với phương sai không đều ⇒ không tính thêm HC3.
+    Lỗi tính toán ⇒ ghi {"loi": …}, không bịa thống kê."""
+    gd: dict = {}
+    try:
+        from statsmodels.stats.diagnostic import het_breuschpagan  # noqa: PLC0415
+
+        lm, lm_p, _f, _f_p = het_breuschpagan(np.asarray(model.resid, float), np.asarray(X, float))
+        gd["breusch_pagan"] = {"lm": round(float(lm), 3), "p": round(float(lm_p), 4)}
+    except Exception as exc:  # noqa: BLE001 — chẩn đoán lỗi ⇒ ghi lỗi, G6-AUTO-15 coi là chưa đo được
+        gd["breusch_pagan"] = {"loi": f"{type(exc).__name__}: {exc}"}
+    r = np.asarray(model.resid, float)
+    if HAS_SCIPY and len(r) >= 3:
+        if len(r) < 50:
+            _, p_n = sp_stats.shapiro(r[:5000])
+            ten = "Shapiro–Wilk"
+        else:
+            _, p_n = sp_stats.normaltest(r)
+            ten = "D'Agostino–Pearson"
+        gd["chuan_phan_du"] = {"phuong_phap": ten, "p": round(float(p_n), 4)}
+    if co_cum:
+        gd["sai_so_vung"] = "sandwich theo cụm (vững với phương sai không đều)"
+        return gd
+    try:
+        m3 = sm.OLS(y, X).fit(cov_type="HC3")
+        c3 = m3.conf_int()
+        gd["hc3"] = [{"variable": str(v), "beta": round(float(m3.params[v]), 4),
+                      "CI_95": [round(float(c3.loc[v, 0]), 4), round(float(c3.loc[v, 1]), 4)],
+                      "p": round(float(m3.pvalues[v]), 4)} for v in m3.params.index if v != "const"]
+    except Exception as exc:  # noqa: BLE001
+        gd["hc3"] = {"loi": f"{type(exc).__name__}: {exc}"}
+    return gd
+
+
 def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                         covariates: list, outcome_type: str = "auto",
                         cluster_col: str | None = None) -> dict:
@@ -1483,7 +1523,9 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                     {"variable": var, "OR_adj": or_adj, "CI_95": [ci_low, ci_up], "p": p},
                     ly_do_mo_hinh, ("OR_adj", "CI_95", "p")))
             out = {"model": "logistic", "n": len(data), "aic": round(model.aic, 2),
-                   "results": results, "convergence": converged}
+                   "results": results, "convergence": converged,
+                   # 05/12/2026 (G6-AUTO-15): EPV của mô hình ĐÃ chạy — Peduzzi 1996 (≥ 10 biến cố/tham số)
+                   "so_bien_co": n_events, "so_tham_so": len(predictors)}
             if ly_do_mo_hinh:
                 out["khong_hoi_tu"] = True
                 out["ly_do"] = ly_do_mo_hinh
@@ -1492,6 +1534,7 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
             model = sm.OLS(y, X).fit(**fit_cum)
             coefs = model.params
             conf = model.conf_int()
+            gia_dinh = chan_doan_tuyen_tinh(model, y, X, bool(cluster_col))
             results = []
             for var in coefs.index:
                 if var == "const":
@@ -1501,7 +1544,7 @@ def multivariate_model(df: pd.DataFrame, outcome_col: str, group_col: str,
                 p = round(float(model.pvalues[var]), 4)
                 results.append({"variable": var, "beta": beta, "CI_95": ci, "p": p})
             return _gan_thong_tin_cum({"model": "linear", "n": len(data), "r_squared": round(model.rsquared, 4),
-                                       "results": results}, data, cluster_col)
+                                       "results": results, "gia_dinh": gia_dinh}, data, cluster_col)
     except Exception as e:
         # Lỗi ở đây gồm cả lỗi DỮ LIỆU (kiểu biến, ma trận suy biến) — không chỉ không hội tụ; ghi đúng bản chất.
         return {"error": str(e), "note": "[CẦN BIOSTATISTICIAN — mô hình không chạy được (dữ liệu đầu vào, ma trận "
@@ -1582,7 +1625,9 @@ def conditional_logit_model(df: pd.DataFrame, outcome_col: str, group_col: str, 
     except Exception as e:  # noqa: BLE001 — ma trận suy biến/không hội tụ: ghi đúng bản chất như multivariate_model
         return {"error": str(e), "note": "[CẦN BIOSTATISTICIAN — hồi quy có điều kiện không chạy được]", **chung}
     out = {**chung, "results": results, "crude": crude, "convergence": not ly_do,
-           "phuong_phap": "hợp lý có điều kiện chính xác (statsmodels ConditionalLogit, Newton); KTC Wald, p z"}
+           "phuong_phap": "hợp lý có điều kiện chính xác (statsmodels ConditionalLogit, Newton); KTC Wald, p z",
+           # 05/12/2026 (G6-AUTO-15): EPV của mô hình ĐÃ chạy (rào EPV ở trên dùng cùng hai số này)
+           "so_bien_co": n_events, "so_tham_so": len(predictors)}
     if ly_do:
         out["khong_hoi_tu"] = True
         out["ly_do"] = ly_do
@@ -1706,7 +1751,11 @@ def poisson_pr_model(df: pd.DataFrame, outcome_col: str, group_col: str, covaria
                "phuong_sai": (f"sandwich theo cụm «{cluster_col}» (CR1: G/(G−1)·(N−1)/(N−K), suy luận t(G−1)) — Zou & "
                               "Donner, PMID 22072596" if cluster_col else "HC0 (sandwich) — Zou 2004 PMID 15033648"),
                "tho": tho, "results": dong(m, conf, ly_do, tat_ca, "PR_adj"),
-               "nhom_bien": {b: ds for b, ds in nhom_bien}}
+               "nhom_bien": {b: ds for b, ds in nhom_bien},
+               # 05/12/2026 (G6-AUTO-15): χ² Pearson / bậc tự do phần dư — chỉ là thông tin: sai số vững (sandwich)
+               # không dựa trên giả định phương sai = trung bình (Zou 2004, PMID 15033648)
+               "phan_tan_pearson": (round(float(m.pearson_chi2 / m.df_resid), 4)
+                                    if getattr(m, "df_resid", 0) else None)}
         if cluster_col:
             out.update(cov_type="cluster", cluster={"cot": cluster_col, "so_cum": so_cum})
         if ly_do:
@@ -2296,6 +2345,21 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
             f"báo (cần ≥ 10 biến cố/biến — Peduzzi 1995, J Clin Epidemiol 1995;48(12):1503-1510)."
         )
 
+    def _schoenfeld(cph, cols: list) -> dict:
+        """Kiểm định phần dư Schoenfeld (Grambsch & Therneau 1994, Biometrika 81:515–526) cho giả định nguy cơ tỷ lệ —
+        lifelines `proportional_hazard_test`, biến đổi thời gian theo hạng (time_transform="rank"). 05/12/2026
+        (G6-AUTO-15): trước đây đường chính KHÔNG kiểm PH (Schoenfeld chỉ có trong khuôn CLI cũ, in ra rồi bỏ)."""
+        try:
+            from lifelines.statistics import proportional_hazard_test  # noqa: PLC0415
+
+            bang = proportional_hazard_test(cph, data[cols], time_transform="rank").summary
+            theo = {str(i): {"chi2": round(float(bang.loc[i, "test_statistic"]), 3),
+                             "p": round(float(bang.loc[i, "p"]), 4)} for i in bang.index}
+            return {"phuong_phap": "Schoenfeld — lifelines proportional_hazard_test, time_transform='rank'",
+                    "theo_bien": theo, "bien_nhom": group_col, "p_nhom": (theo.get(group_col) or {}).get("p")}
+        except Exception as exc:  # noqa: BLE001 — không tính được ⇒ ghi lỗi, G6-AUTO-15 coi là chưa đo được
+            return {"loi": f"{type(exc).__name__}: {exc}"}
+
     def _fit(cols: list) -> dict:
         cph = CoxPHFitter()
         _, caught = _chay_fit_bat_canh_bao(
@@ -2315,6 +2379,7 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
         return _gan_co_khong_hoi_tu({
             "HR": round(hr, 3), "CI_95": [round(ci_low, 3), round(ci_up, 3)],
             "p": round(p, 4), "concordance": round(float(cph.concordance_index_), 4),
+            "schoenfeld": _schoenfeld(cph, cols),
         }, ly_do, ("HR", "CI_95", "p", "concordance"))
 
     try:

@@ -31,12 +31,15 @@
       {"variable": "bmi", "OR_adj": 1.002, "CI_95": [0.933, 1.075], "p": 0.9606},
       {"variable": "sex", "OR_adj": 0.816, "CI_95": [0.524, 1.271], "p": 0.3681}
     ],
-    "convergence": true
+    "convergence": true,
+    "so_bien_co": 137,
+    "so_tham_so": 4
   },
   "expected_output_source": "Chạy trực tiếp tools/run_stats_analysis.py::multivariate_model() trong venv dự án trên dataset synthetic sinh bằng seed 20260716; dữ liệu không PII, không phải dữ liệu bệnh nhân; output đã được làm tròn bởi chính hàm sản xuất.",
   "verified_2026-07-16": "Tái lập bằng pytest tests/test_golden.py::test_golden_case_output_matches_expected[golden_g6_logistic] sau khi thêm runner G6. Đây là mốc hồi quy kỹ thuật, không phải kết quả nghiên cứu lâm sàng.",
   "approved_by_pi": false,
   "approved_by": null,
   "approved_date": null,
-  "notes_for_pi": "PI/thống kê viên cần xác nhận kịch bản logistic synthetic này đủ đại diện cho kiểm thử G6 thường quy hay chưa trước khi coi AC-04 đóng. AI chỉ dựng mốc hồi quy kỹ thuật và không tự đặt approved_by_pi=true."
+  "notes_for_pi": "PI/thống kê viên cần xác nhận kịch bản logistic synthetic này đủ đại diện cho kiểm thử G6 thường quy hay chưa trước khi coi AC-04 đóng. AI chỉ dựng mốc hồi quy kỹ thuật và không tự đặt approved_by_pi=true.",
+  "cap_nhat_2026-12-05": "G6-AUTO-15 (NTC-G6-6): bộ máy ghi thêm chẩn đoán giả định vào output — số biến cố/số tham số của mô hình đã chạy (EPV, Peduzzi 1996). Mọi ước lượng cũ (OR/HR, KTC 95%, p, AIC/concordance) giữ NGUYÊN — kiểm bằng phép so «chỉ thêm khoá»; approved_by_pi giữ nguyên false (AI không tự đặt)."
 }

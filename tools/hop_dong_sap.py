@@ -17,7 +17,8 @@ Hợp đồng (schema `SCHEMA`):
   v2 (24/11/2026) thêm so_lieu_ky · ket_cuc_sap · seed_sap · alpha_sap · khai_bao · dong_khai · nhac; v3 (24/11/2026)
   thêm pls_sem (khối PLS-SEM của §4: mô hình đo lường/cấu trúc, bootstrap, PLSpredict, xử lý thiếu, hạt giống — None
   khi SAP không khai); v4 (05/12/2026) thêm da_so_sanh (§8: phương pháp hiệu chỉnh đa so sánh, số kết cục chính —
-  `da_so_sanh_sap`). Hợp đồng v1/v2/v3 vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
+  `da_so_sanh_sap`); v5 (05/12/2026) thêm gia_dinh (ô «Giả định» của §5: cách xử lý SAP định trước khi giả định
+  của mô hình chính bị vi phạm — `gia_dinh_sap`). Hợp đồng v1/v2/v3/v4 vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
 
 Khoá và băm:
   • `sha256_sap_noi_dung` = SHA-256 văn bản SAP (bỏ đúng dòng băm hợp đồng) — SAP đổi sau khi lập ⇒ hợp đồng cũ;
@@ -69,7 +70,7 @@ if str(TOOLS) not in sys.path:
 
 import placeholder_contract as PC  # noqa: E402
 
-SCHEMA = "ebm.g4_sap_contract/4"
+SCHEMA = "ebm.g4_sap_contract/5"
 #: phiên bản 1 (23/11/2026) — vẫn đọc được: kiểm đúng các khoá v1, các trường v2 suy từ CHÍNH văn bản SAP đã khớp băm
 SCHEMA_V1 = "ebm.g4_sap_contract/1"
 KHOA_V1 = ("thiet_ke", "kieu_ghep", "phan_tich_chinh", "khoang_tin_cay", "gia_thuyet", "du_lieu_thieu", "bien_co_hiem",
@@ -83,9 +84,13 @@ KHOA_V2 = KHOA_V1 + ("so_lieu_ky", "ket_cuc_sap", "seed_sap", "alpha_sap", "khai
 #: văn bản SAP đã khớp băm (không lập lại, không ký lại SAP)
 SCHEMA_V3 = "ebm.g4_sap_contract/3"
 KHOA_V3 = KHOA_V2 + ("pls_sem",)
-SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V3, SCHEMA_V2, SCHEMA_V1)
+#: phiên bản 4 (05/12/2026) — vẫn đọc được: kiểm đúng các khoá v4; trường v5 (`gia_dinh`, 05/12/2026) suy từ CHÍNH văn
+#: bản SAP đã khớp băm (không lập lại, không ký lại SAP)
+SCHEMA_V4 = "ebm.g4_sap_contract/4"
+KHOA_V4 = KHOA_V3 + ("da_so_sanh",)
+SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V4, SCHEMA_V3, SCHEMA_V2, SCHEMA_V1)
 #: khoá nội dung mà mỗi phiên bản cũ khoá trong băm — `kiem` chỉ đối chiếu đúng các khoá đó
-KHOA_THEO_SCHEMA = {SCHEMA_V1: KHOA_V1, SCHEMA_V2: KHOA_V2, SCHEMA_V3: KHOA_V3}
+KHOA_THEO_SCHEMA = {SCHEMA_V1: KHOA_V1, SCHEMA_V2: KHOA_V2, SCHEMA_V3: KHOA_V3, SCHEMA_V4: KHOA_V4}
 NGUON_SINH = "sinh_khi_dung"
 NGUON_SUY = "suy_tu_ban_ky"
 NGUON_HOP_LE = (NGUON_SINH, NGUON_SUY)
@@ -587,6 +592,38 @@ def da_so_sanh_sap(sap8: str) -> Dict[str, Any]:
     return ra
 
 
+# ─── §5 «Giả định» (v5, 05/12/2026 — G6-AUTO-15, NTC-G6-6; SAMPL, Lang & Altman 2015, PMID 25441757) ───
+NHAN_GIA_DINH = "Giả định"
+#: cách XỬ LÝ khi giả định của mô hình chính bị vi phạm mà SAP có thể định trước — mã ↔ cụm chữ (casefold, giữ dấu để
+#: dùng chung `bi_phu_dinh`). Mã là hợp đồng với `gia_dinh_mo_hinh.XU_LY` (bộ máy G6 đã/chưa chạy được cách xử lý đó).
+XU_LY_GIA_DINH: Dict[str, re.Pattern] = {
+    # phương sai không đều của hồi quy tuyến tính ⇒ sai số chuẩn vững (HC3 — Long & Ervin 2000)
+    "hc3": re.compile(r"(?<![a-z0-9])hc[0-3](?![a-z0-9])|robust|sai\s+số\s+(?:chuẩn\s+)?vững|sandwich|huber|white"),
+    # vi phạm tỷ lệ odds (Brant) ⇒ tỷ lệ odds từng phần / logit thứ tự tổng quát
+    "partial_po": re.compile(r"partial\s+proportional|generali[sz]ed\s+ordered|gologit"
+                             r"|tỷ\s*(?:lệ|số)\s+(?:odds|chênh)\s+(?:tương\s+xứng\s+)?(?:từng|một)\s+phần"),
+    # vi phạm nguy cơ tỷ lệ (Schoenfeld) ⇒ phân tầng / hệ số thay đổi theo thời gian / RMST
+    "cox_thoi_gian": re.compile(r"phân\s+tầng|strata|stratif|tương\s+tác\s+(?:với\s+)?(?:log\s*)?(?:thời\s+gian|time)"
+                                r"|time[\s-]?varying|thay\s+đổi\s+theo\s+thời\s+gian|(?<![a-z])rmst(?![a-z])"),
+    # quá phân tán khi KHÔNG dùng sai số vững ⇒ nhị thức âm / quasi-Poisson
+    "nhi_thuc_am": re.compile(r"nhị\s+thức\s+âm|negative\s+binomial|quasi[\s-]?poisson"),
+}
+
+
+def gia_dinh_sap(sap5: str) -> Dict[str, Any]:
+    """Ô «Giả định» của SAP §5 → {nguyen_van, xu_ly[], o_trong} — bộ đọc DUY NHẤT (G6 không dò chữ SAP).
+
+    `xu_ly`: mã cách xử lý SAP ĐỊNH TRƯỚC khi giả định bị vi phạm (xem `XU_LY_GIA_DINH`); cụm đứng sau từ phủ định của
+    CÙNG mệnh đề («không dùng HC3») không tính. Nhãn chưa điền bóc trước («[CẦN kiểm tra PH / normality …]» là khuôn,
+    không phải lời khai) ⇒ `o_trong`. Chỉ đọc §5 — ô «Giả định: MAR» của §6 (dữ liệu thiếu) không thuộc trường này."""
+    nhan = _nhan_muc(_dong_muc(unicodedata.normalize("NFC", sap5 or "")))
+    van = bo_nhan_chua_dien(GHI_CHU_DIEN_SAN_RE.sub("", nhan.get(NHAN_GIA_DINH, ""))).strip()
+    cf = van.casefold()
+    xu_ly = sorted(ma for ma, mau in XU_LY_GIA_DINH.items()
+                   if any(not bi_phu_dinh(cf, m.start()) for m in mau.finditer(cf)))
+    return {"nguyen_van": _sach(van)[:600] or None, "xu_ly": xu_ly, "o_trong": not van}
+
+
 _ALPHA_CHAT_RE = re.compile(r"\*\*Alpha \((one|two)-sided\):\*\*\s*([0-9]+(?:[.,][0-9]+)?)")
 #: α trên CÙNG một dòng, cho phép ngoặc chú thích/dấu ** ở giữa («- **Alpha (two-sided):** 0.05»)
 MAU_ALPHA = r"(?:alpha|α)[^0-9\n]{0,40}0[\.,](\d+)"
@@ -658,7 +695,9 @@ def quan_the_chinh(sap_text: str) -> Optional[Tuple[str, str]]:
 
 #: từ phủ định + ranh giới mệnh đề — nhận một cụm nằm trong câu PHỦ ĐỊNH (dùng chung với chay_sap_g6)
 TU_PHU_DINH = re.compile(r"(?<!\w)(?:không|chưa|chẳng|loại bỏ|bỏ|thay vì)(?!\w)")
-RANH_GIOI_MENH_DE = re.compile(r"[.;:!?\n,()]|—|–")
+#: ranh giới mệnh đề — dấu câu, gạch dài, và (05/12/2026) mũi tên hệ quả «⇒ → =>» + «thì»: từ phủ định ở vế ĐIỀU KIỆN
+#: («phương sai không đều ⇒ HC3», «nếu không đạt thì dùng …») không phủ định vế XỬ LÝ
+RANH_GIOI_MENH_DE = re.compile(r"[.;:!?\n,()]|—|–|⇒|→|=>|(?<!\w)thì(?!\w)")
 CUA_SO_PHU_DINH = 50  # ký tự trước cụm được xét (đủ cho «Không áp hiệu chỉnh …», không với sang mệnh đề khác)
 
 
@@ -1286,6 +1325,8 @@ def rut_noi_dung(sap_text: str, out_dir: Optional[Path] = None) -> Dict[str, Any
         # v4 (05/12/2026): §8 đa so sánh máy đọc — chay_sap_g6 (đặc tả `da_so_sanh` + p hiệu chỉnh trong chỉ mục) và
         # G6-AUTO-16 đọc trường này, không dò chữ SAP
         "da_so_sanh": da_so_sanh_sap(than(8)),
+        # v5 (05/12/2026): ô «Giả định» của §5 máy đọc — G6-AUTO-15 (gia_dinh_mo_hinh) đọc trường này, không dò chữ SAP
+        "gia_dinh": gia_dinh_sap(than(5)),
     }
 
 
@@ -1429,7 +1470,7 @@ def doc(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Tuple[O
             cm = chung_minh_suy_tu_ban_ky(out_dir, study, goc_so_cai)
             loi = [cm] if cm else []
         if isinstance(hd, dict) and not loi and hd.get("schema") in KHOA_THEO_SCHEMA:
-            # v1/v2/v3 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm
+            # v1/v2/v3/v4 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm
             # (không lập lại/ký lại)
             hd = {**hd, "noi_dung": rut_noi_dung(sap_text, out_dir), "nang_cap_tu": hd.get("schema")}
         return (hd if isinstance(hd, dict) else None), loi

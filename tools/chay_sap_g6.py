@@ -68,6 +68,7 @@ TOOLS = Path(__file__).resolve().parent
 BASE = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 import bien_phai_sinh as BPS  # noqa: E402
+import gia_dinh_mo_hinh as GD  # noqa: E402 — G6-AUTO-15: chẩn đoán giả định mô hình chính theo SAP §5
 import hop_dong_sap as HD  # noqa: E402 — hợp đồng SAP máy đọc: `kiem` đọc HỢP ĐỒNG, không dò chữ SAP
 
 TEP_DAC_TA = "G6_DAC_TA_SAP.json"
@@ -494,6 +495,9 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
             "phu_sap": phu, "hop_dong_sap": (hd or {}).get("sha256_hop_dong"),
             "seed_sap": seed_sap_so(hd) if hd is not None else None,
             "da_so_sanh_sap": dss_hop_dong(hd) if hd is not None else None,
+            # 05/12/2026 (G6-AUTO-15): ô «Giả định» §5 + phương pháp biến cố hiếm §5 của hợp đồng — cách xử lý
+            # SAP định trước khi giả định bị vi phạm
+            "gia_dinh_sap": GD.sap_tu_hop_dong(hd) if hd is not None else None,
             "alpha_sap": (((hd or {}).get("noi_dung") or {}).get("gia_thuyet") or {}).get("alpha")
             if hd is not None else None}
 
@@ -1173,6 +1177,10 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
     return ra
 
 
+#: tóm tắt của lượt phân tích CHÍNH (gate «G6» — `gate_cua`) — nguồn chẩn đoán giả định của G6-AUTO-15
+TEP_TOM_TAT_CHINH = "G6_analysis_summary.json"
+
+
 def _doc_json(p: Path) -> dict:
     try:
         x = json.loads(p.read_text(encoding="utf-8"))
@@ -1492,6 +1500,10 @@ def lenh_chay(args) -> int:
     }
     # 05/12/2026 (G6-AUTO-16): p hiệu chỉnh theo SAP §8 + nhãn thăm dò — cổng tính lại bằng ĐÚNG khoi_da_so_sanh
     chi_muc["da_so_sanh"] = khoi_da_so_sanh(k.get("da_so_sanh_sap"), k["phan_tich"], ket, k.get("alpha_sap"))
+    # 05/12/2026 (G6-AUTO-15): giả định của MÔ HÌNH CHÍNH (chẩn đoán THẬT trong tóm tắt của lượt chính) phán theo cách
+    # xử lý SAP §5 định trước — cổng tính lại bằng ĐÚNG GD.khoi_tu_sap từ cùng tệp tóm tắt + hợp đồng rồi so
+    chi_muc["gia_dinh"] = GD.khoi_tu_sap(_doc_json(d / TEP_TOM_TAT_CHINH) or None, k.get("gia_dinh_sap"),
+                                         dinh_tinh=GD.chinh_dinh_tinh(ket))
     md_hinh = ""
     if not getattr(args, "khong_ve", False):  # 21/11/2026: tự sinh biểu đồ kết quả theo thiết kế (hinh_g6)
         try:
@@ -1675,6 +1687,7 @@ def md_chi_muc(cm: dict, hinh: str | None = None) -> str:
                  "*Ghi chú:* Điểm là ước lượng, đoạn ngang là KTC 95%; đường dọc tại 1 là không có liên quan; trục "
                  "hoành theo thang log."]
     dong += md_da_so_sanh(dss)
+    dong += GD.md_gia_dinh(cm.get("gia_dinh"))
     cho = [x for x in cm["phan_tich"] if x["trang_thai"] == "CHUA_TU_DONG"]
     if cho:
         dong += ["", "## Chờ thống kê viên làm tay (hệ chưa có công cụ)", ""]

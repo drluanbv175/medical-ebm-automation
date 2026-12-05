@@ -923,6 +923,21 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "dashboard chứng cứ lâm sàng (mạch não) một lần"
   },
+  "gia_dinh_mo_hinh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "chẩn đoán giả định của mô hình chính (Breusch–Pagan, Schoenfeld, Brant, EPV, phân tán, Q, ρ) và đối chiếu cách xử lý với SAP §5 (G6-AUTO-15)",
+   "nguoi_dung_phu": ["dieu-phoi-g6"],
+   "nguoi_kiem": ["thiet-ke-nghien-cuu"],
+   "chot_kiem": ["tools/g6_quality_gate.py", "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"],
+   "nguyen_tac": {
+    "nt:hop_le_tin_cay": "giả định được kiểm bằng phép thử chuẩn trên mô hình đã chạy, không suy từ tên phương pháp",
+    "nt:khach_quan": "cách xử lý vi phạm phải định trước ở SAP §5, không chọn sau khi xem kết quả",
+    "tong:kiem_chung": "cổng tính lại khối giả định từ tóm tắt + hợp đồng SAP rồi so với khối lượt chạy đã ghi"
+   }
+  },
   "gia_lap_bien_the_kho.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
