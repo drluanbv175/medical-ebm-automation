@@ -56,6 +56,11 @@ Trước đây G6 có thể PASS khi phân tích phụ/độ nhạy chưa chạy
 manifest khoá hiện hành ↔ tệp khoá đo lại bây giờ; lệch hay thiếu ⇒ CHẶN; tệp hỏng không đọc được ⇒ ◌ + bản nháp
 (không đo được ≠ vi phạm). Trước đây cổng chỉ đọc mốc locked_at.
 Cả hai thuộc NTC-G6-1 (ánh xạ bác sĩ duyệt nguyên văn 05/12/2026, config/nguyen_tac_cong.json → duyet_anh_xa).
+(3) G6-AUTO-16 — đa so sánh khớp SAP §8 (NTC-G6-3, cùng lời duyệt): phương pháp đọc từ hợp đồng SAP (`da_so_sanh`);
+SAP khai Bonferroni/Holm/FDR ⇒ chỉ mục phải có p hiệu chỉnh của đúng họ đặc tả đánh dấu (`ho_hieu_chinh`) và cổng TÍNH
+LẠI ra cùng giá trị; phân tích phụ/nhóm nhỏ có p mà ngoài họ ⇒ phải dán nhãn THĂM DÒ (cả khi SAP khai không hiệu
+chỉnh). Sai/thiếu ⇒ CHẶN; §8 chưa đọc được mà có kiểm định ⇒ ◌ + bản nháp. Trước đây SAP cam kết hiệu chỉnh nhưng bộ
+máy không tính và cổng không đối chiếu.
 
 Dùng:  python3 tools/g6_quality_gate.py --study <mã>     (tự chạy cuối run_g6_auto)
 """
@@ -77,7 +82,8 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.5.0"  # 05/12/2026: G6-AUTO-13 (chạy TRỌN SAP) + G6-AUTO-14 (nguồn gốc dữ liệu khoá) — NTC-G6-1
+VERSION = "1.6.0"  # 05/12/2026: + G6-AUTO-16 (đa so sánh khớp SAP §8 — NTC-G6-3)
+# 1.5.0 (05/12/2026): G6-AUTO-13 (chạy TRỌN SAP) + G6-AUTO-14 (nguồn gốc dữ liệu khoá) — NTC-G6-1
 # 1.4.0 (23/11/2026): G6-AUTO-09 thêm phần lượt chạy — phương pháp SAP §4 ↔ tóm tắt G6 đã chạy
 # 1.3.0 (14/11/2026): G6-AUTO-11 — SAP §4 gọi postStratify( ⇒ script phải chạy svydesign( + postStratify(
 
@@ -1080,6 +1086,9 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     #     thiếu ⇒ CHẶN (kết quả không truy nguyên được về dữ liệu đã xác thực là lỗi liêm chính, không phải việc dở).
     trang_thai = _cham_chay_tron_sap(thu_muc, add, trang_thai, co_ket_qua=bool(kq))
     trang_thai = _cham_nguon_goc_du_lieu(thu_muc, add, trang_thai)
+    # ── G6-AUTO-16 (NTC-G6-3; cùng lời duyệt 05/12/2026): đa so sánh khớp SAP §8 — p hiệu chỉnh tính lại khớp chỉ mục,
+    #     phân tích phụ/nhóm nhỏ có p ngoài họ dán nhãn thăm dò. Sai/thiếu ⇒ CHẶN; §8 chưa đọc được ⇒ ◌ bản nháp.
+    trang_thai = _cham_da_so_sanh(thu_muc, add, trang_thai, hop_dong if not loi_hop_dong else None)
 
     if any(k["blocking"] and k["pass"] is False for k in ket):
         trang_thai = "BLOCKED"
@@ -1162,6 +1171,40 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
     add("G6-AUTO-13", True, f"chạy TRỌN SAP: {len(ds)} phân tích của đặc tả đã duyệt (dấu {k['dau']}) đều xong — "
                             + ", ".join(f"{v} {n}" for v, n in sorted(dem.items())))
     return trang_thai
+
+
+def _cham_da_so_sanh(thu_muc: Path, add, trang_thai: str, hop_dong: dict | None) -> str:
+    """G6-AUTO-16 — đa so sánh khớp SAP §8. Trả trạng thái cổng (_DRAFT khi chưa đạt/chưa đo được).
+
+    Tính lại khối đa so sánh bằng ĐÚNG `chay_sap_g6.khoi_da_so_sanh` từ ước lượng trong chỉ mục + đặc tả hiện hành +
+    trường `da_so_sanh` của hợp đồng SAP, rồi so với khối chỉ mục đã ghi (`chay_sap_g6.cham_da_so_sanh`). Lệch/thiếu ⇒
+    CHẶN: báo p thô cho họ SAP đã cam kết hiệu chỉnh, hoặc kết cục phụ có p mà không ghi thăm dò, là lỗi báo cáo kết quả
+    (ICH E9 §5.6; CONSORT 2025 mục 18). Hợp đồng không dùng được (G6-AUTO-09 đã chặn) hoặc chưa có chỉ mục ⇒ ◌."""
+    import chay_sap_g6 as CS6  # noqa: PLC0415 — import lười (chay_sap_g6 import lười cổng này)
+
+    cm_p = thu_muc / CS6.TEP_KQ_JSON
+    if not cm_p.is_file():
+        add("G6-AUTO-16", None, f"chưa có chỉ mục {CS6.TEP_KQ_JSON} — chưa đo được p hiệu chỉnh và nhãn thăm dò theo "
+                                "SAP §8")
+        return _DRAFT
+    if hop_dong is None:
+        add("G6-AUTO-16", None, "hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiết) — chưa đo được đa so "
+                                "sánh theo SAP §8")
+        return _DRAFT
+    try:
+        cm = json.loads(cm_p.read_text(encoding="utf-8"))
+        dt = CS6.doc_dac_ta(thu_muc)
+    except Exception as exc:  # noqa: BLE001 — không đọc được chỉ mục/đặc tả ≠ đạt
+        add("G6-AUTO-16", None, f"không đọc được chỉ mục/đặc tả ({type(exc).__name__}) — chưa đo được đa so sánh")
+        return _DRAFT
+    if not isinstance(cm, dict):
+        add("G6-AUTO-16", None, f"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chưa đo được đa so sánh")
+        return _DRAFT
+    ds = [pt for pt in dt.get("phan_tich") or [] if isinstance(pt, dict)]
+    alpha = ((hop_dong.get("noi_dung") or {}).get("gia_thuyet") or {}).get("alpha")
+    dat, chi_tiet = CS6.cham_da_so_sanh(CS6.dss_hop_dong(hop_dong), ds, cm, alpha)
+    add("G6-AUTO-16", dat, chi_tiet, dat is False)
+    return trang_thai if dat else _DRAFT
 
 
 def _manifest_khoa(thu_muc: Path) -> tuple[Path, dict]:

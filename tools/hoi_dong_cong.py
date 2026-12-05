@@ -409,6 +409,9 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         # 05/12/2026 (NTC-G6-1, phương án (b)): SAP chạy TRỌN theo đặc tả đã duyệt — chủ của lượt chạy theo thiết kế như
         # G6-AUTO-09; kết quả mang sha256 dữ liệu khoá đo lúc chạy — bộ máy phân tích của phan-tich-thong-ke.
         "G6-AUTO-13": "G6-T2|G6-T4|G6-T5|G6-T1", "G6-AUTO-14": "G6-T1",
+        # 05/12/2026 (NTC-G6-3, cùng lời duyệt): p hiệu chỉnh đa so sánh + nhãn thăm dò khớp SAP §8 — bộ máy
+        # chay_sap_g6 của phan-tich-thong-ke tính và ghi vào chỉ mục.
+        "G6-AUTO-16": "G6-T1",
         "G6-HUMAN-01": "STATISTICIAN@G6-T1",
     },
     "G7": {

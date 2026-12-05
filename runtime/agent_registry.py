@@ -319,8 +319,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: phan-tich-thong-ke.md — danh mục hình «its» + lệnh bieu_do_bao_cao.py chuoi-thoi-gian — sinh lại manifest.
 # 05/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 # 05/12/2026: chép 2 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
+# 05/12/2026: chép 3 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "dbe4f0cef9df59b3dbef50d0e0325009595885564fba309720c16864fe1631a0"
+    "15e14036e327247fc94271c0e66985c5f00ca2c64ce37cfd7f2d04be0571feaf"
 )
 
 MINIMUM_AGENT_COUNT = 64

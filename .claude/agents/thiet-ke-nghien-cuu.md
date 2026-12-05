@@ -272,6 +272,14 @@ Chiến lược:
 ☐ Alpha spending (thử nghiệm lâm sàng với phân tích giữa kỳ)
 Khớp với alpha dùng khi tính cỡ mẫu (co-mau-nghien-cuu): ✓
 ```
+**Máy đọc §8 (05/12/2026 — G6-AUTO-16, NTC-G6-3):** cổng G6 đọc ĐÚNG ô `- **Điều chỉnh:** …` của §8 (bộ đọc
+`tools/hop_dong_sap.py::da_so_sanh_sap`). Ghi MỘT phương pháp khẳng định — «Holm cho 3 kết cục chính», «Bonferroni cho 4
+kiểm định», «FDR Benjamini–Hochberg cho 10 so sánh» — hoặc khai rõ «Không hiệu chỉnh (1 kết cục chính; kết cục phụ là
+thăm dò)». Để nguyên nhãn «[CẦN …]», ghi «Bonferroni hoặc Holm», hay chỉ «theo thống kê viên» ⇒ G6 «chưa đo được» và
+không thể PASS. Ghi số so sánh khi hiệu chỉnh để đặc tả G6 khớp đúng họ. Alpha spending (phân tích giữa kỳ) chưa có bộ
+máy tính tự động — khai trong SAP, phần tính do thống kê viên làm và bản nháp G6 sẽ báo «chưa đo được». Chiến lược nhiều
+tầng (kết cục chính không hiệu chỉnh, Holm/FDR chỉ cho họ kết cục phụ; gatekeeping) cũng chưa có bộ máy đối chiếu: máy
+đọc là «chưa đo được» (không đoán thành họ chính) — ghi rõ trong SAP để thống kê viên xử lý.
 
 ### SAP §9 — Phân tích nhạy cảm
 ```
