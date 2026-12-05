@@ -340,6 +340,13 @@ exports/{study}/
 └── README.md         ← hướng dẫn tái lặp đầy đủ
 ```
 
+**Người kiểm của `tools/tai_chay_g6.py` (sổ công cụ — 05/12/2026, G6-AUTO-17 / NTC-G6-4):** gói tái lặp là trụ của
+nguyên tắc «kết quả tái lập được»; ở G6, `phan-tich-thong-ke` chạy `tai_chay_g6.py chay` để chạy lại TRỌN SAP trên bản
+sao tạm và so từng số với tóm tắt đã lưu. Bạn đối chiếu biên nhận `G6_tai_chay_tat_dinh.json` với gói tái lặp: `du_lieu_khoa`
+của chỉ mục phải trùng `DATA_LOCK_manifest.json` hiện hành, hạt giống phải là hạt giống SAP §10, và biên nhận phải còn
+khớp băm chỉ mục + tóm tắt (`python3 medical-ebm-automation/tools/tai_chay_g6.py kiem --study <mã>`). LỆCH cùng dấu
+mã nguồn ⇒ báo `dieu-phoi-g6` (cổng CHẶN — bác sĩ quyết cho qua); không sửa tay biên nhận hay tóm tắt.
+
 ---
 
 ## CƠ CHẾ MỞ KHÓA G5

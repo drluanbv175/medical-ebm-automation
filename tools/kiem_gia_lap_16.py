@@ -118,6 +118,17 @@ def kiem_mot(p: Path) -> List[str]:
                and x.get("kiem_cheo") in ("LECH", "LOI", "TU_CHOI")]
     if kc_hong:
         loi.append(f"kiểm chéo SPSS/R không khớp ở {len(kc_hong)} phân tích: {', '.join(kc_hong)[:200]}")
+    # 05/12/2026 (G6-AUTO-17, NTC-G6-4 — Đ5a): tái chạy tất định trên bản sao tạm phải KHỚP — in thẳng phân tích và
+    # đường dẫn số lệch để log CI tự nói nguyên nhân (nhánh không tất định là lỗi bộ máy, sửa tại nguồn).
+    tc = g6.get("tai_chay")
+    if "khong_tu_dong" not in g6 and isinstance(tc, dict) and tc.get("ket") != "KHOP":
+        loi.append(f"tái chạy tất định = {tc.get('ket') or 'không có biên nhận'}")
+        for x in tc.get("khong_khop") or []:
+            dau = "; ".join(f"{z.get('duong_dan')}: {z.get('goc')} → {z.get('tai_chay')}"
+                            for z in (x.get("lech") or [])[:3] if isinstance(z, dict))
+            loi.append(f"↳ {x.get('id')}: {x.get('trang_thai')} {dau or x.get('ly_do') or ''}"[:400])
+        if tc.get("khoi_lech"):
+            loi.append(f"↳ khối chỉ mục lệch: {', '.join(map(str, tc['khoi_lech']))}")
     bd = g6.get("bieu_do")
     if "khong_tu_dong" not in g6:
         if not isinstance(bd, dict) or not bd.get("co_tep"):
