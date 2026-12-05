@@ -2279,26 +2279,143 @@ def ket_luan_trung_thuc(ket: Dict[str, Any]) -> str:
             "các trục này. Không báo «hoàn thiện» khi còn trục mở.")
 
 
+# ─────────────── TÔN TRỌNG KHÂU ĐANG MỞ (05/12/2026) ───────────────
+# NGUYÊN TẮC TỔNG (a): «sửa đúng khâu rồi khoá» — không sửa khâu sau khi khâu trước còn mở. Kiểm toán 05/12/2026: đề tài
+# BTM đang mở G1 (CAPA-20261203-01) mà bản in của công cụ này (và kiem_chi_tiet) vẫn hiện 🔴 «chạy lại hop_dong_sap
+# ghi» ở G4 — mời người đọc/agent làm khâu SAU trước khâu trước (cùng họ lỗi #467 của Governor). Trục mà MỌI cổng
+# nguồn có giá trị đều thuộc diện «chưa được làm tiếp»/«chưa tới lượt» (vị trí do `buoc_dang_mo.phan_tich` xếp) được
+# đánh dấu `cho_khau_mo`: mức đo GIỮ NGUYÊN (lệch vẫn là lệch — không xanh giả), hợp đồng mã thoát và `tieu_chi_g10`
+# KHÔNG đổi (G10-AUTO-11 vẫn chặn đúng như cũ); chỉ HÀNH ĐỘNG đổi thành «chờ khâu mở khoá rồi sinh lại». Không đọc
+# được khâu đang mở ⇒ không hoãn trục nào (fail-closed về phía BÁO, không về phía im lặng).
+VI_TRI_CHUA_TOI_LUOT = frozenset({"CHUA_LAM_TIEP", "CHUA_TOI_LUOT"})  # khớp hằng cùng tên của buoc_dang_mo
+MUC_CO_HANH_DONG = (MUC_LECH_CUNG, MUC_LECH_MEM, MUC_CAN_XEM)
+_NHAN_CONG = re.compile(r"\s*G(\d{1,2})\s*(?:[–-]\s*G(\d{1,2})\s*)?")
+
+
+def cong_cua_nhan(nhan: Any) -> Optional[List[str]]:
+    """Nhãn cổng của một nguồn ⇒ danh sách cổng: «G4» ⇒ [G4]; «G1–G4» ⇒ [G1, G2, G3, G4] (cả khoảng — khoảng chạm khâu
+    đang mở thì trục KHÔNG được hoãn). Nhãn không phải cổng («—» của design_code, chuỗi lạ) ⇒ None."""
+    m = _NHAN_CONG.fullmatch(str(nhan or ""))
+    if not m:
+        return None
+    a = int(m.group(1))
+    b = int(m.group(2)) if m.group(2) else a
+    if a > b or b > 10:
+        return None
+    return [f"G{i}" for i in range(a, b + 1)]
+
+
+def cong_cho_khau_mo(k: Dict[str, Any], vi_tri: Dict[str, str]) -> List[str]:
+    """Các cổng nguồn của trục `k` nếu TẤT CẢ đều chưa tới lượt theo `vi_tri` ({cổng: vị trí của buoc_dang_mo}); ngược
+    lại []. Chỉ xét trục có hành động (lệch cứng/mềm, cần xem) và chỉ nguồn có GIÁ TRỊ THẬT. Một nguồn không gắn cổng,
+    một cổng không có vị trí, hoặc không có nguồn nào ⇒ [] (không hoãn — thà báo thừa còn hơn giấu lệch)."""
+    if k.get("muc") not in MUC_CO_HANH_DONG or not vi_tri:
+        return []
+    cong: List[str] = []
+    for n in k.get("nguon") or []:
+        if not isinstance(n, dict) or not _co_that(n.get("gia_tri")):
+            continue
+        ds = cong_cua_nhan(n.get("cong"))
+        if ds is None:
+            return []
+        cong.extend(g for g in ds if g not in cong)
+    if not cong or not all(vi_tri.get(g) in VI_TRI_CHUA_TOI_LUOT for g in cong):
+        return []
+    return sorted(cong, key=lambda g: int(g[1:]))
+
+
+def doc_khau_mo(study: str, out_dir: Path, phan_tich: Any = None) -> Dict[str, Any]:
+    """Khâu đang mở của đề tài từ `buoc_dang_mo.phan_tich` (chỉ đọc; tiêm `phan_tich` được để kiểm thử). Hỏng ⇒ vị trí
+    rỗng + `loi` (không hoãn trục nào). KHÔNG gọi trong `doi_chieu` — `hoi_dong_cong` dùng `doi_chieu` bên trong chính
+    `buoc_dang_mo`, gọi ngược sẽ thành vòng."""
+    try:
+        if phan_tich is None:
+            import buoc_dang_mo as BDM  # noqa: PLC0415 — import lười: tránh vòng nhập buoc_dang_mo → hoi_dong_cong → NQ
+
+            phan_tich = BDM.phan_tich
+        r = phan_tich(study, Path(out_dir))
+        vi_tri = {str(c["gate"]): str(c["vi_tri"]) for c in r.get("cong") or []
+                  if isinstance(c, dict) and c.get("gate") and c.get("vi_tri")}
+        return {"vi_tri": vi_tri, "khau_dang_mo": r.get("khau_dang_mo"),
+                "khau_can_hoan_thien": r.get("khau_can_hoan_thien"), "loi": None}
+    except Exception as exc:  # noqa: BLE001 — không đọc được khâu ⇒ không hoãn, nói rõ lý do
+        return {"vi_tri": {}, "khau_dang_mo": None, "khau_can_hoan_thien": None,
+                "loi": f"{type(exc).__name__}: {str(exc)[:160]}"}
+
+
+def gan_cho_khau_mo(ket: Dict[str, Any], km: Dict[str, Any]) -> Dict[str, Any]:
+    """Gắn `cho_khau_mo` = {khau, cong} cho trục chưa tới lượt (theo `km` của `doc_khau_mo`) và tóm tắt
+    `ket["khau_mo"]`.
+    Không đổi `muc`, `tong` hay trạng thái G10."""
+    vi_tri = km.get("vi_tri") if isinstance(km.get("vi_tri"), dict) else {}
+    khau = km.get("khau_can_hoan_thien") or km.get("khau_dang_mo")
+    so = 0
+    for k in ket["thong_so"]:
+        cho = cong_cho_khau_mo(k, vi_tri) if khau else []
+        if cho:
+            k["cho_khau_mo"] = {"khau": khau, "cong": cho}
+            so += 1
+        else:
+            k.pop("cho_khau_mo", None)
+    ket["khau_mo"] = {"khau_dang_mo": km.get("khau_dang_mo"), "khau_can_hoan_thien": km.get("khau_can_hoan_thien"),
+                      "loi": km.get("loi"), "so_truc_cho": so}
+    return ket
+
+
+def mo_ta_cho_khau_mo(cho: Dict[str, Any]) -> str:
+    """Một câu hành động cho trục chờ khâu mở — dùng chung cho bản in CLI, kiem_chi_tiet và Governor."""
+    return (f"⏸ chưa tới lượt — chờ {cho['khau']} khoá: {', '.join(cho['cong'])} chưa được làm tiếp; sửa khi các khâu "
+            "đó được sinh lại theo thứ tự, không sửa khâu sau trước (NGUYÊN TẮC TỔNG (a))")
+
+
 def in_bang(ket: Dict[str, Any]) -> None:
     print(f"NHẤT QUÁN XUYÊN CỔNG — {ket['study']}")
     for k in ket["thong_so"]:
-        print(f"  {BIEU_TUONG[k['muc']]} {k['ten']}: {k['ghi_chu']}")
+        cho = k.get("cho_khau_mo")
+        print(f"  {'⏸' if cho else ''}{BIEU_TUONG[k['muc']]} {k['ten']}: {k['ghi_chu']}")
+        if cho:
+            print(f"      {mo_ta_cho_khau_mo(cho)}")
         if k["muc"] in (MUC_LECH_CUNG, MUC_LECH_MEM, MUC_CAN_XEM):
             for n in k["nguon"]:
                 print(f"      · {n['cong']:<3} {n['noi']}: {str(n['gia_tri'])[:110]}")
     t = ket["tong"]
     print(f"  Tổng: 🔴 {t[MUC_LECH_CUNG]} lệch cứng · 🟠 {t[MUC_LECH_MEM]} lệch mềm · 🟡 {t[MUC_CAN_XEM]} cần xem · "
           f"🟢 {t[MUC_KHOP]} khớp · ⚪ {t[MUC_CHUA_DU]} chưa đủ để so")
+    km = ket.get("khau_mo") or {}
+    if km.get("so_truc_cho"):
+        khau = km.get("khau_can_hoan_thien") or km.get("khau_dang_mo")
+        print(f"  ⏸ {km['so_truc_cho']} trục (đã tính trong các mức trên) chưa tới lượt — mọi cổng nguồn sau khâu mở "
+              f"{khau}: không sửa lúc này, làm khi {khau} khoá và các khâu sau được sinh lại.")
+    elif km.get("loi"):
+        print(f"  (không đọc được khâu đang mở — không hoãn trục nào: {km['loi']})")
     trang_thai, _ = tieu_chi_g10(ket)
     print(f"  Áp ở G10-AUTO-11: {trang_thai}")
     print("  " + ket_luan_trung_thuc(ket))
     print("Chỉ ĐỌC và BÁO — không sửa artifact, không chọn giá trị thay chủ nhiệm. Cần bác sĩ kiểm chứng.")
 
 
+def _km_tu_tham_so(chuoi: str) -> Dict[str, Any]:
+    """`--khau-mo-json` (Governor đã đo buoc_dang_mo — tránh đo lại): JSON {vi_tri, khau_dang_mo, khau_can_hoan_thien}.
+    Hỏng ⇒ không hoãn trục nào, ghi lỗi."""
+    try:
+        d = json.loads(chuoi)
+        if not isinstance(d, dict) or not isinstance(d.get("vi_tri", {}), dict):
+            raise ValueError("cần một bảng JSON có «vi_tri» là bảng")
+        return {"vi_tri": {str(g): str(v) for g, v in (d.get("vi_tri") or {}).items()},
+                "khau_dang_mo": d.get("khau_dang_mo"), "khau_can_hoan_thien": d.get("khau_can_hoan_thien"),
+                "loi": d.get("loi")}
+    except ValueError as exc:
+        return {"vi_tri": {}, "khau_dang_mo": None, "khau_can_hoan_thien": None,
+                "loi": f"--khau-mo-json hỏng: {str(exc)[:120]}"}
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Đối chiếu thông số then chốt xuyên cổng G0–G10 (chỉ đọc)")
     ap.add_argument("--study", required=True)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--khau-mo-json", default=None,
+                    help="vị trí khâu đã đo sẵn (JSON {vi_tri, khau_dang_mo, khau_can_hoan_thien}); vắng ⇒ tự đo "
+                         "bằng buoc_dang_mo")
     a = ap.parse_args(argv)
     out_dir = BASE / "exports" / a.study
     if not (out_dir / "study_meta.json").is_file():
@@ -2310,6 +2427,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as exc:  # noqa: BLE001 — hỏng ⇒ KHÔNG ĐO ĐƯỢC (mã 3), không bao giờ mã 0
         print(f"KHÔNG ĐO ĐƯỢC: bộ đối chiếu hỏng — {type(exc).__name__}: {exc}", file=sys.stderr)
         return 3
+    km = _km_tu_tham_so(a.khau_mo_json) if a.khau_mo_json is not None else doc_khau_mo(a.study, out_dir)
+    gan_cho_khau_mo(ket, km)
     if a.json:
         print(json.dumps(dict(ket, trang_thai_g10=trang_thai), ensure_ascii=False, indent=1, default=str))
     else:

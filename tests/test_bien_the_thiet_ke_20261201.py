@@ -59,6 +59,9 @@ THAM_SO_HOP_LE = {
     # thay đổi mức 3,5σ, ρ = 0,2 ⇒ lực bảo thủ 86,8 % (2000 chuỗi mô phỏng, hạt cố định)
     "interrupted_time_series": {"tham_so": {"sd": 1, "rho": 0.2, "hieu_ung": 3.5, "he_so": "muc"},
                                 "ket_qua": "12 điểm trước + 12 điểm sau can thiệp; lực 86,8% (Turner 2021)"},
+    # 05/12/2026 — trước–sau ghép cặp, t ghép cặp (Dupont & Plummer 1990): Δ = 5, σ = 12, ρ = 0,5 ⇒ σ_d = 12 ⇒ 48 người
+    "before_after": {"tham_so": {"hieu_ung": 5, "sd": 12, "tuong_quan": 0.5},
+                     "ket_qua": "48 người, mỗi người đo hai lần; lực 80,7% (t ghép cặp)"},
 }
 
 

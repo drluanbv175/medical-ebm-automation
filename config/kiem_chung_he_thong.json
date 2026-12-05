@@ -222,7 +222,8 @@
   "R-22": {
    "test": [
     "tests/test_kiem_chung_he_thong_20261203.py",
-    "tests/test_governor_lop_he_20261203.py"
+    "tests/test_governor_lop_he_20261203.py",
+    "tests/test_kiem_chung_lam_moi_nen_20261205.py"
    ],
    "test_goc": [],
    "dot_bien": [
@@ -240,7 +241,17 @@
     "KC-LOP-HE-GOV-LOI-CHUNG",
     "KC-LOP-HE-GOV-MAU-THUAN",
     "KC-LOP-HE-GOV-TRANG-THAI-LA",
-    "KC-LOP-HE-GOV-VIEC-HE"
+    "KC-LOP-HE-GOV-VIEC-HE",
+    "M5-GOV-DANG-DO-NEN",
+    "M5-KC-CHI-CHAY-DUOC-CHON",
+    "M5-KC-KHOA-HET-HAN",
+    "M5-KC-KHONG-GHI-KHI-LOI",
+    "M5-KC-KHONG-GO-KHOA-NGUOI-KHAC",
+    "M5-KC-KIEM-BAO-DANG-NEN",
+    "M5-KC-LOI-CHUNG-RONG",
+    "M5-KC-MAC-DINH-KHONG-LAM-MOI",
+    "M5-KC-THU-LAI-CO-NGHI",
+    "M5-KC-TRA-KHOA"
    ]
   },
   "R-23": {

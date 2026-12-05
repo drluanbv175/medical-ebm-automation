@@ -873,15 +873,30 @@ def kiem_xuyen_cong(study: str, out_dir: Path) -> list[Muc]:
     except Exception as exc:  # noqa: BLE001
         return [Muc("XUYÊN", "X", TRANG, "Không chạy được bộ đối chiếu xuyên cổng", f"{type(exc).__name__}: {exc}",
                     "python3 tools/nhat_quan_xuyen_cong.py --study " + study)]
+    # 05/12/2026 — NGUYÊN TẮC TỔNG (a): trục mà mọi cổng nguồn đều CHƯA TỚI LƯỢT (sau khâu đang mở, chưa khoá) không
+    # phải «máy sửa được» lúc này — sửa khâu sau khi khâu trước còn mở là trái thứ tự. Mức đo giữ trong bằng chứng; màu
+    # ⚪ (không kết luận ở thời điểm này), may_sua=False, hành động = chờ khâu mở khoá. Kiểm toán 05/12: BTM mở G1 mà
+    # dòng «Hợp đồng SAP» (G4) hiện 🔴 máy-sửa-được.
+    NQ.gan_cho_khau_mo(ket, NQ.doc_khau_mo(study, out_dir))
     mau = {NQ.MUC_LECH_CUNG: DO, NQ.MUC_LECH_MEM: VANG, NQ.MUC_CAN_XEM: VANG, NQ.MUC_KHOP: XANH, NQ.MUC_CHUA_DU: TRANG}
     ra = []
     for k in ket["thong_so"]:
         nguon = "; ".join(f"{n['cong']} {n['noi']}={_rut_gon(str(n['gia_tri']), 60)}" for n in k["nguon"])
+        cho = k.get("cho_khau_mo")
+        if cho:
+            ra.append(Muc("XUYÊN", "X", TRANG, k["ten"],
+                          f"⏸ CHƯA TỚI LƯỢT — mức đo {NQ.BIEU_TUONG[k['muc']]} {k['muc']}: {k['ghi_chu']} | {nguon}",
+                          f"{NQ.mo_ta_cho_khau_mo(cho)} — python3 tools/buoc_dang_mo.py --study {study}"))
+            continue
         hanh = "" if k["muc"] in (NQ.MUC_KHOP, NQ.MUC_CHUA_DU) else (
             "sửa về MỘT giá trị tại cổng gốc / chủ nhiệm giải trình — python3 tools/nhat_quan_xuyen_cong.py --study "
             + study)
         ra.append(Muc("XUYÊN", "X", mau[k["muc"]], k["ten"], f"{k['ghi_chu']} | {nguon}" if k["muc"] != NQ.MUC_KHOP
                       else k["ghi_chu"], hanh, may_sua=k["muc"] == NQ.MUC_LECH_CUNG))
+    loi_km = (ket.get("khau_mo") or {}).get("loi")
+    if loi_km:
+        ra.append(Muc("XUYÊN", "X", TRANG, "Không đọc được khâu đang mở — không hoãn trục nào", loi_km,
+                      f"python3 tools/buoc_dang_mo.py --study {study}"))
     return ra
 
 

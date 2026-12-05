@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "luc": "2026-11-29T12:39:45",
+  "luc": "2026-12-04T17:24:48",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md"
@@ -515,8 +515,8 @@
       "so": 44,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md",
       "khoa": [
-        "doi:10.1111/nep.14167",
-        "pmid:37153973"
+        "doi:10.1016/j.ekir.2025.06.010",
+        "pmid:40814615"
       ],
       "toan_van": true,
       "nguon": "endnote",
@@ -527,8 +527,8 @@
       "so": 45,
       "tai_lieu": "DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md",
       "khoa": [
-        "doi:10.1016/j.ekir.2025.06.010",
-        "pmid:40814615"
+        "doi:10.1111/nep.14167",
+        "pmid:37153973"
       ],
       "toan_van": true,
       "nguon": "endnote",

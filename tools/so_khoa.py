@@ -83,7 +83,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qms_chung as Q  # noqa: E402
@@ -127,8 +127,12 @@ def tep_noi_dung(out_dir: Path, gate: str) -> List[Path]:
     return ra
 
 
-def noi_dung_khoa(out_dir: Path, gate: str, meta: Optional[Dict[str, Any]] = None) -> Tuple[str, List[str]]:
-    """(dấu vân tay, danh sách tên tệp) của nội dung khoá cổng `gate`."""
+def noi_dung_khoa(out_dir: Path, gate: str, meta: Optional[Dict[str, Any]] = None,
+                  phu: Sequence[Path] = ()) -> Tuple[str, List[str]]:
+    """(dấu vân tay, danh sách tên tệp) của nội dung khoá cổng `gate`.
+
+    `phu` (05/12/2026): tệp nội dung lấy từ NƠI KHÁC (bản ở cây chính của tệp ngoài git — xem `phu_ngoai_git`), xếp
+    chung theo tên với tệp của `out_dir` — đúng thứ tự `tep_noi_dung` dùng khi chụp khoá ở cây chính."""
     import cong_song as CS  # noqa: PLC0415
 
     if meta is None:
@@ -137,7 +141,7 @@ def noi_dung_khoa(out_dir: Path, gate: str, meta: Optional[Dict[str, Any]] = Non
         except (OSError, ValueError):
             meta = {}
     gp = ((meta or {}).get("gate_params") or {}).get(gate)
-    tep = tep_noi_dung(out_dir, gate)
+    tep = sorted([*tep_noi_dung(out_dir, gate), *phu], key=lambda p: p.name) if phu else tep_noi_dung(out_dir, gate)
     return CS.dau_van_tay(gate, gp, [p.name for p in tep], CS.dau_van_tay_tep(*tep)), [p.name for p in tep]
 
 
@@ -656,11 +660,14 @@ def cong_bi_cham(ten_tep_doi: Iterable[str], meta_truoc: Optional[Dict[str, Any]
     return cham
 
 
-def du_bao(so: Any, out_dir: Path, cham: Set[str], meta: Optional[Dict[str, Any]] = None) -> Dict[str, List[str]]:
+def du_bao(so: Any, out_dir: Path, cham: Set[str], meta: Optional[Dict[str, Any]] = None, *,
+           cay_chinh_out: Optional[Path] = None, ngoai_git: Optional[Set[str]] = None) -> Dict[str, List[str]]:
     """Cổng nào trong `cham` sẽ PHÁ khoá của sổ `so` (sổ cây chính) nếu nội dung ở `out_dir` vào cây chính.
 
     🔴 khi cổng đang KHOÁ, không mở bởi CAPA, và dấu nội dung ở `out_dir` ≠ dấu khoá. 🟡 khi đang mở bởi CAPA
-    (sửa có kiểm soát). Sổ/mục sổ sai cấu trúc ⇒ 🔴 (fail-closed, như `chan_ghi_cong_khoa`)."""
+    (sửa có kiểm soát). Sổ/mục sổ sai cấu trúc ⇒ 🔴 (fail-closed, như `chan_ghi_cong_khoa`).
+    `cay_chinh_out` + `ngoai_git` (05/12/2026): tệp nội dung cổng có ở cây chính nhưng git KHÔNG theo dõi — thay đổi đi
+    qua git không đổi được chúng ⇒ dấu dự báo dùng chính bản ở cây chính (`phu_ngoai_git`)."""
     cong = so.get("cong") if isinstance(so, dict) else None
     if not isinstance(cong, dict):
         return {"do": ["sổ khoá cây chính sai cấu trúc (thiếu «cong») — không dự báo được (fail-closed)"], "vang": []}
@@ -676,7 +683,7 @@ def du_bao(so: Any, out_dir: Path, cham: Set[str], meta: Optional[Dict[str, Any]
         if e.get("mo_boi_capa"):
             vang.append(f"{gate}: đang MỞ CÓ KIỂM SOÁT bởi {e['mo_boi_capa']} — sửa được; xong thì khoá lại")
             continue
-        bam_nay, _ = noi_dung_khoa(out_dir, gate, meta)
+        bam_nay, _ = noi_dung_khoa(out_dir, gate, meta, phu=phu_ngoai_git(out_dir, cay_chinh_out, gate, ngoai_git))
         if bam_nay != e.get("bam"):
             do.append(f"{gate}: đang KHOÁ ở cây chính (phiên bản v{e.get('phien_ban_hien_hanh') or 1}, lúc "
                       f"{e.get('khoa_luc') or '?'}) — thay đổi này sẽ PHÁ KHOÁ (sửa trực tiếp cổng đã khoá) khi vào "
@@ -864,6 +871,35 @@ def thu_muc_cay_chinh(repo: Path) -> Tuple[Path, str]:
     return Path(repo), "không có `git config ebm.cayChinh` — dùng sổ khoá của chính repo này"
 
 
+def tep_ngoai_git(cay_chinh: Path, study: str) -> Optional[Set[str]]:
+    """Tên tệp trong `exports/<study>/` ở CÂY CHÍNH mà git KHÔNG theo dõi (bị .gitignore, chưa từng add) — 05/12/2026.
+
+    Sự cố đo 05/12/2026: hai tệp nội dung G1 của BTM (G1_KINH_TE_Y_TE_…, G1_DE_XUAT_MT4_…, ngày 19/11) nằm dưới luật
+    `/exports/` của .gitignore, chưa từng vào git — nhưng nằm trong dấu khoá G1 chụp ở cây chính. Mọi worktree đều vắng
+    chúng ⇒ mọi thay đổi chạm G1 (kể cả commit merge mang về ĐÚNG nội dung cây chính) bị `du-bao` báo «phá khoá» giả và
+    pre-commit chặn. Thay đổi đi qua git không thể đổi tệp ngoài git khi vào cây chính ⇒ dự báo dùng bản ở cây chính.
+    None khi git không trả lời — khi đó KHÔNG phủ, giữ phép so cũ (fail-closed: báo thừa, không bỏ sót)."""
+    cc_out = Path(cay_chinh) / "exports" / study
+    if not cc_out.is_dir():
+        return set()
+    goc = f"exports/{study}/"
+    ds = _git(Path(cay_chinh), "ls-files", "-z", "--", goc)
+    if ds is None:
+        return None
+    theo_doi = {x[len(goc):] for x in ds.split("\0") if x.startswith(goc)}
+    return {p.name for p in cc_out.iterdir() if p.is_file() and p.name not in theo_doi}
+
+
+def phu_ngoai_git(out_dir: Path, cay_chinh_out: Optional[Path], gate: str,
+                  ngoai_git: Optional[Set[str]]) -> List[Path]:
+    """Bản ở cây chính của tệp nội dung cổng `gate` mà git không theo dõi và `out_dir` không có (chỉ phủ chỗ VẮNG —
+    tệp có mặt ở `out_dir` luôn dùng bản của thay đổi đang xét). Không có cây chính/danh sách ⇒ không phủ."""
+    if not cay_chinh_out or not ngoai_git or Path(cay_chinh_out).resolve() == Path(out_dir).resolve():
+        return []
+    return [p for p in tep_noi_dung(cay_chinh_out, gate)
+            if p.name in ngoai_git and not (Path(out_dir) / p.name).exists()]
+
+
 def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
                 cay_chinh: Optional[Path] = None) -> Dict[str, Any]:
     """Dự báo cho thay đổi đang xét ở `repo`. Trả {do, vang, xam, ghi_chu}; `xam` = không đo được."""
@@ -895,7 +931,11 @@ def du_bao_repo(repo: Path, so_voi: Optional[str] = None,
             do.append(f"{study}: sổ khoá cây chính không đọc được ({exc.__class__.__name__}) — fail-closed")
             continue
         out = Path(repo) / "exports" / study
-        kq = du_bao(so, out, tt.get(study, set()))
+        ngoai = tep_ngoai_git(Path(cay_chinh), study)
+        if ngoai is None:
+            ghi_chu.append(f"{study}: git cây chính không liệt kê được tệp theo dõi — dự báo không phủ tệp ngoài git "
+                           "(có thể báo thừa)")
+        kq = du_bao(so, out, tt.get(study, set()), cay_chinh_out=cc_out, ngoai_git=ngoai)
         do += [f"{study} · {x}" for x in kq["do"]]
         vang += [f"{study} · {x}" for x in kq["vang"]]
         if bo.get(study):

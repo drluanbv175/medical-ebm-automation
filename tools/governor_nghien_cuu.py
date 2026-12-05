@@ -104,6 +104,9 @@ LENH_DUOC_GOI: frozenset = frozenset({
     # toán (phân loại hồi cứu `phan-loai-mo --ghi` KHÔNG thuộc lượt giám sát).
     ("so_khoa.py", "hieu-luc"),
     # Ba lớp hệ thống (03/12/2026) — đều CHỈ ĐỌC; `kiem_chung_he_thong.py chay --ghi` (chạy đột biến) KHÔNG nằm ở đây.
+    # Bản ghi kiểm chứng được làm tươi bởi `kiem_chung_he_thong.py lam-moi-nen` — lượt NỀN do hook SessionStart của repo
+    # gốc phóng tách rời (`tools/chot_hoi_quy_nen.py`, 05/12/2026 M5); governor chỉ đọc `kiem --json` (có
+    # `dang_lam_moi_nen` khi lượt nền đang chạy).
     ("kiem_chung_he_thong.py", "kiem"),
     ("giam_sat_agent.py", "kiem"),
     ("lop_quy_chuan.py", "kiem"),
@@ -559,7 +562,7 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
     """Đo một đề tài bằng các công cụ sẵn có; phân loại mọi phát hiện vào đúng nhóm. Không ghi gì."""
     kq: Dict[str, Any] = {"study": st, "khau_dang_mo": None, "khau_can_hoan_thien": None, "da_khoa": [],
                           "co_tai_lieu": [],
-                          "chua_lam_tiep": [], "khoa_ngoai_thu_tu": [], "khau_ht_cho_cong_truoc": [],
+                          "chua_lam_tiep": [], "khoa_ngoai_thu_tu": [], "khau_ht_cho_cong_truoc": [], "vi_tri": {},
                           "vo_khoa": [], "viec_he": [],
                           "cho_toi_luot": [], "cho_nguoi": [], "goi_ky": [], "cong_chan_bao": [], "khong_do": [],
                           "vet": []}
@@ -582,6 +585,8 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
         kq["co_tai_lieu"] = [c.get("gate") for c in bdm.get("cong") or [] if c.get("co_tai_lieu") is True]
         kq["chua_lam_tiep"] = list(bdm.get("chua_lam_tiep") or [])
         kq["khoa_ngoai_thu_tu"] = list(bdm.get("khoa_ngoai_thu_tu") or [])
+        kq["vi_tri"] = {str(c.get("gate")): str(c.get("vi_tri")) for c in bdm.get("cong") or []
+                        if isinstance(c, dict) and c.get("gate") and c.get("vi_tri")}
         kq["goi_ky"] = [{"thu_tu": x.get("thu_tu"), "gate": x.get("gate"), "vai": x.get("vai"),
                          "status": x.get("status")} for x in bdm.get("danh_sach_khoa") or []]
         if rc == 1 and kq["khau_dang_mo"] is None:
@@ -653,7 +658,11 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
     else:
         kq["khong_do"].append(_viec("capa", f"không đọc được CAPA (mã {rc}) {err.strip()[:120]}"))
     # ⑤ Nhất quán xuyên cổng: lệch cứng ⇒ vỡ chuỗi; lệch mềm/chưa đủ ⇒ việc hệ; cần xem ⇒ người xem.
-    rc, out, err = _goi(chay, ["nhat_quan_xuyen_cong.py", "--study", st, "--json"], 120, vet)
+    # 05/12/2026: truyền vị trí khâu ① đã đo để NQ gắn `cho_khau_mo` mà không chạy lại buoc_dang_mo (① hỏng ⇒ vi_tri
+    # rỗng ⇒ NQ không hoãn trục nào — báo thừa, không giấu lệch).
+    km = json.dumps({"vi_tri": kq["vi_tri"], "khau_dang_mo": kq["khau_dang_mo"],
+                     "khau_can_hoan_thien": kq["khau_can_hoan_thien"]}, ensure_ascii=False)
+    rc, out, err = _goi(chay, ["nhat_quan_xuyen_cong.py", "--study", st, "--json", "--khau-mo-json", km], 120, vet)
     # Hợp đồng mã thoát của nhat_quan_xuyen_cong: 0 PASS · 1 REVIEW (lệch mềm/chưa đủ) · 2 BLOCK = có LỆCH CỨNG (JSON
     # vẫn đủ — là KẾT QUẢ ĐO, không phải «không đo được») · 3 hỏng. Mã phải khớp `trang_thai_g10` trong JSON; lệch ⇒ ⚪.
     # 02/12/2026: trước đây chỉ nhận 0/1 ⇒ lệch cứng thật của đề tài bị báo thành ⚪ «không đo được».
@@ -675,6 +684,17 @@ def do_mot_de_tai(st: str, chay: ChayLenh, cong_chan: Optional[List[Dict[str, An
                     kq["viec_he"].append(_viec("nhat_quan_xuyen_cong", f"{muc}: {ten}", lenh))
                 elif muc == "can_xem":
                     kq["cho_nguoi"].append(_viec("nhat_quan_xuyen_cong", f"cần xem: {ten}", lenh))
+                continue
+            cho_km = x.get("cho_khau_mo") if isinstance(x.get("cho_khau_mo"), dict) else None
+            if cho_km and muc in ("lech_cung", "lech_mem", "can_xem"):
+                # 05/12/2026 — NGUYÊN TẮC TỔNG (a): MỌI cổng nguồn của trục đều chưa tới lượt (sau khâu đang mở, chưa
+                # khoá) ⇒ không phải «vỡ khoá» (không khâu nào đã khoá bị đụng) và chưa phải việc làm ngay: sửa khi khâu
+                # mở khoá và các khâu đó được sinh lại. Trước đây lệch cứng loại này rơi thẳng vào vo_khoa.
+                kq["cho_toi_luot"].append(_viec(
+                    "nhat_quan_xuyen_cong",
+                    f"{muc}: {ten} — chưa tới lượt: nguồn ở {', '.join(cho_km.get('cong') or [])}"
+                    f" (chưa khoá, sau khâu mở {cho_km.get('khau')}); sửa khi {cho_km.get('khau')} khoá và các khâu đó "
+                    "được sinh lại", lenh))
                 continue
             if muc == "lech_cung":
                 kq["vo_khoa"].append(_viec("nhat_quan_xuyen_cong", f"LỆCH CỨNG {ten}", lenh))
@@ -1211,7 +1231,11 @@ def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dic
         if hong:
             viec_he.append(_viec(nguon, _gop_muc(ten, hong, "cần sửa"), str(hong[0].get("lenh") or lenh_md)))
         if chua:
-            khong_do.append(_viec(nguon, _gop_muc(ten, chua, "chưa đo được"), str(chua[0].get("lenh") or lenh_md)))
+            # 05/12/2026 (M5): lượt nền đang đo lại (khoá máy của `lam-moi-nen`) ⇒ nói rõ, không để ⚪ trơn như hỏng.
+            nen = kq.get("dang_lam_moi_nen")
+            khong_do.append(_viec(nguon, _gop_muc(ten, chua, "chưa đo được")
+                                  + (f" — đang đo lại ở nền từ {str(nen)[11:16]} UTC" if isinstance(nen, str) else ""),
+                                  str(chua[0].get("lenh") or lenh_md)))
         if not muc:
             khong_do.append(_viec(nguon, f"{ten}: không có mục nào để đo", f"python3 tools/{tep} kiem"))
         tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": True, "dat": dat, "can_sua": len(hong),

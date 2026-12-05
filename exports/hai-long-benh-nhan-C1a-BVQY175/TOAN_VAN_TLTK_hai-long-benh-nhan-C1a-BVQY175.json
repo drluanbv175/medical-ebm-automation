@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "hai-long-benh-nhan-C1a-BVQY175",
-  "luc": "2026-12-03T20:56:09",
+  "luc": "2026-12-04T17:24:24",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md"
@@ -207,8 +207,8 @@
         "doi:10.1186/s12913-025-13116-7",
         "pmid:40660224"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -303,8 +303,8 @@
         "doi:10.1111/j.1467-9868.2007.00593.x"
       ],
       "toan_van": true,
-      "nguon": "toan_van_tltk",
-      "tep": "DOI-10.1111_j.1467-9868.2007.00593.x.pdf",
+      "nguon": "endnote",
+      "tep": null,
       "lan_da_thu": []
     },
     {
@@ -314,8 +314,8 @@
         "doi:10.1177/0962280216666111",
         "pmid:27647810"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -326,8 +326,8 @@
         "doi:10.1177/00131644231163813",
         "pmid:38250508"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -373,8 +373,8 @@
         "doi:10.1016/j.jhqr.2021.04.004",
         "pmid:34053882"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": [
         {
@@ -401,8 +401,8 @@
         "doi:10.3758/s13428-020-01479-0",
         "pmid:33140375"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -413,8 +413,8 @@
         "doi:10.1371/journal.pone.0229345",
         "pmid:32084211"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -449,8 +449,8 @@
         "doi:10.3758/s13428-026-03221-8",
         "pmid:42980737"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -578,8 +578,8 @@
         "doi:10.1002/9780470316696"
       ],
       "toan_van": true,
-      "nguon": "toan_van_tltk",
-      "tep": "DOI-10.1002_9780470316696.pdf",
+      "nguon": "endnote",
+      "tep": null,
       "lan_da_thu": [
         {
           "lan": "truy_cap_mo",
@@ -600,8 +600,8 @@
         "doi:10.1093/ije/dyv113",
         "pmid:26174515"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -624,8 +624,8 @@
         "doi:10.1186/s13104-015-1042-y",
         "pmid:25888958"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -636,8 +636,8 @@
         "doi:10.1097/ede.0000000000001064",
         "pmid:31348008"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },
@@ -719,8 +719,8 @@
       "khoa": [
         "doi:10.18637/jss.v059.i05"
       ],
-      "toan_van": false,
-      "nguon": null,
+      "toan_van": true,
+      "nguon": "endnote",
       "tep": null,
       "lan_da_thu": []
     },

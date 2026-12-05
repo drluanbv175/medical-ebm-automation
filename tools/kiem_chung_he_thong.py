@@ -22,6 +22,10 @@ LÀM GÌ
               ⇒ CẦN KIỂM LẠI.
   `chay`   — chạy test + đột biến trên worktree TẠM của HEAD (không đụng cây đang làm), `--ghi` lưu bản ghi.
   `bao-cao` — bảng một trang theo yêu cầu.
+  `lam-moi-nen` — (05/12/2026, kiểm toán hệ nghiên cứu M5) đo lại CHỈ các yêu cầu mà một lượt chạy có thể đổi trạng
+           thái (`lam_moi` ≠ null: chưa kiểm · tệp đã đổi · quá hạn · lượt trước không đo được), giữ khoá máy chống
+           chạy chồng ở `~/.claude/ebm-khoa/` (ngoài OneDrive), rồi `gop_ghi`. Hook SessionStart của repo gốc phóng lệnh
+           này TÁCH RỜI qua `tools/chot_hoi_quy_nen.py` — Governor đọc được kết quả tươi thay vì ⚪ cũ kéo dài.
 
 Trạng thái mỗi yêu cầu: DAT · HONG (test đỏ hoặc đột biến sống sót) · THIEU_PHEP_KIEM · CHUA_KIEM · CAN_KIEM_LAI ·
 KHONG_DO_DUOC (vd thiếu repo gốc). Chỉ DAT là xanh; mọi trạng thái khác KHÔNG BAO GIỜ được tính là đạt.
@@ -30,6 +34,7 @@ chương · 2 còn yêu cầu chưa đo được (chưa kiểm, cần kiểm l�
 Ranh giới: không ký, không ghi sổ cái, không sửa chốt; chỉ ghi bản ghi trạng thái dưới `state/` (bị git bỏ qua).
 
 Dùng:  python3 tools/kiem_chung_he_thong.py kiem [--json]
+       python3 tools/kiem_chung_he_thong.py lam-moi-nen [--json]
        python3 tools/kiem_chung_he_thong.py chay [--yeu-cau R-01,R-05] [--ghi] [--json]
        python3 tools/kiem_chung_he_thong.py bao-cao
 Cần bác sĩ kiểm chứng.
@@ -40,6 +45,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -58,6 +64,15 @@ SCHEMA_KQ = "ebm.kiem_chung_ket_qua/1"
 DAT, HONG, THIEU = "DAT", "HONG", "THIEU_PHEP_KIEM"
 CHUA_KIEM, CAN_KIEM_LAI, KHONG_DO = "CHUA_KIEM", "CAN_KIEM_LAI", "KHONG_DO_DUOC"
 LENH_CHAY = "python3 tools/kiem_chung_he_thong.py chay --ghi"
+LENH_LAM_MOI = "python3 tools/kiem_chung_he_thong.py lam-moi-nen"
+# 05/12/2026 (M5). Đo 04/12: lượt Governor có 16/28 yêu cầu ⚪ «cần kiểm lại»; chạy lại 05/12 thì 28/28 ĐẠT (≈ 6 phút)
+# — ⚪ chỉ vì bản ghi CŨ, không ai chạy lại. Lý do một lượt chạy CÓ THỂ đổi trạng thái (`lam_moi`): chưa kiểm · tệp liên
+# quan đã đổi · quá hạn · lượt trước không đo được (thử lại, có nghỉ). Thay đổi CHƯA COMMIT, hỏng, thiếu phép kiểm, vắng
+# repo gốc ⇒ None: chạy lại vẫn ra đúng trạng thái đó (chạy dồn vô ích).
+LAM_MOI_CHUA_KIEM, LAM_MOI_DOI_TEP, LAM_MOI_QUA_HAN, LAM_MOI_THU_LAI = "chua_kiem", "doi_tep", "qua_han", "thu_lai"
+TEN_KHOA = "kiem-chung-he-thong.khoa"
+KHOA_HET_HAN_PHUT = 45      # một lượt trọn 28 yêu cầu ≈ 6 phút; khoá cũ hơn ⇒ mồ côi (lượt nền chết giữa chừng)
+NGHI_THU_LAI_PHUT = 60      # «lượt trước không đo được» chỉ thử lại khi bản ghi cũ hơn mốc này
 NHAN = {DAT: "🟢 đạt", HONG: "🔴 hỏng", THIEU: "🔴 thiếu phép kiểm", CHUA_KIEM: "⚪ chưa kiểm",
         CAN_KIEM_LAI: "⚪ cần kiểm lại", KHONG_DO: "⚪ chưa đo được"}
 
@@ -237,7 +252,7 @@ def danh_gia(repo: Path = REPO, goc: Optional[Path] = None, *, ket_qua: Any = No
         if not isinstance(r, dict):
             continue
         ma = str(r.get("ma"))
-        x: Dict[str, Any] = {"ma": ma, "ly_do": [], "lenh": ""}
+        x: Dict[str, Any] = {"ma": ma, "ly_do": [], "lenh": "", "lam_moi": None}
         if not nguon_ok:
             x.update(trang_thai=THIEU, ly_do=list(loi) or ["cấu hình kiểm chứng hỏng"],
                      lenh="config/kiem_chung_he_thong.json")
@@ -254,9 +269,11 @@ def danh_gia(repo: Path = REPO, goc: Optional[Path] = None, *, ket_qua: Any = No
             if vt is None:
                 x.update(trang_thai=KHONG_DO, ly_do=["không đọc được HEAD của repo"])
             elif rec is None:
-                x.update(trang_thai=CHUA_KIEM, ly_do=["chưa có lượt kiểm chứng nào được ghi"], lenh=LENH_CHAY)
+                x.update(trang_thai=CHUA_KIEM, ly_do=["chưa có lượt kiểm chứng nào được ghi"], lenh=LENH_CHAY,
+                         lam_moi=LAM_MOI_CHUA_KIEM)
             elif rec.get("van_tay") != vt:
-                x.update(trang_thai=CAN_KIEM_LAI, ly_do=["tệp liên quan đã đổi từ lần kiểm trước"], lenh=LENH_CHAY)
+                x.update(trang_thai=CAN_KIEM_LAI, ly_do=["tệp liên quan đã đổi từ lần kiểm trước"], lenh=LENH_CHAY,
+                         lam_moi=LAM_MOI_DOI_TEP)
             elif nhap:
                 x.update(trang_thai=CAN_KIEM_LAI, lenh=LENH_CHAY,
                          ly_do=["có thay đổi chưa commit: " + ", ".join(nhap[:5])])
@@ -264,9 +281,9 @@ def danh_gia(repo: Path = REPO, goc: Optional[Path] = None, *, ket_qua: Any = No
                 x.update(trang_thai=HONG, ly_do=list(rec.get("chi_tiet") or ["lượt trước HỎNG"]), lenh=LENH_CHAY)
             elif rec.get("ket") != DAT:
                 x.update(trang_thai=KHONG_DO, ly_do=list(rec.get("chi_tiet") or ["lượt trước không đo được"]),
-                         lenh=LENH_CHAY)
+                         lenh=LENH_CHAY, lam_moi=LAM_MOI_THU_LAI)
             elif tuoi is None or tuoi > han:
-                x.update(trang_thai=CAN_KIEM_LAI, lenh=LENH_CHAY,
+                x.update(trang_thai=CAN_KIEM_LAI, lenh=LENH_CHAY, lam_moi=LAM_MOI_QUA_HAN,
                          ly_do=[f"lần kiểm cũ {'?' if tuoi is None else f'{tuoi:.0f}'} ngày (hạn {han})"])
             else:
                 x.update(trang_thai=DAT, so_test=rec.get("so_test"), so_dot_bien=rec.get("so_dot_bien"))
@@ -375,6 +392,95 @@ def gop_ghi(moi: Dict[str, Any], tep: Path = TEP_KET_QUA) -> Path:
     return tep
 
 
+# ───────────────────────────────────────────────────────────────────────────── làm mới nền (M5)
+def tep_khoa() -> Path:
+    """Khoá chống hai lượt nền chạy chồng — của TỪNG MÁY, sống vài phút ⇒ NGOÀI cây OneDrive (cùng chỗ khoá
+    `tools/chot_hoi_quy_nen.py` của repo gốc; trong cây thì OneDrive kịp tải lên rồi hỏi «Remove files»). Đọc biến môi
+    trường lúc GỌI để test trỏ được sang thư mục tạm."""
+    return Path(os.environ.get("EBM_KHOA_DIR") or (Path.home() / ".claude" / "ebm-khoa")) / TEN_KHOA
+
+
+def khoa_dang_giu(bay_gio: Optional[dt.datetime] = None, tep: Optional[Path] = None) -> Optional[dt.datetime]:
+    """Lúc khoá được đặt nếu còn hiệu lực (≤ KHOA_HET_HAN_PHUT), ngược lại None."""
+    tep = tep or tep_khoa()
+    try:
+        t = dt.datetime.fromtimestamp(tep.stat().st_mtime, tz=dt.timezone.utc)
+    except OSError:
+        return None
+    luc = (bay_gio or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    return t if (luc - t) <= dt.timedelta(minutes=KHOA_HET_HAN_PHUT) else None
+
+
+def _lay_khoa(tep: Path, bay_gio: dt.datetime) -> bool:
+    """Tạo khoá nguyên tử (O_EXCL). Khoá mồ côi (quá hạn) thì gỡ rồi lấy. False ⇔ lượt khác đang giữ khoá."""
+    tep.parent.mkdir(parents=True, exist_ok=True)
+    if tep.exists() and khoa_dang_giu(bay_gio, tep) is None:
+        try:
+            tep.unlink()
+        except OSError:
+            pass
+    try:
+        fd = os.open(str(tep), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        return False
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"{os.getpid()} {bay_gio.isoformat(timespec='seconds')}\n")
+    return True
+
+
+def chon_lam_moi(kq: Dict[str, Any], ket_qua_cu: Any, bay_gio: dt.datetime,
+                 nghi_phut: int = NGHI_THU_LAI_PHUT) -> List[str]:
+    """HÀM THUẦN — yêu cầu đáng đo lại: có `lam_moi`; riêng «thử lại» (lượt trước không đo được, dấu vân tay KHÔNG đổi)
+    chỉ khi bản ghi cũ hơn `nghi_phut` (không chạy dồn khi nguyên nhân chưa hết). Lỗi chung của cấu hình ⇒ rỗng."""
+    if not isinstance(kq, dict) or kq.get("loi_chung"):
+        return []
+    ban_ghi = (ket_qua_cu or {}).get("yeu_cau") if isinstance(ket_qua_cu, dict) else None
+    ban_ghi = ban_ghi if isinstance(ban_ghi, dict) else {}
+    chon: List[str] = []
+    for x in kq.get("yeu_cau") or []:
+        if not isinstance(x, dict) or not x.get("lam_moi"):
+            continue
+        if x["lam_moi"] == LAM_MOI_THU_LAI:
+            rec = ban_ghi.get(x.get("ma"))
+            tuoi = _tuoi_ngay((rec or {}).get("luc") if isinstance(rec, dict) else None, bay_gio)
+            if tuoi is not None and tuoi * 1440 < nghi_phut:
+                continue
+        chon.append(str(x.get("ma")))
+    return chon
+
+
+def lam_moi_nen(repo: Path = REPO, goc: Optional[Path] = None, *, tep_kq: Path = TEP_KET_QUA,
+                khoa: Optional[Path] = None, danh_gia_fn: Callable = danh_gia, chay_fn: Callable = chay,
+                ghi_fn: Callable = gop_ghi, bay_gio: Optional[dt.datetime] = None) -> Dict[str, Any]:
+    """Một lượt làm mới (CHẶN — người phóng tự tách tiến trình). Kết: DA_DO · KHONG_CAN · BAN (lượt khác giữ khoá) ·
+    LOI (cấu hình hỏng, không ghi gì). Chỉ ghi bản ghi trạng thái dưới `state/` (git bỏ qua); không sửa chốt."""
+    luc = (bay_gio or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    khoa = khoa or tep_khoa()
+    if not _lay_khoa(khoa, luc):
+        return {"ket": "BAN", "chon": [], "luc": luc.isoformat(timespec="seconds")}
+    try:
+        cu = G._doc_json(tep_kq)
+        kq = danh_gia_fn(repo, goc, ket_qua=cu, bay_gio=luc)
+        if kq.get("loi_chung"):
+            return {"ket": "LOI", "chon": [], "loi_chung": list(kq["loi_chung"]),
+                    "luc": luc.isoformat(timespec="seconds")}
+        chon = chon_lam_moi(kq, cu, luc)
+        if not chon:
+            return {"ket": "KHONG_CAN", "chon": [], "luc": luc.isoformat(timespec="seconds")}
+        moi = chay_fn(chon, repo, goc)
+        if moi.get("loi_chung"):
+            return {"ket": "LOI", "chon": chon, "loi_chung": list(moi["loi_chung"]),
+                    "luc": luc.isoformat(timespec="seconds")}
+        ghi_fn(moi, tep_kq)
+        return {"ket": "DA_DO", "chon": chon, "luc": luc.isoformat(timespec="seconds"),
+                "ket_qua": {r: x.get("ket") for r, x in sorted((moi.get("yeu_cau") or {}).items())}}
+    finally:
+        try:
+            khoa.unlink()
+        except OSError:
+            pass
+
+
 # ───────────────────────────────────────────────────────────────────────────── báo cáo
 def bao_cao_md(kq: Dict[str, Any]) -> str:
     d = ["# Kiểm chứng hệ thống — Research Governor", "",
@@ -406,7 +512,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     c.add_argument("--ghi", action="store_true", help="lưu bản ghi vào state/kiem_chung/")
     c.add_argument("--json", action="store_true")
     sub.add_parser("bao-cao")
+    lm = sub.add_parser("lam-moi-nen", help="đo lại các yêu cầu cũ (có khoá máy) — người phóng tự tách tiến trình")
+    lm.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.lenh == "lam-moi-nen":
+        r = lam_moi_nen()
+        if a.json:
+            print(json.dumps(r, ensure_ascii=False, indent=1))
+        else:
+            print(f"{r['ket']}: " + (", ".join(r["chon"]) or "không yêu cầu nào cần đo lại")
+                  + "".join(f"\n🔴 {x}" for x in r.get("loi_chung") or []))
+        return {"DA_DO": 0, "KHONG_CAN": 0, "BAN": 3}.get(r["ket"], 1)
     if a.lenh == "chay":
         chon = [x.strip() for x in a.yeu_cau.split(",") if x.strip()] or None
         moi = chay(chon)
@@ -427,6 +543,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 2
         return kq["ma_thoat"] if kq is not None and not chon else 0
     kq = danh_gia(ket_qua=G._doc_json(TEP_KET_QUA))
+    # 05/12/2026 (M5): lượt nền đang đo lại ⇒ Governor ⑬ nói «đang đo lại ở nền» thay vì để ⚪ trơn.
+    giu = khoa_dang_giu()
+    kq["dang_lam_moi_nen"] = giu.isoformat(timespec="seconds") if giu else None
     if a.lenh == "bao-cao":
         print(bao_cao_md(kq))
         return kq["ma_thoat"]
