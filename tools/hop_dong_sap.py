@@ -205,6 +205,11 @@ HO_SAP = (
     # chuỗi thời gian ngắt quãng (04/12/2026) — họ RIÊNG và ĐỘC QUYỀN: khối hồi quy phân đoạn nhắc «REML» (từ khoá của
     # meta) và «tuyến tính»; để các họ đó lọt vào thì script G6 chạy OLS `lm()` bỏ qua tự tương quan vẫn qua G6-AUTO-09
     ("its", ("hoi quy phan doan", "segmented regression", "interrupted time series", "chuoi thoi gian ngat quang")),
+    # trước–sau GHÉP CẶP (05/12/2026, M7) — họ RIÊNG và ĐỘC QUYỀN như ITS: dòng §4 «phép thử t ghép cặp … hiệu trung
+    # bình» kích hoạt cả «t-test» (tuyến tính), dòng McNemar kích hoạt «newcombe» (hiệu nguy cơ) ⇒ script G6 chạy
+    # t.test hai mẫu độc lập hay prop.test hai nhóm vẫn qua G6-AUTO-09. Từ khoá chặt: «ghép cặp» trần là của bệnh–chứng
+    # ghép cặp cá thể (họ logistic_dk) — không dùng.
+    ("paired", ("t ghep cap", "paired t", "paired-sample", "mcnemar")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -235,6 +240,13 @@ def ho_mo_hinh(sap4: str) -> set:
         return {"pls_sem"}
     if "its" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng
         return {"its"}
+    # McNemar còn là phép so sánh PHỤ của SAP chẩn đoán (hai test trên cùng người) và bệnh–chứng ghép 1:1 ⇒ có họ chính
+    # khác (roc/logistic_dk/meta/cox) thì giữ nguyên tập họ cũ, bỏ «paired»; không có ⇒ trước–sau ghép cặp, độc quyền.
+    if "paired" in ho:
+        if ho & {"roc", "logistic_dk", "meta", "cox"}:
+            ho.discard("paired")
+        else:
+            return {"paired"}
     # «logistic thứ tự»/«proportional odds» là họ THỨ BẬC — không để chữ «logistic» trong đó cho qua logistic nhị phân
     if "ordinal" in ho and not re.search(r"logistic\s+(?:nhi\s+phan|binary)|binomial", bd):
         ho.discard("logistic")
