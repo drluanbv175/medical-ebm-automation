@@ -69,6 +69,7 @@ import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
 import hon_hop as HH  # noqa: E402  (thiết kế hỗn hợp, 17/11/2026)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt — chốt «điền sai kiểu», 23/11/2026)
 import skill_standards as S  # noqa: E402  (hằng chuẩn dùng chung — Helsinki, 04/10/2026)
+import tieu_chi_ban_thao as TB  # noqa: E402  (K18 — thuật ngữ tác hại CONSORT 2025 mục 27, 05/12/2026)
 
 # ════════════════════════════════════════════════════════════════════════════
 # 1. HẰNG SỐ — CHECKLIST BÁO CÁO THEO CHUẨN
@@ -1179,6 +1180,8 @@ def dung_hinh_g6(out_dir: Path) -> list[str]:
 
 
 SAP_MUC_TON_HAI = "§15"   # SAP §15 «Tổn hại…» — phân tích vai «phu» neo ở đây là TÁC HẠI, không phải kết cục phụ
+#: thuật ngữ tác hại — CÙNG biểu thức với yếu tố K18 CONSORT 2025 mục 27 (`tieu_chi_ban_thao.TAC_HAI_BT`)
+TB_TAC_HAI = TB.TAC_HAI_BT
 
 
 def _la_ton_hai(x: dict) -> bool:
@@ -1257,6 +1260,11 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
         tieu_de = f"**`{_mot_dong(x.get('id'), 60)}`** (SAP {_mot_dong(x.get('sap_muc') or '—', 20)})"
         if x.get("mo_ta"):
             tieu_de += f" — {_mot_dong(x['mo_ta'], 300)}"
+        if ton_hai and not re.search(TB_TAC_HAI, tieu_de, re.IGNORECASE):
+            # 05/12/2026 (K18 CONSORT 2025 mục 27 đòi thuật ngữ tác hại CÙNG câu với số): mô tả SAP §15 không nêu
+            # thuật ngữ (vd «Hạ đường huyết nặng») ⇒ nhãn nói rõ đây là tác hại theo nhóm — không thì số tác hại
+            # thật bị báo thiếu.
+            tieu_de += " — tác hại theo nhóm"
         trang_thai = x.get("trang_thai")
         if trang_thai == "CHUA_TU_DONG":
             dong += [f"{tieu_de}: [CẦN THỐNG KÊ VIÊN — SAP cam kết nhưng hệ chưa có công cụ, làm tay: "
