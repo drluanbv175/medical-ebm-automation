@@ -15,17 +15,18 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
   <mục>     mọi khoá trong `BIEN_THE[ma]["muc"]` (chuỗi có nội dung thật, không «[CẦN …]»)
   co_mau    {phuong_phap, nguon, ket_qua} — BẮT BUỘC khi biến thể có cỡ mẫu riêng (`co_mau == "rieng"`): công thức
             của mã chuỗi ở G3 KHÔNG đại diện cho thiết kế này. Biến thể CÓ bộ tính của hệ (stepped_wedge, single_arm,
-            mendelian_randomization, crossover, interrupted_time_series — `tools/co_mau_bien_the.py`) phải khai thêm
-            `tham_so` để máy tính lại: ket_qua phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của Simon; «N người»
-            của MR và bắt chéo; «K điểm sau can thiệp» của ITS), lực không đạt ⇒ chặn; MR kết cục nhị phân khai
+            mendelian_randomization, crossover, interrupted_time_series, before_after — `tools/co_mau_bien_the.py`)
+            phải khai thêm `tham_so` để máy tính lại: ket_qua phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của
+            Simon; «N người» của MR, bắt chéo và trước–sau; «K điểm sau can thiệp» của ITS), lực không đạt ⇒ chặn;
+            trước–sau KHÔNG ghép cặp (`tham_so.ghep_cap = false`) ⇒ ⚪; MR kết cục nhị phân khai
             `tham_so.ket_cuc = "nhi_phan"` ⇒ ⚪ (ngoài phạm vi Brion 2013). ITS: n_truoc/n_sau của bộ tính LẤY TỪ
             `so_diem_truoc`/`so_diem_sau` của khối (tham_so khai số khác ⇒ lỗi)
 
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
-Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, trước–sau, chuỗi ca
-(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`) và MR kết cục nhị phân — con số ở khối
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, chuỗi ca
+(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`), trước–sau không ghép cặp và MR kết cục nhị phân — con số ở khối
 `co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các
 chuẩn báo cáo riêng của biến thể.
 
@@ -86,6 +87,11 @@ _CONSORT_BAT_CHEO = ("CONSORT crossover 2019", "Dwan K và cs. BMJ 2019;366:l437
 _JULIOUS = ("Julious 2004 (cỡ mẫu song song và bắt chéo, dữ liệu chuẩn)", "Julious SA. Stat Med 2004;23(12):1921-86",
             "15195324")
 _BRION = ("Brion 2013", "Brion MJ và cs. Int J Epidemiol 2013;42(5):1497-501", "24159078")
+#: 05/12/2026 — bộ tính trước–sau ghép cặp (tra PubMed 05/12/2026, tiêu đề khớp): Dupont & Plummer 1990 tổng quan công
+#: thức cỡ mẫu gồm thiết kế GHÉP CẶP kết cục liên tục; Connor 1987 công thức McNemar cho cặp (phương trình 3).
+_DUPONT = ("Dupont & Plummer 1990 (cỡ mẫu thiết kế ghép cặp, kết cục liên tục)",
+           "Dupont WD, Plummer WD. Control Clin Trials 1990;11(2):116-28", "2161310")
+_CONNOR = ("Connor 1987 (cỡ mẫu McNemar, thiết kế ghép cặp)", "Connor RJ. Biometrics 1987;43(1):207-11", "3567305")
 
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
@@ -246,7 +252,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("xu_huong_nen", "Cách nhận diện xu hướng nền và sự kiện đồng thời"),
                 ("hoi_quy_trung_binh", "Cách hạn chế hồi quy về trung bình (vd không chọn người vì giá trị cực đoan, "
                                        "đo nền nhiều lần)")),
-        "co_mau": "rieng", "nguon_co_mau": (),
+        "co_mau": "rieng", "nguon_co_mau": (_DUPONT, _CONNOR),
     },
     "quasi_experimental": {
         "ten": "nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (quasi-experimental)",

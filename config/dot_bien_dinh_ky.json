@@ -2960,6 +2960,94 @@
    "cu": "KHAU_PHAI_DA_MO = (\"DANG_KHAC_PHUC\", \"CHO_DANH_GIA_HIEU_LUC\", \"DONG\")",
    "moi": "KHAU_PHAI_DA_MO = (\"MO\", \"DA_PHAN_TICH\", \"DANG_KHAC_PHUC\", \"CHO_DANH_GIA_HIEU_LUC\", \"DONG\")",
    "test": "tests/test_capa_khau_chua_mo_lai_20261205.py"
+  },
+  {
+   "ma": "M7-TS-NCP",
+   "chot": "[trước–sau] NCP t ghép cặp = |Δ|/(σ_d/√n)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    ncp = abs(hieu_ung) / (sd_hieu / math.sqrt(n))\n",
+   "moi": "    ncp = abs(hieu_ung) / (sd_hieu / math.sqrt(2 * n))\n",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-SD-RHO",
+   "chot": "[trước–sau] σ_d = σ·√(2(1 − ρ))",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    return sd * math.sqrt(2 * (1 - tuong_quan))\n",
+   "moi": "    return sd * math.sqrt(1 - tuong_quan)\n",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-CONNOR",
+   "chot": "[trước–sau] Connor: z₁₋β nhân √(ψ − δ²), không √ψ",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "(za * math.sqrt(psi) + zb * math.sqrt(psi - delta * delta)) / delta",
+   "moi": "(za * math.sqrt(psi) + zb * math.sqrt(psi)) / delta",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-HAI-PHIA",
+   "chot": "[trước–sau] lực McNemar hai phía z₁₋α/₂",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    za = _N.inv_cdf(1 - alpha / 2)\n    return _N.cdf(",
+   "moi": "    za = _N.inv_cdf(1 - alpha)\n    return _N.cdf(",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-GHEP-CAP",
+   "chot": "[trước–sau] không ghép cặp ⇒ ⚪",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if _khong_ghep_cap(tham_so.get(\"ghep_cap\", True)):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-HAI-CACH",
+   "chot": "[trước–sau] khai cả sd_hieu lẫn sd/tuong_quan ⇒ lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "            if sd_hieu is not None and (sd is not None or tq is not None):\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-N-KHAI",
+   "chot": "[trước–sau] n khai thiếu lực ⇒ lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                    if luc_khai < luc:\n                        loi.append(f\"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (t ghép cặp)",
+   "moi": "                    if False:\n                        loi.append(f\"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (t ghép cặp)",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-NGUON",
+   "chot": "[trước–sau] G3 chép nguồn theo loại kết cục",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "        ra[\"nguon\"] = NGUON_TRUOC_SAU.get(str(ts.get(\"ket_cuc\") or \"lien_tuc\"), ra[\"nguon\"])\n",
+   "moi": "        pass\n",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-DO-NHAY-NHI",
+   "chot": "[trước–sau] độ nhạy nhị phân nhân δ, giữ ψ",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                psi, delta = ps + pt, (ps - pt) * he_so\n",
+   "moi": "                psi, delta = ps + pt, (ps - pt)\n",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-TINH-NHANH",
+   "chot": "[trước–sau] `tinh` đi nhánh trước–sau",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if ma == \"before_after\":\n        return _tinh_truoc_sau(tham_so)\n",
+   "moi": "    if ma == \"before_after_tat\":\n        return _tinh_truoc_sau(tham_so)\n",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
+  },
+  {
+   "ma": "M7-TS-NGUON-SO",
+   "chot": "[trước–sau] sổ biến thể có nguồn cỡ mẫu Dupont/Connor",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"co_mau\": \"rieng\", \"nguon_co_mau\": (_DUPONT, _CONNOR),",
+   "moi": "\"co_mau\": \"rieng\", \"nguon_co_mau\": (),",
+   "test": "tests/test_co_mau_truoc_sau_20261205.py"
   }
  ]
 }
