@@ -357,7 +357,8 @@ def _la_mau_chung_luong(dong: List[Dict[str, str]], tk: str) -> bool:
     try:
         import ve_bieu_do as VB  # noqa: PLC0415
 
-        mau = [VB.mau_so_do_luong(tk, hc) for hc in (False, True)]
+        # 05/12/2026: cả mẫu riêng của biến thể (bắt chéo) — G6 tạo mẫu đó cho đề tài có biến thể
+        mau = [VB.mau_so_do_luong(tk, hc, bt) for hc in (False, True) for bt in (None, *VB.MAU_SO_DO_LUONG_BIEN_THE)]
     except (SystemExit, ImportError):
         return False
 

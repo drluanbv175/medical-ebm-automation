@@ -3416,6 +3416,94 @@
    "cu": "            print(\"Cần bác sĩ kiểm chứng.\")\n        return int(kq[\"ma_thoat\"])\n",
    "moi": "            print(\"Cần bác sĩ kiểm chứng.\")\n        return 0\n",
    "test": "tests/test_governor_lop_he_song_20261205.py"
+  },
+  {
+   "ma": "K18BT-CHUAN-AP-DUNG",
+   "chot": "[K18 biến thể] chuẩn áp dụng bản thảo truyền mã biến thể",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md, bien_the):",
+   "moi": "    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md):",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-CAU-DAN-SO-DO",
+   "chot": "[K18 biến thể] G7 bậc thang có câu dẫn văn xuôi cho sơ đồ thiết kế (3a)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nghiên cứu — sơ đồ thiết kế dưới đây ghi điều kiện",
+   "moi": "nghiên cứu — bảng dưới đây ghi điều kiện",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SO-DO-KHONG-SO-BANG",
+   "chot": "[K18 biến thể] sơ đồ bậc thang của bản thảo không chen «Bảng 4.1»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "f\"**{nhan + '. ' if nhan else ''}Sơ đồ thiết kế bậc thang",
+   "moi": "f\"**{(nhan or 'Bảng 4.1') + '. '}Sơ đồ thiết kế bậc thang",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-KTC-CO-SO-95",
+   "chot": "[K18 biến thể] «KTC 95%» không số không đạt yếu tố có số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\\s*95\\s*%)?(?!\\s*95\\s*%)[^.\\n\\d]{0,30}\\d\"",
+   "moi": "[^.\\n]{0,30}\\d\"",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-BC-13A-SO-DUNG-BUOC",
+   "chot": "[K18 biến thể] số của 13a bắt chéo là số phân bổ/nhận/phân tích",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"\\d+\\s*người[^.\\n]{0,20}(được phân bổ|nhận can thiệp|được (đưa vào )?phân tích)\",",
+   "moi": "r\"\\d+\\s*người\",",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-QS-GAN-CUM",
+   "chot": "[K18 biến thể] số quan sát phải gắn với số cụm (16 bậc thang)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_SO_QS_CUM_SW = (r\"\\d+\\s*(quan sát|người)[^.\\n\\d]{0,30}(ở|tại|thuộc|trong|từ)\\s*\\d+\\s*\" + TC.NOI_CUM + r\"|\\d+\\s*\"\n                 + TC.NOI_CUM + r\"[^.\\n\\d]{0,30}(với|gồm|có)\\s*\\d+\\s*(quan sát|người)\")",
+   "moi": "_SO_QS_CUM_SW = (r\"\\d+\\s*(quan sát|người)[^.\\n]{0,60}\\d+\\s*\" + TC.NOI_CUM + r\"|\\d+\\s*\" + TC.NOI_CUM\n                 + r\"[^.\\n]{0,60}\\d+\\s*(quan sát|người)\")",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-14A-NGAY",
+   "chot": "[K18 biến thể] 14a bậc thang đòi ngày cụ thể của các bước",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(*_yt_sw(\"14a\"), _y(\"ngày cụ thể của các bước\", _NGAY_CU_THE, so_lieu=True))),",
+   "moi": "(*_yt_sw(\"14a\"),)),",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-BC-1B-LAM-MU",
+   "chot": "[K18 biến thể] tóm tắt bắt chéo đòi làm mù (1b)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "         _y(\"làm mù\", _LAM_MU_BC),\n         _y(\"số người phân bổ vào từng trình tự\"",
+   "moi": "         _y(\"số người phân bổ vào từng trình tự\"",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-LUONG-SW-KHONG-PHAN-BO",
+   "chot": "[K18 biến thể] mẫu luồng bậc thang không có hộp phân bổ cá nhân",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "                      (\"Được tuyển vào nghiên cứu\", \"chinh\", \"\", \"\")] + [",
+   "moi": "                      (\"Phân bổ ngẫu nhiên\", \"chinh\", \"\", \"\")] + [",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-RSA-NUA-HIEU",
+   "chot": "[K18 biến thể] kết cục từng giai đoạn chỉ khi công thức nửa hiệu «(A - B) / 2»",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\\)\\s*/\\s*2$\")",
+   "moi": "\\)\\s*(/\\s*2)?$\")",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-KHOA-TIEN-DO",
+   "chot": "[K18 biến thể] lời khai tiến độ bậc thang là khoá tác giả G7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         \"step_schedule_actual\")",
+   "moi": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         )",
+   "test": "tests/test_gia_lap_khai_truoc_g7_20261122.py"
   }
  ]
 }

@@ -1089,6 +1089,42 @@ def kc_hieu_so(e1: int, n1: int, e0: int, n0: int, phuong_phap: str) -> tuple[fl
     return p1 - p0 - _Z_975 * se, p1 - p0 + _Z_975 * se
 
 
+#: nửa hiệu số giai đoạn của thử nghiệm bắt chéo 2 × 2 (Hills–Armitage): «(<cột giai đoạn 1> - <cột giai đoạn 2>) / 2»
+_NUA_HIEU_GIAI_DOAN_RE = re.compile(r"^\(\s*([A-Za-z_]\w*)\s*-\s*([A-Za-z_]\w*)\s*\)\s*/\s*2$")
+
+
+def bat_cheo_theo_giai_doan(df: pd.DataFrame, outcome: str, group: str,
+                            phai_sinh: dict | None) -> dict | None:
+    """Kết cục chính của thử nghiệm bắt chéo ở TỪNG giai đoạn cho từng trình tự (05/12/2026 — CONSORT crossover 2019
+    mục 17a: «results for each intervention in each period are recommended»; Dwan 2019, PMID 31366597). Chỉ khi kết cục
+    chính là biến phái sinh ĐÃ DUYỆT có công thức đúng dạng nửa hiệu số «(A - B) / 2» — A, B là cột kết cục giai đoạn 1
+    và 2 (khớp cấu trúc công thức, không đoán từ tên cột). Tập mô tả = người có trình tự và đủ kết cục ở hai giai đoạn
+    (cùng tập với so sánh kết cục chính trên nửa hiệu số). Không đúng dạng / thiếu cột ⇒ None."""
+    ct = ((((phai_sinh or {}).get("bien") or {}).get(outcome) or {}).get("cong_thuc"))
+    m = _NUA_HIEU_GIAI_DOAN_RE.match(str(ct or "").strip())
+    if not m or group not in df.columns or any(c not in df.columns for c in m.groups()):
+        return None
+    gd1, gd2 = m.groups()
+    d = df[[group, gd1, gd2]].copy()
+    for c in (gd1, gd2):
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    d = d[d[group].notna() & (d[group].astype(str).str.strip() != "")].dropna(subset=[gd1, gd2])
+    if d.empty:
+        return None
+
+    def _mo_ta(x: pd.Series) -> dict:
+        return {"n": int(x.size), "mean": round(float(x.mean()), 3),
+                "sd": round(float(x.std(ddof=1)), 3) if x.size > 1 else None}
+
+    trinh_tu: dict = {}
+    for g, sub in d.groupby(d[group].astype(str).str.strip()):
+        ma = g[:-2] if g.endswith(".0") else g
+        trinh_tu[ma] = {"n": int(len(sub)), "giai_doan_1": _mo_ta(sub[gd1]), "giai_doan_2": _mo_ta(sub[gd2])}
+    return {"ket_cuc": outcome, "cong_thuc": ct, "cot_giai_doan": [gd1, gd2], "bien_trinh_tu": group,
+            "n": int(len(d)), "trinh_tu": trinh_tu,
+            "ghi_chu": "n mỗi trình tự = người có đủ kết cục ở hai giai đoạn (cùng tập với nửa hiệu số)"}
+
+
 def compare_primary_outcome(df: pd.DataFrame, outcome_col: str,
                              group_col: str, outcome_type: str = "auto",
                              cluster_col: str | None = None, kc_hieu_so_pp: str = "wald") -> dict:
@@ -4354,6 +4390,11 @@ def main():
             res_txt = res_txt.rstrip("\n") + f"\n  Ghép cặp cá thể: {res['ghep_ca_the']}\n"
         (prefix.parent / f"{args.gate}_table2_main_outcome.txt").write_text(res_txt, encoding="utf-8", newline="\n")
         summary["primary_outcome"] = res
+        if bien_the_g1 == "crossover":
+            # 05/12/2026: thử nghiệm bắt chéo — kết cục ở từng giai đoạn của từng trình tự (CONSORT crossover 2019 17a)
+            _bc = bat_cheo_theo_giai_doan(df, args.outcome, args.group, thong_tin_phai_sinh)
+            if _bc:
+                summary["bat_cheo_theo_giai_doan"] = _bc
         if hypothesis_interp:
             summary["hypothesis_interpretation"] = hypothesis_interp
         if res.get("error"):

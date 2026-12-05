@@ -113,6 +113,15 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("mo_hinh", "Mô hình phân tích: hiệu ứng thời gian cố định, hiệu ứng ngẫu nhiên của cụm (và cụm × giai "
                             "đoạn nếu có)")),
         "co_mau": "rieng", "nguon_co_mau": (_HUSSEY,),
+        # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», kịch bản rct_buoc_thang): G1 chép nhãn RCT của mã
+        # chuỗi ⇒ tóm tắt và §1 bản thảo không nêu thiết kế bậc thang (CONSORT-SW 2018 mục 1b); sổ sàng lọc theo khuôn
+        # RCT song song ghi «phân bổ ngẫu nhiên» từng người vào nhóm — sai bản chất bậc thang (ngẫu nhiên hoá thứ tự
+        # chuyển của CỤM) và không báo được số người theo điều kiện (mục 13a) — mẫu riêng ở
+        # `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
+        "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên theo cụm bậc thang (Stepped-wedge cluster randomised trial)",
+        "mau_so_do_luong": "stepped_wedge",
+        "ban_thao_g7": {"nhan_nhanh_luong": "điều kiện",
+                        "cau_phan_bo_luong": "được tuyển theo lịch chuyển đã phân bổ ngẫu nhiên của cụm"},
     },
     # 04/12/2026 — việc (b) của đề xuất nâng cấp: RCT bắt chéo 2×2 có chuẩn báo cáo riêng (CONSORT crossover 2019)
     # và bộ tính (so sánh TRONG người — Julious 2004); khác N-of-1 (nhiều chu kỳ trên MỘT người, suy luận cho từng
@@ -130,6 +139,13 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                               "bước chọn mô hình)"),
                 ("mo_hinh", "Mô hình phân tích dựa trên so sánh trong người: hiệu can thiệp, hiệu chỉnh giai đoạn")),
         "co_mau": "rieng", "nguon_co_mau": (_JULIOUS,),
+        # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», kịch bản rct_bat_cheo): G1 chép nhãn của mã chuỗi
+        # («Thử nghiệm Ngẫu nhiên Đối chứng (RCT)») ⇒ tóm tắt và §1 bản thảo không nêu thiết kế bắt chéo (CONSORT
+        # crossover 2019 mục 1b). Sơ đồ luồng chung của RCT chỉ có hộp theo NHÓM ⇒ chương Kết quả không báo được số
+        # người theo từng trình tự và từng giai đoạn (mục 13a, 13b) — mẫu riêng ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
+        "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên bắt chéo (Randomised crossover trial)",
+        "mau_so_do_luong": "crossover",
+        "ban_thao_g7": {"nhan_nhanh_luong": "trình tự"},
     },
     "n_of_1": {
         "ten": "thử nghiệm N-of-1 (ngẫu nhiên bắt chéo trên từng người)",
@@ -539,6 +555,13 @@ def hinh_2_g10(meta: Optional[Mapping[str, Any]]) -> Optional[Tuple[str, str]]:
 def nhan_thiet_ke(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     """Nhãn thiết kế G1 (`design.primary`) của biến thể có nhãn riêng (05/12/2026 — ITS); None ⇒ nhãn của mã chuỗi."""
     v = tra(meta).get("nhan_thiet_ke")
+    return str(v) if v else None
+
+
+def mau_so_do_luong(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Khoá mẫu sơ đồ luồng riêng của biến thể ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE` (05/12/2026 — bắt chéo: hộp
+    theo từng trình tự và từng giai đoạn); None ⇒ mẫu của mã chuỗi."""
+    v = tra(meta).get("mau_so_do_luong")
     return str(v) if v else None
 
 

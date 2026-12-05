@@ -664,6 +664,117 @@ _GHI_DE.update({
                                       khi=r"kết luận[^.\n]{0,80}vượt trội|vượt trội có ý nghĩa"))),
 })
 
+# ─────────────── CONSORT crossover 2019 (bản thảo thử nghiệm ngẫu nhiên bắt chéo — biến thể crossover) ───────────────
+# 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể»): Dwan 2019 (BMJ 2019;366:l4378, PMID 31366597). Mục 1b ở đề
+# cương là «bao_cao» không có tiêu chí ⇒ bản thảo bắt chéo luôn «chưa đo được»; mục kết quả 13a, 13b, 16, 17a chỉ có
+# biểu thức KẾ HOẠCH của K17 ⇒ câu kế hoạch («Số người … được báo cáo riêng cho từng trình tự và từng giai đoạn») chép
+# sang Kết quả đã đủ đạt dù bài báo không có con số nào. Ghi đè: 1b theo Bảng 2 của Dwan 2019 (thiết kế bắt chéo, số
+# giai đoạn, mỗi người nhận lần lượt các can thiệp, phân bổ vào trình tự, làm mù, số người phân bổ theo trình tự, số
+# người phân tích, ước lượng từ so sánh trong người kèm KTC); mục kết quả giữ yếu tố K17 và đòi thêm SỐ (so_lieu).
+_yt_bc = lambda ma: TC._CONSORT_CROSSOVER[ma][3]  # noqa: E731 — yếu tố K17 của mục (dùng lại, không chép biểu thức)
+_GD_SO_BC = r"(\d+|hai|ba|bốn)\s*(" + TC.GIAI_DOAN_BC + ")"
+_LAM_MU_BC = (r"làm mù|che (giấu|mù)|không biết[^.\n]{0,60}(điều kiện|can thiệp|trình tự|giai đoạn)|mở nhãn|"
+              r"open[\s-]?label|blind")
+_SO_NGUOI_TRINH_TU = r"\d+\s*người (được phân bổ )?(vào|ở|thuộc) (" + TC.TRINH_TU_BC + ")"
+_SO_NGUOI_PT_BC = r"\d+\s*người[^.\n]{0,40}(được phân tích|đưa vào phân tích)"
+_KTC_TRONG_NGUOI = TC._cung_cau(r"khoảng tin cậy|\bKTC\b|\bCI\b", TC.TRONG_NGUOI)
+#: KTC CÓ SỐ: chữ số «95» của chính nhãn «KTC 95%» không phải số liệu — câu kế hoạch «… kèm KTC 95%» không có ước
+#: lượng nào từng đạt yếu tố «có số» (soạn test 05/12/2026); khoảng giữa nhãn và số không chứa chữ số
+_KTC_CO_SO = r"(khoảng tin cậy|\bKTC\b|\bCI\b)(\s*95\s*%)?(?!\s*95\s*%)[^.\n\d]{0,30}\d"
+_KTC_SO_TRONG_NGUOI = TC._cung_cau(_KTC_CO_SO, TC.TRONG_NGUOI)
+_MAT_SO_BC = (r"(\d+\s*người|không có người nào)[^.\n]{0,60}(không nhận|mất theo dõi|bị loại|rút|ngừng)")
+_GHI_DE.update({
+    ("CONSORT crossover 2019", "1b"): _g(
+        ("tom_tat",), "Tóm tắt theo Bảng 2 của Dwan 2019: thiết kế bắt chéo và số giai đoạn, mỗi người tham gia nhận "
+                      "lần lượt các can thiệp, cách phân bổ vào trình tự, làm mù, số người phân bổ vào từng trình tự, "
+                      "số người được phân tích và hiệu can thiệp ước lượng từ so sánh trong người kèm độ chính xác.",
+        (_y("thiết kế bắt chéo", TC.BAT_CHEO), _y("số giai đoạn", _GD_SO_BC),
+         _y("mỗi người nhận lần lượt các can thiệp", _yt_bc("5")[0].mau),
+         _y("phân bổ ngẫu nhiên vào trình tự", r"(phân bổ|gán)[^.\n]{0,80}(" + TC.TRINH_TU_BC + r")|("
+                                               + TC.TRINH_TU_BC + r")[^.\n]{0,80}(phân bổ|ngẫu nhiên)"),
+         _y("làm mù", _LAM_MU_BC),
+         _y("số người phân bổ vào từng trình tự", _SO_NGUOI_TRINH_TU, so_lieu=True),
+         _y("số người được phân tích", _SO_NGUOI_PT_BC, so_lieu=True),
+         _y("ước lượng từ so sánh trong người kèm KTC", _KTC_SO_TRONG_NGUOI, so_lieu=True))),
+    ("CONSORT crossover 2019", "13a"): _g(
+        ("ket_qua",), "Riêng cho từng trình tự và từng giai đoạn: số người được phân bổ ngẫu nhiên, nhận can thiệp dự "
+                      "định và được phân tích kết cục chính — có số.",
+        # số NGƯỜI của đúng ba bước 13a — «3 người mất theo dõi … theo trình tự và giai đoạn» là số của 13b (từng đạt)
+        (*_yt_bc("13a"), _y("số người theo trình tự và giai đoạn", TC._cung_cau(
+            r"\d+\s*người[^.\n]{0,20}(được phân bổ|nhận can thiệp|được (đưa vào )?phân tích)",
+            TC.TRINH_TU_VA_GIAI_DOAN), so_lieu=True))),
+    ("CONSORT crossover 2019", "13b"): _g(
+        ("ket_qua",), "Riêng cho từng trình tự và từng giai đoạn: số người không nhận can thiệp, mất theo dõi hoặc bị "
+                      "loại sau phân bổ, kèm lý do — có số.",
+        (*_yt_bc("13b"), _y("số người mất/loại", _MAT_SO_BC, so_lieu=True))),
+    ("CONSORT crossover 2019", "16"): _g(
+        ("ket_qua",), "Số người (mẫu số) trong từng phân tích và phân tích theo trình tự đã phân bổ ban đầu — có số.",
+        (*_yt_bc("16"), _y("số người của phân tích", r"\d+\s*người[^.\n]{0,80}(phân tích|mẫu số)|(phân tích|mẫu số)"
+                                                     r"[^.\n]{0,80}\d+\s*người", so_lieu=True))),
+    ("CONSORT crossover 2019", "17a"): _g(
+        ("ket_qua",), "Hiệu can thiệp ước lượng từ so sánh trong người kèm độ chính xác (KTC 95%) và kết quả của từng "
+                      "can thiệp ở từng giai đoạn — có số.",
+        (_y("ước lượng từ so sánh trong người kèm độ chính xác", _KTC_TRONG_NGUOI), _yt_bc("17a")[1],
+         _y("ước lượng có số kèm KTC", _KTC_SO_TRONG_NGUOI, so_lieu=True))),
+})
+
+# ────────── CONSORT-SW 2018 (bản thảo thử nghiệm ngẫu nhiên theo cụm bậc thang — biến thể stepped_wedge) ──────────
+# 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể»): Hemming 2018 (BMJ 2018;363:k1614, PMID 30413417). Mục 1b ở đề
+# cương là «bao_cao» không có tiêu chí ⇒ bản thảo bậc thang luôn «chưa đo được»; mục kết quả 13a, 14a, 16, 17a chỉ có
+# biểu thức KẾ HOẠCH của K17 («số người tham gia … được báo cáo») ⇒ bản thảo ghi số thật («649 người được tuyển») vẫn
+# «thiếu», còn câu kế hoạch chép sang Kết quả lại «đạt». Ghi đè: 1b theo bảng kiểm tóm tắt của Hemming 2018 (thiết kế
+# bậc thang, số cụm và số trình tự, cắt ngang hay đoàn hệ, tiêu chuẩn chọn cụm, điều kiện chứng, phân bổ cụm vào trình
+# tự, làm mù, số cụm mỗi trình tự, số quan sát và số cụm phân tích, ước lượng kèm KTC có hiệu chỉnh thời gian); mục kết
+# quả giữ yếu tố K17 còn dùng được cho bài báo và đòi thêm SỐ (so_lieu).
+_yt_sw = lambda ma: TC._CONSORT_SW[ma][3]  # noqa: E731 — yếu tố K17 của mục (dùng lại, không chép biểu thức)
+_SO_CUM_TRINH_TU_SW = r"\d+\s*" + TC.NOI_CUM + r"[^.\n]{0,60}(" + TC.TRINH_TU_SW + r"|chuyển ở giai đoạn)"
+#: số quan sát GẮN với số cụm («1200 quan sát ở 24 cụm», «24 phòng khám với 1200 người») — khoảng giữa không có chữ
+#: số: «6 phòng khám ở mỗi trình tự; 649 người được tuyển» là hai con số khác nhau (soạn test 05/12/2026: từng đạt 16)
+_SO_QS_CUM_SW = (r"\d+\s*(quan sát|người)[^.\n\d]{0,30}(ở|tại|thuộc|trong|từ)\s*\d+\s*" + TC.NOI_CUM + r"|\d+\s*"
+                 + TC.NOI_CUM + r"[^.\n\d]{0,30}(với|gồm|có)\s*\d+\s*(quan sát|người)")
+#: «1200 người bệnh được phân tích ở 24 phòng khám» — «phân tích» nằm GIỮA hai con số (cùng câu ngoài cặp số đã có)
+_SO_QS_PT_CUM_SW = (r"\d+\s*(quan sát|người)[^.\n\d]{0,30}(phân tích|đưa vào)[^.\n\d]{0,20}(ở|tại|thuộc|trong|từ)\s*"
+                    r"\d+\s*" + TC.NOI_CUM)
+_HIEU_CHINH_THOI_GIAN = r"hiệu chỉnh[^.\n]{0,60}(giai đoạn|thời gian|xu hướng)"
+_KTC_SO = _KTC_CO_SO
+_HIEU_UNG_THOI_GIAN = r"(hiệu ứng|xu hướng) (của )?(thời gian|giai đoạn)"
+#: ngày cụ thể (dd/mm/yyyy, mm/yyyy, yyyy-mm[-dd], «tháng 3/2027») — lịch thật của các bước, không phải kế hoạch
+_NGAY_CU_THE = r"\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{1,2}/\d{4}\b|\b\d{4}-\d{2}(-\d{2})?\b|tháng \d{1,2}[/ ]\d{4}"
+_GHI_DE.update({
+    ("CONSORT-SW 2018", "1b"): _g(
+        ("tom_tat",), "Tóm tắt theo bảng kiểm tóm tắt của Hemming 2018: thiết kế bậc thang với số cụm và số trình tự, "
+                      "cắt ngang hay đoàn hệ, tiêu chuẩn chọn cụm, điều kiện chứng, cách phân bổ cụm vào trình tự, làm "
+                      "mù, số cụm phân bổ vào mỗi trình tự, số quan sát và số cụm được phân tích, ước lượng kèm độ "
+                      "chính xác có hiệu chỉnh thời gian.",
+        (_y("thiết kế bậc thang", TC.BAC_THANG), _y("số cụm và số trình tự", _yt_sw("7a")[1].mau),
+         _y("cắt ngang hay đoàn hệ", _yt_sw("3a")[5].mau), _y("tiêu chuẩn chọn cụm", _yt_sw("4a")[0].mau),
+         _y("điều kiện chứng", _yt_sw("5")[0].mau), _y("phân bổ cụm vào trình tự", _yt_sw("8a")[0].mau),
+         _y("làm mù", _LAM_MU_BC),
+         _y("số cụm mỗi trình tự", _SO_CUM_TRINH_TU_SW, so_lieu=True),
+         _y("số quan sát và số cụm được phân tích", TC._cung_cau(_SO_QS_CUM_SW, r"phân tích") + "|" + _SO_QS_PT_CUM_SW,
+            so_lieu=True),
+         _y("ước lượng kèm KTC có hiệu chỉnh thời gian", TC._cung_cau(_KTC_SO, _HIEU_CHINH_THOI_GIAN),
+            so_lieu=True))),
+    # «số người tham gia» của K17 là câu kế hoạch («số người … được đánh giá, phân tích») — bài báo ghi SỐ
+    ("CONSORT-SW 2018", "13a"): _g(
+        ("ket_qua",), "Theo điều kiện hoặc trình tự: số cụm được phân bổ và phân tích, số người được tuyển, nhận điều "
+                      "kiện và được phân tích — có số.",
+        (_yt_sw("13a")[0], _y("số cụm theo trình tự có số", _SO_CUM_TRINH_TU_SW, so_lieu=True),
+         _y("số người theo điều kiện có số", r"\d+\s*người[^.\n]{0,60}(được tuyển|nhận điều kiện|được (đưa vào )?"
+                                             r"phân tích)", so_lieu=True))),
+    ("CONSORT-SW 2018", "14a"): _g(
+        ("ket_qua",), "Ngày của các bước, ngày bắt đầu can thiệp và sai lệch so với lịch dự kiến — có ngày cụ thể.",
+        (*_yt_sw("14a"), _y("ngày cụ thể của các bước", _NGAY_CU_THE, so_lieu=True))),
+    ("CONSORT-SW 2018", "16"): _g(
+        ("ket_qua",), "Số quan sát và số cụm trong từng phân tích, phân tích có theo lịch đã phân bổ không — có số.",
+        (*_yt_sw("16"), _y("số quan sát và số cụm có số", _SO_QS_CUM_SW, so_lieu=True))),
+    ("CONSORT-SW 2018", "17a"): _g(
+        ("ket_qua",), "Hiệu ứng ước lượng kèm độ chính xác, tương quan nội cụm và hiệu ứng thời gian ước lượng trong "
+                      "phân tích — có số.",
+        (*_yt_sw("17a"), _y("hiệu ứng thời gian ước lượng có số kèm KTC", TC._cung_cau(_HIEU_UNG_THOI_GIAN, _KTC_SO),
+                            so_lieu=True))),
+})
+
 # ═════════════════════════════════ CONSORT 2025 (bản thảo RCT) ═════════════════════════════════
 #: mã → (chương, tiêu chí, yếu tố, [áp dụng khi, lý do, cùng đoạn])
 _CONSORT: Dict[str, tuple] = {
@@ -1211,10 +1322,15 @@ def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]
     return [m for m in (sang_ban_thao(x, thiet_ke) for x in goc) if m is not None]
 
 
-def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None) -> List[Tuple[str, str]]:
+def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None,
+                           bien_the: Optional[str] = None) -> List[Tuple[str, str]]:
     """Chuẩn áp cho BÀI BÁO: như K17 nhưng chuẩn đề cương (SPIRIT, PRISMA-P) đổi sang chuẩn báo cáo cùng thiết kế. Điều
     kiện chuẩn (RECORD, CROSS, COSMIN…) xét ở Phương pháp + Tóm tắt khi tách được chương (không lấy câu bàn luận về
-    nghiên cứu khác)."""
+    nghiên cứu khác).
+
+    `bien_the` (05/12/2026): mã biến thể ở `gate_params.G1.bien_the_thiet_ke.ma` (`K.bien_the_tu_meta`) — cộng chuẩn báo
+    cáo riêng của biến thể như K17 (CONSORT-SW 2018 cho stepped-wedge, CONSORT crossover 2019 cho bắt chéo…). Trước
+    ngày này K18 gọi `K.chuan_ap_dung` không truyền biến thể ⇒ bản thảo bắt chéo/bậc thang chỉ đo theo CONSORT 2025."""
     if bt is not None:
         # điều kiện kích hoạt chuẩn KHÔNG phụ thuộc ô chờ điền cùng câu (22/11: ở chế độ nộp, «hồ sơ bệnh án điện tử
         # (eHospital) … trích từ [CẦN…]» từng làm RECORD biến mất khỏi bản thảo BTM)
@@ -1225,7 +1341,7 @@ def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None)
     # 22/11/2026: phần mở rộng CONSORT cho thử nghiệm cụm/không kém hơn (`K.CHUAN_DIEU_KIEN_RCT`) áp cho bài báo cùng
     # điều kiện với đề cương — chỉ đọc phần đề tài tự nêu thiết kế (ở đây: Phương pháp + Tóm tắt; `K.chuan_ap_dung`
     # còn bỏ Giới thiệu/Bàn luận/TLTK khi văn bản chưa tách chương). Mục kết quả có tiêu chí bài báo riêng (`_GHI_DE`).
-    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md):
+    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md, bien_the):
         moi = CHUAN_BAN_THAO.get(ten)
         ra.append((moi, f"{ly_do} — bài báo dùng {moi} thay {ten}") if moi else (ten, ly_do))
     return ra
@@ -1254,19 +1370,33 @@ def sang_giao_thuc(muc: MucKiem, thiet_ke: str) -> MucKiem:
                    yeu_to=tuple(_thay_mau(replace(y, khi=_pham_vi(y.khi, phan))) for y in muc.yeu_to))
 
 
-def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False) -> Dict[str, object]:
+def _ly_do_chua_do(chuan: str, bien_the: Optional[str], doi_tuong: str) -> str:
+    """Lý do «chưa đo» của một chuẩn không có mục kiểm — cùng nguồn lý do với K17 (`K.doi_chieu`): biến thể ngoài sổ,
+    chuẩn của biến thể chưa có bảng mục gốc đọc qua kênh được phép (`TC.CHUAN_CHUA_CO_NGUON`), còn lại là chuẩn chưa
+    có tiêu chí tự động. Không bao giờ tính là đạt."""
+    if chuan == K.CHUAN_BIEN_THE_LA:
+        return (f"biến thể «{bien_the}» không có trong sổ bien_the_thiet_ke — không xác định được chuẩn báo cáo riêng, "
+                "KHÔNG ĐO ĐƯỢC, không tính là đạt")
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ như `K.doi_chieu`
+
+    return TC.CHUAN_CHUA_CO_NGUON.get(chuan) or (f"chuẩn chưa có tiêu chí kiểm tự động {doi_tuong} — KHÔNG ĐO ĐƯỢC, "
+                                                 "không tính là đạt")
+
+
+def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
+                        bien_the: Optional[str] = None) -> Dict[str, object]:
     """BÀI BÁO GIAO THỨC (vd `Bai-bao-giao-thuc_*.md`): tiêu chí ĐỀ CƯƠNG của K17 (chuẩn đề cương SPIRIT/PRISMA-P giữ
     nguyên), phần = chương IMRAD. `nghiem` (chế độ nộp) ⇒ ô [CẦN…] là ô trống và yếu tố `so_lieu` bắt buộc."""
     bt = tach_ban_thao(md, nghiem=nghiem)
     bt_dk = tach_ban_thao(md, nghiem=False)
     van_dk = "\n".join(p.van for p in bt_dk.cac_phan if p.tieu_de in ("⟦phuong_phap⟧", "⟦tom_tat⟧")) or bt_dk.md_sach
-    ap_dung = K.chuan_ap_dung(thiet_ke, van_dk)
+    ap_dung = K.chuan_ap_dung(thiet_ke, van_dk, bien_the)
     ket_qua: List[KetQua] = []
     chua_do: List[Tuple[str, str]] = []
     for chuan, _ly in ap_dung:
         goc = K.danh_sach_muc(chuan, thiet_ke)
         if goc is None:
-            chua_do.append((chuan, "chuẩn chưa có tiêu chí kiểm tự động theo mục — KHÔNG ĐO ĐƯỢC, không tính là đạt"))
+            chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "theo mục")))
             continue
         for m in goc:
             ket_qua.append(K.cham_muc(sang_giao_thuc(m, thiet_ke), bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi,
@@ -1276,13 +1406,14 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False) -> Dict[st
             "cau_truc": thieu, "cap_chuong": bt.cap_chuong}
 
 
-def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None) -> Dict[str, object]:
+def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None,
+                       bien_the: Optional[str] = None) -> Dict[str, object]:
     """Đối chiếu bản thảo: {'che_do', 'co_so_lieu', 'chuan', 'ket_qua': [KetQua], 'chua_do': [(chuẩn, lý do)],
-    'cau_truc': [chương thiếu]}."""
+    'cau_truc': [chương thiếu]}. `bien_the`: xem `chuan_ap_dung_ban_thao`."""
     if co_so_lieu is None:
         co_so_lieu = co_so_lieu_tu_dong(md)
     bt = tach_ban_thao(md, nghiem=co_so_lieu)
-    ap_dung = chuan_ap_dung_ban_thao(thiet_ke, md, bt)
+    ap_dung = chuan_ap_dung_ban_thao(thiet_ke, md, bt, bien_the)
     ket_qua: List[KetQua] = []
     chua_do: List[Tuple[str, str]] = []
     ly_do_kq = ("bản thảo chưa có số liệu (còn ô [CẦN…], chưa chạy chế độ nộp) — phần kết quả/bàn luận CHƯA ĐO ĐƯỢC, "
@@ -1290,8 +1421,7 @@ def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None
     for chuan, _ly in ap_dung:
         muc = danh_sach_muc_ban_thao(chuan, thiet_ke)
         if muc is None:
-            chua_do.append((chuan, "chuẩn chưa có tiêu chí kiểm tự động cho bản thảo — KHÔNG ĐO ĐƯỢC, không tính là "
-                                   "đạt"))
+            chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "cho bản thảo")))
             continue
         for m in muc:
             chi_kq = bool(m.phan) and set(m.phan) <= CHUONG_KET_QUA

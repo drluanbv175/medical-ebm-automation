@@ -917,6 +917,25 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                         "concomitant_care_policy": ("Mọi điều chỉnh thuốc hạ áp theo bác sĩ điều trị ở cả hai điều "
                                                     "kiện; không cấm ứng dụng nhắc thuốc khác nhưng ghi nhận khi tái "
                                                     "khám (SPIRIT 15d)")}
+    # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», CONSORT-SW 2018 mục 14a): đề cương chỉ có lịch DỰ KIẾN —
+    # ngày thật của các bước và sai lệch so với lịch là lời khai tác giả sau khi triển khai (`gate_params.G7.
+    # step_schedule_actual`); lịch khớp `study_period` (giai đoạn 0 từ 03/2027, mỗi bước 6 tháng)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "step_schedule_actual": (
+        f"{p['so_buoc']} bước bắt đầu đúng lịch vào 01/09/2027, 01/03/2028, 01/09/2028 và 01/03/2029; ngày mỗi phòng "
+        "khám thực sự bắt đầu gửi tin nhắn lệch tối đa 2 tuần so với lịch dự kiến (một phòng khám chậm 2 tuần vì thay "
+        "điều dưỡng đầu mối), không phòng khám nào chuyển sai trình tự")}
+    # 05/12/2026 (CONSORT-SW 1b): câu Kết quả kế thừa RCT cá nhân nói «người được ngẫu nhiên hoá», «nhóm nhắn tin» và
+    # quy đổi NNT từ hiệu số thô — sai với bậc thang (ngẫu nhiên THỨ TỰ CHUYỂN của cụm; hiệu số thô bị thời gian lịch
+    # gây nhiễu, Đ6); nêu số quan sát, số cụm, số giai đoạn và ước lượng có hiệu chỉnh giai đoạn
+    ket_qua_sw = (f"Trong {{n}} người bệnh được phân tích ở {p['so_cum']} phòng khám qua {so_gd} giai đoạn, tỷ lệ kiểm "
+                  "soát huyết áp tháng 6 là {pct1}% ở điều kiện đã triển khai so với {pct0}% ở điều kiện chưa triển "
+                  "khai (thô); RR hiệu chỉnh giai đoạn, tuổi và giới {rr} (KTC 95% {rr_duoi}–{rr_tren}).")
+    ket_luan_sw = ("Ở người tăng huyết áp điều trị ngoại trú, triển khai chương trình tin nhắn nhắc uống thuốc theo "
+                   "phòng khám làm tăng tỷ lệ kiểm soát huyết áp sau 6 tháng so với chăm sóc thường quy, sau khi hiệu "
+                   "chỉnh xu hướng thời gian.")
+    k_kq, k_kl = r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat"
+    hs["tra_loi_G7"] = [(k_kq, ket_qua_sw), (k_kl, ket_luan_sw),
+                        *[x for x in hs["tra_loi_G7"] if x[0] not in (k_kq, k_kl)]]
     bt["ho_so_tron_vong"] = hs
     return bt
 
@@ -1193,9 +1212,11 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         (r"ai thuc hien can thiep", ("Điều dưỡng nghiên cứu (không tham gia đo huyết áp) hướng dẫn khung giờ uống "
                                      "thuốc của từng giai đoạn, phát hộp thuốc và nhật ký giờ uống; tuân thủ đo bằng "
                                      "đếm viên thuốc còn lại cuối mỗi giai đoạn")),
-        (r"khong dien truoc khi phan tich", ("Trong {n} người được ngẫu nhiên hoá vào hai trình tự, hiệu trung bình "
-                                             "trong người của huyết áp tâm trương cuối giai đoạn (tối − sáng) là "
-                                             "{md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến "
+        # 05/12/2026: {n} là số người được PHÂN TÍCH (đủ kết cục ở hai giai đoạn), không phải số được ngẫu nhiên hoá
+        # (sổ sàng lọc: nhiều hơn — câu cũ «{n} người được ngẫu nhiên hoá» sai số)
+        (r"khong dien truoc khi phan tich", ("Trong {n} người được phân tích (đủ kết cục ở hai giai đoạn), hiệu "
+                                             "trung bình trong người của huyết áp tâm trương cuối giai đoạn "
+                                             "(tối − sáng) là {md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến "
                                              "{md_hieu_chinh_tren} mmHg).")),
         (r"^conclusions?$|2.3 cau tom tat", ("Ở người tăng huyết áp ổn định điều trị ngoại trú, uống thuốc hạ áp buổi "
                                              "tối so với buổi sáng cho hiệu huyết áp tâm trương phòng khám "

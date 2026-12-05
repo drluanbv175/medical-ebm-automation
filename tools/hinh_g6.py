@@ -424,8 +424,12 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
                 meta = json.loads((Path(d) / "study_meta.json").read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 meta = {}
-            hoi_cuu = VB.la_hoi_cuu(meta if isinstance(meta, dict) else {})
-            VB.ghi_mau_so_do_luong(tk, p, hoi_cuu)
+            meta = meta if isinstance(meta, dict) else {}
+            hoi_cuu = VB.la_hoi_cuu(meta)
+            import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+            # 05/12/2026: biến thể có mẫu riêng (bắt chéo — hộp theo trình tự và giai đoạn, CONSORT crossover 2019 13a)
+            VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, BTTK.mau_so_do_luong(meta))
             ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": f"đã tạo mẫu {p.name} theo chuẩn"
                         + (" (hồ sơ có sẵn: khung mẫu → tiêu chuẩn lựa chọn → loại trừ → phân tích)" if hoi_cuu else "")
                         + " — điền cột n bằng số THẬT từ sổ sàng lọc rồi chạy lại G6"})

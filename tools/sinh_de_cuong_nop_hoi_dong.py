@@ -1993,7 +1993,10 @@ def so_do_chon(n: "Nguon") -> Tuple[List[str], List[str]]:
             hang = list(csv.DictReader(fh))
     else:
         try:
-            hang = VB.mau_so_do_luong(n.thiet_ke, hoi_cuu=VB.la_hoi_cuu(n.meta))
+            import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+            hang = VB.mau_so_do_luong(n.thiet_ke, hoi_cuu=VB.la_hoi_cuu(n.meta),
+                                      bien_the=BTTK.mau_so_do_luong(n.meta))
         except SystemExit:  # thiết kế chưa có khuôn sơ đồ
             hang = []
     chinh = list(dict.fromkeys(lam_sach(r.get("buoc")) for r in hang
@@ -2233,10 +2236,12 @@ def cau_phan_bo(n: "Nguon") -> str:
             "dưới đây).")
 
 
-def so_do_bac_thang(so_cum: Any, so_buoc: Any) -> List[str]:
+def so_do_bac_thang(so_cum: Any, so_buoc: Any, nhan: Optional[str] = "Bảng 4.1") -> List[str]:
     """Bảng sơ đồ thiết kế bậc thang (CONSORT-SW mục 3a «vẽ sơ đồ thiết kế») từ số cụm và số bước đã khai ở
     `co_mau.tham_so` — mỗi trình tự chuyển sang can thiệp ở đầu một giai đoạn và duy trì tới hết; số cụm chia đều,
-    phần dư dồn cho các trình tự đầu. Thiếu hoặc sai số ⇒ [] (không vẽ sơ đồ bịa)."""
+    phần dư dồn cho các trình tự đầu. Thiếu hoặc sai số ⇒ [] (không vẽ sơ đồ bịa). `nhan` là số bảng của tài liệu
+    (05/12/2026: bản thảo G7 dùng lại bảng này với `nhan=None` — không chen «Bảng 4.1» của đề cương vào chuỗi đánh số
+    bảng của bài báo)."""
     try:
         cum, buoc = int(so_cum), int(so_buoc)
     except (TypeError, ValueError):
@@ -2246,8 +2251,8 @@ def so_do_bac_thang(so_cum: Any, so_buoc: Any) -> List[str]:
     chia = [cum // buoc + (1 if i < cum % buoc else 0) for i in range(buoc)]
     dau = "| Trình tự (số cụm) | " + " | ".join(f"Giai đoạn {j}" for j in range(buoc + 1)) + " |"
     # ô ghi chữ đầy đủ (không «C/CT»: chữ viết tắt mới phải vào danh mục chữ viết tắt của đề cương)
-    dong = ["", f"**Bảng 4.1. Sơ đồ thiết kế bậc thang: {buoc} trình tự × {buoc + 1} giai đoạn, {cum} cụm — điều "
-                f"kiện của từng trình tự ở mỗi giai đoạn**", "", dau, "|" + "---|" * (buoc + 2)]
+    dong = ["", f"**{nhan + '. ' if nhan else ''}Sơ đồ thiết kế bậc thang: {buoc} trình tự × {buoc + 1} giai đoạn, "
+                f"{cum} cụm — điều kiện của từng trình tự ở mỗi giai đoạn**", "", dau, "|" + "---|" * (buoc + 2)]
     for i in range(buoc):
         o = ("Can thiệp" if j > i else "Chứng" for j in range(buoc + 1))
         dong.append(f"| {i + 1} ({chia[i]} cụm) | " + " | ".join(o) + " |")

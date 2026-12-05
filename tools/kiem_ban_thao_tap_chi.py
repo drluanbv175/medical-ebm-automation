@@ -236,8 +236,22 @@ def thiet_ke_cua(md_path: Path) -> str:
     return ""
 
 
-def k18(md: str, thiet_ke: str, nop: bool = False, giao_thuc: bool = False) -> Dict:
-    """K18 — chuẩn báo cáo theo mục. {'vi_pham', 'ghi_chu', 'tom_tat': {chuẩn: {trạng thái: số}}, 'co_so_lieu'}."""
+def bien_the_cua(md_path: Path) -> str:
+    """Mã biến thể thiết kế của đề tài chứa bản thảo (`gate_params.G1.bien_the_thiet_ke.ma`; "" khi không khai) — cùng
+    cách tìm `study_meta.json` với `thiet_ke_cua` (05/12/2026: K18 cộng chuẩn báo cáo riêng của biến thể)."""
+    for d in [md_path.parent, *list(md_path.parent.parents)[:3]]:
+        p = d / "study_meta.json"
+        if p.is_file():
+            try:
+                return KCM.bien_the_tu_meta(json.loads(p.read_text(encoding="utf-8")))
+            except (OSError, ValueError, AttributeError):
+                return ""
+    return ""
+
+
+def k18(md: str, thiet_ke: str, nop: bool = False, giao_thuc: bool = False, bien_the: Optional[str] = None) -> Dict:
+    """K18 — chuẩn báo cáo theo mục. {'vi_pham', 'ghi_chu', 'tom_tat': {chuẩn: {trạng thái: số}}, 'co_so_lieu'}.
+    `bien_the`: mã biến thể thiết kế — chuẩn riêng của biến thể chấm như chuẩn cơ sở (`K.chuan_ap_dung`)."""
     ra: Dict = {"vi_pham": [], "ghi_chu": [], "tom_tat": {}, "co_so_lieu": None}
     if not KCM.S.canonical_design_code(thiet_ke or ""):
         thong_bao = ("K18: không xác định được thiết kế (gate_params.G1.design của đề tài hoặc --thiet-ke) — chưa đối "
@@ -245,10 +259,10 @@ def k18(md: str, thiet_ke: str, nop: bool = False, giao_thuc: bool = False) -> D
         (ra["vi_pham"] if nop else ra["ghi_chu"]).append(thong_bao)
         return ra
     if giao_thuc:
-        kq = KCM.doi_chieu(md, thiet_ke, che_do="giao_thuc", co_so_lieu=nop)
+        kq = KCM.doi_chieu(md, thiet_ke, che_do="giao_thuc", co_so_lieu=nop, bien_the=bien_the)
         nhan = "K18 (bài báo giao thức · tiêu chí K17)"
     else:
-        kq = KCM.doi_chieu(md, thiet_ke, che_do="ban_thao", co_so_lieu=True if nop else None)
+        kq = KCM.doi_chieu(md, thiet_ke, che_do="ban_thao", co_so_lieu=True if nop else None, bien_the=bien_the)
         nhan = "K18"
     ra["co_so_lieu"] = kq.get("co_so_lieu")
     ra["vi_pham"] += [f"{nhan} cấu trúc: {x}" for x in kq.get("cau_truc") or []]
@@ -315,10 +329,12 @@ def kiem(md_path: Path, tap_chi: str, docx: Optional[Path] = None, dem_trang: bo
     # K18 (22/11/2026): chuẩn báo cáo theo từng mục, theo thiết kế
     tk = thiet_ke if thiet_ke else thiet_ke_cua(md_path)
     gt = la_bai_giao_thuc(md_path, md) if giao_thuc is None else giao_thuc
-    k = k18(md, tk, nop=nop, giao_thuc=gt)
+    bt = bien_the_cua(md_path)
+    k = k18(md, tk, nop=nop, giao_thuc=gt, bien_the=bt)
     kq["vi_pham"].extend(k["vi_pham"])
     kq["ghi_chu"].extend(k["ghi_chu"])
-    kq["k18"] = {"thiet_ke": tk, "giao_thuc": gt, "tom_tat": k["tom_tat"], "co_so_lieu": k["co_so_lieu"]}
+    kq["k18"] = {"thiet_ke": tk, "bien_the": bt, "giao_thuc": gt, "tom_tat": k["tom_tat"],
+                 "co_so_lieu": k["co_so_lieu"]}
     kq["nguon_gioi_han"] = gh["nguon"]
     trang = dem_trang_word(docx) if (dem_trang and docx) else None
     kq["so_do"]["trang"] = trang["trang"] if trang else None
