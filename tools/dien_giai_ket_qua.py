@@ -21,6 +21,15 @@ Ba trục kiểm:
   BẢNG BIỂU — mỗi bảng có chú thích «Bảng N.» ngay trên, đủ hàng tiêu đề + hàng gạch, mọi hàng cùng số cột, không ô
               trống (ô không áp dụng ghi «—»), không còn «[CẦN …]».
 
+  Ý NGHĨA LÂM SÀNG (05/12/2026 — Đ6, mở rộng G6-AUTO-12; bác sĩ duyệt phương án (b)):
+              (1) số MCID/ngưỡng ý nghĩa lâm sàng nêu trong bản diễn giải phải TRÙNG ngưỡng có nguồn đã khoá ở G3
+              (`G3_checkpoint.json → effect_val` khi `gate_params.G3.effect_source` là MCID), và PMID/DOI của nguồn đó
+              phải được dẫn — G3 không khoá MCID thì không được nêu một ngưỡng chọn sau khi xem dữ liệu; (2) G3 khoá
+              MCID ⇒ dòng kết cục chính cùng thang ghi đúng MỘT nhãn KTC so với MCID («vượt hẳn» · «chồng lấn» ·
+              «dưới ngưỡng»), trùng nhãn máy tính; (3) kết cục nhị phân chính của thử nghiệm/thuần tập có dòng hiệu số
+              nguy cơ + KTC 95%, và NNT/NNH trùng `nnt` engine ghi khi KTC hiệu số không chứa 0 (Altman 1998, PMID
+              9804726) — chứa 0 thì không báo.
+
 Cách dùng:
     python3 tools/dien_giai_ket_qua.py mau --study <mã>          # dựng khung (không ghi đè)
     python3 tools/dien_giai_ket_qua.py kiem --study <mã> [--json] [--thiet-ke <mã thiết kế>]
@@ -30,10 +39,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Iterable, List, Optional, Tuple
 
 for _luong in (sys.stdout, sys.stderr):
     try:
@@ -147,6 +158,209 @@ class LoiDauVao(ValueError):
     """Đầu vào không dùng được — CLI trả mã 2."""
 
 
+# ── Ý nghĩa lâm sàng (Đ6, 05/12/2026) ──────────────────────────────────────────────────────────────────────────────
+_NHAC_MCID = re.compile(
+    r"\b(?:MCID|MID)\b|ngưỡng\s+(?:khác\s+biệt\s+)?(?:tối\s+thiểu\s+)?(?:có\s+)?ý\s+nghĩa\s+lâm\s+sàng|"
+    r"khác\s+biệt\s+(?:lâm\s+sàng\s+)?tối\s+thiểu", re.I)
+#: số ngay sau lời nhắc MCID (≤ 25 ký tự, cùng mệnh đề); tiền tố có KTC/CI/p/PMID/DOI ⇒ không phải giá trị ngưỡng
+_SO_NGUONG = re.compile(r"^([^\d.;:\n|]{0,25}?)([-−]?\d+(?:[.,]\d+)?)")  # không vượt ranh giới ô bảng «|»
+_TIEN_TO_KHONG_PHAI_NGUONG = re.compile(r"\b(?:KTC|CI|PMID|DOI|p)\b", re.I)
+NHAN_PHAN_LOAI = {"vuot_han": "vượt hẳn", "chong_lan": "chồng lấn", "duoi_nguong": "dưới ngưỡng"}
+_THUOC_DO_RD = re.compile(r"hiệu\s+(?:số\s+)?(?:nguy\s+cơ|tỷ\s+lệ)|\bRD\b|risk\s+difference|\bARR\b|"
+                          r"nguy\s+cơ\s+tuyệt\s+đối", re.I)
+#: họ thước đo của dòng kết cục chính ứng với `effect_type` G3
+HO_THUOC_DO = {
+    "MD": re.compile(r"\bMD\b|hiệu\s+(?:số\s+)?trung\s+bình|chênh(?:\s+lệch)?\s+trung\s+bình|"
+                     r"khác\s+biệt\s+trung\s+bình|mean\s+difference", re.I),
+    "ARR%": _THUOC_DO_RD,
+    "HR": re.compile(r"\bHR\b|hazard|tỷ\s+số\s+nguy\s+cơ\s+tức\s+thời", re.I),
+    "OR": re.compile(r"\bOR\b|tỷ\s+số\s+chênh|odds\s+ratio", re.I),
+    "RR": re.compile(r"\bRR\b|nguy\s+cơ\s+tương\s+đối|tỷ\s+số\s+nguy\s+cơ(?!\s+tức)|risk\s+ratio|relative\s+risk",
+                     re.I),
+}
+THANG_TY_SO = ("HR", "OR", "RR")
+#: «NNT/NNH/NNTB/NNTH» + số NGAY sau — giữa chỉ được khoảng trắng, «=», «:», «≈», «~», «là», «khoảng», «xấp xỉ»,
+#: «ước tính», «bằng» (cửa sổ ký tự tự do từng đọc «(NNT) | G6» của ô bảng kế bên thành «NNT 6»)
+_NOI_NNT = r"(?:\s|[=:≈~]|là\b|khoảng\b|xấp\s+xỉ\b|ước\s+tính\b|bằng\b)*"
+_NHAC_NNT = re.compile(r"\b(NNT[BH]?|NNH)\b(" + _NOI_NNT + r")(\d+(?:[.,]\d+)?)")  # nhóm 1 = tên, 3 = số
+THIET_KE_HIEU_SO_NGUY_CO = ("rct", "cohort")  # cùng tập engine báo nguy cơ tích luỹ (THIET_KE_NGUY_CO_TICH_LUY)
+
+
+def _doc_json(p: Path) -> dict:
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def nguong_g3(out_dir: Path) -> Optional[dict]:
+    """Ngưỡng có nguồn đã khoá ở G3: giá trị + loại từ `G3_checkpoint.json` (`effect_val`, `effect_type` — cùng hai
+    khoá vân tay G3 `KHOA_DAU_VAN_TAY_G3`), nguồn từ `study_meta.json → gate_params.G3.effect_source`. Trả
+    {gia_tri, loai, mcid, dinh_danh}; thiếu giá trị/loại ngoài họ đối chiếu được/nguồn không phải PMID·DOI·MCID·pilot
+    ⇒ None. Bộ phân loại nguồn là CỦA cổng G3 (`g3_quality_gate.source_kind`) — một định nghĩa «nguồn» cho hai cổng.
+    `mcid` = nguồn khai ngưỡng ý nghĩa lâm sàng (MCID/MID), KHÔNG phải hiệu ứng kỳ vọng lấy từ một nghiên cứu trước."""
+    cp = _doc_json(Path(out_dir) / "G3_checkpoint.json")
+    g3 = (_doc_json(Path(out_dir) / "study_meta.json").get("gate_params") or {}).get("G3") or {}
+    if not isinstance(g3, dict):
+        return None
+    loai = str(cp.get("effect_type") or "").strip().upper()
+    try:
+        gia = float(cp.get("effect_val"))
+    except (TypeError, ValueError):
+        return None
+    if loai not in HO_THUOC_DO or not math.isfinite(gia):
+        return None
+    nguon = unicodedata.normalize("NFC", str(g3.get("effect_source") or g3.get("effect_size_source") or ""))
+    import g3_quality_gate as G3Q  # noqa: PLC0415 — tránh nạp cổng G3 khi chỉ kiểm bảng
+
+    loai_nguon = G3Q.source_kind(nguon)
+    if not loai_nguon:
+        return None
+    mcid = loai_nguon == "MCID" or bool(G3Q._MCID_RE.search(nguon) and not G3Q._PHU_DINH_NGUON_RE.search(nguon))
+    return {"gia_tri": gia, "loai": loai, "mcid": mcid, "dinh_danh": [m.group(0) for m in _DINH_DANH.finditer(nguon)]}
+
+
+def bien_the_g1(out_dir: Path) -> str:
+    """Mã biến thể thiết kế khai ở G1 (`gate_params.G1.bien_the_thiet_ke.ma`); thiết kế song song chuẩn ⇒ ""."""
+    import bien_the_thiet_ke as BTT  # noqa: PLC0415
+
+    return str(BTT.khoi(_doc_json(Path(out_dir) / "study_meta.json")).get("ma") or "")
+
+
+def _nhac_mcid_co_so(van: str) -> List[Tuple[str, float, int]]:
+    """[(đoạn, giá trị, số lẻ)] — mỗi lời nhắc MCID KHẲNG ĐỊNH (không nằm trong mệnh đề phủ định) có số ngay sau."""
+    import hop_dong_sap as HD  # noqa: PLC0415 — bộ dò phủ định dùng chung với hợp đồng SAP
+
+    van = unicodedata.normalize("NFC", van)
+    cf = van.casefold()
+    ra = []
+    for m in _NHAC_MCID.finditer(van):
+        if HD.bi_phu_dinh(cf, m.start()):
+            continue
+        s = _SO_NGUONG.match(van[m.end():m.end() + 60])
+        if not s or _TIEN_TO_KHONG_PHAI_NGUONG.search(s.group(1)):
+            continue
+        so = s.group(2)
+        ra.append((van[m.start():m.end() + s.end()].strip(), float(so.replace("−", "-").replace(",", ".")),
+                   _so_le(so)))
+    return ra
+
+
+def phan_loai_mcid(diem: float, duoi: float, tren: float, nguong: float, ty_so: bool) -> Optional[str]:
+    """Nhãn KTC so với MCID: «vuot_han» (cả KTC vượt ngưỡng về một phía), «duoi_nguong» (cả KTC trong (−M, M)),
+    «chong_lan» (KTC chứa ngưỡng). Thang tỷ số so trên log (M = |ln ngưỡng|). Ngưỡng 0/không dương với tỷ số ⇒ None."""
+    if ty_so:
+        if nguong <= 0 or duoi <= 0 or tren <= 0 or nguong == 1:
+            return None
+        m, lo, hi = abs(math.log(nguong)), math.log(duoi), math.log(tren)
+    else:
+        m, lo, hi = abs(nguong), duoi, tren
+    if m == 0:
+        return None
+    if lo >= m or hi <= -m:
+        return "vuot_han"
+    if -m < lo and hi < m:
+        return "duoi_nguong"
+    return "chong_lan"
+
+
+def _tom_tat_chinh(out_dir: Path) -> dict:
+    """`primary_outcome` của G6_analysis_summary.json ở gốc đề tài (vắng/hỏng ⇒ {} — G6-AUTO-13 báo phần đó)."""
+    try:
+        tom = json.loads((Path(out_dir) / "G6_analysis_summary.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return {}
+    po = tom.get("primary_outcome") if isinstance(tom, dict) else None
+    return po if isinstance(po, dict) else {}
+
+
+def _bang_co(so: float, so_le: int, gia_tri: Iterable[float]) -> bool:
+    nguong = 0.5 * 10 ** (-so_le) + 1e-9
+    return any(abs(abs(so) - abs(g)) <= nguong for g in gia_tri)
+
+
+def kiem_y_nghia_lam_sang(out_dir: Path, van: str, bang: Optional[List[List[str]]],
+                          ma_thiet_ke: Optional[str]) -> List[str]:
+    """Đ6 — ba luật ý nghĩa lâm sàng (xem docstring tệp). `bang` = Bảng kết quả chính (hàng đầu là tiêu đề)."""
+    ra: List[str] = []
+    ng = nguong_g3(out_dir)
+    co_mcid = bool(ng and ng["mcid"])
+    # (1) số MCID trùng ngưỡng khoá ở G3 + dẫn nguồn
+    nhac = _nhac_mcid_co_so(van)
+    for doan, so, le in nhac:
+        if not co_mcid:
+            ra.append(f"ý nghĩa lâm sàng: «{doan[:70]}» nêu một ngưỡng MCID nhưng G3 không khoá ngưỡng MCID có nguồn "
+                      "(gate_params.G3.effect_source) — ngưỡng phải chốt TRƯỚC khi xem dữ liệu, không chọn sau")
+            continue
+        ung_vien = [ng["gia_tri"]] + ([ng["gia_tri"] / 100] if ng["loai"] == "ARR%" else [])
+        if not _bang_co(so, le, ung_vien):
+            ra.append(f"ý nghĩa lâm sàng: «{doan[:70]}» — MCID {so:g} khác ngưỡng đã khoá ở G3 ({ng['gia_tri']:g})")
+    if co_mcid and nhac and ng["dinh_danh"] and not any(d in van for d in ng["dinh_danh"]):
+        ra.append("ý nghĩa lâm sàng: nguồn của ngưỡng MCID khoá ở G3 (" + ", ".join(ng["dinh_danh"][:2])
+                  + ") chưa được dẫn trong bản diễn giải")
+    tieu_de = bang[0] if bang else []
+    vi = {c: tieu_de.index(c) for c in COT_BANG_CHINH if c in tieu_de}
+    du_cot = len(vi) == len(COT_BANG_CHINH)
+    hang = [h for h in (bang or [])[1:] if len(h) == len(tieu_de)] if du_cot else []
+    # (2) phân loại KTC so với MCID ở dòng kết cục chính cùng thang
+    if co_mcid and du_cot:
+        ho = HO_THUOC_DO[ng["loai"]]
+        dong = next((h for h in hang if ho.search(h[vi["Thước đo"]])), None)
+        if dong is None:
+            ra.append(f"ý nghĩa lâm sàng: G3 khoá MCID trên thang {ng['loai']} nhưng Bảng kết quả chính không có dòng "
+                      "thước đo cùng thang để so KTC với MCID")
+        else:
+            diem, kc = _so(dong[vi["Ước lượng điểm"]]), _KTC.search(dong[vi["KTC 95%"]].replace("−", "-"))
+            if diem is not None and kc:
+                duoi, tren = (float(x.replace(",", ".")) for x in kc.groups())
+                m = ng["gia_tri"]
+                if ng["loai"] == "ARR%" and abs(m) > 1 and max(abs(duoi), abs(tren)) <= 1:
+                    m = m / 100  # G3 ghi điểm phần trăm, bảng ghi thang tỷ lệ
+                nhan = phan_loai_mcid(diem, duoi, tren, m, ng["loai"] in THANG_TY_SO)
+                o = dong[vi["Ý nghĩa lâm sàng"]].casefold()
+                ghi = [k for k, v in NHAN_PHAN_LOAI.items() if v in o]
+                if nhan and len(ghi) != 1:
+                    ra.append(f"ý nghĩa lâm sàng: dòng «{dong[vi['Kết cục']][:30]}» phải ghi đúng MỘT nhãn KTC so với "
+                              f"MCID ({' · '.join(NHAN_PHAN_LOAI.values())}) — máy tính: «{NHAN_PHAN_LOAI[nhan]}»")
+                elif nhan and ghi[0] != nhan:
+                    ra.append(f"ý nghĩa lâm sàng: dòng «{dong[vi['Kết cục']][:30]}» ghi «{NHAN_PHAN_LOAI[ghi[0]]}» "
+                              "nhưng "
+                              f"KTC {duoi:g}–{tren:g} so với MCID {m:g} là «{NHAN_PHAN_LOAI[nhan]}»")
+    # (3) kết cục nhị phân chính: hiệu số nguy cơ + KTC, NNT khi KTC không chứa 0
+    po = _tom_tat_chinh(out_dir)
+    co_rd = bool(po.get("risk_diff_ci_95") or ((po.get("cum") or {}) if isinstance(po.get("cum"), dict)
+                                                 else {}).get("risk_diff_ci_95_cum"))
+    # biến thể G1 (bắt chéo, bậc thang…): hiệu số/NNT từ so sánh thô không đúng phương pháp — engine không tính, luật
+    # không đòi (cùng điều kiện với run_stats_analysis.them_nnt)
+    if (ma_thiet_ke in THIET_KE_HIEU_SO_NGUY_CO and po.get("outcome_type") == "binary" and co_rd
+            and not bien_the_g1(out_dir)):
+        if du_cot and not any(_THUOC_DO_RD.search(h[vi["Thước đo"]]) for h in hang):
+            ra.append(f"ý nghĩa lâm sàng: kết cục nhị phân chính (thiết kế {ma_thiet_ke}) chưa có dòng hiệu số nguy "
+                      "cơ + KTC 95% trong Bảng kết quả chính — tỷ số (RR/OR) một mình không cho độ lớn tuyệt đối")
+        nnt_ghi = [(m.group(0), float(m.group(3).replace(",", ".")), _so_le(m.group(3)))
+                   for m in _NHAC_NNT.finditer(van)]
+        # NNT/NNH ĐIỂM (không phải cận «NNTB x → ∞ → NNTH y» của Altman 1998 — dạng báo KTC hợp lệ cả khi chứa 0)
+        nnt_diem = [x for x, m in zip(nnt_ghi, _NHAC_NNT.finditer(van)) if m.group(1) in ("NNT", "NNH")]
+        if po.get("nnt") is not None:
+            if not nnt_ghi:
+                ra.append(f"ý nghĩa lâm sàng: KTC 95% hiệu số nguy cơ không chứa 0 — phải báo NNT/NNH (= {po['nnt']}, "
+                          "1/|hiệu số| làm tròn lên; Altman 1998, PMID 9804726)")
+            for doan, so, le in nnt_ghi:
+                # số NGUYÊN phải đúng bằng `nnt` (làm tròn LÊN): dung sai ±0,5 của số không lẻ từng nhận «NNT 4» cho
+                # 1/hiệu số = 4,5 — đúng lỗi tự làm tròn gần nhất mà luật này chặn; số có lẻ so với `nnt_chinh_xac`
+                dung = (so == po["nnt"]) if le == 0 else (
+                    po.get("nnt_chinh_xac") is not None and _bang_co(so, le, [po["nnt_chinh_xac"]]))
+                if not dung:
+                    ra.append(f"ý nghĩa lâm sàng: «{doan[:40]}» khác NNT trong tệp kết quả ({po['nnt']}; chính xác "
+                              f"{po.get('nnt_chinh_xac')}) — chép đúng số engine tính")
+        elif po.get("nnt_ghi_chu") and nnt_diem:
+            ra.append("ý nghĩa lâm sàng: KTC 95% hiệu số nguy cơ chứa 0 nhưng bản diễn giải báo NNT/NNH điểm "
+                      f"(«{nnt_diem[0][0][:40]}») — {po['nnt_ghi_chu']}; muốn báo KTC thì dùng dạng «NNTB … → vô cực → "
+                      "NNTH …» (Altman 1998)")
+    return ra
+
+
 def duong_dan(study: str, out_dir: Path) -> Path:
     return Path(out_dir) / TEN_TEP.format(study=study)
 
@@ -162,7 +376,9 @@ def sinh_mau(study: str, out_dir: Path) -> Path:
     van = (f"# Diễn giải kết quả — {study}\n\n"
            f"{MUC[0]}\n\n**Bảng 1.** Kết quả kết cục chính (ước lượng, KTC 95%, p — đúng như tệp kết quả)\n\n{bang}\n"
            f"{MUC[1]}\n\n[CẦN: kết quả có ý nghĩa thống kê không, và độ lớn hiệu ứng so với ngưỡng ý nghĩa lâm sàng "
-           f"(MCID/ngưỡng có nguồn) — hai trục tách riêng]\n\n"
+           f"— MCID chỉ dùng ngưỡng đã khoá ở G3 (giá trị + PMID/DOI) và ghi nhãn KTC so với MCID: vượt hẳn · chồng "
+           f"lấn · dưới ngưỡng; kết cục nhị phân của thử nghiệm/thuần tập: hiệu số nguy cơ + KTC 95%, NNT/NNH đúng số "
+           f"engine ghi khi KTC hiệu số không chứa 0 — hai trục tách riêng]\n\n"
            f"{MUC[2]}\n\n[CẦN: so với nghiên cứu trước — mỗi so sánh kèm PMID/DOI đã kiểm chứng]\n\n"
            f"{MUC[3]}\n\n[CẦN: điểm mạnh; hạn chế — nguồn sai lệch (chọn, đo lường, nhiễu) và độ không chính xác; "
            f"nghiên cứu quan sát nêu cả HƯỚNG và ĐỘ LỚN của sai lệch tiềm ẩn (STROBE 19); tổng quan: hạn chế của "
@@ -351,6 +567,7 @@ def kiem(study: str, out_dir: Path, ma_thiet_ke: Optional[str] = None) -> List[s
         ra.append("mục 1 không có Bảng kết quả chính")
     else:
         _kiem_bang_chinh(out_dir, bang_chinh[0], ra)
+    ra.extend(kiem_y_nghia_lam_sang(out_dir, van, bang_chinh[0] if bang_chinh else None, ma_thiet_ke))
     # Văn phong (ngoài bảng)
     ngoai_bang = "\n".join(d for d in van.splitlines() if not d.lstrip().startswith("|"))
     for bt, ly_do in _CUM_QUA_MUC:

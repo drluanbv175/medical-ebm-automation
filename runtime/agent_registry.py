@@ -326,8 +326,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: gộp nhánh chính (tới c76d6064 merge: gộp origin/feat/r1-1-2-design-gap-remediation vào khối…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: gộp nhánh chính (tới cf53e361 merge: gộp khối 2 (đã kèm origin) vào khối 3 G6 (G6-AUTO-15) —…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: viet-ban-thao — luật K18 CONSORT 2025 mục 27 (số tác hại cùng câu, tiêu đề §4b không là bằng chứng),
+# sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "a1769482e08ba8e05bb8355cac8c0f19627af6448bc37b196695dd82cb116540"
+    "e8472d96ef92c375ffb4a3875284c2b1a29cdf2eae55d1da95b6f1ae1ede5481"
 )
 
 MINIMUM_AGENT_COUNT = 64
