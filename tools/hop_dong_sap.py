@@ -16,7 +16,8 @@ Hợp đồng (schema `SCHEMA`):
   phan_tich_bat_buoc[] · phan_tich_phu_trong_cau[] · thay_doi_sau_khoa[] · muc{§: tiêu đề, dòng, nhãn}.
   v2 (24/11/2026) thêm so_lieu_ky · ket_cuc_sap · seed_sap · alpha_sap · khai_bao · dong_khai · nhac; v3 (24/11/2026)
   thêm pls_sem (khối PLS-SEM của §4: mô hình đo lường/cấu trúc, bootstrap, PLSpredict, xử lý thiếu, hạt giống — None
-  khi SAP không khai). Hợp đồng v1/v2 vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
+  khi SAP không khai); v4 (05/12/2026) thêm da_so_sanh (§8: phương pháp hiệu chỉnh đa so sánh, số kết cục chính —
+  `da_so_sanh_sap`). Hợp đồng v1/v2/v3 vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
 
 Khoá và băm:
   • `sha256_sap_noi_dung` = SHA-256 văn bản SAP (bỏ đúng dòng băm hợp đồng) — SAP đổi sau khi lập ⇒ hợp đồng cũ;
@@ -68,7 +69,7 @@ if str(TOOLS) not in sys.path:
 
 import placeholder_contract as PC  # noqa: E402
 
-SCHEMA = "ebm.g4_sap_contract/3"
+SCHEMA = "ebm.g4_sap_contract/4"
 #: phiên bản 1 (23/11/2026) — vẫn đọc được: kiểm đúng các khoá v1, các trường v2 suy từ CHÍNH văn bản SAP đã khớp băm
 SCHEMA_V1 = "ebm.g4_sap_contract/1"
 KHOA_V1 = ("thiet_ke", "kieu_ghep", "phan_tich_chinh", "khoang_tin_cay", "gia_thuyet", "du_lieu_thieu", "bien_co_hiem",
@@ -78,9 +79,13 @@ KHOA_V1 = ("thiet_ke", "kieu_ghep", "phan_tich_chinh", "khoang_tin_cay", "gia_th
 #: (`pls_sem`, 24/11/2026) suy từ CHÍNH văn bản SAP đã khớp băm
 SCHEMA_V2 = "ebm.g4_sap_contract/2"
 KHOA_V2 = KHOA_V1 + ("so_lieu_ky", "ket_cuc_sap", "seed_sap", "alpha_sap", "khai_bao", "dong_khai", "nhac")
-SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V2, SCHEMA_V1)
+#: phiên bản 3 (24/11/2026) — vẫn đọc được: kiểm đúng các khoá v3; trường v4 (`da_so_sanh`, 05/12/2026) suy từ CHÍNH
+#: văn bản SAP đã khớp băm (không lập lại, không ký lại SAP)
+SCHEMA_V3 = "ebm.g4_sap_contract/3"
+KHOA_V3 = KHOA_V2 + ("pls_sem",)
+SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V3, SCHEMA_V2, SCHEMA_V1)
 #: khoá nội dung mà mỗi phiên bản cũ khoá trong băm — `kiem` chỉ đối chiếu đúng các khoá đó
-KHOA_THEO_SCHEMA = {SCHEMA_V1: KHOA_V1, SCHEMA_V2: KHOA_V2}
+KHOA_THEO_SCHEMA = {SCHEMA_V1: KHOA_V1, SCHEMA_V2: KHOA_V2, SCHEMA_V3: KHOA_V3}
 NGUON_SINH = "sinh_khi_dung"
 NGUON_SUY = "suy_tu_ban_ky"
 NGUON_HOP_LE = (NGUON_SINH, NGUON_SUY)
@@ -514,6 +519,74 @@ def dong_firth_ktc_phat(van: str) -> List[int]:
 
 
 # ─────────────────────────── α, số phía, seed, phiên bản R ───────────────────────────
+# ─────────────────────────── §8 đa so sánh (05/12/2026 — khối 2 cổng G6: G6-AUTO-16 · NTC-G6-3) ─────────────
+# Vì sao: SAP §8 cam kết hiệu chỉnh đa so sánh (Bonferroni/Holm/FDR) nhưng bộ máy G6 không tính được p hiệu chỉnh
+# và cổng không đối chiếu — kết quả nộp có thể báo p thô cho họ đã cam kết hiệu chỉnh (đánh giá cổng G6 05/12/2026,
+# Đ4 + M6; bác sĩ duyệt phương án (b)). Bộ đọc DUY NHẤT của §8 nằm ở đây; chay_sap_g6 (đặc tả + lượt chạy) và cổng
+# G6 đọc trường `da_so_sanh` của hợp đồng, không tự dò chữ SAP.
+#: phương pháp hiệu chỉnh máy tính được — «bh» = FDR Benjamini–Hochberg
+PP_DA_SO_SANH = ("bonferroni", "holm", "bh")
+_PP_DSS_RE = re.compile(r"holm(?:\s*[-–]\s*bonferroni)?|bonferroni|benjamini(?:\s*[-–]\s*hochberg)?|hochberg"
+                        r"|(?<![a-z])fdr(?![a-z])|false discovery")
+_KHONG_HIEU_CHINH_RE = re.compile(
+    r"(?<!\w)không\s+(?:cần\s+|áp\s+dụng\s+|áp\s+|có\s+|phải\s+)?(?:hiệu|điều)\s+chỉnh(?!\w)"
+    r"|(?<!\w)no\s+(?:multiplicity\s+)?adjustment|(?<!\w)not\s+adjusted")
+_SO_SO_SANH_RE = re.compile(r"(?<!\d)(\d{1,2})\s*(?:kết cục|so sánh|phép so sánh|kiểm định|giả thuyết)")
+NHAN_DIEU_CHINH, NHAN_SO_KC_CHINH = "Điều chỉnh", "Kết cục được coi là kết cục chính"
+#: mệnh đề nói về kết cục PHỤ/thăm dò và về kết cục CHÍNH — phân biệt «Holm cho 3 kết cục chính; phụ không hiệu chỉnh»
+#: (họ chính dùng Holm) với «chính không hiệu chỉnh; Holm cho các kết cục phụ» (chiến lược nhiều tầng — chưa có bộ máy)
+_PHU_RE = re.compile(r"(?<!\w)(?:phụ|thăm dò|secondary|exploratory)(?!\w)")
+_CHINH_RE = re.compile(r"(?<!\w)(?:chính|primary)(?!\w)")
+
+
+def _pp_cua(cum: str) -> str:
+    return "holm" if cum.startswith("holm") else "bonferroni" if cum == "bonferroni" else "bh"
+
+
+def da_so_sanh_sap(sap8: str) -> Dict[str, Any]:
+    """SAP §8 → {phuong_phap, nguon, so_ket_cuc_chinh, so_so_sanh, phu_khong_hieu_chinh, nguyen_van, mo_ho}.
+
+    `phuong_phap`: «bonferroni» · «holm» · «bh» (FDR Benjamini–Hochberg) · «khong» (SAP khai KHÔNG hiệu chỉnh) · None
+    (chưa điền / không đọc được / khẳng định nhiều phương pháp cùng lúc — `mo_ho` ghi vì sao; nơi tiêu thụ coi là
+    «chưa đo được», không bao giờ là đạt). Ô «Điều chỉnh» có mặt ⇒ CHỈ đọc ô đó (ô trống ⇒ None, không đoán từ phần
+    khác của §8); không có ô ⇒ đọc cả thân §8. Nhãn chưa điền bóc trước: khuôn «[CẦN — Bonferroni / FDR …]» không phải
+    lời khai. Phương pháp đứng sau từ phủ định của CÙNG mệnh đề («KHÔNG áp FDR/Holm») không tính là khai."""
+    goc = unicodedata.normalize("NFC", sap8 or "")
+    nhan = _nhan_muc(_dong_muc(goc))
+    co_o = NHAN_DIEU_CHINH in nhan
+    van = bo_nhan_chua_dien(GHI_CHU_DIEN_SAN_RE.sub("", nhan[NHAN_DIEU_CHINH])) if co_o else bo_nhan_chua_dien(goc)
+    van = van.strip()
+    than_sach = bo_nhan_chua_dien(goc)
+    m_kc = re.search(r"(?<!\d)(\d{1,2})(?!\d)", bo_nhan_chua_dien(nhan.get(NHAN_SO_KC_CHINH, "")))
+    ra: Dict[str, Any] = {"phuong_phap": None, "nguon": "o_dieu_chinh" if co_o else "than_muc_8",
+                          "so_ket_cuc_chinh": int(m_kc.group(1)) if m_kc else None, "so_so_sanh": None,
+                          "phu_khong_hieu_chinh": bool(_KHONG_HIEU_CHINH_RE.search(than_sach.casefold())),
+                          "nguyen_van": van[:400] or None, "mo_ho": []}
+    if not van:
+        ra["mo_ho"].append("ô «Điều chỉnh» của §8 chưa điền" if co_o else "§8 trống hoặc chưa điền")
+        return ra
+    cf = van.casefold()
+    khang_dinh = sorted({_pp_cua(m.group(0)) for m in _PP_DSS_RE.finditer(cf) if not bi_phu_dinh(cf, m.start())})
+    if len(khang_dinh) > 1:
+        ra["mo_ho"].append(f"§8 khẳng định nhiều phương pháp cùng lúc ({', '.join(khang_dinh)}) — không rõ họ nào dùng "
+                           "phương pháp nào")
+    elif khang_dinh:
+        menh_de = [x for x in re.split(r"[;\n]|\.(?=\s|$)", cf) if x.strip()]
+        co_pp = [x for x in menh_de if any(not bi_phu_dinh(x, m.start()) for m in _PP_DSS_RE.finditer(x))]
+        if co_pp and all(_PHU_RE.search(x) and not _CHINH_RE.search(x) for x in co_pp):
+            ra["mo_ho"].append(f"§8 chỉ khai {khang_dinh[0]} cho kết cục phụ/thăm dò — chiến lược nhiều tầng (họ chính "
+                               "không hiệu chỉnh, họ phụ hiệu chỉnh) chưa có bộ máy đối chiếu tự động")
+            return ra
+        ra["phuong_phap"] = khang_dinh[0]
+        m_n = _SO_SO_SANH_RE.search(cf)
+        ra["so_so_sanh"] = int(m_n.group(1)) if m_n else None
+    elif _KHONG_HIEU_CHINH_RE.search(cf) or _PP_DSS_RE.search(cf):  # chỉ có phương pháp bị phủ định ⇒ không áp
+        ra["phuong_phap"] = "khong"
+    else:
+        ra["mo_ho"].append("§8 không nêu phương pháp hiệu chỉnh nào và cũng không khai «không hiệu chỉnh»")
+    return ra
+
+
 _ALPHA_CHAT_RE = re.compile(r"\*\*Alpha \((one|two)-sided\):\*\*\s*([0-9]+(?:[.,][0-9]+)?)")
 #: α trên CÙNG một dòng, cho phép ngoặc chú thích/dấu ** ở giữa («- **Alpha (two-sided):** 0.05»)
 MAU_ALPHA = r"(?:alpha|α)[^0-9\n]{0,40}0[\.,](\d+)"
@@ -1210,6 +1283,9 @@ def rut_noi_dung(sap_text: str, out_dir: Optional[Path] = None) -> Dict[str, Any
         # v3 (24/11/2026): khối PLS-SEM máy đọc (None ⇒ SAP không khai) — pls_sem.py, G4-AUTO-10, chay_sap_g6 kiem,
         # G6-AUTO-09 đọc trường này, không dò chữ SAP
         "pls_sem": pls,
+        # v4 (05/12/2026): §8 đa so sánh máy đọc — chay_sap_g6 (đặc tả `da_so_sanh` + p hiệu chỉnh trong chỉ mục) và
+        # G6-AUTO-16 đọc trường này, không dò chữ SAP
+        "da_so_sanh": da_so_sanh_sap(than(8)),
     }
 
 
@@ -1271,7 +1347,7 @@ def kiem(out_dir: Path, study: str, hd: Any, sap_text: Optional[str] = None) -> 
     else:
         moi = rut_noi_dung(sap_text, out_dir)
         khoa_cu = KHOA_THEO_SCHEMA.get(hd.get("schema"))
-        if khoa_cu:  # v1/v2: chỉ các khoá của phiên bản đó nằm trong băm — đối chiếu đúng các khoá đó
+        if khoa_cu:  # v1/v2/v3: chỉ các khoá của phiên bản đó nằm trong băm — đối chiếu đúng các khoá đó
             moi = {k: moi.get(k) for k in khoa_cu}
         if hd.get("noi_dung") != moi:
             loi.append(f"{ten_tep(study)} LỆCH văn bản SAP (bộ đọc chạy lại trên SAP cho nội dung khác) — lập lại hợp "
@@ -1353,7 +1429,8 @@ def doc(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Tuple[O
             cm = chung_minh_suy_tu_ban_ky(out_dir, study, goc_so_cai)
             loi = [cm] if cm else []
         if isinstance(hd, dict) and not loi and hd.get("schema") in KHOA_THEO_SCHEMA:
-            # v1/v2 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm (không lập lại/ký lại)
+            # v1/v2/v3 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm
+            # (không lập lại/ký lại)
             hd = {**hd, "noi_dung": rut_noi_dung(sap_text, out_dir), "nang_cap_tu": hd.get("schema")}
         return (hd if isinstance(hd, dict) else None), loi
     if bam_trong_sap(sap_text):

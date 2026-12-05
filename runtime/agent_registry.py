@@ -322,9 +322,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6/SAP §4 trước–sau ghép cặp — sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (tới 3c9b905b Merge pull request #506 from…) — gỡ xung đột sổ đăng ký agent, sinh lại
 # manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 05/12/2026: gộp nhánh chính (tới 943ba803 feat(G6): G6-AUTO-13 chạy TRỌN SAP + G6-AUTO-14 nguồn gốc dữ…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 05/12/2026: dieu-phoi-nghien-cuu.md — khâu PHẢI MỞ LẠI theo CAPA (buoc_dang_mo, việc N2) — sinh lại manifest.
+# 05/12/2026: gộp nhánh chính (tới 87856df9 #523) vào N2 — gỡ xung đột SHA, sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "2d9e4a15d321eaa7fe5a7453a320b8f5699c684ac1eb1d3c9d807ce0b30de772"
+    "c3991126b3b307f202f933f4e9f06a642ac325a6b1d4a4f3c0fdf4b5bd14ff4b"
 )
 
 MINIMUM_AGENT_COUNT = 64

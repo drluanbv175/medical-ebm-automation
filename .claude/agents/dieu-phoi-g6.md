@@ -27,7 +27,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 |---|---|---|---|---|---|---|
 | NTC-G6-1 | Chạy đúng SAP đã khoá trên dữ liệu đã khoá | SAP đã khoá thật trước khi chạy; mọi script đọc dữ liệu đi qua chốt khoá; họ mô hình phân tích chính và lượt chạy thật khớp SAP §4. | ICH E9 1998; ICH E9(R1) 2019 | G6-AUTO-01, G6-AUTO-06, G6-AUTO-08, G6-AUTO-09, G6-AUTO-13, G6-AUTO-14 | Khách quan, Trung thực – minh bạch | Hệ chạy (phan-tich-thong-ke) |
 | NTC-G6-2 | Không bỏ kết cục, không thêm nhóm nhỏ ngoài kế hoạch | Mọi kết cục SAP §2 có trong phân tích; nhóm nhỏ ⊆ SAP §7. | CONSORT 2025; STROBE (báo cáo đầy đủ) | G6-AUTO-04, G6-AUTO-05 | Trung thực – minh bạch, Khách quan | Hệ (máy chặn) |
-| NTC-G6-3 | Tham số phân tích khớp SAP | Seed (§10), alpha (§12), tham số riêng của khuôn, trọng số hậu phân tầng khi SAP yêu cầu. | ICH E9 1998 | G6-AUTO-02, G6-AUTO-03, G6-AUTO-07, G6-AUTO-11 | Khoa học, Tái lập | Hệ (máy chặn) |
+| NTC-G6-3 | Tham số phân tích khớp SAP | Seed (§10), alpha (§12), tham số riêng của khuôn, trọng số hậu phân tầng khi SAP yêu cầu. | ICH E9 1998 | G6-AUTO-02, G6-AUTO-03, G6-AUTO-07, G6-AUTO-11, G6-AUTO-16 | Khoa học, Tái lập | Hệ (máy chặn) |
 | NTC-G6-4 | Kết quả tái lập được | Đủ bộ ba đầu vào; ghi phiên bản môi trường; thống kê viên xác nhận gắn dấu vân tay script. | TOP 2025 | G6-AUTO-00, G6-AUTO-10, G6-HUMAN-01 | Tái lập, Kiểm soát chất lượng liên tục | Hệ; gói ký: thống kê viên |
 | NTC-G6-5 | Diễn giải không nói quá | Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng. | Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải) | G6-AUTO-12 | Trung thực – minh bạch, Khách quan | Hệ (dien-giai-ket-qua); cổng G6 chấm bằng dien_giai_ket_qua.kiem |
 
@@ -71,6 +71,16 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   không sửa tay tóm tắt, chỉ mục hay manifest. Tệp tóm tắt/chỉ mục hỏng không đọc được ⇒ ◌ «chưa đo được» + bản nháp
   (không đo được ≠ vi phạm; có tệp khác lệch/thiếu thì vẫn CHẶN) — chạy lại trọn; mục đặc tả khai `chua_tu_dong` không
   bao giờ tính là xong dù chỉ mục ghi gì.
+- **Đa so sánh khớp SAP §8 (05/12/2026 — G6-AUTO-16, NTC-G6-3, cùng lời duyệt phương án (b)):** phương pháp đọc từ hợp
+  đồng SAP (trường `da_so_sanh`, bộ đọc DUY NHẤT `hop_dong_sap.da_so_sanh_sap` — ô «Điều chỉnh» của §8). SAP khai
+  Bonferroni/Holm/FDR ⇒ đặc tả phải đánh dấu `ho_hieu_chinh: true` cho phân tích chính và các phân tích cùng họ (≥ 2,
+  đúng số so sánh SAP khai); lượt `chay_sap_g6.py chay` ghi khối `da_so_sanh` (p thô · p hiệu chỉnh · nhãn THĂM DÒ) vào
+  chỉ mục; cổng TÍNH LẠI và so — p hiệu chỉnh lệch, họ khác đặc tả, phân tích phụ/nhóm nhỏ có p ngoài họ mà không ghi
+  thăm dò, hay lượt cũ chưa có khối ⇒ CHẶN. SAP khai «không hiệu chỉnh» thì đặc tả KHÔNG được đánh dấu họ (hiệu chỉnh
+  ngoài SAP ⇒ `kiem` lỗi, lượt không chạy) và phân tích phụ/nhóm nhỏ có p vẫn mang nhãn thăm dò. §8 chưa điền/mơ hồ
+  (gồm chiến lược nhiều tầng: Holm/FDR chỉ cho họ kết cục phụ) mà có kiểm định ⇒ ◌ «chưa đo được» + bản nháp (không bao
+  giờ đạt): sửa tại NGUỒN là SAP §8 qua G4 (`thiet-ke-nghien-cuu`;
+  SAP đã khoá ⇒ thay bằng phiên bản mới theo CAPA, P-13), không đoán phương pháp, không sửa tay chỉ mục.
 - **Kiểm chéo bằng phần mềm thứ hai (SPSS + R — TƯ VẤN, 14/11/2026):** sau G6-T1 (đã có `G6_analysis_summary.json`):
   `python3 tools/kiem_cheo_g6.py chay --study <mã>` — MỘT lệnh chạy trọn cầu nối SPSS lẫn R, ghi `G6_kiem_cheo.md`
   (`--thang-do "TÊN:mục1,…"` thêm Cronbach α); đọc nhanh không chạy phần mềm: `… trang-thai --study <mã>`. Không đổi
@@ -87,13 +97,13 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G6 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (16) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (17) của
 `tools/g6_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
 | Bên chịu trách nhiệm | Tiêu chí |
 |---|---|
-| `G6-T1` — agent `phan-tich-thong-ke` | G6-AUTO-00, G6-AUTO-02, G6-AUTO-03, G6-AUTO-04, G6-AUTO-05, G6-AUTO-06, G6-AUTO-07, G6-AUTO-08, G6-AUTO-10, G6-AUTO-11, G6-AUTO-14 |
+| `G6-T1` — agent `phan-tich-thong-ke` | G6-AUTO-00, G6-AUTO-02, G6-AUTO-03, G6-AUTO-04, G6-AUTO-05, G6-AUTO-06, G6-AUTO-07, G6-AUTO-08, G6-AUTO-10, G6-AUTO-11, G6-AUTO-14, G6-AUTO-16 |
 | `G6-T2\|G6-T4\|G6-T5\|G6-T1` — agent `meta-phan-tich` (tổng quan hệ thống có gộp định lượng); `mo-hinh-tien-luong` (thiết kế mô hình dự báo (prediction)); `nghien-cuu-dinh-tinh` (thiết kế định tính (qualitative)), ngược lại `phan-tich-thong-ke` | G6-AUTO-09, G6-AUTO-13 |
 | `G6-T3` — agent `dien-giai-ket-qua` | G6-AUTO-12 |
 | `STATISTICIAN@G6-T1` — NGƯỜI STATISTICIAN quyết/ký; agent chuẩn bị hồ sơ + lệnh: `phan-tich-thong-ke` | G6-HUMAN-01 |
