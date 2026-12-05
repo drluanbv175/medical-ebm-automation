@@ -348,8 +348,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: gộp nhánh chính (tới 4021402a, đã có #524 #525 #532) vào K18 biến thể — gỡ xung đột SHA, sinh lại
 # manifest.
 # 05/12/2026: gộp nhánh chính (đã có #529 trước–sau trọn vòng) vào K18 biến thể — gỡ xung đột, sinh lại manifest.
+# 06/12/2026: viet-ban-thao + dieu-phoi-g7 — K18 TREND 2004 cho can thiệp không ngẫu nhiên (mục 1, 5, 19, 20, 22)
+# — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "549b00343281d0806f90d5a920b614009ee5312b187a8db78f4da98106511dc9"
+    "50c00bd5a95a299f9ae0c9439f021f3fd64c638ceb7d1d8ff066cf08390770be"
 )
 
 MINIMUM_AGENT_COUNT = 64

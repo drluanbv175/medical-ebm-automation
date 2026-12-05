@@ -80,7 +80,10 @@ def test_khai_truoc_ban_thao_ghi_dung_vai_dung_khoa(tmp_path):
                                                       "gate_params.G7.funding_declared",
                                                       "gate_params.G7.protocol_access_statement",
                                                       "gate_params.G7.protocol_changes_statement", "ppi_plan",
-                                                      "concomitant_care_policy", "blinding_how"}
+                                                      "concomitant_care_policy", "blinding_how",
+                                                      # 06/12/2026: khung lý thuyết PI khai trước G7 (TREND 2004
+                                                      # mục 2) — kịch bản mặc định khai «không áp dụng» kèm lý do
+                                                      "theoretical_framework_not_applicable"}
 
 
 def test_khai_truoc_ban_thao_khong_de_loi_khai_da_co(tmp_path):

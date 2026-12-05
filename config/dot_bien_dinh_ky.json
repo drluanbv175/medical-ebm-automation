@@ -4136,6 +4136,118 @@
    "cu": "phân bổ\" if dieu_kien else",
    "moi": "phân bổ\" if False else",
    "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18TR-G7-NOI-DAY",
+   "chot": "[K18 TREND] khối TREND nối vào khối chuẩn báo cáo G7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for k, v in _khoi_trend_g7(out_dir, study, meta, g1, design_code).items():",
+   "moi": "for k, v in {}.items():",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-KICH-HOAT",
+   "chot": "[K18 TREND] khối TREND bật theo chuẩn của biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nguon = dict(chuan_bien_the_ban_thao(design_code, bt)).get(\"TREND 2004\")",
+   "moi": "nguon = dict(chuan_bien_the_ban_thao(design_code, bt)).get(\"TREND 2004x\")",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-BAT-LOI",
+   "chot": "[K18 TREND] mục 19 chép lời khai biến cố bất lợi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "bat_loi = _gia_tri_chot(g7.get(\"adverse_events_actual\"))",
+   "moi": "bat_loi = \"\"",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-LY-THUYET",
+   "chot": "[K18 TREND] mục 2 chép khung lý thuyết PI",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra[\"gioi_thieu\"].append(_dong_khai(\"Khung lý thuyết của can thiệp\", ly_thuyet,",
+   "moi": "ra[\"gioi_thieu\"].append(_dong_khai(\"Khung lý thuyết của can thiệp\", \"\",",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-PHAN-BO-TOM-TAT",
+   "chot": "[K18 TREND] mục 1 — tóm tắt chép câu phân bổ của sổ biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra[\"tom_tat\"] += [_dong_khai(\"Allocation\", phan_bo,",
+   "moi": "ra[\"tom_tat\"] += [_dong_khai(\"Allocation\", \"\",",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-DIEN-GIAI-O-TRONG",
+   "chot": "[K18 TREND] ô diễn giải 20/22 là nhận định tác giả — máy không điền",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_dong_khai(\"Thành công, rào cản và mức trung thành khi triển khai\", \"\",",
+   "moi": "_dong_khai(\"Thành công, rào cản và mức trung thành khi triển khai\", \"đã triển khai\",",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-TIEU-CHI-5",
+   "chot": "[K18 TREND] mục 5 có tiêu chí bài báo (văn xuôi + giả thuyết)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\"TREND 2004\", \"5\"): _g(",
+   "moi": "(\"TREND 2004\", \"5x\"): _g(",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-TIEU-CHI-1",
+   "chot": "[K18 TREND] mục 1 có tiêu chí bài báo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\"TREND 2004\", \"1\"): _g(",
+   "moi": "(\"TREND 2004\", \"1x\"): _g(",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-TIEU-CHI-22",
+   "chot": "[K18 TREND] mục 22 có tiêu chí bài báo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\"TREND 2004\", \"22\"): _g(",
+   "moi": "(\"TREND 2004\", \"22x\"): _g(",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-22-HAI-VE",
+   "chot": "[K18 TREND] mục 22 đòi cả vế lý thuyết",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"đặt trong lý thuyết hoặc logic chương trình\", TREND_LY_THUYET)",
+   "moi": "_y(\"đặt trong lý thuyết hoặc logic chương trình\", SO_SANH_Y_VAN)",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-20-TRIEN-KHAI",
+   "chot": "[K18 TREND] mục 20 — «triển khai» trơn không là bàn triển khai can thiệp",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"thành công, rào cản, mức trung thành khi triển khai\", TREND_TRIEN_KHAI)",
+   "moi": "_y(\"thành công, rào cản, mức trung thành khi triển khai\", r\"triển khai\")",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-20-GIA-THUYET",
+   "chot": "[K18 TREND] mục 20 đòi diễn giải xét giả thuyết",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"diễn giải xét giả thuyết\", r\"giả thuyết|hypothes\"),",
+   "moi": "_y(\"diễn giải xét giả thuyết\", r\".\"),",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-KB-DIEN-GIAI",
+   "chot": "[K18 TREND] kịch bản trước–sau điền ô diễn giải như tác giả",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "r\"thanh cong, rao can va muc trung thanh\": (",
+   "moi": "r\"thanh cong, rao can va muc trung thanh XX\": (",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-KB-BAT-LOI",
+   "chot": "[K18 TREND] kịch bản trước–sau khai biến cố bất lợi trước G7",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actual\": (",
+   "moi": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actualx\": (",
+   "test": "tests/test_trend_ban_thao_20261206.py"
   }
  ]
 }

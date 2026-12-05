@@ -3461,12 +3461,17 @@ KHOA_DAC_TA_BAN_THAO = ("blinding_how", "ppi_plan", "concomitant_care_policy", "
                         "reference_threshold_rationale", "disease_severity_variable", "alternative_diagnosis_variable",
                         "model_intended_use", "health_inequalities", "model_treatment_handling",
                         "outcome_assessment_blinding", "model_output_threshold", "model_input_handling",
-                        "model_user_interaction", "search_strings_full", "rob_assessment_process")
+                        "model_user_interaction", "search_strings_full", "rob_assessment_process",
+                        # 06/12/2026 (TREND 2004 mục 2): khung lý thuyết của can thiệp — điều đề cương định từ đầu
+                        "theoretical_framework", "conceptual_framework", "theoretical_framework_not_applicable")
 KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol_access_statement",
                          "protocol_changes_statement", "grade_certainty", "grade_rationale",
                          # 05/12/2026 (CONSORT-SW 14a): ngày thật của các bước và sai lệch so với lịch — chỉ nhóm thực
                          # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)
-                         "step_schedule_actual")
+                         "step_schedule_actual",
+                         # 06/12/2026 (TREND 2004 mục 19): biến cố bất lợi đã ghi nhận — tác giả tổng hợp từ sổ biến cố
+                         # sau khi triển khai; đề cương chỉ có kế hoạch an toàn
+                         "adverse_events_actual")
 #: 22/11/2026 (PRISMA 2020 mục 22): mức chắc chắn GRADE của kết cục chính — PHÁN ĐOÁN của nhóm tác giả (5 lĩnh vực), khai ở
 #: `gate_params.G7.grade_certainty` (một trong bốn mức) + `grade_rationale` (lý do theo từng lĩnh vực); máy KHÔNG xếp
 MUC_GRADE = ("cao", "trung bình", "thấp", "rất thấp")
@@ -4766,6 +4771,120 @@ def _khoi_bac_thang_g7(out_dir: Path, study: str, meta: dict, g1: dict, redcap_v
     return ra
 
 
+#: tên vai của phân tích trong đặc tả SAP G6 (`chay_sap_g6`) khi kể ở TREND 2004 mục 18
+_VAI_PHAN_TICH_TREND = {"chinh": "phân tích chính", "phu": "phân tích kết cục phụ", "do_nhay": "phân tích độ nhạy",
+                        "nhom_con": "phân tích phân nhóm"}
+
+
+def _khoi_trend_g7(out_dir: Path, study: str, meta: dict, g1: dict, design_code: str) -> dict:
+    """TREND 2004 (Des Jarlais 2004, PMID 14998794) cho biến thể thiết kế can thiệp không ngẫu nhiên mà sổ biến thể khai
+    chuẩn này (trước–sau không nhóm chứng…). 06/12/2026 (CI #534 — K18 cộng chuẩn của biến thể cho bản thảo): bản thảo
+    trước–sau thiếu TREND 2, 4, 6, 8, 9, 16, 18, 19 dù đề cương nộp đạt đủ — bộ sinh G7 chưa chép các dữ kiện đó.
+
+    Chép ĐÚNG nguồn mà bộ sinh đề cương nộp dùng: khung lý thuyết của đặc tả PI (mục 2, `research_study_spec.theory`),
+    điều kiện so sánh và các yếu tố can thiệp G1 (mục 4 — `khoi_can_thiep_truoc_sau`), câu phân bổ của sổ biến thể
+    (mục 8, `bien_the_thiet_ke.de_cuong_nop`), làm mù G1 (mục 9), bảo đảm chất lượng đo G1 (mục 6); quần thể phân tích
+    SAP §4 (mục 16), vai từng phân tích trong đặc tả SAP G6 cùng SAP §7/§8 (mục 18), lời khai tác giả về biến cố bất
+    lợi tổng hợp từ sổ biến cố (`gate_params.G7.adverse_events_actual`, mục 19 — đề cương chỉ có kế hoạch an toàn).
+    Dữ kiện vắng ⇒ ô [CẦN] cùng dòng nhãn (K18 vẫn báo thiếu). Biến thể không khai TREND ⇒ mọi khoá rỗng. Mục 5 (mục
+    tiêu cụ thể, giả thuyết) đã có ở §3 Giới thiệu — K18 chấm bằng tiêu chí bài báo (`tieu_chi_ban_thao._GHI_DE`).
+
+    06/12/2026 (TREND 1, 20, 22 — ba mục «chỉ áp khi viết bài báo» trước đó K18 không đo): tóm tắt thêm dòng phân bổ
+    chép câu phân bổ của sổ biến thể (mục 1 — «how units were allocated to interventions»); cuối §6 Bàn luận thêm ba
+    ô DIỄN GIẢI luôn để trống cho tác giả viết (mục 20: đối chiếu giả thuyết định trước, sai lệch, độ chính xác, đa phân
+    tích; thành công, rào cản và mức trung thành khi triển khai; mục 22: đặt kết quả trong chứng cứ và lý thuyết hiện
+    hành) — nhận định của nhóm tác giả, máy không viết thay. Nhãn ô cố ý không chứa chữ «giả thuyết»: chữ đó là nhãn
+    trường đã chốt của G0, ô đối chiếu là nội dung mới."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    ra: dict = {k: [] for k in ("tom_tat", "gioi_thieu", "phuong_phap_3", "phuong_phap", "ket_qua",
+                                "ban_luan_ap_dung")}
+    bt = str(BTTK.khoi(meta).get("ma") or "")
+    nguon = dict(chuan_bien_the_ban_thao(design_code, bt)).get("TREND 2004")
+    if nguon is None:
+        return ra
+    khai = lambda k: _gia_tri_chot(g1.get(k) or meta.get(k))  # noqa: E731 — cùng thứ tự `sinh_de_cuong_nop._khai`
+    phan_bo = _gia_tri_chot(BTTK.de_cuong_nop(meta, "phan_bo"))
+    # ── mục 1: cách phân bổ đơn vị vào điều kiện can thiệp, trong tóm tắt ──
+    ra["tom_tat"] += [_dong_khai("Allocation", phan_bo, "đơn vị và cách phân bổ vào điều kiện can thiệp (sổ biến thể "
+                                                        "thiết kế)").replace("*Allocation:*", "**Allocation:**"), ""]
+    # ── mục 2: lý thuyết nền (Giới thiệu, văn xuôi — không nhãn nghiêng) ──
+    ly_thuyet = _khai_pi_g7(meta, "theoretical_framework", "conceptual_framework",
+                            "theoretical_framework_not_applicable")
+    ra["gioi_thieu"].append(_dong_khai("Khung lý thuyết của can thiệp", ly_thuyet,
+                                       "khung lý thuyết làm nền cho can thiệp, hoặc nêu không dựa trên khung lý thuyết "
+                                       "kèm lý do").replace("*", ""))
+    # ── mục 4, 8, 9: điều kiện so sánh, yếu tố can thiệp, phân bổ, làm mù (Phương pháp §3) ──
+    ra["phuong_phap_3"] += [
+        "Báo cáo theo thêm TREND 2004 — chuẩn báo cáo của thiết kế can thiệp không ngẫu nhiên"
+        + (f" ({nguon})" if nguon else "") + " — bảng kiểm ở Phụ lục.  ", "",
+        _dong_khai("Điều kiện so sánh", khai("comparator"), "điều kiện so sánh của thiết kế (G1 `comparator`)"),
+        _dong_khai("Đơn vị và cách phân bổ", phan_bo,
+                   "đơn vị phân bổ, cách phân bổ và biện pháp giảm sai lệch do không ngẫu nhiên hoá"),
+        *(_dong_khai(nhan, khai(k), viec) for nhan, k, viec in (
+            ("Người thực hiện can thiệp", "intervention_provider", "ai thực hiện can thiệp (G1)"),
+            ("Cách và đơn vị chuyển tải", "intervention_delivery", "cách và đơn vị chuyển tải can thiệp (G1)"),
+            ("Nơi chuyển tải", "intervention_setting", "nơi chuyển tải can thiệp (G1)"),
+            ("Liều lượng, thời lượng và hoạt động tăng tuân thủ", "intervention_dose_adherence",
+             "liều lượng, thời lượng can thiệp và hoạt động tăng tuân thủ (G1)"),
+            ("Làm mù", "blinding", "ai được làm mù và cách làm mù, hoặc nêu không làm mù kèm lý do (G1)"))), ""]
+    # ── mục 6: độ giá trị của công cụ và nâng chất lượng đo (Phương pháp, sau §6) ──
+    ra["phuong_phap"] += [_dong_khai("Bảo đảm chất lượng đo lường", khai("critical_to_quality"),
+                                     "công cụ đo kết cục, độ giá trị hoặc độ tin cậy đã kiểm định và biện pháp nâng "
+                                     "chất lượng đo (G1 `critical_to_quality`)"), ""]
+    # ── mục 16: quần thể phân tích (SAP §4) ──
+    hd = _hop_dong_sap(out_dir, study)
+    qt = _gia_tri_chot(HD.nhan_tho(hd, 4, "Quần thể") or HD.nhan_tho(hd, 4, "Quần thể phân tích CHÍNH"))
+    ra["ket_qua"] += ["", "**Báo cáo theo TREND 2004 — phân tích và an toàn:**  ",
+                      _dong_khai("Quần thể phân tích", f"quần thể phân tích chính theo SAP §4 — {_ha_dau(qt)}" if qt
+                                 else "", "quần thể phân tích chính và mẫu số của từng phân tích (SAP §4)")]
+    # ── mục 18: phân tích định trước và thăm dò (đặc tả SAP G6 + SAP §7, §8) ──
+    try:
+        import chay_sap_g6 as CSG  # noqa: PLC0415
+
+        dac_ta = CSG.doc_dac_ta(out_dir)
+        kiem_dt = CSG.kiem_dac_ta(out_dir, dac_ta)
+    except Exception:  # noqa: BLE001 — chưa có/không đọc được đặc tả ⇒ ô chờ
+        dac_ta, kiem_dt = None, None
+    pts = [pt for pt in ((dac_ta or {}).get("phan_tich") or []) if isinstance(pt, dict) and pt.get("id")]
+    dinh_truoc = ""
+    if pts and (kiem_dt or {}).get("sap_khop") is not False:
+        dem: dict = {}
+        for pt in pts:
+            ten = ("phân tích tác hại" if _la_ton_hai(pt) else
+                   _VAI_PHAN_TICH_TREND.get(str(pt.get("vai") or ""), "phân tích khác"))
+            dem[ten] = dem.get(ten, 0) + 1
+        dc = _gia_tri_chot(HD.nhan_tho(hd, 8, "Điều chỉnh"))
+        nn = _gia_tri_chot(HD.nhan_tho(hd, 7, "Nhóm nhỏ tiền định"))
+        dinh_truoc = ("mọi ước lượng trình bày đến từ phân tích định trước trong đặc tả của kế hoạch phân tích thống kê "
+                      "đã khoá (G6_DAC_TA_SAP.json): " + ", ".join(f"{n} {t}" for t, n in dem.items())
+                      + (f"; SAP §8 — {_ha_dau(dc)}" if dc else "") + (f"; SAP §7 — {_ha_dau(nn)}" if nn else ""))
+    ra["ket_qua"].append(_dong_khai("Phân tích định trước và thăm dò", dinh_truoc,
+                                    "phân tích nào định trước trong SAP, phân tích nào là thăm dò (đặc tả SAP G6 "
+                                    "khớp SAP đã khoá)"))
+    # ── mục 19: biến cố bất lợi (lời khai tác giả, tổng hợp từ sổ biến cố) ──
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+    bat_loi = _gia_tri_chot(g7.get("adverse_events_actual"))
+    ra["ket_qua"] += [_dong_khai("Biến cố bất lợi và tác dụng ngoài ý muốn", bat_loi,
+                                 "biến cố bất lợi và tác dụng ngoài ý muốn quan trọng ghi nhận trong thời gian nghiên "
+                                 "cứu theo kế hoạch an toàn của đề cương — tác giả tổng hợp từ sổ biến cố, khai ở "
+                                 "`gate_params.G7.adverse_events_actual`"), ""]
+    # ── mục 20, 22: diễn giải — nhận định của nhóm tác giả, máy để ô trống ──
+    ra["ban_luan_ap_dung"] += [
+        "", "**Diễn giải theo TREND 2004 (mục 20, 22):**  ",
+        _dong_khai("Diễn giải xét kỳ vọng định trước, sai lệch và độ chính xác", "",
+                   "kết quả so với giả thuyết định trước, xét nguồn sai lệch tiềm ẩn, độ chính xác của phép đo, số "
+                   "phép phân tích và các hạn chế khác"),
+        _dong_khai("Thành công, rào cản và mức trung thành khi triển khai", "",
+                   "can thiệp được triển khai đúng thiết kế tới đâu, điều giúp và điều cản việc triển khai"),
+        _dong_khai("Kết quả trong bối cảnh chứng cứ và lý thuyết hiện hành", "",
+                   "diễn giải chung của kết quả so với chứng cứ hiện có và với khung lý thuyết (hoặc logic chương "
+                   "trình) của can thiệp")]
+    return ra
+
+
 def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_vars: Optional[list] = None,
                           reporting_extensions: Optional[list] = None) -> dict:
     """Dòng bản thảo cho các mục chuẩn báo cáo theo thiết kế mà K18 còn báo thiếu (22/11/2026, chiều), theo chỗ đặt:
@@ -4857,6 +4976,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra["ket_qua"] += ["**Nghiên cứu đưa vào tổng hợp và báo cáo không đạt tiêu chí (PRISMA 2020 mục 16b, 17):**  ",
                           _trich_dan_nc_tong_quan_g7(out_dir), _bao_cao_loai_tong_quan_g7(out_dir), "",
                           *_muc_chac_chan_tong_quan_g7(g7, _gia_tri_chot(po.get("name")))]
+    # 06/12/2026 (CI #534): TREND 2004 của biến thể can thiệp không ngẫu nhiên (trước–sau…) — mọi mã chuỗi
+    for k, v in _khoi_trend_g7(out_dir, study, meta, g1, design_code).items():
+        ra[k] += v
     # 22/11/2026 (COREQ 2007, SRQR 2014): đề tài định tính hoặc đề tài hỗn hợp có cấu phần định tính
     nguon_dt = HH.nguon_dinh_tinh(meta)
     if nguon_dt:

@@ -305,6 +305,28 @@ NGAY_DK = r"(đăng ký|registered)[^.]{0,100}(ngày|on\b|\d{1,2}/\d{1,2}/(19|20
 MA_DK = r"\bNCT\d{8}\b|\bISRCTN\d+|\bACTRN\d+|\bChiCTR|\bCTRI/|\bTCTR\d+|\bDRKS\d+|\bjRCT|số đăng ký[^.]{0,40}\d"
 
 
+#: mục tiêu cụ thể của BÀI BÁO — câu văn xuôi cuối Giới thiệu («… nhằm ước lượng …»), không phải danh sách đánh số
+#: «Mục tiêu cụ thể» của đề cương (`TC.MUC_TIEU_CU_THE` đòi dòng liệt kê mở bằng động từ). Dùng chung STROBE 3 và
+#: TREND 5 (06/12/2026 — CI #534: bản thảo trước–sau có câu mục tiêu và giả thuyết nhưng TREND 5 «thiếu» vì tiêu chí đề
+#: cương đòi dòng liệt kê)
+MUC_TIEU_CU_THE_BT = (r"(nhằm|mục tiêu)[^.]{0,60}(mô tả|xác định|phân tích|đánh giá|so sánh|ước tính|ước lượng|"
+                      r"khảo sát|kiểm định)|"
+                      r"\bObjectives?\b[^.]{0,30}(to |describe|determine|estimate|assess|xác định|mô tả)")
+
+
+#: TREND 2004 mục 1, 20, 22 trên bài báo (06/12/2026) — mẫu theo gạch đầu dòng của Bảng 1 bản gốc. Mức trung thành
+#: và rào cản triển khai cần cụm cụ thể: chữ «triển khai» trơn («phòng khám chưa triển khai») không phải bàn việc triển
+#: khai can thiệp
+TREND_PHAN_BO = r"phân bổ|ngẫu nhiên ho[áa]|allocat|randomi[sz]"
+TREND_CO_CHE = (r"cơ chế|con đường (nhân quả|tác động)|giải thích (khác|thay thế)|lời giải thích khác|mechanis|"
+                r"causal pathway")
+TREND_TRIEN_KHAI = (r"trung thành|fidelity|rào cản|(thuận lợi|khó khăn|thành công) (khi|trong|của việc) triển khai|"
+                    r"triển khai (đúng|đủ|đầy đủ|như thiết kế|theo (thiết kế|kế hoạch|phác đồ))|implementation "
+                    r"(barrier|success|fidelity)")
+TREND_HAM_Y = r"hàm ý|chính sách|hướng (nghiên cứu )?tiếp|implication"
+TREND_LY_THUYET = r"lý thuyết|khung khái niệm|logic (của )?chương trình|mô hình (khái niệm|hành vi)|theor"
+
+
 #: mẫu của tiêu chí ĐỀ CƯƠNG đổi sang mẫu BẢN THẢO khi dùng lại cho mọi chuẩn (22/11/2026 — bản thảo G7 viết «Tiêu chí
 #: nhận/loại», «Tài trợ: Không có tài trợ…», «95%CI»: STARD 6, 30, TRIPOD+AI 6b, 18a, SRQR S21 từng báo nhầm)
 _MAU_THAY: Dict[str, str] = {}
@@ -343,10 +365,7 @@ _GHI_DE: Dict[tuple, dict] = {
     ("STROBE 2007", "3"): _g(("gioi_thieu", "tom_tat", "phuong_phap"),
                              "Nêu mục tiêu cụ thể; mục tiêu phân tích liên quan kèm giả thuyết định trước hoặc nêu rõ "
                              "là phân tích thăm dò.",
-                             (_y("mục tiêu cụ thể", r"(nhằm|mục tiêu)[^.]{0,60}(mô tả|xác định|phân tích|đánh giá|"
-                                                    r"so sánh|ước tính|ước lượng|khảo sát|kiểm định)|"
-                                                    r"\bObjectives?\b[^.]{0,30}(to |describe|determine|estimate|"
-                                                    r"assess|xác định|mô tả)"),
+                             (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT),
                               _y("giả thuyết định trước hoặc nêu thăm dò", r"giả thuyết|\bH[0₀1₁]\b|thăm dò|"
                                                                           r"exploratory|hypothes",
                                  khi=K.MUC_TIEU_PHAN_TICH))),
@@ -556,6 +575,39 @@ _GHI_DE: Dict[tuple, dict] = {
                               (_y("đặc tính đo lường đã biết", r"độ (tin cậy|giá trị)|Cronbach|đã (được )?kiểm định|"
                                                                r"chưa (được )?kiểm định|dùng lần đầu|tự xây dựng|"
                                                                r"phát triển mới|newly developed"),)),
+    # ───── TREND 2004 ─────
+    # 06/12/2026 (CI #534): TREND 5 «Specific objectives and hypotheses» — bài báo nêu mục tiêu bằng câu văn xuôi cuối
+    # Giới thiệu (như STROBE 3); giả thuyết vẫn BẮT BUỘC như bảng gốc (khác STROBE 3 chỉ đòi khi có mục tiêu phân tích)
+    ("TREND 2004", "5"): _g(("gioi_thieu", "tom_tat", "phuong_phap"), "Nêu mục tiêu cụ thể và giả thuyết.",
+                            (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT),
+                             _y("giả thuyết", r"giả thuyết|\bH[0₀1₁]\b|hypothes"))),
+    # 06/12/2026: ba mục «chỉ áp khi viết bài báo» (bảng đề cương không có yếu tố) từng ra «chưa đo» trên mọi bản thảo
+    # TREND — tiêu chí theo đúng các gạch đầu dòng của Bảng 1 bản gốc (Des Jarlais 2004, PMC1448256). Mục 1: «how units
+    # were allocated to interventions» + «target population or study sample» (tóm tắt có cấu trúc chỉ là khuyến nghị —
+    # đã chấm ở STROBE 1b). Câu «không phân bổ — …» của thiết kế một nhóm vẫn là thông tin phân bổ.
+    ("TREND 2004", "1"): _g(("tieu_de", "tom_tat"), "Tiêu đề hoặc tóm tắt nêu cách phân bổ đơn vị vào can thiệp và "
+                                                     "quần thể đích hoặc mẫu nghiên cứu.",
+                            (_y("cách phân bổ đơn vị vào can thiệp", TREND_PHAN_BO),
+                             # yếu tố thường, không phải nhãn cấu trúc: nhãn «Participants:» chỉ là bằng chứng khi
+                             # có nội dung theo sau (`chi_o_nhan`)
+                             _y("quần thể đích hoặc mẫu nghiên cứu", r"Participants|Population|Đối tượng|Quần thể"))),
+    # Mục 20: bốn gạch đầu dòng — diễn giải xét giả thuyết, nguồn sai lệch, độ chính xác, đa phân tích, hạn chế; cơ chế
+    # can thiệp (con đường nhân quả) hoặc giải thích khác; thành công, rào cản và mức trung thành khi triển khai; hàm ý
+    # cho nghiên cứu, chương trình hoặc chính sách
+    ("TREND 2004", "20"): _g(("ban_luan", "ket_luan"),
+                             "Diễn giải xét giả thuyết, nguồn sai lệch và hạn chế; bàn cơ chế can thiệp hoặc giải "
+                             "thích khác; bàn thành công, rào cản và mức trung thành khi triển khai; nêu hàm ý cho "
+                             "nghiên cứu, chương trình hoặc chính sách.",
+                             (_y("diễn giải xét giả thuyết", r"giả thuyết|hypothes"),
+                              _y("nguồn sai lệch hoặc hạn chế", r"sai lệch|hạn chế|gây nhiễu|\bbias|limitation"),
+                              _y("cơ chế can thiệp hoặc giải thích khác", TREND_CO_CHE),
+                              _y("thành công, rào cản, mức trung thành khi triển khai", TREND_TRIEN_KHAI),
+                              _y("hàm ý nghiên cứu, chương trình hoặc chính sách", TREND_HAM_Y))),
+    # Mục 22: «in the context of current evidence and current theory» — cả HAI vế
+    ("TREND 2004", "22"): _g(("ban_luan", "ket_luan"),
+                             "Diễn giải chung của kết quả trong bối cảnh chứng cứ hiện có và lý thuyết hiện hành.",
+                             (_y("đối chiếu chứng cứ hiện có (có trích dẫn)", SO_SANH_Y_VAN),
+                              _y("đặt trong lý thuyết hoặc logic chương trình", TREND_LY_THUYET))),
     # ───── CROSS 2021 ─────
     ("CROSS 2021", "5d"): _g(("phuong_phap", "phu_luc"), "Cung cấp toàn bộ bộ câu hỏi (phụ lục/tài liệu bổ sung).",
                              (_y("bộ câu hỏi ở phụ lục", r"(bộ câu hỏi|phiếu|questionnaire)[^.]{0,80}(phụ lục|tài liệu "
