@@ -67,6 +67,12 @@ Poisson vững: phân tán · logistic/dự báo: EPV, hội tụ · gộp: Q ·
 cách xử lý ô «Giả định» SAP §5 định trước (hợp đồng `gia_dinh`). Vi phạm mà SAP không định trước cách xử lý, hoặc bộ
 máy chưa chạy được cách xử lý đó, hoặc khối chỉ mục lệch tính lại ⇒ CHẶN; chẩn đoán vắng/lỗi ⇒ ◌ + bản nháp. Trước đây
 giả định mô hình không phải tiêu chí cổng.
+(5) G6-AUTO-17 — tái chạy tất định (NTC-G6-4 «Kết quả tái lập được», cùng lời duyệt; Đ5a): `tai_chay_g6.py chay` chạy
+lại ĐÚNG `chay_sap_g6 chay` trên BẢN SAO TẠM (mã nguồn + thư mục đề tài chép ra ngoài cây làm việc), đối chiếu từng số
+của mọi tóm tắt với bản đã lưu trong dung sai làm tròn, ghi biên nhận gắn băm chỉ mục + băm từng tóm tắt + dấu mã nguồn
+hai lượt; cổng phán bằng ĐÚNG `tai_chay_g6.cham_bien_nhan`. Lệch khi CÙNG mã nguồn ⇒ CHẶN (kết quả đã lưu không tái lập
+được); lệch do mã đã đổi sau lượt chạy ⇒ chưa đạt (chạy lại SAP); biên nhận thiếu/cũ ⇒ ◌ + bản nháp. Trước đây trụ tái
+lập không có phép chạy lại nào — tóm tắt sửa tay hay nhánh không tất định vẫn qua cổng.
 
 Dùng:  python3 tools/g6_quality_gate.py --study <mã>     (tự chạy cuối run_g6_auto)
 """
@@ -88,7 +94,8 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.8.0"  # 05/12/2026: G6-AUTO-12 + ý nghĩa lâm sàng (Đ6: MCID khoá ở G3 · nhãn KTC/MCID · hiệu số + NNT)
+VERSION = "1.9.0"  # 05/12/2026: G6-AUTO-17 (tái chạy tất định trên bản sao tạm — NTC-G6-4; Đ5a)
+# 1.8.0 (05/12/2026): G6-AUTO-12 + ý nghĩa lâm sàng (Đ6: MCID khoá ở G3 · nhãn KTC/MCID · hiệu số + NNT)
 # 1.6.0 (05/12/2026): G6-AUTO-16 (đa so sánh khớp SAP §8 — NTC-G6-3)
 # 1.5.0 (05/12/2026): G6-AUTO-13 (chạy TRỌN SAP) + G6-AUTO-14 (nguồn gốc dữ liệu khoá) — NTC-G6-1
 # 1.4.0 (23/11/2026): G6-AUTO-09 thêm phần lượt chạy — phương pháp SAP §4 ↔ tóm tắt G6 đã chạy
@@ -1102,6 +1109,9 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     # ── G6-AUTO-15 (NTC-G6-6 MỚI; cùng lời duyệt 05/12/2026): giả định của mô hình chính được kiểm và xử lý theo SAP §5
     #     — chẩn đoán THẬT trong tóm tắt lượt chính, phán lại bằng ĐÚNG gia_dinh_mo_hinh.khoi, so với khối chỉ mục.
     trang_thai = _cham_gia_dinh(thu_muc, add, trang_thai, hop_dong if not loi_hop_dong else None)
+    # ── G6-AUTO-17 (NTC-G6-4; cùng lời duyệt 05/12/2026 — Đ5a): tái chạy tất định trên bản sao tạm — các ước lượng
+    #     trùng tóm tắt đã lưu trong dung sai làm tròn. Lệch khi cùng mã nguồn ⇒ CHẶN; biên nhận thiếu/cũ ⇒ ◌ bản nháp.
+    trang_thai = _cham_tai_chay(thu_muc, add, trang_thai)
 
     if any(k["blocking"] and k["pass"] is False for k in ket):
         trang_thai = "BLOCKED"
@@ -1184,6 +1194,19 @@ def _cham_chay_tron_sap(thu_muc: Path, add, trang_thai: str, co_ket_qua: bool) -
     add("G6-AUTO-13", True, f"chạy TRỌN SAP: {len(ds)} phân tích của đặc tả đã duyệt (dấu {k['dau']}) đều xong — "
                             + ", ".join(f"{v} {n}" for v, n in sorted(dem.items())))
     return trang_thai
+
+
+def _cham_tai_chay(thu_muc: Path, add, trang_thai: str) -> str:
+    """G6-AUTO-17 — tái chạy tất định trên bản sao tạm (NTC-G6-4). Trả trạng thái cổng (_DRAFT khi chưa đạt/chưa đo).
+
+    Phán bằng ĐÚNG `tai_chay_g6.cham_bien_nhan` (lệnh `tai_chay_g6.py kiem` dùng cùng hàm): biên nhận phải thuộc ĐÚNG
+    chỉ mục hiện hành (băm) và đúng từng tóm tắt hiện có (băm), mọi phân tích đã xong đều KHỚP với số đối chiếu > 0.
+    Lệch khi dấu mã nguồn hai lượt trùng nhau ⇒ CHẶN (kết quả đã lưu không tái lập được); lệch do mã đổi ⇒ chưa đạt."""
+    import tai_chay_g6 as TC  # noqa: PLC0415 — import lười (tai_chay_g6 nạp chay_sap_g6)
+
+    dat, chan, chi_tiet = TC.cham_bien_nhan(thu_muc)
+    add("G6-AUTO-17", dat, chi_tiet, chan)
+    return trang_thai if dat is True else _DRAFT
 
 
 def _cham_da_so_sanh(thu_muc: Path, add, trang_thai: str, hop_dong: dict | None) -> str:

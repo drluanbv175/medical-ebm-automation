@@ -640,6 +640,7 @@
     "tieu_chi": [
      "G6-AUTO-00",
      "G6-AUTO-10",
+     "G6-AUTO-17",
      "G6-HUMAN-01"
     ],
     "chung": [
@@ -1087,6 +1088,13 @@
    "nguoi": "bac_si",
    "hinh_thuc": "lời gõ trong chat",
    "pham_vi": "phương án (b) của gói quyết định cổng G6 (audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md), phần (ii): THÊM nguyên tắc riêng NTC-G6-6 «Giả định của phương pháp được kiểm và xử lý theo SAP» — tên, nội dung (Đ3 của gói) và căn cứ SAMPL (PMID 25441757) chép nguyên văn từ gói đã trình — kèm tiêu chí máy G6-AUTO-15 (chẩn đoán giả định của mô hình chính trong tóm tắt lượt chạy, phán theo cách xử lý ô «Giả định» SAP §5 định trước); 58 → 59 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
+   "loi_bac_si": "Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị (vì phương án đó được đưa ra dựa trên tất cả nguyên tắc hệ thống xây dựng và được cho là tốt nhất)"
+  },
+  {
+   "ngay": "2026-12-05",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "phương án (b) của gói quyết định cổng G6 (audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md), phần ánh xạ (i) cho NTC-G6-4: NTC-G6-4 += G6-AUTO-17 (Đ5a — tái chạy tất định trọn SAP trên bản sao tạm, các ước lượng trùng tóm tắt đã lưu trong dung sai làm tròn — tools/tai_chay_g6.py); kiểm chéo SPSS/R (Đ5b) GIỮ vai tư vấn như phương án (b); chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
    "loi_bac_si": "Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị (vì phương án đó được đưa ra dựa trên tất cả nguyên tắc hệ thống xây dựng và được cho là tốt nhất)"
   }
  ]
