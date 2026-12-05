@@ -63,6 +63,12 @@ PMID 9804726), `nnt_tu` (ưu tiên hiệu số theo cụm) và in dòng «NNT = 
 Biến thể G1 (bắt chéo, bậc thang, trước–sau…) và NI/tương đương: KHÔNG tính (NNT từ so sánh thô sai phương pháp / thước
 đo là biên). Đây là nguồn DUY NHẤT của NNT mà bản diễn giải G6.5 được chép — không tính lại ở khâu sau.
 
+**Bắt chéo — kết cục từng giai đoạn của từng trình tự (05/12/2026, CONSORT crossover 2019 mục 17a):** khi G1 khai biến
+thể `crossover` và kết cục chính là biến phái sinh ĐÃ DUYỆT có công thức đúng dạng nửa hiệu «(A - B) / 2» (A, B = cột
+kết cục giai đoạn 1, 2 — khớp cấu trúc công thức, không đoán từ tên cột), engine ghi `summary.bat_cheo_theo_giai_doan`
+(n, trung bình, SD ở từng giai đoạn cho từng trình tự; tập = người đủ kết cục hai giai đoạn, cùng tập với nửa hiệu số).
+Công thức khác ⇒ không ghi (bản thảo giữ ô [CẦN]) — không tự dựng cột giai đoạn để có số.
+
 **G4 theo TRẠNG THÁI SỐNG (14/11/2026, y khoa #255 — đã gộp, N1):** `run_stats_analysis.py`, `run_g6_auto.py` và script
 G6 sinh ra coi G4 đã khoá khi chữ ký sổ cái đúng vai khớp băm SAP HIỆN TẠI VÀ G4 chấm trực tiếp `PASS_G4_SAP_LOCKED`
 (cùng hàm cổng G6/G5-AUTO-05) — không còn đọc `g4_status` của checkpoint, nên G4 ký đúng quy trình KHÔNG cần
