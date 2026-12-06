@@ -59,6 +59,7 @@ def _nt(can_cu, cong="G2", xuyen=None):
     ("A (x; y); B", ["A (x; y)", "B"]),
     ("Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH", ["Luật 91/2025/QH15", "Nghị định 356/2025/NĐ-CP", "ICH"]),
     ("EQUATOR (SPIRIT/TRIPOD+AI/PRISMA); GRAMMS", ["EQUATOR (SPIRIT/TRIPOD+AI/PRISMA)", "GRAMMS"]),
+    ("TRIPOD+AI 2024; PRISMA 2020", ["TRIPOD+AI 2024", "PRISMA 2020"]),
     ("ICH E9 1998 + E9(R1) 2019; ", ["ICH E9 1998", "E9(R1) 2019"]),
     ("", []),
 ])
