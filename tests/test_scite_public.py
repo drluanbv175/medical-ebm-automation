@@ -25,7 +25,6 @@ import json
 import re
 import socket
 import sys
-import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import unquote, urlparse
@@ -43,6 +42,7 @@ from app.sources.base import SourceClient  # noqa: E402
 from app.sources.scite_public import SciteClient  # noqa: E402
 from app.utils import http as http_mod  # noqa: E402
 from app.utils.http import HttpClient  # noqa: E402
+from tests.dong_ho_ao import gan_dong_ho_ao  # noqa: E402
 
 DOI_MAU = "10.1038/nature12373"
 VOCAB_LOI = {"khong_tim_thay", "gioi_han_toc_do", "loi_phia_scite", "phan_hoi_khong_hop_le", "khac"}
@@ -119,7 +119,8 @@ def mang(monkeypatch, tmp_path):
     monkeypatch.setattr(http_mod, "_CACHE_DIR", tmp_path / "http_cache")
     (tmp_path / "http_cache").mkdir(parents=True, exist_ok=True)
     ngu: List[float] = []
-    monkeypatch.setattr(time, "sleep", lambda s: ngu.append(float(s)))
+    # đồng hồ ảo (06/12/2026): sleep giả ghi sổ VÀ đẩy time.monotonic tới hạn — vòng giãn nhịp của http không quay bận
+    gan_dong_ho_ao(monkeypatch, ngu)
 
     def _cam(*_a, **_k):
         raise AssertionError("test Scite KHÔNG được mở kết nối mạng thật")

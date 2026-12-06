@@ -102,6 +102,7 @@ import pytest  # noqa: E402
 
 from app.config import settings  # noqa: E402
 from app.database import init_db  # noqa: E402
+from tests import sqlite_tam_nhanh  # noqa: E402
 from tests.canh_ghi_du_lieu_that import (  # noqa: E402
     NGOAI_TEST,
     CanhGhi,
@@ -111,6 +112,11 @@ from tests.canh_ghi_du_lieu_that import (  # noqa: E402
     dong_vi_pham,
     tong_ket,
 )
+
+# ── SQLite TẠM: journal trong RAM + bỏ fsync — 06/12/2026 ─────────────────────
+# Mỗi init_db() là 30 câu DDL tự commit ⇒ 30 vòng tạo/fsync/xoá tệp -journal; trên lane Windows của CI ~3,5 s mỗi
+# test chạm DB (Ubuntu ~0,3 s), dôi 5–6 phút. Móc CHỈ chạm DB trong thư mục tạm (xem tests/sqlite_tam_nhanh.py).
+sqlite_tam_nhanh.dang_ky()
 
 # ── Thư mục dữ liệu THẬT của cây — 30/09/2026 ─────────────────────────────────
 # Chốt lại NGAY LÚC IMPORT, trước khi fixture `_du_lieu_test_vao_thu_muc_tam` bên dưới trỏ settings.data_dir đi.
