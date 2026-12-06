@@ -230,7 +230,10 @@ def test_chuoi_nfd_chi_canh_bao():
 def test_bom_va_json_hong_la_loi_con_load_study_meta_tra_rong(tmp_path):
     (tmp_path / "study_meta.json").write_bytes(b"\xef\xbb\xbf" + json.dumps({"gate_params": {}}).encode())
     assert GC.load_study_meta(tmp_path) == {}
-    assert "BOM" in _loi(CV.kiem_thu_muc(tmp_path))[0].ly_do
+    bom = _loi(CV.kiem_thu_muc(tmp_path))
+    # Phát hiện BOM RIÊNG (kèm cách ghi chuẩn) — không phải lỗi cú pháp chung mà json.loads cũng nêu chữ «BOM».
+    assert len(bom) == 1 and bom[0].gia_tri == "BOM" and bom[0].de_nghi == "lưu lại dạng UTF-8 KHÔNG BOM"
+    assert "Notepad" in bom[0].ly_do and "cú pháp JSON" not in bom[0].ly_do
     (tmp_path / "study_meta.json").write_text('{"gate_params": {"G3": {"alpha": 0.05,}}}',
         encoding="utf-8", newline="\n")
     assert GC.load_study_meta(tmp_path) == {}
