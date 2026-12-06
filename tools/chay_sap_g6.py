@@ -205,6 +205,22 @@ def sha256_tep(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+#: phần mở rộng tệp mã của bộ máy phân tích tính vào dấu mã nguồn (G6-AUTO-17)
+DUOI_MA_NGUON = (".py", ".r")
+
+
+def dau_ma_nguon(goc: Path | None = None) -> str:
+    """Dấu SHA-256 của mã nguồn bộ máy phân tích (mọi tệp .py/.R dưới tools/, theo đường dẫn tương đối + nội dung) lúc
+    chạy — 05/12/2026 (G6-AUTO-17, NTC-G6-4): chỉ mục ghi dấu này để lượt TÁI CHẠY (tai_chay_g6) phân biệt «mã nguồn đã
+    đổi sau lượt chạy» (chạy lại SAP) với «cùng mã + cùng dữ liệu khoá mà ra số khác» (không tái lập được — chặn)."""
+    goc = Path(goc or TOOLS)
+    h = hashlib.sha256()
+    for p in sorted(goc.rglob("*")):
+        if p.is_file() and p.suffix.lower() in DUOI_MA_NGUON and "__pycache__" not in p.parts:
+            h.update(p.relative_to(goc).as_posix().encode("utf-8") + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()
+
+
 def dau_dac_ta(dt: dict) -> str:
     """Dấu 12 hex của (SAP gốc, danh sách phân tích) — cột nguoi_duyet phải mang đúng dấu này."""
     goi = json.dumps([dt.get("sha256_sap"), dt.get("phan_tich")], ensure_ascii=False, sort_keys=True)
@@ -1491,6 +1507,8 @@ def lenh_chay(args) -> int:
         "du_lieu_khoa": {"tep": str(csv_khoa.relative_to(d)) if csv_khoa.is_relative_to(d) else csv_khoa.name,
                          "sha256": sha256_tep(csv_khoa)},  # fmt: skip
         "kiem_cheo": bool(args.kiem_cheo),
+        # 05/12/2026 (G6-AUTO-17): dấu mã nguồn bộ máy lúc chạy — tái chạy so dấu này để phán lệch do mã đổi hay không
+        "dau_ma_nguon": dau_ma_nguon(),
         "phan_tich": ket,
         # trạng thái kiểm bằng chứng định tính (DA_KIEM · THIEU_BANG_CHUNG) chỉ ghi khi có — giữ khuôn đếm cũ
         "dem": {t: n for t in ("DA_CHAY", "LOI", "CHUA_TU_DONG", "DA_KIEM", "THIEU_BANG_CHUNG")

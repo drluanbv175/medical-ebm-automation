@@ -339,18 +339,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: gộp nhánh chính (tới 495e232b, đã có #524) vào M7 bước 3 — gỡ xung đột SHA, sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (đã có #532 đồng bộ tham-dinh-grade-nnt, tham-dinh-phe-binh) — gỡ xung đột SHA, sinh
 # lại manifest.
-# 05/12/2026: dieu-phoi-nghien-cuu.md — khâu PHẢI MỞ LẠI theo CAPA (buoc_dang_mo, việc N2); gộp nhánh chính lần 2
-# (tới cf53e361) — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: M7 bước 3 — dạy phan-tich-thong-ke / thiet-ke-nghien-cuu / bien-so-nghien-cuu luật trước–sau trọn
-# vòng (bản gốc PR docs/truoc-sau-tron-vong-20261205), sinh lại manifest.
-# 05/12/2026: dạy phan-tich-thong-ke / viet-ban-thao / thiet-ke-nghien-cuu luật sơ đồ luồng ITS đếm điểm thời
-# gian (bản gốc PR docs/its-so-do-luong-20261205), sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (tới 495e232b #524) — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: gộp nhánh M7 bước 3 (tới 3331310c) — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (đã có #532) vào sơ đồ luồng ITS — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (đã có #529 trước–sau trọn vòng) vào sơ đồ luồng ITS — gỡ xung đột SHA, sinh lại manifest.
+# 06/12/2026: gộp nhánh chính (tới 78ad02d4 Merge pull request #529 from drluanbv175/feat/truoc-sau-tron-…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới f9d71d7c feat(G6): G6-AUTO-17 tái chạy tất định trọn SAP trên bản sao…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "ff2ec9cd965e6720c1c8dabcc7764e5a2bd8e7200253f2b515dfd80acd965d01"
+    "2665c3b9855ccf22b46003fa45bc1fbcf1ae53af76921b73611e05a71a4e340c"
 )
 
 MINIMUM_AGENT_COUNT = 64

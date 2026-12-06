@@ -2253,10 +2253,19 @@ class TronVong:
             if self._dien_so_do_luong(dt):
                 self.chay("G6 chạy lại sau khi điền sổ sàng lọc (sơ đồ luồng)", "chay_sap_g6.py", "chay", "--study",
                           self.study, "--kiem-cheo", timeout=7200)
+            # 05/12/2026 (G6-AUTO-17, NTC-G6-4 — Đ5a): tái chạy tất định trọn SAP trên BẢN SAO TẠM sau lượt chạy CUỐI —
+            # đúng đường của đề tài thật (phan-tich-thong-ke chạy sau chay_sap_g6). Lệch ⇒ cổng G6 chặn/bản nháp.
+            self.chay("G6 tái chạy tất định trên bản sao tạm (G6-AUTO-17)", "tai_chay_g6.py", "chay", "--study",
+                      self.study, timeout=7200)
             kq = _doc_json(self.out / "G6_SAP_ket_qua.json")
+            tc = _doc_json(self.out / "G6_tai_chay_tat_dinh.json")
             self.du_lieu["g6"] = {"dem": kq.get("dem"), "phan_tich": [
                 {k: x.get(k) for k in KHOA_PHAN_TICH_G6}
-                for x in kq.get("phan_tich") or []]}
+                for x in kq.get("phan_tich") or []],
+                "tai_chay": {"ket": tc.get("ket"), "co_tep": bool(tc),
+                             "khong_khop": [{k: x.get(k) for k in ("id", "trang_thai", "so_lech", "lech", "ly_do")}
+                                            for x in tc.get("phan_tich") or [] if x.get("trang_thai") != "KHOP"],
+                             "khoi_lech": [k for k, v in (tc.get("khoi_chi_muc") or {}).items() if v.get("so_lech")]}}
             # 21/11/2026 (bác sĩ: mọi biểu đồ phải đầy đủ, chính xác, tự động): chay_sap_g6 tự sinh hình — giả lập ghi
             # lại số hình, hình LỖI và hình bắt buộc còn thiếu để phép thử đỏ khi một hình tự động hỏng.
             bd = _doc_json(self.out / "G6_bieu_do.json")

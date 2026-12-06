@@ -28,7 +28,7 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | NTC-G6-1 | Chạy đúng SAP đã khoá trên dữ liệu đã khoá | SAP đã khoá thật trước khi chạy; mọi script đọc dữ liệu đi qua chốt khoá; họ mô hình phân tích chính và lượt chạy thật khớp SAP §4. | ICH E9 1998; ICH E9(R1) 2019 | G6-AUTO-01, G6-AUTO-06, G6-AUTO-08, G6-AUTO-09, G6-AUTO-13, G6-AUTO-14 | Khách quan, Trung thực – minh bạch | Hệ chạy (phan-tich-thong-ke) |
 | NTC-G6-2 | Không bỏ kết cục, không thêm nhóm nhỏ ngoài kế hoạch | Mọi kết cục SAP §2 có trong phân tích; nhóm nhỏ ⊆ SAP §7. | CONSORT 2025; STROBE (báo cáo đầy đủ) | G6-AUTO-04, G6-AUTO-05 | Trung thực – minh bạch, Khách quan | Hệ (máy chặn) |
 | NTC-G6-3 | Tham số phân tích khớp SAP | Seed (§10), alpha (§12), tham số riêng của khuôn, trọng số hậu phân tầng khi SAP yêu cầu. | ICH E9 1998 | G6-AUTO-02, G6-AUTO-03, G6-AUTO-07, G6-AUTO-11, G6-AUTO-16 | Khoa học, Tái lập | Hệ (máy chặn) |
-| NTC-G6-4 | Kết quả tái lập được | Đủ bộ ba đầu vào; ghi phiên bản môi trường; thống kê viên xác nhận gắn dấu vân tay script. | TOP 2025 | G6-AUTO-00, G6-AUTO-10, G6-HUMAN-01 | Tái lập, Kiểm soát chất lượng liên tục | Hệ; gói ký: thống kê viên |
+| NTC-G6-4 | Kết quả tái lập được | Đủ bộ ba đầu vào; ghi phiên bản môi trường; thống kê viên xác nhận gắn dấu vân tay script. | TOP 2025 | G6-AUTO-00, G6-AUTO-10, G6-AUTO-17, G6-HUMAN-01 | Tái lập, Kiểm soát chất lượng liên tục | Hệ; gói ký: thống kê viên |
 | NTC-G6-5 | Diễn giải không nói quá | Báo ước lượng + KTC 95%, tách ý nghĩa thống kê với ý nghĩa lâm sàng; không suy nhân quả từ thiết kế quan sát; kết quả âm tính báo đúng. | Tuyên bố ASA về giá trị p (2016); STROBE/CONSORT (diễn giải) | G6-AUTO-12 | Trung thực – minh bạch, Khách quan | Hệ (dien-giai-ket-qua); cổng G6 chấm bằng dien_giai_ket_qua.kiem |
 | NTC-G6-6 | Giả định của phương pháp được kiểm và xử lý theo SAP | Mỗi mô hình chính ghi chẩn đoán giả định vào tóm tắt (Cox: Schoenfeld; thứ bậc: Brant; Poisson: quá phân tán; logistic: EPV/tách biệt; tuyến tính: phần dư/HC3; cụm: số cụm) + cách xử lý theo SAP khi vi phạm. | SAMPL (Lang & Altman 2015, PMID 25441757) | G6-AUTO-15 | Khoa học, Hợp lệ – tin cậy | Hệ (máy chặn) |
 
@@ -95,6 +95,18 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   khối thiếu hay lệch. Chẩn đoán vắng (tóm tắt của lượt chạy trước 05/12/2026) ⇒ ◌ «chưa đo được» + bản nháp: chạy lại
   TRỌN SAP. Cổng CHẶN vì giả định ⇒ báo bác sĩ đúng vi phạm + cách xử lý SAP đã khai; mở/cho qua là quyền bác sĩ —
   không sửa tay tóm tắt/chỉ mục, không sửa SAP sau khi thấy dữ liệu (SAP đã khoá ⇒ phiên bản mới theo CAPA, P-13).
+- **Tái chạy tất định trên bản sao tạm (05/12/2026 — G6-AUTO-17, NTC-G6-4 «Kết quả tái lập được», cùng lời duyệt
+  phương án (b); căn cứ TOP 2025):** sau lượt `chay_sap_g6.py chay` cuối cùng, `phan-tich-thong-ke` chạy
+  `python3 tools/tai_chay_g6.py chay --study <mã>` — chép mã bộ máy + thư mục đề tài sang vùng tạm NGOÀI cây làm việc,
+  chạy lại đúng `chay_sap_g6.py chay --khong-ve` ở bản sao, đối chiếu TỪNG SỐ của mọi `<gate>_analysis_summary.json` và
+  các khối ước lượng · đa so sánh · giả định của chỉ mục (dung sai làm tròn; số nguyên bằng hẳn), ghi DUY NHẤT biên nhận
+  `G6_tai_chay_tat_dinh.json` (gắn băm chỉ mục + từng tóm tắt + dấu mã nguồn hai lượt) vào thư mục thật. Phán: mọi phân
+  tích KHỚP ⇒ đạt; LỆCH khi dấu mã nguồn hai lượt TRÙNG ⇒ CHẶN (cùng mã + cùng dữ liệu khoá mà ra số khác: tóm tắt bị
+  sửa tay hoặc nhánh không tất định — báo bác sĩ đúng phân tích + đường dẫn số lệch; mở/cho qua là quyền bác sĩ); LỆCH
+  khi mã đã đổi sau lượt chạy (hay lượt cũ chưa ghi `dau_ma_nguon`) ⇒ bản nháp: chạy lại TRỌN SAP rồi tái chạy; biên
+  nhận thiếu, cũ (chỉ mục/tóm tắt đổi sau khi tái chạy) hay bản sao không chạy được ⇒ ◌ «chưa đo được» + bản nháp (không
+  bao giờ đạt). Không sửa tay biên nhận, tóm tắt hay chỉ mục; không nới dung sai. Đọc nhanh không chạy lại:
+  `python3 tools/tai_chay_g6.py kiem --study <mã>` (cùng hàm cổng gọi). Kiểm chéo SPSS/R (Đ5b) vẫn là TƯ VẤN.
 - **Kiểm chéo bằng phần mềm thứ hai (SPSS + R — TƯ VẤN, 14/11/2026):** sau G6-T1 (đã có `G6_analysis_summary.json`):
   `python3 tools/kiem_cheo_g6.py chay --study <mã>` — MỘT lệnh chạy trọn cầu nối SPSS lẫn R, ghi `G6_kiem_cheo.md`
   (`--thang-do "TÊN:mục1,…"` thêm Cronbach α); đọc nhanh không chạy phần mềm: `… trang-thai --study <mã>`. Không đổi
@@ -111,14 +123,14 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G6 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (18) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (19) của
 `tools/g6_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
 | Bên chịu trách nhiệm | Tiêu chí |
 |---|---|
 | `G6-T1` — agent `phan-tich-thong-ke` | G6-AUTO-00, G6-AUTO-02, G6-AUTO-03, G6-AUTO-04, G6-AUTO-05, G6-AUTO-06, G6-AUTO-07, G6-AUTO-08, G6-AUTO-10, G6-AUTO-11, G6-AUTO-14, G6-AUTO-16 |
-| `G6-T2\|G6-T4\|G6-T5\|G6-T1` — agent `meta-phan-tich` (tổng quan hệ thống có gộp định lượng); `mo-hinh-tien-luong` (thiết kế mô hình dự báo (prediction)); `nghien-cuu-dinh-tinh` (thiết kế định tính (qualitative)), ngược lại `phan-tich-thong-ke` | G6-AUTO-09, G6-AUTO-13, G6-AUTO-15 |
+| `G6-T2\|G6-T4\|G6-T5\|G6-T1` — agent `meta-phan-tich` (tổng quan hệ thống có gộp định lượng); `mo-hinh-tien-luong` (thiết kế mô hình dự báo (prediction)); `nghien-cuu-dinh-tinh` (thiết kế định tính (qualitative)), ngược lại `phan-tich-thong-ke` | G6-AUTO-09, G6-AUTO-13, G6-AUTO-15, G6-AUTO-17 |
 | `G6-T3` — agent `dien-giai-ket-qua` | G6-AUTO-12 |
 | `STATISTICIAN@G6-T1` — NGƯỜI STATISTICIAN quyết/ký; agent chuẩn bị hồ sơ + lệnh: `phan-tich-thong-ke` | G6-HUMAN-01 |
 | `^G4` — cổng tiền đề G4 (điều phối cổng đó chịu trách nhiệm) | G6-AUTO-01 |
