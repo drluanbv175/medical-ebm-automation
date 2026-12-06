@@ -2079,6 +2079,8 @@ class TronVong:
     # Tỷ lệ bị loại ở MỖI hộp loại trừ của sổ sàng lọc mô phỏng (so với hộp chính đứng trước) — theo tên hộp chuẩn.
     _TY_LE_LOAI_LUONG = (("sàng lọc tiêu đề", 0.9), ("trước sàng lọc", 0.3), ("báo cáo bị loại", 0.65),
                          ("không tìm được toàn văn", 0.03), ("không nhận can thiệp", 0.03), ("mất theo dõi", 0.05),
+                         # 05/12/2026: hộp lệch lịch của sổ bậc thang (không nhận điều kiện theo lịch đã phân bổ)
+                         ("không nhận điều kiện", 0.03),
                          ("loại khỏi phân tích", 0.05),
                          ("tiêu chuẩn tham chiếu", 0.06))
 
@@ -3472,17 +3474,33 @@ Kết luận tổng thể: {ket_luan}
             if not p_bt.is_file():
                 return {"loi": "chưa có bản thảo G7"}
 
-            def thieu(md: str) -> List[str]:
-                kq = K18.doi_chieu_ban_thao(md, self.thiet_ke)
+            import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+
+            # 05/12/2026: chuẩn riêng của biến thể thiết kế (CONSORT crossover 2019, CONSORT-SW 2018…) đo cùng chuẩn
+            # của mã chuỗi. Chuẩn không có tiêu chí (chưa đo được) ghi riêng theo hai loại, cùng luật với K17
+            # (`KCM.chuan_co_so_chua_do`): chuẩn CƠ SỞ của thiết kế/biến thể ⇒ kiem_gia_lap_16 coi là trượt; chuẩn CÓ
+            # ĐIỀU KIỆN (RECORD → CONSORT-ROUTINE…) ⇒ in ⚪, không tính đạt, không chặn
+            bien_the = KCM.bien_the_tu_meta(self._meta())
+            chua_do: Dict[str, List[str]] = {}
+            chua_do_dk: Dict[str, List[str]] = {}
+
+            def thieu(md: str, loai: str) -> List[str]:
+                kq = K18.doi_chieu_ban_thao(md, self.thiet_ke, bien_the=bien_the)
+                co_so = KCM.chuan_co_so_chua_do(kq)
+                chua_do[loai] = sorted(co_so)
+                chua_do_dk[loai] = sorted({c for c, _ly in kq.get("chua_do") or []} - co_so)
                 return sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "thieu")
 
-            ra: Dict[str, Any] = {"ban_thao_thieu": thieu(p_bt.read_text(encoding="utf-8"))}
+            ra: Dict[str, Any] = {"ban_thao_thieu": thieu(p_bt.read_text(encoding="utf-8"), "ban_thao"),
+                                  "bien_the": bien_the}
             try:
                 van = self._bao_cao_tong_hop_van()
             except RuntimeError as exc:
                 ra["loi"] = str(exc)
                 return ra
-            ra["bao_cao_thieu"] = thieu(van)
+            ra["bao_cao_thieu"] = thieu(van, "bao_cao")
+            ra["chua_do_chuan"] = chua_do
+            ra["chua_do_dieu_kien"] = chua_do_dk
             ra["bao_cao_cau_truc"] = list(HD.kiem_cau_truc_bao_cao(van).get("canh_bao") or [])
             return ra
         except Exception as exc:  # noqa: BLE001 — báo cáo không được sập vì phép kiểm phụ; CI phán «chưa đo»
