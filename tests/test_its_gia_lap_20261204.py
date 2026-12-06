@@ -631,15 +631,17 @@ def _ve_chuoi(csv_p: Path, ra: Path) -> int:
 
 def test_danh_muc_hinh_its_tu_bien_the():
     """ITS không có ước lượng thô/hiệu chỉnh ⇒ danh mục riêng: sơ đồ luồng + chuỗi thời gian (Bernal 2017, PMID
-    27283160), không đòi forest_uoc_luong của thuần tập; mẫu sơ đồ luồng trùng thuần tập (khung đề cương
-    đọc mã chuỗi)."""
+    27283160), không đòi forest_uoc_luong của thuần tập. Mẫu sơ đồ luồng: 05/12/2026 ITS có khuôn RIÊNG đếm điểm thời
+    gian, tách trước/sau mốc can thiệp (khung đề cương đọc biến thể) — khoá chi tiết ở
+    `tests/test_its_so_do_luong_20261205.py`."""
     assert BTTK.thiet_ke_hinh(_meta_its()) == "its"
     assert BTTK.thiet_ke_hinh({"gate_params": {"G1": {}}}) is None
     dm = VBD.DANH_MUC["its"]
     assert dm["bat_buoc"] == ["so_do_luong", "chuoi_thoi_gian"] and "forest_uoc_luong" not in dm["bat_buoc"]
     assert VBD.HINH["chuoi_thoi_gian"][:2] == ("bieu_do_bao_cao.py", "chuoi-thoi-gian")
     for hc in (False, True):
-        assert VBD.mau_so_do_luong("its", hc) == VBD.mau_so_do_luong("cohort", hc)
+        assert VBD.mau_so_do_luong("its", hc) != VBD.mau_so_do_luong("cohort", hc)
+        assert all(r["buoc"].startswith("Điểm thời gian") for r in VBD.mau_so_do_luong("its", hc))
 
 
 def test_lenh_chuoi_thoi_gian_ve_dung_he_so_g6(tmp_path):

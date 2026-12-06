@@ -216,9 +216,23 @@ MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
 }
 
 MAU_SO_DO_LUONG["dta_ma"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-DTA dùng cùng các hộp PRISMA 2020
-# 05/12/2026: ITS dùng CÙNG đối tượng mẫu của thuần tập — khung đề cương/khung bảng (đọc mã chuỗi cohort) nhận đúng các
-# hộp G6 tạo, không coi là sổ riêng của đề tài
-MAU_SO_DO_LUONG["its"] = MAU_SO_DO_LUONG["cohort"]
+# 05/12/2026 (chip «Sửa nhãn sơ đồ luồng của biến thể ITS»): chuỗi thời gian ngắt quãng có khuôn RIÊNG — đơn vị của
+# chuỗi là ĐIỂM THỜI GIAN (tháng/tuần của chuỗi tổng hợp), không phải người hay hồ sơ. Trước đó ITS mượn khuôn thuần
+# tập nên sổ, hình G6 và bản thảo G7 §1 ghi «Hồ sơ trong khung chọn mẫu…» cho 48 tháng của chuỗi. Khuôn: các điểm thời
+# gian trong khung của chuỗi → tách theo mốc can thiệp (Bernal 2017, PMID 27283160: chuỗi trước và sau can thiệp là hai
+# đoạn của mô hình hồi quy phân đoạn) → điểm bị loại kèm lý do (RECORD 2015 mục 13.1: lọc theo chất lượng và độ sẵn có
+# của dữ liệu thường quy) → điểm đưa vào phân tích. Thứ tự nhánh = mã giai đoạn 0 (trước), 1 (sau) của biến
+# `sau_can_thiep` — bộ giả lập đọc đúng thứ tự này. Hộp đầu mỗi nhánh tự nêu giai đoạn («Điểm thời gian trước can
+# thiệp») vì khung đề cương in các nhánh thành cột KHÔNG có tên nhánh (`khung_bieu_bang._buoc_tu_luong`).
+NHANH_ITS = ("Trước can thiệp", "Sau can thiệp")
+LY_DO_LOAI_ITS = ("Thiếu dữ liệu nguồn: ; Đổi định nghĩa đo lường: ; Sự kiện đồng thời ảnh hưởng chuỗi: ; "
+                  "Lý do khác: ")
+_TRUC_ITS = [("Điểm thời gian trong khung thời gian của chuỗi", "chinh", "", "")] + [
+    x for nh in NHANH_ITS for x in (
+        (f"Điểm thời gian {nh.lower()}", "chinh", nh, ""),
+        ("Điểm thời gian bị loại", "loai", nh, LY_DO_LOAI_ITS),
+        ("Điểm thời gian đưa vào phân tích", "chinh", nh, ""))]
+MAU_SO_DO_LUONG["its"] = _TRUC_ITS
 # 05/12/2026 (M7 bước 3, lượt trọn vòng ts3): trước–sau GHÉP CẶP có hộp riêng — khuôn thuần tập ghi «Loại khỏi phân
 # tích: thiếu dữ liệu kết cục chính», trong khi người ra khỏi phân tích ghép cặp là người KHÔNG CÓ LẦN ĐO SAU (TREND
 # 2004 mục 13: luồng qua từng giai đoạn, kể cả theo dõi). Hai mẫu khác nhau ở hai thời kỳ (không ghép cặp) không theo
@@ -263,7 +277,8 @@ MAU_SO_DO_LUONG_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {
         ("Đưa vào phân tích", "chinh", "", "")],
     "prediction": MAU_SO_DO_LUONG["prediction"],
 }
-MAU_SO_DO_LUONG_HOI_CUU["its"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
+# ITS gần như luôn dựng từ dữ liệu thường quy có sẵn — hồi cứu hay tiến cứu, đơn vị vẫn là điểm thời gian (cùng khuôn)
+MAU_SO_DO_LUONG_HOI_CUU["its"] = _TRUC_ITS
 MAU_SO_DO_LUONG_HOI_CUU["truoc_sau"] = _TRUC_HC[:3] + [
     ("Thuộc tiêu chuẩn loại trừ", "loai", "", _LY_DO_LOAI_TRU),
     ("Hồ sơ có lần đo trước", "chinh", "", ""),
