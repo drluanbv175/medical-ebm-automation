@@ -65,6 +65,28 @@ def test_loi_luy_dang_va_bao_toan_chu():
     assert not CTB.CANH_BAO_BAO_TOAN
 
 
+@pytest.mark.parametrize("vao,ra", [
+    # số ngay sau nhãn ước lượng (TB-SO-NHAN) — kể cả dạng giống nhóm nghìn «2.783»
+    ("OR = 2.783 (95% CI 1.53–5.04)", "OR = 2,783 (95% CI 1,53–5,04)"),
+    ("HR 1.25", "HR 1,25"),
+    ("aOR=3.41", "aOR=3,41"),
+    # khoảng tin cậy trong ngoặc (TB-KHOANG-KTC), có và không có nhãn «95% CI/KTC»
+    ("(1.20–9.70)", "(1,20–9,70)"),
+    ("(95% KTC 1.2–3.4)", "(95% KTC 1,2–3,4)"),
+    # khoảng giống nhóm nghìn (phần lẻ đúng 3 chữ số) không bị đọc nhầm là thập phân
+    ("(1.000–2.000)", "(1.000–2.000)"),
+])
+def test_luot_cuc_bo_doi_so_khi_khong_co_bo_nhan_dien_chung(vao, ra, monkeypatch):
+    """Lượt cục bộ (`doi_cuc_bo_an_toan`) là lớp đỡ khi bộ nhận diện chung `quet_dien_sai_kieu` không nạp được
+    (`_qdsk()` trả None ⇒ `sua_so_theo_bo_do` trả nguyên dòng). 06/12/2026: test đầu–cuối cũ đi qua lượt số chung nên
+    bỏ bước số-sau-nhãn hay bước khoảng-tin-cậy vẫn xanh (đột biến TB-SO-NHAN, TB-KHOANG-KTC sống sót trên CI) — chốt
+    này tắt lượt chung để đo đúng hai bước đó, cả trên lượt cục bộ trần lẫn qua cửa ra văn bản."""
+    assert CTB.doi_cuc_bo_an_toan(vao) == ra
+    monkeypatch.setattr(CTB, "_qdsk", lambda: None)
+    cau = f"Kết quả chính: {vao} ở nhóm can thiệp."
+    assert CTB.chuan_hoa_chu_vn(cau) == f"Kết quả chính: {ra} ở nhóm can thiệp."
+
+
 def test_loi_bo_qua_tltk_doan_tieng_anh_va_cot_nguyen_van():
     md = "\n".join([
         "# Đặt vấn đề", "So sánh A vs B tại 2026-01-02.",
