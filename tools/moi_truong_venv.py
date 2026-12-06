@@ -32,7 +32,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Iterable, List, Optional, Sequence, Set
+from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 TOOLS = Path(__file__).resolve().parent
 ROOT = TOOLS.parent
@@ -107,6 +107,48 @@ def _tep_cua_module(ten: str) -> Optional[Path]:
     return None
 
 
+# Bộ nhớ đệm tên-import theo TỆP (06/12/2026): đo cả chuỗi cổng (32 điểm vào) từng parse lại cùng một tệp app/
+# tới 32 lần — 4.661 lần ast.parse, 45 s trên Mac, 150 s trên lane Windows của CI. Khoá gồm mtime_ns + kích thước
+# ⇒ tệp vừa sửa được parse lại; kết quả mỗi tệp chỉ phụ thuộc nội dung tệp và tên module của nó, nên dùng lại được
+# giữa các điểm vào.
+_TEN_IMPORT_DEM: Dict[Tuple[str, str, int, int], Optional[Tuple[str, ...]]] = {}
+
+
+def _ten_import_cua_tep(tep: Path, ten_module: str) -> Optional[Tuple[str, ...]]:
+    """Mọi tên module mà `tep` nhập (tính cả import muộn trong hàm, import tương đối đã quy về tên tuyệt đối).
+
+    None khi không đọc/parse được tệp (người gọi bỏ qua tệp đó như trước)."""
+    try:
+        st = tep.stat()
+    except OSError:
+        return None
+    khoa = (str(tep), ten_module, st.st_mtime_ns, st.st_size)
+    if khoa in _TEN_IMPORT_DEM:
+        return _TEN_IMPORT_DEM[khoa]
+    try:
+        cay = ast.parse(tep.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError):
+        _TEN_IMPORT_DEM[khoa] = None
+        return None
+    la_goi = tep.name == "__init__.py"
+    ket_qua: List[str] = []
+    for nut in ast.walk(cay):
+        if isinstance(nut, ast.Import):
+            ket_qua.extend(a.name for a in nut.names)
+        elif isinstance(nut, ast.ImportFrom) and nut.level == 0 and nut.module:
+            ket_qua.append(nut.module)
+        elif isinstance(nut, ast.ImportFrom) and nut.level > 0:  # import tương đối trong gói app/, runtime/
+            goc = ten_module.split(".")
+            goc = goc if la_goi else goc[:-1]
+            goc = goc[: len(goc) - (nut.level - 1)] if nut.level > 1 else goc
+            if nut.module:
+                ket_qua.append(".".join(goc + [nut.module]))
+            else:  # «from . import x» — x là module con
+                ket_qua.extend(".".join(goc + [a.name]) for a in nut.names)
+    _TEN_IMPORT_DEM[khoa] = tuple(ket_qua)
+    return _TEN_IMPORT_DEM[khoa]
+
+
 def thu_vien_cua_script(script: Path) -> Set[str]:
     """Thư viện NGOÀI mà `script` cần — đi bắc cầu qua module cục bộ, tính cả import muộn trong hàm (đo bằng ast)."""
     chuan = set(getattr(sys, "stdlib_module_names", ()))
@@ -114,43 +156,27 @@ def thu_vien_cua_script(script: Path) -> Set[str]:
     ngoai: Set[str] = set()
 
     def _duyet(tep: Path, ten_module: str) -> None:
-        try:
-            cay = ast.parse(tep.read_text(encoding="utf-8"))
-        except (OSError, SyntaxError, ValueError):
+        cac_ten = _ten_import_cua_tep(tep, ten_module)
+        if cac_ten is None:
             return
-        la_goi = tep.name == "__init__.py"
-        for nut in ast.walk(cay):
-            cac_ten: List[str] = []
-            if isinstance(nut, ast.Import):
-                cac_ten = [a.name for a in nut.names]
-            elif isinstance(nut, ast.ImportFrom) and nut.level == 0 and nut.module:
-                cac_ten = [nut.module]
-            elif isinstance(nut, ast.ImportFrom) and nut.level > 0:  # import tương đối trong gói app/, runtime/
-                goc = ten_module.split(".")
-                goc = goc if la_goi else goc[:-1]
-                goc = goc[: len(goc) - (nut.level - 1)] if nut.level > 1 else goc
-                if nut.module:
-                    cac_ten = [".".join(goc + [nut.module])]
-                else:  # «from . import x» — x là module con
-                    cac_ten = [".".join(goc + [a.name]) for a in nut.names]
-            for ten in cac_ten:
-                dau = ten.split(".")[0]
-                if dau == "__future__" or dau in chuan:
-                    continue
-                tep_con = _tep_cua_module(ten) or _tep_cua_module(dau)
-                if tep_con is not None:
-                    khoa = ten if dau in ("app", "runtime") else dau
-                    if khoa not in da_xem:
-                        da_xem.add(khoa)
-                        _duyet(tep_con, khoa)
-                        if "." in khoa:  # nạp app.x.y thì __init__ của gói cha cũng chạy
-                            cha = khoa.rsplit(".", 1)[0]
-                            tep_cha = _tep_cua_module(cha)
-                            if tep_cha is not None and cha not in da_xem:
-                                da_xem.add(cha)
-                                _duyet(tep_cha, cha)
-                elif dau not in ("app", "runtime"):
-                    ngoai.add(dau)
+        for ten in cac_ten:
+            dau = ten.split(".")[0]
+            if dau == "__future__" or dau in chuan:
+                continue
+            tep_con = _tep_cua_module(ten) or _tep_cua_module(dau)
+            if tep_con is not None:
+                khoa = ten if dau in ("app", "runtime") else dau
+                if khoa not in da_xem:
+                    da_xem.add(khoa)
+                    _duyet(tep_con, khoa)
+                    if "." in khoa:  # nạp app.x.y thì __init__ của gói cha cũng chạy
+                        cha = khoa.rsplit(".", 1)[0]
+                        tep_cha = _tep_cua_module(cha)
+                        if tep_cha is not None and cha not in da_xem:
+                            da_xem.add(cha)
+                            _duyet(tep_cha, cha)
+            elif dau not in ("app", "runtime"):
+                ngoai.add(dau)
 
     _duyet(Path(script), Path(script).stem)
     return ngoai
