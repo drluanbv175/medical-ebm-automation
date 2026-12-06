@@ -3876,6 +3876,12 @@ def main():
     if bool(args.time) != bool(args.event):
         print("✗ DỪNG: --time và --event phải đi CÙNG NHAU (thiết kế sống còn cần cả hai).")
         sys.exit(1)
+    if args.time and args.event and str(args.time).strip().lower() == str(args.event).strip().lower():
+        # 06/12/2026 (sửa Cox lấy nhầm biến thời gian làm biến cố): biến thời gian làm cột biến cố ⇒ mọi giá trị > 0 là
+        # «biến cố», HR vô nghĩa mà vẫn chạy ra số — dừng trước khi mở dữ liệu
+        print(f"✗ DỪNG: --event `{args.event}` trùng --time — --event phải là CHỈ BÁO biến cố (1 = biến cố, 0 = kiểm "
+              "duyệt; ma trận mục tiêu–biến, vai «su_kien»).")
+        sys.exit(1)
     if args.time and args.event and not args.group:
         print("✗ DỪNG: Cox PH cần --group (biến phơi nhiễm/exposure chính của mô hình).")
         sys.exit(1)

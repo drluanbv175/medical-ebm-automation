@@ -391,6 +391,8 @@ cox.zph(cox_adj)  # p > 0.05 = PH thỏa
 summary(cox_adj)$conf.int
 ```
 
+> **Cột biến cố Cox THEO MA TRẬN (06/12/2026):** ma trận mục tiêu–biến của đề tài sống còn khai kết cục chính là BIẾN THỜI GIAN (`thoi_gian_den_su_kien`) và chỉ báo biến cố ở vai `su_kien` (1 = biến cố, 0 = kiểm duyệt) — bố cục bắt buộc của bien-so-nghien-cuu. `run_g6_auto.ap_su_kien_cox` lấy thời gian = kết cục chính, biến cố = biến vai `su_kien` cho MỌI đường Cox/KM (03_analysis.R `Surv(time, event)`, CLI Python, độ nhạy, cú pháp SPSS xem trước, A7); trước bản vá các đường này lấy chính biến thời gian làm cột biến cố. G6 DỪNG (không đoán theo tên biến) khi kết cục chính là biến thời gian mà ma trận thiếu vai `su_kien`, ma trận khai hai biến thời gian khác nhau, biến `su_kien` vắng trong từ điển G5 hoặc Choices ngoài mã 0/1 (thiếu mã 1) — việc tiếp thuộc bien-so-nghien-cuu/quan-ly-du-lieu. Soạn `G6_DAC_TA_SAP.json`: `tham_so.time` = biến thời gian, `tham_so.event` = biến vai `su_kien`; `event` trùng `time` ⇒ `chay_sap_g6.py kiem` báo LỖI và `run_stats_analysis.py` DỪNG trước khi mở dữ liệu. Nguy cơ cạnh tranh (mã 0/1/2) đi đường riêng. Nhật ký `audit/nhat-ky/2026-12-06-cox-su-kien-theo-ma-tran.md`.
+
 > **Sống còn nâng cao (2026-07-04):** `run_g6_auto.py`/script Python đi kèm (dùng `lifelines`) đã CHẠY THẬT Cox + Kaplan-Meier cơ bản (2 nhóm, log-rank, HR thô/hiệu chỉnh). Khi cần **nguy cơ cạnh tranh (competing risks)**, mô hình **ensemble sống còn** (Random Survival Forest, Gradient Boosting, Survival SVM) cho dữ liệu phi tuyến/nhiều biến, hoặc chỉ số đánh giá mô hình chuẩn (**c-index Harrell/Uno, Brier score, AUC theo thời gian**) — dùng skill `scikit-survival` (sksurv), phần agent hiện chưa có.
 
 ---
