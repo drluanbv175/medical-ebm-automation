@@ -585,6 +585,8 @@ Kích hoạt khi nghiên cứu thực hiện tại đơn vị có tính đặc t
 
 - Hồ sơ G2 nay tự lấy «Thời gian nghiên cứu» từ `gate_params.G1.study_period` và «Lý do cần nghiên cứu tại bối cảnh Việt Nam» từ `G1.knowledge_gap` (đo: hai ô này hỏi lại ở cả 15 kịch bản giả lập) — chốt hai khoá ở G1 thì PI không gõ lại; phiếu đồng thuận tiếng Anh vẫn là việc DỊCH của người.
 
+- **Cửa ra trình bày chung (06/12/2026):** hồ sơ Hội đồng Đạo đức, phiếu đồng thuận, mẫu BVQY175 lưu qua `chuan_trinh_bay.lam_sach_tai_lieu(doc, giu_hoa=True)` (giữ bố cục và chữ hoa của mẫu chính thức, vẫn chuẩn chữ K11); hồ sơ hệ dựng từ đầu qua `ap_dinh_dang_tai_lieu(doc)`. Đo trước khi trình: `python3 tools/kiem_trinh_bay_nghien_cuu.py --study <mã>` — lớp `mau_chinh_thuc`/`nop` không được còn mã nội bộ (K8) hay chữ «DRAFT»; hồ sơ đã nộp thì không sửa tại chỗ.
+
 ## Ranh giới
 KHÔNG tự phê duyệt đạo đức · KHÔNG bịa số IRB/mã đăng ký · KHÔNG tự chạy `tools/approve_gate.py` thay bác sĩ · DMP vận hành/khóa DB thuộc `quan-ly-du-lieu` (G5).
 

@@ -1771,9 +1771,23 @@ def make_table1(df, exposure, covariates):
     return tbl
 
 
+def _chuan_he():
+    """Nạp cửa ra chuẩn trình bày của hệ (06/12/2026): `chuan_trinh_bay` (Word) + `bieu_do_chung` (hình). Script
+    nằm ở exports/<đề tài>/<thư mục>/ nên repo ở parents[3] — đúng đường mà _require_locked_dataset đã dùng."""
+    import sys as _sys
+    _goc = str(Path(__file__).resolve().parents[3] / "tools")
+    if _goc not in _sys.path:
+        _sys.path.insert(0, _goc)
+    import bieu_do_chung as _BDC
+    import chuan_trinh_bay as _CTB
+    return _CTB, _BDC
+
+
 def plot_km(df, time_col, outcome, exposure, out_path):
     print("\n📈 Vẽ Kaplan-Meier...")
-    fig, ax = plt.subplots(figsize=(9, 6))
+    _CTB, _BDC = _chuan_he()
+    _BDC.plt_chuan()
+    fig, ax = plt.subplots(figsize=(7, 4.6))
     for grp_val, color in zip([0, 1], ["#2E9FDF", "#E7B800"]):
         sub = df[df[exposure] == grp_val]
         if sub.empty:
@@ -1790,18 +1804,17 @@ def plot_km(df, time_col, outcome, exposure, out_path):
             event_observed_A=g0[outcome],
             event_observed_B=g1[outcome]
         )
-        ax.text(0.65, 0.08, f"Log-rank p = {fmt_pval(res.p_value)}",
-                transform=ax.transAxes, fontsize=11,
+        ax.text(0.65, 0.08, f"Log-rank: {_BDC.p_chu(float(res.p_value))}",
+                transform=ax.transAxes,
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
-    ax.set_xlabel("Thời gian theo dõi (tháng)", fontsize=12)
-    ax.set_ylabel("Xác suất không có biến cố", fontsize=12)
-    ax.set_title(f"Kaplan-Meier — {exposure} vs {outcome}", fontsize=13)
-    ax.legend(fontsize=10)
+    # Không đặt tiêu đề trong hình: chú thích hình nằm ở văn bản (chuẩn trình bày hình của hệ).
+    ax.set_xlabel("Thời gian theo dõi (tháng)")
+    ax.set_ylabel("Xác suất không có biến cố")
+    ax.legend()
     ax.set_ylim(0, 1.05)
     ax.grid(alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=300, bbox_inches="tight")
-    plt.close()
+    _BDC.dinh_dang_truc(ax, "vi")
+    _BDC.luu(fig, Path(out_path), dinh_dang=(Path(out_path).suffix.lstrip(".") or "png",))
     print(f"   → KM curve: {out_path}")
 
 
@@ -1903,7 +1916,7 @@ def export_docx(tbl1, cox_res, km_path, out_path, study_name, exposure, outcome,
         return
     doc = Document()
     doc.add_heading(f"Kết quả phân tích — {study_name}", 0)
-    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%d/%m/%Y %H:%M')}")
     doc.add_paragraph(f"Biến: {exposure}/{outcome}/{time_col}")
     doc.add_paragraph("⚠️ Cần bác sĩ kiểm chứng.")
     doc.add_heading("Bảng 1. Đặc điểm nền", 1)
@@ -1926,11 +1939,13 @@ def export_docx(tbl1, cox_res, km_path, out_path, study_name, exposure, outcome,
             for i, val in enumerate(row):
                 cells[i].text = str(val)
     if km_path and Path(km_path).exists():
-        doc.add_heading("Biểu đồ Kaplan-Meier", 1)
+        doc.add_heading("Hình 1. Đường cong Kaplan–Meier", 1)
         doc.add_picture(str(km_path), width=Inches(5.5))
     doc.add_paragraph(
         "\nCần bác sĩ kiểm chứng. Kết quả chỉ có giá trị khi dữ liệu thật đã qua QC."
     )
+    _CTB, _BDC = _chuan_he()
+    _CTB.ap_dinh_dang_tai_lieu(doc)  # cửa ra Word chung: phông chuẩn + chuẩn chữ tiếng Việt K11
     doc.save(out_path)
     print(f"   → DOCX: {out_path}")
 
@@ -2039,7 +2054,7 @@ Cách dùng:
       --covariates __COVARS_DEFAULT__
 
 Đầu ra:
-  G6_results_table1.xlsx  — Table 1 đặc điểm nền (ca vs chứng)
+  G6_results_table1.xlsx  — Bảng 1 đặc điểm nền (ca so với chứng)
   G6_results_main.xlsx    — Logistic thô + hiệu chỉnh (OR, 95%CI)
   G6_results.docx         — Báo cáo Word
 
@@ -2233,7 +2248,7 @@ def _safe_cell(value):
 
 
 def make_table1(df, outcome, covariates):
-    print("\n📊 Tạo Table 1 (Ca vs Chứng)...")
+    print("\n📊 Tạo Bảng 1 (nhóm ca so với nhóm chứng)...")
     grp0 = df[df[outcome] == 0]
     grp1 = df[df[outcome] == 1]
     n0, n1 = len(grp0), len(grp1)
@@ -2348,6 +2363,18 @@ def run_logistic(df, outcome, exposure, covariates):
     return pd.DataFrame(results)
 
 
+def _chuan_he():
+    """Nạp cửa ra chuẩn trình bày của hệ (06/12/2026): `chuan_trinh_bay` (Word) + `bieu_do_chung` (hình). Script
+    nằm ở exports/<đề tài>/<thư mục>/ nên repo ở parents[3] — đúng đường mà _require_locked_dataset đã dùng."""
+    import sys as _sys
+    _goc = str(Path(__file__).resolve().parents[3] / "tools")
+    if _goc not in _sys.path:
+        _sys.path.insert(0, _goc)
+    import bieu_do_chung as _BDC
+    import chuan_trinh_bay as _CTB
+    return _CTB, _BDC
+
+
 def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
     try:
         from docx import Document
@@ -2356,7 +2383,7 @@ def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
         return
     doc = Document()
     doc.add_heading(f"Kết quả phân tích (Case-control) — {study_name}", 0)
-    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%d/%m/%Y %H:%M')}")
     doc.add_paragraph(f"Biến: phơi nhiễm={exposure} | ca/chứng={outcome}")
     if matched:
         doc.add_paragraph(
@@ -2366,7 +2393,7 @@ def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
             "với biến strata) để có ước lượng đúng."
         )
     doc.add_paragraph("⚠️ Cần bác sĩ kiểm chứng.")
-    doc.add_heading("Bảng 1. Đặc điểm nền (Ca vs Chứng)", 1)
+    doc.add_heading("Bảng 1. Đặc điểm nền (nhóm ca so với nhóm chứng)", 1)
     t = doc.add_table(rows=1, cols=len(tbl1.columns))
     t.style = "Light Shading Accent 1"
     for i, col in enumerate(tbl1.columns):
@@ -2388,6 +2415,8 @@ def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
     doc.add_paragraph(
         "\nCần bác sĩ kiểm chứng. Kết quả chỉ có giá trị khi dữ liệu thật đã qua QC."
     )
+    _CTB, _BDC = _chuan_he()
+    _CTB.ap_dinh_dang_tai_lieu(doc)  # cửa ra Word chung: phông chuẩn + chuẩn chữ tiếng Việt K11
     doc.save(out_path)
     print(f"   → DOCX: {out_path}")
 

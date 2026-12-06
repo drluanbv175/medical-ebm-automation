@@ -143,8 +143,11 @@ def luu(fig, dich: Path, dinh_dang: Sequence[str] = ("png", "pdf"),
         so_lieu: Optional[Dict[str, Any]] = None) -> List[Path]:
     """Ghi hình ra PNG (300 dpi) + PDF vector cùng tên gốc; `so_lieu` ⇒ thêm `<tên>.json` (số liệu đã vẽ).
 
-    Ghi qua tệp tạm rồi đổi tên (không để lại tệp dở nếu lỗi giữa chừng)."""
-    plt = plt_chuan()
+    Ghi qua tệp tạm rồi đổi tên (không để lại tệp dở nếu lỗi giữa chừng).
+
+    06/12/2026: đây là CỬA RA DUY NHẤT ghi hình của hệ nghiên cứu. Không gọi lại `plt_chuan()` ở đây — hình đã vẽ xong,
+    đặt lại rcParams lúc lưu chỉ làm lệch các hình vẽ SAU đó của bộ gọi có rcParams riêng (vd `khung_bieu_bang`)."""
+    import matplotlib.pyplot as plt  # noqa: PLC0415 — hình đã tồn tại nên pyplot đã nạp với backend của bộ gọi
     dich = Path(dich)
     dich.parent.mkdir(parents=True, exist_ok=True)
     goc = dich.with_suffix("")

@@ -107,6 +107,7 @@ _REPO = _TOOLS.parent
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 
+import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
 import danh_muc_trich_dan as DMTD  # noqa: E402
 import ho_so_hdd_bvqy175 as HDD  # noqa: E402
 import ho_so_nguon_chung as HSC  # noqa: E402
@@ -1533,6 +1534,7 @@ def dung_de_xuat(mau: Path, out: Path, d: dict, nhat_ky: list[str]) -> Path:
         q = ps[i]
         for t in dong:
             q = HDD.chen_sau(q, t, size=CO_CHU_BANG + 1)
+    CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     tai_lieu.save(str(out))
     return out
 
@@ -2032,6 +2034,7 @@ def dung_dang_ky(mau: Path, out: Path, d: dict, hien_cn: dict, nhat_ky: list[str
             HDD.dat_text(ps[i], gia_tri, giu_dinh_dang=True)
     _dien_vung(tai_lieu, "Đăng ký chủ trì thực hiện nhiệm vụ", "Hồ sơ gồm có",
                lambda bc: bc.doan(d["dang_ky"]["ten_de_tai"], bold=True), nhat_ky)
+    CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     tai_lieu.save(str(out))
     return out
 
@@ -2285,6 +2288,7 @@ def _dung_thuyet_minh(mau: Path, out: Path, d: dict, hien_ds: list[dict], nhat_k
             f"{gia_tri}: dự toán và giải trình các khoản chi theo định mức hiện hành — công cụ không điền số tiền, "
             "định mức hay phương thức khoán chi.")
         ps = tai_lieu.paragraphs
+    CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     tai_lieu.save(str(out))
     return out
 
@@ -2335,6 +2339,7 @@ def dung_ly_lich(mau: Path, out: Path, nguoi: dict, rec: dict, hien: dict, nhat_
     bang = next((t for t in tai_lieu.tables if t.rows and "Họ và tên" in t.rows[0].cells[0].text), None)
     if bang is None:
         nhat_ky.append("bảng lý lịch (dòng «1. Họ và tên»)")
+        CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
         tai_lieu.save(str(out))
         return out
     sp = " " * 8
@@ -2403,6 +2408,7 @@ def dung_ly_lich(mau: Path, out: Path, nguoi: dict, rec: dict, hien: dict, nhat_
                 p = c.add_paragraph()
                 p.alignment = 1
                 _run(p, ten, bold=True, size=13)
+    CTB.lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     tai_lieu.save(str(out))
     return out
 

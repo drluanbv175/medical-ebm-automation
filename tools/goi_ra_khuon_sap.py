@@ -53,6 +53,10 @@ for _luong in (sys.stdout, sys.stderr):  # Windows cp1252 làm hỏng print() ti
         pass
 
 BASE = Path(__file__).resolve().parents[1]
+if str(BASE / "tools") not in sys.path:
+    sys.path.insert(0, str(BASE / "tools"))
+import chuan_trinh_bay as _CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
+
 SCHEMA = "goi_ra_khuon_sap/v1"
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 
@@ -186,6 +190,7 @@ def _docx_trang(trang: Dict[str, Any], hang: Dict[str, List[str]], p3: str, ra: 
     tl.add_heading("Thống kê viên rà", level=2)
     for nhan in ("Họ và tên", "Chữ ký", "Ngày"):
         tl.add_paragraph(f"{nhan}: ……………………………………")
+    _CTB.ap_dinh_dang_tai_lieu(tl)  # cửa ra Word chung: phông chuẩn + chuẩn chữ K11
     tl.save(str(ra))
 
 

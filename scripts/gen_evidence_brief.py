@@ -95,6 +95,9 @@ def write_docx(path: Path) -> None:
                     p = doc.add_paragraph(style="List Bullet")
                     p.add_run(f"{label}: ").bold = True
                     p.add_run(str(s[key]))
+    from app.utils.cua_ra_docx import chuan_hoa_docx  # noqa: PLC0415 — cửa ra Word chung (06/12/2026)
+
+    chuan_hoa_docx(doc)
     doc.save(str(path))
 
 

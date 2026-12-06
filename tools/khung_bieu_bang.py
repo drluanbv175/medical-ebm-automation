@@ -1811,8 +1811,11 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
         fig = _ve_so_do_chu_de(plt, d.get("goc") or "Câu hỏi nghiên cứu")
     else:
         raise ValueError(f"kiểu hình chưa hỗ trợ: {kieu}")
-    fig.savefig(dich, dpi=300, bbox_inches="tight", metadata={"Software": None})
-    plt.close(fig)
+    # 06/12/2026: lưu qua cửa ra chung của hình (`bieu_do_chung.luu`: 300 dpi, siêu dữ liệu tối thiểu, ghi tệp tạm rồi
+    # đổi tên) — không gọi savefig rời ở bộ sinh.
+    import bieu_do_chung as BDC  # noqa: PLC0415
+
+    BDC.luu(fig, dich, dinh_dang=(dich.suffix.lstrip(".") or "png",))
     return dich
 
 

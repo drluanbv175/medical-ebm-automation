@@ -74,6 +74,7 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
+import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra trình chiếu chung (06/12/2026)
 import clinical_checkpoint as CC  # noqa: E402  (một bộ mẫu PII dùng chung với biên bản hội đồng)
 import hoi_dong_cong as HD  # noqa: E402
 
@@ -1578,6 +1579,7 @@ def ghi_pptx(trang: Sequence[TrangPptx], dich: Path) -> Path:
     dich = Path(dich)
     dich.parent.mkdir(parents=True, exist_ok=True)
     tam = dich.with_name(dich.stem + ".tam.pptx")
+    CTB.ap_chuan_chu_vn_pptx(prs)  # cửa ra trình chiếu chung: chuẩn chữ tiếng Việt K11
     prs.save(str(tam))
     os.replace(tam, dich)
     return dich
