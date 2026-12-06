@@ -15,9 +15,13 @@ LÀM GÌ
   2. Lượt nền: mọi test khai báo phải XANH khi chưa đột biến — nền đỏ ⇒ không đo được đột biến, báo ĐỎ.
   3. Từng đột biến: thay `cu` bằng `moi`, xoá __pycache__, chạy test; test đỏ = «bắt được», test xanh = «SỐNG SÓT» ⇒ ĐỎ.
      Tệp LUÔN được phục hồi nguyên byte (kể cả khi ngắt giữa chừng).
+  4. ⚪ CHƯA ĐO ĐƯỢC (07/12/2026): `--chi` nêu mã không có trong sổ của bản được đo, hoặc không còn đột biến nào để
+     chạy ⇒ liệt kê mã vắng, mã thoát 2 — «0 đột biến» KHÔNG BAO GIỜ được in thành kết quả đạt. Mã chỉ có
+     trong sổ ở thư mục làm việc (chưa commit) thì gợi ý commit rồi chạy lại; mã là tiền tố thì gợi ý mã đầy đủ.
   Mặc định đo trên một worktree TẠM của HEAD (rồi xoá) để không làm tiến trình khác trong cùng worktree nạp nhầm
   mã đột biến; `--tai-cho` đột biến ngay trong repo — chỉ cho bản checkout dùng một lần (CI).
-Mã thoát: 0 mọi đột biến bị bắt · 1 có đột biến sống sót / sổ lệch / nền đỏ · 2 không đo được (thiếu sổ, thiếu pytest).
+Mã thoát: 0 mọi đột biến bị bắt · 1 có đột biến sống sót / sổ lệch / nền đỏ · 2 không đo được (thiếu sổ, thiếu pytest,
+mã `--chi` vắng khỏi sổ, 0 đột biến để chạy). Đỏ (1) thắng ⚪ (2) khi cùng có.
 
 Dùng:  python tools/kiem_dot_bien_dinh_ky.py [--chi MA[,MA…]] [--json] [--goc <thư mục repo>] [--tai-cho]
 Cần bác sĩ kiểm chứng.
@@ -109,11 +113,16 @@ def thu_dot_bien(goc: Path, m: Dict[str, Any]) -> Dict[str, Any]:
 
 def chay(goc: Path, chi: Optional[List[str]] = None) -> Dict[str, Any]:
     ds = doc_so(goc)
+    ma_vang: List[str] = []
     if chi:
+        co = {m["ma"] for m in ds}
+        # 07/12/2026: mã vắng khỏi sổ của bản được đo (gõ sai, tiền tố, mục mới chưa commit) trước đây bị lọc im lặng ⇒
+        # «0 đột biến … mọi đột biến bị bắt», mã 0 (xanh giả). Giữ lại để báo ⚪.
+        ma_vang = [ma for ma in dict.fromkeys(chi) if ma not in co]
         ds = [m for m in ds if m["ma"] in chi]
     loi_so = kiem_so(goc, ds)
-    ket: Dict[str, Any] = {"so_dot_bien": len(ds), "loi_so": loi_so, "nen_do": [], "ket_qua": []}
-    if loi_so:
+    ket: Dict[str, Any] = {"so_dot_bien": len(ds), "ma_vang": ma_vang, "loi_so": loi_so, "nen_do": [], "ket_qua": []}
+    if loi_so or not ds:
         return ket
     for test in dict.fromkeys(m["test"] for m in ds):
         rc = chay_test(goc, test)
@@ -147,9 +156,34 @@ def tao_ban_sao(goc: Path, thu_muc: Optional[Path] = None) -> Optional[Path]:
 
 
 def ma_thoat(ket: Dict[str, Any]) -> int:
+    """0 chỉ khi CÓ đột biến đã chạy và mọi cái bị bắt; đỏ (1) thắng ⚪ (2)."""
     if ket["loi_so"] or ket["nen_do"] or any(x["ket_qua"] != "bat_duoc" for x in ket["ket_qua"]):
         return 1
+    if ket.get("ma_vang") or not ket["ket_qua"]:
+        return 2   # «không đo được» ≠ «ổn»: 0 đột biến đã chạy, hoặc có mã yêu cầu mà không đo
     return 0
+
+
+def ma_chi_o_thu_muc_lam_viec(goc: Path, ma_vang: List[str]) -> List[str]:
+    """Mã vắng ở bản HEAD được đo nhưng CÓ trong sổ của thư mục làm việc (mục mới chưa commit)."""
+    if not ma_vang:
+        return []
+    try:
+        co = {m.get("ma") for m in json.loads((goc / SO).read_text(encoding="utf-8")).get("dot_bien") or []
+              if isinstance(m, dict)}
+    except (OSError, ValueError, AttributeError):
+        return []
+    return [ma for ma in ma_vang if ma in co]
+
+
+def goi_y_tien_to(goc: Path, ma: str, toi_da: int = 5) -> List[str]:
+    """Mã đầy đủ trong sổ bắt đầu bằng `ma` (khi người gọi gõ tiền tố — `--chi` chỉ nhận mã đầy đủ)."""
+    try:
+        ds = json.loads((goc / SO).read_text(encoding="utf-8")).get("dot_bien") or []
+    except (OSError, ValueError, AttributeError):
+        return []
+    return [m["ma"] for m in ds if isinstance(m, dict) and isinstance(m.get("ma"), str)
+            and m["ma"] != ma and m["ma"].startswith(ma)][:toi_da]
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -188,10 +222,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         if ban_sao is not None:
             subprocess.run(["git", "-C", str(goc), "worktree", "remove", "--force", str(ban_sao)],
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if ban_sao is not None:
+        ket["chua_commit"] = ma_chi_o_thu_muc_lam_viec(goc, ket["ma_vang"])
     if a.json:
         print(json.dumps(ket, ensure_ascii=False, indent=1))
         return ma_thoat(ket)
     print(f"KIỂM ĐỘT BIẾN ĐỊNH KỲ — {ket['so_dot_bien']} đột biến")
+    for x in ket["ma_vang"]:
+        print(f"  ⚪ CHƯA ĐO ĐƯỢC: mã «{x}» không có trong sổ của bản được đo")
+        if x in ket.get("chua_commit", []):
+            print("     ↳ mã có trong sổ ở thư mục làm việc nhưng CHƯA COMMIT — lượt mặc định đo HEAD: "
+                  "commit rồi chạy lại")
+        tien_to = goi_y_tien_to(noi_chay, x)
+        if tien_to:
+            print(f"     ↳ --chi nhận MÃ ĐẦY ĐỦ, không nhận tiền tố; mã bắt đầu bằng «{x}»: {', '.join(tien_to)}")
     for x in ket["loi_so"]:
         print(f"  ✗ SỔ LỆCH: {x}")
     for x in ket["nen_do"]:
@@ -200,8 +244,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         dau = "✅ bắt được" if x["ket_qua"] == "bat_duoc" else "❌ SỐNG SÓT"
         print(f"  {dau} {x['ma']} — {x['chot']} (pytest mã {x['ma_pytest']})")
     ma = ma_thoat(ket)
-    print("KẾT: mọi đột biến bị bắt" if ma == 0
-          else "KẾT: CHỐT MỤC — sửa test/chốt tại nguồn, không xoá đột biến khỏi sổ")
+    if ma == 0:
+        print("KẾT: mọi đột biến bị bắt")
+    elif ma == 2:
+        print("KẾT: ⚪ CHƯA ĐO ĐƯỢC — " + ("không có đột biến nào để chạy" if not ket["ket_qua"]
+                                          else f"{len(ket['ma_vang'])} mã yêu cầu không được đo")
+              + "; đây KHÔNG phải kết quả đạt")
+    else:
+        print("KẾT: CHỐT MỤC — sửa test/chốt tại nguồn, không xoá đột biến khỏi sổ")
     print("Cần bác sĩ kiểm chứng.")
     return ma
 

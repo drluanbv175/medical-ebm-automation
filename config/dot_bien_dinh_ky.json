@@ -5832,6 +5832,38 @@
    "cu": "    if x not in van:\n        return False\n",
    "moi": "    pass\n",
    "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "KDB-RONG-MA-VANG",
+   "chot": "[kiểm đột biến] mã --chi vắng khỏi sổ của bản được đo được giữ lại để báo ⚪",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        ma_vang = [ma for ma in dict.fromkeys(chi) if ma not in co]\n",
+   "moi": "        ma_vang = []\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
+  },
+  {
+   "ma": "KDB-RONG-MA-VANG-THOAT",
+   "chot": "[kiểm đột biến] một phần mã --chi vắng ⇒ mã 2, không phải 0",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if ket.get(\"ma_vang\") or not ket[\"ket_qua\"]:\n",
+   "moi": "    if not ket[\"ket_qua\"]:\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
+  },
+  {
+   "ma": "KDB-RONG-0-DOT-BIEN",
+   "chot": "[kiểm đột biến] 0 đột biến đã chạy ⇒ mã 2, không bao giờ «mọi đột biến bị bắt»",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if ket.get(\"ma_vang\") or not ket[\"ket_qua\"]:\n",
+   "moi": "    if ket.get(\"ma_vang\"):\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
+  },
+  {
+   "ma": "KDB-RONG-CHUA-COMMIT",
+   "chot": "[kiểm đột biến] mã chỉ có trong sổ chưa commit ⇒ gợi ý commit rồi chạy lại",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        ket[\"chua_commit\"] = ma_chi_o_thu_muc_lam_viec(goc, ket[\"ma_vang\"])\n",
+   "moi": "        ket[\"chua_commit\"] = []\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
   }
  ]
 }
