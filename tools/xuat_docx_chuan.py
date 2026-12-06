@@ -37,8 +37,11 @@ BASE = Path(__file__).resolve().parents[1]
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 
+# BAN_SAO_LUU_RE: luật «bản sao lưu cạnh tệp gốc» lấy từ MỘT nguồn — bộ đo trình bày (đột biến TB-BAK-LUU-TRU);
+# bộ đo chỉ import thư viện chuẩn ở cấp mô-đun nên nạp rẻ và không vòng import.
 import chuan_trinh_bay as _CTB  # noqa: E402
 import md2docx_vn as M2D  # noqa: E402
+from kiem_trinh_bay_nghien_cuu import _BAN_SAO_LUU_RE as BAN_SAO_LUU_RE  # noqa: E402
 
 # Artifact của cổng: G<n>_A<m>_<mã>.md — KHÔNG lấy checkpoint/quality report
 # (json/md máy đọc) và không lấy tài liệu do agent viết tay (De-cuong_*).
@@ -56,6 +59,16 @@ def xuat_word(md_text: str, docx_path) -> Path:
     khuon = re.search(r"^# CHƯƠNG 1\.", md_text, re.M) is not None
     M2D.markdown_to_docx(md_text, docx_path, khuon_bvqy175=khuon)
     return docx_path
+
+
+def chon_artifact(out_dir: Path) -> list:
+    """Chọn artifact cổng `G<n>_A<m>_<mã>.md` trong một thư mục đề tài để render — BỎ bản sao lưu cạnh tệp gốc.
+
+    07/12/2026: `MAU_ARTIFACT` khớp cả «G0_A1_….bak-20261120-202126.md» (đuôi vẫn là .md) ⇒ `--study` sinh thêm Word
+    «….bak-….docx» từ bản LƯU TRỮ (đo thật: C1a 1 tệp, BTM 3 tệp) — bản lưu không ai nộp, lại bị bộ đo xếp lớp lưu trữ.
+    Bản sao lưu nhận diện bằng đúng luật của bộ đo trình bày (`BAN_SAO_LUU_RE`), không chép regex riêng."""
+    return sorted(p for p in Path(out_dir).glob("*.md")
+                  if MAU_ARTIFACT.match(p.name) and not BAN_SAO_LUU_RE.search(p.name))
 
 
 def render_mot_file(md_path: Path) -> Path:
@@ -86,7 +99,7 @@ def main() -> int:
     else:
         study = re.sub(r"[^\w\-]", "_", a.study.strip().replace(" ", "-"))
         out_dir = BASE / "exports" / study
-        files = sorted(p for p in out_dir.glob("*.md") if MAU_ARTIFACT.match(p.name))
+        files = chon_artifact(out_dir)
     files = [f for f in files if f.exists()]
     if not files:
         print("⚠️  Không có artifact .md nào để render.")

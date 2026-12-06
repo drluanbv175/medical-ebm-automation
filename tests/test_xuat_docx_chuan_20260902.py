@@ -46,3 +46,18 @@ def test_study_khong_co_artifact_ma_1(tmp_path, monkeypatch):
                         "--study", "KHONG-TON-TAI-XDC-2026"],
                        capture_output=True, text=True, timeout=60)
     assert r.returncode == 1 and "Không có artifact" in r.stdout
+
+
+def test_study_bo_ban_sao_luu_canh_tep_goc(tmp_path):
+    """07/12/2026: `--study` không render bản sao lưu «G0_A1_….bak-YYYYMMDD-HHMMSS.md» (đuôi vẫn .md, khớp MAU_ARTIFACT)
+    thành Word rác cạnh bản thật. Đo thật trước khi vá: C1a 1 tệp, BTM 3 tệp sẽ sinh «….bak-….docx» từ bản LƯU TRỮ.
+    Luật nhận diện lấy chung từ bộ đo trình bày (`_BAN_SAO_LUU_RE`, đột biến TB-BAK-LUU-TRU) — một nguồn."""
+    import xuat_docx_chuan as XDC
+    goc = "G0_A1_PICO_FINER_de-tai-X.md"
+    for ten in (goc, "G0_A1_PICO_FINER_de-tai-X.bak-20261120-202126.md", "G1_A2_PROTOCOL_DESIGN_de-tai-X.bak.md",
+                "G3_A4_SAMPLE_SIZE_de-tai-X.md", "G3_A4_checkpoint.json", "De-cuong_X.md"):
+        (tmp_path / ten).write_text("# T\n", encoding="utf-8", newline="\n")
+    assert [p.name for p in XDC.chon_artifact(tmp_path)] == [goc, "G3_A4_SAMPLE_SIZE_de-tai-X.md"]
+    # luật dùng chung đúng một đối tượng với bộ đo — không phải bản chép
+    import kiem_trinh_bay_nghien_cuu as KTB
+    assert XDC.BAN_SAO_LUU_RE is KTB._BAN_SAO_LUU_RE

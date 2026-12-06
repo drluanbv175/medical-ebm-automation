@@ -5832,6 +5832,14 @@
    "cu": "    if x not in van:\n        return False\n",
    "moi": "    pass\n",
    "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "XDC-BO-BAN-SAO-LUU",
+   "chot": "[cửa ra Word] --study bỏ bản sao lưu .bak cạnh artifact gốc — không sinh Word rác từ bản lưu trữ",
+   "tep": "tools/xuat_docx_chuan.py",
+   "cu": "                  if MAU_ARTIFACT.match(p.name) and not BAN_SAO_LUU_RE.search(p.name))",
+   "moi": "                  if MAU_ARTIFACT.match(p.name))",
+   "test": "tests/test_xuat_docx_chuan_20260902.py"
   }
  ]
 }
