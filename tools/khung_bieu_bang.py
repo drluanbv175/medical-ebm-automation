@@ -593,6 +593,15 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         ten = ("Sơ đồ chọn đối tượng nghiên cứu và theo dõi qua hai lần đo (theo TREND)" if nc.ghep_cap else
                "Sơ đồ chọn đối tượng nghiên cứu ở thời kỳ trước và thời kỳ sau (theo TREND)")
+    elif nc.bien_the == "interrupted_time_series":
+        # 05/12/2026: chuỗi thời gian ngắt quãng đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp, tách trước/sau mốc can thiệp —
+        # khuôn thuần tập («hồ sơ», «nhóm phơi nhiễm / không phơi nhiễm») không có thật. Hộp lấy ĐÚNG khuôn G6 tạo
+        # (`ve_bieu_do.mau_so_do_luong("its")`); đề tài đã có sổ riêng thì lấy sổ.
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("its", nc.hoi_cuu)
+        buoc, tach = [], []
+        ten = "Sơ đồ chọn điểm thời gian của chuỗi trước và sau can thiệp (theo STROBE/RECORD)"
     elif tk == "rct":
         nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))]
         buoc = [("Đánh giá tính đủ điều kiện " + n,

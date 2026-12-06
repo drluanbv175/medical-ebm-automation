@@ -2010,8 +2010,22 @@ def so_do_chon(n: "Nguon") -> Tuple[List[str], List[str]]:
             hang = VB.mau_so_do_luong(tk, hoi_cuu=VB.la_hoi_cuu(n.meta), ghep_cap=VB.ghep_cap_luong(tk, n.meta))
         except SystemExit:  # thiết kế chưa có khuôn sơ đồ
             hang = []
-    chinh = list(dict.fromkeys(lam_sach(r.get("buoc")) for r in hang
-                               if r.get("loai") == "chinh" and lam_sach(r.get("buoc"))))
+    # 05/12/2026: sổ CÓ NHÁNH (CONSORT, bệnh–chứng, ITS trước/sau can thiệp) — bước thứ i của các nhánh gộp thành MỘT
+    # bước («điểm thời gian trước can thiệp / điểm thời gian sau can thiệp»). Trước đó gộp trùng theo thứ tự gặp nên
+    # bước đầu của nhánh sau đứng SAU «đưa vào phân tích» của nhánh đầu (chuỗi bước sai thứ tự).
+    truc: List[str] = []
+    theo_nhanh: Dict[str, List[str]] = {}
+    for r in hang:
+        b = lam_sach(r.get("buoc"))
+        if r.get("loai") == "chinh" and b:
+            (theo_nhanh.setdefault(str(r.get("nhanh") or "").strip(), []) if str(r.get("nhanh") or "").strip()
+             else truc).append(b)
+    cot = list(theo_nhanh.values())
+    # phần sau dấu « / » viết thường chữ đầu (câu dùng nhãn giữa dòng: «… / điểm thời gian sau can thiệp»)
+    gop = [" / ".join(x if j == 0 else x[:1].lower() + x[1:]
+                      for j, x in enumerate(dict.fromkeys(c[i] for c in cot if i < len(c))))
+           for i in range(max(map(len, cot), default=0))]
+    chinh = list(dict.fromkeys(truc + gop))
     ly_do = list(dict.fromkeys(lam_sach(x.split(":")[0]) for r in hang if r.get("loai") == "loai"
                                for x in str(r.get("ly_do") or "").split(";") if lam_sach(x.split(":")[0])))
     return chinh, ly_do
@@ -2038,7 +2052,11 @@ def chon_quan_the_thuong_quy(n: "Nguon", van: str) -> List[str]:
     ra = ["- Chọn quần thể từ dữ liệu thường quy" + (f" ({nguon})" if nguon else "") + ": áp tiêu chuẩn lựa chọn và "
           "loại trừ ở mục đối tượng nghiên cứu, rồi lọc theo độ sẵn có và chất lượng dữ liệu — " + "; ".join(loc) + "."]
     if chinh:
-        ra.append("- Sơ đồ chọn ghi số người ở từng bước (" + " → ".join(_thuong(c) for c in chinh)
+        import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+        # 05/12/2026: chuỗi thời gian ngắt quãng đếm điểm thời gian của chuỗi tổng hợp, không đếm người
+        doi = "điểm thời gian" if BT.thiet_ke_hinh(n.meta) == "its" else "người"
+        ra.append(f"- Sơ đồ chọn ghi số {doi} ở từng bước (" + " → ".join(_thuong(c) for c in chinh)
                   + ") và số bị loại theo từng lý do.")
     return ra
 

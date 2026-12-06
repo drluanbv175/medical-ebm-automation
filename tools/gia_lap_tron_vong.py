@@ -2110,7 +2110,9 @@ class TronVong:
             return False
         rng = random.Random(int(hashlib.sha256(self.ma.encode("utf-8")).hexdigest()[:8], 16))
         ten_nhanh = [k for k in dict.fromkeys(r.get("nhanh") or "" for r in dong) if k]
-        cuoi = self._chia_nhanh_luong(ten_nhanh, n_cuoi, dt)
+        # 05/12/2026: ITS — điểm thời gian đưa vào phân tích và điểm bị loại của TỪNG giai đoạn đếm từ dữ liệu khoá
+        its = self._dem_giai_doan_its(ten_nhanh, n_cuoi, dt)
+        cuoi = {t: v[0] for t, v in its.items()} if its else self._chia_nhanh_luong(ten_nhanh, n_cuoi, dt)
 
         def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int) -> int:
             """Điền ngược từ hộp chính cuối; trả n hộp chính ĐẦU của chuỗi."""
@@ -2120,13 +2122,19 @@ class TronVong:
                     r["n"] = str(cur)
                     continue
                 ten = r["buoc"].casefold()
-                if any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur and hop is truc:
+                if its and r.get("nhanh") in its:
+                    k = its[r["nhanh"]][1]  # tháng của giai đoạn có trong dữ liệu khoá nhưng thiếu kết cục
+                elif (any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur
+                      and hop is truc):
                     k = n_ds - cur  # số người tham gia có trong dữ liệu khoá nhưng không vào phân tích chính
                 else:
                     ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.2)
                     k = max(1, round(cur * ty / (1 - ty) * rng.uniform(0.8, 1.2)))
                 ly = [x.split(":")[0].strip() for x in (r.get("ly_do") or "").split(";") if x.strip()]
-                if ly:
+                if ly and its and r.get("nhanh") in its:
+                    # điểm loại của ITS đếm từ dữ liệu = điểm THIẾU kết cục ⇒ cả vào lý do đầu (thiếu dữ liệu nguồn)
+                    r["ly_do"] = "; ".join(f"{a}: {k if i == 0 else 0}" for i, a in enumerate(ly))
+                elif ly:
                     w = [rng.uniform(0.2, 1.0) * (0.55 ** i) for i in range(len(ly))]
                     so = [int(k * x / sum(w)) for x in w]
                     so[0] += k - sum(so)
@@ -2150,6 +2158,32 @@ class TronVong:
         self.buoc.append({"buoc": "Nghiên cứu viên điền sổ sàng lọc (sơ đồ luồng)", "lenh": "—", "ma": 0,
                           "crash": False, "cuoi": [f"{len(dong)} hộp · n phân tích = {n_cuoi}"]})
         return True
+
+    def _dem_giai_doan_its(self, ten_nhanh: Sequence[str], n_cuoi: int,
+                           dt: Optional[Mapping[str, Any]]) -> Dict[str, Tuple[int, int]]:
+        """ITS (05/12/2026): {giai đoạn: (điểm đưa vào phân tích, điểm bị loại)} đếm từ dữ liệu đã khoá theo biến giai
+        đoạn của phân tích chính (`sau_can_thiep`, mã 0 = nhánh đầu «Trước can thiệp», 1 = nhánh sau — thứ tự của
+        `ve_bieu_do.NHANH_ITS`): điểm có kết cục vào phân tích, điểm thiếu kết cục bị loại. Không phải sổ ITS, thiếu
+        biến/dữ liệu, hoặc tổng điểm phân tích ≠ N phân tích chính G6 ⇒ {} (lùi về cách chia chung)."""
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        if tuple(ten_nhanh) != VB.NHANH_ITS:
+            return {}
+        ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
+                  {})
+        gd, kc = ts.get("sau_can_thiep"), ts.get("outcome")
+        dem = {t: [0, 0] for t in ten_nhanh}
+        for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if gd and kc else []:
+            with tep.open(encoding="utf-8", newline="") as f:
+                for r in csv.DictReader(f):
+                    v = str(r.get(gd) or "").strip()
+                    i = {"0": 0, "0.0": 0, "1": 1, "1.0": 1}.get(v)
+                    if i is not None:
+                        dem[ten_nhanh[i]][0 if str(r.get(kc) or "").strip() else 1] += 1
+            break
+        if sum(v[0] for v in dem.values()) != n_cuoi:
+            return {}
+        return {t: (v[0], v[1]) for t, v in dem.items()}
 
     def _chia_nhanh_luong(self, ten_nhanh: Sequence[str], n_cuoi: int,
                           dt: Optional[Mapping[str, Any]]) -> Dict[str, int]:

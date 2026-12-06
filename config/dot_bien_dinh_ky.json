@@ -2627,9 +2627,9 @@
   },
   {
    "ma": "KC-ITS-HINH-MAU-LUONG",
-   "chot": "[G6·sơ đồ luồng] mẫu sơ đồ của ITS trùng thuần tập (khung đề cương đọc mã chuỗi)",
+   "chot": "[G6·sơ đồ luồng] mẫu sơ đồ hồi cứu của ITS là khuôn điểm thời gian riêng (05/12/2026 — trước đó trùng thuần tập)",
    "tep": "tools/ve_bieu_do.py",
-   "cu": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = MAU_SO_DO_LUONG_HOI_CUU[\"cohort\"]",
+   "cu": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = _TRUC_ITS",
    "moi": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = MAU_SO_DO_LUONG_HOI_CUU[\"prediction\"]",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -3968,6 +3968,150 @@
    "cu": "stats.shapiro(d[:5000])) if n < 50",
    "moi": "stats.shapiro(d[:5000])) if n < 5",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "ITS-LUONG-KHUON",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] khuôn ITS quay về khuôn thuần tập",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "MAU_SO_DO_LUONG[\"its\"] = _TRUC_ITS",
+   "moi": "MAU_SO_DO_LUONG[\"its\"] = MAU_SO_DO_LUONG[\"cohort\"]",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-LUONG-HOI-CUU",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] khuôn hồi cứu ITS quay về khuôn hồ sơ của thuần tập",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = _TRUC_ITS",
+   "moi": "MAU_SO_DO_LUONG_HOI_CUU[\"its\"] = MAU_SO_DO_LUONG_HOI_CUU[\"cohort\"]",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-LUONG-DAU-NHANH",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] hộp đầu nhánh không nêu giai đoạn",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "(f\"Điểm thời gian {nh.lower()}\", \"chinh\", nh, \"\"),",
+   "moi": "(\"Điểm thời gian của giai đoạn\", \"chinh\", nh, \"\"),",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-KHUNG-NHANH",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] khung đề cương không nhận biến thể ITS",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "elif nc.bien_the == \"interrupted_time_series\":",
+   "moi": "elif nc.bien_the == \"interrupted_time_series_x\":",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-KHUNG-MAU",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] khung đề cương ITS không lấy khuôn G6",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "mau_bt = [] if nc.luong else VB.mau_so_do_luong(\"its\", nc.hoi_cuu)",
+   "moi": "mau_bt = []",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-G7-DON-VI",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] G7 §1 ITS gọi nhánh là nhóm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return (\"điểm thời gian\", \"giai đoạn\") if don_vi_diem_g3(g3) else (None, \"nhóm\")",
+   "moi": "return (\"điểm thời gian\", \"nhóm\") if don_vi_diem_g3(g3) else (None, \"nhóm\")",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-G7-NHAN",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] nhãn nhánh G7 cứng «Nhóm»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra.append(f\"*{nhan_nhanh[:1].upper() + nhan_nhanh[1:]} {_ha_chu_dau(t)}:* \"",
+   "moi": "ra.append(f\"*Nhóm {_ha_chu_dau(t)}:* \"",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-G7-O-NHAN",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] câu tổng phân tích G7 cứng «ở nhóm»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ở {nhan_nhanh} {_ha_chu_dau(t)}",
+   "moi": "ở nhóm {_ha_chu_dau(t)}",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-G7-KHONG-CO",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] hộp loại bằng 0 luôn nói «không có người nào»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return f\"{b['buoc']}: không có{dv} nào.\"",
+   "moi": "return f\"{b['buoc']}: không có{' người' if dv else ''} nào.\"",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-GL-DEM",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] bộ giả lập không tách điểm thiếu kết cục",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "dem[ten_nhanh[i]][0 if str(r.get(kc) or \"\").strip() else 1] += 1",
+   "moi": "dem[ten_nhanh[i]][0] += 1",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-GL-THU-TU",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] bộ giả lập đảo mã giai đoạn 0/1",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "i = {\"0\": 0, \"0.0\": 0, \"1\": 1, \"1.0\": 1}.get(v)",
+   "moi": "i = {\"0\": 1, \"0.0\": 1, \"1\": 0, \"1.0\": 0}.get(v)",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-GL-LECH-N",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] bộ giả lập không lùi khi tổng điểm lệch N phân tích G6",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if sum(v[0] for v in dem.values()) != n_cuoi:",
+   "moi": "if False:",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-GL-LOAI",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] hộp loại ITS không lấy số thiếu từ dữ liệu",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "k = its[r[\"nhanh\"]][1]",
+   "moi": "k = 0",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-GL-LY-DO",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] điểm loại ITS ghi vào sai lý do",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "r[\"ly_do\"] = \"; \".join(f\"{a}: {k if i == 0 else 0}\" for i, a in enumerate(ly))",
+   "moi": "r[\"ly_do\"] = \"; \".join(f\"{a}: {0 if i == 0 else k}\" for i, a in enumerate(ly))",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-GL-CUOI",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] n cuối từng giai đoạn chia đều thay vì đếm dữ liệu",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "cuoi = {t: v[0] for t, v in its.items()} if its else self._chia_nhanh_luong(ten_nhanh, n_cuoi, dt)",
+   "moi": "cuoi = self._chia_nhanh_luong(ten_nhanh, n_cuoi, dt)",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-SDC-DOI",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] đề cương nộp ITS đếm «người» trên sơ đồ chọn",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "doi = \"điểm thời gian\" if BT.thiet_ke_hinh(n.meta) == \"its\" else \"người\"",
+   "moi": "doi = \"người\"",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-SDC-GOP",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] sơ đồ chọn có nhánh gộp trùng theo thứ tự gặp (sai thứ tự bước)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "chinh = list(dict.fromkeys(truc + gop))",
+   "moi": "chinh = list(dict.fromkeys(truc + [b for c in cot for b in c]))",
+   "test": "tests/test_its_so_do_luong_20261205.py"
+  },
+  {
+   "ma": "ITS-SDC-THUONG",
+   "chot": "[sơ đồ luồng ITS — điểm thời gian] phần sau « / » giữ chữ hoa đầu",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "gop = [\" / \".join(x if j == 0 else x[:1].lower() + x[1:]",
+   "moi": "gop = [\" / \".join(x if j == 0 else x",
+   "test": "tests/test_its_so_do_luong_20261205.py"
   },
   {
    "ma": "TH-VAI",
