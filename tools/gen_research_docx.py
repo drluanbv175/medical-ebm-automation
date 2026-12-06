@@ -833,7 +833,7 @@ class ResearchDocxGenerator:
         # <study>.md do run_g4_auto.py sinh. KHÔNG đổi tên .docx ở đây để "khớp" — nguy
         # cơ ghi đè nhầm bản SAP thật (đã khóa) bằng bản DỰ THẢO của công cụ này.
         self._p(doc,
-            "⚠ Đây là bản DỰ THẢO scaffold (gen_research_docx.py) — KHÔNG phải artifact "
+            "⚠ Đây là bản DỰ THẢO scaffold (gen_research_docx.py) — không phải artifact "
             "chính thức mà cổng khóa chống p-hacking (run_g6_auto.py) đọc để xác nhận G4 "
             "đã LOCKED. Artifact chính thức là exports/<đề tài>/G4_A5_SAP_FINAL_<đề tài>.md "
             "do `python tools/run_g4_auto.py` sinh, được `tools/approve_gate.py` hash để "
@@ -889,7 +889,7 @@ class ResearchDocxGenerator:
         # bản .docx thật (nếu run_g2_auto.py đã chạy trước) bằng bản DỰ THẢO/placeholder
         # của công cụ này. Thay vào đó cảnh báo rõ để không ai nhầm đây là artifact CHÍNH.
         self._p(doc,
-            "⚠ Đây là bản DỰ THẢO scaffold (gen_research_docx.py) — KHÔNG phải artifact "
+            "⚠ Đây là bản DỰ THẢO scaffold (gen_research_docx.py) — không phải artifact "
             "chính thức mà cổng khóa chống p-hacking (run_g6_auto.py) đọc để xác nhận G2 "
             "đã LOCKED. Artifact chính thức là exports/<đề tài>/G2_A3_ETHICS_PACKAGE_"
             "<đề tài>.md do `python tools/run_g2_auto.py` sinh, được `tools/approve_gate.py` "
@@ -1018,7 +1018,7 @@ class ResearchDocxGenerator:
         doc = self._new_doc()
         self._header_block(doc, code, gate, title)
         self._p(doc,
-            "⚠ Đây là bản DỰ THẢO scaffold (gen_research_docx.py) — KHÔNG phải artifact "
+            "⚠ Đây là bản DỰ THẢO scaffold (gen_research_docx.py) — không phải artifact "
             "chính thức mà cổng khóa G8 (bình duyệt độc lập) hash để ký ledger. Artifact "
             "chính thức là exports/<đề tài>/G8_A9_PRESUBMISSION_<đề tài>.md do "
             "`python tools/run_g8_auto.py` sinh, được `tools/approve_gate.py --gate G8` "

@@ -110,13 +110,14 @@ def _trang(goc: Path):
 def test_so_quyet_dinh_thanh_cau_hoi_nhom_d(goc: Path) -> None:
     goi = G.dung_goi(MA, goc / MA)
     md = goi["cau_hoi_md"]
+    # cửa ra Markdown chung (06/12/2026): ngoặc kép tiếng Việt “…” (K11)
     assert "## D. Từ sổ quyết định của hội đồng nghiên cứu" in md
     assert "#### Câu D1 — F01 — sổ QUYET_DINH_HOI_DONG_THU_20261122.md" in md
-    assert "- Hội đồng có thể chất vấn: «Cách chọn người bệnh chưa rõ điểm bắt đầu»" in md
-    assert "- Quyết định của hội đồng nghiên cứu: «Ghi rõ điểm bắt đầu chọn ngẫu nhiên.»" in md
-    assert "- Căn cứ: «STROBE mục 6a.»" in md and "- Căn cứ: «Đề cương mục 4.4.2.»" in md
+    assert "- Hội đồng có thể chất vấn: “Cách chọn người bệnh chưa rõ điểm bắt đầu”" in md
+    assert "- Quyết định của hội đồng nghiên cứu: “Ghi rõ điểm bắt đầu chọn ngẫu nhiên.”" in md
+    assert "- Căn cứ: “STROBE mục 6a.”" in md and "- Căn cứ: “Đề cương mục 4.4.2.”" in md
     dong_cau = next(i for i, d in enumerate(DE_CUONG.splitlines(), 1) if CAU_MOI in d)
-    assert f"- Đề cương hiện hành, dòng {dong_cau} (phần đã thay theo quyết định): «{CAU_MOI}»" in md
+    assert f"- Đề cương hiện hành, dòng {dong_cau} (phần đã thay theo quyết định): “{CAU_MOI}”" in md
     assert f"không thuộc đề cương nộp: G4_A5_SAP_FINAL_{MA}.md." in md
     # phần «Mới» không còn nguyên văn ⇒ cảnh báo, không trình như đã thay
     d2 = md[md.index("Câu D2"):]
@@ -166,7 +167,9 @@ def test_pptx_ghi_va_kiem_dat(goc: Path, tmp_path: Path) -> None:
     # mỗi trang trỏ mục đề cương: chân trang + ghi chú người trình bày
     s_chon = prs.slides[i_chon]
     assert "mục 4.4.2" in next(sh for sh in s_chon.shapes if sh.name == "ChanTrang").text_frame.text
-    assert "mục 4.4.2 «Phương pháp chọn mẫu»" in s_chon.notes_slide.notes_text_frame.text
+    # 06/12/2026: tệp qua cửa ra trình chiếu chung (K11) — ngoặc trích trong ghi chú là “…”, không còn «…»
+    ghi_chon = s_chon.notes_slide.notes_text_frame.text
+    assert "mục 4.4.2 “Phương pháp chọn mẫu”" in ghi_chon and "«" not in ghi_chon
     assert "Ghi chú của hình (nguyên văn): Số lượng ở từng bước được ghi khi kết thúc thu thập." in \
         prs.slides[i_chon + 1].notes_slide.notes_text_frame.text
 

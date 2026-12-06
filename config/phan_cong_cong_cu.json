@@ -481,7 +481,7 @@
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
    "cong": ["G7", "G10"],
-   "viec": "chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng",
+   "viec": "chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng — cửa ra Word (phông + chuẩn chữ tiếng Việt K11) và trình chiếu",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
    "chot_kiem": ["tools/xuat_docx_chuan.py", "tests/test_chuan_trinh_bay_20260901.py"],
@@ -1478,6 +1478,19 @@
   "kiem_chuan_vang_guideline.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "chứng cứ lâm sàng — engine trả guideline hiện hành mạnh nhất"
+  },
+  "kiem_trinh_bay_nghien_cuu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G10"],
+   "viec": "kiểm tuân thủ chuẩn trình bày: dò AST mọi điểm lưu Word/trình chiếu/hình phải qua cửa ra chung + đo tài liệu đề tài theo lớp (K11/K8/K22)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_trinh_bay_nghien_cuu_20261206.py", "tools/kiem_chi_tiet_he_nghien_cuu.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "mọi tệp ra đi qua MỘT cửa ra trình bày, đo trên tệp thật",
+    "tong:dat_chuan": "không danh sách tay — điểm lưu mới đi vòng cửa ra là đỏ ngay"
+   }
   },
   "kiem_de_cuong_nop_hoi_dong.py": {
    "pham_vi": "nghien_cuu",

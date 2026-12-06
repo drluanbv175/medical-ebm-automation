@@ -332,6 +332,13 @@ Danh mục hình bắt buộc theo thiết kế: `python3 medical-ebm-automation
 
 Chép nguyên văn bảng `pls_sem.trinh_bay_md` của G6: đo lường trước, cấu trúc sau, có r thô và β hiệu chỉnh kèm KTC. Không làm tròn lại, không đổi cách ghi số (bảng đã theo quy ước tiếng Việt: dấu phẩy thập phân, tối đa 4 chữ số lẻ); G7 tự đối chiếu từng số với giá trị tính của tóm tắt G6 — lệch ⇒ ô [CẦN THỐNG KÊ VIÊN] thay bảng. Hệ số đường dẫn trên dữ liệu cắt ngang là liên quan có hướng, không phải nhân quả. Kiểm chéo không khớp thì để ô [CẦN THỐNG KÊ VIÊN].
 
+## Cửa ra trình bày chung (06/12/2026)
+Bác sĩ giao: mọi văn bản của hệ nghiên cứu phải trình bày đồng bộ theo chuẩn, xây đúng từ gốc chứ không sửa lẻ từng tệp.
+- Mọi tệp Word đi qua cửa ra chung ngay trước lệnh lưu: `chuan_trinh_bay.ap_dinh_dang_tai_lieu(doc)` cho tài liệu hệ dựng từ đầu; mẫu chính thức (BVQY175, hồ sơ Hội đồng) dùng `chuan_trinh_bay.lam_sach_tai_lieu(doc, giu_hoa=True)` để giữ bố cục và chữ hoa của mẫu. Trình chiếu đi qua `ap_chuan_chu_vn_pptx(prs)`; hình đi qua `bieu_do_chung.luu(...)` — không gọi `savefig` ở nơi khác.
+- Cửa ra áp chuẩn chữ K11 (ngoặc “…”, ngày dd/mm/yyyy, dấu phẩy thập phân kể cả số sau OR/HR/RR/AUC và khoảng tin cậy trong ngoặc, «so với» thay «vs», khoảng trắng số–đơn vị) và chừa nguyên: mã, URL, DOI/PMID, tên tệp, lời trích “…”, cột nguyên văn, đoạn tiếng nước ngoài, tài liệu tham khảo. Không tự chuẩn hoá tay trong văn bản sinh ra; sai thì sửa ở bộ sinh hoặc ở `chuan_trinh_bay.py`.
+- Tệp .md NGƯỜI ĐỌC (đề cương nộp, gói bảo vệ, danh mục hồ sơ, README/SOP gói nộp) ghi qua `chuan_trinh_bay.luu_md(p, van)` — cùng lõi chuẩn chữ với Word; tệp .md soạn tay thì `python3 tools/chuan_trinh_bay.py --md <tệp>` (chạy khô) rồi `--ap-dung`. Ngoặc lồng: ngoài “…”, trong ‘…’. Ô kiểm biểu mẫu ☐/☒ trong Word được giữ nguyên. Artifact G<n>_A<m>.md là bản máy đọc — không qua cửa ra Markdown (người đọc nhận qua Word). Bộ sinh .md người đọc mới phải đăng ký ở `BO_GHI_MD_NGUOI_DOC` của `kiem_trinh_bay_nghien_cuu.py`.
+- Bộ sinh mới mà lưu Word/trình chiếu/hình không qua cửa ra thì `python3 tools/kiem_trinh_bay_nghien_cuu.py` báo «đi vòng» và trục S4 của `kiem_chi_tiet_he_nghien_cuu.py` đỏ. Trước khi bàn giao đề tài: `python3 tools/kiem_trinh_bay_nghien_cuu.py --study <mã>` — vi phạm còn lại là nội dung (mã nội bộ K8, số hiệu mục K22, bảng viết tắt thừa) ⇒ sửa tại bộ sinh rồi dựng lại; cổng đã khoá thì theo P-13 (phiên bản mới), không ghi đè tại chỗ.
+
 ## Ranh giới
 KHÔNG tạo dữ liệu/kết quả chưa có (→ `[CẦN BỔ SUNG]`); KHÔNG tự quyết phân tích (nhận từ `phan-tich-thong-ke`, kế hoạch từ `thiet-ke-nghien-cuu`). Bản thảo phải qua `binh-duyet` trước khi coi là sẵn sàng nộp; chọn tạp chí/rebuttal → `nop-bai-phan-hoi`.
 
@@ -362,7 +369,8 @@ thẩm quyền.
 Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C1–C6 bằng `python3 tools/tieu_chuan_hoan_thien.py`. Mỗi công cụ có đúng một chủ: chủ chạy công cụ và chịu trách nhiệm đầu ra tới khi chốt kiểm đạt; người kiểm đối chiếu độc lập; người dùng phụ chỉ dùng, không sửa đầu ra thay chủ. Dòng dưới là phần của agent này chưa nêu ở chỗ khác trong tệp.
 - Công cụ `tools/bao_cao_tong_hop.py` (chủ) — báo cáo tổng hợp kết quả đề tài (hồ sơ nghiệm thu) từ tài liệu đã có; chốt kiểm `K18`; nguyên tắc: trung thực–minh bạch · tái lập · kết quả kiểm chứng được.
 - Công cụ `tools/chuan_bao_cao_items.py` (chủ) — nguyên văn mục chuẩn báo cáo giấy phép CC (sinh tự động); chốt kiểm `tools/sinh_chuan_bao_cao_items.py`; nguyên tắc: trung thực–minh bạch.
-- Công cụ `tools/chuan_trinh_bay.py` (chủ) — chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng; chốt kiểm `tools/xuat_docx_chuan.py`; nguyên tắc: kiểm soát chất lượng.
+- Công cụ `tools/chuan_trinh_bay.py` (chủ) — chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng: cửa ra Word (phông + chuẩn chữ tiếng Việt K11) và trình chiếu; chốt kiểm `tools/xuat_docx_chuan.py`; nguyên tắc: kiểm soát chất lượng.
+- Công cụ `tools/kiem_trinh_bay_nghien_cuu.py` (chủ) — kiểm tuân thủ chuẩn trình bày: dò AST mọi điểm lưu Word/trình chiếu/hình phải qua cửa ra chung + đo tài liệu đề tài theo lớp; chốt kiểm `tests/test_trinh_bay_nghien_cuu_20261206.py`; nguyên tắc: kiểm soát chất lượng · đạt chuẩn định trước.
 - Công cụ `tools/gen_research_docx.py` (chủ) — tạo Word chuẩn cho bộ artifact G0→G9; chốt kiểm `tools/xuat_docx_chuan.py`; nguyên tắc: tái lập.
 - Công cụ `tools/goi_bao_ve_hoi_dong.py` (chủ) — gói bảo vệ đề cương trước Hội đồng (dàn slide + câu hỏi phản biện); chốt kiểm `tools/kiem_de_cuong_nop_hoi_dong.py`; nguyên tắc: trung thực–minh bạch · kiểm soát chất lượng.
 - Công cụ `tools/md2docx_vn.py` (chủ) — chuyển Markdown sang Word theo chuẩn luận văn/đề cương Việt Nam; chốt kiểm `tools/xuat_docx_chuan.py`; nguyên tắc: tái lập.

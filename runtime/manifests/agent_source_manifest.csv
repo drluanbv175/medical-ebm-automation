@@ -8,7 +8,7 @@ path,sha256,size_bytes
 .claude/agents/chan-doan-xac-suat.md,74e78ef30c2566c29e4d98cdba913842e96046dd952a4576469b3d6b7a7caac8,24783
 .claude/agents/co-mau-nghien-cuu.md,0a46428029d57f3b8d19761f4c5bf49a095da4cfe13d3f575257db23960838ec,46073
 .claude/agents/cong-cu-do-luong.md,fdf38c5d148623b1c397beab1b65749e2731b35b20ff999cb3b88f3e99ab6675,43395
-.claude/agents/dao-duc-dang-ky.md,e9e336b7402a4cafc8dabda1ef0d17aa34d173628cb76275d05a4061b74c91f9,78357
+.claude/agents/dao-duc-dang-ky.md,c514b54c5410e58b7d1fd39a0e23aac08fad051ec9267cf5a3cb093f845034e4,79040
 .claude/agents/dau-man-tinh.md,8ca1e47dcf6a79aa093506e70db3af18db312e12e7828bdf6c5c264100634991,29567
 .claude/agents/dien-giai-can-lam-sang.md,b99a2abb292e2f52a7cb05449b035991dea5491f887ff0d83231d60481f187f8,23402
 .claude/agents/dien-giai-ket-qua.md,fcd391a8a234f13c117fdc690a48952cef1cd866c9e7f8e0c5fe5550b166854d,32309
@@ -42,7 +42,7 @@ path,sha256,size_bytes
 .claude/agents/nghien-cuu-dinh-tinh.md,016ea12bd860472ad0668f2618010afbc5abdd0318e04bb4e1687f36752766ee,29248
 .claude/agents/nop-bai-phan-hoi.md,6b65e0ae5ccd3ea48c92e45e987956e31e2e3317f5ab0ba04578808b994d0bed,42635
 .claude/agents/phan-bien-tranh-bien.md,0bf0c8f8d3fc68e57225e2ffdf8be743e6c03358831ce3862abdb2e2997b713e,12746
-.claude/agents/phan-tich-thong-ke.md,bd021493995e882d4b367d0bc1ed4e98708869418c3b918fc2704ad3d16de935,92670
+.claude/agents/phan-tich-thong-ke.md,3a2bf2ecfb9ae42a15b97960920d86cf05d6cd7a0c54d4da4414215529488535,93269
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093
 .claude/agents/quan-ly-du-lieu.md,71e03210f6d557946a156574db16b6f40ee19578ca8f279c9d8e0d8aac28047a,58402
 .claude/agents/quan-ly-khang-dong.md,95ce195ce5514d0b6f18544591762a4b76630e2c223c4a451b3bf6ac4d833701,29500
@@ -62,4 +62,4 @@ path,sha256,size_bytes
 .claude/agents/tram-cam-lo-au.md,8cef8285457f8273989e495fdc2ae226dd6e81346d7a02145063c13c267cab0a,24556
 .claude/agents/trich-xuat-y-van.md,1f0f23cad93852bda95b41af60edcdc809bc32709b51c21080af51ab103acadb,20703
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
-.claude/agents/viet-ban-thao.md,5a1e06b288fceca75476ea8798fb516efc1feb6a15199d1ee4138eda66653fee,93961
+.claude/agents/viet-ban-thao.md,ff102e73bd30b77a1e0cd63cab348d6abc750a2fd34797557254a5a4b782d667,96747

@@ -113,6 +113,7 @@ if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 
 import can_cu_dao_duc as CCDD  # noqa: E402
+import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra Word chung (06/12/2026)
 import ho_so_nguon_chung as HSC  # noqa: E402
 
 try:
@@ -1694,6 +1695,7 @@ def dung_bia(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau) -> Path:
             _noi_gia_tri(p, f"(không áp dụng — nghiên cứu chỉ thực hiện tại {BENH_VIEN})")
     if not thay_ten:
         nhat_ky.thieu.append("TÊN ĐỀ TÀI")
+    CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     doc.save(str(out))
     return out
 
@@ -1780,6 +1782,7 @@ def dung_don_mau4(mau: Path, out: Path, d: dict, quy_trinh: str, nhat_ky: _NhatK
                 else:
                     q = chen_sau(q, f"        – {ten}")
     don_hop_con_lai(doc)
+    CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     doc.save(str(out))
     return out
 
@@ -1840,6 +1843,7 @@ def dung_ly_lich(mau: Path, out: Path, nguoi: dict, nhat_ky: _NhatKyMau) -> Path
                 dat_text(q, f"– {t}")
             else:
                 q = chen_sau(q, f"– {t}")
+    CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     doc.save(str(out))
     return out
 
@@ -1972,6 +1976,7 @@ def dung_phu_luc_10(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau) -> Path:
         if j is not None and gui.get(khoa) is not None:
             _thay_o(ps[j], [dau(gui[khoa] is True), dau(gui[khoa] is False)])
     don_hop_con_lai(doc)
+    CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     doc.save(str(out))
     return out
 
@@ -2182,6 +2187,7 @@ def dung_phu_luc_11(mau: Path, out: Path, d: dict, nhat_ky: _NhatKyMau) -> Path:
     if nhat_ky.can(j, "11. CAM KẾT — Tên NCYSH:") is not None:
         _run(ps[j], " " + str(pl.get("ten_ncysh", "")))
     don_hop_con_lai(doc)
+    CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     doc.save(str(out))
     return out
 
@@ -2207,6 +2213,7 @@ def dung_icf(mau: Path, out: Path, icf: dict, nhat_ky: _NhatKyMau) -> Path:
     ps = doc.paragraphs
     i_ct = nhat_ky.can(tim(ps, "CHẤP THUẬN THAM GIA NGHIÊN CỨU"), "CHẤP THUẬN THAM GIA NGHIÊN CỨU")
     if i_ct is None:
+        CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
         doc.save(str(out))
         return out
     tieu = [(j, m.group(1)) for j, p in enumerate(ps[:i_ct]) if (m := re.match(r"^\s*([1-6])\.\s", p.text))]
@@ -2243,6 +2250,7 @@ def dung_icf(mau: Path, out: Path, icf: dict, nhat_ky: _NhatKyMau) -> Path:
             for t in str(muc.get(str(k), CAN_BO_SUNG)).split("\n"):
                 q = chen_sau(q, t)
             truoc = q._p
+    CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     doc.save(str(out))
     return out
 
@@ -2335,6 +2343,7 @@ def dung_mien_icf(out: Path, d: dict) -> Path:
     dong("Chủ nhiệm đề tài", bold=True).alignment = 2
     dong("(Ký và ghi rõ họ tên)", italic=True).alignment = 2
     dong(HSC.goi_ky("chữ ký và họ tên chủ nhiệm đề tài — Đơn đề nghị miễn thủ tục đồng thuận")).alignment = 2
+    CTB.lam_sach_tai_lieu(doc, giu_hoa=True)  # cửa ra Word chung — mẫu chính thức: giữ chữ hoa của mẫu
     doc.save(str(out))
     return out
 
@@ -2609,7 +2618,7 @@ def sinh_danh_muc(ra_dir: Path, d: dict, quy_trinh: str, mau_dir: Path | None = 
     dong += ["", f"Ô chưa điền trong JSON: (a) suy được từ nguồn {len(ba['a'])} · (b) gói ký {len(ba['b'])} · (c) dữ"
                  f" kiện cần nhập {len(ba['c'])} — chạy `kiem --study {study}` để xem chi tiết."]
     ra = ra_dir / _ten_ra("danh_muc", study)
-    ra.write_text("\n".join(dong) + "\n", encoding="utf-8", newline="\n")
+    CTB.luu_md(ra, "\n".join(dong) + "\n")  # cửa ra Markdown chung (06/12/2026)
     return ra
 
 
