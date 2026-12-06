@@ -796,6 +796,13 @@
    ],
    "source": "pubmed"
   },
+  "36607636": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "36695297": {
    "status": "ok",
    "sources_tried": [
@@ -3437,6 +3444,28 @@
    "volume": "68",
    "issue": "5",
    "pages": "1975-1982"
+  },
+  "36607636": {
+   "status": "resolved",
+   "title": "Blood Pressure Control Among Black and White Adults Following a Quality Improvement Program in a Large Integrated Health System.",
+   "authors": "Harrison TN, Zhou H, Wei R, Brettler J, Muntner P",
+   "journal": "JAMA network open",
+   "year": "2023",
+   "doi": "10.1001/jamanetworkopen.2022.49930",
+   "n_authors": 8,
+   "authors_6": [
+    "Harrison TN",
+    "Zhou H",
+    "Wei R",
+    "Brettler J",
+    "Muntner P",
+    "An J"
+   ],
+   "journal_abbr": "JAMA Netw Open",
+   "volume": "6",
+   "issue": "1",
+   "pages": "e2249930",
+   "pmcid": "PMC9856959"
   },
   "36695297": {
    "status": "resolved",

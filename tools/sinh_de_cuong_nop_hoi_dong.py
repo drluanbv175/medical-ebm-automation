@@ -1841,7 +1841,9 @@ def do_luong_nhu_nhau(n: "Nguon") -> List[str]:
         nhan = "hai lần đo" if BTTK.truoc_sau_ghep_cap(n.meta) else "hai thời kỳ"
         ra.append(f"- Đo lường như nhau giữa {nhan}: {_cau(do_bt)}")
     elif n.thiet_ke in _NHOM_SO_SANH:
-        a, b = _NHOM_SO_SANH[n.thiet_ke]
+        # 06/12/2026 (M7, `cohort_quasi`): can thiệp có nhóm chứng không ngẫu nhiên chạy trên mã chuỗi thuần tập nhưng
+        # hai nhóm là nhóm can thiệp và nhóm chứng (cùng tên mục «Can thiệp và nhóm chứng»), không phải phơi nhiễm
+        a, b = _NHOM_SO_SANH["rct" if ma_bien_the(n) == "quasi_experimental" else n.thiet_ke]
         ra.append(f"- Đo lường như nhau giữa các nhóm: {a} và {b} được thu thập bằng cùng một phiếu (Phụ lục C), cùng "
                   "định nghĩa biến (Phụ lục D) và theo cùng lịch thu thập.")
     else:
@@ -2007,7 +2009,8 @@ def so_do_chon(n: "Nguon") -> Tuple[List[str], List[str]]:
 
         tk = BT.thiet_ke_hinh(n.meta) or n.thiet_ke
         try:
-            hang = VB.mau_so_do_luong(tk, hoi_cuu=VB.la_hoi_cuu(n.meta), ghep_cap=VB.ghep_cap_luong(tk, n.meta))
+            hang = VB.mau_so_do_luong(tk, hoi_cuu=VB.la_hoi_cuu(n.meta), ghep_cap=VB.ghep_cap_luong(tk, n.meta),
+                                      bien_the=BT.mau_so_do_luong(n.meta))
         except SystemExit:  # thiết kế chưa có khuôn sơ đồ
             hang = []
     # 05/12/2026: sổ CÓ NHÁNH (CONSORT, bệnh–chứng, ITS trước/sau can thiệp) — bước thứ i của các nhánh gộp thành MỘT
@@ -2265,10 +2268,12 @@ def cau_phan_bo(n: "Nguon") -> str:
             "dưới đây).")
 
 
-def so_do_bac_thang(so_cum: Any, so_buoc: Any) -> List[str]:
+def so_do_bac_thang(so_cum: Any, so_buoc: Any, nhan: Optional[str] = "Bảng 4.1") -> List[str]:
     """Bảng sơ đồ thiết kế bậc thang (CONSORT-SW mục 3a «vẽ sơ đồ thiết kế») từ số cụm và số bước đã khai ở
     `co_mau.tham_so` — mỗi trình tự chuyển sang can thiệp ở đầu một giai đoạn và duy trì tới hết; số cụm chia đều,
-    phần dư dồn cho các trình tự đầu. Thiếu hoặc sai số ⇒ [] (không vẽ sơ đồ bịa)."""
+    phần dư dồn cho các trình tự đầu. Thiếu hoặc sai số ⇒ [] (không vẽ sơ đồ bịa). `nhan` là số bảng của tài liệu
+    (05/12/2026: bản thảo G7 dùng lại bảng này với `nhan=None` — không chen «Bảng 4.1» của đề cương vào chuỗi đánh số
+    bảng của bài báo)."""
     try:
         cum, buoc = int(so_cum), int(so_buoc)
     except (TypeError, ValueError):
@@ -2278,8 +2283,8 @@ def so_do_bac_thang(so_cum: Any, so_buoc: Any) -> List[str]:
     chia = [cum // buoc + (1 if i < cum % buoc else 0) for i in range(buoc)]
     dau = "| Trình tự (số cụm) | " + " | ".join(f"Giai đoạn {j}" for j in range(buoc + 1)) + " |"
     # ô ghi chữ đầy đủ (không «C/CT»: chữ viết tắt mới phải vào danh mục chữ viết tắt của đề cương)
-    dong = ["", f"**Bảng 4.1. Sơ đồ thiết kế bậc thang: {buoc} trình tự × {buoc + 1} giai đoạn, {cum} cụm — điều "
-                f"kiện của từng trình tự ở mỗi giai đoạn**", "", dau, "|" + "---|" * (buoc + 2)]
+    dong = ["", f"**{nhan + '. ' if nhan else ''}Sơ đồ thiết kế bậc thang: {buoc} trình tự × {buoc + 1} giai đoạn, "
+                f"{cum} cụm — điều kiện của từng trình tự ở mỗi giai đoạn**", "", dau, "|" + "---|" * (buoc + 2)]
     for i in range(buoc):
         o = ("Can thiệp" if j > i else "Chứng" for j in range(buoc + 1))
         dong.append(f"| {i + 1} ({chia[i]} cụm) | " + " | ".join(o) + " |")
@@ -2421,13 +2426,38 @@ def khoi_can_thiep_truoc_sau(n: "Nguon") -> List[str]:
     phan_bo = BTTK.de_cuong_nop(n.meta, "phan_bo")
     if phan_bo:
         dong.append(f"- Đơn vị và cách phân bổ: {_cau(phan_bo)}")
+    return dong + _dong_chuyen_tai_can_thiep(n) + [""]
+
+
+def _dong_chuyen_tai_can_thiep(n: "Nguon") -> List[str]:
+    """TREND 2004 mục 4 (người thực hiện, cách–đơn vị–nơi chuyển tải, liều–thời lượng, hoạt động tăng tuân thủ) và mục 9
+    (làm mù) — lời chủ nhiệm khai ở G1; chưa khai ⇒ ô «………» (K17 báo đúng mục)."""
+    dong: List[str] = []
     for nhan, k in (("Người thực hiện can thiệp", "intervention_provider"),
                     ("Cách và đơn vị chuyển tải", "intervention_delivery"),
                     ("Nơi chuyển tải", "intervention_setting"),
                     ("Liều lượng, thời lượng và hoạt động tăng tuân thủ", "intervention_dose_adherence"),
                     ("Làm mù", "blinding")):
         dong += _dong_khai(n, nhan, _khai(n, k), True)
-    return dong + [""]
+    return dong
+
+
+def khoi_can_thiep_co_nhom_chung(n: "Nguon") -> List[str]:
+    """Mục can thiệp của nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (06/12/2026 — M7, `cohort_quasi`).
+
+    Khuôn thuần tập in «Nhóm phơi nhiễm / Nhóm không phơi nhiễm» — sai tên cho thiết kế can thiệp (nhóm can thiệp và
+    nhóm chứng) và bỏ trống TREND 2004 mục 4 (chi tiết can thiệp của TỪNG nhóm), mục 8 (đơn vị, cách phân bổ và biện
+    pháp giảm sai lệch do không phân bổ ngẫu nhiên) và mục 9 (làm mù). Cách phân nhóm và phương pháp hiệu chỉnh là lời
+    chủ nhiệm khai ở G1 `bien_the_thiet_ke` (`phan_nhom`, `hieu_chinh`); chưa khai ⇒ ô «………», máy không dựng thay."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    k = BTTK.khoi(n.meta)
+    ct = n.g1.get("intervention_or_exposure") or n.s("exposure_intervention", "description")
+    ss = n.g1.get("comparator") or n.s("exposure_intervention", "comparator")
+    dong = [f"- Nhóm can thiệp: {_cau(ct) or CHAM}", f"- Nhóm chứng: {_cau(ss) or CHAM}"]
+    dong += _dong_khai(n, "Đơn vị và cách phân bổ", k.get("phan_nhom"), True)
+    dong += _dong_khai(n, "Biện pháp giảm sai lệch do không phân bổ ngẫu nhiên", k.get("hieu_chinh"), True)
+    return dong + _dong_chuyen_tai_can_thiep(n) + [""]
 
 
 def chuong_phuong_phap(n: Nguon) -> List[str]:
@@ -2542,6 +2572,9 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     elif tk == "cohort" and ma_bien_the(n) == "before_after":
         muc("Can thiệp và điều kiện so sánh")
         dong += khoi_can_thiep_truoc_sau(n)
+    elif tk == "cohort" and ma_bien_the(n) == "quasi_experimental":
+        muc("Can thiệp và nhóm chứng")
+        dong += khoi_can_thiep_co_nhom_chung(n)
     elif tk == "cohort":
         muc("Phơi nhiễm và nhóm so sánh")
         pn = n.g1.get("intervention_or_exposure") or n.s("exposure_intervention", "description")
@@ -2617,6 +2650,14 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
                                      if r.get("vai_tro") in ("phoi_nhiem", "yeu_to") and _co(r.get("khai_niem"))))
         if doc_lap:
             dong.append("- Biến độc lập (phơi nhiễm, yếu tố khảo sát): " + "; ".join(doc_lap) + ".")
+    # 06/12/2026 (M7, trọn vòng `cohort_quasi` 3 — K17 STROBE 7): can thiệp có nhóm chứng không ngẫu nhiên in mục «Can
+    # thiệp và nhóm chứng» thay mục «Phơi nhiễm…» của thuần tập ⇒ biến so sánh chính phải được định nghĩa ở mục Biến số
+    # (biến vai trò phơi nhiễm của ma trận mục tiêu – biến là biến nhóm can thiệp/nhóm chứng)
+    elif tk == "cohort" and ma_bien_the(n) == "quasi_experimental":
+        doc_lap = list(dict.fromkeys(lam_sach(r.get("khai_niem")) for r in n.ma_tran
+                                     if r.get("vai_tro") == "phoi_nhiem" and _co(r.get("khai_niem"))))
+        if doc_lap:
+            dong.append("- Biến độc lập (nhóm can thiệp so với nhóm chứng): " + "; ".join(doc_lap) + ".")
     # 05/12/2026 (SPIRIT 2025 mục 17, CONSORT 2025 mục 27): biến tổn hại nêu riêng — không gộp vào «đặc điểm chung»
     ton_hai = list(dict.fromkeys(re.sub(r"\s*\(tổn hại\)\s*$", "", lam_sach(r.get("khai_niem")))
                                  for r in n.ma_tran if r.get("vai_tro") == "ton_hai" and _co(r.get("khai_niem"))))

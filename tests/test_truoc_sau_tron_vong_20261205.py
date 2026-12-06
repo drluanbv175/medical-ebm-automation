@@ -160,13 +160,15 @@ def test_trich_dan_gioi_thieu_2_khong_danh_lai_tu_1(so, mong):
 
 # ── (4) K17: TREND theo biến thể
 def test_trend_chi_mien_chua_do_cho_bien_the_da_kiem_chung():
-    assert TC.DA_KIEM_CHUNG_THEO_BIEN_THE == {"TREND 2004": ("before_after",)}
-    assert "TREND 2004" in TC.CHUAN_CHUA_CO_VAN_BAN  # chuẩn vẫn chưa kiểm chứng cho văn bản có nhóm chứng
-    kq = K.doi_chieu("# Đề cương", "cohort", bien_the="before_after")
-    assert "TREND 2004" in [c for c, _ in kq["chuan"]] and "TREND 2004" not in [c for c, _ in kq["chua_do"]]
-    for bt in ("quasi_experimental", "single_arm"):
+    """06/12/2026 (M7, trọn vòng `cohort_quasi`): can thiệp có nhóm chứng không ngẫu nhiên đã kiểm chứng tiêu chí TREND
+    trên đề cương trọn vòng của nó ⇒ cũng được đo thật; thử nghiệm một nhánh vẫn chưa có văn bản kiểm chứng."""
+    assert TC.DA_KIEM_CHUNG_THEO_BIEN_THE == {"TREND 2004": ("before_after", "quasi_experimental")}
+    assert "TREND 2004" in TC.CHUAN_CHUA_CO_VAN_BAN  # chuẩn vẫn chưa kiểm chứng cho biến thể khác
+    for bt in ("before_after", "quasi_experimental"):
         kq = K.doi_chieu("# Đề cương", "cohort", bien_the=bt)
-        assert "TREND 2004" in [c for c, _ in kq["chua_do"]], bt
+        assert "TREND 2004" in [c for c, _ in kq["chuan"]] and "TREND 2004" not in [c for c, _ in kq["chua_do"]], bt
+    kq = K.doi_chieu("# Đề cương", "cohort", bien_the="single_arm")
+    assert "TREND 2004" in [c for c, _ in kq["chua_do"]]
 
 
 def test_trend4_nhan_dieu_kien_so_sanh_cua_thiet_ke_mot_nhom():
