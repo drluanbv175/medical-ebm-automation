@@ -341,10 +341,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # lại manifest.
 # 06/12/2026: gộp nhánh chính (tới 78ad02d4 Merge pull request #529 from drluanbv175/feat/truoc-sau-tron-…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 06/12/2026: đồng bộ bản sao tham-dinh-grade-nnt.md, tham-dinh-phe-binh.md với nguồn gốc
-# (tools/dong_bo_agent_y_khoa.py).
+# 06/12/2026: gộp nhánh chính (tới f9d71d7c feat(G6): G6-AUTO-17 tái chạy tất định trọn SAP trên bản sao…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 4fffcb3c Merge pull request #531 from drluanbv175/fix/its-so-do-…) — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "a1ac66119d4f8cf19b2406745fe2f277d95f335452298bf24319b0567a9db92a"
+    "26822b6aaf8844597bb214af4420c06c61bcb47375a8fd1219510e72ffbd2d3e"
 )
 
 MINIMUM_AGENT_COUNT = 64

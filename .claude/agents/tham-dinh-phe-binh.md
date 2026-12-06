@@ -139,6 +139,22 @@ Dùng ROBIS khi tổng quan đó là **căn cứ chính** cho một khuyến cá
 chọn · tìm và chọn nghiên cứu · trích xuất và thẩm định · tổng hợp và phát hiện.
 
 
+<!-- EBM-HO-PHAN-LOAI-CHINH-THUC (06/12/2026) -->
+## Tiêu chuẩn phân loại / định nghĩa chính thức ≠ hướng dẫn thực hành — nhãn `design` đúng bản chất
+
+Văn bản TỰ NHẬN là «classification criteria», «definition» hoặc «not a clinical practice guideline» (vd tiêu chuẩn phân loại
+ACR/EULAR 2010, PMID 20872595; định nghĩa toàn cầu thứ hai về suy tim 2026, PMID 42366993) KHÔNG dán nhãn «Guideline — …» để qua
+luật quy phạm (bác sĩ duyệt 06/12/2026, gói `audit/GOI-QUYET-DINH-P2A-SO-CAI-NHAN-THIET-KE_20261206.md` Q2-B).
+- Nhãn `design` mở đầu bằng «Tiêu chuẩn phân loại», «Phân loại chính thức» hoặc «Định nghĩa chính thức» (bảng họ của cổng:
+  `verify_dashboard.OFFICIAL_CLASSIFICATION_PREFIXES`); khai `normativeBasis:"official-classification"`, `gradeLevel:'na'` (văn bản
+  không phân hạng) và `gradeSource` ghi nhận định NGUYÊN BẢN.
+- Họ này CHỈ được miễn luật gradeLevel với đúng `official-classification`; khai `guideline-strong-rec` hay loại khác trên nhãn phân
+  loại ⇒ cổng CHẶN. Khuyến cáo ĐIỀU TRỊ không thuộc họ này — tìm guideline có phân hạng (GRADE/LoE) cho nó; đồng thuận chuyên gia
+  vẫn KHÔNG BAO GIỜ đủ.
+- Sửa nhãn trên dashboard đã qua cổng: đơn vị `thiet_ke` của `python3 tools/tham_dinh_trong_phien.py`; trích dẫn nguyên văn ≤ 15 từ
+  phải chứa cụm phân loại/định nghĩa và mục phải khai `official-classification` (công cụ từ chối nếu thiếu). KHÔNG đổi
+  `decision`/`gradeLevel`/`gradeSource`.
+
 <!-- EBM-OVERVIEW-KHONG-PHAI-SR (05/12/2026) -->
 ## Tổng quan các tổng quan (overview / umbrella review) ≠ tổng quan hệ thống — KHÔNG chấm AMSTAR-2
 

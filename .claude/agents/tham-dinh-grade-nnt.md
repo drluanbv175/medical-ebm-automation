@@ -132,7 +132,7 @@ agent bị chặn mà không ai hiểu vì sao):
 | Trường | Khi nào | Ghi gì |
 |---|---|---|
 | `gradeBy` | mọi `gradeLevel` **khác `na`** | TÊN tổ chức/hệ đã chấm — `"KDIGO 2024"` · `"Cochrane (GRADE)"` · `"EULAR LoE/SoR"` · `"AHA/ASA COR-LOE"`. **Mô tả thiết kế KHÔNG phải phân hạng**: *"RCT đa trung tâm, mù đôi"* là tự chấm, không phải `gradeBy`. |
-| `normativeBasis` | `decision:'apply'` **trên** `gradeLevel:'na'` | Loại quy phạm: `contraindication` · `drug-label` · `official-classification` · `guideline-strong-rec` · `guideline-explicit-criteria`. Chỉ hợp lệ khi `design` là Guideline/Nhãn thuốc — **`Consensus` KHÔNG BAO GIỜ đủ** (BH03). |
+| `normativeBasis` | `decision:'apply'` **trên** `gradeLevel:'na'` | Loại quy phạm: `contraindication` · `drug-label` · `official-classification` · `guideline-strong-rec` · `guideline-explicit-criteria`. Chỉ hợp lệ khi `design` là Guideline/Nhãn thuốc — **`Consensus` KHÔNG BAO GIỜ đủ** (BH03). Văn bản tự nhận là tiêu chuẩn phân loại/định nghĩa (không phải hướng dẫn thực hành) dùng họ «Tiêu chuẩn phân loại / Phân loại chính thức / Định nghĩa chính thức» — họ này CHỈ hợp lệ với `official-classification`, không dán nhãn «Guideline» cho có (06/12/2026). |
 
 **Vì sao nghiêm:** đo toàn kho 14/08/2026 — **530 item có `gradeLevel` khác `na`, 249 (47%)
 không truy được về tổ chức nào đã chấm**; 128 mục lấy mô tả thiết kế làm lý do; **56 mục tự
