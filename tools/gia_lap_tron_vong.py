@@ -2795,8 +2795,36 @@ class TronVong:
             if xep:
                 g7["grade_certainty"], g7["grade_rationale"] = xep
                 ghi["gate_params.G7.grade_certainty"] = ghi["gate_params.G7.grade_rationale"] = "nhóm tác giả (GRADE)"
+        # 06/12/2026 (COREQ 2007 mục 32): nhóm phân tích định tính nêu chủ đề phụ SAU khi phân tích xong — đúng thứ tự
+        # của đề tài thật; chỉ khai khi còn trống
+        if not g7.get("minor_themes_diverse_cases"):
+            phu = self._chu_de_phu_tac_gia(meta)
+            if phu:
+                g7["minor_themes_diverse_cases"] = phu
+                ghi["gate_params.G7.minor_themes_diverse_cases"] = "nhóm phân tích định tính"
         self._ghi_meta(meta)
         self.du_lieu["khai_truoc_ban_thao"] = ghi
+
+    def _chu_de_phu_tac_gia(self, meta: Mapping[str, Any]) -> str:
+        """Vai nhóm phân tích định tính giả lập (06/12/2026, COREQ 2007 mục 32): xếp chủ đề phụ theo quy tắc ĐỊNH
+        TRƯỚC — chủ đề có ở dưới 1/5 số bản gỡ băng — từ đúng nguồn bộ sinh G7 đọc (tệp kết quả cấu phần định tính của
+        đề tài hỗn hợp, tóm tắt G6 của đề tài định tính). Không có cấu phần định tính hay chưa có chủ đề ⇒ "" (bộ sinh
+        G7 in ô)."""
+        import hon_hop as HH  # noqa: PLC0415
+        import run_g7_auto as G7A  # noqa: PLC0415
+
+        if not HH.nguon_dinh_tinh(meta):
+            return ""
+        kq = G7A._ket_qua_dinh_tinh_hon_hop(self.out) if HH.khoi(meta) else G7A._ket_qua_dinh_tinh_de_tai(self.out)
+        cd, tong = kq.get("chu_de") or [], kq.get("tong_ban")
+        if not cd or not isinstance(tong, int) or tong <= 0:
+            return ""
+        phu = [(c, n) for c, n in cd if n * 5 < tong]
+        if not phu:
+            return ("Không tách chủ đề phụ: mọi chủ đề đều có ở ít nhất 1/5 số bản gỡ băng (quy tắc định trước của "
+                    "nhóm phân tích)")
+        return ("Theo quy tắc định trước, chủ đề có ở dưới 1/5 số bản gỡ băng được trình bày như chủ đề phụ: "
+                + "; ".join(f"«{c}» ({n}/{tong} bản gỡ băng)" for c, n in phu))
 
     #: 22/11/2026 — luật nhóm tác giả giả lập dùng khi xếp GRADE cho kết cục chính của tổng quan RCT (bắt đầu ở mức cao,
     #: hạ một bậc cho mỗi lĩnh vực có lo ngại nghiêm trọng): nguy cơ sai lệch — trên một nửa trọng số gộp đến từ thử
@@ -3415,12 +3443,18 @@ Kết luận tổng thể: {ket_luan}
             bien_the = KCM.bien_the_tu_meta(self._meta())
             chua_do: Dict[str, List[str]] = {}
             chua_do_dk: Dict[str, List[str]] = {}
+            # 06/12/2026: mục «chưa đo» CẤP TỪNG MỤC của chuẩn đã có tiêu chí (mục «chỉ áp khi viết bài báo» chưa có
+            # tiêu chí bản thảo, hoặc phần kết quả còn ô [CẦN…]) — trước ngày này `thieu` chỉ đếm «thiếu» nên TREND 1,
+            # 20, 22 của kịch bản trước–sau lọt CI như đạt. Mục «không áp dụng» do điều kiện của chính tiêu chí, không
+            # tính ở đây.
+            chua_do_muc: Dict[str, List[str]] = {}
 
             def thieu(md: str, loai: str) -> List[str]:
                 kq = K18.doi_chieu_ban_thao(md, self.thiet_ke, bien_the=bien_the)
                 co_so = KCM.chuan_co_so_chua_do(kq)
                 chua_do[loai] = sorted(co_so)
                 chua_do_dk[loai] = sorted({c for c, _ly in kq.get("chua_do") or []} - co_so)
+                chua_do_muc[loai] = sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "chua_do")
                 return sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "thieu")
 
             ra: Dict[str, Any] = {"ban_thao_thieu": thieu(p_bt.read_text(encoding="utf-8"), "ban_thao"),
@@ -3433,6 +3467,7 @@ Kết luận tổng thể: {ket_luan}
             ra["bao_cao_thieu"] = thieu(van, "bao_cao")
             ra["chua_do_chuan"] = chua_do
             ra["chua_do_dieu_kien"] = chua_do_dk
+            ra["chua_do_muc"] = chua_do_muc
             ra["bao_cao_cau_truc"] = list(HD.kiem_cau_truc_bao_cao(van).get("canh_bao") or [])
             return ra
         except Exception as exc:  # noqa: BLE001 — báo cáo không được sập vì phép kiểm phụ; CI phán «chưa đo»
