@@ -2045,8 +2045,8 @@
    "ma": "KC-BC-TH-TEN",
    "chot": "[Bắt chéo·Bàn luận] tên biến cố lấy từ khái niệm ma trận, bỏ đuôi «(tổn hại)»",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "re.sub(r\"\\s*\\(tổn hại\\)\\s*$\", \"\", str(d[1]))",
-   "moi": "str(d[1])",
+   "cu": "return cls._DUOI_TON_HAI.sub(\"\", str(khai_niem or \"\")).strip()",
+   "moi": "return str(khai_niem or \"\").strip()",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
   },
   {
@@ -4176,6 +4176,174 @@
    "cu": "        if ton_hai and not re.search(TB_TAC_HAI, tieu_de, re.IGNORECASE):\n",
    "moi": "        if ton_hai:\n",
    "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "TH-VAI",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] vai «ton_hai» không hợp lệ",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "\"bien_ghep\", \"do_truoc\", \"ton_hai\"})",
+   "moi": "\"bien_ghep\", \"do_truoc\"})",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-VTTD",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] vai trò tự động không trả biến tổn hại",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "\"do_truoc\": {}, \"ton_hai\": []}",
+   "moi": "\"do_truoc\": {}}",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-MT13",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] MT-13 không bắt biến tổn hại khai vai mo_ta",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "if r.get(\"vai_tro\") == \"mo_ta\" and _TRO_SAP_15.search(",
+   "moi": "if r.get(\"vai_tro\") == \"mo_ta_x\" and _TRO_SAP_15.search(",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-MT13-NEO",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] MT-13 bắt nhầm §150",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "_TRO_SAP_15 = re.compile(r\"§\\s*15(?![0-9.])\")",
+   "moi": "_TRO_SAP_15 = re.compile(r\"§\\s*15\")",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-G4-NOI",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] G4 không gọi bước ghi biến tổn hại",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    return _them_bien_ton_hai(sap, khung, _chua_nhac)",
+   "moi": "    return sap",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-G4-KHUNG",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] khung SAP không mang biến tổn hại",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "\"bien_ton_hai\": list(vt.get(\"ton_hai\") or []),",
+   "moi": "\"bien_ton_hai\": [],",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-G4-15",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] G4 không chèn biến tổn hại dưới §15",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "m15 = re.search(r\"^### §15[^\\n]*\\n\\n?\", sap, re.M)",
+   "moi": "m15 = None",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-G4-3",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] SAP không có §15: biến tổn hại gộp vào đặc điểm mẫu",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "\\n- **Biến tổn hại (báo riêng, không thuộc đặc điểm mẫu):** {",
+   "moi": "\\n- **Biến mô tả đặc điểm mẫu:** {",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-G4-LAP",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] G4 lặp lại biến tổn hại SAP đã nhắc",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "for b, t in ten.items() if chua_nhac(b)]",
+   "moi": "for b, t in ten.items() if not chua_nhac(b)]",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-G4-DUOI",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] §15 giữ đuôi «(tổn hại)» trong ngoặc lồng",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "ten = {b: re.sub(r\"\\s*\\(tổn hại\\)\\s*$\", \"\", str(khai.get(b) or b))",
+   "moi": "ten = {b: str(khai.get(b) or b)",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-GL-VAI",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] G6 giả lập chọn tổn hại theo vai mo_ta",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if d[2] == \"ton_hai\" and d[3] in co]",
+   "moi": "if d[2] == \"mo_ta\" and d[3] in co]",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-GL-BO-QUA",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] G6 giả lập dựng thêm phân tích cho biến đã có phân tích §15",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if bien in da_phan_tich or pid in da_co:",
+   "moi": "if pid in da_co:",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-GL-TY-LE",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] G6 giả lập không nhận biến trong cột tỷ lệ (bắt chéo)",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "da_phan_tich.update(b for b in (ts0.get(\"outcome\"), *(ts0.get(\"ty_le\") or ())) if b)",
+   "moi": "da_phan_tich.update(b for b in (ts0.get(\"outcome\"),) if b)",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-GL-TEN",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] lời văn tổn hại giữ đuôi «(tổn hại)»",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "_DUOI_TON_HAI = re.compile(r\"\\s*\\(tổn hại\\)\\s*$\")",
+   "moi": "_DUOI_TON_HAI = re.compile(r\"$^\")",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-GL-G6",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] câu tổn hại theo nhóm lẫn phân tích dạng tỷ lệ",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "!= \"§15\" or ts.get(\"ty_le\"):",
+   "moi": "!= \"§15\":",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-KHUNG-VAI",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] bảng tác hại khung đề cương bỏ biến vai ton_hai",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "bc = [r for r in nc.ma_tran if (r.get(\"vai_tro\") or \"\") == \"ton_hai\"",
+   "moi": "bc = [r for r in nc.ma_tran if (r.get(\"vai_tro\") or \"\") == \"ton_hai_x\"",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-KHUNG-TRUNG",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] bảng tác hại lặp hàng mặc định trùng tên biến",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "             if t.casefold() not in da_co]",
+   "moi": "             if True]",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-SDC-PHAN4",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] phiếu thu thập xếp biến tổn hại vào đặc điểm chung",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "(\"PHẦN 4. KẾT CỤC\", (\"ket_cuc_chinh\", \"ket_cuc_phu\", \"ton_hai\",",
+   "moi": "(\"PHẦN 4. KẾT CỤC\", (\"ket_cuc_chinh\", \"ket_cuc_phu\",",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-SDC-DONG",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] mục biến số của đề cương nộp không nêu biến tổn hại",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if ton_hai:\n        dong.append(\"- Tổn hại (biến cố bất lợi được theo dõi): \"",
+   "moi": "    if False:\n        dong.append(\"- Tổn hại (biến cố bất lợi được theo dõi): \"",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-SDC-PLA",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] Phụ lục A không có cách phân tích của biến tổn hại",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "\"ton_hai\": \"Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)\"}",
+   "moi": "}",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "TH-SPSS",
+   "chot": "[tách biến tổn hại khỏi Bảng 1] SPSS gán biến tổn hại là biến đầu vào",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "\"ton_hai\": \"TARGET\"",
+   "moi": "\"ton_hai\": \"INPUT\"",
+   "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
    "ma": "K18BT-CHUAN-AP-DUNG",

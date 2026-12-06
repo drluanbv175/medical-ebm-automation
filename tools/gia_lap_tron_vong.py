@@ -53,7 +53,7 @@ import sys
 import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 TOOLS = Path(__file__).resolve().parent
 if str(TOOLS) not in sys.path:
@@ -2040,19 +2040,32 @@ class TronVong:
         _ghi_json(self.out / CS6.TEP_DAC_TA, dt)
         return dt
 
-    # 22/11/2026 (CONSORT 2025 mục 25, 27): biến tổn hại ưu tiên theo thứ tự (biến của RCT gốc, rồi biến của kịch bản
-    # chân thực) — (các tên ứng viên, mô tả, id phân tích)
-    _TON_HAI_RCT = ((("bien_co_bat_loi", "co_bien_co"), "Tác hại: người có ít nhất một biến cố bất lợi, theo nhóm",
-                     "TH_bien_co"),
-                    (("bien_co_nghiem_trong",), "Tác hại: người có biến cố bất lợi nghiêm trọng, theo nhóm",
-                     "TH_nghiem_trong"))
+    #: đuôi «(tổn hại)» của khái niệm ở ma trận mục tiêu–biến — bỏ khi đặt tên biến cố trong lời văn
+    _DUOI_TON_HAI = re.compile(r"\s*\(tổn hại\)\s*$")
+
+    @classmethod
+    def _ten_ton_hai(cls, khai_niem: Any) -> str:
+        """Tên biến cố để viết lời văn: khái niệm ở ma trận, bỏ đuôi «(tổn hại)»."""
+        return cls._DUOI_TON_HAI.sub("", str(khai_niem or "")).strip()
+
+    def _bien_ton_hai(self, co: Iterable[str]) -> List[Tuple[str, str]]:
+        """[(biến, khái niệm)] theo thứ tự ma trận cho các dòng vai «ton_hai» có trong bộ biến (05/12/2026).
+        Trước đây chọn theo danh sách TÊN cứng (`bien_co_bat_loi`, `co_bien_co`, `bien_co_nghiem_trong`) trong khi
+        ma trận khai các biến đó vai «mo_ta» ⇒ biến tổn hại vừa có phân tích §15 vừa bị điền vào Bảng 1 đặc điểm nền
+        (CONSORT 2025 mục 25, 27). Nay vai trò của ma trận là nguồn duy nhất."""
+        co = set(co)
+        ra = [(d[3], str(d[1])) for d in (self.kb.get("bien_so") or {}).get("ma_tran") or ()
+              if d[2] == "ton_hai" and d[3] in co]
+        return list(dict.fromkeys(ra))
 
     def _dac_ta_rct(self, ts_chinh: Dict[str, Any], ds: List[Dict[str, Any]]) -> None:
         """Thống kê viên giả lập hoàn thiện đặc tả RCT theo chuẩn báo cáo:
         (1) Bảng 1 CHỈ gồm biến nền (vai «hiep_bien» của ma trận G3) — mặc định engine lấy mọi cột ⇒ số đo SAU ngẫu
             nhiên hoá (huyết áp tháng 6) từng lọt vào bảng đặc điểm nền (CONSORT 2025 mục 25: «baseline»);
-        (2) phân tích TỔN HẠI theo nhóm cho từng biến tổn hại có trong dữ liệu (SAP §15 «Cách phân tích tổn hại») —
-            CONSORT 2025 mục 27. Mô tả, không hiệu chỉnh; cùng bộ lọc quần thể với phân tích chính."""
+        (2) phân tích TỔN HẠI theo nhóm cho từng biến vai «ton_hai» của ma trận có trong dữ liệu (SAP §15 «Cách phân
+            tích tổn hại») — CONSORT 2025 mục 27. Mô tả, không hiệu chỉnh; cùng bộ lọc quần thể với phân tích chính.
+            Biến đã có phân tích §15 từ hồ sơ (kết cục hoặc cột `ty_le`, vd tác hại theo điều kiện của RCT bắt chéo)
+            không dựng thêm."""
         bs = self.kb.get("bien_so") or {}
         co = {b[0] for b in bs.get("bo_bien") or ()}
         nen = [d[3] for d in bs.get("ma_tran") or () if d[2] == "hiep_bien" and d[3] in co]
@@ -2062,10 +2075,16 @@ class TronVong:
         if not nhom:
             return
         da_co = {pt.get("id") for pt in ds}
-        for ung_vien, mo_ta, pid in self._TON_HAI_RCT:
-            bien = next((b for b in ung_vien if b in co), None)
-            if not bien or pid in da_co:
+        da_phan_tich = set()
+        for pt in ds:
+            ts0 = pt.get("tham_so") if isinstance(pt.get("tham_so"), dict) else {}
+            if str(pt.get("sap_muc") or "").strip() == "§15":
+                da_phan_tich.update(b for b in (ts0.get("outcome"), *(ts0.get("ty_le") or ())) if b)
+        for bien, khai_niem in self._bien_ton_hai(co):
+            pid = f"TH_{bien}"
+            if bien in da_phan_tich or pid in da_co:
                 continue
+            mo_ta = f"Tác hại: người có {self._ten_ton_hai(khai_niem)}, theo nhóm"
             ts = {"outcome": bien, "group": nhom, "outcome_type": "binary"}
             if ts_chinh.get("loc"):
                 ts["loc"] = ts_chinh["loc"]
@@ -2643,9 +2662,16 @@ class TronVong:
 
     def _ton_hai_g6(self) -> List[Tuple[str, str, Dict[str, Any], Dict[str, Any]]]:
         """[(id, mô tả biến cố, nhóm chứng, nhóm can thiệp)] từ tóm tắt G6 của từng phân tích tổn hại đã chạy
-        (22/11/2026) — đọc lại tệp, không giữ số trong bộ nhớ; chưa chạy/lỗi ⇒ bỏ."""
+        (22/11/2026) — đọc lại tệp, không giữ số trong bộ nhớ; chưa chạy/lỗi ⇒ bỏ. Danh sách phân tích lấy từ đặc tả G6
+        (mục SAP §15 theo nhóm, không phải dạng tỷ lệ từng cột) thay cho danh sách tên cứng (05/12/2026)."""
+        import chay_sap_g6 as CS6  # noqa: PLC0415
+
         ra = []
-        for _ung_vien, mo_ta, pid in self._TON_HAI_RCT:
+        for pt in _doc_json(self.out / CS6.TEP_DAC_TA).get("phan_tich") or []:
+            ts = pt.get("tham_so") if isinstance(pt, dict) else None
+            if not isinstance(ts, dict) or str(pt.get("sap_muc") or "").strip() != "§15" or ts.get("ty_le"):
+                continue
+            pid, mo_ta = str(pt.get("id")), str(pt.get("mo_ta") or "")
             pc = _doc_json(self.out / f"G6_{pid}_analysis_summary.json").get("primary_outcome") or {}
             if pc.get("outcome_type") == "binary" and pc.get("group_0") and pc.get("group_1"):
                 ra.append((pid, mo_ta.split(": ", 1)[-1].replace(", theo nhóm", ""), pc["group_0"], pc["group_1"]))
@@ -2658,8 +2684,7 @@ class TronVong:
         tệp, không giữ số trong bộ nhớ; chưa chạy/lỗi ⇒ bỏ mục đó."""
         import chay_sap_g6 as CS6  # noqa: PLC0415
 
-        khai = {d[3]: re.sub(r"\s*\(tổn hại\)\s*$", "", str(d[1]))
-                for d in (self.kb.get("bien_so") or {}).get("ma_tran") or ()}
+        khai = {d[3]: self._ten_ton_hai(d[1]) for d in (self.kb.get("bien_so") or {}).get("ma_tran") or ()}
         ra = []
         for pt in _doc_json(self.out / CS6.TEP_DAC_TA).get("phan_tich") or []:
             ts = pt.get("tham_so") if isinstance(pt, dict) else None
