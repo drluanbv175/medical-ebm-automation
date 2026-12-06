@@ -1,0 +1,7 @@
+{
+  "luc": "2026-12-06T05:15:19+07:00",
+  "study": "ZZCANARY-THUAN-TAP-BAN-THUC-NGHIEM",
+  "topic": "Chương trình chuẩn hoá kiểm soát tăng huyết áp so với chăm sóc thường quy lên tỷ lệ kiểm soát huyết áp sau 6 tháng ở người tăng huyết áp ngoại trú: nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên",
+  "query_en": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension program*\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab]) AND (\"Non-Randomized Controlled Trials as Topic\"[MeSH] OR \"quasi-experimental\"[tiab] OR \"non-randomized\"[tiab] OR \"nonrandomized\"[tiab] OR \"controlled before-after\"[tiab])",
+  "base_query": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension program*\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab]) AND (\"Non-Randomized Controlled Trials as Topic\"[MeSH] OR \"quasi-experimental\"[tiab] OR \"non-randomized\"[tiab] OR \"nonrandomized\"[tiab] OR \"controlled before-after\"[tiab])"
+}

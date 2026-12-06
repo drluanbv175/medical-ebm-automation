@@ -381,6 +381,16 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("nhieu", "Biến nhiễu được đo và căn cứ chọn (vd sơ đồ DAG)"),
                 ("hieu_chinh", "Phương pháp hiệu chỉnh (vd điểm xu hướng, khác biệt trong khác biệt) và giả định")),
         "co_mau": "chuoi", "nguon_co_mau": (),
+        # 06/12/2026 (M7, trọn vòng `cohort_quasi`, K18 STROBE 12d/14c): khuôn thuần tập của G7 chỉ nói mất theo dõi và
+        # thời gian theo dõi khi phân tích sống còn (kiểm duyệt, người-năm); can thiệp có nhóm chứng đo kết cục ở MỘT
+        # mốc cố định ⇒ câu của biến thể. Không có số: số người đo được ở mốc nằm ở sơ đồ luồng, mốc ở lịch đánh giá G1.
+        "ban_thao_g7": {
+            "mat_theo_doi": ("người không đo được kết cục ở mốc đánh giá được xử lý như dữ liệu thiếu theo kế hoạch "
+                             "của SAP; tỷ lệ mất dấu và đặc điểm lúc vào của người mất dấu được so giữa nhóm can thiệp "
+                             "và nhóm chứng"),
+            "thoi_gian_theo_doi": ("cố định theo đề cương và như nhau ở nhóm can thiệp và nhóm chứng — mỗi người được "
+                                   "theo dõi từ lúc vào nghiên cứu tới mốc đánh giá kết cục"),
+        },
     },
     "single_arm": {
         "ten": "thử nghiệm can thiệp một nhánh (single-arm)",
@@ -672,8 +682,9 @@ def mau_so_do_luong(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
 
 
 def ban_thao_g7(meta: Optional[Mapping[str, Any]], khoa: str) -> Optional[str]:
-    """Câu bản thảo G7 của biến thể theo khoá («theo_doi» — STROBE 6a, «mat_theo_doi» — STROBE 12d; 05/12/2026 — ITS);
-    None ⇒ G7 giữ khuôn của mã chuỗi."""
+    """Câu bản thảo G7 của biến thể theo khoá («theo_doi» — STROBE 6a, «mat_theo_doi» — STROBE 12d; 05/12/2026 — ITS;
+    «thoi_gian_theo_doi» — STROBE 14c, 06/12/2026 — can thiệp có nhóm chứng không ngẫu nhiên); None ⇒ G7 giữ khuôn của
+    mã chuỗi."""
     v = tra(meta).get("ban_thao_g7")
     v = _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None
     return str(v) if v else None
