@@ -345,10 +345,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 06/12/2026: gộp nhánh chính (tới 4fffcb3c Merge pull request #531 from drluanbv175/fix/its-so-do-…) — gỡ xung đột sổ
 # đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 06/12/2026: áp bản vá agent cửa ra Markdown của PR cặp gốc #648 (viet-ban-thao, dao-duc-dang-ky, phan-tich-thong-ke)
-# lên bản y khoa — không chép cả tệp vì gốc chưa có dòng ITS của PR gốc #638 (chưa gộp).
+# 06/12/2026: gộp nhánh chính (tới 30d29f57 Merge pull request #530 from drluanbv175/fix/consort27-tieu-…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "0c5ca909bec7f0e560d08f6bcc07561be68d3a1d1473edf06dda4c7026990f25"
+    "e9fd9ade8dd68e2db6d8a2256603c79784b58e207e8e630c5d84012ed0904648"
 )
 
 MINIMUM_AGENT_COUNT = 64

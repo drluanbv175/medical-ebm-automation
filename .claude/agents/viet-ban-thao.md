@@ -313,6 +313,11 @@ Danh mục hình bắt buộc theo thiết kế: `python3 medical-ebm-automation
   tích neo §15 vào mục «§4b Tác hại theo nhóm» (không lẫn «Kết cục phụ»); Bàn luận cân đối lợi ích–tác hại bằng số
   G6; «§3 Mục tiêu» nêu mục tiêu mô tả tác hại khi SAP đã định nghĩa tổn hại. Bảng 1 chỉ gồm biến NỀN (số đo sau ngẫu
   nhiên hoá như huyết áp tháng 6 không vào Bảng 1).
+  - K18 mục 27 (05/12/2026): câu tác hại phải mang SỐ theo nhóm trong CÙNG câu (n/N, n (%), %, «n người»), hoặc là
+    câu khẳng định không có biến cố ở các nhóm («Không ghi nhận biến cố bất lợi nào ở cả hai nhóm»). Tiêu đề
+    «§4b …» không bao giờ là bằng chứng; «biến cố bất lợi được theo dõi/ghi nhận» không kèm số ⇒ mục 27 THIẾU.
+    G7 gắn « — tác hại theo nhóm» vào nhãn khi mô tả SAP §15 không nêu thuật ngữ tác hại (vd «Hạ đường huyết
+    nặng») — giữ nhãn đó khi biên tập. Nhật ký `audit/nhat-ky/2026-12-05-consort27-xanh-gia-tieu-de-4b.md`.
   - Giả lập trọn vòng (`kiem_gia_lap_16.py`) đỏ khi còn hình bắt buộc thiếu.
 
 ## Kết quả PLS-SEM (23/11/2026; quy ước số 24/11/2026)
