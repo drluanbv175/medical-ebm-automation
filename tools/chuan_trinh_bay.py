@@ -331,15 +331,76 @@ def vi_tri_ngoac_va_hoa(s: str, *, giu_hoa: bool = False) -> dict[int, str]:
 _COT_NGUYEN_VAN_RE = re.compile(r"nguyên văn|trích (?:từ nguồn|dẫn nguyên)|verbatim|\bquote\b", re.IGNORECASE)
 
 
+#: cột ĐỊNH DANH (PMID, DOI, NCT, mã, ID) — cùng mẫu bộ đo K11 (`kiem_de_cuong_nop_hoi_dong`): số trong đó là định danh
+_COT_DINH_DANH_RE = re.compile(r"\s*(?:PMIDs?|DOI|NCT|Mã(?: \w+)?|ID)(?:\s*/\s*(?:PMIDs?|DOI|NCT))*\s*")
+
+
 def la_cot_nguyen_van(tieu_de: str) -> bool:
-    """Cột bảng chứa lời trích NGUYÊN VĂN (tiêu đề có «nguyên văn», «trích từ nguồn», «verbatim»…) — giữ nguyên chữ."""
-    return bool(_COT_NGUYEN_VAN_RE.search(tieu_de or ""))
+    """Cột bảng chứa lời trích NGUYÊN VĂN (tiêu đề có «nguyên văn», «trích từ nguồn», «verbatim»…) hoặc ĐỊNH DANH
+    (PMID, DOI, NCT, mã, ID — 06/12/2026, cùng bộ đo) — giữ nguyên chữ."""
+    t = tieu_de or ""
+    return bool(_COT_NGUYEN_VAN_RE.search(t) or _COT_DINH_DANH_RE.fullmatch(t))
 
 
 def la_doan_tieng_nuoc_ngoai(text: str) -> bool:
     """Đoạn ĐỦ DÀI (≥ 40 chữ cái) mà không phải tiếng Việt — tóm tắt tiếng Anh, lời trích nguyên văn — giữ quy ước của
     ngôn ngữ đó (dấu chấm thập phân, «vs»). Đoạn ngắn (ô số liệu «HR 0.85») vẫn theo quy ước của tài liệu."""
     return sum(c.isalpha() for c in text) >= 40 and not la_tieng_viet(text)
+
+
+_QDSK_MOD: Any = None
+
+
+def _qdsk() -> Any:
+    """Bộ nhận diện số dùng chung với BỘ ĐO (`quet_dien_sai_kieu`, cùng thư mục tools/). Vắng ⇒ None: cửa ra vẫn chạy
+    các luật khác, còn bộ đo sẽ báo lỗi số (không bao giờ im lặng như đạt)."""
+    global _QDSK_MOD
+    if _QDSK_MOD is None:
+        try:
+            import quet_dien_sai_kieu as m  # noqa: PLC0415
+        except ImportError:
+            import importlib.util  # noqa: PLC0415
+            import sys  # noqa: PLC0415
+            from pathlib import Path  # noqa: PLC0415
+
+            duong = Path(__file__).with_name("quet_dien_sai_kieu.py")
+            if not duong.is_file():
+                _QDSK_MOD = False
+                return None
+            sp = importlib.util.spec_from_file_location("quet_dien_sai_kieu", duong)
+            m = importlib.util.module_from_spec(sp)
+            sys.modules["quet_dien_sai_kieu"] = m
+            sp.loader.exec_module(m)
+        _QDSK_MOD = m
+    return _QDSK_MOD or None
+
+
+def sua_so_theo_bo_do(dong: str, de_muc: bool = False, bo_o: frozenset = frozenset()) -> str:
+    """Sửa trên MỘT dòng các số mà bộ đo sẽ báo — dấu chấm thập phân (K22 Q4), số từ 5 chữ số chưa nhóm nghìn (K11) —
+    bằng CHÍNH bộ nhận diện của bộ đo (`quet_dien_sai_kieu.vi_tri_so_can_sua`). Dòng bảng «| … |»: ô có chỉ số trong
+    `bo_o` (cột nguyên văn/định danh, đếm từ 0) không bị dò, không bị đổi. Luỹ đẳng.
+
+    Vì sao (06/12/2026): cửa ra cũ chỉ có bốn mẫu số hẹp riêng, bộ đo dùng bộ nhận diện khác ⇒ Word dựng lại của C1a vẫn
+    còn «±3.1», «1.09–1.20», «DE = 1.39», «n=137881». Hai bên dùng chung một bộ nhận diện thì văn bản đã qua cửa ra
+    không còn lỗi số mà bộ đo bắt; một chỗ bộ nhận diện báo giả thì sửa ở bộ nhận diện, cả hai bên cùng đúng."""
+    q = _qdsk()
+    if q is None or not dong:
+        return dong
+    do = dong
+    if bo_o and dong.lstrip().startswith("|"):
+        o = dong.split("|")
+        do = "|".join(" " * len(x) if (i - 1) in bo_o else x for i, x in enumerate(o))
+    bv = _vung_bao_ve(dong)
+    for a, b, moi in reversed(q.vi_tri_so_can_sua(do, de_muc)):
+        if not any(x <= a < y for x, y in bv):
+            dong = dong[:a] + moi + dong[b:]
+    return dong
+
+
+def _vung_bao_ve(s: str) -> list[tuple[int, int]]:
+    """Vùng cửa ra KHÔNG đổi số: mã `…`, URL/DOI, PMID, email, tên tệp, lời trích nguyên văn “…”."""
+    mau = re.compile(_VUNG_BAO_VE_RE.pattern + "|" + _NGOAC_CONG_RE.pattern)
+    return [(m.start(), m.end()) for m in mau.finditer(s)]
 
 
 def chuan_hoa_chu_vn(text: str, *, giu_hoa: bool = False) -> str:
@@ -375,10 +436,10 @@ def chuan_hoa_chu_vn(text: str, *, giu_hoa: bool = False) -> str:
                 continue
             o = d.split("|")
             o = [x if (i - 1) in cot_nv else _chuan_hoa_doan(x, giu_hoa or phu_luc or bool(m)) for i, x in enumerate(o)]
-            ra.append("|".join(o))
+            ra.append(sua_so_theo_bo_do("|".join(o), False, frozenset(cot_nv)))
             continue
         cot_nv = set()
-        ra.append(_chuan_hoa_doan(d, giu_hoa or phu_luc or bool(m)))
+        ra.append(sua_so_theo_bo_do(_chuan_hoa_doan(d, giu_hoa or phu_luc or bool(m)), bool(m)))
     return "\n".join(ra)
 
 
@@ -410,9 +471,50 @@ def _la_run_ma(r: Any) -> bool:
     return ten in (FONT_MA_NGUON, "Courier New", "Consolas", "Menlo", "Monaco")
 
 
-def _ap_chu_vn_doan(p: Any, giu_hoa: bool) -> None:
+def _sua_so_doan(p: Any, de_muc: bool = False, khung: tuple = ("", "")) -> None:
+    """Lượt SỐ của cửa ra Word (06/12/2026): sửa trên đoạn `p` các số bộ đo sẽ báo (`sua_so_theo_bo_do`), chạy SAU lượt
+    chữ — tức trên đúng văn bản bộ đo sẽ đo. `khung` = (phần trước, phần sau) dựng lại DÒNG BẢNG như bộ đo trích Word
+    («| ô 1 | ô 2 |») để quy tắc ô (ô đầu là số mục, nhãn phiên bản) trùng bộ đo. Run mã/trường Word và số vắt qua hai
+    run giữ nguyên."""
+    q = _qdsk()
+    runs = [r for r in p.runs]
+    if q is None or not runs:
+        return
+    full = "".join(r.text for r in runs)
+    truoc, sau = khung
+    sua: list[tuple[int, int, str]] = []
+    vt = 0
+    for doan in full.split("\n"):
+        bv = _vung_bao_ve(doan)
+        for a, b, moi in q.vi_tri_so_can_sua(truoc + doan + sau, de_muc):
+            a, b = a - len(truoc), b - len(truoc)
+            if 0 <= a and b <= len(doan) and not any(x <= a < y for x, y in bv):
+                sua.append((vt + a, vt + b, moi))
+        vt += len(doan) + 1
+    if not sua:
+        return
+    vt = 0
+    for r in runs:
+        dau, cuoi, t = vt, vt + len(r.text), r.text
+        vt = cuoi
+        if _run_chua_ma_truong(r) or _la_run_ma(r):
+            continue
+        for a, b, moi in sorted((x for x in sua if dau <= x[0] and x[1] <= cuoi), reverse=True):
+            t = t[:a - dau] + moi + t[b - dau:]
+        if t != r.text:
+            r.text = t
+
+
+def _ap_chu_vn_doan(p: Any, giu_hoa: bool, de_muc: bool = False, sua_so: bool = True) -> None:
     """Áp chuẩn chữ lên MỘT đoạn Word mà không phá định dạng run: lượt giữ độ dài (ngoặc, chữ hoa) theo vị trí trên cả
-    đoạn rồi trả về từng run; lượt đổi độ dài (ngày, số, đơn vị, «vs») trong từng run. Run mã/trường Word bỏ qua."""
+    đoạn rồi trả về từng run; lượt đổi độ dài (ngày, số, đơn vị, «vs») trong từng run; rồi lượt SỐ dùng chung bộ đo
+    (`sua_so=False` ⇒ bộ gọi tự chạy lượt số, vd ô bảng cần khung dòng). Run mã/trường Word bỏ qua."""
+    _ap_chu_vn_doan_chu(p, giu_hoa)
+    if sua_so:
+        _sua_so_doan(p, de_muc)
+
+
+def _ap_chu_vn_doan_chu(p: Any, giu_hoa: bool) -> None:
     runs = [r for r in p.runs]
     if not runs or la_doan_tieng_nuoc_ngoai(p.text):
         return
@@ -499,7 +601,7 @@ def ap_chuan_chu_vn_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
                     phu_luc = chu_p.startswith("PHỤ LỤC") or (phu_luc and not cap)
             if trong_tltk:
                 continue
-            _ap_chu_vn_doan(p, giu_hoa=giu_hoa or la_de_muc or phu_luc)
+            _ap_chu_vn_doan(p, giu_hoa=giu_hoa or la_de_muc or phu_luc, de_muc=la_de_muc)
         elif el.tag == qn("w:tbl") and el in bang_theo_el:
             if trong_tltk:
                 continue
@@ -513,7 +615,17 @@ def ap_chuan_chu_vn_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
                     if j in cot_nv and i > 0:
                         continue
                     for p in o.paragraphs:
-                        _ap_chu_vn_doan(p, giu_hoa=giu_hoa or phu_luc)
+                        _ap_chu_vn_doan(p, giu_hoa=giu_hoa or phu_luc, sua_so=False)
+                # lượt số theo DÒNG BẢNG như bộ đo trích («| ô 1 | ô 2 |», cột nguyên văn/định danh để trắng)
+                o_doan = [[q.text.replace("|", "/") for q in o.paragraphs] or [""] for o in o_hang]
+                for j, o in enumerate(o_hang):
+                    if j in cot_nv and i > 0:
+                        continue
+                    for k, p in enumerate(o.paragraphs):
+                        cot = [((" " * len(x[k])) if (jj in cot_nv and i > 0) else x[k]) if k < len(x) else ""
+                               for jj, x in enumerate(o_doan)]
+                        _sua_so_doan(p, False, ("| " + "".join(c + " | " for c in cot[:j]),
+                                                "".join(" | " + c for c in cot[j + 1:]) + " |"))
     return doc
 
 

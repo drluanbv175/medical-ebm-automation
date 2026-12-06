@@ -424,3 +424,63 @@ def test_phu_ma_ghi_md_nguoi_doc():
     phu = KTB.do_phu_ma()
     md = {(x["tep"], x["ham"]) for x in phu if x["loai"] == "md"}
     assert md == set(KTB.BO_GHI_MD_NGUOI_DOC)
+
+
+# ─────────────────── cửa ra và bộ đo dùng CHUNG bộ nhận diện số (06/12/2026) ───────────────────
+# Đo Word dựng lại của C1a: cửa ra cũ (bốn mẫu số hẹp) để sót «±3.1», «1.09–1.20», «DE = 1.39», «n=137881» mà bộ đo vẫn
+# bắt; bộ nhận diện thì báo giả «CC BY 4.0», «(trước ghi 2.3», dãy PMID không nhãn, «Không có (None)».
+_CAM_BAT = ("dấu chấm thập phân", "nhóm nghìn", "số thập phân dùng dấu chấm", "giá trị rỗng")
+
+
+def _loi_so(chu: str) -> list:
+    return [x for x in KTB.ap_luat(chu, ("K11", "K22")) if any(k in x for k in _CAM_BAT)]
+
+
+@pytest.mark.parametrize("vao, ra", [
+    ("Sai số biên ≈ ±3.1 điểm phần trăm.", "Sai số biên ≈ ±3,1 điểm phần trăm."),
+    ("OR nhỏ nhất phát hiện được 1.09–1.20 cho mỗi 15 phút.", "OR nhỏ nhất phát hiện được 1,09–1,20 cho mỗi 15 phút."),
+    ("N tối thiểu 630, hệ số thiết kế 1.39.", "N tối thiểu 630, hệ số thiết kế 1,39."),
+    ("Cắt ngang hồi cứu (n=137881 lượt).", "Cắt ngang hồi cứu (n=137.881 lượt)."),
+    ("| 1.1 | Tỷ lệ 0.45 trong nhóm |", "| 1.1 | Tỷ lệ 0,45 trong nhóm |"),
+])
+def test_cua_ra_sua_dung_so_bo_do_bat(vao, ra):
+    assert _loi_so(vao)                                   # bộ đo bắt bản gốc …
+    assert CTB.chuan_hoa_chu_vn(vao) == ra                # … cửa ra sửa đúng chỗ đó …
+    assert _loi_so(ra) == [] and CTB.chuan_hoa_chu_vn(ra) == ra   # … bộ đo hết bắt, luỹ đẳng
+
+
+@pytest.mark.parametrize("giu", [
+    "PMID 32244937 đọc toàn văn PMC (CC BY 4.0); mục 2.2 ngày 17/10/2026.",
+    "Giả thuyết dẫn mục 2.4.2 (trước ghi 2.3 — mục thiết kế).",
+    "Lấy nốt qua connector PubMed (E-utilities), 35/35 bản ghi): 16307633, 16162387, 7612579",
+    "Phiên bản 1.5 của đề cương; có 1.298 người tham gia.",
+    "| Phiên bản đề cương | 1.0 |",
+])
+def test_bo_nhan_dien_so_khong_bao_gia_nen_cua_ra_khong_doi(giu):
+    assert _loi_so(giu) == []
+    assert CTB.chuan_hoa_chu_vn(giu) == giu
+
+
+def test_q5_cap_song_ngu_khong_phai_gia_tri_rong():
+    import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
+    assert QDSK.quet("Trường 6, Secondary sponsor(s) (nếu có):\nKhông có (None)") == []
+    assert QDSK.quet("Nhà tài trợ phụ: None")                       # rỗng máy thật vẫn bị bắt
+
+
+def test_cua_ra_word_luot_so_theo_dong_bang_giu_run_ma_va_cot_dinh_danh():
+    d = docx.Document()
+    p = d.add_paragraph("Cỡ mẫu theo ")
+    p.add_run("G3_A4").font.name = CTB.FONT_MA_NGUON
+    p.add_run(" — hệ số thiết kế 1.39, n=137881 lượt.")
+    t = d.add_table(rows=2, cols=3)
+    for j, x in enumerate(("Mục", "PMID", "Kết quả")):
+        t.rows[0].cells[j].text = x
+    for j, x in enumerate(("1.1", "28690831", "tỷ lệ 0.45 (n=137881)")):
+        t.rows[1].cells[j].text = x
+    CTB.ap_dinh_dang_tai_lieu(d)
+    assert p.text == "Cỡ mẫu theo G3_A4 — hệ số thiết kế 1,39, n=137.881 lượt."
+    assert p.runs[1].text == "G3_A4"                                    # run mã giữ nguyên
+    assert [c.text for c in t.rows[1].cells] == ["1.1", "28690831", "tỷ lệ 0,45 (n=137.881)"]
+    CTB.ap_dinh_dang_tai_lieu(d)                                        # luỹ đẳng
+    assert [c.text for c in t.rows[1].cells] == ["1.1", "28690831", "tỷ lệ 0,45 (n=137.881)"]
+    assert _loi_so(KTB.chu_docx(d)) == []
