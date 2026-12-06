@@ -124,6 +124,11 @@ STANDARDS_BASIS = (
         "scope": "Bảo vệ dữ liệu cá nhân tại Việt Nam",
         "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
     },
+    {
+        "standard": "ICMJE Recommendations (Updated January 2026)",
+        "scope": "NTC-G2-3: đăng ký thử nghiệm trước khi tuyển người tham gia đầu tiên",
+        "url": "https://www.icmje.org/recommendations/",
+    },
 )
 
 _PACKAGE_MARKERS = (

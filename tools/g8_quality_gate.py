@@ -345,6 +345,27 @@ STANDARDS_BASIS: Sequence[Mapping[str, str]] = (
         ),
         "url": "https://methods.cochrane.org/risk-bias-2",
     },
+    {
+        "standard": "COPE — Committee on Publication Ethics",
+        "scope": "NTC-G8-1: đạo đức của người phản biện",
+        "url": "https://publicationethics.org/guidance",
+    },
+    {
+        "standard": "ICH E6(R3) — Good Clinical Practice (2025)",
+        "scope": "NTC-G8-2: hồ sơ điện tử, truy vết bình duyệt",
+        "url": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf",
+    },
+    {
+        "standard": "CONSORT 2025",
+        "scope": "NTC-G8-3: đối chiếu bản thảo với chuẩn báo cáo thử nghiệm",
+        "pmid": "40228833",
+        "doi": "10.1136/bmj-2024-081123",
+    },
+    {
+        "standard": "EQUATOR Network",
+        "scope": "NTC-G8-4: đối chiếu chuẩn báo cáo theo thiết kế",
+        "url": "https://www.equator-network.org/reporting-guidelines/",
+    },
 )
 
 

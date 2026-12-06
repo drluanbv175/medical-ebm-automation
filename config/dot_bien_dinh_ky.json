@@ -5546,6 +5546,238 @@
    "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
   },
   {
+   "ma": "CV-BO-SINH-G3",
+   "chot": "[cửa vào] bộ sinh G3 chặn TRƯỚC mọi bước ghi khi gate_params sai hợp đồng",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "CV.chan_neu_loi(out_dir, \"G3\")",
+   "moi": "CV.kiem_thu_muc(out_dir, \"G3\")",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-BO-SINH-G9",
+   "chot": "[cửa vào] bộ sinh G9 chặn khi n_authors ghi dạng chuỗi",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "CV.chan_neu_loi(out_dir, \"G9\")",
+   "moi": "CV.kiem_thu_muc(out_dir, \"G9\")",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-MA-THOAT",
+   "chot": "[cửa vào] mã thoát chặn = EXIT_BLOCKED (2) của hợp đồng cổng",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "MA_THOAT_CHAN = 2",
+   "moi": "MA_THOAT_CHAN = 1",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-PHAY-THAP-PHAN",
+   "chot": "[cửa vào] «0,05» bị từ chối kèm cách ghi chuẩn, không tự đổi",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "raise LoiDauVao(\"dấu phẩy thập phân (kiểu Việt) — số JSON dùng dấu chấm\", s.replace(\",\", \".\"))",
+   "moi": "return float(s.replace(\",\", \".\"))",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-THOI-DIEM-TUONG-LAI",
+   "chot": "[cửa vào] thời điểm ở tương lai bị từ chối",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "    if t > hien_tai:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-CO-CHUOI",
+   "chot": "[cửa vào] cờ xác nhận ghi dạng chuỗi bị từ chối (cổng đọc `is True`)",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "        goi_y = _CO_CHUOI.get(_nfc(v).casefold())\n",
+   "moi": "        return _CO_CHUOI.get(_nfc(v).casefold()) == \"true\"\n",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-BOM",
+   "chot": "[cửa vào] study_meta.json có BOM là LỖI (gate_contract đọc thành rỗng)",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "if raw.startswith(b\"\\xef\\xbb\\xbf\"):",
+   "moi": "if False:",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-APPROVE-GOI",
+   "chot": "[cửa vào] approve_gate._ky gọi _chot_cua_vao trước khi ký",
+   "tep": "tools/approve_gate.py",
+   "cu": "rc_cua_vao = _chot_cua_vao(args, study_dir)",
+   "moi": "rc_cua_vao = 0",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-APPROVE-LOC-LOI",
+   "chot": "[cửa vào] approve_gate từ chối ký khi cửa vào còn LỖI",
+   "tep": "tools/approve_gate.py",
+   "cu": "    loi = [x for x in phat_hien if x.muc == CV.LOI]",
+   "moi": "    loi = []",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "CV-PIPELINE",
+   "chot": "[cửa vào] run_pipeline lấy thông điệp cửa vào thay needs_input cũ của checkpoint",
+   "tep": "tools/run_pipeline.py",
+   "cu": "if CV.DAU_CUA_VAO in str(last.get(\"stdout_tail\") or \"\"):",
+   "moi": "if False:",
+   "test": "tests/test_cua_vao_cong_20261206.py"
+  },
+  {
+   "ma": "LQ-Q7-GAN-CONG",
+   "chot": "[quy chuẩn Q7] chuẩn mà nguyên tắc viện dẫn phải gắn đúng cổng của nguyên tắc",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "if d[\"cong\"] not in gan.get(ma, set()):",
+   "moi": "if False:",
+   "test": "tests/test_lop_quy_chuan_q7_20261206.py"
+  },
+  {
+   "ma": "LQ-Q7-MANH-MO-COI",
+   "chot": "[quy chuẩn Q7] mảnh căn cứ không khớp chuẩn nào trong sổ là LỖI",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "if not d[\"chuan\"] and not d[\"noi_bo\"]:",
+   "moi": "if False:",
+   "test": "tests/test_lop_quy_chuan_q7_20261206.py"
+  },
+  {
+   "ma": "LQ-Q7-NOI-BO",
+   "chot": "[quy chuẩn Q7] chỉ căn cứ nội bộ ĐÚNG MẪU sổ khai mới được miễn",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "\"noi_bo\": bool(rx_nb and rx_nb.search(m))",
+   "moi": "\"noi_bo\": True",
+   "test": "tests/test_lop_quy_chuan_q7_20261206.py"
+  },
+  {
+   "ma": "LQ-Q7-TACH-CONG",
+   "chot": "[quy chuẩn Q7] «TRIPOD+AI» không bị tách (chỉ tách « + » có khoảng trắng)",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "s.startswith(\" + \", i)",
+   "moi": "s.startswith(\"+\", i)",
+   "test": "tests/test_lop_quy_chuan_q7_20261206.py"
+  },
+  {
+   "ma": "LQ-Q7-TACH-NGOAC",
+   "chot": "[quy chuẩn Q7] «;» trong ngoặc không tách mảnh căn cứ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "sau += 1 if c == \"(\" else (-1 if c == \")\" else 0)",
+   "moi": "sau = 0",
+   "test": "tests/test_lop_quy_chuan_q7_20261206.py"
+  },
+  {
+   "ma": "LQ-Q7-TRONG-KIEM",
+   "chot": "[quy chuẩn Q7] Q7 nằm trong bảy phép đo của `kiem`",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "do_q6(so, nap), do_q7(so, nguyen_tac)]",
+   "moi": "do_q6(so, nap)]",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "LQ-PMID-DOI-G10",
+   "chot": "[quy chuẩn] cặp PMID–DOI SPIRIT 2025 của G10 cùng một bản đăng (BMJ)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"pmid\": \"40294953\"",
+   "moi": "\"pmid\": \"42290521\"",
+   "test": "tests/test_lop_quy_chuan_q7_20261206.py"
+  },
+  {
+   "ma": "CCC-CHUA-DO-MA-2",
+   "chot": "[chuỗi chuẩn] còn ô ⚪ ⇒ mã 2, không bao giờ mã 0",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "    if KHONG_DO in trang_thai:\n        return 2\n",
+   "moi": "    if KHONG_DO in trang_thai:\n        return 0\n",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-GOP-CHUA-DO",
+   "chot": "[chuỗi chuẩn] gộp ô: chưa đo được không thành đạt",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "return _o(KHONG_DO, khong_do, **so_lieu)",
+   "moi": "return _o(DAT, [], **so_lieu)",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-NHAC-CONG-RANH-GIOI",
+   "chot": "[chuỗi chuẩn] phát hiện «G10» không gắn nhầm cho G1",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "rf\"(?<![A-Za-z0-9]){cong}(?![0-9])\"",
+   "moi": "rf\"{cong}\"",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-MO-COI",
+   "chot": "[chuỗi chuẩn] phát hiện không thuộc cổng nào vào dòng Toàn hệ",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "mo_coi = [c for c in q.get(\"chi_tiet\") or [] if not any(_nhac_cong(g, str(c)) for g in CONG)]",
+   "moi": "mo_coi = []",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-V-THU-TU",
+   "chot": "[chuỗi chuẩn] cửa vào phải đứng trước dòng ghi đầu tiên của main()",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "if ghi_dau is not None and dung_cong[0].lineno > ghi_dau:",
+   "moi": "if False:",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-V-MA-CONG",
+   "chot": "[chuỗi chuẩn] lời gọi cửa vào phải mang đúng mã cổng",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "and n.args[1].value == cong]",
+   "moi": "]",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-V-KY",
+   "chot": "[chuỗi chuẩn] ký (approve_gate._ky) phải qua chốt cửa vào",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "if \"_chot_cua_vao\" not in ten:",
+   "moi": "if False:",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-S-PIPELINE",
+   "chot": "[chuỗi chuẩn] run_pipeline gọi đúng bộ sinh riêng của cổng",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "if Path(goi).resolve() != (repo / bo_sinh(cong)).resolve():",
+   "moi": "if False:",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-RND-TRUY-DUOC",
+   "chot": "[chuỗi chuẩn] mỗi mục STANDARDS_BASIS phải có PMID/DOI/URL",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "or not any(str(x.get(k) or \"\").strip() for k in (\"pmid\", \"doi\", \"url\")):",
+   "moi": "or False:",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-RTB-THIEU-BO-KIEM",
+   "chot": "[chuỗi chuẩn] thiếu bộ kiểm trình bày ⇒ ⚪, không phải đạt",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "return _o(KHONG_DO, [str(phu_ma) if isinstance(phu_ma, str) else \"chưa đo được cửa ra trình bày\"])",
+   "moi": "return _o(DAT, [])",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-RTB-GAN-CONG",
+   "chot": "[chuỗi chuẩn] điểm lưu đi vòng ở bộ sinh của cổng làm ô R-TB đỏ",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "sai = [x for x in phu_ma if isinstance(x, dict) and not x.get(\"ok\") and _tep_vi_pham(x) in cua_cong]",
+   "moi": "sai = []",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
+   "ma": "CCC-RTB-KHUON-CHUOI",
+   "chot": "[chuỗi chuẩn] vi phạm trong khuôn chuỗi («tệp::KHUÔN») gắn về tệp của cổng",
+   "tep": "tools/chuoi_chuan_cong.py",
+   "cu": "return str(x.get(\"tep\") or \"\").split(\"::\")[0]",
+   "moi": "return str(x.get(\"tep\") or \"\")",
+   "test": "tests/test_chuoi_chuan_cong_20261206.py"
+  },
+  {
    "ma": "LANE-SQLITE-MOC",
    "chot": "[lane Windows] DB tạm nhận journal RAM qua móc conftest",
    "tep": "tests/sqlite_tam_nhanh.py",
