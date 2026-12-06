@@ -30,6 +30,11 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
   • trước–sau ghép cặp (05/12/2026) — nhị phân: xấp xỉ tiệm cận McNemar đối chiếu bằng mid-p bộ máy luôn tính (Fagerland
     2013, PMID 23848987), 0 cặp bất tương hợp ⇒ chưa đo; liên tục: hiệu sau − trước chuẩn (Shapiro–Wilk/D'Agostino),
     bác bỏ ⇒ Wilcoxon dấu-hạng bộ máy G6 CHƯA chạy được ⇒ chặn.
+  • đo lặp (06/12/2026, M1) — xu hướng TUYẾN TÍNH theo thời điểm: Wald đồng thời t² (+ nhóm × t²) của mô hình mở
+    rộng do bộ máy tính (`mo_hinh_do_lap.kiem_phi_tuyen`); bác bỏ ⇒ thời điểm phân loại/spline bộ máy G6 CHƯA chạy được
+    ⇒ chặn; dưới 3 thời điểm ⇒ không áp dụng. LMM: REML hội tụ trong miền (σ²ᵤ = 0 ⇒ thông tin — suy biến thành hồi quy
+    thường). GEE: số người > 40 cho sai số chuẩn vững (Mancl & DeRouen 2001, PMID 11252587); ≤ 40 ⇒ hiệu chỉnh nhỏ mẫu
+    bộ máy CHƯA chạy được ⇒ chặn.
   • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
     phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
 Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
@@ -239,7 +244,51 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
                       else "ρ sát biên — xu hướng/mùa vụ chưa mô hình hoá")]
     if loai == "truoc_sau":
         return _truoc_sau(dt)
+    if loai == "do_lap":
+        return _do_lap(dt)
     return []
+
+
+def _do_lap(dt: dict) -> List[Dict[str, Any]]:
+    """Đo lặp (họ «do_lap», `mo_hinh_do_lap.phan_tich`). Số liệu từ tóm tắt — không tính lại."""
+    import mo_hinh_do_lap as MDL  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    pt = dt.get("phi_tuyen") if isinstance(dt.get("phi_tuyen"), dict) else {}
+    ten = "Xu hướng tuyến tính theo thời điểm (Wald t² của mô hình mở rộng)"
+    p = _p(pt.get("p"))
+    if pt.get("ly_do") and p is None:
+        ra.append(_kiem("do_lap", "tuyen_tinh_thoi_gian", ten, "khong_ap_dung", ghi_chu=str(pt["ly_do"])))
+    elif p is None:
+        ra.append(_kiem("do_lap", "tuyen_tinh_thoi_gian", ten, "chua_do",
+                        ghi_chu="tóm tắt không có kiểm định phi tuyến"))
+    else:
+        gt = f"χ² = {_so(pt.get('thong_ke'), 3)} (df {pt.get('df')}), p = {_so(p)}"
+        ra.append(_kiem("do_lap", "tuyen_tinh_thoi_gian", ten, "dat", gt) if p >= NGUONG_P else
+                  _kiem("do_lap", "tuyen_tinh_thoi_gian", ten, "vi_pham", gt, None, None,
+                        ghi_chu="bộ máy G6 chưa chạy thời điểm phân loại/spline — không tự đổi mô hình"))
+    if dt.get("mo_hinh") == "lmm":
+        ten = "REML hội tụ trong miền tham số (σ²ᵤ > 0)"
+        if dt.get("nghiem_bien") is True:
+            ra.append(_kiem("do_lap", "hoi_tu", ten, "thong_tin", "σ²ᵤ = 0",
+                            ghi_chu="nghiệm biên — mô hình suy biến thành hồi quy thường, ước lượng vẫn xác định"))
+        elif dt.get("nghiem_bien") is False and _p(dt.get("sigma2_u")) is not None:
+            ra.append(_kiem("do_lap", "hoi_tu", ten, "dat", f"σ²ᵤ = {_so(dt['sigma2_u'], 4)}"))
+        else:
+            ra.append(_kiem("do_lap", "hoi_tu", ten, "chua_do", ghi_chu="tóm tắt không ghi trạng thái nghiệm REML"))
+    elif dt.get("mo_hinh") == "gee":
+        ten = f"Số người đủ cho sai số chuẩn vững (> {MDL.GEE_IT_NGUOI}, Mancl & DeRouen 2001)"
+        n = dt.get("n_nguoi")
+        if not isinstance(n, int) or isinstance(n, bool):
+            ra.append(_kiem("do_lap", "so_nguoi_gee", ten, "chua_do", ghi_chu="tóm tắt không ghi số người"))
+        elif n > MDL.GEE_IT_NGUOI:
+            ra.append(_kiem("do_lap", "so_nguoi_gee", ten, "dat", f"{n} người"))
+        else:
+            ra.append(_kiem("do_lap", "so_nguoi_gee", ten, "vi_pham", f"{n} người", None, None,
+                            ghi_chu="bộ máy G6 chưa chạy hiệu chỉnh nhỏ mẫu Mancl–DeRouen (PMID 11252587)"))
+    else:
+        ra.append(_kiem("do_lap", "mo_hinh", "Mô hình đo lặp", "chua_do", ghi_chu="tóm tắt không ghi mô hình"))
+    return ra
 
 
 def _truoc_sau(dt: dict) -> List[Dict[str, Any]]:

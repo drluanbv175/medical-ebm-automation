@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-12-03",
+ "cap_nhat": "2026-12-06",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -1741,6 +1741,20 @@
    "nguyen_tac": {
     "nt:tai_lap": "tính tất định từ bảng trích xuất",
     "nt:khoa_hoc": "mô hình hiệu ứng và không đồng nhất đúng SAP"
+   }
+  },
+  "mo_hinh_do_lap.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "phân tích đo lặp dạng dài: mô hình hỗn hợp tuyến tính hệ số chặn ngẫu nhiên theo người (REML, bậc tự do Satterthwaite giải tích) hoặc GEE tương quan trao đổi được, sai số chuẩn vững (liên tục/nhị phân–logit) + kiểm xu hướng tuyến tính — một nguồn sự thật cho loại «do_lap» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_do_lap_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "phương pháp tính đến tương quan trong người (Laird–Ware 1982; Zeger–Liang 1986); bậc tự do Satterthwaite giữ sai lầm loại I gần 0,05 khi mẫu nhỏ (Luke 2017)",
+    "nt:tai_lap": "khớp R lme4 + pbkrtest, geepack và SPSS MIXED/GENLIN trên cùng dữ liệu"
    }
   },
   "mo_trong_phan_mem.py": {
