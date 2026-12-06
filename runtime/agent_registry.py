@@ -355,8 +355,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 06/12/2026: dieu-phoi-nghien-cuu học cửa vào chung (tools/cua_vao_cong.py), Q7 lớp quy chuẩn và ma trận chuỗi
 # chuẩn (tools/chuoi_chuan_cong.py); gộp nhánh chính tới 004dbc31 (#537 đo lặp G6) — sinh lại manifest.
+# 06/12/2026: viết lệnh in hợp đồng cửa vào thành lệnh đầy đủ (token `hop-dong` trơn bị bộ kiểm định tuyến
+# agent của repo gốc hiểu là tên agent treo) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "98c64402a9e4c9e8346caa564e6b0b63bc8540da46d5b6fe500cfaeba8c9c605"
+    "1493b755b04054567e997a6611185bbb3ad14e4eb654deb878481151f4b5e99b"
 )
 
 MINIMUM_AGENT_COUNT = 64
