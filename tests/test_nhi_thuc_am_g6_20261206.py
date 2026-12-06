@@ -137,6 +137,26 @@ def test_canh_bao_qua_phan_tan_nho_va_epv_thap():
     assert kq["epv"] < 10 and any("8543964" in c for c in kq["canh_bao"]), kq["canh_bao"]
 
 
+def test_kiem_dinh_bien_va_so_0_ky_vong_tinh_lai_doc_lap():
+    """Hai đại lượng tính lại ĐỘC LẬP từ kết quả đã khớp (chốt M4-G6-LR-BIEN, M4-G6-SO-0).
+
+    (a) α = 0 nằm trên BIÊN không gian tham số ⇒ thống kê LR theo trộn ½χ²₀ + ½χ²₁ ⇒ p = ½·P(χ²₁ > LR): dữ liệu
+        không quá phân tán (θ rất lớn) cho LR ≈ 0 ⇒ p ≈ 0,5 — dùng χ²₁ trọn (quên biên) sẽ cho p ≈ 1, gấp đôi.
+    (b) số 0 kỳ vọng theo nhị thức âm Σ(θ/(θ+μᵢ))^θ với μᵢ dựng lại từ hệ số + offset; dữ liệu quá phân tán có
+        nhiều số 0 hơn hẳn Poisson Σe^(−μᵢ) — lấy nhầm công thức Poisson sẽ báo thiếu số 0 giả."""
+    from scipy import stats
+
+    qp = P.tinh(L, _sinh(200, 24, theta=1e9), TS)["qua_phan_tan"]
+    assert _gan(qp["p"], 0.5 * stats.chi2.sf(qp["lr"], 1), 1e-12) and qp["p"] <= 0.5, qp
+    h = _sinh(300, 12, offset=True)
+    kq = P.tinh(L, h, TS_OFF)
+    b, th = kq["he_so"], kq["theta"]["uoc"]
+    mu = [r["tg"] * math.exp(b["hang_so"]["uoc"] + b["nhom"]["uoc"] * r["t"] + b["x1"]["uoc"] * r["x1"]
+                             + b["x2"]["uoc"] * r["x2"]) for r in h]
+    nb0, poi0 = sum((th / (th + m)) ** th for m in mu), sum(math.exp(-m) for m in mu)
+    assert _gan(kq["so_0"]["ky_vong"], nb0, 1e-9) and nb0 > 1.1 * poi0, (kq["so_0"], nb0, poi0)
+
+
 def _sua(h, i, **kw):
     h = [dict(r) for r in h]
     h[i] |= kw
