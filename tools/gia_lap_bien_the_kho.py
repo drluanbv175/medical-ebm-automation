@@ -486,6 +486,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         "Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp, không phỏng vấn sâu ở cấu phần định "
         "tính) cài lịch gửi tự động và kiểm nhật ký gửi tin hằng tuần; tuân thủ đo bằng tỷ lệ tin nhắn gửi thành "
         "công")), *hs["tra_loi_G7"]]
+    # 06/12/2026 (SRQR 2014 S1): tiêu đề nêu cấu phần định tính của thiết kế hỗn hợp, như tác giả thật viết
+    hh["tieu_de"] = f"{hh['topic']} kèm phỏng vấn sâu định tính"
     kb["rct_hon_hop"] = hh
     kb["benh_chung_ghep_cap"] = _ghep_cap(GL.KICH_BAN["benh_chung"], _ky_g2, _tra_loi_sap)
     kb["benh_chung_ghep_cap_thieu"] = _ghep_cap_thieu(kb["benh_chung_ghep_cap"])

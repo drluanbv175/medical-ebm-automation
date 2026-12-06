@@ -5040,6 +5040,11 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
                                    "quả» (hay chi phí–thoả dụng) và các can thiệp được so sánh)*  ")
         ra["tom_tat"] += _tom_tat_kinh_te_g7(out_dir, study)
         ra["ket_qua"] += _cheers_25_g7(out_dir, study, meta)
+    # 06/12/2026 (SRQR 2014 S1, «identifying the study as qualitative … is recommended»): đề tài hỗn hợp — tiêu đề nên
+    # nêu cấu phần định tính hoặc phương pháp thu thập; tiêu đề là lời tác giả, G7 chỉ gợi ý
+    if HH.khoi(meta):
+        ra["goi_y_tieu_de"].append("> *(thiết kế hỗn hợp — SRQR 2014 S1: tiêu đề nên nêu cấu phần định tính hoặc cách "
+                                   "tiếp cận, phương pháp thu thập, vd «kèm phỏng vấn sâu»)*  ")
     if design_code == "rct":  # phần mở rộng CONSORT cho thử nghiệm cụm / không kém hơn
         g3 = gp.get("G3") if isinstance(gp.get("G3"), dict) else {}
         for k, v in _khoi_mo_rong_consort_g7(out_dir, study, meta, g1, g3, redcap_vars).items():

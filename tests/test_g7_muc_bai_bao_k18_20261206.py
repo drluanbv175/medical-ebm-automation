@@ -139,6 +139,25 @@ def test_kich_ban_kinh_te_khai_cheers_1_va_25(monkeypatch, tmp_path):
     assert _cham(_bai(ket_qua=c25 + "\n"), "CHEERS 2022", "25", "economic").trang_thai == "dat"
 
 
+def test_hon_hop_goi_y_va_tieu_de_srqr_s1(monkeypatch, tmp_path):
+    """Đề tài hỗn hợp: G7 gợi ý tiêu đề nêu cấu phần định tính (SRQR S1 — khuyến nghị); dòng gợi ý KHÔNG được tính là
+    tiêu đề. Kịch bản rct_hon_hop viết tiêu đề như tác giả thật ⇒ SRQR S1 đạt, không còn cảnh báo."""
+    import gia_lap_bien_the_kho as BTK  # noqa: PLC0415
+    hh = BTK.kich_ban_kho()["rct_hon_hop"]
+    meta = {"gate_params": {"G1": dict(hh["pi"]["G1"])}}
+    (tmp_path / "study_meta.json").write_text(json.dumps(meta), encoding="utf-8", newline="\n")
+    monkeypatch.setattr(G7, "_sap_muc_16_g7", lambda out_dir, study: None)
+    k = G7.khoi_chuan_bao_cao_g7(tmp_path, "S", "rct", None, [])
+    goi_y = [x for x in k["goi_y_tieu_de"] if "SRQR 2014 S1" in x]
+    assert len(goi_y) == 1, k["goi_y_tieu_de"]
+    duoi = "\n\n## TÓM TẮT\n\nTóm tắt.\n\n## KẾT QUẢ\n\nKết quả.\n"
+    assert _cham(f"# {hh['topic']}\n\n{goi_y[0]}{duoi}", "SRQR 2014", "S1", "qualitative").trang_thai == "canh_bao"
+    assert _cham(f"# {hh['tieu_de']}{duoi}", "SRQR 2014", "S1", "qualitative").trang_thai == "dat", hh["tieu_de"]
+    monkeypatch.setattr(HH, "khoi", lambda m: None)
+    assert not [x for x in G7.khoi_chuan_bao_cao_g7(tmp_path, "S", "rct", None, [])["goi_y_tieu_de"]
+                if "SRQR" in x]
+
+
 # ═════════════════ TRIPOD+AI 2 — T7† «loại mô hình và kiểm định nội» ═════════════════
 def test_cau_mo_hinh_du_bao_va_k18_t7():
     cau = G7._cau_mo_hinh_du_bao_g6(_DB)

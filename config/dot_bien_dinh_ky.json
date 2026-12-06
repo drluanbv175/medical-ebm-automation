@@ -4456,6 +4456,22 @@
    "cu": "kt[\"tieu_de\"] = f\"{kt['topic']} kèm phân tích chi phí–hiệu quả\"",
    "moi": "kt[\"tieu_de\"] = kt[\"topic\"]",
    "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-GOI-Y-HON-HOP",
+   "chot": "[K18 chưa đo] G7 gợi ý tiêu đề SRQR S1 cho đề tài hỗn hợp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if HH.khoi(meta):\n        ra[\"goi_y_tieu_de\"].append(",
+   "moi": "    if False:\n        ra[\"goi_y_tieu_de\"].append(",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-BTK-TIEU-DE-HON-HOP",
+   "chot": "[K18 chưa đo] kịch bản hỗn hợp có tiêu đề nêu cấu phần định tính",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "hh[\"tieu_de\"] = f\"{hh['topic']} kèm phỏng vấn sâu định tính\"",
+   "moi": "hh[\"tieu_de\"] = hh[\"topic\"]",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
   }
  ]
 }
