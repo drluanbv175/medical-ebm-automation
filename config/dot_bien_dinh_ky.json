@@ -4053,8 +4053,8 @@
    "ma": "K18BT-SW-KHOA-TIEN-DO",
    "chot": "[K18 biến thể] lời khai tiến độ bậc thang là khoá tác giả G7",
    "tep": "tools/run_g7_auto.py",
-   "cu": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         \"step_schedule_actual\")",
-   "moi": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         )",
+   "cu": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         \"step_schedule_actual\",\n",
+   "moi": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n",
    "test": "tests/test_gia_lap_khai_truoc_g7_20261122.py"
   },
   {
