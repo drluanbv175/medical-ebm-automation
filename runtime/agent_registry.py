@@ -355,8 +355,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 06/12/2026: gộp nhánh chính (tới 2cd9d365 Merge pull request #541 from drluanbv175/feat/quasi-tron-…) — gỡ xung đột sổ
 # đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 004dbc31 chore(deps): Bump minimatch in /chronic-care-clinic-os (#511)) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "0117df0f5dc951602da9dba1764dbec94f9525e2a48925be7396434b28bb1493"
+    "9dffd522485e192cee4e4721ce6fc4a2331ca441d8c1838e3b9382d004257708"
 )
 
 MINIMUM_AGENT_COUNT = 64
