@@ -5544,6 +5544,62 @@
    "cu": "        XDC.xuat_word(artifact, Path(path))\n",
    "moi": "        Path(path).write_bytes(b'')\n",
    "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "LANE-SQLITE-MOC",
+   "chot": "[lane Windows] DB tạm nhận journal RAM qua móc conftest",
+   "tep": "tests/sqlite_tam_nhanh.py",
+   "cu": "    cn.execute(\"PRAGMA journal_mode=MEMORY\")\n",
+   "moi": "    pass\n",
+   "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "LANE-SQLITE-RAO",
+   "chot": "[lane Windows] móc SQLite không chạm DB ngoài thư mục tạm",
+   "tep": "tests/sqlite_tam_nhanh.py",
+   "cu": "    if not la_db_tam(_duong_dan_db_chinh(cn)):\n        return False\n",
+   "moi": "    if False:\n        return False\n",
+   "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "LANE-DONG-HO-AO",
+   "chot": "[lane Windows] sleep giả đẩy đồng hồ ảo — giãn nhịp không chờ thật",
+   "tep": "tests/dong_ho_ao.py",
+   "cu": "            lech[0] += giay\n",
+   "moi": "            pass\n",
+   "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "LANE-DONG-HO-AO-RO",
+   "chot": "[lane Windows] mốc giãn nhịp ảo không rò sang test sau",
+   "tep": "tests/dong_ho_ao.py",
+   "cu": "    monkeypatch.setattr(http_mod, \"_last_request_at\", {})\n",
+   "moi": "",
+   "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "LANE-VENV-DEM-KHOA",
+   "chot": "[lane Windows] đệm cây import đo lại khi tệp đổi (mtime/kích thước)",
+   "tep": "tools/moi_truong_venv.py",
+   "cu": "    khoa = (str(tep), ten_module, st.st_mtime_ns, st.st_size)\n",
+   "moi": "    khoa = (str(tep), ten_module, 0, 0)\n",
+   "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "LANE-VENV-DEM",
+   "chot": "[lane Windows] đo nhiều điểm vào không parse lại tệp đã parse",
+   "tep": "tools/moi_truong_venv.py",
+   "cu": "    if khoa in _TEN_IMPORT_DEM:\n        return _TEN_IMPORT_DEM[khoa]\n",
+   "moi": "    if False:\n        return _TEN_IMPORT_DEM[khoa]\n",
+   "test": "tests/test_tang_toc_lane_windows_20261206.py"
+  },
+  {
+   "ma": "LANE-NHAC-LOC",
+   "chot": "[lane Windows] nhac() lọc chuỗi con trước regex",
+   "tep": "tools/tieu_chuan_hoan_thien.py",
+   "cu": "    if x not in van:\n        return False\n",
+   "moi": "",
+   "test": "tests/test_tang_toc_lane_windows_20261206.py"
   }
  ]
 }

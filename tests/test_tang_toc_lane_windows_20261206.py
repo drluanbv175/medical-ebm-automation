@@ -148,3 +148,35 @@ def test_hai_diem_vao_chung_module_chi_parse_module_chung_mot_lan(tmp_path, monk
     for ten in ("g0_quality_gate.py", "g1_quality_gate.py"):
         MV.thu_vien_cua_script(MV.TOOLS / ten)
     assert lan_dau > 0 and dem["n"] == 0, f"lượt đo lại phải dùng đệm: parse {dem['n']} lần (lượt đầu {lan_dau})"
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# 4. nhac(): lọc chuỗi con trước regex — cùng kết quả, không quét regex khi tên vắng mặt
+# ════════════════════════════════════════════════════════════════════════════
+
+
+def test_nhac_giu_nguyen_ranh_gioi_tu():
+    import tieu_chuan_hoan_thien as TC
+
+    assert TC.nhac("dùng tools/run_g3_auto.py để tính", "tools/run_g3_auto.py") is True
+    assert TC.nhac("dùng run_g3_auto_cu để tính", "tools/run_g3_auto.py") is False, "chuỗi con dính chữ không tính"
+    assert TC.nhac("chốt G2-AUTO-07 đạt", "G2-AUTO-07") is True
+    assert TC.nhac("chốt G2-AUTO-070 đạt", "G2-AUTO-07") is False
+
+
+def test_nhac_khong_quet_regex_khi_ten_vang_mat(monkeypatch):
+    """Chống hồi quy tốc độ: C1–C6 gọi nhac() ~4.800 lần, đa số cặp không nhắc nhau — không quét regex cho chúng."""
+    import tieu_chuan_hoan_thien as TC
+
+    dem = {"n": 0}
+    goc = TC._rx_ten
+
+    def _dem(ten):
+        dem["n"] += 1
+        return goc(ten)
+
+    monkeypatch.setattr(TC, "_rx_ten", _dem)
+    van = "một agent dài " * 2000
+    assert TC.nhac(van, "tools/run_g3_auto.py") is False
+    assert dem["n"] == 0, "tên vắng mặt nguyên văn ⇒ không cần regex"
+    assert TC.nhac(van + " run_g3_auto ", "tools/run_g3_auto.py") is True and dem["n"] == 1

@@ -189,6 +189,10 @@ def nhac(van: str, chot_hoac_tep: str) -> bool:
     for duoi in DUOI_CONG_CU:
         if x.endswith(duoi):
             x = x[: -len(duoi)]
+    # Lọc chuỗi con trước (06/12/2026): regex chỉ khớp được khi `x` có mặt nguyên văn; đa số cặp (công cụ, agent) không
+    # nhắc nhau ⇒ bỏ được lượt quét regex toàn văn (4.808 lượt, ~1,7 s mỗi lần đo; 16 test × đo lại trên lane Windows).
+    if x not in van:
+        return False
     return bool(_rx_ten(x).search(van))
 
 
