@@ -5135,6 +5135,13 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     mat = BTTK.ban_thao_g7(meta, "mat_theo_doi")
     if mat:
         ra["phuong_phap"] += [f"*Xử lý mất theo dõi:* {_ha_dau(mat)}.  ", ""]
+    # 06/12/2026 (M7, trọn vòng `cohort_quasi`, K18 STROBE 14c): kết cục đo ở MỘT mốc cố định ⇒ thời gian theo dõi là
+    # mốc đó, như nhau ở hai nhóm (không có người-năm). Lịch đánh giá chép nguyên lời G1 đã chốt; không tự viết số.
+    tg = BTTK.ban_thao_g7(meta, "thoi_gian_theo_doi")
+    if tg:
+        lich = _gia_tri_chot(g1.get("follow_up_schedule"))
+        ra["ket_qua"] += [f"*Thời gian theo dõi:* {_ha_dau(tg)}"
+                          + (f"; lịch đánh giá theo đề cương: {_ha_dau(lich)}" if lich else "") + ".  ", ""]
     return ra
 
 
@@ -5899,6 +5906,17 @@ DAU_DAT_K18 = "☑ đã báo cáo"
 _DAU_THIEU_K18 = "☐ chưa báo cáo"
 _DAU_KAD_K18 = "— không áp dụng"
 _DAU_CHUA_DO_K18 = "☐ chưa đo được"
+
+
+def ten_thiet_ke_g7(design_primary: str, bien_the: Optional[str]) -> str:
+    """Tên thiết kế in trong bản thảo (§1 Loại nghiên cứu, Điểm mạnh) — 06/12/2026 (M7, trọn vòng `cohort_quasi`): mã
+    chuỗi của biến thể chỉ là KHUÔN phân tích (can thiệp có nhóm chứng không ngẫu nhiên chạy trên khuôn thuần tập), nên
+    bản thảo từng tự gọi nghiên cứu bán thực nghiệm là «đoàn hệ (Cohort)» — sai tên thiết kế (STROBE 4, TREND 1).
+    Biến thể có tên trong sổ `bien_the_thiet_ke.BIEN_THE` ⇒ dùng tên đó (viết hoa chữ đầu); không có ⇒ giữ tên G1."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ten = str((BTTK.BIEN_THE.get(str(bien_the or "").strip()) or {}).get("ten") or "").strip()
+    return (ten[:1].upper() + ten[1:]) if ten else design_primary
 
 
 def bien_the_g7(out_dir: Path) -> str:
@@ -6700,6 +6718,7 @@ def main() -> None:
     if design_drift_warning:
         print(f"  {design_drift_warning}")
     design_primary = design_info.get("primary") or g1.get("design_primary") or "Cohort tiến cứu"
+    design_primary = ten_thiet_ke_g7(design_primary, bien_the_g7(out_dir))
     # STROBE mục 9 (Bias) — bảng kiểm soát sai lệch đã tính sẵn ở G1 (BIAS_CONTROLS theo
     # design_code), nay đọc lại từ checkpoint thay vì luôn để trống [CẦN].
     # 23/11/2026: sổ sai lệch ĐÃ CHỐT của đề tài (G1.bias_controls) thắng khuôn chung theo thiết kế

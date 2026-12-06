@@ -1,0 +1,187 @@
+{
+  "study": "ZZCANARY-THUAN-TAP-BAN-THUC-NGHIEM",
+  "gate": "G0",
+  "gate_status": "DRAFT — CHỜ BÁC SĨ: G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-05, G0-HUMAN-06, G0-HUMAN-07, G0-HUMAN-08",
+  "generated_at": "2026-12-06T05:15:12.989685",
+  "topic": "Chương trình chuẩn hoá kiểm soát tăng huyết áp so với chăm sóc thường quy lên tỷ lệ kiểm soát huyết áp sau 6 tháng ở người tăng huyết áp ngoại trú: nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên",
+  "base_query": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension program*\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab]) AND (\"Non-Randomized Controlled Trials as Topic\"[MeSH] OR \"quasi-experimental\"[tiab] OR \"non-randomized\"[tiab] OR \"nonrandomized\"[tiab] OR \"controlled before-after\"[tiab])",
+  "pubmed_results": {
+    "total_found": 5,
+    "n_pmids": 5,
+    "all_pmids": [
+      "26355126",
+      "16799359",
+      "7950469",
+      "36695297",
+      "27886435"
+    ],
+    "n_sr": 1,
+    "n_rct": 2,
+    "n_guideline": 0,
+    "n_observational": 3,
+    "n_recent": 1,
+    "most_recent_year": 2023,
+    "counts_are_real": true,
+    "counts_unavailable": [],
+    "query_errors": {}
+  },
+  "n_sr": 1,
+  "n_rct": 2,
+  "n_pmids": 5,
+  "pmids_verified": [
+    "26355126",
+    "16799359",
+    "7950469",
+    "36695297",
+    "27886435"
+  ],
+  "evidence_note": "TRUNG BÌNH — có 1 SR/MA (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan)",
+  "evidence_level": "TRUNG BÌNH — có 1 SR/MA (theo số hit của bộ lọc, CHƯA sàng lọc mức liên quan)",
+  "research_gaps": [
+    "Không thấy guideline được PubMed đánh chỉ mục (PubMed, truy vấn G0 «(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension program*\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab]) AND (\"Non-Randomized Controlled Trials as Topic\"[MeSH] OR \"quasi-experimental\"[tiab] OR \"non-randomized\"[tiab] OR \"nonrandomized\"[tiab] OR \"controlled before-after\"[tiab])») — văn bản quy phạm trong nước (Bộ Y tế…) và trang hiệp hội KHÔNG nằm trên PubMed: phải rà trước khi kết luận «chưa có»",
+    "Có 2 nghiên cứu đang/sắp tuyển trên ClinicalTrials.gov — cần đối chiếu để tránh trùng lặp (xem §3.6 của G0_A1)"
+  ],
+  "design_suggestion": "RCT HOẶC Cohort tiến cứu đa trung tâm — ⚠ NHƯNG có 2 thử nghiệm đang/sắp tuyển: đọc §3.6 trước, cân nhắc hợp tác/đa trung tâm hoặc đổi câu hỏi thay vì khởi động một thử nghiệm trùng",
+  "novelty_concern": "Có thể cập nhật SR/MA hiện có hoặc nghiên cứu quần thể cụ thể | ⚠ ClinicalTrials.gov: 2 nghiên cứu ĐANG/SẮP TUYỂN cho truy vấn này (tổng 7 hồ sơ đăng ký). 'Chưa công bố' KHÔNG có nghĩa 'chưa ai làm' — đọc các hồ sơ ở §3.6 trước khi biện minh tính mới; nguy cơ trùng đề tài thật.",
+  "registry_check": {
+    "registry": "ClinicalTrials.gov",
+    "query": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension program*\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab]) AND (\"Non-Randomized Controlled Trials as Topic\"[MeSH] OR \"quasi-experimental\"[tiab] OR \"non-randomized\"[tiab] OR \"nonrandomized\"[tiab] OR \"controlled before-after\"[tiab])",
+    "checked": true,
+    "n_trials": 7,
+    "n_active": 2,
+    "trials": [
+      {
+        "nct_id": "NCT02814552",
+        "title": "OPTImizing Precision of Hypertension Care to Maximize Blood Pressure Control Pilot (OPTI-BP Pilot)",
+        "status": "COMPLETED",
+        "start_date": "2016-06-18",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "High Blood Pressure",
+        "enrollment": 47,
+        "url": "https://clinicaltrials.gov/study/NCT02814552"
+      },
+      {
+        "nct_id": "NCT03818659",
+        "title": "Improving BP Control in Diverse Populations Using BP MAP",
+        "status": "COMPLETED",
+        "start_date": "2019-07-01",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension",
+        "enrollment": 1238835,
+        "url": "https://clinicaltrials.gov/study/NCT03818659"
+      },
+      {
+        "nct_id": "NCT07960511",
+        "title": "Real-World Short-Term Efficacy and Tolerability of Fixed-Dose Antihypertensive Combinations in Treatment-Naive-Hypertensive Patients",
+        "status": "NOT_YET_RECRUITING",
+        "start_date": "2026-12-01",
+        "phases": [
+          "PHASE4"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Essential (Primary) Hypertension, Hypertension",
+        "enrollment": 120,
+        "url": "https://clinicaltrials.gov/study/NCT07960511"
+      },
+      {
+        "nct_id": "NCT04992039",
+        "title": "HEARTS Package Evaluation Trial in Bangladesh",
+        "status": "COMPLETED",
+        "start_date": "2021-10-09",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Hypertension",
+        "enrollment": 3935,
+        "url": "https://clinicaltrials.gov/study/NCT04992039"
+      },
+      {
+        "nct_id": "NCT07147075",
+        "title": "Provider Skill Building for Engagement and Communication in Healthcare - Hypertension Management",
+        "status": "ENROLLING_BY_INVITATION",
+        "start_date": "2025-09-02",
+        "phases": [
+          "NA"
+        ],
+        "study_type": "INTERVENTIONAL",
+        "conditions": "Patient-centered Care",
+        "enrollment": 180,
+        "url": "https://clinicaltrials.gov/study/NCT07147075"
+      }
+    ],
+    "error": null,
+    "checked_at": "2026-12-06T05:15:10",
+    "query_gui_ctgov": "(\"Quality Improvement\" OR \"quality improvement\" OR \"treatment protocol*\" OR \"hypertension program*\" OR \"team-based care\" ) AND (hypertension OR hypertension ) AND (\"blood pressure control\" OR \"hypertension control\" ) AND (\"Non-Randomized Controlled Trials as Topic\" OR \"quasi-experimental\" OR \"non-randomized\" OR \"nonrandomized\" OR \"controlled before-after\" )"
+  },
+  "guardrail": {
+    "passed": true,
+    "n_errors": 0,
+    "errors": []
+  },
+  "artifacts": {
+    "A1_markdown": "exports/ZZCANARY-THUAN-TAP-BAN-THUC-NGHIEM/G0_A1_PICO_FINER_ZZCANARY-THUAN-TAP-BAN-THUC-NGHIEM.md",
+    "A1_docx": "exports/ZZCANARY-THUAN-TAP-BAN-THUC-NGHIEM/G0_A1_PICO_FINER_ZZCANARY-THUAN-TAP-BAN-THUC-NGHIEM.docx"
+  },
+  "pending_doctor_actions": [
+    "Điền gate_params.G0.population/intervention/comparison/outcomes trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy).",
+    "Điền primary_outcome (1 kết cục) + primary_outcome_measure + primary_outcome_timepoint.",
+    "Điền test_type (superiority/non_inferiority/equivalence/descriptive); nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và expected_direction.",
+    "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+    "Viết cho mỗi khoá finer_* một câu kết luận + lý do (F và E máy KHÔNG thể tự đánh giá). Tiêu chí KHÔNG ĐẠT ⇒ đổi câu hỏi nghiên cứu, hoặc ghi rõ vì sao vẫn chấp nhận.",
+    "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true và viết novelty_justification.",
+    "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"07c03f0f550494f0\" (dấu của nội dung đang chốt). Không cần lưu danh tính.",
+    "Tự tra WHO ICTRP (trialsearch.who.int) — và PROSPERO nếu là tổng quan hệ thống — rồi ghi gate_params.G0.registry_manual_checked = {\"ictrp\": \"YYYY-MM-DD\", \"prospero\": \"YYYY-MM-DD\"}; có thử nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn).",
+    "Chạy: python tools/g0_quality_gate.py --study ZZCANARY-THUAN-TAP-BAN-THUC-NGHIEM"
+  ],
+  "next_gate": "G1 — Thiết kế nghiên cứu (CHỈ sau khi G0 đạt PASS_G0_CONFIRMED)",
+  "disclaimer": "Cần bác sĩ kiểm chứng.",
+  "danh_muc_doc_bo_sung": [],
+  "quality_contract_version": "G0-2026.1",
+  "quality_gate": {
+    "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
+    "contract_version": "G0-2026.1",
+    "automated_checks_passed": true,
+    "human_confirmation_complete": false,
+    "pending_actions": [
+      "Điền gate_params.G0.population/intervention/comparison/outcomes trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy).",
+      "Điền primary_outcome (1 kết cục) + primary_outcome_measure + primary_outcome_timepoint.",
+      "Điền test_type (superiority/non_inferiority/equivalence/descriptive); nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và expected_direction.",
+      "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+      "Viết cho mỗi khoá finer_* một câu kết luận + lý do (F và E máy KHÔNG thể tự đánh giá). Tiêu chí KHÔNG ĐẠT ⇒ đổi câu hỏi nghiên cứu, hoặc ghi rõ vì sao vẫn chấp nhận.",
+      "Đọc danh sách PMID ở §3 của A1, rồi đặt evidence_reviewed_confirmed=true và viết novelty_justification.",
+      "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"07c03f0f550494f0\" (dấu của nội dung đang chốt). Không cần lưu danh tính.",
+      "Tự tra WHO ICTRP (trialsearch.who.int) — và PROSPERO nếu là tổng quan hệ thống — rồi ghi gate_params.G0.registry_manual_checked = {\"ictrp\": \"YYYY-MM-DD\", \"prospero\": \"YYYY-MM-DD\"}; có thử nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn)."
+    ],
+    "dau_van_tay_luc_cham": "07c03f0f550494f0"
+  },
+  "needs_input": {
+    "blocked": true,
+    "reason_code": "MISSING_PICO",
+    "human_message": "G0 đã dựng xong NỀN BẰNG CHỨNG nhưng CÂU HỎI NGHIÊN CỨU chưa được bác sĩ chốt (còn chờ: G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-05, G0-HUMAN-06, G0-HUMAN-07, G0-HUMAN-08). Hệ KHÔNG tự viết PICO thay bác sĩ.",
+    "remediation": {
+      "action": "rerun_with_real_input",
+      "command": "sửa exports/<study>/study_meta.json → gate_params.G0 rồi chạy: python tools/g0_quality_gate.py --study <study>",
+      "study_meta_patch": {
+        "gate_params": {
+          "G0": {
+            "pico_confirmed": true
+          }
+        }
+      },
+      "must_not_fabricate": [
+        "PICO",
+        "primary_outcome",
+        "FINER",
+        "hypothesis"
+      ]
+    },
+    "supplied_by": "doctor"
+  }
+}

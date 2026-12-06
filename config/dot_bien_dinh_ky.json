@@ -2501,8 +2501,8 @@
    "ma": "KC-ITS-K17-TEN-TK",
    "chot": "[K17·STROBE 4] «chuỗi thời gian ngắt quãng» là tên thiết kế",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "                     (_y(\"tên thiết kế\", r\"cắt ngang|thuần tập|bệnh[\\s–-]*chứng|chuỗi thời gian ngắt quãng\"),",
-   "moi": "                     (_y(\"tên thiết kế\", r\"cắt ngang|thuần tập|bệnh[\\s–-]*chứng\"),",
+   "cu": "bệnh[\\s–-]*chứng|chuỗi thời gian ngắt quãng|\"",
+   "moi": "bệnh[\\s–-]*chứng|\"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -4237,8 +4237,8 @@
    "ma": "K18TR-KB-DIEN-GIAI",
    "chot": "[K18 TREND] kịch bản trước–sau điền ô diễn giải như tác giả",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "r\"thanh cong, rao can va muc trung thanh\": (",
-   "moi": "r\"thanh cong, rao can va muc trung thanh XX\": (",
+   "cu": "r\"thanh cong, rao can va muc trung thanh\": (\n            \"Chương trình được triển khai như thiết kế trong suốt 6 tháng",
+   "moi": "r\"thanh cong, rao can va muc trung thanh XX\": (\n            \"Chương trình được triển khai như thiết kế trong suốt 6 tháng",
    "test": "tests/test_trend_ban_thao_20261206.py"
   },
   {
@@ -4472,6 +4472,198 @@
    "cu": "hh[\"tieu_de\"] = f\"{hh['topic']} kèm phỏng vấn sâu định tính\"",
    "moi": "hh[\"tieu_de\"] = hh[\"topic\"]",
    "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "QE-G3-THANG-LOG",
+   "chot": "[bán thực nghiệm] G3 bảng độ nhạy: tỷ số biến thiên trên thang log",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "        return effect_val ** m",
+   "moi": "        return effect_val * m",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-G3-GOI-THANG-LOG",
+   "chot": "[bán thực nghiệm] G3 bảng độ nhạy gọi bien_thien_hieu_ung",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "                ev = bien_thien_hieu_ung(effect_val, effect_type, m)",
+   "moi": "                ev = effect_val * m",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-TV-MOC-NEN-CHUNG",
+   "chot": "[bán thực nghiệm] bộ sinh trừ mức nền chung ⇒ huyết áp nền là nhiễu thật",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        lg = math.log(p / (1 - p)) - b * (h0 - float(bt[\"nen\"]))",
+   "moi": "        lg = math.log(p / (1 - p)) - b * (h0 - tb)",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-TV-NHOM-THEO-TUAN",
+   "chot": "[bán thực nghiệm] nhóm = tuần lẻ/chẵn",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        nhom = tuan % 2",
+   "moi": "        nhom = rng.randint(0, 1)",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-TV-AP-BIEN-THE",
+   "chot": "[bán thực nghiệm] _ap_bien_the gọi bộ sinh bán thực nghiệm",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        _sinh_ban_thuc_nghiem(rows, btn, rng)",
+   "moi": "        pass",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-TV-MD-HIEU-CHINH",
+   "chot": "[bán thực nghiệm] md_hieu_chinh lấy từ phân tích phụ không đặc thù",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "                        else (\"md_hieu_chinh\",) if not loai else ()):",
+   "moi": "                        else ()):",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-K17-STROBE4-TEN",
+   "chot": "[bán thực nghiệm] STROBE 4 nhận tên thiết kế can thiệp không ngẫu nhiên",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|\"",
+   "moi": "r\"chưa có tên thiết kế này|\"",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-K17-STROBE19-VE-KHONG",
+   "chot": "[bán thực nghiệm] STROBE 19 nhận sai lệch về phía không",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"về phía (không|giá trị không|null)|\"",
+   "moi": "r\"chưa có cụm này|\"",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-K18-THIET-KE-QS",
+   "chot": "[bán thực nghiệm] K18 tên thiết kế bản thảo nhận can thiệp không ngẫu nhiên",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|quasi[\\s-]*experiment\")",
+   "moi": "r\"chưa có tên thiết kế này\")",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-TC-TREND-KIEM-CHUNG",
+   "chot": "[bán thực nghiệm] TREND đo thật cho biến thể đã kiểm chứng",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "\"TREND 2004\": (\"before_after\", \"quasi_experimental\"),",
+   "moi": "\"TREND 2004\": (\"before_after\",),",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-G7-TEN-THIET-KE",
+   "chot": "[bán thực nghiệm] G7 tên thiết kế lấy từ sổ biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    return (ten[:1].upper() + ten[1:]) if ten else design_primary",
+   "moi": "    return design_primary",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-G7-THOI-GIAN-THEO-DOI",
+   "chot": "[bán thực nghiệm] G7 in thời gian theo dõi (STROBE 14c)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    tg = BTTK.ban_thao_g7(meta, \"thoi_gian_theo_doi\")",
+   "moi": "    tg = None",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-BTTK-THOI-GIAN-THEO-DOI",
+   "chot": "[bán thực nghiệm] sổ biến thể khai thời gian theo dõi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "            \"thoi_gian_theo_doi\": (\"cố định theo đề cương",
+   "moi": "            \"thoi_gian_khac\": (\"cố định theo đề cương",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-SDC-RE-NHANH",
+   "chot": "[bán thực nghiệm] đề cương nộp rẽ nhánh mục can thiệp và nhóm chứng",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    elif tk == \"cohort\" and ma_bien_the(n) == \"quasi_experimental\":\n        muc(\"Can thiệp và nhóm chứng\")",
+   "moi": "    elif tk == \"cohort\" and ma_bien_the(n) == \"quasi_experimental_khong_co\":\n        muc(\"Can thiệp và nhóm chứng\")",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-SDC-TEN-NHOM",
+   "chot": "[bán thực nghiệm] đề cương nộp gọi đúng nhóm can thiệp/nhóm chứng",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    dong = [f\"- Nhóm can thiệp: {_cau(ct) or CHAM}\", f\"- Nhóm chứng: {_cau(ss) or CHAM}\"]",
+   "moi": "    dong = [f\"- Nhóm phơi nhiễm: {_cau(ct) or CHAM}\", f\"- Nhóm không phơi nhiễm: {_cau(ss) or CHAM}\"]",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-SDC-PHAN-NHOM",
+   "chot": "[bán thực nghiệm] đề cương nộp in đơn vị và cách phân bổ (TREND 8)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    dong += _dong_khai(n, \"Đơn vị và cách phân bổ\", k.get(\"phan_nhom\"), True)",
+   "moi": "    pass",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-BTK-CC-MI",
+   "chot": "[bán thực nghiệm] kịch bản khai phân tích độ nhạy ca đầy đủ khớp SAP §9",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                _CC_MI]",
+   "moi": "                ]",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-BTK-KIEM-DINH-E11",
+   "chot": "[bán thực nghiệm] kịch bản khai kiểm định mã ICD-10 E11 (RECORD 6.2)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"sai_lech\": \"Phân loại sai đái tháo đường týp 2 khi chỉ dựa vào mã ICD-10 E11 trong hồ sơ\",",
+   "moi": "\"sai_lech\": \"Phân loại sai đái tháo đường týp 2\",",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-K16-DANG-KY",
+   "chot": "[bán thực nghiệm] kịch bản đăng ký trong bộ kiểm giả lập",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "    \"cohort_quasi\": \"thuan_tap_ban_thuc_nghiem\",",
+   "moi": "    \"cohort_quasi_khong_co\": \"thuan_tap_ban_thuc_nghiem\",",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-G0-TU-THIET-KE",
+   "chot": "[bán thực nghiệm] G0: thuật ngữ thiết kế bán thực nghiệm không tính là khái niệm",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    \"quasi-experimental\", \"quasi-experimental studies\", \"non-randomized\", \"nonrandomized\", \"non-randomised\",\n",
+   "moi": "    \"quasi-experimental studies\",\n",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-SDC-BIEN-DOC-LAP",
+   "chot": "[bán thực nghiệm] đề cương nộp STROBE 7: dòng biến độc lập",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        if doc_lap:\n            dong.append(\"- Biến độc lập (nhóm can thiệp so với nhóm chứng): \"",
+   "moi": "        if not doc_lap:\n            dong.append(\"- Biến độc lập (nhóm can thiệp so với nhóm chứng): \"",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-SDC-DO-LUONG-TEN-NHOM",
+   "chot": "[bán thực nghiệm] đề cương nộp STROBE 8: tên nhóm can thiệp/nhóm chứng",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "_NHOM_SO_SANH[\"rct\" if ma_bien_the(n) == \"quasi_experimental\" else n.thiet_ke]",
+   "moi": "_NHOM_SO_SANH[n.thiet_ke]",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-BTK-TREND-20",
+   "chot": "[bán thực nghiệm] kịch bản: ô diễn giải xét giả thuyết (TREND 20)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"Kết quả bác bỏ giả thuyết không (tỷ lệ kiểm soát huyết áp tâm thu tháng 6 bằng nhau ở hai nhóm): RR hiệu \"",
+   "moi": "\"Kết quả (tỷ lệ kiểm soát huyết áp tâm thu tháng 6 ở hai nhóm): RR hiệu \"",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
+  },
+  {
+   "ma": "QE-BTK-TREND-22",
+   "chot": "[bán thực nghiệm] kịch bản: ô chứng cứ và lý thuyết dẫn tài liệu (TREND 22)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "kiểm soát tăng huyết áp [1]. ",
+   "moi": "kiểm soát tăng huyết áp. ",
+   "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   }
  ]
 }
