@@ -348,7 +348,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 06/12/2026: gộp nhánh chính (tới bc1a5239 merge: gộp nhánh chính (đã có #531 sơ đồ luồng ITS) vào K18…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "bb2b7755f22118f3aed154ceaab2f4fbb7a4dccd829b26f78d7b80fcef0fc83f"
+    "2a7a35dd15237a98dcfc83c5a10616746a611f133f9f1342fb5335b94a8e65d6"
 )
 
 MINIMUM_AGENT_COUNT = 64
