@@ -5768,6 +5768,270 @@
    "cu": "    def _p0() -> str:\n        return _ng(\"p0_source\")[0]\n\n",
    "moi": "    def _p0() -> str:\n        return _ng(\"p0_source\")[0]\n\n    _hq(), _p0()  # đột biến: đánh số sớm như bản cũ\n",
    "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV3-CM-VIF-MAX",
+   "chot": "[G3 IPTW] VIF lấy giá trị LỚN HƠN của giải tích và Bảng 1",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "\"vif\": max(giai_tich, bang_1 or 0.0)",
+   "moi": "\"vif\": giai_tich",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-CM-ATE-W",
+   "chot": "[G3 IPTW] VIF ATE = π(1−π)·E[1/e + 1/(1−e)]",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "sum(w * (1 / ei + 1 / (1 - ei)) for w, ei",
+   "moi": "sum(w * (1 / ei) for w, ei",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-CM-ATT-W",
+   "chot": "[G3 IPTW] VIF ATT có e²/(1−e)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "sum(w * ei * ei / (1 - ei) for w, ei",
+   "moi": "sum(w * ei / (1 - ei) for w, ei",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-CM-PBAR",
+   "chot": "[G3 IPTW] p̄ có trọng số theo π",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "        pb = pi * p1 + (1 - pi) * p0\n        return ((za",
+   "moi": "        pb = (p1 + p0) / 2\n        return ((za",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-CM-TRON-LEN",
+   "chot": "[G3 IPTW] làm tròn LÊN N",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    n = max(4, math.ceil(thuc - 1e-9))\n    if n > N_IPTW_TOI_DA:",
+   "moi": "    n = max(4, int(thuc))\n    if n > N_IPTW_TOI_DA:",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-CM-LUC-HD",
+   "chot": "[G3 IPTW] lực theo cỡ mẫu HIỆU DỤNG N/VIF",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "\"luc\": luc_rct_iptw(n / v[\"vif\"], ket_cuc",
+   "moi": "\"luc\": luc_rct_iptw(n, ket_cuc",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-CM-KET-CUC",
+   "chot": "[G3 IPTW] ket_cuc ngoài nhi_phan/lien_tuc báo lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if ket_cuc not in (\"nhi_phan\", \"lien_tuc\"):\n        # báo cùng lượt",
+   "moi": "    if False:\n        # báo cùng lượt",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-BT-HINH",
+   "chot": "[biến thể IPTW] danh mục hình riêng diem_xu_huong",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"thiet_ke_hinh\": \"diem_xu_huong\",",
+   "moi": "        \"thiet_ke_hinh\": \"cohort\",",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G6-HB",
+   "chot": "[G6 IPTW] DỪNG khi không có biến mô hình điểm xu hướng",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if not hb:\n        return (\"SAP §4 khoá IPTW",
+   "moi": "    if False:\n        return (\"SAP §4 khoá IPTW",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G6-MA01",
+   "chot": "[G6 IPTW] nhóm phải mã 0/1",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if ma and {m for m in ma} != {\"0\", \"1\"}:\n        return (f\"biến nhóm `{g}` của từ điển G5 có mã",
+   "moi": "    if False:\n        return (f\"biến nhóm `{g}` của từ điển G5 có mã",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G6-ATT",
+   "chot": "[G6 IPTW] ước lượng đích ATT đọc từ G1",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "m_uoc = re.search(r\"\\b(ATE|ATT)\\b\"",
+   "moi": "m_uoc = re.search(r\"\\b(ATE)\\b\"",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G6-HIEU-UNG",
+   "chot": "[G6 IPTW] hiệu ứng ngoài nhị phân/MD ⇒ DỪNG",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    elif effect_type == \"MD\":\n        kieu = \"lien_tuc\"\n    else:\n        return (f\"SAP §4 khoá IPTW",
+   "moi": "    else:\n        kieu = \"lien_tuc\"\n    if False:\n        return (f\"SAP §4 khoá IPTW",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G6-MAP",
+   "chot": "[G6 IPTW] bản đồ khuôn R chọn IPTW khi SAP khoá họ",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        return _r03_diem_xu_huong_with_vars(v)",
+   "moi": "        pass",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G6-SETUP",
+   "chot": "[G6 IPTW] 00_setup.R nạp hàm diem_xu_huong",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    return HAM_R_DIEM_XU_HUONG if v.get(\"diem_xu_huong\") else \"\"",
+   "moi": "    return \"\"",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-HG-RD",
+   "chot": "[hình IPTW] nhị phân ⇒ forest RD (trục cộng), liên tục ⇒ MD",
+   "tep": "tools/hinh_g6.py",
+   "cu": "_them(\"RD\" if dx.get(\"kieu_ket_cuc\") == \"nhi_phan\" else \"MD\"",
+   "moi": "_them(\"MD\" if dx.get(\"kieu_ket_cuc\") == \"nhi_phan\" else \"RD\"",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-HG-COT",
+   "chot": "[hình IPTW] cột forest theo ước lượng đích ATE/ATT",
+   "tep": "tools/hinh_g6.py",
+   "cu": "mh = f\"IPTW ({dx.get('uoc_luong') or 'ATE'})\"",
+   "moi": "mh = \"IPTW\"",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-HG-QT",
+   "chot": "[hình IPTW] cùng quần thể ca đầy đủ của G6",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            hang = nap(study, cot, loc)[cot].dropna().to_dict(\"records\")\n            kq_dx",
+   "moi": "            hang = nap(study, cot, loc)[cot].fillna(0).to_dict(\"records\")\n            kq_dx",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-HQ-LECH",
+   "chot": "[love plot] biến lệch tính theo SMD SAU trọng số",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "lech = [h[0] for h in hang if abs(h[2]) >= nguong]",
+   "moi": "lech = [h[0] for h in hang if abs(h[1]) >= nguong]",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-HQ-SAP",
+   "chot": "[love plot] xếp theo |SMD| trước",
+   "tep": "tools/bieu_do_hoi_quy.py",
+   "cu": "hang.sort(key=lambda h: abs(h[1]))",
+   "moi": "hang.sort(key=lambda h: h[1])",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-VB-BB",
+   "chot": "[danh mục hình IPTW] bắt buộc cân bằng hiệp biến",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "\"bat_buoc\": [\"so_do_luong\", \"can_bang\", \"forest_uoc_luong\"]",
+   "moi": "\"bat_buoc\": [\"so_do_luong\", \"forest_uoc_luong\"]",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-K17-TLTK-CHUAN",
+   "chot": "[K17] chuẩn điều kiện không đọc tên bài trong danh mục tham khảo",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    md_dk = van_bo_tai_lieu_tham_khao(md)  # điều kiện",
+   "moi": "    md_dk = md  # điều kiện",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-K17-TLTK-HAM",
+   "chot": "[K17] điều kiện hàm không đọc danh mục tham khảo",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    return co_dieu_kien(mau, van_bo_tai_lieu_tham_khao(md))",
+   "moi": "    return co_dieu_kien(mau, md)",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-K17-TLTK-PHAM-VI",
+   "chot": "[K17] điều kiện § bỏ danh mục tham khảo",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "        return co_dieu_kien(mau, van_bo_tai_lieu_tham_khao(\n            _bo_chuong_mo_dau(",
+   "moi": "        return co_dieu_kien(mau, (\n            _bo_chuong_mo_dau(",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-PT-RD-DIEM",
+   "chot": "[G6 IPTW] in hiệu nguy cơ theo điểm phần trăm",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    rd = kq[\"hieu_qua\"].get(\"rd\") if nhi else None",
+   "moi": "    rd = None",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-PT-THO",
+   "chot": "[G6 IPTW] G6_ket_qua.md in kết cục thô (STROBE 15)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "           _dong_ket_cuc_tho(kq, so, nhi),\n",
+   "moi": "           \"\",\n",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-MDX-THO-BC",
+   "chot": "[bộ máy IPTW] số biến cố thô = tổng kết cục của nhóm",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "\"bien_co\": int(y[t == float(g)].sum())",
+   "moi": "\"bien_co\": int((t == float(g)).sum())",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G7-THO",
+   "chot": "[G7 IPTW] chép số biến cố thô theo nhóm (STROBE 15)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if th:\n        # STROBE 15",
+   "moi": "    if False:\n        # STROBE 15",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G7-16A",
+   "chot": "[G7 IPTW] STROBE 16a: nói rõ ước lượng hiệu chỉnh theo biến nào",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "mọi ước lượng có trọng số dưới đây là ước lượng hiệu \"\n                  f\"chỉnh theo các biến này",
+   "moi": "mọi ước lượng có trọng số dưới đây là ước lượng có \"\n                  f\"trọng số theo các biến này",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G7-CHINH-HB",
+   "chot": "[G7 IPTW] nhãn ước lượng chính đòi cùng tập hiệp biến",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return \"diem_xu_huong\" if cung and cung_hb and cung_uoc else None",
+   "moi": "return \"diem_xu_huong\" if cung and cung_uoc else None",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G7-CHINH-UOC",
+   "chot": "[G7 IPTW] nhãn ước lượng chính đòi cùng ước lượng đích",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return \"diem_xu_huong\" if cung and cung_hb and cung_uoc else None",
+   "moi": "return \"diem_xu_huong\" if cung and cung_hb else None",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G7-NVIET",
+   "chot": "[G7 §1] số người của bước không loại nhóm nghìn (K11)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        return f\"{b['buoc']}: {n_viet(b['n'])}{dv}.\"",
+   "moi": "        return f\"{b['buoc']}: {b['n']}{dv}.\"",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-G7-NVIET-LD",
+   "chot": "[G7 §1] số người theo lý do loại nhóm nghìn (K11)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"{_ha_chu_dau(d['ly_do'])} ({n_viet(d['n'])})\"",
+   "moi": "f\"{_ha_chu_dau(d['ly_do'])} ({d['n']})\"",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV3-SINH-RR",
+   "chot": "[bộ sinh IPTW] RR của nhóm điều trị nhân vào nguy cơ",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "(rr if r[nhom] else 1.0)",
+   "moi": "(1.0)",
+   "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
   }
  ]
 }

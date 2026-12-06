@@ -84,6 +84,19 @@ tính lại:
     đã khai: Φ(|log SHR|·√(N·ψ·p(1 − p)) − z₁₋α/₂). Xấp xỉ chuẩn ĐÚNG như bài (hazard dưới phân phối tỷ lệ). Kiểm
     ĐỘC LẬP bằng nghịch đảo hàm lực và hằng số tính tay (tests/test_tron_vong_canh_tranh_20261206.py).
 
+  • propensity_weighting (06/12/2026, phần B M3 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_diem_xu_huong) — thuần
+    tập so sánh hai nhóm điều trị/phơi nhiễm, phân tích chính có TRỌNG SỐ NGHỊCH ĐẢO XÁC SUẤT ĐIỀU TRỊ theo điểm xu
+    hướng (IPTW, ước lượng ATE hoặc ATT). Austin (Stat Med 2021;40:6150–63, PMID 34510501, toàn văn PMC9293235) bốn
+    bước: ước lượng c-statistic của mô hình điểm xu hướng và tỷ lệ điều trị π → hệ số phóng đại phương sai VIF (Zhou) →
+    cỡ mẫu thử nghiệm ngẫu nhiên hai nhóm cùng π, cùng loại kết cục → nhân VIF:
+        N = ⌈N_RCT(π) × VIF(π, c)⌉   (người phân tích được)
+    VIF lấy giá trị LỚN HƠN của (1) giá trị giải tích ở mẫu lớn dưới đúng mô hình mô phỏng chính của bài (X ~ N(0, 1),
+    logit e = a₀ + a₁X) và (2) phương trình hồi quy Bảng 1 của bài. N_RCT nhị phân: xấp xỉ chuẩn hai tỷ lệ cỡ mẫu không
+    bằng nhau (khái quát của Fleiss, Tytun & Ury 1980, PMID 26625475; không hiệu chỉnh liên tục); liên tục: hai trung
+    bình với phân bổ π. Lực báo theo cỡ mẫu hiệu dụng N/VIF. Kiểm ĐỘC LẬP bằng mô phỏng (VIF Zhou trên điểm xu hướng
+    thật), ca minh hoạ Bảng 1 của bài và hàm hai tỷ lệ của G3 khi π = 0,5
+    (tests/test_tron_vong_diem_xu_huong_20261206.py).
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, case_series, MR kết cục nhị phân, và trước–sau KHÔNG
 ghép cặp — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -99,6 +112,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py truoc-sau --p-chi-sau 0.25 --p-chi-truoc 0.10
     python3 tools/co_mau_bien_the.py do-lap --sd 20 --tuong-quan 0.5 --hieu-ung -1 --thoi-diem 0 2 4 6
     python3 tools/co_mau_bien_the.py canh-tranh --shr 1.33 --psi 0.07 --ty-le-nhom 0.5
+    python3 tools/co_mau_bien_the.py iptw --p0 0.08 --p1 0.1064 --ty-le-dieu-tri 0.3 --c 0.70
 """
 
 from __future__ import annotations
@@ -116,7 +130,7 @@ _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
-                       "before_after", "repeated_measures", "competing_risks")
+                       "before_after", "repeated_measures", "competing_risks", "propensity_weighting")
 BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
@@ -126,7 +140,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "interrupted_time_series": "Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160",
                  "before_after": "Dupont & Plummer 1990, PMID 2161310; Connor 1987, PMID 3567305",
                  "repeated_measures": "Heo & Leon 2010, PMID 20496206; Heo & Leon 2009, PMID 19153969",
-                 "competing_risks": "Latouche 2004, PMID 15490425; Tanaka 2024, PMID 38910129"}
+                 "competing_risks": "Latouche 2004, PMID 15490425; Tanaka 2024, PMID 38910129",
+                 "propensity_weighting": "Austin 2021, PMID 34510501; Fleiss 1980, PMID 26625475"}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -134,7 +149,8 @@ NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan"
 #: Bắt chéo: mỗi người nhận CẢ HAI can thiệp — «nhóm» là hai TRÌNH TỰ (AB/BA), n/2 người mỗi trình tự.
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
-           "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2}
+           "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2,
+           "propensity_weighting": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
@@ -705,6 +721,211 @@ def _tinh_canh_tranh(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
 
 
+# ───────────────────────────────────────────────── trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (Austin
+#2021) : 06/12/2026 (phần B M3 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_diem_xu_huong). Lưới tích phân hình thang
+#trên : X ~ N(0, 1), [−9; 9], bước 0,01 (đo 06/12/2026: VIF lệch < 1e-5 tương đối so với bước 0,005 khi c ≤ 0,83).
+_IPTW_BUOC = 0.01
+_IPTW_X = tuple(-9 + i * _IPTW_BUOC for i in range(int(round(18 / _IPTW_BUOC)) + 1))
+_IPTW_W = tuple(_N.pdf(x) * _IPTW_BUOC * (0.5 if i in (0, len(_IPTW_X) - 1) else 1.0) for i, x in enumerate(_IPTW_X))
+#: Bảng 1 của Austin 2021 (PMID 34510501): hồi quy phân vị log(VIF) = chặn + b₁·c + b₂·c² + hệ số tỷ lệ điều trị (biến
+#: phân loại 0,1…0,9, mốc 0,1 = 0); áp dụng cho c trong [0,55; 0,95] (miền mô phỏng của bài).
+_AUSTIN_BANG_1 = {
+    "ATE": (10.88, -34.53, 28.03, {1: 0.0, 2: -0.16, 3: -0.25, 4: -0.34, 5: -0.36, 6: -0.36, 7: -0.21, 8: -0.18,
+                                   9: 0.0}),
+    "ATT": (8.65, -29.9, 24.84, {1: 0.0, 2: 0.09, 3: 0.24, 4: 0.36, 5: 0.39, 6: 0.48, 7: 0.55, 8: 0.61, 9: 0.66}),
+}
+TRONG_SO_IPTW = ("ATE", "ATT")
+N_IPTW_TOI_DA = 10_000_000
+
+
+def _expit(z: float) -> float:
+    return 1 / (1 + math.exp(-z)) if z >= 0 else math.exp(z) / (1 + math.exp(z))
+
+
+def _iptw_he_so_chan(he_so_doc: float, ty_le: float) -> List[float]:
+    """Điểm xu hướng e(x) = expit(a₀ + a₁·x) trên lưới, a₀ (Newton) sao cho E[e(X)] = tỷ lệ điều trị."""
+    a0 = math.log(ty_le / (1 - ty_le))
+    e: List[float] = []
+    for _ in range(100):
+        e = [_expit(a0 + he_so_doc * x) for x in _IPTW_X]
+        f = sum(w * ei for w, ei in zip(_IPTW_W, e)) - ty_le
+        buoc = f / sum(w * ei * (1 - ei) for w, ei in zip(_IPTW_W, e))
+        a0 -= buoc
+        if abs(buoc) < 1e-13:
+            break
+    return [_expit(a0 + he_so_doc * x) for x in _IPTW_X]
+
+
+def _iptw_c(e: List[float], ty_le: float) -> float:
+    """c-statistic THẬT của mô hình điểm xu hướng: P(e của người điều trị > e của người không điều trị)."""
+    tich_luy, c = 0.0, 0.0
+    for w, ei in zip(_IPTW_W, e):
+        m = w * (1 - ei) / (1 - ty_le)
+        c += w * ei / ty_le * (tich_luy + m / 2)
+        tich_luy += m
+    return c
+
+
+def vif_iptw_bang_1(ty_le_dieu_tri: float, c_statistic: float, trong_so: str = "ATE") -> Optional[float]:
+    """VIF theo phương trình hồi quy Bảng 1 của Austin 2021; None khi ngoài miền của bài (c ngoài [0,55; 0,95] hoặc tỷ
+    lệ điều trị làm tròn tới 0,1 ra ngoài 0,1…0,9 — bài làm tròn 0,67 thành 0,70 ở ca minh hoạ)."""
+    muc = round(ty_le_dieu_tri * 10)
+    if trong_so not in _AUSTIN_BANG_1 or not 0.55 <= c_statistic <= 0.95 or muc not in _AUSTIN_BANG_1[trong_so][3]:
+        return None
+    b0, b1, b2, ty_le = _AUSTIN_BANG_1[trong_so]
+    return math.exp(b0 + b1 * c_statistic + b2 * c_statistic ** 2 + ty_le[muc])
+
+
+def vif_iptw(ty_le_dieu_tri: float, c_statistic: float, trong_so: str = "ATE") -> Dict[str, Any]:
+    """Hệ số phóng đại phương sai (VIF, Zhou 2020 — trích ở Austin 2021, PMID 34510501) của phân tích có trọng số điểm
+    xu hướng, ước lượng ở pha thiết kế từ TỶ LỆ ĐIỀU TRỊ π và c-STATISTIC dự kiến của mô hình điểm xu hướng.
+
+    Hai cách, lấy giá trị LỚN HƠN (bảo thủ — bài cho thấy hai cách lệch nhau khi c cao):
+    (1) giải tích: đúng mô hình mô phỏng chính của bài (§3.1 — một hiệp biến X ~ N(0, 1), logit e(X) = a₀ + a₁X, a₁ chọn
+        để c-statistic THẬT bằng c, a₀ để E[e] = π). VIF của Zhou ở mẫu lớn: ATE — π(1 − π)·(E[1/e] + E[1/(1 − e)]);
+        ATT — (1 − π) + (1 − π)·E[e²/(1 − e)]/π (suy từ định nghĩa VIF của Zhou với w = 1/e, 1/(1 − e) và w = 1,
+        e/(1 − e)); tích phân hình thang trên lưới thay cho mô phỏng 1 000 000 người. c = 0,5 (không nhiễu) ⇒ VIF = 1.
+    (2) phương trình hồi quy Bảng 1 của bài (khi trong miền).
+    Trả {vif, vif_giai_tich, vif_bang_1, he_so_doc}."""
+    if trong_so not in TRONG_SO_IPTW:
+        raise ValueError(f"trong_so phải là một trong {TRONG_SO_IPTW} (bộ máy G6 ước lượng ATE/ATT)")
+    if not 0.05 <= ty_le_dieu_tri <= 0.95:
+        raise ValueError("ty_le_dieu_tri phải trong [0,05; 0,95]")
+    if not 0.5 <= c_statistic <= 0.95:
+        raise ValueError("c_statistic của mô hình điểm xu hướng phải trong [0,5; 0,95] (miền mô phỏng của Austin 2021)")
+    lo, hi = 0.0, 12.0
+    if c_statistic > 0.5:
+        for _ in range(60):
+            giua = (lo + hi) / 2
+            lo, hi = (giua, hi) if _iptw_c(_iptw_he_so_chan(giua, ty_le_dieu_tri), ty_le_dieu_tri) < c_statistic \
+                else (lo, giua)
+    a1 = (lo + hi) / 2 if c_statistic > 0.5 else 0.0
+    e = _iptw_he_so_chan(a1, ty_le_dieu_tri)
+    p = ty_le_dieu_tri
+    if trong_so == "ATE":
+        giai_tich = p * (1 - p) * sum(w * (1 / ei + 1 / (1 - ei)) for w, ei in zip(_IPTW_W, e))
+    else:
+        giai_tich = (1 - p) + (1 - p) * sum(w * ei * ei / (1 - ei) for w, ei in zip(_IPTW_W, e)) / p
+    giai_tich = max(1.0, giai_tich)
+    bang_1 = vif_iptw_bang_1(p, c_statistic, trong_so)
+    return {"vif": max(giai_tich, bang_1 or 0.0), "vif_giai_tich": giai_tich, "vif_bang_1": bang_1, "he_so_doc": a1}
+
+
+def _kiem_iptw(ket_cuc: str, ts: Mapping[str, float], alpha: float) -> None:
+    if not 0 < alpha < 1:
+        raise ValueError("alpha phải trong (0, 1)")
+    if ket_cuc == "nhi_phan":
+        if not (0 < ts["p0"] < 1 and 0 < ts["p1"] < 1) or abs(ts["p1"] - ts["p0"]) < 1e-9:
+            raise ValueError("p0, p1 phải trong (0, 1) và khác nhau")
+    elif not (ts["sd"] > 0 and ts["hieu_ung"] != 0):
+        raise ValueError("sd phải > 0 và hieu_ung ≠ 0")
+
+
+def n_rct_iptw(ket_cuc: str, ts: Mapping[str, float], ty_le: float, alpha: float = 0.05, luc: float = 0.80) -> float:
+    """N (thực, TỔNG) của thử nghiệm ngẫu nhiên hai nhóm cùng tỷ lệ điều trị π — bước 3 của Austin 2021. Nhị phân: xấp
+    xỉ chuẩn so sánh hai tỷ lệ độc lập với cỡ mẫu không bằng nhau (khái quát của Fleiss, Tytun & Ury 1980, PMID
+    26625475), KHÔNG hiệu chỉnh liên tục — phân tích IPTW là kiểm định Wald của mô hình có trọng số, không phải χ²
+        Yates: N = [z₁₋α/₂·√(p̄q̄(1/π + 1/(1 − π))) + z₁₋β·√(p₁q₁/π + p₀q₀/(1 − π))]² / (p₁ − p₀)²,  p̄ = πp₁ + (1 −
+    π)p₀ (π = 0,5 ⇒ đúng 2 × n_two_proportion của G3). Liên tục: N = (z₁₋α/₂ + z₁₋β)²·σ²·(1/π + 1/(1 − π))/δ²."""
+    _kiem_iptw(ket_cuc, ts, alpha)
+    za, zb = _N.inv_cdf(1 - alpha / 2), _N.inv_cdf(luc)
+    pi = ty_le
+    if ket_cuc == "nhi_phan":
+        p0, p1 = ts["p0"], ts["p1"]
+        pb = pi * p1 + (1 - pi) * p0
+        return ((za * math.sqrt(pb * (1 - pb) * (1 / pi + 1 / (1 - pi)))
+                 + zb * math.sqrt(p1 * (1 - p1) / pi + p0 * (1 - p0) / (1 - pi))) ** 2 / (p1 - p0) ** 2)
+    return (za + zb) ** 2 * ts["sd"] ** 2 * (1 / pi + 1 / (1 - pi)) / ts["hieu_ung"] ** 2
+
+
+def luc_rct_iptw(n_hieu_dung: float, ket_cuc: str, ts: Mapping[str, float], ty_le: float,
+                 alpha: float = 0.05) -> float:
+    """Lực hai phía của N HIỆU DỤNG (= N/VIF) — nghịch đảo đúng công thức của `n_rct_iptw`."""
+    _kiem_iptw(ket_cuc, ts, alpha)
+    za, pi = _N.inv_cdf(1 - alpha / 2), ty_le
+    if ket_cuc == "nhi_phan":
+        p0, p1 = ts["p0"], ts["p1"]
+        pb = pi * p1 + (1 - pi) * p0
+        zb = ((abs(p1 - p0) * math.sqrt(n_hieu_dung) - za * math.sqrt(pb * (1 - pb) * (1 / pi + 1 / (1 - pi))))
+              / math.sqrt(p1 * (1 - p1) / pi + p0 * (1 - p0) / (1 - pi)))
+    else:
+        zb = abs(ts["hieu_ung"]) * math.sqrt(n_hieu_dung) / (ts["sd"] * math.sqrt(1 / pi + 1 / (1 - pi))) - za
+    return _N.cdf(zb)
+
+
+def co_mau_iptw(ket_cuc: str, ts: Mapping[str, float], ty_le_dieu_tri: float, c_statistic: float,
+                trong_so: str = "ATE", alpha: float = 0.05, luc: float = 0.80) -> Dict[str, Any]:
+    """Austin 2021 (PMID 34510501), bốn bước: c-statistic + tỷ lệ điều trị dự kiến → VIF → N của RCT hai nhóm cùng tỷ
+    lệ điều trị → N = ⌈N_RCT × VIF⌉ người phân tích được. Lực báo theo N hiệu dụng N/VIF."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    v = vif_iptw(ty_le_dieu_tri, c_statistic, trong_so)
+    n_rct = n_rct_iptw(ket_cuc, ts, ty_le_dieu_tri, alpha, luc)
+    thuc = n_rct * v["vif"]
+    n = max(4, math.ceil(thuc - 1e-9))
+    if n > N_IPTW_TOI_DA:
+        raise ValueError(f"cỡ mẫu vượt {N_IPTW_TOI_DA} người — kiểm lại hiệu ứng/c-statistic (VIF {v['vif']:.2f})")
+    return {"n": n, "n_thuc": thuc, "n_rct": n_rct, **v, "n_dieu_tri": round(n * ty_le_dieu_tri),
+            "luc": luc_rct_iptw(n / v["vif"], ket_cuc, ts, ty_le_dieu_tri, alpha)}
+
+
+def _tinh_iptw(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh điểm xu hướng IPTW của `tinh`: ket_cuc «nhi_phan» (p0 + p1 hoặc rr) | «lien_tuc» (sd, hieu_ung);
+    ty_le_dieu_tri, c_statistic, trong_so (ATE mặc định | ATT), tuỳ chọn n (TỔNG số người đã khai), alpha, luc."""
+    ket_cuc = str(tham_so.get("ket_cuc") or "nhi_phan")
+    loi: List[str] = []
+    if ket_cuc not in ("nhi_phan", "lien_tuc"):
+        # báo cùng lượt với khoá số sai/thiếu (một lượt sửa thấy hết lỗi); khoá số kiểm theo kiểu suy từ khoá đã khai
+        loi.append(f"co_mau.tham_so.ket_cuc phải là «nhi_phan» hoặc «lien_tuc» (đang là «{ket_cuc}»)")
+        ket_cuc = "lien_tuc" if "sd" in tham_so or "hieu_ung" in tham_so else "nhi_phan"
+    so: Dict[str, Optional[float]] = {}
+    can = [("ty_le_dieu_tri", "tỷ lệ người được điều trị/phơi nhiễm dự kiến trong quần thể nghiên cứu"),
+           ("c_statistic", "c-statistic dự kiến của mô hình điểm xu hướng (y văn, nghiên cứu thử hoặc giả định "
+                           "ghi rõ)")]
+    if ket_cuc == "nhi_phan":
+        can.append(("p0", "tỷ lệ kết cục ở nhóm không điều trị"))
+        if _so(tham_so.get("p1")) is None and _so(tham_so.get("rr")) is not None and _so(tham_so.get("p0")) is not None:
+            tham_so = {**tham_so, "p1": _so(tham_so["p0"]) * _so(tham_so["rr"])}
+        can.append(("p1", "tỷ lệ kết cục ở nhóm điều trị (hoặc khai «rr» cùng p0)"))
+    else:
+        can += [("sd", "độ lệch chuẩn của kết cục"), ("hieu_ung", "hiệu trung bình cần phát hiện")]
+    for khoa, nhan in can:
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    trong_so = str(tham_so.get("trong_so") or "ATE").upper()
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    n_khai = _so(tham_so.get("n"))
+    ts = {k: v for k, v in so.items() if k not in ("ty_le_dieu_tri", "c_statistic")}
+    try:
+        kq = co_mau_iptw(ket_cuc, ts, so["ty_le_dieu_tri"], so["c_statistic"], trong_so, alpha, luc)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 4:
+                raise ValueError("n (tổng số người) phải là số nguyên ≥ 4")
+            luc_khai = luc_rct_iptw(n_khai / kq["vif"], ket_cuc, ts, so["ty_le_dieu_tri"], alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Austin 2021, VIF "
+                           f"{_vn(kq['vif'], 3)}) — cần ≥ {_nghin(kq['n'])} người")
+            kq = {**kq, "n": int(n_khai), "n_dieu_tri": round(int(n_khai) * so["ty_le_dieu_tri"]), "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    hieu = (f"tỷ lệ kết cục {_vs(ts['p1'])} so với {_vs(ts['p0'])}" if ket_cuc == "nhi_phan"
+            else f"hiệu trung bình {_vs(ts['hieu_ung'])} (độ lệch chuẩn {_vs(ts['sd'])})")
+    b1 = f"; Bảng 1 của bài cho {_vn(kq['vif_bang_1'], 3)}" if kq["vif_bang_1"] is not None else \
+        "; ngoài miền Bảng 1 của bài"
+    canh = (" — cảnh báo: VIF ≥ 2, cỡ mẫu hiệu dụng còn dưới một nửa (Austin 2021 Hình 2)" if kq["vif"] >= 2 else "")
+    mo_ta = (f"{_nghin(kq['n'])} người (khoảng {_nghin(kq['n_dieu_tri'])} người điều trị), tính theo Austin 2021: cỡ "
+             f"mẫu thử nghiệm ngẫu nhiên hai nhóm cùng tỷ lệ điều trị {_vs(so['ty_le_dieu_tri'])} là "
+             f"{_nghin(math.ceil(kq['n_rct'] - 1e-9))} người ({hieu}, α hai phía {_vs(alpha)}), nhân hệ số phóng đại "
+             f"phương sai {_vn(kq['vif'], 3)} của trọng số {trong_so} với c-statistic mô hình điểm xu hướng "
+             f"{_vs(so['c_statistic'])} (giải tích {_vn(kq['vif_giai_tich'], 3)}{b1}; lấy giá trị lớn hơn); lực "
+             f"{_pt(kq['luc'])} theo cỡ mẫu hiệu dụng{canh}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -756,6 +977,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_do_lap(tham_so)
     if ma == "competing_risks":
         return _tinh_canh_tranh(tham_so)
+    if ma == "propensity_weighting":
+        return _tinh_iptw(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -904,10 +1127,10 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
                  "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
-                 "competing_risks": "n"}
+                 "competing_risks": "n", "propensity_weighting": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
                   "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
-                  "competing_risks": "shr"}
+                  "competing_risks": "shr", "propensity_weighting": "hieu_ung"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -946,6 +1169,13 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
             if ps is not None and pt is not None:
                 psi, delta = ps + pt, (ps - pt) * he_so
                 ts["p_chi_sau"], ts["p_chi_truoc"] = (psi + delta) / 2, (psi - delta) / 2
+        elif ma == "propensity_weighting" and str(ts.get("ket_cuc") or "nhi_phan") == "nhi_phan":
+            # giữ p0, nhân HIỆU p1 − p0 (hiệu ứng của phép so sánh hai tỷ lệ); «rr» đổi về p1 trước
+            p0, p1 = _so(ts.get("p0")), _so(ts.get("p1"))
+            if p1 is None and p0 is not None and _so(ts.get("rr")) is not None:
+                p1 = p0 * _so(ts["rr"])
+            if p0 is not None and p1 is not None:
+                ts["p1"] = p0 + (p1 - p0) * he_so
         elif ma == "competing_risks":
             # tỷ số: nhân hệ số trên thang LOG (SHR × 0,8 không phải «hiệu ứng nhỏ hơn» khi SHR < 1)
             shr = _so(ts.get("shr"))
@@ -970,7 +1200,7 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR, "
                                              "bắt chéo, chuỗi thời gian ngắt quãng, trước–sau ghép cặp, đo lặp, "
-                                             "nguy cơ cạnh tranh).")
+                                             "nguy cơ cạnh tranh, điểm xu hướng IPTW).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -1029,9 +1259,30 @@ def main(argv: Optional[List[str]] = None) -> int:
     ct.add_argument("--ty-le-nhom", type=float, default=0.5, help="tỷ lệ người ở nhóm phơi nhiễm/can thiệp")
     ct.add_argument("--alpha", type=float, default=0.05)
     ct.add_argument("--luc", type=float, default=0.80)
+    ip = sub.add_parser("iptw", help="điểm xu hướng IPTW — N RCT × VIF (Austin 2021)")
+    ip.add_argument("--p0", type=float, help="nhị phân: tỷ lệ kết cục nhóm không điều trị")
+    ip.add_argument("--p1", type=float, help="nhị phân: tỷ lệ kết cục nhóm điều trị")
+    ip.add_argument("--sd", type=float, help="liên tục: độ lệch chuẩn kết cục")
+    ip.add_argument("--hieu-ung", type=float, help="liên tục: hiệu trung bình cần phát hiện")
+    ip.add_argument("--ty-le-dieu-tri", type=float, required=True, help="tỷ lệ người điều trị/phơi nhiễm dự kiến")
+    ip.add_argument("--c", type=float, required=True, help="c-statistic dự kiến của mô hình điểm xu hướng")
+    ip.add_argument("--trong-so", choices=TRONG_SO_IPTW, default="ATE")
+    ip.add_argument("--alpha", type=float, default=0.05)
+    ip.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "canh-tranh":
+        if a.lenh == "iptw":
+            lien = a.sd is not None or a.hieu_ung is not None
+            tsx = {"ket_cuc": "lien_tuc" if lien else "nhi_phan", "ty_le_dieu_tri": a.ty_le_dieu_tri,
+                   "c_statistic": a.c, "trong_so": a.trong_so, "alpha": a.alpha, "luc": a.luc}
+            for k_, v_ in (("p0", a.p0), ("p1", a.p1), ("sd", a.sd), ("hieu_ung", a.hieu_ung)):
+                if v_ is not None:
+                    tsx[k_] = v_
+            kq = tinh("propensity_weighting", tsx)
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Điểm xu hướng IPTW: {kq['mo_ta']}")
+        elif a.lenh == "canh-tranh":
             kq = tinh("competing_risks", {"shr": a.shr, "psi": a.psi, "ty_le_nhom": a.ty_le_nhom, "alpha": a.alpha,
                                           "luc": a.luc})
             if kq["loi"]:
@@ -1081,7 +1332,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"❌ {exc}")
         return 1
     print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi, tương quan trước–sau, tỷ lệ cặp bất tương hợp, "
-          "hiệu độ dốc và tương quan trong người) phải có nguồn — cần bác sĩ kiểm chứng.")
+          "hiệu độ dốc và tương quan trong người, tỷ lệ điều trị và c-statistic của mô hình điểm xu hướng) phải có "
+          "nguồn — cần bác sĩ kiểm chứng.")
     return 0
 
 

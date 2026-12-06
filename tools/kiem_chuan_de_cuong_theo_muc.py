@@ -28,6 +28,9 @@ CÁCH KIỂM (tất định, không gọi mạng):
      khi đề cương khai biến thể trước–sau — `DA_KIEM_CHUNG_THEO_BIEN_THE`). Thêm phần mở rộng CONSORT 2010 cho thử
      nghiệm cụm và không kém hơn (`CHUAN_DIEU_KIEN_RCT`) — điều kiện chỉ đọc phần đề tài tự nêu thiết kế
      (`van_thiet_ke_de_tai`: bỏ Đặt vấn đề/Tổng quan, tài liệu tham khảo, phụ lục, bàn luận).
+  7. (06/12/2026) Mọi điều kiện không phạm vi (điều kiện mục, điều kiện yếu tố, chuẩn có điều kiện) bỏ danh mục tài
+     liệu tham khảo (`van_bo_tai_lieu_tham_khao`): tên bài «… matched samples» từng làm STROBE 6b (ghép cặp) áp cho
+     thuần tập trọng số điểm xu hướng.
 
 MỨC ĐỘ: `bat_buoc` (mục phương pháp phải có trong đề cương) · `ke_hoach` (mục kết quả/bàn luận — đề cương phải lên kế
 hoạch: khung bảng, sơ đồ chọn mẫu, phần hạn chế) · `bao_cao` (chỉ áp khi viết bài báo, vd tiêu đề/tóm tắt — liệt kê,
@@ -732,17 +735,38 @@ _KHOI_NGOAI_THIET_KE = re.compile(r"ĐẶT VẤN ĐỀ|TỔNG QUAN|GIỚI THIỆ
                                   r"REFERENCES|PHỤ LỤC|APPENDIX|BÀN LUẬN|DISCUSSION", re.IGNORECASE)
 
 
-def van_thiet_ke_de_tai(md: str) -> str:
-    """Văn bản đề cương trừ các khối `_KHOI_NGOAI_THIET_KE` (kể cả khối con của chúng) — nơi đề tài tự nêu thiết kế:
-    tên đề tài, thông tin chung, tóm tắt, mục tiêu, phương pháp, kế hoạch."""
+#: (06/12/2026) Danh mục tài liệu tham khảo: TÊN một bài không phải lời đề tài tự nêu việc mình làm. Mọi điều kiện
+#: không phạm vi của K17 (điều kiện mục `ap_dung_khi`, điều kiện yếu tố `khi`, chuẩn có điều kiện) đọc văn bản TRỪ
+#: khối này (`van_bo_tai_lieu_tham_khao`). Trọn vòng thuần tập trọng số nghịch đảo điểm xu hướng: tên bài Austin 2009
+#: «… propensity-score matched samples» (PMID 19757444) trong danh mục tham khảo khớp «matched» của `GHEP_CAP` ⇒ STROBE
+#: 6b (tiêu chí ghép cặp) áp cho đề tài KHÔNG ghép cặp, K17 đỏ, G10 bị chặn.
+_KHOI_TAI_LIEU_THAM_KHAO = re.compile(r"TÀI LIỆU THAM KHẢO|REFERENCES|BIBLIOGRAPHY", re.IGNORECASE)
+
+
+def _bo_khoi(md: str, mau: "re.Pattern[str]") -> str:
+    """Văn bản trừ các khối có đề mục khớp `mau` (kể cả khối con của chúng); các dòng còn lại giữ thứ tự."""
     dong = md.split("\n")
     bo = [False] * len(dong)
     for p in tach_phan(md):
-        if p.tieu_de != "(bìa)" and _KHOI_NGOAI_THIET_KE.search(p.tieu_de):
+        if p.tieu_de != "(bìa)" and mau.search(p.tieu_de):
             dau = p.dong_dau - 1
             for i in range(dau, min(dau + p.van.count("\n") + 1, len(dong))):
                 bo[i] = True
-    return _TEN_CHUAN_MO_RONG.sub(" ", "\n".join(d for d, b in zip(dong, bo) if not b))
+    return "\n".join(d for d, b in zip(dong, bo) if not b)
+
+
+def van_thiet_ke_de_tai(md: str) -> str:
+    """Văn bản đề cương trừ các khối `_KHOI_NGOAI_THIET_KE` (kể cả khối con của chúng) — nơi đề tài tự nêu thiết kế:
+    tên đề tài, thông tin chung, tóm tắt, mục tiêu, phương pháp, kế hoạch."""
+    return _TEN_CHUAN_MO_RONG.sub(" ", _bo_khoi(md, _KHOI_NGOAI_THIET_KE))
+
+
+@functools.lru_cache(maxsize=16)
+def van_bo_tai_lieu_tham_khao(md: str) -> str:
+    """Văn bản trừ khối tài liệu tham khảo (`_KHOI_TAI_LIEU_THAM_KHAO`) — nơi điều kiện không phạm vi được xét. Giữ
+    phụ lục: phiếu thu thập, bảng biến số và tóm tắt kế hoạch phân tích mô tả chính đề tài. Nhớ đệm theo văn bản vì
+    một lượt đối chiếu xét hàng trăm điều kiện trên cùng một đề cương."""
+    return _bo_khoi(md, _KHOI_TAI_LIEU_THAM_KHAO)
 
 
 #: TÊN của chính các chuẩn báo cáo («CONSORT mở rộng không kém hơn, Piaggio 2012», «phần mở rộng cho thử nghiệm cụm»)
@@ -871,7 +895,8 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
     riêng của biến thể như chuẩn cơ sở; chuẩn thay thế (`_THAY_BOI_BIEN_THE`) bỏ chuẩn điều kiện tương ứng."""
     ma = S.canonical_design_code(thiet_ke) or ""
     ra = [(c, f"thiết kế {ma}") for c in CHUAN_CO_SO.get(ma, ())]
-    if ma == "economic" and co_dieu_kien(TAC_DONG_NGAN_SACH, md) and not co_dieu_kien(KINH_TE, md):
+    md_dk = van_bo_tai_lieu_tham_khao(md)  # điều kiện không đọc tên bài trong danh mục tham khảo
+    if ma == "economic" and co_dieu_kien(TAC_DONG_NGAN_SACH, md_dk) and not co_dieu_kien(KINH_TE, md_dk):
         ra = [("ISPOR BIA GPP II 2014", "thiết kế economic — phân tích tác động ngân sách (không dùng CHEERS)")]
     if not ra:
         ra.append(("(không xác định)", f"mã thiết kế «{thiet_ke}» ngoài bảng chuẩn"))
@@ -885,7 +910,7 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
         ten, ly_do = _CHUAN_DIEU_KIEN_THEO_THIET_KE.get((ma, ten), (ten, ly_do))
         if ten in {c for c, _ in ra} or ten in bi_thay:
             continue  # chuẩn cơ sở của thiết kế đã có (vd COREQ cho thiết kế định tính)
-        if all(co_dieu_kien(m, md) for m in ((mau,) if isinstance(mau, str) else mau)):
+        if all(co_dieu_kien(m, md_dk) for m in ((mau,) if isinstance(mau, str) else mau)):
             ra.append((ten, ly_do))
     if ma == "rct":
         van_tk = van_thiet_ke_de_tai(md)
@@ -976,9 +1001,10 @@ def dieu_kien(mau: str, md: str, cac_phan: Optional[Sequence[Phan]] = None) -> b
             van = "\n".join(p.van for p in cac_phan if p.tieu_de in nhan)
         return co_dieu_kien(mau[m.end():], van)
     if mau.startswith("§"):
-        # điều kiện hàm không phạm vi (đề cương): bỏ chương mở đầu
-        return co_dieu_kien(mau, _bo_chuong_mo_dau(md, cac_phan if cac_phan is not None else tach_phan(md)))
-    return co_dieu_kien(mau, md)
+        # điều kiện hàm không phạm vi (đề cương): bỏ chương mở đầu và danh mục tham khảo
+        return co_dieu_kien(mau, van_bo_tai_lieu_tham_khao(
+            _bo_chuong_mo_dau(md, cac_phan if cac_phan is not None else tach_phan(md))))
+    return co_dieu_kien(mau, van_bo_tai_lieu_tham_khao(md))
 
 
 def _don_vi(p: Phan, de_muc: bool = False) -> List[Tuple[int, str]]:

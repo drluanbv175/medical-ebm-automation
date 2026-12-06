@@ -315,6 +315,42 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 "censored); Fine–Gray SHR and 95% CI in the G6 table")
             SC.ve_cif(d_["t"], d_["ev"], g_nhan, _them("cif", ten), nhan_su_kien=nhan_sk,
                       moc=[float(m) for m in ts.get("moc_cif") or []] or None, ngon_ngu=ngon_ngu)
+        elif dac_thu == "diem_xu_huong":
+            # 06/12/2026 (G6 phương án b — trọn vòng thuan_tap_diem_xu_huong): CÙNG quần thể của lượt G6 (ca đầy đủ trên
+            # kết cục · nhóm · hiệp biến, kiểm bằng ĐÚNG `mo_hinh_diem_xu_huong.chuan_bi`) và CÙNG hàm của G6 ⇒ cùng số.
+            # Hai hình chẩn đoán trọng số (Austin & Stuart 2015, PMID 26238958): cân bằng — |SMD| từng hiệp biến trước/
+            # sau trọng số so ngưỡng định trước; phân bố điểm xu hướng theo nhóm — chồng lấn/tính dương. Hiệu ứng có
+            # trọng số và KTC của nó ở bảng G6 + forest RD/RR (`_bang_tho_hieu_chinh`), không đọc từ hai hình này.
+            import bieu_do_hoi_quy as HQ  # noqa: PLC0415
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+            import mo_hinh_diem_xu_huong as MDX  # noqa: PLC0415
+
+            y_, nh = ts["outcome"], ts["nhom"]
+            hb = list(ts.get("covariates") or [])
+            kieu = ts.get("kieu_ket_cuc") or "lien_tuc"
+            uoc = ts.get("uoc_luong") or "ATE"
+            cot = [y_, nh, *hb]
+            hang = nap(study, cot, loc)[cot].dropna().to_dict("records")
+            kq_dx = MDX.phan_tich(hang, y_, nh, hb, kieu, uoc)
+            vi = ngon_ngu == "vi"
+            ten = (f"Cân bằng hiệp biến trước và sau trọng số IPTW ({uoc}; n = {kq_dx['n']}): |hiệu chuẩn hoá| của "
+                   f"từng biến trong mô hình điểm xu hướng so ngưỡng định trước") if vi else (
+                f"Covariate balance before and after IPTW ({uoc}; n = {kq_dx['n']}): absolute standardised difference "
+                "of each propensity-model covariate against the prespecified threshold")
+            HQ.ve_can_bang(kq_dx["can_bang"], _them("can-bang", ten), kq_dx["smd_nguong"], ngon_ngu)
+            d_ = MDX.chuan_bi(hang, y_, nh, hb, kieu)
+            ps = MDX.khop_diem_xu_huong(d_["Z"], d_["t"])["ps"]
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
+            nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
+            dong_ps = [{"diem_xu_huong": repr(float(p_)),
+                        "nhom": f"{nhan_nh}: {ma_nhom.get(str(int(g_)), int(g_))}"} for p_, g_ in zip(ps, d_["t"])]
+            ten2 = (f"Phân bố điểm xu hướng theo nhóm (n = {len(dong_ps)}; {kq_dx['diem_xu_huong']['ngoai_khoang']} "
+                    "người ngoài khoảng chung) — kiểm chồng lấn/tính dương") if vi else (
+                f"Propensity score distribution by group (n = {len(dong_ps)}; "
+                f"{kq_dx['diem_xu_huong']['ngoai_khoang']} outside the common range) — overlap/positivity check")
+            MT.ve_phan_bo(dong_ps, "diem_xu_huong", _them("phan-bo", ten2), cot_nhom="nhom", kieu="hist",
+                          ngon_ngu=ngon_ngu)
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
@@ -433,7 +469,8 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
 def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, str]]]:
     """Bảng ước lượng từ chỉ mục G6 (đúng số G6 đã ghi), TÁCH theo thước đo — OR (thô + hiệu chỉnh logistic/thứ tự),
     PR (Poisson), HR (Cox) và β (hồi quy tuyến tính, trục cộng) không bao giờ chung một trục."""
-    dong: Dict[str, List[Dict[str, str]]] = {"OR": [], "PR": [], "HR": [], "SHR": [], "β": []}
+    dong: Dict[str, List[Dict[str, str]]] = {"OR": [], "PR": [], "HR": [], "SHR": [], "β": [], "RD": [], "RR": [],
+                                             "MD": []}
 
     def _them(do: str, ten: str, vai: str, v: Any, ci: Any, p: Any, mo_hinh: str) -> None:
         if v is not None and isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci:
@@ -467,6 +504,16 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         if isinstance(ct, dict) and ct.get("shr") is not None:
             _them("SHR", ten, x.get("vai") or "", ct["shr"], ct.get("shr_ci_95"), ct.get("p"),
                   "Hiệu chỉnh (Fine–Gray)" if ct.get("hiep_bien") else "Thô (Fine–Gray)")
+        # 06/12/2026 (trọn vòng thuan_tap_diem_xu_huong): hiệu ứng có trọng số IPTW của từng lượt SAP (chính · nhóm nhỏ
+        # · độ nhạy ATT) — RD (nhị phân) hoặc MD (liên tục) trên trục cộng, RR có trọng số trên trục log; cột theo ước
+        # lượng đích (ATE và ATT là hai đại lượng khác nhau, không gộp một cột)
+        dx = u.get("diem_xu_huong") or {}
+        if isinstance(dx, dict) and dx.get("hieu") is not None:
+            mh = f"IPTW ({dx.get('uoc_luong') or 'ATE'})"
+            _them("RD" if dx.get("kieu_ket_cuc") == "nhi_phan" else "MD", ten, x.get("vai") or "", dx["hieu"],
+                  dx.get("ci_95"), dx.get("p"), mh)
+            if dx.get("rr") is not None:
+                _them("RR", ten, x.get("vai") or "", dx["rr"], dx.get("rr_ci_95"), None, mh)
     return dong
 
 
@@ -567,7 +614,8 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     for do, bang in _bang_tho_hieu_chinh(chi_muc or {}).items():
         if not bang:
             continue
-        ten = "g6-tho-hieu-chinh" + {"OR": "", "PR": "-pr", "HR": "-hr", "SHR": "-shr", "β": "-beta"}[do]
+        ten = "g6-tho-hieu-chinh" + {"OR": "", "PR": "-pr", "HR": "-hr", "SHR": "-shr", "β": "-beta", "RD": "-rd",
+                                     "RR": "-rr", "MD": "-md"}[do]
         try:
             import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 

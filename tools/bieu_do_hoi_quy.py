@@ -187,6 +187,55 @@ def ve_forest_uoc_luong(dong, do: str, dich: Path, ngon_ngu: str = "vi", nhom_nh
     return kq
 
 
+def ve_can_bang(dong, dich: Path, nguong: float = 0.1, ngon_ngu: str = "vi", tieu_de: str = "") -> Dict[str, Any]:
+    """Biểu đồ cân bằng hiệp biến (love plot — 06/12/2026, M3 điểm xu hướng): |hiệu chuẩn hoá| (SMD) của TỪNG hiệp biến
+    trước (vòng rỗng) và sau trọng số (chấm đặc), đường dọc ở ngưỡng định trước (0,1 — Austin & Stuart 2015, PMID
+    26238958). `dong`: [{bien, smd_truoc, smd_sau}] — vẽ ĐÚNG số đưa vào (không ước lượng lại); xếp theo |SMD| trước."""
+    BC.kiem_ngon_ngu(ngon_ngu)
+    if not dong:
+        raise LoiBieuDo("bảng cân bằng rỗng")
+    for c in ("bien", "smd_truoc", "smd_sau"):
+        if c not in dong[0]:
+            raise LoiBieuDo(f"bảng cân bằng thiếu cột «{c}»")
+    if not nguong > 0:
+        raise LoiBieuDo("ngưỡng cân bằng phải > 0")
+    hang = []
+    for r in dong:
+        tr, sa = so_hoc(str(r["smd_truoc"]), "SMD trước"), so_hoc(str(r["smd_sau"]), "SMD sau")
+        if tr is None or sa is None:
+            raise LoiBieuDo(f"{r['bien']}: thiếu SMD")
+        hang.append((str(r["bien"]), float(tr), float(sa)))
+    hang.sort(key=lambda h: abs(h[1]))
+    plt = BC.plt_chuan()
+    vi = ngon_ngu == "vi"
+    n = len(hang)
+    fig, ax = plt.subplots(figsize=(5.6, 0.32 * n + 1.3))
+    ys = list(range(n))
+    ax.scatter([abs(h[1]) for h in hang], ys, facecolors="none", edgecolors=MAU[1], s=34, zorder=3,
+               label="Trước trọng số" if vi else "Before weighting")
+    ax.scatter([abs(h[2]) for h in hang], ys, color=MAU[0], s=30, zorder=4,
+               label="Sau trọng số" if vi else "After weighting")
+    for y, h in zip(ys, hang):
+        ax.plot([abs(h[1]), abs(h[2])], [y, y], color="#bbbbbb", lw=0.8, zorder=2)
+    ax.axvline(nguong, color="#555555", ls="--", lw=0.9, zorder=1)
+    ax.set_yticks(ys)
+    ax.set_yticklabels([h[0] for h in hang])
+    x_max = max([nguong, *(abs(h[1]) for h in hang), *(abs(h[2]) for h in hang)]) * 1.15
+    ax.set_xlim(0, x_max)
+    BC.dinh_dang_truc(ax, ngon_ngu, "x")
+    ax.set_xlabel(f"|{'Hiệu chuẩn hoá' if vi else 'Standardised difference'}| — "
+                  + (f"ngưỡng {so(nguong, 2, ngon_ngu)}" if vi else f"threshold {so(nguong, 2, ngon_ngu)}"))
+    ax.legend(loc="lower right", fontsize=8, frameon=False)
+    if tieu_de:
+        fig.suptitle(tieu_de, fontsize=10)
+    lech = [h[0] for h in hang if abs(h[2]) >= nguong]
+    kq = {"loai": "can_bang", "nguong": nguong, "lech_sau": lech,
+          "dong": [{"bien": h[0], "smd_truoc": h[1], "smd_sau": h[2]} for h in hang],
+          "ghi_chu": "Vẽ đúng SMD của lượt phân tích (không ước lượng lại). Cần bác sĩ kiểm chứng."}
+    BC.luu(fig, dich, so_lieu=kq)
+    return kq
+
+
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 # 2. SPLINE BẬC BA GIỚI HẠN (Harrell / Hmisc::rcspline.eval)
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -601,7 +650,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from bieu_do_gop import _in_kiem_cheo  # noqa: PLC0415
 
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("lenh", choices=("forest-uoc-luong", "nhom-nho", "spline", "xac-suat-thu-tu", "chan-doan-lm"))
+    ap.add_argument("lenh", choices=("forest-uoc-luong", "nhom-nho", "spline", "xac-suat-thu-tu", "chan-doan-lm",
+                                    "can-bang"))
     ap.add_argument("--du-lieu", required=True, type=Path)
     ap.add_argument("--ra", required=True, type=Path)
     ap.add_argument("--do", default="OR")
@@ -612,6 +662,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--bien-doc-lap", default="")
     ap.add_argument("--so-nut", type=int, default=4)
     ap.add_argument("--tham-chieu", type=float)
+    ap.add_argument("--nguong", type=float, default=0.1, help="can-bang: ngưỡng |SMD| định trước (mặc định 0,1)")
     ap.add_argument("--tuyen-tinh", action="store_true")
     ap.add_argument("--don-vi", default="")
     ap.add_argument("--tieu-de", default="")
@@ -628,6 +679,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             kq = ve_forest_uoc_luong(doc_csv(a.du_lieu), a.do.upper(), a.ra, a.ngon_ngu, a.lenh == "nhom-nho",
                                      a.tieu_de)
             print(f"✅ {a.lenh}: {len(kq['dong'])} dòng × {len(kq['mo_hinh'])} mô hình")
+        elif a.lenh == "can-bang":
+            kq = ve_can_bang(doc_csv(a.du_lieu), a.ra, a.nguong, a.ngon_ngu, a.tieu_de)
+            print(f"✅ cân bằng: {len(kq['dong'])} hiệp biến · còn lệch sau trọng số: {len(kq['lech_sau'])}")
         elif a.lenh == "spline":
             if not (a.ket_cuc and a.phoi_nhiem):
                 print("❌ spline cần --ket-cuc và --phoi-nhiem")

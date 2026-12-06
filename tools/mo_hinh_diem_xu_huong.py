@@ -284,6 +284,15 @@ def phan_tich(hang: List[Dict[str, Any]], outcome: str, nhom: str, hiep_bien: Se
                         f"{', '.join(lech)} — mô hình điểm xu hướng cần đặc tả lại theo SAP (tương tác, bậc hai); "
                         "bộ máy không tự đổi mô hình (Austin & Stuart 2015)")
     tb = {g: float(np.average(y[t == float(g)], weights=w[t == float(g)])) for g in ("0", "1")}
+    # 06/12/2026 (trọn vòng thuan_tap_diem_xu_huong): kết cục THÔ (chưa trọng số) theo nhóm — STROBE 15 đòi số biến cố
+    # theo nhóm, 16a đòi kèm ước lượng chưa hiệu chỉnh; bản thảo G7 chỉ được chép số từ tóm tắt G6 nên bộ máy phải ghi
+    if kieu_ket_cuc == "nhi_phan":
+        tho = {g: {"n": int((t == float(g)).sum()), "bien_co": int(y[t == float(g)].sum()),
+                   "ty_le": float(y[t == float(g)].mean())} for g in ("0", "1")}
+    else:
+        tho = {g: {"n": int((t == float(g)).sum()), "trung_binh": float(y[t == float(g)].mean()),
+                   "do_lech_chuan": float(y[t == float(g)].std(ddof=1)) if (t == float(g)).sum() > 1 else None}
+               for g in ("0", "1")}
     hieu_qua: Dict[str, Any] = {}
     ly_do: Dict[str, str] = {}
     for khoa, lien_ket, _nhan in HIEU_UNG[kieu_ket_cuc]:
@@ -310,7 +319,7 @@ def phan_tich(hang: List[Dict[str, Any]], outcome: str, nhom: str, hiep_bien: Se
         "diem_xu_huong": {"min": pmin, "max": pmax, "khoang_chung": [lo, hi], "ngoai_khoang": ngoai},
         "trong_so": {"max": float(w.max()), "ess": ess},
         "can_bang": can_bang, "smd_max_sau": smd_max, "smd_nguong": SMD_NGUONG,
-        "ket_cuc_co_trong_so": tb,
+        "ket_cuc_co_trong_so": tb, "ket_cuc_tho": tho,
         "hieu_qua": hieu_qua, "ly_do_khong_uoc_luong": ly_do, "uoc_luong_chinh": chinh,
         "nguon": list(NGUON), "canh_bao": canh_bao,
         "phuong_phap": (f"IPTW ({uoc_luong}) — điểm xu hướng bằng hồi quy logistic; GLM có trọng số chỉ gồm nhóm "

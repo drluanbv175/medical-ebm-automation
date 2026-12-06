@@ -491,6 +491,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_do_lap"] = _do_lap(rct, vi)  # 06/12/2026: RCT đo lặp (mô hình hỗn hợp nhóm × thời gian)
     # 06/12/2026: thuần tập có tử vong cạnh tranh (Fine–Gray) — kế thừa thuần tập sống còn đã có hồ sơ trọn vòng
     kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
+    kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -2422,6 +2423,157 @@ def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "cau_hoi": ["Tử vong trước gãy xương có khác giữa hai nhóm không và điều đó ảnh hưởng SHR thế nào?",
                     "Vì sao chọn SHR làm ước lượng chính thay cho HR theo nguyên nhân?"]}
     hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": ket_cuc}
+    ct["ho_so_tron_vong"] = hs
+    return ct
+
+
+#: 06/12/2026 (M3): tham số kịch bản IPTW — N theo `co_mau_bien_the.co_mau_iptw` (p0 0,08, RR 1,33 ⇒ p1 0,1064; tỷ lệ
+#: điều trị 0,3; c-statistic 0,70; ATE; α 0,05; lực 0,80 ⇒ 5653 người, VIF 1,275), bù 10% hồ sơ thiếu ⇒ 6282. Bộ sinh
+#: `gia_lap_tron_vong._sinh_diem_xu_huong`: điều trị và kết cục cùng phụ thuộc tuổi, corticoid, loãng xương (nhiễu do
+#chỉ : định), RR điều kiện 1,33.
+DIEM_XU_HUONG = {"n_phan_tich": 5653, "n_tuyen": 6282, "ty_le_dieu_tri": 0.3, "c": 0.70, "p0": 0.08, "rr": 1.33,
+                 "p1": 0.1064, "bo_hs": 0.10,
+                 "he_so_xu_huong": {"tuoi": 0.04, "corticoid": 0.9, "loang_xuong": 0.7},
+                 "he_so_ket_cuc": {"tuoi": 0.02, "corticoid": 0.5, "loang_xuong": 0.6}}
+
+
+def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THUẦN TẬP PHÂN TÍCH BẰNG IPTW (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ là một PR:
+    hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ diem_xu_huong, M3).
+
+    Kế thừa thuần tập PPI–gãy xương (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc). Bản gốc hiệu chỉnh nhiễu bằng
+    hồi quy Poisson vững (RR có điều kiện); ở đây cùng câu hỏi tác hại được trả lời bằng trọng số nghịch đảo xác suất
+    điều trị theo điểm xu hướng: điểm xu hướng là xác suất được kê PPI kéo dài theo tuổi, corticoid toàn thân, loãng
+    xương (biến gây nhiễu định trước trên DAG); ước lượng chính là hiệu nguy cơ biên có trọng số (ATE), báo kèm RR/OR có
+    trọng số, cân bằng (|SMD| < 0,1), chồng lấn và cỡ mẫu hiệu dụng. Bộ sinh dữ liệu tạo nhiễu do chỉ định thật (điều
+    trị và kết cục cùng phụ thuộc ba biến). Khối `gate_params.G1.bien_the_thiet_ke` mã «propensity_weighting» ⇒ G3 theo
+    bộ tính Austin 2021 (N_RCT × VIF). Mọi số liệu là MÔ PHỎNG."""
+    p = DIEM_XU_HUONG
+    hb = ["tuoi", "corticoid", "loang_xuong"]
+    dx = {"nhom": "ppi_dai_han", "ket_cuc": "gay_xuong_3nam", "ty_le_dieu_tri": p["ty_le_dieu_tri"],
+          "he_so_xu_huong": dict(p["he_so_xu_huong"]), "he_so_ket_cuc": dict(p["he_so_ket_cuc"]), "p0": p["p0"],
+          "rr": p["rr"]}
+    ct = _sao(coh, id_test="cohort_iptw", goc="thuan_tap_phoi_nhiem", nen_g0_tu="thuan_tap_phoi_nhiem",
+              mo_ta="Thuần tập hồi cứu, trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (IPTW, ATE)",
+              tieu_de=("Sử dụng thuốc ức chế bơm proton kéo dài và nguy cơ gãy xương ở người từ 60 tuổi điều trị ngoại "
+                       "trú: nghiên cứu thuần tập hồi cứu với trọng số nghịch đảo xác suất điều trị theo điểm xu "
+                       "hướng"),
+              bien_the={"diem_xu_huong": dx})
+    # định nghĩa thay thế LIÊN TỤC của phơi nhiễm (so_thang_ppi, SAP §9 của gốc) chỉ chạy được với hồi quy — IPTW cần
+    # nhóm nhị phân ⇒ khai lại là biến mô tả Bảng 1 (cùng cách kịch bản nguy cơ cạnh tranh); bộ sinh dữ liệu vẫn sinh
+    # số tháng SAU nhóm phơi nhiễm đã tạo lại nên hai biến nhất quán (≥ 12 tháng ⇔ dùng PPI kéo dài)
+    bs = ct["bien_so"]
+    bs["ma_tran"] = [d for d in bs["ma_tran"] if d[3] != "so_thang_ppi"] + [
+        ("1", "Số tháng dùng PPI liên tục trước ngày bắt đầu theo dõi", "mo_ta", "so_thang_ppi", "lien_tuc", "PN2",
+         "Đơn thuốc cấp phát", "Đặc điểm nền (Bảng 1)")]
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    g0.update({"hypothesis_h0": ("Nguy cơ gãy xương 3 năm nếu cả quần thể dùng PPI kéo dài bằng nguy cơ nếu cả quần "
+                                 "thể không dùng (hiệu nguy cơ biên bằng 0)"),
+               "hypothesis_h1": ("Nguy cơ gãy xương 3 năm nếu cả quần thể dùng PPI kéo dài khác nguy cơ nếu cả quần "
+                                 "thể không dùng (hiệu nguy cơ biên khác 0)")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi tác hại (G0 harm) với phơi nhiễm không thể phân bổ ngẫu nhiên — thuần tập hồi "
+                               "cứu từ hồ sơ có sẵn; người được kê PPI kéo dài thường lớn tuổi hơn, dùng corticoid và "
+                               "đã loãng xương (nhiễu do chỉ định), nên cân bằng hai nhóm bằng trọng số nghịch đảo xác "
+                               "suất điều trị theo điểm xu hướng và ước lượng hiệu nguy cơ biên cho cả quần thể"),
+        "secondary_outcomes": ["Tỷ số nguy cơ và tỷ số chênh có trọng số của gãy xương 3 năm",
+                               "Gãy cổ xương đùi trong 3 năm"]})
+    g1["estimand"] = {**g1["estimand"],
+                      "population_summary_measure": ("Hiệu nguy cơ biên gãy xương 3 năm có trọng số IPTW (ATE — cả "
+                                                     "quần thể nghiên cứu), kèm tỷ số nguy cơ có trọng số")}
+    g1["bien_the_thiet_ke"] = {
+        "ma": "propensity_weighting",
+        "ly_do": ("Phơi nhiễm do bác sĩ chỉ định theo đặc điểm người bệnh (tuổi, corticoid, loãng xương) cũng là yếu "
+                  "tố nguy cơ gãy xương — nhiễu do chỉ định; IPTW tạo quần thể giả cân bằng các biến gây nhiễu đo "
+                  "được, kiểm được cân bằng trước khi xem kết cục, và cho ước lượng biên đọc được như hiệu nguy cơ "
+                  "tuyệt đối"),
+        "uoc_luong": ("ATE — hiệu nguy cơ nếu cả quần thể nghiên cứu dùng so với không dùng PPI kéo dài, vì câu "
+                      "hỏi rà soát kê PPI áp cho mọi người từ 60 tuổi khám ngoại trú; ATT báo ở phân tích độ nhạy"),
+        "mo_hinh_diem_xu_huong": ("Hồi quy logistic của dùng PPI kéo dài theo tuổi (tuyến tính), corticoid toàn thân "
+                                  "và loãng xương trước đó — các biến gây nhiễu định trước trên DAG; không đưa biến "
+                                  "trung gian hay biến chỉ liên quan điều trị"),
+        "can_bang": ("Hiệu chuẩn hoá tuyệt đối có trọng số < 0,1 cho từng biến (Austin 2009); còn lệch ⇒ báo cáo là vi "
+                     "phạm giả định, không đổi mô hình sau khi xem kết cục"),
+        "chong_lan": ("Báo khoảng điểm xu hướng chung và số người ngoài khoảng, trọng số lớn nhất và cỡ mẫu hiệu dụng "
+                      "Kish theo nhóm; không cắt trọng số trong phân tích chính"),
+        "co_mau": {
+            "phuong_phap": ("Austin 2021 — N = ⌈N_RCT × VIF⌉: N_RCT so sánh hai tỷ lệ phân bổ không bằng nhau (Fleiss "
+                            "1980), VIF của trọng số ATE theo tỷ lệ điều trị và c-statistic của mô hình điểm xu hướng"),
+            "nguon": ("PMID 34510501 (Austin 2021); PMID 26625475 (Fleiss 1980); p0 8% và RR 1,33 từ Zhou 2016 (PMID "
+                      "26462494) ⇒ p1 10,64%; tỷ lệ điều trị 0,3 và c-statistic 0,70 giả định, chưa có số liệu tại cơ "
+                      "sở"),
+            "ket_qua": f"{p['n_phan_tich']} người phân tích được; lực 80,0%",
+            "tham_so": {"ket_cuc": "nhi_phan", "p0": p["p0"], "p1": p["p1"], "ty_le_dieu_tri": p["ty_le_dieu_tri"],
+                        "c_statistic": p["c"], "trong_so": "ATE", "n": p["n_phan_tich"], "alpha": 0.05,
+                        "luc": 0.80}}}
+    g3.update({"powered_for_outcome": g1["primary_outcome"]["name"], "confirmed_n": p["n_tuyen"], "dropout": p["bo_hs"],
+               "software": "run_g3_auto.py (bộ tính điểm xu hướng IPTW — Austin 2021)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Austin 2021 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 10% hồ sơ thiếu dữ liệu theo "
+                                        f"dõi ⇒ {p['n_tuyen']} hồ sơ")})
+    hs = copy.deepcopy(coh["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "PPI kéo dài và gãy xương ở người cao tuổi — phân tích điểm xu hướng"}
+    hs["tra_loi_G4"] = [
+        (r"^gia dinh", "Cân bằng sau trọng số |SMD| < 0,1 từng biến gây nhiễu; tính dương — điểm xu hướng hai nhóm "
+                       "chồng lấn, báo số người ngoài khoảng chung; không có nhiễu không đo được (giả định không kiểm "
+                       "được, bàn ở hạn chế)"),
+        (r"kich ban cu the", "Ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho ATE"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"^gia dinh", r"kich ban cu the")]]
+    ts = {"loai_dac_thu": "diem_xu_huong", "outcome": "gay_xuong_3nam", "nhom": "ppi_dai_han", "covariates": hb,
+          "kieu_ket_cuc": "nhi_phan", "uoc_luong": "ATE"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": "Nguy cơ gãy xương 3 năm: hiệu nguy cơ biên có trọng số IPTW (ATE)", "tham_so": ts},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_att", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho ATE",
+                 "mo_ta": "Độ nhạy: ước lượng ATT (người dùng PPI kéo dài)", "ke_thua": True,
+                 "tham_so": {"uoc_luong": "ATT"}}]
+    don_vi = "Hiệu nguy cơ có trọng số IPTW (ATE, điểm %)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Gãy xương mọi vị trí trong 3 năm", don_vi, "dx_rd", "G6",
+                       "Nguy cơ tuyệt đối tăng thêm nếu cả quần thể dùng PPI kéo dài"),
+                 _dong("Gãy xương mọi vị trí trong 3 năm", "Tỷ số nguy cơ có trọng số IPTW", "dx_rr", "G6",
+                       "Tăng nguy cơ tương đối; đọc cùng hiệu nguy cơ"),
+                 _dong("Nhóm nhỏ: nữ", don_vi, "dx_rd", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", don_vi, "dx_rd", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: ATT", "Hiệu nguy cơ có trọng số IPTW (ATT, điểm %)", "dx_rd", "G6_DN_att",
+                       "Hiệu ứng ở người thực sự được kê PPI kéo dài")],
+        "muc_2": ("Sau trọng số IPTW, hai nhóm cân bằng theo tuổi, corticoid và loãng xương (|SMD| lớn nhất "
+                  "{dx_smd_max}; cỡ mẫu hiệu dụng {dx_ess1} người ở nhóm dùng PPI kéo dài, {dx_ess0} người ở nhóm "
+                  "không dùng). Nếu cả quần thể dùng PPI kéo dài, nguy cơ gãy xương 3 năm cao hơn {dx_rd} điểm phần "
+                  "trăm (KTC 95% {dx_rd_duoi}–{dx_rd_tren}; p = {dx_rd_p}) — {dx_pct1}% so với {dx_pct0}% có trọng số; "
+                  "tỷ số nguy cơ có trọng số {dx_rr} (KTC 95% {dx_rr_duoi}–{dx_rr_tren}), trong {dx_n} người. Hai trục "
+                  "được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": hs["dien_giai"]["muc_3"],
+        "muc_4": ("Điểm mạnh: cân bằng các biến gây nhiễu định trước được kiểm trước khi đọc kết cục, ước lượng biên "
+                  "đọc được như nguy cơ tuyệt đối, cỡ mẫu {dx_n} người tính theo hệ số phóng đại phương sai của trọng "
+                  "số (Austin 2021), kiểm chéo R khớp. Hạn chế: IPTW chỉ cân bằng biến gây nhiễu ĐO ĐƯỢC — nhiễu không "
+                  "đo (thể trạng, té ngã, liều PPI) vẫn có thể làm ước lượng cao hơn thực; sai số chuẩn sandwich coi "
+                  "trọng số là cố định nên KTC có thể hơi rộng; phân loại phơi nhiễm từ đơn cấp phát; kết quả chỉ khái "
+                  "quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
+        "muc_5": hs["dien_giai"]["muc_5"]}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {dx_n} người, sau trọng số IPTW (|SMD| lớn nhất {dx_smd_max}), dùng "
+                                            "PPI kéo dài đi kèm nguy cơ gãy xương 3 năm cao hơn {dx_rd} điểm phần trăm "
+                                            "(KTC 95% {dx_rd_duoi}–{dx_rd_tren}); tỷ số nguy cơ có trọng số {dx_rr} "
+                                            "(KTC 95% {dx_rr_duoi}–{dx_rr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, sau cân bằng nhiễu do chỉ định bằng "
+                                            "điểm xu hướng, dùng PPI kéo dài liên quan với nguy cơ gãy xương cao hơn; "
+                                            "hiệu số tuyệt đối nhỏ. Cần rà chỉ định khi kê PPI kéo dài."),
+        r"mesh terms": "Proton Pump Inhibitors; Fractures, Bone; Aged; Propensity Score; Cohort Studies"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "PPI kéo dài và gãy xương ở người từ 60 tuổi — phân tích điểm xu hướng",
+        "ly_do": ("IPTW theo SAP đã khoá, cân bằng đạt (|SMD| lớn nhất {dx_smd_max}); hiệu nguy cơ {dx_rd} điểm phần "
+                  "trăm (KTC 95% {dx_rd_duoi}–{dx_rd_tren}); kiểm chéo R khớp. Còn vài điểm trình bày."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
+                      ("Kết quả — cân bằng", "Thêm biểu đồ SMD trước/sau trọng số (love plot) và phân bố điểm xu hướng "
+                                             "theo nhóm"),
+                      ("Phương pháp — trọng số", "Báo trọng số lớn nhất và lý do không cắt trọng số")],
+        "cau_hoi": ["Có biến gây nhiễu quan trọng nào chưa đo (thể trạng, té ngã) và chiều sai lệch dự kiến?",
+                    "Vì sao chọn ATE làm ước lượng chính thay cho ATT?"]}
     ct["ho_so_tron_vong"] = hs
     return ct
 

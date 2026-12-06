@@ -45,6 +45,9 @@ KICH_BAN = {
     # 06/12/2026 — thuần tập có tử vong cạnh tranh (Fine–Gray): G3 theo bộ tính Latouche 2004, SHR + HR theo nguyên nhân
     # + tỷ lệ mắc tích luỹ Aalen–Johansen
     "cohort_canh_tranh": "thuan_tap_canh_tranh",
+    # 06/12/2026 — thuần tập có nhiễu do chỉ định, trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (IPTW, ATE):
+    # G3 theo bộ tính Austin 2021 (N thử nghiệm × VIF), cân bằng |SMD| + chồng lấn + hiệu nguy cơ có trọng số
+    "cohort_iptw": "thuan_tap_diem_xu_huong",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

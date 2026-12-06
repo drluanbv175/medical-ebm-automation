@@ -69,6 +69,7 @@ HINH: Dict[str, tuple] = {
     "theo_thoi_gian": ("bieu_do_mo_ta.py", "theo-thoi-gian", "trung bình theo thời điểm"),
     "forest_uoc_luong": ("bieu_do_hoi_quy.py", "forest-uoc-luong", "forest ước lượng thô/hiệu chỉnh"),
     "nhom_nho": ("bieu_do_hoi_quy.py", "nhom-nho", "forest phân nhóm + p tương tác"),
+    "can_bang": ("bieu_do_hoi_quy.py", "can-bang", "cân bằng hiệp biến |SMD| trước/sau trọng số (love plot)"),
     "spline": ("bieu_do_hoi_quy.py", "spline", "đáp ứng liều spline bậc ba giới hạn"),
     "xac_suat_thu_tu": ("bieu_do_hoi_quy.py", "xac-suat-thu-tu", "xác suất dự báo logistic thứ tự"),
     "chan_doan_lm": ("bieu_do_hoi_quy.py", "chan-doan-lm", "chẩn đoán hồi quy tuyến tính"),
@@ -161,6 +162,14 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                             "Aalen–Johansen theo nhóm (Austin 2016, PMID 26858290)",
                    "bat_buoc": ["so_do_luong", "cif"], "khuyen_nghi": ["thieu", "forest_uoc_luong"],
                    "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    # 06/12/2026 (G6 phương án b — M3 điểm xu hướng, biến thể propensity_weighting của `bien_the_thiet_ke`): phân tích
+    # IPTW phải trình bày chẩn đoán trọng số — cân bằng hiệp biến trước/sau trọng số so ngưỡng định trước (love plot) và
+    # phân bố điểm xu hướng theo nhóm (chồng lấn/tính dương) — Austin & Stuart 2015, PMID 26238958; hiệu ứng có trọng
+    # số (RD/RR hoặc MD) của các lượt SAP vẫn là forest bắt buộc của thuần tập (STROBE 16a).
+    "diem_xu_huong": {"chuan": _STROBE_LUONG + " · IPTW: cân bằng hiệp biến trước/sau trọng số và phân bố điểm xu "
+                                              "hướng theo nhóm (Austin & Stuart 2015, PMID 26238958)",
+                      "bat_buoc": ["so_do_luong", "can_bang", "forest_uoc_luong"], "khuyen_nghi": ["phan_bo", "thieu"],
+                      "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -277,6 +286,9 @@ MAU_SO_DO_LUONG["do_lap_thuan_tap"] = _TRUC_QS[:3] + [
 # đủ — hộp «Loại khỏi phân tích»; RCT: khuôn CONSORT theo nhóm)
 MAU_SO_DO_LUONG["canh_tranh_thuan_tap"] = MAU_SO_DO_LUONG["cohort"]
 MAU_SO_DO_LUONG["canh_tranh"] = MAU_SO_DO_LUONG["rct"]
+# 06/12/2026 (M3 điểm xu hướng): IPTW chạy trên người đủ kết cục, nhóm và mọi biến của mô hình điểm xu hướng ⇒ luồng
+# giữ đúng hộp thuần tập (người thiếu ra khỏi phân tích ca đầy đủ ở hộp «Loại khỏi phân tích»)
+MAU_SO_DO_LUONG["diem_xu_huong"] = MAU_SO_DO_LUONG["cohort"]
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -325,6 +337,7 @@ MAU_SO_DO_LUONG_HOI_CUU["do_lap_thuan_tap"] = _TRUC_HC[:3] + [
     (_KHONG_LAN_DO, "loai", "", "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
     (_DUA_VAO_DO_LAP, "chinh", "", "")]
 MAU_SO_DO_LUONG_HOI_CUU["canh_tranh_thuan_tap"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
+MAU_SO_DO_LUONG_HOI_CUU["diem_xu_huong"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
 MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Hồ sơ trong khung chọn mẫu", "chinh", nh, ""),

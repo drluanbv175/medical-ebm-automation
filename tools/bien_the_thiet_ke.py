@@ -109,6 +109,19 @@ _TANAKA_2024 = ("Tanaka 2024 (công thức cỡ mẫu kiểu Schoenfeld cho haza
 _AUSTIN_2016 = ("Austin 2016 (phân tích sống còn khi có nguy cơ cạnh tranh)",
                 "Austin PC, Lee DS, Fine JP. Circulation 2016;133(6):601-9", "26858290")
 
+#: 06/12/2026 (phần B M3 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_diem_xu_huong): cỡ mẫu khi phân tích bằng trọng
+#: số nghịch đảo xác suất điều trị theo điểm xu hướng (tra PubMed 06/12/2026, tiêu đề khớp; Austin 2021 ĐÃ ĐỌC toàn văn
+#: PMC9293235; Fleiss 1980 chỉ đọc tóm tắt — toàn văn đóng). Nguồn phương pháp trùng bộ máy G6 `mo_hinh_diem_xu_huong`.
+_AUSTIN_2021 = ("Austin 2021 (cỡ mẫu và lực khi dùng trọng số điểm xu hướng IPTW — hệ số phóng đại phương sai)",
+                "Austin PC. Stat Med 2021;40(27):6150-63", "34510501")
+_FLEISS_1980 = ("Fleiss, Tytun & Ury 1980 (xấp xỉ cỡ mẫu so sánh hai tỷ lệ độc lập, cỡ mẫu không bằng nhau)",
+                "Fleiss JL, Tytun A, Ury HK. Biometrics 1980;36(2):343-6", "26625475")
+_AUSTIN_STUART_2015 = ("Austin & Stuart 2015 (thực hành tốt khi dùng IPTW — chẩn đoán cân bằng có trọng số)",
+                       "Austin PC, Stuart EA. Stat Med 2015;34(28):3661-79", "26238958")
+_AUSTIN_2009 = ("Austin 2009 (chẩn đoán cân bằng — hiệu chuẩn hoá)", "Austin PC. Stat Med 2009;28(25):3083-107",
+                "19757444")
+_LUNCEFORD_2004 = ("Lunceford & Davidian 2004 (phân tầng và trọng số theo điểm xu hướng — sai số chuẩn)",
+                   "Lunceford JK, Davidian M. Stat Med 2004;23(19):2937-60", "15351954")
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
 #: Sổ biến thể. `ma_chuoi`: mã chuỗi được phép (mã đầu là mã gợi ý). `muc`: (khoá, nhãn) bắt buộc khai — in nguyên vào
@@ -563,6 +576,64 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                              "theo nhóm"),
         },
     },
+    # 06/12/2026 (phần B M3 đánh giá cổng G6, bác sĩ duyệt phương án (b) 05/12/2026): thuần tập so sánh hai nhóm điều
+    # trị/phơi nhiễm có NHIỄU DO CHỈ ĐỊNH, phân tích chính bằng trọng số nghịch đảo xác suất điều trị theo điểm xu hướng
+    # (bộ máy G6 `mo_hinh_diem_xu_huong.py`, họ «diem_xu_huong» của hợp đồng SAP). Khai thành biến thể vì cỡ mẫu không
+    # suy được từ công thức hai tỷ lệ của mã chuỗi: trọng số làm cỡ mẫu hiệu dụng nhỏ đi một hệ số VIF phụ thuộc tỷ lệ
+    # điều trị và c-statistic của mô hình điểm xu hướng (Austin 2021, PMID 34510501), và §4 của SAP phải khai ước lượng
+    # đích (ATE/ATT), mô hình điểm xu hướng, tiêu chí cân bằng định trước.
+    "propensity_weighting": {
+        "ten": "thuần tập phân tích bằng trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (IPTW)",
+        "ma_chuoi": ("cohort",),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": "báo cáo theo STROBE (thuần tập) của mã chuỗi",
+        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354)",),
+        "muc": (("uoc_luong", "Ước lượng đích: ATE (cả quần thể nghiên cứu) hay ATT (người được điều trị) và lý do "
+                              "theo câu hỏi"),
+                ("mo_hinh_diem_xu_huong", "Biến đưa vào mô hình điểm xu hướng (biến gây nhiễu định trước theo DAG — "
+                                          "không đưa biến trung gian hay biến chỉ liên quan điều trị) và dạng mô hình"),
+                ("can_bang", "Tiêu chí cân bằng định trước sau trọng số (hiệu chuẩn hoá tuyệt đối < 0,1) và cách xử lý "
+                             "khi còn lệch"),
+                ("chong_lan", "Kiểm tính dương/chồng lấn của điểm xu hướng, cỡ mẫu hiệu dụng và cách xử lý trọng số "
+                              "cực đoan (định trước)")),
+        "co_mau": "rieng", "nguon_co_mau": (_AUSTIN_2021, _FLEISS_1980),
+        # hình G6: chẩn đoán trọng số (cân bằng + chồng lấn) cùng forest RD/RR — `ve_bieu_do.DANH_MUC["diem_xu_huong"]`
+        "thiet_ke_hinh": "diem_xu_huong",
+        "hinh_2_g10": ("Biểu đồ cân bằng hiệp biến: hiệu chuẩn hoá tuyệt đối của từng biến trong mô hình điểm xu hướng "
+                       "trước và sau trọng số",
+                       "Mỗi hiệp biến một dòng, vòng rỗng là trước trọng số, chấm đặc là sau trọng số, đường dọc ở "
+                       "ngưỡng định trước 0,1; kèm phân bố điểm xu hướng theo nhóm để kiểm chồng lấn; hiệu nguy cơ "
+                       "(hoặc hiệu trung bình) có trọng số và KTC 95% trình bày ở bảng kết quả và forest theo SAP."),
+        "nguon_phuong_phap": (_AUSTIN_STUART_2015, _AUSTIN_2009, _LUNCEFORD_2004),
+        # Mã chuỗi thuần tập nhị phân in §4 «Poisson vững/log-binomial (RR hiệu chỉnh)» ⇒ họ hồi quy, trong khi G6 chạy
+        # IPTW ⇒ G6-AUTO-09 báo lệch họ. «IPTW»/«trọng số nghịch đảo xác suất điều trị» là khoá nhận diện họ
+        # «diem_xu_huong» (HO_SAP); câu KHÔNG chứa từ khoá sống còn/Cox (IPTW cho sống còn ngoài phạm vi bộ máy).
+        "phuong_phap_sap4": ("Trọng số nghịch đảo xác suất điều trị (IPTW) theo điểm xu hướng: điểm xu hướng ước lượng "
+                             "bằng hồi quy logistic của nhóm điều trị theo các biến gây nhiễu định trước trên DAG; ước "
+                             "lượng đích khai ở thiết kế (ATE: trọng số 1/e cho người điều trị và 1/(1 − e) cho người "
+                             "không điều trị; ATT: 1 và e/(1 − e)); cân bằng kiểm bằng hiệu chuẩn hoá tuyệt đối trước "
+                             "và sau trọng số, ngưỡng 0,1 (Austin 2009, PMID 19757444; Austin & Stuart 2015, PMID "
+                             "26238958), báo kèm chồng lấn điểm xu hướng và cỡ mẫu hiệu dụng Kish. Ước lượng chính là "
+                             "hiệu nguy cơ có trọng số (kết cục nhị phân) hoặc hiệu trung bình có trọng số (kết cục "
+                             "liên tục) kèm KTC 95% với sai số chuẩn sandwich (Lunceford & Davidian 2004, PMID "
+                             "15351954); kết cục nhị phân báo kèm tỷ số nguy cơ và tỷ số chênh có trọng số. Còn lệch "
+                             "sau trọng số ⇒ báo cáo là vi phạm giả định, không tự đổi mô hình sau khi xem kết quả"),
+        # quần thể phân tích của bộ máy: người đủ kết cục, nhóm và mọi biến của mô hình điểm xu hướng (ca đầy đủ)
+        "sap_g4": {
+            "quan_the": {"theo_ma_chuoi": {"cohort": (
+                "Người đủ kết cục, nhóm phơi nhiễm và mọi biến của mô hình điểm xu hướng (ca đầy đủ — trọng số chỉ "
+                "tính được khi đủ biến gây nhiễu); người thiếu mô tả riêng theo SAP §6")}},
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mô hình điểm xu hướng và mô hình "
+                 "kết cục có trọng số chạy trên người đủ kết cục, nhóm và các biến gây nhiễu, không điền khuyết; báo "
+                 "cáo số người thiếu từng biến và so đặc điểm lúc vào của người thiếu với người đủ dữ liệu"),
+                ("MAR theo hiệp biến — thiếu chỉ phụ thuộc nhóm và các biến của mô hình điểm xu hướng, không phụ thuộc "
+                 "kết cục; khi đó ước lượng ca đầy đủ không lệch nếu hiệu ứng không đổi theo các biến đó, ngược lại "
+                 "ước lượng thuộc quần thể ca đầy đủ. Thiếu phụ thuộc kết cục (MNAR) làm ước lượng có thể lệch — bàn ở "
+                 "phần hạn chế"),
+            ),
+        },
+    },
 }
 
 #: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
@@ -587,6 +658,9 @@ BI_DANH: Dict[str, str] = {
     "do_lap_lai": "repeated_measures",
     "competing_risks": "competing_risks", "canh_tranh": "competing_risks", "nguy_co_canh_tranh": "competing_risks",
     "fine_gray": "competing_risks",
+    "propensity_weighting": "propensity_weighting", "iptw": "propensity_weighting",
+    "propensity_score_weighting": "propensity_weighting", "trong_so_diem_xu_huong": "propensity_weighting",
+    "diem_xu_huong": "propensity_weighting",
 }
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)

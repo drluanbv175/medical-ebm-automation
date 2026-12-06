@@ -70,6 +70,11 @@ THAM_SO_HOP_LE = {
     # (ln²1,33 · 0,085 · 0,34 · 0,66) = 7,8489 / 0,0015512 = 5059,8 ⇒ 5060 người (431 biến cố quan tâm), lực 80,0 %
     "competing_risks": {"tham_so": {"shr": 1.33, "psi": 0.085, "ty_le_nhom": 0.34},
                         "ket_qua": "5.060 người (khoảng 431 biến cố quan tâm); lực 80,0% (Latouche 2004)"},
+    # 06/12/2026 — điểm xu hướng IPTW (Austin 2021): p0 0,08, p1 0,1064, π 0,3, c 0,70, ATE ⇒ N_RCT 4434 × VIF 1,275 ⇒
+    # 5653 người, lực 80,0 % theo cỡ mẫu hiệu dụng
+    "propensity_weighting": {"tham_so": {"ket_cuc": "nhi_phan", "p0": 0.08, "p1": 0.1064, "ty_le_dieu_tri": 0.3,
+                                         "c_statistic": 0.70, "trong_so": "ATE"},
+                             "ket_qua": "5653 người (khoảng 1696 người điều trị); lực 80,0% (Austin 2021)"},
 }
 
 
@@ -83,7 +88,9 @@ def _meta(khoi=None, design=None):
 
 # ─────────────────────────────────────────────────────────────────────────────────────── sổ biến thể
 def test_so_bien_the_hop_le():
-    assert len(BT.BIEN_THE) == 14  # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2)
+    # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2),
+    # + propensity_weighting (IPTW, M3)
+    assert len(BT.BIEN_THE) == 15
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

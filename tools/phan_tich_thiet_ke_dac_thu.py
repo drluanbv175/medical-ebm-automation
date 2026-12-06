@@ -2534,6 +2534,20 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
     return "\n".join(dl + ["", CAN_KIEM, ""])
 
 
+def _dong_ket_cuc_tho(kq: Dict[str, Any], so: Any, nhi: bool) -> str:
+    """Dòng kết cục THÔ (chưa trọng số) theo nhóm của IPTW — STROBE 15 (số biến cố theo nhóm); tóm tắt cũ thiếu khoá
+    `ket_cuc_tho` ⇒ ghi rõ chưa có, không bịa."""
+    th = kq.get("ket_cuc_tho")
+    if not isinstance(th, dict):
+        return "- Kết cục thô (chưa trọng số): tóm tắt G6 không có — chạy lại bộ máy"
+    if nhi:
+        return ("- Kết cục thô (chưa trọng số): " + "; ".join(
+            f"nhóm {g} {th[g]['bien_co']}/{th[g]['n']} ({so(100 * th[g]['ty_le'], 1)}%)" for g in ("0", "1")))
+    return ("- Kết cục thô (chưa trọng số): " + "; ".join(
+        f"nhóm {g} trung bình {so(th[g]['trung_binh'])} (độ lệch chuẩn {so(th[g]['do_lech_chuan'])}; n = {th[g]['n']})"
+        for g in ("0", "1")))
+
+
 def md_diem_xu_huong(kq: Dict[str, Any], so: Any) -> List[str]:
     """Phần kết quả IPTW của `<gate>_ket_qua.md`: mô hình điểm xu hướng · cân bằng trước/sau · chồng lấn và cỡ mẫu
     hiệu dụng · hiệu ứng (ước lượng chính đánh dấu)."""
@@ -2556,6 +2570,7 @@ def md_diem_xu_huong(kq: Dict[str, Any], so: Any) -> List[str]:
                f"{dps['ngoai_khoang']} người ngoài khoảng",
            f"- Trọng số lớn nhất {so(tsw['max'], 2)}; cỡ mẫu hiệu dụng (Kish): nhóm 0 {so(tsw['ess']['0'], 1)}, nhóm 1 "
            f"{so(tsw['ess']['1'], 1)}",
+           _dong_ket_cuc_tho(kq, so, nhi),
            "- Kết cục có trọng số: nhóm 0 " + (f"{so(100 * kq['ket_cuc_co_trong_so']['0'], 1)}%, nhóm 1 "
                                                f"{so(100 * kq['ket_cuc_co_trong_so']['1'], 1)}%" if nhi else
                                                f"{so(kq['ket_cuc_co_trong_so']['0'])}, nhóm 1 "
@@ -2573,6 +2588,12 @@ def md_diem_xu_huong(kq: Dict[str, Any], so: Any) -> List[str]:
         else:
             dl.append(f"| {nhan[k]}{dau} | {so(h['uoc'], 4)} | {so(h['ci_95'][0], 4)} đến {so(h['ci_95'][1], 4)} | "
                       f"{so(h['p'], 4)} |")
+    rd = kq["hieu_qua"].get("rd") if nhi else None
+    if rd:
+        # 06/12/2026: hiệu nguy cơ thường được diễn giải theo ĐIỂM PHẦN TRĂM (2,6 điểm % thay vì 0,0260) — bảng diễn
+        # giải G6.5 ghi số nào thì tệp kết quả phải có đúng số đó (G6.5 đối chiếu từng số với nguồn)
+        dl += ["", f"- Hiệu nguy cơ theo điểm phần trăm: {so(100 * rd['uoc'], 2)} (KTC 95% "
+                   f"{so(100 * rd['ci_95'][0], 2)} đến {so(100 * rd['ci_95'][1], 2)})"]
     dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._"]
     return dl + [f"- Cảnh báo: {c_}" for c_ in kq.get("canh_bao") or []]
 

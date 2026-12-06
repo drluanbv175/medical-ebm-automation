@@ -269,6 +269,7 @@ Kiểm máy không thay người đọc: đúng ý nghĩa lâm sàng/đúng y v�
   bộ kiểm đối chiếu từng số với tệp đó. Tỷ lệ cắt ngang chép theo % của `G6_table1b_proportions.txt`.
 - Bệnh–chứng: không diễn giải nguy cơ tuyệt đối/hiệu số nguy cơ; OR xấp xỉ nguy cơ tương đối chỉ khi biến cố hiếm.
 - Định tính: không có ý nghĩa thống kê — tần suất chủ đề chỉ mô tả; vẫn phải nói ý nghĩa LÂM SÀNG ở mục 2.
+- Điểm xu hướng IPTW (06/12/2026, kịch bản `cohort_iptw`): hiệu nguy cơ có trọng số diễn giải theo ĐIỂM PHẦN TRĂM thì chép từ dòng «Hiệu nguy cơ theo điểm phần trăm» của `G6_ket_qua.md` (JSON giữ thang 0–1); trước bản vá tệp kết quả chỉ in tỷ lệ 0,0226 nên số điểm % của bảng diễn giải không có nguồn và G6.5 chặn. ĐỌC CÂN BẰNG TRƯỚC KHI ĐỌC HIỆU ỨNG: còn biến |SMD| ≥ 0,1 sau trọng số thì nói rõ nhiễu tồn dư; ước lượng là của quần thể theo ước lượng đích (ATE: cả quần thể; ATT: người được điều trị) — không suy rộng ATT ra người không điều trị; nhiễu không đo được vẫn là hạn chế (IPTW chỉ cân bằng biến đã đưa vào mô hình).
 
 ## Bài học giả lập biến thể khó (16/11/2026)
 

@@ -14,6 +14,13 @@
    ],
    "source": "pubmed"
   },
+  "15351954": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "15485730": {
    "status": "ok",
    "sources_tried": [
@@ -139,6 +146,13 @@
    "source": "pubmed"
   },
   "19523535": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "19757444": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -383,7 +397,21 @@
    ],
    "source": "pubmed"
   },
+  "26238958": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "26462494": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26625475": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -692,6 +720,13 @@
    "source": "pubmed"
   },
   "34454418": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "34510501": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1725,6 +1760,23 @@
    "issue": "12",
    "pages": "1921-86"
   },
+  "15351954": {
+   "status": "resolved",
+   "title": "Stratification and weighting via the propensity score in estimation of causal treatment effects: a comparative study.",
+   "authors": "Lunceford JK, Davidian M",
+   "journal": "Statistics in medicine",
+   "year": "2004",
+   "doi": "10.1002/sim.1903",
+   "n_authors": 2,
+   "authors_6": [
+    "Lunceford JK",
+    "Davidian M"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "23",
+   "issue": "19",
+   "pages": "2937-60"
+  },
   "15485730": {
    "status": "resolved",
    "title": "Patterns of intra-cluster correlation from primary care research to inform study design and analysis.",
@@ -1989,6 +2041,23 @@
    "journal": "Clinical gastroenterology and hepatology : the official clinical practice journal of the American Gastroenterological Association",
    "year": "2009",
    "doi": "10.1016/j.cgh.2009.05.033"
+  },
+  "19757444": {
+   "status": "resolved",
+   "title": "Balance diagnostics for comparing the distribution of baseline covariates between treatment groups in propensity-score matched samples.",
+   "authors": "Austin PC",
+   "journal": "Statistics in medicine",
+   "year": "2009",
+   "doi": "10.1002/sim.3697",
+   "n_authors": 1,
+   "authors_6": [
+    "Austin PC"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "28",
+   "issue": "25",
+   "pages": "3083-107",
+   "pmcid": "PMC3472075"
   },
   "20042080": {
    "status": "resolved",
@@ -2552,6 +2621,24 @@
    "year": "2015",
    "doi": "10.1111/ijcp.12691"
   },
+  "26238958": {
+   "status": "resolved",
+   "title": "Moving towards best practice when using inverse probability of treatment weighting (IPTW) using the propensity score to estimate causal treatment effects in observational studies.",
+   "authors": "Austin PC, Stuart EA",
+   "journal": "Statistics in medicine",
+   "year": "2015",
+   "doi": "10.1002/sim.6607",
+   "n_authors": 2,
+   "authors_6": [
+    "Austin PC",
+    "Stuart EA"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "34",
+   "issue": "28",
+   "pages": "3661-79",
+   "pmcid": "PMC4626409"
+  },
   "26462494": {
    "status": "resolved",
    "title": "Proton-pump inhibitors and risk of fractures: an update meta-analysis.",
@@ -2571,6 +2658,24 @@
    "volume": "27",
    "issue": "1",
    "pages": "339-47"
+  },
+  "26625475": {
+   "status": "resolved",
+   "title": "A simple approximation for calculating sample sizes for comparing independent proportions.",
+   "authors": "Fleiss JL, Tytun A, Ury HK",
+   "journal": "Biometrics",
+   "year": "1980",
+   "doi": null,
+   "n_authors": 3,
+   "authors_6": [
+    "Fleiss JL",
+    "Tytun A",
+    "Ury HK"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "36",
+   "issue": "2",
+   "pages": "343-6"
   },
   "26691646": {
    "status": "resolved",
@@ -3264,6 +3369,23 @@
    "issue": "1",
    "pages": "181",
    "pmcid": "PMC8403376"
+  },
+  "34510501": {
+   "status": "resolved",
+   "title": "Informing power and sample size calculations when using inverse probability of treatment weighting using the propensity score.",
+   "authors": "Austin PC",
+   "journal": "Statistics in medicine",
+   "year": "2021",
+   "doi": "10.1002/sim.9176",
+   "n_authors": 1,
+   "authors_6": [
+    "Austin PC"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "40",
+   "issue": "27",
+   "pages": "6150-6163",
+   "pmcid": "PMC9293235"
   },
   "34622475": {
    "status": "resolved",
