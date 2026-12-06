@@ -26,7 +26,6 @@ for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
 BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(BASE / "tools"))
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g5_quality_gate as G5Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
 import ten_de_tai as TDT  # noqa: E402  (tên đề tài chính thức — 15/11/2026)
@@ -2323,38 +2322,18 @@ def generate_artifact(
 # ---------------------------------------------------------------------------
 
 def write_docx(artifact: str, path: Path) -> bool:
+    """Xuất Word của A6 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import Pt, RGBColor
-        doc = Document()
-        for line in artifact.split("\n"):
-            stripped = line.strip()
-            if not stripped:
-                doc.add_paragraph("")
-                continue
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 0)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 1)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 2)
-            elif "[CẦN" in line:
-                p = doc.add_paragraph()
-                run = p.add_run(stripped)
-                run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-            elif line.startswith("|"):
-                p = doc.add_paragraph()
-                p.add_run(stripped).font.size = Pt(8)
-            elif stripped.startswith("- [ ]") or stripped.startswith("- [x]"):
-                doc.add_paragraph(stripped, style="List Bullet")
-            else:
-                doc.add_paragraph(stripped)
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(path)
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        XDC.xuat_word(artifact, Path(path))
         return True
-    except ImportError:
-        return False
-    except Exception:
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return False
 
 
