@@ -293,7 +293,8 @@ _DAY_DU: dict = {
                                          "biên bản"},
         "adm": {"dia_chi_don_vi_chu_tri": "Phòng Nghiên cứu khoa học, bệnh viện chủ trì, TP. Hồ Chí Minh"},
         "sap": _SAP_THU_NGHIEM, "icf": _ICF_THEM,
-        "ma_tran": [{"muc_tieu": "1", "khai_niem": "biến cố bất lợi (tổn hại)", "vai_tro": "mo_ta", "bien": "bien_co",
+        # 05/12/2026: biến tổn hại trỏ SAP §15 khai vai «ton_hai» (MT-13 bắt vai «mo_ta»)
+        "ma_tran": [{"muc_tieu": "1", "khai_niem": "biến cố bất lợi (tổn hại)", "vai_tro": "ton_hai", "bien": "bien_co",
                      "kieu": "nhi_phan", "cau_hoi": "S1", "cong_cu": "phiếu biến cố", "phan_tich_sap": "SAP §15",
                      "ghi_chu": ""}],
         # biến của dòng ma trận phải có trên phiếu (ma_tran_muc_tieu_bien MT-06) — fixture hợp lệ như đề tài thật
