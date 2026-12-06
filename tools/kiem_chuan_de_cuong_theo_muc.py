@@ -329,8 +329,13 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                       _y("giả thuyết định trước", r"giả thuyết|\bH[0₀1₁]\b", khi=MUC_TIEU_PHAN_TICH))),
     ("4", "chung"): (("thiet_ke",), "bat_buoc",
                      "Nêu các yếu tố then chốt của thiết kế: tên thiết kế và hướng thời gian thu thập.",
-                     # «chuỗi thời gian ngắt quãng» (04/12/2026): biến thể ITS báo theo STROBE của mã chuỗi
-                     (_y("tên thiết kế", r"cắt ngang|thuần tập|bệnh[\s–-]*chứng|chuỗi thời gian ngắt quãng"),
+                     # «chuỗi thời gian ngắt quãng» (04/12/2026): biến thể ITS báo theo STROBE của mã chuỗi.
+                     # 06/12/2026 (M7, trọn vòng `cohort_quasi`): can thiệp có nhóm chứng không ngẫu nhiên (bán thực
+                     # nghiệm) chạy trên khuôn thuần tập nhưng tên thiết kế đúng là tên của biến thể — gọi «thuần tập»
+                     # là sai tên; «không ngẫu nhiên» trơn không đủ (phải là tên thiết kế can thiệp)
+                     (_y("tên thiết kế", r"cắt ngang|thuần tập|bệnh[\s–-]*chứng|chuỗi thời gian ngắt quãng|"
+                                         r"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|"
+                                         r"quasi[\s-]*experiment"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",
@@ -492,6 +497,10 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                        _y("chiều tác động của sai lệch", r"(ước lượng|ước tính|đánh giá) (quá )?(cao|thấp)|"
                                                          r"làm (ước (lượng|tính) )?(quá )?(tăng|giảm|cao|thấp)|"
                                                          r"thấp hơn thực tế|cao hơn thực tế|"
+                                                         # 06/12/2026 (trọn vòng `cohort_quasi`): «kéo ước lượng về
+                                                         # phía không» — sai lệch về phía giá trị không (toward the
+                                                         # null) là chiều tác động
+                                                         r"về phía (không|giá trị không|null)|"
                                                          r"chiều|(cả )?hai hướng|hướng về")), None, "", True),
     ("20", "chung"): ((), "bao_cao", "Diễn giải thận trọng khi viết bài báo.", ()),
     ("21", "chung"): (("han_che", "ban_luan"), "ke_hoach", "Bàn phạm vi suy rộng (giá trị ngoại) của kết quả.",
