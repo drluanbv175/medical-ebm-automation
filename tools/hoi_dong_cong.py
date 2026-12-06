@@ -414,6 +414,9 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G6-AUTO-16": "G6-T1",
         # 05/12/2026 (NTC-G6-6): giả định của mô hình chính — cùng chủ với G6-AUTO-09 (task chạy phân tích chính)
         "G6-AUTO-15": "G6-T2|G6-T4|G6-T5|G6-T1",
+        # 05/12/2026 (NTC-G6-4, cùng lời duyệt — Đ5a): tái chạy tất định trọn SAP trên bản sao tạm — cùng chủ lượt chạy
+        # theo thiết kế như G6-AUTO-13 (tai_chay_g6 chạy lại đúng chay_sap_g6 của task đó)
+        "G6-AUTO-17": "G6-T2|G6-T4|G6-T5|G6-T1",
         "G6-HUMAN-01": "STATISTICIAN@G6-T1",
     },
     "G7": {

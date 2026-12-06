@@ -339,13 +339,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: gộp nhánh chính (tới 495e232b, đã có #524) vào M7 bước 3 — gỡ xung đột SHA, sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (đã có #532 đồng bộ tham-dinh-grade-nnt, tham-dinh-phe-binh) — gỡ xung đột SHA, sinh
 # lại manifest.
-# 05/12/2026: dạy bien-so-nghien-cuu / thiet-ke-nghien-cuu vai «ton_hai» (biến tổn hại → SAP §15, không vào Bảng
-# 1; MT-13), bản gốc PR docs/tach-ton-hai-bang1-20261205, sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (tới 495e232b #524) — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (đã có #532) vào tách tổn hại — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (đã có #529, vai do_truoc) vào tách tổn hại — gỡ xung đột, sinh lại manifest.
+# 06/12/2026: gộp nhánh chính (tới 78ad02d4 Merge pull request #529 from drluanbv175/feat/truoc-sau-tron-…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới f9d71d7c feat(G6): G6-AUTO-17 tái chạy tất định trọn SAP trên bản sao…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "f8cfb5696a745435250c0edb604f3c3f84e63a8d52f973fe8905523195fb0150"
+    "a9e403a101debf38a0246c70ce40bebf13d2b64ec0e9ac47c932df78843d79eb"
 )
 
 MINIMUM_AGENT_COUNT = 64
