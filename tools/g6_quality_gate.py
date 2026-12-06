@@ -223,6 +223,10 @@ _HO_SCRIPT = (
     # khớp cùng chỗ thì họ đứng trước trong bảng này thắng (`_ho_mo_hinh_script`).
     ("paired", re.compile(r"\bt\.test\s*\([^)]*\bpaired\s*=\s*(?:TRUE|T)\b|\bmcnemar\.test\s*\(|\bttest_rel\s*\("
                           r"|\btruoc_sau\s*\(", re.I)),
+    # 06/12/2026 (M1): ĐO LẶP — mô hình hỗn hợp (lme4::lmer, nlme::lme, statsmodels mixedlm) hoặc GEE (geepack::geeglm/
+    # geese, statsmodels GEE) hoặc hàm dùng chung của hệ. `\blmer` không khớp `glmer(` (GLMM chưa có bộ máy kiểm chéo).
+    ("do_lap", re.compile(r"\blmer\s*\(|\blme\s*\(|\bmixedlm\s*\(|\bgeeglm\s*\(|\bgeese\s*\(|\bgee\s*\("
+                          r"|\bdo_lap\s*\(", re.I)),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -492,7 +496,7 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 
 
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
-               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}}
+               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

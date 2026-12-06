@@ -2773,16 +2773,16 @@
    "ma": "KC-ITS-BANG1-LOAI",
    "chot": "[G6·Bảng 1] chuỗi thời gian có bảng đặc điểm riêng",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\", \"truoc_sau\"):",
-   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"truoc_sau\"):",
+   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\", \"truoc_sau\", \"do_lap\"):",
+   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"truoc_sau\", \"do_lap\"):",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
    "ma": "KC-ITS-BANG1-NHOM",
    "chot": "[G6·Bảng 1] chuỗi thời gian chia theo giai đoạn trước/sau",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "            \"chuoi_thoi_gian\": ts.get(\"sau_can_thiep\")}.get(loai)",
-   "moi": "            \"chuoi_thoi_gian\": None}.get(loai)",
+   "cu": "            \"chuoi_thoi_gian\": ts.get(\"sau_can_thiep\"), \"do_lap\": ts.get(\"nhom\") or None}.get(loai)",
+   "moi": "            \"chuoi_thoi_gian\": None, \"do_lap\": ts.get(\"nhom\") or None}.get(loai)",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3325,8 +3325,8 @@
    "ma": "M7-G6-BANG1",
    "chot": "[trước–sau G6] Bảng 1 bỏ hai cột đo kết cục",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "(ts.get(\"truoc\"), ts.get(\"sau\")) if loai == \"truoc_sau\" else ())",
-   "moi": "())",
+   "cu": "(ts.get(\"truoc\"), ts.get(\"sau\")) if loai == \"truoc_sau\" else\n",
+   "moi": "() if loai == \"truoc_sau\" else\n",
    "test": "tests/test_truoc_sau_g6_20261205.py"
   },
   {
@@ -3365,8 +3365,8 @@
    "ma": "M7-G6-HO-DAC-THU",
    "chot": "[trước–sau G6] lượt chạy truoc_sau là họ paired",
    "tep": "tools/g6_quality_gate.py",
-   "cu": ", \"truoc_sau\": {\"paired\"}}",
-   "moi": "}",
+   "cu": ", \"truoc_sau\": {\"paired\"}, \"do_lap\"",
+   "moi": ", \"do_lap\"",
    "test": "tests/test_truoc_sau_g6_20261205.py"
   },
   {
@@ -3968,6 +3968,158 @@
    "cu": "stats.shapiro(d[:5000])) if n < 50",
    "moi": "stats.shapiro(d[:5000])) if n < 5",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
+  },
+  {
+   "ma": "M1-G6-NHOM-HANG",
+   "chot": "[đo lặp G6] nhóm phải hằng theo người",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "            if nhom_cua.setdefault(m, g) != g:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-TRUNG",
+   "chot": "[đo lặp G6] trùng (người, thời điểm) ⇒ từ chối",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "    if trung:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-HAI-NGUOI",
+   "chot": "[đo lặp G6] cần ≥ 2 người có ≥ 2 lần đo",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "    if int((so_lan >= 2).sum()) < 2:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-GLMM",
+   "chot": "[đo lặp G6] lmm + nhị phân ⇒ từ chối (chưa có bộ máy GLMM kiểm chéo)",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "    if mh == \"lmm\" and kieu == \"nhi_phan\":\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-SATT",
+   "chot": "[đo lặp G6] bậc tự do Satterthwaite giải tích",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "                dfs.append(2.0 * v * v / float(gg @ A @ gg))\n",
+   "moi": "                dfs.append(float(len(y) - X.shape[1]))\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-BIEN-DF",
+   "chot": "[đo lặp G6] nghiệm biên REML ⇒ df = số lần đo − số hệ số",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "            dfs = [float(len(y) - X.shape[1])] * X.shape[1]\n",
+   "moi": "            dfs = [None] * X.shape[1]\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-GEE-DDOF",
+   "chot": "[đo lặp G6] GEE tham số tỷ lệ không trừ số tham số (= geepack, SPSS ADJUSTCORR=NO)",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "        res = mod.fit(ddof_scale=0, ctol=1e-12, maxiter=200)\n",
+   "moi": "        res = mod.fit(ctol=1e-12, maxiter=200)\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-GEE-IT",
+   "chot": "[đo lặp G6] GEE ≤ 40 người ⇒ cảnh báo Mancl–DeRouen",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "    if d[\"n_nguoi\"] <= GEE_IT_NGUOI:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-PT-MOC",
+   "chot": "[đo lặp G6] dưới 3 thời điểm ⇒ kiểm phi tuyến không áp dụng",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "    if so_moc < 3:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-GD-PT",
+   "chot": "[đo lặp G6-AUTO-15] phi tuyến có ý nghĩa ⇒ vi phạm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "ra.append(_kiem(\"do_lap\", \"tuyen_tinh_thoi_gian\", ten, \"dat\", gt) if p >= NGUONG_P else",
+   "moi": "ra.append(_kiem(\"do_lap\", \"tuyen_tinh_thoi_gian\", ten, \"dat\", gt) if True else",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-GD-GEE",
+   "chot": "[đo lặp G6-AUTO-15] GEE ≤ 40 người ⇒ vi phạm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "        elif n > MDL.GEE_IT_NGUOI:\n",
+   "moi": "        elif True:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-CONG-HO",
+   "chot": "[đo lặp cổng G6] tóm tắt do_lap ⇒ họ «do_lap»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "\"do_lap\": {\"do_lap\"}}",
+   "moi": "\"do_lap\": {\"linear\"}}",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-CONG-SCRIPT",
+   "chot": "[đo lặp cổng G6] script lmer/geeglm ⇒ họ «do_lap»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    (\"do_lap\", re.compile(r\"\\blmer",
+   "moi": "    (\"do_lap_x\", re.compile(r\"\\blmer",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-HD-DOC-QUYEN",
+   "chot": "[đo lặp hợp đồng SAP] họ «do_lap» độc quyền",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        return {\"do_lap\"}\n",
+   "moi": "        pass\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-HD-CUM",
+   "chot": "[đo lặp hợp đồng SAP] bỏ dòng «Hiệu chỉnh cụm» trước khi dò",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    dong = [d for d in (sap4 or \"\").splitlines() if \"hieu chinh cum\" not in bo_dau_d(d)]\n",
+   "moi": "    dong = (sap4 or \"\").splitlines()\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-HD-O-TRONG",
+   "chot": "[đo lặp hợp đồng SAP] bỏ ô «[CẦN …]» trước khi dò",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "search(re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(\"\\n\".join(dong))))",
+   "moi": "search(bo_dau_d(\"\\n\".join(dong)))",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-KC-BIEN",
+   "chot": "[đo lặp G6] nghiệm biên ⇒ không đối chiếu df/p/KTC với R/SPSS",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            if not kq.get(\"nghiem_bien\"):\n",
+   "moi": "            if True:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-BANG1",
+   "chot": "[đo lặp Bảng 1] một dòng mỗi người (lần đo sớm nhất)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": ".drop_duplicates(subset=[ts[\"ma_nguoi\"]], keep=\"first\")",
+   "moi": ".copy()",
+   "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M1-G6-CS-MH",
+   "chot": "[đo lặp G6] chay_sap_g6 kiểm mo_hinh_do_lap",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            if v not in MDL.MO_HINH:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_do_lap_g6_20261206.py"
   }
  ]
 }
