@@ -197,7 +197,15 @@ def test_so_do_luong_13c_chi_canh_bao_vi_strobe_ghi_consider():
 
 
 def test_muc_bao_cao_chua_co_tieu_chi_ban_thao_la_chua_do():
-    assert _muc(_kq(_bt(), "diagnostic", co_so_lieu=True), "STARD 2015", "1").trang_thai == "chua_do"
+    """Mục «chỉ áp khi viết bài báo» KHÔNG có tiêu chí bản thảo ⇒ «chưa đo» (không đạt suông). Từ 06/12/2026 mọi mục bài
+    báo của các bảng thật đều có tiêu chí (`tests/test_k18_chua_do_muc_20261206.py`): STARD 1 nay được ĐO — bản thảo
+    cắt ngang này không nêu độ chính xác chẩn đoán ⇒ thiếu; luật «chưa đo» kiểm trên một mục giả không có trong
+    `_GHI_DE`."""
+    assert _muc(_kq(_bt(), "diagnostic", co_so_lieu=True), "STARD 2015", "1").trang_thai == "thieu"
+    gia = TB.sang_ban_thao(K.MucKiem("CHUAN GIA", "9", "mục giả", None, "chỉ áp khi viết bài báo", ("tieu_de",), (),
+                                     muc_do="bao_cao"), "diagnostic")
+    bt = TB.tach_ban_thao(_bt(), nghiem=True)
+    assert K.cham_muc(gia, bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi).trang_thai == "chua_do"
 
 
 def test_record_1_1_doi_ten_co_so_du_lieu_khi_phuong_phap_neu_ten():

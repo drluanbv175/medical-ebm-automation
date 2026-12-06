@@ -82,6 +82,8 @@ jobs:
           - { kb: cohort_its, node: "test_gia_lap_bien_the_kho[cohort_its]" }
           # 05/12/2026 — trước–sau ghép cặp không nhóm chứng (McNemar + Newcombe, t ghép cặp): G3 theo Connor 1987
           - { kb: cohort_truoc_sau, node: "test_gia_lap_bien_the_kho[cohort_truoc_sau]" }
+          # 06/12/2026 — can thiệp có nhóm chứng không ngẫu nhiên (Poisson sai số robust, RR hiệu chỉnh): TREND có nhóm chứng
+          - { kb: cohort_quasi, node: "test_gia_lap_bien_the_kho[cohort_quasi]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

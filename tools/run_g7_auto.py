@@ -3488,7 +3488,14 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          "step_schedule_actual",
                          # 06/12/2026 (TREND 2004 mục 19): biến cố bất lợi đã ghi nhận — tác giả tổng hợp từ sổ biến cố
                          # sau khi triển khai; đề cương chỉ có kế hoạch an toàn
-                         "adverse_events_actual")
+                         "adverse_events_actual",
+                         # 06/12/2026 (CHEERS 2022 mục 25): khác biệt mà sự tham gia của người bệnh/cộng đồng/bên liên
+                         # quan tạo ra cho cách tiếp cận hay phát hiện — chỉ nhóm thực hiện biết sau khi làm; SAP §16 chỉ
+                         # có kế hoạch tham gia (mục 21)
+                         "patient_involvement_effect",
+                         # 06/12/2026 (COREQ 2007 mục 32): chủ đề phụ và trường hợp khác biệt nhóm phân tích định tính
+                         # ghi nhận — nhận định phân tích của nhóm, máy không xếp chủ đề nào là «phụ»
+                         "minor_themes_diverse_cases")
 #: 22/11/2026 (PRISMA 2020 mục 22): mức chắc chắn GRADE của kết cục chính — PHÁN ĐOÁN của nhóm tác giả (5 lĩnh vực), khai ở
 #: `gate_params.G7.grade_certainty` (một trong bốn mức) + `grade_rationale` (lý do theo từng lĩnh vực); máy KHÔNG xếp
 MUC_GRADE = ("cao", "trung bình", "thấp", "rất thấp")
@@ -3952,6 +3959,124 @@ def _khoi_kinh_te_g7(out_dir: Path, study: str) -> list:
         if sap.get(nhan) and "[CẦN" not in sap[nhan].upper():
             dong += [f"*{nhan}:* {sap[nhan]}.  ", ""]
     return dong
+
+
+def _dong_g6_da_kiem(out_dir: Path, vai: str, chon: Callable[[dict], bool], dung: Callable[[dict], str]
+                     ) -> Optional[str]:
+    """MỘT dòng dựng từ MỘT tóm tắt G6 (`dung(tóm tắt)`) đi qua ĐÚNG đường kiểm của `dung_ket_cuc_phu_g6` (dữ liệu đã
+    khoá, sha256 trùng, đặc tả SAP khớp, mọi số có nguyên văn trong tóm tắt — `kiem_so_trich_g6`) — 06/12/2026, dòng
+    tóm tắt (CHEERS 2022 mục 2, TRIPOD+AI T7†) chép số mà không đi đường riêng. Trả dòng đã đổi quy ước số tiếng Việt;
+    không phân tích nào khớp `chon` hoặc không đạt kiểm ⇒ None."""
+    bat: list = []
+
+    def _khoi(tt: dict, _ten: str, _gate: str) -> list:
+        d = dung(tt)
+        if d:
+            bat.append(d)
+        return [d] if d else []
+
+    ra = dung_ket_cuc_phu_g6(out_dir, vai=vai, chon=chon, khoi_fn=_khoi) or []
+    return next((hien_so_g6(d) for d in bat if hien_so_g6(d) in ra), None)
+
+
+def _cau_kinh_te_g6(tt: dict) -> str:
+    """Câu kết quả kinh tế cho tóm tắt (CHEERS 2022 mục 2) từ tóm tắt G6 loại «kinh_te»: chi phí và hiệu quả gia tăng
+    kèm KTC, ICER và góc phần tư, phân tích bất định bằng bootstrap (lợi ích ròng gia tăng tại ngưỡng WTP, CEAC tại đúng
+    ngưỡng đó). Số theo cách trình bày của G6 (`_tien_g6`, `_ty_g6` — như `_khoi_kinh_te_g6`). Không phải loại kinh tế
+    hay thiếu ΔC/ΔE ⇒ ""."""
+    kq = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+    if tt.get("loai_dac_thu") != "kinh_te" or not all(isinstance(kq.get(k), (int, float)) for k in ("delta_c",
+                                                                                                    "delta_e")):
+        return ""
+
+    def _ci(k: str, f: Callable[[Any], str]) -> str:
+        ci = kq.get(k)
+        return f" (KTC 95% {f(ci[0])} đến {f(ci[1])})" if isinstance(ci, (list, tuple)) and len(ci) == 2 else ""
+
+    bs = kq.get("bootstrap") if isinstance(kq.get("bootstrap"), dict) else {}
+    icer = (f"ICER {_tien_g6(kq['icer'])}" if isinstance(kq.get("icer"), (int, float))
+            and not isinstance(kq.get("icer"), bool) else "ICER không tính được")
+    goc = f" (góc phần tư {_mot_dong(kq['goc_phan_tu'], 60).split(' (')[0]})" if kq.get("goc_phan_tu") else ""
+    cau = (f"Phân tích chi phí–hiệu quả đi kèm thử nghiệm: chi phí gia tăng ΔC {_tien_g6(kq['delta_c'])}"
+           f"{_ci('ci_95_delta_c', _tien_g6)}, hiệu quả gia tăng ΔE {_ty_g6(kq['delta_e'])}"
+           f"{_ci('ci_95_delta_e', _ty_g6)}, {icer}{goc}")
+    if bs.get("so_lap") and isinstance(kq.get("nmb_tai_wtp"), (int, float)):
+        wtp = kq.get("nguong_wtp")
+        ceac = next((c for c in kq.get("ceac") or [] if isinstance(c, dict) and c.get("wtp") == wtp
+                     and isinstance(c.get("ty_le_chi_phi_hieu_qua"), (int, float))), None)
+        cau += (f"; phân tích bất định bằng bootstrap {_so_g6(bs['so_lap'])} lần lặp: lợi ích ròng gia tăng tại ngưỡng "
+                f"sẵn lòng chi trả (WTP) {_tien_g6(wtp)} là {_tien_g6(kq['nmb_tai_wtp'])}{_ci('ci_95_nmb', _tien_g6)}"
+                + (f", đường cong chấp nhận chi phí–hiệu quả (CEAC) {_ty_g6(ceac['ty_le_chi_phi_hieu_qua'])} tại "
+                   "ngưỡng này" if ceac else ""))
+    return cau + f". {NHAN_DOI_CHIEU_G6}"
+
+
+def _tom_tat_kinh_te_g7(out_dir: Path, study: str) -> list:
+    """Dòng «Economic evaluation» của tóm tắt (CHEERS 2022 mục 2: tóm tắt nêu kết quả và phân tích thay thế) — 06/12/2026,
+    trọn vòng biến thể kinh tế y tế: G6 đã tính ICER/NMB/bootstrap/CEAC nhưng tóm tắt không có dòng kinh tế nào ⇒ K18
+    báo thiếu «phân tích thay thế». Chép từ tóm tắt G6 loại «kinh_te» qua đường kiểm chung (`_dong_g6_da_kiem`); G6 chưa
+    chạy hay không đạt kiểm ⇒ ô [CẦN KẾT QUẢ THẬT] nói rõ thiếu gì. SAP không có §16 ⇒ []."""
+    if _sap_muc_16_g7(out_dir, study) is None:
+        return []
+    for vai in ("phu", "chinh"):
+        d = _dong_g6_da_kiem(out_dir, vai, lambda pt: (pt.get("tham_so") or {}).get("loai_dac_thu") == "kinh_te",
+                             _cau_kinh_te_g6)
+        if d:
+            return [f"**Economic evaluation:** {d}  ", ""]
+    return ["**Economic evaluation:** [CẦN KẾT QUẢ THẬT — chi phí và hiệu quả gia tăng kèm KTC, ICER, phân tích bất "
+            "định (bootstrap, CEAC) từ phân tích kinh tế G6 theo SAP §16]  ", ""]
+
+
+def _cheers_25_g7(out_dir: Path, study: str, meta: dict) -> list:
+    """CHEERS 2022 mục 25 (06/12/2026): khác biệt mà sự tham gia của người bệnh, cộng đồng hay bên liên quan tạo ra cho
+    cách tiếp cận hoặc phát hiện — kể cả khi không có. Chép lời khai tác giả `gate_params.G7.patient_involvement_effect`
+    (nhóm thực hiện biết sau khi làm); vắng ⇒ ô [CẦN] kèm điều SAP §16 đã định (mục 21) để tác giả đối chiếu. SAP không có
+    §16 ⇒ []."""
+    sap = _sap_muc_16_g7(out_dir, study)
+    if sap is None:
+        return []
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+    ke_hoach = next((gt for nhan, gt in sap.items() if "CHEERS 2022 mục 21" in nhan and "[CẦN" not in gt.upper()), "")
+    viec = ("khác biệt mà sự tham gia của người bệnh, cộng đồng hay bên liên quan tạo ra cho cách tiếp cận hoặc phát "
+            "hiện, hoặc nêu không có" + (f"; SAP §16 đã định: {_trong_o(ke_hoach, 160)}" if ke_hoach else ""))
+    return [_dong_khai("Sự tham gia của người bệnh và cộng đồng — khác biệt tạo ra cho nghiên cứu (CHEERS 2022 "
+                       "mục 25)",
+                       _gia_tri_chot(g7.get("patient_involvement_effect")).rstrip("."), viec), ""]
+
+
+#: 06/12/2026 (TRIPOD+AI T7†): loại mô hình mà G6 ước lượng cho phân tích «du_bao» — HỢP ĐỒNG của công cụ
+#: (`phan_tich_thiet_ke_dac_thu.du_bao` luôn dùng `statsmodels.Logit`; bản R `glm(family = binomial())`)
+MO_HINH_DU_BAO_G6 = "hồi quy logistic"
+
+
+def _cau_mo_hinh_du_bao_g6(tt: dict) -> str:
+    """Câu xây dựng mô hình cho tóm tắt (TRIPOD+AI for Abstracts T7†: loại mô hình, các bước xây dựng, cách kiểm định nội)
+    từ tóm tắt G6 loại «du_bao» CÓ bootstrap: yếu tố dự báo định trước của đặc tả, số người và số biến cố, số lần lặp
+    bootstrap hiệu chỉnh lạc quan. Không đúng loại hay không có bootstrap ⇒ ""."""
+    dt = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+    dac_ta = tt.get("dac_ta_phan_tich") if isinstance(tt.get("dac_ta_phan_tich"), dict) else {}
+    bs = dt.get("bootstrap") if isinstance(dt.get("bootstrap"), dict) else {}
+    cv = [str(c) for c in dac_ta.get("covariates") or [] if re.fullmatch(r"\w+", str(c))]
+    if tt.get("loai_dac_thu") != "du_bao" or not (cv and bs.get("B") and isinstance(dt.get("n"), int)):
+        return ""
+    bien_co = f" có {_so_g6(dt['n_bien_co'])} biến cố" if isinstance(dt.get("n_bien_co"), int) else ""
+    return (f"Mô hình {MO_HINH_DU_BAO_G6} với các yếu tố dự báo định trước {', '.join(f'`{c}`' for c in cv)}, ước "
+            f"lượng trên {_so_g6(dt['n'])} người{bien_co}; kiểm định nội bằng bootstrap {_so_g6(bs['B'])} lần lặp để "
+            f"hiệu chỉnh lạc quan. {NHAN_DOI_CHIEU_G6}")
+
+
+def _tom_tat_mo_hinh_du_bao_g7(out_dir: Path) -> list:
+    """Dòng «Model development» của tóm tắt mô hình dự báo (TRIPOD+AI 2024 mục 2 — T7†) — 06/12/2026, trọn vòng mô hình dự
+    báo: tóm tắt có hiệu năng sau hiệu chỉnh lạc quan nhưng không nêu loại mô hình ⇒ K18 báo thiếu T7†. Chép từ phân tích
+    G6 «du_bao» có bootstrap (vai chính hoặc độ nhạy) qua đường kiểm chung; không có ⇒ ô [CẦN] nói rõ thiếu gì."""
+    for vai in ("chinh", "do_nhay"):
+        d = _dong_g6_da_kiem(out_dir, vai, lambda pt: (pt.get("tham_so") or {}).get("loai_dac_thu") == "du_bao"
+                             and bool((pt.get("tham_so") or {}).get("bootstrap")), _cau_mo_hinh_du_bao_g6)
+        if d:
+            return [f"**Model development:** {d}  ", ""]
+    return ["**Model development:** [CẦN KẾT QUẢ THẬT — loại mô hình, yếu tố dự báo và cách kiểm định nội (bootstrap "
+            "hay kiểm chéo, số lần lặp) từ phân tích G6 theo SAP]  ", ""]
 
 
 def _doc_du_lieu_khoa_g7(out_dir: Path) -> list:
@@ -4483,6 +4608,12 @@ def khoi_dinh_tinh_g7(out_dir: Path, meta: dict, nguon: dict) -> dict:
     else:
         dong.append("*Trích lời minh hoạ (mã người tham gia):* " + _o_can("trích lời nguyên văn từ bản gỡ băng đã khử "
                                                                           "định danh cho các chủ đề chính") + "  ")
+    # 06/12/2026 (COREQ 2007 mục 32): chủ đề phụ/trường hợp khác biệt là NHẬN ĐỊNH của nhóm phân tích — chép lời khai
+    # `gate_params.G7.minor_themes_diverse_cases`; máy không tự xếp chủ đề ít gặp thành «phụ»
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+    dong.append(_dong_khai("Chủ đề phụ và trường hợp khác biệt", _gia_tri_chot(g7.get("minor_themes_diverse_cases"))
+                           .rstrip("."), "chủ đề phụ hoặc trường hợp khác biệt nhóm phân tích ghi nhận (kèm số bản gỡ "
+                           "băng), hoặc nêu không có"))
     ra["ket_qua"] += dong + [""]
     if HH.khoi(meta):
         # 22/11/2026 (GRAMMS 2008 mục 5, 6). Nhãn KHÔNG mang từ khoá của mục: ô [CẦN] cùng mệnh đề ⇒ K18 báo thiếu
@@ -4912,13 +5043,25 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     meta = _doc_meta_g7(out_dir)
     gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
     g1, g2 = (gp.get(g) if isinstance(gp.get(g), dict) else {} for g in ("G1", "G2"))
-    ra: dict = {k: [] for k in ("tom_tat", "gioi_thieu", "phuong_phap_3", "phuong_phap", "ket_qua",
+    ra: dict = {k: [] for k in ("goi_y_tieu_de", "tom_tat", "gioi_thieu", "phuong_phap_3", "phuong_phap", "ket_qua",
                                 "ban_luan_han_che", "ban_luan_ap_dung")}
     if any(str(x).strip().upper() == "RECORD" for x in reporting_extensions or []):
         for k, v in _khoi_record_g7(out_dir, meta, g1, g2, study).items():
             ra[k] += v
     # 22/11/2026: cấu phần đánh giá kinh tế (SAP §16 — chỉ có khi G1 khai economic_evaluation), mọi thiết kế
     ra["phuong_phap"] += _khoi_kinh_te_g7(out_dir, study)
+    # 06/12/2026 (CHEERS 2022 mục 1, 2, 25): tiêu đề nêu đánh giá kinh tế, tóm tắt có kết quả kinh tế + phân tích bất
+    # định, Kết quả nêu khác biệt do sự tham gia của người bệnh/cộng đồng
+    if _sap_muc_16_g7(out_dir, study) is not None:
+        ra["goi_y_tieu_de"].append("> *(có đánh giá kinh tế — CHEERS 2022 mục 1: tiêu đề nêu «phân tích chi phí–hiệu "
+                                   "quả» (hay chi phí–thoả dụng) và các can thiệp được so sánh)*  ")
+        ra["tom_tat"] += _tom_tat_kinh_te_g7(out_dir, study)
+        ra["ket_qua"] += _cheers_25_g7(out_dir, study, meta)
+    # 06/12/2026 (SRQR 2014 S1, «identifying the study as qualitative … is recommended»): đề tài hỗn hợp — tiêu đề nên
+    # nêu cấu phần định tính hoặc phương pháp thu thập; tiêu đề là lời tác giả, G7 chỉ gợi ý
+    if HH.khoi(meta):
+        ra["goi_y_tieu_de"].append("> *(thiết kế hỗn hợp — SRQR 2014 S1: tiêu đề nên nêu cấu phần định tính hoặc cách "
+                                   "tiếp cận, phương pháp thu thập, vd «kèm phỏng vấn sâu»)*  ")
     if design_code == "rct":  # phần mở rộng CONSORT cho thử nghiệm cụm / không kém hơn
         g3 = gp.get("G3") if isinstance(gp.get("G3"), dict) else {}
         for k, v in _khoi_mo_rong_consort_g7(out_dir, study, meta, g1, g3, redcap_vars).items():
@@ -4964,6 +5107,7 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
                        "tiền xử lý và kiểm tra chất lượng dữ liệu (báo cáo làm sạch chưa có hoặc chưa sẵn sàng "
                        "khoá)")) for x in (d, "")]
         ra["ket_qua"] += ["**Mô hình cuối (TRIPOD+AI mục 22):**  ", _he_so_mo_hinh_g7(out_dir), ""]
+        ra["tom_tat"] += _tom_tat_mo_hinh_du_bao_g7(out_dir)  # 06/12/2026: TRIPOD+AI for Abstracts T7†
         ra["ban_luan_ap_dung"] += [
             _dong_khai("Dữ liệu đầu vào khi áp dụng mô hình", pi("model_input_handling"),
                        "cách xử lý giá trị đầu vào thiếu hoặc kém chất lượng khi dùng mô hình trong thực hành"),
@@ -5008,6 +5152,13 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     mat = BTTK.ban_thao_g7(meta, "mat_theo_doi")
     if mat:
         ra["phuong_phap"] += [f"*Xử lý mất theo dõi:* {_ha_dau(mat)}.  ", ""]
+    # 06/12/2026 (M7, trọn vòng `cohort_quasi`, K18 STROBE 14c): kết cục đo ở MỘT mốc cố định ⇒ thời gian theo dõi là
+    # mốc đó, như nhau ở hai nhóm (không có người-năm). Lịch đánh giá chép nguyên lời G1 đã chốt; không tự viết số.
+    tg = BTTK.ban_thao_g7(meta, "thoi_gian_theo_doi")
+    if tg:
+        lich = _gia_tri_chot(g1.get("follow_up_schedule"))
+        ra["ket_qua"] += [f"*Thời gian theo dõi:* {_ha_dau(tg)}"
+                          + (f"; lịch đánh giá theo đề cương: {_ha_dau(lich)}" if lich else "") + ".  ", ""]
     return ra
 
 
@@ -5443,6 +5594,7 @@ def generate_manuscript(
         f"> Gợi ý cấu trúc: [{design_primary}] của [{topic}]:  ",
         "> [kết cục chính] — [cơ sở/quần thể], [thời gian]  ",
         "> *(≤ 120 ký tự; phải chứa: thiết kế + quần thể + kết cục)*",
+        *(_kt.get("goi_y_tieu_de") or []),
         "",
         "[CẦN — tiêu đề ngắn gọn ≤ 120 ký tự, chứa thiết kế + dân số + kết cục chính]",
         "",
@@ -5771,6 +5923,17 @@ DAU_DAT_K18 = "☑ đã báo cáo"
 _DAU_THIEU_K18 = "☐ chưa báo cáo"
 _DAU_KAD_K18 = "— không áp dụng"
 _DAU_CHUA_DO_K18 = "☐ chưa đo được"
+
+
+def ten_thiet_ke_g7(design_primary: str, bien_the: Optional[str]) -> str:
+    """Tên thiết kế in trong bản thảo (§1 Loại nghiên cứu, Điểm mạnh) — 06/12/2026 (M7, trọn vòng `cohort_quasi`): mã
+    chuỗi của biến thể chỉ là KHUÔN phân tích (can thiệp có nhóm chứng không ngẫu nhiên chạy trên khuôn thuần tập), nên
+    bản thảo từng tự gọi nghiên cứu bán thực nghiệm là «đoàn hệ (Cohort)» — sai tên thiết kế (STROBE 4, TREND 1).
+    Biến thể có tên trong sổ `bien_the_thiet_ke.BIEN_THE` ⇒ dùng tên đó (viết hoa chữ đầu); không có ⇒ giữ tên G1."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ten = str((BTTK.BIEN_THE.get(str(bien_the or "").strip()) or {}).get("ten") or "").strip()
+    return (ten[:1].upper() + ten[1:]) if ten else design_primary
 
 
 def bien_the_g7(out_dir: Path) -> str:
@@ -6572,6 +6735,7 @@ def main() -> None:
     if design_drift_warning:
         print(f"  {design_drift_warning}")
     design_primary = design_info.get("primary") or g1.get("design_primary") or "Cohort tiến cứu"
+    design_primary = ten_thiet_ke_g7(design_primary, bien_the_g7(out_dir))
     # STROBE mục 9 (Bias) — bảng kiểm soát sai lệch đã tính sẵn ở G1 (BIAS_CONTROLS theo
     # design_code), nay đọc lại từ checkpoint thay vì luôn để trống [CẦN].
     # 23/11/2026: sổ sai lệch ĐÃ CHỐT của đề tài (G1.bias_controls) thắng khuôn chung theo thiết kế
