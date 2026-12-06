@@ -57,6 +57,7 @@ from app.services.normalization import normalize  # noqa: E402
 from app.services.pipeline import score_item  # noqa: E402
 from app.sources.base import RawRecord  # noqa: E402
 from app.utils import http as http_mod  # noqa: E402
+from tests.dong_ho_ao import gan_dong_ho_ao  # noqa: E402
 
 TANG_DU_PHONG = {"consensus", "serpapi_scholar"}
 VOCAB_KET_QUA = {"xac_minh_duoc", "khong_khop", "mo_ho", "loi_xac_minh", "bi_rut_bai"}
@@ -317,8 +318,8 @@ def dk(monkeypatch, tmp_path):
     (tmp_path / "http_cache").mkdir(parents=True, exist_ok=True)
     monkeypatch.setattr(settings, "data_dir", tmp_path / "data")
     (tmp_path / "data" / "raw").mkdir(parents=True, exist_ok=True)
-    import time
-    monkeypatch.setattr(time, "sleep", lambda _s: None)
+    # đồng hồ ảo (06/12/2026): giãn nhịp 0,5 s của SciteClient không còn quay bận tới hạn thật (73 test × 0,5–1 s)
+    gan_dong_ho_ao(monkeypatch)
 
     def _cam(*_a, **_k):
         raise AssertionError("test xác minh KHÔNG được mở kết nối mạng thật")
