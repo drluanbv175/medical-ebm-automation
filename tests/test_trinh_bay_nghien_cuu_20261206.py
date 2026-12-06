@@ -65,6 +65,28 @@ def test_loi_luy_dang_va_bao_toan_chu():
     assert not CTB.CANH_BAO_BAO_TOAN
 
 
+@pytest.mark.parametrize("vao,ra", [
+    # số ngay sau nhãn ước lượng (TB-SO-NHAN) — kể cả dạng giống nhóm nghìn «2.783»
+    ("OR = 2.783 (95% CI 1.53–5.04)", "OR = 2,783 (95% CI 1,53–5,04)"),
+    ("HR 1.25", "HR 1,25"),
+    ("aOR=3.41", "aOR=3,41"),
+    # khoảng tin cậy trong ngoặc (TB-KHOANG-KTC), có và không có nhãn «95% CI/KTC»
+    ("(1.20–9.70)", "(1,20–9,70)"),
+    ("(95% KTC 1.2–3.4)", "(95% KTC 1,2–3,4)"),
+    # khoảng giống nhóm nghìn (phần lẻ đúng 3 chữ số) không bị đọc nhầm là thập phân
+    ("(1.000–2.000)", "(1.000–2.000)"),
+])
+def test_luot_cuc_bo_doi_so_khi_khong_co_bo_nhan_dien_chung(vao, ra, monkeypatch):
+    """Lượt cục bộ (`doi_cuc_bo_an_toan`) là lớp đỡ khi bộ nhận diện chung `quet_dien_sai_kieu` không nạp được
+    (`_qdsk()` trả None ⇒ `sua_so_theo_bo_do` trả nguyên dòng). 06/12/2026: test đầu–cuối cũ đi qua lượt số chung nên
+    bỏ bước số-sau-nhãn hay bước khoảng-tin-cậy vẫn xanh (đột biến TB-SO-NHAN, TB-KHOANG-KTC sống sót trên CI) — chốt
+    này tắt lượt chung để đo đúng hai bước đó, cả trên lượt cục bộ trần lẫn qua cửa ra văn bản."""
+    assert CTB.doi_cuc_bo_an_toan(vao) == ra
+    monkeypatch.setattr(CTB, "_qdsk", lambda: None)
+    cau = f"Kết quả chính: {vao} ở nhóm can thiệp."
+    assert CTB.chuan_hoa_chu_vn(cau) == f"Kết quả chính: {ra} ở nhóm can thiệp."
+
+
 def test_loi_bo_qua_tltk_doan_tieng_anh_va_cot_nguyen_van():
     md = "\n".join([
         "# Đặt vấn đề", "So sánh A vs B tại 2026-01-02.",
@@ -244,9 +266,38 @@ def test_phu_ma_repo_that_khong_diem_nao_di_vong():
     ("G1_A2_PROTOCOL_DESIGN_x.docx", "lam_viec"),
     ("qms/luu_tru/G1_A2_v1.docx", "luu_tru"),
     ("KE_HOACH_x.docx", "van_hanh"),
+    # bản sao lưu cạnh tệp gốc là lưu trữ (06/12/2026)
+    ("G0_A1_PICO_FINER_x.bak-20261120-202126.md", "luu_tru"),
+    ("DE_CUONG_NOP_HOI_DONG_x.docx.bak", "luu_tru"),
+    ("GOI_BAO_VE_CAU_HOI_x.bak.md", "luu_tru"),
+    ("G1_A2_bakery_x.docx", "lam_viec"),
 ])
 def test_phan_lop_tai_lieu(rel, lop):
     assert KTB.lop_tai_lieu(rel) == lop
+
+
+def test_artifact_md_la_ban_may_doc_do_qua_ban_word(tmp_path):
+    """06/12/2026: artifact cổng G<n>_A<m>.md là bản MÁY ĐỌC và nội dung khoá P-13 ⇒ chuẩn trình bày đo trên bản Word
+    cùng tên. Hai dòng đầu canh LÝ DO: bộ chấm G3 đọc «0.50» chứ không đọc «0,50» — nếu một ngày bộ chấm nhận cả hai
+    thì chốt này đỏ để xét lại ranh giới, không âm thầm giữ ngoại lệ."""
+    import g3_quality_gate as G3Q  # noqa: PLC0415
+    bang = ("## PHẦN 3 — PHÂN TÍCH ĐỘ NHẠY\n\n| p | d=0,05 | d=0,04 | d=0,03 |\n|---|---|---|---|\n"
+            "| 0.50 (cơ sở) | 385 | 601 | 1068 |\n")
+    assert G3Q.parse_sensitivity_table(bang)["found"]
+    assert not G3Q.parse_sensitivity_table(bang.replace("0.50", "0,50"))["found"]
+    md = tmp_path / "G3_A4_SAMPLE_SIZE_x.md"
+    md.write_text(bang + "Ngày tính 2026-12-04, KHÔNG làm tròn.\n", encoding="utf-8", newline="\n")
+    kq = KTB.do_tep(md, md.name)
+    assert kq["khong_do_duoc"] and kq["loi"] == []          # chưa có bản Word ⇒ không đo được, không bao giờ «đạt»
+    w = md.with_suffix(".docx")
+    d = docx.Document()
+    d.add_paragraph("Ngày tính 2026-12-04, tỷ lệ 0.50.")
+    d.save(str(w))
+    assert KTB.do_tep(md, md.name) is None                   # có bản Word ⇒ đo bản Word …
+    assert KTB.do_tep(w, w.name)["loi"]                      # … và bản Word bị đo đủ luật của lớp làm việc
+    nop = tmp_path / "DE_CUONG_NOP_HOI_DONG_x.md"
+    nop.write_text("Ngày tính 2026-12-04.\n", encoding="utf-8", newline="\n")
+    assert KTB.do_tep(nop, nop.name)["loi"]                  # .md lớp nộp vẫn đo trực tiếp
 
 
 def test_trich_word_theo_cau_truc():
@@ -395,3 +446,63 @@ def test_phu_ma_ghi_md_nguoi_doc():
     phu = KTB.do_phu_ma()
     md = {(x["tep"], x["ham"]) for x in phu if x["loai"] == "md"}
     assert md == set(KTB.BO_GHI_MD_NGUOI_DOC)
+
+
+# ─────────────────── cửa ra và bộ đo dùng CHUNG bộ nhận diện số (06/12/2026) ───────────────────
+# Đo Word dựng lại của C1a: cửa ra cũ (bốn mẫu số hẹp) để sót «±3.1», «1.09–1.20», «DE = 1.39», «n=137881» mà bộ đo vẫn
+# bắt; bộ nhận diện thì báo giả «CC BY 4.0», «(trước ghi 2.3», dãy PMID không nhãn, «Không có (None)».
+_CAM_BAT = ("dấu chấm thập phân", "nhóm nghìn", "số thập phân dùng dấu chấm", "giá trị rỗng")
+
+
+def _loi_so(chu: str) -> list:
+    return [x for x in KTB.ap_luat(chu, ("K11", "K22")) if any(k in x for k in _CAM_BAT)]
+
+
+@pytest.mark.parametrize("vao, ra", [
+    ("Sai số biên ≈ ±3.1 điểm phần trăm.", "Sai số biên ≈ ±3,1 điểm phần trăm."),
+    ("OR nhỏ nhất phát hiện được 1.09–1.20 cho mỗi 15 phút.", "OR nhỏ nhất phát hiện được 1,09–1,20 cho mỗi 15 phút."),
+    ("N tối thiểu 630, hệ số thiết kế 1.39.", "N tối thiểu 630, hệ số thiết kế 1,39."),
+    ("Cắt ngang hồi cứu (n=137881 lượt).", "Cắt ngang hồi cứu (n=137.881 lượt)."),
+    ("| 1.1 | Tỷ lệ 0.45 trong nhóm |", "| 1.1 | Tỷ lệ 0,45 trong nhóm |"),
+])
+def test_cua_ra_sua_dung_so_bo_do_bat(vao, ra):
+    assert _loi_so(vao)                                   # bộ đo bắt bản gốc …
+    assert CTB.chuan_hoa_chu_vn(vao) == ra                # … cửa ra sửa đúng chỗ đó …
+    assert _loi_so(ra) == [] and CTB.chuan_hoa_chu_vn(ra) == ra   # … bộ đo hết bắt, luỹ đẳng
+
+
+@pytest.mark.parametrize("giu", [
+    "PMID 32244937 đọc toàn văn PMC (CC BY 4.0); mục 2.2 ngày 17/10/2026.",
+    "Giả thuyết dẫn mục 2.4.2 (trước ghi 2.3 — mục thiết kế).",
+    "Lấy nốt qua connector PubMed (E-utilities), 35/35 bản ghi): 16307633, 16162387, 7612579",
+    "Phiên bản 1.5 của đề cương; có 1.298 người tham gia.",
+    "| Phiên bản đề cương | 1.0 |",
+])
+def test_bo_nhan_dien_so_khong_bao_gia_nen_cua_ra_khong_doi(giu):
+    assert _loi_so(giu) == []
+    assert CTB.chuan_hoa_chu_vn(giu) == giu
+
+
+def test_q5_cap_song_ngu_khong_phai_gia_tri_rong():
+    import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
+    assert QDSK.quet("Trường 6, Secondary sponsor(s) (nếu có):\nKhông có (None)") == []
+    assert QDSK.quet("Nhà tài trợ phụ: None")                       # rỗng máy thật vẫn bị bắt
+
+
+def test_cua_ra_word_luot_so_theo_dong_bang_giu_run_ma_va_cot_dinh_danh():
+    d = docx.Document()
+    p = d.add_paragraph("Cỡ mẫu theo ")
+    p.add_run("G3_A4").font.name = CTB.FONT_MA_NGUON
+    p.add_run(" — hệ số thiết kế 1.39, n=137881 lượt.")
+    t = d.add_table(rows=2, cols=3)
+    for j, x in enumerate(("Mục", "PMID", "Kết quả")):
+        t.rows[0].cells[j].text = x
+    for j, x in enumerate(("1.1", "28690831", "tỷ lệ 0.45 (n=137881)")):
+        t.rows[1].cells[j].text = x
+    CTB.ap_dinh_dang_tai_lieu(d)
+    assert p.text == "Cỡ mẫu theo G3_A4 — hệ số thiết kế 1,39, n=137.881 lượt."
+    assert p.runs[1].text == "G3_A4"                                    # run mã giữ nguyên
+    assert [c.text for c in t.rows[1].cells] == ["1.1", "28690831", "tỷ lệ 0,45 (n=137.881)"]
+    CTB.ap_dinh_dang_tai_lieu(d)                                        # luỹ đẳng
+    assert [c.text for c in t.rows[1].cells] == ["1.1", "28690831", "tỷ lệ 0,45 (n=137.881)"]
+    assert _loi_so(KTB.chu_docx(d)) == []

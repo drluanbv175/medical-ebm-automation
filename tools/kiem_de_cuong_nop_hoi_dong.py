@@ -569,7 +569,8 @@ def loi_k11(md: str) -> List[str]:
         for bt, nhan in luat:
             hit = bt.search(s)
             # Số định danh không phải số đếm («seed 20261115», «mã 40062», «Quyết định số 3869») — không nhóm nghìn.
-            while hit and bt is _SO_LON_MAY_RE and _NGU_CANH_MA_RE.search(s[max(0, hit.start() - 25):hit.start()]):
+            # 06/12/2026: qua `QDSK.la_so_dinh_danh` — nguồn duy nhất, cùng cửa ra (gồm cả dãy PMID không lặp nhãn).
+            while hit and bt is _SO_LON_MAY_RE and QDSK.la_so_dinh_danh(s[:hit.start()]):
                 hit = bt.search(s, hit.end())
             if hit:
                 loi.append(f"K11 dòng {so}: {nhan} («{hit.group(0)[:30]}»)")
