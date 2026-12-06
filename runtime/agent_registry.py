@@ -341,8 +341,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # lại manifest.
 # 06/12/2026: gộp nhánh chính (tới 78ad02d4 Merge pull request #529 from drluanbv175/feat/truoc-sau-tron-…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: đồng bộ bản sao tham-dinh-grade-nnt.md, tham-dinh-phe-binh.md với nguồn gốc
+# (tools/dong_bo_agent_y_khoa.py).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "d00a015b99553ab234073c2d4efa74f6c6625b50083fc70a4c4458f1d97c564b"
+    "a1ac66119d4f8cf19b2406745fe2f277d95f335452298bf24319b0567a9db92a"
 )
 
 MINIMUM_AGENT_COUNT = 64

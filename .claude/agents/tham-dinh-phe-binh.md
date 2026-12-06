@@ -154,6 +154,17 @@ nghiên cứu không ngẫu nhiên (Shea 2017, PMID 28935701, doi:10.1136/bmj.j4
   (`kiem` → `ap-dung --ghi`, ra BẢN NỐI TIẾP). Đơn vị phải có `design_cu`, `design_moi`, một trích dẫn NGUYÊN VĂN ≤ 15 từ chứa
   đúng cụm overview/umbrella, và `ly_do`. Công cụ TỪ CHỐI đơn vị `amstar2` trên mục overview. KHÔNG đổi `decision`/`gradeLevel`/`gradeSource`.
 
+## Thử nghiệm ngẫu nhiên CỤM · lệch chéo giữa các lần thẩm định (06/12/2026)
+- Thử nghiệm ngẫu nhiên theo CỤM (kể cả bậc thang/stepped-wedge theo cụm): dùng RoB 2 bản cho thử nghiệm cụm (RoB 2 CRT,
+  Eldridge và cộng sự, riskofbias.info, 2021), có thêm miền **1b** (người tham gia được nhận diện/tuyển SAU khi đã biết phân bổ
+  của cụm?). Trong `tools/tham_dinh_trong_phien.py` khai `"thiet_ke": "cum"` và thêm khoá `D1b` vào `mien`. KHÔNG ép miền 1b vào
+  D1, KHÔNG bỏ thử nghiệm cụm vì «công cụ không hỗ trợ». Thiết kế bậc thang thì ghi rõ ở `ket_cuc`/`ly_do`; hiệu ứng thời gian lịch
+  là vấn đề phân tích, không phải miền riêng.
+- Trước khi chấm một bài, xem bài đó đã có thẩm định ở dashboard khác chưa (`kiem` tự in **⚠ LỆCH CHÉO** khi cùng PMID, cùng công cụ
+  mà kết luận khác). Lệch thì GIỮ phán đoán có căn cứ của mình, nêu rõ ở `ly_do` vì sao khác (ví dụ «không thấy mô tả che giấu phân
+  bổ ⇒ 1.2 không có thông tin»). `ap-dung` tự ĐẶT CẠNH kết luận kia trong `critical_appraisal.dat_canh`, không đoán bên đúng.
+- Mục đã có `critical_appraisal` (hoặc `rob`, với RoB 2) thì `ap-dung` KHÔNG ghi đè; thẩm định cũ có thể của người.
+
 <!-- EBM-CONGCU-CHUNGCU-LAMSANG -->
 ## Công cụ chứng cứ bắt buộc biết
 - **RAG NGỮ NGHĨA trên toàn văn OA (nâng cấp 16/08/2026):** khi câu hỏi cần TÌM ĐOẠN
