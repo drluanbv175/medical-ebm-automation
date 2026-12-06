@@ -5574,7 +5574,7 @@
    "chot": "[lane Windows] mốc giãn nhịp ảo không rò sang test sau",
    "tep": "tests/dong_ho_ao.py",
    "cu": "    monkeypatch.setattr(http_mod, \"_last_request_at\", {})\n",
-   "moi": "",
+   "moi": "    pass\n",
    "test": "tests/test_tang_toc_lane_windows_20261206.py"
   },
   {
@@ -5598,7 +5598,7 @@
    "chot": "[lane Windows] nhac() lọc chuỗi con trước regex",
    "tep": "tools/tieu_chuan_hoan_thien.py",
    "cu": "    if x not in van:\n        return False\n",
-   "moi": "",
+   "moi": "    pass\n",
    "test": "tests/test_tang_toc_lane_windows_20261206.py"
   }
  ]
