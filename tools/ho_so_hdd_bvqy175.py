@@ -2618,7 +2618,7 @@ def sinh_danh_muc(ra_dir: Path, d: dict, quy_trinh: str, mau_dir: Path | None = 
     dong += ["", f"Ô chưa điền trong JSON: (a) suy được từ nguồn {len(ba['a'])} · (b) gói ký {len(ba['b'])} · (c) dữ"
                  f" kiện cần nhập {len(ba['c'])} — chạy `kiem --study {study}` để xem chi tiết."]
     ra = ra_dir / _ten_ra("danh_muc", study)
-    ra.write_text("\n".join(dong) + "\n", encoding="utf-8", newline="\n")
+    CTB.luu_md(ra, "\n".join(dong) + "\n")  # cửa ra Markdown chung (06/12/2026)
     return ra
 
 

@@ -14,7 +14,10 @@ không thể đi tìm và sửa từng vấn đề nhỏ nhặt được». Chu�
    · lưu hình (`savefig`) chỉ được nằm trong `bieu_do_chung.py` (cửa ra hình: phông có chân, dấu phẩy thập phân,
      300 dpi, siêu dữ liệu tối thiểu); mọi bộ vẽ khác gọi `bieu_do_chung.luu`;
    · khuôn script dạng CHUỖI (vd `run_g6_auto._RUN_CLI_TEMPLATE` — script độc lập ghi vào exports/) được dựng lại rồi
-     soi như mã thường; khuôn R có `ggsave(`/`png(` chưa chú thích ⇒ vi phạm (phía R chưa có cửa ra hình chung).
+     soi như mã thường; khuôn R có `ggsave(`/`png(` chưa chú thích ⇒ vi phạm (phía R chưa có cửa ra hình chung);
+   · tệp .md NGƯỜI ĐỌC (06/12/2026): AST không phân biệt được `write_text` ghi .md người đọc với ghi JSON/nhật ký, nên
+     đây là chỗ DUY NHẤT dùng sổ đăng ký (`BO_GHI_MD_NGUOI_DOC`): mỗi hàm đã đăng ký phải ghi qua `luu_md`, không còn
+     `write_text` chữ thô. Lưới đỡ cho bộ sinh chưa đăng ký là ② — tệp .md lớp nộp ra sai chuẩn thì ② đỏ.
 ② ĐO TÀI LIỆU của đề tài (`exports/<mã>/`), theo LỚP tài liệu:
    · `mau_chinh_thuc` (hồ sơ Hội đồng Đạo đức, đề tài cơ sở theo mẫu BVQY175): K11 trừ luật chữ in hoa (chữ hoa là
      lời văn của mẫu, cửa ra giữ nguyên) + K8 + K22;
@@ -57,6 +60,13 @@ if str(TOOLS) not in sys.path:
 # ─────────────────────────────── ① PHỦ MÃ ───────────────────────────────
 CUA_RA_DOCX = frozenset({"ap_dinh_dang_tai_lieu", "lam_sach_tai_lieu", "chuan_hoa_docx"})
 CUA_RA_PPTX = frozenset({"ap_chuan_chu_vn_pptx"})
+CUA_RA_MD = frozenset({"luu_md"})
+#: bộ sinh tệp .md NGƯỜI ĐỌC (lớp nộp, mẫu chính thức, danh mục hồ sơ) — (tệp, hàm ghi): hàm phải ghi qua cửa ra
+#: `chuan_trinh_bay.luu_md` và không còn `write_text` chữ thô. Bộ sinh mới ⇒ thêm vào đây; tệp .md lớp nộp do bộ sinh
+#: chưa đăng ký vẫn bị ② ĐO TÀI LIỆU bắt ở đầu ra. Artifact G<n>_A<m>.md là bản máy đọc — không thuộc diện này.
+BO_GHI_MD_NGUOI_DOC = (("tools/goi_bao_ve_hoi_dong.py", "main"), ("tools/ho_so_hdd_bvqy175.py", "sinh_danh_muc"),
+                       ("tools/ho_so_dtcs_bvqy175.py", "sinh_danh_muc"),
+                       ("tools/sinh_de_cuong_nop_hoi_dong.py", "sinh"))
 #: thuộc tính chỉ bản trình chiếu python-pptx có — nhận diện biến giữ tệp .pptx
 THUOC_TINH_PPTX = frozenset({"slides", "slide_layouts", "slide_width", "slide_height"})
 TEP_CUA_RA_HINH = "bieu_do_chung.py"
@@ -188,6 +198,30 @@ def soi_ma_nguon(src: str, ten: str, la_cua_ra_hinh: bool = False) -> List[Dict[
     return ra
 
 
+def soi_ghi_md(src: str, ten: str, ham: str) -> Dict[str, Any]:
+    """Soi MỘT hàm ghi .md người đọc: phải gọi cửa ra `luu_md`, và mọi `write_text` còn lại chỉ được ghi JSON
+    (`json.dumps(...)`). Không thấy hàm (đổi tên/xoá) ⇒ không đo được ⇒ không coi là đạt."""
+    try:
+        cay = ast.parse(src)
+    except SyntaxError as e:
+        return {"tep": ten, "dong": e.lineno or 0, "loai": "md", "ham": ham, "ok": False,
+                "ly_do": f"không phân tích được mã ({e.msg})"}
+    fn = next((n for n in ast.walk(cay) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == ham),
+              None)
+    if fn is None:
+        return {"tep": ten, "dong": 0, "loai": "md", "ham": ham, "ok": False,
+                "ly_do": "không thấy hàm ghi .md đã đăng ký — sửa BO_GHI_MD_NGUOI_DOC theo tên mới"}
+    goi = [n for n in ast.walk(fn) if isinstance(n, ast.Call)]
+    tho = [c for c in goi if _ten_goi(c) == "write_text"
+           and not (c.args and isinstance(c.args[0], ast.Call) and _ten_goi(c.args[0]) == "dumps")]
+    co_cua = any(_ten_goi(c) in CUA_RA_MD for c in goi)
+    ok = co_cua and not tho
+    ly_do = "" if ok else ("ghi .md bằng write_text chữ thô — dùng chuan_trinh_bay.luu_md" if tho
+                           else "hàm ghi .md người đọc không gọi cửa ra chuan_trinh_bay.luu_md")
+    return {"tep": ten, "dong": (tho[0].lineno if tho else fn.lineno), "loai": "md", "ham": ham, "ok": ok,
+            "ly_do": ly_do}
+
+
 def _khuon_chuoi(cay: ast.AST) -> Iterable[Tuple[str, int, str]]:
     """(tên hằng, dòng, nội dung) của mọi hằng chuỗi cấp mô-đun có dáng một script (lưu Word/hình, ggsave)."""
     for n in getattr(cay, "body", []):
@@ -242,6 +276,15 @@ def do_phu_ma(goc: Path = BASE) -> List[Dict[str, Any]]:
                 for x in soi_khuon(s, f"{rel}::{ten}"):
                     x["dong_khuon"] = dong
                     ra.append(x)
+    for rel, ham in BO_GHI_MD_NGUOI_DOC:
+        p = goc / rel
+        try:
+            src = p.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            ra.append({"tep": rel, "dong": 0, "loai": "md", "ham": ham, "ok": False,
+                       "ly_do": "không đọc được bộ sinh .md đã đăng ký"})
+            continue
+        ra.append(soi_ghi_md(src, rel, ham))
     return ra
 
 

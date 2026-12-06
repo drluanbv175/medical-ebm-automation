@@ -310,3 +310,88 @@ def test_cua_ra_khong_doi_chu_so():
     so = lambda s: Counter(c for c in s if c.isdigit())  # noqa: E731
     assert so(ra) == so(goc)
     assert _khung(ra) - _khung("so với") == _khung(goc) - _khung("vs")
+
+
+# ─────────────────────────────── ngoặc lồng · cửa ra Markdown · ô kiểm mẫu chính thức ───────────────────────────────
+def test_ngoac_long_ngoai_kep_trong_don():
+    """«…«x»…» từng thành “…“x”…” (hai lớp một kiểu); chuẩn chính tả: lớp ngoài “…”, lớp trong ‘…’."""
+    goc = "Hội đồng hỏi: «Vì sao chọn «mô tả có phân tích» mà không chọn bệnh–chứng?» rồi kết luận."
+    ra = CTB.chuan_hoa_chu_vn(goc)
+    assert ra == "Hội đồng hỏi: “Vì sao chọn ‘mô tả có phân tích’ mà không chọn bệnh–chứng?” rồi kết luận."
+    assert CTB.chuan_hoa_chu_vn(ra) == ra
+    # dấu đóng thừa ở độ sâu 0 vẫn là ngoặc đóng kép; hai cặp liền nhau không bị coi là lồng
+    assert CTB.chuan_hoa_chu_vn("Mục «A» và «B» của đề cương.") == "Mục “A” và “B” của đề cương."
+    assert CTB.chuan_hoa_chu_vn("Chữ thừa» ở cuối câu của đề cương.") == "Chữ thừa” ở cuối câu của đề cương."
+    # bộ sinh đã tự đổi «» ⇒ “” trước cửa ra (đề cương nộp, 06/12): vẫn nhận ra lớp trong
+    assert (CTB.chuan_hoa_chu_vn("Kinh phí “nguồn “tự túc” của khoa” cấp.")
+            == "Kinh phí “nguồn ‘tự túc’ của khoa” cấp.")
+    assert CTB.chuan_hoa_chu_vn('Câu "a" và "b" của đề cương.') == "Câu “a” và “b” của đề cương."
+
+
+def test_luu_md_ghi_ban_chuan_xuong_dong_lf(tmp_path):
+    p = tmp_path / "GOI_BAO_VE_CAU_HOI_x.md"
+    ra = CTB.luu_md(p, "# Câu hỏi\n\nNgày 2026-12-04, tỷ lệ 0.45 vs 0.30 «đạt».\n")
+    assert ra == p
+    b = p.read_bytes()
+    assert b"\r\n" not in b
+    assert b.decode("utf-8") == "# Câu hỏi\n\nNgày 04/12/2026, tỷ lệ 0,45 so với 0,30 “đạt”.\n"
+
+
+def test_cli_md_chay_kho_roi_ap_dung(tmp_path, capsys):
+    p = tmp_path / "README_GOI_NOP_x.md"
+    goc = "Hồ sơ nộp ngày 2026-12-04 gồm «bản thảo» và «thư gửi».\n"
+    p.write_text(goc, encoding="utf-8", newline="\n")
+    assert CTB.main(["--md", str(p)]) == 1          # chạy khô: báo có dòng cần đổi, không ghi
+    assert p.read_text(encoding="utf-8") == goc
+    assert CTB.main(["--md", str(p), "--ap-dung"]) == 0
+    assert p.read_text(encoding="utf-8") == "Hồ sơ nộp ngày 04/12/2026 gồm “bản thảo” và “thư gửi”.\n"
+    assert CTB.main(["--md", str(p)]) == 0          # đã đúng chuẩn ⇒ mã 0
+    assert CTB.main(["--md", str(tmp_path / "khong-co.md")]) == 2
+    capsys.readouterr()
+
+
+def test_cua_ra_word_giu_o_kiem_bieu_mau():
+    """Phiếu đăng ký BVQY175 từng ra «☒ … [ ]» (☐ bị đổi, ☒ giữ), trang ký thống kê viên gói khuôn SAP mất ô kiểm —
+    cả hai cửa ra Word giữ nguyên ô kiểm biểu mẫu; văn bản thuần (Markdown) vẫn đổi như cũ."""
+    assert CTB.lam_sach_van_ban("CHỦ NHIỆM: ☒  THAM GIA: ☐", giu_o_kiem=True) == "CHỦ NHIỆM: ☒  THAM GIA: ☐"
+    assert CTB.lam_sach_van_ban("Việc: ☐ chưa làm") == "Việc: [ ] chưa làm"   # tài liệu hệ dựng: vẫn đổi như cũ
+    d = docx.Document()
+    d.add_paragraph("ĐĂNG KÝ CHỦ NHIỆM NHIỆM VỤ: ☒\t\tĐĂNG KÝ THAM GIA THỰC HIỆN NHIỆM VỤ: ☐")
+    CTB.lam_sach_tai_lieu(d, giu_hoa=True)
+    t = d.paragraphs[0].text
+    assert t.count("☒") == 1 and t.count("☐") == 1 and "[ ]" not in t
+    d2 = docx.Document()
+    d2.add_paragraph("Thống kê viên: ☐ Đồng ý")
+    d2.add_table(rows=1, cols=1).cell(0, 0).text = "☐ Sửa — nội dung sửa:"
+    CTB.ap_dinh_dang_tai_lieu(d2)
+    assert d2.paragraphs[0].text == "Thống kê viên: ☐ Đồng ý"
+    assert d2.tables[0].cell(0, 0).text == "☐ Sửa — nội dung sửa:"
+
+
+_GHI_MD_THO = '''
+def sinh(p, van):
+    p.write_text(van, encoding="utf-8")
+'''
+_GHI_MD_CUA_RA = '''
+import json
+def sinh(p, van, q):
+    CTB.luu_md(p, van)
+    q.write_text(json.dumps({"a": 1}), encoding="utf-8")
+'''
+
+_GHI_MD_LAN = '''
+def sinh(p, van, q):
+    CTB.luu_md(p, van)
+    q.write_text(van + "phụ lục", encoding="utf-8")
+'''
+
+
+def test_phu_ma_ghi_md_nguoi_doc():
+    assert KTB.soi_ghi_md(_GHI_MD_THO, "a.py", "sinh")["ok"] is False
+    assert KTB.soi_ghi_md(_GHI_MD_CUA_RA, "a.py", "sinh")["ok"] is True       # JSON qua write_text vẫn được
+    assert KTB.soi_ghi_md(_GHI_MD_LAN, "a.py", "sinh")["ok"] is False        # có cửa ra mà vẫn còn một lệnh ghi thô
+    vang = KTB.soi_ghi_md(_GHI_MD_CUA_RA, "a.py", "ham_da_doi_ten")
+    assert vang["ok"] is False and "không thấy hàm" in vang["ly_do"]           # đổi tên ⇒ không đo được ≠ đạt
+    phu = KTB.do_phu_ma()
+    md = {(x["tep"], x["ham"]) for x in phu if x["loai"] == "md"}
+    assert md == set(KTB.BO_GHI_MD_NGUOI_DOC)

@@ -55,13 +55,21 @@ def _la_ky_tu_ve(ch: str) -> bool:
     return 0x2500 <= o <= 0x257F or 0x2580 <= o <= 0x259F
 
 
-def lam_sach_van_ban(text: str) -> str:
+#: ô kiểm của BIỂU MẪU trong Word (☐ chưa chọn · ☒/☑ đã chọn) — người ký đánh dấu trên giấy; là thành phần của mẫu,
+#: không phải ký hiệu trang trí. «[ ]» chỉ là dạng thô của Markdown.
+O_KIEM_MAU = ("☐", "☑", "☒")
+
+
+def lam_sach_van_ban(text: str, giu_o_kiem: bool = False) -> str:
     """Chuyển văn bản artifact sang dạng trình bày tài liệu khoa học.
 
     Ba việc, theo đúng thứ tự: (1) dòng CHỈ gồm ký tự vẽ khung → dòng phân
     cách bằng gạch ngang chuẩn; (2) ký tự vẽ khung còn lại (viền trái/phải của
     khối chứng nhận) → bỏ, giữ nội dung bên trong; (3) ký hiệu/emoji → tương
     đương văn bản. KHÔNG đụng dấu tiếng Việt, số liệu, PMID/DOI.
+
+    `giu_o_kiem` (cửa ra Word): giữ ô kiểm ☐/☑/☒ — 06/12/2026 đo thấy cửa ra Word đổi ☐ thành «[ ]» mà giữ ☒: phiếu
+    đăng ký BVQY175 ra hai kiểu ô kiểm trên cùng một dòng, trang ký thống kê viên của gói khuôn SAP mất ô kiểm.
     """
     ra: list[str] = []
     for dong in text.split("\n"):
@@ -79,6 +87,8 @@ def lam_sach_van_ban(text: str) -> str:
     # (3) ký hiệu → văn bản. Thay chuỗi dài trước (⚠️ trước ⚠) để không sót
     # variation-selector U+FE0F đứng lẻ.
     for k in sorted(_THAY_KY_HIEU, key=len, reverse=True):
+        if giu_o_kiem and k in O_KIEM_MAU:
+            continue
         out = out.replace(k, _THAY_KY_HIEU[k])
     # Mũi tên: nuốt khoảng trắng hai bên để không sinh space đôi
     out = re.sub(r"[ \t]*[→⟶➜➔][ \t]*", " đến ", out)
@@ -273,9 +283,25 @@ def vi_tri_ngoac_va_hoa(s: str, *, giu_hoa: bool = False) -> dict[int, str]:
     if len(vt_thang) % 2 == 0:
         for k, i in enumerate(vt_thang):
             doi[i] = "“" if k % 2 == 0 else "”"
-    for i, c in enumerate(s):
-        if c in "«»" and not _trong_bv(i):
-            doi[i] = "“" if c == "«" else "”"
+    # Ngoặc lồng (06/12/2026: «…«mô tả có phân tích»…» từng thành “…“…”…” — hai lớp cùng một kiểu, người đọc không biết
+    # lớp nào đóng): theo quy ước chính tả, lớp ngoài “…”, lớp trong ‘…’. Đếm độ sâu trên cả đoạn, bỏ vùng bảo vệ;
+    # dấu đóng thừa ở độ sâu 0 vẫn thành ”. Đếm cả ngoặc cong “…” đã có (bộ sinh tự đổi «» ⇒ “” trước cửa ra, đo 06/12
+    # trên đề cương nộp ra «“nguồn “tự túc” của khoa”») và ngoặc thẳng vừa đổi ở trên.
+    sau = 0
+    for i, c0 in enumerate(s):
+        c = doi.get(i, c0)
+        if c not in "«»“”" or _trong_bv(i):
+            continue
+        if c in "«“":
+            moi = "“" if sau == 0 else "‘"
+            sau += 1
+        else:
+            sau = max(sau - 1, 0)
+            moi = "”" if sau == 0 else "’"
+        if moi != c0:
+            doi[i] = moi
+        else:
+            doi.pop(i, None)
     if giu_hoa or not any(ch.islower() for ch in s):
         return doi
     s2 = "".join(doi.get(i, c) for i, c in enumerate(s))
@@ -354,6 +380,21 @@ def chuan_hoa_chu_vn(text: str, *, giu_hoa: bool = False) -> str:
         cot_nv = set()
         ra.append(_chuan_hoa_doan(d, giu_hoa or phu_luc or bool(m)))
     return "\n".join(ra)
+
+
+def luu_md(duong: Any, van: str, *, giu_hoa: bool = False) -> Any:
+    """CỬA RA MARKDOWN (06/12/2026): ghi một tệp .md NGƯỜI ĐỌC (lớp nộp, mẫu chính thức, danh mục hồ sơ) sau khi áp
+    chuẩn chữ tiếng Việt K11 — cùng lõi với cửa ra Word/trình chiếu. Đo 06/12: gói câu hỏi bảo vệ C1a 793 → 108 vi
+    phạm, BTM 248 → 11 (phần còn lại là nội dung K8 — sửa ở bộ sinh). UTF-8, xuống dòng «\\n» (ghi trên Windows không
+    thành CRLF).
+
+    Ranh giới cố ý: artifact cổng G<n>_A<m>.md và nhật ký là bản MÁY ĐỌC (cổng chất lượng và test đọc đúng ký hiệu đó)
+    ⇒ không đi qua đây; người đọc nhận chúng qua Word (đã có cửa ra). Trả đường dẫn đã ghi."""
+    from pathlib import Path  # noqa: PLC0415
+
+    p = Path(duong)
+    p.write_text(chuan_hoa_chu_vn(van, giu_hoa=giu_hoa), encoding="utf-8", newline="\n")
+    return p
 
 
 def _chuan_hoa_doan(d: str, giu_hoa: bool) -> str:
@@ -517,7 +558,7 @@ def ap_dinh_dang_tai_lieu(doc: Any, co_chu: int = CO_CHU_CHUAN,
     for p in doc.paragraphs:
         for r in p.runs:
             if lam_sach:
-                _lam_sach_run(r)      # giữ run mang mã trường (vá 06/09/2026)
+                _lam_sach_run(r, giu_o_kiem=True)  # giữ run mang mã trường (vá 06/09/2026) và ô kiểm biểu mẫu
             _dat(r, co_chu)
     for bang in doc.tables:
         for hang in bang.rows:
@@ -525,7 +566,7 @@ def ap_dinh_dang_tai_lieu(doc: Any, co_chu: int = CO_CHU_CHUAN,
                 for p in o.paragraphs:
                     for r in p.runs:
                         if lam_sach:
-                            _lam_sach_run(r)
+                            _lam_sach_run(r, giu_o_kiem=True)
                         _dat(r, CO_CHU_BANG)
     if lam_sach:
         ap_chuan_chu_vn_tai_lieu(doc)  # chuẩn chữ tiếng Việt K11 (06/12/2026) — sau làm sạch ký tự trang trí
@@ -562,12 +603,12 @@ def _run_chua_ma_truong(r: Any) -> bool:
             or el.find(qn("w:instrText")) is not None)
 
 
-def _lam_sach_run(r: Any) -> None:
+def _lam_sach_run(r: Any, giu_o_kiem: bool = False) -> None:
     """Làm sạch một run — chỉ ghi lại khi văn bản THẬT SỰ đổi và run không mang
     mã trường (mỗi lần gán là một lần dựng lại run, không gán vô cớ)."""
     if not r.text or _run_chua_ma_truong(r):
         return
-    sach = lam_sach_van_ban(r.text)
+    sach = lam_sach_van_ban(r.text, giu_o_kiem=giu_o_kiem)
     if sach != r.text:
         r.text = sach
 
@@ -579,15 +620,62 @@ def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
     thảo, G10 gói nộp) — áp font chuẩn 13pt lên đó sẽ đè hồ sơ 12pt/cách dòng
     2.0 của tạp chí, sai theo chiều ngược lại. Run mang mã trường (Mục lục, số
     trang) được giữ nguyên — xem _run_chua_ma_truong.
+
+    `giu_hoa=True` = MẪU CHÍNH THỨC của cơ quan ⇒ giữ chữ in hoa của mẫu. Ô kiểm ☐/☑/☒ luôn được giữ (biểu mẫu).
     """
     for p in doc.paragraphs:
         for r in p.runs:
-            _lam_sach_run(r)
+            _lam_sach_run(r, giu_o_kiem=True)
     for bang in doc.tables:
         for hang in bang.rows:
             for o in hang.cells:
                 for p in o.paragraphs:
                     for r in p.runs:
-                        _lam_sach_run(r)
+                        _lam_sach_run(r, giu_o_kiem=True)
     ap_chuan_chu_vn_tai_lieu(doc, giu_hoa=giu_hoa)  # chuẩn chữ tiếng Việt K11 (06/12/2026) — sau làm sạch
     return doc
+
+
+def main(argv: Any = None) -> int:
+    """CLI cho tệp .md VIẾT TAY (không có bộ sinh — README gói nộp, SOP, phiếu soạn tay): chạy khô mặc định, in số dòng
+    sẽ đổi và mẫu; `--ap-dung` mới ghi. Mã thoát: 0 không cần đổi / đã ghi · 1 chạy khô có dòng cần đổi · 2 lỗi."""
+    import argparse  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    for luong in (sys.stdout, sys.stderr):  # Windows: ép UTF-8 (luật §0.9)
+        try:
+            luong.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+    ap = argparse.ArgumentParser(description="Cửa ra Markdown: áp chuẩn chữ tiếng Việt K11 cho tệp .md người đọc.")
+    ap.add_argument("--md", type=Path, nargs="+", required=True, help="tệp .md cần chuẩn hoá")
+    ap.add_argument("--giu-hoa", action="store_true", help="mẫu chính thức: giữ chữ in hoa của mẫu")
+    ap.add_argument("--ap-dung", action="store_true", help="ghi tệp (mặc định CHẠY KHÔ)")
+    a = ap.parse_args(argv)
+    ma = 0
+    for p in a.md:
+        if not p.is_file() or p.suffix.lower() != ".md":
+            print(f"❌ không phải tệp .md: {p.as_posix()}", file=sys.stderr)
+            return 2
+        cu = p.read_text(encoding="utf-8")
+        moi = chuan_hoa_chu_vn(cu, giu_hoa=a.giu_hoa)
+        doi = [(i, x, y) for i, (x, y) in enumerate(zip(cu.split("\n"), moi.split("\n")), 1) if x != y]
+        if not doi:
+            print(f"✓ {p.as_posix()}: đã đúng chuẩn chữ")
+            continue
+        if a.ap_dung:
+            luu_md(p, cu, giu_hoa=a.giu_hoa)
+            print(f"✓ {p.as_posix()}: đã ghi {len(doi)} dòng chuẩn hoá")
+        else:
+            ma = 1
+            print(f"• {p.as_posix()}: {len(doi)} dòng sẽ đổi (chạy khô — thêm --ap-dung để ghi)")
+            for i, x, y in doi[:3]:
+                print(f"    dòng {i}: {x.strip()[:90]}\n         → {y.strip()[:90]}")
+    if CANH_BAO_BAO_TOAN:
+        print(f"⚠ {len(CANH_BAO_BAO_TOAN)} đoạn giữ nguyên vì phép đổi lệch bảo toàn chữ", file=sys.stderr)
+    return ma
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

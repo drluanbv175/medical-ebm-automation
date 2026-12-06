@@ -4184,6 +4184,62 @@
    "cu": "    CTB.ap_chuan_chu_vn_pptx(prs)  # cửa ra trình chiếu chung: chuẩn chữ tiếng Việt K11\n",
    "moi": "    pass  # đột biến: bỏ bước\n",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-PPTX-KIEM-NGUON",
+   "chot": "[kiểm pptx gói bảo vệ] nguồn trong ghi chú so theo cùng quy tắc cửa ra",
+   "tep": "tools/goi_bao_ve_hoi_dong.py",
+   "cu": "            if x not in ghi and CTB.chuan_hoa_chu_vn(x) not in ghi:",
+   "moi": "            if x not in ghi:",
+   "test": "tests/test_goi_bao_ve_pptx_20261122.py"
+  },
+  {
+   "ma": "TB-MD-NGOAC-LONG",
+   "chot": "[cửa ra chữ] ngoặc lồng: lớp ngoài “…”, lớp trong ‘…’",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            moi = \"“\" if sau == 0 else \"‘\"",
+   "moi": "            moi = \"“\"",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-LUU",
+   "chot": "[cửa ra Markdown] luu_md ghi bản đã chuẩn chữ K11",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    p.write_text(chuan_hoa_chu_vn(van, giu_hoa=giu_hoa), encoding=\"utf-8\", newline=\"\\n\")",
+   "moi": "    p.write_text(van, encoding=\"utf-8\", newline=\"\\n\")",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-O-KIEM",
+   "chot": "[cửa ra Word] giữ ô kiểm biểu mẫu ☐/☑/☒",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "        if giu_o_kiem and k in O_KIEM_MAU:",
+   "moi": "        if False:",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-PHU-MA",
+   "chot": "[phủ mã Markdown] hàm ghi .md người đọc không còn write_text chữ thô",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "    ok = co_cua and not tho",
+   "moi": "    ok = co_cua",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-GOI-BAO-VE",
+   "chot": "[bộ sinh Markdown] gói bảo vệ chuẩn chữ ngay khi dựng",
+   "tep": "tools/goi_bao_ve_hoi_dong.py",
+   "cu": "    cau_hoi_md = CTB.chuan_hoa_chu_vn(render_cau_hoi(",
+   "moi": "    cau_hoi_md = (render_cau_hoi(",
+   "test": "tests/test_goi_bao_ve_hoi_dong_20261121.py"
+  },
+  {
+   "ma": "TB-MD-DE-CUONG-DAU-MAY",
+   "chot": "[bộ sinh Markdown] đề cương nộp băm đúng bản đã chuẩn hoá (không thành «bản viết tay»)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    van = CTB.chuan_hoa_chu_vn(van)\n",
+   "moi": "    pass  # đột biến: bỏ bước\n",
+   "test": "tests/test_sinh_de_cuong_nop_hoi_dong_20261116.py"
   }
  ]
 }

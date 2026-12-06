@@ -3405,6 +3405,10 @@ def sinh(out_dir: Path, study: str, ghi: bool = False, khuon: Optional[bool] = N
         # 22/11/2026: khối ký bìa phụ theo đơn vị của chủ nhiệm khai trong hồ sơ (Viện/Trung tâm/trực thuộc bệnh viện)
         ket = KDC.chuyen(van, don_vi=KDC.don_vi_ho_so(n.meta))
         van, khuon_bao_cao = ket.md, ket.bao_cao + [f"⚠ {x}" for x in ket.canh_bao]
+    import chuan_trinh_bay as CTB  # noqa: PLC0415
+
+    # cửa ra Markdown chung (06/12/2026): cùng lõi chuẩn chữ K11 với Word — .md, dấu bản máy và .docx dựng từ MỘT bản
+    van = CTB.chuan_hoa_chu_vn(van)
     kq: Dict[str, Any] = {"md": str(md_p), "so_dong": van.count("\n"), "trich_dan": len(n.td.thu_tu), "ghi": ghi}
     if khuon_bao_cao:
         kq["khuon_bvqy175"] = khuon_bao_cao
@@ -3413,7 +3417,7 @@ def sinh(out_dir: Path, study: str, ghi: bool = False, khuon: Optional[bool] = N
     if not ghi:
         kq["ma"] = 0
         return kq
-    md_p.write_text(van, encoding="utf-8", newline="\n")
+    CTB.luu_md(md_p, van)  # luỹ đẳng — van đã chuẩn hoá ở trên
     import dau_may_sinh as DMS  # noqa: PLC0415 — dấu bản máy NGOÀI văn bản (văn bản nộp không mang dấu vết máy)
 
     DMS.ghi_dau(md_p, van, {"study": study}, "sinh_de_cuong_nop_hoi_dong.py")
