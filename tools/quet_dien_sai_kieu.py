@@ -110,9 +110,16 @@ NGU_CANH_MA_RE = re.compile(r"(?:seed|hạt giống|mã|ID|ISSN|NCT|số hiệu|
 NHAN_SO_LON = "số từ 5 chữ số chưa nhóm nghìn — viết 10.000"
 
 
+#: 06/12/2026: DÃY bản ghi PubMed không lặp nhãn («…connector PubMed (E-utilities), 35/35 bản ghi…): 16307633,
+#: 16162387») — số đứng sau dấu «:» của một mệnh đề có PMID/PubMed, trong một dãy số định danh ngăn bằng dấu phẩy
+_DS_PMID_TRUOC_RE = re.compile(r"(?:PMIDs?|PubMed)\b[^.;|\n]{0,160}:\s*(?:\d{5,9}\s*,\s*)*$", re.I)
+
+
 def la_so_dinh_danh(truoc: str) -> bool:
-    """Chuỗi ngay trước một số lớn (≤ 25 ký tự) cho thấy đó là mã/hạt giống/số hiệu ⇒ không nhóm nghìn."""
-    return bool(NGU_CANH_MA_RE.search(truoc[-25:]))
+    """Chuỗi ngay trước một số lớn cho thấy đó là mã/hạt giống/số hiệu (≤ 25 ký tự) hoặc phần tử của dãy PMID không
+    lặp nhãn ⇒ không nhóm nghìn. NGUỒN DUY NHẤT cho bộ đo K11 (`kiem_de_cuong_nop_hoi_dong`) và cửa ra
+    (`vi_tri_so_can_sua`)."""
+    return bool(NGU_CANH_MA_RE.search(truoc[-25:]) or _DS_PMID_TRUOC_RE.search(truoc[-220:]))
 
 
 def viet_so(x: Any, le: Optional[int] = None) -> str:
@@ -206,13 +213,16 @@ _NHAN_MO_TA_SO_RE = re.compile(r"(?<!\w)(?:trung bình|trung vị|SD|ĐLC|IQR)\s
 _PHIEN_BAN_RE = re.compile(r"(?:phiên bản|version|\bbản số|\bver\.?)[^;|]{0,30}$", re.IGNORECASE)
 #: số đứng sau từ dẫn THAM CHIẾU (mục/bảng/hình/§, mục đề cương, khuyến cáo số, mục chuẩn báo cáo, phiên bản phần mềm,
 #: tiền tố DOI) — kể cả dãy tham chiếu «mục 2.6.1, 2.6.4, 2.7», «§3.4–3.5», «R ≥ 4.3» — là số hiệu, không phải số đo
+#: 06/12/2026 (đo Word dựng lại của C1a): phiên bản giấy phép «CC BY 4.0» và dãy tham chiếu có ghi chú sửa
+#: «dẫn mục 2.4.2 (trước ghi 2.3 — …)» là số hiệu — trước đây bị báo «dấu chấm thập phân».
 _THAM_CHIEU_TRUOC_RE = re.compile(
     r"(?:(?<!\w)(?:mục tiêu|mục|phần|bảng|hình|biểu đồ|chương|phụ lục|tiểu mục|điều|khoản|câu|bước|giai đoạn|"
     r"công việc|nội dung|nhiệm vụ|hoạt động|"
     r"đề cương(?: nộp)?|khuyến cáo|table|figure|section|item|recommendation|R|SPSS|Stata|SAS|Python|RStudio|"
     r"R Studio|REDCap|Excel|SAP|DOI|phiên bản|version|bản|ICH|E6|GPP|II|v|RECORD|STROBE|CONSORT|SPIRIT|STARD|TRIPOD|"
-    r"PRISMA|CHEERS|COREQ|SRQR|CARE|SQUIRE|CROSS|AGREE|RIGHT)|§)"
-    r"\s*(?:[≥≤<>=]+\s*)?\(?\s*(?:\d+(?:\.\d+)*[a-z]?\s*(?:[–,-]|và|and)\s*§?\s*)*$",
+    r"PRISMA|CHEERS|COREQ|SRQR|CARE|SQUIRE|CROSS|AGREE|RIGHT|CC BY(?:-(?:NC|ND|SA))*)|§)"
+    r"\s*(?:[≥≤<>=]+\s*)?\(?\s*(?:\d+(?:\.\d+)*[a-z]?\s*(?:[–,-]|và|and|\(\s*(?:trước(?: đây)? ghi|trước là|thay cho))"
+    r"\s*§?\s*)*$",
     re.IGNORECASE)
 
 
@@ -224,6 +234,7 @@ def _la_tham_chieu(truoc: str) -> bool:
 _DANH_SO_DAU_RE = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?\d+(?:\.\d+)+\.?(?:\*\*)?\s")
 _NOI_BO_RE = re.compile(r"\{[a-z_][a-z0-9_]*\}|@@[A-Z_]+@@|[⟦⟧]|\bTODO\b|\bFIXME\b")
 _RONG_MAY_RE = re.compile(r"(?:^|[:=|(]\s*|\s)(None|NaN|nan|null|undefined)(?=\s*(?:[|,;.)]|$))")
+_CHU_GIAI_NONE_RE = re.compile(r"(?:không có|không áp dụng)\s*\(\s*$", re.IGNORECASE)
 
 
 def _o_bang(d: str) -> List[str]:
@@ -354,6 +365,23 @@ def _so_can_doi(s: str, goc: str, de_muc: bool, ca_so_dai: bool = False,
         yield m
 
 
+def vi_tri_so_can_sua(dong: str, de_muc: bool = False) -> List[Tuple[int, int, str]]:
+    """Các số trên MỘT dòng mà BỘ ĐO sẽ báo — Q4 dấu chấm thập phân, K11 số từ 5 chữ số chưa nhóm nghìn — dạng sửa
+    được: [(đầu, cuối, chuỗi thay)], vị trí theo `dong`. CỬA RA trình bày (`chuan_trinh_bay`) sửa đúng danh sách này,
+    bộ đo bắt bằng cùng bộ nhận diện (`_so_can_doi`, `SO_LON_RE` + `la_so_dinh_danh`) ⇒ văn bản đã qua cửa ra không
+    còn lỗi số mà bộ đo bắt (06/12/2026: Word dựng lại của C1a còn «±3.1», «1.09–1.20», «DE = 1.39», «n=137881» vì cửa
+    ra chỉ có bốn mẫu hẹp riêng). Giữ nguyên: đề mục, dòng tiếng Anh, mã `…`, URL/DOI/PMID, số hiệu tham chiếu/phiên
+    bản, nhóm nghìn «10.000», số định danh. Dòng bảng «| … |» xét theo đúng quy tắc ô của bộ đo (ô đầu là số mục)."""
+    if de_muc or _la_dong_tieng_anh(dong):
+        return []
+    s = _sach(dong)
+    ra = [(m.start(), m.end(), m.group(0).replace(".", ",")) for m in _so_can_doi(s, dong, de_muc)]
+    for m in SO_LON_RE.finditer(s):
+        if not la_so_dinh_danh(s[:m.start()]):
+            ra.append((m.start(), m.end(), viet_so(int(m.group(0)))))
+    return sorted(ra)
+
+
 def _q4(s: str, goc: str, de_muc: bool) -> Optional[str]:
     for m in _so_can_doi(s, goc, de_muc):
         so = m.group(0)
@@ -411,7 +439,9 @@ def _q5(s: str) -> Optional[str]:
     if m:
         return f"ký hiệu nội bộ còn trong câu «{m.group(0)}»"
     m = _RONG_MAY_RE.search(s)
-    if m and _VIET_RE.search(s):
+    # 06/12/2026: «Không có (None)» là CẶP SONG NGỮ của trường đăng ký WHO TRDS («Secondary sponsor(s): Không có
+    # (None)», cùng kiểu «Bệnh viện Quân y 175 (Military Hospital 175)») — không phải giá trị rỗng máy in ra
+    if m and _VIET_RE.search(s) and not _CHU_GIAI_NONE_RE.search(s[:m.start(1)]):
         return f"giá trị rỗng của máy «{m.group(1)}»"
     return None
 

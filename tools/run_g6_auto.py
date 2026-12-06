@@ -33,7 +33,6 @@ sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bien_phai_sinh as _BPS  # noqa: E402  (biến phái sinh có công thức — F1, 14/11/2026)
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g6_quality_gate as G6Q  # noqa: E402  (bộ đọc SAP + phép kiểm khoá G4 dùng CHUNG với bộ chấm — 04/10/2026)
 import g6_trong_so_survey as TSS  # noqa: E402  (trọng số hậu phân tầng + giới hạn người bỏ về theo SAP — 12/11/2026)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
@@ -3532,32 +3531,18 @@ def guardrail(artifact: str, all_scripts_text: str) -> tuple:
 
 
 def write_docx(artifact: str, path: Path) -> bool:
-    """Xuất artifact ra .docx."""
+    """Xuất Word của artifact G6 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import RGBColor
-        doc = Document()
-        for line in artifact.split("\n"):
-            if not line.strip():
-                doc.add_paragraph("")
-            elif line.startswith("# "):
-                doc.add_heading(line[2:], 0)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 1)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 2)
-            elif "[CẦN" in line or "[chạy" in line:
-                p = doc.add_paragraph()
-                run = p.add_run(line)
-                run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-            elif line.startswith("| "):
-                doc.add_paragraph(line, style="No Spacing")
-            else:
-                doc.add_paragraph(line)
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(path)
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        XDC.xuat_word(artifact, Path(path))
         return True
-    except Exception:
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return False
 
 

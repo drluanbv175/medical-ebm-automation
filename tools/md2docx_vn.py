@@ -208,8 +208,12 @@ def _set_active_profile(profile: Optional[Dict]) -> None:
     global _active_profile
     _active_profile = dict(profile) if profile else dict(_DEFAULT_PROFILE)
 
-# Regex tách inline: **đậm** / *nghiêng* / [nhãn ...]
-_INLINE_RE = re.compile(r"(\*\*\*.+?\*\*\*|\*\*.+?\*\*|\*[^*].*?\*|\[[^\]]+\])")
+# Regex tách inline: `mã` / **đậm** / *nghiêng* / [nhãn ...]
+# 06/12/2026: thêm `mã` ĐỨNG ĐẦU (mã có thể chứa «*», «[») — trước đây dấu «`» in nguyên vào Word (đo 06/12: 420
+# đoạn của Word artifact hai đề tài thật còn «`»). Mã in phông `FONT_MA` (khớp `chuan_trinh_bay.FONT_MA_NGUON`) để bộ
+# làm sạch chữ (`_la_run_ma`) để nguyên tên tệp/khoá/lệnh — không đổi «→» thành «đến» bên trong mã.
+_INLINE_RE = re.compile(r"(`[^`\n]+`|\*\*\*.+?\*\*\*|\*\*.+?\*\*|\*[^*].*?\*|\[[^\]]+\])")
+FONT_MA = "Consolas"
 # Nhãn cần tô nổi bật (đầu chuỗi trong ngoặc vuông).
 _HIGHLIGHT_PREFIXES = ("CẦN", "ĐÃ", "DỰ THẢO", "CHƯA", "KHOÁ", "KHÓA")
 # Vá 2026-07-15: "[CẦN KẾT QUẢ THẬT...]" tô đỏ đậm hơn — mức khẩn cấp cao nhất
@@ -285,14 +289,19 @@ _GLYPH_SUBSTITUTE = {
     "☑": "■",    # U+2611 đã tick           -> U+25A0 ô vuông đặc
     "☒": "■",    # U+2612 đã gạch chéo      -> ô vuông đặc
     "∎": "■",    # U+220E END OF PROOF      -> ô vuông đặc
-    "✅": "■",    # U+2705 dấu tick đậm      -> ô vuông đặc (Times KHÔNG có glyph tick nào)
     "✓": "■",    # U+2713 dấu tick (15/11/2026: cột «bắt buộc» của từ điển dữ liệu DMP G5) -> ô vuông đặc
-    "✔": "■",    # U+2714 dấu tick đậm      -> ô vuông đặc
-    "⚠": "‼",    # U+26A0 biển cảnh báo     -> U+203C hai chấm than
+    # 06/12/2026: «✅ ✔ ⚠» KHÔNG thay ở đây nữa — nguồn chuẩn `chuan_trinh_bay._THAY_KY_HIEU` (bộ làm sạch chạy sau)
+    # đổi thành «[Đạt]»/«[Lưu ý]» cho MỌI kênh (Markdown, Obsidian, EndNote); thay sớm ở đây thành «■»/«‼» làm Word
+    # lệch kênh khác và mất nghĩa (đo 06/12 trên Word artifact hai đề tài thật).
     "ℹ": "►",    # U+2139 nguồn thông tin   -> U+25BA mũi trỏ (06/10/2026: biểu ngữ «GÓI CAPSTONE G10» của đề cương)
     "\ufe0f": "",  # VARIATION SELECTOR-16 — bộ chọn hiển thị emoji, vô nghĩa khi
                     # không có font emoji; để lại sẽ thành ô vuông trống.
 }
+
+#: 06/12/2026 — ký hiệu trước đây thay ở `_GLYPH_SUBSTITUTE` thành «■»/«‼»: nay đổi theo NGUỒN CHUẨN
+#: (`chuan_trinh_bay._THAY_KY_HIEU` ⇒ «[Lưu ý]», «[Đạt]» — cùng chữ với mọi kênh), vẫn đổi ngay trong `_font_safe` nên
+#: không sinh ghi chú «thiếu glyph» (dài trước ngắn: «⚠️» trước «⚠»).
+_THEO_NGUON_CHUAN = ("⚠️", "⚠", "✅", "✔")
 
 # Phát hiện ký tự không hiển thị được: ưu tiên đối chiếu BẢNG GLYPH THẬT của
 # font đích (chính xác tuyệt đối, cần fontTools). Nếu không có fontTools thì lùi
@@ -384,9 +393,11 @@ def _font_safe(text: str) -> str:
       - `_glyph_canh_bao`   : còn trong file cuối, font thiếu glyph -> CẢNH BÁO (như cũ).
       - `_glyph_da_lam_sach`: bộ làm sạch đã đổi/gỡ trước khi lưu -> GHI CHÚ, không phải lỗi.
     Phạm vi: bộ làm sạch quét thân bài + bảng, không quét header/footer."""
+    import chuan_trinh_bay as _CTB
+    for k in _THEO_NGUON_CHUAN:
+        text = text.replace(k, _CTB._THAY_KY_HIEU[k])
     for xau, thay in _GLYPH_SUBSTITUTE.items():
         text = text.replace(xau, thay)
-    import chuan_trinh_bay as _CTB
     con_lai: Dict[str, int] = {}
     _ghi_nhan_ky_tu_rui_ro(_CTB.lam_sach_van_ban(text), con_lai)
     tho: Dict[str, int] = {}
@@ -616,17 +627,135 @@ def _add_inline_runs(paragraph, text, size=None, bold=False, italic=False):
     for part in _INLINE_RE.split(text):
         if not part:
             continue
-        if part.startswith("***") and part.endswith("***") and len(part) > 6:  # đậm + nghiêng (mục tiêu nghiên cứu)
-            _add_text(paragraph, part[3:-3], size, bold=True, italic=True)
+        if part.startswith("`") and part.endswith("`") and len(part) > 2:
+            _add_ma(paragraph, part[1:-1], size, bold=bold)
+        elif part.startswith("***") and part.endswith("***") and len(part) > 6:  # đậm + nghiêng (mục tiêu nghiên cứu)
+            _add_chu_co_ma(paragraph, part[3:-3], size, bold=True, italic=True)
         elif part.startswith("**") and part.endswith("**") and len(part) > 4:
-            _add_text(paragraph, part[2:-2], size, bold=True, italic=italic)
+            _add_chu_co_ma(paragraph, part[2:-2], size, bold=True, italic=italic)
         elif part.startswith("[") and part.endswith("]") and _looks_like_flag(part):
-            _add_text(paragraph, part, size, bold=True, italic=True,
-                      color=_flag_color(part))
+            _add_chu_co_ma(paragraph, part, size, bold=True, italic=True,
+                           color=_flag_color(part))
         elif part.startswith("*") and part.endswith("*") and len(part) > 2:
-            _add_text(paragraph, part[1:-1], size, bold=bold, italic=True)
+            _add_chu_co_ma(paragraph, part[1:-1], size, bold=bold, italic=True)
         else:
-            _add_plain_text(paragraph, part, size, bold=bold, italic=italic)
+            # `mã` đã tách ở trên; dấu «`» còn lại là dấu LẺ (nguồn quên đóng) — ký hiệu Markdown, không in ra Word.
+            _add_plain_text(paragraph, part.replace("`", ""), size, bold=bold, italic=italic)
+
+
+_MA_NOI_DONG_RE = re.compile(r"(`[^`\n]+`)")
+
+
+def _add_chu_co_ma(paragraph, text, size=None, bold=False, italic=False, color=None):
+    """In một cụm đã định dạng (đậm/nghiêng/nhãn) mà bên trong có thể có `mã` (vd «**Đã ghi trong `study_meta.json`**»,
+    «[CẦN … `polr` …]»): phần mã ⇒ run phông mã cùng độ đậm; phần chữ ⇒ cùng định dạng của cụm; dấu «`» lẻ bỏ."""
+    for phan in _MA_NOI_DONG_RE.split(text):
+        if len(phan) > 2 and phan.startswith("`") and phan.endswith("`"):
+            _add_ma(paragraph, phan[1:-1], size, bold=bold)
+        elif phan.replace("`", ""):
+            _add_text(paragraph, phan.replace("`", ""), size, bold=bold, italic=italic, color=color)
+
+
+def _add_ma(paragraph, text, size=None, bold=False):
+    """Run MÃ (tên tệp, khoá, lệnh) in phông `FONT_MA`, không nghiêng, không dấu «`» (06/12/2026). Chữ trong mã giữ
+    nguyên văn (bộ làm sạch bỏ qua run mã); riêng ký tự chỉ số dựng sẵn («nₕ», «x²») tách thành run chỉ số thật như
+    `_add_text` — phông mã không chắc có glyph cho các khối đó."""
+    from docx.oxml.ns import qn
+
+    for phan in _CHI_SO_DUNG_SAN_RE.split(text):
+        if not phan:
+            continue
+        kieu = None
+        if phan[0] in _SUBSCRIPT_MAP:
+            phan, kieu = "".join(_SUBSCRIPT_MAP[c] for c in phan), "subscript"
+        elif phan[0] in _SUPERSCRIPT_MAP:
+            phan, kieu = "".join(_SUPERSCRIPT_MAP[c] for c in phan), "superscript"
+        run = paragraph.add_run(phan)
+        _set_run_font(run, size, bold=bold, italic=False)
+        run.font.name = FONT_MA
+        rfonts = run._element.get_or_add_rPr().find(qn("w:rFonts"))
+        for attr in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+            rfonts.set(qn(attr), FONT_MA)
+        if kieu:
+            _set_vert_align(run, kieu)
+
+
+_CHI_SO_DUNG_SAN_RE = re.compile("([" + re.escape("".join(_SUBSCRIPT_MAP)) + "]+|["
+                                 + re.escape("".join(_SUPERSCRIPT_MAP)) + "]+)")
+
+
+def _dat_cap_de_muc(paragraph, cap: int) -> None:
+    """Gắn CẤP đề mục (`w:outlineLvl`, 0 = cấp 1) cho đoạn đề mục — giữ nguyên định dạng trực tiếp đang có.
+
+    06/12/2026 — nguyên nhân gốc: đề mục chỉ mang định dạng trực tiếp (đậm, cỡ 16/14) nên trường Mục lục
+    `TOC \\o "1-3" \\h \\z \\u` của khuôn BVQY175 KHÔNG thấy mục nào (cập nhật ra «không có mục nhập»), ngăn Điều
+    hướng của Word trống. Đo 06/12: DE_CUONG_NOP_HOI_DONG_* của hai đề tài thật có trường TOC nhưng 0 đoạn mang cấp."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+
+    ppr = paragraph._element.get_or_add_pPr()
+    el = ppr.find(qn("w:outlineLvl"))
+    if el is None:
+        el = OxmlElement("w:outlineLvl")
+        _chen_dung_cho(ppr, el, ("divId", "cnfStyle", "rPr", "sectPr", "pPrChange"))
+    el.set(qn("w:val"), str(cap))
+
+
+#: Dòng chỉ gồm ký tự vẽ khung (U+2500–U+257F) / gạch / bằng — đường viền của khung chữ trong khối định dạng sẵn.
+_DONG_VIEN_RE = re.compile(r"[─-╿\-=_*+\s]{3,}")
+_CANH_VIEN = "│┃║╎╏┆┇┊┋|"
+#: Đường kẻ ngang Markdown ngoài dạng đúng «---» (mà khuôn BVQY175 dùng làm ngắt trang): «----…», «***», «___», «- - -».
+_KE_NGANG_RE = re.compile(r"(?:-\s*){3,}|(?:\*\s*){3,}|(?:_\s*){3,}")
+#: Ô đánh dấu của danh sách việc «[ ]» / «[x]» ⇒ «□» / «■» (khớp `_GLYPH_SUBSTITUTE` của ☐/☑).
+_O_VIEC_RE = re.compile(r"^(\s*(?:>\s*)?(?:[-*+]\s+|\d+[.)]\s+)?)\[([ xX])\](?=\s)")
+#: Đầu dòng mở một KHỐI Markdown — dòng như vậy không bao giờ là phần nối của đoạn trước.
+_DAU_KHOI_RE = re.compile(r"^(?:#{1,6}\s|>|\||\$\$|```|[-*+]\s|\d+[.)]\s|!\[|---|\*\*(?:Bảng|Hình|Biểu đồ|Sơ đồ)\s)")
+
+
+def _la_noi_tiep(s: str) -> bool:
+    """Dòng mở đầu bằng CHỮ THƯỜNG ⇒ phần nối của câu bị ngắt dòng cứng ở dòng trước (Markdown gộp, Word phải gộp)."""
+    return bool(s) and s[0].isalpha() and s[0].islower()
+
+
+def chuan_bi_dong(lines: List[str]) -> List[str]:
+    """Tiền xử lý dòng Markdown TRƯỚC khi dựng Word (06/12/2026, đo trên Word artifact của hai đề tài thật):
+
+    * nối dòng bị NGẮT CỨNG giữa câu (dòng sau mở bằng chữ thường) vào dòng trước cùng loại — đoạn thường với đoạn
+      thường, dòng ghi chú «> » với dòng ghi chú — để Word ra MỘT đoạn liền, không vỡ thành mẩu dòng căn đều; mã
+      `…` vắt qua hai dòng cũng liền lại (trước đây sót «`» lẻ);
+    * ô danh sách việc «[ ]»/«[x]» ⇒ «□»/«■»;
+    * trong khối rào ```…``` KHÔNG nối dòng (định dạng sẵn theo dòng)."""
+    ra: List[str] = []
+    rao = False
+    for d in lines:
+        s = d.strip()
+        if s.startswith("```"):
+            rao = not rao
+            ra.append(d)
+            continue
+        d = _O_VIEC_RE.sub(lambda m: m.group(1) + ("■" if m.group(2) in "xX" else "□"), d)
+        s = d.strip()
+        truoc = ra[-1].strip() if ra else ""
+        if not rao and truoc:
+            if (s.startswith("> ") and truoc.startswith("> ") and _la_noi_tiep(s[2:].lstrip())):
+                ra[-1] = ra[-1].rstrip() + " " + s[2:].strip()
+                continue
+            if (s and _la_noi_tiep(s) and not _DAU_KHOI_RE.match(s)
+                    and not truoc.startswith(("#", ">", "|", "$$", "![", "```")) and not _KE_NGANG_RE.fullmatch(truoc)):
+                ra[-1] = ra[-1].rstrip() + " " + s
+                continue
+        ra.append(d)
+    return ra
+
+
+def _bo_vien_canh(s: str) -> str:
+    """Bỏ cạnh khung «│ … │» của một dòng trong khung chữ, giữ chữ bên trong."""
+    s = s.strip()
+    if s[:1] in _CANH_VIEN:
+        s = s[1:]
+    if s[-1:] in _CANH_VIEN:
+        s = s[:-1]
+    return s.strip()
 
 
 def _add_plain_text(paragraph, text, size=None, bold=False, italic=False):
@@ -758,8 +887,8 @@ def _page_break(doc):
 
 
 def _strip_md(text: str) -> str:
-    """Bỏ ký hiệu **...** để dùng cho tiêu đề (giữ chữ)."""
-    return re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    """Bỏ ký hiệu **...** và `mã` để dùng cho tiêu đề (giữ chữ; đề mục một phông — 06/12/2026 thêm «`»)."""
+    return re.sub(r"`([^`\n]+)`", r"\1", re.sub(r"\*\*(.+?)\*\*", r"\1", text))
 
 
 def _clean_formula(text: str) -> str:
@@ -1007,15 +1136,44 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
             for r in list(q.runs):
                 r._r.getparent().remove(r._r)
     body_line = _active_profile["body_line_spacing"]
-    lines = md_text.split("\n")
+    lines = chuan_bi_dong(md_text.split("\n"))
 
     i = 0
     first_h1 = True
     phan = 0            # khuôn BVQY175: 0 bìa · 1 phần đầu (số La Mã) · 2 từ «Đặt vấn đề» (số Ả rập)
     cho_ngat = False    # «---» trong khuôn = ngắt trang, hoãn tới khi biết nội dung kế tiếp (tránh trang trắng)
     h1_hien_tai = ""
+    rao = None          # None: ngoài khối rào · "ma": khối mã/lệnh (```bash…) · "chu": khối chữ định dạng sẵn (```)
     while i < len(lines):
         stripped = lines[i].strip()
+
+        # 06/12/2026 — khối rào ```…```: dòng rào (kể cả «```bash») không bao giờ in ra; khối có tên ngôn ngữ là MÃ/LỆNH
+        # ⇒ từng dòng in phông mã, không phân tích nội dòng; khối không tên là CHỮ định dạng sẵn ⇒ bỏ đường viền khung
+        # vẽ bằng ký tự (trước đây ra «------» trong Word), bỏ cạnh «│», giữ chữ.
+        if stripped.startswith("```"):
+            ngon_ngu = stripped[3:].strip().lower()
+            rao = None if rao else ("chu" if ngon_ngu in ("", "markdown", "md", "text", "txt") else "ma")
+            i += 1
+            continue
+        if rao == "ma":
+            if stripped:
+                p = doc.add_paragraph()
+                _spacing(p, after=0, line=1.0, align=A.LEFT)
+                _add_ma(p, lines[i].rstrip())
+            i += 1
+            continue
+        if rao == "chu":
+            if not stripped or _DONG_VIEN_RE.fullmatch(stripped):
+                i += 1
+                continue
+            stripped = _bo_vien_canh(stripped)
+            if not stripped:
+                i += 1
+                continue
+        # Dòng ghi chú trống «>» (ngăn đoạn trong khối ghi chú) và đường kẻ ngang khác «---» ⇒ không in ký hiệu.
+        if stripped == ">" or (stripped != "---" and _KE_NGANG_RE.fullmatch(stripped)):
+            i += 1
+            continue
 
         if khuon_bvqy175 and stripped == "---":
             cho_ngat = True
@@ -1047,6 +1205,7 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
             p = doc.add_paragraph()
             _spacing(p, before=6 if _doan_gon() else 10, after=3 if _doan_gon() else 6, line=1.3)
             _add_text(p, _strip_md(stripped[4:]), bold=True, italic=True)
+            _dat_cap_de_muc(p, 2)
             i += 1
             continue
 
@@ -1054,6 +1213,7 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
             p = doc.add_paragraph()
             _spacing(p, before=10 if _doan_gon() else 14, after=4 if _doan_gon() else 8, line=1.3)
             _add_text(p, _strip_md(stripped[3:]), 14, bold=True)
+            _dat_cap_de_muc(p, 1)
             i += 1
             continue
 
@@ -1073,6 +1233,8 @@ def markdown_to_docx(md_text: str, out_path, title_page: Optional[Dict] = None,
             p = doc.add_paragraph()
             _spacing(p, before=0, after=16, line=1.3, align=A.CENTER)
             _add_text(p, ten_h1, 16, bold=True)
+            if h1_hien_tai != "MỤC LỤC":  # tiêu đề của chính Mục lục không tự liệt kê vào Mục lục
+                _dat_cap_de_muc(p, 0)
             i += 1
             if khuon_bvqy175 and h1_hien_tai == "MỤC LỤC":
                 # Mục lục thật = trường TOC của Word (dựng số trang khi mở); bỏ danh sách tĩnh của bản Markdown.

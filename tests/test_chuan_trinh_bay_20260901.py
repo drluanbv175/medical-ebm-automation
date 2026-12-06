@@ -98,10 +98,19 @@ class TestTichHopCong:
         out = G1.export_docx_g1(md, "PYTEST-TRINH-BAY", tmp_path)
         assert out and out.exists()
         doc = Document(out)
+        from docx.oxml.ns import qn
+
+        def _co_cap(p):
+            return p._p.pPr is not None and p._p.pPr.find(qn("w:outlineLvl")) is not None
+
         fonts = {r.font.name for p in doc.paragraphs for r in p.runs}
-        sizes = {r.font.size.pt for p in doc.paragraphs for r in p.runs if r.font.size}
+        # 06/12/2026: G1 ra Word qua CỬA RA CHUNG (xuat_docx_chuan.xuat_word → md2docx_vn): thân bài 13pt; đề mục cùng
+        # họ chữ, cỡ 16/14 và MANG CẤP (Mục lục/ngăn Điều hướng thấy) — bộ dựng riêng cũ ép đề mục về 13pt, không cấp.
+        than = {r.font.size.pt for p in doc.paragraphs if not _co_cap(p) for r in p.runs if r.font.size}
+        de_muc = {r.font.size.pt for p in doc.paragraphs if _co_cap(p) for r in p.runs if r.font.size}
         assert fonts == {C.FONT_CHUAN}, fonts
-        assert sizes == {C.CO_CHU_CHUAN}, sizes
+        assert than == {C.CO_CHU_CHUAN}, than
+        assert de_muc and de_muc <= {16.0, 14.0, float(C.CO_CHU_CHUAN)}, de_muc
         assert sum(_ky_tu_la(p.text) for p in doc.paragraphs) == 0
         assert doc.styles["Normal"].font.name == C.FONT_CHUAN, "Courier không được lan Normal"
 

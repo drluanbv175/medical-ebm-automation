@@ -26,7 +26,6 @@ sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(TOOLS))
 
 import bien_the_thiet_ke as BT  # noqa: E402  (biến thể thiết kế ngoài 8 mã — §18, 01/12/2026)
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import cong_song as CS  # noqa: E402  (chấm sống G3 trước khi sinh SAP — G4-04)
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
 import g4_quality_gate as G4Q  # noqa: E402  (khung §12 dùng chung với bộ chấm — G4-06)
@@ -1376,33 +1375,19 @@ def _ket_cuc_chinh_da_chot(meta):
     return None
 
 
-def write_docx(artifact, path):
+def write_docx(artifact, path) -> bool:
+    """Xuất Word của A5 (SAP) qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import RGBColor
-        doc = Document()
-        for line in artifact.split("\n"):
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 0)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 1)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 2)
-            elif "[CẦN" in line:
-                p = doc.add_paragraph()
-                p.add_run(line).font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-            elif line.strip():
-                doc.add_paragraph(line)
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(path)
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        XDC.xuat_word(artifact, Path(path))
         return True
-    except ImportError:
-        return False
-    except Exception as e:
-        # SỬA: chỉ bắt ImportError trước đây — lỗi khác (font/encoding/style
-        # thiếu...) làm crash TOÀN BỘ script SAU KHI đã ghi .md nhưng TRƯỚC
-        # KHI ghi checkpoint, để lại trạng thái nửa vời khó chẩn đoán.
-        print(f"  ⚠️  Lỗi xuất DOCX (bỏ qua, vẫn giữ bản .md): {e}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return False
 
 def _sap_hien_hanh_da_ky(study: str, md: Path) -> bool:
