@@ -1772,6 +1772,20 @@
     "nt:tai_lap": "khớp R lme4 + pbkrtest, geepack và SPSS MIXED/GENLIN trên cùng dữ liệu"
    }
   },
+  "mo_hinh_dong_thuan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "đồng thuận hai phương pháp đo (method comparison): Bland–Altman — độ chệch, giới hạn đồng thuận 95% + KTC, chệch tỷ lệ, phân phối chuẩn của hiệu — và ICC(A,1) đồng thuận tuyệt đối hai chiều ngẫu nhiên + KTC, so với ngưỡng chấp nhận lâm sàng định trước — một nguồn sự thật cho loại «dong_thuan» của phân tích G6 và cho biểu đồ Bland–Altman",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_dong_thuan_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "đồng thuận đo bằng giới hạn đồng thuận và ICC đồng thuận tuyệt đối, không bằng hệ số tương quan (Bland & Altman 1986, 1999); chệch tỷ lệ ⇒ chặn, không tự đổi sang biến đổi log/giới hạn theo hồi quy",
+    "nt:tai_lap": "khớp R (lm, shapiro.test, irr::icc) và SPSS (DESCRIPTIVES, REGRESSION, RELIABILITY /ICC=MODEL(RANDOM) TYPE(ABSOLUTE)) trên cùng dữ liệu"
+   }
+  },
   "mo_hinh_nhi_thuc_am.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

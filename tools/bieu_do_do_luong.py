@@ -30,7 +30,6 @@ Mã thoát: 0 xong · 2 dữ liệu sai/thiếu · 3 tham số sai.
 from __future__ import annotations
 
 import argparse
-import math
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -247,25 +246,16 @@ def ve_so_do_cfa(dong, dich: Path, tuong_quan: Optional[Sequence[Dict[str, str]]
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def bland_altman(a: Sequence[float], b: Sequence[float]) -> Dict[str, Any]:
     """Hiệu số d = a − b; bias = TB(d); LoA = bias ± 1,96·ĐLC(d); KTC 95% của bias (t) và của mỗi LoA (SE ≈ √(3s²/n),
-    Bland & Altman 1999); chệch tỷ lệ: hồi quy d theo (a + b)/2."""
-    from scipy import stats  # noqa: PLC0415
+    Bland & Altman 1999); chệch tỷ lệ: hồi quy d theo (a + b)/2.
 
-    n = len(a)
-    if n != len(b) or n < 3:
-        raise LoiBieuDo("hai phép đo phải cùng độ dài và ≥ 3 cặp")
-    d = [x - y for x, y in zip(a, b)]
-    m = [(x + y) / 2 for x, y in zip(a, b)]
-    bias = sum(d) / n
-    s = math.sqrt(sum((v - bias) ** 2 for v in d) / (n - 1))
-    t = float(stats.t.ppf(0.975, n - 1))
-    se_loa = math.sqrt(3 * s * s / n)
-    lo, hi = bias - 1.96 * s, bias + 1.96 * s
-    hq = stats.linregress(m, d)
-    return {"n": n, "bias": bias, "dlc": s, "bias_ktc": (bias - t * s / math.sqrt(n), bias + t * s / math.sqrt(n)),
-            "loa": (lo, hi), "loa_duoi_ktc": (lo - t * se_loa, lo + t * se_loa),
-            "loa_tren_ktc": (hi - t * se_loa, hi + t * se_loa), "trung_binh": m, "hieu_so": d,
-            "chech_ty_le": {"do_doc": float(hq.slope), "p": float(hq.pvalue)},
-            "ngoai_loa": sum(1 for v in d if v < lo or v > hi)}
+    06/12/2026 (M5): phép tính ở MỘT nguồn sự thật `mo_hinh_dong_thuan.bland_altman` — cùng hàm mà phân tích G6 loại
+    «dong_thuan» dùng, nên số trên biểu đồ luôn trùng số trong kết quả; lỗi đầu vào ⇒ LoiBieuDo như cũ."""
+    import mo_hinh_dong_thuan as MDT  # noqa: PLC0415
+
+    try:
+        return MDT.bland_altman(a, b)
+    except MDT.TuChoi as e:
+        raise LoiBieuDo(str(e)) from e
 
 
 def ve_bland_altman(a, b, dich: Path, ten_1: str = "Phép đo 1", ten_2: str = "Phép đo 2", don_vi: str = "",

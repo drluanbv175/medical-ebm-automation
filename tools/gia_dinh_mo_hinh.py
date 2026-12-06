@@ -46,6 +46,10 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     (bộ máy không tự bỏ hiệp biến). Quá phân tán: kiểm định tỷ số hợp lý so với Poisson (biên, ½χ²₁) có ý nghĩa ⇒ đạt;
     không có ý nghĩa ⇒ thông tin (nhị thức âm chứa Poisson — ước lượng vẫn đúng, gần Poisson). Số người 0 biến cố quan
     sát vs kỳ vọng theo mô hình ⇒ thông tin (zero-inflated/hurdle ngoài phạm vi — SAP định trước nếu cần).
+  • đồng thuận hai phương pháp đo (06/12/2026, M5) — CHỆCH TỶ LỆ: độ dốc của hiệu theo trung bình hai phép đo
+    (Bland & Altman 1999, PMID 10501650) p ≥ 0,05 ⇒ đạt; p < 0,05 ⇒ giới hạn đồng thuận đơn có thể sai lệch, cách
+    xử lý (biến đổi log, giới hạn theo hồi quy) bộ máy KHÔNG chạy ⇒ chặn. Phân phối chuẩn của hiệu (Shapiro–Wilk) và
+    số hiệu ngoài giới hạn ⇒ thông tin.
   • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
     phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
 Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
@@ -263,6 +267,8 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _diem_xu_huong(dt)
     if loai == "nhi_thuc_am":
         return _nhi_thuc_am(dt)
+    if loai == "dong_thuan":
+        return _dong_thuan(dt)
     return []
 
 
@@ -297,6 +303,43 @@ def _nhi_thuc_am(dt: dict) -> List[Dict[str, Any]]:
                         f"quan sát {qs} · kỳ vọng {_so(kv, 1)}",
                         ghi_chu="dư số 0 rõ ⇒ cân nhắc mô hình zero-inflated/hurdle — ngoài phạm vi bộ máy, SAP định "
                                 "trước nếu cần"))
+    return ra
+
+
+def _dong_thuan(dt: dict) -> List[Dict[str, Any]]:
+    """Đồng thuận hai phương pháp đo (họ «dong_thuan», `mo_hinh_dong_thuan.phan_tich`). Số liệu từ tóm tắt — không
+    tính lại."""
+    ra: List[Dict[str, Any]] = []
+    ct = dt.get("chech_ty_le") if isinstance(dt.get("chech_ty_le"), dict) else {}
+    ten = "Không chệch tỷ lệ — hiệu không phụ thuộc độ lớn (hồi quy hiệu theo trung bình, Bland & Altman 1999)"
+    p, doc = _p(ct.get("p")), _p(ct.get("do_doc"))
+    if p is None or doc is None:
+        ra.append(_kiem("dong_thuan", "chech_ty_le", ten, "chua_do", ghi_chu="tóm tắt không có kiểm định chệch tỷ lệ"))
+    else:
+        gt = f"độ dốc {_so(doc)}, p {'< 0,0001' if p < 1e-4 else '= ' + _so(p)}"
+        ra.append(_kiem("dong_thuan", "chech_ty_le", ten, "dat", gt) if p >= NGUONG_P else
+                  _kiem("dong_thuan", "chech_ty_le", ten, "vi_pham", gt, None, None,
+                        "giới hạn đồng thuận đơn có thể sai lệch — biến đổi log/giới hạn theo hồi quy phải định trước "
+                        "ở SAP; bộ máy không tự đổi phương pháp"))
+    ten = "Phân phối chuẩn của hiệu hai phép đo (Shapiro–Wilk)"
+    if "chuan_hieu" not in dt:
+        ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "chua_do", ghi_chu="tóm tắt không có kiểm định chuẩn"))
+    elif not isinstance(dt.get("chuan_hieu"), dict):
+        ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "thong_tin",
+                        ghi_chu="Shapiro–Wilk không áp dụng (n > 5000) — xem biểu đồ Bland–Altman"))
+    else:
+        pw = _p(dt["chuan_hieu"].get("p"))
+        if pw is None:
+            ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "chua_do", ghi_chu="tóm tắt thiếu p Shapiro–Wilk"))
+        else:
+            gt = f"W = {_so(_p(dt['chuan_hieu'].get('w')))}, p {'< 0,0001' if pw < 1e-4 else '= ' + _so(pw)}"
+            ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "dat", gt) if pw >= NGUONG_P else
+                      _kiem("dong_thuan", "chuan_hieu", ten, "thong_tin", gt,
+                            ghi_chu="hiệu không chuẩn — độ phủ thực của giới hạn 95% có thể lệch; xem biểu đồ"))
+    ngl = dt.get("ngoai_gioi_han") if isinstance(dt.get("ngoai_gioi_han"), dict) else {}
+    if isinstance(ngl.get("so"), int) and isinstance(dt.get("n"), int):
+        ra.append(_kiem("dong_thuan", "ngoai_gioi_han", "Số hiệu nằm ngoài giới hạn đồng thuận 95%", "thong_tin",
+                        f"{ngl['so']}/{dt['n']}", ghi_chu="kỳ vọng khoảng 5% nếu hiệu phân phối chuẩn"))
     return ra
 
 

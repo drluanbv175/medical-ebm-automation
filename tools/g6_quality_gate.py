@@ -242,6 +242,13 @@ _HO_SCRIPT = (
     # cùng vị trí thì họ đứng trước thắng.
     ("nhi_thuc_am", re.compile(r"\bglm\.nb\s*\(|\bnegative\.binomial\s*\(|\bNegativeBinomial\w*\s*\(|\bnegbin\b"
                                r"|\bnhi_thuc_am\s*\(", re.I)),
+    # 06/12/2026 (M5): ĐỒNG THUẬN hai phương pháp đo — gói Bland–Altman (BlandAltmanLeh, blandr), ICC đồng thuận của
+    # irr (`type = "agreement"`) / psych::ICC, SPSS RELIABILITY /ICC=MODEL(…), pingouin intraclass_corr hoặc hàm dùng
+    # chung của hệ. PHÂN BIỆT HOA–THƯỜNG có chủ ý: `performance::icc(` (ICC của mô hình hỗn hợp/thiết kế cụm) không
+    # phải phân tích đồng thuận; `t.test(…, paired = TRUE)` hay `cor(` (không đo đồng thuận) không qua.
+    ("dong_thuan", re.compile(r"\bbland\.altman[\w.]*\s*\(|\bblandr\.\w+\s*\(|\bBlandAltman\w*\s*\(|\birr::icc\s*\("
+                              r"|\bicc\s*\([^\n]*?type\s*=\s*[\"']agreement|\bICC\s*\(|(?i:/ICC\s*=\s*MODEL)"
+                              r"|\bintraclass_corr\s*\(|\bdong_thuan\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -512,7 +519,8 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
                "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
-               "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"}}
+               "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
+               "dong_thuan": {"dong_thuan"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

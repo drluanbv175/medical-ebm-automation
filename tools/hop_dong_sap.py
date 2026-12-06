@@ -240,6 +240,11 @@ HO_SAP = (
     # giả trên dữ liệu quá phân tán — Gardner 1995, PMID 7501743) hay logistic vẫn qua G6-AUTO-09. Dò bằng
     # `_NHI_THUC_AM_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("nhi_thuc_am", ("nhi thuc am", "negative binomial", "glm.nb")),
+    # ĐỒNG THUẬN hai phương pháp đo (06/12/2026, M5) — họ RIÊNG và ĐỘC QUYỀN: khối Bland–Altman nhắc «t ghép cặp» (độ
+    # chệch), «hồi quy tuyến tính» (chệch tỷ lệ), «hệ số tương quan» — để các họ đó lọt vào thì script t ghép cặp hay
+    # tương quan Pearson (không đo đồng thuận — Bland & Altman 1986, PMID 2868172) vẫn qua G6-AUTO-09. Dò bằng
+    # `_DONG_THUAN_RE` trên §4 đã bỏ ô «[CẦN …]»; «ICC» trần (thiết kế cụm, mô hình hỗn hợp) KHÔNG tính.
+    ("dong_thuan", ("bland-altman", "bland altman", "gioi han dong thuan", "limits of agreement", "icc dong thuan")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -274,6 +279,11 @@ _DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat|
                                r"xu huong")
 #: nhị thức âm (kết cục đếm) — tên phân phối hoặc hàm R/SPSS tương ứng
 _NHI_THUC_AM_RE = re.compile(r"nhi thuc am|\bnegative[- ]binomial\b|\bglm\.nb\b|\bnegbin\b")
+#: đồng thuận hai phương pháp đo — Bland–Altman / giới hạn đồng thuận, hoặc ICC đi cùng chữ «đồng thuận/agreement»
+#: trong cùng mệnh đề (ICC trần là của thiết kế cụm/mô hình hỗn hợp — không phải phân tích đồng thuận)
+_DONG_THUAN_RE = re.compile(r"\bbland\s*[-–—&]?\s*(?:and\s+)?altman\b|gioi han dong thuan|\blimits? of agreement\b"
+                            r"|(?:\bicc\b|tuong quan noi lop|intraclass)[^\n.;]{0,80}?(?:dong thuan|agreement)"
+                            r"|(?:dong thuan|agreement)[^\n.;]{0,40}?(?:\bicc\b|tuong quan noi lop|intraclass)")
 #: ghép cặp điểm xu hướng — ngoài phạm vi bộ máy IPTW (khai cùng ⇒ không quy về họ diem_xu_huong)
 _GHEP_CAP_PS_RE = re.compile(r"ghep cap (?:theo |bang )?diem xu huong|\bpropensity[- ]score match|\bpsm\b")
 #: phân tích gộp tường minh — «mixed-effects meta-regression» của metafor không phải mô hình đo lặp
@@ -304,13 +314,18 @@ def _co_nhi_thuc_am(sap4: str) -> bool:
     return bool(_NHI_THUC_AM_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
+def _co_dong_thuan(sap4: str) -> bool:
+    """SAP §4 khai phân tích đồng thuận hai phương pháp đo: bỏ mọi ô «[…]» chưa điền rồi dò `_DONG_THUAN_RE`."""
+    return bool(_DONG_THUAN_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
 def ho_mo_hinh(sap4: str) -> set:
     """Họ mô hình SAP §4 khai (tập mã của HO_SAP)."""
     bd = bo_dau(sap4)
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am")
+    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -318,6 +333,13 @@ def ho_mo_hinh(sap4: str) -> set:
         return {"pls_sem"}
     if "its" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng
         return {"its"}
+    # 06/12/2026 (M5): đồng thuận hai phương pháp đo là phân tích chính DUY NHẤT — «t ghép cặp» (độ chệch), «hồi quy
+    # tuyến tính» (chệch tỷ lệ) trong khối Bland–Altman là thành phần của cùng bộ máy. Có họ chính khác (ROC — Bland–
+    # Altman là phân tích phụ của nghiên cứu chẩn đoán; logistic có điều kiện; Cox), mô hình đo lặp (Bland–Altman có
+    # lặp — ngoài phạm vi) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_dong_thuan(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"dong_thuan"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -341,7 +363,7 @@ def ho_mo_hinh(sap4: str) -> set:
     # trong người không được qua G6-AUTO-09. Có họ chính khác của thiết kế (ROC, logistic có điều kiện, Cox) hoặc phân
     # tích gộp tường minh ⇒ giữ tập họ cũ. Đo lặp kết cục ĐẾM (nhị thức âm hỗn hợp) ngoài phạm vi bộ máy (06/12, M4).
     if (_co_do_lap(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_nhi_thuc_am(sap4)
-            and not any(t in bd for t in _GOP_TUONG_MINH)):
+            and not _co_dong_thuan(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"do_lap"}
     # McNemar còn là phép so sánh PHỤ của SAP chẩn đoán (hai test trên cùng người) và bệnh–chứng ghép 1:1 ⇒ có họ chính
     # khác (roc/logistic_dk/meta/cox) thì giữ nguyên tập họ cũ, bỏ «paired»; không có ⇒ trước–sau ghép cặp, độc quyền.

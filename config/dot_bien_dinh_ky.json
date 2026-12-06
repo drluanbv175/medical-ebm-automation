@@ -4741,8 +4741,8 @@
    "ma": "M4-G6-BANG1-BIEN",
    "chot": "[nhị thức âm Bảng 1] bỏ cột kết cục khỏi biến mô tả",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "                (ts.get(\"outcome\"),) if loai == \"nhi_thuc_am\" else ())",
-   "moi": "                () if loai == \"nhi_thuc_am\" else ())",
+   "cu": "(ts.get(\"outcome\"),) if loai == \"nhi_thuc_am\" else\n",
+   "moi": "() if loai == \"nhi_thuc_am\" else\n",
    "test": "tests/test_nhi_thuc_am_g6_20261206.py"
   },
   {
@@ -4821,8 +4821,8 @@
    "ma": "M4-G6-CONG-HO",
    "chot": "[nhị thức âm cổng G6] tóm tắt nhi_thuc_am ⇒ họ «nhi_thuc_am»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "\"nhi_thuc_am\": {\"nhi_thuc_am\"}}",
-   "moi": "\"nhi_thuc_am\": {\"poisson\"}}",
+   "cu": "\"nhi_thuc_am\": {\"nhi_thuc_am\"},\n",
+   "moi": "\"nhi_thuc_am\": {\"poisson\"},\n",
    "test": "tests/test_nhi_thuc_am_g6_20261206.py"
   },
   {
@@ -4856,6 +4856,342 @@
    "cu": "    if loai == \"nhi_thuc_am\":\n        return _nhi_thuc_am(dt)",
    "moi": "    if loai == \"nhi_thuc_am_x\":\n        return _nhi_thuc_am(dt)",
    "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-ZLOA",
+   "chot": "giới hạn đồng thuận 95% = độ chệch ± 1,96·ĐLC (Bland & Altman)",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "Z_LOA = 1.96\n",
+   "moi": "Z_LOA = 2.0\n",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-SE-LOA",
+   "chot": "KTC của giới hạn đồng thuận dùng SE ≈ √(3s²/n) (Bland & Altman 1999)",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "se_loa = math.sqrt(3 * s * s / n)",
+   "moi": "se_loa = math.sqrt(s * s / n)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-T-BIAS",
+   "chot": "KTC độ chệch và giới hạn dùng t với n − 1 bậc tự do",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "t = float(stats.t.ppf(0.975, n - 1))",
+   "moi": "t = float(stats.norm.ppf(0.975))",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-DLC-BAC",
+   "chot": "ĐLC của hiệu chia n − 1 (độ lệch chuẩn mẫu)",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "s = math.sqrt(sum((v - bias) ** 2 for v in d) / (n - 1))",
+   "moi": "s = math.sqrt(sum((v - bias) ** 2 for v in d) / n)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CHIEU-HIEU",
+   "chot": "hiệu = A − B đúng chiều khai báo",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "d = [x - y for x, y in zip(a, b)]",
+   "moi": "d = [y - x for x, y in zip(a, b)]",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-TB-HAI-PHEP",
+   "chot": "chệch tỷ lệ hồi quy hiệu theo TRUNG BÌNH hai phép đo, không theo một phương pháp",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "m = [(x + y) / 2 for x, y in zip(a, b)]",
+   "moi": "m = [x for x, y in zip(a, b)]",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-T2-DOC",
+   "chot": "KTC độ dốc chệch tỷ lệ dùng t với n − 2 bậc tự do",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "t2 = float(stats.t.ppf(0.975, n - 2))",
+   "moi": "t2 = float(stats.t.ppf(0.975, n - 1))",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-NGOAI-LOA",
+   "chot": "đếm hiệu ngoài giới hạn ở CẢ hai phía",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "\"ngoai_loa\": sum(1 for v in d if v < lo or v > hi)",
+   "moi": "\"ngoai_loa\": sum(1 for v in d if v > hi)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-DLC-0",
+   "chot": "hiệu không biến thiên (ĐLC = 0) ⇒ từ chối, không báo giới hạn suy biến",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "if not ba[\"dlc\"] > 0:",
+   "moi": "if False:",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CUNG-COT",
+   "chot": "phương pháp A và B cùng một cột ⇒ từ chối",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "if phuong_phap_a == phuong_phap_b:",
+   "moi": "if False:",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-DELTA-DUONG",
+   "chot": "ngưỡng chấp nhận lâm sàng Δ phải > 0",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "float(nguong_lam_sang) > 0)",
+   "moi": "float(nguong_lam_sang) >= 0)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-N3",
+   "chot": "dưới 3 đối tượng ⇒ từ chối bằng thông điệp của phân tích đồng thuận",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "    if n < 3:\n        raise TuChoi(f\"đồng thuận",
+   "moi": "    if n < 2:\n        raise TuChoi(f\"đồng thuận",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-SW-CANH-BAO",
+   "chot": "hiệu không chuẩn (Shapiro–Wilk p < 0,05) ⇒ cảnh báo",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "if sw[\"p\"] < 0.05:",
+   "moi": "if sw[\"p\"] < 0.0:",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CHECH-CANH-BAO",
+   "chot": "chệch tỷ lệ p < 0,05 ⇒ cảnh báo, không tự đổi phương pháp",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "if ct[\"p\"] < 0.05:",
+   "moi": "if ct[\"p\"] < 0.0:",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-NGUONG-GH",
+   "chot": "giới hạn đồng thuận trong ngưỡng ±Δ xét CẢ hai giới hạn",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "\"gioi_han_trong_nguong\": bool(-dl <= lo and hi <= dl)",
+   "moi": "\"gioi_han_trong_nguong\": bool(hi <= dl)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-NGUONG-KTC",
+   "chot": "so ngưỡng ±Δ với cận NGOÀI của KTC giới hạn",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "bool(-dl <= ba[\"loa_duoi_ktc\"][0] and",
+   "moi": "bool(-dl <= ba[\"loa_duoi_ktc\"][1] and",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-XEP-LOAI-KTC",
+   "chot": "xếp loại Koo & Li đọc theo cận KTC của ICC, không theo ước lượng điểm",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "\"duoi\": xl(ci_icc[0]) if ci_icc else None",
+   "moi": "\"duoi\": xl(ic[\"icc\"]) if ci_icc else None",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-DOI-CHIEU-SW",
+   "chot": "Shapiro–Wilk của hiệu được đối chiếu với R",
+   "tep": "tools/mo_hinh_dong_thuan.py",
+   "cu": "    if kq.get(\"chuan_hieu\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-R-ICC",
+   "chot": "kịch bản R: ICC đồng thuận tuyệt đối (type = agreement)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "model = \"twoway\", type = \"agreement\", unit = \"single\"); ghi(\"icc\", ic$value)",
+   "moi": "model = \"twoway\", type = \"consistency\", unit = \"single\"); ghi(\"icc\", ic$value)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-R-SE",
+   "chot": "kịch bản R: SE giới hạn đồng thuận √(3s²/n)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "se <- sqrt(3 * s^2 / n)",
+   "moi": "se <- sqrt(s^2 / n)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-SPSS-ICC",
+   "chot": "kịch bản SPSS: ICC hai chiều ngẫu nhiên, đồng thuận tuyệt đối",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"/ICC=MODEL(RANDOM) TYPE(ABSOLUTE) CIN=95 TESTVAL=0.\"",
+   "moi": "\"/ICC=MODEL(RANDOM) TYPE(CONSISTENCY) CIN=95 TESTVAL=0.\"",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-SPSS-HIEU",
+   "chot": "kịch bản SPSS: hiệu = A − B",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "f\"COMPUTE dt_d = {xa} - {xb}.\"",
+   "moi": "f\"COMPUTE dt_d = {xb} - {xa}.\"",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-OXML-HANG-ICC",
+   "chot": "OXML: ICC lấy hàng «Single Measures», không «Average Measures»",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "nhan == \"Single Measures\"",
+   "moi": "nhan == \"Average Measures\"",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-OXML-HANG-DOC",
+   "chot": "OXML: độ dốc chệch tỷ lệ lấy hàng dt_m, không hằng số",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "elif loai_bang == \"Coefficients\" and nhan == \"dt_m\":",
+   "moi": "elif loai_bang == \"Coefficients\" and nhan == \"(Constant)\":",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-SPSS-DS",
+   "chot": "SPSS chỉ đối chiếu đại lượng SPSS báo (không giới hạn đồng thuận, không Shapiro–Wilk)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"chech_p\", \"icc\", \"icc_duoi\", \"icc_tren\")",
+   "moi": "\"chech_p\", \"icc\", \"icc_duoi\", \"icc_tren\", \"loa_duoi\")",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-BANG1-BIEN",
+   "chot": "Bảng 1 của đồng thuận bỏ hai cột phép đo (kết quả trình bày ở bảng kết quả)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(ts.get(\"phuong_phap_a\"), ts.get(\"phuong_phap_b\")) if loai == \"dong_thuan\" else ())",
+   "moi": "() if loai == \"dong_thuan\" else ())",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-BANG1-LOAI",
+   "chot": "đồng thuận có Bảng 1 riêng (một cột «Toàn bộ»)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\"):",
+   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\"):",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-THAM-SO-NGUONG",
+   "chot": "nguong_lam_sang là tham số, không phải tên cột",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"uoc_luong\", \"nguong_lam_sang\"})",
+   "moi": "\"uoc_luong\"})",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-TINH-NGUONG",
+   "chot": "ngưỡng Δ của đặc tả được chuyển tới bộ máy",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "None if ng in (None, \"\") else float(ng))",
+   "moi": "None)",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CS-DELTA",
+   "chot": "chay_sap_g6: Δ ≤ 0/không hữu hạn chặn ngay ở đặc tả",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if ten == \"nguong_lam_sang\" and not (math.isfinite(v) and v > 0):",
+   "moi": "if False:",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CS-ICC-KTC",
+   "chot": "chỉ mục G6: KTC của ICC 3 chữ số như ước lượng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "so_icc = (f\" (KTC 95% {_so(ci_icc[0], 3)}–{_so(ci_icc[1], 3)})\"",
+   "moi": "so_icc = (f\" (KTC 95% {_so(ci_icc[0])}–{_so(ci_icc[1])})\"",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CS-DAC-THU",
+   "chot": "chay_sap_g6 nhận loại dong_thuan (DAC_THU = LOAI)",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"nhi_thuc_am\", \"dong_thuan\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "moi": "\"nhi_thuc_am\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-GD-CHECH",
+   "chot": "giả định: chệch tỷ lệ ⇒ vi phạm (chặn)",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "_kiem(\"dong_thuan\", \"chech_ty_le\", ten, \"vi_pham\", gt, None, None,",
+   "moi": "_kiem(\"dong_thuan\", \"chech_ty_le\", ten, \"thong_tin\", gt, None, None,",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-GD-SW",
+   "chot": "giả định: hiệu không chuẩn ⇒ thông tin, không chặn",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "_kiem(\"dong_thuan\", \"chuan_hieu\", ten, \"thong_tin\", gt,",
+   "moi": "_kiem(\"dong_thuan\", \"chuan_hieu\", ten, \"vi_pham\", gt,",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-GD-CHUA-DO",
+   "chot": "giả định: thiếu kiểm định chệch tỷ lệ ⇒ chưa đo, không bao giờ đạt",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "\"chech_ty_le\", ten, \"chua_do\", ghi_chu=",
+   "moi": "\"chech_ty_le\", ten, \"dat\", ghi_chu=",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-HD-DOC-QUYEN",
+   "chot": "hợp đồng SAP: Bland–Altman ⇒ họ «dong_thuan» độc quyền",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        return {\"dong_thuan\"}\n",
+   "moi": "        pass\n",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-HD-O-TRONG",
+   "chot": "hợp đồng SAP: ô «[CẦN …]» chưa điền không tính là khai đồng thuận",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "return bool(_DONG_THUAN_RE.search(re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))))",
+   "moi": "return bool(_DONG_THUAN_RE.search(bo_dau_d(sap4 or \"\")))",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-HD-ROC",
+   "chot": "hợp đồng SAP: ROC + Bland–Altman giữ họ ROC (Bland–Altman là phân tích phụ)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if (_co_dong_thuan(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"})",
+   "moi": "if (_co_dong_thuan(sap4) and not (ho & {\"logistic_dk\", \"cox\"})",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-HD-DO-LAP",
+   "chot": "hợp đồng SAP: Bland–Altman có lặp không bị quy về họ đo lặp",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "and not _co_dong_thuan(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):",
+   "moi": "and not any(t in bd for t in _GOP_TUONG_MINH)):",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CONG-HO",
+   "chot": "[đồng thuận cổng G6] tóm tắt dong_thuan ⇒ họ «dong_thuan»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "\"dong_thuan\": {\"dong_thuan\"}}",
+   "moi": "\"dong_thuan\": {\"linear\"}}",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CONG-SCRIPT",
+   "chot": "[đồng thuận cổng G6] script gọi hàm dùng chung dong_thuan( thuộc họ đồng thuận",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "r\"|\\bintraclass_corr\\s*\\(|\\bdong_thuan\\s*\\(\")),",
+   "moi": "r\"|\\bintraclass_corr\\s*\\(\")),",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "M5-G6-CONG-SPSS-ICC",
+   "chot": "[đồng thuận cổng G6] SPSS /ICC=MODEL thuộc họ đồng thuận",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "|(?i:/ICC\\s*=\\s*MODEL)\"",
+   "moi": "\"",
+   "test": "tests/test_dong_thuan_g6_20261206.py"
   }
  ]
 }

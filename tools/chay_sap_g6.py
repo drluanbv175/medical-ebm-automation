@@ -163,6 +163,11 @@ THAM_SO = {
     # 06/12/2026 (M4): NHỊ THỨC ÂM cho kết cục ĐẾM — `outcome` (số biến cố nguyên ≥ 0) + `nhom` 0/1, tuỳ chọn
     # `covariates` và cột thời gian phơi nhiễm/theo dõi (> 0, vào mô hình qua offset log) — `mo_hinh_nhi_thuc_am.py`.
     "thoi_gian_phoi_nhiem": ("--thoi-gian-phoi-nhiem", "s"),
+    # 06/12/2026 (M5): ĐỒNG THUẬN hai phương pháp đo — cột phương pháp A + cột phương pháp B (hiệu = A − B), tuỳ chọn
+    # ngưỡng chấp nhận lâm sàng Δ (SAP định trước) — Bland–Altman + ICC(A,1) (`mo_hinh_dong_thuan.py`).
+    "phuong_phap_a": ("--phuong-phap-a", "s"),
+    "phuong_phap_b": ("--phuong-phap-b", "s"),
+    "nguong_lam_sang": ("--nguong-lam-sang", "so"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -192,7 +197,7 @@ DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên qu
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
-           "nhi_thuc_am")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "nhi_thuc_am", "dong_thuan")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -303,6 +308,9 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
             return []
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             return [f"{ten}: cần một số"]
+        # 06/12/2026 (M5): ngưỡng chấp nhận lâm sàng Δ là nửa độ rộng ±Δ — chặn ngay ở đặc tả, không đợi lúc chạy
+        if ten == "nguong_lam_sang" and not (math.isfinite(v) and v > 0):
+            return [f"{ten}: cần một số > 0 (cùng đơn vị đo)"]
     elif kieu == "nguyen":
         lo, hi = KHOANG_NGUYEN.get(ten, (0, 200))
         if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
@@ -1234,6 +1242,16 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "theta": dt_["theta"]["uoc"], "alpha": dt_["alpha"], "lr_p": dt_["qua_phan_tan"]["p"],
                 "co_offset": dt_["co_offset"], "n": dt_["n"], "n_nhom": dt_["n_nhom"], "epv": dt_["epv"],
                 "ty_suat_tho": {g: v["ty_suat"] for g, v in dt_["ty_suat_tho"].items()}}
+        elif loai == "dong_thuan":  # 06/12/2026 (M5): độ chệch + giới hạn đồng thuận (chính) + ICC(A,1) + chệch tỷ lệ
+            gd, gt, ic = dt_["gioi_han_dong_thuan"]["duoi"], dt_["gioi_han_dong_thuan"]["tren"], dt_["icc"]
+            ra["dong_thuan"] = {
+                "uoc_luong_chinh": "gioi_han_dong_thuan", "chieu_hieu": dt_["chieu_hieu"],
+                "do_chech": dt_["do_chech"]["uoc"], "ci_95": dt_["do_chech"]["ci_95"],
+                "gioi_han_duoi": gd["uoc"], "gioi_han_duoi_ci_95": gd["ci_95"],
+                "gioi_han_tren": gt["uoc"], "gioi_han_tren_ci_95": gt["ci_95"],
+                "icc": ic["uoc"], "icc_ci_95": ic["ci_95"], "chech_ty_le_p": dt_["chech_ty_le"]["p"],
+                "ngoai_gioi_han": dt_["ngoai_gioi_han"]["so"], "n": dt_["n"],
+                "nguong_lam_sang": dt_.get("nguong_lam_sang")}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1767,6 +1785,18 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"tỷ suất thô{don_vi}: nhóm 1 {_so(tho.get('1'), 3)} · nhóm 0 {_so(tho.get('0'), 3)} · θ "
                 f"{_so(x.get('theta'), 3)} (α {_so(x.get('alpha'), 3)}); quá phân tán so với Poisson "
                 f"{_p(x.get('lr_p'))} · n = {x.get('n')} (nhóm 1: {nn.get('1')}, nhóm 0: {nn.get('0')})")
+    if u.get("dong_thuan"):  # 06/12/2026 (M5)
+        x = u["dong_thuan"]
+        ng = x.get("nguong_lam_sang") or {}
+        so_ng = (f" · ngưỡng lâm sàng ±{_so(ng.get('delta'))}: giới hạn "
+                 f"{'trong' if ng.get('gioi_han_trong_nguong') else 'vượt'} ngưỡng" if ng else "")
+        ci_icc = x.get("icc_ci_95")  # ICC báo 3 chữ số ⇒ KTC cũng 3 chữ số (0,93–0,98 che mất cận dưới 0,932)
+        so_icc = (f" (KTC 95% {_so(ci_icc[0], 3)}–{_so(ci_icc[1], 3)})"
+                  if isinstance(ci_icc, (list, tuple)) and len(ci_icc) == 2 else " (KTC không xác định)")
+        return (f"Độ chệch ({x.get('chieu_hieu')}) {_so(x.get('do_chech'))}{_ktc(x.get('ci_95'))}; giới hạn đồng "
+                f"thuận 95% {_so(x.get('gioi_han_duoi'))} đến {_so(x.get('gioi_han_tren'))} · ICC(A,1) "
+                f"{_so(x.get('icc'), 3)}{so_icc} · chệch tỷ lệ {_p(x.get('chech_ty_le_p'))}"
+                f"{so_ng} · n = {x.get('n')}, {x.get('ngoai_gioi_han')} hiệu ngoài giới hạn")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"
