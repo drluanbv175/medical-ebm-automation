@@ -316,9 +316,11 @@ def _bo_doc(tmp_path, tom: dict):
         _gia_tri_ket_qua = TV.TronVong._gia_tri_ket_qua
         _gia_tri_kinh_te = TV.TronVong._gia_tri_kinh_te  # 16/11/2026: _gia_tri_ket_qua gộp khoá lời văn kinh tế
         _gia_tri_bootstrap = TV.TronVong._gia_tri_bootstrap  # 22/11/2026: khoá lời văn hiệu chỉnh lạc quan (dự báo)
-        # 22/11/2026: _gia_tri_ket_qua gộp câu cân đối lợi ích–tác hại (đọc tóm tắt G6 tổn hại nếu có)
-        _TON_HAI_RCT = TV.TronVong._TON_HAI_RCT
+        # 22/11/2026: _gia_tri_ket_qua gộp câu cân đối lợi ích–tác hại (đọc tóm tắt G6 tổn hại nếu có; 05/12/2026:
+        # danh sách phân tích tổn hại đọc từ đặc tả G6, không còn danh sách tên cứng _TON_HAI_RCT)
         _ton_hai_g6 = TV.TronVong._ton_hai_g6
+        _ten_ton_hai = TV.TronVong._ten_ton_hai
+        _DUOI_TON_HAI = TV.TronVong._DUOI_TON_HAI
         # 04/12/2026: tác hại dạng tỷ lệ theo từng điều kiện (bắt chéo) — _cau_ton_hai gọi thêm hai phương thức này
         _ton_hai_ty_le_g6 = TV.TronVong._ton_hai_ty_le_g6
         _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
