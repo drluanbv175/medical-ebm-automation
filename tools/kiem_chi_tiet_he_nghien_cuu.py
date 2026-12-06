@@ -121,11 +121,8 @@ def docx_mang_dau_cong(gate: str, p: Path) -> bool:
         return True
     return gate == "G10" and p.name.startswith(TAI_LIEU_NOP_PREFIX)
 MAU_ARTIFACT_CONG = re.compile(r"^G\d{1,2}_A\d{1,2}[a-z]?_")
-BO_SINH_DOCX = [  # 11 điểm doc.save phải đi qua chuan_trinh_bay (đo 01/09/2026)
-    "run_g0_auto.py", "run_g1_auto.py", "run_g2_auto.py", "run_g3_auto.py", "run_g4_auto.py",
-    "run_g5_auto.py", "run_g6_auto.py", "run_g8_auto.py", "run_g9_auto.py",
-    "gen_research_docx.py", "md2docx_vn.py",
-]
+# 06/12/2026: danh sách tay `BO_SINH_DOCX` (11 bộ sinh, đo 01/09/2026) đã bỏ — đo AST ngày 06/12 thấy 19 điểm lưu Word
+# nằm NGOÀI danh sách và đi vòng cửa ra. Trục S4 nay dò tự động bằng `kiem_trinh_bay_nghien_cuu.do_phu_ma()`.
 FONT_MA = {"Consolas", "Courier New"}
 # Marker CŨ của con số 🟡 trục ③ — giữ để đối chiếu: mọi «[CẦN» vẫn được họ NHAN đếm (NHAN không phân biệt hoa/thường).
 SO_TAG_CAN = re.compile(r"\[CẦN")
@@ -534,23 +531,26 @@ def kiem_he_thong(canary: bool) -> list[Muc]:
                  "thiếu dây: " + ", ".join(thieu_noi) if thieu_noi else "G2·G4·G5·G8·G9·G10 đều nối",
                  "nối GxQ.evaluate_study(write=False) trước ledger" if thieu_noi else "", bool(thieu_noi)))
     # S4 luật trình bày ở TẦNG MÃ
+    import kiem_trinh_bay_nghien_cuu as KTB  # noqa: PLC0415
+
+    phu = KTB.do_phu_ma(BASE)
     vi_pham: list[str] = []
-    chua_noi: list[str] = []
-    for f in BO_SINH_DOCX + ["run_g7_auto.py", "run_g10_assemble.py"]:
-        p = TOOLS / f
+    tep_sinh = sorted({x["tep"].split("::")[0] for x in phu if x["loai"] in ("docx", "pptx")}
+                      | {"tools/run_g7_auto.py", "tools/run_g10_assemble.py"})
+    for f in tep_sinh:
+        p = BASE / f
         if not p.exists():
             continue
-        txt = p.read_text(encoding="utf-8")
-        for i, dong in enumerate(txt.splitlines(), 1):
+        for i, dong in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
             if re.search(r"\bp\.style\.font\.(name|size)\s*=", dong):
                 vi_pham.append(f"{f}:{i}")
-        if f in BO_SINH_DOCX and "chuan_trinh_bay" not in txt:
-            chua_noi.append(f)
-    loi_tb = vi_pham + [f"{f} chưa import chuan_trinh_bay" for f in chua_noi]
+    di_vong = [f"{x['tep']}:{x['dong']} {x['ly_do']}" for x in phu if not x["ok"]]
+    loi_tb = vi_pham + di_vong
     m.append(Muc("HỆ", "S", DO if loi_tb else XANH,
-                 "Không bộ sinh .docx nào gán font qua p.style; 11 điểm doc.save đi qua chuan_trinh_bay",
-                 "; ".join(loi_tb) if loi_tb else f"{len(BO_SINH_DOCX)}/{len(BO_SINH_DOCX)} nối, 0 vi phạm p.style",
-                 "", bool(loi_tb)))
+                 "Không bộ sinh .docx nào gán font qua p.style; MỌI điểm lưu Word/trình chiếu/hình đi qua cửa ra chung "
+                 "(dò AST, không danh sách tay)",
+                 "; ".join(loi_tb) if loi_tb else f"{len(phu)}/{len(phu)} điểm lưu qua cửa ra, 0 vi phạm p.style",
+                 "python3 tools/kiem_trinh_bay_nghien_cuu.py" if loi_tb else "", bool(loi_tb)))
     # S5 fail-closed tĩnh: cổng hạ nguồn tự tra sổ cái thượng nguồn
     yeu_cau = {"run_g5_auto.py": r'ledger_approved\(\s*"G4"', "run_g6_auto.py": r"ledger_approved\(",
                "run_g10_assemble.py": r"ledger_approved\("}

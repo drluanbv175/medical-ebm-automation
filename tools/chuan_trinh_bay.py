@@ -26,7 +26,7 @@ Cần bác sĩ kiểm chứng.
 from __future__ import annotations
 
 import re
-from typing import Any
+from typing import Any, Iterable
 
 FONT_CHUAN = "Times New Roman"
 CO_CHU_CHUAN = 13          # pt — thân bài
@@ -55,13 +55,21 @@ def _la_ky_tu_ve(ch: str) -> bool:
     return 0x2500 <= o <= 0x257F or 0x2580 <= o <= 0x259F
 
 
-def lam_sach_van_ban(text: str) -> str:
+#: ô kiểm của BIỂU MẪU trong Word (☐ chưa chọn · ☒/☑ đã chọn) — người ký đánh dấu trên giấy; là thành phần của mẫu,
+#: không phải ký hiệu trang trí. «[ ]» chỉ là dạng thô của Markdown.
+O_KIEM_MAU = ("☐", "☑", "☒")
+
+
+def lam_sach_van_ban(text: str, giu_o_kiem: bool = False) -> str:
     """Chuyển văn bản artifact sang dạng trình bày tài liệu khoa học.
 
     Ba việc, theo đúng thứ tự: (1) dòng CHỈ gồm ký tự vẽ khung → dòng phân
     cách bằng gạch ngang chuẩn; (2) ký tự vẽ khung còn lại (viền trái/phải của
     khối chứng nhận) → bỏ, giữ nội dung bên trong; (3) ký hiệu/emoji → tương
     đương văn bản. KHÔNG đụng dấu tiếng Việt, số liệu, PMID/DOI.
+
+    `giu_o_kiem` (cửa ra Word): giữ ô kiểm ☐/☑/☒ — 06/12/2026 đo thấy cửa ra Word đổi ☐ thành «[ ]» mà giữ ☒: phiếu
+    đăng ký BVQY175 ra hai kiểu ô kiểm trên cùng một dòng, trang ký thống kê viên của gói khuôn SAP mất ô kiểm.
     """
     ra: list[str] = []
     for dong in text.split("\n"):
@@ -79,6 +87,8 @@ def lam_sach_van_ban(text: str) -> str:
     # (3) ký hiệu → văn bản. Thay chuỗi dài trước (⚠️ trước ⚠) để không sót
     # variation-selector U+FE0F đứng lẻ.
     for k in sorted(_THAY_KY_HIEU, key=len, reverse=True):
+        if giu_o_kiem and k in O_KIEM_MAU:
+            continue
         out = out.replace(k, _THAY_KY_HIEU[k])
     # Mũi tên: nuốt khoảng trắng hai bên để không sinh space đôi
     out = re.sub(r"[ \t]*[→⟶➜➔][ \t]*", " đến ", out)
@@ -93,6 +103,418 @@ def lam_sach_van_ban(text: str) -> str:
     out = re.sub(r"[ \t]{3,}", "  ", out)
     out = re.sub(r"[ \t]+\n", "\n", out)
     return out
+
+
+# ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+# CHUẨN CHỮ TIẾNG VIỆT Ở CỬA RA WORD (06/12/2026, bác sĩ: «…chuẩn trình bày của văn bản, của cập nhật chứng cứ y khoa,
+# đề cương nghiên cứu, bảng, các loại đồ thị và các vấn đề liên quan văn bản của hệ thống nghiên cứu y khoa…»).
+#
+# Nguyên nhân gốc: luật K11 (bác sĩ 20–22/11/2026) chỉ CHẤM hai sản phẩm cuối (đề cương nộp, bản thảo tạp chí); mọi tài
+# liệu Word khác (artifact G0–G9, hồ sơ Hội đồng Đạo đức, phiếu đồng ý, gói tạp chí, gói bảo vệ) đi qua cửa ra chỉ làm
+# font + ký tự trang trí ⇒ đo 06/12 còn ngày ISO, «0.76», «vs», «≥3», «kg/m2», chữ IN HOA nhấn mạnh trong cả trăm tệp.
+# Ở đây cửa ra ÁP đúng các luật K11 biến đổi được một cách tất định — mỗi phép đổi khớp đúng vùng bộ chấm
+# `kiem_de_cuong_nop_hoi_dong.loi_k11` bắt, nên bản Word ra khỏi cửa là đạt các mục đó mà không ai phải nhớ.
+#
+# KHÔNG tự đổi (để bộ sinh viết đúng từ nguồn, bộ chấm báo): số thập phân không bắt đầu bằng «0.» (dễ nhầm số mục «2.2»,
+# phiên bản «1.0», mã «E11.9»), nhóm nghìn (dễ nhầm mã, số điện thoại, PMID), ký hiệu nội bộ (K8 — nội dung, không phải
+# trình bày).
+# Vùng BẢO VỆ (giữ nguyên văn): danh mục tài liệu tham khảo, khối/ký tự mã, URL, DOI, PMID, thư điện tử, tên tệp,
+# nội dung
+# trong ngoặc kép (trích nguyên văn — chỉ đổi DẤU ngoặc), cột bảng khai «nguyên văn». Chữ IN HOA còn được giữ ở tiêu đề,
+# phụ lục (phiếu cho người điền), dòng mở đầu bằng chữ đậm và ô bảng viết hoa toàn bộ — đúng ngoại lệ của K11.
+# Chỉ áp cho tài liệu TIẾNG VIỆT; bản thảo tiếng Anh (tạp chí quốc tế) giữ quy ước tiếng Anh.
+# Tự kiểm bảo toàn chữ: phép đổi chỉ được đổi dấu, khoảng trắng, chữ hoa/thường, thứ tự ngày và «vs»→«so với»;
+# lệch ⇒ giữ
+# nguyên văn bản gốc và ghi vào `CANH_BAO_BAO_TOAN` (test đòi rỗng trên kho thật).
+# ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
+import datetime as _dt  # noqa: E402
+from collections import Counter as _Counter  # noqa: E402
+
+_VI_RIENG = "ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
+_VI_RIENG = _VI_RIENG + _VI_RIENG.upper()
+_NGUYEN_AM = set("aăâeêioôơuưyAĂÂEÊIOÔƠUƯY" + "àáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ")
+_NGUYEN_AM |= {c.upper() for c in _NGUYEN_AM}
+
+#: tỷ lệ tối thiểu chữ cái riêng của tiếng Việt để coi một văn bản là tiếng Việt (văn xuôi tiếng Việt ≈ 15–25%; văn bản
+#: tiếng Anh có vài tên riêng Việt < 1%)
+NGUONG_TIENG_VIET = 0.03
+
+# Cùng mẫu với bộ chấm K11 (kiem_de_cuong_nop_hoi_dong) — sửa một bên phải sửa cả hai; test đối chiếu chéo trên kho
+# thật.
+_NGAY_ISO_CUA_RA = re.compile(
+    r"(?<![\w/.-])((?:19|20)\d{2})-([01]\d)-([0-3]\d)"
+    r"(?:[T ]([0-2]\d):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?(Z|[+-][01]\d:?[0-5]\d)?)?(?![\w-]|[.:]\w)")
+_SO_KHONG_CHAM_RE = re.compile(r"(?<![\w.,])0\.(\d+)(?!\d|\.\d)")
+_TLTK_DE_MUC_RE = re.compile(r"(?:#{1,3}\s*)?(?:[IVX\d]+\.?\s*)?(?:TÀI LIỆU THAM KHẢO|Tài liệu tham khảo|REFERENCES|"
+                             r"References)\s*:?")
+#: số thập phân dấu chấm đứng NGAY SAU nhãn ước lượng thống kê («OR=3.41», «HR 1.25», «AUC: 0.8») — chắc chắn là thập
+#: phân, kể cả dạng giống nhóm nghìn («OR = 2.783»); và khoảng tin cậy trong ngoặc ngay sau nó («(1.20–9.70)»).
+_NHAN_UOC_LUONG_CUA_RA = r"(?:a?OR|a?HR|a?RR|IRR|S?MD|AUC|ICC|NNT|NNH|ρ|κ|β)"
+_SO_SAU_NHAN_RE = re.compile(rf"(?<![\w.])({_NHAN_UOC_LUONG_CUA_RA}\s?[=:≈]?\s?)(\d+)\.(\d+)(?!\d|\.\d)")
+#: khoảng «(a.b–c.d)» / «(95% CI a.b–c.d)» — đổi khi KHÔNG giống nhóm nghìn (phần lẻ khác đúng 3 chữ số) để không đọc
+#: nhầm «(1.000–2.000)» người/đồng
+_KHOANG_CHAM_RE = re.compile(r"(\(\s*(?:95\s?%\s?(?:CI|KTC)[:,]?\s*)?)(\d+)\.(\d{1,2}|\d{4,})(\s?[–-]\s?)"
+                             r"(\d+)\.(\d{1,2}|\d{4,})(?=\s*[);,])")
+_VS_CUA_RA = re.compile(r"(?<![\wÀ-ỹ])vs\.?(?![\wÀ-ỹ])")
+_DON_VI_SI_CUA_RA = (r"mmHg|mg/dL|g/dL|g/L|mmol/L|µmol/L|μmol/L|mEq/L|mL|mg|kg|mmol|µmol|μmol|mcg|µg|μg|IU|cm|mm|°C|"
+                     r"kPa|"
+                     r"lần/phút|nhịp/phút")
+_SO_CHAM_CO_DON_VI_RE = re.compile(rf"(?<![\w.,/-])(\d+)\.(\d+)(?=\s?(?:%|(?:{_DON_VI_SI_CUA_RA})(?!\w)))")
+_SO_DINH_DON_VI_CUA_RA = re.compile(rf"(?<![\w.,/-])(\d+(?:[.,]\d+)?)({_DON_VI_SI_CUA_RA})(?!\w)")
+_DON_VI_SAI_CUA_RA = re.compile(r"(?<![\w])(?:mm ?hg|mm Hg|MMHG|mg/dl|mmol/l|g/dl|ml(?:/ph[uú]t)?|kg/m2)(?![\w²])")
+_DON_VI_DUNG_CUA_RA = {"mmhg": "mmHg", "mm hg": "mmHg", "mg/dl": "mg/dL", "mmol/l": "mmol/L", "g/dl": "g/dL",
+                       "ml": "mL", "ml/phút": "mL/phút", "ml/phut": "mL/phút", "kg/m2": "kg/m²"}
+_SO_SANH_SAU_RE = re.compile(r"([<>≤≥])(?=\d)")
+_SO_SANH_TRUOC_RE = re.compile(r"(?<=[\w)%])([<>≤≥])(?=\s?\d)")
+#: từ nhấn mạnh của K11 (`_IN_HOA_NHAN_RE`) — cụm chữ IN HOA chỉ được hạ khi chứa ít nhất một từ này (neo), để không
+#: đụng
+#: tên người viết hoa («NGUYỄN VĂN A») hay tên cơ quan trên bìa.
+TU_NHAN_MANH_K11 = ("CAO", "THẤP", "KHÔNG", "CHỈ", "MỌI", "PHẢI", "LUÔN", "TĂNG", "GIẢM", "ĐÚNG", "SAI")
+_TOKEN_HOA_RE = re.compile(r"(?<![\wÀ-ỹ])[A-ZÀ-ỸĐ]{2,}(?:\s+[A-ZÀ-ỸĐ]{2,})*(?![\wÀ-ỹ])")
+# Vùng bảo vệ trong một đoạn: mã `…`, URL, DOI, PMID (cả dãy), thư điện tử, tên tệp có đuôi.
+_VUNG_BAO_VE_RE = re.compile(
+    r"`[^`]*`|https?://\S+|www\.\S+|\b10\.\d{4,9}/\S+|PMIDs?:?\s*\d+(?:\s*(?:[,;]|và)\s*\d{5,9})*|[\w.+-]+@[\w-]+\.[\w.]+"
+    r"|[\w./-]+\.(?:md|json|csv|py|docx|pdf|png|xlsx|sav|rds|R|html|txt|jsonl)\b")
+_NGOAC_CONG_RE = re.compile(r"“[^”\n]{0,400}”")
+
+#: cảnh báo bảo toàn chữ (văn bản gốc, văn bản đổi) — phép đổi lệch ⇒ giữ gốc và ghi ở đây
+CANH_BAO_BAO_TOAN: list[tuple[str, str]] = []
+
+
+_HU_TU_VIET_RE = re.compile(r"(?<![\wÀ-ỹ])(?:và|là|có|của|người|không|được|cho|với|trong|này|các|những|phút|ngày)"
+                           r"(?![\wÀ-ỹ])", re.I)
+
+
+def la_tieng_viet(text: str) -> bool:
+    """True nếu văn bản là tiếng Việt (đủ tỷ lệ chữ cái riêng của tiếng Việt)."""
+    chu = [c for c in text if c.isalpha()]
+    if not chu:
+        return False
+    if len(chu) < 40:  # đoạn ngắn: chữ riêng tiếng Việt HOẶC một hư từ tiếng Việt thường gặp («và», «là», «của»…)
+        return any(c in _VI_RIENG for c in chu) or bool(_HU_TU_VIET_RE.search(text))
+    return sum(c in _VI_RIENG for c in chu) / len(chu) >= NGUONG_TIENG_VIET
+
+
+def _iso_sang_vn(m: "re.Match[str]") -> str:
+    """«2026-12-04» ⇒ «04/12/2026»; có giờ ⇒ «04/12/2026 05:56»; có múi giờ ⇒ đổi sang giờ Việt Nam và ghi rõ (cùng quy
+    ước lõi trình bày bên chứng cứ). Ngày không hợp lệ ⇒ giữ nguyên."""
+    y, mo, d, h, mi, z = m.groups()
+    try:
+        if h is None:
+            _dt.date(int(y), int(mo), int(d))
+            return f"{d}/{mo}/{y}"
+        t = _dt.datetime(int(y), int(mo), int(d), int(h), int(mi))
+        if z:
+            lech = 0 if z == "Z" else (1 if z[0] == "+" else -1) * (int(z[1:3]) * 60 + int(z[-2:]))
+            t = t + _dt.timedelta(minutes=7 * 60 - lech)
+            return t.strftime("%d/%m/%Y %H:%M") + " (giờ Việt Nam)"
+        return t.strftime("%d/%m/%Y %H:%M")
+    except ValueError:
+        return m.group(0)
+
+
+def _khung_bao_toan(s: str) -> "_Counter[str]":
+    """Tập ký tự chữ–số (không phân biệt hoa thường) sau khi quy các phép đổi hợp lệ về một dạng — so trước/sau để chắc
+    phép đổi không thêm/bớt chữ nào ngoài các phép đã khai."""
+    s = s.replace("²", "2").replace(" (giờ Việt Nam)", "")
+    # mốc thời gian: ISO (gốc) và dd/mm/yyyy [HH:MM] (đã đổi, có thể đã quy về giờ Việt Nam) — bỏ ở CẢ hai phía
+    s = _NGAY_ISO_CUA_RA.sub(" ", s)
+    s = re.sub(r"\d{2}/\d{2}/\d{4}(?: \d{2}:\d{2})?", " ", s)
+    s = _VS_CUA_RA.sub("sovới", s)
+    s = re.sub(r"so với", "sovới", s)
+    return _Counter(c for c in s.casefold() if c.isalnum())
+
+
+def _doi_cuc_bo(s: str) -> str:
+    """Các phép đổi CÓ đổi độ dài, cục bộ trong một đoạn chữ không bảo vệ (đã tách vùng bảo vệ và nội dung ngoặc
+    kép)."""
+    s = _NGAY_ISO_CUA_RA.sub(_iso_sang_vn, s)
+    s = _SO_KHONG_CHAM_RE.sub(r"0,\1", s)
+    s = _SO_SAU_NHAN_RE.sub(r"\1\2,\3", s)
+    s = _KHOANG_CHAM_RE.sub(r"\1\2,\3\4\5,\6", s)
+    s = _SO_CHAM_CO_DON_VI_RE.sub(r"\1,\2", s)
+    s = _VS_CUA_RA.sub("so với", s)
+    s = _SO_DINH_DON_VI_CUA_RA.sub(r"\1 \2", s)  # khoảng trắng TRƯỚC, rồi mới chuẩn chữ đơn vị (luỹ đẳng «25kg/m2»)
+    s = re.sub(r"(?<=\d)(kg/m2|mmHg|mg/dl|mmol/l|g/dl|ml)(?![\w²])", r" \1", s)
+    s = _DON_VI_SAI_CUA_RA.sub(lambda m: _DON_VI_DUNG_CUA_RA.get(m.group(0).lower().replace("  ", " "), m.group(0)), s)
+    s = _SO_SANH_TRUOC_RE.sub(r" \1", s)
+    s = _SO_SANH_SAU_RE.sub(r"\1 ", s)
+    return s
+
+
+def _tach_bao_ve(s: str, ca_ngoac: bool = True) -> list[tuple[str, bool]]:
+    """Tách đoạn chữ thành các mảnh (chữ, có_bảo_vệ). `ca_ngoac` ⇒ nội dung trong “…” cũng là vùng bảo vệ."""
+    mau = _VUNG_BAO_VE_RE if not ca_ngoac else re.compile(_VUNG_BAO_VE_RE.pattern + "|" + _NGOAC_CONG_RE.pattern)
+    ra: list[tuple[str, bool]] = []
+    i = 0
+    for m in mau.finditer(s):
+        if m.start() > i:
+            ra.append((s[i:m.start()], False))
+        ra.append((m.group(0), True))
+        i = m.end()
+    if i < len(s):
+        ra.append((s[i:], False))
+    return ra
+
+
+def doi_cuc_bo_an_toan(s: str) -> str:
+    """Áp các phép đổi cục bộ lên mọi mảnh KHÔNG bảo vệ của `s`; tự kiểm bảo toàn chữ (lệch ⇒ trả nguyên `s`)."""
+    if not s:
+        return s
+    moi = "".join(m if bv else _doi_cuc_bo(m) for m, bv in _tach_bao_ve(s))
+    if moi != s and _khung_bao_toan(moi) != _khung_bao_toan(s):
+        CANH_BAO_BAO_TOAN.append((s, moi))
+        return s
+    return moi
+
+
+def vi_tri_ngoac_va_hoa(s: str, *, giu_hoa: bool = False) -> dict[int, str]:
+    """Các thay ký tự GIỮ ĐỘ DÀI trên cả đoạn (vị trí → ký tự mới): ngoặc kép «…»/"…" ⇒ “…”; cụm IN HOA nhấn mạnh (có từ
+    neo K11, đoạn có chữ thường, ngoài vùng bảo vệ và ngoài ngoặc) ⇒ chữ thường, viết hoa chữ đầu nếu đứng đầu câu.
+    `giu_hoa` (tiêu đề, phụ lục, dòng mở bằng chữ đậm) ⇒ chỉ đổi ngoặc."""
+    doi: dict[int, str] = {}
+    bv = [(m.start(), m.end()) for m in _VUNG_BAO_VE_RE.finditer(s)]
+
+    def _trong_bv(i: int) -> bool:
+        return any(a <= i < b for a, b in bv)
+
+    vt_thang = [i for i, c in enumerate(s) if c == '"' and not _trong_bv(i)]
+    if len(vt_thang) % 2 == 0:
+        for k, i in enumerate(vt_thang):
+            doi[i] = "“" if k % 2 == 0 else "”"
+    # Ngoặc lồng (06/12/2026: «…«mô tả có phân tích»…» từng thành “…“…”…” — hai lớp cùng một kiểu, người đọc không biết
+    # lớp nào đóng): theo quy ước chính tả, lớp ngoài “…”, lớp trong ‘…’. Đếm độ sâu trên cả đoạn, bỏ vùng bảo vệ;
+    # dấu đóng thừa ở độ sâu 0 vẫn thành ”. Đếm cả ngoặc cong “…” đã có (bộ sinh tự đổi «» ⇒ “” trước cửa ra, đo 06/12
+    # trên đề cương nộp ra «“nguồn “tự túc” của khoa”») và ngoặc thẳng vừa đổi ở trên.
+    sau = 0
+    for i, c0 in enumerate(s):
+        c = doi.get(i, c0)
+        if c not in "«»“”" or _trong_bv(i):
+            continue
+        if c in "«“":
+            moi = "“" if sau == 0 else "‘"
+            sau += 1
+        else:
+            sau = max(sau - 1, 0)
+            moi = "”" if sau == 0 else "’"
+        if moi != c0:
+            doi[i] = moi
+        else:
+            doi.pop(i, None)
+    if giu_hoa or not any(ch.islower() for ch in s):
+        return doi
+    s2 = "".join(doi.get(i, c) for i, c in enumerate(s))
+    ngoac = [(m.start(), m.end()) for m in _NGOAC_CONG_RE.finditer(s2)]
+    for m in _TOKEN_HOA_RE.finditer(s2):
+        tu = m.group(0).split()
+        if not any(t in TU_NHAN_MANH_K11 for t in tu):
+            continue
+        if tu[0] == "CAO" and len(tu) > 1:
+            continue  # «CAO VĂN …» có thể là họ tên viết hoa
+        if not all(any(ch in _NGUYEN_AM for ch in t) for t in tu):
+            continue  # có token không nguyên âm (ĐTĐ, ĐLC) ⇒ là chữ viết tắt
+        if _trong_bv(m.start()) or any(a <= m.start() < b for a, b in ngoac):
+            continue
+        truoc = s2[:m.start()]
+        dau_cau = (re.fullmatch(r"[\s\-–•*\d.)(“\"|]*", truoc) is not None
+                   or re.search(r"[.!?]\s*$", truoc) is not None)
+        cum = m.group(0).lower()
+        if dau_cau:
+            cum = cum[0].upper() + cum[1:]
+        for k, ch in enumerate(cum):
+            if s2[m.start() + k] != ch:
+                doi[m.start() + k] = ch
+    return doi
+
+
+_COT_NGUYEN_VAN_RE = re.compile(r"nguyên văn|trích (?:từ nguồn|dẫn nguyên)|verbatim|\bquote\b", re.IGNORECASE)
+
+
+def la_cot_nguyen_van(tieu_de: str) -> bool:
+    """Cột bảng chứa lời trích NGUYÊN VĂN (tiêu đề có «nguyên văn», «trích từ nguồn», «verbatim»…) — giữ nguyên chữ."""
+    return bool(_COT_NGUYEN_VAN_RE.search(tieu_de or ""))
+
+
+def la_doan_tieng_nuoc_ngoai(text: str) -> bool:
+    """Đoạn ĐỦ DÀI (≥ 40 chữ cái) mà không phải tiếng Việt — tóm tắt tiếng Anh, lời trích nguyên văn — giữ quy ước của
+    ngôn ngữ đó (dấu chấm thập phân, «vs»). Đoạn ngắn (ô số liệu «HR 0.85») vẫn theo quy ước của tài liệu."""
+    return sum(c.isalpha() for c in text) >= 40 and not la_tieng_viet(text)
+
+
+def chuan_hoa_chu_vn(text: str, *, giu_hoa: bool = False) -> str:
+    """Áp chuẩn chữ tiếng Việt (K11 biến đổi được) cho văn bản thuần, từng dòng. Bỏ qua danh mục tài liệu tham khảo
+    (từ đề mục «TÀI LIỆU THAM KHẢO» tới đề mục cấp 1 kế tiếp), khối mã ```…```, tiêu đề (#…) chỉ đổi ngoặc, phụ lục giữ
+    chữ hoa. Văn bản không phải tiếng Việt ⇒ trả nguyên. Luỹ đẳng."""
+    if not la_tieng_viet(text):
+        return text
+    ra: list[str] = []
+    trong_ma = trong_tltk = phu_luc = False
+    cot_nv: set[int] = set()
+    dong = text.split("\n")
+    for so, d in enumerate(dong):
+        if d.strip().startswith("```"):
+            trong_ma = not trong_ma
+            ra.append(d)
+            continue
+        m = re.match(r"^(#{1,4})\s+(.*\S)\s*$", d)
+        if m:
+            ten = m.group(2).upper()
+            trong_tltk = bool(_TLTK_DE_MUC_RE.fullmatch(m.group(2).strip()))
+            if len(m.group(1)) == 1:
+                phu_luc = ten.startswith("PHỤ LỤC")
+        if trong_ma or trong_tltk:
+            ra.append(d)
+            continue
+        if d.startswith("|"):
+            o = d.strip().strip("|").split("|")
+            if so + 1 < len(dong) and re.match(r"^\|[-\s|:]+\|$", dong[so + 1].strip()):
+                cot_nv = {i for i, x in enumerate(o) if la_cot_nguyen_van(x)}
+            if re.match(r"^\|[-\s|:]+\|$", d.strip()):
+                ra.append(d)
+                continue
+            o = d.split("|")
+            o = [x if (i - 1) in cot_nv else _chuan_hoa_doan(x, giu_hoa or phu_luc or bool(m)) for i, x in enumerate(o)]
+            ra.append("|".join(o))
+            continue
+        cot_nv = set()
+        ra.append(_chuan_hoa_doan(d, giu_hoa or phu_luc or bool(m)))
+    return "\n".join(ra)
+
+
+def luu_md(duong: Any, van: str, *, giu_hoa: bool = False) -> Any:
+    """CỬA RA MARKDOWN (06/12/2026): ghi một tệp .md NGƯỜI ĐỌC (lớp nộp, mẫu chính thức, danh mục hồ sơ) sau khi áp
+    chuẩn chữ tiếng Việt K11 — cùng lõi với cửa ra Word/trình chiếu. Đo 06/12: gói câu hỏi bảo vệ C1a 793 → 108 vi
+    phạm, BTM 248 → 11 (phần còn lại là nội dung K8 — sửa ở bộ sinh). UTF-8, xuống dòng «\\n» (ghi trên Windows không
+    thành CRLF).
+
+    Ranh giới cố ý: artifact cổng G<n>_A<m>.md và nhật ký là bản MÁY ĐỌC (cổng chất lượng và test đọc đúng ký hiệu đó)
+    ⇒ không đi qua đây; người đọc nhận chúng qua Word (đã có cửa ra). Trả đường dẫn đã ghi."""
+    from pathlib import Path  # noqa: PLC0415
+
+    p = Path(duong)
+    p.write_text(chuan_hoa_chu_vn(van, giu_hoa=giu_hoa), encoding="utf-8", newline="\n")
+    return p
+
+
+def _chuan_hoa_doan(d: str, giu_hoa: bool) -> str:
+    if la_doan_tieng_nuoc_ngoai(d):
+        return d
+    doi = vi_tri_ngoac_va_hoa(d, giu_hoa=giu_hoa)
+    d2 = "".join(doi.get(i, c) for i, c in enumerate(d))
+    return doi_cuc_bo_an_toan(d2)
+
+
+def _la_run_ma(r: Any) -> bool:
+    ten = (r.font.name or "") if getattr(r, "font", None) is not None else ""
+    return ten in (FONT_MA_NGUON, "Courier New", "Consolas", "Menlo", "Monaco")
+
+
+def _ap_chu_vn_doan(p: Any, giu_hoa: bool) -> None:
+    """Áp chuẩn chữ lên MỘT đoạn Word mà không phá định dạng run: lượt giữ độ dài (ngoặc, chữ hoa) theo vị trí trên cả
+    đoạn rồi trả về từng run; lượt đổi độ dài (ngày, số, đơn vị, «vs») trong từng run. Run mã/trường Word bỏ qua."""
+    runs = [r for r in p.runs]
+    if not runs or la_doan_tieng_nuoc_ngoai(p.text):
+        return
+    if any(_run_chua_ma_truong(r) or _la_run_ma(r) for r in runs):
+        runs_dung = [r for r in runs if not (_run_chua_ma_truong(r) or _la_run_ma(r))]
+        for r in runs_dung:
+            moi = doi_cuc_bo_an_toan(r.text)
+            if moi != r.text:
+                r.text = moi
+        return
+    full = "".join(r.text for r in runs)
+    doi = vi_tri_ngoac_va_hoa(full, giu_hoa=giu_hoa)
+    vt = 0
+    for r in runs:
+        t = r.text
+        if doi:
+            t = "".join(doi.get(vt + k, c) for k, c in enumerate(t))
+        vt += len(r.text)
+        t = doi_cuc_bo_an_toan(t)
+        if t != r.text:
+            r.text = t
+
+
+def ap_chuan_chu_vn_pptx(prs: Any) -> Any:
+    """CỬA RA TRÌNH CHIẾU (.pptx, 06/12/2026): áp chuẩn chữ tiếng Việt K11 lên mọi khung chữ, ô bảng, nhóm hình và ghi
+    chú người trình bày — gọi NGAY TRƯỚC `prs.save(...)`. Đoạn viết hoa toàn bộ (tiêu đề slide) tự giữ chữ hoa vì lõi
+    chỉ hạ chữ IN HOA nằm giữa chữ thường của câu. Bản trình chiếu không phải tiếng Việt ⇒ giữ nguyên."""
+
+    def _khung(hinh: Any) -> Iterable[Any]:
+        for sh in hinh:
+            if hasattr(sh, "shapes"):  # nhóm hình
+                yield from _khung(sh.shapes)
+            if getattr(sh, "has_text_frame", False) and sh.has_text_frame:
+                yield sh.text_frame
+            if getattr(sh, "has_table", False) and sh.has_table:
+                for hang in sh.table.rows:
+                    for o in hang.cells:
+                        yield o.text_frame
+
+    def _moi_khung() -> Iterable[Any]:
+        for sl in prs.slides:
+            yield from _khung(sl.shapes)
+            if sl.has_notes_slide:
+                yield sl.notes_slide.notes_text_frame
+
+    if not la_tieng_viet("\n".join(p.text for k in _moi_khung() for p in k.paragraphs)):
+        return prs
+    for k in _moi_khung():
+        for p in k.paragraphs:
+            _ap_chu_vn_doan(p, giu_hoa=False)
+    return prs
+
+
+def ap_chuan_chu_vn_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
+    """Áp chuẩn chữ tiếng Việt cho TOÀN tài liệu Word (thân bài theo thứ tự + mọi bảng). Gọi bởi hai cửa ra
+    `ap_dinh_dang_tai_lieu` / `lam_sach_tai_lieu` ⇒ mọi bộ sinh Word đã nối cửa ra tự được áp, không phải sửa từng bộ.
+
+    `giu_hoa=True` cho MẪU CHÍNH THỨC của cơ quan (hồ sơ Hội đồng Đạo đức, đề tài cơ sở BVQY175): chữ in hoa là một
+    phần lời văn của mẫu nên giữ nguyên; vẫn chuẩn hoá ngoặc, ngày, số, đơn vị, «vs»."""
+    chu = "\n".join(p.text for p in doc.paragraphs)
+    for bang in doc.tables:
+        for hang in bang.rows:
+            chu += "\n" + " ".join(o.text for o in hang.cells)
+    if not la_tieng_viet(chu):
+        return doc
+    from docx.oxml.ns import qn  # noqa: PLC0415
+
+    trong_tltk = phu_luc = False
+    than = doc.element.body
+    doan_theo_el = {p._p: p for p in doc.paragraphs}
+    bang_theo_el = {b._tbl: b for b in doc.tables}
+    for el in than.iterchildren():
+        if el.tag == qn("w:p") and el in doan_theo_el:
+            p = doan_theo_el[el]
+            ten_st = (p.style.name if p.style is not None else "") or ""
+            cap = 1 if ten_st.startswith(("Title", "Heading 1")) else (2 if ten_st.startswith("Heading") else 0)
+            chu_p = p.text.strip().upper()
+            la_de_muc = bool(cap) or (bool(chu_p) and chu_p == p.text.strip() and len(chu_p) < 120
+                                      and any(c.isalpha() for c in chu_p))
+            la_tltk = bool(_TLTK_DE_MUC_RE.fullmatch(p.text.strip()))
+            if la_de_muc or la_tltk:
+                trong_tltk = la_tltk
+                if cap <= 1 and chu_p:
+                    phu_luc = chu_p.startswith("PHỤ LỤC") or (phu_luc and not cap)
+            if trong_tltk:
+                continue
+            _ap_chu_vn_doan(p, giu_hoa=giu_hoa or la_de_muc or phu_luc)
+        elif el.tag == qn("w:tbl") and el in bang_theo_el:
+            if trong_tltk:
+                continue
+            bang = bang_theo_el[el]
+            cot_nv: set[int] = set()
+            for i, hang in enumerate(bang.rows):
+                o_hang = hang.cells
+                if i == 0:
+                    cot_nv = {j for j, o in enumerate(o_hang) if la_cot_nguyen_van(o.text)}
+                for j, o in enumerate(o_hang):
+                    if j in cot_nv and i > 0:
+                        continue
+                    for p in o.paragraphs:
+                        _ap_chu_vn_doan(p, giu_hoa=giu_hoa or phu_luc)
+    return doc
 
 
 def ap_dinh_dang_tai_lieu(doc: Any, co_chu: int = CO_CHU_CHUAN,
@@ -136,7 +558,7 @@ def ap_dinh_dang_tai_lieu(doc: Any, co_chu: int = CO_CHU_CHUAN,
     for p in doc.paragraphs:
         for r in p.runs:
             if lam_sach:
-                _lam_sach_run(r)      # giữ run mang mã trường (vá 06/09/2026)
+                _lam_sach_run(r, giu_o_kiem=True)  # giữ run mang mã trường (vá 06/09/2026) và ô kiểm biểu mẫu
             _dat(r, co_chu)
     for bang in doc.tables:
         for hang in bang.rows:
@@ -144,8 +566,10 @@ def ap_dinh_dang_tai_lieu(doc: Any, co_chu: int = CO_CHU_CHUAN,
                 for p in o.paragraphs:
                     for r in p.runs:
                         if lam_sach:
-                            _lam_sach_run(r)
+                            _lam_sach_run(r, giu_o_kiem=True)
                         _dat(r, CO_CHU_BANG)
+    if lam_sach:
+        ap_chuan_chu_vn_tai_lieu(doc)  # chuẩn chữ tiếng Việt K11 (06/12/2026) — sau làm sạch ký tự trang trí
     return doc
 
 
@@ -179,31 +603,79 @@ def _run_chua_ma_truong(r: Any) -> bool:
             or el.find(qn("w:instrText")) is not None)
 
 
-def _lam_sach_run(r: Any) -> None:
+def _lam_sach_run(r: Any, giu_o_kiem: bool = False) -> None:
     """Làm sạch một run — chỉ ghi lại khi văn bản THẬT SỰ đổi và run không mang
     mã trường (mỗi lần gán là một lần dựng lại run, không gán vô cớ)."""
     if not r.text or _run_chua_ma_truong(r):
         return
-    sach = lam_sach_van_ban(r.text)
+    sach = lam_sach_van_ban(r.text, giu_o_kiem=giu_o_kiem)
     if sach != r.text:
         r.text = sach
 
 
-def lam_sach_tai_lieu(doc: Any) -> Any:
+def lam_sach_tai_lieu(doc: Any, giu_hoa: bool = False) -> Any:
     """CHỈ làm sạch ký tự trang trí trong mọi run/ô bảng — KHÔNG đụng font/cỡ.
 
     Dành cho bộ render đã tự quản font theo HỒ SƠ TẠP CHÍ (md2docx_vn: G7 bản
     thảo, G10 gói nộp) — áp font chuẩn 13pt lên đó sẽ đè hồ sơ 12pt/cách dòng
     2.0 của tạp chí, sai theo chiều ngược lại. Run mang mã trường (Mục lục, số
     trang) được giữ nguyên — xem _run_chua_ma_truong.
+
+    `giu_hoa=True` = MẪU CHÍNH THỨC của cơ quan ⇒ giữ chữ in hoa của mẫu. Ô kiểm ☐/☑/☒ luôn được giữ (biểu mẫu).
     """
     for p in doc.paragraphs:
         for r in p.runs:
-            _lam_sach_run(r)
+            _lam_sach_run(r, giu_o_kiem=True)
     for bang in doc.tables:
         for hang in bang.rows:
             for o in hang.cells:
                 for p in o.paragraphs:
                     for r in p.runs:
-                        _lam_sach_run(r)
+                        _lam_sach_run(r, giu_o_kiem=True)
+    ap_chuan_chu_vn_tai_lieu(doc, giu_hoa=giu_hoa)  # chuẩn chữ tiếng Việt K11 (06/12/2026) — sau làm sạch
     return doc
+
+
+def main(argv: Any = None) -> int:
+    """CLI cho tệp .md VIẾT TAY (không có bộ sinh — README gói nộp, SOP, phiếu soạn tay): chạy khô mặc định, in số dòng
+    sẽ đổi và mẫu; `--ap-dung` mới ghi. Mã thoát: 0 không cần đổi / đã ghi · 1 chạy khô có dòng cần đổi · 2 lỗi."""
+    import argparse  # noqa: PLC0415
+    import sys  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    for luong in (sys.stdout, sys.stderr):  # Windows: ép UTF-8 (luật §0.9)
+        try:
+            luong.reconfigure(encoding="utf-8")
+        except (AttributeError, ValueError):
+            pass
+    ap = argparse.ArgumentParser(description="Cửa ra Markdown: áp chuẩn chữ tiếng Việt K11 cho tệp .md người đọc.")
+    ap.add_argument("--md", type=Path, nargs="+", required=True, help="tệp .md cần chuẩn hoá")
+    ap.add_argument("--giu-hoa", action="store_true", help="mẫu chính thức: giữ chữ in hoa của mẫu")
+    ap.add_argument("--ap-dung", action="store_true", help="ghi tệp (mặc định CHẠY KHÔ)")
+    a = ap.parse_args(argv)
+    ma = 0
+    for p in a.md:
+        if not p.is_file() or p.suffix.lower() != ".md":
+            print(f"❌ không phải tệp .md: {p.as_posix()}", file=sys.stderr)
+            return 2
+        cu = p.read_text(encoding="utf-8")
+        moi = chuan_hoa_chu_vn(cu, giu_hoa=a.giu_hoa)
+        doi = [(i, x, y) for i, (x, y) in enumerate(zip(cu.split("\n"), moi.split("\n")), 1) if x != y]
+        if not doi:
+            print(f"✓ {p.as_posix()}: đã đúng chuẩn chữ")
+            continue
+        if a.ap_dung:
+            luu_md(p, cu, giu_hoa=a.giu_hoa)
+            print(f"✓ {p.as_posix()}: đã ghi {len(doi)} dòng chuẩn hoá")
+        else:
+            ma = 1
+            print(f"• {p.as_posix()}: {len(doi)} dòng sẽ đổi (chạy khô — thêm --ap-dung để ghi)")
+            for i, x, y in doi[:3]:
+                print(f"    dòng {i}: {x.strip()[:90]}\n         → {y.strip()[:90]}")
+    if CANH_BAO_BAO_TOAN:
+        print(f"⚠ {len(CANH_BAO_BAO_TOAN)} đoạn giữ nguyên vì phép đổi lệch bảo toàn chữ", file=sys.stderr)
+    return ma
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

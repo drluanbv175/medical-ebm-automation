@@ -64,9 +64,14 @@ def test_that_khi_chua_co_bo_kiem_trinh_bay_la_chua_do_khong_phai_dat():
         kq = C.do(ROOT, ket_lq=LQ_XANH)
         assert {d["o"]["R-TB"]["trang_thai"] for d in kq["cong"]} == {C.KHONG_DO}
         assert kq["ma_thoat"] == 2 and "PR y khoa #540" in kq["toan_he"]["R-TB"]["chi_tiet"][0]
-    else:  # làn #540 đã gộp ⇒ cột đo thật, không còn ⚪ vì thiếu bộ kiểm
+    else:  # làn #540 đã gộp (06/12/2026) ⇒ cột đo THẬT: mọi điểm lưu đi qua cửa ra chung, không còn ⚪
         kq = C.do(ROOT, ket_lq=LQ_XANH)
-        assert {d["o"]["R-TB"]["trang_thai"] for d in kq["cong"]} <= {C.DAT, C.LOI}
+        r_tb = {d["cong"]: d["o"]["R-TB"] for d in kq["cong"]}
+        assert {o["trang_thai"] for o in r_tb.values()} == {C.DAT}, {c: o["chi_tiet"] for c, o in r_tb.items()}
+        assert kq["toan_he"]["R-TB"]["trang_thai"] == C.DAT, kq["toan_he"]["R-TB"]["chi_tiet"]
+        # xanh vì ĐÃ đo, không phải vì không có gì để đo
+        assert kq["toan_he"]["R-TB"]["so_lieu"]["so_diem_luu"] > 0 and r_tb["G6"]["so_lieu"]["so_diem_luu"] > 0
+        assert kq["ma_thoat"] == 0
 
 
 # ───────────────────────────────────────────────────────────────────────────── ⚪ không bao giờ xanh

@@ -2539,26 +2539,26 @@ def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
 
     if out_path is not None and HAS_MATPLOTLIB and fitted:
         try:
-            import matplotlib
-            matplotlib.use("Agg")
-            import matplotlib.pyplot as plt
-            fig, ax = plt.subplots(figsize=(9, 6))
+            # Chuẩn trình bày chung của hình (06/12/2026): phông có chân, dấu phẩy thập phân, p theo K9, không tiêu
+            # đề trong hình (chú thích hình nằm ở văn bản), lưu qua cửa ra `bieu_do_chung.luu` — không savefig rời.
+            import bieu_do_chung as BDC  # noqa: PLC0415
+
+            plt = BDC.plt_chuan()
+            fig, ax = plt.subplots(figsize=(7, 4.6))
             colors = ["#2E9FDF", "#E7B800", "#66C2A5", "#FC8D62"]
             for (g, kmf), color in zip(fitted.items(), colors):
                 kmf.plot_survival_function(ax=ax, color=color, ci_show=True)
             if "logrank_p" in result:
-                ax.text(0.65, 0.08, f"Log-rank p = {result['logrank_p']}",
-                        transform=ax.transAxes, fontsize=11,
+                ax.text(0.65, 0.08, f"Log-rank: {BDC.p_chu(result['logrank_p'])}",
+                        transform=ax.transAxes,
                         bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
             ax.set_xlabel("Thời gian theo dõi")
             ax.set_ylabel("Xác suất không có biến cố")
-            ax.set_title(f"Kaplan-Meier — {group_col}")
-            ax.legend()
+            ax.legend(title=str(group_col))
             ax.set_ylim(0, 1.05)
             ax.grid(alpha=0.3)
-            plt.tight_layout()
-            plt.savefig(out_path, dpi=300, bbox_inches="tight")
-            plt.close(fig)
+            BDC.dinh_dang_truc(ax, "vi")
+            BDC.luu(fig, Path(out_path), dinh_dang=(Path(out_path).suffix.lstrip(".") or "png",))
             result["plot_path"] = str(out_path)
         except Exception as e:
             result["plot_error"] = str(e)

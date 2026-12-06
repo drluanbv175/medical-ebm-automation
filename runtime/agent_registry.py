@@ -351,14 +351,16 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 06/12/2026: gộp nhánh chính (tới 0191bbbe merge: gộp nhánh chính (đã có #533) vào #534 — gỡ xung đột sổ…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới fe5b8fb0 merge: gộp nhánh #534 (đã gộp nhánh chính có #533) vào #538 —…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 06/12/2026: gộp nhánh chính (tới 2cd9d365 Merge pull request #541 from drluanbv175/feat/quasi-tron-…) — gỡ xung đột sổ
 # đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 06/12/2026: dieu-phoi-nghien-cuu học cửa vào chung (tools/cua_vao_cong.py), Q7 lớp quy chuẩn và ma trận chuỗi
-# chuẩn (tools/chuoi_chuan_cong.py); gộp nhánh chính tới 004dbc31 (#537 đo lặp G6) — sinh lại manifest.
-# 06/12/2026: viết lệnh in hợp đồng cửa vào thành lệnh đầy đủ (token `hop-dong` trơn bị bộ kiểm định tuyến
-# agent của repo gốc hiểu là tên agent treo) — sinh lại manifest.
+# 06/12/2026: gộp nhánh chính (tới 004dbc31 chore(deps): Bump minimatch in /chronic-care-clinic-os (#511)) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 4a860cf7 Merge pull request #540 from drluanbv175/feat/trinh-bay-…) — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "1493b755b04054567e997a6611185bbb3ad14e4eb654deb878481151f4b5e99b"
+    "b27a0fcccbe62aaa987ca2741343304a665cc704e650320064616cec786b3ffa"
 )
 
 MINIMUM_AGENT_COUNT = 64

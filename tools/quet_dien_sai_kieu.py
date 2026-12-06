@@ -100,7 +100,12 @@ LE_TOI_DA = 4
 SO_LON_RE = re.compile(r"(?<![\w.-])(?<!\d,)(?:(?<=\d/)|(?<!/))\d{5,}(?![\w.-])(?!,\d)(?:(?=/\d)|(?!/))")
 #: số định danh, không phải số đếm («seed 20261115», «hạt giống 20261115», «mã 40062», «số 3869») — không nhóm nghìn
 #: (chấp nhận dấu nhấn mạnh Markdown giữa nhãn và số: «Random seed:** 20261028»)
-NGU_CANH_MA_RE = re.compile(r"(?:seed|hạt giống|mã|ID|ISSN|NCT|số hiệu|số)\s*[*_]*\s*[:=]?\s*[*_]*\s*$", re.I)
+# 06/12/2026: thêm số liên lạc và số định danh cá nhân của CHÍNH người khai trên biểu mẫu (điện thoại, CCCD/CMND —
+# trường bắt buộc của mẫu đăng ký đề tài, phiếu đồng ý phải ghi số liên hệ cho người tham gia) và mẫu «dạng 20270119»
+# — đều là định danh, không phải số đếm (đo trên hồ sơ BVQY175 thật: 100% báo «nhóm nghìn» ở các trường này là báo
+# giả).
+NGU_CANH_MA_RE = re.compile(r"(?:seed|hạt giống|mã|ID|ISSN|NCT|số hiệu|số|dạng|điện thoại|mobile|đt|sđt|fax|cccd|cmnd|"
+                            r"cmtqđ|định danh(?: cá nhân)?(?:/\w+)?)\s*[*_]*\s*[:=]?\s*[*_]*\s*$", re.I)
 #: nhãn thông điệp K11 của luật số lớn (bộ giả lập lọc theo nhãn này)
 NHAN_SO_LON = "số từ 5 chữ số chưa nhóm nghìn — viết 10.000"
 
