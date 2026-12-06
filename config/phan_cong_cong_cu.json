@@ -1730,6 +1730,20 @@
     "nt:khoa_hoc": "mô hình hiệu ứng và không đồng nhất đúng SAP"
    }
   },
+  "mo_hinh_do_lap.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "phân tích đo lặp dạng dài: mô hình hỗn hợp tuyến tính hệ số chặn ngẫu nhiên theo người (REML, bậc tự do Satterthwaite giải tích) hoặc GEE tương quan trao đổi được, sai số chuẩn vững (liên tục/nhị phân–logit) + kiểm xu hướng tuyến tính — một nguồn sự thật cho loại «do_lap» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_do_lap_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "phương pháp tính đến tương quan trong người (Laird–Ware 1982; Zeger–Liang 1986); bậc tự do Satterthwaite giữ sai lầm loại I gần 0,05 khi mẫu nhỏ (Luke 2017)",
+    "nt:tai_lap": "khớp R lme4 + pbkrtest, geepack và SPSS MIXED/GENLIN trên cùng dữ liệu"
+   }
+  },
   "mo_trong_phan_mem.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
