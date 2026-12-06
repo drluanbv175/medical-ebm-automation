@@ -73,6 +73,17 @@ tính lại:
     tỷ lệ bỏ cuộc (bảo thủ: mô hình hỗn hợp vẫn dùng mọi lần đo sẵn có). Kiểm ĐỘC LẬP bằng phương sai GLS chính xác của
     hệ số tương tác (tests/test_tron_vong_do_lap_20261206.py).
 
+  • competing_risks (06/12/2026, phần B M2 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_canh_tranh) — hai nhóm (phơi
+    nhiễm/can thiệp p, còn lại 1 − p), kết cục là thời gian đến biến cố QUAN TÂM khi có biến cố CẠNH TRANH; phân tích
+    chính là mô hình hazard dưới phân phối Fine–Gray (ước lượng chính SHR). Công thức kiểu Schoenfeld cho hazard dưới
+    phân phối của Latouche, Porcher & Chevret (Stat Med 2004;23:3263–74, PMID 15490425 — hiệp biến nhị phân độc lập),
+    viết lại nguyên dạng ở Tanaka (J Epidemiol 2024;34:595–9, PMID 38910129, toàn văn PMC11564069):
+        N = (z₁₋α/₂ + z₁₋β)² / (log²(SHR) · ψ · p(1 − p))   (tổng số người, làm tròn lên)
+    ψ là tỷ lệ người QUAN SÁT được biến cố quan tâm trong thời gian theo dõi (gộp hai nhóm, đã tính cả kiểm duyệt và
+    biến cố cạnh tranh — biến cố cạnh tranh làm ψ nhỏ đi nên N lớn lên); số biến cố quan tâm cần có = N·ψ. Lực của N
+    đã khai: Φ(|log SHR|·√(N·ψ·p(1 − p)) − z₁₋α/₂). Xấp xỉ chuẩn ĐÚNG như bài (hazard dưới phân phối tỷ lệ). Kiểm
+    ĐỘC LẬP bằng nghịch đảo hàm lực và hằng số tính tay (tests/test_tron_vong_canh_tranh_20261206.py).
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, case_series, MR kết cục nhị phân, và trước–sau KHÔNG
 ghép cặp — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -87,6 +98,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py truoc-sau --hieu-ung 5 --sd 12 --tuong-quan 0.5
     python3 tools/co_mau_bien_the.py truoc-sau --p-chi-sau 0.25 --p-chi-truoc 0.10
     python3 tools/co_mau_bien_the.py do-lap --sd 20 --tuong-quan 0.5 --hieu-ung -1 --thoi-diem 0 2 4 6
+    python3 tools/co_mau_bien_the.py canh-tranh --shr 1.33 --psi 0.07 --ty-le-nhom 0.5
 """
 
 from __future__ import annotations
@@ -104,7 +116,7 @@ _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
-                       "before_after", "repeated_measures")
+                       "before_after", "repeated_measures", "competing_risks")
 BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
@@ -113,7 +125,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  # 05/12/2026: không lồng ngoặc — chuỗi này được bọc thêm một cặp ngoặc ở đề cương nộp
                  "interrupted_time_series": "Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160",
                  "before_after": "Dupont & Plummer 1990, PMID 2161310; Connor 1987, PMID 3567305",
-                 "repeated_measures": "Heo & Leon 2010, PMID 20496206; Heo & Leon 2009, PMID 19153969"}
+                 "repeated_measures": "Heo & Leon 2010, PMID 20496206; Heo & Leon 2009, PMID 19153969",
+                 "competing_risks": "Latouche 2004, PMID 15490425; Tanaka 2024, PMID 38910129"}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -121,7 +134,7 @@ NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan"
 #: Bắt chéo: mỗi người nhận CẢ HAI can thiệp — «nhóm» là hai TRÌNH TỰ (AB/BA), n/2 người mỗi trình tự.
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
-           "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2}
+           "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
@@ -129,6 +142,7 @@ N_MR_TOI_DA = 100_000_000
 N_BAT_CHEO_TOI_DA = 100_000
 N_TRUOC_SAU_TOI_DA = 100_000
 N_DO_LAP_TOI_DA = 1_000_000
+N_CANH_TRANH_TOI_DA = 10_000_000
 
 
 def _vn(x: float, le: int) -> str:
@@ -623,6 +637,74 @@ def _tinh_do_lap(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
 
 
+# ─────────────────────────────────────────────── nguy cơ cạnh tranh, hazard dưới phân phối Fine–Gray (Latouche 2004)
+def _kiem_canh_tranh(shr: float, psi: float, ty_le_nhom: float, alpha: float) -> None:
+    if not (shr > 0 and math.isfinite(shr)) or shr == 1 or not 0 < psi < 1 or not 0 < ty_le_nhom < 1 \
+            or not 0 < alpha < 1:
+        raise ValueError("shr phải > 0 và ≠ 1, 0 < psi < 1, 0 < ty_le_nhom < 1 và 0 < alpha < 1")
+
+
+def luc_canh_tranh(n: int, shr: float, psi: float, ty_le_nhom: float = 0.5, alpha: float = 0.05) -> float:
+    """Lực hai phía (xấp xỉ chuẩn của Latouche 2004) phát hiện `shr` với tổng `n` người: Φ(|log SHR|·√(n·ψ·p(1 − p)) −
+    z₁₋α/₂)."""
+    _kiem_canh_tranh(shr, psi, ty_le_nhom, alpha)
+    if int(n) != n or n < 2:
+        raise ValueError("tổng số người phải là số nguyên ≥ 2")
+    return _N.cdf(abs(math.log(shr)) * math.sqrt(n * psi * ty_le_nhom * (1 - ty_le_nhom)) - _N.inv_cdf(1 - alpha / 2))
+
+
+def co_mau_canh_tranh(shr: float, psi: float, ty_le_nhom: float = 0.5, alpha: float = 0.05,
+                      luc: float = 0.80) -> Dict[str, Any]:
+    """N = ⌈(z₁₋α/₂ + z₁₋β)²/(log²(SHR)·ψ·p(1 − p))⌉ người (Latouche 2004); số biến cố quan tâm cần có = ⌈N·ψ⌉."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    _kiem_canh_tranh(shr, psi, ty_le_nhom, alpha)
+    thuc = (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 / (math.log(shr) ** 2 * psi * ty_le_nhom
+                                                                 * (1 - ty_le_nhom))
+    n = max(2, math.ceil(thuc - 1e-9))
+    if n > N_CANH_TRANH_TOI_DA:
+        raise ValueError(f"cỡ mẫu vượt {N_CANH_TRANH_TOI_DA} người — kiểm lại SHR/tỷ lệ biến cố quan tâm")
+    return {"n": n, "n_thuc": thuc, "bien_co": math.ceil(n * psi - 1e-9),
+            "luc": luc_canh_tranh(n, shr, psi, ty_le_nhom, alpha)}
+
+
+def _tinh_canh_tranh(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh nguy cơ cạnh tranh của `tinh` (Latouche 2004): shr, psi (tỷ lệ quan sát được biến cố quan tâm), tuỳ chọn
+    ty_le_nhom (mặc định 0,5), n (TỔNG số người đã khai), alpha, luc."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("shr", "tỷ số hazard dưới phân phối (SHR) cần phát hiện, ≠ 1"),
+                       ("psi", "tỷ lệ người quan sát được biến cố QUAN TÂM trong thời gian theo dõi (gộp hai nhóm, đã "
+                               "trừ kiểm duyệt và biến cố cạnh tranh)")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    p = _so(tham_so.get("ty_le_nhom"))
+    p = 0.5 if p is None else p
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    n_khai = _so(tham_so.get("n"))
+    try:
+        kq = co_mau_canh_tranh(so["shr"], so["psi"], p, alpha, luc)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 2:
+                raise ValueError("n (tổng số người) phải là số nguyên ≥ 2")
+            luc_khai = luc_canh_tranh(int(n_khai), so["shr"], so["psi"], p, alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Latouche 2004) — cần ≥ "
+                           f"{_nghin(kq['n'])} người")
+            kq = {**kq, "n": int(n_khai), "bien_co": math.ceil(int(n_khai) * so["psi"] - 1e-9), "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    mo_ta = (f"{_nghin(kq['n'])} người (khoảng {_nghin(kq['bien_co'])} biến cố quan tâm), tính theo công thức của "
+             f"Latouche 2004 cho mô hình hazard dưới phân phối Fine–Gray; lực mẫu {_pt(kq['luc'])} phát hiện SHR "
+             f"{_vs(so['shr'])} với tỷ lệ quan sát được biến cố quan tâm {_vs(so['psi'])} và tỷ lệ nhóm phơi nhiễm "
+             f"{_vs(p)} (xấp xỉ chuẩn của bài, α hai phía {_vs(alpha)})")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -672,6 +754,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_truoc_sau(tham_so)
     if ma == "repeated_measures":
         return _tinh_do_lap(tham_so)
+    if ma == "competing_risks":
+        return _tinh_canh_tranh(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -819,9 +903,11 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
-                 "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n"}
+                 "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
+                 "competing_risks": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
-                  "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung"}
+                  "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
+                  "competing_risks": "shr"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -860,6 +946,11 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
             if ps is not None and pt is not None:
                 psi, delta = ps + pt, (ps - pt) * he_so
                 ts["p_chi_sau"], ts["p_chi_truoc"] = (psi + delta) / 2, (psi - delta) / 2
+        elif ma == "competing_risks":
+            # tỷ số: nhân hệ số trên thang LOG (SHR × 0,8 không phải «hiệu ứng nhỏ hơn» khi SHR < 1)
+            shr = _so(ts.get("shr"))
+            if shr is not None and shr > 0:
+                ts["shr"] = math.exp(math.log(shr) * he_so)
         elif _so(ts.get(_KHOA_HIEU_UNG[ma])) is not None:
             ts[_KHOA_HIEU_UNG[ma]] = _so(ts[_KHOA_HIEU_UNG[ma]]) * he_so
     kq = tinh(ma, ts)
@@ -878,7 +969,8 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR, "
-                                             "bắt chéo, chuỗi thời gian ngắt quãng, trước–sau ghép cặp, đo lặp).")
+                                             "bắt chéo, chuỗi thời gian ngắt quãng, trước–sau ghép cặp, đo lặp, "
+                                             "nguy cơ cạnh tranh).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -931,9 +1023,21 @@ def main(argv: Optional[List[str]] = None) -> int:
     dl.add_argument("--thoi-diem", type=float, nargs="+", required=True, help="các thời điểm đo, vd 0 2 4 6")
     dl.add_argument("--alpha", type=float, default=0.05)
     dl.add_argument("--luc", type=float, default=0.80)
+    ct = sub.add_parser("canh-tranh", help="nguy cơ cạnh tranh — SHR Fine–Gray (Latouche 2004)")
+    ct.add_argument("--shr", type=float, required=True, help="tỷ số hazard dưới phân phối cần phát hiện")
+    ct.add_argument("--psi", type=float, required=True, help="tỷ lệ quan sát được biến cố quan tâm (gộp hai nhóm)")
+    ct.add_argument("--ty-le-nhom", type=float, default=0.5, help="tỷ lệ người ở nhóm phơi nhiễm/can thiệp")
+    ct.add_argument("--alpha", type=float, default=0.05)
+    ct.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "do-lap":
+        if a.lenh == "canh-tranh":
+            kq = tinh("competing_risks", {"shr": a.shr, "psi": a.psi, "ty_le_nhom": a.ty_le_nhom, "alpha": a.alpha,
+                                          "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Nguy cơ cạnh tranh: {kq['mo_ta']}")
+        elif a.lenh == "do-lap":
             kq = tinh("repeated_measures", {"sd": a.sd, "tuong_quan": a.tuong_quan, "hieu_ung": a.hieu_ung,
                                             "thoi_diem": a.thoi_diem, "alpha": a.alpha, "luc": a.luc})
             if kq["loi"]:

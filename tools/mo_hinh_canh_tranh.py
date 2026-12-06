@@ -346,9 +346,15 @@ def phan_tich(hang: List[Dict[str, Any]], thoi_gian: str, su_kien: str, nhom: st
     if epv < EPV_TOI_THIEU:
         canh_bao.append(f"EPV = {epv:.1f} (< {EPV_TOI_THIEU} biến cố quan tâm mỗi hệ số): hệ số có thể lệch và KTC sai "
                         "độ phủ (Peduzzi và cs. 1995, PMID 8543964) — đọc thận trọng, cân nhắc bớt hiệp biến")
+    # 06/12/2026 (trọn vòng thuan_tap_canh_tranh — STROBE 14c «tóm tắt thời gian theo dõi: trung bình và tổng»): tổng
+    # thời gian quan sát và trung vị thời gian quan sát (tới biến cố/kiểm duyệt) theo nhóm và toàn mẫu — G7 chép
+    # nguyên văn, không tự cộng (bộ tự kiểm số của G7 bỏ bản nháp khi một số không có trong tóm tắt).
+    theo_doi = {nhan: {"tong": float(t[m].sum()), "trung_vi": float(np.median(t[m]))}
+                for nhan, m in (("0", g == 0), ("1", g == 1), ("tong", np.ones(len(t), bool)))}
     return {
         "cot": {"thoi_gian": thoi_gian, "su_kien": su_kien, "nhom": nhom, "hiep_bien": list(hiep_bien or [])},
         "n": int(len(t)), "n_nhom": d["n_nhom"], "dem": dem, "thoi_gian_khoang": [float(t.min()), float(t.max())],
+        "theo_doi": theo_doi,
         "he_so": ten, "epv": epv,
         "fine_gray": _bang(ten, fg["beta"], fg["var_vung"]),
         "nguyen_nhan": {"quan_tam": _bang(ten, cs1["beta"], cs1["var_mo_hinh"]),

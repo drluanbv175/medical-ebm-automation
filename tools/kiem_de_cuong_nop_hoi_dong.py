@@ -174,7 +174,12 @@ _DAU_VET_MAY = (
     (re.compile(r"\([^()]{0,24}\bđã\s+(?:chốt|duyệt)\s*\)"), "ghi chú «(… đã chốt)»"),
     (re.compile(r"\bSOP-[A-Z]{1,5}-\d{1,3}\b"), "mã quy trình nội bộ «SOP-…»"),
     (re.compile(r"\bmã\s+(?!ICD|ATC)[A-Z]{3,5}\b(?![-\d])"), "mã thiếu/mã nội bộ («mã KGHS»)"),
-    (re.compile(r"[A-Za-zÀ-ỹ]{3,}\s=\s[0-29]\b(?![.,]?\d)|\bkhác\s+9\b"), "mã biến trong văn xuôi («= 1», «khác 9»)"),
+    # 06/12/2026 (trọn vòng thuan_tap_canh_tranh): giả thuyết H0 «(SHR = 1)» là ký hiệu thống kê hợp lệ, không phải mã
+    # biến — trừ đúng các tỷ số hiệu ứng ≥ 3 chữ (HR/OR/RR 2 chữ vốn không khớp); «ACEi/ARB = 1» vẫn bị bắt. Neo đầu từ
+    # để phép miễn xét TRỌN từ: không có neo, một từ được miễn (vd «csHR») vẫn bị khớp lại từ phần đuôi của nó nếu đuôi
+    # đó không có trong danh sách. Hiện mọi đuôi ≥ 3 chữ của từ được miễn đều cũng được miễn nên neo chưa đổi kết quả.
+    (re.compile(r"(?<![A-Za-zÀ-ỹ])(?!(?:SHR|sHR|csHR|IRR|aIRR|aHR|aOR|aRR|aPR)\s)[A-Za-zÀ-ỹ]{3,}\s=\s[0-29]\b"
+                r"(?![.,]?\d)|\bkhác\s+9\b"), "mã biến trong văn xuôi («= 1», «khác 9»)"),
     (re.compile(r"\b(?:Mức tính mới|Phạm vi tra)\s*:"), "nhãn tự đánh giá nội bộ («Mức tính mới:»)"),
     (re.compile(r";\s*biến\s+[a-z]+[A-Z0-9]"), "nhãn biến lặp trong ngoặc («; biến hbA1c 3 mức»)"),
     # 18/11/2026 — đề cương BTM ghi «Đn1…Đn9» trong khi kế hoạch phân tích ghi «ĐN1…ĐN9» (bộ sinh hạ chữ nhấn mạnh).

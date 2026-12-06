@@ -149,6 +149,18 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                "bat_buoc": ["so_do_luong", "theo_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
     "do_lap_thuan_tap": {"chuan": _STROBE_LUONG + " · kết cục đo lặp: trung bình từng thời điểm theo nhóm kèm KTC 95%",
                          "bat_buoc": ["so_do_luong", "theo_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    # 06/12/2026 (G6 phương án b — M2 nguy cơ cạnh tranh, biến thể competing_risks của `bien_the_thiet_ke`): hình chính
+    # là đường tỷ lệ mắc tích luỹ Aalen–Johansen theo nhóm (1 − Kaplan–Meier ước lượng QUÁ khi có biến cố cạnh tranh —
+    # Austin 2016, PMID 26858290) thay Kaplan–Meier; mã chuỗi thuần tập vẫn đòi forest SHR thô/hiệu chỉnh (STROBE 16a),
+    # mã chuỗi RCT chỉ khuyến nghị (ngẫu nhiên hoá — không hiệu chỉnh nhiễu).
+    "canh_tranh_thuan_tap": {"chuan": _STROBE_LUONG + " · nguy cơ cạnh tranh: tỷ lệ mắc tích luỹ Aalen–Johansen theo "
+                                                     "nhóm (Austin 2016, PMID 26858290)",
+                             "bat_buoc": ["so_do_luong", "cif", "forest_uoc_luong"], "khuyen_nghi": ["thieu"],
+                             "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    "canh_tranh": {"chuan": "CONSORT 2025 (mục 22a–b: luồng theo nhóm) · nguy cơ cạnh tranh: tỷ lệ mắc tích luỹ "
+                            "Aalen–Johansen theo nhóm (Austin 2016, PMID 26858290)",
+                   "bat_buoc": ["so_do_luong", "cif"], "khuyen_nghi": ["thieu", "forest_uoc_luong"],
+                   "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -260,6 +272,11 @@ MAU_SO_DO_LUONG["do_lap_thuan_tap"] = _TRUC_QS[:3] + [
     (_BO_CUOC_DO_LAP, "ghi_nhan", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
     (_KHONG_LAN_DO, "loai", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
     (_DUA_VAO_DO_LAP, "chinh", "", "")]
+# 06/12/2026 (G6 phương án b — M2 nguy cơ cạnh tranh): người mất theo dõi là KIỂM DUYỆT (mã 0) và vẫn được phân tích ⇒
+# luồng giữ đúng hộp của mã chuỗi (thuần tập: chỉ người thiếu thời gian/mã sự kiện/hiệp biến ra khỏi phân tích ca đầy
+# đủ — hộp «Loại khỏi phân tích»; RCT: khuôn CONSORT theo nhóm)
+MAU_SO_DO_LUONG["canh_tranh_thuan_tap"] = MAU_SO_DO_LUONG["cohort"]
+MAU_SO_DO_LUONG["canh_tranh"] = MAU_SO_DO_LUONG["rct"]
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -307,6 +324,7 @@ MAU_SO_DO_LUONG_HOI_CUU["do_lap_thuan_tap"] = _TRUC_HC[:3] + [
      "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
     (_KHONG_LAN_DO, "loai", "", "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
     (_DUA_VAO_DO_LAP, "chinh", "", "")]
+MAU_SO_DO_LUONG_HOI_CUU["canh_tranh_thuan_tap"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
 MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Hồ sơ trong khung chọn mẫu", "chinh", nh, ""),

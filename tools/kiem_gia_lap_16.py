@@ -42,6 +42,9 @@ KICH_BAN = {
     "cohort_truoc_sau": "thuan_tap_truoc_sau",
     # 06/12/2026 — RCT đo lặp (mô hình hỗn hợp nhóm × thời gian): G3 theo bộ tính Heo & Leon 2010, MT-14, CONSORT 22b
     "rct_do_lap": "rct_do_lap",
+    # 06/12/2026 — thuần tập có tử vong cạnh tranh (Fine–Gray): G3 theo bộ tính Latouche 2004, SHR + HR theo nguyên nhân
+    # + tỷ lệ mắc tích luỹ Aalen–Johansen
+    "cohort_canh_tranh": "thuan_tap_canh_tranh",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

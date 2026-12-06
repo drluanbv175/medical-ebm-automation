@@ -489,6 +489,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     kb["thuan_tap_truoc_sau"] = _truoc_sau(coh, vi, tt)  # 05/12/2026: trước–sau ghép cặp (McNemar, t ghép cặp)
     kb["rct_do_lap"] = _do_lap(rct, vi)  # 06/12/2026: RCT đo lặp (mô hình hỗn hợp nhóm × thời gian)
+    # 06/12/2026: thuần tập có tử vong cạnh tranh (Fine–Gray) — kế thừa thuần tập sống còn đã có hồ sơ trọn vòng
+    kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -2238,6 +2240,190 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
                         "đo thiếu là MAR; chỉ người có điện thoại nhận tin nhắn")}
     dl["ho_so_tron_vong"] = hs
     return dl
+
+
+#: 06/12/2026 (phần B M2 — kịch bản trọn vòng nguy cơ cạnh tranh): tham số MÔ PHỎNG. Tỷ lệ mắc tích luỹ gãy xương 36
+#: tháng ở nhóm không phơi nhiễm 8% và tử vong trước gãy xương khoảng 12% là GIẢ ĐỊNH (chưa có số liệu tại cơ sở); SHR
+#: 1,33 lấy từ RR 1,33 của Zhou 2016 (PMID 26462494). ψ = tỷ lệ quan sát được gãy xương sau mất dấu 10% (bảo thủ).
+#: 06/12/2026 (lượt 5 trọn vòng): tỷ lệ nhóm phơi nhiễm 0,3 — đúng tỷ lệ bộ sinh dữ liệu mô phỏng gán cho biến nhị phân
+#: (`gia_lap_tron_vong.sinh_du_lieu`, Bernoulli 0,3). Bản đầu khai 0,5 không lý do: với Latouche 2004 p(1 − p) đạt cực
+#: đại ở 0,5 nên đó là giả định cho N NHỎ NHẤT (4542 người) — thiếu lực khi nhóm phơi nhiễm chỉ khoảng 30%.
+CANH_TRANH = {"n_phan_tich": 5407, "n_tuyen": 6008, "shr": 1.33, "psi": 0.085, "ty_le_nhom": 0.3, "cif0_36": 0.08,
+              "chet_36": 0.12, "mat_dau": 0.10, "bo_hs": 0.10, "toi_da": 36, "moc_cif": [12, 24, 36]}
+
+
+def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THUẦN TẬP CÓ NGUY CƠ CẠNH TRANH (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ là một PR:
+    hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ canh_tranh, M2).
+
+    Kế thừa thuần tập PPI–gãy xương phân tích sống còn (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc,
+    `nen_g0_tu`; tiêu đề riêng `tieu_de`). Bản gốc KIỂM DUYỆT người tử vong — ở người từ 60 tuổi tử vong là biến cố
+    CẠNH TRANH (xảy ra thì gãy xương không còn xảy ra được): 1 − Kaplan–Meier ước lượng quá tỷ lệ mắc tích luỹ, HR Cox
+    chỉ là hazard theo nguyên nhân (Austin 2016, PMID 26858290) — chính hạn chế mà hồ sơ gốc tự nêu ở G6.5/G8. Ở đây
+    kết cục mã 0/1/2 (kiểm duyệt · gãy xương · tử vong trước gãy xương); phân tích chính Fine–Gray (SHR hiệu chỉnh),
+    báo kèm HR theo nguyên nhân cho cả hai loại biến cố và tỷ lệ mắc tích luỹ Aalen–Johansen ở tháng 12, 24, 36. Khối
+    `gate_params.G1.bien_the_thiet_ke` mã «competing_risks» ⇒ G3 theo bộ tính Latouche 2004. Mọi số liệu là MÔ PHỎNG."""
+    p = CANH_TRANH
+    ct = _sao(sc, id_test="cohort_canh_tranh", goc="thuan_tap_phoi_nhiem", nen_g0_tu="thuan_tap_song_con",
+              mo_ta="Thuần tập hồi cứu, thời gian đến gãy xương có tử vong cạnh tranh (Fine–Gray, SHR)",
+              tieu_de=("Sử dụng thuốc ức chế bơm proton kéo dài và nguy cơ gãy xương khi có tử vong cạnh tranh ở người "
+                       "từ 60 tuổi điều trị ngoại trú: nghiên cứu thuần tập hồi cứu phân tích nguy cơ cạnh tranh"),
+              bien_the={"canh_tranh": {"thoi_gian": "thoi_gian_den_bien_co", "su_kien": "ket_cuc_theo_doi",
+                                       "toi_da": p["toi_da"], "shr": p["shr"], "cif0": p["cif0_36"],
+                                       "chet": p["chet_36"], "mat_dau": p["mat_dau"]}})
+    bs = ct["bien_so"]
+    bs["bo_bien"] = [d for d in bs["bo_bien"] if d[0] not in ("gay_xuong", "thoi_gian_den_gay")] + [
+        ("ket_cuc_theo_doi", "radio", "Kết cục khi kết thúc theo dõi (BIẾN CỐ — mã nguy cơ cạnh tranh)",
+         "0, Kiểm duyệt (hết 36 tháng hoặc mất dấu, chưa gãy xương) | 1, Gãy xương mới | 2, Tử vong trước khi gãy "
+         "xương", "", "", ""),
+        ("thoi_gian_den_bien_co", "text", "Thời gian đến gãy xương, tử vong hoặc kiểm duyệt (tháng)", "", "number",
+         "0", "36")]
+    bs["ma_tran"] = [d for d in bs["ma_tran"] if d[3] not in ("thoi_gian_den_gay", "gay_xuong", "so_thang_ppi")] + [
+        ("1", "Số tháng dùng PPI liên tục trước ngày bắt đầu theo dõi", "mo_ta", "so_thang_ppi", "lien_tuc", "PN2",
+         "Đơn thuốc cấp phát", "Đặc điểm nền (Bảng 1)"),
+        ("1", "Thời gian đến gãy xương đầu tiên khi có tử vong cạnh tranh (kiểm duyệt khi mất dấu hoặc hết 36 tháng)",
+         "ket_cuc_chinh", "thoi_gian_den_bien_co", "thoi_gian_den_su_kien", "KC1", "Hồ sơ (ngày biến cố/kiểm duyệt)",
+         "§4"),
+        ("1", "Kết cục khi kết thúc theo dõi (0 = kiểm duyệt, 1 = gãy xương, 2 = tử vong trước gãy xương)", "su_kien",
+         "ket_cuc_theo_doi", "danh_dinh", "SK1", "Hồ sơ + phim X-quang + giấy báo tử", "§4")]
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    ket_cuc = "Thời gian đến gãy xương đầu tiên khi có tử vong cạnh tranh"
+    do_kc = ("Số tháng từ ngày bắt đầu theo dõi đến gãy xương mới có phim xác nhận; tử vong trước gãy xương là biến cố "
+             "cạnh tranh (không kiểm duyệt); kiểm duyệt khi mất dấu hoặc hết 36 tháng")
+    moc = "Theo dõi tối đa 36 tháng; tỷ lệ mắc tích luỹ báo ở tháng 12, 24 và 36"
+    g0.update({"primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+               "outcomes": [ket_cuc, "Tử vong trước gãy xương (biến cố cạnh tranh)",
+                            "Tỷ lệ mắc tích luỹ gãy xương ở tháng 12, 24 và 36"],
+               "hypothesis_h0": ("Hazard dưới phân phối của gãy xương ở nhóm dùng PPI kéo dài bằng nhóm không dùng "
+                                 "(SHR = 1)"),
+               "hypothesis_h1": ("Hazard dưới phân phối của gãy xương ở nhóm dùng PPI kéo dài khác nhóm không dùng "
+                                 "(SHR ≠ 1)")})
+    g1.update({
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "thời gian đến sự kiện"},
+        "objectives": ["So sánh tỷ lệ mắc tích luỹ gãy xương trong 36 tháng giữa người từ 60 tuổi dùng thuốc ức chế "
+                       "bơm proton kéo dài và người không dùng, khi tử vong là biến cố cạnh tranh"],
+        "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú, dùng PPI ≥ 12 tháng có làm tăng nguy cơ tuyệt "
+                              "đối gãy xương (tỷ lệ mắc tích luỹ, SHR) so với không dùng khi tính đến tử vong cạnh "
+                              "tranh không?"),
+        "secondary_outcomes": ["Tử vong trước gãy xương (biến cố cạnh tranh) — HR theo nguyên nhân",
+                               "Tỷ lệ mắc tích luỹ gãy xương ở tháng 12, 24 và 36 theo nhóm"],
+        "design_rationale": vi("Câu hỏi tác hại (G0 harm) trên hồ sơ ngoại trú có sẵn — thuần tập hồi cứu; ở người từ "
+                               "60 tuổi tử vong trong 36 tháng không hiếm và ngăn gãy xương xảy ra, nên phân tích "
+                               "thời gian đến biến cố theo khung nguy cơ cạnh tranh (Fine–Gray) thay cho Cox coi tử "
+                               "vong là kiểm duyệt")})
+    g1["estimand"] = {**g1["estimand"], "variable": ket_cuc,
+                      "intercurrent_events_strategy": ("Tử vong trước gãy xương: chiến lược biến cố cạnh tranh "
+                                                       "(composite không gộp — giữ là biến cố riêng, ước lượng tỷ lệ "
+                                                       "mắc tích luỹ có tính tử vong); ngừng PPI sau ngày bắt đầu: "
+                                                       "chiến lược theo phơi nhiễm ban đầu"),
+                      "population_summary_measure": ("Tỷ số hazard dưới phân phối (SHR) hiệu chỉnh và tỷ lệ mắc "
+                                                     "tích luỹ gãy xương ở tháng 36 theo nhóm")}
+    g1["bien_the_thiet_ke"] = {
+        "ma": "competing_risks",
+        "ly_do": ("Người từ 60 tuổi có nguy cơ tử vong đáng kể trong 36 tháng; tử vong ngăn gãy xương xảy ra nên coi "
+                  "là kiểm duyệt làm 1 − Kaplan–Meier ước lượng quá nguy cơ gãy xương — câu hỏi về nguy cơ tuyệt đối "
+                  "cần mô hình hazard dưới phân phối"),
+        "bien_co_quan_tam": "Gãy xương mới có phim X-quang xác nhận (mã 1 của biến kết cục theo dõi)",
+        "bien_co_canh_tranh": ("Tử vong do mọi nguyên nhân trước gãy xương (mã 2), xác định qua giấy báo tử và hồ sơ "
+                               "hành chính; một loại biến cố cạnh tranh duy nhất"),
+        "uoc_luong": ("Ước lượng chính SHR Fine–Gray hiệu chỉnh tuổi, corticoid toàn thân và loãng xương (câu hỏi "
+                      "nguy cơ tuyệt đối); báo kèm HR theo nguyên nhân của gãy xương và của tử vong"),
+        "moc_cif": "Tỷ lệ mắc tích luỹ Aalen–Johansen của gãy xương theo nhóm ở tháng 12, 24 và 36",
+        "co_mau": {
+            "phuong_phap": ("Latouche 2004 — mô hình hazard dưới phân phối, hiệp biến nhị phân: N = (z₁₋α/₂ + "
+                            "z₁₋β)²/(log²(SHR)·ψ·p(1 − p)), ψ là tỷ lệ quan sát được biến cố quan tâm"),
+            "nguon": ("PMID 15490425 (Latouche 2004); công thức viết lại nguyên dạng ở PMID 38910129 (Tanaka 2024); "
+                      "SHR 1,33 lấy từ RR 1,33 của Zhou 2016 (PMID 26462494); ψ 0,085 giả định từ tỷ lệ mắc tích luỹ "
+                      "8% ở nhóm không phơi nhiễm và mất dấu 10%; tỷ lệ nhóm phơi nhiễm 0,3 giả định, chưa có số "
+                      "liệu tỷ lệ dùng PPI dài hạn tại cơ sở (N lớn hơn thiết kế hai nhóm bằng nhau vì p(1 − p) < "
+                      "0,25)"),
+            "ket_qua": f"{p['n_phan_tich']} người phân tích được; lực 80,0%",
+            "tham_so": {"shr": p["shr"], "psi": p["psi"], "ty_le_nhom": p["ty_le_nhom"], "n": p["n_phan_tich"],
+                        "alpha": 0.05, "luc": 0.80}}}
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "HR", "effect_size": p["shr"], "p_event": p["psi"], "dropout": p["bo_hs"],
+               "effect_source": ("PMID: 26462494 (Zhou 2016, Osteoporos Int) — PPI và gãy xương mọi vị trí RR 1,33 "
+                                 "(KTC 95% 1,15–1,54); dùng làm SHR giả định (Tanaka 2024, PMID 38910129: SHR ≈ HR "
+                                 "theo nguyên nhân × tỷ số sống còn hai nhóm khi biến cố quan tâm hiếm)"),
+               "p_event_source": vi("Giả định ψ = 8,5% quan sát được gãy xương trong 36 tháng (tỷ lệ mắc tích luỹ 8% "
+                                    "ở nhóm không dùng PPI, mất dấu 10%) — chưa có số liệu tại cơ sở"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính nguy cơ cạnh tranh Latouche 2004)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Latouche 2004 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 10% hồ sơ thiếu dữ liệu theo "
+                                        f"dõi ⇒ {p['n_tuyen']} hồ sơ")})
+    hs = copy.deepcopy(sc["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "PPI kéo dài và nguy cơ gãy xương khi có tử vong cạnh tranh"}
+    hs["tra_loi_G4"] = [
+        (r"^gia dinh", "Hazard dưới phân phối tỷ lệ — kiểm bằng tương tác nhóm × log thời gian (Wald vững); EPV ≥ 10 "
+                       "tính trên số gãy xương"),
+        (r"kich ban cu the", "Mô hình Fine–Gray không hiệu chỉnh biến nhiễu (SHR thô)"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"^gia dinh", r"kich ban cu the")]]
+    ts_ct = {"loai_dac_thu": "canh_tranh", "thoi_gian": "thoi_gian_den_bien_co", "su_kien": "ket_cuc_theo_doi",
+             "nhom": "ppi_dai_han", "covariates": ["tuoi", "corticoid", "loang_xuong"], "moc_cif": p["moc_cif"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": "Gãy xương khi có tử vong cạnh tranh: SHR hiệu chỉnh (Fine–Gray)", "tham_so": ts_ct},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Mô hình Fine–Gray không hiệu chỉnh biến nhiễu",
+                 "mo_ta": "Độ nhạy: SHR thô (Fine–Gray không hiệu chỉnh)", "ke_thua": True,
+                 "tham_so": {"covariates": []}}]
+    don_vi = "SHR hiệu chỉnh (Fine–Gray)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Gãy xương khi có tử vong cạnh tranh", don_vi, "ct_shr", "G6",
+                       "Tăng hazard dưới phân phối — đọc cùng tỷ lệ mắc tích luỹ theo nhóm"),
+                 _dong("Gãy xương — hazard theo nguyên nhân", "HR theo nguyên nhân (Cox)", "ct_hr_nn", "G6",
+                       "Hướng nguyên nhân; gần SHR khi tử vong không khác giữa hai nhóm"),
+                 _dong("Nhóm nhỏ: nữ", "SHR hiệu chỉnh", "ct_shr", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", "SHR hiệu chỉnh", "ct_shr", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: SHR thô", "SHR (Fine–Gray không hiệu chỉnh)", "ct_shr", "G6_DN_tho",
+                       "Gần SHR hiệu chỉnh khi nhiễu đo được ít")],
+        "muc_2": ("Dùng PPI kéo dài đi kèm hazard dưới phân phối của gãy xương cao hơn (SHR hiệu chỉnh {ct_shr}; KTC "
+                  "95% {ct_shr_duoi}–{ct_shr_tren}; p = {ct_shr_p}), với {ct_bien_co} ca gãy xương và {ct_canh_tranh} "
+                  "ca tử vong trước gãy xương trong {n} người. Tỷ lệ mắc tích luỹ gãy xương ở tháng 36 là "
+                  "{ct_cif1_cuoi}% ở nhóm dùng PPI kéo dài so với {ct_cif0_cuoi}% ở nhóm không dùng — đây là nguy cơ "
+                  "tuyệt đối đã tính tử vong cạnh tranh, khác 1 − Kaplan–Meier. HR theo nguyên nhân của gãy xương là "
+                  "{ct_hr_nn} (KTC 95% {ct_hr_nn_duoi}–{ct_hr_nn_tren}). Hai trục được báo tách riêng: ý nghĩa thống "
+                  "kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR "
+                  "1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Bài đó báo RR từ các nghiên cứu không "
+                  "mô hình hoá tử vong cạnh tranh, nên chỉ đối chiếu chiều và độ lớn; tác giả chưa đọc toàn văn bài "
+                  "này."),
+        "muc_4": ("Điểm mạnh: mô hình hoá tử vong là biến cố cạnh tranh, báo cả SHR lẫn HR theo nguyên nhân như khuyến "
+                  "cáo (Latouche 2013, PMID 23415868), cỡ mẫu {n} người, kiểm chéo R khớp. Hạn chế: nhiễu do chỉ định "
+                  "và nhiễu tồn dư của thiết kế hồi cứu có thể làm SHR cao hơn thực; SHR gộp tác động lên cả gãy xương "
+                  "lẫn tử vong nên không đọc theo hướng nguyên nhân; giả định hazard dưới phân phối tỷ lệ; kết quả chỉ "
+                  "khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: cân nhắc rà soát chỉ định PPI kéo dài ở người cao tuổi có nguy cơ gãy xương; "
+                  "chưa đủ để đổi khuyến cáo khi chưa có thử nghiệm ngừng thuốc. Hướng tiếp: thuần tập nhiều cơ sở có "
+                  "dữ liệu mật độ xương.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {n} người ({ct_bien_co} ca gãy xương, {ct_canh_tranh} ca tử vong "
+                                            "trước gãy xương), dùng PPI kéo dài đi kèm hazard dưới phân phối của gãy "
+                                            "xương cao hơn: SHR hiệu chỉnh {ct_shr} (KTC 95% {ct_shr_duoi}–"
+                                            "{ct_shr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ "
+                                            "tuyệt đối gãy xương cao hơn khi đã tính tử vong cạnh tranh."),
+        r"khong chua ket cuc phu": ("Tử vong trước gãy xương báo bằng HR theo nguyên nhân; tỷ lệ mắc tích luỹ gãy "
+                                    "xương ở tháng 12, 24, 36 mô tả theo nhóm"),
+        r"mesh terms": "Proton Pump Inhibitors; Fractures, Bone; Aged; Risk Assessment; Proportional Hazards Models"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "PPI kéo dài và nguy cơ gãy xương khi có tử vong cạnh tranh",
+        "ly_do": ("Phân tích nguy cơ cạnh tranh theo SAP, SHR hiệu chỉnh {ct_shr} (KTC 95% {ct_shr_duoi}–"
+                  "{ct_shr_tren}); kiểm chéo R khớp. Còn vài điểm trình bày."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
+                      ("Kết quả — tỷ lệ mắc tích luỹ", "Thêm đường Aalen–Johansen theo nhóm và số người còn nguy cơ "
+                                                       "theo mốc"),
+                      ("Phương pháp — giả định", "Báo kiểm định hazard dưới phân phối tỷ lệ")],
+        "cau_hoi": ["Tử vong trước gãy xương có khác giữa hai nhóm không và điều đó ảnh hưởng SHR thế nào?",
+                    "Vì sao chọn SHR làm ước lượng chính thay cho HR theo nguyên nhân?"]}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": ket_cuc}
+    ct["ho_so_tron_vong"] = hs
+    return ct
 
 
 def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_loi_sap) -> None:  # noqa: PLR0913

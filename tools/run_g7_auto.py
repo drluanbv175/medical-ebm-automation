@@ -1955,9 +1955,113 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_truoc_sau_g6(kq, nguon, f" — {nhan[0]}" if chinh == "truoc_sau" else "")
     elif loai == "do_lap":
         ra += _khoi_do_lap_g6(kq, nguon, f" — {nhan[0]}" if chinh == "do_lap" else "")
+    elif loai == "canh_tranh":
+        ra += _khoi_canh_tranh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "canh_tranh" else "")
     else:
         return []
     return ra + [""]
+
+
+#: nhãn loại kết thúc theo dõi của bảng đếm nguy cơ cạnh tranh
+#: (không in mã 0/1/2 của biến sự kiện: số trong bản nháp phải có nguyên văn trong tóm tắt G6 — `kiem_so_trich_g6`)
+_NHAN_LOAI_BIEN_CO_G6 = (("kiem_duyet", "Kiểm duyệt"), ("quan_tam", "Biến cố quan tâm"),
+                         ("canh_tranh", "Biến cố cạnh tranh"))
+
+
+def _bang_hr_canh_tranh_g6(bang: Any, cot_nhom: str, vai: str = "") -> list[str]:
+    """Bảng HR của một mô hình (Fine–Gray hoặc Cox theo nguyên nhân) — hàng nhóm phơi nhiễm trước, hiệp biến sau; số
+    chép nguyên văn (`hr`, `hr_ci_95`, `p`). `vai` chỉ gắn vào hàng nhóm của mô hình chính."""
+    if not isinstance(bang, dict):
+        return []
+    ra = ["| Biến | HR | 95% CI | p |", "|---|---|---|---|"]
+    for k, v in bang.items():
+        if not isinstance(v, dict):
+            continue
+        ten = f"Nhóm phơi nhiễm `{_mot_dong(cot_nhom, 60)}` (1 so với 0){vai}" if k == "nhom" else \
+            f"`{_mot_dong(k, 60)}` (hiệp biến hiệu chỉnh)"
+        ra.append(f"| {ten} | {_so_g6(v.get('hr'))} | {_ci_g6(v.get('hr_ci_95'))} | {_p_g6(v.get('p'))} |")
+    return ra
+
+
+def _khoi_canh_tranh_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Nguy cơ cạnh tranh — Fine–Gray + Cox theo nguyên nhân + Aalen–Johansen (`phan_tich_thiet_ke_dac_thu.canh_tranh` =
+    `mo_hinh_canh_tranh.phan_tich`) — 06/12/2026 (G6 phương án b, trọn vòng thuan_tap_canh_tranh): G7 không đọc loại này
+    nên §3 kết cục chính của bản thảo chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`),
+    không tự cộng/trừ. STROBE 14c (thời gian theo dõi: tổng và trung vị theo nhóm — khối `theo_doi`), 15 (số biến cố
+    từng loại theo nhóm, tỷ lệ mắc tích luỹ theo mốc), 16a (ước lượng hiệu chỉnh kèm biến hiệu chỉnh; ước lượng thô ở
+    phân tích độ nhạy §5). Ước lượng chính là SHR của nhóm (`uoc_luong_chinh` = «fine_gray.nhom»); HR theo nguyên nhân
+    của CẢ HAI loại biến cố báo kèm (Latouche 2013, PMID 23415868)."""
+    N = NHAN_DOI_CHIEU_G6
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    cot_nhom = str(cot.get("nhom") or "nhóm")
+    hb = [str(x) for x in cot.get("hiep_bien") or []]
+    nn = kq.get("n_nhom") if isinstance(kq.get("n_nhom"), dict) else {}
+    ra = [f"Nguy cơ cạnh tranh (G6, `{nguon}`): {_so_g6(kq.get('n'))} người (nhóm 0: {_so_g6(nn.get('0'))}; nhóm 1: "
+          f"{_so_g6(nn.get('1'))}); {_mot_dong(kq.get('phuong_phap'), 260)} {N}  "]
+    td = kq.get("theo_doi") if isinstance(kq.get("theo_doi"), dict) else {}
+    kh = kq.get("thoi_gian_khoang") if isinstance(kq.get("thoi_gian_khoang"), list) and \
+        len(kq["thoi_gian_khoang"]) == 2 else [None, None]
+    if td:
+        t0, t1, tt_ = (td.get(x) if isinstance(td.get(x), dict) else {} for x in ("0", "1", "tong"))
+        ra.append(f"Thời gian theo dõi (đơn vị của biến `{_mot_dong(cot.get('thoi_gian'), 60)}`): tổng thời gian quan "
+                  f"sát {_so_g6(tt_.get('tong'))} (nhóm 0: {_so_g6(t0.get('tong'))}; nhóm 1: {_so_g6(t1.get('tong'))}); "
+                  f"trung vị thời gian quan sát tới biến cố hoặc kiểm duyệt {_so_g6(tt_.get('trung_vi'))} (nhóm 0: "
+                  f"{_so_g6(t0.get('trung_vi'))}; nhóm 1: {_so_g6(t1.get('trung_vi'))}); khoảng {_so_g6(kh[0])} đến "
+                  f"{_so_g6(kh[1])} {N}  ")
+    else:
+        ra.append(f"Thời gian theo dõi: từ {_so_g6(kh[0])} đến {_so_g6(kh[1])} (đơn vị của biến "
+                  f"`{_mot_dong(cot.get('thoi_gian'), 60)}`) {N}  ")
+    dem = kq.get("dem") if isinstance(kq.get("dem"), dict) else {}
+    if dem:
+        ra += ["", "*Số người theo loại kết thúc theo dõi ở mỗi nhóm:*  ", "",
+               "| Loại | Nhóm 0 | Nhóm 1 | Toàn mẫu |", "|---|---|---|---|"]
+        for khoa, ten in _NHAN_LOAI_BIEN_CO_G6:
+            ra.append(f"| {ten} | " + " | ".join(
+                _so_g6((dem.get(g) if isinstance(dem.get(g), dict) else {}).get(khoa)) for g in ("0", "1", "tong"))
+                + " |")
+    fg = kq.get("fine_gray") if isinstance(kq.get("fine_gray"), dict) else {}
+    # STROBE 2007 16a: nói rõ ước lượng đã hiệu chỉnh THEO những biến nào và vì sao chọn (K18 «biến được hiệu chỉnh»;
+    # lượt 4 trọn vòng thuan_tap_canh_tranh 06/12 trượt G10 vì nhãn cũ chỉ ghi «theo các hiệp biến …»). Lý do chọn từng
+    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).
+    hb_txt = (f" hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần "
+              "phân tích đa biến của SAP đã khoá)") if hb else " (không hiệu chỉnh hiệp biến)"
+    ra += ["", f"*Mô hình hazard dưới phân phối Fine–Gray{hb_txt}:*  ", ""]
+    ra += _bang_hr_canh_tranh_g6(fg, cot_nhom, vai)
+    c = fg.get("nhom") if isinstance(fg.get("nhom"), dict) else None
+    if c:
+        ra += ["", f"Ước lượng chính{vai}: tỷ số hazard dưới phân phối (SHR) của nhóm{hb_txt} = {_so_g6(c.get('hr'))} "
+                   f"(95% CI {_ci_g6(c.get('hr_ci_95'))}), p = {_p_g6(c.get('p'))} {N}  "]
+    nng = kq.get("nguyen_nhan") if isinstance(kq.get("nguyen_nhan"), dict) else {}
+    for khoa, ten in (("quan_tam", "biến cố quan tâm"), ("canh_tranh", "biến cố cạnh tranh")):
+        if isinstance(nng.get(khoa), dict):
+            ra += ["", f"*HR theo nguyên nhân — {ten} (Cox, loại biến cố kia coi là kiểm duyệt){hb_txt}:*  ", ""]
+            ra += _bang_hr_canh_tranh_g6(nng[khoa], cot_nhom)
+        elif khoa == "canh_tranh" and nng.get("ly_do_canh_tranh"):
+            ra += ["", f"HR theo nguyên nhân của biến cố cạnh tranh: không ước lượng — "
+                       f"{_mot_dong(nng.get('ly_do_canh_tranh'), 200)}  "]
+    cif = kq.get("cif") if isinstance(kq.get("cif"), dict) else {}
+    nhom_cif = cif.get("nhom") if isinstance(cif.get("nhom"), dict) else {}
+    if nhom_cif:
+        ra += ["", "*Tỷ lệ mắc tích luỹ Aalen–Johansen theo mốc thời gian (biến cố cạnh tranh không coi là kiểm "
+                   "duyệt):*  ", "",
+               "| Nhóm | Mốc | Số người còn nguy cơ | Biến cố quan tâm | 95% CI | Biến cố cạnh tranh | 95% CI |",
+               "|---|---|---|---|---|---|---|"]
+        for g in ("0", "1"):
+            for m in nhom_cif.get(g) or []:
+                if not isinstance(m, dict):
+                    continue
+                q = m.get("quan_tam") if isinstance(m.get("quan_tam"), dict) else {}
+                k = m.get("canh_tranh") if isinstance(m.get("canh_tranh"), dict) else {}
+                ra.append(f"| {g} | {_so_g6(m.get('moc'))} | {_so_g6(m.get('n_rui_ro'))} | {_so_g6(q.get('uoc'))} | "
+                          f"{_ci_g6(q.get('ci_95'))} | {_so_g6(k.get('uoc'))} | {_ci_g6(k.get('ci_95'))} |")
+    tl = kq.get("ti_le") if isinstance(kq.get("ti_le"), dict) else {}
+    if tl.get("p") is not None:
+        ra += ["", f"Kiểm tra giả định hazard dưới phân phối tỷ lệ ({_mot_dong(tl.get('phep'), 160)}): hệ số = "
+                   f"{_so_g6(tl.get('uoc'))}, z = {_so_g6(tl.get('z'))}, p = {_p_g6(tl.get('p'))} {N}  "]
+    if kq.get("epv") is not None:
+        ra.append(f"Số biến cố quan tâm mỗi hệ số của mô hình (EPV) = {_so_g6(kq.get('epv'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
 
 
 def _khoi_do_lap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
@@ -2387,6 +2491,14 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
         dt_dl = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_dl.get("cot") if isinstance(dt_dl.get("cot"), dict) else {}
         return "do_lap" if str(cot.get("outcome")) == str(dac_ta.get("outcome")) else None
+    # 06/12/2026 (G6 phương án b — nguy cơ cạnh tranh): SAP §4 khoá Fine–Gray; tóm tắt phải cùng bộ ba thời gian · mã sự
+    # kiện · nhóm VÀ cùng tập hiệp biến với đặc tả vai «chinh» (lượt thô không hiệu chỉnh ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "canh_tranh" and tt.get("loai_dac_thu") == "canh_tranh":
+        dt_ct = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_ct.get("cot") if isinstance(dt_ct.get("cot"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("thoi_gian", "su_kien", "nhom"))
+        cung_hb = [str(x) for x in cot.get("hiep_bien") or []] == [str(x) for x in dac_ta.get("covariates") or []]
+        return "canh_tranh" if cung and cung_hb else None
     if dac_ta.get("loai_dac_thu"):
         return None
     if dac_ta.get("pls_sem"):  # 23/11/2026: PLS-SEM — phân tích chính là khối pls_sem của tóm tắt (nếu có)

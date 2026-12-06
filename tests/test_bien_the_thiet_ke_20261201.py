@@ -66,6 +66,10 @@ THAM_SO_HOP_LE = {
     # n_g = 2·(1,96 + 0,8416)²·0,5·400/(20·1) = 156,98 ⇒ 157 mỗi nhóm, 314 người, lực 80,0 %
     "repeated_measures": {"tham_so": {"sd": 20, "tuong_quan": 0.5, "hieu_ung": 1, "thoi_diem": [0, 2, 4, 6]},
                           "ket_qua": "314 người (157 mỗi nhóm), mỗi người đo 4 lần; lực 80,0% (Heo & Leon 2010)"},
+    # 06/12/2026 — nguy cơ cạnh tranh, Fine–Gray (Latouche 2004): SHR 1,33, ψ = 0,085, p = 0,34 ⇒ N = (1,96 + 0,8416)² /
+    # (ln²1,33 · 0,085 · 0,34 · 0,66) = 7,8489 / 0,0015512 = 5059,8 ⇒ 5060 người (431 biến cố quan tâm), lực 80,0 %
+    "competing_risks": {"tham_so": {"shr": 1.33, "psi": 0.085, "ty_le_nhom": 0.34},
+                        "ket_qua": "5.060 người (khoảng 431 biến cố quan tâm); lực 80,0% (Latouche 2004)"},
 }
 
 
@@ -79,7 +83,7 @@ def _meta(khoi=None, design=None):
 
 # ─────────────────────────────────────────────────────────────────────────────────────── sổ biến thể
 def test_so_bien_the_hop_le():
-    assert len(BT.BIEN_THE) == 13  # 06/12/2026: + repeated_measures (đo lặp — G6 phương án b, M1)
+    assert len(BT.BIEN_THE) == 14  # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2)
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

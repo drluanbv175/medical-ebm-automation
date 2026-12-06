@@ -409,7 +409,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     `_sinh_buoc_thang`. bat_cheo (04/12/2026): RCT bắt chéo 2 × 2, mỗi người một dòng — xem `_sinh_bat_cheo`.
     chuoi_thoi_gian (04/12/2026): chuỗi thời gian ngắt quãng, mỗi dòng MỘT thời điểm — xem `_sinh_chuoi_thoi_gian`.
     truoc_sau (05/12/2026): trước–sau ghép cặp, mỗi dòng MỘT người đo hai lần — xem `_sinh_truoc_sau`. do_lap
-    (06/12/2026): RCT đo lặp dạng rộng, mỗi dòng MỘT người đo ở mọi mốc — xem `_sinh_do_lap`."""
+    (06/12/2026): RCT đo lặp dạng rộng, mỗi dòng MỘT người đo ở mọi mốc — xem `_sinh_do_lap`. canh_tranh (06/12/2026):
+    thời gian đến biến cố quan tâm khi có biến cố cạnh tranh, mã 0/1/2 — xem `_sinh_canh_tranh`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -444,6 +445,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     dl = bien_the.get("do_lap")
     if dl and pn:
         _sinh_do_lap(rows, dl, pn, rng)
+    ctr = bien_the.get("canh_tranh")
+    if ctr and pn:
+        _sinh_canh_tranh(rows, ctr, pn, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -639,6 +643,38 @@ def _sinh_do_lap(rows: List[Dict[str, Any]], dl: Mapping[str, Any], pn: str, rng
                  + rng.gauss(0, float(dl["sd_trong"])))
             r[c] = int(min(max(round(y), lo), hi))
         r[dl["theo_doi"]] = int(moc[cuoi])
+
+
+def _sinh_canh_tranh(rows: List[Dict[str, Any]], ct: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho thuần tập có NGUY CƠ CẠNH TRANH (06/12/2026), mỗi dòng MỘT người.
+
+    Sinh ĐÚNG mô hình hazard dưới phân phối tỷ lệ của Fine & Gray 1999 (thiết kế mô phỏng §5 của bài): tỷ lệ mắc tích
+    luỹ biến cố quan tâm F₁(t | x) = 1 − [1 − q·(1 − e^(−t/τ))]^(SHR^x), τ = `toi_da`, q chọn để F₁(τ | 0) = `cif0`.
+    Loại biến cố: 1 với xác suất F₁(∞ | x) = 1 − (1 − q)^(SHR^x) — thời gian rút từ phân phối có điều kiện
+    F₁(t | x)/F₁(∞ | x) (nghịch đảo dạng đóng); còn lại là biến cố cạnh tranh, thời gian mũ với tốc độ λ₂ chọn để tỷ lệ
+    tử vong trong τ tháng ở nhóm không phơi nhiễm ≈ `chet`. Kiểm duyệt hành chính ở τ; `mat_dau` người (chọn ngẫu
+    nhiên) mất dấu ở thời điểm đều trong (1, τ). Thời gian làm tròn 0,1 tháng (≥ 0,1); mã sự kiện 0 kiểm duyệt · 1
+    quan tâm · 2 cạnh tranh. Phơi nhiễm `pn` giữ như bộ sinh chung. Không dùng lâm sàng."""
+    tau = float(ct.get("toi_da") or 36)
+    shr = float(ct["shr"])
+    q = float(ct["cif0"]) / (1 - math.exp(-1.0))
+    lam2 = -math.log(1 - float(ct["chet"]) / (1 - q)) / tau
+    n = len(rows)
+    mat = set(rng.sample(range(n), min(n, round(float(ct.get("mat_dau") or 0.0) * n))))
+    for i, r in enumerate(rows):
+        h = shr ** (1 if r.get(pn) else 0)
+        f_vo_han = 1 - (1 - q) ** h
+        if rng.random() < f_vo_han:
+            u = rng.random()
+            x = (1 - (1 - u * f_vo_han) ** (1 / h)) / q
+            t, loai = -tau * math.log(max(1e-12, 1 - x)), 1
+        else:
+            t, loai = rng.expovariate(lam2), 2
+        c = rng.uniform(1, tau) if i in mat else tau
+        if t > c:
+            t, loai = c, 0
+        r[ct["thoi_gian"]] = max(0.1, round(t, 1))
+        r[ct["su_kien"]] = loai
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -2329,7 +2365,7 @@ class TronVong:
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
-                "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc")
+                "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2429,6 +2465,15 @@ class TronVong:
                 return None
             t = (dt.get("he_so") or {}).get(dt.get("uoc_luong_chinh")) or {}
             return kq(t.get("uoc"), t.get("ci_95"), t.get("p"), tep_tom, 2)
+        if lay in ("ct_shr", "ct_hr_nn"):
+            # 06/12/2026 (trọn vòng thuan_tap_canh_tranh): nguy cơ cạnh tranh — SHR Fine–Gray (ước lượng chính, sai số
+            # chuẩn vững) hoặc HR theo nguyên nhân của biến cố QUAN TÂM; hệ số của NHÓM, thang tỷ số. Chỉ đọc khi tóm
+            # tắt là lượt nguy cơ cạnh tranh.
+            if tom.get("loai_dac_thu") != "canh_tranh":
+                return None
+            khoi = dt.get("fine_gray") if lay == "ct_shr" else (dt.get("nguyen_nhan") or {}).get("quan_tam")
+            t = (khoi or {}).get("nhom") or {}
+            return kq(t.get("hr"), t.get("hr_ci_95"), t.get("p"), tep_tom, 2)
         if lay == "pls_beta":  # 23/11/2026: hệ số đường dẫn của giả thuyết chính (đường dẫn khai ở bien_the.pls_sem)
             dd = ((self.kb.get("bien_the") or {}).get("pls_sem") or {}).get("duong_dan_chinh")
             x = next((c for c in (((tom.get("pls_sem") or {}).get("danh_gia") or {}).get("cau_truc") or [])
@@ -2617,6 +2662,16 @@ class TronVong:
         sv = tom.get("survival") or {}
         if sv:
             gt["bien_co_sc"] = sv.get("n_events") or sv.get("events") or (sv.get("adjusted") or {}).get("n_events")
+        if tom.get("loai_dac_thu") == "canh_tranh":
+            # 06/12/2026: số biến cố quan tâm/cạnh tranh và tỷ lệ mắc tích luỹ ở mốc CUỐI (Aalen–Johansen, %) — khoá
+            # engine
+            dem = (dt.get("dem") or {}).get("tong") or {}
+            gt.update({"ct_bien_co": dem.get("quan_tam"), "ct_canh_tranh": dem.get("canh_tranh")})
+            for g in ("0", "1"):
+                cuoi = (((dt.get("cif") or {}).get("nhom") or {}).get(g) or [{}])[-1]
+                u = (cuoi.get("quan_tam") or {}).get("uoc")
+                if u is not None:
+                    gt[f"ct_cif{g}_cuoi"] = self._so_vn(100 * u, 1)
         mi = tom.get("multiple_imputation") or {}
         if mi.get("pct_missing_rows") is not None:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)

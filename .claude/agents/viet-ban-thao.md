@@ -143,6 +143,12 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 - Kết quả: tóm tắt G6 (`G6_analysis_summary.json` — CLI ở `06_ket_qua/` hoặc khối cuối `03_analysis.R` ở
   `06_phan_tich_R/output/`) tính từ ĐÚNG dataset đã khoá, và N đó phải có trong Tóm tắt/Kết quả; `results_final` là bool
   `true` (chuỗi không được nhận); chỉ gỡ băng-rôn DRAFT khi kết quả đã thật.
+- Nguy cơ cạnh tranh (06/12/2026, kịch bản `cohort_canh_tranh`): G7 dựng §3 từ khối `dac_thu` loại `canh_tranh` —
+  n theo nhóm, thời gian theo dõi (tổng và trung vị theo nhóm — STROBE 14c), số người theo loại kết thúc theo dõi, bảng
+  Fine–Gray «hiệu chỉnh theo các hiệp biến định trước … (biến và lý do chọn theo phần phân tích đa biến của SAP đã
+  khoá)» (STROBE 16a; ước lượng thô ở mục độ nhạy), HR theo nguyên nhân cho CẢ hai loại biến cố, bảng tỷ lệ mắc tích
+  luỹ theo mốc. Nhãn «ước lượng chính» chỉ gắn khi tóm tắt cùng bộ ba biến VÀ cùng tập hiệp biến với đặc tả vai
+  «chinh». Không in mã sự kiện dạng số trong nhãn (bộ tự kiểm số G6 loại bản nháp).
 - A12 qua `run_g10_assemble.citation_verification_ok` (biên nhận có chữ ký, phủ mọi PMID của bản thảo).
 - `gate_params.G7` là CHUỖI nội dung thật: title, authors, 5 khai báo ICMJE, target_journal; xác nhận đọc lại gắn
   `dau_van_tay_chot` mà báo cáo G7 in ra (sửa bản thảo sau xác nhận ⇒ hết hiệu lực).

@@ -275,13 +275,20 @@ _DO_LAP_RE = re.compile(r"mo hinh (?:hieu ung )?hon hop|he so (?:chan )?ngau nhi
                         r"|\blinear mixed\b|\blmm\b|\bgee\b|phuong trinh uoc luong tong quat"
                         r"|generali[sz]ed estimating equation")
 #: nguy cơ cạnh tranh — Fine–Gray / hazard dưới phân phối / Aalen–Johansen (đã bỏ dấu, chữ thường). KHÔNG dùng «tỷ lệ
-#: mắc tích luỹ»/«cumulative incidence» trần: SAP sống còn thường nói «tỷ lệ mắc tích luỹ 1 năm» theo Kaplan–Meier
-_CANH_TRANH_RE = re.compile(r"\bfine[- ]?(?:and |& )?gray\b|nguy co canh tranh|bien co canh tranh"
+#: mắc tích luỹ»/«cumulative incidence» trần: SAP sống còn thường nói «tỷ lệ mắc tích luỹ 1 năm» theo Kaplan–Meier.
+#: 06/12/2026 (trọn vòng thuan_tap_canh_tranh): tên ghép viết bằng gạch nối dài «Fine–Gray», «Aalen–Johansen» (cách
+#: viết của chính khuôn SAP, sổ biến thể và văn bản tiếng Việt) phải khớp như gạch ngắn — bỏ dấu không đổi «–»/«—»
+#: thành «-»; trước bản vá SAP chỉ ghi «mô hình Fine–Gray» không được nhận là nguy cơ cạnh tranh.
+_CANH_TRANH_RE = re.compile(r"\bfine\s*[-–—]?\s*(?:and |& )?gray\b|nguy co canh tranh|bien co canh tranh"
                             r"|\bcompeting[- ]risks?\b|\bcompeting events?\b|subdistribution|hazard duoi phan phoi"
-                            r"|\baalen[- ]johansen\b|cumulative incidence function")
+                            r"|\baalen\s*[-–—]?\s*johansen\b|cumulative incidence function")
 #: điểm xu hướng có TRỌNG SỐ (IPTW) — không dùng «điểm xu hướng»/«propensity score» trần: SAP có thể dùng điểm xu
-#: hướng làm hiệp biến hoặc để ghép cặp/phân tầng (phương pháp khác, bộ máy không chạy thay)
-_DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat|\binverse[- ]probability"
+#: hướng làm hiệp biến hoặc để ghép cặp/phân tầng (phương pháp khác, bộ máy không chạy thay). 06/12/2026 (trọn vòng
+#: thuan_tap_canh_tranh): trọng số nghịch đảo xác suất KIỂM DUYỆT (IPCW — trọng số của chính Fine–Gray giữ người có
+#: biến cố cạnh tranh trong tập nguy cơ) KHÔNG phải IPTW; trước bản vá câu phương pháp Fine–Gray chuẩn bị xếp «IPTW kết
+#: hợp sống còn — ngoài phạm vi» và G6 từ chối chạy.
+_DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)"
+                               r"|\binverse[- ]probability"
                                r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
                                r"xu huong")
 #: nhị thức âm (kết cục đếm) — tên phân phối hoặc hàm R/SPSS tương ứng

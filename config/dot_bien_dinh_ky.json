@@ -5648,6 +5648,126 @@
    "cu": "khuyết) — người có dữ liệu thiếu ở một hay nhiều lần đo vẫn đóng góp",
    "moi": "khuyết) — người thiếu một hay nhiều lần đo vẫn đóng góp",
    "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV2-CM-P1P",
+   "chot": "[G3 nguy cơ cạnh tranh] mẫu số Latouche có p(1 − p)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    thuc = (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 / (math.log(shr) ** 2 * psi * ty_le_nhom\n                                                                 * (1 - ty_le_nhom))",
+   "moi": "    thuc = (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 / (math.log(shr) ** 2 * psi * ty_le_nhom\n                                                                 * 1)",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-CM-TRON-LEN",
+   "chot": "[G3 nguy cơ cạnh tranh] làm tròn LÊN N",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    n = max(2, math.ceil(thuc - 1e-9))\n    if n > N_CANH_TRANH_TOI_DA:",
+   "moi": "    n = max(2, round(thuc))\n    if n > N_CANH_TRANH_TOI_DA:",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-HD-GACH-DAI",
+   "chot": "[SAP §4] «Fine–Gray» gạch nối dài vẫn là họ nguy cơ cạnh tranh",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "_CANH_TRANH_RE = re.compile(r\"\\bfine\\s*[-–—]?\\s*(?:and |& )?gray\\b",
+   "moi": "_CANH_TRANH_RE = re.compile(r\"\\bfine[- ]?(?:and |& )?gray\\b",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-HD-IPCW",
+   "chot": "[SAP §4] IPCW của Fine–Gray không bị xếp IPTW",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)\"",
+   "moi": "trong so nghich dao (?:cua )?xac suat\"",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-G6-MA-1",
+   "chot": "[G6] mã sự kiện phải có mã 1 (biến cố quan tâm)",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "               or 1 not in {int(m) for m in ma}):",
+   "moi": "               or 9 in {int(m) for m in ma}):",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-G6-TG-VAI",
+   "chot": "[G6] thời gian lấy từ vai «thoi_gian» khi kết cục chính không phải thời gian",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    else:\n        tg = vt.get(\"thoi_gian\")\n    if not tg:",
+   "moi": "    else:\n        tg = kc\n    if not tg:",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-CS-HB-RONG",
+   "chot": "[chay_sap_g6] hiệp biến rỗng chỉ hợp lệ khi tuỳ chọn, không bắt buộc",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    return \"covariates\" in PTD.LOAI_TUY_CHON.get(loai, ()) and \"covariates\" not in PTD.LOAI.get(loai, ())",
+   "moi": "    return True",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-MCT-TRUNG-VI",
+   "chot": "[STROBE 14c] trung vị (không phải trung bình) thời gian theo dõi",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "    theo_doi = {nhan: {\"tong\": float(t[m].sum()), \"trung_vi\": float(np.median(t[m]))}",
+   "moi": "    theo_doi = {nhan: {\"tong\": float(t[m].sum()), \"trung_vi\": float(np.mean(t[m]))}",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-G7-16A",
+   "chot": "[G7 STROBE 16a] nêu rõ «hiệu chỉnh theo» các hiệp biến",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    hb_txt = (f\" hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
+   "moi": "    hb_txt = (f\" theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần \"",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-G7-CHINH-HB",
+   "chot": "[G7] nhãn ước lượng chính đòi cùng tập hiệp biến với đặc tả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        return \"canh_tranh\" if cung and cung_hb else None",
+   "moi": "        return \"canh_tranh\" if cung else None",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-HG6-SHR-THO",
+   "chot": "[hình forest] SHR không hiệp biến gắn nhãn «Thô»",
+   "tep": "tools/hinh_g6.py",
+   "cu": "                  \"Hiệu chỉnh (Fine–Gray)\" if ct.get(\"hiep_bien\") else \"Thô (Fine–Gray)\")",
+   "moi": "                  \"Hiệu chỉnh (Fine–Gray)\")",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-HG6-CIF-DROPNA",
+   "chot": "[hình CIF] cùng quần thể ca đầy đủ với G6",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            d_ = MCT.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict(\"records\"), tg, sk, nh, hb)",
+   "moi": "            d_ = MCT.chuan_bi(nap(study, cot, loc)[cot].fillna(0).to_dict(\"records\"), tg, sk, nh, hb)",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-K8-SHR",
+   "chot": "[K8] «SHR = 1» là ký hiệu thống kê, không phải mã biến",
+   "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+   "cu": "(?!(?:SHR|sHR|csHR|IRR|aIRR|aHR|aOR|aRR|aPR)\\s)",
+   "moi": "(?!(?:sHR|csHR|IRR|aIRR|aHR|aOR|aRR|aPR)\\s)",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-TV-SHR-H",
+   "chot": "[bộ sinh] hazard dưới phân phối nhân SHR ở nhóm phơi nhiễm",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        h = shr ** (1 if r.get(pn) else 0)",
+   "moi": "        h = shr ** (0 if r.get(pn) else 1)",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
+  },
+  {
+   "ma": "TV2-DC-LUOI",
+   "chot": "[đề cương nộp] đánh số nguồn hiệu ứng/p0 đúng lúc in (thứ tự Vancouver)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    def _p0() -> str:\n        return _ng(\"p0_source\")[0]\n\n",
+   "moi": "    def _p0() -> str:\n        return _ng(\"p0_source\")[0]\n\n    _hq(), _p0()  # đột biến: đánh số sớm như bản cũ\n",
+   "test": "tests/test_tron_vong_canh_tranh_20261206.py"
   }
  ]
 }

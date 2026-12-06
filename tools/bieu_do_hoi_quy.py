@@ -52,7 +52,7 @@ from bieu_do_mo_ta import THIEU, doc_csv, so_hoc  # noqa: E402
 
 Z975 = 1.959963984540054
 MAU = ("#1f4e79", "#a23b2a", "#2e7d32", "#6a3d9a", "#b8860b", "#00838f")
-TY_SO = ("OR", "PR", "RR", "HR", "IRR")
+TY_SO = ("OR", "PR", "RR", "HR", "IRR", "SHR")  # SHR (Fine–Gray, 06/12/2026): tỷ số ⇒ trục log, không hiệu ứng = 1
 
 
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════

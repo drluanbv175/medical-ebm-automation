@@ -84,6 +84,7 @@ jobs:
           - { kb: cohort_truoc_sau, node: "test_gia_lap_bien_the_kho[cohort_truoc_sau]" }
           # 06/12/2026 — RCT đo lặp (mô hình hỗn hợp nhóm × thời gian, GEE độ nhạy): G3 theo Heo & Leon 2010, MT-14
           - { kb: rct_do_lap, node: "test_gia_lap_bien_the_kho[rct_do_lap]" }
+          - { kb: cohort_canh_tranh, node: "test_gia_lap_bien_the_kho[cohort_canh_tranh]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

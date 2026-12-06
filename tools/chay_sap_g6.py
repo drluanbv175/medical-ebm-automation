@@ -272,6 +272,21 @@ def doc_dac_ta(d: Path) -> dict:
 KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1)}
 
 
+def _hiep_bien_rong_hop_le(ten: str, v, ts: dict) -> bool:
+    """06/12/2026 (trọn vòng thuan_tap_canh_tranh): `covariates: []` ở phân tích ĐẶC THÙ có hiệp biến TUỲ CHỌN (nguy
+    cơ cạnh tranh, nhị thức âm — `LOAI_TUY_CHON` có «covariates») nghĩa là KHÔNG HIỆU CHỈNH: mục độ nhạy «SHR thô» kế
+    thừa phân tích chính rồi bỏ hiệp biến. Bộ máy nhận danh sách rỗng (`list(ts.get("covariates") or [])`), kịch bản
+    kiểm chéo R/SPSS chỉ còn biến nhóm. Trước bản vá luật «danh sách không rỗng» của cờ dòng lệnh run_stats_analysis
+    áp cả cho loại đặc thù ⇒ `kiem` từ chối cả đặc tả, G6 không chạy. Loại có hiệp biến BẮT BUỘC (điểm xu hướng) và
+    phân tích chuẩn (cờ `--covariates` của run_stats_analysis) vẫn đòi danh sách không rỗng."""
+    if ten != "covariates" or v != [] or not ts.get("loai_dac_thu"):
+        return False
+    import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
+
+    loai = ts["loai_dac_thu"]
+    return "covariates" in PTD.LOAI_TUY_CHON.get(loai, ()) and "covariates" not in PTD.LOAI.get(loai, ())
+
+
 def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
     def chuoi_an_toan(x) -> bool:
         return isinstance(x, str) and x.strip() != "" and not x.strip().startswith("-") and "\n" not in x
@@ -440,7 +455,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         if la:
             loi.append(f"{pid}: tham số không hỗ trợ: {', '.join(la)}")
         for k, v in ts.items():
-            if k in THAM_SO:
+            if k in THAM_SO and not _hiep_bien_rong_hop_le(k, v, ts):
                 loi += [f"{pid}: {x}" for x in _kiem_gia_tri(k, THAM_SO[k][1], v)]
         if ts.get("bang_chung") and len(ts) > 1:
             loi.append(f"{pid}: mục kiểm bằng chứng chỉ khai tham số bang_chung")
@@ -1287,6 +1302,8 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "hr_canh_tranh": None if cs2 is None else cs2["hr"],
                 "hr_canh_tranh_ci_95": None if cs2 is None else cs2["hr_ci_95"],
                 "n": dt_["n"], "bien_co": dt_["dem"]["tong"], "epv": dt_["epv"],
+                # hiệp biến của lượt — để hình forest tách SHR thô (không hiệp biến) với SHR hiệu chỉnh (hinh_g6)
+                "hiep_bien": list((dt_.get("cot") or {}).get("hiep_bien") or []),
                 "p_ti_le": (dt_.get("ti_le") or {}).get("p"),
                 "cif": {gg: [{"moc": m["moc"], "quan_tam": m["quan_tam"]["uoc"],
                               "quan_tam_ci_95": m["quan_tam"]["ci_95"]} for m in dt_["cif"]["nhom"][gg]]

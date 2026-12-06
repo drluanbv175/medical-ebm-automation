@@ -1554,8 +1554,27 @@ def doan_co_mau(n: Nguon) -> List[str]:
     chot = c.get("confirmed_n") or g3.get("confirmed_n")
     n_dc = c.get("n_adjusted")
     bo = c.get("dropout")
-    nguon_hq, mo_ta_hq = td.nguon(g3.get("effect_source"))
-    nguon_p0, _ = td.nguon(g3.get("p0_source"))
+    # 06/12/2026 (trọn vòng thuan_tap_canh_tranh lượt 5): ĐÁNH SỐ trích dẫn của nguồn hiệu ứng / nguồn p0 đúng lúc IN.
+    # Trước bản vá hai nguồn được đánh số ngay đầu hàm (hiệu ứng trước p0) dù nhánh biến thể thiết kế không in nguồn
+    # hiệu ứng và nhánh RR/OR in p0 TRƯỚC hiệu ứng ⇒ đề cương nộp lệch thứ tự Vancouver («[15, 14]»: Tanaka 2024 trong
+    # nguồn hiệu ứng nhận số trước Latouche 2004 của câu phương pháp), trục trich_dan_tong_quan LỆCH MỀM, G10-AUTO-11.
+    _da_danh_so: Dict[str, Tuple[str, str]] = {}
+
+    def _ng(khoa: str) -> Tuple[str, str]:
+        """(cụm nhắc nguồn có số [k], mô tả) của g3[khoa] — đánh số ở lần gọi đầu, tức lúc câu chứa nó được dựng."""
+        if khoa not in _da_danh_so:
+            _da_danh_so[khoa] = td.nguon(g3.get(khoa))
+        return _da_danh_so[khoa]
+
+    def _hq() -> str:
+        return _ng("effect_source")[0]
+
+    def _hq_mo_ta() -> str:
+        return _ng("effect_source")[1]
+
+    def _p0() -> str:
+        return _ng("p0_source")[0]
+
     ket_cuc = _thuong((n.g1.get("primary_outcome") or {}).get("name") if isinstance(n.g1.get("primary_outcome"), dict)
                       else n.s("outcomes", "primary", "name"))
     dong: List[str] = []
@@ -1617,9 +1636,9 @@ def doan_co_mau(n: Nguon) -> List[str]:
         dong.append(
             f"Cỡ mẫu được tính theo công thức so sánh hai tỷ lệ, với mức ý nghĩa α = {an} (hai phía) và lực mẫu "
             f"{luc}. Giả định {chi_so} ở {nhom0} là {_pt(p0)}"
-            + (f" theo {nguon_p0}" if nguon_p0 and not cung_nguon else "")
+            + (f" theo {_p0()}" if not cung_nguon and _p0() else "")
             + f" và {ten_hq} kỳ vọng là {_so(hq)} (tương ứng {_pt(p1)} ở {nhom})"
-            + (f", dựa trên {nguon_hq}" if nguon_hq else "") + ". "
+            + (f", dựa trên {_hq()}" if _hq() else "") + ". "
             + f"Cỡ mẫu tính được là {_n(c.get('n_per_group'))} người mỗi nhóm (tổng {_n(c.get('n_total'))} người).")
     elif loai == "NI_PROPORTION":
         # 17/11/2026 (phản biện máy): «tỷ lệ tỷ lệ …» khi tên kết cục đã mở đầu bằng «tỷ lệ»
@@ -1628,7 +1647,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
             f"Cỡ mẫu được tính cho giả thuyết không kém hơn của hai tỷ lệ, với mức ý nghĩa α = {an} (một phía), lực "
             f"mẫu {luc}, {ty_le_kc} kỳ vọng ở cả hai nhóm là {_pt(c.get('p0'))} và biên không kém "
             f"hơn Δ = {_so(float(c.get('margin') or 0) * 100, 1)} điểm phần trăm"
-            + (f" (căn cứ {nguon_hq})" if nguon_hq else "") + ". "
+            + (f" (căn cứ {_hq()})" if _hq() else "") + ". "
             # CONSORT mở rộng NI mục 2b/7a: lý do chọn biên do thống kê viên/chủ nhiệm chốt ở G3
             + (f"Lý do chọn biên: {_thuong(td.thay(str(g3.get('margin_justification'))))}. "
                if _co(g3.get("margin_justification")) else "")
@@ -1637,7 +1656,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
         dong.append(
             f"Cỡ mẫu được tính theo phương pháp Schoenfeld cho kiểm định log-rank, với α = {an} (hai phía), lực mẫu "
             f"{luc}, tỷ số rủi ro kỳ vọng HR = {_so(c.get('effect_val'))}"
-            + (f" dựa trên {nguon_hq}" if nguon_hq else "")
+            + (f" dựa trên {_hq()}" if _hq() else "")
             + f" và tỷ lệ biến cố dự kiến trong thời gian theo dõi là {_pt(c.get('p_event'))}. "
             + f"Cỡ mẫu tính được là {_n(c.get('n_total'))} người.")
     elif loai in ("PREVALENCE", "PROPORTION") or c.get("precision"):
@@ -1664,13 +1683,13 @@ def doan_co_mau(n: Nguon) -> List[str]:
             "doi:10.1111/isj.12131): n > ((z₁₋α/₂ + z₁₋β)/|β_min|)², với α = " + an + " (hai phía), lực mẫu " + luc
             + " và hệ số đường dẫn nhỏ nhất cần phát hiện |β_min| = "  # hai chữ số như G3/SAP («0,20»)
             + QDSK.viet_so(abs(float(c.get('effect_val') or g3.get('effect_size') or 0)), 2)
-            + (f", dựa trên {nguon_hq}" if nguon_hq else "") + (f" ({mo_ta_hq.rstrip('.')})" if _co(mo_ta_hq) else "")
+            + (f", dựa trên {_hq()}" if _hq() else "") + (f" ({_hq_mo_ta().rstrip('.')})" if _co(_hq_mo_ta()) else "")
             + f". Cỡ mẫu tính được là {_n(c.get('n_total'))} người.")
     elif loai == "AUC":
         dong.append(
             f"Cỡ mẫu được tính theo phương pháp Hanley và McNeil để kiểm định diện tích dưới đường cong ROC kỳ vọng "
             f"AUC = {_so(c.get('effect_val'))} so với 0,5, với α = {an} (hai phía), lực mẫu {luc} và tỷ lệ hiện mắc "
-            f"{_pt(c.get('prevalence'))}" + (f", theo {nguon_hq}" if nguon_hq else "") + ". "
+            f"{_pt(c.get('prevalence'))}" + (f", theo {_hq()}" if _hq() else "") + ". "
             + f"Cần {_n(c.get('n_benh'))} người bệnh và {_n(c.get('n_khong_benh'))} người không bệnh "
             f"(tổng {_n(c.get('n_total'))} người).")
     else:

@@ -21,6 +21,13 @@
    ],
    "source": "pubmed"
   },
+  "15490425": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "16217841": {
    "status": "ok",
    "sources_tried": [
@@ -264,6 +271,13 @@
    ],
    "source": "pubmed"
   },
+  "23415868": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "23848987": {
    "status": "ok",
    "sources_tried": [
@@ -391,6 +405,13 @@
    "source": "pubmed"
   },
   "26831740": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26858290": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -979,6 +1000,13 @@
    "source": "pubmed"
   },
   "38861561": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "38910129": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1718,6 +1746,24 @@
    "issue": "8",
    "pages": "785-94"
   },
+  "15490425": {
+   "status": "resolved",
+   "title": "Sample size formula for proportional hazards modelling of competing risks.",
+   "authors": "Latouche A, Porcher R, Chevret S",
+   "journal": "Statistics in medicine",
+   "year": "2004",
+   "doi": "10.1002/sim.1915",
+   "n_authors": 3,
+   "authors_6": [
+    "Latouche A",
+    "Porcher R",
+    "Chevret S"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "23",
+   "issue": "21",
+   "pages": "3263-74"
+  },
   "16217841": {
    "status": "resolved",
    "title": "Dichotomizing continuous predictors in multiple regression: a bad idea.",
@@ -2234,6 +2280,26 @@
    "year": "2013",
    "doi": "10.1111/chf.12016"
   },
+  "23415868": {
+   "status": "resolved",
+   "title": "A competing risks analysis should report results on all cause-specific hazards and cumulative incidence functions.",
+   "authors": "Latouche A, Allignol A, Beyersmann J, Labopin M, Fine JP",
+   "journal": "Journal of clinical epidemiology",
+   "year": "2013",
+   "doi": "10.1016/j.jclinepi.2012.09.017",
+   "n_authors": 5,
+   "authors_6": [
+    "Latouche A",
+    "Allignol A",
+    "Beyersmann J",
+    "Labopin M",
+    "Fine JP"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "66",
+   "issue": "6",
+   "pages": "648-53"
+  },
   "23848987": {
    "status": "resolved",
    "title": "The McNemar test for binary matched-pairs data: mid-p and asymptotic are better than exact conditional.",
@@ -2542,6 +2608,25 @@
    "volume": "176",
    "issue": "3",
    "pages": "340-9"
+  },
+  "26858290": {
+   "status": "resolved",
+   "title": "Introduction to the Analysis of Survival Data in the Presence of Competing Risks.",
+   "authors": "Austin PC, Lee DS, Fine JP",
+   "journal": "Circulation",
+   "year": "2016",
+   "doi": "10.1161/CIRCULATIONAHA.115.017719",
+   "n_authors": 3,
+   "authors_6": [
+    "Austin PC",
+    "Lee DS",
+    "Fine JP"
+   ],
+   "journal_abbr": "Circulation",
+   "volume": "133",
+   "issue": "6",
+   "pages": "601-9",
+   "pmcid": "PMC4741409"
   },
   "26964707": {
    "status": "resolved",
@@ -3908,6 +3993,23 @@
    "issue": "6",
    "pages": "e0305320",
    "pmcid": "PMC11166339"
+  },
+  "38910129": {
+   "status": "resolved",
+   "title": "Rare Event Approximation Between Subdistribution Hazard Ratio and Cause-specific Hazard Ratio in Survival Analysis With Competing Risks.",
+   "authors": "Tanaka S",
+   "journal": "Journal of epidemiology",
+   "year": "2024",
+   "doi": "10.2188/jea.JE20240063",
+   "n_authors": 1,
+   "authors_6": [
+    "Tanaka S"
+   ],
+   "journal_abbr": "J Epidemiol",
+   "volume": "34",
+   "issue": "12",
+   "pages": "595-599",
+   "pmcid": "PMC11564069"
   },
   "38924296": {
    "status": "resolved",

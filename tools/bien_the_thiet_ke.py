@@ -99,6 +99,15 @@ _HEO_LEON_2010 = ("Heo & Leon 2010 (cỡ mẫu tương tác hai chiều liên qu
                   "Heo M, Leon AC. J Biopharm Stat 2010;20(4):787-802", "20496206")
 _HEO_LEON_2009 = ("Heo & Leon 2009 (cỡ mẫu tương tác can thiệp × thời gian, thử nghiệm dọc ba tầng)",
                   "Heo M, Leon AC. Stat Med 2009;28(6):1017-27", "19153969")
+#: 06/12/2026 (phần B M2 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_canh_tranh): bộ tính nguy cơ cạnh tranh, SHR
+#: Fine–Gray (tra PubMed 06/12/2026, tiêu đề khớp). Latouche 2004 đóng (Wiley) — công thức đọc NGUYÊN DẠNG ở toàn văn
+#: Tanaka 2024 (PMC11564069), bài này trích Latouche cho cỡ mẫu kiểu Schoenfeld của hazard dưới phân phối.
+_LATOUCHE_2004 = ("Latouche 2004 (cỡ mẫu mô hình hazard dưới phân phối của nguy cơ cạnh tranh)",
+                  "Latouche A, Porcher R, Chevret S. Stat Med 2004;23(21):3263-74", "15490425")
+_TANAKA_2024 = ("Tanaka 2024 (công thức cỡ mẫu kiểu Schoenfeld cho hazard dưới phân phối, viết lại nguyên dạng)",
+                "Tanaka S. J Epidemiol 2024;34(12):595-9", "38910129")
+_AUSTIN_2016 = ("Austin 2016 (phân tích sống còn khi có nguy cơ cạnh tranh)",
+                "Austin PC, Lee DS, Fine JP. Circulation 2016;133(6):601-9", "26858290")
 
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
@@ -480,6 +489,80 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                                       "số…)")),
         "co_mau": "rieng", "nguon_co_mau": (_BRION,),
     },
+    # 06/12/2026 (phần B M2 đánh giá cổng G6, bác sĩ duyệt phương án (b) 05/12/2026): thời gian đến biến cố QUAN TÂM khi
+    # có biến cố CẠNH TRANH (vd tử vong trước gãy xương) — thiết kế của mã chuỗi giữ nguyên (thuần tập; RCT song song),
+    # phân tích chính là mô hình hazard dưới phân phối Fine–Gray (bộ máy G6 `mo_hinh_canh_tranh.py`, họ «canh_tranh» của
+    # hợp đồng SAP). Khai thành biến thể vì cỡ mẫu (Latouche 2004 — số biến cố quan tâm QUAN SÁT ĐƯỢC sau khi biến cố
+    # cạnh tranh lấy bớt người) và §4 của SAP không suy được từ HR/Cox của mã chuỗi (Cox coi biến cố cạnh tranh là kiểm
+    # duyệt; 1 − Kaplan–Meier ước lượng QUÁ tỷ lệ mắc tích luỹ — Austin 2016, PMID 26858290).
+    "competing_risks": {
+        "ten": "nghiên cứu thời gian đến biến cố có nguy cơ cạnh tranh (competing risks — mô hình Fine–Gray)",
+        "ma_chuoi": ("cohort", "rct"),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (STROBE cho thuần tập; CONSORT 2025 cho thử nghiệm ngẫu "
+                          "nhiên)"),
+        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354) khi mã chuỗi là thuần tập; RoB 2 (PMID 31462531) khi là thử "
+                              "nghiệm ngẫu nhiên",),
+        "muc": (("bien_co_quan_tam", "Định nghĩa biến cố quan tâm, cách xác định và mã trong biến sự kiện"),
+                ("bien_co_canh_tranh", "Biến cố cạnh tranh (xảy ra thì biến cố quan tâm không còn xảy ra được): định "
+                                       "nghĩa, nguồn xác định, gộp hay tách khi có nhiều loại"),
+                ("uoc_luong", "Ước lượng chính theo loại câu hỏi (tiên lượng/nguy cơ tuyệt đối ⇒ SHR Fine–Gray; "
+                              "nguyên nhân ⇒ HR theo nguyên nhân) và ước lượng báo kèm"),
+                ("moc_cif", "Mốc thời gian báo tỷ lệ mắc tích luỹ (Aalen–Johansen) theo nhóm")),
+        "co_mau": "rieng", "nguon_co_mau": (_LATOUCHE_2004, _TANAKA_2024),
+        "nguon_phuong_phap": (_AUSTIN_2016,),
+        # Mã chuỗi thuần tập in §4 theo effect_type HR («Kaplan–Meier + Cox») ⇒ họ cox, trong khi G6 chạy Fine–Gray ⇒
+        # G6-AUTO-09 báo lệch họ. Chữ «Fine–Gray»/«nguy cơ cạnh tranh» là khoá nhận diện họ «canh_tranh» (HO_SAP).
+        "phuong_phap_sap4": ("Phân tích nguy cơ cạnh tranh: mô hình hazard dưới phân phối Fine–Gray (Fine & Gray "
+                             "1999) cho biến cố quan tâm, biến cố cạnh tranh giữ người trong tập nguy cơ với trọng "
+                             "số nghịch đảo xác suất kiểm duyệt; ước lượng chính là tỷ số hazard dưới phân phối "
+                             "(SHR) của nhóm kèm KTC 95% (sai số chuẩn vững theo người), hiệu chỉnh các biến nhiễu "
+                             "định trước; báo kèm HR theo nguyên nhân (Cox, loại biến cố kia coi là kiểm duyệt) cho "
+                             "CẢ HAI loại biến cố và tỷ lệ mắc tích luỹ Aalen–Johansen theo nhóm ở mốc định trước "
+                             "(Latouche 2013, PMID 23415868; Austin 2016, PMID 26858290); trùng thời điểm theo "
+                             "Breslow. Kiểm hazard dưới phân phối tỷ lệ bằng tương tác nhóm × log thời gian (Wald "
+                             "vững)"),
+
+        # danh mục hình (ve_bieu_do.DANH_MUC): CIF Aalen–Johansen thay Kaplan–Meier; thuần tập đòi forest SHR thô/hiệu
+        # chỉnh (STROBE 16a), RCT chỉ khuyến nghị
+        "thiet_ke_hinh": {"theo_ma_chuoi": {"cohort": "canh_tranh_thuan_tap", "rct": "canh_tranh"}},
+        "hinh_2_g10": ("Đường tỷ lệ mắc tích luỹ (Aalen–Johansen) của biến cố quan tâm theo nhóm",
+                       "Trục hoành là thời gian theo dõi; mỗi nhóm một đường bậc thang; tử vong (biến cố cạnh tranh) "
+                       "không bị coi là kiểm duyệt nên đường không vượt nguy cơ thật như 1 − Kaplan–Meier; SHR và KTC "
+                       "95% của mô hình Fine–Gray trình bày ở bảng kết quả theo SAP."),
+        # 06/12/2026 (trọn vòng thuan_tap_canh_tranh, lượt 2): mã chuỗi thuần tập in §4 «Phân tích đầy đủ (complete
+        # case + MI)» và §6 «Multiple Imputation (MI, m=20)» — trái bộ máy G6 (`mo_hinh_canh_tranh.py` chạy Fine–Gray
+        # trên người đủ thời gian, mã sự kiện, nhóm và hiệp biến; không gán đa trị) ⇒ §9 «Complete case vs MI» chỉ chạy
+        # lại đúng phân tích chính (CHO_LAM_TAY). Mô hình hồi quy ca đủ có hiệu chỉnh không lệch khi thiếu chỉ phụ thuộc
+        # hiệp biến trong mô hình (không phụ thuộc kết cục) — gọi đúng tên giả định (G4-AUTO-05 đòi tên cơ chế).
+        "sap_g4": {
+            "quan_the": {"theo_ma_chuoi": {"cohort": (
+                "Người đủ thời gian theo dõi, mã sự kiện (0 kiểm duyệt · 1 biến cố quan tâm · 2 biến cố cạnh tranh), "
+                "nhóm phơi nhiễm và các hiệp biến định trước (ca đầy đủ — mô hình Fine–Gray); người thiếu mô tả riêng "
+                "theo SAP §6")}},
+            # «phân tích chính là complete case» — đúng khuôn hop_dong_sap._du_lieu_thieu ⇒ complete_case; câu chiến
+            # lược tự nêu «dữ liệu thiếu» (SPIRIT 2025 27c / STROBE 12c chấm cùng đoạn với cách xử lý)
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mô hình Fine–Gray và Cox theo "
+                 "nguyên nhân chạy trên người đủ thời gian, mã sự kiện, nhóm và hiệp biến, không điền khuyết; báo cáo "
+                 "số người thiếu từng biến và so đặc điểm lúc vào của người thiếu với người đủ dữ liệu"),
+                ("MAR theo hiệp biến — thiếu chỉ phụ thuộc nhóm và các hiệp biến có trong mô hình, không phụ thuộc "
+                 "thời gian đến biến cố hay loại biến cố; khi đó ước lượng hồi quy ca đủ không lệch. Thiếu phụ thuộc "
+                 "kết cục (MNAR) làm SHR có thể lệch — bàn ở phần hạn chế"),
+            ),
+        },
+        # K18 STROBE 6a «cách theo dõi», 12d «mất theo dõi»: khuôn của mã chuỗi coi mất theo dõi là thiếu kết cục;
+        # với nguy cơ cạnh tranh người mất theo dõi là KIỂM DUYỆT (mã 0) — vẫn đóng góp thời gian tới lần liên lạc cuối.
+        "ban_thao_g7": {
+            "theo_doi": ("mỗi người được theo dõi từ lúc vào nghiên cứu tới khi xảy ra biến cố quan tâm, biến cố "
+                         "cạnh tranh hoặc lần liên lạc cuối/kết thúc theo dõi, bằng cùng quy trình xác định biến cố ở "
+                         "cả hai nhóm"),
+            "mat_theo_doi": ("người mất theo dõi trước khi có biến cố được kiểm duyệt (mã 0) ở lần liên lạc cuối và "
+                             "vẫn đóng góp thời gian quan sát tới lúc đó; biến cố cạnh tranh KHÔNG bị coi là kiểm "
+                             "duyệt; số người kiểm duyệt, có biến cố quan tâm và có biến cố cạnh tranh được báo cáo "
+                             "theo nhóm"),
+        },
+    },
 }
 
 #: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
@@ -502,6 +585,8 @@ BI_DANH: Dict[str, str] = {
     "mr": "mendelian_randomization", "ngau_nhien_mendel": "mendelian_randomization",
     "repeated_measures": "repeated_measures", "do_lap": "repeated_measures", "longitudinal": "repeated_measures",
     "do_lap_lai": "repeated_measures",
+    "competing_risks": "competing_risks", "canh_tranh": "competing_risks", "nguy_co_canh_tranh": "competing_risks",
+    "fine_gray": "competing_risks",
 }
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
