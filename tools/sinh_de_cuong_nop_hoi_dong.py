@@ -601,8 +601,9 @@ _NHOM_VAI = (
     ("PHẦN 1. THÔNG TIN HÀNH CHÍNH", ("hanh_chinh", "dinh_danh")),
     ("PHẦN 2. ĐẶC ĐIỂM CHUNG CỦA ĐỐI TƯỢNG", ("hiep_bien", "mo_ta", "yeu_to", "nhieu", "dieu_chinh")),
     ("PHẦN 3. CAN THIỆP / PHƠI NHIỄM", ("phoi_nhiem", "can_thiep", "du_bao", "xet_nghiem")),
-    ("PHẦN 4. KẾT CỤC", ("ket_cuc_chinh", "ket_cuc_phu", "su_kien", "thoi_gian", "thoi_gian_den_su_kien", "chi_phi",
-                         "tham_chieu", "ket_cuc")),
+    # 05/12/2026: biến tổn hại (vai «ton_hai») là kết cục an toàn, không phải đặc điểm chung của đối tượng
+    ("PHẦN 4. KẾT CỤC", ("ket_cuc_chinh", "ket_cuc_phu", "ton_hai", "su_kien", "thoi_gian", "thoi_gian_den_su_kien",
+                         "chi_phi", "tham_chieu", "ket_cuc")),
 )
 
 
@@ -2619,6 +2620,11 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
                                      if r.get("vai_tro") in ("phoi_nhiem", "yeu_to") and _co(r.get("khai_niem"))))
         if doc_lap:
             dong.append("- Biến độc lập (phơi nhiễm, yếu tố khảo sát): " + "; ".join(doc_lap) + ".")
+    # 05/12/2026 (SPIRIT 2025 mục 17, CONSORT 2025 mục 27): biến tổn hại nêu riêng — không gộp vào «đặc điểm chung»
+    ton_hai = list(dict.fromkeys(re.sub(r"\s*\(tổn hại\)\s*$", "", lam_sach(r.get("khai_niem")))
+                                 for r in n.ma_tran if r.get("vai_tro") == "ton_hai" and _co(r.get("khai_niem"))))
+    if ton_hai:
+        dong.append("- Tổn hại (biến cố bất lợi được theo dõi): " + "; ".join(_thuong(x) for x in ton_hai) + ".")
     hiep = [lam_sach(r.get("khai_niem")) for r in n.ma_tran if r.get("vai_tro") in ("hiep_bien", "nhieu", "mo_ta")]
     hiep = list(dict.fromkeys(x for x in hiep if x))
     # 05/12/2026 (M7 bước 3): biến thể kiểm soát nhiễu BẰNG THIẾT KẾ (ITS, trước–sau ghép cặp — sự thật cấu trúc ở
@@ -3093,7 +3099,8 @@ def phu_luc_a(n: Nguon) -> List[str]:
                "su_kien": "Biến cố", "thoi_gian_den_su_kien": "Thời gian đến biến cố", "chi_phi": "Chi phí",
                "du_bao": "Biến dự báo", "tham_chieu": "Tiêu chuẩn tham chiếu", "xet_nghiem": "Xét nghiệm đánh giá",
                # 17/11/2026 (phản biện máy, BTM): «yeu_to» từng in thành «yeu to» không dấu
-               "yeu_to": "Yếu tố liên quan", "nhieu": "Biến nhiễu", "dieu_chinh": "Biến điều chỉnh tác động"}
+               "yeu_to": "Yếu tố liên quan", "nhieu": "Biến nhiễu", "dieu_chinh": "Biến điều chỉnh tác động",
+               "ton_hai": "Tổn hại (biến cố bất lợi)"}
     pp_chinh = _thuong(n.s("analysis", "primary_method"))
     dong += ["| Mục tiêu | Biến | Vai trò | Cách phân tích |", "|---|---|---|---|"]
     for r in n.ma_tran:
@@ -3101,7 +3108,8 @@ def phu_luc_a(n: Nguon) -> List[str]:
         cach = {"ket_cuc_chinh": pp_chinh or "Mô hình chính", "phoi_nhiem": "Biến so sánh của mô hình chính",
                 "hiep_bien": "Đưa vào mô hình hiệu chỉnh", "mo_ta": "Thống kê mô tả",
                 "yeu_to": "Đưa vào mô hình yếu tố liên quan", "nhieu": "Đưa vào mô hình hiệu chỉnh",
-                "ket_cuc_phu": "Theo mục 4.9; diễn giải thăm dò"}.get(vai, "Theo kế hoạch phân tích")
+                "ket_cuc_phu": "Theo mục 4.9; diễn giải thăm dò",
+                "ton_hai": "Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)"}.get(vai, "Theo kế hoạch phân tích")
         dong.append(f"| {lam_sach(r.get('muc_tieu'))} | {lam_sach(r.get('khai_niem'))} | "
                     f"{ten_vai.get(vai, 'Biến khác')} | {cach} |")
     return dong + [""]

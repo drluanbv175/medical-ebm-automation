@@ -150,7 +150,9 @@ def _rct(goc: Dict[str, Any]) -> Dict[str, Any]:
         ("1", "đái tháo đường", "hiep_bien", "dtd", "nhi_phan", "", "hồ sơ bệnh án", "SAP §3 mô tả nền"),
         ("1", "tình trạng theo dõi tháng 6", "mo_ta", "theo_doi_t6", "danh_dinh", "", "phiếu tái khám",
          "SAP §6 dữ liệu thiếu"),
-        ("1", "biến cố bất lợi", "mo_ta", "co_bien_co", "nhi_phan", "", "phiếu biến cố", "SAP §3 an toàn"),
+        # 05/12/2026: biến cố bất lợi là TỔN HẠI (SAP §15), không phải đặc điểm mô tả — vai «mo_ta» cũ đưa nó vào
+        # Bảng 1 đặc điểm nền theo nhóm ngẫu nhiên hoá (CONSORT 2025 mục 25)
+        ("1", "biến cố bất lợi", "ton_hai", "co_bien_co", "nhi_phan", "", "phiếu biến cố", "SAP §15 tổn hại"),
     ], meta)
     kb["du_lieu_redcap"] = {"hinh_mau": HINH_MAU_RCT, "so_ho_so_he_so": 2.5, "dung_khi": [DU, "N_G3"]}
     _ap_loc(kb, "du_tieu_chuan == 1")
