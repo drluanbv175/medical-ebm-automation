@@ -2615,6 +2615,8 @@ def main():
     out = BASE / "exports" / study
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out, "G5")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out, "G5")
     scripts_dir = out / "scripts"
     # Thư mục chỉ được tạo SAU các chốt từ chối bên dưới — chốt phải chạy trước MỌI thao tác ghi (G5-05).
 

@@ -1641,6 +1641,8 @@ def main():
     out_dir = _REPO_ROOT / "exports" / study
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out_dir, "G9")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out_dir, "G9")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # THÊM 2026-07-08 (CRIT-05): gọi thẳng script (không qua run_pipeline.py)

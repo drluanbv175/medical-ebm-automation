@@ -189,6 +189,48 @@ _STANDARDS_BASIS = (
         "scope": "Đạo đức xuất bản — không khẳng định điều chưa xảy ra",
         "url": "https://publicationethics.org/guidance",
     },
+    {
+        "standard": "Singapore Statement on Research Integrity (2010)",
+        "scope": "NTC-G7-1: trung thực khi viết bản thảo",
+        "pmid": "21390871",
+        "doi": "10.1080/08989621.2011.557296",
+    },
+    {
+        "standard": "CONSORT 2025",
+        "scope": "NTC-G7-2/6: chuẩn báo cáo thử nghiệm; tóm tắt không spin",
+        "pmid": "40228833",
+        "doi": "10.1136/bmj-2024-081123",
+    },
+    {
+        "standard": "STROBE (von Elm và cs., 2007)",
+        "scope": "NTC-G7-2: chuẩn báo cáo theo thiết kế quan sát",
+        "pmid": "18064739",
+        "doi": "10.1016/S0140-6736(07)61602-X",
+    },
+    {
+        "standard": "STARD 2015",
+        "scope": "NTC-G7-2: chuẩn báo cáo nghiên cứu độ chính xác chẩn đoán",
+        "pmid": "26511519",
+        "doi": "10.1136/bmj.h5527",
+    },
+    {
+        "standard": "TRIPOD+AI (2024)",
+        "scope": "NTC-G7-2: chuẩn báo cáo mô hình dự báo",
+        "pmid": "38626948",
+        "doi": "10.1136/bmj-2023-078378",
+    },
+    {
+        "standard": "PRISMA 2020",
+        "scope": "NTC-G7-2: chuẩn báo cáo tổng quan hệ thống",
+        "pmid": "33782057",
+        "doi": "10.1136/bmj.n71",
+    },
+    {
+        "standard": "Boutron I, Ravaud P (2018) — spin/bóp méo kết quả nghiên cứu",
+        "scope": "NTC-G7-6: chống spin trong tóm tắt và kết luận",
+        "pmid": "29531025",
+        "doi": "10.1073/pnas.1710755115",
+    },
 )
 
 

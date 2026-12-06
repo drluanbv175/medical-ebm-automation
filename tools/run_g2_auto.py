@@ -2690,6 +2690,8 @@ def main():
     out_dir = _thu_muc_de_tai(study)
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out_dir, "G2")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out_dir, "G2")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # ── Bước 1: Đọc G0 + G1 checkpoint ──

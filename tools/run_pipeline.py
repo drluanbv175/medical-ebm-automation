@@ -69,6 +69,7 @@ BASE = Path(__file__).resolve().parents[1]
 TOOLS = BASE / "tools"
 sys.path.insert(0, str(TOOLS))
 
+import cua_vao_cong as CV  # noqa: E402  (cửa vào chung G0–G10 — dấu dòng tóm tắt khi bộ sinh dừng)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG: mã thoát + needs_input)
 import pipeline_freshness as FRESH  # noqa: E402
 
@@ -1132,6 +1133,11 @@ def run_gate_with_healing(gate: str, study: str, out_dir: Path,
             if "usage:" in loi_doi_so or "error: argument" in loi_doi_so:
                 return {"gate": gate, "status": "failed", "attempts": attempt, "guardrail": None,
                         "detail": "Lệnh gọi cổng có ĐỐI SỐ SAI (argparse) — " + loi_doi_so}
+            # 06/12/2026: cửa vào chung (tools/cua_vao_cong.py) dừng bộ sinh TRƯỚC mọi bước ghi khi gate_params sai hợp
+            # đồng ⇒ checkpoint KHÔNG được ghi lại, needs_input trong đó là của lượt cũ — lấy thông điệp cửa vào.
+            if CV.DAU_CUA_VAO in str(last.get("stdout_tail") or ""):
+                return {"gate": gate, "status": "blocked_missing_input", "attempts": attempt, "guardrail": None,
+                        "detail": str(last["stdout_tail"])}
             return {"gate": gate, "status": "blocked_missing_input",
                     "attempts": attempt, "guardrail": None,
                     "detail": _diagnose_blocked(gate, out_dir) or last["stdout_tail"]}
