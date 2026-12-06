@@ -113,6 +113,15 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("mo_hinh", "Mô hình phân tích: hiệu ứng thời gian cố định, hiệu ứng ngẫu nhiên của cụm (và cụm × giai "
                             "đoạn nếu có)")),
         "co_mau": "rieng", "nguon_co_mau": (_HUSSEY,),
+        # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», kịch bản rct_buoc_thang): G1 chép nhãn RCT của mã
+        # chuỗi ⇒ tóm tắt và §1 bản thảo không nêu thiết kế bậc thang (CONSORT-SW 2018 mục 1b); sổ sàng lọc theo khuôn
+        # RCT song song ghi «phân bổ ngẫu nhiên» từng người vào nhóm — sai bản chất bậc thang (ngẫu nhiên hoá thứ tự
+        # chuyển của CỤM) và không báo được số người theo điều kiện (mục 13a) — mẫu riêng ở
+        # `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
+        "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên theo cụm bậc thang (Stepped-wedge cluster randomised trial)",
+        "mau_so_do_luong": "stepped_wedge",
+        "ban_thao_g7": {"nhan_nhanh_luong": "điều kiện",
+                        "cau_phan_bo_luong": "được tuyển theo lịch chuyển đã phân bổ ngẫu nhiên của cụm"},
     },
     # 04/12/2026 — việc (b) của đề xuất nâng cấp: RCT bắt chéo 2×2 có chuẩn báo cáo riêng (CONSORT crossover 2019)
     # và bộ tính (so sánh TRONG người — Julious 2004); khác N-of-1 (nhiều chu kỳ trên MỘT người, suy luận cho từng
@@ -130,6 +139,13 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                               "bước chọn mô hình)"),
                 ("mo_hinh", "Mô hình phân tích dựa trên so sánh trong người: hiệu can thiệp, hiệu chỉnh giai đoạn")),
         "co_mau": "rieng", "nguon_co_mau": (_JULIOUS,),
+        # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», kịch bản rct_bat_cheo): G1 chép nhãn của mã chuỗi
+        # («Thử nghiệm Ngẫu nhiên Đối chứng (RCT)») ⇒ tóm tắt và §1 bản thảo không nêu thiết kế bắt chéo (CONSORT
+        # crossover 2019 mục 1b). Sơ đồ luồng chung của RCT chỉ có hộp theo NHÓM ⇒ chương Kết quả không báo được số
+        # người theo từng trình tự và từng giai đoạn (mục 13a, 13b) — mẫu riêng ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`.
+        "nhan_thiet_ke": "Thử nghiệm ngẫu nhiên bắt chéo (Randomised crossover trial)",
+        "mau_so_do_luong": "crossover",
+        "ban_thao_g7": {"nhan_nhanh_luong": "trình tự"},
     },
     "n_of_1": {
         "ten": "thử nghiệm N-of-1 (ngẫu nhiên bắt chéo trên từng người)",
@@ -365,6 +381,16 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("nhieu", "Biến nhiễu được đo và căn cứ chọn (vd sơ đồ DAG)"),
                 ("hieu_chinh", "Phương pháp hiệu chỉnh (vd điểm xu hướng, khác biệt trong khác biệt) và giả định")),
         "co_mau": "chuoi", "nguon_co_mau": (),
+        # 06/12/2026 (M7, trọn vòng `cohort_quasi`, K18 STROBE 12d/14c): khuôn thuần tập của G7 chỉ nói mất theo dõi và
+        # thời gian theo dõi khi phân tích sống còn (kiểm duyệt, người-năm); can thiệp có nhóm chứng đo kết cục ở MỘT
+        # mốc cố định ⇒ câu của biến thể. Không có số: số người đo được ở mốc nằm ở sơ đồ luồng, mốc ở lịch đánh giá G1.
+        "ban_thao_g7": {
+            "mat_theo_doi": ("người không đo được kết cục ở mốc đánh giá được xử lý như dữ liệu thiếu theo kế hoạch "
+                             "của SAP; tỷ lệ mất dấu và đặc điểm lúc vào của người mất dấu được so giữa nhóm can thiệp "
+                             "và nhóm chứng"),
+            "thoi_gian_theo_doi": ("cố định theo đề cương và như nhau ở nhóm can thiệp và nhóm chứng — mỗi người được "
+                                   "theo dõi từ lúc vào nghiên cứu tới mốc đánh giá kết cục"),
+        },
     },
     "single_arm": {
         "ten": "thử nghiệm can thiệp một nhánh (single-arm)",
@@ -648,9 +674,17 @@ def nhan_thiet_ke(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
     return str(v) if v else None
 
 
+def mau_so_do_luong(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Khoá mẫu sơ đồ luồng riêng của biến thể ở `ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE` (05/12/2026 — bắt chéo: hộp
+    theo từng trình tự và từng giai đoạn); None ⇒ mẫu của mã chuỗi."""
+    v = tra(meta).get("mau_so_do_luong")
+    return str(v) if v else None
+
+
 def ban_thao_g7(meta: Optional[Mapping[str, Any]], khoa: str) -> Optional[str]:
-    """Câu bản thảo G7 của biến thể theo khoá («theo_doi» — STROBE 6a, «mat_theo_doi» — STROBE 12d; 05/12/2026 — ITS);
-    None ⇒ G7 giữ khuôn của mã chuỗi."""
+    """Câu bản thảo G7 của biến thể theo khoá («theo_doi» — STROBE 6a, «mat_theo_doi» — STROBE 12d; 05/12/2026 — ITS;
+    «thoi_gian_theo_doi» — STROBE 14c, 06/12/2026 — can thiệp có nhóm chứng không ngẫu nhiên); None ⇒ G7 giữ khuôn của
+    mã chuỗi."""
     v = tra(meta).get("ban_thao_g7")
     v = _theo_ghep(meta, v.get(khoa)) if isinstance(v, dict) else None
     return str(v) if v else None

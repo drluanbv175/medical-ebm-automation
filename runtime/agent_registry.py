@@ -349,10 +349,16 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 06/12/2026: gộp nhánh chính (tới db650b73 Merge pull request #533 from drluanbv175/fix/tach-ton-hai-…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 06/12/2026: gộp nhánh chính (tới 2a4a7524 merge: gộp nhánh chính vào cửa ra trình bày chung — gộp sổ đột…) — gỡ xung
+# 06/12/2026: gộp nhánh chính (tới 0191bbbe merge: gộp nhánh chính (đã có #533) vào #534 — gỡ xung đột sổ…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới fe5b8fb0 merge: gộp nhánh #534 (đã gộp nhánh chính có #533) vào #538 —…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 2cd9d365 Merge pull request #541 from drluanbv175/feat/quasi-tron-…) — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 8aafd39a merge: gộp nhánh chính (đã có #538 K18 chưa đo, #541 quasi…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "8bcbc1e48212816aa9ef5b035b1cdf1154da2c67c5638bb133f369fa78a75b20"
+    "4712595eab81b4967bfd76439d4159d8f7b06fe28f0ca49d05ec2a1ee302dd7c"
 )
 
 MINIMUM_AGENT_COUNT = 64

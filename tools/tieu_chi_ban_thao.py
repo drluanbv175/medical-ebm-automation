@@ -261,7 +261,9 @@ THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cr
                r"chuỗi thời gian ngắt quãng|interrupted time series|"  # ITS (04/12/2026)
                # 05/12/2026 (CI #529, cohort_truoc_sau: STROBE 1a «thiếu» dù tiêu đề ghi «nghiên cứu trước–sau không
                # nhóm chứng»): tên thiết kế trước–sau; «trước và sau can thiệp» là lời mô tả, không phải tên thiết kế
-               r"(nghiên cứu|thiết kế) trước[\s–-]*sau|before[\s–-]*after (study|design)|pre[\s–-]*post (study|design)")
+               r"(nghiên cứu|thiết kế) trước[\s–-]*sau|before[\s–-]*after (study|design)|pre[\s–-]*post (study|design)|"
+               # 06/12/2026 (M7, trọn vòng `cohort_quasi`): tên thiết kế của can thiệp có nhóm chứng không ngẫu nhiên
+               r"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|quasi[\s-]*experiment")
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"
@@ -317,6 +319,75 @@ TAC_HAI_CO_SO_BT = (TAC_HAI_BT + _CUNG_CAU + SO_TAC_HAI_BT + "|" + SO_TAC_HAI_BT
                     r"\bno " + TAC_HAI_BT + r"[^.\n]{0,60}(either|both|any) (arms?|groups?)")
 
 
+#: mục tiêu cụ thể của BÀI BÁO — câu văn xuôi cuối Giới thiệu («… nhằm ước lượng …»), không phải danh sách đánh số
+#: «Mục tiêu cụ thể» của đề cương (`TC.MUC_TIEU_CU_THE` đòi dòng liệt kê mở bằng động từ). Dùng chung STROBE 3 và
+#: TREND 5 (06/12/2026 — CI #534: bản thảo trước–sau có câu mục tiêu và giả thuyết nhưng TREND 5 «thiếu» vì tiêu chí đề
+#: cương đòi dòng liệt kê)
+MUC_TIEU_CU_THE_BT = (r"(nhằm|mục tiêu)[^.]{0,60}(mô tả|xác định|phân tích|đánh giá|so sánh|ước tính|ước lượng|"
+                      r"khảo sát|kiểm định)|"
+                      r"\bObjectives?\b[^.]{0,30}(to |describe|determine|estimate|assess|xác định|mô tả)")
+
+
+#: TREND 2004 mục 1, 20, 22 trên bài báo (06/12/2026) — mẫu theo gạch đầu dòng của Bảng 1 bản gốc. Mức trung thành
+#: và rào cản triển khai cần cụm cụ thể: chữ «triển khai» trơn («phòng khám chưa triển khai») không phải bàn việc triển
+#: khai can thiệp
+TREND_PHAN_BO = r"phân bổ|ngẫu nhiên ho[áa]|allocat|randomi[sz]"
+TREND_CO_CHE = (r"cơ chế|con đường (nhân quả|tác động)|giải thích (khác|thay thế)|lời giải thích khác|mechanis|"
+                r"causal pathway")
+TREND_TRIEN_KHAI = (r"trung thành|fidelity|rào cản|(thuận lợi|khó khăn|thành công) (khi|trong|của việc) triển khai|"
+                    r"triển khai (đúng|đủ|đầy đủ|như thiết kế|theo (thiết kế|kế hoạch|phác đồ))|implementation "
+                    r"(barrier|success|fidelity)")
+TREND_HAM_Y = r"hàm ý|chính sách|hướng (nghiên cứu )?tiếp|implication"
+TREND_LY_THUYET = r"lý thuyết|khung khái niệm|logic (của )?chương trình|mô hình (khái niệm|hành vi)|theor"
+
+# ── mục «chỉ áp khi viết bài báo» của 9 chuẩn (06/12/2026) — trước ngày này các mục này không có tiêu chí bản thảo nên
+# luôn «chưa đo» và lặng lẽ qua CI. Mẫu viết theo NGUYÊN VĂN bảng gốc: `chuan_bao_cao_items` (STARD, TRIPOD+AI, CHEERS,
+# SQUIRE, CARE), `chuan_bien_the_items` (PRIOR), mô tả K17 đã đối chiếu bản in lại (COREQ, SRQR, STROBE-MR) và Bảng 3
+# «TRIPOD+AI for Abstracts» của bài gốc (Collins 2024, PMC11019967 — câu bản quyền ghi «No commercial re-use» trái dòng
+# giấy phép CC BY 4.0 ⇒ không lưu nguyên văn, chỉ mã mục và tiêu chí do hệ viết).
+DO_CHINH_XAC_CD = r"độ chính xác (của )?(chẩn đoán|xét nghiệm|test|phép đo)|giá trị chẩn đoán|diagnostic accuracy"
+THUOC_DO_CHINH_XAC = (r"độ nhạy|độ đặc hiệu|giá trị (dự báo|tiên đoán) (dương|âm)|\bPPV\b|\bNPV\b|\bAUC\b|"
+                      r"diện tích dưới đường cong|tỷ số khả dĩ|sensitivity|specificity|predictive values?|"
+                      r"likelihood ratio")
+MO_HINH_DU_BAO = (r"mô hình (dự báo|tiên lượng|dự đoán)|prediction model|predictive model|prognostic model|"
+                  r"risk (score|model)")
+XAY_DUNG_DANH_GIA = r"xây dựng|phát triển|đánh giá|kiểm định|thẩm định|hiệu năng|develop|validat|evaluat|performance"
+KET_CUC_DU_BAO = (r"nguy cơ|kết cục|biến cố|tử vong|nhập viện|tái nhập viện|biến chứng|xác suất|risk|outcome|"
+                  r"mortality|readmission")
+QUAN_THE_TIEU_DE = (r"\b(ở|trên|của|cho) (các )?(người|bệnh nhân|trẻ|phụ nữ|thai phụ|sản phụ)|người (bệnh|cao tuổi|"
+                    r"trưởng thành|lớn)|bệnh nhân|\b(patients|adults|children|women|among|in people)\b")
+DINH_TINH_TD = (r"định tính|qualitative|phỏng vấn|nhóm (tiêu điểm|thảo luận)|focus groups?|interviews?|hiện tượng học|"
+                r"lý thuyết nền|grounded theory|dân tộc học|ethnograph|phân tích chủ đề|thematic")
+#: trích lời kèm mã người tham gia: mã là 1–4 chữ cái DÍNH số («P3», «PV01», «GB04» — mã bản gỡ băng, «ID-12») hoặc
+#: «người tham gia 5»; số đứng sau dấu cách («năm 2024», «tuổi 54») không phải mã
+TRICH_LOI_MA = (r"[«“\"][^»”\"\n]{8,}[»”\"][^.\n]{0,40}(?:\b[A-ZĐ]{1,4}[-#]?\d{1,4}\b|"
+                r"\(?\s*(?:người tham gia|participant|NTG)\s*[-#]?\s*\d+)")
+CHU_DE_CHINH = r"chủ đề( chính| lớn)?\s*\d|chủ đề chính|chủ đề lớn|major themes?|themes?\s*\d"
+CHU_DE_PHU = (r"chủ đề (phụ|nhỏ|con)|tiểu chủ đề|trường hợp (khác biệt|ngoại lệ|trái chiều|lệch|đặc biệt)|"
+              r"ý kiến (trái chiều|khác biệt|ngược)|minor themes?|sub-?themes?|deviant|negative cases?|divergent")
+KINH_TE_TD = (r"chi phí[\s–-]*(hiệu quả|thoả dụng|thỏa dụng|lợi ích)|(phân tích|đánh giá) (chi phí|kinh tế)|"
+              r"cost[\s-]*(effectiveness|utility|benefit)|economic evaluation")
+SO_SANH_CT = r"so (sánh )?với|so sánh|\bvs\.?(?=\s)|versus|compared (with|to)"
+PHAN_TICH_THAY_THE = (r"phân tích (độ nhạy|nhạy cảm|kịch bản|bất định|xác suất)|\bPSA\b|đường cong chấp nhận|\bCEAC\b|"
+                      r"sensitivity analys[ie]s|scenario analys[ie]s|uncertainty")
+THAM_GIA_NB = (r"(sự tham gia|tham vấn|góp ý|ý kiến|đồng thiết kế)[^.\n]{0,120}(người bệnh|bệnh nhân|cộng đồng|"
+               r"bên liên quan|công chúng)|(patient|public|community|stakeholder)[^.\n]{0,40}(involvement|engagement)")
+KHAC_BIET_THAM_GIA = (r"(khác biệt|thay đổi|điều chỉnh|ảnh hưởng)[^.\n]{0,100}(cách tiếp cận|thiết kế|phương pháp|"
+                      r"phát hiện|kết quả|giả định|mô hình|kết cục)|"
+                      r"không (có|tạo ra|làm) [^.\n]{0,40}(khác biệt|thay đổi)")
+#: (CHEERS 2022 mục 2) kết quả kinh tế: ICER/QALY/NMB/ΔC/ΔE, chi phí hay lợi ích ròng GIA TĂNG, kèm số ngay sau
+KET_QUA_KINH_TE_SO = (r"(\b(ICER|QALYs?|DALYs?|NMB|INMB)\b|ΔC|ΔE|chi phí (gia tăng|tăng thêm)|lợi ích ròng|"
+                      r"hiệu quả gia tăng|incremental (cost|net (monetary )?benefit))[^.\n;:]{0,25}?-?\d")
+CAI_TIEN_TD = (r"cải tiến (chất lượng|chăm sóc)|nâng cao chất lượng|sáng kiến|quality improvement|improv(e|ing|ement)")
+#: «Từ khoá» viết được hai kiểu dấu («khoá» · «khóa»)
+TU_KHOA_BT = r"Từ kh(?:oá|óa|oa)|Key ?words?|MeSH"
+BAO_CAO_CA = r"báo cáo (?:một )?(?:ca|trường hợp)|ca lâm sàng|case (?:report|study)"
+BOI_CANH_QI = r"bối cảnh|yếu tố (tổ chức|môi trường)|context"
+TUONG_TAC_BC = r"ảnh hưởng|tương tác|tác động|thuận lợi|cản trở|rào cản|interact"
+#: «KTC 95%» phải kèm số — nhãn trơn không là ước lượng có độ bất định
+KTC_CO_SO_BT = r"(khoảng tin cậy|\bKTC\b|\bCI\b)(\s*95\s*%)?(?!\s*95\s*%)[^.\n\d]{0,30}\d"
+
+
 #: mẫu của tiêu chí ĐỀ CƯƠNG đổi sang mẫu BẢN THẢO khi dùng lại cho mọi chuẩn (22/11/2026 — bản thảo G7 viết «Tiêu chí
 #: nhận/loại», «Tài trợ: Không có tài trợ…», «95%CI»: STARD 6, 30, TRIPOD+AI 6b, 18a, SRQR S21 từng báo nhầm)
 _MAU_THAY: Dict[str, str] = {}
@@ -355,10 +426,7 @@ _GHI_DE: Dict[tuple, dict] = {
     ("STROBE 2007", "3"): _g(("gioi_thieu", "tom_tat", "phuong_phap"),
                              "Nêu mục tiêu cụ thể; mục tiêu phân tích liên quan kèm giả thuyết định trước hoặc nêu rõ "
                              "là phân tích thăm dò.",
-                             (_y("mục tiêu cụ thể", r"(nhằm|mục tiêu)[^.]{0,60}(mô tả|xác định|phân tích|đánh giá|"
-                                                    r"so sánh|ước tính|ước lượng|khảo sát|kiểm định)|"
-                                                    r"\bObjectives?\b[^.]{0,30}(to |describe|determine|estimate|"
-                                                    r"assess|xác định|mô tả)"),
+                             (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT),
                               _y("giả thuyết định trước hoặc nêu thăm dò", r"giả thuyết|\bH[0₀1₁]\b|thăm dò|"
                                                                           r"exploratory|hypothes",
                                  khi=K.MUC_TIEU_PHAN_TICH))),
@@ -568,6 +636,236 @@ _GHI_DE: Dict[tuple, dict] = {
                               (_y("đặc tính đo lường đã biết", r"độ (tin cậy|giá trị)|Cronbach|đã (được )?kiểm định|"
                                                                r"chưa (được )?kiểm định|dùng lần đầu|tự xây dựng|"
                                                                r"phát triển mới|newly developed"),)),
+    # ───── TREND 2004 ─────
+    # 06/12/2026 (CI #534): TREND 5 «Specific objectives and hypotheses» — bài báo nêu mục tiêu bằng câu văn xuôi cuối
+    # Giới thiệu (như STROBE 3); giả thuyết vẫn BẮT BUỘC như bảng gốc (khác STROBE 3 chỉ đòi khi có mục tiêu phân tích)
+    ("TREND 2004", "5"): _g(("gioi_thieu", "tom_tat", "phuong_phap"), "Nêu mục tiêu cụ thể và giả thuyết.",
+                            (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT),
+                             _y("giả thuyết", r"giả thuyết|\bH[0₀1₁]\b|hypothes"))),
+    # 06/12/2026: ba mục «chỉ áp khi viết bài báo» (bảng đề cương không có yếu tố) từng ra «chưa đo» trên mọi bản thảo
+    # TREND — tiêu chí theo đúng các gạch đầu dòng của Bảng 1 bản gốc (Des Jarlais 2004, PMC1448256). Mục 1: «how units
+    # were allocated to interventions» + «target population or study sample» (tóm tắt có cấu trúc chỉ là khuyến nghị —
+    # đã chấm ở STROBE 1b). Câu «không phân bổ — …» của thiết kế một nhóm vẫn là thông tin phân bổ.
+    ("TREND 2004", "1"): _g(("tieu_de", "tom_tat"), "Tiêu đề hoặc tóm tắt nêu cách phân bổ đơn vị vào can thiệp và "
+                                                     "quần thể đích hoặc mẫu nghiên cứu.",
+                            (_y("cách phân bổ đơn vị vào can thiệp", TREND_PHAN_BO),
+                             # yếu tố thường, không phải nhãn cấu trúc: nhãn «Participants:» chỉ là bằng chứng khi
+                             # có nội dung theo sau (`chi_o_nhan`)
+                             _y("quần thể đích hoặc mẫu nghiên cứu", r"Participants|Population|Đối tượng|Quần thể"))),
+    # Mục 20: bốn gạch đầu dòng — diễn giải xét giả thuyết, nguồn sai lệch, độ chính xác, đa phân tích, hạn chế; cơ chế
+    # can thiệp (con đường nhân quả) hoặc giải thích khác; thành công, rào cản và mức trung thành khi triển khai; hàm ý
+    # cho nghiên cứu, chương trình hoặc chính sách
+    ("TREND 2004", "20"): _g(("ban_luan", "ket_luan"),
+                             "Diễn giải xét giả thuyết, nguồn sai lệch và hạn chế; bàn cơ chế can thiệp hoặc giải "
+                             "thích khác; bàn thành công, rào cản và mức trung thành khi triển khai; nêu hàm ý cho "
+                             "nghiên cứu, chương trình hoặc chính sách.",
+                             (_y("diễn giải xét giả thuyết", r"giả thuyết|hypothes"),
+                              _y("nguồn sai lệch hoặc hạn chế", r"sai lệch|hạn chế|gây nhiễu|\bbias|limitation"),
+                              _y("cơ chế can thiệp hoặc giải thích khác", TREND_CO_CHE),
+                              _y("thành công, rào cản, mức trung thành khi triển khai", TREND_TRIEN_KHAI),
+                              _y("hàm ý nghiên cứu, chương trình hoặc chính sách", TREND_HAM_Y))),
+    # Mục 22: «in the context of current evidence and current theory» — cả HAI vế
+    ("TREND 2004", "22"): _g(("ban_luan", "ket_luan"),
+                             "Diễn giải chung của kết quả trong bối cảnh chứng cứ hiện có và lý thuyết hiện hành.",
+                             (_y("đối chiếu chứng cứ hiện có (có trích dẫn)", SO_SANH_Y_VAN),
+                              _y("đặt trong lý thuyết hoặc logic chương trình", TREND_LY_THUYET))),
+    # ───── mục «chỉ áp khi viết bài báo» của 9 chuẩn (06/12/2026) — nguồn ghi ở khối hằng `DO_CHINH_XAC_CD`… ─────
+    # STARD 2015 mục 1: «Identification as a study of diagnostic accuracy using at least one measure of accuracy»
+    ("STARD 2015", "1"): _g(("tieu_de", "tom_tat"), "Tiêu đề hoặc tóm tắt nêu đây là nghiên cứu độ chính xác chẩn "
+                                                     "đoán, dùng ít nhất một thước đo độ chính xác.",
+                            (_y("nêu là nghiên cứu độ chính xác chẩn đoán", DO_CHINH_XAC_CD),
+                             _y("ít nhất một thước đo độ chính xác", THUOC_DO_CHINH_XAC))),
+    # mục 2: «Structured summary of study design, methods, results, and conclusions»
+    ("STARD 2015", "2"): _g(("tom_tat",), "Tóm tắt có cấu trúc: thiết kế, phương pháp, kết quả (kèm ước lượng độ chính "
+                                          "xác), kết luận.",
+                            (_y("thiết kế nghiên cứu", r"thiết kế|tiến cứu|hồi cứu|cắt ngang|thuần tập|design|"
+                                                       r"prospective|retrospective|cross-sectional"),
+                             _y("phần phương pháp", NHAN_PP, nhan=True), _y("phần kết quả", NHAN_KQ, nhan=True),
+                             _y("ước lượng độ chính xác có số", r"(" + THUOC_DO_CHINH_XAC + r")[^.\n]{0,40}\d",
+                                so_lieu=True),
+                             _y("phần kết luận", NHAN_KL, nhan=True))),
+    # TRIPOD+AI 2024 mục 1 (Title): xây dựng/đánh giá hiệu năng mô hình dự báo đa biến, quần thể đích, kết cục dự báo
+    ("TRIPOD+AI 2024", "1"): _g(("tieu_de",), "Tiêu đề nêu xây dựng hoặc đánh giá hiệu năng mô hình dự báo đa biến, "
+                                              "quần thể đích và kết cục được dự báo.",
+                                (_y("xây dựng/đánh giá mô hình dự báo", TC._cung_cau(XAY_DUNG_DANH_GIA, MO_HINH_DU_BAO,
+                                                                                      80)),
+                                 _y("quần thể đích", QUAN_THE_TIEU_DE), _y("kết cục được dự báo", KET_CUC_DU_BAO))),
+    # mục 2: «See TRIPOD+AI for Abstracts» — Bảng 3 bài gốc, mục T2–T13 (T1 là tiêu đề, đã chấm ở mục 1); T7 và T10 chỉ
+    # áp cho nghiên cứu XÂY DỰNG mô hình (dấu † của bảng)
+    ("TRIPOD+AI 2024", "2"): _g(("tom_tat",), "Tóm tắt theo TRIPOD+AI for Abstracts: bối cảnh và lý do, mục tiêu (xây "
+                                              "dựng/đánh giá), nguồn dữ liệu, tiêu chí chọn và nơi thu thập, kết cục "
+                                              "dự báo, loại mô hình và kiểm định nội (khi xây dựng), thước đo hiệu "
+                                              "năng, số người và số biến cố, yếu tố dự báo của mô hình cuối (khi xây "
+                                              "dựng), hiệu năng kèm KTC, diễn giải chung, nơi và số đăng ký.",
+                                (_y("bối cảnh và lý do (T2)", r"bối cảnh|đặt vấn đề|lý do|background|context|"
+                                                              r"rationale"),
+                                 _y("mục tiêu xây dựng/đánh giá (T3)", TC._cung_cau(r"mục tiêu|nhằm|\bObjectives?\b|"
+                                                                                    r"\baims?\b", XAY_DUNG_DANH_GIA,
+                                                                                    160)),
+                                 _y("nguồn dữ liệu (T4)", r"nguồn (dữ liệu|số liệu)|dữ liệu (từ|của|thu thập)|hồ sơ|"
+                                                          r"thuần tập|sổ (đăng ký|theo dõi)|registry|cohort|data from|"
+                                                          r"source of data"),
+                                 _y("tiêu chí chọn (T5)", TIEU_CHUAN_CHON_BT + r"|đủ điều kiện|eligib"),
+                                 _y("nơi thu thập (T5)", r"bệnh viện|phòng khám|trung tâm|cơ sở|hospital|clinic|"
+                                                         r"setting"),
+                                 _y("kết cục được dự báo (T6)", r"kết cục|outcome|biến cố|tử vong|nguy cơ"),
+                                 _y("loại mô hình và kiểm định nội (T7†)", TC._cung_cau(
+                                     r"hồi quy|học máy|rừng ngẫu nhiên|regression|machine learning|random forest|"
+                                     r"XGBoost|LASSO|mạng nơ-?ron", r"kiểm định (nội|chéo)|bootstrap|cross-?validation|"
+                                                                    r"internal validation", 300),
+                                    khi=r"xây dựng|phát triển|develop"),
+                                 _y("thước đo hiệu năng (T8)", r"phân biệt|hiệu chuẩn|\bAUC\b|chỉ số C|C-statistic|"
+                                                               r"calibration|discrimination|Brier|lợi ích (lâm sàng|"
+                                                               r"ròng)|decision curve"),
+                                 _y("số người và số biến cố (T9)", TC._cung_cau(r"\d[\d.,]*\s*(người|bệnh nhân|"
+                                                                                r"participants|patients)",
+                                                                                r"\d[\d.,]*\s*(\(\d[\d,.]*\s*%\)\s*)?"
+                                                                                r"(biến cố|ca|trường hợp|events?)|"
+                                                                                r"\d[\d.,]*\s*%", 160), so_lieu=True),
+                                 _y("yếu tố dự báo của mô hình cuối (T10†)", r"yếu tố dự báo|biến dự báo|predictors?|"
+                                                                             r"mô hình cuối[^.\n]{0,80}(gồm|có)",
+                                    khi=r"xây dựng|phát triển|develop"),
+                                 _y("hiệu năng kèm KTC (T11)", TC._cung_cau(r"\bAUC\b|chỉ số C|C-statistic|hiệu chuẩn|"
+                                                                            r"độ dốc|slope|Brier",
+                                                                            KTC_CO_SO_BT, 120), so_lieu=True),
+                                 _y("diễn giải chung (T12)", NHAN_KL + r"|Diễn giải|Interpretation", nhan=True),
+                                 _y("nơi và số đăng ký (T13)", r"đăng ký|registration|registered|registry|repository|"
+                                                               r"kho lưu trữ"))),
+    # COREQ 2007 mục 30–32 (lĩnh vực 3 «Reporting»): dữ liệu nhất quán với phát hiện; chủ đề chính rõ; trường hợp khác
+    # biệt/chủ đề phụ
+    ("COREQ 2007", "30"): _g(("ket_qua",), "Dữ liệu trình bày nhất quán với phát hiện: mỗi chủ đề có trích lời người "
+                                           "tham gia (kèm mã) minh hoạ trong cùng đoạn.",
+                             (_y("chủ đề được trình bày", CHU_DE_CHINH + r"|chủ đề|theme"),
+                              _y("trích lời người tham gia kèm mã", TRICH_LOI_MA)), cung_doan=True),
+    ("COREQ 2007", "31"): _g(("ket_qua",), "Chủ đề chính được trình bày rõ trong phần kết quả.",
+                             (_y("chủ đề chính", CHU_DE_CHINH),)),
+    ("COREQ 2007", "32"): _g(("ket_qua", "ban_luan"), "Mô tả trường hợp khác biệt hoặc bàn chủ đề phụ.",
+                             (_y("trường hợp khác biệt hoặc chủ đề phụ", CHU_DE_PHU),)),
+    # SRQR 2014 S1: «Concise description of the nature and topic of the study. Identifying the study as qualitative or
+    # indicating the approach … or data collection methods … is recommended» — phần nêu định tính chỉ là khuyến nghị
+    ("SRQR 2014", "S1"): _g(("tieu_de",), "Tiêu đề nêu bản chất và chủ đề nghiên cứu; nên nêu là nghiên cứu định tính "
+                                          "hoặc cách tiếp cận/phương pháp thu thập.",
+                            (_y("nêu định tính hoặc cách tiếp cận/phương pháp thu thập", DINH_TINH_TD),),
+                            chan=False, ly_do_khong_chan="SRQR S1 ghi «is recommended» — khuyến nghị, không bắt buộc: "
+                                                         "thiếu chỉ cảnh báo"),
+    # S2: «Summary of key elements … using the abstract format of the intended publication; typically includes
+    # background, purpose, methods, results, and conclusions»
+    ("SRQR 2014", "S2"): _g(("tom_tat",), "Tóm tắt nêu các yếu tố then chốt theo khuôn tóm tắt: mục đích, phương pháp, "
+                                          "kết quả, kết luận.",
+                            (_y("mục đích", r"mục (tiêu|đích)|nhằm|\bObjectives?\b|\baims?\b|\bpurpose\b"),
+                             _y("phần phương pháp", NHAN_PP, nhan=True), _y("phần kết quả", NHAN_KQ, nhan=True),
+                             _y("phần kết luận", NHAN_KL, nhan=True))),
+    # SQUIRE 2.0 (Ogrinc 2016, nguyên văn `CBC.SQUIRE_2_0_ITEMS`)
+    ("SQUIRE 2.0", "1"): _g(("tieu_de",), "Tiêu đề nêu bài báo về một sáng kiến cải tiến chăm sóc y tế.",
+                            (_y("sáng kiến cải tiến chăm sóc", CAI_TIEN_TD),)),
+    ("SQUIRE 2.0", "2a"): _g(("tom_tat",), "Tóm tắt đủ thông tin cho tra cứu và lập chỉ mục (thuật ngữ cải tiến, từ "
+                                           "khoá).",
+                             (_y("thuật ngữ cải tiến chăm sóc", CAI_TIEN_TD), _y("từ khoá", TU_KHOA_BT, nhan=True))),
+    ("SQUIRE 2.0", "2b"): _g(("tom_tat",), "Tóm tắt toàn bộ thông tin then chốt (bối cảnh, vấn đề tại chỗ, phương "
+                                           "pháp, can thiệp, kết quả, kết luận).",
+                             (_y("phần phương pháp", NHAN_PP, nhan=True), _y("can thiệp", r"can thiệp|intervention"),
+                              _y("phần kết quả", NHAN_KQ, nhan=True), _y("phần kết luận", NHAN_KL, nhan=True))),
+    ("SQUIRE 2.0", "13c"): _g(("ket_qua",), "Báo cáo yếu tố bối cảnh tương tác với can thiệp.",
+                              (_y("yếu tố bối cảnh tương tác với can thiệp", TC._cung_cau(BOI_CANH_QI, TUONG_TAC_BC,
+                                                                                         160)),)),
+    ("SQUIRE 2.0", "13d"): _g(("ket_qua",), "Báo cáo liên quan quan sát được giữa kết cục, can thiệp và yếu tố bối "
+                                            "cảnh.",
+                              (_y("liên quan kết cục–can thiệp–bối cảnh", TC._cung_cau(
+                                  r"liên quan|mối liên hệ|tương quan|association",
+                                  r"kết cục|can thiệp|bối cảnh|outcome|intervention|context", 160)),)),
+    ("SQUIRE 2.0", "14a"): _g(("ban_luan",), "Phát hiện chính, kèm liên hệ với lý do thực hiện và mục tiêu cụ thể.",
+                              (_y("phát hiện chính", r"phát hiện chính|kết quả chính|key findings?|main findings?"),
+                               _y("liên hệ lý do/mục tiêu", r"mục tiêu|lý do|cơ sở|rationale|aims?"))),
+    ("SQUIRE 2.0", "14b"): _g(("ban_luan",), "Điểm mạnh của dự án.",
+                              (_y("điểm mạnh", r"điểm mạnh|ưu điểm|strengths?"),)),
+    ("SQUIRE 2.0", "15a"): _g(("ban_luan",), "Bản chất liên quan giữa can thiệp và kết cục.",
+                              (_y("liên quan can thiệp–kết cục", TC._cung_cau(r"can thiệp|intervention",
+                                                                             r"kết cục|cải thiện|thay đổi|outcome",
+                                                                             160)),)),
+    ("SQUIRE 2.0", "15c"): _g(("ban_luan",), "Tác động của dự án lên con người và hệ thống.",
+                              (_y("tác động lên con người và hệ thống", TC._cung_cau(
+                                  r"tác động|ảnh hưởng|impact", r"người bệnh|nhân viên|nhân lực|hệ thống|tổ chức|quy "
+                                                                r"trình|staff|patients|system", 120)),)),
+    ("SQUIRE 2.0", "15d"): _g(("ban_luan",), "Lý do khác biệt giữa kết cục quan sát và dự kiến, kể cả ảnh hưởng của "
+                                             "bối cảnh.",
+                              (_y("khác biệt so với dự kiến", TC._cung_cau(
+                                  r"khác (biệt|với)|không (như|đạt)|thấp hơn|cao hơn|differ",
+                                  r"kỳ vọng|dự kiến|mong đợi|anticipated|expected", 120)),
+                               _y("ảnh hưởng của bối cảnh", BOI_CANH_QI))),
+    ("SQUIRE 2.0", "17a"): _g(("ban_luan", "ket_luan"), "Tính hữu ích của công trình.",
+                              (_y("tính hữu ích", r"hữu ích|giá trị (thực tiễn|của)|ý nghĩa thực tiễn|useful"),)),
+    ("SQUIRE 2.0", "17c"): _g(("ban_luan", "ket_luan"), "Khả năng lan rộng sang bối cảnh khác.",
+                              (_y("khả năng lan rộng", r"nhân rộng|lan rộng|mở rộng (sang|ra)|áp dụng (cho|tại|ở) "
+                                                       r"[^.\n]{0,40}khác|spread|scal(e|ing) up|transferab"),)),
+    ("SQUIRE 2.0", "17d"): _g(("ban_luan", "ket_luan"), "Hàm ý cho thực hành và cho nghiên cứu tiếp trong lĩnh vực.",
+                              (_y("hàm ý cho thực hành", r"hàm ý|ý nghĩa (cho|đối với) (thực hành|lâm sàng)|"
+                                                         r"implications?"),
+                               _y("nghiên cứu tiếp", r"nghiên cứu (tiếp|thêm|sau|trong tương lai)|further (study|"
+                                                     r"research)"))),
+    ("SQUIRE 2.0", "17e"): _g(("ban_luan", "ket_luan"), "Bước tiếp theo được đề xuất.",
+                              (_y("bước tiếp theo", r"bước (tiếp theo|kế tiếp)|giai đoạn tiếp|next steps?"),)),
+    # CHEERS 2022 (Husereau 2022, nguyên văn `CBC.CHEERS_2022_ITEMS`)
+    ("CHEERS 2022", "1"): _g(("tieu_de",), "Tiêu đề nêu đây là đánh giá kinh tế và các can thiệp được so sánh.",
+                             (_y("đánh giá kinh tế", KINH_TE_TD), _y("các can thiệp được so sánh", SO_SANH_CT))),
+    ("CHEERS 2022", "2"): _g(("tom_tat",), "Tóm tắt có cấu trúc nêu bối cảnh, phương pháp chính, kết quả và phân tích "
+                                           "thay thế.",
+                             (_y("bối cảnh", r"bối cảnh|quan điểm (phân tích|của)|góc độ|perspective|context|setting|"
+                                             r"background|đặt vấn đề"),
+                              _y("phần phương pháp", NHAN_PP, nhan=True),
+                              # 06/12/2026: đại lượng kinh tế KÈM số của chính nó — «chi phí … trong 6 tháng» của dòng
+                              # mục tiêu không phải kết quả
+                              _y("kết quả kinh tế có số", KET_QUA_KINH_TE_SO, so_lieu=True),
+                              _y("phân tích thay thế (độ nhạy/bất định)", PHAN_TICH_THAY_THE))),
+    ("CHEERS 2022", "25"): _g(("ket_qua",), "Báo cáo khác biệt mà sự tham gia của người bệnh, cộng đồng hoặc bên liên "
+                                            "quan tạo ra cho cách tiếp cận hoặc phát hiện (kể cả khi không có).",
+                              (_y("sự tham gia của người bệnh/cộng đồng", THAM_GIA_NB),
+                               _y("khác biệt do sự tham gia tạo ra", KHAC_BIET_THAM_GIA))),
+    # CARE 2013 (Gagnier 2013, nguyên văn `CBC.CARE_2013_ITEMS`)
+    ("CARE 2013", "1"): _g(("tieu_de",), "Tiêu đề có chữ «báo cáo ca» và hiện tượng quan tâm nhất.",
+                           (_y("«báo cáo ca» trong tiêu đề", BAO_CAO_CA),
+                            # hiện tượng quan tâm: tiêu đề còn ≥ 3 từ ngoài cụm «báo cáo ca» (chẩn đoán hay can
+                            # thiệp chính — không liệt kê được bằng từ khoá bệnh): trước cụm, sau cụm, hoặc cả tiêu đề
+                            # khi không có cụm (yếu tố trên đã báo thiếu cụm)
+                            _y("hiện tượng quan tâm", r"(?m)\w{2,}(?:[ \t]+\w+){2,}[^\n]{0,80}(?:" + BAO_CAO_CA
+                               + r")|(?:" + BAO_CAO_CA + r")[ \t]*(?:về|của|:|–|—|-)[ \t]*\w{2,}(?:[ \t]+\w+){2,}|"
+                                 r"^(?![^\n]*(?:" + BAO_CAO_CA + r"))[^\w\n]*\w{2,}(?:[ \t]+\w+){2,}"))),
+    ("CARE 2013", "2"): _g(("tom_tat", "tieu_de"), "Từ khoá: 2–5 từ nêu các yếu tố then chốt của ca.",
+                           (_y("2–5 từ khoá", r"(" + TU_KHOA_BT + r")\**\s*:\**\s*[^\n,;]+([,;][^\n,;]+){1,4}"
+                                                                  r"(?![^\n]*[,;])"),)),
+    ("CARE 2013", "3a"): _g(("tom_tat",), "Tóm tắt — giới thiệu: ca này bổ sung điều gì.",
+                            (_y("điều ca này bổ sung", r"bổ sung|đóng góp|điểm (mới|độc đáo)|hiếm gặp|lần đầu|chưa "
+                                                       r"(được )?(mô tả|báo cáo)|what does this case add|unique|rare|"
+                                                       r"first"),)),
+    ("CARE 2013", "3b"): _g(("tom_tat",), "Tóm tắt — trình bày ca: triệu chứng chính, phát hiện lâm sàng chính, chẩn "
+                                          "đoán và can thiệp chính, kết cục chính.",
+                            (_y("triệu chứng chính", r"triệu chứng|than phiền|biểu hiện|vào viện vì|symptoms?|"
+                                                     r"presented with"),
+                             _y("phát hiện lâm sàng chính", r"khám|xét nghiệm|chẩn đoán hình ảnh|phát hiện|findings?|"
+                                                            r"examination"),
+                             _y("chẩn đoán chính", r"chẩn đoán|diagnos"),
+                             _y("can thiệp chính", r"điều trị|can thiệp|phẫu thuật|dùng thuốc|treated|intervention"),
+                             _y("kết cục chính", r"kết cục|diễn tiến|hồi phục|xuất viện|tử vong|cải thiện|outcomes?|"
+                                                 r"recovered"))),
+    ("CARE 2013", "3c"): _g(("tom_tat",), "Tóm tắt — kết luận: bài học chính rút ra từ ca.",
+                            (_y("phần kết luận", NHAN_KL, nhan=True),
+                             _y("bài học chính", r"bài học|thông điệp|cần (lưu ý|nghĩ đến|cảnh giác)|take-?away|"
+                                                 r"lessons?"))),
+    # PRIOR 2022 mục 2 (Gates 2022, nguyên văn `chuan_bien_the_items.PRIOR_2022_ITEMS`)
+    ("PRIOR 2022", "2"): _g(("tom_tat",), "Tóm tắt đầy đủ và chính xác mục đích, phương pháp và kết quả của tổng quan "
+                                          "các tổng quan.",
+                            (_y("mục đích", r"mục (tiêu|đích)|nhằm|\bObjectives?\b|\baims?\b|\bpurpose\b"),
+                             _y("phần phương pháp", NHAN_PP, nhan=True), _y("phần kết quả", NHAN_KQ, nhan=True),
+                             _y("số tổng quan được đưa vào", r"\d+\s*(tổng quan|bài tổng quan|(systematic )?reviews?)",
+                                so_lieu=True))),
+    # STROBE-MR 2021 mục 16b (đối chiếu Bảng 3 bản E&E PMC8546498): bàn cơ chế sinh học và dùng ngôn ngữ nhân quả
+    # thận trọng
+    ("STROBE-MR 2021", "16b"): _g(("ban_luan",), "Bàn cơ chế sinh học có thể dẫn tới quan hệ nhân quả giữa phơi nhiễm "
+                                                 "và kết cục; dùng ngôn ngữ nhân quả thận trọng.",
+                                  (_y("cơ chế sinh học", r"cơ chế|con đường (sinh học|bệnh sinh)|mechanis|pathway"),
+                                   _y("ngôn ngữ nhân quả thận trọng", TC._cung_cau(
+                                       r"nhân quả|causal", r"thận trọng|giả định|nếu (các )?giả định|với điều kiện|"
+                                                           r"không (thể|nên) (kết luận|khẳng định)|caution|"
+                                                           r"assumptions?", 120)))),
     # ───── CROSS 2021 ─────
     ("CROSS 2021", "5d"): _g(("phuong_phap", "phu_luc"), "Cung cấp toàn bộ bộ câu hỏi (phụ lục/tài liệu bổ sung).",
                              (_y("bộ câu hỏi ở phụ lục", r"(bộ câu hỏi|phiếu|questionnaire)[^.]{0,80}(phụ lục|tài liệu "
@@ -677,6 +975,117 @@ _GHI_DE.update({
                                   (_y("diễn giải theo giả thuyết", _DIEN_GIAI_NI),
                                    _y("biện minh chuyển sang vượt trội", _CHUYEN_VUOT_TROI,
                                       khi=r"kết luận[^.\n]{0,80}vượt trội|vượt trội có ý nghĩa"))),
+})
+
+# ─────────────── CONSORT crossover 2019 (bản thảo thử nghiệm ngẫu nhiên bắt chéo — biến thể crossover) ───────────────
+# 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể»): Dwan 2019 (BMJ 2019;366:l4378, PMID 31366597). Mục 1b ở đề
+# cương là «bao_cao» không có tiêu chí ⇒ bản thảo bắt chéo luôn «chưa đo được»; mục kết quả 13a, 13b, 16, 17a chỉ có
+# biểu thức KẾ HOẠCH của K17 ⇒ câu kế hoạch («Số người … được báo cáo riêng cho từng trình tự và từng giai đoạn») chép
+# sang Kết quả đã đủ đạt dù bài báo không có con số nào. Ghi đè: 1b theo Bảng 2 của Dwan 2019 (thiết kế bắt chéo, số
+# giai đoạn, mỗi người nhận lần lượt các can thiệp, phân bổ vào trình tự, làm mù, số người phân bổ theo trình tự, số
+# người phân tích, ước lượng từ so sánh trong người kèm KTC); mục kết quả giữ yếu tố K17 và đòi thêm SỐ (so_lieu).
+_yt_bc = lambda ma: TC._CONSORT_CROSSOVER[ma][3]  # noqa: E731 — yếu tố K17 của mục (dùng lại, không chép biểu thức)
+_GD_SO_BC = r"(\d+|hai|ba|bốn)\s*(" + TC.GIAI_DOAN_BC + ")"
+_LAM_MU_BC = (r"làm mù|che (giấu|mù)|không biết[^.\n]{0,60}(điều kiện|can thiệp|trình tự|giai đoạn)|mở nhãn|"
+              r"open[\s-]?label|blind")
+_SO_NGUOI_TRINH_TU = r"\d+\s*người (được phân bổ )?(vào|ở|thuộc) (" + TC.TRINH_TU_BC + ")"
+_SO_NGUOI_PT_BC = r"\d+\s*người[^.\n]{0,40}(được phân tích|đưa vào phân tích)"
+_KTC_TRONG_NGUOI = TC._cung_cau(r"khoảng tin cậy|\bKTC\b|\bCI\b", TC.TRONG_NGUOI)
+#: KTC CÓ SỐ: chữ số «95» của chính nhãn «KTC 95%» không phải số liệu — câu kế hoạch «… kèm KTC 95%» không có ước
+#: lượng nào từng đạt yếu tố «có số» (soạn test 05/12/2026); khoảng giữa nhãn và số không chứa chữ số
+_KTC_CO_SO = KTC_CO_SO_BT
+_KTC_SO_TRONG_NGUOI = TC._cung_cau(_KTC_CO_SO, TC.TRONG_NGUOI)
+_MAT_SO_BC = (r"(\d+\s*người|không có người nào)[^.\n]{0,60}(không nhận|mất theo dõi|bị loại|rút|ngừng)")
+_GHI_DE.update({
+    ("CONSORT crossover 2019", "1b"): _g(
+        ("tom_tat",), "Tóm tắt theo Bảng 2 của Dwan 2019: thiết kế bắt chéo và số giai đoạn, mỗi người tham gia nhận "
+                      "lần lượt các can thiệp, cách phân bổ vào trình tự, làm mù, số người phân bổ vào từng trình tự, "
+                      "số người được phân tích và hiệu can thiệp ước lượng từ so sánh trong người kèm độ chính xác.",
+        (_y("thiết kế bắt chéo", TC.BAT_CHEO), _y("số giai đoạn", _GD_SO_BC),
+         _y("mỗi người nhận lần lượt các can thiệp", _yt_bc("5")[0].mau),
+         _y("phân bổ ngẫu nhiên vào trình tự", r"(phân bổ|gán)[^.\n]{0,80}(" + TC.TRINH_TU_BC + r")|("
+                                               + TC.TRINH_TU_BC + r")[^.\n]{0,80}(phân bổ|ngẫu nhiên)"),
+         _y("làm mù", _LAM_MU_BC),
+         _y("số người phân bổ vào từng trình tự", _SO_NGUOI_TRINH_TU, so_lieu=True),
+         _y("số người được phân tích", _SO_NGUOI_PT_BC, so_lieu=True),
+         _y("ước lượng từ so sánh trong người kèm KTC", _KTC_SO_TRONG_NGUOI, so_lieu=True))),
+    ("CONSORT crossover 2019", "13a"): _g(
+        ("ket_qua",), "Riêng cho từng trình tự và từng giai đoạn: số người được phân bổ ngẫu nhiên, nhận can thiệp dự "
+                      "định và được phân tích kết cục chính — có số.",
+        # số NGƯỜI của đúng ba bước 13a — «3 người mất theo dõi … theo trình tự và giai đoạn» là số của 13b (từng đạt)
+        (*_yt_bc("13a"), _y("số người theo trình tự và giai đoạn", TC._cung_cau(
+            r"\d+\s*người[^.\n]{0,20}(được phân bổ|nhận can thiệp|được (đưa vào )?phân tích)",
+            TC.TRINH_TU_VA_GIAI_DOAN), so_lieu=True))),
+    ("CONSORT crossover 2019", "13b"): _g(
+        ("ket_qua",), "Riêng cho từng trình tự và từng giai đoạn: số người không nhận can thiệp, mất theo dõi hoặc bị "
+                      "loại sau phân bổ, kèm lý do — có số.",
+        (*_yt_bc("13b"), _y("số người mất/loại", _MAT_SO_BC, so_lieu=True))),
+    ("CONSORT crossover 2019", "16"): _g(
+        ("ket_qua",), "Số người (mẫu số) trong từng phân tích và phân tích theo trình tự đã phân bổ ban đầu — có số.",
+        (*_yt_bc("16"), _y("số người của phân tích", r"\d+\s*người[^.\n]{0,80}(phân tích|mẫu số)|(phân tích|mẫu số)"
+                                                     r"[^.\n]{0,80}\d+\s*người", so_lieu=True))),
+    ("CONSORT crossover 2019", "17a"): _g(
+        ("ket_qua",), "Hiệu can thiệp ước lượng từ so sánh trong người kèm độ chính xác (KTC 95%) và kết quả của từng "
+                      "can thiệp ở từng giai đoạn — có số.",
+        (_y("ước lượng từ so sánh trong người kèm độ chính xác", _KTC_TRONG_NGUOI), _yt_bc("17a")[1],
+         _y("ước lượng có số kèm KTC", _KTC_SO_TRONG_NGUOI, so_lieu=True))),
+})
+
+# ────────── CONSORT-SW 2018 (bản thảo thử nghiệm ngẫu nhiên theo cụm bậc thang — biến thể stepped_wedge) ──────────
+# 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể»): Hemming 2018 (BMJ 2018;363:k1614, PMID 30413417). Mục 1b ở đề
+# cương là «bao_cao» không có tiêu chí ⇒ bản thảo bậc thang luôn «chưa đo được»; mục kết quả 13a, 14a, 16, 17a chỉ có
+# biểu thức KẾ HOẠCH của K17 («số người tham gia … được báo cáo») ⇒ bản thảo ghi số thật («649 người được tuyển») vẫn
+# «thiếu», còn câu kế hoạch chép sang Kết quả lại «đạt». Ghi đè: 1b theo bảng kiểm tóm tắt của Hemming 2018 (thiết kế
+# bậc thang, số cụm và số trình tự, cắt ngang hay đoàn hệ, tiêu chuẩn chọn cụm, điều kiện chứng, phân bổ cụm vào trình
+# tự, làm mù, số cụm mỗi trình tự, số quan sát và số cụm phân tích, ước lượng kèm KTC có hiệu chỉnh thời gian); mục kết
+# quả giữ yếu tố K17 còn dùng được cho bài báo và đòi thêm SỐ (so_lieu).
+_yt_sw = lambda ma: TC._CONSORT_SW[ma][3]  # noqa: E731 — yếu tố K17 của mục (dùng lại, không chép biểu thức)
+_SO_CUM_TRINH_TU_SW = r"\d+\s*" + TC.NOI_CUM + r"[^.\n]{0,60}(" + TC.TRINH_TU_SW + r"|chuyển ở giai đoạn)"
+#: số quan sát GẮN với số cụm («1200 quan sát ở 24 cụm», «24 phòng khám với 1200 người») — khoảng giữa không có chữ
+#: số: «6 phòng khám ở mỗi trình tự; 649 người được tuyển» là hai con số khác nhau (soạn test 05/12/2026: từng đạt 16)
+_SO_QS_CUM_SW = (r"\d+\s*(quan sát|người)[^.\n\d]{0,30}(ở|tại|thuộc|trong|từ)\s*\d+\s*" + TC.NOI_CUM + r"|\d+\s*"
+                 + TC.NOI_CUM + r"[^.\n\d]{0,30}(với|gồm|có)\s*\d+\s*(quan sát|người)")
+#: «1200 người bệnh được phân tích ở 24 phòng khám» — «phân tích» nằm GIỮA hai con số (cùng câu ngoài cặp số đã có)
+_SO_QS_PT_CUM_SW = (r"\d+\s*(quan sát|người)[^.\n\d]{0,30}(phân tích|đưa vào)[^.\n\d]{0,20}(ở|tại|thuộc|trong|từ)\s*"
+                    r"\d+\s*" + TC.NOI_CUM)
+_HIEU_CHINH_THOI_GIAN = r"hiệu chỉnh[^.\n]{0,60}(giai đoạn|thời gian|xu hướng)"
+_KTC_SO = _KTC_CO_SO
+_HIEU_UNG_THOI_GIAN = r"(hiệu ứng|xu hướng) (của )?(thời gian|giai đoạn)"
+#: ngày cụ thể (dd/mm/yyyy, mm/yyyy, yyyy-mm[-dd], «tháng 3/2027») — lịch thật của các bước, không phải kế hoạch
+_NGAY_CU_THE = r"\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{1,2}/\d{4}\b|\b\d{4}-\d{2}(-\d{2})?\b|tháng \d{1,2}[/ ]\d{4}"
+_GHI_DE.update({
+    ("CONSORT-SW 2018", "1b"): _g(
+        ("tom_tat",), "Tóm tắt theo bảng kiểm tóm tắt của Hemming 2018: thiết kế bậc thang với số cụm và số trình tự, "
+                      "cắt ngang hay đoàn hệ, tiêu chuẩn chọn cụm, điều kiện chứng, cách phân bổ cụm vào trình tự, làm "
+                      "mù, số cụm phân bổ vào mỗi trình tự, số quan sát và số cụm được phân tích, ước lượng kèm độ "
+                      "chính xác có hiệu chỉnh thời gian.",
+        (_y("thiết kế bậc thang", TC.BAC_THANG), _y("số cụm và số trình tự", _yt_sw("7a")[1].mau),
+         _y("cắt ngang hay đoàn hệ", _yt_sw("3a")[5].mau), _y("tiêu chuẩn chọn cụm", _yt_sw("4a")[0].mau),
+         _y("điều kiện chứng", _yt_sw("5")[0].mau), _y("phân bổ cụm vào trình tự", _yt_sw("8a")[0].mau),
+         _y("làm mù", _LAM_MU_BC),
+         _y("số cụm mỗi trình tự", _SO_CUM_TRINH_TU_SW, so_lieu=True),
+         _y("số quan sát và số cụm được phân tích", TC._cung_cau(_SO_QS_CUM_SW, r"phân tích") + "|" + _SO_QS_PT_CUM_SW,
+            so_lieu=True),
+         _y("ước lượng kèm KTC có hiệu chỉnh thời gian", TC._cung_cau(_KTC_SO, _HIEU_CHINH_THOI_GIAN),
+            so_lieu=True))),
+    # «số người tham gia» của K17 là câu kế hoạch («số người … được đánh giá, phân tích») — bài báo ghi SỐ
+    ("CONSORT-SW 2018", "13a"): _g(
+        ("ket_qua",), "Theo điều kiện hoặc trình tự: số cụm được phân bổ và phân tích, số người được tuyển, nhận điều "
+                      "kiện và được phân tích — có số.",
+        (_yt_sw("13a")[0], _y("số cụm theo trình tự có số", _SO_CUM_TRINH_TU_SW, so_lieu=True),
+         _y("số người theo điều kiện có số", r"\d+\s*người[^.\n]{0,60}(được tuyển|nhận điều kiện|được (đưa vào )?"
+                                             r"phân tích)", so_lieu=True))),
+    ("CONSORT-SW 2018", "14a"): _g(
+        ("ket_qua",), "Ngày của các bước, ngày bắt đầu can thiệp và sai lệch so với lịch dự kiến — có ngày cụ thể.",
+        (*_yt_sw("14a"), _y("ngày cụ thể của các bước", _NGAY_CU_THE, so_lieu=True))),
+    ("CONSORT-SW 2018", "16"): _g(
+        ("ket_qua",), "Số quan sát và số cụm trong từng phân tích, phân tích có theo lịch đã phân bổ không — có số.",
+        (*_yt_sw("16"), _y("số quan sát và số cụm có số", _SO_QS_CUM_SW, so_lieu=True))),
+    ("CONSORT-SW 2018", "17a"): _g(
+        ("ket_qua",), "Hiệu ứng ước lượng kèm độ chính xác, tương quan nội cụm và hiệu ứng thời gian ước lượng trong "
+                      "phân tích — có số.",
+        (*_yt_sw("17a"), _y("hiệu ứng thời gian ước lượng có số kèm KTC", TC._cung_cau(_HIEU_UNG_THOI_GIAN, _KTC_SO),
+                            so_lieu=True))),
 })
 
 # ═════════════════════════════════ CONSORT 2025 (bản thảo RCT) ═════════════════════════════════
@@ -826,8 +1235,10 @@ _CONSORT: Dict[str, tuple] = {
             r"dừng sớm|kết thúc sớm|ngừng (thử nghiệm|tuyển) sớm|stopped early", "thử nghiệm dừng sớm"),
     "24a": (("ket_qua",), "Mô tả can thiệp và nhóm chứng như thực tế đã thực hiện (người thực hiện, tuân thủ, đúng kế "
                           "hoạch).",
-            (_y("thực hiện thực tế/tuân thủ", r"tuân thủ|thực tế (nhận|được)|đúng (kế hoạch|đề cương)|nhận đủ|"
-                                              r"fidelity|adhere"),)),
+            # 05/12/2026: «tuân thủ» sau «lọc theo»/«bất kể» là câu MẪU SỐ của phân tích (mục 16: «… không lọc theo
+            # tuân thủ»), không nói can thiệp đã thực hiện thế nào — từng làm 24a đạt giả ở bản thảo bắt chéo, bậc thang
+            (_y("thực hiện thực tế/tuân thủ", r"(?<!lọc theo )(?<!bất kể )tuân thủ|thực tế (nhận|được)|đúng (kế hoạch|"
+                                              r"đề cương)|nhận đủ|fidelity|adhere"),)),
     # 22/11/2026 (giả lập đầu–cuối RCT): «chăm sóc thường quy» là TÊN NHÓM CHỨNG — «`0` = Chăm sóc thường quy» (mã
     # nhóm trong dữ liệu khoá), «nhóm chăm sóc thường quy: 118», «so với chăm sóc thường quy» — từng làm 24b ĐẠT GIẢ.
     # Chỉ nhận cụm này khi câu nói mỗi nhóm NHẬN nó («cả hai nhóm tiếp tục chăm sóc thường quy»).
@@ -868,12 +1279,50 @@ _CONSORT: Dict[str, tuple] = {
 }
 
 
-def _muc_consort() -> List[MucKiem]:
+#: 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», trọn vòng `rct_buoc_thang`): CONSORT 2025 22a/25 đòi số và
+#: bảng nền «theo từng NHÓM» — thử nghiệm bậc thang và bắt chéo không có nhóm song song. Chuẩn của biến thể thay đơn vị
+#: (nguyên văn, đã đọc toàn văn PMC): CONSORT-SW 2018 (Hemming 2018, PMID 30413417) mục 13a/15 «for each treatment
+#: condition or allocated sequence»; CONSORT crossover 2019 (Dwan 2019, PMID 31366597) mục 13a «separately for each
+#: sequence and period», mục 15 «by sequence and period» (E&E: đặc điểm ổn định trình bày một lần; bảng mẫu của bài theo
+#: trình tự). Từ khi G7 viết đúng đơn vị đó, đòi chữ «nhóm» làm 22a/25 THIẾU giả (đo: bản thảo bậc thang trọn vòng).
+#: Chỉ thay ĐÚNG yếu tố đơn vị (và «nhận can thiệp» của bậc thang — hộp «Nhận điều kiện theo lịch đã phân bổ»), chỉ khi
+#: biến thể được khai — mẫu chung của RCT song song giữ nguyên.
+_DON_VI_SW = (r"(điều kiện|trình tự) (can thiệp|chứng)|(mỗi|từng|theo) (điều kiện|trình tự)|"
+              r"each (treatment )?condition|allocated sequence")
+_DON_VI_BC_NEN = r"(theo|mỗi|từng) trình tự|trình tự (can thiệp|chứng)|by sequence"
+_CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
+    "stepped_wedge": {
+        "22a": ("Theo từng điều kiện hoặc trình tự được phân bổ (CONSORT-SW 2018 mục 13a): số được phân bổ, nhận điều "
+                "kiện dự định, được phân tích kết cục chính.",
+                {"số nhận can thiệp": _y("số nhận điều kiện dự định",
+                                         r"(?<!hông )nhận (điều kiện|can thiệp)[^.;\n]{0,40}\d|received intended",
+                                         so_lieu=True),
+                 "theo từng nhóm": _y("theo từng điều kiện hoặc trình tự", _DON_VI_SW)}),
+        "25": ("Có bảng đặc điểm nền theo điều kiện hoặc trình tự được phân bổ (CONSORT-SW 2018 mục 15).",
+               {"theo nhóm": _y("theo điều kiện hoặc trình tự", _DON_VI_SW)}),
+    },
+    "crossover": {
+        "22a": ("Số được phân bổ, nhận can thiệp dự định, được phân tích kết cục chính — riêng từng trình tự và giai "
+                "đoạn (CONSORT crossover 2019 mục 13a).",
+                {"theo từng nhóm": _y("theo từng trình tự và giai đoạn", TC.TRINH_TU_VA_GIAI_DOAN)}),
+        "25": ("Có bảng đặc điểm nền theo trình tự (CONSORT crossover 2019 mục 15).",
+               {"theo nhóm": _y("theo trình tự", _DON_VI_BC_NEN)}),
+    },
+}
+
+
+def _muc_consort(bien_the: Optional[str] = None) -> List[MucKiem]:
+    """Mục CONSORT 2025 của bản thảo; `bien_the` thay yếu tố đơn vị theo `_CONSORT_BIEN_THE` (05/12/2026)."""
     van = {ma: (phan, chu_de, nv) for ma, phan, chu_de, nv in CBC.CONSORT_2025_ITEMS}
     assert set(van) == set(_CONSORT), "mã CONSORT 2025 lệch giữa kho nguyên văn và bảng tiêu chí"
+    doi_bt = _CONSORT_BIEN_THE.get(str(bien_the or ""), {})
     ra = []
     for ma, tc in _CONSORT.items():
         phan, tieu_chi, yeu_to = tc[:3]
+        if ma in doi_bt:
+            tieu_chi, doi = doi_bt[ma]
+            assert set(doi) <= {y.ten for y in yeu_to}, f"CONSORT 2025 {ma}: yếu tố thay theo biến thể lệch mục gốc"
+            yeu_to = tuple(doi.get(y.ten, y) for y in yeu_to)
         khi, ly_do = (tc[3], tc[4]) if len(tc) > 4 else (None, "")
         cung = bool(tc[5]) if len(tc) > 5 else False
         ra.append(MucKiem("CONSORT 2025", ma, van[ma][1], van[ma][2], tieu_chi, tuple(phan),
@@ -1213,10 +1662,11 @@ def sang_ban_thao(muc: MucKiem, thiet_ke: str) -> Optional[MucKiem]:
                    yeu_to=tuple(_thay_mau(replace(y, khi=_pham_vi(y.khi, phan))) for y in muc.yeu_to))
 
 
-def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]:
-    """Mục kiểm bản thảo của một chuẩn; None khi chuẩn chưa có tiêu chí tự động."""
+def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str, bien_the: Optional[str] = None) -> Optional[List[MucKiem]]:
+    """Mục kiểm bản thảo của một chuẩn; None khi chuẩn chưa có tiêu chí tự động. `bien_the`: đơn vị so sánh của biến
+    thể cho CONSORT 2025 22a/25 (`_CONSORT_BIEN_THE`)."""
     if chuan == "CONSORT 2025":
-        return _muc_consort()
+        return _muc_consort(bien_the)
     if chuan == "PRISMA 2020":
         return _muc_prisma()
     goc = K.danh_sach_muc(chuan, thiet_ke)
@@ -1225,10 +1675,15 @@ def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str) -> Optional[List[MucKiem]]
     return [m for m in (sang_ban_thao(x, thiet_ke) for x in goc) if m is not None]
 
 
-def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None) -> List[Tuple[str, str]]:
+def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None,
+                           bien_the: Optional[str] = None) -> List[Tuple[str, str]]:
     """Chuẩn áp cho BÀI BÁO: như K17 nhưng chuẩn đề cương (SPIRIT, PRISMA-P) đổi sang chuẩn báo cáo cùng thiết kế. Điều
     kiện chuẩn (RECORD, CROSS, COSMIN…) xét ở Phương pháp + Tóm tắt khi tách được chương (không lấy câu bàn luận về
-    nghiên cứu khác)."""
+    nghiên cứu khác).
+
+    `bien_the` (05/12/2026): mã biến thể ở `gate_params.G1.bien_the_thiet_ke.ma` (`K.bien_the_tu_meta`) — cộng chuẩn báo
+    cáo riêng của biến thể như K17 (CONSORT-SW 2018 cho stepped-wedge, CONSORT crossover 2019 cho bắt chéo…). Trước
+    ngày này K18 gọi `K.chuan_ap_dung` không truyền biến thể ⇒ bản thảo bắt chéo/bậc thang chỉ đo theo CONSORT 2025."""
     if bt is not None:
         # điều kiện kích hoạt chuẩn KHÔNG phụ thuộc ô chờ điền cùng câu (22/11: ở chế độ nộp, «hồ sơ bệnh án điện tử
         # (eHospital) … trích từ [CẦN…]» từng làm RECORD biến mất khỏi bản thảo BTM)
@@ -1239,7 +1694,7 @@ def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None)
     # 22/11/2026: phần mở rộng CONSORT cho thử nghiệm cụm/không kém hơn (`K.CHUAN_DIEU_KIEN_RCT`) áp cho bài báo cùng
     # điều kiện với đề cương — chỉ đọc phần đề tài tự nêu thiết kế (ở đây: Phương pháp + Tóm tắt; `K.chuan_ap_dung`
     # còn bỏ Giới thiệu/Bàn luận/TLTK khi văn bản chưa tách chương). Mục kết quả có tiêu chí bài báo riêng (`_GHI_DE`).
-    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md):
+    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md, bien_the):
         moi = CHUAN_BAN_THAO.get(ten)
         ra.append((moi, f"{ly_do} — bài báo dùng {moi} thay {ten}") if moi else (ten, ly_do))
     return ra
@@ -1268,19 +1723,33 @@ def sang_giao_thuc(muc: MucKiem, thiet_ke: str) -> MucKiem:
                    yeu_to=tuple(_thay_mau(replace(y, khi=_pham_vi(y.khi, phan))) for y in muc.yeu_to))
 
 
-def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False) -> Dict[str, object]:
+def _ly_do_chua_do(chuan: str, bien_the: Optional[str], doi_tuong: str) -> str:
+    """Lý do «chưa đo» của một chuẩn không có mục kiểm — cùng nguồn lý do với K17 (`K.doi_chieu`): biến thể ngoài sổ,
+    chuẩn của biến thể chưa có bảng mục gốc đọc qua kênh được phép (`TC.CHUAN_CHUA_CO_NGUON`), còn lại là chuẩn chưa
+    có tiêu chí tự động. Không bao giờ tính là đạt."""
+    if chuan == K.CHUAN_BIEN_THE_LA:
+        return (f"biến thể «{bien_the}» không có trong sổ bien_the_thiet_ke — không xác định được chuẩn báo cáo riêng, "
+                "KHÔNG ĐO ĐƯỢC, không tính là đạt")
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ như `K.doi_chieu`
+
+    return TC.CHUAN_CHUA_CO_NGUON.get(chuan) or (f"chuẩn chưa có tiêu chí kiểm tự động {doi_tuong} — KHÔNG ĐO ĐƯỢC, "
+                                                 "không tính là đạt")
+
+
+def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
+                        bien_the: Optional[str] = None) -> Dict[str, object]:
     """BÀI BÁO GIAO THỨC (vd `Bai-bao-giao-thuc_*.md`): tiêu chí ĐỀ CƯƠNG của K17 (chuẩn đề cương SPIRIT/PRISMA-P giữ
     nguyên), phần = chương IMRAD. `nghiem` (chế độ nộp) ⇒ ô [CẦN…] là ô trống và yếu tố `so_lieu` bắt buộc."""
     bt = tach_ban_thao(md, nghiem=nghiem)
     bt_dk = tach_ban_thao(md, nghiem=False)
     van_dk = "\n".join(p.van for p in bt_dk.cac_phan if p.tieu_de in ("⟦phuong_phap⟧", "⟦tom_tat⟧")) or bt_dk.md_sach
-    ap_dung = K.chuan_ap_dung(thiet_ke, van_dk)
+    ap_dung = K.chuan_ap_dung(thiet_ke, van_dk, bien_the)
     ket_qua: List[KetQua] = []
     chua_do: List[Tuple[str, str]] = []
     for chuan, _ly in ap_dung:
         goc = K.danh_sach_muc(chuan, thiet_ke)
         if goc is None:
-            chua_do.append((chuan, "chuẩn chưa có tiêu chí kiểm tự động theo mục — KHÔNG ĐO ĐƯỢC, không tính là đạt"))
+            chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "theo mục")))
             continue
         for m in goc:
             ket_qua.append(K.cham_muc(sang_giao_thuc(m, thiet_ke), bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi,
@@ -1290,22 +1759,22 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False) -> Dict[st
             "cau_truc": thieu, "cap_chuong": bt.cap_chuong}
 
 
-def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None) -> Dict[str, object]:
+def doi_chieu_ban_thao(md: str, thiet_ke: str, co_so_lieu: Optional[bool] = None,
+                       bien_the: Optional[str] = None) -> Dict[str, object]:
     """Đối chiếu bản thảo: {'che_do', 'co_so_lieu', 'chuan', 'ket_qua': [KetQua], 'chua_do': [(chuẩn, lý do)],
-    'cau_truc': [chương thiếu]}."""
+    'cau_truc': [chương thiếu]}. `bien_the`: xem `chuan_ap_dung_ban_thao`."""
     if co_so_lieu is None:
         co_so_lieu = co_so_lieu_tu_dong(md)
     bt = tach_ban_thao(md, nghiem=co_so_lieu)
-    ap_dung = chuan_ap_dung_ban_thao(thiet_ke, md, bt)
+    ap_dung = chuan_ap_dung_ban_thao(thiet_ke, md, bt, bien_the)
     ket_qua: List[KetQua] = []
     chua_do: List[Tuple[str, str]] = []
     ly_do_kq = ("bản thảo chưa có số liệu (còn ô [CẦN…], chưa chạy chế độ nộp) — phần kết quả/bàn luận CHƯA ĐO ĐƯỢC, "
                 "không tính là đạt")
     for chuan, _ly in ap_dung:
-        muc = danh_sach_muc_ban_thao(chuan, thiet_ke)
+        muc = danh_sach_muc_ban_thao(chuan, thiet_ke, bien_the)
         if muc is None:
-            chua_do.append((chuan, "chuẩn chưa có tiêu chí kiểm tự động cho bản thảo — KHÔNG ĐO ĐƯỢC, không tính là "
-                                   "đạt"))
+            chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "cho bản thảo")))
             continue
         for m in muc:
             chi_kq = bool(m.phan) and set(m.phan) <= CHUONG_KET_QUA

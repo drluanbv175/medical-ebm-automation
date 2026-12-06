@@ -106,7 +106,7 @@ Loại thiết kế + giả thuyết (superiority/NI/equivalence) · biến kế
 
 Báo cả **cỡ mẫu tối thiểu** (đủ lực) và **cỡ mẫu khuyến nghị** (đã dự phòng mất mẫu), ghi rõ từng bước điều chỉnh đã áp.
 
-**E. Phân tích độ nhạy.** Trình bảng cỡ mẫu theo vài kịch bản effect size/power (vd power 80% vs 90%; effect size lạc quan/dè dặt) để bác sĩ thấy độ nhạy của giả định.
+**E. Phân tích độ nhạy.** Trình bảng cỡ mẫu theo vài kịch bản effect size/power (vd power 80% vs 90%; effect size lạc quan/dè dặt) để bác sĩ thấy độ nhạy của giả định. Bảng độ nhạy của `run_g3_auto.py` (06/12/2026): thước đo dạng tỷ số (OR/RR/HR) biến thiên trên thang LOG (ES^0,8 / ES^1,2) — nhân thẳng tỷ số với 0,8 đo nhầm khoảng cách tới 1 (RR 1,25 × 0,8 = 1,00 là «không hiệu ứng», ô N/A) và đảo nghĩa với tỷ số bảo vệ (OR 0,5 × 0,8 = 0,4 là hiệu ứng LỚN hơn); AUC biến thiên phần vượt 0,5; hiệu số × m.
 
 ## Mẫu đầu ra (Định dạng trả về)
 - **Khối cỡ mẫu dán được vào đề cương** (đúng văn phong CONSORT 2025 / STROBE): loại thiết kế → giả thuyết → tham số (alpha, power, effect size + **nguồn**, SD/tỷ lệ biến cố, tỷ số phân bổ, dropout, DE) → công thức + phần mềm → **cỡ mẫu/nhóm, tổng tối thiểu, tổng khuyến nghị**.

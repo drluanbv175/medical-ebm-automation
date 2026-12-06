@@ -408,7 +408,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     của ca và lệch không quá `lech[biến]` đơn vị ở biến liên tục. buoc_thang (04/12/2026): RCT cụm bậc thang — xem
     `_sinh_buoc_thang`. bat_cheo (04/12/2026): RCT bắt chéo 2 × 2, mỗi người một dòng — xem `_sinh_bat_cheo`.
     chuoi_thoi_gian (04/12/2026): chuỗi thời gian ngắt quãng, mỗi dòng MỘT thời điểm — xem `_sinh_chuoi_thoi_gian`.
-    truoc_sau (05/12/2026): trước–sau ghép cặp, mỗi dòng MỘT người đo hai lần — xem `_sinh_truoc_sau`."""
+    truoc_sau (05/12/2026): trước–sau ghép cặp, mỗi dòng MỘT người đo hai lần — xem `_sinh_truoc_sau`.
+    ban_thuc_nghiem (06/12/2026): can thiệp có nhóm chứng không ngẫu nhiên, phân nhóm theo tuần — xem
+    `_sinh_ban_thuc_nghiem`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -440,6 +442,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     ts = bien_the.get("truoc_sau")
     if ts:
         _sinh_truoc_sau(rows, ts, rng)
+    btn = bien_the.get("ban_thuc_nghiem")
+    if btn:
+        _sinh_ban_thuc_nghiem(rows, btn, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -605,6 +610,46 @@ def _sinh_truoc_sau(rows: List[Dict[str, Any]], ts: Mapping[str, Any], rng: rand
             r[ts["theo_doi"]], r[ts["ha_sau"]], r[ts["ks_sau"]] = 0, None, None
         else:
             r[ts["theo_doi"]], r[ts["ha_sau"]], r[ts["ks_sau"]] = 1, h1, int(h1 < nguong)
+
+
+def _sinh_ban_thuc_nghiem(rows: List[Dict[str, Any]], bt: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho can thiệp có nhóm chứng KHÔNG ngẫu nhiên (06/12/2026), mỗi dòng MỘT người.
+
+    Tuần vào ~ đều 1…`so_tuan`; nhóm = tuần lẻ (chương trình) / tuần chẵn (chăm sóc thường quy); ngày vào nằm trong
+    tuần đó. Huyết áp tâm thu lúc vào ~ N(nen + lech_nen × nhóm; sd_nen) cắt dưới ở `nguong` bằng rút lại (tiêu chuẩn
+    chọn ≥ ngưỡng) — `lech_nen` mô phỏng chọn người có chủ đích khi phân nhóm đoán trước được (ROBINS-I miền 1). Kiểm
+    soát tháng 6 ~ Bernoulli(logit⁻¹(logit(p_nhóm) − he_so_nen × (huyết áp lúc vào − nen))) với p_nhóm = p0 hoặc
+    p0 × rr. Mốc trừ là mức nền CHUNG `nen`, không phải trung bình của từng nhóm: trừ theo nhóm thì độ lệch nền giữa
+    hai nhóm bị triệt tiêu khỏi kết cục (huyết áp lúc vào chỉ tiên lượng TRONG nhóm, không gây nhiễu) — trừ theo mốc
+    chung thì huyết áp lúc vào vừa lệch giữa hai nhóm vừa tiên lượng kết cục ⇒ biến nhiễu thật, so sánh thô kéo hiệu
+    về phía không so với mô hình hiệu chỉnh. Huyết áp tháng 6 khớp kết cục (< ngưỡng khi đạt). Đúng
+    round(n × bo_cuoc) người (chọn ngẫu nhiên) mất dấu: cột theo dõi = 0, hai cột tháng 6 để trống (logic nhánh).
+    Không dùng lâm sàng."""
+    lo, hi = (int(v) for v in bt["khoang"])
+    nguong = int(bt["nguong"])
+    p0 = float(bt["p0"])
+    p1 = min(0.95, p0 * float(bt["rr"]))
+    b = float(bt["he_so_nen"])
+    so_tuan = int(bt["so_tuan"])
+    mat = set(rng.sample(range(len(rows)), min(int(round(len(rows) * float(bt.get("bo_cuoc") or 0))), len(rows))))
+    bat_dau = date(2027, 4, 5)
+    for i, r in enumerate(rows):
+        tuan = rng.randint(1, so_tuan)
+        nhom = tuan % 2
+        tb = float(bt["nen"]) + float(bt["lech_nen"]) * nhom
+        h0 = int(round(rng.gauss(tb, float(bt["sd_nen"]))))
+        while not (max(lo, nguong) <= h0 <= hi):
+            h0 = int(round(rng.gauss(tb, float(bt["sd_nen"]))))
+        p = p1 if nhom else p0
+        lg = math.log(p / (1 - p)) - b * (h0 - float(bt["nen"]))
+        ks = _bern(rng, 1 / (1 + math.exp(-lg)))
+        r[bt["tuan"]], r[bt["nhom"]], r[bt["ha_vao"]] = tuan, nhom, h0
+        r[bt["ngay"]] = (bat_dau + timedelta(days=7 * (tuan - 1) + rng.randint(0, 4))).isoformat()
+        if i in mat:
+            r[bt["theo_doi"]], r[bt["ha_sau"]], r[bt["ks_sau"]] = 0, None, None
+        else:
+            r[bt["theo_doi"]], r[bt["ks_sau"]] = 1, ks
+            r[bt["ha_sau"]] = rng.randint(max(lo, 110), nguong - 1) if ks else rng.randint(nguong, min(hi, 175))
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -2079,6 +2124,8 @@ class TronVong:
     # Tỷ lệ bị loại ở MỖI hộp loại trừ của sổ sàng lọc mô phỏng (so với hộp chính đứng trước) — theo tên hộp chuẩn.
     _TY_LE_LOAI_LUONG = (("sàng lọc tiêu đề", 0.9), ("trước sàng lọc", 0.3), ("báo cáo bị loại", 0.65),
                          ("không tìm được toàn văn", 0.03), ("không nhận can thiệp", 0.03), ("mất theo dõi", 0.05),
+                         # 05/12/2026: hộp lệch lịch của sổ bậc thang (không nhận điều kiện theo lịch đã phân bổ)
+                         ("không nhận điều kiện", 0.03),
                          ("loại khỏi phân tích", 0.05),
                          ("tiêu chuẩn tham chiếu", 0.06))
 
@@ -2540,11 +2587,16 @@ class TronVong:
             them(ten, self._uoc_luong(ten, "G6"))
         # 05/12/2026 (trước–sau): thước đo trước–sau không có ở phân tích chính vì khác kiểu kết cục (kết cục chính nhị
         # phân ⇒ không có hiệu trung bình) ⇒ lấy từ phân tích vai «phu» cùng loại của hồ sơ, dẫn đúng tệp của nó
+        # 06/12/2026 (bán thực nghiệm): kết cục phụ LIÊN TỤC so hai nhóm bằng hồi quy tuyến tính (phân tích chính nhị
+        # phân không có hiệu trung bình hiệu chỉnh) ⇒ «md_hieu_chinh» lấy từ phân tích vai «phu» không đặc thù
         for pt in (self.kb.get("ho_so_tron_vong") or {}).get("g6") or []:
-            if pt.get("vai") == "phu" and (pt.get("tham_so") or {}).get("loai_dac_thu") == "truoc_sau":
-                for ten in ("ts_hieu_ty_le", "ts_hieu_tb"):
-                    if ten not in gt:
-                        them(ten, self._uoc_luong(ten, f"G6_{pt['id']}"))
+            if pt.get("vai") != "phu":
+                continue
+            loai = (pt.get("tham_so") or {}).get("loai_dac_thu")
+            for ten in (("ts_hieu_ty_le", "ts_hieu_tb") if loai == "truoc_sau"
+                        else ("md_hieu_chinh",) if not loai else ()):
+                if ten not in gt:
+                    them(ten, self._uoc_luong(ten, f"G6_{pt['id']}"))
         # Khoá cũ của thuần tập (hồ sơ 15/11/2026) — giữ nguyên nghĩa
         chinh = self._uoc_luong("pr_hieu_chinh", "G6") or {}
         rd = self._uoc_luong("hieu_so_nguy_co", "G6") or {}
@@ -2861,8 +2913,36 @@ class TronVong:
             if xep:
                 g7["grade_certainty"], g7["grade_rationale"] = xep
                 ghi["gate_params.G7.grade_certainty"] = ghi["gate_params.G7.grade_rationale"] = "nhóm tác giả (GRADE)"
+        # 06/12/2026 (COREQ 2007 mục 32): nhóm phân tích định tính nêu chủ đề phụ SAU khi phân tích xong — đúng thứ tự
+        # của đề tài thật; chỉ khai khi còn trống
+        if not g7.get("minor_themes_diverse_cases"):
+            phu = self._chu_de_phu_tac_gia(meta)
+            if phu:
+                g7["minor_themes_diverse_cases"] = phu
+                ghi["gate_params.G7.minor_themes_diverse_cases"] = "nhóm phân tích định tính"
         self._ghi_meta(meta)
         self.du_lieu["khai_truoc_ban_thao"] = ghi
+
+    def _chu_de_phu_tac_gia(self, meta: Mapping[str, Any]) -> str:
+        """Vai nhóm phân tích định tính giả lập (06/12/2026, COREQ 2007 mục 32): xếp chủ đề phụ theo quy tắc ĐỊNH
+        TRƯỚC — chủ đề có ở dưới 1/5 số bản gỡ băng — từ đúng nguồn bộ sinh G7 đọc (tệp kết quả cấu phần định tính của
+        đề tài hỗn hợp, tóm tắt G6 của đề tài định tính). Không có cấu phần định tính hay chưa có chủ đề ⇒ "" (bộ sinh
+        G7 in ô)."""
+        import hon_hop as HH  # noqa: PLC0415
+        import run_g7_auto as G7A  # noqa: PLC0415
+
+        if not HH.nguon_dinh_tinh(meta):
+            return ""
+        kq = G7A._ket_qua_dinh_tinh_hon_hop(self.out) if HH.khoi(meta) else G7A._ket_qua_dinh_tinh_de_tai(self.out)
+        cd, tong = kq.get("chu_de") or [], kq.get("tong_ban")
+        if not cd or not isinstance(tong, int) or tong <= 0:
+            return ""
+        phu = [(c, n) for c, n in cd if n * 5 < tong]
+        if not phu:
+            return ("Không tách chủ đề phụ: mọi chủ đề đều có ở ít nhất 1/5 số bản gỡ băng (quy tắc định trước của "
+                    "nhóm phân tích)")
+        return ("Theo quy tắc định trước, chủ đề có ở dưới 1/5 số bản gỡ băng được trình bày như chủ đề phụ: "
+                + "; ".join(f"«{c}» ({n}/{tong} bản gỡ băng)" for c, n in phu))
 
     #: 22/11/2026 — luật nhóm tác giả giả lập dùng khi xếp GRADE cho kết cục chính của tổng quan RCT (bắt đầu ở mức cao,
     #: hạ một bậc cho mỗi lĩnh vực có lo ngại nghiêm trọng): nguy cơ sai lệch — trên một nửa trọng số gộp đến từ thử
@@ -3472,17 +3552,40 @@ Kết luận tổng thể: {ket_luan}
             if not p_bt.is_file():
                 return {"loi": "chưa có bản thảo G7"}
 
-            def thieu(md: str) -> List[str]:
-                kq = K18.doi_chieu_ban_thao(md, self.thiet_ke)
+            import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+
+            # 05/12/2026: chuẩn riêng của biến thể thiết kế (CONSORT crossover 2019, CONSORT-SW 2018…) đo cùng chuẩn
+            # của mã chuỗi. Chuẩn không có tiêu chí (chưa đo được) ghi riêng theo hai loại, cùng luật với K17
+            # (`KCM.chuan_co_so_chua_do`): chuẩn CƠ SỞ của thiết kế/biến thể ⇒ kiem_gia_lap_16 coi là trượt; chuẩn CÓ
+            # ĐIỀU KIỆN (RECORD → CONSORT-ROUTINE…) ⇒ in ⚪, không tính đạt, không chặn
+            bien_the = KCM.bien_the_tu_meta(self._meta())
+            chua_do: Dict[str, List[str]] = {}
+            chua_do_dk: Dict[str, List[str]] = {}
+            # 06/12/2026: mục «chưa đo» CẤP TỪNG MỤC của chuẩn đã có tiêu chí (mục «chỉ áp khi viết bài báo» chưa có
+            # tiêu chí bản thảo, hoặc phần kết quả còn ô [CẦN…]) — trước ngày này `thieu` chỉ đếm «thiếu» nên TREND 1,
+            # 20, 22 của kịch bản trước–sau lọt CI như đạt. Mục «không áp dụng» do điều kiện của chính tiêu chí, không
+            # tính ở đây.
+            chua_do_muc: Dict[str, List[str]] = {}
+
+            def thieu(md: str, loai: str) -> List[str]:
+                kq = K18.doi_chieu_ban_thao(md, self.thiet_ke, bien_the=bien_the)
+                co_so = KCM.chuan_co_so_chua_do(kq)
+                chua_do[loai] = sorted(co_so)
+                chua_do_dk[loai] = sorted({c for c, _ly in kq.get("chua_do") or []} - co_so)
+                chua_do_muc[loai] = sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "chua_do")
                 return sorted(f"{r.chuan} {r.ma}" for r in kq["ket_qua"] if r.trang_thai == "thieu")
 
-            ra: Dict[str, Any] = {"ban_thao_thieu": thieu(p_bt.read_text(encoding="utf-8"))}
+            ra: Dict[str, Any] = {"ban_thao_thieu": thieu(p_bt.read_text(encoding="utf-8"), "ban_thao"),
+                                  "bien_the": bien_the}
             try:
                 van = self._bao_cao_tong_hop_van()
             except RuntimeError as exc:
                 ra["loi"] = str(exc)
                 return ra
-            ra["bao_cao_thieu"] = thieu(van)
+            ra["bao_cao_thieu"] = thieu(van, "bao_cao")
+            ra["chua_do_chuan"] = chua_do
+            ra["chua_do_dieu_kien"] = chua_do_dk
+            ra["chua_do_muc"] = chua_do_muc
             ra["bao_cao_cau_truc"] = list(HD.kiem_cau_truc_bao_cao(van).get("canh_bao") or [])
             return ra
         except Exception as exc:  # noqa: BLE001 — báo cáo không được sập vì phép kiểm phụ; CI phán «chưa đo»
