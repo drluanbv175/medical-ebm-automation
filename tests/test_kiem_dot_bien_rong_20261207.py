@@ -105,15 +105,20 @@ def test_main_ma_chua_commit_bao_chua_do_duoc_va_goi_y_commit(tmp_path, monkeypa
     assert not any((tmp_path / "wt").glob("dot-bien-*")), "worktree tạm phải được xoá"
 
 
-def test_main_tien_to_goi_y_ma_day_du(tmp_path, capsys):
-    goc = _repo(tmp_path, [_db("LANE-A"), _db("LANE-B")])
-    ma = KDB.main(["--chi", "LANE-", "--goc", str(goc), "--tai-cho"])
-    ra = capsys.readouterr().out
-    assert ma == 2 and "LANE-A" in ra and "LANE-B" in ra and "MÃ ĐẦY ĐỦ" in ra
+def test_main_tien_to_goi_y_ma_day_du_ca_hai_che_do(tmp_path, monkeypatch, capsys):
+    """Đường MẶC ĐỊNH (worktree tạm bị xoá trước khi in) lẫn --tai-cho đều phải in gợi ý mã đầy đủ."""
+    goc = _repo(tmp_path / "r", [_db("LANE-A"), _db("LANE-B"), _db("KHAC")])
+    _git_commit(goc)
+    goc_tao = KDB.tao_ban_sao
+    monkeypatch.setattr(KDB, "tao_ban_sao", lambda g: goc_tao(g, tmp_path / "wt"))
+    for them in ([], ["--tai-cho"]):
+        ma = KDB.main(["--chi", "LANE-", "--goc", str(goc), *them])
+        ra = capsys.readouterr().out
+        assert ma == 2 and "MÃ ĐẦY ĐỦ" in ra and "LANE-A, LANE-B" in ra and "KHAC" not in ra, (them, ra)
 
 
 def test_main_json_mang_ma_vang(tmp_path, capsys):
     goc = _repo(tmp_path, [_db("M1")])
     ma = KDB.main(["--chi", "KHONG-CO", "--goc", str(goc), "--tai-cho", "--json"])
     du = json.loads(capsys.readouterr().out)
-    assert ma == 2 and du["ma_vang"] == ["KHONG-CO"] and du["so_dot_bien"] == 0
+    assert ma == 2 and du["ma_vang"] == ["KHONG-CO"] and du["so_dot_bien"] == 0 and "goi_y_tien_to" in du

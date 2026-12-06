@@ -119,9 +119,13 @@ def chay(goc: Path, chi: Optional[List[str]] = None) -> Dict[str, Any]:
         # 07/12/2026: mã vắng khỏi sổ của bản được đo (gõ sai, tiền tố, mục mới chưa commit) trước đây bị lọc im lặng ⇒
         # «0 đột biến … mọi đột biến bị bắt», mã 0 (xanh giả). Giữ lại để báo ⚪.
         ma_vang = [ma for ma in dict.fromkeys(chi) if ma not in co]
+        # gợi ý tính NGAY trên sổ của bản được đo — worktree tạm bị xoá trước khi main() in kết quả
+        goi_y = {ma: goi_y_tien_to(co, ma) for ma in ma_vang}
         ds = [m for m in ds if m["ma"] in chi]
     loi_so = kiem_so(goc, ds)
     ket: Dict[str, Any] = {"so_dot_bien": len(ds), "ma_vang": ma_vang, "loi_so": loi_so, "nen_do": [], "ket_qua": []}
+    if ma_vang:
+        ket["goi_y_tien_to"] = {ma: g for ma, g in goi_y.items() if g}
     if loi_so or not ds:
         return ket
     for test in dict.fromkeys(m["test"] for m in ds):
@@ -176,14 +180,9 @@ def ma_chi_o_thu_muc_lam_viec(goc: Path, ma_vang: List[str]) -> List[str]:
     return [ma for ma in ma_vang if ma in co]
 
 
-def goi_y_tien_to(goc: Path, ma: str, toi_da: int = 5) -> List[str]:
+def goi_y_tien_to(cac_ma: Any, ma: str, toi_da: int = 5) -> List[str]:
     """Mã đầy đủ trong sổ bắt đầu bằng `ma` (khi người gọi gõ tiền tố — `--chi` chỉ nhận mã đầy đủ)."""
-    try:
-        ds = json.loads((goc / SO).read_text(encoding="utf-8")).get("dot_bien") or []
-    except (OSError, ValueError, AttributeError):
-        return []
-    return [m["ma"] for m in ds if isinstance(m, dict) and isinstance(m.get("ma"), str)
-            and m["ma"] != ma and m["ma"].startswith(ma)][:toi_da]
+    return sorted(x for x in cac_ma if x != ma and x.startswith(ma))[:toi_da]
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -233,7 +232,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if x in ket.get("chua_commit", []):
             print("     ↳ mã có trong sổ ở thư mục làm việc nhưng CHƯA COMMIT — lượt mặc định đo HEAD: "
                   "commit rồi chạy lại")
-        tien_to = goi_y_tien_to(noi_chay, x)
+        tien_to = ket.get("goi_y_tien_to", {}).get(x)
         if tien_to:
             print(f"     ↳ --chi nhận MÃ ĐẦY ĐỦ, không nhận tiền tố; mã bắt đầu bằng «{x}»: {', '.join(tien_to)}")
     for x in ket["loi_so"]:
