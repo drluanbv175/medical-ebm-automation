@@ -85,7 +85,7 @@ def test_review_docx_warns_it_is_not_the_ledger_artifact():
         path = gen.generate("review", {})
         text = _doc_text(path)
         # Variant A: G8 hash một artifact .md thật, giống hệt khuôn G2/G4.
-        assert "KHÔNG phải artifact chính thức" in text
+        assert "không phải artifact chính thức" in text  # K11: không viết hoa nhấn mạnh (06/12/2026)
         assert "G8_A9_PRESUBMISSION_" in text
         assert "run_g8_auto.py" in text
         # Không chỉ cảnh báo file sai — còn phải nói rõ nhận xét phản biện THẬT

@@ -5194,6 +5194,134 @@
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
   {
+   "ma": "TB-SO-NHAN",
+   "chot": "[cửa ra Word K11] số sau nhãn ước lượng (OR/HR/AUC…) đổi dấu phẩy",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    s = _SO_SAU_NHAN_RE.sub(r\"\\1\\2,\\3\", s)\n",
+   "moi": "    pass  # đột biến: bỏ bước\n",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-KHOANG-KTC",
+   "chot": "[cửa ra Word K11] khoảng tin cậy trong ngoặc đổi dấu phẩy",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    s = _KHOANG_CHAM_RE.sub(r\"\\1\\2,\\3\\4\\5,\\6\", s)\n",
+   "moi": "    pass  # đột biến: bỏ bước\n",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-GIU-HOA-MAU",
+   "chot": "[cửa ra Word] mẫu chính thức giữ chữ hoa (giu_hoa=True)",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "_ap_chu_vn_doan(p, giu_hoa=giu_hoa or la_de_muc or phu_luc)",
+   "moi": "_ap_chu_vn_doan(p, giu_hoa=la_de_muc or phu_luc)",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-TIENG-NUOC-NGOAI",
+   "chot": "[cửa ra Word] chừa đoạn tiếng nước ngoài",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    return sum(c.isalpha() for c in text) >= 40 and not la_tieng_viet(text)",
+   "moi": "    return False",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-LUU-TEN",
+   "chot": "[cửa ra hình] tên nhiều dấu chấm không ghi đè ảnh thật",
+   "tep": "tools/bieu_do_chung.py",
+   "cu": "        p = goc.with_name(goc.name + \".\" + dd)\n",
+   "moi": "        p = goc.with_suffix(\".\" + dd)\n",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-PHU-THU-TU",
+   "chot": "[bộ kiểm phủ mã] cửa ra Word phải đứng TRƯỚC lệnh lưu",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "truoc = {_ten_goi(x) for x in goi if x.lineno <= c.lineno and x is not c}\n                ok = bool(truoc & (CUA_RA_DOCX",
+   "moi": "truoc = {_ten_goi(x) for x in goi}\n                ok = bool(truoc & (CUA_RA_DOCX",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-PHU-CAU-NOI",
+   "chot": "[bộ kiểm phủ mã] nhận cầu nối cùng mô-đun",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "                ok = bool(truoc & (CUA_RA_DOCX | cau_noi))",
+   "moi": "                ok = bool(truoc & CUA_RA_DOCX)",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-PHU-KHUON",
+   "chot": "[bộ kiểm phủ mã] soi khuôn script dạng chuỗi",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "            for ten, dong, s in _khuon_chuoi(cay):",
+   "moi": "            for ten, dong, s in []:",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-PPTX-BO-SINH",
+   "chot": "[bộ sinh trình chiếu] gói bảo vệ gọi cửa ra pptx",
+   "tep": "tools/goi_bao_ve_hoi_dong.py",
+   "cu": "    CTB.ap_chuan_chu_vn_pptx(prs)  # cửa ra trình chiếu chung: chuẩn chữ tiếng Việt K11\n",
+   "moi": "    pass  # đột biến: bỏ bước\n",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-PPTX-KIEM-NGUON",
+   "chot": "[kiểm pptx gói bảo vệ] nguồn trong ghi chú so theo cùng quy tắc cửa ra",
+   "tep": "tools/goi_bao_ve_hoi_dong.py",
+   "cu": "            if x not in ghi and CTB.chuan_hoa_chu_vn(x) not in ghi:",
+   "moi": "            if x not in ghi:",
+   "test": "tests/test_goi_bao_ve_pptx_20261122.py"
+  },
+  {
+   "ma": "TB-MD-NGOAC-LONG",
+   "chot": "[cửa ra chữ] ngoặc lồng: lớp ngoài “…”, lớp trong ‘…’",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "            moi = \"“\" if sau == 0 else \"‘\"",
+   "moi": "            moi = \"“\"",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-LUU",
+   "chot": "[cửa ra Markdown] luu_md ghi bản đã chuẩn chữ K11",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    p.write_text(chuan_hoa_chu_vn(van, giu_hoa=giu_hoa), encoding=\"utf-8\", newline=\"\\n\")",
+   "moi": "    p.write_text(van, encoding=\"utf-8\", newline=\"\\n\")",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-O-KIEM",
+   "chot": "[cửa ra Word] giữ ô kiểm biểu mẫu ☐/☑/☒",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "        if giu_o_kiem and k in O_KIEM_MAU:",
+   "moi": "        if False:",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-PHU-MA",
+   "chot": "[phủ mã Markdown] hàm ghi .md người đọc không còn write_text chữ thô",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "    ok = co_cua and not tho",
+   "moi": "    ok = co_cua",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-MD-GOI-BAO-VE",
+   "chot": "[bộ sinh Markdown] gói bảo vệ chuẩn chữ ngay khi dựng",
+   "tep": "tools/goi_bao_ve_hoi_dong.py",
+   "cu": "    cau_hoi_md = CTB.chuan_hoa_chu_vn(render_cau_hoi(",
+   "moi": "    cau_hoi_md = (render_cau_hoi(",
+   "test": "tests/test_goi_bao_ve_hoi_dong_20261121.py"
+  },
+  {
+   "ma": "TB-MD-DE-CUONG-DAU-MAY",
+   "chot": "[bộ sinh Markdown] đề cương nộp băm đúng bản đã chuẩn hoá (không thành «bản viết tay»)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    van = CTB.chuan_hoa_chu_vn(van)\n",
+   "moi": "    pass  # đột biến: bỏ bước\n",
+   "test": "tests/test_sinh_de_cuong_nop_hoi_dong_20261116.py"
+  },
+  {
    "ma": "COX-SK-GOI",
    "chot": "[Cox su_kien] main gọi ap_su_kien_cox sau ma trận",
    "tep": "tools/run_g6_auto.py",
