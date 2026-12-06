@@ -1791,18 +1791,20 @@ def _cau_buoc_luong(b: dict, dv: str) -> str:
     22b; hộp loại bằng 0 ⇒ «không có người nào» (không bỏ hộp: người đọc phải thấy đã xét bước đó)."""
     if b["loai"] == "chinh":
         return f"{b['buoc']}: {b['n']}{dv}."
-    if b["n"] == 0:
-        return f"{b['buoc']}: không có{' người' if dv else ''} nào."
+    if b["n"] == 0:  # 05/12/2026: đúng đơn vị của sổ («không có điểm thời gian nào» cho ITS)
+        return f"{b['buoc']}: không có{dv} nào."
     ly = [d for d in b.get("ly_do") or [] if d["n"] > 0]
     return (f"{b['buoc']}: {b['n']}{dv}"
             + (", vì " + _noi_va([f"{_ha_chu_dau(d['ly_do'])} ({d['n']})" for d in ly]) if ly else "") + ".")
 
 
-def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str] = None) -> list:
+def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str] = None,
+                       nhan_nhanh: str = "nhóm") -> list:
     """Khối §1 Tuyển chọn từ sổ sàng lọc đã kiểm (22/11/2026 — STROBE 2007 13a/13b; CONSORT 2025 22a/22b; STARD 2015 19;
     PRISMA 2020 16a). Trước đây chương Kết quả luôn là «Sàng lọc: N = ___; Đủ tiêu chí: N = ___» dù sổ đã đủ số và khớp
     số học. Chép đúng số của sổ; tên nhánh là tên nhóm có nghĩa («Can thiệp», «Ca bệnh» — không phải mã 0/1). RCT có câu
-    phân bổ ngẫu nhiên theo nhóm; mọi thiết kế có câu số được đưa vào phân tích (theo nhóm khi có nhánh)."""
+    phân bổ ngẫu nhiên theo nhóm; mọi thiết kế có câu số được đưa vào phân tích (theo nhóm khi có nhánh).
+    `nhan_nhanh` (05/12/2026): nhánh của ITS là GIAI ĐOẠN trước/sau mốc can thiệp của cùng một chuỗi, không phải nhóm."""
     if not k:
         return []
     nhanh = k["nhanh"]
@@ -1825,11 +1827,12 @@ def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str
             ra.append(f"{goc['n']} người được phân bổ ngẫu nhiên: "
                       + _noi_va([f"{dau[t]['n']} người vào nhóm {_ha_chu_dau(t)}" for t in ten_nhanh]) + ".  ")
         for t in ten_nhanh:
-            ra.append(f"*Nhóm {_ha_chu_dau(t)}:* " + " ".join(_cau_buoc_luong(b, dv) for b in nhanh[t]) + "  ")
+            ra.append(f"*{nhan_nhanh[:1].upper() + nhan_nhanh[1:]} {_ha_chu_dau(t)}:* "
+                      + " ".join(_cau_buoc_luong(b, dv) for b in nhanh[t]) + "  ")
         cuoi = {t: _cuoi(nhanh[t]) for t in ten_nhanh}
         if all(cuoi.values()):
             ra.append(f"{sum(b['n'] for b in cuoi.values())}{dv} được đưa vào phân tích ("
-                      + ", ".join(f"{cuoi[t]['n']}{dv} ở nhóm {_ha_chu_dau(t)}" for t in ten_nhanh) + ").  ")
+                      + ", ".join(f"{cuoi[t]['n']}{dv} ở {nhan_nhanh} {_ha_chu_dau(t)}" for t in ten_nhanh) + ").  ")
     elif _cuoi(chung):
         b = _cuoi(chung)
         # 22/11/2026 chiều (PRISMA 2020 mục 16a): hộp đầu của sổ là số bản ghi tìm được — nêu thành câu «xác định được
@@ -2912,6 +2915,13 @@ def don_vi_diem_g3(g3: Any) -> bool:
     """G3 tính cỡ mẫu bằng bộ tính của biến thể đếm ĐIỂM THỜI GIAN (ITS — `bien_the_co_mau.don_vi`), không đếm người."""
     bt = g3.get("bien_the_co_mau") if isinstance(g3, dict) else None
     return isinstance(bt, dict) and bt.get("don_vi") == "diem_thoi_gian"
+
+
+def don_vi_tuyen_chon_g7(g3: Any) -> tuple[Optional[str], str]:
+    """(đơn vị đếm, nhãn nhánh) của §1 Tuyển chọn (05/12/2026): ITS đếm ĐIỂM THỜI GIAN và nhánh của sổ là GIAI ĐOẠN
+    trước/sau mốc can thiệp (`ve_bieu_do.NHANH_ITS`); thiết kế khác đếm người (mặc định của `khoi_tuyen_chon_g7`) theo
+    nhóm."""
+    return ("điểm thời gian", "giai đoạn") if don_vi_diem_g3(g3) else (None, "nhóm")
 
 
 def don_vi_n_g7(don_vi_diem: bool) -> str:
@@ -6155,8 +6165,7 @@ def main() -> None:
         khoi_chan_doan_du_bao=_khoi_chan_doan_du_bao_g7(out_dir, design_code),
         khoi_tong_quan=(_khoi_tong_quan_g7(out_dir, study, redcap_vars) if design_code == "sr_ma" else None),
         tom_tat_tong_quan=(_tom_tat_tong_quan_g7(out_dir, study) if design_code == "sr_ma" else None),
-        khoi_tuyen_chon=khoi_tuyen_chon_g7(doc_so_do_luong_g7(out_dir, study), design_code,
-                                           "điểm thời gian" if don_vi_diem_g3(g3) else None),
+        khoi_tuyen_chon=khoi_tuyen_chon_g7(doc_so_do_luong_g7(out_dir, study), design_code, *don_vi_tuyen_chon_g7(g3)),
         boi_canh_vn=_boi_canh_vn(out_dir),
         hon_hop_cau=_hon_hop_g7(out_dir),
         g3_n_chot=g3.get("confirmed_n"),
