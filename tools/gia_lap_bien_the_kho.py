@@ -918,6 +918,25 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                         "concomitant_care_policy": ("Mọi điều chỉnh thuốc hạ áp theo bác sĩ điều trị ở cả hai điều "
                                                     "kiện; không cấm ứng dụng nhắc thuốc khác nhưng ghi nhận khi tái "
                                                     "khám (SPIRIT 15d)")}
+    # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», CONSORT-SW 2018 mục 14a): đề cương chỉ có lịch DỰ KIẾN —
+    # ngày thật của các bước và sai lệch so với lịch là lời khai tác giả sau khi triển khai (`gate_params.G7.
+    # step_schedule_actual`); lịch khớp `study_period` (giai đoạn 0 từ 03/2027, mỗi bước 6 tháng)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "step_schedule_actual": (
+        f"{p['so_buoc']} bước bắt đầu đúng lịch vào 01/09/2027, 01/03/2028, 01/09/2028 và 01/03/2029; ngày mỗi phòng "
+        "khám thực sự bắt đầu gửi tin nhắn lệch tối đa 2 tuần so với lịch dự kiến (một phòng khám chậm 2 tuần vì thay "
+        "điều dưỡng đầu mối), không phòng khám nào chuyển sai trình tự")}
+    # 05/12/2026 (CONSORT-SW 1b): câu Kết quả kế thừa RCT cá nhân nói «người được ngẫu nhiên hoá», «nhóm nhắn tin» và
+    # quy đổi NNT từ hiệu số thô — sai với bậc thang (ngẫu nhiên THỨ TỰ CHUYỂN của cụm; hiệu số thô bị thời gian lịch
+    # gây nhiễu, Đ6); nêu số quan sát, số cụm, số giai đoạn và ước lượng có hiệu chỉnh giai đoạn
+    ket_qua_sw = (f"Trong {{n}} người bệnh được phân tích ở {p['so_cum']} phòng khám qua {so_gd} giai đoạn, tỷ lệ kiểm "
+                  "soát huyết áp tháng 6 là {pct1}% ở điều kiện đã triển khai so với {pct0}% ở điều kiện chưa triển "
+                  "khai (thô); RR hiệu chỉnh giai đoạn, tuổi và giới {rr} (KTC 95% {rr_duoi}–{rr_tren}).")
+    ket_luan_sw = ("Ở người tăng huyết áp điều trị ngoại trú, triển khai chương trình tin nhắn nhắc uống thuốc theo "
+                   "phòng khám làm tăng tỷ lệ kiểm soát huyết áp sau 6 tháng so với chăm sóc thường quy, sau khi hiệu "
+                   "chỉnh xu hướng thời gian.")
+    k_kq, k_kl = r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat"
+    hs["tra_loi_G7"] = [(k_kq, ket_qua_sw), (k_kl, ket_luan_sw),
+                        *[x for x in hs["tra_loi_G7"] if x[0] not in (k_kq, k_kl)]]
     bt["ho_so_tron_vong"] = hs
     return bt
 
@@ -1194,9 +1213,11 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         (r"ai thuc hien can thiep", ("Điều dưỡng nghiên cứu (không tham gia đo huyết áp) hướng dẫn khung giờ uống "
                                      "thuốc của từng giai đoạn, phát hộp thuốc và nhật ký giờ uống; tuân thủ đo bằng "
                                      "đếm viên thuốc còn lại cuối mỗi giai đoạn")),
-        (r"khong dien truoc khi phan tich", ("Trong {n} người được ngẫu nhiên hoá vào hai trình tự, hiệu trung bình "
-                                             "trong người của huyết áp tâm trương cuối giai đoạn (tối − sáng) là "
-                                             "{md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến "
+        # 05/12/2026: {n} là số người được PHÂN TÍCH (đủ kết cục ở hai giai đoạn), không phải số được ngẫu nhiên hoá
+        # (sổ sàng lọc: nhiều hơn — câu cũ «{n} người được ngẫu nhiên hoá» sai số)
+        (r"khong dien truoc khi phan tich", ("Trong {n} người được phân tích (đủ kết cục ở hai giai đoạn), hiệu "
+                                             "trung bình trong người của huyết áp tâm trương cuối giai đoạn "
+                                             "(tối − sáng) là {md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến "
                                              "{md_hieu_chinh_tren} mmHg).")),
         (r"^conclusions?$|2.3 cau tom tat", ("Ở người tăng huyết áp ổn định điều trị ngoại trú, uống thuốc hạ áp buổi "
                                              "tối so với buổi sáng cho hiệu huyết áp tâm trương phòng khám "
@@ -1902,7 +1923,24 @@ def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
                                  "giá cơ chế"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với chương trình Kaiser Permanente "
                                               "(Jaffe 2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
-        r"mesh terms": "Hypertension; Quality Improvement; Controlled Before-After Studies; Blood Pressure"})
+        r"mesh terms": "Hypertension; Quality Improvement; Controlled Before-After Studies; Blood Pressure",
+        # 06/12/2026 (TREND 2004 mục 20, 22): ba ô diễn giải bộ sinh G7 để trống cho tác giả — nhóm tác giả viết
+        r"dien giai xet ky vong dinh truoc": (
+            "Kết quả bác bỏ giả thuyết không (tỷ lệ kiểm soát lúc vào và ở tháng 6 bằng nhau): tỷ lệ tăng "
+            "{ts_hieu_ty_le} điểm % (KTC 95% {ts_hieu_ty_le_duoi} đến {ts_hieu_ty_le_tren}), cùng chiều với huyết áp "
+            "tâm thu trung bình giảm. Khoảng tin cậy rộng phản ánh cỡ mẫu {n} cặp; chỉ có một kết cục chính nên kết "
+            "luận chính không chịu vấn đề so sánh bội, kết cục phụ và phân tích độ nhạy chỉ bổ trợ. Độ lớn thay đổi "
+            "có thể bị phóng đại bởi hồi quy về trung bình, xu hướng nền và mất dấu (xem Hạn chế)"),
+        r"thanh cong, rao can va muc trung thanh": (
+            "Chương trình được triển khai như thiết kế trong suốt 6 tháng: sổ quản lý được cập nhật ở các lần tái "
+            "khám và phác đồ theo bậc được dùng làm chuẩn kê đơn; rào cản chính là người bệnh đi làm khó tái khám "
+            "đúng tháng và có tháng thiếu thuốc bậc 3 trong danh mục bảo hiểm. Mức trung thành không được đo định "
+            "lượng (không có bảng kiểm thực hiện từng lần khám) — một hạn chế khi diễn giải"),
+        r"boi canh chung cu va ly thuyet hien hanh": (
+            "Thay đổi cùng chiều với tổng quan hệ thống về chiến lược cải tiến chất lượng cho tăng huyết áp [2] và "
+            "với chương trình dài hạn của Kaiser Permanente (PMID 23989679). Chương trình không dựa trên một lý "
+            "thuyết hành vi; theo logic chương trình, phác đồ theo bậc và đo lại nhắm vào quán tính điều trị (không "
+            "tăng liều khi chưa đạt đích) — kết quả phù hợp với logic đó nhưng thiết kế không kiểm định được cơ chế")})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"] = {
         **hs["phan_bien_G8"],
@@ -1953,6 +1991,14 @@ def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
                         "đồng Đạo đức theo quy trình đơn vị và tổng hợp số người trong báo cáo kết quả; sự cố bảo mật "
                         "dữ liệu báo cáo theo quy trình đơn vị"),
         "limitations": "Một cơ sở; không có nhóm chứng; chỉ hai lần đo; mất dấu có thể không ngẫu nhiên"}
+    # 06/12/2026 (CI #534 — TREND 2004 mục 19 ở bản thảo): đề cương chỉ có KẾ HOẠCH an toàn (`safety_plan`); số biến cố
+    # thật là lời khai tác giả tổng hợp từ sổ biến cố sau khi triển khai (`gate_params.G7.adverse_events_actual`), khớp
+    # các loại biến cố kế hoạch an toàn nêu (nhập viện, ngất, té ngã có chấn thương; chuyển khi ≥ 180/110 mmHg)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "adverse_events_actual": (
+        "Trong 6 tháng, sổ biến cố của nghiên cứu ghi nhận 3 người nhập viện (2 vì bệnh tim mạch, 1 vì viêm phổi) và "
+        "1 người ngất khi đứng dậy, không người nào té ngã có chấn thương; 5 người có huyết áp ≥ 180/110 mmHg ở ít "
+        "nhất một lần đo được chuyển ngay bác sĩ điều trị; bác sĩ điều trị không đánh giá biến cố nào là do chương "
+        "trình")}
     return hs
 
 
