@@ -77,7 +77,8 @@ THU_MUC_NHAT_KY = "G6_SAP_nhat_ky"
 VAI = ("chinh", "phu", "nhom_con", "do_nhay", "mo_ta")
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 THOI_HAN = 7200
-# tham số đặc tả ⇒ cờ run_stats_analysis.py (kiểu: s = tên/chuỗi, ds = danh sách tên, so = số, nguyen = số nguyên)
+# tham số đặc tả ⇒ cờ run_stats_analysis.py (kiểu: s = tên/chuỗi, ds = danh sách tên, so = số, nguyen = số nguyên,
+# ds_so = danh sách số dương)
 THAM_SO = {
     "outcome": ("--outcome", "s"),
     "group": ("--group", "s"),
@@ -150,6 +151,12 @@ THAM_SO = {
     # mo_hinh_do_lap lmm (mô hình hỗn hợp hệ số chặn ngẫu nhiên, mặc định) | gee (trao đổi được, sai số chuẩn vững).
     "ma_nguoi": ("--ma-nguoi", "s"),
     "mo_hinh_do_lap": ("--mo-hinh-do-lap", "s"),
+    # 06/12/2026 (M2): NGUY CƠ CẠNH TRANH — cột thời gian theo dõi (> 0) + cột mã sự kiện 0 kiểm duyệt · 1 biến cố quan
+    # tâm · 2 biến cố cạnh tranh (+ `nhom` 0/1, tuỳ chọn `covariates`); moc_cif = các mốc thời gian SAP định trước cho
+    # tỷ lệ mắc tích luỹ. Fine–Gray + Cox theo nguyên nhân + Aalen–Johansen (`mo_hinh_canh_tranh.py`).
+    "thoi_gian": ("--thoi-gian", "s"),
+    "su_kien": ("--su-kien", "s"),
+    "moc_cif": ("--moc-cif", "ds_so"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -178,7 +185,7 @@ THAM_SO = {
 DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên quần thể phân tích (tính lúc chạy)
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
-           "truoc_sau", "do_lap")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "truoc_sau", "do_lap", "canh_tranh")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -273,6 +280,10 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
     elif kieu in ("ds", "ds_rieng"):
         if not isinstance(v, list) or not v or not all(chuoi_an_toan(x) and TEN_RE.match(x) for x in v):
             return [f"{ten}: cần danh sách tên cột hợp lệ (không rỗng)"]
+    elif kieu == "ds_so":  # 06/12/2026 (M2): mốc CIF — danh sách số hữu hạn > 0 (bool không phải số)
+        if not isinstance(v, list) or not v or not all(
+                not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in v):
+            return [f"{ten}: cần danh sách số dương (không rỗng)"]
     elif kieu == "so":
         # 22/11/2026: don_vi_phoi_nhiem «1SD» = hiệu ứng trên mỗi 1 độ lệch chuẩn của phơi nhiễm liên tục (định nghĩa
         # thay thế SAP §9) — SD tính trên quần thể phân tích lúc chạy, ghi vào kết quả
@@ -1087,6 +1098,8 @@ def doi_so_run_stats(pt: dict) -> list[str]:
             continue
         if kieu == "ds":
             ds += [co, ",".join(v)]
+        elif kieu == "ds_so":  # repr giữ đủ chữ số — mốc CIF không bị làm tròn khi qua dòng lệnh
+            ds += [co, ",".join(repr(float(x)) for x in v)]
         elif kieu == "ds_rieng":
             ds += [co, *v]
         elif kieu in ("so", "nguyen"):
@@ -1180,6 +1193,19 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
             if h.get("or") is not None:
                 ra["do_lap"] |= {"or": h["or"], "or_ci_95": h["or_ci_95"]}
             ra["do_lap"] |= ({"icc": dt_.get("icc")} if dt_["mo_hinh"] == "lmm" else {"alpha": dt_.get("alpha")})
+        elif loai == "canh_tranh":  # 06/12/2026 (M2): sHR Fine–Gray của nhóm (chính) + HR theo nguyên nhân + CIF
+            fg, nn = dt_["fine_gray"]["nhom"], dt_["nguyen_nhan"]
+            cs2 = (nn.get("canh_tranh") or {}).get("nhom")
+            ra["canh_tranh"] = {
+                "uoc_luong_chinh": dt_["uoc_luong_chinh"], "shr": fg["hr"], "shr_ci_95": fg["hr_ci_95"], "p": fg["p"],
+                "hr_quan_tam": nn["quan_tam"]["nhom"]["hr"], "hr_quan_tam_ci_95": nn["quan_tam"]["nhom"]["hr_ci_95"],
+                "hr_canh_tranh": None if cs2 is None else cs2["hr"],
+                "hr_canh_tranh_ci_95": None if cs2 is None else cs2["hr_ci_95"],
+                "n": dt_["n"], "bien_co": dt_["dem"]["tong"], "epv": dt_["epv"],
+                "p_ti_le": (dt_.get("ti_le") or {}).get("p"),
+                "cif": {gg: [{"moc": m["moc"], "quan_tam": m["quan_tam"]["uoc"],
+                              "quan_tam_ci_95": m["quan_tam"]["ci_95"]} for m in dt_["cif"]["nhom"][gg]]
+                        for gg in ("0", "1")}}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1674,6 +1700,20 @@ def dinh_dang_uoc_luong(u: dict) -> str:
         return (f"{chinh}; {_p(x.get('p'))} · {mh}, {x.get('n_nguoi')} người, {x.get('n_quan_sat')} lần đo"
                 + (f", ICC {_so(x.get('icc'))}" if x.get("icc") is not None else "")
                 + (f", α {_so(x.get('alpha'))}" if x.get("alpha") is not None else ""))
+    if u.get("canh_tranh"):  # 06/12/2026 (M2)
+        x = u["canh_tranh"]
+        bc = x.get("bien_co") or {}
+        cif = x.get("cif") or {}
+        moc = ""
+        if cif.get("0") and cif.get("1"):
+            m0, m1 = cif["0"][-1], cif["1"][-1]
+            moc = (f"; CIF tại {_so(m0.get('moc'))}: nhóm 0 {_so(100 * m0['quan_tam'], 1)}% · nhóm 1 "
+                   f"{_so(100 * m1['quan_tam'], 1)}%") if None not in (m0.get("quan_tam"), m1.get("quan_tam")) else ""
+        cs2 = (f", biến cố cạnh tranh {_so(x.get('hr_canh_tranh'))}{_ktc(x.get('hr_canh_tranh_ci_95'))}"
+               if x.get("hr_canh_tranh") is not None else "")
+        return (f"sHR Fine–Gray nhóm {_so(x.get('shr'))}{_ktc(x.get('shr_ci_95'))}; {_p(x.get('p'))} · HR theo "
+                f"nguyên nhân: biến cố quan tâm {_so(x.get('hr_quan_tam'))}{_ktc(x.get('hr_quan_tam_ci_95'))}{cs2}"
+                f"{moc} · n = {x.get('n')}, {bc.get('quan_tam')} biến cố quan tâm, {bc.get('canh_tranh')} cạnh tranh")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

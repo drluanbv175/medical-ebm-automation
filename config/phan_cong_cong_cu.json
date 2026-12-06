@@ -1730,6 +1730,20 @@
     "nt:khoa_hoc": "mô hình hiệu ứng và không đồng nhất đúng SAP"
    }
   },
+  "mo_hinh_canh_tranh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "phân tích nguy cơ cạnh tranh: Fine–Gray (HR dưới phân phối, trọng số IPCW, sai số chuẩn vững theo người) là ước lượng chính + Cox theo nguyên nhân cho từng loại biến cố + tỷ lệ mắc tích luỹ Aalen–Johansen tại mốc định trước + kiểm định nhóm × log t — một nguồn sự thật cho loại «canh_tranh» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_canh_tranh_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "không coi biến cố cạnh tranh là kiểm duyệt (1 − Kaplan–Meier thổi phồng tỷ lệ mắc); báo cả HR dưới phân phối lẫn HR theo nguyên nhân (Austin, Lee & Fine 2016; Latouche và cs. 2013)",
+    "nt:tai_lap": "khớp R survival (finegray + coxph cluster, survfit đa trạng thái, coxph tt) và SPSS COXREG trên cùng dữ liệu"
+   }
+  },
   "mo_hinh_do_lap.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

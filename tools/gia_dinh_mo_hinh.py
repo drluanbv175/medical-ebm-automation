@@ -35,6 +35,10 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     ⇒ chặn; dưới 3 thời điểm ⇒ không áp dụng. LMM: REML hội tụ trong miền (σ²ᵤ = 0 ⇒ thông tin — suy biến thành hồi quy
     thường). GEE: số người > 40 cho sai số chuẩn vững (Mancl & DeRouen 2001, PMID 11252587); ≤ 40 ⇒ hiệu chỉnh nhỏ mẫu
     bộ máy CHƯA chạy được ⇒ chặn.
+  • nguy cơ cạnh tranh (06/12/2026, M2) — hazard dưới phân phối TỶ LỆ theo nhóm: Wald vững của nhóm × log t trong mô
+    hình Fine–Gray do bộ máy tính (`mo_hinh_canh_tranh.kiem_ti_le`); bác bỏ ⇒ hệ số thay đổi theo thời gian bộ máy G6
+    CHƯA chạy được ⇒ chặn. EPV = biến cố quan tâm / số hệ số ≥ 10 (Peduzzi 1995, PMID 8543964); dưới ngưỡng ⇒ chặn (bộ
+    máy không tự bỏ hiệp biến). Không có biến cố cạnh tranh ⇒ thông tin (Fine–Gray trùng Cox thường).
   • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
     phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
 Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
@@ -246,7 +250,41 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _truoc_sau(dt)
     if loai == "do_lap":
         return _do_lap(dt)
+    if loai == "canh_tranh":
+        return _canh_tranh(dt)
     return []
+
+
+def _canh_tranh(dt: dict) -> List[Dict[str, Any]]:
+    """Nguy cơ cạnh tranh (họ «canh_tranh», `mo_hinh_canh_tranh.phan_tich`). Số liệu từ tóm tắt — không tính lại."""
+    import mo_hinh_canh_tranh as MCT  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    tl = dt.get("ti_le") if isinstance(dt.get("ti_le"), dict) else {}
+    ten = "Hazard dưới phân phối tỷ lệ theo nhóm (nhóm × log t, Fine–Gray)"
+    p = _p(tl.get("p"))
+    if p is None:
+        ra.append(_kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "chua_do",
+                        ghi_chu=str(tl.get("ly_do") or "tóm tắt không có kiểm định nhóm × log t")))
+    else:
+        gt = f"hệ số {_so(_p(tl.get('uoc')), 4)}, p = {_so(p)}"
+        ra.append(_kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "dat", gt) if p >= NGUONG_P else
+                  _kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "vi_pham", gt, "cox_thoi_gian", None,
+                        "sHR của nhóm đổi theo thời gian — bộ máy G6 chưa chạy hệ số thay đổi theo thời gian"))
+    ten = f"Số biến cố quan tâm trên hệ số (EPV ≥ {MCT.EPV_TOI_THIEU}, Peduzzi 1995)"
+    epv = _p(dt.get("epv"))
+    if epv is None:
+        ra.append(_kiem("canh_tranh", "epv", ten, "chua_do", ghi_chu="tóm tắt không ghi EPV"))
+    elif epv >= MCT.EPV_TOI_THIEU:
+        ra.append(_kiem("canh_tranh", "epv", ten, "dat", _so(epv, 1)))
+    else:
+        ra.append(_kiem("canh_tranh", "epv", ten, "vi_pham", _so(epv, 1), None, None,
+                        "hệ số có thể lệch, KTC sai độ phủ — bộ máy không tự bỏ hiệp biến; SAP định quy tắc giảm"))
+    dem = ((dt.get("dem") or {}).get("tong") or {}) if isinstance(dt.get("dem"), dict) else {}
+    if dem.get("canh_tranh") == 0:
+        ra.append(_kiem("canh_tranh", "co_canh_tranh", "Có biến cố cạnh tranh", "thong_tin", "0 biến cố cạnh tranh",
+                        ghi_chu="Fine–Gray trùng Cox thường — phân tích nguy cơ cạnh tranh không cần cho dữ liệu này"))
+    return ra
 
 
 def _do_lap(dt: dict) -> List[Dict[str, Any]]:

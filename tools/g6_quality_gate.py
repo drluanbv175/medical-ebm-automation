@@ -227,6 +227,11 @@ _HO_SCRIPT = (
     # geese, statsmodels GEE) hoặc hàm dùng chung của hệ. `\blmer` không khớp `glmer(` (GLMM chưa có bộ máy kiểm chéo).
     ("do_lap", re.compile(r"\blmer\s*\(|\blme\s*\(|\bmixedlm\s*\(|\bgeeglm\s*\(|\bgeese\s*\(|\bgee\s*\("
                           r"|\bdo_lap\s*\(", re.I)),
+    # 06/12/2026 (M2): NGUY CƠ CẠNH TRANH — survival::finegray, cmprsk::crr/cuminc, riskRegression::FGR, lifelines
+    # AalenJohansenFitter hoặc hàm dùng chung của hệ. Đứng TRƯỚC cox: `finegray(Surv(…` khớp cả hai họ — họ đứng
+    # trước thắng.
+    ("canh_tranh", re.compile(r"\bfinegray\s*\(|\bcrr\s*\(|\bcuminc\s*\(|\bFGR\s*\(|AalenJohansen\w*\s*\("
+                              r"|\bcanh_tranh\s*\(", re.I)),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -496,7 +501,7 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 
 
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
-               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}}
+               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

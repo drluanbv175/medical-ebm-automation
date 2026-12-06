@@ -2773,16 +2773,16 @@
    "ma": "KC-ITS-BANG1-LOAI",
    "chot": "[G6·Bảng 1] chuỗi thời gian có bảng đặc điểm riêng",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\", \"truoc_sau\", \"do_lap\"):",
-   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"truoc_sau\", \"do_lap\"):",
+   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\", \"truoc_sau\", \"do_lap\", \"canh_tranh\"):",
+   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"truoc_sau\", \"do_lap\", \"canh_tranh\"):",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
    "ma": "KC-ITS-BANG1-NHOM",
    "chot": "[G6·Bảng 1] chuỗi thời gian chia theo giai đoạn trước/sau",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "            \"chuoi_thoi_gian\": ts.get(\"sau_can_thiep\"), \"do_lap\": ts.get(\"nhom\") or None}.get(loai)",
-   "moi": "            \"chuoi_thoi_gian\": None, \"do_lap\": ts.get(\"nhom\") or None}.get(loai)",
+   "cu": "            \"chuoi_thoi_gian\": ts.get(\"sau_can_thiep\"), \"do_lap\": ts.get(\"nhom\") or None,",
+   "moi": "            \"chuoi_thoi_gian\": None, \"do_lap\": ts.get(\"nhom\") or None,",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -4061,8 +4061,8 @@
    "ma": "M1-G6-CONG-HO",
    "chot": "[đo lặp cổng G6] tóm tắt do_lap ⇒ họ «do_lap»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "\"do_lap\": {\"do_lap\"}}",
-   "moi": "\"do_lap\": {\"linear\"}}",
+   "cu": "\"do_lap\": {\"do_lap\"}, \"canh_tranh\"",
+   "moi": "\"do_lap\": {\"linear\"}, \"canh_tranh\"",
    "test": "tests/test_do_lap_g6_20261206.py"
   },
   {
@@ -4120,6 +4120,222 @@
    "cu": "            if v not in MDL.MO_HINH:\n",
    "moi": "            if False:\n",
    "test": "tests/test_do_lap_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-IPCW",
+   "chot": "[nguy cơ cạnh tranh G6] Fine–Gray: người có biến cố cạnh tranh ở lại tập nguy cơ với trọng số IPCW G(u−)/G(Tᵢ−)",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "            W += (khac[None, :] & (t[None, :] < u[:, None])) * (g_u[j0:j1, None] / g_t[None, :])",
+   "moi": "            W += (khac[None, :] & (t[None, :] < u[:, None])) * 1.0",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-KM-TRUNG",
+   "chot": "[nguy cơ cạnh tranh G6] KM kiểm duyệt: biến cố cùng thời điểm xảy ra trước kiểm duyệt",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "    n_lon_hon = len(t) - np.searchsorted(ts, tc, side=\"right\")",
+   "moi": "    n_lon_hon = len(t) - np.searchsorted(ts, tc, side=\"left\")",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-G-TRAI",
+   "chot": "[nguy cơ cạnh tranh G6] trọng số dùng G(u−) — chỉ kiểm duyệt TRƯỚC u",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "    k = np.searchsorted(tc, u, side=\"left\")\n    return np.concatenate([[1.0], gv])[k]",
+   "moi": "    k = np.searchsorted(tc, u, side=\"right\")\n    return np.concatenate([[1.0], gv])[k]",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-TT-LOG",
+   "chot": "[nguy cơ cạnh tranh G6] kiểm định tỷ lệ dùng nhóm × log t (= coxph tt())",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "(Z[None, :, tt] * np.log(u)[:, None])",
+   "moi": "(Z[None, :, tt] * u[:, None])",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-SE-VUNG",
+   "chot": "[nguy cơ cạnh tranh G6] sHR Fine–Gray báo sai số chuẩn VỮNG theo người",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "\"fine_gray\": _bang(ten, fg[\"beta\"], fg[\"var_vung\"]),",
+   "moi": "\"fine_gray\": _bang(ten, fg[\"beta\"], fg[\"var_mo_hinh\"]),",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-CIF-SE",
+   "chot": "[nguy cơ cạnh tranh G6] sai số chuẩn CIF theo jackknife vô cùng nhỏ (= survfit)",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "float(np.sqrt(np.sum(iF[kk] ** 2)))",
+   "moi": "float(np.sum(np.abs(iF[kk])))",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-CIF-TREN",
+   "chot": "[nguy cơ cạnh tranh G6] cận trên KTC của CIF chặn ở 1",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "min(1.0, f * math.exp(Z975 * se / f))",
+   "moi": "f * math.exp(Z975 * se / f)",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-EPV",
+   "chot": "[nguy cơ cạnh tranh G6] EPV < 10 ⇒ cảnh báo Peduzzi",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "    if epv < EPV_TOI_THIEU:",
+   "moi": "    if False:",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-MOC-VUOT",
+   "chot": "[nguy cơ cạnh tranh G6] mốc CIF vượt theo dõi tối đa của một nhóm ⇒ từ chối",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "        if vuot:",
+   "moi": "        if False:",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-KHONG-CT",
+   "chot": "[nguy cơ cạnh tranh G6] không có biến cố cạnh tranh ⇒ cảnh báo, không khớp cs2",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "    if dem[\"tong\"][\"canh_tranh\"] == 0:",
+   "moi": "    if False:",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-NHOM-HB",
+   "chot": "[nguy cơ cạnh tranh G6] nhóm trùng hiệp biến ⇒ từ chối",
+   "tep": "tools/mo_hinh_canh_tranh.py",
+   "cu": "    if nhom in hb:",
+   "moi": "    if False:",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-BANG1-HB",
+   "chot": "[nguy cơ cạnh tranh Bảng 1] quần thể Bảng 1 đủ cả hiệp biến của mô hình",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        can += [str(c) for c in ts.get(\"covariates\") or []]",
+   "moi": "        can += []",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-BANG1-NHOM",
+   "chot": "[nguy cơ cạnh tranh Bảng 1] chia cột theo nhóm",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "            \"canh_tranh\": ts.get(\"nhom\")}.get(loai)",
+   "moi": "            \"canh_tranh\": None}.get(loai)",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-BANG1-BIEN",
+   "chot": "[nguy cơ cạnh tranh Bảng 1] bỏ cột thời gian và mã sự kiện khỏi biến mô tả",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(ts.get(\"thoi_gian\"), ts.get(\"su_kien\")) if loai == \"canh_tranh\" else ())",
+   "moi": "() if loai == \"canh_tranh\" else ())",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-SPSS-CS",
+   "chot": "[nguy cơ cạnh tranh kiểm chéo] SPSS chỉ đối chiếu HR theo nguyên nhân (COXREG)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        return [k for k in py if k.startswith((\"cs1_\", \"cs2_\"))]",
+   "moi": "        return list(py)",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-CS-DUONG",
+   "chot": "[nguy cơ cạnh tranh chay_sap_g6] mốc CIF phải > 0",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "math.isfinite(x) and x > 0 for x in v):",
+   "moi": "math.isfinite(x) for x in v):",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-CS-REPR",
+   "chot": "[nguy cơ cạnh tranh chay_sap_g6] mốc CIF qua dòng lệnh giữ đủ chữ số",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            ds += [co, \",\".join(repr(float(x)) for x in v)]",
+   "moi": "            ds += [co, \",\".join(format(float(x), \"g\") for x in v)]",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-CS-TOM",
+   "chot": "[nguy cơ cạnh tranh chay_sap_g6] tóm tắt báo sHR (thang HR, không phải log)",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"shr\": fg[\"hr\"],",
+   "moi": "\"shr\": fg[\"uoc\"],",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-CONG-HO",
+   "chot": "[nguy cơ cạnh tranh cổng G6] tóm tắt canh_tranh ⇒ họ «canh_tranh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "\"canh_tranh\": {\"canh_tranh\"}}",
+   "moi": "\"canh_tranh\": {\"cox\"}}",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-CONG-SCRIPT",
+   "chot": "[nguy cơ cạnh tranh cổng G6] script finegray ⇒ họ «canh_tranh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "r\"\\bfinegray\\s*\\(|\\bcrr\\s*\\(",
+   "moi": "r\"\\bfinegrayX\\s*\\(|\\bcrr\\s*\\(",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-HD-DOC-QUYEN",
+   "chot": "[nguy cơ cạnh tranh hợp đồng SAP] họ «canh_tranh» độc quyền",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if _co_canh_tranh(sap4) and not (ho & {\"roc\", \"logistic_dk\"})",
+   "moi": "    if False and _co_canh_tranh(sap4) and not (ho & {\"roc\", \"logistic_dk\"})",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-HD-O-TRONG",
+   "chot": "[nguy cơ cạnh tranh hợp đồng SAP] bỏ ô «[CẦN …]» trước khi dò",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    return bool(_CANH_TRANH_RE.search(re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))))",
+   "moi": "    return bool(_CANH_TRANH_RE.search(bo_dau_d(sap4 or \"\")))",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-HD-ROC",
+   "chot": "[nguy cơ cạnh tranh hợp đồng SAP] có ROC ⇒ giữ họ roc",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "not (ho & {\"roc\", \"logistic_dk\"}) and not any(t in bd for t in _GOP_TUONG_MINH):\n        return {\"canh_tranh\"}",
+   "moi": "not (ho & {\"logistic_dk\"}) and not any(t in bd for t in _GOP_TUONG_MINH):\n        return {\"canh_tranh\"}",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-GD-TL",
+   "chot": "[nguy cơ cạnh tranh G6-AUTO-15] vi phạm tỷ lệ cần xử lý định trước cox_thoi_gian",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "\"vi_pham\", gt, \"cox_thoi_gian\", None,",
+   "moi": "\"vi_pham\", gt, None, None,",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-GD-EPV",
+   "chot": "[nguy cơ cạnh tranh G6-AUTO-15] EPV < 10 ⇒ vi phạm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    elif epv >= MCT.EPV_TOI_THIEU:",
+   "moi": "    elif True:",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-GD-CT",
+   "chot": "[nguy cơ cạnh tranh G6-AUTO-15] 0 biến cố cạnh tranh ⇒ thông tin",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    if dem.get(\"canh_tranh\") == 0:",
+   "moi": "    if False:",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M2-G6-GD-NOI",
+   "chot": "[nguy cơ cạnh tranh G6-AUTO-15] loại canh_tranh có luật giả định riêng",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    if loai == \"canh_tranh\":\n        return _canh_tranh(dt)",
+   "moi": "    if False:\n        return _canh_tranh(dt)",
+   "test": "tests/test_canh_tranh_g6_20261206.py"
   }
  ]
 }

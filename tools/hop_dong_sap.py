@@ -224,6 +224,11 @@ HO_SAP = (
     # `_DO_LAP_RE` trên §4 đã bỏ dòng «Hiệu chỉnh cụm» và mọi ô «[CẦN …]» (khung thử nghiệm cụm in sẵn «vd mô hình hiệu
     # ứng hỗn hợp hoặc GEE» trong ô chờ thống kê viên — đó không phải phương pháp đã khai); từ khoá dưới chỉ để liệt kê.
     ("do_lap", ("mo hinh hon hop", "mixed model", "mixed-effects", "gee", "phuong trinh uoc luong tong quat")),
+    # NGUY CƠ CẠNH TRANH (06/12/2026, M2) — họ RIÊNG và ĐỘC QUYỀN: §4 Fine–Gray nhắc «hazard»/«Cox theo nguyên nhân»
+    # (họ cox); để họ cox lọt vào thì script KM/Cox coi biến cố cạnh tranh là kiểm duyệt (1 − KM ước lượng quá tỷ lệ mắc
+    # tích luỹ — Austin 2016, PMID 26858290) vẫn qua G6-AUTO-09. Dò bằng `_CANH_TRANH_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("canh_tranh", ("fine-gray", "fine gray", "nguy co canh tranh", "bien co canh tranh", "competing risk",
+                    "subdistribution", "aalen-johansen")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -246,6 +251,11 @@ _DO_LAP_RE = re.compile(r"mo hinh (?:hieu ung )?hon hop|he so (?:chan )?ngau nhi
                         r"|\bmixed[- ](?:effects?|model)"
                         r"|\blinear mixed\b|\blmm\b|\bgee\b|phuong trinh uoc luong tong quat"
                         r"|generali[sz]ed estimating equation")
+#: nguy cơ cạnh tranh — Fine–Gray / hazard dưới phân phối / Aalen–Johansen (đã bỏ dấu, chữ thường). KHÔNG dùng «tỷ lệ
+#: mắc tích luỹ»/«cumulative incidence» trần: SAP sống còn thường nói «tỷ lệ mắc tích luỹ 1 năm» theo Kaplan–Meier
+_CANH_TRANH_RE = re.compile(r"\bfine[- ]?(?:and |& )?gray\b|nguy co canh tranh|bien co canh tranh"
+                            r"|\bcompeting[- ]risks?\b|\bcompeting events?\b|subdistribution|hazard duoi phan phoi"
+                            r"|\baalen[- ]johansen\b|cumulative incidence function")
 #: phân tích gộp tường minh — «mixed-effects meta-regression» của metafor không phải mô hình đo lặp
 _GOP_TUONG_MINH = ("meta-analysis", "meta analysis", "phan tich gop", "meta-regression", "hoi quy gop")
 
@@ -257,20 +267,31 @@ def _co_do_lap(sap4: str) -> bool:
     return bool(_DO_LAP_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d("\n".join(dong)))))
 
 
+def _co_canh_tranh(sap4: str) -> bool:
+    """SAP §4 khai phân tích nguy cơ cạnh tranh: bỏ mọi ô «[…]» chưa điền (khung in sẵn gợi ý chờ thống kê viên không
+    phải phương pháp đã khai) rồi dò `_CANH_TRANH_RE`."""
+    return bool(_CANH_TRANH_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
 def ho_mo_hinh(sap4: str) -> set:
     """Họ mô hình SAP §4 khai (tập mã của HO_SAP)."""
     bd = bo_dau(sap4)
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if ten != "do_lap" and any(t in (bd_d if ten in ("logistic_dk", "its") else bd)
-                                                               for t in tu)}
+    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh")
+          and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
     if "pls_sem" in ho:
         return {"pls_sem"}
     if "its" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng
         return {"its"}
+    # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
+    # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
+    # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if _co_canh_tranh(sap4) and not (ho & {"roc", "logistic_dk"}) and not any(t in bd for t in _GOP_TUONG_MINH):
+        return {"canh_tranh"}
     # 06/12/2026 (M1): mô hình đo lặp là phân tích chính DUY NHẤT — «REML» (từ khoá meta), «tuyến tính», «logistic»
     # (GEE nhị thức–logit) trong cùng khối không phải phương pháp thay thế; script `lm()`/`glm()` bỏ qua tương quan
     # trong người không được qua G6-AUTO-09. Có họ chính khác của thiết kế (ROC, logistic có điều kiện, Cox) hoặc phân
