@@ -2489,6 +2489,21 @@
     "nt:kiem_soat_cl": "liệt kê đủ việc treo theo cổng"
    }
   },
+  "tai_chay_g6.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "tái chạy tất định chay_sap_g6 trên bản sao tạm ngoài cây làm việc rồi đối chiếu từng số của tóm tắt + khối chỉ mục đã lưu; ghi biên nhận G6_tai_chay_tat_dinh.json (G6-AUTO-17)",
+   "nguoi_dung_phu": ["dieu-phoi-g6"],
+   "nguoi_kiem": ["quan-ly-du-lieu"],
+   "chot_kiem": ["tools/g6_quality_gate.py", "tests/test_g6_auto_17_tai_chay_tat_dinh_20261205.py"],
+   "nguyen_tac": {
+    "nt:tai_lap": "chạy lại đúng đặc tả + dữ liệu khoá + hạt giống trên bản sao độc lập phải ra cùng số đã lưu",
+    "nt:trung_thuc": "tóm tắt sửa tay sau lượt chạy bị lộ: lệch cùng dấu mã nguồn thì cổng chặn",
+    "tong:kiem_chung": "phép đo độc lập với lượt chạy gốc — bản sao tạm, biên nhận gắn băm chỉ mục và từng tóm tắt"
+   }
+  },
   "tai_retraction_watch.py": {
    "pham_vi": "nghien_cuu",
    "chu": "kiem-chung-trich-dan",

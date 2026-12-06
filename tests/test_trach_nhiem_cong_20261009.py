@@ -103,7 +103,8 @@ def test_tong_so_tieu_chi_da_gan():
     # lúc chạy) — NTC-G6-1, bác sĩ duyệt phương án (b) của gói quyết định cổng G6.
     # 05/12/2026: 223 → 224 — thêm G6-AUTO-16 (đa so sánh khớp SAP §8, G6-T1) — NTC-G6-3, cùng lời duyệt phương án (b).
     # 05/12/2026: 224 → 225 — thêm G6-AUTO-15 (giả định mô hình chính theo SAP §5) — NTC-G6-6 MỚI, cùng lời duyệt.
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 225
+    # 05/12/2026: 225 → 226 — thêm G6-AUTO-17 (tái chạy tất định trên bản sao tạm) — NTC-G6-4, cùng lời duyệt (Đ5a).
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 226
 
 
 @pytest.mark.parametrize("gate", HD.CONG)

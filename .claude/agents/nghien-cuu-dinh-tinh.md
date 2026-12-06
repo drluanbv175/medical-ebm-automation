@@ -98,7 +98,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
 | `G1-T7` — Thiết kế định tính (COREQ/SRQR): hiện tượng trung tâm, cách tiếp cận, cách thu thập dữ liệu (chỉ khi thiết kế định tính (qualitative)) | `G1_A2_PROTOCOL_DESIGN_<mã>.md` | — (không có tiêu chí cổng; kiểm máy cấp nhiệm vụ: đề cương lõi: dòng hiện tượng trung tâm + cách tiếp cận + phương pháp thu thập có mặt và đã điền; nội dung bảo đảm bằng đánh giá chéo) | — |
-| `G6-T5` — Phân tích định tính: mã hoá chủ đề, bão hoà dữ liệu (COREQ/SRQR) (chỉ khi thiết kế định tính (qualitative)) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng), G6-AUTO-13 (nếu áp dụng), G6-AUTO-15 (nếu áp dụng) | — |
+| `G6-T5` — Phân tích định tính: mã hoá chủ đề, bão hoà dữ liệu (COREQ/SRQR) (chỉ khi thiết kế định tính (qualitative)) | `G6_A7_ANALYSIS_SCRIPTS_<mã>.md` | G6-AUTO-09 (nếu áp dụng), G6-AUTO-13 (nếu áp dụng), G6-AUTO-15 (nếu áp dụng), G6-AUTO-17 (nếu áp dụng) | — |
 
 Trước khi trả việc cho điều phối cổng: chạy lệnh đo của cổng đó — tiêu chí của bạn còn chưa đạt,
 đầu ra còn thiếu, hoặc biên bản đánh giá chéo «trả về sửa» ⇒ CHƯA xong. Không ký, không bật cờ, không

@@ -339,13 +339,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: gộp nhánh chính (tới 495e232b, đã có #524) vào M7 bước 3 — gỡ xung đột SHA, sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (đã có #532 đồng bộ tham-dinh-grade-nnt, tham-dinh-phe-binh) — gỡ xung đột SHA, sinh
 # lại manifest.
-# 05/12/2026: viet-ban-thao — luật K18 CONSORT 2025 mục 27 (số tác hại cùng câu, tiêu đề §4b không là bằng chứng),
-# sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (tới 495e232b #524) — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (đã có #532) vào CONSORT 27 — gỡ xung đột SHA, sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (đã có #529 trước–sau trọn vòng) vào CONSORT 27 — gỡ xung đột, sinh lại manifest.
+# 06/12/2026: gộp nhánh chính (tới 78ad02d4 Merge pull request #529 from drluanbv175/feat/truoc-sau-tron-…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới f9d71d7c feat(G6): G6-AUTO-17 tái chạy tất định trọn SAP trên bản sao…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "9e5e720958b996d8990c89918cc2b41a6b6f2010d2e1c966b55bdc914bfb374b"
+    "2e4539bcfa99d024e352884d78768684f74ff04014d36872f5cab206375db14f"
 )
 
 MINIMUM_AGENT_COUNT = 64
