@@ -303,6 +303,18 @@ KTC_BT = r"khoảng tin cậy|\bKTC\b|\bCI\b|Wilson|Clopper|DeLong|bootstrap"
 SO_QD_HOI_DONG = r"(Quyết định|số|mã)\s*(số\s*)?[:\s]*[\w./-]*\d|approval (number|no)"
 NGAY_DK = r"(đăng ký|registered)[^.]{0,100}(ngày|on\b|\d{1,2}/\d{1,2}/(19|20)\d{2}|(19|20)\d{2})"
 MA_DK = r"\bNCT\d{8}\b|\bISRCTN\d+|\bACTRN\d+|\bChiCTR|\bCTRI/|\bTCTR\d+|\bDRKS\d+|\bjRCT|số đăng ký[^.]{0,40}\d"
+#: (05/12/2026) CONSORT 2025 mục 27 — thuật ngữ tác hại ĐI CÙNG số đếm/tỷ lệ trong CÙNG câu của một đoạn. Yếu tố cũ chỉ
+#: là thuật ngữ ⇒ tiêu đề G7 «**§4b Tác hại theo nhóm — biến cố bất lợi (CONSORT 2025 mục 27):**» thành bằng chứng khi
+#: bên dưới có chữ mà không có số tác hại nào (xanh giả). Câu khẳng định KHÔNG có biến cố ở các nhóm cũng là báo cáo.
+TAC_HAI_BT = r"(biến cố (bất lợi|không mong muốn)|tác dụng (phụ|không mong muốn)|tác hại|adverse events?|harms?)"
+SO_TAC_HAI_BT = (r"(\d+\s*/\s*\d+|\d+\s*\(\s*\d+(?:[,.]\d+)?\s*%?\s*\)|\d+(?:[,.]\d+)?\s*%|\bn\s*=\s*\d+|"
+                 r"\d+\s*(người|ca|bệnh nhân|trường hợp|lượt|biến cố|participants?|patients?|events?)\b)")
+#: cùng câu, không vượt cuối dòng tên mục in đậm («…:**») — tên mục không bao giờ là bằng chứng của số bên dưới
+_CUNG_CAU = r"(?:(?![.!?](?:\s|$)|\*\*\s*\n)[\s\S]){0,200}?"
+TAC_HAI_CO_SO_BT = (TAC_HAI_BT + _CUNG_CAU + SO_TAC_HAI_BT + "|" + SO_TAC_HAI_BT + _CUNG_CAU + TAC_HAI_BT + "|"
+                    r"không (ghi nhận|có|xảy ra|xuất hiện)[^.\n]{0,40}" + TAC_HAI_BT + r"[^.\n]{0,60}"
+                    r"(cả hai nhóm|các nhóm|mỗi nhóm|từng nhóm|nhóm nào)|"
+                    r"\bno " + TAC_HAI_BT + r"[^.\n]{0,60}(either|both|any) (arms?|groups?)")
 
 
 #: mục tiêu cụ thể của BÀI BÁO — câu văn xuôi cuối Giới thiệu («… nhằm ước lượng …»), không phải danh sách đánh số
@@ -1245,8 +1257,7 @@ _CONSORT: Dict[str, tuple] = {
             _y("hiệu ứng tương đối (kết cục nhị phân)", DO_LUONG_TUONG_DOI,
                khi=r"kết cục (chính|phụ)[^.\n]{0,120}(tỷ lệ|nhị phân)|binary"))),
     "27": (("ket_qua",), "Báo cáo mọi tác hại hoặc biến cố ngoài ý muốn ở mỗi nhóm.",
-           (_y("tác hại theo nhóm", r"(biến cố (bất lợi|không mong muốn)|tác dụng (phụ|không mong muốn)|tác hại|"
-                                    r"adverse events?|harms?)"),)),
+           (_y("tác hại theo nhóm kèm số", TAC_HAI_CO_SO_BT),)),
     "28": (("ket_qua",), "Báo cáo các phân tích khác (nhóm nhỏ, độ nhạy), phân biệt định trước với hậu kiểm.",
            (_y("kết quả phân tích khác", PHAN_TICH_KHAC),
             _y("định trước/hậu kiểm", r"định trước|tiền định|khai trước|post[- ]hoc|hậu kiểm|pre-?specified")),
