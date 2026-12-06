@@ -162,6 +162,27 @@ STANDARDS_BASIS = (
         "pmid": "26978244",
         "doi": "10.1038/sdata.2016.18",
     },
+    {
+        "standard": "WMA Declaration of Helsinki 2024",
+        "scope": "NTC-G5-1: dữ liệu thật của người tham gia — đồng thuận và bảo mật",
+        "url": "https://www.wma.net/policies-post/wma-declaration-of-helsinki/",
+    },
+    {
+        "standard": "ICH E9 — Statistical Principles for Clinical Trials (1998)",
+        "scope": "NTC-G5-1: khoá dữ liệu trước khi phân tích",
+        "url": "https://www.ema.europa.eu/en/scientific-guidelines/ich-e9-statistical-principles-clinical-trials",
+    },
+    {
+        "standard": "SPIRIT 2025",
+        "scope": "NTC-G5-3: kế hoạch quản lý dữ liệu trong đề cương",
+        "pmid": "40294953",
+        "doi": "10.1136/bmj-2024-081477",
+    },
+    {
+        "standard": "Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP",
+        "scope": "NTC-G5-4: bảo vệ dữ liệu cá nhân, khử định danh",
+        "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
+    },
 )
 
 

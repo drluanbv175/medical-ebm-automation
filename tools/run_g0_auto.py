@@ -1801,6 +1801,8 @@ def main():
     GC.ensure_utf8_stdout()
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(_thu_muc_de_tai(re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))), "G0")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(_thu_muc_de_tai(re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))), "G0")
     if args.dung_lai_a1:
         _ma = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
         return dung_lai_a1(_ma, _thu_muc_de_tai(_ma), chi_van_ban=args.chi_van_ban)
