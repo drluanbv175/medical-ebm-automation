@@ -110,6 +110,20 @@ tính lại:
     tái dựng khớp mọi ô đã đối chiếu của Bảng 1 của bài (27 ô M1/M2/M3, kể cả IRR > 1 và k tới 1,5 —
     tests/test_tron_vong_nhi_thuc_am_20261206.py). Lực của N đã khai: Φ([√n₀·|log IRR| − z₁₋α/₂·√V₀]/√V₁).
 
+  • method_agreement (06/12/2026, phần B M5 đánh giá cổng G6 — kịch bản trọn vòng cat_ngang_dong_thuan) — một nhóm
+    đối tượng, mỗi người đo bằng HAI phương pháp; phân tích chính Bland–Altman, kết luận đồng thuận khi cả hai cận
+    ngoài của KTC (1 − α) của giới hạn đồng thuận γ nằm trong ±Δ định trước — quy tắc của Lu và cs. (Int J Biostat
+    2016;12(2), PMID 27838682). Lực CHÍNH XÁC: d̄ ~ N(μ, σ²/n) độc lập với u = (n − 1)s²/σ² ~ χ²ₙ₋₁, nên
+        lực = ∫ [Φ((Δ − s·k − μ)/(σ/√n)) − Φ((−Δ + s·k − μ)/(σ/√n))]⁺ dF_χ²ₙ₋₁(u),  s = σ·√(u/(n − 1)),
+        k = z₁₋γ/₂ + t₁₋α/₂,ₙ₋₁·c(n)
+    với c(n) là hệ số sai số chuẩn của mỗi giới hạn trong quy tắc kết luận: √(3/n) (Bland & Altman 1999, PMID
+    10501650 — công thức G6 tính KTC, MẶC ĐỊNH) hoặc √(1/n + z²/(2(n − 1))) (Lu 2016). μ, σ là trung bình và độ lệch
+    chuẩn kỳ vọng của hiệu hai phép đo, Δ là ngưỡng chấp nhận lâm sàng; N là n nhỏ nhất đạt lực. Đối chiếu ngoài: với
+    c của Lu, tái hiện ví dụ của Lu 2016 mà sổ tay MedCalc in lại (μ 0,001167 · σ 0,001129 · Δ 0,004 ⇒ 83; n = 82
+    chỉ đạt 79,98%). Xấp xỉ t không trung tâm β = T(t; τ₁) + T(t; τ₂) của gói R SimplyAgree (`.lu_power`) — bản đầu
+    của bộ tính này — cho 79 với chính ví dụ đó (thiếu cỡ mẫu; lực thật của 79 là 78,6%), còn khi μ = 0 thì chỉ
+    thừa 1 (σ 3,3 · Δ 8: 145 so với chính xác 144). tests/test_tron_vong_dong_thuan_20261206.py.
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, case_series, MR kết cục nhị phân, và trước–sau KHÔNG
 ghép cặp — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -127,6 +141,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py canh-tranh --shr 1.33 --psi 0.07 --ty-le-nhom 0.5
     python3 tools/co_mau_bien_the.py iptw --p0 0.08 --p1 0.1064 --ty-le-dieu-tri 0.3 --c 0.70
     python3 tools/co_mau_bien_the.py nhi-thuc-am --r0 0.10 --irr 0.80 --k 1.0 --mu-t 170
+    python3 tools/co_mau_bien_the.py dong-thuan --nguong 0.5 --sd-hieu 0.20 --chech 0.05
 """
 
 from __future__ import annotations
@@ -145,7 +160,7 @@ _N = NormalDist()
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
                        "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
-                       "count_outcome")
+                       "count_outcome", "method_agreement")
 BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
@@ -157,7 +172,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "repeated_measures": "Heo & Leon 2010, PMID 20496206; Heo & Leon 2009, PMID 19153969",
                  "competing_risks": "Latouche 2004, PMID 15490425; Tanaka 2024, PMID 38910129",
                  "propensity_weighting": "Austin 2021, PMID 34510501; Fleiss 1980, PMID 26625475",
-                 "count_outcome": "Zhu & Lakkis 2014, PMID 24038204"}
+                 "count_outcome": "Zhu & Lakkis 2014, PMID 24038204",
+                 "method_agreement": "Lu 2016, PMID 27838682"}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -166,7 +182,7 @@ NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan"
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
            "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2,
-           "propensity_weighting": 2, "count_outcome": 2}
+           "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
@@ -195,6 +211,12 @@ def _nghin(n: int) -> str:
 def _vs(x: float) -> str:
     """Số ngắn gọn (α, β…) — giữ đủ chữ số có nghĩa: 0,05 · 0,025."""
     return f"{x:g}".replace(".", ",")
+
+
+def _vs_dau(x: float, chu_so: int = 4) -> str:
+    """Như `_vs` (làm tròn `chu_so` chữ số thập phân) nhưng số âm viết bằng dấu trừ «−», không gạch nối."""
+    v = _vs(round(x, chu_so))
+    return "−" + v[1:] if v.startswith("-") else v
 
 
 # ───────────────────────────────────────────────────────────────────────────── stepped-wedge (Hussey & Hughes 2007)
@@ -1063,6 +1085,162 @@ def _tinh_nhi_thuc_am(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
 
 
+# ─────────────────────────────────────────── đồng thuận hai phương pháp đo, Bland–Altman có ngưỡng định trước (Lu 2016)
+#: 06/12/2026 (phần B M5 đánh giá cổng G6 — kịch bản trọn vòng cat_ngang_dong_thuan).
+N_BA_TOI_DA = 1_000_000
+
+
+def _kiem_ba(nguong: float, sd_hieu: float, chech: float, alpha: float, muc_dong_thuan: float) -> float:
+    """Kiểm tham số và trả z₁₋γ/₂. Giới hạn đồng thuận KỲ VỌNG |μ| + z·σ đã chạm/vượt Δ ⇒ không cỡ mẫu nào cho KTC nằm
+    trong ±Δ với lực mong muốn (lực tiến về 0 khi n tăng) — báo lỗi thay vì tìm vô hạn."""
+    for ten, x in (("nguong_lam_sang", nguong), ("sd_hieu", sd_hieu), ("chech", chech)):
+        if not math.isfinite(x):
+            raise ValueError(f"{ten} phải là số hữu hạn")
+    if not nguong > 0:
+        raise ValueError("nguong_lam_sang (Δ, ngưỡng chấp nhận lâm sàng) phải > 0")
+    if not sd_hieu > 0:
+        raise ValueError("sd_hieu (độ lệch chuẩn kỳ vọng của hiệu hai phép đo) phải > 0")
+    if not 0 < alpha < 1 or not 0 < muc_dong_thuan < 1:
+        raise ValueError("0 < alpha < 1 và 0 < muc_dong_thuan < 1")
+    z = _N.inv_cdf(1 - (1 - muc_dong_thuan) / 2)
+    if abs(chech) + z * sd_hieu >= nguong:
+        gh = _vs(round(abs(chech) + z * sd_hieu, 4))
+        raise ValueError(f"giới hạn đồng thuận kỳ vọng |μ| + {_vs(round(z, 2))}·σ = {gh} đã chạm/vượt Δ = "
+                         f"{_vs(nguong)} — không cỡ mẫu nào kết luận được đồng thuận; xem lại Δ, độ chệch hoặc σ")
+    return z
+
+
+#: Sai số chuẩn của MỖI giới hạn đồng thuận trong quy tắc kết luận (KTC = giới hạn ± t₁₋α/₂,ₙ₋₁·SE) — lực phải tính cho
+#: ĐÚNG quy tắc mà phân tích sẽ áp. «bland_altman_1999»: SE ≈ √(3s²/n) (Bland & Altman 1999, PMID 10501650) — công thức
+#: G6 tính KTC (`mo_hinh_dong_thuan.bland_altman`), MẶC ĐỊNH. «lu_2016»: SE = s·√(1/n + z²/(2(n − 1))) (Lu 2016, PMID
+#: 27838682 — phương sai của d̄ ± z·s).
+SE_GIOI_HAN = {"bland_altman_1999": "SE ≈ √(3s²/n), Bland & Altman 1999",
+               "lu_2016": "SE = s·√(1/n + z²/(2(n − 1))), Lu 2016"}
+
+
+def _he_so_se(n: int, z: float, se_gioi_han: str) -> float:
+    if se_gioi_han == "bland_altman_1999":
+        return math.sqrt(3 / n)
+    if se_gioi_han == "lu_2016":
+        return math.sqrt(1 / n + z * z / (2 * (n - 1)))
+    raise ValueError(f"se_gioi_han phải là một trong {', '.join(SE_GIOI_HAN)} — nhận {se_gioi_han!r}")
+
+
+def luc_bland_altman(n: int, nguong: float, sd_hieu: float, chech: float = 0.0, alpha: float = 0.05,
+                     muc_dong_thuan: float = 0.95, se_gioi_han: str = "bland_altman_1999") -> float:
+    """Lực CHÍNH XÁC của quy tắc kết luận đồng thuận Lu 2016 (PMID 27838682): kết luận đồng thuận khi cận ngoài KTC
+    1 − α của CẢ HAI giới hạn đồng thuận nằm trong ±Δ, KTC = (d̄ ± z·s) ± t₁₋α/₂,ₙ₋₁·s·c(n). Vì d̄ ~ N(μ, σ²/n) độc lập
+    với u = (n − 1)s²/σ² ~ χ²ₙ₋₁: lực = ∫ [Φ((Δ − s·k − μ)/(σ/√n)) − Φ((−Δ + s·k − μ)/(σ/√n))]⁺ dF(u),
+    s = σ√(u/(n − 1)), k = z + t·c(n), c theo `se_gioi_han` (SE_GIOI_HAN). Tích phân một chiều trên miền s·k < Δ.
+
+    06/12/2026 (đối chiếu ngoài): với c của Lu, hàm tái hiện đúng ví dụ của Lu 2016 mà sổ tay MedCalc in lại (độ chệch
+    0,001167 · σ 0,001129 · Δ 0,004 · α 0,05 · lực 80% ⇒ 83 người; n = 82 chỉ đạt 79,98%). Bản trước dùng xấp xỉ t
+    không trung tâm β = T(t; τ₁) + T(t; τ₂) ⇒ 79 người cho chính ví dụ đó (thiếu cỡ mẫu; lực thật của 79 là 78,6%).
+    ImportError khi thiếu scipy."""
+    from scipy import integrate, stats  # noqa: PLC0415 — nạp trễ: bộ tính khác không cần scipy
+
+    z = _kiem_ba(nguong, sd_hieu, chech, alpha, muc_dong_thuan)
+    if int(n) != n or n < 3:
+        raise ValueError("n phải là số nguyên ≥ 3")
+    n = int(n)
+    df = n - 1
+    k = z + float(stats.t.ppf(1 - alpha / 2, df)) * _he_so_se(n, z, se_gioi_han)
+    sm = sd_hieu / math.sqrt(n)
+
+    def mat_do(u: float) -> float:
+        s_k = sd_hieu * math.sqrt(u / df) * k
+        p = float(stats.norm.cdf((nguong - s_k - chech) / sm) - stats.norm.cdf((-nguong + s_k - chech) / sm))
+        return max(p, 0.0) * float(stats.chi2.pdf(u, df))
+
+    u_max = df * (nguong / (sd_hieu * k)) ** 2  # ngoài miền này s·k ≥ Δ ⇒ không kết luận được đồng thuận
+    # điểm ngắt tại mốc phân phối χ² để quad không bỏ sót đỉnh hẹp khi n lớn
+    diem = [x for x in (df - 4 * math.sqrt(2 * df), df, df + 4 * math.sqrt(2 * df)) if 0 < x < u_max]
+    v, _sai_so = integrate.quad(mat_do, 0.0, u_max, points=diem or None, limit=400)
+    return min(max(v, 0.0), 1.0)
+
+
+def co_mau_bland_altman(nguong: float, sd_hieu: float, chech: float = 0.0, alpha: float = 0.05, luc: float = 0.80,
+                        muc_dong_thuan: float = 0.95, se_gioi_han: str = "bland_altman_1999") -> Dict[str, Any]:
+    """N nhỏ nhất (đối tượng PHÂN TÍCH ĐƯỢC, mỗi người đủ hai phép đo) có lực ≥ `luc` theo Lu 2016 — gấp đôi tới khi đạt
+    rồi chia đôi; xác nhận n − 1 chưa đạt (lực tăng theo n khi giới hạn kỳ vọng nằm trong ±Δ)."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    _kiem_ba(nguong, sd_hieu, chech, alpha, muc_dong_thuan)
+
+    _he_so_se(3, 1.96, se_gioi_han)  # kiểm tên sớm
+
+    def dat(n_: int) -> bool:
+        return luc_bland_altman(n_, nguong, sd_hieu, chech, alpha, muc_dong_thuan, se_gioi_han) >= luc
+
+    thap, cao = 3, 4
+    while not dat(cao):
+        thap, cao = cao, cao * 2
+        if cao > N_BA_TOI_DA:
+            raise ValueError(f"cỡ mẫu vượt {N_BA_TOI_DA} người — giới hạn đồng thuận kỳ vọng quá sát Δ")
+    if dat(thap):
+        cao = thap
+    while cao - thap > 1:
+        giua = (thap + cao) // 2
+        thap, cao = (thap, giua) if dat(giua) else (giua, cao)
+    z = _N.inv_cdf(1 - (1 - muc_dong_thuan) / 2)
+    return {"n": cao, "luc": luc_bland_altman(cao, nguong, sd_hieu, chech, alpha, muc_dong_thuan, se_gioi_han),
+            "se_gioi_han": se_gioi_han,
+            "gioi_han_ky_vong": (chech - z * sd_hieu, chech + z * sd_hieu),
+            "khoang_dem": nguong - abs(chech) - z * sd_hieu}
+
+
+def _tinh_dong_thuan(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh đồng thuận hai phương pháp đo của `tinh` (Lu 2016): nguong_lam_sang (Δ, cùng đơn vị phép đo), sd_hieu (σ
+    của hiệu), chech (μ kỳ vọng của hiệu — khai 0 nếu không kỳ vọng chệch, KHÔNG mặc định ngầm); tuỳ chọn
+    muc_dong_thuan (γ, mặc định 0,95), n (số đối tượng đã khai), alpha (KTC 1 − α của giới hạn), luc, se_gioi_han
+    (SE của giới hạn trong quy tắc kết luận — `SE_GIOI_HAN`; mặc định công thức G6 tính)."""
+    loi: List[str] = []
+    so: Dict[str, Optional[float]] = {}
+    for khoa, nhan in (("nguong_lam_sang", "ngưỡng chấp nhận lâm sàng Δ cho hiệu hai phép đo (định trước, có căn cứ)"),
+                       ("sd_hieu", "độ lệch chuẩn kỳ vọng của hiệu hai phép đo (y văn/nghiên cứu thử/giả định ghi rõ)"),
+                       ("chech", "độ chệch kỳ vọng (trung bình hiệu); khai 0 nếu không kỳ vọng chệch")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    gm = _so(tham_so.get("muc_dong_thuan")) or 0.95
+    n_khai = _so(tham_so.get("n"))
+    se_k = str(tham_so.get("se_gioi_han") or "bland_altman_1999")
+    if se_k not in SE_GIOI_HAN:
+        return {"loi": [f"co_mau.tham_so.se_gioi_han phải là một trong {', '.join(SE_GIOI_HAN)} — nhận {se_k!r}"],
+                "ket_qua": None, "mo_ta": "", "can_co": []}
+    try:
+        kq = co_mau_bland_altman(so["nguong_lam_sang"], so["sd_hieu"], so["chech"], alpha, luc, gm, se_k)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 3:
+                raise ValueError("n (số đối tượng) phải là số nguyên ≥ 3")
+            luc_khai = luc_bland_altman(int(n_khai), so["nguong_lam_sang"], so["sd_hieu"], so["chech"], alpha, gm,
+                                        se_k)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Lu 2016) — cần ≥ "
+                           f"{_nghin(kq['n'])} người")
+            kq = {**kq, "n": int(n_khai), "luc": luc_khai}
+    except ImportError:
+        return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
+                "mo_ta": "⚪ bộ tính Bland–Altman cần scipy (tích phân lực chính xác) — môi trường này thiếu; con số ở "
+                         "co_mau do thống kê viên tính và khai nguồn"}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    duoi, tren = kq["gioi_han_ky_vong"]
+    # cùng lối viết với bộ tính khác («tính theo công thức của …; lực mẫu …») — K17 STROBE 10 đọc «công thức/lực mẫu»
+    # để nhận phương pháp tính cỡ mẫu (lượt 4 có mạng 07/12/2026: câu cũ chỉ ghi «lực 80,2%» ⇒ STROBE 10 thiếu)
+    mo_ta = (f"{_nghin(kq['n'])} người, mỗi người đo bằng cả hai phương pháp; tính theo công thức lực chính xác của "
+             f"quy tắc Lu 2016 cho phân tích Bland–Altman có ngưỡng chấp nhận định trước (KTC giới hạn "
+             f"{SE_GIOI_HAN[se_k]}); lực mẫu {_pt(kq['luc'])} để cả hai cận ngoài của KTC {_pt(1 - alpha, 0)} của "
+             f"giới hạn đồng thuận {_pt(gm, 0)} nằm trong ±{_vs(so['nguong_lam_sang'])}, với độ chệch kỳ vọng "
+             f"{_vs(so['chech'])} và độ lệch chuẩn của hiệu {_vs(so['sd_hieu'])} ⇒ giới hạn đồng thuận kỳ vọng "
+             f"{_vs_dau(duoi)} đến {_vs_dau(tren)}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -1118,6 +1296,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_iptw(tham_so)
     if ma == "count_outcome":
         return _tinh_nhi_thuc_am(tham_so)
+    if ma == "method_agreement":
+        return _tinh_dong_thuan(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -1266,10 +1446,11 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
                  "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
-                 "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n"}
+                 "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n", "method_agreement": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
                   "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
-                  "competing_risks": "shr", "propensity_weighting": "hieu_ung", "count_outcome": "irr"}
+                  "competing_risks": "shr", "propensity_weighting": "hieu_ung", "count_outcome": "irr",
+                  "method_agreement": "nguong_lam_sang"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -1328,6 +1509,14 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
             if irr is not None and irr > 0:
                 ts["irr"] = math.exp(math.log(irr) * he_so)
                 ts.pop("r1", None)
+        elif ma == "method_agreement":
+            # «hiệu ứng» của Bland–Altman là KHOẢNG ĐỆM Δ − |μ| − z₁₋γ/₂·σ giữa ngưỡng chấp nhận và giới hạn đồng thuận
+            # kỳ vọng — nhân hệ số trên khoảng đệm (nhân thẳng Δ × 0,8 dễ làm giới hạn kỳ vọng vượt ngưỡng ⇒ vô nghiệm)
+            d, s_, m_ = (_so(ts.get(k_)) for k_ in ("nguong_lam_sang", "sd_hieu", "chech"))
+            gm = _so(ts.get("muc_dong_thuan")) or 0.95
+            if d is not None and s_ is not None and m_ is not None and 0 < gm < 1:
+                gioi_han = abs(m_) + _N.inv_cdf(1 - (1 - gm) / 2) * s_
+                ts["nguong_lam_sang"] = gioi_han + (d - gioi_han) * he_so
         elif _so(ts.get(_KHOA_HIEU_UNG[ma])) is not None:
             ts[_KHOA_HIEU_UNG[ma]] = _so(ts[_KHOA_HIEU_UNG[ma]]) * he_so
     kq = tinh(ma, ts)
@@ -1425,9 +1614,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     nb.add_argument("--phuong-phap", type=int, choices=PHUONG_PHAP_NB, default=3)
     nb.add_argument("--alpha", type=float, default=0.05)
     nb.add_argument("--luc", type=float, default=0.80)
+    dt = sub.add_parser("dong-thuan", help="đồng thuận hai phương pháp đo — Bland–Altman có ngưỡng Δ (Lu 2016)")
+    dt.add_argument("--nguong", type=float, required=True, help="ngưỡng chấp nhận lâm sàng Δ (cùng đơn vị phép đo)")
+    dt.add_argument("--sd-hieu", type=float, required=True, help="độ lệch chuẩn kỳ vọng của hiệu hai phép đo")
+    dt.add_argument("--chech", type=float, required=True, help="độ chệch kỳ vọng (trung bình hiệu; 0 nếu không chệch)")
+    dt.add_argument("--muc-dong-thuan", type=float, default=0.95, help="γ của giới hạn đồng thuận (mặc định 0,95)")
+    dt.add_argument("--alpha", type=float, default=0.05, help="KTC 1 − α của giới hạn đồng thuận")
+    dt.add_argument("--luc", type=float, default=0.80)
+    dt.add_argument("--se-gioi-han", choices=sorted(SE_GIOI_HAN), default="bland_altman_1999",
+                    help="SE của giới hạn đồng thuận trong quy tắc kết luận (mặc định: công thức G6 tính)")
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "nhi-thuc-am":
+        if a.lenh == "dong-thuan":
+            kq = tinh("method_agreement", {"nguong_lam_sang": a.nguong, "sd_hieu": a.sd_hieu, "chech": a.chech,
+                                           "muc_dong_thuan": a.muc_dong_thuan, "alpha": a.alpha, "luc": a.luc,
+                                           "se_gioi_han": a.se_gioi_han})
+            if kq["loi"] or kq.get("chua_do"):
+                raise ValueError("; ".join(kq["loi"]) or kq["mo_ta"])
+            print(f"Đồng thuận hai phương pháp đo (Bland–Altman): {kq['mo_ta']}")
+        elif a.lenh == "nhi-thuc-am":
             kq = tinh("count_outcome", {"r0": a.r0, "irr": a.irr, "k": a.k, "mu_t": a.mu_t,
                                         "ty_le_phan_bo": a.ty_le_phan_bo, "phuong_phap": a.phuong_phap,
                                         "alpha": a.alpha, "luc": a.luc})
@@ -1496,7 +1701,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
     print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi, tương quan trước–sau, tỷ lệ cặp bất tương hợp, "
           "hiệu độ dốc và tương quan trong người, tỷ lệ điều trị và c-statistic của mô hình điểm xu hướng, tỷ suất "
-          "nhóm chứng và tham số phân tán) phải có nguồn — cần bác sĩ kiểm chứng.")
+          "nhóm chứng và tham số phân tán, ngưỡng chấp nhận Δ và độ lệch chuẩn của hiệu hai phép đo) phải có nguồn — "
+          "cần bác sĩ kiểm chứng.")
     return 0
 
 

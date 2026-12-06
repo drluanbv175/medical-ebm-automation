@@ -256,10 +256,13 @@ _SO_KET_QUA_RE = re.compile(
 # 95%» trong «Dự kiến bàn luận» bị K10 coi là số liệu không nguồn ⇒ bản bổ sung bàn luận mục tiêu 2 bị loại hai lần. Mức
 # tin cậy/mức ý nghĩa là QUY ƯỚC PHƯƠNG PHÁP, không phải kết quả nghiên cứu. Chỉ bỏ cụm quy ước khi KHÔNG có cận số theo
 # sau — «KTC 95%: 0,28–0,98», «khoảng tin cậy 95% (1,1–2,3)» vẫn là kết quả và vẫn phải có nguồn.
+# 07/12/2026 (trọn vòng đồng thuận hai phương pháp đo, lượt 4): «giới hạn đồng thuận 95%» của mục tiêu và bàn luận là
+# MỨC γ của giới hạn Bland–Altman — cùng loại quy ước với «khoảng tin cậy 95%»; có cận số theo sau («giới hạn đồng thuận
+# 95%: −6,4 đến 8,4») vẫn là kết quả và vẫn phải có nguồn.
 _QUY_UOC_MUC_RE = re.compile(
-    r"(?:khoảng tin cậy|KTC|độ tin cậy|mức tin cậy|mức ý nghĩa)\s*(?:là\s*)?\d+(?:[.,]\d+)?\s?%"
-    r"(?!\s*[:=]?\s*\(?\s*\d)"
-    r"|\b\d+(?:[.,]\d+)?\s?%\s*CI\b(?!\s*[:=]?\s*\(?\s*\d)", re.I)
+    r"(?:khoảng tin cậy|KTC|độ tin cậy|mức tin cậy|mức ý nghĩa|giới hạn đồng thuận)\s*(?:là\s*)?\d+(?:[.,]\d+)?\s?%"
+    r"(?!\s*[:=]?\s*\(?\s*[−-]?\d)"
+    r"|\b\d+(?:[.,]\d+)?\s?%\s*(?:CI|limits? of agreement)\b(?!\s*[:=]?\s*\(?\s*[−-]?\d)", re.I)
 _TRICH_DAN_RE = re.compile(r"\[\d+(?:\s*[–,-]\s*\d+)*\]")
 _HET_CAU_RE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ỹ\[(«])")
 

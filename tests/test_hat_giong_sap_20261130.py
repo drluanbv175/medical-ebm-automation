@@ -195,7 +195,9 @@ def test_hat_giong_khong_bi_doc_nhu_cot_du_lieu(monkeypatch):
         raise RuntimeError("dừng sau khi bắt danh sách cột")
 
     monkeypatch.setattr(PTD, "_g4_da_khoa", lambda study: None)
-    monkeypatch.setattr(PTD, "doc_du_lieu", _doc)
+    # 07/12/2026 (STROBE 14b, trọn vòng M5): `chay` đọc dữ liệu khoá qua `doc_du_lieu_dem_thieu` (thêm số ca thiếu
+    # theo từng cột) — chặn đúng hàm `chay` gọi để bắt danh sách cột
+    monkeypatch.setattr(PTD, "doc_du_lieu_dem_thieu", _doc)
     ts = {"nhom": "g", "chi_phi": "c", "hieu_qua": "e", "nguong_wtp": 1000, "hat_giong": 20260830}
     with pytest.raises(RuntimeError, match="danh sách cột"):
         PTD.chay("X", "G6", "kinh_te", ts, False)

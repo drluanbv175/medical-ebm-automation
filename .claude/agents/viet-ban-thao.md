@@ -167,6 +167,17 @@ Kết: **"Cần bác sĩ kiểm chứng."**
   viết «kỳ vọng theo mô hình là <số>» — «mô hình <số>» bị bộ đổi số coi là số hiệu tham chiếu nên không làm tròn. Nhãn
   «ước lượng chính» chỉ gắn khi tóm tắt cùng kết cục · nhóm · thời gian phơi nhiễm VÀ cùng tập hiệp biến với đặc tả vai
   «chinh» (lượt thô độ nhạy không mang nhãn). Số chép nguyên văn từ tóm tắt G6 (bộ tự kiểm số G6).
+- Đồng thuận hai phương pháp đo (07/12/2026, kịch bản `cat_ngang_dong_thuan`): G7 dựng §3 từ khối `dac_thu` loại
+  `dong_thuan` — n đủ cả hai phép đo, trung bình ± ĐLC từng phương pháp, ước lượng chính là độ chệch (trung bình hiệu
+  A − B) + KTC 95%, bảng hai giới hạn đồng thuận 95% kèm KTC 95% từng giới hạn, số người có hiệu ngoài giới hạn, câu
+  đối chiếu Δ ba nhánh (đạt · chưa đủ chắc · không đạt), câu «Dữ liệu thiếu theo từng phép đo» chép `thieu_theo_bien`
+  + `n_loai_thieu` của tóm tắt G6 (STROBE 2007 14b — lượt 07/12 thiếu câu này nên K18 chặn 14b dù G10 đã khoá), ICC
+  kèm mô hình/kiểu/đơn vị và xếp loại theo KTC (Koo & Li
+  2016), chệch tỷ lệ, Shapiro–Wilk của hiệu (GRRAS 2011 mục 13). KHÔNG in hằng số không có nguyên văn trong tóm tắt G6
+  (vd «± 1,96 × độ lệch chuẩn»): bộ tự kiểm số G6 (`kiem_so_trich_g6`) coi đó là số bịa và LOẠI CẢ bản nháp Kết quả —
+  lượt 07/12 G7 vẫn PASS nhưng §3 chỉ còn khung «chưa có thông tin», K18 báo thiếu STROBE 14b/15/17. Đọc
+  `G7_checkpoint.json → ket_qua_g6.da_dung_nhap`; false ⇒ đọc `ly_do`, sửa bộ dựng tại nguồn. Nhãn «ước lượng chính»
+  chỉ gắn khi tóm tắt cùng cặp phương pháp A, B với đặc tả vai «chinh».
 - A12 qua `run_g10_assemble.citation_verification_ok` (biên nhận có chữ ký, phủ mọi PMID của bản thảo).
 - `gate_params.G7` là CHUỖI nội dung thật: title, authors, 5 khai báo ICMJE, target_journal; xác nhận đọc lại gắn
   `dau_van_tay_chot` mà báo cáo G7 in ra (sửa bản thảo sau xác nhận ⇒ hết hiệu lực).

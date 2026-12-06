@@ -967,14 +967,27 @@ def doc_du_lieu(study: str, can: Sequence[str], loc: Optional[str] = None) -> tu
     """Bộ dữ liệu ĐÃ KHOÁ (G5) — đúng hàm kiểm khoá của cổng; biến PHÁI SINH (vd FIB-4, trường «calc») tính bằng ĐÚNG
     công thức đã duyệt của `_bien-phai-sinh.csv` như run_stats_analysis; giữ ca ĐỦ mọi cột cần (listwise, ghi số bị
     loại). `loc` = biểu thức lọc quần thể (nhóm con/độ nhạy) — ĐÚNG bộ lọc của run_stats_analysis (BPS.loc_python)."""
+    hang, csv_khoa, bo, _thieu = doc_du_lieu_dem_thieu(study, can, loc)
+    return hang, csv_khoa, bo
+
+
+def doc_du_lieu_dem_thieu(study: str, can: Sequence[str],
+                          loc: Optional[str] = None) -> tuple[List[Dict[str, Any]], Path, int, Dict[str, int]]:
+    """Như `doc_du_lieu`, kèm SỐ CA THIẾU của TỪNG cột cần (đếm trên quần thể sau lọc, TRƯỚC khi loại listwise) —
+    07/12/2026 (lượt trọn vòng cat_ngang_dong_thuan l7): tóm tắt G6 chỉ có tổng `n_loai_thieu` nên bản thảo G7 không
+    báo được «số người thiếu dữ liệu cho MỖI biến quan tâm» (STROBE 2007 mục 14b; GRRAS 2011 mục 10–13 cho đồng thuận)
+    và K18 chặn mục 14b dù G10 đã khoá. Một ca thiếu nhiều cột được đếm ở mỗi cột ⇒ tổng theo cột có thể lớn hơn
+    `n_loai_thieu`."""
     import pandas as pd  # noqa: PLC0415
 
     df, csv_khoa, _man = _doc_df_khoa(study, can, loc)
     thieu = [c for c in can if c not in df.columns]
     if thieu:
         raise TuChoi(f"dữ liệu khoá thiếu cột (không có công thức phái sinh đã duyệt): {', '.join(thieu)}")
-    du = df[list(can)].replace("", pd.NA).dropna()
-    return du.to_dict("records"), csv_khoa, len(df) - len(du)
+    bang = df[list(dict.fromkeys(can))].replace("", pd.NA)
+    du = bang.dropna()
+    return (du.to_dict("records"), csv_khoa, len(df) - len(du),
+            {str(c): int(bang[c].isna().sum()) for c in bang.columns})
 
 
 def dang_rong_do_lap(ts: Dict[str, Any]) -> bool:
@@ -2707,12 +2720,13 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
            + list(ts.get("covariates") or [])
            + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
     tk_rong = None
+    thieu_theo_bien: Optional[Dict[str, int]] = None  # dạng rộng đo lặp đếm theo người/lần đo — không có số theo cột
     if loai == "do_lap" and dang_rong_do_lap(ts):  # 06/12/2026: dạng rộng ⇒ bảng dài, giữ mọi lần đo sẵn có
         hang, csv_khoa, bo, tk_rong = doc_du_lieu_do_lap_rong(study, ts)
         print(f"✓ Đọc dữ liệu khoá {csv_khoa.name} (dạng rộng): {len(hang)} lần đo của "
               f"{tk_rong['n_nguoi_rong'] - bo} người (loại {bo} người không có mã/nhóm hoặc không có lần đo nào)")
     else:
-        hang, csv_khoa, bo = doc_du_lieu(study, can, ts.get("loc"))
+        hang, csv_khoa, bo, thieu_theo_bien = doc_du_lieu_dem_thieu(study, can, ts.get("loc"))
         print(f"✓ Đọc dữ liệu khoá {csv_khoa.name}: {len(hang)} ca dùng được (loại {bo} ca thiếu dữ liệu)")
     hang_sau_loc = hiep_bien_hang_sau_loc(hang, ts)
     if hang_sau_loc:
@@ -2742,6 +2756,7 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     # «1373 người được đưa vào phân tích» trong khi chỉ 370 người, 1373 lần đo).
     n_phan_tich = int(kq["n_nguoi"]) if loai == "do_lap" else len(hang)
     tom = {"gate": gate, "study": study, "loai_dac_thu": loai, "n_total": n_phan_tich, "n_loai_thieu": bo,
+           **({"thieu_theo_bien": thieu_theo_bien} if thieu_theo_bien is not None else {}),
            **({"n_quan_sat": len(hang)} if loai == "do_lap" else {}),
            "dac_thu": kq, "dac_ta_phan_tich": {"loai_dac_thu": loai, **ts},
            **({"hiep_bien_hang_sau_loc": hang_sau_loc} if hang_sau_loc else {}),

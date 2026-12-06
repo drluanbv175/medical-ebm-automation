@@ -376,6 +376,27 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 f"Distribution of {y_} per person by group (n = {len(dong)}; {so_0} with no event) — overdispersed "
                 "counts motivate the negative binomial model; rate ratio and 95% CI in the G6 table")
             MT.ve_phan_bo(dong, y_, _them("phan-bo", ten), cot_nhom="nhom", kieu="hist", ngon_ngu=ngon_ngu)
+        elif dac_thu == "dong_thuan" and vai == "chinh":
+            # 06/12/2026 (G6 phương án b — trọn vòng cat_ngang_dong_thuan): CÙNG quần thể của lượt G6 (cặp đo đủ cả hai
+            # phương pháp) và CÙNG hàm `mo_hinh_dong_thuan.bland_altman` của G6 ⇒ độ chệch, giới hạn đồng thuận và KTC
+            # trên hình trùng số ở bảng G6. Đường ±Δ là ngưỡng chấp nhận định trước (SAP §4) — Bland & Altman 1999,
+            # PMID 10501650. Chỉ lượt chính: lượt nhóm nhỏ là thăm dò, lượt độ nhạy cùng phép đo.
+            import bieu_do_do_luong as BL  # noqa: PLC0415
+
+            a_, b_ = ts["phuong_phap_a"], ts["phuong_phap_b"]
+            df = nap(study, [a_, b_], loc)[[a_, b_]].dropna()
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ten_a = str((tu_dien.get(a_) or {}).get("nhan") or a_)
+            ten_b = str((tu_dien.get(b_) or {}).get("nhan") or b_)
+            ng = ts.get("nguong_lam_sang")
+            ten = (f"Bland–Altman: {a_} − {b_} theo trung bình hai phép đo (n = {len(df)} người đủ cả hai phép đo); độ "
+                   "chệch, giới hạn đồng thuận 95% và KTC 95% của chúng" + (", đường ±Δ định trước" if ng else "")
+                   ) if ngon_ngu == "vi" else (
+                f"Bland–Altman: {a_} − {b_} against the mean of both measurements (n = {len(df)} with both); bias, "
+                "95% limits of agreement and their 95% CIs" + (", prespecified ±Δ lines" if ng else ""))
+            BL.ve_bland_altman(df[a_].astype(float).to_numpy(), df[b_].astype(float).to_numpy(),
+                               _them("bland-altman", ten), ten_1=ten_a, ten_2=ten_b, ngon_ngu=ngon_ngu,
+                               nguong=float(ng) if ng not in (None, "") else None)
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 

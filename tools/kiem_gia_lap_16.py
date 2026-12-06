@@ -51,6 +51,9 @@ KICH_BAN = {
     # 06/12/2026 — RCT kết cục ĐẾM (số liều thuốc bỏ lỡ, quá phân tán, thời gian theo dõi khác nhau): hồi quy nhị thức
     # âm NB2 offset log thời gian; G3 theo bộ tính Zhu & Lakkis 2014, tỷ số tỷ suất + θ + kiểm định so với Poisson
     "rct_nhi_thuc_am": "rct_nhi_thuc_am",
+    # 06/12/2026 — cắt ngang ĐỒNG THUẬN hai phương pháp đo (huyết áp tâm thu máy cổ tay so với máy bắp tay):
+    # Bland–Altman đối chiếu ngưỡng ±Δ định trước + ICC(A,1); G3 theo bộ tính Lu 2016 (lực chính xác), K17 GRRAS 2011
+    "cross_sectional_dong_thuan": "cat_ngang_dong_thuan",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

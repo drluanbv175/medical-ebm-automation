@@ -79,6 +79,11 @@ THAM_SO_HOP_LE = {
     # ngày ⇒ n₀ = (1,96·√V₀ + 0,8416·√V₁)² / ln²0,8 = 335,9 ⇒ 336 mỗi nhóm, 672 người, lực 80,0 %
     "count_outcome": {"tham_so": {"r0": 0.10, "irr": 0.80, "k": 1.0, "mu_t": 170},
                       "ket_qua": "672 người phân tích được (336 mỗi nhóm); lực 80,0% (Zhu & Lakkis 2014)"},
+    # 06/12/2026 — đồng thuận hai phương pháp đo, Bland–Altman có ngưỡng định trước (quy tắc Lu 2016, lực chính xác,
+    # KTC giới hạn √(3s²/n)): Δ 10, σ 3,8, μ 1 ⇒ 148 người (lực 80,2 %; 147 người chỉ 79,97 %)
+    "method_agreement": {"tham_so": {"nguong_lam_sang": 10, "sd_hieu": 3.8, "chech": 1.0},
+                         "ket_qua": "148 người phân tích được, mỗi người đo bằng cả hai phương pháp; lực 80,2% (Lu "
+                                    "2016)"},
 }
 
 
@@ -93,8 +98,9 @@ def _meta(khoi=None, design=None):
 # ─────────────────────────────────────────────────────────────────────────────────────── sổ biến thể
 def test_so_bien_the_hop_le():
     # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2),
-    # + propensity_weighting (IPTW, M3), + count_outcome (kết cục đếm nhị thức âm, M4)
-    assert len(BT.BIEN_THE) == 16
+    # + propensity_weighting (IPTW, M3), + count_outcome (kết cục đếm nhị thức âm, M4),
+    # + method_agreement (đồng thuận hai phương pháp đo, M5)
+    assert len(BT.BIEN_THE) == 17
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

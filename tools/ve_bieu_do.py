@@ -178,6 +178,13 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                              "theo nhóm (Gardner 1995, PMID 7501743)",
                     "bat_buoc": ["so_do_luong", "phan_bo"], "khuyen_nghi": ["forest_uoc_luong", "thieu"],
                     "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    # 06/12/2026 (G6 phương án b — M5 đồng thuận, biến thể method_agreement của `bien_the_thiet_ke`): hình chính là đồ
+    # thị Bland–Altman (hiệu theo trung bình, độ chệch và giới hạn đồng thuận 95% kèm KTC, đường ±Δ định trước) — Bland
+    # & Altman 1999, PMID 10501650; GRRAS 2011 (PMID 21130355) mục 13 đòi trình bày đồng thuận kèm độ bất định. Không
+    # có ước lượng thô/hiệu chỉnh ⇒ không đòi forest; luồng STROBE của mã chuỗi cắt ngang.
+    "dong_thuan": {"chuan": _STROBE_LUONG + " · đồng thuận hai phương pháp đo: đồ thị Bland–Altman kèm KTC 95% của độ "
+                                           "chệch và giới hạn đồng thuận (Bland & Altman 1999, PMID 10501650)",
+                   "bat_buoc": ["so_do_luong", "bland_altman"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -300,6 +307,9 @@ MAU_SO_DO_LUONG["diem_xu_huong"] = MAU_SO_DO_LUONG["cohort"]
 # 06/12/2026 (M4 nhị thức âm): người ngừng theo dõi sớm vẫn được phân tích với số ngày đã theo dõi (offset log) ⇒ khuôn
 # CONSORT theo nhóm của mã chuỗi RCT
 MAU_SO_DO_LUONG["nhi_thuc_am"] = MAU_SO_DO_LUONG["rct"]
+# 06/12/2026 (M5 đồng thuận): phân tích trên người đủ cả hai phép đo ⇒ khuôn luồng cắt ngang của mã chuỗi (người thiếu
+# một phép đo ra khỏi phân tích ca đầy đủ)
+MAU_SO_DO_LUONG["dong_thuan"] = MAU_SO_DO_LUONG["cross_sectional"]
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),

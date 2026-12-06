@@ -412,7 +412,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     (06/12/2026): RCT đo lặp dạng rộng, mỗi dòng MỘT người đo ở mọi mốc — xem `_sinh_do_lap`. canh_tranh (06/12/2026):
     thời gian đến biến cố quan tâm khi có biến cố cạnh tranh, mã 0/1/2 — xem `_sinh_canh_tranh`. diem_xu_huong
     (06/12/2026): thuần tập có nhiễu do chỉ định cho phân tích IPTW — xem `_sinh_diem_xu_huong`. nhi_thuc_am
-    (06/12/2026): RCT kết cục ĐẾM quá phân tán, thời gian theo dõi khác nhau giữa người — xem `_sinh_nhi_thuc_am`."""
+    (06/12/2026): RCT kết cục ĐẾM quá phân tán, thời gian theo dõi khác nhau giữa người — xem `_sinh_nhi_thuc_am`.
+    dong_thuan (06/12/2026): cắt ngang đồng thuận hai phương pháp đo trên cùng người — xem `_sinh_dong_thuan`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -456,6 +457,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     nb = bien_the.get("nhi_thuc_am")
     if nb and pn:
         _sinh_nhi_thuc_am(rows, nb, pn, rng)
+    dt = bien_the.get("dong_thuan")
+    if dt:
+        _sinh_dong_thuan(rows, dt, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -749,6 +753,26 @@ def _sinh_nhi_thuc_am(rows: List[Dict[str, Any]], nb: Mapping[str, Any], pn: str
         r[nb["ket_cuc"]] = min(t, _poisson(rng, r0 * (irr if g else 1.0) * t * gamma))
         if nb.get("hoan_thanh"):
             r[nb["hoan_thanh"]] = 0 if i in bo else 1
+
+
+def _sinh_dong_thuan(rows: List[Dict[str, Any]], dt: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho nghiên cứu ĐỒNG THUẬN hai phương pháp đo (06/12/2026), mỗi dòng MỘT người đo bằng cả hai.
+
+    Giá trị thật Tᵢ ~ N(tb_that, sd_that) cắt trong [min_that, max_that] (phủ phạm vi đo — người tuyển liên tiếp).
+    Phương pháp so sánh Bᵢ = làm tròn(Tᵢ + e_bᵢ); phương pháp cần đánh giá Aᵢ = làm tròn(Tᵢ + chech + e_aᵢ), e_a, e_b ~
+    N(0, s) độc lập. Hiệu Aᵢ − Bᵢ có trung bình `chech` (độ chệch Bland–Altman) và độ lệch chuẩn ĐÚNG `sd_hieu` sau làm
+    tròn: mỗi lần làm tròn đến số nguyên cộng phương sai 1/12 ⇒ 2s² + 2/12 = sd_hieu² ⇒ s = √((sd_hieu² − 1/6) / 2).
+    Không chệch tỷ lệ (sai số không phụ thuộc mức giá trị) ⇒ đúng giả định của bộ tính Lu 2016 (PMID 27838682) mà G3
+    dùng. Không dữ liệu thiếu (máy báo lỗi thì đo lại tại chỗ). Không dùng lâm sàng."""
+    s2 = (float(dt["sd_hieu"]) ** 2 - 1 / 6) / 2
+    s = math.sqrt(s2) if s2 > 0 else 0.0
+    tb, sd = float(dt["tb_that"]), float(dt["sd_that"])
+    lo, hi = float(dt["min_that"]), float(dt["max_that"])
+    mu = float(dt.get("chech") or 0.0)
+    for r in rows:
+        t = min(hi, max(lo, rng.gauss(tb, sd)))
+        r[dt["phuong_phap_b"]] = int(round(t + rng.gauss(0, s)))
+        r[dt["phuong_phap_a"]] = int(round(t + mu + rng.gauss(0, s)))
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -2440,7 +2464,7 @@ class TronVong:
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
-                "nb_irr")
+                "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2566,6 +2590,20 @@ class TronVong:
                 return None
             t = dt.get("irr") or {}
             return kq(t.get("uoc"), t.get("ci_95"), t.get("p"), tep_tom, 2)
+        if lay in ("dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc"):
+            # 06/12/2026 (trọn vòng cat_ngang_dong_thuan): đồng thuận hai phương pháp đo — độ chệch Bland–Altman (KTC
+            # 95% theo t), hai giới hạn đồng thuận 95% (KTC theo Bland & Altman 1999), ICC(A,1) (KTC F). Không có giá
+            # trị p (ước lượng, không kiểm định). Chỉ đọc khi tóm tắt là lượt đồng thuận.
+            if tom.get("loai_dac_thu") != "dong_thuan":
+                return None
+            if lay == "dt_chech":
+                t = dt.get("do_chech") or {}
+                return kq(t.get("uoc"), t.get("ci_95"), None, tep_tom, 2)
+            if lay == "dt_icc":
+                t = dt.get("icc") or {}
+                return kq(t.get("uoc"), t.get("ci_95"), None, tep_tom, 3)
+            t = (dt.get("gioi_han_dong_thuan") or {}).get("duoi" if lay == "dt_loa_duoi" else "tren") or {}
+            return kq(t.get("uoc"), t.get("ci_95"), None, tep_tom, 2)
         if lay == "pls_beta":  # 23/11/2026: hệ số đường dẫn của giả thuyết chính (đường dẫn khai ở bien_the.pls_sem)
             dd = ((self.kb.get("bien_the") or {}).get("pls_sem") or {}).get("duong_dan_chinh")
             x = next((c for c in (((tom.get("pls_sem") or {}).get("danh_gia") or {}).get("cau_truc") or [])
@@ -2706,6 +2744,9 @@ class TronVong:
                        f"{ten}_tren": self._so_vn(u["ci"][1], le),
                        f"{ten}_p": "—" if u["p"] is None else ("< 0,001" if u["p"] < 0.001
                                                                 else self._so_vn(u["p"], 3))})
+            if ten.startswith("dt_"):  # 06/12/2026 (M5): hiệu hai phép đo thường âm ⇒ dấu trừ «−» như bản thảo
+                for k_ in (ten, f"{ten}_duoi", f"{ten}_tren"):
+                    gt[k_] = gt[k_].replace("-", "−")
 
         for ten in self.THUOC_DO:
             them(ten, self._uoc_luong(ten, "G6"))
@@ -2815,6 +2856,8 @@ class TronVong:
             nhan = self._nhan_mcid((dt.get("irr") or {}).get("uoc"), (dt.get("irr") or {}).get("ci_95"), 2)
             if nhan:
                 gt["nb_mcid"] = nhan
+        if tom.get("loai_dac_thu") == "dong_thuan":
+            gt.update(self._gia_tri_dong_thuan(dt))
         mi = tom.get("multiple_imputation") or {}
         if mi.get("pct_missing_rows") is not None:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)
@@ -2824,6 +2867,46 @@ class TronVong:
         if pc.get("group_1"):
             gt.update({"n1": pc["group_1"].get("n"), "n0": (pc.get("group_0") or {}).get("n"),
                        "su_kien1": pc["group_1"].get("events"), "su_kien0": (pc.get("group_0") or {}).get("events")})
+        return gt
+
+    def _gia_tri_dong_thuan(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
+        """06/12/2026 (M5): chỗ giữ lời văn của phân tích đồng thuận — n, số và % người có hiệu ngoài giới hạn, chệch tỷ
+        lệ (độ dốc + p), xếp loại ICC theo Koo & Li, câu đối chiếu ngưỡng chấp nhận Δ định trước — đọc thẳng khoá
+        engine ghi (`mo_hinh_dong_thuan.phan_tich`). Số âm in dấu trừ «−» (U+2212) như bản thảo — kể cả các chỗ giữ
+        «dt_*» của thước đo (hiệu hai phép đo thường âm)."""
+        gt: Dict[str, Any] = {"dt_n": dt.get("n")}
+        ng = dt.get("ngoai_gioi_han") or {}
+        if isinstance(ng.get("so"), int):
+            gt["dt_ngoai"] = ng["so"]
+        if isinstance(ng.get("ty_le"), (int, float)):
+            gt["dt_ngoai_pct"] = self._so_vn(100 * float(ng["ty_le"]), 1)
+        ct = dt.get("chech_ty_le") or {}
+        if isinstance(ct.get("do_doc"), (int, float)):
+            gt["dt_ct_doc"] = self._so_vn(float(ct["do_doc"]), 3).replace("-", "−")
+        if isinstance(ct.get("p"), (int, float)):
+            gt["dt_ct_p"] = "p < 0,001" if ct["p"] < 0.001 else f"p = {self._so_vn(float(ct['p']), 3)}"
+        xl = ((dt.get("icc") or {}).get("xep_loai") or {}).get("uoc")
+        if xl:
+            gt["dt_icc_xep_loai"] = xl
+        nl = dt.get("nguong_lam_sang") or {}
+        gh = dt.get("gioi_han_dong_thuan") or {}
+        gd, gtr = gh.get("duoi") or {}, gh.get("tren") or {}
+        if isinstance(nl.get("delta"), (int, float)) and gd.get("ci_95") and gtr.get("ci_95"):
+            d = self._so_vn(float(nl["delta"]), 0 if float(nl["delta"]).is_integer() else 1)
+            lo, hi = (self._so_vn(float(gd["ci_95"][0]), 2).replace("-", "−"),
+                      self._so_vn(float(gtr["ci_95"][1]), 2).replace("-", "−"))
+            if nl.get("ktc_trong_nguong"):
+                gt["dt_ket_luan"] = (f"cả hai cận ngoài KTC 95% của giới hạn đồng thuận ({lo} và {hi} mmHg) nằm trong "
+                                     f"±{d} mmHg — đạt đồng thuận theo ngưỡng định trước")
+                gt["dt_ket_luan_ngan"] = "đạt (cận ngoài KTC 95% nằm trong ngưỡng)"
+            elif nl.get("gioi_han_trong_nguong"):
+                gt["dt_ket_luan"] = (f"hai giới hạn đồng thuận nằm trong ±{d} mmHg nhưng cận ngoài KTC 95% ({lo} và "
+                                     f"{hi} mmHg) vượt ngưỡng — chưa đủ chắc để kết luận đồng thuận")
+                gt["dt_ket_luan_ngan"] = "chưa đủ chắc (cận ngoài KTC 95% vượt ngưỡng)"
+            else:
+                gt["dt_ket_luan"] = (f"giới hạn đồng thuận vượt ±{d} mmHg — không đạt đồng thuận theo ngưỡng định "
+                                     "trước")
+                gt["dt_ket_luan_ngan"] = "không đạt (giới hạn đồng thuận vượt ngưỡng)"
         return gt
 
     def _ton_hai_g6(self) -> List[Tuple[str, str, Dict[str, Any], Dict[str, Any]]]:

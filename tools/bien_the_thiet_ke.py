@@ -133,6 +133,18 @@ _KEENE_2008 = ("Keene 2008 (phân tích thống kê tỷ suất đợt cấp COP
                "Keene ON và cs. Eur Respir J 2008;32(1):17-24", "18591336")
 _GARDNER_1995 = ("Gardner 1995 (hồi quy số đếm và tỷ suất: Poisson, Poisson quá phân tán, nhị thức âm)",
                  "Gardner W, Mulvey EP, Shaw EC. Psychol Bull 1995;118(3):392-404", "7501743")
+# 06/12/2026 (phần B M5 đánh giá cổng G6 — kịch bản trọn vòng cat_ngang_dong_thuan): đồng thuận hai phương pháp đo
+_GRRAS = ("GRRAS 2011", "Kottner J và cs. J Clin Epidemiol 2011;64(1):96-106", "21130355")
+_COSMIN_ROB_DO = ("COSMIN Risk of Bias — độ tin cậy và sai số đo",
+                  "Mokkink LB và cs. BMC Med Res Methodol 2020;20(1):293", "33267819")
+_LU_2016 = ("Lu 2016 (cỡ mẫu đánh giá đồng thuận hai phương pháp đo bằng Bland–Altman)",
+            "Lu MJ và cs. Int J Biostat 2016;12(2)", "27838682")
+_BLAND_ALTMAN_1986 = ("Bland & Altman 1986 (đánh giá đồng thuận hai phương pháp đo lâm sàng)",
+                      "Bland JM, Altman DG. Lancet 1986;1(8476):307-10", "2868172")
+_BLAND_ALTMAN_1999 = ("Bland & Altman 1999 (đo đồng thuận trong nghiên cứu so sánh phương pháp — KTC của giới hạn)",
+                      "Bland JM, Altman DG. Stat Methods Med Res 1999;8(2):135-60", "10501650")
+_KOO_LI_2016 = ("Koo & Li 2016 (chọn và báo cáo hệ số tương quan nội lớp)",
+                "Koo TK, Li MY. J Chiropr Med 2016;15(2):155-63", "27330520")
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
 #: Sổ biến thể. `ma_chuoi`: mã chuỗi được phép (mã đầu là mã gợi ý). `muc`: (khoá, nhãn) bắt buộc khai — in nguyên vào
@@ -695,6 +707,76 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             ),
         },
     },
+    "method_agreement": {
+        "ten": "nghiên cứu cắt ngang ĐỒNG THUẬN hai phương pháp đo (Bland–Altman, ngưỡng chấp nhận định trước)",
+        "ma_chuoi": ("cross_sectional",),
+        "chuan_bao_cao": (_GRRAS,),
+        "ghi_chu_chuan": "báo cáo theo GRRAS 2011 kèm phần áp dụng của STROBE (cắt ngang) của mã chuỗi",
+        "danh_gia_sai_lech": ("COSMIN Risk of Bias cho nghiên cứu độ tin cậy và sai số đo (PMID 33267819)",),
+        "muc": (("phuong_phap_thu", "Phương pháp đo cần đánh giá: thiết bị/kỹ thuật, người đo, quy trình và mẫu bệnh "
+                                    "phẩm"),
+                ("phuong_phap_so_sanh", "Phương pháp so sánh (tham chiếu đang dùng): thiết bị, chuẩn hoá/hiệu chuẩn và "
+                                        "người đo"),
+                ("nguong_chap_nhan", "Ngưỡng chấp nhận lâm sàng Δ cho hiệu hai phép đo, định trước kèm căn cứ (không "
+                                     "đặt sau khi xem kết quả)"),
+                ("dong_thoi_mu", "Thời điểm và thứ tự hai phép đo trên cùng người (cùng mẫu hoặc cách nhau bao lâu); "
+                                 "người đọc mỗi phương pháp không biết kết quả phương pháp kia"),
+                ("pham_vi_gia_tri", "Phạm vi giá trị đo cần phủ và cách chọn đối tượng để phủ phạm vi đó (liên tiếp, "
+                                    "không chọn theo kết quả)"),
+                # GRRAS 2011 mục 4 (quần thể người đánh giá) và mục 6 (số người đánh giá, số đối tượng, số lần đo lặp đã
+                # định) — K17 đo hai mục này ở đề cương nộp; PI khai, máy không tự điền số người đo
+                ("nguoi_do_lap_lai", "Người đo/đọc của mỗi phương pháp: số người, đặc điểm (tập huấn, kinh nghiệm) và "
+                                     "số lần đo lặp lại trên mỗi người")),
+        "co_mau": "rieng", "nguon_co_mau": (_LU_2016,),
+        # 07/12/2026 (lượt trọn vòng l5): mã chuỗi cắt ngang không có hiệp biến ở ma trận G3 ⇒ đề cương thống nhất G10
+        # in «Yếu tố nhiễu: [CẦN BỔ SUNG]» ⇒ G10-AUTO-09 + AUTO-06 REVIEW. Hai phép đo trên CÙNG người không có liên
+        # quan phơi nhiễm–kết cục để hiệu chỉnh — sự thật cấu trúc, như nhieu_g10 của ITS.
+        "nhieu_g10": ("Không áp dụng — hai phương pháp đo trên cùng người (mỗi người là đối chứng của chính mình), "
+                      "không ước lượng liên quan phơi nhiễm–kết cục nên không có yếu tố nhiễu cần hiệu chỉnh; sai lệch "
+                      "đo lường (thứ tự đo, người đo biết kết quả phương pháp kia) kiểm soát bằng quy trình đo trình "
+                      "bày ở mục sai lệch"),
+        # hình G6: biểu đồ Bland–Altman (hiệu theo trung bình, độ chệch, giới hạn đồng thuận + KTC, ±Δ) —
+        # `ve_bieu_do.DANH_MUC["dong_thuan"]`
+        "thiet_ke_hinh": "dong_thuan",
+        "hinh_2_g10": ("Biểu đồ Bland–Altman: hiệu hai phép đo theo trung bình hai phép đo",
+                       "Mỗi điểm một người; đường ngang ở độ chệch và hai giới hạn đồng thuận 95% kèm KTC 95%, đường "
+                       "nét đứt ở ±Δ định trước — đồng thuận khi cả hai cận ngoài KTC nằm trong ±Δ."),
+        "nguon_phuong_phap": (_BLAND_ALTMAN_1986, _BLAND_ALTMAN_1999, _KOO_LI_2016),
+        # Mã chuỗi cắt ngang in §4 theo effect_type của G3 (tỷ lệ + KTC) — không có nhánh cho đồng thuận ⇒ họ của SAP
+        # lệch bộ máy G6. «Bland–Altman», «giới hạn đồng thuận» là khoá nhận diện họ «dong_thuan» (HO_SAP, độc
+        # quyền); KHÔNG viết «độ nhạy», «Cox», «đo lặp» ở §4 (khoá của họ khác/ngoài phạm vi — hop_dong_sap).
+        "phuong_phap_sap4": ("Phân tích Bland–Altman của hiệu hai phép đo trên cùng người (phương pháp cần đánh giá "
+                             "trừ phương pháp so sánh): độ chệch là trung bình hiệu kèm KTC 95% theo t, giới hạn đồng "
+                             "thuận 95% là độ chệch ± 1,96 độ lệch chuẩn của hiệu kèm KTC 95% (Bland & Altman 1986, "
+                             "PMID 2868172; Bland & Altman 1999, PMID 10501650); chệch tỷ lệ kiểm bằng hồi quy tuyến "
+                             "tính của hiệu theo trung bình hai phép đo. Kết luận đồng thuận khi cả hai cận ngoài KTC "
+                             "95% của giới hạn đồng thuận nằm trong ±Δ định trước. Báo kèm hệ số tương quan nội lớp "
+                             "ICC(A,1) đồng thuận tuyệt đối, mô hình hai chiều ngẫu nhiên, kèm KTC 95% (Koo & Li 2016, "
+                             "PMID 27330520); không dùng hệ số tương quan Pearson để kết luận đồng thuận"),
+        "sap_g4": {
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này (bộ máy đồng thuận chạy trên
+            # người đủ CẢ HAI phép đo)
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — chỉ người có đủ cả hai phép đo vào "
+                 "phân tích Bland–Altman và ICC, không điền khuyết phép đo; báo cáo số người thiếu từng phép đo và lý "
+                 "do (mẫu hỏng, máy lỗi)"),
+                ("MCAR — thiếu phép đo do sự cố kỹ thuật (mẫu đông, máy báo lỗi) không phụ thuộc giá trị thật; thiếu "
+                 "nhiều ở vùng giá trị cao/thấp (MNAR) làm giới hạn đồng thuận chỉ đúng cho phạm vi còn lại — bàn ở "
+                 "phần hạn chế"),
+            ),
+            # §3 (lượt trọn vòng 3, 06/12/2026): khuôn cắt ngang mô tả in «kết cục chính trình bày tỷ lệ kèm KTC 95%» —
+            # kết cục ở đây là hiệu liên tục của hai phép đo trên cùng người, không có tỷ lệ, không có hai nhóm người
+            "mo_ta": ("Mô tả toàn mẫu; giá trị đo bằng từng phương pháp và hiệu hai phép đo trình bày trung bình ± "
+                      "SD (trung vị [IQR] khi lệch); không so sánh hai nhóm người — kết cục chính là các chỉ số đồng "
+                      "thuận của SAP §4"),
+            # §5: không có mô hình hồi quy của kết cục theo hiệp biến (lượt 3: thống kê viên chèn «EPV ≈ 74 biến cố /
+            # 1 tham số», khuôn biến cố hiếm Clopper–Pearson/Fisher cho một kết cục liên tục). Câu KHÔNG chứa chữ
+            # EPV/VIF/EPP — G4-AUTO-04 miễn bằng nhánh đọc đúng câu này
+            "da_bien": ("không có mô hình đa biến — phân tích chính ước lượng đồng thuận của hai phép đo trên cùng "
+                        "người (SAP §4), không ước lượng hiệu ứng nhân quả; không hiệu chỉnh hiệp biến, không chọn "
+                        "biến"),
+        },
+    },
 }
 
 #: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
@@ -724,6 +806,9 @@ BI_DANH: Dict[str, str] = {
     "diem_xu_huong": "propensity_weighting",
     "count_outcome": "count_outcome", "negative_binomial": "count_outcome", "nhi_thuc_am": "count_outcome",
     "ket_cuc_dem": "count_outcome", "dem_bien_co": "count_outcome", "count_data": "count_outcome",
+    "method_agreement": "method_agreement", "dong_thuan": "method_agreement", "bland_altman": "method_agreement",
+    "method_comparison": "method_agreement", "so_sanh_phuong_phap": "method_agreement",
+    "dong_thuan_phuong_phap_do": "method_agreement", "agreement": "method_agreement",
 }
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)

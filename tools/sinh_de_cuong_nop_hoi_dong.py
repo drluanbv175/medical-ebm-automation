@@ -1617,6 +1617,11 @@ def doan_co_mau(n: Nguon) -> List[str]:
         elif isinstance(icc, (int, float)):
             dong.append(f"Giả định hệ số tương quan nội cụm (ICC) bằng {_so(icc, 3)}.")
         dong += _gia_dinh_bat_cheo(n, bt)
+        # 06/12/2026 (GRRAS 2011 mục 6, M5 trọn vòng): đoạn cỡ mẫu nêu số người đánh giá và số lần đo lặp đã định —
+        # lời khai `nguoi_do_lap_lai` của khối biến thể (PI khai; vắng thì không viết, K17 GRRAS 6 báo thiếu)
+        nd = BTTK.khoi(n.meta).get("nguoi_do_lap_lai")
+        if _co(nd):
+            dong.append(td.thay(f"Người đo và số lần đo lặp lại đã định: {_thuong(nd)}."))
     elif n.thiet_ke == "prediction" or (chot and not c.get("n_total") and g3.get("confirmed_n_method")):
         cach = _cau(td.thay(str(g3.get("confirmed_n_method") or "")))
         dong.append(f"{cach} Cỡ mẫu được chốt là {_n(chot)} người." if cach else
@@ -3156,11 +3161,17 @@ def _khoa_van_viet(k: str) -> str:
 def viet_tat(than: str) -> List[str]:
     """Bảng chữ viết tắt: chỉ mục DÙNG trong văn bản (ngoài danh mục tài liệu tham khảo; «ĐN1», «MT2» tính là dùng),
     xếp theo bảng chữ cái tiếng Việt (K11 của kiem_de_cuong_nop_hoi_dong)."""
-    van = _bo_tltk(than)
+    # 06/12/2026 (M5 trọn vòng, đọc từng chữ đề cương nộp): câu tìm PubMed trong ô mã (`…`) có toán tử «OR» — bản cũ
+    # coi là chữ viết tắt «OR = tỷ số chênh» cho đề tài không có tỷ số chênh nào
+    van = re.sub(r"`[^`\n]*`", " ", _bo_tltk(than))
     co = [(k, v) for k, v in _VIET_TAT.items()
           if re.search(rf"(?<![\w-]){re.escape(k)}(?:\d|(?![\w-]))", van)]
     if not co:
         return []
+    # ICC của độ tin cậy/đồng thuận là «nội LỚP»; «nội cụm» chỉ đúng cho thiết kế cụm (đề cương đồng thuận viết «hệ số
+    # tương quan nội lớp» ở phần phân tích mà bảng viết tắt ghi «nội cụm»)
+    if re.search(r"tương quan nội lớp", van, re.I) and not re.search(r"tương quan nội cụm|theo cụm|mẫu cụm", van, re.I):
+        co = [(k, "Hệ số tương quan nội lớp (intraclass correlation coefficient)" if k == "ICC" else v) for k, v in co]
     return ["## DANH MỤC CHỮ VIẾT TẮT", "", "| Viết tắt | Nghĩa |", "|---|---|"] + [
         f"| {k} | {v} |" for k, v in sorted(co, key=lambda kv: _khoa_van_viet(kv[0]))] + [""]
 

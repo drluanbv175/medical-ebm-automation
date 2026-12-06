@@ -493,6 +493,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
     kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
+    kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -2852,6 +2853,322 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
     nb["ho_so_tron_vong"] = hs
     return nb
 
+
+#: 06/12/2026 (phần B M5 — đánh giá cổng G6, bác sĩ duyệt phương án (b)): tham số kịch bản trọn vòng ĐỒNG THUẬN hai
+#: phương pháp đo. Ngưỡng chấp nhận Δ = 10 mmHg là ngưỡng lâm sàng chủ nhiệm ấn định trước; độ chệch μ = 1 mmHg và độ
+#: lệch chuẩn của hiệu σ = 3,8 mmHg là GIẢ ĐỊNH chưa có số liệu tại cơ sở (Altunkan 2007, PMID 17338963, báo hiệu máy
+#: thuỷ ngân − máy cổ tay −2,5 ± 5,3 mmHg nhưng so với máy thuỷ ngân, không so với máy bắp tay tự động). Lu 2016 (PMID
+#: 27838682) với γ = 95%, α = 0,05, lực 80% (lực chính xác, KTC giới hạn √(3s²/n)) ⇒ 148 người phân tích được (lực
+#: 80,2%; bản xấp xỉ t không trung tâm cũ cho 140 — thiếu cỡ mẫu, xem `co_mau_bien_the.luc_bland_altman`); bù 5% không
+#: đủ hai phép đo ⇒ tuyển 156. Bộ sinh:
+#: huyết áp thật ~ N(140, 18) cắt trong [95, 210]; mỗi máy cộng sai số độc lập rồi làm tròn mmHg (`_sinh_dong_thuan`).
+DONG_THUAN = {"n_phan_tich": 148, "n_tuyen": 156, "chech": 1.0, "sd_hieu": 3.8, "nguong": 10.0, "tb_that": 140.0,
+              "sd_that": 18.0, "min_that": 95.0, "max_that": 210.0, "mat_han": 0.05}
+
+
+def _dong_thuan(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """CẮT NGANG ĐỒNG THUẬN HAI PHƯƠNG PHÁP ĐO (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ
+    là một PR: hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ dong_thuan,
+    M5).
+
+    Kế thừa cắt ngang người tăng huyết áp điều trị ngoại trú (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc,
+    `nen_g0_tu`; tiêu đề riêng `tieu_de`); khác từ G1: mỗi người được đo huyết áp tâm thu bằng máy cổ tay tự động
+    (phương pháp cần đánh giá) và máy bắp tay tự động đã kiểm định (phương pháp so sánh) trong cùng lần khám. Phân tích
+    chính: Bland–Altman (độ chệch, giới hạn đồng thuận 95% kèm KTC, chệch tỷ lệ) đối chiếu ngưỡng chấp nhận ±10 mmHg
+    định trước, kèm ICC(A,1) đồng thuận tuyệt đối. Khối `gate_params.G1.bien_the_thiet_ke` mã «method_agreement» ⇒ G3
+    theo bộ tính Lu 2016. Ma trận khai vai «phep_do_so_sanh» cho máy bắp tay ⇒ G6 lấy cặp phép đo theo ma trận, không
+    đoán theo tên biến. Mọi số liệu là MÔ PHỎNG."""
+    p = DONG_THUAN
+    dl = int(p["nguong"])
+    ten = ("Đồng thuận huyết áp tâm thu đo bằng máy cổ tay tự động và máy bắp tay tự động đã kiểm định ở người tăng "
+           "huyết áp điều trị ngoại trú: nghiên cứu cắt ngang")
+    # Lượt 3 (06/12/2026): kế thừa nền G0 của gốc làm Bảng 3.1 của đề cương nộp in câu tìm «tỷ lệ kiểm soát huyết áp»
+    # cho một câu hỏi về đồng thuận hai máy đo — chủ đề KHÁC gốc ⇒ mã đề tài, chủ đề và câu tìm riêng, nền G0 riêng
+    # (`tests/fixtures/gia_lap_nen_g0/cat_ngang_dong_thuan/`, lưu ở lượt có mạng — GiaLap.luu_nen_g0)
+    import gia_lap_dinh_ky as GL  # noqa: PLC0415 — tránh nhập vòng (GL nhập kich_ban_them)
+
+    kb = _sao(cn, study=f"{GL.TIEN_TO_DE_TAI}CAT-NGANG-DONG-THUAN", id_test="cross_sectional_dong_thuan",
+              goc="cat_ngang_mo_ta",
+              mo_ta="Cắt ngang đồng thuận hai phương pháp đo huyết áp — Bland–Altman, ngưỡng chấp nhận định trước",
+              topic=ten, tieu_de=ten,
+              query_en=('("blood pressure monitors"[MeSH] OR "blood pressure monitor*"[tiab] OR "blood pressure '
+                        'device*"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR '
+                        'hypertens*[tiab]) AND (agreement[tiab] OR "Bland-Altman"[tiab] OR accuracy[tiab] OR '
+                        'validation[tiab] OR comparison[tiab])'),
+              bien_the={"dong_thuan": {"phuong_phap_a": "ha_tt_co_tay", "phuong_phap_b": "ha_tt_bap_tay",
+                                       "chech": p["chech"], "sd_hieu": p["sd_hieu"], "tb_that": p["tb_that"],
+                                       "sd_that": p["sd_that"], "min_that": p["min_that"],
+                                       "max_that": p["max_that"]}})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_kham", "text", "Ngày khám khảo sát", "", "date_dmy", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "110"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("thu_tu_do", "radio", "Thứ tự đo (theo danh sách ngẫu nhiên)",
+             "1, Máy bắp tay trước | 2, Máy cổ tay trước", "", "", ""),
+            ("ha_tt_bap_tay", "text", "Huyết áp tâm thu đo bằng máy bắp tay tự động đã kiểm định (mmHg)", "",
+             "integer", "60", "260"),
+            ("ha_tt_co_tay", "text", "Huyết áp tâm thu đo bằng máy cổ tay tự động (mmHg)", "", "integer", "60",
+             "260")],
+        "ma_tran": [
+            ("1", "huyết áp tâm thu đo bằng máy cổ tay", "ket_cuc_chinh", "ha_tt_co_tay", "lien_tuc", "M1",
+             "Máy đo huyết áp cổ tay tự động, cổ tay trái ngang tim, ngồi nghỉ 5 phút, trung bình 2 lần đo",
+             "SAP §4 phương pháp cần đánh giá (Bland–Altman)"),
+            ("1", "huyết áp tâm thu đo bằng máy bắp tay", "phep_do_so_sanh", "ha_tt_bap_tay", "lien_tuc", "M2",
+             "Máy đo huyết áp bắp tay tự động đã kiểm định theo chuẩn AAMI/ESH/ISO, băng quấn theo chu vi cánh tay, "
+             "tay phải, trung bình 2 lần đo",
+             "SAP §4 phương pháp so sánh (Bland–Altman)"),
+            ("1", "tuổi", "mo_ta", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §3 mô tả"),
+            ("1", "giới", "mo_ta", "gioi", "nhi_phan", "A2", "phiếu", "SAP §3 mô tả"),
+            ("1", "thứ tự đo", "mo_ta", "thu_tu_do", "nhi_phan", "O1", "danh sách ngẫu nhiên thứ tự đo",
+             "SAP §9 độ nhạy theo thứ tự đo")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    ket_cuc = "Đồng thuận huyết áp tâm thu giữa máy cổ tay và máy bắp tay"
+    do_kc = ("Hiệu huyết áp tâm thu máy cổ tay trừ máy bắp tay trên cùng người: độ chệch và giới hạn đồng thuận 95% "
+             f"(Bland–Altman) đối chiếu ngưỡng chấp nhận ±{dl} mmHg định trước")
+    moc = "Tại lần khám khảo sát — hai máy đo trong cùng lần khám, cách nhau không quá 5 phút"
+    g0.update({
+        "intervention": "Phương pháp đo cần đánh giá: máy đo huyết áp cổ tay tự động",
+        "comparison": "Phương pháp so sánh: máy đo huyết áp bắp tay tự động đã kiểm định",
+        "outcomes": [f"{ket_cuc} (độ chệch, giới hạn đồng thuận 95% so với ±{dl} mmHg)",
+                     "Hệ số tương quan nội lớp ICC(A,1) đồng thuận tuyệt đối", "Chệch tỷ lệ theo mức huyết áp"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Không áp dụng — nghiên cứu đồng thuận ước lượng giới hạn đồng thuận, không kiểm định giả "
+                         "thuyết",
+        "hypothesis_h1": "Không áp dụng — nghiên cứu đồng thuận ước lượng giới hạn đồng thuận, không kiểm định giả "
+                         "thuyết",
+        "expected_direction": ("Không áp dụng — ước lượng độ chệch và giới hạn đồng thuận 95% kèm KTC, đối chiếu "
+                               f"±{dl} mmHg"),
+        "descriptive_justification": vi("Mục tiêu là ước lượng mức đồng thuận của máy cổ tay so với máy bắp tay (độ "
+                                        "chệch, giới hạn đồng thuận 95%) và đối chiếu với ngưỡng chấp nhận lâm sàng "
+                                        "định trước; không so sánh hai nhóm người"),
+        "novelty_justification": vi("Chuẩn AAMI/ESH/ISO 2018 (PMID 29386350) quy định kiểm định máy đo huyết áp trong "
+                                    "điều kiện chuẩn hoá; chưa có số liệu đồng thuận máy cổ tay với máy bắp tay ở "
+                                    "người tăng huyết áp khám ngoại trú tại cơ sở này"),
+        "finer_feasible": f"Đạt — {p['n_tuyen']} người tuyển liên tiếp tại phòng khám ngoại trú trong 3 tháng"})
+    g1.update({
+        "design_rationale": vi("Câu hỏi đồng thuận hai phương pháp đo (G0 descriptive) — cắt ngang, mỗi người đo bằng "
+                               "cả hai máy trong cùng lần khám; phân tích Bland–Altman đối chiếu ngưỡng chấp nhận định "
+                               "trước"),
+        "objectives": [f"Xác định độ chệch và giới hạn đồng thuận 95% của huyết áp tâm thu đo bằng máy cổ tay tự động "
+                       f"so với máy bắp tay tự động đã kiểm định, đối chiếu ngưỡng chấp nhận ±{dl} mmHg, ở người tăng "
+                       "huyết áp điều trị ngoại trú"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, huyết áp tâm thu đo bằng máy cổ tay tự động "
+                              f"có đồng thuận với máy bắp tay tự động đã kiểm định trong ngưỡng ±{dl} mmHg không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Hệ số tương quan nội lớp ICC(A,1) đồng thuận tuyệt đối",
+                               "Chệch tỷ lệ theo mức huyết áp (hồi quy hiệu theo trung bình hai phép đo)"],
+        "intervention_or_exposure": "Phương pháp đo cần đánh giá: máy đo huyết áp cổ tay tự động",
+        "comparator": "Máy đo huyết áp bắp tay tự động đã kiểm định theo chuẩn AAMI/ESH/ISO",
+        "recruitment_strategy": ("Chọn mẫu liên tiếp người bệnh đủ tiêu chuẩn đến khám, không chọn theo mức huyết áp, "
+                                 "để phủ phạm vi huyết áp thường gặp ở phòng khám"),
+        "study_schema_timeline": ("Sàng lọc → đồng ý tham gia → ngồi nghỉ 5 phút → đo hai máy theo thứ tự ngẫu nhiên "
+                                  "trong cùng lần khám"),
+        "data_collection_method": ("Hai điều dưỡng đã tập huấn, mỗi người đo một máy; thứ tự đo theo danh sách ngẫu "
+                                   "nhiên; mỗi máy đo 2 lần cách 1 phút, ghi trung bình; người đo máy này không biết "
+                                   "kết quả máy kia"),
+        "critical_to_quality": ("Máy bắp tay đã kiểm định và hiệu chuẩn; băng quấn đúng cỡ; tư thế cổ tay ngang tim; "
+                                "người đo không biết kết quả máy kia"),
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Máy cổ tay tự động so với máy bắp tay tự động đã kiểm định (cùng người)",
+                     "variable": "Hiệu huyết áp tâm thu máy cổ tay trừ máy bắp tay",
+                     "intercurrent_events_strategy": "Không áp dụng (một lần đo)",
+                     "population_summary_measure": ("Độ chệch và giới hạn đồng thuận 95% kèm KTC 95% (Bland–Altman), "
+                                                    f"đối chiếu ±{dl} mmHg")},
+        # SANRA 2019 mục 1 (K17, lượt 4 có mạng 07/12/2026): đặt vấn đề phải nêu VÌ SAO vấn đề quan trọng với thực hành
+        # — câu cũ chỉ tả hiện trạng. Lập luận (máy lệch ⇒ quyết định chỉnh thuốc lệch) không mang số liệu, không cần
+        # nguồn riêng; câu kiểm định chuẩn hoá có nguồn [AAMI/ESH/ISO 2018] do bộ sinh đề cương đặt ngay sau
+        "background_problem": vi("Người tăng huyết áp có thể tự đo huyết áp tại nhà bằng máy cổ tay nhưng trị số của "
+                                 "máy cổ tay ít khi được đối chiếu với máy bắp tay ở phòng khám; máy đo cho trị số "
+                                 "lệch có nguy cơ dẫn tới chỉnh thuốc hạ áp sai — tăng liều không cần thiết hoặc bỏ "
+                                 "sót huyết áp chưa kiểm soát"),
+        "knowledge_gap": vi("Thiếu số liệu đồng thuận máy cổ tay với máy bắp tay tự động đã kiểm định ở người tăng "
+                            "huyết áp khám ngoại trú tại cơ sở này"),
+        # câu bằng chứng chép đúng số trong tóm tắt PubMed (PMID 17338963, Eur J Intern Med 2007) — kho A12
+        "evidence_summary": ("Nghiên cứu trên 139 người bệnh (PMID 17338963) đo huyết áp bằng máy thuỷ ngân rồi bằng "
+                             "máy cổ tay có cảm biến tư thế trên cùng tay, phân tích Bland–Altman: hiệu huyết áp tâm "
+                             "thu giữa máy thuỷ ngân và máy cổ tay là −2,5 ± 5,3 mmHg"),
+        "bias_controls": [
+            # STROBE 2007 mục 9 (K17, lượt 4): tên nguồn sai lệch nêu LOẠI sai lệch (đo lường/thông tin), không chỉ
+            # tình huống
+            {"sai_lech": "Sai lệch đo lường do thứ tự đo (huyết áp giảm dần khi ngồi nghỉ lâu hơn)",
+             # «phân tích độ nhạy» viết đủ chữ để thống kê viên nối với SAP §9 (DC-SAI-LECH SL-05 «[CẦN §]» — lượt 2)
+             "bien_phap": ("Thứ tự hai máy theo danh sách ngẫu nhiên; ghi thứ tự đo; phân tích độ nhạy chỉ gồm người "
+                           "đo máy bắp tay trước"),
+             "chieu": "Máy đo sau thường cho trị số thấp hơn nên độ chệch có thể lệch về phía máy đo trước"},
+            {"sai_lech": "Sai lệch thông tin do người đo biết kết quả máy kia",
+             "bien_phap": "Hai điều dưỡng đo độc lập, ghi vào hai phiếu riêng, không xem phiếu của nhau",
+             "chieu": "Người đo biết kết quả máy kia có xu hướng ghi gần trị số đó nên giới hạn đồng thuận bị thu hẹp "
+                      "giả"}],
+        "bien_the_thiet_ke": {
+            "ma": "method_agreement",
+            "ly_do": ("Câu hỏi là hai máy đo cùng một đại lượng có thay thế được cho nhau trong ngưỡng lâm sàng không "
+                      "— Bland–Altman ước lượng độ chệch và giới hạn đồng thuận 95% kèm KTC để đối chiếu ngưỡng chấp "
+                      "nhận định trước; hệ số tương quan Pearson không đo đồng thuận"),
+            "phuong_phap_thu": ("Máy đo huyết áp cổ tay tự động (dao động kế), cổ tay trái ngang tim, người bệnh ngồi "
+                                "nghỉ 5 phút; điều dưỡng thứ nhất đo 2 lần cách 1 phút, ghi trung bình"),
+            "phuong_phap_so_sanh": ("Máy đo huyết áp bắp tay tự động đã kiểm định theo chuẩn AAMI/ESH/ISO (PMID "
+                                    "29386350), hiệu chuẩn định kỳ, băng quấn theo chu vi cánh tay, tay phải; điều "
+                                    "dưỡng thứ hai đo 2 lần cách 1 phút, ghi trung bình"),
+            "nguong_chap_nhan": (f"Δ = {dl} mmHg cho hiệu huyết áp tâm thu — mức chênh chủ nhiệm ấn định trước khi thu "
+                                 "thập: chênh lớn hơn làm đổi quyết định chỉnh thuốc ở phòng khám"),
+            "dong_thoi_mu": ("Hai máy đo trong cùng lần khám, cách nhau không quá 5 phút, thứ tự theo danh sách ngẫu "
+                             "nhiên; mỗi điều dưỡng chỉ đọc một máy và không biết kết quả máy kia"),
+            "pham_vi_gia_tri": ("Người tăng huyết áp tuyển liên tiếp, không chọn theo mức huyết áp, để phủ phạm vi "
+                                "huyết áp tâm thu thường gặp ở phòng khám (khoảng 100–200 mmHg)"),
+            "nguoi_do_lap_lai": ("Hai điều dưỡng đã tập huấn đo huyết áp theo quy trình chuẩn của phòng khám, mỗi "
+                                 "người chỉ đo một máy; mỗi máy đo 2 lần cách 1 phút trên mỗi người và lấy trung bình "
+                                 "hai lần làm giá trị phân tích, nên mỗi người tham gia có 4 lần đo"),
+            "co_mau": {
+                "phuong_phap": ("Quy tắc Lu 2016 — lực để cận ngoài KTC 95% của cả hai giới hạn đồng thuận 95% nằm "
+                                "trong ±Δ, tính lực chính xác; KTC của giới hạn đồng thuận theo √(3s²/n) (Bland và "
+                                "Altman 1999), cùng công thức phân tích G6 dùng"),
+                "nguon": (f"PMID 27838682 (Lu 2016); Δ = {dl} mmHg là ngưỡng chủ nhiệm ấn định; độ chệch 1 mmHg và độ "
+                          "lệch chuẩn của hiệu 3,8 mmHg là giả định, chưa có số liệu tại cơ sở (PMID 17338963 báo "
+                          "−2,5 ± 5,3 mmHg nhưng so với máy thuỷ ngân)"),
+                "ket_qua": f"{p['n_phan_tich']} người phân tích được; lực 80,2%",
+                "tham_so": {"nguong_lam_sang": p["nguong"], "sd_hieu": p["sd_hieu"], "chech": p["chech"],
+                            "n": p["n_phan_tich"], "alpha": 0.05, "luc": 0.80,
+                            "se_gioi_han": "bland_altman_1999"}}}})
+    g3.update({"dropout": p["mat_han"],
+               "prevalence_source": vi("Công thức ước lượng một tỷ lệ của mã chuỗi cắt ngang chỉ để đối chiếu — cỡ "
+                                       "mẫu theo bộ tính đồng thuận Lu 2016 (PMID 27838682) khai ở "
+                                       "gate_params.G1.bien_the_thiet_ke.co_mau"),
+               "dropout_source": ("Giả định 5% người không đủ hai phép đo (máy báo lỗi lặp lại, người bệnh từ chối đo "
+                                  "lần hai) — chưa có nguồn y văn"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính đồng thuận Bland–Altman, Lu 2016)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Lu 2016 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 5% không đủ hai phép đo ⇒ "
+                                        f"{p['n_tuyen']} người")})
+    hs = copy.deepcopy(cn["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Đồng thuận máy đo huyết áp cổ tay và bắp tay ở người điều trị ngoại trú"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999973"}
+    hs["tra_loi_G4"] = _tra_loi_sap_dt(vi)
+    ts_dt = {"loai_dac_thu": "dong_thuan", "phuong_phap_a": "ha_tt_co_tay", "phuong_phap_b": "ha_tt_bap_tay",
+             "nguong_lam_sang": p["nguong"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": (f"Đồng thuận huyết áp tâm thu máy cổ tay − máy bắp tay: Bland–Altman (±{dl} mmHg) + "
+                           "ICC(A,1)"), "tham_so": ts_dt},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_thu_tu", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Chỉ người đo máy bắp tay trước",
+                 "mo_ta": "Độ nhạy: chỉ người đo máy bắp tay trước (thứ tự đo)", "ke_thua": True,
+                 "tham_so": {"loc": "thu_tu_do == 1"}}]
+    don_vi = "mmHg (KTC 95%)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Độ chệch huyết áp tâm thu (máy cổ tay − máy bắp tay)", f"Độ chệch Bland–Altman, {don_vi}",
+                       "dt_chech", "G6", "Dương là máy cổ tay đo cao hơn máy bắp tay"),
+                 _dong("Giới hạn đồng thuận 95% — cận dưới", f"Giới hạn đồng thuận Bland–Altman, {don_vi}",
+                       "dt_loa_duoi", "G6", f"Đối chiếu −{dl} mmHg định trước: {{dt_ket_luan_ngan}}"),
+                 _dong("Giới hạn đồng thuận 95% — cận trên", f"Giới hạn đồng thuận Bland–Altman, {don_vi}",
+                       "dt_loa_tren", "G6", f"Đối chiếu +{dl} mmHg định trước: {{dt_ket_luan_ngan}}"),
+                 _dong("Hệ số tương quan nội lớp", "ICC(A,1) đồng thuận tuyệt đối (KTC 95%)", "dt_icc", "G6",
+                       "Xếp loại theo Koo & Li 2016: {dt_icc_xep_loai}; không thay giới hạn đồng thuận"),
+                 _dong("Nhóm nhỏ: nữ", f"Độ chệch Bland–Altman, {don_vi}", "dt_chech", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", f"Độ chệch Bland–Altman, {don_vi}", "dt_chech", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: chỉ người đo máy bắp tay trước", f"Độ chệch Bland–Altman, {don_vi}", "dt_chech",
+                       "G6_DN_thu_tu", "Gần ước lượng chính nếu thứ tự đo không làm lệch độ chệch")],
+        "muc_2": ("Huyết áp tâm thu đo bằng máy cổ tay chênh với máy bắp tay trung bình {dt_chech} mmHg (độ chệch; KTC "
+                  "95% {dt_chech_duoi} đến {dt_chech_tren} mmHg) trong {dt_n} người. Giới hạn đồng thuận 95% từ "
+                  "{dt_loa_duoi} mmHg (KTC 95% {dt_loa_duoi_duoi} đến {dt_loa_duoi_tren}) đến {dt_loa_tren} mmHg (KTC "
+                  "95% {dt_loa_tren_duoi} đến {dt_loa_tren_tren}); {dt_ngoai} người ({dt_ngoai_pct}%) có hiệu nằm "
+                  "ngoài giới hạn. Đối chiếu ngưỡng chấp nhận ±" + str(dl) + " mmHg chủ nhiệm ấn định trước khi thu "
+                  "thập: {dt_ket_luan}. Chệch tỷ lệ: độ dốc của hiệu theo trung bình hai phép đo {dt_ct_doc} "
+                  "({dt_ct_p}). ICC(A,1) đồng thuận tuyệt đối bằng {dt_icc} (KTC 95% {dt_icc_duoi}–{dt_icc_tren}); "
+                  "ICC cao một phần vì huyết áp giữa người dao động rộng, nên kết luận đồng thuận dựa trên giới hạn "
+                  "đồng thuận chứ không dựa trên ICC. Hai trục được báo tách riêng: độ chính xác của ước lượng (KTC) "
+                  "không đồng nghĩa với mức chênh chấp nhận được về lâm sàng."),
+        "muc_3": ("Altunkan và cộng sự (2007) so máy cổ tay có cảm biến tư thế với máy thuỷ ngân trên 139 người bệnh "
+                  "và báo hiệu huyết áp tâm thu −2,5 ± 5,3 mmHg (PMID 17338963); phương pháp so sánh ở đây là máy bắp "
+                  "tay tự động đã kiểm định, không phải máy thuỷ ngân, nên hai độ chệch không so trực tiếp được. Chuẩn "
+                  "AAMI/ESH/ISO 2018 (PMID 29386350) dùng cho kiểm định máy trong điều kiện chuẩn hoá, khác mục tiêu "
+                  "đồng thuận tại phòng khám của nghiên cứu này; tác giả chưa đọc toàn văn hai bài này."),
+        "muc_4": ("Điểm mạnh: cỡ mẫu {dt_n} người theo bộ tính Lu 2016, ngưỡng chấp nhận định trước, thứ tự đo ngẫu "
+                  "nhiên, người đo không biết kết quả máy kia, kiểm chéo R và SPSS khớp. Hạn chế: mỗi máy chỉ đo trong "
+                  "một lần khám nên không tách được sai số đo lặp của từng máy; hai tay khác nhau có thể chênh huyết "
+                  "áp thật — chênh giữa hai tay cộng vào hiệu nên giới hạn đồng thuận rộng hơn thực, tức đánh giá thấp "
+                  "mức đồng thuận của hai máy; một cơ sở và một loại máy cổ tay, nên kết quả chỉ khái quát cho loại "
+                  "máy này ở người tăng huyết áp khám ngoại trú tại cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: giới hạn đồng thuận cho biết một lần đo bằng máy cổ tay có thể chênh máy bắp "
+                  "tay tới bao nhiêu ở từng người — mức đó quyết định có dùng trị số máy cổ tay tại nhà để chỉnh thuốc "
+                  "được không. Hướng tiếp: nghiên cứu có đo lặp từng máy để tách sai số đo lặp, và đối chiếu với huyết "
+                  "áp lưu động 24 giờ.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {dt_n} người tăng huyết áp điều trị ngoại trú, độ chệch huyết áp "
+                                            "tâm thu máy cổ tay trừ máy bắp tay là {dt_chech} mmHg (KTC 95% "
+                                            "{dt_chech_duoi} đến {dt_chech_tren}); giới hạn đồng thuận 95% từ "
+                                            "{dt_loa_duoi} đến {dt_loa_tren} mmHg."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, giới hạn đồng thuận 95% của máy "
+                                            "cổ tay so với máy bắp tay từ {dt_loa_duoi} đến {dt_loa_tren} mmHg; đối "
+                                            "chiếu ngưỡng ±" + str(dl) + " mmHg định trước: {dt_ket_luan}."),
+        r"khong chua ket cuc phu": ("ICC(A,1) đồng thuận tuyệt đối và chệch tỷ lệ trình bày ở bảng kết quả đồng thuận "
+                                    "(Kết quả, mục kết cục chính)"),
+        r"khong chay gan da tri": ("Không gán đa trị — phân tích chính gồm người đủ cả hai phép đo (ca đầy đủ), khớp "
+                                   "SAP §6"),
+        r"giai thich sinh hoc": ("Máy cổ tay đo ở động mạch quay xa tim hơn và phụ thuộc tư thế cổ tay so với tim; "
+                                 "nghiên cứu này không đo trực tiếp ảnh hưởng của tư thế"),
+        r"diem manh khac": "Kết quả Bland–Altman và ICC được kiểm chéo độc lập bằng R và SPSS, khớp với engine chính",
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với Altunkan 2007 (PMID 17338963) và "
+                                              "chuẩn AAMI/ESH/ISO 2018 (PMID 29386350); tác giả chưa đọc toàn văn hai "
+                                              "bài này"),
+        r"mesh terms": "Hypertension; Blood Pressure Determination; Blood Pressure Monitors; Wrist; Reproducibility of "
+                       "Results"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Đồng thuận máy đo huyết áp cổ tay và máy bắp tay ở người tăng huyết áp ngoại trú",
+        "thiet_ke": "Cắt ngang đồng thuận hai phương pháp đo (Bland–Altman)",
+        "ly_do": ("Ngưỡng chấp nhận định trước, giới hạn đồng thuận {dt_loa_duoi} đến {dt_loa_tren} mmHg kèm KTC, kiểm "
+                  "chéo R và SPSS khớp. Còn vài điểm trình bày theo GRRAS và STROBE."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — đo huyết áp", "Ghi rõ loại máy, cỡ băng quấn, tay đo và tư thế cổ tay (GRRAS "
+                                                    "mục 2 và 8)"),
+                      ("Kết quả — biểu đồ", "Bổ sung biểu đồ Bland–Altman có vẽ ngưỡng ±" + str(dl) + " mmHg")],
+        "cau_hoi": ["Hai tay khác nhau có chênh huyết áp thật đáng kể ở quần thể này không?",
+                    "Ngưỡng ±" + str(dl) + " mmHg được chọn dựa trên căn cứ nào và chốt trước khi thu thập chưa?"],
+        "checklist_thieu": "mục số người không đủ hai phép đo và lý do, mục thứ tự đo theo danh sách ngẫu nhiên"}
+    hs["dac_ta_G10"] = {
+        **{k: v for k, v in hs["dac_ta_G10"].items()},
+        "bias_risks": ("Thứ tự đo (huyết áp giảm dần khi ngồi nghỉ); người đo biết kết quả máy kia; hai tay khác nhau; "
+                       "tư thế cổ tay không ngang tim"),
+        "bias_controls": ("Thứ tự đo theo danh sách ngẫu nhiên; hai điều dưỡng đo độc lập, phiếu riêng; tư thế chuẩn "
+                          "hoá; độ nhạy chỉ người đo máy bắp tay trước"),
+        "literature_review": ("Altunkan 2007 (PMID 17338963) so máy cổ tay với máy thuỷ ngân trên 139 người bệnh; "
+                              "chuẩn AAMI/ESH/ISO 2018 (PMID 29386350) quy định kiểm định máy đo huyết áp; số liệu "
+                              "đồng thuận máy cổ tay với máy bắp tay tự động ở phòng khám ngoại trú Việt Nam còn ít"),
+        "literature_consensus": ("Máy đo huyết áp phải được kiểm định theo chuẩn thống nhất trước khi dùng lâm sàng "
+                                 "(PMID 29386350)"),
+        "literature_disagreements": "Độ chệch của máy cổ tay khác nhau theo loại máy, tư thế đo và phương pháp so sánh",
+        "summary": ("Bối cảnh: máy cổ tay được dùng nhiều tại nhà nhưng ít được đối chiếu với máy bắp tay. Mục tiêu: "
+                    "xác định độ chệch và giới hạn đồng thuận của máy cổ tay so với máy bắp tay đã kiểm định. Phương "
+                    "pháp: cắt ngang, mỗi người đo bằng hai máy theo thứ tự ngẫu nhiên; Bland–Altman đối chiếu ±"
+                    + str(dl) + " mmHg định trước, kèm ICC(A,1)."),
+        "pilot": "Thử quy trình đo hai máy trên 10 người ngoài mẫu nghiên cứu",
+        "safety_plan": ("Không có can thiệp; người có huyết áp ≥ 180/110 mmHg khi đo được chuyển khám ngay theo quy "
+                        "trình phòng khám"),
+        "limitations": "Một cơ sở; một loại máy cổ tay; mỗi máy đo một lần khám; hai tay khác nhau",
+        # gốc cắt ngang mô tả viết «mục tiêu là ước lượng tỷ lệ» — sai cho nghiên cứu đồng thuận (lượt 3)
+        "theoretical_framework_not_applicable": ("Nghiên cứu đồng thuận đo lường — không dựa trên khung lý thuyết; "
+                                                 "mục tiêu là ước lượng độ chệch và giới hạn đồng thuận của hai "
+                                                 "phương pháp đo trên cùng người")}
+    kb["ho_so_tron_vong"] = hs
+    return kb
+
+
+def _tra_loi_sap_dt(vi: Callable[[str], str]) -> List[Tuple[str, str]]:
+    """Câu trả lời G4 (SAP) của kịch bản đồng thuận — cùng bộ mẫu ô `_tra_loi_sap` của kịch bản cắt ngang."""
+    from gia_lap_kich_ban_them import _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    return _tra_loi_sap(
+        "Không áp dụng — nghiên cứu cắt ngang so sánh hai phương pháp đo, không có can thiệp điều trị",
+        vi("Không áp dụng — mục tiêu ước lượng đồng thuận hai phép đo trên cùng người, không ước lượng hiệu ứng nhân "
+           "quả; không hiệu chỉnh hiệp biến"),
+        ("Hiệu hai phép đo xấp xỉ phân phối chuẩn (Shapiro–Wilk và biểu đồ Bland–Altman); không chệch tỷ lệ (hồi quy "
+         "hiệu theo trung bình hai phép đo); độ phân tán của hiệu không đổi theo mức huyết áp"),
+        "Giới (nam/nữ) — ghi trước khi xem dữ liệu", "Chỉ người đo máy bắp tay trước")
 
 def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_loi_sap) -> None:  # noqa: PLR0913
     """Hồ sơ trọn vòng (G2 → G10) của từng biến thể — sao từ kịch bản gốc, ghi đè phần khác."""

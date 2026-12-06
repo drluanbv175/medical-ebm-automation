@@ -1,5 +1,19 @@
 {
  "retraction": {
+  "10212375": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "10501650": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "14998794": {
    "status": "ok",
    "sources_tried": [
@@ -78,6 +92,13 @@
    "source": "pubmed"
   },
   "17230434": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "17338963": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -216,6 +237,13 @@
    "source": "pubmed"
   },
   "20659284": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "21130355": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -495,7 +523,21 @@
    ],
    "source": "pubmed"
   },
+  "27093702": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "27283160": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "27330520": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -523,6 +565,13 @@
    ],
    "source": "pubmed"
   },
+  "27838682": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "27881078": {
    "status": "ok",
    "sources_tried": [
@@ -538,6 +587,13 @@
    "source": "pubmed"
   },
   "28586172": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "2868172": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -566,6 +622,13 @@
    "source": "pubmed"
   },
   "29211509": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "29386350": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -712,6 +775,20 @@
    ],
    "source": "pubmed"
   },
+  "33267819": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "33724674": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "33780219": {
    "status": "ok",
    "sources_tried": [
@@ -762,6 +839,13 @@
    "source": "pubmed"
   },
   "34622475": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "34691394": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -832,6 +916,13 @@
    "source": "pubmed"
   },
   "3567305": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "35687029": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1370,6 +1461,13 @@
    ],
    "source": "pubmed"
   },
+  "41089983": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "41101281": {
    "status": "ok",
    "sources_tried": [
@@ -1462,6 +1560,13 @@
    "source": "pubmed"
   },
   "41875030": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "41881377": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1587,6 +1692,13 @@
    ],
    "source": "pubmed"
   },
+  "42434646": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "42442791": {
    "status": "ok",
    "sources_tried": [
@@ -1658,6 +1770,13 @@
    "source": "pubmed"
   },
   "42641153": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "42644439": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1754,9 +1873,52 @@
     "pubmed"
    ],
    "source": "pubmed"
+  },
+  "9880129": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   }
  },
  "metadata": {
+  "10212375": {
+   "status": "resolved",
+   "title": "Accuracy and 'range of uncertainty' of oscillometric blood pressure monitors around the upper arm and the wrist.",
+   "authors": "Dieterle T, Battegay E, Bucheli B, Martina B",
+   "journal": "Blood pressure monitoring",
+   "year": "1998",
+   "doi": null,
+   "n_authors": 4,
+   "authors_6": [
+    "Dieterle T",
+    "Battegay E",
+    "Bucheli B",
+    "Martina B"
+   ],
+   "journal_abbr": "Blood Press Monit",
+   "volume": "3",
+   "issue": "6",
+   "pages": "339-46"
+  },
+  "10501650": {
+   "status": "resolved",
+   "title": "Measuring agreement in method comparison studies.",
+   "authors": "Bland JM, Altman DG",
+   "journal": "Statistical methods in medical research",
+   "year": "1999",
+   "doi": "10.1177/096228029900800204",
+   "n_authors": 2,
+   "authors_6": [
+    "Bland JM",
+    "Altman DG"
+   ],
+   "journal_abbr": "Stat Methods Med Res",
+   "volume": "8",
+   "issue": "2",
+   "pages": "135-60"
+  },
   "14998794": {
    "status": "resolved",
    "title": "Improving the reporting quality of nonrandomized evaluations of behavioral and public health interventions: the TREND statement.",
@@ -1983,6 +2145,24 @@
    "volume": "6",
    "issue": "2",
    "pages": "89-97"
+  },
+  "17338963": {
+   "status": "resolved",
+   "title": "A comparative study of an ambulatory blood pressure measuring device and a wrist blood pressure monitor with a position sensor versus a mercury sphygmomanometer.",
+   "authors": "Altunkan S, Genç Y, Altunkan E",
+   "journal": "European journal of internal medicine",
+   "year": "2007",
+   "doi": "10.1016/j.ejim.2006.09.018",
+   "n_authors": 3,
+   "authors_6": [
+    "Altunkan S",
+    "Genç Y",
+    "Altunkan E"
+   ],
+   "journal_abbr": "Eur J Intern Med",
+   "volume": "18",
+   "issue": "2",
+   "pages": "118-23"
   },
   "17872937": {
    "status": "resolved",
@@ -2255,6 +2435,27 @@
    "volume": "32",
    "issue": "7",
    "pages": "831-9"
+  },
+  "21130355": {
+   "status": "resolved",
+   "title": "Guidelines for Reporting Reliability and Agreement Studies (GRRAS) were proposed.",
+   "authors": "Kottner J, Audigé L, Brorson S, Donner A, Gajewski BJ",
+   "journal": "Journal of clinical epidemiology",
+   "year": "2011",
+   "doi": "10.1016/j.jclinepi.2010.03.002",
+   "n_authors": 9,
+   "authors_6": [
+    "Kottner J",
+    "Audigé L",
+    "Brorson S",
+    "Donner A",
+    "Gajewski BJ",
+    "Hróbjartsson A"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "64",
+   "issue": "1",
+   "pages": "96-106"
   },
   "21365461": {
    "status": "resolved",
@@ -2895,6 +3096,25 @@
    "issue": "1",
    "pages": "109-20"
   },
+  "27093702": {
+   "status": "resolved",
+   "title": "Validation of the SCIAN LD-735 wrist blood pressure monitor for home blood pressure monitoring according to the European Society of Hypertension International Protocol revision 2010.",
+   "authors": "Kang YY, Chen Q, Li Y, Wang JG",
+   "journal": "Blood pressure monitoring",
+   "year": "2016",
+   "doi": "10.1097/MBP.0000000000000192",
+   "n_authors": 4,
+   "authors_6": [
+    "Kang YY",
+    "Chen Q",
+    "Li Y",
+    "Wang JG"
+   ],
+   "journal_abbr": "Blood Press Monit",
+   "volume": "21",
+   "issue": "4",
+   "pages": "255-8"
+  },
   "27283160": {
    "status": "resolved",
    "title": "Interrupted time series regression for the evaluation of public health interventions: a tutorial.",
@@ -2913,6 +3133,24 @@
    "issue": "1",
    "pages": "348-355",
    "pmcid": "PMC5407170"
+  },
+  "27330520": {
+   "status": "resolved",
+   "title": "A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research.",
+   "authors": "Koo TK, Li MY",
+   "journal": "Journal of chiropractic medicine",
+   "year": "2016",
+   "doi": "10.1016/j.jcm.2016.02.012",
+   "n_authors": 2,
+   "authors_6": [
+    "Koo TK",
+    "Li MY"
+   ],
+   "journal_abbr": "J Chiropr Med",
+   "volume": "15",
+   "issue": "2",
+   "pages": "155-63",
+   "pmcid": "PMC4913118"
   },
   "27422768": {
    "status": "resolved",
@@ -2951,6 +3189,27 @@
    "pages": "i4919",
    "pmcid": "PMC5062054"
   },
+  "27838682": {
+   "status": "resolved",
+   "title": "Sample Size for Assessing Agreement between Two Methods of Measurement by Bland-Altman Method.",
+   "authors": "Lu MJ, Zhong WH, Liu YX, Miao HZ, Li YC",
+   "journal": "The international journal of biostatistics",
+   "year": "2016",
+   "doi": "10.1515/ijb-2015-0039",
+   "n_authors": 6,
+   "authors_6": [
+    "Lu MJ",
+    "Zhong WH",
+    "Liu YX",
+    "Miao HZ",
+    "Li YC",
+    "Ji MH"
+   ],
+   "journal_abbr": "Int J Biostat",
+   "volume": "12",
+   "issue": "2",
+   "pages": "/j/ijb.2016.12.issue-2/ijb-2015-0039/ijb-2015-0039.xml"
+  },
   "27881078": {
    "status": "resolved",
    "title": "No rationale for 1 variable per 10 events criterion for binary logistic regression analysis.",
@@ -2988,6 +3247,23 @@
    "journal": "Hepatology (Baltimore, Md.)",
    "year": "2017",
    "doi": "10.1002/hep.29302"
+  },
+  "2868172": {
+   "status": "resolved",
+   "title": "Statistical methods for assessing agreement between two methods of clinical measurement.",
+   "authors": "Bland JM, Altman DG",
+   "journal": "Lancet (London, England)",
+   "year": "1986",
+   "doi": null,
+   "n_authors": 2,
+   "authors_6": [
+    "Bland JM",
+    "Altman DG"
+   ],
+   "journal_abbr": "Lancet",
+   "volume": "1",
+   "issue": "8476",
+   "pages": "307-10"
   },
   "29020191": {
    "status": "resolved",
@@ -3060,6 +3336,27 @@
    "issue": "6",
    "pages": "569-573",
    "pmcid": "PMC6098414"
+  },
+  "29386350": {
+   "status": "resolved",
+   "title": "A Universal Standard for the Validation of Blood Pressure Measuring Devices: Association for the Advancement of Medical Instrumentation/European Society of Hypertension/International Organization for Standardization (AAMI/ESH/ISO) Collaboration Statement.",
+   "authors": "Stergiou GS, Alpert B, Mieke S, Asmar R, Atkins N",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "year": "2018",
+   "doi": "10.1161/HYPERTENSIONAHA.117.10237",
+   "n_authors": 24,
+   "authors_6": [
+    "Stergiou GS",
+    "Alpert B",
+    "Mieke S",
+    "Asmar R",
+    "Atkins N",
+    "Eckert S"
+   ],
+   "journal_abbr": "Hypertension",
+   "volume": "71",
+   "issue": "3",
+   "pages": "368-374"
   },
   "29632222": {
    "status": "resolved",
@@ -3398,6 +3695,47 @@
    "issue": "2",
    "pages": "117-128"
   },
+  "33267819": {
+   "status": "resolved",
+   "title": "COSMIN Risk of Bias tool to assess the quality of studies on reliability or measurement error of outcome measurement instruments: a Delphi study.",
+   "authors": "Mokkink LB, Boers M, van der Vleuten CPM, Bouter LM, Alonso J",
+   "journal": "BMC medical research methodology",
+   "year": "2020",
+   "doi": "10.1186/s12874-020-01179-5",
+   "n_authors": 8,
+   "authors_6": [
+    "Mokkink LB",
+    "Boers M",
+    "van der Vleuten CPM",
+    "Bouter LM",
+    "Alonso J",
+    "Patrick DL"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "20",
+   "issue": "1",
+   "pages": "293",
+   "pmcid": "PMC7712525"
+  },
+  "33724674": {
+   "status": "resolved",
+   "title": "Comparison of nighttime measurement schedules using a wrist-type nocturnal home blood pressure monitoring device.",
+   "authors": "Tomitani N, Kanegae H, Kario K",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "year": "2021",
+   "doi": "10.1111/jch.14237",
+   "n_authors": 3,
+   "authors_6": [
+    "Tomitani N",
+    "Kanegae H",
+    "Kario K"
+   ],
+   "journal_abbr": "J Clin Hypertens (Greenwich)",
+   "volume": "23",
+   "issue": "6",
+   "pages": "1144-1149",
+   "pmcid": "PMC8678724"
+  },
   "33780219": {
    "status": "resolved",
    "title": "Identifying Advanced Fibrosis in NAFLD Using Noninvasive Tests: A Systematic Review of Sequential Algorithms.",
@@ -3506,6 +3844,26 @@
    "journal": "British journal of clinical pharmacology",
    "year": "2022",
    "doi": "10.1111/bcp.15103"
+  },
+  "34691394": {
+   "status": "resolved",
+   "title": "Validation of the wrist blood pressure measuring device Omron RS6 (HEM-6221-E) among obese Sudanese patients according to the European Society of Hypertension International Protocol Revision 2010.",
+   "authors": "Ali EA, Omar SM, Ibrahim Y, Al-Wutayd O, Adam I",
+   "journal": "F1000Research",
+   "year": "2020",
+   "doi": "10.12688/f1000research.26442.1",
+   "n_authors": 5,
+   "authors_6": [
+    "Ali EA",
+    "Omar SM",
+    "Ibrahim Y",
+    "Al-Wutayd O",
+    "Adam I"
+   ],
+   "journal_abbr": "F1000Res",
+   "volume": "9",
+   "pages": "1284",
+   "pmcid": "PMC8503788"
   },
   "35014147": {
    "status": "resolved",
@@ -3685,6 +4043,25 @@
    "volume": "43",
    "issue": "1",
    "pages": "207-11"
+  },
+  "35687029": {
+   "status": "resolved",
+   "title": "Validation of the watch-type HUAWEI WATCH D oscillometric wrist blood pressure monitor in adult Chinese.",
+   "authors": "Zhang W, Zhou YN, Zhou Y, Wang JG",
+   "journal": "Blood pressure monitoring",
+   "year": "2022",
+   "doi": "10.1097/MBP.0000000000000608",
+   "n_authors": 4,
+   "authors_6": [
+    "Zhang W",
+    "Zhou YN",
+    "Zhou Y",
+    "Wang JG"
+   ],
+   "journal_abbr": "Blood Press Monit",
+   "volume": "27",
+   "issue": "5",
+   "pages": "353-356"
   },
   "35830032": {
    "status": "resolved",
@@ -4848,6 +5225,28 @@
    "issue": "3",
    "pages": "223-227"
   },
+  "41089983": {
+   "status": "resolved",
+   "title": "A comparison of utility of a wrist-worn blood pressure monitor with arm cuff aneroid sphygmomanometer.",
+   "authors": "Arya DM, Gajjar MD, Anand R, Kumar H, Gupta S",
+   "journal": "Journal of family medicine and primary care",
+   "year": "2025",
+   "doi": "10.4103/jfmpc.jfmpc_323_25",
+   "n_authors": 6,
+   "authors_6": [
+    "Arya DM",
+    "Gajjar MD",
+    "Anand R",
+    "Kumar H",
+    "Gupta S",
+    "Kumari N"
+   ],
+   "journal_abbr": "J Family Med Prim Care",
+   "volume": "14",
+   "issue": "9",
+   "pages": "3698-3702",
+   "pmcid": "PMC12517576"
+  },
   "41101281": {
    "status": "resolved",
    "title": "Effectiveness of mobile health interventions on physical activity management in adults with hypertension: A systematic review and meta-analysis.",
@@ -5050,6 +5449,27 @@
    "volume": "14",
    "pages": "e69546",
    "pmcid": "PMC13011998"
+  },
+  "41881377": {
+   "status": "resolved",
+   "title": "Clinical reliability of a wrist-worn oscillometric ambulatory blood pressure monitor: an independent agreement evaluation.",
+   "authors": "Seoane-Casqueiro Ó, Vázquez-Agra N, Cruces-Sande A, López-Prado E, López-Paz JE",
+   "journal": "Revista clinica espanola",
+   "year": "2026",
+   "doi": "10.1016/j.rceng.2026.502523",
+   "n_authors": 9,
+   "authors_6": [
+    "Seoane-Casqueiro Ó",
+    "Vázquez-Agra N",
+    "Cruces-Sande A",
+    "López-Prado E",
+    "López-Paz JE",
+    "Camafort M"
+   ],
+   "journal_abbr": "Rev Clin Esp (Barc)",
+   "volume": "226",
+   "issue": "5",
+   "pages": "502523"
   },
   "41950472": {
    "status": "resolved",
@@ -5333,6 +5753,28 @@
    "year": "2026",
    "doi": "10.1111/dom.71094"
   },
+  "42434646": {
+   "status": "resolved",
+   "title": "Accuracy Assessment of a Wrist-Worn Oscillometric Blood Pressure Device Applied to the Upper Arm in Children.",
+   "authors": "Mahapatra A, Siddiqui MS, Haseeb M, Sangle AL, Ingale V",
+   "journal": "Cureus",
+   "year": "2026",
+   "doi": "10.7759/cureus.110605",
+   "n_authors": 10,
+   "authors_6": [
+    "Mahapatra A",
+    "Siddiqui MS",
+    "Haseeb M",
+    "Sangle AL",
+    "Ingale V",
+    "Joshi PM"
+   ],
+   "journal_abbr": "Cureus",
+   "volume": "18",
+   "issue": "6",
+   "pages": "e110605",
+   "pmcid": "PMC13353792"
+  },
   "42442791": {
    "status": "resolved",
    "title": "Cardiovascular and renal outcomes of combined SGLT2 inhibitors and GLP-1 receptor agonists versus monotherapy in patients with type 2 diabetes mellitus: a network meta-analysis.",
@@ -5534,6 +5976,27 @@
    "pages": "e0151226",
    "pmcid": "PMC13640955"
   },
+  "42644439": {
+   "status": "resolved",
+   "title": "Wearable wrist-watch type cuff oscillometric blood pressure monitors: consensus statement by the European Society of Hypertension Working Group on blood pressure monitoring.",
+   "authors": "Stergiou GS, Menti A, Asayama K, Kollias A, Parati G",
+   "journal": "Journal of hypertension",
+   "year": "2026",
+   "doi": "10.1097/HJH.0000000000004415",
+   "n_authors": 21,
+   "authors_6": [
+    "Stergiou GS",
+    "Menti A",
+    "Asayama K",
+    "Kollias A",
+    "Parati G",
+    "Schutte AE"
+   ],
+   "journal_abbr": "J Hypertens",
+   "volume": "44",
+   "issue": "10",
+   "pages": "1721-1731"
+  },
   "42659939": {
    "status": "resolved",
    "title": "Efficacy of sodium-glucose cotransporter 2 inhibitors after acute myocardial infarction: Are the benefits limited to patients with diabetes? A systematic review and meta-analysis.",
@@ -5730,6 +6193,26 @@
    "volume": "17",
    "issue": "22",
    "pages": "2635-50"
+  },
+  "9880129": {
+   "status": "resolved",
+   "title": "Accuracy of a new wrist cuff oscillometric blood pressure device: comparisons with intraarterial and mercury manometer measurements.",
+   "authors": "Watson S, Wenzel RR, di Matteo C, Meier B, Lüscher TF",
+   "journal": "American journal of hypertension",
+   "year": "1998",
+   "doi": "10.1016/s0895-7061(98)00188-5",
+   "n_authors": 5,
+   "authors_6": [
+    "Watson S",
+    "Wenzel RR",
+    "di Matteo C",
+    "Meier B",
+    "Lüscher TF"
+   ],
+   "journal_abbr": "Am J Hypertens",
+   "volume": "11",
+   "issue": "12",
+   "pages": "1469-74"
   }
  }
 }

@@ -89,6 +89,8 @@ jobs:
           - { kb: cohort_iptw, node: "test_gia_lap_bien_the_kho[cohort_iptw]" }
           # 06/12/2026 — RCT kết cục đếm (nhị thức âm NB2, offset log thời gian theo dõi): G3 theo Zhu & Lakkis 2014
           - { kb: rct_nhi_thuc_am, node: "test_gia_lap_bien_the_kho[rct_nhi_thuc_am]" }
+          # 06/12/2026 — cắt ngang đồng thuận hai phương pháp đo (Bland–Altman, ±Δ định trước): G3 theo Lu 2016, GRRAS
+          - { kb: cross_sectional_dong_thuan, node: "test_gia_lap_bien_the_kho[cross_sectional_dong_thuan]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

@@ -1,0 +1,1284 @@
+{
+ "schema": "gia_lap/khong_loc_day_du/v1",
+ "truy_van": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab])",
+ "so_hit_that": 124,
+ "so_bai_lay_ve": 124,
+ "ngay_tai": "2026-12-07",
+ "cach": "PubMed E-utilities esearch (sort=date) + esummary, không lọc thiết kế",
+ "ban_ghi": [
+  {
+   "pmid": "43046967",
+   "title": "Performance of AI-based Search Platforms for Identifying Blood Pressure Device Validation Status.",
+   "year": "2026",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Letter"
+   ]
+  },
+  {
+   "pmid": "42656502",
+   "title": "Wearable, cuffless, and portable devices for blood pressure monitoring (2015-2025): a scoping review of technologies, calibration, clinical validation, and regulatory frameworks.",
+   "year": "2026",
+   "journal": "Frontiers in digital health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42644439",
+   "title": "Wearable wrist-watch type cuff oscillometric blood pressure monitors: consensus statement by the European Society of Hypertension Working Group on blood pressure monitoring.",
+   "year": "2026",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Consensus Statement",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42629488",
+   "title": "Evaluation of Alysis-001 cuffless blood pressure estimation algorithm against the European Society of Hypertension awake/asleep test criteria in hypertensive patients.",
+   "year": "2026",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42536974",
+   "title": "Wearable Devices for Monitoring and Management of Comorbid Obstructive Sleep Apnea and Hypertension: Scoping Review.",
+   "year": "2026",
+   "journal": "JMIR mHealth and uHealth",
+   "pubtypes": [
+    "Journal Article",
+    "Scoping Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "42434646",
+   "title": "Accuracy Assessment of a Wrist-Worn Oscillometric Blood Pressure Device Applied to the Upper Arm in Children.",
+   "year": "2026",
+   "journal": "Cureus",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42274189",
+   "title": "Photoplethysmography based remote cardiac blood pressure monitoring compared with 24-h ambulatory blood pressure monitoring.",
+   "year": "2026",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Clinical Study",
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41881377",
+   "title": "Clinical reliability of a wrist-worn oscillometric ambulatory blood pressure monitor: an independent agreement evaluation.",
+   "year": "2026",
+   "journal": "Revista clinica espanola",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Comparative Study"
+   ]
+  },
+  {
+   "pmid": "41833354",
+   "title": "[Latent class analysis of ICU-acquired weakness in mechanically ventilated patients and its influencing factors].",
+   "year": "2026",
+   "journal": "Zhonghua wei zhong bing ji jiu yi xue",
+   "pubtypes": [
+    "Journal Article",
+    "English Abstract",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "41514019",
+   "title": "Comparison of two validated oscillometric devices in a home-like setup reveals pronounced blood pressure differences and reduced precision.",
+   "year": "2026",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Comparative Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41263383",
+   "title": "Accuracy and Reduced Sleep Disruption of a Wearable Smartwatch for Nocturnal Blood Pressure Monitoring: A Validation Study.",
+   "year": "2025",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41248137",
+   "title": "Comparison of patients' acceptance of cuff-based vs wearable 24-hour ambulatory blood pressure monitoring devices: A multi-method study.",
+   "year": "2025",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Comparative Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41089983",
+   "title": "A comparison of utility of a wrist-worn blood pressure monitor with arm cuff aneroid sphygmomanometer.",
+   "year": "2025",
+   "journal": "Journal of family medicine and primary care",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40903536",
+   "title": "Current status of the use of validated home blood pressure monitoring devices among Korean patients with hypertension.",
+   "year": "2025",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40866549",
+   "title": "Accuracy of a wearable watch-type oscillometric blood pressure monitor in rest and ambulatory blood pressure measurements.",
+   "year": "2025",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40703134",
+   "title": "Assessment of photoplethysmography-based blood pressure determinations during long-term and short-term remote cardiac monitoring: the RECAMO study.",
+   "year": "2025",
+   "journal": "European heart journal. Digital health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40370706",
+   "title": "The quest for blood pressure markers in photoplethysmography and its applications in digital health.",
+   "year": "2025",
+   "journal": "Frontiers in digital health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39807594",
+   "title": "Validation Status of Electronic Sphygmomanometers in China: A National Survey.",
+   "year": "2025",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39749057",
+   "title": "The Role of Wearable Devices in Blood Pressure Monitoring and Hypertension Management: A Systematic Review.",
+   "year": "2024",
+   "journal": "Cureus",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "38187511",
+   "title": "Is the Blood Pressure-Enabled Smartwatch Ready to Drive Precision Medicine? Supporting Findings From a Validation Study.",
+   "year": "2023",
+   "journal": "Cardiology research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38112747",
+   "title": "Performance of wearable watch-type home blood pressure measurement devices in a real-world clinical sample.",
+   "year": "2024",
+   "journal": "Clinical research in cardiology : official journal of the German Cardiac Society",
+   "pubtypes": [
+    "Journal Article",
+    "Comparative Study"
+   ]
+  },
+  {
+   "pmid": "37405672",
+   "title": "Accuracy of wearable electronic device compared to manual and automatic methods of blood pressure determination.",
+   "year": "2023",
+   "journal": "Medical & biological engineering & computing",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37061569",
+   "title": "Method-comparison study between a watch-like sensor and a cuff-based device for 24-h ambulatory blood pressure monitoring.",
+   "year": "2023",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37050750",
+   "title": "Clinical Study of Continuous Non-Invasive Blood Pressure Monitoring in Neonates.",
+   "year": "2023",
+   "journal": "Sensors (Basel, Switzerland)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36675670",
+   "title": "Validations of Blood Pressure Measuring Devices Using Recognized Protocols.",
+   "year": "2022",
+   "journal": "Journal of personalized medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "35906364",
+   "title": "Multiparametric cloth-based wearable, SimpleSense, estimates blood pressure.",
+   "year": "2022",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35760957",
+   "title": "Industry perspectives on the global use of validated blood pressure measuring devices.",
+   "year": "2023",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "35687029",
+   "title": "Validation of the watch-type HUAWEI WATCH D oscillometric wrist blood pressure monitor in adult Chinese.",
+   "year": "2022",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35090399",
+   "title": "Choice of home blood pressure monitoring device: the role of device characteristics among Alaska Native and American Indian peoples.",
+   "year": "2022",
+   "journal": "BMC cardiovascular disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Randomized Controlled Trial",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "34691394",
+   "title": "Validation of the wrist blood pressure measuring device Omron RS6 (HEM-6221-E) among obese Sudanese patients according to the European Society of Hypertension International Protocol Revision 2010.",
+   "year": "2020",
+   "journal": "F1000Research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34418278",
+   "title": "Reproducibility of nighttime home blood pressure measured by a wrist-type nocturnal home blood pressure monitoring device.",
+   "year": "2021",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34370782",
+   "title": "Patient preferences for ambulatory blood pressure monitoring devices: Wrist-type or arm-type?",
+   "year": "2021",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34167348",
+   "title": "Home Blood Pressure Monitoring Devices: Device Performance in an Alaska Native and American Indian Population.",
+   "year": "2021",
+   "journal": "Journal of aging and health",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "34143867",
+   "title": "Twenty-Four-Hour Ambulatory Blood Pressure Measurement Using a Novel Noninvasive, Cuffless, Wireless Device.",
+   "year": "2021",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34128489",
+   "title": "Validation of the BPro radial pulse waveform acquisition device in pregnancy and gestational hypertensive disorders.",
+   "year": "2021",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33724674",
+   "title": "Comparison of nighttime measurement schedules using a wrist-type nocturnal home blood pressure monitoring device.",
+   "year": "2021",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33589759",
+   "title": "Home blood pressure monitors owned by participants in a large decentralised clinical trial in hypertension: the Treatment In Morning versus Evening (TIME) study.",
+   "year": "2022",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33470646",
+   "title": "Comparison of a tonometric with an oscillometric blood pressure monitoring device over 24 hours of ambulatory use.",
+   "year": "2021",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33450145",
+   "title": "Simultaneous self-monitoring comparison of a supine algorithm-equipped wrist nocturnal home blood pressure monitoring device with an upper arm device.",
+   "year": "2021",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33018979",
+   "title": "Are cuffless devices challenged enough? Design of a validation protocol for ambulatory blood pressure monitors at the wrist: the case of the Aktiia Bracelet.",
+   "year": "2020",
+   "journal": "Annual International Conference of the IEEE Engineering in Medicine and Biology Society. IEEE Engineering in Medicine and Biology Society. Annual International Conference",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32447831",
+   "title": "Validation of a wrist-type home nocturnal blood pressure monitor in the sitting and supine position according to the ANSI/AAMI/ISO81060-2:2013 guidelines: Omron HEM-9601T.",
+   "year": "2020",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32282114",
+   "title": "Wrist devices with both accuracy and feasibility, new option to measure nocturnal blood pressure?",
+   "year": "2020",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "32280272",
+   "title": "Comparison of Ambulatory Tonometric and Oscillometric Blood Pressure Monitoring in Hypertensive Patients.",
+   "year": "2020",
+   "journal": "Integrated blood pressure control",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32275193",
+   "title": "Nonvalidated Home Blood Pressure Devices Dominate the Online Marketplace in Australia: Major Implications for Cardiovascular Risk Management.",
+   "year": "2020",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32141969",
+   "title": "Recommendations for blood pressure measurement in large arms in research and clinical practice: position paper of the European society of hypertension working group on blood pressure monitoring and cardiovascular variability.",
+   "year": "2020",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Consensus Statement"
+   ]
+  },
+  {
+   "pmid": "31955505",
+   "title": "The first study comparing a wearable watch-type blood pressure monitor with a conventional ambulatory blood pressure monitor on in-office and out-of-office settings.",
+   "year": "2020",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31628788",
+   "title": "Validation and Acceptability of a Cuffless Wrist-Worn Wearable Blood Pressure Monitoring Device Among Users and Health Care Professionals: Mixed Methods Study.",
+   "year": "2019",
+   "journal": "JMIR mHealth and uHealth",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30881007",
+   "title": "Validation of two automatic devices, Omron HEM-6232T and HEM-6181, for self-measurement of blood pressure at the wrist according to the ANSI/AAMI/ISO 81060-2:2013 protocol and the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2019",
+   "journal": "Vascular health and risk management",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "30803128",
+   "title": "Validation of two watch-type wearable blood pressure monitors according to the ANSI/AAMI/ISO81060-2:2013 guidelines: Omron HEM-6410T-ZM and HEM-6410T-ZL.",
+   "year": "2019",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30385600",
+   "title": "Blood Pressure Recording Practices Among Dental Hygiene Students.",
+   "year": "2018",
+   "journal": "Journal of dental hygiene : JDH",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29695375",
+   "title": "A Comparison and Calibration of a Wrist-Worn Blood Pressure Monitor for Patient Management: Assessing the Reliability of Innovative Blood Pressure Devices.",
+   "year": "2018",
+   "journal": "Journal of medical Internet research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29556094",
+   "title": "Home sphygmomanometers can help in the control of blood pressure: a nationwide field survey.",
+   "year": "2018",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28926362",
+   "title": "Validation of the Pangao PG-800A36 automatic wrist blood pressure monitor according to the European Society of Hypertension and the British Hypertension Society protocols.",
+   "year": "2018",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "30556049",
+   "title": "SeismoWatch: Wearable Cuffless Blood Pressure Monitoring Using Pulse Transit Time.",
+   "year": "2017",
+   "journal": "Proceedings of the ACM on interactive, mobile, wearable and ubiquitous technologies",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28430848",
+   "title": "An Assessment of the Accuracy of Home Blood Pressure Monitors When Used in Device Owners.",
+   "year": "2017",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28383290",
+   "title": "Validation of the AVITA BPM17 wrist blood pressure monitor for home blood pressure monitoring according to the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2017",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "28328581",
+   "title": "Validation of the G.LAB MD2231 digital automatic wrist blood pressure monitor according to multiple protocols.",
+   "year": "2017",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "28177942",
+   "title": "Validation of the G.LAB MD2200 wrist blood pressure monitor according to the European Society of Hypertension, the British Hypertension Society, and the International Organization for Standardization Protocols.",
+   "year": "2017",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "27409075",
+   "title": "Proceedings of the 3rd IPLeiria's International Health Congress : Leiria, Portugal. 6-7 May 2016.",
+   "year": "2016",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27093702",
+   "title": "Validation of the SCIAN LD-735 wrist blood pressure monitor for home blood pressure monitoring according to the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2016",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "26998590",
+   "title": "The German Hypertension League (Deutsche Hochdruckliga) Quality Seal Protocol for blood pressure-measuring devices: 15-year experience and results from 105 devices for home blood pressure control.",
+   "year": "2016",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "29087056",
+   "title": "[Validation of the Omron HEM-650 wrist blood pressure device using the British Hypertension Society protocol in emergency patients in Hong Kong].",
+   "year": "2015",
+   "journal": "Emergencias : revista de la Sociedad Espanola de Medicina de Emergencias",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26162371",
+   "title": "Association of hypertension with physical factors of wrist pulse waves using a computational approach: a pilot study.",
+   "year": "2015",
+   "journal": "BMC complementary and alternative medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25768063",
+   "title": "Validation of the A&D BP UB-543 wrist device for home blood pressure measurement according to the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2015",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "25419936",
+   "title": "Validation of the Pangao PG-800A11 wrist device assessed according to the European Society of Hypertension and the British Hypertension Society protocols.",
+   "year": "2015",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "25000543",
+   "title": "Comparison of the Omron RS6 wrist blood pressure monitor with the positioning sensor on or off with a standard mercury sphygmomanometer.",
+   "year": "2014",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "24695213",
+   "title": "Validation of the AVITA BPM15S wrist blood pressure monitor for home blood pressure monitoring according to the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2014",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "26245425",
+   "title": "An analysis of blood pressure measurement in a primary care hospital in Swaziland.",
+   "year": "2014",
+   "journal": "African journal of primary health care & family medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "24361919",
+   "title": "Validation of the iHealth BP7 wrist blood pressure monitor, for self-measurement, according to the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2014",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "23897073",
+   "title": "Impact of atrial fibrillation on the accuracy of oscillometric blood pressure monitoring.",
+   "year": "2013",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "23822652",
+   "title": "Measuring accuracy of sphygmomanometers in the medical practices of Swiss primary care physicians.",
+   "year": "2013",
+   "journal": "The European journal of general practice",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23745050",
+   "title": "Validation of Omron RS8, RS6, and RS3 home blood pressure monitoring devices, in accordance with the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2013",
+   "journal": "Vascular health and risk management",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "23681205",
+   "title": "Validation of the A&D BP UB-542 wrist device for home blood pressure measurement according to the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2013",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "23077972",
+   "title": "Ambulatory blood pressure monitoring: importance of sampling rate and duration--48 versus 24 hours--on the accurate assessment of cardiovascular risk.",
+   "year": "2013",
+   "journal": "Chronobiology international",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22968108",
+   "title": "Validation of the Rossmax S150 wrist blood pressure monitor for home blood pressure monitoring according to the European Society of Hypertension International Protocol revision 2010.",
+   "year": "2012",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "22185959",
+   "title": "Validation of the Kingyield BP210 wrist blood pressure monitor for home blood pressure monitoring according to the European Society of Hypertension-International Protocol.",
+   "year": "2012",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "22174581",
+   "title": "Validation of four automatic devices for self-measurement of blood pressure according to the international protocol of the European Society of Hypertension.",
+   "year": "2011",
+   "journal": "Vascular health and risk management",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "20827174",
+   "title": "Validation of the TRANSTEK TMB-988 wrist blood pressure monitor for home blood pressure monitoring according to the International protocol.",
+   "year": "2010",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "20730264",
+   "title": "Validity of a wrist digital monitor for blood pressure measurement in comparison to a mercury sphygmomanometer.",
+   "year": "2010",
+   "journal": "Arquivos brasileiros de cardiologia",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "20463830",
+   "title": "The impact of arm position and pulse pressure on the validation of a wrist-cuff blood pressure measurement device in a high risk population.",
+   "year": "2010",
+   "journal": "International journal of general medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "20167030",
+   "title": "Does \"hidden undercuffing\" occur among obese patients? Effect of arm sizes and other predictors of the difference between wrist and upper arm blood pressures.",
+   "year": "2010",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "20050101",
+   "title": "Validation of four automatic devices for self-measurement of blood pressure according to the International Protocol: the Pic Indolor Personal Check, Comfort Check, My Check and Travel Check.",
+   "year": "2009",
+   "journal": "Blood pressure. Supplement",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "20032779",
+   "title": "Validation of three automatic devices for self-measurement of blood pressure according to the International Protocol: The Omron M3 Intellisense (HEM-7051-E), the Omron M2 Compact (HEM 7102-E), and the Omron R3-I Plus (HEM 6022-E).",
+   "year": "2010",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "19473485",
+   "title": "Reproducibility of wrist home blood pressure measurement with position sensor and automatic data storage.",
+   "year": "2009",
+   "journal": "BMC cardiovascular disorders",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "19454865",
+   "title": "Validation of the Health & Life HL168JD wrist blood pressure monitor for home blood pressure monitoring according to the International Protocol.",
+   "year": "2009",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "19262198",
+   "title": "Validation of the SAW-102 wrist home blood pressure monitor according to the protocols of the British Hypertension Society, the Association for the Advancement of Medical Instrumentation, and the European Society of Hypertension.",
+   "year": "2009",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "19092843",
+   "title": "The impact of pulse pressure on the accuracy of wrist blood pressure measurement.",
+   "year": "2009",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "18568690",
+   "title": "Self-measurement of blood pressure at home: is it reliable?",
+   "year": "2008",
+   "journal": "Blood pressure",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "18199925",
+   "title": "Trial of validation of two devices for self-measurement of blood pressure according to the European Society of Hypertension International Protocol: the Citizen CH-432B and the Citizen CH-656C.",
+   "year": "2008",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "17625396",
+   "title": "Validation of the Omron M5-I, R5-I and HEM-907 automated blood pressure monitors in elderly individuals according to the International Protocol of the European Society of Hypertension.",
+   "year": "2007",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "17353656",
+   "title": "Validation of the Samsung SBM-100A and Microlife BP 3BU1-5 wrist blood pressure measuring devices in adults according to the International Protocol.",
+   "year": "2007",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "17338963",
+   "title": "A comparative study of an ambulatory blood pressure measuring device and a wrist blood pressure monitor with a position sensor versus a mercury sphygmomanometer.",
+   "year": "2007",
+   "journal": "European journal of internal medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "17303987",
+   "title": "Validation of the Braun BP 3550 wrist blood pressure measuring device with a position sensor and an EasyClick cuff according to the International Protocol in adults.",
+   "year": "2007",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "17263224",
+   "title": "[Value of blood pressure of adults depending on method of measurement].",
+   "year": "2006",
+   "journal": "Polskie Archiwum Medycyny Wewnetrznej",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "17106320",
+   "title": "Validation of the A&D wrist-cuff UB-511 (UB-512) device for self-measurement of blood pressure.",
+   "year": "2006",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Clinical Trial, Phase I",
+    "Clinical Trial, Phase II",
+    "Clinical Trial, Phase III",
+    "Clinical Trial, Phase IV",
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "16702826",
+   "title": "Validation of two automatic devices for self-measurement of blood pressure according to the International Protocol of the European Society of Hypertension: the Omron M6 (HEM-7001-E) and the Omron R7 (HEM 637-IT).",
+   "year": "2006",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "16534412",
+   "title": "Validation of the Omron 637IT wrist blood pressure measuring device with a position sensor according to the International Protocol in the elderly.",
+   "year": "2006",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "16534411",
+   "title": "Clinical evaluation of the Braun BP 3000 Easy Click according to the ANSI/AAMI SP 10:2002.",
+   "year": "2006",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "16534409",
+   "title": "Validation of the Omron 637IT wrist blood pressure measuring device with a position sensor according to the International Protocol in adults and obese adults.",
+   "year": "2006",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "16220746",
+   "title": "[Systolic blood pressures are not comparable when home blood pressure is measured with a wrist or an arm validated monitor].",
+   "year": "2005",
+   "journal": "Archives des maladies du coeur et des vaisseaux",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "16126560",
+   "title": "Prevalence of home blood pressure measurement among selected hypertensive patients: results of a multicenter survey from six hospital outpatient hypertension clinics in Italy.",
+   "year": "2005",
+   "journal": "Blood pressure",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "15812253",
+   "title": "Inaccuracy of wrist-cuff oscillometric blood pressure devices: an arm position artefact?",
+   "year": "2005",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Clinical Trial",
+    "Controlled Clinical Trial",
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "15779837",
+   "title": "Validation of a noninvasive blood pressure monitoring device in normotensive and hypertensive pediatric intensive care patients.",
+   "year": "2004",
+   "journal": "Journal of clinical monitoring and computing",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "15021076",
+   "title": "Clinical evaluation of an automated oscillometric blood pressure wrist device.",
+   "year": "2004",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Comparative Study",
+    "Evaluation Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "15021075",
+   "title": "Accuracy of the Omron RX-M, an automated blood pressure measuring device, measuring blood pressure at the wrist, according to a modified British Hypertension Society protocol.",
+   "year": "2004",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "14732910",
+   "title": "[Oscillometric wrist devices: comparison with the standard mercury sphygmomanometer and estimate of the \"supine\" error].",
+   "year": "2003",
+   "journal": "Giornale italiano di nefrologia : organo ufficiale della Societa italiana di nefrologia",
+   "pubtypes": [
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "14694700",
+   "title": "Patient self-monitoring of blood pressure in general practice: the 'inverse white-coat' response.",
+   "year": "2003",
+   "journal": "The British journal of general practice : the journal of the Royal College of General Practitioners",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "14621179",
+   "title": "Japanese society of hypertension (JSH) guidelines for self-monitoring of blood pressure at home.",
+   "year": "2003",
+   "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+   "pubtypes": [
+    "Guideline",
+    "Journal Article",
+    "Practice Guideline"
+   ]
+  },
+  {
+   "pmid": "12409888",
+   "title": "Wrist blood pressure-measuring devices: a comparative study of accuracy with a standard auscultatory method using a mercury manometer.",
+   "year": "2002",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Comparative Study",
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "12119797",
+   "title": "Principles and techniques of blood pressure measurement.",
+   "year": "2002",
+   "journal": "Cardiology clinics",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "11910297",
+   "title": "Accuracy and reliability of wrist-cuff devices for self-measurement of blood pressure.",
+   "year": "2002",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "11799428",
+   "title": "Validation study of an automated wrist monitor, omron model HEM-608, compared with the standard methods for blood pressure measurement.",
+   "year": "2001",
+   "journal": "Arquivos brasileiros de cardiologia",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "10953991",
+   "title": "Comparison of wrist blood pressure measurement with conventional sphygmomanometry at a cardiology outpatient clinic.",
+   "year": "2000",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Evaluation Study",
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "10731853",
+   "title": "[Measuring blood pressure at the upper arm and wrist: are there differences?].",
+   "year": "2000",
+   "journal": "Praxis",
+   "pubtypes": [
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "10386242",
+   "title": "Comparison of oscillometric blood pressure measurements at the wrist with an upper-arm auscultatory mercury sphygmomanometer.",
+   "year": "1999",
+   "journal": "Clinical and experimental pharmacology & physiology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "10212375",
+   "title": "Accuracy and 'range of uncertainty' of oscillometric blood pressure monitors around the upper arm and the wrist.",
+   "year": "1998",
+   "journal": "Blood pressure monitoring",
+   "pubtypes": [
+    "Clinical Trial",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "9880129",
+   "title": "Accuracy of a new wrist cuff oscillometric blood pressure device: comparisons with intraarterial and mercury manometer measurements.",
+   "year": "1998",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "9037325",
+   "title": "Factors confounding assessment of ambulatory blood pressure monitors, studied during formal evaluation of the Tycos Quiet-Trak.",
+   "year": "1997",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "9051227",
+   "title": "Evaluation of instruments for noninvasive blood pressure monitoring of the wrist.",
+   "year": "1997",
+   "journal": "Biomedical instrumentation & technology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "8866385",
+   "title": "Blood pressure monitoring during pregnancy. Accuracy of portable devices designed for obese patients.",
+   "year": "1996",
+   "journal": "The Journal of reproductive medicine",
+   "pubtypes": [
+    "Clinical Trial",
+    "Comparative Study",
+    "Controlled Clinical Trial",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "9173653",
+   "title": "[Evaluation of the accuracy of arterial pressure measurements with different types of devices used for self-monitoring].",
+   "year": "1996",
+   "journal": "Wiadomosci lekarskie (Warsaw, Poland : 1960)",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "8896307",
+   "title": "Automated blood pressure measurement in special situations: patients with chronic atrial fibrillation or chronic aortic regurgitation.",
+   "year": "1996",
+   "journal": "Zeitschrift fur Kardiologie",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "8525669",
+   "title": "[Comparison of invasive blood pressure measurement in the aorta with indirect oscillometric blood pressure measurement at the wrist and forearm].",
+   "year": "1995",
+   "journal": "Zeitschrift fur Kardiologie",
+   "pubtypes": [
+    "Comparative Study",
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "7550500",
+   "title": "A hydrostatic method assessing accuracy and reliability while revealing asymmetry in blood pressure measurements.",
+   "year": "1995",
+   "journal": "Biomedical instrumentation & technology",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  }
+ ]
+}

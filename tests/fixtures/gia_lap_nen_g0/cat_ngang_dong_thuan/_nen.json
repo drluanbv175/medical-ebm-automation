@@ -1,0 +1,7 @@
+{
+  "luc": "2026-12-07T04:13:30+07:00",
+  "study": "ZZCANARY-CAT-NGANG-DONG-THUAN",
+  "topic": "Đồng thuận huyết áp tâm thu đo bằng máy cổ tay tự động và máy bắp tay tự động đã kiểm định ở người tăng huyết áp điều trị ngoại trú: nghiên cứu cắt ngang",
+  "query_en": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab])",
+  "base_query": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab])"
+}

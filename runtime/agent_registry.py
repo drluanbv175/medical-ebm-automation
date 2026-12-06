@@ -360,8 +360,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # ap_canh_tranh, khối G7 STROBE 14c/16a) — sinh lại manifest.
 # 06/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M3 trọn vòng IPTW.
 # 06/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M4 trọn vòng nhị thức âm.
+# 07/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M5 trọn vòng đồng thuận Bland–Altman.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "dd42dd4bcdac5d479ffa508af483baa0a1fd5b12f24e9dd4f8592260c0957b53"
+    "07f514b280bfef5030cdb833a70dc6d692836c8cd3682fdcd6aaf7455a54cec0"
 )
 
 MINIMUM_AGENT_COUNT = 64

@@ -1250,8 +1250,11 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
     return _them_bien_vai_tro(sap, khung)
 
 
+# 06/12/2026 (trọn vòng đồng thuận M5): «phep_do_so_sanh» — giá trị của phương pháp so sánh trên cùng người; thiếu tên
+# biến ở §4 ⇒ MT-09 «SAP chưa gọi đúng tên biến».
 _NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời gian theo dõi"), ("su_kien", "biến sự kiện"),
-                          ("trong_so", "biến trọng số"), ("bo_ghep", "biến mã bộ ghép"))
+                          ("trong_so", "biến trọng số"), ("bo_ghep", "biến mã bộ ghép"),
+                          ("phep_do_so_sanh", "biến đo bằng phương pháp so sánh"))
 
 
 def _them_bien_vai_tro(sap: str, khung) -> str:
@@ -1311,7 +1314,7 @@ def _khung_sap(out, meta):
         "bien_phan_tich": [f"`{b}` ({khai.get(b) or b})" for b in phan_tich],
         "bien_imputation": [b for b in ([vt.get("ket_cuc")] + phan_tich) if b],
         "khai_niem": khai,
-        "bien_cau_truc": {k: vt.get(k) for k in ("cum", "thoi_gian", "su_kien", "trong_so", "bo_ghep")},
+        "bien_cau_truc": {k: vt.get(k) for k, _ in _NHAN_VAI_TRO_CAU_TRUC},
         "bien_mo_ta": list(vt.get("mo_ta") or []),
         "dinh_nghia_thay_the": _DTT_tu_ma_tran(dong_mt),
         # 05/12/2026: ma trận ĐẠT có mặt ⇒ §9 nói rõ «không có» khi ma trận không khai định nghĩa thay thế nào

@@ -1507,7 +1507,9 @@ _VAI_TRO_SPSS = {"ket_cuc_chinh": "TARGET", "ket_cuc_phu": "TARGET", "thoi_gian"
                  "phoi_nhiem": "INPUT", "yeu_to": "INPUT", "hiep_bien": "INPUT", "phan_tang": "INPUT",
                  "mo_ta": "INPUT", "dinh_nghia_thay_the": "INPUT", "tuan_thu_de_cuong": "INPUT", "cum": "NONE",
                  "trong_so": "NONE", "bo_ghep": "NONE", "bien_ghep": "INPUT", "do_truoc": "INPUT",
-                 "lan_do": "TARGET"}
+                 "lan_do": "TARGET",
+                 # 06/12/2026 (M5): phép đo bằng phương pháp so sánh — cùng đại lượng với kết cục chính (Bland–Altman)
+                 "phep_do_so_sanh": "TARGET"}
 
 
 def _so_hay_none(x) -> float | None:
@@ -1579,9 +1581,9 @@ def thuoc_tinh_ky_vong(b: dict) -> dict[str, str]:
 
 #: Một biến có thể nằm ở nhiều dòng ma trận (vd tuổi: mô tả ở MT1, yếu tố ở MT3) ⇒ vai trò gộp theo thứ tự ưu tiên;
 #: vai trò ĐẦU quyết định VARIABLE ROLE.
-UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "lan_do", "do_truoc", "phoi_nhiem", "yeu_to", "hiep_bien",
-                   "phan_tang", "cum", "thoi_gian", "su_kien", "trong_so", "dinh_nghia_thay_the", "tuan_thu_de_cuong",
-                   "bo_ghep", "bien_ghep", "mo_ta")
+UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "lan_do", "do_truoc", "phep_do_so_sanh", "phoi_nhiem", "yeu_to",
+                   "hiep_bien", "phan_tang", "cum", "thoi_gian", "su_kien", "trong_so", "dinh_nghia_thay_the",
+                   "tuan_thu_de_cuong", "bo_ghep", "bien_ghep", "mo_ta")
 
 
 def vai_tro_spss(b: dict) -> str:
