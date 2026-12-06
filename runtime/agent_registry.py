@@ -365,7 +365,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 07/12/2026: chép 2 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — công cụ chia mảnh sổ đột biến (CI).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "d275e2122277f2329671b94d129519e525d7f41df5a21012b02a33baf5872817"
+    "86f97716f5710f00d5edbea0228db67d13bea7ef8fec7ea72cc23779193a2329"
 )
 
 MINIMUM_AGENT_COUNT = 64

@@ -24,7 +24,7 @@ path,sha256,size_bytes
 .claude/agents/dieu-phoi-g8.md,15e4a58a32c796a97ea116982cd663f20fb04faa4568c13926d78326a8b35b37,24203
 .claude/agents/dieu-phoi-g9.md,9429bf2c4a8ef0dbffab9ee0561c6af504f43bf9df955fe217913d50eec2aee1,25138
 .claude/agents/dieu-phoi-lam-sang.md,02820231f7dc6ce7505151d4a9e171f9608e21f25be43cebc8a3eb083a0dff00,41712
-.claude/agents/dieu-phoi-nghien-cuu.md,515acd6079aaaf8bbffb421b1f36480d3303b1530d72695bb4c6b366938ff1a6,149772
+.claude/agents/dieu-phoi-nghien-cuu.md,cb809c44e59ea819cae5a48a2d1f30f00fd8fea7e94648996cdc8f4c7be4f538,149770
 .claude/agents/du-phong-tam-soat.md,327b1f48fe71244f631bf2b9a804e463bc3ade68a860201e44d55d47ff2de983,21628
 .claude/agents/giam-khao-cong.md,4d2d4d8a5a543d022a9e7476eeea5571cc4e2fbb6f4869226c492a4d4d5c56b2,15824
 .claude/agents/hieu-dinh-song-ngu.md,6a05119caa9472f583e2533d25c7b42ac5969b1d51eb09868f069e89f8ab2054,21437
@@ -49,7 +49,7 @@ path,sha256,size_bytes
 .claude/agents/quyet-dinh-chung.md,c2f3d644520a43d3ba1e0f6bebacbedbe6150cdd847dac978d0ae964263c819a,18143
 .claude/agents/sang-loc-co-do.md,72008e0f2cef6ce0bf71e2fbb3e3c40fca260df27d800e81bb7ed2346e89ecf9,32547
 .claude/agents/so-cai-ghi-nho.md,3e2f45c34e9b53a42951d3ec8614c24d5090812ed0b38445ba02100be5a78944,25933
-.claude/agents/tham-dinh-dau-ra.md,db24e87248c68420cd031c5eae3bebbbc6d6f552e042e6e3ab361922c884f7bb,55608
+.claude/agents/tham-dinh-dau-ra.md,45d9cc7326eb7b9b76eaead4321a7ea3344bbcc0e8b4ca395c885a3b2da3d8ff,55604
 .claude/agents/tham-dinh-do-chinh-xac-chan-doan.md,6507cf51af6a8201782149c69a1baef8978cc0c3ecf3709283cffe97e9933c81,25800
 .claude/agents/tham-dinh-grade-nnt.md,e05956dccb85c18afb78f5c5795d25c5d9defa4af278b0a3b60703f30b041551,34385
 .claude/agents/tham-dinh-phe-binh.md,c06417cb5f5a4221c27d88546047f1e4834c9140c1d0f5584dd9e61b549b76c4,28561
