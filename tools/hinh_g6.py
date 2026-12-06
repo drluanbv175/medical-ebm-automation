@@ -449,8 +449,12 @@ def _so_do_luong(study: str, d: Path, thu_muc: Path, chi_muc: Optional[Dict[str,
                 meta = {}
             meta = meta if isinstance(meta, dict) else {}
             hoi_cuu = VB.la_hoi_cuu(meta)
-            # 05/12/2026: trước–sau hai mẫu độc lập ⇒ mỗi thời kỳ một nhánh (không có «lần đo sau» của cùng người)
-            VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, ghep_cap=VB.ghep_cap_luong(tk, meta))
+            import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+            # 05/12/2026: trước–sau hai mẫu độc lập ⇒ mỗi thời kỳ một nhánh (không có «lần đo sau» của cùng người);
+            # biến thể có mẫu riêng (bắt chéo — hộp theo trình tự và giai đoạn, CONSORT crossover 2019 13a)
+            VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, ghep_cap=VB.ghep_cap_luong(tk, meta),
+                                   bien_the=BTTK.mau_so_do_luong(meta))
             ket.append({**goc, "trang_thai": "CHUA_DU_SO", "ly_do": f"đã tạo mẫu {p.name} theo chuẩn"
                         + (" (hồ sơ có sẵn: khung mẫu → tiêu chuẩn lựa chọn → loại trừ → phân tích)" if hoi_cuu else "")
                         + " — điền cột n bằng số THẬT từ sổ sàng lọc rồi chạy lại G6"})

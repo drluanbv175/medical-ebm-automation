@@ -57,13 +57,32 @@ def kiem_chuan_bao_cao(j: Dict[str, Any]) -> List[str]:
     if not isinstance(cb, dict) or cb.get("loi") or "bao_cao_thieu" not in cb or "ban_thao_thieu" not in cb:
         return [f"chuẩn báo cáo theo mục CHƯA ĐO: {(cb or {}).get('loi') if isinstance(cb, dict) else 'thiếu khoá'}"]
     loi = []
+    # 05/12/2026: chuẩn CƠ SỞ của thiết kế/biến thể mà K18 không có tiêu chí (vd chuẩn riêng của biến thể chưa có bảng
+    # mục gốc) — «chưa đo được» là trượt, không im lặng như đạt. Chuẩn CÓ ĐIỀU KIỆN chưa đo nằm ở `chua_do_dieu_kien`
+    # (`canh_bao_chuan_bao_cao` in ⚪). Báo cáo cũ không có khoá này ⇒ không suy diễn.
+    chua_do = cb.get("chua_do_chuan") or {}
     for loai, ten in (("ban_thao", "bản thảo"), ("bao_cao", "báo cáo tổng hợp")):
         thieu = sorted(set(cb.get(f"{loai}_thieu") or []))
         if thieu:
             loi.append(f"{ten} thiếu mục chuẩn báo cáo: {', '.join(thieu)}")
+        if isinstance(chua_do, dict) and chua_do.get(loai):
+            loi.append(f"{ten}: chuẩn báo cáo CHƯA ĐO ĐƯỢC (không có tiêu chí K18): {', '.join(chua_do[loai])}")
     if cb.get("bao_cao_cau_truc"):
         loi.append(f"cấu trúc báo cáo tổng hợp: {'; '.join(map(str, cb['bao_cao_cau_truc']))[:200]}")
     return loi
+
+
+def canh_bao_chuan_bao_cao(j: Dict[str, Any]) -> List[str]:
+    """Dòng ⚪ (không chặn, KHÔNG tính là đạt): chuẩn báo cáo CÓ ĐIỀU KIỆN mà K18 chưa có tiêu chí — cùng luật với K17
+    (`kiem_chuan_de_cuong_theo_muc.canh_bao_k17`: chuẩn có điều kiện chưa đo là cảnh báo, chuẩn cơ sở chưa đo là lỗi).
+    Ví dụ: CONSORT-ROUTINE 2021 thay RECORD cho thử nghiệm dùng dữ liệu thu thập thường quy."""
+    cb = j.get("chuan_bao_cao")
+    dk = cb.get("chua_do_dieu_kien") if isinstance(cb, dict) else None
+    if not isinstance(dk, dict):
+        return []
+    return [f"⚪ {ten}: chuẩn có điều kiện CHƯA ĐO ĐƯỢC (không có tiêu chí K18, không tính là đạt): "
+            f"{', '.join(dk[loai])}" for loai, ten in (("ban_thao", "bản thảo"), ("bao_cao", "báo cáo tổng hợp"))
+            if dk.get(loai)]
 
 
 def kiem_mot(p: Path) -> List[str]:
@@ -181,6 +200,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         tep = Path(a.thu_muc) / f"{bang[t]}.json"
         ket = "; ".join(loi) if loi else "khoá gói G10 · 0 ô lỗi máy · đề cương nộp đạt" + _cx(tep)
         print(f"{'✅' if not loi else '⛔'} {t:16} {ket}")
+        try:
+            cb_j = json.loads(tep.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            cb_j = {}
+        for dong in canh_bao_chuan_bao_cao(cb_j if isinstance(cb_j, dict) else {}):
+            print(f"   {dong}")
     print(f"KẾT: {len(ten) - truot}/{len(ten)} kịch bản đạt.")
     return 1 if truot else 0
 

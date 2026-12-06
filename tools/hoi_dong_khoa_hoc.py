@@ -708,11 +708,19 @@ def _sha(van: str) -> str:
     return hashlib.sha256(van.encode("utf-8")).hexdigest()
 
 
-def _thiet_ke(out_dir: Path) -> str:
+def _doc_meta_hd(out_dir: Path) -> Dict[str, Any]:
+    """`study_meta.json` của đề tài ({} khi không đọc được)."""
     try:
         meta = json.loads((out_dir / "study_meta.json").read_text(encoding="utf-8"))
-        return str(((meta.get("gate_params") or {}).get("G1") or {}).get("design") or "").strip()
-    except (OSError, ValueError, AttributeError):
+    except (OSError, ValueError):
+        return {}
+    return meta if isinstance(meta, dict) else {}
+
+
+def _thiet_ke(out_dir: Path) -> str:
+    try:
+        return str(((_doc_meta_hd(out_dir).get("gate_params") or {}).get("G1") or {}).get("design") or "").strip()
+    except AttributeError:
         return ""
 
 
@@ -772,7 +780,10 @@ def _ho_so_ngoai_de_cuong(study: str, out_dir: Path, van: str, la_ban_chinh: boo
     try:
         import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
 
-        dc = KCM.doi_chieu(van, thiet_ke, che_do="ban_thao", co_so_lieu=True if loai == "bao_cao" else None)
+        # 05/12/2026: chuẩn riêng của biến thể thiết kế (CONSORT crossover 2019…) chấm cùng
+        bien_the = KCM.bien_the_tu_meta(_doc_meta_hd(out_dir))
+        dc = KCM.doi_chieu(van, thiet_ke, che_do="ban_thao", co_so_lieu=True if loai == "bao_cao" else None,
+                           bien_the=bien_the)
         chuan = [c for c, _ in dc["chuan"]]
         if loai == "sap":
             ra["chuan_ap_dung"] = ["Gamble 2017 (nội dung SAP, PMID 29260229)", "ICH E9(R1)", "SAMPL"] + chuan

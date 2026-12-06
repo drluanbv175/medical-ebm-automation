@@ -3565,8 +3565,8 @@
    "ma": "M7B3-TS-04",
    "chot": "[M7 bước 3 trước–sau] hinh_g6: bỏ ghep_cap",
    "tep": "tools/hinh_g6.py",
-   "cu": "VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, ghep_cap=VB.ghep_cap_luong(tk, meta))",
-   "moi": "VB.ghi_mau_so_do_luong(tk, p, hoi_cuu)",
+   "cu": "VB.ghi_mau_so_do_luong(tk, p, hoi_cuu, ghep_cap=VB.ghep_cap_luong(tk, meta),",
+   "moi": "VB.ghi_mau_so_do_luong(tk, p, hoi_cuu,",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   },
   {
@@ -4173,7 +4173,7 @@
    "ma": "ITS-G7-NHAN",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] nhãn nhánh G7 cứng «Nhóm»",
    "tep": "tools/run_g7_auto.py",
-   "cu": "ra.append(f\"*{nhan_nhanh[:1].upper() + nhan_nhanh[1:]} {_ha_chu_dau(t)}:* \"",
+   "cu": "ra.append(f\"*{nn[:1].upper() + nn[1:]} {_ha_chu_dau(t)}:* \"",
    "moi": "ra.append(f\"*Nhóm {_ha_chu_dau(t)}:* \"",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
@@ -4181,8 +4181,8 @@
    "ma": "ITS-G7-O-NHAN",
    "chot": "[sơ đồ luồng ITS — điểm thời gian] câu tổng phân tích G7 cứng «ở nhóm»",
    "tep": "tools/run_g7_auto.py",
-   "cu": "ở {nhan_nhanh} {_ha_chu_dau(t)}",
-   "moi": "ở nhóm {_ha_chu_dau(t)}",
+   "cu": "{dv} ở {nn} {_ha_chu_dau(t)}",
+   "moi": "{dv} ở nhóm {_ha_chu_dau(t)}",
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
   {
@@ -4496,6 +4496,286 @@
    "cu": "\"ton_hai\": \"TARGET\"",
    "moi": "\"ton_hai\": \"INPUT\"",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
+  },
+  {
+   "ma": "K18BT-CHUAN-AP-DUNG",
+   "chot": "[K18 biến thể] chuẩn áp dụng bản thảo truyền mã biến thể",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md, bien_the):",
+   "moi": "    for ten, ly_do in K.chuan_ap_dung(thiet_ke, md):",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-CAU-DAN-SO-DO",
+   "chot": "[K18 biến thể] G7 bậc thang có câu dẫn văn xuôi cho sơ đồ thiết kế (3a)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nghiên cứu — sơ đồ thiết kế dưới đây ghi điều kiện",
+   "moi": "nghiên cứu — bảng dưới đây ghi điều kiện",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SO-DO-KHONG-SO-BANG",
+   "chot": "[K18 biến thể] sơ đồ bậc thang của bản thảo không chen «Bảng 4.1»",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "f\"**{nhan + '. ' if nhan else ''}Sơ đồ thiết kế bậc thang",
+   "moi": "f\"**{(nhan or 'Bảng 4.1') + '. '}Sơ đồ thiết kế bậc thang",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-KTC-CO-SO-95",
+   "chot": "[K18 biến thể] «KTC 95%» không số không đạt yếu tố có số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\\s*95\\s*%)?(?!\\s*95\\s*%)[^.\\n\\d]{0,30}\\d\"",
+   "moi": "[^.\\n]{0,30}\\d\"",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-BC-13A-SO-DUNG-BUOC",
+   "chot": "[K18 biến thể] số của 13a bắt chéo là số phân bổ/nhận/phân tích",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"\\d+\\s*người[^.\\n]{0,20}(được phân bổ|nhận can thiệp|được (đưa vào )?phân tích)\",",
+   "moi": "r\"\\d+\\s*người\",",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-QS-GAN-CUM",
+   "chot": "[K18 biến thể] số quan sát phải gắn với số cụm (16 bậc thang)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_SO_QS_CUM_SW = (r\"\\d+\\s*(quan sát|người)[^.\\n\\d]{0,30}(ở|tại|thuộc|trong|từ)\\s*\\d+\\s*\" + TC.NOI_CUM + r\"|\\d+\\s*\"\n                 + TC.NOI_CUM + r\"[^.\\n\\d]{0,30}(với|gồm|có)\\s*\\d+\\s*(quan sát|người)\")",
+   "moi": "_SO_QS_CUM_SW = (r\"\\d+\\s*(quan sát|người)[^.\\n]{0,60}\\d+\\s*\" + TC.NOI_CUM + r\"|\\d+\\s*\" + TC.NOI_CUM\n                 + r\"[^.\\n]{0,60}\\d+\\s*(quan sát|người)\")",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-14A-NGAY",
+   "chot": "[K18 biến thể] 14a bậc thang đòi ngày cụ thể của các bước",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(*_yt_sw(\"14a\"), _y(\"ngày cụ thể của các bước\", _NGAY_CU_THE, so_lieu=True))),",
+   "moi": "(*_yt_sw(\"14a\"),)),",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-BC-1B-LAM-MU",
+   "chot": "[K18 biến thể] tóm tắt bắt chéo đòi làm mù (1b)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "         _y(\"làm mù\", _LAM_MU_BC),\n         _y(\"số người phân bổ vào từng trình tự\"",
+   "moi": "         _y(\"số người phân bổ vào từng trình tự\"",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-LUONG-SW-KHONG-PHAN-BO",
+   "chot": "[K18 biến thể] mẫu luồng bậc thang không có hộp phân bổ cá nhân",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "                      (\"Được tuyển vào nghiên cứu\", \"chinh\", \"\", \"\")] + [",
+   "moi": "                      (\"Phân bổ ngẫu nhiên\", \"chinh\", \"\", \"\")] + [",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-RSA-NUA-HIEU",
+   "chot": "[K18 biến thể] kết cục từng giai đoạn chỉ khi công thức nửa hiệu «(A - B) / 2»",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "\\)\\s*/\\s*2$\")",
+   "moi": "\\)\\s*(/\\s*2)?$\")",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-KHOA-TIEN-DO",
+   "chot": "[K18 biến thể] lời khai tiến độ bậc thang là khoá tác giả G7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n                         \"step_schedule_actual\",\n",
+   "moi": "                         # hiện biết; đề cương chỉ có lịch dự kiến (G1 study_schema_timeline)\n",
+   "test": "tests/test_gia_lap_khai_truoc_g7_20261122.py"
+  },
+  {
+   "ma": "K18BT-CONSORT-DON-VI-TRUYEN",
+   "chot": "[K18 biến thể] CONSORT 2025 nhận mã biến thể",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        return _muc_consort(bien_the)\n",
+   "moi": "        return _muc_consort()\n",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-CONSORT-DON-VI-GOI",
+   "chot": "[K18 biến thể] đối chiếu bản thảo truyền biến thể vào danh sách mục",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "        muc = danh_sach_muc_ban_thao(chuan, thiet_ke, bien_the)\n",
+   "moi": "        muc = danh_sach_muc_ban_thao(chuan, thiet_ke)\n",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-SW-22A-KHONG-NHAN",
+   "chot": "[K18 biến thể] bậc thang 22a: câu «Không nhận điều kiện» không là số nhận",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"(?<!hông )nhận (điều kiện|can thiệp)[^.;\\n]{0,40}\\d|received intended\"",
+   "moi": "r\"nhận (điều kiện|can thiệp)[^.;\\n]{0,40}\\d|received intended\"",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-BC-22A-GIAI-DOAN",
+   "chot": "[K18 biến thể] bắt chéo 22a đòi cả trình tự và giai đoạn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "{\"theo từng nhóm\": _y(\"theo từng trình tự và giai đoạn\", TC.TRINH_TU_VA_GIAI_DOAN)}",
+   "moi": "{\"theo từng nhóm\": _y(\"theo từng trình tự và giai đoạn\", _DON_VI_BC_NEN)}",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-CONSORT-RAO-TEN",
+   "chot": "[K18 biến thể] rào tên yếu tố thay theo biến thể",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "            assert set(doi) <= {y.ten for y in yeu_to}, ",
+   "moi": "            assert True or set(doi) <= {y.ten for y in yeu_to}, ",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-MAU-SO",
+   "chot": "[K18 biến thể] 24a: «tuân thủ» của câu mẫu số không làm bằng chứng",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"(?<!lọc theo )(?<!bất kể )tuân thủ|",
+   "moi": "r\"tuân thủ|",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-NHAN-DIEU-KIEN",
+   "chot": "[K18 biến thể] khối 24a nhận hộp «Nhận điều kiện…» của bậc thang",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nhan = [b for b in chinh if b[\"buoc\"].casefold().startswith((\"nhận can thiệp\", \"nhận điều kiện\"))]",
+   "moi": "nhan = [b for b in chinh if b[\"buoc\"].casefold().startswith((\"nhận can thiệp\",))]",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-DON-VI",
+   "chot": "[K18 biến thể] khối 24a gắn đơn vị biến thể (điều kiện/trình tự)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "{chinh[0]['n']} người ở {nn} {_ha_chu_dau(t)}\")",
+   "moi": "{chinh[0]['n']} người ở nhóm {_ha_chu_dau(t)}\")",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-GIAI-DOAN",
+   "chot": "[K18 biến thể] khối 24a bắt chéo báo đủ từng giai đoạn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if len(nhan) > 1 and all(gd):",
+   "moi": "if False and all(gd):",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18BT-24A-DUOI-DIEU-KIEN",
+   "chot": "[K18 biến thể] khối 24a bậc thang nói «nhận đúng điều kiện theo lịch»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "phân bổ\" if dieu_kien else",
+   "moi": "phân bổ\" if False else",
+   "test": "tests/test_k18_bien_the_20261205.py"
+  },
+  {
+   "ma": "K18TR-G7-NOI-DAY",
+   "chot": "[K18 TREND] khối TREND nối vào khối chuẩn báo cáo G7",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for k, v in _khoi_trend_g7(out_dir, study, meta, g1, design_code).items():",
+   "moi": "for k, v in {}.items():",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-KICH-HOAT",
+   "chot": "[K18 TREND] khối TREND bật theo chuẩn của biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "nguon = dict(chuan_bien_the_ban_thao(design_code, bt)).get(\"TREND 2004\")",
+   "moi": "nguon = dict(chuan_bien_the_ban_thao(design_code, bt)).get(\"TREND 2004x\")",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-BAT-LOI",
+   "chot": "[K18 TREND] mục 19 chép lời khai biến cố bất lợi",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "bat_loi = _gia_tri_chot(g7.get(\"adverse_events_actual\"))",
+   "moi": "bat_loi = \"\"",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-LY-THUYET",
+   "chot": "[K18 TREND] mục 2 chép khung lý thuyết PI",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra[\"gioi_thieu\"].append(_dong_khai(\"Khung lý thuyết của can thiệp\", ly_thuyet,",
+   "moi": "ra[\"gioi_thieu\"].append(_dong_khai(\"Khung lý thuyết của can thiệp\", \"\",",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-PHAN-BO-TOM-TAT",
+   "chot": "[K18 TREND] mục 1 — tóm tắt chép câu phân bổ của sổ biến thể",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra[\"tom_tat\"] += [_dong_khai(\"Allocation\", phan_bo,",
+   "moi": "ra[\"tom_tat\"] += [_dong_khai(\"Allocation\", \"\",",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-G7-DIEN-GIAI-O-TRONG",
+   "chot": "[K18 TREND] ô diễn giải 20/22 là nhận định tác giả — máy không điền",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_dong_khai(\"Thành công, rào cản và mức trung thành khi triển khai\", \"\",",
+   "moi": "_dong_khai(\"Thành công, rào cản và mức trung thành khi triển khai\", \"đã triển khai\",",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-TIEU-CHI-5",
+   "chot": "[K18 TREND] mục 5 có tiêu chí bài báo (văn xuôi + giả thuyết)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\"TREND 2004\", \"5\"): _g(",
+   "moi": "(\"TREND 2004\", \"5x\"): _g(",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-TIEU-CHI-1",
+   "chot": "[K18 TREND] mục 1 có tiêu chí bài báo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\"TREND 2004\", \"1\"): _g(",
+   "moi": "(\"TREND 2004\", \"1x\"): _g(",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-TIEU-CHI-22",
+   "chot": "[K18 TREND] mục 22 có tiêu chí bài báo",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(\"TREND 2004\", \"22\"): _g(",
+   "moi": "(\"TREND 2004\", \"22x\"): _g(",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-22-HAI-VE",
+   "chot": "[K18 TREND] mục 22 đòi cả vế lý thuyết",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"đặt trong lý thuyết hoặc logic chương trình\", TREND_LY_THUYET)",
+   "moi": "_y(\"đặt trong lý thuyết hoặc logic chương trình\", SO_SANH_Y_VAN)",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-20-TRIEN-KHAI",
+   "chot": "[K18 TREND] mục 20 — «triển khai» trơn không là bàn triển khai can thiệp",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"thành công, rào cản, mức trung thành khi triển khai\", TREND_TRIEN_KHAI)",
+   "moi": "_y(\"thành công, rào cản, mức trung thành khi triển khai\", r\"triển khai\")",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-20-GIA-THUYET",
+   "chot": "[K18 TREND] mục 20 đòi diễn giải xét giả thuyết",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"diễn giải xét giả thuyết\", r\"giả thuyết|hypothes\"),",
+   "moi": "_y(\"diễn giải xét giả thuyết\", r\".\"),",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-KB-DIEN-GIAI",
+   "chot": "[K18 TREND] kịch bản trước–sau điền ô diễn giải như tác giả",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "r\"thanh cong, rao can va muc trung thanh\": (",
+   "moi": "r\"thanh cong, rao can va muc trung thanh XX\": (",
+   "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18TR-KB-BAT-LOI",
+   "chot": "[K18 TREND] kịch bản trước–sau khai biến cố bất lợi trước G7",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actual\": (",
+   "moi": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actualx\": (",
+   "test": "tests/test_trend_ban_thao_20261206.py"
   }
  ]
 }

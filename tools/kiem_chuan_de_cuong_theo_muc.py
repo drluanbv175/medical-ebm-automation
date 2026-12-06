@@ -1385,15 +1385,15 @@ def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Opti
     chương IMRAD, RCT dùng CONSORT 2025; `co_so_lieu` False (mặc định: tự nhận khi còn ô [CẦN…]) ⇒ phần kết quả/bàn
     luận báo «chua_do». Thêm khoá 'cau_truc' (chương IMRAD thiếu). Chi tiết: `tieu_chi_ban_thao.py`.
 
-    `bien_the` (02/12/2026, chỉ chế độ đề cương): mã biến thể thiết kế — xem `chuan_ap_dung`. K18 (bản thảo) chưa
-    nối biến thể."""
+    `bien_the` (02/12/2026): mã biến thể thiết kế — xem `chuan_ap_dung`. Từ 05/12/2026 áp cả cho K18 (bản thảo, bài
+    báo giao thức): chuẩn riêng của biến thể đo trên bản thảo như chuẩn cơ sở."""
     if che_do in ("ban_thao", "giao_thuc"):
         import tieu_chi_ban_thao as TB  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
 
         if che_do == "giao_thuc":
             # BÀI BÁO GIAO THỨC: tiêu chí đề cương, phần theo chương IMRAD; `co_so_lieu` True = chế độ nộp
-            return TB.doi_chieu_giao_thuc(md, thiet_ke, nghiem=bool(co_so_lieu))
-        return TB.doi_chieu_ban_thao(md, thiet_ke, co_so_lieu=co_so_lieu)
+            return TB.doi_chieu_giao_thuc(md, thiet_ke, nghiem=bool(co_so_lieu), bien_the=bien_the)
+        return TB.doi_chieu_ban_thao(md, thiet_ke, co_so_lieu=co_so_lieu, bien_the=bien_the)
     if che_do != "de_cuong":
         raise ValueError(f"che_do phải là de_cuong, ban_thao hoặc giao_thuc, nhận {che_do!r}")
     md = unicodedata.normalize("NFC", md)
