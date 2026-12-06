@@ -146,6 +146,10 @@ THAM_SO = {
     "truoc": ("--truoc", "s"),
     "sau": ("--sau", "s"),
     "kieu_ket_cuc": ("--kieu-ket-cuc", "s"),
+    # 06/12/2026 (M1): ĐO LẶP dạng dài — cột mã người (+ `outcome`, `thoi_diem`, tuỳ chọn `nhom` 0/1 hằng theo người);
+    # mo_hinh_do_lap lmm (mô hình hỗn hợp hệ số chặn ngẫu nhiên, mặc định) | gee (trao đổi được, sai số chuẩn vững).
+    "ma_nguoi": ("--ma-nguoi", "s"),
+    "mo_hinh_do_lap": ("--mo-hinh-do-lap", "s"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -174,7 +178,7 @@ THAM_SO = {
 DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên quần thể phân tích (tính lúc chạy)
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
-           "truoc_sau")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "truoc_sau", "do_lap")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -261,6 +265,11 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
 
             if v not in PTD.KIEU_KET_CUC_TS:
                 return [f"kieu_ket_cuc phải thuộc {PTD.KIEU_KET_CUC_TS}"]
+        if ten == "mo_hinh_do_lap":
+            import mo_hinh_do_lap as MDL  # noqa: PLC0415
+
+            if v not in MDL.MO_HINH:
+                return [f"mo_hinh_do_lap phải thuộc {MDL.MO_HINH}"]
     elif kieu in ("ds", "ds_rieng"):
         if not isinstance(v, list) or not v or not all(chuoi_an_toan(x) and TEN_RE.match(x) for x in v):
             return [f"{ten}: cần danh sách tên cột hợp lệ (không rỗng)"]
@@ -1168,6 +1177,14 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 ra["truoc_sau"] = {"kieu_ket_cuc": "lien_tuc", "n": dt_["n"], "tb_truoc": dt_["tb_truoc"],
                                    "tb_sau": dt_["tb_sau"], "hieu_tb": dt_["hieu_tb"], "ci_95": dt_["ci_95"],
                                    "p": dt_["p"], "d_z": dt_["d_z"]}
+        elif loai == "do_lap":  # 06/12/2026 (M1): hệ số chính (hiệu độ dốc nhóm × thời điểm, hoặc độ dốc)
+            h = dt_["he_so"][dt_["uoc_luong_chinh"]]
+            ra["do_lap"] = {"mo_hinh": dt_["mo_hinh"], "kieu_ket_cuc": dt_["kieu_ket_cuc"],
+                            "uoc_luong_chinh": dt_["uoc_luong_chinh"], "uoc_luong": h["uoc"], "ci_95": h["ci_95"],
+                            "p": h["p"], "df": h.get("df"), "n_nguoi": dt_["n_nguoi"], "n_quan_sat": dt_["n_quan_sat"]}
+            if h.get("or") is not None:
+                ra["do_lap"] |= {"or": h["or"], "or_ci_95": h["or_ci_95"]}
+            ra["do_lap"] |= ({"icc": dt_.get("icc")} if dt_["mo_hinh"] == "lmm" else {"alpha": dt_.get("alpha")})
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1650,6 +1667,18 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                     f"(mid-p {_so(x.get('p_mid'), 3)}); n = {x.get('n')} cặp")
         return (f"Hiệu trung bình sau − trước {_so(x.get('hieu_tb'))}{_ktc(x.get('ci_95'))}; {_p(x.get('p'))}; "
                 f"d_z {_so(x.get('d_z'))}; n = {x.get('n')} cặp")
+    if u.get("do_lap"):
+        x = u["do_lap"]
+        nhan = ("Hiệu độ dốc nhóm × thời điểm" if x.get("uoc_luong_chinh") == "nhom_thoi_diem"
+                else "Độ dốc theo thời điểm")
+        mh = "mô hình hỗn hợp" if x.get("mo_hinh") == "lmm" else "GEE"
+        if x.get("or") is not None:
+            chinh = f"{nhan} OR {_so(x.get('or'))}{_ktc(x.get('or_ci_95'))}"
+        else:
+            chinh = f"{nhan} {_so(x.get('uoc_luong'))}{_ktc(x.get('ci_95'))}"
+        return (f"{chinh}; {_p(x.get('p'))} · {mh}, {x.get('n_nguoi')} người, {x.get('n_quan_sat')} lần đo"
+                + (f", ICC {_so(x.get('icc'))}" if x.get("icc") is not None else "")
+                + (f", α {_so(x.get('alpha'))}" if x.get("alpha") is not None else ""))
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"
