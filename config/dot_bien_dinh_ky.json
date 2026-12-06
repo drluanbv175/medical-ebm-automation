@@ -4312,6 +4312,14 @@
    "cu": "    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(Path(rel).name):",
    "moi": "    if any(x in rel for x in LUU_TRU):",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "TB-ARTIFACT-MD-MAY-DOC",
+   "chot": "[bộ đo trình bày] artifact cổng G<n>_A<m>.md là bản máy đọc (nội dung khoá P-13) — đo qua bản Word cùng tên, thiếu Word thì không đo được",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "        if lop == \"lam_viec\":",
+   "moi": "        if lop == \"lam_viec_khong_co\":",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   }
  ]
 }

@@ -22,7 +22,9 @@ không thể đi tìm và sửa từng vấn đề nhỏ nhặt được». Chu�
    · `mau_chinh_thuc` (hồ sơ Hội đồng Đạo đức, đề tài cơ sở theo mẫu BVQY175): K11 trừ luật chữ in hoa (chữ hoa là
      lời văn của mẫu, cửa ra giữ nguyên) + K8 + K22;
    · `nop` (đề cương nộp, hồ sơ nộp, bản thảo, phiếu thu thập, SOP…): K11 + K8 + K22;
-   · `lam_viec` (artifact cổng G<n>_A<m>): K11 + K22;
+   · `lam_viec` (artifact cổng G<n>_A<m>): K11 + K22 trên bản WORD (bản người đọc). Bản .md cùng tên là bản MÁY
+     ĐỌC và là nội dung khoá P-13 (bộ chấm đọc ký hiệu «0.50», ngày ISO trong đó) ⇒ không đo, không sửa; thiếu bản
+     Word ⇒ không đo được;
    · `van_hanh` (tệp Word khác của đề tài): K11; tệp .md vận hành (danh mục máy, nhật ký) không đo;
    · `luu_tru` (bản sao lưu, bản lưu bất biến P-13, hội đồng tư vấn): KHÔNG đo — không được sửa.
    Word được trích THEO CẤU TRÚC: đề mục theo kiểu đoạn ⇒ «#», chữ số chỉ số trên ⇒ «²», đề mục tài liệu tham khảo theo
@@ -423,6 +425,16 @@ def do_tep(p: Path, rel: str) -> Optional[Dict[str, Any]]:
     if p.suffix == ".md":
         if lop in ("van_hanh",):
             return None
+        if lop == "lam_viec":
+            # Artifact cổng G<n>_A<m>.md là bản MÁY ĐỌC (ranh giới đã khai ở `chuan_trinh_bay.luu_md`) và thuộc NỘI
+            # DUNG KHOÁ P-13: bộ chấm đọc đúng ký hiệu trong đó — vd `g3_quality_gate.parse_sensitivity_table` nhận ô
+            # «0.50 (cơ sở)» bằng mẫu `0?\.\d+`; đổi sang «0,50» ⇒ G3-AUTO-09 không đọc được bảng, cổng bị chặn
+            # (đo 06/12/2026). Người đọc nhận artifact qua bản Word cùng tên (cửa ra `ap_dinh_dang_tai_lieu`) ⇒ chuẩn
+            # trình bày đo trên bản Word đó. Thiếu bản Word ⇒ KHÔNG ĐO ĐƯỢC, không bao giờ coi là đạt.
+            if p.with_suffix(".docx").is_file():
+                return None
+            return {"tep": rel, "lop": lop, "loi": [],
+                    "khong_do_duoc": "bản máy đọc chưa có bản Word người đọc cùng tên — dựng Word qua cửa ra"}
         chu = p.read_text(encoding="utf-8", errors="replace")
     else:
         try:

@@ -254,6 +254,30 @@ def test_phan_lop_tai_lieu(rel, lop):
     assert KTB.lop_tai_lieu(rel) == lop
 
 
+def test_artifact_md_la_ban_may_doc_do_qua_ban_word(tmp_path):
+    """06/12/2026: artifact cổng G<n>_A<m>.md là bản MÁY ĐỌC và nội dung khoá P-13 ⇒ chuẩn trình bày đo trên bản Word
+    cùng tên. Hai dòng đầu canh LÝ DO: bộ chấm G3 đọc «0.50» chứ không đọc «0,50» — nếu một ngày bộ chấm nhận cả hai
+    thì chốt này đỏ để xét lại ranh giới, không âm thầm giữ ngoại lệ."""
+    import g3_quality_gate as G3Q  # noqa: PLC0415
+    bang = ("## PHẦN 3 — PHÂN TÍCH ĐỘ NHẠY\n\n| p | d=0,05 | d=0,04 | d=0,03 |\n|---|---|---|---|\n"
+            "| 0.50 (cơ sở) | 385 | 601 | 1068 |\n")
+    assert G3Q.parse_sensitivity_table(bang)["found"]
+    assert not G3Q.parse_sensitivity_table(bang.replace("0.50", "0,50"))["found"]
+    md = tmp_path / "G3_A4_SAMPLE_SIZE_x.md"
+    md.write_text(bang + "Ngày tính 2026-12-04, KHÔNG làm tròn.\n", encoding="utf-8", newline="\n")
+    kq = KTB.do_tep(md, md.name)
+    assert kq["khong_do_duoc"] and kq["loi"] == []          # chưa có bản Word ⇒ không đo được, không bao giờ «đạt»
+    w = md.with_suffix(".docx")
+    d = docx.Document()
+    d.add_paragraph("Ngày tính 2026-12-04, tỷ lệ 0.50.")
+    d.save(str(w))
+    assert KTB.do_tep(md, md.name) is None                   # có bản Word ⇒ đo bản Word …
+    assert KTB.do_tep(w, w.name)["loi"]                      # … và bản Word bị đo đủ luật của lớp làm việc
+    nop = tmp_path / "DE_CUONG_NOP_HOI_DONG_x.md"
+    nop.write_text("Ngày tính 2026-12-04.\n", encoding="utf-8", newline="\n")
+    assert KTB.do_tep(nop, nop.name)["loi"]                  # .md lớp nộp vẫn đo trực tiếp
+
+
 def test_trich_word_theo_cau_truc():
     d = docx.Document()
     d.add_heading("Chương 1", level=1)
