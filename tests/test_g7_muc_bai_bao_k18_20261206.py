@@ -125,6 +125,20 @@ def test_khoi_chuan_noi_dong_kinh_te_va_mo_hinh(monkeypatch, tmp_path):
     assert not any("Economic" in x for x in k["tom_tat"]) and not k["goi_y_tieu_de"]
 
 
+def test_kich_ban_kinh_te_khai_cheers_1_va_25(monkeypatch, tmp_path):
+    """Kịch bản trọn vòng rct_kinh_te: tiêu đề nêu đánh giá kinh tế + can thiệp so sánh (CHEERS 1); lời khai tác giả
+    về sự tham gia của người bệnh làm dòng CHEERS 25 của G7 đạt."""
+    import gia_lap_bien_the_kho as BTK  # noqa: PLC0415
+    kt = BTK.kich_ban_kho()["rct_kinh_te"]
+    md = f"# {kt['tieu_de']}\n\n## TÓM TẮT\n\nTóm tắt.\n\n## KẾT QUẢ\n\nKết quả.\n"
+    assert _cham(md, "CHEERS 2022", "1", "economic").trang_thai == "dat", kt["tieu_de"]
+    monkeypatch.setattr(G7, "_sap_muc_16_g7", lambda out_dir, study: dict(_SAP16))
+    meta = {"gate_params": {"G7": dict(kt["ho_so_tron_vong"]["tac_gia_G7"])}}
+    c25 = G7._cheers_25_g7(tmp_path, "S", meta)[0]
+    assert "[CẦN" not in c25, c25
+    assert _cham(_bai(ket_qua=c25 + "\n"), "CHEERS 2022", "25", "economic").trang_thai == "dat"
+
+
 # ═════════════════ TRIPOD+AI 2 — T7† «loại mô hình và kiểm định nội» ═════════════════
 def test_cau_mo_hinh_du_bao_va_k18_t7():
     cau = G7._cau_mo_hinh_du_bao_g6(_DB)
