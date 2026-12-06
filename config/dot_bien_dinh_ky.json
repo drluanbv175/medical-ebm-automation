@@ -4453,8 +4453,8 @@
    "ma": "M3-G6-BANG1-NHOM",
    "chot": "[điểm xu hướng Bảng 1] chia cột theo nhóm điều trị",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"canh_tranh\": ts.get(\"nhom\"), \"diem_xu_huong\": ts.get(\"nhom\")}.get(loai)",
-   "moi": "\"canh_tranh\": ts.get(\"nhom\"), \"diem_xu_huong\": ts.get(\"outcome\")}.get(loai)",
+   "cu": "\"canh_tranh\": ts.get(\"nhom\"), \"diem_xu_huong\": ts.get(\"nhom\"), \"nhi_thuc_am\"",
+   "moi": "\"canh_tranh\": ts.get(\"nhom\"), \"diem_xu_huong\": ts.get(\"outcome\"), \"nhi_thuc_am\"",
    "test": "tests/test_diem_xu_huong_g6_20261206.py"
   },
   {
@@ -4469,8 +4469,8 @@
    "ma": "M3-G6-BANG1-BIEN",
    "chot": "[điểm xu hướng Bảng 1] bỏ cột kết cục khỏi biến mô tả",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "(ts.get(\"outcome\"),) if loai == \"diem_xu_huong\" else ())",
-   "moi": "() if loai == \"diem_xu_huong\" else ())",
+   "cu": "(ts.get(\"outcome\"),) if loai == \"diem_xu_huong\" else\n",
+   "moi": "() if loai == \"diem_xu_huong\" else\n",
    "test": "tests/test_diem_xu_huong_g6_20261206.py"
   },
   {
@@ -4501,8 +4501,8 @@
    "ma": "M3-G6-CONG-HO",
    "chot": "[điểm xu hướng cổng G6] tóm tắt diem_xu_huong ⇒ họ «diem_xu_huong»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "\"diem_xu_huong\": {\"diem_xu_huong\"}}",
-   "moi": "\"diem_xu_huong\": {\"logistic\"}}",
+   "cu": "\"diem_xu_huong\": {\"diem_xu_huong\"}, \"nhi_thuc_am\"",
+   "moi": "\"diem_xu_huong\": {\"logistic\"}, \"nhi_thuc_am\"",
    "test": "tests/test_diem_xu_huong_g6_20261206.py"
   },
   {
@@ -4568,6 +4568,294 @@
    "cu": "    if loai == \"diem_xu_huong\":\n        return _diem_xu_huong(dt)",
    "moi": "    if loai == \"diem_xu_huong_x\":\n        return _diem_xu_huong(dt)",
    "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-IRLS-W",
+   "chot": "[nhị thức âm G6] trọng số IRLS NB2 = μ/(1 + μ/θ)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "        w = mu if theta is None else mu / (1.0 + mu / theta)\n        z = eta",
+   "moi": "        w = mu if theta is None else mu / (1.0 + mu * theta)\n        z = eta",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-OFFSET",
+   "chot": "[nhị thức âm G6] biến làm việc IRLS trừ offset log(thời gian)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "        z = eta - off + (y - mu) / mu",
+   "moi": "        z = eta + (y - mu) / mu",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-THETA-DIEM",
+   "chot": "[nhị thức âm G6] điểm số θ hợp lý cực đại (như MASS::theta.ml)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "+ math.log(th) + 1 - np.log(th + mu) - (y + th) / (th + mu)))",
+   "moi": "+ math.log(th) - np.log(th + mu) - (y + th) / (th + mu)))",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-THETA-TRAN",
+   "chot": "[nhị thức âm G6] θ̂ → ∞ (không quá phân tán) ⇒ từ chối, không tự đổi sang Poisson",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "        if not math.isfinite(th) or th > THETA_TRAN:",
+   "moi": "        if not math.isfinite(th):",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-KTC",
+   "chot": "[nhị thức âm G6] KTC 95% Wald dùng z = 1,96",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "\"ci_95\": [b - Z975 * s, b + Z975 * s]}",
+   "moi": "\"ci_95\": [b - 1.645 * s, b + 1.645 * s]}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-IRR",
+   "chot": "[nhị thức âm G6] ước lượng chính IRR = exp(β nhóm)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "    irr = {\"uoc\": math.exp(hn[\"uoc\"]),",
+   "moi": "    irr = {\"uoc\": hn[\"uoc\"],",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-LR-BIEN",
+   "chot": "[nhị thức âm G6] kiểm định so với Poisson: α = 0 trên biên ⇒ p = ½·P(χ²₁ > LR)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "    p_lr = float(0.5 * stats.chi2.sf(lr, 1))",
+   "moi": "    p_lr = float(stats.chi2.sf(lr, 1))",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-SO-0",
+   "chot": "[nhị thức âm G6] số 0 kỳ vọng theo nhị thức âm Σ(θ/(θ+μ))^θ (không phải Poisson e^−μ)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "    ky_vong_0 = float(np.sum((th / (th + m[\"mu\"])) ** th))",
+   "moi": "    ky_vong_0 = float(np.sum(np.exp(-m[\"mu\"])))",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-TY-SUAT",
+   "chot": "[nhị thức âm G6] tỷ suất thô = tổng biến cố / tổng thời gian",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "\"ty_suat\": bc / tg}",
+   "moi": "\"ty_suat\": bc}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-EPV",
+   "chot": "[nhị thức âm G6] EPV = tổng biến cố / số hệ số (kể cả hằng số)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "    epv = float(y.sum()) / X.shape[1]",
+   "moi": "    epv = float(y.sum()) / (X.shape[1] - 1)",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-NHOM-0",
+   "chot": "[nhị thức âm G6] một nhóm không có biến cố ⇒ từ chối (IRR tiến tới 0/∞)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "        if y[t == float(g)].sum() == 0:",
+   "moi": "        if False and y[t == float(g)].sum() == 0:",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-SO-NGUYEN",
+   "chot": "[nhị thức âm G6] kết cục phải là số đếm NGUYÊN ≥ 0",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "        if yi < 0 or yi != math.floor(yi):",
+   "moi": "        if yi < 0:",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-QS-CHEO",
+   "chot": "[nhị thức âm kiểm chéo] SE quan sát đồng thời có phần chéo β–α (công thức SPSS)",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "    i_ba = X.T @ ((y - mu) * mu / u ** 2)",
+   "moi": "    i_ba = 0 * (X.T @ ((y - mu) * mu / u ** 2))",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-QS-AA",
+   "chot": "[nhị thức âm kiểm chéo] −∂²ℓ/∂α²: S₂ = θ²(ψ′(θ) − ψ′(y+θ))",
+   "tep": "tools/mo_hinh_nhi_thuc_am.py",
+   "cu": "    s2 = th ** 2 * (polygamma(1, th) - polygamma(1, y + th))",
+   "moi": "    s2 = th ** 2 * polygamma(1, th)",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-SPSS-NEWTON",
+   "chot": "[nhị thức âm kiểm chéo] SPSS GENLIN METHOD=NEWTON (FISHER(1) kẹt α khi chỉ có nhóm)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "SPSS_NB_PHUONG_PHAP = \"NEWTON\"",
+   "moi": "SPSS_NB_PHUONG_PHAP = \"FISHER(1)\"",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-SPSS-OFFSET",
+   "chot": "[nhị thức âm kiểm chéo] cú pháp SPSS có OFFSET=ln(thời gian) khi khai thời gian phơi nhiễm",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                + (\" OFFSET=na_lnT\" if tg else \"\") + \" DISTRIBUTION=NEGBIN(MLE) LINK=LOG\",",
+   "moi": "                + \"\" + \" DISTRIBUTION=NEGBIN(MLE) LINK=LOG\",",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-R-OFFSET",
+   "chot": "[nhị thức âm kiểm chéo] công thức R có offset(log(thời gian))",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "*([\"offset(log(na_T))\"] if tg else [])]))",
+   "moi": "*([] if tg else [])]))",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-R-QS",
+   "chot": "[nhị thức âm kiểm chéo] R cộng tổng Σⱼ j²/(1+αj)² trực tiếp cho thông tin quan sát của α",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "sum(j^2 / (1 + a * j)^2)",
+   "moi": "sum(j / (1 + a * j)^2)",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-OXML-SEQS",
+   "chot": "[nhị thức âm kiểm chéo] SE của SPSS là thông tin quan sát đồng thời ⇒ khoá _se_qs",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                ra |= {f\"b_{k}_uoc\": o[0], f\"b_{k}_se_qs\": o[1]}",
+   "moi": "                ra |= {f\"b_{k}_uoc\": o[0], f\"b_{k}_se\": o[1]}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-OXML-ALPHA",
+   "chot": "[nhị thức âm kiểm chéo] hàng «(Negative binomial)» là α; θ = 1/α",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "ra |= {\"alpha_uoc\": o[0], \"theta_uoc\": 1.0 / o[0]} if o[0] > 0 else {}",
+   "moi": "ra |= {\"alpha_uoc\": o[0], \"theta_uoc\": o[0]} if o[0] > 0 else {}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-SPSS-DS",
+   "chot": "[nhị thức âm kiểm chéo] SPSS không đối chiếu SE glm.nb (khác công thức)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        return [k for k in py if (k.startswith(\"b_\") and k.endswith((\"_uoc\", \"_se_qs\")))",
+   "moi": "        return [k for k in py if (k.startswith(\"b_\") and k.endswith((\"_uoc\", \"_se_qs\", \"_se\")))",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-BANG1-BIEN",
+   "chot": "[nhị thức âm Bảng 1] bỏ cột kết cục khỏi biến mô tả",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                (ts.get(\"outcome\"),) if loai == \"nhi_thuc_am\" else ())",
+   "moi": "                () if loai == \"nhi_thuc_am\" else ())",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-BANG1-NHOM",
+   "chot": "Bảng 1 của nhị thức âm chia theo nhóm so sánh (nhom), không theo kết cục đếm",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"nhi_thuc_am\": ts.get(\"nhom\")}.get(loai)",
+   "moi": "\"nhi_thuc_am\": ts.get(\"outcome\")}.get(loai)",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-BANG1-TG",
+   "chot": "[nhị thức âm Bảng 1] quần thể Bảng 1 đủ hiệp biến và thời gian phơi nhiễm",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        can += [str(c) for c in [*(ts.get(\"covariates\") or []), ts.get(\"thoi_gian_phoi_nhiem\")] if c]",
+   "moi": "        can += [str(c) for c in [*(ts.get(\"covariates\") or [])] if c]",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-CS-THAM-SO",
+   "chot": "[nhị thức âm chay_sap_g6] tham số thoi_gian_phoi_nhiem ⇒ --thoi-gian-phoi-nhiem",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    \"thoi_gian_phoi_nhiem\": (\"--thoi-gian-phoi-nhiem\", \"s\"),",
+   "moi": "    \"thoi_gian_phoi_nhiem\": (\"--thoi-gian\", \"s\"),",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-CS-TOM",
+   "chot": "[nhị thức âm chay_sap_g6] dòng chỉ mục báo IRR (không phải θ)",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "nhóm {_so(x.get('irr'))}{_ktc(x.get('ci_95'))}",
+   "moi": "nhóm {_so(x.get('theta'))}{_ktc(x.get('ci_95'))}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-HD-DOC-QUYEN",
+   "chot": "[nhị thức âm hợp đồng SAP] họ «nhi_thuc_am» độc quyền (không kéo theo poisson)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        return {\"nhi_thuc_am\"}",
+   "moi": "        return {\"nhi_thuc_am\", \"poisson\"}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-HD-O-TRONG",
+   "chot": "[nhị thức âm hợp đồng SAP] bỏ ô «[CẦN …]» trước khi dò",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    return bool(_NHI_THUC_AM_RE.search(re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))))",
+   "moi": "    return bool(_NHI_THUC_AM_RE.search(bo_dau_d(sap4 or \"\")))",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-HD-DO-LAP",
+   "chot": "[nhị thức âm hợp đồng SAP] đo lặp kết cục đếm ngoài phạm vi — không quy về họ do_lap",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if (_co_do_lap(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"}) and not _co_nhi_thuc_am(sap4)",
+   "moi": "    if (_co_do_lap(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"})",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-HD-IPTW",
+   "chot": "[nhị thức âm hợp đồng SAP] IPTW + nhị thức âm ngoài phạm vi — không quy về họ diem_xu_huong",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "            and not _co_nhi_thuc_am(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):\n        return {\"diem_xu_huong\"}",
+   "moi": "            and not any(t in bd for t in _GOP_TUONG_MINH)):\n        return {\"diem_xu_huong\"}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-HD-COX",
+   "chot": "[nhị thức âm hợp đồng SAP] có Cox ⇒ giữ họ cox (không quy về nhị thức âm)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if (_co_nhi_thuc_am(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"})",
+   "moi": "    if (_co_nhi_thuc_am(sap4) and not (ho & {\"roc\", \"logistic_dk\"})",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-CONG-HO",
+   "chot": "[nhị thức âm cổng G6] tóm tắt nhi_thuc_am ⇒ họ «nhi_thuc_am»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "\"nhi_thuc_am\": {\"nhi_thuc_am\"}}",
+   "moi": "\"nhi_thuc_am\": {\"poisson\"}}",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-CONG-SCRIPT",
+   "chot": "[nhị thức âm cổng G6] script glm.nb ⇒ họ «nhi_thuc_am» (đứng trước Poisson)",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "(\"nhi_thuc_am\", re.compile(r\"\\bglm\\.nb\\s*\\(|",
+   "moi": "(\"nhi_thuc_am\", re.compile(r\"\\bglm\\.nbx\\s*\\(|",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-GD-EPV",
+   "chot": "[nhị thức âm G6-AUTO-15] EPV < 10 ⇒ vi phạm (chặn)",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    elif epv >= NGUONG_EPV:\n        ra.append(_kiem(\"nhi_thuc_am\", \"epv\"",
+   "moi": "    elif epv >= 0:\n        ra.append(_kiem(\"nhi_thuc_am\", \"epv\"",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-GD-QPT",
+   "chot": "[nhị thức âm G6-AUTO-15] quá phân tán không có ý nghĩa ⇒ thông tin, không phải đạt",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "ten, \"dat\", gt) if p < NGUONG_P else",
+   "moi": "ten, \"dat\", gt) if True else",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
+  },
+  {
+   "ma": "M4-G6-GD-NOI",
+   "chot": "[nhị thức âm G6-AUTO-15] loại nhi_thuc_am có luật giả định riêng",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    if loai == \"nhi_thuc_am\":\n        return _nhi_thuc_am(dt)",
+   "moi": "    if loai == \"nhi_thuc_am_x\":\n        return _nhi_thuc_am(dt)",
+   "test": "tests/test_nhi_thuc_am_g6_20261206.py"
   }
  ]
 }

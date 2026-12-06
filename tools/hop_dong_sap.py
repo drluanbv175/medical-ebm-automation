@@ -235,6 +235,11 @@ HO_SAP = (
     # `_DIEM_XU_HUONG_RE` trên §4 đã bỏ ô «[CẦN …]»; GHÉP CẶP điểm xu hướng là phương pháp KHÁC (ngoài phạm vi bộ máy).
     ("diem_xu_huong", ("iptw", "trong so nghich dao xac suat", "inverse probability", "propensity score weight",
                        "trong so diem xu huong")),
+    # NHỊ THỨC ÂM cho kết cục ĐẾM (06/12/2026, M4) — họ RIÊNG và ĐỘC QUYỀN: khối nhị thức âm nhắc «Poisson» (kiểm định
+    # quá phân tán so với Poisson) và «binomial» (họ logistic) — để các họ đó lọt vào thì script Poisson thường (KTC hẹp
+    # giả trên dữ liệu quá phân tán — Gardner 1995, PMID 7501743) hay logistic vẫn qua G6-AUTO-09. Dò bằng
+    # `_NHI_THUC_AM_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("nhi_thuc_am", ("nhi thuc am", "negative binomial", "glm.nb")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -267,6 +272,8 @@ _CANH_TRANH_RE = re.compile(r"\bfine[- ]?(?:and |& )?gray\b|nguy co canh tranh|b
 _DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat|\binverse[- ]probability"
                                r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
                                r"xu huong")
+#: nhị thức âm (kết cục đếm) — tên phân phối hoặc hàm R/SPSS tương ứng
+_NHI_THUC_AM_RE = re.compile(r"nhi thuc am|\bnegative[- ]binomial\b|\bglm\.nb\b|\bnegbin\b")
 #: ghép cặp điểm xu hướng — ngoài phạm vi bộ máy IPTW (khai cùng ⇒ không quy về họ diem_xu_huong)
 _GHEP_CAP_PS_RE = re.compile(r"ghep cap (?:theo |bang )?diem xu huong|\bpropensity[- ]score match|\bpsm\b")
 #: phân tích gộp tường minh — «mixed-effects meta-regression» của metafor không phải mô hình đo lặp
@@ -292,13 +299,18 @@ def _co_diem_xu_huong(sap4: str) -> bool:
     return bool(_DIEM_XU_HUONG_RE.search(bd)) and not _GHEP_CAP_PS_RE.search(bd)
 
 
+def _co_nhi_thuc_am(sap4: str) -> bool:
+    """SAP §4 khai hồi quy nhị thức âm: bỏ mọi ô «[…]» chưa điền rồi dò `_NHI_THUC_AM_RE`."""
+    return bool(_NHI_THUC_AM_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
 def ho_mo_hinh(sap4: str) -> set:
     """Họ mô hình SAP §4 khai (tập mã của HO_SAP)."""
     bd = bo_dau(sap4)
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong")
+    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -315,13 +327,21 @@ def ho_mo_hinh(sap4: str) -> set:
     # trung bình», «tỷ số chênh» trong khối IPTW là thành phần của cùng bộ máy. Có họ chính khác (ROC, logistic có điều
     # kiện, Cox — IPTW cho sống còn ngoài phạm vi), mô hình đo lặp hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
     if (_co_diem_xu_huong(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
-            and not any(t in bd for t in _GOP_TUONG_MINH)):
+            and not _co_nhi_thuc_am(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"diem_xu_huong"}
+    # 06/12/2026 (M4): nhị thức âm là phân tích chính DUY NHẤT — «Poisson» (kiểm định quá phân tán), «binomial», «tỷ số
+    # tỷ suất» trong khối là thành phần của cùng bộ máy. Có họ chính khác (ROC, logistic có điều kiện, Cox), mô hình đo
+    # lặp (nhị thức âm hỗn hợp/biến cố tái diễn), IPTW (kết cục đếm có trọng số) hoặc phân tích gộp tường minh — ngoài
+    # phạm vi bộ máy ⇒ giữ tập họ cũ.
+    if (_co_nhi_thuc_am(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not _co_diem_xu_huong(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"nhi_thuc_am"}
     # 06/12/2026 (M1): mô hình đo lặp là phân tích chính DUY NHẤT — «REML» (từ khoá meta), «tuyến tính», «logistic»
     # (GEE nhị thức–logit) trong cùng khối không phải phương pháp thay thế; script `lm()`/`glm()` bỏ qua tương quan
     # trong người không được qua G6-AUTO-09. Có họ chính khác của thiết kế (ROC, logistic có điều kiện, Cox) hoặc phân
-    # tích gộp tường minh ⇒ giữ tập họ cũ.
-    if _co_do_lap(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not any(t in bd for t in _GOP_TUONG_MINH):
+    # tích gộp tường minh ⇒ giữ tập họ cũ. Đo lặp kết cục ĐẾM (nhị thức âm hỗn hợp) ngoài phạm vi bộ máy (06/12, M4).
+    if (_co_do_lap(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_nhi_thuc_am(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"do_lap"}
     # McNemar còn là phép so sánh PHỤ của SAP chẩn đoán (hai test trên cùng người) và bệnh–chứng ghép 1:1 ⇒ có họ chính
     # khác (roc/logistic_dk/meta/cox) thì giữ nguyên tập họ cũ, bỏ «paired»; không có ⇒ trước–sau ghép cặp, độc quyền.
@@ -868,8 +888,8 @@ def _thiet_ke(out_dir: Optional[Path], sap: str) -> Dict[str, Any]:
     return {"ma": ma, "mo_ta": mo_ta}
 
 
-_LIEN_KET = {"poisson": "log", "logistic": "logit", "logistic_dk": "logit", "ordinal": "logit_tich_luy",
-             "linear": "dong_nhat"}
+_LIEN_KET = {"poisson": "log", "nhi_thuc_am": "log", "logistic": "logit", "logistic_dk": "logit",
+             "ordinal": "logit_tich_luy", "linear": "dong_nhat"}
 
 
 #: đơn vị đo của phơi nhiễm liên tục («mỗi 1 SD», «mỗi 10 năm», «mỗi 5 kg/m²», «mỗi 15 phút») — chỉ nhận đơn vị đo

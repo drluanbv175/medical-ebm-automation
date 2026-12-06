@@ -1772,6 +1772,20 @@
     "nt:tai_lap": "khớp R lme4 + pbkrtest, geepack và SPSS MIXED/GENLIN trên cùng dữ liệu"
    }
   },
+  "mo_hinh_nhi_thuc_am.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "hồi quy nhị thức âm NB2 cho kết cục đếm (số đợt cấp, số lần nhập viện): β bằng IRLS, θ hợp lý cực đại như MASS::glm.nb, offset log(thời gian phơi nhiễm), tỷ số tỷ suất (IRR) của nhóm là ước lượng chính, kiểm định tỷ số hợp lý so với Poisson, số 0 quan sát/kỳ vọng — một nguồn sự thật cho loại «nhi_thuc_am» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_nhi_thuc_am_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "kết cục đếm quá phân tán không phân tích bằng Poisson thường (KTC hẹp giả — Gardner 1995); nhị thức âm với offset thời gian theo dõi cho tỷ suất đợt cấp (Keene 2007, 2008); dữ liệu không quá phân tán ⇒ từ chối, không tự đổi sang Poisson",
+    "nt:tai_lap": "khớp R MASS::glm.nb (β, SE, θ, log hợp lý) và SPSS GENLIN NEGBIN(MLE) METHOD=NEWTON (β, α, SE thông tin quan sát đồng thời) trên cùng dữ liệu"
+   }
+  },
   "mo_trong_phan_mem.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

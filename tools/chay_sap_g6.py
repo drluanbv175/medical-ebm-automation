@@ -160,6 +160,9 @@ THAM_SO = {
     # 06/12/2026 (M3): ĐIỂM XU HƯỚNG (IPTW) — `outcome` + `nhom` 0/1 + `covariates` (bắt buộc, mô hình điểm xu hướng);
     # uoc_luong ATE (mặc định) | ATT; kieu_ket_cuc lien_tuc | nhi_phan (`mo_hinh_diem_xu_huong.py`).
     "uoc_luong": ("--uoc-luong", "s"),
+    # 06/12/2026 (M4): NHỊ THỨC ÂM cho kết cục ĐẾM — `outcome` (số biến cố nguyên ≥ 0) + `nhom` 0/1, tuỳ chọn
+    # `covariates` và cột thời gian phơi nhiễm/theo dõi (> 0, vào mô hình qua offset log) — `mo_hinh_nhi_thuc_am.py`.
+    "thoi_gian_phoi_nhiem": ("--thoi-gian-phoi-nhiem", "s"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -188,7 +191,8 @@ THAM_SO = {
 DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên quần thể phân tích (tính lúc chạy)
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
-           "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
+           "nhi_thuc_am")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -1224,6 +1228,12 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "or": or_.get("ty_so"), "or_ci_95": or_.get("ty_so_ci_95"),
                 "smd_max_sau": dt_["smd_max_sau"], "smd_nguong": dt_["smd_nguong"], "ess": dt_["trong_so"]["ess"],
                 "ngoai_khoang": dt_["diem_xu_huong"]["ngoai_khoang"], "n": dt_["n"], "n_nhom": dt_["n_nhom"]}
+        elif loai == "nhi_thuc_am":  # 06/12/2026 (M4): tỷ số tỷ suất nhóm + θ/α + LR so với Poisson + tỷ suất thô
+            ra["nhi_thuc_am"] = {
+                "uoc_luong_chinh": "irr", "irr": dt_["irr"]["uoc"], "ci_95": dt_["irr"]["ci_95"], "p": dt_["irr"]["p"],
+                "theta": dt_["theta"]["uoc"], "alpha": dt_["alpha"], "lr_p": dt_["qua_phan_tan"]["p"],
+                "co_offset": dt_["co_offset"], "n": dt_["n"], "n_nhom": dt_["n_nhom"], "epv": dt_["epv"],
+                "ty_suat_tho": {g: v["ty_suat"] for g, v in dt_["ty_suat_tho"].items()}}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1749,6 +1759,14 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"(ngưỡng {_so(x.get('smd_nguong'), 1)}) · n = {x.get('n')} (nhóm 1: {nn.get('1')}, nhóm 0: "
                 f"{nn.get('0')}), cỡ mẫu hiệu dụng {_so(ess.get('1'), 1)}/{_so(ess.get('0'), 1)}"
                 + (f", {x.get('ngoai_khoang')} người ngoài vùng chồng lấn" if x.get("ngoai_khoang") else ""))
+    if u.get("nhi_thuc_am"):  # 06/12/2026 (M4)
+        x = u["nhi_thuc_am"]
+        nn, tho = x.get("n_nhom") or {}, x.get("ty_suat_tho") or {}
+        don_vi = " trên một đơn vị thời gian" if x.get("co_offset") else " (số biến cố trung bình mỗi người)"
+        return (f"Tỷ số tỷ suất (IRR, nhị thức âm) nhóm {_so(x.get('irr'))}{_ktc(x.get('ci_95'))}; {_p(x.get('p'))} · "
+                f"tỷ suất thô{don_vi}: nhóm 1 {_so(tho.get('1'), 3)} · nhóm 0 {_so(tho.get('0'), 3)} · θ "
+                f"{_so(x.get('theta'), 3)} (α {_so(x.get('alpha'), 3)}); quá phân tán so với Poisson "
+                f"{_p(x.get('lr_p'))} · n = {x.get('n')} (nhóm 1: {nn.get('1')}, nhóm 0: {nn.get('0')})")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

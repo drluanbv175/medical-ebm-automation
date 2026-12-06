@@ -236,6 +236,12 @@ _HO_SCRIPT = (
     # chung của hệ. Đứng TRƯỚC logistic/linear (cùng vị trí thì họ đứng trước thắng). `glm(…, weights = w)` trần không
     # đủ để nhận ra IPTW (trọng số khảo sát/tần suất cũng viết vậy) — script của bộ máy gọi hàm của hệ.
     ("diem_xu_huong", re.compile(r"\bweightit\s*\(|\bipwpoint\s*\(|\bPSweight\s*\(|\bdiem_xu_huong\s*\(", re.I)),
+    # 06/12/2026 (M4): NHỊ THỨC ÂM — MASS::glm.nb, family = negative.binomial(θ), statsmodels NegativeBinomial, SPSS
+    # NEGBIN hoặc hàm dùng chung của hệ. Đứng TRƯỚC poisson/logistic: script nhị thức âm thường có thêm glm Poisson
+    # (kiểm định quá phân tán) phía sau, và `negative.binomial(` chứa `binomial(` (họ logistic) — vị trí sớm nhất thắng,
+    # cùng vị trí thì họ đứng trước thắng.
+    ("nhi_thuc_am", re.compile(r"\bglm\.nb\s*\(|\bnegative\.binomial\s*\(|\bNegativeBinomial\w*\s*\(|\bnegbin\b"
+                               r"|\bnhi_thuc_am\s*\(", re.I)),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -506,7 +512,7 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
                "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
-               "diem_xu_huong": {"diem_xu_huong"}}
+               "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

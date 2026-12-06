@@ -347,8 +347,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # nguyên nhân/Aalen–Johansen, M2) — sinh lại manifest.
 # 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 phân tích điểm xu hướng (IPTW ATE/ATT, M3) — sinh lại
 # manifest.
+# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 hồi quy nhị thức âm (kết cục đếm, IRR + offset, M4) —
+# sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "132d72d9503ec585457f81f0910b1f128f0de9b190823464e1545557663ccb5a"
+    "e5ef0da3b269b3dc970beb61357a05d33115d20958b930d229037e2039a85f81"
 )
 
 MINIMUM_AGENT_COUNT = 64

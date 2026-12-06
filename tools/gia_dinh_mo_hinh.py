@@ -42,6 +42,10 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
   • điểm xu hướng IPTW (06/12/2026, M3) — CÂN BẰNG hiệp biến sau trọng số: mọi |hiệu chuẩn hoá| < 0,1 (Austin 2009,
     PMID 19757444) do bộ máy tính (`mo_hinh_diem_xu_huong.phan_tich`); còn hiệp biến lệch ⇒ mô hình điểm xu hướng phải
     đặc tả lại theo SAP — bộ máy không tự đổi mô hình ⇒ chặn. Chồng lấn (tính dương) và cỡ mẫu hiệu dụng ⇒ thông tin.
+  • nhị thức âm (06/12/2026, M4) — EPV = tổng biến cố / số hệ số ≥ 10 (Peduzzi 1995, PMID 8543964); dưới ngưỡng ⇒ chặn
+    (bộ máy không tự bỏ hiệp biến). Quá phân tán: kiểm định tỷ số hợp lý so với Poisson (biên, ½χ²₁) có ý nghĩa ⇒ đạt;
+    không có ý nghĩa ⇒ thông tin (nhị thức âm chứa Poisson — ước lượng vẫn đúng, gần Poisson). Số người 0 biến cố quan
+    sát vs kỳ vọng theo mô hình ⇒ thông tin (zero-inflated/hurdle ngoài phạm vi — SAP định trước nếu cần).
   • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
     phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
 Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
@@ -257,7 +261,43 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _canh_tranh(dt)
     if loai == "diem_xu_huong":
         return _diem_xu_huong(dt)
+    if loai == "nhi_thuc_am":
+        return _nhi_thuc_am(dt)
     return []
+
+
+def _nhi_thuc_am(dt: dict) -> List[Dict[str, Any]]:
+    """Nhị thức âm (họ «nhi_thuc_am», `mo_hinh_nhi_thuc_am.phan_tich`). Số liệu từ tóm tắt — không tính lại."""
+    ra: List[Dict[str, Any]] = []
+    ten = f"Số biến cố trên hệ số (EPV ≥ {NGUONG_EPV}, Peduzzi 1995)"
+    epv = _p(dt.get("epv"))
+    if epv is None:
+        ra.append(_kiem("nhi_thuc_am", "epv", ten, "chua_do", ghi_chu="tóm tắt không ghi EPV"))
+    elif epv >= NGUONG_EPV:
+        ra.append(_kiem("nhi_thuc_am", "epv", ten, "dat", _so(epv, 1)))
+    else:
+        ra.append(_kiem("nhi_thuc_am", "epv", ten, "vi_pham", _so(epv, 1), None, None,
+                        "hệ số có thể lệch, KTC sai độ phủ — bộ máy không tự bỏ hiệp biến; SAP định quy tắc giảm"))
+    qpt = dt.get("qua_phan_tan") if isinstance(dt.get("qua_phan_tan"), dict) else {}
+    ten = "Quá phân tán so với Poisson (tỷ số hợp lý, α = 0 trên biên — ½χ²₁)"
+    p, lr = _p(qpt.get("p")), _p(qpt.get("lr"))
+    if p is None or lr is None:
+        ra.append(_kiem("nhi_thuc_am", "qua_phan_tan", ten, "chua_do",
+                        ghi_chu="tóm tắt không có kiểm định nhị thức âm so với Poisson"))
+    else:
+        gt = (f"LR = {_so(lr, 2)}, p {'< 0,0001' if p < 1e-4 else '= ' + _so(p)}; "
+              f"α = {_so(_p(dt.get('alpha')), 4)}")
+        ra.append(_kiem("nhi_thuc_am", "qua_phan_tan", ten, "dat", gt) if p < NGUONG_P else
+                  _kiem("nhi_thuc_am", "qua_phan_tan", ten, "thong_tin", gt,
+                        ghi_chu="quá phân tán nhỏ — nhị thức âm chứa Poisson nên ước lượng vẫn đúng (gần Poisson)"))
+    s0 = dt.get("so_0") if isinstance(dt.get("so_0"), dict) else {}
+    qs, kv = s0.get("quan_sat"), _p(s0.get("ky_vong"))
+    if isinstance(qs, int) and not isinstance(qs, bool) and kv is not None:
+        ra.append(_kiem("nhi_thuc_am", "so_0", "Số người 0 biến cố: quan sát so với kỳ vọng theo mô hình", "thong_tin",
+                        f"quan sát {qs} · kỳ vọng {_so(kv, 1)}",
+                        ghi_chu="dư số 0 rõ ⇒ cân nhắc mô hình zero-inflated/hurdle — ngoài phạm vi bộ máy, SAP định "
+                                "trước nếu cần"))
+    return ra
 
 
 def _diem_xu_huong(dt: dict) -> List[Dict[str, Any]]:
