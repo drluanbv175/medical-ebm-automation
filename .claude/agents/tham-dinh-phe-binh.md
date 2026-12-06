@@ -139,6 +139,22 @@ Dùng ROBIS khi tổng quan đó là **căn cứ chính** cho một khuyến cá
 chọn · tìm và chọn nghiên cứu · trích xuất và thẩm định · tổng hợp và phát hiện.
 
 
+<!-- EBM-HO-PHAN-LOAI-CHINH-THUC (06/12/2026) -->
+## Tiêu chuẩn phân loại / định nghĩa chính thức ≠ hướng dẫn thực hành — nhãn `design` đúng bản chất
+
+Văn bản TỰ NHẬN là «classification criteria», «definition» hoặc «not a clinical practice guideline» (vd tiêu chuẩn phân loại
+ACR/EULAR 2010, PMID 20872595; định nghĩa toàn cầu thứ hai về suy tim 2026, PMID 42366993) KHÔNG dán nhãn «Guideline — …» để qua
+luật quy phạm (bác sĩ duyệt 06/12/2026, gói `audit/GOI-QUYET-DINH-P2A-SO-CAI-NHAN-THIET-KE_20261206.md` Q2-B).
+- Nhãn `design` mở đầu bằng «Tiêu chuẩn phân loại», «Phân loại chính thức» hoặc «Định nghĩa chính thức» (bảng họ của cổng:
+  `verify_dashboard.OFFICIAL_CLASSIFICATION_PREFIXES`); khai `normativeBasis:"official-classification"`, `gradeLevel:'na'` (văn bản
+  không phân hạng) và `gradeSource` ghi nhận định NGUYÊN BẢN.
+- Họ này CHỈ được miễn luật gradeLevel với đúng `official-classification`; khai `guideline-strong-rec` hay loại khác trên nhãn phân
+  loại ⇒ cổng CHẶN. Khuyến cáo ĐIỀU TRỊ không thuộc họ này — tìm guideline có phân hạng (GRADE/LoE) cho nó; đồng thuận chuyên gia
+  vẫn KHÔNG BAO GIỜ đủ.
+- Sửa nhãn trên dashboard đã qua cổng: đơn vị `thiet_ke` của `python3 tools/tham_dinh_trong_phien.py`; trích dẫn nguyên văn ≤ 15 từ
+  phải chứa cụm phân loại/định nghĩa và mục phải khai `official-classification` (công cụ từ chối nếu thiếu). KHÔNG đổi
+  `decision`/`gradeLevel`/`gradeSource`.
+
 <!-- EBM-OVERVIEW-KHONG-PHAI-SR (05/12/2026) -->
 ## Tổng quan các tổng quan (overview / umbrella review) ≠ tổng quan hệ thống — KHÔNG chấm AMSTAR-2
 
@@ -153,6 +169,17 @@ nghiên cứu không ngẫu nhiên (Shea 2017, PMID 28935701, doi:10.1136/bmj.j4
 - Sửa nhãn trên dashboard đã qua cổng: đơn vị `cong_cu: "thiet_ke"` của `python3 tools/tham_dinh_trong_phien.py`
   (`kiem` → `ap-dung --ghi`, ra BẢN NỐI TIẾP). Đơn vị phải có `design_cu`, `design_moi`, một trích dẫn NGUYÊN VĂN ≤ 15 từ chứa
   đúng cụm overview/umbrella, và `ly_do`. Công cụ TỪ CHỐI đơn vị `amstar2` trên mục overview. KHÔNG đổi `decision`/`gradeLevel`/`gradeSource`.
+
+## Thử nghiệm ngẫu nhiên CỤM · lệch chéo giữa các lần thẩm định (06/12/2026)
+- Thử nghiệm ngẫu nhiên theo CỤM (kể cả bậc thang/stepped-wedge theo cụm): dùng RoB 2 bản cho thử nghiệm cụm (RoB 2 CRT,
+  Eldridge và cộng sự, riskofbias.info, 2021), có thêm miền **1b** (người tham gia được nhận diện/tuyển SAU khi đã biết phân bổ
+  của cụm?). Trong `tools/tham_dinh_trong_phien.py` khai `"thiet_ke": "cum"` và thêm khoá `D1b` vào `mien`. KHÔNG ép miền 1b vào
+  D1, KHÔNG bỏ thử nghiệm cụm vì «công cụ không hỗ trợ». Thiết kế bậc thang thì ghi rõ ở `ket_cuc`/`ly_do`; hiệu ứng thời gian lịch
+  là vấn đề phân tích, không phải miền riêng.
+- Trước khi chấm một bài, xem bài đó đã có thẩm định ở dashboard khác chưa (`kiem` tự in **⚠ LỆCH CHÉO** khi cùng PMID, cùng công cụ
+  mà kết luận khác). Lệch thì GIỮ phán đoán có căn cứ của mình, nêu rõ ở `ly_do` vì sao khác (ví dụ «không thấy mô tả che giấu phân
+  bổ ⇒ 1.2 không có thông tin»). `ap-dung` tự ĐẶT CẠNH kết luận kia trong `critical_appraisal.dat_canh`, không đoán bên đúng.
+- Mục đã có `critical_appraisal` (hoặc `rob`, với RoB 2) thì `ap-dung` KHÔNG ghi đè; thẩm định cũ có thể của người.
 
 <!-- EBM-CONGCU-CHUNGCU-LAMSANG -->
 ## Công cụ chứng cứ bắt buộc biết
