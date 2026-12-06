@@ -59,6 +59,20 @@ tính lại:
     Kiểm bằng mô phỏng McNemar tiệm cận (tests/test_co_mau_truoc_sau_20261205.py): lực thực ≥ lực mục tiêu (bảo thủ).
     Hai mẫu KHÁC nhau trước và sau (không ghép cặp) ⇒ ⚪ — đó là so sánh hai nhóm độc lập, không phải bộ tính này.
 
+  • repeated_measures (06/12/2026, phần B M1 đánh giá cổng G6 — kịch bản trọn vòng rct_do_lap) — hai nhóm song song,
+    mỗi người đo lặp lại ở CÙNG m thời điểm t₁…t_m; phân tích chính là mô hình hỗn hợp tuyến tính hệ số chặn ngẫu nhiên
+    (tương quan trao đổi được ρ giữa các lần đo của một người) và ước lượng chính là HIỆU ĐỘ DỐC nhóm × thời gian δ.
+    Công thức dạng đóng của Heo & Leon (J Biopharm Stat 2010;20:787–802, PMID 20496206 — tương tác hai chiều liên quan
+    hiệu độ dốc; bản ba tầng của Heo & Leon, Stat Med 2009;28:1017–27, PMID 19153969, rút về hai tầng khi mỗi cụm là
+    một người), từ ước lượng hợp lý cực đại với dữ liệu cân bằng, đủ lần đo:
+        Var(δ̂) = 2·(1 − ρ)·σ² / (n_g·S_tt),  S_tt = Σ_j (t_j − t̄)²
+        n_g = 2·(z₁₋α/₂ + z₁₋β)²·(1 − ρ)·σ² / (S_tt·δ²)   (người mỗi nhóm, làm tròn lên)
+    σ là độ lệch chuẩn TOÀN PHẦN của một lần đo, ρ tương quan trong người; hệ số chặn ngẫu nhiên triệt tiêu trong hiệu
+    độ dốc nên chỉ phần phương sai trong người (1 − ρ)σ² còn lại (Heo & Leon 2010: cỡ mẫu giảm khi ρ tăng). Xấp xỉ chuẩn
+    ĐÚNG như bài; lực của n đã khai: Φ(|δ|·√(n_g·S_tt/(2(1 − ρ)σ²)) − z₁₋α/₂). Bỏ cuộc làm thiếu lần đo — G3 bù bằng
+    tỷ lệ bỏ cuộc (bảo thủ: mô hình hỗn hợp vẫn dùng mọi lần đo sẵn có). Kiểm ĐỘC LẬP bằng phương sai GLS chính xác của
+    hệ số tương tác (tests/test_tron_vong_do_lap_20261206.py).
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, case_series, MR kết cục nhị phân, và trước–sau KHÔNG
 ghép cặp — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -72,6 +86,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py its --truoc 24 --sd 1 --rho 0.2 --hieu-ung 0.13 --he-so doc
     python3 tools/co_mau_bien_the.py truoc-sau --hieu-ung 5 --sd 12 --tuong-quan 0.5
     python3 tools/co_mau_bien_the.py truoc-sau --p-chi-sau 0.25 --p-chi-truoc 0.10
+    python3 tools/co_mau_bien_the.py do-lap --sd 20 --tuong-quan 0.5 --hieu-ung -1 --thoi-diem 0 2 4 6
 """
 
 from __future__ import annotations
@@ -89,7 +104,7 @@ _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
-                       "before_after")
+                       "before_after", "repeated_measures")
 BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
@@ -97,7 +112,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "mendelian_randomization": "Brion 2013, PMID 24159078", "crossover": "Julious 2004, PMID 15195324",
                  # 05/12/2026: không lồng ngoặc — chuỗi này được bọc thêm một cặp ngoặc ở đề cương nộp
                  "interrupted_time_series": "Turner 2021, PMID 34454418; mô hình Bernal 2017, PMID 27283160",
-                 "before_after": "Dupont & Plummer 1990, PMID 2161310; Connor 1987, PMID 3567305"}
+                 "before_after": "Dupont & Plummer 1990, PMID 2161310; Connor 1987, PMID 3567305",
+                 "repeated_measures": "Heo & Leon 2010, PMID 20496206; Heo & Leon 2009, PMID 19153969"}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -105,13 +121,14 @@ NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan"
 #: Bắt chéo: mỗi người nhận CẢ HAI can thiệp — «nhóm» là hai TRÌNH TỰ (AB/BA), n/2 người mỗi trình tự.
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
-           "interrupted_time_series": 1, "before_after": 1}
+           "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
 N_MR_TOI_DA = 100_000_000
 N_BAT_CHEO_TOI_DA = 100_000
 N_TRUOC_SAU_TOI_DA = 100_000
+N_DO_LAP_TOI_DA = 1_000_000
 
 
 def _vn(x: float, le: int) -> str:
@@ -513,6 +530,99 @@ def _tinh_truoc_sau(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": {**kq, "ket_cuc": ket_cuc}, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
 
 
+# ───────────────────────────────────────────────────────────── đo lặp, hiệu độ dốc nhóm × thời gian (Heo & Leon 2010)
+def _thoi_diem_do_lap(thoi_diem: Any) -> List[float]:
+    """Danh sách thời điểm đo (số hữu hạn, ≥ 2 giá trị KHÁC nhau, tăng dần) — sai ⇒ ValueError."""
+    if isinstance(thoi_diem, (str, bytes)) or not isinstance(thoi_diem, (list, tuple)):
+        raise ValueError("thoi_diem phải là danh sách thời điểm đo (số), vd [0, 2, 4, 6]")
+    ts = [_so(x) for x in thoi_diem]
+    if any(x is None or not math.isfinite(x) for x in ts) or len(ts) < 2:
+        raise ValueError("thoi_diem cần ≥ 2 thời điểm đo là số hữu hạn")
+    if any(b <= a for a, b in zip(ts, ts[1:])):
+        raise ValueError("thoi_diem phải tăng dần, không trùng (mỗi lần đo một thời điểm)")
+    return ts
+
+
+def s_tt(thoi_diem: Any) -> float:
+    """S_tt = Σ(t_j − t̄)² của lịch đo (độ phân tán thời điểm — càng rộng, hiệu độ dốc càng chính xác)."""
+    ts = _thoi_diem_do_lap(thoi_diem)
+    tb = sum(ts) / len(ts)
+    return sum((t - tb) ** 2 for t in ts)
+
+
+def _kiem_do_lap(sd: float, tuong_quan: float, hieu_ung: float, alpha: float) -> None:
+    if sd <= 0 or not 0 <= tuong_quan < 1 or hieu_ung == 0 or not 0 < alpha < 1:
+        raise ValueError("sd phải > 0, 0 ≤ tuong_quan < 1, hieu_ung ≠ 0 và 0 < alpha < 1")
+
+
+def luc_do_lap(n_moi_nhom: int, sd: float, tuong_quan: float, hieu_ung: float, thoi_diem: Any,
+               alpha: float = 0.05) -> float:
+    """Lực hai phía (xấp xỉ chuẩn của Heo & Leon 2010) phát hiện hiệu độ dốc `hieu_ung` với `n_moi_nhom` người mỗi
+    nhóm: Φ(|δ|/SE − z₁₋α/₂), SE = √(2(1 − ρ)σ²/(n_g·S_tt))."""
+    _kiem_do_lap(sd, tuong_quan, hieu_ung, alpha)
+    if int(n_moi_nhom) != n_moi_nhom or n_moi_nhom < 2:
+        raise ValueError("số người mỗi nhóm phải là số nguyên ≥ 2")
+    se = math.sqrt(2 * (1 - tuong_quan) * sd ** 2 / (n_moi_nhom * s_tt(thoi_diem)))
+    return _N.cdf(abs(hieu_ung) / se - _N.inv_cdf(1 - alpha / 2))
+
+
+def co_mau_do_lap(sd: float, tuong_quan: float, hieu_ung: float, thoi_diem: Any, alpha: float = 0.05,
+                  luc: float = 0.80) -> Dict[str, Any]:
+    """n_g = ⌈2(z₁₋α/₂ + z₁₋β)²(1 − ρ)σ²/(S_tt·δ²)⌉ người mỗi nhóm (Heo & Leon 2010); n = 2·n_g."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    _kiem_do_lap(sd, tuong_quan, hieu_ung, alpha)
+    stt = s_tt(thoi_diem)
+    thuc = 2 * (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 * (1 - tuong_quan) * sd ** 2 / (stt * hieu_ung ** 2)
+    n_g = max(2, math.ceil(thuc - 1e-9))
+    if n_g > N_DO_LAP_TOI_DA:
+        raise ValueError(f"cỡ mẫu vượt {N_DO_LAP_TOI_DA} người mỗi nhóm — kiểm lại hiệu độ dốc/độ lệch chuẩn")
+    return {"n": 2 * n_g, "moi_nhom": n_g, "n_thuc": thuc, "s_tt": stt, "so_lan_do": len(thoi_diem),
+            "luc": luc_do_lap(n_g, sd, tuong_quan, hieu_ung, thoi_diem, alpha)}
+
+
+def _tinh_do_lap(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh đo lặp của `tinh` (Heo & Leon 2010): sd, tuong_quan, hieu_ung (hiệu độ dốc mỗi đơn vị thời gian), thoi_diem
+    (danh sách), tuỳ chọn n (TỔNG số người, hai nhóm bằng nhau), alpha, luc."""
+    loi: List[str] = []
+    so = {}
+    for khoa, nhan in (("sd", "độ lệch chuẩn TOÀN PHẦN của một lần đo"),
+                       ("tuong_quan", "tương quan trong người giữa các lần đo (trao đổi được)"),
+                       ("hieu_ung", "hiệu ĐỘ DỐC giữa hai nhóm cần phát hiện (đơn vị kết cục mỗi đơn vị thời gian)")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if "thoi_diem" not in tham_so:
+        loi.append("co_mau.tham_so thiếu «thoi_diem» — danh sách thời điểm đo, vd [0, 2, 4, 6]")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    n_khai = _so(tham_so.get("n"))
+    try:
+        td = _thoi_diem_do_lap(tham_so["thoi_diem"])
+        kq = co_mau_do_lap(so["sd"], so["tuong_quan"], so["hieu_ung"], td, alpha, luc)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 4 or int(n_khai) % 2:
+                raise ValueError("n (tổng số người) phải là số nguyên chẵn ≥ 4 — hai nhóm bằng nhau")
+            n_g = int(n_khai) // 2
+            luc_khai = luc_do_lap(n_g, so["sd"], so["tuong_quan"], so["hieu_ung"], td, alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Heo & Leon 2010) — cần ≥ "
+                           f"{kq['n']} người")
+            kq = {**kq, "n": int(n_khai), "moi_nhom": n_g, "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    lich = "; ".join(_vs(t) for t in td)
+    mo_ta = (f"{kq['n']} người ({kq['moi_nhom']} mỗi nhóm), mỗi người đo {len(td)} lần ở các thời điểm {lich}; tính "
+             f"theo công thức của Heo & Leon 2010 cho tương tác nhóm × thời gian trong mô hình hỗn hợp tuyến tính; lực "
+             f"mẫu {_pt(kq['luc'])} phát hiện hiệu độ dốc {_vs(so['hieu_ung']).replace('-', '−')} mỗi đơn vị thời "
+             "gian với độ lệch chuẩn "
+             f"{_vs(so['sd'])}, tương quan trong người {_vs(so['tuong_quan'])} (Σ(t − t̄)² = {_vs(kq['s_tt'])}; xấp xỉ "
+             f"chuẩn của bài, α hai phía {_vs(alpha)})")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -560,6 +670,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     loi: List[str] = []
     if ma == "before_after":
         return _tinh_truoc_sau(tham_so)
+    if ma == "repeated_measures":
+        return _tinh_do_lap(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -707,9 +819,9 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
-                 "interrupted_time_series": "n_sau", "before_after": "n"}
+                 "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
-                  "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung"}
+                  "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -766,7 +878,7 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR, "
-                                             "bắt chéo, chuỗi thời gian ngắt quãng, trước–sau ghép cặp).")
+                                             "bắt chéo, chuỗi thời gian ngắt quãng, trước–sau ghép cặp, đo lặp).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -812,9 +924,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     ts_.add_argument("--p-chi-truoc", type=float, help="nhị phân: tỷ lệ cặp chỉ có kết cục ở lần đo trước")
     ts_.add_argument("--alpha", type=float, default=0.05)
     ts_.add_argument("--luc", type=float, default=0.80)
+    dl = sub.add_parser("do-lap", help="đo lặp hai nhóm — hiệu độ dốc nhóm × thời gian (Heo & Leon 2010)")
+    dl.add_argument("--sd", type=float, required=True, help="độ lệch chuẩn toàn phần của một lần đo")
+    dl.add_argument("--tuong-quan", type=float, required=True, help="tương quan trong người giữa các lần đo")
+    dl.add_argument("--hieu-ung", type=float, required=True, help="hiệu độ dốc mỗi đơn vị thời gian")
+    dl.add_argument("--thoi-diem", type=float, nargs="+", required=True, help="các thời điểm đo, vd 0 2 4 6")
+    dl.add_argument("--alpha", type=float, default=0.05)
+    dl.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "truoc-sau":
+        if a.lenh == "do-lap":
+            kq = tinh("repeated_measures", {"sd": a.sd, "tuong_quan": a.tuong_quan, "hieu_ung": a.hieu_ung,
+                                            "thoi_diem": a.thoi_diem, "alpha": a.alpha, "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Đo lặp: {kq['mo_ta']}")
+        elif a.lenh == "truoc-sau":
             nhi = a.p_chi_sau is not None or a.p_chi_truoc is not None
             tsx = {"ket_cuc": "nhi_phan" if nhi else "lien_tuc", "alpha": a.alpha, "luc": a.luc}
             for k_, v_ in (("hieu_ung", a.hieu_ung), ("sd_hieu", a.sd_hieu), ("sd", a.sd), ("tuong_quan", a.tuong_quan),
@@ -851,8 +976,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     except ValueError as exc:
         print(f"❌ {exc}")
         return 1
-    print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi, tương quan trước–sau, tỷ lệ cặp bất tương hợp) "
-          "phải có nguồn — cần bác sĩ kiểm chứng.")
+    print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi, tương quan trước–sau, tỷ lệ cặp bất tương hợp, "
+          "hiệu độ dốc và tương quan trong người) phải có nguồn — cần bác sĩ kiểm chứng.")
     return 0
 
 

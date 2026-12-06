@@ -139,6 +139,16 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     # cặp và KTC của nó ở bảng — KTC từng lần đo không cho biết độ chính xác của hiệu trong người).
     "truoc_sau": {"chuan": "TREND 2004 (mục 13: luồng người tham gia; mục 17: kết quả từng lần đo kèm độ chính xác)",
                   "bat_buoc": ["so_do_luong", "cot_ktc"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    # 06/12/2026 (G6 phương án b — M1 đo lặp, biến thể repeated_measures của `bien_the_thiet_ke`): hình chính là trung
+    # bình kết cục theo TỪNG thời điểm đo ở mỗi nhóm kèm KTC 95% (mô tả quỹ đạo — `bieu_do_mo_ta.ve_theo_thoi_gian`);
+    # hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6 (mô hình hỗn hợp), không đọc từ các thanh. Mã chuỗi RCT ⇒
+    # luồng CONSORT theo nhóm; mã chuỗi thuần tập ⇒ luồng STROBE. Không đòi forest_uoc_luong: ước lượng chính là MỘT hệ
+    # số tương tác, không có cặp thô/hiệu chỉnh.
+    "do_lap": {"chuan": "CONSORT 2025 (mục 22a–b: luồng theo nhóm) · kết cục đo lặp: trung bình từng thời điểm theo "
+                        "nhóm kèm KTC 95%",
+               "bat_buoc": ["so_do_luong", "theo_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    "do_lap_thuan_tap": {"chuan": _STROBE_LUONG + " · kết cục đo lặp: trung bình từng thời điểm theo nhóm kèm KTC 95%",
+                         "bat_buoc": ["so_do_luong", "theo_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -168,7 +178,8 @@ def _thiet_ke(tk: str) -> str:
 # ── Mẫu sơ đồ luồng theo chuẩn báo cáo (21/11/2026) ───────────────────────────────────────────────────────────────
 # Số sàng lọc/loại trừ/mất theo dõi là số THẬT từ sổ sàng lọc — máy KHÔNG BAO GIỜ tự điền. Mẫu chỉ dựng đúng các hộp
 # chuẩn yêu cầu (cột n để trống); nghiên cứu viên điền rồi G6 (`hinh_g6`) tự vẽ, tự kiểm số học, đối chiếu n phân tích.
-# Khuôn cột = `bieu_do_bao_cao.ve_so_do_luong`: buoc, n, loai (chinh | loai), nhanh, ly_do («Lý do: n; …»).
+# Khuôn cột = `bieu_do_bao_cao.ve_so_do_luong`: buoc, n, loai (chinh | loai | ghi_nhan — 06/12/2026: hộp có số và lý
+# do nhưng KHÔNG trừ vào luồng, vd bỏ cuộc giữa chừng vẫn được phân tích), nhanh, ly_do («Lý do: n; …»).
 _TRUC_QS = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", ""),
             ("Không tham gia", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
             ("Tham gia nghiên cứu", "chinh", "", ""),
@@ -229,6 +240,26 @@ _TRUC_TS = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", 
             ("Không có lần đo sau", "loai", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
             ("Đủ hai lần đo, đưa vào phân tích ghép cặp", "chinh", "", "")]
 MAU_SO_DO_LUONG["truoc_sau"] = _TRUC_TS
+# 06/12/2026 (G6 phương án b — M1 đo lặp): người thiếu MỘT VÀI lần đo vẫn vào phân tích chính (mô hình hỗn hợp trên mọi
+# lần đo sẵn có) ⇒ hộp loại ngay trước «Đưa vào phân tích» chỉ là người KHÔNG CÓ lần đo kết cục nào (CONSORT 2025: «loại
+# khỏi phân tích»); khuôn «Mất theo dõi»/«Thiếu dữ liệu kết cục chính» trừ nhầm người bỏ cuộc giữa chừng mà vẫn được
+# phân tích. Người bỏ cuộc trước lần đo cuối vẫn phải báo THEO NHÓM KÈM LÝ DO (CONSORT 2025 mục 22b, ô «Lost to
+# follow-up (give reasons)» của sơ đồ) ⇒ hộp loại «ghi_nhan»: có số và lý do, KHÔNG trừ vào luồng (`bieu_do_bao_cao.
+# kiem_so_hoc_luong` bỏ qua khi trừ, chỉ đòi n ≤ hộp chính đứng trước).
+_KHONG_LAN_DO = "Không có lần đo kết cục nào"
+_DUA_VAO_DO_LAP = "Đưa vào phân tích (≥ 1 lần đo)"
+_BO_CUOC_DO_LAP = "Bỏ cuộc trước lần đo cuối (vẫn phân tích với các lần đo đã có)"
+MAU_SO_DO_LUONG["do_lap"] = MAU_SO_DO_LUONG["rct"][:3] + [x for nh in ("Can thiệp", "Chứng") for x in (
+    (f"Được phân bổ nhóm {nh.lower()}", "chinh", nh, ""),
+    ("Không nhận can thiệp theo phân bổ", "loai", nh, "Từ chối can thiệp: ; Lý do khác: "),
+    ("Nhận can thiệp theo phân bổ", "chinh", nh, ""),
+    (_BO_CUOC_DO_LAP, "ghi_nhan", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+    (_KHONG_LAN_DO, "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+    (_DUA_VAO_DO_LAP, "chinh", nh, ""))]
+MAU_SO_DO_LUONG["do_lap_thuan_tap"] = _TRUC_QS[:3] + [
+    (_BO_CUOC_DO_LAP, "ghi_nhan", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
+    (_KHONG_LAN_DO, "loai", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
+    (_DUA_VAO_DO_LAP, "chinh", "", "")]
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -269,6 +300,13 @@ MAU_SO_DO_LUONG_HOI_CUU["truoc_sau"] = _TRUC_HC[:3] + [
     ("Hồ sơ có lần đo trước", "chinh", "", ""),
     ("Không có lần đo sau", "loai", "", "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
     ("Đủ hai lần đo, đưa vào phân tích ghép cặp", "chinh", "", "")]
+MAU_SO_DO_LUONG_HOI_CUU["do_lap_thuan_tap"] = _TRUC_HC[:3] + [
+    ("Thuộc tiêu chuẩn loại trừ", "loai", "", _LY_DO_LOAI_TRU),
+    ("Hồ sơ đủ điều kiện nghiên cứu", "chinh", "", ""),
+    ("Hồ sơ thiếu lần đo cuối (vẫn phân tích với các lần đo đã có)", "ghi_nhan", "",
+     "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
+    (_KHONG_LAN_DO, "loai", "", "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
+    (_DUA_VAO_DO_LAP, "chinh", "", "")]
 MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Hồ sơ trong khung chọn mẫu", "chinh", nh, ""),

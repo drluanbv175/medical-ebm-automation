@@ -230,6 +230,25 @@ def test_v8_dac_ta_phan_tich_chi_dung_bien_doc_duoc(de_tai):
     assert set(v8) == {"bmi", "khong_co"} and "calc" in v8["bmi"]
 
 
+def test_v8_do_lap_doc_cot_lan_do_khong_doc_ten_bang_dai(de_tai):
+    """06/12/2026 (trọn vòng rct_do_lap): đặc tả đo lặp có `outcome`/`thoi_diem` là tên cột của bảng DÀI dựng lúc chạy —
+    V8 phải đối chiếu `cot_lan_do` + `ma_nguoi` + `nhom` với bản máy (rộng), không báo lệch giả cho «ha_tt»; cột lần đo
+    THẬT SỰ thiếu vẫn phải bị bắt."""
+    t = TRUONG + [("ha_tt_t0", "text", "", "integer", "", ""), ("ha_tt_t2", "text", "", "integer", "", "")]
+    ghi_tu_dien(de_tai / "_bo-bien-rieng.csv", t)
+    ghi_tu_dien(de_tai / f"G5_REDCap_dictionary_{S}.csv", t)
+
+    def dac_ta(cot):
+        ts = {"loai_dac_thu": "do_lap", "outcome": "ha_tt", "ma_nguoi": "record_id", "thoi_diem": "thang",
+              "nhom": "gioitinh", "cot_lan_do": cot, "moc_lan_do": [0, 2][: len(cot)], "vars": ["tuoi"]}
+        (de_tai / "G6_DAC_TA_SAP.json").write_text(json.dumps({"phan_tich": [{"id": "MT1", "tham_so": ts}]}),
+                                                   encoding="utf-8", newline="\n")
+        return {p.bien for p in D.doi_chieu(de_tai, S).phat_hien if p.luat == "V8"}
+
+    assert dac_ta(["ha_tt_t0", "ha_tt_t2"]) == set()
+    assert dac_ta(["ha_tt_t0", "ha_tt_t4"]) == {"ha_tt_t4"}
+
+
 def test_khong_co_nguon_nguoi_duyet_la_khong_do_duoc(de_tai):
     (de_tai / f"DE_CUONG_NOP_HOI_DONG_{S}.md").unlink()
     kq = D.doi_chieu(de_tai, S)
@@ -270,6 +289,10 @@ def test_doc_ma_va_mo_rong_ten():
     assert D.doc_ma("1–9 (9 = khác, ghi rõ)")[0] == set(range(1, 10))
     ma, gh = D.doc_ma("1–5; 7 = KSD (chỉ A3, A4); 9 = bỏ trống")
     assert ma == {1, 2, 3, 4, 5, 7, 9} and gh == {7: {"a3", "a4"}}
+    # «(chỉ …)» chỉ là danh sách BIẾN khi mọi phần tử là tên biến — chữ của nhãn không lọc mất mã (06/12/2026: mã 0 của
+    # `lan_do_cuoi` «0 = Tháng 0 (chỉ lần đo lúc vào)» bị lọc ⇒ lệch giả «từ điển thừa [0]»)
+    ma, gh = D.doc_ma("0 = Tháng 0 (chỉ lần đo lúc vào); 2 = Tháng 2; 4 = Tháng 4; 6 = Tháng 6 (đủ lịch)")
+    assert ma == {0, 2, 4, 6} and gh == {}
     assert D.doc_ma("1, Có; 0, Không")[0] == {0, 1} and D.doc_ma("Mã ngẫu nhiên")[0] is None
 
 

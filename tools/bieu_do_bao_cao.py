@@ -72,10 +72,19 @@ def _ly_do(s: str) -> List[Dict[str, Any]]:
     return ra
 
 
+#: Loại hộp của sổ sàng lọc: hộp chính (luồng), hộp loại (ra khỏi luồng, trừ), hộp ghi nhận (có số + lý do, không
+#: trừ — 06/12/2026, đo lặp: bỏ cuộc giữa chừng vẫn được phân tích).
+LOAI_HOP_LUONG = ("chinh", "loai", "ghi_nhan")
+
+
 def kiem_so_hoc_luong(dong: Sequence[Dict[str, str]]) -> Dict[str, Any]:
     """Dựng các nhánh và kiểm: n chính sau = n chính trước − Σ loại trừ giữa hai hộp chính (theo từng nhánh); Σ chi
     tiết lý do = n hộp loại. Trả {"nhanh": {tên: [bước…]}, "loi": [...]}. Hộp chính đầu tiên của một nhánh mới lấy
-    gốc là hộp chính cuối cùng của trục chung (bước phân bổ) — tổng n các nhánh phải bằng n bước phân bổ."""
+    gốc là hộp chính cuối cùng của trục chung (bước phân bổ) — tổng n các nhánh phải bằng n bước phân bổ.
+
+    06/12/2026 (G6 phương án b — đo lặp): hộp «ghi_nhan» = có số và lý do nhưng KHÔNG ra khỏi luồng (CONSORT 2025 mục
+    22b: người bỏ cuộc trước lần đo cuối vẫn được phân tích với các lần đo đã có) ⇒ không trừ; chỉ đòi n ≤ hộp chính
+    đứng ngay trước (không thể bỏ cuộc nhiều hơn số đang theo dõi) và Σ lý do = n như hộp loại."""
     for c in ("buoc", "n", "loai"):
         if c not in dong[0]:
             raise LoiBieuDo(f"sơ đồ luồng thiếu cột «{c}»")
@@ -83,8 +92,8 @@ def kiem_so_hoc_luong(dong: Sequence[Dict[str, str]]) -> Dict[str, Any]:
     nhanh: Dict[str, List[Dict[str, Any]]] = {}
     for r in dong:
         loai = r["loai"].strip().lower()
-        if loai not in ("chinh", "loai"):
-            raise LoiBieuDo(f"cột loai chỉ nhận chinh | loai (gặp «{r['loai']}»)")
+        if loai not in LOAI_HOP_LUONG:
+            raise LoiBieuDo(f"cột loai chỉ nhận chinh | loai | ghi_nhan (gặp «{r['loai']}»)")
         try:
             n = int(r["n"])
         except ValueError as exc:
@@ -100,6 +109,11 @@ def kiem_so_hoc_luong(dong: Sequence[Dict[str, str]]) -> Dict[str, Any]:
     for ten, buoc in nhanh.items():
         truoc, loai_giua = None, 0  # hộp chính đầu nhánh được kiểm bằng TỔNG các nhánh (dưới), không trừ từ gốc
         for b in buoc:
+            if b["loai"] == "ghi_nhan":
+                if truoc is not None and b["n"] > truoc["n"]:
+                    loi.append(f"nhánh «{ten or 'chung'}»: «{b['buoc']}» n = {b['n']} lớn hơn «{truoc['buoc']}» "
+                               f"{truoc['n']} — hộp ghi nhận không vượt số đang theo dõi")
+                continue
             if b["loai"] == "loai":
                 loai_giua += b["n"]
                 continue
@@ -136,7 +150,7 @@ def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
     nhanh = [t for t in k["nhanh"] if t]
     hop, ten_nhanh, mui = [], [], []
     w_chinh = max([_kich_thuoc(_chu_hop(b))[0] for b in chung if b["loai"] == "chinh"] + [2.4])
-    w_loai = max([_kich_thuoc(_chu_hop(b))[0] for b in chung if b["loai"] == "loai"] + [0.0])
+    w_loai = max([_kich_thuoc(_chu_hop(b))[0] for b in chung if b["loai"] != "chinh"] + [0.0])
     w_nhanh = max([_kich_thuoc(_chu_hop(b))[0] for t in nhanh for b in k["nhanh"][t]] + [2.2])
     rong = max(w_chinh + (0.5 + w_loai) * 2 if w_loai else w_chinh, (w_nhanh + 0.5) * max(len(nhanh), 1)) + 0.4
     xc = rong / 2
@@ -153,7 +167,7 @@ def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
             day_truoc = y - h
             y = day_truoc
             loai_sau = []
-            while i + 1 < len(chung) and chung[i + 1]["loai"] == "loai":
+            while i + 1 < len(chung) and chung[i + 1]["loai"] != "chinh":  # hộp loại + hộp ghi nhận (bên phải)
                 i += 1
                 loai_sau.append(chung[i])
             khe = max(0.45, sum(_kich_thuoc(_chu_hop(x))[1] for x in loai_sau) + 0.18 * (len(loai_sau) + 1))
@@ -175,7 +189,7 @@ def dan_trang_luong(k: Dict[str, Any]) -> Dict[str, Any]:
             w, h = w_nhanh, _kich_thuoc(_chu_hop(b))[1]
             if day is not None:
                 mui.append(((xc if n_ == 0 else xj, day), (xj, yy)))
-            hop.append({"x": xj, "y": yy, "w": w, "h": h, "chu": _chu_hop(b), "trai": b["loai"] == "loai"})
+            hop.append({"x": xj, "y": yy, "w": w, "h": h, "chu": _chu_hop(b), "trai": b["loai"] != "chinh"})
             day = yy - h
             yy = day - 0.35
         y = min(y, yy)

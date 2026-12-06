@@ -2453,7 +2453,7 @@
    "ma": "KC-ITS-A7-HIEP-BIEN",
    "chot": "[ITS·A7] dòng Covariates của A7 truyền cờ ITS",
    "tep": "tools/run_g6_auto.py",
-   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}` | \"",
+   "cu": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')), bool(v.get('do_lap')))}` | \"",
    "moi": "        f\"| Covariates | `{_nhan_hiep_bien(covars, design_code)}` | \"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
@@ -2797,8 +2797,8 @@
    "ma": "KC-ITS-BANG1-KHONG-KD",
    "chot": "[G6·Bảng 1] chuỗi thời gian không kiểm định hai giai đoạn",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not chuoi)",
-   "moi": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=True)",
+   "cu": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not (chuoi or rct))",
+   "moi": "        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not rct)",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3669,8 +3669,8 @@
    "ma": "M7B3-TS-17",
    "chot": "[M7 bước 3 trước–sau] giả lập: bỏ hộp không có lần đo sau",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "_HOP_LOAI_THEO_DU_LIEU = (\"loại khỏi phân tích\", \"không có lần đo sau\")",
-   "moi": "_HOP_LOAI_THEO_DU_LIEU = (\"loại khỏi phân tích\",)",
+   "cu": "_HOP_LOAI_THEO_DU_LIEU = (\"loại khỏi phân tích\", \"không có lần đo sau\", \"không có lần đo kết cục\")",
+   "moi": "_HOP_LOAI_THEO_DU_LIEU = (\"loại khỏi phân tích\", \"không có lần đo kết cục\")",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   },
   {
@@ -4021,8 +4021,8 @@
    "ma": "M1-G6-GEE-DDOF",
    "chot": "[đo lặp G6] GEE tham số tỷ lệ không trừ số tham số (= geepack, SPSS ADJUSTCORR=NO)",
    "tep": "tools/mo_hinh_do_lap.py",
-   "cu": "        res = mod.fit(ddof_scale=0, ctol=1e-12, maxiter=200)\n",
-   "moi": "        res = mod.fit(ctol=1e-12, maxiter=200)\n",
+   "cu": "        res = mod.fit(ddof_scale=0, ctol=GEE_CTOL, maxiter=200)\n",
+   "moi": "        res = mod.fit(ctol=GEE_CTOL, maxiter=200)\n",
    "test": "tests/test_do_lap_g6_20261206.py"
   },
   {
@@ -5077,8 +5077,8 @@
    "ma": "M5-G6-THAM-SO-NGUONG",
    "chot": "nguong_lam_sang là tham số, không phải tên cột",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"uoc_luong\", \"nguong_lam_sang\"})",
-   "moi": "\"uoc_luong\"})",
+   "cu": "\"covariates\", \"moc_cif\", \"uoc_luong\", \"nguong_lam_sang\",\n",
+   "moi": "\"covariates\", \"moc_cif\", \"uoc_luong\",\n",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -5400,6 +5400,254 @@
    "cu": "_DOI_SO = r\"(?:[^()\\n]|\\([^()\\n]*\\))*?\"",
    "moi": "_DOI_SO = r\"[^)]*\"",
    "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "TV1-CM-RHO",
+   "chot": "[G3 đo lặp] phần phương sai trong người (1 − ρ) của Heo & Leon",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "thuc = 2 * (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 * (1 - tuong_quan) * sd ** 2",
+   "moi": "thuc = 2 * (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 * (1 + tuong_quan) * sd ** 2",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-CM-TRON-LEN",
+   "chot": "[G3 đo lặp] làm tròn LÊN số người mỗi nhóm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "n_g = max(2, math.ceil(thuc - 1e-9))",
+   "moi": "n_g = max(2, round(thuc))",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-CM-SE",
+   "chot": "[G3 đo lặp] sai số chuẩn của lực theo S_tt",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "se = math.sqrt(2 * (1 - tuong_quan) * sd ** 2 / (n_moi_nhom * s_tt(thoi_diem)))",
+   "moi": "se = math.sqrt(2 * (1 - tuong_quan) * sd ** 2 / (n_moi_nhom * len(thoi_diem)))",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-CM-TANG",
+   "chot": "[G3 đo lặp] lịch đo phải tăng ngặt",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if any(b <= a for a, b in zip(ts, ts[1:])):\n        raise ValueError(\"thoi_diem phải tăng dần",
+   "moi": "    if any(b < a for a, b in zip(ts, ts[1:])):\n        raise ValueError(\"thoi_diem phải tăng dần",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-CM-N-CHAN",
+   "chot": "[G3 đo lặp] n khai phải chẵn (hai nhóm bằng nhau)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "if int(n_khai) != n_khai or n_khai < 4 or int(n_khai) % 2:",
+   "moi": "if int(n_khai) != n_khai or n_khai < 4:",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-BT-LICH-MA",
+   "chot": "[biến thể] lịch đo chỉ khi mã repeated_measures",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if str(khoi(meta).get(\"ma\") or \"\") != \"repeated_measures\":\n        return None\n    try:\n        return [float(x) for x in CMB._thoi_diem_do_lap(",
+   "moi": "    if False:\n        return None\n    try:\n        return [float(x) for x in CMB._thoi_diem_do_lap(",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-BT-THEO-MA-CHUOI",
+   "chot": "[biến thể] giá trị theo mã chuỗi rct/cohort",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "return (v[\"theo_ma_chuoi\"] or {}).get(_ma_chuoi_de_tai(meta))",
+   "moi": "return (v[\"theo_ma_chuoi\"] or {}).get(\"rct\")",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-MT-KHAI-NIEM",
+   "chot": "[MT-14] lần đo ghép kết cục cùng khái niệm",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "and bo_dau(k.get(\"khai_niem\")) == bo_dau(r.get(\"khai_niem\")) and k.get(\"kieu\") == r.get(\"kieu\")]\n        if len(khop) != 1:\n            loi.append(f\"lần đo lặp",
+   "moi": "and k.get(\"kieu\") == r.get(\"kieu\")]\n        if len(khop) != 1:\n            loi.append(f\"lần đo lặp",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-MT-SO-COT",
+   "chot": "[MT-14] số cột đo = số thời điểm lịch G1",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "        elif so_cot != len(lich):",
+   "moi": "        elif False:",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-MT-COT-THU-TU",
+   "chot": "[MT-14] cột đo lặp = lan_do rồi lần cuối",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "return [*truoc, ket_cuc] if truoc else []",
+   "moi": "return [ket_cuc, *truoc] if truoc else []",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-CS-THUONG-NGUON",
+   "chot": "[chay_sap_g6] cột đặc tả đối chiếu ma trận",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if mong != list(cot):",
+   "moi": "        if sorted(mong) != sorted(cot):",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-CS-LICH",
+   "chot": "[chay_sap_g6] thời điểm đặc tả đối chiếu lịch G1",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    if lich and moc_so != lich:",
+   "moi": "    if lich and len(moc_so) != len(lich):",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-G6-BANG1-RCT",
+   "chot": "[G6 đo lặp] Bảng 1 RCT bỏ biến đo sau phân bổ",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "mo_ta = [] if BT._ma_chuoi_de_tai(MT.doc_meta(out)) == \"rct\" else list(vt.get(\"mo_ta\") or [])",
+   "moi": "mo_ta = list(vt.get(\"mo_ta\") or [])",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-G6-LICH",
+   "chot": "[G6 đo lặp] số cột = số thời điểm lịch",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if not lich or len(lich) != len(cot):",
+   "moi": "    if not lich:",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-G6-TEN-DAI",
+   "chot": "[G6 đo lặp] tên kết cục dạng dài không trùng cột rộng",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "return goc if re.fullmatch(r\"[A-Za-z][A-Za-z0-9_]*\", goc) and goc not in cot else \"ket_cuc_do_lap\"",
+   "moi": "return goc if goc not in cot else \"ket_cuc_do_lap\"",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-P-KHONG-LAN-DO",
+   "chot": "[dạng rộng] bỏ người không có lần đo nào",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    co_do = df[cot].notna().any(axis=1)",
+   "moi": "    co_do = df[cot].notna().all(axis=1) | True",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-P-TRUNG-MA",
+   "chot": "[dạng rộng] mã người trùng ⇒ từ chối",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if df[mn].astype(str).duplicated().any():",
+   "moi": "    if False:",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-P-TRUNG-TEN",
+   "chot": "[dạng rộng] outcome/thoi_diem không trùng cột rộng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "trung = [k for k in (\"outcome\", \"thoi_diem\", \"ma_nguoi\", \"nhom\") if ts.get(k) in cot]",
+   "moi": "trung = [k for k in (\"thoi_diem\", \"ma_nguoi\", \"nhom\") if ts.get(k) in cot]",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-P-TANG-NGAT",
+   "chot": "[dạng rộng] mốc lần đo tăng ngặt",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    elif any(b <= a for a, b in zip(moc, moc[1:])):\n        loi.append(\"moc_lan_do phải tăng ngặt",
+   "moi": "    elif any(b < a for a, b in zip(moc, moc[1:])):\n        loi.append(\"moc_lan_do phải tăng ngặt",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-P-N-NGUOI",
+   "chot": "[G6 đo lặp] n_total là số người, không phải số lần đo",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "n_phan_tich = int(kq[\"n_nguoi\"]) if loai == \"do_lap\" else len(hang)",
+   "moi": "n_phan_tich = len(hang)",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-P-NHAN-NHOM",
+   "chot": "[mô tả theo mốc] 1 và 1.0 cùng một nhóm",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    return str(int(float(s))) if s.replace(\".\", \"\", 1).isdigit() else s",
+   "moi": "    return s",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-BDB-GHI-NHAN",
+   "chot": "[sơ đồ luồng] hộp ghi_nhan không trừ khỏi luồng",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "                               f\"{truoc['n']} — hộp ghi nhận không vượt số đang theo dõi\")\n                continue",
+   "moi": "                               f\"{truoc['n']} — hộp ghi nhận không vượt số đang theo dõi\")\n                loai_giua += b[\"n\"]\n                continue",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-BDB-GHI-NHAN-TRAN",
+   "chot": "[sơ đồ luồng] hộp ghi_nhan không vượt hộp chính trước",
+   "tep": "tools/bieu_do_bao_cao.py",
+   "cu": "                if truoc is not None and b[\"n\"] > truoc[\"n\"]:",
+   "moi": "                if False:",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-VBD-HOP-BO-CUOC",
+   "chot": "[khuôn luồng đo lặp] hộp bỏ cuộc là ghi_nhan",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "(_BO_CUOC_DO_LAP, \"ghi_nhan\", nh, \"Mất liên lạc: ; Rút đồng ý: ; Lý do khác: \")",
+   "moi": "(_BO_CUOC_DO_LAP, \"loai\", nh, \"Mất liên lạc: ; Rút đồng ý: ; Lý do khác: \")",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-TV-BO-CUOC",
+   "chot": "[giả lập] bỏ cuộc = có lần đo nhưng trống lần cuối",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "                    if any(co) and not co[-1]:",
+   "moi": "                    if not co[-1]:",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-TV-SINH-BO",
+   "chot": "[giả lập] đúng round(bo_cuoc·n) người bỏ cuộc",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "bo = set(rng.sample(range(n), min(n, round(float(dl.get(\"bo_cuoc\") or 0.0) * n))))",
+   "moi": "bo = {i for i in range(n) if rng.random() < float(dl.get(\"bo_cuoc\") or 0.0)}",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-TV-THEO-DOI",
+   "chot": "[giả lập] cột theo dõi = mốc cuối đo được",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        r[dl[\"theo_doi\"]] = int(moc[cuoi])",
+   "moi": "        r[dl[\"theo_doi\"]] = int(moc[-1])",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-MDL-CTOL",
+   "chot": "[GEE] dung sai hội tụ 1e-10",
+   "tep": "tools/mo_hinh_do_lap.py",
+   "cu": "GEE_CTOL = 1e-10",
+   "moi": "GEE_CTOL = 1e-12",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
+  },
+  {
+   "ma": "TV1-DC-V8-DO-LAP",
+   "chot": "[đối chiếu biến V8] đặc tả đo lặp đọc cot_lan_do",
+   "tep": "tools/doi_chieu_bien_de_cuong.py",
+   "cu": "            if ts.get(\"loai_dac_thu\") == \"do_lap\":",
+   "moi": "            if False:",
+   "test": "tests/test_doi_chieu_bien_de_cuong_20261115.py"
+  },
+  {
+   "ma": "TV1-DC-CHI-TEN-BIEN",
+   "chot": "[đối chiếu biến V2] «(chỉ …)» chỉ là danh sách biến khi mọi phần tử là tên biến",
+   "tep": "tools/doi_chieu_bien_de_cuong.py",
+   "cu": "            if ten_bien and all(re.fullmatch(r\"[A-Za-z_][A-Za-z0-9_]*\", t) for t in ten_bien):",
+   "moi": "            if ten_bien:",
+   "test": "tests/test_doi_chieu_bien_de_cuong_20261115.py"
+  },
+  {
+   "ma": "TV1-BT-27C",
+   "chot": "[SAP đo lặp §6] câu chiến lược tự nêu «dữ liệu thiếu»",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "khuyết) — người có dữ liệu thiếu ở một hay nhiều lần đo vẫn đóng góp",
+   "moi": "khuyết) — người thiếu một hay nhiều lần đo vẫn đóng góp",
+   "test": "tests/test_tron_vong_do_lap_20261206.py"
   }
  ]
 }

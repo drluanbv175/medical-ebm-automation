@@ -2458,6 +2458,17 @@ def main():
                 nguon_tham_so[_k] = "không áp dụng — thiết kế không dùng công thức lực mẫu"
         cp["tham_so_mac_dinh_may"] = sorted(k for k, v in nguon_tham_so.items()
                                             if str(v or "").startswith("mặc định"))
+    elif effect_type == "MD":
+        # 06/12/2026 (giả lập trọn vòng đo lặp — M1 phương án b): kết cục LIÊN TỤC — công thức hiệu trung bình (và bộ
+        # tính đo lặp Heo & Leon) không dùng tỷ lệ biến cố ⇒ không ghi p0/p_event MẶC ĐỊNH MÁY 0,3 vào checkpoint: SAP §12
+        # in nguyên văn hai dòng «Tỷ lệ biến cố … 0,3» như tham số của đề tài có kết cục huyết áp. Người đã khai (CLI/
+        # study_meta) thì giữ nguyên — chỉ bỏ số máy tự điền.
+        for _k in ("p0", "p_event"):
+            if str(nguon_tham_so.get(_k) or "").startswith("mặc định"):
+                cp[_k] = None
+                nguon_tham_so[_k] = "không áp dụng — kết cục liên tục (MD) không dùng tỷ lệ biến cố"
+        cp["tham_so_mac_dinh_may"] = sorted(k for k, v in nguon_tham_so.items()
+                                            if str(v or "").startswith("mặc định"))
     if need is not None:
         cp["needs_input"] = need
     cp_path = out_dir / "G3_checkpoint.json"

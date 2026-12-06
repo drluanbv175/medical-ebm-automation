@@ -353,8 +353,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # ICC(A,1), M5) — sinh lại manifest.
 # 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — danh sách phương pháp NGOÀI PHẠM VI bộ máy G6 (hợp đồng
 # SAP v6 `ngoai_pham_vi`) — sinh lại manifest.
+# 06/12/2026: bien-so-nghien-cuu.md + co-mau-nghien-cuu.md + phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — kịch bản
+# trọn vòng ĐO LẶP rct_do_lap (vai lan_do/MT-14, bộ tính Heo & Leon, G6 dạng rộng, hộp ghi_nhan) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "25c4f4ea75ab87f0d456b344dd6bf889a6d506663f209ed852c7d5b55022f584"
+    "67116379548eefc6249a77bf4b112516c8320f92a2015bdfbe0f1333f880ac34"
 )
 
 MINIMUM_AGENT_COUNT = 64

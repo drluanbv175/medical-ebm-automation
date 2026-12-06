@@ -263,6 +263,30 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             else:
                 MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), cot_nhom="lan_do", trung_binh=True,
                               ngon_ngu=ngon_ngu, nhan_bien="Trung bình" if vi else "Mean")
+        elif dac_thu == "do_lap":
+            # 06/12/2026 (G6 phương án b — M1 trọn vòng rct_do_lap): CÙNG quần thể của lượt G6 (người có mã + nhóm và
+            # ≥ 1 lần đo, giữ mọi lần đo sẵn có — `PT.dai_tu_df_rong` dùng chung với G6). Trung bình kết cục + KTC 95%
+            # (t) của TỪNG thời điểm ở mỗi nhóm — mô tả quỹ đạo; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+
+            mn, nh, y, t = ts["ma_nguoi"], ts.get("nhom") or None, ts["outcome"], ts["thoi_diem"]
+            if PT.dang_rong_do_lap(ts):
+                rong = nap(study, [mn, *([nh] if nh else []), *ts["cot_lan_do"]], loc)
+                hang, _bo, _tk = PT.dai_tu_df_rong(rong, ts)
+            else:
+                cot = [mn, *([nh] if nh else []), y, t]
+                hang = nap(study, cot, loc)[cot].dropna().to_dict("records")
+            ma_nhan = ((_nhan_tu_dien(thu_muc.parent, study).get(nh) or {}).get("ma") or {}) if nh else {}
+            dai = [{t: format(float(r[t]), "g"), y: repr(float(r[y])),
+                    **({"nhom": ma_nhan.get(PT._ma_nhom(r[nh]), PT._ma_nhom(r[nh]))} if nh else {})} for r in hang]
+            n_nguoi = len({str(r[mn]) for r in hang})
+            ten = (f"{y} theo thời điểm đo ở mỗi nhóm (n = {n_nguoi} người, mọi lần đo sẵn có), trung bình và KTC 95% "
+                   "của từng thời điểm; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6"
+                   ) if ngon_ngu == "vi" else (
+                f"{y} by measurement time in each group (n = {n_nguoi} people, all available measurements), mean and "
+                "95% CI per time point; group × time slope difference and its CI in the G6 table")
+            MT.ve_theo_thoi_gian(dai, t, y, _them("theo-thoi-gian", ten), cot_nhom="nhom" if nh else None,
+                                 ngon_ngu=ngon_ngu)
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
@@ -524,6 +548,10 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         can = [ts.get(k) for k in ("outcome", "group", "time", "event", "truoc", "sau")] + \
             list(ts.get("covariates") or []) + \
             list(ts.get("ty_le") or []) + list(ts.get("vars") or [])
+        if ts.get("loai_dac_thu") == "do_lap" and ts.get("cot_lan_do"):
+            # 06/12/2026: đo lặp dạng rộng — «outcome» là tên cột của dạng DÀI dựng ra, không có trong dữ liệu khoá;
+            # kiểu thiếu là của cột nhóm + từng lần đo (thấy rõ bỏ cuộc đơn điệu theo lịch) + biến nền
+            can = [ts.get("nhom"), *ts["cot_lan_do"], *(ts.get("vars") or [])]
         can = [c for c in can if c]
         if len(can) >= 2:
             try:

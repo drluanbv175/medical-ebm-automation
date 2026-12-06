@@ -2011,7 +2011,7 @@ def so_do_chon(n: "Nguon") -> Tuple[List[str], List[str]]:
             hang = []
     chinh = list(dict.fromkeys(lam_sach(r.get("buoc")) for r in hang
                                if r.get("loai") == "chinh" and lam_sach(r.get("buoc"))))
-    ly_do = list(dict.fromkeys(lam_sach(x.split(":")[0]) for r in hang if r.get("loai") == "loai"
+    ly_do = list(dict.fromkeys(lam_sach(x.split(":")[0]) for r in hang if r.get("loai") in ("loai", "ghi_nhan")
                                for x in str(r.get("ly_do") or "").split(";") if lam_sach(x.split(":")[0])))
     return chinh, ly_do
 

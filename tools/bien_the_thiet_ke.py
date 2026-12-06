@@ -92,6 +92,13 @@ _BRION = ("Brion 2013", "Brion MJ và cs. Int J Epidemiol 2013;42(5):1497-501", 
 _DUPONT = ("Dupont & Plummer 1990 (cỡ mẫu thiết kế ghép cặp, kết cục liên tục)",
            "Dupont WD, Plummer WD. Control Clin Trials 1990;11(2):116-28", "2161310")
 _CONNOR = ("Connor 1987 (cỡ mẫu McNemar, thiết kế ghép cặp)", "Connor RJ. Biometrics 1987;43(1):207-11", "3567305")
+#: 06/12/2026 (phần B M1 đánh giá cổng G6 — kịch bản trọn vòng rct_do_lap): bộ tính đo lặp hai nhóm, hiệu độ dốc nhóm ×
+#: thời gian (tra PubMed 06/12/2026, tiêu đề khớp; tầng PubMed kiểm rút bài «ok», nền Retraction Watch không có
+#: bản ghi).
+_HEO_LEON_2010 = ("Heo & Leon 2010 (cỡ mẫu tương tác hai chiều liên quan hiệu độ dốc, mô hình hỗn hợp tuyến tính)",
+                  "Heo M, Leon AC. J Biopharm Stat 2010;20(4):787-802", "20496206")
+_HEO_LEON_2009 = ("Heo & Leon 2009 (cỡ mẫu tương tác can thiệp × thời gian, thử nghiệm dọc ba tầng)",
+                  "Heo M, Leon AC. Stat Med 2009;28(6):1017-27", "19153969")
 
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
@@ -355,6 +362,74 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             },
         },
     },
+    # 06/12/2026 (phần B M1 đánh giá cổng G6, bác sĩ duyệt phương án (b) 05/12/2026): kết cục ĐO LẶP LẠI ở cùng lịch
+    # thời điểm — thiết kế của mã chuỗi giữ nguyên (RCT song song; thuần tập), phân tích chính là mô hình hỗn hợp tuyến
+    # tính hệ số chặn ngẫu nhiên trên mọi lần đo (bộ máy G6 `mo_hinh_do_lap.py`, họ «do_lap» của hợp đồng SAP). Khai
+    # thành biến thể vì cỡ mẫu (hiệu độ dốc — Heo & Leon 2010) và §4 của SAP không suy được từ thước đo hiệu ứng của mã
+    # chuỗi (MD hai mẫu ở một thời điểm bỏ phí các lần đo lặp và tương quan trong người).
+    "repeated_measures": {
+        "ten": "nghiên cứu có kết cục đo lặp lại (repeated measures — mô hình hỗn hợp)",
+        "ma_chuoi": ("rct", "cohort"),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (CONSORT 2025 cho thử nghiệm ngẫu nhiên; STROBE cho "
+                          "thuần tập)"),
+        "danh_gia_sai_lech": ("RoB 2 (PMID 31462531) khi mã chuỗi là thử nghiệm ngẫu nhiên; ROBINS-I (PMID 27733354) "
+                              "khi là thuần tập",),
+        "muc": (("lich_do", "Số lần đo, thời điểm của từng lần đo và cửa sổ cho phép quanh mỗi thời điểm"),
+                ("mo_hinh", "Mô hình đo lặp: hiệu ứng ngẫu nhiên hoặc cấu trúc tương quan, hệ số chính (vd tương tác "
+                            "nhóm × thời gian — hiệu độ dốc) và thang thời gian"),
+                ("tuong_quan", "Tương quan trong người giữa các lần đo giả định ở cỡ mẫu và nguồn của nó"),
+                ("du_lieu_thieu", "Giả định về lần đo thiếu (vd MAR) và cách mô hình dùng mọi lần đo sẵn có")),
+        "co_mau": "rieng", "nguon_co_mau": (_HEO_LEON_2010, _HEO_LEON_2009),
+        # Mã chuỗi rct/cohort in §4 theo effect_type («t-test hoặc Mann-Whitney; ANCOVA…» cho MD ở một thời điểm) ⇒ họ
+        # mô hình của SAP là tuyến tính trong khi G6 chạy mô hình hỗn hợp trên mọi lần đo ⇒ G6-AUTO-09 báo lệch họ.
+        # Chữ «mô hình hỗn hợp» là khoá nhận diện họ «do_lap» của hop_dong_sap (HO_SAP).
+        "phuong_phap_sap4": ("Mô hình hỗn hợp tuyến tính (linear mixed model) hệ số chặn ngẫu nhiên theo người trên "
+                             "MỌI lần đo sẵn có: kết cục ~ nhóm + thời gian + nhóm × thời gian; ước lượng chính là hệ "
+                             "số tương tác nhóm × thời gian (hiệu độ dốc giữa hai nhóm, đơn vị kết cục mỗi đơn vị thời "
+                             "gian) kèm KTC 95%; REML, bậc tự do Satterthwaite; hợp lệ khi lần đo thiếu là MAR, không "
+                             "điền khuyết. Độ nhạy: GEE tương quan trao đổi được, sai số chuẩn vững (Zeger & Liang "
+                             "1986, PMID 3719049)"),
+        # §7 khuôn in «Kiểm định tương tác: Mô hình với interaction term» — với đo lặp, số hạng nhóm × thời gian LÀ ước
+        # lượng chính (§4), không phải phép kiểm điều chỉnh tác động; nhóm nhỏ thêm tương tác ba chiều chỉ thăm dò.
+        "tuong_tac_sap7": ("Số hạng nhóm × thời gian là ước lượng CHÍNH (§4), không phải phép kiểm điều chỉnh tác "
+                           "động; nhóm nhỏ tiền định (nếu có) đánh giá bằng tương tác ba chiều nhóm × thời gian × đặc "
+                           "điểm, chỉ diễn giải thăm dò (cỡ mẫu cho tương tác ba chiều gấp bốn lần — Heo & Leon 2010)"),
+        # danh mục hình (ve_bieu_do.DANH_MUC) theo mã chuỗi: luồng CONSORT theo nhóm (rct) / STROBE (thuần tập)
+        "thiet_ke_hinh": {"theo_ma_chuoi": {"rct": "do_lap", "cohort": "do_lap_thuan_tap"}},
+        "hinh_2_g10": ("Biểu đồ trung bình kết cục theo từng thời điểm đo ở mỗi nhóm, kèm KTC 95%",
+                       "Trục hoành là thời điểm đo theo lịch của đề cương; mỗi nhóm một đường; hiệu độ dốc nhóm × thời "
+                       "gian và KTC 95% của mô hình hỗn hợp trình bày ở bảng kết quả theo SAP."),
+        # K18 CONSORT 6a/STROBE 6a «cách theo dõi», 12d «mất theo dõi»: khuôn của mã chuỗi nói về MỘT lần đo kết cục.
+        "ban_thao_g7": {
+            "theo_doi": ("mỗi người được đo kết cục lặp lại ở mọi thời điểm theo lịch của đề cương, bằng cùng công "
+                         "cụ và cùng quy trình đo, ở cả hai nhóm"),
+            "mat_theo_doi": ("người thiếu một hay nhiều lần đo vẫn vào phân tích chính với mọi lần đo sẵn có (mô hình "
+                             "hỗn hợp hợp lệ khi lần đo thiếu là MAR), không điền khuyết; số lần đo có được ở từng "
+                             "thời điểm và từng nhóm được báo cáo"),
+        },
+        "sap_g4": {
+            # «phân tích chính là … mọi lần đo sẵn có» — hop_dong_sap._du_lieu_thieu đọc câu này; tên cơ chế MAR cho
+            # G4-AUTO-05. Câu chiến lược phải tự nêu «dữ liệu thiếu» (SPIRIT 2025 27c chấm CÙNG ĐOẠN với cách xử lý —
+            # tiêu đề «Dữ liệu thiếu.» là đoạn riêng; 06/12/2026 trọn vòng rct_do_lap)
+            "du_lieu_thieu": (
+                ("phân tích chính dùng mọi lần đo sẵn có trong mô hình hỗn hợp (likelihood đầy đủ, không điền "
+                 "khuyết) — người có dữ liệu thiếu ở một hay nhiều lần đo vẫn đóng góp các lần đo đã có; báo cáo số "
+                 "lần đo có được ở từng thời điểm và từng nhóm"),
+                ("MAR — lần đo thiếu chỉ phụ thuộc dữ liệu đã quan sát (các lần đo trước, nhóm); thiếu phụ thuộc chính "
+                 "trị số chưa đo (MNAR) làm ước lượng có thể lệch — bàn ở phần hạn chế"),
+            ),
+            # §5 (06/12/2026, trọn vòng rct_do_lap): mã chuỗi RCT — mô hình hỗn hợp §4 chỉ có nhóm, thời gian, nhóm ×
+            # thời gian; ngẫu nhiên hoá cân bằng hiệp biến ⇒ không hiệu chỉnh, không chọn biến (khuôn cũ in «EPV ≈ …
+            # / 3 tham số» và «Biến độc lập: nhom, tuoi, gioi» — trái §4). Mã chuỗi thuần tập CẦN hiệu chỉnh nhiễu ⇒
+            # không có câu ⇒ giữ khuôn liệt kê biến + EPV/VIF. Câu KHÔNG chứa EPV/VIF/EPP (G4-AUTO-04 đọc trọn câu).
+            "da_bien": {"theo_ma_chuoi": {"rct": (
+                "không có mô hình đa biến hiệu chỉnh hiệp biến — mô hình hỗn hợp của phân tích chính chỉ gồm nhóm, "
+                "thời gian và tương tác nhóm × thời gian (ba hệ số cố định định trước ở §4) cùng hệ số chặn ngẫu nhiên "
+                "theo người; phân bổ ngẫu nhiên cân bằng đặc điểm nền nên không hiệu chỉnh hiệp biến, không chọn biến "
+                "theo dữ liệu")}},
+        },
+    },
     "quasi_experimental": {
         "ten": "nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (quasi-experimental)",
         "ma_chuoi": ("cohort",),
@@ -425,6 +500,8 @@ BI_DANH: Dict[str, str] = {
     "case_series": "case_series", "chuoi_ca": "case_series",
     "mendelian_randomization": "mendelian_randomization", "mendelian_randomisation": "mendelian_randomization",
     "mr": "mendelian_randomization", "ngau_nhien_mendel": "mendelian_randomization",
+    "repeated_measures": "repeated_measures", "do_lap": "repeated_measures", "longitudinal": "repeated_measures",
+    "do_lap_lai": "repeated_measures",
 }
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
@@ -606,11 +683,29 @@ def truoc_sau_ghep_cap(meta: Optional[Mapping[str, Any]]) -> bool:
         not CMB._khong_ghep_cap(_tham_so_khoi(meta).get("ghep_cap", True))
 
 
+def lich_do_lap(meta: Optional[Mapping[str, Any]]) -> Optional[List[float]]:
+    """06/12/2026 (G6 phương án b, M1 trọn vòng): lịch đo của biến thể ĐO LẶP (repeated_measures) — thời điểm đo khai ở
+    `co_mau.tham_so.thoi_diem` (CÙNG tham số bộ tính G3 Heo & Leon dùng). MỘT chỗ cho ma trận MT-14 (số cột đo lặp) và
+    G6 (dạng rộng → dài). Không khai biến thể đo lặp hoặc lịch không hợp lệ ⇒ None."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    if str(khoi(meta).get("ma") or "") != "repeated_measures":
+        return None
+    try:
+        return [float(x) for x in CMB._thoi_diem_do_lap(_tham_so_khoi(meta).get("thoi_diem"))]
+    except (TypeError, ValueError):
+        return None
+
+
 def _theo_ghep(meta: Optional[Mapping[str, Any]], v: Any) -> Any:
     """Giá trị sổ dạng {"ghep_cap": …, "khong_ghep_cap": …} (05/12/2026 — trước–sau) ⇒ chọn theo `truoc_sau_ghep_cap`;
-    vắng nhánh ⇒ None (giữ câu của mã chuỗi). Giá trị thường trả nguyên."""
+    dạng {"theo_ma_chuoi": {"rct": …}} (06/12/2026 — đo lặp) ⇒ chọn theo mã chuỗi G1; vắng nhánh ⇒ None (giữ câu của mã
+    chuỗi). Giá trị thường trả nguyên."""
     if isinstance(v, Mapping) and v and set(v) <= {"ghep_cap", "khong_ghep_cap"}:
         return v.get("ghep_cap" if truoc_sau_ghep_cap(meta) else "khong_ghep_cap")
+    if isinstance(v, Mapping) and set(v) == {"theo_ma_chuoi"}:
+        # 06/12/2026 (đo lặp): giá trị theo MÃ CHUỖI của đề tài (rct/cohort); vắng nhánh ⇒ None (khuôn mã chuỗi)
+        return (v["theo_ma_chuoi"] or {}).get(_ma_chuoi_de_tai(meta))
     return v
 
 

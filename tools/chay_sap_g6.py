@@ -151,6 +151,10 @@ THAM_SO = {
     # mo_hinh_do_lap lmm (mô hình hỗn hợp hệ số chặn ngẫu nhiên, mặc định) | gee (trao đổi được, sai số chuẩn vững).
     "ma_nguoi": ("--ma-nguoi", "s"),
     "mo_hinh_do_lap": ("--mo-hinh-do-lap", "s"),
+    # 06/12/2026 (trọn vòng rct_do_lap): đo lặp dạng RỘNG — cột từng lần đo theo lịch + thời điểm của từng cột (≥ 0,
+    # tăng ngặt); `outcome`/`thoi_diem` khi đó là TÊN cột của bảng dài bộ máy dựng ra (không có trong dữ liệu khoá).
+    "cot_lan_do": ("--cot-lan-do", "ds"),
+    "moc_lan_do": ("--moc-lan-do", "ds_moc"),
     # 06/12/2026 (M2): NGUY CƠ CẠNH TRANH — cột thời gian theo dõi (> 0) + cột mã sự kiện 0 kiểm duyệt · 1 biến cố quan
     # tâm · 2 biến cố cạnh tranh (+ `nhom` 0/1, tuỳ chọn `covariates`); moc_cif = các mốc thời gian SAP định trước cho
     # tỷ lệ mắc tích luỹ. Fine–Gray + Cox theo nguyên nhân + Aalen–Johansen (`mo_hinh_canh_tranh.py`).
@@ -297,6 +301,11 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
     elif kieu in ("ds", "ds_rieng"):
         if not isinstance(v, list) or not v or not all(chuoi_an_toan(x) and TEN_RE.match(x) for x in v):
             return [f"{ten}: cần danh sách tên cột hợp lệ (không rỗng)"]
+    elif kieu == "ds_moc":  # 06/12/2026: thời điểm đo lặp — số hữu hạn ≥ 0 (lần đo nền ở thời điểm 0), tăng ngặt
+        if not isinstance(v, list) or len(v) < 2 or not all(
+                not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in v) \
+                or any(b <= a for a, b in zip(v, v[1:])):
+            return [f"{ten}: cần danh sách ≥ 2 thời điểm (số ≥ 0, tăng ngặt)"]
     elif kieu == "ds_so":  # 06/12/2026 (M2): mốc CIF — danh sách số hữu hạn > 0 (bool không phải số)
         if not isinstance(v, list) or not v or not all(
                 not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in v):
@@ -470,6 +479,12 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
                                                *PTD.LOAI_TUY_CHON.get(ts["loai_dac_thu"], ()), "loai_dac_thu", "loc")]
             if thua:  # tham số của run_stats_analysis không có nghĩa với phân tích đặc thù — báo ngay khi kiểm
                 loi.append(f"{pid}: tham số không áp dụng cho phân tích {ts['loai_dac_thu']}: {', '.join(thua)}")
+            if ts["loai_dac_thu"] == "do_lap":  # dạng rộng: cot_lan_do và moc_lan_do đi cùng nhau, cùng độ dài
+                loi += [f"{pid}: {x}" for x in PTD.kiem_dang_rong_do_lap(ts)]
+                if bool(ts.get("cot_lan_do")) != bool(ts.get("moc_lan_do")):
+                    loi.append(f"{pid}: đo lặp dạng rộng cần khai CẢ cot_lan_do lẫn moc_lan_do")
+                else:
+                    loi += [f"{pid}: {x}" for x in kiem_do_lap_thuong_nguon(d, ts)]
         elif ts.get("bang_chung"):  # kiểm bằng chứng thủ tục định tính — không phải mô hình (kiểm ở trên)
             pass
         elif not ts.get("outcome") and not ts.get("time") and not ts.get("ty_le"):
@@ -1011,6 +1026,40 @@ def kiem_phu_sap(dt: dict, sap) -> dict:
             "neo_phu_dinh": phu_dinh}
 
 
+def kiem_do_lap_thuong_nguon(d: Path, ts: dict) -> list[str]:
+    """Đo lặp dạng RỘNG (06/12/2026, G6 phương án b — trọn vòng rct_do_lap): cột và thời điểm của đặc tả phải
+    TRÙNG quyết định đã khoá ở khâu trước. Cột theo ma trận mục tiêu–biến: vai «lan_do» rồi kết cục là lần đo cuối,
+    đúng thứ tự (MT-14, `ma_tran_muc_tieu_bien.cot_do_lap`). Thời điểm theo lịch G1 (`bien_the_thiet_ke.lich_do_lap`,
+    cùng tham số bộ tính cỡ mẫu G3). Lệch ⇒ G6 phân tích một bộ lần đo khác bộ đã thiết kế và tính cỡ mẫu. Ma trận
+    vắng (đề tài cũ chưa có ma trận) thì không đối chiếu được cột — ghi lỗi, không đoán."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    cot, moc = ts.get("cot_lan_do"), ts.get("moc_lan_do")
+    if not cot or not isinstance(cot, list) or not isinstance(moc, list):
+        return []
+    loi: list[str] = []
+    dong, loi_doc = MT.doc_ma_tran(d)
+    if dong is None or loi_doc:
+        loi.append("đo lặp dạng rộng — không đọc được ma trận mục tiêu–biến để đối chiếu cot_lan_do "
+                   f"({'; '.join(loi_doc) or 'tệp vắng'})")
+    else:
+        mong = MT.cot_do_lap(dong, str(cot[-1]))
+        if mong != list(cot):
+            loi.append(f"cot_lan_do {cot} lệch ma trận mục tiêu–biến: kết cục «{cot[-1]}» có các lần đo "
+                       f"{mong or '(không có dòng vai_tro=lan_do)'} — cột và thứ tự theo ma trận (MT-14), lần cuối là "
+                       "kết cục")
+    lich = BT.lich_do_lap(MT.doc_meta(d))
+    try:
+        moc_so = [float(x) for x in moc]
+    except (TypeError, ValueError):
+        return loi  # dạng sai đã báo ở kiem_dang_rong_do_lap
+    if lich and moc_so != lich:
+        loi.append(f"moc_lan_do {moc} lệch lịch đo G1 ({', '.join(f'{x:g}' for x in lich)} — "
+                   "gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.thoi_diem, cùng tham số bộ tính cỡ mẫu G3)")
+    return loi
+
+
 def kiem_du_lieu_thieu_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ chiến lược dữ liệu thiếu của hợp đồng SAP §6 (23/11/2026 — một trong các lệch G6↔G7: «phân tích
     chính khi gán đa trị»). Chỉ bắt mâu thuẫn RÕ: SAP chốt phân tích chính là ca đầy đủ mà phân tích CHÍNH khai
@@ -1134,7 +1183,7 @@ def doi_so_run_stats(pt: dict) -> list[str]:
             continue
         if kieu == "ds":
             ds += [co, ",".join(v)]
-        elif kieu == "ds_so":  # repr giữ đủ chữ số — mốc CIF không bị làm tròn khi qua dòng lệnh
+        elif kieu in ("ds_so", "ds_moc"):  # repr giữ đủ chữ số — mốc không bị làm tròn khi qua dòng lệnh
             ds += [co, ",".join(repr(float(x)) for x in v)]
         elif kieu == "ds_rieng":
             ds += [co, *v]

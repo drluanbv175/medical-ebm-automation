@@ -38,6 +38,11 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              chuẩn vững, liên tục hoặc nhị phân–logit (Zeger & Liang 1986 PMID 3719049). Bộ máy ở `mo_hinh_do_lap.py`.
              Ước lượng chính: hiệu độ dốc nhóm × thời điểm (một nhóm: độ dốc). Kiểm chéo: R lme4::lmer +
              pbkrtest::SATmodcomp / geepack::geeglm và SPSS MIXED /RANDOM=INTERCEPT / GENLIN /REPEATED (OXML của OMS).
+             Dạng RỘNG (06/12/2026, kịch bản trọn vòng rct_do_lap): một dòng mỗi người, mỗi lần đo một cột —
+             `cot_lan_do` (danh sách cột theo lịch) + `moc_lan_do` (thời điểm của từng cột); `outcome`/`thoi_diem` là
+             TÊN cột của dạng dài dựng ra. Chuyển sang dạng dài TRƯỚC khi phân tích (`doc_du_lieu_do_lap_rong`): giữ
+             mọi lần đo sẵn có của người có mã (và nhóm), không loại người thiếu lần đo (mô hình hỗn hợp hợp lệ dưới
+             MAR) — R/SPSS kiểm chéo đọc đúng bảng dài đó. G5 giữ một dòng mỗi người (CONSORT: N là số người).
   canh_tranh (06/12/2026, phần B M2) NGUY CƠ CẠNH TRANH — một dòng mỗi người: thời gian (> 0), mã sự kiện 0 kiểm duyệt
              · 1 biến cố quan tâm · 2 biến cố cạnh tranh, nhóm 0/1, tuỳ chọn hiệp biến số `--covariates` và mốc tỷ lệ
              mắc tích luỹ `--moc-cif`. HR dưới phân phối Fine–Gray (sai số chuẩn vững theo người; Fine & Gray 1999
@@ -146,7 +151,10 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh"),
                  "truoc_sau": ("kieu_ket_cuc",),
                  # đo lặp: cột nhóm 0/1 (hằng theo người), mô hình (lmm mặc định | gee), kiểu kết cục
                  # (lien_tuc | nhi_phan — nhị phân chỉ với gee)
-                 "do_lap": ("nhom", "mo_hinh_do_lap", "kieu_ket_cuc"),
+                 # 06/12/2026 (trọn vòng rct_do_lap): dạng RỘNG — cột từng lần đo + thời điểm của từng cột; «vars» =
+                 # biến NỀN của Bảng 1 (thống kê viên khai theo vai hiep_bien — CONSORT: chỉ đặc điểm lúc vào, không
+                 # biến đo sau phân bổ), không vào mô hình
+                 "do_lap": ("nhom", "mo_hinh_do_lap", "kieu_ket_cuc", "cot_lan_do", "moc_lan_do", "vars"),
                  # nguy cơ cạnh tranh: hiệp biến số (danh sách cột) + mốc thời gian của tỷ lệ mắc tích luỹ (danh sách
                  # số, SAP định trước)
                  "canh_tranh": ("covariates", "moc_cif"),
@@ -160,7 +168,10 @@ MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
 THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
                                     # `covariates` LÀ danh sách cột nhưng đã nối riêng (không thêm nguyên danh sách)
-                                    "covariates", "moc_cif", "uoc_luong", "nguong_lam_sang"})
+                                    "covariates", "moc_cif", "uoc_luong", "nguong_lam_sang",
+                                    # đo lặp dạng rộng: danh sách cột (đọc riêng) + danh sách thời điểm (số);
+                                    # biến nền Bảng 1 (danh sách cột, chỉ Bảng 1 đọc)
+                                    "cot_lan_do", "moc_lan_do", "vars"})
 #: trước–sau: kiểu kết cục — liên tục (t ghép cặp) | nhị phân 0/1 (McNemar + KTC Newcombe)
 KIEU_KET_CUC_TS = ("lien_tuc", "nhi_phan")
 NGUON_TS = {"lien_tuc": ["phép thử t ghép cặp (Student), KTC 95% theo phân phối t, bậc tự do n − 1"],
@@ -963,6 +974,132 @@ def doc_du_lieu(study: str, can: Sequence[str], loc: Optional[str] = None) -> tu
     return du.to_dict("records"), csv_khoa, len(df) - len(du)
 
 
+def dang_rong_do_lap(ts: Dict[str, Any]) -> bool:
+    """Đặc tả đo lặp khai dạng RỘNG (một dòng mỗi người, mỗi lần đo một cột)."""
+    return bool(ts.get("cot_lan_do"))
+
+
+def kiem_dang_rong_do_lap(ts: Dict[str, Any]) -> List[str]:
+    """Lỗi của cặp `cot_lan_do`/`moc_lan_do` (rỗng = hợp lệ): cùng độ dài ≥ 2, cột là tên hợp lệ không trùng, thời điểm
+    là số hữu hạn tăng ngặt; tên dạng dài `outcome`/`thoi_diem` không trùng cột nào của dạng rộng (tránh ghi đè)."""
+    cot, moc = ts.get("cot_lan_do"), ts.get("moc_lan_do")
+    if not cot and not moc:
+        return []
+    loi: List[str] = []
+    if not isinstance(cot, list) or len(cot) < 2 or not all(isinstance(c, str) and c.strip() for c in cot):
+        loi.append("cot_lan_do phải là danh sách ≥ 2 tên cột (mỗi lần đo một cột, theo thứ tự lịch đo)")
+    elif len(set(cot)) != len(cot):
+        loi.append("cot_lan_do có cột trùng — mỗi lần đo một cột riêng")
+    if not isinstance(moc, list) or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x)
+                                        for x in moc):
+        loi.append("moc_lan_do phải là danh sách thời điểm (số hữu hạn) của từng cột trong cot_lan_do")
+    elif isinstance(cot, list) and len(moc) != len(cot):
+        loi.append(f"moc_lan_do có {len(moc)} thời điểm nhưng cot_lan_do có {len(cot)} cột — phải bằng nhau")
+    elif any(b <= a for a, b in zip(moc, moc[1:])):
+        loi.append("moc_lan_do phải tăng ngặt (mỗi cột một thời điểm khác nhau, theo thứ tự lịch đo)")
+    if isinstance(cot, list):
+        trung = [k for k in ("outcome", "thoi_diem", "ma_nguoi", "nhom") if ts.get(k) in cot]
+        if trung:
+            loi.append(f"{', '.join(trung)} trùng tên một cột của cot_lan_do — outcome/thoi_diem là tên cột của dạng "
+                       "dài dựng ra, ma_nguoi/nhom là cột hằng theo người")
+    return loi
+
+
+def doc_du_lieu_do_lap_rong(study: str, ts: Dict[str, Any]) -> tuple[List[Dict[str, Any]], Path, int, Dict[str, Any]]:
+    """Đo lặp dạng RỘNG ⇒ bảng DÀI (một dòng mỗi lần đo có trị số) từ dữ liệu ĐÃ KHOÁ (cùng `_doc_df_khoa`: phái sinh +
+    lọc quần thể như mọi phân tích). Người thiếu mã hoặc nhóm (khi khai) không phân tích được; người còn lại giữ MỌI lần
+    đo sẵn có — không loại người thiếu lần đo sau (khác listwise của `doc_du_lieu`). Trả (hàng dài, tệp khoá, số người
+    bị loại, thống kê dạng rộng {n_nguoi_rong, n_nguoi_khong_lan_do, n_theo_moc})."""
+    loi = kiem_dang_rong_do_lap(ts)
+    if loi:
+        raise TuChoi("đo lặp dạng rộng — " + "; ".join(loi))
+    cot = list(ts["cot_lan_do"])
+    hang_so = [ts["ma_nguoi"]] + ([ts["nhom"]] if ts.get("nhom") else [])
+    df, csv_khoa, _man = _doc_df_khoa(study, [*hang_so, *cot], ts.get("loc"))
+    thieu = [c for c in [*hang_so, *cot] if c not in df.columns]
+    if thieu:
+        raise TuChoi(f"dữ liệu khoá thiếu cột (không có công thức phái sinh đã duyệt): {', '.join(thieu)}")
+    hang, bo, tk = dai_tu_df_rong(df, ts)
+    return hang, csv_khoa, bo, tk
+
+
+def dai_tu_df_rong(df: Any, ts: Dict[str, Any]) -> tuple[List[Dict[str, Any]], int, Dict[str, Any]]:
+    """Bảng RỘNG (DataFrame đã đọc + lọc quần thể) ⇒ bảng DÀI của phân tích đo lặp — MỘT chỗ cho G6 (`doc_du_lieu_do_lap
+    _rong`) và hình quỹ đạo G6 (`hinh_g6`, 06/12/2026) để hai bên tính trên CÙNG quần thể: bỏ người thiếu mã/nhóm và
+    người không có lần đo nào; người còn lại giữ MỌI lần đo sẵn có. Trả (hàng dài, số người bị loại, thống kê dạng
+    rộng)."""
+    import pandas as pd  # noqa: PLC0415
+
+    cot, moc = list(ts["cot_lan_do"]), [float(x) for x in ts["moc_lan_do"]]
+    mn, nh, y, t = ts["ma_nguoi"], ts.get("nhom") or None, ts["outcome"], ts["thoi_diem"]
+    hang_so = [mn] + ([nh] if nh else [])
+    df = df[[*hang_so, *cot]].replace("", pd.NA)
+    n0 = len(df)
+    df = df.dropna(subset=hang_so)
+    if df[mn].astype(str).duplicated().any():
+        raise TuChoi(f"đo lặp dạng rộng — mã người `{mn}` trùng: dạng rộng phải là MỘT dòng mỗi người")
+    co_do = df[cot].notna().any(axis=1)
+    n_khong = int((~co_do).sum())
+    df = df[co_do]
+    hang: List[Dict[str, Any]] = []
+    for r in df.to_dict("records"):
+        for c, tm in zip(cot, moc):
+            v = r[c]
+            if v is None or v is pd.NA or (isinstance(v, float) and v != v):
+                continue
+            dong = {mn: r[mn], y: v, t: tm}
+            if nh:
+                dong[nh] = r[nh]
+            hang.append(dong)
+    tk = {"n_nguoi_rong": n0, "n_nguoi_khong_lan_do": n_khong,
+          "n_theo_moc": {format(tm, "g"): int(df[c].notna().sum()) for c, tm in zip(cot, moc)}}
+    return hang, n0 - len(df), tk
+
+
+def hang_rong_do_lap(ts: Dict[str, Any], hang: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Bảng dài (đã phân tích) ⇒ lại dạng RỘNG cho tệp kiểm chéo (06/12/2026): một dòng mỗi người, mỗi lần đo một cột,
+    lần đo thiếu để trống. R/SPSS tự chuyển lại sang dài ⇒ hai bên kiểm cả bước chuyển dạng của Python. Chỉ gồm người
+    đã vào phân tích (cùng quần thể với Python)."""
+    mn, nh, y, t = ts["ma_nguoi"], ts.get("nhom") or None, ts["outcome"], ts["thoi_diem"]
+    cot_theo_moc = {float(m): c for c, m in zip(ts["cot_lan_do"], ts["moc_lan_do"])}
+    ra: Dict[str, Dict[str, Any]] = {}
+    for r in hang:
+        dong = ra.setdefault(str(r[mn]), {mn: r[mn], **({nh: r[nh]} if nh else {})})
+        dong[cot_theo_moc[float(r[t])]] = r[y]
+    return list(ra.values())
+
+
+def _nhan_nhom(x: Any) -> str:
+    """Nhãn nhóm thống nhất: 1 và 1.0 là cùng một nhóm (CSV đọc số nguyên thành số thực khi cột có ô trống)."""
+    s = str(x)
+    return str(int(float(s))) if s.replace(".", "", 1).isdigit() else s
+
+
+def mo_ta_theo_moc(hang: List[Dict[str, Any]], outcome: str, thoi_diem: str,
+                   nhom: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Trung bình kết cục theo (thời điểm × nhóm) của bảng dài: n, trung bình, ĐLC, KTC 95% theo t (n − 1) — mô tả cho
+    bảng/hình quỹ đạo (CONSORT 17a mỗi thời điểm), KHÔNG thay ước lượng của mô hình."""
+    from scipy import stats  # noqa: PLC0415
+
+    nhom_ds: Dict[tuple, List[float]] = {}
+    for r in hang:
+        try:
+            v, tm = float(r[outcome]), float(r[thoi_diem])
+        except (TypeError, ValueError):
+            continue
+        g = None if not nhom else _nhan_nhom(r[nhom])
+        nhom_ds.setdefault((tm, g), []).append(v)
+    ra = []
+    for (tm, g), xs in sorted(nhom_ds.items(), key=lambda kv: (kv[0][0], str(kv[0][1]))):
+        n = len(xs)
+        tb = sum(xs) / n
+        sd = math.sqrt(sum((x - tb) ** 2 for x in xs) / (n - 1)) if n > 1 else None
+        nua = float(stats.t.ppf(0.975, n - 1)) * sd / math.sqrt(n) if sd is not None else None
+        ra.append({"thoi_diem": tm, "nhom": g, "n": n, "tb": tb, "sd": sd,
+                   "ci_95": [tb - nua, tb + nua] if nua is not None else None})
+    return ra
+
+
 # Bảng 1 theo thiết kế (17/11/2026 — giả lập trọn vòng: tóm tắt G6 của 4 thiết kế đặc thù KHÔNG có `table1` ⇒ G7 không
 # chép được Bảng 1, bản thảo chỉ còn ô trống mà nhãn của bộ giả lập che thành «đạt»). Biến chia nhóm theo đúng bảng đặc
 # điểm mẫu của chuẩn báo cáo: dự báo — theo có/không kết cục (TRIPOD+AI mục 23a); chẩn đoán — theo chuẩn tham chiếu
@@ -988,14 +1125,33 @@ def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> 
     cứu (gộp) và chính kết cục định tính (chủ đề) — kết cục trình bày ở bảng kết quả, không ở Bảng 1."""
     import run_stats_analysis as RSA  # noqa: PLC0415
 
+    if loai == "do_lap" and ts.get("vars"):
+        # 06/12/2026 (trọn vòng rct_do_lap): thống kê viên khai biến nền ⇒ Bảng 1 = lần đo ĐẦU (dạng rộng) + đúng các
+        # biến đó; mặc định mọi cột từng đưa số đo SAU phân bổ (lần đo cuối, biến cố bất lợi) vào bảng đặc điểm nền
+        dau = [str(ts["cot_lan_do"][0])] if dang_rong_do_lap(ts) else []
+        return RSA.bien_bang1_mo_ta(df, list(dict.fromkeys([*dau, *(str(c) for c in ts["vars"])])), (nhom,))
     bo_chuoi = ((ts.get("thoi_diem"), ts.get("outcome")) if loai == "chuoi_thoi_gian" else
                 (ts.get("truoc"), ts.get("sau")) if loai == "truoc_sau" else
-                (ts.get("ma_nguoi"), ts.get("thoi_diem"), ts.get("outcome")) if loai == "do_lap" else
+                (ts.get("ma_nguoi"), ts.get("thoi_diem"), ts.get("outcome"), *(ts.get("cot_lan_do") or [])[1:])
+                if loai == "do_lap" else
                 (ts.get("thoi_gian"), ts.get("su_kien")) if loai == "canh_tranh" else
                 (ts.get("outcome"),) if loai == "diem_xu_huong" else
                 (ts.get("outcome"),) if loai == "nhi_thuc_am" else
                 (ts.get("phuong_phap_a"), ts.get("phuong_phap_b")) if loai == "dong_thuan" else ())
     return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de"), *bo_chuoi))
+
+
+def _ma_thiet_ke_de_tai(study: str) -> Optional[str]:
+    """Mã thiết kế chuẩn hoá của đề tài (cùng bộ giải `quyet_dinh_da_chot.ma_thiet_ke`); không đọc được ⇒ None."""
+    try:
+        import quyet_dinh_da_chot as QD  # noqa: PLC0415
+
+        d = thu_muc_de_tai(study)
+        meta_p = d / "study_meta.json"
+        meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.is_file() else {}
+        return QD.ma_thiet_ke(d, meta if isinstance(meta, dict) else {})
+    except Exception:  # noqa: BLE001 — Bảng 1 không được sập vì đọc thiết kế
+        return None
 
 
 def _nhan_lua_chon(study: str, toi_thieu: int = 3) -> Dict[str, Dict[str, str]]:
@@ -1034,6 +1190,9 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
                     "diem_xu_huong", "nhi_thuc_am", "dong_thuan"):
         return None
     can = [str(x) for x in (ts.get(k) for k in LOAI[loai] if k not in ("nguong", "covariates")) if x]
+    rong = loai == "do_lap" and dang_rong_do_lap(ts)
+    if rong:  # 06/12/2026: dạng rộng — một dòng mỗi người sẵn; quần thể Bảng 1 = người có mã (và nhóm), như phân tích
+        can = [str(ts["ma_nguoi"])]
     if loai == "do_lap" and ts.get("nhom"):
         can.append(str(ts["nhom"]))
     if loai in ("canh_tranh", "diem_xu_huong"):  # quần thể Bảng 1 = quần thể phân tích: đủ cả hiệp biến
@@ -1043,9 +1202,14 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
         can += [str(c) for c in [*(ts.get("covariates") or []), ts.get("thoi_gian_phoi_nhiem")] if c]
     try:
         df, _csv, _man = _doc_df_khoa(study, can, ts.get("loc"))
-        if loai == "do_lap":  # một dòng mỗi người: lần đo sớm nhất trong số các dòng đủ cột phân tích
-            import pandas as pd  # noqa: PLC0415
+        import pandas as pd  # noqa: PLC0415
 
+        if loai == "do_lap" and rong:  # cùng quần thể với phân tích: có mã (+ nhóm) và ít nhất một lần đo
+            cot = [str(c) for c in ts["cot_lan_do"]]
+            df = df.replace("", pd.NA).dropna(subset=[c for c in can if c in df.columns])
+            if all(c in df.columns for c in cot):
+                df = df[df[cot].notna().any(axis=1)]
+        elif loai == "do_lap":  # một dòng mỗi người: lần đo sớm nhất trong số các dòng đủ cột phân tích
             df = df.replace("", pd.NA).dropna(subset=[c for c in can if c in df.columns])
             df = (df.assign(_t_bang1=pd.to_numeric(df[ts["thoi_diem"]], errors="coerce"))
                   .sort_values([ts["ma_nguoi"], "_t_bang1"], kind="stable")
@@ -1058,7 +1222,10 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
                 df[bien] = df[bien].map(lambda v, _l=lua: None if v is None or v != v else _l.get(
                     str(int(v)) if isinstance(v, float) and v.is_integer() else str(v), str(v)))
         chuoi = loai == "chuoi_thoi_gian"
-        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not chuoi)
+        # 06/12/2026 (trọn vòng rct_do_lap): đo lặp trong THỬ NGHIỆM NGẪU NHIÊN — không kiểm định đặc điểm nền giữa hai
+        # nhóm đã ngẫu nhiên hoá (CONSORT mục 15; cùng luật `kiem_dinh_nen=design_code != "rct"` của run_stats_analysis)
+        rct = loai == "do_lap" and _ma_thiet_ke_de_tai(study) == "rct"
+        t1 = RSA.table1_descriptive(df, nhom, _bien_bang1(df, loai, ts, nhom), kiem_dinh_nen=not (chuoi or rct))
         if chuoi:  # thay nhãn «RCT — CONSORT» mà kiem_dinh_nen=False gắn
             for r in t1.get("rows") or []:
                 r["test"] = KHONG_KIEM_DINH_CHUOI
@@ -1226,6 +1393,13 @@ R_NEWCOMBE_GHEP_CAP = (
 #: đo lặp (06/12/2026) — đọc dữ liệu dài, đổi tên cột về dl_* (cùng tên với SPSS)
 R_DO_LAP_DAU = ('d <- data.frame(dl_ma = as.character(df[["{ma}"]]), dl_t = as.numeric(df[["{t}"]]), '
                 'dl_y = as.numeric(df[["{y}"]]), stringsAsFactors = FALSE)\n')
+#: đo lặp dạng RỘNG (06/12/2026): mỗi lần đo một cột ⇒ R tự xếp chồng thành dạng dài, bỏ ô trống (lần đo thiếu) — cùng
+#: quy tắc với doc_du_lieu_do_lap_rong nhưng mã độc lập, nên kiểm chéo bắt được cả lỗi chuyển dạng
+R_DO_LAP_RONG = ('cot <- c({cot}); moc <- c({moc})\n'
+                 'd <- do.call(rbind, lapply(seq_along(cot), function(i) data.frame(\n'
+                 '  dl_ma = as.character(df[["{ma}"]]), dl_t = moc[i], dl_y = as.numeric(df[[cot[i]]]){g},\n'
+                 '  stringsAsFactors = FALSE)))\n'
+                 'd <- d[!is.na(d$dl_y), ]\n')
 #: LMM: lme4::lmer REML (bobyqa, rhoend 1e-12 — mặc định 2e-7 lệch thành phần phương sai ~1e-5) + bậc tự do
 #: Satterthwaite của pbkrtest::SATmodcomp (hệ số chặn: mô hình nhỏ «~ . - 1»; ma trận L của SATmodcomp lỗi ở
 #: pbkrtest 0.5.5)
@@ -1480,10 +1654,16 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                      '  ghi("p_mid", min(1, 2 * (pbinom(k, b + c, 0.5) - 0.5 * dbinom(k, b + c, 0.5))))\n'
                      '  print(m)\n}\n')
     elif loai == "do_lap":
-        than = R_DO_LAP_DAU.format(ma=ts["ma_nguoi"], t=ts["thoi_diem"], y=ts["outcome"])
         co_nhom = bool(ts.get("nhom"))
-        if co_nhom:
-            than += f'd$dl_g <- as.numeric(df[["{ts["nhom"]}"]])\n'
+        if dang_rong_do_lap(ts):  # 06/12/2026: dạng RỘNG — R tự chuyển sang dài (độc lập với bước chuyển của Python)
+            than = R_DO_LAP_RONG.format(
+                ma=ts["ma_nguoi"], cot=", ".join(f'"{c}"' for c in ts["cot_lan_do"]),
+                moc=", ".join(repr(float(x)) for x in ts["moc_lan_do"]),
+                g=f', dl_g = as.numeric(df[["{ts["nhom"]}"]])' if co_nhom else "")
+        else:
+            than = R_DO_LAP_DAU.format(ma=ts["ma_nguoi"], t=ts["thoi_diem"], y=ts["outcome"])
+            if co_nhom:
+                than += f'd$dl_g <- as.numeric(df[["{ts["nhom"]}"]])\n'
         than += ('d <- d[order(d$dl_ma, d$dl_t), ]; d$dl_ma <- factor(d$dl_ma, levels = unique(d$dl_ma))\n'
                  'ten <- c(chan = "(Intercept)", thoi_diem = "dl_t"' + (', nhom = "dl_g", nhom_thoi_diem = "dl_t:dl_g"'
                                                                         if co_nhom else '') + ')\n'
@@ -1552,6 +1732,9 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
         return [(ts["thoi_diem"], "F20.10"), (ts["sau_can_thiep"], "F8.0"), (ts["outcome"], "F20.10")]
     if loai == "truoc_sau":
         return [(ts["truoc"], "F20.10"), (ts["sau"], "F20.10")]
+    if loai == "do_lap" and dang_rong_do_lap(ts):  # 06/12/2026: dạng RỘNG — R/SPSS tự chuyển sang dài (kiểm cả bước đó)
+        return [(ts["ma_nguoi"], "A100"), *([(ts["nhom"], "F8.0")] if ts.get("nhom") else []),
+                *[(c, "F20.10") for c in ts["cot_lan_do"]]]
     if loai == "do_lap":  # mã người đọc dạng chuỗi cho mọi kiểu mã
         return [(ts["ma_nguoi"], "A100"), (ts["thoi_diem"], "F20.10"), (ts["outcome"], "F20.10"),
                 *([(ts["nhom"], "F8.0")] if ts.get("nhom") else [])]
@@ -1663,9 +1846,17 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         # ddof_scale = 0, geepack), tham số tỷ lệ MLE, sai số chuẩn vững. Kết quả đọc từ OXML (OMS).
         co_nhom = bool(ts.get("nhom"))
         bien_x = "dl_t dl_g dl_gt" if co_nhom else "dl_t"
-        than = [f"COMPUTE dl_t = {ts['thoi_diem']}.", f"COMPUTE dl_y = {ts['outcome']}.",
-                *([f"COMPUTE dl_g = {ts['nhom']}.", "COMPUTE dl_gt = dl_g * dl_t."] if co_nhom else []),
-                f"SORT CASES BY {ts['ma_nguoi']} (A) dl_t (A)."]
+        if dang_rong_do_lap(ts):  # 06/12/2026: dạng RỘNG — VARSTOCASES xếp chồng, bỏ ô trống; chỉ số cột ⇒ thời điểm
+            giu = " ".join([ts["ma_nguoi"], *([ts["nhom"]] if co_nhom else [])])
+            than = [f"VARSTOCASES /MAKE dl_y FROM {' '.join(ts['cot_lan_do'])} /INDEX=dl_k /KEEP={giu} /NULL=DROP.",
+                    "RECODE dl_k " + " ".join(f"({i}={float(x)!r})" for i, x in enumerate(ts["moc_lan_do"], 1))
+                    + " INTO dl_t.",
+                    *([f"COMPUTE dl_g = {ts['nhom']}.", "COMPUTE dl_gt = dl_g * dl_t."] if co_nhom else []),
+                    f"SORT CASES BY {ts['ma_nguoi']} (A) dl_t (A)."]
+        else:
+            than = [f"COMPUTE dl_t = {ts['thoi_diem']}.", f"COMPUTE dl_y = {ts['outcome']}.",
+                    *([f"COMPUTE dl_g = {ts['nhom']}.", "COMPUTE dl_gt = dl_g * dl_t."] if co_nhom else []),
+                    f"SORT CASES BY {ts['ma_nguoi']} (A) dl_t (A)."]
         if (ts.get("mo_hinh_do_lap") or "lmm") == "lmm":
             than += ["OMS /SELECT TABLES /IF COMMANDS=['Mixed'] SUBTYPES=['Parameter Estimates' "
                      f"'Covariance Parameter Estimates'] /DESTINATION FORMAT=OXML OUTFILE='{ra}' VIEWER=NO.",
@@ -2072,7 +2263,8 @@ def kiem_cheo(loai: str, ts: Dict[str, Any], hang: List[Dict[str, Any]], d: Path
         with csv_p.open("w", encoding="utf-8", newline="") as f:
             w = csv.writer(f)
             w.writerow(can)
-            w.writerows([[r[c] for c in can] for r in hang])
+            w.writerows([[r.get(c, "") for c in can] for r in (
+                hang_rong_do_lap(ts, hang) if loai == "do_lap" and dang_rong_do_lap(ts) else hang)])
         (d / "r").mkdir(exist_ok=True)  # KHÔNG ghi vào scripts/ — dấu vân tay xác nhận G6 tính trên scripts/
         (d / "spss").mkdir(exist_ok=True)
         # R
@@ -2477,10 +2669,20 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     can = ([ts[k] for k in LOAI[loai] if k not in ("nguong", "covariates", "nguong_wtp")]
            + list(ts.get("covariates") or [])
            + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
-    hang, csv_khoa, bo = doc_du_lieu(study, can, ts.get("loc"))
-    print(f"✓ Đọc dữ liệu khoá {csv_khoa.name}: {len(hang)} ca dùng được (loại {bo} ca thiếu dữ liệu)")
+    tk_rong = None
+    if loai == "do_lap" and dang_rong_do_lap(ts):  # 06/12/2026: dạng rộng ⇒ bảng dài, giữ mọi lần đo sẵn có
+        hang, csv_khoa, bo, tk_rong = doc_du_lieu_do_lap_rong(study, ts)
+        print(f"✓ Đọc dữ liệu khoá {csv_khoa.name} (dạng rộng): {len(hang)} lần đo của "
+              f"{tk_rong['n_nguoi_rong'] - bo} người (loại {bo} người không có mã/nhóm hoặc không có lần đo nào)")
+    else:
+        hang, csv_khoa, bo = doc_du_lieu(study, can, ts.get("loc"))
+        print(f"✓ Đọc dữ liệu khoá {csv_khoa.name}: {len(hang)} ca dùng được (loại {bo} ca thiếu dữ liệu)")
     nhan_nhom = _nhan_lua_chon(study, toi_thieu=2).get(str(ts["phan_nhom"])) if ts.get("phan_nhom") else None
     kq = tinh(loai, hang, ts, nhan_nhom)
+    if loai == "do_lap":  # mô tả theo thời điểm × nhóm (bảng/hình quỹ đạo) + thống kê dạng rộng
+        kq["mo_ta_theo_moc"] = mo_ta_theo_moc(hang, ts["outcome"], ts["thoi_diem"], ts.get("nhom") or None)
+        if tk_rong is not None:
+            kq["dang_rong"] = {"cot_lan_do": list(ts["cot_lan_do"]), "moc_lan_do": list(ts["moc_lan_do"]), **tk_rong}
     d = thu_muc_de_tai(study)
     py = cac_so_doi_chieu(loai, kq)
     boot = kq.get("bootstrap") if loai == "du_bao" else None
@@ -2493,7 +2695,13 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
 
     man = S.tim_du_lieu_khoa(study)[1] or {}  # cùng hàm kiểm khoá đã dùng khi đọc dữ liệu ở trên
     luc = datetime.now().isoformat(timespec="seconds")
-    tom = {"gate": gate, "study": study, "loai_dac_thu": loai, "n_total": len(hang), "n_loai_thieu": bo,
+    # 06/12/2026 (trọn vòng rct_do_lap): đo lặp — đơn vị phân tích là NGƯỜI, mỗi dòng của bảng dài là MỘT LẦN ĐO.
+    # `n_total` là «N phân tích» mà G7 (Phân tích (G6): N = …, Bảng 1), cổng G7-AUTO-03, sơ đồ luồng (hộp «Đưa vào
+    # phân tích») và chỉ mục chay_sap_g6 đọc ⇒ ghi số người; số lần đo ghi riêng ở `n_quan_sat` (lượt trước in
+    # «1373 người được đưa vào phân tích» trong khi chỉ 370 người, 1373 lần đo).
+    n_phan_tich = int(kq["n_nguoi"]) if loai == "do_lap" else len(hang)
+    tom = {"gate": gate, "study": study, "loai_dac_thu": loai, "n_total": n_phan_tich, "n_loai_thieu": bo,
+           **({"n_quan_sat": len(hang)} if loai == "do_lap" else {}),
            "dac_thu": kq, "dac_ta_phan_tich": {"loai_dac_thu": loai, **ts},
            "du_lieu_khoa": csv_khoa.name, "chay_luc": luc,
            # 17/11/2026: cùng khoá nguồn gốc với tóm tắt run_stats_analysis — G7 (doc_tom_tat_g6_hop_le) chỉ dựng Kết
@@ -2541,6 +2749,13 @@ def main(argv: Optional[List[str]] = None) -> int:
               "su_kien_chung", "n_chung", "chu_de", "nhom", "chi_phi", "hieu_qua", "thoi_diem", "sau_can_thiep",
               "truoc", "sau", "ma_nguoi", "thoi_gian", "su_kien", "phuong_phap_a", "phuong_phap_b"):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, default=None)
+    ap.add_argument("--cot-lan-do", dest="cot_lan_do", default="",
+                    help="do_lap dạng rộng: cột các lần đo theo thứ tự lịch, phân tách bằng dấu phẩy "
+                         "(với --moc-lan-do)")
+    ap.add_argument("--moc-lan-do", dest="moc_lan_do", default="",
+                    help="do_lap dạng rộng: thời điểm của từng cột lần đo, cách nhau bằng dấu phẩy")
+    ap.add_argument("--vars", dest="vars", default="",
+                    help="do_lap: biến NỀN của Bảng 1 (cách nhau bằng dấu phẩy) — cùng lần đo đầu; không vào mô hình")
     ap.add_argument("--mo-hinh-do-lap", dest="mo_hinh_do_lap", default=None, choices=("lmm", "gee"),
                     help="do_lap: lmm (mô hình hỗn hợp hệ số chặn ngẫu nhiên, mặc định) hoặc gee (tương quan trao đổi "
                          "được, sai số chuẩn vững)")
@@ -2581,7 +2796,16 @@ def main(argv: Optional[List[str]] = None) -> int:
     a = ap.parse_args(argv)
     ts = {k: getattr(a, k) for k in LOAI[a.loai] if k != "covariates"}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)
-           and k not in ("covariates", "moc_cif")}
+           and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars")}
+    if a.loai == "do_lap" and a.vars.strip():
+        ts["vars"] = [c.strip() for c in a.vars.split(",") if c.strip()]
+    if a.loai == "do_lap" and (a.cot_lan_do.strip() or a.moc_lan_do.strip()):
+        ts["cot_lan_do"] = [c.strip() for c in a.cot_lan_do.split(",") if c.strip()]
+        try:
+            ts["moc_lan_do"] = [float(x) for x in a.moc_lan_do.split(",") if x.strip()]
+        except ValueError:
+            print(f"✗ DỪNG: --moc-lan-do phải là các số cách nhau bằng dấu phẩy ({a.moc_lan_do!r})\n{CAN_KIEM}")
+            return 2
     if a.hat_giong is not None and "hat_giong" in LOAI_TUY_CHON.get(a.loai, ()):  # 0 là hạt giống hợp lệ
         ts["hat_giong"] = a.hat_giong
     if a.loai in ("du_bao", "canh_tranh", "diem_xu_huong", "nhi_thuc_am"):

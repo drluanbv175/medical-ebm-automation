@@ -40,6 +40,8 @@ KICH_BAN = {
     "cohort_its": "thuan_tap_its",
     # 05/12/2026 — trước–sau ghép cặp không nhóm chứng: G3 theo bộ tính McNemar (Connor 1987), TREND, MT-13
     "cohort_truoc_sau": "thuan_tap_truoc_sau",
+    # 06/12/2026 — RCT đo lặp (mô hình hỗn hợp nhóm × thời gian): G3 theo bộ tính Heo & Leon 2010, MT-14, CONSORT 22b
+    "rct_do_lap": "rct_do_lap",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

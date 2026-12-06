@@ -673,7 +673,8 @@ def _so_do(nc: NguCanh) -> Khung:
     ghi = ["Số lượng ở từng bước và lý do loại được ghi đầy đủ khi kết thúc thu thập số liệu."]
     if loai:
         ghi.append(GHI_LY_DO_LOAI + " " + "; ".join(x[:1].lower() + x[1:] for x in loai) + ".")
-    if luong and any(len(_ly_do_luong(r)) >= 2 for r in luong if (r.get("loai") or "").strip() == "loai"):
+    if luong and any(len(_ly_do_luong(r)) >= 2 for r in luong
+                     if (r.get("loai") or "").strip() in ("loai", "ghi_nhan")):
         # `bieu_do_bao_cao.kiem_so_hoc_luong` (G6) đòi tổng chi tiết lý do = số của ô loại ⇒ mỗi trường hợp chỉ tính
         # một lần; ghi rõ quy ước để số điền sau khớp phép kiểm số học.
         ghi.append(GHI_MOT_LAN)
@@ -691,8 +692,8 @@ def _ly_do_luong(r: Dict[str, str]) -> List[str]:
 
 
 def _buoc_tu_luong(dong: List[Dict[str, str]]) -> Tuple[List[Tuple[str, Optional[str]]], List[List[str]], List[str]]:
-    """Hàng của `SO_DO_LUONG_<mã>.csv` (buoc, n, loai = chinh|loai, nhanh, ly_do) ⇒ (các bước trục chung với ô loại
-    bên cạnh, các nhánh, danh sách lý do loại cho ghi chú). Khung luôn in «n = …» (số thật do G6 vẽ sau)."""
+    """Hàng của `SO_DO_LUONG_<mã>.csv` (buoc, n, loai = chinh|loai|ghi_nhan, nhanh, ly_do) ⇒ (các bước trục chung với
+    ô loại bên cạnh, các nhánh, danh sách lý do loại cho ghi chú). Khung luôn in «n = …» (số thật do G6 vẽ sau)."""
     n = f"(n = {X})"
 
     def _chu(r: Dict[str, str]) -> str:
@@ -702,7 +703,8 @@ def _buoc_tu_luong(dong: List[Dict[str, str]]) -> Tuple[List[Tuple[str, Optional
     nhanh: Dict[str, List[str]] = {}
     loai: List[str] = []
     for r in dong:
-        la_loai = (r.get("loai") or "").strip().lower() == "loai"
+        # 06/12/2026: hộp «ghi_nhan» (bỏ cuộc giữa chừng vẫn phân tích — đo lặp) có lý do như hộp loại, vẽ cạnh trục
+        la_loai = (r.get("loai") or "").strip().lower() in ("loai", "ghi_nhan")
         if la_loai:
             for t in _ly_do_luong(r) or [str(r.get("buoc") or "").strip()]:
                 if t and t not in loai:

@@ -110,6 +110,13 @@
    ],
    "withdrawn_correction_notice": false
   },
+  "19153969": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "19321009": {
    "status": "ok",
    "sources_tried": [
@@ -146,6 +153,13 @@
    "source": "pubmed"
   },
   "20381206": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "20496206": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -544,6 +558,13 @@
    ],
    "source": "pubmed"
   },
+  "31462531": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "31535829": {
    "status": "ok",
    "sources_tried": [
@@ -832,6 +853,13 @@
    "source": "pubmed"
   },
   "37121447": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "3719049": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1848,6 +1876,24 @@
    "year": "2008",
    "doi": "10.1111/j.1751-7176.2008.07572.x"
   },
+  "19153969": {
+   "status": "resolved",
+   "title": "Sample size requirements to detect an intervention by time interaction in longitudinal cluster randomized clinical trials.",
+   "authors": "Heo M, Leon AC",
+   "journal": "Statistics in medicine",
+   "year": "2009",
+   "doi": "10.1002/sim.3527",
+   "n_authors": 2,
+   "authors_6": [
+    "Heo M",
+    "Leon AC"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "28",
+   "issue": "6",
+   "pages": "1017-27",
+   "pmcid": "PMC2758777"
+  },
   "19321009": {
    "status": "resolved",
    "title": "A quality improvement plan for hypertension control: the INCOTECA Project (INterventions for COntrol of hyperTEnsion in CAtalonia).",
@@ -1953,6 +1999,23 @@
    "issue": "1",
    "pages": "18-25",
    "pmcid": "PMC7024441"
+  },
+  "20496206": {
+   "status": "resolved",
+   "title": "Sample sizes required to detect two-way and three-way interactions involving slope differences in mixed-effects linear models.",
+   "authors": "Heo M, Leon AC",
+   "journal": "Journal of biopharmaceutical statistics",
+   "year": "2010",
+   "doi": "10.1080/10543401003618819",
+   "n_authors": 2,
+   "authors_6": [
+    "Heo M",
+    "Leon AC"
+   ],
+   "journal_abbr": "J Biopharm Stat",
+   "volume": "20",
+   "issue": "4",
+   "pages": "787-802"
   },
   "20592050": {
    "status": "resolved",
@@ -2837,6 +2900,26 @@
    "pages": "l4378",
    "pmcid": "PMC6667942"
   },
+  "31462531": {
+   "status": "resolved",
+   "title": "RoB 2: a revised tool for assessing risk of bias in randomised trials.",
+   "authors": "Sterne JAC, Savović J, Page MJ, Elbers RG, Blencowe NS",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2019",
+   "doi": "10.1136/bmj.l4898",
+   "n_authors": 28,
+   "authors_6": [
+    "Sterne JAC",
+    "Savović J",
+    "Page MJ",
+    "Elbers RG",
+    "Blencowe NS",
+    "Boutron I"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "366",
+   "pages": "l4898"
+  },
   "31535829": {
    "status": "resolved",
    "title": "Dapagliflozin in Patients with Heart Failure and Reduced Ejection Fraction.",
@@ -3560,6 +3643,23 @@
    "issue": "4",
    "pages": "735-754",
    "pmcid": "PMC10527860"
+  },
+  "3719049": {
+   "status": "resolved",
+   "title": "Longitudinal data analysis for discrete and continuous outcomes.",
+   "authors": "Zeger SL, Liang KY",
+   "journal": "Biometrics",
+   "year": "1986",
+   "doi": null,
+   "n_authors": 2,
+   "authors_6": [
+    "Zeger SL",
+    "Liang KY"
+   ],
+   "journal_abbr": "Biometrics",
+   "volume": "42",
+   "issue": "1",
+   "pages": "121-30"
   },
   "37203233": {
    "status": "resolved",

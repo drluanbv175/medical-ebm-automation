@@ -408,7 +408,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     của ca và lệch không quá `lech[biến]` đơn vị ở biến liên tục. buoc_thang (04/12/2026): RCT cụm bậc thang — xem
     `_sinh_buoc_thang`. bat_cheo (04/12/2026): RCT bắt chéo 2 × 2, mỗi người một dòng — xem `_sinh_bat_cheo`.
     chuoi_thoi_gian (04/12/2026): chuỗi thời gian ngắt quãng, mỗi dòng MỘT thời điểm — xem `_sinh_chuoi_thoi_gian`.
-    truoc_sau (05/12/2026): trước–sau ghép cặp, mỗi dòng MỘT người đo hai lần — xem `_sinh_truoc_sau`."""
+    truoc_sau (05/12/2026): trước–sau ghép cặp, mỗi dòng MỘT người đo hai lần — xem `_sinh_truoc_sau`. do_lap
+    (06/12/2026): RCT đo lặp dạng rộng, mỗi dòng MỘT người đo ở mọi mốc — xem `_sinh_do_lap`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -440,6 +441,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     ts = bien_the.get("truoc_sau")
     if ts:
         _sinh_truoc_sau(rows, ts, rng)
+    dl = bien_the.get("do_lap")
+    if dl and pn:
+        _sinh_do_lap(rows, dl, pn, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -605,6 +609,36 @@ def _sinh_truoc_sau(rows: List[Dict[str, Any]], ts: Mapping[str, Any], rng: rand
             r[ts["theo_doi"]], r[ts["ha_sau"]], r[ts["ks_sau"]] = 0, None, None
         else:
             r[ts["theo_doi"]], r[ts["ha_sau"]], r[ts["ks_sau"]] = 1, h1, int(h1 < nguong)
+
+
+def _sinh_do_lap(rows: List[Dict[str, Any]], dl: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho RCT đo lặp dạng RỘNG (06/12/2026), mỗi dòng MỘT người, một cột cho mỗi mốc đo.
+
+    Nhóm (`pn`: 1 = can thiệp, 0 = chứng) cân bằng 1:1 rồi xáo. Mô hình hệ số chặn ngẫu nhiên — đúng cấu trúc đối xứng
+    phức hợp mà bộ tính G3 (Heo & Leon, `co_mau_bien_the._tinh_do_lap`) giả định với ρ = sd_giua² / (sd_giua² +
+    sd_trong²): Y_ij = nền + độc_chung·t_j + hiệu_độ_dốc·nhóm·t_j + b_i + e_ij, b_i ~ N(0, sd_giua), e_ij ~ N(0,
+    sd_trong); số nguyên, ép vào `khoang`. Bỏ cuộc ĐƠN ĐIỆU: đúng round(bo_cuoc·n) người (chọn ngẫu nhiên) dừng sau một
+    mốc trước mốc cuối (chọn đều) — các mốc sau để trống; cột `theo_doi` ghi mốc cuối cùng đo được (logic nhánh của bộ
+    biến ẩn các lần đo sau). Lần đo đầu (trước ngẫu nhiên hoá) luôn có. Không dùng lâm sàng."""
+    cot = list(dl["cot"])
+    moc = [float(x) for x in dl["moc"]]
+    lo, hi = (int(v) for v in dl["khoang"])
+    n = len(rows)
+    nhom = [k % 2 for k in range(n)]
+    rng.shuffle(nhom)
+    bo = set(rng.sample(range(n), min(n, round(float(dl.get("bo_cuoc") or 0.0) * n))))
+    for i, (r, g) in enumerate(zip(rows, nhom)):
+        r[pn] = g
+        b = rng.gauss(0, float(dl["sd_giua"]))
+        cuoi = rng.randrange(len(cot) - 1) if i in bo else len(cot) - 1
+        for j, (c, t) in enumerate(zip(cot, moc)):
+            if j > cuoi:
+                r[c] = None
+                continue
+            y = (float(dl["nen"]) + float(dl["doc_chung"]) * t + float(dl["hieu_doc"]) * g * t + b
+                 + rng.gauss(0, float(dl["sd_trong"])))
+            r[c] = int(min(max(round(y), lo), hi))
+        r[dl["theo_doi"]] = int(moc[cuoi])
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -2013,7 +2047,9 @@ class TronVong:
         nen = [d[3] for d in bs.get("ma_tran") or () if d[2] == "hiep_bien" and d[3] in co]
         if nen and not ts_chinh.get("vars"):
             ts_chinh["vars"] = list(dict.fromkeys(nen))
-        nhom = ts_chinh.get("group")
+        # 06/12/2026 (trọn vòng đo lặp): phân tích đặc thù khai cột nhóm bằng «nhom» (do_lap/truoc_sau…), engine thường
+        # dùng «group» — chỉ đọc «group» thì phân tích tổn hại của RCT đo lặp bị bỏ im lặng (CONSORT 2025 mục 27)
+        nhom = ts_chinh.get("group") or ts_chinh.get("nhom")
         if not nhom:
             return
         da_co = {pt.get("id") for pt in ds}
@@ -2060,13 +2096,14 @@ class TronVong:
     # Tỷ lệ bị loại ở MỖI hộp loại trừ của sổ sàng lọc mô phỏng (so với hộp chính đứng trước) — theo tên hộp chuẩn.
     _TY_LE_LOAI_LUONG = (("sàng lọc tiêu đề", 0.9), ("trước sàng lọc", 0.3), ("báo cáo bị loại", 0.65),
                          ("không tìm được toàn văn", 0.03), ("không nhận can thiệp", 0.03), ("mất theo dõi", 0.05),
-                         ("loại khỏi phân tích", 0.05),
+                         ("loại khỏi phân tích", 0.05), ("không có lần đo kết cục", 0.02),
                          ("tiêu chuẩn tham chiếu", 0.06))
 
     # Hộp loại CUỐI của trục mà số của nó suy được từ dữ liệu đã khoá (người có trong dữ liệu nhưng không vào phân tích
     # chính): thuần tập «Loại khỏi phân tích»; trước–sau ghép cặp «Không có lần đo sau» (05/12/2026 — khuôn riêng của
     # `ve_bieu_do.MAU_SO_DO_LUONG["truoc_sau"]`; số này = người thiếu lần đo sau trong dữ liệu khoá).
-    _HOP_LOAI_THEO_DU_LIEU = ("loại khỏi phân tích", "không có lần đo sau")
+    # 06/12/2026: đo lặp «Không có lần đo kết cục nào» (`ve_bieu_do.MAU_SO_DO_LUONG["do_lap_thuan_tap"]`).
+    _HOP_LOAI_THEO_DU_LIEU = ("loại khỏi phân tích", "không có lần đo sau", "không có lần đo kết cục")
 
     def _dien_so_do_luong(self, dt: Optional[Mapping[str, Any]] = None) -> bool:
         """Vai nghiên cứu viên giả lập: điền sổ sàng lọc MÔ PHỎNG vào mẫu `SO_DO_LUONG_<mã>.csv` mà G6 vừa dựng (đề tài
@@ -2092,8 +2129,9 @@ class TronVong:
         rng = random.Random(int(hashlib.sha256(self.ma.encode("utf-8")).hexdigest()[:8], 16))
         ten_nhanh = [k for k in dict.fromkeys(r.get("nhanh") or "" for r in dong) if k]
         cuoi = self._chia_nhanh_luong(ten_nhanh, n_cuoi, dt)
+        bo_cuoc = self._bo_cuoc_do_lap(dt)
 
-        def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int) -> int:
+        def _dien(hop: List[Dict[str, str]], n_hop_cuoi: int, nhanh: str = "") -> int:
             """Điền ngược từ hộp chính cuối; trả n hộp chính ĐẦU của chuỗi."""
             cur = n_hop_cuoi
             for r in reversed(hop):
@@ -2101,7 +2139,12 @@ class TronVong:
                     r["n"] = str(cur)
                     continue
                 ten = r["buoc"].casefold()
-                if any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur and hop is truc:
+                if r["loai"] == "ghi_nhan":
+                    # 06/12/2026 (đo lặp): bỏ cuộc trước lần đo cuối — ĐẾM TỪ DỮ LIỆU KHOÁ (người thiếu lần đo cuối,
+                    # theo nhóm như `_chia_nhanh_luong`: nhánh đầu = giá trị 1); KHÔNG cộng vào luồng (vẫn phân tích)
+                    k = min(cur, bo_cuoc.get(("1" if ten_nhanh.index(nhanh) == 0 else "0") if nhanh else "", 0))
+                elif any(x in ten for x in self._HOP_LOAI_THEO_DU_LIEU) and not ten_nhanh and n_ds >= cur and \
+                        hop is truc:
                     k = n_ds - cur  # số người tham gia có trong dữ liệu khoá nhưng không vào phân tích chính
                 else:
                     ty = next((t for khoa, t in self._TY_LE_LOAI_LUONG if khoa in ten), 0.2)
@@ -2113,11 +2156,11 @@ class TronVong:
                     so[0] += k - sum(so)
                     r["ly_do"] = "; ".join(f"{a}: {b}" for a, b in zip(ly, so))
                 r["n"] = str(k)
-                cur += k
+                cur += 0 if r["loai"] == "ghi_nhan" else k
             return cur
 
         truc = [r for r in dong if not r.get("nhanh")]
-        dau = {t: _dien([r for r in dong if r.get("nhanh") == t], cuoi[t]) for t in ten_nhanh}
+        dau = {t: _dien([r for r in dong if r.get("nhanh") == t], cuoi[t], t) for t in ten_nhanh}
         if truc:
             _dien(truc, sum(dau.values()) if ten_nhanh else n_cuoi)
         b = io.StringIO()
@@ -2132,6 +2175,27 @@ class TronVong:
                           "crash": False, "cuoi": [f"{len(dong)} hộp · n phân tích = {n_cuoi}"]})
         return True
 
+    def _bo_cuoc_do_lap(self, dt: Optional[Mapping[str, Any]]) -> Dict[str, int]:
+        """Số người BỎ CUỘC trước lần đo cuối trong dữ liệu đã khoá (06/12/2026, đo lặp dạng rộng): có ít nhất một lần
+        đo nhưng thiếu cột lần đo CUỐI của `cot_lan_do`. Trả {giá trị nhóm ("1"/"0"): số, "": tổng}; phân tích chính
+        không phải đo lặp dạng rộng ⇒ {}."""
+        ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
+                  {})
+        cot = ts.get("cot_lan_do") if ts.get("loai_dac_thu") == "do_lap" else None
+        if not isinstance(cot, list) or len(cot) < 2:
+            return {}
+        nhom, ra = ts.get("nhom"), {"": 0}
+        for tep in sorted((self.out / "05_clean_locked").glob("*.csv")):
+            with tep.open(encoding="utf-8", newline="") as f:
+                for r in csv.DictReader(f):
+                    co = [str(r.get(c) or "").strip() for c in cot]
+                    if any(co) and not co[-1]:
+                        g = str(r.get(nhom) or "").strip().replace(".0", "") if nhom else ""
+                        ra[g] = ra.get(g, 0) + 1
+                        ra[""] += 1 if g else 0
+            break
+        return ra
+
     def _chia_nhanh_luong(self, ten_nhanh: Sequence[str], n_cuoi: int,
                           dt: Optional[Mapping[str, Any]]) -> Dict[str, int]:
         """n phân tích của từng nhánh theo dữ liệu đã khoá: nhánh «Can thiệp»/«Ca bệnh» = giá trị 1 của biến nhóm (RCT)
@@ -2140,7 +2204,8 @@ class TronVong:
             return {}
         ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
                   {})
-        bien = ts.get("outcome") if self.thiet_ke == "case_control" else ts.get("group")
+        # 06/12/2026: phân tích đặc thù (đo lặp…) khai cột nhóm bằng «nhom»
+        bien = ts.get("outcome") if self.thiet_ke == "case_control" else (ts.get("group") or ts.get("nhom"))
         dem1 = dem = 0
         for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if bien else []:
             with tep.open(encoding="utf-8", newline="") as f:
@@ -2264,7 +2329,7 @@ class TronVong:
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
-                "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb")
+                "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2356,6 +2421,14 @@ class TronVong:
                 # điểm % chỉ engine in ở `<gate>_ket_qua.md` (JSON giữ 0–1) ⇒ nguồn là tệp đó, để G6.5 truy được số
                 return kq(dt.get("hieu_ty_le"), dt.get("ci_95"), dt.get("p"), f"{gate}_ket_qua.md", 1, 100.0)
             return kq(dt.get("hieu_tb"), dt.get("ci_95"), dt.get("p"), tep_tom, 1)
+        if lay == "dl_hieu_doc":
+            # 06/12/2026 (trọn vòng rct_do_lap): đo lặp — ước lượng chính của mô hình (hiệu độ dốc nhóm × thời điểm,
+            # đúng đơn vị kết cục mỗi đơn vị thời gian; KTC Satterthwaite với LMM, sai số chuẩn vững với GEE). Chỉ đọc
+            # khi tóm tắt là lượt đo lặp kết cục liên tục (lượt nhị phân báo OR — thước đo khác).
+            if tom.get("loai_dac_thu") != "do_lap" or dt.get("kieu_ket_cuc") != "lien_tuc":
+                return None
+            t = (dt.get("he_so") or {}).get(dt.get("uoc_luong_chinh")) or {}
+            return kq(t.get("uoc"), t.get("ci_95"), t.get("p"), tep_tom, 2)
         if lay == "pls_beta":  # 23/11/2026: hệ số đường dẫn của giả thuyết chính (đường dẫn khai ở bien_the.pls_sem)
             dd = ((self.kb.get("bien_the") or {}).get("pls_sem") or {}).get("duong_dan_chinh")
             x = next((c for c in (((tom.get("pls_sem") or {}).get("danh_gia") or {}).get("cau_truc") or [])

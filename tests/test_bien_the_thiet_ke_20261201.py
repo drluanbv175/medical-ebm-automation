@@ -62,6 +62,10 @@ THAM_SO_HOP_LE = {
     # 05/12/2026 — trước–sau ghép cặp, t ghép cặp (Dupont & Plummer 1990): Δ = 5, σ = 12, ρ = 0,5 ⇒ σ_d = 12 ⇒ 48 người
     "before_after": {"tham_so": {"hieu_ung": 5, "sd": 12, "tuong_quan": 0.5},
                      "ket_qua": "48 người, mỗi người đo hai lần; lực 80,7% (t ghép cặp)"},
+    # 06/12/2026 — đo lặp hai nhóm, hiệu độ dốc (Heo & Leon 2010): σ = 20, ρ = 0,5, δ = 1, lịch 0/2/4/6 (S_tt = 20) ⇒
+    # n_g = 2·(1,96 + 0,8416)²·0,5·400/(20·1) = 156,98 ⇒ 157 mỗi nhóm, 314 người, lực 80,0 %
+    "repeated_measures": {"tham_so": {"sd": 20, "tuong_quan": 0.5, "hieu_ung": 1, "thoi_diem": [0, 2, 4, 6]},
+                          "ket_qua": "314 người (157 mỗi nhóm), mỗi người đo 4 lần; lực 80,0% (Heo & Leon 2010)"},
 }
 
 
@@ -75,7 +79,7 @@ def _meta(khoi=None, design=None):
 
 # ─────────────────────────────────────────────────────────────────────────────────────── sổ biến thể
 def test_so_bien_the_hop_le():
-    assert len(BT.BIEN_THE) == 12
+    assert len(BT.BIEN_THE) == 13  # 06/12/2026: + repeated_measures (đo lặp — G6 phương án b, M1)
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"
