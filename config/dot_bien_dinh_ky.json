@@ -5192,6 +5192,214 @@
    "cu": "|(?i:/ICC\\s*=\\s*MODEL)\"",
    "moi": "\"",
    "test": "tests/test_dong_thuan_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-SCHEMA6",
+   "chot": "hợp đồng SAP lên schema v6 khi thêm trường ngoai_pham_vi",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "SCHEMA = \"ebm.g4_sap_contract/6\"\n",
+   "moi": "SCHEMA = \"ebm.g4_sap_contract/5\"\n",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-KHOA-V5",
+   "chot": "hợp đồng v5 khoá cả gia_dinh — sửa gia_dinh của v5 vẫn bị chặn",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "KHOA_V5 = KHOA_V4 + (\"gia_dinh\",)\n",
+   "moi": "KHOA_V5 = KHOA_V4\n",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-V5-HO-TRO",
+   "chot": "hợp đồng v5 lập trước 06/12 vẫn đọc được (không bắt lập lại/ký lại)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V5, SCHEMA_V4,",
+   "moi": "SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V4,",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-TRUONG",
+   "chot": "hợp đồng ghi trường ngoai_pham_vi từ SAP §4",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "\"ngoai_pham_vi\": [] if pls is not None else phuong_phap_ngoai_pham_vi(nguyen_van(4)),",
+   "moi": "\"ngoai_pham_vi\": [],",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-PLS",
+   "chot": "khối PLS-SEM độc quyền — chữ trong khối không kích hoạt danh sách",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "\"ngoai_pham_vi\": [] if pls is not None else phuong_phap_ngoai_pham_vi(nguyen_van(4)),",
+   "moi": "\"ngoai_pham_vi\": phuong_phap_ngoai_pham_vi(nguyen_van(4)),",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-BO-O",
+   "chot": "ô «[…]» chưa điền không kích hoạt danh sách",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "bd = re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))\n    co = {ma: bool(mau.search(bd))",
+   "moi": "bd = bo_dau_d(sap4 or \"\")\n    co = {ma: bool(mau.search(bd))",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-BAYES-LOAI",
+   "chot": "BIC/empirical Bayes/naive Bayes không phải phân tích Bayes",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "co[\"bayes\"] = bool(_NPV_MAU[\"bayes\"].search(_NPV_KHONG_PHAI_BAYES.sub(\" \", bd)))",
+   "moi": "co[\"bayes\"] = bool(_NPV_MAU[\"bayes\"].search(bd))",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-CHON-DK",
+   "chot": "«kiểm định quá phân tán so với Poisson» trần không phải quy tắc chọn Poisson↔NB",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": " and _NPV_CHON_THEO_PHAN_TAN.search(c)\n",
+   "moi": "\n",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-NB-DO-LAP",
+   "chot": "nhị thức âm + đo lặp ⇒ nhị thức âm hỗn hợp (ngoài phạm vi)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "co[\"nb_hon_hop\"] = (nb and do_lap) or \"glmer.nb\" in bd",
+   "moi": "co[\"nb_hon_hop\"] = \"glmer.nb\" in bd",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-IPTW-NB",
+   "chot": "IPTW + nhị thức âm ngoài phạm vi",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "co[\"iptw_nb\"] = iptw and nb",
+   "moi": "co[\"iptw_nb\"] = False",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-IPTW-SC",
+   "chot": "IPTW + sống còn (Cox/KM/Fine–Gray có trọng số) ngoài phạm vi",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "co[\"iptw_song_con\"] = iptw and (",
+   "moi": "co[\"iptw_song_con\"] = False and (",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-IPTW-DL",
+   "chot": "IPTW + mô hình đo lặp ngoài phạm vi",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "co[\"iptw_do_lap\"] = iptw and do_lap",
+   "moi": "co[\"iptw_do_lap\"] = False",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-BA-LAP",
+   "chot": "Bland–Altman + mô hình hỗn hợp ⇒ Bland–Altman có lặp (ngoài phạm vi)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "co[\"bland_altman_lap\"] = dong_thuan and (do_lap or",
+   "moi": "co[\"bland_altman_lap\"] = dong_thuan and (False or",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-NHIEU-PP",
+   "chot": "đồng thuận hơn hai phương pháp đo ngoài phạm vi",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "co[\"dong_thuan_nhieu_pp\"] = dong_thuan and bool(_NPV_NHIEU_PP.search(bd))",
+   "moi": "co[\"dong_thuan_nhieu_pp\"] = False",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-ZI-MO-HINH",
+   "chot": "«zero-inflated» chỉ tính khi đứng cùng tên mô hình (kiểm tra zero-inflation là giả định)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "r\"zero[- ]?inflat\\w*[\\s-]+(?:negative|nb2?\\b|poisson|model|mo hinh|regression|hoi quy)\"",
+   "moi": "r\"zero[- ]?inflat\\w*\"",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-HD-GHEP",
+   "chot": "ghép cặp điểm xu hướng (PSM) ngoài phạm vi",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "\"ghep_cap_ps\": _GHEP_CAP_PS_RE,",
+   "moi": "\"ghep_cap_ps\": re.compile(r\"(?!)\"),",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CS-GOI",
+   "chot": "chay_sap_g6 kiem gọi kiểm ngoài phạm vi (từ chối đặc tả)",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        loi += kiem_ngoai_pham_vi_sap(hd)\n",
+   "moi": "        loi += []\n",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CS-LOI",
+   "chot": "chay_sap_g6 báo lỗi cho MỖI mục ngoài phạm vi của hợp đồng",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "for x in _noi_dung(sap).get(\"ngoai_pham_vi\") or []:",
+   "moi": "for x in []:",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-ALL",
+   "chot": "[cổng G6] mục nhiều mẫu đòi ĐỦ mọi lời gọi (weightit + coxph có trọng số)",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not mau or not all(m.search(script or \"\") for m in mau):",
+   "moi": "if not mau or not any(m.search(script or \"\") for m in mau):",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-FAIL-CLOSED",
+   "chot": "[cổng G6] mục không có mẫu nhận diện ⇒ coi như thiếu",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not mau or not all(m.search(script or \"\") for m in mau):",
+   "moi": "if mau and not all(m.search(script or \"\") for m in mau):",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-DO",
+   "chot": "[cổng G6] script thiếu lời gọi đúng phương pháp ngoài phạm vi ⇒ G6-AUTO-09 đỏ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif npv_thieu:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-XAM",
+   "chot": "[cổng G6] script có lời gọi ⇒ ⚪ chưa đo được, không xanh",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif npv:\n        add(\"G6-AUTO-09\", None,",
+   "moi": "    elif False:\n        add(\"G6-AUTO-09\", None,",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-THI-HANH",
+   "chot": "[cổng G6] chỉ dòng THI HÀNH chứng minh lời gọi (chú thích không tính)",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "npv_thieu = phuong_phap_npv_thieu_trong_script(npv, \"\\n\".join(_dong_thi_hanh(nguon_mo_hinh)))",
+   "moi": "npv_thieu = phuong_phap_npv_thieu_trong_script(npv, nguon_mo_hinh)",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-LUOT",
+   "chot": "[cổng G6] tóm tắt có lượt chạy của bộ máy khi SAP ngoài phạm vi ⇒ đỏ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if npv:\n        # 06/12/2026: SAP §4 khai phương pháp NGOÀI PHẠM VI bộ máy",
+   "moi": "    if False:\n        # 06/12/2026: SAP §4 khai phương pháp NGOÀI PHẠM VI bộ máy",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-CHU",
+   "chot": "[cổng G6] bản nhận CHỮ §4 dựng trường ngoai_pham_vi bằng bộ đọc SAP",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "\"ngoai_pham_vi\": HD.phuong_phap_ngoai_pham_vi(sap4)}",
+   "moi": "\"ngoai_pham_vi\": []}",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
+  },
+  {
+   "ma": "NPV-G6-CONG-NGOAC",
+   "chot": "[cổng G6] đối số lời gọi R cho phép một tầng ngoặc lồng (coxph(Surv(…), weights = …))",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "_DOI_SO = r\"(?:[^()\\n]|\\([^()\\n]*\\))*?\"",
+   "moi": "_DOI_SO = r\"[^)]*\"",
+   "test": "tests/test_ngoai_pham_vi_g6_20261206.py"
   }
  ]
 }

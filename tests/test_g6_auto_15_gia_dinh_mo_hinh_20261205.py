@@ -91,11 +91,13 @@ def test_khong_co_o_gia_dinh_thi_khong_doan_tu_phan_khac():
 
 
 def test_hop_dong_v5_mang_gia_dinh_v4_van_hop_le():
-    assert HD.SCHEMA == "ebm.g4_sap_contract/5" and HD.SCHEMA_V4 == "ebm.g4_sap_contract/4"
-    assert {HD.SCHEMA, HD.SCHEMA_V4} <= set(HD.SCHEMA_HO_TRO)
+    # 06/12/2026: hiện hành lên v6 (`ngoai_pham_vi`); v5 (thêm `gia_dinh`) thành phiên bản cũ VẪN hợp lệ
+    assert HD.SCHEMA_V5 == "ebm.g4_sap_contract/5" and HD.SCHEMA_V4 == "ebm.g4_sap_contract/4"
+    assert {HD.SCHEMA, HD.SCHEMA_V5, HD.SCHEMA_V4} <= set(HD.SCHEMA_HO_TRO)
     # KHOA_THEO_SCHEMA chỉ liệt kê phiên bản CŨ (hiện hành khoá toàn bộ nội dung): v4 không khoá `gia_dinh` ⇒ trường
-    # này suy từ CHÍNH văn bản SAP đã khớp băm, không lập lại hợp đồng, không ký lại SAP
+    # này suy từ CHÍNH văn bản SAP đã khớp băm, không lập lại hợp đồng, không ký lại SAP; v5 khoá nó
     assert HD.SCHEMA not in HD.KHOA_THEO_SCHEMA and "gia_dinh" not in HD.KHOA_THEO_SCHEMA[HD.SCHEMA_V4]
+    assert HD.KHOA_THEO_SCHEMA[HD.SCHEMA_V5] == HD.KHOA_V4 + ("gia_dinh",)
     assert HD.rut_noi_dung("# SAP\n\n### §5 PHÂN TÍCH\n\n" + _than5("HC3"))["gia_dinh"]["xu_ly"] == ["hc3"]
 
 

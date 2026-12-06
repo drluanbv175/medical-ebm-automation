@@ -351,8 +351,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sinh lại manifest.
 # 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 đồng thuận hai phương pháp đo (Bland–Altman +
 # ICC(A,1), M5) — sinh lại manifest.
+# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — danh sách phương pháp NGOÀI PHẠM VI bộ máy G6 (hợp đồng
+# SAP v6 `ngoai_pham_vi`) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "fc124b047ddd6d89ba3dda4dd78b130afba1dc43a4d460f3691d35f239743c9c"
+    "25c4f4ea75ab87f0d456b344dd6bf889a6d506663f209ed852c7d5b55022f584"
 )
 
 MINIMUM_AGENT_COUNT = 64

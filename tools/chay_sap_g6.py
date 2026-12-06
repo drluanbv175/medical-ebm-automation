@@ -517,6 +517,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         canh_bao += [f"{pid}: cụm neo «{neo}» chỉ nằm trong câu PHỦ ĐỊNH của SAP («{cau}») — SAP có thể đã LOẠI phân "
                      "tích này; thống kê viên xem lại: bỏ mục khỏi đặc tả, hoặc neo vào câu khẳng định"
                      for pid, neo, cau in phu["neo_phu_dinh"]]
+        loi += kiem_ngoai_pham_vi_sap(hd)
         loi_kc, canh_kc = kiem_kc_hieu_so_sap(ds, hd)
         loi += loi_kc
         canh_bao += canh_kc
@@ -565,6 +566,21 @@ def _noi_dung(sap) -> dict:
         nd = sap.get("noi_dung") if "noi_dung" in sap else sap
         return nd if isinstance(nd, dict) else {}
     return HD.rut_noi_dung(str(sap or ""))
+
+
+def kiem_ngoai_pham_vi_sap(sap) -> list[str]:
+    """LỖI cho mỗi phương pháp SAP §4 khai mà bộ máy G6 CHƯA chạy (06/12/2026 — trường hợp đồng `ngoai_pham_vi`, danh
+    sách máy đọc `hop_dong_sap.NGOAI_PHAM_VI`): bộ máy KHÔNG tự chạy phương pháp gần nhất thay phương pháp SAP đã khoá
+    (vd «zero-inflated nhị thức âm» ⇒ nhị thức âm thường; «IPTW rồi Cox có trọng số» ⇒ Cox không trọng số)."""
+    loi = []
+    for x in _noi_dung(sap).get("ngoai_pham_vi") or []:
+        if not isinstance(x, dict):
+            continue
+        goi_y = HD.GOI_Y_NGOAI_PHAM_VI.get(x.get("ma"), "thống kê viên viết script riêng")
+        loi.append(f"SAP §4 khai «{x.get('ten')}» — NGOÀI PHẠM VI bộ máy G6, không tự chạy phương pháp gần nhất thay "
+                   f"phương pháp SAP đã khoá; thống kê viên chạy bằng script riêng ({goi_y}) + kiểm chéo độc lập trên "
+                   "phần mềm thứ hai, G6-AUTO-09 đối chiếu script")
+    return loi
 
 
 def kiem_kc_hieu_so_sap(ds: list, sap_text: str) -> tuple[list[str], list[str]]:
