@@ -243,6 +243,8 @@ def test_kiem_dang_rong_do_lap():
     assert P.kiem_dang_rong_do_lap({"outcome": "y"}) == []
     for sai, chu in (({"cot_lan_do": ["a"]}, "≥ 2 tên cột"), ({"cot_lan_do": ["a", "a", "b", "c"]}, "cột trùng"),
                      ({"moc_lan_do": [0, 2, 4]}, "phải bằng nhau"), ({"moc_lan_do": [0, 4, 2, 6]}, "tăng ngặt"),
+                     # hai cột cùng một thời điểm (không giảm nhưng không TĂNG NGẶT) cũng bị chặn
+                     ({"moc_lan_do": [0, 2, 2, 6]}, "tăng ngặt"),
                      ({"moc_lan_do": [0, 2, True, 6]}, "số hữu hạn"), ({"outcome": "ha_tt_t0"}, "trùng tên")):
         assert chu in " ".join(P.kiem_dang_rong_do_lap({**TS_RONG, **sai})), sai
 
@@ -339,6 +341,8 @@ def test_bo_cuoc_do_lap_dem_tu_du_lieu_khoa(tmp_path):
         w = csv.DictWriter(f, fieldnames=["record_id", "nhom", *COT, "lan_do_cuoi"])
         w.writeheader()
         w.writerows({k: ("" if r.get(k) is None else r.get(k)) for k in w.fieldnames} for r in rows)
+        # người KHÔNG có lần đo nào (dòng trống mọi cột đo) không phải «bỏ cuộc giữa chừng» — không được đếm
+        w.writerow({"record_id": "rong", "nhom": 1, **{c: "" for c in COT}, "lan_do_cuoi": ""})
     dt = {"phan_tich": [{"vai": "chinh", "tham_so": TS_RONG}]}
     ra = TV.TronVong._bo_cuoc_do_lap(SimpleNamespace(out=tmp_path), dt)
     mong = {g: sum(1 for r in rows if r["ha_tt_t6"] is None and r["nhom"] == g) for g in (0, 1)}
