@@ -329,6 +329,7 @@ def dung(d: dict, loai: str, out: Path) -> Path:
     _dong(tai_lieu, "(Ký và ghi rõ họ tên)", italic=True, canh=2)
     _dong(tai_lieu, d["ky"][loai], canh=2)
     out.parent.mkdir(parents=True, exist_ok=True)
+    HSC._ctb().ap_dinh_dang_tai_lieu(tai_lieu)  # cửa ra Word chung: phông chuẩn + chuẩn chữ K11
     tai_lieu.save(str(out))
     return out
 

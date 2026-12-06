@@ -547,7 +547,11 @@ def loi_k11(md: str) -> List[str]:
         if d.startswith("|"):
             o = d.strip().strip("|").split("|")
             if so < len(dong) and re.match(r"^\|[-\s|:]+\|$", dong[so].strip()):
-                cot_nguyen_van = {i for i, x in enumerate(o) if "nguyên văn" in x.lower()}
+                # 06/12/2026: cột ĐỊNH DANH (PMID, DOI, NCT, mã, ID) cũng giữ nguyên chữ như cột «nguyên văn» — số PMID
+                # trong bảng bằng chứng của G0 bị báo «nhóm nghìn» hàng loạt (đo hồ sơ thật 06/12).
+                cot_nguyen_van = {i for i, x in enumerate(o) if "nguyên văn" in x.lower()
+                                  or re.fullmatch(r"\s*(?:PMIDs?|DOI|NCT|Mã(?: \w+)?|ID)"
+                                                  r"(?:\s*/\s*(?:PMIDs?|DOI|NCT))*\s*", x)}
             elif cot_nguyen_van and not re.match(r"^\|[-\s|:]+\|$", d.strip()):
                 d = "|" + "|".join(" " if i in cot_nguyen_van else x for i, x in enumerate(o)) + "|"
         else:

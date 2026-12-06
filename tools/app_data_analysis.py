@@ -403,6 +403,7 @@ def plot_regression(res, exposure, is_or=True):
 
 # ─────────────────────────── XUẤT DOCX ────────────────────────────
 def export_docx(study, design, tab1_df, analysis_res, locked: bool = False):
+    import chuan_trinh_bay as _CTB  # noqa: PLC0415 — cửa ra Word chung (06/12/2026); tools/ đã ở sys.path
     from docx import Document
     doc = Document()
     if locked:
@@ -460,6 +461,7 @@ def export_docx(study, design, tab1_df, analysis_res, locked: bool = False):
             doc.add_paragraph(f"  Pooled {sm} = {analysis_res['pooled']} (95%CI {analysis_res['lo']}–{analysis_res['hi']})")
             doc.add_paragraph(f"  I² = {analysis_res['I2']}% | Q-test p = {analysis_res['p_Q']}")
     buf = io.BytesIO()
+    _CTB.ap_dinh_dang_tai_lieu(doc)  # cửa ra Word chung: phông chuẩn + chuẩn chữ K11
     doc.save(buf)
     buf.seek(0)
     return buf

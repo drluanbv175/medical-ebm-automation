@@ -139,25 +139,33 @@ def dinh_dang_truc(ax, ngon_ngu: str = "vi", truc: str = "xy", nd: Optional[int]
         ax.yaxis.set_major_formatter(FuncFormatter(_f))
 
 
+_DUOI_HINH = frozenset({"png", "pdf", "svg", "eps", "tif", "tiff", "jpg", "jpeg", "json"})
+
+
 def luu(fig, dich: Path, dinh_dang: Sequence[str] = ("png", "pdf"),
         so_lieu: Optional[Dict[str, Any]] = None) -> List[Path]:
     """Ghi hình ra PNG (300 dpi) + PDF vector cùng tên gốc; `so_lieu` ⇒ thêm `<tên>.json` (số liệu đã vẽ).
 
-    Ghi qua tệp tạm rồi đổi tên (không để lại tệp dở nếu lỗi giữa chừng)."""
-    plt = plt_chuan()
+    Ghi qua tệp tạm rồi đổi tên (không để lại tệp dở nếu lỗi giữa chừng).
+
+    06/12/2026: đây là CỬA RA DUY NHẤT ghi hình của hệ nghiên cứu. Không gọi lại `plt_chuan()` ở đây — hình đã vẽ xong,
+    đặt lại rcParams lúc lưu chỉ làm lệch các hình vẽ SAU đó của bộ gọi có rcParams riêng (vd `khung_bieu_bang`)."""
+    import matplotlib.pyplot as plt  # noqa: PLC0415 — hình đã tồn tại nên pyplot đã nạp với backend của bộ gọi
     dich = Path(dich)
     dich.parent.mkdir(parents=True, exist_ok=True)
-    goc = dich.with_suffix("")
+    # Chỉ bỏ ĐUÔI ẢNH cuối rồi NỐI đuôi mới — không dùng `with_suffix` cho tên nhiều dấu chấm: tên tạm
+    # «bieu-do-5-1.tam-ve-lai.png» mà qua `with_suffix` sẽ thành «bieu-do-5-1.png» và ghi đè ảnh thật.
+    goc = dich.with_suffix("") if dich.suffix.lstrip(".").lower() in _DUOI_HINH else dich
     ra: List[Path] = []
     for dd in dinh_dang:
-        p = goc.with_suffix("." + dd)
+        p = goc.with_name(goc.name + "." + dd)
         tam = p.with_name(p.stem + ".tam." + dd)
         meta = {"Software": None} if dd == "png" else {"Creator": None, "Producer": None, "CreationDate": None}
         fig.savefig(tam, dpi=DPI, bbox_inches="tight", metadata=meta)
         os.replace(tam, p)
         ra.append(p)
     if so_lieu is not None:
-        p = goc.with_suffix(".json")
+        p = goc.with_name(goc.name + ".json")
         tam = p.with_name(p.stem + ".tam.json")
         tam.write_text(json.dumps(so_lieu, ensure_ascii=False, indent=1, default=_json_mac_dinh) + "\n",
                        encoding="utf-8", newline="\n")

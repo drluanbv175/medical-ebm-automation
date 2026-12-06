@@ -548,6 +548,7 @@ Danh mục hình bắt buộc theo thiết kế: `python3 medical-ebm-automation
 - Hồi quy: `medical-ebm-automation/tools/bieu_do_hoi_quy.py forest-uoc-luong` (thô/hiệu chỉnh) · `nhom-nho` (kèm p tương tác) · `spline` (phơi nhiễm liên tục, kiểm định phi tuyến — khớp rms) · `xac-suat-thu-tu` (logistic tỷ lệ chênh — khớp MASS::polr) · `chan-doan-lm`.
 - Sống còn: `medical-ebm-automation/tools/bieu_do_song_con.py km` (KTC, bảng số nguy cơ, log-rank, HR Cox Efron) · `loglog` · `cif` (biến cố cạnh tranh: KHÔNG dùng 1 − KM).
 - Sơ đồ luồng có số: `medical-ebm-automation/tools/bieu_do_bao_cao.py so-do-luong` (tự kiểm số học; lệch ⇒ từ chối vẽ).
+- **Cửa ra trình bày chung (06/12/2026):** mọi hình lưu qua `bieu_do_chung.luu(...)` (một chỗ đặt phông, 300 dpi, PNG + PDF), mọi Word kết quả G6 qua `chuan_trinh_bay.ap_dinh_dang_tai_lieu(doc)` ngay trước lệnh lưu — kể cả khuôn script dựng sẵn. Gọi `savefig`/`doc.save` đi vòng ⇒ `python3 tools/kiem_trinh_bay_nghien_cuu.py` đỏ. Dòng «Hình N. …» là chú thích trong văn bản, không vẽ chồng lên ảnh. Trang ký thống kê viên giữ ô kiểm ☐ (biểu mẫu); báo cáo .md cho người đọc ghi qua `chuan_trinh_bay.luu_md`.
 
 ## Ranh giới
 KHÔNG đổi/định nghĩa lại kế hoạch (→ `thiet-ke-nghien-cuu`) · KHÔNG viết Bàn luận (→ `viet-ban-thao`) · KHÔNG quyết định lâm sàng. Thử nghiệm then chốt → nêu cần nhà thống kê độc lập.
