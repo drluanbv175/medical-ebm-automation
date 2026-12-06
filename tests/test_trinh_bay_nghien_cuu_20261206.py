@@ -153,6 +153,26 @@ def test_luu_hinh_khong_dat_lai_rcparams_cua_bo_goi(tmp_path):
     assert plt.rcParams["lines.linewidth"] == 2.5
 
 
+def test_luu_hinh_ten_nhieu_dau_cham_khong_ghi_de_anh_that(tmp_path):
+    """Tên tạm «x.tam-ve-lai.png» (khung_bieu_bang vẽ lại để so) phải ghi ĐÚNG tên đó — không được rơi về «x.png»."""
+    pytest.importorskip("matplotlib")
+    import bieu_do_chung as BDC
+
+    that = tmp_path / "bieu-do-5-1.png"
+    that.write_bytes(b"anh-cu")
+    plt = BDC.plt_chuan()
+    fig, ax = plt.subplots()
+    ax.plot([0, 1], [0, 1])
+    tam = tmp_path / "bieu-do-5-1.tam-ve-lai.png"
+    ra = BDC.luu(fig, tam, dinh_dang=("png", "pdf"), so_lieu={"n": 1})
+    assert ra == [tam, tmp_path / "bieu-do-5-1.tam-ve-lai.pdf", tmp_path / "bieu-do-5-1.tam-ve-lai.json"]
+    assert that.read_bytes() == b"anh-cu" and tam.stat().st_size > 0
+    # tên không có đuôi ảnh: giữ nguyên phần sau dấu chấm cuối (số hiệu hình «5.1»)
+    fig2, ax2 = plt.subplots()
+    ax2.plot([0, 1], [1, 0])
+    assert BDC.luu(fig2, tmp_path / "hinh-5.1", dinh_dang=("png",)) == [tmp_path / "hinh-5.1.png"]
+
+
 # ─────────────────────────────── bộ kiểm: phủ mã ───────────────────────────────
 _MA_KHONG_CUA = """
 import docx
