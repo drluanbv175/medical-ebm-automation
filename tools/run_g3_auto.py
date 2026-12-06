@@ -830,15 +830,34 @@ def ap_fpc_cum(n_total, design_code, population_n=None, icc=None, cluster_size=N
     return n2, n_nhom, note, de, so_cum, n_truoc_de
 
 
+#: Thước đo hiệu ứng dạng TỶ SỐ — giá trị «không hiệu ứng» là 1, không phải 0.
+TY_SO_HIEU_UNG = ("OR", "RR", "HR")
+
+
+def bien_thien_hieu_ung(effect_val, effect_type, m):
+    """Hiệu ứng «bằng m lần» hiệu ứng cơ sở cho bảng độ nhạy G3 (06/12/2026).
+
+    AUC: biến thiên phần vượt 0,5. Tỷ số (OR/RR/HR): biến thiên trên thang LOG — ES^m = exp(m × log ES). Vì sao: nhân
+    thẳng tỷ số với m đo nhầm khoảng cách tới 1 chứ không phải tới 0 — RR 1,25 × 0,8 = 1,00 là «không hiệu ứng» (ô
+    N/A không lý do, kịch bản trọn vòng bán thực nghiệm 06/12/2026 kẹt G3-AUTO-09), và với tỷ số bảo vệ phép nhân ĐẢO
+    nghĩa: OR 0,5 × 0,8 = 0,4 là hiệu ứng LỚN hơn trong cột «80 %». Trên thang log 0,5^0,8 ≈ 0,574 (nhỏ hơn) và
+    1,25^0,8 ≈ 1,195 — đúng nghĩa «hiệu ứng bằng 80 %» cho cả hai chiều. Thước đo khác (hiệu số, SMD…): × m."""
+    if effect_type == "AUC":
+        return 0.5 + (effect_val - 0.5) * m
+    if effect_type in TY_SO_HIEU_UNG and effect_val > 0:
+        return effect_val ** m
+    return effect_val * m
+
+
 def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_event=0.30, p0=0.30, sd=None, *,
                       power=0.80, precision=0.05, prevalence=None, hypothesis_type="superiority", margin=None,
                       outcome_direction=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None,
                       ghep_ca_the=None):
     """Bảng độ nhạy N tổng (TRƯỚC dropout, SAU FPC/cụm như N chính): hàng = power, cột = biến thiên tham số chính.
 
-    Superiority: ES × 0,8/1,0/1,2 (AUC: biến thiên phần vượt 0,5). Non-inferiority: biên Δ × 0,8/1,0/1,2. Mọi ô gọi
-    CHÍNH tinh_n_loi + ap_fpc_cum như main() ⇒ ô (power đang dùng, ×1,0) BẰNG N chính theo cấu trúc (G3-06).
-    base_n giữ chỗ cho chữ ký cũ (không dùng)."""
+    Superiority: ES × 0,8/1,0/1,2 (AUC: biến thiên phần vượt 0,5; tỷ số OR/RR/HR: biến thiên trên thang log, ES^m —
+    xem `bien_thien_hieu_ung`). Non-inferiority: biên Δ × 0,8/1,0/1,2. Mọi ô gọi CHÍNH tinh_n_loi + ap_fpc_cum như
+    main() ⇒ ô (power đang dùng, ×1,0) BẰNG N chính theo cấu trúc (G3-06). base_n giữ chỗ cho chữ ký cũ (không dùng)."""
     powers = sorted({0.70, 0.80, 0.90, round(float(power), 4)})
     mults = [0.80, 1.00, 1.20]
     rows = []
@@ -849,10 +868,8 @@ def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_eve
             ev, mg = effect_val, margin
             if ni:
                 mg = (margin or 0) * m
-            elif effect_type == "AUC" and effect_val is not None:
-                ev = 0.5 + (effect_val - 0.5) * m
             elif effect_val is not None:
-                ev = effect_val * m
+                ev = bien_thien_hieu_ung(effect_val, effect_type, m)
             try:
                 kq = tinh_n_loi(design_code, effect_type, ev, alpha, pwr, p0=p0, p_event=p_event, sd=sd,
                                 precision=precision, prevalence=prevalence, hypothesis_type=hypothesis_type,
@@ -1338,7 +1355,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         ]
     else:
         _tham = "Δ" if hypothesis_type in ("non_inferiority", "equivalence") else (
-            "(AUC − 0,5)" if effect_type == "AUC" else "ES")
+            "(AUC − 0,5)" if effect_type == "AUC" else f"log {effect_type}" if effect_type in TY_SO_HIEU_UNG
+            else "ES")
         lines += [
             (f"Bảng: Power × {_tham} → tổng số điểm thời gian (không bù bỏ cuộc" if diem_tg else
              f"Bảng: Power × {_tham} → N tổng (TRƯỚC khi bù {int(dropout*100)}% dropout")

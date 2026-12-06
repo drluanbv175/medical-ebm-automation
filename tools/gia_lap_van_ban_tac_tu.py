@@ -85,6 +85,11 @@ TU_THIET_KE = frozenset({
     # trước–sau và chuỗi thời gian ngắt quãng là THIẾT KẾ như cohort/RCT — không thuộc khái niệm của câu hỏi.
     "before-after", "before and after", "pre-post", "controlled before-after studies", "controlled before-after",
     "uncontrolled before-after", "interrupted time series", "interrupted time series analysis",
+    # 06/12/2026 (lượt trọn vòng `cohort_quasi` 3): khối «Non-Randomized Controlled Trials as Topic[MeSH] OR
+    # quasi-experimental OR non-randomized OR nonrandomized OR controlled before-after» chỉ có 1/5 thuật ngữ trong sổ ⇒
+    # bị tính là KHÁI NIỆM ⇒ 0 bài trực tiếp ⇒ G0 soạn lại sau G2 ⇒ G10-AUTO-03 chặn (cùng họ lỗi với trước–sau ts3).
+    "quasi-experimental", "quasi-experimental studies", "non-randomized", "nonrandomized", "non-randomised",
+    "non-randomized controlled trials as topic", "non-randomized controlled trial",
 })
 # Thuật ngữ BỐI CẢNH — theo thang mức liên quan bác sĩ chốt 18/11/2026 (`g0_tong_hop.DINH_NGHIA_LIEN_QUAN`): khác nước
 # hay khác bối cảnh VẪN là trực tiếp ⇒ khối chỉ gồm bối cảnh (ngoại trú, chăm sóc ban đầu…) không tính khi xếp mức.

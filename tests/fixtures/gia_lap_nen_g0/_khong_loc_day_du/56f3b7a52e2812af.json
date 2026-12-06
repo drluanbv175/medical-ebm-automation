@@ -1,0 +1,155 @@
+{
+ "schema": "gia_lap/khong_loc_day_du/v1",
+ "truy_van": "(\"Quality Improvement\"[MeSH] OR \"quality improvement\"[tiab] OR \"treatment protocol*\"[tiab] OR \"hypertension program*\"[tiab] OR \"team-based care\"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) AND (\"blood pressure control\"[tiab] OR \"hypertension control\"[tiab]) AND (\"Non-Randomized Controlled Trials as Topic\"[MeSH] OR \"quasi-experimental\"[tiab] OR \"non-randomized\"[tiab] OR \"nonrandomized\"[tiab] OR \"controlled before-after\"[tiab])",
+ "so_hit_that": 14,
+ "so_bai_lay_ve": 14,
+ "ngay_tai": "2026-12-06",
+ "cach": "PubMed E-utilities esearch (sort=date) + esummary, không lọc thiết kế",
+ "ban_ghi": [
+  {
+   "pmid": "36695297",
+   "title": "Improvement in Blood Pressure Control in Safety Net Clinics Receiving 2 Versions of a Scalable Quality Improvement Intervention: BP MAP A Pragmatic Cluster Randomized Trial.",
+   "year": "2023",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Randomized Controlled Trial",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Pragmatic Clinical Trial"
+   ]
+  },
+  {
+   "pmid": "36607636",
+   "title": "Blood Pressure Control Among Black and White Adults Following a Quality Improvement Program in a Large Integrated Health System.",
+   "year": "2023",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32897372",
+   "title": "Assessment of the Protocol-Guided Rapid Evaluation of Veterans Experiencing New Transient Neurological Symptoms (PREVENT) Program for Improving Quality of Care for Transient Ischemic Attack: A Nonrandomized Cluster Trial.",
+   "year": "2020",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "31095056",
+   "title": "Feasibility and Outcomes of an Electronic Health Record Intervention to Improve Hypertension Management in Immigrant-serving Primary Care Practices.",
+   "year": "2019",
+   "journal": "Medical care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "30166114",
+   "title": "Using mHealth strategies in a Diabetes Management Program to improve the quality of care in Argentina: Study design and baseline data.",
+   "year": "2018",
+   "journal": "Primary care diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29207983",
+   "title": "Protocol for project IMPACT (improving millions hearts for provider and community transformation): a quasi-experimental evaluation of an integrated electronic health record and community health worker intervention study to improve hypertension management among South Asian patients.",
+   "year": "2017",
+   "journal": "BMC health services research",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "27886435",
+   "title": "A multicomponent quality improvement intervention to improve blood pressure and reduce racial disparities in rural primary care practices.",
+   "year": "2017",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26362420",
+   "title": "A community-driven hypertension treatment group in rural Honduras.",
+   "year": "2015",
+   "journal": "Global health action",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "26355126",
+   "title": "Success in the Achieving CARdiovascular Excellence in Colorado (A CARE) Home Blood Pressure Monitoring Program: A Report from the Shared Networks of Colorado Ambulatory Practices and Partners (SNOCAP).",
+   "year": "2015",
+   "journal": "Journal of the American Board of Family Medicine : JABFM",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22514242",
+   "title": "Intervention for control of hypertension in Catalonia, Spain (INCOTECA Project): results of a multicentric, non-randomised, quasi-experimental controlled intervention study.",
+   "year": "2012",
+   "journal": "BMJ open",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "19321009",
+   "title": "A quality improvement plan for hypertension control: the INCOTECA Project (INterventions for COntrol of hyperTEnsion in CAtalonia).",
+   "year": "2009",
+   "journal": "BMC public health",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "16799359",
+   "title": "Quality improvement strategies for hypertension management: a systematic review.",
+   "year": "2006",
+   "journal": "Medical care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S.",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "20734527",
+   "title": "",
+   "year": "2005",
+   "journal": "",
+   "pubtypes": [
+    "Review"
+   ]
+  },
+  {
+   "pmid": "7950469",
+   "title": "[Control of arterial hypertension: effectiveness of an intervention performed by family practitioners].",
+   "year": "1994",
+   "journal": "Canadian family physician Medecin de famille canadien",
+   "pubtypes": [
+    "Clinical Trial",
+    "English Abstract",
+    "Journal Article",
+    "Randomized Controlled Trial"
+   ]
+  }
+ ]
+}
