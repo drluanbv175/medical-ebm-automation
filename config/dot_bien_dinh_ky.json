@@ -5834,6 +5834,166 @@
    "test": "tests/test_tang_toc_lane_windows_20261206.py"
   },
   {
+   "ma": "COX-SK-GOI",
+   "chot": "[Cox su_kien] main gọi ap_su_kien_cox sau ma trận",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)\n",
+   "moi": "        _ly_do_vai_tro = None\n",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-GAN",
+   "chot": "[Cox su_kien] ap_su_kien_cox gán cột biến cố theo vai su_kien",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "v[\"su_kien_col\"], v[\"time_col\"] = sk, tg\n    log.append(f\"✅ Cox THEO MA TRẬN",
+   "moi": "v[\"su_kien_col\"], v[\"time_col\"] = tg, tg\n    log.append(f\"✅ Cox THEO MA TRẬN",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-THIEU",
+   "chot": "[Cox su_kien] dừng khi kết cục là thời gian mà thiếu su_kien",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if not sk:\n        return (f\"kết cục chính `{kc}` là biến THỜI GIAN",
+   "moi": "    if False:\n        return (f\"kết cục chính `{kc}` là biến THỜI GIAN",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-HAI-TG",
+   "chot": "[Cox su_kien] dừng khi ma trận khai hai biến thời gian",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if tg_mt and tg_mt.lower() != tg.lower():",
+   "moi": "    if tg_mt and tg_mt.lower() == tg.lower() and False:",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-VANG",
+   "chot": "[Cox su_kien] dừng khi su_kien vắng trong từ điển",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    vang = [b for b in (sk, tg) if co and b.lower() not in co]",
+   "moi": "    vang = [b for b in (tg,) if co and b.lower() not in co]",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-MA01",
+   "chot": "[Cox su_kien] mã su_kien phải trong 0/1 và có 1",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "or not {int(m) for m in ma} <= set(MA_SU_KIEN_COX)\n            or 1 not in {int(m) for m in ma}):",
+   "moi": "or not {int(m) for m in ma} <= set(MA_SU_KIEN_COX)\n            and 1 not in {int(m) for m in ma}):",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-BO-CUC-2",
+   "chot": "[Cox su_kien] bố cục 2 SAP gọi kết cục là biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        tg = kc_mt  # bố cục 2",
+   "moi": "        tg = kc  # bố cục 2",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-KHONG-MT",
+   "chot": "[Cox su_kien] không ma trận: kết cục trùng biến thời gian vẫn dừng",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "                 or kc.lower() == str(v.get(\"time_col\") or \"\").lower()):",
+   "moi": "                 ):",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-CANH-TRANH",
+   "chot": "[Cox su_kien] không áp khi nguy cơ cạnh tranh",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if not _is_cox_like(design_code, effect_type) or v.get(\"canh_tranh\") or _dac_thu(v):",
+   "moi": "    if not _is_cox_like(design_code, effect_type) or _dac_thu(v):",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-R-COHORT",
+   "chot": "[Cox su_kien] khuôn R cohort dùng cột biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    outcome   = _cot_bien_co(v)\n",
+   "moi": "    outcome   = v[\"outcome\"]\n",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-R-RCT",
+   "chot": "[Cox su_kien] khuôn R RCT dùng cột biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    outcome  = _cot_bien_co(v)  # 06/12/2026: cột biến cố của Surv()",
+   "moi": "    outcome  = v[\"outcome\"]  # 06/12/2026: cột biến cố của Surv()",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-CLI",
+   "chot": "[Cox su_kien] CLI Python --outcome là cột biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        outcome = _cot_bien_co(v)  # 06/12/2026: khuôn Cox/KM",
+   "moi": "        outcome = outcome  # 06/12/2026: khuôn Cox/KM",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-DO-NHAY",
+   "chot": "[Cox su_kien] độ nhạy Cox dùng cột biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        .replace(\"__OUTCOME__\",        _cot_bien_co(v))  # 06/12/2026: khuôn Cox",
+   "moi": "        .replace(\"__OUTCOME__\",        outcome)  # 06/12/2026: khuôn Cox",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-A7-CHAY",
+   "chot": "[Cox su_kien] A7 lệnh chạy CLI dùng cột biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "f\"    --outcome {_cot_bien_co(v) or outcome} \\\\\",",
+   "moi": "f\"    --outcome {outcome} \\\\\",",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-A7-BIEN",
+   "chot": "[Cox su_kien] A7 bảng vai trò biến có dòng chỉ báo biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if v.get(\"su_kien_col\"):  # 06/12/2026: kết cục chính là biến thời gian-đến-sự-kiện",
+   "moi": "    if False:  # 06/12/2026: kết cục chính là biến thời gian-đến-sự-kiện",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-R-NAP",
+   "chot": "[Cox su_kien] bien_can_cho_r nạp cột biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "          v.get(\"su_kien_col\")]  # 06/12/2026: chỉ báo biến cố Cox",
+   "moi": "          None]  # 06/12/2026: chỉ báo biến cố Cox",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-TEN",
+   "chot": "[Cox su_kien] kiểm định danh R của cột biến cố",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "            (\"su_kien_col\", v.get(\"su_kien_col\")),\n",
+   "moi": "            # (\"su_kien_col\", v.get(\"su_kien_col\")),\n",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-SPSS",
+   "chot": "[Cox su_kien] cú pháp SPSS xem trước: event là cột biến cố",
+   "tep": "tools/cau_noi_spss.py",
+   "cu": "        \"event\": (v.get(\"su_kien_col\") or v.get(\"outcome\")) if sinh_ton else None,",
+   "moi": "        \"event\": v.get(\"outcome\") if sinh_ton else None,",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-CHAY-SAP",
+   "chot": "[Cox su_kien] chay_sap_g6 kiem từ chối event trùng time",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        elif ts.get(\"time\") and str(ts[\"time\"]).strip().lower() == str(ts[\"event\"]).strip().lower():",
+   "moi": "        elif False:",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "COX-SK-RUN-STATS",
+   "chot": "[Cox su_kien] run_stats_analysis dừng khi --event trùng --time",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if args.time and args.event and str(args.time).strip().lower() == str(args.event).strip().lower():",
+   "moi": "    if False:",
+   "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
    "ma": "KDB-RONG-MA-VANG",
    "chot": "[kiểm đột biến] mã --chi vắng khỏi sổ của bản được đo được giữ lại để báo ⚪",
    "tep": "tools/kiem_dot_bien_dinh_ky.py",

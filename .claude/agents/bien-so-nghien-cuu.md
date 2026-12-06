@@ -277,7 +277,7 @@ Lưu ý: CLI thật của `run_g5_auto.py` **CHỈ nhận `--study STUDY`**, kh�
 - **Giai đoạn mục tiêu (15/11/2026):** ma trận phải dùng ĐÚNG tên và kiểu trong bộ biến — trường REDCap `text` không khai `integer`/`number` (vd mã bàn khám) chỉ nhận `van_ban` (MT-07); biến nguồn dạng lặp «_k» (`uacr_k_ngay` = `uacr_1_ngay` … theo `lap_k`) được MT-08 nhận. MT-11: mục SAP ma trận trỏ tới phải có thật, và MỖI mục tiêu G1 phải có bảng/hình giả gắn nhãn «Mục tiêu k»/«MTk» (SAP §11 hoặc phần Dự kiến kết quả của đề cương nộp). Kiểm chung: trục `ma_tran_muc_tieu` của `nhat_quan_xuyen_cong` (C1a/BTM dựng 15/11 — `audit/nhat-ky/2026-11-15-muc-tieu-chua-noi-voi-bien-va-bang-gia.md`).
 ## Bài học giả lập biến thể khó (16/11/2026)
 
-- Kết cục SỐNG CÒN: ma trận khai kết cục chính là BIẾN THỜI GIAN kiểu `thoi_gian_den_su_kien`, chỉ báo biến cố vai `su_kien` kiểu `nhi_phan` — khai biến cố nhị phân làm kết cục chính bị G3-AUTO-19 chặn (lệch loại G1 đã chốt).
+- Kết cục SỐNG CÒN: ma trận khai kết cục chính là BIẾN THỜI GIAN kiểu `thoi_gian_den_su_kien`, chỉ báo biến cố vai `su_kien` kiểu `nhi_phan` — khai biến cố nhị phân làm kết cục chính bị G3-AUTO-19 chặn (lệch loại G1 đã chốt). G6 lấy cột biến cố Cox từ ĐÚNG dòng `su_kien` này (06/12/2026, `run_g6_auto.ap_su_kien_cox`): thiếu dòng, khai thêm một biến vai `thoi_gian` khác kết cục chính, hoặc Choices của biến khác «0, … | 1, …» ⇒ G6 DỪNG và trả việc về agent này.
 - Mục tiêu kinh tế: dòng ma trận riêng cho biến chi phí (`ket_cuc_phu`, liên tục), biến hiệu quả và nhánh, trỏ SAP §16.
 - Hiệp biến hồi cứu hay thiếu: báo quan-ly-du-lieu khai mã thiếu (`_ma-thieu-theo-bien.csv`) trước khi dựng mẫu nhập.
 
