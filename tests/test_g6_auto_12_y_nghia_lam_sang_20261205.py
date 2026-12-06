@@ -331,7 +331,8 @@ def test_cong_g6_bat_mcid_chon_sau_khi_xem_du_lieu(tmp_path):
 
 
 def test_cong_g6_phien_ban_va_mo_ta():
-    assert G6Q.VERSION == "1.8.0"
+    # phiên bản cổng KHÔNG thấp hơn bản mang luật G6-AUTO-12 (1.8.0) — khối sau nâng tiếp (05/12/2026 khối 5: 1.9.0)
+    assert tuple(int(x) for x in G6Q.VERSION.split(".")) >= (1, 8, 0), G6Q.VERSION
     src = (ROOT / "tools" / "g6_quality_gate.py").read_text(encoding="utf-8")
     assert "số liệu · văn phong · bảng biểu · ý nghĩa lâm sàng" in src
 

@@ -339,19 +339,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 05/12/2026: gộp nhánh chính (tới 495e232b, đã có #524) vào M7 bước 3 — gỡ xung đột SHA, sinh lại manifest.
 # 05/12/2026: gộp nhánh chính (đã có #532 đồng bộ tham-dinh-grade-nnt, tham-dinh-phe-binh) — gỡ xung đột SHA, sinh
 # lại manifest.
-# 05/12/2026: dạy viet-ban-thao, binh-duyet, dieu-phoi-g7, phan-tich-thong-ke K18 theo biến thể thiết kế (bắt chéo,
-# bậc thang) — sinh lại manifest.
-# 05/12/2026: viet-ban-thao — CONSORT 2025 22a/25 chấm theo đơn vị của biến thể (điều kiện/trình tự) — sinh lại
-# manifest.
-# 05/12/2026: viet-ban-thao — CONSORT 2025 24a theo đơn vị của biến thể; câu mẫu số «không lọc theo tuân thủ» không là
-# bằng chứng — sinh lại manifest.
-# 05/12/2026: gộp nhánh chính (tới 4021402a, đã có #524 #525 #532) vào K18 biến thể — gỡ xung đột SHA, sinh lại
-# manifest.
-# 05/12/2026: gộp nhánh chính (đã có #529 trước–sau trọn vòng) vào K18 biến thể — gỡ xung đột, sinh lại manifest.
-# 06/12/2026: viet-ban-thao + dieu-phoi-g7 — K18 TREND 2004 cho can thiệp không ngẫu nhiên (mục 1, 5, 19, 20, 22)
-# — sinh lại manifest.
+# 06/12/2026: gộp nhánh chính (tới 78ad02d4 Merge pull request #529 from drluanbv175/feat/truoc-sau-tron-…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới f9d71d7c feat(G6): G6-AUTO-17 tái chạy tất định trọn SAP trên bản sao…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "50c00bd5a95a299f9ae0c9439f021f3fd64c638ceb7d1d8ff066cf08390770be"
+    "967200198a2a8593a1482df4db992bd461a52f914e1f3a0a8ca8289db5d13d6a"
 )
 
 MINIMUM_AGENT_COUNT = 64
