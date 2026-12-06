@@ -220,6 +220,10 @@ HO_SAP = (
     # t.test hai mẫu độc lập hay prop.test hai nhóm vẫn qua G6-AUTO-09. Từ khoá chặt: «ghép cặp» trần là của bệnh–chứng
     # ghép cặp cá thể (họ logistic_dk) — không dùng.
     ("paired", ("t ghep cap", "paired t", "paired-sample", "mcnemar")),
+    # ĐO LẶP (06/12/2026, M1) — họ RIÊNG và ĐỘC QUYỀN: mô hình hỗn hợp/GEE cho nhiều lần đo trên cùng người. Dò bằng
+    # `_DO_LAP_RE` trên §4 đã bỏ dòng «Hiệu chỉnh cụm» và mọi ô «[CẦN …]» (khung thử nghiệm cụm in sẵn «vd mô hình hiệu
+    # ứng hỗn hợp hoặc GEE» trong ô chờ thống kê viên — đó không phải phương pháp đã khai); từ khoá dưới chỉ để liệt kê.
+    ("do_lap", ("mo hinh hon hop", "mixed model", "mixed-effects", "gee", "phuong trinh uoc luong tong quat")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -237,19 +241,42 @@ HO_SAP = (
 )
 
 
+#: đo lặp — mô hình hỗn hợp tuyến tính / hệ số ngẫu nhiên / GEE (đã bỏ dấu, chữ thường)
+_DO_LAP_RE = re.compile(r"mo hinh (?:hieu ung )?hon hop|he so (?:chan )?ngau nhien theo nguoi"
+                        r"|\bmixed[- ](?:effects?|model)"
+                        r"|\blinear mixed\b|\blmm\b|\bgee\b|phuong trinh uoc luong tong quat"
+                        r"|generali[sz]ed estimating equation")
+#: phân tích gộp tường minh — «mixed-effects meta-regression» của metafor không phải mô hình đo lặp
+_GOP_TUONG_MINH = ("meta-analysis", "meta analysis", "phan tich gop", "meta-regression", "hoi quy gop")
+
+
+def _co_do_lap(sap4: str) -> bool:
+    """SAP §4 khai mô hình đo lặp: bỏ dòng «Hiệu chỉnh cụm» (thiết kế cụm — họ của kết cục giữ nguyên) và mọi ô
+    «[…]» chưa điền rồi dò `_DO_LAP_RE`."""
+    dong = [d for d in (sap4 or "").splitlines() if "hieu chinh cum" not in bo_dau_d(d)]
+    return bool(_DO_LAP_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d("\n".join(dong)))))
+
+
 def ho_mo_hinh(sap4: str) -> set:
     """Họ mô hình SAP §4 khai (tập mã của HO_SAP)."""
     bd = bo_dau(sap4)
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
+    ho = {ten for ten, tu in HO_SAP if ten != "do_lap" and any(t in (bd_d if ten in ("logistic_dk", "its") else bd)
+                                                               for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
     if "pls_sem" in ho:
         return {"pls_sem"}
     if "its" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng
         return {"its"}
+    # 06/12/2026 (M1): mô hình đo lặp là phân tích chính DUY NHẤT — «REML» (từ khoá meta), «tuyến tính», «logistic»
+    # (GEE nhị thức–logit) trong cùng khối không phải phương pháp thay thế; script `lm()`/`glm()` bỏ qua tương quan
+    # trong người không được qua G6-AUTO-09. Có họ chính khác của thiết kế (ROC, logistic có điều kiện, Cox) hoặc phân
+    # tích gộp tường minh ⇒ giữ tập họ cũ.
+    if _co_do_lap(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not any(t in bd for t in _GOP_TUONG_MINH):
+        return {"do_lap"}
     # McNemar còn là phép so sánh PHỤ của SAP chẩn đoán (hai test trên cùng người) và bệnh–chứng ghép 1:1 ⇒ có họ chính
     # khác (roc/logistic_dk/meta/cox) thì giữ nguyên tập họ cũ, bỏ «paired»; không có ⇒ trước–sau ghép cặp, độc quyền.
     if "paired" in ho:
