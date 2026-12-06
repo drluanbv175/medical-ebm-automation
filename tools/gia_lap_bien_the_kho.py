@@ -1012,9 +1012,9 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
              "đề cương chính", "SAP §9 phân tích theo đề cương"),
             ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
             ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
-            ("1", "biến cố bất lợi khi uống thuốc buổi tối (tổn hại)", "mo_ta", "bien_co_dk_toi", "nhi_phan", "S1",
+            ("1", "biến cố bất lợi khi uống thuốc buổi tối (tổn hại)", "ton_hai", "bien_co_dk_toi", "nhi_phan", "S1",
              "phiếu biến cố", "SAP §15 tổn hại"),
-            ("1", "biến cố bất lợi khi uống thuốc buổi sáng (tổn hại)", "mo_ta", "bien_co_dk_sang", "nhi_phan", "S2",
+            ("1", "biến cố bất lợi khi uống thuốc buổi sáng (tổn hại)", "ton_hai", "bien_co_dk_sang", "nhi_phan", "S2",
              "phiếu biến cố", "SAP §15 tổn hại")]}
     g0, g1, g3 = bt["pi"]["G0"], bt["pi"]["G1"], bt["pi"]["G3"]
     can_thiep = (f"Uống toàn bộ liều thuốc hạ áp đang dùng một lần mỗi ngày vào buổi tối trước khi ngủ (21–23 giờ) "

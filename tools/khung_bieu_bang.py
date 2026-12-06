@@ -1566,10 +1566,15 @@ def _khung_an_toan(nc: NguCanh) -> List[Khung]:
                                            "người có theo dõi trong điều kiện hoặc giai đoạn đó; mỗi người được tính "
                                            "một lần cho mỗi loại biến cố trong mỗi cột."]))]
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))[:2]]
-    bc = [r for r in nc.ma_tran if re.search(r"biến cố|an toàn|tác dụng", str(r.get("khai_niem") or ""), re.I)]
+    # 05/12/2026: biến vai «ton_hai» của ma trận (SAP §15) là nguồn chính của bảng tác hại; dò khái niệm theo từ khoá
+    # chỉ còn cho ma trận cũ chưa có vai này. Hàng mặc định trùng tên với một biến đã khai thì không lặp lại.
+    bc = [r for r in nc.ma_tran if (r.get("vai_tro") or "") == "ton_hai"
+          or re.search(r"biến cố|an toàn|tác dụng", str(r.get("khai_niem") or ""), re.I)]
     dong = [[_nhan_bien(nc, r["bien"].strip(), r.get("khai_niem") or ""), f"{X} ({X})", f"{X} ({X})"] for r in bc]
-    dong += [["Biến cố bất lợi nghiêm trọng", f"{X} ({X})", f"{X} ({X})"],
-             ["Ngừng can thiệp do biến cố bất lợi", f"{X} ({X})", f"{X} ({X})"]]
+    da_co = {d[0].casefold() for d in dong}
+    dong += [[t, f"{X} ({X})", f"{X} ({X})"] for t in ("Biến cố bất lợi nghiêm trọng",
+                                                       "Ngừng can thiệp do biến cố bất lợi")
+             if t.casefold() not in da_co]
     cot = ["Biến cố"] + [f"{g}: n (%)" for g in nhom]
     return [Khung("bang", "Biến cố bất lợi theo nhóm phân bổ", cot, dong,
                   _ghi_chu(cot, dong, ["Mỗi người được tính một lần cho mỗi loại biến cố; phân độ mức nặng theo định "
