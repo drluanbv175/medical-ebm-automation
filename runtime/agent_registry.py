@@ -347,8 +347,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 06/12/2026: gộp nhánh chính (tới 30d29f57 Merge pull request #530 from drluanbv175/fix/consort27-tieu-…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: viet-ban-thao — Word artifact cổng đi một đường xuat_word, bộ đo W1/W2 (chép từ nguồn gốc).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "e9fd9ade8dd68e2db6d8a2256603c79784b58e207e8e630c5d84012ed0904648"
+    "835098d9dc1d3364fe012b575f55ec5f741c946289351c11cf402a80619baf48"
 )
 
 MINIMUM_AGENT_COUNT = 64

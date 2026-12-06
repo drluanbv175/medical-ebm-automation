@@ -45,16 +45,22 @@ import md2docx_vn as M2D  # noqa: E402
 MAU_ARTIFACT = re.compile(r"^G\d{1,2}_A\d{1,2}[a-z]?_.+\.md$")
 
 
-def render_mot_file(md_path: Path) -> Path:
-    """Render một .md → .docx cùng tên. Trả đường dẫn .docx."""
-    md_text = md_path.read_text(encoding="utf-8")
-    # Dòng đầu là tiêu đề cấp 1 → dùng làm tiêu đề; phần còn lại là thân bài
-    docx_path = md_path.with_suffix(".docx")
-    # 21/11/2026: đề cương theo khuôn hướng dẫn chung BVQY175 (có «# CHƯƠNG 1.») giữ đúng trình bày của khuôn (14pt,
-    # giãn 1,5, ba phần đánh số trang) — xuất lại bằng chế độ thường sẽ đưa về 13pt, mất bìa/số trang La Mã
+def xuat_word(md_text: str, docx_path) -> Path:
+    """CỬA RA WORD DUY NHẤT của artifact cổng: Markdown → Word chuẩn trình bày (md2docx_vn + chuan_trinh_bay).
+
+    06/12/2026 — mọi bộ sinh cổng (G0–G9) gọi hàm này thay cho bộ dựng riêng của từng cổng (in nguyên «>», «**», «`»,
+    «[x]», bảng Markdown thành chữ, đề mục không mang cấp ⇒ Word artifact chưa đạt chuẩn trình bày, và mỗi lần chạy lại
+    cổng lại sinh ra bản chưa chuẩn). Đề cương theo khuôn hướng dẫn chung BVQY175 (có «# CHƯƠNG 1.») giữ trình bày của
+    khuôn (21/11/2026: 14pt, giãn 1,5, ba phần đánh số trang)."""
+    docx_path = Path(docx_path)
     khuon = re.search(r"^# CHƯƠNG 1\.", md_text, re.M) is not None
     M2D.markdown_to_docx(md_text, docx_path, khuon_bvqy175=khuon)
     return docx_path
+
+
+def render_mot_file(md_path: Path) -> Path:
+    """Render một .md → .docx cùng tên qua cửa ra chung `xuat_word`. Trả đường dẫn .docx."""
+    return xuat_word(md_path.read_text(encoding="utf-8"), md_path.with_suffix(".docx"))
 
 
 def do_ky_tu_la(docx_path: Path) -> int:

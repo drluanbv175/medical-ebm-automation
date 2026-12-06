@@ -518,18 +518,19 @@ def _ap_chu_vn_doan_chu(p: Any, giu_hoa: bool) -> None:
     runs = [r for r in p.runs]
     if not runs or la_doan_tieng_nuoc_ngoai(p.text):
         return
-    if any(_run_chua_ma_truong(r) or _la_run_ma(r) for r in runs):
-        runs_dung = [r for r in runs if not (_run_chua_ma_truong(r) or _la_run_ma(r))]
-        for r in runs_dung:
-            moi = doi_cuc_bo_an_toan(r.text)
-            if moi != r.text:
-                r.text = moi
-        return
-    full = "".join(r.text for r in runs)
+    # Run mã/trường Word giữ nguyên; vùng của chúng thay bằng khoảng trắng CÙNG ĐỘ DÀI — đúng như bộ đo bỏ `mã`
+    # (`quet_dien_sai_kieu._sach`) — để lượt giữ độ dài (ngoặc kép, chữ IN HOA nhấn mạnh) vẫn chạy trên CẢ đoạn.
+    # 06/12/2026: trước đây đoạn có run mã chỉ được lượt cục bộ ⇒ cửa ra Word in `mã` bằng phông mã thì «KHÔNG» và
+    # ngoặc thẳng của cùng đoạn sót lại (đo trên Word artifact hai đề tài thật).
+    bo = [_run_chua_ma_truong(r) or _la_run_ma(r) for r in runs]
+    full = "".join(" " * len(r.text) if b else r.text for r, b in zip(runs, bo))
     doi = vi_tri_ngoac_va_hoa(full, giu_hoa=giu_hoa)
     vt = 0
-    for r in runs:
+    for r, b in zip(runs, bo):
         t = r.text
+        if b:
+            vt += len(t)
+            continue
         if doi:
             t = "".join(doi.get(vt + k, c) for k, c in enumerate(t))
         vt += len(r.text)
@@ -717,8 +718,9 @@ def _run_chua_ma_truong(r: Any) -> bool:
 
 def _lam_sach_run(r: Any, giu_o_kiem: bool = False) -> None:
     """Làm sạch một run — chỉ ghi lại khi văn bản THẬT SỰ đổi và run không mang
-    mã trường (mỗi lần gán là một lần dựng lại run, không gán vô cớ)."""
-    if not r.text or _run_chua_ma_truong(r):
+    mã trường (mỗi lần gán là một lần dựng lại run, không gán vô cớ).
+    06/12/2026: run MÃ (phông mã — tên tệp, khoá, lệnh do cửa ra in từ `mã`) giữ nguyên văn, như lượt chuẩn chữ."""
+    if not r.text or _run_chua_ma_truong(r) or _la_run_ma(r):
         return
     sach = lam_sach_van_ban(r.text, giu_o_kiem=giu_o_kiem)
     if sach != r.text:

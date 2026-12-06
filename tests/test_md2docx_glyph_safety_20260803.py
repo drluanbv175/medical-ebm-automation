@@ -87,6 +87,8 @@ def test_ky_tu_thieu_glyph_duoc_thay_the(tmp_path):
     for ky_tu in "☐☑⚠✅✓✔️":
         assert ky_tu not in toan_van, f"{ky_tu!r} chưa được thay thế"
     assert "□" in toan_van and "■" in toan_van
+    # 06/12/2026: ⚠/✅ theo NGUỒN CHUẨN chung mọi kênh (chuan_trinh_bay._THAY_KY_HIEU) — giữ nghĩa bằng chữ
+    assert "[Lưu ý]" in toan_van and "[Đạt]" in toan_van and "‼" not in toan_van
 
 
 @pytest.mark.parametrize(

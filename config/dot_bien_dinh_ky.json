@@ -4197,8 +4197,8 @@
    "ma": "TB-GIU-HOA-MAU",
    "chot": "[cửa ra Word] mẫu chính thức giữ chữ hoa (giu_hoa=True)",
    "tep": "tools/chuan_trinh_bay.py",
-   "cu": "_ap_chu_vn_doan(p, giu_hoa=giu_hoa or la_de_muc or phu_luc)",
-   "moi": "_ap_chu_vn_doan(p, giu_hoa=la_de_muc or phu_luc)",
+   "cu": "_ap_chu_vn_doan(p, giu_hoa=giu_hoa or la_de_muc or phu_luc, de_muc=la_de_muc)",
+   "moi": "_ap_chu_vn_doan(p, giu_hoa=la_de_muc or phu_luc, de_muc=la_de_muc)",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   },
   {
@@ -4384,6 +4384,150 @@
    "cu": "    if m and _VIET_RE.search(s) and not _CHU_GIAI_NONE_RE.search(s[:m.start(1)]):",
    "moi": "    if m and _VIET_RE.search(s):",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
+  },
+  {
+   "ma": "CRW-DE-MUC-CAP",
+   "chot": "[cửa ra Word] đề mục ## mang cấp (outline level) — Mục lục/ngăn Điều hướng thấy được",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            _dat_cap_de_muc(p, 1)\n",
+   "moi": "            pass\n",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-MUC-LUC-KHONG-TU-LIET-KE",
+   "chot": "[cửa ra Word] tiêu đề «MỤC LỤC» không tự mang cấp",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            if h1_hien_tai != \"MỤC LỤC\":",
+   "moi": "            if True:",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-MA-NOI-DONG",
+   "chot": "[cửa ra Word] `mã` in phông mã, không dấu «`»",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "_INLINE_RE = re.compile(r\"(`[^`\\n]+`|",
+   "moi": "_INLINE_RE = re.compile(r\"(",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-MA-LONG-CUM",
+   "chot": "[cửa ra Word] mã lồng trong cụm đậm/nghiêng/nhãn",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            _add_chu_co_ma(paragraph, part[2:-2], size, bold=True, italic=italic)",
+   "moi": "            _add_text(paragraph, part[2:-2], size, bold=True, italic=italic)",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-GHI-CHU-TRONG",
+   "chot": "[cửa ra Word] dòng ghi chú «>» trần không in ra",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "        if stripped == \">\" or (stripped != \"---\" and _KE_NGANG_RE.fullmatch(stripped)):",
+   "moi": "        if stripped != \"---\" and _KE_NGANG_RE.fullmatch(stripped):",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-NOI-DONG",
+   "chot": "[cửa ra Word] nối dòng ngắt cứng giữa câu",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "    lines = chuan_bi_dong(md_text.split(\"\\n\"))",
+   "moi": "    lines = md_text.split(\"\\n\")",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-O-VIEC",
+   "chot": "[cửa ra Word] ô việc «[ ]/[x]» ⇒ «□/■»",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "        d = _O_VIEC_RE.sub(lambda m: m.group(1) + (\"■\" if m.group(2) in \"xX\" else \"□\"), d)\n",
+   "moi": "        pass  # đột biến: bỏ bước đổi ô việc «[ ]»/«[x]» thành □/■\n",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-RAO-MA",
+   "chot": "[cửa ra Word] khối rào ```bash là mã, không in dòng rào",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            rao = None if rao else (\"chu\" if ngon_ngu in (\"\", \"markdown\", \"md\", \"text\", \"txt\") else \"ma\")",
+   "moi": "            rao = None if rao else \"chu\"",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-KHUNG-CHU",
+   "chot": "[cửa ra Word] khối chữ có khung: bỏ đường viền vẽ bằng ký tự",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "            if not stripped or _DONG_VIEN_RE.fullmatch(stripped):",
+   "moi": "            if not stripped:",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CRW-KY-HIEU-NGUON-CHUAN",
+   "chot": "[cửa ra Word] ⚠/✅ theo nguồn chuẩn «[Lưu ý]/[Đạt]»",
+   "tep": "tools/md2docx_vn.py",
+   "cu": "_THEO_NGUON_CHUAN = (\"⚠️\", \"⚠\", \"✅\", \"✔\")",
+   "moi": "_THEO_NGUON_CHUAN = ()",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CTB-RUN-MA-CA-DOAN",
+   "chot": "[chuẩn chữ] đoạn có run mã vẫn chuẩn chữ trên CẢ đoạn",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    full = \"\".join(\" \" * len(r.text) if b else r.text for r, b in zip(runs, bo))\n    doi = vi_tri_ngoac_va_hoa(full, giu_hoa=giu_hoa)",
+   "moi": "    full = \"\".join(\" \" * len(r.text) if b else r.text for r, b in zip(runs, bo))\n    doi = {} if any(bo) else vi_tri_ngoac_va_hoa(full, giu_hoa=giu_hoa)",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CTB-RUN-MA-NGUYEN-VAN",
+   "chot": "[làm sạch ký tự] run mã giữ nguyên văn",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    if not r.text or _run_chua_ma_truong(r) or _la_run_ma(r):",
+   "moi": "    if not r.text or _run_chua_ma_truong(r):",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "KTB-W1",
+   "chot": "[bộ đo] W1 đề mục không mang cấp / Mục lục rỗng",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "    if co_muc_luc and co_cap == 0:",
+   "moi": "    if False:",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "KTB-W2",
+   "chot": "[bộ đo] W2 dấu vết Markdown trong Word",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "                if mau.search(dong.strip() if ten.startswith(\"đường kẻ\") else dong):",
+   "moi": "                if False:",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "KTB-W-DO-TEP",
+   "chot": "[bộ đo] do_tep áp W1/W2 cho bản Word hệ dựng",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "        cau_truc = loi_cau_truc_word(tai_lieu) if lop in (\"nop\", \"lam_viec\") else []",
+   "moi": "        cau_truc = []",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "KTB-RUN-MA-BOC",
+   "chot": "[bộ đo] chữ Word bọc run mã «`…`» để luật K bỏ qua như bản Markdown",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "        elif x and _la_run_ma(r):",
+   "moi": "        elif False:",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CONG-QUA-CUA-RA-G0",
+   "chot": "[cổng] G0 ra Word qua cửa ra chung",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "        return XDC.xuat_word(artifact_md, Path(out_dir) / f\"G0_A1_PICO_FINER_{study_name}.docx\")",
+   "moi": "        return Path(out_dir) / f\"G0_A1_PICO_FINER_{study_name}.docx\"",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CONG-QUA-CUA-RA-G4",
+   "chot": "[cổng] G4 ra Word qua cửa ra chung",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        XDC.xuat_word(artifact, Path(path))\n",
+   "moi": "        Path(path).write_bytes(b'')\n",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
   }
  ]
 }

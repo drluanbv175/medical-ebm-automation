@@ -324,14 +324,74 @@ def lop_tai_lieu(rel: str) -> str:
     return "van_hanh"
 
 
+_PHONG_MA = ("Consolas", "Courier New", "Menlo", "Monaco")
+
+
+def _la_run_ma(r: Any) -> bool:
+    """Run in phông mã (tên tệp, khoá, lệnh) — cửa ra Word in `mã` như vậy, KHÔNG kèm dấu «`»."""
+    return (r.font.name or "") in _PHONG_MA
+
+
 def _chu_run(p: Any) -> str:
     s = ""
     for r in p.runs:
         x = r.text
         if r.font.superscript and x.strip() and all(c in "0123456789-+" for c in x.strip()):
             x = x.translate(_SUP)
+        elif x and _la_run_ma(r):
+            # Run mã ⇒ bọc lại «`…`» để luật K bỏ qua đúng như khi đo bản Markdown (`quet_dien_sai_kieu._sach`).
+            x = "`" + x.replace("`", "'") + "`"
         s += x
     return s if p.runs else p.text
+
+
+#: W2 — dấu vết cú pháp Markdown lọt vào chữ Word (đo trên CHỮ THƯỜNG, bỏ run mã).
+_W2_MAU = (
+    ("dòng ghi chú «>» in nguyên ký hiệu", re.compile(r"^>(?:\s|$)")),
+    ("dấu «`» của mã nội dòng in nguyên", re.compile(r"`")),
+    ("dấu «**» in nguyên", re.compile(r"\*\*")),
+    ("ô danh sách việc «[ ]»/«[x]» in nguyên", re.compile(r"^\s*(?:[-*+]\s+|\d+[.)]\s+)?\[[ xX]\]\s")),
+    ("dấu «#» đề mục in nguyên", re.compile(r"^#{1,6}\s")),
+    ("đường kẻ/khung vẽ bằng ký tự in thành chữ", re.compile(r"^[─-╿\-=_*+\s]{5,}$")),
+)
+
+
+def loi_cau_truc_word(doc: Any) -> List[str]:
+    """W1 + W2 — cấu trúc của bản WORD người đọc (06/12/2026; bộ đo cũ chỉ đọc CHỮ nên xanh giả trên Word dựng lại của
+    hai đề tài thật dù Mục lục rỗng và còn ký hiệu Markdown):
+
+    * **W1 — đề mục mang cấp.** Đoạn định dạng đề mục (toàn đoạn đậm, cỡ ≥ 14 pt) mà KHÔNG mang cấp (`w:outlineLvl`
+      hoặc kiểu Heading/Title) ⇒ trường Mục lục `TOC \\o \\u` và ngăn Điều hướng của Word không thấy. Đo theo TÀI LIỆU:
+      có đoạn dạng đề mục nhưng 0 đoạn mang cấp ⇒ một lỗi; có trường Mục lục mà 0 đoạn mang cấp ⇒ Mục lục rỗng.
+    * **W2 — không dấu vết Markdown** (`_W2_MAU`) trong chữ thường của thân bài và bảng."""
+    from docx.oxml.ns import qn  # noqa: PLC0415
+
+    loi: List[str] = []
+    co_cap = dang_de_muc = 0
+    for p in doc.paragraphs:
+        st = (p.style.name if p.style is not None else "") or ""
+        ppr = p._p.pPr
+        if st.startswith(("Heading", "Title")) or (ppr is not None and ppr.find(qn("w:outlineLvl")) is not None):
+            co_cap += 1
+            continue
+        runs = [r for r in p.runs if r.text.strip()]
+        if runs and len(p.text.strip()) <= 200 and all(r.font.bold for r in runs) and all(
+                r.font.size is not None and r.font.size.pt >= 14 for r in runs):
+            dang_de_muc += 1
+    co_muc_luc = "TOC \\o" in doc.element.body.xml
+    if co_muc_luc and co_cap == 0:
+        loi.append("W1 · Mục lục RỖNG: có trường Mục lục (TOC) nhưng 0 đề mục mang cấp — dựng lại Word qua cửa ra")
+    elif dang_de_muc and co_cap == 0:
+        loi.append(f"W1 · {dang_de_muc} đoạn định dạng đề mục nhưng 0 đoạn mang cấp — Mục lục/ngăn Điều hướng "
+                   "không thấy")
+    doan = list(doc.paragraphs) + [q for t in doc.tables for h in t.rows for c in h.cells for q in c.paragraphs]
+    for p in doan:
+        chu = "".join(r.text for r in p.runs if not _la_run_ma(r)) if p.runs else p.text
+        for dong in chu.split("\n"):
+            for ten, mau in _W2_MAU:
+                if mau.search(dong.strip() if ten.startswith("đường kẻ") else dong):
+                    loi.append(f"W2 · {ten}: «{dong.strip()[:80]}»")
+    return loi
 
 
 def chu_docx(doc: Any) -> str:
@@ -442,9 +502,13 @@ def do_tep(p: Path, rel: str) -> Optional[Dict[str, Any]]:
         except ImportError:
             return {"tep": rel, "lop": lop, "khong_do_duoc": "thiếu python-docx", "loi": []}
         try:
-            chu = chu_docx(docx.Document(str(p)))
+            tai_lieu = docx.Document(str(p))
+            chu = chu_docx(tai_lieu)
         except Exception as e:  # noqa: BLE001 — tệp hỏng/khoá ⇒ không đo được, KHÔNG coi là đạt
             return {"tep": rel, "lop": lop, "khong_do_duoc": f"không mở được ({type(e).__name__})", "loi": []}
+        # W1/W2 chỉ đo bản Word do HỆ dựng (nộp + làm việc); mẫu chính thức của cơ quan giữ nguyên định dạng gốc.
+        cau_truc = loi_cau_truc_word(tai_lieu) if lop in ("nop", "lam_viec") else []
+        return {"tep": rel, "lop": lop, "loi": ap_luat(chu, LUAT_THEO_LOP[lop]) + cau_truc}
     return {"tep": rel, "lop": lop, "loi": ap_luat(chu, LUAT_THEO_LOP[lop])}
 
 

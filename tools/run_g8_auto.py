@@ -41,7 +41,6 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(TOOLS))
 
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import cong_song as CS  # noqa: E402  (chấm SỐNG cổng trước + hợp đồng băm A9 — 05/10/2026)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung — chỉ dùng load_study_meta)
 import quet_dien_sai_kieu as QDSK  # noqa: E402  (quy ước số tiếng Việt cho văn bản sinh ra — 24/11/2026)
@@ -1956,53 +1955,20 @@ def guardrail_g8(artifact: str, pipeline: dict) -> dict:
 # ============================================================================
 
 def export_docx(artifact_md: str, study: str, out_dir: Path):
-    """Xuat file .docx tu artifact markdown, to mau cac muc [CAN...]."""
+    """Xuất Word của A9 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import Pt, RGBColor
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
 
-        doc = Document()
-        doc.add_heading(f"A9 -- Pre-Submission Review: {study}", 0)
-        doc.add_paragraph(f"Ngay: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
-        doc.add_paragraph("Can bac si kiem chung. [BAN NHAP TU DONG]")
-        doc.add_page_break()
-
-        for line in artifact_md.split("\n"):
-            stripped = line.strip()
-            if not stripped:
-                continue
-            if stripped.startswith("# "):
-                doc.add_heading(stripped[2:], 1)
-            elif stripped.startswith("## "):
-                doc.add_heading(stripped[3:], 2)
-            elif stripped.startswith("### "):
-                doc.add_heading(stripped[4:], 3)
-            elif stripped.startswith("- ") or stripped.startswith("* "):
-                p = doc.add_paragraph(stripped[2:], style="List Bullet")
-                if "[CAN" in stripped:
-                    for run in p.runs:
-                        run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-            elif stripped in ("---", "```"):
-                pass
-            elif stripped.startswith("|"):
-                p = doc.add_paragraph(stripped)
-                if p.runs:
-                    p.runs[0].font.size = Pt(9)
-            else:
-                p = doc.add_paragraph(stripped)
-                if "[CAN" in stripped:
-                    for run in p.runs:
-                        run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-
-        docx_path = out_dir / f"G8_A9_PRESUBMISSION_{study}.docx"
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(docx_path)
-        return docx_path
+        return XDC.xuat_word(artifact_md, Path(out_dir) / f"G8_A9_PRESUBMISSION_{study}.docx")
     except ImportError:
-        print("  [CANH BAO] python-docx khong cai -- bo qua xuat DOCX")
+        print("  ⚠ python-docx không cài — bỏ qua xuất DOCX")
         return None
-    except Exception as e:
-        print(f"  [CANH BAO] Loi xuat DOCX: {e}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return None
 
 
