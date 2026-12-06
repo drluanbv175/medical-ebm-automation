@@ -4118,7 +4118,7 @@
    "chot": "[cửa ra Word K11] số sau nhãn ước lượng (OR/HR/AUC…) đổi dấu phẩy",
    "tep": "tools/chuan_trinh_bay.py",
    "cu": "    s = _SO_SAU_NHAN_RE.sub(r\"\\1\\2,\\3\", s)\n",
-   "moi": "",
+   "moi": "    pass  # đột biến: bỏ bước\n",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   },
   {
@@ -4126,7 +4126,7 @@
    "chot": "[cửa ra Word K11] khoảng tin cậy trong ngoặc đổi dấu phẩy",
    "tep": "tools/chuan_trinh_bay.py",
    "cu": "    s = _KHOANG_CHAM_RE.sub(r\"\\1\\2,\\3\\4\\5,\\6\", s)\n",
-   "moi": "",
+   "moi": "    pass  # đột biến: bỏ bước\n",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   },
   {
@@ -4182,7 +4182,7 @@
    "chot": "[bộ sinh trình chiếu] gói bảo vệ gọi cửa ra pptx",
    "tep": "tools/goi_bao_ve_hoi_dong.py",
    "cu": "    CTB.ap_chuan_chu_vn_pptx(prs)  # cửa ra trình chiếu chung: chuẩn chữ tiếng Việt K11\n",
-   "moi": "",
+   "moi": "    pass  # đột biến: bỏ bước\n",
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   }
  ]
