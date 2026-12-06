@@ -20,7 +20,7 @@ path,sha256,size_bytes
 .claude/agents/dieu-phoi-g4.md,da1f6ff7dc9fe7e9bfffebd67a6655781776981c04a2211f10d05fba8e2ef193,31898
 .claude/agents/dieu-phoi-g5.md,c9b9495634d73ed76df3891ef6d046b2579efebd0699888dfb1649e4117ef2a6,29757
 .claude/agents/dieu-phoi-g6.md,a73f348cae07bfddc0354fa486237f1be79fd1b4977748bfb34b5458e8d2f8bb,36941
-.claude/agents/dieu-phoi-g7.md,f5e18d48b6e18b0c717275b492d546bb831f83880b58774986effbb811cb5f7c,31388
+.claude/agents/dieu-phoi-g7.md,45c3371e5591caa9c1d36d0665a4177644a193ca02eed41e4e9ae45052167195,31754
 .claude/agents/dieu-phoi-g8.md,15e4a58a32c796a97ea116982cd663f20fb04faa4568c13926d78326a8b35b37,24203
 .claude/agents/dieu-phoi-g9.md,9429bf2c4a8ef0dbffab9ee0561c6af504f43bf9df955fe217913d50eec2aee1,25138
 .claude/agents/dieu-phoi-lam-sang.md,02820231f7dc6ce7505151d4a9e171f9608e21f25be43cebc8a3eb083a0dff00,41712
@@ -62,4 +62,4 @@ path,sha256,size_bytes
 .claude/agents/tram-cam-lo-au.md,8cef8285457f8273989e495fdc2ae226dd6e81346d7a02145063c13c267cab0a,24556
 .claude/agents/trich-xuat-y-van.md,1f0f23cad93852bda95b41af60edcdc809bc32709b51c21080af51ab103acadb,20703
 .claude/agents/trong-tai-tranh-bien.md,f1d2453110afe19d45aaf22a0cf67b0b6d30e48617019723fb54b67b9a8b7bd6,14071
-.claude/agents/viet-ban-thao.md,88e3548ff5c25060deb20dbc1063abdcec3dc087fa7d36c6c3a2eefbc5cc3a93,88973
+.claude/agents/viet-ban-thao.md,44bc0635390a0e8631d58edfd7f83b6afcbe3370bd9e424b3dae770e9587cfec,91476
