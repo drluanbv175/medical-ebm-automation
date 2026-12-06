@@ -206,7 +206,7 @@ STANDARDS_BASIS = (
             "đầy đủ, nhất quán trước REC/IRB"
         ),
         "doi": "10.1136/bmj-2024-081477",
-        "pmid": "42290521",
+        "pmid": "40294953",
     },
     {
         "standard": "CONSORT 2025",
@@ -215,7 +215,7 @@ STANDARDS_BASIS = (
             "và công khai lợi ích"
         ),
         "doi": "10.1136/bmj-2024-081123",
-        "pmid": "40228499",
+        "pmid": "40228833",
     },
     {
         "standard": "ICH E6(R3) Good Clinical Practice",
@@ -244,6 +244,21 @@ STANDARDS_BASIS = (
         "scope": "Dữ liệu, metadata, thuật toán và workflow có provenance và khả năng tái sử dụng",
         "doi": "10.1038/sdata.2016.18",
         "pmid": "26978244",
+    },
+    {
+        "standard": "COPE — Committee on Publication Ethics",
+        "scope": "NTC-G10-3: liêm chính công bố",
+        "url": "https://publicationethics.org/guidance",
+    },
+    {
+        "standard": "Luật 91/2025/QH15 — Luật Bảo vệ dữ liệu cá nhân",
+        "scope": "NTC-G10-4: bảo vệ dữ liệu cá nhân trong gói phát hành",
+        "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
+    },
+    {
+        "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
+        "scope": "NTC-G10-2/5: khớp đề cương–báo cáo, tái lập được",
+        "url": "https://www.cos.io/initiatives/top-guidelines",
     },
 )
 

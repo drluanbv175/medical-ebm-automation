@@ -137,6 +137,57 @@ _STANDARDS_BASIS = (
         "scope": "Quality-by-design và GCP cho thử nghiệm lâm sàng",
         "url": "https://www.ema.europa.eu/en/ich-e6-good-clinical-practice-scientific-guideline",
     },
+    {
+        "standard": "ICH E8(R1) — General considerations for clinical studies",
+        "scope": "NTC-G1-1/2: thiết kế phù hợp mục đích, chất lượng từ khâu thiết kế",
+        "url": "https://www.ema.europa.eu/en/scientific-guidelines/ich-e8-general-considerations-clinical-studies",
+    },
+    {
+        "standard": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis",
+        "scope": "NTC-G1-3: estimand và biến cố xen giữa định trước trong đề cương",
+        "url": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf",
+    },
+    {
+        "standard": "STROBE (von Elm và cs., 2007)",
+        "scope": "NTC-G1-4: chuẩn báo cáo cho thiết kế quan sát",
+        "pmid": "18064739",
+        "doi": "10.1016/S0140-6736(07)61602-X",
+    },
+    {
+        "standard": "STARD 2015",
+        "scope": "NTC-G1-4: chuẩn báo cáo cho nghiên cứu độ chính xác chẩn đoán",
+        "pmid": "26511519",
+        "doi": "10.1136/bmj.h5527",
+    },
+    {
+        "standard": "TRIPOD+AI (2024)",
+        "scope": "NTC-G1-4: chuẩn báo cáo cho mô hình dự báo",
+        "pmid": "38626948",
+        "doi": "10.1136/bmj-2023-078378",
+    },
+    {
+        "standard": "PRISMA 2020",
+        "scope": "NTC-G1-4: chuẩn báo cáo cho tổng quan hệ thống",
+        "pmid": "33782057",
+        "doi": "10.1136/bmj.n71",
+    },
+    {
+        "standard": "GRAMMS (O'Cathain và cs., 2008)",
+        "scope": "NTC-G1-4: chuẩn báo cáo cho nghiên cứu hỗn hợp định tính–định lượng",
+        "pmid": "18416914",
+        "doi": "10.1258/jhsrp.2007.007074",
+    },
+    {
+        "standard": "Singapore Statement on Research Integrity (2010)",
+        "scope": "NTC-G1-5: trung thực trong trích dẫn và trình bày",
+        "pmid": "21390871",
+        "doi": "10.1080/08989621.2011.557296",
+    },
+    {
+        "standard": "ICMJE Recommendations (Updated January 2026)",
+        "scope": "NTC-G1-5: trích dẫn chính xác, nguồn kiểm chứng được",
+        "url": "https://www.icmje.org/recommendations/",
+    },
 )
 
 _REVIEW_ROLES = {
