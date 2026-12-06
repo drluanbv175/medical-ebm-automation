@@ -39,6 +39,9 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     hình Fine–Gray do bộ máy tính (`mo_hinh_canh_tranh.kiem_ti_le`); bác bỏ ⇒ hệ số thay đổi theo thời gian bộ máy G6
     CHƯA chạy được ⇒ chặn. EPV = biến cố quan tâm / số hệ số ≥ 10 (Peduzzi 1995, PMID 8543964); dưới ngưỡng ⇒ chặn (bộ
     máy không tự bỏ hiệp biến). Không có biến cố cạnh tranh ⇒ thông tin (Fine–Gray trùng Cox thường).
+  • điểm xu hướng IPTW (06/12/2026, M3) — CÂN BẰNG hiệp biến sau trọng số: mọi |hiệu chuẩn hoá| < 0,1 (Austin 2009,
+    PMID 19757444) do bộ máy tính (`mo_hinh_diem_xu_huong.phan_tich`); còn hiệp biến lệch ⇒ mô hình điểm xu hướng phải
+    đặc tả lại theo SAP — bộ máy không tự đổi mô hình ⇒ chặn. Chồng lấn (tính dương) và cỡ mẫu hiệu dụng ⇒ thông tin.
   • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
     phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
 Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
@@ -252,7 +255,43 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _do_lap(dt)
     if loai == "canh_tranh":
         return _canh_tranh(dt)
+    if loai == "diem_xu_huong":
+        return _diem_xu_huong(dt)
     return []
+
+
+def _diem_xu_huong(dt: dict) -> List[Dict[str, Any]]:
+    """Điểm xu hướng IPTW (họ «diem_xu_huong», `mo_hinh_diem_xu_huong.phan_tich`). Số liệu từ tóm tắt — không tính
+    lại."""
+    import mo_hinh_diem_xu_huong as MDX  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    nguong = _p(dt.get("smd_nguong")) or MDX.SMD_NGUONG
+    ten = f"Cân bằng hiệp biến sau trọng số (|hiệu chuẩn hoá| < {_so(nguong, 2)}, Austin 2009)"
+    cb = [x for x in dt.get("can_bang") or [] if isinstance(x, dict) and _p(x.get("smd_sau")) is not None]
+    smax = _p(dt.get("smd_max_sau"))
+    if smax is None or not cb:
+        ra.append(_kiem("diem_xu_huong", "can_bang", ten, "chua_do", ghi_chu="tóm tắt không có hiệu chuẩn hoá sau "
+                                                                              "trọng số"))
+    else:
+        lech = [str(x.get("bien")) for x in cb if abs(float(x["smd_sau"])) >= nguong]
+        gt = f"|SMD| lớn nhất {_so(smax, 3)} trên {len(cb)} hiệp biến"
+        ra.append(_kiem("diem_xu_huong", "can_bang", ten, "dat", gt) if not lech else
+                  _kiem("diem_xu_huong", "can_bang", ten, "vi_pham", gt, None, None,
+                        f"còn lệch: {', '.join(lech)} — mô hình điểm xu hướng phải đặc tả lại theo SAP (tương tác, "
+                        "bậc hai); bộ máy không tự đổi mô hình"))
+    dxh = dt.get("diem_xu_huong") if isinstance(dt.get("diem_xu_huong"), dict) else {}
+    tsw = dt.get("trong_so") if isinstance(dt.get("trong_so"), dict) else {}
+    ess = tsw.get("ess") if isinstance(tsw.get("ess"), dict) else {}
+    ngoai = dxh.get("ngoai_khoang")
+    if isinstance(ngoai, int) and not isinstance(ngoai, bool):
+        ra.append(_kiem("diem_xu_huong", "chong_lan", "Chồng lấn điểm xu hướng (tính dương) và cỡ mẫu hiệu dụng",
+                        "thong_tin", f"{ngoai} người ngoài khoảng chung; cỡ mẫu hiệu dụng nhóm 1 "
+                        f"{_so(_p(ess.get('1')), 1)}, nhóm 0 {_so(_p(ess.get('0')), 1)}; trọng số lớn nhất "
+                        f"{_so(_p(tsw.get('max')), 2)}",
+                        ghi_chu="người ngoài vùng chồng lấn có trọng số dựa vào ngoại suy — đọc cùng cảnh báo của "
+                                "bộ máy" if ngoai else "mọi người nằm trong vùng chồng lấn"))
+    return ra
 
 
 def _canh_tranh(dt: dict) -> List[Dict[str, Any]]:

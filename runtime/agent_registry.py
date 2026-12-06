@@ -345,8 +345,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # manifest.
 # 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 phân tích nguy cơ cạnh tranh (Fine–Gray/Cox theo
 # nguyên nhân/Aalen–Johansen, M2) — sinh lại manifest.
+# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 phân tích điểm xu hướng (IPTW ATE/ATT, M3) — sinh lại
+# manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "027e28498350bbfda743ee319c7409374844b358b6e45b0546ff4942ba949b46"
+    "132d72d9503ec585457f81f0910b1f128f0de9b190823464e1545557663ccb5a"
 )
 
 MINIMUM_AGENT_COUNT = 64

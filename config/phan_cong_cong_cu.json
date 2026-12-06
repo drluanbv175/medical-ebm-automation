@@ -1744,6 +1744,20 @@
     "nt:tai_lap": "khớp R survival (finegray + coxph cluster, survfit đa trạng thái, coxph tt) và SPSS COXREG trên cùng dữ liệu"
    }
   },
+  "mo_hinh_diem_xu_huong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "phân tích điểm xu hướng bằng trọng số nghịch đảo xác suất điều trị (IPTW): điểm xu hướng hồi quy logistic, trọng số ATE/ATT, hiệu ứng biên bằng GLM có trọng số với sai số chuẩn sandwich (hiệu trung bình; nhị phân: hiệu nguy cơ là ước lượng chính kèm tỷ số nguy cơ, tỷ số chênh), hiệu chuẩn hoá trước/sau trọng số, chồng lấn và cỡ mẫu hiệu dụng — một nguồn sự thật cho loại «diem_xu_huong» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_diem_xu_huong_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "kiểm cân bằng hiệp biến sau trọng số (|hiệu chuẩn hoá| < 0,1) trước khi đọc hiệu ứng; không tự đổi mô hình điểm xu hướng; ghép cặp điểm xu hướng là phương pháp khác — không chạy thay (Austin & Stuart 2015; Austin 2009)",
+    "nt:tai_lap": "khớp R glm + sandwich::sandwich và SPSS LOGISTIC REGRESSION + GENLIN SCALEWEIGHT COVB=ROBUST trên cùng dữ liệu"
+   }
+  },
   "mo_hinh_do_lap.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

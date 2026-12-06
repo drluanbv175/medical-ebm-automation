@@ -229,6 +229,12 @@ HO_SAP = (
     # tích luỹ — Austin 2016, PMID 26858290) vẫn qua G6-AUTO-09. Dò bằng `_CANH_TRANH_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("canh_tranh", ("fine-gray", "fine gray", "nguy co canh tranh", "bien co canh tranh", "competing risk",
                     "subdistribution", "aalen-johansen")),
+    # ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (06/12/2026, M3) — họ RIÊNG và ĐỘC QUYỀN: khối IPTW nhắc
+    # «hồi quy logistic» (mô hình điểm xu hướng), «hiệu nguy cơ»/«hiệu trung bình» (hiệu ứng) — để các họ đó lọt vào thì
+    # script hồi quy KHÔNG trọng số (bỏ qua nhiễu do chỉ định mà SAP đã định xử lý) vẫn qua G6-AUTO-09. Dò bằng
+    # `_DIEM_XU_HUONG_RE` trên §4 đã bỏ ô «[CẦN …]»; GHÉP CẶP điểm xu hướng là phương pháp KHÁC (ngoài phạm vi bộ máy).
+    ("diem_xu_huong", ("iptw", "trong so nghich dao xac suat", "inverse probability", "propensity score weight",
+                       "trong so diem xu huong")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -256,6 +262,13 @@ _DO_LAP_RE = re.compile(r"mo hinh (?:hieu ung )?hon hop|he so (?:chan )?ngau nhi
 _CANH_TRANH_RE = re.compile(r"\bfine[- ]?(?:and |& )?gray\b|nguy co canh tranh|bien co canh tranh"
                             r"|\bcompeting[- ]risks?\b|\bcompeting events?\b|subdistribution|hazard duoi phan phoi"
                             r"|\baalen[- ]johansen\b|cumulative incidence function")
+#: điểm xu hướng có TRỌNG SỐ (IPTW) — không dùng «điểm xu hướng»/«propensity score» trần: SAP có thể dùng điểm xu
+#: hướng làm hiệp biến hoặc để ghép cặp/phân tầng (phương pháp khác, bộ máy không chạy thay)
+_DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat|\binverse[- ]probability"
+                               r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
+                               r"xu huong")
+#: ghép cặp điểm xu hướng — ngoài phạm vi bộ máy IPTW (khai cùng ⇒ không quy về họ diem_xu_huong)
+_GHEP_CAP_PS_RE = re.compile(r"ghep cap (?:theo |bang )?diem xu huong|\bpropensity[- ]score match|\bpsm\b")
 #: phân tích gộp tường minh — «mixed-effects meta-regression» của metafor không phải mô hình đo lặp
 _GOP_TUONG_MINH = ("meta-analysis", "meta analysis", "phan tich gop", "meta-regression", "hoi quy gop")
 
@@ -273,13 +286,19 @@ def _co_canh_tranh(sap4: str) -> bool:
     return bool(_CANH_TRANH_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
+def _co_diem_xu_huong(sap4: str) -> bool:
+    """SAP §4 khai IPTW (không kèm ghép cặp điểm xu hướng): bỏ mọi ô «[…]» chưa điền rồi dò `_DIEM_XU_HUONG_RE`."""
+    bd = re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))
+    return bool(_DIEM_XU_HUONG_RE.search(bd)) and not _GHEP_CAP_PS_RE.search(bd)
+
+
 def ho_mo_hinh(sap4: str) -> set:
     """Họ mô hình SAP §4 khai (tập mã của HO_SAP)."""
     bd = bo_dau(sap4)
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh")
+    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -292,6 +311,12 @@ def ho_mo_hinh(sap4: str) -> set:
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
     if _co_canh_tranh(sap4) and not (ho & {"roc", "logistic_dk"}) and not any(t in bd for t in _GOP_TUONG_MINH):
         return {"canh_tranh"}
+    # 06/12/2026 (M3): IPTW là phân tích chính DUY NHẤT — «logistic» (mô hình điểm xu hướng), «hiệu nguy cơ», «hiệu
+    # trung bình», «tỷ số chênh» trong khối IPTW là thành phần của cùng bộ máy. Có họ chính khác (ROC, logistic có điều
+    # kiện, Cox — IPTW cho sống còn ngoài phạm vi), mô hình đo lặp hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_diem_xu_huong(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"diem_xu_huong"}
     # 06/12/2026 (M1): mô hình đo lặp là phân tích chính DUY NHẤT — «REML» (từ khoá meta), «tuyến tính», «logistic»
     # (GEE nhị thức–logit) trong cùng khối không phải phương pháp thay thế; script `lm()`/`glm()` bỏ qua tương quan
     # trong người không được qua G6-AUTO-09. Có họ chính khác của thiết kế (ROC, logistic có điều kiện, Cox) hoặc phân

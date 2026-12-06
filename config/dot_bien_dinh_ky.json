@@ -2773,8 +2773,8 @@
    "ma": "KC-ITS-BANG1-LOAI",
    "chot": "[G6·Bảng 1] chuỗi thời gian có bảng đặc điểm riêng",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\", \"truoc_sau\", \"do_lap\", \"canh_tranh\"):",
-   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"truoc_sau\", \"do_lap\", \"canh_tranh\"):",
+   "cu": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"chuoi_thoi_gian\", \"truoc_sau\", \"do_lap\", \"canh_tranh\",",
+   "moi": "    if loai not in (\"du_bao\", \"chan_doan\", \"dinh_tinh\", \"gop\", \"truoc_sau\", \"do_lap\", \"canh_tranh\",",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -4221,16 +4221,16 @@
    "ma": "M2-G6-BANG1-NHOM",
    "chot": "[nguy cơ cạnh tranh Bảng 1] chia cột theo nhóm",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "            \"canh_tranh\": ts.get(\"nhom\")}.get(loai)",
-   "moi": "            \"canh_tranh\": None}.get(loai)",
+   "cu": "            \"canh_tranh\": ts.get(\"nhom\"), \"diem_xu_huong\"",
+   "moi": "            \"canh_tranh\": None, \"diem_xu_huong\"",
    "test": "tests/test_canh_tranh_g6_20261206.py"
   },
   {
    "ma": "M2-G6-BANG1-BIEN",
    "chot": "[nguy cơ cạnh tranh Bảng 1] bỏ cột thời gian và mã sự kiện khỏi biến mô tả",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "(ts.get(\"thoi_gian\"), ts.get(\"su_kien\")) if loai == \"canh_tranh\" else ())",
-   "moi": "() if loai == \"canh_tranh\" else ())",
+   "cu": "(ts.get(\"thoi_gian\"), ts.get(\"su_kien\")) if loai == \"canh_tranh\" else\n",
+   "moi": "() if loai == \"canh_tranh\" else\n",
    "test": "tests/test_canh_tranh_g6_20261206.py"
   },
   {
@@ -4269,8 +4269,8 @@
    "ma": "M2-G6-CONG-HO",
    "chot": "[nguy cơ cạnh tranh cổng G6] tóm tắt canh_tranh ⇒ họ «canh_tranh»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "\"canh_tranh\": {\"canh_tranh\"}}",
-   "moi": "\"canh_tranh\": {\"cox\"}}",
+   "cu": "\"canh_tranh\": {\"canh_tranh\"},",
+   "moi": "\"canh_tranh\": {\"cox\"},",
    "test": "tests/test_canh_tranh_g6_20261206.py"
   },
   {
@@ -4336,6 +4336,238 @@
    "cu": "    if loai == \"canh_tranh\":\n        return _canh_tranh(dt)",
    "moi": "    if False:\n        return _canh_tranh(dt)",
    "test": "tests/test_canh_tranh_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-W-ATE",
+   "chot": "[điểm xu hướng G6] trọng số ATE: nhóm 0 nhận 1/(1 − e)",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "        return np.where(t == 1, 1.0 / ps, 1.0 / (1.0 - ps))",
+   "moi": "        return np.where(t == 1, 1.0 / ps, 1.0 / ps)",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-W-ATT",
+   "chot": "[điểm xu hướng G6] trọng số ATT: nhóm 0 nhận e/(1 − e)",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "    return np.where(t == 1, 1.0, ps / (1.0 - ps))",
+   "moi": "    return np.where(t == 1, 1.0, 1.0 / (1.0 - ps))",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-PS-SE",
+   "chot": "[điểm xu hướng G6] sai số chuẩn hệ số điểm xu hướng từ thông tin Fisher p(1 − p)",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "    info = (X * (p * (1 - p))[:, None]).T @ X\n    return {",
+   "moi": "    info = (X * p[:, None]).T @ X\n    return {",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-SMD-NHI",
+   "chot": "[điểm xu hướng G6] hiệu chuẩn hoá biến 0/1 dùng p(1 − p) (Austin & Stuart 2015)",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "        if nhi:\n            return mu, mu * (1 - mu)",
+   "moi": "        if False:\n            return mu, mu * (1 - mu)",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-SMD-MAU",
+   "chot": "[điểm xu hướng G6] phương sai có trọng số không chệch: mẫu số (Σw)² − Σw²",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "        mau = sw * sw - sw2",
+   "moi": "        mau = sw * sw",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-HC0",
+   "chot": "[điểm xu hướng G6] sai số chuẩn hiệu ứng là sandwich HC0, không phải sai số mô hình",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "    Vs = B @ (s.T @ s) @ B",
+   "moi": "    Vs = B",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-ESS",
+   "chot": "[điểm xu hướng G6] cỡ mẫu hiệu dụng Kish (Σw)²/Σw²",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "w[t == float(g)].sum() ** 2 / (w[t == float(g)] ** 2).sum()",
+   "moi": "w[t == float(g)].sum()",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-CHONG-LAN",
+   "chot": "[điểm xu hướng G6] vùng chồng lấn = [max(min), min(max)] của hai nhóm",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "    lo, hi = max(pmin.values()), min(pmax.values())",
+   "moi": "    lo, hi = min(pmin.values()), max(pmax.values())",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-NGUONG",
+   "chot": "[điểm xu hướng G6] |SMD| ≥ 0,1 sau trọng số ⇒ cảnh báo, không tự đổi mô hình",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "    lech = [x[\"bien\"] for x in can_bang if abs(x[\"smd_sau\"]) >= SMD_NGUONG]",
+   "moi": "    lech = [x[\"bien\"] for x in can_bang if abs(x[\"smd_sau\"]) >= 1.0]",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-TY-SO-0",
+   "chot": "[điểm xu hướng G6] tỷ lệ có trọng số một nhóm bằng 0 ⇒ RR/OR không ước lượng, nêu lý do",
+   "tep": "tools/mo_hinh_diem_xu_huong.py",
+   "cu": "        if lien_ket in (\"log\", \"logit\") and min(tb.values()) <= 0:",
+   "moi": "        if lien_ket in (\"logit\",) and min(tb.values()) <= 0:",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-OXML-CUOI",
+   "chot": "[điểm xu hướng kiểm chéo] SPSS LOGISTIC: đọc bảng «Variables in the Equation» CUỐI (khối 1)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(hang_so(bang[-1]) if bang else {})",
+   "moi": "(hang_so(bang[0]) if bang else {})",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-OXML-THU-TU",
+   "chot": "[điểm xu hướng kiểm chéo] ba lệnh GENLIN theo thứ tự rd, rr, or",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    khoa = {1: (\"md\",), 3: (\"rd\", \"rr\", \"or\")}.get(len(genlin), ())",
+   "moi": "    khoa = {1: (\"md\",), 3: (\"rr\", \"rd\", \"or\")}.get(len(genlin), ())",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-SPSS-DS",
+   "chot": "[điểm xu hướng kiểm chéo] SPSS chỉ đối chiếu hệ số điểm xu hướng + hiệu ứng (không SMD/ESS)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        return [k for k in py if k.startswith((\"ps_\", \"md_\", \"rd_\", \"rr_\", \"or_\"))]",
+   "moi": "        return [k for k in py if k.startswith((\"ps_\", \"md_\", \"rd_\", \"rr_\", \"or_\", \"smd_\"))]",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-SPSS-W",
+   "chot": "[điểm xu hướng kiểm chéo] cú pháp SPSS trọng số ATE = t/e + (1 − t)/(1 − e)",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "        w = (\"COMPUTE ps_w = ps_t / ps_e + (1 - ps_t) / (1 - ps_e).\" if",
+   "moi": "        w = (\"COMPUTE ps_w = ps_t / ps_e.\" if",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-BANG1-NHOM",
+   "chot": "[điểm xu hướng Bảng 1] chia cột theo nhóm điều trị",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "\"canh_tranh\": ts.get(\"nhom\"), \"diem_xu_huong\": ts.get(\"nhom\")}.get(loai)",
+   "moi": "\"canh_tranh\": ts.get(\"nhom\"), \"diem_xu_huong\": ts.get(\"outcome\")}.get(loai)",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-BANG1-HB",
+   "chot": "[điểm xu hướng Bảng 1] quần thể Bảng 1 đủ cả hiệp biến của mô hình điểm xu hướng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if loai in (\"canh_tranh\", \"diem_xu_huong\"):  # quần thể Bảng 1",
+   "moi": "    if loai in (\"canh_tranh\",):  # quần thể Bảng 1",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-BANG1-BIEN",
+   "chot": "[điểm xu hướng Bảng 1] bỏ cột kết cục khỏi biến mô tả",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "(ts.get(\"outcome\"),) if loai == \"diem_xu_huong\" else ())",
+   "moi": "() if loai == \"diem_xu_huong\" else ())",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-CS-UOC",
+   "chot": "[điểm xu hướng chay_sap_g6] uoc_luong ngoài ATE/ATT ⇒ lỗi đặc tả",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if ten == \"uoc_luong\":",
+   "moi": "        if ten == \"uoc_luong_x\":",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-CS-TOM",
+   "chot": "[điểm xu hướng chay_sap_g6] tóm tắt báo ước lượng hiệu ứng chính (không phải sai số chuẩn)",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "                \"hieu\": h.get(\"uoc\"), \"ci_95\": h.get(\"ci_95\"), \"p\": h.get(\"p\"),",
+   "moi": "                \"hieu\": h.get(\"se\"), \"ci_95\": h.get(\"ci_95\"), \"p\": h.get(\"p\"),",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-CS-RD",
+   "chot": "[điểm xu hướng chay_sap_g6] hiệu nguy cơ trình bày theo điểm phần trăm",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "IPTW ({x.get('uoc_luong')}) {_so(None if hieu is None else 100 * hieu, 1)} ",
+   "moi": "IPTW ({x.get('uoc_luong')}) {_so(hieu, 1)} ",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-CONG-HO",
+   "chot": "[điểm xu hướng cổng G6] tóm tắt diem_xu_huong ⇒ họ «diem_xu_huong»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "\"diem_xu_huong\": {\"diem_xu_huong\"}}",
+   "moi": "\"diem_xu_huong\": {\"logistic\"}}",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-CONG-SCRIPT",
+   "chot": "[điểm xu hướng cổng G6] script weightit ⇒ họ «diem_xu_huong»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "r\"\\bweightit\\s*\\(|",
+   "moi": "r\"\\bweightitX\\s*\\(|",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-HD-DOC-QUYEN",
+   "chot": "[điểm xu hướng hợp đồng SAP] họ «diem_xu_huong» độc quyền",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    if (_co_diem_xu_huong(sap4) and not",
+   "moi": "    if (False and _co_diem_xu_huong(sap4) and not",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-HD-GHEP-CAP",
+   "chot": "[điểm xu hướng hợp đồng SAP] ghép cặp điểm xu hướng là phương pháp khác — không quy về IPTW",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    return bool(_DIEM_XU_HUONG_RE.search(bd)) and not _GHEP_CAP_PS_RE.search(bd)",
+   "moi": "    return bool(_DIEM_XU_HUONG_RE.search(bd))",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-HD-O-TRONG",
+   "chot": "[điểm xu hướng hợp đồng SAP] bỏ ô «[CẦN …]» trước khi dò",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "    bd = re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))\n    return bool(_DIEM_XU_HUONG_RE",
+   "moi": "    bd = bo_dau_d(sap4 or \"\")\n    return bool(_DIEM_XU_HUONG_RE",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-HD-COX",
+   "chot": "[điểm xu hướng hợp đồng SAP] IPTW + Cox ⇒ giữ họ cox (ngoài phạm vi bộ máy)",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "_co_diem_xu_huong(sap4) and not (ho & {\"roc\", \"logistic_dk\", \"cox\"})",
+   "moi": "_co_diem_xu_huong(sap4) and not (ho & {\"roc\", \"logistic_dk\"})",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-GD-CB",
+   "chot": "[điểm xu hướng G6-AUTO-15] còn hiệp biến |SMD| ≥ ngưỡng ⇒ vi phạm cân bằng",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "        lech = [str(x.get(\"bien\")) for x in cb if abs(float(x[\"smd_sau\"])) >= nguong]",
+   "moi": "        lech = [str(x.get(\"bien\")) for x in cb if abs(float(x[\"smd_sau\"])) >= nguong + 1]",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-GD-CHUA-DO",
+   "chot": "[điểm xu hướng G6-AUTO-15] thiếu hiệu chuẩn hoá ⇒ chưa đo, không xanh",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    if smax is None or not cb:",
+   "moi": "    if False:",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
+  },
+  {
+   "ma": "M3-G6-GD-NOI",
+   "chot": "[điểm xu hướng G6-AUTO-15] loại diem_xu_huong có luật giả định riêng",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "    if loai == \"diem_xu_huong\":\n        return _diem_xu_huong(dt)",
+   "moi": "    if loai == \"diem_xu_huong_x\":\n        return _diem_xu_huong(dt)",
+   "test": "tests/test_diem_xu_huong_g6_20261206.py"
   }
  ]
 }

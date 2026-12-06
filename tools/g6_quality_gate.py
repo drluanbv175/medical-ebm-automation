@@ -232,6 +232,10 @@ _HO_SCRIPT = (
     # trước thắng.
     ("canh_tranh", re.compile(r"\bfinegray\s*\(|\bcrr\s*\(|\bcuminc\s*\(|\bFGR\s*\(|AalenJohansen\w*\s*\("
                               r"|\bcanh_tranh\s*\(", re.I)),
+    # 06/12/2026 (M3): ĐIỂM XU HƯỚNG có trọng số — WeightIt::weightit, ipw::ipwpoint, PSweight::PSweight hoặc hàm dùng
+    # chung của hệ. Đứng TRƯỚC logistic/linear (cùng vị trí thì họ đứng trước thắng). `glm(…, weights = w)` trần không
+    # đủ để nhận ra IPTW (trọng số khảo sát/tần suất cũng viết vậy) — script của bộ máy gọi hàm của hệ.
+    ("diem_xu_huong", re.compile(r"\bweightit\s*\(|\bipwpoint\s*\(|\bPSweight\s*\(|\bdiem_xu_huong\s*\(", re.I)),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -501,7 +505,8 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 
 
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
-               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"}}
+               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
+               "diem_xu_huong": {"diem_xu_huong"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:
