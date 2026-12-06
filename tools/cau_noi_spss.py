@@ -4692,7 +4692,9 @@ def sps_tu_tu_dien(
         "covariates": [c for c in v.get("covariates") or [] if c],
         "outcome_type": "ordinal" if thu_tu else "auto",
         "time": v.get("time_col") if sinh_ton else None,
-        "event": v.get("outcome") if sinh_ton else None,
+        # 06/12/2026: cột biến cố theo ma trận (vai «su_kien») khi kết cục chính là biến thời gian — trước bản vá
+        # /STATUS lấy chính biến thời gian (run_g6_auto.ap_su_kien_cox)
+        "event": (v.get("su_kien_col") or v.get("outcome")) if sinh_ton else None,
         "cot_cum": v.get("cluster_col"),
         "don_vi_phoi_nhiem": float(dv) if thu_tu and dv and float(dv) > 1 else None,
         "thang_do": {},
