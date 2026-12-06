@@ -4114,6 +4114,70 @@
    "test": "tests/test_its_so_do_luong_20261205.py"
   },
   {
+   "ma": "C27-YEU-TO",
+   "chot": "[K18 CONSORT 2025 mục 27] yếu tố đòi thuật ngữ tác hại cùng số",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(_y(\"tác hại theo nhóm kèm số\", TAC_HAI_CO_SO_BT),)),",
+   "moi": "(_y(\"tác hại theo nhóm kèm số\", TAC_HAI_BT),)),",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "C27-TEN-MUC",
+   "chot": "[K18 CONSORT 27] khoảng khớp không vượt cuối tên mục in đậm",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_CUNG_CAU = r\"(?:(?![.!?](?:\\s|$)|\\*\\*\\s*\\n)[\\s\\S]){0,200}?\"",
+   "moi": "_CUNG_CAU = r\"(?:(?![.!?](?:\\s|$))[\\s\\S]){0,200}?\"",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "C27-CUNG-CAU",
+   "chot": "[K18 CONSORT 27] khoảng khớp không vượt ranh giới câu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_CUNG_CAU = r\"(?:(?![.!?](?:\\s|$)|\\*\\*\\s*\\n)[\\s\\S]){0,200}?\"",
+   "moi": "_CUNG_CAU = r\"(?:(?!\\*\\*\\s*\\n)[\\s\\S]){0,200}?\"",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "C27-SO-TRUOC",
+   "chot": "[K18 CONSORT 27] nhận số đứng trước thuật ngữ tác hại",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "TAC_HAI_BT + _CUNG_CAU + SO_TAC_HAI_BT + \"|\" + SO_TAC_HAI_BT + _CUNG_CAU + TAC_HAI_BT + \"|\"",
+   "moi": "TAC_HAI_BT + _CUNG_CAU + SO_TAC_HAI_BT + \"|\"",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "C27-KHONG-BC",
+   "chot": "[K18 CONSORT 27] câu khẳng định không có biến cố ở các nhóm",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"(cả hai nhóm|các nhóm|mỗi nhóm|từng nhóm|nhóm nào)|\"",
+   "moi": "r\"(KHONG_BAO_GIO_KHOP)|\"",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "C27-N-PHAN-TRAM",
+   "chot": "[K18 CONSORT 27] dạng số n (%) của bảng",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "\\d+\\s*\\(\\s*\\d+(?:[,.]\\d+)?\\s*%?\\s*\\)|",
+   "moi": "(?!x)x|",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "C27-G7-NHAN",
+   "chot": "[G7 §4b] nhãn phân tích tác hại mang thuật ngữ khi mô tả SAP không có",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if ton_hai and not re.search(TB_TAC_HAI, tieu_de, re.IGNORECASE):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
+   "ma": "C27-G7-NHAN-THUA",
+   "chot": "[G7 §4b] không gắn nhãn thừa khi mô tả đã có thuật ngữ",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if ton_hai and not re.search(TB_TAC_HAI, tieu_de, re.IGNORECASE):\n",
+   "moi": "        if ton_hai:\n",
+   "test": "tests/test_consort27_tac_hai_co_so_20261205.py"
+  },
+  {
    "ma": "K18BT-CHUAN-AP-DUNG",
    "chot": "[K18 biến thể] chuẩn áp dụng bản thảo truyền mã biến thể",
    "tep": "tools/tieu_chi_ban_thao.py",
