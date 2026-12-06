@@ -4459,11 +4459,11 @@
   },
   {
    "ma": "CRW-KY-HIEU-NGUON-CHUAN",
-   "chot": "[cửa ra Word] ⚠/✅ theo nguồn chuẩn «[Lưu ý]/[Đạt]»",
+   "chot": "[cửa ra Word] ⚠/✅/✔ đổi theo nguồn chuẩn «[Lưu ý]/[Đạt]» TRƯỚC khi kiểm phông — không cảnh báo phông giả",
    "tep": "tools/md2docx_vn.py",
    "cu": "_THEO_NGUON_CHUAN = (\"⚠️\", \"⚠\", \"✅\", \"✔\")",
    "moi": "_THEO_NGUON_CHUAN = ()",
-   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+   "test": "tests/test_md2docx_glyph_safety_20260803.py"
   },
   {
    "ma": "CTB-RUN-MA-CA-DOAN",
