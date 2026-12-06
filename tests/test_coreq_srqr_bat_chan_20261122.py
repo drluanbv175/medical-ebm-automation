@@ -142,7 +142,9 @@ def test_ban_thao_dinh_tinh_vang_du_kien_thi_o_can(tmp_path, monkeypatch):
     _meta(tmp_path, {"G1": {"design": "qualitative"}})
     k = G7.khoi_dinh_tinh_g7(tmp_path, G7._doc_meta_g7(tmp_path), HH.nguon_dinh_tinh(G7._doc_meta_g7(tmp_path)))
     van = "\n".join(k["phuong_phap_3"] + k["ket_qua"] + k["gioi_thieu"])
-    assert van.count("[CẦN — ") == len(KHOA) + 5  # 12 khoá quy trình + câu hỏi + 4 dòng kết quả
+    # 12 khoá quy trình + câu hỏi + 5 dòng kết quả (06/12/2026: thêm «Chủ đề phụ và trường hợp khác biệt», COREQ 32)
+    assert van.count("[CẦN — ") == len(KHOA) + 6
+    assert "*Chủ đề phụ và trường hợp khác biệt:* [CẦN — " in van
     assert "«" not in van  # không dựng trích lời khi không có bản gỡ băng
 
 

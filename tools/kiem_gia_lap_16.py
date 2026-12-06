@@ -61,12 +61,18 @@ def kiem_chuan_bao_cao(j: Dict[str, Any]) -> List[str]:
     # mục gốc) — «chưa đo được» là trượt, không im lặng như đạt. Chuẩn CÓ ĐIỀU KIỆN chưa đo nằm ở `chua_do_dieu_kien`
     # (`canh_bao_chuan_bao_cao` in ⚪). Báo cáo cũ không có khoá này ⇒ không suy diễn.
     chua_do = cb.get("chua_do_chuan") or {}
+    # 06/12/2026: mục «chưa đo» CẤP TỪNG MỤC của chuẩn áp dụng (mục chưa có tiêu chí bài báo, hoặc phần kết quả còn ô
+    # [CẦN…]) cũng là trượt — trước ngày này chỉ mục «thiếu» làm trượt, nên mục chưa đo được lọt CI như đạt.
+    chua_do_muc = cb.get("chua_do_muc") or {}
     for loai, ten in (("ban_thao", "bản thảo"), ("bao_cao", "báo cáo tổng hợp")):
         thieu = sorted(set(cb.get(f"{loai}_thieu") or []))
         if thieu:
             loi.append(f"{ten} thiếu mục chuẩn báo cáo: {', '.join(thieu)}")
         if isinstance(chua_do, dict) and chua_do.get(loai):
             loi.append(f"{ten}: chuẩn báo cáo CHƯA ĐO ĐƯỢC (không có tiêu chí K18): {', '.join(chua_do[loai])}")
+        if isinstance(chua_do_muc, dict) and chua_do_muc.get(loai):
+            loi.append(f"{ten}: mục chuẩn báo cáo CHƯA ĐO ĐƯỢC (không tính là đạt): "
+                       f"{', '.join(sorted(set(chua_do_muc[loai])))}")
     if cb.get("bao_cao_cau_truc"):
         loi.append(f"cấu trúc báo cáo tổng hợp: {'; '.join(map(str, cb['bao_cao_cau_truc']))[:200]}")
     return loi

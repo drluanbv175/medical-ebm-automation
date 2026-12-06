@@ -4624,6 +4624,230 @@
    "cu": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actual\": (",
    "moi": "hs[\"tac_gia_G7\"] = {**(hs.get(\"tac_gia_G7\") or {}), \"adverse_events_actualx\": (",
    "test": "tests/test_trend_ban_thao_20261206.py"
+  },
+  {
+   "ma": "K18CD-GL-GHI-CHUA-DO",
+   "chot": "[K18 chưa đo] giả lập ghi mục chưa đo cấp từng mục",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if r.trang_thai == \"chua_do\")",
+   "moi": "if r.trang_thai == \"chua_do_x\")",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-KGL-CHUA-DO-TRUOT",
+   "chot": "[K18 chưa đo] kiem_gia_lap_16 trượt khi còn mục chưa đo",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "if isinstance(chua_do_muc, dict) and chua_do_muc.get(loai):",
+   "moi": "if False:",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-STARD1-THUOC-DO",
+   "chot": "[K18 chưa đo] STARD 1 đòi thước đo độ chính xác",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"ít nhất một thước đo độ chính xác\", THUOC_DO_CHINH_XAC)",
+   "moi": "_y(\"ít nhất một thước đo độ chính xác\", r\"\\w\")",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-TRIPOD1-QUAN-THE",
+   "chot": "[K18 chưa đo] TRIPOD+AI 1 đòi quần thể đích trong tiêu đề",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"quần thể đích\", QUAN_THE_TIEU_DE)",
+   "moi": "_y(\"quần thể đích\", r\"\\w\")",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-COREQ31-CHU-DE",
+   "chot": "[K18 chưa đo] COREQ 31 đòi chủ đề chính",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(_y(\"chủ đề chính\", CHU_DE_CHINH),)",
+   "moi": "(_y(\"chủ đề chính\", r\"\\w\"),)",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-COREQ32-CHU-DE-PHU",
+   "chot": "[K18 chưa đo] COREQ 32 đòi chủ đề phụ/trường hợp khác biệt",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(_y(\"trường hợp khác biệt hoặc chủ đề phụ\", CHU_DE_PHU),)",
+   "moi": "(_y(\"trường hợp khác biệt hoặc chủ đề phụ\", r\"\\w\"),)",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-TRICH-LOI-HEP",
+   "chot": "[K18 chưa đo] COREQ 30 nhận mã bản gỡ băng (GB04)",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?:\\b[A-ZĐ]{1,4}[-#]?\\d{1,4}\\b|",
+   "moi": "(?:\\b(?:P|NTG|ID|PV|TL|N)[-#]?\\d{1,4}\\b|",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-TRICH-LOI-RONG",
+   "chot": "[K18 chưa đo] COREQ 30 không nhận «năm 2024» làm mã người tham gia",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(?:\\b[A-ZĐ]{1,4}[-#]?\\d{1,4}\\b|",
+   "moi": "(?:[A-ZĐ]{1,4}[-#\\s]?\\d{1,4}\\b|",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-SQUIRE2A-TU-KHOA",
+   "chot": "[K18 chưa đo] SQUIRE 2a đòi nhãn từ khoá",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"từ khoá\", TU_KHOA_BT, nhan=True)",
+   "moi": "_y(\"từ khoá\", r\"\\w\", nhan=True)",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-CHEERS1-SO-SANH",
+   "chot": "[K18 chưa đo] CHEERS 1 đòi can thiệp được so sánh trong tiêu đề",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"các can thiệp được so sánh\", SO_SANH_CT)",
+   "moi": "_y(\"các can thiệp được so sánh\", r\"\\w\")",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-CHEERS2-KET-QUA-SO",
+   "chot": "[K18 chưa đo] CHEERS 2 đòi chi phí GIA TĂNG kèm số, không nhận «chi phí … 6 tháng»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "|ΔC|ΔE|chi phí (gia tăng|tăng thêm)|lợi ích ròng|",
+   "moi": "|ΔC|ΔE|chi phí|lợi ích ròng|",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-CARE1-BAO-CAO-CA",
+   "chot": "[K18 chưa đo] CARE 1 đòi «báo cáo ca» trong tiêu đề",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "(_y(\"«báo cáo ca» trong tiêu đề\", BAO_CAO_CA),",
+   "moi": "(_y(\"«báo cáo ca» trong tiêu đề\", r\"\\w\"),",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-PRIOR2-SO-TONG-QUAN",
+   "chot": "[K18 chưa đo] PRIOR 2 đòi số tổng quan được đưa vào",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "_y(\"số tổng quan được đưa vào\", r\"\\d+\\s*(tổng quan|",
+   "moi": "_y(\"số tổng quan được đưa vào\", r\"(tổng quan|",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-MR16B-THAN-TRONG",
+   "chot": "[K18 chưa đo] STROBE-MR 16b đòi ngôn ngữ nhân quả thận trọng",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"nhân quả|causal\", r\"thận trọng|",
+   "moi": "r\"nhân quả|causal\", r\"|thận trọng|",
+   "test": "tests/test_k18_chua_do_muc_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-DONG-DA-KIEM",
+   "chot": "[K18 chưa đo] G7 chỉ chép dòng G6 đã qua tự kiểm số",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return next((hien_so_g6(d) for d in bat if hien_so_g6(d) in ra), None)",
+   "moi": "return next((hien_so_g6(d) for d in bat), None)",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-CEAC-TAI-WTP",
+   "chot": "[K18 chưa đo] G7 chép CEAC tại đúng ngưỡng WTP",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "isinstance(c, dict) and c.get(\"wtp\") == wtp",
+   "moi": "isinstance(c, dict)",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-NOI-KINH-TE",
+   "chot": "[K18 chưa đo] G7 nối dòng Economic evaluation vào tóm tắt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra[\"tom_tat\"] += _tom_tat_kinh_te_g7(out_dir, study)",
+   "moi": "ra[\"tom_tat\"] += []",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-NOI-CHEERS25",
+   "chot": "[K18 chưa đo] G7 nối dòng CHEERS 25 vào kết quả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra[\"ket_qua\"] += _cheers_25_g7(out_dir, study, meta)",
+   "moi": "ra[\"ket_qua\"] += []",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-NOI-MO-HINH",
+   "chot": "[K18 chưa đo] G7 nối dòng Model development vào tóm tắt",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "ra[\"tom_tat\"] += _tom_tat_mo_hinh_du_bao_g7(out_dir)",
+   "moi": "ra[\"tom_tat\"] += []",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-BOOTSTRAP",
+   "chot": "[K18 chưa đo] G7 chỉ viết câu mô hình khi có kiểm định nội bootstrap",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "not (cv and bs.get(\"B\") and isinstance(dt.get(\"n\"), int))",
+   "moi": "not (cv and isinstance(dt.get(\"n\"), int))",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-LOI-KHAI-CHEERS25",
+   "chot": "[K18 chưa đo] G7 chép lời khai CHEERS 25 của tác giả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "_gia_tri_chot(g7.get(\"patient_involvement_effect\")).rstrip(\".\")",
+   "moi": "\"\".rstrip(\".\")",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-NHAN-COREQ32",
+   "chot": "[K18 chưa đo] G7 có dòng chủ đề phụ (COREQ 32)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "dong.append(_dong_khai(\"Chủ đề phụ và trường hợp khác biệt\",",
+   "moi": "dong.append(_dong_khai(\"Chủ đề khác\",",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-KHOA-TAC-GIA",
+   "chot": "[K18 chưa đo] lời khai COREQ 32 thuộc hợp đồng giả lập chép",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "máy không xếp chủ đề nào là «phụ»\n                         \"minor_themes_diverse_cases\")",
+   "moi": "máy không xếp chủ đề nào là «phụ»\n                         \"minor_themes_x\")",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-GL-NGUONG-CHU-DE-PHU",
+   "chot": "[K18 chưa đo] chủ đề phụ là chủ đề dưới 1/5 số bản gỡ băng",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "phu = [(c, n) for c, n in cd if n * 5 < tong]",
+   "moi": "phu = [(c, n) for c, n in cd if n * 5 <= tong]",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-GL-GOI-CHU-DE-PHU",
+   "chot": "[K18 chưa đo] giả lập khai chủ đề phụ trước bản thảo",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "phu = self._chu_de_phu_tac_gia(meta)",
+   "moi": "phu = \"\"",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-BTK-TIEU-DE-KINH-TE",
+   "chot": "[K18 chưa đo] kịch bản kinh tế có tiêu đề nêu phân tích chi phí–hiệu quả",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "kt[\"tieu_de\"] = f\"{kt['topic']} kèm phân tích chi phí–hiệu quả\"",
+   "moi": "kt[\"tieu_de\"] = kt[\"topic\"]",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-G7-GOI-Y-HON-HOP",
+   "chot": "[K18 chưa đo] G7 gợi ý tiêu đề SRQR S1 cho đề tài hỗn hợp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if HH.khoi(meta):\n        ra[\"goi_y_tieu_de\"].append(",
+   "moi": "    if False:\n        ra[\"goi_y_tieu_de\"].append(",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
+  },
+  {
+   "ma": "K18CD-BTK-TIEU-DE-HON-HOP",
+   "chot": "[K18 chưa đo] kịch bản hỗn hợp có tiêu đề nêu cấu phần định tính",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "hh[\"tieu_de\"] = f\"{hh['topic']} kèm phỏng vấn sâu định tính\"",
+   "moi": "hh[\"tieu_de\"] = hh[\"topic\"]",
+   "test": "tests/test_g7_muc_bai_bao_k18_20261206.py"
   }
  ]
 }

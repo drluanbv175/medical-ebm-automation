@@ -350,6 +350,13 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         "Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp) cài lịch gửi tự động và kiểm nhật ký "
         "gửi tin hằng tuần; tuân thủ đo bằng tỷ lệ tin nhắn gửi thành công; giờ công điều dưỡng và cước tin nhắn của "
         "chương trình được ghi hằng tháng làm dữ liệu chi phí")), *hs["tra_loi_G7"]]
+    # 06/12/2026 (CHEERS 2022 mục 1): tiêu đề nêu đánh giá kinh tế và các can thiệp so sánh — chủ đề G0 giữ nguyên để
+    # đọc chung nền G0 của gốc. Mục 25: tác giả nêu khác biệt do sự tham gia của người bệnh tạo ra — kịch bản không có
+    # người bệnh tham gia (khớp SAP §16 mục 21)
+    kt["tieu_de"] = f"{kt['topic']} kèm phân tích chi phí–hiệu quả"
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "patient_involvement_effect": (
+        "Không có người bệnh, cộng đồng hay bên liên quan tham gia thiết kế hay phân tích kinh tế (SAP §16) nên sự "
+        "tham gia không tạo ra khác biệt nào cho cách tiếp cận hay phát hiện của nghiên cứu")}
     kb["rct_kinh_te"] = kt
 
     # ══ 8. HỖN HỢP GIẢI THÍCH TUẦN TỰ — RCT gốc + phỏng vấn sâu giải thích kết quả (GRAMMS, PMID 18416914) ═════════
@@ -479,6 +486,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         "Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp, không phỏng vấn sâu ở cấu phần định "
         "tính) cài lịch gửi tự động và kiểm nhật ký gửi tin hằng tuần; tuân thủ đo bằng tỷ lệ tin nhắn gửi thành "
         "công")), *hs["tra_loi_G7"]]
+    # 06/12/2026 (SRQR 2014 S1): tiêu đề nêu cấu phần định tính của thiết kế hỗn hợp, như tác giả thật viết
+    hh["tieu_de"] = f"{hh['topic']} kèm phỏng vấn sâu định tính"
     kb["rct_hon_hop"] = hh
     kb["benh_chung_ghep_cap"] = _ghep_cap(GL.KICH_BAN["benh_chung"], _ky_g2, _tra_loi_sap)
     kb["benh_chung_ghep_cap_thieu"] = _ghep_cap_thieu(kb["benh_chung_ghep_cap"])
