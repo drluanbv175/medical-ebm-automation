@@ -374,6 +374,28 @@ STANDARDS_BASIS: Sequence[Mapping[str, str]] = (
         "pmid": "16943232",
         "doi": "10.1093/ije/dyl129",
     },
+    {
+        "standard": "Singapore Statement on Research Integrity (2010)",
+        "scope": "NTC-G3-1: trung thực về nguồn tham số cỡ mẫu",
+        "pmid": "21390871",
+        "doi": "10.1080/08989621.2011.557296",
+    },
+    {
+        "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
+        "scope": "NTC-G3-3: phép tính cỡ mẫu tái lập được",
+        "url": "https://www.cos.io/initiatives/top-guidelines",
+    },
+    {
+        "standard": "WMA Declaration of Helsinki 2024",
+        "scope": "NTC-G3-4: không đặt gánh nặng vô ích lên người tham gia",
+        "url": "https://www.wma.net/policies-post/wma-declaration-of-helsinki/",
+    },
+    {
+        "standard": "COSMIN (Mokkink và cs., 2010) — thuật ngữ, định nghĩa đo lường",
+        "scope": "NTC-G3-5: định nghĩa đo lường của biến số",
+        "pmid": "20494804",
+        "doi": "10.1016/j.jclinepi.2010.02.006",
+    },
 )
 
 # Ngưỡng lấy từ chuẩn đã xác minh — đặt tên để không rải "số ma" trong code.

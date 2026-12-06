@@ -678,6 +678,37 @@ def _chot_thu_tu_khau(args: argparse.Namespace, study_dir: Path) -> int:
     return 1
 
 
+def _chot_cua_vao(args: argparse.Namespace, study_dir: Path) -> int:
+    """CHỐT CỬA VÀO (06/12/2026): không ký cổng khi đầu vào `gate_params` của G0…cổng đó sai hợp đồng.
+
+    Cổng chất lượng đọc `study_meta.json` thô: giá trị sai kiểu bị nuốt im lặng (vd `G3.icc = "0,05"` ⇒ «chưa khai»,
+    `G2.registration_date = "15/01/2027"` ⇒ «chưa có ngày», tệp có BOM ⇒ cả study_meta coi như rỗng) nên cổng có thể
+    PASS trên một quyết định mà nó không đọc được. Nay ký dùng CÙNG phép kiểm với bộ sinh (`cua_vao_cong.kiem_thu_muc`
+    đến cổng đang ký): còn LỖI ⇒ TỪ CHỐI, in từng trường kèm cách ghi chuẩn. REJECTED và GATE_A/GATE_B không qua chốt
+    này. Không đo được ⇒ từ chối (fail-closed). Trả 0 khi được phép ký."""
+    if args.decision == "REJECTED" or args.gate not in BDM.CONG:
+        return 0
+    import cua_vao_cong as CV  # noqa: PLC0415 — nạp trễ như các chốt khác
+
+    try:
+        phat_hien = CV.kiem_thu_muc(study_dir, args.gate)
+    except Exception as exc:  # noqa: BLE001 — không đo được đầu vào ⇒ không cho khoá
+        print(f"✗ TỪ CHỐI ký {args.gate} — không kiểm được cửa vào: {type(exc).__name__}: {str(exc)[:160]}")
+        print(f"   Không ghi ledger. Xem: python tools/cua_vao_cong.py kiem --study {args.study} "
+              f"--den-cong {args.gate}")
+        return 1
+    loi = [x for x in phat_hien if x.muc == CV.LOI]
+    if not loi:
+        return 0
+    print(f"✗ TỪ CHỐI ký {args.gate} — đầu vào gate_params SAI hợp đồng ({len(loi)} lỗi); cổng không đọc được đúng "
+          "quyết định đã ghi:")
+    for x in loi:
+        print(x.dong())
+    print(f"   Sửa study_meta.json theo cách ghi chuẩn → chạy lại bộ sinh → chấm lại → mới ký. Kiểm: python "
+          f"tools/cua_vao_cong.py kiem --study {args.study} --den-cong {args.gate}. Không ghi ledger.")
+    return 1
+
+
 def _chot_ba_truc(args: argparse.Namespace, study_dir: Path) -> int:
     """CHỐT BA TRỤC (bác sĩ 01/12/2026): chỉ khoá bước hiện tại khi đủ khoa học · đạo đức & nguyên tắc · chất lượng.
 
@@ -748,6 +779,9 @@ def _ky(args: argparse.Namespace) -> int:
     rc_thu_tu = _chot_thu_tu_khau(args, study_dir)
     if rc_thu_tu:
         return rc_thu_tu
+    rc_cua_vao = _chot_cua_vao(args, study_dir)
+    if rc_cua_vao:
+        return rc_cua_vao
     rc_ba_truc = _chot_ba_truc(args, study_dir)
     if rc_ba_truc:
         return rc_ba_truc

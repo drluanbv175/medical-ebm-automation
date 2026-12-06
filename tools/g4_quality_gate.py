@@ -191,6 +191,28 @@ STANDARDS_BASIS: Sequence[Mapping[str, str]] = (
         ),
         "url": "https://www.ema.europa.eu/en/documents/scientific-guideline/guideline-choice-non-inferiority-margin_en.pdf",
     },
+    {
+        "standard": "ICH E9 — Statistical Principles for Clinical Trials (1998)",
+        "scope": "NTC-G4-1/3/5: nguyên tắc thống kê, phân tích định trước, đa so sánh",
+        "url": "https://www.ema.europa.eu/en/scientific-guidelines/ich-e9-statistical-principles-clinical-trials",
+    },
+    {
+        "standard": "SPIRIT 2025",
+        "scope": "NTC-G4-2: kế hoạch thống kê trong đề cương",
+        "pmid": "40294953",
+        "doi": "10.1136/bmj-2024-081477",
+    },
+    {
+        "standard": "CONSORT 2025",
+        "scope": "NTC-G4-3: phân tích chính/phụ báo cáo được như đã định",
+        "pmid": "40228833",
+        "doi": "10.1136/bmj-2024-081123",
+    },
+    {
+        "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
+        "scope": "NTC-G4-5: SAP khoá trước, mã phân tích tái lập",
+        "url": "https://www.cos.io/initiatives/top-guidelines",
+    },
 )
 
 

@@ -140,6 +140,16 @@ STANDARDS_BASIS = (
         "scope": "Thẩm tra tạp chí đích và nguy cơ tạp chí săn mồi",
         "url": "https://thinkchecksubmit.org/",
     },
+    {
+        "standard": "Luật 91/2025/QH15 — Luật Bảo vệ dữ liệu cá nhân",
+        "scope": "NTC-G9-3: bảo vệ dữ liệu cá nhân khi chia sẻ dữ liệu",
+        "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
+    },
+    {
+        "standard": "ICH E6(R3) — Good Clinical Practice (2025)",
+        "scope": "NTC-G9-5: trách nhiệm điều tra viên, quyền truy cập dữ liệu",
+        "url": "https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Step4_FinalGuideline_2025_0106.pdf",
+    },
 )
 
 # SỬA 05/10/2026 (soát từng cổng G9 — phát hiện bổ sung): bản cũ IGNORECASE không ranh giới ⇒ «[Todorov 2020]»,

@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "03/12/2026",
+ "cap_nhat": "06/12/2026",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -10,7 +10,10 @@
    "phien_ban": "Bản sửa đổi 2024 — 75th WMA General Assembly, Helsinki, 10/2024",
    "nguon": "https://www.wma.net/policies-post/wma-declaration-of-helsinki/",
    "ap_dung_cong": [
-    "G2"
+    "G0",
+    "G2",
+    "G3",
+    "G5"
    ],
    "khop_co_so": "Helsinki",
    "phien_ban_trong_ma": [
@@ -35,7 +38,8 @@
     "36"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "Trang WMA ghi «adopted by the 75th WMA General Assembly, Helsinki, Finland, October 2024»."
+   "can_cu_ra_soat": "Trang WMA ghi «adopted by the 75th WMA General Assembly, Helsinki, Finland, October 2024».",
+   "khop_can_cu": "Helsinki"
   },
   {
    "ma": "ICH-E6R3",
@@ -46,6 +50,8 @@
     "G1",
     "G2",
     "G5",
+    "G8",
+    "G9",
     "G10"
    ],
    "khop_co_so": "ICH E6\\(R3\\)(?!\\s*Annex 2)",
@@ -60,7 +66,8 @@
     "4.2"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «Final version Adopted on 06 January 2025»."
+   "can_cu_ra_soat": "PDF trang 1: «Final version Adopted on 06 January 2025».",
+   "khop_can_cu": "E6\\(R3\\)"
   },
   {
    "ma": "ICH-E6R3-ANNEX2",
@@ -84,7 +91,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «E6(R3) Annex 2 Final version Adopted on 03 June 2026»."
+   "can_cu_ra_soat": "PDF trang 1: «E6(R3) Annex 2 Final version Adopted on 03 June 2026».",
+   "khop_can_cu": "E6\\(R3\\)[^;]*Annex 2"
   },
   {
    "ma": "ICH-E9R1",
@@ -92,6 +100,8 @@
    "phien_ban": "Final version (Step 4) — adopted 20/11/2019",
    "nguon": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf",
    "ap_dung_cong": [
+    "G0",
+    "G1",
     "G3",
     "G4",
     "G6"
@@ -111,7 +121,8 @@
     "A.4"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «E9(R1) Final version Adopted on 20 November 2019»."
+   "can_cu_ra_soat": "PDF trang 1: «E9(R1) Final version Adopted on 20 November 2019».",
+   "khop_can_cu": "E9\\(R1\\)"
   },
   {
    "ma": "CIOMS-2016",
@@ -132,7 +143,8 @@
     "10"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «Prepared by the Council for International Organizations of Medical Sciences (CIOMS) in collaboration with the World Health Organization (WHO) Geneva 2016»."
+   "can_cu_ra_soat": "PDF trang 1: «Prepared by the Council for International Organizations of Medical Sciences (CIOMS) in collaboration with the World Health Organization (WHO) Geneva 2016».",
+   "khop_can_cu": "CIOMS"
   },
   {
    "ma": "WHO-TRDS-1.3.1",
@@ -167,7 +179,8 @@
     "23"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "Trang WHO ghi «WHO Trial Registration Data Set (Version 1.3.1)» và 24 mục. 04/12/2026: đối chiếu thứ tự 24 mục trên trang WHO — mục 13 «Intervention(s)», mục 20 «Key Secondary Outcomes» (lộ ra khi Q3 quét hằng chuỗi nối ngầm ở tools/thu_dau_cuoi_cong_nghien_cuu.py: «24 mục WHO TRDS v1.3.1 (gồm mục 13/14/19/20)»)."
+   "can_cu_ra_soat": "Trang WHO ghi «WHO Trial Registration Data Set (Version 1.3.1)» và 24 mục. 04/12/2026: đối chiếu thứ tự 24 mục trên trang WHO — mục 13 «Intervention(s)», mục 20 «Key Secondary Outcomes» (lộ ra khi Q3 quét hằng chuỗi nối ngầm ở tools/thu_dau_cuoi_cong_nghien_cuu.py: «24 mục WHO TRDS v1.3.1 (gồm mục 13/14/19/20)»).",
+   "khop_can_cu": "TRDS"
   },
   {
    "ma": "TT-43-2024-BYT",
@@ -219,7 +232,8 @@
    "luu_y_ap_dung": [
     "Điều 6 khoản 1 điểm a chỉ áp dụng thử nghiệm lâm sàng thuốc/thiết bị y tế/kỹ thuật mới, phương pháp mới. tools/ho_so_sau_chap_thuan.py (04/12/2026): căn cứ chung CAN_CU (Điều 7 khoản 1 điểm a · Điều 18 khoản 2–3 · Điều 19 khoản 2–3 · Điều 20 khoản 1 · Điều 6 khoản 1 điểm c · Phụ lục I mục 6) cho mọi đề tài; CAN_CU_THU_NGHIEM (thêm Điều 6 khoản 1 điểm a, Điều 8 khoản 2) chỉ khi Phụ lục 11 «Thử nghiệm lâm sàng» khai Có; chưa khai mà thiết kế không loại trừ được thử nghiệm ⇒ dữ kiện cần nhập (pham_vi_thu_nghiem).",
     "Mã điều khoản Q3: «N» · «N.K» · «N.K.x»; viết tắt «Điều 7.1b» ⇒ 7.1.b; «Phụ lục I mục 6 khoản 3» ⇒ PL-I.6.3; dải «điểm a–đ» / «khoản 2–3» / «Phụ lục I–V» tách thành từng phần tử (tools/lop_quy_chuan.py::chuoi_dieu_khoan)."
-   ]
+   ],
+   "khop_can_cu": "43/2024"
   },
   {
    "ma": "LUAT-91-2025",
@@ -227,7 +241,11 @@
    "phien_ban": "Ban hành 26/06/2025 — hiệu lực 01/01/2026",
    "nguon": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
    "ap_dung_cong": [
-    "G2"
+    "G0",
+    "G2",
+    "G5",
+    "G9",
+    "G10"
    ],
    "khop_co_so": "91/2025/QH15",
    "phien_ban_trong_ma": [
@@ -241,14 +259,16 @@
     "23.1"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "vanban.chinhphu.vn: «Luật số 91/2025/QH15 của Quốc hội: Luật Bảo vệ dữ liệu cá nhân», ban hành 26-06-2025, hiệu lực 01-01-2026. Đối chiếu thêm văn bản gốc trên vbpl.vn (03/12/2026): Điều 23 khoản 1 (thông báo cơ quan chuyên trách chậm nhất 72 giờ kể từ khi phát hiện) và Điều 3 khoản 3 (lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý) khớp mệnh đề trong mã."
+   "can_cu_ra_soat": "vanban.chinhphu.vn: «Luật số 91/2025/QH15 của Quốc hội: Luật Bảo vệ dữ liệu cá nhân», ban hành 26-06-2025, hiệu lực 01-01-2026. Đối chiếu thêm văn bản gốc trên vbpl.vn (03/12/2026): Điều 23 khoản 1 (thông báo cơ quan chuyên trách chậm nhất 72 giờ kể từ khi phát hiện) và Điều 3 khoản 3 (lưu trữ trong khoảng thời gian phù hợp với mục đích xử lý) khớp mệnh đề trong mã.",
+   "khop_can_cu": "91/2025"
   },
   {
    "ma": "ND-356-2025",
    "ten": "Nghị định 356/2025/NĐ-CP — bảo vệ dữ liệu cá nhân",
    "phien_ban": "356/2025/NĐ-CP",
    "ap_dung_cong": [
-    "G2"
+    "G2",
+    "G5"
    ],
    "khop_co_so": "356/2025/NĐ-CP",
    "phien_ban_trong_ma": [
@@ -264,7 +284,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "nguon": "https://vbpl.vn/van-ban/chi-tiet/nghi-dinh-so-356-2025-nd-cp-quy-dinh-chi-tiet-mot-so-dieu-va-bien-phap-thi-hanh-luat-bao-ve-du-lieu-ca-nhan--187276",
-   "can_cu_ra_soat": "vbpl.vn, văn bản gốc: «Số: 356/2025/NĐ-CP — Hà Nội, ngày 31 tháng 12 năm 2025», «Quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân», trạng thái «Còn hiệu lực», hiệu lực 01/01/2026. Điều 4 khoản 1 điểm d (tình trạng sức khoẻ là dữ liệu nhạy cảm) và khoản 2 (phân quyền giới hạn truy cập) · Điều 28 (nội dung thông báo vi phạm, Mẫu số 08) khớp mã; Điều 23 của Nghị định là trách nhiệm tổ chức kinh doanh dịch vụ xử lý dữ liệu — xác nhận «NĐ 356 Điều 23 = 72 giờ» là căn cứ SAI, đúng như tools/can_cu_dao_duc.py đã chặn (72 giờ ở Luật 91/2025 Điều 23 khoản 1)."
+   "can_cu_ra_soat": "vbpl.vn, văn bản gốc: «Số: 356/2025/NĐ-CP — Hà Nội, ngày 31 tháng 12 năm 2025», «Quy định chi tiết một số điều và biện pháp thi hành Luật Bảo vệ dữ liệu cá nhân», trạng thái «Còn hiệu lực», hiệu lực 01/01/2026. Điều 4 khoản 1 điểm d (tình trạng sức khoẻ là dữ liệu nhạy cảm) và khoản 2 (phân quyền giới hạn truy cập) · Điều 28 (nội dung thông báo vi phạm, Mẫu số 08) khớp mã; Điều 23 của Nghị định là trách nhiệm tổ chức kinh doanh dịch vụ xử lý dữ liệu — xác nhận «NĐ 356 Điều 23 = 72 giờ» là căn cứ SAI, đúng như tools/can_cu_dao_duc.py đã chặn (72 giờ ở Luật 91/2025 Điều 23 khoản 1).",
+   "khop_can_cu": "356/2025"
   },
   {
    "ma": "CFR-21-PART-11",
@@ -286,7 +307,8 @@
     "11.10(e)"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF GPO: «PART 11—ELECTRONIC RECORDS; ELECTRONIC SIGNATURES»; §11.10(e) «secure, computer-generated, time-stamped audit trails»."
+   "can_cu_ra_soat": "PDF GPO: «PART 11—ELECTRONIC RECORDS; ELECTRONIC SIGNATURES»; §11.10(e) «secure, computer-generated, time-stamped audit trails».",
+   "khop_can_cu": "Part 11"
   },
   {
    "ma": "FDA-ESERS-CI-2024",
@@ -305,7 +327,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "Trang FDA: tiêu đề có «October 2024», trạng thái Final, docket FDA-2017-D-1105."
+   "can_cu_ra_soat": "Trang FDA: tiêu đề có «October 2024», trạng thái Final, docket FDA-2017-D-1105.",
+   "khop_can_cu": "FDA[^;]*Electronic"
   },
   {
    "ma": "EU-GMP-ANNEX-11",
@@ -326,7 +349,8 @@
     "9"
    ],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «EudraLex … Volume 4 … Annex 11: Computerised Systems»."
+   "can_cu_ra_soat": "PDF trang 1: «EudraLex … Volume 4 … Annex 11: Computerised Systems».",
+   "khop_can_cu": "Annex 11"
   },
   {
    "ma": "ICMJE-2026",
@@ -335,6 +359,8 @@
    "nguon": "https://www.icmje.org/icmje-recommendations.pdf",
    "ap_dung_cong": [
     "G0",
+    "G1",
+    "G2",
     "G7",
     "G8",
     "G9",
@@ -349,7 +375,8 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-03",
-   "can_cu_ra_soat": "PDF trang 1: «Updated January 2026»."
+   "can_cu_ra_soat": "PDF trang 1: «Updated January 2026».",
+   "khop_can_cu": "ICMJE"
   },
   {
    "ma": "COPE",
@@ -358,7 +385,9 @@
    "nguon": "https://publicationethics.org/guidance",
    "ap_dung_cong": [
     "G7",
-    "G9"
+    "G8",
+    "G9",
+    "G10"
    ],
    "khop_co_so": "COPE",
    "phien_ban_trong_ma": [
@@ -369,8 +398,488 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-04",
-   "can_cu_ra_soat": "Đọc qua làn Chrome (bác sĩ tự qua lớp xác minh Cloudflare Turnstile, 04/12/2026): trang publicationethics.org/guidance mở được; «Authorship and AI tools» là COPE position, «Last reviewed: 13 February 2023», trích dẫn https://doi.org/10.24318/cCVRZBms (khớp g9_quality_gate.py); «A short guide to ethical editing for new editors» là Guideline, «Last reviewed: 3 May 2019», trích dẫn https://doi.org/10.24318/cope.2019.1.8 (khớp g9_quality_gate.py)."
+   "can_cu_ra_soat": "Đọc qua làn Chrome (bác sĩ tự qua lớp xác minh Cloudflare Turnstile, 04/12/2026): trang publicationethics.org/guidance mở được; «Authorship and AI tools» là COPE position, «Last reviewed: 13 February 2023», trích dẫn https://doi.org/10.24318/cCVRZBms (khớp g9_quality_gate.py); «A short guide to ethical editing for new editors» là Guideline, «Last reviewed: 3 May 2019», trích dẫn https://doi.org/10.24318/cope.2019.1.8 (khớp g9_quality_gate.py).",
+   "khop_can_cu": "\\bCOPE\\b"
+  },
+  {
+   "ma": "SPIRIT-2025",
+   "ten": "SPIRIT 2025 — Standard Protocol Items: Recommendations for Interventional Trials",
+   "phien_ban": "SPIRIT 2025 (đồng xuất bản BMJ/JAMA/Lancet, 04–08/2025)",
+   "nguon": "https://doi.org/10.1136/bmj-2024-081477",
+   "ap_dung_cong": [
+    "G0",
+    "G1",
+    "G3",
+    "G4",
+    "G5",
+    "G10"
+   ],
+   "khop_co_so": "SPIRIT 2025",
+   "khop_can_cu": "\\bSPIRIT\\b(?!-)",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g10_quality_gate.py",
+     "chuoi": "SPIRIT 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 40294953: «SPIRIT 2025 statement: updated guideline for protocols of randomised trials», BMJ 2025;389:e081477, DOI 10.1136/bmj-2024-081477 (Crossref khớp tiêu đề, 34 mục tối thiểu). Bản đồng xuất bản: JAMA PMID 40294593 (DOI 10.1001/jama.2025.4486), Lancet PMID 42290521 (DOI 10.1016/S0140-6736(25)00770-6)."
+  },
+  {
+   "ma": "CONSORT-2025",
+   "ten": "CONSORT 2025 — Consolidated Standards of Reporting Trials",
+   "phien_ban": "CONSORT 2025 (đồng xuất bản BMJ/JAMA, 04–06/2025)",
+   "nguon": "https://doi.org/10.1136/bmj-2024-081123",
+   "ap_dung_cong": [
+    "G1",
+    "G3",
+    "G4",
+    "G6",
+    "G7",
+    "G8",
+    "G10"
+   ],
+   "khop_co_so": "CONSORT 2025",
+   "khop_can_cu": "\\bCONSORT\\b",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g10_quality_gate.py",
+     "chuoi": "CONSORT 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 40228833: «CONSORT 2025 statement: updated guideline for reporting randomised trials», BMJ 2025;389:e081123, DOI 10.1136/bmj-2024-081123 (Crossref khớp, bảng kiểm 30 mục). Bản đồng xuất bản JAMA PMID 40228499 (DOI 10.1001/jama.2025.4347)."
+  },
+  {
+   "ma": "STROBE-2007",
+   "ten": "STROBE — Strengthening the Reporting of Observational Studies in Epidemiology",
+   "phien_ban": "STROBE statement 2007",
+   "nguon": "https://doi.org/10.1016/S0140-6736(07)61602-X",
+   "ap_dung_cong": [
+    "G1",
+    "G3",
+    "G6",
+    "G7"
+   ],
+   "khop_co_so": "\\bSTROBE\\b",
+   "khop_can_cu": "\\bSTROBE\\b",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "chuoi": "STROBE (von Elm và cs., 2007)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 18064739: «The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) statement: guidelines for reporting observational studies», Lancet 2007;370(9596):1453-7, von Elm E và cs."
+  },
+  {
+   "ma": "STARD-2015",
+   "ten": "STARD 2015 — Standards for Reporting of Diagnostic Accuracy Studies",
+   "phien_ban": "STARD 2015",
+   "nguon": "https://doi.org/10.1136/bmj.h5527",
+   "ap_dung_cong": [
+    "G1",
+    "G3",
+    "G7"
+   ],
+   "khop_co_so": "STARD 2015",
+   "khop_can_cu": "\\bSTARD\\b(?!-)",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "chuoi": "STARD 2015"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 26511519: «STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies», BMJ 2015;351:h5527, Bossuyt PM và cs."
+  },
+  {
+   "ma": "TRIPOD-AI-2024",
+   "ten": "TRIPOD+AI — báo cáo mô hình dự báo lâm sàng dùng hồi quy hoặc học máy",
+   "phien_ban": "TRIPOD+AI 2024",
+   "nguon": "https://doi.org/10.1136/bmj-2023-078378",
+   "ap_dung_cong": [
+    "G1",
+    "G3",
+    "G7"
+   ],
+   "khop_co_so": "TRIPOD\\+AI",
+   "khop_can_cu": "TRIPOD\\+AI",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "chuoi": "TRIPOD+AI (2024)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 38626948: «TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods», BMJ 2024;385:e078378, Collins GS và cs."
+  },
+  {
+   "ma": "PRISMA-2020",
+   "ten": "PRISMA 2020 — Preferred Reporting Items for Systematic reviews and Meta-Analyses",
+   "phien_ban": "PRISMA 2020",
+   "nguon": "https://doi.org/10.1136/bmj.n71",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "PRISMA 2020",
+   "khop_can_cu": "\\bPRISMA\\b(?!-)",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "chuoi": "PRISMA 2020"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 33782057: «The PRISMA 2020 statement: an updated guideline for reporting systematic reviews», BMJ 2021;372:n71, Page MJ và cs."
+  },
+  {
+   "ma": "EQUATOR",
+   "ten": "EQUATOR Network — thư viện chuẩn báo cáo",
+   "phien_ban": "Thư viện trực tuyến (cập nhật liên tục)",
+   "nguon": "https://www.equator-network.org/reporting-guidelines/",
+   "ap_dung_cong": [
+    "G0",
+    "G1",
+    "G7",
+    "G8",
+    "G10"
+   ],
+   "khop_co_so": "EQUATOR",
+   "khop_can_cu": "EQUATOR",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g8_quality_gate.py",
+     "chuoi": "EQUATOR Network"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «Search all Reporting Guidelines – EQUATOR Network»; trang chủ «Reporting Guidelines | Home Page – EQUATOR Network»."
+  },
+  {
+   "ma": "REWARD-2014",
+   "ten": "Lancet REWARD — Increasing value, reducing waste in biomedical research",
+   "phien_ban": "Loạt bài Lancet 01/2014",
+   "nguon": "https://doi.org/10.1016/S0140-6736(13)62329-6",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "REWARD",
+   "khop_can_cu": "REWARD",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "Lancet REWARD 2014"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 24411643: «Biomedical research: increasing value, reducing waste», Lancet 2014;383(9912):101-4, Macleod MR và cs. (bài mở đầu loạt REWARD)."
+  },
+  {
+   "ma": "TOP-2025",
+   "ten": "TOP Guidelines — Transparency and Openness Promotion",
+   "phien_ban": "TOP 2025",
+   "nguon": "https://www.cos.io/initiatives/top-guidelines",
+   "ap_dung_cong": [
+    "G0",
+    "G3",
+    "G4",
+    "G6",
+    "G10"
+   ],
+   "khop_co_so": "\\bTOP\\b.*2025|Transparency and Openness Promotion",
+   "khop_can_cu": "\\bTOP 2025\\b",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "TOP Guidelines 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200), trang «TOP Guidelines» của Center for Open Science: «TOP 2025 provides a suite of tools to increase the verifiability of research claims»; «Updated in 2025 (Grant, et al., 2026…)», gồm bảy Research Practices."
+  },
+  {
+   "ma": "WHO-ICTRP",
+   "ten": "WHO International Clinical Trials Registry Platform (ICTRP)",
+   "phien_ban": "Nền tảng tra cứu trực tuyến",
+   "nguon": "https://www.who.int/tools/clinical-trials-registry-platform",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "ICTRP",
+   "khop_can_cu": "ICTRP",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "WHO ICTRP"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «International Clinical Trials Registry Platform (ICTRP)» trên who.int."
+  },
+  {
+   "ma": "FINER",
+   "ten": "FINER — Feasible, Interesting, Novel, Ethical, Relevant (Hulley và cs., Designing Clinical Research)",
+   "phien_ban": "Tiêu chí FINER (sách Designing Clinical Research)",
+   "nguon": "https://doi.org/10.4103/ija.IJA_198_19",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "FINER",
+   "khop_can_cu": "FINER",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "FINER criteria (Hulley, Designing Clinical Research)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Nguồn gốc là sách giáo khoa Hulley SB và cs. (không có bản trực tuyến chính thức). Nguồn thứ cấp kiểm được: PubMed PMID 31462805, Fandino W, «Formulating a good research question: Pearls and pitfalls», Indian J Anaesth 2019;63(8):611-616 — tóm tắt ghi nguyên văn «FINER (feasible, interesting, novel, ethical, and relevant)»."
+  },
+  {
+   "ma": "SINGAPORE-2010",
+   "ten": "Singapore Statement on Research Integrity",
+   "phien_ban": "World Conference on Research Integrity 2010",
+   "nguon": "https://doi.org/10.1080/08989621.2011.557296",
+   "ap_dung_cong": [
+    "G0",
+    "G1",
+    "G3",
+    "G7"
+   ],
+   "khop_co_so": "Singapore Statement",
+   "khop_can_cu": "Singapore",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "Singapore Statement"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 21390871: «The Singapore statement on research integrity», Account Res 2011;18(2):71-5, Resnik DB, Shamoo AE. Trang wcrif.org không phân giải tên miền từ mạng phiên 06/12/2026 — đọc qua bản đăng tạp chí."
+  },
+  {
+   "ma": "ICH-E8R1",
+   "ten": "ICH E8(R1) — General considerations for clinical studies",
+   "phien_ban": "E8(R1) — EMA/CHMP/ICH/544570/1998",
+   "nguon": "https://www.ema.europa.eu/en/scientific-guidelines/ich-e8-general-considerations-clinical-studies",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "E8\\(R1\\)",
+   "khop_can_cu": "E8\\(R1\\)",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "chuoi": "ICH E8(R1)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Trang EMA (HTTP 200, 06/12/2026): «Current effective version ICH guideline E8 (R1) on general considerations for clinical studies», mã EMA/CHMP/ICH/544570/1998, first published 14/10/2021, legal effective date 14/04/2022."
+  },
+  {
+   "ma": "GRAMMS-2008",
+   "ten": "GRAMMS — Good Reporting of A Mixed Methods Study",
+   "phien_ban": "O'Cathain và cs. 2008",
+   "nguon": "https://doi.org/10.1258/jhsrp.2007.007074",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "GRAMMS",
+   "khop_can_cu": "GRAMMS",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "chuoi": "GRAMMS"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 18416914: «The quality of mixed methods studies in health services research», J Health Serv Res Policy 2008;13(2):92-8, O'Cathain A và cs."
+  },
+  {
+   "ma": "ICH-E9-1998",
+   "ten": "ICH E9 — Statistical Principles for Clinical Trials",
+   "phien_ban": "E9 Step 5 — CPMP/ICH/363/96 (1998)",
+   "nguon": "https://www.ema.europa.eu/en/scientific-guidelines/ich-e9-statistical-principles-clinical-trials",
+   "ap_dung_cong": [
+    "G3",
+    "G4",
+    "G5",
+    "G6"
+   ],
+   "khop_co_so": "ICH E9(?!\\s*\\()",
+   "khop_can_cu": "E9 1998",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g4_quality_gate.py",
+     "chuoi": "ICH E9 — Statistical Principles for Clinical Trials (1998)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Trang EMA (HTTP 200, 06/12/2026): «ICH E9 statistical principles for clinical trials», Step 5, mã CPMP/ICH/363/96, legal effective date 01/09/1998."
+  },
+  {
+   "ma": "COSMIN-2010",
+   "ten": "COSMIN — taxonomy, terminology and definitions of measurement properties",
+   "phien_ban": "COSMIN 2010",
+   "nguon": "https://doi.org/10.1016/j.jclinepi.2010.02.006",
+   "ap_dung_cong": [
+    "G3"
+   ],
+   "khop_co_so": "COSMIN",
+   "khop_can_cu": "COSMIN",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g3_quality_gate.py",
+     "chuoi": "COSMIN (Mokkink và cs., 2010)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 20494804: «The COSMIN study reached international consensus on taxonomy, terminology, and definitions of measurement properties…», J Clin Epidemiol 2010;63(7):737-45, Mokkink LB và cs."
+  },
+  {
+   "ma": "SAP-GAMBLE-2017",
+   "ten": "Guidelines for the Content of Statistical Analysis Plans in Clinical Trials",
+   "phien_ban": "Gamble và cs. 2017",
+   "nguon": "https://doi.org/10.1001/jama.2017.18556",
+   "ap_dung_cong": [
+    "G4",
+    "G6"
+   ],
+   "khop_co_so": "Gamble",
+   "khop_can_cu": "Gamble",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g4_quality_gate.py",
+     "chuoi": "Gamble C et al."
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 29260229: «Guidelines for the Content of Statistical Analysis Plans in Clinical Trials», JAMA 2017;318(23):2337-2343, Gamble C và cs."
+  },
+  {
+   "ma": "ASA-P-2016",
+   "ten": "ASA Statement on p-Values: Context, Process, and Purpose",
+   "phien_ban": "ASA 2016",
+   "nguon": "https://doi.org/10.1080/00031305.2016.1154108",
+   "ap_dung_cong": [
+    "G6"
+   ],
+   "khop_co_so": "\\bASA\\b",
+   "khop_can_cu": "\\bASA\\b",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g6_quality_gate.py",
+     "chuoi": "ASA Statement on p-Values"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Crossref DOI 10.1080/00031305.2016.1154108: «The ASA Statement on p-Values: Context, Process, and Purpose», The American Statistician 2016;70(2):129-133, Wasserstein RL, Lazar NA."
+  },
+  {
+   "ma": "SAMPL-2015",
+   "ten": "SAMPL — Statistical Analyses and Methods in the Published Literature",
+   "phien_ban": "Lang & Altman 2015",
+   "nguon": "https://doi.org/10.1016/j.ijnurstu.2014.09.006",
+   "ap_dung_cong": [
+    "G6"
+   ],
+   "khop_co_so": "SAMPL",
+   "khop_can_cu": "SAMPL",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g6_quality_gate.py",
+     "chuoi": "SAMPL Guidelines"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 25441757: «Basic statistical reporting for articles published in biomedical journals: the \"Statistical Analyses and Methods in the Published Literature\" or the SAMPL Guidelines», Int J Nurs Stud 2015;52(1):5-9, Lang TA, Altman DG."
+  },
+  {
+   "ma": "SPIN-BOUTRON",
+   "ten": "Chống spin — Misrepresentation and distortion of research in biomedical literature",
+   "phien_ban": "Boutron & Ravaud 2018",
+   "nguon": "https://doi.org/10.1073/pnas.1710755115",
+   "ap_dung_cong": [
+    "G7"
+   ],
+   "khop_co_so": "Boutron|spin",
+   "khop_can_cu": "spin|Boutron",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g7_quality_gate.py",
+     "chuoi": "Boutron I"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 29531025: «Misrepresentation and distortion of research in biomedical literature», Proc Natl Acad Sci U S A 2018;115(11):2613-2619, Boutron I, Ravaud P."
+  },
+  {
+   "ma": "CREDIT-NISO",
+   "ten": "CRediT — Contributor Role Taxonomy (NISO)",
+   "phien_ban": "Bản NISO hiện hành",
+   "nguon": "https://credit.niso.org/",
+   "ap_dung_cong": [
+    "G9"
+   ],
+   "khop_co_so": "CRediT",
+   "khop_can_cu": "CRediT",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g9_quality_gate.py",
+     "chuoi": "NISO CRediT"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "Tải được 06/12/2026 (HTTP 200): trang «CRediT – Contributor Role Taxonomy» của NISO (credit.niso.org)."
+  },
+  {
+   "ma": "FAIR-2016",
+   "ten": "FAIR Guiding Principles for scientific data management and stewardship",
+   "phien_ban": "Wilkinson và cs. 2016",
+   "nguon": "https://doi.org/10.1038/sdata.2016.18",
+   "ap_dung_cong": [
+    "G5",
+    "G10"
+   ],
+   "khop_co_so": "FAIR Guiding",
+   "khop_can_cu": "\\bFAIR\\b",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g10_quality_gate.py",
+     "chuoi": "FAIR Guiding Principles"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-06",
+   "can_cu_ra_soat": "PubMed PMID 26978244: «The FAIR Guiding Principles for scientific data management and stewardship», Sci Data 2016;3:160018, Wilkinson MD và cs."
   }
  ],
- "ngay_cap_nhat": null
+ "ngay_cap_nhat": null,
+ "can_cu_noi_bo": {
+  "mau": "^(?:Nguyên tắc tổng nghiên cứu|Lời duyệt của bác sĩ)",
+  "ly_do": "Căn cứ nội bộ do bác sĩ ban hành (Nguyên tắc tổng nghiên cứu 30/11/2026; lời duyệt nguyên văn ở config/nguyen_tac_cong.json::duyet) — không phải chuẩn quốc tế nên không vào sổ; Q7 chỉ miễn đúng mẫu này."
+ }
 }
