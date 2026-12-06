@@ -299,6 +299,9 @@ NOP = ("HO-SO-NOP-IRB", "tap_chi/", "DE_CUONG_NOP", "PHIEU_THU_THAP", "GOI_BAO_V
 LUAT_THEO_LOP = {"mau_chinh_thuc": ("K11-hoa", "K8", "K22"), "nop": ("K11", "K8", "K22"),
                  "lam_viec": ("K11", "K22"), "van_hanh": ("K11",)}
 _ARTIFACT_RE = re.compile(r"^G\d{1,2}_A\d")
+#: bản sao lưu cạnh tệp gốc («G0_A1_….bak-20261120-202126.md», «x.docx.bak», «x.bak.md») — lưu trữ, không đo
+#: (06/12/2026: đo thật C1a/BTM tính 3 bản .bak của G0_A1 như tài liệu làm việc, cộng 233 vi phạm không ai đọc).
+_BAN_SAO_LUU_RE = re.compile(r"\.bak(?:[-.]|$)")
 _SUP = str.maketrans("0123456789-+", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺")
 _TLTK_RE = re.compile(r"(?:[IVX\d]+\.?\s*)?(?:TÀI LIỆU THAM KHẢO|Tài liệu tham khảo|REFERENCES|References)\s*:?")
 
@@ -306,7 +309,7 @@ _TLTK_RE = re.compile(r"(?:[IVX\d]+\.?\s*)?(?:TÀI LIỆU THAM KHẢO|Tài liệ
 def lop_tai_lieu(rel: str) -> str:
     """Lớp của một tệp theo đường dẫn tương đối trong exports/<mã>/ (dùng «/» làm dấu phân cách)."""
     rel = rel.replace("\\", "/")
-    if any(x in rel for x in LUU_TRU):
+    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(Path(rel).name):
         return "luu_tru"
     if any(x in rel for x in MAU_CHINH_THUC):
         return "mau_chinh_thuc"

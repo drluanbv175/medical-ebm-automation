@@ -4304,6 +4304,14 @@
    "cu": "    van = CTB.chuan_hoa_chu_vn(van)\n",
    "moi": "    pass  # đột biến: bỏ bước\n",
    "test": "tests/test_sinh_de_cuong_nop_hoi_dong_20261116.py"
+  },
+  {
+   "ma": "TB-BAK-LUU-TRU",
+   "chot": "[bộ đo trình bày] bản sao lưu .bak cạnh tệp gốc là lưu trữ, không đo",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "    if any(x in rel for x in LUU_TRU) or _BAN_SAO_LUU_RE.search(Path(rel).name):",
+   "moi": "    if any(x in rel for x in LUU_TRU):",
+   "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   }
  ]
 }

@@ -244,6 +244,11 @@ def test_phu_ma_repo_that_khong_diem_nao_di_vong():
     ("G1_A2_PROTOCOL_DESIGN_x.docx", "lam_viec"),
     ("qms/luu_tru/G1_A2_v1.docx", "luu_tru"),
     ("KE_HOACH_x.docx", "van_hanh"),
+    # bản sao lưu cạnh tệp gốc là lưu trữ (06/12/2026)
+    ("G0_A1_PICO_FINER_x.bak-20261120-202126.md", "luu_tru"),
+    ("DE_CUONG_NOP_HOI_DONG_x.docx.bak", "luu_tru"),
+    ("GOI_BAO_VE_CAU_HOI_x.bak.md", "luu_tru"),
+    ("G1_A2_bakery_x.docx", "lam_viec"),
 ])
 def test_phan_lop_tai_lieu(rel, lop):
     assert KTB.lop_tai_lieu(rel) == lop
