@@ -77,6 +77,13 @@
    ],
    "source": "pubmed"
   },
+  "17230434": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "17872937": {
    "status": "ok",
    "sources_tried": [
@@ -123,6 +130,20 @@
     "37594186"
    ],
    "withdrawn_correction_notice": false
+  },
+  "18480115": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "18591336": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
   },
   "19153969": {
    "status": "ok",
@@ -307,6 +328,13 @@
    "source": "pubmed"
   },
   "23989679": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "24038204": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1713,6 +1741,13 @@
    ],
    "source": "pubmed"
   },
+  "7501743": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "9839354": {
    "status": "ok",
    "sources_tried": [
@@ -1930,6 +1965,25 @@
    "issue": "5",
    "pages": "751-67"
   },
+  "17230434": {
+   "status": "resolved",
+   "title": "Analysis of exacerbation rates in asthma and chronic obstructive pulmonary disease: example from the TRISTAN study.",
+   "authors": "Keene ON, Jones MR, Lane PW, Anderson J",
+   "journal": "Pharmaceutical statistics",
+   "year": "2007",
+   "doi": "10.1002/pst.250",
+   "n_authors": 4,
+   "authors_6": [
+    "Keene ON",
+    "Jones MR",
+    "Lane PW",
+    "Anderson J"
+   ],
+   "journal_abbr": "Pharm Stat",
+   "volume": "6",
+   "issue": "2",
+   "pages": "89-97"
+  },
   "17872937": {
    "status": "resolved",
    "title": "Consolidated criteria for reporting qualitative research (COREQ): a 32-item checklist for interviews and focus groups.",
@@ -1973,6 +2027,47 @@
    "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
    "year": "2008",
    "doi": "10.1111/j.1751-7176.2008.07572.x"
+  },
+  "18480115": {
+   "status": "resolved",
+   "title": "Adherence to prescribed antihypertensive drug treatments: longitudinal study of electronically compiled dosing histories.",
+   "authors": "Vrijens B, Vincze G, Kristanto P, Urquhart J, Burnier M",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2008",
+   "doi": "10.1136/bmj.39553.670231.25",
+   "n_authors": 5,
+   "authors_6": [
+    "Vrijens B",
+    "Vincze G",
+    "Kristanto P",
+    "Urquhart J",
+    "Burnier M"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "336",
+   "issue": "7653",
+   "pages": "1114-7",
+   "pmcid": "PMC2386633"
+  },
+  "18591336": {
+   "status": "resolved",
+   "title": "Statistical analysis of exacerbation rates in COPD: TRISTAN and ISOLDE revisited.",
+   "authors": "Keene ON, Calverley PM, Jones PW, Vestbo J, Anderson JA",
+   "journal": "The European respiratory journal",
+   "year": "2008",
+   "doi": "10.1183/09031936.00161507",
+   "n_authors": 5,
+   "authors_6": [
+    "Keene ON",
+    "Calverley PM",
+    "Jones PW",
+    "Vestbo J",
+    "Anderson JA"
+   ],
+   "journal_abbr": "Eur Respir J",
+   "volume": "32",
+   "issue": "1",
+   "pages": "17-24"
   },
   "19153969": {
    "status": "resolved",
@@ -2415,6 +2510,23 @@
    "issue": "7",
    "pages": "699-705",
    "pmcid": "PMC4270203"
+  },
+  "24038204": {
+   "status": "resolved",
+   "title": "Sample size calculation for comparing two negative binomial rates.",
+   "authors": "Zhu H, Lakkis H",
+   "journal": "Statistics in medicine",
+   "year": "2014",
+   "doi": "10.1002/sim.5947",
+   "n_authors": 2,
+   "authors_6": [
+    "Zhu H",
+    "Lakkis H"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "33",
+   "issue": "3",
+   "pages": "376-87"
   },
   "24221694": {
    "status": "resolved",
@@ -4353,7 +4465,21 @@
    "authors": "Borgström Bolmsjö B, Bredfelt J, Calling S, Glock H, Nymberg VM",
    "journal": "PloS one",
    "year": "2025",
-   "doi": "10.1371/journal.pone.0314868"
+   "doi": "10.1371/journal.pone.0314868",
+   "n_authors": 11,
+   "authors_6": [
+    "Borgström Bolmsjö B",
+    "Bredfelt J",
+    "Calling S",
+    "Glock H",
+    "Nymberg VM",
+    "Bengtsson Boström K"
+   ],
+   "journal_abbr": "PLoS One",
+   "volume": "20",
+   "issue": "2",
+   "pages": "e0314868",
+   "pmcid": "PMC11819501"
   },
   "39938855": {
    "status": "resolved",
@@ -5570,6 +5696,24 @@
    "journal": "Radiology",
    "year": "1982",
    "doi": "10.1148/radiology.143.1.7063747"
+  },
+  "7501743": {
+   "status": "resolved",
+   "title": "Regression analyses of counts and rates: Poisson, overdispersed Poisson, and negative binomial models.",
+   "authors": "Gardner W, Mulvey EP, Shaw EC",
+   "journal": "Psychological bulletin",
+   "year": "1995",
+   "doi": "10.1037/0033-2909.118.3.392",
+   "n_authors": 3,
+   "authors_6": [
+    "Gardner W",
+    "Mulvey EP",
+    "Shaw EC"
+   ],
+   "journal_abbr": "Psychol Bull",
+   "volume": "118",
+   "issue": "3",
+   "pages": "392-404"
   },
   "9839354": {
    "status": "resolved",

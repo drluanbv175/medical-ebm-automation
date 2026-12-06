@@ -351,6 +351,31 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 f"{kq_dx['diem_xu_huong']['ngoai_khoang']} outside the common range) — overlap/positivity check")
             MT.ve_phan_bo(dong_ps, "diem_xu_huong", _them("phan-bo", ten2), cot_nhom="nhom", kieu="hist",
                           ngon_ngu=ngon_ngu)
+        elif dac_thu == "nhi_thuc_am" and vai == "chinh":
+            # 06/12/2026 (G6 phương án b — trọn vòng rct_nhi_thuc_am): CÙNG quần thể của lượt G6 (ca đầy đủ trên kết
+            # cục · nhóm · thời gian phơi nhiễm · hiệp biến, kiểm bằng ĐÚNG `mo_hinh_nhi_thuc_am.chuan_bi`). Phân bố số
+            # biến cố mỗi người theo nhóm — thấy số người không có biến cố và đuôi phải của dữ liệu quá phân tán (lý do
+            # chọn nhị thức âm thay Poisson); tỷ số tỷ suất và KTC của nó ở bảng G6 + forest IRR
+            # (`_bang_tho_hieu_chinh`). Chỉ lượt chính: lượt độ nhạy thô cùng quần thể, lượt nhóm nhỏ là thăm dò.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+            import mo_hinh_nhi_thuc_am as MNA  # noqa: PLC0415
+
+            y_, nh, tg = ts["outcome"], ts["nhom"], ts.get("thoi_gian_phoi_nhiem") or None
+            hb = list(ts.get("covariates") or [])
+            cot = list(dict.fromkeys([y_, nh, *([tg] if tg else []), *hb]))
+            d_ = MNA.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict("records"), y_, nh, hb, tg)
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
+            nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
+            dong = [{y_: repr(float(v)), "nhom": f"{nhan_nh}: {ma_nhom.get(str(int(g_)), int(g_))}"}
+                    for v, g_ in zip(d_["y"], d_["t"])]
+            so_0 = int((d_["y"] == 0).sum())
+            ten = (f"Phân bố {y_} mỗi người theo nhóm (n = {len(dong)}; {so_0} người không có biến cố nào) — dữ liệu "
+                   "đếm quá phân tán là lý do chọn nhị thức âm; tỷ số tỷ suất và KTC 95% ở bảng G6"
+                   ) if ngon_ngu == "vi" else (
+                f"Distribution of {y_} per person by group (n = {len(dong)}; {so_0} with no event) — overdispersed "
+                "counts motivate the negative binomial model; rate ratio and 95% CI in the G6 table")
+            MT.ve_phan_bo(dong, y_, _them("phan-bo", ten), cot_nhom="nhom", kieu="hist", ngon_ngu=ngon_ngu)
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
@@ -470,7 +495,7 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
     """Bảng ước lượng từ chỉ mục G6 (đúng số G6 đã ghi), TÁCH theo thước đo — OR (thô + hiệu chỉnh logistic/thứ tự),
     PR (Poisson), HR (Cox) và β (hồi quy tuyến tính, trục cộng) không bao giờ chung một trục."""
     dong: Dict[str, List[Dict[str, str]]] = {"OR": [], "PR": [], "HR": [], "SHR": [], "β": [], "RD": [], "RR": [],
-                                             "MD": []}
+                                             "MD": [], "IRR": []}
 
     def _them(do: str, ten: str, vai: str, v: Any, ci: Any, p: Any, mo_hinh: str) -> None:
         if v is not None and isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci:
@@ -514,6 +539,13 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
                   dx.get("ci_95"), dx.get("p"), mh)
             if dx.get("rr") is not None:
                 _them("RR", ten, x.get("vai") or "", dx["rr"], dx.get("rr_ci_95"), None, mh)
+        # 06/12/2026 (trọn vòng rct_nhi_thuc_am): tỷ số tỷ suất nhị thức âm của từng lượt SAP (chính · nhóm nhỏ ·
+        # độ nhạy thô) — trục log riêng (IRR là tỷ số TỶ SUẤT, không chung trục với RR/OR của kết cục nhị phân);
+        # thô = lượt không hiệp biến
+        nb = u.get("nhi_thuc_am") or {}
+        if isinstance(nb, dict) and nb.get("irr") is not None:
+            _them("IRR", ten, x.get("vai") or "", nb["irr"], nb.get("ci_95"), nb.get("p"),
+                  "Hiệu chỉnh (nhị thức âm)" if nb.get("hiep_bien") else "Thô (nhị thức âm)")
     return dong
 
 
@@ -615,7 +647,7 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         if not bang:
             continue
         ten = "g6-tho-hieu-chinh" + {"OR": "", "PR": "-pr", "HR": "-hr", "SHR": "-shr", "β": "-beta", "RD": "-rd",
-                                     "RR": "-rr", "MD": "-md"}[do]
+                                     "RR": "-rr", "MD": "-md", "IRR": "-irr"}[do]
         try:
             import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 

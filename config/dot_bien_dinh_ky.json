@@ -6032,6 +6032,302 @@
    "cu": "(rr if r[nhom] else 1.0)",
    "moi": "(1.0)",
    "test": "tests/test_tron_vong_diem_xu_huong_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-V1-1CONG",
+   "chot": "[G3 NB] V₁ có hạng (1 + θ)·k/θ",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "+ (1 + theta) * k / theta",
+   "moi": "+ k / theta",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-V0-PP1",
+   "chot": "[G3 NB] phương pháp 1: V₀ dùng r₀ cho cả hai nhóm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "v0 = _v_nb(mu_t, r0, r0, theta, k)",
+   "moi": "v0 = _v_nb(mu_t, r0, r0 * irr, theta, k)",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-V0-PP3",
+   "chot": "[G3 NB] phương pháp 3: tỷ suất gộp",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "r_gop = (r0 + theta * r1) / (1 + theta)",
+   "moi": "r_gop = r1",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-CEIL",
+   "chot": "[G3 NB] n₀ làm tròn LÊN (số nhỏ nhất đạt lực)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "n0 = max(2, math.ceil(thuc - 1e-9))",
+   "moi": "n0 = max(2, round(thuc))",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-LUC-V1",
+   "chot": "[G3 NB] lực chia √V₁",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "* math.sqrt(v0)) / math.sqrt(v1))",
+   "moi": "* math.sqrt(v0)) / math.sqrt(v0))",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-THIEU-LUC",
+   "chot": "[G3 NB] n khai thiếu lực ⇒ báo lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "            if luc_khai < luc:\n                loi.append(f\"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Zhu & Lakkis 2014)",
+   "moi": "            if luc_khai < luc - 0.5:\n                loi.append(f\"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Zhu & Lakkis 2014)",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-R1",
+   "chot": "[G3 NB] khai r1 ⇒ IRR = r1/r0",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "\"irr\": _so(tham_so[\"r1\"]) / _so(tham_so[\"r0\"])",
+   "moi": "\"irr\": _so(tham_so[\"r1\"])",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-DANG-KY",
+   "chot": "[G3 NB] biến thể count_outcome gọi bộ tính riêng",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if ma == \"count_outcome\":\n        return _tinh_nhi_thuc_am(tham_so)",
+   "moi": "    if ma == \"count_outcome_x\":\n        return _tinh_nhi_thuc_am(tham_so)",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CM-HE-SO-LOG",
+   "chot": "[G3 NB] bảng độ nhạy nhân hệ số IRR trên thang log",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "ts[\"irr\"] = math.exp(math.log(irr) * he_so)",
+   "moi": "ts[\"irr\"] = irr * he_so",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-DG-HO-BIEN-THE",
+   "chot": "[G6.5] họ thước đo theo biến thể (IRR cho count_outcome)",
+   "tep": "tools/dien_giai_ket_qua.py",
+   "cu": "ho = HO_THUOC_DO_BIEN_THE.get(bien_the_g1(out_dir), {}).get(ng[\"loai\"]) or HO_THUOC_DO[ng[\"loai\"]]",
+   "moi": "ho = HO_THUOC_DO[ng[\"loai\"]]",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-TV-NHAN-THANG-LOG",
+   "chot": "[kịch bản] nhãn MCID so trên thang log khi G3 khoá tỷ số",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "ng[\"gia_tri\"], ng[\"loai\"] in DG.THANG_TY_SO)\n        return DG.NHAN_PHAN_LOAI",
+   "moi": "ng[\"gia_tri\"], False)\n        return DG.NHAN_PHAN_LOAI",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-TV-NHAN-MCID",
+   "chot": "[kịch bản] không nhãn khi G3 không khoá MCID",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if not (ng and ng[\"mcid\"]) or not isinstance(diem, (int, float))",
+   "moi": "if not ng or not isinstance(diem, (int, float))",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-TV-POISSON",
+   "chot": "[bộ sinh] Poisson đếm từng lần đến",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        k += 1\n        t += rng.expovariate(1.0)",
+   "moi": "        k += 2\n        t += rng.expovariate(1.0)",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-TV-GAMMA",
+   "chot": "[bộ sinh] nhiễu Gamma(1/k, k) tạo quá phân tán NB2",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "gamma = rng.gammavariate(1 / k, k) if k > 0 else 1.0",
+   "moi": "gamma = 1.0",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-TV-IRR-NHOM",
+   "chot": "[bộ sinh] IRR áp cho nhóm 1",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "r0 * (irr if g else 1.0) * t * gamma",
+   "moi": "r0 * (irr if not g else 1.0) * t * gamma",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-TV-BO-CUOC",
+   "chot": "[bộ sinh] người bỏ cuộc theo dõi ngắn hơn",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "t = rng.randrange(som, toi_da) if i in bo else toi_da",
+   "moi": "t = toi_da",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-PTD-HANG",
+   "chot": "[PTD] hiệp biến ≤ 1 giá trị sau lọc là hằng",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "if len({r.get(c) for r in hang if r.get(c) not in (None, \"\")}) <= 1]",
+   "moi": "if len({r.get(c) for r in hang if r.get(c) not in (None, \"\")}) <= 0]",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-PTD-CHI-KHI-LOC",
+   "chot": "[PTD] chỉ loại hiệp biến hằng khi có lọc nhóm con",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "if not str(ts.get(\"loc\") or \"\").strip():",
+   "moi": "if not str(ts.get(\"loc\") or \"x\").strip():",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G7-NHANH",
+   "chot": "[G7] khối kết quả đọc loại nhi_thuc_am",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    elif loai == \"nhi_thuc_am\":\n        ra += _khoi_nhi_thuc_am_g6",
+   "moi": "    elif loai == \"nhi_thuc_am_x\":\n        ra += _khoi_nhi_thuc_am_g6",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G7-CHINH-HB",
+   "chot": "[G7] nhãn chính đòi cùng tập hiệp biến",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "cung_hb = [str(x) for x in cot.get(\"covariates\") or []] == [str(x) for x in dac_ta.get(\"covariates\") or []]",
+   "moi": "cung_hb = True",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G7-CHINH-TG",
+   "chot": "[G7] nhãn chính đòi cùng biến thời gian phơi nhiễm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "for k in (\"outcome\", \"nhom\", \"thoi_gian_phoi_nhiem\"))",
+   "moi": "for k in (\"outcome\", \"nhom\"))",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G7-TY-SUAT",
+   "chot": "[G7] cột tỷ suất thô chép ty_suat",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"{_so_g6(v.get('ty_suat'))} |\")",
+   "moi": "f\"{_so_g6(v.get('thoi_gian'))} |\")",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G7-MO-HINH-LA",
+   "chot": "[G7] «theo mô hình là» để bộ đổi số làm tròn số kỳ vọng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "kỳ vọng theo mô hình là \"",
+   "moi": "kỳ vọng theo mô hình \"",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G7-IRR-VAI",
+   "chot": "[G7] nhãn vai gắn vào IRR chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"Ước lượng chính{vai}: tỷ số tỷ suất (IRR)",
+   "moi": "f\"Ước lượng chính: tỷ số tỷ suất (IRR)",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-H6-IRR-THO",
+   "chot": "[hình] forest IRR tách thô/hiệu chỉnh theo hiệp biến",
+   "tep": "tools/hinh_g6.py",
+   "cu": "\"Hiệu chỉnh (nhị thức âm)\" if nb.get(\"hiep_bien\") else \"Thô (nhị thức âm)\")",
+   "moi": "\"Hiệu chỉnh (nhị thức âm)\")",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-H6-CHI-CHINH",
+   "chot": "[hình] phân bố số biến cố chỉ cho lượt chính",
+   "tep": "tools/hinh_g6.py",
+   "cu": "elif dac_thu == \"nhi_thuc_am\" and vai == \"chinh\":",
+   "moi": "elif dac_thu == \"nhi_thuc_am\":",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-H6-QUAN-THE",
+   "chot": "[hình] cùng quần thể ca đầy đủ của G6",
+   "tep": "tools/hinh_g6.py",
+   "cu": "d_ = MNA.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict(\"records\"), y_, nh, hb, tg)",
+   "moi": "d_ = MNA.chuan_bi(nap(study, cot, loc)[cot].fillna(1).to_dict(\"records\"), y_, nh, hb, tg)",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-VB-PHAN-BO",
+   "chot": "[hình] phân bố số biến cố là hình bắt buộc",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "\"bat_buoc\": [\"so_do_luong\", \"phan_bo\"], \"khuyen_nghi\": [\"forest_uoc_luong\", \"thieu\"],",
+   "moi": "\"bat_buoc\": [\"so_do_luong\"], \"khuyen_nghi\": [\"forest_uoc_luong\", \"thieu\"],",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-VB-LUONG",
+   "chot": "[hình] mẫu sơ đồ luồng CONSORT cho nhi_thuc_am",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "MAU_SO_DO_LUONG[\"nhi_thuc_am\"] = MAU_SO_DO_LUONG[\"rct\"]",
+   "moi": "MAU_SO_DO_LUONG[\"nhi_thuc_am_x\"] = MAU_SO_DO_LUONG[\"rct\"]",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-CS-HIEP-BIEN",
+   "chot": "[chỉ mục G6] mang tập hiệp biến của lượt",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "\"hiep_bien\": list((dt_.get(\"cot\") or {}).get(\"covariates\") or []),",
+   "moi": "\"hiep_bien\": [\"x\"],",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-KB-TEN-KET-CUC",
+   "chot": "[kịch bản] tên kết cục nêu khái niệm tuân thủ (G0-AUTO-08)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "ket_cuc = \"Số liều thuốc hạ áp bỏ lỡ (chỉ số tuân thủ dùng thuốc)\"",
+   "moi": "ket_cuc = \"Số liều thuốc hạ áp bỏ lỡ\"",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G6-OFFSET-DUNG",
+   "chot": "[G6] SAP khai offset mà ma trận không có thời gian ⇒ DỪNG",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "if not tg and \"offset\" in sap4:",
+   "moi": "if not tg and \"offset_x\" in sap4:",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G6-MA-NHOM",
+   "chot": "[G6] nhóm phải mã 0/1",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "if ma and set(ma) != {\"0\", \"1\"}:\n        return (f\"biến nhóm `{g}` của từ điển G5 có mã {', '.join(ma)} — tỷ số tỷ suất",
+   "moi": "if False:\n        return (f\"biến nhóm `{g}` của từ điển G5 có mã {', '.join(ma)} — tỷ số tỷ suất",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-G7-ALPHA-PHAN-TAN",
+   "chot": "[G7] hệ số phân tán không viết «α = …» (G7-AUTO-06 coi là mức ý nghĩa)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "hệ số phân tán (bằng 1/θ) = {_so_g6(kq.get('alpha'))}",
+   "moi": "hệ số phân tán (α = 1/θ) = {_so_g6(kq.get('alpha'))}",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-KB-MOC-SPIRIT16",
+   "chot": "[Kịch bản] mốc đánh giá kết cục chính mở đầu bằng thời điểm (SPIRIT 2025 mục 16)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "moc = (\"Tháng 6 (182 ngày) — số liều bỏ lỡ cộng dồn từ ngẫu nhiên hoá, hoặc đến lần đọc hộp cuối khi ngừng theo \"",
+   "moi": "moc = (\"Cộng dồn từ ngẫu nhiên hoá đến tháng 6 (182 ngày), hoặc đến lần đọc hộp cuối khi ngừng theo \"",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-KB-K11-NGAY",
+   "chot": "[Kịch bản] tổng ngày theo dõi trong lời văn nhóm nghìn theo K11",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "gt[f\"nb_ngay{g}\"] = QDSK.viet_so(int(round(float(t_[\"thoi_gian\"]))))",
+   "moi": "gt[f\"nb_ngay{g}\"] = self._so_vn(float(t_[\"thoi_gian\"]), 0)",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
+  },
+  {
+   "ma": "TV4-KB-K11-BIEN-CO",
+   "chot": "[Kịch bản] số biến cố trong lời văn nhóm nghìn theo K11",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "gt[f\"nb_bien_co{g}\"] = QDSK.viet_so(t_.get(\"bien_co\"))",
+   "moi": "gt[f\"nb_bien_co{g}\"] = t_.get(\"bien_co\")",
+   "test": "tests/test_tron_vong_nhi_thuc_am_20261206.py"
   }
  ]
 }

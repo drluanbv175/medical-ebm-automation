@@ -1108,6 +1108,16 @@ def _dac_thu(v: dict) -> Optional[dict]:
                                 + "; cân bằng |SMD| < 0,1, chồng lấn, cỡ mẫu hiệu dụng"),
                 "thu_vien": "stats, sandwich",
                 "bien": f"{v.get('outcome')}/{v.get('exposure')} | điểm xu hướng: {', '.join(v.get('covariates') or [])}"}
+    if v.get("nhi_thuc_am"):  # 06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am)
+        tg = v.get("nb_thoi_gian")
+        return {"nhan": "kết cục đếm — nhị thức âm",
+                "phuong_phap": ("hồi quy nhị thức âm NB2 liên kết log" + (f", offset log({tg})" if tg else "")
+                                + "; θ hợp lý cực đại (MASS::glm.nb); tỷ số tỷ suất (IRR) của nhóm, KTC 95% Wald thang "
+                                  "log; kiểm định tỷ số hợp lý so với Poisson"),
+                "thu_vien": "MASS",
+                "bien": (f"{v.get('outcome')} ~ {v.get('exposure')}"
+                         + "".join(f" + {h}" for h in v.get("covariates") or [])
+                         + (f" + offset(log({tg}))" if tg else ""))}
     if v.get("its"):
         return {"nhan": "chuỗi thời gian ngắt quãng",
                 "phuong_phap": "hồi quy phân đoạn, sai số AR(1), REML, bậc tự do Satterthwaite",
@@ -3780,6 +3790,24 @@ def _bang_diem_xu_huong(v: dict) -> list:
     ]
 
 
+def _bang_nhi_thuc_am(v: dict) -> list:
+    """06/12/2026 (M4): bảng khung A7 của hồi quy nhị thức âm — cùng phân tích với 03_analysis.R thật."""
+    nh, tg = v.get("exposure") or "nhóm", v.get("nb_thoi_gian")
+    return [
+        ("Bảng 2 — Số biến cố, thời gian theo dõi và tỷ suất thô theo nhóm", [
+            ("Nhóm", "Số người", "Số biến cố", "Tổng thời gian theo dõi" if tg else "Số biến cố trung bình",
+             "Tỷ suất thô"),
+            ("[mỗi nhóm một dòng]", "[chạy 02_tables.R]", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Hồi quy nhị thức âm (NB2, SAP §4): tỷ số tỷ suất + KTC 95%", [
+            ("Hệ số", "IRR", "95%CI", "p"),
+            (f"{nh} (1 vs 0) — ước lượng CHÍNH", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            *[(f"{h} (hiệp biến định trước)", "[chạy]", "[chạy]", "[chạy]") for h in v.get("covariates") or []],
+            ("θ (tham số quá phân tán) · LR so với Poisson", "[chạy chay_sap_g6]", "—", "[chạy]"),
+        ]),
+    ]
+
+
 def _dong_py_a7(design_code, exposure, outcome, time_col, dac_thu: Optional[dict] = None) -> list:
     """Hai dòng run_analysis_cli.py / sensitivity_analysis.py của PHẦN 3 — khớp tệp THẬT được sinh (F14, 16/10/2026):
     thiết kế không có thời gian-đến-biến-cố chỉ nhận tệp DẪN ĐƯỜNG, không còn ghi «CLI đầy đủ — lifelines».
@@ -3965,6 +3993,12 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Kết cục chính (outcome) | `{outcome}` | {'1 = có biến cố, 0 = không' if nhi else 'Liên tục, đúng đơn vị đo'} |",
                 f"| Biến mô hình điểm xu hướng | {', '.join(f'`{h}`' for h in v.get('covariates') or [])} | Biến gây "
                 "nhiễu định trước theo ma trận/SAP §5 |"]
+    if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): số biến cố + thời gian theo dõi theo ma trận (ap_nhi_thuc_am)
+        tg = v.get("nb_thoi_gian")
+        return [f"| Nhóm (exposure) | `{exposure}` | 0 = chứng, 1 = can thiệp (từ điển G5) |",
+                f"| Kết cục chính — số biến cố | `{outcome}` | Số nguyên ≥ 0 mỗi người (ma trận, kiểu «dem») |",
+                (f"| Thời gian theo dõi (offset log) | `{tg}` | > 0, đơn vị theo từ điển G5 (ma trận, vai «thoi_gian») |"
+                 if tg else "| Thời gian theo dõi | — | Không offset: mọi người cùng thời gian theo dõi (SAP §4) |")]
     if v.get("canh_tranh"):  # 06/12/2026 (M2): thời gian + mã sự kiện 0/1/2 theo ma trận (ap_canh_tranh)
         return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
                 f"| Kết cục chính — thời gian đến sự kiện | `{time_col}` | Đơn vị theo từ điển G5 (SAP §2) |",
@@ -4010,6 +4044,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_canh_tranh(v)
     elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_diem_xu_huong(v)
+    elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_nhi_thuc_am(v)
     elif v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = TABLE_SHELLS_ITS
     elif outcome_ordinal:
@@ -4088,6 +4124,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
         analysis_name = (f"Điểm xu hướng — {dac_thu['phuong_phap']}; ước lượng chính là "
                          + ("hiệu nguy cơ" if v.get("iptw_kieu") == "nhi_phan" else "hiệu trung bình")
                          + " có trọng số của nhóm")
+    elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Kết cục đếm — {dac_thu['phuong_phap']}; ước lượng chính là tỷ số tỷ suất (IRR) của nhóm"
+                         + (" hiệu chỉnh " + ", ".join(v.get("covariates")) if v.get("covariates") else ""))
 
     lines = [
         "# A7 — R ANALYSIS SCRIPTS + PYTHON CLI + SAP THỰC THI (DRAFT — SKELETON)",
@@ -4466,6 +4505,12 @@ def main():
     # thuộc SAP.
     v["diem_xu_huong"] = (not _loi_hd_pls
                           and "diem_xu_huong" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am): SAP §4 khoá họ «nhi_thuc_am» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R là MASS::glm.nb trên số biến cố, offset log thời gian theo dõi theo vai «thoi_gian» của ma trận
+    # (ap_nhi_thuc_am). Trước bản vá khuôn theo mã chuỗi + effect_type (RCT + RR) sinh hồi quy tỷ lệ nhị phân trên một
+    # biến đếm — G6-AUTO-09 chặn vì họ không thuộc SAP.
+    v["nhi_thuc_am"] = (not _loi_hd_pls
+                        and "nhi_thuc_am" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
     if v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or design_code in ("sr_ma", "qualitative"):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
                                 "đối chứng của chính mình)") if v["paired"] else
@@ -4514,6 +4559,8 @@ def main():
         _ly_do_vai_tro = ap_canh_tranh(v)
     if not _ly_do_vai_tro and v.get("diem_xu_huong"):
         _ly_do_vai_tro = ap_diem_xu_huong(v, out, effect_type)
+    if not _ly_do_vai_tro and v.get("nhi_thuc_am"):
+        _ly_do_vai_tro = ap_nhi_thuc_am(v, sap_text)
     if _ly_do_vai_tro:
         print(f"\n🚧 G6 DỪNG: {_ly_do_vai_tro}")
         for _dong in v.get("detection_log") or []:
@@ -4623,6 +4670,10 @@ def main():
             sps, cb_sps = {}, ["điểm xu hướng IPTW: cú pháp SPSS (LOGISTIC REGRESSION cho điểm xu hướng + GENLIN có trọng "
                                "số, COVB=ROBUST) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước "
                                "theo mô hình hồi quy"]
+        elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): nhị thức âm — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["kết cục đếm nhị thức âm: cú pháp SPSS (GENLIN DISTRIBUTION=NEGBIN(MLE) LINK=LOG, OFFSET "
+                               "= log thời gian theo dõi) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản "
+                               "xem trước theo mô hình hồi quy"]
         elif v.get("paired"):  # 05/12/2026: bản xem trước theo mô hình hồi quy không có cho ghép cặp — không sinh sai
             sps, cb_sps = {}, ["trước–sau ghép cặp: cú pháp SPSS (McNemar / T-TEST PAIRS) do chay_sap_g6 --kiem-cheo sinh "
                                "theo đặc tả SAP, không có bản xem trước theo mô hình hồi quy"]
@@ -4704,6 +4755,9 @@ def main():
             "diem_xu_huong":   bool(v.get("diem_xu_huong")),
             "iptw_kieu":       v.get("iptw_kieu"),
             "iptw_uoc_luong":  v.get("iptw_uoc_luong"),
+            # 06/12/2026 (M4): nhị thức âm — thời gian theo dõi (offset log) theo ma trận (vai «thoi_gian»)
+            "nhi_thuc_am":     bool(v.get("nhi_thuc_am")),
+            "nb_thoi_gian":    v.get("nb_thoi_gian"),
         },
         "scripts_generated": generated_paths,
         "n_scripts":         len(generated_paths),
@@ -4797,6 +4851,47 @@ def ap_diem_xu_huong(v: dict, out: Path, effect_type: str) -> Optional[str]:
     return None
 
 
+def ap_nhi_thuc_am(v: dict, sap_text: str = "") -> Optional[str]:
+    """06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am): SAP §4 khoá họ «nhi_thuc_am» (hồi quy nhị thức âm, kết cục ĐẾM) ⇒
+    nhóm 0/1 (biến phơi nhiễm theo ma trận/SAP §5), kết cục chính là số biến cố, hiệp biến theo ma trận/SAP §5, thời gian
+    theo dõi vào mô hình qua offset log lấy từ vai «thoi_gian» của ma trận mục tiêu–biến — G6 không đoán theo tên biến.
+    SAP §4 nói «offset» mà ma trận không có biến thời gian ⇒ DỪNG (mô hình không offset coi mọi người cùng thời gian theo
+    dõi — tỷ số tỷ suất thành tỷ số số biến cố trung bình, sai khi người bỏ cuộc sớm). Trước bản vá khuôn theo mã chuỗi +
+    effect_type (RCT + RR) sinh hồi quy tỷ lệ nhị phân trên biến đếm — G6-AUTO-09 chặn vì họ không thuộc SAP §4.
+    Trả lý do DỪNG; None khi đi tiếp."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    vt = v.get("vai_tro_ma_tran") or {}
+    g, kc = v.get("exposure"), v.get("outcome")
+    hb = list(v.get("covariates") or [])
+    tg = vt.get("thoi_gian")
+    if not g:
+        return ("SAP §4 khoá hồi quy nhị thức âm nhưng không xác định được biến nhóm (ma trận vai «phoi_nhiem» hoặc SAP "
+                "§5) — G6 không đoán theo tên biến")
+    if not kc:
+        return "SAP §4 khoá hồi quy nhị thức âm nhưng không xác định được kết cục chính (số biến cố — SAP §2/ma trận)"
+    sap4 = HD.bo_dau(HD.muc_than(sap_text, 4)) if sap_text else ""
+    if not tg and "offset" in sap4:
+        return ("SAP §4 khoá hồi quy nhị thức âm có offset log thời gian theo dõi nhưng ma trận mục tiêu–biến không có "
+                "biến thời gian (vai «thoi_gian») — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu "
+                "thêm dòng vai «thoi_gian» rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [b for b in (g, kc, *hb, *([tg] if tg else [])) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến của phân tích nhị thức âm KHÔNG có trong từ điển G5: {', '.join(map(str, vang))}"
+    lua_chon = {str(k).lower(): c for k, c in (v.get("lua_chon_bien") or {}).items()}.get(str(g).lower(), "")
+    ma = [x.split(",", 1)[0].strip() for x in str(lua_chon).split("|") if x.strip()]
+    if ma and set(ma) != {"0", "1"}:
+        return (f"biến nhóm `{g}` của từ điển G5 có mã {', '.join(ma)} — tỷ số tỷ suất của nhóm cần nhóm nhị phân 0 "
+                "(chứng) / 1 (can thiệp); sửa Choices của biến ở G5")
+    v["nb_thoi_gian"] = tg
+    v.setdefault("detection_log", []).append(
+        f"✅ Nhị thức âm THEO MA TRẬN: số biến cố `{kc}`, nhóm `{g}`"
+        + (f", offset log(`{tg}`)" if tg else ", không offset (SAP §4 không khai)")
+        + f" — hiệu chỉnh {', '.join(hb) or 'không hiệp biến'} (SAP §4)")
+    return None
+
+
 #: 06/12/2026 (M3): hàm IPTW nạp ở 00_setup.R khi SAP §4 khoá họ «diem_xu_huong» — CÙNG công thức với bộ máy G6
 #: (`mo_hinh_diem_xu_huong.phan_tich`) và kịch bản kiểm chéo (`phan_tich_thiet_ke_dac_thu.R_DIEM_XU_HUONG`): điểm xu
 #: hướng logistic; trọng số ATE 1/e, 1/(1 − e) hoặc ATT 1, e/(1 − e); GLM có trọng số chỉ gồm nhóm (gaussian ⇒ hiệu,
@@ -4866,6 +4961,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_canh_tranh_with_vars(v)
     if v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW (họ «diem_xu_huong», độc quyền) — trước nhánh effect_type
         return _r03_diem_xu_huong_with_vars(v)
+    if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm (họ «nhi_thuc_am», độc quyền) — trước nhánh RR
+        return _r03_nhi_thuc_am_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -5311,6 +5408,34 @@ source(here::here("scripts", "00_setup.R"))
 # print(range(stats::fitted(kq$ps))); print(round(kq$ess, 1)); print(max(kq$w))   # chồng lấn · ESS Kish · trọng số lớn nhất
 # kq_dn <- diem_xu_huong(df, y = "{y}", g = "{g}", hb = c({hb_r}), uoc = "{khac}", kieu = "{kieu}")   # độ nhạy {khac} (SAP §9)
 message("03_analysis.R (điểm xu hướng IPTW) — Biến: {y}/{g} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_nhi_thuc_am_with_vars(v: dict) -> str:
+    """06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am): HỒI QUY NHỊ THỨC ÂM NB2 (SAP §4 họ «nhi_thuc_am»). Dòng mô hình chính
+    (◆) là `MASS::glm.nb(` trên dữ liệu ĐÃ KHOÁ, ca đầy đủ, offset log thời gian theo dõi (vai «thoi_gian» của ma trận —
+    `ap_nhi_thuc_am`), để G6-AUTO-09 đối chiếu họ «nhi_thuc_am»; ước lượng chính thức (cùng tham số hoá MASS) do
+    chay_sap_g6 chạy và kiểm chéo R/SPSS GENLIN NEGBIN. KHÔNG có glm Poisson ở script này: kiểm định quá phân tán là tỷ
+    số hợp lý trong bộ máy (một glm Poisson cạnh glm.nb là mẫu «chọn Poisson/nhị thức âm theo quá phân tán» — phương
+    pháp NGOÀI PHẠM VI khi SAP không khai)."""
+    y, g, tg = v["outcome"], v["exposure"], v.get("nb_thoi_gian")
+    hb = list(v.get("covariates") or [])
+    ve_phai = " + ".join([g, *hb]) + (f" + offset(log({tg}))" if tg else "")
+    ve_tho = g + (f" + offset(log({tg}))" if tg else "")
+    cot = ", ".join(f'"{c}"' for c in [y, g, *hb, *([tg] if tg else [])])
+    return f"""\
+# 03_analysis.R — HỒI QUY NHỊ THỨC ÂM (SAP §4): kết cục đếm, NB2 liên kết log{', offset log thời gian theo dõi' if tg else ''}
+# Biến: kết cục={y} (số biến cố, nguyên ≥ 0) | nhóm={g} (0/1){f' | thời gian theo dõi={tg} (> 0)' if tg else ''}
+# Hiệp biến định trước (SAP §5): {", ".join(hb) or "không"}
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# d <- df[stats::complete.cases(df[, c({cot})]), ]   # ca đầy đủ (SAP §6)
+# m <- MASS::glm.nb({y} ~ {ve_phai}, data = d)  # ◆ MÔ HÌNH CHÍNH (SAP §4) — nhị thức âm NB2
+# b <- stats::coef(m)[["{g}"]]; se <- sqrt(stats::vcov(m)["{g}", "{g}"])
+# irr <- exp(b); ci_lo <- exp(b - stats::qnorm(0.975) * se); ci_hi <- exp(b + stats::qnorm(0.975) * se)   # IRR + 95%CI Wald
+# print(c(irr = irr, ci_lo = ci_lo, ci_hi = ci_hi, theta = m$theta, alpha = 1 / m$theta))
+# m_tho <- MASS::glm.nb({y} ~ {ve_tho}, data = d)   # độ nhạy không hiệu chỉnh (SAP §9)
+message("03_analysis.R (nhị thức âm) — Biến: {y}/{g}{f'/{tg}' if tg else ''} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

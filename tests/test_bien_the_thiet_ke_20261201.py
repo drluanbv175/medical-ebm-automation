@@ -75,6 +75,10 @@ THAM_SO_HOP_LE = {
     "propensity_weighting": {"tham_so": {"ket_cuc": "nhi_phan", "p0": 0.08, "p1": 0.1064, "ty_le_dieu_tri": 0.3,
                                          "c_statistic": 0.70, "trong_so": "ATE"},
                              "ket_qua": "5653 người (khoảng 1696 người điều trị); lực 80,0% (Austin 2021)"},
+    # 06/12/2026 — kết cục đếm, nhị thức âm (Zhu & Lakkis 2014, phương pháp 3): r0 0,10/ngày, IRR 0,80, k 1,0, μt 170
+    # ngày ⇒ n₀ = (1,96·√V₀ + 0,8416·√V₁)² / ln²0,8 = 335,9 ⇒ 336 mỗi nhóm, 672 người, lực 80,0 %
+    "count_outcome": {"tham_so": {"r0": 0.10, "irr": 0.80, "k": 1.0, "mu_t": 170},
+                      "ket_qua": "672 người phân tích được (336 mỗi nhóm); lực 80,0% (Zhu & Lakkis 2014)"},
 }
 
 
@@ -89,8 +93,8 @@ def _meta(khoi=None, design=None):
 # ─────────────────────────────────────────────────────────────────────────────────────── sổ biến thể
 def test_so_bien_the_hop_le():
     # 06/12/2026: + repeated_measures (M1), + competing_risks (nguy cơ cạnh tranh, M2),
-    # + propensity_weighting (IPTW, M3)
-    assert len(BT.BIEN_THE) == 15
+    # + propensity_weighting (IPTW, M3), + count_outcome (kết cục đếm nhị thức âm, M4)
+    assert len(BT.BIEN_THE) == 16
     for ma, bt in BT.BIEN_THE.items():
         assert set(bt["ma_chuoi"]) <= S.MA_THIET_KE_CHUOI, ma
         assert S.ma_thiet_ke_chuoi(ma) is None, f"{ma} trùng mã chuỗi — pin không bị G1-AUTO-02c chặn"

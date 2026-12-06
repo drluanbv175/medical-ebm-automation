@@ -1960,6 +1960,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_canh_tranh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "canh_tranh" else "")
     elif loai == "diem_xu_huong":
         ra += _khoi_diem_xu_huong_g6(kq, nguon, f" — {nhan[0]}" if chinh == "diem_xu_huong" else "")
+    elif loai == "nhi_thuc_am":
+        ra += _khoi_nhi_thuc_am_g6(kq, nguon, f" — {nhan[0]}" if chinh == "nhi_thuc_am" else "")
     else:
         return []
     return ra + [""]
@@ -2148,6 +2150,72 @@ def _khoi_diem_xu_huong_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     if c:
         ra += ["", f"Ước lượng chính{vai}: {_TEN_HIEU_UNG_IPTW_G6.get(chinh, chinh).lower()} có trọng số ({uoc}) = "
                    f"{_so_g6(c.get('uoc'))} (95% CI {_ci_g6(c.get('ci_95'))}), p = {_p_g6(c.get('p'))} {N}  "]
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+#: nhãn hệ số của mô hình nhị thức âm (thang log) — hằng số và nhóm; hiệp biến in tên cột kèm vai «hiệu chỉnh»
+_NHAN_HE_SO_NB_G6 = {"hang_so": "Hằng số (log tỷ suất của nhóm 0 khi hiệp biến bằng 0)"}
+
+
+def _khoi_nhi_thuc_am_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Nhị thức âm — kết cục ĐẾM có thời gian phơi nhiễm (`phan_tich_thiet_ke_dac_thu.nhi_thuc_am` = hồi quy NB2 liên
+    kết log, offset log thời gian) — 06/12/2026 (G6 phương án b, trọn vòng rct_nhi_thuc_am): G7 không đọc loại này nên
+    §3 kết cục chính của bản thảo chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`),
+    không tự lấy mũ hệ số hiệp biến. CONSORT 2025 mục kết quả theo nhóm + ước lượng hiệu ứng: TỪNG nhóm có số biến cố,
+    tổng thời gian phơi nhiễm và tỷ suất thô (`ty_suat_tho`); ước lượng chính là tỷ số tỷ suất của nhóm (`irr`) kèm KTC
+    95%; kèm tham số phân tán θ, kiểm định quá phân tán so với Poisson và số người không có biến cố quan sát/kỳ vọng —
+    bằng chứng cho lựa chọn nhị thức âm (Gardner 1995, PMID 7501743; Keene 2007, PMID 17230434)."""
+    N = NHAN_DOI_CHIEU_G6
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    cot_nhom = str(cot.get("nhom") or "nhóm")
+    cot_tg = str(cot.get("thoi_gian_phoi_nhiem") or "")
+    hb = [str(x) for x in cot.get("covariates") or []]
+    nn = kq.get("n_nhom") if isinstance(kq.get("n_nhom"), dict) else {}
+    ra = [f"Hồi quy nhị thức âm cho kết cục đếm (G6, `{nguon}`): {_so_g6(kq.get('n'))} người (nhóm 0: "
+          f"{_so_g6(nn.get('0'))}; nhóm 1: {_so_g6(nn.get('1'))}); {_mot_dong(kq.get('phuong_phap'), 260)} {N}  "]
+    if hb:
+        ra.append(f"Mô hình hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn "
+                  f"theo phần phân tích đa biến của SAP đã khoá) {N}  ")
+    ts = kq.get("ty_suat_tho") if isinstance(kq.get("ty_suat_tho"), dict) else {}
+    if ts:
+        don_vi = f"đơn vị của biến `{_mot_dong(cot_tg, 60)}`" if cot_tg else "đơn vị thời gian của đề cương"
+        ra += ["", f"*Số biến cố, thời gian phơi nhiễm và tỷ suất thô theo nhóm (thời gian tính theo {don_vi}):*  ", "",
+               "| Nhóm | Số biến cố | Tổng thời gian phơi nhiễm | Tỷ suất thô (biến cố / đơn vị thời gian) |",
+               "|---|---|---|---|"]
+        for g in ("0", "1"):
+            v = ts.get(g) if isinstance(ts.get(g), dict) else {}
+            ra.append(f"| Nhóm {g} (n = {_so_g6(nn.get(g))}) | {_so_g6(v.get('bien_co'))} | {_so_g6(v.get('thoi_gian'))} | "
+                      f"{_so_g6(v.get('ty_suat'))} |")
+    hs = kq.get("he_so") if isinstance(kq.get("he_so"), dict) else {}
+    if hs:
+        ra += ["", "*Hệ số của mô hình (thang log — log tỷ số tỷ suất):*  ", "",
+               "| Hệ số | Ước lượng (log) | Sai số chuẩn | 95% CI (log) | p |", "|---|---|---|---|---|"]
+        for k, v in hs.items():
+            if not isinstance(v, dict):
+                continue
+            ten = _NHAN_HE_SO_NB_G6.get(k) or (f"Nhóm phơi nhiễm `{_mot_dong(cot_nhom, 60)}` (1 so với 0)" if k == "nhom"
+                                               else f"`{_mot_dong(k, 60)}` (hiệp biến hiệu chỉnh)")
+            ra.append(f"| {ten} | {_so_g6(v.get('uoc'))} | {_so_g6(v.get('se'))} | {_ci_g6(v.get('ci_95'))} | "
+                      f"{_p_g6(v.get('p'))} |")
+    irr = kq.get("irr") if isinstance(kq.get("irr"), dict) else {}
+    if irr:
+        ra += ["", f"Ước lượng chính{vai}: tỷ số tỷ suất (IRR) của nhóm `{_mot_dong(cot_nhom, 60)}` (nhóm 1 so với nhóm 0) "
+                   f"= {_so_g6(irr.get('uoc'))} (95% CI {_ci_g6(irr.get('ci_95'))}), p = {_p_g6(irr.get('p'))} {N}  "]
+    th = kq.get("theta") if isinstance(kq.get("theta"), dict) else {}
+    qp = kq.get("qua_phan_tan") if isinstance(kq.get("qua_phan_tan"), dict) else {}
+    if th.get("uoc") is not None:
+        # KHÔNG viết «α = …»: trong bản thảo α là mức ý nghĩa đã chốt (G7-AUTO-06 đối chiếu mọi «α = số» với SAP §12)
+        ra.append(f"Tham số hình dạng của nhị thức âm (θ) = {_so_g6(th.get('uoc'))} (sai số chuẩn "
+                  f"{_so_g6(th.get('se'))}); hệ số phân tán (bằng 1/θ) = {_so_g6(kq.get('alpha'))} {N}  ")
+    if qp.get("p") is not None:
+        ra.append(f"Kiểm định tỷ số hợp lý nhị thức âm so với Poisson (quá phân tán): thống kê (LR) = "
+                  f"{_so_g6(qp.get('lr'))}, p = {_p_g6(qp.get('p'))} {N}  ")
+    s0 = kq.get("so_0") if isinstance(kq.get("so_0"), dict) else {}
+    if s0.get("quan_sat") is not None:
+        # «mô hình <số>» bị bộ đổi số coi là số hiệu tham chiếu (giữ 15 chữ số lẻ) ⇒ «theo mô hình là <số>»
+        ra.append(f"Số người không có biến cố nào: quan sát {_so_g6(s0.get('quan_sat'))}, kỳ vọng theo mô hình là "
+                  f"{_so_g6(s0.get('ky_vong'))} {N}  ")
     ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
     return ra
 
@@ -2597,6 +2665,15 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
         cung_hb = [str(x) for x in cot.get("hiep_bien") or []] == [str(x) for x in dac_ta.get("covariates") or []]
         cung_uoc = str(dt_dx.get("uoc_luong") or "ATE") == str(dac_ta.get("uoc_luong") or "ATE")
         return "diem_xu_huong" if cung and cung_hb and cung_uoc else None
+    # 06/12/2026 (G6 phương án b — nhị thức âm): SAP §4 khoá NB2 có offset thời gian phơi nhiễm; tóm tắt phải cùng kết
+    # cục · nhóm · biến thời gian phơi nhiễm VÀ cùng tập hiệp biến với đặc tả vai «chinh» (lượt thô không hiệu chỉnh của
+    # §9 ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "nhi_thuc_am" and tt.get("loai_dac_thu") == "nhi_thuc_am":
+        dt_nb = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_nb.get("cot") if isinstance(dt_nb.get("cot"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("outcome", "nhom", "thoi_gian_phoi_nhiem"))
+        cung_hb = [str(x) for x in cot.get("covariates") or []] == [str(x) for x in dac_ta.get("covariates") or []]
+        return "nhi_thuc_am" if cung and cung_hb else None
     if dac_ta.get("loai_dac_thu"):
         return None
     if dac_ta.get("pls_sem"):  # 23/11/2026: PLS-SEM — phân tích chính là khối pls_sem của tóm tắt (nếu có)

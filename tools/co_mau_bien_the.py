@@ -97,6 +97,19 @@ tính lại:
     thật), ca minh hoạ Bảng 1 của bài và hàm hai tỷ lệ của G3 khi π = 0,5
     (tests/test_tron_vong_diem_xu_huong_20261206.py).
 
+  • count_outcome (06/12/2026, phần B M4 đánh giá cổng G6 — kịch bản trọn vòng rct_nhi_thuc_am) — hai nhóm song song,
+    kết cục là SỐ BIẾN CỐ mỗi người trong thời gian theo dõi (có thể khác nhau giữa người), phân tích chính là hồi quy
+    nhị thức âm NB2 với offset log thời gian theo dõi; ước lượng chính là tỷ số tỷ suất (IRR). Zhu & Lakkis (Stat Med
+    2014;33:376–87, PMID 24038204), kiểm định Wald của log IRR:
+        n₀ = (z₁₋α/₂·√V₀ + z₁₋β·√V₁)² / log²(r₁/r₀),  n₁ = θ·n₀
+        V₁ = (1/μt)·(1/r₀ + 1/(θ·r₁)) + (1 + θ)·k/θ
+    r₀, r₁ tỷ suất biến cố mỗi đơn vị thời gian của nhóm chứng và nhóm can thiệp (r₁ = IRR·r₀), μt thời gian theo dõi
+    trung bình mỗi người, θ = n₁/n₀, k tham số phân tán (Var(Y) = μ + k·μ²; k = 0 là Poisson). V₀ là phương sai dưới
+    giả thuyết không theo ba cách của bài: (1) r₀ cho cả hai nhóm, (2) V₀ = V₁, (3) tỷ suất gộp r̃ = (r₀ + θ·r₁)/(1 + θ)
+    cho cả hai nhóm — bài cho thấy phương pháp 2 và 3 chính xác hơn phương pháp 1 trong mô phỏng; mặc định 3. Công thức
+    tái dựng khớp mọi ô đã đối chiếu của Bảng 1 của bài (27 ô M1/M2/M3, kể cả IRR > 1 và k tới 1,5 —
+    tests/test_tron_vong_nhi_thuc_am_20261206.py). Lực của N đã khai: Φ([√n₀·|log IRR| − z₁₋α/₂·√V₀]/√V₁).
+
 CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, case_series, MR kết cục nhị phân, và trước–sau KHÔNG
 ghép cặp — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
@@ -113,6 +126,7 @@ tính không bịa tham số.
     python3 tools/co_mau_bien_the.py do-lap --sd 20 --tuong-quan 0.5 --hieu-ung -1 --thoi-diem 0 2 4 6
     python3 tools/co_mau_bien_the.py canh-tranh --shr 1.33 --psi 0.07 --ty-le-nhom 0.5
     python3 tools/co_mau_bien_the.py iptw --p0 0.08 --p1 0.1064 --ty-le-dieu-tri 0.3 --c 0.70
+    python3 tools/co_mau_bien_the.py nhi-thuc-am --r0 0.10 --irr 0.80 --k 1.0 --mu-t 170
 """
 
 from __future__ import annotations
@@ -130,7 +144,8 @@ _N = NormalDist()
 
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
-                       "before_after", "repeated_measures", "competing_risks", "propensity_weighting")
+                       "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
+                       "count_outcome")
 BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "case_series")
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
@@ -141,7 +156,8 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "before_after": "Dupont & Plummer 1990, PMID 2161310; Connor 1987, PMID 3567305",
                  "repeated_measures": "Heo & Leon 2010, PMID 20496206; Heo & Leon 2009, PMID 19153969",
                  "competing_risks": "Latouche 2004, PMID 15490425; Tanaka 2024, PMID 38910129",
-                 "propensity_weighting": "Austin 2021, PMID 34510501; Fleiss 1980, PMID 26625475"}
+                 "propensity_weighting": "Austin 2021, PMID 34510501; Fleiss 1980, PMID 26625475",
+                 "count_outcome": "Zhu & Lakkis 2014, PMID 24038204"}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -150,7 +166,7 @@ NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan"
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
            "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2,
-           "propensity_weighting": 2}
+           "propensity_weighting": 2, "count_outcome": 2}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
@@ -926,6 +942,127 @@ def _tinh_iptw(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
 
 
+# ───────────────────────────────────────────── kết cục đếm, hồi quy nhị thức âm có offset thời gian (Zhu & Lakkis 2014)
+#: 06/12/2026 (phần B M4 đánh giá cổng G6 — kịch bản trọn vòng rct_nhi_thuc_am). Ba cách tính phương sai dưới H0 của
+#: bài: 1 = tỷ suất nhóm chứng cho cả hai nhóm · 2 = bằng phương sai dưới H1 · 3 = tỷ suất gộp có trọng số phân bổ.
+#: Bài khuyên phương pháp 2 hoặc 3 (chính xác hơn phương pháp 1 trong mô phỏng của bài) — mặc định 3.
+PHUONG_PHAP_NB = (1, 2, 3)
+N_NB_TOI_DA = 10_000_000
+
+
+def _v_nb(mu_t: float, r_a: float, r_b: float, theta: float, k: float) -> float:
+    """Phương sai (nhân n₀) của log tỷ số tỷ suất ước lượng bằng hồi quy nhị thức âm — Zhu & Lakkis 2014:
+    V = (1/μt)·(1/r_a + 1/(θ·r_b)) + (1 + θ)·k/θ. r_a, r_b là tỷ suất của nhóm chứng và nhóm can thiệp dùng cho phương
+    sai đó; θ = n₁/n₀; k là tham số phân tán (Var(Y) = μ + k·μ²)."""
+    return (1 / mu_t) * (1 / r_a + 1 / (theta * r_b)) + (1 + theta) * k / theta
+
+
+def _kiem_nb(r0: float, irr: float, k: float, mu_t: float, theta: float, alpha: float, phuong_phap: int) -> None:
+    if not (r0 > 0 and math.isfinite(r0)) or not (irr > 0 and math.isfinite(irr)) or abs(irr - 1) < 1e-9:
+        raise ValueError("r0 phải > 0 và irr phải > 0, ≠ 1")
+    if not (k >= 0 and math.isfinite(k)):
+        raise ValueError("k (tham số phân tán, Var = μ + kμ²) phải ≥ 0 — k = 0 là Poisson")
+    if not (mu_t > 0 and math.isfinite(mu_t)) or not (theta > 0 and math.isfinite(theta)) or not 0 < alpha < 1:
+        raise ValueError("mu_t (thời gian theo dõi trung bình) và ty_le_phan_bo (θ = n₁/n₀) phải > 0; 0 < alpha < 1")
+    if phuong_phap not in PHUONG_PHAP_NB:
+        raise ValueError(f"phuong_phap phải là một trong {PHUONG_PHAP_NB} (Zhu & Lakkis 2014)")
+
+
+def _v0_v1_nb(r0: float, irr: float, k: float, mu_t: float, theta: float, phuong_phap: int) -> tuple:
+    r1 = r0 * irr
+    v1 = _v_nb(mu_t, r0, r1, theta, k)
+    if phuong_phap == 1:
+        v0 = _v_nb(mu_t, r0, r0, theta, k)
+    elif phuong_phap == 2:
+        v0 = v1
+    else:
+        r_gop = (r0 + theta * r1) / (1 + theta)
+        v0 = _v_nb(mu_t, r_gop, r_gop, theta, k)
+    return v0, v1
+
+
+def luc_nhi_thuc_am(n: float, r0: float, irr: float, k: float, mu_t: float, theta: float = 1.0,
+                    alpha: float = 0.05, phuong_phap: int = 3) -> float:
+    """Lực hai phía với TỔNG `n` người (n₀ = n/(1 + θ) ở nhóm chứng) — nghịch đảo đúng công thức của Zhu & Lakkis 2014:
+    Φ([√n₀·|log IRR| − z₁₋α/₂·√V₀] / √V₁)."""
+    _kiem_nb(r0, irr, k, mu_t, theta, alpha, phuong_phap)
+    if not n > 0:
+        raise ValueError("tổng số người phải > 0")
+    v0, v1 = _v0_v1_nb(r0, irr, k, mu_t, theta, phuong_phap)
+    n0 = n / (1 + theta)
+    return _N.cdf((math.sqrt(n0) * abs(math.log(irr)) - _N.inv_cdf(1 - alpha / 2) * math.sqrt(v0)) / math.sqrt(v1))
+
+
+def co_mau_nhi_thuc_am(r0: float, irr: float, k: float, mu_t: float, theta: float = 1.0, alpha: float = 0.05,
+                       luc: float = 0.80, phuong_phap: int = 3) -> Dict[str, Any]:
+    """Zhu & Lakkis 2014 (PMID 24038204): n₀ = ⌈(z₁₋α/₂·√V₀ + z₁₋β·√V₁)² / log²(IRR)⌉ người nhóm chứng,
+    n₁ = ⌈θ·n₀⌉ người nhóm can thiệp; N = n₀ + n₁ người PHÂN TÍCH ĐƯỢC. μt là thời gian theo dõi trung bình mỗi
+    người (cùng đơn vị thời gian với tỷ suất r0) — người bỏ cuộc sớm vẫn vào phân tích với offset log thời gian
+    thực của họ, nên μt đã gồm phần theo dõi ngắn lại; người mất hẳn (không có số liệu) bù riêng ở G3."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    _kiem_nb(r0, irr, k, mu_t, theta, alpha, phuong_phap)
+    v0, v1 = _v0_v1_nb(r0, irr, k, mu_t, theta, phuong_phap)
+    thuc = (_N.inv_cdf(1 - alpha / 2) * math.sqrt(v0) + _N.inv_cdf(luc) * math.sqrt(v1)) ** 2 / math.log(irr) ** 2
+    n0 = max(2, math.ceil(thuc - 1e-9))
+    n1 = max(2, math.ceil(theta * n0 - 1e-9))
+    if n0 + n1 > N_NB_TOI_DA:
+        raise ValueError(f"cỡ mẫu vượt {N_NB_TOI_DA} người — kiểm lại IRR/tỷ suất/độ phân tán")
+    return {"n": n0 + n1, "n0": n0, "n1": n1, "n0_thuc": thuc, "v0": v0, "v1": v1, "r1": r0 * irr,
+            "bien_co_ky_vong": (n0 * r0 + n1 * r0 * irr) * mu_t,
+            "luc": luc_nhi_thuc_am(n0 + n1, r0, irr, k, mu_t, theta, alpha, phuong_phap)}
+
+
+def _tinh_nhi_thuc_am(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh kết cục đếm của `tinh` (Zhu & Lakkis 2014): r0 (tỷ suất biến cố nhóm chứng mỗi đơn vị thời gian), irr
+    (hoặc r1), k (tham số phân tán), mu_t (thời gian theo dõi trung bình mỗi người, cùng đơn vị với r0); tuỳ chọn
+    ty_le_phan_bo θ = n₁/n₀ (mặc định 1), phuong_phap 1|2|3 (mặc định 3), n (TỔNG số người đã khai), alpha, luc."""
+    loi: List[str] = []
+    if _so(tham_so.get("irr")) is None and _so(tham_so.get("r1")) is not None and _so(tham_so.get("r0")):
+        tham_so = {**tham_so, "irr": _so(tham_so["r1"]) / _so(tham_so["r0"])}
+    so: Dict[str, Optional[float]] = {}
+    for khoa, nhan in (("r0", "tỷ suất biến cố ở nhóm chứng mỗi đơn vị thời gian (y văn/nghiên cứu thử)"),
+                       ("irr", "tỷ số tỷ suất cần phát hiện, ≠ 1 (hoặc khai «r1» cùng r0)"),
+                       ("k", "tham số phân tán của nhị thức âm (Var = μ + kμ²; y văn, nghiên cứu thử hoặc giả định ghi "
+                             "rõ)"),
+                       ("mu_t", "thời gian theo dõi trung bình dự kiến mỗi người, cùng đơn vị thời gian với r0")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    pp_raw = tham_so.get("phuong_phap", 3)
+    pp = _so(pp_raw)
+    if pp is None or int(pp) != pp or int(pp) not in PHUONG_PHAP_NB:
+        loi.append(f"co_mau.tham_so.phuong_phap phải là 1, 2 hoặc 3 (Zhu & Lakkis 2014; đang là «{pp_raw}»)")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    pp = int(pp)
+    theta = _so(tham_so.get("ty_le_phan_bo"))
+    theta = 1.0 if theta is None else theta
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    n_khai = _so(tham_so.get("n"))
+    try:
+        kq = co_mau_nhi_thuc_am(so["r0"], so["irr"], so["k"], so["mu_t"], theta, alpha, luc, pp)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 4:
+                raise ValueError("n (tổng số người) phải là số nguyên ≥ 4")
+            luc_khai = luc_nhi_thuc_am(n_khai, so["r0"], so["irr"], so["k"], so["mu_t"], theta, alpha, pp)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (Zhu & Lakkis 2014) — cần ≥ "
+                           f"{_nghin(kq['n'])} người")
+            n0 = round(n_khai / (1 + theta))
+            kq = {**kq, "n": int(n_khai), "n0": n0, "n1": int(n_khai) - n0, "luc": luc_khai}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    phan_bo = "phân bổ 1:1" if abs(theta - 1) < 1e-12 else f"tỷ lệ phân bổ can thiệp/chứng {_vs(theta)}"
+    mo_ta = (f"{_nghin(kq['n'])} người ({_nghin(kq['n0'])} nhóm chứng, {_nghin(kq['n1'])} nhóm can thiệp), tính theo "
+             f"Zhu & Lakkis 2014 cho hồi quy nhị thức âm có offset thời gian theo dõi (phương pháp {pp} của bài cho "
+             f"phương sai dưới giả thuyết không); lực mẫu {_pt(kq['luc'])} phát hiện tỷ số tỷ suất {_vs(so['irr'])} "
+             f"với tỷ suất nhóm chứng {_vs(so['r0'])} mỗi đơn vị thời gian, thời gian theo dõi trung bình "
+             f"{_vs(so['mu_t'])}, tham số phân tán k = {_vs(so['k'])} ({phan_bo}, α hai phía {_vs(alpha)})")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -979,6 +1116,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_canh_tranh(tham_so)
     if ma == "propensity_weighting":
         return _tinh_iptw(tham_so)
+    if ma == "count_outcome":
+        return _tinh_nhi_thuc_am(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -1127,10 +1266,10 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
                  "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
-                 "competing_risks": "n", "propensity_weighting": "n"}
+                 "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
                   "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
-                  "competing_risks": "shr", "propensity_weighting": "hieu_ung"}
+                  "competing_risks": "shr", "propensity_weighting": "hieu_ung", "count_outcome": "irr"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,
@@ -1181,6 +1320,14 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
             shr = _so(ts.get("shr"))
             if shr is not None and shr > 0:
                 ts["shr"] = math.exp(math.log(shr) * he_so)
+        elif ma == "count_outcome":
+            # tỷ số tỷ suất: nhân hệ số trên thang LOG như SHR; «r1» đổi về irr trước
+            irr, r0 = _so(ts.get("irr")), _so(ts.get("r0"))
+            if irr is None and r0 and _so(ts.get("r1")) is not None:
+                irr = _so(ts["r1"]) / r0
+            if irr is not None and irr > 0:
+                ts["irr"] = math.exp(math.log(irr) * he_so)
+                ts.pop("r1", None)
         elif _so(ts.get(_KHOA_HIEU_UNG[ma])) is not None:
             ts[_KHOA_HIEU_UNG[ma]] = _so(ts[_KHOA_HIEU_UNG[ma]]) * he_so
     kq = tinh(ma, ts)
@@ -1200,7 +1347,7 @@ def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Op
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Bộ tính cỡ mẫu riêng cho biến thể thiết kế (stepped-wedge, Simon, MR, "
                                              "bắt chéo, chuỗi thời gian ngắt quãng, trước–sau ghép cặp, đo lặp, "
-                                             "nguy cơ cạnh tranh, điểm xu hướng IPTW).")
+                                             "nguy cơ cạnh tranh, điểm xu hướng IPTW, kết cục đếm nhị thức âm).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     sw = sub.add_parser("stepped-wedge", help="Hussey & Hughes 2007")
     sw.add_argument("--buoc", type=int, required=True)
@@ -1269,9 +1416,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     ip.add_argument("--trong-so", choices=TRONG_SO_IPTW, default="ATE")
     ip.add_argument("--alpha", type=float, default=0.05)
     ip.add_argument("--luc", type=float, default=0.80)
+    nb = sub.add_parser("nhi-thuc-am", help="kết cục đếm — hồi quy nhị thức âm có offset (Zhu & Lakkis 2014)")
+    nb.add_argument("--r0", type=float, required=True, help="tỷ suất biến cố nhóm chứng mỗi đơn vị thời gian")
+    nb.add_argument("--irr", type=float, required=True, help="tỷ số tỷ suất cần phát hiện")
+    nb.add_argument("--k", type=float, required=True, help="tham số phân tán (Var = μ + kμ²)")
+    nb.add_argument("--mu-t", type=float, required=True, help="thời gian theo dõi trung bình mỗi người (cùng đơn vị)")
+    nb.add_argument("--ty-le-phan-bo", type=float, default=1.0, help="θ = n₁/n₀")
+    nb.add_argument("--phuong-phap", type=int, choices=PHUONG_PHAP_NB, default=3)
+    nb.add_argument("--alpha", type=float, default=0.05)
+    nb.add_argument("--luc", type=float, default=0.80)
     a = ap.parse_args(argv)
     try:
-        if a.lenh == "iptw":
+        if a.lenh == "nhi-thuc-am":
+            kq = tinh("count_outcome", {"r0": a.r0, "irr": a.irr, "k": a.k, "mu_t": a.mu_t,
+                                        "ty_le_phan_bo": a.ty_le_phan_bo, "phuong_phap": a.phuong_phap,
+                                        "alpha": a.alpha, "luc": a.luc})
+            if kq["loi"]:
+                raise ValueError("; ".join(kq["loi"]))
+            print(f"Kết cục đếm (nhị thức âm): {kq['mo_ta']}")
+        elif a.lenh == "iptw":
             lien = a.sd is not None or a.hieu_ung is not None
             tsx = {"ket_cuc": "lien_tuc" if lien else "nhi_phan", "ty_le_dieu_tri": a.ty_le_dieu_tri,
                    "c_statistic": a.c, "trong_so": a.trong_so, "alpha": a.alpha, "luc": a.luc}
@@ -1332,8 +1495,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"❌ {exc}")
         return 1
     print("Tham số (effect size, ICC, p0/p1, ρ²/β_yx, σ/ρ của chuỗi, tương quan trước–sau, tỷ lệ cặp bất tương hợp, "
-          "hiệu độ dốc và tương quan trong người, tỷ lệ điều trị và c-statistic của mô hình điểm xu hướng) phải có "
-          "nguồn — cần bác sĩ kiểm chứng.")
+          "hiệu độ dốc và tương quan trong người, tỷ lệ điều trị và c-statistic của mô hình điểm xu hướng, tỷ suất "
+          "nhóm chứng và tham số phân tán) phải có nguồn — cần bác sĩ kiểm chứng.")
     return 0
 
 

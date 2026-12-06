@@ -411,7 +411,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     truoc_sau (05/12/2026): trước–sau ghép cặp, mỗi dòng MỘT người đo hai lần — xem `_sinh_truoc_sau`. do_lap
     (06/12/2026): RCT đo lặp dạng rộng, mỗi dòng MỘT người đo ở mọi mốc — xem `_sinh_do_lap`. canh_tranh (06/12/2026):
     thời gian đến biến cố quan tâm khi có biến cố cạnh tranh, mã 0/1/2 — xem `_sinh_canh_tranh`. diem_xu_huong
-    (06/12/2026): thuần tập có nhiễu do chỉ định cho phân tích IPTW — xem `_sinh_diem_xu_huong`."""
+    (06/12/2026): thuần tập có nhiễu do chỉ định cho phân tích IPTW — xem `_sinh_diem_xu_huong`. nhi_thuc_am
+    (06/12/2026): RCT kết cục ĐẾM quá phân tán, thời gian theo dõi khác nhau giữa người — xem `_sinh_nhi_thuc_am`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -452,6 +453,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     dx = bien_the.get("diem_xu_huong")
     if dx:
         _sinh_diem_xu_huong(rows, dx, rng)
+    nb = bien_the.get("nhi_thuc_am")
+    if nb and pn:
+        _sinh_nhi_thuc_am(rows, nb, pn, rng)
     sc = bien_the.get("song_con")
     if sc and pn:
         toi_da = float(sc.get("toi_da") or 36)
@@ -708,6 +712,43 @@ def _sinh_diem_xu_huong(rows: List[Dict[str, Any]], dx: Mapping[str, Any], rng: 
     for r, lx, lk in zip(rows, lp_x, lp_k):
         r[nhom] = 1 if rng.random() < 1 / (1 + math.exp(-(a0 + lx))) else 0
         r[kc] = 1 if rng.random() < min(0.95, b0 * math.exp(lk) * (rr if r[nhom] else 1.0)) else 0
+
+
+def _poisson(rng: random.Random, lam: float) -> int:
+    """Số đếm Poisson(λ) bằng đếm số lần đến của quá trình Poisson trong khoảng dài λ (khoảng cách giữa hai lần đến ~
+    mũ(1)) — chính xác, O(λ); λ của bộ sinh kết cục đếm vài chục nên đủ nhanh, không cần numpy."""
+    k, t = 0, rng.expovariate(1.0)
+    while t <= lam:
+        k += 1
+        t += rng.expovariate(1.0)
+    return k
+
+
+def _sinh_nhi_thuc_am(rows: List[Dict[str, Any]], nb: Mapping[str, Any], pn: str, rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho RCT kết cục ĐẾM phân tích bằng hồi quy nhị thức âm (06/12/2026), mỗi dòng MỘT người.
+
+    Nhóm (`pn`: 1 = can thiệp, 0 = chứng) cân bằng 1:1 rồi xáo. Thời gian theo dõi: `toi_da` ngày, trừ đúng
+    round(bo_cuoc·n) người (chọn ngẫu nhiên) ngừng ở ngày đều trong [bo_cuoc_som, toi_da) — cột `hoan_thanh` 1/0.
+    Kết cục sinh ĐÚNG mô hình NB2 mà bộ máy G6 ước lượng và bộ tính G3 (Zhu & Lakkis 2014) giả định: γᵢ ~ Gamma(1/k,
+    k) (trung bình 1, phương sai k), Yᵢ | γᵢ ~ Poisson(r₀·IRR^nhóm·tᵢ·γᵢ) ⇒ Var(Yᵢ) = μᵢ + k·μᵢ² (k = α = 1/θ của
+    MASS::glm.nb). Số biến cố là số LIỀU bỏ lỡ của phác đồ một liều mỗi ngày nên không vượt số ngày theo dõi (chặn —
+    với r₀ = 0,10, k = 1 xác suất chạm chặn cỡ 1e-5, không làm lệch phân phối). Hiệp biến không vào mô hình sinh (thử
+    nghiệm ngẫu nhiên: hiệu chỉnh chỉ tăng độ chính xác). Không dùng lâm sàng."""
+    n = len(rows)
+    nhom = [i % 2 for i in range(n)]
+    rng.shuffle(nhom)
+    toi_da = int(nb["toi_da"])
+    som = int(nb.get("bo_cuoc_som") or 1)
+    bo = set(rng.sample(range(n), min(n, round(float(nb.get("bo_cuoc") or 0.0) * n))))
+    r0, irr, k = float(nb["r0"]), float(nb["irr"]), float(nb["k"])
+    for i, (r, g) in enumerate(zip(rows, nhom)):
+        r[pn] = g
+        t = rng.randrange(som, toi_da) if i in bo else toi_da
+        gamma = rng.gammavariate(1 / k, k) if k > 0 else 1.0
+        r[nb["thoi_gian"]] = t
+        r[nb["ket_cuc"]] = min(t, _poisson(rng, r0 * (irr if g else 1.0) * t * gamma))
+        if nb.get("hoan_thanh"):
+            r[nb["hoan_thanh"]] = 0 if i in bo else 1
 
 
 def _sinh_pls_sem(rows: List[Dict[str, Any]], ps: Mapping[str, Any], rng: random.Random) -> None:
@@ -2398,7 +2439,8 @@ class TronVong:
     THUOC_DO = ("pr_hieu_chinh", "pr_tho", "hieu_so_nguy_co", "or_hieu_chinh", "or_tho", "ty_le", "auc", "do_nhay",
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
-                "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr")
+                "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
+                "nb_irr")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2517,6 +2559,13 @@ class TronVong:
             if lay == "dx_rd":
                 return kq(t.get("uoc"), t.get("ci_95"), t.get("p"), f"{gate}_ket_qua.md", 1, 100.0)
             return kq(t.get("ty_so"), t.get("ty_so_ci_95"), t.get("p"), tep_tom, 2)
+        if lay == "nb_irr":
+            # 06/12/2026 (trọn vòng rct_nhi_thuc_am): hồi quy nhị thức âm — tỷ số tỷ suất (IRR) của NHÓM, KTC 95% Wald
+            # thang log. Chỉ đọc khi tóm tắt là lượt nhị thức âm.
+            if tom.get("loai_dac_thu") != "nhi_thuc_am":
+                return None
+            t = dt.get("irr") or {}
+            return kq(t.get("uoc"), t.get("ci_95"), t.get("p"), tep_tom, 2)
         if lay == "pls_beta":  # 23/11/2026: hệ số đường dẫn của giả thuyết chính (đường dẫn khai ở bien_the.pls_sem)
             dd = ((self.kb.get("bien_the") or {}).get("pls_sem") or {}).get("duong_dan_chinh")
             x = next((c for c in (((tom.get("pls_sem") or {}).get("danh_gia") or {}).get("cau_truc") or [])
@@ -2568,6 +2617,20 @@ class TronVong:
                 "boot_doi_chieu_r": (
                     "bản R cùng thuật toán và rms::validate cho cùng kết quả trong sai số Monte Carlo" if dat
                     else "bản R chưa xác nhận được — xem tệp kiểm chéo của phân tích bootstrap")}
+
+    def _nhan_mcid(self, diem: Any, ktc: Any, so_le: int) -> Optional[str]:
+        """Nhãn KTC so với ngưỡng MCID ĐÃ KHOÁ ở G3 (vượt hẳn · chồng lấn · dưới ngưỡng) — CÙNG bộ phân loại G6.5 dùng
+        để chấm (`dien_giai_ket_qua.phan_loai_mcid`), tính trên số ĐÃ LÀM TRÒN như in ở bảng (đúng số người đọc thấy và
+        G6.5 đối chiếu). G3 không khoá MCID có nguồn / thiếu số ⇒ None (chỗ giữ trong lời văn sẽ KeyError — lộ ngay)."""
+        import dien_giai_ket_qua as DG  # noqa: PLC0415
+
+        ng = DG.nguong_g3(self.out)
+        if not (ng and ng["mcid"]) or not isinstance(diem, (int, float)) or not isinstance(ktc, (list, tuple)) \
+                or len(ktc) != 2 or not all(isinstance(x, (int, float)) for x in ktc):
+            return None
+        nhan = DG.phan_loai_mcid(round(float(diem), so_le), round(float(ktc[0]), so_le), round(float(ktc[1]), so_le),
+                                 ng["gia_tri"], ng["loai"] in DG.THANG_TY_SO)
+        return DG.NHAN_PHAN_LOAI.get(nhan) if nhan else None
 
     @staticmethod
     def _so_vn(x: float, le: int) -> str:
@@ -2729,6 +2792,29 @@ class TronVong:
                     gt[f"dx_pct{g}"] = self._so_vn(100 * float(tb[g]), 1)
                 if isinstance(ess.get(g), (int, float)):
                     gt[f"dx_ess{g}"] = int(round(float(ess[g])))
+        if tom.get("loai_dac_thu") == "nhi_thuc_am":
+            # 06/12/2026 (M4): nhị thức âm — n, số biến cố + tổng thời gian theo dõi + tỷ suất thô theo nhóm, θ và p của
+            # kiểm định tỷ số hợp lý so với Poisson — đọc thẳng khoá engine ghi (`mo_hinh_nhi_thuc_am.phan_tich`)
+            # số đếm/số ngày vào lời văn theo K11 (từ 10.000 nhóm nghìn — `viet_so`): tổng ngày theo dõi cỡ 60.000 ngày
+            # từng in «61964» và bản thảo + báo cáo tổng hợp trượt K11 (lượt trọn vòng 5, 06/12/2026)
+            import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
+
+            gt["nb_n"] = dt.get("n")
+            for g, t_ in ((dt.get("ty_suat_tho") or {}).items()):
+                gt[f"nb_bien_co{g}"] = QDSK.viet_so(t_.get("bien_co"))
+                if isinstance(t_.get("thoi_gian"), (int, float)):
+                    gt[f"nb_ngay{g}"] = QDSK.viet_so(int(round(float(t_["thoi_gian"]))))
+                if isinstance(t_.get("ty_suat"), (int, float)):
+                    gt[f"nb_ty_suat{g}"] = self._so_vn(float(t_["ty_suat"]), 4)
+            th = (dt.get("theta") or {}).get("uoc")
+            if isinstance(th, (int, float)):
+                gt["nb_theta"] = self._so_vn(float(th), 3)
+            plr = (dt.get("qua_phan_tan") or {}).get("p")
+            if isinstance(plr, (int, float)):
+                gt["nb_lr_p"] = "p < 0,001" if plr < 0.001 else f"p = {self._so_vn(float(plr), 3)}"
+            nhan = self._nhan_mcid((dt.get("irr") or {}).get("uoc"), (dt.get("irr") or {}).get("ci_95"), 2)
+            if nhan:
+                gt["nb_mcid"] = nhan
         mi = tom.get("multiple_imputation") or {}
         if mi.get("pct_missing_rows") is not None:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)

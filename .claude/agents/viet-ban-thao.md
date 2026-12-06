@@ -159,6 +159,14 @@ Kết: **"Cần bác sĩ kiểm chứng."**
   (từ 5 chữ số nhóm nghìn: «10.087 người» — `khoi_tuyen_chon_g7` dùng `n_viet`). Nhãn «ước lượng chính» chỉ gắn
   khi tóm tắt cùng kết cục · nhóm · tập biến của mô hình điểm xu hướng VÀ cùng ước lượng đích với đặc tả vai «chinh»
   (lượt ATT độ nhạy không mang nhãn chính). Số chép nguyên văn từ tóm tắt G6 (bộ tự kiểm số G6).
+- Kết cục đếm — nhị thức âm (06/12/2026, kịch bản `rct_nhi_thuc_am`): G7 dựng §3 từ khối `dac_thu` loại `nhi_thuc_am` —
+  n theo nhóm, câu hiệu chỉnh theo các hiệp biến định trước, bảng «Số biến cố · Tổng thời gian phơi nhiễm · Tỷ suất thô»
+  theo nhóm (CONSORT: kết quả từng nhóm), bảng hệ số thang log, IRR + KTC 95% + p, θ và hệ số phân tán, kiểm định tỷ số
+  hợp lý so với Poisson, số người 0 biến cố quan sát/kỳ vọng. KHÔNG viết «α = …» cho hệ số phân tán (viết «hệ số phân
+  tán (bằng 1/θ)»): trong bản thảo α là mức ý nghĩa — G7-AUTO-06 đối chiếu mọi «α = số» với SAP §12 và CHẶN. Số kỳ vọng
+  viết «kỳ vọng theo mô hình là <số>» — «mô hình <số>» bị bộ đổi số coi là số hiệu tham chiếu nên không làm tròn. Nhãn
+  «ước lượng chính» chỉ gắn khi tóm tắt cùng kết cục · nhóm · thời gian phơi nhiễm VÀ cùng tập hiệp biến với đặc tả vai
+  «chinh» (lượt thô độ nhạy không mang nhãn). Số chép nguyên văn từ tóm tắt G6 (bộ tự kiểm số G6).
 - A12 qua `run_g10_assemble.citation_verification_ok` (biên nhận có chữ ký, phủ mọi PMID của bản thảo).
 - `gate_params.G7` là CHUỖI nội dung thật: title, authors, 5 khai báo ICMJE, target_journal; xác nhận đọc lại gắn
   `dau_van_tay_chot` mà báo cáo G7 in ra (sửa bản thảo sau xác nhận ⇒ hết hiệu lực).

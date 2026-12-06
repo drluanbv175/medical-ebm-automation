@@ -122,6 +122,17 @@ _AUSTIN_2009 = ("Austin 2009 (chẩn đoán cân bằng — hiệu chuẩn hoá)
                 "19757444")
 _LUNCEFORD_2004 = ("Lunceford & Davidian 2004 (phân tầng và trọng số theo điểm xu hướng — sai số chuẩn)",
                    "Lunceford JK, Davidian M. Stat Med 2004;23(19):2937-60", "15351954")
+#: 06/12/2026 (phần B M4 đánh giá cổng G6 — kịch bản trọn vòng rct_nhi_thuc_am): cỡ mẫu so sánh hai tỷ suất nhị thức
+#: âm (tra PubMed 06/12/2026, tiêu đề khớp; công thức tái dựng khớp Bảng 1 của bài). Nguồn phương pháp trùng bộ máy G6
+#: `mo_hinh_nhi_thuc_am`.
+_ZHU_LAKKIS_2014 = ("Zhu & Lakkis 2014 (cỡ mẫu so sánh hai tỷ suất nhị thức âm)",
+                    "Zhu H, Lakkis H. Stat Med 2014;33(3):376-87", "24038204")
+_KEENE_2007 = ("Keene 2007 (nhị thức âm cho tỷ suất đợt cấp, offset thời gian theo dõi)",
+               "Keene ON và cs. Pharm Stat 2007;6(2):89-97", "17230434")
+_KEENE_2008 = ("Keene 2008 (phân tích thống kê tỷ suất đợt cấp COPD — nhị thức âm)",
+               "Keene ON và cs. Eur Respir J 2008;32(1):17-24", "18591336")
+_GARDNER_1995 = ("Gardner 1995 (hồi quy số đếm và tỷ suất: Poisson, Poisson quá phân tán, nhị thức âm)",
+                 "Gardner W, Mulvey EP, Shaw EC. Psychol Bull 1995;118(3):392-404", "7501743")
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
 #: Sổ biến thể. `ma_chuoi`: mã chuỗi được phép (mã đầu là mã gợi ý). `muc`: (khoá, nhãn) bắt buộc khai — in nguyên vào
@@ -634,6 +645,56 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             ),
         },
     },
+    "count_outcome": {
+        "ten": "thử nghiệm ngẫu nhiên kết cục ĐẾM (số biến cố mỗi người) phân tích bằng hồi quy nhị thức âm",
+        "ma_chuoi": ("rct",),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": "báo cáo theo CONSORT 2025 của mã chuỗi",
+        "danh_gia_sai_lech": ("RoB 2 (PMID 31462531)",),
+        "muc": (("ket_cuc_dem", "Biến cố được đếm: định nghĩa, cách ghi nhận (công cụ, người ghi) và quy tắc khi nào "
+                                "hai biến cố gần nhau tính là hai lần"),
+                ("thoi_gian_theo_doi", "Thời gian theo dõi của từng người (mốc bắt đầu, mốc kết thúc, đơn vị) dùng làm "
+                                       "offset log trong mô hình; cách tính cho người bỏ cuộc giữa chừng"),
+                ("phan_tan", "Tham số phân tán dự kiến (phương sai = μ + k·μ²) dùng khi tính cỡ mẫu và nguồn của nó; "
+                             "cách báo tham số phân tán sau phân tích"),
+                ("so_khong", "Cách đánh giá số người không có biến cố nào (quan sát so với kỳ vọng theo mô hình) và "
+                             "cách xử lý khi dư số 0 — định trước, không đổi mô hình sau khi xem kết quả")),
+        "co_mau": "rieng", "nguon_co_mau": (_ZHU_LAKKIS_2014,),
+        # hình G6: forest IRR thô/hiệu chỉnh + phân bố số biến cố theo nhóm — `ve_bieu_do.DANH_MUC["nhi_thuc_am"]`
+        "thiet_ke_hinh": "nhi_thuc_am",
+        "hinh_2_g10": ("Phân bố số biến cố mỗi người theo nhóm và tỷ số tỷ suất (IRR) thô và hiệu chỉnh kèm KTC 95%",
+                       "Biểu đồ cột tần suất số biến cố mỗi người ở hai nhóm (thấy được số người không có biến cố và "
+                       "đuôi phải của dữ liệu quá phân tán); forest IRR nhóm can thiệp so với nhóm chứng trên trục "
+                       "log, thô và hiệu chỉnh theo SAP, đường dọc ở 1."),
+        "nguon_phuong_phap": (_KEENE_2007, _KEENE_2008, _GARDNER_1995),
+        # Mã chuỗi RCT in §4 theo effect_type của G3 — không có nhánh cho kết cục đếm ⇒ họ của SAP lệch bộ
+        # máy G6.
+        # «nhị thức âm» là khoá nhận diện họ «nhi_thuc_am» (HO_SAP, độc quyền); câu nhắc Poisson ở MỆNH ĐỀ RIÊNG (kiểm
+        # định quá phân tán là phép kiểm giả định, không phải quy tắc chọn mô hình — `_NPV_CHON_THEO_PHAN_TAN`).
+        "phuong_phap_sap4": ("Hồi quy nhị thức âm (NB2, liên kết log) của số biến cố mỗi người theo nhóm phân bổ, hiệu "
+                             "chỉnh các hiệp biến định trước ở §5, offset log thời gian theo dõi thực của từng người "
+                             "(người bỏ cuộc giữa chừng đóng góp phần thời gian đã theo dõi); tham số phân tán ước "
+                             "lượng bằng hợp lý cực đại (R MASS::glm.nb). Ước lượng chính là tỷ số tỷ suất (IRR) can "
+                             "thiệp so với chứng kèm KTC 95% Wald (Keene 2007, PMID 17230434; Keene 2008, PMID "
+                             "18591336); báo kèm tỷ suất thô từng nhóm (tổng biến cố chia tổng thời gian theo dõi), "
+                             "tham số phân tán và kiểm định tỷ số hợp lý so với mô hình Poisson (Gardner 1995, PMID "
+                             "7501743). Số người không có biến cố được so giữa quan sát và kỳ vọng theo mô hình; dư số "
+                             "0 đáng kể được báo cáo là vi phạm giả định, không đổi mô hình sau khi xem kết quả"),
+        "sap_g4": {
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này (bộ máy nhị thức âm chạy
+            # trên người đủ số biến cố, thời gian theo dõi > 0 và hiệp biến); người bỏ cuộc KHÔNG bị loại — họ vào mô
+            # hình với thời gian theo dõi thực (offset), nên «ca đầy đủ» ở đây không bỏ phần theo dõi đã có
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mọi người có số biến cố, thời gian "
+                 "theo dõi thực > 0 và hiệp biến vào mô hình với offset log thời gian theo dõi; người bỏ cuộc giữa "
+                 "chừng đóng góp phần thời gian đã theo dõi, không điền khuyết; báo cáo số người và tổng thời gian "
+                 "theo dõi theo nhóm"),
+                ("MAR — tỷ suất biến cố của người bỏ cuộc sau khi rời nghiên cứu giống người còn theo dõi cùng nhóm và "
+                 "cùng hiệp biến; bỏ cuộc liên quan tỷ suất biến cố (MNAR, vd người hay quên thuốc bỏ cuộc sớm) làm "
+                 "ước lượng có thể lệch — bàn ở phần hạn chế"),
+            ),
+        },
+    },
 }
 
 #: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
@@ -661,6 +722,8 @@ BI_DANH: Dict[str, str] = {
     "propensity_weighting": "propensity_weighting", "iptw": "propensity_weighting",
     "propensity_score_weighting": "propensity_weighting", "trong_so_diem_xu_huong": "propensity_weighting",
     "diem_xu_huong": "propensity_weighting",
+    "count_outcome": "count_outcome", "negative_binomial": "count_outcome", "nhi_thuc_am": "count_outcome",
+    "ket_cuc_dem": "count_outcome", "dem_bien_co": "count_outcome", "count_data": "count_outcome",
 }
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)

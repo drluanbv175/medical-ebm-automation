@@ -170,6 +170,14 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                                               "hướng theo nhóm (Austin & Stuart 2015, PMID 26238958)",
                       "bat_buoc": ["so_do_luong", "can_bang", "forest_uoc_luong"], "khuyen_nghi": ["phan_bo", "thieu"],
                       "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    # 06/12/2026 (G6 phương án b — M4 nhị thức âm, biến thể count_outcome của `bien_the_thiet_ke`): kết cục đếm phải
+    # cho thấy PHÂN BỐ số biến cố mỗi người theo nhóm — số người không có biến cố và đuôi phải quá phân tán là căn cứ
+    # chọn nhị thức âm thay Poisson (Gardner 1995, PMID 7501743); forest IRR thô/hiệu chỉnh chỉ khuyến nghị như mã chuỗi
+    # RCT (ngẫu nhiên hoá — hiệu chỉnh là để tăng độ chính xác, không phải khử nhiễu).
+    "nhi_thuc_am": {"chuan": "CONSORT 2025 (mục 22a–b: luồng theo nhóm) · kết cục đếm: phân bố số biến cố mỗi người "
+                             "theo nhóm (Gardner 1995, PMID 7501743)",
+                    "bat_buoc": ["so_do_luong", "phan_bo"], "khuyen_nghi": ["forest_uoc_luong", "thieu"],
+                    "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -289,6 +297,9 @@ MAU_SO_DO_LUONG["canh_tranh"] = MAU_SO_DO_LUONG["rct"]
 # 06/12/2026 (M3 điểm xu hướng): IPTW chạy trên người đủ kết cục, nhóm và mọi biến của mô hình điểm xu hướng ⇒ luồng
 # giữ đúng hộp thuần tập (người thiếu ra khỏi phân tích ca đầy đủ ở hộp «Loại khỏi phân tích»)
 MAU_SO_DO_LUONG["diem_xu_huong"] = MAU_SO_DO_LUONG["cohort"]
+# 06/12/2026 (M4 nhị thức âm): người ngừng theo dõi sớm vẫn được phân tích với số ngày đã theo dõi (offset log) ⇒ khuôn
+# CONSORT theo nhóm của mã chuỗi RCT
+MAU_SO_DO_LUONG["nhi_thuc_am"] = MAU_SO_DO_LUONG["rct"]
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),

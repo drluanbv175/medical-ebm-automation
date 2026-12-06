@@ -359,8 +359,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # viet-ban-thao.md — kịch bản trọn vòng NGUY CƠ CẠNH TRANH cohort_canh_tranh (vai su_kien, Latouche 2004 có tỷ lệ nhóm,
 # ap_canh_tranh, khối G7 STROBE 14c/16a) — sinh lại manifest.
 # 06/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M3 trọn vòng IPTW.
+# 06/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M4 trọn vòng nhị thức âm.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "dedcefb519adf25ddebdc6a45df7ce88bd3a8792067e3679c3771face9b27d21"
+    "dd42dd4bcdac5d479ffa508af483baa0a1fd5b12f24e9dd4f8592260c0957b53"
 )
 
 MINIMUM_AGENT_COUNT = 64

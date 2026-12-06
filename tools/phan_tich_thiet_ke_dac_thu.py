@@ -160,8 +160,11 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh"),
                  "canh_tranh": ("covariates", "moc_cif"),
                  # điểm xu hướng: kiểu kết cục (lien_tuc mặc định | nhi_phan 0/1) + ước lượng (ATE mặc định | ATT)
                  "diem_xu_huong": ("kieu_ket_cuc", "uoc_luong"),
-                 # kết cục đếm: hiệp biến số (danh sách cột) + cột thời gian phơi nhiễm/theo dõi (> 0, offset log)
-                 "nhi_thuc_am": ("covariates", "thoi_gian_phoi_nhiem"),
+                 # kết cục đếm: hiệp biến số (danh sách cột) + cột thời gian phơi nhiễm/theo dõi (> 0, offset log);
+                 # 06/12/2026 (trọn vòng rct_nhi_thuc_am): «vars» = biến NỀN của Bảng 1 như đo lặp — mặc định mọi cột
+                 # từng đưa thời gian theo dõi, cờ hoàn thành theo dõi và biến cố bất lợi (đo SAU phân bổ) vào bảng
+                 # đặc điểm nền
+                 "nhi_thuc_am": ("covariates", "thoi_gian_phoi_nhiem", "vars"),
                  # đồng thuận: ngưỡng chấp nhận lâm sàng Δ (số > 0, cùng đơn vị đo — SAP định trước)
                  "dong_thuan": ("nguong_lam_sang",)}
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
@@ -1125,10 +1128,11 @@ def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> 
     cứu (gộp) và chính kết cục định tính (chủ đề) — kết cục trình bày ở bảng kết quả, không ở Bảng 1."""
     import run_stats_analysis as RSA  # noqa: PLC0415
 
-    if loai == "do_lap" and ts.get("vars"):
-        # 06/12/2026 (trọn vòng rct_do_lap): thống kê viên khai biến nền ⇒ Bảng 1 = lần đo ĐẦU (dạng rộng) + đúng các
-        # biến đó; mặc định mọi cột từng đưa số đo SAU phân bổ (lần đo cuối, biến cố bất lợi) vào bảng đặc điểm nền
-        dau = [str(ts["cot_lan_do"][0])] if dang_rong_do_lap(ts) else []
+    if ts.get("vars") and "vars" in LOAI_TUY_CHON.get(loai, ()):
+        # 06/12/2026 (trọn vòng rct_do_lap, rct_nhi_thuc_am): thống kê viên khai biến nền ⇒ Bảng 1 = lần đo ĐẦU (đo lặp
+        # dạng rộng) + đúng các biến đó; mặc định mọi cột từng đưa số đo SAU phân bổ (lần đo cuối, thời gian theo
+        # dõi, biến cố bất lợi) vào bảng đặc điểm nền
+        dau = [str(ts["cot_lan_do"][0])] if loai == "do_lap" and dang_rong_do_lap(ts) else []
         return RSA.bien_bang1_mo_ta(df, list(dict.fromkeys([*dau, *(str(c) for c in ts["vars"])])), (nhom,))
     bo_chuoi = ((ts.get("thoi_diem"), ts.get("outcome")) if loai == "chuoi_thoi_gian" else
                 (ts.get("truoc"), ts.get("sau")) if loai == "truoc_sau" else
@@ -2678,6 +2682,18 @@ def ma_thoat_kiem_cheo(kc: Optional[Dict[str, Any]]) -> int:
     return 1 if (kc is not None and kc.get("trang_thai") in ("LECH", "LOI")) else 0
 
 
+def hiep_bien_hang_sau_loc(hang: Sequence[Dict[str, Any]], ts: Dict[str, Any]) -> List[str]:
+    """Hiệp biến HẰNG trong quần thể đã lọc của một phân tích nhóm con (06/12/2026, trọn vòng rct_nhi_thuc_am): nhóm con
+    lọc theo chính một hiệp biến («gioi == 1») làm biến đó một mức ⇒ ma trận thiết kế suy biến, nhị thức âm DỪNG cả hai
+    nhóm con. Cùng thông lệ của run_stats_analysis (16/11/2026): loại khỏi mô hình CỦA nhóm con đó và ghi lại — tóm tắt
+    lưu danh sách, kiểm chéo R/SPSS nhận đúng tập hiệp biến còn lại. Không lọc ⇒ [] (hiệp biến hằng trên toàn bộ dữ liệu
+    vẫn DỪNG như cũ — đó là lỗi đặc tả, không phải hệ quả của nhóm con)."""
+    if not str(ts.get("loc") or "").strip():
+        return []
+    return [c for c in (ts.get("covariates") or [])
+            if len({r.get(c) for r in hang if r.get(c) not in (None, "")}) <= 1]
+
+
 def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bool) -> int:
     if loai not in LOAI:
         raise TuChoi(f"--loai phải thuộc {sorted(LOAI)}")
@@ -2698,6 +2714,10 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     else:
         hang, csv_khoa, bo = doc_du_lieu(study, can, ts.get("loc"))
         print(f"✓ Đọc dữ liệu khoá {csv_khoa.name}: {len(hang)} ca dùng được (loại {bo} ca thiếu dữ liệu)")
+    hang_sau_loc = hiep_bien_hang_sau_loc(hang, ts)
+    if hang_sau_loc:
+        ts = {**ts, "covariates": [c for c in ts["covariates"] if c not in hang_sau_loc]}
+        print(f"ℹ️  Hiệp biến hằng định sau lọc «{ts['loc']}» — loại khỏi mô hình nhóm con: {', '.join(hang_sau_loc)}")
     nhan_nhom = _nhan_lua_chon(study, toi_thieu=2).get(str(ts["phan_nhom"])) if ts.get("phan_nhom") else None
     kq = tinh(loai, hang, ts, nhan_nhom)
     if loai == "do_lap":  # mô tả theo thời điểm × nhóm (bảng/hình quỹ đạo) + thống kê dạng rộng
@@ -2724,6 +2744,7 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     tom = {"gate": gate, "study": study, "loai_dac_thu": loai, "n_total": n_phan_tich, "n_loai_thieu": bo,
            **({"n_quan_sat": len(hang)} if loai == "do_lap" else {}),
            "dac_thu": kq, "dac_ta_phan_tich": {"loai_dac_thu": loai, **ts},
+           **({"hiep_bien_hang_sau_loc": hang_sau_loc} if hang_sau_loc else {}),
            "du_lieu_khoa": csv_khoa.name, "chay_luc": luc,
            # 17/11/2026: cùng khoá nguồn gốc với tóm tắt run_stats_analysis — G7 (doc_tom_tat_g6_hop_le) chỉ dựng Kết
            # quả từ tóm tắt chứng minh được sinh từ ĐÚNG bản khoá (sha256 trùng manifest); thiếu khoá này G7 fail-closed
@@ -2776,7 +2797,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--moc-lan-do", dest="moc_lan_do", default="",
                     help="do_lap dạng rộng: thời điểm của từng cột lần đo, cách nhau bằng dấu phẩy")
     ap.add_argument("--vars", dest="vars", default="",
-                    help="do_lap: biến NỀN của Bảng 1 (cách nhau bằng dấu phẩy) — cùng lần đo đầu; không vào mô hình")
+                    help="do_lap, nhi_thuc_am: biến NỀN của Bảng 1 (cách nhau bằng dấu phẩy) — đo lặp thêm lần đo đầu; "
+                         "không vào mô hình")
     ap.add_argument("--mo-hinh-do-lap", dest="mo_hinh_do_lap", default=None, choices=("lmm", "gee"),
                     help="do_lap: lmm (mô hình hỗn hợp hệ số chặn ngẫu nhiên, mặc định) hoặc gee (tương quan trao đổi "
                          "được, sai số chuẩn vững)")
@@ -2818,7 +2840,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ts = {k: getattr(a, k) for k in LOAI[a.loai] if k != "covariates"}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)
            and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars")}
-    if a.loai == "do_lap" and a.vars.strip():
+    if "vars" in LOAI_TUY_CHON.get(a.loai, ()) and a.vars.strip():
         ts["vars"] = [c.strip() for c in a.vars.split(",") if c.strip()]
     if a.loai == "do_lap" and (a.cot_lan_do.strip() or a.moc_lan_do.strip()):
         ts["cot_lan_do"] = [c.strip() for c in a.cot_lan_do.split(",") if c.strip()]

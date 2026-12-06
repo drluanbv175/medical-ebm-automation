@@ -48,6 +48,9 @@ KICH_BAN = {
     # 06/12/2026 — thuần tập có nhiễu do chỉ định, trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (IPTW, ATE):
     # G3 theo bộ tính Austin 2021 (N thử nghiệm × VIF), cân bằng |SMD| + chồng lấn + hiệu nguy cơ có trọng số
     "cohort_iptw": "thuan_tap_diem_xu_huong",
+    # 06/12/2026 — RCT kết cục ĐẾM (số liều thuốc bỏ lỡ, quá phân tán, thời gian theo dõi khác nhau): hồi quy nhị thức
+    # âm NB2 offset log thời gian; G3 theo bộ tính Zhu & Lakkis 2014, tỷ số tỷ suất + θ + kiểm định so với Poisson
+    "rct_nhi_thuc_am": "rct_nhi_thuc_am",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

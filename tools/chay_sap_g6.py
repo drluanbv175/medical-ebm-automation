@@ -1323,6 +1323,8 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "uoc_luong_chinh": "irr", "irr": dt_["irr"]["uoc"], "ci_95": dt_["irr"]["ci_95"], "p": dt_["irr"]["p"],
                 "theta": dt_["theta"]["uoc"], "alpha": dt_["alpha"], "lr_p": dt_["qua_phan_tan"]["p"],
                 "co_offset": dt_["co_offset"], "n": dt_["n"], "n_nhom": dt_["n_nhom"], "epv": dt_["epv"],
+                # tập hiệp biến của lượt — forest IRR (`hinh_g6._bang_tho_hieu_chinh`) tách «thô» khỏi «hiệu chỉnh»
+                "hiep_bien": list((dt_.get("cot") or {}).get("covariates") or []),
                 "ty_suat_tho": {g: v["ty_suat"] for g, v in dt_["ty_suat_tho"].items()}}
         elif loai == "dong_thuan":  # 06/12/2026 (M5): độ chệch + giới hạn đồng thuận (chính) + ICC(A,1) + chệch tỷ lệ
             gd, gt, ic = dt_["gioi_han_dong_thuan"]["duoi"], dt_["gioi_han_dong_thuan"]["tren"], dt_["icc"]

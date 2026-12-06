@@ -492,6 +492,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     # 06/12/2026: thuần tập có tử vong cạnh tranh (Fine–Gray) — kế thừa thuần tập sống còn đã có hồ sơ trọn vòng
     kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
+    kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -2576,6 +2577,280 @@ def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, A
                     "Vì sao chọn ATE làm ước lượng chính thay cho ATT?"]}
     ct["ho_so_tron_vong"] = hs
     return ct
+
+
+#: 06/12/2026 (phần B M4 — kịch bản trọn vòng kết cục ĐẾM): tham số MÔ PHỎNG. Tỷ suất nền r0 = 0,10 liều bỏ lỡ mỗi ngày
+#: lấy từ Vrijens 2008 (PMID 18480115: hộp thuốc điện tử của 4783 người tăng huyết áp — người còn dùng thuốc bỏ khoảng
+#: 10% liều đã kê mỗi ngày); IRR 0,80 (giảm 20% liều bỏ lỡ) là MCID do chủ nhiệm ấn định; tham số phân tán k = 1,0
+#: (NB2, Var = μ + kμ²) là giả định thận trọng, chưa có số liệu tại cơ sở. Zhu & Lakkis 2014 (PMID 24038204) phương
+#: pháp 3, thời gian theo dõi kỳ vọng 170 ngày (lịch 182 ngày, khoảng 10% ngừng sớm) ⇒ 336 người mỗi nhóm, 672 phân
+#: tích được, lực 80%; bù 5% người không có số liệu theo dõi nào ⇒ tuyển 708. Bộ sinh: 10% người ngừng ở ngày đều trong
+#: [14, 182), γ ~ Gamma(1/k, k), số liều bỏ lỡ ~ Poisson(r0 · IRR^nhóm · t · γ).
+NHI_THUC_AM = {"n_phan_tich": 672, "n_tuyen": 708, "r0": 0.10, "irr": 0.80, "k": 1.0, "mu_t": 170, "toi_da": 182,
+               "bo_cuoc": 0.10, "bo_cuoc_som": 14, "mat_han": 0.05}
+
+
+def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM NGẪU NHIÊN KẾT CỤC ĐẾM (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ là một
+    PR: hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ nhi_thuc_am, M4).
+
+    Kế thừa RCT tin nhắn nhắc uống thuốc (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề
+    riêng `tieu_de`); khác từ G1: kết cục chính là SỐ LIỀU thuốc hạ áp bỏ lỡ ghi bằng hộp thuốc điện tử trong thời gian
+    theo dõi thực — kết cục đếm, quá phân tán (người bỏ nhiều, người không bỏ liều nào), thời gian theo dõi khác nhau
+    khi ngừng sớm. Phân tích chính: hồi quy nhị thức âm NB2 liên kết log, offset log số ngày theo dõi (vai «thoi_gian»
+    của ma trận), hiệu chỉnh tuổi và giới theo SAP §5; ước lượng chính là tỷ số tỷ suất (IRR) của nhóm. Độ nhạy: không
+    hiệu chỉnh. Khối `gate_params.G1.bien_the_thiet_ke` mã «count_outcome» ⇒ G3 theo bộ tính Zhu & Lakkis 2014. Mọi số
+    liệu là MÔ PHỎNG."""
+    p = NHI_THUC_AM
+    nt = p["n_tuyen"] // 2
+    nb = _sao(rct, id_test="rct_nhi_thuc_am", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT kết cục đếm: số liều thuốc bỏ lỡ trong 6 tháng — hồi quy nhị thức âm, offset log thời gian",
+              tieu_de=("Tin nhắn nhắc uống thuốc và số liều thuốc hạ áp bỏ lỡ trong 6 tháng ở người tăng huyết áp điều "
+                       "trị ngoại trú: thử nghiệm ngẫu nhiên có đối chứng"),
+              bien_the={"nhi_thuc_am": {"ket_cuc": "so_lieu_bo_lo", "thoi_gian": "so_ngay_theo_doi",
+                                        "hoan_thanh": "theo_doi_du", "r0": p["r0"], "irr": p["irr"], "k": p["k"],
+                                        "toi_da": p["toi_da"], "bo_cuoc": p["bo_cuoc"],
+                                        "bo_cuoc_som": p["bo_cuoc_som"]}})
+    nb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("nhom", "radio", "Nhóm phân bổ", "1, Tin nhắn nhắc uống thuốc | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("so_ngay_theo_doi", "text", "Số ngày theo dõi bằng hộp thuốc điện tử (từ ngẫu nhiên hoá đến lần đọc hộp "
+             "cuối)", "", "integer", "1", str(p["toi_da"])),
+            ("theo_doi_du", "radio", "Hoàn thành 6 tháng theo dõi", "1, Đủ 182 ngày | 0, Ngừng theo dõi trước 6 tháng",
+             "", "", ""),
+            ("so_lieu_bo_lo", "text", "Số liều thuốc hạ áp bỏ lỡ trong thời gian theo dõi (hộp thuốc điện tử)", "",
+             "integer", "0", str(p["toi_da"])),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì "
+             "tin nhắn)", "0, Không | 1, Có", "", "", "")],
+        "ma_tran": [
+            ("1", "số liều thuốc hạ áp bỏ lỡ", "ket_cuc_chinh", "so_lieu_bo_lo", "dem", "C1",
+             "Hộp thuốc điện tử ghi mỗi lần mở nắp; liều bỏ lỡ là ngày không mở hộp trong khung giờ uống thuốc đã kê",
+             "SAP §4 kết cục chính"),
+            ("1", "thời gian theo dõi", "thoi_gian", "so_ngay_theo_doi", "lien_tuc", "T1",
+             "Số ngày hộp thuốc điện tử ghi nhận, từ ngẫu nhiên hoá đến lần đọc hộp cuối",
+             "SAP §4 offset log thời gian theo dõi"),
+            ("1", "nhóm nhận tin nhắn nhắc uống thuốc", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
+             "SAP §4 nhóm so sánh"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "hoàn thành 6 tháng theo dõi", "mo_ta", "theo_doi_du", "nhi_phan", "F1", "phiếu theo dõi",
+             "Mô tả ngừng theo dõi sớm (CONSORT 2025 mục 13)"),
+            ("1", "biến cố bất lợi (tổn hại)", "mo_ta", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại")]}
+    g0, g1, g3 = nb["pi"]["G0"], nb["pi"]["G1"], nb["pi"]["G3"]
+    # Tên kết cục nêu cả KHÁI NIỆM (tuân thủ dùng thuốc — miền đo mà truy vấn G0 kế thừa phủ bằng "Medication
+    # Adherence"[MeSH]) lẫn CÁCH ĐO (số liều bỏ lỡ); chỉ ghi cách đo thì G0-AUTO-08 không đối chiếu được khái niệm.
+    ket_cuc = "Số liều thuốc hạ áp bỏ lỡ (chỉ số tuân thủ dùng thuốc)"
+    do_kc = ("Số liều bỏ lỡ ghi bằng hộp thuốc điện tử trên số ngày theo dõi thực (tỷ suất liều bỏ lỡ mỗi ngày theo "
+             "dõi)")
+    # SPIRIT 2025 mục 16 đòi THỜI ĐIỂM đánh giá: bộ sinh viết «đánh giá tại <mốc>» ⇒ mốc mở đầu bằng tháng
+    moc = ("Tháng 6 (182 ngày) — số liều bỏ lỡ cộng dồn từ ngẫu nhiên hoá, hoặc đến lần đọc hộp cuối khi ngừng theo "
+           "dõi sớm")
+    g0.update({
+        "outcomes": [f"{ket_cuc} trong 6 tháng theo hộp thuốc điện tử (tỷ suất mỗi ngày theo dõi)",
+                     "Tỷ lệ người không bỏ liều nào trong thời gian theo dõi", "Biến cố bất lợi trong 6 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Tỷ suất liều bỏ lỡ ở nhóm tin nhắn bằng nhóm chăm sóc thường quy (tỷ số tỷ suất bằng 1)",
+        "hypothesis_h1": "Tỷ suất liều bỏ lỡ ở nhóm tin nhắn khác nhóm chăm sóc thường quy (tỷ số tỷ suất khác 1)",
+        "expected_direction": "Nhóm tin nhắn bỏ lỡ ít liều hơn (tỷ số tỷ suất nhỏ hơn 1)",
+        "novelty_justification": vi("Vrijens 2008 (PMID 18480115) theo dõi hộp thuốc điện tử cho thấy người dùng thuốc "
+                                    "hạ áp bỏ khoảng 10% liều mỗi ngày; TEXT4BP (PMID 35342691) đo huyết áp chứ không "
+                                    "đếm liều bỏ lỡ; chưa có thử nghiệm tại Việt Nam đếm liều bỏ lỡ bằng hộp thuốc "
+                                    "điện tử khi nhận tin nhắn nhắc uống thuốc"),
+        "finer_feasible": f"Đạt — {p['n_tuyen']} người tuyển liên tiếp tại phòng khám ngoại trú trong 12 tháng"})
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) — thử nghiệm ngẫu nhiên song song 2 nhánh, "
+                               "tỷ lệ 1:1; kết cục là SỐ liều bỏ lỡ (đếm, quá phân tán, thời gian theo dõi khác nhau "
+                               "khi ngừng sớm) nên phân tích bằng hồi quy nhị thức âm có offset log thời gian theo "
+                               "dõi"),
+        "objectives": ["So sánh tỷ suất liều thuốc hạ áp bỏ lỡ trong 6 tháng (hộp thuốc điện tử) giữa nhóm nhận tin "
+                       "nhắn nhắc uống thuốc và nhóm chăm sóc thường quy"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm giảm số liều "
+                              "thuốc hạ áp bỏ lỡ trong 6 tháng so với chăm sóc thường quy không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "đếm"},
+        "secondary_outcomes": ["Tỷ lệ người không bỏ liều nào trong thời gian theo dõi",
+                               "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn)"],
+        "follow_up_schedule": ("Ngẫu nhiên hoá (phát hộp thuốc điện tử), đọc hộp ở tháng 2, tháng 4 và tháng 6 (± 2 "
+                               "tuần)"),
+        "study_schema_timeline": ("Sàng lọc → ngẫu nhiên hoá, phát hộp thuốc điện tử → can thiệp 6 tháng → đọc hộp "
+                                  "tháng 2, 4 và 6"),
+        "critical_to_quality": ("Hộp thuốc điện tử hoạt động và đọc được ở mọi lần tái khám; ghi đúng ngày ngừng theo "
+                                "dõi khi người tham gia ngừng sớm"),
+        "data_collection_method": ("Điều dưỡng nghiên cứu phát hộp thuốc điện tử lúc ngẫu nhiên hoá, đọc dữ liệu hộp ở "
+                                   "tháng 2, 4 và 6; ghi số ngày theo dõi thực và số liều bỏ lỡ"),
+        "evidence_summary": ("Vrijens 2008: hộp thuốc điện tử của 4783 người tăng huyết áp trong 21 nghiên cứu pha IV "
+                             "— người còn dùng thuốc bỏ khoảng 10% liều đã kê mỗi ngày (PMID 18480115); TEXT4BP: 200 "
+                             "người tăng huyết áp ở Nepal, tin nhắn 3 lần mỗi tuần trong 3 tháng, hiệu huyết áp tâm "
+                             "thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng (PMID 35342691)"),
+        "knowledge_gap": ("Thiếu thử nghiệm tại Việt Nam đo trực tiếp số liều thuốc hạ áp bỏ lỡ bằng hộp thuốc điện tử "
+                          "khi nhận tin nhắn nhắc uống thuốc"),
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Tin nhắn nhắc uống thuốc so với chăm sóc thường quy",
+                     "variable": "Số liều thuốc hạ áp bỏ lỡ trên số ngày theo dõi bằng hộp thuốc điện tử",
+                     "intercurrent_events_strategy": ("Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc; người "
+                                                      "ngừng theo dõi sớm đóng góp số liều bỏ lỡ và số ngày đã theo "
+                                                      "dõi (offset log), không điền khuyết"),
+                     "population_summary_measure": ("Tỷ số tỷ suất liều bỏ lỡ (tin nhắn / chăm sóc thường quy), hiệu "
+                                                    "chỉnh tuổi và giới")},
+        "bien_the_thiet_ke": {
+            "ma": "count_outcome",
+            "ly_do": ("Kết cục là số liều bỏ lỡ — số đếm quá phân tán (nhiều người không bỏ liều nào, một số người bỏ "
+                      "nhiều) với thời gian theo dõi khác nhau giữa người; hồi quy nhị thức âm có offset log thời gian "
+                      "giữ thông tin số lượng và dùng mọi ngày đã theo dõi"),
+            "ket_cuc_dem": "Số liều thuốc hạ áp bỏ lỡ ghi bằng hộp thuốc điện tử, số nguyên từ 0",
+            "thoi_gian_theo_doi": ("Số ngày hộp thuốc điện tử ghi nhận từ ngẫu nhiên hoá đến lần đọc hộp cuối (tối đa "
+                                   "182 ngày); vào mô hình qua offset log"),
+            "phan_tan": ("NB2: phương sai = μ + kμ², k ước lượng hợp lý cực đại; báo kiểm định tỷ số hợp lý so với "
+                         "Poisson"),
+            "so_khong": ("Báo số người có 0 liều bỏ lỡ quan sát được so với kỳ vọng theo mô hình; không dùng mô hình "
+                         "zero-inflated khi SAP không khai"),
+            "co_mau": {
+                "phuong_phap": ("Zhu & Lakkis 2014 — so sánh hai tỷ suất nhị thức âm, phương pháp 3 (phương sai dưới "
+                                "H0 theo tỷ suất gộp), xấp xỉ chuẩn trên thang log"),
+                "nguon": ("PMID 24038204 (Zhu & Lakkis 2014); tỷ suất nền 0,10 liều bỏ lỡ mỗi ngày theo Vrijens 2008 "
+                          "(PMID 18480115); tỷ số tỷ suất 0,80 là MCID do chủ nhiệm ấn định; k = 1,0 và thời gian theo "
+                          "dõi kỳ vọng 170 ngày là giả định, chưa có số liệu tại cơ sở"),
+                "ket_qua": (f"{p['n_phan_tich']} người phân tích được ({p['n_phan_tich'] // 2} mỗi nhóm); lực "
+                            "80,0%"),
+                "tham_so": {"r0": p["r0"], "irr": p["irr"], "k": p["k"], "mu_t": p["mu_t"],
+                            "n": p["n_phan_tich"], "alpha": 0.05, "luc": 0.80}}}})
+    g3.update({"effect_type": "RR", "effect_size": p["irr"], "p0": p["r0"], "dropout": p["mat_han"],
+               "p0_source": ("PMID: 18480115 (Vrijens 2008) — tỷ suất nền 0,10 liều bỏ lỡ mỗi ngày theo dõi; là tỷ "
+                             "SUẤT của bộ tính nhị thức âm (Zhu & Lakkis 2014), công thức hai tỷ lệ của mã chuỗi chỉ "
+                             "để đối chiếu"),
+               "effect_source": ("MCID do chủ nhiệm ấn định: tỷ số tỷ suất liều bỏ lỡ 0,80 (giảm 20%) — mức thay đổi "
+                                 "tuân thủ có ý nghĩa với người tăng huyết áp; nền tỷ suất theo Vrijens 2008 (PMID "
+                                 "18480115)"),
+               "dropout_source": ("Giả định 5% người không có số liệu theo dõi nào sau ngẫu nhiên hoá (không nhận hoặc "
+                                  "làm mất hộp thuốc điện tử) — chưa có nguồn y văn; người ngừng sớm vẫn phân tích nhờ "
+                                  "offset log thời gian"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính nhị thức âm Zhu & Lakkis 2014)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Zhu & Lakkis 2014 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 5% không có số liệu theo dõi ⇒ "
+                                        f"{p['n_tuyen']} người ({nt} mỗi nhóm)")})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và số liều thuốc hạ áp bỏ lỡ trong 6 tháng"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999974"}
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ghi "
+                             "theo phiếu biến cố, so theo nhóm phân bổ"),
+        (r"^gia dinh", "Số liều bỏ lỡ theo phân phối nhị thức âm NB2 (phương sai = μ + kμ²); log tỷ suất tuyến tính "
+                       "theo nhóm và hiệp biến; offset log thời gian đúng (tỷ suất không đổi theo thời gian theo dõi); "
+                       "kiểm định tỷ số hợp lý so với Poisson; số người có 0 liều bỏ lỡ quan sát so với kỳ vọng"),
+        *[x for x in hs["tra_loi_G4"] if x[0] in (r"dag|ly do lam sang", r"nhom nho tien dinh", r"^dieu chinh",
+                                                   r"bien co hiem")],
+        (r"kich ban cu the", "Mô hình nhị thức âm không hiệu chỉnh hiệp biến"),
+        (r"dinh nghia ton hai|harms", "Biến cố bất lợi trong 6 tháng theo dõi: chóng mặt, hạ huyết áp tư thế, phiền vì "
+                                      "tin nhắn"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi ở từng nhóm theo nhóm được phân "
+                                     "bổ; hiệu số nguy cơ kèm KTC 95%, mang tính mô tả"),
+        (r"cai thien va theo doi tuan thu", "Theo dõi tỷ lệ tin nhắn gửi thành công theo kế hoạch; dữ liệu hộp thuốc "
+                                            "điện tử đọc ở tháng 2, 4 và 6 là kết cục chính, không dùng để can thiệp")]
+    ts_nb = {"loai_dac_thu": "nhi_thuc_am", "outcome": "so_lieu_bo_lo", "nhom": "nhom", "covariates": ["tuoi", "gioi"],
+             "thoi_gian_phoi_nhiem": "so_ngay_theo_doi"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Số liều bỏ lỡ: tỷ số tỷ suất nhóm (nhị thức âm NB2, offset log số ngày theo dõi, hiệu "
+                           "chỉnh tuổi, giới)"), "tham_so": ts_nb},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Mô hình nhị thức âm không hiệu chỉnh hiệp biến",
+                 "mo_ta": "Độ nhạy: tỷ số tỷ suất thô (nhị thức âm không hiệu chỉnh)", "ke_thua": True,
+                 "tham_so": {"covariates": []}}]
+    don_vi = "Tỷ số tỷ suất liều bỏ lỡ (tin nhắn / chăm sóc thường quy), hiệu chỉnh"
+    hs["dien_giai"] = {
+        "bang": [_dong("Số liều thuốc hạ áp bỏ lỡ trong 6 tháng", don_vi, "nb_irr", "G6",
+                       "Nhỏ hơn 1 là nhóm tin nhắn bỏ lỡ ít liều hơn trên mỗi ngày theo dõi; KTC 95% so với MCID "
+                       "0,80: {nb_mcid}"),
+                 _dong("Nhóm nhỏ: nữ", don_vi, "nb_irr", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", don_vi, "nb_irr", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: không hiệu chỉnh", "Tỷ số tỷ suất thô (nhị thức âm)", "nb_irr", "G6_DN_tho",
+                       "Gần ước lượng hiệu chỉnh vì ngẫu nhiên hoá cân bằng tuổi, giới")],
+        "muc_2": ("Tỷ suất liều bỏ lỡ ở nhóm tin nhắn bằng {nb_irr} lần nhóm chăm sóc thường quy (tỷ số tỷ suất hiệu "
+                  "chỉnh; KTC 95% {nb_irr_duoi}–{nb_irr_tren}; p = {nb_irr_p}), với {nb_bien_co1} liều bỏ lỡ trong "
+                  "{nb_ngay1} ngày theo dõi ở nhóm tin nhắn so với {nb_bien_co0} liều trong {nb_ngay0} ngày ở nhóm "
+                  "chăm sóc thường quy (tỷ suất thô {nb_ty_suat1} so với {nb_ty_suat0} liều mỗi ngày), trong {nb_n} "
+                  "người. Dữ liệu quá phân tán rõ (θ = {nb_theta}; kiểm định tỷ số hợp lý so với Poisson "
+                  "{nb_lr_p}), nên mô hình Poisson sẽ cho KTC hẹp giả. Về ý nghĩa lâm sàng, KTC 95% đặt cạnh MCID "
+                  "là tỷ số tỷ suất 0,80 (giảm 20%) chủ nhiệm ấn định khi tính cỡ mẫu: {nb_mcid}. Hai trục được báo "
+                  "tách riêng: ý nghĩa thống kê không "
+                  "đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Vrijens và cộng sự (2008) theo dõi hộp thuốc điện tử của 4783 người tăng huyết áp và thấy người còn "
+                  "dùng thuốc bỏ khoảng 10% liều mỗi ngày (PMID 18480115); tỷ suất thô ở nhóm chăm sóc thường quy ở "
+                  "đây đặt cạnh mức đó. Thử nghiệm TEXT4BP (PMID 35342691) đo huyết áp chứ không đếm liều bỏ lỡ, nên "
+                  "chỉ đối chiếu được chiều tác động; tác giả chưa đọc toàn văn hai bài này."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, kết cục đo khách quan bằng hộp thuốc điện tử, mô hình nhị thức âm có "
+                  "offset log giữ người ngừng theo dõi sớm trong phân tích, cỡ mẫu {nb_n} người, kiểm chéo R khớp. Hạn "
+                  "chế: mở hộp không chắc là đã uống thuốc; không làm mù người tham gia; giả định tỷ suất bỏ liều "
+                  "không đổi theo thời gian theo dõi; người ngừng sớm có thể bỏ liều nhiều hơn trước khi ngừng; một "
+                  "cơ sở, nên kết quả chỉ khái quát cho người tăng huyết áp dùng điện thoại di động khám ngoại trú ở "
+                  "cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc uống thuốc là can thiệp chi phí thấp; giảm liều bỏ lỡ chưa đủ để "
+                  "đổi khuyến cáo khi chưa đo huyết áp và kết cục tim mạch. Hướng tiếp: thử nghiệm nhiều cơ sở đo cả "
+                  "huyết áp và tuân thủ bằng hộp thuốc điện tử.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"ai thuc hien can thiep": ("Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đọc hộp thuốc) cài "
+                                    "lịch gửi tự động theo giờ uống thuốc của từng người, kiểm nhật ký gửi tin hằng "
+                                    "tuần và gửi lại tin bị lỗi"),
+        r"khong dien truoc khi phan tich": ("Trong {nb_n} người được ngẫu nhiên hoá, tỷ số tỷ suất liều bỏ lỡ (tin "
+                                            "nhắn / chăm sóc thường quy) là {nb_irr} (KTC 95% "
+                                            "{nb_irr_duoi}–{nb_irr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc so với "
+                                            "chăm sóc thường quy cho tỷ số tỷ suất liều thuốc bỏ lỡ {nb_irr} (KTC 95% "
+                                            "{nb_irr_duoi}–{nb_irr_tren}) trong 6 tháng."),
+        r"khong chua ket cuc phu": ("Tỷ lệ người không bỏ liều nào được mô tả theo nhóm; biến cố bất lợi báo cáo mô tả "
+                                    "theo SAP §15"),
+        r"khong chay gan da tri": ("Không gán đa trị — người ngừng theo dõi sớm đóng góp số liều bỏ lỡ và số ngày đã "
+                                   "theo dõi qua offset log, khớp SAP §6"),
+        r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn đúng giờ uống thuốc giảm quên liều; nghiên cứu này không "
+                                 "đo nồng độ thuốc trong máu"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với Vrijens 2008 (PMID 18480115) và "
+                                              "TEXT4BP (PMID 35342691); tác giả chưa đọc toàn văn hai bài này"),
+        r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Antihypertensive Agents; Negative Binomial "
+                       "Distribution"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tin nhắn nhắc uống thuốc và số liều thuốc hạ áp bỏ lỡ trong 6 tháng: thử nghiệm ngẫu nhiên",
+        "thiet_ke": "Thử nghiệm ngẫu nhiên có đối chứng, hai nhánh song song, kết cục đếm",
+        "ly_do": ("Ngẫu nhiên hoá và hồi quy nhị thức âm theo SAP đã khoá; tỷ số tỷ suất {nb_irr} (KTC 95% "
+                  "{nb_irr_duoi}–{nb_irr_tren}) kiểm chéo R khớp. Còn vài điểm trình bày theo CONSORT."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — phân bố", "Bổ sung biểu đồ phân bố số liều bỏ lỡ theo nhóm và số người có 0 liều bỏ "
+                                            "lỡ"),
+                      ("Phương pháp — mô hình", "Nêu rõ offset log thời gian theo dõi và cách ước lượng θ")],
+        "cau_hoi": ["Người ngừng theo dõi sớm có tỷ suất bỏ liều khác người theo dõi đủ 6 tháng không?",
+                    "Mở hộp thuốc điện tử phản ánh việc uống thuốc tới mức nào ở quần thể này?"],
+        "checklist_thieu": ("mục số người ngừng theo dõi sớm theo nhóm, mục tác hại (biến cố bất lợi do tin nhắn), "
+                            "mục tiếp cận đề cương")}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Không làm mù người tham gia; nhiễm chéo (nhóm chứng tự cài nhắc thuốc); mở hộp không đồng "
+                       "nghĩa uống thuốc; ngừng theo dõi sớm có thể liên quan mức bỏ liều"),
+        "bias_controls": ("Ngẫu nhiên hoá theo khối, giấu phân bổ; người đọc hộp thuốc không biết nhánh; phân tích "
+                          "theo ý định điều trị bằng hồi quy nhị thức âm offset log thời gian, giữ người ngừng sớm"),
+        "literature_review": ("Vrijens 2008 (PMID 18480115): người tăng huyết áp bỏ khoảng 10% liều mỗi ngày theo hộp "
+                              "thuốc điện tử; TEXT4BP (PMID 35342691) báo hiệu huyết áp tâm thu sau 3 tháng nhận tin "
+                              "nhắn; chưa có thử nghiệm đếm liều bỏ lỡ tại Việt Nam"),
+        "literature_disagreements": ("Độ lớn tác động khác nhau theo tần suất tin nhắn, thời gian theo dõi và cách đo "
+                                     "tuân thủ"),
+        "summary": ("Bối cảnh: tuân thủ thuốc hạ áp còn thấp. Mục tiêu: so sánh tỷ suất liều bỏ lỡ trong 6 tháng giữa "
+                    "nhóm nhận tin nhắn nhắc thuốc và chăm sóc thường quy. Phương pháp: thử nghiệm ngẫu nhiên hai "
+                    "nhánh, đếm liều bỏ lỡ bằng hộp thuốc điện tử; hồi quy nhị thức âm offset log số ngày theo dõi, "
+                    "ước lượng tỷ số tỷ suất."),
+        "safety_plan": ("Ghi biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ở mỗi lần tái khám; "
+                        "người tham gia rút khỏi nghiên cứu bất kỳ lúc nào; huyết áp ≥ 180/110 mmHg ở bất kỳ lần khám "
+                        "nào chuyển khám ngay"),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; mở hộp không chắc đã uống thuốc; giả định tỷ suất bỏ "
+                        "liều không đổi theo thời gian; chỉ người có điện thoại nhận tin nhắn")}
+    nb["ho_so_tron_vong"] = hs
+    return nb
 
 
 def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_loi_sap) -> None:  # noqa: PLR0913
