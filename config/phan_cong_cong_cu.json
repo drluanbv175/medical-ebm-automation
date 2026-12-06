@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-12-03",
+ "cap_nhat": "2026-12-06",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -2844,6 +2844,34 @@
     "tong:bang_chung": "mỗi chuẩn và điều khoản truy được văn bản chính thức (url/PMID/DOI) và phiên bản cụ thể",
     "nt:khoa_hoc": "cổng nào cũng khai chuẩn quốc tế làm cơ sở; điều khoản trong mã phải có trong sổ",
     "nt:trung_thuc": "chưa đọc được nguồn chính thức thì không ghi ngày rà soát — để là việc cần rà"
+   }
+  },
+  "cua_vao_cong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Cửa vào chung G0–G10: hợp đồng đầu vào gate_params theo cổng + bộ đọc chuẩn (số, nguyên, ngày, thời điểm, cờ có/không); 11 bộ sinh dừng mã 2 TRƯỚC mọi bước ghi, run_pipeline báo blocked_missing_input, approve_gate từ chối ký khi đầu vào sai hợp đồng — chỉ báo cách ghi chuẩn, không tự sửa giá trị",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_cua_vao_cong_20261206.py"],
+   "nguyen_tac": {
+    "nt:hop_le_tin_cay": "cổng chỉ chấm trên giá trị nó đọc đúng — «0,05», ngày kiểu Việt, tệp có BOM không được nuốt im lặng thành «chưa khai»",
+    "nt:trung_thuc": "không tự đổi giá trị PI đã ghi; nêu trường sai kèm cách ghi chuẩn để người quyết định sửa",
+    "tong:dat_chuan": "đầu vào sai hợp đồng ⇒ không sinh, không ghi checkpoint, không ký"
+   }
+  },
+  "chuoi_chuan_cong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Ma trận chuỗi chuẩn theo cổng: cửa vào · bộ sinh riêng · cửa ra nội dung (STANDARDS_BASIS + lớp quy chuẩn Q1–Q7) · cửa ra trình bày (bộ kiểm trình bày); dòng Toàn hệ gom phát hiện không thuộc cổng — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_chuoi_chuan_cong_20261206.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "mỗi khâu của chuỗi có phép đo trên mã sống, chạy lại được bất cứ lúc nào",
+    "nt:trung_thuc": "⚪ chưa đo được không bao giờ tính là đạt (mã 2)",
+    "tong:kiem_chung": "phát hiện gắn đúng cổng; phát hiện mồ côi vào dòng Toàn hệ, không bị bỏ"
    }
   },
   "he_chat_luong.py": {
