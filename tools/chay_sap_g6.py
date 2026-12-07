@@ -77,7 +77,8 @@ THU_MUC_NHAT_KY = "G6_SAP_nhat_ky"
 VAI = ("chinh", "phu", "nhom_con", "do_nhay", "mo_ta")
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 THOI_HAN = 7200
-# tham số đặc tả ⇒ cờ run_stats_analysis.py (kiểu: s = tên/chuỗi, ds = danh sách tên, so = số, nguyen = số nguyên)
+# tham số đặc tả ⇒ cờ run_stats_analysis.py (kiểu: s = tên/chuỗi, ds = danh sách tên, so = số, nguyen = số nguyên,
+# ds_so = danh sách số dương)
 THAM_SO = {
     "outcome": ("--outcome", "s"),
     "group": ("--group", "s"),
@@ -150,6 +151,27 @@ THAM_SO = {
     # mo_hinh_do_lap lmm (mô hình hỗn hợp hệ số chặn ngẫu nhiên, mặc định) | gee (trao đổi được, sai số chuẩn vững).
     "ma_nguoi": ("--ma-nguoi", "s"),
     "mo_hinh_do_lap": ("--mo-hinh-do-lap", "s"),
+    # 06/12/2026 (trọn vòng rct_do_lap): đo lặp dạng RỘNG — cột từng lần đo theo lịch + thời điểm của từng cột (≥ 0,
+    # tăng ngặt); `outcome`/`thoi_diem` khi đó là TÊN cột của bảng dài bộ máy dựng ra (không có trong dữ liệu khoá).
+    "cot_lan_do": ("--cot-lan-do", "ds"),
+    "moc_lan_do": ("--moc-lan-do", "ds_moc"),
+    # 06/12/2026 (M2): NGUY CƠ CẠNH TRANH — cột thời gian theo dõi (> 0) + cột mã sự kiện 0 kiểm duyệt · 1 biến cố quan
+    # tâm · 2 biến cố cạnh tranh (+ `nhom` 0/1, tuỳ chọn `covariates`); moc_cif = các mốc thời gian SAP định trước cho
+    # tỷ lệ mắc tích luỹ. Fine–Gray + Cox theo nguyên nhân + Aalen–Johansen (`mo_hinh_canh_tranh.py`).
+    "thoi_gian": ("--thoi-gian", "s"),
+    "su_kien": ("--su-kien", "s"),
+    "moc_cif": ("--moc-cif", "ds_so"),
+    # 06/12/2026 (M3): ĐIỂM XU HƯỚNG (IPTW) — `outcome` + `nhom` 0/1 + `covariates` (bắt buộc, mô hình điểm xu hướng);
+    # uoc_luong ATE (mặc định) | ATT; kieu_ket_cuc lien_tuc | nhi_phan (`mo_hinh_diem_xu_huong.py`).
+    "uoc_luong": ("--uoc-luong", "s"),
+    # 06/12/2026 (M4): NHỊ THỨC ÂM cho kết cục ĐẾM — `outcome` (số biến cố nguyên ≥ 0) + `nhom` 0/1, tuỳ chọn
+    # `covariates` và cột thời gian phơi nhiễm/theo dõi (> 0, vào mô hình qua offset log) — `mo_hinh_nhi_thuc_am.py`.
+    "thoi_gian_phoi_nhiem": ("--thoi-gian-phoi-nhiem", "s"),
+    # 06/12/2026 (M5): ĐỒNG THUẬN hai phương pháp đo — cột phương pháp A + cột phương pháp B (hiệu = A − B), tuỳ chọn
+    # ngưỡng chấp nhận lâm sàng Δ (SAP định trước) — Bland–Altman + ICC(A,1) (`mo_hinh_dong_thuan.py`).
+    "phuong_phap_a": ("--phuong-phap-a", "s"),
+    "phuong_phap_b": ("--phuong-phap-b", "s"),
+    "nguong_lam_sang": ("--nguong-lam-sang", "so"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -178,7 +200,8 @@ THAM_SO = {
 DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên quần thể phân tích (tính lúc chạy)
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
-           "truoc_sau", "do_lap")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
+           "nhi_thuc_am", "dong_thuan")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -249,6 +272,21 @@ def doc_dac_ta(d: Path) -> dict:
 KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1)}
 
 
+def _hiep_bien_rong_hop_le(ten: str, v, ts: dict) -> bool:
+    """06/12/2026 (trọn vòng thuan_tap_canh_tranh): `covariates: []` ở phân tích ĐẶC THÙ có hiệp biến TUỲ CHỌN (nguy
+    cơ cạnh tranh, nhị thức âm — `LOAI_TUY_CHON` có «covariates») nghĩa là KHÔNG HIỆU CHỈNH: mục độ nhạy «SHR thô» kế
+    thừa phân tích chính rồi bỏ hiệp biến. Bộ máy nhận danh sách rỗng (`list(ts.get("covariates") or [])`), kịch bản
+    kiểm chéo R/SPSS chỉ còn biến nhóm. Trước bản vá luật «danh sách không rỗng» của cờ dòng lệnh run_stats_analysis
+    áp cả cho loại đặc thù ⇒ `kiem` từ chối cả đặc tả, G6 không chạy. Loại có hiệp biến BẮT BUỘC (điểm xu hướng) và
+    phân tích chuẩn (cờ `--covariates` của run_stats_analysis) vẫn đòi danh sách không rỗng."""
+    if ten != "covariates" or v != [] or not ts.get("loai_dac_thu"):
+        return False
+    import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
+
+    loai = ts["loai_dac_thu"]
+    return "covariates" in PTD.LOAI_TUY_CHON.get(loai, ()) and "covariates" not in PTD.LOAI.get(loai, ())
+
+
 def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
     def chuoi_an_toan(x) -> bool:
         return isinstance(x, str) and x.strip() != "" and not x.strip().startswith("-") and "\n" not in x
@@ -270,9 +308,23 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
 
             if v not in MDL.MO_HINH:
                 return [f"mo_hinh_do_lap phải thuộc {MDL.MO_HINH}"]
+        if ten == "uoc_luong":
+            import mo_hinh_diem_xu_huong as MDX  # noqa: PLC0415
+
+            if v not in MDX.UOC_LUONG:
+                return [f"uoc_luong phải thuộc {MDX.UOC_LUONG}"]
     elif kieu in ("ds", "ds_rieng"):
         if not isinstance(v, list) or not v or not all(chuoi_an_toan(x) and TEN_RE.match(x) for x in v):
             return [f"{ten}: cần danh sách tên cột hợp lệ (không rỗng)"]
+    elif kieu == "ds_moc":  # 06/12/2026: thời điểm đo lặp — số hữu hạn ≥ 0 (lần đo nền ở thời điểm 0), tăng ngặt
+        if not isinstance(v, list) or len(v) < 2 or not all(
+                not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) and x >= 0 for x in v) \
+                or any(b <= a for a, b in zip(v, v[1:])):
+            return [f"{ten}: cần danh sách ≥ 2 thời điểm (số ≥ 0, tăng ngặt)"]
+    elif kieu == "ds_so":  # 06/12/2026 (M2): mốc CIF — danh sách số hữu hạn > 0 (bool không phải số)
+        if not isinstance(v, list) or not v or not all(
+                not isinstance(x, bool) and isinstance(x, (int, float)) and math.isfinite(x) and x > 0 for x in v):
+            return [f"{ten}: cần danh sách số dương (không rỗng)"]
     elif kieu == "so":
         # 22/11/2026: don_vi_phoi_nhiem «1SD» = hiệu ứng trên mỗi 1 độ lệch chuẩn của phơi nhiễm liên tục (định nghĩa
         # thay thế SAP §9) — SD tính trên quần thể phân tích lúc chạy, ghi vào kết quả
@@ -280,6 +332,9 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
             return []
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             return [f"{ten}: cần một số"]
+        # 06/12/2026 (M5): ngưỡng chấp nhận lâm sàng Δ là nửa độ rộng ±Δ — chặn ngay ở đặc tả, không đợi lúc chạy
+        if ten == "nguong_lam_sang" and not (math.isfinite(v) and v > 0):
+            return [f"{ten}: cần một số > 0 (cùng đơn vị đo)"]
     elif kieu == "nguyen":
         lo, hi = KHOANG_NGUYEN.get(ten, (0, 200))
         if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
@@ -400,7 +455,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         if la:
             loi.append(f"{pid}: tham số không hỗ trợ: {', '.join(la)}")
         for k, v in ts.items():
-            if k in THAM_SO:
+            if k in THAM_SO and not _hiep_bien_rong_hop_le(k, v, ts):
                 loi += [f"{pid}: {x}" for x in _kiem_gia_tri(k, THAM_SO[k][1], v)]
         if ts.get("bang_chung") and len(ts) > 1:
             loi.append(f"{pid}: mục kiểm bằng chứng chỉ khai tham số bang_chung")
@@ -439,6 +494,12 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
                                                *PTD.LOAI_TUY_CHON.get(ts["loai_dac_thu"], ()), "loai_dac_thu", "loc")]
             if thua:  # tham số của run_stats_analysis không có nghĩa với phân tích đặc thù — báo ngay khi kiểm
                 loi.append(f"{pid}: tham số không áp dụng cho phân tích {ts['loai_dac_thu']}: {', '.join(thua)}")
+            if ts["loai_dac_thu"] == "do_lap":  # dạng rộng: cot_lan_do và moc_lan_do đi cùng nhau, cùng độ dài
+                loi += [f"{pid}: {x}" for x in PTD.kiem_dang_rong_do_lap(ts)]
+                if bool(ts.get("cot_lan_do")) != bool(ts.get("moc_lan_do")):
+                    loi.append(f"{pid}: đo lặp dạng rộng cần khai CẢ cot_lan_do lẫn moc_lan_do")
+                else:
+                    loi += [f"{pid}: {x}" for x in kiem_do_lap_thuong_nguon(d, ts)]
         elif ts.get("bang_chung"):  # kiểm bằng chứng thủ tục định tính — không phải mô hình (kiểm ở trên)
             pass
         elif not ts.get("outcome") and not ts.get("time") and not ts.get("ty_le"):
@@ -491,6 +552,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         canh_bao += [f"{pid}: cụm neo «{neo}» chỉ nằm trong câu PHỦ ĐỊNH của SAP («{cau}») — SAP có thể đã LOẠI phân "
                      "tích này; thống kê viên xem lại: bỏ mục khỏi đặc tả, hoặc neo vào câu khẳng định"
                      for pid, neo, cau in phu["neo_phu_dinh"]]
+        loi += kiem_ngoai_pham_vi_sap(hd)
         loi_kc, canh_kc = kiem_kc_hieu_so_sap(ds, hd)
         loi += loi_kc
         canh_bao += canh_kc
@@ -539,6 +601,21 @@ def _noi_dung(sap) -> dict:
         nd = sap.get("noi_dung") if "noi_dung" in sap else sap
         return nd if isinstance(nd, dict) else {}
     return HD.rut_noi_dung(str(sap or ""))
+
+
+def kiem_ngoai_pham_vi_sap(sap) -> list[str]:
+    """LỖI cho mỗi phương pháp SAP §4 khai mà bộ máy G6 CHƯA chạy (06/12/2026 — trường hợp đồng `ngoai_pham_vi`, danh
+    sách máy đọc `hop_dong_sap.NGOAI_PHAM_VI`): bộ máy KHÔNG tự chạy phương pháp gần nhất thay phương pháp SAP đã khoá
+    (vd «zero-inflated nhị thức âm» ⇒ nhị thức âm thường; «IPTW rồi Cox có trọng số» ⇒ Cox không trọng số)."""
+    loi = []
+    for x in _noi_dung(sap).get("ngoai_pham_vi") or []:
+        if not isinstance(x, dict):
+            continue
+        goi_y = HD.GOI_Y_NGOAI_PHAM_VI.get(x.get("ma"), "thống kê viên viết script riêng")
+        loi.append(f"SAP §4 khai «{x.get('ten')}» — NGOÀI PHẠM VI bộ máy G6, không tự chạy phương pháp gần nhất thay "
+                   f"phương pháp SAP đã khoá; thống kê viên chạy bằng script riêng ({goi_y}) + kiểm chéo độc lập trên "
+                   "phần mềm thứ hai, G6-AUTO-09 đối chiếu script")
+    return loi
 
 
 def kiem_kc_hieu_so_sap(ds: list, sap_text: str) -> tuple[list[str], list[str]]:
@@ -969,6 +1046,40 @@ def kiem_phu_sap(dt: dict, sap) -> dict:
             "neo_phu_dinh": phu_dinh}
 
 
+def kiem_do_lap_thuong_nguon(d: Path, ts: dict) -> list[str]:
+    """Đo lặp dạng RỘNG (06/12/2026, G6 phương án b — trọn vòng rct_do_lap): cột và thời điểm của đặc tả phải
+    TRÙNG quyết định đã khoá ở khâu trước. Cột theo ma trận mục tiêu–biến: vai «lan_do» rồi kết cục là lần đo cuối,
+    đúng thứ tự (MT-14, `ma_tran_muc_tieu_bien.cot_do_lap`). Thời điểm theo lịch G1 (`bien_the_thiet_ke.lich_do_lap`,
+    cùng tham số bộ tính cỡ mẫu G3). Lệch ⇒ G6 phân tích một bộ lần đo khác bộ đã thiết kế và tính cỡ mẫu. Ma trận
+    vắng (đề tài cũ chưa có ma trận) thì không đối chiếu được cột — ghi lỗi, không đoán."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    cot, moc = ts.get("cot_lan_do"), ts.get("moc_lan_do")
+    if not cot or not isinstance(cot, list) or not isinstance(moc, list):
+        return []
+    loi: list[str] = []
+    dong, loi_doc = MT.doc_ma_tran(d)
+    if dong is None or loi_doc:
+        loi.append("đo lặp dạng rộng — không đọc được ma trận mục tiêu–biến để đối chiếu cot_lan_do "
+                   f"({'; '.join(loi_doc) or 'tệp vắng'})")
+    else:
+        mong = MT.cot_do_lap(dong, str(cot[-1]))
+        if mong != list(cot):
+            loi.append(f"cot_lan_do {cot} lệch ma trận mục tiêu–biến: kết cục «{cot[-1]}» có các lần đo "
+                       f"{mong or '(không có dòng vai_tro=lan_do)'} — cột và thứ tự theo ma trận (MT-14), lần cuối là "
+                       "kết cục")
+    lich = BT.lich_do_lap(MT.doc_meta(d))
+    try:
+        moc_so = [float(x) for x in moc]
+    except (TypeError, ValueError):
+        return loi  # dạng sai đã báo ở kiem_dang_rong_do_lap
+    if lich and moc_so != lich:
+        loi.append(f"moc_lan_do {moc} lệch lịch đo G1 ({', '.join(f'{x:g}' for x in lich)} — "
+                   "gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.thoi_diem, cùng tham số bộ tính cỡ mẫu G3)")
+    return loi
+
+
 def kiem_du_lieu_thieu_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ chiến lược dữ liệu thiếu của hợp đồng SAP §6 (23/11/2026 — một trong các lệch G6↔G7: «phân tích
     chính khi gán đa trị»). Chỉ bắt mâu thuẫn RÕ: SAP chốt phân tích chính là ca đầy đủ mà phân tích CHÍNH khai
@@ -1092,6 +1203,8 @@ def doi_so_run_stats(pt: dict) -> list[str]:
             continue
         if kieu == "ds":
             ds += [co, ",".join(v)]
+        elif kieu in ("ds_so", "ds_moc"):  # repr giữ đủ chữ số — mốc không bị làm tròn khi qua dòng lệnh
+            ds += [co, ",".join(repr(float(x)) for x in v)]
         elif kieu == "ds_rieng":
             ds += [co, *v]
         elif kieu in ("so", "nguyen"):
@@ -1185,6 +1298,49 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
             if h.get("or") is not None:
                 ra["do_lap"] |= {"or": h["or"], "or_ci_95": h["or_ci_95"]}
             ra["do_lap"] |= ({"icc": dt_.get("icc")} if dt_["mo_hinh"] == "lmm" else {"alpha": dt_.get("alpha")})
+        elif loai == "canh_tranh":  # 06/12/2026 (M2): sHR Fine–Gray của nhóm (chính) + HR theo nguyên nhân + CIF
+            fg, nn = dt_["fine_gray"]["nhom"], dt_["nguyen_nhan"]
+            cs2 = (nn.get("canh_tranh") or {}).get("nhom")
+            ra["canh_tranh"] = {
+                "uoc_luong_chinh": dt_["uoc_luong_chinh"], "shr": fg["hr"], "shr_ci_95": fg["hr_ci_95"], "p": fg["p"],
+                "hr_quan_tam": nn["quan_tam"]["nhom"]["hr"], "hr_quan_tam_ci_95": nn["quan_tam"]["nhom"]["hr_ci_95"],
+                "hr_canh_tranh": None if cs2 is None else cs2["hr"],
+                "hr_canh_tranh_ci_95": None if cs2 is None else cs2["hr_ci_95"],
+                "n": dt_["n"], "bien_co": dt_["dem"]["tong"], "epv": dt_["epv"],
+                # hiệp biến của lượt — để hình forest tách SHR thô (không hiệp biến) với SHR hiệu chỉnh (hinh_g6)
+                "hiep_bien": list((dt_.get("cot") or {}).get("hiep_bien") or []),
+                "p_ti_le": (dt_.get("ti_le") or {}).get("p"),
+                "cif": {gg: [{"moc": m["moc"], "quan_tam": m["quan_tam"]["uoc"],
+                              "quan_tam_ci_95": m["quan_tam"]["ci_95"]} for m in dt_["cif"]["nhom"][gg]]
+                        for gg in ("0", "1")}}
+        elif loai == "diem_xu_huong":  # 06/12/2026 (M3): hiệu ứng chính IPTW (md | rd) + tỷ số + cân bằng
+            k = dt_["uoc_luong_chinh"]
+            h, rr, or_ = (dt_["hieu_qua"].get(x) or {} for x in (k, "rr", "or"))
+            ra["diem_xu_huong"] = {
+                "uoc_luong": dt_["uoc_luong"], "kieu_ket_cuc": dt_["kieu_ket_cuc"], "uoc_luong_chinh": k,
+                "hieu": h.get("uoc"), "ci_95": h.get("ci_95"), "p": h.get("p"),
+                "rr": rr.get("ty_so"), "rr_ci_95": rr.get("ty_so_ci_95"),
+                "or": or_.get("ty_so"), "or_ci_95": or_.get("ty_so_ci_95"),
+                "smd_max_sau": dt_["smd_max_sau"], "smd_nguong": dt_["smd_nguong"], "ess": dt_["trong_so"]["ess"],
+                "ngoai_khoang": dt_["diem_xu_huong"]["ngoai_khoang"], "n": dt_["n"], "n_nhom": dt_["n_nhom"]}
+        elif loai == "nhi_thuc_am":  # 06/12/2026 (M4): tỷ số tỷ suất nhóm + θ/α + LR so với Poisson + tỷ suất thô
+            ra["nhi_thuc_am"] = {
+                "uoc_luong_chinh": "irr", "irr": dt_["irr"]["uoc"], "ci_95": dt_["irr"]["ci_95"], "p": dt_["irr"]["p"],
+                "theta": dt_["theta"]["uoc"], "alpha": dt_["alpha"], "lr_p": dt_["qua_phan_tan"]["p"],
+                "co_offset": dt_["co_offset"], "n": dt_["n"], "n_nhom": dt_["n_nhom"], "epv": dt_["epv"],
+                # tập hiệp biến của lượt — forest IRR (`hinh_g6._bang_tho_hieu_chinh`) tách «thô» khỏi «hiệu chỉnh»
+                "hiep_bien": list((dt_.get("cot") or {}).get("covariates") or []),
+                "ty_suat_tho": {g: v["ty_suat"] for g, v in dt_["ty_suat_tho"].items()}}
+        elif loai == "dong_thuan":  # 06/12/2026 (M5): độ chệch + giới hạn đồng thuận (chính) + ICC(A,1) + chệch tỷ lệ
+            gd, gt, ic = dt_["gioi_han_dong_thuan"]["duoi"], dt_["gioi_han_dong_thuan"]["tren"], dt_["icc"]
+            ra["dong_thuan"] = {
+                "uoc_luong_chinh": "gioi_han_dong_thuan", "chieu_hieu": dt_["chieu_hieu"],
+                "do_chech": dt_["do_chech"]["uoc"], "ci_95": dt_["do_chech"]["ci_95"],
+                "gioi_han_duoi": gd["uoc"], "gioi_han_duoi_ci_95": gd["ci_95"],
+                "gioi_han_tren": gt["uoc"], "gioi_han_tren_ci_95": gt["ci_95"],
+                "icc": ic["uoc"], "icc_ci_95": ic["ci_95"], "chech_ty_le_p": dt_["chech_ty_le"]["p"],
+                "ngoai_gioi_han": dt_["ngoai_gioi_han"]["so"], "n": dt_["n"],
+                "nguong_lam_sang": dt_.get("nguong_lam_sang")}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1679,6 +1835,57 @@ def dinh_dang_uoc_luong(u: dict) -> str:
         return (f"{chinh}; {_p(x.get('p'))} · {mh}, {x.get('n_nguoi')} người, {x.get('n_quan_sat')} lần đo"
                 + (f", ICC {_so(x.get('icc'))}" if x.get("icc") is not None else "")
                 + (f", α {_so(x.get('alpha'))}" if x.get("alpha") is not None else ""))
+    if u.get("canh_tranh"):  # 06/12/2026 (M2)
+        x = u["canh_tranh"]
+        bc = x.get("bien_co") or {}
+        cif = x.get("cif") or {}
+        moc = ""
+        if cif.get("0") and cif.get("1"):
+            m0, m1 = cif["0"][-1], cif["1"][-1]
+            moc = (f"; CIF tại {_so(m0.get('moc'))}: nhóm 0 {_so(100 * m0['quan_tam'], 1)}% · nhóm 1 "
+                   f"{_so(100 * m1['quan_tam'], 1)}%") if None not in (m0.get("quan_tam"), m1.get("quan_tam")) else ""
+        cs2 = (f", biến cố cạnh tranh {_so(x.get('hr_canh_tranh'))}{_ktc(x.get('hr_canh_tranh_ci_95'))}"
+               if x.get("hr_canh_tranh") is not None else "")
+        return (f"sHR Fine–Gray nhóm {_so(x.get('shr'))}{_ktc(x.get('shr_ci_95'))}; {_p(x.get('p'))} · HR theo "
+                f"nguyên nhân: biến cố quan tâm {_so(x.get('hr_quan_tam'))}{_ktc(x.get('hr_quan_tam_ci_95'))}{cs2}"
+                f"{moc} · n = {x.get('n')}, {bc.get('quan_tam')} biến cố quan tâm, {bc.get('canh_tranh')} cạnh tranh")
+    if u.get("diem_xu_huong"):  # 06/12/2026 (M3)
+        x = u["diem_xu_huong"]
+        nn, ess = x.get("n_nhom") or {}, x.get("ess") or {}
+        if x.get("uoc_luong_chinh") == "rd":
+            ci, hieu = x.get("ci_95"), x.get("hieu")
+            ktc = (f" (KTC 95% {_so(100 * ci[0], 1)}–{_so(100 * ci[1], 1)})"
+                   if isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci else "")
+            chinh = (f"Hiệu nguy cơ IPTW ({x.get('uoc_luong')}) {_so(None if hieu is None else 100 * hieu, 1)} "
+                     f"điểm %{ktc}")
+        else:
+            chinh = f"Hiệu trung bình IPTW ({x.get('uoc_luong')}) {_so(x.get('hieu'))}{_ktc(x.get('ci_95'))}"
+        ty = "".join(f" · {nhan} {_so(x.get(k))}{_ktc(x.get(k + '_ci_95'))}" for k, nhan in (("rr", "RR"), ("or", "OR"))
+                     if x.get(k) is not None)
+        return (f"{chinh}; {_p(x.get('p'))}{ty} · cân bằng: |SMD| lớn nhất sau trọng số {_so(x.get('smd_max_sau'), 3)} "
+                f"(ngưỡng {_so(x.get('smd_nguong'), 1)}) · n = {x.get('n')} (nhóm 1: {nn.get('1')}, nhóm 0: "
+                f"{nn.get('0')}), cỡ mẫu hiệu dụng {_so(ess.get('1'), 1)}/{_so(ess.get('0'), 1)}"
+                + (f", {x.get('ngoai_khoang')} người ngoài vùng chồng lấn" if x.get("ngoai_khoang") else ""))
+    if u.get("nhi_thuc_am"):  # 06/12/2026 (M4)
+        x = u["nhi_thuc_am"]
+        nn, tho = x.get("n_nhom") or {}, x.get("ty_suat_tho") or {}
+        don_vi = " trên một đơn vị thời gian" if x.get("co_offset") else " (số biến cố trung bình mỗi người)"
+        return (f"Tỷ số tỷ suất (IRR, nhị thức âm) nhóm {_so(x.get('irr'))}{_ktc(x.get('ci_95'))}; {_p(x.get('p'))} · "
+                f"tỷ suất thô{don_vi}: nhóm 1 {_so(tho.get('1'), 3)} · nhóm 0 {_so(tho.get('0'), 3)} · θ "
+                f"{_so(x.get('theta'), 3)} (α {_so(x.get('alpha'), 3)}); quá phân tán so với Poisson "
+                f"{_p(x.get('lr_p'))} · n = {x.get('n')} (nhóm 1: {nn.get('1')}, nhóm 0: {nn.get('0')})")
+    if u.get("dong_thuan"):  # 06/12/2026 (M5)
+        x = u["dong_thuan"]
+        ng = x.get("nguong_lam_sang") or {}
+        so_ng = (f" · ngưỡng lâm sàng ±{_so(ng.get('delta'))}: giới hạn "
+                 f"{'trong' if ng.get('gioi_han_trong_nguong') else 'vượt'} ngưỡng" if ng else "")
+        ci_icc = x.get("icc_ci_95")  # ICC báo 3 chữ số ⇒ KTC cũng 3 chữ số (0,93–0,98 che mất cận dưới 0,932)
+        so_icc = (f" (KTC 95% {_so(ci_icc[0], 3)}–{_so(ci_icc[1], 3)})"
+                  if isinstance(ci_icc, (list, tuple)) and len(ci_icc) == 2 else " (KTC không xác định)")
+        return (f"Độ chệch ({x.get('chieu_hieu')}) {_so(x.get('do_chech'))}{_ktc(x.get('ci_95'))}; giới hạn đồng "
+                f"thuận 95% {_so(x.get('gioi_han_duoi'))} đến {_so(x.get('gioi_han_tren'))} · ICC(A,1) "
+                f"{_so(x.get('icc'), 3)}{so_icc} · chệch tỷ lệ {_p(x.get('chech_ty_le_p'))}"
+                f"{so_ng} · n = {x.get('n')}, {x.get('ngoai_gioi_han')} hiệu ngoài giới hạn")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

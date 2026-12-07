@@ -2199,6 +2199,111 @@ _STROBE_MR: Dict[str, tuple] = {
             _y("mã thống kê", CHIA_SE_MA))),
 }
 
+# ─────────────── GRRAS 2011 (độ tin cậy và đồng thuận — biến thể method_agreement) ───────────────
+# VÌ SAO (06/12/2026, M5 trọn vòng — bác sĩ duyệt phương án (b) ngày 05/12/2026): biến thể `method_agreement` khai
+# GRRAS 2011 là chuẩn báo cáo riêng (`bien_the_thiet_ke._GRRAS`) nhưng K17 chưa có tiêu chí ⇒ «K17 GRRAS 2011 CHƯA ĐO
+# ĐƯỢC» chặn đề cương nộp của kịch bản trọn vòng `cat_ngang_dong_thuan`. Như STROBE-MR, bảng chỉ gồm mục RIÊNG của
+# nghiên cứu độ tin cậy/đồng thuận; mục chung của nghiên cứu cắt ngang do STROBE 2007 của mã chuỗi đo.
+# NGUỒN — Kottner J et al. J Clin Epidemiol 2011;64(1):96-106 (PMID 21130355; bài gốc cần thuê bao). Đối chiếu từng
+# mục với bản in lại toàn văn 15 mục ở Bảng 1 của Oster NV et al. BMC Womens Health 2013;13:3 (PMID 23379630;
+# PMC3610240; CC BY 2.0 — đọc qua kênh PubMed/PMC được phép ngày 06/12/2026). Bảng đó chèn một mục ĐỀ XUẤT («7. Define
+# the Reference Standard diagnosis») nên mục 7–15 của GRRAS bị lùi một số (8–16); số mục gốc kiểm lại bằng PMID
+# 30249982 (PMC6316756, CC BY 4.0) trích riêng mục 1, 4, 6, 10, 13 đúng số gốc. Retraction: PubMed 06/12/2026 «OK» cho
+# cả ba PMID. Không lưu nguyên văn: chỉ mã mục + tên phần tiếng Anh của bảng + tiêu chí do hệ viết.
+# Mục 11–14 (kết quả/bàn luận) là `ke_hoach`: đề cương lên kế hoạch báo cáo; mục 15 (kết quả chi tiết, vd trực
+# tuyến) chỉ áp khi viết bài báo. Kiểm chứng trên đề cương nộp của kịch bản trọn vòng `cat_ngang_dong_thuan`
+# (`gia_lap_bien_the_kho`) và văn bản mẫu trong `tests/test_tron_vong_dong_thuan_20261206.py`.
+DONG_THUAN_TIN_CAY = (r"đồng thuận (giữa|của) (hai|các|\d+)|độ tin cậy (giữa|trong|lặp lại)|tin cậy (giữa|trong) người|"
+                      r"\bagreement\b|\breliability\b|Bland|giới hạn đồng thuận")
+#: có người đo/đọc/đánh giá — GRRAS 4 «nếu áp dụng» (phép đo hoàn toàn tự động không người vận hành thì không áp)
+NGUOI_DO = (r"người (đo|đọc|đánh giá|chấm|quan sát)|điều dưỡng|kỹ thuật viên|bác sĩ (đọc|đo|chấm|đánh giá)|"
+            r"giữa (các |hai )?người (đo|đọc|đánh giá)")
+SO_NGUOI_DO = (r"(\d+|hai|ba|bốn|năm)\s+(điều dưỡng|người (đo|đọc|đánh giá|chấm|quan sát)|bác sĩ|kỹ thuật viên)|"
+               r"(mỗi|một) (điều dưỡng|người (đo|đọc|đánh giá)) (chỉ )?(đo|đọc|đánh giá)")
+LAN_DO_LAP = (r"(đo|đọc|đánh giá|chấm)\s+(\d+|hai|ba|bốn)\s+lần|\d+\s+lần (đo|đọc|đánh giá)|"
+              r"(một|1) lần (đo|đọc) (cho )?mỗi|không (đo|đọc|đánh giá) lặp lại")
+CHI_SO_DONG_THUAN = (r"độ chệch|giới hạn đồng thuận|\bICC\b|tương quan nội (lớp|cụm)|kappa|sai số (đo )?chuẩn|\bSEM\b|"
+                     r"hệ số biến thiên|\bCCC\b|tương quan phù hợp")
+_GRRAS_CHU_DE = {
+    "1": "Title and abstract", "2": "Introduction", "3": "Introduction", "4": "Introduction", "5": "Introduction",
+    "6": "Methods", "7": "Methods", "8": "Methods", "9": "Methods", "10": "Methods",
+    "11": "Results", "12": "Results", "13": "Results", "14": "Discussion", "15": "Auxiliary material",
+}
+_GRRAS: Dict[str, tuple] = {
+    "1": (("dau", "tom_tat"), "bat_buoc",
+          "Tiêu đề hoặc tóm tắt nêu đây là nghiên cứu độ tin cậy (giữa/trong người đánh giá) hoặc đồng thuận.",
+          (_y("độ tin cậy/đồng thuận trong tiêu đề/tóm tắt", r"đồng thuận|độ tin cậy|\bagreement\b|\breliability\b",
+              de_muc=True),)),
+    "2": (("thiet_ke", "cong_cu", "bien_so", "dat_van_de"), "bat_buoc",
+          "Nêu tên và mô tả rõ phương pháp/thiết bị đo (hoặc công cụ chẩn đoán) cần đánh giá — cùng một đoạn.",
+          (_y("phương pháp/thiết bị cần đánh giá", r"(phương pháp|thiết bị|máy|công cụ|thang( điểm| đo)?|xét nghiệm|"
+                                                   r"kỹ thuật)( đo)? (cần|được|đang được) đánh giá"),
+           _y("mô tả cách đo của phương pháp đó", r"tư thế|vị trí đo|cách đo|quy trình đo|(đo|đọc) (\d+|hai|ba) lần|"
+                                                  r"hiệu chuẩn|kiểm định|\bmodel\b|cỡ băng|ngồi nghỉ|gồm \d+ (mục|câu)"
+                                                  r"|cách (chấm|tính) điểm|dao động kế")),
+          None, "", True),
+    "3": (("doi_tuong",), "bat_buoc", "Nêu quần thể đối tượng (người/mẫu được đo) cần quan tâm.",
+          (_y("tiêu chuẩn chọn", TIEU_CHUAN_CHON, de_muc=True), _y("tiêu chuẩn loại", TIEU_CHUAN_LOAI, de_muc=True))),
+    "4": (("thiet_ke", "dia_diem", "quy_trinh", "cong_cu", "doi_tuong", "nhan_luc"), "bat_buoc",
+          "Nêu quần thể người đánh giá/người đo (nếu áp dụng): số người và đặc điểm (tập huấn, kinh nghiệm).",
+          (_y("số người đo/đánh giá", SO_NGUOI_DO),
+           _y("đặc điểm người đo (tập huấn/kinh nghiệm)", r"(tập huấn|đào tạo|huấn luyện)|kinh nghiệm|chứng chỉ")),
+          NGUOI_DO, "đề cương có người đo/đọc/đánh giá"),
+    "5": (("dat_van_de", "tong_quan"), "bat_buoc",
+          "Nêu điều đã biết về độ tin cậy/đồng thuận của phép đo (có trích dẫn) và lý do làm nghiên cứu.",
+          (_y("bằng chứng đã có về độ tin cậy/đồng thuận", CHI_SO_DONG_THUAN + r"|Bland|đồng thuận|độ tin cậy"),
+           _y("trích dẫn nguồn", TRICH_DAN),
+           _y("lý do/khoảng trống", r"khoảng trống|chưa (có|thấy|được)|thiếu (số liệu|bằng chứng)|cần (thiết|có)"))),
+    "6": (("co_mau",), "bat_buoc",
+          "Giải thích cách chọn cỡ mẫu và nêu số người đánh giá, số đối tượng và số lần đo lặp lại đã định.",
+          (_y("cách chọn cỡ mẫu", CONG_THUC_CO_MAU + r"|lực|độ rộng|giới hạn đồng thuận|Lu 2016|Bonett|Walter"),
+           _y("số đối tượng", CO_MAU_CUOI),
+           _y("số người đo/đánh giá", SO_NGUOI_DO, NGUOI_DO),
+           _y("số lần đo lặp lại", LAN_DO_LAP))),
+    "7": (("chon_mau",), "bat_buoc", "Mô tả phương pháp chọn mẫu.",
+          (_y("phương pháp chọn mẫu", r"liên tiếp|ngẫu nhiên|thuận tiện|có chủ đích|toàn bộ|phân tầng|hệ thống"),)),
+    "8": (("thiet_ke", "quy_trinh", "cong_cu", "dia_diem"), "bat_buoc",
+          "Mô tả quy trình đo/đánh giá: khoảng thời gian giữa các lần đo, thông tin có sẵn cho người đo, làm mù.",
+          (_y("khoảng thời gian giữa các lần đo", r"cách (nhau )?(không quá |tối đa |trong vòng )?\d+\s*(giây|phút|"
+                                                  r"giờ|ngày|tuần)|trong cùng (lần khám|buổi|thời điểm)|cùng (một )?"
+                                                  r"mẫu"),
+           _y("thông tin có sẵn/làm mù", r"không biết (kết quả|trị số)|làm mù|che (kết quả|thông tin)|không (được )?"
+                                         r"xem (kết quả|phiếu)|thông tin lâm sàng"))),
+    "9": (("thiet_ke", "quy_trinh", "cong_cu", "dia_diem", "sai_so"), "bat_buoc",
+          "Nêu các lần đo/đánh giá có được thực hiện độc lập hay không.",
+          (_y("đo độc lập", r"(đo|đọc|đánh giá|chấm|ghi)[^.\n]{0,40}độc lập|độc lập[^.\n]{0,40}(đo|đọc|đánh giá|chấm)|"
+                            r"không (biết|xem) (kết quả|trị số|phiếu)[^.\n]{0,30}(kia|của nhau)"),)),
+    "10": (("phan_tich",), "bat_buoc",
+           "Mô tả phân tích thống kê của độ tin cậy/đồng thuận, kèm cách ước lượng độ bất định.",
+           (_y("chỉ số độ tin cậy/đồng thuận", CHI_SO_DONG_THUAN + r"|Bland"),
+            _y("độ bất định", r"khoảng tin cậy|\bKTC\b"))),
+    "11": (("du_kien_kq",), "ke_hoach",
+           "Lên kế hoạch báo cáo số người đánh giá, số đối tượng thực có và số lần đo lặp lại đã thực hiện.",
+           (_y("số đối tượng thực có", r"sơ đồ|lưu đồ|N\s*=|n/N"),
+            _y("số người đo và số lần đo đã thực hiện", r"(số|\d+) (người đo|điều dưỡng|người đánh giá|người đọc)"
+                                                       r"[^.\n]{0,120}(lần đo|phép đo|lần đọc)|(lần đo|phép đo|lần "
+                                                       r"đọc)[^.\n]{0,120}(người đo|điều dưỡng|người đánh giá)"))),
+    "12": (("du_kien_kq",), "ke_hoach",
+           "Lên kế hoạch mô tả đặc điểm mẫu: đối tượng và người đánh giá (vd tập huấn, kinh nghiệm).",
+           (_y("bảng đặc điểm đối tượng", r"Đặc điểm (chung|đối tượng|nền)", de_muc=True),
+            _y("đặc điểm người đo", r"(đặc điểm|kinh nghiệm|tập huấn|đào tạo)[^.\n]{0,80}(người đo|điều dưỡng|người "
+                                    r"đánh giá|người đọc)|(người đo|điều dưỡng|người đánh giá|người đọc)[^.\n]{0,80}"
+                                    r"(kinh nghiệm|tập huấn|đào tạo)", NGUOI_DO))),
+    "13": (("du_kien_kq",), "ke_hoach",
+           "Lên kế hoạch báo cáo ước lượng độ tin cậy/đồng thuận kèm độ bất định — cùng đoạn hoặc cùng dòng bảng.",
+           (_y("ước lượng độ tin cậy/đồng thuận", CHI_SO_DONG_THUAN), _y("độ bất định", r"khoảng tin cậy|\bKTC\b")),
+           None, "", True),
+    "14": (("ban_luan", "du_kien_kq"), "ke_hoach", "Lên kế hoạch bàn ý nghĩa thực hành của kết quả.",
+           (_y("ý nghĩa thực hành", r"ý nghĩa (thực hành|lâm sàng|thực tiễn)|đối với thực hành|thay thế (được )?cho "
+                                    r"nhau|ngưỡng (chấp nhận|lâm sàng)"),)),
+    "15": ((), "bao_cao", "Cung cấp kết quả chi tiết nếu được (vd trực tuyến).", ()),
+}
+NGUON_CHUAN_THEM["GRRAS 2011"] = "Kottner J et al. J Clin Epidemiol 2011;64(1):96-106 (PMID 21130355)"
+NGUON_DOI_CHIEU_BAN_IN_LAI["GRRAS 2011"] = (
+    "đối chiếu từng mục với bản in lại toàn văn 15 mục ở Bảng 1 của PMC3610240 (CC BY 2.0; bảng chèn một mục đề "
+    "xuất số 7 nên mục 7–15 gốc lùi một số); số mục gốc kiểm lại bằng PMC6316756 (CC BY 4.0, trích mục 1, 4, 6, 10, "
+    "13)")
+
 # ───────────────────────────── lắp mục kiểm ─────────────────────────────
 #: chuẩn → (bảng tiêu chí, {mã: (chủ đề, nguyên văn|None)})
 
@@ -2240,6 +2345,8 @@ BANG: Dict[str, tuple] = {
     "PRIOR 2022": (_PRIOR, lambda: _nguon_4(CBT.PRIOR_2022_ITEMS)),
     "CONSORT crossover 2019": (_CONSORT_CROSSOVER, lambda: _nguon_4(CBT.CONSORT_CROSSOVER_2019_ITEMS)),
     "STROBE-MR 2021": (_STROBE_MR, lambda: _chi_chu_de(_STROBE_MR_CHU_DE)),
+    # 06/12/2026 — biến thể method_agreement (M5 trọn vòng)
+    "GRRAS 2011": (_GRRAS, lambda: _chi_chu_de(_GRRAS_CHU_DE)),
 }
 
 

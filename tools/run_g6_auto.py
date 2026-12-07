@@ -819,8 +819,10 @@ def ap_su_kien_cox(v: dict, design_code: Optional[str], effect_type: Optional[st
       3. bố cục cũ — kết cục chính là chỉ báo biến cố, vai «thoi_gian» riêng ⇒ giữ nguyên.
     Trả lý do DỪNG khi kết cục chính là biến thời gian mà không có biến chỉ báo biến cố, ma trận khai HAI biến thời
     gian khác nhau, biến su_kien vắng trong từ điển G5, hoặc mã của nó ngoài 0/1 (thiếu mã 1); None khi đi tiếp.
-    Nguy cơ cạnh tranh (mã 0/1/2) và phân tích đặc thù (ITS, ghép cặp, đo lặp) có đường riêng — không áp ở đây."""
-    if not _is_cox_like(design_code, effect_type) or v.get("canh_tranh") or _dac_thu(v):
+    Nguy cơ cạnh tranh (mã 0/1/2) và phân tích đặc thù (ITS, ghép cặp, đo lặp) có đường riêng — không áp ở đây. Một
+    cổng chặn duy nhất là `_dac_thu(v)`: từ khi gộp M2 (07/12/2026) nó trả khối «nguy cơ cạnh tranh — Fine–Gray» cho
+    cờ `canh_tranh`, nên vế `v.get("canh_tranh")` riêng ở đây là thừa (đột biến bỏ vế đó sống sót trên CI) — đã bỏ."""
+    if not _is_cox_like(design_code, effect_type) or _dac_thu(v):
         return None
     log = v.setdefault("detection_log", [])
     vt = v.get("vai_tro_ma_tran") or {}
@@ -1014,7 +1016,7 @@ def goi_r_cho_script(*ma_r: str) -> list:
 
 def make_r00_setup(study: str, seed: Optional[str] = None, seed_khong_ap_dung: bool = False,
                    r_version: Optional[str] = None, alpha: Optional[float] = None,
-                   alpha_khong_ap_dung: bool = False, packages: Optional[list] = None) -> str:
+                   alpha_khong_ap_dung: bool = False, packages: Optional[list] = None, ham_r: str = "") -> str:
     """Sinh 00_setup.R: cài/nạp gói, seed + alpha THEO SAP đã khoá, và CHỐT KHOÁ DỮ LIỆU trước mọi phân tích.
 
     VÁ 04/10/2026 (soát từng cổng): G6-02 — đường R từng KHÔNG có chốt khoá nào (DATA_RAW/DATA_PROC = data/ chung của
@@ -1087,7 +1089,7 @@ OUTPUT    <- file.path(DATA_PROC, "output")
 dir.create(OUTPUT, showWarnings = FALSE, recursive = TRUE)
 
 options(scipen = 999, digits = 4)
-message("=== 00_setup.R hoàn tất === dataset khoá: ", basename(LOCKED_DATA), " | Seed: ", SEED)
+{ham_r}message("=== 00_setup.R hoàn tất === dataset khoá: ", basename(LOCKED_DATA), " | Seed: ", SEED)
 """
 
 
@@ -1157,6 +1159,48 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "phuong_phap": ("McNemar tiệm cận + hiệu tỷ lệ sau − trước (KTC 95% Newcombe)" if nhi
                                 else "t ghép cặp trên hiệu sau − trước (hiệu trung bình + KTC 95%)"),
                 "thu_vien": "stats", "bien": f"{v.get('cap_truoc')} → {v.get('outcome')}"}
+    if v.get("do_lap"):  # 06/12/2026 (G6 phương án b — trọn vòng rct_do_lap)
+        return {"nhan": "đo lặp — mô hình hỗn hợp",
+                "phuong_phap": ("mô hình hỗn hợp tuyến tính hệ số chặn ngẫu nhiên theo người, nhóm × thời gian; REML, "
+                                "bậc tự do Satterthwaite; độ nhạy GEE"),
+                "thu_vien": "lme4, pbkrtest, geepack",
+                "bien": f"{', '.join(v.get('cot_lan_do') or [])} × {v.get('exposure') or 'thời gian'}"}
+    if v.get("canh_tranh"):  # 06/12/2026 (M2 — trọn vòng thuan_tap_canh_tranh)
+        return {"nhan": "nguy cơ cạnh tranh — Fine–Gray",
+                "phuong_phap": ("mô hình hazard dưới phân phối Fine–Gray (SHR, sai số chuẩn vững theo người) + Cox theo "
+                                "nguyên nhân cho cả hai loại biến cố + tỷ lệ mắc tích luỹ Aalen–Johansen theo nhóm; "
+                                "trùng thời điểm theo Breslow"),
+                "thu_vien": "survival",
+                "bien": f"{v.get('time_col')}/{v.get('su_kien_col')} (0/1/2)/{v.get('exposure')}"}
+    if v.get("diem_xu_huong"):  # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong)
+        nhi = v.get("iptw_kieu") == "nhi_phan"
+        return {"nhan": "điểm xu hướng — IPTW",
+                "phuong_phap": (f"trọng số nghịch đảo xác suất điều trị ({v.get('iptw_uoc_luong') or 'ATE'}) theo điểm "
+                                "xu hướng hồi quy logistic; GLM có trọng số chỉ gồm nhóm, sai số chuẩn sandwich HC0 — "
+                                + ("hiệu nguy cơ (chính), tỷ số nguy cơ, tỷ số chênh" if nhi else "hiệu trung bình")
+                                + "; cân bằng |SMD| < 0,1, chồng lấn, cỡ mẫu hiệu dụng"),
+                "thu_vien": "stats, sandwich",
+                "bien": f"{v.get('outcome')}/{v.get('exposure')} | điểm xu hướng: {', '.join(v.get('covariates') or [])}"}
+    if v.get("nhi_thuc_am"):  # 06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am)
+        tg = v.get("nb_thoi_gian")
+        return {"nhan": "kết cục đếm — nhị thức âm",
+                "phuong_phap": ("hồi quy nhị thức âm NB2 liên kết log" + (f", offset log({tg})" if tg else "")
+                                + "; θ hợp lý cực đại (MASS::glm.nb); tỷ số tỷ suất (IRR) của nhóm, KTC 95% Wald thang "
+                                  "log; kiểm định tỷ số hợp lý so với Poisson"),
+                "thu_vien": "MASS",
+                "bien": (f"{v.get('outcome')} ~ {v.get('exposure')}"
+                         + "".join(f" + {h}" for h in v.get("covariates") or [])
+                         + (f" + offset(log({tg}))" if tg else ""))}
+    if v.get("dong_thuan"):  # 06/12/2026 (M5 — trọn vòng cat_ngang_dong_thuan)
+        ng = v.get("dt_nguong")
+        return {"nhan": "đồng thuận hai phương pháp đo — Bland–Altman + ICC",
+                "phuong_phap": ("độ chệch (KTC 95% t) và giới hạn đồng thuận 95% = độ chệch ± 1,96 ĐLC của hiệu, KTC 95% "
+                                "của từng giới hạn (SE ≈ √(3s²/n), Bland & Altman 1999); ICC(A,1) hai chiều ngẫu nhiên, đồng "
+                                "thuận tuyệt đối; "
+                                "chệch tỷ lệ (hồi quy hiệu theo trung bình)"
+                                + (f"; so cận ngoài KTC với ngưỡng ±{ng:g} định trước" if ng else "")),
+                "thu_vien": "irr, stats",
+                "bien": f"{v.get('outcome')} − {v.get('dt_phuong_phap_b')} (cùng người)"}
     if v.get("its"):
         return {"nhan": "chuỗi thời gian ngắt quãng",
                 "phuong_phap": "hồi quy phân đoạn, sai số AR(1), REML, bậc tự do Satterthwaite",
@@ -1198,7 +1242,103 @@ def ap_cap_truoc_sau(v: dict) -> Optional[str]:
     return None
 
 
-def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False) -> str:
+def ten_ket_cuc_dai(cot: list) -> str:
+    """Tên cột kết cục của dạng DÀI dựng từ các cột đo lặp: tiền tố chung bỏ hậu tố thời điểm («ha_tt_t0…t6» ⇒
+    «ha_tt»); không có tiền tố dùng được ⇒ «ket_cuc_do_lap». Không trùng cột rộng nào."""
+    import os  # noqa: PLC0415
+
+    goc = re.sub(r"_[A-Za-z]{0,2}$", "", os.path.commonprefix([str(c) for c in cot])).rstrip("_")
+    return goc if re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", goc) and goc not in cot else "ket_cuc_do_lap"
+
+
+def ap_do_lap(v: dict, out: Path) -> Optional[str]:
+    """06/12/2026 (G6 phương án b — trọn vòng rct_do_lap): SAP §4 khoá họ «do_lap» ⇒ cột của MỌI lần đo của kết cục
+    chính THEO MA TRẬN (vai «lan_do» + kết cục là lần đo cuối, MT-14 — `ma_tran_muc_tieu_bien.cap_lan_do`) và thời
+    điểm THEO LỊCH G1 (`bien_the_thiet_ke.lich_do_lap`, cùng tham số bộ tính cỡ mẫu G3). G6 không đoán cột theo tên
+    biến. Trả lý do DỪNG khi thiếu một trong hai hoặc số cột ≠ số thời điểm; None khi đi tiếp. Mô hình SAP §4 là nhóm ×
+    thời gian, lần đo nền là một lần đo trong mô hình ⇒ không hiệu chỉnh hiệp biến; Bảng 1 mô tả lần đo nền + hiệp biến
+    (thuần tập thêm biến mô tả) theo nhóm."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    vt = v.get("vai_tro_ma_tran") or {}
+    kc = str(v.get("outcome") or "")
+    lan = {str(k).lower(): t for k, t in (vt.get("lan_do") or {}).items()}.get(kc.lower())
+    lich = BT.lich_do_lap(MT.doc_meta(out))
+    if not lan:
+        return (f"SAP §4 khoá mô hình đo lặp nhưng ma trận mục tiêu–biến không có lần đo lặp cho kết cục chính `{kc}` "
+                "(vai «lan_do», MT-14) — G6 không đoán cột theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm các "
+                "dòng «lan_do» (lần đo sớm hơn, theo thứ tự lịch) cùng mục tiêu, khái niệm, kiểu với kết cục rồi chạy "
+                "python tools/ma_tran_muc_tieu_bien.py kiem")
+    cot = [*lan, kc]
+    if not lich or len(lich) != len(cot):
+        return (f"SAP §4 khoá mô hình đo lặp nhưng lịch đo G1 ({lich or 'chưa khai'}) không khớp {len(cot)} cột đo của "
+                f"ma trận ({', '.join(cot)}) — khai gate_params.G1.bien_the_thiet_ke (ma «repeated_measures», "
+                "co_mau.tham_so.thoi_diem) đúng một thời điểm cho mỗi cột")
+    v["cot_lan_do"], v["moc_lan_do"] = cot, lich
+    v["ket_cuc_kieu"] = vt.get("ket_cuc_kieu") if str(vt.get("ket_cuc") or "").lower() == kc.lower() else None
+    v["ket_cuc_dai"] = ten_ket_cuc_dai(cot)
+    v["covariates"] = []
+    # Bảng 1 = lần đo nền + hiệp biến; mã chuỗi RCT bỏ biến vai «mo_ta» (lần đo cuối, biến cố bất lợi… đo SAU phân bổ
+    # — CONSORT: bảng đặc điểm LÚC VÀO), cùng bộ biến với Bảng 1 Python (đặc tả «vars» của thống kê viên)
+    mo_ta = [] if BT._ma_chuoi_de_tai(MT.doc_meta(out)) == "rct" else list(vt.get("mo_ta") or [])
+    v["bien_bang1"] = [b for b in dict.fromkeys([cot[0], *mo_ta, *(vt.get("hiep_bien") or [])])
+                       if b and b not in cot[1:] and b != v.get("exposure")]
+    v.setdefault("detection_log", []).append(
+        f"✅ Đo lặp THEO MA TRẬN (MT-14) + lịch G1: {', '.join(f'{c} (t = {t:g})' for c, t in zip(cot, lich))}; mô "
+        f"hình hỗn hợp {v['ket_cuc_dai']} ~ {v.get('exposure') or '1'} × thời gian, hệ số chặn ngẫu nhiên theo người "
+        "(SAP §4) — không hiệu chỉnh hiệp biến")
+    return None
+
+
+#: mã sự kiện của phân tích nguy cơ cạnh tranh (cùng quy ước `mo_hinh_canh_tranh.MA_SU_KIEN`)
+MA_SU_KIEN_CANH_TRANH = (0, 1, 2)
+
+
+def ap_canh_tranh(v: dict) -> Optional[str]:
+    """06/12/2026 (M2 — trọn vòng thuan_tap_canh_tranh): SAP §4 khoá họ «canh_tranh» ⇒ biến MÃ SỰ KIỆN theo ma trận
+    mục tiêu–biến (vai «su_kien»: 0 kiểm duyệt · 1 biến cố quan tâm · 2 biến cố cạnh tranh) và biến THỜI GIAN (kết cục
+    chính kiểu «thoi_gian_den_su_kien», hoặc vai «thoi_gian»). G6 không đoán theo tên biến. Trước bản vá nhánh Cox
+    sinh `Surv(time = <thời gian>, event = <thời gian>)` (biến cố lấy nhầm kết cục chính là biến thời gian) và coi biến
+    cố cạnh tranh là kiểm duyệt — đúng sai lệch 1 − KM mà SAP Fine–Gray định tránh (Austin 2016, PMID 26858290).
+
+    Trả lý do DỪNG khi thiếu biến hoặc từ điển G5 khai mã sự kiện ngoài 0/1/2 (hoặc thiếu mã 1); None khi đi tiếp.
+    Hiệp biến giữ theo ma trận/SAP §5 (Fine–Gray hiệu chỉnh — SAP §4)."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    sk = vt.get("su_kien")
+    if not sk:
+        return ("SAP §4 khoá phân tích nguy cơ cạnh tranh nhưng ma trận mục tiêu–biến không có biến mã sự kiện (vai "
+                "«su_kien»: 0 kiểm duyệt · 1 biến cố quan tâm · 2 biến cố cạnh tranh) — G6 không đoán theo tên biến. "
+                "Việc tiếp: agent bien-so-nghien-cuu thêm dòng «su_kien» rồi chạy python tools/ma_tran_muc_tieu_bien.py "
+                "kiem")
+    kc = str(v.get("outcome") or "")
+    if vt.get("ket_cuc_kieu") == "thoi_gian_den_su_kien" and kc.lower() == str(vt.get("ket_cuc") or "").lower():
+        tg = kc
+    else:
+        tg = vt.get("thoi_gian")
+    if not tg:
+        return ("SAP §4 khoá phân tích nguy cơ cạnh tranh nhưng ma trận mục tiêu–biến không có biến thời gian (kết cục "
+                "chính kiểu «thoi_gian_den_su_kien» hoặc vai «thoi_gian») — G6 không đoán theo tên biến")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [b for b in (sk, tg) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến nguy cơ cạnh tranh của ma trận KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    lua_chon = {str(k).lower(): c for k, c in (v.get("lua_chon_bien") or {}).items()}.get(str(sk).lower(), "")
+    ma = [p.split(",", 1)[0].strip() for p in str(lua_chon).split("|") if p.strip()]
+    if ma and (not all(re.fullmatch(r"\d+", m) for m in ma) or not {int(m) for m in ma} <= set(MA_SU_KIEN_CANH_TRANH)
+               or 1 not in {int(m) for m in ma}):
+        return (f"biến mã sự kiện `{sk}` của từ điển G5 có mã {', '.join(ma)} — phân tích nguy cơ cạnh tranh cần mã 0 "
+                "(kiểm duyệt), 1 (biến cố quan tâm), 2 (biến cố cạnh tranh); sửa Choices của biến ở G5")
+    v["su_kien_col"], v["time_col"] = sk, tg
+    v.setdefault("detection_log", []).append(
+        f"✅ Nguy cơ cạnh tranh THEO MA TRẬN: thời gian `{tg}`, mã sự kiện `{sk}` (0 kiểm duyệt · 1 biến cố quan tâm · "
+        f"2 biến cố cạnh tranh), nhóm `{v.get('exposure')}` — Fine–Gray hiệu chỉnh "
+        f"{', '.join(v.get('covariates') or []) or 'không hiệp biến'} (SAP §4)")
+    return None
+
+
+def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
+                    dong_thuan: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1211,12 +1351,22 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
         return "Không áp dụng — hồi quy phân đoạn trên chuỗi tổng hợp (mô hình SAP §4 không có hiệp biến)"
     if paired:  # 05/12/2026: trước–sau ghép cặp — SAP §4 không hiệu chỉnh (đặc điểm không đổi theo thời gian đã loại)
         return "Không áp dụng — trước–sau ghép cặp (mỗi người là đối chứng của chính mình; SAP §4 không hiệu chỉnh)"
+    if do_lap:  # 06/12/2026: đo lặp — SAP §4 khoá nhóm × thời gian, lần đo nền nằm trong mô hình như một lần đo
+        return "Không áp dụng — mô hình đo lặp nhóm × thời gian (lần đo nền là một lần đo trong mô hình; SAP §4)"
+    if dong_thuan:  # 06/12/2026 (trọn vòng M5): Bland–Altman/ICC trên cặp đo cùng người — không mô hình hiệu chỉnh
+        return "Không áp dụng — đồng thuận hai phương pháp đo trên cùng người (Bland–Altman + ICC; SAP §4 không hiệu chỉnh)"
     if design_code == "sr_ma":
         return "Không áp dụng — tổng hợp cấp nghiên cứu (yếu tố điều chỉnh là moderator của meta-regression nếu SAP §7 "\
                "khai)"
     if design_code == "qualitative":
         return "Không áp dụng — định tính (không mô hình hồi quy)"
     return "[xem SAP §5]"
+
+
+def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
+    """`_nhan_hiep_bien` với cờ thiết kế đặc thù lấy từ dict biến `v` (một chỗ cho script R, Python, A7, bản in)."""
+    return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
+                           bool(v.get("dong_thuan")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -1229,7 +1379,8 @@ def bien_can_cho_r(v: dict) -> list[str]:
     co = {str(x) for x in (v.get("all_vars") or [])} | set(v.get("bien_phai_sinh") or {})
     ds = [v.get("exposure"), v.get("outcome"), v.get("time_col"), *(v.get("covariates") or []), v.get("cluster_col"),
           v.get("cap_truoc"), *(v.get("bien_bang1") or []),  # 05/12/2026: lần đo trước + biến Bảng 1 (ghép cặp)
-          v.get("su_kien_col")]  # 06/12/2026: chỉ báo biến cố Cox theo ma trận (vai «su_kien»)
+          *(v.get("cot_lan_do") or []),  # 06/12/2026: mọi lần đo (đo lặp dạng rộng)
+          v.get("su_kien_col")]  # 06/12/2026: chỉ báo biến cố Cox / mã sự kiện cạnh tranh theo ma trận (vai «su_kien»)
     return [x for x in dict.fromkeys(str(t) for t in ds if t) if x in co]
 
 
@@ -1285,7 +1436,7 @@ def make_r01_cleaning(v: dict, design_code: str = "cohort", out: Optional[Path] 
 # Biến phơi nhiễm: {_nhan_phoi_nhiem(v)}
 # Biến kết cục  : {outcome}
 # Thời gian TD  : {time_col if time_col in can else "— (thiết kế không có biến thời gian)"}
-# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}
+# Covariates    : {_nhan_hiep_bien_v(covars, design_code, v)}
 # KHÔNG đọc dữ liệu thô, KHÔNG làm sạch lại (làm sạch đã xong và khoá ở G5) —
 # chỉ tính biến phái sinh đã duyệt và chuyển kiểu XÁC ĐỊNH; mọi thay đổi giá trị phải quay lại G5 + khoá lại.
 # ============================================================
@@ -1378,6 +1529,9 @@ def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
         group_var = exposure
         group_note = exposure
         caption = f"Bảng 1. Đặc điểm nền theo nhóm {exposure}"
+        if v.get("do_lap") and v.get("bien_bang1"):  # 06/12/2026: lần đo nền + biến mô tả theo ma trận
+            vars_list = ", ".join(f'"{c}"' for c in v["bien_bang1"])
+            caption = f"Bảng 1. Đặc điểm nền (gồm lần đo đầu {v['bien_bang1'][0]}) theo nhóm {exposure}"
 
     if group_var is None:  # một nhóm: không so sánh nhóm ⇒ không p, không SMD
         pvalue_block = ""
@@ -1406,7 +1560,7 @@ def make_r02_tables(v: dict, design_code: str = "cohort") -> str:
 # ============================================================
 # 02_tables.R — Bảng đặc điểm nền (Table 1) và thống kê mô tả
 # Biến phân nhóm: {group_note}
-# Covariates    : {_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}
+# Covariates    : {_nhan_hiep_bien_v(covars, design_code, v)}
 # ============================================================
 
 source(here::here("scripts", "00_setup.R"))
@@ -3680,6 +3834,114 @@ _SCRIPT03_INFO = {
 }
 
 
+def _bang_do_lap(v: dict) -> list:
+    """06/12/2026 (G6 phương án b): bảng khung A7 của đo lặp — cùng phân tích với 03_analysis.R thật."""
+    nh = v.get("exposure") or "nhóm"
+    moc = ", ".join(f"{t:g}" for t in v.get("moc_lan_do") or [])
+    return [
+        (f"Bảng 1 — Đặc điểm nền theo {nh} (scripts/02_tables.R)", [
+            ("Biến", "Nhóm 1", "Nhóm 0", "SMD"),
+            ("[lần đo nền + biến mô tả theo ma trận]", "[chạy 02_tables.R]", "[chạy]", "[chạy]"),
+        ]),
+        (f"Bảng 2 — Kết cục theo thời điểm đo ({moc}) và nhóm: n, TB ± ĐLC (mô tả, không kiểm định từng thời điểm)", [
+            ("Thời điểm", "Nhóm 1: n · TB ± ĐLC", "Nhóm 0: n · TB ± ĐLC", "—"),
+            ("[mỗi thời điểm một dòng]", "[chạy chay_sap_g6]", "[chạy]", "—"),
+        ]),
+        ("Bảng 3 — Mô hình hỗn hợp tuyến tính (SAP §4): hiệu độ dốc nhóm × thời gian + KTC 95% Satterthwaite", [
+            ("Số hạng", "Ước lượng", "95%CI", "p"),
+            ("Nhóm × thời gian (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            ("Thời gian (độ dốc nhóm tham chiếu)", "[chạy]", "[chạy]", "[chạy]"),
+            ("Độ nhạy: GEE tương quan trao đổi được — nhóm × thời gian", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+        ]),
+    ]
+
+
+def _bang_canh_tranh(v: dict) -> list:
+    """06/12/2026 (M2): bảng khung A7 của nguy cơ cạnh tranh — cùng phân tích với 03_analysis.R thật."""
+    nh = v.get("exposure") or "nhóm"
+    return [
+        (f"Bảng 1 — Đặc điểm nền theo {nh} (scripts/02_tables.R)", [
+            ("Biến", "Nhóm 1", "Nhóm 0", "SMD"),
+            ("[hiệp biến + biến mô tả theo ma trận]", "[chạy 02_tables.R]", "[chạy]", "[chạy]"),
+        ]),
+        ("Bảng 2 — Số sự kiện theo nhóm: biến cố quan tâm · biến cố cạnh tranh · kiểm duyệt", [
+            ("Nhóm", "Biến cố quan tâm (1)", "Biến cố cạnh tranh (2)", "Kiểm duyệt (0)"),
+            ("[mỗi nhóm một dòng]", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Fine–Gray (SAP §4): SHR + KTC 95% vững; Cox theo nguyên nhân; tỷ lệ mắc tích luỹ Aalen–Johansen", [
+            ("Đại lượng", "Ước lượng", "95%CI", "p"),
+            (f"SHR {nh} — biến cố quan tâm (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            ("HR theo nguyên nhân — biến cố quan tâm", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+            ("HR theo nguyên nhân — biến cố cạnh tranh", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+            ("Tỷ lệ mắc tích luỹ theo nhóm ở mốc SAP", "[chạy chay_sap_g6]", "[chạy]", "—"),
+        ]),
+    ]
+
+
+def _bang_diem_xu_huong(v: dict) -> list:
+    """06/12/2026 (M3): bảng khung A7 của IPTW — cùng phân tích với 03_analysis.R thật."""
+    nh = v.get("exposure") or "nhóm"
+    nhi = v.get("iptw_kieu") == "nhi_phan"
+    return [
+        (f"Bảng 1 — Đặc điểm nền theo {nh}: SMD trước và sau trọng số IPTW", [
+            ("Biến", "Nhóm 1", "Nhóm 0", "SMD trước", "SMD sau trọng số"),
+            ("[biến của mô hình điểm xu hướng]", "[chạy 02_tables.R]", "[chạy]", "[chạy chay_sap_g6]", "[chạy]"),
+        ]),
+        ("Bảng 2 — Điểm xu hướng: khoảng chung của hai nhóm, số người ngoài khoảng, trọng số lớn nhất, cỡ mẫu hiệu dụng", [
+            ("Nhóm", "Điểm xu hướng nhỏ nhất–lớn nhất", "Cỡ mẫu hiệu dụng (Kish)", "Trọng số lớn nhất"),
+            ("[mỗi nhóm một dòng]", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+        ]),
+        (f"Bảng 3 — IPTW ({v.get('iptw_uoc_luong') or 'ATE'}, SAP §4): ước lượng có trọng số + KTC 95% sandwich", [
+            ("Đại lượng", "Ước lượng", "95%CI", "p"),
+            *([(f"Hiệu nguy cơ {nh} (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+               ("Tỷ số nguy cơ có trọng số", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+               ("Tỷ số chênh có trọng số", "[chạy chay_sap_g6]", "[chạy]", "[chạy]")] if nhi else
+              [(f"Hiệu trung bình {nh} (ước lượng CHÍNH)", "[chạy 03_analysis.R]", "[chạy]", "[chạy]")]),
+        ]),
+    ]
+
+
+def _bang_nhi_thuc_am(v: dict) -> list:
+    """06/12/2026 (M4): bảng khung A7 của hồi quy nhị thức âm — cùng phân tích với 03_analysis.R thật."""
+    nh, tg = v.get("exposure") or "nhóm", v.get("nb_thoi_gian")
+    return [
+        ("Bảng 2 — Số biến cố, thời gian theo dõi và tỷ suất thô theo nhóm", [
+            ("Nhóm", "Số người", "Số biến cố", "Tổng thời gian theo dõi" if tg else "Số biến cố trung bình",
+             "Tỷ suất thô"),
+            ("[mỗi nhóm một dòng]", "[chạy 02_tables.R]", "[chạy chay_sap_g6]", "[chạy]", "[chạy]"),
+        ]),
+        ("Bảng 3 — Hồi quy nhị thức âm (NB2, SAP §4): tỷ số tỷ suất + KTC 95%", [
+            ("Hệ số", "IRR", "95%CI", "p"),
+            (f"{nh} (1 vs 0) — ước lượng CHÍNH", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            *[(f"{h} (hiệp biến định trước)", "[chạy]", "[chạy]", "[chạy]") for h in v.get("covariates") or []],
+            ("θ (tham số quá phân tán) · LR so với Poisson", "[chạy chay_sap_g6]", "—", "[chạy]"),
+        ]),
+    ]
+
+
+def _bang_dong_thuan(v: dict) -> list:
+    """06/12/2026 (M5): bảng khung A7 của đồng thuận hai phương pháp đo — cùng phân tích với 03_analysis.R thật."""
+    a, b, ng = v.get("outcome") or "phương pháp A", v.get("dt_phuong_phap_b") or "phương pháp B", v.get("dt_nguong")
+    return [
+        ("Bảng 2 — Giá trị của hai phương pháp đo trên cùng người", [
+            ("Phương pháp", "n (đủ cả hai phép đo)", "Trung bình ± ĐLC", "Khoảng"),
+            (f"`{a}`", "[chạy 02_tables.R]", "[chạy]", "[chạy]"),
+            (f"`{b}`", "[chạy]", "[chạy]", "[chạy]"),
+        ]),
+        (f"Bảng 3 — Đồng thuận ({a} − {b}, SAP §4): độ chệch, giới hạn đồng thuận 95% + KTC 95%, ICC", [
+            ("Chỉ số", "Ước lượng", "95%CI", "Ghi chú"),
+            ("Độ chệch (trung bình hiệu) — ước lượng CHÍNH", "[chạy 03_analysis.R]", "[chạy]", "KTC theo t"),
+            ("Giới hạn đồng thuận dưới (độ chệch − 1,96 ĐLC)", "[chạy]", "[chạy]",
+             f"cận dưới KTC so −{ng:g}" if ng else "—"),
+            ("Giới hạn đồng thuận trên (độ chệch + 1,96 ĐLC)", "[chạy]", "[chạy]",
+             f"cận trên KTC so +{ng:g}" if ng else "—"),
+            ("ICC(A,1) hai chiều ngẫu nhiên, đồng thuận tuyệt đối", "[chạy chay_sap_g6]", "[chạy]",
+             "xếp loại theo Koo & Li 2016"),
+            ("Chệch tỷ lệ — độ dốc hiệu theo trung bình", "[chạy]", "—", "p"),
+        ]),
+    ]
+
+
 def _dong_py_a7(design_code, exposure, outcome, time_col, dac_thu: Optional[dict] = None) -> list:
     """Hai dòng run_analysis_cli.py / sensitivity_analysis.py của PHẦN 3 — khớp tệp THẬT được sinh (F14, 16/10/2026):
     thiết kế không có thời gian-đến-biến-cố chỉ nhận tệp DẪN ĐƯỜNG, không còn ghi «CLI đầy đủ — lifelines».
@@ -3761,7 +4023,7 @@ def _script03_row(design_code, effect_type, exposure, outcome, time_col,
     return f"| `03_analysis.R` | {desc} | {exposure}/{outcome}/{time_col} | {libs} |"
 
 
-def _phan5_checklist(design_code, effect_type, outcome_ordinal=False, paired=False):
+def _phan5_checklist(design_code, effect_type, outcome_ordinal=False, paired=False, do_lap=False):
     """Checklist PHẦN 5 — mỗi mục phải THẬT SỰ áp dụng cho phương pháp phân
     tích của thiết kế đó (cox.zph()/KM/E-value chỉ có nghĩa cho mô hình Cox)."""
     ci_line = "- [ ] Mọi ước lượng kèm **95%CI** — KHÔNG báo p-value đơn độc"
@@ -3773,6 +4035,16 @@ def _phan5_checklist(design_code, effect_type, outcome_ordinal=False, paired=Fal
             "- [ ] Phân tích **ca đủ hai lần đo** + mô tả người mất dấu so với người đủ hai lần đo (SAP §6)",
             "- [ ] **Độ nhạy** chỉ chạy đúng kịch bản SAP §9 đã khóa",
             "- [ ] Diễn giải là **thay đổi trên cùng người**, không phải tác động nhân quả (không nhóm chứng)",
+        ]
+    if do_lap:  # 06/12/2026: mô hình hỗn hợp đo lặp — không MI (likelihood đầy đủ), không E-value, không cox.zph
+        return [
+            ci_line,
+            "- [ ] Ước lượng CHÍNH là **hiệu độ dốc nhóm × thời gian** + KTC 95% Satterthwaite (SAP §4)",
+            "- [ ] Báo **số lần đo có được ở từng thời điểm × nhóm** và người không có lần đo nào (SAP §6)",
+            "- [ ] Kiểm **giả định mô hình hỗn hợp**: phần dư theo thời điểm, xu hướng phi tuyến theo thời gian "
+            "(G6-AUTO-15); σ²ᵤ ≈ 0 thì đọc như hồi quy thường",
+            "- [ ] **Độ nhạy GEE** (tương quan trao đổi được, sai số chuẩn vững) cùng chiều với mô hình chính",
+            "- [ ] Lần đo thiếu giả định **MAR** — không điền khuyết; bàn MNAR ở phần hạn chế",
         ]
     if design_code == "cross_sectional" and outcome_ordinal:
         # THÊM 2026-09-01: checklist khớp script thứ bậc thật (Brant/cụm/RCS
@@ -3843,6 +4115,36 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
         return [f"| Lần đo trước (ghép cặp) | `{v.get('cap_truoc')}` | Ma trận mục tiêu–biến, vai «do_truoc» (MT-13) |",
                 f"| Kết cục chính — lần đo sau | `{outcome}` | {'1 = đạt, 0 = không' if nhi else 'Liên tục, đúng đơn vị đo'} |",
                 "| Phơi nhiễm / thời gian theo dõi | — | Không áp dụng — trước–sau ghép cặp, hai lần đo cố định |"]
+    if v.get("do_lap"):  # 06/12/2026: đo lặp dạng rộng — cột theo ma trận, thời điểm theo lịch G1
+        lich = ", ".join(f"`{c}` (t = {t:g})" for c, t in zip(v.get("cot_lan_do") or [], v.get("moc_lan_do") or []))
+        return [f"| Nhóm (exposure) | `{exposure}` | Từ G5 REDCap dictionary — nhóm phân bổ |",
+                f"| Kết cục chính — mọi lần đo | {lich} | Ma trận mục tiêu–biến, vai «lan_do» + lần cuối (MT-14); dạng "
+                f"dài `{v.get('ket_cuc_dai')}` |",
+                "| Thời gian | lịch đo G1 | gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.thoi_diem |"]
+    if v.get("diem_xu_huong"):  # 06/12/2026 (M3): IPTW — nhóm 0/1, kết cục, biến của mô hình điểm xu hướng
+        nhi = v.get("iptw_kieu") == "nhi_phan"
+        return [f"| Nhóm điều trị/phơi nhiễm | `{exposure}` | 0 = không, 1 = có (từ điển G5) |",
+                f"| Kết cục chính (outcome) | `{outcome}` | {'1 = có biến cố, 0 = không' if nhi else 'Liên tục, đúng đơn vị đo'} |",
+                f"| Biến mô hình điểm xu hướng | {', '.join(f'`{h}`' for h in v.get('covariates') or [])} | Biến gây "
+                "nhiễu định trước theo ma trận/SAP §5 |"]
+    if v.get("dong_thuan"):  # 06/12/2026 (M5): cặp phương pháp đo theo ma trận (ap_dong_thuan)
+        return [f"| Phương pháp đánh giá (kết cục chính) | `{outcome}` | Liên tục, đúng đơn vị đo (ma trận, vai "
+                "«ket_cuc_chinh») |",
+                f"| Phương pháp so sánh | `{v.get('dt_phuong_phap_b')}` | Cùng đại lượng, cùng người (ma trận, vai "
+                "«phep_do_so_sanh») |",
+                f"| Ngưỡng chấp nhận Δ | {v.get('dt_nguong') if v.get('dt_nguong') is not None else '—'} | "
+                "gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.nguong_lam_sang (định trước) |"]
+    if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): số biến cố + thời gian theo dõi theo ma trận (ap_nhi_thuc_am)
+        tg = v.get("nb_thoi_gian")
+        return [f"| Nhóm (exposure) | `{exposure}` | 0 = chứng, 1 = can thiệp (từ điển G5) |",
+                f"| Kết cục chính — số biến cố | `{outcome}` | Số nguyên ≥ 0 mỗi người (ma trận, kiểu «dem») |",
+                (f"| Thời gian theo dõi (offset log) | `{tg}` | > 0, đơn vị theo từ điển G5 (ma trận, vai «thoi_gian») |"
+                 if tg else "| Thời gian theo dõi | — | Không offset: mọi người cùng thời gian theo dõi (SAP §4) |")]
+    if v.get("canh_tranh"):  # 06/12/2026 (M2): thời gian + mã sự kiện 0/1/2 theo ma trận (ap_canh_tranh)
+        return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
+                f"| Kết cục chính — thời gian đến sự kiện | `{time_col}` | Đơn vị theo từ điển G5 (SAP §2) |",
+                f"| Mã sự kiện | `{v.get('su_kien_col')}` | 0 = kiểm duyệt, 1 = biến cố quan tâm, 2 = biến cố cạnh tranh "
+                "(ma trận, vai «su_kien») |"]
     if v.get("su_kien_col"):  # 06/12/2026: kết cục chính là biến thời gian-đến-sự-kiện, biến cố theo vai «su_kien»
         return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
                 f"| Kết cục chính — thời gian đến sự kiện | `{time_col}` | Ma trận mục tiêu–biến, kiểu "
@@ -3883,6 +4185,16 @@ def generate_artifact(study, topic, design_code, reporting_std,
     # trung lập [CẦN] thay vì bịa loại phân tích không khớp thiết kế thật.
     if v.get("paired"):  # 05/12/2026: SAP §4 khoá trước–sau ghép cặp — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_truoc_sau(v.get("ket_cuc_kieu"))
+    elif v.get("do_lap"):  # 06/12/2026: SAP §4 khoá mô hình đo lặp — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_do_lap(v)
+    elif v.get("canh_tranh"):  # 06/12/2026 (M2): SAP §4 khoá Fine–Gray — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_canh_tranh(v)
+    elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_diem_xu_huong(v)
+    elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_nhi_thuc_am(v)
+    elif v.get("dong_thuan"):  # 06/12/2026 (M5): SAP §4 khoá đồng thuận — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_dong_thuan(v)
     elif v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = TABLE_SHELLS_ITS
     elif outcome_ordinal:
@@ -3951,6 +4263,22 @@ def generate_artifact(study, topic, design_code, reporting_std,
     dac_thu = _dac_thu(v)
     if v.get("paired"):  # 05/12/2026: cùng cờ với R_ANALYSIS_MAP_FUNC — nhãn trung thực với 03_analysis.R thật
         analysis_name = f"Trước–sau ghép cặp — {dac_thu['phuong_phap']}; ca đủ hai lần đo, không có nhóm chứng"
+    elif v.get("do_lap"):  # 06/12/2026: cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Đo lặp — {dac_thu['phuong_phap']}; mọi lần đo sẵn có (MAR, không điền khuyết), ước lượng "
+                         "chính là hiệu độ dốc nhóm × thời gian")
+    elif v.get("canh_tranh"):  # 06/12/2026 (M2): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Nguy cơ cạnh tranh — {dac_thu['phuong_phap']}; ước lượng chính là SHR của nhóm cho biến cố "
+                         "quan tâm")
+    elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Điểm xu hướng — {dac_thu['phuong_phap']}; ước lượng chính là "
+                         + ("hiệu nguy cơ" if v.get("iptw_kieu") == "nhi_phan" else "hiệu trung bình")
+                         + " có trọng số của nhóm")
+    elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Kết cục đếm — {dac_thu['phuong_phap']}; ước lượng chính là tỷ số tỷ suất (IRR) của nhóm"
+                         + (" hiệu chỉnh " + ", ".join(v.get("covariates")) if v.get("covariates") else ""))
+    elif v.get("dong_thuan"):  # 06/12/2026 (M5): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Đồng thuận hai phương pháp đo — {dac_thu['phuong_phap']}; ước lượng chính là độ chệch và "
+                         "giới hạn đồng thuận 95% kèm KTC")
 
     lines = [
         "# A7 — R ANALYSIS SCRIPTS + PYTHON CLI + SAP THỰC THI (DRAFT — SKELETON)",
@@ -3971,7 +4299,7 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "| Vai trò | Tên biến | Ghi chú |",
         "|---|---|---|",
         *(_dong_bien_a7(v, exposure, outcome, time_col)),
-        f"| Covariates | `{_nhan_hiep_bien(covars, design_code, bool(v.get('its')), bool(v.get('paired')))}` | "
+        f"| Covariates | `{_nhan_hiep_bien_v(covars, design_code, v)}` | "
         f"{'Không có — đơn vị phân tích là điểm thời gian' if v.get('its') else 'Nhân khẩu + lab + bệnh nền'} |",
         "",
         "**Log phát hiện biến:**",
@@ -4005,10 +4333,14 @@ def generate_artifact(study, topic, design_code, reporting_std,
         f"{', '.join(goi_r) if goi_r else 'tidyverse, survival, mice, gtsummary'} |",
         (f"| `01_cleaning.R` | Đọc dataset ĐÃ KHOÁ, chuyển kiểu (không làm sạch lại) | {v.get('cap_truoc')}, {outcome} | "
          "tidyverse |" if v.get("paired") else
+         f"| `01_cleaning.R` | Đọc dataset ĐÃ KHOÁ, chuyển kiểu (không làm sạch lại) | {exposure}, "
+         f"{', '.join(v.get('cot_lan_do') or [])} | tidyverse |" if v.get("do_lap") else
          f"| `01_cleaning.R` | Đọc dataset ĐÃ KHOÁ, chuyển kiểu (không làm sạch lại) | {exposure}, {outcome}, {time_col} | "
          "tidyverse |"),
         (f"| `02_tables.R` | Table 1 một nhóm (không phân tầng) | {', '.join((v.get('bien_bang1') or [])[:4])} | "
          "gtsummary, flextable |" if v.get("paired") else
+         f"| `02_tables.R` | Table 1 theo nhóm {exposure} | {', '.join((v.get('bien_bang1') or [])[:4])} | "
+         "gtsummary, flextable |" if v.get("do_lap") else
          f"| `02_tables.R` | Table 1 theo nhóm {exposure} | {', '.join(covars[:4]) if covars else 'age,sex,dm,htn'} | "
          "gtsummary, flextable |"),
         _script03_row(design_code, effect_type, exposure, _cot_bien_co(v) or outcome, time_col,
@@ -4038,6 +4370,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         lines.append("")
 
     _sensitivity_line = (
+        "- [ ] **Độ nhạy** GEE (SAP §4) và đúng kịch bản SAP §9 nhất quán với mô hình hỗn hợp"
+        if v.get("do_lap") else
         "- [ ] **Sensitivity** (CC vs MI + E-value) nhất quán"
         if design_code in ("rct", "cohort", "cross_sectional", "case_control")
         else f"- [ ] **Đối chiếu độ nhạy** phù hợp thiết kế '{design_code}' (xem PHẦN 5)"
@@ -4047,7 +4381,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         "",
         "## PHẦN 5 — CHECKLIST TRƯỚC BÁO CÁO",
         "",
-        *_phan5_checklist(design_code, effect_type, outcome_ordinal=outcome_ordinal, paired=bool(v.get("paired"))),
+        *_phan5_checklist(design_code, effect_type, outcome_ordinal=outcome_ordinal, paired=bool(v.get("paired")),
+                          do_lap=bool(v.get("do_lap"))),
         "",
         "---",
         "",
@@ -4308,9 +4643,42 @@ def main():
     # ⇒ 03_analysis.R là McNemar / t ghép cặp trên cặp lần đo lấy từ ma trận (ap_cap_truoc_sau); thiết kế không có biến
     # phơi nhiễm cấp cá nhân. Trước bản vá khuôn theo effect_type sinh `glm(kết cục ~ None + …)` và CLI sập.
     v["paired"] = (not _loi_hd_pls and "paired" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
-    if v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or design_code in ("sr_ma", "qualitative"):
+    # 06/12/2026 (G6 phương án b — trọn vòng rct_do_lap): SAP §4 khoá họ «do_lap» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R là mô hình hỗn hợp trên mọi lần đo (dạng rộng → dài theo ma trận + lịch G1, ap_do_lap). Trước bản
+    # vá khuôn theo effect_type (MD) sinh ANCOVA trên một lần đo — G6-AUTO-09 chặn vì họ «linear» không thuộc SAP.
+    v["do_lap"] = (not _loi_hd_pls and "do_lap" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 06/12/2026 (M2 — trọn vòng thuan_tap_canh_tranh): SAP §4 khoá họ «canh_tranh» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R là Fine–Gray + Cox theo nguyên nhân + Aalen–Johansen trên biến mã sự kiện 0/1/2 của ma trận
+    # (ap_canh_tranh). Trước bản vá khuôn theo mã chuỗi (thuần tập + HR) sinh Cox coi biến cố cạnh tranh là kiểm duyệt
+    # — G6-AUTO-09 chặn vì họ «cox» không thuộc SAP.
+    v["canh_tranh"] = (not _loi_hd_pls
+                       and "canh_tranh" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong): SAP §4 khoá họ «diem_xu_huong» (IPTW, độc quyền của hợp đồng
+    # SAP) ⇒ 03_analysis.R gọi diem_xu_huong() (hàm ở 00_setup.R) theo nhóm/hiệp biến của ma trận (ap_diem_xu_huong).
+    # Trước bản vá khuôn theo mã chuỗi (thuần tập + RR) sinh Poisson hiệu chỉnh — G6-AUTO-09 chặn vì họ «poisson» không
+    # thuộc SAP.
+    v["diem_xu_huong"] = (not _loi_hd_pls
+                          and "diem_xu_huong" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am): SAP §4 khoá họ «nhi_thuc_am» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R là MASS::glm.nb trên số biến cố, offset log thời gian theo dõi theo vai «thoi_gian» của ma trận
+    # (ap_nhi_thuc_am). Trước bản vá khuôn theo mã chuỗi + effect_type (RCT + RR) sinh hồi quy tỷ lệ nhị phân trên một
+    # biến đếm — G6-AUTO-09 chặn vì họ không thuộc SAP.
+    v["nhi_thuc_am"] = (not _loi_hd_pls
+                        and "nhi_thuc_am" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    # 06/12/2026 (M5 — trọn vòng cat_ngang_dong_thuan): SAP §4 khoá họ «dong_thuan» (Bland–Altman + ICC(A,1), độc quyền
+    # của hợp đồng SAP) ⇒ 03_analysis.R tính độ chệch + giới hạn đồng thuận trên cặp phép đo của ma trận (kết cục chính
+    # = phương pháp cần đánh giá, vai «phep_do_so_sanh» = phương pháp so sánh — ap_dong_thuan). Trước bản vá khuôn theo
+    # mã chuỗi cắt ngang sinh ước lượng tỷ lệ + KTC Wilson trên một biến liên tục — G6-AUTO-09 chặn vì họ «proportion»
+    # không thuộc SAP.
+    v["dong_thuan"] = (not _loi_hd_pls
+                       and "dong_thuan" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
+    if v["dong_thuan"]:
+        v["mo_ta_ty_le"] = False  # SAP §4 là đồng thuận, không phải ước lượng tỷ lệ của mã chuỗi cắt ngang
+    if v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or design_code in ("sr_ma", "qualitative"):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
                                 "đối chứng của chính mình)") if v["paired"] else
+                               ("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (đồng thuận hai phương pháp đo — mỗi "
+                                "người được đo bằng cả hai)") if v["dong_thuan"] else
                                "ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
                               for d in v.get("detection_log") or []]
@@ -4350,6 +4718,16 @@ def main():
     _ly_do_vai_tro = ap_vai_tro_ma_tran(v, out, study, ten_goc, design_code)
     if not _ly_do_vai_tro and v.get("paired"):
         _ly_do_vai_tro = ap_cap_truoc_sau(v)
+    if not _ly_do_vai_tro and v.get("do_lap"):
+        _ly_do_vai_tro = ap_do_lap(v, out)
+    if not _ly_do_vai_tro and v.get("canh_tranh"):
+        _ly_do_vai_tro = ap_canh_tranh(v)
+    if not _ly_do_vai_tro and v.get("diem_xu_huong"):
+        _ly_do_vai_tro = ap_diem_xu_huong(v, out, effect_type)
+    if not _ly_do_vai_tro and v.get("nhi_thuc_am"):
+        _ly_do_vai_tro = ap_nhi_thuc_am(v, sap_text)
+    if not _ly_do_vai_tro and v.get("dong_thuan"):
+        _ly_do_vai_tro = ap_dong_thuan(v, _study_meta_g6(out))
     if not _ly_do_vai_tro:  # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») — không lấy biến thời gian
         _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)
     if _ly_do_vai_tro:
@@ -4371,7 +4749,7 @@ def main():
     if v.get("su_kien_col"):
         print(f"  → Biến cố    : {v['su_kien_col']} (1 = biến cố, 0 = kiểm duyệt — ma trận, vai «su_kien»)")
     print(f"  → Thời gian  : {v['time_col']}")
-    print(f"  → Covariates : {_nhan_hiep_bien(v['covariates'], design_code, bool(v.get('its')), bool(v.get('paired')))}")
+    print(f"  → Covariates : {_nhan_hiep_bien_v(v['covariates'], design_code, v)}")
     print("  → Detection log:")
     for log_line in v["detection_log"]:
         print(f"     {log_line}")
@@ -4395,7 +4773,9 @@ def main():
     scripts_to_write = {
         "00_setup.R":    make_r00_setup(study, tham_so_sap["seed"], tham_so_sap["seed_khong_ap_dung"],
                                         tham_so_sap["r_version"], alpha_sap, tham_so_sap["alpha_khong_ap_dung"],
-                                        packages=goi_r),
+                                        packages=goi_r,
+                                        # 06/12/2026 (M3): IPTW — hàm diem_xu_huong() mà 03_analysis.R gọi
+                                        ham_r=ham_r_setup(v)),
         "01_cleaning.R": r01,
         "02_tables.R":   r02,
         "03_analysis.R": r03,
@@ -4450,7 +4830,27 @@ def main():
     try:
         import cau_noi_spss as CNS  # noqa: PLC0415
 
-        if v.get("paired"):  # 05/12/2026: bản xem trước theo mô hình hồi quy không có cho ghép cặp — không sinh sai
+        if v.get("do_lap"):  # 06/12/2026: đo lặp — cú pháp SPSS MIXED/GENLIN do chay_sap_g6 --kiem-cheo sinh
+            sps, cb_sps = {}, ["đo lặp: cú pháp SPSS (VARSTOCASES + MIXED/GENLIN) do chay_sap_g6 --kiem-cheo sinh theo "
+                               "đặc tả SAP, không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("canh_tranh"):  # 06/12/2026 (M2): SPSS không có Fine–Gray gốc — COXREG theo nguyên nhân do kiểm chéo
+            sps, cb_sps = {}, ["nguy cơ cạnh tranh: cú pháp SPSS (COXREG theo nguyên nhân cho từng loại biến cố) do "
+                               "chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP; Fine–Gray và Aalen–Johansen chỉ R kiểm "
+                               "chéo — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("diem_xu_huong"):  # 06/12/2026 (M3): IPTW — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["điểm xu hướng IPTW: cú pháp SPSS (LOGISTIC REGRESSION cho điểm xu hướng + GENLIN có trọng "
+                               "số, COVB=ROBUST) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước "
+                               "theo mô hình hồi quy"]
+        elif v.get("nhi_thuc_am"):  # 06/12/2026 (M4): nhị thức âm — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["kết cục đếm nhị thức âm: cú pháp SPSS (GENLIN DISTRIBUTION=NEGBIN(MLE) LINK=LOG, OFFSET "
+                               "= log thời gian theo dõi) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản "
+                               "xem trước theo mô hình hồi quy"]
+        elif v.get("dong_thuan"):  # 06/12/2026 (M5): đồng thuận — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["đồng thuận hai phương pháp đo: cú pháp SPSS (COMPUTE hiệu/trung bình, DESCRIPTIVES cho độ "
+                               "chệch và ĐLC hiệu, REGRESSION hiệu theo trung bình, RELIABILITY /ICC=MODEL(RANDOM) "
+                               "TYPE(ABSOLUTE)) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước "
+                               "theo mô hình hồi quy"]
+        elif v.get("paired"):  # 05/12/2026: bản xem trước theo mô hình hồi quy không có cho ghép cặp — không sinh sai
             sps, cb_sps = {}, ["trước–sau ghép cặp: cú pháp SPSS (McNemar / T-TEST PAIRS) do chay_sap_g6 --kiem-cheo sinh "
                                "theo đặc tả SAP, không có bản xem trước theo mô hình hồi quy"]
         else:
@@ -4518,10 +4918,27 @@ def main():
             "cluster_col":     v.get("cluster_col"),
             # 05/12/2026: trước–sau ghép cặp — cặp lần đo theo ma trận (MT-13) và kiểu kết cục
             "paired":          bool(v.get("paired")),
+            # 06/12/2026: đo lặp — cột theo ma trận (MT-14), thời điểm theo lịch G1
+            "do_lap":          bool(v.get("do_lap")),
+            "cot_lan_do":      v.get("cot_lan_do"),
+            "moc_lan_do":      v.get("moc_lan_do"),
             "cap_truoc":       v.get("cap_truoc"),
             "ket_cuc_kieu":    v.get("ket_cuc_kieu"),
-            # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») khi kết cục chính là biến thời gian
+            # 06/12/2026 (M2): nguy cơ cạnh tranh — mã sự kiện 0/1/2 theo ma trận (vai «su_kien»)
+            "canh_tranh":      bool(v.get("canh_tranh")),
+            # 06/12/2026: cột biến cố theo ma trận (vai «su_kien») — Cox 0/1 (ap_su_kien_cox) hoặc cạnh tranh 0/1/2 (M2)
             "su_kien_col":     v.get("su_kien_col"),
+            # 06/12/2026 (M3): IPTW — kiểu kết cục + ước lượng đích (ap_diem_xu_huong)
+            "diem_xu_huong":   bool(v.get("diem_xu_huong")),
+            "iptw_kieu":       v.get("iptw_kieu"),
+            "iptw_uoc_luong":  v.get("iptw_uoc_luong"),
+            # 06/12/2026 (M4): nhị thức âm — thời gian theo dõi (offset log) theo ma trận (vai «thoi_gian»)
+            "nhi_thuc_am":     bool(v.get("nhi_thuc_am")),
+            "nb_thoi_gian":    v.get("nb_thoi_gian"),
+            # 06/12/2026 (M5): đồng thuận — phương pháp so sánh (vai «phep_do_so_sanh») + ngưỡng Δ định trước
+            "dong_thuan":      bool(v.get("dong_thuan")),
+            "dt_phuong_phap_b": v.get("dt_phuong_phap_b"),
+            "dt_nguong":       v.get("dt_nguong"),
         },
         "scripts_generated": generated_paths,
         "n_scripts":         len(generated_paths),
@@ -4572,6 +4989,176 @@ def main():
         raise SystemExit(GC.EXIT_GUARDRAIL_FAIL)
 
 
+def ap_diem_xu_huong(v: dict, out: Path, effect_type: str) -> Optional[str]:
+    """06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong): SAP §4 khoá họ «diem_xu_huong» (IPTW) ⇒ nhóm điều trị/phơi
+    nhiễm 0/1 (biến phơi nhiễm theo ma trận/SAP §5), các biến của mô hình điểm xu hướng là hiệp biến theo ma trận/SAP §5
+    (biến gây nhiễu định trước — BẮT BUỘC, không có thì IPTW không cân bằng gì), kiểu kết cục theo G3 (nhị phân ⇒ hiệu
+    nguy cơ chính + RR/OR; MD ⇒ hiệu trung bình), ước lượng đích ATE/ATT theo `gate_params.G1.bien_the_thiet_ke.
+    uoc_luong` (từ khoá đầu tiên; không khai ⇒ ATE như bộ máy). Trước bản vá khuôn theo mã chuỗi (thuần tập + RR) sinh
+    Poisson hiệu chỉnh — G6-AUTO-09 chặn vì họ «poisson» không thuộc SAP §4. Trả lý do DỪNG; None khi đi tiếp."""
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    g, kc = v.get("exposure"), v.get("outcome")
+    hb = list(v.get("covariates") or [])
+    if not g:
+        return ("SAP §4 khoá IPTW nhưng không xác định được biến nhóm điều trị/phơi nhiễm (ma trận vai «phoi_nhiem» hoặc "
+                "SAP §5) — G6 không đoán theo tên biến")
+    if not hb:
+        return ("SAP §4 khoá IPTW nhưng không có biến nào cho mô hình điểm xu hướng (hiệp biến theo ma trận/SAP §5) — "
+                "trọng số không cân bằng được gì. Việc tiếp: agent bien-so-nghien-cuu khai các biến gây nhiễu định trước "
+                "(vai «hiep_bien») theo DAG rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [b for b in (g, kc, *hb) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến của phân tích IPTW KHÔNG có trong từ điển G5: {', '.join(map(str, vang))}"
+    lua_chon = {str(k).lower(): c for k, c in (v.get("lua_chon_bien") or {}).items()}.get(str(g).lower(), "")
+    ma = [x.split(",", 1)[0].strip() for x in str(lua_chon).split("|") if x.strip()]
+    if ma and {m for m in ma} != {"0", "1"}:
+        return (f"biến nhóm `{g}` của từ điển G5 có mã {', '.join(ma)} — IPTW cần nhóm nhị phân 0 (không điều trị) / 1 "
+                "(điều trị); sửa Choices của biến ở G5")
+    if effect_type in _KET_CUC_NHI_PHAN:
+        kieu = "nhi_phan"
+    elif effect_type == "MD":
+        kieu = "lien_tuc"
+    else:
+        return (f"SAP §4 khoá IPTW nhưng loại hiệu ứng G3 «{effect_type}» không phải kết cục nhị phân (RR/OR/ARR) hay "
+                "liên tục (MD) — bộ máy IPTW chỉ ước lượng hai kiểu này")
+    btk = ((MT.doc_meta(out).get("gate_params") or {}).get("G1") or {}).get("bien_the_thiet_ke") or {}
+    m_uoc = re.search(r"\b(ATE|ATT)\b", str(btk.get("uoc_luong") or ""))
+    v["iptw_kieu"], v["iptw_uoc_luong"] = kieu, (m_uoc.group(1) if m_uoc else "ATE")
+    v.setdefault("detection_log", []).append(
+        f"✅ IPTW ({v['iptw_uoc_luong']}): nhóm `{g}`, kết cục `{kc}` ({'nhị phân' if kieu == 'nhi_phan' else 'liên tục'}), "
+        f"mô hình điểm xu hướng theo {', '.join(hb)} (SAP §4)")
+    return None
+
+
+def ap_nhi_thuc_am(v: dict, sap_text: str = "") -> Optional[str]:
+    """06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am): SAP §4 khoá họ «nhi_thuc_am» (hồi quy nhị thức âm, kết cục ĐẾM) ⇒
+    nhóm 0/1 (biến phơi nhiễm theo ma trận/SAP §5), kết cục chính là số biến cố, hiệp biến theo ma trận/SAP §5, thời gian
+    theo dõi vào mô hình qua offset log lấy từ vai «thoi_gian» của ma trận mục tiêu–biến — G6 không đoán theo tên biến.
+    SAP §4 nói «offset» mà ma trận không có biến thời gian ⇒ DỪNG (mô hình không offset coi mọi người cùng thời gian theo
+    dõi — tỷ số tỷ suất thành tỷ số số biến cố trung bình, sai khi người bỏ cuộc sớm). Trước bản vá khuôn theo mã chuỗi +
+    effect_type (RCT + RR) sinh hồi quy tỷ lệ nhị phân trên biến đếm — G6-AUTO-09 chặn vì họ không thuộc SAP §4.
+    Trả lý do DỪNG; None khi đi tiếp."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+
+    vt = v.get("vai_tro_ma_tran") or {}
+    g, kc = v.get("exposure"), v.get("outcome")
+    hb = list(v.get("covariates") or [])
+    tg = vt.get("thoi_gian")
+    if not g:
+        return ("SAP §4 khoá hồi quy nhị thức âm nhưng không xác định được biến nhóm (ma trận vai «phoi_nhiem» hoặc SAP "
+                "§5) — G6 không đoán theo tên biến")
+    if not kc:
+        return "SAP §4 khoá hồi quy nhị thức âm nhưng không xác định được kết cục chính (số biến cố — SAP §2/ma trận)"
+    sap4 = HD.bo_dau(HD.muc_than(sap_text, 4)) if sap_text else ""
+    if not tg and "offset" in sap4:
+        return ("SAP §4 khoá hồi quy nhị thức âm có offset log thời gian theo dõi nhưng ma trận mục tiêu–biến không có "
+                "biến thời gian (vai «thoi_gian») — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu "
+                "thêm dòng vai «thoi_gian» rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [b for b in (g, kc, *hb, *([tg] if tg else [])) if co and str(b).lower() not in co]
+    if vang:
+        return f"biến của phân tích nhị thức âm KHÔNG có trong từ điển G5: {', '.join(map(str, vang))}"
+    lua_chon = {str(k).lower(): c for k, c in (v.get("lua_chon_bien") or {}).items()}.get(str(g).lower(), "")
+    ma = [x.split(",", 1)[0].strip() for x in str(lua_chon).split("|") if x.strip()]
+    if ma and set(ma) != {"0", "1"}:
+        return (f"biến nhóm `{g}` của từ điển G5 có mã {', '.join(ma)} — tỷ số tỷ suất của nhóm cần nhóm nhị phân 0 "
+                "(chứng) / 1 (can thiệp); sửa Choices của biến ở G5")
+    v["nb_thoi_gian"] = tg
+    v.setdefault("detection_log", []).append(
+        f"✅ Nhị thức âm THEO MA TRẬN: số biến cố `{kc}`, nhóm `{g}`"
+        + (f", offset log(`{tg}`)" if tg else ", không offset (SAP §4 không khai)")
+        + f" — hiệu chỉnh {', '.join(hb) or 'không hiệp biến'} (SAP §4)")
+    return None
+
+
+def _study_meta_g6(out) -> dict:
+    """study_meta.json của đề tài (đọc an toàn — vắng/hỏng ⇒ {})."""
+    try:
+        return json.loads((Path(out) / "study_meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def ap_dong_thuan(v: dict, meta: Optional[dict] = None) -> Optional[str]:
+    """06/12/2026 (M5 — trọn vòng cat_ngang_dong_thuan): SAP §4 khoá họ «dong_thuan» (Bland–Altman + ICC(A,1)) ⇒ cặp
+    phép đo lấy THEO MA TRẬN mục tiêu–biến: kết cục chính = phương pháp cần đánh giá (A), vai «phep_do_so_sanh» =
+    phương pháp so sánh (B); hiệu = A − B. G6 không đoán cặp theo tên biến: ma trận không có vai «phep_do_so_sanh» ⇒
+    DỪNG. Ngưỡng chấp nhận Δ đọc từ khối biến thể G1 đã chốt (`bien_the_thiet_ke.co_mau.tham_so.nguong_lam_sang`) —
+    vắng thì script vẫn tính độ chệch/giới hạn, chỉ không in dòng đối chiếu ±Δ. Trả lý do DỪNG; None khi đi tiếp."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    a, b = v.get("outcome"), vt.get("phep_do_so_sanh")
+    if not a:
+        return ("SAP §4 khoá phân tích đồng thuận nhưng không xác định được kết cục chính (phương pháp cần đánh giá — "
+                "SAP §2/ma trận)")
+    if not b:
+        return ("SAP §4 khoá phân tích đồng thuận (Bland–Altman) nhưng ma trận mục tiêu–biến không có biến phương pháp "
+                "so sánh (vai «phep_do_so_sanh») — G6 không đoán cặp phép đo theo tên biến. Việc tiếp: agent "
+                "bien-so-nghien-cuu thêm dòng vai «phep_do_so_sanh» cùng mục tiêu, khái niệm đo với kết cục chính rồi "
+                "chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    if str(a).lower() == str(b).lower():
+        return f"kết cục chính và phương pháp so sánh là cùng một biến `{a}` — không có hai phép đo để đánh giá đồng thuận"
+    co = {str(x).lower() for x in v.get("all_vars") or []}
+    vang = [x for x in (a, b) if co and str(x).lower() not in co]
+    if vang:
+        return f"biến của phân tích đồng thuận KHÔNG có trong từ điển G5: {', '.join(map(str, vang))}"
+    ts = ((((meta or {}).get("gate_params") or {}).get("G1") or {}).get("bien_the_thiet_ke") or {})
+    ts = ((ts.get("co_mau") or {}).get("tham_so") or {}) if isinstance(ts, dict) else {}
+    nl = ts.get("nguong_lam_sang")
+    v["dt_phuong_phap_b"] = b
+    v["dt_nguong"] = float(nl) if isinstance(nl, (int, float)) and nl > 0 else None
+    v["exposure"] = None  # không có phơi nhiễm: hai phép đo trên cùng người
+    v["covariates"] = []
+    v.setdefault("detection_log", []).append(
+        f"✅ Đồng thuận THEO MA TRẬN: phương pháp cần đánh giá `{a}` (kết cục chính), phương pháp so sánh `{b}` (vai "
+        "«phep_do_so_sanh») — hiệu = " + f"{a} − {b}"
+        + (f"; ngưỡng chấp nhận ±{v['dt_nguong']:g} (G1 đã chốt)" if v["dt_nguong"] else "; chưa có ngưỡng Δ ở G1"))
+    return None
+
+
+#: 06/12/2026 (M3): hàm IPTW nạp ở 00_setup.R khi SAP §4 khoá họ «diem_xu_huong» — CÙNG công thức với bộ máy G6
+#: (`mo_hinh_diem_xu_huong.phan_tich`) và kịch bản kiểm chéo (`phan_tich_thiet_ke_dac_thu.R_DIEM_XU_HUONG`): điểm xu
+#: hướng logistic; trọng số ATE 1/e, 1/(1 − e) hoặc ATT 1, e/(1 − e); GLM có trọng số chỉ gồm nhóm (gaussian ⇒ hiệu,
+#: quasipoisson log ⇒ RR, quasibinomial ⇒ OR), sai số chuẩn sandwich HC0; hiệu chuẩn hoá có trọng số; ESS Kish. Đặt ở
+#: 00_setup.R (không ở 03) để dòng mô hình chính của 03_analysis.R là lời gọi `diem_xu_huong(` — glm logistic của điểm xu
+#: hướng nằm trong thân hàm không bị nhận nhầm là phân tích chính (G6-AUTO-09).
+HAM_R_DIEM_XU_HUONG = """\
+# ---- IPTW (SAP §4 họ «diem_xu_huong») — cùng công thức bộ máy G6 (mo_hinh_diem_xu_huong.py) và kiểm chéo R ----
+diem_xu_huong <- function(df, y, g, hb, uoc = "ATE", kieu = "nhi_phan") {
+  d <- df[stats::complete.cases(df[, c(y, g, hb)]), c(y, g, hb)]   # ca đầy đủ (SAP §6)
+  tt <- as.numeric(d[[g]]); yy <- as.numeric(d[[y]])
+  ps <- stats::glm(stats::reformulate(hb, response = g), family = stats::binomial(), data = d,
+                   control = stats::glm.control(epsilon = 1e-14, maxit = 200))   # mô hình điểm xu hướng
+  e <- stats::fitted(ps)
+  w <- if (uoc == "ATE") ifelse(tt == 1, 1 / e, 1 / (1 - e)) else ifelse(tt == 1, 1, e / (1 - e))
+  ho <- if (kieu == "nhi_phan") list(rd = stats::gaussian(), rr = stats::quasipoisson(), or = stats::quasibinomial()) else
+    list(md = stats::gaussian())
+  z <- stats::qnorm(0.975)
+  hieu <- lapply(ho, function(f) tryCatch({
+    m <- stats::glm(yy ~ tt, weights = w, family = f, control = stats::glm.control(epsilon = 1e-14, maxit = 200))
+    b <- unname(stats::coef(m)[2]); se <- sqrt(sandwich::sandwich(m)[2, 2])
+    c(uoc = b, se = se, ci_lo = b - z * se, ci_hi = b + z * se, p = 2 * stats::pnorm(-abs(b / se)))
+  }, error = function(err) c(uoc = NA, se = NA, ci_lo = NA, ci_hi = NA, p = NA)))
+  smd <- function(x, ww) { bin <- all(x %in% c(0, 1))
+    mv <- function(k) { xx <- x[tt == k]; wk <- ww[tt == k]; mu <- sum(wk * xx) / sum(wk)
+      c(mu, if (bin) mu * (1 - mu) else sum(wk) / (sum(wk)^2 - sum(wk^2)) * sum(wk * (xx - mu)^2)) }
+    a1 <- mv(1); a0 <- mv(0); (a1[1] - a0[1]) / sqrt((a1[2] + a0[2]) / 2) }
+  can_bang <- t(vapply(hb, function(h) c(truoc = smd(as.numeric(d[[h]]), rep(1, nrow(d))),
+                                          sau = smd(as.numeric(d[[h]]), w)), numeric(2)))
+  ess <- vapply(0:1, function(k) sum(w[tt == k])^2 / sum(w[tt == k]^2), numeric(1))
+  list(n = nrow(d), uoc_luong = uoc, ps = ps, w = w, hieu = hieu, can_bang = can_bang, ess = stats::setNames(ess, 0:1))
+}
+"""
+
+
+def ham_r_setup(v: dict) -> str:
+    """Hàm R nạp thêm vào 00_setup.R theo họ mô hình SAP §4 đã khoá (`v` = vai trò biến sau `ap_ho_sap`): IPTW ⇒
+    `HAM_R_DIEM_XU_HUONG` (03_analysis.R gọi `diem_xu_huong(`); họ khác ⇒ chuỗi rỗng. Một chỗ quyết định, dùng cho
+    `main()` và kiểm thử."""
+    return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
+
+
 def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
                          alpha: float, power: float,
                          effect_val, effect_type: str) -> str:
@@ -4593,6 +5180,16 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_its_with_vars(v)
     if v.get("paired"):  # 05/12/2026: SAP §4 khoá trước–sau ghép cặp (họ «paired», độc quyền) — trước nhánh effect_type
         return _r03_truoc_sau_with_vars(v)
+    if v.get("do_lap"):  # 06/12/2026: SAP §4 khoá mô hình đo lặp (họ «do_lap», độc quyền) — trước nhánh effect_type
+        return _r03_do_lap_with_vars(v)
+    if v.get("canh_tranh"):  # 06/12/2026 (M2): SAP §4 khoá Fine–Gray (họ «canh_tranh», độc quyền) — trước nhánh cohort
+        return _r03_canh_tranh_with_vars(v)
+    if v.get("diem_xu_huong"):  # 06/12/2026 (M3): SAP §4 khoá IPTW (họ «diem_xu_huong», độc quyền) — trước nhánh effect_type
+        return _r03_diem_xu_huong_with_vars(v)
+    if v.get("nhi_thuc_am"):  # 06/12/2026 (M4): SAP §4 khoá nhị thức âm (họ «nhi_thuc_am», độc quyền) — trước nhánh RR
+        return _r03_nhi_thuc_am_with_vars(v)
+    if v.get("dong_thuan"):  # 06/12/2026 (M5): SAP §4 khoá đồng thuận (họ «dong_thuan», độc quyền) — trước nhánh cắt ngang
+        return _r03_dong_thuan_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -4936,6 +5533,168 @@ source(here::here("scripts", "00_setup.R"))
 # print(summary(pairs(doc, reverse = TRUE)))  # β3 — thay đổi độ dốc + 95%CI
 
 message("03_analysis.R (chuỗi thời gian ngắt quãng) — Biến: {y}/{t}/{x} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_do_lap_with_vars(v: dict) -> str:
+    """06/12/2026 (G6 phương án b — trọn vòng rct_do_lap): ĐO LẶP dạng rộng (SAP §4 họ «do_lap»). Chuyển dạng rộng →
+    dài theo cột của ma trận (vai «lan_do» + lần cuối, MT-14) và lịch đo G1, bỏ ô trống (lần đo thiếu — MAR, không điền
+    khuyết); mô hình hỗn hợp tuyến tính hệ số chặn ngẫu nhiên theo người, REML, bậc tự do Satterthwaite (pbkrtest) —
+    CÙNG tham số hoá với lượt chạy chính thức (`phan_tich_thiet_ke_dac_thu.do_lap`) và kịch bản kiểm chéo. Độ nhạy GEE
+    (geepack, tương quan trao đổi được). Dòng mô hình THI HÀNH (◆) để G6-AUTO-09 đối chiếu họ «do_lap»; ước lượng chính
+    thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    cot, moc = list(v.get("cot_lan_do") or []), list(v.get("moc_lan_do") or [])
+    y, g = v.get("ket_cuc_dai") or "ket_cuc_do_lap", v.get("exposure")
+    ma = v.get("ma_nguoi") or "record_id"
+    ve_phai = f"thoi_gian * {g}" if g else "thoi_gian"
+    giu = ", ".join(x for x in (ma, g) if x)
+    return f"""\
+# 03_analysis.R — ĐO LẶP (SAP §4): mô hình hỗn hợp tuyến tính trên MỌI lần đo sẵn có
+# Biến: nhóm={g or "(một nhóm)"} | các lần đo={", ".join(f"{c} (t = {t:g})" for c, t in zip(cot, moc))}
+# Cột theo ma trận mục tiêu–biến (vai «lan_do» + lần cuối, MT-14); thời điểm theo lịch G1 (bộ tính cỡ mẫu G3).
+# Ước lượng CHÍNH: hệ số nhóm × thời gian (hiệu độ dốc) + KTC 95% Satterthwaite. Lần đo thiếu: MAR, không điền khuyết.
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# cot <- c({", ".join(f'"{c}"' for c in cot)}); moc <- c({", ".join(f"{t:g}" for t in moc)})
+# d <- do.call(rbind, lapply(seq_along(cot), function(i) data.frame(df[, c({", ".join(f'"{x}"' for x in (ma, g) if x)})],
+#        thoi_gian = moc[i], {y} = as.numeric(df[[cot[i]]]))))   # dạng rộng → dài ({giu})
+# d <- d[!is.na(d${y}), ]   # bỏ lần đo thiếu — người thiếu một lần đo vẫn đóng góp các lần đo đã có
+# library(lme4); library(pbkrtest); library(geepack)
+# fit_dl <- lmer({y} ~ {ve_phai} + (1 | {ma}), data = d, REML = TRUE)  # ◆ MÔ HÌNH CHÍNH (SAP §4) — mô hình hỗn hợp
+# print(summary(fit_dl))
+# hs <- "{"thoi_gian:" + g if g else "thoi_gian"}"; b <- fixef(fit_dl)[[hs]]; se <- sqrt(diag(as.matrix(vcov(fit_dl))))[[hs]]
+# dd <- getSAT(SATmodcomp(fit_dl, hs), "ddf")   # bậc tự do Satterthwaite
+# ci_lo <- b - qt(0.975, dd) * se; ci_hi <- b + qt(0.975, dd) * se   # KTC 95% hiệu độ dốc
+# fit_gee <- geeglm({y} ~ {ve_phai}, id = {ma}, data = d[order(d${ma}, d$thoi_gian), ], corstr = "exchangeable")
+# print(summary(fit_gee))   # độ nhạy GEE (SAP §4) — sai số chuẩn vững
+message("03_analysis.R (đo lặp) — Biến: {", ".join(cot)} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_canh_tranh_with_vars(v: dict) -> str:
+    """06/12/2026 (M2 — trọn vòng thuan_tap_canh_tranh): NGUY CƠ CẠNH TRANH (SAP §4 họ «canh_tranh»). Fine–Gray qua
+    survival::finegray (dữ liệu đếm quá trình có trọng số nghịch đảo xác suất kiểm duyệt) + coxph(weights, cluster theo
+    người) ⇒ SHR + sai số chuẩn vững; Cox theo nguyên nhân cho biến cố quan tâm và biến cố cạnh tranh; tỷ lệ mắc tích luỹ
+    Aalen–Johansen (survfit đa trạng thái) theo nhóm ở mốc SAP. CÙNG tham số hoá với lượt chạy chính thức
+    (`mo_hinh_canh_tranh.phan_tich`) và kịch bản kiểm chéo (`phan_tich_thiet_ke_dac_thu.R_CANH_TRANH`): Breslow, không
+    timefix. Dòng mô hình THI HÀNH (◆) để G6-AUTO-09 đối chiếu họ «canh_tranh»; ước lượng chính thức do chay_sap_g6 chạy
+    và kiểm chéo R/SPSS."""
+    t, e, g = v["time_col"], v["su_kien_col"], v["exposure"]
+    cv = list(v.get("covariates") or [])
+    vp = " + ".join([g, *cv])
+    return f"""\
+# 03_analysis.R — NGUY CƠ CẠNH TRANH (SAP §4): Fine–Gray (SHR) + Cox theo nguyên nhân + Aalen–Johansen
+# Biến: thời gian={t} | mã sự kiện={e} (0 = kiểm duyệt, 1 = biến cố quan tâm, 2 = biến cố cạnh tranh) | nhóm={g}
+# Hiệp biến: {", ".join(cv) or "không (SAP §4)"}
+# Biến cố cạnh tranh KHÔNG coi là kiểm duyệt: 1 − Kaplan–Meier ước lượng quá tỷ lệ mắc tích luỹ (Austin 2016).
+source(here::here("scripts", "00_setup.R"))
+library(survival)
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# d <- df; d$su_kien <- factor(d${e}, 0:2, c("kiem_duyet", "quan_tam", "canh_tranh")); d$ma_id <- seq_len(nrow(d))
+# fgd <- finegray(Surv({t}, su_kien) ~ ., data = d, etype = "quan_tam", timefix = FALSE)  # ◆ MÔ HÌNH CHÍNH (SAP §4) — tập nguy cơ Fine–Gray
+# fit_fg <- coxph(Surv(fgstart, fgstop, fgstatus) ~ {vp}, data = fgd, weights = fgwt, cluster = ma_id,  # ◆ MÔ HÌNH CHÍNH (SAP §4) — SHR
+#                 ties = "breslow", control = coxph.control(timefix = FALSE))
+# print(summary(fit_fg))
+# shr <- summary(fit_fg)$conf.int["{g}", ]   # SHR = exp(coef) của {g} + 95%CI (sai số chuẩn vững theo người)
+# ci_lo <- shr[["lower .95"]]; ci_hi <- shr[["upper .95"]]   # ước lượng CHÍNH: SHR (95%CI ci_lo; ci_hi)
+# fit_cs1 <- coxph(Surv({t}, {e} == 1) ~ {vp}, data = d, ties = "breslow")   # HR theo nguyên nhân — biến cố quan tâm
+# fit_cs2 <- coxph(Surv({t}, {e} == 2) ~ {vp}, data = d, ties = "breslow")   # HR theo nguyên nhân — biến cố cạnh tranh
+# print(summary(fit_cs1)$conf.int["{g}", ]); print(summary(fit_cs2)$conf.int["{g}", ])   # HR + 95%CI từng loại
+# cif <- survfit(Surv({t}, su_kien) ~ {g}, data = d, timefix = FALSE)   # tỷ lệ mắc tích luỹ Aalen–Johansen theo nhóm
+# dac_ta <- jsonlite::read_json(file.path(STUDY_DIR, "G6_DAC_TA_SAP.json"))   # đặc tả SAP đã kiểm (chay_sap_g6 kiem)
+# moc_cif <- unlist(Filter(function(p) identical(p$vai, "chinh"), dac_ta$phan_tich)[[1]]$tham_so$moc_cif)  # mốc SAP §4
+# print(summary(cif, times = moc_cif))   # ĐÚNG mốc của đặc tả — chay_sap_g6 chạy cùng mốc này
+# fit_tt <- coxph(Surv(fgstart, fgstop, fgstatus) ~ {vp} + tt({g}), tt = function(x, t, ...) x * log(t), data = fgd,
+#                 weights = fgwt, cluster = ma_id, ties = "breslow")   # kiểm hazard dưới phân phối tỷ lệ (nhóm × log t)
+message("03_analysis.R (nguy cơ cạnh tranh) — Biến: {t}/{e}/{g} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_diem_xu_huong_with_vars(v: dict) -> str:
+    """06/12/2026 (M3 — trọn vòng thuan_tap_diem_xu_huong): ĐIỂM XU HƯỚNG IPTW (SAP §4 họ «diem_xu_huong»). Dòng mô hình
+    chính THI HÀNH (◆) là lời gọi `diem_xu_huong()` (hàm nạp ở 00_setup.R — `HAM_R_DIEM_XU_HUONG`, cùng công thức với
+    lượt chạy chính thức và kịch bản kiểm chéo) trên dữ liệu ĐÃ KHOÁ, để G6-AUTO-09 đối chiếu họ «diem_xu_huong»; ước
+    lượng chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS. Độ nhạy ATT/ATE còn lại để dạng chú thích."""
+    y, g, kieu, uoc = v["outcome"], v["exposure"], v.get("iptw_kieu") or "nhi_phan", v.get("iptw_uoc_luong") or "ATE"
+    hb = list(v.get("covariates") or [])
+    hb_r = ", ".join(f'"{h}"' for h in hb)
+    khac = "ATT" if uoc == "ATE" else "ATE"
+    chinh = "rd" if kieu == "nhi_phan" else "md"
+    return f"""\
+# 03_analysis.R — ĐIỂM XU HƯỚNG IPTW (SAP §4): trọng số nghịch đảo xác suất điều trị ({uoc})
+# Biến: kết cục={y} ({'nhị phân 0/1' if kieu == 'nhi_phan' else 'liên tục'}) | nhóm={g} (0/1)
+# Mô hình điểm xu hướng (biến gây nhiễu định trước): {", ".join(hb)}
+# Hàm diem_xu_huong() nạp ở 00_setup.R; sai số chuẩn sandwich::sandwich (HC0, trọng số coi là cố định).
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- diem_xu_huong(df, y = "{y}", g = "{g}", hb = c({hb_r}), uoc = "{uoc}", kieu = "{kieu}")  # ◆ MÔ HÌNH CHÍNH (SAP §4) — IPTW
+# print(summary(kq$ps))   # mô hình điểm xu hướng
+# h <- kq$hieu${chinh}; ci_lo <- h[["ci_lo"]]; ci_hi <- h[["ci_hi"]]   # ước lượng CHÍNH + 95%CI (sandwich)
+# print(round(do.call(rbind, kq$hieu), 4))   # {'hiệu nguy cơ (rd) · log RR (rr) · log OR (or)' if kieu == 'nhi_phan' else 'hiệu trung bình (md)'}
+# print(round(kq$can_bang, 3)); stopifnot(all(abs(kq$can_bang[, "sau"]) < 0.1))   # cân bằng định trước |SMD| < 0,1
+# print(range(stats::fitted(kq$ps))); print(round(kq$ess, 1)); print(max(kq$w))   # chồng lấn · ESS Kish · trọng số lớn nhất
+# kq_dn <- diem_xu_huong(df, y = "{y}", g = "{g}", hb = c({hb_r}), uoc = "{khac}", kieu = "{kieu}")   # độ nhạy {khac} (SAP §9)
+message("03_analysis.R (điểm xu hướng IPTW) — Biến: {y}/{g} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_nhi_thuc_am_with_vars(v: dict) -> str:
+    """06/12/2026 (M4 — trọn vòng rct_nhi_thuc_am): HỒI QUY NHỊ THỨC ÂM NB2 (SAP §4 họ «nhi_thuc_am»). Dòng mô hình chính
+    (◆) là `MASS::glm.nb(` trên dữ liệu ĐÃ KHOÁ, ca đầy đủ, offset log thời gian theo dõi (vai «thoi_gian» của ma trận —
+    `ap_nhi_thuc_am`), để G6-AUTO-09 đối chiếu họ «nhi_thuc_am»; ước lượng chính thức (cùng tham số hoá MASS) do
+    chay_sap_g6 chạy và kiểm chéo R/SPSS GENLIN NEGBIN. KHÔNG có glm Poisson ở script này: kiểm định quá phân tán là tỷ
+    số hợp lý trong bộ máy (một glm Poisson cạnh glm.nb là mẫu «chọn Poisson/nhị thức âm theo quá phân tán» — phương
+    pháp NGOÀI PHẠM VI khi SAP không khai)."""
+    y, g, tg = v["outcome"], v["exposure"], v.get("nb_thoi_gian")
+    hb = list(v.get("covariates") or [])
+    ve_phai = " + ".join([g, *hb]) + (f" + offset(log({tg}))" if tg else "")
+    ve_tho = g + (f" + offset(log({tg}))" if tg else "")
+    cot = ", ".join(f'"{c}"' for c in [y, g, *hb, *([tg] if tg else [])])
+    return f"""\
+# 03_analysis.R — HỒI QUY NHỊ THỨC ÂM (SAP §4): kết cục đếm, NB2 liên kết log{', offset log thời gian theo dõi' if tg else ''}
+# Biến: kết cục={y} (số biến cố, nguyên ≥ 0) | nhóm={g} (0/1){f' | thời gian theo dõi={tg} (> 0)' if tg else ''}
+# Hiệp biến định trước (SAP §5): {", ".join(hb) or "không"}
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# d <- df[stats::complete.cases(df[, c({cot})]), ]   # ca đầy đủ (SAP §6)
+# m <- MASS::glm.nb({y} ~ {ve_phai}, data = d)  # ◆ MÔ HÌNH CHÍNH (SAP §4) — nhị thức âm NB2
+# b <- stats::coef(m)[["{g}"]]; se <- sqrt(stats::vcov(m)["{g}", "{g}"])
+# irr <- exp(b); ci_lo <- exp(b - stats::qnorm(0.975) * se); ci_hi <- exp(b + stats::qnorm(0.975) * se)   # IRR + 95%CI Wald
+# print(c(irr = irr, ci_lo = ci_lo, ci_hi = ci_hi, theta = m$theta, alpha = 1 / m$theta))
+# m_tho <- MASS::glm.nb({y} ~ {ve_tho}, data = d)   # độ nhạy không hiệu chỉnh (SAP §9)
+message("03_analysis.R (nhị thức âm) — Biến: {y}/{g}{f'/{tg}' if tg else ''} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_dong_thuan_with_vars(v: dict) -> str:
+    """06/12/2026 (M5 — trọn vòng cat_ngang_dong_thuan): ĐỒNG THUẬN hai phương pháp đo (SAP §4 họ «dong_thuan»). Độ
+    chệch + giới hạn đồng thuận 95% kèm KTC (Bland & Altman 1986/1999), chệch tỷ lệ (hồi quy hiệu theo trung bình),
+    ICC(A,1) đồng thuận tuyệt đối — CÙNG công thức với bộ máy G6 (`mo_hinh_dong_thuan.phan_tich`) và kịch bản kiểm
+    chéo (`phan_tich_thiet_ke_dac_thu.R_DONG_THUAN`). Cặp phép đo theo ma trận (`ap_dong_thuan`). Lời gọi `irr::icc(` là
+    dòng nhận diện họ «dong_thuan» đầu tiên (G6-AUTO-09) — đứng TRƯỚC `lm(` của chệch tỷ lệ; KHÔNG dùng `cor(` (tương
+    quan Pearson không đo đồng thuận)."""
+    a, b, dl = v["outcome"], v["dt_phuong_phap_b"], v.get("dt_nguong")
+    doi_chieu = (f"# cat(sprintf(\"Đối chiếu ±{dl:g}: cận ngoài KTC 95%% của giới hạn [%.2f; %.2f] %s\\n\", "
+                 f"loa_ktc[1], loa_ktc[2], ifelse(-{dl:g} <= loa_ktc[1] & loa_ktc[2] <= {dl:g}, \"nằm trong ngưỡng — "
+                 "đạt\", \"vượt ngưỡng — chưa đạt\")))\n" if dl else
+                 "# (G1 chưa chốt ngưỡng chấp nhận Δ — không in dòng đối chiếu)\n")
+    return f"""\
+# 03_analysis.R — ĐỒNG THUẬN hai phương pháp đo (SAP §4): Bland–Altman + ICC(A,1), ca đủ cả hai phép đo
+# Biến: phương pháp cần đánh giá={a} | phương pháp so sánh={b} | hiệu = {a} − {b}
+# Ngưỡng chấp nhận lâm sàng Δ (định trước ở G1): {f'±{dl:g}' if dl else 'chưa khai'}
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# d <- df[stats::complete.cases(df[, c("{a}", "{b}")]), ]   # ca đủ cả hai phép đo (SAP §6)
+# a <- as.numeric(d${a}); b <- as.numeric(d${b}); dd <- a - b; mm <- (a + b) / 2; n <- length(dd)
+# ic <- irr::icc(cbind(a, b), model = "twoway", type = "agreement", unit = "single")  # ◆ MÔ HÌNH CHÍNH (SAP §4) — ICC(A,1)
+# bias <- mean(dd); s <- stats::sd(dd); tq <- stats::qt(0.975, n - 1)   # ◆ độ chệch Bland–Altman + KTC 95% theo t
+# bias_ktc <- bias + c(-1, 1) * tq * s / sqrt(n)
+# loa <- bias + c(-1.96, 1.96) * s; se_loa <- sqrt(3 * s^2 / n)        # giới hạn đồng thuận 95% (Bland & Altman 1999)
+# loa_ktc <- c(loa[1] - tq * se_loa, loa[2] + tq * se_loa)              # cận ngoài KTC 95% của hai giới hạn
+# cb <- summary(stats::lm(dd ~ mm))$coefficients   # chệch tỷ lệ: hồi quy hiệu theo trung bình hai phép đo
+# sw <- stats::shapiro.test(dd)                    # chuẩn của hiệu (giả định của giới hạn đồng thuận)
+# print(c(n = n, bias = bias, bias_lo = bias_ktc[1], bias_hi = bias_ktc[2], loa_lo = loa[1], loa_hi = loa[2])); print(ic)
+{doi_chieu}message("03_analysis.R (đồng thuận) — Biến: {a}/{b} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

@@ -263,6 +263,140 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             else:
                 MT.ve_cot_ktc(dai, "gia_tri", _them("cot-ktc", ten), cot_nhom="lan_do", trung_binh=True,
                               ngon_ngu=ngon_ngu, nhan_bien="Trung bình" if vi else "Mean")
+        elif dac_thu == "do_lap":
+            # 06/12/2026 (G6 phương án b — M1 trọn vòng rct_do_lap): CÙNG quần thể của lượt G6 (người có mã + nhóm và
+            # ≥ 1 lần đo, giữ mọi lần đo sẵn có — `PT.dai_tu_df_rong` dùng chung với G6). Trung bình kết cục + KTC 95%
+            # (t) của TỪNG thời điểm ở mỗi nhóm — mô tả quỹ đạo; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+
+            mn, nh, y, t = ts["ma_nguoi"], ts.get("nhom") or None, ts["outcome"], ts["thoi_diem"]
+            if PT.dang_rong_do_lap(ts):
+                rong = nap(study, [mn, *([nh] if nh else []), *ts["cot_lan_do"]], loc)
+                hang, _bo, _tk = PT.dai_tu_df_rong(rong, ts)
+            else:
+                cot = [mn, *([nh] if nh else []), y, t]
+                hang = nap(study, cot, loc)[cot].dropna().to_dict("records")
+            ma_nhan = ((_nhan_tu_dien(thu_muc.parent, study).get(nh) or {}).get("ma") or {}) if nh else {}
+            dai = [{t: format(float(r[t]), "g"), y: repr(float(r[y])),
+                    **({"nhom": ma_nhan.get(PT._ma_nhom(r[nh]), PT._ma_nhom(r[nh]))} if nh else {})} for r in hang]
+            n_nguoi = len({str(r[mn]) for r in hang})
+            ten = (f"{y} theo thời điểm đo ở mỗi nhóm (n = {n_nguoi} người, mọi lần đo sẵn có), trung bình và KTC 95% "
+                   "của từng thời điểm; hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6"
+                   ) if ngon_ngu == "vi" else (
+                f"{y} by measurement time in each group (n = {n_nguoi} people, all available measurements), mean and "
+                "95% CI per time point; group × time slope difference and its CI in the G6 table")
+            MT.ve_theo_thoi_gian(dai, t, y, _them("theo-thoi-gian", ten), cot_nhom="nhom" if nh else None,
+                                 ngon_ngu=ngon_ngu)
+        elif dac_thu == "canh_tranh":
+            # 06/12/2026 (G6 phương án b — trọn vòng thuan_tap_canh_tranh): CÙNG quần thể của lượt G6 (ca đầy đủ trên
+            # thời gian · mã sự kiện · nhóm · hiệp biến, kiểm hợp lệ bằng ĐÚNG `mo_hinh_canh_tranh.chuan_bi`). Đường tỷ
+            # lệ mắc tích luỹ Aalen–Johansen của CẢ HAI loại biến cố theo nhóm — biến cố cạnh tranh không coi là kiểm
+            # duyệt; SHR Fine–Gray và KTC của nó ở bảng G6 (không đọc từ đường).
+            import bieu_do_song_con as SC  # noqa: PLC0415
+            import mo_hinh_canh_tranh as MCT  # noqa: PLC0415
+
+            tg, sk, nh = ts["thoi_gian"], ts["su_kien"], ts["nhom"]
+            hb = list(ts.get("covariates") or [])
+            cot = [tg, sk, nh, *hb]
+            d_ = MCT.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict("records"), tg, sk, nh, hb)
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
+            ma_sk = (tu_dien.get(sk) or {}).get("ma") or {}
+            vi = ngon_ngu == "vi"
+            # nhãn nhóm kèm tên biến («Dùng PPI kéo dài: Có») — «Không/Có» đứng riêng không cho biết nhóm nào
+            nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
+            g_nhan = np.array([f"{nhan_nh}: {ma_nhom.get(str(int(x)), int(x))}" for x in d_["Z"][:, 0]], dtype=object)
+            nhan_sk = {c: str(ma_sk.get(str(c)) or (("Biến cố quan tâm" if c == 1 else "Biến cố cạnh tranh") if vi
+                                                    else ("Event of interest" if c == 1 else "Competing event")))
+                       for c in (1, 2)}
+            ten = (f"Tỷ lệ mắc tích luỹ Aalen–Johansen của {sk} theo nhóm (n = {len(d_['t'])}; biến cố cạnh tranh "
+                   "không coi là kiểm duyệt); SHR Fine–Gray và KTC 95% ở bảng G6") if vi else (
+                f"Aalen–Johansen cumulative incidence of {sk} by group (n = {len(d_['t'])}; competing events not "
+                "censored); Fine–Gray SHR and 95% CI in the G6 table")
+            SC.ve_cif(d_["t"], d_["ev"], g_nhan, _them("cif", ten), nhan_su_kien=nhan_sk,
+                      moc=[float(m) for m in ts.get("moc_cif") or []] or None, ngon_ngu=ngon_ngu)
+        elif dac_thu == "diem_xu_huong":
+            # 06/12/2026 (G6 phương án b — trọn vòng thuan_tap_diem_xu_huong): CÙNG quần thể của lượt G6 (ca đầy đủ trên
+            # kết cục · nhóm · hiệp biến, kiểm bằng ĐÚNG `mo_hinh_diem_xu_huong.chuan_bi`) và CÙNG hàm của G6 ⇒ cùng số.
+            # Hai hình chẩn đoán trọng số (Austin & Stuart 2015, PMID 26238958): cân bằng — |SMD| từng hiệp biến trước/
+            # sau trọng số so ngưỡng định trước; phân bố điểm xu hướng theo nhóm — chồng lấn/tính dương. Hiệu ứng có
+            # trọng số và KTC của nó ở bảng G6 + forest RD/RR (`_bang_tho_hieu_chinh`), không đọc từ hai hình này.
+            import bieu_do_hoi_quy as HQ  # noqa: PLC0415
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+            import mo_hinh_diem_xu_huong as MDX  # noqa: PLC0415
+
+            y_, nh = ts["outcome"], ts["nhom"]
+            hb = list(ts.get("covariates") or [])
+            kieu = ts.get("kieu_ket_cuc") or "lien_tuc"
+            uoc = ts.get("uoc_luong") or "ATE"
+            cot = [y_, nh, *hb]
+            hang = nap(study, cot, loc)[cot].dropna().to_dict("records")
+            kq_dx = MDX.phan_tich(hang, y_, nh, hb, kieu, uoc)
+            vi = ngon_ngu == "vi"
+            ten = (f"Cân bằng hiệp biến trước và sau trọng số IPTW ({uoc}; n = {kq_dx['n']}): |hiệu chuẩn hoá| của "
+                   f"từng biến trong mô hình điểm xu hướng so ngưỡng định trước") if vi else (
+                f"Covariate balance before and after IPTW ({uoc}; n = {kq_dx['n']}): absolute standardised difference "
+                "of each propensity-model covariate against the prespecified threshold")
+            HQ.ve_can_bang(kq_dx["can_bang"], _them("can-bang", ten), kq_dx["smd_nguong"], ngon_ngu)
+            d_ = MDX.chuan_bi(hang, y_, nh, hb, kieu)
+            ps = MDX.khop_diem_xu_huong(d_["Z"], d_["t"])["ps"]
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
+            nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
+            dong_ps = [{"diem_xu_huong": repr(float(p_)),
+                        "nhom": f"{nhan_nh}: {ma_nhom.get(str(int(g_)), int(g_))}"} for p_, g_ in zip(ps, d_["t"])]
+            ten2 = (f"Phân bố điểm xu hướng theo nhóm (n = {len(dong_ps)}; {kq_dx['diem_xu_huong']['ngoai_khoang']} "
+                    "người ngoài khoảng chung) — kiểm chồng lấn/tính dương") if vi else (
+                f"Propensity score distribution by group (n = {len(dong_ps)}; "
+                f"{kq_dx['diem_xu_huong']['ngoai_khoang']} outside the common range) — overlap/positivity check")
+            MT.ve_phan_bo(dong_ps, "diem_xu_huong", _them("phan-bo", ten2), cot_nhom="nhom", kieu="hist",
+                          ngon_ngu=ngon_ngu)
+        elif dac_thu == "nhi_thuc_am" and vai == "chinh":
+            # 06/12/2026 (G6 phương án b — trọn vòng rct_nhi_thuc_am): CÙNG quần thể của lượt G6 (ca đầy đủ trên kết
+            # cục · nhóm · thời gian phơi nhiễm · hiệp biến, kiểm bằng ĐÚNG `mo_hinh_nhi_thuc_am.chuan_bi`). Phân bố số
+            # biến cố mỗi người theo nhóm — thấy số người không có biến cố và đuôi phải của dữ liệu quá phân tán (lý do
+            # chọn nhị thức âm thay Poisson); tỷ số tỷ suất và KTC của nó ở bảng G6 + forest IRR
+            # (`_bang_tho_hieu_chinh`). Chỉ lượt chính: lượt độ nhạy thô cùng quần thể, lượt nhóm nhỏ là thăm dò.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+            import mo_hinh_nhi_thuc_am as MNA  # noqa: PLC0415
+
+            y_, nh, tg = ts["outcome"], ts["nhom"], ts.get("thoi_gian_phoi_nhiem") or None
+            hb = list(ts.get("covariates") or [])
+            cot = list(dict.fromkeys([y_, nh, *([tg] if tg else []), *hb]))
+            d_ = MNA.chuan_bi(nap(study, cot, loc)[cot].dropna().to_dict("records"), y_, nh, hb, tg)
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ma_nhom = (tu_dien.get(nh) or {}).get("ma") or {}
+            nhan_nh = str((tu_dien.get(nh) or {}).get("nhan") or nh)
+            dong = [{y_: repr(float(v)), "nhom": f"{nhan_nh}: {ma_nhom.get(str(int(g_)), int(g_))}"}
+                    for v, g_ in zip(d_["y"], d_["t"])]
+            so_0 = int((d_["y"] == 0).sum())
+            ten = (f"Phân bố {y_} mỗi người theo nhóm (n = {len(dong)}; {so_0} người không có biến cố nào) — dữ liệu "
+                   "đếm quá phân tán là lý do chọn nhị thức âm; tỷ số tỷ suất và KTC 95% ở bảng G6"
+                   ) if ngon_ngu == "vi" else (
+                f"Distribution of {y_} per person by group (n = {len(dong)}; {so_0} with no event) — overdispersed "
+                "counts motivate the negative binomial model; rate ratio and 95% CI in the G6 table")
+            MT.ve_phan_bo(dong, y_, _them("phan-bo", ten), cot_nhom="nhom", kieu="hist", ngon_ngu=ngon_ngu)
+        elif dac_thu == "dong_thuan" and vai == "chinh":
+            # 06/12/2026 (G6 phương án b — trọn vòng cat_ngang_dong_thuan): CÙNG quần thể của lượt G6 (cặp đo đủ cả hai
+            # phương pháp) và CÙNG hàm `mo_hinh_dong_thuan.bland_altman` của G6 ⇒ độ chệch, giới hạn đồng thuận và KTC
+            # trên hình trùng số ở bảng G6. Đường ±Δ là ngưỡng chấp nhận định trước (SAP §4) — Bland & Altman 1999,
+            # PMID 10501650. Chỉ lượt chính: lượt nhóm nhỏ là thăm dò, lượt độ nhạy cùng phép đo.
+            import bieu_do_do_luong as BL  # noqa: PLC0415
+
+            a_, b_ = ts["phuong_phap_a"], ts["phuong_phap_b"]
+            df = nap(study, [a_, b_], loc)[[a_, b_]].dropna()
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            ten_a = str((tu_dien.get(a_) or {}).get("nhan") or a_)
+            ten_b = str((tu_dien.get(b_) or {}).get("nhan") or b_)
+            ng = ts.get("nguong_lam_sang")
+            ten = (f"Bland–Altman: {a_} − {b_} theo trung bình hai phép đo (n = {len(df)} người đủ cả hai phép đo); độ "
+                   "chệch, giới hạn đồng thuận 95% và KTC 95% của chúng" + (", đường ±Δ định trước" if ng else "")
+                   ) if ngon_ngu == "vi" else (
+                f"Bland–Altman: {a_} − {b_} against the mean of both measurements (n = {len(df)} with both); bias, "
+                "95% limits of agreement and their 95% CIs" + (", prespecified ±Δ lines" if ng else ""))
+            BL.ve_bland_altman(df[a_].astype(float).to_numpy(), df[b_].astype(float).to_numpy(),
+                               _them("bland-altman", ten), ten_1=ten_a, ten_2=ten_b, ngon_ngu=ngon_ngu,
+                               nguong=float(ng) if ng not in (None, "") else None)
         elif dac_thu == "kinh_te":
             import bieu_do_bao_cao as BB  # noqa: PLC0415
 
@@ -381,7 +515,8 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
 def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, str]]]:
     """Bảng ước lượng từ chỉ mục G6 (đúng số G6 đã ghi), TÁCH theo thước đo — OR (thô + hiệu chỉnh logistic/thứ tự),
     PR (Poisson), HR (Cox) và β (hồi quy tuyến tính, trục cộng) không bao giờ chung một trục."""
-    dong: Dict[str, List[Dict[str, str]]] = {"OR": [], "PR": [], "HR": [], "β": []}
+    dong: Dict[str, List[Dict[str, str]]] = {"OR": [], "PR": [], "HR": [], "SHR": [], "β": [], "RD": [], "RR": [],
+                                             "MD": [], "IRR": []}
 
     def _them(do: str, ten: str, vai: str, v: Any, ci: Any, p: Any, mo_hinh: str) -> None:
         if v is not None and isinstance(ci, (list, tuple)) and len(ci) == 2 and None not in ci:
@@ -409,6 +544,29 @@ def _bang_tho_hieu_chinh(chi_muc: Dict[str, Any]) -> Dict[str, List[Dict[str, st
         hr = u.get("hr_hieu_chinh") or {}
         if isinstance(hr, dict) and not hr.get("loi"):
             _them("HR", ten, x.get("vai") or "", hr.get("HR"), hr.get("CI_95"), hr.get("p"), "Hiệu chỉnh (Cox)")
+        # 06/12/2026 (trọn vòng thuan_tap_canh_tranh): SHR Fine–Gray của từng lượt SAP (chính · nhóm nhỏ · độ nhạy thô)
+        # — trục riêng (SHR không chung trục với HR Cox: khác đại lượng ước lượng); thô = lượt không hiệp biến
+        ct = u.get("canh_tranh") or {}
+        if isinstance(ct, dict) and ct.get("shr") is not None:
+            _them("SHR", ten, x.get("vai") or "", ct["shr"], ct.get("shr_ci_95"), ct.get("p"),
+                  "Hiệu chỉnh (Fine–Gray)" if ct.get("hiep_bien") else "Thô (Fine–Gray)")
+        # 06/12/2026 (trọn vòng thuan_tap_diem_xu_huong): hiệu ứng có trọng số IPTW của từng lượt SAP (chính · nhóm nhỏ
+        # · độ nhạy ATT) — RD (nhị phân) hoặc MD (liên tục) trên trục cộng, RR có trọng số trên trục log; cột theo ước
+        # lượng đích (ATE và ATT là hai đại lượng khác nhau, không gộp một cột)
+        dx = u.get("diem_xu_huong") or {}
+        if isinstance(dx, dict) and dx.get("hieu") is not None:
+            mh = f"IPTW ({dx.get('uoc_luong') or 'ATE'})"
+            _them("RD" if dx.get("kieu_ket_cuc") == "nhi_phan" else "MD", ten, x.get("vai") or "", dx["hieu"],
+                  dx.get("ci_95"), dx.get("p"), mh)
+            if dx.get("rr") is not None:
+                _them("RR", ten, x.get("vai") or "", dx["rr"], dx.get("rr_ci_95"), None, mh)
+        # 06/12/2026 (trọn vòng rct_nhi_thuc_am): tỷ số tỷ suất nhị thức âm của từng lượt SAP (chính · nhóm nhỏ ·
+        # độ nhạy thô) — trục log riêng (IRR là tỷ số TỶ SUẤT, không chung trục với RR/OR của kết cục nhị phân);
+        # thô = lượt không hiệp biến
+        nb = u.get("nhi_thuc_am") or {}
+        if isinstance(nb, dict) and nb.get("irr") is not None:
+            _them("IRR", ten, x.get("vai") or "", nb["irr"], nb.get("ci_95"), nb.get("p"),
+                  "Hiệu chỉnh (nhị thức âm)" if nb.get("hiep_bien") else "Thô (nhị thức âm)")
     return dong
 
 
@@ -513,7 +671,8 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
     for do, bang in _bang_tho_hieu_chinh(chi_muc or {}).items():
         if not bang:
             continue
-        ten = "g6-tho-hieu-chinh" + {"OR": "", "PR": "-pr", "HR": "-hr", "β": "-beta"}[do]
+        ten = "g6-tho-hieu-chinh" + {"OR": "", "PR": "-pr", "HR": "-hr", "SHR": "-shr", "β": "-beta", "RD": "-rd",
+                                     "RR": "-rr", "MD": "-md", "IRR": "-irr"}[do]
         try:
             import bieu_do_hoi_quy as HQ  # noqa: PLC0415
 
@@ -528,6 +687,13 @@ def sinh(study: str, d: Path, phan_tich: Sequence[Dict[str, Any]], chi_muc: Opti
         can = [ts.get(k) for k in ("outcome", "group", "time", "event", "truoc", "sau")] + \
             list(ts.get("covariates") or []) + \
             list(ts.get("ty_le") or []) + list(ts.get("vars") or [])
+        if ts.get("loai_dac_thu") == "canh_tranh":
+            # 06/12/2026: nguy cơ cạnh tranh — biến phân tích chính là thời gian, mã sự kiện, nhóm và hiệp biến
+            can = [ts.get("thoi_gian"), ts.get("su_kien"), ts.get("nhom"), *(ts.get("covariates") or [])]
+        if ts.get("loai_dac_thu") == "do_lap" and ts.get("cot_lan_do"):
+            # 06/12/2026: đo lặp dạng rộng — «outcome» là tên cột của dạng DÀI dựng ra, không có trong dữ liệu khoá;
+            # kiểu thiếu là của cột nhóm + từng lần đo (thấy rõ bỏ cuộc đơn điệu theo lịch) + biến nền
+            can = [ts.get("nhom"), *ts["cot_lan_do"], *(ts.get("vars") or [])]
         can = [c for c in can if c]
         if len(can) >= 2:
             try:

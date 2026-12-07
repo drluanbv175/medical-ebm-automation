@@ -886,6 +886,12 @@ def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_eve
     return rows, mults
 
 
+# Tham số được nhân 0,8/1,0/1,2 trong bảng độ nhạy của bộ tính biến thể, khi không phải «hiệu ứng» (ES) — đồng thuận
+# hai phương pháp đo nhân KHOẢNG ĐỆM giữa ngưỡng chấp nhận Δ và giới hạn đồng thuận kỳ vọng |μ| + z₁₋γ/₂·σ
+# (`co_mau_bien_the.n_toi_thieu` nhánh method_agreement), không nhân thẳng Δ — nhãn cột phải nói đúng đại lượng đã nhân.
+_THAM_BANG_BIEN_THE = {"method_agreement": "(Δ − |μ| − z·σ)"}
+
+
 def bang_do_nhay_bien_the(meta, power, alpha):
     """Bảng độ nhạy cho đề tài khai BIẾN THỂ có bộ tính (04/12/2026): cùng khuôn `sensitivity_table` (hàng = power,
     cột = hiệu ứng × 0,8/1,0/1,2) nhưng mỗi ô là N tối thiểu của CHÍNH bộ tính biến thể (bien_the_thiet_ke.co_mau_cho_g3)
@@ -1318,9 +1324,13 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
     # size. Bảng đúng cho thiết kế này là p × d, giống bảng mà đề cương mô tả nào
     # cũng phải có. Tiêu đề cũ còn tự khai "điều chỉnh N% dropout" trong khi các ô
     # là N TRƯỚC dropout (chính G3-AUTO-09 bắt được mâu thuẫn này).
+    # 06/12/2026 (trọn vòng đồng thuận M5): N theo BỘ TÍNH biến thể thì bảng độ nhạy là bảng của bộ tính (ô cơ sở = N
+    # chính) — kể cả khi mã chuỗi là cắt ngang ước lượng tỷ lệ. Bản cũ xét effect_type trước ⇒ in bảng p × d (ô cơ sở
+    # 385) trong khi N chính theo Lu 2016 ⇒ G3-AUTO-09 REVIEW.
+    _bt_ok = bool(bien_the and not bien_the.get("loi"))
     if khong_dung_power:
         pass
-    elif effect_type == "PREVALENCE":
+    elif effect_type == "PREVALENCE" and not _bt_ok:
         _d_list = [round(precision / 2, 4), precision, round(precision * 2, 4)]
         _p_list = sorted({0.10, 0.30, 0.50, round(float(effect_val), 4)})
         # VÁ 09/10/2026: mỗi ô đi CÙNG đường tính với N chính (n_prevalence → FPC → hiệu ứng thiết kế cụm), nên PHẢI
@@ -1356,6 +1366,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         _tham = "Δ" if hypothesis_type in ("non_inferiority", "equivalence") else (
             "(AUC − 0,5)" if effect_type == "AUC" else f"log {effect_type}" if effect_type in TY_SO_HIEU_UNG
             else "ES")
+        if _bt_ok and bien_the.get("ma") in _THAM_BANG_BIEN_THE:
+            _tham = _THAM_BANG_BIEN_THE[bien_the["ma"]]
         lines += [
             (f"Bảng: Power × {_tham} → tổng số điểm thời gian (không bù bỏ cuộc" if diem_tg else
              f"Bảng: Power × {_tham} → N tổng (TRƯỚC khi bù {int(dropout*100)}% dropout")
@@ -2464,6 +2476,17 @@ def main():
             if str(nguon_tham_so.get(_k) or "").startswith("mặc định"):
                 cp[_k] = None
                 nguon_tham_so[_k] = "không áp dụng — thiết kế không dùng công thức lực mẫu"
+        cp["tham_so_mac_dinh_may"] = sorted(k for k, v in nguon_tham_so.items()
+                                            if str(v or "").startswith("mặc định"))
+    elif effect_type == "MD":
+        # 06/12/2026 (giả lập trọn vòng đo lặp — M1 phương án b): kết cục LIÊN TỤC — công thức hiệu trung bình (và bộ
+        # tính đo lặp Heo & Leon) không dùng tỷ lệ biến cố ⇒ không ghi p0/p_event MẶC ĐỊNH MÁY 0,3 vào checkpoint: SAP §12
+        # in nguyên văn hai dòng «Tỷ lệ biến cố … 0,3» như tham số của đề tài có kết cục huyết áp. Người đã khai (CLI/
+        # study_meta) thì giữ nguyên — chỉ bỏ số máy tự điền.
+        for _k in ("p0", "p_event"):
+            if str(nguon_tham_so.get(_k) or "").startswith("mặc định"):
+                cp[_k] = None
+                nguon_tham_so[_k] = "không áp dụng — kết cục liên tục (MD) không dùng tỷ lệ biến cố"
         cp["tham_so_mac_dinh_may"] = sorted(k for k, v in nguon_tham_so.items()
                                             if str(v or "").startswith("mặc định"))
     if need is not None:

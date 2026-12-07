@@ -82,6 +82,15 @@ jobs:
           - { kb: cohort_its, node: "test_gia_lap_bien_the_kho[cohort_its]" }
           # 05/12/2026 — trước–sau ghép cặp không nhóm chứng (McNemar + Newcombe, t ghép cặp): G3 theo Connor 1987
           - { kb: cohort_truoc_sau, node: "test_gia_lap_bien_the_kho[cohort_truoc_sau]" }
+          # 06/12/2026 — RCT đo lặp (mô hình hỗn hợp nhóm × thời gian, GEE độ nhạy): G3 theo Heo & Leon 2010, MT-14
+          - { kb: rct_do_lap, node: "test_gia_lap_bien_the_kho[rct_do_lap]" }
+          - { kb: cohort_canh_tranh, node: "test_gia_lap_bien_the_kho[cohort_canh_tranh]" }
+          # 06/12/2026 — thuần tập IPTW (điểm xu hướng, ATE): G3 theo Austin 2021, cân bằng |SMD| + hiệu nguy cơ có trọng số
+          - { kb: cohort_iptw, node: "test_gia_lap_bien_the_kho[cohort_iptw]" }
+          # 06/12/2026 — RCT kết cục đếm (nhị thức âm NB2, offset log thời gian theo dõi): G3 theo Zhu & Lakkis 2014
+          - { kb: rct_nhi_thuc_am, node: "test_gia_lap_bien_the_kho[rct_nhi_thuc_am]" }
+          # 06/12/2026 — cắt ngang đồng thuận hai phương pháp đo (Bland–Altman, ±Δ định trước): G3 theo Lu 2016, GRRAS
+          - { kb: cross_sectional_dong_thuan, node: "test_gia_lap_bien_the_kho[cross_sectional_dong_thuan]" }
           # 06/12/2026 — can thiệp có nhóm chứng không ngẫu nhiên (Poisson sai số robust, RR hiệu chỉnh): TREND có nhóm chứng
           - { kb: cohort_quasi, node: "test_gia_lap_bien_the_kho[cohort_quasi]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +

@@ -51,6 +51,12 @@ NHAN_HE_SO_MOT_NHOM = {"chan": "Hệ số chặn (tại thời điểm 0)", "tho
 #: Mancl & DeRouen 2001 (PMID 11252587) mô phỏng 10–40 người: kiểm định dùng sai số chuẩn vững có sai lầm loại I tới
 #: 2–3 lần mức danh nghĩa ⇒ cảnh báo khi số người trong phạm vi đó
 GEE_IT_NGUOI = 40
+#: Ngưỡng hội tụ của statsmodels GEE — tiêu chí là chuẩn L2 của VECTƠ SCORE (không phải bước thay đổi hệ số), nên phụ
+#: thuộc thang đo kết cục và số lần đo. 06/12/2026 (trọn vòng rct_do_lap, 370 người · 1.373 lần đo, huyết áp ≈ 150
+#: mmHg): sàn nhiễu dấu phẩy động của score ≈ 1e-12 ⇒ ngưỡng cũ 1e-12 không bao giờ đạt («Iteration limit reached»,
+#: phân tích độ nhạy GEE bị DỪNG) dù hệ số đã ổn định; 1e-10 cho hệ số tương tác trùng lượt 1e-12 tới 14 chữ số
+#: (−1,2185653110167154 so với −1,2185653110167178) — vẫn chặt hơn nhiều mặc định 1e-6 của statsmodels.
+GEE_CTOL = 1e-10
 NGUON = {"lmm": ["Laird NM, Ware JH. Biometrics 1982;38:963-74 (PMID 7168798) — mô hình hệ số ngẫu nhiên",
                  "Luke SG. Behav Res Methods 2017;49:1494-1502 (PMID 27620283) — REML + bậc tự do Satterthwaite"],
          "gee": ["Zeger SL, Liang KY. Biometrics 1986;42:121-30 (PMID 3719049) — phương trình ước lượng tổng quát",
@@ -273,7 +279,7 @@ def kiem_phi_tuyen(d: Dict[str, Any], mo_hinh: str, nhi_phan: bool) -> Dict[str,
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             res = sm.GEE(d["y"], Xa, groups=d["nhom_nguoi"], family=fam,
-                         cov_struct=sm.cov_struct.Exchangeable()).fit(ddof_scale=0, ctol=1e-12, maxiter=200)
+                         cov_struct=sm.cov_struct.Exchangeable()).fit(ddof_scale=0, ctol=GEE_CTOL, maxiter=200)
         b = np.asarray(res.params)[-k:]
         V = np.asarray(res.cov_robust)[-k:, -k:]
     try:
@@ -361,7 +367,7 @@ def phan_tich(hang: List[Dict[str, Any]], outcome: str, ma_nguoi: str, thoi_diem
     mod = sm.GEE(y, X, groups=d["nhom_nguoi"], family=fam, cov_struct=sm.cov_struct.Exchangeable())
     with warnings.catch_warnings(record=True) as w:
         warnings.simplefilter("always")
-        res = mod.fit(ddof_scale=0, ctol=1e-12, maxiter=200)
+        res = mod.fit(ddof_scale=0, ctol=GEE_CTOL, maxiter=200)
     loi = [str(x.message) for x in w if "converge" in str(x.message).lower() or "singular" in str(x.message).lower()]
     if loi:
         raise TuChoi(f"đo lặp — GEE không hội tụ: {loi[0][:160]}")

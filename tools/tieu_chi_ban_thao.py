@@ -386,6 +386,10 @@ BOI_CANH_QI = r"bối cảnh|yếu tố (tổ chức|môi trường)|context"
 TUONG_TAC_BC = r"ảnh hưởng|tương tác|tác động|thuận lợi|cản trở|rào cản|interact"
 #: «KTC 95%» phải kèm số — nhãn trơn không là ước lượng có độ bất định
 KTC_CO_SO_BT = r"(khoảng tin cậy|\bKTC\b|\bCI\b)(\s*95\s*%)?(?!\s*95\s*%)[^.\n\d]{0,30}\d"
+#: (GRRAS 2011 mục 15) kết quả chi tiết — số đo từng cặp/từng người đo — và nơi cung cấp: tài liệu bổ sung, trực tuyến
+KET_QUA_CHI_TIET = (r"(kết quả|số liệu|dữ liệu|số đo|bảng)[^.\n]{0,40}(chi tiết|đầy đủ|từng (cặp|đối tượng|người|"
+                    r"lần đo|phép đo))|detailed (results|data)|individual(-level)? (data|measurements)")
+NOI_BO_SUNG = r"tài liệu bổ sung|phụ lục|trực tuyến|\bonline\b|supplement|appendix|kho (dữ liệu|lưu trữ)|repository"
 
 
 #: mẫu của tiêu chí ĐỀ CƯƠNG đổi sang mẫu BẢN THẢO khi dùng lại cho mọi chuẩn (22/11/2026 — bản thảo G7 viết «Tiêu chí
@@ -866,6 +870,17 @@ _GHI_DE: Dict[tuple, dict] = {
                                        r"nhân quả|causal", r"thận trọng|giả định|nếu (các )?giả định|với điều kiện|"
                                                            r"không (thể|nên) (kết luận|khẳng định)|caution|"
                                                            r"assumptions?", 120)))),
+    # GRRAS 2011 mục 15 (07/12/2026 — gộp chuỗi M2–M5 với nền #538): mục duy nhất «chỉ áp khi viết bài báo» của GRRAS
+    # (phần «Auxiliary material»), K17 ghi «Cung cấp kết quả chi tiết nếu được (vd trực tuyến)» theo bảng 15 mục bản in
+    # lại CC BY của Oster 2013 (PMID 23379630, PMC3610240). Chưa có tiêu chí bản thảo ⇒ mục rỗng, luôn «chưa đo», chốt
+    # `test_moi_muc_ban_thao_deu_co_yeu_to` của #538 đỏ. Chuẩn ghi «nếu được» ⇒ khuyến nghị: thiếu chỉ cảnh báo, như
+    # SRQR S1 «is recommended». Không lưu nguyên văn bảng gốc (bài Kottner 2011 cần thuê bao).
+    ("GRRAS 2011", "15"): _g(("ket_qua", "phu_luc", "cuoi"), "Cung cấp kết quả chi tiết (vd số đo từng cặp, từng người "
+                                                             "đo) ở tài liệu bổ sung hoặc trực tuyến, nếu được.",
+                             (_y("kết quả chi tiết ở tài liệu bổ sung/trực tuyến",
+                                 TC._cung_cau(KET_QUA_CHI_TIET, NOI_BO_SUNG, 120)),),
+                             chan=False, ly_do_khong_chan="GRRAS 15 ghi «if possible» — khuyến nghị, không bắt buộc: "
+                                                          "thiếu chỉ cảnh báo"),
     # ───── CROSS 2021 ─────
     ("CROSS 2021", "5d"): _g(("phuong_phap", "phu_luc"), "Cung cấp toàn bộ bộ câu hỏi (phụ lục/tài liệu bổ sung).",
                              (_y("bộ câu hỏi ở phụ lục", r"(bộ câu hỏi|phiếu|questionnaire)[^.]{0,80}(phụ lục|tài liệu "

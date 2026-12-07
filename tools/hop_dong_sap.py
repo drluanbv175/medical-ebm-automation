@@ -18,7 +18,9 @@ Hợp đồng (schema `SCHEMA`):
   thêm pls_sem (khối PLS-SEM của §4: mô hình đo lường/cấu trúc, bootstrap, PLSpredict, xử lý thiếu, hạt giống — None
   khi SAP không khai); v4 (05/12/2026) thêm da_so_sanh (§8: phương pháp hiệu chỉnh đa so sánh, số kết cục chính —
   `da_so_sanh_sap`); v5 (05/12/2026) thêm gia_dinh (ô «Giả định» của §5: cách xử lý SAP định trước khi giả định
-  của mô hình chính bị vi phạm — `gia_dinh_sap`). Hợp đồng v1/v2/v3/v4 vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
+  của mô hình chính bị vi phạm — `gia_dinh_sap`); v6 (06/12/2026) thêm ngoai_pham_vi (§4: phương pháp có tên trong y
+  văn mà bộ máy G6 CHƯA chạy — danh sách máy đọc `NGOAI_PHAM_VI`, `phuong_phap_ngoai_pham_vi`). Hợp đồng v1/v2/v3/v4/v5
+  vẫn hợp lệ: `kiem` chỉ so khoá của phiên bản đó.
 
 Khoá và băm:
   • `sha256_sap_noi_dung` = SHA-256 văn bản SAP (bỏ đúng dòng băm hợp đồng) — SAP đổi sau khi lập ⇒ hợp đồng cũ;
@@ -70,7 +72,7 @@ if str(TOOLS) not in sys.path:
 
 import placeholder_contract as PC  # noqa: E402
 
-SCHEMA = "ebm.g4_sap_contract/5"
+SCHEMA = "ebm.g4_sap_contract/6"
 #: phiên bản 1 (23/11/2026) — vẫn đọc được: kiểm đúng các khoá v1, các trường v2 suy từ CHÍNH văn bản SAP đã khớp băm
 SCHEMA_V1 = "ebm.g4_sap_contract/1"
 KHOA_V1 = ("thiet_ke", "kieu_ghep", "phan_tich_chinh", "khoang_tin_cay", "gia_thuyet", "du_lieu_thieu", "bien_co_hiem",
@@ -88,9 +90,14 @@ KHOA_V3 = KHOA_V2 + ("pls_sem",)
 #: bản SAP đã khớp băm (không lập lại, không ký lại SAP)
 SCHEMA_V4 = "ebm.g4_sap_contract/4"
 KHOA_V4 = KHOA_V3 + ("da_so_sanh",)
-SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V4, SCHEMA_V3, SCHEMA_V2, SCHEMA_V1)
+#: phiên bản 5 (05/12/2026) — vẫn đọc được: kiểm đúng các khoá v5; trường v6 (`ngoai_pham_vi`, 06/12/2026) suy từ CHÍNH
+#: văn bản SAP đã khớp băm (không lập lại, không ký lại SAP)
+SCHEMA_V5 = "ebm.g4_sap_contract/5"
+KHOA_V5 = KHOA_V4 + ("gia_dinh",)
+SCHEMA_HO_TRO = (SCHEMA, SCHEMA_V5, SCHEMA_V4, SCHEMA_V3, SCHEMA_V2, SCHEMA_V1)
 #: khoá nội dung mà mỗi phiên bản cũ khoá trong băm — `kiem` chỉ đối chiếu đúng các khoá đó
-KHOA_THEO_SCHEMA = {SCHEMA_V1: KHOA_V1, SCHEMA_V2: KHOA_V2, SCHEMA_V3: KHOA_V3, SCHEMA_V4: KHOA_V4}
+KHOA_THEO_SCHEMA = {SCHEMA_V1: KHOA_V1, SCHEMA_V2: KHOA_V2, SCHEMA_V3: KHOA_V3, SCHEMA_V4: KHOA_V4,
+                    SCHEMA_V5: KHOA_V5}
 NGUON_SINH = "sinh_khi_dung"
 NGUON_SUY = "suy_tu_ban_ky"
 NGUON_HOP_LE = (NGUON_SINH, NGUON_SUY)
@@ -224,6 +231,27 @@ HO_SAP = (
     # `_DO_LAP_RE` trên §4 đã bỏ dòng «Hiệu chỉnh cụm» và mọi ô «[CẦN …]» (khung thử nghiệm cụm in sẵn «vd mô hình hiệu
     # ứng hỗn hợp hoặc GEE» trong ô chờ thống kê viên — đó không phải phương pháp đã khai); từ khoá dưới chỉ để liệt kê.
     ("do_lap", ("mo hinh hon hop", "mixed model", "mixed-effects", "gee", "phuong trinh uoc luong tong quat")),
+    # NGUY CƠ CẠNH TRANH (06/12/2026, M2) — họ RIÊNG và ĐỘC QUYỀN: §4 Fine–Gray nhắc «hazard»/«Cox theo nguyên nhân»
+    # (họ cox); để họ cox lọt vào thì script KM/Cox coi biến cố cạnh tranh là kiểm duyệt (1 − KM ước lượng quá tỷ lệ mắc
+    # tích luỹ — Austin 2016, PMID 26858290) vẫn qua G6-AUTO-09. Dò bằng `_CANH_TRANH_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("canh_tranh", ("fine-gray", "fine gray", "nguy co canh tranh", "bien co canh tranh", "competing risk",
+                    "subdistribution", "aalen-johansen")),
+    # ĐIỂM XU HƯỚNG — trọng số nghịch đảo xác suất điều trị (06/12/2026, M3) — họ RIÊNG và ĐỘC QUYỀN: khối IPTW nhắc
+    # «hồi quy logistic» (mô hình điểm xu hướng), «hiệu nguy cơ»/«hiệu trung bình» (hiệu ứng) — để các họ đó lọt vào thì
+    # script hồi quy KHÔNG trọng số (bỏ qua nhiễu do chỉ định mà SAP đã định xử lý) vẫn qua G6-AUTO-09. Dò bằng
+    # `_DIEM_XU_HUONG_RE` trên §4 đã bỏ ô «[CẦN …]»; GHÉP CẶP điểm xu hướng là phương pháp KHÁC (ngoài phạm vi bộ máy).
+    ("diem_xu_huong", ("iptw", "trong so nghich dao xac suat", "inverse probability", "propensity score weight",
+                       "trong so diem xu huong")),
+    # NHỊ THỨC ÂM cho kết cục ĐẾM (06/12/2026, M4) — họ RIÊNG và ĐỘC QUYỀN: khối nhị thức âm nhắc «Poisson» (kiểm định
+    # quá phân tán so với Poisson) và «binomial» (họ logistic) — để các họ đó lọt vào thì script Poisson thường (KTC hẹp
+    # giả trên dữ liệu quá phân tán — Gardner 1995, PMID 7501743) hay logistic vẫn qua G6-AUTO-09. Dò bằng
+    # `_NHI_THUC_AM_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("nhi_thuc_am", ("nhi thuc am", "negative binomial", "glm.nb")),
+    # ĐỒNG THUẬN hai phương pháp đo (06/12/2026, M5) — họ RIÊNG và ĐỘC QUYỀN: khối Bland–Altman nhắc «t ghép cặp» (độ
+    # chệch), «hồi quy tuyến tính» (chệch tỷ lệ), «hệ số tương quan» — để các họ đó lọt vào thì script t ghép cặp hay
+    # tương quan Pearson (không đo đồng thuận — Bland & Altman 1986, PMID 2868172) vẫn qua G6-AUTO-09. Dò bằng
+    # `_DONG_THUAN_RE` trên §4 đã bỏ ô «[CẦN …]»; «ICC» trần (thiết kế cụm, mô hình hỗn hợp) KHÔNG tính.
+    ("dong_thuan", ("bland-altman", "bland altman", "gioi han dong thuan", "limits of agreement", "icc dong thuan")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -246,6 +274,32 @@ _DO_LAP_RE = re.compile(r"mo hinh (?:hieu ung )?hon hop|he so (?:chan )?ngau nhi
                         r"|\bmixed[- ](?:effects?|model)"
                         r"|\blinear mixed\b|\blmm\b|\bgee\b|phuong trinh uoc luong tong quat"
                         r"|generali[sz]ed estimating equation")
+#: nguy cơ cạnh tranh — Fine–Gray / hazard dưới phân phối / Aalen–Johansen (đã bỏ dấu, chữ thường). KHÔNG dùng «tỷ lệ
+#: mắc tích luỹ»/«cumulative incidence» trần: SAP sống còn thường nói «tỷ lệ mắc tích luỹ 1 năm» theo Kaplan–Meier.
+#: 06/12/2026 (trọn vòng thuan_tap_canh_tranh): tên ghép viết bằng gạch nối dài «Fine–Gray», «Aalen–Johansen» (cách
+#: viết của chính khuôn SAP, sổ biến thể và văn bản tiếng Việt) phải khớp như gạch ngắn — bỏ dấu không đổi «–»/«—»
+#: thành «-»; trước bản vá SAP chỉ ghi «mô hình Fine–Gray» không được nhận là nguy cơ cạnh tranh.
+_CANH_TRANH_RE = re.compile(r"\bfine\s*[-–—]?\s*(?:and |& )?gray\b|nguy co canh tranh|bien co canh tranh"
+                            r"|\bcompeting[- ]risks?\b|\bcompeting events?\b|subdistribution|hazard duoi phan phoi"
+                            r"|\baalen\s*[-–—]?\s*johansen\b|cumulative incidence function")
+#: điểm xu hướng có TRỌNG SỐ (IPTW) — không dùng «điểm xu hướng»/«propensity score» trần: SAP có thể dùng điểm xu
+#: hướng làm hiệp biến hoặc để ghép cặp/phân tầng (phương pháp khác, bộ máy không chạy thay). 06/12/2026 (trọn vòng
+#: thuan_tap_canh_tranh): trọng số nghịch đảo xác suất KIỂM DUYỆT (IPCW — trọng số của chính Fine–Gray giữ người có
+#: biến cố cạnh tranh trong tập nguy cơ) KHÔNG phải IPTW; trước bản vá câu phương pháp Fine–Gray chuẩn bị xếp «IPTW kết
+#: hợp sống còn — ngoài phạm vi» và G6 từ chối chạy.
+_DIEM_XU_HUONG_RE = re.compile(r"\biptw\b|trong so nghich dao (?:cua )?xac suat(?! (?:bi |cua |theo )?kiem duyet)"
+                               r"|\binverse[- ]probability"
+                               r"(?: of treatment)?[- ]weight|\bpropensity[- ]score[- ]weight|trong so (?:theo )?diem "
+                               r"xu huong")
+#: nhị thức âm (kết cục đếm) — tên phân phối hoặc hàm R/SPSS tương ứng
+_NHI_THUC_AM_RE = re.compile(r"nhi thuc am|\bnegative[- ]binomial\b|\bglm\.nb\b|\bnegbin\b")
+#: đồng thuận hai phương pháp đo — Bland–Altman / giới hạn đồng thuận, hoặc ICC đi cùng chữ «đồng thuận/agreement»
+#: trong cùng mệnh đề (ICC trần là của thiết kế cụm/mô hình hỗn hợp — không phải phân tích đồng thuận)
+_DONG_THUAN_RE = re.compile(r"\bbland\s*[-–—&]?\s*(?:and\s+)?altman\b|gioi han dong thuan|\blimits? of agreement\b"
+                            r"|(?:\bicc\b|tuong quan noi lop|intraclass)[^\n.;]{0,80}?(?:dong thuan|agreement)"
+                            r"|(?:dong thuan|agreement)[^\n.;]{0,40}?(?:\bicc\b|tuong quan noi lop|intraclass)")
+#: ghép cặp điểm xu hướng — ngoài phạm vi bộ máy IPTW (khai cùng ⇒ không quy về họ diem_xu_huong)
+_GHEP_CAP_PS_RE = re.compile(r"ghep cap (?:theo |bang )?diem xu huong|\bpropensity[- ]score match|\bpsm\b")
 #: phân tích gộp tường minh — «mixed-effects meta-regression» của metafor không phải mô hình đo lặp
 _GOP_TUONG_MINH = ("meta-analysis", "meta analysis", "phan tich gop", "meta-regression", "hoi quy gop")
 
@@ -257,25 +311,73 @@ def _co_do_lap(sap4: str) -> bool:
     return bool(_DO_LAP_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d("\n".join(dong)))))
 
 
+def _co_canh_tranh(sap4: str) -> bool:
+    """SAP §4 khai phân tích nguy cơ cạnh tranh: bỏ mọi ô «[…]» chưa điền (khung in sẵn gợi ý chờ thống kê viên không
+    phải phương pháp đã khai) rồi dò `_CANH_TRANH_RE`."""
+    return bool(_CANH_TRANH_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_diem_xu_huong(sap4: str) -> bool:
+    """SAP §4 khai IPTW (không kèm ghép cặp điểm xu hướng): bỏ mọi ô «[…]» chưa điền rồi dò `_DIEM_XU_HUONG_RE`."""
+    bd = re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))
+    return bool(_DIEM_XU_HUONG_RE.search(bd)) and not _GHEP_CAP_PS_RE.search(bd)
+
+
+def _co_nhi_thuc_am(sap4: str) -> bool:
+    """SAP §4 khai hồi quy nhị thức âm: bỏ mọi ô «[…]» chưa điền rồi dò `_NHI_THUC_AM_RE`."""
+    return bool(_NHI_THUC_AM_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_dong_thuan(sap4: str) -> bool:
+    """SAP §4 khai phân tích đồng thuận hai phương pháp đo: bỏ mọi ô «[…]» chưa điền rồi dò `_DONG_THUAN_RE`."""
+    return bool(_DONG_THUAN_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
 def ho_mo_hinh(sap4: str) -> set:
     """Họ mô hình SAP §4 khai (tập mã của HO_SAP)."""
     bd = bo_dau(sap4)
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if ten != "do_lap" and any(t in (bd_d if ten in ("logistic_dk", "its") else bd)
-                                                               for t in tu)}
+    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan")
+          and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
     if "pls_sem" in ho:
         return {"pls_sem"}
     if "its" in ho:  # hồi quy phân đoạn là phân tích chính duy nhất của SAP chuỗi thời gian ngắt quãng
         return {"its"}
+    # 06/12/2026 (M5): đồng thuận hai phương pháp đo là phân tích chính DUY NHẤT — «t ghép cặp» (độ chệch), «hồi quy
+    # tuyến tính» (chệch tỷ lệ) trong khối Bland–Altman là thành phần của cùng bộ máy. Có họ chính khác (ROC — Bland–
+    # Altman là phân tích phụ của nghiên cứu chẩn đoán; logistic có điều kiện; Cox), mô hình đo lặp (Bland–Altman có
+    # lặp — ngoài phạm vi) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_dong_thuan(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"dong_thuan"}
+    # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
+    # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
+    # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if _co_canh_tranh(sap4) and not (ho & {"roc", "logistic_dk"}) and not any(t in bd for t in _GOP_TUONG_MINH):
+        return {"canh_tranh"}
+    # 06/12/2026 (M3): IPTW là phân tích chính DUY NHẤT — «logistic» (mô hình điểm xu hướng), «hiệu nguy cơ», «hiệu
+    # trung bình», «tỷ số chênh» trong khối IPTW là thành phần của cùng bộ máy. Có họ chính khác (ROC, logistic có điều
+    # kiện, Cox — IPTW cho sống còn ngoài phạm vi), mô hình đo lặp hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_diem_xu_huong(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not _co_nhi_thuc_am(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"diem_xu_huong"}
+    # 06/12/2026 (M4): nhị thức âm là phân tích chính DUY NHẤT — «Poisson» (kiểm định quá phân tán), «binomial», «tỷ số
+    # tỷ suất» trong khối là thành phần của cùng bộ máy. Có họ chính khác (ROC, logistic có điều kiện, Cox), mô hình đo
+    # lặp (nhị thức âm hỗn hợp/biến cố tái diễn), IPTW (kết cục đếm có trọng số) hoặc phân tích gộp tường minh — ngoài
+    # phạm vi bộ máy ⇒ giữ tập họ cũ.
+    if (_co_nhi_thuc_am(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not _co_diem_xu_huong(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"nhi_thuc_am"}
     # 06/12/2026 (M1): mô hình đo lặp là phân tích chính DUY NHẤT — «REML» (từ khoá meta), «tuyến tính», «logistic»
     # (GEE nhị thức–logit) trong cùng khối không phải phương pháp thay thế; script `lm()`/`glm()` bỏ qua tương quan
     # trong người không được qua G6-AUTO-09. Có họ chính khác của thiết kế (ROC, logistic có điều kiện, Cox) hoặc phân
-    # tích gộp tường minh ⇒ giữ tập họ cũ.
-    if _co_do_lap(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not any(t in bd for t in _GOP_TUONG_MINH):
+    # tích gộp tường minh ⇒ giữ tập họ cũ. Đo lặp kết cục ĐẾM (nhị thức âm hỗn hợp) ngoài phạm vi bộ máy (06/12, M4).
+    if (_co_do_lap(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_nhi_thuc_am(sap4)
+            and not _co_dong_thuan(sap4) and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"do_lap"}
     # McNemar còn là phép so sánh PHỤ của SAP chẩn đoán (hai test trên cùng người) và bệnh–chứng ghép 1:1 ⇒ có họ chính
     # khác (roc/logistic_dk/meta/cox) thì giữ nguyên tập họ cũ, bỏ «paired»; không có ⇒ trước–sau ghép cặp, độc quyền.
@@ -291,6 +393,102 @@ def ho_mo_hinh(sap4: str) -> set:
     if "logistic_dk" in ho and not re.search(r"logistic\s+khong\s+dieu\s+kien|unconditional\s+logistic", bd_d):
         ho.discard("logistic")
     return ho
+
+
+# ─────────────────────── phương pháp NGOÀI PHẠM VI bộ máy G6 (SAP §4) — 06/12/2026 ───────────────────────
+#: (mã, tên, cách làm) — phương pháp có tên trong y văn mà bộ máy G6 (chay_sap_g6 → run_stats_analysis /
+#: phan_tich_thiet_ke_dac_thu) CHƯA chạy. SAP §4 khai ⇒ hợp đồng ghi `ngoai_pham_vi`; chay_sap_g6 TỪ CHỐI (không tự chạy
+#: phương pháp gần nhất thay phương pháp SAP đã khoá — vd SAP «zero-inflated nhị thức âm» mà bộ máy chạy nhị thức âm
+#: thường, SAP «IPTW rồi Cox có trọng số» mà script Cox không trọng số vẫn qua G6-AUTO-09); G6-AUTO-09 ĐỎ khi script
+#: không có lời gọi đúng phương pháp, ⚪ (chưa đo được — không bao giờ xanh) khi có. Thêm phương pháp vào bộ máy ⇒ dời
+#: mục khỏi bảng này CÙNG lúc thêm họ vào `HO_SAP`.
+NGOAI_PHAM_VI = (
+    ("zero_inflated", "mô hình zero-inflated (dư số 0)", "R pscl::zeroinfl hoặc glmmTMB(ziformula = …)"),
+    ("hurdle", "mô hình hurdle", "R pscl::hurdle"),
+    ("nb1", "nhị thức âm NB1 (phương sai tuyến tính theo trung bình)", "R glmmTMB(family = nbinom1)"),
+    ("quasi_poisson", "quasi-Poisson", "R glm(family = quasipoisson)"),
+    ("chon_poisson_nb", "chọn Poisson ↔ nhị thức âm theo kiểm định quá phân tán",
+     "chạy cả hai mô hình, kiểm định quá phân tán, áp đúng quy tắc chọn SAP định trước (R glm Poisson + MASS::glm.nb)"),
+    ("nb_hon_hop", "nhị thức âm hỗn hợp (đo lặp kết cục đếm)", "R lme4::glmer.nb hoặc glmmTMB(family = nbinom2)"),
+    ("iptw_nb", "IPTW kết hợp nhị thức âm", "R WeightIt::weightit + MASS::glm.nb(weights = …) với sai số chuẩn vững"),
+    ("ghep_cap_ps", "ghép cặp điểm xu hướng (PSM)",
+     "R MatchIt::matchit + mô hình trên bộ ghép (sai số chuẩn theo cặp)"),
+    ("iptw_song_con", "IPTW kết hợp phân tích sống còn (Kaplan–Meier/Cox/Fine–Gray có trọng số)",
+     "R WeightIt::weightit + survival::coxph(weights = …, robust = TRUE)"),
+    ("iptw_do_lap", "IPTW kết hợp mô hình đo lặp", "R WeightIt::weightit + geepack::geeglm(weights = …)"),
+    ("bland_altman_lap", "Bland–Altman có đo lặp (nhiều lần đo trên một người)",
+     "R SimplyAgree::agree_reps hoặc agree_nest"),
+    ("dong_thuan_nhieu_pp", "đồng thuận hơn hai phương pháp đo / người đo",
+     "R irr::icc hoặc psych::ICC nhiều người đo + Bland–Altman từng cặp"),
+    ("passing_bablok", "hồi quy Passing–Bablok", 'R mcr::mcreg(method.reg = "PaBa")'),
+    ("deming", "hồi quy Deming", 'R mcr::mcreg(method.reg = "Deming") hoặc deming::deming'),
+    ("ccc_lin", "hệ số tương hợp Lin (CCC)", "R epiR::epi.ccc hoặc DescTools::CCC"),
+    ("gop_mang_luoi", "phân tích gộp mạng lưới", "R netmeta, gemtc hoặc multinma"),
+    ("bayes", "phân tích Bayes", "R brms, rstanarm hoặc JAGS (khai phân phối tiên nghiệm)"),
+)
+GOI_Y_NGOAI_PHAM_VI = {ma: goi_y for ma, _, goi_y in NGOAI_PHAM_VI}
+#: mẫu dò TRỰC TIẾP trên §4 đã bỏ dấu (bo_dau_d) và bỏ ô «[…]» chưa điền; các mục kết hợp dò trong
+#: `phuong_phap_ngoai_pham_vi`
+_NPV_MAU = {
+    # «kiểm tra zero-inflation bằng so sánh số 0 quan sát/kỳ vọng» là phép kiểm giả định của bộ máy nhị thức âm — chỉ
+    # tính khi «zero-inflated» đứng cùng tên mô hình
+    "zero_inflated": re.compile(r"zero[- ]?inflat\w*[\s-]+(?:negative|nb2?\b|poisson|model|mo hinh|regression|hoi quy)"
+                                r"|(?:mo hinh|hoi quy)\s+zero[- ]?inflat|\bzinb\b|\bzip\s+(?:model|regression)"
+                                r"|\bzeroinfl\b|\bziformula\b"),
+    "hurdle": re.compile(r"\bhurdle\b"),
+    "nb1": re.compile(r"\bnb-?1\b|\bnb-i\b|negative[- ]binomial[- ](?:type[- ])?(?:1|i)\b|\bnbinom1\b"
+                      r"|nhi thuc am\s*\(?\s*(?:loai|kieu|dang)\s+(?:1|i)\b"),
+    "quasi_poisson": re.compile(r"quasi[- ]?poisson|tua[- ]poisson"),
+    "ghep_cap_ps": _GHEP_CAP_PS_RE,
+    "passing_bablok": re.compile(r"passing[\s\u2013\u2014&-]*(?:and\s+)?bablok"),
+    "deming": re.compile(r"\bdeming\b"),
+    "ccc_lin": re.compile(r"\bccc\b|concordance correlation|\blin'?s?\s+(?:ccc|concordance)"
+                          r"|(?:he so|chi so)\s+(?:tuong hop|hoa hop)(?:\s+cua)?\s+lin\b"),
+    "gop_mang_luoi": re.compile(r"network[- ]meta|gop mang luoi|phan tich gop mang|\bnma\b"
+                                r"|mixed[- ]treatment comparison"),
+    # «Bayesian information criterion (BIC)», «empirical Bayes» (dự đoán hiệu ứng ngẫu nhiên), «naive Bayes» (bộ phân
+    # loại) và «xác suất tiền/hậu nghiệm» theo định lý Bayes (chẩn đoán) KHÔNG phải phân tích Bayes — gỡ trước khi dò
+    "bayes": re.compile(r"\bbayesian\b"
+                        r"|(?:phan tich|thong ke|mo hinh|suy luan|hoi quy|tiep can|phuong phap|khung) bayes\b"
+                        r"|\bmcmc\b|\bbrms\b|\brstan\w*|\bjags\b|\binla\b|phan phoi (?:tien|hau) nghiem"
+                        r"|\b(?:prior|posterior) distribution|credible interval|khoang kha tin"),
+}
+_NPV_KHONG_PHAI_BAYES = re.compile(r"bayesian information criterion|tieu chi thong tin bayes|empirical bayes"
+                                   r"|bayes thuc nghiem|naive bayes|bayes ngay tho")
+#: liên từ điều kiện dẫn tới quá phân tán (≤ 60 ký tự, cùng mệnh đề) — «kiểm định quá phân tán so với Poisson» trần là
+#: phép kiểm giả định của bộ máy nhị thức âm, không phải quy tắc chọn mô hình
+_NPV_CHON_THEO_PHAN_TAN = re.compile(r"\b(?:neu|khi|truong hop|if|when|in case of)\b[^.;\n]{0,60}?"
+                                     r"(?:qua phan tan|phan tan qua muc|overdispers|over-dispers)")
+_NPV_DO_LAP_DONG_THUAN = re.compile(r"\brepeated[- ]measure|\bdo lap\b|nhieu lan do|lap lai[^.;\n]{0,20}(?:lan|phep) do"
+                                    r"|multiple (?:measurements|observations) per (?:subject|patient|participant)")
+_NPV_NHIEU_PP = re.compile(r"\b(?:ba|bon|nam|3|4|5)\s+(?:phuong phap|may|thiet bi|dung cu|nguoi do|ky thuat)\b"
+                           r"|(?:hon|nhieu hon|tren)\s+(?:hai|2)\s+(?:phuong phap|may|thiet bi|nguoi do)"
+                           r"|more than two (?:methods|devices|raters)|\b(?:three|four) (?:methods|devices|raters)")
+_NPV_SONG_CON = re.compile(r"\bcox\b|hazard|log-?rank|kaplan|thoi gian den bien co|time-to-event|song con|survival")
+
+
+def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
+    """Phương pháp SAP §4 khai mà bộ máy G6 chưa chạy — [{"ma", "ten"}] theo thứ tự `NGOAI_PHAM_VI` (rỗng = không có).
+
+    Dò trên §4 đã bỏ dấu và bỏ mọi ô «[…]» chưa điền (khung gợi ý chờ thống kê viên không phải phương pháp đã khai).
+    Mục KẾT HỢP: hai phương pháp có bộ máy riêng nhưng KHÔNG chạy được cùng nhau (IPTW + nhị thức âm/sống còn/đo lặp,
+    nhị thức âm + đo lặp, đồng thuận + đo lặp/nhiều phương pháp); «chọn Poisson ↔ nhị thức âm» khi MỘT dòng/câu khai
+    Poisson, nhị thức âm và liên từ điều kiện dẫn tới quá phân tán (quy tắc chọn theo dữ liệu — bộ máy chỉ chạy nhị
+    thức âm)."""
+    bd = re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))
+    co = {ma: bool(mau.search(bd)) for ma, mau in _NPV_MAU.items()}
+    co["bayes"] = bool(_NPV_MAU["bayes"].search(_NPV_KHONG_PHAI_BAYES.sub(" ", bd)))
+    nb, do_lap, dong_thuan = _co_nhi_thuc_am(sap4), _co_do_lap(sap4), _co_dong_thuan(sap4)
+    iptw = bool(_DIEM_XU_HUONG_RE.search(bd))
+    co["chon_poisson_nb"] = any("poisson" in c and _NHI_THUC_AM_RE.search(c) and _NPV_CHON_THEO_PHAN_TAN.search(c)
+                                for c in re.split(r"\n|\.\s", bd))
+    co["nb_hon_hop"] = (nb and do_lap) or "glmer.nb" in bd
+    co["iptw_nb"] = iptw and nb
+    co["iptw_song_con"] = iptw and (bool(_NPV_SONG_CON.search(bd)) or _co_canh_tranh(sap4))
+    co["iptw_do_lap"] = iptw and do_lap
+    co["bland_altman_lap"] = dong_thuan and (do_lap or bool(_NPV_DO_LAP_DONG_THUAN.search(bd)))
+    co["dong_thuan_nhieu_pp"] = dong_thuan and bool(_NPV_NHIEU_PP.search(bd))
+    return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 
 # ─────────────────────────── khối PLS-SEM (SAP §4) — 23/11/2026 ───────────────────────────
@@ -822,8 +1020,8 @@ def _thiet_ke(out_dir: Optional[Path], sap: str) -> Dict[str, Any]:
     return {"ma": ma, "mo_ta": mo_ta}
 
 
-_LIEN_KET = {"poisson": "log", "logistic": "logit", "logistic_dk": "logit", "ordinal": "logit_tich_luy",
-             "linear": "dong_nhat"}
+_LIEN_KET = {"poisson": "log", "nhi_thuc_am": "log", "logistic": "logit", "logistic_dk": "logit",
+             "ordinal": "logit_tich_luy", "linear": "dong_nhat"}
 
 
 #: đơn vị đo của phơi nhiễm liên tục («mỗi 1 SD», «mỗi 10 năm», «mỗi 5 kg/m²», «mỗi 15 phút») — chỉ nhận đơn vị đo
@@ -1354,6 +1552,9 @@ def rut_noi_dung(sap_text: str, out_dir: Optional[Path] = None) -> Dict[str, Any
         "da_so_sanh": da_so_sanh_sap(than(8)),
         # v5 (05/12/2026): ô «Giả định» của §5 máy đọc — G6-AUTO-15 (gia_dinh_mo_hinh) đọc trường này, không dò chữ SAP
         "gia_dinh": gia_dinh_sap(than(5)),
+        # v6 (06/12/2026): phương pháp §4 NGOÀI PHẠM VI bộ máy G6 — chay_sap_g6 kiem (từ chối) và G6-AUTO-09 đọc trường
+        # này, không dò chữ SAP. PLS-SEM là phân tích chính độc quyền (bộ máy riêng) ⇒ không dò trong khối đó
+        "ngoai_pham_vi": [] if pls is not None else phuong_phap_ngoai_pham_vi(nguyen_van(4)),
     }
 
 
@@ -1497,7 +1698,7 @@ def doc(out_dir: Path, study: str, goc_so_cai: Optional[Path] = None) -> Tuple[O
             cm = chung_minh_suy_tu_ban_ky(out_dir, study, goc_so_cai)
             loi = [cm] if cm else []
         if isinstance(hd, dict) and not loi and hd.get("schema") in KHOA_THEO_SCHEMA:
-            # v1/v2/v3/v4 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm
+            # v1/v2/v3/v4/v5 hợp lệ: nội dung đầy đủ bản hiện hành suy từ CHÍNH văn bản SAP vừa khớp băm
             # (không lập lại/ký lại)
             hd = {**hd, "noi_dung": rut_noi_dung(sap_text, out_dir), "nang_cap_tu": hd.get("schema")}
         return (hd if isinstance(hd, dict) else None), loi

@@ -35,6 +35,21 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     ⇒ chặn; dưới 3 thời điểm ⇒ không áp dụng. LMM: REML hội tụ trong miền (σ²ᵤ = 0 ⇒ thông tin — suy biến thành hồi quy
     thường). GEE: số người > 40 cho sai số chuẩn vững (Mancl & DeRouen 2001, PMID 11252587); ≤ 40 ⇒ hiệu chỉnh nhỏ mẫu
     bộ máy CHƯA chạy được ⇒ chặn.
+  • nguy cơ cạnh tranh (06/12/2026, M2) — hazard dưới phân phối TỶ LỆ theo nhóm: Wald vững của nhóm × log t trong mô
+    hình Fine–Gray do bộ máy tính (`mo_hinh_canh_tranh.kiem_ti_le`); bác bỏ ⇒ hệ số thay đổi theo thời gian bộ máy G6
+    CHƯA chạy được ⇒ chặn. EPV = biến cố quan tâm / số hệ số ≥ 10 (Peduzzi 1995, PMID 8543964); dưới ngưỡng ⇒ chặn (bộ
+    máy không tự bỏ hiệp biến). Không có biến cố cạnh tranh ⇒ thông tin (Fine–Gray trùng Cox thường).
+  • điểm xu hướng IPTW (06/12/2026, M3) — CÂN BẰNG hiệp biến sau trọng số: mọi |hiệu chuẩn hoá| < 0,1 (Austin 2009,
+    PMID 19757444) do bộ máy tính (`mo_hinh_diem_xu_huong.phan_tich`); còn hiệp biến lệch ⇒ mô hình điểm xu hướng phải
+    đặc tả lại theo SAP — bộ máy không tự đổi mô hình ⇒ chặn. Chồng lấn (tính dương) và cỡ mẫu hiệu dụng ⇒ thông tin.
+  • nhị thức âm (06/12/2026, M4) — EPV = tổng biến cố / số hệ số ≥ 10 (Peduzzi 1995, PMID 8543964); dưới ngưỡng ⇒ chặn
+    (bộ máy không tự bỏ hiệp biến). Quá phân tán: kiểm định tỷ số hợp lý so với Poisson (biên, ½χ²₁) có ý nghĩa ⇒ đạt;
+    không có ý nghĩa ⇒ thông tin (nhị thức âm chứa Poisson — ước lượng vẫn đúng, gần Poisson). Số người 0 biến cố quan
+    sát vs kỳ vọng theo mô hình ⇒ thông tin (zero-inflated/hurdle ngoài phạm vi — SAP định trước nếu cần).
+  • đồng thuận hai phương pháp đo (06/12/2026, M5) — CHỆCH TỶ LỆ: độ dốc của hiệu theo trung bình hai phép đo
+    (Bland & Altman 1999, PMID 10501650) p ≥ 0,05 ⇒ đạt; p < 0,05 ⇒ giới hạn đồng thuận đơn có thể sai lệch, cách
+    xử lý (biến đổi log, giới hạn theo hồi quy) bộ máy KHÔNG chạy ⇒ chặn. Phân phối chuẩn của hiệu (Shapiro–Wilk) và
+    số hiệu ngoài giới hạn ⇒ thông tin.
   • tỷ lệ · hiệu số nguy cơ · ROC chẩn đoán · định tính · PLS-SEM — không có giả định mô hình hồi quy để kiểm (ước lượng
     phi tham số / không thống kê suy luận / suy luận bootstrap) ⇒ «không áp dụng» kèm lý do.
 Chẩn đoán vắng hoặc lỗi cho họ cần kiểm ⇒ «chưa đo được» (◌, không bao giờ đạt). Họ không nhận ra ⇒ «chưa đo được».
@@ -246,7 +261,152 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _truoc_sau(dt)
     if loai == "do_lap":
         return _do_lap(dt)
+    if loai == "canh_tranh":
+        return _canh_tranh(dt)
+    if loai == "diem_xu_huong":
+        return _diem_xu_huong(dt)
+    if loai == "nhi_thuc_am":
+        return _nhi_thuc_am(dt)
+    if loai == "dong_thuan":
+        return _dong_thuan(dt)
     return []
+
+
+def _nhi_thuc_am(dt: dict) -> List[Dict[str, Any]]:
+    """Nhị thức âm (họ «nhi_thuc_am», `mo_hinh_nhi_thuc_am.phan_tich`). Số liệu từ tóm tắt — không tính lại."""
+    ra: List[Dict[str, Any]] = []
+    ten = f"Số biến cố trên hệ số (EPV ≥ {NGUONG_EPV}, Peduzzi 1995)"
+    epv = _p(dt.get("epv"))
+    if epv is None:
+        ra.append(_kiem("nhi_thuc_am", "epv", ten, "chua_do", ghi_chu="tóm tắt không ghi EPV"))
+    elif epv >= NGUONG_EPV:
+        ra.append(_kiem("nhi_thuc_am", "epv", ten, "dat", _so(epv, 1)))
+    else:
+        ra.append(_kiem("nhi_thuc_am", "epv", ten, "vi_pham", _so(epv, 1), None, None,
+                        "hệ số có thể lệch, KTC sai độ phủ — bộ máy không tự bỏ hiệp biến; SAP định quy tắc giảm"))
+    qpt = dt.get("qua_phan_tan") if isinstance(dt.get("qua_phan_tan"), dict) else {}
+    ten = "Quá phân tán so với Poisson (tỷ số hợp lý, α = 0 trên biên — ½χ²₁)"
+    p, lr = _p(qpt.get("p")), _p(qpt.get("lr"))
+    if p is None or lr is None:
+        ra.append(_kiem("nhi_thuc_am", "qua_phan_tan", ten, "chua_do",
+                        ghi_chu="tóm tắt không có kiểm định nhị thức âm so với Poisson"))
+    else:
+        gt = (f"LR = {_so(lr, 2)}, p {'< 0,0001' if p < 1e-4 else '= ' + _so(p)}; "
+              f"α = {_so(_p(dt.get('alpha')), 4)}")
+        ra.append(_kiem("nhi_thuc_am", "qua_phan_tan", ten, "dat", gt) if p < NGUONG_P else
+                  _kiem("nhi_thuc_am", "qua_phan_tan", ten, "thong_tin", gt,
+                        ghi_chu="quá phân tán nhỏ — nhị thức âm chứa Poisson nên ước lượng vẫn đúng (gần Poisson)"))
+    s0 = dt.get("so_0") if isinstance(dt.get("so_0"), dict) else {}
+    qs, kv = s0.get("quan_sat"), _p(s0.get("ky_vong"))
+    if isinstance(qs, int) and not isinstance(qs, bool) and kv is not None:
+        ra.append(_kiem("nhi_thuc_am", "so_0", "Số người 0 biến cố: quan sát so với kỳ vọng theo mô hình", "thong_tin",
+                        f"quan sát {qs} · kỳ vọng {_so(kv, 1)}",
+                        ghi_chu="dư số 0 rõ ⇒ cân nhắc mô hình zero-inflated/hurdle — ngoài phạm vi bộ máy, SAP định "
+                                "trước nếu cần"))
+    return ra
+
+
+def _dong_thuan(dt: dict) -> List[Dict[str, Any]]:
+    """Đồng thuận hai phương pháp đo (họ «dong_thuan», `mo_hinh_dong_thuan.phan_tich`). Số liệu từ tóm tắt — không
+    tính lại."""
+    ra: List[Dict[str, Any]] = []
+    ct = dt.get("chech_ty_le") if isinstance(dt.get("chech_ty_le"), dict) else {}
+    ten = "Không chệch tỷ lệ — hiệu không phụ thuộc độ lớn (hồi quy hiệu theo trung bình, Bland & Altman 1999)"
+    p, doc = _p(ct.get("p")), _p(ct.get("do_doc"))
+    if p is None or doc is None:
+        ra.append(_kiem("dong_thuan", "chech_ty_le", ten, "chua_do", ghi_chu="tóm tắt không có kiểm định chệch tỷ lệ"))
+    else:
+        gt = f"độ dốc {_so(doc)}, p {'< 0,0001' if p < 1e-4 else '= ' + _so(p)}"
+        ra.append(_kiem("dong_thuan", "chech_ty_le", ten, "dat", gt) if p >= NGUONG_P else
+                  _kiem("dong_thuan", "chech_ty_le", ten, "vi_pham", gt, None, None,
+                        "giới hạn đồng thuận đơn có thể sai lệch — biến đổi log/giới hạn theo hồi quy phải định trước "
+                        "ở SAP; bộ máy không tự đổi phương pháp"))
+    ten = "Phân phối chuẩn của hiệu hai phép đo (Shapiro–Wilk)"
+    if "chuan_hieu" not in dt:
+        ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "chua_do", ghi_chu="tóm tắt không có kiểm định chuẩn"))
+    elif not isinstance(dt.get("chuan_hieu"), dict):
+        ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "thong_tin",
+                        ghi_chu="Shapiro–Wilk không áp dụng (n > 5000) — xem biểu đồ Bland–Altman"))
+    else:
+        pw = _p(dt["chuan_hieu"].get("p"))
+        if pw is None:
+            ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "chua_do", ghi_chu="tóm tắt thiếu p Shapiro–Wilk"))
+        else:
+            gt = f"W = {_so(_p(dt['chuan_hieu'].get('w')))}, p {'< 0,0001' if pw < 1e-4 else '= ' + _so(pw)}"
+            ra.append(_kiem("dong_thuan", "chuan_hieu", ten, "dat", gt) if pw >= NGUONG_P else
+                      _kiem("dong_thuan", "chuan_hieu", ten, "thong_tin", gt,
+                            ghi_chu="hiệu không chuẩn — độ phủ thực của giới hạn 95% có thể lệch; xem biểu đồ"))
+    ngl = dt.get("ngoai_gioi_han") if isinstance(dt.get("ngoai_gioi_han"), dict) else {}
+    if isinstance(ngl.get("so"), int) and isinstance(dt.get("n"), int):
+        ra.append(_kiem("dong_thuan", "ngoai_gioi_han", "Số hiệu nằm ngoài giới hạn đồng thuận 95%", "thong_tin",
+                        f"{ngl['so']}/{dt['n']}", ghi_chu="kỳ vọng khoảng 5% nếu hiệu phân phối chuẩn"))
+    return ra
+
+
+def _diem_xu_huong(dt: dict) -> List[Dict[str, Any]]:
+    """Điểm xu hướng IPTW (họ «diem_xu_huong», `mo_hinh_diem_xu_huong.phan_tich`). Số liệu từ tóm tắt — không tính
+    lại."""
+    import mo_hinh_diem_xu_huong as MDX  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    nguong = _p(dt.get("smd_nguong")) or MDX.SMD_NGUONG
+    ten = f"Cân bằng hiệp biến sau trọng số (|hiệu chuẩn hoá| < {_so(nguong, 2)}, Austin 2009)"
+    cb = [x for x in dt.get("can_bang") or [] if isinstance(x, dict) and _p(x.get("smd_sau")) is not None]
+    smax = _p(dt.get("smd_max_sau"))
+    if smax is None or not cb:
+        ra.append(_kiem("diem_xu_huong", "can_bang", ten, "chua_do", ghi_chu="tóm tắt không có hiệu chuẩn hoá sau "
+                                                                              "trọng số"))
+    else:
+        lech = [str(x.get("bien")) for x in cb if abs(float(x["smd_sau"])) >= nguong]
+        gt = f"|SMD| lớn nhất {_so(smax, 3)} trên {len(cb)} hiệp biến"
+        ra.append(_kiem("diem_xu_huong", "can_bang", ten, "dat", gt) if not lech else
+                  _kiem("diem_xu_huong", "can_bang", ten, "vi_pham", gt, None, None,
+                        f"còn lệch: {', '.join(lech)} — mô hình điểm xu hướng phải đặc tả lại theo SAP (tương tác, "
+                        "bậc hai); bộ máy không tự đổi mô hình"))
+    dxh = dt.get("diem_xu_huong") if isinstance(dt.get("diem_xu_huong"), dict) else {}
+    tsw = dt.get("trong_so") if isinstance(dt.get("trong_so"), dict) else {}
+    ess = tsw.get("ess") if isinstance(tsw.get("ess"), dict) else {}
+    ngoai = dxh.get("ngoai_khoang")
+    if isinstance(ngoai, int) and not isinstance(ngoai, bool):
+        ra.append(_kiem("diem_xu_huong", "chong_lan", "Chồng lấn điểm xu hướng (tính dương) và cỡ mẫu hiệu dụng",
+                        "thong_tin", f"{ngoai} người ngoài khoảng chung; cỡ mẫu hiệu dụng nhóm 1 "
+                        f"{_so(_p(ess.get('1')), 1)}, nhóm 0 {_so(_p(ess.get('0')), 1)}; trọng số lớn nhất "
+                        f"{_so(_p(tsw.get('max')), 2)}",
+                        ghi_chu="người ngoài vùng chồng lấn có trọng số dựa vào ngoại suy — đọc cùng cảnh báo của "
+                                "bộ máy" if ngoai else "mọi người nằm trong vùng chồng lấn"))
+    return ra
+
+
+def _canh_tranh(dt: dict) -> List[Dict[str, Any]]:
+    """Nguy cơ cạnh tranh (họ «canh_tranh», `mo_hinh_canh_tranh.phan_tich`). Số liệu từ tóm tắt — không tính lại."""
+    import mo_hinh_canh_tranh as MCT  # noqa: PLC0415
+
+    ra: List[Dict[str, Any]] = []
+    tl = dt.get("ti_le") if isinstance(dt.get("ti_le"), dict) else {}
+    ten = "Hazard dưới phân phối tỷ lệ theo nhóm (nhóm × log t, Fine–Gray)"
+    p = _p(tl.get("p"))
+    if p is None:
+        ra.append(_kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "chua_do",
+                        ghi_chu=str(tl.get("ly_do") or "tóm tắt không có kiểm định nhóm × log t")))
+    else:
+        gt = f"hệ số {_so(_p(tl.get('uoc')), 4)}, p = {_so(p)}"
+        ra.append(_kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "dat", gt) if p >= NGUONG_P else
+                  _kiem("canh_tranh", "ti_le_duoi_phan_phoi", ten, "vi_pham", gt, "cox_thoi_gian", None,
+                        "sHR của nhóm đổi theo thời gian — bộ máy G6 chưa chạy hệ số thay đổi theo thời gian"))
+    ten = f"Số biến cố quan tâm trên hệ số (EPV ≥ {MCT.EPV_TOI_THIEU}, Peduzzi 1995)"
+    epv = _p(dt.get("epv"))
+    if epv is None:
+        ra.append(_kiem("canh_tranh", "epv", ten, "chua_do", ghi_chu="tóm tắt không ghi EPV"))
+    elif epv >= MCT.EPV_TOI_THIEU:
+        ra.append(_kiem("canh_tranh", "epv", ten, "dat", _so(epv, 1)))
+    else:
+        ra.append(_kiem("canh_tranh", "epv", ten, "vi_pham", _so(epv, 1), None, None,
+                        "hệ số có thể lệch, KTC sai độ phủ — bộ máy không tự bỏ hiệp biến; SAP định quy tắc giảm"))
+    dem = ((dt.get("dem") or {}).get("tong") or {}) if isinstance(dt.get("dem"), dict) else {}
+    if dem.get("canh_tranh") == 0:
+        ra.append(_kiem("canh_tranh", "co_canh_tranh", "Có biến cố cạnh tranh", "thong_tin", "0 biến cố cạnh tranh",
+                        ghi_chu="Fine–Gray trùng Cox thường — phân tích nguy cơ cạnh tranh không cần cho dữ liệu này"))
+    return ra
 
 
 def _do_lap(dt: dict) -> List[Dict[str, Any]]:

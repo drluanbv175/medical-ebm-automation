@@ -92,7 +92,59 @@ _BRION = ("Brion 2013", "Brion MJ và cs. Int J Epidemiol 2013;42(5):1497-501", 
 _DUPONT = ("Dupont & Plummer 1990 (cỡ mẫu thiết kế ghép cặp, kết cục liên tục)",
            "Dupont WD, Plummer WD. Control Clin Trials 1990;11(2):116-28", "2161310")
 _CONNOR = ("Connor 1987 (cỡ mẫu McNemar, thiết kế ghép cặp)", "Connor RJ. Biometrics 1987;43(1):207-11", "3567305")
+#: 06/12/2026 (phần B M1 đánh giá cổng G6 — kịch bản trọn vòng rct_do_lap): bộ tính đo lặp hai nhóm, hiệu độ dốc nhóm ×
+#: thời gian (tra PubMed 06/12/2026, tiêu đề khớp; tầng PubMed kiểm rút bài «ok», nền Retraction Watch không có
+#: bản ghi).
+_HEO_LEON_2010 = ("Heo & Leon 2010 (cỡ mẫu tương tác hai chiều liên quan hiệu độ dốc, mô hình hỗn hợp tuyến tính)",
+                  "Heo M, Leon AC. J Biopharm Stat 2010;20(4):787-802", "20496206")
+_HEO_LEON_2009 = ("Heo & Leon 2009 (cỡ mẫu tương tác can thiệp × thời gian, thử nghiệm dọc ba tầng)",
+                  "Heo M, Leon AC. Stat Med 2009;28(6):1017-27", "19153969")
+#: 06/12/2026 (phần B M2 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_canh_tranh): bộ tính nguy cơ cạnh tranh, SHR
+#: Fine–Gray (tra PubMed 06/12/2026, tiêu đề khớp). Latouche 2004 đóng (Wiley) — công thức đọc NGUYÊN DẠNG ở toàn văn
+#: Tanaka 2024 (PMC11564069), bài này trích Latouche cho cỡ mẫu kiểu Schoenfeld của hazard dưới phân phối.
+_LATOUCHE_2004 = ("Latouche 2004 (cỡ mẫu mô hình hazard dưới phân phối của nguy cơ cạnh tranh)",
+                  "Latouche A, Porcher R, Chevret S. Stat Med 2004;23(21):3263-74", "15490425")
+_TANAKA_2024 = ("Tanaka 2024 (công thức cỡ mẫu kiểu Schoenfeld cho hazard dưới phân phối, viết lại nguyên dạng)",
+                "Tanaka S. J Epidemiol 2024;34(12):595-9", "38910129")
+_AUSTIN_2016 = ("Austin 2016 (phân tích sống còn khi có nguy cơ cạnh tranh)",
+                "Austin PC, Lee DS, Fine JP. Circulation 2016;133(6):601-9", "26858290")
 
+#: 06/12/2026 (phần B M3 đánh giá cổng G6 — kịch bản trọn vòng thuan_tap_diem_xu_huong): cỡ mẫu khi phân tích bằng trọng
+#: số nghịch đảo xác suất điều trị theo điểm xu hướng (tra PubMed 06/12/2026, tiêu đề khớp; Austin 2021 ĐÃ ĐỌC toàn văn
+#: PMC9293235; Fleiss 1980 chỉ đọc tóm tắt — toàn văn đóng). Nguồn phương pháp trùng bộ máy G6 `mo_hinh_diem_xu_huong`.
+_AUSTIN_2021 = ("Austin 2021 (cỡ mẫu và lực khi dùng trọng số điểm xu hướng IPTW — hệ số phóng đại phương sai)",
+                "Austin PC. Stat Med 2021;40(27):6150-63", "34510501")
+_FLEISS_1980 = ("Fleiss, Tytun & Ury 1980 (xấp xỉ cỡ mẫu so sánh hai tỷ lệ độc lập, cỡ mẫu không bằng nhau)",
+                "Fleiss JL, Tytun A, Ury HK. Biometrics 1980;36(2):343-6", "26625475")
+_AUSTIN_STUART_2015 = ("Austin & Stuart 2015 (thực hành tốt khi dùng IPTW — chẩn đoán cân bằng có trọng số)",
+                       "Austin PC, Stuart EA. Stat Med 2015;34(28):3661-79", "26238958")
+_AUSTIN_2009 = ("Austin 2009 (chẩn đoán cân bằng — hiệu chuẩn hoá)", "Austin PC. Stat Med 2009;28(25):3083-107",
+                "19757444")
+_LUNCEFORD_2004 = ("Lunceford & Davidian 2004 (phân tầng và trọng số theo điểm xu hướng — sai số chuẩn)",
+                   "Lunceford JK, Davidian M. Stat Med 2004;23(19):2937-60", "15351954")
+#: 06/12/2026 (phần B M4 đánh giá cổng G6 — kịch bản trọn vòng rct_nhi_thuc_am): cỡ mẫu so sánh hai tỷ suất nhị thức
+#: âm (tra PubMed 06/12/2026, tiêu đề khớp; công thức tái dựng khớp Bảng 1 của bài). Nguồn phương pháp trùng bộ máy G6
+#: `mo_hinh_nhi_thuc_am`.
+_ZHU_LAKKIS_2014 = ("Zhu & Lakkis 2014 (cỡ mẫu so sánh hai tỷ suất nhị thức âm)",
+                    "Zhu H, Lakkis H. Stat Med 2014;33(3):376-87", "24038204")
+_KEENE_2007 = ("Keene 2007 (nhị thức âm cho tỷ suất đợt cấp, offset thời gian theo dõi)",
+               "Keene ON và cs. Pharm Stat 2007;6(2):89-97", "17230434")
+_KEENE_2008 = ("Keene 2008 (phân tích thống kê tỷ suất đợt cấp COPD — nhị thức âm)",
+               "Keene ON và cs. Eur Respir J 2008;32(1):17-24", "18591336")
+_GARDNER_1995 = ("Gardner 1995 (hồi quy số đếm và tỷ suất: Poisson, Poisson quá phân tán, nhị thức âm)",
+                 "Gardner W, Mulvey EP, Shaw EC. Psychol Bull 1995;118(3):392-404", "7501743")
+# 06/12/2026 (phần B M5 đánh giá cổng G6 — kịch bản trọn vòng cat_ngang_dong_thuan): đồng thuận hai phương pháp đo
+_GRRAS = ("GRRAS 2011", "Kottner J và cs. J Clin Epidemiol 2011;64(1):96-106", "21130355")
+_COSMIN_ROB_DO = ("COSMIN Risk of Bias — độ tin cậy và sai số đo",
+                  "Mokkink LB và cs. BMC Med Res Methodol 2020;20(1):293", "33267819")
+_LU_2016 = ("Lu 2016 (cỡ mẫu đánh giá đồng thuận hai phương pháp đo bằng Bland–Altman)",
+            "Lu MJ và cs. Int J Biostat 2016;12(2)", "27838682")
+_BLAND_ALTMAN_1986 = ("Bland & Altman 1986 (đánh giá đồng thuận hai phương pháp đo lâm sàng)",
+                      "Bland JM, Altman DG. Lancet 1986;1(8476):307-10", "2868172")
+_BLAND_ALTMAN_1999 = ("Bland & Altman 1999 (đo đồng thuận trong nghiên cứu so sánh phương pháp — KTC của giới hạn)",
+                      "Bland JM, Altman DG. Stat Methods Med Res 1999;8(2):135-60", "10501650")
+_KOO_LI_2016 = ("Koo & Li 2016 (chọn và báo cáo hệ số tương quan nội lớp)",
+                "Koo TK, Li MY. J Chiropr Med 2016;15(2):155-63", "27330520")
 _LY_DO = ("ly_do", "Vì sao biến thể này hợp câu hỏi đã chốt")
 
 #: Sổ biến thể. `ma_chuoi`: mã chuỗi được phép (mã đầu là mã gợi ý). `muc`: (khoá, nhãn) bắt buộc khai — in nguyên vào
@@ -371,6 +423,74 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             },
         },
     },
+    # 06/12/2026 (phần B M1 đánh giá cổng G6, bác sĩ duyệt phương án (b) 05/12/2026): kết cục ĐO LẶP LẠI ở cùng lịch
+    # thời điểm — thiết kế của mã chuỗi giữ nguyên (RCT song song; thuần tập), phân tích chính là mô hình hỗn hợp tuyến
+    # tính hệ số chặn ngẫu nhiên trên mọi lần đo (bộ máy G6 `mo_hinh_do_lap.py`, họ «do_lap» của hợp đồng SAP). Khai
+    # thành biến thể vì cỡ mẫu (hiệu độ dốc — Heo & Leon 2010) và §4 của SAP không suy được từ thước đo hiệu ứng của mã
+    # chuỗi (MD hai mẫu ở một thời điểm bỏ phí các lần đo lặp và tương quan trong người).
+    "repeated_measures": {
+        "ten": "nghiên cứu có kết cục đo lặp lại (repeated measures — mô hình hỗn hợp)",
+        "ma_chuoi": ("rct", "cohort"),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (CONSORT 2025 cho thử nghiệm ngẫu nhiên; STROBE cho "
+                          "thuần tập)"),
+        "danh_gia_sai_lech": ("RoB 2 (PMID 31462531) khi mã chuỗi là thử nghiệm ngẫu nhiên; ROBINS-I (PMID 27733354) "
+                              "khi là thuần tập",),
+        "muc": (("lich_do", "Số lần đo, thời điểm của từng lần đo và cửa sổ cho phép quanh mỗi thời điểm"),
+                ("mo_hinh", "Mô hình đo lặp: hiệu ứng ngẫu nhiên hoặc cấu trúc tương quan, hệ số chính (vd tương tác "
+                            "nhóm × thời gian — hiệu độ dốc) và thang thời gian"),
+                ("tuong_quan", "Tương quan trong người giữa các lần đo giả định ở cỡ mẫu và nguồn của nó"),
+                ("du_lieu_thieu", "Giả định về lần đo thiếu (vd MAR) và cách mô hình dùng mọi lần đo sẵn có")),
+        "co_mau": "rieng", "nguon_co_mau": (_HEO_LEON_2010, _HEO_LEON_2009),
+        # Mã chuỗi rct/cohort in §4 theo effect_type («t-test hoặc Mann-Whitney; ANCOVA…» cho MD ở một thời điểm) ⇒ họ
+        # mô hình của SAP là tuyến tính trong khi G6 chạy mô hình hỗn hợp trên mọi lần đo ⇒ G6-AUTO-09 báo lệch họ.
+        # Chữ «mô hình hỗn hợp» là khoá nhận diện họ «do_lap» của hop_dong_sap (HO_SAP).
+        "phuong_phap_sap4": ("Mô hình hỗn hợp tuyến tính (linear mixed model) hệ số chặn ngẫu nhiên theo người trên "
+                             "MỌI lần đo sẵn có: kết cục ~ nhóm + thời gian + nhóm × thời gian; ước lượng chính là hệ "
+                             "số tương tác nhóm × thời gian (hiệu độ dốc giữa hai nhóm, đơn vị kết cục mỗi đơn vị thời "
+                             "gian) kèm KTC 95%; REML, bậc tự do Satterthwaite; hợp lệ khi lần đo thiếu là MAR, không "
+                             "điền khuyết. Độ nhạy: GEE tương quan trao đổi được, sai số chuẩn vững (Zeger & Liang "
+                             "1986, PMID 3719049)"),
+        # §7 khuôn in «Kiểm định tương tác: Mô hình với interaction term» — với đo lặp, số hạng nhóm × thời gian LÀ ước
+        # lượng chính (§4), không phải phép kiểm điều chỉnh tác động; nhóm nhỏ thêm tương tác ba chiều chỉ thăm dò.
+        "tuong_tac_sap7": ("Số hạng nhóm × thời gian là ước lượng CHÍNH (§4), không phải phép kiểm điều chỉnh tác "
+                           "động; nhóm nhỏ tiền định (nếu có) đánh giá bằng tương tác ba chiều nhóm × thời gian × đặc "
+                           "điểm, chỉ diễn giải thăm dò (cỡ mẫu cho tương tác ba chiều gấp bốn lần — Heo & Leon 2010)"),
+        # danh mục hình (ve_bieu_do.DANH_MUC) theo mã chuỗi: luồng CONSORT theo nhóm (rct) / STROBE (thuần tập)
+        "thiet_ke_hinh": {"theo_ma_chuoi": {"rct": "do_lap", "cohort": "do_lap_thuan_tap"}},
+        "hinh_2_g10": ("Biểu đồ trung bình kết cục theo từng thời điểm đo ở mỗi nhóm, kèm KTC 95%",
+                       "Trục hoành là thời điểm đo theo lịch của đề cương; mỗi nhóm một đường; hiệu độ dốc nhóm × thời "
+                       "gian và KTC 95% của mô hình hỗn hợp trình bày ở bảng kết quả theo SAP."),
+        # K18 CONSORT 6a/STROBE 6a «cách theo dõi», 12d «mất theo dõi»: khuôn của mã chuỗi nói về MỘT lần đo kết cục.
+        "ban_thao_g7": {
+            "theo_doi": ("mỗi người được đo kết cục lặp lại ở mọi thời điểm theo lịch của đề cương, bằng cùng công "
+                         "cụ và cùng quy trình đo, ở cả hai nhóm"),
+            "mat_theo_doi": ("người thiếu một hay nhiều lần đo vẫn vào phân tích chính với mọi lần đo sẵn có (mô hình "
+                             "hỗn hợp hợp lệ khi lần đo thiếu là MAR), không điền khuyết; số lần đo có được ở từng "
+                             "thời điểm và từng nhóm được báo cáo"),
+        },
+        "sap_g4": {
+            # «phân tích chính là … mọi lần đo sẵn có» — hop_dong_sap._du_lieu_thieu đọc câu này; tên cơ chế MAR cho
+            # G4-AUTO-05. Câu chiến lược phải tự nêu «dữ liệu thiếu» (SPIRIT 2025 27c chấm CÙNG ĐOẠN với cách xử lý —
+            # tiêu đề «Dữ liệu thiếu.» là đoạn riêng; 06/12/2026 trọn vòng rct_do_lap)
+            "du_lieu_thieu": (
+                ("phân tích chính dùng mọi lần đo sẵn có trong mô hình hỗn hợp (likelihood đầy đủ, không điền "
+                 "khuyết) — người có dữ liệu thiếu ở một hay nhiều lần đo vẫn đóng góp các lần đo đã có; báo cáo số "
+                 "lần đo có được ở từng thời điểm và từng nhóm"),
+                ("MAR — lần đo thiếu chỉ phụ thuộc dữ liệu đã quan sát (các lần đo trước, nhóm); thiếu phụ thuộc chính "
+                 "trị số chưa đo (MNAR) làm ước lượng có thể lệch — bàn ở phần hạn chế"),
+            ),
+            # §5 (06/12/2026, trọn vòng rct_do_lap): mã chuỗi RCT — mô hình hỗn hợp §4 chỉ có nhóm, thời gian, nhóm ×
+            # thời gian; ngẫu nhiên hoá cân bằng hiệp biến ⇒ không hiệu chỉnh, không chọn biến (khuôn cũ in «EPV ≈ …
+            # / 3 tham số» và «Biến độc lập: nhom, tuoi, gioi» — trái §4). Mã chuỗi thuần tập CẦN hiệu chỉnh nhiễu ⇒
+            # không có câu ⇒ giữ khuôn liệt kê biến + EPV/VIF. Câu KHÔNG chứa EPV/VIF/EPP (G4-AUTO-04 đọc trọn câu).
+            "da_bien": {"theo_ma_chuoi": {"rct": (
+                "không có mô hình đa biến hiệu chỉnh hiệp biến — mô hình hỗn hợp của phân tích chính chỉ gồm nhóm, "
+                "thời gian và tương tác nhóm × thời gian (ba hệ số cố định định trước ở §4) cùng hệ số chặn ngẫu nhiên "
+                "theo người; phân bổ ngẫu nhiên cân bằng đặc điểm nền nên không hiệu chỉnh hiệp biến, không chọn biến "
+                "theo dữ liệu")}},
+        },
+    },
     "quasi_experimental": {
         "ten": "nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (quasi-experimental)",
         "ma_chuoi": ("cohort",),
@@ -431,6 +551,258 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                                       "số…)")),
         "co_mau": "rieng", "nguon_co_mau": (_BRION,),
     },
+    # 06/12/2026 (phần B M2 đánh giá cổng G6, bác sĩ duyệt phương án (b) 05/12/2026): thời gian đến biến cố QUAN TÂM khi
+    # có biến cố CẠNH TRANH (vd tử vong trước gãy xương) — thiết kế của mã chuỗi giữ nguyên (thuần tập; RCT song song),
+    # phân tích chính là mô hình hazard dưới phân phối Fine–Gray (bộ máy G6 `mo_hinh_canh_tranh.py`, họ «canh_tranh» của
+    # hợp đồng SAP). Khai thành biến thể vì cỡ mẫu (Latouche 2004 — số biến cố quan tâm QUAN SÁT ĐƯỢC sau khi biến cố
+    # cạnh tranh lấy bớt người) và §4 của SAP không suy được từ HR/Cox của mã chuỗi (Cox coi biến cố cạnh tranh là kiểm
+    # duyệt; 1 − Kaplan–Meier ước lượng QUÁ tỷ lệ mắc tích luỹ — Austin 2016, PMID 26858290).
+    "competing_risks": {
+        "ten": "nghiên cứu thời gian đến biến cố có nguy cơ cạnh tranh (competing risks — mô hình Fine–Gray)",
+        "ma_chuoi": ("cohort", "rct"),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": ("báo cáo theo chuẩn của mã chuỗi (STROBE cho thuần tập; CONSORT 2025 cho thử nghiệm ngẫu "
+                          "nhiên)"),
+        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354) khi mã chuỗi là thuần tập; RoB 2 (PMID 31462531) khi là thử "
+                              "nghiệm ngẫu nhiên",),
+        "muc": (("bien_co_quan_tam", "Định nghĩa biến cố quan tâm, cách xác định và mã trong biến sự kiện"),
+                ("bien_co_canh_tranh", "Biến cố cạnh tranh (xảy ra thì biến cố quan tâm không còn xảy ra được): định "
+                                       "nghĩa, nguồn xác định, gộp hay tách khi có nhiều loại"),
+                ("uoc_luong", "Ước lượng chính theo loại câu hỏi (tiên lượng/nguy cơ tuyệt đối ⇒ SHR Fine–Gray; "
+                              "nguyên nhân ⇒ HR theo nguyên nhân) và ước lượng báo kèm"),
+                ("moc_cif", "Mốc thời gian báo tỷ lệ mắc tích luỹ (Aalen–Johansen) theo nhóm")),
+        "co_mau": "rieng", "nguon_co_mau": (_LATOUCHE_2004, _TANAKA_2024),
+        "nguon_phuong_phap": (_AUSTIN_2016,),
+        # Mã chuỗi thuần tập in §4 theo effect_type HR («Kaplan–Meier + Cox») ⇒ họ cox, trong khi G6 chạy Fine–Gray ⇒
+        # G6-AUTO-09 báo lệch họ. Chữ «Fine–Gray»/«nguy cơ cạnh tranh» là khoá nhận diện họ «canh_tranh» (HO_SAP).
+        "phuong_phap_sap4": ("Phân tích nguy cơ cạnh tranh: mô hình hazard dưới phân phối Fine–Gray (Fine & Gray "
+                             "1999) cho biến cố quan tâm, biến cố cạnh tranh giữ người trong tập nguy cơ với trọng "
+                             "số nghịch đảo xác suất kiểm duyệt; ước lượng chính là tỷ số hazard dưới phân phối "
+                             "(SHR) của nhóm kèm KTC 95% (sai số chuẩn vững theo người), hiệu chỉnh các biến nhiễu "
+                             "định trước; báo kèm HR theo nguyên nhân (Cox, loại biến cố kia coi là kiểm duyệt) cho "
+                             "CẢ HAI loại biến cố và tỷ lệ mắc tích luỹ Aalen–Johansen theo nhóm ở mốc định trước "
+                             "(Latouche 2013, PMID 23415868; Austin 2016, PMID 26858290); trùng thời điểm theo "
+                             "Breslow. Kiểm hazard dưới phân phối tỷ lệ bằng tương tác nhóm × log thời gian (Wald "
+                             "vững)"),
+
+        # danh mục hình (ve_bieu_do.DANH_MUC): CIF Aalen–Johansen thay Kaplan–Meier; thuần tập đòi forest SHR thô/hiệu
+        # chỉnh (STROBE 16a), RCT chỉ khuyến nghị
+        "thiet_ke_hinh": {"theo_ma_chuoi": {"cohort": "canh_tranh_thuan_tap", "rct": "canh_tranh"}},
+        "hinh_2_g10": ("Đường tỷ lệ mắc tích luỹ (Aalen–Johansen) của biến cố quan tâm theo nhóm",
+                       "Trục hoành là thời gian theo dõi; mỗi nhóm một đường bậc thang; tử vong (biến cố cạnh tranh) "
+                       "không bị coi là kiểm duyệt nên đường không vượt nguy cơ thật như 1 − Kaplan–Meier; SHR và KTC "
+                       "95% của mô hình Fine–Gray trình bày ở bảng kết quả theo SAP."),
+        # 06/12/2026 (trọn vòng thuan_tap_canh_tranh, lượt 2): mã chuỗi thuần tập in §4 «Phân tích đầy đủ (complete
+        # case + MI)» và §6 «Multiple Imputation (MI, m=20)» — trái bộ máy G6 (`mo_hinh_canh_tranh.py` chạy Fine–Gray
+        # trên người đủ thời gian, mã sự kiện, nhóm và hiệp biến; không gán đa trị) ⇒ §9 «Complete case vs MI» chỉ chạy
+        # lại đúng phân tích chính (CHO_LAM_TAY). Mô hình hồi quy ca đủ có hiệu chỉnh không lệch khi thiếu chỉ phụ thuộc
+        # hiệp biến trong mô hình (không phụ thuộc kết cục) — gọi đúng tên giả định (G4-AUTO-05 đòi tên cơ chế).
+        "sap_g4": {
+            "quan_the": {"theo_ma_chuoi": {"cohort": (
+                "Người đủ thời gian theo dõi, mã sự kiện (0 kiểm duyệt · 1 biến cố quan tâm · 2 biến cố cạnh tranh), "
+                "nhóm phơi nhiễm và các hiệp biến định trước (ca đầy đủ — mô hình Fine–Gray); người thiếu mô tả riêng "
+                "theo SAP §6")}},
+            # «phân tích chính là complete case» — đúng khuôn hop_dong_sap._du_lieu_thieu ⇒ complete_case; câu chiến
+            # lược tự nêu «dữ liệu thiếu» (SPIRIT 2025 27c / STROBE 12c chấm cùng đoạn với cách xử lý)
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mô hình Fine–Gray và Cox theo "
+                 "nguyên nhân chạy trên người đủ thời gian, mã sự kiện, nhóm và hiệp biến, không điền khuyết; báo cáo "
+                 "số người thiếu từng biến và so đặc điểm lúc vào của người thiếu với người đủ dữ liệu"),
+                ("MAR theo hiệp biến — thiếu chỉ phụ thuộc nhóm và các hiệp biến có trong mô hình, không phụ thuộc "
+                 "thời gian đến biến cố hay loại biến cố; khi đó ước lượng hồi quy ca đủ không lệch. Thiếu phụ thuộc "
+                 "kết cục (MNAR) làm SHR có thể lệch — bàn ở phần hạn chế"),
+            ),
+        },
+        # K18 STROBE 6a «cách theo dõi», 12d «mất theo dõi»: khuôn của mã chuỗi coi mất theo dõi là thiếu kết cục;
+        # với nguy cơ cạnh tranh người mất theo dõi là KIỂM DUYỆT (mã 0) — vẫn đóng góp thời gian tới lần liên lạc cuối.
+        "ban_thao_g7": {
+            "theo_doi": ("mỗi người được theo dõi từ lúc vào nghiên cứu tới khi xảy ra biến cố quan tâm, biến cố "
+                         "cạnh tranh hoặc lần liên lạc cuối/kết thúc theo dõi, bằng cùng quy trình xác định biến cố ở "
+                         "cả hai nhóm"),
+            "mat_theo_doi": ("người mất theo dõi trước khi có biến cố được kiểm duyệt (mã 0) ở lần liên lạc cuối và "
+                             "vẫn đóng góp thời gian quan sát tới lúc đó; biến cố cạnh tranh KHÔNG bị coi là kiểm "
+                             "duyệt; số người kiểm duyệt, có biến cố quan tâm và có biến cố cạnh tranh được báo cáo "
+                             "theo nhóm"),
+        },
+    },
+    # 06/12/2026 (phần B M3 đánh giá cổng G6, bác sĩ duyệt phương án (b) 05/12/2026): thuần tập so sánh hai nhóm điều
+    # trị/phơi nhiễm có NHIỄU DO CHỈ ĐỊNH, phân tích chính bằng trọng số nghịch đảo xác suất điều trị theo điểm xu hướng
+    # (bộ máy G6 `mo_hinh_diem_xu_huong.py`, họ «diem_xu_huong» của hợp đồng SAP). Khai thành biến thể vì cỡ mẫu không
+    # suy được từ công thức hai tỷ lệ của mã chuỗi: trọng số làm cỡ mẫu hiệu dụng nhỏ đi một hệ số VIF phụ thuộc tỷ lệ
+    # điều trị và c-statistic của mô hình điểm xu hướng (Austin 2021, PMID 34510501), và §4 của SAP phải khai ước lượng
+    # đích (ATE/ATT), mô hình điểm xu hướng, tiêu chí cân bằng định trước.
+    "propensity_weighting": {
+        "ten": "thuần tập phân tích bằng trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (IPTW)",
+        "ma_chuoi": ("cohort",),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": "báo cáo theo STROBE (thuần tập) của mã chuỗi",
+        "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354)",),
+        "muc": (("uoc_luong", "Ước lượng đích: ATE (cả quần thể nghiên cứu) hay ATT (người được điều trị) và lý do "
+                              "theo câu hỏi"),
+                ("mo_hinh_diem_xu_huong", "Biến đưa vào mô hình điểm xu hướng (biến gây nhiễu định trước theo DAG — "
+                                          "không đưa biến trung gian hay biến chỉ liên quan điều trị) và dạng mô hình"),
+                ("can_bang", "Tiêu chí cân bằng định trước sau trọng số (hiệu chuẩn hoá tuyệt đối < 0,1) và cách xử lý "
+                             "khi còn lệch"),
+                ("chong_lan", "Kiểm tính dương/chồng lấn của điểm xu hướng, cỡ mẫu hiệu dụng và cách xử lý trọng số "
+                              "cực đoan (định trước)")),
+        "co_mau": "rieng", "nguon_co_mau": (_AUSTIN_2021, _FLEISS_1980),
+        # hình G6: chẩn đoán trọng số (cân bằng + chồng lấn) cùng forest RD/RR — `ve_bieu_do.DANH_MUC["diem_xu_huong"]`
+        "thiet_ke_hinh": "diem_xu_huong",
+        "hinh_2_g10": ("Biểu đồ cân bằng hiệp biến: hiệu chuẩn hoá tuyệt đối của từng biến trong mô hình điểm xu hướng "
+                       "trước và sau trọng số",
+                       "Mỗi hiệp biến một dòng, vòng rỗng là trước trọng số, chấm đặc là sau trọng số, đường dọc ở "
+                       "ngưỡng định trước 0,1; kèm phân bố điểm xu hướng theo nhóm để kiểm chồng lấn; hiệu nguy cơ "
+                       "(hoặc hiệu trung bình) có trọng số và KTC 95% trình bày ở bảng kết quả và forest theo SAP."),
+        "nguon_phuong_phap": (_AUSTIN_STUART_2015, _AUSTIN_2009, _LUNCEFORD_2004),
+        # Mã chuỗi thuần tập nhị phân in §4 «Poisson vững/log-binomial (RR hiệu chỉnh)» ⇒ họ hồi quy, trong khi G6 chạy
+        # IPTW ⇒ G6-AUTO-09 báo lệch họ. «IPTW»/«trọng số nghịch đảo xác suất điều trị» là khoá nhận diện họ
+        # «diem_xu_huong» (HO_SAP); câu KHÔNG chứa từ khoá sống còn/Cox (IPTW cho sống còn ngoài phạm vi bộ máy).
+        "phuong_phap_sap4": ("Trọng số nghịch đảo xác suất điều trị (IPTW) theo điểm xu hướng: điểm xu hướng ước lượng "
+                             "bằng hồi quy logistic của nhóm điều trị theo các biến gây nhiễu định trước trên DAG; ước "
+                             "lượng đích khai ở thiết kế (ATE: trọng số 1/e cho người điều trị và 1/(1 − e) cho người "
+                             "không điều trị; ATT: 1 và e/(1 − e)); cân bằng kiểm bằng hiệu chuẩn hoá tuyệt đối trước "
+                             "và sau trọng số, ngưỡng 0,1 (Austin 2009, PMID 19757444; Austin & Stuart 2015, PMID "
+                             "26238958), báo kèm chồng lấn điểm xu hướng và cỡ mẫu hiệu dụng Kish. Ước lượng chính là "
+                             "hiệu nguy cơ có trọng số (kết cục nhị phân) hoặc hiệu trung bình có trọng số (kết cục "
+                             "liên tục) kèm KTC 95% với sai số chuẩn sandwich (Lunceford & Davidian 2004, PMID "
+                             "15351954); kết cục nhị phân báo kèm tỷ số nguy cơ và tỷ số chênh có trọng số. Còn lệch "
+                             "sau trọng số ⇒ báo cáo là vi phạm giả định, không tự đổi mô hình sau khi xem kết quả"),
+        # quần thể phân tích của bộ máy: người đủ kết cục, nhóm và mọi biến của mô hình điểm xu hướng (ca đầy đủ)
+        "sap_g4": {
+            "quan_the": {"theo_ma_chuoi": {"cohort": (
+                "Người đủ kết cục, nhóm phơi nhiễm và mọi biến của mô hình điểm xu hướng (ca đầy đủ — trọng số chỉ "
+                "tính được khi đủ biến gây nhiễu); người thiếu mô tả riêng theo SAP §6")}},
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mô hình điểm xu hướng và mô hình "
+                 "kết cục có trọng số chạy trên người đủ kết cục, nhóm và các biến gây nhiễu, không điền khuyết; báo "
+                 "cáo số người thiếu từng biến và so đặc điểm lúc vào của người thiếu với người đủ dữ liệu"),
+                ("MAR theo hiệp biến — thiếu chỉ phụ thuộc nhóm và các biến của mô hình điểm xu hướng, không phụ thuộc "
+                 "kết cục; khi đó ước lượng ca đầy đủ không lệch nếu hiệu ứng không đổi theo các biến đó, ngược lại "
+                 "ước lượng thuộc quần thể ca đầy đủ. Thiếu phụ thuộc kết cục (MNAR) làm ước lượng có thể lệch — bàn ở "
+                 "phần hạn chế"),
+            ),
+        },
+    },
+    "count_outcome": {
+        "ten": "thử nghiệm ngẫu nhiên kết cục ĐẾM (số biến cố mỗi người) phân tích bằng hồi quy nhị thức âm",
+        "ma_chuoi": ("rct",),
+        "chuan_bao_cao": (),
+        "ghi_chu_chuan": "báo cáo theo CONSORT 2025 của mã chuỗi",
+        "danh_gia_sai_lech": ("RoB 2 (PMID 31462531)",),
+        "muc": (("ket_cuc_dem", "Biến cố được đếm: định nghĩa, cách ghi nhận (công cụ, người ghi) và quy tắc khi nào "
+                                "hai biến cố gần nhau tính là hai lần"),
+                ("thoi_gian_theo_doi", "Thời gian theo dõi của từng người (mốc bắt đầu, mốc kết thúc, đơn vị) dùng làm "
+                                       "offset log trong mô hình; cách tính cho người bỏ cuộc giữa chừng"),
+                ("phan_tan", "Tham số phân tán dự kiến (phương sai = μ + k·μ²) dùng khi tính cỡ mẫu và nguồn của nó; "
+                             "cách báo tham số phân tán sau phân tích"),
+                ("so_khong", "Cách đánh giá số người không có biến cố nào (quan sát so với kỳ vọng theo mô hình) và "
+                             "cách xử lý khi dư số 0 — định trước, không đổi mô hình sau khi xem kết quả")),
+        "co_mau": "rieng", "nguon_co_mau": (_ZHU_LAKKIS_2014,),
+        # hình G6: forest IRR thô/hiệu chỉnh + phân bố số biến cố theo nhóm — `ve_bieu_do.DANH_MUC["nhi_thuc_am"]`
+        "thiet_ke_hinh": "nhi_thuc_am",
+        "hinh_2_g10": ("Phân bố số biến cố mỗi người theo nhóm và tỷ số tỷ suất (IRR) thô và hiệu chỉnh kèm KTC 95%",
+                       "Biểu đồ cột tần suất số biến cố mỗi người ở hai nhóm (thấy được số người không có biến cố và "
+                       "đuôi phải của dữ liệu quá phân tán); forest IRR nhóm can thiệp so với nhóm chứng trên trục "
+                       "log, thô và hiệu chỉnh theo SAP, đường dọc ở 1."),
+        "nguon_phuong_phap": (_KEENE_2007, _KEENE_2008, _GARDNER_1995),
+        # Mã chuỗi RCT in §4 theo effect_type của G3 — không có nhánh cho kết cục đếm ⇒ họ của SAP lệch bộ
+        # máy G6.
+        # «nhị thức âm» là khoá nhận diện họ «nhi_thuc_am» (HO_SAP, độc quyền); câu nhắc Poisson ở MỆNH ĐỀ RIÊNG (kiểm
+        # định quá phân tán là phép kiểm giả định, không phải quy tắc chọn mô hình — `_NPV_CHON_THEO_PHAN_TAN`).
+        "phuong_phap_sap4": ("Hồi quy nhị thức âm (NB2, liên kết log) của số biến cố mỗi người theo nhóm phân bổ, hiệu "
+                             "chỉnh các hiệp biến định trước ở §5, offset log thời gian theo dõi thực của từng người "
+                             "(người bỏ cuộc giữa chừng đóng góp phần thời gian đã theo dõi); tham số phân tán ước "
+                             "lượng bằng hợp lý cực đại (R MASS::glm.nb). Ước lượng chính là tỷ số tỷ suất (IRR) can "
+                             "thiệp so với chứng kèm KTC 95% Wald (Keene 2007, PMID 17230434; Keene 2008, PMID "
+                             "18591336); báo kèm tỷ suất thô từng nhóm (tổng biến cố chia tổng thời gian theo dõi), "
+                             "tham số phân tán và kiểm định tỷ số hợp lý so với mô hình Poisson (Gardner 1995, PMID "
+                             "7501743). Số người không có biến cố được so giữa quan sát và kỳ vọng theo mô hình; dư số "
+                             "0 đáng kể được báo cáo là vi phạm giả định, không đổi mô hình sau khi xem kết quả"),
+        "sap_g4": {
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này (bộ máy nhị thức âm chạy
+            # trên người đủ số biến cố, thời gian theo dõi > 0 và hiệp biến); người bỏ cuộc KHÔNG bị loại — họ vào mô
+            # hình với thời gian theo dõi thực (offset), nên «ca đầy đủ» ở đây không bỏ phần theo dõi đã có
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — mọi người có số biến cố, thời gian "
+                 "theo dõi thực > 0 và hiệp biến vào mô hình với offset log thời gian theo dõi; người bỏ cuộc giữa "
+                 "chừng đóng góp phần thời gian đã theo dõi, không điền khuyết; báo cáo số người và tổng thời gian "
+                 "theo dõi theo nhóm"),
+                ("MAR — tỷ suất biến cố của người bỏ cuộc sau khi rời nghiên cứu giống người còn theo dõi cùng nhóm và "
+                 "cùng hiệp biến; bỏ cuộc liên quan tỷ suất biến cố (MNAR, vd người hay quên thuốc bỏ cuộc sớm) làm "
+                 "ước lượng có thể lệch — bàn ở phần hạn chế"),
+            ),
+        },
+    },
+    "method_agreement": {
+        "ten": "nghiên cứu cắt ngang ĐỒNG THUẬN hai phương pháp đo (Bland–Altman, ngưỡng chấp nhận định trước)",
+        "ma_chuoi": ("cross_sectional",),
+        "chuan_bao_cao": (_GRRAS,),
+        "ghi_chu_chuan": "báo cáo theo GRRAS 2011 kèm phần áp dụng của STROBE (cắt ngang) của mã chuỗi",
+        "danh_gia_sai_lech": ("COSMIN Risk of Bias cho nghiên cứu độ tin cậy và sai số đo (PMID 33267819)",),
+        "muc": (("phuong_phap_thu", "Phương pháp đo cần đánh giá: thiết bị/kỹ thuật, người đo, quy trình và mẫu bệnh "
+                                    "phẩm"),
+                ("phuong_phap_so_sanh", "Phương pháp so sánh (tham chiếu đang dùng): thiết bị, chuẩn hoá/hiệu chuẩn và "
+                                        "người đo"),
+                ("nguong_chap_nhan", "Ngưỡng chấp nhận lâm sàng Δ cho hiệu hai phép đo, định trước kèm căn cứ (không "
+                                     "đặt sau khi xem kết quả)"),
+                ("dong_thoi_mu", "Thời điểm và thứ tự hai phép đo trên cùng người (cùng mẫu hoặc cách nhau bao lâu); "
+                                 "người đọc mỗi phương pháp không biết kết quả phương pháp kia"),
+                ("pham_vi_gia_tri", "Phạm vi giá trị đo cần phủ và cách chọn đối tượng để phủ phạm vi đó (liên tiếp, "
+                                    "không chọn theo kết quả)"),
+                # GRRAS 2011 mục 4 (quần thể người đánh giá) và mục 6 (số người đánh giá, số đối tượng, số lần đo lặp đã
+                # định) — K17 đo hai mục này ở đề cương nộp; PI khai, máy không tự điền số người đo
+                ("nguoi_do_lap_lai", "Người đo/đọc của mỗi phương pháp: số người, đặc điểm (tập huấn, kinh nghiệm) và "
+                                     "số lần đo lặp lại trên mỗi người")),
+        "co_mau": "rieng", "nguon_co_mau": (_LU_2016,),
+        # 07/12/2026 (lượt trọn vòng l5): mã chuỗi cắt ngang không có hiệp biến ở ma trận G3 ⇒ đề cương thống nhất G10
+        # in «Yếu tố nhiễu: [CẦN BỔ SUNG]» ⇒ G10-AUTO-09 + AUTO-06 REVIEW. Hai phép đo trên CÙNG người không có liên
+        # quan phơi nhiễm–kết cục để hiệu chỉnh — sự thật cấu trúc, như nhieu_g10 của ITS.
+        "nhieu_g10": ("Không áp dụng — hai phương pháp đo trên cùng người (mỗi người là đối chứng của chính mình), "
+                      "không ước lượng liên quan phơi nhiễm–kết cục nên không có yếu tố nhiễu cần hiệu chỉnh; sai lệch "
+                      "đo lường (thứ tự đo, người đo biết kết quả phương pháp kia) kiểm soát bằng quy trình đo trình "
+                      "bày ở mục sai lệch"),
+        # hình G6: biểu đồ Bland–Altman (hiệu theo trung bình, độ chệch, giới hạn đồng thuận + KTC, ±Δ) —
+        # `ve_bieu_do.DANH_MUC["dong_thuan"]`
+        "thiet_ke_hinh": "dong_thuan",
+        "hinh_2_g10": ("Biểu đồ Bland–Altman: hiệu hai phép đo theo trung bình hai phép đo",
+                       "Mỗi điểm một người; đường ngang ở độ chệch và hai giới hạn đồng thuận 95% kèm KTC 95%, đường "
+                       "nét đứt ở ±Δ định trước — đồng thuận khi cả hai cận ngoài KTC nằm trong ±Δ."),
+        "nguon_phuong_phap": (_BLAND_ALTMAN_1986, _BLAND_ALTMAN_1999, _KOO_LI_2016),
+        # Mã chuỗi cắt ngang in §4 theo effect_type của G3 (tỷ lệ + KTC) — không có nhánh cho đồng thuận ⇒ họ của SAP
+        # lệch bộ máy G6. «Bland–Altman», «giới hạn đồng thuận» là khoá nhận diện họ «dong_thuan» (HO_SAP, độc
+        # quyền); KHÔNG viết «độ nhạy», «Cox», «đo lặp» ở §4 (khoá của họ khác/ngoài phạm vi — hop_dong_sap).
+        "phuong_phap_sap4": ("Phân tích Bland–Altman của hiệu hai phép đo trên cùng người (phương pháp cần đánh giá "
+                             "trừ phương pháp so sánh): độ chệch là trung bình hiệu kèm KTC 95% theo t, giới hạn đồng "
+                             "thuận 95% là độ chệch ± 1,96 độ lệch chuẩn của hiệu kèm KTC 95% (Bland & Altman 1986, "
+                             "PMID 2868172; Bland & Altman 1999, PMID 10501650); chệch tỷ lệ kiểm bằng hồi quy tuyến "
+                             "tính của hiệu theo trung bình hai phép đo. Kết luận đồng thuận khi cả hai cận ngoài KTC "
+                             "95% của giới hạn đồng thuận nằm trong ±Δ định trước. Báo kèm hệ số tương quan nội lớp "
+                             "ICC(A,1) đồng thuận tuyệt đối, mô hình hai chiều ngẫu nhiên, kèm KTC 95% (Koo & Li 2016, "
+                             "PMID 27330520); không dùng hệ số tương quan Pearson để kết luận đồng thuận"),
+        "sap_g4": {
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này (bộ máy đồng thuận chạy trên
+            # người đủ CẢ HAI phép đo)
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — chỉ người có đủ cả hai phép đo vào "
+                 "phân tích Bland–Altman và ICC, không điền khuyết phép đo; báo cáo số người thiếu từng phép đo và lý "
+                 "do (mẫu hỏng, máy lỗi)"),
+                ("MCAR — thiếu phép đo do sự cố kỹ thuật (mẫu đông, máy báo lỗi) không phụ thuộc giá trị thật; thiếu "
+                 "nhiều ở vùng giá trị cao/thấp (MNAR) làm giới hạn đồng thuận chỉ đúng cho phạm vi còn lại — bàn ở "
+                 "phần hạn chế"),
+            ),
+            # §3 (lượt trọn vòng 3, 06/12/2026): khuôn cắt ngang mô tả in «kết cục chính trình bày tỷ lệ kèm KTC 95%» —
+            # kết cục ở đây là hiệu liên tục của hai phép đo trên cùng người, không có tỷ lệ, không có hai nhóm người
+            "mo_ta": ("Mô tả toàn mẫu; giá trị đo bằng từng phương pháp và hiệu hai phép đo trình bày trung bình ± "
+                      "SD (trung vị [IQR] khi lệch); không so sánh hai nhóm người — kết cục chính là các chỉ số đồng "
+                      "thuận của SAP §4"),
+            # §5: không có mô hình hồi quy của kết cục theo hiệp biến (lượt 3: thống kê viên chèn «EPV ≈ 74 biến cố /
+            # 1 tham số», khuôn biến cố hiếm Clopper–Pearson/Fisher cho một kết cục liên tục). Câu KHÔNG chứa chữ
+            # EPV/VIF/EPP — G4-AUTO-04 miễn bằng nhánh đọc đúng câu này
+            "da_bien": ("không có mô hình đa biến — phân tích chính ước lượng đồng thuận của hai phép đo trên cùng "
+                        "người (SAP §4), không ước lượng hiệu ứng nhân quả; không hiệu chỉnh hiệp biến, không chọn "
+                        "biến"),
+        },
+    },
 }
 
 #: Tên bác sĩ hay ghim (đã chuẩn hoá thường + gạch dưới) → khoá biến thể — để G1-AUTO-02c chỉ đúng đường.
@@ -451,6 +823,18 @@ BI_DANH: Dict[str, str] = {
     "case_series": "case_series", "chuoi_ca": "case_series",
     "mendelian_randomization": "mendelian_randomization", "mendelian_randomisation": "mendelian_randomization",
     "mr": "mendelian_randomization", "ngau_nhien_mendel": "mendelian_randomization",
+    "repeated_measures": "repeated_measures", "do_lap": "repeated_measures", "longitudinal": "repeated_measures",
+    "do_lap_lai": "repeated_measures",
+    "competing_risks": "competing_risks", "canh_tranh": "competing_risks", "nguy_co_canh_tranh": "competing_risks",
+    "fine_gray": "competing_risks",
+    "propensity_weighting": "propensity_weighting", "iptw": "propensity_weighting",
+    "propensity_score_weighting": "propensity_weighting", "trong_so_diem_xu_huong": "propensity_weighting",
+    "diem_xu_huong": "propensity_weighting",
+    "count_outcome": "count_outcome", "negative_binomial": "count_outcome", "nhi_thuc_am": "count_outcome",
+    "ket_cuc_dem": "count_outcome", "dem_bien_co": "count_outcome", "count_data": "count_outcome",
+    "method_agreement": "method_agreement", "dong_thuan": "method_agreement", "bland_altman": "method_agreement",
+    "method_comparison": "method_agreement", "so_sanh_phuong_phap": "method_agreement",
+    "dong_thuan_phuong_phap_do": "method_agreement", "agreement": "method_agreement",
 }
 
 _KHUON_O_TRONG = re.compile(r"\[\s*C[ẦA]N|\[TBD\]|<\s*C[ẦA]N", re.IGNORECASE)
@@ -632,11 +1016,29 @@ def truoc_sau_ghep_cap(meta: Optional[Mapping[str, Any]]) -> bool:
         not CMB._khong_ghep_cap(_tham_so_khoi(meta).get("ghep_cap", True))
 
 
+def lich_do_lap(meta: Optional[Mapping[str, Any]]) -> Optional[List[float]]:
+    """06/12/2026 (G6 phương án b, M1 trọn vòng): lịch đo của biến thể ĐO LẶP (repeated_measures) — thời điểm đo khai ở
+    `co_mau.tham_so.thoi_diem` (CÙNG tham số bộ tính G3 Heo & Leon dùng). MỘT chỗ cho ma trận MT-14 (số cột đo lặp) và
+    G6 (dạng rộng → dài). Không khai biến thể đo lặp hoặc lịch không hợp lệ ⇒ None."""
+    import co_mau_bien_the as CMB  # noqa: PLC0415
+
+    if str(khoi(meta).get("ma") or "") != "repeated_measures":
+        return None
+    try:
+        return [float(x) for x in CMB._thoi_diem_do_lap(_tham_so_khoi(meta).get("thoi_diem"))]
+    except (TypeError, ValueError):
+        return None
+
+
 def _theo_ghep(meta: Optional[Mapping[str, Any]], v: Any) -> Any:
     """Giá trị sổ dạng {"ghep_cap": …, "khong_ghep_cap": …} (05/12/2026 — trước–sau) ⇒ chọn theo `truoc_sau_ghep_cap`;
-    vắng nhánh ⇒ None (giữ câu của mã chuỗi). Giá trị thường trả nguyên."""
+    dạng {"theo_ma_chuoi": {"rct": …}} (06/12/2026 — đo lặp) ⇒ chọn theo mã chuỗi G1; vắng nhánh ⇒ None (giữ câu của mã
+    chuỗi). Giá trị thường trả nguyên."""
     if isinstance(v, Mapping) and v and set(v) <= {"ghep_cap", "khong_ghep_cap"}:
         return v.get("ghep_cap" if truoc_sau_ghep_cap(meta) else "khong_ghep_cap")
+    if isinstance(v, Mapping) and set(v) == {"theo_ma_chuoi"}:
+        # 06/12/2026 (đo lặp): giá trị theo MÃ CHUỖI của đề tài (rct/cohort); vắng nhánh ⇒ None (khuôn mã chuỗi)
+        return (v["theo_ma_chuoi"] or {}).get(_ma_chuoi_de_tai(meta))
     return v
 
 

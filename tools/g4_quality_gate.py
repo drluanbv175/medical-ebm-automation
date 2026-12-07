@@ -419,16 +419,20 @@ def epv_bien_the_khong_da_bien(meta: Optional[Mapping[str, Any]], artifact_text:
     khai = _khai_khong_da_bien(meta)
     if not khai:
         return None
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    # 06/12/2026: nhãn theo biến thể thật (đo lặp mã chuỗi RCT cũng khai — trước đây chữ «trước–sau» cố định)
+    ten = str(BT.tra(meta).get("ten") or "biến thể thiết kế")
     if _chu_tron(khai) in _chu_tron(_section_body(artifact_text, "§5")):
-        return ("PASS", "biến thể trước–sau ghép cặp — §5 khai không có mô hình đa biến: không áp dụng EPV/VIF và "
-                        "phương pháp biến cố hiếm của hồi quy")
-    return ("REVIEW", "biến thể trước–sau ghép cặp — §5 chưa mang lời khai «không có mô hình đa biến» của sổ biến thể "
+        return ("PASS", f"{ten} — §5 khai không có mô hình đa biến hiệu chỉnh: không áp dụng EPV/VIF và phương pháp "
+                        "biến cố hiếm của hồi quy")
+    return ("REVIEW", f"{ten} — §5 chưa mang lời khai «không có mô hình đa biến» của sổ biến thể "
                       "(tools/bien_the_thiet_ke.py) — chạy lại run_g4_auto.py")
 
 
 def _khai_khong_da_bien(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
-    """Lời khai «không có mô hình đa biến» của biến thể (trước–sau ghép cặp — `BT.sap_g4(meta, "da_bien")`) hoặc
-    None."""
+    """Lời khai «không có mô hình đa biến» của biến thể (trước–sau ghép cặp; đo lặp mã chuỗi RCT — `BT.sap_g4(meta,
+    "da_bien")`) hoặc None."""
     import bien_the_thiet_ke as BT  # noqa: PLC0415
 
     v = BT.sap_g4(meta, "da_bien")

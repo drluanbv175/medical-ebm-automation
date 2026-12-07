@@ -1758,6 +1758,34 @@
     "nt:khoa_hoc": "mô hình hiệu ứng và không đồng nhất đúng SAP"
    }
   },
+  "mo_hinh_canh_tranh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "phân tích nguy cơ cạnh tranh: Fine–Gray (HR dưới phân phối, trọng số IPCW, sai số chuẩn vững theo người) là ước lượng chính + Cox theo nguyên nhân cho từng loại biến cố + tỷ lệ mắc tích luỹ Aalen–Johansen tại mốc định trước + kiểm định nhóm × log t — một nguồn sự thật cho loại «canh_tranh» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_canh_tranh_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "không coi biến cố cạnh tranh là kiểm duyệt (1 − Kaplan–Meier thổi phồng tỷ lệ mắc); báo cả HR dưới phân phối lẫn HR theo nguyên nhân (Austin, Lee & Fine 2016; Latouche và cs. 2013)",
+    "nt:tai_lap": "khớp R survival (finegray + coxph cluster, survfit đa trạng thái, coxph tt) và SPSS COXREG trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_diem_xu_huong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "phân tích điểm xu hướng bằng trọng số nghịch đảo xác suất điều trị (IPTW): điểm xu hướng hồi quy logistic, trọng số ATE/ATT, hiệu ứng biên bằng GLM có trọng số với sai số chuẩn sandwich (hiệu trung bình; nhị phân: hiệu nguy cơ là ước lượng chính kèm tỷ số nguy cơ, tỷ số chênh), hiệu chuẩn hoá trước/sau trọng số, chồng lấn và cỡ mẫu hiệu dụng — một nguồn sự thật cho loại «diem_xu_huong» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_diem_xu_huong_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "kiểm cân bằng hiệp biến sau trọng số (|hiệu chuẩn hoá| < 0,1) trước khi đọc hiệu ứng; không tự đổi mô hình điểm xu hướng; ghép cặp điểm xu hướng là phương pháp khác — không chạy thay (Austin & Stuart 2015; Austin 2009)",
+    "nt:tai_lap": "khớp R glm + sandwich::sandwich và SPSS LOGISTIC REGRESSION + GENLIN SCALEWEIGHT COVB=ROBUST trên cùng dữ liệu"
+   }
+  },
   "mo_hinh_do_lap.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -1770,6 +1798,34 @@
    "nguyen_tac": {
     "nt:khoa_hoc": "phương pháp tính đến tương quan trong người (Laird–Ware 1982; Zeger–Liang 1986); bậc tự do Satterthwaite giữ sai lầm loại I gần 0,05 khi mẫu nhỏ (Luke 2017)",
     "nt:tai_lap": "khớp R lme4 + pbkrtest, geepack và SPSS MIXED/GENLIN trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_dong_thuan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "đồng thuận hai phương pháp đo (method comparison): Bland–Altman — độ chệch, giới hạn đồng thuận 95% + KTC, chệch tỷ lệ, phân phối chuẩn của hiệu — và ICC(A,1) đồng thuận tuyệt đối hai chiều ngẫu nhiên + KTC, so với ngưỡng chấp nhận lâm sàng định trước — một nguồn sự thật cho loại «dong_thuan» của phân tích G6 và cho biểu đồ Bland–Altman",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_dong_thuan_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "đồng thuận đo bằng giới hạn đồng thuận và ICC đồng thuận tuyệt đối, không bằng hệ số tương quan (Bland & Altman 1986, 1999); chệch tỷ lệ ⇒ chặn, không tự đổi sang biến đổi log/giới hạn theo hồi quy",
+    "nt:tai_lap": "khớp R (lm, shapiro.test, irr::icc) và SPSS (DESCRIPTIVES, REGRESSION, RELIABILITY /ICC=MODEL(RANDOM) TYPE(ABSOLUTE)) trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_nhi_thuc_am.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "hồi quy nhị thức âm NB2 cho kết cục đếm (số đợt cấp, số lần nhập viện): β bằng IRLS, θ hợp lý cực đại như MASS::glm.nb, offset log(thời gian phơi nhiễm), tỷ số tỷ suất (IRR) của nhóm là ước lượng chính, kiểm định tỷ số hợp lý so với Poisson, số 0 quan sát/kỳ vọng — một nguồn sự thật cho loại «nhi_thuc_am» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_nhi_thuc_am_g6_20261206.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "kết cục đếm quá phân tán không phân tích bằng Poisson thường (KTC hẹp giả — Gardner 1995); nhị thức âm với offset thời gian theo dõi cho tỷ suất đợt cấp (Keene 2007, 2008); dữ liệu không quá phân tán ⇒ từ chối, không tự đổi sang Poisson",
+    "nt:tai_lap": "khớp R MASS::glm.nb (β, SE, θ, log hợp lý) và SPSS GENLIN NEGBIN(MLE) METHOD=NEWTON (β, α, SE thông tin quan sát đồng thời) trên cùng dữ liệu"
    }
   },
   "mo_trong_phan_mem.py": {

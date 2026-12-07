@@ -183,6 +183,13 @@ HO_THUOC_DO = {
                      re.I),
 }
 THANG_TY_SO = ("HR", "OR", "RR")
+#: 06/12/2026 (trọn vòng rct_nhi_thuc_am): họ thước đo THEO BIẾN THỂ G1 khi G3 không có loại riêng. Kết cục ĐẾM
+#: (`count_outcome`): G3 khoá ngưỡng ở thang tỷ số (effect_type «RR» — bộ tính Zhu & Lakkis 2014 nhận nó là tỷ số TỶ
+#: SUẤT), dòng chính của bảng là tỷ số tỷ suất (IRR) của hồi quy nhị thức âm — cùng thang tỷ số log; chỉ đọc «RR» thì
+#: mọi đề tài kết cục đếm khoá MCID đều bị báo «không có dòng thước đo cùng thang».
+HO_THUOC_DO_BIEN_THE = {
+    "count_outcome": {"RR": re.compile(r"\bIRR\b|tỷ\s+số\s+tỷ\s+suất|incidence\s+rate\s+ratio|rate\s+ratio", re.I)},
+}
 #: «NNT/NNH/NNTB/NNTH» + số NGAY sau — giữa chỉ được khoảng trắng, «=», «:», «≈», «~», «là», «khoảng», «xấp xỉ»,
 #: «ước tính», «bằng» (cửa sổ ký tự tự do từng đọc «(NNT) | G6» của ô bảng kế bên thành «NNT 6»)
 _NOI_NNT = r"(?:\s|[=:≈~]|là\b|khoảng\b|xấp\s+xỉ\b|ước\s+tính\b|bằng\b)*"
@@ -309,7 +316,7 @@ def kiem_y_nghia_lam_sang(out_dir: Path, van: str, bang: Optional[List[List[str]
     hang = [h for h in (bang or [])[1:] if len(h) == len(tieu_de)] if du_cot else []
     # (2) phân loại KTC so với MCID ở dòng kết cục chính cùng thang
     if co_mcid and du_cot:
-        ho = HO_THUOC_DO[ng["loai"]]
+        ho = HO_THUOC_DO_BIEN_THE.get(bien_the_g1(out_dir), {}).get(ng["loai"]) or HO_THUOC_DO[ng["loai"]]
         dong = next((h for h in hang if ho.search(h[vi["Thước đo"]])), None)
         if dong is None:
             ra.append(f"ý nghĩa lâm sàng: G3 khoá MCID trên thang {ng['loai']} nhưng Bảng kết quả chính không có dòng "

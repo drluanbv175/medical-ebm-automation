@@ -151,6 +151,46 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 - Kết quả: tóm tắt G6 (`G6_analysis_summary.json` — CLI ở `06_ket_qua/` hoặc khối cuối `03_analysis.R` ở
   `06_phan_tich_R/output/`) tính từ ĐÚNG dataset đã khoá, và N đó phải có trong Tóm tắt/Kết quả; `results_final` là bool
   `true` (chuỗi không được nhận); chỉ gỡ băng-rôn DRAFT khi kết quả đã thật.
+- Nguy cơ cạnh tranh (06/12/2026, kịch bản `cohort_canh_tranh`): G7 dựng §3 từ khối `dac_thu` loại `canh_tranh` —
+  n theo nhóm, thời gian theo dõi (tổng và trung vị theo nhóm — STROBE 14c), số người theo loại kết thúc theo dõi, bảng
+  Fine–Gray «hiệu chỉnh theo các hiệp biến định trước … (biến và lý do chọn theo phần phân tích đa biến của SAP đã
+  khoá)» (STROBE 16a; ước lượng thô ở mục độ nhạy), HR theo nguyên nhân cho CẢ hai loại biến cố, bảng tỷ lệ mắc tích
+  luỹ theo mốc. Nhãn «ước lượng chính» chỉ gắn khi tóm tắt cùng bộ ba biến VÀ cùng tập hiệp biến với đặc tả vai
+  «chinh». Không in mã sự kiện dạng số trong nhãn (bộ tự kiểm số G6 loại bản nháp).
+- Điểm xu hướng — IPTW (06/12/2026, kịch bản `cohort_iptw`): G7 dựng §3 từ khối `dac_thu` loại `diem_xu_huong` — n
+  theo nhóm, ước lượng đích (ATE/ATT), câu «mô hình điểm xu hướng gồm các biến gây nhiễu định trước …; mọi ước lượng có
+  trọng số dưới đây là ước lượng hiệu chỉnh theo các biến này (biến và lý do chọn theo phần phân tích đa biến của SAP
+  đã khoá)» (STROBE 16a), bảng hiệu chuẩn hoá TỪNG biến trước/sau trọng số so ngưỡng định trước, chồng lấn điểm xu
+  hướng · trọng số lớn nhất · cỡ mẫu hiệu dụng Kish, SỐ BIẾN CỐ QUAN SÁT thô theo nhóm «k/n (tỷ lệ)» (STROBE 15; liên
+  tục: trung bình và độ lệch chuẩn thô — khoá `ket_cuc_tho` của tóm tắt G6), kết cục có trọng số theo nhóm, bảng hiệu
+  nguy cơ + tỷ số nguy cơ + tỷ số chênh có trọng số (liên tục: hiệu trung bình). §1 Tuyển chọn in số người theo K11
+  (từ 5 chữ số nhóm nghìn: «10.087 người» — `khoi_tuyen_chon_g7` dùng `n_viet`). Nhãn «ước lượng chính» chỉ gắn
+  khi tóm tắt cùng kết cục · nhóm · tập biến của mô hình điểm xu hướng VÀ cùng ước lượng đích với đặc tả vai «chinh»
+  (lượt ATT độ nhạy không mang nhãn chính). Số chép nguyên văn từ tóm tắt G6 (bộ tự kiểm số G6).
+- Kết cục đếm — nhị thức âm (06/12/2026, kịch bản `rct_nhi_thuc_am`): G7 dựng §3 từ khối `dac_thu` loại `nhi_thuc_am` —
+  n theo nhóm, câu hiệu chỉnh theo các hiệp biến định trước, bảng «Số biến cố · Tổng thời gian phơi nhiễm · Tỷ suất thô»
+  theo nhóm (CONSORT: kết quả từng nhóm), bảng hệ số thang log, IRR + KTC 95% + p, θ và hệ số phân tán, kiểm định tỷ số
+  hợp lý so với Poisson, số người 0 biến cố quan sát/kỳ vọng. KHÔNG viết «α = …» cho hệ số phân tán (viết «hệ số phân
+  tán (bằng 1/θ)»): trong bản thảo α là mức ý nghĩa — G7-AUTO-06 đối chiếu mọi «α = số» với SAP §12 và CHẶN. Số kỳ vọng
+  viết «kỳ vọng theo mô hình là <số>» — «mô hình <số>» bị bộ đổi số coi là số hiệu tham chiếu nên không làm tròn. Nhãn
+  «ước lượng chính» chỉ gắn khi tóm tắt cùng kết cục · nhóm · thời gian phơi nhiễm VÀ cùng tập hiệp biến với đặc tả vai
+  «chinh» (lượt thô độ nhạy không mang nhãn). Số chép nguyên văn từ tóm tắt G6 (bộ tự kiểm số G6).
+- Đồng thuận hai phương pháp đo (07/12/2026, kịch bản `cat_ngang_dong_thuan`): G7 dựng §3 từ khối `dac_thu` loại
+  `dong_thuan` — n đủ cả hai phép đo, trung bình ± ĐLC từng phương pháp, ước lượng chính là độ chệch (trung bình hiệu
+  A − B) + KTC 95%, bảng hai giới hạn đồng thuận 95% kèm KTC 95% từng giới hạn, số người có hiệu ngoài giới hạn, câu
+  đối chiếu Δ ba nhánh (đạt · chưa đủ chắc · không đạt), câu «Dữ liệu thiếu theo từng phép đo» chép `thieu_theo_bien`
+  + `n_loai_thieu` của tóm tắt G6 (STROBE 2007 14b — lượt 07/12 thiếu câu này nên K18 chặn 14b dù G10 đã khoá), ICC
+  kèm mô hình/kiểu/đơn vị và xếp loại theo KTC (Koo & Li
+  2016), chệch tỷ lệ, Shapiro–Wilk của hiệu (GRRAS 2011 mục 13). KHÔNG in hằng số không có nguyên văn trong tóm tắt G6
+  (vd «± 1,96 × độ lệch chuẩn»): bộ tự kiểm số G6 (`kiem_so_trich_g6`) coi đó là số bịa và LOẠI CẢ bản nháp Kết quả —
+  lượt 07/12 G7 vẫn PASS nhưng §3 chỉ còn khung «chưa có thông tin», K18 báo thiếu STROBE 14b/15/17. Đọc
+  `G7_checkpoint.json → ket_qua_g6.da_dung_nhap`; false ⇒ đọc `ly_do`, sửa bộ dựng tại nguồn. Nhãn «ước lượng chính»
+  chỉ gắn khi tóm tắt cùng cặp phương pháp A, B với đặc tả vai «chinh». GRRAS 2011 trên bản thảo (07/12/2026): bộ
+  sinh G7 (`_khoi_grras_g7`) chép nguyên văn khối biến thể G1 `phuong_phap_thu`/`phuong_phap_so_sanh` vào Phương pháp
+  §3 (tên + mô tả từng phương pháp cùng một dòng — mục 2) và lời khai tác giả `gate_params.G7.measurement_conduct_actual`
+  vào cuối Kết quả (số người đo THỰC TẾ, đặc điểm, số lần đo đã thực hiện theo nhật ký đo — mục 11–12). Giao tác giả
+  khai từ nhật ký đo; agent KHÔNG chép số đã định `nguoi_do_lap_lai` thành số đã thực hiện; vắng ⇒ ô [CẦN], K18 báo
+  thiếu GRRAS 11/12. Mục 15 (kết quả chi tiết ở tài liệu bổ sung) chỉ cảnh báo vì chuẩn ghi «if possible».
 - A12 qua `run_g10_assemble.citation_verification_ok` (biên nhận có chữ ký, phủ mọi PMID của bản thảo).
 - `gate_params.G7` là CHUỖI nội dung thật: title, authors, 5 khai báo ICMJE, target_journal; xác nhận đọc lại gắn
   `dau_van_tay_chot` mà báo cáo G7 in ra (sửa bản thảo sau xác nhận ⇒ hết hiệu lực).

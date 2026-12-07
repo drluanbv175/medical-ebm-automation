@@ -40,6 +40,20 @@ KICH_BAN = {
     "cohort_its": "thuan_tap_its",
     # 05/12/2026 — trước–sau ghép cặp không nhóm chứng: G3 theo bộ tính McNemar (Connor 1987), TREND, MT-13
     "cohort_truoc_sau": "thuan_tap_truoc_sau",
+    # 06/12/2026 — RCT đo lặp (mô hình hỗn hợp nhóm × thời gian): G3 theo bộ tính Heo & Leon 2010, MT-14, CONSORT 22b
+    "rct_do_lap": "rct_do_lap",
+    # 06/12/2026 — thuần tập có tử vong cạnh tranh (Fine–Gray): G3 theo bộ tính Latouche 2004, SHR + HR theo nguyên nhân
+    # + tỷ lệ mắc tích luỹ Aalen–Johansen
+    "cohort_canh_tranh": "thuan_tap_canh_tranh",
+    # 06/12/2026 — thuần tập có nhiễu do chỉ định, trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (IPTW, ATE):
+    # G3 theo bộ tính Austin 2021 (N thử nghiệm × VIF), cân bằng |SMD| + chồng lấn + hiệu nguy cơ có trọng số
+    "cohort_iptw": "thuan_tap_diem_xu_huong",
+    # 06/12/2026 — RCT kết cục ĐẾM (số liều thuốc bỏ lỡ, quá phân tán, thời gian theo dõi khác nhau): hồi quy nhị thức
+    # âm NB2 offset log thời gian; G3 theo bộ tính Zhu & Lakkis 2014, tỷ số tỷ suất + θ + kiểm định so với Poisson
+    "rct_nhi_thuc_am": "rct_nhi_thuc_am",
+    # 06/12/2026 — cắt ngang ĐỒNG THUẬN hai phương pháp đo (huyết áp tâm thu máy cổ tay so với máy bắp tay):
+    # Bland–Altman đối chiếu ngưỡng ±Δ định trước + ICC(A,1); G3 theo bộ tính Lu 2016 (lực chính xác), K17 GRRAS 2011
+    "cross_sectional_dong_thuan": "cat_ngang_dong_thuan",
     # 06/12/2026 — can thiệp có nhóm chứng không ngẫu nhiên (phân nhóm theo tuần): RR hiệu chỉnh nhiễu, TREND có nhóm
     "cohort_quasi": "thuan_tap_ban_thuc_nghiem",
 }

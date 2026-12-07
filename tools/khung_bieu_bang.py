@@ -174,6 +174,9 @@ class NguCanh:
     # tính G3) hay hai mẫu độc lập (`bien_the_thiet_ke.truoc_sau_ghep_cap`); chương dự kiến kết quả trình bày một nhóm
     # tự đối chứng, không theo nhóm phơi nhiễm của mã chuỗi thuần tập.
     ghep_cap: bool = True
+    # 06/12/2026 (M5 trọn vòng cat_ngang_dong_thuan): ngưỡng chấp nhận lâm sàng Δ của biến thể đồng thuận hai phương
+    # pháp đo (`bien_the_thiet_ke.co_mau.tham_so.nguong_lam_sang`, PI chốt ở G1 — cùng chỗ G6 đọc); None khi không khai.
+    nguong_dong_thuan: Optional[float] = None
 
 
 # ─────────────────────────────── nạp dữ kiện ───────────────────────────────
@@ -347,8 +350,14 @@ def nap_ngu_canh(out_dir: Path, study: str, thiet_ke: str = "", muc_tieu: Option
     import pls_sem as PLS  # noqa: PLC0415
 
     pls = PLS.khoi_g1(meta) if tk == "cross_sectional" else None
+    nguong = None
+    if bt == "method_agreement":
+        cm = BTTK.khoi(meta).get("co_mau")
+        nl = ((cm.get("tham_so") or {}) if isinstance(cm, dict) else {}).get("nguong_lam_sang")
+        nguong = float(nl) if isinstance(nl, (int, float)) and not isinstance(nl, bool) and nl > 0 else None
     return NguCanh(tk, list(muc_tieu or []), bien, list(ma_tran or []), pt, n, hoi_cuu, luong,
-                   tin_cay=tin_cay, nhan_to=nhan_to, pls=pls, bien_the=str(bt or ""), ghep_cap=ghep)
+                   tin_cay=tin_cay, nhan_to=nhan_to, pls=pls, bien_the=str(bt or ""), ghep_cap=ghep,
+                   nguong_dong_thuan=nguong)
 
 
 _THANG_RE = re.compile(r"mức hợp lệ\s*(\d+(?:[.,]\d+)?)\s*[–-]\s*(\d+(?:[.,]\d+)?)", re.I)
@@ -684,7 +693,8 @@ def _so_do(nc: NguCanh) -> Khung:
     ghi = ["Số lượng ở từng bước và lý do loại được ghi đầy đủ khi kết thúc thu thập số liệu."]
     if loai:
         ghi.append(GHI_LY_DO_LOAI + " " + "; ".join(x[:1].lower() + x[1:] for x in loai) + ".")
-    if luong and any(len(_ly_do_luong(r)) >= 2 for r in luong if (r.get("loai") or "").strip() == "loai"):
+    if luong and any(len(_ly_do_luong(r)) >= 2 for r in luong
+                     if (r.get("loai") or "").strip() in ("loai", "ghi_nhan")):
         # `bieu_do_bao_cao.kiem_so_hoc_luong` (G6) đòi tổng chi tiết lý do = số của ô loại ⇒ mỗi trường hợp chỉ tính
         # một lần; ghi rõ quy ước để số điền sau khớp phép kiểm số học.
         ghi.append(GHI_MOT_LAN)
@@ -702,8 +712,8 @@ def _ly_do_luong(r: Dict[str, str]) -> List[str]:
 
 
 def _buoc_tu_luong(dong: List[Dict[str, str]]) -> Tuple[List[Tuple[str, Optional[str]]], List[List[str]], List[str]]:
-    """Hàng của `SO_DO_LUONG_<mã>.csv` (buoc, n, loai = chinh|loai, nhanh, ly_do) ⇒ (các bước trục chung với ô loại
-    bên cạnh, các nhánh, danh sách lý do loại cho ghi chú). Khung luôn in «n = …» (số thật do G6 vẽ sau)."""
+    """Hàng của `SO_DO_LUONG_<mã>.csv` (buoc, n, loai = chinh|loai|ghi_nhan, nhanh, ly_do) ⇒ (các bước trục chung với
+    ô loại bên cạnh, các nhánh, danh sách lý do loại cho ghi chú). Khung luôn in «n = …» (số thật do G6 vẽ sau)."""
     n = f"(n = {X})"
 
     def _chu(r: Dict[str, str]) -> str:
@@ -713,7 +723,8 @@ def _buoc_tu_luong(dong: List[Dict[str, str]]) -> Tuple[List[Tuple[str, Optional
     nhanh: Dict[str, List[str]] = {}
     loai: List[str] = []
     for r in dong:
-        la_loai = (r.get("loai") or "").strip().lower() == "loai"
+        # 06/12/2026: hộp «ghi_nhan» (bỏ cuộc giữa chừng vẫn phân tích — đo lặp) có lý do như hộp loại, vẽ cạnh trục
+        la_loai = (r.get("loai") or "").strip().lower() in ("loai", "ghi_nhan")
         if la_loai:
             for t in _ly_do_luong(r) or [str(r.get("buoc") or "").strip()]:
                 if t and t not in loai:
@@ -744,6 +755,10 @@ def _bien_nen(nc: NguCanh) -> List[Tuple[str, str]]:
                 da.add(b)
                 ra.append((b, r.get("khai_niem") or ""))
         return ra
+    if nc.bien_the == "method_agreement":
+        # 06/12/2026 (M5): đồng thuận hai phương pháp đo không có hiệp biến/yếu tố — biến mô tả của ma trận (tuổi, giới,
+        # thứ tự đo) là đặc điểm mẫu (GRRAS 2011 mục 12); bản cũ rơi về hai hàng mặc định «Tuổi/Giới nữ»
+        return _chon(("mo_ta", "hiep_bien", "phan_tang"))[:30]
     ra = _chon(("hiep_bien", "phan_tang"))
     return (ra if len(ra) >= 4 else _chon(("hiep_bien", "phan_tang", "yeu_to")))[:30]
 
@@ -830,6 +845,9 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
     if not dong:
         dong = [["Tuổi (năm), TB ± ĐLC hoặc trung vị [KTPV]"] + [f"{X} ± {X}"] * so_cot,
                 ["Giới nữ, n (%)"] + [f"{X} ({X})"] * so_cot]
+        if nhom[-1].startswith("Số thiếu"):  # 06/12/2026: cột số thiếu là «n (%)», không phải «TB ± ĐLC» của biến
+            for d in dong:
+                d[-1] = f"{X} ({X})"
     tg = _bien_thoi_gian_theo_doi(nc) if tk in ("cohort", "prediction") and nc.bien_the != "before_after" else None
     hai_ngay = _ngay_hai_lan_do(nc) if nc.bien_the == "before_after" and nc.ghep_cap else None
     if hai_ngay:  # STROBE 14c / TREND 2004 mục 14: thời gian theo dõi = khoảng giữa hai lần đo, chỉ người đủ hai lần đo
@@ -1218,6 +1236,95 @@ def _khung_bat_cheo(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, st
                            "có khác biệt giữa hai điều kiện."])]
 
 
+def _cap_dong_thuan(nc: NguCanh, dong_mt: List[Dict[str, str]]) -> Tuple[Tuple[str, str], Tuple[str, str]]:
+    """(biến, khái niệm) của phương pháp cần đánh giá (A — kết cục chính) và phương pháp so sánh (B — vai
+    «phep_do_so_sanh») THEO MA TRẬN, cùng quy ước G6 (`run_g6_auto` nhánh đồng thuận: hiệu = A − B)."""
+    def _lay(vai: str) -> Tuple[str, str]:
+        r = next((x for x in dong_mt if (x.get("vai_tro") or "") == vai), None) or \
+            next(iter(_dong_ma_tran(nc, vai=(vai,))), None) or {}
+        return (r.get("bien") or "").strip(), (r.get("khai_niem") or "").strip()
+    return _lay("ket_cuc_chinh"), _lay("phep_do_so_sanh")
+
+
+def _ten_phep_do(nc: NguCanh, b: Tuple[str, str], mac_dinh: str) -> str:
+    return _nhan_bien(nc, b[0], b[1], don_vi=False) if b[0] else mac_dinh
+
+
+def _bang_nguoi_do(nc: NguCanh) -> Optional[Khung]:
+    """GRRAS 2011 mục 4/11/12 (Kottner 2011, PMID 21130355): nghiên cứu đồng thuận báo cáo số người đo, đặc điểm của họ
+    (tập huấn, kinh nghiệm) và số lần đo lặp lại ĐÃ THỰC HIỆN của từng phương pháp — đặt cạnh bảng đặc điểm đối tượng
+    (mục 12: đặc điểm mẫu gồm đối tượng VÀ người đánh giá). Chỉ cho biến thể đồng thuận hai phương pháp đo."""
+    if nc.bien_the != "method_agreement":
+        return None
+    a, b = _cap_dong_thuan(nc, [])
+    cot = ["Phương pháp đo", "Số người đo, n", "Người đo đã tập huấn theo quy trình chuẩn, n",
+           "Kinh nghiệm đo của người đo (năm), trung vị [KTPV]",
+           "Số lần đo trên mỗi người tham gia: đã định / đã thực hiện"]
+    dong = [[f"{_ten_phep_do(nc, a, 'Phương pháp cần đánh giá')} (phương pháp cần đánh giá)", X, X, f"{X} [{X}]",
+             f"{X} / {X}"],
+            [f"{_ten_phep_do(nc, b, 'Phương pháp so sánh')} (phương pháp so sánh)", X, X, f"{X} [{X}]", f"{X} / {X}"]]
+    return Khung("bang", "Người đo và số lần đo của từng phương pháp", cot, dong,
+                 _ghi_chu(cot, dong, ["Đặc điểm người đo (tập huấn, kinh nghiệm), số người đo và số lần đo đã thực "
+                                      "hiện lấy theo nhật ký đo của nghiên cứu; số đã định là số khai ở phần cỡ mẫu và "
+                                      "quy trình thu thập số liệu."]))
+
+
+def _khung_dong_thuan(nc: NguCanh, k: int, dong_mt: List[Dict[str, str]]) -> List[Khung]:
+    """Đồng thuận hai phương pháp đo (06/12/2026, M5 trọn vòng cat_ngang_dong_thuan): khuôn Bland–Altman — giá trị của
+    từng phương pháp và hiệu A − B trên người đủ hai phép đo, rồi độ chệch, giới hạn đồng thuận 95% và hệ số tương
+    quan nội lớp kèm KTC 95%, đối chiếu ngưỡng chấp nhận Δ đã định (GRRAS 2011 mục 13: ước lượng kèm độ bất định;
+    Bland & Altman 1986, PMID 2868172). Khuôn mô tả của mã chuỗi cắt ngang in «tỷ lệ các chỉ số chính» và biểu đồ cột —
+    sai cho thiết kế mà mỗi người được đo bằng cả hai phương pháp. Cặp phép đo theo ma trận (cùng G6)."""
+    a, b = _cap_dong_thuan(nc, dong_mt)
+    ten_a, ten_b = _ten_phep_do(nc, a, "Phương pháp cần đánh giá"), _ten_phep_do(nc, b, "Phương pháp so sánh")
+    dv = _don_vi_bien(nc.bien.get(a[0]))[0] if a[0] else ""
+    dv_ngoac = f" ({dv})" if dv else ""
+    tb = f"{X} ± {X}"
+    cot = ["Phép đo", "n", f"TB ± ĐLC{dv_ngoac}", f"Trung vị [KTPV]{dv_ngoac}", f"Nhỏ nhất – lớn nhất{dv_ngoac}"]
+    dong = [[f"{ten_a} (phương pháp cần đánh giá, A)", X, tb, f"{X} [{X}]", f"{X} – {X}"],
+            [f"{ten_b} (phương pháp so sánh, B)", X, tb, f"{X} [{X}]", f"{X} – {X}"],
+            ["Hiệu hai phép đo (A − B)", X, tb, f"{X} [{X}]", f"{X} – {X}"],
+            ["Trung bình hai phép đo ((A + B)/2)", X, tb, f"{X} [{X}]", f"{X} – {X}"]]
+    ghi = _ghi_chu(cot, dong, ["Quần thể phân tích: người có đủ hai phép đo; người thiếu một phép đo được đếm ở sơ đồ "
+                               "chọn đối tượng.",
+                               "Số người đo và số lần đo thực hiện trên mỗi người tham gia của từng phương pháp trình "
+                               "bày ở bảng người đo, đối chiếu với số đã định ở phần cỡ mẫu.",
+                               "Hàng trung bình hai phép đo cho biết phạm vi giá trị mà kết quả đồng thuận áp dụng."])
+    d = nc.nguong_dong_thuan
+    d_chu = f"±{_so_gon(d)}{(' ' + dv) if dv else ''}" if d else "±Δ"
+    cot_b = ["Chỉ số đồng thuận", f"Ước lượng{dv_ngoac}", "KTC 95%"]
+    dong_b = [["Độ chệch: trung bình hiệu A − B", X, f"{X} – {X}"],
+              ["Giới hạn đồng thuận 95% dưới (độ chệch − 1,96 × ĐLC của hiệu)", X, f"{X} – {X}"],
+              ["Giới hạn đồng thuận 95% trên (độ chệch + 1,96 × ĐLC của hiệu)", X, f"{X} – {X}"],
+              ["Hệ số tương quan nội lớp ICC(A,1): đồng thuận tuyệt đối, hai chiều ngẫu nhiên, một phép đo", X,
+               f"{X} – {X}"],
+              ["Chệch tỷ lệ: hệ số góc hồi quy hiệu theo trung bình hai phép đo", X, f"{X} – {X}"],
+              ["Số người có hiệu nằm ngoài giới hạn đồng thuận, n (%)", f"{X} ({X})", "—"]]
+    # KTC của giới hạn đồng thuận: sai số chuẩn xấp xỉ √(3s²/n) — CÙNG công thức G6 tính (`run_g6_auto` nhánh đồng
+    # thuận, `bieu_do_do_luong.ve_bland_altman`), không ghi phương pháp khác với phương pháp sẽ chạy
+    them_b = ["Độ chệch kèm KTC 95% theo phân phối t; hai giới hạn đồng thuận 95% kèm KTC 95% với sai số chuẩn xấp xỉ "
+              "√(3s²/n), s là ĐLC của hiệu (Bland và Altman 1999); hệ số tương quan nội lớp kèm KTC 95% theo mô hình "
+              "hai chiều ngẫu nhiên.",
+              "Kết luận đồng thuận: hai phương pháp được coi là thay thế được cho nhau khi KTC 95% của cả hai giới "
+              f"hạn đồng thuận nằm trong ngưỡng chấp nhận lâm sàng {d_chu} đã định trước ở phần cỡ mẫu."]
+    ghi_b = [x.replace("ICC: " + CHU_VIET_TAT["ICC"], "ICC: hệ số tương quan nội lớp")
+             for x in _ghi_chu(cot_b, dong_b, them_b)]
+    if not any(x.startswith("Chữ viết tắt") and "ICC" in x for x in ghi_b):
+        ghi_b.insert(0, "Chữ viết tắt — ICC: hệ số tương quan nội lớp; KTC: khoảng tin cậy; ĐLC: độ lệch chuẩn.")
+    nhan_truc = dv_ngoac
+    return [Khung("bang", f"Giá trị đo bằng hai phương pháp và hiệu A − B trên người đủ hai phép đo (Mục tiêu {k})",
+                  cot, dong, ghi),
+            Khung("bang", f"Độ chệch, giới hạn đồng thuận 95% và hệ số tương quan nội lớp giữa hai phương pháp đo "
+                  f"(Mục tiêu {k})", cot_b, dong_b, ghi_b),
+            Khung("bieu_do", f"Biểu đồ Bland–Altman: hiệu A − B theo trung bình hai phép đo (Mục tiêu {k})",
+                  dac_ta={"kieu": "bland_altman", "nguong": d, "truc_x": f"Trung bình hai phép đo{nhan_truc}",
+                          "truc_y": f"Hiệu A − B{nhan_truc}"},
+                  ghi_chu=["Mỗi điểm là một người đủ hai phép đo; đường liền là độ chệch, hai đường gạch là giới hạn "
+                           "đồng thuận 95% kèm KTC 95%, đường chấm tại 0 là không chênh lệch, hai đường gạch chấm là "
+                           f"ngưỡng chấp nhận lâm sàng {d_chu} đã định trước.",
+                           f"A: {_thuong_dau(ten_a)}; B: {_thuong_dau(ten_b)}."])]
+
+
 def _khung_chan_doan(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
     bang22 = Khung("bang", f"Kết quả xét nghiệm chỉ điểm so với tiêu chuẩn tham chiếu (Mục tiêu {k})",
                    ["Xét nghiệm chỉ điểm", "Tiêu chuẩn tham chiếu dương tính", "Tiêu chuẩn tham chiếu âm tính", "Tổng"],
@@ -1302,6 +1409,8 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
         return _khung_dinh_tinh(nc, k, ten_mt)
     if tk == "rct" and nc.bien_the == "crossover" and any((r.get("vai_tro") or "") == "phoi_nhiem" for r in dong_mt):
         return _khung_bat_cheo(nc, k, ten_mt, dong_mt)
+    if nc.bien_the == "method_agreement" and any((r.get("vai_tro") or "") == "phep_do_so_sanh" for r in dong_mt):
+        return _khung_dong_thuan(nc, k, dong_mt)
     if nc.bien_the == "before_after" and any((r.get("vai_tro") or "") in ("ket_cuc_chinh", "ket_cuc_phu")
                                              for r in dong_mt):
         return _khung_truoc_sau(nc, k, dong_mt)
@@ -1511,15 +1620,24 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
             bool(re.match(r"ĐN\d+\s*—\s*(?:kết cục chính|phụ\s*\d)", mo_ta.strip(), re.I))
 
     so_ty_le, so_ty_so = f"chênh {X} điểm %", "cùng chiều / khác chiều"
+    dong_thuan = nc.bien_the == "method_agreement"
+    if dong_thuan:  # 06/12/2026 (M5): mỗi phân tích phụ ước lượng lại độ chệch và giới hạn đồng thuận — không có tỷ số
+        cot = ["Phân tích", "Loại", "n", "Độ chệch A − B (KTC 95%)", "Giới hạn đồng thuận 95%"]
+        ty_le = False
+        so_ty_so = f"{X} đến {X}"
     mo_ta_dn = [_lam_sach_mo_ta(ngu_canh_nho, str(p.get("mo_ta") or p.get("id"))) for p in dn]
-    dong = [[r[:110], "nhóm nhỏ", X, f"{X} ({X} – {X})", so_ty_le if (ty_le or _la_ty_le(p, m)) else so_ty_so]
+    dong = [[r[:110], "nhóm nhỏ", X, f"{X} ({X} – {X})",
+             so_ty_le if not dong_thuan and (ty_le or _la_ty_le(p, m)) else so_ty_so]
             for r, p, m in zip(rieng_nn, nn, mo_ta_nn)] + [
-        [m[:110], "độ nhạy", X, f"{X} ({X} – {X})", so_ty_le if _la_ty_le(p, m) else so_ty_so]
+        [m[:110], "độ nhạy", X, f"{X} ({X} – {X})", so_ty_le if not dong_thuan and _la_ty_le(p, m) else so_ty_so]
         for p, m in zip(dn, mo_ta_dn)]
     # KHÔNG tự khẳng định «kèm kiểm định tương tác»: câu cứng đó từng mâu thuẫn SAP của cả BTM («mô tả, không kiểm định
     # tương tác») lẫn C1a («không có số hạng tương tác định trước») — phản biện máy BTM 20/11/2026. Cách kiểm định nhóm
     # nhỏ (nếu có) do SAP quy định, bảng chỉ nói phần chung đúng cho mọi SAP.
     ghi = ["Các phân tích đã định trước trong kế hoạch phân tích; phân tích nhóm nhỏ chỉ mang tính thăm dò."]
+    if dong_thuan:
+        ghi.append("Mỗi dòng ước lượng lại độ chệch (hiệu trung bình A − B) kèm KTC 95% và hai giới hạn đồng thuận 95% "
+                   "trên người thuộc nhóm hoặc thoả điều kiện của phân tích, đối chiếu với phân tích chính.")
     cot_cuoi = {d[-1] for d in dong}
     if so_ty_le in cot_cuoi:
         ghi.append("Cột cuối: với tỷ lệ ghi chênh lệch (điểm phần trăm) so với ước lượng của phân tích chính"
@@ -1537,14 +1655,20 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
     if len(nn) >= 2:
         # Ước lượng của nhóm nhỏ là TỶ LỆ ⇒ trục 0–100%, không đường «không hiệu ứng» ở 1 (trước 20/11/2026 vẽ thang log
         # 0,25–4 với đường dọc tại 1 — đúng cho tỷ số, sai cho tỷ lệ).
-        ten_bd = (f"{_hoa_dau(chung_nn)} theo nhóm nhỏ kèm KTC 95%" if ty_le and chung_nn else
+        ten_bd = ("Độ chệch giữa hai phương pháp đo theo nhóm nhỏ kèm KTC 95%" if dong_thuan else
+                  f"{_hoa_dau(chung_nn)} theo nhóm nhỏ kèm KTC 95%" if ty_le and chung_nn else
                   "Tỷ lệ theo nhóm nhỏ kèm KTC 95%" if ty_le else "Ước lượng theo nhóm nhỏ kèm KTC 95%")
         kh.append(Khung("bieu_do", ten_bd,
                         dac_ta={"kieu": "forest", "nhan": rieng_nn[:12] + ["Chung"],
-                                "ref": None if ty_le else (ref if chinh else None),
-                                "truc_x": "Tỷ lệ (%) và KTC 95%" if ty_le else "Ước lượng (KTC 95%)",
-                                "log": (not ty_le) and bool(chinh) and ref == 1.0, "phan_tram": ty_le},
-                        ghi_chu=["Mỗi hàng là một nhóm nhỏ đã định trước; hàng “Chung” là tỷ lệ trên toàn mẫu."
+                                "ref": 0.0 if dong_thuan else None if ty_le else (ref if chinh else None),
+                                "truc_x": ("Độ chệch A − B (KTC 95%)" if dong_thuan else
+                                           "Tỷ lệ (%) và KTC 95%" if ty_le else "Ước lượng (KTC 95%)"),
+                                "log": (not dong_thuan) and (not ty_le) and bool(chinh) and ref == 1.0,
+                                "phan_tram": ty_le},
+                        ghi_chu=["Đường dọc tại 0 là không chênh lệch giữa hai phương pháp đo; mỗi hàng là độ chệch "
+                                 "của một nhóm nhỏ đã định trước, hàng “Chung” là độ chệch trên toàn mẫu."
+                                 if dong_thuan else
+                                 "Mỗi hàng là một nhóm nhỏ đã định trước; hàng “Chung” là tỷ lệ trên toàn mẫu."
                                  if ty_le else
                                  "Đường dọc là ước lượng không hiệu ứng; mỗi hàng là một nhóm nhỏ đã định trước."]))
     return kh
@@ -1585,7 +1709,8 @@ def dung_khung(nc: NguCanh) -> List[Muc]:
     """Các mục của chương «Dự kiến kết quả» theo thiết kế và theo TỪNG mục tiêu."""
     tieu_de_1 = {"sr_ma": "Đặc điểm các nghiên cứu được đưa vào tổng quan",
                  "qualitative": "Đặc điểm người tham gia nghiên cứu"}.get(nc.thiet_ke, "Đặc điểm đối tượng nghiên cứu")
-    muc = [Muc(tieu_de_1, [x for x in (_so_do(nc), _bang_dac_diem(nc), _bang_bien_co(nc)) if x is not None])]
+    muc = [Muc(tieu_de_1, [x for x in (_so_do(nc), _bang_dac_diem(nc), _bang_nguoi_do(nc), _bang_bien_co(nc))
+                           if x is not None])]
     dl = _khung_do_luong(nc)
     if dl:
         muc.append(Muc("Đặc tính đo lường của bộ câu hỏi trong mẫu nghiên cứu", dl))
@@ -1672,7 +1797,10 @@ def _mo_ta_hinh(kh: Khung) -> str:
             "hieu_chuan": "biểu đồ hiệu chuẩn, trục hoành nguy cơ dự báo, trục tung nguy cơ quan sát.",
             "km": "đường cong Kaplan–Meier theo nhóm, kèm số người còn nguy cơ.",
             "pheu": "funnel plot, trục hoành hiệu ứng, trục tung sai số chuẩn.",
-            "so_do_chu_de": "sơ đồ chủ đề chính và chủ đề phụ."}.get(kieu, "biểu đồ.")
+            "so_do_chu_de": "sơ đồ chủ đề chính và chủ đề phụ.",
+            "bland_altman": ("biểu đồ Bland–Altman, trục hoành trung bình hai phép đo, trục tung hiệu hai phép đo; "
+                             "đường độ chệch, giới hạn đồng thuận 95% và ngưỡng chấp nhận lâm sàng.")
+            }.get(kieu, "biểu đồ.")
 
 
 # ─────────────────────────────── vẽ hình ───────────────────────────────
@@ -1823,6 +1951,32 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
         ax.set_ylim(1, 0)
         ax.set_xlabel("Hiệu ứng (thang log)")
         ax.set_ylabel("Sai số chuẩn")
+    elif kieu == "bland_altman":
+        # 06/12/2026 (M5): KHUNG Bland–Altman — đường 0 và ngưỡng ±Δ đã định (biết trước khi có số liệu); độ chệch và
+        # giới hạn đồng thuận chỉ là mục chú giải khi chưa có số (hình có số do G6 vẽ:
+        # `bieu_do_do_luong.ve_bland_altman`)
+        fig, ax = plt.subplots(figsize=(5.6, 3.8))
+        nguong = d.get("nguong")
+        nguong = float(nguong) if isinstance(nguong, (int, float)) and not isinstance(nguong, bool) and nguong > 0 \
+            else None
+        if du_lieu and du_lieu.get("x"):
+            ax.scatter(du_lieu["x"], du_lieu["y"], s=10, color="#333333", alpha=0.7)
+        else:  # chưa có số liệu: phạm vi trục hoành chưa biết — không in vạch số giả
+            ax.set_xticks([])
+        ax.axhline(0, color="#777777", lw=0.8, ls=":", label="Không chênh lệch")
+        ax.plot([], [], color="#222222", lw=1.2, ls="-", label="Độ chệch")
+        ax.plot([], [], color="#222222", lw=1.0, ls="--", label="Giới hạn đồng thuận 95%")
+        if nguong:
+            for y in (nguong, -nguong):
+                ax.axhline(y, color="#555555", lw=0.9, ls="-.")
+            ax.plot([], [], color="#555555", lw=0.9, ls="-.", label=f"Ngưỡng chấp nhận ±{_so_gon(nguong)}")
+            ax.set_ylim(-2 * nguong, 2 * nguong)
+        else:
+            ax.set_ylim(-1, 1)
+        ax.set_xlabel(d.get("truc_x") or "Trung bình hai phép đo")
+        ax.set_ylabel(d.get("truc_y") or "Hiệu hai phép đo")
+        _truc_so_viet(ax, "y")
+        ax.legend(frameon=False, fontsize=7, loc="upper right")
     elif kieu == "so_do_chu_de":
         fig = _ve_so_do_chu_de(plt, d.get("goc") or "Câu hỏi nghiên cứu")
     else:

@@ -734,7 +734,9 @@ class GiaLap:
         # 19/11/2026: hai tệp do AGENT soạn (G0-T3/T4) không phải nền tra cứu — lượt sau soạn lại từ nền.
         cua_agent = {f"G0_TONG_HOP_BANG_CHUNG_{self.study}.json", f"G0_KHOANG_TRONG_{self.study}.json"}
         for p in self.out.iterdir():
-            if p.is_file() and p.name.startswith("G0_") and p.name not in cua_agent:
+            # 06/12/2026: bản lưu «.bak-<thời điểm>» do công cụ sinh khi ghi lại A1 không phải nền — chép vào fixture là
+            # rác có dấu thời gian (lượt có mạng cat_ngang_dong_thuan lưu cả tệp .bak)
+            if p.is_file() and p.name.startswith("G0_") and p.name not in cua_agent and ".bak-" not in p.name:
                 shutil.copy2(p, dich / p.name)
         meta = self._meta()
         self._luu_nhanh_day_du()

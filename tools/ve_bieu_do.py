@@ -69,6 +69,7 @@ HINH: Dict[str, tuple] = {
     "theo_thoi_gian": ("bieu_do_mo_ta.py", "theo-thoi-gian", "trung bình theo thời điểm"),
     "forest_uoc_luong": ("bieu_do_hoi_quy.py", "forest-uoc-luong", "forest ước lượng thô/hiệu chỉnh"),
     "nhom_nho": ("bieu_do_hoi_quy.py", "nhom-nho", "forest phân nhóm + p tương tác"),
+    "can_bang": ("bieu_do_hoi_quy.py", "can-bang", "cân bằng hiệp biến |SMD| trước/sau trọng số (love plot)"),
     "spline": ("bieu_do_hoi_quy.py", "spline", "đáp ứng liều spline bậc ba giới hạn"),
     "xac_suat_thu_tu": ("bieu_do_hoi_quy.py", "xac-suat-thu-tu", "xác suất dự báo logistic thứ tự"),
     "chan_doan_lm": ("bieu_do_hoi_quy.py", "chan-doan-lm", "chẩn đoán hồi quy tuyến tính"),
@@ -139,6 +140,51 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     # cặp và KTC của nó ở bảng — KTC từng lần đo không cho biết độ chính xác của hiệu trong người).
     "truoc_sau": {"chuan": "TREND 2004 (mục 13: luồng người tham gia; mục 17: kết quả từng lần đo kèm độ chính xác)",
                   "bat_buoc": ["so_do_luong", "cot_ktc"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    # 06/12/2026 (G6 phương án b — M1 đo lặp, biến thể repeated_measures của `bien_the_thiet_ke`): hình chính là trung
+    # bình kết cục theo TỪNG thời điểm đo ở mỗi nhóm kèm KTC 95% (mô tả quỹ đạo — `bieu_do_mo_ta.ve_theo_thoi_gian`);
+    # hiệu độ dốc nhóm × thời gian và KTC của nó ở bảng G6 (mô hình hỗn hợp), không đọc từ các thanh. Mã chuỗi RCT ⇒
+    # luồng CONSORT theo nhóm; mã chuỗi thuần tập ⇒ luồng STROBE. Không đòi forest_uoc_luong: ước lượng chính là MỘT hệ
+    # số tương tác, không có cặp thô/hiệu chỉnh.
+    "do_lap": {"chuan": "CONSORT 2025 (mục 22a–b: luồng theo nhóm) · kết cục đo lặp: trung bình từng thời điểm theo "
+                        "nhóm kèm KTC 95%",
+               "bat_buoc": ["so_do_luong", "theo_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    "do_lap_thuan_tap": {"chuan": _STROBE_LUONG + " · kết cục đo lặp: trung bình từng thời điểm theo nhóm kèm KTC 95%",
+                         "bat_buoc": ["so_do_luong", "theo_thoi_gian"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    # 06/12/2026 (G6 phương án b — M2 nguy cơ cạnh tranh, biến thể competing_risks của `bien_the_thiet_ke`): hình chính
+    # là đường tỷ lệ mắc tích luỹ Aalen–Johansen theo nhóm (1 − Kaplan–Meier ước lượng QUÁ khi có biến cố cạnh tranh —
+    # Austin 2016, PMID 26858290) thay Kaplan–Meier; mã chuỗi thuần tập vẫn đòi forest SHR thô/hiệu chỉnh (STROBE 16a),
+    # mã chuỗi RCT chỉ khuyến nghị (ngẫu nhiên hoá — không hiệu chỉnh nhiễu).
+    "canh_tranh_thuan_tap": {"chuan": _STROBE_LUONG + " · nguy cơ cạnh tranh: tỷ lệ mắc tích luỹ Aalen–Johansen theo "
+                                                     "nhóm (Austin 2016, PMID 26858290)",
+                             "bat_buoc": ["so_do_luong", "cif", "forest_uoc_luong"], "khuyen_nghi": ["thieu"],
+                             "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    "canh_tranh": {"chuan": "CONSORT 2025 (mục 22a–b: luồng theo nhóm) · nguy cơ cạnh tranh: tỷ lệ mắc tích luỹ "
+                            "Aalen–Johansen theo nhóm (Austin 2016, PMID 26858290)",
+                   "bat_buoc": ["so_do_luong", "cif"], "khuyen_nghi": ["thieu", "forest_uoc_luong"],
+                   "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    # 06/12/2026 (G6 phương án b — M3 điểm xu hướng, biến thể propensity_weighting của `bien_the_thiet_ke`): phân tích
+    # IPTW phải trình bày chẩn đoán trọng số — cân bằng hiệp biến trước/sau trọng số so ngưỡng định trước (love plot) và
+    # phân bố điểm xu hướng theo nhóm (chồng lấn/tính dương) — Austin & Stuart 2015, PMID 26238958; hiệu ứng có trọng
+    # số (RD/RR hoặc MD) của các lượt SAP vẫn là forest bắt buộc của thuần tập (STROBE 16a).
+    "diem_xu_huong": {"chuan": _STROBE_LUONG + " · IPTW: cân bằng hiệp biến trước/sau trọng số và phân bố điểm xu "
+                                              "hướng theo nhóm (Austin & Stuart 2015, PMID 26238958)",
+                      "bat_buoc": ["so_do_luong", "can_bang", "forest_uoc_luong"], "khuyen_nghi": ["phan_bo", "thieu"],
+                      "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    # 06/12/2026 (G6 phương án b — M4 nhị thức âm, biến thể count_outcome của `bien_the_thiet_ke`): kết cục đếm phải
+    # cho thấy PHÂN BỐ số biến cố mỗi người theo nhóm — số người không có biến cố và đuôi phải quá phân tán là căn cứ
+    # chọn nhị thức âm thay Poisson (Gardner 1995, PMID 7501743); forest IRR thô/hiệu chỉnh chỉ khuyến nghị như mã chuỗi
+    # RCT (ngẫu nhiên hoá — hiệu chỉnh là để tăng độ chính xác, không phải khử nhiễu).
+    "nhi_thuc_am": {"chuan": "CONSORT 2025 (mục 22a–b: luồng theo nhóm) · kết cục đếm: phân bố số biến cố mỗi người "
+                             "theo nhóm (Gardner 1995, PMID 7501743)",
+                    "bat_buoc": ["so_do_luong", "phan_bo"], "khuyen_nghi": ["forest_uoc_luong", "thieu"],
+                    "khi_phu_hop": {"nhom_nho": "có phân tích nhóm nhỏ định trước"}},
+    # 06/12/2026 (G6 phương án b — M5 đồng thuận, biến thể method_agreement của `bien_the_thiet_ke`): hình chính là đồ
+    # thị Bland–Altman (hiệu theo trung bình, độ chệch và giới hạn đồng thuận 95% kèm KTC, đường ±Δ định trước) — Bland
+    # & Altman 1999, PMID 10501650; GRRAS 2011 (PMID 21130355) mục 13 đòi trình bày đồng thuận kèm độ bất định. Không
+    # có ước lượng thô/hiệu chỉnh ⇒ không đòi forest; luồng STROBE của mã chuỗi cắt ngang.
+    "dong_thuan": {"chuan": _STROBE_LUONG + " · đồng thuận hai phương pháp đo: đồ thị Bland–Altman kèm KTC 95% của độ "
+                                           "chệch và giới hạn đồng thuận (Bland & Altman 1999, PMID 10501650)",
+                   "bat_buoc": ["so_do_luong", "bland_altman"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -168,7 +214,8 @@ def _thiet_ke(tk: str) -> str:
 # ── Mẫu sơ đồ luồng theo chuẩn báo cáo (21/11/2026) ───────────────────────────────────────────────────────────────
 # Số sàng lọc/loại trừ/mất theo dõi là số THẬT từ sổ sàng lọc — máy KHÔNG BAO GIỜ tự điền. Mẫu chỉ dựng đúng các hộp
 # chuẩn yêu cầu (cột n để trống); nghiên cứu viên điền rồi G6 (`hinh_g6`) tự vẽ, tự kiểm số học, đối chiếu n phân tích.
-# Khuôn cột = `bieu_do_bao_cao.ve_so_do_luong`: buoc, n, loai (chinh | loai), nhanh, ly_do («Lý do: n; …»).
+# Khuôn cột = `bieu_do_bao_cao.ve_so_do_luong`: buoc, n, loai (chinh | loai | ghi_nhan — 06/12/2026: hộp có số và lý
+# do nhưng KHÔNG trừ vào luồng, vd bỏ cuộc giữa chừng vẫn được phân tích), nhanh, ly_do («Lý do: n; …»).
 _TRUC_QS = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", ""),
             ("Không tham gia", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
             ("Tham gia nghiên cứu", "chinh", "", ""),
@@ -243,6 +290,40 @@ _TRUC_TS = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", 
             ("Không có lần đo sau", "loai", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
             ("Đủ hai lần đo, đưa vào phân tích ghép cặp", "chinh", "", "")]
 MAU_SO_DO_LUONG["truoc_sau"] = _TRUC_TS
+# 06/12/2026 (G6 phương án b — M1 đo lặp): người thiếu MỘT VÀI lần đo vẫn vào phân tích chính (mô hình hỗn hợp trên mọi
+# lần đo sẵn có) ⇒ hộp loại ngay trước «Đưa vào phân tích» chỉ là người KHÔNG CÓ lần đo kết cục nào (CONSORT 2025: «loại
+# khỏi phân tích»); khuôn «Mất theo dõi»/«Thiếu dữ liệu kết cục chính» trừ nhầm người bỏ cuộc giữa chừng mà vẫn được
+# phân tích. Người bỏ cuộc trước lần đo cuối vẫn phải báo THEO NHÓM KÈM LÝ DO (CONSORT 2025 mục 22b, ô «Lost to
+# follow-up (give reasons)» của sơ đồ) ⇒ hộp loại «ghi_nhan»: có số và lý do, KHÔNG trừ vào luồng (`bieu_do_bao_cao.
+# kiem_so_hoc_luong` bỏ qua khi trừ, chỉ đòi n ≤ hộp chính đứng trước).
+_KHONG_LAN_DO = "Không có lần đo kết cục nào"
+_DUA_VAO_DO_LAP = "Đưa vào phân tích (≥ 1 lần đo)"
+_BO_CUOC_DO_LAP = "Bỏ cuộc trước lần đo cuối (vẫn phân tích với các lần đo đã có)"
+MAU_SO_DO_LUONG["do_lap"] = MAU_SO_DO_LUONG["rct"][:3] + [x for nh in ("Can thiệp", "Chứng") for x in (
+    (f"Được phân bổ nhóm {nh.lower()}", "chinh", nh, ""),
+    ("Không nhận can thiệp theo phân bổ", "loai", nh, "Từ chối can thiệp: ; Lý do khác: "),
+    ("Nhận can thiệp theo phân bổ", "chinh", nh, ""),
+    (_BO_CUOC_DO_LAP, "ghi_nhan", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+    (_KHONG_LAN_DO, "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+    (_DUA_VAO_DO_LAP, "chinh", nh, ""))]
+MAU_SO_DO_LUONG["do_lap_thuan_tap"] = _TRUC_QS[:3] + [
+    (_BO_CUOC_DO_LAP, "ghi_nhan", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
+    (_KHONG_LAN_DO, "loai", "", "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
+    (_DUA_VAO_DO_LAP, "chinh", "", "")]
+# 06/12/2026 (G6 phương án b — M2 nguy cơ cạnh tranh): người mất theo dõi là KIỂM DUYỆT (mã 0) và vẫn được phân tích ⇒
+# luồng giữ đúng hộp của mã chuỗi (thuần tập: chỉ người thiếu thời gian/mã sự kiện/hiệp biến ra khỏi phân tích ca đầy
+# đủ — hộp «Loại khỏi phân tích»; RCT: khuôn CONSORT theo nhóm)
+MAU_SO_DO_LUONG["canh_tranh_thuan_tap"] = MAU_SO_DO_LUONG["cohort"]
+MAU_SO_DO_LUONG["canh_tranh"] = MAU_SO_DO_LUONG["rct"]
+# 06/12/2026 (M3 điểm xu hướng): IPTW chạy trên người đủ kết cục, nhóm và mọi biến của mô hình điểm xu hướng ⇒ luồng
+# giữ đúng hộp thuần tập (người thiếu ra khỏi phân tích ca đầy đủ ở hộp «Loại khỏi phân tích»)
+MAU_SO_DO_LUONG["diem_xu_huong"] = MAU_SO_DO_LUONG["cohort"]
+# 06/12/2026 (M4 nhị thức âm): người ngừng theo dõi sớm vẫn được phân tích với số ngày đã theo dõi (offset log) ⇒ khuôn
+# CONSORT theo nhóm của mã chuỗi RCT
+MAU_SO_DO_LUONG["nhi_thuc_am"] = MAU_SO_DO_LUONG["rct"]
+# 06/12/2026 (M5 đồng thuận): phân tích trên người đủ cả hai phép đo ⇒ khuôn luồng cắt ngang của mã chuỗi (người thiếu
+# một phép đo ra khỏi phân tích ca đầy đủ)
+MAU_SO_DO_LUONG["dong_thuan"] = MAU_SO_DO_LUONG["cross_sectional"]
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -284,6 +365,15 @@ MAU_SO_DO_LUONG_HOI_CUU["truoc_sau"] = _TRUC_HC[:3] + [
     ("Hồ sơ có lần đo trước", "chinh", "", ""),
     ("Không có lần đo sau", "loai", "", "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
     ("Đủ hai lần đo, đưa vào phân tích ghép cặp", "chinh", "", "")]
+MAU_SO_DO_LUONG_HOI_CUU["do_lap_thuan_tap"] = _TRUC_HC[:3] + [
+    ("Thuộc tiêu chuẩn loại trừ", "loai", "", _LY_DO_LOAI_TRU),
+    ("Hồ sơ đủ điều kiện nghiên cứu", "chinh", "", ""),
+    ("Hồ sơ thiếu lần đo cuối (vẫn phân tích với các lần đo đã có)", "ghi_nhan", "",
+     "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
+    (_KHONG_LAN_DO, "loai", "", "Không có lần đo trong cửa sổ theo dõi đã định: ; Lý do khác: "),
+    (_DUA_VAO_DO_LAP, "chinh", "", "")]
+MAU_SO_DO_LUONG_HOI_CUU["canh_tranh_thuan_tap"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
+MAU_SO_DO_LUONG_HOI_CUU["diem_xu_huong"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
 MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Hồ sơ trong khung chọn mẫu", "chinh", nh, ""),

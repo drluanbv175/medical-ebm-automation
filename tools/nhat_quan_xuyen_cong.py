@@ -1211,6 +1211,60 @@ def _mau_so(n: int) -> str:
     return rf"(?<![\d.,]){'[.,  ]?'.join(nhom)}(?![\d]|[.,]\d)"
 
 
+def _so_n_toi_thieu_van_ban(out_dir: Path, study: str, sap_text: str, n_can: int, nguon: List[Dict[str, Any]],
+                            mem: List[str]) -> None:
+    """«N tối thiểu» trong SAP / đề cương nộp: ít nhất MỘT lần nhắc phải chứa N cần (lần khác có thể là kịch bản độ
+    nhạy) — lệch ⇒ ghi vào `mem` (LỆCH MỀM) và nối nguồn."""
+    dc_nop = _doc_text(out_dir / f"DE_CUONG_NOP_HOI_DONG_{study}.md")
+    for ten_vb, doan in (("SAP", (_nd_sap(sap_text).get("nhac") or {}).get("n_toi_thieu") or []),
+                         ("đề cương nộp", HD.doan_n_toi_thieu(dc_nop))):
+        if doan and not any(re.search(_mau_so(n_can), t) for t in doan):
+            mem.append(f"{ten_vb} ghi «N/cỡ mẫu tối thiểu» nhưng không lần nào là {n_can}")
+            nguon.append({"cong": "G4" if ten_vb == "SAP" else "G10", "noi": ten_vb, "gia_tri": doan[0].strip()[:80]})
+
+
+def _truc_tinh_lai_co_mau_bien_the(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str, lay,
+                                   cp: Dict[str, Any], bt: Dict[str, Any]) -> Dict[str, Any]:
+    """06/12/2026 (trọn vòng đồng thuận M5): G3 đã tính N bằng BỘ TÍNH của biến thể G1 (checkpoint `bien_the_co_mau`,
+    vd đồng thuận hai phương pháp đo — Lu 2016) ⇒ TÍNH LẠI bằng chính bộ tính đó với α/lực của G3, không bằng công thức
+    tỷ lệ p(1−p)/d² của mã chuỗi. Bản cũ tính lại 385/406 cho đề tài mà G3 chốt 140/148 theo Lu 2016 ⇒ LỆCH CỨNG giả
+    chặn ký G4. Cùng luật: lệch số học ở G3 hoặc N chốt < N cần ⇒ LỆCH CỨNG; SAP/đề cương ghi N tối thiểu khác ⇒ LỆCH
+    MỀM; bộ tính không ra số ⇒ CHƯA ĐỦ (không xanh giả)."""
+    from math import ceil  # noqa: PLC0415
+
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ten = f"Cỡ mẫu tính lại từ tham số G3 (bộ tính biến thể «{bt.get('ma')}»)"
+    alpha, luc = _ty_le(lay("alpha")) or 0.05, _ty_le(lay("power"))
+    kq = BTTK.co_mau_cho_g3(meta, luc=luc, alpha=alpha)
+    if not kq or kq.get("loi") or not kq.get("n"):
+        return _ket("co_mau_tinh_lai", ten, [], MUC_CHUA_DU,
+                    "bộ tính biến thể không ra số khi tính lại: " + "; ".join((kq or {}).get("loi") or ["không áp"]))
+    n_loi = int(kq["n"])
+    drop = _so_dau(lay("dropout")) or 0.0
+    drop = drop / 100 if drop >= 1 else drop
+    diem = kq.get("don_vi") == "diem_thoi_gian"  # ITS: điểm thời gian không bù bỏ cuộc (như run_g3_auto)
+    n_can = n_loi if diem else ceil(n_loi / (1 - drop) - 1e-9)
+    tinh = f"{kq.get('nguon')}: N phân tích được {n_loi}" + ("" if diem else f" · ÷(1−{drop:g}) ⇒ N cần {n_can}")
+    nguon = [{"cong": "G3", "noi": "tính lại", "gia_tri": tinh}]
+    cung, mem = [], []
+    for khoa, dung in (("n_total", n_loi), ("n_adjusted", n_can)):
+        v = _so_nguyen(cp.get(khoa))
+        if v is not None and abs(v - dung) > 1:
+            cung.append(f"G3_checkpoint.{khoa} = {v} ≠ tính lại {dung}")
+    n_chot = _so_nguyen(lay("confirmed_n"))
+    if n_chot is not None and n_chot < n_can:
+        (mem if _co_that(_gp(meta, "G3").get("underpowered_acceptance_justification")) else cung).append(
+            f"N đã chốt {n_chot} < N cần {n_can}")
+    _so_n_toi_thieu_van_ban(out_dir, study, sap_text, n_can, nguon, mem)
+    if cung:
+        return _ket("co_mau_tinh_lai", ten, nguon, MUC_LECH_CUNG, "; ".join(cung + mem))
+    if mem:
+        return _ket("co_mau_tinh_lai", ten, nguon, MUC_LECH_MEM, "; ".join(mem))
+    return _ket("co_mau_tinh_lai", ten, nguon, MUC_KHOP,
+                f"{tinh}; khớp checkpoint G3" + (f", N chốt {n_chot} ≥ N cần" if n_chot else ""))
+
+
 def _truc_tinh_lai_co_mau(out_dir: Path, study: str, meta: Dict[str, Any], sap_text: str) -> Optional[Dict[str, Any]]:
     """15/11/2026 (bác sĩ: «kiểm tra và đánh giá sự đồng bộ Tính Cỡ Mẫu … trung thực nhất» + «mỗi vấn đề … phải được cập
     nhật vào hệ thống»): TÍNH LẠI cỡ mẫu của nghiên cứu MÔ TẢ theo độ chính xác từ CHÍNH tham số G3 — n₀ = z²p(1−p)/d²,
@@ -1224,6 +1278,9 @@ def _truc_tinh_lai_co_mau(out_dir: Path, study: str, meta: Dict[str, Any], sap_t
     lay = lambda *k: next((v for v in (g3.get(x, cp.get(x)) for x in k) if v not in (None, "")), None)  # noqa: E731
     if str(lay("hypothesis_type") or "") != "descriptive_precision":
         return None
+    bt = cp.get("bien_the_co_mau")
+    if isinstance(bt, dict) and bt.get("n") and not bt.get("loi"):
+        return _truc_tinh_lai_co_mau_bien_the(out_dir, study, meta, sap_text, lay, cp, bt)
     p, d = _so_dau(lay("prevalence")), _so_dau(lay("precision"))
     if p is None or d is None or p <= 0 or d <= 0:
         return None
@@ -1253,14 +1310,7 @@ def _truc_tinh_lai_co_mau(out_dir: Path, study: str, meta: Dict[str, Any], sap_t
     if n_chot is not None and n_chot < n_can:
         (mem if _co_that(g3.get("underpowered_acceptance_justification")) else cung).append(
             f"N đã chốt {n_chot} < N cần {n_can}")
-    # «N tối thiểu» trong SAP / đề cương nộp: ít nhất MỘT lần nhắc phải chứa N cần (lần khác có thể là kịch bản
-    # độ nhạy).
-    dc_nop = _doc_text(out_dir / f"DE_CUONG_NOP_HOI_DONG_{study}.md")
-    for ten_vb, doan in (("SAP", (_nd_sap(sap_text).get("nhac") or {}).get("n_toi_thieu") or []),
-                         ("đề cương nộp", HD.doan_n_toi_thieu(dc_nop))):
-        if doan and not any(re.search(_mau_so(n_can), t) for t in doan):
-            mem.append(f"{ten_vb} ghi «N/cỡ mẫu tối thiểu» nhưng không lần nào là {n_can}")
-            nguon.append({"cong": "G4" if ten_vb == "SAP" else "G10", "noi": ten_vb, "gia_tri": doan[0].strip()[:80]})
+    _so_n_toi_thieu_van_ban(out_dir, study, sap_text, n_can, nguon, mem)
     if cung:
         return _ket("co_mau_tinh_lai", ten, nguon, MUC_LECH_CUNG, "; ".join(cung + mem))
     if mem:

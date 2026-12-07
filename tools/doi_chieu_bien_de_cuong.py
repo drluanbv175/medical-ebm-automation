@@ -321,8 +321,11 @@ def doc_ma(chu: str) -> tuple[set[int] | None, dict[int, set[str]]]:
         for x in re.findall(r"(?<![\d.<>≥≤])(\d{1,3})\s*=", doan):
             ma.add(int(x))
             m = re.search(r"\(chỉ\s+([^)]+)\)", doan)
-            if m:
-                gioi_han[int(x)] = {t.strip().lower() for t in re.split(r",\s*", m[1]) if t.strip()}
+            ten_bien = [t.strip() for t in re.split(r",\s*", m[1]) if t.strip()] if m else []
+            # «(chỉ A3, A4)» giới hạn mã cho các BIẾN được nêu; «(chỉ lần đo lúc vào)» là chữ của nhãn — không phải
+            # danh sách biến (06/12/2026: mã 0 của `lan_do_cuoi` bị lọc mất ⇒ báo lệch giả «từ điển thừa [0]»)
+            if ten_bien and all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", t) for t in ten_bien):
+                gioi_han[int(x)] = {t.lower() for t in ten_bien}
     return (ma or None), gioi_han
 
 
@@ -692,7 +695,12 @@ def doi_chieu(study_dir: Path, study: str) -> KetQua:
         doc_duoc = ({k.lower() for k in td} - {c.lower() for c in calc_thieu}) | ps_ten
         for pt in dt.get("phan_tich") or []:
             ts = pt.get("tham_so") or {}
-            ten = [ts.get(x) for x in ("outcome", "group", "time", "event", "cot_cum") if ts.get(x)]
+            if ts.get("loai_dac_thu") == "do_lap":
+                # đo lặp: `outcome`/`thoi_diem` là tên cột của bảng DÀI dựng lúc chạy — bản máy (rộng) có các cột lần
+                # đo `cot_lan_do` (06/12/2026: «ha_tt» báo lệch giả dù ha_tt_t0…t6 đều có trong từ điển)
+                ten = [ts.get(x) for x in ("ma_nguoi", "nhom") if ts.get(x)] + list(ts.get("cot_lan_do") or [])
+            else:
+                ten = [ts.get(x) for x in ("outcome", "group", "time", "event", "cot_cum") if ts.get(x)]
             for x in ("covariates", "hiep_bien_phan_loai", "ty_le", "vars"):
                 v = ts.get(x) or []
                 ten += v if isinstance(v, list) else [s.strip() for s in str(v).split(",") if s.strip()]

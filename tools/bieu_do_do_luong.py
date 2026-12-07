@@ -30,7 +30,6 @@ Mã thoát: 0 xong · 2 dữ liệu sai/thiếu · 3 tham số sai.
 from __future__ import annotations
 
 import argparse
-import math
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
@@ -247,29 +246,23 @@ def ve_so_do_cfa(dong, dich: Path, tuong_quan: Optional[Sequence[Dict[str, str]]
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
 def bland_altman(a: Sequence[float], b: Sequence[float]) -> Dict[str, Any]:
     """Hiệu số d = a − b; bias = TB(d); LoA = bias ± 1,96·ĐLC(d); KTC 95% của bias (t) và của mỗi LoA (SE ≈ √(3s²/n),
-    Bland & Altman 1999); chệch tỷ lệ: hồi quy d theo (a + b)/2."""
-    from scipy import stats  # noqa: PLC0415
+    Bland & Altman 1999); chệch tỷ lệ: hồi quy d theo (a + b)/2.
 
-    n = len(a)
-    if n != len(b) or n < 3:
-        raise LoiBieuDo("hai phép đo phải cùng độ dài và ≥ 3 cặp")
-    d = [x - y for x, y in zip(a, b)]
-    m = [(x + y) / 2 for x, y in zip(a, b)]
-    bias = sum(d) / n
-    s = math.sqrt(sum((v - bias) ** 2 for v in d) / (n - 1))
-    t = float(stats.t.ppf(0.975, n - 1))
-    se_loa = math.sqrt(3 * s * s / n)
-    lo, hi = bias - 1.96 * s, bias + 1.96 * s
-    hq = stats.linregress(m, d)
-    return {"n": n, "bias": bias, "dlc": s, "bias_ktc": (bias - t * s / math.sqrt(n), bias + t * s / math.sqrt(n)),
-            "loa": (lo, hi), "loa_duoi_ktc": (lo - t * se_loa, lo + t * se_loa),
-            "loa_tren_ktc": (hi - t * se_loa, hi + t * se_loa), "trung_binh": m, "hieu_so": d,
-            "chech_ty_le": {"do_doc": float(hq.slope), "p": float(hq.pvalue)},
-            "ngoai_loa": sum(1 for v in d if v < lo or v > hi)}
+    06/12/2026 (M5): phép tính ở MỘT nguồn sự thật `mo_hinh_dong_thuan.bland_altman` — cùng hàm mà phân tích G6 loại
+    «dong_thuan» dùng, nên số trên biểu đồ luôn trùng số trong kết quả; lỗi đầu vào ⇒ LoiBieuDo như cũ."""
+    import mo_hinh_dong_thuan as MDT  # noqa: PLC0415
+
+    try:
+        return MDT.bland_altman(a, b)
+    except MDT.TuChoi as e:
+        raise LoiBieuDo(str(e)) from e
 
 
 def ve_bland_altman(a, b, dich: Path, ten_1: str = "Phép đo 1", ten_2: str = "Phép đo 2", don_vi: str = "",
-                    ngon_ngu: str = "vi") -> Dict[str, Any]:
+                    ngon_ngu: str = "vi", nguong: Optional[float] = None) -> Dict[str, Any]:
+    """Đồ thị Bland–Altman. 06/12/2026 (trọn vòng đồng thuận M5): `nguong` = ngưỡng chấp nhận lâm sàng Δ ĐỊNH TRƯỚC
+    (SAP §4 / G1) ⇒ vẽ thêm hai đường ±Δ để người đọc thấy cận ngoài KTC 95% của giới hạn đồng thuận nằm trong hay
+    vượt ngưỡng — kết luận đồng thuận đọc từ bảng G6, không ước lượng bằng mắt."""
     BC.kiem_ngon_ngu(ngon_ngu)
     plt = BC.plt_chuan()
     vi = ngon_ngu == "vi"
@@ -284,6 +277,13 @@ def ve_bland_altman(a, b, dich: Path, ten_1: str = "Phép đo 1", ten_2: str = "
         ax.axhspan(k_lo, k_hi, color="#a23b2a" if net == "--" else "#555555", alpha=0.10, lw=0)
         ax.text(x1, y, f" {ten}: {so(y, 2, ngon_ngu)}", va="bottom", ha="right", fontsize=7.6)
     ax.axhline(0, color="#999999", lw=0.6, ls=":")
+    if nguong is not None and float(nguong) > 0:
+        for y in (-float(nguong), float(nguong)):
+            ax.axhline(y, color="#2e7d32", lw=1.0, ls="-.")
+        ax.text(x0, float(nguong), (f" ±Δ = {so(float(nguong), 2, ngon_ngu)} (ngưỡng định trước)" if vi else
+                                    f" ±Δ = {so(float(nguong), 2, ngon_ngu)} (prespecified limit)"),
+                va="bottom", ha="left", fontsize=7.6, color="#2e7d32")
+        ba["nguong_lam_sang"] = float(nguong)
     ax.set_xlim(x0 - 0.04 * (x1 - x0), x1 + 0.04 * (x1 - x0))
     dv = f" ({don_vi})" if don_vi else ""
     ax.set_xlabel((f"Trung bình {ten_1} và {ten_2}" if vi else f"Mean of {ten_1} and {ten_2}") + dv)

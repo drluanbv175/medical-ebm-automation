@@ -497,6 +497,12 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     kb["thuan_tap_truoc_sau"] = _truoc_sau(coh, vi, tt)  # 05/12/2026: trước–sau ghép cặp (McNemar, t ghép cặp)
+    kb["rct_do_lap"] = _do_lap(rct, vi)  # 06/12/2026: RCT đo lặp (mô hình hỗn hợp nhóm × thời gian)
+    # 06/12/2026: thuần tập có tử vong cạnh tranh (Fine–Gray) — kế thừa thuần tập sống còn đã có hồ sơ trọn vòng
+    kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
+    kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
+    kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
+    kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
     kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
@@ -2425,6 +2431,1221 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
         "limitations": "Một cơ sở; phân nhóm không ngẫu nhiên đoán trước được; có thể lây nhiễm can thiệp; mất dấu"}
     return hs
 
+
+#: 06/12/2026 — RCT đo lặp (phần B M1 đánh giá cổng G6): huyết áp tâm thu đo ở tháng 0, 2, 4, 6. Bộ tính Heo & Leon
+#: 2010 (PMID 20496206) cho tương tác nhóm × thời gian: σ toàn phần 20 mmHg và ρ = 0,5 là GIẢ ĐỊNH (chưa có nguồn đã
+#: đối chiếu); hiệu độ dốc 1 mmHg/tháng — thận trọng hơn mức ≈ 2,2 mmHg/tháng suy từ hiệu −6,50 mmHg sau 3 tháng của
+#: TEXT4BP (PMID 35342691) ⇒ 314 người phân tích được (157 mỗi nhóm), lực 80,0%; bù bỏ cuộc 15% ⇒ tuyển 370. Tham số
+#: mô phỏng: nền 150 mmHg, nhóm chứng giảm 1 mmHg/tháng, nhóm tin nhắn giảm thêm 1 mmHg/tháng (đúng hiệu thiết kế),
+#: σ giữa người = σ trong người = 20·√0,5 ≈ 14,14 mmHg (ρ = 0,5).
+DO_LAP = {"n_phan_tich": 314, "n_tuyen": 370, "sd": 20, "tuong_quan": 0.5, "hieu_doc": 1, "thoi_diem": [0, 2, 4, 6],
+          "bo_cuoc": 0.15, "nen": 150, "doc_chung": -1.0}
+
+
+def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM NGẪU NHIÊN ĐO LẶP (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ là một PR:
+    hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ do_lap, M1).
+
+    Kế thừa RCT tin nhắn nhắc uống thuốc (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề
+    riêng `tieu_de`); khác từ G1: kết cục chính là huyết áp tâm thu LIÊN TỤC đo ở tháng 0 (trước ngẫu nhiên hoá), 2, 4
+    và 6, dữ liệu dạng RỘNG — một dòng mỗi người, một cột mỗi lần đo, ghép bằng vai `lan_do` của ma trận (MT-14). Phân
+    tích chính: mô hình hỗn hợp tuyến tính hệ số chặn ngẫu nhiên trên mọi lần đo sẵn có, ước lượng chính là hiệu độ dốc
+    nhóm × thời gian (REML, bậc tự do Satterthwaite); độ nhạy GEE trao đổi được và chỉ người đủ 4 lần đo. Khối
+    `gate_params.G1.bien_the_thiet_ke` mã «repeated_measures» ⇒ G3 theo bộ tính Heo & Leon 2010. Bỏ cuộc đơn điệu 15%:
+    các lần đo sau để trống theo logic nhánh của trường «lần đo cuối cùng». Mọi số liệu là MÔ PHỎNG."""
+    p = DO_LAP
+    cot = ["ha_tt_t0", "ha_tt_t2", "ha_tt_t4", "ha_tt_t6"]
+    nt = p["n_tuyen"] // 2
+    s = round(p["sd"] * p["tuong_quan"] ** 0.5, 2)
+    dl = _sao(rct, id_test="rct_do_lap", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT đo lặp: huyết áp tâm thu ở tháng 0, 2, 4, 6 — mô hình hỗn hợp nhóm × thời gian",
+              tieu_de=("Tin nhắn nhắc uống thuốc và diễn tiến huyết áp tâm thu trong 6 tháng ở người tăng huyết áp "
+                       "điều trị ngoại trú: thử nghiệm ngẫu nhiên có đối chứng đo lặp"),
+              bien_the={"do_lap": {"cot": cot, "moc": p["thoi_diem"], "nen": p["nen"], "doc_chung": p["doc_chung"],
+                                   "hieu_doc": -p["hieu_doc"], "sd_giua": s, "sd_trong": s, "khoang": [80, 220],
+                                   "bo_cuoc": p["bo_cuoc"], "theo_doi": "lan_do_cuoi"}})
+    ha = "Huyết áp tâm thu phòng khám {} (mmHg, trung bình 2 lần đo chuẩn hoá)"
+    dl["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("nhom", "radio", "Nhóm phân bổ", "1, Tin nhắn nhắc uống thuốc | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("ha_tt_t0", "text", ha.format("lúc vào — tháng 0, trước ngẫu nhiên hoá"), "", "integer", "80", "220"),
+            ("lan_do_cuoi", "radio", "Lần đo cuối cùng đo được theo lịch",
+             "0, Tháng 0 (chỉ lần đo lúc vào) | 2, Tháng 2 | 4, Tháng 4 | 6, Tháng 6 (đủ lịch)", "", "", ""),
+            ("ha_tt_t2", "text", ha.format("tháng 2"), "", "integer", "80", "220"),
+            ("ha_tt_t4", "text", ha.format("tháng 4"), "", "integer", "80", "220"),
+            ("ha_tt_t6", "text", ha.format("tháng 6"), "", "integer", "80", "220"),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì "
+             "tin nhắn)", "0, Không | 1, Có", "", "", "")],
+        # bỏ cuộc đơn điệu: lần đo sau mốc cuối cùng đo được ẩn theo logic nhánh (không phải ô trống bắt buộc)
+        "meta_bien": {c: {"nhanh": f"[lan_do_cuoi] >= {t}"} for c, t in zip(cot[1:], p["thoi_diem"][1:])},
+        "ma_tran": [
+            ("1", "huyết áp tâm thu", "ket_cuc_chinh", "ha_tt_t6", "lien_tuc", "C1",
+             "Đo chuẩn hoá tháng 6 (lần đo cuối của lịch): trung bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã "
+             "hiệu chuẩn", "SAP §4 kết cục chính — lần đo cuối của quỹ đạo"),
+            # MT-14: lần đo sớm hơn khai theo THỨ TỰ lịch đo, cùng mục tiêu · khái niệm · kiểu với kết cục chính
+            ("1", "huyết áp tâm thu", "lan_do", "ha_tt_t0", "lien_tuc", "C1A",
+             "Đo chuẩn hoá lúc vào (tháng 0, trước ngẫu nhiên hoá) — cùng máy, cùng quy trình",
+             "SAP §4 lần đo tháng 0"),
+            ("1", "huyết áp tâm thu", "lan_do", "ha_tt_t2", "lien_tuc", "C1B", "Đo chuẩn hoá tháng 2",
+             "SAP §4 lần đo tháng 2"),
+            ("1", "huyết áp tâm thu", "lan_do", "ha_tt_t4", "lien_tuc", "C1C", "Đo chuẩn hoá tháng 4",
+             "SAP §4 lần đo tháng 4"),
+            ("1", "nhóm nhận tin nhắn nhắc uống thuốc", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
+             "SAP §4 nhóm so sánh"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "Đặc điểm nền (Bảng 1)"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "Đặc điểm nền (Bảng 1)"),
+            ("1", "lần đo cuối cùng đo được", "mo_ta", "lan_do_cuoi", "thu_tu", "F1", "phiếu theo dõi",
+             "Mô tả bỏ cuộc theo thời điểm (CONSORT 2025 mục 13)"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại")]}
+    g0, g1, g3 = dl["pi"]["G0"], dl["pi"]["G1"], dl["pi"]["G3"]
+    ket_cuc = "Huyết áp tâm thu phòng khám"
+    do_kc = "Trung bình 2 lần đo huyết áp tâm thu phòng khám chuẩn hoá (mmHg) ở mỗi lần đo theo lịch"
+    moc = "Tháng 0 (trước ngẫu nhiên hoá), 2, 4 và 6 — ước lượng chính là hiệu độ dốc trong 6 tháng"
+    g0.update({
+        "outcomes": [f"{ket_cuc} đo lặp ở tháng 0, 2, 4 và 6 (hiệu độ dốc giữa hai nhóm)",
+                     "Huyết áp tâm thu ở từng thời điểm đo", "Biến cố bất lợi trong 6 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Độ dốc huyết áp tâm thu theo thời gian ở nhóm tin nhắn bằng nhóm chăm sóc thường quy",
+        "hypothesis_h1": "Độ dốc huyết áp tâm thu theo thời gian ở nhóm tin nhắn khác nhóm chăm sóc thường quy",
+        "expected_direction": "Huyết áp tâm thu giảm nhanh hơn ở nhóm tin nhắn (hiệu độ dốc âm)",
+        "novelty_justification": vi("TEXT4BP (PMID 35342691) đo huyết áp một lần sau 3 tháng ở Nepal; các tổng quan "
+                                    "(PMID 36828607, 35014147) báo hiệu quả tin nhắn không đồng nhất; chưa có thử "
+                                    "nghiệm tại Việt Nam theo dõi quỹ đạo huyết áp tâm thu bằng nhiều lần đo trong 6 "
+                                    "tháng"),
+        "finer_feasible": f"Đạt — {p['n_tuyen']} người tuyển liên tiếp tại phòng khám ngoại trú trong 12 tháng"})
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) — thử nghiệm ngẫu nhiên song song 2 nhánh, "
+                               "tỷ lệ 1:1; huyết áp thay đổi dần trong 6 tháng nên kết cục được đo lặp ở tháng 0, 2, "
+                               "4 và 6 và phân tích bằng mô hình hỗn hợp trên mọi lần đo"),
+        "objectives": ["So sánh độ dốc huyết áp tâm thu phòng khám trong 6 tháng (tháng 0, 2, 4, 6) giữa nhóm nhận tin "
+                       "nhắn nhắc uống thuốc và nhóm chăm sóc thường quy"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm huyết áp tâm "
+                              "thu giảm nhanh hơn trong 6 tháng so với chăm sóc thường quy không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Huyết áp tâm thu ở từng thời điểm đo (tháng 2, 4, 6) theo nhóm",
+                               "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn)"],
+        "follow_up_schedule": "Tháng 0 (lúc vào, trước ngẫu nhiên hoá), tháng 2, tháng 4 và tháng 6 (± 2 tuần)",
+        "study_schema_timeline": ("Sàng lọc → đo huyết áp tháng 0 → ngẫu nhiên hoá → can thiệp 6 tháng → đo huyết áp "
+                                  "tháng 2, 4 và 6"),
+        "critical_to_quality": ("Đo huyết áp chuẩn hoá (máy đã hiệu chuẩn, 2 lần đo) cùng quy trình ở cả 4 lần đo; "
+                                "bỏ cuộc trước tháng 6 < 15%"),
+        "data_collection_method": ("Điều dưỡng nghiên cứu đo huyết áp chuẩn hoá và ghi phiếu thu thập ở tháng 0, 2, 4 "
+                                   "và 6; ghi lần đo cuối cùng đo được khi người tham gia bỏ cuộc"),
+        "evidence_summary": ("Tổng quan hệ thống (PMID 36828607) cho thấy can thiệp số giảm huyết áp tâm thu so với "
+                             "chăm sóc thường quy, bằng chứng mức thấp (PMID 36828607); TEXT4BP: 200 người tăng huyết "
+                             "áp ở Nepal, tin nhắn 3 lần mỗi tuần trong 3 tháng, hiệu huyết áp tâm thu điều chỉnh "
+                             "−6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng (PMID 35342691)"),
+        "knowledge_gap": "Thiếu thử nghiệm tại Việt Nam theo dõi quỹ đạo huyết áp tâm thu bằng nhiều lần đo trong 6 "
+                         "tháng khi nhận tin nhắn nhắc uống thuốc",
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Tin nhắn nhắc uống thuốc so với chăm sóc thường quy",
+                     "variable": "Huyết áp tâm thu phòng khám đo ở tháng 0, 2, 4 và 6",
+                     "intercurrent_events_strategy": ("Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc; lần đo "
+                                                      "sau khi bỏ cuộc không điền khuyết — mô hình hỗn hợp dùng mọi "
+                                                      "lần đo sẵn có (giả định MAR)"),
+                     "population_summary_measure": ("Hiệu độ dốc trung bình (tin nhắn − chăm sóc thường quy), mmHg "
+                                                    "mỗi tháng")},
+        "bien_the_thiet_ke": {
+            "ma": "repeated_measures",
+            "ly_do": ("Huyết áp thay đổi dần trong 6 tháng và đo lặp được bằng cùng quy trình; dùng mọi lần đo trên "
+                      "cùng người tăng độ chính xác so với một lần đo cuối và giữ người bỏ cuộc giữa chừng trong phân "
+                      "tích"),
+            "lich_do": ("4 lần đo ở tháng 0 (lúc vào, trước ngẫu nhiên hoá), 2, 4 và 6; cửa sổ ± 2 tuần quanh mỗi "
+                        "mốc"),
+            "mo_hinh": ("Mô hình hỗn hợp tuyến tính hệ số chặn ngẫu nhiên theo người: huyết áp tâm thu ~ nhóm + thời "
+                        "gian + nhóm × thời gian; ước lượng chính là hệ số nhóm × thời gian (hiệu độ dốc, mmHg mỗi "
+                        "tháng); thời gian tính bằng tháng kể từ ngẫu nhiên hoá"),
+            "tuong_quan": ("Tương quan trong người giữa các lần đo 0,5 (trao đổi được) — giả định thận trọng, chưa có "
+                           "nguồn y văn đã đối chiếu; thống kê viên đối chiếu với ICC của mô hình sau phân tích"),
+            "du_lieu_thieu": ("MAR — người bỏ cuộc vẫn đóng góp các lần đo đã có, không điền khuyết; độ nhạy chỉ trên "
+                              "người đủ 4 lần đo"),
+            "co_mau": {
+                "phuong_phap": ("Heo & Leon 2010 — tương tác nhóm × thời gian trong mô hình hỗn hợp tuyến tính: "
+                                "phương sai của hiệu độ dốc 2σ²(1 − ρ)/(n·Σ(t − t̄)²) với n là số người mỗi nhóm; "
+                                "xấp xỉ chuẩn"),
+                "nguon": ("PMID 20496206 (Heo & Leon 2010); hiệu độ dốc 1 mmHg mỗi tháng — thận trọng hơn hiệu −6,50 "
+                          "mmHg sau 3 tháng của TEXT4BP (PMID 35342691)"),
+                "ket_qua": (f"{p['n_phan_tich']} người phân tích được ({p['n_phan_tich'] // 2} mỗi nhóm); lực "
+                            "80,0%"),
+                "tham_so": {"sd": p["sd"], "tuong_quan": p["tuong_quan"], "hieu_ung": p["hieu_doc"],
+                            "thoi_diem": p["thoi_diem"], "n": p["n_phan_tich"], "alpha": 0.05, "luc": 0.80}}}})
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu_doc"], "sd": p["sd"], "dropout": p["bo_cuoc"],
+               "dropout_source": "Giả định thận trọng 15% cho thử nghiệm 6 tháng có 4 lần đo — chưa có nguồn y văn",
+               "sd_source": ("Giả định: độ lệch chuẩn toàn phần của huyết áp tâm thu 20 mmHg ở người tăng huyết áp "
+                             "ngoại trú — chưa có nguồn y văn; dùng cho bộ tính đo lặp Heo & Leon 2010 (PMID "
+                             "20496206)"),
+               "effect_source": ("PMID: 35342691 (TEXT4BP) — hiệu huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% "
+                                 "−12,6 đến −0,33) sau 3 tháng, tức khoảng 2,2 mmHg mỗi tháng; chọn thận trọng hiệu độ "
+                                 "dốc 1 mmHg mỗi tháng"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính đo lặp Heo & Leon 2010)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Heo & Leon 2010 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù bỏ cuộc 15% ⇒ "
+                                        f"{p['n_tuyen']} người ({nt} mỗi nhóm)")})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và huyết áp tâm thu đo lặp trong 6 tháng"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999975"}
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ghi "
+                             "theo phiếu biến cố, so theo nhóm phân bổ"),
+        (r"dag|ly do lam sang", "Thử nghiệm ngẫu nhiên — ngẫu nhiên hoá cân bằng đặc điểm nền; tuổi và giới chỉ mô tả "
+                                "ở Bảng 1, không đưa vào mô hình chính; lần đo lúc vào là một điểm của quỹ đạo trong "
+                                "mô hình hỗn hợp"),
+        (r"^gia dinh", "Phần dư và hệ số chặn ngẫu nhiên xấp xỉ chuẩn (biểu đồ Q–Q); quỹ đạo tuyến tính theo thời "
+                       "gian ở mỗi nhóm (biểu đồ trung bình theo thời điểm); phương sai không đổi giữa các lần đo"),
+        *[x for x in hs["tra_loi_G4"] if x[0] in (r"nhom nho tien dinh", r"^dieu chinh", r"bien co hiem")],
+        (r"kich ban cu the", "Chỉ người đủ 4 lần đo theo lịch (ca đầy đủ)"),
+        # §15 theo ĐÚNG dữ liệu và lịch của đề tài: bộ dữ liệu chỉ có biến cố bất lợi (có/không) — không có biến cố
+        # nghiêm trọng; tái khám tháng 2, 4, 6 (lời đáp mặc định của RCT gốc nói «tháng 3 và tháng 6» và «nghiêm trọng»)
+        (r"dinh nghia ton hai|harms", "Biến cố bất lợi trong 6 tháng theo dõi: chóng mặt, hạ huyết áp tư thế, phiền vì "
+                                      "tin nhắn"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi ở từng nhóm theo nhóm được phân "
+                                     "bổ; hiệu số nguy cơ kèm KTC 95%, mang tính mô tả"),
+        (r"cai thien va theo doi tuan thu", "Theo dõi tỷ lệ tin nhắn gửi thành công theo kế hoạch và tự báo cáo dùng "
+                                            "thuốc tại mỗi lần tái khám tháng 2, 4 và 6")]
+    ts_dl = {"loai_dac_thu": "do_lap", "outcome": "ha_tt", "ma_nguoi": "record_id", "thoi_diem": "thang",
+             "nhom": "nhom", "cot_lan_do": cot, "moc_lan_do": p["thoi_diem"], "mo_hinh_do_lap": "lmm",
+             "kieu_ket_cuc": "lien_tuc"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Huyết áp tâm thu tháng 0–6: hiệu độ dốc nhóm × thời gian (mô hình hỗn hợp, REML, "
+                           "Satterthwaite)"), "tham_so": ts_dl},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_gee", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "GEE tương quan trao đổi được",
+                 "mo_ta": "Độ nhạy: GEE tương quan trao đổi được, sai số chuẩn vững", "ke_thua": True,
+                 "tham_so": {"mo_hinh_do_lap": "gee"}},
+                {"id": "DN_du_lich", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Chỉ người đủ 4 lần đo theo lịch",
+                 "mo_ta": "Độ nhạy: chỉ người đủ 4 lần đo theo lịch (ca đầy đủ)", "ke_thua": True,
+                 "tham_so": {"loc": "lan_do_cuoi == 6"}}]
+    dlh, don_vi = "dl_hieu_doc", "Hiệu độ dốc (tin nhắn − chăm sóc thường quy), mmHg mỗi tháng"
+    hs["dien_giai"] = {
+        "bang": [_dong("Huyết áp tâm thu tháng 0–6", don_vi, dlh, "G6",
+                       "Âm là huyết áp nhóm tin nhắn giảm nhanh hơn nhóm chăm sóc thường quy"),
+                 _dong("Nhóm nhỏ: nữ", don_vi, dlh, "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", don_vi, dlh, "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: GEE trao đổi được", don_vi, dlh, "G6_DN_gee",
+                       "Cùng chiều với mô hình hỗn hợp khi kết quả vững với cách mô hình hoá tương quan"),
+                 _dong("Độ nhạy: người đủ 4 lần đo", don_vi, dlh, "G6_DN_du_lich",
+                       "Ước lượng khi bỏ người thiếu lần đo — lệch nhiều gợi ý bỏ cuộc không ngẫu nhiên")],
+        "muc_2": ("Hiệu độ dốc huyết áp tâm thu giữa nhóm tin nhắn và nhóm chăm sóc thường quy là {dl_hieu_doc} mmHg "
+                  "mỗi tháng (KTC 95% {dl_hieu_doc_duoi} đến {dl_hieu_doc_tren}; p = {dl_hieu_doc_p}), ước lượng từ "
+                  "mô hình hỗn hợp trên mọi lần đo sẵn có. Về ý nghĩa lâm sàng, mức chênh tích luỹ sau 6 tháng cần đặt "
+                  "cạnh mốc 10 mmHg tâm thu mà phân tích gộp Law 2009 gắn với giảm khoảng 22% biến cố mạch vành và "
+                  "41% đột quỵ (PMID 19454737). Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với "
+                  "độ lớn lâm sàng."),
+        "muc_3": ("Thử nghiệm TEXT4BP của Bhandari và cộng sự (2022) ở 200 người tăng huyết áp tại Nepal, tin nhắn 3 "
+                  "lần mỗi tuần trong 3 tháng, báo hiệu huyết áp tâm thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến "
+                  "−0,33) (PMID 35342691). Thử nghiệm đó đo một lần sau 3 tháng, còn ở đây là quỹ đạo 4 lần đo trong "
+                  "6 tháng, nên chỉ đối chiếu được chiều và độ lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, đo chuẩn hoá cùng quy trình ở 4 lần, mô hình hỗn hợp dùng mọi lần đo sẵn "
+                  "có nên giữ người bỏ cuộc giữa chừng, cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không làm mù "
+                  "người tham gia; mô hình giả định quỹ đạo tuyến tính và lần đo thiếu là MAR — bỏ cuộc phụ thuộc trị "
+                  "số huyết áp chưa đo (MNAR) có thể làm lệch ước lượng; chỉ đo huyết áp phòng khám; một cơ sở, nên "
+                  "kết quả chỉ khái quát cho người tăng huyết áp dùng điện thoại di động khám ngoại trú ở cơ sở "
+                  "tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc uống thuốc là can thiệp chi phí thấp; chưa đủ để đổi khuyến cáo "
+                  "khi chưa có kết cục tim mạch. Hướng tiếp: thử nghiệm nhiều cơ sở, theo dõi dài hơn và đo huyết áp "
+                  "24 giờ.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"ai thuc hien can thiep": ("Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp) cài lịch "
+                                    "gửi tự động theo giờ uống thuốc của từng người, kiểm nhật ký gửi tin hằng tuần "
+                                    "và gửi lại tin bị lỗi"),
+        r"khong dien truoc khi phan tich": ("Trong {n} người được ngẫu nhiên hoá, hiệu độ dốc huyết áp tâm thu (tin "
+                                            "nhắn − chăm sóc thường quy) là {dl_hieu_doc} mmHg mỗi tháng (KTC 95% "
+                                            "{dl_hieu_doc_duoi} đến {dl_hieu_doc_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc so với "
+                                            "chăm sóc thường quy cho hiệu độ dốc huyết áp tâm thu {dl_hieu_doc} mmHg "
+                                            "mỗi tháng (KTC 95% {dl_hieu_doc_duoi} đến {dl_hieu_doc_tren}) trong 6 "
+                                            "tháng."),
+        r"khong chua ket cuc phu": ("Huyết áp tâm thu ở từng thời điểm được mô tả theo nhóm (trung bình ± độ lệch "
+                                    "chuẩn ở mỗi mốc đo); biến cố bất lợi báo cáo mô tả theo SAP §15"),
+        r"khong chay gan da tri": ("Không gán đa trị — mô hình hỗn hợp dùng mọi lần đo sẵn có (likelihood đầy đủ, "
+                                   "giả định MAR), khớp SAP §6"),
+        r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn giảm quên liều, tăng tuân thủ dùng thuốc nên huyết áp "
+                                 "giảm dần theo thời gian; nghiên cứu này không đo tuân thủ khách quan"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với TEXT4BP (PMID 35342691); tác giả "
+                                              "chưa đọc toàn văn bài này"),
+        r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Blood Pressure; Longitudinal Studies"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tin nhắn nhắc uống thuốc và diễn tiến huyết áp tâm thu trong 6 tháng: thử nghiệm ngẫu nhiên đo lặp",
+        "thiet_ke": "Thử nghiệm ngẫu nhiên có đối chứng, hai nhánh song song, kết cục đo lặp 4 lần",
+        "ly_do": ("Ngẫu nhiên hoá và phân tích mô hình hỗn hợp theo SAP đã khoá; hiệu độ dốc {dl_hieu_doc} mmHg mỗi "
+                  "tháng (KTC 95% {dl_hieu_doc_duoi} đến {dl_hieu_doc_tren}) kiểm chéo SPSS/R khớp. Còn vài điểm "
+                  "trình bày theo CONSORT."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — từng thời điểm", "Bổ sung số người có lần đo ở từng thời điểm theo nhóm (CONSORT "
+                                                   "2025 mục 13)"),
+                      ("Phương pháp — mô hình", "Nêu rõ cấu trúc hiệu ứng ngẫu nhiên và cách tính bậc tự do")],
+        "cau_hoi": ["Bao nhiêu người thiếu từng lần đo ở mỗi nhóm và bỏ cuộc có liên quan trị số huyết áp lần trước "
+                    "không?", "Quỹ đạo huyết áp có tuyến tính theo thời gian không, hay giảm nhiều ở 2 tháng đầu rồi "
+                              "chững lại?"],
+        "checklist_thieu": ("mục số người có lần đo ở từng thời điểm theo nhóm, mục tác hại (biến cố bất lợi do tin "
+                            "nhắn), mục tiếp cận đề cương")}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Không làm mù người tham gia; nhiễm chéo (nhóm chứng tự cài nhắc thuốc); bỏ cuộc trước tháng "
+                       "6 có thể phụ thuộc trị số huyết áp"),
+        "bias_controls": ("Ngẫu nhiên hoá theo khối, giấu phân bổ; người đo huyết áp không biết nhánh; phân tích theo "
+                          "ý định điều trị bằng mô hình hỗn hợp trên mọi lần đo sẵn có; độ nhạy trên người đủ 4 lần "
+                          "đo"),
+        "literature_review": ("TEXT4BP (Bhandari 2022, PMID 35342691) báo hiệu huyết áp tâm thu −6,50 mmHg sau 3 "
+                              "tháng nhận tin nhắn; chưa có thử nghiệm đo lặp quỹ đạo huyết áp tại Việt Nam"),
+        "literature_disagreements": ("Độ lớn tác động khác nhau theo tần suất tin nhắn, thời gian theo dõi và cách đo "
+                                     "huyết áp"),
+        "summary": ("Bối cảnh: tuân thủ thuốc hạ áp còn thấp. Mục tiêu: so sánh độ dốc huyết áp tâm thu trong 6 tháng "
+                    "giữa nhóm nhận tin nhắn nhắc thuốc và chăm sóc thường quy. Phương pháp: thử nghiệm ngẫu nhiên hai "
+                    "nhánh, đo huyết áp ở tháng 0, 2, 4 và 6; mô hình hỗn hợp tuyến tính, ước lượng hiệu độ dốc nhóm × "
+                    "thời gian."),
+        "safety_plan": ("Ghi biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ở mỗi lần đo; người "
+                        "tham gia rút khỏi nghiên cứu bất kỳ lúc nào; huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào "
+                        "chuyển khám ngay"),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; theo dõi 6 tháng; giả định quỹ đạo tuyến tính và lần "
+                        "đo thiếu là MAR; chỉ người có điện thoại nhận tin nhắn")}
+    dl["ho_so_tron_vong"] = hs
+    return dl
+
+
+#: 06/12/2026 (phần B M2 — kịch bản trọn vòng nguy cơ cạnh tranh): tham số MÔ PHỎNG. Tỷ lệ mắc tích luỹ gãy xương 36
+#: tháng ở nhóm không phơi nhiễm 8% và tử vong trước gãy xương khoảng 12% là GIẢ ĐỊNH (chưa có số liệu tại cơ sở); SHR
+#: 1,33 lấy từ RR 1,33 của Zhou 2016 (PMID 26462494). ψ = tỷ lệ quan sát được gãy xương sau mất dấu 10% (bảo thủ).
+#: 06/12/2026 (lượt 5 trọn vòng): tỷ lệ nhóm phơi nhiễm 0,3 — đúng tỷ lệ bộ sinh dữ liệu mô phỏng gán cho biến nhị phân
+#: (`gia_lap_tron_vong.sinh_du_lieu`, Bernoulli 0,3). Bản đầu khai 0,5 không lý do: với Latouche 2004 p(1 − p) đạt cực
+#: đại ở 0,5 nên đó là giả định cho N NHỎ NHẤT (4542 người) — thiếu lực khi nhóm phơi nhiễm chỉ khoảng 30%.
+CANH_TRANH = {"n_phan_tich": 5407, "n_tuyen": 6008, "shr": 1.33, "psi": 0.085, "ty_le_nhom": 0.3, "cif0_36": 0.08,
+              "chet_36": 0.12, "mat_dau": 0.10, "bo_hs": 0.10, "toi_da": 36, "moc_cif": [12, 24, 36]}
+
+
+def _canh_tranh(sc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THUẦN TẬP CÓ NGUY CƠ CẠNH TRANH (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ là một PR:
+    hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ canh_tranh, M2).
+
+    Kế thừa thuần tập PPI–gãy xương phân tích sống còn (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc,
+    `nen_g0_tu`; tiêu đề riêng `tieu_de`). Bản gốc KIỂM DUYỆT người tử vong — ở người từ 60 tuổi tử vong là biến cố
+    CẠNH TRANH (xảy ra thì gãy xương không còn xảy ra được): 1 − Kaplan–Meier ước lượng quá tỷ lệ mắc tích luỹ, HR Cox
+    chỉ là hazard theo nguyên nhân (Austin 2016, PMID 26858290) — chính hạn chế mà hồ sơ gốc tự nêu ở G6.5/G8. Ở đây
+    kết cục mã 0/1/2 (kiểm duyệt · gãy xương · tử vong trước gãy xương); phân tích chính Fine–Gray (SHR hiệu chỉnh),
+    báo kèm HR theo nguyên nhân cho cả hai loại biến cố và tỷ lệ mắc tích luỹ Aalen–Johansen ở tháng 12, 24, 36. Khối
+    `gate_params.G1.bien_the_thiet_ke` mã «competing_risks» ⇒ G3 theo bộ tính Latouche 2004. Mọi số liệu là MÔ PHỎNG."""
+    p = CANH_TRANH
+    ct = _sao(sc, id_test="cohort_canh_tranh", goc="thuan_tap_phoi_nhiem", nen_g0_tu="thuan_tap_song_con",
+              mo_ta="Thuần tập hồi cứu, thời gian đến gãy xương có tử vong cạnh tranh (Fine–Gray, SHR)",
+              tieu_de=("Sử dụng thuốc ức chế bơm proton kéo dài và nguy cơ gãy xương khi có tử vong cạnh tranh ở người "
+                       "từ 60 tuổi điều trị ngoại trú: nghiên cứu thuần tập hồi cứu phân tích nguy cơ cạnh tranh"),
+              bien_the={"canh_tranh": {"thoi_gian": "thoi_gian_den_bien_co", "su_kien": "ket_cuc_theo_doi",
+                                       "toi_da": p["toi_da"], "shr": p["shr"], "cif0": p["cif0_36"],
+                                       "chet": p["chet_36"], "mat_dau": p["mat_dau"]}})
+    bs = ct["bien_so"]
+    bs["bo_bien"] = [d for d in bs["bo_bien"] if d[0] not in ("gay_xuong", "thoi_gian_den_gay")] + [
+        ("ket_cuc_theo_doi", "radio", "Kết cục khi kết thúc theo dõi (BIẾN CỐ — mã nguy cơ cạnh tranh)",
+         "0, Kiểm duyệt (hết 36 tháng hoặc mất dấu, chưa gãy xương) | 1, Gãy xương mới | 2, Tử vong trước khi gãy "
+         "xương", "", "", ""),
+        ("thoi_gian_den_bien_co", "text", "Thời gian đến gãy xương, tử vong hoặc kiểm duyệt (tháng)", "", "number",
+         "0", "36")]
+    bs["ma_tran"] = [d for d in bs["ma_tran"] if d[3] not in ("thoi_gian_den_gay", "gay_xuong", "so_thang_ppi")] + [
+        ("1", "Số tháng dùng PPI liên tục trước ngày bắt đầu theo dõi", "mo_ta", "so_thang_ppi", "lien_tuc", "PN2",
+         "Đơn thuốc cấp phát", "Đặc điểm nền (Bảng 1)"),
+        ("1", "Thời gian đến gãy xương đầu tiên khi có tử vong cạnh tranh (kiểm duyệt khi mất dấu hoặc hết 36 tháng)",
+         "ket_cuc_chinh", "thoi_gian_den_bien_co", "thoi_gian_den_su_kien", "KC1", "Hồ sơ (ngày biến cố/kiểm duyệt)",
+         "§4"),
+        ("1", "Kết cục khi kết thúc theo dõi (0 = kiểm duyệt, 1 = gãy xương, 2 = tử vong trước gãy xương)", "su_kien",
+         "ket_cuc_theo_doi", "danh_dinh", "SK1", "Hồ sơ + phim X-quang + giấy báo tử", "§4")]
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    ket_cuc = "Thời gian đến gãy xương đầu tiên khi có tử vong cạnh tranh"
+    do_kc = ("Số tháng từ ngày bắt đầu theo dõi đến gãy xương mới có phim xác nhận; tử vong trước gãy xương là biến cố "
+             "cạnh tranh (không kiểm duyệt); kiểm duyệt khi mất dấu hoặc hết 36 tháng")
+    moc = "Theo dõi tối đa 36 tháng; tỷ lệ mắc tích luỹ báo ở tháng 12, 24 và 36"
+    g0.update({"primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+               "outcomes": [ket_cuc, "Tử vong trước gãy xương (biến cố cạnh tranh)",
+                            "Tỷ lệ mắc tích luỹ gãy xương ở tháng 12, 24 và 36"],
+               "hypothesis_h0": ("Hazard dưới phân phối của gãy xương ở nhóm dùng PPI kéo dài bằng nhóm không dùng "
+                                 "(SHR = 1)"),
+               "hypothesis_h1": ("Hazard dưới phân phối của gãy xương ở nhóm dùng PPI kéo dài khác nhóm không dùng "
+                                 "(SHR ≠ 1)")})
+    g1.update({
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "thời gian đến sự kiện"},
+        "objectives": ["So sánh tỷ lệ mắc tích luỹ gãy xương trong 36 tháng giữa người từ 60 tuổi dùng thuốc ức chế "
+                       "bơm proton kéo dài và người không dùng, khi tử vong là biến cố cạnh tranh"],
+        "research_question": ("Ở người từ 60 tuổi điều trị ngoại trú, dùng PPI ≥ 12 tháng có làm tăng nguy cơ tuyệt "
+                              "đối gãy xương (tỷ lệ mắc tích luỹ, SHR) so với không dùng khi tính đến tử vong cạnh "
+                              "tranh không?"),
+        "secondary_outcomes": ["Tử vong trước gãy xương (biến cố cạnh tranh) — HR theo nguyên nhân",
+                               "Tỷ lệ mắc tích luỹ gãy xương ở tháng 12, 24 và 36 theo nhóm"],
+        "design_rationale": vi("Câu hỏi tác hại (G0 harm) trên hồ sơ ngoại trú có sẵn — thuần tập hồi cứu; ở người từ "
+                               "60 tuổi tử vong trong 36 tháng không hiếm và ngăn gãy xương xảy ra, nên phân tích "
+                               "thời gian đến biến cố theo khung nguy cơ cạnh tranh (Fine–Gray) thay cho Cox coi tử "
+                               "vong là kiểm duyệt")})
+    g1["estimand"] = {**g1["estimand"], "variable": ket_cuc,
+                      "intercurrent_events_strategy": ("Tử vong trước gãy xương: chiến lược biến cố cạnh tranh "
+                                                       "(composite không gộp — giữ là biến cố riêng, ước lượng tỷ lệ "
+                                                       "mắc tích luỹ có tính tử vong); ngừng PPI sau ngày bắt đầu: "
+                                                       "chiến lược theo phơi nhiễm ban đầu"),
+                      "population_summary_measure": ("Tỷ số hazard dưới phân phối (SHR) hiệu chỉnh và tỷ lệ mắc "
+                                                     "tích luỹ gãy xương ở tháng 36 theo nhóm")}
+    g1["bien_the_thiet_ke"] = {
+        "ma": "competing_risks",
+        "ly_do": ("Người từ 60 tuổi có nguy cơ tử vong đáng kể trong 36 tháng; tử vong ngăn gãy xương xảy ra nên coi "
+                  "là kiểm duyệt làm 1 − Kaplan–Meier ước lượng quá nguy cơ gãy xương — câu hỏi về nguy cơ tuyệt đối "
+                  "cần mô hình hazard dưới phân phối"),
+        "bien_co_quan_tam": "Gãy xương mới có phim X-quang xác nhận (mã 1 của biến kết cục theo dõi)",
+        "bien_co_canh_tranh": ("Tử vong do mọi nguyên nhân trước gãy xương (mã 2), xác định qua giấy báo tử và hồ sơ "
+                               "hành chính; một loại biến cố cạnh tranh duy nhất"),
+        "uoc_luong": ("Ước lượng chính SHR Fine–Gray hiệu chỉnh tuổi, corticoid toàn thân và loãng xương (câu hỏi "
+                      "nguy cơ tuyệt đối); báo kèm HR theo nguyên nhân của gãy xương và của tử vong"),
+        "moc_cif": "Tỷ lệ mắc tích luỹ Aalen–Johansen của gãy xương theo nhóm ở tháng 12, 24 và 36",
+        "co_mau": {
+            "phuong_phap": ("Latouche 2004 — mô hình hazard dưới phân phối, hiệp biến nhị phân: N = (z₁₋α/₂ + "
+                            "z₁₋β)²/(log²(SHR)·ψ·p(1 − p)), ψ là tỷ lệ quan sát được biến cố quan tâm"),
+            "nguon": ("PMID 15490425 (Latouche 2004); công thức viết lại nguyên dạng ở PMID 38910129 (Tanaka 2024); "
+                      "SHR 1,33 lấy từ RR 1,33 của Zhou 2016 (PMID 26462494); ψ 0,085 giả định từ tỷ lệ mắc tích luỹ "
+                      "8% ở nhóm không phơi nhiễm và mất dấu 10%; tỷ lệ nhóm phơi nhiễm 0,3 giả định, chưa có số "
+                      "liệu tỷ lệ dùng PPI dài hạn tại cơ sở (N lớn hơn thiết kế hai nhóm bằng nhau vì p(1 − p) < "
+                      "0,25)"),
+            "ket_qua": f"{p['n_phan_tich']} người phân tích được; lực 80,0%",
+            "tham_so": {"shr": p["shr"], "psi": p["psi"], "ty_le_nhom": p["ty_le_nhom"], "n": p["n_phan_tich"],
+                        "alpha": 0.05, "luc": 0.80}}}
+    for k in ("p0", "p0_source"):
+        g3.pop(k, None)
+    g3.update({"effect_type": "HR", "effect_size": p["shr"], "p_event": p["psi"], "dropout": p["bo_hs"],
+               "effect_source": ("PMID: 26462494 (Zhou 2016, Osteoporos Int) — PPI và gãy xương mọi vị trí RR 1,33 "
+                                 "(KTC 95% 1,15–1,54); dùng làm SHR giả định (Tanaka 2024, PMID 38910129: SHR ≈ HR "
+                                 "theo nguyên nhân × tỷ số sống còn hai nhóm khi biến cố quan tâm hiếm)"),
+               "p_event_source": vi("Giả định ψ = 8,5% quan sát được gãy xương trong 36 tháng (tỷ lệ mắc tích luỹ 8% "
+                                    "ở nhóm không dùng PPI, mất dấu 10%) — chưa có số liệu tại cơ sở"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính nguy cơ cạnh tranh Latouche 2004)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Latouche 2004 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 10% hồ sơ thiếu dữ liệu theo "
+                                        f"dõi ⇒ {p['n_tuyen']} hồ sơ")})
+    hs = copy.deepcopy(sc["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "PPI kéo dài và nguy cơ gãy xương khi có tử vong cạnh tranh"}
+    hs["tra_loi_G4"] = [
+        (r"^gia dinh", "Hazard dưới phân phối tỷ lệ — kiểm bằng tương tác nhóm × log thời gian (Wald vững); EPV ≥ 10 "
+                       "tính trên số gãy xương"),
+        (r"kich ban cu the", "Mô hình Fine–Gray không hiệu chỉnh biến nhiễu (SHR thô)"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"^gia dinh", r"kich ban cu the")]]
+    ts_ct = {"loai_dac_thu": "canh_tranh", "thoi_gian": "thoi_gian_den_bien_co", "su_kien": "ket_cuc_theo_doi",
+             "nhom": "ppi_dai_han", "covariates": ["tuoi", "corticoid", "loang_xuong"], "moc_cif": p["moc_cif"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": "Gãy xương khi có tử vong cạnh tranh: SHR hiệu chỉnh (Fine–Gray)", "tham_so": ts_ct},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Mô hình Fine–Gray không hiệu chỉnh biến nhiễu",
+                 "mo_ta": "Độ nhạy: SHR thô (Fine–Gray không hiệu chỉnh)", "ke_thua": True,
+                 "tham_so": {"covariates": []}}]
+    don_vi = "SHR hiệu chỉnh (Fine–Gray)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Gãy xương khi có tử vong cạnh tranh", don_vi, "ct_shr", "G6",
+                       "Tăng hazard dưới phân phối — đọc cùng tỷ lệ mắc tích luỹ theo nhóm"),
+                 _dong("Gãy xương — hazard theo nguyên nhân", "HR theo nguyên nhân (Cox)", "ct_hr_nn", "G6",
+                       "Hướng nguyên nhân; gần SHR khi tử vong không khác giữa hai nhóm"),
+                 _dong("Nhóm nhỏ: nữ", "SHR hiệu chỉnh", "ct_shr", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", "SHR hiệu chỉnh", "ct_shr", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: SHR thô", "SHR (Fine–Gray không hiệu chỉnh)", "ct_shr", "G6_DN_tho",
+                       "Gần SHR hiệu chỉnh khi nhiễu đo được ít")],
+        "muc_2": ("Dùng PPI kéo dài đi kèm hazard dưới phân phối của gãy xương cao hơn (SHR hiệu chỉnh {ct_shr}; KTC "
+                  "95% {ct_shr_duoi}–{ct_shr_tren}; p = {ct_shr_p}), với {ct_bien_co} ca gãy xương và {ct_canh_tranh} "
+                  "ca tử vong trước gãy xương trong {n} người. Tỷ lệ mắc tích luỹ gãy xương ở tháng 36 là "
+                  "{ct_cif1_cuoi}% ở nhóm dùng PPI kéo dài so với {ct_cif0_cuoi}% ở nhóm không dùng — đây là nguy cơ "
+                  "tuyệt đối đã tính tử vong cạnh tranh, khác 1 − Kaplan–Meier. HR theo nguyên nhân của gãy xương là "
+                  "{ct_hr_nn} (KTC 95% {ct_hr_nn_duoi}–{ct_hr_nn_tren}). Hai trục được báo tách riêng: ý nghĩa thống "
+                  "kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Ước lượng cùng chiều với phân tích gộp quan sát của Zhou và cộng sự (2016): gãy xương mọi vị trí RR "
+                  "1,33 (KTC 95% 1,15–1,54) ở người dùng PPI (PMID 26462494). Bài đó báo RR từ các nghiên cứu không "
+                  "mô hình hoá tử vong cạnh tranh, nên chỉ đối chiếu chiều và độ lớn; tác giả chưa đọc toàn văn bài "
+                  "này."),
+        "muc_4": ("Điểm mạnh: mô hình hoá tử vong là biến cố cạnh tranh, báo cả SHR lẫn HR theo nguyên nhân như khuyến "
+                  "cáo (Latouche 2013, PMID 23415868), cỡ mẫu {n} người, kiểm chéo R khớp. Hạn chế: nhiễu do chỉ định "
+                  "và nhiễu tồn dư của thiết kế hồi cứu có thể làm SHR cao hơn thực; SHR gộp tác động lên cả gãy xương "
+                  "lẫn tử vong nên không đọc theo hướng nguyên nhân; giả định hazard dưới phân phối tỷ lệ; kết quả chỉ "
+                  "khái quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: cân nhắc rà soát chỉ định PPI kéo dài ở người cao tuổi có nguy cơ gãy xương; "
+                  "chưa đủ để đổi khuyến cáo khi chưa có thử nghiệm ngừng thuốc. Hướng tiếp: thuần tập nhiều cơ sở có "
+                  "dữ liệu mật độ xương.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {n} người ({ct_bien_co} ca gãy xương, {ct_canh_tranh} ca tử vong "
+                                            "trước gãy xương), dùng PPI kéo dài đi kèm hazard dưới phân phối của gãy "
+                                            "xương cao hơn: SHR hiệu chỉnh {ct_shr} (KTC 95% {ct_shr_duoi}–"
+                                            "{ct_shr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, dùng PPI kéo dài liên quan với nguy cơ "
+                                            "tuyệt đối gãy xương cao hơn khi đã tính tử vong cạnh tranh."),
+        r"khong chua ket cuc phu": ("Tử vong trước gãy xương báo bằng HR theo nguyên nhân; tỷ lệ mắc tích luỹ gãy "
+                                    "xương ở tháng 12, 24, 36 mô tả theo nhóm"),
+        r"mesh terms": "Proton Pump Inhibitors; Fractures, Bone; Aged; Risk Assessment; Proportional Hazards Models"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "PPI kéo dài và nguy cơ gãy xương khi có tử vong cạnh tranh",
+        "ly_do": ("Phân tích nguy cơ cạnh tranh theo SAP, SHR hiệu chỉnh {ct_shr} (KTC 95% {ct_shr_duoi}–"
+                  "{ct_shr_tren}); kiểm chéo R khớp. Còn vài điểm trình bày."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
+                      ("Kết quả — tỷ lệ mắc tích luỹ", "Thêm đường Aalen–Johansen theo nhóm và số người còn nguy cơ "
+                                                       "theo mốc"),
+                      ("Phương pháp — giả định", "Báo kiểm định hazard dưới phân phối tỷ lệ")],
+        "cau_hoi": ["Tử vong trước gãy xương có khác giữa hai nhóm không và điều đó ảnh hưởng SHR thế nào?",
+                    "Vì sao chọn SHR làm ước lượng chính thay cho HR theo nguyên nhân?"]}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": ket_cuc}
+    ct["ho_so_tron_vong"] = hs
+    return ct
+
+
+#: 06/12/2026 (M3): tham số kịch bản IPTW — N theo `co_mau_bien_the.co_mau_iptw` (p0 0,08, RR 1,33 ⇒ p1 0,1064; tỷ lệ
+#: điều trị 0,3; c-statistic 0,70; ATE; α 0,05; lực 0,80 ⇒ 5653 người, VIF 1,275), bù 10% hồ sơ thiếu ⇒ 6282. Bộ sinh
+#: `gia_lap_tron_vong._sinh_diem_xu_huong`: điều trị và kết cục cùng phụ thuộc tuổi, corticoid, loãng xương (nhiễu do
+#chỉ : định), RR điều kiện 1,33.
+DIEM_XU_HUONG = {"n_phan_tich": 5653, "n_tuyen": 6282, "ty_le_dieu_tri": 0.3, "c": 0.70, "p0": 0.08, "rr": 1.33,
+                 "p1": 0.1064, "bo_hs": 0.10,
+                 "he_so_xu_huong": {"tuoi": 0.04, "corticoid": 0.9, "loang_xuong": 0.7},
+                 "he_so_ket_cuc": {"tuoi": 0.02, "corticoid": 0.5, "loang_xuong": 0.6}}
+
+
+def _diem_xu_huong(coh: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THUẦN TẬP PHÂN TÍCH BẰNG IPTW (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ là một PR:
+    hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ diem_xu_huong, M3).
+
+    Kế thừa thuần tập PPI–gãy xương (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc). Bản gốc hiệu chỉnh nhiễu bằng
+    hồi quy Poisson vững (RR có điều kiện); ở đây cùng câu hỏi tác hại được trả lời bằng trọng số nghịch đảo xác suất
+    điều trị theo điểm xu hướng: điểm xu hướng là xác suất được kê PPI kéo dài theo tuổi, corticoid toàn thân, loãng
+    xương (biến gây nhiễu định trước trên DAG); ước lượng chính là hiệu nguy cơ biên có trọng số (ATE), báo kèm RR/OR có
+    trọng số, cân bằng (|SMD| < 0,1), chồng lấn và cỡ mẫu hiệu dụng. Bộ sinh dữ liệu tạo nhiễu do chỉ định thật (điều
+    trị và kết cục cùng phụ thuộc ba biến). Khối `gate_params.G1.bien_the_thiet_ke` mã «propensity_weighting» ⇒ G3 theo
+    bộ tính Austin 2021 (N_RCT × VIF). Mọi số liệu là MÔ PHỎNG."""
+    p = DIEM_XU_HUONG
+    hb = ["tuoi", "corticoid", "loang_xuong"]
+    dx = {"nhom": "ppi_dai_han", "ket_cuc": "gay_xuong_3nam", "ty_le_dieu_tri": p["ty_le_dieu_tri"],
+          "he_so_xu_huong": dict(p["he_so_xu_huong"]), "he_so_ket_cuc": dict(p["he_so_ket_cuc"]), "p0": p["p0"],
+          "rr": p["rr"]}
+    ct = _sao(coh, id_test="cohort_iptw", goc="thuan_tap_phoi_nhiem", nen_g0_tu="thuan_tap_phoi_nhiem",
+              mo_ta="Thuần tập hồi cứu, trọng số nghịch đảo xác suất điều trị theo điểm xu hướng (IPTW, ATE)",
+              tieu_de=("Sử dụng thuốc ức chế bơm proton kéo dài và nguy cơ gãy xương ở người từ 60 tuổi điều trị ngoại "
+                       "trú: nghiên cứu thuần tập hồi cứu với trọng số nghịch đảo xác suất điều trị theo điểm xu "
+                       "hướng"),
+              bien_the={"diem_xu_huong": dx})
+    # định nghĩa thay thế LIÊN TỤC của phơi nhiễm (so_thang_ppi, SAP §9 của gốc) chỉ chạy được với hồi quy — IPTW cần
+    # nhóm nhị phân ⇒ khai lại là biến mô tả Bảng 1 (cùng cách kịch bản nguy cơ cạnh tranh); bộ sinh dữ liệu vẫn sinh
+    # số tháng SAU nhóm phơi nhiễm đã tạo lại nên hai biến nhất quán (≥ 12 tháng ⇔ dùng PPI kéo dài)
+    bs = ct["bien_so"]
+    bs["ma_tran"] = [d for d in bs["ma_tran"] if d[3] != "so_thang_ppi"] + [
+        ("1", "Số tháng dùng PPI liên tục trước ngày bắt đầu theo dõi", "mo_ta", "so_thang_ppi", "lien_tuc", "PN2",
+         "Đơn thuốc cấp phát", "Đặc điểm nền (Bảng 1)")]
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    g0.update({"hypothesis_h0": ("Nguy cơ gãy xương 3 năm nếu cả quần thể dùng PPI kéo dài bằng nguy cơ nếu cả quần "
+                                 "thể không dùng (hiệu nguy cơ biên bằng 0)"),
+               "hypothesis_h1": ("Nguy cơ gãy xương 3 năm nếu cả quần thể dùng PPI kéo dài khác nguy cơ nếu cả quần "
+                                 "thể không dùng (hiệu nguy cơ biên khác 0)")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi tác hại (G0 harm) với phơi nhiễm không thể phân bổ ngẫu nhiên — thuần tập hồi "
+                               "cứu từ hồ sơ có sẵn; người được kê PPI kéo dài thường lớn tuổi hơn, dùng corticoid và "
+                               "đã loãng xương (nhiễu do chỉ định), nên cân bằng hai nhóm bằng trọng số nghịch đảo xác "
+                               "suất điều trị theo điểm xu hướng và ước lượng hiệu nguy cơ biên cho cả quần thể"),
+        "secondary_outcomes": ["Tỷ số nguy cơ và tỷ số chênh có trọng số của gãy xương 3 năm",
+                               "Gãy cổ xương đùi trong 3 năm"]})
+    g1["estimand"] = {**g1["estimand"],
+                      "population_summary_measure": ("Hiệu nguy cơ biên gãy xương 3 năm có trọng số IPTW (ATE — cả "
+                                                     "quần thể nghiên cứu), kèm tỷ số nguy cơ có trọng số")}
+    g1["bien_the_thiet_ke"] = {
+        "ma": "propensity_weighting",
+        "ly_do": ("Phơi nhiễm do bác sĩ chỉ định theo đặc điểm người bệnh (tuổi, corticoid, loãng xương) cũng là yếu "
+                  "tố nguy cơ gãy xương — nhiễu do chỉ định; IPTW tạo quần thể giả cân bằng các biến gây nhiễu đo "
+                  "được, kiểm được cân bằng trước khi xem kết cục, và cho ước lượng biên đọc được như hiệu nguy cơ "
+                  "tuyệt đối"),
+        "uoc_luong": ("ATE — hiệu nguy cơ nếu cả quần thể nghiên cứu dùng so với không dùng PPI kéo dài, vì câu "
+                      "hỏi rà soát kê PPI áp cho mọi người từ 60 tuổi khám ngoại trú; ATT báo ở phân tích độ nhạy"),
+        "mo_hinh_diem_xu_huong": ("Hồi quy logistic của dùng PPI kéo dài theo tuổi (tuyến tính), corticoid toàn thân "
+                                  "và loãng xương trước đó — các biến gây nhiễu định trước trên DAG; không đưa biến "
+                                  "trung gian hay biến chỉ liên quan điều trị"),
+        "can_bang": ("Hiệu chuẩn hoá tuyệt đối có trọng số < 0,1 cho từng biến (Austin 2009); còn lệch ⇒ báo cáo là vi "
+                     "phạm giả định, không đổi mô hình sau khi xem kết cục"),
+        "chong_lan": ("Báo khoảng điểm xu hướng chung và số người ngoài khoảng, trọng số lớn nhất và cỡ mẫu hiệu dụng "
+                      "Kish theo nhóm; không cắt trọng số trong phân tích chính"),
+        "co_mau": {
+            "phuong_phap": ("Austin 2021 — N = ⌈N_RCT × VIF⌉: N_RCT so sánh hai tỷ lệ phân bổ không bằng nhau (Fleiss "
+                            "1980), VIF của trọng số ATE theo tỷ lệ điều trị và c-statistic của mô hình điểm xu hướng"),
+            "nguon": ("PMID 34510501 (Austin 2021); PMID 26625475 (Fleiss 1980); p0 8% và RR 1,33 từ Zhou 2016 (PMID "
+                      "26462494) ⇒ p1 10,64%; tỷ lệ điều trị 0,3 và c-statistic 0,70 giả định, chưa có số liệu tại cơ "
+                      "sở"),
+            "ket_qua": f"{p['n_phan_tich']} người phân tích được; lực 80,0%",
+            "tham_so": {"ket_cuc": "nhi_phan", "p0": p["p0"], "p1": p["p1"], "ty_le_dieu_tri": p["ty_le_dieu_tri"],
+                        "c_statistic": p["c"], "trong_so": "ATE", "n": p["n_phan_tich"], "alpha": 0.05,
+                        "luc": 0.80}}}
+    g3.update({"powered_for_outcome": g1["primary_outcome"]["name"], "confirmed_n": p["n_tuyen"], "dropout": p["bo_hs"],
+               "software": "run_g3_auto.py (bộ tính điểm xu hướng IPTW — Austin 2021)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Austin 2021 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 10% hồ sơ thiếu dữ liệu theo "
+                                        f"dõi ⇒ {p['n_tuyen']} hồ sơ")})
+    hs = copy.deepcopy(coh["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "PPI kéo dài và gãy xương ở người cao tuổi — phân tích điểm xu hướng"}
+    hs["tra_loi_G4"] = [
+        (r"^gia dinh", "Cân bằng sau trọng số |SMD| < 0,1 từng biến gây nhiễu; tính dương — điểm xu hướng hai nhóm "
+                       "chồng lấn, báo số người ngoài khoảng chung; không có nhiễu không đo được (giả định không kiểm "
+                       "được, bàn ở hạn chế)"),
+        (r"kich ban cu the", "Ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho ATE"),
+        *[x for x in hs["tra_loi_G4"] if x[0] not in (r"^gia dinh", r"kich ban cu the")]]
+    ts = {"loai_dac_thu": "diem_xu_huong", "outcome": "gay_xuong_3nam", "nhom": "ppi_dai_han", "covariates": hb,
+          "kieu_ket_cuc": "nhi_phan", "uoc_luong": "ATE"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": "Nguy cơ gãy xương 3 năm: hiệu nguy cơ biên có trọng số IPTW (ATE)", "tham_so": ts},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_att", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Ước lượng ATT (trọng số 1 và e/(1 − e)) thay cho ATE",
+                 "mo_ta": "Độ nhạy: ước lượng ATT (người dùng PPI kéo dài)", "ke_thua": True,
+                 "tham_so": {"uoc_luong": "ATT"}}]
+    don_vi = "Hiệu nguy cơ có trọng số IPTW (ATE, điểm %)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Gãy xương mọi vị trí trong 3 năm", don_vi, "dx_rd", "G6",
+                       "Nguy cơ tuyệt đối tăng thêm nếu cả quần thể dùng PPI kéo dài"),
+                 _dong("Gãy xương mọi vị trí trong 3 năm", "Tỷ số nguy cơ có trọng số IPTW", "dx_rr", "G6",
+                       "Tăng nguy cơ tương đối; đọc cùng hiệu nguy cơ"),
+                 _dong("Nhóm nhỏ: nữ", don_vi, "dx_rd", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", don_vi, "dx_rd", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: ATT", "Hiệu nguy cơ có trọng số IPTW (ATT, điểm %)", "dx_rd", "G6_DN_att",
+                       "Hiệu ứng ở người thực sự được kê PPI kéo dài")],
+        "muc_2": ("Sau trọng số IPTW, hai nhóm cân bằng theo tuổi, corticoid và loãng xương (|SMD| lớn nhất "
+                  "{dx_smd_max}; cỡ mẫu hiệu dụng {dx_ess1} người ở nhóm dùng PPI kéo dài, {dx_ess0} người ở nhóm "
+                  "không dùng). Nếu cả quần thể dùng PPI kéo dài, nguy cơ gãy xương 3 năm cao hơn {dx_rd} điểm phần "
+                  "trăm (KTC 95% {dx_rd_duoi}–{dx_rd_tren}; p = {dx_rd_p}) — {dx_pct1}% so với {dx_pct0}% có trọng số; "
+                  "tỷ số nguy cơ có trọng số {dx_rr} (KTC 95% {dx_rr_duoi}–{dx_rr_tren}), trong {dx_n} người. Hai trục "
+                  "được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": hs["dien_giai"]["muc_3"],
+        "muc_4": ("Điểm mạnh: cân bằng các biến gây nhiễu định trước được kiểm trước khi đọc kết cục, ước lượng biên "
+                  "đọc được như nguy cơ tuyệt đối, cỡ mẫu {dx_n} người tính theo hệ số phóng đại phương sai của trọng "
+                  "số (Austin 2021), kiểm chéo R khớp. Hạn chế: IPTW chỉ cân bằng biến gây nhiễu ĐO ĐƯỢC — nhiễu không "
+                  "đo (thể trạng, té ngã, liều PPI) vẫn có thể làm ước lượng cao hơn thực; sai số chuẩn sandwich coi "
+                  "trọng số là cố định nên KTC có thể hơi rộng; phân loại phơi nhiễm từ đơn cấp phát; kết quả chỉ khái "
+                  "quát cho người từ 60 tuổi khám ngoại trú ở cơ sở tương tự."),
+        "muc_5": hs["dien_giai"]["muc_5"]}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {dx_n} người, sau trọng số IPTW (|SMD| lớn nhất {dx_smd_max}), dùng "
+                                            "PPI kéo dài đi kèm nguy cơ gãy xương 3 năm cao hơn {dx_rd} điểm phần trăm "
+                                            "(KTC 95% {dx_rd_duoi}–{dx_rd_tren}); tỷ số nguy cơ có trọng số {dx_rr} "
+                                            "(KTC 95% {dx_rr_duoi}–{dx_rr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người từ 60 tuổi khám ngoại trú, sau cân bằng nhiễu do chỉ định bằng "
+                                            "điểm xu hướng, dùng PPI kéo dài liên quan với nguy cơ gãy xương cao hơn; "
+                                            "hiệu số tuyệt đối nhỏ. Cần rà chỉ định khi kê PPI kéo dài."),
+        r"mesh terms": "Proton Pump Inhibitors; Fractures, Bone; Aged; Propensity Score; Cohort Studies"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "PPI kéo dài và gãy xương ở người từ 60 tuổi — phân tích điểm xu hướng",
+        "ly_do": ("IPTW theo SAP đã khoá, cân bằng đạt (|SMD| lớn nhất {dx_smd_max}); hiệu nguy cơ {dx_rd} điểm phần "
+                  "trăm (KTC 95% {dx_rd_duoi}–{dx_rd_tren}); kiểm chéo R khớp. Còn vài điểm trình bày."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Thay bằng thuật ngữ MeSH"),
+                      ("Kết quả — cân bằng", "Thêm biểu đồ SMD trước/sau trọng số (love plot) và phân bố điểm xu hướng "
+                                             "theo nhóm"),
+                      ("Phương pháp — trọng số", "Báo trọng số lớn nhất và lý do không cắt trọng số")],
+        "cau_hoi": ["Có biến gây nhiễu quan trọng nào chưa đo (thể trạng, té ngã) và chiều sai lệch dự kiến?",
+                    "Vì sao chọn ATE làm ước lượng chính thay cho ATT?"]}
+    ct["ho_so_tron_vong"] = hs
+    return ct
+
+
+#: 06/12/2026 (phần B M4 — kịch bản trọn vòng kết cục ĐẾM): tham số MÔ PHỎNG. Tỷ suất nền r0 = 0,10 liều bỏ lỡ mỗi ngày
+#: lấy từ Vrijens 2008 (PMID 18480115: hộp thuốc điện tử của 4783 người tăng huyết áp — người còn dùng thuốc bỏ khoảng
+#: 10% liều đã kê mỗi ngày); IRR 0,80 (giảm 20% liều bỏ lỡ) là MCID do chủ nhiệm ấn định; tham số phân tán k = 1,0
+#: (NB2, Var = μ + kμ²) là giả định thận trọng, chưa có số liệu tại cơ sở. Zhu & Lakkis 2014 (PMID 24038204) phương
+#: pháp 3, thời gian theo dõi kỳ vọng 170 ngày (lịch 182 ngày, khoảng 10% ngừng sớm) ⇒ 336 người mỗi nhóm, 672 phân
+#: tích được, lực 80%; bù 5% người không có số liệu theo dõi nào ⇒ tuyển 708. Bộ sinh: 10% người ngừng ở ngày đều trong
+#: [14, 182), γ ~ Gamma(1/k, k), số liều bỏ lỡ ~ Poisson(r0 · IRR^nhóm · t · γ).
+NHI_THUC_AM = {"n_phan_tich": 672, "n_tuyen": 708, "r0": 0.10, "irr": 0.80, "k": 1.0, "mu_t": 170, "toi_da": 182,
+               "bo_cuoc": 0.10, "bo_cuoc_som": 14, "mat_han": 0.05}
+
+
+def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM NGẪU NHIÊN KẾT CỤC ĐẾM (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ là một
+    PR: hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ nhi_thuc_am, M4).
+
+    Kế thừa RCT tin nhắn nhắc uống thuốc (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề
+    riêng `tieu_de`); khác từ G1: kết cục chính là SỐ LIỀU thuốc hạ áp bỏ lỡ ghi bằng hộp thuốc điện tử trong thời gian
+    theo dõi thực — kết cục đếm, quá phân tán (người bỏ nhiều, người không bỏ liều nào), thời gian theo dõi khác nhau
+    khi ngừng sớm. Phân tích chính: hồi quy nhị thức âm NB2 liên kết log, offset log số ngày theo dõi (vai «thoi_gian»
+    của ma trận), hiệu chỉnh tuổi và giới theo SAP §5; ước lượng chính là tỷ số tỷ suất (IRR) của nhóm. Độ nhạy: không
+    hiệu chỉnh. Khối `gate_params.G1.bien_the_thiet_ke` mã «count_outcome» ⇒ G3 theo bộ tính Zhu & Lakkis 2014. Mọi số
+    liệu là MÔ PHỎNG."""
+    p = NHI_THUC_AM
+    nt = p["n_tuyen"] // 2
+    nb = _sao(rct, id_test="rct_nhi_thuc_am", goc="rct_nhi_phan", nen_g0_tu="rct_nhi_phan",
+              mo_ta="RCT kết cục đếm: số liều thuốc bỏ lỡ trong 6 tháng — hồi quy nhị thức âm, offset log thời gian",
+              tieu_de=("Tin nhắn nhắc uống thuốc và số liều thuốc hạ áp bỏ lỡ trong 6 tháng ở người tăng huyết áp điều "
+                       "trị ngoại trú: thử nghiệm ngẫu nhiên có đối chứng"),
+              bien_the={"nhi_thuc_am": {"ket_cuc": "so_lieu_bo_lo", "thoi_gian": "so_ngay_theo_doi",
+                                        "hoan_thanh": "theo_doi_du", "r0": p["r0"], "irr": p["irr"], "k": p["k"],
+                                        "toi_da": p["toi_da"], "bo_cuoc": p["bo_cuoc"],
+                                        "bo_cuoc_som": p["bo_cuoc_som"]}})
+    nb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_ngau_nhien", "text", "Ngày ngẫu nhiên hoá", "", "date_dmy", "", ""),
+            ("nhom", "radio", "Nhóm phân bổ", "1, Tin nhắn nhắc uống thuốc | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("so_ngay_theo_doi", "text", "Số ngày theo dõi bằng hộp thuốc điện tử (từ ngẫu nhiên hoá đến lần đọc hộp "
+             "cuối)", "", "integer", "1", str(p["toi_da"])),
+            ("theo_doi_du", "radio", "Hoàn thành 6 tháng theo dõi", "1, Đủ 182 ngày | 0, Ngừng theo dõi trước 6 tháng",
+             "", "", ""),
+            ("so_lieu_bo_lo", "text", "Số liều thuốc hạ áp bỏ lỡ trong thời gian theo dõi (hộp thuốc điện tử)", "",
+             "integer", "0", str(p["toi_da"])),
+            ("bien_co_bat_loi", "radio", "Có biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì "
+             "tin nhắn)", "0, Không | 1, Có", "", "", "")],
+        "ma_tran": [
+            ("1", "số liều thuốc hạ áp bỏ lỡ", "ket_cuc_chinh", "so_lieu_bo_lo", "dem", "C1",
+             "Hộp thuốc điện tử ghi mỗi lần mở nắp; liều bỏ lỡ là ngày không mở hộp trong khung giờ uống thuốc đã kê",
+             "SAP §4 kết cục chính"),
+            ("1", "thời gian theo dõi", "thoi_gian", "so_ngay_theo_doi", "lien_tuc", "T1",
+             "Số ngày hộp thuốc điện tử ghi nhận, từ ngẫu nhiên hoá đến lần đọc hộp cuối",
+             "SAP §4 offset log thời gian theo dõi"),
+            ("1", "nhóm nhận tin nhắn nhắc uống thuốc", "phoi_nhiem", "nhom", "nhi_phan", "R1", "danh sách ngẫu nhiên",
+             "SAP §4 nhóm so sánh"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
+            ("1", "hoàn thành 6 tháng theo dõi", "mo_ta", "theo_doi_du", "nhi_phan", "F1", "phiếu theo dõi",
+             "Mô tả ngừng theo dõi sớm (CONSORT 2025 mục 13)"),
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+             "SAP §15 tổn hại")]}
+    g0, g1, g3 = nb["pi"]["G0"], nb["pi"]["G1"], nb["pi"]["G3"]
+    # Tên kết cục nêu cả KHÁI NIỆM (tuân thủ dùng thuốc — miền đo mà truy vấn G0 kế thừa phủ bằng "Medication
+    # Adherence"[MeSH]) lẫn CÁCH ĐO (số liều bỏ lỡ); chỉ ghi cách đo thì G0-AUTO-08 không đối chiếu được khái niệm.
+    ket_cuc = "Số liều thuốc hạ áp bỏ lỡ (chỉ số tuân thủ dùng thuốc)"
+    do_kc = ("Số liều bỏ lỡ ghi bằng hộp thuốc điện tử trên số ngày theo dõi thực (tỷ suất liều bỏ lỡ mỗi ngày theo "
+             "dõi)")
+    # SPIRIT 2025 mục 16 đòi THỜI ĐIỂM đánh giá: bộ sinh viết «đánh giá tại <mốc>» ⇒ mốc mở đầu bằng tháng
+    moc = ("Tháng 6 (182 ngày) — số liều bỏ lỡ cộng dồn từ ngẫu nhiên hoá, hoặc đến lần đọc hộp cuối khi ngừng theo "
+           "dõi sớm")
+    g0.update({
+        "outcomes": [f"{ket_cuc} trong 6 tháng theo hộp thuốc điện tử (tỷ suất mỗi ngày theo dõi)",
+                     "Tỷ lệ người không bỏ liều nào trong thời gian theo dõi", "Biến cố bất lợi trong 6 tháng"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Tỷ suất liều bỏ lỡ ở nhóm tin nhắn bằng nhóm chăm sóc thường quy (tỷ số tỷ suất bằng 1)",
+        "hypothesis_h1": "Tỷ suất liều bỏ lỡ ở nhóm tin nhắn khác nhóm chăm sóc thường quy (tỷ số tỷ suất khác 1)",
+        "expected_direction": "Nhóm tin nhắn bỏ lỡ ít liều hơn (tỷ số tỷ suất nhỏ hơn 1)",
+        "novelty_justification": vi("Vrijens 2008 (PMID 18480115) theo dõi hộp thuốc điện tử cho thấy người dùng thuốc "
+                                    "hạ áp bỏ khoảng 10% liều mỗi ngày; TEXT4BP (PMID 35342691) đo huyết áp chứ không "
+                                    "đếm liều bỏ lỡ; chưa có thử nghiệm tại Việt Nam đếm liều bỏ lỡ bằng hộp thuốc "
+                                    "điện tử khi nhận tin nhắn nhắc uống thuốc"),
+        "finer_feasible": f"Đạt — {p['n_tuyen']} người tuyển liên tiếp tại phòng khám ngoại trú trong 12 tháng"})
+    g1.update({
+        "design_rationale": vi("Câu hỏi điều trị (G0 treatment/superiority) — thử nghiệm ngẫu nhiên song song 2 nhánh, "
+                               "tỷ lệ 1:1; kết cục là SỐ liều bỏ lỡ (đếm, quá phân tán, thời gian theo dõi khác nhau "
+                               "khi ngừng sớm) nên phân tích bằng hồi quy nhị thức âm có offset log thời gian theo "
+                               "dõi"),
+        "objectives": ["So sánh tỷ suất liều thuốc hạ áp bỏ lỡ trong 6 tháng (hộp thuốc điện tử) giữa nhóm nhận tin "
+                       "nhắn nhắc uống thuốc và nhóm chăm sóc thường quy"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc có làm giảm số liều "
+                              "thuốc hạ áp bỏ lỡ trong 6 tháng so với chăm sóc thường quy không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "đếm"},
+        "secondary_outcomes": ["Tỷ lệ người không bỏ liều nào trong thời gian theo dõi",
+                               "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn)"],
+        "follow_up_schedule": ("Ngẫu nhiên hoá (phát hộp thuốc điện tử), đọc hộp ở tháng 2, tháng 4 và tháng 6 (± 2 "
+                               "tuần)"),
+        "study_schema_timeline": ("Sàng lọc → ngẫu nhiên hoá, phát hộp thuốc điện tử → can thiệp 6 tháng → đọc hộp "
+                                  "tháng 2, 4 và 6"),
+        "critical_to_quality": ("Hộp thuốc điện tử hoạt động và đọc được ở mọi lần tái khám; ghi đúng ngày ngừng theo "
+                                "dõi khi người tham gia ngừng sớm"),
+        "data_collection_method": ("Điều dưỡng nghiên cứu phát hộp thuốc điện tử lúc ngẫu nhiên hoá, đọc dữ liệu hộp ở "
+                                   "tháng 2, 4 và 6; ghi số ngày theo dõi thực và số liều bỏ lỡ"),
+        "evidence_summary": ("Vrijens 2008: hộp thuốc điện tử của 4783 người tăng huyết áp trong 21 nghiên cứu pha IV "
+                             "— người còn dùng thuốc bỏ khoảng 10% liều đã kê mỗi ngày (PMID 18480115); TEXT4BP: 200 "
+                             "người tăng huyết áp ở Nepal, tin nhắn 3 lần mỗi tuần trong 3 tháng, hiệu huyết áp tâm "
+                             "thu điều chỉnh −6,50 mmHg (KTC 95% −12,6 đến −0,33) sau 3 tháng (PMID 35342691)"),
+        "knowledge_gap": ("Thiếu thử nghiệm tại Việt Nam đo trực tiếp số liều thuốc hạ áp bỏ lỡ bằng hộp thuốc điện tử "
+                          "khi nhận tin nhắn nhắc uống thuốc"),
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Tin nhắn nhắc uống thuốc so với chăm sóc thường quy",
+                     "variable": "Số liều thuốc hạ áp bỏ lỡ trên số ngày theo dõi bằng hộp thuốc điện tử",
+                     "intercurrent_events_strategy": ("Treatment-policy cho ngừng nhận tin nhắn hoặc đổi thuốc; người "
+                                                      "ngừng theo dõi sớm đóng góp số liều bỏ lỡ và số ngày đã theo "
+                                                      "dõi (offset log), không điền khuyết"),
+                     "population_summary_measure": ("Tỷ số tỷ suất liều bỏ lỡ (tin nhắn / chăm sóc thường quy), hiệu "
+                                                    "chỉnh tuổi và giới")},
+        "bien_the_thiet_ke": {
+            "ma": "count_outcome",
+            "ly_do": ("Kết cục là số liều bỏ lỡ — số đếm quá phân tán (nhiều người không bỏ liều nào, một số người bỏ "
+                      "nhiều) với thời gian theo dõi khác nhau giữa người; hồi quy nhị thức âm có offset log thời gian "
+                      "giữ thông tin số lượng và dùng mọi ngày đã theo dõi"),
+            "ket_cuc_dem": "Số liều thuốc hạ áp bỏ lỡ ghi bằng hộp thuốc điện tử, số nguyên từ 0",
+            "thoi_gian_theo_doi": ("Số ngày hộp thuốc điện tử ghi nhận từ ngẫu nhiên hoá đến lần đọc hộp cuối (tối đa "
+                                   "182 ngày); vào mô hình qua offset log"),
+            "phan_tan": ("NB2: phương sai = μ + kμ², k ước lượng hợp lý cực đại; báo kiểm định tỷ số hợp lý so với "
+                         "Poisson"),
+            "so_khong": ("Báo số người có 0 liều bỏ lỡ quan sát được so với kỳ vọng theo mô hình; không dùng mô hình "
+                         "zero-inflated khi SAP không khai"),
+            "co_mau": {
+                "phuong_phap": ("Zhu & Lakkis 2014 — so sánh hai tỷ suất nhị thức âm, phương pháp 3 (phương sai dưới "
+                                "H0 theo tỷ suất gộp), xấp xỉ chuẩn trên thang log"),
+                "nguon": ("PMID 24038204 (Zhu & Lakkis 2014); tỷ suất nền 0,10 liều bỏ lỡ mỗi ngày theo Vrijens 2008 "
+                          "(PMID 18480115); tỷ số tỷ suất 0,80 là MCID do chủ nhiệm ấn định; k = 1,0 và thời gian theo "
+                          "dõi kỳ vọng 170 ngày là giả định, chưa có số liệu tại cơ sở"),
+                "ket_qua": (f"{p['n_phan_tich']} người phân tích được ({p['n_phan_tich'] // 2} mỗi nhóm); lực "
+                            "80,0%"),
+                "tham_so": {"r0": p["r0"], "irr": p["irr"], "k": p["k"], "mu_t": p["mu_t"],
+                            "n": p["n_phan_tich"], "alpha": 0.05, "luc": 0.80}}}})
+    g3.update({"effect_type": "RR", "effect_size": p["irr"], "p0": p["r0"], "dropout": p["mat_han"],
+               "p0_source": ("PMID: 18480115 (Vrijens 2008) — tỷ suất nền 0,10 liều bỏ lỡ mỗi ngày theo dõi; là tỷ "
+                             "SUẤT của bộ tính nhị thức âm (Zhu & Lakkis 2014), công thức hai tỷ lệ của mã chuỗi chỉ "
+                             "để đối chiếu"),
+               "effect_source": ("MCID do chủ nhiệm ấn định: tỷ số tỷ suất liều bỏ lỡ 0,80 (giảm 20%) — mức thay đổi "
+                                 "tuân thủ có ý nghĩa với người tăng huyết áp; nền tỷ suất theo Vrijens 2008 (PMID "
+                                 "18480115)"),
+               "dropout_source": ("Giả định 5% người không có số liệu theo dõi nào sau ngẫu nhiên hoá (không nhận hoặc "
+                                  "làm mất hộp thuốc điện tử) — chưa có nguồn y văn; người ngừng sớm vẫn phân tích nhờ "
+                                  "offset log thời gian"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính nhị thức âm Zhu & Lakkis 2014)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Zhu & Lakkis 2014 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 5% không có số liệu theo dõi ⇒ "
+                                        f"{p['n_tuyen']} người ({nt} mỗi nhóm)")})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và số liều thuốc hạ áp bỏ lỡ trong 6 tháng"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999974"}
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ghi "
+                             "theo phiếu biến cố, so theo nhóm phân bổ"),
+        (r"^gia dinh", "Số liều bỏ lỡ theo phân phối nhị thức âm NB2 (phương sai = μ + kμ²); log tỷ suất tuyến tính "
+                       "theo nhóm và hiệp biến; offset log thời gian đúng (tỷ suất không đổi theo thời gian theo dõi); "
+                       "kiểm định tỷ số hợp lý so với Poisson; số người có 0 liều bỏ lỡ quan sát so với kỳ vọng"),
+        *[x for x in hs["tra_loi_G4"] if x[0] in (r"dag|ly do lam sang", r"nhom nho tien dinh", r"^dieu chinh",
+                                                   r"bien co hiem")],
+        (r"kich ban cu the", "Mô hình nhị thức âm không hiệu chỉnh hiệp biến"),
+        (r"dinh nghia ton hai|harms", "Biến cố bất lợi trong 6 tháng theo dõi: chóng mặt, hạ huyết áp tư thế, phiền vì "
+                                      "tin nhắn"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi ở từng nhóm theo nhóm được phân "
+                                     "bổ; hiệu số nguy cơ kèm KTC 95%, mang tính mô tả"),
+        (r"cai thien va theo doi tuan thu", "Theo dõi tỷ lệ tin nhắn gửi thành công theo kế hoạch; dữ liệu hộp thuốc "
+                                            "điện tử đọc ở tháng 2, 4 và 6 là kết cục chính, không dùng để can thiệp")]
+    ts_nb = {"loai_dac_thu": "nhi_thuc_am", "outcome": "so_lieu_bo_lo", "nhom": "nhom", "covariates": ["tuoi", "gioi"],
+             "thoi_gian_phoi_nhiem": "so_ngay_theo_doi"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Số liều bỏ lỡ: tỷ số tỷ suất nhóm (nhị thức âm NB2, offset log số ngày theo dõi, hiệu "
+                           "chỉnh tuổi, giới)"), "tham_so": ts_nb},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Mô hình nhị thức âm không hiệu chỉnh hiệp biến",
+                 "mo_ta": "Độ nhạy: tỷ số tỷ suất thô (nhị thức âm không hiệu chỉnh)", "ke_thua": True,
+                 "tham_so": {"covariates": []}}]
+    don_vi = "Tỷ số tỷ suất liều bỏ lỡ (tin nhắn / chăm sóc thường quy), hiệu chỉnh"
+    hs["dien_giai"] = {
+        "bang": [_dong("Số liều thuốc hạ áp bỏ lỡ trong 6 tháng", don_vi, "nb_irr", "G6",
+                       "Nhỏ hơn 1 là nhóm tin nhắn bỏ lỡ ít liều hơn trên mỗi ngày theo dõi; KTC 95% so với MCID "
+                       "0,80: {nb_mcid}"),
+                 _dong("Nhóm nhỏ: nữ", don_vi, "nb_irr", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", don_vi, "nb_irr", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: không hiệu chỉnh", "Tỷ số tỷ suất thô (nhị thức âm)", "nb_irr", "G6_DN_tho",
+                       "Gần ước lượng hiệu chỉnh vì ngẫu nhiên hoá cân bằng tuổi, giới")],
+        "muc_2": ("Tỷ suất liều bỏ lỡ ở nhóm tin nhắn bằng {nb_irr} lần nhóm chăm sóc thường quy (tỷ số tỷ suất hiệu "
+                  "chỉnh; KTC 95% {nb_irr_duoi}–{nb_irr_tren}; p = {nb_irr_p}), với {nb_bien_co1} liều bỏ lỡ trong "
+                  "{nb_ngay1} ngày theo dõi ở nhóm tin nhắn so với {nb_bien_co0} liều trong {nb_ngay0} ngày ở nhóm "
+                  "chăm sóc thường quy (tỷ suất thô {nb_ty_suat1} so với {nb_ty_suat0} liều mỗi ngày), trong {nb_n} "
+                  "người. Dữ liệu quá phân tán rõ (θ = {nb_theta}; kiểm định tỷ số hợp lý so với Poisson "
+                  "{nb_lr_p}), nên mô hình Poisson sẽ cho KTC hẹp giả. Về ý nghĩa lâm sàng, KTC 95% đặt cạnh MCID "
+                  "là tỷ số tỷ suất 0,80 (giảm 20%) chủ nhiệm ấn định khi tính cỡ mẫu: {nb_mcid}. Hai trục được báo "
+                  "tách riêng: ý nghĩa thống kê không "
+                  "đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Vrijens và cộng sự (2008) theo dõi hộp thuốc điện tử của 4783 người tăng huyết áp và thấy người còn "
+                  "dùng thuốc bỏ khoảng 10% liều mỗi ngày (PMID 18480115); tỷ suất thô ở nhóm chăm sóc thường quy ở "
+                  "đây đặt cạnh mức đó. Thử nghiệm TEXT4BP (PMID 35342691) đo huyết áp chứ không đếm liều bỏ lỡ, nên "
+                  "chỉ đối chiếu được chiều tác động; tác giả chưa đọc toàn văn hai bài này."),
+        "muc_4": ("Điểm mạnh: ngẫu nhiên hoá, kết cục đo khách quan bằng hộp thuốc điện tử, mô hình nhị thức âm có "
+                  "offset log giữ người ngừng theo dõi sớm trong phân tích, cỡ mẫu {nb_n} người, kiểm chéo R khớp. Hạn "
+                  "chế: mở hộp không chắc là đã uống thuốc; không làm mù người tham gia; giả định tỷ suất bỏ liều "
+                  "không đổi theo thời gian theo dõi; người ngừng sớm có thể bỏ liều nhiều hơn trước khi ngừng; một "
+                  "cơ sở, nên kết quả chỉ khái quát cho người tăng huyết áp dùng điện thoại di động khám ngoại trú ở "
+                  "cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: tin nhắn nhắc uống thuốc là can thiệp chi phí thấp; giảm liều bỏ lỡ chưa đủ để "
+                  "đổi khuyến cáo khi chưa đo huyết áp và kết cục tim mạch. Hướng tiếp: thử nghiệm nhiều cơ sở đo cả "
+                  "huyết áp và tuân thủ bằng hộp thuốc điện tử.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"ai thuc hien can thiep": ("Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đọc hộp thuốc) cài "
+                                    "lịch gửi tự động theo giờ uống thuốc của từng người, kiểm nhật ký gửi tin hằng "
+                                    "tuần và gửi lại tin bị lỗi"),
+        r"khong dien truoc khi phan tich": ("Trong {nb_n} người được ngẫu nhiên hoá, tỷ số tỷ suất liều bỏ lỡ (tin "
+                                            "nhắn / chăm sóc thường quy) là {nb_irr} (KTC 95% "
+                                            "{nb_irr_duoi}–{nb_irr_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, tin nhắn nhắc uống thuốc so với "
+                                            "chăm sóc thường quy cho tỷ số tỷ suất liều thuốc bỏ lỡ {nb_irr} (KTC 95% "
+                                            "{nb_irr_duoi}–{nb_irr_tren}) trong 6 tháng."),
+        r"khong chua ket cuc phu": ("Tỷ lệ người không bỏ liều nào được mô tả theo nhóm; biến cố bất lợi báo cáo mô tả "
+                                    "theo SAP §15"),
+        r"khong chay gan da tri": ("Không gán đa trị — người ngừng theo dõi sớm đóng góp số liều bỏ lỡ và số ngày đã "
+                                   "theo dõi qua offset log, khớp SAP §6"),
+        r"giai thich sinh hoc": ("Cơ chế giả định là tin nhắn đúng giờ uống thuốc giảm quên liều; nghiên cứu này không "
+                                 "đo nồng độ thuốc trong máu"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với Vrijens 2008 (PMID 18480115) và "
+                                              "TEXT4BP (PMID 35342691); tác giả chưa đọc toàn văn hai bài này"),
+        r"mesh terms": "Hypertension; Text Messaging; Medication Adherence; Antihypertensive Agents; Negative Binomial "
+                       "Distribution"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tin nhắn nhắc uống thuốc và số liều thuốc hạ áp bỏ lỡ trong 6 tháng: thử nghiệm ngẫu nhiên",
+        "thiet_ke": "Thử nghiệm ngẫu nhiên có đối chứng, hai nhánh song song, kết cục đếm",
+        "ly_do": ("Ngẫu nhiên hoá và hồi quy nhị thức âm theo SAP đã khoá; tỷ số tỷ suất {nb_irr} (KTC 95% "
+                  "{nb_irr_duoi}–{nb_irr_tren}) kiểm chéo R khớp. Còn vài điểm trình bày theo CONSORT."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — phân bố", "Bổ sung biểu đồ phân bố số liều bỏ lỡ theo nhóm và số người có 0 liều bỏ "
+                                            "lỡ"),
+                      ("Phương pháp — mô hình", "Nêu rõ offset log thời gian theo dõi và cách ước lượng θ")],
+        "cau_hoi": ["Người ngừng theo dõi sớm có tỷ suất bỏ liều khác người theo dõi đủ 6 tháng không?",
+                    "Mở hộp thuốc điện tử phản ánh việc uống thuốc tới mức nào ở quần thể này?"],
+        "checklist_thieu": ("mục số người ngừng theo dõi sớm theo nhóm, mục tác hại (biến cố bất lợi do tin nhắn), "
+                            "mục tiếp cận đề cương")}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": ("Không làm mù người tham gia; nhiễm chéo (nhóm chứng tự cài nhắc thuốc); mở hộp không đồng "
+                       "nghĩa uống thuốc; ngừng theo dõi sớm có thể liên quan mức bỏ liều"),
+        "bias_controls": ("Ngẫu nhiên hoá theo khối, giấu phân bổ; người đọc hộp thuốc không biết nhánh; phân tích "
+                          "theo ý định điều trị bằng hồi quy nhị thức âm offset log thời gian, giữ người ngừng sớm"),
+        "literature_review": ("Vrijens 2008 (PMID 18480115): người tăng huyết áp bỏ khoảng 10% liều mỗi ngày theo hộp "
+                              "thuốc điện tử; TEXT4BP (PMID 35342691) báo hiệu huyết áp tâm thu sau 3 tháng nhận tin "
+                              "nhắn; chưa có thử nghiệm đếm liều bỏ lỡ tại Việt Nam"),
+        "literature_disagreements": ("Độ lớn tác động khác nhau theo tần suất tin nhắn, thời gian theo dõi và cách đo "
+                                     "tuân thủ"),
+        "summary": ("Bối cảnh: tuân thủ thuốc hạ áp còn thấp. Mục tiêu: so sánh tỷ suất liều bỏ lỡ trong 6 tháng giữa "
+                    "nhóm nhận tin nhắn nhắc thuốc và chăm sóc thường quy. Phương pháp: thử nghiệm ngẫu nhiên hai "
+                    "nhánh, đếm liều bỏ lỡ bằng hộp thuốc điện tử; hồi quy nhị thức âm offset log số ngày theo dõi, "
+                    "ước lượng tỷ số tỷ suất."),
+        "safety_plan": ("Ghi biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ở mỗi lần tái khám; "
+                        "người tham gia rút khỏi nghiên cứu bất kỳ lúc nào; huyết áp ≥ 180/110 mmHg ở bất kỳ lần khám "
+                        "nào chuyển khám ngay"),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; mở hộp không chắc đã uống thuốc; giả định tỷ suất bỏ "
+                        "liều không đổi theo thời gian; chỉ người có điện thoại nhận tin nhắn")}
+    nb["ho_so_tron_vong"] = hs
+    return nb
+
+
+#: 06/12/2026 (phần B M5 — đánh giá cổng G6, bác sĩ duyệt phương án (b)): tham số kịch bản trọn vòng ĐỒNG THUẬN hai
+#: phương pháp đo. Ngưỡng chấp nhận Δ = 10 mmHg là ngưỡng lâm sàng chủ nhiệm ấn định trước; độ chệch μ = 1 mmHg và độ
+#: lệch chuẩn của hiệu σ = 3,8 mmHg là GIẢ ĐỊNH chưa có số liệu tại cơ sở (Altunkan 2007, PMID 17338963, báo hiệu máy
+#: thuỷ ngân − máy cổ tay −2,5 ± 5,3 mmHg nhưng so với máy thuỷ ngân, không so với máy bắp tay tự động). Lu 2016 (PMID
+#: 27838682) với γ = 95%, α = 0,05, lực 80% (lực chính xác, KTC giới hạn √(3s²/n)) ⇒ 148 người phân tích được (lực
+#: 80,2%; bản xấp xỉ t không trung tâm cũ cho 140 — thiếu cỡ mẫu, xem `co_mau_bien_the.luc_bland_altman`); bù 5% không
+#: đủ hai phép đo ⇒ tuyển 156. Bộ sinh:
+#: huyết áp thật ~ N(140, 18) cắt trong [95, 210]; mỗi máy cộng sai số độc lập rồi làm tròn mmHg (`_sinh_dong_thuan`).
+DONG_THUAN = {"n_phan_tich": 148, "n_tuyen": 156, "chech": 1.0, "sd_hieu": 3.8, "nguong": 10.0, "tb_that": 140.0,
+              "sd_that": 18.0, "min_that": 95.0, "max_that": 210.0, "mat_han": 0.05}
+
+
+def _dong_thuan(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """CẮT NGANG ĐỒNG THUẬN HAI PHƯƠNG PHÁP ĐO (06/12/2026 — bác sĩ duyệt phương án (b) của đánh giá cổng G6: «Mỗi họ
+    là một PR: hàm phân tích + họ trong HO_SAP/_HO_SCRIPT + kịch bản giả lập trọn vòng + kiểm chéo R» — họ dong_thuan,
+    M5).
+
+    Kế thừa cắt ngang người tăng huyết áp điều trị ngoại trú (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc,
+    `nen_g0_tu`; tiêu đề riêng `tieu_de`); khác từ G1: mỗi người được đo huyết áp tâm thu bằng máy cổ tay tự động
+    (phương pháp cần đánh giá) và máy bắp tay tự động đã kiểm định (phương pháp so sánh) trong cùng lần khám. Phân tích
+    chính: Bland–Altman (độ chệch, giới hạn đồng thuận 95% kèm KTC, chệch tỷ lệ) đối chiếu ngưỡng chấp nhận ±10 mmHg
+    định trước, kèm ICC(A,1) đồng thuận tuyệt đối. Khối `gate_params.G1.bien_the_thiet_ke` mã «method_agreement» ⇒ G3
+    theo bộ tính Lu 2016. Ma trận khai vai «phep_do_so_sanh» cho máy bắp tay ⇒ G6 lấy cặp phép đo theo ma trận, không
+    đoán theo tên biến. Mọi số liệu là MÔ PHỎNG."""
+    p = DONG_THUAN
+    dl = int(p["nguong"])
+    ten = ("Đồng thuận huyết áp tâm thu đo bằng máy cổ tay tự động và máy bắp tay tự động đã kiểm định ở người tăng "
+           "huyết áp điều trị ngoại trú: nghiên cứu cắt ngang")
+    # Lượt 3 (06/12/2026): kế thừa nền G0 của gốc làm Bảng 3.1 của đề cương nộp in câu tìm «tỷ lệ kiểm soát huyết áp»
+    # cho một câu hỏi về đồng thuận hai máy đo — chủ đề KHÁC gốc ⇒ mã đề tài, chủ đề và câu tìm riêng, nền G0 riêng
+    # (`tests/fixtures/gia_lap_nen_g0/cat_ngang_dong_thuan/`, lưu ở lượt có mạng — GiaLap.luu_nen_g0)
+    import gia_lap_dinh_ky as GL  # noqa: PLC0415 — tránh nhập vòng (GL nhập kich_ban_them)
+
+    kb = _sao(cn, study=f"{GL.TIEN_TO_DE_TAI}CAT-NGANG-DONG-THUAN", id_test="cross_sectional_dong_thuan",
+              goc="cat_ngang_mo_ta",
+              mo_ta="Cắt ngang đồng thuận hai phương pháp đo huyết áp — Bland–Altman, ngưỡng chấp nhận định trước",
+              topic=ten, tieu_de=ten,
+              query_en=('("blood pressure monitors"[MeSH] OR "blood pressure monitor*"[tiab] OR "blood pressure '
+                        'device*"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR '
+                        'hypertens*[tiab]) AND (agreement[tiab] OR "Bland-Altman"[tiab] OR accuracy[tiab] OR '
+                        'validation[tiab] OR comparison[tiab])'),
+              bien_the={"dong_thuan": {"phuong_phap_a": "ha_tt_co_tay", "phuong_phap_b": "ha_tt_bap_tay",
+                                       "chech": p["chech"], "sd_hieu": p["sd_hieu"], "tb_that": p["tb_that"],
+                                       "sd_that": p["sd_that"], "min_that": p["min_that"],
+                                       "max_that": p["max_that"]}})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_kham", "text", "Ngày khám khảo sát", "", "date_dmy", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "110"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("thu_tu_do", "radio", "Thứ tự đo (theo danh sách ngẫu nhiên)",
+             "1, Máy bắp tay trước | 2, Máy cổ tay trước", "", "", ""),
+            ("ha_tt_bap_tay", "text", "Huyết áp tâm thu đo bằng máy bắp tay tự động đã kiểm định (mmHg)", "",
+             "integer", "60", "260"),
+            ("ha_tt_co_tay", "text", "Huyết áp tâm thu đo bằng máy cổ tay tự động (mmHg)", "", "integer", "60",
+             "260")],
+        "ma_tran": [
+            ("1", "huyết áp tâm thu đo bằng máy cổ tay", "ket_cuc_chinh", "ha_tt_co_tay", "lien_tuc", "M1",
+             "Máy đo huyết áp cổ tay tự động, cổ tay trái ngang tim, ngồi nghỉ 5 phút, trung bình 2 lần đo",
+             "SAP §4 phương pháp cần đánh giá (Bland–Altman)"),
+            ("1", "huyết áp tâm thu đo bằng máy bắp tay", "phep_do_so_sanh", "ha_tt_bap_tay", "lien_tuc", "M2",
+             "Máy đo huyết áp bắp tay tự động đã kiểm định theo chuẩn AAMI/ESH/ISO, băng quấn theo chu vi cánh tay, "
+             "tay phải, trung bình 2 lần đo",
+             "SAP §4 phương pháp so sánh (Bland–Altman)"),
+            ("1", "tuổi", "mo_ta", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §3 mô tả"),
+            ("1", "giới", "mo_ta", "gioi", "nhi_phan", "A2", "phiếu", "SAP §3 mô tả"),
+            ("1", "thứ tự đo", "mo_ta", "thu_tu_do", "nhi_phan", "O1", "danh sách ngẫu nhiên thứ tự đo",
+             "SAP §9 độ nhạy theo thứ tự đo")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    ket_cuc = "Đồng thuận huyết áp tâm thu giữa máy cổ tay và máy bắp tay"
+    do_kc = ("Hiệu huyết áp tâm thu máy cổ tay trừ máy bắp tay trên cùng người: độ chệch và giới hạn đồng thuận 95% "
+             f"(Bland–Altman) đối chiếu ngưỡng chấp nhận ±{dl} mmHg định trước")
+    moc = "Tại lần khám khảo sát — hai máy đo trong cùng lần khám, cách nhau không quá 5 phút"
+    g0.update({
+        "intervention": "Phương pháp đo cần đánh giá: máy đo huyết áp cổ tay tự động",
+        "comparison": "Phương pháp so sánh: máy đo huyết áp bắp tay tự động đã kiểm định",
+        "outcomes": [f"{ket_cuc} (độ chệch, giới hạn đồng thuận 95% so với ±{dl} mmHg)",
+                     "Hệ số tương quan nội lớp ICC(A,1) đồng thuận tuyệt đối", "Chệch tỷ lệ theo mức huyết áp"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Không áp dụng — nghiên cứu đồng thuận ước lượng giới hạn đồng thuận, không kiểm định giả "
+                         "thuyết",
+        "hypothesis_h1": "Không áp dụng — nghiên cứu đồng thuận ước lượng giới hạn đồng thuận, không kiểm định giả "
+                         "thuyết",
+        "expected_direction": ("Không áp dụng — ước lượng độ chệch và giới hạn đồng thuận 95% kèm KTC, đối chiếu "
+                               f"±{dl} mmHg"),
+        "descriptive_justification": vi("Mục tiêu là ước lượng mức đồng thuận của máy cổ tay so với máy bắp tay (độ "
+                                        "chệch, giới hạn đồng thuận 95%) và đối chiếu với ngưỡng chấp nhận lâm sàng "
+                                        "định trước; không so sánh hai nhóm người"),
+        "novelty_justification": vi("Chuẩn AAMI/ESH/ISO 2018 (PMID 29386350) quy định kiểm định máy đo huyết áp trong "
+                                    "điều kiện chuẩn hoá; chưa có số liệu đồng thuận máy cổ tay với máy bắp tay ở "
+                                    "người tăng huyết áp khám ngoại trú tại cơ sở này"),
+        "finer_feasible": f"Đạt — {p['n_tuyen']} người tuyển liên tiếp tại phòng khám ngoại trú trong 3 tháng"})
+    g1.update({
+        "design_rationale": vi("Câu hỏi đồng thuận hai phương pháp đo (G0 descriptive) — cắt ngang, mỗi người đo bằng "
+                               "cả hai máy trong cùng lần khám; phân tích Bland–Altman đối chiếu ngưỡng chấp nhận định "
+                               "trước"),
+        "objectives": [f"Xác định độ chệch và giới hạn đồng thuận 95% của huyết áp tâm thu đo bằng máy cổ tay tự động "
+                       f"so với máy bắp tay tự động đã kiểm định, đối chiếu ngưỡng chấp nhận ±{dl} mmHg, ở người tăng "
+                       "huyết áp điều trị ngoại trú"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú, huyết áp tâm thu đo bằng máy cổ tay tự động "
+                              f"có đồng thuận với máy bắp tay tự động đã kiểm định trong ngưỡng ±{dl} mmHg không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Hệ số tương quan nội lớp ICC(A,1) đồng thuận tuyệt đối",
+                               "Chệch tỷ lệ theo mức huyết áp (hồi quy hiệu theo trung bình hai phép đo)"],
+        "intervention_or_exposure": "Phương pháp đo cần đánh giá: máy đo huyết áp cổ tay tự động",
+        "comparator": "Máy đo huyết áp bắp tay tự động đã kiểm định theo chuẩn AAMI/ESH/ISO",
+        "recruitment_strategy": ("Chọn mẫu liên tiếp người bệnh đủ tiêu chuẩn đến khám, không chọn theo mức huyết áp, "
+                                 "để phủ phạm vi huyết áp thường gặp ở phòng khám"),
+        "study_schema_timeline": ("Sàng lọc → đồng ý tham gia → ngồi nghỉ 5 phút → đo hai máy theo thứ tự ngẫu nhiên "
+                                  "trong cùng lần khám"),
+        "data_collection_method": ("Hai điều dưỡng đã tập huấn, mỗi người đo một máy; thứ tự đo theo danh sách ngẫu "
+                                   "nhiên; mỗi máy đo 2 lần cách 1 phút, ghi trung bình; người đo máy này không biết "
+                                   "kết quả máy kia"),
+        "critical_to_quality": ("Máy bắp tay đã kiểm định và hiệu chuẩn; băng quấn đúng cỡ; tư thế cổ tay ngang tim; "
+                                "người đo không biết kết quả máy kia"),
+        "estimand": {"population": "Người tăng huyết áp điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Máy cổ tay tự động so với máy bắp tay tự động đã kiểm định (cùng người)",
+                     "variable": "Hiệu huyết áp tâm thu máy cổ tay trừ máy bắp tay",
+                     "intercurrent_events_strategy": "Không áp dụng (một lần đo)",
+                     "population_summary_measure": ("Độ chệch và giới hạn đồng thuận 95% kèm KTC 95% (Bland–Altman), "
+                                                    f"đối chiếu ±{dl} mmHg")},
+        # SANRA 2019 mục 1 (K17, lượt 4 có mạng 07/12/2026): đặt vấn đề phải nêu VÌ SAO vấn đề quan trọng với thực hành
+        # — câu cũ chỉ tả hiện trạng. Lập luận (máy lệch ⇒ quyết định chỉnh thuốc lệch) không mang số liệu, không cần
+        # nguồn riêng; câu kiểm định chuẩn hoá có nguồn [AAMI/ESH/ISO 2018] do bộ sinh đề cương đặt ngay sau
+        "background_problem": vi("Người tăng huyết áp có thể tự đo huyết áp tại nhà bằng máy cổ tay nhưng trị số của "
+                                 "máy cổ tay ít khi được đối chiếu với máy bắp tay ở phòng khám; máy đo cho trị số "
+                                 "lệch có nguy cơ dẫn tới chỉnh thuốc hạ áp sai — tăng liều không cần thiết hoặc bỏ "
+                                 "sót huyết áp chưa kiểm soát"),
+        "knowledge_gap": vi("Thiếu số liệu đồng thuận máy cổ tay với máy bắp tay tự động đã kiểm định ở người tăng "
+                            "huyết áp khám ngoại trú tại cơ sở này"),
+        # câu bằng chứng chép đúng số trong tóm tắt PubMed (PMID 17338963, Eur J Intern Med 2007) — kho A12
+        "evidence_summary": ("Nghiên cứu trên 139 người bệnh (PMID 17338963) đo huyết áp bằng máy thuỷ ngân rồi bằng "
+                             "máy cổ tay có cảm biến tư thế trên cùng tay, phân tích Bland–Altman: hiệu huyết áp tâm "
+                             "thu giữa máy thuỷ ngân và máy cổ tay là −2,5 ± 5,3 mmHg"),
+        "bias_controls": [
+            # STROBE 2007 mục 9 (K17, lượt 4): tên nguồn sai lệch nêu LOẠI sai lệch (đo lường/thông tin), không chỉ
+            # tình huống
+            {"sai_lech": "Sai lệch đo lường do thứ tự đo (huyết áp giảm dần khi ngồi nghỉ lâu hơn)",
+             # «phân tích độ nhạy» viết đủ chữ để thống kê viên nối với SAP §9 (DC-SAI-LECH SL-05 «[CẦN §]» — lượt 2)
+             "bien_phap": ("Thứ tự hai máy theo danh sách ngẫu nhiên; ghi thứ tự đo; phân tích độ nhạy chỉ gồm người "
+                           "đo máy bắp tay trước"),
+             "chieu": "Máy đo sau thường cho trị số thấp hơn nên độ chệch có thể lệch về phía máy đo trước"},
+            {"sai_lech": "Sai lệch thông tin do người đo biết kết quả máy kia",
+             "bien_phap": "Hai điều dưỡng đo độc lập, ghi vào hai phiếu riêng, không xem phiếu của nhau",
+             "chieu": "Người đo biết kết quả máy kia có xu hướng ghi gần trị số đó nên giới hạn đồng thuận bị thu hẹp "
+                      "giả"}],
+        "bien_the_thiet_ke": {
+            "ma": "method_agreement",
+            "ly_do": ("Câu hỏi là hai máy đo cùng một đại lượng có thay thế được cho nhau trong ngưỡng lâm sàng không "
+                      "— Bland–Altman ước lượng độ chệch và giới hạn đồng thuận 95% kèm KTC để đối chiếu ngưỡng chấp "
+                      "nhận định trước; hệ số tương quan Pearson không đo đồng thuận"),
+            "phuong_phap_thu": ("Máy đo huyết áp cổ tay tự động (dao động kế), cổ tay trái ngang tim, người bệnh ngồi "
+                                "nghỉ 5 phút; điều dưỡng thứ nhất đo 2 lần cách 1 phút, ghi trung bình"),
+            "phuong_phap_so_sanh": ("Máy đo huyết áp bắp tay tự động đã kiểm định theo chuẩn AAMI/ESH/ISO (PMID "
+                                    "29386350), hiệu chuẩn định kỳ, băng quấn theo chu vi cánh tay, tay phải; điều "
+                                    "dưỡng thứ hai đo 2 lần cách 1 phút, ghi trung bình"),
+            "nguong_chap_nhan": (f"Δ = {dl} mmHg cho hiệu huyết áp tâm thu — mức chênh chủ nhiệm ấn định trước khi thu "
+                                 "thập: chênh lớn hơn làm đổi quyết định chỉnh thuốc ở phòng khám"),
+            "dong_thoi_mu": ("Hai máy đo trong cùng lần khám, cách nhau không quá 5 phút, thứ tự theo danh sách ngẫu "
+                             "nhiên; mỗi điều dưỡng chỉ đọc một máy và không biết kết quả máy kia"),
+            "pham_vi_gia_tri": ("Người tăng huyết áp tuyển liên tiếp, không chọn theo mức huyết áp, để phủ phạm vi "
+                                "huyết áp tâm thu thường gặp ở phòng khám (khoảng 100–200 mmHg)"),
+            "nguoi_do_lap_lai": ("Hai điều dưỡng đã tập huấn đo huyết áp theo quy trình chuẩn của phòng khám, mỗi "
+                                 "người chỉ đo một máy; mỗi máy đo 2 lần cách 1 phút trên mỗi người và lấy trung bình "
+                                 "hai lần làm giá trị phân tích, nên mỗi người tham gia có 4 lần đo"),
+            "co_mau": {
+                "phuong_phap": ("Quy tắc Lu 2016 — lực để cận ngoài KTC 95% của cả hai giới hạn đồng thuận 95% nằm "
+                                "trong ±Δ, tính lực chính xác; KTC của giới hạn đồng thuận theo √(3s²/n) (Bland và "
+                                "Altman 1999), cùng công thức phân tích G6 dùng"),
+                "nguon": (f"PMID 27838682 (Lu 2016); Δ = {dl} mmHg là ngưỡng chủ nhiệm ấn định; độ chệch 1 mmHg và độ "
+                          "lệch chuẩn của hiệu 3,8 mmHg là giả định, chưa có số liệu tại cơ sở (PMID 17338963 báo "
+                          "−2,5 ± 5,3 mmHg nhưng so với máy thuỷ ngân)"),
+                "ket_qua": f"{p['n_phan_tich']} người phân tích được; lực 80,2%",
+                "tham_so": {"nguong_lam_sang": p["nguong"], "sd_hieu": p["sd_hieu"], "chech": p["chech"],
+                            "n": p["n_phan_tich"], "alpha": 0.05, "luc": 0.80,
+                            "se_gioi_han": "bland_altman_1999"}}}})
+    g3.update({"dropout": p["mat_han"],
+               "prevalence_source": vi("Công thức ước lượng một tỷ lệ của mã chuỗi cắt ngang chỉ để đối chiếu — cỡ "
+                                       "mẫu theo bộ tính đồng thuận Lu 2016 (PMID 27838682) khai ở "
+                                       "gate_params.G1.bien_the_thiet_ke.co_mau"),
+               "dropout_source": ("Giả định 5% người không đủ hai phép đo (máy báo lỗi lặp lại, người bệnh từ chối đo "
+                                  "lần hai) — chưa có nguồn y văn"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính đồng thuận Bland–Altman, Lu 2016)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Lu 2016 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù 5% không đủ hai phép đo ⇒ "
+                                        f"{p['n_tuyen']} người")})
+    hs = copy.deepcopy(cn["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Đồng thuận máy đo huyết áp cổ tay và bắp tay ở người điều trị ngoại trú"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999973"}
+    hs["tra_loi_G4"] = _tra_loi_sap_dt(vi)
+    ts_dt = {"loai_dac_thu": "dong_thuan", "phuong_phap_a": "ha_tt_co_tay", "phuong_phap_b": "ha_tt_bap_tay",
+             "nguong_lam_sang": p["nguong"]}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": (f"Đồng thuận huyết áp tâm thu máy cổ tay − máy bắp tay: Bland–Altman (±{dl} mmHg) + "
+                           "ICC(A,1)"), "tham_so": ts_dt},
+                *[a for a in hs["g6"] if a["id"] in ("NC_nam", "NC_nu")],
+                {"id": "DN_thu_tu", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Chỉ người đo máy bắp tay trước",
+                 "mo_ta": "Độ nhạy: chỉ người đo máy bắp tay trước (thứ tự đo)", "ke_thua": True,
+                 "tham_so": {"loc": "thu_tu_do == 1"}}]
+    don_vi = "mmHg (KTC 95%)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Độ chệch huyết áp tâm thu (máy cổ tay − máy bắp tay)", f"Độ chệch Bland–Altman, {don_vi}",
+                       "dt_chech", "G6", "Dương là máy cổ tay đo cao hơn máy bắp tay"),
+                 _dong("Giới hạn đồng thuận 95% — cận dưới", f"Giới hạn đồng thuận Bland–Altman, {don_vi}",
+                       "dt_loa_duoi", "G6", f"Đối chiếu −{dl} mmHg định trước: {{dt_ket_luan_ngan}}"),
+                 _dong("Giới hạn đồng thuận 95% — cận trên", f"Giới hạn đồng thuận Bland–Altman, {don_vi}",
+                       "dt_loa_tren", "G6", f"Đối chiếu +{dl} mmHg định trước: {{dt_ket_luan_ngan}}"),
+                 _dong("Hệ số tương quan nội lớp", "ICC(A,1) đồng thuận tuyệt đối (KTC 95%)", "dt_icc", "G6",
+                       "Xếp loại theo Koo & Li 2016: {dt_icc_xep_loai}; không thay giới hạn đồng thuận"),
+                 _dong("Nhóm nhỏ: nữ", f"Độ chệch Bland–Altman, {don_vi}", "dt_chech", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", f"Độ chệch Bland–Altman, {don_vi}", "dt_chech", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: chỉ người đo máy bắp tay trước", f"Độ chệch Bland–Altman, {don_vi}", "dt_chech",
+                       "G6_DN_thu_tu", "Gần ước lượng chính nếu thứ tự đo không làm lệch độ chệch")],
+        "muc_2": ("Huyết áp tâm thu đo bằng máy cổ tay chênh với máy bắp tay trung bình {dt_chech} mmHg (độ chệch; KTC "
+                  "95% {dt_chech_duoi} đến {dt_chech_tren} mmHg) trong {dt_n} người. Giới hạn đồng thuận 95% từ "
+                  "{dt_loa_duoi} mmHg (KTC 95% {dt_loa_duoi_duoi} đến {dt_loa_duoi_tren}) đến {dt_loa_tren} mmHg (KTC "
+                  "95% {dt_loa_tren_duoi} đến {dt_loa_tren_tren}); {dt_ngoai} người ({dt_ngoai_pct}%) có hiệu nằm "
+                  "ngoài giới hạn. Đối chiếu ngưỡng chấp nhận ±" + str(dl) + " mmHg chủ nhiệm ấn định trước khi thu "
+                  "thập: {dt_ket_luan}. Chệch tỷ lệ: độ dốc của hiệu theo trung bình hai phép đo {dt_ct_doc} "
+                  "({dt_ct_p}). ICC(A,1) đồng thuận tuyệt đối bằng {dt_icc} (KTC 95% {dt_icc_duoi}–{dt_icc_tren}); "
+                  "ICC cao một phần vì huyết áp giữa người dao động rộng, nên kết luận đồng thuận dựa trên giới hạn "
+                  "đồng thuận chứ không dựa trên ICC. Hai trục được báo tách riêng: độ chính xác của ước lượng (KTC) "
+                  "không đồng nghĩa với mức chênh chấp nhận được về lâm sàng."),
+        "muc_3": ("Altunkan và cộng sự (2007) so máy cổ tay có cảm biến tư thế với máy thuỷ ngân trên 139 người bệnh "
+                  "và báo hiệu huyết áp tâm thu −2,5 ± 5,3 mmHg (PMID 17338963); phương pháp so sánh ở đây là máy bắp "
+                  "tay tự động đã kiểm định, không phải máy thuỷ ngân, nên hai độ chệch không so trực tiếp được. Chuẩn "
+                  "AAMI/ESH/ISO 2018 (PMID 29386350) dùng cho kiểm định máy trong điều kiện chuẩn hoá, khác mục tiêu "
+                  "đồng thuận tại phòng khám của nghiên cứu này; tác giả chưa đọc toàn văn hai bài này."),
+        "muc_4": ("Điểm mạnh: cỡ mẫu {dt_n} người theo bộ tính Lu 2016, ngưỡng chấp nhận định trước, thứ tự đo ngẫu "
+                  "nhiên, người đo không biết kết quả máy kia, kiểm chéo R và SPSS khớp. Hạn chế: mỗi máy chỉ đo trong "
+                  "một lần khám nên không tách được sai số đo lặp của từng máy; hai tay khác nhau có thể chênh huyết "
+                  "áp thật — chênh giữa hai tay cộng vào hiệu nên giới hạn đồng thuận rộng hơn thực, tức đánh giá thấp "
+                  "mức đồng thuận của hai máy; một cơ sở và một loại máy cổ tay, nên kết quả chỉ khái quát cho loại "
+                  "máy này ở người tăng huyết áp khám ngoại trú tại cơ sở tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: giới hạn đồng thuận cho biết một lần đo bằng máy cổ tay có thể chênh máy bắp "
+                  "tay tới bao nhiêu ở từng người — mức đó quyết định có dùng trị số máy cổ tay tại nhà để chỉnh thuốc "
+                  "được không. Hướng tiếp: nghiên cứu có đo lặp từng máy để tách sai số đo lặp, và đối chiếu với huyết "
+                  "áp lưu động 24 giờ.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {dt_n} người tăng huyết áp điều trị ngoại trú, độ chệch huyết áp "
+                                            "tâm thu máy cổ tay trừ máy bắp tay là {dt_chech} mmHg (KTC 95% "
+                                            "{dt_chech_duoi} đến {dt_chech_tren}); giới hạn đồng thuận 95% từ "
+                                            "{dt_loa_duoi} đến {dt_loa_tren} mmHg."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp điều trị ngoại trú, giới hạn đồng thuận 95% của máy "
+                                            "cổ tay so với máy bắp tay từ {dt_loa_duoi} đến {dt_loa_tren} mmHg; đối "
+                                            "chiếu ngưỡng ±" + str(dl) + " mmHg định trước: {dt_ket_luan}."),
+        r"khong chua ket cuc phu": ("ICC(A,1) đồng thuận tuyệt đối và chệch tỷ lệ trình bày ở bảng kết quả đồng thuận "
+                                    "(Kết quả, mục kết cục chính)"),
+        r"khong chay gan da tri": ("Không gán đa trị — phân tích chính gồm người đủ cả hai phép đo (ca đầy đủ), khớp "
+                                   "SAP §6"),
+        r"giai thich sinh hoc": ("Máy cổ tay đo ở động mạch quay xa tim hơn và phụ thuộc tư thế cổ tay so với tim; "
+                                 "nghiên cứu này không đo trực tiếp ảnh hưởng của tư thế"),
+        r"diem manh khac": "Kết quả Bland–Altman và ICC được kiểm chéo độc lập bằng R và SPSS, khớp với engine chính",
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với Altunkan 2007 (PMID 17338963) và "
+                                              "chuẩn AAMI/ESH/ISO 2018 (PMID 29386350); tác giả chưa đọc toàn văn hai "
+                                              "bài này"),
+        r"mesh terms": "Hypertension; Blood Pressure Determination; Blood Pressure Monitors; Wrist; Reproducibility of "
+                       "Results"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Đồng thuận máy đo huyết áp cổ tay và máy bắp tay ở người tăng huyết áp ngoại trú",
+        "thiet_ke": "Cắt ngang đồng thuận hai phương pháp đo (Bland–Altman)",
+        "ly_do": ("Ngưỡng chấp nhận định trước, giới hạn đồng thuận {dt_loa_duoi} đến {dt_loa_tren} mmHg kèm KTC, kiểm "
+                  "chéo R và SPSS khớp. Còn vài điểm trình bày theo GRRAS và STROBE."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — đo huyết áp", "Ghi rõ loại máy, cỡ băng quấn, tay đo và tư thế cổ tay (GRRAS "
+                                                    "mục 2 và 8)"),
+                      ("Kết quả — biểu đồ", "Bổ sung biểu đồ Bland–Altman có vẽ ngưỡng ±" + str(dl) + " mmHg")],
+        "cau_hoi": ["Hai tay khác nhau có chênh huyết áp thật đáng kể ở quần thể này không?",
+                    "Ngưỡng ±" + str(dl) + " mmHg được chọn dựa trên căn cứ nào và chốt trước khi thu thập chưa?"],
+        "checklist_thieu": "mục số người không đủ hai phép đo và lý do, mục thứ tự đo theo danh sách ngẫu nhiên"}
+    hs["dac_ta_G10"] = {
+        **{k: v for k, v in hs["dac_ta_G10"].items()},
+        "bias_risks": ("Thứ tự đo (huyết áp giảm dần khi ngồi nghỉ); người đo biết kết quả máy kia; hai tay khác nhau; "
+                       "tư thế cổ tay không ngang tim"),
+        "bias_controls": ("Thứ tự đo theo danh sách ngẫu nhiên; hai điều dưỡng đo độc lập, phiếu riêng; tư thế chuẩn "
+                          "hoá; độ nhạy chỉ người đo máy bắp tay trước"),
+        "literature_review": ("Altunkan 2007 (PMID 17338963) so máy cổ tay với máy thuỷ ngân trên 139 người bệnh; "
+                              "chuẩn AAMI/ESH/ISO 2018 (PMID 29386350) quy định kiểm định máy đo huyết áp; số liệu "
+                              "đồng thuận máy cổ tay với máy bắp tay tự động ở phòng khám ngoại trú Việt Nam còn ít"),
+        "literature_consensus": ("Máy đo huyết áp phải được kiểm định theo chuẩn thống nhất trước khi dùng lâm sàng "
+                                 "(PMID 29386350)"),
+        "literature_disagreements": "Độ chệch của máy cổ tay khác nhau theo loại máy, tư thế đo và phương pháp so sánh",
+        "summary": ("Bối cảnh: máy cổ tay được dùng nhiều tại nhà nhưng ít được đối chiếu với máy bắp tay. Mục tiêu: "
+                    "xác định độ chệch và giới hạn đồng thuận của máy cổ tay so với máy bắp tay đã kiểm định. Phương "
+                    "pháp: cắt ngang, mỗi người đo bằng hai máy theo thứ tự ngẫu nhiên; Bland–Altman đối chiếu ±"
+                    + str(dl) + " mmHg định trước, kèm ICC(A,1)."),
+        "pilot": "Thử quy trình đo hai máy trên 10 người ngoài mẫu nghiên cứu",
+        "safety_plan": ("Không có can thiệp; người có huyết áp ≥ 180/110 mmHg khi đo được chuyển khám ngay theo quy "
+                        "trình phòng khám"),
+        "limitations": "Một cơ sở; một loại máy cổ tay; mỗi máy đo một lần khám; hai tay khác nhau",
+        # gốc cắt ngang mô tả viết «mục tiêu là ước lượng tỷ lệ» — sai cho nghiên cứu đồng thuận (lượt 3)
+        "theoretical_framework_not_applicable": ("Nghiên cứu đồng thuận đo lường — không dựa trên khung lý thuyết; "
+                                                 "mục tiêu là ước lượng độ chệch và giới hạn đồng thuận của hai "
+                                                 "phương pháp đo trên cùng người")}
+    # 07/12/2026 (GRRAS 2011 mục 11, 12 trên bản thảo — K18 áp chuẩn biến thể từ #534): số người đo thực tế, đặc điểm
+    # và số lần đo đã thực hiện là lời khai tác giả theo nhật ký đo (`gate_params.G7.measurement_conduct_actual`); khớp
+    # quy trình đã định ở khối biến thể (`nguoi_do_lap_lai`)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "measurement_conduct_actual": (
+        "2 điều dưỡng thực hiện toàn bộ 4 lần đo trên mỗi người tham gia (mỗi điều dưỡng chỉ đo một máy, đo 2 lần cách "
+        "1 phút); cả hai đã tập huấn đo huyết áp theo quy trình chuẩn của phòng khám, kinh nghiệm đo huyết áp 6 năm và "
+        "9 năm; không thay người đo trong suốt thời gian thu thập")}
+    kb["ho_so_tron_vong"] = hs
+    return kb
+
+
+def _tra_loi_sap_dt(vi: Callable[[str], str]) -> List[Tuple[str, str]]:
+    """Câu trả lời G4 (SAP) của kịch bản đồng thuận — cùng bộ mẫu ô `_tra_loi_sap` của kịch bản cắt ngang."""
+    from gia_lap_kich_ban_them import _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    return _tra_loi_sap(
+        "Không áp dụng — nghiên cứu cắt ngang so sánh hai phương pháp đo, không có can thiệp điều trị",
+        vi("Không áp dụng — mục tiêu ước lượng đồng thuận hai phép đo trên cùng người, không ước lượng hiệu ứng nhân "
+           "quả; không hiệu chỉnh hiệp biến"),
+        ("Hiệu hai phép đo xấp xỉ phân phối chuẩn (Shapiro–Wilk và biểu đồ Bland–Altman); không chệch tỷ lệ (hồi quy "
+         "hiệu theo trung bình hai phép đo); độ phân tán của hiệu không đổi theo mức huyết áp"),
+        "Giới (nam/nữ) — ghi trước khi xem dữ liệu", "Chỉ người đo máy bắp tay trước")
 
 def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_loi_sap) -> None:  # noqa: PLR0913
     """Hồ sơ trọn vòng (G2 → G10) của từng biến thể — sao từ kịch bản gốc, ghi đè phần khác."""

@@ -1788,14 +1788,15 @@ def _noi_va(ds: list) -> str:
 
 def _cau_buoc_luong(b: dict, dv: str) -> str:
     """Một câu cho một hộp: hộp chính «<tên>: n người.»; hộp loại kèm lý do có số (bỏ lý do 0) — STROBE 13b, CONSORT
-    22b; hộp loại bằng 0 ⇒ «không có người nào» (không bỏ hộp: người đọc phải thấy đã xét bước đó)."""
+    22b; hộp loại bằng 0 ⇒ «không có người nào» (không bỏ hộp: người đọc phải thấy đã xét bước đó). Số người theo K11
+    (`n_viet` — từ 5 chữ số nhóm nghìn: 06/12/2026 trọn vòng IPTW, khung chọn mẫu 10087 người in không nhóm nghìn)."""
     if b["loai"] == "chinh":
-        return f"{b['buoc']}: {b['n']}{dv}."
+        return f"{b['buoc']}: {n_viet(b['n'])}{dv}."
     if b["n"] == 0:  # 05/12/2026: đúng đơn vị của sổ («không có điểm thời gian nào» cho ITS)
         return f"{b['buoc']}: không có{dv} nào."
     ly = [d for d in b.get("ly_do") or [] if d["n"] > 0]
-    return (f"{b['buoc']}: {b['n']}{dv}"
-            + (", vì " + _noi_va([f"{_ha_chu_dau(d['ly_do'])} ({d['n']})" for d in ly]) if ly else "") + ".")
+    return (f"{b['buoc']}: {n_viet(b['n'])}{dv}"
+            + (", vì " + _noi_va([f"{_ha_chu_dau(d['ly_do'])} ({n_viet(d['n'])})" for d in ly]) if ly else "") + ".")
 
 
 def _nhan_nhanh_luong_g7(out_dir: Path, mac_dinh: str = "nhóm") -> str:
@@ -1846,24 +1847,26 @@ def khoi_tuyen_chon_g7(k: Optional[dict], design_code: str, don_vi: Optional[str
         dau = {t: next((b for b in nhanh[t] if b["loai"] == "chinh"), None) for t in ten_nhanh}
         goc = _cuoi(chung)
         if design_code == "rct" and goc and all(dau.values()):
-            ra.append(f"{goc['n']} người {pb}: "
-                      + _noi_va([f"{dau[t]['n']} người vào {nn} {_ha_chu_dau(t)}" for t in ten_nhanh]) + ".  ")
+            ra.append(f"{n_viet(goc['n'])} người {pb}: "
+                      + _noi_va([f"{n_viet(dau[t]['n'])} người vào {nn} {_ha_chu_dau(t)}" for t in ten_nhanh])
+                      + ".  ")
         for t in ten_nhanh:
             ra.append(f"*{nn[:1].upper() + nn[1:]} {_ha_chu_dau(t)}:* "
                       + " ".join(_cau_buoc_luong(b, dv) for b in nhanh[t]) + "  ")
         cuoi = {t: _cuoi(nhanh[t]) for t in ten_nhanh}
         if all(cuoi.values()):
-            ra.append(f"{sum(b['n'] for b in cuoi.values())}{dv} được đưa vào phân tích ("
-                      + ", ".join(f"{cuoi[t]['n']}{dv} ở {nn} {_ha_chu_dau(t)}" for t in ten_nhanh) + ").  ")
+            ra.append(f"{n_viet(sum(b['n'] for b in cuoi.values()))}{dv} được đưa vào phân tích ("
+                      + ", ".join(f"{n_viet(cuoi[t]['n'])}{dv} ở {nn} {_ha_chu_dau(t)}" for t in ten_nhanh)
+                      + ").  ")
     elif _cuoi(chung):
         b = _cuoi(chung)
         # 22/11/2026 chiều (PRISMA 2020 mục 16a): hộp đầu của sổ là số bản ghi tìm được — nêu thành câu «xác định được
         # N bản ghi» (nhãn hộp «Bản ghi xác định…: N» không cho người đọc/K18 thấy N là số bản ghi tìm được)
         dau = chung[0] if chung and chung[0]["loai"] == "chinh" and chung[0] is not b else None
-        ra.append((f"Xác định được {dau['n']} bản ghi qua tìm kiếm; " if tong_quan and dau else "")
-                  + f"{b['n']} nghiên cứu được đưa vào tổng quan.  " if tong_quan
-                  else f"{b['n']}{dv} được đưa vào phân tích.  " if b["buoc"].casefold().startswith("đưa vào")
-                  else f"{b['n']}{dv} ở bước cuối ({_ha_chu_dau(b['buoc'])}).  ")
+        ra.append((f"Xác định được {n_viet(dau['n'])} bản ghi qua tìm kiếm; " if tong_quan and dau else "")
+                  + f"{n_viet(b['n'])} nghiên cứu được đưa vào tổng quan.  " if tong_quan
+                  else f"{n_viet(b['n'])}{dv} được đưa vào phân tích.  " if b["buoc"].casefold().startswith("đưa vào")
+                  else f"{n_viet(b['n'])}{dv} ở bước cuối ({_ha_chu_dau(b['buoc'])}).  ")
     return ra
 
 
@@ -1893,7 +1896,8 @@ def _dong_thuan_hai_nguoi_g6(kq: Any) -> list[str]:
 
 
 def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None,
-                     nhan: tuple = ("phân tích chính theo SAP", "phân tích độ nhạy theo SAP")) -> list[str]:
+                     nhan: tuple = ("phân tích chính theo SAP", "phân tích độ nhạy theo SAP"),
+                     tom: Optional[dict] = None) -> list[str]:
     """Khối ƯỚC LƯỢNG của phân tích ĐẶC THÙ (phan_tich_thiet_ke_dac_thu.py — 17/11/2026): trước đây G7 không đọc
     `dac_thu` nên bản thảo định tính · dự báo · tổng quan–gộp · chẩn đoán chỉ có khung trống. Chỉ CHÉP số (`_so_g6`,
     `_ci_g6`, `_p_g6`) — bộ tự kiểm `kiem_so_trich_g6` bỏ cả bản nháp nếu một số không có nguyên văn trong tóm tắt."""
@@ -1986,9 +1990,405 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
     elif loai == "truoc_sau":
         ra += _khoi_truoc_sau_g6(kq, nguon, f" — {nhan[0]}" if chinh == "truoc_sau" else "")
+    elif loai == "do_lap":
+        ra += _khoi_do_lap_g6(kq, nguon, f" — {nhan[0]}" if chinh == "do_lap" else "")
+    elif loai == "canh_tranh":
+        ra += _khoi_canh_tranh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "canh_tranh" else "")
+    elif loai == "diem_xu_huong":
+        ra += _khoi_diem_xu_huong_g6(kq, nguon, f" — {nhan[0]}" if chinh == "diem_xu_huong" else "")
+    elif loai == "nhi_thuc_am":
+        ra += _khoi_nhi_thuc_am_g6(kq, nguon, f" — {nhan[0]}" if chinh == "nhi_thuc_am" else "")
+    elif loai == "dong_thuan":
+        ra += _khoi_dong_thuan_g6(kq, nguon, f" — {nhan[0]}" if chinh == "dong_thuan" else "", tom)
     else:
         return []
     return ra + [""]
+
+
+#: nhãn loại kết thúc theo dõi của bảng đếm nguy cơ cạnh tranh
+#: (không in mã 0/1/2 của biến sự kiện: số trong bản nháp phải có nguyên văn trong tóm tắt G6 — `kiem_so_trich_g6`)
+_NHAN_LOAI_BIEN_CO_G6 = (("kiem_duyet", "Kiểm duyệt"), ("quan_tam", "Biến cố quan tâm"),
+                         ("canh_tranh", "Biến cố cạnh tranh"))
+
+
+def _bang_hr_canh_tranh_g6(bang: Any, cot_nhom: str, vai: str = "") -> list[str]:
+    """Bảng HR của một mô hình (Fine–Gray hoặc Cox theo nguyên nhân) — hàng nhóm phơi nhiễm trước, hiệp biến sau; số
+    chép nguyên văn (`hr`, `hr_ci_95`, `p`). `vai` chỉ gắn vào hàng nhóm của mô hình chính."""
+    if not isinstance(bang, dict):
+        return []
+    ra = ["| Biến | HR | 95% CI | p |", "|---|---|---|---|"]
+    for k, v in bang.items():
+        if not isinstance(v, dict):
+            continue
+        ten = f"Nhóm phơi nhiễm `{_mot_dong(cot_nhom, 60)}` (1 so với 0){vai}" if k == "nhom" else \
+            f"`{_mot_dong(k, 60)}` (hiệp biến hiệu chỉnh)"
+        ra.append(f"| {ten} | {_so_g6(v.get('hr'))} | {_ci_g6(v.get('hr_ci_95'))} | {_p_g6(v.get('p'))} |")
+    return ra
+
+
+def _khoi_canh_tranh_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Nguy cơ cạnh tranh — Fine–Gray + Cox theo nguyên nhân + Aalen–Johansen (`phan_tich_thiet_ke_dac_thu.canh_tranh` =
+    `mo_hinh_canh_tranh.phan_tich`) — 06/12/2026 (G6 phương án b, trọn vòng thuan_tap_canh_tranh): G7 không đọc loại này
+    nên §3 kết cục chính của bản thảo chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`),
+    không tự cộng/trừ. STROBE 14c (thời gian theo dõi: tổng và trung vị theo nhóm — khối `theo_doi`), 15 (số biến cố
+    từng loại theo nhóm, tỷ lệ mắc tích luỹ theo mốc), 16a (ước lượng hiệu chỉnh kèm biến hiệu chỉnh; ước lượng thô ở
+    phân tích độ nhạy §5). Ước lượng chính là SHR của nhóm (`uoc_luong_chinh` = «fine_gray.nhom»); HR theo nguyên nhân
+    của CẢ HAI loại biến cố báo kèm (Latouche 2013, PMID 23415868)."""
+    N = NHAN_DOI_CHIEU_G6
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    cot_nhom = str(cot.get("nhom") or "nhóm")
+    hb = [str(x) for x in cot.get("hiep_bien") or []]
+    nn = kq.get("n_nhom") if isinstance(kq.get("n_nhom"), dict) else {}
+    ra = [f"Nguy cơ cạnh tranh (G6, `{nguon}`): {_so_g6(kq.get('n'))} người (nhóm 0: {_so_g6(nn.get('0'))}; nhóm 1: "
+          f"{_so_g6(nn.get('1'))}); {_mot_dong(kq.get('phuong_phap'), 260)} {N}  "]
+    td = kq.get("theo_doi") if isinstance(kq.get("theo_doi"), dict) else {}
+    kh = kq.get("thoi_gian_khoang") if isinstance(kq.get("thoi_gian_khoang"), list) and \
+        len(kq["thoi_gian_khoang"]) == 2 else [None, None]
+    if td:
+        t0, t1, tt_ = (td.get(x) if isinstance(td.get(x), dict) else {} for x in ("0", "1", "tong"))
+        ra.append(f"Thời gian theo dõi (đơn vị của biến `{_mot_dong(cot.get('thoi_gian'), 60)}`): tổng thời gian quan "
+                  f"sát {_so_g6(tt_.get('tong'))} (nhóm 0: {_so_g6(t0.get('tong'))}; nhóm 1: {_so_g6(t1.get('tong'))}); "
+                  f"trung vị thời gian quan sát tới biến cố hoặc kiểm duyệt {_so_g6(tt_.get('trung_vi'))} (nhóm 0: "
+                  f"{_so_g6(t0.get('trung_vi'))}; nhóm 1: {_so_g6(t1.get('trung_vi'))}); khoảng {_so_g6(kh[0])} đến "
+                  f"{_so_g6(kh[1])} {N}  ")
+    else:
+        ra.append(f"Thời gian theo dõi: từ {_so_g6(kh[0])} đến {_so_g6(kh[1])} (đơn vị của biến "
+                  f"`{_mot_dong(cot.get('thoi_gian'), 60)}`) {N}  ")
+    dem = kq.get("dem") if isinstance(kq.get("dem"), dict) else {}
+    if dem:
+        ra += ["", "*Số người theo loại kết thúc theo dõi ở mỗi nhóm:*  ", "",
+               "| Loại | Nhóm 0 | Nhóm 1 | Toàn mẫu |", "|---|---|---|---|"]
+        for khoa, ten in _NHAN_LOAI_BIEN_CO_G6:
+            ra.append(f"| {ten} | " + " | ".join(
+                _so_g6((dem.get(g) if isinstance(dem.get(g), dict) else {}).get(khoa)) for g in ("0", "1", "tong"))
+                + " |")
+    fg = kq.get("fine_gray") if isinstance(kq.get("fine_gray"), dict) else {}
+    # STROBE 2007 16a: nói rõ ước lượng đã hiệu chỉnh THEO những biến nào và vì sao chọn (K18 «biến được hiệu chỉnh»;
+    # lượt 4 trọn vòng thuan_tap_canh_tranh 06/12 trượt G10 vì nhãn cũ chỉ ghi «theo các hiệp biến …»). Lý do chọn từng
+    # biến nằm ở phần phân tích đa biến của SAP đã khoá — dẫn chiếu, không chép lại; không in chữ số (bộ tự kiểm số G6).
+    hb_txt = (f" hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn theo phần "
+              "phân tích đa biến của SAP đã khoá)") if hb else " (không hiệu chỉnh hiệp biến)"
+    ra += ["", f"*Mô hình hazard dưới phân phối Fine–Gray{hb_txt}:*  ", ""]
+    ra += _bang_hr_canh_tranh_g6(fg, cot_nhom, vai)
+    c = fg.get("nhom") if isinstance(fg.get("nhom"), dict) else None
+    if c:
+        ra += ["", f"Ước lượng chính{vai}: tỷ số hazard dưới phân phối (SHR) của nhóm{hb_txt} = {_so_g6(c.get('hr'))} "
+                   f"(95% CI {_ci_g6(c.get('hr_ci_95'))}), p = {_p_g6(c.get('p'))} {N}  "]
+    nng = kq.get("nguyen_nhan") if isinstance(kq.get("nguyen_nhan"), dict) else {}
+    for khoa, ten in (("quan_tam", "biến cố quan tâm"), ("canh_tranh", "biến cố cạnh tranh")):
+        if isinstance(nng.get(khoa), dict):
+            ra += ["", f"*HR theo nguyên nhân — {ten} (Cox, loại biến cố kia coi là kiểm duyệt){hb_txt}:*  ", ""]
+            ra += _bang_hr_canh_tranh_g6(nng[khoa], cot_nhom)
+        elif khoa == "canh_tranh" and nng.get("ly_do_canh_tranh"):
+            ra += ["", f"HR theo nguyên nhân của biến cố cạnh tranh: không ước lượng — "
+                       f"{_mot_dong(nng.get('ly_do_canh_tranh'), 200)}  "]
+    cif = kq.get("cif") if isinstance(kq.get("cif"), dict) else {}
+    nhom_cif = cif.get("nhom") if isinstance(cif.get("nhom"), dict) else {}
+    if nhom_cif:
+        ra += ["", "*Tỷ lệ mắc tích luỹ Aalen–Johansen theo mốc thời gian (biến cố cạnh tranh không coi là kiểm "
+                   "duyệt):*  ", "",
+               "| Nhóm | Mốc | Số người còn nguy cơ | Biến cố quan tâm | 95% CI | Biến cố cạnh tranh | 95% CI |",
+               "|---|---|---|---|---|---|---|"]
+        for g in ("0", "1"):
+            for m in nhom_cif.get(g) or []:
+                if not isinstance(m, dict):
+                    continue
+                q = m.get("quan_tam") if isinstance(m.get("quan_tam"), dict) else {}
+                k = m.get("canh_tranh") if isinstance(m.get("canh_tranh"), dict) else {}
+                ra.append(f"| {g} | {_so_g6(m.get('moc'))} | {_so_g6(m.get('n_rui_ro'))} | {_so_g6(q.get('uoc'))} | "
+                          f"{_ci_g6(q.get('ci_95'))} | {_so_g6(k.get('uoc'))} | {_ci_g6(k.get('ci_95'))} |")
+    tl = kq.get("ti_le") if isinstance(kq.get("ti_le"), dict) else {}
+    if tl.get("p") is not None:
+        ra += ["", f"Kiểm tra giả định hazard dưới phân phối tỷ lệ ({_mot_dong(tl.get('phep'), 160)}): hệ số = "
+                   f"{_so_g6(tl.get('uoc'))}, z = {_so_g6(tl.get('z'))}, p = {_p_g6(tl.get('p'))} {N}  "]
+    if kq.get("epv") is not None:
+        ra.append(f"Số biến cố quan tâm mỗi hệ số của mô hình (EPV) = {_so_g6(kq.get('epv'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+#: tên đại lượng hiệu ứng có trọng số của IPTW theo khoá của bộ máy (`mo_hinh_diem_xu_huong.HIEU_UNG`)
+_TEN_HIEU_UNG_IPTW_G6 = {"rd": "Hiệu nguy cơ", "rr": "Tỷ số nguy cơ", "or": "Tỷ số chênh", "md": "Hiệu trung bình"}
+
+
+def _khoi_diem_xu_huong_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Điểm xu hướng — trọng số nghịch đảo xác suất điều trị (`phan_tich_thiet_ke_dac_thu.diem_xu_huong` =
+    `mo_hinh_diem_xu_huong.phan_tich`) — 06/12/2026 (G6 phương án b, trọn vòng thuan_tap_diem_xu_huong): G7 không đọc loại
+    này nên §3 kết cục chính của bản thảo chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm
+    `kiem_so_trich_g6`), không tự tính. STROBE 12a/16a + Austin & Stuart 2015 (PMID 26238958): ước lượng đích (ATE/ATT),
+    biến của mô hình điểm xu hướng, cân bằng TỪNG biến trước/sau trọng số so ngưỡng định trước, chồng lấn điểm xu hướng,
+    trọng số lớn nhất và cỡ mẫu hiệu dụng; ước lượng chính là hiệu nguy cơ (nhị phân) hoặc hiệu trung bình (liên tục) có
+    trọng số (`uoc_luong_chinh`), báo kèm tỷ số nguy cơ/tỷ số chênh có trọng số và kết cục có trọng số theo nhóm."""
+    N = NHAN_DOI_CHIEU_G6
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    cot_nhom = str(cot.get("nhom") or "nhóm")
+    hb = [str(x) for x in cot.get("hiep_bien") or []]
+    nn = kq.get("n_nhom") if isinstance(kq.get("n_nhom"), dict) else {}
+    uoc = str(kq.get("uoc_luong") or "ATE")
+    nhi_phan = kq.get("kieu_ket_cuc") == "nhi_phan"
+    ten_uoc = {"ATE": "hiệu ứng trung bình trên cả quần thể nghiên cứu (ATE)",
+               "ATT": "hiệu ứng trung bình trên nhóm được điều trị (ATT)"}.get(uoc, uoc)
+    ra = [f"Điểm xu hướng — trọng số nghịch đảo xác suất điều trị (G6, `{nguon}`): {_so_g6(kq.get('n'))} người (nhóm 0: "
+          f"{_so_g6(nn.get('0'))}; nhóm 1: {_so_g6(nn.get('1'))}); ước lượng đích là {ten_uoc}; "
+          f"{_mot_dong(kq.get('phuong_phap'), 260)} {N}  "]
+    if hb:
+        # STROBE 16a: nói rõ cân bằng THEO những biến nào và vì sao chọn — dẫn chiếu SAP đã khoá, không in chữ số
+        ra.append(f"Mô hình điểm xu hướng (hồi quy logistic của nhóm `{_mot_dong(cot_nhom, 60)}`) gồm các biến gây nhiễu "
+                  f"định trước {_mot_dong(', '.join(hb), 200)}; mọi ước lượng có trọng số dưới đây là ước lượng hiệu "
+                  f"chỉnh theo các biến này (biến và lý do chọn theo phần phân tích đa biến của SAP đã khoá) {N}  ")
+    cb = [x for x in kq.get("can_bang") or [] if isinstance(x, dict)]
+    if cb:
+        ra += ["", f"*Cân bằng hiệp biến — hiệu chuẩn hoá trước và sau trọng số (ngưỡng định trước "
+                   f"{_so_g6(kq.get('smd_nguong'))}):*  ", "",
+               "| Biến | Hiệu chuẩn hoá trước trọng số | Hiệu chuẩn hoá sau trọng số |", "|---|---|---|"]
+        ra += [f"| `{_mot_dong(x.get('bien'), 60)}` | {_so_g6(x.get('smd_truoc'))} | {_so_g6(x.get('smd_sau'))} |"
+               for x in cb]
+        ra += ["", f"Hiệu chuẩn hoá tuyệt đối lớn nhất sau trọng số = {_so_g6(kq.get('smd_max_sau'))} {N}  "]
+    dx = kq.get("diem_xu_huong") if isinstance(kq.get("diem_xu_huong"), dict) else {}
+    kc = dx.get("khoang_chung") if isinstance(dx.get("khoang_chung"), list) and len(dx["khoang_chung"]) == 2 \
+        else [None, None]
+    tso = kq.get("trong_so") if isinstance(kq.get("trong_so"), dict) else {}
+    ess = tso.get("ess") if isinstance(tso.get("ess"), dict) else {}
+    ra.append(f"Chồng lấn điểm xu hướng: khoảng chung của hai nhóm từ {_so_g6(kc[0])} đến {_so_g6(kc[1])}, "
+              f"{_so_g6(dx.get('ngoai_khoang'))} người ngoài khoảng chung; trọng số lớn nhất {_so_g6(tso.get('max'))}; "
+              f"cỡ mẫu hiệu dụng (Kish) nhóm 0: {_so_g6(ess.get('0'))}, nhóm 1: {_so_g6(ess.get('1'))} {N}  ")
+    th = kq.get("ket_cuc_tho") if isinstance(kq.get("ket_cuc_tho"), dict) else {}
+    if th:
+        # STROBE 15: số biến cố theo nhóm (thô, chưa trọng số); liên tục: trung bình (độ lệch chuẩn) — kèm ước lượng
+        # chưa hiệu chỉnh của STROBE 16a
+        def _g(g: str) -> dict:
+            return th.get(g) if isinstance(th.get(g), dict) else {}
+
+        if nhi_phan:
+            ra.append("Số biến cố quan sát (thô, chưa trọng số): " + "; ".join(
+                f"nhóm {g}: {_so_g6(_g(g).get('bien_co'))}/{_so_g6(_g(g).get('n'))} ({_so_g6(_g(g).get('ty_le'))})"
+                for g in ("0", "1")) + f" {N}  ")
+        else:
+            ra.append("Kết cục thô (chưa trọng số): " + "; ".join(
+                f"nhóm {g}: trung bình {_so_g6(_g(g).get('trung_binh'))} (độ lệch chuẩn "
+                f"{_so_g6(_g(g).get('do_lech_chuan'))}; n = {_so_g6(_g(g).get('n'))})" for g in ("0", "1")) + f" {N}  ")
+    tb = kq.get("ket_cuc_co_trong_so") if isinstance(kq.get("ket_cuc_co_trong_so"), dict) else {}
+    ra.append(f"{'Tỷ lệ kết cục' if nhi_phan else 'Trung bình kết cục'} có trọng số: nhóm 0 = {_so_g6(tb.get('0'))}; "
+              f"nhóm 1 = {_so_g6(tb.get('1'))} {N}  ")
+    hq = kq.get("hieu_qua") if isinstance(kq.get("hieu_qua"), dict) else {}
+    ly_do = kq.get("ly_do_khong_uoc_luong") if isinstance(kq.get("ly_do_khong_uoc_luong"), dict) else {}
+    chinh = str(kq.get("uoc_luong_chinh") or "")
+    ra += ["", f"*Hiệu ứng có trọng số của nhóm `{_mot_dong(cot_nhom, 60)}` (nhóm 1 so với nhóm 0; GLM có trọng số chỉ "
+               "gồm nhóm, sai số chuẩn sandwich):*  ", "", "| Đại lượng | Ước lượng | 95% CI | p |", "|---|---|---|---|"]
+    for khoa in (("rd", "rr", "or") if nhi_phan else ("md",)):
+        h = hq.get(khoa)
+        ten = _TEN_HIEU_UNG_IPTW_G6.get(khoa, khoa) + (vai if khoa == chinh else "")
+        if not isinstance(h, dict):
+            if ly_do.get(khoa):
+                ra.append(f"| {ten} | không ước lượng — {_mot_dong(ly_do.get(khoa), 120)} | | |")
+            continue
+        u, ci = (h.get("ty_so"), h.get("ty_so_ci_95")) if khoa in ("rr", "or") else (h.get("uoc"), h.get("ci_95"))
+        ra.append(f"| {ten} | {_so_g6(u)} | {_ci_g6(ci)} | {_p_g6(h.get('p'))} |")
+    c = hq.get(chinh) if isinstance(hq.get(chinh), dict) else None
+    if c:
+        ra += ["", f"Ước lượng chính{vai}: {_TEN_HIEU_UNG_IPTW_G6.get(chinh, chinh).lower()} có trọng số ({uoc}) = "
+                   f"{_so_g6(c.get('uoc'))} (95% CI {_ci_g6(c.get('ci_95'))}), p = {_p_g6(c.get('p'))} {N}  "]
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+#: nhãn hệ số của mô hình nhị thức âm (thang log) — hằng số và nhóm; hiệp biến in tên cột kèm vai «hiệu chỉnh»
+_NHAN_HE_SO_NB_G6 = {"hang_so": "Hằng số (log tỷ suất của nhóm 0 khi hiệp biến bằng 0)"}
+
+
+def _khoi_dong_thuan_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
+    """Đồng thuận hai phương pháp đo — Bland–Altman + ICC (`phan_tich_thiet_ke_dac_thu.dong_thuan` =
+    `mo_hinh_dong_thuan`) — 06/12/2026 (G6 phương án b, trọn vòng cat_ngang_dong_thuan): G7 không đọc loại này nên §3
+    kết cục chính của bản thảo chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), không
+    tự cộng/trừ hay đổi sang phần trăm. GRRAS 2011 (PMID 21130355) mục 13: trình bày đồng thuận kèm độ bất định — độ
+    chệch và từng giới hạn đồng thuận 95% kèm KTC 95% (Bland & Altman 1999, PMID 10501650), ICC kèm loại mô hình/kiểu/đơn
+    vị và KTC (Koo & Li 2016, PMID 27330520); đối chiếu cận ngoài KTC với ngưỡng Δ định trước; chệch tỷ lệ và phân phối
+    của hiệu là căn cứ đọc giới hạn đồng thuận."""
+    N = NHAN_DOI_CHIEU_G6
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    a_, b_ = str(cot.get("phuong_phap_a") or "phương pháp A"), str(cot.get("phuong_phap_b") or "phương pháp B")
+    chieu = _mot_dong(kq.get("chieu_hieu") or f"{a_} − {b_}", 120)
+    ra = [f"Đồng thuận hai phương pháp đo (G6, `{nguon}`): {_so_g6(kq.get('n'))} người đủ cả hai phép đo; "
+          f"{_mot_dong(kq.get('phuong_phap'), 260)} {N}  "]
+    # 07/12/2026 (lượt trọn vòng l7): STROBE 2007 mục 14b — số người thiếu dữ liệu cho MỖI biến quan tâm (ở đây là
+    # từng phép đo). Chép nguyên văn `thieu_theo_bien` + `n_loai_thieu` của tóm tắt G6; tóm tắt cũ không có số theo cột
+    # thì không in (không suy từ n tổng — số không có nguyên văn trong tóm tắt bị bộ tự kiểm coi là bịa)
+    tb = (tom or {}).get("thieu_theo_bien")
+    if isinstance(tb, dict) and tb:
+        ra.append("Dữ liệu thiếu theo từng phép đo (đếm trước khi loại, G6): "
+                  + " · ".join(f"`{_mot_dong(k, 60)}` thiếu ở {_so_g6(v)} người" for k, v in tb.items())
+                  + (f"; {_so_g6(tom.get('n_loai_thieu'))} người không đủ cả hai phép đo bị loại khỏi phân tích "
+                     "(phân tích ca đầy đủ, không điền khuyết)" if (tom or {}).get("n_loai_thieu") is not None else "")
+                  + f" {N}  ")
+    mt = kq.get("mo_ta") if isinstance(kq.get("mo_ta"), dict) else {}
+    if mt:
+        ra += ["", "*Giá trị của từng phương pháp trên cùng người:*  ", "",
+               "| Phương pháp | Trung bình | Độ lệch chuẩn |", "|---|---|---|"]
+        for k, ten in (("a", a_), ("b", b_)):
+            v = mt.get(k) if isinstance(mt.get(k), dict) else {}
+            ra.append(f"| `{_mot_dong(ten, 60)}` | {_so_g6(v.get('tb'))} | {_so_g6(v.get('dlc'))} |")
+    dc = kq.get("do_chech") if isinstance(kq.get("do_chech"), dict) else {}
+    if dc:
+        ra += ["", f"Ước lượng chính{vai}: độ chệch (trung bình của hiệu {chieu}) = {_so_g6(dc.get('uoc'))} (95% CI "
+                   f"{_ci_g6(dc.get('ci_95'))}); độ lệch chuẩn của hiệu = {_so_g6(kq.get('dlc_hieu'))} {N}  "]
+    gh = kq.get("gioi_han_dong_thuan") if isinstance(kq.get("gioi_han_dong_thuan"), dict) else {}
+    if gh:
+        # 07/12/2026: không in hằng «1,96» — `kiem_so_trich_g6` coi mọi số không có nguyên văn trong tóm tắt G6 là số
+        # bịa; định nghĩa giới hạn đã nằm trong câu phương pháp chép từ G6 ở dòng đầu khối
+        ra += ["", "*Giới hạn đồng thuận 95% và KTC 95% của từng giới hạn:*  ",
+               "", "| Giới hạn | Ước lượng | 95% CI |", "|---|---|---|"]
+        for k, ten in (("duoi", "Giới hạn dưới"), ("tren", "Giới hạn trên")):
+            v = gh.get(k) if isinstance(gh.get(k), dict) else {}
+            ra.append(f"| {ten} | {_so_g6(v.get('uoc'))} | {_ci_g6(v.get('ci_95'))} |")
+    ng = kq.get("ngoai_gioi_han") if isinstance(kq.get("ngoai_gioi_han"), dict) else {}
+    if ng.get("so") is not None:
+        ra.append(f"Số người có hiệu nằm ngoài giới hạn đồng thuận: {_so_g6(ng.get('so'))} (tỷ lệ "
+                  f"{_so_g6(ng.get('ty_le'))}) {N}  ")
+    nl = kq.get("nguong_lam_sang") if isinstance(kq.get("nguong_lam_sang"), dict) else {}
+    if nl.get("delta") is not None:
+        d = _so_g6(nl.get("delta"))
+        ket = ("cả hai cận ngoài của KTC 95% của giới hạn đồng thuận nằm trong ±" + d if nl.get("ktc_trong_nguong") else
+               "hai giới hạn đồng thuận nằm trong ±" + d + " nhưng cận ngoài KTC 95% của chúng vượt ngưỡng"
+               if nl.get("gioi_han_trong_nguong") else "giới hạn đồng thuận vượt ngưỡng ±" + d)
+        ra.append(f"Đối chiếu ngưỡng chấp nhận định trước Δ = {d}: {ket} {N}  ")
+    ic = kq.get("icc") if isinstance(kq.get("icc"), dict) else {}
+    if ic.get("uoc") is not None:
+        xl = ic.get("xep_loai") if isinstance(ic.get("xep_loai"), dict) else {}
+        ra.append(f"ICC (mô hình {_mot_dong(ic.get('mo_hinh'), 40)}, {_mot_dong(ic.get('kieu'), 40)}, "
+                  f"{_mot_dong(ic.get('don_vi'), 30)}) = {_so_g6(ic.get('uoc'))} (95% CI {_ci_g6(ic.get('ci_95'))}); "
+                  f"xếp loại theo KTC 95%: «{_mot_dong(xl.get('duoi'), 30)}» đến «{_mot_dong(xl.get('tren'), 30)}» {N}  ")
+    ct = kq.get("chech_ty_le") if isinstance(kq.get("chech_ty_le"), dict) else {}
+    if ct.get("do_doc") is not None:
+        ra.append(f"Chệch tỷ lệ (hồi quy hiệu theo trung bình hai phép đo): độ dốc = {_so_g6(ct.get('do_doc'))} (95% CI "
+                  f"{_ci_g6(ct.get('ci_95'))}), p = {_p_g6(ct.get('p'))} {N}  ")
+    ch = kq.get("chuan_hieu") if isinstance(kq.get("chuan_hieu"), dict) else {}
+    if ch.get("p") is not None:
+        ra.append(f"Phân phối của hiệu (Shapiro–Wilk): W = {_so_g6(ch.get('w'))}, p = {_p_g6(ch.get('p'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+def _khoi_nhi_thuc_am_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Nhị thức âm — kết cục ĐẾM có thời gian phơi nhiễm (`phan_tich_thiet_ke_dac_thu.nhi_thuc_am` = hồi quy NB2 liên
+    kết log, offset log thời gian) — 06/12/2026 (G6 phương án b, trọn vòng rct_nhi_thuc_am): G7 không đọc loại này nên
+    §3 kết cục chính của bản thảo chỉ là ô chờ dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`),
+    không tự lấy mũ hệ số hiệp biến. CONSORT 2025 mục kết quả theo nhóm + ước lượng hiệu ứng: TỪNG nhóm có số biến cố,
+    tổng thời gian phơi nhiễm và tỷ suất thô (`ty_suat_tho`); ước lượng chính là tỷ số tỷ suất của nhóm (`irr`) kèm KTC
+    95%; kèm tham số phân tán θ, kiểm định quá phân tán so với Poisson và số người không có biến cố quan sát/kỳ vọng —
+    bằng chứng cho lựa chọn nhị thức âm (Gardner 1995, PMID 7501743; Keene 2007, PMID 17230434)."""
+    N = NHAN_DOI_CHIEU_G6
+    cot = kq.get("cot") if isinstance(kq.get("cot"), dict) else {}
+    cot_nhom = str(cot.get("nhom") or "nhóm")
+    cot_tg = str(cot.get("thoi_gian_phoi_nhiem") or "")
+    hb = [str(x) for x in cot.get("covariates") or []]
+    nn = kq.get("n_nhom") if isinstance(kq.get("n_nhom"), dict) else {}
+    ra = [f"Hồi quy nhị thức âm cho kết cục đếm (G6, `{nguon}`): {_so_g6(kq.get('n'))} người (nhóm 0: "
+          f"{_so_g6(nn.get('0'))}; nhóm 1: {_so_g6(nn.get('1'))}); {_mot_dong(kq.get('phuong_phap'), 260)} {N}  "]
+    if hb:
+        ra.append(f"Mô hình hiệu chỉnh theo các hiệp biến định trước {_mot_dong(', '.join(hb), 200)} (biến và lý do chọn "
+                  f"theo phần phân tích đa biến của SAP đã khoá) {N}  ")
+    ts = kq.get("ty_suat_tho") if isinstance(kq.get("ty_suat_tho"), dict) else {}
+    if ts:
+        don_vi = f"đơn vị của biến `{_mot_dong(cot_tg, 60)}`" if cot_tg else "đơn vị thời gian của đề cương"
+        ra += ["", f"*Số biến cố, thời gian phơi nhiễm và tỷ suất thô theo nhóm (thời gian tính theo {don_vi}):*  ", "",
+               "| Nhóm | Số biến cố | Tổng thời gian phơi nhiễm | Tỷ suất thô (biến cố / đơn vị thời gian) |",
+               "|---|---|---|---|"]
+        for g in ("0", "1"):
+            v = ts.get(g) if isinstance(ts.get(g), dict) else {}
+            ra.append(f"| Nhóm {g} (n = {_so_g6(nn.get(g))}) | {_so_g6(v.get('bien_co'))} | {_so_g6(v.get('thoi_gian'))} | "
+                      f"{_so_g6(v.get('ty_suat'))} |")
+    hs = kq.get("he_so") if isinstance(kq.get("he_so"), dict) else {}
+    if hs:
+        ra += ["", "*Hệ số của mô hình (thang log — log tỷ số tỷ suất):*  ", "",
+               "| Hệ số | Ước lượng (log) | Sai số chuẩn | 95% CI (log) | p |", "|---|---|---|---|---|"]
+        for k, v in hs.items():
+            if not isinstance(v, dict):
+                continue
+            ten = _NHAN_HE_SO_NB_G6.get(k) or (f"Nhóm phơi nhiễm `{_mot_dong(cot_nhom, 60)}` (1 so với 0)" if k == "nhom"
+                                               else f"`{_mot_dong(k, 60)}` (hiệp biến hiệu chỉnh)")
+            ra.append(f"| {ten} | {_so_g6(v.get('uoc'))} | {_so_g6(v.get('se'))} | {_ci_g6(v.get('ci_95'))} | "
+                      f"{_p_g6(v.get('p'))} |")
+    irr = kq.get("irr") if isinstance(kq.get("irr"), dict) else {}
+    if irr:
+        ra += ["", f"Ước lượng chính{vai}: tỷ số tỷ suất (IRR) của nhóm `{_mot_dong(cot_nhom, 60)}` (nhóm 1 so với nhóm 0) "
+                   f"= {_so_g6(irr.get('uoc'))} (95% CI {_ci_g6(irr.get('ci_95'))}), p = {_p_g6(irr.get('p'))} {N}  "]
+    th = kq.get("theta") if isinstance(kq.get("theta"), dict) else {}
+    qp = kq.get("qua_phan_tan") if isinstance(kq.get("qua_phan_tan"), dict) else {}
+    if th.get("uoc") is not None:
+        # KHÔNG viết «α = …»: trong bản thảo α là mức ý nghĩa đã chốt (G7-AUTO-06 đối chiếu mọi «α = số» với SAP §12)
+        ra.append(f"Tham số hình dạng của nhị thức âm (θ) = {_so_g6(th.get('uoc'))} (sai số chuẩn "
+                  f"{_so_g6(th.get('se'))}); hệ số phân tán (bằng 1/θ) = {_so_g6(kq.get('alpha'))} {N}  ")
+    if qp.get("p") is not None:
+        ra.append(f"Kiểm định tỷ số hợp lý nhị thức âm so với Poisson (quá phân tán): thống kê (LR) = "
+                  f"{_so_g6(qp.get('lr'))}, p = {_p_g6(qp.get('p'))} {N}  ")
+    s0 = kq.get("so_0") if isinstance(kq.get("so_0"), dict) else {}
+    if s0.get("quan_sat") is not None:
+        # «mô hình <số>» bị bộ đổi số coi là số hiệu tham chiếu (giữ 15 chữ số lẻ) ⇒ «theo mô hình là <số>»
+        ra.append(f"Số người không có biến cố nào: quan sát {_so_g6(s0.get('quan_sat'))}, kỳ vọng theo mô hình là "
+                  f"{_so_g6(s0.get('ky_vong'))} {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
+
+
+def _khoi_do_lap_g6(kq: dict, nguon: str, vai: str) -> list[str]:
+    """Đo lặp — mô hình hỗn hợp/GEE (`phan_tich_thiet_ke_dac_thu.do_lap` = `mo_hinh_do_lap.phan_tich`) — 06/12/2026 (G6
+    phương án b, trọn vòng rct_do_lap): G7 không đọc loại này nên §3 kết cục chính của bản thảo chỉ là ô chờ dù G6 đã
+    tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), không tự cộng/trừ. CONSORT/STROBE: kết quả từng nhóm ở
+    TỪNG thời điểm (bảng mô tả theo mốc — trung bình, KTC 95%; không thay ước lượng của mô hình) + ước lượng chính là hệ
+    số `uoc_luong_chinh` (hiệu độ dốc nhóm × thời gian) kèm KTC 95%; thời gian theo dõi là lịch đo (khoảng thời điểm, số
+    lần đo mỗi người) — không có người-năm."""
+    import mo_hinh_do_lap as MDL  # noqa: PLC0415
+
+    N = NHAN_DOI_CHIEU_G6
+    sl = kq.get("so_lan_do") if isinstance(kq.get("so_lan_do"), dict) else {}
+    kh = kq.get("thoi_diem_khoang") if isinstance(kq.get("thoi_diem_khoang"), list) and \
+        len(kq["thoi_diem_khoang"]) == 2 else [None, None]
+    nn = kq.get("n_nguoi_nhom") if isinstance(kq.get("n_nguoi_nhom"), dict) else {}
+    ra = [f"Đo lặp (G6, `{nguon}`): {_so_g6(kq.get('n_nguoi'))} người, {_so_g6(kq.get('n_quan_sat'))} lần đo"
+          + (f" (nhóm 0: {_so_g6(nn.get('0'))} người; nhóm 1: {_so_g6(nn.get('1'))} người)" if nn else "")
+          + f"; {_mot_dong(kq.get('phuong_phap'), 220)} {N}  ",
+          f"Thời gian theo dõi: thời điểm đo từ {_so_g6(kh[0])} đến {_so_g6(kh[1])} (đơn vị của lịch đo trong đề "
+          f"cương); số lần đo mỗi người từ {_so_g6(sl.get('it_nhat'))} đến {_so_g6(sl.get('nhieu_nhat'))}, trung vị "
+          f"{_so_g6(sl.get('trung_vi'))}; {_so_g6(sl.get('so_nguoi_mot_lan'))} người chỉ có một lần đo — mọi lần đo sẵn "
+          f"có đều vào mô hình, không điền khuyết {N}  ", ""]
+    moc = [m for m in kq.get("mo_ta_theo_moc") or [] if isinstance(m, dict)]
+    if moc:
+        ra += ["*Kết cục theo thời điểm đo ở mỗi nhóm (mô tả — không thay ước lượng của mô hình):*  ", "",
+               "| Thời điểm | Nhóm | n | Trung bình | SD | 95% CI |", "|---|---|---|---|---|---|"]
+        ra += [f"| {_so_g6(m.get('thoi_diem'))} | "
+               f"{_mot_dong(m.get('nhom'), 40) if m.get('nhom') not in (None, '') else 'toàn mẫu'} | "
+               f"{_so_g6(m.get('n'))} | {_so_g6(m.get('tb'))} | {_so_g6(m.get('sd'))} | {_ci_g6(m.get('ci_95'))} |"
+               for m in moc]
+        ra.append("")
+    hs = kq.get("he_so") if isinstance(kq.get("he_so"), dict) else {}
+    chinh = kq.get("uoc_luong_chinh")
+    nhan = MDL.NHAN_HE_SO if "nhom" in hs else MDL.NHAN_HE_SO_MOT_NHOM
+    logit = kq.get("kieu_ket_cuc") == "nhi_phan"
+    ra += [f"| Hệ số | Ước lượng{' (log-odds)' if logit else ''} | Sai số chuẩn | Bậc tự do | 95% CI | p |",
+           "|---|---|---|---|---|---|"]
+    for k, v in hs.items():
+        if not isinstance(v, dict):
+            continue
+        bac = _so_g6(v.get("df")) if v.get("df") is not None else "không áp dụng (sai số chuẩn vững, phân phối chuẩn)"
+        ra.append(f"| {nhan.get(k, k)}{vai if k == chinh else ''} | {_so_g6(v.get('uoc'))} | {_so_g6(v.get('se'))} | "
+                  f"{bac} | {_ci_g6(v.get('ci_95'))} | {_p_g6(v.get('p'))} |")
+    c = hs.get(chinh) if isinstance(hs.get(chinh), dict) else None
+    if c:
+        ra += ["", f"Ước lượng chính{vai}: {nhan.get(chinh, chinh)} = {_so_g6(c.get('uoc'))} (95% CI "
+                   f"{_ci_g6(c.get('ci_95'))}), p = {_p_g6(c.get('p'))} {N}  "]
+        if logit and c.get("or") is not None:
+            ra.append(f"Tỷ số số chênh tương ứng (OR) = {_so_g6(c.get('or'))} (95% CI {_ci_g6(c.get('or_ci_95'))}) {N}  ")
+    if kq.get("icc") is not None:
+        ra.append(f"Tương quan trong người (ICC) = {_so_g6(kq.get('icc'))}; phương sai giữa người = "
+                  f"{_so_g6(kq.get('sigma2_u'))}, phương sai trong người = {_so_g6(kq.get('sigma2_e'))} {N}  ")
+    pt = kq.get("phi_tuyen") if isinstance(kq.get("phi_tuyen"), dict) else {}
+    if pt.get("p") is not None:
+        ra.append(f"Kiểm tra giả định xu hướng tuyến tính theo thời gian (thêm số hạng bậc hai): χ² = "
+                  f"{_so_g6(pt.get('thong_ke'))} (df = {_so_g6(pt.get('df'))}), p = {_p_g6(pt.get('p'))} {N}  ")
+    elif pt.get("ly_do"):
+        ra.append(f"Kiểm tra giả định xu hướng tuyến tính: {_mot_dong(pt.get('ly_do'), 200)}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(x, 200)} {N}  " for x in kq.get("canh_bao") or [] if isinstance(x, str)]
+    return ra
 
 
 def _khoi_truoc_sau_g6(kq: dict, nguon: str, vai: str) -> list[str]:
@@ -2352,6 +2752,45 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
         dt_ts = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         return "truoc_sau" if (str(dt_ts.get("cot_truoc")), str(dt_ts.get("cot_sau"))) == \
             (str(dac_ta.get("truoc")), str(dac_ta.get("sau"))) else None
+    # 06/12/2026 (G6 phương án b — đo lặp): SAP §4 khoá mô hình đo lặp; tóm tắt phải cùng kết cục dạng dài với đặc tả
+    if dac_ta.get("loai_dac_thu") == "do_lap" and tt.get("loai_dac_thu") == "do_lap":
+        dt_dl = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_dl.get("cot") if isinstance(dt_dl.get("cot"), dict) else {}
+        return "do_lap" if str(cot.get("outcome")) == str(dac_ta.get("outcome")) else None
+    # 06/12/2026 (G6 phương án b — nguy cơ cạnh tranh): SAP §4 khoá Fine–Gray; tóm tắt phải cùng bộ ba thời gian · mã sự
+    # kiện · nhóm VÀ cùng tập hiệp biến với đặc tả vai «chinh» (lượt thô không hiệu chỉnh ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "canh_tranh" and tt.get("loai_dac_thu") == "canh_tranh":
+        dt_ct = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_ct.get("cot") if isinstance(dt_ct.get("cot"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("thoi_gian", "su_kien", "nhom"))
+        cung_hb = [str(x) for x in cot.get("hiep_bien") or []] == [str(x) for x in dac_ta.get("covariates") or []]
+        return "canh_tranh" if cung and cung_hb else None
+    # 06/12/2026 (G6 phương án b — điểm xu hướng): SAP §4 khoá IPTW với MỘT ước lượng đích; tóm tắt phải cùng kết cục ·
+    # nhóm · tập biến của mô hình điểm xu hướng VÀ cùng ước lượng đích với đặc tả vai «chinh» (lượt độ nhạy ATT ⇒ không
+    # gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "diem_xu_huong" and tt.get("loai_dac_thu") == "diem_xu_huong":
+        dt_dx = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_dx.get("cot") if isinstance(dt_dx.get("cot"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("outcome", "nhom"))
+        cung_hb = [str(x) for x in cot.get("hiep_bien") or []] == [str(x) for x in dac_ta.get("covariates") or []]
+        cung_uoc = str(dt_dx.get("uoc_luong") or "ATE") == str(dac_ta.get("uoc_luong") or "ATE")
+        return "diem_xu_huong" if cung and cung_hb and cung_uoc else None
+    # 06/12/2026 (G6 phương án b — nhị thức âm): SAP §4 khoá NB2 có offset thời gian phơi nhiễm; tóm tắt phải cùng kết
+    # cục · nhóm · biến thời gian phơi nhiễm VÀ cùng tập hiệp biến với đặc tả vai «chinh» (lượt thô không hiệu chỉnh của
+    # §9 ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "nhi_thuc_am" and tt.get("loai_dac_thu") == "nhi_thuc_am":
+        dt_nb = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_nb.get("cot") if isinstance(dt_nb.get("cot"), dict) else {}
+        cung = all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("outcome", "nhom", "thoi_gian_phoi_nhiem"))
+        cung_hb = [str(x) for x in cot.get("covariates") or []] == [str(x) for x in dac_ta.get("covariates") or []]
+        return "nhi_thuc_am" if cung and cung_hb else None
+    # 06/12/2026 (G6 phương án b — đồng thuận): SAP §4 khoá Bland–Altman + ICC; tóm tắt phải cùng cặp phương pháp đo
+    # (cùng chiều hiệu A − B) với đặc tả vai «chinh»
+    if dac_ta.get("loai_dac_thu") == "dong_thuan" and tt.get("loai_dac_thu") == "dong_thuan":
+        dt_dt = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_dt.get("cot") if isinstance(dt_dt.get("cot"), dict) else {}
+        return "dong_thuan" if all(str(cot.get(k)) == str(dac_ta.get(k))
+                                   for k in ("phuong_phap_a", "phuong_phap_b")) else None
     if dac_ta.get("loai_dac_thu"):
         return None
     if dac_ta.get("pls_sem"):  # 23/11/2026: PLS-SEM — phân tích chính là khối pls_sem của tóm tắt (nếu có)
@@ -2532,7 +2971,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
         s3 += _bang_mo_hinh_g6((hoa if chinh == "multivariate" else "")
                                + f"Mô hình đa biến (G6, `{tien_to}_table4_multivariate.txt`)", tt["multivariate"])
     s3 += _bang_bien_co_hiem_g6(tt.get("bien_co_hiem"), tien_to)
-    s3 += _khoi_dac_thu_g6(tt.get("loai_dac_thu"), tt.get("dac_thu"), nguon, chinh=chinh, nhan=nhan)
+    s3 += _khoi_dac_thu_g6(tt.get("loai_dac_thu"), tt.get("dac_thu"), nguon, chinh=chinh, nhan=nhan, tom=tt)
     if isinstance(tt.get("pls_sem"), dict):
         s3 += _khoi_pls_sem_g6(tt, nguon, nhan[0] if chinh == "pls_sem" else None)
     if not any(k in tt for k in _KHOA_UOC_LUONG_G6):
@@ -3099,10 +3538,16 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
                     + method_line.replace("Phương pháp phân tích kết cục chính:", "Phương pháp phân tích:")
                     + f"Độ tin cậy (trustworthiness): {sap.get('tin_cay') or '[CẦN — từ SAP §9]'}. "
                     f"Bão hoà dữ liệu: {sap.get('bao_hoa') or '[CẦN — tiêu chí bão hoà từ SAP §6]'}.  "]
+        # 06/12/2026 (CONSORT 2025 mục 21d — trọn vòng rct_do_lap): phân tích độ nhạy chép từ SAP ĐÃ KHOÁ trước khi có dữ
+        # liệu ⇒ là phân tích ĐỊNH TRƯỚC — nói rõ (trước đây chữ «định trước» chỉ có nhờ câu mô hình đa biến; đề tài
+        # không có mô hình đa biến — đo lặp RCT — thì bản thảo không phân biệt định trước/hậu kiểm)
+        dn = sap.get("do_nhay")
+        cau_dn = (f"Phân tích độ nhạy định trước trong SAP đã khoá: {dn}. "
+                  if dn and sap_lock_text.startswith("kế hoạch phân tích thống kê (SAP) đã khoá")
+                  else f"Phân tích độ nhạy: {dn or '[CẦN — từ SAP]'}. ")
         return ["**§6 Phân tích thống kê:**  ",
-                f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. " + method_line
-                + f"Phân tích độ nhạy: {sap.get('do_nhay') or '[CẦN — từ SAP]'}. "
-                f"Dữ liệu thiếu: {sap.get('du_lieu_thieu') or '[CẦN — multiple imputation m=20 hoặc complete case]'}. "
+                f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. " + method_line + cau_dn
+                + f"Dữ liệu thiếu: {sap.get('du_lieu_thieu') or '[CẦN — multiple imputation m=20 hoặc complete case]'}. "
                 + cau_them + f"Ngưỡng ý nghĩa thống kê: {nguong_alpha}; mọi ước lượng kèm 95%CI.  "]
 
     return {"co_can_thiep": design_code in THIET_KE_CO_CAN_THIEP, "co_ket_cuc_phu": co_phu and not dinh_tinh or bool(phu),
@@ -3495,7 +3940,11 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          "patient_involvement_effect",
                          # 06/12/2026 (COREQ 2007 mục 32): chủ đề phụ và trường hợp khác biệt nhóm phân tích định tính
                          # ghi nhận — nhận định phân tích của nhóm, máy không xếp chủ đề nào là «phụ»
-                         "minor_themes_diverse_cases")
+                         "minor_themes_diverse_cases",
+                         # 07/12/2026 (GRRAS 2011 mục 11, 12): số người đo THỰC TẾ, đặc điểm của họ và số lần đo đã
+                         # thực hiện — chỉ nhóm thực hiện biết, theo nhật ký đo; đề cương chỉ có số đã định (khối biến
+                         # thể G1 `nguoi_do_lap_lai`)
+                         "measurement_conduct_actual")
 #: 22/11/2026 (PRISMA 2020 mục 22): mức chắc chắn GRADE của kết cục chính — PHÁN ĐOÁN của nhóm tác giả (5 lĩnh vực), khai ở
 #: `gate_params.G7.grade_certainty` (một trong bốn mức) + `grade_rationale` (lý do theo từng lĩnh vực); máy KHÔNG xếp
 MUC_GRADE = ("cao", "trung bình", "thấp", "rất thấp")
@@ -5033,6 +5482,46 @@ def _khoi_trend_g7(out_dir: Path, study: str, meta: dict, g1: dict, design_code:
     return ra
 
 
+def _khoi_grras_g7(meta: dict, design_code: str) -> dict:
+    """GRRAS 2011 (Kottner 2011, PMID 21130355) cho biến thể đồng thuận hai phương pháp đo — 07/12/2026, gộp chuỗi M2–M5
+    với nền: từ #534, K18 áp chuẩn riêng của biến thể cho bản thảo. Bản thảo trọn vòng `cross_sectional_dong_thuan` thiếu
+    GRRAS 2, 11, 12 dù đề cương nộp đạt đủ, vì bộ sinh G7 chưa chép các dữ kiện đó.
+
+    Chép đúng nguồn đã chốt, không suy diễn:
+    - mục 2 (Phương pháp): tên và mô tả từng phương pháp đo trong CÙNG một dòng — khối biến thể G1 `phuong_phap_thu`,
+      `phuong_phap_so_sanh` (PI khai, đề cương nộp dùng cùng nguồn);
+    - mục 11, 12 (Kết quả): số người đo THỰC TẾ, đặc điểm của họ (tập huấn, kinh nghiệm) và số lần đo đã thực hiện —
+      lời khai tác giả theo nhật ký đo (`gate_params.G7.measurement_conduct_actual`). Không chép số đã định
+      `nguoi_do_lap_lai` vào Kết quả: số đã định không phải số đã thực hiện.
+    Dữ kiện vắng ⇒ ô [CẦN] cùng dòng nhãn (K18 vẫn báo thiếu). Nhãn dòng Kết quả cố ý không chứa «người đo», «lần đo»,
+    «phép đo» để bằng chứng mục 11, 12 nằm trọn trong lời khai. Biến thể không khai GRRAS ⇒ mọi khoá rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ra: dict = {k: [] for k in ("phuong_phap_3", "ket_qua")}
+    bt = BTTK.khoi(meta)
+    nguon = dict(chuan_bien_the_ban_thao(design_code, str(bt.get("ma") or ""))).get("GRRAS 2011")
+    if nguon is None:
+        return ra
+    c = lambda k: _gia_tri_chot(bt.get(k)).rstrip(".")  # noqa: E731
+    ra["phuong_phap_3"] += [
+        "Báo cáo theo thêm GRRAS 2011 — chuẩn báo cáo nghiên cứu độ tin cậy và đồng thuận"
+        + (f" ({nguon})" if nguon else "") + " — bảng kiểm ở Phụ lục.  ", "",
+        _dong_khai("Phương pháp đo cần đánh giá", c("phuong_phap_thu"),
+                   "thiết bị hoặc kỹ thuật, người đo và quy trình đo của phương pháp cần đánh giá (khối biến thể G1 "
+                   "`phuong_phap_thu`)"),
+        _dong_khai("Phương pháp so sánh", c("phuong_phap_so_sanh"),
+                   "thiết bị, chuẩn hoá hoặc hiệu chuẩn và người đo của phương pháp so sánh (khối biến thể G1 "
+                   "`phuong_phap_so_sanh`)"), ""]
+    gp = meta.get("gate_params") if isinstance(meta.get("gate_params"), dict) else {}
+    g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
+    ra["ket_qua"] += ["", _dong_khai("Triển khai đo thực tế", _gia_tri_chot(g7.get("measurement_conduct_actual"))
+                                     .rstrip("."),
+                                     "số người đo của từng phương pháp, đặc điểm của họ (tập huấn, kinh nghiệm) và số "
+                                     "lần đo đã thực hiện trên mỗi người tham gia, theo nhật ký đo — tác giả khai ở "
+                                     "`gate_params.G7.measurement_conduct_actual`"), ""]
+    return ra
+
+
 def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_vars: Optional[list] = None,
                           reporting_extensions: Optional[list] = None) -> dict:
     """Dòng bản thảo cho các mục chuẩn báo cáo theo thiết kế mà K18 còn báo thiếu (22/11/2026, chiều), theo chỗ đặt:
@@ -5139,6 +5628,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
                           *_muc_chac_chan_tong_quan_g7(g7, _gia_tri_chot(po.get("name")))]
     # 06/12/2026 (CI #534): TREND 2004 của biến thể can thiệp không ngẫu nhiên (trước–sau…) — mọi mã chuỗi
     for k, v in _khoi_trend_g7(out_dir, study, meta, g1, design_code).items():
+        ra[k] += v
+    # 07/12/2026: GRRAS 2011 của biến thể đồng thuận hai phương pháp đo (mục 2, 11, 12)
+    for k, v in _khoi_grras_g7(meta, design_code).items():
         ra[k] += v
     # 22/11/2026 (COREQ 2007, SRQR 2014): đề tài định tính hoặc đề tài hỗn hợp có cấu phần định tính
     nguon_dt = HH.nguon_dinh_tinh(meta)

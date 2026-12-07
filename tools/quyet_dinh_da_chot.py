@@ -259,6 +259,14 @@ def _theo_thiet_ke(out_dir: Path, study: str, meta: Mapping[str, Any], hd: Optio
         dat("exposure", f"Can thiệp: {str(g1['intervention_or_exposure']).rstrip('. ')}"
             + (f" — điều kiện so sánh: {str(ss).rstrip('. ')}" if co_noi_dung(ss) else ""),
             "G1 (can thiệp và điều kiện so sánh — biến thể trước–sau)")
+    # 07/12/2026 (đồng thuận hai phương pháp đo, lượt trọn vòng l5): không có phơi nhiễm — «yếu tố chính» của ma trận
+    # truy xuất G10 là PHƯƠNG PHÁP SO SÁNH (vai `phep_do_so_sanh` của ma trận G3); trước bản vá ô này in «[CẦN BỔ SUNG]»
+    # (G10-AUTO-09)
+    if str(BT.khoi(meta).get("ma") or "") == "method_agreement":
+        ss = [r for r in mt if r.get("vai_tro") == "phep_do_so_sanh" and r.get("bien")]
+        dat("exposure", "Không có phơi nhiễm — đối chiếu hai phương pháp đo trên cùng người"
+            + ("; phương pháp so sánh: " + "; ".join(f"{r.get('khai_niem') or r['bien']} (`{r['bien']}`)" for r in ss)
+               if ss else ""), "biến thể đồng thuận G1 + ma trận mục tiêu–biến G3 (phép đo so sánh)")
     if ma == "prediction":
         yt = [r for r in mt if r.get("vai_tro") in ("yeu_to", "hiep_bien") and r.get("khai_niem")]
         dat("confounders", [KHONG_NHIEU[ma] + (f" (yếu tố dự báo: {', '.join(r['khai_niem'] for r in yt)})"

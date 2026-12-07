@@ -46,6 +46,14 @@ pháp KTC hiệu số nguy cơ (Newcombe/Wald) ⇒ tóm tắt phải ghi đúng 
 khai phương pháp G6 chưa tính (Miettinen–Nurminen, Agresti–Caffo, Newcombe có hiệu chỉnh liên tục…) ⇒ CHẶN, không
 tự lùi về Wald.
 
+THÊM 06/12/2026 (phần B, danh sách «ngoài phạm vi» máy đọc): SAP §4 khai phương pháp có tên trong y văn mà bộ máy G6
+CHƯA chạy (`hop_dong_sap.NGOAI_PHAM_VI`: zero-inflated/hurdle, NB1, quasi-Poisson, chọn Poisson ↔ nhị thức âm theo kiểm
+định, nhị thức âm hỗn hợp, IPTW + nhị thức âm/sống còn/đo lặp, ghép cặp điểm xu hướng, Bland–Altman có lặp, > 2 phương
+pháp đo, Passing–Bablok, Deming, CCC Lin, gộp mạng lưới, Bayes — hợp đồng v6 `ngoai_pham_vi`) ⇒ G6-AUTO-09 ĐỎ khi script
+không có lời gọi đúng phương pháp (`_NGOAI_PHAM_VI_SCRIPT`) hoặc tóm tắt có lượt chạy của bộ máy (phương pháp gần nhất
+không thay phương pháp SAP đã khoá); script CÓ lời gọi ⇒ ⚪ chưa đo được (máy không chạy/đối chiếu được — không bao giờ
+xanh, việc hệ phải xây tiếp). chay_sap_g6 từ chối chạy cùng luật.
+
 THÊM 05/12/2026 (bác sĩ duyệt phương án (b) — «Mọi kết quả thống kê phải xuất phát từ dữ liệu đã được xác thực…»):
 (1) G6-AUTO-13 — SAP đã chạy TRỌN: chỉ mục `G6_SAP_ket_qua.json` của chay_sap_g6 đối chiếu với đặc tả HIỆN HÀNH bằng
 ĐÚNG `chay_sap_g6.kiem_dac_ta` (phủ mọi phân tích SAP bắt buộc, SAP còn khớp, đã duyệt); mọi phân tích phải
@@ -94,7 +102,8 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.9.0"  # 05/12/2026: G6-AUTO-17 (tái chạy tất định trên bản sao tạm — NTC-G6-4; Đ5a)
+VERSION = "1.10.0"  # 06/12/2026: G6-AUTO-09 — phương pháp NGOÀI PHẠM VI bộ máy (hợp đồng v6 `ngoai_pham_vi`)
+# 1.9.0 (05/12/2026): G6-AUTO-17 (tái chạy tất định trên bản sao tạm — NTC-G6-4; Đ5a)
 # 1.8.0 (05/12/2026): G6-AUTO-12 + ý nghĩa lâm sàng (Đ6: MCID khoá ở G3 · nhãn KTC/MCID · hiệu số + NNT)
 # 1.6.0 (05/12/2026): G6-AUTO-16 (đa so sánh khớp SAP §8 — NTC-G6-3)
 # 1.5.0 (05/12/2026): G6-AUTO-13 (chạy TRỌN SAP) + G6-AUTO-14 (nguồn gốc dữ liệu khoá) — NTC-G6-1
@@ -260,6 +269,28 @@ _HO_SCRIPT = (
     # geese, statsmodels GEE) hoặc hàm dùng chung của hệ. `\blmer` không khớp `glmer(` (GLMM chưa có bộ máy kiểm chéo).
     ("do_lap", re.compile(r"\blmer\s*\(|\blme\s*\(|\bmixedlm\s*\(|\bgeeglm\s*\(|\bgeese\s*\(|\bgee\s*\("
                           r"|\bdo_lap\s*\(", re.I)),
+    # 06/12/2026 (M2): NGUY CƠ CẠNH TRANH — survival::finegray, cmprsk::crr/cuminc, riskRegression::FGR, lifelines
+    # AalenJohansenFitter hoặc hàm dùng chung của hệ. Đứng TRƯỚC cox: `finegray(Surv(…` khớp cả hai họ — họ đứng
+    # trước thắng.
+    ("canh_tranh", re.compile(r"\bfinegray\s*\(|\bcrr\s*\(|\bcuminc\s*\(|\bFGR\s*\(|AalenJohansen\w*\s*\("
+                              r"|\bcanh_tranh\s*\(", re.I)),
+    # 06/12/2026 (M3): ĐIỂM XU HƯỚNG có trọng số — WeightIt::weightit, ipw::ipwpoint, PSweight::PSweight hoặc hàm dùng
+    # chung của hệ. Đứng TRƯỚC logistic/linear (cùng vị trí thì họ đứng trước thắng). `glm(…, weights = w)` trần không
+    # đủ để nhận ra IPTW (trọng số khảo sát/tần suất cũng viết vậy) — script của bộ máy gọi hàm của hệ.
+    ("diem_xu_huong", re.compile(r"\bweightit\s*\(|\bipwpoint\s*\(|\bPSweight\s*\(|\bdiem_xu_huong\s*\(", re.I)),
+    # 06/12/2026 (M4): NHỊ THỨC ÂM — MASS::glm.nb, family = negative.binomial(θ), statsmodels NegativeBinomial, SPSS
+    # NEGBIN hoặc hàm dùng chung của hệ. Đứng TRƯỚC poisson/logistic: script nhị thức âm thường có thêm glm Poisson
+    # (kiểm định quá phân tán) phía sau, và `negative.binomial(` chứa `binomial(` (họ logistic) — vị trí sớm nhất thắng,
+    # cùng vị trí thì họ đứng trước thắng.
+    ("nhi_thuc_am", re.compile(r"\bglm\.nb\s*\(|\bnegative\.binomial\s*\(|\bNegativeBinomial\w*\s*\(|\bnegbin\b"
+                               r"|\bnhi_thuc_am\s*\(", re.I)),
+    # 06/12/2026 (M5): ĐỒNG THUẬN hai phương pháp đo — gói Bland–Altman (BlandAltmanLeh, blandr), ICC đồng thuận của
+    # irr (`type = "agreement"`) / psych::ICC, SPSS RELIABILITY /ICC=MODEL(…), pingouin intraclass_corr hoặc hàm dùng
+    # chung của hệ. PHÂN BIỆT HOA–THƯỜNG có chủ ý: `performance::icc(` (ICC của mô hình hỗn hợp/thiết kế cụm) không
+    # phải phân tích đồng thuận; `t.test(…, paired = TRUE)` hay `cor(` (không đo đồng thuận) không qua.
+    ("dong_thuan", re.compile(r"\bbland\.altman[\w.]*\s*\(|\bblandr\.\w+\s*\(|\bBlandAltman\w*\s*\(|\birr::icc\s*\("
+                              r"|\bicc\s*\([^\n]*?type\s*=\s*[\"']agreement|\bICC\s*\(|(?i:/ICC\s*=\s*MODEL)"
+                              r"|\bintraclass_corr\s*\(|\bdong_thuan\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -273,6 +304,51 @@ _HO_SCRIPT = (
     ("proportion", re.compile(r"\bBinomCI\s*\(|\bbinom\.confint\s*\(|\bbinconf\s*\(|\bsvyciprop\s*\(|\bepi\.prev\s*\(",
                               re.I)),
 )
+
+
+#: 06/12/2026 — lời gọi script CHỨNG MINH phương pháp NGOÀI PHẠM VI bộ máy (`hop_dong_sap.NGOAI_PHAM_VI`) đã được viết
+#: (mọi mẫu của một mục phải khớp trên DÒNG THI HÀNH). Khớp ⇒ G6-AUTO-09 ⚪ (máy không chạy/đối chiếu được lượt chạy —
+#: không bao giờ xanh); thiếu ⇒ ĐỎ: mô hình gần nhất (glm.nb thay zero-inflated, coxph không trọng số thay IPTW + Cox…)
+#: không phải phương pháp SAP đã khoá.
+#: đối số của một lời gọi R (cho phép MỘT tầng ngoặc lồng — `coxph(Surv(tg, su) ~ t, weights = w)`)
+_DOI_SO = r"(?:[^()\n]|\([^()\n]*\))*?"
+#: lời gọi tạo trọng số IPTW (WeightIt / ipw / PSweight) — dùng chung cho các mục IPTW kết hợp
+_IPTW_GOI = re.compile(r"\b(?:weightit|ipwpoint|PSweight)\s*\(")
+_NGOAI_PHAM_VI_SCRIPT = {
+    "zero_inflated": (re.compile(r"\bzeroinfl\s*\(|\bziformula\s*=|\bZeroInflated\w*\s*\("),),
+    "hurdle": (re.compile(r"\bhurdle\s*\(|\btruncated_nbinom|\btruncated_poisson"),),
+    "nb1": (re.compile(r"\bnbinom1\b|\bNegativeBinomialP\s*\([^)]*\bp\s*=\s*1\b"),),
+    "quasi_poisson": (re.compile(r"\bquasipoisson\b"),),
+    "chon_poisson_nb": (re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I),
+                        re.compile(r"\bglm\.nb\s*\(|\bnegative\.binomial\s*\(|\bNegativeBinomial\w*\s*\(")),
+    "nb_hon_hop": (re.compile(r"\bglmer\.nb\s*\(|\bnbinom2\b"),),
+    "iptw_nb": (_IPTW_GOI,
+                re.compile(r"\bglm\.nb\s*\(" + _DOI_SO + r"\bweights\s*=|\bnegative\.binomial\s*\(")),
+    "ghep_cap_ps": (re.compile(r"\bmatchit\s*\(|\bMatch\s*\(|\bpairmatch\s*\(|\bmatch_on\s*\("),),
+    "iptw_song_con": (_IPTW_GOI,
+                      re.compile(r"\b(?:coxph|survfit|finegray|crr)\s*\(" + _DOI_SO + r"\bweights\s*=")),
+    "iptw_do_lap": (_IPTW_GOI,
+                    re.compile(r"\b(?:geeglm|geese|gee|lmer|lme|mixedlm)\s*\(" + _DOI_SO + r"\bweights\s*=")),
+    "bland_altman_lap": (re.compile(r"\bagree_(?:reps|nest)\s*\(|\bloa_mixed\s*\(|\bba_rep\w*\s*\("),),
+    "dong_thuan_nhieu_pp": (re.compile(r"\bICC\s*\(|\birr::icc\s*\(|\bicc\s*\(|\bkappam\.fleiss\s*\("),),
+    "passing_bablok": (re.compile(r"\bPaBa\b|passing[._]?bablok", re.I),),
+    "deming": (re.compile(r"\bdeming\s*\(|[\"']Deming[\"']"),),
+    "ccc_lin": (re.compile(r"\bepi\.ccc\s*\(|\bCCC\s*\(|\blins?_ccc\s*\(|\bconcordance_correlation\w*\s*\("),),
+    "gop_mang_luoi": (re.compile(r"\bnetmeta\s*\(|\bmtc\.(?:network|model|run)\s*\(|\bnma\s*\(|\bset_agd_\w+\s*\("),),
+    "bayes": (re.compile(r"\bbrm\s*\(|\bstan_\w+\s*\(|\bstan\s*\(|\bjags\w*\s*\(|\binla\s*\(|\bMCMCglmm\s*\("
+                         r"|\bbayesmeta\s*\(|\bpm\.sample\s*\("),),
+}
+
+
+def phuong_phap_npv_thieu_trong_script(npv: list, script: str) -> list[str]:
+    """Tên các phương pháp NGOÀI PHẠM VI (mục hợp đồng `ngoai_pham_vi`) mà `script` (đã lọc dòng thi hành) KHÔNG có đủ
+    lời gọi chứng minh; mục không có mẫu nhận diện ⇒ coi như thiếu (fail-closed)."""
+    thieu = []
+    for x in npv or []:
+        mau = _NGOAI_PHAM_VI_SCRIPT.get(x.get("ma") if isinstance(x, dict) else None)
+        if not mau or not all(m.search(script or "") for m in mau):
+            thieu.append(str(x.get("ten") if isinstance(x, dict) else x))
+    return thieu
 
 
 def _goc_repo(thu_muc: Path, repo_root: Path | None) -> Path:
@@ -529,7 +605,9 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 
 
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
-               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}}
+               "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
+               "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
+               "dong_thuan": {"dong_thuan"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:
@@ -609,7 +687,8 @@ def doi_chieu_phuong_phap_da_chay(sap4: str, tom: dict | None, sap5: str = "") -
     kc = HD.phuong_phap_kc_hieu_so(sap4)
     nd = {"phan_tich_chinh": {"ho_mo_hinh": sorted(HD.ho_mo_hinh(sap4))},
           "khoang_tin_cay": {"hieu_so_nguy_co": kc["phuong_phap"], "hieu_so_chua_ho_tro": kc["chua_ho_tro"]},
-          "bien_co_hiem": HD.phuong_phap_bien_co_hiem(sap5) if sap5 else {}}
+          "bien_co_hiem": HD.phuong_phap_bien_co_hiem(sap5) if sap5 else {},
+          "ngoai_pham_vi": HD.phuong_phap_ngoai_pham_vi(sap4)}
     return doi_chieu_hop_dong_da_chay(nd, tom)
 
 
@@ -624,6 +703,13 @@ def doi_chieu_hop_dong_da_chay(hd_nd: dict, tom: dict | None) -> tuple[bool | No
                       "phương pháp SAP §4 với lượt chạy thật")
     ho_sap = set((hd_nd.get("phan_tich_chinh") or {}).get("ho_mo_hinh") or [])
     ho_chay = ho_mo_hinh_tom_tat(tom)
+    npv = [x for x in hd_nd.get("ngoai_pham_vi") or [] if isinstance(x, dict)]
+    if npv:
+        # 06/12/2026: SAP §4 khai phương pháp NGOÀI PHẠM VI bộ máy ⇒ mọi lượt chạy của bộ máy là phương pháp GẦN NHẤT,
+        # không phải phương pháp SAP đã khoá (chay_sap_g6 từ chối chạy; tóm tắt có khối phân tích chính ⇒ chạy lệch)
+        return False, (f"SAP §4 khai «{'», «'.join(str(x.get('ten')) for x in npv)}» — ngoài phạm vi bộ máy G6; lượt "
+                       f"chạy của bộ máy (họ {sorted(ho_chay) or 'không nhận ra'}) không phải phương pháp SAP đã khoá, "
+                       "không dùng làm phân tích chính")
     ktc = hd_nd.get("khoang_tin_cay") or {}
     kc = {"phuong_phap": ktc.get("hieu_so_nguy_co"), "chua_ho_tro": ktc.get("hieu_so_chua_ho_tro") or []}
     loi = []
@@ -1022,9 +1108,24 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
     # chưa chạy mô hình nào (luật §0.8). Mô hình chỉ có trong chú thích ⇒ chưa PASS, chỉ rõ việc phải làm.
     ho_script = _ho_mo_hinh_script("\n".join(_dong_thi_hanh(nguon_mo_hinh)))
     ho_chu_thich = _ho_mo_hinh_script(nguon_mo_hinh) if not ho_script else []
+    npv = [x for x in hd_nd.get("ngoai_pham_vi") or [] if isinstance(x, dict)]
+    npv_thieu = phuong_phap_npv_thieu_trong_script(npv, "\n".join(_dong_thi_hanh(nguon_mo_hinh)))
     if loi_hop_dong:
         add("G6-AUTO-09", False, "hợp đồng SAP máy đọc không dùng được — " + " | ".join(loi_hop_dong[:3])
             + " — chưa đối chiếu được phương pháp phân tích chính với SAP", True)
+    elif npv_thieu:
+        # 06/12/2026: phương pháp NGOÀI PHẠM VI bộ máy (`hop_dong_sap.NGOAI_PHAM_VI`) mà script không có lời gọi đúng
+        # phương pháp ⇒ script chạy phương pháp gần nhất/khác — sai so với SAP đã khoá
+        add("G6-AUTO-09", False,
+            f"SAP §4 khai «{'», «'.join(npv_thieu)}» — NGOÀI PHẠM VI bộ máy G6; script không có lời gọi đúng "
+            f"phương pháp này (mô hình chính của script: «{ho_script[0] if ho_script else 'không nhận ra'}») — phương "
+            "pháp gần nhất không thay được phương pháp SAP đã khoá", True)
+    elif npv:
+        add("G6-AUTO-09", None,
+            f"script có lời gọi «{'», «'.join(str(x.get('ten')) for x in npv)}» (NGOÀI PHẠM VI bộ máy G6) — máy không "
+            "chạy/đối chiếu được lượt chạy: cần lượt chạy thật của thống kê viên + kiểm chéo độc lập trên phần mềm thứ "
+            "hai; chưa được PASS bằng máy")
+        trang_thai = _DRAFT
     elif not ho_sap:
         add("G6-AUTO-09", None, "SAP §4 không rút được họ mô hình (Cox/logistic/Poisson/thứ bậc/tuyến tính/meta/ROC/"
                                 "định tính) — thống kê viên đối chiếu tay; chưa được PASS")

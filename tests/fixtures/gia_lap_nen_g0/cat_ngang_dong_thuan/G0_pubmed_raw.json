@@ -1,0 +1,574 @@
+{
+  "sr_ma": [],
+  "rct": [
+    {
+      "pmid": "35090399",
+      "title": "Choice of home blood pressure monitoring device: the role of device characteristics among Alaska Native and American Indian peoples.",
+      "year": "2022",
+      "journal": "BMC cardiovascular disorders",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35090399/",
+      "authors": "Railey AF, Dillard DA, Fyfe-Johnson A, Todd M, Schaefer K"
+    },
+    {
+      "pmid": "27093702",
+      "title": "Validation of the SCIAN LD-735 wrist blood pressure monitor for home blood pressure monitoring according to the European Society of Hypertension International Protocol revision 2010.",
+      "year": "2016",
+      "journal": "Blood pressure monitoring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/27093702/",
+      "authors": "Kang YY, Chen Q, Li Y, Wang JG"
+    },
+    {
+      "pmid": "23077972",
+      "title": "Ambulatory blood pressure monitoring: importance of sampling rate and duration--48 versus 24 hours--on the accurate assessment of cardiovascular risk.",
+      "year": "2013",
+      "journal": "Chronobiology international",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23077972/",
+      "authors": "Hermida RC, Ayala DE, Fontao MJ, Mojón A, Fernández JR"
+    },
+    {
+      "pmid": "17106320",
+      "title": "Validation of the A&D wrist-cuff UB-511 (UB-512) device for self-measurement of blood pressure.",
+      "year": "2006",
+      "journal": "Blood pressure monitoring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/17106320/",
+      "authors": "Angeli F, Sardone M, Angeli E, Repaci S, Gattobigio R"
+    },
+    {
+      "pmid": "10212375",
+      "title": "Accuracy and 'range of uncertainty' of oscillometric blood pressure monitors around the upper arm and the wrist.",
+      "year": "1998",
+      "journal": "Blood pressure monitoring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/10212375/",
+      "authors": "Dieterle T, Battegay E, Bucheli B, Martina B"
+    },
+    {
+      "pmid": "9880129",
+      "title": "Accuracy of a new wrist cuff oscillometric blood pressure device: comparisons with intraarterial and mercury manometer measurements.",
+      "year": "1998",
+      "journal": "American journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/9880129/",
+      "authors": "Watson S, Wenzel RR, di Matteo C, Meier B, Lüscher TF"
+    }
+  ],
+  "guideline": [
+    {
+      "pmid": "14621179",
+      "title": "Japanese society of hypertension (JSH) guidelines for self-monitoring of blood pressure at home.",
+      "year": "2003",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/14621179/",
+      "authors": "Imai Y, Otsuka K, Kawano Y, Shimada K, Hayashi H"
+    }
+  ],
+  "recent": [
+    {
+      "pmid": "42644439",
+      "title": "Wearable wrist-watch type cuff oscillometric blood pressure monitors: consensus statement by the European Society of Hypertension Working Group on blood pressure monitoring.",
+      "year": "2026",
+      "journal": "Journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42644439/",
+      "authors": "Stergiou GS, Menti A, Asayama K, Kollias A, Parati G"
+    },
+    {
+      "pmid": "35090399",
+      "title": "Choice of home blood pressure monitoring device: the role of device characteristics among Alaska Native and American Indian peoples.",
+      "year": "2022",
+      "journal": "BMC cardiovascular disorders",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35090399/",
+      "authors": "Railey AF, Dillard DA, Fyfe-Johnson A, Todd M, Schaefer K"
+    }
+  ],
+  "observational": [
+    {
+      "pmid": "42629488",
+      "title": "Evaluation of Alysis-001 cuffless blood pressure estimation algorithm against the European Society of Hypertension awake/asleep test criteria in hypertensive patients.",
+      "year": "2026",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42629488/",
+      "authors": "Hongyo K, Hirayama A, Shimizu K, Ueno T, Fujimoto T"
+    },
+    {
+      "pmid": "42274189",
+      "title": "Photoplethysmography based remote cardiac blood pressure monitoring compared with 24-h ambulatory blood pressure monitoring.",
+      "year": "2026",
+      "journal": "Blood pressure monitoring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42274189/",
+      "authors": "van Vliet M, Aalberts JJJ, Hamelinck C, Hauer AD, Hoftijzer D"
+    },
+    {
+      "pmid": "41881377",
+      "title": "Clinical reliability of a wrist-worn oscillometric ambulatory blood pressure monitor: an independent agreement evaluation.",
+      "year": "2026",
+      "journal": "Revista clinica espanola",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41881377/",
+      "authors": "Seoane-Casqueiro Ó, Vázquez-Agra N, Cruces-Sande A, López-Prado E, López-Paz JE"
+    },
+    {
+      "pmid": "41833354",
+      "title": "[Latent class analysis of ICU-acquired weakness in mechanically ventilated patients and its influencing factors].",
+      "year": "2026",
+      "journal": "Zhonghua wei zhong bing ji jiu yi xue",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41833354/",
+      "authors": "Zhang J, Du Z, Wang J, Li M"
+    },
+    {
+      "pmid": "41263383",
+      "title": "Accuracy and Reduced Sleep Disruption of a Wearable Smartwatch for Nocturnal Blood Pressure Monitoring: A Validation Study.",
+      "year": "2025",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41263383/",
+      "authors": "Liu Y, Lu Y, Wu J, Zhang T, Wang B"
+    },
+    {
+      "pmid": "37405672",
+      "title": "Accuracy of wearable electronic device compared to manual and automatic methods of blood pressure determination.",
+      "year": "2023",
+      "journal": "Medical & biological engineering & computing",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37405672/",
+      "authors": "Lins LFTS, do Nascimento EGC, da Silva Júnior JA, de Medeiros Fernandes TAA, de Andrade MF"
+    },
+    {
+      "pmid": "34167348",
+      "title": "Home Blood Pressure Monitoring Devices: Device Performance in an Alaska Native and American Indian Population.",
+      "year": "2021",
+      "journal": "Journal of aging and health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34167348/",
+      "authors": "Schaefer KR, Fyfe-Johnson AL, Noonan CJ, Todd MR, Umans JG"
+    },
+    {
+      "pmid": "33724674",
+      "title": "Comparison of nighttime measurement schedules using a wrist-type nocturnal home blood pressure monitoring device.",
+      "year": "2021",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33724674/",
+      "authors": "Tomitani N, Kanegae H, Kario K"
+    },
+    {
+      "pmid": "33470646",
+      "title": "Comparison of a tonometric with an oscillometric blood pressure monitoring device over 24 hours of ambulatory use.",
+      "year": "2021",
+      "journal": "Blood pressure monitoring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33470646/",
+      "authors": "Miranda Hurtado M, Reyes Vasquez J, Rodriguez-Fernandez M"
+    },
+    {
+      "pmid": "30803128",
+      "title": "Validation of two watch-type wearable blood pressure monitors according to the ANSI/AAMI/ISO81060-2:2013 guidelines: Omron HEM-6410T-ZM and HEM-6410T-ZL.",
+      "year": "2019",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30803128/",
+      "authors": "Kuwabara M, Harada K, Hishiki Y, Kario K"
+    },
+    {
+      "pmid": "30385600",
+      "title": "Blood Pressure Recording Practices Among Dental Hygiene Students.",
+      "year": "2018",
+      "journal": "Journal of dental hygiene : JDH",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/30385600/",
+      "authors": "Sutton JD, Elledge SA, Scott JM, Rice CD"
+    },
+    {
+      "pmid": "23897073",
+      "title": "Impact of atrial fibrillation on the accuracy of oscillometric blood pressure monitoring.",
+      "year": "2013",
+      "journal": "Hypertension (Dallas, Tex. : 1979)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23897073/",
+      "authors": "Pagonas N, Schmidt S, Eysel J, Compton F, Hoffmann C"
+    },
+    {
+      "pmid": "23822652",
+      "title": "Measuring accuracy of sphygmomanometers in the medical practices of Swiss primary care physicians.",
+      "year": "2013",
+      "journal": "The European journal of general practice",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/23822652/",
+      "authors": "Zuber M, Schäfer HH, Kaiser W, Erne P"
+    },
+    {
+      "pmid": "16220746",
+      "title": "[Systolic blood pressures are not comparable when home blood pressure is measured with a wrist or an arm validated monitor].",
+      "year": "2005",
+      "journal": "Archives des maladies du coeur et des vaisseaux",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/16220746/",
+      "authors": "Dourmap-Collas C, Girerd X, Begasse F, Marquand A, Asplanato M"
+    }
+  ],
+  "khong_loc": [
+    {
+      "pmid": "43046967",
+      "title": "Performance of AI-based Search Platforms for Identifying Blood Pressure Device Validation Status.",
+      "year": "2026",
+      "journal": "Hypertension (Dallas, Tex. : 1979)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43046967/"
+    },
+    {
+      "pmid": "42656502",
+      "title": "Wearable, cuffless, and portable devices for blood pressure monitoring (2015-2025): a scoping review of technologies, calibration, clinical validation, and regulatory frameworks.",
+      "year": "2026",
+      "journal": "Frontiers in digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42656502/"
+    },
+    {
+      "pmid": "42644439",
+      "title": "Wearable wrist-watch type cuff oscillometric blood pressure monitors: consensus statement by the European Society of Hypertension Working Group on blood pressure monitoring.",
+      "year": "2026",
+      "journal": "Journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42644439/"
+    },
+    {
+      "pmid": "42629488",
+      "title": "Evaluation of Alysis-001 cuffless blood pressure estimation algorithm against the European Society of Hypertension awake/asleep test criteria in hypertensive patients.",
+      "year": "2026",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42629488/"
+    },
+    {
+      "pmid": "42536974",
+      "title": "Wearable Devices for Monitoring and Management of Comorbid Obstructive Sleep Apnea and Hypertension: Scoping Review.",
+      "year": "2026",
+      "journal": "JMIR mHealth and uHealth",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42536974/"
+    },
+    {
+      "pmid": "42434646",
+      "title": "Accuracy Assessment of a Wrist-Worn Oscillometric Blood Pressure Device Applied to the Upper Arm in Children.",
+      "year": "2026",
+      "journal": "Cureus",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42434646/"
+    },
+    {
+      "pmid": "42274189",
+      "title": "Photoplethysmography based remote cardiac blood pressure monitoring compared with 24-h ambulatory blood pressure monitoring.",
+      "year": "2026",
+      "journal": "Blood pressure monitoring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42274189/"
+    },
+    {
+      "pmid": "41881377",
+      "title": "Clinical reliability of a wrist-worn oscillometric ambulatory blood pressure monitor: an independent agreement evaluation.",
+      "year": "2026",
+      "journal": "Revista clinica espanola",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41881377/"
+    },
+    {
+      "pmid": "41833354",
+      "title": "[Latent class analysis of ICU-acquired weakness in mechanically ventilated patients and its influencing factors].",
+      "year": "2026",
+      "journal": "Zhonghua wei zhong bing ji jiu yi xue",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41833354/"
+    },
+    {
+      "pmid": "41514019",
+      "title": "Comparison of two validated oscillometric devices in a home-like setup reveals pronounced blood pressure differences and reduced precision.",
+      "year": "2026",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41514019/"
+    },
+    {
+      "pmid": "41263383",
+      "title": "Accuracy and Reduced Sleep Disruption of a Wearable Smartwatch for Nocturnal Blood Pressure Monitoring: A Validation Study.",
+      "year": "2025",
+      "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41263383/"
+    },
+    {
+      "pmid": "41248137",
+      "title": "Comparison of patients' acceptance of cuff-based vs wearable 24-hour ambulatory blood pressure monitoring devices: A multi-method study.",
+      "year": "2025",
+      "journal": "PloS one",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41248137/"
+    },
+    {
+      "pmid": "41089983",
+      "title": "A comparison of utility of a wrist-worn blood pressure monitor with arm cuff aneroid sphygmomanometer.",
+      "year": "2025",
+      "journal": "Journal of family medicine and primary care",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41089983/"
+    },
+    {
+      "pmid": "40903536",
+      "title": "Current status of the use of validated home blood pressure monitoring devices among Korean patients with hypertension.",
+      "year": "2025",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40903536/"
+    },
+    {
+      "pmid": "40866549",
+      "title": "Accuracy of a wearable watch-type oscillometric blood pressure monitor in rest and ambulatory blood pressure measurements.",
+      "year": "2025",
+      "journal": "Hypertension research : official journal of the Japanese Society of Hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40866549/"
+    },
+    {
+      "pmid": "40703134",
+      "title": "Assessment of photoplethysmography-based blood pressure determinations during long-term and short-term remote cardiac monitoring: the RECAMO study.",
+      "year": "2025",
+      "journal": "European heart journal. Digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40703134/"
+    },
+    {
+      "pmid": "40370706",
+      "title": "The quest for blood pressure markers in photoplethysmography and its applications in digital health.",
+      "year": "2025",
+      "journal": "Frontiers in digital health",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40370706/"
+    },
+    {
+      "pmid": "39807594",
+      "title": "Validation Status of Electronic Sphygmomanometers in China: A National Survey.",
+      "year": "2025",
+      "journal": "Hypertension (Dallas, Tex. : 1979)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39807594/"
+    },
+    {
+      "pmid": "39749057",
+      "title": "The Role of Wearable Devices in Blood Pressure Monitoring and Hypertension Management: A Systematic Review.",
+      "year": "2024",
+      "journal": "Cureus",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39749057/"
+    },
+    {
+      "pmid": "38187511",
+      "title": "Is the Blood Pressure-Enabled Smartwatch Ready to Drive Precision Medicine? Supporting Findings From a Validation Study.",
+      "year": "2023",
+      "journal": "Cardiology research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38187511/"
+    },
+    {
+      "pmid": "38112747",
+      "title": "Performance of wearable watch-type home blood pressure measurement devices in a real-world clinical sample.",
+      "year": "2024",
+      "journal": "Clinical research in cardiology : official journal of the German Cardiac Society",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38112747/"
+    },
+    {
+      "pmid": "37405672",
+      "title": "Accuracy of wearable electronic device compared to manual and automatic methods of blood pressure determination.",
+      "year": "2023",
+      "journal": "Medical & biological engineering & computing",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37405672/"
+    },
+    {
+      "pmid": "37061569",
+      "title": "Method-comparison study between a watch-like sensor and a cuff-based device for 24-h ambulatory blood pressure monitoring.",
+      "year": "2023",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37061569/"
+    },
+    {
+      "pmid": "37050750",
+      "title": "Clinical Study of Continuous Non-Invasive Blood Pressure Monitoring in Neonates.",
+      "year": "2023",
+      "journal": "Sensors (Basel, Switzerland)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37050750/"
+    },
+    {
+      "pmid": "36675670",
+      "title": "Validations of Blood Pressure Measuring Devices Using Recognized Protocols.",
+      "year": "2022",
+      "journal": "Journal of personalized medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36675670/"
+    },
+    {
+      "pmid": "35906364",
+      "title": "Multiparametric cloth-based wearable, SimpleSense, estimates blood pressure.",
+      "year": "2022",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35906364/"
+    },
+    {
+      "pmid": "35760957",
+      "title": "Industry perspectives on the global use of validated blood pressure measuring devices.",
+      "year": "2023",
+      "journal": "Journal of human hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35760957/"
+    },
+    {
+      "pmid": "35687029",
+      "title": "Validation of the watch-type HUAWEI WATCH D oscillometric wrist blood pressure monitor in adult Chinese.",
+      "year": "2022",
+      "journal": "Blood pressure monitoring",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35687029/"
+    },
+    {
+      "pmid": "35090399",
+      "title": "Choice of home blood pressure monitoring device: the role of device characteristics among Alaska Native and American Indian peoples.",
+      "year": "2022",
+      "journal": "BMC cardiovascular disorders",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35090399/"
+    },
+    {
+      "pmid": "34691394",
+      "title": "Validation of the wrist blood pressure measuring device Omron RS6 (HEM-6221-E) among obese Sudanese patients according to the European Society of Hypertension International Protocol Revision 2010.",
+      "year": "2020",
+      "journal": "F1000Research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34691394/"
+    }
+  ],
+  "true_counts": {
+    "sr_ma": 0,
+    "rct": 6,
+    "guideline": 1,
+    "observational": 16,
+    "recent": 1
+  },
+  "search_provenance": {
+    "co_so_du_lieu": "PubMed (MEDLINE và phần còn lại của PubMed)",
+    "giao_dien": "NCBI E-utilities (esearch/efetch) qua app.sources.pubmed.PubMedClient",
+    "ngay_tra": "2026-12-07T04:13:14",
+    "truy_van_goc": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab])",
+    "query_en_do_nguoi_cung_cap": true,
+    "nhanh": {
+      "sr_ma": {
+        "nhom_ket_qua": "sr_ma",
+        "truy_van": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND (systematic review[pt] OR meta-analysis[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND (systematic review[pt] OR meta-analysis[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 0,
+        "so_bai_lay_ve": 0,
+        "pmid_lay_ve": []
+      },
+      "rct": {
+        "nhom_ket_qua": "rct",
+        "truy_van": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND randomized controlled trial[pt]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND randomized controlled trial[pt]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 6,
+        "so_bai_lay_ve": 6,
+        "pmid_lay_ve": [
+          "35090399",
+          "27093702",
+          "23077972",
+          "17106320",
+          "10212375",
+          "9880129"
+        ]
+      },
+      "guideline": {
+        "nhom_ket_qua": "guideline",
+        "truy_van": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND (guideline[pt] OR practice guideline[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND (guideline[pt] OR practice guideline[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 5,
+        "loai_trung_pmid": true,
+        "so_hit_that": 1,
+        "so_bai_lay_ve": 1,
+        "pmid_lay_ve": [
+          "14621179"
+        ]
+      },
+      "observational": {
+        "nhom_ket_qua": "observational",
+        "truy_van": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab])",
+        "bo_loc": "(\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "chuoi_hieu_luc": "((\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab])) AND (\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 16,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "42629488",
+          "42274189",
+          "41881377",
+          "41833354",
+          "41263383",
+          "37405672",
+          "34167348",
+          "33724674",
+          "33470646",
+          "30803128",
+          "30385600",
+          "23897073",
+          "23822652",
+          "23077972",
+          "16220746"
+        ]
+      },
+      "recent_5yr": {
+        "nhom_ket_qua": "recent",
+        "truy_van": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND 2021:2026[dp]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]) AND 2021:2026[dp]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 10,
+        "loai_trung_pmid": false,
+        "so_hit_that": 1,
+        "so_bai_lay_ve": 2,
+        "pmid_lay_ve": [
+          "42644439",
+          "35090399"
+        ]
+      },
+      "khong_loc": {
+        "nhom_ket_qua": null,
+        "truy_van": "(\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab])",
+        "bo_loc": null,
+        "chuoi_hieu_luc": "((\"blood pressure monitors\"[MeSH] OR \"blood pressure monitor*\"[tiab] OR \"blood pressure device*\"[tiab] OR sphygmomanomet*[tiab]) AND wrist[tiab] AND (hypertension[MeSH] OR hypertens*[tiab]) AND (agreement[tiab] OR \"Bland-Altman\"[tiab] OR accuracy[tiab] OR validation[tiab] OR comparison[tiab]))",
+        "tran_so_bai": 30,
+        "loai_trung_pmid": false,
+        "chi_ghi_lai": true,
+        "so_hit_that": 124,
+        "so_bai_lay_ve": 30,
+        "pmid_lay_ve": [
+          "43046967",
+          "42656502",
+          "42644439",
+          "42629488",
+          "42536974",
+          "42434646",
+          "42274189",
+          "41881377",
+          "41833354",
+          "41514019",
+          "41263383",
+          "41248137",
+          "41089983",
+          "40903536",
+          "40866549",
+          "40703134",
+          "40370706",
+          "39807594",
+          "39749057",
+          "38187511",
+          "38112747",
+          "37405672",
+          "37061569",
+          "37050750",
+          "36675670",
+          "35906364",
+          "35760957",
+          "35687029",
+          "35090399",
+          "34691394"
+        ],
+        "pmid_bo_loc_da_loai": [
+          "43046967",
+          "42656502",
+          "42536974",
+          "42434646",
+          "41514019",
+          "41248137",
+          "41089983",
+          "40903536",
+          "40866549",
+          "40703134",
+          "40370706",
+          "39807594",
+          "39749057",
+          "38187511",
+          "38112747",
+          "37061569",
+          "37050750",
+          "36675670",
+          "35906364",
+          "35760957",
+          "35687029",
+          "34691394"
+        ]
+      }
+    },
+    "loi_nhanh": {}
+  }
+}
