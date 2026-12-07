@@ -2400,7 +2400,8 @@ def multiple_imputation_model(df: pd.DataFrame, outcome_col: str, group_col: str
 # nhưng THỰC THI THẬT tại đây — qua đúng cổng đã kiểm ở main().
 
 def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
-                    group_col: str, covariates: list) -> dict:
+                    group_col: str, covariates: list, xu_ly_ph: bool = False,
+                    rmst_tau: float | None = None) -> dict:
     """Cox proportional-hazards THẬT (lifelines.CoxPHFitter) — mô hình thô (chỉ
     group_col) rồi hiệu chỉnh (thêm covariates nếu có). EPV (Events-Per-Variable,
     Peduzzi 1995 — SỬA 2026-07-24, vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện
@@ -2481,7 +2482,44 @@ def survival_model(df: pd.DataFrame, time_col: str, event_col: str,
         except Exception as e:
             result["adjusted_error"] = str(e)
 
+    if xu_ly_ph:  # 07/12/2026: SAP §5 định trước cách xử lý khi Schoenfeld bác bỏ (G6-AUTO-15)
+        result["xu_ly_ph"] = chay_xu_ly_ph(result, data, time_col, event_col, group_col, avail_covs, rmst_tau)
     return result
+
+
+def chay_xu_ly_ph(result: dict, data: pd.DataFrame, time_col: str, event_col: str, group_col: str,
+                  covs: list, rmst_tau: float | None = None) -> dict:
+    """Cách xử lý SAP §5 định trước khi Schoenfeld bác bỏ giả định nguy cơ tỷ lệ của BIẾN NHÓM (07/12/2026,
+    cox_vi_pham_ph — kiểm chéo R survival). Mô hình xét = hiệu chỉnh nếu có, không thì thô (CÙNG lựa chọn với
+    gia_dinh_mo_hinh._cox). Schoenfeld giữ ⇒ {"khong_can"}; không có p ⇒ {"error"} (fail-closed). Vi phạm ⇒ chạy CẢ
+    Cox hệ số theo log t (cùng hiệp biến của mô hình xét) LẪN RMST hai nhóm; mỗi cách lỗi riêng ⇒ {"error"} riêng —
+    G6-AUTO-15 chỉ nhận cách mà SAP định trước."""
+    import cox_vi_pham_ph as CPH  # noqa: PLC0415 — chỉ nạp khi SAP định trước
+
+    mh_hc = result.get("adjusted") if isinstance(result.get("adjusted"), dict) else None
+    mh = mh_hc or (result.get("crude") if isinstance(result.get("crude"), dict) else None)
+    if mh is None:
+        return {"error": "không có mô hình Cox đã khớp — không quyết định được có cần xử lý vi phạm PH"}
+    sc = mh.get("schoenfeld") if isinstance(mh.get("schoenfeld"), dict) else {}
+    p = sc.get("p_nhom")
+    if isinstance(p, bool) or not isinstance(p, (int, float)):
+        return {"error": f"không có p Schoenfeld của biến nhóm ({sc.get('loi') or 'Schoenfeld vắng'})"}
+    loai = "hiệu chỉnh" if mh_hc is not None else "thô"
+    if p >= 0.05:
+        return {"khong_can": True, "ly_do": f"Schoenfeld biến nhóm p = {p} ≥ 0,05 (mô hình {loai}) — giả định nguy cơ "
+                                            "tỷ lệ giữ, HR của mô hình chính là kết quả"}
+    cot = [group_col] + (list(result.get("adjusted_covariates") or covs) if mh_hc is not None else [])
+    ra: dict = {"mo_hinh": loai, "schoenfeld_p_nhom": p}
+    try:
+        X = data[cot].astype(float).to_numpy()
+        ra["tt"] = CPH.cox_he_so_theo_thoi_gian(data[time_col], data[event_col], X, cot, gcot=0)
+    except Exception as exc:  # noqa: BLE001 — lỗi riêng của một cách xử lý, không giết cả khối
+        ra["tt"] = {"error": f"{type(exc).__name__}: {exc}"}
+    try:
+        ra["rmst"] = CPH.rmst_hai_nhom(data[time_col], data[event_col], data[group_col], rmst_tau)
+    except Exception as exc:  # noqa: BLE001
+        ra["rmst"] = {"error": f"{type(exc).__name__}: {exc}"}
+    return ra
 
 
 def kaplan_meier_summary(df: pd.DataFrame, time_col: str, event_col: str,
@@ -3510,6 +3548,11 @@ def format_survival_text(res: dict, km: dict = None, hypothesis_interp: dict = N
             lines.append(f"    Đường cong: {km['plot_path']}")
         for w in km.get("warnings", []):
             lines.append(f"    ⚠ {w} [CẦN BIOSTATISTICIAN XÁC NHẬN]")
+    if isinstance(res.get("xu_ly_ph"), dict):  # 07/12/2026 — cách xử lý vi phạm PH SAP §5 định trước
+        import cox_vi_pham_ph as CPH  # noqa: PLC0415
+
+        lines.append("")
+        lines += ["  " + x for x in CPH.format_text(res["xu_ly_ph"])]
     # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện HIGH):
     # xem chú thích ở điểm gọi (main()) — nhánh sống còn trước đây không hề
     # diễn giải hypothesis_type/margin dù đã đọc từ G3 checkpoint.
@@ -3868,8 +3911,11 @@ def main():
                              "Phương pháp khác chưa hỗ trợ ⇒ từ chối, không tự lùi về Wald (23/11/2026)")
     parser.add_argument("--xu-ly-gia-dinh", default=None,
                         help="07/12/2026: cách xử lý vi phạm giả định SAP §5 ĐỊNH TRƯỚC, cách nhau dấu phẩy — "
-                             "partial_po (Brant bác bỏ ⇒ tỷ lệ odds từng phần). chay_sap_g6 truyền từ đặc tả; "
-                             "mã lạ ⇒ dừng")
+                             "partial_po (Brant bác bỏ ⇒ tỷ lệ odds từng phần) · cox_thoi_gian (Schoenfeld bác bỏ ⇒ "
+                             "Cox hệ số theo log t + RMST). chay_sap_g6 truyền từ đặc tả; mã lạ ⇒ dừng")
+    parser.add_argument("--rmst-tau", type=float, default=None,
+                        help="07/12/2026: τ của RMST SAP định trước (đơn vị thời gian của --time); vắng ⇒ quy tắc "
+                             "mặc định min theo nhóm của thời gian theo dõi lớn nhất (survRM2)")
     parser.add_argument("--bien-co-hiem", default=None, choices=sorted(BIEN_CO_HIEM_G6),
                         help="Phương pháp biến cố hiếm SAP §5 khai, chạy khi rào EPV chặn hồi quy logistic "
                              "(mo_ta_chinh_xac = số biến cố từng nhóm + KTC Clopper–Pearson + p Fisher; firth = hồi "
@@ -4556,7 +4602,9 @@ def main():
         if missing_cols:
             print(f"✗ DỪNG: thiếu cột {missing_cols} trong dữ liệu cho phân tích sống còn.")
             sys.exit(1)
-        surv = survival_model(df, args.time, args.event, args.group, covariates_mh)
+        surv = survival_model(df, args.time, args.event, args.group, covariates_mh,
+                              xu_ly_ph="cox_thoi_gian" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh),
+                              rmst_tau=args.rmst_tau)
         km_path = prefix.parent / f"{args.gate}_km_curve.png"
         km = kaplan_meier_summary(df, args.time, args.event, args.group, out_path=km_path)
         # THÊM 2026-07-24 (vòng lặp kiểm tra-hoàn thiện vòng 22, phát hiện HIGH):

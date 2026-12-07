@@ -9040,6 +9040,182 @@
    "cu": "s3 += _khoi_po_tung_phan_g7(tt[\"ordinal\"].get(\"po_tung_phan\"), N)",
    "moi": "s3 += []",
    "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "COX-TT-DAU",
+   "chot": "[G6 Cox theo log t] biến phụ thuộc thời gian cùng dấu trong η và vector hiệp biến",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "eta = xb[r] + gamma * X[r, gcot] * ft",
+   "moi": "eta = xb[r] - gamma * X[r, gcot] * ft",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "COX-TT-EFRON",
+   "chot": "[G6 Cox theo log t] xử lý thời điểm trùng theo Efron (khớp R coxph mặc định)",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "c = lth / d",
+   "moi": "c = 0.0",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "COX-TT-HOI-TU",
+   "chot": "[G6 Cox theo log t] gradient tại nghiệm vượt ngưỡng ⇒ không báo ước lượng",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "    if g_max > NGUONG_GRADIENT:\n        return {\"khong_hoi_tu\": True",
+   "moi": "    if False:\n        return {\"khong_hoi_tu\": True",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RMST-PHUONG-SAI",
+   "chot": "[G6 RMST] phương sai Σ A_i²·d_i/(n_i(n_i−d_i)) như R survfit rmean",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "var += a_i * a_i * d_i / (n_i * (n_i - d_i))",
+   "moi": "var += a_i * d_i / (n_i * (n_i - d_i))",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RMST-TAU-MOT-NHOM",
+   "chot": "[G6 RMST] τ vượt theo dõi của nhóm ⇒ lỗi (KM không xác định)",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "if tau > float(t.max()) + 1e-12:",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RMST-TAU-HAI-NHOM",
+   "chot": "[G6 RMST] τ phải thuộc (0, min theo nhóm của theo dõi lớn nhất]",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "if not (0 < tau_dung <= tmax + 1e-12):",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RMST-TAU-MAC-DINH",
+   "chot": "[G6 RMST] τ mặc định = MIN theo nhóm của thời gian theo dõi lớn nhất (survRM2)",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "tmax = min(float(t[g == m].max()) for m in nhom)",
+   "moi": "tmax = max(float(t[g == m].max()) for m in nhom)",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RMST-HIEU-CHIEU",
+   "chot": "[G6 RMST] hiệu = nhóm mã lớn − nhóm mã nhỏ (cùng chiều HR)",
+   "tep": "tools/cox_vi_pham_ph.py",
+   "cu": "hieu = r1[\"rmst\"] - r0[\"rmst\"]",
+   "moi": "hieu = r0[\"rmst\"] - r1[\"rmst\"]",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RSA-PH-NGUONG",
+   "chot": "[run_stats] Schoenfeld biến nhóm giữ ⇒ không chạy xử lý vi phạm PH",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "    if p >= 0.05:\n        return {\"khong_can\": True, \"ly_do\": f\"Schoenfeld",
+   "moi": "    if p >= 2:\n        return {\"khong_can\": True, \"ly_do\": f\"Schoenfeld",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RSA-PH-HIEP-BIEN",
+   "chot": "[run_stats] Cox theo log t dùng CÙNG hiệp biến của mô hình xét",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "cot = [group_col] + (list(result.get(\"adjusted_covariates\") or covs) if mh_hc is not None else [])",
+   "moi": "cot = [group_col]",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RSA-PH-SURV-GHI",
+   "chot": "[run_stats] survival_model ghi khối xu_ly_ph khi được giao",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "result[\"xu_ly_ph\"] = chay_xu_ly_ph(",
+   "moi": "result[\"xu_ly_ph_bo\"] = chay_xu_ly_ph(",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "RSA-PH-GOI",
+   "chot": "[run_stats] cờ --xu-ly-gia-dinh cox_thoi_gian tới được survival_model",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "xu_ly_ph=\"cox_thoi_gian\" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh),",
+   "moi": "xu_ly_ph=False,",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "GD-COX-TT-HOP-LE",
+   "chot": "[G6-AUTO-15] Cox theo log t chỉ hợp lệ khi hội tụ có γ",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "if tt.get(\"hoi_tu\") and isinstance(tt.get(\"tuong_tac_log_t\"), dict) and not tt.get(\"error\"):",
+   "moi": "if True:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "GD-COX-CACH-SAP",
+   "chot": "[G6-AUTO-15] chỉ nhận cách xử lý PH TRÙNG cách SAP định trước",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "if not (set(k.get(\"cach_da_chay\") or []) & sap_cach):",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "GD-COX-PHAN-TANG",
+   "chot": "[G6-AUTO-15] SAP chỉ khai phân tầng ⇒ chặn kèm lý do biến nhóm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "if sap_cach and sap_cach <= {\"phan_tang\"}:",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "GD-SAP-CACH-COX",
+   "chot": "[G6-AUTO-15] phần hợp đồng mang cách xử lý PH đọc bằng hop_dong_sap",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "\"cach_cox\": HD.cach_cox_sap((gd or {}).get(\"nguyen_van\"))}",
+   "moi": "\"cach_cox\": []}",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "HD-CACH-COX-PHU-DINH",
+   "chot": "[hợp đồng SAP] cách xử lý PH đứng sau phủ định cùng mệnh đề không tính",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "CACH_COX.items() if any(not bi_phu_dinh(cf, m.start())",
+   "moi": "CACH_COX.items() if any(True",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "CS-COX-THIEU",
+   "chot": "[chay_sap_g6] SAP định trước xử lý PH ⇒ phân tích sống còn phải khai cox_thoi_gian",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if \"cox_thoi_gian\" in sap_xl and ts.get(\"time\") and ts.get(\"event\") and \"cox_thoi_gian\" not in khai:",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "CS-RMST-TAU-DI-CUNG",
+   "chot": "[chay_sap_g6] rmst_tau chỉ đi cùng cox_thoi_gian",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if ts.get(\"rmst_tau\") is not None and \"cox_thoi_gian\" not in khai:",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "CS-RMST-TAU-DUONG",
+   "chot": "[chay_sap_g6] rmst_tau phải là số hữu hạn > 0",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if ten == \"rmst_tau\" and not (math.isfinite(v) and v > 0):",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "G7-PH-CHEP",
+   "chot": "[G7 §3] nháp chép HR theo thời điểm + RMST của xử lý vi phạm PH",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "s3 += _khoi_xu_ly_ph_g7(sv.get(\"xu_ly_ph\"), N)",
+   "moi": "s3 += []",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
+  },
+  {
+   "ma": "G7-PH-LOI",
+   "chot": "[G7 §3] lỗi RMST của G6 ⇒ ô [CẦN THỐNG KÊ VIÊN], không in số",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if rm.get(\"error\"):",
+   "moi": "if False:",
+   "test": "tests/test_cox_vi_pham_ph_20261207.py"
   }
  ]
 }

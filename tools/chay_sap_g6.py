@@ -106,9 +106,11 @@ THAM_SO = {
     # pháp SAP (mo_ta_chinh_xac | firth — engine tự chạy cả hai từ 23/11/2026; Firth không kết hợp được cột cụm).
     "bien_co_hiem": ("--bien-co-hiem", "bien_co_hiem"),
     # 07/12/2026: cách xử lý vi phạm giả định SAP §5 «Giả định» ĐỊNH TRƯỚC mà bộ máy chạy qua cờ (danh sách mã thuộc
-    # gia_dinh_mo_hinh.XU_LY_QUA_CO — hiện partial_po). `kiem` đối chiếu hai chiều với hợp đồng SAP
+    # gia_dinh_mo_hinh.XU_LY_QUA_CO — partial_po, cox_thoi_gian). `kiem` đối chiếu hai chiều với hợp đồng SAP
     # (kiem_xu_ly_gia_dinh_sap).
     "xu_ly_gia_dinh": ("--xu-ly-gia-dinh", "xu_ly_gd"),
+    # 07/12/2026: τ của RMST khi SAP định trước (đơn vị của cột thời gian); vắng ⇒ quy tắc mặc định survRM2, ghi nguồn τ
+    "rmst_tau": ("--rmst-tau", "so"),
     # 23/11/2026 (bệnh–chứng ghép cặp CÁ THỂ): cột MÃ BỘ GHÉP ⇒ engine chạy hồi quy logistic có điều kiện theo bộ ghép.
     # `kiem`: SAP §4 họ «logistic có điều kiện» ⇒ phân tích cùng kết cục chính phải khai; SAP không khai họ đó mà đặc
     # tả khai ⇒ LỖI (lượt chạy sẽ lệch họ SAP).
@@ -339,6 +341,8 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
         # 06/12/2026 (M5): ngưỡng chấp nhận lâm sàng Δ là nửa độ rộng ±Δ — chặn ngay ở đặc tả, không đợi lúc chạy
         if ten == "nguong_lam_sang" and not (math.isfinite(v) and v > 0):
             return [f"{ten}: cần một số > 0 (cùng đơn vị đo)"]
+        if ten == "rmst_tau" and not (math.isfinite(v) and v > 0):
+            return [f"{ten}: cần một số > 0 (đơn vị của cột thời gian)"]
     elif kieu == "nguyen":
         lo, hi = KHOANG_NGUYEN.get(ten, (0, 200))
         if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
@@ -662,7 +666,9 @@ def kiem_kc_hieu_so_sap(ds: list, sap_text: str) -> tuple[list[str], list[str]]:
 def kiem_xu_ly_gia_dinh_sap(ds: list, sap) -> list[str]:
     """Lỗi đặc tả ↔ ô «Giả định» SAP §5 (07/12/2026, G6-AUTO-15): (1) đặc tả khai `xu_ly_gia_dinh` mà SAP KHÔNG định
     trước ⇒ LỖI (xử lý ngoài SAP không được tự chọn); (2) SAP định trước tỷ lệ odds từng phần ⇒ MỌI hồi quy thứ tự có
-    kết cục phải khai «partial_po» — thiếu thì Brant bác bỏ sẽ bị chặn mà bộ máy không chạy cách xử lý đã định."""
+    kết cục phải khai «partial_po» — thiếu thì Brant bác bỏ sẽ bị chặn mà bộ máy không chạy cách xử lý đã định; (3) SAP
+    định trước cách xử lý vi phạm nguy cơ tỷ lệ ⇒ MỌI phân tích sống còn (time + event) phải khai «cox_thoi_gian»;
+    `rmst_tau` chỉ hợp lệ khi đã khai «cox_thoi_gian»."""
     sap_xl = set((_noi_dung(sap).get("gia_dinh") or {}).get("xu_ly") or [])
     loi = []
     for pt in ds:
@@ -677,6 +683,12 @@ def kiem_xu_ly_gia_dinh_sap(ds: list, sap) -> list[str]:
             loi.append(f"{pt.get('id')}: SAP §5 định trước tỷ lệ odds từng phần khi Brant bác bỏ nhưng hồi quy thứ tự "
                        "không khai xu_ly_gia_dinh [\"partial_po\"] — vi phạm sẽ bị chặn mà bộ máy không chạy cách "
                        "xử lý")
+        if "cox_thoi_gian" in sap_xl and ts.get("time") and ts.get("event") and "cox_thoi_gian" not in khai:
+            loi.append(f"{pt.get('id')}: SAP §5 định trước cách xử lý vi phạm nguy cơ tỷ lệ nhưng phân tích sống còn "
+                       "không khai xu_ly_gia_dinh [\"cox_thoi_gian\"] — Schoenfeld bác bỏ sẽ bị chặn mà bộ máy không "
+                       "chạy cách xử lý")
+        if ts.get("rmst_tau") is not None and "cox_thoi_gian" not in khai:
+            loi.append(f"{pt.get('id')}: rmst_tau chỉ có nghĩa khi khai xu_ly_gia_dinh [\"cox_thoi_gian\"]")
     return loi
 
 

@@ -104,8 +104,10 @@ def test_hop_dong_v5_mang_gia_dinh_v4_van_hop_le():
 def test_ma_xu_ly_bo_may_khop_bo_doc():
     """Mã cách xử lý mà bộ phán đòi (trừ biến cố hiếm — đọc từ §5 riêng) phải là mã bộ đọc SAP §5 nhận ra."""
     assert set(GD.XU_LY) - {"bien_co_hiem"} <= set(HD.XU_LY_GIA_DINH)
-    # bộ máy G6 chạy được HC3 + biến cố hiếm + (07/12/2026) tỷ lệ odds từng phần; Cox theo thời gian CHƯA ⇒ chặn
-    assert {m for m, (_t, chay) in GD.XU_LY.items() if chay} == {"hc3", "bien_co_hiem", "partial_po"}
+    # bộ máy G6 chạy được HC3 + biến cố hiếm + (07/12/2026) tỷ lệ odds từng phần + xử lý vi phạm PH (Cox theo log t,
+    # RMST); mọi mã chạy được qua cờ phải là mã chạy được
+    assert {m for m, (_t, chay) in GD.XU_LY.items() if chay} == {"hc3", "bien_co_hiem", "partial_po", "cox_thoi_gian"}
+    assert set(GD.XU_LY_QUA_CO) <= {m for m, (_t, chay) in GD.XU_LY.items() if chay}
 
 
 # ───────────────────────── (b) bộ máy ghi chẩn đoán THẬT ─────────────────────────
@@ -299,8 +301,8 @@ def test_phan_quyet_partial_po_va_cox_bi_chan_du_sap_khai():
     dat, loi = GD.phan_quyet(od, _sap(["partial_po"]))
     assert dat is False and "không có kết quả hợp lệ" in loi[0]
     cx = GD.chan_doan({"survival": {"crude": {"HR": 1, "schoenfeld": {"p_nhom": 0.001}}}})
-    dat, loi = GD.phan_quyet(cx, _sap(["cox_thoi_gian"]))
-    assert dat is False and "chưa chạy được" in loi[0]
+    dat, loi = GD.phan_quyet(cx, _sap(["cox_thoi_gian"]))  # 07/12/2026: chạy được, nhưng tóm tắt thiếu khối xu_ly_ph
+    assert dat is False and "không có kết quả hợp lệ" in loi[0]
 
 
 def test_phan_quyet_bien_co_hiem():
@@ -329,7 +331,7 @@ def test_sap_tu_hop_dong():
     hd = {"noi_dung": {"gia_dinh": {"xu_ly": ["partial_po", "hc3"], "o_trong": False},
                        "bien_co_hiem": {"phuong_phap": "firth"}}}
     assert GD.sap_tu_hop_dong(hd) == {"co_truong": True, "xu_ly": ["hc3", "partial_po"], "o_trong": False,
-                                      "bien_co_hiem": "firth"}
+                                      "bien_co_hiem": "firth", "cach_cox": []}
     assert GD.sap_tu_hop_dong({"noi_dung": {}})["co_truong"] is False  # hợp đồng v4: chưa có trường
     assert GD.sap_tu_hop_dong(None) is None
 

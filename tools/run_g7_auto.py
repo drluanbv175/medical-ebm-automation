@@ -1534,6 +1534,42 @@ def _khoi_po_tung_phan_g7(pp: Any, N: str) -> list[str]:
     return dong + [""]
 
 
+def _khoi_xu_ly_ph_g7(xl: Any, N: str) -> list[str]:
+    """07/12/2026 — Schoenfeld bác bỏ nguy cơ tỷ lệ của biến nhóm và SAP định trước cách xử lý ⇒ G6 chạy Cox hệ số theo
+    log t + RMST (`survival.xu_ly_ph`); bản thảo phải báo HR THEO THỜI ĐIỂM và hiệu RMST, không chỉ một HR chung của mô
+    hình đã vi phạm giả định. Lỗi G6 ⇒ ô [CẦN THỐNG KÊ VIÊN]; «không cần» ⇒ không in. Chỉ CHÉP số (`_so_g6`)."""
+    if not isinstance(xl, dict) or xl.get("khong_can"):
+        return []
+    if xl.get("error"):
+        return [f"Xử lý vi phạm nguy cơ tỷ lệ (theo SAP): [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(xl['error'])}]  ",
+                ""]
+    dong = [f"*Giả định nguy cơ tỷ lệ của biến nhóm bị bác bỏ (Schoenfeld, mô hình {_mot_dong(xl.get('mo_hinh', '?'))})"
+            f" ⇒ theo SAP báo HR thay đổi theo thời gian và RMST* {N}  ", ""]
+    tt = xl.get("tt") if isinstance(xl.get("tt"), dict) else {}
+    if tt.get("error") or tt.get("khong_hoi_tu"):
+        dong += [f"Cox hệ số theo log t: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: "
+                 f"{_trong_o(tt.get('error') or tt.get('ly_do') or 'không hội tụ')}]  ", ""]
+    elif tt:
+        g = tt.get("tuong_tac_log_t") or {}
+        dong += [f"Cox hệ số theo log t (`{_mot_dong(tt.get('bien_nhom', '?'))}` × log t): γ = {_so_g6(g.get('he_so'))}, "
+                 f"p = {_p_g6(g.get('p'))} {N}  ", "", "| Thời điểm (phân vị biến cố) | HR | 95% CI |", "|---|---|---|"]
+        for h in tt.get("HR_theo_thoi_diem") or []:
+            if isinstance(h, dict):
+                dong.append(f"| {_so_g6(h.get('t'))} ({_so_g6(h.get('phan_vi'))}) | {_so_g6(h.get('HR'))} | "
+                            f"{_ci_g6(h.get('CI_95'))} |")
+        dong.append("")
+    rm = xl.get("rmst") if isinstance(xl.get("rmst"), dict) else {}
+    if rm.get("error"):
+        dong += [f"RMST: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(rm['error'])}]  ", ""]
+    elif isinstance(rm.get("hieu"), dict):
+        h, ts = rm["hieu"], rm.get("ty_so") or {}
+        dong += [f"RMST tới τ = {_so_g6(rm.get('tau'))} ({_mot_dong(rm.get('nguon_tau', ''))}; không hiệu chỉnh hiệp "
+                 f"biến): hiệu {_mot_dong(rm.get('so_sanh', ''))} = {_so_g6(h.get('uoc_luong'))} (95% CI "
+                 f"{_ci_g6(h.get('CI_95'))}; p = {_p_g6(h.get('p'))}); tỷ số {_so_g6(ts.get('uoc_luong'))} (95% CI "
+                 f"{_ci_g6(ts.get('CI_95'))}) {N}  ", ""]
+    return dong
+
+
 def _bang_mo_hinh_g6(tieu_de: str, mh: Any) -> list[str]:
     """Bảng Markdown cho MỘT mô hình của G6 ({model, n, results:[{variable, OR_adj|beta, CI_95, p}]}). Mục G6 gắn cờ
     không hội tụ (số đã bị G6 gỡ khỏi khoá chính) ⇒ ô [CẦN THỐNG KÊ VIÊN], không in số «không tin cậy». Cảnh báo G6
@@ -2982,6 +3018,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
             s3.append(f"{ten}{hb}{vai}: HR = {_so_g6(c['HR'])} (95% CI {_ci_g6(c.get('CI_95'))}), p = "
                       f"{_p_g6(c.get('p'))} {N}  ")
         s3 += _dong_canh_bao_g6(sv.get("epv_warning"), nhan="G6 cảnh báo EPV của mô hình Cox ở trên")
+        s3 += _khoi_xu_ly_ph_g7(sv.get("xu_ly_ph"), N)
         s3.append("")
     km = tt.get("kaplan_meier")
     if isinstance(km, dict) and isinstance(km.get("groups"), dict) and km["groups"]:

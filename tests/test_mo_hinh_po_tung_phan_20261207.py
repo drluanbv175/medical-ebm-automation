@@ -108,8 +108,9 @@ def test_xac_suat_khong_don_dieu_thi_loi_khong_bao_uoc_luong(d, monkeypatch):
 
 def test_co_la_thi_dung():
     with pytest.raises(SystemExit):
-        RSA.xu_ly_gia_dinh_cli("partial_po,cox_thoi_gian")
+        RSA.xu_ly_gia_dinh_cli("partial_po,nhi_thuc_am")  # nhị thức âm: SAP đọc được, cờ bộ máy chưa nhận
     assert RSA.xu_ly_gia_dinh_cli("partial_po") == {"partial_po"} and RSA.xu_ly_gia_dinh_cli(None) == set()
+    assert RSA.xu_ly_gia_dinh_cli("partial_po,cox_thoi_gian") == {"partial_po", "cox_thoi_gian"}
 
 
 # ───────────────────────────────────────────────────────────────────────────── NỐI DÂY G6 → G6-AUTO-15
@@ -167,7 +168,7 @@ def test_kiem_dac_ta_hai_chieu_voi_sap():
     assert "không định trước" in CS.kiem_xu_ly_gia_dinh_sap(_ds(["partial_po"]), sap_khong)[0]
     assert CS.kiem_xu_ly_gia_dinh_sap(_ds(["partial_po"]), sap_po) == []
     assert CS._kiem_gia_tri("xu_ly_gia_dinh", "xu_ly_gd", ["partial_po"]) == []
-    for sai in (["cox_thoi_gian"], [], "partial_po", ["partial_po", "partial_po"]):
+    for sai in (["nhi_thuc_am"], ["hc3"], [], "partial_po", ["partial_po", "partial_po"]):
         assert CS._kiem_gia_tri("xu_ly_gia_dinh", "xu_ly_gd", sai), sai
     assert CS.doi_so_run_stats({"tham_so": {"xu_ly_gia_dinh": ["partial_po"]}}) == ["--xu-ly-gia-dinh", "partial_po"]
 
