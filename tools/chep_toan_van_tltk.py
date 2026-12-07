@@ -24,6 +24,14 @@ không EndNote) CHƯA thấy toàn văn:
      Ghi biên nhận nối tiếp `toan_van_tltk/CHEP_TU_ENDNOTE.jsonl`, mỗi lần chép một dòng (kiểm soát thay đổi).
 TLTK không có PMID/DOI (văn bản quy phạm, sách): không chép tự động, báo để chép tay thành `TLTK-<n>.pdf`.
 
+`--ocr` (07/12/2026): PDF trong `toan_van_tltk/` và `toan_van_trong_nuoc/` là bản QUÉT không có lớp chữ (vd C1a
+TLTK 2 — QĐ 56/QĐ-BYT, 22 trang ảnh) ⇒ phép đo số liệu mãi «chưa đối chiếu được». Chế độ này nhận dạng chữ bằng Vision
+của macOS (`tools/ocr_pdf_vision.swift`, không cài thêm gì) và ghi TỆP KÈM `<pdf>.ocr.json` (schema `toan_van/ocr/v1`:
+băm SHA-256 của PDF, công cụ, ngày, chữ từng trang). PDF gốc KHÔNG bị sửa; PDF đã có lớp chữ thì bỏ qua;
+`kiem_so_lieu_toan_van` chỉ dùng tệp kèm khi băm trùng PDF hiện tại. Lớp chữ OCR là chữ MÁY nhận dạng (có thể sai
+dấu) — không thay việc đọc ảnh trang khi đối chiếu «không thấy». Máy không phải macOS/không có `swift` ⇒ mã 2 «không
+đo được», không bao giờ báo xong.
+
 Ranh giới:
   · chạy khô mặc định, `--ap-dung` mới chép;
   · chỉ đọc EndNote (bản sao `sdb.eni`), không đụng thư viện thật;
@@ -46,6 +54,7 @@ import json
 import logging
 import re
 import shutil
+import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -245,6 +254,105 @@ def ap_dung(ke_hoach: List[Dict[str, Any]], out_dir: Path, luc: Optional[str] = 
     return ra
 
 
+# ── --ocr: lớp chữ máy cho bản quét không có lớp chữ (07/12/2026) ─────────────────────────────────────────────────
+TEP_SWIFT_OCR = BASE / "tools" / "ocr_pdf_vision.swift"
+CONG_CU_OCR = ("Apple Vision VNRecognizeTextRequest (accurate, vi-VT, không sửa theo từ điển) qua "
+               "tools/ocr_pdf_vision.swift")
+THU_MUC_OCR = (THU_MUC, "toan_van_trong_nuoc")
+GIOI_HAN_OCR = ("lớp chữ do máy nhận dạng từ ảnh quét — có thể sai dấu/chữ; dùng để đối chiếu tự động, không thay văn "
+                "bản gốc; «không thấy» trên bản quét phải đọc ảnh trang")
+
+
+class KhongOcrDuoc(RuntimeError):
+    """Máy này không chạy được OCR (không phải macOS hoặc không có `swift`) — không đo được, không phải lỗi tệp."""
+
+
+def co_the_ocr() -> Optional[str]:
+    """None nếu máy OCR được; ngược lại là lý do."""
+    if sys.platform != "darwin":
+        return f"OCR cần macOS (Vision) — máy này là {sys.platform}"
+    if not shutil.which("swift"):
+        return "OCR cần lệnh `swift` (Xcode Command Line Tools) — máy này không có"
+    if not TEP_SWIFT_OCR.is_file():
+        return f"thiếu {TEP_SWIFT_OCR.name}"
+    return None
+
+
+def chay_ocr_vision(pdf: Path, chay=subprocess.run) -> Dict[str, Any]:
+    """OCR một PDF bằng Vision qua Swift ⇒ {"so_trang", "trang": [{trang, van}]}. Lỗi ⇒ ngoại lệ (không đoán)."""
+    ly_do = co_the_ocr()
+    if ly_do:
+        raise KhongOcrDuoc(ly_do)
+    kq = chay([shutil.which("swift") or "swift", str(TEP_SWIFT_OCR), str(pdf)], capture_output=True, text=True,
+              encoding="utf-8", timeout=3600)
+    if kq.returncode != 0:
+        raise RuntimeError(f"swift mã {kq.returncode}: {(kq.stderr or '').strip()[:200]}")
+    d = json.loads(kq.stdout)
+    if not isinstance(d, dict) or not isinstance(d.get("trang"), list) or not isinstance(d.get("so_trang"), int):
+        raise ValueError("đầu ra OCR sai khuôn")
+    return d
+
+
+def ocr_ban_quet(out_dir: Path, *, ap_dung: bool, ocr=None, luc: Optional[str] = None,
+                 kiem_may=None) -> Dict[str, Any]:
+    """Mọi PDF không lớp chữ trong thư mục toàn văn của đề tài: chạy khô ⇒ liệt kê; `ap_dung` ⇒ OCR + ghi tệp kèm.
+
+    Bỏ qua: PDF có lớp chữ (`co_lop_chu`) · PDF đã có tệp kèm OCR còn hiệu lực — băm trùng (`da_co_ocr`)."""
+    ocr = ocr or chay_ocr_vision
+    kiem_may = kiem_may or co_the_ocr
+    bc: Dict[str, Any] = {"co_lop_chu": [], "da_co_ocr": [], "can_ocr": [], "da_ocr": [], "loi": [],
+                          "khong_chay_duoc": None}
+    for ten in THU_MUC_OCR:
+        for p in sorted((Path(out_dir) / ten).glob("*.pdf")):
+            nhan = f"{ten}/{p.name}"
+            if KSL._van_pdf(p).strip():
+                bc["co_lop_chu"].append(nhan)
+            elif KSL.van_ocr(p).strip():
+                bc["da_co_ocr"].append(nhan)
+            else:
+                bc["can_ocr"].append(nhan)
+    if bc["can_ocr"]:
+        bc["khong_chay_duoc"] = kiem_may()
+    if not ap_dung or not bc["can_ocr"] or bc["khong_chay_duoc"]:
+        return bc
+    for nhan in list(bc["can_ocr"]):
+        p = Path(out_dir) / nhan
+        try:
+            d = ocr(p)
+        except KhongOcrDuoc as e:
+            bc["khong_chay_duoc"] = str(e)
+            break
+        except Exception as e:  # noqa: BLE001 — một tệp hỏng không giết lượt; báo đích danh
+            bc["loi"].append(f"{nhan}: {type(e).__name__}: {str(e)[:160]}")
+            continue
+        trang = [{"trang": int(x.get("trang") or i + 1), "van": str(x.get("van") or "")}
+                 for i, x in enumerate(d["trang"]) if isinstance(x, dict)]
+        if not any(x["van"].strip() for x in trang):
+            bc["loi"].append(f"{nhan}: OCR không nhận ra chữ nào — không ghi tệp kèm")
+            continue
+        noi_dung = {"schema": KSL.SCHEMA_OCR, "tep_pdf": p.name, "sha256_pdf": KSL.sha256_tep(p),
+                    "cong_cu": CONG_CU_OCR,
+                    "luc": luc or dt.datetime.now().isoformat(timespec="seconds"), "so_trang": d["so_trang"],
+                    "gioi_han": GIOI_HAN_OCR, "trang": trang}
+        dich = KSL.tep_ocr(p)
+        tam = dich.with_name(dich.name + ".tam")
+        tam.write_text(json.dumps(noi_dung, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        tam.replace(dich)
+        bc["da_ocr"].append(nhan)
+        bc["can_ocr"].remove(nhan)
+    return bc
+
+
+def ma_thoat_ocr(bc: Dict[str, Any], *, da_ap_dung: bool) -> int:
+    """0 không còn bản quét thiếu lớp chữ (hoặc chạy khô trên máy OCR được) · 1 có tệp OCR lỗi · 2 máy không OCR
+    được."""
+    if bc["khong_chay_duoc"]:
+        return 2
+    if bc["loi"] or (da_ap_dung and bc["can_ocr"]):
+        return 1
+    return 0
+
+
 def ma_thoat(ke_hoach: List[Dict[str, Any]], *, da_ap_dung: bool) -> int:
     tt = [d["trang_thai"] for d in ke_hoach]
     if KHONG_DO in tt:
@@ -263,12 +371,38 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--goc", type=Path, default=BASE, help="thư mục chứa exports/ (mặc định: repo này)")
     ap.add_argument("--tep", help="tệp Markdown (mặc định: đề cương nộp Hội đồng của đề tài)")
     ap.add_argument("--ap-dung", action="store_true", help="chép thật (mặc định: chỉ in kế hoạch)")
+    ap.add_argument("--ocr", action="store_true",
+                    help="nhận dạng chữ (Vision, macOS) cho PDF bản quét không lớp chữ ⇒ tệp kèm <pdf>.ocr.json")
     ap.add_argument("--json", action="store_true")
     try:
         a = ap.parse_args(argv)
     except SystemExit:
         return 3
     out_dir = Path(a.goc) / "exports" / a.study
+    if a.ocr:
+        if not out_dir.is_dir():
+            print(f"⚪ không thấy thư mục đề tài {out_dir.as_posix()} — không đo được")
+            return 2
+        logging.getLogger("pypdf").setLevel(logging.ERROR)
+        bc = ocr_ban_quet(out_dir, ap_dung=a.ap_dung)
+        ma = ma_thoat_ocr(bc, da_ap_dung=a.ap_dung)
+        if a.json:
+            print(json.dumps({"study": a.study, "ap_dung": a.ap_dung, "ma_thoat": ma, **bc}, ensure_ascii=False,
+                             indent=1))
+            return ma
+        for x in bc["da_ocr"]:
+            print(f"✓ OCR ⇒ {x}{KSL.DUOI_OCR}")
+        for x in bc["can_ocr"]:
+            print(f"→ cần OCR: {x}")
+        for x in bc["loi"]:
+            print(f"✗ {x}")
+        if bc["khong_chay_duoc"]:
+            print(f"⚪ {bc['khong_chay_duoc']} — không đo được")
+        che_do = "ĐÃ GHI tệp kèm" if a.ap_dung else "CHẠY KHÔ (thêm --ap-dung để OCR)"
+        print(f"\n{a.study}: OCR bản quét — có lớp chữ {len(bc['co_lop_chu'])} · đã có OCR {len(bc['da_co_ocr'])} · "
+              f"vừa OCR {len(bc['da_ocr'])} · còn cần {len(bc['can_ocr'])} · lỗi {len(bc['loi'])}. {che_do}. "
+              "Lớp chữ OCR là chữ máy nhận dạng. Cần bác sĩ kiểm chứng.")
+        return ma
     tep = Path(a.tep) if a.tep else out_dir / KSL.TEN_MAC_DINH.format(study=a.study)
     if not tep.is_file():
         print(f"⚪ không thấy đề cương {tep.as_posix()} — không đo được")

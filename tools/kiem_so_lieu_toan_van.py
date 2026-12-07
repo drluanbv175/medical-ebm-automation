@@ -17,6 +17,9 @@ Nguồn toàn văn (theo thứ tự): `exports/<mã>/toan_van_oa/PMID-<pmid>_*.x
 `tools/chep_toan_van_tltk.py`) → PDF đính kèm trong thư viện EndNote khai ở
 `~/.ebm-endnote.json` (đọc BẢN SAO `sdb.eni`, chỉ đọc; BỎ tệp `*TomTatChungCu*` — đó là bản tóm tắt do hệ thống dựng,
 không phải nguồn: ngày 20/11/2026 tệp đính kèm đầu tiên của KDIGO 2022/2024 là bản tóm tắt).
+PDF trong thư mục đề tài là bản quét KHÔNG có lớp chữ ⇒ đọc lớp chữ OCR ở tệp kèm `<pdf>.ocr.json` do
+`chep_toan_van_tltk.py --ocr` dựng (Vision của macOS; chỉ khi băm SHA-256 trùng PDF — 07/12/2026). Lớp chữ OCR có
+thể sai dấu/chữ ⇒ «không thấy» trên bản quét vẫn phải đọc đối chiếu ảnh trang.
 
 GIỚI HẠN (nói thẳng): (1) số viết bằng chữ trong nguồn («Eighty-eight») máy không thấy ⇒ báo «không thấy» (lý do kỹ
 thuật: phép so là khớp chữ số); (2) số ngắn («1,1») có thể trùng ngẫu nhiên với một chỗ khác trong bài ⇒ không chứng
@@ -33,6 +36,7 @@ văn bản/không tài liệu nào có toàn văn) · 3 tham số sai.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -103,6 +107,45 @@ def _van_pdf(p: Path) -> str:
         return "\n".join((trang.extract_text() or "") for trang in PdfReader(str(p)).pages)
     except Exception:  # noqa: BLE001 — PDF hỏng/mã hoá: coi như không đọc được, không làm sập lượt kiểm
         return ""
+
+
+# ── Lớp chữ OCR cho bản quét không có lớp chữ (07/12/2026) ─────────────────────────────────────────────────────────
+# C1a TLTK 2 (QĐ 56/QĐ-BYT) là bản quét 22 trang không có lớp chữ ⇒ vế «100% cơ sở … đo lường hằng năm [2]» mãi «chưa
+# đối chiếu được», ô DC-SO-LIEU-TOAN-VAN ⚪ chặn khoá G0 v2 dù agent đã đọc ảnh trang (30/11). Lớp chữ do
+# `chep_toan_van_tltk.py --ocr` dựng bằng Vision của macOS, ghi vào TỆP KÈM `<pdf>.ocr.json` (PDF gốc giữ nguyên). Chỉ
+# dùng khi PDF KHÔNG có lớp chữ và băm SHA-256 trong tệp kèm TRÙNG PDF hiện tại — PDF đổi ⇒ bỏ tệp kèm cũ.
+SCHEMA_OCR = "toan_van/ocr/v1"
+DUOI_OCR = ".ocr.json"
+
+
+def tep_ocr(p: Path) -> Path:
+    """Tệp kèm lớp chữ OCR của một PDF: `<tên>.pdf.ocr.json` cạnh PDF."""
+    return p.with_name(p.name + DUOI_OCR)
+
+
+def sha256_tep(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for khoi in iter(lambda: f.read(1 << 20), b""):
+            h.update(khoi)
+    return h.hexdigest()
+
+
+def van_ocr(p: Path) -> str:
+    """Lớp chữ OCR của PDF `p` — rỗng nếu không có tệp kèm, tệp kèm hỏng/sai schema, hoặc băm không trùng PDF."""
+    t = tep_ocr(p)
+    if not t.is_file():
+        return ""
+    try:
+        d = json.loads(t.read_text(encoding="utf-8"))
+        if not isinstance(d, dict) or d.get("schema") != SCHEMA_OCR or d.get("sha256_pdf") != sha256_tep(p):
+            return ""
+    except (OSError, ValueError):
+        return ""
+    trang = d.get("trang")
+    if not isinstance(trang, list):
+        return ""
+    return "\n".join(str(x.get("van") or "") for x in trang if isinstance(x, dict))
 
 
 def chon_tep_endnote(duong_dan: Sequence[Path]) -> Optional[Path]:
@@ -191,6 +234,8 @@ def tep_va_van_toan_van(out_dir: Path, khoa: Dict[str, Optional[str]],
     for p in ung_vien:
         if p.is_file():
             van = _van_pdf(p)
+            if not van.strip():  # bản quét không lớp chữ ⇒ lớp chữ OCR ở tệp kèm (chỉ khi băm trùng PDF)
+                van = van_ocr(p)
             if van.strip():
                 return p, van
     if endnote is not None:
