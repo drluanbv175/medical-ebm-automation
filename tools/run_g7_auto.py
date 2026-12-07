@@ -1506,6 +1506,34 @@ def _bang_firth_g6(b: dict, tieu_de: str) -> list[str]:
     return dong + [""]
 
 
+def _khoi_po_tung_phan_g7(pp: Any, N: str) -> list[str]:
+    """07/12/2026 — Brant bác bỏ và SAP (mục giả định) định trước tỷ lệ odds từng phần ⇒ G6 chạy mô hình từng phần
+    (`ordinal.po_tung_phan`); bản thảo phải báo ĐÚNG mô hình đó (OR theo từng ngưỡng của biến được thả), không chỉ OR
+    chung của mô hình tỷ lệ odds đã bị bác bỏ. Lỗi G6 ⇒ ô [CẦN THỐNG KÊ VIÊN]; «không cần» (Brant giữ) ⇒ không in."""
+    if not isinstance(pp, dict) or pp.get("khong_can"):
+        return []
+    if pp.get("error"):
+        return [f"Tỷ lệ odds từng phần (cách xử lý vi phạm Brant theo SAP): [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: "
+                f"{_trong_o(pp['error'])}]  ", ""]
+    if pp.get("khong_hoi_tu"):
+        return ["Tỷ lệ odds từng phần: [CẦN THỐNG KÊ VIÊN — G6 gắn cờ không hội tụ, không dùng số này]  ", ""]
+    tha = ", ".join(f"`{_mot_dong(v)}`" for v in pp.get("bien_tha") or [])
+    dong = [f"*Giả định tỷ lệ odds bị bác bỏ (Brant) ⇒ theo SAP dùng mô hình tỷ lệ odds từng phần — biến có hệ số riêng "
+            f"theo ngưỡng: {tha}; n = {_so_g6(pp.get('n'))}* {N}  ", "",
+            "| Biến | Ngưỡng | OR | 95% CI | p |", "|---|---|---|---|---|"]
+    for r in pp.get("results") or []:
+        if not isinstance(r, dict):
+            continue
+        ten = _mot_dong(r.get("variable", "?"))
+        if r.get("ty_le_odds_chung"):
+            dong.append(f"| `{ten}` | chung | {_so_g6(r.get('OR'))} | {_ci_g6(r.get('CI_95'))} | {_p_g6(r.get('p'))} |")
+            continue
+        for t in r.get("theo_nguong") or []:
+            dong.append(f"| `{ten}` | {_mot_dong(t.get('nguong'))} | {_so_g6(t.get('OR'))} | {_ci_g6(t.get('CI_95'))} | "
+                        f"{_p_g6(t.get('p'))} |")
+    return dong + [""]
+
+
 def _bang_mo_hinh_g6(tieu_de: str, mh: Any) -> list[str]:
     """Bảng Markdown cho MỘT mô hình của G6 ({model, n, results:[{variable, OR_adj|beta, CI_95, p}]}). Mục G6 gắn cờ
     không hội tụ (số đã bị G6 gỡ khỏi khoá chính) ⇒ ô [CẦN THỐNG KÊ VIÊN], không in số «không tin cậy». Cảnh báo G6
@@ -2930,6 +2958,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
                                                           "bảng trên; số Brant không chép vào nháp)")
         if cb_br:
             s3 += cb_br + [""]
+        s3 += _khoi_po_tung_phan_g7(tt["ordinal"].get("po_tung_phan"), N)
     sv = tt.get("survival")
     if isinstance(sv, dict):
         if sv.get("error"):

@@ -8928,6 +8928,118 @@
    "cu": "chinh=chinh, nhan=nhan, tom=tt)",
    "moi": "chinh=chinh, nhan=nhan)",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+  },
+  {
+   "ma": "PPO-LUAT-THA",
+   "chot": "[G6 partial PO] chỉ thả ràng buộc biến có Brant riêng p < 0,05",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "and p < NGUONG_P_BRANT:",
+   "moi": "and p <= 1:",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "PPO-DON-DIEU",
+   "chot": "[G6 partial PO] xác suất ngưỡng không đơn điệu ⇒ lỗi, không báo ước lượng",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "if so_khong_hop_le:",
+   "moi": "if False:",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "PPO-HOI-TU",
+   "chot": "[G6 partial PO] chỉ báo ước lượng khi gradient tại nghiệm ≤ ngưỡng và SE hữu hạn",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "if g_max > NGUONG_GRADIENT or not np.all(np.isfinite(se)):",
+   "moi": "if True:",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "PPO-GAMMA-DAU",
+   "chot": "[G6 partial PO] dấu γ_j khớp R clm(nominal=) (γ = −τ)",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "- (Xn @ gamma.T if r else 0.0)",
+   "moi": "+ (Xn @ gamma.T if r else 0.0)",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "PPO-CUM-HC",
+   "chot": "[G6 partial PO] sandwich theo cụm có hiệu chỉnh nhỏ mẫu như statsmodels",
+   "tep": "tools/mo_hinh_po_tung_phan.py",
+   "cu": "hc = (G / (G - 1)) * ((n - 1) / (n - k)) if G > 1 and n > k else 1.0",
+   "moi": "hc = 1.0",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "GD-PPO-DA-CHAY",
+   "chot": "[G6-AUTO-15] khối partial PO hợp lệ ⇒ xu_ly_da_chay = partial_po",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "return \"partial_po\", noi(",
+   "moi": "return None, noi(",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "GD-PPO-LOI",
+   "chot": "[G6-AUTO-15] khối partial PO báo lỗi ⇒ vi phạm chưa xử lý, chép lỗi",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "if pp.get(\"error\"):",
+   "moi": "if False:",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "GD-PPO-RONG",
+   "chot": "[G6-AUTO-15] khối partial PO không hội tụ/rỗng/không cần ⇒ vi phạm chưa xử lý",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "if pp.get(\"khong_hoi_tu\") or not pp.get(\"results\") or pp.get(\"khong_can\"):",
+   "moi": "if False:",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "CS-XL-THIEU",
+   "chot": "[chay_sap_g6] SAP định trước partial PO ⇒ hồi quy thứ tự phải khai xu_ly_gia_dinh",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "and \"partial_po\" not in khai):",
+   "moi": "and False):",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "CS-XL-NGOAI-SAP",
+   "chot": "[chay_sap_g6] xu_ly_gia_dinh ngoài SAP §5 ⇒ lỗi",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "for m in sorted(khai - sap_xl)]",
+   "moi": "for m in sorted(set())]",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "CS-XL-GOI",
+   "chot": "[chay_sap_g6] kiem_dac_ta gọi đối chiếu xu_ly_gia_dinh ↔ SAP",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "loi += kiem_xu_ly_gia_dinh_sap(ds, hd)",
+   "moi": "loi += []",
+   "test": "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"
+  },
+  {
+   "ma": "RSA-PPO-BRANT",
+   "chot": "[run_stats] Brant tổng thể giữ ⇒ không chạy mô hình từng phần",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "if p >= PPO.NGUONG_P_BRANT:",
+   "moi": "if p >= 2:",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
+  },
+  {
+   "ma": "RSA-PPO-GOI",
+   "chot": "[run_stats] cờ --xu-ly-gia-dinh partial_po tới được ordinal_model",
+   "tep": "tools/run_stats_analysis.py",
+   "cu": "po_tung_phan=\"partial_po\" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh))",
+   "moi": "po_tung_phan=False)",
+   "test": "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"
+  },
+  {
+   "ma": "G7-PPO-CHEP",
+   "chot": "[G7 §3] nháp chép bảng OR theo ngưỡng của mô hình từng phần",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "s3 += _khoi_po_tung_phan_g7(tt[\"ordinal\"].get(\"po_tung_phan\"), N)",
+   "moi": "s3 += []",
+   "test": "tests/test_mo_hinh_po_tung_phan_20261207.py"
   }
  ]
 }

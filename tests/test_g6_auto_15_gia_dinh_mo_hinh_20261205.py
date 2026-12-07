@@ -104,8 +104,8 @@ def test_hop_dong_v5_mang_gia_dinh_v4_van_hop_le():
 def test_ma_xu_ly_bo_may_khop_bo_doc():
     """Mã cách xử lý mà bộ phán đòi (trừ biến cố hiếm — đọc từ §5 riêng) phải là mã bộ đọc SAP §5 nhận ra."""
     assert set(GD.XU_LY) - {"bien_co_hiem"} <= set(HD.XU_LY_GIA_DINH)
-    # bộ máy G6 chỉ chạy được HC3 + biến cố hiếm; partial PO / Cox theo thời gian CHƯA ⇒ vi phạm đó bị chặn
-    assert {m for m, (_t, chay) in GD.XU_LY.items() if chay} == {"hc3", "bien_co_hiem"}
+    # bộ máy G6 chạy được HC3 + biến cố hiếm + (07/12/2026) tỷ lệ odds từng phần; Cox theo thời gian CHƯA ⇒ chặn
+    assert {m for m, (_t, chay) in GD.XU_LY.items() if chay} == {"hc3", "bien_co_hiem", "partial_po"}
 
 
 # ───────────────────────── (b) bộ máy ghi chẩn đoán THẬT ─────────────────────────
@@ -290,13 +290,14 @@ def test_phan_quyet_hc3_theo_sap():
     khong_hc3 = json.loads(json.dumps(_LIN_VP))
     del khong_hc3["multivariate"]["gia_dinh"]["hc3"]  # bộ máy không ra được HC3 ⇒ không được coi là đã xử lý
     dat, loi = GD.phan_quyet(GD.chan_doan(khong_hc3), _sap(["hc3"]))
-    assert dat is False and "chưa chạy được" in loi[0]
+    assert dat is False and "không có kết quả hợp lệ" in loi[0]
 
 
 def test_phan_quyet_partial_po_va_cox_bi_chan_du_sap_khai():
+    # 07/12/2026: partial PO chạy được — nhưng tóm tắt KHÔNG có khối po_tung_phan hợp lệ thì vẫn chặn
     od = GD.chan_doan({"ordinal": {"model": "ordinal_logit", "brant": {"tong": {"p": 0.001}}}})
     dat, loi = GD.phan_quyet(od, _sap(["partial_po"]))
-    assert dat is False and "chưa chạy được" in loi[0]
+    assert dat is False and "không có kết quả hợp lệ" in loi[0]
     cx = GD.chan_doan({"survival": {"crude": {"HR": 1, "schoenfeld": {"p_nhom": 0.001}}}})
     dat, loi = GD.phan_quyet(cx, _sap(["cox_thoi_gian"]))
     assert dat is False and "chưa chạy được" in loi[0]
@@ -363,13 +364,19 @@ def test_md_gia_dinh():
 # ───────────────────────── đầu cuối: chạy thật (run_stats trong tiến trình) → chỉ mục → cổng ─────────────────────
 
 
-def _de_tai_5(tmp_path, monkeypatch, o_gia_dinh: str | None) -> Path:
+def _de_tai_5(tmp_path, monkeypatch, o_gia_dinh: str | None, xu_ly: list | None = None) -> Path:
     d = _de_tai(tmp_path)
     if o_gia_dinh is not None:
         (d / "G4_A5_SAP_FINAL_SAP.md").write_text("# SAP\n§4\n\n### §5 PHÂN TÍCH CHÍNH\n\n" + _than5(o_gia_dinh),
                                                   encoding="utf-8", newline="\n")
         so_cai_g4(d)
-    _dac_ta(d)
+    dt = _dac_ta(d)
+    if xu_ly:  # 07/12/2026: SAP định trước partial PO ⇒ đặc tả hồi quy thứ tự phải giao cách xử lý (chay_sap_g6 kiem)
+        for pt in dt["phan_tich"]:
+            if (pt.get("tham_so") or {}).get("outcome_type") == "ordinal":
+                pt["tham_so"]["xu_ly_gia_dinh"] = list(xu_ly)
+        dt["nguoi_duyet"] = f"THONG_KE_VIEN:T:2026-11-14:{CS.dau_dac_ta(dt)}"
+        (d / CS.TEP_DAC_TA).write_text(json.dumps(dt, ensure_ascii=False), encoding="utf-8", newline="\n")
     _vao_tien_trinh(monkeypatch, tmp_path, d)
     with contextlib.redirect_stdout(io.StringIO()):
         CS.main(["chay", "--study", "SAP", "--khong-ve"])
@@ -396,15 +403,18 @@ def _cm(d: Path) -> dict:
 
 def test_dau_cuoi_ghi_khoi_va_cong_tinh_lai_trung(tmp_path, monkeypatch):
     """Mô hình chính của đề tài thử là logistic thứ tự ⇒ chỉ mục mang khối Brant THẬT; cổng tính lại từ tóm tắt +
-    hợp đồng và ra ĐÚNG phán quyết của khối (đạt ⇔ Brant không bác bỏ, vì bộ máy chưa chạy được partial PO)."""
-    d = _de_tai_5(tmp_path, monkeypatch, "Brant; vi phạm ⇒ partial proportional odds")
+    hợp đồng và ra ĐÚNG phán quyết của khối (đạt ⇔ Brant không bác bỏ HOẶC bộ máy đã chạy tỷ lệ odds từng phần hợp lệ
+    — 07/12/2026)."""
+    d = _de_tai_5(tmp_path, monkeypatch, "Brant; vi phạm ⇒ partial proportional odds", xu_ly=["partial_po"])
     k = _cm(d)["gia_dinh"]
     tom = json.loads((d / CS.TEP_TOM_TAT_CHINH).read_text(encoding="utf-8"))
     hd, _ = HD.doc(d, "SAP")
     assert k == GD.khoi(tom, hd)
     (b,) = [x for x in k["kiem"] if x["kiem"] == "ty_le_odds"]
     assert b["ket_qua"] in ("dat", "vi_pham") and k["sap"]["xu_ly"] == ["partial_po"]
-    assert k["dat"] is (b["ket_qua"] == "dat")
+    # Đặc tả khai `xu_ly_gia_dinh` ⇒ run_stats PHẢI chạy bộ máy từng phần (khối có mặt, kể cả khi «không cần»).
+    assert isinstance(tom["ordinal"].get("po_tung_phan"), dict), "cờ --xu-ly-gia-dinh không tới được ordinal_model"
+    assert k["dat"] is (b["ket_qua"] == "dat" or b["xu_ly_da_chay"] == "partial_po")
     md = (d / CS.TEP_KQ_MD).read_text(encoding="utf-8")
     assert "## Giả định của mô hình chính (SAP §5)" in md
     m, tt = _15(d)
@@ -412,8 +422,24 @@ def test_dau_cuoi_ghi_khoi_va_cong_tinh_lai_trung(tmp_path, monkeypatch):
     assert tt == (READY if k["dat"] else G6Q._DRAFT)
 
 
+def test_kiem_dac_ta_chan_khi_sap_dinh_truoc_partial_po_ma_dac_ta_khong_giao(tmp_path):
+    """07/12/2026: SAP §5 định trước tỷ lệ odds từng phần ⇒ `chay_sap_g6 kiem` CHẶN đặc tả hồi quy thứ tự không khai
+    `xu_ly_gia_dinh` (nếu không, Brant bác bỏ sẽ bị chặn mà bộ máy không chạy cách xử lý đã định)."""
+    d = _de_tai(tmp_path)
+    (d / "G4_A5_SAP_FINAL_SAP.md").write_text("# SAP\n§4\n\n### §5 PHÂN TÍCH CHÍNH\n\n"
+                                              + _than5("Brant; vi phạm ⇒ partial proportional odds"),
+                                              encoding="utf-8", newline="\n")
+    so_cai_g4(d)
+    dt = _dac_ta(d)
+    loi = CS.kiem_dac_ta(d, dt)["loi"]
+    assert any("không khai xu_ly_gia_dinh" in x for x in loi), loi
+    for pt in dt["phan_tich"]:
+        if (pt.get("tham_so") or {}).get("outcome_type") == "ordinal":
+            pt["tham_so"]["xu_ly_gia_dinh"] = ["partial_po"]
+    assert not [x for x in CS.kiem_dac_ta(d, dt)["loi"] if "xu_ly_gia_dinh" in x]
+
 def test_dau_cuoi_sua_hoac_go_khoi_bi_chan(tmp_path, monkeypatch):
-    d = _de_tai_5(tmp_path, monkeypatch, "Brant; vi phạm ⇒ partial proportional odds")
+    d = _de_tai_5(tmp_path, monkeypatch, "Brant; vi phạm ⇒ partial proportional odds", xu_ly=["partial_po"])
     p = d / CS.TEP_KQ_JSON
     cm = _cm(d)
     cm["gia_dinh"]["dat"] = not cm["gia_dinh"]["dat"]

@@ -2665,7 +2665,7 @@ def se_cr0_fisher_thu_tu(model, X: pd.DataFrame, ma_y: np.ndarray, nhom_cum: np.
 
 
 def ordinal_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates: list,
-                  cluster_col: str | None = None) -> dict:
+                  cluster_col: str | None = None, po_tung_phan: bool = False) -> dict:
     """Hồi quy logistic thứ tự (proportional odds, statsmodels OrderedModel) → OR hiệu chỉnh + KTC 95%.
 
     Có cluster_col ⇒ sai số chuẩn sandwich theo cụm (cov_type='cluster'). Kèm bảng KIỂM GIẢ ĐỊNH
@@ -2754,7 +2754,43 @@ def ordinal_model(df: pd.DataFrame, outcome_col: str, group_col: str, covariates
             kiem_po.append({"nguong": f"Y > {k:g}", "loi": str(e)[:160]})
     out["kiem_gia_dinh_ty_le_odds"] = kiem_po
     out["brant"] = kiem_dinh_brant(y_num, X, muc, cluster_col)
+    if po_tung_phan:  # 07/12/2026: SAP §5 định trước tỷ lệ odds từng phần khi Brant bác bỏ (G6-AUTO-15)
+        out["po_tung_phan"] = chay_po_tung_phan(y_num, X, out["brant"],
+                                                data[cluster_col] if cluster_col else None)
     return out
+
+
+def chay_po_tung_phan(y_num: pd.Series, X: pd.DataFrame, brant: dict, cum=None) -> dict:
+    """Cách xử lý SAP §5 định trước khi Brant bác bỏ giả định tỷ lệ odds (07/12/2026): mô hình tỷ lệ odds TỪNG PHẦN
+    (mo_hinh_po_tung_phan — Peterson & Harrell 1990, kiểm chéo R ordinal::clm(nominal =)). Chỉ chạy khi Brant TỔNG THỂ
+    p < 0,05; biến thả = Brant riêng p < 0,05 (luật định trước). Brant giữ ⇒ {"khong_can": True} — mô hình PO chính là
+    kết quả. Không xác định được biến vi phạm / mô hình không đơn điệu ⇒ {"error"} (fail-closed, không tự chọn)."""
+    import mo_hinh_po_tung_phan as PPO  # noqa: PLC0415 — chỉ nạp khi SAP định trước
+
+    tong = brant.get("tong") if isinstance(brant, dict) else None
+    p = tong.get("p") if isinstance(tong, dict) else None
+    if isinstance(p, bool) or not isinstance(p, (int, float)):
+        return {"error": "không có p Brant tổng thể — không quyết định được có cần tỷ lệ odds từng phần "
+                         f"({(brant or {}).get('loi') or 'Brant vắng'})"}
+    if p >= PPO.NGUONG_P_BRANT:
+        return {"khong_can": True, "ly_do": f"Brant tổng thể p = {p} ≥ 0,05 — giả định tỷ lệ odds giữ, mô hình chính "
+                                            "là tỷ lệ odds (PO)"}
+    chon = PPO.bien_tha_theo_brant(brant, list(X.columns))
+    if chon["loi"]:
+        return {"error": chon["loi"]}
+    return PPO.phan_tich(y_num, X, chon["bien"], cum=None if cum is None else list(cum))
+
+
+def xu_ly_gia_dinh_cli(gia_tri: str | None) -> set:
+    """Tập mã của cờ --xu-ly-gia-dinh (07/12/2026; danh mục DUY NHẤT `gia_dinh_mo_hinh.XU_LY_QUA_CO`); mã lạ ⇒ dừng
+    (không bỏ qua im lặng một cách xử lý SAP định trước)."""
+    import gia_dinh_mo_hinh as GD  # noqa: PLC0415
+
+    ma = {x.strip() for x in str(gia_tri or "").split(",") if x.strip()}
+    la = sorted(ma - set(GD.XU_LY_QUA_CO))
+    if la:
+        raise SystemExit(f"✗ DỪNG: --xu-ly-gia-dinh có mã bộ máy chưa chạy được: {', '.join(la)}")
+    return ma
 
 
 def kiem_dinh_brant(y_num: pd.Series, X: pd.DataFrame, muc: list, cluster_col: str | None = None) -> dict:
@@ -3055,6 +3091,13 @@ def format_ordinal_text(od: dict) -> str:
         lines += [f"    ⚠ {c}" for c in br.get("canh_bao", [])]
     for cb in od.get("canh_bao", []):
         lines.append(f"  ⚠ {cb}")
+    pp = od.get("po_tung_phan")
+    if isinstance(pp, dict):
+        if pp.get("khong_can"):
+            lines.append(f"\n  TỶ LỆ ODDS TỪNG PHẦN (SAP §5): không cần — {pp['ly_do']}")
+        else:
+            import mo_hinh_po_tung_phan as PPO  # noqa: PLC0415
+            lines += PPO.format_text(pp)
     return "\n".join(lines)
 
 
@@ -3823,6 +3866,10 @@ def main():
                         help="Phương pháp KTC 95%% của hiệu số nguy cơ ở kết cục chính nhị phân — ĐÚNG phương pháp "
                              "SAP §4 khai (newcombe = Newcombe hybrid score, PMID 9595617; wald = mặc định cũ). "
                              "Phương pháp khác chưa hỗ trợ ⇒ từ chối, không tự lùi về Wald (23/11/2026)")
+    parser.add_argument("--xu-ly-gia-dinh", default=None,
+                        help="07/12/2026: cách xử lý vi phạm giả định SAP §5 ĐỊNH TRƯỚC, cách nhau dấu phẩy — "
+                             "partial_po (Brant bác bỏ ⇒ tỷ lệ odds từng phần). chay_sap_g6 truyền từ đặc tả; "
+                             "mã lạ ⇒ dừng")
     parser.add_argument("--bien-co-hiem", default=None, choices=sorted(BIEN_CO_HIEM_G6),
                         help="Phương pháp biến cố hiếm SAP §5 khai, chạy khi rào EPV chặn hồi quy logistic "
                              "(mo_ta_chinh_xac = số biến cố từng nhóm + KTC Clopper–Pearson + p Fisher; firth = hồi "
@@ -4222,6 +4269,8 @@ def main():
         # 23/11/2026: phương pháp KTC hiệu số nguy cơ — cầu nối R/SPSS tính lại ĐÚNG phương pháp này
         "kc_hieu_so": args.kc_hieu_so,
         "bien_co_hiem": args.bien_co_hiem,  # 23/11/2026: phương pháp biến cố hiếm SAP §5 (khi rào EPV chặn)
+        # 07/12/2026: cách xử lý vi phạm giả định SAP §5 định trước mà lượt chạy được giao (vết truy nguyên)
+        "xu_ly_gia_dinh": sorted(xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh)),
         "bo_ghep": (args.bo_ghep or "").strip() or None,  # 23/11/2026: mã bộ ghép ⇒ logistic có điều kiện
         # 23/11/2026: biến dùng để ghép — vào mô hình GÁN (không vào mô hình có điều kiện)
         "bien_ghep": [c.strip() for c in (args.bien_ghep or "").split(",") if c.strip()],
@@ -4328,7 +4377,8 @@ def main():
             print(f"✗ DỪNG: thiếu cột {missing_cols} cho hồi quy thứ tự.")
             sys.exit(1)
         df_mh = ap_don_vi_phoi_nhiem(df, args.group, args.don_vi_phoi_nhiem)
-        od = ordinal_model(df_mh, args.outcome, args.group, covariates_mh, cot_cum)
+        od = ordinal_model(df_mh, args.outcome, args.group, covariates_mh, cot_cum,
+                           po_tung_phan="partial_po" in xu_ly_gia_dinh_cli(args.xu_ly_gia_dinh))
         if args.don_vi_phoi_nhiem:
             od["don_vi_phoi_nhiem"] = {"cot": args.group, "don_vi": args.don_vi_phoi_nhiem,
                                        "dien_giai": f"OR cho MỖI {args.don_vi_phoi_nhiem:g} đơn vị «{args.group}»"}

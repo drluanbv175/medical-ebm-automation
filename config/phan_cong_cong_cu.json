@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-12-06",
+ "cap_nhat": "2026-12-07",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -1770,6 +1770,20 @@
    "nguyen_tac": {
     "nt:khoa_hoc": "không coi biến cố cạnh tranh là kiểm duyệt (1 − Kaplan–Meier thổi phồng tỷ lệ mắc); báo cả HR dưới phân phối lẫn HR theo nguyên nhân (Austin, Lee & Fine 2016; Latouche và cs. 2013)",
     "nt:tai_lap": "khớp R survival (finegray + coxph cluster, survfit đa trạng thái, coxph tt) và SPSS COXREG trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_po_tung_phan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "mô hình tỷ lệ odds từng phần (Peterson & Harrell 1990) — cách xử lý SAP §5 định trước khi Brant bác bỏ giả định tỷ lệ odds: thả ràng buộc đúng biến có Brant riêng p < 0,05 (luật định trước), OR theo từng ngưỡng + KTC + Wald bằng nhau, sai số độc lập hoặc sandwich theo cụm; xác suất không đơn điệu ⇒ lỗi, không báo ước lượng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_mo_hinh_po_tung_phan_20261207.py", "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "chỉ thả ràng buộc cho biến vi phạm theo luật định trước; không tự thả mọi biến khi không xác định được biến vi phạm",
+    "nt:tai_lap": "khớp R ordinal::clm(nominal =) tới 1e-4 và trùng khít statsmodels OrderedModel khi không thả biến (giá trị ghim trong test)"
    }
   },
   "mo_hinh_diem_xu_huong.py": {

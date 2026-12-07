@@ -290,8 +290,9 @@ proportional odds / generalized ordered logit»; Cox «Schoenfeld; vi phạm ⇒
 RMST»; logistic/EPV thấp ⇒ dòng «Biến cố hiếm» §5 (đã có). Để nguyên nhãn «[CẦN kiểm tra PH / normality …]» = không định
 trước gì: vi phạm trên dữ liệu thật ⇒ G6 CHẶN (không ai được chọn cách xử lý sau khi thấy dữ liệu). Cụm đứng sau từ phủ
 định cùng mệnh đề («không dùng HC3») không tính; vế điều kiện trước «⇒ / → / thì» không phủ định vế xử lý. Bộ máy G6 hiện
-chạy được HC3 và phương pháp biến cố hiếm; tỷ lệ odds từng phần và Cox phân tầng/theo thời gian CHƯA có bộ máy ⇒ vẫn khai
-trong SAP (định trước là đúng chuẩn), vi phạm thật sẽ được báo chặn để bác sĩ quyết. Agent này là NGƯỜI KIỂM của `tools/gia_dinh_mo_hinh.py` (sổ
+chạy được HC3, phương pháp biến cố hiếm và (07/12/2026) tỷ lệ odds từng phần — `tools/mo_hinh_po_tung_phan.py`, thả ràng
+buộc đúng biến có Brant riêng p < 0,05; Cox phân tầng/theo thời gian CHƯA có bộ máy ⇒ vẫn khai trong SAP (định trước là
+đúng chuẩn), vi phạm thật sẽ được báo chặn để bác sĩ quyết. Agent này là NGƯỜI KIỂM của `tools/gia_dinh_mo_hinh.py` (sổ
 công cụ): đối chiếu mục «Giả định của mô hình chính (SAP §5)» trong `G6_SAP_ket_qua.md` với đúng ô §5 đã khoá —
 cách xử lý máy ghi «đã áp dụng» phải là cách SAP định trước, không phải cách chọn sau khi xem dữ liệu.
 

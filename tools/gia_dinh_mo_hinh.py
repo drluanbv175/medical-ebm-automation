@@ -19,7 +19,9 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     phải định trước sai số vững. Có hiệu chỉnh cụm ⇒ sai số sandwich vốn vững. Chuẩn phần dư: chỉ ghi thông tin.
   • Poisson vững — sai số sandwich không dựa giả định phương sai = trung bình (Zou 2004, PMID 15033648); phân tán
     Pearson ghi thông tin; mô hình không hội tụ ⇒ vi phạm không có cách xử lý.
-  • thứ bậc — Brant (tỷ lệ odds); vi phạm ⇒ SAP định trước tỷ lệ odds từng phần — bộ máy G6 CHƯA chạy được ⇒ chặn.
+  • thứ bậc — Brant (tỷ lệ odds); vi phạm ⇒ SAP định trước tỷ lệ odds từng phần. Từ 07/12/2026 bộ máy CHẠY ĐƯỢC
+    (`mo_hinh_po_tung_phan`, cờ `--xu-ly-gia-dinh partial_po`; biến thả = Brant riêng p < 0,05): tóm tắt có khối
+    `ordinal.po_tung_phan` hợp lệ ⇒ đã xử lý; khối lỗi/vắng ⇒ chặn.
   • Cox — Schoenfeld của biến nhóm (nguy cơ tỷ lệ); vi phạm ⇒ SAP định trước phân tầng/hệ số theo thời gian/RMST — bộ
     máy G6 CHƯA chạy được ⇒ chặn.
   • dự báo — EPV ≥ 10 (Peduzzi 1996); vi phạm ⇒ chưa có cách xử lý trong bộ máy ⇒ chặn.
@@ -61,7 +63,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
-PHIEN_BAN = 1
+PHIEN_BAN = 2   # 07/12/2026: tỷ lệ odds từng phần chạy được (xu_ly_da_chay = "partial_po")
 NGUONG_P = 0.05          # mức bác bỏ của phép kiểm giả định (Breusch–Pagan, Brant, Schoenfeld)
 NGUONG_P_Q_GOP = 0.10    # kiểm định Q dị biệt — Cochrane Handbook §10.10.2 (công suất thấp ⇒ dùng 0,10)
 NGUONG_EPV = 10          # Peduzzi 1996 (J Clin Epidemiol 49:1373–1379)
@@ -70,10 +72,13 @@ KET_QUA = ("dat", "vi_pham", "khong_ap_dung", "chua_do", "thong_tin")
 #: mã cách xử lý — khớp `hop_dong_sap.XU_LY_GIA_DINH`; giá trị: tên đọc + bộ máy G6 đã chạy được chưa
 XU_LY: Dict[str, Tuple[str, bool]] = {
     "hc3": ("sai số chuẩn vững HC3", True),
-    "partial_po": ("tỷ lệ odds từng phần / logit thứ tự tổng quát", False),
+    "partial_po": ("tỷ lệ odds từng phần / logit thứ tự tổng quát", True),
     "cox_thoi_gian": ("Cox phân tầng / hệ số thay đổi theo thời gian / RMST", False),
     "bien_co_hiem": ("phương pháp biến cố hiếm SAP §5", True),
 }
+#: 07/12/2026 — mã cách xử lý truyền tới bộ máy qua cờ `run_stats_analysis --xu-ly-gia-dinh` (đặc tả chay_sap_g6
+#: khoá `tham_so.xu_ly_gia_dinh`). hc3 bộ máy luôn tính; bien_co_hiem có cờ riêng `--bien-co-hiem`.
+XU_LY_QUA_CO = ("partial_po",)
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 
 
@@ -203,8 +208,25 @@ def _thu_bac(od: dict) -> List[Dict[str, Any]]:
     canh = "; ".join(br.get("canh_bao") or [])
     if p >= NGUONG_P:
         return [_kiem("ordinal", "ty_le_odds", ten, "dat", f"p = {_so(p)}", ghi_chu=canh)] + _cum("ordinal", od)
-    return [_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", "partial_po", None, canh)] + \
+    da, ghi = _po_tung_phan_da_chay(od, canh)
+    return [_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", "partial_po", da, ghi)] + \
         _cum("ordinal", od)
+
+
+def _po_tung_phan_da_chay(od: dict, canh: str) -> Tuple[Optional[str], str]:
+    """(xu_ly_da_chay, ghi_chu) của vi phạm Brant: khối `po_tung_phan` hợp lệ (có kết quả, hội tụ, không lỗi) ⇒
+    "partial_po"; ngược lại None kèm lý do (lỗi của bộ máy chép nguyên văn) — 07/12/2026."""
+    pp = od.get("po_tung_phan") if isinstance(od.get("po_tung_phan"), dict) else None
+
+    def noi(x: str) -> str:
+        return "; ".join(t for t in (canh, x) if t)
+    if pp is None:
+        return None, noi("")
+    if pp.get("error"):
+        return None, noi(f"tỷ lệ odds từng phần lỗi: {str(pp['error'])[:200]}")
+    if pp.get("khong_hoi_tu") or not pp.get("results") or pp.get("khong_can"):
+        return None, noi("khối tỷ lệ odds từng phần không có kết quả hội tụ")
+    return "partial_po", noi(f"tỷ lệ odds từng phần — thả ràng buộc: {', '.join(map(str, pp.get('bien_tha') or []))}")
 
 
 def _cox(sv: dict) -> List[Dict[str, Any]]:
@@ -565,8 +587,11 @@ def phan_quyet(kiem: List[Dict[str, Any]], sap: Optional[Dict[str, Any]]) -> Tup
                 loi.append(f"{dau} — hợp đồng SAP chưa có trường «gia_dinh» (ô «Giả định» §5) để đối chiếu cách xử lý")
             elif can not in sap.get("xu_ly", []):
                 loi.append(f"{dau} — SAP §5 «Giả định» không định trước «{ten}»: xử lý ngoài SAP không được tự chọn")
-            elif not chay_duoc or da != can:
+            elif not chay_duoc:
                 loi.append(f"{dau} — SAP định trước «{ten}» nhưng bộ máy G6 chưa chạy được cách xử lý này")
+            elif da != can:  # 07/12/2026: bộ máy chạy được nhưng lượt này không có kết quả hợp lệ của cách xử lý
+                loi.append(f"{dau} — SAP định trước «{ten}» nhưng lượt chạy không có kết quả hợp lệ của cách xử lý "
+                           "này (đặc tả chưa giao hoặc bộ máy báo lỗi — xem ghi chú)")
     if loi:
         return False, loi
     if any(k["ket_qua"] == "chua_do" for k in kiem):
