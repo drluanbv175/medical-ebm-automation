@@ -37,7 +37,12 @@ Lệnh:
   python3 tools/chuan_khoa.py kiem --study <mã> --cong G1 [--json]     # 0 DAT · 1 CHUA_DAT · 2 CHUA_DO · 3 tham số sai
   python3 tools/chuan_khoa.py kiem-toan (--study <mã> ... | --tat-ca) [--json] [--ghi] [--goc <thư mục có exports/>]
       # 0 mọi khoá đạt · 1 khoá CHUA_DAT hoặc khâu đang mở chưa đủ chuẩn · 2 còn ⚪
+  python3 tools/chuan_khoa.py trich-dan --study <mã> [--json]          # trục trích dẫn MỌI khâu một lượt (0 · 1 · 2)
   python3 tools/chuan_khoa.py ban-do                                   # bảng phép đo → khâu (để rà)
+
+TRÍCH DẪN MỌI KHÂU (07/12/2026): bác sĩ hỏi lần hai vì sao một vấn đề trích dẫn sửa đi sửa lại. Đo: `kiem` chỉ chấm khâu
+đang khoá và báo «còn làn chưa thử» không nói làn nào, nên mỗi lượt lộ một việc mới. Nay `trich-dan` liệt kê đủ việc của
+G0…G10 một lần, mỗi mục «còn làn chưa thử» nêu làn thiếu + lệnh, `kiem GN` nhắc khi khâu khác còn việc.
 Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -286,9 +291,58 @@ def truc_trich_dan(out_dir: Path, study: str, gate: str, meta: Optional[Dict[str
         elif bn is None:
             chua_do.append(f"{ma}: chưa có biên nhận toàn văn ({loi_bn or TV.TEP_BIEN_NHAN.format(study=study)})")
         else:
+            # 07/12/2026: nêu ĐÚNG làn còn thiếu + lệnh — «còn làn chưa thử» trơn khiến mỗi lượt chỉ lộ một việc.
+            lan = (TV.mo_ta_lan_con_thieu(muc, study, ma) if kl == "chua_thu_het"
+                   else f"đo: {TV.LENH_LAN['truy_cap_mo'].format(study=study, ma=ma)}" if kl == "khong_do" else "")
             chua_do.append(f"{ma}: toàn văn «{TV.TEN_KET_LUAN.get(kl, kl)}»"
-                           + (f"; giữ: {giu_kq}" if giu_kq else ""))
+                           + (f"; giữ: {giu_kq}" if giu_kq else "") + (f" — {lan}" if lan else ""))
     return _truc(do, chua_do, [f"{len(dd)} định danh trong văn bản luận cứ {gate}"])
+
+
+def trich_dan_moi_khau(out_dir: Path, study: str, meta: Optional[Dict[str, Any]] = None,
+                       truc: Optional[Callable[..., TrucKq]] = None) -> Dict[str, Any]:
+    """Trục trích dẫn của MỌI khâu G0…G10 trong MỘT lượt — danh sách ĐẦY ĐỦ việc còn lại, để làm hết một lần.
+
+    VÌ SAO (07/12/2026, bác sĩ hỏi vì sao một vấn đề trích dẫn sửa đi sửa lại nhiều lần): `kiem` chỉ chấm khâu đang
+    khoá, nên việc trích dẫn của khâu sau chỉ lộ ra SAU khi khâu trước đã khoá, và mỗi lượt sửa chỉ thấy một việc. Hàm
+    này chỉ ĐỌC; không khoá, không đổi kết luận khoá của khâu nào. Phép đo một khâu hỏng ⇒ ⚪ của khâu đó, không bao
+    giờ xanh."""
+    truc = truc or truc_trich_dan
+    out_dir = Path(out_dir)
+    if meta is None:
+        try:
+            meta = Q.doc_json(out_dir / "study_meta.json")
+        except (OSError, ValueError):
+            meta = None
+    khau: Dict[str, TrucKq] = {}
+    for g in Q.CONG:
+        try:
+            khau[g] = truc(out_dir, study, g, meta)
+        except Exception as exc:  # noqa: BLE001 — lỗi đo phải hiện ra là ⚪, không im lặng như «đạt»
+            khau[g] = _khong_do(f"trục trích dẫn {g}: {type(exc).__name__}: {str(exc)[:160]}")
+    kets = {x["ket"] for x in khau.values()}
+    ket = CHUA_DAT if CHUA_DAT in kets else CHUA_DO if CHUA_DO in kets else DAT
+    con_mo = {g: len(x["do"]) + len(x["chua_do"]) for g, x in khau.items() if x["do"] or x["chua_do"]}
+    return {"study": study, "ket": ket, "khau": khau, "con_mo": con_mo}
+
+
+def goi_y_khau_khac(kq_moi_khau: Dict[str, Any], gate: str) -> Optional[str]:
+    """Một dòng nhắc trong `kiem GN` khi khâu KHÁC còn việc trích dẫn (chỉ thông tin — không tính vào khoá GN)."""
+    khac = {g: n for g, n in (kq_moi_khau.get("con_mo") or {}).items() if g != gate}
+    if not khac:
+        return None
+    ds = " · ".join(f"{g} {n} mục" for g, n in sorted(khac.items(), key=lambda x: _so_cong(x[0])))
+    return (f"  ℹ trích dẫn các khâu khác còn việc (không tính vào khoá {gate}): {ds} — danh sách đầy đủ, làm hết một "
+            f"lần: python3 tools/chuan_khoa.py trich-dan --study {kq_moi_khau['study']}")
+
+
+def in_trich_dan_moi_khau(kq: Dict[str, Any]) -> str:
+    dong = [f"{BIEU_TUONG[kq['ket']]} trích dẫn MỌI khâu {kq['study']}: {kq['ket']}"
+            + (f" — còn việc ở {', '.join(kq['con_mo'])}" if kq["con_mo"] else "")]
+    for g, x in kq["khau"].items():
+        dong.append(f"  {BIEU_TUONG[x['ket']]} {g}: " + ("; ".join(x.get("ghi_chu") or []) or x["ket"]))
+        dong += [f"      🔴 {v}" for v in x["do"]] + [f"      ⚪ {v}" for v in x["chua_do"]]
+    return "\n".join(dong)
 
 
 # ───────────────────────────────────────────────────────────────────────────── nguồn đo thật (thay được trong test)
@@ -522,6 +576,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p.add_argument("--json", action="store_true")
     p.add_argument("--ghi", action="store_true")
     sub.add_parser("ban-do")
+    p = sub.add_parser("trich-dan", help="trục trích dẫn của MỌI khâu G0…G10 một lượt (chỉ đọc)")
+    p.add_argument("--study", required=True)
+    p.add_argument("--goc", type=Path, default=BASE)
+    p.add_argument("--json", action="store_true")
     try:
         a = ap.parse_args(argv)
     except SystemExit:
@@ -530,12 +588,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for k, g in ban_do():
             print(f"{k:16} → {g}")
         return 0
+    if a.viec == "trich-dan":
+        if not Q.ma_de_tai_hop_le(a.study):
+            print("tham số sai: --study", file=sys.stderr)
+            return 3
+        kq = trich_dan_moi_khau(Path(a.goc) / "exports" / a.study, a.study)
+        print(json.dumps(kq, ensure_ascii=False, indent=1) if a.json else in_trich_dan_moi_khau(kq))
+        return ma_thoat(kq["ket"])
     if a.viec == "kiem":
         if not Q.ma_de_tai_hop_le(a.study) or a.cong not in Q.CONG:
             print("tham số sai: --study/--cong", file=sys.stderr)
             return 3
-        kq = danh_gia(a.study, a.cong, Path(a.goc) / "exports" / a.study, capa_mo=a.capa_mo, truoc_ky=a.truoc_ky)
+        out_dir = Path(a.goc) / "exports" / a.study
+        kq = danh_gia(a.study, a.cong, out_dir, capa_mo=a.capa_mo, truoc_ky=a.truoc_ky)
         print(json.dumps(kq, ensure_ascii=False, indent=1) if a.json else in_danh_gia(kq))
+        if not a.json:
+            dong = goi_y_khau_khac(trich_dan_moi_khau(out_dir, a.study), a.cong)
+            if dong:
+                print(dong)
         return ma_thoat(kq["ket"])
     studies = list(a.study)
     if a.tat_ca:
