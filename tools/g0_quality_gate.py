@@ -151,7 +151,8 @@ _STANDARDS_BASIS = (
     {
         "standard": "FINER criteria (Hulley, Designing Clinical Research)",
         "scope": "Sàng lọc câu hỏi nghiên cứu: Feasible/Interesting/Novel/Ethical/Relevant",
-        "url": "https://www.equator-network.org/library/",
+        "pmid": "31462805",
+        "doi": "10.4103/ija.IJA_198_19",
     },
     {
         "standard": "EQUATOR Network",
@@ -162,6 +163,49 @@ _STANDARDS_BASIS = (
         "standard": "ICMJE Recommendations",
         "scope": "Đăng ký nghiên cứu trước khi tuyển người tham gia đầu tiên",
         "url": "https://www.icmje.org/recommendations/",
+    },
+    {
+        "standard": "SPIRIT 2025",
+        "scope": "NTC-G0-1: mục tiêu và kết cục chính đo được, có thời điểm",
+        "pmid": "40294953",
+        "doi": "10.1136/bmj-2024-081477",
+    },
+    {
+        "standard": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis",
+        "scope": "NTC-G0-1: câu hỏi khoa học định trước, giả thuyết và loại kiểm định",
+        "url": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf",
+    },
+    {
+        "standard": "Lancet REWARD 2014 — Increasing value, reducing waste (Macleod và cs.)",
+        "scope": "NTC-G0-2: chống lãng phí nghiên cứu — tính mới chứng minh bằng y văn thật",
+        "pmid": "24411643",
+        "doi": "10.1016/S0140-6736(13)62329-6",
+    },
+    {
+        "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
+        "scope": "NTC-G0-2: truy vấn tìm y văn tái lập được",
+        "url": "https://www.cos.io/initiatives/top-guidelines",
+    },
+    {
+        "standard": "WMA Declaration of Helsinki 2024",
+        "scope": "NTC-G0-3: tránh nghiên cứu không cần thiết; đăng ký trước",
+        "url": "https://www.wma.net/policies-post/wma-declaration-of-helsinki/",
+    },
+    {
+        "standard": "WHO ICTRP — International Clinical Trials Registry Platform",
+        "scope": "NTC-G0-3: tra nghiên cứu đang/đã đăng ký để tránh lặp lại",
+        "url": "https://www.who.int/tools/clinical-trials-registry-platform",
+    },
+    {
+        "standard": "Luật 91/2025/QH15 — Luật Bảo vệ dữ liệu cá nhân",
+        "scope": "NTC-G0-5: bảo vệ dữ liệu cá nhân ngay từ câu hỏi nghiên cứu",
+        "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup=",
+    },
+    {
+        "standard": "Singapore Statement on Research Integrity (2010)",
+        "scope": "NTC-G0-5: trung thực và trách nhiệm trong nghiên cứu",
+        "pmid": "21390871",
+        "doi": "10.1080/08989621.2011.557296",
     },
 )
 

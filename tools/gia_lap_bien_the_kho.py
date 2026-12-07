@@ -350,6 +350,13 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         "Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp) cài lịch gửi tự động và kiểm nhật ký "
         "gửi tin hằng tuần; tuân thủ đo bằng tỷ lệ tin nhắn gửi thành công; giờ công điều dưỡng và cước tin nhắn của "
         "chương trình được ghi hằng tháng làm dữ liệu chi phí")), *hs["tra_loi_G7"]]
+    # 06/12/2026 (CHEERS 2022 mục 1): tiêu đề nêu đánh giá kinh tế và các can thiệp so sánh — chủ đề G0 giữ nguyên để
+    # đọc chung nền G0 của gốc. Mục 25: tác giả nêu khác biệt do sự tham gia của người bệnh tạo ra — kịch bản không có
+    # người bệnh tham gia (khớp SAP §16 mục 21)
+    kt["tieu_de"] = f"{kt['topic']} kèm phân tích chi phí–hiệu quả"
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "patient_involvement_effect": (
+        "Không có người bệnh, cộng đồng hay bên liên quan tham gia thiết kế hay phân tích kinh tế (SAP §16) nên sự "
+        "tham gia không tạo ra khác biệt nào cho cách tiếp cận hay phát hiện của nghiên cứu")}
     kb["rct_kinh_te"] = kt
 
     # ══ 8. HỖN HỢP GIẢI THÍCH TUẦN TỰ — RCT gốc + phỏng vấn sâu giải thích kết quả (GRAMMS, PMID 18416914) ═════════
@@ -479,6 +486,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
         "Điều dưỡng phụ trách chương trình tin nhắn (không tham gia đo huyết áp, không phỏng vấn sâu ở cấu phần định "
         "tính) cài lịch gửi tự động và kiểm nhật ký gửi tin hằng tuần; tuân thủ đo bằng tỷ lệ tin nhắn gửi thành "
         "công")), *hs["tra_loi_G7"]]
+    # 06/12/2026 (SRQR 2014 S1): tiêu đề nêu cấu phần định tính của thiết kế hỗn hợp, như tác giả thật viết
+    hh["tieu_de"] = f"{hh['topic']} kèm phỏng vấn sâu định tính"
     kb["rct_hon_hop"] = hh
     kb["benh_chung_ghep_cap"] = _ghep_cap(GL.KICH_BAN["benh_chung"], _ky_g2, _tra_loi_sap)
     kb["benh_chung_ghep_cap_thieu"] = _ghep_cap_thieu(kb["benh_chung_ghep_cap"])
@@ -494,6 +503,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
     kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
     kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
+    # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
+    kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
     import gia_lap_doi_chung as GDC  # noqa: PLC0415
 
@@ -924,6 +935,25 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                         "concomitant_care_policy": ("Mọi điều chỉnh thuốc hạ áp theo bác sĩ điều trị ở cả hai điều "
                                                     "kiện; không cấm ứng dụng nhắc thuốc khác nhưng ghi nhận khi tái "
                                                     "khám (SPIRIT 15d)")}
+    # 05/12/2026 (chip «K18 bản thảo áp chuẩn của biến thể», CONSORT-SW 2018 mục 14a): đề cương chỉ có lịch DỰ KIẾN —
+    # ngày thật của các bước và sai lệch so với lịch là lời khai tác giả sau khi triển khai (`gate_params.G7.
+    # step_schedule_actual`); lịch khớp `study_period` (giai đoạn 0 từ 03/2027, mỗi bước 6 tháng)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "step_schedule_actual": (
+        f"{p['so_buoc']} bước bắt đầu đúng lịch vào 01/09/2027, 01/03/2028, 01/09/2028 và 01/03/2029; ngày mỗi phòng "
+        "khám thực sự bắt đầu gửi tin nhắn lệch tối đa 2 tuần so với lịch dự kiến (một phòng khám chậm 2 tuần vì thay "
+        "điều dưỡng đầu mối), không phòng khám nào chuyển sai trình tự")}
+    # 05/12/2026 (CONSORT-SW 1b): câu Kết quả kế thừa RCT cá nhân nói «người được ngẫu nhiên hoá», «nhóm nhắn tin» và
+    # quy đổi NNT từ hiệu số thô — sai với bậc thang (ngẫu nhiên THỨ TỰ CHUYỂN của cụm; hiệu số thô bị thời gian lịch
+    # gây nhiễu, Đ6); nêu số quan sát, số cụm, số giai đoạn và ước lượng có hiệu chỉnh giai đoạn
+    ket_qua_sw = (f"Trong {{n}} người bệnh được phân tích ở {p['so_cum']} phòng khám qua {so_gd} giai đoạn, tỷ lệ kiểm "
+                  "soát huyết áp tháng 6 là {pct1}% ở điều kiện đã triển khai so với {pct0}% ở điều kiện chưa triển "
+                  "khai (thô); RR hiệu chỉnh giai đoạn, tuổi và giới {rr} (KTC 95% {rr_duoi}–{rr_tren}).")
+    ket_luan_sw = ("Ở người tăng huyết áp điều trị ngoại trú, triển khai chương trình tin nhắn nhắc uống thuốc theo "
+                   "phòng khám làm tăng tỷ lệ kiểm soát huyết áp sau 6 tháng so với chăm sóc thường quy, sau khi hiệu "
+                   "chỉnh xu hướng thời gian.")
+    k_kq, k_kl = r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat"
+    hs["tra_loi_G7"] = [(k_kq, ket_qua_sw), (k_kl, ket_luan_sw),
+                        *[x for x in hs["tra_loi_G7"] if x[0] not in (k_kq, k_kl)]]
     bt["ho_so_tron_vong"] = hs
     return bt
 
@@ -999,9 +1029,9 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
              "đề cương chính", "SAP §9 phân tích theo đề cương"),
             ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "SAP §5 hiệp biến"),
             ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
-            ("1", "biến cố bất lợi khi uống thuốc buổi tối (tổn hại)", "mo_ta", "bien_co_dk_toi", "nhi_phan", "S1",
+            ("1", "biến cố bất lợi khi uống thuốc buổi tối (tổn hại)", "ton_hai", "bien_co_dk_toi", "nhi_phan", "S1",
              "phiếu biến cố", "SAP §15 tổn hại"),
-            ("1", "biến cố bất lợi khi uống thuốc buổi sáng (tổn hại)", "mo_ta", "bien_co_dk_sang", "nhi_phan", "S2",
+            ("1", "biến cố bất lợi khi uống thuốc buổi sáng (tổn hại)", "ton_hai", "bien_co_dk_sang", "nhi_phan", "S2",
              "phiếu biến cố", "SAP §15 tổn hại")]}
     g0, g1, g3 = bt["pi"]["G0"], bt["pi"]["G1"], bt["pi"]["G3"]
     can_thiep = (f"Uống toàn bộ liều thuốc hạ áp đang dùng một lần mỗi ngày vào buổi tối trước khi ngủ (21–23 giờ) "
@@ -1200,9 +1230,11 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
         (r"ai thuc hien can thiep", ("Điều dưỡng nghiên cứu (không tham gia đo huyết áp) hướng dẫn khung giờ uống "
                                      "thuốc của từng giai đoạn, phát hộp thuốc và nhật ký giờ uống; tuân thủ đo bằng "
                                      "đếm viên thuốc còn lại cuối mỗi giai đoạn")),
-        (r"khong dien truoc khi phan tich", ("Trong {n} người được ngẫu nhiên hoá vào hai trình tự, hiệu trung bình "
-                                             "trong người của huyết áp tâm trương cuối giai đoạn (tối − sáng) là "
-                                             "{md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến "
+        # 05/12/2026: {n} là số người được PHÂN TÍCH (đủ kết cục ở hai giai đoạn), không phải số được ngẫu nhiên hoá
+        # (sổ sàng lọc: nhiều hơn — câu cũ «{n} người được ngẫu nhiên hoá» sai số)
+        (r"khong dien truoc khi phan tich", ("Trong {n} người được phân tích (đủ kết cục ở hai giai đoạn), hiệu "
+                                             "trung bình trong người của huyết áp tâm trương cuối giai đoạn "
+                                             "(tối − sáng) là {md_hieu_chinh} mmHg (KTC 95% {md_hieu_chinh_duoi} đến "
                                              "{md_hieu_chinh_tren} mmHg).")),
         (r"^conclusions?$|2.3 cau tom tat", ("Ở người tăng huyết áp ổn định điều trị ngoại trú, uống thuốc hạ áp buổi "
                                              "tối so với buổi sáng cho hiệu huyết áp tâm trương phòng khám "
@@ -1908,7 +1940,24 @@ def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
                                  "giá cơ chế"),
         r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với chương trình Kaiser Permanente "
                                               "(Jaffe 2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
-        r"mesh terms": "Hypertension; Quality Improvement; Controlled Before-After Studies; Blood Pressure"})
+        r"mesh terms": "Hypertension; Quality Improvement; Controlled Before-After Studies; Blood Pressure",
+        # 06/12/2026 (TREND 2004 mục 20, 22): ba ô diễn giải bộ sinh G7 để trống cho tác giả — nhóm tác giả viết
+        r"dien giai xet ky vong dinh truoc": (
+            "Kết quả bác bỏ giả thuyết không (tỷ lệ kiểm soát lúc vào và ở tháng 6 bằng nhau): tỷ lệ tăng "
+            "{ts_hieu_ty_le} điểm % (KTC 95% {ts_hieu_ty_le_duoi} đến {ts_hieu_ty_le_tren}), cùng chiều với huyết áp "
+            "tâm thu trung bình giảm. Khoảng tin cậy rộng phản ánh cỡ mẫu {n} cặp; chỉ có một kết cục chính nên kết "
+            "luận chính không chịu vấn đề so sánh bội, kết cục phụ và phân tích độ nhạy chỉ bổ trợ. Độ lớn thay đổi "
+            "có thể bị phóng đại bởi hồi quy về trung bình, xu hướng nền và mất dấu (xem Hạn chế)"),
+        r"thanh cong, rao can va muc trung thanh": (
+            "Chương trình được triển khai như thiết kế trong suốt 6 tháng: sổ quản lý được cập nhật ở các lần tái "
+            "khám và phác đồ theo bậc được dùng làm chuẩn kê đơn; rào cản chính là người bệnh đi làm khó tái khám "
+            "đúng tháng và có tháng thiếu thuốc bậc 3 trong danh mục bảo hiểm. Mức trung thành không được đo định "
+            "lượng (không có bảng kiểm thực hiện từng lần khám) — một hạn chế khi diễn giải"),
+        r"boi canh chung cu va ly thuyet hien hanh": (
+            "Thay đổi cùng chiều với tổng quan hệ thống về chiến lược cải tiến chất lượng cho tăng huyết áp [2] và "
+            "với chương trình dài hạn của Kaiser Permanente (PMID 23989679). Chương trình không dựa trên một lý "
+            "thuyết hành vi; theo logic chương trình, phác đồ theo bậc và đo lại nhắm vào quán tính điều trị (không "
+            "tăng liều khi chưa đạt đích) — kết quả phù hợp với logic đó nhưng thiết kế không kiểm định được cơ chế")})
     hs["tra_loi_G7"] = list(tl.items())
     hs["phan_bien_G8"] = {
         **hs["phan_bien_G8"],
@@ -1959,6 +2008,427 @@ def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
                         "đồng Đạo đức theo quy trình đơn vị và tổng hợp số người trong báo cáo kết quả; sự cố bảo mật "
                         "dữ liệu báo cáo theo quy trình đơn vị"),
         "limitations": "Một cơ sở; không có nhóm chứng; chỉ hai lần đo; mất dấu có thể không ngẫu nhiên"}
+    # 06/12/2026 (CI #534 — TREND 2004 mục 19 ở bản thảo): đề cương chỉ có KẾ HOẠCH an toàn (`safety_plan`); số biến cố
+    # thật là lời khai tác giả tổng hợp từ sổ biến cố sau khi triển khai (`gate_params.G7.adverse_events_actual`), khớp
+    # các loại biến cố kế hoạch an toàn nêu (nhập viện, ngất, té ngã có chấn thương; chuyển khi ≥ 180/110 mmHg)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "adverse_events_actual": (
+        "Trong 6 tháng, sổ biến cố của nghiên cứu ghi nhận 3 người nhập viện (2 vì bệnh tim mạch, 1 vì viêm phổi) và "
+        "1 người ngất khi đứng dậy, không người nào té ngã có chấn thương; 5 người có huyết áp ≥ 180/110 mmHg ở ít "
+        "nhất một lần đo được chuyển ngay bác sĩ điều trị; bác sĩ điều trị không đánh giá biến cố nào là do chương "
+        "trình")}
+    return hs
+
+
+BAN_THUC_NGHIEM = {"p0": 0.48, "rr": 1.25, "bo_cuoc": 0.10, "nen": 150, "sd_nen": 12, "lech_nen": 4,
+                   "nguong": 140, "he_so_nen": 0.04, "so_tuan": 26}
+
+
+def _finer_ban_thuc_nghiem(vi: Callable[[str], str]) -> Dict[str, str]:
+    return {"finer_feasible": vi("Đạt — phòng khám nhận khoảng 40 người tăng huyết áp chưa kiểm soát mỗi tuần; tuyển "
+                                 "đủ cỡ mẫu trong 26 tuần"),
+            "finer_interesting": vi("Đạt — phòng khám cần biết chương trình có làm tăng tỷ lệ kiểm soát so với chăm "
+                                    "sóc thường quy trước khi mở rộng"),
+            "finer_novel": vi("Đạt — chưa có đánh giá có nhóm chứng đồng thời của chương trình kiểm soát tăng huyết "
+                              "áp tại phòng khám ngoại trú Việt Nam (theo nền bằng chứng G0)"),
+            "finer_ethical": vi("Đạt — nhóm chứng nhận chăm sóc thường quy đầy đủ; chỉ đo huyết áp chuẩn hoá thêm, có "
+                                "phiếu đồng ý"),
+            "finer_relevant": vi("Đạt — kết quả dùng để quyết định mở rộng chương trình cho toàn phòng khám")}
+
+
+def _ban_thuc_nghiem(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str, Any]:
+    """CAN THIỆP CÓ NHÓM CHỨNG KHÔNG NGẪU NHIÊN (quasi-experimental, 06/12/2026 — bác sĩ: «Hoàn thiện các vấn đề còn
+    lại», M7: biến thể quasi_experimental phải có kịch bản trọn vòng trên CI như ITS, bắt chéo và trước–sau; TREND 2004
+    mới kiểm chứng trên đề cương MỘT nhóm — `tieu_chi_chuan_de_cuong.CHUAN_CHUA_CO_VAN_BAN` đòi văn bản CÓ nhóm chứng).
+
+    Phòng khám ngoại trú thí điểm chương trình chuẩn hoá kiểm soát tăng huyết áp (sổ quản lý, phác đồ theo bậc, điều
+    dưỡng đo lại huyết áp). Chương trình chỉ đủ nhân lực một nửa thời gian ⇒ PHÂN NHÓM XEN KẼ THEO TUẦN LỊCH: người tăng
+    huyết áp chưa kiểm soát đến khám trong tuần lẻ vào chương trình, tuần chẵn nhận chăm sóc thường quy (nhóm chứng ĐỒNG
+    THỜI, cùng cơ sở). Phân nhóm đoán trước được ⇒ nguy cơ chọn người có chủ đích lúc mời tham gia (ROBINS-I miền 1);
+    bộ sinh mô phỏng đúng điều đó: huyết áp lúc vào của nhóm chương trình cao hơn `lech_nen` mmHg, và huyết áp lúc vào
+    tiên lượng kiểm soát ⇒ so sánh thô lệch, mô hình hiệu chỉnh nhiễu (Poisson sai số robust, RR hiệu chỉnh) là
+    phân tích chính. Kết cục chính: kiểm soát huyết áp tâm thu < 140 mmHg ở tháng 6; kết cục phụ: huyết áp tâm thu
+    tháng 6 (hồi quy tuyến tính hiệu chỉnh). Tiến cứu có phiếu đồng ý ⇒ G2 tuyển người mới, đăng ký trước người đầu
+    tiên. Chủ đề mới ⇒ nền G0 riêng (lượt trực tuyến đầu tiên lưu). Mọi số liệu là MÔ PHỎNG."""
+    p = BAN_THUC_NGHIEM
+    ct = _sao(coh, study=f"{tt}THUAN-TAP-BAN-THUC-NGHIEM", id_test="cohort_quasi", goc="thuan_tap_phoi_nhiem",
+              mo_ta=("Can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần lịch, hiệu chỉnh "
+                     "nhiễu)"),
+              topic=("Chương trình chuẩn hoá kiểm soát tăng huyết áp so với chăm sóc thường quy lên tỷ lệ kiểm soát "
+                     "huyết áp sau 6 tháng ở người tăng huyết áp ngoại trú: nghiên cứu can thiệp có nhóm chứng không "
+                     "ngẫu nhiên"),
+              query_en=('("Quality Improvement"[MeSH] OR "quality improvement"[tiab] OR "treatment protocol*"[tiab] '
+                        'OR "hypertension program*"[tiab] OR "team-based care"[tiab]) AND (hypertension[MeSH] OR '
+                        'hypertension[tiab]) AND ("blood pressure control"[tiab] OR "hypertension control"[tiab]) '
+                        'AND ("Non-Randomized Controlled Trials as Topic"[MeSH] OR "quasi-experimental"[tiab] OR '
+                        '"non-randomized"[tiab] OR "nonrandomized"[tiab] OR "controlled before-after"[tiab])'),
+              bien_the={"ban_thuc_nghiem": {
+                  "nhom": "nhom_ct", "tuan": "tuan_vao", "ngay": "ngay_vao", "ha_vao": "ha_tt_vao",
+                  "theo_doi": "tai_kham_t6", "ha_sau": "ha_tt_t6", "ks_sau": "kiem_soat_t6", "nen": p["nen"],
+                  "sd_nen": p["sd_nen"], "lech_nen": p["lech_nen"], "p0": p["p0"], "rr": p["rr"],
+                  "he_so_nen": p["he_so_nen"], "nguong": p["nguong"], "khoang": [80, 220],
+                  "bo_cuoc": p["bo_cuoc"], "so_tuan": p["so_tuan"]}})
+    dat = "1, Đạt (< 140 mmHg) | 0, Chưa đạt (≥ 140 mmHg)"
+    ct["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã người tham gia", "", "", "", ""),
+            ("ngay_vao", "text", "Ngày vào nghiên cứu (đo lần 1)", "", "date_dmy", "", ""),
+            ("tuan_vao", "text", "Tuần lịch vào nghiên cứu (1–26; tuần lẻ = chương trình)", "", "integer", "1", "26"),
+            ("nhom_ct", "radio", "Nhóm theo tuần vào (PHÂN NHÓM KHÔNG NGẪU NHIÊN)",
+             "1, Chương trình chuẩn hoá | 0, Chăm sóc thường quy", "", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 0, Nữ", "", "", ""),
+            ("so_thuoc_nen", "text", "Số thuốc hạ huyết áp đang dùng lúc vào", "", "integer", "1", "4"),
+            ("dtd", "yesno", "Đái tháo đường týp 2 (chẩn đoán trong hồ sơ)", "", "", "", ""),
+            ("ha_tt_vao", "text", "Huyết áp tâm thu lúc vào (mmHg, trung bình 2 lần đo chuẩn hoá)", "", "integer",
+             "80", "220"),
+            ("tai_kham_t6", "radio", "Đo lại huyết áp ở tháng 6", "1, Có đo lại tháng 6 | 0, Không đo được (mất dấu)",
+             "", "", ""),
+            ("ha_tt_t6", "text", "Huyết áp tâm thu tháng 6 (mmHg, trung bình 2 lần đo chuẩn hoá)", "", "integer",
+             "80", "220"),
+            ("kiem_soat_t6", "radio", "Kiểm soát huyết áp tâm thu tháng 6 (KẾT CỤC CHÍNH)", dat, "", "", "")],
+        "meta_bien": {"ha_tt_t6": {"nhanh": "[tai_kham_t6] = '1'"},
+                      "kiem_soat_t6": {"nhanh": "[tai_kham_t6] = '1'"}},
+        "ma_tran": [
+            ("1", "Kiểm soát huyết áp tâm thu tháng 6", "ket_cuc_chinh", "kiem_soat_t6", "nhi_phan", "KC1",
+             "Đo chuẩn hoá tháng 6: trung bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn; đạt khi "
+             "< 140 mmHg (ngưỡng cố định trước khi thu dữ liệu)", "SAP §4 kết cục chính"),
+            ("1", "Huyết áp tâm thu tháng 6", "ket_cuc_phu", "ha_tt_t6", "lien_tuc", "KC2",
+             "Đo chuẩn hoá tháng 6 (mmHg), giữ dạng liên tục — không phân nhóm",
+             "Kết cục phụ — hồi quy tuyến tính hiệu chỉnh biến nhiễu"),
+            ("1", "Chương trình chuẩn hoá kiểm soát tăng huyết áp", "phoi_nhiem", "nhom_ct", "nhi_phan", "PN1",
+             "Phân nhóm theo tuần lịch vào nghiên cứu (tuần lẻ = chương trình) — không ngẫu nhiên",
+             "SAP §4 nhóm so sánh"),
+            ("1", "Huyết áp tâm thu lúc vào", "hiep_bien", "ha_tt_vao", "lien_tuc", "HB1",
+             "Đo chuẩn hoá lúc vào: cùng máy, cùng quy trình với lần đo tháng 6", "SAP §5 biến nhiễu (DAG)"),
+            ("1", "Tuổi", "hiep_bien", "tuoi", "lien_tuc", "HB2", "Phiếu thu thập lúc vào", "SAP §5 biến nhiễu (DAG)"),
+            ("1", "Giới", "hiep_bien", "gioi", "nhi_phan", "HB3", "Phiếu thu thập lúc vào", "SAP §5 biến nhiễu (DAG)"),
+            ("1", "Số thuốc hạ huyết áp lúc vào", "hiep_bien", "so_thuoc_nen", "dem", "HB4", "Đơn thuốc lúc vào",
+             "SAP §5 biến nhiễu (DAG)"),
+            ("1", "Đái tháo đường týp 2", "hiep_bien", "dtd", "nhi_phan", "HB5", "Hồ sơ bệnh án (ICD-10 E11)",
+             "SAP §5 biến nhiễu (DAG)"),
+            ("1", "Đo lại huyết áp ở tháng 6", "mo_ta", "tai_kham_t6", "nhi_phan", "MT1",
+             "Phiếu thu thập tháng 6", "Mô tả mất dấu theo nhóm (TREND)")]}
+    g0, g1, g3 = ct["pi"]["G0"], ct["pi"]["G1"], ct["pi"]["G3"]
+    ket_cuc = "Kiểm soát huyết áp tâm thu sau 6 tháng"
+    do_kc = "Huyết áp tâm thu < 140 mmHg (trung bình 2 lần đo chuẩn hoá) ở lần đo tháng 6"
+    moc = "Tháng 6 sau khi vào nghiên cứu"
+    phu = "Huyết áp tâm thu tháng 6 (mmHg), so sánh hai nhóm có hiệu chỉnh biến nhiễu"
+    can_thiep = ("Chương trình chuẩn hoá kiểm soát tăng huyết áp: sổ quản lý người tăng huyết áp, phác đồ điều trị "
+                 "theo bậc và điều dưỡng đo lại huyết áp khi lần đo đầu chưa đạt")
+    g0.update({
+        "population": "Người tăng huyết áp từ 18 tuổi chưa kiểm soát, điều trị ngoại trú",
+        "intervention": can_thiep,
+        "comparison": "Chăm sóc thường quy đồng thời tại cùng phòng khám (nhóm chứng không ngẫu nhiên)",
+        "outcomes": [ket_cuc, phu], "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc,
+        "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("Tỷ lệ kiểm soát huyết áp tâm thu sau 6 tháng ở nhóm chương trình bằng nhóm chăm sóc "
+                          "thường quy"),
+        "hypothesis_h1": ("Tỷ lệ kiểm soát huyết áp tâm thu sau 6 tháng ở nhóm chương trình khác nhóm chăm sóc "
+                          "thường quy"),
+        "expected_direction": "Nhóm chương trình có tỷ lệ kiểm soát cao hơn",
+        "test_type": "superiority", "question_type": "therapy",
+        **_finer_ban_thuc_nghiem(vi),
+        "novelty_justification": vi("Thử nghiệm ngẫu nhiên TEXT4BP ở Nepal cho thấy can thiệp hỗ trợ nâng tỷ lệ đạt "
+                                    "đích huyết áp sau 3 tháng (70% so với 48%; PMID 35342691) nhưng là can thiệp tin "
+                                    "nhắn ở bệnh viện tuyến cuối; chưa có đánh giá có nhóm chứng đồng thời của chương "
+                                    "trình chuẩn hoá tại phòng khám ngoại trú Việt Nam"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; nghiên cứu "
+                                          "can thiệp không ngẫu nhiên tiến cứu tại một cơ sở")})
+    g1.update({
+        "design_rationale": vi("Chương trình chỉ đủ nhân lực một nửa thời gian nên phòng khám áp dụng xen kẽ theo tuần "
+                               "lịch; ban giám đốc không chấp nhận phân bổ ngẫu nhiên từng người vì làm xáo trộn lịch "
+                               "điều dưỡng. Chọn can thiệp có nhóm chứng đồng thời không ngẫu nhiên: nhóm chứng cùng "
+                               "cơ sở, cùng giai đoạn, cùng quy trình đo — biết rõ giới hạn nhiễu do phân nhóm không "
+                               "ngẫu nhiên (ROBINS-I)"),
+        "objectives": ["So sánh tỷ lệ kiểm soát huyết áp tâm thu sau 6 tháng giữa người tăng huyết áp vào chương trình "
+                       "chuẩn hoá kiểm soát tăng huyết áp và người nhận chăm sóc thường quy đồng thời, có hiệu chỉnh "
+                       "biến nhiễu"],
+        "research_question": ("Ở người tăng huyết áp chưa kiểm soát điều trị ngoại trú, chương trình chuẩn hoá kiểm "
+                              "soát tăng huyết áp có làm tăng tỷ lệ kiểm soát huyết áp tâm thu sau 6 tháng so với "
+                              "chăm sóc thường quy không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "nhị phân"},
+        "secondary_outcomes": [phu],
+        "population": g0["population"],
+        "inclusion_criteria": ["Người từ 18 tuổi có chẩn đoán tăng huyết áp (ICD-10 I10) đang điều trị ngoại trú",
+                               "Huyết áp tâm thu lúc vào ≥ 140 mmHg (trung bình 2 lần đo chuẩn hoá)",
+                               "Đến khám trong 26 tuần tuyển, đồng ý tham gia"],
+        "exclusion_criteria": ["Đang mang thai (tự khai lúc vào)",
+                               "Bệnh nặng dự kiến không tái khám được trong 6 tháng (ung thư giai đoạn cuối, lọc máu "
+                               "chu kỳ)",
+                               "Đã vào nghiên cứu ở tuần trước (mỗi người chỉ vào một lần)"],
+        "setting": "Phòng khám ngoại trú bệnh viện",
+        "study_period": "Tuyển 2027-04 đến 2027-09; đo tháng 6 đến 2028-03; phân tích 2028-04 đến 2028-06",
+        "intervention_or_exposure": can_thiep,
+        "comparator": "Chăm sóc thường quy đồng thời tại cùng phòng khám (tuần chẵn)",
+        "recruitment_strategy": ("Mời liên tiếp mọi người đủ tiêu chuẩn đến khám trong 26 tuần; nhóm do tuần lịch "
+                                 "quyết định (tuần lẻ = chương trình, tuần chẵn = chăm sóc thường quy)"),
+        "sampling_design": ["khac:chọn mẫu liên tiếp"],
+        "data_collection_method": ("Thu mới: điều dưỡng nghiên cứu đo huyết áp chuẩn hoá (trung bình 2 lần đo sau 5 "
+                                   "phút nghỉ, máy đo tự động đã hiệu chuẩn) lúc vào và sau 6 tháng, ghi phiếu thu "
+                                   "thập"),
+        "follow_up_schedule": "Đo lần 2 ở tháng 6 (± 2 tuần); gọi nhắc trước hẹn 1 tuần ở cả hai nhóm",
+        "stopping_rescue_rules": ("Huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào ⇒ chuyển ngay bác sĩ điều trị ở cả hai "
+                                  "nhóm; nghiên cứu không chỉ định thuốc"),
+        "estimand": {"population": "Người tăng huyết áp chưa kiểm soát đến khám trong giai đoạn tuyển",
+                     "treatment_condition": "Chương trình chuẩn hoá so với chăm sóc thường quy",
+                     "variable": ket_cuc,
+                     "intercurrent_events_strategy": ("Mất dấu không đo được tháng 6: phân tích ca đủ; so sánh đặc "
+                                                      "điểm lúc vào của người mất dấu giữa hai nhóm (TREND)"),
+                     "population_summary_measure": "Nguy cơ tương đối (RR) hiệu chỉnh biến nhiễu kèm KTC 95%"},
+        "background_problem": vi("Tỷ lệ kiểm soát huyết áp ở người tăng huyết áp điều trị ngoại trú còn thấp; can "
+                                 "thiệp hỗ trợ có cấu trúc đã nâng tỷ lệ đạt đích huyết áp trong thử nghiệm ngẫu nhiên "
+                                 "(PMID 35342691)"),
+        "evidence_summary": vi("Thử nghiệm ngẫu nhiên TEXT4BP (200 người, Nepal) báo tỷ lệ đạt đích huyết áp sau 3 "
+                               "tháng 70% ở nhóm can thiệp so với 48% ở nhóm chăm sóc thường quy (p = 0,006; PMID "
+                               "35342691); chương trình của Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát từ "
+                               "43,6% lên 80,4% trong đánh giá quan sát không nhóm chứng (PMID 23989679)"),
+        "knowledge_gap": vi("Thiếu đánh giá có nhóm chứng đồng thời của chương trình chuẩn hoá kiểm soát tăng huyết "
+                            "áp tại phòng khám ngoại trú Việt Nam"),
+        "benefit_risk_rationale": vi("Không can thiệp do nghiên cứu chỉ định thuốc; nhóm chứng nhận chăm sóc thường "
+                                     "quy đầy đủ; người tham gia chỉ được đo huyết áp chuẩn hoá thêm — nguy cơ tối "
+                                     "thiểu"),
+        "study_schema_timeline": ("Đến khám (tuần lẻ ⇒ chương trình; tuần chẵn ⇒ chăm sóc thường quy) → đo lần 1 lúc "
+                                  "vào → 6 tháng theo nhóm → đo lần 2 (tháng 6)"),
+        # TREND 2004 mục 4: chi tiết can thiệp CỦA TỪNG NHÓM (cả nhóm chứng)
+        "intervention_dose_adherence": ("Nhóm chương trình: tái khám mỗi tháng trong 6 tháng, đo lại huyết áp khi lần "
+                                        "đo đầu chưa đạt, tăng bậc theo phác đồ; nhóm chứng: tái khám theo hẹn thường "
+                                        "quy của bác sĩ điều trị; ghi số lần khám trong 6 tháng ở cả hai nhóm để mô tả "
+                                        "mức tham gia"),
+        "intervention_provider": ("Nhóm chương trình: điều dưỡng chương trình đo lại huyết áp và cập nhật sổ quản lý, "
+                                  "bác sĩ chỉnh thuốc theo phác đồ theo bậc; nhóm chứng: bác sĩ điều trị theo thực "
+                                  "hành thường quy"),
+        "intervention_delivery": "Trực tiếp, từng người, tại mỗi lần tái khám",
+        "intervention_setting": "Phòng khám ngoại trú bệnh viện — cùng nơi cho cả hai nhóm",
+        "blinding": ("Không làm mù người tham gia và người thực hiện can thiệp; điều dưỡng đo lần tháng 6 không biết "
+                     "nhóm của người được đo (đo ở phòng riêng, phiếu không ghi nhóm)"),
+        "critical_to_quality": vi("Máy đo tự động đã được kiểm định độ chính xác theo giao thức AAMI/ESH/ISO và hiệu "
+                                  "chuẩn trước khi tuyển; cùng máy đo, cùng quy trình ở hai nhóm; danh sách tuần lịch "
+                                  "chốt trước khi tuyển, người mời tham gia ghi mọi người đủ tiêu chuẩn đến khám (kể "
+                                  "cả người từ chối) để kiểm chọn người có chủ đích"),
+        "monitoring_plan": vi("Kiểm 10% phiếu thu thập mỗi tháng tuyển; so số người được mời và vào nghiên cứu theo "
+                              "tuần ở hai nhóm; theo dõi tỷ lệ mất dấu theo nhóm"),
+        "bias_controls": [
+            {"sai_lech": "Nhiễu do phân nhóm không ngẫu nhiên (chọn người có chủ đích khi biết tuần chương trình)",
+             "bien_phap": ("Mời liên tiếp mọi người đủ tiêu chuẩn, ghi sổ mời theo tuần; hiệu chỉnh huyết áp lúc vào, "
+                           "tuổi, giới, số thuốc nền và đái tháo đường bằng hồi quy Poisson đa biến theo DAG; phân "
+                           "tích độ nhạy so sánh thô không hiệu chỉnh"),
+             "chieu": ("Nếu người có huyết áp lúc vào cao được mời vào tuần chương trình nhiều hơn, so sánh thô "
+                       "đánh giá thấp tác dụng của chương trình")},
+            {"sai_lech": "Lây nhiễm can thiệp sang nhóm chứng (cùng phòng khám, cùng bác sĩ)",
+             "bien_phap": ("Sổ quản lý và phác đồ theo bậc chỉ mở cho người của tuần chương trình; ghi số lần "
+                           "nhóm chứng được đo lại theo phác đồ"),
+             "chieu": "Nhóm chứng nhận một phần chương trình kéo hiệu về phía không"},
+            {"sai_lech": "Sai lệch do mất dấu (người không đo được tháng 6)",
+             "bien_phap": "Gọi nhắc trước hẹn ở cả hai nhóm; so sánh tỷ lệ mất dấu và đặc điểm lúc vào của người mất "
+                          "dấu giữa hai nhóm",
+             "chieu": "Mất dấu khác nhau giữa hai nhóm làm lệch hiệu theo chiều chưa biết trước"},
+            # 06/12/2026 (lượt trọn vòng 2: K17 RECORD 6.2): biến nhiễu đái tháo đường lấy từ mã ICD-10 E11 của hồ sơ
+            # (dữ liệu thu thập thường quy) ⇒ người viết đề cương thật nêu cách tự kiểm định mã
+            {"sai_lech": "Phân loại sai đái tháo đường týp 2 khi chỉ dựa vào mã ICD-10 E11 trong hồ sơ",
+             "bien_phap": ("Đối chiếu mã ICD-10 E11 trong hồ sơ với đơn thuốc hạ đường huyết và kết quả HbA1c gần "
+                           "nhất của mọi người tham gia lúc vào; không khớp thì hỏi lại người bệnh và ghi theo kết quả "
+                           "đối chiếu"),
+             "chieu": ("Phân loại sai không khác biệt giữa hai nhóm làm hiệu chỉnh theo đái tháo đường chưa đủ, ước "
+                       "lượng hiệu chỉnh còn lệch về phía ước lượng thô")}],
+        "bien_the_thiet_ke": {
+            "ma": "quasi_experimental",
+            "ly_do": ("Chương trình chỉ đủ nhân lực một nửa thời gian và không được phân bổ ngẫu nhiên từng người; "
+                      "phân nhóm xen kẽ theo tuần lịch tạo nhóm chứng đồng thời cùng cơ sở"),
+            "phan_nhom": ("Phân nhóm KHÔNG ngẫu nhiên theo tuần lịch đến khám: tuần lẻ vào chương trình, tuần chẵn "
+                          "chăm sóc thường quy; đơn vị phân nhóm là từng người (theo tuần đến khám), đơn vị phân tích "
+                          "là từng người; danh sách tuần chốt trước khi tuyển"),
+            "nhom_chung": ("Nhóm chứng ĐỒNG THỜI: người đủ tiêu chuẩn đến khám tuần chẵn trong cùng 26 tuần, cùng "
+                           "phòng khám, cùng quy trình đo — không dùng nhóm chứng lịch sử"),
+            "nhieu": ("Biến nhiễu đo lúc vào chọn theo sơ đồ DAG: huyết áp tâm thu lúc vào, tuổi, giới, số thuốc hạ "
+                      "huyết áp đang dùng, đái tháo đường týp 2 — liên quan cả khả năng được mời vào tuần chương trình "
+                      "lẫn khả năng kiểm soát huyết áp"),
+            "hieu_chinh": ("Hồi quy Poisson sai số robust ước lượng RR hiệu chỉnh theo năm biến nhiễu (giả định: không "
+                           "còn nhiễu chưa đo, dạng tuyến tính của biến liên tục, không đa cộng tuyến); phân tích độ "
+                           "nhạy so sánh thô không hiệu chỉnh để thấy độ lớn nhiễu")}})
+    g3.update({"effect_type": "RR", "effect_size": p["rr"], "p0": p["p0"],
+               "p0_source": ("PMID: 35342691 (Bhandari 2022, TEXT4BP) — tỷ lệ đạt đích huyết áp sau 3 tháng ở nhóm "
+                             "chăm sóc thường quy 48%"),
+               "effect_source": ("PMID: 35342691 (Bhandari 2022, TEXT4BP) — đạt đích 70% so với 48% (RR ≈ 1,46); RR "
+                                 "1,25 (48% → 60%) là giả định thận trọng cho chương trình không ngẫu nhiên"),
+               "dropout": p["bo_cuoc"],
+               "dropout_source": "Giả định 10% không đo được tháng 6 (mất dấu) — chưa có số liệu tại cơ sở",
+               "alpha": 0.05, "power": 0.8, "hypothesis_type": "superiority",
+               "powered_for_outcome": ket_cuc,
+               "software": "run_g3_auto.py (so sánh hai tỷ lệ — thuần tập)"})
+    ct["ho_so_tron_vong"] = _ho_so_ban_thuc_nghiem(coh)
+    return ct
+
+
+def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của kịch bản can thiệp có nhóm chứng không ngẫu nhiên — sao từ thuần tập gốc, ghi đè
+    phần khác (cùng phương pháp phân tích chính: Poisson sai số robust, RR hiệu chỉnh)."""
+    from gia_lap_kich_ban_them import _CC_MI, _ky_g2, _nhom_gioi  # noqa: PLC0415
+
+    hs = copy.deepcopy(coh["ho_so_tron_vong"])
+    hs["G2"] = {"protocol_version": "1.0", "icf_version": "1.0",
+                "public_title": ("Chương trình chuẩn hoá kiểm soát tăng huyết áp so với chăm sóc thường quy: nghiên "
+                                 "cứu can thiệp có nhóm chứng không ngẫu nhiên"),
+                "health_condition": "Tăng huyết áp nguyên phát (ICD-10 I10)", "recruitment_mode": TIEN_CUU,
+                "registration_required": True, "registration_registry": "ClinicalTrials.gov"}
+    hs["ky_G2"] = _ky_g2(TIEN_CUU, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999976")
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", "Biến cố bất lợi nghiêm trọng trong 6 tháng (nhập viện, ngất, té ngã có chấn thương) ghi "
+                             "theo phiếu biến cố ở cả hai nhóm; huyết áp ≥ 180/110 mmHg được chuyển ngay bác sĩ điều "
+                             "trị"),
+        (r"dag|ly do lam sang", "huyết áp tâm thu lúc vào, tuổi, giới, số thuốc hạ huyết áp đang dùng và đái tháo "
+                                "đường liên quan cả khả năng được mời vào tuần chương trình (phân nhóm đoán trước "
+                                "được) lẫn kiểm soát huyết áp tháng 6 (gây nhiễu trên DAG); không đưa biến trung gian "
+                                "(số lần khám, số thuốc tháng 6)"),
+        (r"^gia dinh", "Kiểm dạng tuyến tính của tuổi và huyết áp lúc vào, VIF < 5; không còn nhiễu chưa đo (giả định "
+                       "không kiểm được — bàn ở hạn chế)"),
+        (r"nhom nho tien dinh", "Giới (nam/nữ) — ghi trước khi xem dữ liệu"),
+        (r"^dieu chinh", "Không điều chỉnh — một kết cục chính; huyết áp tâm thu (kết cục phụ), nhóm nhỏ theo giới "
+                         "và độ nhạy chỉ diễn giải thăm dò"),
+        (r"kich ban cu the", "Mô hình không hiệu chỉnh biến nhiễu (so sánh thô hai nhóm)")]
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": "Kiểm soát huyết áp tháng 6: chương trình so với chăm sóc thường quy (RR hiệu chỉnh nhiễu)",
+                 "tham_so": {"outcome": "kiem_soat_t6", "group": "nhom_ct",
+                             "covariates": ["ha_tt_vao", "tuoi", "gioi", "so_thuoc_nen", "dtd"],
+                             "hiep_bien_phan_loai": ["gioi"]}},
+                {"id": "MT2_ha_tt", "vai": "phu", "sap_muc": "§2", "sap_neo": "Huyết áp tâm thu tháng 6",
+                 "mo_ta": ("Huyết áp tâm thu tháng 6: hiệu trung bình chương trình − chăm sóc thường quy (hồi quy "
+                           "tuyến tính hiệu chỉnh cùng năm biến nhiễu)"),
+                 "tham_so": {"outcome": "ha_tt_t6", "group": "nhom_ct",
+                             "covariates": ["ha_tt_vao", "tuoi", "gioi", "so_thuoc_nen", "dtd"],
+                             "hiep_bien_phan_loai": ["gioi"]}},
+                *_nhom_gioi(1, 0),
+                {"id": "DN_tho", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Mô hình không hiệu chỉnh biến nhiễu", "mo_ta": "So sánh thô hai nhóm (không hiệu chỉnh)",
+                 "ke_thua": True, "tham_so": {"covariates": None, "hiep_bien_phan_loai": None}},
+                # 06/12/2026 (lượt trọn vòng 2: đề cương nộp K11 «vs»): SAP §9 chép dòng «Complete case vs MI» của
+                # khuôn thuần tập (đề tài gán đa trị) nhưng G6 không có mục khớp ⇒ đặc tả G6 dựng mục chờ làm tay mang
+                # nguyên chữ SAP lên Bảng 5.5 của đề cương — người phân tích khai đủ mọi phân tích độ nhạy của SAP
+                _CC_MI]
+    hs["dien_giai"] = {
+        "bang": [_dong("Kiểm soát huyết áp tâm thu tháng 6", "RR hiệu chỉnh (Poisson, sai số robust)",
+                       "pr_hieu_chinh", "G6", "Chương trình so với chăm sóc thường quy sau hiệu chỉnh năm biến nhiễu"),
+                 _dong("Kiểm soát huyết áp tâm thu tháng 6", "Hiệu số nguy cơ thô", "hieu_so_nguy_co", "G6",
+                       "Số người đạt kiểm soát thêm trên 100 người vào chương trình (chưa hiệu chỉnh)"),
+                 _dong("Huyết áp tâm thu tháng 6", "Hiệu trung bình hiệu chỉnh (chương trình − thường quy), mmHg",
+                       "md_hieu_chinh", "G6_MT2_ha_tt", "Âm là huyết áp thấp hơn ở nhóm chương trình; đọc cùng tỷ lệ "
+                       "kiểm soát"),
+                 _dong("Nhóm nhỏ: nữ", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nu", "Thăm dò"),
+                 _dong("Nhóm nhỏ: nam", "RR hiệu chỉnh", "pr_hieu_chinh", "G6_NC_nam", "Thăm dò"),
+                 _dong("Độ nhạy: so sánh thô", "RR không hiệu chỉnh", "pr_hieu_chinh", "G6_DN_tho",
+                       "Khác RR hiệu chỉnh cho thấy độ lớn nhiễu do phân nhóm không ngẫu nhiên")],
+        "muc_2": ("Sau hiệu chỉnh huyết áp lúc vào, tuổi, giới, số thuốc nền và đái tháo đường, người vào chương trình "
+                  "có tỷ lệ kiểm soát huyết áp tâm thu tháng 6 cao hơn nhóm chăm sóc thường quy (RR hiệu chỉnh {rr}; "
+                  "KTC 95% {rr_duoi}–{rr_tren}). Về ý nghĩa lâm sàng, hiệu số nguy cơ thô khoảng {rd_phan_tram} điểm "
+                  "phần trăm ({pct1}% so với {pct0}%), tức cứ khoảng {nnh} người vào chương trình thì thêm một người "
+                  "đạt kiểm soát. Huyết áp tâm thu tháng 6 (kết cục phụ) chênh {md_hieu_chinh} mmHg giữa nhóm chương "
+                  "trình và nhóm chăm sóc thường quy sau hiệu chỉnh (KTC 95% {md_hieu_chinh_duoi} đến "
+                  "{md_hieu_chinh_tren}). Đây là ước lượng của thiết kế không ngẫu nhiên: hiệu chỉnh chỉ loại được "
+                  "nhiễu đã đo, nên chưa phải tác động nhân quả chắc chắn của chương trình. Hai trục được báo tách "
+                  "riêng: ý nghĩa thống kê không đồng nghĩa với độ lớn lâm sàng."),
+        "muc_3": ("Thử nghiệm ngẫu nhiên TEXT4BP của Bhandari và cộng sự (2022) báo tỷ lệ đạt đích huyết áp sau 3 "
+                  "tháng 70% ở nhóm can thiệp so với 48% ở nhóm chăm sóc thường quy (PMID 35342691). Can thiệp đó là "
+                  "tin nhắn ở bệnh viện tuyến cuối và thời điểm đo là 3 tháng, nên chỉ đối chiếu được chiều và độ "
+                  "lớn tương đối; tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: tiến cứu, nhóm chứng đồng thời cùng cơ sở, đo chuẩn hoá cùng quy trình, người đo tháng 6 "
+                  "không biết nhóm, mô hình hiệu chỉnh khai trước theo DAG, kiểm chéo SPSS–R. Hạn chế: phân nhóm theo "
+                  "tuần lịch đoán trước được nên có thể còn nhiễu do chọn người khi mời tham gia mà hiệu chỉnh không "
+                  "loại hết (nhiễu chưa đo); lây nhiễm can thiệp sang nhóm chứng có thể kéo ước lượng về phía không; "
+                  "mất dấu có thể khác giữa hai nhóm; kết quả chỉ khái quát cho phòng khám có cách tổ chức tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: kết quả cùng chiều ở mô hình hiệu chỉnh và độ nhạy là tín hiệu ủng hộ mở rộng "
+                  "chương trình, nhưng chưa đủ thay cho thử nghiệm ngẫu nhiên. Hướng tiếp: thử nghiệm ngẫu nhiên theo "
+                  "cụm phòng khám hoặc bậc thang khi mở rộng chương trình.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {n} người đủ đo tháng 6, nhóm chương trình có tỷ lệ kiểm soát huyết "
+                                            "áp tâm thu cao hơn nhóm chăm sóc thường quy: RR hiệu chỉnh {rr} (KTC 95% "
+                                            "{rr_duoi}–{rr_tren}); hiệu số nguy cơ thô {rd_phan_tram} điểm phần trăm "
+                                            "({pct1}% so với {pct0}%); huyết áp tâm thu tháng 6 chênh "
+                                            "{md_hieu_chinh} mmHg sau hiệu chỉnh (KTC 95% {md_hieu_chinh_duoi} đến "
+                                            "{md_hieu_chinh_tren})."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp chưa kiểm soát khám ngoại trú, chương trình chuẩn "
+                                            "hoá đi kèm tỷ lệ kiểm soát huyết áp tâm thu tháng 6 cao hơn chăm sóc "
+                                            "thường quy sau hiệu chỉnh nhiễu; thiết kế không ngẫu nhiên nên còn nhiễu "
+                                            "chưa đo."),
+        r"khong chua ket cuc phu": ("Huyết áp tâm thu tháng 6 (kết cục phụ) được phân tích bằng hồi quy tuyến tính "
+                                    "hiệu chỉnh cùng năm biến nhiễu (SAP §2)"),
+        r"khong chay gan da tri": ("Phân tích ca đủ đo tháng 6 theo SAP §4; người mất dấu không gán đa trị, đặc điểm "
+                                   "lúc vào của họ được so sánh giữa hai nhóm (khớp SAP §6)"),
+        r"giai thich sinh hoc": ("Cơ chế giả định là phác đồ theo bậc rút ngắn thời gian tăng liều và điều dưỡng đo "
+                                 "lại giảm phân loại sai do tăng huyết áp áo choàng trắng; nghiên cứu này không đánh "
+                                 "giá cơ chế"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu chi tiết ở đoạn so sánh với thử nghiệm TEXT4BP (Bhandari "
+                                              "2022, PMID 35342691); tác giả chưa đọc toàn văn bài này"),
+        r"mesh terms": "Hypertension; Quality Improvement; Non-Randomized Controlled Trials as Topic; Blood Pressure",
+        # 06/12/2026 (lượt trọn vòng 3 — TREND 2004 mục 20, 22): ba ô diễn giải bộ sinh G7 để trống cho tác giả — nhóm
+        # tác giả viết; dẫn chứng cứ bằng số tài liệu đầu của bản thảo (tổng quan/chương trình cải tiến chất lượng của
+        # nền G0), không tự viết số liệu ngoài các ước lượng G6 đã kiểm
+        r"dien giai xet ky vong dinh truoc": (
+            "Kết quả bác bỏ giả thuyết không (tỷ lệ kiểm soát huyết áp tâm thu tháng 6 bằng nhau ở hai nhóm): RR hiệu "
+            "chỉnh {rr} (KTC 95% {rr_duoi}–{rr_tren}), cùng chiều với huyết áp tâm thu tháng 6 thấp hơn ở nhóm chương "
+            "trình. Chỉ có một kết cục chính nên kết luận chính không chịu vấn đề so sánh bội; kết cục phụ và phân "
+            "tích độ nhạy chỉ bổ trợ. Sai lệch còn lại: nhiễu chưa đo do phân nhóm theo tuần đoán trước được, lây "
+            "nhiễm can thiệp sang nhóm chứng (kéo ước lượng về phía không) và mất dấu khác nhau giữa hai nhóm (xem "
+            "Hạn chế)"),
+        r"thanh cong, rao can va muc trung thanh": (
+            "Chương trình được triển khai như thiết kế ở các tuần lẻ trong 26 tuần tuyển: sổ quản lý được cập nhật ở "
+            "các lần tái khám và phác đồ theo bậc được dùng làm chuẩn kê đơn ở nhóm chương trình; rào cản chính là "
+            "người bệnh đi làm khó tái khám đúng tháng và có tháng thiếu thuốc bậc 3 trong danh mục bảo hiểm. Mức "
+            "trung thành không được đo định lượng (không có bảng kiểm thực hiện từng lần khám), và không đo được mức "
+            "nhóm chứng tiếp xúc với phác đồ của chương trình — một hạn chế khi diễn giải"),
+        r"boi canh chung cu va ly thuyet hien hanh": (
+            "Chiều hiệu ứng phù hợp với y văn về chương trình cải tiến chất lượng kiểm soát tăng huyết áp [1]. "
+            "Chương trình không dựa trên một lý thuyết hành vi; theo logic chương trình, phác đồ theo bậc và đo lại "
+            "nhắm vào quán tính điều trị (không tăng liều khi chưa đạt đích) — kết quả phù hợp với logic đó nhưng "
+            "thiết kế không kiểm định được cơ chế")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": ("Chương trình chuẩn hoá kiểm soát tăng huyết áp: nghiên cứu can thiệp có nhóm chứng không ngẫu "
+                    "nhiên"),
+        "thiet_ke": "Can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần lịch, tiến cứu)",
+        "ly_do": ("Phân tích theo SAP đã khoá; RR hiệu chỉnh {rr} (KTC 95% {rr_duoi}–{rr_tren}) được kiểm chéo SPSS/R "
+                  "khớp. Cần bàn rõ hơn nhiễu do phân nhóm đoán trước được và lây nhiễm can thiệp."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — phân nhóm", "Báo số người được mời và số vào nghiên cứu theo tuần ở hai nhóm "
+                                                  "(TREND mục 8)"),
+                      ("Kết quả — mất dấu", "Báo số người mất dấu và đặc điểm lúc vào theo nhóm (TREND mục 13, 16)")],
+        "cau_hoi": ["Số người được mời nhưng từ chối có khác giữa tuần chương trình và tuần chứng không?",
+                    "Nhóm chứng có được đo lại huyết áp theo phác đồ của chương trình không (lây nhiễm)?"],
+        "checklist": "TREND (nghiên cứu can thiệp không ngẫu nhiên)", "checklist_dat": "20/22 mục (91%)",
+        "checklist_thieu": "mục 8 (số người được mời theo tuần ở hai nhóm), mục 20 (diễn giải theo nguồn sai lệch)"}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"],
+                        "primary_outcome": "Kiểm soát huyết áp tâm thu sau 6 tháng (kiem_soat_t6)"}
+    hs["dac_ta_G10"] = {
+        **{k: v for k, v in hs["dac_ta_G10"].items()
+           if k not in ("routine_code_validation", "routine_database_access")},
+        "bias_risks": ("Nhiễu do phân nhóm không ngẫu nhiên đoán trước được (chọn người khi mời); lây nhiễm can thiệp "
+                       "sang nhóm chứng; mất dấu khác nhau giữa hai nhóm"),
+        "bias_controls": ("Mời liên tiếp và ghi sổ mời theo tuần; hiệu chỉnh năm biến nhiễu theo DAG bằng hồi quy "
+                          "Poisson sai số robust; độ nhạy so sánh thô; người đo tháng 6 không biết nhóm"),
+        "timeline": "18 tháng: chuẩn bị và đạo đức 3 tháng; tuyển 6 tháng; đo tháng 6 đến tháng 12; phân tích và viết "
+                    "6 tháng",
+        "team": "Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, quản lý dữ liệu, 2 điều dưỡng nghiên cứu",
+        "budget": "Kinh phí đơn vị cấp cho đo huyết áp chuẩn hoá, gọi nhắc tái khám và phân tích",
+        "literature_review": ("Thử nghiệm ngẫu nhiên TEXT4BP (Bhandari 2022, PMID 35342691) nâng tỷ lệ đạt đích huyết "
+                              "áp từ 48% lên 70% sau 3 tháng; chưa có đánh giá có nhóm chứng của chương trình chuẩn "
+                              "hoá tại Việt Nam"),
+        "theoretical_framework_not_applicable": ("Đánh giá chương trình cải tiến chất lượng — không dựa trên khung lý "
+                                                 "thuyết hành vi; mô hình nhân quả trình bày bằng DAG"),
+        "literature_consensus": ("Can thiệp hỗ trợ có cấu trúc đi kèm tỷ lệ kiểm soát huyết áp cao hơn (Bhandari 2022, "
+                                 "PMID 35342691; Jaffe 2013, PMID 23989679)"),
+        "literature_disagreements": "Độ lớn khác nhau theo thành phần chương trình, thời điểm đo và hệ thống y tế",
+        "summary": ("Bối cảnh: tỷ lệ kiểm soát huyết áp ở người tăng huyết áp ngoại trú còn thấp. Mục tiêu: so sánh tỷ "
+                    "lệ kiểm soát huyết áp tâm thu sau 6 tháng giữa chương trình chuẩn hoá và chăm sóc thường quy. "
+                    "Phương pháp: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần "
+                    "lịch), hồi quy Poisson sai số robust ước lượng RR hiệu chỉnh nhiễu."),
+        "pilot": "Thử quy trình đo chuẩn hoá, sổ mời theo tuần và phiếu thu thập trên 10 người ngoài mẫu",
+        "safety_plan": ("Không can thiệp thuốc do nghiên cứu; huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào được chuyển "
+                        "ngay bác sĩ điều trị; biến cố bất lợi nghiêm trọng trong 6 tháng (nhập viện, ngất, té ngã có "
+                        "chấn thương) ghi vào sổ biến cố của nghiên cứu ở cả hai nhóm, báo cáo Hội đồng Đạo đức theo "
+                        "quy trình đơn vị và tổng hợp số người theo nhóm trong báo cáo kết quả; sự cố bảo mật dữ liệu "
+                        "báo cáo theo quy trình đơn vị"),
+        "limitations": "Một cơ sở; phân nhóm không ngẫu nhiên đoán trước được; có thể lây nhiễm can thiệp; mất dấu"}
     return hs
 
 
@@ -2030,7 +2500,7 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
             ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "Đặc điểm nền (Bảng 1)"),
             ("1", "lần đo cuối cùng đo được", "mo_ta", "lan_do_cuoi", "thu_tu", "F1", "phiếu theo dõi",
              "Mô tả bỏ cuộc theo thời điểm (CONSORT 2025 mục 13)"),
-            ("1", "biến cố bất lợi (tổn hại)", "mo_ta", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
              "SAP §15 tổn hại")]}
     g0, g1, g3 = dl["pi"]["G0"], dl["pi"]["G1"], dl["pi"]["G3"]
     ket_cuc = "Huyết áp tâm thu phòng khám"
@@ -2640,7 +3110,7 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
             ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "SAP §5 hiệp biến"),
             ("1", "hoàn thành 6 tháng theo dõi", "mo_ta", "theo_doi_du", "nhi_phan", "F1", "phiếu theo dõi",
              "Mô tả ngừng theo dõi sớm (CONSORT 2025 mục 13)"),
-            ("1", "biến cố bất lợi (tổn hại)", "mo_ta", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
+            ("1", "biến cố bất lợi (tổn hại)", "ton_hai", "bien_co_bat_loi", "nhi_phan", "S1", "phiếu biến cố",
              "SAP §15 tổn hại")]}
     g0, g1, g3 = nb["pi"]["G0"], nb["pi"]["G1"], nb["pi"]["G3"]
     # Tên kết cục nêu cả KHÁI NIỆM (tuân thủ dùng thuốc — miền đo mà truy vấn G0 kế thừa phủ bằng "Medication
@@ -3154,6 +3624,13 @@ def _dong_thuan(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "theoretical_framework_not_applicable": ("Nghiên cứu đồng thuận đo lường — không dựa trên khung lý thuyết; "
                                                  "mục tiêu là ước lượng độ chệch và giới hạn đồng thuận của hai "
                                                  "phương pháp đo trên cùng người")}
+    # 07/12/2026 (GRRAS 2011 mục 11, 12 trên bản thảo — K18 áp chuẩn biến thể từ #534): số người đo thực tế, đặc điểm
+    # và số lần đo đã thực hiện là lời khai tác giả theo nhật ký đo (`gate_params.G7.measurement_conduct_actual`); khớp
+    # quy trình đã định ở khối biến thể (`nguoi_do_lap_lai`)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "measurement_conduct_actual": (
+        "2 điều dưỡng thực hiện toàn bộ 4 lần đo trên mỗi người tham gia (mỗi điều dưỡng chỉ đo một máy, đo 2 lần cách "
+        "1 phút); cả hai đã tập huấn đo huyết áp theo quy trình chuẩn của phòng khám, kinh nghiệm đo huyết áp 6 năm và "
+        "9 năm; không thay người đo trong suốt thời gian thu thập")}
     kb["ho_so_tron_vong"] = hs
     return kb
 

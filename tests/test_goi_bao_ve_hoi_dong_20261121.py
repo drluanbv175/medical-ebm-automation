@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Dict, List
@@ -570,6 +571,11 @@ def _kt(s: str) -> str:
     return " ".join(s.split())
 
 
+def _mot_kieu_ngoac(s: str) -> str:
+    """Quy mọi dấu ngoặc kép («» “” ‘’ thẳng) về một ký tự — so chữ nguyên văn, không so kiểu dấu ngoặc."""
+    return re.sub(r"[«»“”‘’\"]", "\"", s)
+
+
 def test_moi_doan_nguyen_van_deu_co_trong_nguon(goc: Path) -> None:
     nguon = _nguon(goc)
     nguon_kt = _kt(nguon)
@@ -586,8 +592,11 @@ def test_moi_doan_nguyen_van_deu_co_trong_nguon(goc: Path) -> None:
     for g in goi_y:
         assert g.trich == "" or _kt(g.trich) in nguon_kt, g.trich
     md = _goi(goc)["cau_hoi_md"]
+    # cửa ra Markdown chung (06/12/2026) chỉ đổi DẤU ngoặc («» ⇒ “…”, lồng ⇒ ‘…’); chữ bên trong lời trích được bảo vệ
+    # ⇒ quy mọi kiểu dấu ngoặc về một rồi đòi nguyên văn y hệt, và bản ra không còn «» kiểu cũ.
+    assert "«" not in md and "»" not in md
     for c in cau[:len([c for n in nhom for c in n.cau])]:
-        assert f"«{c.chat_van}»" in md
+        assert _mot_kieu_ngoac(f"«{c.chat_van}»") in _mot_kieu_ngoac(md), c.chat_van
 
 
 def test_pii_trong_dau_ra_thi_khong_ghi_ma_3(tmp_path: Path) -> None:

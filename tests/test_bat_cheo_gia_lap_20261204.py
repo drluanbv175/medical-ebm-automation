@@ -160,12 +160,25 @@ def test_kich_ban_khop_giua_g1_g3_va_bo_sinh():
 
 
 def test_kich_ban_khong_kich_hoat_phan_tich_ton_hai_theo_trinh_tu():
-    """Biến cố bất lợi khai THEO ĐIỀU KIỆN (tối/sáng): tên không được trùng biến tổn hại mà `_dac_ta_rct` so «theo
-    nhóm» — với bắt chéo, nhóm là trình tự, so sánh tổn hại theo trình tự sai đơn vị phân tích."""
+    """Biến cố bất lợi khai THEO ĐIỀU KIỆN (tối/sáng): `_dac_ta_rct` không dựng thêm phân tích tổn hại «theo nhóm» —
+    với bắt chéo, nhóm là trình tự, so sánh tổn hại theo trình tự sai đơn vị phân tích. 05/12/2026: hai biến mang vai
+    «ton_hai» của ma trận (trước là «mo_ta» + tên lệch danh sách cứng); chặn nhờ phân tích §15 dạng tỷ lệ đã có."""
     ten = {b[0] if isinstance(b, (list, tuple)) else b.get("ten") for b in KB["bien_so"]["bo_bien"]}
-    ton_hai = {t for nhom, _m, _i in TV.TronVong._TON_HAI_RCT for t in nhom}
-    assert not ten & ton_hai
     assert set(BC["bien_co"]) <= ten
+    assert {d[3] for d in KB["bien_so"]["ma_tran"] if d[2] == "ton_hai"} == set(BC["bien_co"])
+
+    class _O:
+        thiet_ke, kb = "rct", KB
+        _DUOI_TON_HAI = TV.TronVong._DUOI_TON_HAI
+        _ten_ton_hai = TV.TronVong._ten_ton_hai
+        _bien_ton_hai = TV.TronVong._bien_ton_hai
+        _dac_ta_rct = TV.TronVong._dac_ta_rct
+
+    ts = {"outcome": "nua_hieu_gd", "group": "trinh_tu"}
+    ds = [{"id": "MT1_chinh", "vai": "chinh", "tham_so": ts},
+          *[dict(pt) for pt in KB["ho_so_tron_vong"]["g6"] if pt.get("sap_muc") == "§15"]]
+    _O()._dac_ta_rct(ts, ds)
+    assert [pt["id"] for pt in ds if pt.get("sap_muc") == "§15"] == ["TH_dieu_kien"]
 
 
 def test_ma_tran_co_dinh_nghia_thay_the_cung_khai_niem():

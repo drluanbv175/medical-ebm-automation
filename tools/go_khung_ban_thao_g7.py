@@ -78,7 +78,7 @@ def cham_lai_bang_kiem(van: str, out_dir: Path) -> Tuple[str, int]:
         thiet_ke, _canh_bao = GC.resolve_design_code(out_dir)
         if not thiet_ke:
             return van, 0
-        moi, doi = G7.cap_nhat_bang_kiem_k18(van, thiet_ke)
+        moi, doi = G7.cap_nhat_bang_kiem_k18(van, thiet_ke, G7.bien_the_g7(out_dir))
     except Exception:  # noqa: BLE001 — công cụ gỡ khung không được hỏng vì bước chấm phụ
         return van, 0
     return (moi if moi.endswith("\n") else moi + "\n"), doi

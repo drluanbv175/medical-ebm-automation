@@ -341,28 +341,34 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # lại manifest.
 # 06/12/2026: gộp nhánh chính (tới 78ad02d4 Merge pull request #529 from drluanbv175/feat/truoc-sau-tron-…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 phân tích đo lặp (mô hình hỗn hợp/GEE, M1) — sinh lại
-# manifest.
-# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 phân tích nguy cơ cạnh tranh (Fine–Gray/Cox theo
-# nguyên nhân/Aalen–Johansen, M2) — sinh lại manifest.
-# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 phân tích điểm xu hướng (IPTW ATE/ATT, M3) — sinh lại
-# manifest.
-# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 hồi quy nhị thức âm (kết cục đếm, IRR + offset, M4) —
-# sinh lại manifest.
-# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — G6 đồng thuận hai phương pháp đo (Bland–Altman +
-# ICC(A,1), M5) — sinh lại manifest.
-# 06/12/2026: phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — danh sách phương pháp NGOÀI PHẠM VI bộ máy G6 (hợp đồng
-# SAP v6 `ngoai_pham_vi`) — sinh lại manifest.
-# 06/12/2026: bien-so-nghien-cuu.md + co-mau-nghien-cuu.md + phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md — kịch bản
-# trọn vòng ĐO LẶP rct_do_lap (vai lan_do/MT-14, bộ tính Heo & Leon, G6 dạng rộng, hộp ghi_nhan) — sinh lại manifest.
-# 06/12/2026: bien-so-nghien-cuu.md + co-mau-nghien-cuu.md + phan-tich-thong-ke.md + thiet-ke-nghien-cuu.md +
-# viet-ban-thao.md — kịch bản trọn vòng NGUY CƠ CẠNH TRANH cohort_canh_tranh (vai su_kien, Latouche 2004 có tỷ lệ nhóm,
-# ap_canh_tranh, khối G7 STROBE 14c/16a) — sinh lại manifest.
-# 06/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M3 trọn vòng IPTW.
-# 06/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M4 trọn vòng nhị thức âm.
-# 07/12/2026: chép 6 agent từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao) — M5 trọn vòng đồng thuận Bland–Altman.
+# 06/12/2026: gộp nhánh chính (tới f9d71d7c feat(G6): G6-AUTO-17 tái chạy tất định trọn SAP trên bản sao…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 4fffcb3c Merge pull request #531 from drluanbv175/fix/its-so-do-…) — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 30d29f57 Merge pull request #530 from drluanbv175/fix/consort27-tieu-…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới db650b73 Merge pull request #533 from drluanbv175/fix/tach-ton-hai-…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 0191bbbe merge: gộp nhánh chính (đã có #533) vào #534 — gỡ xung đột sổ…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới fe5b8fb0 merge: gộp nhánh #534 (đã gộp nhánh chính có #533) vào #538 —…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 2cd9d365 Merge pull request #541 from drluanbv175/feat/quasi-tron-…) — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 004dbc31 chore(deps): Bump minimatch in /chronic-care-clinic-os (#511)) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 9bcd412c merge: gộp nhánh chính (đã có #537 đo lặp LMM/GEE, #511) vào…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới 48692896 Merge pull request #543 from drluanbv175/fix/trinh-bay-bak-…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 06/12/2026: gộp nhánh chính (tới bed55a70 Merge pull request #544 from drluanbv175/feat/chuan-dau-vao-…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 07/12/2026: gộp nhánh chính (tới ef462a1b Merge pull request #539 from drluanbv175/claude/dong-bo-…) — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 07/12/2026: gộp nhánh chính (tới 5179b0ba fix(G6): Cox lấy cột biến cố THEO MA TRẬN (vai «su_kien») —…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "07f514b280bfef5030cdb833a70dc6d692836c8cd3682fdcd6aaf7455a54cec0"
+    "ee1ceb90640a662b774561ce6243bd995c8f94eb44da4ba05ac2312632e564ad"
 )
 
 MINIMUM_AGENT_COUNT = 64

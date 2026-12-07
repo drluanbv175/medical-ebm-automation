@@ -10,7 +10,7 @@ Luật 91/2025 Điều 23 khoản 1, WHO TRDS mục 19, 21 CFR Part 11 §11.10(e
 có MỘT sổ nào cho biết hệ cam kết tuân thủ chuẩn nào, phiên bản nào, rà nguồn chính thức lúc nào, và điều khoản nào
 được chốt nào thi hành. Trích dẫn đổi trong mã (nâng phiên bản, thêm điều khoản) không ai đối chiếu.
 
-LÀM GÌ — sáu phép đo, mỗi phép có kết quả riêng
+LÀM GÌ — bảy phép đo, mỗi phép có kết quả riêng
 ================================================
   Q1 Cơ sở chuẩn của TỪNG cổng G0–G10: cổng phải khai `STANDARDS_BASIS`; mỗi mục có tên chuẩn và truy được nguồn
      (url https · PMID · DOI). Cổng không khai ⇒ lỗi; mục không truy được ⇒ lỗi.
@@ -33,12 +33,22 @@ LÀM GÌ — sáu phép đo, mỗi phép có kết quả riêng
      03/12/2026 trước khi có Q6: sổ gắn Helsinki cho G1, CIOMS cho G2, Part 11/Annex 11 cho G5 mà cổng không khai; còn
      G0/G7/G10 khai ICMJE, G10 khai ICH E6(R3) + WHO TRDS, G1 khai E6(R3) Annex 2 mà sổ không gắn — hai nguồn trôi
      lệch nhau, không chỗ nào báo.
+  Q7 Căn cứ nguyên tắc cổng ↔ sổ ↔ cổng (06/12/2026): mỗi nguyên tắc ở `config/nguyen_tac_cong.json` (bộ bác sĩ duyệt
+     30/11 — chỉ ĐỌC) ghi `can_cu` là chuẩn quốc tế; tách `can_cu` thành mảnh (dấu «;» và « + » ngoài ngoặc), mỗi mảnh
+     phải khớp `khop_can_cu` của ÍT NHẤT một chuẩn trong sổ, trừ căn cứ nội bộ đúng mẫu `can_cu_noi_bo` của sổ (Nguyên
+     tắc tổng của bác sĩ). MỌI chuẩn mà mảnh khớp phải gắn cổng của nguyên tắc trong `ap_dung_cong` — cộng với Q6
+     (sổ gắn cổng ⇔ cổng khai trong `STANDARDS_BASIS`) thành chuỗi khép kín: nguyên tắc viện dẫn chuẩn nào thì cổng
+     đó phải khai chuẩn đó, có nguồn truy được (Q1), có rà soát (Q5). Đo 06/12/2026 trước khi có Q7: căn cứ của 57
+     nguyên tắc viện dẫn 22 chuẩn không có trong sổ (SPIRIT 2025, CONSORT 2025, STROBE, STARD, TRIPOD+AI, PRISMA,
+     ICH E8(R1), ICH E9, TOP 2025, Singapore Statement, SAMPL…) và 53 cặp (chuẩn, cổng) chưa khai trong
+     `STANDARDS_BASIS` — Q1–Q6 vẫn xanh vì chúng chỉ nhìn những gì sổ đã biết. Nguyên tắc xuyên cổng chỉ kiểm mảnh.
 
 Mã thoát (khớp `ma_thoat` trong JSON): 0 mọi phép đo đạt · 1 có phát hiện cần sửa (lỗi hoặc việc rà soát) ·
 2 chưa đo được (thiếu sổ, không đọc được mã nguồn, không nạp được cổng) mà không có phát hiện loại 1.
 Ranh giới: chỉ đọc; không sửa chuẩn, không đổi cổng, không ký. Đầu ra không phải ý kiến pháp lý — Cần bác sĩ kiểm chứng.
 
 Dùng:  python3 tools/lop_quy_chuan.py kiem [--json]
+       python3 tools/lop_quy_chuan.py can-cu [--json]   # bảng mảnh căn cứ của từng nguyên tắc → chuẩn khớp
        python3 tools/lop_quy_chuan.py quet            # liệt kê mọi trích dẫn điều khoản tìm thấy trong mã
 Cần bác sĩ kiểm chứng.
 """
@@ -61,6 +71,7 @@ if str(REPO / "tools") not in sys.path:
     sys.path.insert(0, str(REPO / "tools"))
 
 TEP_SO = REPO / "config" / "lop_quy_chuan.json"
+TEP_NGUYEN_TAC = REPO / "config" / "nguyen_tac_cong.json"
 SCHEMA = "ebm.lop_quy_chuan/1"
 SCHEMA_KQ = "ebm.lop_quy_chuan_ket_qua/1"
 DAT, LOI, VIEC, KHONG_DO = "DAT", "LOI", "CAN_RA_SOAT", "KHONG_DO_DUOC"
@@ -413,10 +424,90 @@ def do_q6(so: Any, nap: Any = importlib.import_module) -> Dict[str, Any]:
                 lenh="config/lop_quy_chuan.json::ap_dung_cong ↔ tools/gN_quality_gate.py::STANDARDS_BASIS")
 
 
+def tach_can_cu(s: str) -> List[str]:
+    """«A (x; y); B + C» ⇒ [«A (x; y)», «B», «C»]: tách ở «;» và « + » NẰM NGOÀI ngoặc (giữ chú giải trong ngoặc).
+
+    «TRIPOD+AI» không bị tách (dấu cộng không có khoảng trắng hai bên)."""
+    ra: List[str] = []
+    buf: List[str] = []
+    sau, i = 0, 0
+    while i < len(s):
+        c = s[i]
+        sau += 1 if c == "(" else (-1 if c == ")" else 0)
+        if sau <= 0 and (c == ";" or s.startswith(" + ", i)):
+            ra.append("".join(buf).strip())
+            buf, i = [], i + (3 if c == " " else 1)
+            continue
+        buf.append(c)
+        i += 1
+    ra.append("".join(buf).strip())
+    return [x for x in ra if x]
+
+
+def bang_can_cu(so: Any, nguyen_tac: Any) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """([{nguyên tắc, cổng, mảnh, chuẩn khớp, nội bộ}], lỗi mẫu). Cổng = None với nguyên tắc xuyên cổng."""
+    loi: List[str] = []
+    mau: List[Tuple[str, re.Pattern]] = []
+    for c in so.get("chuan") or []:
+        ma, rx = str(c.get("ma")), str(c.get("khop_can_cu") or "")
+        if not rx.strip():
+            loi.append(f"{ma}: chưa khai «khop_can_cu» — không nhận ra được khi nguyên tắc viện dẫn chuẩn này")
+            continue
+        try:
+            mau.append((ma, re.compile(rx)))
+        except re.error:
+            loi.append(f"{ma}: «khop_can_cu» không phải regex hợp lệ")
+    nb = (so.get("can_cu_noi_bo") or {}).get("mau") if isinstance(so.get("can_cu_noi_bo"), dict) else None
+    try:
+        rx_nb = re.compile(str(nb)) if nb else None
+    except re.error:
+        loi.append("«can_cu_noi_bo.mau» không phải regex hợp lệ")
+        rx_nb = None
+    dong: List[Dict[str, Any]] = []
+    ds = [(g, x) for g, xs in (nguyen_tac.get("cong") or {}).items() for x in xs or []]
+    ds += [(None, x) for x in nguyen_tac.get("nguyen_tac_xuyen_cong") or []]
+    for g, x in ds:
+        for m in tach_can_cu(str(x.get("can_cu") or "")):
+            dong.append({"nguyen_tac": str(x.get("ma")), "cong": g, "manh": m,
+                         "chuan": [ma for ma, rx in mau if rx.search(m)],
+                         "noi_bo": bool(rx_nb and rx_nb.search(m))})
+    return dong, loi
+
+
+def do_q7(so: Any, nguyen_tac: Any) -> Dict[str, Any]:
+    """Q7 — căn cứ của từng nguyên tắc cổng phải là chuẩn có trong sổ VÀ sổ gắn đúng cổng của nguyên tắc."""
+    ten = "Căn cứ nguyên tắc cổng ↔ sổ ↔ cổng"
+    lenh = "config/nguyen_tac_cong.json::can_cu ↔ config/lop_quy_chuan.json::khop_can_cu/ap_dung_cong"
+    if not isinstance(nguyen_tac, dict) or not nguyen_tac.get("cong"):
+        return _ket("Q7", ten, [], khong_do=["không đọc được bộ nguyên tắc cổng (config/nguyen_tac_cong.json)"],
+                    lenh=lenh)
+    dong, loi = bang_can_cu(so, nguyen_tac)
+    gan = {str(c.get("ma")): {str(g) for g in c.get("ap_dung_cong") or []} for c in so.get("chuan") or []}
+    for d in dong:
+        if not d["chuan"] and not d["noi_bo"]:
+            loi.append(f"{d['nguyen_tac']}: căn cứ «{d['manh'][:80]}» không khớp chuẩn nào trong sổ — thêm chuẩn "
+                       "(nguồn đã đọc, rà soát) hoặc sửa mẫu khop_can_cu")
+            continue
+        if d["cong"] is None:
+            continue
+        for ma in d["chuan"]:
+            if d["cong"] not in gan.get(ma, set()):
+                loi.append(f"{d['nguyen_tac']}: viện dẫn {ma} nhưng sổ chưa gắn {d['cong']} — cổng {d['cong']} phải "
+                           "khai chuẩn này trong STANDARDS_BASIS (Q6) và sổ gắn cổng")
+    kq = _ket("Q7", ten, list(dict.fromkeys(loi)), lenh=lenh)
+    kq["so_manh"] = len(dong)
+    return kq
+
+
 def kiem(repo: Path = REPO, *, so: Any = None, ket_quet: Any = None, nap: Any = importlib.import_module,
-         bay_gio: Optional[dt.date] = None) -> Dict[str, Any]:
-    """Chạy Q1–Q6. Sổ hỏng ⇒ Q2–Q6 «chưa đo được», không bao giờ đạt."""
+         bay_gio: Optional[dt.date] = None, nguyen_tac: Any = None) -> Dict[str, Any]:
+    """Chạy Q1–Q7. Sổ hỏng ⇒ Q2–Q7 «chưa đo được», không bao giờ đạt. Thiếu bộ nguyên tắc ⇒ Q7 «chưa đo được»."""
     hom_nay = bay_gio or dt.date.today()
+    if nguyen_tac is None:
+        try:
+            nguyen_tac = json.loads((repo / "config" / "nguyen_tac_cong.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            nguyen_tac = None
     if so is None:
         try:
             so = json.loads((repo / "config" / "lop_quy_chuan.json").read_text(encoding="utf-8"))
@@ -429,10 +520,11 @@ def kiem(repo: Path = REPO, *, so: Any = None, ket_quet: Any = None, nap: Any = 
                                                          ("Q3", "Điều khoản ↔ mã"),
                                                          ("Q4", "Phiên bản chuẩn khớp mã"),
                                                          ("Q5", "Rà soát nguồn chính thức trong hạn"),
-                                                         ("Q6", "Sổ ↔ cơ sở chuẩn của cổng (hai chiều)"))]
+                                                         ("Q6", "Sổ ↔ cơ sở chuẩn của cổng (hai chiều)"),
+                                                         ("Q7", "Căn cứ nguyên tắc cổng ↔ sổ ↔ cổng"))]
     else:
         ds += [do_q2(so), do_q3(so, quet(repo / "tools") if ket_quet is None else ket_quet), do_q4(so, repo),
-               do_q5(so, hom_nay), do_q6(so, nap)]
+               do_q5(so, hom_nay), do_q6(so, nap), do_q7(so, nguyen_tac)]
     tong = {k: sum(1 for x in ds if x["trang_thai"] == k) for k in (DAT, LOI, VIEC, KHONG_DO)}
     ma = 1 if tong[LOI] or tong[VIEC] else (2 if tong[KHONG_DO] else 0)
     return {"schema": SCHEMA_KQ, "ngay": hom_nay.isoformat(), "phep_do": ds, "tong": tong,
@@ -470,7 +562,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     k.add_argument("--json", action="store_true")
     q = sub.add_parser("quet")
     q.add_argument("--json", action="store_true")
+    cc = sub.add_parser("can-cu")
+    cc.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.lenh == "can-cu":
+        try:
+            so_cc = json.loads(TEP_SO.read_text(encoding="utf-8"))
+            nt_cc = json.loads(TEP_NGUYEN_TAC.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as e:
+            print(f"⚪ chưa đo được: {type(e).__name__}: {e}")
+            return 2
+        dong, _ = bang_can_cu(so_cc, nt_cc)
+        if a.json:
+            print(json.dumps(dong, ensure_ascii=False, indent=1))
+        else:
+            for d in dong:
+                dich = ", ".join(d["chuan"]) or ("(căn cứ nội bộ)" if d["noi_bo"] else "⛔ KHÔNG KHỚP")
+                print(f"{d['nguyen_tac']} [{d['cong'] or 'xuyên cổng'}] «{d['manh']}» → {dich}")
+        return 0
     if a.lenh == "quet":
         kq_q = quet()
         print(json.dumps(kq_q, ensure_ascii=False, indent=1) if a.json else "\n".join(_in_quet(kq_q)))

@@ -517,6 +517,11 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
                 loi.append(f"{pid}: quy_tac_epv thay/bỏ biến không có trong covariates: {', '.join(ngoai)}")
         if bool(ts.get("time")) != bool(ts.get("event")):
             loi.append(f"{pid}: time và event phải đi cùng nhau")
+        elif ts.get("time") and str(ts["time"]).strip().lower() == str(ts["event"]).strip().lower():
+            # 06/12/2026 (sửa Cox lấy nhầm biến thời gian làm biến cố): event là CHỈ BÁO biến cố (1/0), không phải biến
+            # thời gian — ma trận khai kết cục chính kiểu thoi_gian_den_su_kien thì event = biến vai «su_kien»
+            loi.append(f"{pid}: event `{ts['event']}` trùng biến thời gian — event phải là chỉ báo biến cố "
+                       "(1 = biến cố, 0 = kiểm duyệt; ma trận mục tiêu–biến, vai «su_kien»)")
         if pt.get("vai") == "chinh":
             so_chinh += 1
     if so_chinh != 1:

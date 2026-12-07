@@ -74,6 +74,7 @@ BASE = Path(__file__).resolve().parents[1]
 if str(BASE / "tools") not in sys.path:
     sys.path.insert(0, str(BASE / "tools"))
 
+import chuan_trinh_bay as CTB  # noqa: E402 — cửa ra trình chiếu chung (06/12/2026)
 import clinical_checkpoint as CC  # noqa: E402  (một bộ mẫu PII dùng chung với biên bản hội đồng)
 import hoi_dong_cong as HD  # noqa: E402
 
@@ -1578,6 +1579,7 @@ def ghi_pptx(trang: Sequence[TrangPptx], dich: Path) -> Path:
     dich = Path(dich)
     dich.parent.mkdir(parents=True, exist_ok=True)
     tam = dich.with_name(dich.stem + ".tam.pptx")
+    CTB.ap_chuan_chu_vn_pptx(prs)  # cửa ra trình chiếu chung: chuẩn chữ tiếng Việt K11
     prs.save(str(tam))
     os.replace(tam, dich)
     return dich
@@ -1596,14 +1598,18 @@ def kiem_pptx(p: Path, trang: Sequence[TrangPptx], dong: Sequence[str]) -> List[
     if len(sl) != len(trang):
         loi.append(f"số trang {len(sl)} khác số trang dựng {len(trang)}")
     van_dc = _chu_tron(" ".join(re.sub(r"\s+", " ", d) for d in dong))
+    # 06/12/2026: tệp đi qua cửa ra trình chiếu chung (K11: ngoặc «…»/"…" → “…”, ngày, dấu phẩy thập phân) ⇒ «nguyên văn
+    # đề cương» được so theo CÙNG quy tắc với cửa ra — nhận bản gốc (tệp cũ) hoặc bản đã qua cửa ra, không nới gì khác.
+    van_dc_cr = _chu_tron(" ".join(re.sub(r"\s+", " ", CTB.chuan_hoa_chu_vn(d)) for d in dong))
     in_ = 914400.0
     for so, (s, t) in enumerate(zip(sl, trang), 1):
         ghi = s.notes_slide.notes_text_frame.text if s.has_notes_slide else ""
         for x in t.nguon:
-            if x not in ghi:
+            if x not in ghi and CTB.chuan_hoa_chu_vn(x) not in ghi:
                 loi.append(f"trang {so}: ghi chú người trình bày thiếu nguồn «{x[:60]}»")
         chan = next((sh for sh in s.shapes if sh.name == "ChanTrang"), None)
-        if chan is None or not chan.text_frame.text.startswith(t.chan):
+        if chan is None or not (chan.text_frame.text.startswith(t.chan)
+                                or chan.text_frame.text.startswith(CTB.chuan_hoa_chu_vn(t.chan))):
             loi.append(f"trang {so}: chân trang không trỏ mục đề cương")
         if t.loai == "hinh":
             anh = [sh for sh in s.shapes if sh.shape_type == 13]
@@ -1626,7 +1632,8 @@ def kiem_pptx(p: Path, trang: Sequence[TrangPptx], dong: Sequence[str]) -> List[
                     for v, co, dam, lui in doan:
                         if co and co < 18:
                             loi.append(f"trang {so}: cỡ chữ thân {co:g} pt < 18 pt")
-                        if t.loai == "noi_dung" and lui and _chu_tron(v) not in van_dc:
+                        if t.loai == "noi_dung" and lui and _chu_tron(v) not in van_dc \
+                                and _chu_tron(v) not in van_dc_cr:
                             loi.append(f"trang {so}: câu không nguyên văn đề cương «{v[:60]}»")
             if sh.has_table:
                 bang = sh.table
@@ -1720,9 +1727,10 @@ def dung_goi(study: str, out_dir: Path) -> Dict[str, Any]:
     cau_c = cau_hoi_de_cuong(dong) if not dem_bb.get("tranh_bien") else []
     cau_d, tep_qd = cau_hoi_so_quyet_dinh(out_dir, dong, p_dc.name)
     _danh_so(nhom_bb, cau_b, cau_c, cau_d)
-    slide_md = render_slide(slides, ten_de_tai, p_dc.name, len(dong), sha)
-    cau_hoi_md = render_cau_hoi(ten_de_tai, p_dc.name, len(dong), sha, nhom_bb, dem_bb, bc, cau_b, cau_c, cau_d,
-                                tep_qd)
+    # cửa ra Markdown chung (06/12/2026): chuẩn chữ K11 ngay khi dựng ⇒ --xem, quét PII, .md và .docx cùng MỘT bản
+    slide_md = CTB.chuan_hoa_chu_vn(render_slide(slides, ten_de_tai, p_dc.name, len(dong), sha))
+    cau_hoi_md = CTB.chuan_hoa_chu_vn(render_cau_hoi(ten_de_tai, p_dc.name, len(dong), sha, nhom_bb, dem_bb, bc,
+                                                     cau_b, cau_c, cau_d, tep_qd))
     canh_bao_sua = sum(1 for nh in nhom_bb for g in nh.chung if g.canh_bao)
     da_xac_minh = sum(1 for nh in nhom_bb for g in nh.chung if g.nhan.startswith("Đề cương hiện hành, dòng")
                       and "chưa xác minh" not in g.nhan)
@@ -1815,7 +1823,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         t["word"] = {}
         for ten, noi_dung in ((TEN_SLIDE, goi["slide_md"]), (TEN_CAU_HOI, goi["cau_hoi_md"])):
             p = dich / ten.format(study=a.study)
-            p.write_text(noi_dung, encoding="utf-8", newline="\n")
+            CTB.luu_md(p, noi_dung)  # cửa ra Markdown chung
             if not a.khong_word:
                 ok, msg = xuat_word(p)
                 t["word"][p.name] = msg

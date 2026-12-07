@@ -263,9 +263,23 @@ MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
 }
 
 MAU_SO_DO_LUONG["dta_ma"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-DTA dùng cùng các hộp PRISMA 2020
-# 05/12/2026: ITS dùng CÙNG đối tượng mẫu của thuần tập — khung đề cương/khung bảng (đọc mã chuỗi cohort) nhận đúng các
-# hộp G6 tạo, không coi là sổ riêng của đề tài
-MAU_SO_DO_LUONG["its"] = MAU_SO_DO_LUONG["cohort"]
+# 05/12/2026 (chip «Sửa nhãn sơ đồ luồng của biến thể ITS»): chuỗi thời gian ngắt quãng có khuôn RIÊNG — đơn vị của
+# chuỗi là ĐIỂM THỜI GIAN (tháng/tuần của chuỗi tổng hợp), không phải người hay hồ sơ. Trước đó ITS mượn khuôn thuần
+# tập nên sổ, hình G6 và bản thảo G7 §1 ghi «Hồ sơ trong khung chọn mẫu…» cho 48 tháng của chuỗi. Khuôn: các điểm thời
+# gian trong khung của chuỗi → tách theo mốc can thiệp (Bernal 2017, PMID 27283160: chuỗi trước và sau can thiệp là hai
+# đoạn của mô hình hồi quy phân đoạn) → điểm bị loại kèm lý do (RECORD 2015 mục 13.1: lọc theo chất lượng và độ sẵn có
+# của dữ liệu thường quy) → điểm đưa vào phân tích. Thứ tự nhánh = mã giai đoạn 0 (trước), 1 (sau) của biến
+# `sau_can_thiep` — bộ giả lập đọc đúng thứ tự này. Hộp đầu mỗi nhánh tự nêu giai đoạn («Điểm thời gian trước can
+# thiệp») vì khung đề cương in các nhánh thành cột KHÔNG có tên nhánh (`khung_bieu_bang._buoc_tu_luong`).
+NHANH_ITS = ("Trước can thiệp", "Sau can thiệp")
+LY_DO_LOAI_ITS = ("Thiếu dữ liệu nguồn: ; Đổi định nghĩa đo lường: ; Sự kiện đồng thời ảnh hưởng chuỗi: ; "
+                  "Lý do khác: ")
+_TRUC_ITS = [("Điểm thời gian trong khung thời gian của chuỗi", "chinh", "", "")] + [
+    x for nh in NHANH_ITS for x in (
+        (f"Điểm thời gian {nh.lower()}", "chinh", nh, ""),
+        ("Điểm thời gian bị loại", "loai", nh, LY_DO_LOAI_ITS),
+        ("Điểm thời gian đưa vào phân tích", "chinh", nh, ""))]
+MAU_SO_DO_LUONG["its"] = _TRUC_ITS
 # 05/12/2026 (M7 bước 3, lượt trọn vòng ts3): trước–sau GHÉP CẶP có hộp riêng — khuôn thuần tập ghi «Loại khỏi phân
 # tích: thiếu dữ liệu kết cục chính», trong khi người ra khỏi phân tích ghép cặp là người KHÔNG CÓ LẦN ĐO SAU (TREND
 # 2004 mục 13: luồng qua từng giai đoạn, kể cả theo dõi). Hai mẫu khác nhau ở hai thời kỳ (không ghép cặp) không theo
@@ -344,7 +358,8 @@ MAU_SO_DO_LUONG_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {
         ("Đưa vào phân tích", "chinh", "", "")],
     "prediction": MAU_SO_DO_LUONG["prediction"],
 }
-MAU_SO_DO_LUONG_HOI_CUU["its"] = MAU_SO_DO_LUONG_HOI_CUU["cohort"]
+# ITS gần như luôn dựng từ dữ liệu thường quy có sẵn — hồi cứu hay tiến cứu, đơn vị vẫn là điểm thời gian (cùng khuôn)
+MAU_SO_DO_LUONG_HOI_CUU["its"] = _TRUC_ITS
 MAU_SO_DO_LUONG_HOI_CUU["truoc_sau"] = _TRUC_HC[:3] + [
     ("Thuộc tiêu chuẩn loại trừ", "loai", "", _LY_DO_LOAI_TRU),
     ("Hồ sơ có lần đo trước", "chinh", "", ""),
@@ -366,6 +381,37 @@ MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU: Dict[str, List[Tuple[str, str, str, str]]] = {"
         ("Hồ sơ đủ tiêu chuẩn lựa chọn", "chinh", nh, ""),
         ("Thuộc tiêu chuẩn loại trừ", "loai", nh, _LY_DO_LOAI_TRU),
         ("Đưa vào phân tích", "chinh", nh, ""))]}
+
+# 05/12/2026 — mẫu của BIẾN THỂ thiết kế (khoá = `bien_the_thiet_ke.mau_so_do_luong`), thắng mẫu của mã chuỗi.
+# Thử nghiệm bắt chéo — CONSORT crossover 2019 mục 13a, 13b (Dwan 2019, PMID 31366597): số được phân bổ, nhận can
+# thiệp dự định, mất/ngừng kèm lý do và được phân tích RIÊNG cho từng trình tự và từng giai đoạn. Mất trong thời gian
+# rửa thải tính vào hộp của giai đoạn 1 (người đó không vào giai đoạn 2). Nhánh đầu = giá trị 1 của biến trình tự
+# (nhận can thiệp trước).
+_LY_DO_MAT_GD = "Mất liên lạc: ; Rút đồng ý: ; Biến cố bất lợi: ; Lý do khác: "
+MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
+    "crossover": MAU_SO_DO_LUONG["rct"][:3] + [x for nh in ("Can thiệp trước", "Chứng trước") for x in (
+        (f"Được phân bổ trình tự {nh.lower()}", "chinh", nh, ""),
+        ("Không nhận can thiệp theo phân bổ ở giai đoạn 1", "loai", nh, "Từ chối can thiệp: ; Lý do khác: "),
+        ("Nhận can thiệp theo phân bổ ở giai đoạn 1", "chinh", nh, ""),
+        ("Mất theo dõi / ngừng trong giai đoạn 1 hoặc thời gian rửa thải", "loai", nh, _LY_DO_MAT_GD),
+        ("Nhận can thiệp theo phân bổ ở giai đoạn 2", "chinh", nh, ""),
+        ("Mất theo dõi / ngừng trong giai đoạn 2", "loai", nh, _LY_DO_MAT_GD),
+        ("Đưa vào phân tích", "chinh", nh, ""))],
+    # Thử nghiệm ngẫu nhiên theo cụm BẬC THANG — CONSORT-SW 2018 mục 13a, 13b (Hemming 2018, PMID 30413417): theo từng
+    # ĐIỀU KIỆN, số người được đánh giá, tuyển, nhận điều kiện dự định và được phân tích. Đơn vị ngẫu nhiên hoá là CỤM
+    # (thứ tự chuyển), người tham gia không được phân bổ ngẫu nhiên — điều kiện của mỗi người là điều kiện của cụm ở
+    # giai đoạn người đó vào nghiên cứu theo lịch đã phân bổ. Nhánh đầu = giá trị 1 của biến điều kiện (can thiệp).
+    "stepped_wedge": [("Đánh giá đủ tiêu chuẩn", "chinh", "", ""),
+                      ("Loại trừ", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
+                      ("Được tuyển vào nghiên cứu", "chinh", "", "")] + [
+        x for nh in ("Can thiệp", "Chứng") for x in (
+            (f"Được tuyển khi cụm ở điều kiện {nh.lower()} theo lịch đã phân bổ", "chinh", nh, ""),
+            ("Không nhận điều kiện theo lịch đã phân bổ", "loai", nh,
+             "Cụm chuyển lệch lịch: ; Từ chối điều kiện được giao: ; Lý do khác: "),
+            ("Nhận điều kiện theo lịch đã phân bổ", "chinh", nh, ""),
+            ("Mất theo dõi / ngừng", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
+            ("Đưa vào phân tích", "chinh", nh, ""))],
+}
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
 
@@ -392,10 +438,13 @@ def ghep_cap_luong(tk: str, meta: Optional[Dict[str, Any]]) -> bool:
     return BT.truoc_sau_ghep_cap(meta or {})
 
 
-def mau_so_do_luong(tk: str, hoi_cuu: bool = False, ghep_cap: bool = True) -> List[Dict[str, str]]:
+def mau_so_do_luong(tk: str, hoi_cuu: bool = False, ghep_cap: bool = True,
+                    bien_the: Optional[str] = None) -> List[Dict[str, str]]:
     """Các hộp sơ đồ luồng chuẩn của thiết kế, cột n TRỐNG (điền số thật từ sổ sàng lọc). `hoi_cuu` ⇒ khuôn hồ sơ có
     sẵn (không mời, không từ chối) khi thiết kế có khuôn đó. `ghep_cap=False` (trước–sau hai mẫu độc lập,
-    `bien_the_thiet_ke.truoc_sau_ghep_cap`) ⇒ khuôn mỗi thời kỳ một nhánh khi thiết kế có khuôn đó."""
+    `bien_the_thiet_ke.truoc_sau_ghep_cap`) ⇒ khuôn mỗi thời kỳ một nhánh khi thiết kế có khuôn đó. `bien_the`: khoá
+    mẫu riêng của biến thể thiết kế (`bien_the_thiet_ke.mau_so_do_luong`) — có trong `MAU_SO_DO_LUONG_BIEN_THE` thì
+    thắng mẫu của mã chuỗi."""
     t = _thiet_ke(tk)
     if t not in MAU_SO_DO_LUONG:
         raise SystemExit(f"thiết kế «{tk}» chưa có mẫu sơ đồ luồng")
@@ -403,10 +452,12 @@ def mau_so_do_luong(tk: str, hoi_cuu: bool = False, ghep_cap: bool = True) -> Li
         hop = (MAU_SO_DO_LUONG_HAI_MAU_HOI_CUU if hoi_cuu else MAU_SO_DO_LUONG_HAI_MAU)[t]
     else:
         hop = MAU_SO_DO_LUONG_HOI_CUU[t] if hoi_cuu and t in MAU_SO_DO_LUONG_HOI_CUU else MAU_SO_DO_LUONG[t]
+    hop = MAU_SO_DO_LUONG_BIEN_THE.get(str(bien_the or ""), hop)
     return [{"buoc": b, "n": "", "loai": lo, "nhanh": nh, "ly_do": ly} for b, lo, nh, ly in hop]
 
 
-def ghi_mau_so_do_luong(tk: str, dich: Path, hoi_cuu: bool = False, ghep_cap: bool = True) -> Path:
+def ghi_mau_so_do_luong(tk: str, dich: Path, hoi_cuu: bool = False, ghep_cap: bool = True,
+                        bien_the: Optional[str] = None) -> Path:
     """Ghi mẫu CSV — KHÔNG ghi đè tệp đã có (có thể đang chứa số thật)."""
     if Path(dich).exists():
         raise SystemExit(f"{dich} đã có — không ghi đè (có thể đang chứa số thật)")
@@ -416,7 +467,7 @@ def ghi_mau_so_do_luong(tk: str, dich: Path, hoi_cuu: bool = False, ghep_cap: bo
     b = io.StringIO()
     w = csv.DictWriter(b, fieldnames=["buoc", "n", "loai", "nhanh", "ly_do"], lineterminator="\n")
     w.writeheader()
-    w.writerows(mau_so_do_luong(tk, hoi_cuu, ghep_cap))
+    w.writerows(mau_so_do_luong(tk, hoi_cuu, ghep_cap, bien_the))
     Path(dich).parent.mkdir(parents=True, exist_ok=True)
     tam = Path(str(dich) + ".tam")
     tam.write_text(b.getvalue(), encoding="utf-8", newline="\n")
@@ -480,6 +531,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     help="mau-so-do-luong: tệp CSV ghi mẫu (thường exports/<mã>/SO_DO_LUONG_<mã>.csv)")
     ap.add_argument("--hoi-cuu", action="store_true",
                     help="mau-so-do-luong: khuôn hồ sơ có sẵn — khung mẫu → tiêu chuẩn lựa chọn → loại trừ → phân tích")
+    ap.add_argument("--bien-the", default="",
+                    help="mau-so-do-luong: mã biến thể có mẫu riêng (crossover — hộp theo trình tự và giai đoạn)")
     ap.add_argument("--hai-mau", action="store_true",
                     help="mau-so-do-luong (truoc_sau): hai mẫu độc lập ở hai thời kỳ — mỗi thời kỳ một nhánh")
     ap.add_argument("--ngon-ngu", default="vi")
@@ -507,7 +560,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             if not (a.thiet_ke and a.ra):
                 print("❌ mau-so-do-luong cần --thiet-ke và --ra")
                 return 3
-            p = ghi_mau_so_do_luong(a.thiet_ke, a.ra, a.hoi_cuu, ghep_cap=not a.hai_mau)
+            p = ghi_mau_so_do_luong(a.thiet_ke, a.ra, a.hoi_cuu, ghep_cap=not a.hai_mau, bien_the=a.bien_the or None)
             print(f"✅ mẫu sơ đồ luồng {_thiet_ke(a.thiet_ke)} → {p}\n   Điền cột n bằng số THẬT từ sổ sàng lọc; G6 "
                   "tự vẽ, tự kiểm số học và đối chiếu n phân tích. Cần bác sĩ kiểm chứng.")
             return 0

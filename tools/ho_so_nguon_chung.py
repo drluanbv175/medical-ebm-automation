@@ -277,6 +277,19 @@ def giai_dau_so(van_ban: str, so: dict) -> tuple[str, list[str]]:
     return DAU_DANH_DAU.sub(_thay, str(van_ban)), thieu
 
 
+def _ctb():
+    """Nạp cửa ra Word chung `chuan_trinh_bay` (06/12/2026). Nạp muộn: mô-đun này được nạp bởi nhiều bộ sinh, có bộ chưa
+    đưa `tools/` vào sys.path."""
+    import sys  # noqa: PLC0415
+
+    goc = str(Path(__file__).resolve().parent)
+    if goc not in sys.path:
+        sys.path.insert(0, goc)
+    import chuan_trinh_bay  # noqa: PLC0415
+
+    return chuan_trinh_bay
+
+
 def an_dau(van_ban: str) -> str:
     """Văn bản nộp: dấu GÓI KÝ/DỮ KIỆN CẦN NHẬP ⇒ dòng chấm của mẫu (mục tương ứng nằm ở danh mục hồ sơ)."""
     return DAU_DANH_DAU.sub(lambda m: DONG_CHAM if m.group(1) != "SỔ LÝ LỊCH" else m.group(0), str(van_ban))
@@ -326,6 +339,7 @@ def hoan_thien_docx(duong_dan: Path, so: dict) -> dict[str, list[str]]:
                 p.runs[0].text = an_dau(moi)
                 for r in p.runs[1:]:
                     r.text = ""
+    _ctb().lam_sach_tai_lieu(tai_lieu, giu_hoa=True)  # cửa ra Word chung (lưu đè sau khi giải dấu)
     tai_lieu.save(str(duong_dan))
     return ra
 

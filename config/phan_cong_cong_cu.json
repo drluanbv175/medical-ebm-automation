@@ -481,7 +481,7 @@
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
    "cong": ["G7", "G10"],
-   "viec": "chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng",
+   "viec": "chuẩn trình bày tài liệu nghiên cứu dùng chung mọi cổng — cửa ra Word (phông + chuẩn chữ tiếng Việt K11) và trình chiếu",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
    "chot_kiem": ["tools/xuat_docx_chuan.py", "tests/test_chuan_trinh_bay_20260901.py"],
@@ -1478,6 +1478,19 @@
   "kiem_chuan_vang_guideline.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "chứng cứ lâm sàng — engine trả guideline hiện hành mạnh nhất"
+  },
+  "kiem_trinh_bay_nghien_cuu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "viet-ban-thao",
+   "cong": ["G7", "G10"],
+   "viec": "kiểm tuân thủ chuẩn trình bày: dò AST mọi điểm lưu Word/trình chiếu/hình phải qua cửa ra chung + đo tài liệu đề tài theo lớp (K11/K8/K22)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_trinh_bay_nghien_cuu_20261206.py", "tools/kiem_chi_tiet_he_nghien_cuu.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "mọi tệp ra đi qua MỘT cửa ra trình bày, đo trên tệp thật",
+    "tong:dat_chuan": "không danh sách tay — điểm lưu mới đi vòng cửa ra là đỏ ngay"
+   }
   },
   "kiem_de_cuong_nop_hoi_dong.py": {
    "pham_vi": "nghien_cuu",
@@ -2914,6 +2927,34 @@
     "tong:bang_chung": "mỗi chuẩn và điều khoản truy được văn bản chính thức (url/PMID/DOI) và phiên bản cụ thể",
     "nt:khoa_hoc": "cổng nào cũng khai chuẩn quốc tế làm cơ sở; điều khoản trong mã phải có trong sổ",
     "nt:trung_thuc": "chưa đọc được nguồn chính thức thì không ghi ngày rà soát — để là việc cần rà"
+   }
+  },
+  "cua_vao_cong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Cửa vào chung G0–G10: hợp đồng đầu vào gate_params theo cổng + bộ đọc chuẩn (số, nguyên, ngày, thời điểm, cờ có/không); 11 bộ sinh dừng mã 2 TRƯỚC mọi bước ghi, run_pipeline báo blocked_missing_input, approve_gate từ chối ký khi đầu vào sai hợp đồng — chỉ báo cách ghi chuẩn, không tự sửa giá trị",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_cua_vao_cong_20261206.py"],
+   "nguyen_tac": {
+    "nt:hop_le_tin_cay": "cổng chỉ chấm trên giá trị nó đọc đúng — «0,05», ngày kiểu Việt, tệp có BOM không được nuốt im lặng thành «chưa khai»",
+    "nt:trung_thuc": "không tự đổi giá trị PI đã ghi; nêu trường sai kèm cách ghi chuẩn để người quyết định sửa",
+    "tong:dat_chuan": "đầu vào sai hợp đồng ⇒ không sinh, không ghi checkpoint, không ký"
+   }
+  },
+  "chuoi_chuan_cong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Ma trận chuỗi chuẩn theo cổng: cửa vào · bộ sinh riêng · cửa ra nội dung (STANDARDS_BASIS + lớp quy chuẩn Q1–Q7) · cửa ra trình bày (bộ kiểm trình bày); dòng Toàn hệ gom phát hiện không thuộc cổng — chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_chuoi_chuan_cong_20261206.py"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "mỗi khâu của chuỗi có phép đo trên mã sống, chạy lại được bất cứ lúc nào",
+    "nt:trung_thuc": "⚪ chưa đo được không bao giờ tính là đạt (mã 2)",
+    "tong:kiem_chung": "phát hiện gắn đúng cổng; phát hiện mồ côi vào dòng Toàn hệ, không bị bỏ"
    }
   },
   "he_chat_luong.py": {

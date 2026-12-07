@@ -44,7 +44,6 @@ _TOOLS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, str(_TOOLS_DIR))
 
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g9_quality_gate as G9Q  # noqa: E402
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung — chỉ dùng load_study_meta)
 
@@ -1368,70 +1367,20 @@ def guardrail_check_g9(artifact: str, *, cham_lai: bool = False) -> dict:
 # ════════════════════════════════════════════════════════════════════════════
 
 def export_docx_g9(artifact_md: str, study: str, out_dir: Path) -> Optional[Path]:
-    """
-    Xuất gói A10 ra định dạng DOCX.
-    Các ô [CẦN] tô màu cam; nhãn DRAFT/CHỜ in đậm để dễ nhận biết.
-    """
+    """Xuất Word của A10 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.enum.text import WD_ALIGN_PARAGRAPH
-        from docx.shared import Pt, RGBColor
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
 
-        doc = Document()
-
-        # Trang bìa
-        t = doc.add_heading("GÓI LIÊM CHÍNH TÁC GIẢ — A10", 0)
-        t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        s = doc.add_paragraph(f"Đề tài: {study}")
-        s.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        d = doc.add_paragraph(
-            f"[BẢN NHÁP TỰ ĐỘNG] | {datetime.now().strftime('%Y-%m-%d %H:%M')}"
-        )
-        d.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        w = doc.add_paragraph(
-            "CẢNH BÁO: Gói này CHỈ có hiệu lực sau khi TẤT CẢ tác giả và PI ký. "
-            "Cần bác sĩ kiểm chứng toàn bộ trước khi nộp."
-        )
-        w.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        for run in w.runs:
-            run.bold = True
-            run.font.color.rgb = RGBColor(0xCC, 0x00, 0x00)
-
-        doc.add_page_break()
-
-        for line in artifact_md.split("\n"):
-            stripped = line.strip()
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 1)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 2)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 3)
-            elif stripped in ("---", "```"):
-                pass  # bỏ qua divider và code fence
-            elif stripped.startswith("|"):
-                p = doc.add_paragraph(stripped)
-                if p.runs:
-                    _CTB.dat_font_ma_nguon(p)  # vá 01/09: font đơn cách chỉ cho đoạn này
-                    p.runs[0].font.size = Pt(8)
-            elif stripped:
-                p = doc.add_paragraph(line)
-                for run in p.runs:
-                    if "[CẦN" in run.text:
-                        run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-                    if "DRAFT" in run.text or "CHỜ KÝ" in run.text:
-                        run.bold = True
-
-        docx_path = out_dir / f"G9_A10_AUTHOR_INTEGRITY_{study}.docx"
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(docx_path)
-        return docx_path
-
+        return XDC.xuat_word(artifact_md, Path(out_dir) / f"G9_A10_AUTHOR_INTEGRITY_{study}.docx")
     except ImportError:
-        print("  ⚠ python-docx chưa cài — bỏ qua DOCX (pip install python-docx)")
+        print("  ⚠ python-docx không cài — bỏ qua xuất DOCX")
         return None
-    except Exception as exc:
-        print(f"  ⚠ Lỗi khi xuất DOCX: {exc}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return None
 
 
@@ -1641,6 +1590,8 @@ def main():
     out_dir = _REPO_ROOT / "exports" / study
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out_dir, "G9")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out_dir, "G9")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # THÊM 2026-07-08 (CRIT-05): gọi thẳng script (không qua run_pipeline.py)

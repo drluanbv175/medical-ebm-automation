@@ -53,7 +53,7 @@ def test_ethics_docx_warns_it_is_not_the_ledger_artifact():
         gen = G.ResearchDocxGenerator(study_name=study)
         path = gen.generate("ethics", {})
         text = _doc_text(path)
-        assert "KHÔNG phải artifact chính thức" in text
+        assert "không phải artifact chính thức" in text  # K11: không viết hoa nhấn mạnh (06/12/2026)
         assert "G2_A3_ETHICS_PACKAGE_" in text
         assert "run_g2_auto.py" in text
     finally:
@@ -67,7 +67,7 @@ def test_sap_docx_warns_it_is_not_the_ledger_artifact():
         gen = G.ResearchDocxGenerator(study_name=study)
         path = gen.generate("sap", {})
         text = _doc_text(path)
-        assert "KHÔNG phải artifact chính thức" in text
+        assert "không phải artifact chính thức" in text  # K11: không viết hoa nhấn mạnh (06/12/2026)
         assert "G4_A5_SAP_FINAL_" in text
         assert "run_g4_auto.py" in text
     finally:

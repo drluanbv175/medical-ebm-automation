@@ -44,7 +44,6 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g1_design_blocks as G1D  # noqa: E402  (khối thiết kế + dummy tables theo thiết kế)
 import g1_quality_gate as G1Q  # noqa: E402  (hợp đồng chất lượng riêng G1)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
@@ -2514,41 +2513,20 @@ def guardrail_check_g1(artifact: str, effects: list, topic: str = "", internal_c
 # ════════════════════════════════════════════════════════════════════════════
 
 def export_docx_g1(artifact_md: str, study_name: str, out_dir: Path) -> Optional[Path]:
+    """Xuất Word của A2 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import RGBColor
-        doc = Document()
-        doc.add_heading(f"A2 — THIẾT KẾ NGHIÊN CỨU & SAP | {study_name}", 0)
-        doc.add_paragraph(f"[BẢN NHÁP TỰ ĐỘNG] | {datetime.now().strftime('%Y-%m-%d %H:%M')}")
-        doc.add_paragraph("Cần bác sĩ kiểm chứng.")
-        doc.add_page_break()
-        for line in artifact_md.split("\n"):
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 1)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 2)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 3)
-            elif line.strip().startswith("|"):
-                p = doc.add_paragraph(line)
-                _CTB.dat_font_ma_nguon(p)  # vá 01/09: p.style là Normal DÙNG CHUNG — Courier từng lan cả tài liệu
-            elif line.strip().startswith("```") or line.strip() == "---":
-                pass
-            elif line.strip():
-                p = doc.add_paragraph(line)
-                if "[CẦN" in line:
-                    for run in p.runs:
-                        if "[CẦN" in run.text:
-                            run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-        docx_path = out_dir / f"G1_A2_PROTOCOL_DESIGN_{study_name}.docx"
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(docx_path)
-        return docx_path
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        return XDC.xuat_word(artifact_md, Path(out_dir) / f"G1_A2_PROTOCOL_DESIGN_{study_name}.docx")
     except ImportError:
-        print("  ⚠ python-docx không cài — bỏ qua DOCX")
+        print("  ⚠ python-docx không cài — bỏ qua xuất DOCX")
         return None
-    except Exception as e:
-        print(f"  ⚠ Lỗi DOCX: {e}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return None
 
 
@@ -2781,6 +2759,8 @@ def main():
         _REPO_ROOT = Path(args.repo_root).resolve()
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(_thu_muc_de_tai(re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))), "G1")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(_thu_muc_de_tai(re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))), "G1")
     if args.dung_lai_ho_tro:
         _ma = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
         return dung_lai_ho_tro(_ma, _thu_muc_de_tai(_ma))

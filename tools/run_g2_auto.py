@@ -43,7 +43,6 @@ sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import can_cu_dao_duc as CCDD  # noqa: E402  (căn cứ miễn đồng thuận đã đối chiếu nguồn — 19/11/2026)
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
 import g2_quality_gate as G2Q  # noqa: E402  (hợp đồng chất lượng riêng G2)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
@@ -2492,49 +2491,20 @@ def guardrail_check_g2(artifact: str) -> dict:
 # ════════════════════════════════════════════════════════════════════════════
 
 def export_docx_g2(artifact_md: str, study_name: str, out_dir: Path) -> Optional[Path]:
+    """Xuất Word của A3 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.enum.text import WD_ALIGN_PARAGRAPH
-        from docx.shared import Pt, RGBColor
-        doc = Document()
-        # Cover page
-        title = doc.add_heading("HỒ SƠ ĐẠO ĐỨC & ĐĂNG KÝ NGHIÊN CỨU", 0)
-        title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        doc.add_paragraph(f"Mã đề tài: {study_name}").alignment = WD_ALIGN_PARAGRAPH.CENTER
-        doc.add_paragraph(f"[BẢN NHÁP TỰ ĐỘNG] | {datetime.now().strftime('%Y-%m-%d %H:%M')}").alignment = WD_ALIGN_PARAGRAPH.CENTER
-        doc.add_paragraph("Cần bác sĩ/chủ nhiệm kiểm chứng, chỉnh sửa và ký trước khi nộp Hội đồng đạo đức.").alignment = WD_ALIGN_PARAGRAPH.CENTER
-        doc.add_page_break()
-        for line in artifact_md.split("\n"):
-            stripped = line.strip()
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 1)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 2)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 3)
-            elif stripped.startswith("```") or stripped == "---":
-                pass
-            elif stripped.startswith("|"):
-                p = doc.add_paragraph(stripped)
-                _CTB.dat_font_ma_nguon(p)  # vá 01/09: font đơn cách chỉ cho đoạn này
-                p.runs[0].font.size = Pt(8) if len(stripped) > 100 else Pt(9)
-            elif stripped:
-                p = doc.add_paragraph(line)
-                # Highlight [CẦN...] warnings
-                for run in p.runs:
-                    if "[CẦN" in run.text:
-                        run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-                    if "DRAFT" in run.text:
-                        run.font.bold = True
-        docx_path = out_dir / f"G2_A3_ETHICS_PACKAGE_{study_name}.docx"
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(docx_path)
-        return docx_path
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        return XDC.xuat_word(artifact_md, Path(out_dir) / f"G2_A3_ETHICS_PACKAGE_{study_name}.docx")
     except ImportError:
-        print("  ⚠ python-docx không cài — bỏ qua DOCX")
+        print("  ⚠ python-docx không cài — bỏ qua xuất DOCX")
         return None
-    except Exception as e:
-        print(f"  ⚠ Lỗi DOCX: {e}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return None
 
 
@@ -2690,6 +2660,8 @@ def main():
     out_dir = _thu_muc_de_tai(study)
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out_dir, "G2")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out_dir, "G2")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # ── Bước 1: Đọc G0 + G1 checkpoint ──

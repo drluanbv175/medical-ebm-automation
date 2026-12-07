@@ -1503,7 +1503,9 @@ KIEU_SANG_MUC_DO = {"nhi_phan": "NOMINAL", "danh_dinh": "NOMINAL", "thu_tu": "OR
                     "dem": "SCALE", "thoi_gian_den_su_kien": "SCALE", "ngay": "SCALE"}
 #: Vai trò ma trận ⇒ Role SPSS. Kết cục (cả thời gian/biến cố của sống còn) ⇒ TARGET; biến giải thích/mô tả ⇒ INPUT;
 #: cụm/trọng số ⇒ NONE (SPLIT của SPSS chỉ là nhãn tương thích Modeler, không phải split-file — dễ hiểu nhầm).
+#: 05/12/2026: «ton_hai» (biến cố bất lợi, SAP §15) là KẾT CỤC an toàn ⇒ TARGET như kết cục phụ.
 _VAI_TRO_SPSS = {"ket_cuc_chinh": "TARGET", "ket_cuc_phu": "TARGET", "thoi_gian": "TARGET", "su_kien": "TARGET",
+                 "ton_hai": "TARGET",
                  "phoi_nhiem": "INPUT", "yeu_to": "INPUT", "hiep_bien": "INPUT", "phan_tang": "INPUT",
                  "mo_ta": "INPUT", "dinh_nghia_thay_the": "INPUT", "tuan_thu_de_cuong": "INPUT", "cum": "NONE",
                  "trong_so": "NONE", "bo_ghep": "NONE", "bien_ghep": "INPUT", "do_truoc": "INPUT",
@@ -1580,10 +1582,10 @@ def thuoc_tinh_ky_vong(b: dict) -> dict[str, str]:
 
 
 #: Một biến có thể nằm ở nhiều dòng ma trận (vd tuổi: mô tả ở MT1, yếu tố ở MT3) ⇒ vai trò gộp theo thứ tự ưu tiên;
-#: vai trò ĐẦU quyết định VARIABLE ROLE.
-UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "lan_do", "do_truoc", "phep_do_so_sanh", "phoi_nhiem", "yeu_to",
-                   "hiep_bien", "phan_tang", "cum", "thoi_gian", "su_kien", "trong_so", "dinh_nghia_thay_the",
-                   "tuan_thu_de_cuong", "bo_ghep", "bien_ghep", "mo_ta")
+#: vai trò ĐẦU quyết định VARIABLE ROLE. Vai TARGET (kết cục chính/phụ, tổn hại) đứng trước «do_truoc» (INPUT).
+UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "ton_hai", "lan_do", "do_truoc", "phep_do_so_sanh", "phoi_nhiem",
+                   "yeu_to", "hiep_bien", "phan_tang", "cum", "thoi_gian", "su_kien", "trong_so",
+                   "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep", "bien_ghep", "mo_ta")
 
 
 def vai_tro_spss(b: dict) -> str:
@@ -4693,7 +4695,9 @@ def sps_tu_tu_dien(
         "covariates": [c for c in v.get("covariates") or [] if c],
         "outcome_type": "ordinal" if thu_tu else "auto",
         "time": v.get("time_col") if sinh_ton else None,
-        "event": v.get("outcome") if sinh_ton else None,
+        # 06/12/2026: cột biến cố theo ma trận (vai «su_kien») khi kết cục chính là biến thời gian — trước bản vá
+        # /STATUS lấy chính biến thời gian (run_g6_auto.ap_su_kien_cox)
+        "event": (v.get("su_kien_col") or v.get("outcome")) if sinh_ton else None,
         "cot_cum": v.get("cluster_col"),
         "don_vi_phoi_nhiem": float(dv) if thu_tu and dv and float(dv) > 1 else None,
         "thang_do": {},

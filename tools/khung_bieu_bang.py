@@ -379,7 +379,9 @@ def _la_mau_chung_luong(dong: List[Dict[str, str]], tk: str, ghep_cap: bool = Tr
     try:
         import ve_bieu_do as VB  # noqa: PLC0415
 
-        mau = [VB.mau_so_do_luong(tk, hc, ghep_cap) for hc in (False, True)]
+        # 05/12/2026: cả mẫu riêng của biến thể (bắt chéo, bậc thang) — G6 tạo mẫu đó cho đề tài có biến thể
+        mau = [VB.mau_so_do_luong(tk, hc, ghep_cap, bt) for hc in (False, True)
+               for bt in (None, *VB.MAU_SO_DO_LUONG_BIEN_THE)]
     except (SystemExit, ImportError):
         return False
 
@@ -602,6 +604,15 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         ten = ("Sơ đồ chọn đối tượng nghiên cứu và theo dõi qua hai lần đo (theo TREND)" if nc.ghep_cap else
                "Sơ đồ chọn đối tượng nghiên cứu ở thời kỳ trước và thời kỳ sau (theo TREND)")
+    elif nc.bien_the == "interrupted_time_series":
+        # 05/12/2026: chuỗi thời gian ngắt quãng đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp, tách trước/sau mốc can thiệp —
+        # khuôn thuần tập («hồ sơ», «nhóm phơi nhiễm / không phơi nhiễm») không có thật. Hộp lấy ĐÚNG khuôn G6 tạo
+        # (`ve_bieu_do.mau_so_do_luong("its")`); đề tài đã có sổ riêng thì lấy sổ.
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("its", nc.hoi_cuu)
+        buoc, tach = [], []
+        ten = "Sơ đồ chọn điểm thời gian của chuỗi trước và sau can thiệp (theo STROBE/RECORD)"
     elif tk == "rct":
         nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))]
         buoc = [("Đánh giá tính đủ điều kiện " + n,
@@ -1679,10 +1690,15 @@ def _khung_an_toan(nc: NguCanh) -> List[Khung]:
                                            "người có theo dõi trong điều kiện hoặc giai đoạn đó; mỗi người được tính "
                                            "một lần cho mỗi loại biến cố trong mỗi cột."]))]
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))[:2]]
-    bc = [r for r in nc.ma_tran if re.search(r"biến cố|an toàn|tác dụng", str(r.get("khai_niem") or ""), re.I)]
+    # 05/12/2026: biến vai «ton_hai» của ma trận (SAP §15) là nguồn chính của bảng tác hại; dò khái niệm theo từ khoá
+    # chỉ còn cho ma trận cũ chưa có vai này. Hàng mặc định trùng tên với một biến đã khai thì không lặp lại.
+    bc = [r for r in nc.ma_tran if (r.get("vai_tro") or "") == "ton_hai"
+          or re.search(r"biến cố|an toàn|tác dụng", str(r.get("khai_niem") or ""), re.I)]
     dong = [[_nhan_bien(nc, r["bien"].strip(), r.get("khai_niem") or ""), f"{X} ({X})", f"{X} ({X})"] for r in bc]
-    dong += [["Biến cố bất lợi nghiêm trọng", f"{X} ({X})", f"{X} ({X})"],
-             ["Ngừng can thiệp do biến cố bất lợi", f"{X} ({X})", f"{X} ({X})"]]
+    da_co = {d[0].casefold() for d in dong}
+    dong += [[t, f"{X} ({X})", f"{X} ({X})"] for t in ("Biến cố bất lợi nghiêm trọng",
+                                                       "Ngừng can thiệp do biến cố bất lợi")
+             if t.casefold() not in da_co]
     cot = ["Biến cố"] + [f"{g}: n (%)" for g in nhom]
     return [Khung("bang", "Biến cố bất lợi theo nhóm phân bổ", cot, dong,
                   _ghi_chu(cot, dong, ["Mỗi người được tính một lần cho mỗi loại biến cố; phân độ mức nặng theo định "
@@ -1965,8 +1981,11 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
         fig = _ve_so_do_chu_de(plt, d.get("goc") or "Câu hỏi nghiên cứu")
     else:
         raise ValueError(f"kiểu hình chưa hỗ trợ: {kieu}")
-    fig.savefig(dich, dpi=300, bbox_inches="tight", metadata={"Software": None})
-    plt.close(fig)
+    # 06/12/2026: lưu qua cửa ra chung của hình (`bieu_do_chung.luu`: 300 dpi, siêu dữ liệu tối thiểu, ghi tệp tạm rồi
+    # đổi tên) — không gọi savefig rời ở bộ sinh.
+    import bieu_do_chung as BDC  # noqa: PLC0415
+
+    BDC.luu(fig, dich, dinh_dang=(dich.suffix.lstrip(".") or "png",))
     return dich
 
 

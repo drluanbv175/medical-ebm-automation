@@ -33,7 +33,6 @@ sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bien_phai_sinh as _BPS  # noqa: E402  (biến phái sinh có công thức — F1, 14/11/2026)
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g6_quality_gate as G6Q  # noqa: E402  (bộ đọc SAP + phép kiểm khoá G4 dùng CHUNG với bộ chấm — 04/10/2026)
 import g6_trong_so_survey as TSS  # noqa: E402  (trọng số hậu phân tầng + giới hạn người bỏ về theo SAP — 12/11/2026)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
@@ -87,6 +86,7 @@ def _reject_if_variable_names_invalid(v: dict) -> None:
             ("exposure", v.get("exposure")),
             ("outcome", v.get("outcome")),
             ("time_col", v.get("time_col")),
+            ("su_kien_col", v.get("su_kien_col")),
             ("cap_truoc", v.get("cap_truoc")),
         )
         if name and not _VALID_R_IDENTIFIER.match(str(name))
@@ -793,6 +793,77 @@ def ap_vai_tro_ma_tran(v: dict, out_dir: Path, study: str, ten_goc: dict,
     return None
 
 
+#: Mã hợp lệ của biến chỉ báo biến cố cho Cox/Kaplan–Meier (1 = biến cố, 0 = kiểm duyệt).
+MA_SU_KIEN_COX = (0, 1)
+
+
+def _cot_bien_co(v: dict) -> str:
+    """Cột BIẾN CỐ (1 = biến cố, 0 = kiểm duyệt) của mọi đường Cox/Kaplan–Meier (script R, CLI Python, độ nhạy, cú pháp
+    SPSS xem trước, A7). Ma trận khai kết cục chính là biến thời gian-đến-sự-kiện kèm vai «su_kien» ⇒ `su_kien_col`
+    (ap_su_kien_cox); bố cục cũ (kết cục chính là chỉ báo biến cố, vai «thoi_gian» riêng) ⇒ kết cục chính."""
+    return str(v.get("su_kien_col") or v.get("outcome") or "")
+
+
+def ap_su_kien_cox(v: dict, design_code: Optional[str], effect_type: Optional[str]) -> Optional[str]:
+    """06/12/2026 (việc tách từ M2 — bác sĩ giao «Sửa Cox G6 lấy nhầm biến thời gian làm biến cố»): cột biến cố của Cox
+    THEO MA TRẬN mục tiêu–biến. Ma trận cho phép khai kết cục chính kiểu «thoi_gian_den_su_kien» (biến thời gian) kèm
+    vai «su_kien» (chỉ báo 1 = biến cố, 0 = kiểm duyệt) — bố cục của chính kịch bản `thuan_tap_song_con`. Trước bản vá
+    mọi đường Cox dùng kết cục chính làm cột biến cố ⇒ `Surv(time = <thời gian>, event = <thời gian>)` trong
+    03_analysis.R, `event_col=<thời gian>` trong CLI Python, `/STATUS=<thời gian>` trong cú pháp SPSS; vai «su_kien»
+    bị bỏ qua (ap_vai_tro_ma_tran chỉ đọc vai «thoi_gian»).
+
+    Ba bố cục được nhận (G6 không đoán theo tên biến):
+      1. kết cục chính = biến thời gian-đến-sự-kiện + vai «su_kien» ⇒ thời gian = kết cục chính, biến cố = su_kien;
+      2. kết cục chính (SAP §2 hoặc ma trận) = chính biến «su_kien», kết cục chính của ma trận là biến thời gian ⇒
+         thời gian = kết cục chính của ma trận;
+      3. bố cục cũ — kết cục chính là chỉ báo biến cố, vai «thoi_gian» riêng ⇒ giữ nguyên.
+    Trả lý do DỪNG khi kết cục chính là biến thời gian mà không có biến chỉ báo biến cố, ma trận khai HAI biến thời
+    gian khác nhau, biến su_kien vắng trong từ điển G5, hoặc mã của nó ngoài 0/1 (thiếu mã 1); None khi đi tiếp.
+    Nguy cơ cạnh tranh (mã 0/1/2) và phân tích đặc thù (ITS, ghép cặp, đo lặp) có đường riêng — không áp ở đây."""
+    if not _is_cox_like(design_code, effect_type) or v.get("canh_tranh") or _dac_thu(v):
+        return None
+    log = v.setdefault("detection_log", [])
+    vt = v.get("vai_tro_ma_tran") or {}
+    kc = str(v.get("outcome") or "")
+    kc_mt = str(vt.get("ket_cuc") or "")
+    tg_mt = str(vt.get("thoi_gian") or "")
+    sk = str(vt.get("su_kien") or "")
+    kc_mt_la_tg = vt.get("ket_cuc_kieu") == "thoi_gian_den_su_kien" or (tg_mt and kc_mt.lower() == tg_mt.lower())
+    if sk and kc.lower() == sk.lower() and kc_mt_la_tg and kc_mt and kc_mt.lower() != sk.lower():
+        tg = kc_mt  # bố cục 2: SAP §2 gọi kết cục chính là biến cố, ma trận gọi là thời gian — cùng một cặp biến
+    elif kc and ((kc_mt_la_tg and kc.lower() == kc_mt.lower()) or (tg_mt and kc.lower() == tg_mt.lower())
+                 or kc.lower() == str(v.get("time_col") or "").lower()):
+        tg = kc  # bố cục 1 (hoặc kết cục chính trùng biến thời gian khi không có ma trận)
+    else:
+        return None  # bố cục 3 — kết cục chính là chỉ báo biến cố
+    if not sk:
+        return (f"kết cục chính `{kc}` là biến THỜI GIAN-đến-sự-kiện nhưng ma trận mục tiêu–biến không có biến chỉ báo "
+                "biến cố (vai «su_kien»: 1 = biến cố, 0 = kiểm duyệt) — Cox/Kaplan–Meier không có cột biến cố, G6 không "
+                "đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm dòng «su_kien» vào "
+                "_ma-tran-muc-tieu-bien.csv rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    if tg_mt and tg_mt.lower() != tg.lower():
+        return (f"ma trận mục tiêu–biến khai HAI biến thời gian: `{tg}` (kết cục chính thời gian-đến-sự-kiện) và "
+                f"`{tg_mt}` (vai «thoi_gian») — Cox chỉ có một trục thời gian, G6 không chọn thay. Việc tiếp: agent "
+                "bien-so-nghien-cuu giữ một biến thời gian trong ma trận")
+    co = {str(b).lower() for b in v.get("all_vars") or []}
+    vang = [b for b in (sk, tg) if co and b.lower() not in co]
+    if vang:
+        return f"biến thời gian/chỉ báo biến cố của ma trận KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    kieu = {str(k).lower(): str(t).lower() for k, t in (v.get("kieu_bien") or {}).items()}.get(sk.lower(), "")
+    lua_chon = {str(k).lower(): c for k, c in (v.get("lua_chon_bien") or {}).items()}.get(sk.lower(), "")
+    ma = [x.split(",", 1)[0].strip() for x in str(lua_chon).split("|") if x.strip()]
+    if kieu in ("radio", "dropdown", "checkbox") and ma and (
+            not all(re.fullmatch(r"\d+", m) for m in ma) or not {int(m) for m in ma} <= set(MA_SU_KIEN_COX)
+            or 1 not in {int(m) for m in ma}):
+        return (f"biến chỉ báo biến cố `{sk}` của từ điển G5 có mã {', '.join(ma)} — Cox/Kaplan–Meier cần mã 1 (biến cố) "
+                "và 0 (kiểm duyệt); mã khác 0 bị coi là biến cố. Việc tiếp: sửa Choices của biến ở G5 (hoặc biến phái "
+                "sinh 0/1 có công thức đã duyệt)")
+    v["su_kien_col"], v["time_col"] = sk, tg
+    log.append(f"✅ Cox THEO MA TRẬN: thời gian `{tg}` (kết cục chính thời gian-đến-sự-kiện), biến cố `{sk}` (vai "
+               "«su_kien»: 1 = biến cố, 0 = kiểm duyệt)")
+    return None
+
+
 def ap_bien_sap_5(v: dict, sap: str, ten_goc: dict) -> dict:
     """Áp biến phân nhóm + hiệp biến THEO SAP §5 vào `v` (SAP thắng biến dò từ dictionary; mỗi lần thay ghi log A7).
 
@@ -1306,7 +1377,8 @@ def bien_can_cho_r(v: dict) -> list[str]:
     co = {str(x) for x in (v.get("all_vars") or [])} | set(v.get("bien_phai_sinh") or {})
     ds = [v.get("exposure"), v.get("outcome"), v.get("time_col"), *(v.get("covariates") or []), v.get("cluster_col"),
           v.get("cap_truoc"), *(v.get("bien_bang1") or []),  # 05/12/2026: lần đo trước + biến Bảng 1 (ghép cặp)
-          *(v.get("cot_lan_do") or [])]  # 06/12/2026: mọi lần đo (đo lặp dạng rộng)
+          *(v.get("cot_lan_do") or []),  # 06/12/2026: mọi lần đo (đo lặp dạng rộng)
+          v.get("su_kien_col")]  # 06/12/2026: chỉ báo biến cố Cox / mã sự kiện cạnh tranh theo ma trận (vai «su_kien»)
     return [x for x in dict.fromkeys(str(t) for t in ds if t) if x in co]
 
 
@@ -1525,9 +1597,10 @@ message("02_tables.R — Biến nhóm: {group_var or "không phân tầng (một
 
 def make_r03_cohort(v: dict, n_adjusted: int, alpha: float, power: float,
                     effect_val: float, effect_type: str) -> str:
-    """Sinh 03_analysis.R (cohort/Cox) với tên biến thật từ REDCap."""
+    """Sinh 03_analysis.R (cohort/Cox) với tên biến thật từ REDCap. `outcome` trong khuôn là CỘT BIẾN CỐ của Surv()
+    (06/12/2026: theo ma trận, vai «su_kien», khi kết cục chính là biến thời gian — _cot_bien_co)."""
     exposure  = v["exposure"]
-    outcome   = v["outcome"]
+    outcome   = _cot_bien_co(v)
     time_col  = v["time_col"]
     covars    = v["covariates"]
 
@@ -1926,9 +1999,23 @@ def make_table1(df, exposure, covariates):
     return tbl
 
 
+def _chuan_he():
+    """Nạp cửa ra chuẩn trình bày của hệ (06/12/2026): `chuan_trinh_bay` (Word) + `bieu_do_chung` (hình). Script
+    nằm ở exports/<đề tài>/<thư mục>/ nên repo ở parents[3] — đúng đường mà _require_locked_dataset đã dùng."""
+    import sys as _sys
+    _goc = str(Path(__file__).resolve().parents[3] / "tools")
+    if _goc not in _sys.path:
+        _sys.path.insert(0, _goc)
+    import bieu_do_chung as _BDC
+    import chuan_trinh_bay as _CTB
+    return _CTB, _BDC
+
+
 def plot_km(df, time_col, outcome, exposure, out_path):
     print("\n📈 Vẽ Kaplan-Meier...")
-    fig, ax = plt.subplots(figsize=(9, 6))
+    _CTB, _BDC = _chuan_he()
+    _BDC.plt_chuan()
+    fig, ax = plt.subplots(figsize=(7, 4.6))
     for grp_val, color in zip([0, 1], ["#2E9FDF", "#E7B800"]):
         sub = df[df[exposure] == grp_val]
         if sub.empty:
@@ -1945,18 +2032,17 @@ def plot_km(df, time_col, outcome, exposure, out_path):
             event_observed_A=g0[outcome],
             event_observed_B=g1[outcome]
         )
-        ax.text(0.65, 0.08, f"Log-rank p = {fmt_pval(res.p_value)}",
-                transform=ax.transAxes, fontsize=11,
+        ax.text(0.65, 0.08, f"Log-rank: {_BDC.p_chu(float(res.p_value))}",
+                transform=ax.transAxes,
                 bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.8))
-    ax.set_xlabel("Thời gian theo dõi (tháng)", fontsize=12)
-    ax.set_ylabel("Xác suất không có biến cố", fontsize=12)
-    ax.set_title(f"Kaplan-Meier — {exposure} vs {outcome}", fontsize=13)
-    ax.legend(fontsize=10)
+    # Không đặt tiêu đề trong hình: chú thích hình nằm ở văn bản (chuẩn trình bày hình của hệ).
+    ax.set_xlabel("Thời gian theo dõi (tháng)")
+    ax.set_ylabel("Xác suất không có biến cố")
+    ax.legend()
     ax.set_ylim(0, 1.05)
     ax.grid(alpha=0.3)
-    plt.tight_layout()
-    plt.savefig(out_path, dpi=300, bbox_inches="tight")
-    plt.close()
+    _BDC.dinh_dang_truc(ax, "vi")
+    _BDC.luu(fig, Path(out_path), dinh_dang=(Path(out_path).suffix.lstrip(".") or "png",))
     print(f"   → KM curve: {out_path}")
 
 
@@ -2058,7 +2144,7 @@ def export_docx(tbl1, cox_res, km_path, out_path, study_name, exposure, outcome,
         return
     doc = Document()
     doc.add_heading(f"Kết quả phân tích — {study_name}", 0)
-    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%d/%m/%Y %H:%M')}")
     doc.add_paragraph(f"Biến: {exposure}/{outcome}/{time_col}")
     doc.add_paragraph("⚠️ Cần bác sĩ kiểm chứng.")
     doc.add_heading("Bảng 1. Đặc điểm nền", 1)
@@ -2081,11 +2167,13 @@ def export_docx(tbl1, cox_res, km_path, out_path, study_name, exposure, outcome,
             for i, val in enumerate(row):
                 cells[i].text = str(val)
     if km_path and Path(km_path).exists():
-        doc.add_heading("Biểu đồ Kaplan-Meier", 1)
+        doc.add_heading("Hình 1. Đường cong Kaplan–Meier", 1)
         doc.add_picture(str(km_path), width=Inches(5.5))
     doc.add_paragraph(
         "\nCần bác sĩ kiểm chứng. Kết quả chỉ có giá trị khi dữ liệu thật đã qua QC."
     )
+    _CTB, _BDC = _chuan_he()
+    _CTB.ap_dinh_dang_tai_lieu(doc)  # cửa ra Word chung: phông chuẩn + chuẩn chữ tiếng Việt K11
     doc.save(out_path)
     print(f"   → DOCX: {out_path}")
 
@@ -2194,7 +2282,7 @@ Cách dùng:
       --covariates __COVARS_DEFAULT__
 
 Đầu ra:
-  G6_results_table1.xlsx  — Table 1 đặc điểm nền (ca vs chứng)
+  G6_results_table1.xlsx  — Bảng 1 đặc điểm nền (ca so với chứng)
   G6_results_main.xlsx    — Logistic thô + hiệu chỉnh (OR, 95%CI)
   G6_results.docx         — Báo cáo Word
 
@@ -2388,7 +2476,7 @@ def _safe_cell(value):
 
 
 def make_table1(df, outcome, covariates):
-    print("\n📊 Tạo Table 1 (Ca vs Chứng)...")
+    print("\n📊 Tạo Bảng 1 (nhóm ca so với nhóm chứng)...")
     grp0 = df[df[outcome] == 0]
     grp1 = df[df[outcome] == 1]
     n0, n1 = len(grp0), len(grp1)
@@ -2503,6 +2591,18 @@ def run_logistic(df, outcome, exposure, covariates):
     return pd.DataFrame(results)
 
 
+def _chuan_he():
+    """Nạp cửa ra chuẩn trình bày của hệ (06/12/2026): `chuan_trinh_bay` (Word) + `bieu_do_chung` (hình). Script
+    nằm ở exports/<đề tài>/<thư mục>/ nên repo ở parents[3] — đúng đường mà _require_locked_dataset đã dùng."""
+    import sys as _sys
+    _goc = str(Path(__file__).resolve().parents[3] / "tools")
+    if _goc not in _sys.path:
+        _sys.path.insert(0, _goc)
+    import bieu_do_chung as _BDC
+    import chuan_trinh_bay as _CTB
+    return _CTB, _BDC
+
+
 def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
     try:
         from docx import Document
@@ -2511,7 +2611,7 @@ def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
         return
     doc = Document()
     doc.add_heading(f"Kết quả phân tích (Case-control) — {study_name}", 0)
-    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+    doc.add_paragraph(f"Ngày: {datetime.now().strftime('%d/%m/%Y %H:%M')}")
     doc.add_paragraph(f"Biến: phơi nhiễm={exposure} | ca/chứng={outcome}")
     if matched:
         doc.add_paragraph(
@@ -2521,7 +2621,7 @@ def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
             "với biến strata) để có ước lượng đúng."
         )
     doc.add_paragraph("⚠️ Cần bác sĩ kiểm chứng.")
-    doc.add_heading("Bảng 1. Đặc điểm nền (Ca vs Chứng)", 1)
+    doc.add_heading("Bảng 1. Đặc điểm nền (nhóm ca so với nhóm chứng)", 1)
     t = doc.add_table(rows=1, cols=len(tbl1.columns))
     t.style = "Light Shading Accent 1"
     for i, col in enumerate(tbl1.columns):
@@ -2543,6 +2643,8 @@ def export_docx(tbl1, lr_res, out_path, study_name, exposure, outcome, matched):
     doc.add_paragraph(
         "\nCần bác sĩ kiểm chứng. Kết quả chỉ có giá trị khi dữ liệu thật đã qua QC."
     )
+    _CTB, _BDC = _chuan_he()
+    _CTB.ap_dinh_dang_tai_lieu(doc)  # cửa ra Word chung: phông chuẩn + chuẩn chữ tiếng Việt K11
     doc.save(out_path)
     print(f"   → DOCX: {out_path}")
 
@@ -2700,6 +2802,8 @@ def make_run_analysis_cli(v: dict, n_adjusted: int, study: str, design_code: str
     if design_code in _WRONG_METHOD_DESIGNS:
         return _make_py_dan_duong(v, study, design_code, "run_analysis_cli.py")
     template = _CASE_CONTROL_CLI_TEMPLATE if design_code == "case_control" else _RUN_CLI_TEMPLATE
+    if template is _RUN_CLI_TEMPLATE:
+        outcome = _cot_bien_co(v)  # 06/12/2026: khuôn Cox/KM — `--outcome` là cột biến cố (event_col)
     code = (
         template
         .replace("__STUDY__",         study)
@@ -3314,7 +3418,7 @@ def make_sensitivity_analysis(v: dict, study: str, design_code: str = "cohort", 
         .replace("__AGE_CUT__",        nguong_tuoi)
         .replace("__STUDY__",          study)
         .replace("__EXPOSURE__",       exposure)
-        .replace("__OUTCOME__",        outcome)
+        .replace("__OUTCOME__",        _cot_bien_co(v))  # 06/12/2026: khuôn Cox — cột biến cố
         .replace("__TIME__",           time_col)
         .replace("__COVARS_DEFAULT__", covars_default)
     )
@@ -3658,32 +3762,18 @@ def guardrail(artifact: str, all_scripts_text: str) -> tuple:
 
 
 def write_docx(artifact: str, path: Path) -> bool:
-    """Xuất artifact ra .docx."""
+    """Xuất Word của artifact G6 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import RGBColor
-        doc = Document()
-        for line in artifact.split("\n"):
-            if not line.strip():
-                doc.add_paragraph("")
-            elif line.startswith("# "):
-                doc.add_heading(line[2:], 0)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 1)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 2)
-            elif "[CẦN" in line or "[chạy" in line:
-                p = doc.add_paragraph()
-                run = p.add_run(line)
-                run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-            elif line.startswith("| "):
-                doc.add_paragraph(line, style="No Spacing")
-            else:
-                doc.add_paragraph(line)
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(path)
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        XDC.xuat_word(artifact, Path(path))
         return True
-    except Exception:
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return False
 
 
@@ -3885,7 +3975,7 @@ def _khoi_chay_py_a7(study, design_code, v, exposure, outcome, time_col, covars)
     return dau + [f"python exports/{study}/scripts/run_analysis_cli.py \\",
                   "    --data <LOCKED_DATA> \\",
                   f"    --exposure {exposure} \\",
-                  f"    --outcome {outcome} \\",
+                  f"    --outcome {_cot_bien_co(v) or outcome} \\",
                   f"    --time {time_col} \\",
                   f"    --covariates {','.join(covars) if covars else 'age,sex,dm,htn'}",
                   "",
@@ -4053,6 +4143,12 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 f"| Kết cục chính — thời gian đến sự kiện | `{time_col}` | Đơn vị theo từ điển G5 (SAP §2) |",
                 f"| Mã sự kiện | `{v.get('su_kien_col')}` | 0 = kiểm duyệt, 1 = biến cố quan tâm, 2 = biến cố cạnh tranh "
                 "(ma trận, vai «su_kien») |"]
+    if v.get("su_kien_col"):  # 06/12/2026: kết cục chính là biến thời gian-đến-sự-kiện, biến cố theo vai «su_kien»
+        return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
+                f"| Kết cục chính — thời gian đến sự kiện | `{time_col}` | Ma trận mục tiêu–biến, kiểu "
+                "«thoi_gian_den_su_kien»; đơn vị: tháng |",
+                f"| Chỉ báo biến cố | `{v['su_kien_col']}` | Ma trận mục tiêu–biến, vai «su_kien»: 1 = biến cố, 0 = kiểm "
+                "duyệt |"]
     return [f"| Phơi nhiễm (exposure) | `{exposure}` | Từ G5 REDCap dictionary |",
             f"| Kết cục chính (outcome) | `{outcome}` | "
             f"{'Giá trị tổng hợp của chuỗi tại mỗi thời điểm' if v.get('its') else '1=biến cố, 0=censored'} |",
@@ -4245,9 +4341,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
          "gtsummary, flextable |" if v.get("do_lap") else
          f"| `02_tables.R` | Table 1 theo nhóm {exposure} | {', '.join(covars[:4]) if covars else 'age,sex,dm,htn'} | "
          "gtsummary, flextable |"),
-        _script03_row(design_code, effect_type, exposure, outcome, time_col,
+        _script03_row(design_code, effect_type, exposure, _cot_bien_co(v) or outcome, time_col,
                       outcome_ordinal=outcome_ordinal, logistic_dk=bool(v.get("logistic_dk")), dac_thu=dac_thu),
-        *(_dong_py_a7(design_code, exposure, outcome, time_col, dac_thu=dac_thu)),
+        *(_dong_py_a7(design_code, exposure, _cot_bien_co(v) or outcome, time_col, dac_thu=dac_thu)),
         "",
         "**Thứ tự chạy (R, từ gốc repo — 00_setup.R dừng nếu dữ liệu chưa khoá):**",
         "```bash",
@@ -4443,6 +4539,8 @@ def main():
     out = BASE / "exports" / study
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out, "G6")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out, "G6")
     out.mkdir(parents=True, exist_ok=True)
     scripts_dir = out / "scripts"
     scripts_dir.mkdir(parents=True, exist_ok=True)
@@ -4628,6 +4726,8 @@ def main():
         _ly_do_vai_tro = ap_nhi_thuc_am(v, sap_text)
     if not _ly_do_vai_tro and v.get("dong_thuan"):
         _ly_do_vai_tro = ap_dong_thuan(v, _study_meta_g6(out))
+    if not _ly_do_vai_tro:  # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») — không lấy biến thời gian
+        _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)
     if _ly_do_vai_tro:
         print(f"\n🚧 G6 DỪNG: {_ly_do_vai_tro}")
         for _dong in v.get("detection_log") or []:
@@ -4644,6 +4744,8 @@ def main():
 
     print(f"  → Phơi nhiễm : {_nhan_phoi_nhiem(v)}")
     print(f"  → Kết cục    : {v['outcome']}")
+    if v.get("su_kien_col"):
+        print(f"  → Biến cố    : {v['su_kien_col']} (1 = biến cố, 0 = kiểm duyệt — ma trận, vai «su_kien»)")
     print(f"  → Thời gian  : {v['time_col']}")
     print(f"  → Covariates : {_nhan_hiep_bien_v(v['covariates'], design_code, v)}")
     print("  → Detection log:")
@@ -4822,6 +4924,7 @@ def main():
             "ket_cuc_kieu":    v.get("ket_cuc_kieu"),
             # 06/12/2026 (M2): nguy cơ cạnh tranh — mã sự kiện 0/1/2 theo ma trận (vai «su_kien»)
             "canh_tranh":      bool(v.get("canh_tranh")),
+            # 06/12/2026: cột biến cố theo ma trận (vai «su_kien») — Cox 0/1 (ap_su_kien_cox) hoặc cạnh tranh 0/1/2 (M2)
             "su_kien_col":     v.get("su_kien_col"),
             # 06/12/2026 (M3): IPTW — kiểu kết cục + ước lượng đích (ap_diem_xu_huong)
             "diem_xu_huong":   bool(v.get("diem_xu_huong")),
@@ -5292,7 +5395,7 @@ message("03_analysis.R (case-control) — Biến: {exposure}/{outcome} | dữ li
 
 def _r03_rct_with_vars(v: dict) -> str:
     exposure = v["exposure"]
-    outcome  = v["outcome"]
+    outcome  = _cot_bien_co(v)  # 06/12/2026: cột biến cố của Surv() — không phải biến thời gian
     time_col = v["time_col"]
     covars   = v["covariates"]
     cov_fml  = " + ".join(covars)

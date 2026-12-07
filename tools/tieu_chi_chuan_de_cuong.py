@@ -151,19 +151,22 @@ CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {}
 #: SQUIRE 2.0 và CARE 2013 đã rời tập này (22/11/2026, tối): đối chiếu từng mục với bảng gốc (docstring) và tiêu chí
 #: kiểm chứng trên văn bản mẫu đề cương cải tiến chất lượng / báo cáo ca trong `tests/test_chuan_de_cuong_mo_rong_*`.
 CHUAN_CHUA_CO_VAN_BAN: Dict[str, str] = {
-    "TREND 2004": ("tiêu chí đã đối chiếu Bảng 1 bản gốc, mới kiểm chứng trên đề cương của biến thể trước–sau không "
-                   "nhóm chứng — chưa kiểm chứng trên văn bản nào có NHÓM CHỨNG — cần kịch bản giả lập trọn vòng thiết "
-                   "kế non_randomized (thử nghiệm can thiệp không ngẫu nhiên: đơn vị phân bổ, biện pháp giảm sai lệch "
-                   "do không ngẫu nhiên, đơn vị phân tích) để bộ sinh viết và K17 đo; không tính là đạt"),
+    "TREND 2004": ("tiêu chí đã đối chiếu Bảng 1 bản gốc, mới kiểm chứng trên đề cương của hai biến thể: trước–sau "
+                   "không nhóm chứng và can thiệp có nhóm chứng không ngẫu nhiên (khai `bien_the_thiet_ke`) — chưa "
+                   "kiểm chứng trên đề cương mang mã thiết kế non_randomized không khai biến thể, hay biến thể khác "
+                   "(vd thử nghiệm can thiệp một nhánh) — cần kịch bản giả lập trọn vòng của đúng thiết kế/biến thể "
+                   "đó để bộ sinh viết và K17 đo; không tính là đạt"),
 }
 #: (05/12/2026) Chuẩn của `CHUAN_CHUA_CO_VAN_BAN` ĐÃ kiểm chứng trên văn bản của riêng một số BIẾN THỂ thiết kế
 #: (`bien_the_thiet_ke`) — K17 đo bình thường khi đề cương khai đúng biến thể đó; thiết kế/biến thể khác vẫn «chưa đo
 #: được». TREND 2004 × before_after: đề cương nộp của kịch bản trọn vòng `cohort_truoc_sau`
 #: (`gia_lap_bien_the_kho._truoc_sau`) — bộ sinh viết đủ 22 mục, mọi mục bắt buộc/kế hoạch đo đạt ở lượt ts3; mục 4 và 8
 #: được đo ở dạng MỘT NHÓM (điều kiện so sánh = lần đo lúc vào, «không phân bổ»), nên chưa phải bằng chứng cho dạng
-#: có nhóm chứng.
+#: có nhóm chứng. 06/12/2026 (M7): TREND 2004 × quasi_experimental — đề cương nộp của kịch bản trọn vòng `cohort_quasi`
+#: (`gia_lap_bien_the_kho._ban_thuc_nghiem`: nhóm chứng đồng thời, phân nhóm xen kẽ theo tuần lịch, đơn vị phân nhóm =
+#: đơn vị phân tích = từng người) — dạng CÓ nhóm chứng của mục 4, 8, 10.
 DA_KIEM_CHUNG_THEO_BIEN_THE: Dict[str, Tuple[str, ...]] = {
-    "TREND 2004": ("before_after",),
+    "TREND 2004": ("before_after", "quasi_experimental"),
 }
 #: Chuẩn ĐÃ đối chiếu từng mục với bản in lại toàn văn bảng gốc nhưng CHƯA bật chặn (lý do là khoảng hở đo được của
 #: bộ sinh). 22/11/2026: COREQ 2007 và SRQR 2014 đã gỡ khỏi tập — bộ sinh đề cương nộp và bản thảo G7 viết đủ mục cho

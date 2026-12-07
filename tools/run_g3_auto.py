@@ -27,7 +27,6 @@ sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(TOOLS))
 
 import bien_the_thiet_ke as BTTK  # noqa: E402  (biến thể thiết kế — cỡ mẫu theo bộ tính riêng, 04/12/2026)
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g3_quality_gate as G3Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G3)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
 import pipeline_freshness as PF  # noqa: E402  (mốc sinh checkpoint — luật độ tươi, 05/12/2026)
@@ -830,15 +829,34 @@ def ap_fpc_cum(n_total, design_code, population_n=None, icc=None, cluster_size=N
     return n2, n_nhom, note, de, so_cum, n_truoc_de
 
 
+#: Thước đo hiệu ứng dạng TỶ SỐ — giá trị «không hiệu ứng» là 1, không phải 0.
+TY_SO_HIEU_UNG = ("OR", "RR", "HR")
+
+
+def bien_thien_hieu_ung(effect_val, effect_type, m):
+    """Hiệu ứng «bằng m lần» hiệu ứng cơ sở cho bảng độ nhạy G3 (06/12/2026).
+
+    AUC: biến thiên phần vượt 0,5. Tỷ số (OR/RR/HR): biến thiên trên thang LOG — ES^m = exp(m × log ES). Vì sao: nhân
+    thẳng tỷ số với m đo nhầm khoảng cách tới 1 chứ không phải tới 0 — RR 1,25 × 0,8 = 1,00 là «không hiệu ứng» (ô
+    N/A không lý do, kịch bản trọn vòng bán thực nghiệm 06/12/2026 kẹt G3-AUTO-09), và với tỷ số bảo vệ phép nhân ĐẢO
+    nghĩa: OR 0,5 × 0,8 = 0,4 là hiệu ứng LỚN hơn trong cột «80 %». Trên thang log 0,5^0,8 ≈ 0,574 (nhỏ hơn) và
+    1,25^0,8 ≈ 1,195 — đúng nghĩa «hiệu ứng bằng 80 %» cho cả hai chiều. Thước đo khác (hiệu số, SMD…): × m."""
+    if effect_type == "AUC":
+        return 0.5 + (effect_val - 0.5) * m
+    if effect_type in TY_SO_HIEU_UNG and effect_val > 0:
+        return effect_val ** m
+    return effect_val * m
+
+
 def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_event=0.30, p0=0.30, sd=None, *,
                       power=0.80, precision=0.05, prevalence=None, hypothesis_type="superiority", margin=None,
                       outcome_direction=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None,
                       ghep_ca_the=None):
     """Bảng độ nhạy N tổng (TRƯỚC dropout, SAU FPC/cụm như N chính): hàng = power, cột = biến thiên tham số chính.
 
-    Superiority: ES × 0,8/1,0/1,2 (AUC: biến thiên phần vượt 0,5). Non-inferiority: biên Δ × 0,8/1,0/1,2. Mọi ô gọi
-    CHÍNH tinh_n_loi + ap_fpc_cum như main() ⇒ ô (power đang dùng, ×1,0) BẰNG N chính theo cấu trúc (G3-06).
-    base_n giữ chỗ cho chữ ký cũ (không dùng)."""
+    Superiority: ES × 0,8/1,0/1,2 (AUC: biến thiên phần vượt 0,5; tỷ số OR/RR/HR: biến thiên trên thang log, ES^m —
+    xem `bien_thien_hieu_ung`). Non-inferiority: biên Δ × 0,8/1,0/1,2. Mọi ô gọi CHÍNH tinh_n_loi + ap_fpc_cum như
+    main() ⇒ ô (power đang dùng, ×1,0) BẰNG N chính theo cấu trúc (G3-06). base_n giữ chỗ cho chữ ký cũ (không dùng)."""
     powers = sorted({0.70, 0.80, 0.90, round(float(power), 4)})
     mults = [0.80, 1.00, 1.20]
     rows = []
@@ -849,10 +867,8 @@ def sensitivity_table(design_code, base_n, effect_val, effect_type, alpha, p_eve
             ev, mg = effect_val, margin
             if ni:
                 mg = (margin or 0) * m
-            elif effect_type == "AUC" and effect_val is not None:
-                ev = 0.5 + (effect_val - 0.5) * m
             elif effect_val is not None:
-                ev = effect_val * m
+                ev = bien_thien_hieu_ung(effect_val, effect_type, m)
             try:
                 kq = tinh_n_loi(design_code, effect_type, ev, alpha, pwr, p0=p0, p_event=p_event, sd=sd,
                                 precision=precision, prevalence=prevalence, hypothesis_type=hypothesis_type,
@@ -1348,7 +1364,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         ]
     else:
         _tham = "Δ" if hypothesis_type in ("non_inferiority", "equivalence") else (
-            "(AUC − 0,5)" if effect_type == "AUC" else "ES")
+            "(AUC − 0,5)" if effect_type == "AUC" else f"log {effect_type}" if effect_type in TY_SO_HIEU_UNG
+            else "ES")
         if _bt_ok and bien_the.get("ma") in _THAM_BANG_BIEN_THE:
             _tham = _THAM_BANG_BIEN_THE[bien_the["ma"]]
         lines += [
@@ -1496,30 +1513,19 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
     ]
     return "\n".join(lines)
 
-def write_docx(artifact, out_path):
-    """Xuất DOCX."""
+def write_docx(artifact, out_path) -> bool:
+    """Xuất Word của A4 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import RGBColor
-        doc = Document()
-        doc.add_heading("A4 — KẾ HOẠCH CỠ MẪU", 0)
-        for line in artifact.split("\n"):
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 1)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 2)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 3)
-            elif "[CẦN" in line:
-                p = doc.add_paragraph()
-                run = p.add_run(line)
-                run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-            elif line.strip():
-                doc.add_paragraph(line)
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(out_path)
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        XDC.xuat_word(artifact, Path(out_path))
         return True
-    except ImportError:
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return False
 
 # SỬA 2026-07-21 (vòng lặp kiểm tra-hoàn thiện vòng 5, phát hiện HIGH+MEDIUM):
@@ -1700,6 +1706,8 @@ def main():
     out_dir = BASE / "exports" / study
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out_dir, "G3")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out_dir, "G3")
     out_dir.mkdir(parents=True, exist_ok=True)
     run_date = datetime.now().strftime("%Y-%m-%d")
 

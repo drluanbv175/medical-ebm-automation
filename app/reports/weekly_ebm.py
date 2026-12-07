@@ -13,6 +13,7 @@ from typing import Dict, List
 from app.config import settings
 from app.database import session_scope
 from app.models import EvidenceItem
+from app.utils.cua_ra_docx import chuan_hoa_docx
 from app.utils.lien_ket_scopus import lien_ket_cong_khai
 from app.utils.logging_config import get_logger
 
@@ -387,6 +388,7 @@ def export_weekly_ebm_docx(data: Dict | None = None) -> Path | None:
         doc.add_paragraph(f"{i}. {_vancouver(r)}")
 
     path = settings.reports_dir / f"EBM_Weekly_Update_{_stamp()}.docx"
+    chuan_hoa_docx(doc)  # cửa ra Word chung (06/12/2026)
     doc.save(str(path))
     logger.info("Đã xuất DOCX: %s", path)
     return path

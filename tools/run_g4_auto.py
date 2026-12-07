@@ -26,7 +26,6 @@ sys.path.insert(0, str(BASE))
 sys.path.insert(0, str(TOOLS))
 
 import bien_the_thiet_ke as BT  # noqa: E402  (biến thể thiết kế ngoài 8 mã — §18, 01/12/2026)
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import cong_song as CS  # noqa: E402  (chấm sống G3 trước khi sinh SAP — G4-04)
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
 import g4_quality_gate as G4Q  # noqa: E402  (khung §12 dùng chung với bộ chấm — G4-06)
@@ -1283,7 +1282,31 @@ def _them_bien_vai_tro(sap: str, khung) -> str:
             cuoi = sap[:m4.start()].rstrip("\n")
             sap = (cuoi + f"\n- **Biến mô tả đặc điểm mẫu:** {', '.join(mo_ta)} *(từ ma trận mục tiêu–biến)*  \n\n"
                    + sap[m4.start():])
-    return sap
+    return _them_bien_ton_hai(sap, khung, _chua_nhac)
+
+
+def _them_bien_ton_hai(sap: str, khung, chua_nhac) -> str:
+    """Biến TỔN HẠI của ma trận (vai «ton_hai», 05/12/2026) gọi đúng tên ở SAP §15 — ngay dưới tiêu đề mục, trước các
+    dòng định nghĩa/cách phân tích tổn hại — để thống kê viên tóm tắt THEO NHÓM (CONSORT 2025 mục 27). Không bao giờ
+    vào «Biến mô tả đặc điểm mẫu» §3: biến cố xảy ra sau phân bổ không phải đặc điểm nền (CONSORT 2025 mục 25). SAP
+    không có §15 (thiết kế không can thiệp) ⇒ ghi riêng cuối §3, nói rõ không thuộc bảng đặc điểm mẫu."""
+    khai = khung.get("khai_niem") or {}
+    # mục §15 đã là tổn hại ⇒ bỏ đuôi «(tổn hại)» của khái niệm (tránh «(biến cố bất lợi (tổn hại))»)
+    ten = {b: re.sub(r"\s*\(tổn hại\)\s*$", "", str(khai.get(b) or b)) for b in khung.get("bien_ton_hai") or []}
+    th = [f"`{b}` ({t})" for b, t in ten.items() if chua_nhac(b)]
+    if not th:
+        return sap
+    m15 = re.search(r"^### §15[^\n]*\n\n?", sap, re.M)
+    if m15:
+        return (sap[:m15.end()] + f"- **Biến tổn hại theo dõi:** {', '.join(th)} *(từ ma trận mục tiêu–biến; tóm tắt "
+                "theo nhóm, không đưa vào Bảng 1 đặc điểm nền)*  \n" + sap[m15.end():])
+    m3 = re.search(r"^### §3[^\n]*\n", sap, re.M)
+    m4 = re.compile(r"^### §4", re.M).search(sap, m3.end()) if m3 else None
+    if not m4:
+        return sap
+    cuoi = sap[:m4.start()].rstrip("\n")
+    return (cuoi + f"\n- **Biến tổn hại (báo riêng, không thuộc đặc điểm mẫu):** {', '.join(th)} *(từ ma trận "
+            "mục tiêu–biến)*  \n\n" + sap[m4.start():])
 
 
 def _khung_sap(out, meta):
@@ -1316,6 +1339,8 @@ def _khung_sap(out, meta):
         "khai_niem": khai,
         "bien_cau_truc": {k: vt.get(k) for k, _ in _NHAN_VAI_TRO_CAU_TRUC},
         "bien_mo_ta": list(vt.get("mo_ta") or []),
+        # 05/12/2026: biến tổn hại (vai «ton_hai») ⇒ SAP §15, không vào §3/Bảng 1
+        "bien_ton_hai": list(vt.get("ton_hai") or []),
         "dinh_nghia_thay_the": _DTT_tu_ma_tran(dong_mt),
         # 05/12/2026: ma trận ĐẠT có mặt ⇒ §9 nói rõ «không có» khi ma trận không khai định nghĩa thay thế nào
         "co_ma_tran_g3": bool(dong_mt),
@@ -1353,33 +1378,19 @@ def _ket_cuc_chinh_da_chot(meta):
     return None
 
 
-def write_docx(artifact, path):
+def write_docx(artifact, path) -> bool:
+    """Xuất Word của A5 (SAP) qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.shared import RGBColor
-        doc = Document()
-        for line in artifact.split("\n"):
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 0)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 1)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 2)
-            elif "[CẦN" in line:
-                p = doc.add_paragraph()
-                p.add_run(line).font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-            elif line.strip():
-                doc.add_paragraph(line)
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(path)
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
+
+        XDC.xuat_word(artifact, Path(path))
         return True
-    except ImportError:
-        return False
-    except Exception as e:
-        # SỬA: chỉ bắt ImportError trước đây — lỗi khác (font/encoding/style
-        # thiếu...) làm crash TOÀN BỘ script SAU KHI đã ghi .md nhưng TRƯỚC
-        # KHI ghi checkpoint, để lại trạng thái nửa vời khó chẩn đoán.
-        print(f"  ⚠️  Lỗi xuất DOCX (bỏ qua, vẫn giữ bản .md): {e}")
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return False
 
 def _sap_hien_hanh_da_ky(study: str, md: Path) -> bool:
@@ -1437,6 +1448,8 @@ def main():
     out = BASE / "exports" / study
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(out, "G4")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out, "G4")
     out.mkdir(parents=True, exist_ok=True)
     run_date = datetime.now().strftime("%Y-%m-%d")
 

@@ -137,6 +137,39 @@ STANDARDS_BASIS = (
         "scope": "Seed, mức alpha và phương pháp trong script phân tích phải khớp SAP đã khoá (G6-AUTO-02/03/09)",
         "pmid": "29260229",
     },
+    {
+        "standard": "ICH E9 — Statistical Principles for Clinical Trials (1998)",
+        "scope": "NTC-G6-1/3: phân tích đúng SAP đã khoá; phân tích nhạy",
+        "url": "https://www.ema.europa.eu/en/scientific-guidelines/ich-e9-statistical-principles-clinical-trials",
+    },
+    {
+        "standard": "CONSORT 2025",
+        "scope": "NTC-G6-2/5: báo cáo đầy đủ và diễn giải kết quả thử nghiệm",
+        "pmid": "40228833",
+        "doi": "10.1136/bmj-2024-081123",
+    },
+    {
+        "standard": "STROBE (von Elm và cs., 2007)",
+        "scope": "NTC-G6-2/5: báo cáo đầy đủ và diễn giải kết quả nghiên cứu quan sát",
+        "pmid": "18064739",
+        "doi": "10.1016/S0140-6736(07)61602-X",
+    },
+    {
+        "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
+        "scope": "NTC-G6-4: mã và kết quả phân tích tái lập được",
+        "url": "https://www.cos.io/initiatives/top-guidelines",
+    },
+    {
+        "standard": "ASA Statement on p-Values (Wasserstein & Lazar, 2016)",
+        "scope": "NTC-G6-5: diễn giải giá trị p đúng",
+        "doi": "10.1080/00031305.2016.1154108",
+    },
+    {
+        "standard": "SAMPL Guidelines (Lang & Altman, 2015)",
+        "scope": "NTC-G6-6: báo cáo thống kê cơ bản",
+        "pmid": "25441757",
+        "doi": "10.1016/j.ijnurstu.2014.09.006",
+    },
 )
 _KHONG_AP_DUNG = HD.KHONG_AP_DUNG_RE
 # 18/11/2026 — bước ngẫu nhiên / kiểm định thống kê trong script (R hoặc Python): có một trong hai thì «không áp dụng»

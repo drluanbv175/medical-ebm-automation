@@ -293,7 +293,8 @@ _DAY_DU: dict = {
                                          "biên bản"},
         "adm": {"dia_chi_don_vi_chu_tri": "Phòng Nghiên cứu khoa học, bệnh viện chủ trì, TP. Hồ Chí Minh"},
         "sap": _SAP_THU_NGHIEM, "icf": _ICF_THEM,
-        "ma_tran": [{"muc_tieu": "1", "khai_niem": "biến cố bất lợi (tổn hại)", "vai_tro": "mo_ta", "bien": "bien_co",
+        # 05/12/2026: biến tổn hại trỏ SAP §15 khai vai «ton_hai» (MT-13 bắt vai «mo_ta»)
+        "ma_tran": [{"muc_tieu": "1", "khai_niem": "biến cố bất lợi (tổn hại)", "vai_tro": "ton_hai", "bien": "bien_co",
                      "kieu": "nhi_phan", "cau_hoi": "S1", "cong_cu": "phiếu biến cố", "phan_tich_sap": "SAP §15",
                      "ghi_chu": ""}],
         # biến của dòng ma trận phải có trên phiếu (ma_tran_muc_tieu_bien MT-06) — fixture hợp lệ như đề tài thật
@@ -763,3 +764,19 @@ def test_ngay_phe_duyet_hom_nay_gio_dia_phuong_khong_bi_coi_la_tuong_lai(monkeyp
     monkeypatch.setattr(AG, "datetime", _Gia)
     assert AG._hom_nay_muon_nhat() == "2026-11-17"
     assert "2026-11-18" > AG._hom_nay_muon_nhat()  # ngày thật sự ở tương lai vẫn bị chặn
+
+
+def test_cua_ra_md_ngoac_long_va_dau_may_khop_ban_ghi(tmp_path):
+    """06/12/2026 (cửa ra Markdown chung): ngoặc lồng ra “…‘…’…”, và dấu bản máy băm ĐÚNG bản đã ghi — băm bản chưa
+    chuẩn hoá thì lần sinh sau coi đề cương là bản viết tay (mã 4) và không bao giờ sinh lại được nữa."""
+    d = _de_tai(tmp_path)
+    mp = d / "study_meta.json"
+    meta = json.loads(mp.read_text(encoding="utf-8"))
+    meta["budget"] = "Kinh phí «nguồn «tự túc» của khoa» cấp"
+    mp.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
+    assert SDC.sinh(d, MA, ghi=True)["ma"] == 0
+    p = d / f"DE_CUONG_NOP_HOI_DONG_{MA}.md"
+    van = p.read_text(encoding="utf-8")
+    assert "“nguồn ‘tự túc’ của khoa”" in van and "«" not in van
+    assert SDC.la_ban_may(p)
+    assert SDC.sinh(d, MA, ghi=True)["ma"] == 0

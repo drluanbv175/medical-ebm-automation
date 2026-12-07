@@ -14,13 +14,15 @@ Tệp `exports/<mã>/_ma-tran-muc-tieu-bien.csv` (UTF-8, có/không BOM), mỗi 
   muc_tieu       số thứ tự mục tiêu trong gate_params.G1.objectives (1, 2, …)
   khai_niem      khái niệm/yếu tố NGUYÊN VĂN như mục tiêu nêu (vd «số lần dùng thuốc/ngày»)
   vai_tro        ket_cuc_chinh · ket_cuc_phu · phoi_nhiem · yeu_to · hiep_bien · phan_tang · thoi_gian · su_kien ·
-                 mo_ta · cum · trong_so
+                 mo_ta · ton_hai · cum · trong_so
   bien           tên biến trong `_bo-bien-rieng.csv` (hoặc biến phái sinh trong `_bien-phai-sinh.csv`)
   kieu           nhi_phan · danh_dinh · thu_tu · lien_tuc · dem · ngay · thoi_gian_den_su_kien · van_ban
   cau_hoi        mã câu trên phiếu/công cụ (vd «C3», «TT1») hoặc nguồn khác (hồ sơ bệnh án, HIS…)
   cong_cu        tên công cụ/nguồn đo
   phan_tich_sap  mục SAP dùng biến (vd «§4», «§5»)
   ghi_chu        tự do
+
+MT-13 (lỗi): dòng vai «mo_ta» mà cột phan_tich_sap trỏ SAP §15 (tổn hại) — biến tổn hại phải khai vai «ton_hai».
 
 MT-12 (cảnh báo): nguồn người duyệt của bộ biến — `G3_BO_BIEN_SO_<mã>.md` (tools/bang_bien_g3.py soạn, PI duyệt)
 hoặc bảng biến số của đề cương nộp.
@@ -69,6 +71,9 @@ COT_BAT_BUOC = ("muc_tieu", "khai_niem", "vai_tro", "bien", "kieu")
 #: 05/12/2026 (M7 bước 3 — trước–sau ghép cặp): «do_truoc» — LẦN ĐO TRƯỚC của một kết cục trên CÙNG người (kết cục
 #: ở dòng ket_cuc_chinh/ket_cuc_phu là lần đo sau). Ghép với kết cục cùng mục tiêu, cùng khái niệm, cùng kiểu (MT-13);
 #: G6 dùng cặp này cho phân tích ghép cặp (t ghép cặp / McNemar + Newcombe), không đưa vào mô hình như hiệp biến.
+#: 05/12/2026: «ton_hai» — biến TỔN HẠI (biến cố bất lợi, SAP §15; CONSORT 2025 mục 27, SPIRIT 2025 mục 17): xảy
+#: ra SAU phân bổ nên KHÔNG vào bảng đặc điểm nền (CONSORT 2025 mục 25) hay «biến mô tả đặc điểm mẫu» của SAP §3;
+#: SAP §15 liệt kê, G6 tóm tắt theo nhóm. Trước đây phải mượn vai «mo_ta» ⇒ biến tổn hại lọt vào Bảng 1.
 #: 06/12/2026 (G6 phương án b — trọn vòng đo lặp): «lan_do» — một LẦN ĐO LẶP SỚM HƠN của kết cục trên cùng người, dữ
 #: liệu dạng RỘNG (mỗi lần đo một cột). Khai theo THỨ TỰ lịch đo (sớm → muộn); dòng ket_cuc_chinh/ket_cuc_phu cùng mục
 #: tiêu, khái niệm, kiểu là LẦN ĐO CUỐI. Số cột (lan_do + kết cục) phải bằng số thời điểm G1 khai (MT-14); G6 chuyển
@@ -79,12 +84,15 @@ COT_BAT_BUOC = ("muc_tieu", "khai_niem", "vai_tro", "bien", "kieu")
 #: biến và không đoán cặp theo tên biến.
 VAI_TRO = frozenset({"ket_cuc_chinh", "ket_cuc_phu", "phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang", "thoi_gian",
                      "su_kien", "mo_ta", "cum", "trong_so", "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep",
-                     "bien_ghep", "do_truoc", "lan_do", "phep_do_so_sanh"})
+                     "bien_ghep", "do_truoc", "ton_hai", "lan_do", "phep_do_so_sanh"})
 KIEU = frozenset({"nhi_phan", "danh_dinh", "thu_tu", "lien_tuc", "dem", "ngay", "thoi_gian_den_su_kien", "van_ban"})
 
 #: Mốc luật (bác sĩ duyệt). Cổng đã KÝ trước mốc (G4 hoặc G10) không bị hạ cấp ở G3 — luật mới không hạ cấp quyết
 #: định đã ký; G5 vẫn đòi ma trận trước khi khoá dữ liệu.
 MOC_LUAT = "2026-11-15"
+
+#: «§15» đứng riêng (không khớp §150, §1.5): mục tổn hại của SAP
+_TRO_SAP_15 = re.compile(r"§\s*15(?![0-9.])")
 
 TRANG_THAI_DAT = "DAT"
 TRANG_THAI_CHUA_DAT = "CHUA_DAT"
@@ -392,6 +400,12 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
             vd.append(_van_de("MT-02", "loi", f"dòng {i}: vai_tro «{r['vai_tro']}» không thuộc {sorted(VAI_TRO)}"))
         if r.get("kieu") and r["kieu"] not in KIEU:
             vd.append(_van_de("MT-02", "loi", f"dòng {i}: kieu «{r['kieu']}» không thuộc {sorted(KIEU)}"))
+        # MT-13 (05/12/2026): mâu thuẫn CẤU TRÚC (không đoán từ khoá) — §15 là mục tổn hại của SAP, vai «mo_ta» đưa biến
+        # vào đặc điểm mẫu §3 và Bảng 1 ⇒ biến tổn hại xảy ra sau phân bổ lọt vào bảng nền (CONSORT 2025 mục 25)
+        if r.get("vai_tro") == "mo_ta" and _TRO_SAP_15.search(str(r.get("phan_tich_sap") or "")):
+            vd.append(_van_de("MT-13", "loi", f"dòng {i}: biến «{r.get('bien')}» trỏ SAP §15 (tổn hại) nhưng khai vai "
+                                              "«mo_ta» — khai vai «ton_hai» để SAP §15 liệt kê và Bảng 1 loại biến này "
+                                              "(CONSORT 2025 mục 25, 27)"))
         so = str(r.get("muc_tieu") or "").strip()
         if so and not _trong(so):
             if not so.isdigit():
@@ -711,7 +725,8 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
     ra: Dict[str, Any] = {"ket_cuc": None, "ket_cuc_kieu": None, "ket_cuc_phu": [], "phoi_nhiem": [], "yeu_to": [],
                           "hiep_bien": [], "phan_tang": [], "thoi_gian": None, "su_kien": None, "cum": None,
                           "trong_so": None, "mo_ta": [], "dinh_nghia_thay_the": [], "tuan_thu_de_cuong": None,
-                          "bo_ghep": None, "bien_ghep": [], "do_truoc": {}, "lan_do": {}, "phep_do_so_sanh": None}
+                          "bo_ghep": None, "bien_ghep": [], "do_truoc": {}, "ton_hai": [], "lan_do": {},
+                          "phep_do_so_sanh": None}
     dong = list(dong)
     for r in dong:
         v, b = r.get("vai_tro"), str(r.get("bien") or "").strip()

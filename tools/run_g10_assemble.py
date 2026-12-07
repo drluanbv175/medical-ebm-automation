@@ -3207,6 +3207,8 @@ def main() -> int:
     if not out_dir.exists():
         print(f"❌ Không thấy thư mục {out_dir}")
         return 2
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(out_dir, "G10")
 
     existing_g10_checkpoint = out_dir / G10Q.CHECKPOINT_JSON
     if existing_g10_checkpoint.exists() and GC.ledger_approved(

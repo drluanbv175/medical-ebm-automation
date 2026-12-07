@@ -810,3 +810,108 @@ def test_ma_tran_nhan_vai_phep_do_so_sanh():
     assert vt["ket_cuc"] == "ha_a" and vt["phep_do_so_sanh"] == "ha_b"
     assert MT.vai_tro_tu_dong([{"vai_tro": "ket_cuc_chinh", "bien": "ha_a", "kieu": "lien_tuc"}])[
         "phep_do_so_sanh"] is None
+
+
+def test_k18_grras_15_ket_qua_chi_tiet_bo_sung_chi_canh_bao():
+    """GRRAS 2011 mục 15 («Auxiliary material», chỉ áp khi viết bài báo) có tiêu chí K18 (07/12/2026 — gộp chuỗi M2–M5
+    với nền #538, nơi chốt «mọi mục bản thảo có yếu tố» bắt mục rỗng). Chuẩn ghi «if possible» ⇒ thiếu là CẢNH BÁO,
+    không chặn; câu ở Bàn luận không là bằng chứng (chương của mục: Kết quả · Phụ lục · tuyên bố cuối bài)."""
+    import tieu_chi_ban_thao as TB  # noqa: PLC0415
+
+    muc = next(m for m in TB.danh_sach_muc_ban_thao("GRRAS 2011", "cross_sectional", "method_agreement") or []
+               if m.ma == "15")
+    assert muc.yeu_to and muc.chan is False and "if possible" in muc.ly_do_khong_chan
+
+    def cham(ket_qua: str, ban_luan: str = "Bàn luận.") -> object:
+        md = (f"## PHƯƠNG PHÁP\n\nMô tả.\n\n## KẾT QUẢ\n\n{ket_qua}\n\n## BÀN LUẬN\n\n{ban_luan}\n\n"
+              "## KẾT LUẬN\n\nKết luận.\n")
+        bt = TB.tach_ban_thao(md, nghiem=True)
+        return K.cham_muc(muc, bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi, co_so_lieu=True)
+
+    co = "Số đo từng cặp của 148 người được trình bày ở tài liệu bổ sung S1."
+    assert cham(co).trang_thai == "dat"
+    assert cham("Kết quả chi tiết theo từng người đo xem phụ lục 2.").trang_thai == "dat"
+    r = cham("Độ chệch 1,2 mmHg.")
+    assert r.trang_thai == "canh_bao" and r.thieu == ["kết quả chi tiết ở tài liệu bổ sung/trực tuyến"], r
+    assert cham("Độ chệch 1,2 mmHg.", ban_luan=co).trang_thai == "canh_bao"
+
+
+_THU = ("Máy đo huyết áp cổ tay tự động (dao động kế), cổ tay trái ngang tim, người bệnh ngồi nghỉ 5 phút; điều dưỡng "
+        "thứ nhất đo 2 lần cách 1 phút, ghi trung bình")
+_SO_SANH = ("Máy đo huyết áp bắp tay tự động đã kiểm định, băng quấn theo chu vi cánh tay, tay phải; điều dưỡng thứ "
+            "hai đo 2 lần cách 1 phút, ghi trung bình")
+_THUC_TE = ("2 điều dưỡng thực hiện toàn bộ 4 lần đo trên mỗi người tham gia (mỗi điều dưỡng chỉ đo một máy, đo 2 "
+            "lần cách 1 phút); cả hai đã tập huấn đo huyết áp theo quy trình chuẩn của phòng khám, kinh nghiệm đo "
+            "huyết áp 6 năm và 9 năm")
+
+
+def _meta_grras(**g7) -> dict:
+    return {"gate_params": {"G1": {BT.KHOA_G1: {"ma": "method_agreement", "phuong_phap_thu": _THU,
+                                                "phuong_phap_so_sanh": _SO_SANH}},
+                            "G7": dict(g7)}}
+
+
+def _ban_thao_grras(khoi: dict) -> str:
+    """Bản thảo tối thiểu: khối GRRAS đặt đúng chỗ bộ sinh đặt (Phương pháp §3, cuối Kết quả)."""
+    return ("# Đồng thuận máy đo huyết áp cổ tay và bắp tay\n\n## PHƯƠNG PHÁP\n\n" + "\n".join(khoi["phuong_phap_3"])
+            + "\n\n## KẾT QUẢ\n\n**Đặc điểm nền — Bảng 1:**\n\nN = 156 người đủ hai phép đo.\n\n"
+            + "\n".join(khoi["ket_qua"]) + "\n\n## BÀN LUẬN\n\nBàn luận.\n\n## KẾT LUẬN\n\nKết luận.\n")
+
+
+def _grras_k18(md: str) -> dict:
+    import tieu_chi_ban_thao as TB  # noqa: PLC0415
+
+    kq = TB.doi_chieu_ban_thao(md, "cross_sectional", co_so_lieu=True, bien_the="method_agreement")
+    return {r.ma: r for r in kq["ket_qua"] if r.chuan == "GRRAS 2011"}
+
+
+def test_khoi_grras_g7_chep_phuong_phap_g1_va_loi_khai_thuc_te():
+    """Gộp chuỗi M2–M5 với nền (07/12/2026): từ #534 K18 áp GRRAS cho bản thảo; trọn vòng thiếu GRRAS 2, 11, 12 vì G7
+    chưa chép dữ kiện. Khối mới: mục 2 chép tên + mô tả từng phương pháp G1 trên CÙNG một dòng; mục 11, 12 chép lời khai
+    tác giả về người đo THỰC TẾ — không chép số đã định vào Kết quả; vắng lời khai ⇒ ô [CẦN] và K18 vẫn báo thiếu."""
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    assert "measurement_conduct_actual" in G7.KHOA_TAC_GIA_BAN_THAO
+    k = G7._khoi_grras_g7(_meta_grras(measurement_conduct_actual=_THUC_TE), "cross_sectional")
+    assert f"*Phương pháp đo cần đánh giá:* {_THU}.  " in k["phuong_phap_3"]
+    assert f"*Phương pháp so sánh:* {_SO_SANH}.  " in k["phuong_phap_3"]
+    assert f"*Triển khai đo thực tế:* {_THUC_TE}.  " in k["ket_qua"]
+    r = _grras_k18(_ban_thao_grras(k))
+    assert [r[m].trang_thai for m in ("2", "11", "12")] == ["dat"] * 3, {m: r[m].thieu for m in ("2", "11", "12")}
+    # vắng lời khai: ô [CẦN] cùng dòng nhãn — mục 11, 12 thiếu, không đạt nhờ chữ của ô hay của nhãn
+    k0 = G7._khoi_grras_g7(_meta_grras(), "cross_sectional")
+    dong = [d for d in k0["ket_qua"] if d.startswith("*Triển khai đo thực tế:*")]
+    assert len(dong) == 1 and "[CẦN" in dong[0] and "measurement_conduct_actual" in dong[0]
+    r0 = _grras_k18(_ban_thao_grras(k0))
+    assert r0["11"].trang_thai == "thieu" and r0["12"].trang_thai == "thieu", (r0["11"].thieu, r0["12"].thieu)
+    assert r0["2"].trang_thai == "dat"
+
+
+def test_khoi_grras_g7_khong_ap_cho_bien_the_khac():
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    meta = {"gate_params": {"G1": {BT.KHOA_G1: {"ma": "crossover"}}}}
+    assert G7._khoi_grras_g7(meta, "rct") == {"phuong_phap_3": [], "ket_qua": []}
+    assert G7._khoi_grras_g7({}, "cross_sectional") == {"phuong_phap_3": [], "ket_qua": []}
+
+
+def test_kich_ban_dong_thuan_khai_trien_khai_do_thuc_te():
+    """Kịch bản kho khai lời tác giả về người đo thực tế (bộ giả lập chép `KHOA_TAC_GIA_BAN_THAO` trước lượt G7)."""
+    import gia_lap_bien_the_kho as GBK  # noqa: PLC0415
+
+    kb = GBK.kich_ban_kho()["cat_ngang_dong_thuan"]
+    tg = kb["ho_so_tron_vong"]["tac_gia_G7"]
+    assert tg["measurement_conduct_actual"].startswith(_THUC_TE)
+
+
+def test_khoi_chuan_bao_cao_g7_noi_khoi_grras(tmp_path):
+    """Đường thật: `khoi_chuan_bao_cao_g7` (bộ sinh G7 gọi) nối khối GRRAS vào Phương pháp §3 và cuối Kết quả."""
+    import json  # noqa: PLC0415
+
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    (tmp_path / "study_meta.json").write_text(json.dumps(_meta_grras(measurement_conduct_actual=_THUC_TE),
+                                                         ensure_ascii=False), encoding="utf-8", newline="\n")
+    ra = G7.khoi_chuan_bao_cao_g7(tmp_path, "ZZ", "cross_sectional")
+    assert f"*Phương pháp đo cần đánh giá:* {_THU}.  " in ra["phuong_phap_3"]
+    assert f"*Triển khai đo thực tế:* {_THUC_TE}.  " in ra["ket_qua"]

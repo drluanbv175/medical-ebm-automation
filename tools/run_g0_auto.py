@@ -86,7 +86,6 @@ from app.sources.pubmed import PUBTYPE_FILTER as PM_PUBTYPE_FILTER  # noqa: E402
 from app.sources.pubmed import PubMedClient  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # thư mục tools/
-import chuan_trinh_bay as _CTB  # noqa: E402  (chuẩn trình bày tài liệu — font/ký tự, 01/09/2026)
 import g0_quality_gate as G0Q  # noqa: E402  (hợp đồng CHẤT LƯỢNG riêng G0)
 import g0_tong_hop as GT  # noqa: E402  (phần ĐỌC BÀI do agent G0-T3/T4 soạn — 10/10/2026)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG + study_meta dùng chung)
@@ -1504,52 +1503,19 @@ def guardrail_check_g0(artifact: str, results: dict) -> dict:
 # ════════════════════════════════════════════════════════════════════════════
 
 def export_docx(artifact_md: str, study_name: str, out_dir: Path) -> Optional[Path]:
-    """Xuất DOCX từ artifact markdown, dùng python-docx."""
+    """Xuất Word của A1 qua CỬA RA WORD CHUNG.
+
+    06/12/2026 — thay bộ dựng riêng của cổng (in nguyên «>», «**», «`», «[x]», bảng Markdown thành chữ, đề mục không
+    mang cấp ⇒ Mục lục/ngăn Điều hướng trống) — nguyên nhân gốc Word artifact chưa đạt chuẩn trình bày; mọi cổng nay
+    ra Word qua MỘT đường `xuat_docx_chuan.xuat_word`."""
     try:
-        from docx import Document
-        from docx.enum.text import WD_ALIGN_PARAGRAPH
-        from docx.shared import RGBColor
+        import xuat_docx_chuan as XDC  # noqa: PLC0415
 
-        doc = Document()
-        # Tiêu đề
-        title_para = doc.add_heading("A1 — CÂU HỎI NGHIÊN CỨU & PICO", 0)
-        title_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        doc.add_paragraph(f"Đề tài: {study_name}  |  [BẢN NHÁP TỰ ĐỘNG]")
-        doc.add_paragraph(f"Ngày tạo: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
-        doc.add_paragraph("Cần bác sĩ kiểm chứng.")
-        doc.add_page_break()
-
-        # Chuyển markdown sang DOCX đơn giản
-        for line in artifact_md.split("\n"):
-            if line.startswith("# "):
-                doc.add_heading(line[2:], 1)
-            elif line.startswith("## "):
-                doc.add_heading(line[3:], 2)
-            elif line.startswith("### "):
-                doc.add_heading(line[4:], 3)
-            elif line.startswith("- ") or line.startswith("• "):
-                doc.add_paragraph(line[2:], style="List Bullet")
-            elif line.strip().startswith("```") or line.strip() == "---":
-                pass
-            elif line.strip():
-                p = doc.add_paragraph(line)
-                # Highlight [CẦN...] và PMIDs
-                if "[CẦN" in line:
-                    for run in p.runs:
-                        if "[CẦN" in run.text:
-                            run.font.color.rgb = RGBColor(0xCC, 0x44, 0x00)
-                if "PMID:" in line:
-                    for run in p.runs:
-                        run.font.bold = True
-
-        docx_path = out_dir / f"G0_A1_PICO_FINER_{study_name}.docx"
-        _CTB.ap_dinh_dang_tai_lieu(doc)  # chuẩn trình bày: Times New Roman 13pt + sạch ký tự lạ
-        doc.save(docx_path)
-        return docx_path
+        return XDC.xuat_word(artifact_md, Path(out_dir) / f"G0_A1_PICO_FINER_{study_name}.docx")
     except ImportError:
         print("  ⚠ python-docx không cài — bỏ qua xuất DOCX")
         return None
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"  ⚠ Lỗi xuất DOCX: {e}")
         return None
 
@@ -1835,6 +1801,8 @@ def main():
     GC.ensure_utf8_stdout()
     import so_khoa as SK  # noqa: PLC0415 — chặn ghi đè cổng đang KHOÁ (sổ khoá; CAPA-20261202-01)
     SK.dung_neu_cong_khoa(_thu_muc_de_tai(re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))), "G0")
+    import cua_vao_cong as CV  # noqa: PLC0415 — cửa vào chung G0–G10 (06/12/2026): đầu vào sai hợp đồng ⇒ dừng TRƯỚC mọi bước ghi
+    CV.chan_neu_loi(_thu_muc_de_tai(re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))), "G0")
     if args.dung_lai_a1:
         _ma = re.sub(r'[^\w\-]', '_', args.study.strip().replace(" ", "-"))
         return dung_lai_a1(_ma, _thu_muc_de_tai(_ma), chi_van_ban=args.chi_van_ban)

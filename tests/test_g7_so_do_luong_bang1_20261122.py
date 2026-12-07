@@ -326,7 +326,10 @@ def test_gia_lap_dac_ta_rct_bang1_bien_nen_va_phan_tich_ton_hai():
 
     class _O:
         thiet_ke = "rct"
-        _TON_HAI_RCT = TV.TronVong._TON_HAI_RCT
+        # 05/12/2026: phân tích tổn hại dựng từ vai «ton_hai» của ma trận (không còn danh sách tên _TON_HAI_RCT)
+        _DUOI_TON_HAI = TV.TronVong._DUOI_TON_HAI
+        _ten_ton_hai = TV.TronVong._ten_ton_hai
+        _bien_ton_hai = TV.TronVong._bien_ton_hai
         _dac_ta_rct = TV.TronVong._dac_ta_rct
 
     o = _O()
@@ -336,9 +339,11 @@ def test_gia_lap_dac_ta_rct_bang1_bien_nen_va_phan_tich_ton_hai():
     o._dac_ta_rct(ts, ds)
     assert ts["vars"] == ["tuoi", "gioi"]                                   # Bảng 1 chỉ biến nền (không ha_tt_t6)
     th = {pt["id"]: pt for pt in ds if pt["id"].startswith("TH_")}
-    assert set(th) == {"TH_bien_co", "TH_nghiem_trong"}
-    assert th["TH_bien_co"]["sap_muc"] == "§15" and th["TH_bien_co"]["vai"] == "phu"
-    assert th["TH_bien_co"]["tham_so"] == {"outcome": "bien_co_bat_loi", "group": "nhom", "outcome_type": "binary",
+    assert list(th) == ["TH_bien_co_bat_loi", "TH_bien_co_nghiem_trong"]   # đúng thứ tự dòng của ma trận
+    assert th["TH_bien_co_bat_loi"]["mo_ta"] == "Tác hại: người có biến cố bất lợi, theo nhóm"
+    assert th["TH_bien_co_bat_loi"]["sap_muc"] == "§15" and th["TH_bien_co_bat_loi"]["vai"] == "phu"
+    assert th["TH_bien_co_bat_loi"]["tham_so"] == {"outcome": "bien_co_bat_loi", "group": "nhom",
+                                                   "outcome_type": "binary",
                                            "loc": "du_tieu_chuan == 1"}
     o._dac_ta_rct(ts, ds)
     assert len([pt for pt in ds if pt["id"].startswith("TH_")]) == 2         # không thêm trùng
@@ -347,13 +352,15 @@ def test_gia_lap_dac_ta_rct_bang1_bien_nen_va_phan_tich_ton_hai():
 def test_gia_lap_cau_ton_hai_vao_muc_2_cua_rct_va_dat_k18_muc_29(tmp_path):
     import re as _re
 
+    import chay_sap_g6 as CS6
     import gia_lap_tron_vong as TV
     import tieu_chi_ban_thao as TB
 
     class _O:
         _so_vn = staticmethod(TV.TronVong._so_vn)
-        _TON_HAI_RCT = TV.TronVong._TON_HAI_RCT
         _ton_hai_g6 = TV.TronVong._ton_hai_g6
+        _ten_ton_hai = TV.TronVong._ten_ton_hai
+        _DUOI_TON_HAI = TV.TronVong._DUOI_TON_HAI
         # 04/12/2026: tác hại dạng tỷ lệ theo từng điều kiện (bắt chéo) — gắn đủ phương thức _cau_ton_hai gọi
         _ton_hai_ty_le_g6 = TV.TronVong._ton_hai_ty_le_g6
         _tom_ty_le_ton_hai = TV.TronVong._tom_ty_le_ton_hai
@@ -363,6 +370,10 @@ def test_gia_lap_cau_ton_hai_vao_muc_2_cua_rct_va_dat_k18_muc_29(tmp_path):
     o = _O()
     o.out, o.thiet_ke, o.kb = tmp_path, "rct", {}
     assert o._cau_ton_hai() == ""                                           # chưa có phân tích tổn hại ⇒ không nói
+    # 05/12/2026: danh sách phân tích tổn hại đọc từ đặc tả G6 (mục SAP §15), không từ danh sách tên cứng
+    (tmp_path / CS6.TEP_DAC_TA).write_text(json.dumps({"phan_tich": [
+        {"id": "TH_bien_co", "vai": "phu", "sap_muc": "§15", "mo_ta": "Tác hại: người có ít nhất một biến cố bất lợi, "
+         "theo nhóm", "tham_so": {"outcome": "bien_co_bat_loi", "group": "nhom"}}]}), encoding="utf-8", newline="\n")
     (tmp_path / "G6_TH_bien_co_analysis_summary.json").write_text(json.dumps({"primary_outcome": TH}),
                                                                    encoding="utf-8", newline="\n")
     cau = o._cau_ton_hai()

@@ -24,6 +24,7 @@ from app.config import BASE_DIR, settings
 from app.database import session_scope
 from app.models import EvidenceItem
 from app.services.extraction import extract_clinical_points, extract_conclusion, extract_effect, extract_pico
+from app.utils.cua_ra_docx import chuan_hoa_docx
 from app.utils.http import HttpClient
 from app.utils.logging_config import get_logger
 from app.utils.text import clean_text
@@ -454,6 +455,7 @@ def export_workbench_docx(area: Optional[str] = None, limit: int = 20,
             for ref in refs:
                 doc.add_paragraph(ref, style="List Number")
 
+    chuan_hoa_docx(doc)  # cửa ra Word chung (06/12/2026)
     doc.save(str(path))
     logger.info("Đã xuất Evidence Workbench DOCX: %s", path)
     return path

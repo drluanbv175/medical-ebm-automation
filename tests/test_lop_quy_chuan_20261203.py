@@ -13,7 +13,7 @@ Test khoá:
   • Q4 phiên bản chỉ có trong chú thích/docstring KHÔNG tính là có trong mã;
   • Q5 chưa rà, quá hạn, có ngày mà thiếu căn cứ ⇒ việc rà soát (mã 1), không bao giờ «đạt»;
   • Q6 sổ ↔ `STANDARDS_BASIS` của cổng HAI CHIỀU: cổng khai mà sổ chưa gắn, sổ gắn mà cổng không khai ⇒ lỗi;
-  • sổ hỏng ⇒ Q2–Q6 ⚪ (mã 2); mã thoát CLI khớp `ma_thoat` trong JSON.
+  • sổ hỏng ⇒ Q2–Q7 ⚪ (mã 2); mã thoát CLI khớp `ma_thoat` trong JSON.
 Ngoại tuyến. Đầu ra không phải ý kiến pháp lý. Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ def kq_that():
     return LQ.kiem(LQ.REPO, bay_gio=HOM_NAY)
 
 
-@pytest.mark.parametrize("q", ["Q1", "Q2", "Q3", "Q4", "Q6"])
+@pytest.mark.parametrize("q", ["Q1", "Q2", "Q3", "Q4", "Q6", "Q7"])
 def test_so_that_khop_ma_song(kq_that, q):
     x = _q(kq_that, q)
     assert x["trang_thai"] == LQ.DAT, x["chi_tiet"]
@@ -270,20 +270,25 @@ def test_q6_that_g2_khai_cioms_g5_khai_part11_annex11():
 
 
 # ───────────────────────────────────────────────────────────────────────────── TỔNG + MÃ THOÁT
-def test_so_hong_thi_q2_q6_chua_do_ma_2(tmp_path):
+def test_so_hong_thi_q2_q7_chua_do_ma_2(tmp_path):
     kq = LQ.kiem(tmp_path, so={"schema": "sai"}, ket_quet={}, nap=_nap(), bay_gio=HOM_NAY)
-    assert [x["trang_thai"] for x in kq["phep_do"]] == [LQ.DAT] + [LQ.KHONG_DO] * 5
+    assert [x["trang_thai"] for x in kq["phep_do"]] == [LQ.DAT] + [LQ.KHONG_DO] * 6
     assert kq["ma_thoat"] == 2
 
 
 def test_chi_con_viec_ra_soat_van_la_ma_1(tmp_path):
     _cong_cu(tmp_path, "a.py", 'A = "Chuẩn A 2024"\n')
-    so = _so(_chuan(ngay_ra_soat=None, khop_co_so="ICH E9", ap_dung_cong=[f"G{i}" for i in range(11)]))
-    kq = LQ.kiem(tmp_path, so=so, ket_quet={}, nap=_nap(), bay_gio=HOM_NAY)
+    # Q7 (06/12/2026) đọc bộ nguyên tắc cổng: truyền một bộ tối thiểu viện dẫn đúng chuẩn của sổ thử.
+    nt = {"cong": {"G2": [{"ma": "NTC-G2-1", "can_cu": "ICH E9 1998"}]}}
+    so = _so(_chuan(ngay_ra_soat=None, khop_co_so="ICH E9", khop_can_cu="ICH E9",
+                    ap_dung_cong=[f"G{i}" for i in range(11)]))
+    kq = LQ.kiem(tmp_path, so=so, ket_quet={}, nap=_nap(), bay_gio=HOM_NAY, nguyen_tac=nt)
     assert kq["tong"][LQ.VIEC] == 1 and kq["tong"][LQ.LOI] == 0 and kq["ma_thoat"] == 1
-    so = _so(_chuan(khop_co_so="ICH E9", ap_dung_cong=[f"G{i}" for i in range(11)]))
-    kq = LQ.kiem(tmp_path, so=so, ket_quet={}, nap=_nap(), bay_gio=HOM_NAY)
+    so = _so(_chuan(khop_co_so="ICH E9", khop_can_cu="ICH E9", ap_dung_cong=[f"G{i}" for i in range(11)]))
+    kq = LQ.kiem(tmp_path, so=so, ket_quet={}, nap=_nap(), bay_gio=HOM_NAY, nguyen_tac=nt)
     assert kq["ma_thoat"] == 0
+    # Đối chứng: thiếu bộ nguyên tắc ⇒ Q7 chưa đo được ⇒ mã 2, không bao giờ 0.
+    assert LQ.kiem(tmp_path, so=so, ket_quet={}, nap=_nap(), bay_gio=HOM_NAY)["ma_thoat"] == 2
 
 
 @pytest.mark.parametrize("ma", [0, 1, 2])
