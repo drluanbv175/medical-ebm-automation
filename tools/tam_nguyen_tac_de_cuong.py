@@ -858,10 +858,14 @@ def do_so_lieu_toan_van(ctx: NguCanh) -> List[KetQuaDo]:
         _, muc = KDN._tach_tltk(ctx.md)
         khoa = {so: KSL._khoa_muc(nd, so) for so, nd in muc.items()}
         da_doc: Dict[int, str] = {}
+        qua_ocr: List[int] = []  # 07/12/2026: tài liệu đối chiếu trên lớp chữ OCR (bản quét) — nêu rõ, không giấu
 
         def lay(so: int) -> str:
             if so not in da_doc:
-                da_doc[so] = KSL.van_toan_van(ctx.out_dir, khoa[so], None)
+                tep, da_doc[so] = KSL.tep_va_van_toan_van(ctx.out_dir, khoa[so], None)
+                if tep is not None and da_doc[so].strip() and KSL.tep_ocr(tep).is_file() \
+                        and da_doc[so] == KSL.van_ocr(tep):
+                    qua_ocr.append(so)
             return da_doc[so]
 
         ket = KSL.doi_chieu(van, muc, lay)
@@ -872,10 +876,14 @@ def do_so_lieu_toan_van(ctx: NguCanh) -> List[KetQuaDo]:
     chua = [v for v in ket if v.thieu_toan_van]
     chi = [f"{len(co_van)}/{len(da_doc)} tài liệu được dẫn có toàn văn trên máy; {len(khong_thay)} vế có con số chưa "
            f"thấy; {len(chua)} vế chưa đối chiếu được"]
+    if qua_ocr:
+        chi.append(f"đối chiếu trên lớp chữ OCR của bản quét (Vision, máy nhận dạng — có thể sai dấu): "
+                   f"[{', '.join(map(str, sorted(qua_ocr)))}]")
     chi += [f"[{', '.join(map(str, v.tai_lieu))}] chưa thấy {v.khong_thay}: {v.trich[:120]}" for v in khong_thay[:5]]
     if chua:  # 03/12/2026: ô không đọc EndNote — đưa toàn văn vào thư mục đề tài là việc của máy, có công cụ chủ
         chi.append(f"hướng xử lý: `python3 tools/chep_toan_van_tltk.py --study {ctx.study}` chép toàn văn từ EndNote "
-                   "vào toan_van_tltk/ (kiểm định danh, loại bản tóm tắt; chạy khô rồi --ap-dung), rồi đo lại")
+                   "vào toan_van_tltk/ (kiểm định danh, loại bản tóm tắt; chạy khô rồi --ap-dung), rồi đo lại; tệp có "
+                   "sẵn mà là bản quét không lớp chữ ⇒ thêm `--ocr` (Vision, macOS) dựng lớp chữ máy ở tệp kèm")
     # Tư vấn có giới hạn đã biết (số viết bằng chữ, số ngắn trùng ngẫu nhiên) ⇒ «chưa thấy» là ⚪ phải đọc đối chiếu,
     # không phải 🔴; chỉ xanh khi mọi vế mang số đều đối chiếu được và thấy đủ.
     if da_doc and co_van and not khong_thay and not chua:
