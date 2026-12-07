@@ -9360,6 +9360,30 @@
    "cu": "            *(kq6.get(\"da_so_sanh\") or []),",
    "moi": "            *([]),",
    "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G6-06-MOC-NOI-TAI",
+   "chot": "[G6-AUTO-06 v2] tệp có mốc sinh trong nội dung so CHÍNH mốc đó (clone đổi mtime không che được)",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            noi_tai = {k: t for k in kq if (t := _moc_sinh_trong_tep(k)) is not None}",
+   "moi": "            noi_tai = {}",
+   "test": "tests/test_g6_auto_06_moc_sinh_noi_tai_20261208.py"
+  },
+  {
+   "ma": "G6-06-CHI-TEP-MTIME",
+   "chot": "[G6-AUTO-06 v2] mtime không tin được chỉ làm «chưa đo được» khi còn tệp dựa mtime",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            elif mtime_ngo and theo_mtime:",
+   "moi": "            elif mtime_ngo:",
+   "test": "tests/test_g6_auto_06_moc_sinh_noi_tai_20261208.py"
+  },
+  {
+   "ma": "G6-06-TRUONG-GENERATED",
+   "chot": "[G6-AUTO-06 v2] đọc đúng trường `generated` của tóm tắt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    v = d.get(\"generated\") or d.get(\"generated_at\")",
+   "moi": "    v = d.get(\"generated_at\")",
+   "test": "tests/test_g6_auto_06_moc_sinh_noi_tai_20261208.py"
   }
  ]
 }
