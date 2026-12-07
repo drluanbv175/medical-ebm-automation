@@ -13,7 +13,7 @@ Test khoá:
     (không bao giờ xanh, không đoán chiều);
   • rào: ba lệnh đều `kiem --json`, không cờ ghi; `kiem_chung_he_thong.py chay` (chạy đột biến) bị từ chối;
   • HỢP ĐỒNG THẬT: đưa (mã, stdout) của `main()` thật ba công cụ vào governor ⇒ không có dòng «lệch»/«mâu thuẫn»;
-  • báo cáo một trang có mục «Ba lớp hệ thống».
+  • báo cáo một trang có mục «Các lớp hệ thống» (07/12/2026: thêm lớp thứ tư — yêu cầu hoàn thiện của bác sĩ).
 Ngoại tuyến. Cần bác sĩ kiểm chứng.
 """
 from __future__ import annotations
@@ -131,7 +131,7 @@ def test_bao_cao_co_muc_ba_lop_he_thong():
     kq = _luot(giam_sat_agent_py__kiem=_lop("phep_giam_sat", ma_thoat=2, trang_thai="KHONG_DO_DUOC"),
                lop_quy_chuan_py__kiem=(3, "", "hỏng"))
     md = G.bao_cao_md(kq)
-    assert "## Ba lớp hệ thống" in md
+    assert "## Các lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn · yêu cầu hoàn thiện của bác sĩ)" in md
     assert "Kiểm chứng hệ thống: 🟢 2 đạt" in md
     assert "Giám sát agent: 🟢 0 đạt · 🤖 0 cần sửa · ⚪ 2 chưa đo được" in md
     assert "Lớp quy chuẩn: ⚪ chưa đọc được kết quả (mã 3)" in md
