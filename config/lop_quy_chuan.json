@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "06/12/2026",
+ "cap_nhat": "07/12/2026",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -875,6 +875,46 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
    "can_cu_ra_soat": "PubMed PMID 26978244: «The FAIR Guiding Principles for scientific data management and stewardship», Sci Data 2016;3:160018, Wilkinson MD và cs."
+  },
+  {
+   "ma": "ALCOA-PLUS-EMA-2023",
+   "ten": "ALCOA++ — EMA Guideline on computerised systems and electronic data in clinical trials",
+   "phien_ban": "EMA/INS/GCP/112288/2023 — bản cuối GCP IWG thông qua 07/03/2023",
+   "nguon": "https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/guideline-computerised-systems-and-electronic-data-clinical-trials_en.pdf",
+   "ap_dung_cong": [
+    "G5"
+   ],
+   "khop_co_so": "ALCOA",
+   "khop_can_cu": "ALCOA",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "chuoi": "EMA/INS/GCP/112288/2023"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-07",
+   "can_cu_ra_soat": "PDF chính thức của EMA (HTTP 200, đọc 07/12/2026) trang 1: «9 March 2023 EMA/INS/GCP/112288/2023» và «Final version adopted by the GCP IWG 7 March 2023»; mục 4.5 «ALCOA++ principles» liệt kê 10 thuộc tính: Attributable, Legible, Contemporaneous, Original, Accurate, Complete, Consistent, Enduring, Available when needed, Traceable."
+  },
+  {
+   "ma": "GRADE-2008",
+   "ten": "GRADE — Grading of Recommendations Assessment, Development and Evaluation (mức chắc chắn của bằng chứng)",
+   "phien_ban": "Guyatt và cs., BMJ 2008;336:924-6 (GRADE Working Group)",
+   "nguon": "https://doi.org/10.1136/bmj.39489.470347.AD",
+   "ap_dung_cong": [
+    "G7"
+   ],
+   "khop_co_so": "\\bGRADE\\b",
+   "khop_can_cu": "\\bGRADE\\b",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g7_quality_gate.py",
+     "chuoi": "GRADE (Guyatt và cs., BMJ 2008)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-07",
+   "can_cu_ra_soat": "PubMed PMID 18436948: «GRADE: an emerging consensus on rating quality of evidence and strength of recommendations», BMJ 2008;336(7650):924-6, Guyatt GH và cs., GRADE Working Group; loạt hướng dẫn PMID 21195583 (J Clin Epidemiol 2011;64(4):383-94)."
   }
  ],
  "ngay_cap_nhat": null,

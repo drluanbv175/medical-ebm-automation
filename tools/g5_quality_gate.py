@@ -143,6 +143,19 @@ STANDARDS_BASIS = (
         "scope": "Audit trail cho thay đổi dữ liệu trọng yếu của hệ thống máy tính (§9)",
         "url": "https://health.ec.europa.eu/system/files/2016-11/annex11_01-2011_en_0.pdf",
     },
+    # 07/12/2026 (lớp quy chuẩn — yêu cầu bác sĩ «FAIR + ALCOA+ + GRADE (chuẩn dữ liệu và bằng chứng)», sổ yêu cầu
+    # YC-19D): nguyên tắc NTC-G5-2 «Dữ liệu đạt ALCOA+» viện dẫn ALCOA+; nguồn chính thức cho thử nghiệm lâm sàng là
+    # hướng dẫn GCP IWG của EMA, mục 4.5 «ALCOA++ principles» (10 thuộc tính). Phạm vi chỉ ghi điều máy THI HÀNH.
+    {
+        "standard": "ALCOA++ — EMA Guideline on computerised systems and electronic data in clinical trials "
+                    "(EMA/INS/GCP/112288/2023, mục 4.5)",
+        "scope": "NTC-G5-2: Original/Enduring — bản thô khử định danh có checksum, chỉ đọc (G5-AUTO-06); Traceable — "
+                 "làm sạch có provenance + checksum (G5-AUTO-07); Accurate/Complete — mọi query đóng, băm khớp "
+                 "(G5-AUTO-08); Consistent/Available — manifest khoá liên kết toàn bộ hồ sơ, dataset chỉ đọc "
+                 "(G5-AUTO-09). Attributable/Contemporaneous/Legible thi hành ở khâu nhập liệu cục bộ "
+                 "(nhap_lieu_cuc_bo.py — người ghi, thời điểm có múi giờ, UTF-8), không phải ở cổng này.",
+        "url": "https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/guideline-computerised-systems-and-electronic-data-clinical-trials_en.pdf",
+    },
     {
         "standard": "CDISC CDASH",
         "scope": "Metadata và cấu trúc biến thu thập dữ liệu lâm sàng",
