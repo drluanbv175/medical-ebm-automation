@@ -1218,6 +1218,54 @@
    "test": "tests/test_chuan_khoa_20261203.py"
   },
   {
+   "ma": "KC-R26-LAN-CON-THIEU",
+   "chot": "[R-26 · trích dẫn] mục «còn làn chưa thử» phải biết ĐÚNG làn còn thiếu",
+   "tep": "tools/toan_van_trich_dan.py",
+   "cu": "    return [lan for lan in LAN_BAT_BUOC if lan not in da]",
+   "moi": "    return []",
+   "test": "tests/test_trich_dan_moi_khau_20261207.py"
+  },
+  {
+   "ma": "KC-R26-MUC-NEU-LAN-LENH",
+   "chot": "[R-26 · trích dẫn] mục «còn làn chưa thử» nêu làn thiếu + lệnh chạy",
+   "tep": "tools/toan_van_trich_dan.py",
+   "cu": "    thieu = lan_con_thieu(muc)",
+   "moi": "    thieu = []",
+   "test": "tests/test_trich_dan_moi_khau_20261207.py"
+  },
+  {
+   "ma": "KC-R26-CHUA-DO-NEU-LENH-DO",
+   "chot": "[R-26 · trích dẫn] định danh «chưa đo» kèm lệnh đo",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "if kl == \"khong_do\" else \"\")",
+   "moi": "if False else \"\")",
+   "test": "tests/test_trich_dan_moi_khau_20261207.py"
+  },
+  {
+   "ma": "KC-R26-TRICH-DAN-MOI-KHAU",
+   "chot": "[R-26 · trích dẫn] `trich-dan` quét ĐỦ G0…G10 một lượt",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    for g in Q.CONG:",
+   "moi": "    for g in Q.CONG[:1]:",
+   "test": "tests/test_trich_dan_moi_khau_20261207.py"
+  },
+  {
+   "ma": "KC-R26-MOI-KHAU-DO-HONG",
+   "chot": "[R-26 · trích dẫn] đo một khâu hỏng ⇒ ⚪ của khâu đó, không xanh",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "khau[g] = _khong_do(f\"trục trích dẫn {g}:",
+   "moi": "khau[g] = _truc() or _khong_do(f\"trục trích dẫn {g}:",
+   "test": "tests/test_trich_dan_moi_khau_20261207.py"
+  },
+  {
+   "ma": "KC-R26-GOI-Y-KHAU-KHAC",
+   "chot": "[R-26 · trích dẫn] `kiem GN` nhắc việc của khâu KHÁC, không tính lại khâu GN",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "items() if g != gate}",
+   "moi": "items()}",
+   "test": "tests/test_trich_dan_moi_khau_20261207.py"
+  },
+  {
    "ma": "KC-R27-CHUYEN-THIEU-TAC-DONG",
    "chot": "[R-27 · tác động khâu đã khoá] capa chuyen ≥ DA_PHAN_TICH bị chặn khi thiếu danh sách khâu bị tác động",
    "tep": "tools/capa.py",
@@ -9064,6 +9112,30 @@
    "cu": "            loi_chung.append(f\"{yc['ma']}: thiếu lời bác sĩ nguyên văn\")",
    "moi": "            pass",
    "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "LQ-ALCOA-G5-MA-EMA",
+   "chot": "[quy chuẩn ALCOA++] G5 khai đúng mã tài liệu EMA của ALCOA++ (YC-19D)",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "\"(EMA/INS/GCP/112288/2023, mục 4.5)\",",
+   "moi": "\"(EMA, mục 4.5)\",",
+   "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
+  },
+  {
+   "ma": "LQ-ALCOA-G5-DU-THUOC-TINH",
+   "chot": "[quy chuẩn ALCOA++] phạm vi G5 ánh xạ đủ 10 thuộc tính ALCOA++",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "\"(G5-AUTO-09). Attributable/Contemporaneous/Legible",
+   "moi": "\"(G5-AUTO-09). Contemporaneous/Legible",
+   "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
+  },
+  {
+   "ma": "LQ-GRADE-G7-PMID",
+   "chot": "[quy chuẩn GRADE] G7 khai GRADE kèm đúng PMID bài gốc BMJ 2008 (YC-19D)",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "\"pmid\": \"18436948\"",
+   "moi": "\"pmid\": \"21195583\"",
+   "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
   }
  ]
 }
