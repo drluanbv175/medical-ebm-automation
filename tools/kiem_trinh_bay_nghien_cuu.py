@@ -363,7 +363,11 @@ def loi_cau_truc_word(doc: Any) -> List[str]:
     * **W1 — đề mục mang cấp.** Đoạn định dạng đề mục (toàn đoạn đậm, cỡ ≥ 14 pt) mà KHÔNG mang cấp (`w:outlineLvl`
       hoặc kiểu Heading/Title) ⇒ trường Mục lục `TOC \\o \\u` và ngăn Điều hướng của Word không thấy. Đo theo TÀI LIỆU:
       có đoạn dạng đề mục nhưng 0 đoạn mang cấp ⇒ một lỗi; có trường Mục lục mà 0 đoạn mang cấp ⇒ Mục lục rỗng.
-    * **W2 — không dấu vết Markdown** (`_W2_MAU`) trong chữ thường của thân bài và bảng."""
+    * **W2 — không dấu vết Markdown** (`_W2_MAU`) trong chữ thường của thân bài và bảng.
+    * **W3 — mũi tên trong mã đã đổi theo luật chung** (07/12/2026): luật K bỏ qua run mã (bọc «`…`»), nhưng luật chung
+      «→» thành «đến» của bác sĩ (17/10/2026) áp cho MỌI Word cổng, kể cả trong mã — mẫu chung
+      `chuan_trinh_bay.MUI_TEN_RE`."""
+    import chuan_trinh_bay as CTB  # noqa: PLC0415
     from docx.oxml.ns import qn  # noqa: PLC0415
 
     loi: List[str] = []
@@ -387,6 +391,9 @@ def loi_cau_truc_word(doc: Any) -> List[str]:
     doan = list(doc.paragraphs) + [q for t in doc.tables for h in t.rows for c in h.cells for q in c.paragraphs]
     for p in doan:
         chu = "".join(r.text for r in p.runs if not _la_run_ma(r)) if p.runs else p.text
+        for r in p.runs:
+            if _la_run_ma(r) and CTB.MUI_TEN_RE.search(r.text):
+                loi.append(f"W3 · mũi tên trong mã chưa đổi theo luật chung «đến»: «{r.text.strip()[:80]}»")
         for dong in chu.split("\n"):
             for ten, mau in _W2_MAU:
                 if mau.search(dong.strip() if ten.startswith("đường kẻ") else dong):

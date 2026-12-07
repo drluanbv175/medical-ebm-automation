@@ -5834,6 +5834,38 @@
    "test": "tests/test_tang_toc_lane_windows_20261206.py"
   },
   {
+   "ma": "XDC-BO-BAN-SAO-LUU",
+   "chot": "[cửa ra Word] --study bỏ bản sao lưu .bak cạnh artifact gốc — không sinh Word rác từ bản lưu trữ",
+   "tep": "tools/xuat_docx_chuan.py",
+   "cu": "                  if MAU_ARTIFACT.match(p.name) and not BAN_SAO_LUU_RE.search(p.name))",
+   "moi": "                  if MAU_ARTIFACT.match(p.name))",
+   "test": "tests/test_xuat_docx_chuan_20260902.py"
+  },
+  {
+   "ma": "CTB-MA-MUI-TEN",
+   "chot": "[làm sạch ký tự] run mã vẫn theo luật chung mũi tên «đến» (bác sĩ 17/10/2026)",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "        t = doi_mui_ten(r.text)",
+   "moi": "        t = r.text",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CTB-DOI-MUI-TEN-THAN-BAI",
+   "chot": "[làm sạch ký tự] thân bài đổi mũi tên qua nguồn chung doi_mui_ten",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    out = doi_mui_ten(out)",
+   "moi": "    out = out",
+   "test": "tests/test_chuan_trinh_bay_20260901.py"
+  },
+  {
+   "ma": "KTB-W3",
+   "chot": "[bộ đo] W3 mũi tên còn trong run mã của Word",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "            if _la_run_ma(r) and CTB.MUI_TEN_RE.search(r.text):",
+   "moi": "            if False:",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
    "ma": "COX-SK-GOI",
    "chot": "[Cox su_kien] main gọi ap_su_kien_cox sau ma trận",
    "tep": "tools/run_g6_auto.py",
