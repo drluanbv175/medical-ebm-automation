@@ -10,6 +10,62 @@
    "test": "tests/test_khong_thong_tin_20261123.py"
   },
   {
+   "ma": "DB-MANH-NHOM",
+   "chot": "[chia mảnh đột biến] gom theo TỆP TEST (lượt nền mỗi tệp chạy một lần)",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "        nhom.setdefault(m[\"test\"], []).append(i)\n",
+   "moi": "        nhom.setdefault(m[\"ma\"], []).append(i)\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-LPT",
+   "chot": "[chia mảnh đột biến] nhóm nặng vào mảnh NHẸ nhất (cân tải LPT)",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "        k = min(range(so_manh), key=lambda j: (tai[j], j))\n",
+   "moi": "        k = max(range(so_manh), key=lambda j: (tai[j], j))\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-RONG",
+   "chot": "[chia mảnh đột biến] mảnh rỗng ⇒ mã 2 (không để --chi rỗng rơi về chạy cả sổ)",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    if not manh:\n        print(f\"⛔ mảnh {a.manh}/{a.so_manh} rỗng",
+   "moi": "    if False:\n        print(f\"⛔ mảnh {a.manh}/{a.so_manh} rỗng",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-TRUNG",
+   "chot": "[chia mảnh đột biến] mã trùng trong sổ ⇒ từ chối",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    if trung:\n        raise ChiaLoi(",
+   "moi": "    if False:\n        raise ChiaLoi(",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-KHOANG",
+   "chot": "[chia mảnh đột biến] chỉ số mảnh ngoài 0…N−1 ⇒ mã 2",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    if not 0 <= a.manh < a.so_manh:\n",
+   "moi": "    if not 0 <= a.manh <= a.so_manh:\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "GL-NGAY-KHOA-MAX",
+   "chot": "[giả lập qua nửa đêm] ngày khoá dữ liệu theo đồng hồ lúc khoá, không phải ngày bắt đầu lượt",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        return max(self.hom_nay, date.today()).isoformat()",
+   "moi": "        return self.hom_nay.isoformat()",
+   "test": "tests/test_gia_lap_ngay_khoa_qua_nua_dem_20261207.py"
+  },
+  {
+   "ma": "GL-NGAY-KHOA-GOI",
+   "chot": "[giả lập qua nửa đêm] lệnh khoá của g5 nhận ngày khoá đúng lúc",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        nay = self._ngay_khoa()",
+   "moi": "        nay = self.hom_nay.isoformat()",
+   "test": "tests/test_gia_lap_ngay_khoa_qua_nua_dem_20261207.py"
+  },
+  {
    "ma": "K18-KHONG-SO-NO",
    "chot": "giả lập trượt khi bản thảo/báo cáo thiếu bất kỳ mục chuẩn nào (không sổ nợ)",
    "tep": "tools/kiem_gia_lap_16.py",

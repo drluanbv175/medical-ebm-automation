@@ -439,6 +439,20 @@
     "nt:tai_lap": "phép đo số liệu chạy tất định trên tệp của đề tài, không trên thư viện EndNote thay đổi theo ngày"
    }
   },
+  "chia_manh_dot_bien.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "nhiem_vu": [],
+   "viec": "chia sổ đột biến định kỳ thành N mảnh theo tệp test cho CI chạy song song (hợp các mảnh = cả sổ)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["tham-dinh-dau-ra"],
+   "chot_kiem": ["tests/test_chia_manh_dot_bien_20261207.py", ".github/workflows/dot-bien-dinh-ky.yml"],
+   "nguyen_tac": {
+    "nt:kiem_soat_cl": "cả sổ vẫn được đo mỗi lượt dù sổ lớn lên — chia mảnh thay vì chạm trần thời gian rồi bị huỷ",
+    "tong:kiem_chung": "mảnh rỗng, chỉ số sai hay mã trùng ⇒ mã 2, không bao giờ rơi về chạy cả sổ hay bỏ sót mã"
+   }
+  },
   "chuan_bao_cao_items.py": {
    "pham_vi": "nghien_cuu",
    "chu": "viet-ban-thao",
