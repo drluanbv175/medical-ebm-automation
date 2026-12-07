@@ -5577,15 +5577,15 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     # 06/12/2026 (CHEERS 2022 mục 1, 2, 25): tiêu đề nêu đánh giá kinh tế, tóm tắt có kết quả kinh tế + phân tích bất
     # định, Kết quả nêu khác biệt do sự tham gia của người bệnh/cộng đồng
     sap16 = _sap_muc_16_g7(out_dir, study)
-    if sap16 is not None and _sap_bia_thuan_g7(sap16):  # 08/12/2026: BIA thuần — không gắn mục CHEERS (G1-T8)
+    if sap16 is not None:
+        bia = _sap_bia_thuan_g7(sap16)  # 08/12/2026: BIA thuần — gợi ý tiêu đề riêng, không gắn mục CHEERS (G1-T8)
         ra["goi_y_tieu_de"].append("> *(có phân tích tác động ngân sách — gợi ý: tiêu đề nêu «phân tích tác động ngân "
-                                   "sách» và can thiệp được đánh giá)*  ")
-        ra["tom_tat"] += _tom_tat_kinh_te_g7(out_dir, study)
-    elif sap16 is not None:
-        ra["goi_y_tieu_de"].append("> *(có đánh giá kinh tế — CHEERS 2022 mục 1: tiêu đề nêu «phân tích chi phí–hiệu "
+                                   "sách» và can thiệp được đánh giá)*  " if bia else
+                                   "> *(có đánh giá kinh tế — CHEERS 2022 mục 1: tiêu đề nêu «phân tích chi phí–hiệu "
                                    "quả» (hay chi phí–thoả dụng) và các can thiệp được so sánh)*  ")
         ra["tom_tat"] += _tom_tat_kinh_te_g7(out_dir, study)
-        ra["ket_qua"] += _cheers_25_g7(out_dir, study, meta)
+        if not bia:
+            ra["ket_qua"] += _cheers_25_g7(out_dir, study, meta)
     # 06/12/2026 (SRQR 2014 S1, «identifying the study as qualitative … is recommended»): đề tài hỗn hợp — tiêu đề nên
     # nêu cấu phần định tính hoặc phương pháp thu thập; tiêu đề là lời tác giả, G7 chỉ gợi ý
     if HH.khoi(meta):
