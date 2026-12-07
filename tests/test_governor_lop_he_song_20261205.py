@@ -30,7 +30,8 @@ import governor_nghien_cuu as G  # noqa: E402
 from test_governor_nghien_cuu_20261201 import ST, Chay, _j  # noqa: E402
 
 LUC = dt.datetime(2026, 12, 5, 8, 0, tzinfo=dt.timezone.utc)
-BA_LOP = ("kiem_chung_he_thong.py", "giam_sat_agent.py", "lop_quy_chuan.py")
+# 07/12/2026: lớp thứ tư — sổ yêu cầu hoàn thiện của bác sĩ (R-29) — đo cùng một đường với ba lớp cũ.
+BA_LOP = ("kiem_chung_he_thong.py", "giam_sat_agent.py", "lop_quy_chuan.py", "yeu_cau_hoan_thien.py")
 
 
 def _muc(khoa, muc, ma_thoat):
@@ -48,7 +49,8 @@ def test_sach_dung_khuon_ma_0_va_tom_tat_ba_lop():
     assert kq["schema"] == "ebm.governor_lop_he/1"  # hợp đồng với hòm việc repo gốc — không đổi lén
     assert kq["luc"] == "2026-12-05T08:00:00+00:00"
     assert kq["khong_do"] == [] and kq["viec_he"] == [] and kq["ma_thoat"] == 0
-    assert set(kq["tom_tat"]) == {"kiem_chung_he_thong", "giam_sat_agent", "lop_quy_chuan"}
+    assert set(kq["tom_tat"]) == {"kiem_chung_he_thong", "giam_sat_agent", "lop_quy_chuan", "yeu_cau_hoan_thien"}
+    assert kq["viec_nguoi"] == []
     assert [v["lenh"] for v in kq["vet"]] == [f"python3 tools/{t} kiem --json" for t in BA_LOP]
 
 

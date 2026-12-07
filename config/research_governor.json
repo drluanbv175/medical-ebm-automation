@@ -463,6 +463,21 @@
     "tests/test_so_khoa_nguyen_nhan_mo_20261203.py",
     "tests/test_governor_hieu_luc_khoa_20261203.py"
    ]
+  },
+  {
+   "ma": "R-29",
+   "noi_dung": "Sổ yêu cầu hoàn thiện của bác sĩ (07/12/2026 — bác sĩ: «Đó là tất cả vấn đề được báo là giao hoàn thiện và báo là hoàn thiện không biết đã đúng và trung thực chưa»; «… đừng để quên sau đó xây đi xây lại hệ thống mất thời gian»): MỌI yêu cầu bác sĩ từng giao cho hệ nghiên cứu nằm trong config/yeu_cau_hoan_thien.json kèm lời nguyên văn và PHÉP ĐO máy tất định; trạng thái (đạt · hệ còn việc · chờ bác sĩ duyệt · chưa đo được) do máy TÍNH, không ai ghi tay «đạt»; mỗi lượt governor và hòm việc hiện mọi mục chưa đạt cho tới khi phép đo đạt; mục chờ duyệt chỉ khi dự thảo + gói 8 thành phần đã soạn; mục đạt có giới hạn phải in giới hạn. Báo «hoàn thiện» một yêu cầu chỉ khi phép đo của nó ĐẠT.",
+   "tu_nguyen_tac": [
+    "P-01",
+    "P-02",
+    "P-05",
+    "P-10"
+   ],
+   "do_bang": [
+    "tools/yeu_cau_hoan_thien.py",
+    "tools/governor_nghien_cuu.py",
+    "tests/test_yeu_cau_hoan_thien_20261207.py"
+   ]
   }
  ],
  "chuc_nang": [
@@ -709,6 +724,17 @@
     "tools/capa.py",
     "tools/phan_tich_tac_dong.py",
     "tools/so_khoa.py",
+    "tools/governor_nghien_cuu.py"
+   ]
+  },
+  {
+   "ma": "F-22",
+   "ten": "Sổ yêu cầu hoàn thiện của bác sĩ (chống quên giữa các phiên)",
+   "dap_ung": [
+    "R-29"
+   ],
+   "cong_cu": [
+    "tools/yeu_cau_hoan_thien.py",
     "tools/governor_nghien_cuu.py"
    ]
   }
