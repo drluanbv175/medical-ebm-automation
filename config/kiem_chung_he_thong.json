@@ -326,7 +326,8 @@
    "test": [
     "tests/test_chuan_khoa_20261203.py",
     "tests/test_governor_chuan_khoa_20261203.py",
-    "tests/test_so_khoa_chuan_khoa_20261203.py"
+    "tests/test_so_khoa_chuan_khoa_20261203.py",
+    "tests/test_trich_dan_moi_khau_20261207.py"
    ],
    "test_goc": [],
    "dot_bien": [
@@ -340,7 +341,13 @@
     "KC-R26-TRUC-CHUA-DO",
     "KC-R26-MA-TRAN-CHUA-DO",
     "KC-R26-LOI-DEM-XANH",
-    "KC-R26-CLI-CHUA-DO-MA-2"
+    "KC-R26-CLI-CHUA-DO-MA-2",
+    "KC-R26-LAN-CON-THIEU",
+    "KC-R26-MUC-NEU-LAN-LENH",
+    "KC-R26-CHUA-DO-NEU-LENH-DO",
+    "KC-R26-TRICH-DAN-MOI-KHAU",
+    "KC-R26-MOI-KHAU-DO-HONG",
+    "KC-R26-GOI-Y-KHAU-KHAC"
    ]
   },
   "R-27": {

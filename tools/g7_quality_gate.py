@@ -225,6 +225,17 @@ _STANDARDS_BASIS = (
         "pmid": "33782057",
         "doi": "10.1136/bmj.n71",
     },
+    # 07/12/2026 (sổ yêu cầu YC-19D): mức chắc chắn của bằng chứng (PRISMA 2020 mục 15/22) theo GRADE — máy KHÔNG xếp
+    # mức (phán đoán năm lĩnh vực của nhóm tác giả); chưa khai ⇒ ô [CẦN] trong bản thảo nên cổng không xác nhận.
+    {
+        "standard": "GRADE (Guyatt và cs., BMJ 2008)",
+        "scope": "Tổng quan/phân tích gộp: mức chắc chắn GRADE của kết cục chính do nhóm tác giả xếp theo năm lĩnh vực "
+                 "kèm lý do (gate_params.G7.grade_certainty + grade_rationale, một trong bốn mức); máy chỉ chép, "
+                 "chưa khai ⇒ ô [CẦN] (run_g7_auto._muc_chac_chan_tong_quan_g7) — G7 không xác nhận khi còn ô [CẦN]; "
+                 "bảng kiểm K18 chấm PRISMA 2020 mục 15/22.",
+        "pmid": "18436948",
+        "doi": "10.1136/bmj.39489.470347.AD",
+    },
     {
         "standard": "Boutron I, Ravaud P (2018) — spin/bóp méo kết quả nghiên cứu",
         "scope": "NTC-G7-6: chống spin trong tóm tắt và kết luận",
