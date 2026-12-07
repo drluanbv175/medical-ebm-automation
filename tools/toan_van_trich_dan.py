@@ -81,6 +81,16 @@ SCHEMA = "de_tai/toan_van_tltk/v1"
 LAN_BAT_BUOC = ("truy_cap_mo", "trinh_duyet")
 TEN_LAN = {"truy_cap_mo": "truy cập mở (PMC/Unpaywall/Europe PMC)",
            "trinh_duyet": "trình duyệt có uỷ quyền (hoặc sổ «không truy cập»)"}
+#: Lệnh chạy TỪNG làn (07/12/2026): mục «còn làn chưa thử» phải nói đúng làn nào còn thiếu và lệnh chạy nó. Trước
+#: đây chỉ báo «chưa có — còn làn chưa thử», nên mỗi lượt đo lộ thêm một việc mới (C1a G0: 7 định danh kẹt từ 03/12
+#: tới 07/12 vì làn gom không gửi định danh luận cứ — không ai biết làn nào còn thiếu).
+LENH_LAN = {
+    "truy_cap_mo": "(repo gốc) python3 tools/nap_endnote_de_tai.py --study {study} --gom-toan-van "
+                   "--ghi-bien-nhan-toan-van",
+    "trinh_duyet": "Claude mở trang trong trình duyệt, bác sĩ tự vượt chặn/đăng nhập, lưu PDF vào exports/{study}/"
+                   "toan_van_tltk/ (PMID-<n>.pdf hoặc DOI-<…>.pdf) rồi chạy lại biên nhận; không có quyền đọc ⇒ "
+                   "(repo gốc) python3 tools/doc_toan_van_co_nguoi.py --khong-truy-cap {ma} --ly-do \"…\"",
+}
 KET_LUAN = ("co", "chua_thu_het", "khong_lay_duoc", "khong_do")
 TEN_KET_LUAN = {"co": "có toàn văn", "chua_thu_het": "chưa có — còn làn chưa thử",
                 "khong_lay_duoc": "KHÔNG lấy được toàn văn — phải loại", "khong_do": "chưa đo"}
@@ -243,8 +253,24 @@ def ket_luan_muc(muc: Mapping[str, Any]) -> str:
         return "co"
     if tv is not False:
         return "khong_do"
-    da = {str(x.get("lan")) for x in muc.get("lan_da_thu") or [] if isinstance(x, dict) and _ngay(x.get("ngay"))}
-    return "khong_lay_duoc" if all(lan in da for lan in LAN_BAT_BUOC) else "chua_thu_het"
+    return "chua_thu_het" if lan_con_thieu(muc) else "khong_lay_duoc"
+
+
+def lan_con_thieu(muc: Optional[Mapping[str, Any]]) -> List[str]:
+    """Các làn bắt buộc CHƯA có kết quả hợp lệ (có ngày) trong `lan_da_thu` của MỘT mục biên nhận, theo thứ tự
+    `LAN_BAT_BUOC` — cùng một phép tính với `ket_luan_muc` (một nguồn, không hai cách đếm)."""
+    da = {str(x.get("lan")) for x in (muc or {}).get("lan_da_thu") or []
+          if isinstance(x, dict) and _ngay(x.get("ngay"))}
+    return [lan for lan in LAN_BAT_BUOC if lan not in da]
+
+
+def mo_ta_lan_con_thieu(muc: Optional[Mapping[str, Any]], study: str, ma: str) -> str:
+    """«làn còn thiếu: <tên làn> → <lệnh>; …» cho một mục «còn làn chưa thử»; rỗng khi không còn làn nào."""
+    thieu = lan_con_thieu(muc)
+    if not thieu:
+        return ""
+    return "làn còn thiếu: " + " ; ".join(f"{TEN_LAN[lan]} → {LENH_LAN[lan].format(study=study, ma=ma)}"
+                                          for lan in thieu)
 
 
 def _tim_muc(khoa: Sequence[str], bien_nhan: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
