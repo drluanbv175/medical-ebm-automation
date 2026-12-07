@@ -82,6 +82,8 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   (gồm chiến lược nhiều tầng: Holm/FDR chỉ cho họ kết cục phụ) mà có kiểm định ⇒ ◌ «chưa đo được» + bản nháp (không bao
   giờ đạt): sửa tại NGUỒN là SAP §8 qua G4 (`thiet-ke-nghien-cuu`;
   SAP đã khoá ⇒ thay bằng phiên bản mới theo CAPA, P-13), không đoán phương pháp, không sửa tay chỉ mục.
+  Từ 08/12/2026 khối `da_so_sanh` đi tiếp sang G7: bản thảo phải mang nhãn thăm dò + bảng p hiệu chỉnh khớp chỉ mục
+  (G7-AUTO-03 đối chiếu) — chỉ mục sai thì G7 cũng chặn, nên sửa ở G6 trước khi giao G7.
 - **Giả định của mô hình chính theo SAP §5 (05/12/2026 — G6-AUTO-15, nguyên tắc riêng MỚI NTC-G6-6 «Giả định của
   phương pháp được kiểm và xử lý theo SAP», cùng lời duyệt phương án (b); SAMPL, PMID 25441757):** bộ máy ghi chẩn đoán
   THẬT vào `G6_analysis_summary.json` — logistic: số biến cố/tham số (EPV ≥ 10) + hội tụ; tuyến tính: Breusch–Pagan +

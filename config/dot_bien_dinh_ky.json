@@ -9288,6 +9288,78 @@
    "cu": "\"pmid\": \"18436948\"",
    "moi": "\"pmid\": \"21195583\"",
    "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
+  },
+  {
+   "ma": "G7-DSS-GOP-03",
+   "chot": "[G7-AUTO-03 · đa so sánh] lỗi đa so sánh gộp vào đối chiếu kết quả G6",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        ket.append(dss)",
+   "moi": "        pass",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-DSS-NHAN",
+   "chot": "[G7-AUTO-03 · đa so sánh] phân tích thăm dò thiếu nhãn ⇒ CHẶN",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        if NHAN_THAM_DO_G6 in d:",
+   "moi": "        if True:",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-DSS-P-HIEU-CHINH",
+   "chot": "[G7-AUTO-03 · đa so sánh] so CẢ p thô lẫn p hiệu chỉnh với chỉ mục G6",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "                    if o[1:3] != can:",
+   "moi": "                    if o[1:2] != can[:1]:",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-DSS-KHONG-TINH-DUOC",
+   "chot": "[G7-AUTO-03 · đa so sánh] G6 không tính được p hiệu chỉnh ⇒ chưa đo được, không đạt",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    elif tt == \"KHONG_TINH_DUOC\":",
+   "moi": "    elif False:",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-DSS-THIEU-DONG",
+   "chot": "[G7-AUTO-03 · đa so sánh] thiếu dòng của họ trong bảng ⇒ CHẶN",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "                if not dong:",
+   "moi": "                if not dong and False:",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-SINH-NHAN-THAM-DO",
+   "chot": "[bộ sinh G7] gắn nhãn thăm dò trên dòng tiêu đề phân tích thăm dò",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if str(x.get(\"id\")) in tham_do:",
+   "moi": "        if False:",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-SINH-DSS-SHA",
+   "chot": "[bộ sinh G7] chỉ mục lệch bản khoá ⇒ không chép p hiệu chỉnh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "or (sha_cm and sha_khoa and sha_cm != sha_khoa):",
+   "moi": "or False:",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-SINH-DSS-GOI",
+   "chot": "[bộ sinh G7] main dựng bảng p hiệu chỉnh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ket_qua_g6[\"da_so_sanh\"] = khoi_da_so_sanh_g7(out_dir)",
+   "moi": "        ket_qua_g6[\"da_so_sanh\"] = None",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
+  },
+  {
+   "ma": "G7-SINH-DSS-CHEN",
+   "chot": "[bộ sinh G7] bảng p hiệu chỉnh được chèn vào §III",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            *(kq6.get(\"da_so_sanh\") or []),",
+   "moi": "            *([]),",
+   "test": "tests/test_g7_da_so_sanh_tham_do_20261208.py"
   }
  ]
 }

@@ -52,6 +52,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 
@@ -555,11 +556,127 @@ def doi_chieu_ket_qua_g6(study: str, out_dir: Path, manuscript_text: str,
     so_ban_thao = {int(x.replace(".", "").replace(",", ""))
                    for x in re.findall(r"\b\d{1,3}(?:[.,]\d{3})+\b|\b\d+\b", noi)}
     ket = [_cham_mot_tom_tat(p, manifest, moc_khoa, so_ban_thao, out_dir) for p in ung_vien]
+    # 08/12/2026 (G6 phương án b — nhãn thăm dò + p hiệu chỉnh sang G7): G6 đã tính khối đa so sánh SAP §8; bản thảo
+    # bỏ p hiệu chỉnh hay bỏ nhãn thăm dò là KHÔNG chép đúng đầu ra G6 (NTC-G7-1) — cùng tiêu chí G7-AUTO-03.
+    dss = doi_chieu_da_so_sanh_g6(out_dir, manuscript_text)
+    if dss is not None:
+        ket.append(dss)
     for muc in ("BLOCK", "REVIEW"):
         xau = [k["evidence"] for k in ket if k["status"] == muc]
         if xau:
             return {"status": muc, "evidence": "; ".join(xau)}
     return {"status": "PASS", "evidence": "; ".join(k["evidence"] for k in ket)}
+
+
+# ── Đa so sánh SAP §8 sang bản thảo (08/12/2026 — G6 phương án b, phần «nhãn thăm dò + p hiệu chỉnh sang G7») ─────
+# G6 (chay_sap_g6.khoi_da_so_sanh, cổng G6-AUTO-16) ghi vào chỉ mục khối `da_so_sanh`: p thô + p hiệu chỉnh của họ SAP
+# đã cam kết, và danh sách phân tích phụ/nhóm nhỏ có p mà ngoài họ (`tham_do`). Bộ sinh G7 chép bảng p hiệu chỉnh và
+# gắn nhãn thăm dò trên dòng tiêu đề của từng phân tích thăm dò; cổng G7 đối chiếu lại với chỉ mục. Hai chuỗi dưới đây
+# là NGUỒN DUY NHẤT — run_g7_auto import từ đây (không chép tay).
+TEP_SAP_KET_QUA_G6 = "G6_SAP_ket_qua.json"
+NHAN_THAM_DO_G6 = ("Phân tích thăm dò: p chưa hiệu chỉnh đa so sánh — chỉ tạo giả thuyết, không dùng để kết luận "
+                   "xác nhận")
+TIEU_DE_DA_SO_SANH_G6 = "Hiệu chỉnh đa so sánh theo SAP"
+TEN_PP_DA_SO_SANH = {"bonferroni": "Bonferroni", "holm": "Holm", "bh": "FDR Benjamini–Hochberg"}
+
+
+def so_p_ban_thao(v: Any) -> Optional[str]:
+    """Cách bản thảo IN một p của chỉ mục G6: chuỗi nguyên văn (repr) rồi quy ước số tiếng Việt — cùng đường với bộ
+    sinh (`_p_g6` → `hien_so_g6`). Không phải số hữu hạn 0–1 ⇒ None."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not 0 <= v <= 1:
+        return None
+    import quet_dien_sai_kieu as QDSK  # noqa: PLC0415
+
+    return QDSK.viet_hoa_so(repr(v) if isinstance(v, float) else str(v))
+
+
+def _dong_tieu_de_phan_tich(ket_qua: str, id_: str) -> Optional[str]:
+    """Dòng tiêu đề của MỘT phân tích trong §III (bộ sinh mở mỗi phân tích bằng «**`<id>`**»); vắng ⇒ None."""
+    mo = f"**`{id_}`**"
+    for d in ket_qua.splitlines():
+        if d.lstrip().startswith(mo):
+            return d
+    return None
+
+
+def _bang_da_so_sanh(ket_qua: str) -> Optional[List[str]]:
+    """Các dòng bảng ngay sau tiêu đề TIEU_DE_DA_SO_SANH_G6 trong §III; không có tiêu đề ⇒ None."""
+    dong = ket_qua.splitlines()
+    for i, d in enumerate(dong):
+        if TIEU_DE_DA_SO_SANH_G6 in d:
+            bang: List[str] = []
+            for x in dong[i + 1:]:
+                if x.strip().startswith("|"):
+                    bang.append(x)
+                elif bang:
+                    break
+            return bang
+    return None
+
+
+def doi_chieu_da_so_sanh_g6(out_dir: Path, manuscript_text: str) -> Optional[Dict[str, str]]:
+    """{status, evidence} — bản thảo chép ĐÚNG khối đa so sánh của G6; None khi chỉ mục chưa có khối (lượt cũ —
+    G6-AUTO-16 lo ở cổng G6).
+
+    (1) Mỗi phân tích trong `tham_do` có mặt ở §III ⇒ dòng tiêu đề phải mang NHAN_THAM_DO_G6 (kết cục phụ/nhóm nhỏ có p
+    mà không hiệu chỉnh trình bày như kết quả xác nhận là lỗi báo cáo — SAMPL; ICH E9). Phân tích vắng mặt ⇒ không xét
+    ở đây (đủ/thiếu phân tích do chốt khác). (2) G6 đã hiệu chỉnh (DA_HIEU_CHINH) ⇒ §III phải có bảng «Hiệu chỉnh đa so
+    sánh theo SAP» với mỗi phân tích của họ một dòng mang ĐÚNG p thô và p hiệu chỉnh như chỉ mục (in theo quy ước số
+    tiếng Việt). (3) G6 không tính được p hiệu chỉnh ⇒ REVIEW (chưa đo được — G6-AUTO-16 đã chặn ở G6)."""
+    cm = _read_json(Path(out_dir) / TEP_SAP_KET_QUA_G6)
+    dss = cm.get("da_so_sanh") if isinstance(cm, dict) else None
+    if not isinstance(dss, dict):
+        return None
+    ket_qua = _section(manuscript_text or "", "III. KẾT QUẢ", "IV. BÀN LUẬN")
+    loi: List[str] = []
+    xem: List[str] = []
+    dat: List[str] = []
+    tham_do = [str(i) for i in (dss.get("tham_do") or []) if str(i).strip()]
+    co_nhan = 0
+    for id_ in tham_do:
+        d = _dong_tieu_de_phan_tich(ket_qua, id_)
+        if d is None:
+            continue
+        if NHAN_THAM_DO_G6 in d:
+            co_nhan += 1
+        else:
+            loi.append(f"phân tích «{id_}» là THĂM DÒ theo G6 (p ngoài họ hiệu chỉnh SAP §8) mà bản thảo không dán "
+                       "nhãn thăm dò")
+    if tham_do:
+        dat.append(f"{co_nhan} phân tích thăm dò có nhãn")
+    tt = dss.get("trang_thai")
+    if tt == "DA_HIEU_CHINH":
+        ten_pp = TEN_PP_DA_SO_SANH.get(str(dss.get("phuong_phap_sap")), str(dss.get("phuong_phap_sap")))
+        bang = _bang_da_so_sanh(ket_qua)
+        ho = [x for x in (dss.get("ho") or []) if isinstance(x, dict) and x.get("id")]
+        if bang is None:
+            loi.append(f"G6 đã hiệu chỉnh đa so sánh ({ten_pp}, {len(ho)} phân tích) mà §III không có bảng "
+                       f"«{TIEU_DE_DA_SO_SANH_G6}»")
+        else:
+            khop = 0
+            for x in ho:
+                dong = [r for r in bang if f"`{x['id']}`" in r]
+                can = [so_p_ban_thao(x.get("p_tho")), so_p_ban_thao(x.get("p_hieu_chinh"))]
+                if not dong:
+                    loi.append(f"bảng p hiệu chỉnh thiếu dòng «{x['id']}»")
+                elif any(c is None for c in can):
+                    loi.append(f"chỉ mục G6 ghi p không hợp lệ cho «{x['id']}» — chạy lại chay_sap_g6")
+                else:
+                    # ô p = 0 của G6 mang chỉ dẫn «[CẦN KẾT QUẢ THẬT — … p < 0,001…]» phía sau số — so phần số
+                    o = [c.split(" [CẦN")[0].strip() for c in dong[0].strip().strip("|").split("|")]
+                    if o[1:3] != can:
+                        loi.append(f"«{x['id']}»: bảng ghi p {o[1:3]} ≠ chỉ mục G6 {can}")
+                    else:
+                        khop += 1
+            dat.append(f"bảng {ten_pp}: {khop}/{len(ho)} dòng khớp chỉ mục G6")
+    elif tt == "KHONG_TINH_DUOC":
+        xem.append(f"G6 không tính được p hiệu chỉnh ({dss.get('ly_do') or 'không rõ lý do'}) — chưa đo được")
+    if loi:
+        return {"status": "BLOCK", "evidence": "đa so sánh SAP §8: " + "; ".join(loi[:4])}
+    if xem:
+        return {"status": "REVIEW", "evidence": "đa so sánh SAP §8: " + "; ".join(xem)}
+    return {"status": "PASS", "evidence": "đa so sánh SAP §8: " + ("; ".join(dat) if dat else
+                                                                   "không có phân tích thăm dò/họ hiệu chỉnh")}
 
 
 TEP_DAC_TA_G6 = "G6_DAC_TA_SAP.json"   # đặc tả SAP G6 (tools/chay_sap_g6.py) — danh sách phân tích SAP cam kết
