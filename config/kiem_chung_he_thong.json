@@ -382,7 +382,8 @@
   "R-29": {
    "test": [
     "tests/test_yeu_cau_hoan_thien_20261207.py",
-    "tests/test_governor_lop_he_song_20261205.py"
+    "tests/test_governor_lop_he_song_20261205.py",
+    "tests/test_governor_lop_he_20261203.py"
    ],
    "test_goc": [
     "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
