@@ -174,6 +174,11 @@ của bác sĩ: hỏi trước, đưa con số ước tính. Kết quả ở `ex
   PMID trong toàn văn, hoặc ≥ 60% cặp từ của tiêu đề TLTK). Không ghi đè; ghi biên nhận `CHEP_TU_ENDNOTE.jsonl` kèm SHA-256.
   Dòng «khong_xac_minh_dinh_danh» = đọc trang đầu PDF đối chiếu tay (có thể EndNote gắn nhầm bài) — không chép ép. Chạy khi
   OneDrive 🟢 (`tools/sync_safety_check.py`), vì chép hàng loạt PDF vào cây OneDrive lúc log đồng bộ đang nóng làm nặng thêm.
+  `--ocr` (07/12/2026; chạy khô mặc định, `--ap-dung` mới ghi): PDF trong thư mục đề tài là bản QUÉT không lớp chữ (vd
+  quyết định Bộ Y tế) ⇒ nhận dạng chữ bằng Vision của macOS, ghi tệp kèm `<pdf>.ocr.json` (băm SHA-256 của PDF; PDF gốc
+  giữ nguyên). Phép đo số liệu dùng lớp chữ này khi băm trùng và ô ma trận ghi rõ «đối chiếu trên lớp chữ OCR». Chữ OCR
+  do máy nhận dạng, có thể sai dấu: vế «chưa thấy» trên bản quét phải đọc ảnh trang; trích nguyên văn khi phân xử vẫn lấy
+  từ ảnh trang. Máy không OCR được (không phải macOS, thiếu `swift`) ⇒ mã 2 «không đo được», không bao giờ báo xong.
 - Biên nhận A12 metadata (từ 20/11/2026) mang `n_authors`, `authors_6`, `journal_abbr`, `volume`, `issue`, `pages` ⇒
   danh mục dựng từ đó (G10, bộ sinh đề cương) đúng Vancouver/NLM; K13 của `kiem_de_cuong_nop_hoi_dong.py` chặn mục lệch.
   Biên nhận cũ chưa có các khoá này ⇒ chạy lại `check_citations.py --study <mã>` rồi mới trông vào K13.
