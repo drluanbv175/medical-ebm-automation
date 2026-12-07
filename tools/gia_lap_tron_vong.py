@@ -1566,7 +1566,7 @@ class TronVong:
                                                           "clean_dataset_path", "query_log")}
         self._van_hanh_g5()
         self._chot_dmp()
-        nay = self.hom_nay.isoformat()
+        nay = self._ngay_khoa()
         tham = ["--study", self.study, "--clean-data", str(self.out / str(bc.get("clean_dataset_path") or "")),
                 "--dictionary", str(tu_dien), "--cleaning-report", str(self.out / "DATA_CLEANING_report.json"),
                 "--operational-readiness", str(self.out / "G5_OPERATIONAL_READINESS.json"), "--lock-date", nay,
@@ -1890,6 +1890,17 @@ class TronVong:
                 elif ln.startswith("# "):
                     dong[i] = re.sub(r"\s*\(?\bDRAFT\b\)?", " (ĐÃ CHỐT KHI KHOÁ)", ln)
             p.write_text("\n".join(dong) + "\n", encoding="utf-8", newline="\n")
+
+    def _ngay_khoa(self) -> str:
+        """Ngày khoá dữ liệu (ISO) ghi ĐÚNG LÚC khoá: ngày muộn hơn giữa ngày bắt đầu lượt (`hom_nay`, test tiêm được)
+        và ngày máy hiện tại.
+
+        07/12/2026 (CI PR #548, kịch bản cohort_its chạy 23:47 → 00:07 UTC): ngày khoá từng là `hom_nay` cố định lúc BẮT
+        ĐẦU lượt, còn chữ ký G4 trên sổ cái mang giờ THẬT. Ký G4 sau nửa đêm ⇒ «ký G4 ngày 07/12 SAU ngày khoá dữ liệu
+        06/12» ⇒ chốt HARKing G4-HUMAN-06 hạ G4 khỏi PASS ⇒ ký G5 bị từ chối (khâu trước chưa khoá) ⇒ G6.5 sập. Dùng
+        ngày MÁY (không phải UTC) vì lock_analysis_dataset chặn ngày khoá ở tương lai theo giờ máy; ngày máy ở múi giờ
+        UTC+ không bao giờ sớm hơn ngày UTC của dấu thời gian sổ cái."""
+        return max(self.hom_nay, date.today()).isoformat()
 
     def _van_hanh_g5(self) -> None:
         """Quản lý dữ liệu khai hồ sơ vận hành G5 (phân quyền, sao lưu–phục hồi, lưu trữ, sai lệch đề cương, nhật ký

@@ -50,6 +50,22 @@
    "test": "tests/test_chia_manh_dot_bien_20261207.py"
   },
   {
+   "ma": "GL-NGAY-KHOA-MAX",
+   "chot": "[giả lập qua nửa đêm] ngày khoá dữ liệu theo đồng hồ lúc khoá, không phải ngày bắt đầu lượt",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        return max(self.hom_nay, date.today()).isoformat()",
+   "moi": "        return self.hom_nay.isoformat()",
+   "test": "tests/test_gia_lap_ngay_khoa_qua_nua_dem_20261207.py"
+  },
+  {
+   "ma": "GL-NGAY-KHOA-GOI",
+   "chot": "[giả lập qua nửa đêm] lệnh khoá của g5 nhận ngày khoá đúng lúc",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        nay = self._ngay_khoa()",
+   "moi": "        nay = self.hom_nay.isoformat()",
+   "test": "tests/test_gia_lap_ngay_khoa_qua_nua_dem_20261207.py"
+  },
+  {
    "ma": "K18-KHONG-SO-NO",
    "chot": "giả lập trượt khi bản thảo/báo cáo thiếu bất kỳ mục chuẩn nào (không sổ nợ)",
    "tep": "tools/kiem_gia_lap_16.py",
