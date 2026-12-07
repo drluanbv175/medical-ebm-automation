@@ -8928,6 +8928,30 @@
    "cu": "chinh=chinh, nhan=nhan, tom=tt)",
    "moi": "chinh=chinh, nhan=nhan)",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
+  },
+  {
+   "ma": "LQ-ALCOA-G5-MA-EMA",
+   "chot": "[quy chuẩn ALCOA++] G5 khai đúng mã tài liệu EMA của ALCOA++ (YC-19D)",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "\"(EMA/INS/GCP/112288/2023, mục 4.5)\",",
+   "moi": "\"(EMA, mục 4.5)\",",
+   "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
+  },
+  {
+   "ma": "LQ-ALCOA-G5-DU-THUOC-TINH",
+   "chot": "[quy chuẩn ALCOA++] phạm vi G5 ánh xạ đủ 10 thuộc tính ALCOA++",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "\"(G5-AUTO-09). Attributable/Contemporaneous/Legible",
+   "moi": "\"(G5-AUTO-09). Contemporaneous/Legible",
+   "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
+  },
+  {
+   "ma": "LQ-GRADE-G7-PMID",
+   "chot": "[quy chuẩn GRADE] G7 khai GRADE kèm đúng PMID bài gốc BMJ 2008 (YC-19D)",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "\"pmid\": \"18436948\"",
+   "moi": "\"pmid\": \"21195583\"",
+   "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
   }
  ]
 }
