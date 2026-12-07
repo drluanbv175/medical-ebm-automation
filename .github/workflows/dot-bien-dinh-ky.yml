@@ -3,6 +3,11 @@ name: dot-bien-dinh-ky
 # 23/11/2026 — bác sĩ duyệt đề xuất «kiểm đột biến chạy định kỳ để chốt không mục dần». Mỗi tuần áp từng đột biến trong
 # config/dot_bien_dinh_ky.json (làm yếu MỘT chốt quan trọng) và đòi test khai báo ĐỎ; đột biến sống sót / sổ lệch mã / nền
 # đỏ ⇒ job ĐỎ (tools/kiem_dot_bien_dinh_ky.py). Test trong sổ là test thuần Python — không cần R/SPSS/mạng.
+#
+# 07/12/2026 — chạy CẢ sổ trên một máy (729 mã ở nền, 35–61 phút) chạm trần 60 phút: lượt PR #542 bị HUỶ ở phút 60.
+# Chia sổ thành 4 mảnh chạy song song theo tệp test (tools/chia_manh_dot_bien.py: hợp các mảnh = cả sổ, mảnh rỗng ⇒
+# ĐỎ). Số mảnh lấy từ chính ma trận (strategy.job-total) nên thêm/bớt mảnh không thể bỏ sót phần nào của sổ. Job
+# «dot-bien» gom kết quả: một mảnh đỏ/huỷ/bỏ qua ⇒ ĐỎ.
 
 on:
   schedule:
@@ -12,13 +17,19 @@ on:
     paths:
       - "config/dot_bien_dinh_ky.json"
       - "tools/kiem_dot_bien_dinh_ky.py"
+      - "tools/chia_manh_dot_bien.py"
       - ".github/workflows/dot-bien-dinh-ky.yml"
 
 permissions:
   contents: read
 
 jobs:
-  dot-bien:
+  manh:
+    name: dot-bien mảnh ${{ matrix.manh }}
+    strategy:
+      fail-fast: false
+      matrix:
+        manh: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -40,5 +51,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.lock.txt
 
-      - name: Kiểm đột biến theo sổ
-        run: python tools/kiem_dot_bien_dinh_ky.py --tai-cho   # bản checkout CI dùng một lần
+      - name: Kiểm đột biến theo sổ (một mảnh)
+        run: |
+          MA=$(python tools/chia_manh_dot_bien.py --so-manh ${{ strategy.job-total }} --manh ${{ strategy.job-index }})
+          python tools/kiem_dot_bien_dinh_ky.py --tai-cho --chi "$MA"   # bản checkout CI dùng một lần
+
+  dot-bien:
+    name: dot-bien
+    if: always()
+    needs: [manh]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Mọi mảnh phải xanh (huỷ/bỏ qua cũng là ĐỎ)
+        env:
+          KET_QUA: ${{ needs.manh.result }}
+        run: |
+          [ "$KET_QUA" = "success" ] || { echo "mảnh đột biến: $KET_QUA" >&2; exit 1; }
+          echo "✅ mọi mảnh của sổ đột biến đều bắt được hết đột biến"

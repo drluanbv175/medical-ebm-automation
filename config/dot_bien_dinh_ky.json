@@ -10,6 +10,62 @@
    "test": "tests/test_khong_thong_tin_20261123.py"
   },
   {
+   "ma": "DB-MANH-NHOM",
+   "chot": "[chia mảnh đột biến] gom theo TỆP TEST (lượt nền mỗi tệp chạy một lần)",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "        nhom.setdefault(m[\"test\"], []).append(i)\n",
+   "moi": "        nhom.setdefault(m[\"ma\"], []).append(i)\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-LPT",
+   "chot": "[chia mảnh đột biến] nhóm nặng vào mảnh NHẸ nhất (cân tải LPT)",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "        k = min(range(so_manh), key=lambda j: (tai[j], j))\n",
+   "moi": "        k = max(range(so_manh), key=lambda j: (tai[j], j))\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-RONG",
+   "chot": "[chia mảnh đột biến] mảnh rỗng ⇒ mã 2 (không để --chi rỗng rơi về chạy cả sổ)",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    if not manh:\n        print(f\"⛔ mảnh {a.manh}/{a.so_manh} rỗng",
+   "moi": "    if False:\n        print(f\"⛔ mảnh {a.manh}/{a.so_manh} rỗng",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-TRUNG",
+   "chot": "[chia mảnh đột biến] mã trùng trong sổ ⇒ từ chối",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    if trung:\n        raise ChiaLoi(",
+   "moi": "    if False:\n        raise ChiaLoi(",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "DB-MANH-KHOANG",
+   "chot": "[chia mảnh đột biến] chỉ số mảnh ngoài 0…N−1 ⇒ mã 2",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    if not 0 <= a.manh < a.so_manh:\n",
+   "moi": "    if not 0 <= a.manh <= a.so_manh:\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  },
+  {
+   "ma": "GL-NGAY-KHOA-MAX",
+   "chot": "[giả lập qua nửa đêm] ngày khoá dữ liệu theo đồng hồ lúc khoá, không phải ngày bắt đầu lượt",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        return max(self.hom_nay, date.today()).isoformat()",
+   "moi": "        return self.hom_nay.isoformat()",
+   "test": "tests/test_gia_lap_ngay_khoa_qua_nua_dem_20261207.py"
+  },
+  {
+   "ma": "GL-NGAY-KHOA-GOI",
+   "chot": "[giả lập qua nửa đêm] lệnh khoá của g5 nhận ngày khoá đúng lúc",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        nay = self._ngay_khoa()",
+   "moi": "        nay = self.hom_nay.isoformat()",
+   "test": "tests/test_gia_lap_ngay_khoa_qua_nua_dem_20261207.py"
+  },
+  {
    "ma": "K18-KHONG-SO-NO",
    "chot": "giả lập trượt khi bản thảo/báo cáo thiếu bất kỳ mục chuẩn nào (không sổ nợ)",
    "tep": "tools/kiem_gia_lap_16.py",
@@ -5834,6 +5890,38 @@
    "test": "tests/test_tang_toc_lane_windows_20261206.py"
   },
   {
+   "ma": "XDC-BO-BAN-SAO-LUU",
+   "chot": "[cửa ra Word] --study bỏ bản sao lưu .bak cạnh artifact gốc — không sinh Word rác từ bản lưu trữ",
+   "tep": "tools/xuat_docx_chuan.py",
+   "cu": "                  if MAU_ARTIFACT.match(p.name) and not BAN_SAO_LUU_RE.search(p.name))",
+   "moi": "                  if MAU_ARTIFACT.match(p.name))",
+   "test": "tests/test_xuat_docx_chuan_20260902.py"
+  },
+  {
+   "ma": "CTB-MA-MUI-TEN",
+   "chot": "[làm sạch ký tự] run mã vẫn theo luật chung mũi tên «đến» (bác sĩ 17/10/2026)",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "        t = doi_mui_ten(r.text)",
+   "moi": "        t = r.text",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
+   "ma": "CTB-DOI-MUI-TEN-THAN-BAI",
+   "chot": "[làm sạch ký tự] thân bài đổi mũi tên qua nguồn chung doi_mui_ten",
+   "tep": "tools/chuan_trinh_bay.py",
+   "cu": "    out = doi_mui_ten(out)",
+   "moi": "    out = out",
+   "test": "tests/test_chuan_trinh_bay_20260901.py"
+  },
+  {
+   "ma": "KTB-W3",
+   "chot": "[bộ đo] W3 mũi tên còn trong run mã của Word",
+   "tep": "tools/kiem_trinh_bay_nghien_cuu.py",
+   "cu": "            if _la_run_ma(r) and CTB.MUI_TEN_RE.search(r.text):",
+   "moi": "            if False:",
+   "test": "tests/test_cua_ra_word_cau_truc_20261206.py"
+  },
+  {
    "ma": "COX-SK-GOI",
    "chot": "[Cox su_kien] main gọi ap_su_kien_cox sau ma trận",
    "tep": "tools/run_g6_auto.py",
@@ -5992,6 +6080,46 @@
    "cu": "    if args.time and args.event and str(args.time).strip().lower() == str(args.event).strip().lower():",
    "moi": "    if False:",
    "test": "tests/test_g6_cox_su_kien_20261206.py"
+  },
+  {
+   "ma": "KDB-RONG-MA-VANG",
+   "chot": "[kiểm đột biến] mã --chi vắng khỏi sổ của bản được đo được giữ lại để báo ⚪",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        ma_vang = [ma for ma in dict.fromkeys(chi) if ma not in co]\n",
+   "moi": "        ma_vang = []\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
+  },
+  {
+   "ma": "KDB-RONG-MA-VANG-THOAT",
+   "chot": "[kiểm đột biến] một phần mã --chi vắng ⇒ mã 2, không phải 0",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if ket.get(\"ma_vang\") or not ket[\"ket_qua\"]:\n",
+   "moi": "    if not ket[\"ket_qua\"]:\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
+  },
+  {
+   "ma": "KDB-RONG-0-DOT-BIEN",
+   "chot": "[kiểm đột biến] 0 đột biến đã chạy ⇒ mã 2, không bao giờ «mọi đột biến bị bắt»",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if ket.get(\"ma_vang\") or not ket[\"ket_qua\"]:\n",
+   "moi": "    if ket.get(\"ma_vang\"):\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
+  },
+  {
+   "ma": "KDB-RONG-CHUA-COMMIT",
+   "chot": "[kiểm đột biến] mã chỉ có trong sổ chưa commit ⇒ gợi ý commit rồi chạy lại",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        ket[\"chua_commit\"] = ma_chi_o_thu_muc_lam_viec(goc, ket[\"ma_vang\"])\n",
+   "moi": "        ket[\"chua_commit\"] = []\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
+  },
+  {
+   "ma": "KDB-RONG-TIEN-TO",
+   "chot": "[kiểm đột biến] mã --chi là tiền tố ⇒ gợi ý mã đầy đủ, cả khi đo trên worktree tạm",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        goi_y = {ma: goi_y_tien_to(co, ma) for ma in ma_vang}\n",
+   "moi": "        goi_y = {}\n",
+   "test": "tests/test_kiem_dot_bien_rong_20261207.py"
   },
   {
    "ma": "M2-G6-IPCW",

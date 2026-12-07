@@ -211,7 +211,8 @@ def _set_active_profile(profile: Optional[Dict]) -> None:
 # Regex tách inline: `mã` / **đậm** / *nghiêng* / [nhãn ...]
 # 06/12/2026: thêm `mã` ĐỨNG ĐẦU (mã có thể chứa «*», «[») — trước đây dấu «`» in nguyên vào Word (đo 06/12: 420
 # đoạn của Word artifact hai đề tài thật còn «`»). Mã in phông `FONT_MA` (khớp `chuan_trinh_bay.FONT_MA_NGUON`) để bộ
-# làm sạch chữ (`_la_run_ma`) để nguyên tên tệp/khoá/lệnh — không đổi «→» thành «đến» bên trong mã.
+# làm sạch chữ (`_la_run_ma`) để nguyên tên tệp/khoá/lệnh — TRỪ mũi tên: luật chung «→» thành «đến» (bác sĩ 17/10/2026)
+# áp cả trong mã (`chuan_trinh_bay.doi_mui_ten`, 07/12/2026).
 _INLINE_RE = re.compile(r"(`[^`\n]+`|\*\*\*.+?\*\*\*|\*\*.+?\*\*|\*[^*].*?\*|\[[^\]]+\])")
 FONT_MA = "Consolas"
 # Nhãn cần tô nổi bật (đầu chuỗi trong ngoặc vuông).

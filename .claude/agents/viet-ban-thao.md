@@ -185,7 +185,12 @@ Kết: **"Cần bác sĩ kiểm chứng."**
   (vd «± 1,96 × độ lệch chuẩn»): bộ tự kiểm số G6 (`kiem_so_trich_g6`) coi đó là số bịa và LOẠI CẢ bản nháp Kết quả —
   lượt 07/12 G7 vẫn PASS nhưng §3 chỉ còn khung «chưa có thông tin», K18 báo thiếu STROBE 14b/15/17. Đọc
   `G7_checkpoint.json → ket_qua_g6.da_dung_nhap`; false ⇒ đọc `ly_do`, sửa bộ dựng tại nguồn. Nhãn «ước lượng chính»
-  chỉ gắn khi tóm tắt cùng cặp phương pháp A, B với đặc tả vai «chinh».
+  chỉ gắn khi tóm tắt cùng cặp phương pháp A, B với đặc tả vai «chinh». GRRAS 2011 trên bản thảo (07/12/2026): bộ
+  sinh G7 (`_khoi_grras_g7`) chép nguyên văn khối biến thể G1 `phuong_phap_thu`/`phuong_phap_so_sanh` vào Phương pháp
+  §3 (tên + mô tả từng phương pháp cùng một dòng — mục 2) và lời khai tác giả `gate_params.G7.measurement_conduct_actual`
+  vào cuối Kết quả (số người đo THỰC TẾ, đặc điểm, số lần đo đã thực hiện theo nhật ký đo — mục 11–12). Giao tác giả
+  khai từ nhật ký đo; agent KHÔNG chép số đã định `nguoi_do_lap_lai` thành số đã thực hiện; vắng ⇒ ô [CẦN], K18 báo
+  thiếu GRRAS 11/12. Mục 15 (kết quả chi tiết ở tài liệu bổ sung) chỉ cảnh báo vì chuẩn ghi «if possible».
 - A12 qua `run_g10_assemble.citation_verification_ok` (biên nhận có chữ ký, phủ mọi PMID của bản thảo).
 - `gate_params.G7` là CHUỖI nội dung thật: title, authors, 5 khai báo ICMJE, target_journal; xác nhận đọc lại gắn
   `dau_van_tay_chot` mà báo cáo G7 in ra (sửa bản thảo sau xác nhận ⇒ hết hiệu lực).

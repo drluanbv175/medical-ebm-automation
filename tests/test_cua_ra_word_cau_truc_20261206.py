@@ -75,13 +75,15 @@ def test_khuon_tieu_de_muc_luc_khong_tu_liet_ke(tmp_path):
 
 def test_ma_noi_dong_phong_ma_khong_dau_va_chuan_chu_ca_doan(tmp_path):
     md = ('Bệnh nhân KHÔNG ghi vào `study_meta.json → gate_params` mà "đúng chỗ"; **đã ghi `ma_hai`** và '
-          "[CẦN XÁC NHẬN `MASS::polr`] còn dấu ` lẻ.\n")
+          "lọc khung bằng `[─-╿]`; [CẦN XÁC NHẬN `MASS::polr`] còn dấu ` lẻ.\n")
     d = _dung(tmp_path, md)
     runs = [r for p in d.paragraphs for r in p.runs]
     assert not any("`" in r.text for r in runs), [r.text for r in runs]
     ma = {r.text: r for r in runs if r.font.name == M2D.FONT_MA}
-    assert set(ma) == {"study_meta.json → gate_params", "ma_hai", "MASS::polr"}   # chữ trong mã giữ nguyên «→»
-    assert ma["ma_hai"].font.bold and not ma["study_meta.json → gate_params"].font.italic
+    # Chữ trong mã giữ NGUYÊN VĂN (regex «[─-╿]» không bị gỡ ký tự khung) — TRỪ mũi tên: luật chung «→» thành «đến»
+    # của bác sĩ (17/10/2026) áp cho mọi Word cổng, kể cả trong mã (07/12/2026; bản 06/12 lỡ giữ «→»).
+    assert set(ma) == {"study_meta.json đến gate_params", "ma_hai", "MASS::polr", "[─-╿]"}, set(ma)
+    assert ma["ma_hai"].font.bold and not ma["study_meta.json đến gate_params"].font.italic
     chu = d.paragraphs[0].text
     assert "không ghi" in chu and "“đúng chỗ”" in chu                         # chuẩn chữ vẫn chạy trên cả đoạn
     assert KTB.loi_cau_truc_word(d) == []
@@ -102,7 +104,7 @@ def test_ghi_chu_trong_khong_in_va_noi_dong_ngat_cung(tmp_path):
     chu = [p.text for p in d.paragraphs if p.text.strip()]
     assert ">" not in [c.strip() for c in chu]
     assert any("để bác sĩ viết tiếp câu." in c for c in chu)
-    assert any(r.text == "a → b" and r.font.name == M2D.FONT_MA for p in d.paragraphs for r in p.runs)
+    assert any(r.text == "a đến b" and r.font.name == M2D.FONT_MA for p in d.paragraphs for r in p.runs)
     assert "Câu thường bị ngắt ở giữa dòng." in chu
     assert "Dòng riêng" in chu and "Viết hoa là dòng riêng." in chu            # dòng mở bằng chữ hoa không nối
     assert KTB.loi_cau_truc_word(d) == []
@@ -211,3 +213,17 @@ def test_moi_cong_ra_word_qua_cua_ra_chung(tmp_path, monkeypatch, mo_dun, ham, k
     d = docx.Document(str(goi[0]))
     assert KTB.loi_cau_truc_word(d) == []
     assert len(d.tables) == 1 and any(_cap(p) == "0" for p in d.paragraphs)
+
+
+def test_w3_bo_do_bat_mui_ten_con_trong_ma(tmp_path):
+    """W3 (07/12/2026): Word có «→» trong run phông mã ⇒ bộ đo báo — luật chung «→» thành «đến» (bác sĩ 17/10/2026) áp
+    cho mọi Word cổng, kể cả trong mã; luật K bỏ qua run mã nên trước đây «→» trong mã xanh giả."""
+    from docx import Document
+    d = Document()
+    p = d.add_paragraph("Đã ghi trong ")
+    r = p.add_run("study_meta.json → gate_params.G0")
+    r.font.name = M2D.FONT_MA
+    w3 = [x for x in KTB.loi_cau_truc_word(d) if x.startswith("W3")]
+    assert len(w3) == 1 and "study_meta.json" in w3[0], w3
+    r.text = "study_meta.json đến gate_params.G0"
+    assert not [x for x in KTB.loi_cau_truc_word(d) if x.startswith("W3")]

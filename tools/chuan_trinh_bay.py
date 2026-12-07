@@ -60,6 +60,23 @@ def _la_ky_tu_ve(ch: str) -> bool:
 O_KIEM_MAU = ("☐", "☑", "☒")
 
 
+#: mũi tên mà luật chung đổi thành chữ (`doi_mui_ten`) — bộ đo dùng chung để bắt mũi tên còn sót (W3)
+MUI_TEN_RE = re.compile(r"[→⟶➜➔⇒↳←↔]")
+
+
+def doi_mui_ten(s: str) -> str:
+    """LUẬT CHUNG đổi mũi tên thành chữ — MỘT nguồn cho thân bài lẫn mã nội dòng.
+
+    Bác sĩ quyết 17/10/2026 (hai lần, đã biết số đo lệch nghĩa trên C1a gồm cả đường dẫn khoá): «→» thành « đến » cho
+    MỌI Word cổng G0–G10 và đề cương nộp, không bảo vệ mũi tên ở chỗ nào. 07/12/2026: cửa ra Word (06/12) lỡ để nguyên
+    «→» bên trong `mã` (12 chỗ trên Word dựng lại của hai đề tài thật) ⇒ áp lại luật chung cho run mã. Nuốt khoảng
+    trắng hai bên để không sinh khoảng trắng đôi."""
+    s = re.sub(r"[ \t]*[→⟶➜➔][ \t]*", " đến ", s)
+    s = re.sub(r"[ \t]*⇒[ \t]*", " suy ra ", s)
+    s = re.sub(r"[ \t]*[↳←][ \t]*", " ", s)
+    return re.sub(r"[ \t]*↔[ \t]*", " - ", s)
+
+
 def lam_sach_van_ban(text: str, giu_o_kiem: bool = False) -> str:
     """Chuyển văn bản artifact sang dạng trình bày tài liệu khoa học.
 
@@ -90,11 +107,7 @@ def lam_sach_van_ban(text: str, giu_o_kiem: bool = False) -> str:
         if giu_o_kiem and k in O_KIEM_MAU:
             continue
         out = out.replace(k, _THAY_KY_HIEU[k])
-    # Mũi tên: nuốt khoảng trắng hai bên để không sinh space đôi
-    out = re.sub(r"[ \t]*[→⟶➜➔][ \t]*", " đến ", out)
-    out = re.sub(r"[ \t]*⇒[ \t]*", " suy ra ", out)
-    out = re.sub(r"[ \t]*[↳←][ \t]*", " ", out)
-    out = re.sub(r"[ \t]*↔[ \t]*", " - ", out)
+    out = doi_mui_ten(out)
     for ch in _BO_HAN:
         out = out.replace(ch, "")
     out = out.replace("️", "").replace("​", "")
@@ -719,7 +732,12 @@ def _run_chua_ma_truong(r: Any) -> bool:
 def _lam_sach_run(r: Any, giu_o_kiem: bool = False) -> None:
     """Làm sạch một run — chỉ ghi lại khi văn bản THẬT SỰ đổi và run không mang
     mã trường (mỗi lần gán là một lần dựng lại run, không gán vô cớ).
-    06/12/2026: run MÃ (phông mã — tên tệp, khoá, lệnh do cửa ra in từ `mã`) giữ nguyên văn, như lượt chuẩn chữ."""
+    06/12/2026: run MÃ (phông mã — tên tệp, khoá, lệnh do cửa ra in từ `mã`) giữ nguyên văn, như lượt chuẩn chữ.
+    07/12/2026: TRỪ mũi tên — luật chung «→» thành «đến» áp cho MỌI Word cổng, kể cả trong mã (`doi_mui_ten`)."""
+    if r.text and _la_run_ma(r) and not _run_chua_ma_truong(r):
+        t = doi_mui_ten(r.text)
+        if t != r.text:
+            r.text = t
     if not r.text or _run_chua_ma_truong(r) or _la_run_ma(r):
         return
     sach = lam_sach_van_ban(r.text, giu_o_kiem=giu_o_kiem)
