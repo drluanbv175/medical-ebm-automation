@@ -2972,6 +2972,20 @@
     "nt:trung_thuc": "chưa đọc được nguồn chính thức thì không ghi ngày rà soát — để là việc cần rà"
    }
   },
+  "yeu_cau_hoan_thien.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Sổ yêu cầu hoàn thiện của bác sĩ (R-29): mỗi yêu cầu có lời bác sĩ nguyên văn + phép đo máy tất định (AST · JSON · kịch bản trọn vòng · khung cổng · sổ engine); tự TÍNH DAT · HONG · CHO_BAC_SI · KHONG_DO_DUOC — lớp thứ tư của Research Governor, chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_yeu_cau_hoan_thien_20261207.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "trạng thái do máy tính từ mã sống, không ghi tay; ánh xạ engine phải trỏ tới hàm thật (AST)",
+    "tong:dat_chuan": "chỉ báo «hoàn thiện» khi phép đo ĐẠT; lời báo cáo, bộ nhớ, dòng chỉ mục không phải phép đo",
+    "nt:trung_thuc": "mục chờ bác sĩ chỉ khi dự thảo + gói 8 thành phần đã có thật; đóng theo quyết định chỉ khi có lời bác sĩ nguyên văn"
+   }
+  },
   "cua_vao_cong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",

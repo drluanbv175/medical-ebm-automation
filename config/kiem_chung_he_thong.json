@@ -385,6 +385,78 @@
     "KC-R28-GOV-MA-THOAT",
     "KC-R28-GOV-LOI-DO"
    ]
+  },
+  "R-29": {
+   "test": [
+    "tests/test_yeu_cau_hoan_thien_20261207.py",
+    "tests/test_governor_lop_he_song_20261205.py",
+    "tests/test_governor_lop_he_20261203.py"
+   ],
+   "test_goc": [
+    "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
+   ],
+   "dot_bien": [
+    "KC-R29-CHO-KHONG-DU-THAO",
+    "KC-R29-DOCSTRING",
+    "KC-R29-ENGINE-ANH-XA-MOT-PHAN",
+    "KC-R29-ENGINE-TEST",
+    "KC-R29-GIOI-HAN",
+    "KC-R29-GOC-VANG",
+    "KC-R29-GOP-XAU-NHAT",
+    "KC-R29-GOV-DEM-DAT",
+    "KC-R29-GOV-NGUOI-LA",
+    "KC-R29-GOV-NGUOI-MAT",
+    "KC-R29-GOV-TONG-NGUOI",
+    "KC-R29-HOAN-QUA-HAN",
+    "KC-R29-LOAI-LA",
+    "KC-R29-MA-THOAT",
+    "KC-R29-QD-KHONG-LOI",
+    "KC-R29-THIEU-LOI-BAC-SI",
+    "KC-R29-VONG",
+    "KC-LOP-HE-GOV-TRANG-THAI-LA"
+   ],
+   "dot_bien_goc": [
+    {
+     "ma": "KC-R29-GOC-NGUOI-SONG",
+     "chot": "[R-29 · hòm việc] việc 👤 sống của lớp hệ thống ⇒ dòng bác sĩ ưu tiên 3",
+     "tep": "tools/tu_de_xuat_viec.py",
+     "cu": "        for x in song[\"viec_nguoi\"]:",
+     "moi": "        for x in []:",
+     "test": "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
+    },
+    {
+     "ma": "KC-R29-GOC-NGUOI-TUAN",
+     "chot": "[R-29 · hòm việc] việc 👤 toàn hệ của lượt tuần không bị bỏ",
+     "tep": "tools/tu_de_xuat_viec.py",
+     "cu": "    for x in kq.get(\"viec_nguoi_chung\") or []:",
+     "moi": "    for x in []:",
+     "test": "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
+    },
+    {
+     "ma": "KC-R29-GOC-NGUOI-KHUON",
+     "chot": "[R-29 · hòm việc] viec_nguoi sai khuôn ⇒ không tin kết quả sống",
+     "tep": "tools/tu_de_xuat_viec.py",
+     "cu": "            or not all(isinstance(x, dict) for x in kq[\"viec_nguoi\"])):",
+     "moi": "            or False):",
+     "test": "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
+    },
+    {
+     "ma": "KC-R29-GOC-TAP-NGUON",
+     "chot": "[R-29 · hòm việc] lớp yeu_cau_hoan_thien thuộc tập lớp hệ thống (số sống thay ảnh chụp)",
+     "tep": "tools/tu_de_xuat_viec.py",
+     "cu": "NGUON_LOP_HE_GOVERNOR = frozenset({\"kiem_chung_he_thong\", \"giam_sat_agent\", \"lop_quy_chuan\", \"yeu_cau_hoan_thien\"})",
+     "moi": "NGUON_LOP_HE_GOVERNOR = frozenset({\"kiem_chung_he_thong\", \"giam_sat_agent\", \"lop_quy_chuan\"})",
+     "test": "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
+    },
+    {
+     "ma": "KC-R29-GOC-OBS-CHUNG",
+     "chot": "[R-29 · Obsidian] trang Việc đang chờ hiện việc 👤 toàn hệ khi hòm việc không đọc được",
+     "tep": "tools/obsidian_viec_cho.py",
+     "cu": "        chung_nguoi = _chung_gov(gv, \"viec_nguoi_chung\", hv)",
+     "moi": "        chung_nguoi = []",
+     "test": "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
+    }
+   ]
   }
  }
 }

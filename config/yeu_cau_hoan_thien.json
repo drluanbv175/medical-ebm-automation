@@ -1,0 +1,1118 @@
+{
+ "schema": "ebm.yeu_cau_hoan_thien/1",
+ "cap_nhat": "2026-12-07",
+ "mo_ta": "SỔ YÊU CẦU HOÀN THIỆN CỦA BÁC SĨ — mỗi yêu cầu bác sĩ từng giao cho hệ nghiên cứu, kèm lời nguyên văn và PHÉP ĐO máy. Trạng thái do tools/yeu_cau_hoan_thien.py TÍNH, không ai ghi tay «đạt». Governor đọc như một lớp hệ thống ⇒ hòm việc hiện mọi mục chưa đạt ở mọi phiên. Thêm/sửa phép đo: sửa sổ + test; KHÔNG nới phép đo để xanh (§0.11). Lời duyệt (khoá duyet.da_duyet / duyet.quyet_dinh) chỉ ghi từ lời bác sĩ nói trong chat, nguyên văn. Cần bác sĩ kiểm chứng.",
+ "nguon": {
+  "ngay": "2026-12-07",
+  "cau_hoi_bac_si": "Đó là tất cả vấn đề được báo là giao hoàn thiện và báo là hoàn thiện không biết đã đúng và trung thực chưa",
+  "chi_thi": "Thực hiện tất cả các vấn đề hoàn thiện cho tôi đảm bảo sự trung thực và đừng để quên sau đó xây đi xây lại hệ thống mất thời gian;Tất cả đã có nguyên tắc hãy thực hiện đúng trung thực",
+  "bao_cao_doi_chieu": "audit/DOI-CHIEU-YEU-CAU-HOAN-THIEN-HE-NGHIEN-CUU_20261207.md (repo gốc)"
+ },
+ "yeu_cau": [
+  {
+   "ma": "YC-01",
+   "ten": "Nguyên tắc chuẩn mực cho từng cổng, từng agent, từng vấn đề",
+   "loi_bac_si": "Hệ thống nghiên cứu y khoa với các cổng,các Agent phải xây dựng nguyên tắc chuẩn mực cho từng cổng,từng Agent và từng vấn đề của hệ thống nghiên cứu",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "config/nguyen_tac_cong.json",
+     "duong": "cong",
+     "khoa": [
+      "G0",
+      "G1",
+      "G2",
+      "G3",
+      "G4",
+      "G5",
+      "G6",
+      "G7",
+      "G8",
+      "G9",
+      "G10"
+     ],
+     "truong": [
+      "ma",
+      "noi_dung",
+      "can_cu",
+      "tieu_chi"
+     ]
+    },
+    {
+     "loai": "json_truong",
+     "tep": "config/loai_van_de_nghien_cuu.json",
+     "duong": "loai",
+     "truong": [
+      "ma",
+      "agent_chu",
+      "agent_kiem"
+     ],
+     "toi_thieu": 12
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "goc:tools/enforce_agent_guardrails.py",
+      "goc:sync/khoa-nguyen-tac.json"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/nguyen_tac_cong.py kiem-phu"
+  },
+  {
+   "ma": "YC-02",
+   "ten": "Đề cương đạt 8 nguyên tắc; đọc từng câu từng chữ",
+   "loi_bac_si": "Đề cương nghiên cứu y khoa đảm bảo tiêu chuẩn trong từng cấu trúc đề cương nghiên cứu phải Tính trung thực và minh bạch (Integrity),Tính khoa học (Scientific Validity),Tính đạo đức (Ethical Conduct),Tính khách quan (Objectivity),Tính tái lập (Reproducibility),Tính hợp lệ và tin cậy (Validity & Reliability),Tôn trọng đối tượng nghiên cứu,Kiểm soát chất lượng liên tục;Đề cương được hoàn thiện phải đọc từng câu từng chữ giúp tôi để đảm bảo không có sự sai sót dù là lỗi nhỏ nhất.",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "config/nguyen_tac_cong.json",
+     "duong": "nguyen_tac_chung",
+     "khoa": [
+      "TT",
+      "KH",
+      "DD",
+      "KQ",
+      "TL",
+      "HL",
+      "TR",
+      "CL"
+     ],
+     "truong": []
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/tam_nguyen_tac_de_cuong.py",
+      "tools/so_doc_de_cuong.py"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/tam_nguyen_tac_de_cuong.py --study <mã>",
+   "gioi_han": "nhiều chốt K15/K17/K18 kiểm theo từ khoá và cấu trúc, không kiểm ngữ nghĩa; ô ⚪ của đề tài là do Hội đồng Khoa học chưa họp hoặc khâu chưa tới"
+  },
+  {
+   "ma": "YC-03",
+   "ten": "10 nguyên tắc giải quyết vấn đề",
+   "loi_bac_si": "Khi giải quyết bất kỳ vấn đề nào trong nghiên cứu y khoa (sai thiết kế, sai cỡ mẫu, thiên lệch, xung đột lợi ích, dữ liệu bất thường, kết quả không phù hợp...), nên tuân thủ các nguyên tắc :Dựa trên bằng chứng (Evidence-Based);Đặt quyền lợi người tham gia lên hàng đầu;Minh bạch và trung thực;Tìm nguyên nhân gốc (Root Cause Analysis);Hiệu chỉnh và phòng ngừa tái diễn;Đánh giá lại sau khi sửa;Kiểm soát thay đổi;Tính khách quan;Tuân thủ chuẩn quốc tế;Cải tiến liên tục.",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "config/loai_van_de_nghien_cuu.json",
+     "duong": "nguyen_tac_giai_quyet",
+     "truong": [],
+     "toi_thieu": 10
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/nguyen_tac_van_de.py"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/nguyen_tac_van_de.py tat-ca"
+  },
+  {
+   "ma": "YC-04",
+   "ten": "Nguyên tắc tổng; quay lại sửa → kiểm → khoá rồi mới đi tiếp",
+   "loi_bac_si": "Mỗi quyết định trong nghiên cứu phải dựa trên bằng chứng khoa học, được thực hiện một cách đạo đức, được kiểm chứng khách quan, và chỉ được chuyển sang bước tiếp theo khi bước hiện tại đã đạt chuẩn xác định trước. | Khi phát hiện một vấn đề không đúng trong quy trình thực hiện nghiên cứu thì hệ thống phải quay lại bước đó để sửa, kiểm tra lại, sau khi đạt chuẩn thì \"khóa\" bước đó và mới cho phép chuyển sang bước tiếp theo.",
+   "phep_do": [
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/chuan_khoa.py",
+      "tools/so_khoa.py",
+      "tools/capa.py"
+     ]
+    },
+    {
+     "loai": "lenh_con_ast",
+     "tep": "tools/chuan_khoa.py",
+     "lenh": [
+      "kiem",
+      "kiem-toan",
+      "trich-dan"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/chuan_khoa.py trich-dan --study <mã>",
+   "viec": 1
+  },
+  {
+   "ma": "YC-05",
+   "ten": "Phân vai: bác sĩ chốt đề tài, mục tiêu, số liệu thật; hệ làm phần còn lại",
+   "loi_bac_si": "Việc của tôi sẽ là chốt đề tài nghiên cứu,mục tiêu nghiên cứu và đưa số liệu thật vào;Việc của hệ thống và của bạn thực hiện các vấn đề còn lại cho tôi một sản phẩm nghiên cứu y khoa tốt nhất.",
+   "phep_do": [
+    {
+     "loai": "phu_thuoc",
+     "yeu_cau": [
+      "YC-12"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/governor_nghien_cuu.py hien-chuong",
+   "viec": 9
+  },
+  {
+   "ma": "YC-06",
+   "ten": "Mọi cổng xử lý được mọi vấn đề của mọi đề tài",
+   "loi_bac_si": "Tất cả các cổng nghiên cứu đã có thể đảm nhận tất cả các vấn đề để hoàn thành tất cả các  đề tài nghiên cứu y khoa một cách tốt nhất chưa",
+   "phep_do": [
+    {
+     "loai": "bien_the_tron_vong"
+    }
+   ],
+   "lenh": "GIA_LAP_TRON_VONG=1 python -m pytest tests/test_gia_lap_bien_the_kho_20261116.py",
+   "gioi_han": "17 phương pháp máy không tự chạy (hop_dong_sap.NGOAI_PHAM_VI) — hệ khai minh bạch và chỉ đường R; G5–G10 mới chứng minh trên giả lập, chưa trên đề tài thật",
+   "viec": 3
+  },
+  {
+   "ma": "YC-07",
+   "ten": "CAPA · Khoá · Vết kiểm toán · Quản lý rủi ro · Kho tri thức",
+   "loi_bac_si": "Đã xây dựng CAPA, Locking, Audit Trail, Risk Management và Knowledge Base giúp hệ thống nghiên cứu y khoa tự động, chuẩn hóa và có khả năng kiểm soát chất lượng.",
+   "phep_do": [
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/capa.py",
+      "tools/so_khoa.py",
+      "tools/vet_kiem_toan.py",
+      "tools/so_rui_ro.py",
+      "tools/kho_tri_thuc.py"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/vet_kiem_toan.py kiem --he-thong"
+  },
+  {
+   "ma": "YC-08",
+   "ten": "Nguyên tắc được khoá, chỉ bác sĩ được sửa",
+   "loi_bac_si": "Nguyên tắc của hệ thống,của các cổng,của các Agent được hoàn thiện và khóa chốt các nguyên tắc và chỉ tôi mới có quyền thay đổi và chỉnh sửa.",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "goc:sync/khoa-nguyen-tac.json",
+     "duong": "bo",
+     "truong": [
+      "ma"
+     ],
+     "toi_thieu": 7
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "goc:tools/khoa_nguyen_tac.py"
+     ]
+    }
+   ],
+   "lenh": "(repo gốc) python3 tools/khoa_nguyen_tac.py",
+   "gioi_han": "trạng thái khoá băm từng bộ do khoa_nguyen_tac.py đo ở pre-commit/CI; phép đo ở đây chỉ kiểm sổ khoá có đủ bộ"
+  },
+  {
+   "ma": "YC-09",
+   "ten": "Nguyên tắc duyệt; NTD-00 (đủ thông tin · tiêu chí rõ · khách quan · xem xét tác động)",
+   "loi_bac_si": "Xây dựng lại nguyên tắc duyệt các vấn đề của tôi | Nguyên tắc quan trọng nhất để duyệt đúng là: đủ thông tin + tiêu chí rõ ràng + đánh giá khách quan + xem xét tác động.Nên phải giải quyết trước tất cả các bước trên cho tôi một cách tốt nhất",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "goc:sync/nguyen-tac-duyet.json",
+     "duong": "nguyen_tac",
+     "truong": [
+      "ma",
+      "noi_dung",
+      "chot_may"
+     ],
+     "toi_thieu": 16
+    },
+    {
+     "loai": "json_duong",
+     "tep": "goc:sync/nguyen-tac-duyet.json",
+     "duong": "nguyen_tac.0.nguyen_van_bac_si"
+    }
+   ],
+   "lenh": "(repo gốc) python3 tools/nguyen_tac_duyet.py tat-ca"
+  },
+  {
+   "ma": "YC-10",
+   "ten": "Hệ nguyên tắc chuẩn mực đầy đủ",
+   "loi_bac_si": "Hệ thống đã xây dựng hệ thống các nguyên tắc chuẩn mực đầy đủ chưa",
+   "phep_do": [
+    {
+     "loai": "phu_thuoc",
+     "yeu_cau": [
+      "YC-15",
+      "YC-16",
+      "YC-19C"
+     ]
+    }
+   ]
+  },
+  {
+   "ma": "YC-11",
+   "ten": "Kết nối RStudio · SPSS · SmartPLS có nguyên tắc chuẩn",
+   "loi_bac_si": "Xây dựng kết nối Rstudio,Spss và Smartpls đã xây dựng nguyên tắc chuẩn và hoàn thiện chưa",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "config/nguyen_tac_phan_mem_thong_ke.json",
+     "duong": "nguyen_tac",
+     "truong": [
+      "ma",
+      "phan_mem",
+      "nguyen_tac",
+      "chot"
+     ],
+     "toi_thieu": 12
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/cau_noi_r.py",
+      "tools/cau_noi_spss.py"
+     ]
+    }
+   ],
+   "gioi_han": "SmartPLS cố ý KHÔNG nối theo quyết định bác sĩ 23/11/2026 (không có bản quyền, không có CLI/API) — PLS-SEM chạy bằng R; kiểm chéo SPSS/R chỉ để tư vấn (ranh giới 14/11)"
+  },
+  {
+   "ma": "YC-12",
+   "ten": "Research Governor điều phối thay bác sĩ — có vòng tự thi công việc 🤖",
+   "loi_bac_si": "Bây giờ hãy thiết kế một \"Research Governor Agent\" làm trung tâm điều phối toàn bộ 10 cổng.Agent này sẽ thay tôi chịu trách nhiều điều phối cả hệ thống nghiên cứu.Xây dựng một cách tốt nhất cho tôi,xây dựng từ bộ nguyên tắc (Principles), yêu cầu (Requirements) và chức năng nhiệm vụ rõ ràng.",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "config/research_governor.json",
+     "duong": "nguyen_tac",
+     "truong": [
+      "ma"
+     ]
+    },
+    {
+     "loai": "json_duong",
+     "tep": "config/research_governor.json",
+     "duong": "nhip.tu_thi_cong"
+    }
+   ],
+   "lenh": "python3 tools/governor_nghien_cuu.py hien-chuong",
+   "viec": 9,
+   "duyet": {
+    "du_thao": "goc:audit/GOI-QUYET-DINH-VONG-TU-THI-CONG-GOVERNOR_*.md",
+    "tham_quyen": "TQ-11"
+   }
+  },
+  {
+   "ma": "YC-13",
+   "ten": "ROS: Impact Analysis · Scoring Engine · Data Governance",
+   "loi_bac_si": "Nâng cấp hệ thống thành Research Operating System với Cơ chế đánh giá tác động giữa các cổng (Impact Analysis), hệ thống chấm điểm chất lượng nghiên cứu (Scoring Engine) và Data Governance.",
+   "phep_do": [
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/phan_tich_tac_dong.py",
+      "tools/cham_diem_nghien_cuu.py",
+      "tools/quan_tri_du_lieu.py"
+     ]
+    }
+   ],
+   "gioi_han": "cham_diem_nghien_cuu dùng thang NỘI BỘ (công cụ tự ghi rõ không phải chuẩn quốc tế)"
+  },
+  {
+   "ma": "YC-14",
+   "ten": "Cổng phân tích xử lý gần như mọi loại nghiên cứu (phương án b đã duyệt 05/12)",
+   "loi_bac_si": "Cổng Phân tích số liệu & Thống kê y khoa (Gate 9) trở thành một cổng có thể xử lý gần như mọi loại nghiên cứu y khoa.Mọi kết quả thống kê phải xuất phát từ dữ liệu đã được xác thực, sử dụng phương pháp phù hợp với câu hỏi nghiên cứu, kiểm soát sai lệch, có khả năng tái lập và có thể giải thích được về mặt khoa học lẫn lâm sàng.",
+   "phep_do": [
+    {
+     "loai": "xu_ly_gia_dinh"
+    },
+    {
+     "loai": "ast_chuoi",
+     "tep": [
+      "tools/run_g7_auto.py",
+      "tools/g7_quality_gate.py"
+     ],
+     "chuoi": [
+      "da_so_sanh"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/g6_quality_gate.py --study <mã>",
+   "gioi_han": "17 phương pháp ngoài phạm vi máy (hop_dong_sap.NGOAI_PHAM_VI) — khai minh bạch, chỉ đường R; KHÔNG làm Đ5b (bác sĩ 05/12)",
+   "viec": 2
+  },
+  {
+   "ma": "YC-15",
+   "ten": "Mỗi cổng: 1 nguyên tắc tối cao · 3–7 nguyên tắc vận hành · hướng hoàn thiện (khung G1–G10 của bác sĩ)",
+   "loi_bac_si": "Nếu xây dựng Hệ thống Nghiên cứu Y khoa 10 Cổng, tôi khuyên mỗi cổng chỉ nên có: 1 Nguyên tắc tối cao (Supreme Principle) · 3-7 Nguyên tắc vận hành · Hướng hoàn thiện (Improvement Path). Như vậy hệ thống sẽ nhất quán và dễ mở rộng.",
+   "phep_do": [
+    {
+     "loai": "khung_cong"
+    }
+   ],
+   "lenh": "python3 tools/nguyen_tac_cong.py kiem-phu",
+   "viec": 7,
+   "duyet": {
+    "du_thao": "goc:audit/GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_*.md",
+    "tham_quyen": "TQ-11 (KNT-03 đang khoá)"
+   }
+  },
+  {
+   "ma": "YC-16",
+   "ten": "5 nguyên tắc xuyên suốt: Scientific Validity · Ethical Compliance · Reproducibility · Traceability · Transparency",
+   "loi_bac_si": "5 Nguyên tắc xuyên suốt toàn bộ 10 cổng. Mọi cổng đều phải kiểm tra: 1. Scientific Validity 2. Ethical Compliance 3. Reproducibility 4. Traceability 5. Transparency",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "config/nguyen_tac_cong.json",
+     "duong": "nguyen_tac_xuyen_suot",
+     "khoa": [
+      "SCIENTIFIC_VALIDITY",
+      "ETHICAL_COMPLIANCE",
+      "REPRODUCIBILITY",
+      "TRACEABILITY",
+      "TRANSPARENCY"
+     ],
+     "truong": [
+      "ten",
+      "anh_xa_chung",
+      "phep_do"
+     ]
+    }
+   ],
+   "viec": 7,
+   "duyet": {
+    "du_thao": "goc:audit/GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_*.md",
+    "tham_quyen": "TQ-11 (KNT-03 đang khoá)"
+   }
+  },
+  {
+   "ma": "YC-17",
+   "ten": "Hướng hoàn thiện từng cổng — các engine bác sĩ liệt kê",
+   "loi_bac_si": "Hướng hoàn thiện: Tích hợp FINER · AI tìm Research Gap · AI đánh giá mức độ mới · PICO Engine · PECO Engine · Auto Question Refinement · PubMed Agent · PRISMA Agent · Evidence Mapping · SMART Validator · Objective Alignment Score · STROBE Engine · CONSORT Engine · Design Recommendation Engine · Sample Size Calculator · Sampling Quality Score · Bias Prediction · eCRF Builder · REDCap Connector · Cronbach Validator · Data Governance · Audit Trail · Version Control · Statistical Engine · Auto Model Selection · Reproducible Analysis · STROBE Checker · CONSORT Checker · PRISMA Checker · Publication Readiness Score",
+   "phep_do": [
+    {
+     "loai": "engine_khung"
+    }
+   ],
+   "viec": 5
+  },
+  {
+   "ma": "YC-18",
+   "ten": "Các lớp ROS: Constitution → Governor → 10 cổng → KB → Risk → CAPA → Locking → Audit → Validation → Meta-Governance",
+   "loi_bac_si": "Sau khi hoàn thiện 10 cổng, hãy thêm 5 lớp bao phủ: Research Constitution → Research Governor → 10 Gates → Knowledge Base → Risk Management → CAPA → Locking → Audit Trail → Validation Framework → Meta Governance",
+   "phep_do": [
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "config/research_governor.json",
+      "tools/kho_tri_thuc.py",
+      "tools/so_rui_ro.py",
+      "tools/capa.py",
+      "tools/so_khoa.py",
+      "tools/vet_kiem_toan.py",
+      "tools/kiem_chung_he_thong.py",
+      "tools/giam_sat_agent.py"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/governor_nghien_cuu.py lop-he"
+  },
+  {
+   "ma": "YC-19A",
+   "ten": "Validation Framework (chứng minh hệ thống đúng)",
+   "loi_bac_si": "Validation Framework (chứng minh hệ thống đúng).",
+   "phep_do": [
+    {
+     "loai": "json_truong",
+     "tep": "config/kiem_chung_he_thong.json",
+     "duong": "yeu_cau",
+     "truong": [],
+     "truong_hoac": [
+      [
+       "test",
+       "test_goc"
+      ],
+      [
+       "dot_bien",
+       "dot_bien_goc"
+      ]
+     ],
+     "toi_thieu": 28
+    }
+   ],
+   "lenh": "python3 tools/kiem_chung_he_thong.py kiem",
+   "gioi_han": "trạng thái từng yêu cầu (test + đột biến) do lớp Kiểm chứng hệ thống đo; 05–07/12 vẫn lộ khoảng 3 lỗi thật/ngày; chưa chứng minh trên đề tài thật"
+  },
+  {
+   "ma": "YC-19B",
+   "ten": "Meta-Governance (ai giám sát Agent)",
+   "loi_bac_si": "Meta-Governance (ai giám sát Agent).",
+   "phep_do": [
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/giam_sat_agent.py"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/giam_sat_agent.py kiem"
+  },
+  {
+   "ma": "YC-19C",
+   "ten": "Regulatory Layer — quy tắc ưu tiên chuẩn",
+   "loi_bac_si": "Regulatory Layer (quy tắc ưu tiên chuẩn).",
+   "phep_do": [
+    {
+     "loai": "json_duong",
+     "tep": "config/lop_quy_chuan.json",
+     "duong": "quy_tac_uu_tien"
+    },
+    {
+     "loai": "json_truong",
+     "tep": "config/lop_quy_chuan.json",
+     "duong": "chuan",
+     "truong": [
+      "bac_uu_tien"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/lop_quy_chuan.py kiem",
+   "viec": 8,
+   "duyet": {
+    "du_thao": "goc:audit/GOI-QUYET-DINH-QUY-TAC-UU-TIEN-CHUAN_*.md",
+    "tham_quyen": "TQ-11"
+   }
+  },
+  {
+   "ma": "YC-19D",
+   "ten": "FAIR + ALCOA+ + GRADE là mục của sổ quy chuẩn (qua Q1–Q7)",
+   "loi_bac_si": "FAIR + ALCOA+ + GRADE (chuẩn dữ liệu và bằng chứng).",
+   "phep_do": [
+    {
+     "loai": "json_co_ma",
+     "tep": "config/lop_quy_chuan.json",
+     "duong": "chuan",
+     "khoa": "ma",
+     "mau": [
+      "^FAIR",
+      "^ALCOA",
+      "^GRADE"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/lop_quy_chuan.py kiem",
+   "viec": 4
+  },
+  {
+   "ma": "YC-19E",
+   "ten": "Cross-Gate Impact Analysis",
+   "loi_bac_si": "Cross-Gate Impact Analysis (một cổng thay đổi sẽ ảnh hưởng cổng nào).",
+   "phep_do": [
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/phan_tich_tac_dong.py"
+     ]
+    }
+   ]
+  },
+  {
+   "ma": "YC-20",
+   "ten": "Chuẩn hoá đầu vào · bộ sinh riêng · cửa ra đúng chuẩn quốc tế từng cổng",
+   "loi_bac_si": "Hệ thống với những nguyên tắc,chức năng và nhiệm vụ đã được hoàn thiện thì với vấn đề về chuẩn hoá từ dữ liệu đầu vào, có bộ sinh riêng và cửa ra hay đầu ra đã được đúng tiêu chuẩn,chuẩn mực quốc tế của từng cổng chưa.Nếu chưa hãy hoàn thiện cho tôi.",
+   "phep_do": [
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tools/chuoi_chuan_cong.py",
+      "tools/cua_vao_cong.py"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/chuoi_chuan_cong.py kiem"
+  },
+  {
+   "ma": "YC-21",
+   "ten": "Hòm việc đo nhanh — tu_de_xuat_viec không quá giờ",
+   "loi_bac_si": "Thực hiện tất cả các vấn đề hoàn thiện cho tôi đảm bảo sự trung thực và đừng để quên sau đó xây đi xây lại hệ thống mất thời gian;Tất cả đã có nguyên tắc hãy thực hiện đúng trung thực",
+   "phep_do": [
+    {
+     "loai": "json_so_toi_da",
+     "tep": "goc:state/hom-viec.json",
+     "duong": "giay_chay",
+     "toi_da": 120
+    }
+   ],
+   "lenh": "(repo gốc) python3 tools/tu_de_xuat_viec.py",
+   "viec": 6
+  },
+  {
+   "ma": "YC-22",
+   "ten": "Chữ ký Ed25519 (ed1) bắt buộc cho cổng cứng",
+   "loi_bac_si": "Làm hoàn thiện và bàn giao lại cho tôi là một hệ thống đã hoàn thiện và đừng cố ý làm sai lệch, làm chậm tiến độ hoàn thiện hệ thống của của tôi.",
+   "phep_do": [
+    {
+     "loai": "ast_chuoi",
+     "tep": [
+      "tools/gate_contract.py"
+     ],
+     "chuoi": [
+      "EBM_ED1_BAT_BUOC"
+     ]
+    }
+   ],
+   "gioi_han": "HMAC là đối xứng — không chứng minh được người ký độc lập với chủ nhiệm; ép ed1 khi khoá riêng còn trên Mac có thể làm hỏng con dấu niêm phong (CLAUDE.md §4)",
+   "viec": 10,
+   "duyet": {
+    "du_thao": "goc:audit/GOI-QUYET-DINH-ED1-BAT-BUOC_*.md",
+    "tham_quyen": "TQ-11"
+   }
+  }
+ ],
+ "engine": [
+  {
+   "cong_khung": "G1",
+   "ten": "Tích hợp FINER",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "ham": "_finer_ket_luan"
+    },
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "ham": "evaluate_g0_quality"
+    },
+    {
+     "tep": "tools/g0_tong_hop.py",
+     "ham": "khoi_nhap_finer"
+    }
+   ],
+   "test": [
+    "tests/test_g0_hoan_thien_20261004.py"
+   ]
+  },
+  {
+   "cong_khung": "G1",
+   "ten": "AI tìm Research Gap",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/run_g0_auto.py",
+     "ham": "analyze_evidence_gaps"
+    },
+    {
+     "tep": "tools/kiem_tong_quan_g0_api.py",
+     "ham": "kiem_tra_c"
+    },
+    {
+     "tep": "tools/g0_tong_hop.py",
+     "ham": "kiem_khoang_trong"
+    }
+   ],
+   "test": [
+    "tests/test_g0_quality_gate_20260728.py",
+    "tests/test_kiem_tong_quan_g0_api_20261118.py"
+   ],
+   "thieu": "khoảng trống sinh theo LUẬT từ số hit PubMed/CT.gov; Claude API chỉ chấm chéo phát biểu của agent (thí điểm, chạy khô) — chưa có engine AI tự đọc y văn và phát hiện khoảng trống"
+  },
+  {
+   "cong_khung": "G1",
+   "ten": "AI đánh giá mức độ mới",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/run_g0_auto.py",
+     "ham": "analyze_evidence_gaps"
+    },
+    {
+     "tep": "tools/g0_tong_hop.py",
+     "ham": "kiem_khoang_trong"
+    }
+   ],
+   "test": [
+    "tests/test_g0_tong_hop_bien_ban_20261010.py"
+   ],
+   "thieu": "novelty_concern là câu chọn theo ngưỡng số SR/RCT; muc_novelty do agent khai, máy chỉ kiểm cấu trúc — chưa có điểm tính mới và chưa có AI tự đánh giá"
+  },
+  {
+   "cong_khung": "G2",
+   "ten": "PICO Engine",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "ham": "_tieu_chi_phu_pico"
+    },
+    {
+     "tep": "tools/khung_de_tai.py",
+     "ham": "khai_niem_chuan"
+    },
+    {
+     "tep": "tools/khung_de_tai.py",
+     "ham": "truy_van_tu_khai_niem"
+    }
+   ],
+   "test": [
+    "tests/test_g0_quality_gate_20260728.py"
+   ],
+   "thieu": "máy KIỂM đủ P/I/C/O và truy vấn phủ khái niệm; chưa có engine dựng/cấu trúc PICO từ vấn đề (gate_contract: bác sĩ tự viết)"
+  },
+  {
+   "cong_khung": "G2",
+   "ten": "PECO Engine",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/khung_de_tai.py",
+     "ham": "gia_tri"
+    },
+    {
+     "tep": "tools/khung_de_tai.py",
+     "ham": "khai_niem_chuan"
+    }
+   ],
+   "thieu": "PECO dùng chung trường intervention với PICO — chưa có phép kiểm riêng cho phơi nhiễm (đo lường, cửa sổ phơi nhiễm)"
+  },
+  {
+   "cong_khung": "G2",
+   "ten": "Auto Question Refinement",
+   "trang_thai": "CHUA",
+   "anh_xa": [],
+   "thieu": "không có hàm gọt/đề xuất lại câu hỏi; hệ cố ý không viết lại câu hỏi của bác sĩ"
+  },
+  {
+   "cong_khung": "G3",
+   "ten": "PubMed Agent",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/run_g0_auto.py",
+     "ham": "build_pubmed_query"
+    },
+    {
+     "tep": "tools/run_g0_auto.py",
+     "ham": "run_pubmed_searches"
+    }
+   ],
+   "test": [
+    "tests/test_g0_quality_gate_20260728.py",
+    "tests/test_g0_bo_sinh_bo_ghi_hoi_dong_20261009.py"
+   ]
+  },
+  {
+   "cong_khung": "G3",
+   "ten": "PRISMA Agent",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/bieu_do_bao_cao.py",
+     "ham": "ve_so_do_luong"
+    },
+    {
+     "tep": "tools/bieu_do_bao_cao.py",
+     "ham": "kiem_so_hoc_luong"
+    }
+   ],
+   "test": [
+    "tests/test_bieu_do_do_luong_bao_cao_20261121.py"
+   ],
+   "thieu": "vẽ sơ đồ PRISMA 2020 từ số người nhập + kiểm số học, kiểm đề cương theo PRISMA-P; chưa có luồng tự tìm nhiều CSDL → loại trùng → sàng lọc → tự điền số PRISMA"
+  },
+  {
+   "cong_khung": "G3",
+   "ten": "Evidence Mapping",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/g0_tong_hop.py",
+     "ham": "khoi_tong_hop"
+    },
+    {
+     "tep": "tools/run_g0_auto.py",
+     "ham": "analyze_evidence_gaps"
+    }
+   ],
+   "test": [
+    "tests/test_g0_t3_khong_loc_muc_sau_sang_loc_20261017.py"
+   ],
+   "thieu": "chỉ có bảng PMID × thiết kế × mức liên quan và số hit theo nhánh; chưa có ma trận can thiệp/phơi nhiễm × kết cục × thiết kế hay bản đồ khoảng trống"
+  },
+  {
+   "cong_khung": "G4",
+   "ten": "SMART Validator",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "ham": "_objectives"
+    },
+    {
+     "tep": "tools/g1_quality_gate.py",
+     "ham": "_outcome_components"
+    }
+   ],
+   "test": [
+    "tests/test_g1_quality_gate.py"
+   ],
+   "thieu": "kiểm có mục tiêu và kết cục chính đủ tên/thước đo/thời điểm/loại dữ liệu; chưa chấm từng mục tiêu theo S-M-A-R-T"
+  },
+  {
+   "cong_khung": "G4",
+   "ten": "Objective Alignment Score",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/ma_tran_muc_tieu_bien.py",
+     "ham": "kiem"
+    },
+    {
+     "tep": "tools/nhat_quan_xuyen_cong.py",
+     "ham": "_truc_muc_tieu"
+    }
+   ],
+   "test": [
+    "tests/test_dong_bo_xuyen_cong_20261115.py"
+   ],
+   "thieu": "kiểm khớp mục tiêu → biến → SAP → bảng giả → từ điển G5 (ĐẠT/CHƯA ĐẠT + lỗi); chưa có điểm"
+  },
+  {
+   "cong_khung": "G5",
+   "ten": "STROBE Engine",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "ham": "_muc_strobe"
+    },
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "ham": "doi_chieu"
+    },
+    {
+     "tep": "tools/g1_design_blocks.py",
+     "ham": "design_block_body"
+    }
+   ],
+   "test": [
+    "tests/test_k17_chuan_de_cuong_theo_muc_20261121.py",
+    "tests/test_strobe_bias_control_wiring.py"
+   ]
+  },
+  {
+   "cong_khung": "G5",
+   "ten": "CONSORT Engine",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "ham": "chuan_ap_dung"
+    }
+   ],
+   "test": [
+    "tests/test_k17_chuan_bien_the_20261202.py"
+   ],
+   "thieu": "pha đề cương RCT dùng SPIRIT 2025 (đúng chuẩn cho đề cương) + phần mở rộng CONSORT cụm/không kém hơn; CONSORT 2025 lõi chỉ áp ở bản thảo"
+  },
+  {
+   "cong_khung": "G5",
+   "ten": "Design Recommendation Engine",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/run_g1_auto.py",
+     "ham": "infer_study_design"
+    }
+   ],
+   "test": [
+    "tests/test_g1_quality_gate.py",
+    "tests/test_g1_design_aware_blocks_20260728.py"
+   ]
+  },
+  {
+   "cong_khung": "G6",
+   "ten": "Sample Size Calculator",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/run_g3_auto.py",
+     "ham": "tinh_n_loi"
+    },
+    {
+     "tep": "tools/run_g3_auto.py",
+     "ham": "n_two_proportion"
+    },
+    {
+     "tep": "tools/run_g3_auto.py",
+     "ham": "n_log_rank"
+    }
+   ],
+   "test": [
+    "tests/test_g3_hoan_thien_20261004.py",
+    "tests/test_g3_ni_fleiss_fpc_cluster_rct_or_rr.py"
+   ]
+  },
+  {
+   "cong_khung": "G6",
+   "ten": "Sampling Quality Score",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/nhat_quan_xuyen_cong.py",
+     "ham": "_truc_ky_thuat_chon_mau"
+    },
+    {
+     "tep": "tools/hop_dong_sap.py",
+     "ham": "phan_tich_chon_mau"
+    }
+   ],
+   "test": [
+    "tests/test_co_mau_chon_mau_20261115.py"
+   ],
+   "thieu": "kiểm kỹ thuật chọn mẫu nhất quán G1 ↔ đề cương ↔ SAP; chưa chấm chất lượng/tính đại diện, chưa có điểm"
+  },
+  {
+   "cong_khung": "G6",
+   "ten": "Bias Prediction",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/doi_chieu_sai_lech_sap.py",
+     "ham": "kiem"
+    },
+    {
+     "tep": "tools/run_g6_auto.py",
+     "ham": "make_sensitivity_analysis"
+    }
+   ],
+   "test": [
+    "tests/test_gia_lap_doi_chieu_sai_lech_20261122.py"
+   ],
+   "thieu": "bảng tra tĩnh sai lệch theo thiết kế + kiểm biện pháp ↔ SAP + kịch bản độ nhạy E-value sinh sau phân tích (`make_sensitivity_analysis`); chưa có mô hình dự báo nguy cơ/chiều/độ lớn sai lệch cho từng đề tài"
+  },
+  {
+   "cong_khung": "G7",
+   "ten": "eCRF Builder",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/run_g5_auto.py",
+     "ham": "build_redcap_rows"
+    },
+    {
+     "tep": "tools/run_g5_auto.py",
+     "ham": "generate_csv"
+    }
+   ],
+   "test": [
+    "tests/test_g5_design_conditional_followup_safety.py",
+    "tests/test_nhap_lieu_cuc_bo_web_20261123.py"
+   ]
+  },
+  {
+   "cong_khung": "G7",
+   "ten": "REDCap Connector",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/g5_quality_gate.py",
+     "ham": "_read_redcap_dictionary"
+    },
+    {
+     "tep": "tools/import_real_dataset.py",
+     "ham": "import_dataset"
+    }
+   ],
+   "test": [
+    "tests/test_nhap_lieu_cuc_bo_20261123.py"
+   ],
+   "thieu": "trao đổi qua TỆP (từ điển REDCap, CSV xuất); chưa có kết nối API REDCap (đơn vị chưa có máy chủ REDCap)"
+  },
+  {
+   "cong_khung": "G7",
+   "ten": "Cronbach Validator",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/kiem_tin_cay_thang_do.py",
+     "ham": "cronbach_alpha"
+    },
+    {
+     "tep": "tools/kiem_tin_cay_thang_do.py",
+     "ham": "icc_2_1"
+    }
+   ],
+   "test": [
+    "tests/test_kiem_tin_cay_thang_do_20260928.py"
+   ]
+  },
+  {
+   "cong_khung": "G8",
+   "ten": "Data Governance",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/quan_tri_du_lieu.py",
+     "ham": "kiem"
+    }
+   ],
+   "test": [
+    "tests/test_quan_tri_du_lieu_20261201.py"
+   ]
+  },
+  {
+   "cong_khung": "G8",
+   "ten": "Audit Trail",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/vet_kiem_toan.py",
+     "ham": "ghi_su_kien"
+    },
+    {
+     "tep": "tools/vet_kiem_toan.py",
+     "ham": "kiem_chuoi"
+    }
+   ],
+   "test": [
+    "tests/test_qms_he_chat_luong_20261130.py"
+   ]
+  },
+  {
+   "cong_khung": "G8",
+   "ten": "Version Control",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/so_khoa.py",
+     "ham": "luu_ban_bat_bien"
+    },
+    {
+     "tep": "tools/so_khoa.py",
+     "ham": "kiem_phien_ban"
+    }
+   ],
+   "test": [
+    "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+   ]
+  },
+  {
+   "cong_khung": "G9",
+   "ten": "Statistical Engine",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/run_stats_analysis.py",
+     "ham": "compare_primary_outcome"
+    },
+    {
+     "tep": "tools/run_stats_analysis.py",
+     "ham": "survival_model"
+    },
+    {
+     "tep": "tools/chay_sap_g6.py",
+     "ham": "lenh_chay"
+    }
+   ],
+   "test": [
+    "tests/test_run_stats_complex_synthetic_stress.py"
+   ]
+  },
+  {
+   "cong_khung": "G9",
+   "ten": "Auto Model Selection",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/run_g4_auto.py",
+     "ham": "generate"
+    },
+    {
+     "tep": "tools/run_stats_analysis.py",
+     "ham": "detect_var_type"
+    }
+   ],
+   "test": [
+    "tests/test_g6_sap_ho_mo_hinh_20261123.py"
+   ]
+  },
+  {
+   "cong_khung": "G9",
+   "ten": "Reproducible Analysis",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/tai_chay_g6.py",
+     "ham": "chay"
+    },
+    {
+     "tep": "tools/tai_chay_g6.py",
+     "ham": "doi_chieu_luot"
+    }
+   ],
+   "test": [
+    "tests/test_g6_auto_17_tai_chay_tat_dinh_20261205.py"
+   ]
+  },
+  {
+   "cong_khung": "G10",
+   "ten": "STROBE Checker",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/tieu_chi_ban_thao.py",
+     "ham": "doi_chieu_ban_thao"
+    }
+   ],
+   "test": [
+    "tests/test_k18_ban_thao_theo_muc_20261122.py"
+   ]
+  },
+  {
+   "cong_khung": "G10",
+   "ten": "CONSORT Checker",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/tieu_chi_ban_thao.py",
+     "ham": "_muc_consort"
+    }
+   ],
+   "test": [
+    "tests/test_k18_bien_the_20261205.py"
+   ]
+  },
+  {
+   "cong_khung": "G10",
+   "ten": "PRISMA Checker",
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/tieu_chi_ban_thao.py",
+     "ham": "_muc_prisma"
+    }
+   ],
+   "test": [
+    "tests/test_k18_prisma_2020_20261122.py"
+   ]
+  },
+  {
+   "cong_khung": "G10",
+   "ten": "Publication Readiness Score",
+   "trang_thai": "MOT_PHAN",
+   "anh_xa": [
+    {
+     "tep": "tools/kiem_ban_thao_tap_chi.py",
+     "ham": "kiem"
+    },
+    {
+     "tep": "tools/cham_diem_nghien_cuu.py",
+     "ham": "cham"
+    }
+   ],
+   "test": [
+    "tests/test_kiem_ban_thao_tap_chi_20261119.py"
+   ],
+   "thieu": "có kiểm thể lệ tạp chí + K18 và điểm 0–100 theo cổng (thang nội bộ); chưa có một điểm sẵn sàng công bố gộp"
+  }
+ ]
+}
