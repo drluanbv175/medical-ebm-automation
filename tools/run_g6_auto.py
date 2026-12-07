@@ -819,8 +819,10 @@ def ap_su_kien_cox(v: dict, design_code: Optional[str], effect_type: Optional[st
       3. bố cục cũ — kết cục chính là chỉ báo biến cố, vai «thoi_gian» riêng ⇒ giữ nguyên.
     Trả lý do DỪNG khi kết cục chính là biến thời gian mà không có biến chỉ báo biến cố, ma trận khai HAI biến thời
     gian khác nhau, biến su_kien vắng trong từ điển G5, hoặc mã của nó ngoài 0/1 (thiếu mã 1); None khi đi tiếp.
-    Nguy cơ cạnh tranh (mã 0/1/2) và phân tích đặc thù (ITS, ghép cặp, đo lặp) có đường riêng — không áp ở đây."""
-    if not _is_cox_like(design_code, effect_type) or v.get("canh_tranh") or _dac_thu(v):
+    Nguy cơ cạnh tranh (mã 0/1/2) và phân tích đặc thù (ITS, ghép cặp, đo lặp) có đường riêng — không áp ở đây. Một
+    cổng chặn duy nhất là `_dac_thu(v)`: từ khi gộp M2 (07/12/2026) nó trả khối «nguy cơ cạnh tranh — Fine–Gray» cho
+    cờ `canh_tranh`, nên vế `v.get("canh_tranh")` riêng ở đây là thừa (đột biến bỏ vế đó sống sót trên CI) — đã bỏ."""
+    if not _is_cox_like(design_code, effect_type) or _dac_thu(v):
         return None
     log = v.setdefault("detection_log", [])
     vt = v.get("vai_tro_ma_tran") or {}

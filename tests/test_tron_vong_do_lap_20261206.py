@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import random
 import subprocess
 import sys
@@ -79,6 +80,26 @@ def test_co_mau_kich_ban_157_moi_nhom_luc_80():
     assert CMB.luc_do_lap(156, 20, 0.5, 1, [0, 2, 4, 6]) < 0.80
     # hiệu độ dốc âm (giảm nhanh hơn) cho cùng cỡ mẫu
     assert CMB.co_mau_do_lap(20, 0.5, -1, [0, 2, 4, 6])["moi_nhom"] == 157
+
+
+@pytest.mark.parametrize("sd,rho,hieu_ung,lich,mong_doi", [
+    (10, 0.5, 1, [0, 2, 4, 6], 40),   # thực 39,24 — làm tròn thường ra 39 (thiếu lực)
+    (15, 0.5, 2, [0, 1, 3, 7], 16),   # thực 15,36
+    (15, 0.0, 2, [0, 2, 4, 6], 45),   # thực 44,15
+    (20, 0.8, 1, [0, 2, 4, 6], 63),   # thực 62,79 — phần lẻ ≥ 0,5: hai cách làm tròn trùng nhau
+])
+def test_co_mau_do_lap_la_n_nho_nhat_dat_luc(sd, rho, hieu_ung, lich, mong_doi):
+    """07/12/2026 (CI #549: đột biến TV1-CM-TRON-LEN sống sót): ca kịch bản 156,98 → 157 có phần lẻ ≥ 0,5 nên làm tròn
+    thường cũng ra 157. Chốt BẤT BIẾN: số người mỗi nhóm là số NHỎ NHẤT đạt lực mục tiêu — n đạt ≥ 0,80, n − 1 không
+    đạt; phần thực tính lại độc lập từ công thức dạng đóng Heo & Leon 2010, gồm ca phần lẻ < 0,5."""
+    from statistics import NormalDist
+
+    z = NormalDist().inv_cdf
+    thuc = 2 * (z(0.975) + z(0.80)) ** 2 * (1 - rho) * sd ** 2 / (CMB.s_tt(lich) * hieu_ung ** 2)
+    assert math.ceil(thuc) == mong_doi
+    n_g = CMB.co_mau_do_lap(sd, rho, hieu_ung, lich)["moi_nhom"]
+    assert n_g == mong_doi
+    assert CMB.luc_do_lap(n_g, sd, rho, hieu_ung, lich) >= 0.80 > CMB.luc_do_lap(n_g - 1, sd, rho, hieu_ung, lich)
 
 
 @pytest.mark.parametrize("lich,rho", [([0, 2, 4, 6], 0.5), ([0, 1, 3, 7], 0.5), ([0, 2, 4, 6], 0.0),

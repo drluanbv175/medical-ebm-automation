@@ -5987,10 +5987,10 @@
   },
   {
    "ma": "COX-SK-CANH-TRANH",
-   "chot": "[Cox su_kien] không áp khi nguy cơ cạnh tranh",
+   "chot": "[Cox su_kien] không áp khi nguy cơ cạnh tranh — cổng chặn duy nhất là nhánh canh_tranh của _dac_thu",
    "tep": "tools/run_g6_auto.py",
-   "cu": "    if not _is_cox_like(design_code, effect_type) or v.get(\"canh_tranh\") or _dac_thu(v):",
-   "moi": "    if not _is_cox_like(design_code, effect_type) or _dac_thu(v):",
+   "cu": "    if v.get(\"canh_tranh\"):  # 06/12/2026 (M2 — trọn vòng thuan_tap_canh_tranh)",
+   "moi": "    if False:  # 06/12/2026 (M2 — trọn vòng thuan_tap_canh_tranh)",
    "test": "tests/test_g6_cox_su_kien_20261206.py"
   },
   {
