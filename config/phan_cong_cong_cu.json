@@ -821,6 +821,19 @@
     "tong:bang_chung": "danh mục bám Gamble 2017 (PMID 29260229) và Hiemstra 2019 (PMID 31818263), đối chiếu mã sống"
    }
   },
+  "g4_khung_gamble.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G4"],
+   "viec": "một nguồn danh mục §19 «Khung quản trị và báo cáo của SAP» (dòng Gamble theo nhóm RCT/quan sát) cho run_g4_auto, approve_gate và g4_quality_gate",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_g4_muc_19_gamble_20261208.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "SAP chưa ký chỉ khoá được khi §19 đủ mọi dòng của nhóm thiết kế và không còn ô chờ điền",
+    "dct:kiem_chung": "mỗi dòng mang nhãn mã Gamble 2017 (PMID 29260229) để đối chiếu lại được từng mục"
+   }
+  },
   "g4_quality_gate.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-g4",
