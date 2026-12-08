@@ -464,7 +464,8 @@ def build_readiness_template(study: str) -> Dict[str, Any]:
         # PI, ensure_readiness() không bao giờ ghi đè nên «status» KHÔNG đổi khi cổng đổi hay PI ký; người đọc hồ sơ
         # từng hiểu nhầm là trạng thái hiện hành của gói.
         "status_y_nghia": ("Trạng thái MẪU lúc tạo tệp — phiếu xác nhận của PI, KHÔNG cập nhật khi cổng đổi hay PI ký. "
-                           "Trạng thái sống: tools/g10_quality_gate.py --study <mã> hoặc tools/study_readiness.py."),
+                           "Trạng thái sống: tools/g10_quality_gate.py --study <mã> --no-write hoặc "
+                           "tools/study_readiness.py."),
         "tao_luc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "release": {
             "purpose": None,
@@ -1383,6 +1384,11 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description="Chấm hợp đồng chất lượng G10.")
     parser.add_argument("--study", required=True, help="Mã đề tài")
+    # THÊM 08/12/2026 (khoá hệ G10): chấm lại CHỈ ĐỌC — không ghi báo cáo, không làm tươi manifest trong checkpoint.
+    # Trước đây CLI luôn ghi, nên «xem trạng thái sống» (lời dặn trong phiếu readiness) cũng đổi manifest mà PI sắp ký;
+    # G0–G5, G7 đã có cờ này. Dùng để tái lập/kiểm toán kết quả cổng mà không chạm hồ sơ.
+    parser.add_argument("--no-write", action="store_true",
+                        help="Chấm chỉ đọc: không ghi G10_QUALITY_REPORT.* và không cập nhật G10_checkpoint.json")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     study = re.sub(r"[^\w-]", "_", args.study.strip().replace(" ", "-"))
@@ -1390,10 +1396,15 @@ def main() -> int:
         study,
         root / "exports" / study,
         repo_root=root,
-        write=True,
+        write=not args.no_write,
     )
     print(f"G10 quality status: {report['status']}")
-    print(f"Report: exports/{study}/{REPORT_JSON}")
+    if args.no_write:
+        print("Chấm CHỈ ĐỌC (--no-write): không ghi báo cáo, không đổi checkpoint.")
+        for row in report["automatic_criteria"]:
+            print(f"  {row['id']}: {row['status']}")
+    else:
+        print(f"Report: exports/{study}/{REPORT_JSON}")
     print("External submission: NOT_PERFORMED_OR_PROVEN_BY_G10")
     print("Cần bác sĩ kiểm chứng.")
     if report["status"] == STATUS_LOCKED:
