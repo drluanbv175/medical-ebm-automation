@@ -9560,6 +9560,46 @@
    "cu": "    v = d.get(\"generated\") or d.get(\"generated_at\")",
    "moi": "    v = d.get(\"generated_at\")",
    "test": "tests/test_g6_auto_06_moc_sinh_noi_tai_20261208.py"
+  },
+  {
+   "ma": "PT-HO-SO",
+   "chot": "[phiếu trích] hồ sơ chế độ phieu_trich (câu hỏi mở · nhóm · thang PHÙ HỢP) — không rơi về khuôn bộ câu hỏi C1a",
+   "tep": "tools/pha_phat_trien_cong_cu.py",
+   "cu": "    if chuan_loai(loai) == \"phieu_trich\":\n        return {\"loai\": \"phieu_trich\"",
+   "moi": "    if False:\n        return {\"loai\": \"phieu_trich\"",
+   "test": "tests/test_phieu_trich_pha_cong_cu_20261208.py"
+  },
+  {
+   "ma": "PT-NT-BAT-BUOC-NGUONG",
+   "chot": "[phiếu trích] trích thử BẮT BUỘC ngưỡng kèm nguồn — không mặc định F5 của C1a",
+   "tep": "tools/pha_phat_trien_cong_cu.py",
+   "cu": "        if a.nguong_ty_le is None or a.nguong_so_muc is None or not a.nguon_nguong:",
+   "moi": "        if a.nguong_ty_le is None or a.nguong_so_muc is None:",
+   "test": "tests/test_phieu_trich_pha_cong_cu_20261208.py"
+  },
+  {
+   "ma": "PT-HD-NHOM-NB",
+   "chot": "[phiếu trích] hội đồng phiếu trích từ chối nhóm dai_dien_nguoi_benh",
+   "tep": "tools/pha_phat_trien_cong_cu.py",
+   "cu": "        if d[\"nhom\"] == \"dai_dien_nguoi_benh\" and hs[\"loai\"] == \"phieu_trich\":",
+   "moi": "        if False:",
+   "test": "tests/test_phieu_trich_pha_cong_cu_20261208.py"
+  },
+  {
+   "ma": "PT-A2-GRRAS",
+   "chot": "[phiếu trích] A2 G1 đề tài khai phieu_trich dùng mô-đun phiếu trích + GRRAS (PMID 21130355), không khung COSMIN thang đo",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if module == \"prom_tool\" and loai_cong_cu_g1(out_dir) == \"phieu_trich\":\n        return _muc",
+   "moi": "    if module == \"prom_tool\" and loai_cong_cu_g1(out_dir) == \"xx\":\n        return _muc",
+   "test": "tests/test_phieu_trich_pha_cong_cu_20261208.py"
+  },
+  {
+   "ma": "PT-NQ-BANG-CHUNG",
+   "chot": "[phiếu trích] trục xuyên cổng cong_cu_do_luong dùng CÙNG bảng truy nguyên với A2 (không lệch COSMIN/phiếu trích)",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    bang = G1A.bang_truy_nguyen_cong_cu(out_dir, study)",
+   "moi": "    bang = G1A._bang_cosmin(out_dir, study)",
+   "test": "tests/test_phieu_trich_pha_cong_cu_20261208.py"
   }
  ]
 }
