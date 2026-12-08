@@ -68,7 +68,7 @@ _COMPARATIVE_FILLS = [
     ("- **Kết cục phụ 2:** [CẦN]  ", "- **Kết cục phụ 2:** Đột quỵ  "),
     ("- **Kết cục an toàn:** [CẦN — đặc biệt với RCT]  ", "- **Kết cục an toàn:** Tiêu cơ vân  "),
     ("- **Biến độc lập đưa vào:** [CẦN BÁC SĨ LIỆT KÊ — kèm lý do lâm sàng / DAG]  ",
-     "- **Biến độc lập đưa vào:** Tuổi, HbA1c — EPV=15 cho 8 biến, VIF<5  "),
+     "- **Biến độc lập đưa vào:** Tuổi, HbA1c — biến gây nhiễu chọn theo DAG; EPV=15 cho 8 biến, VIF<5  "),
     ("- **Giả định:** [CẦN kiểm tra PH / normality theo thiết kế]  ", "- **Giả định:** Kiểm PH bằng cox.zph  "),
     ("- **Biến đưa vào mô hình imputation:** [CẦN BÁC SĨ ĐIỀN]  ",
      "- **Biến đưa vào mô hình imputation:** Tuổi, giới, HbA1c nền  "),
