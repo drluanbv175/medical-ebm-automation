@@ -11014,7 +11014,7 @@
    "chot": "[khoá hệ G1] HUMAN-03 tổng quan bắt buộc ngày tìm cuối",
    "tep": "tools/g1_quality_gate.py",
    "cu": "                    g1.get(\"search_last_date\"),\n",
-   "moi": "",
+   "moi": "                    \"đã điền\",\n",
    "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
   },
   {
@@ -11054,7 +11054,7 @@
    "chot": "[khoá hệ G1] HUMAN-05 estimand đủ chiến lược sự kiện xen giữa (ICH E9(R1))",
    "tep": "tools/g1_quality_gate.py",
    "cu": "        \"intercurrent_events_strategy\",\n",
-   "moi": "",
+   "moi": "        \"population\",\n",
    "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
   },
   {
