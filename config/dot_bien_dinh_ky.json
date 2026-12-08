@@ -9562,6 +9562,2270 @@
    "test": "tests/test_g6_auto_06_moc_sinh_noi_tai_20261208.py"
   },
   {
+   "ma": "G6K-A03-01",
+   "chot": "[khoá hệ G6] A03: phán quyết True không được đổi thành None — nhánh «SAP §12 khai alpha KHÔNG ÁP DỤNG — đề tài định tính (thiết k…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-03\", True, \"SAP §12 khai alpha KHÔNG ÁP DỤNG — đề tài định tính (thiết kế đã chốt) và script \"",
+   "moi": "        add(\"G6-AUTO-03\", None, \"SAP §12 khai alpha KHÔNG ÁP DỤNG — đề tài định tính (thiết kế đã chốt) và script \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-02",
+   "chot": "[khoá hệ G6] A03: phán quyết None không được đổi thành True — nhánh «SAP §12 khai alpha KHÔNG ÁP DỤNG — thống kê viên xác nhận (k…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-03\", None, \"SAP §12 khai alpha KHÔNG ÁP DỤNG — thống kê viên xác nhận (không \"",
+   "moi": "        add(\"G6-AUTO-03\", True, \"SAP §12 khai alpha KHÔNG ÁP DỤNG — thống kê viên xác nhận (không \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-01",
+   "chot": "[khoá hệ G6] A00: phán quyết False không được đổi thành None — nhánh «thiếu … — không có gì để đối chiếu»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-00\", False, f\"thiếu {', '.join(thieu)} — không có gì để đối chiếu\", True)",
+   "moi": "        add(\"G6-AUTO-00\", None, f\"thiếu {', '.join(thieu)} — không có gì để đối chiếu\", True)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-02",
+   "chot": "[khoá hệ G6] A00: mục chặn phải mang blocking=True — nhánh «thiếu … — không có gì để đối chiếu»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-00\", False, f\"thiếu {', '.join(thieu)} — không có gì để đối chiếu\", True)",
+   "moi": "        add(\"G6-AUTO-00\", False, f\"thiếu {', '.join(thieu)} — không có gì để đối chiếu\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-03",
+   "chot": "[khoá hệ G6] A00: phán quyết False không được đổi thành None — nhánh «G6_checkpoint hỏng: …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-00\", False, f\"G6_checkpoint hỏng: {exc}\", True)",
+   "moi": "        add(\"G6-AUTO-00\", None, f\"G6_checkpoint hỏng: {exc}\", True)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-04",
+   "chot": "[khoá hệ G6] A00: mục chặn phải mang blocking=True — nhánh «G6_checkpoint hỏng: …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-00\", False, f\"G6_checkpoint hỏng: {exc}\", True)",
+   "moi": "        add(\"G6-AUTO-00\", False, f\"G6_checkpoint hỏng: {exc}\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-05",
+   "chot": "[khoá hệ G6] A00: phán quyết False không được đổi thành None — nhánh «G6_checkpoint không phải đối tượng JSON»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-00\", False, \"G6_checkpoint không phải đối tượng JSON\", True)",
+   "moi": "        add(\"G6-AUTO-00\", None, \"G6_checkpoint không phải đối tượng JSON\", True)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-06",
+   "chot": "[khoá hệ G6] A00: mục chặn phải mang blocking=True — nhánh «G6_checkpoint không phải đối tượng JSON»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-00\", False, \"G6_checkpoint không phải đối tượng JSON\", True)",
+   "moi": "        add(\"G6-AUTO-00\", False, \"G6_checkpoint không phải đối tượng JSON\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-07",
+   "chot": "[khoá hệ G6] A00: phán quyết True không được đổi thành None — nhánh «artifact + SAP + checkpoint đọc được»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-00\", True, \"artifact + SAP + checkpoint đọc được\")",
+   "moi": "    add(\"G6-AUTO-00\", None, \"artifact + SAP + checkpoint đọc được\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A01-01",
+   "chot": "[khoá hệ G6] A01: phán quyết True không được đổi thành None — nhánh «G4 đã khoá — nguồn: …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-01\", True, f\"G4 đã khoá — nguồn: {g4_nguon}\")",
+   "moi": "        add(\"G6-AUTO-01\", None, f\"G4 đã khoá — nguồn: {g4_nguon}\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A01-02",
+   "chot": "[khoá hệ G6] A01: phán quyết None không được đổi thành True — nhánh «checkpoint TỰ KHAI g4_was_locked nhưng … — tự khai không phả…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-01\", None, f\"checkpoint TỰ KHAI g4_was_locked nhưng {g4_nguon} — tự khai không phải bằng chứng \"",
+   "moi": "        add(\"G6-AUTO-01\", True, f\"checkpoint TỰ KHAI g4_was_locked nhưng {g4_nguon} — tự khai không phải bằng chứng \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A01-03",
+   "chot": "[khoá hệ G6] A01: phán quyết False không được đổi thành None — nhánh «checkpoint TỰ KHAI g4_was_locked nhưng … — tự khai không phả…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-01\", False,",
+   "moi": "        add(\"G6-AUTO-01\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A01-04",
+   "chot": "[khoá hệ G6] A01: mục chặn phải mang blocking=True — nhánh «KHÔNG có bằng chứng G4 đã khoá (…) — script phân tích sinh t…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            \"là mở cửa HARKing\", True)",
+   "moi": "            \"là mở cửa HARKing\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-01",
+   "chot": "[khoá hệ G6] A02: phán quyết None không được đổi thành True — nhánh «chưa đối chiếu được seed — hợp đồng SAP máy đọc không dùng đ…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-02\", None, \"chưa đối chiếu được seed — hợp đồng SAP máy đọc không dùng được (xem G6-AUTO-09)\")",
+   "moi": "        add(\"G6-AUTO-02\", True, \"chưa đối chiếu được seed — hợp đồng SAP máy đọc không dùng được (xem G6-AUTO-09)\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-02",
+   "chot": "[khoá hệ G6] A02: phán quyết None không được đổi thành True — nhánh «SAP §10 seed còn ô chưa điền»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-02\", None, \"SAP §10 seed còn ô chưa điền \"",
+   "moi": "            add(\"G6-AUTO-02\", True, \"SAP §10 seed còn ô chưa điền \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-03",
+   "chot": "[khoá hệ G6] A02: phán quyết True không được đổi thành None — nhánh «SAP §10 khai seed KHÔNG ÁP DỤNG — đề tài định tính (thiết kế…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                add(\"G6-AUTO-02\", True, \"SAP §10 khai seed KHÔNG ÁP DỤNG — đề tài định tính (thiết kế đã chốt) và \"",
+   "moi": "                add(\"G6-AUTO-02\", None, \"SAP §10 khai seed KHÔNG ÁP DỤNG — đề tài định tính (thiết kế đã chốt) và \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-04",
+   "chot": "[khoá hệ G6] A02: phán quyết None không được đổi thành True — nhánh «SAP §10 khai seed KHÔNG ÁP DỤNG — thống kê viên xác nhận scr…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                add(\"G6-AUTO-02\", None, \"SAP §10 khai seed KHÔNG ÁP DỤNG — thống kê viên xác nhận script \"",
+   "moi": "                add(\"G6-AUTO-02\", True, \"SAP §10 khai seed KHÔNG ÁP DỤNG — thống kê viên xác nhận script \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-05",
+   "chot": "[khoá hệ G6] A02: phán quyết None không được đổi thành True — nhánh «SAP §10 không có seed máy-đọc-được (`set.seed(N)` hoặc «seed…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-02\", None, \"SAP §10 không có seed máy-đọc-được (`set.seed(N)` hoặc «seed: N») — \"",
+   "moi": "            add(\"G6-AUTO-02\", True, \"SAP §10 không có seed máy-đọc-được (`set.seed(N)` hoặc «seed: N») — \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-06",
+   "chot": "[khoá hệ G6] A02: phán quyết None không được đổi thành True — nhánh «seed … khớp script nhưng SAP §10 còn ô chưa điền»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                add(\"G6-AUTO-02\", None, f\"seed {so} khớp script nhưng SAP §10 còn ô chưa điền \"",
+   "moi": "                add(\"G6-AUTO-02\", True, f\"seed {so} khớp script nhưng SAP §10 còn ô chưa điền \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-07",
+   "chot": "[khoá hệ G6] A02: phán quyết True không được đổi thành None — nhánh «seed … khớp SAP ở … chỗ trong script»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                add(\"G6-AUTO-02\", True, f\"seed {so} khớp SAP ở {len(seed_art)} chỗ trong script\")",
+   "moi": "                add(\"G6-AUTO-02\", None, f\"seed {so} khớp SAP ở {len(seed_art)} chỗ trong script\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-08",
+   "chot": "[khoá hệ G6] A02: phán quyết False không được đổi thành None — nhánh «SAP ấn định seed … nhưng script KHÔNG set.seed»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-02\", False, f\"SAP ấn định seed {so} nhưng script KHÔNG set.seed\", True)",
+   "moi": "            add(\"G6-AUTO-02\", None, f\"SAP ấn định seed {so} nhưng script KHÔNG set.seed\", True)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-09",
+   "chot": "[khoá hệ G6] A02: mục chặn phải mang blocking=True — nhánh «SAP ấn định seed … nhưng script KHÔNG set.seed»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-02\", False, f\"SAP ấn định seed {so} nhưng script KHÔNG set.seed\", True)",
+   "moi": "            add(\"G6-AUTO-02\", False, f\"SAP ấn định seed {so} nhưng script KHÔNG set.seed\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-10",
+   "chot": "[khoá hệ G6] A02: phán quyết False không được đổi thành None — nhánh «SAP ấn định seed … nhưng script KHÔNG set.seed»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        else:\n            add(\"G6-AUTO-02\", False,",
+   "moi": "        else:\n            add(\"G6-AUTO-02\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-11",
+   "chot": "[khoá hệ G6] A02: mục chặn phải mang blocking=True — nhánh «seed LỆCH: SAP=…, script=… — kết quả sẽ không tái lập»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                \"đúng SAP\", True)",
+   "moi": "                \"đúng SAP\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-03",
+   "chot": "[khoá hệ G6] A03: phán quyết None không được đổi thành True — nhánh «chưa đối chiếu được alpha — hợp đồng SAP máy đọc không dùng …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-03\", None, \"chưa đối chiếu được alpha — hợp đồng SAP máy đọc không dùng được (xem G6-AUTO-09)\")",
+   "moi": "        add(\"G6-AUTO-03\", True, \"chưa đối chiếu được alpha — hợp đồng SAP máy đọc không dùng được (xem G6-AUTO-09)\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-04",
+   "chot": "[khoá hệ G6] A03: phán quyết False không được đổi thành None — nhánh «chưa đối chiếu được alpha — hợp đồng SAP máy đọc không dùng …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif a_sap and a_art and a_sap not in a_art:\n        add(\"G6-AUTO-03\", False,",
+   "moi": "    elif a_sap and a_art and a_sap not in a_art:\n        add(\"G6-AUTO-03\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-05",
+   "chot": "[khoá hệ G6] A03: mục chặn phải mang blocking=True — nhánh «alpha LỆCH: SAP=0.…, script=0.…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            f\"alpha LỆCH: SAP=0.{a_sap}, script=0.{'/0.'.join(sorted(a_art))}\", True)",
+   "moi": "            f\"alpha LỆCH: SAP=0.{a_sap}, script=0.{'/0.'.join(sorted(a_art))}\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-06",
+   "chot": "[khoá hệ G6] A03: phán quyết False không được đổi thành None — nhánh «alpha LỆCH: SAP=0.…, script=0.…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif not a_sap and a_cu and a_art and a_cu not in a_art:\n        add(\"G6-AUTO-03\", False,",
+   "moi": "    elif not a_sap and a_cu and a_art and a_cu not in a_art:\n        add(\"G6-AUTO-03\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-07",
+   "chot": "[khoá hệ G6] A03: mục chặn phải mang blocking=True — nhánh «alpha LỆCH: SAP=0.… (đọc ngoài dòng alpha §12 — §12 còn trốn…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            f\"script=0.{'/0.'.join(sorted(a_art))}\", True)",
+   "moi": "            f\"script=0.{'/0.'.join(sorted(a_art))}\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-08",
+   "chot": "[khoá hệ G6] A03: phán quyết None không được đổi thành True — nhánh «SAP §12 alpha còn placeholder»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-03\", None, \"SAP §12 alpha còn placeholder \"",
+   "moi": "            add(\"G6-AUTO-03\", True, \"SAP §12 alpha còn placeholder \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-09",
+   "chot": "[khoá hệ G6] A03: phán quyết None không được đổi thành True — nhánh «không đọc được alpha từ SAP §12 — chưa đối chiếu được nên KH…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-03\", None, \"không đọc được alpha từ SAP §12 — chưa đối chiếu được nên KHÔNG được PASS. \"",
+   "moi": "            add(\"G6-AUTO-03\", True, \"không đọc được alpha từ SAP §12 — chưa đối chiếu được nên KHÔNG được PASS. \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-10",
+   "chot": "[khoá hệ G6] A03: phán quyết None không được đổi thành True — nhánh «alpha 0.… đọc được nhưng dòng alpha SAP §12 còn ô chưa»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-03\", None, f\"alpha 0.{a_sap} đọc được nhưng dòng alpha SAP §12 còn ô chưa \"",
+   "moi": "        add(\"G6-AUTO-03\", True, f\"alpha 0.{a_sap} đọc được nhưng dòng alpha SAP §12 còn ô chưa \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-11",
+   "chot": "[khoá hệ G6] A03: phán quyết True không được đổi thành None — nhánh «alpha 0.… nhất quán»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-03\", True, f\"alpha 0.{a_sap} nhất quán\"",
+   "moi": "        add(\"G6-AUTO-03\", None, f\"alpha 0.{a_sap} nhất quán\"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-01",
+   "chot": "[khoá hệ G6] A04: phán quyết None không được đổi thành True — nhánh «chưa đối chiếu được kết cục SAP §2 — hợp đồng SAP máy đọc kh…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-04\", None, \"chưa đối chiếu được kết cục SAP §2 — hợp đồng SAP máy đọc không dùng được\")",
+   "moi": "        add(\"G6-AUTO-04\", True, \"chưa đối chiếu được kết cục SAP §2 — hợp đồng SAP máy đọc không dùng được\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-02",
+   "chot": "[khoá hệ G6] A04: phán quyết False không được đổi thành None — nhánh «chưa đối chiếu được kết cục SAP §2 — hợp đồng SAP máy đọc kh…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif vang:\n        add(\"G6-AUTO-04\", False,",
+   "moi": "    elif vang:\n        add(\"G6-AUTO-04\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-03",
+   "chot": "[khoá hệ G6] A04: mục chặn phải mang blocking=True — nhánh «kết cục trong SAP VẮNG MẶT trong script: … — mầm selective r…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            f\"kết cục trong SAP VẮNG MẶT trong script: {vang[:4]} — mầm selective reporting\", True)",
+   "moi": "            f\"kết cục trong SAP VẮNG MẶT trong script: {vang[:4]} — mầm selective reporting\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-04",
+   "chot": "[khoá hệ G6] A04: phán quyết False không được đổi thành None — nhánh «kết cục trong SAP VẮNG MẶT trong script: … — mầm selective r…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif kc_chinh and bien_kc and _bo_dau(bien_kc) != _bo_dau(kc_chinh):\n        add(\"G6-AUTO-04\", False,",
+   "moi": "    elif kc_chinh and bien_kc and _bo_dau(bien_kc) != _bo_dau(kc_chinh):\n        add(\"G6-AUTO-04\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-05",
+   "chot": "[khoá hệ G6] A04: mục chặn phải mang blocking=True — nhánh «kết cục CHÍNH của SAP §2 là `…` nhưng script phân tích `…` —…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            f\"kết cục CHÍNH của SAP §2 là `{kc_chinh}` nhưng script phân tích `{bien_kc}` — lệch kết cục chính\", True)",
+   "moi": "            f\"kết cục CHÍNH của SAP §2 là `{kc_chinh}` nhưng script phân tích `{bien_kc}` — lệch kết cục chính\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-06",
+   "chot": "[khoá hệ G6] A04: phán quyết True không được đổi thành None — nhánh «định tính — «kết cục chính» SAP §2 là hiện tượng/câu hỏi ngh…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-04\", True, \"định tính — «kết cục chính» SAP §2 là hiện tượng/câu hỏi nghiên cứu (không có biến \"",
+   "moi": "        add(\"G6-AUTO-04\", None, \"định tính — «kết cục chính» SAP §2 là hiện tượng/câu hỏi nghiên cứu (không có biến \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-07",
+   "chot": "[khoá hệ G6] A04: phán quyết None không được đổi thành True — nhánh «SAP §2 không rút được kết cục CHÍNH máy-đọc-được (ghi tên bi…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-04\", None, \"SAP §2 không rút được kết cục CHÍNH máy-đọc-được (ghi tên biến trong backtick ở dòng \"",
+   "moi": "        add(\"G6-AUTO-04\", True, \"SAP §2 không rút được kết cục CHÍNH máy-đọc-được (ghi tên biến trong backtick ở dòng \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-08",
+   "chot": "[khoá hệ G6] A04: phán quyết True không được đổi thành None — nhánh «kết cục chính `…` khớp script; … kết cục SAP §2 đều có mặt»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-04\", True, f\"kết cục chính `{kc_chinh}` khớp script; {len(ten_kc)} kết cục SAP §2 đều có mặt\")",
+   "moi": "        add(\"G6-AUTO-04\", None, f\"kết cục chính `{kc_chinh}` khớp script; {len(ten_kc)} kết cục SAP §2 đều có mặt\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-01",
+   "chot": "[khoá hệ G6] A05: phán quyết None không được đổi thành True — nhánh «chưa đối chiếu được nhóm con SAP §7 — hợp đồng SAP máy đọc k…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-05\", None, \"chưa đối chiếu được nhóm con SAP §7 — hợp đồng SAP máy đọc không dùng được\")",
+   "moi": "        add(\"G6-AUTO-05\", True, \"chưa đối chiếu được nhóm con SAP §7 — hợp đồng SAP máy đọc không dùng được\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-02",
+   "chot": "[khoá hệ G6] A05: phán quyết False không được đổi thành None — nhánh «chưa đối chiếu được nhóm con SAP §7 — hợp đồng SAP máy đọc k…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-05\", False,",
+   "moi": "        add(\"G6-AUTO-05\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-03",
+   "chot": "[khoá hệ G6] A05: mục chặn phải mang blocking=True — nhánh «script phân tích nhóm con NGOÀI SAP §7 mà không dán nhãn pos…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            f\"{[f'{t} ({f})' for t, f in ngoai][:4]} — HARKing\", True)",
+   "moi": "            f\"{[f'{t} ({f})' for t, f in ngoai][:4]} — HARKing\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-04",
+   "chot": "[khoá hệ G6] A05: phán quyết True không được đổi thành None — nhánh «… nhóm con ngoài SAP nhưng ĐÃ dán nhãn post-hoc cùng khối»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-05\", True, f\"{len(co_nhan)} nhóm con ngoài SAP nhưng ĐÃ dán nhãn post-hoc cùng khối \"",
+   "moi": "        add(\"G6-AUTO-05\", None, f\"{len(co_nhan)} nhóm con ngoài SAP nhưng ĐÃ dán nhãn post-hoc cùng khối \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-05",
+   "chot": "[khoá hệ G6] A05: phán quyết True không được đổi thành None — nhánh «… nhóm con ngoài SAP nhưng ĐÃ dán nhãn post-hoc cùng khối»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    else:\n        add(\"G6-AUTO-05\", True,",
+   "moi": "    else:\n        add(\"G6-AUTO-05\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-01",
+   "chot": "[khoá hệ G6] A06: phán quyết True không được đổi thành None — nhánh «chưa có file kết quả chạy thật — chưa áp kiểm thứ tự khoá»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-06\", True, \"chưa có file kết quả chạy thật — chưa áp kiểm thứ tự khoá \"",
+   "moi": "        add(\"G6-AUTO-06\", None, \"chưa có file kết quả chạy thật — chưa áp kiểm thứ tự khoá \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-02",
+   "chot": "[khoá hệ G6] A06: phán quyết False không được đổi thành None — nhánh «chưa có file kết quả chạy thật — chưa áp kiểm thứ tự khoá»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if not g5_ok:\n            add(\"G6-AUTO-06\", False,",
+   "moi": "        if not g5_ok:\n            add(\"G6-AUTO-06\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-03",
+   "chot": "[khoá hệ G6] A06: mục chặn phải mang blocking=True — nhánh «ĐÃ có kết quả (…) mà dữ liệu CHƯA khoá + ký G5 thật (DATA_LO…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                \"và chữ ký G5) — chạy phân tích trước khoá dữ liệu\", True)",
+   "moi": "                \"và chữ ký G5) — chạy phân tích trước khoá dữ liệu\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-04",
+   "chot": "[khoá hệ G6] A06: phán quyết None không được đổi thành True — nhánh «manifest khoá không có locked_at đọc được — không so được th…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-06\", None, \"manifest khoá không có locked_at đọc được — không so được thứ tự; chưa được PASS\")",
+   "moi": "            add(\"G6-AUTO-06\", True, \"manifest khoá không có locked_at đọc được — không so được thứ tự; chưa được PASS\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-05",
+   "chot": "[khoá hệ G6] A06: phán quyết False không được đổi thành None — nhánh «manifest khoá không có locked_at đọc được — không so được th…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                add(\"G6-AUTO-06\", False,",
+   "moi": "                add(\"G6-AUTO-06\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-06",
+   "chot": "[khoá hệ G6] A06: mục chặn phải mang blocking=True — nhánh «kết quả có TRƯỚC thời điểm khoá dữ liệu: … — vi phạm DATA LO…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                    f\"kết quả có TRƯỚC thời điểm khoá dữ liệu: {truoc[:3]} — vi phạm DATA LOCK ({nguon})\", True)",
+   "moi": "                    f\"kết quả có TRƯỚC thời điểm khoá dữ liệu: {truoc[:3]} — vi phạm DATA LOCK ({nguon})\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-07",
+   "chot": "[khoá hệ G6] A06: phán quyết None không được đổi thành True — nhánh «mtime không tin được (…) — … tệp không có mốc sinh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                add(\"G6-AUTO-06\", None, f\"mtime không tin được ({mtime_ngo}) — {len(theo_mtime)} tệp không có mốc sinh \"",
+   "moi": "                add(\"G6-AUTO-06\", True, f\"mtime không tin được ({mtime_ngo}) — {len(theo_mtime)} tệp không có mốc sinh \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-08",
+   "chot": "[khoá hệ G6] A06: phán quyết True không được đổi thành None — nhánh «… file kết quả đều SAU khoá dữ liệu (G5 đã ký) — …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                add(\"G6-AUTO-06\", True, f\"{len(kq)} file kết quả đều SAU khoá dữ liệu (G5 đã ký) — {nguon}\")",
+   "moi": "                add(\"G6-AUTO-06\", None, f\"{len(kq)} file kết quả đều SAU khoá dữ liệu (G5 đã ký) — {nguon}\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A07-01",
+   "chot": "[khoá hệ G6] A07: phán quyết None không được đổi thành True — nhánh «… file kết quả đều SAU khoá dữ liệu (G5 đã ký) — …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-07\", None,",
+   "moi": "        add(\"G6-AUTO-07\", True,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A07-02",
+   "chot": "[khoá hệ G6] A07: phán quyết True không được đổi thành None — nhánh «không còn tham số khuôn sinh chưa điền trong script/A7 (danh…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-07\", True, \"không còn tham số khuôn sinh chưa điền trong script/A7 (danh sách riêng: \"",
+   "moi": "        add(\"G6-AUTO-07\", None, \"không còn tham số khuôn sinh chưa điền trong script/A7 (danh sách riêng: \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-01",
+   "chot": "[khoá hệ G6] A08: phán quyết False không được đổi thành None — nhánh «script đọc dữ liệu KHÔNG qua chốt khoá:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-08\", False, \"script đọc dữ liệu KHÔNG qua chốt khoá: \" + \"; \".join(thieu_chot[:4])",
+   "moi": "        add(\"G6-AUTO-08\", None, \"script đọc dữ liệu KHÔNG qua chốt khoá: \" + \"; \".join(thieu_chot[:4])",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-02",
+   "chot": "[khoá hệ G6] A08: mục chặn phải mang blocking=True — nhánh «script đọc dữ liệu KHÔNG qua chốt khoá:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            + \" — phân tích chạy được trên dữ liệu chưa khoá/không phải bản khoá\", True)",
+   "moi": "            + \" — phân tích chạy được trên dữ liệu chưa khoá/không phải bản khoá\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-03",
+   "chot": "[khoá hệ G6] A08: phán quyết True không được đổi thành None — nhánh «… script đọc dữ liệu đều qua chốt khoá (G2/G4/G5 +»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-08\", True, f\"{len(doc_r) + len(doc_py)} script đọc dữ liệu đều qua chốt khoá (G2/G4/G5 + \"",
+   "moi": "        add(\"G6-AUTO-08\", None, f\"{len(doc_r) + len(doc_py)} script đọc dữ liệu đều qua chốt khoá (G2/G4/G5 + \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-01",
+   "chot": "[khoá hệ G6] A09: phán quyết False không được đổi thành None — nhánh «hợp đồng SAP máy đọc không dùng được —»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-09\", False, \"hợp đồng SAP máy đọc không dùng được — \" + \" | \".join(loi_hop_dong[:3])",
+   "moi": "        add(\"G6-AUTO-09\", None, \"hợp đồng SAP máy đọc không dùng được — \" + \" | \".join(loi_hop_dong[:3])",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-02",
+   "chot": "[khoá hệ G6] A09: mục chặn phải mang blocking=True — nhánh «hợp đồng SAP máy đọc không dùng được —»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            + \" — chưa đối chiếu được phương pháp phân tích chính với SAP\", True)",
+   "moi": "            + \" — chưa đối chiếu được phương pháp phân tích chính với SAP\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-03",
+   "chot": "[khoá hệ G6] A09: phán quyết False không được đổi thành None — nhánh «hợp đồng SAP máy đọc không dùng được —»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        # phương pháp ⇒ script chạy phương pháp gần nhất/khác — sai so với SAP đã khoá\n        add(\"G6-AUTO-09\", False,",
+   "moi": "        # phương pháp ⇒ script chạy phương pháp gần nhất/khác — sai so với SAP đã khoá\n        add(\"G6-AUTO-09\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-04",
+   "chot": "[khoá hệ G6] A09: mục chặn phải mang blocking=True — nhánh «SAP §4 khai «…» — NGOÀI PHẠM VI bộ máy G6; script không có l…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            \"pháp gần nhất không thay được phương pháp SAP đã khoá\", True)",
+   "moi": "            \"pháp gần nhất không thay được phương pháp SAP đã khoá\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-05",
+   "chot": "[khoá hệ G6] A09: phán quyết None không được đổi thành True — nhánh «SAP §4 khai «…» — NGOÀI PHẠM VI bộ máy G6; script không có l…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif npv:\n        add(\"G6-AUTO-09\", None,",
+   "moi": "    elif npv:\n        add(\"G6-AUTO-09\", True,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-06",
+   "chot": "[khoá hệ G6] A09: phán quyết None không được đổi thành True — nhánh «SAP §4 không rút được họ mô hình (Cox/logistic/Poisson/thứ b…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-09\", None, \"SAP §4 không rút được họ mô hình (Cox/logistic/Poisson/thứ bậc/tuyến tính/meta/ROC/\"",
+   "moi": "        add(\"G6-AUTO-09\", True, \"SAP §4 không rút được họ mô hình (Cox/logistic/Poisson/thứ bậc/tuyến tính/meta/ROC/\"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-07",
+   "chot": "[khoá hệ G6] A09: phán quyết None không được đổi thành True — nhánh «mô hình chính «…» CHỈ có trong dòng chú thích — thống kê viê…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-09\", None, f\"mô hình chính «{ho_chu_thich[0]}» CHỈ có trong dòng chú thích — thống kê viên bật \"",
+   "moi": "        add(\"G6-AUTO-09\", True, f\"mô hình chính «{ho_chu_thich[0]}» CHỈ có trong dòng chú thích — thống kê viên bật \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-08",
+   "chot": "[khoá hệ G6] A09: phán quyết None không được đổi thành True — nhánh «không nhận ra mô hình phân tích chính trong script — chưa đố…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-09\", None, \"không nhận ra mô hình phân tích chính trong script — chưa đối chiếu được với SAP §4\")",
+   "moi": "        add(\"G6-AUTO-09\", True, \"không nhận ra mô hình phân tích chính trong script — chưa đối chiếu được với SAP §4\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-09",
+   "chot": "[khoá hệ G6] A09: phán quyết False không được đổi thành None — nhánh «không nhận ra mô hình phân tích chính trong script — chưa đố…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif ho_script[0] not in ho_sap:\n        add(\"G6-AUTO-09\", False,",
+   "moi": "    elif ho_script[0] not in ho_sap:\n        add(\"G6-AUTO-09\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-10",
+   "chot": "[khoá hệ G6] A09: mục chặn phải mang blocking=True — nhánh «phân tích chính của script là «…» nhưng SAP §4 khoá … — sai …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            \"với SAP đã khoá\", True)",
+   "moi": "            \"với SAP đã khoá\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-11",
+   "chot": "[khoá hệ G6] A09: phán quyết True không được đổi thành None — nhánh «mô hình chính «…» thuộc phương pháp SAP §4 …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-09\", True, f\"mô hình chính «{ho_script[0]}» thuộc phương pháp SAP §4 {sorted(ho_sap)}\")",
+   "moi": "        add(\"G6-AUTO-09\", None, f\"mô hình chính «{ho_script[0]}» thuộc phương pháp SAP §4 {sorted(ho_sap)}\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A10-01",
+   "chot": "[khoá hệ G6] A10: phán quyết None không được đổi thành True — nhánh «script không ghi phiên bản môi trường (R: sessionInfo(); Pyt…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-10\", None, \"script không ghi phiên bản môi trường (R: sessionInfo(); Python: sys.version + \"",
+   "moi": "        add(\"G6-AUTO-10\", True, \"script không ghi phiên bản môi trường (R: sessionInfo(); Python: sys.version + \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A10-02",
+   "chot": "[khoá hệ G6] A10: phán quyết True không được đổi thành None — nhánh «script ghi phiên bản môi trường khi chạy»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-10\", True, \"script ghi phiên bản môi trường khi chạy\" if scripts else \"không có script\")",
+   "moi": "        add(\"G6-AUTO-10\", None, \"script ghi phiên bản môi trường khi chạy\" if scripts else \"không có script\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-01",
+   "chot": "[khoá hệ G6] A11: phán quyết None không được đổi thành True — nhánh «chưa biết SAP §4 có gọi postStratify( — hợp đồng SAP máy đọc…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-11\", None, \"chưa biết SAP §4 có gọi postStratify( — hợp đồng SAP máy đọc không dùng được\")",
+   "moi": "        add(\"G6-AUTO-11\", True, \"chưa biết SAP §4 có gọi postStratify( — hợp đồng SAP máy đọc không dùng được\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-02",
+   "chot": "[khoá hệ G6] A11: phán quyết True không được đổi thành None — nhánh «SAP §4 không gọi postStratify( — không đòi trọng số hậu phân…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-11\", True, \"SAP §4 không gọi postStratify( — không đòi trọng số hậu phân tầng (không áp dụng)\")",
+   "moi": "        add(\"G6-AUTO-11\", None, \"SAP §4 không gọi postStratify( — không đòi trọng số hậu phân tầng (không áp dụng)\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-03",
+   "chot": "[khoá hệ G6] A11: phán quyết True không được đổi thành None — nhánh «SAP §4 gọi postStratify( và `…` (nạp 00_setup.R) chạy svydes…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-11\", True, f\"SAP §4 gọi postStratify( và `{t}` (nạp 00_setup.R) chạy svydesign( + \"",
+   "moi": "            add(\"G6-AUTO-11\", None, f\"SAP §4 gọi postStratify( và `{t}` (nạp 00_setup.R) chạy svydesign( + \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-04",
+   "chot": "[khoá hệ G6] A11: phán quyết False không được đổi thành None — nhánh «SAP §4 gọi postStratify( và `…` (nạp 00_setup.R) chạy svydes…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-11\", False,",
+   "moi": "            add(\"G6-AUTO-11\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-05",
+   "chot": "[khoá hệ G6] A11: mục chặn phải mang blocking=True — nhánh «SAP §4 GỌI postStratify( (phân tích CHÍNH Mục tiêu 1 là bản …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                \"tệp, gọi lại hàm đã tắt); không sửa SAP đã khoá để né\", True)",
+   "moi": "                \"tệp, gọi lại hàm đã tắt); không sửa SAP đã khoá để né\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-H01-01",
+   "chot": "[khoá hệ G6] H01: phán quyết bool(nguoi_ok) if g6p else None không được đổi thành True if g6p else None",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-HUMAN-01\", bool(nguoi_ok) if g6p else None,",
+   "moi": "    add(\"G6-HUMAN-01\", True if g6p else None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-01",
+   "chot": "[khoá hệ G6] A13: phán quyết None không được đổi thành True",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", None, (\"có tệp kết quả phân tích nhưng \" if co_ket_qua else \"\")",
+   "moi": "        add(\"G6-AUTO-13\", True, (\"có tệp kết quả phân tích nhưng \" if co_ket_qua else \"\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-02",
+   "chot": "[khoá hệ G6] A13: phán quyết None không được đổi thành True — nhánh «… không đọc được (…) — chạy lại `…`»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", None, f\"{CS6.TEP_KQ_JSON} không đọc được ({type(exc).__name__}) — chạy lại `{lenh_chay}`\")",
+   "moi": "        add(\"G6-AUTO-13\", True, f\"{CS6.TEP_KQ_JSON} không đọc được ({type(exc).__name__}) — chạy lại `{lenh_chay}`\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-03",
+   "chot": "[khoá hệ G6] A13: phán quyết None không được đổi thành True — nhánh «không kiểm được đặc tả …: …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", None, f\"không kiểm được đặc tả {CS6.TEP_DAC_TA}: {exc}\"[:400])",
+   "moi": "        add(\"G6-AUTO-13\", True, f\"không kiểm được đặc tả {CS6.TEP_DAC_TA}: {exc}\"[:400])",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-04",
+   "chot": "[khoá hệ G6] A13: phán quyết None không được đổi thành True — nhánh «… không phải đối tượng JSON — chạy lại `…`»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", None, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chạy lại `{lenh_chay}`\")",
+   "moi": "        add(\"G6-AUTO-13\", True, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chạy lại `{lenh_chay}`\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-05",
+   "chot": "[khoá hệ G6] A13: phán quyết False không được đổi thành None — nhánh «SAP chưa chạy TRỌN:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", False, \"SAP chưa chạy TRỌN: \" + \"; \".join(van_de)[:900])",
+   "moi": "        add(\"G6-AUTO-13\", None, \"SAP chưa chạy TRỌN: \" + \"; \".join(van_de)[:900])",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-06",
+   "chot": "[khoá hệ G6] A13: phán quyết True không được đổi thành None — nhánh «chạy TRỌN SAP: … phân tích của đặc tả đã duyệt (dấu …) đều x…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-13\", True, f\"chạy TRỌN SAP: {len(ds)} phân tích của đặc tả đã duyệt (dấu {k['dau']}) đều xong — \"",
+   "moi": "    add(\"G6-AUTO-13\", None, f\"chạy TRỌN SAP: {len(ds)} phân tích của đặc tả đã duyệt (dấu {k['dau']}) đều xong — \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A17-01",
+   "chot": "[khoá hệ G6] A17: phán quyết dat không được đổi thành True — nhánh «chạy TRỌN SAP: … phân tích của đặc tả đã duyệt (dấu …) đều x…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-17\", dat, chi_tiet, chan)",
+   "moi": "    add(\"G6-AUTO-17\", True, chi_tiet, chan)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A17-02",
+   "chot": "[khoá hệ G6] A17: mục chặn phải mang blocking=True — nhánh «chạy TRỌN SAP: … phân tích của đặc tả đã duyệt (dấu …) đều x…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-17\", dat, chi_tiet, chan)",
+   "moi": "    add(\"G6-AUTO-17\", dat, chi_tiet, False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-01",
+   "chot": "[khoá hệ G6] A16: phán quyết None không được đổi thành True — nhánh «chưa có chỉ mục … — chưa đo được p hiệu chỉnh và nhãn thăm d…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-16\", None, f\"chưa có chỉ mục {CS6.TEP_KQ_JSON} — chưa đo được p hiệu chỉnh và nhãn thăm dò theo \"",
+   "moi": "        add(\"G6-AUTO-16\", True, f\"chưa có chỉ mục {CS6.TEP_KQ_JSON} — chưa đo được p hiệu chỉnh và nhãn thăm dò theo \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-02",
+   "chot": "[khoá hệ G6] A16: phán quyết None không được đổi thành True — nhánh «hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiế…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-16\", None, \"hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiết) — chưa đo được đa so \"",
+   "moi": "        add(\"G6-AUTO-16\", True, \"hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiết) — chưa đo được đa so \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-03",
+   "chot": "[khoá hệ G6] A16: phán quyết None không được đổi thành True — nhánh «không đọc được chỉ mục/đặc tả (…) — chưa đo được đa so sánh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-16\", None, f\"không đọc được chỉ mục/đặc tả ({type(exc).__name__}) — chưa đo được đa so sánh\")",
+   "moi": "        add(\"G6-AUTO-16\", True, f\"không đọc được chỉ mục/đặc tả ({type(exc).__name__}) — chưa đo được đa so sánh\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-04",
+   "chot": "[khoá hệ G6] A16: phán quyết None không được đổi thành True — nhánh «… không phải đối tượng JSON — chưa đo được đa so sánh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-16\", None, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chưa đo được đa so sánh\")",
+   "moi": "        add(\"G6-AUTO-16\", True, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chưa đo được đa so sánh\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-05",
+   "chot": "[khoá hệ G6] A16: phán quyết dat không được đổi thành True — nhánh «… không phải đối tượng JSON — chưa đo được đa so sánh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-16\", dat, chi_tiet, dat is False)",
+   "moi": "    add(\"G6-AUTO-16\", True, chi_tiet, dat is False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-06",
+   "chot": "[khoá hệ G6] A16: mục chặn phải mang blocking=True — nhánh «… không phải đối tượng JSON — chưa đo được đa so sánh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-16\", dat, chi_tiet, dat is False)",
+   "moi": "    add(\"G6-AUTO-16\", dat, chi_tiet, False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-01",
+   "chot": "[khoá hệ G6] A15: phán quyết None không được đổi thành True — nhánh «chưa có chỉ mục … (SAP chưa chạy) — chưa đo được giả định củ…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-15\", None, f\"chưa có chỉ mục {CS6.TEP_KQ_JSON} (SAP chưa chạy) — chưa đo được giả định của mô \"",
+   "moi": "        add(\"G6-AUTO-15\", True, f\"chưa có chỉ mục {CS6.TEP_KQ_JSON} (SAP chưa chạy) — chưa đo được giả định của mô \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-02",
+   "chot": "[khoá hệ G6] A15: phán quyết None không được đổi thành True — nhánh «hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiế…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-15\", None, \"hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiết) — chưa đối chiếu được \"",
+   "moi": "        add(\"G6-AUTO-15\", True, \"hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiết) — chưa đối chiếu được \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-03",
+   "chot": "[khoá hệ G6] A15: phán quyết None không được đổi thành True — nhánh «không đọc được chỉ mục (…) — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-15\", None, f\"không đọc được chỉ mục ({type(exc).__name__}) — chưa đo được giả định\")",
+   "moi": "        add(\"G6-AUTO-15\", True, f\"không đọc được chỉ mục ({type(exc).__name__}) — chưa đo được giả định\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-04",
+   "chot": "[khoá hệ G6] A15: phán quyết None không được đổi thành True — nhánh «chỉ mục không phải đối tượng JSON — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-15\", None, \"chỉ mục không phải đối tượng JSON — chưa đo được giả định\")",
+   "moi": "        add(\"G6-AUTO-15\", True, \"chỉ mục không phải đối tượng JSON — chưa đo được giả định\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-05",
+   "chot": "[khoá hệ G6] A15: phán quyết None không được đổi thành True — nhánh «chưa có … (phân tích chính chưa chạy) — chưa đo được giả»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-15\", None, f\"chưa có {CS6.TEP_TOM_TAT_CHINH} (phân tích chính chưa chạy) — chưa đo được giả \"",
+   "moi": "            add(\"G6-AUTO-15\", True, f\"chưa có {CS6.TEP_TOM_TAT_CHINH} (phân tích chính chưa chạy) — chưa đo được giả \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-06",
+   "chot": "[khoá hệ G6] A15: phán quyết None không được đổi thành True — nhánh «không đọc được … (…) — chưa đo được giả»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-15\", None, f\"không đọc được {CS6.TEP_TOM_TAT_CHINH} ({type(exc).__name__}) — chưa đo được giả \"",
+   "moi": "            add(\"G6-AUTO-15\", True, f\"không đọc được {CS6.TEP_TOM_TAT_CHINH} ({type(exc).__name__}) — chưa đo được giả \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-07",
+   "chot": "[khoá hệ G6] A15: phán quyết None không được đổi thành True — nhánh «… không phải đối tượng JSON — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-15\", None, f\"{CS6.TEP_TOM_TAT_CHINH} không phải đối tượng JSON — chưa đo được giả định\")",
+   "moi": "            add(\"G6-AUTO-15\", True, f\"{CS6.TEP_TOM_TAT_CHINH} không phải đối tượng JSON — chưa đo được giả định\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-08",
+   "chot": "[khoá hệ G6] A15: phán quyết dat không được đổi thành True — nhánh «… không phải đối tượng JSON — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-15\", dat, chi_tiet, dat is False)",
+   "moi": "    add(\"G6-AUTO-15\", True, chi_tiet, dat is False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-09",
+   "chot": "[khoá hệ G6] A15: mục chặn phải mang blocking=True — nhánh «… không phải đối tượng JSON — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-15\", dat, chi_tiet, dat is False)",
+   "moi": "    add(\"G6-AUTO-15\", dat, chi_tiet, False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-01",
+   "chot": "[khoá hệ G6] A14: phán quyết None không được đổi thành True — nhánh «chưa có kết quả phân tích — chưa đo được nguồn gốc dữ liệu c…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-14\", None, \"chưa có kết quả phân tích — chưa đo được nguồn gốc dữ liệu của kết quả\")",
+   "moi": "        add(\"G6-AUTO-14\", True, \"chưa có kết quả phân tích — chưa đo được nguồn gốc dữ liệu của kết quả\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-02",
+   "chot": "[khoá hệ G6] A14: phán quyết False không được đổi thành None — nhánh «đã có kết quả phân tích mà … không ở LOCKED_FOR_ANALYSIS kèm…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-14\", False, f\"đã có kết quả phân tích mà {man_p.name} không ở LOCKED_FOR_ANALYSIS kèm sha256 \"",
+   "moi": "        add(\"G6-AUTO-14\", None, f\"đã có kết quả phân tích mà {man_p.name} không ở LOCKED_FOR_ANALYSIS kèm sha256 \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-03",
+   "chot": "[khoá hệ G6] A14: mục chặn phải mang blocking=True — nhánh «đã có kết quả phân tích mà … không ở LOCKED_FOR_ANALYSIS kèm…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                 \"hợp lệ — kết quả không truy nguyên được về bộ dữ liệu đã khoá\", True)",
+   "moi": "                                 \"hợp lệ — kết quả không truy nguyên được về bộ dữ liệu đã khoá\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-04",
+   "chot": "[khoá hệ G6] A14: phán quyết False không được đổi thành None — nhánh «manifest khoá trỏ tới «…» nhưng tệp không còn — không đo lại…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-14\", False, f\"manifest khoá trỏ tới «{rel}» nhưng tệp không còn — không đo lại được bộ dữ liệu đã \"",
+   "moi": "        add(\"G6-AUTO-14\", None, f\"manifest khoá trỏ tới «{rel}» nhưng tệp không còn — không đo lại được bộ dữ liệu đã \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-05",
+   "chot": "[khoá hệ G6] A14: mục chặn phải mang blocking=True — nhánh «manifest khoá trỏ tới «…» nhưng tệp không còn — không đo lại…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                 \"khoá mà kết quả dựa vào\", True)",
+   "moi": "                                 \"khoá mà kết quả dựa vào\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-06",
+   "chot": "[khoá hệ G6] A14: phán quyết False không được đổi thành None — nhánh «tệp khoá … đo lại sha256 …… KHÁC manifest ……»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-14\", False, f\"tệp khoá {tep.name} đo lại sha256 {sha_nay[:12]}… KHÁC manifest {sha_man[:12]}… \"",
+   "moi": "        add(\"G6-AUTO-14\", None, f\"tệp khoá {tep.name} đo lại sha256 {sha_nay[:12]}… KHÁC manifest {sha_man[:12]}… \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-07",
+   "chot": "[khoá hệ G6] A14: mục chặn phải mang blocking=True — nhánh «tệp khoá … đo lại sha256 …… KHÁC manifest ……»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                 \"— dữ liệu đã đổi sau khi khoá; mọi kết quả G6 mất căn cứ\", True)",
+   "moi": "                                 \"— dữ liệu đã đổi sau khi khoá; mọi kết quả G6 mất căn cứ\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-08",
+   "chot": "[khoá hệ G6] A14: phán quyết False không được đổi thành None — nhánh «kết quả không chứng minh được xuất phát từ bộ dữ liệu khoá h…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-14\", False, \"kết quả không chứng minh được xuất phát từ bộ dữ liệu khoá hiện hành \"",
+   "moi": "        add(\"G6-AUTO-14\", None, \"kết quả không chứng minh được xuất phát từ bộ dữ liệu khoá hiện hành \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-09",
+   "chot": "[khoá hệ G6] A14: mục chặn phải mang blocking=True — nhánh «kết quả không chứng minh được xuất phát từ bộ dữ liệu khoá h…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "              \"bỏ tệp kết quả cũ\", True)",
+   "moi": "              \"bỏ tệp kết quả cũ\", False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-10",
+   "chot": "[khoá hệ G6] A14: phán quyết None không được đổi thành True — nhánh «không đọc được … — chưa đo được nguồn gốc dữ liệu của kết qu…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-14\", None, f\"không đọc được {', '.join(hong[:5])} — chưa đo được nguồn gốc dữ liệu của kết quả đó \"",
+   "moi": "        add(\"G6-AUTO-14\", True, f\"không đọc được {', '.join(hong[:5])} — chưa đo được nguồn gốc dữ liệu của kết quả đó \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-11",
+   "chot": "[khoá hệ G6] A14: phán quyết True không được đổi thành None — nhánh «… tệp tóm tắt… ghi sha256 đo lúc»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-14\", True, f\"{len(tom)} tệp tóm tắt{them_cm} ghi sha256 đo lúc \"",
+   "moi": "    add(\"G6-AUTO-14\", None, f\"{len(tom)} tệp tóm tắt{them_cm} ghi sha256 đo lúc \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-01",
+   "chot": "[khoá hệ G6] A12: phán quyết None không được đổi thành True — nhánh «chưa có … — diễn giải chưa đo được (dựng khung:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-12\", None, f\"chưa có {DG.TEN_TEP.format(study=study)} — diễn giải chưa đo được (dựng khung: \"",
+   "moi": "        add(\"G6-AUTO-12\", True, f\"chưa có {DG.TEN_TEP.format(study=study)} — diễn giải chưa đo được (dựng khung: \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-02",
+   "chot": "[khoá hệ G6] A12: phán quyết None không được đổi thành True — nhánh «không suy được thiết kế đã chốt ⇒ không kiểm được ngôn ngữ n…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-12\", None, \"không suy được thiết kế đã chốt ⇒ không kiểm được ngôn ngữ nhân quả — chưa đo được\")",
+   "moi": "        add(\"G6-AUTO-12\", True, \"không suy được thiết kế đã chốt ⇒ không kiểm được ngôn ngữ nhân quả — chưa đo được\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-03",
+   "chot": "[khoá hệ G6] A12: phán quyết None không được đổi thành True — nhánh «bản diễn giải qua kiểm số liệu · văn phong · bảng biểu, nhưn…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-12\", None, \"bản diễn giải qua kiểm số liệu · văn phong · bảng biểu, nhưng chưa suy được thiết kế \"",
+   "moi": "        add(\"G6-AUTO-12\", True, \"bản diễn giải qua kiểm số liệu · văn phong · bảng biểu, nhưng chưa suy được thiết kế \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-04",
+   "chot": "[khoá hệ G6] A12: phán quyết True không được đổi thành None — nhánh «bản diễn giải qua đủ kiểm số liệu · văn phong · bảng biểu · …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-12\", True, f\"bản diễn giải qua đủ kiểm số liệu · văn phong · bảng biểu · ý nghĩa lâm sàng (thiết \"",
+   "moi": "        add(\"G6-AUTO-12\", None, f\"bản diễn giải qua đủ kiểm số liệu · văn phong · bảng biểu · ý nghĩa lâm sàng (thiết \"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-05",
+   "chot": "[khoá hệ G6] A12: phán quyết False không được đổi thành None — nhánh «… lỗi bản diễn giải:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    add(\"G6-AUTO-12\", False, f\"{len(loi)} lỗi bản diễn giải: \" + \"; \".join(loi[:6]) + (\" …\" if len(loi) > 6 else \"\"),",
+   "moi": "    add(\"G6-AUTO-12\", None, f\"{len(loi)} lỗi bản diễn giải: \" + \"; \".join(loi[:6]) + (\" …\" if len(loi) > 6 else \"\"),",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-06",
+   "chot": "[khoá hệ G6] A12: lỗi văn phong của bản diễn giải phải chặn — nhánh «… lỗi bản diễn giải:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        bool(noi_qua))",
+   "moi": "        False)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-01",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        k9[\"pass\"] = None\n        return _DRAFT",
+   "moi": "        k9[\"pass\"] = None\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-01",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «checkpoint TỰ KHAI g4_was_locked nhưng … — tự khai không phả…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"khoá SAP; ký G4 thật bằng approve_gate.py\")\n        trang_thai = _DRAFT",
+   "moi": "                                \"khoá SAP; ký G4 thật bằng approve_gate.py\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-03",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «SAP §10 seed còn ô chưa điền»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                \"KHÔNG phải seed đã chốt\")\n            trang_thai = _DRAFT",
+   "moi": "                \"KHÔNG phải seed đã chốt\")\n            pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-04",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «SAP §10 không có seed máy-đọc-được (`set.seed(N)` hoặc «seed…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                    \"«không áp dụng»\")\n            trang_thai = _DRAFT",
+   "moi": "                                    \"«không áp dụng»\")\n            pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-05",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «seed … khớp script nhưng SAP §10 còn ô chưa điền»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                        f\"({'; '.join(seed_o_trong[:2]) or '[CẦN …]'}) — seed chưa chốt\")\n                trang_thai = _DRAFT",
+   "moi": "                                        f\"({'; '.join(seed_o_trong[:2]) or '[CẦN …]'}) — seed chưa chốt\")\n                pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-07",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «SAP §12 alpha còn placeholder»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                f\"({'; '.join(alpha_o_trong[:2]) or '[CẦN …]'}) — chưa đối chiếu được\")\n            trang_thai = _DRAFT",
+   "moi": "                f\"({'; '.join(alpha_o_trong[:2]) or '[CẦN …]'}) — chưa đối chiếu được\")\n            pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-08",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «không đọc được alpha từ SAP §12 — chưa đối chiếu được nên KH…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                    \"run_g4_auto.py\")\n            trang_thai = _DRAFT",
+   "moi": "                                    \"run_g4_auto.py\")\n            pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-09",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «alpha 0.… đọc được nhưng dòng alpha SAP §12 còn ô chưa»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                f\"điền ({'; '.join(alpha_o_trong[:2])})\")\n        trang_thai = _DRAFT",
+   "moi": "                                f\"điền ({'; '.join(alpha_o_trong[:2])})\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-11",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «SAP §2 không rút được kết cục CHÍNH máy-đọc-được (ghi tên bi…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"«Kết cục chính») — thống kê viên đối chiếu tay; chưa được PASS\")\n        trang_thai = _DRAFT",
+   "moi": "                                \"«Kết cục chính») — thống kê viên đối chiếu tay; chưa được PASS\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-13",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «manifest khoá không có locked_at đọc được — không so được th…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-06\", None, \"manifest khoá không có locked_at đọc được — không so được thứ tự; chưa được PASS\")\n            trang_thai = _DRAFT",
+   "moi": "            add(\"G6-AUTO-06\", None, \"manifest khoá không có locked_at đọc được — không so được thứ tự; chưa được PASS\")\n            pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-14",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «mtime không tin được (…) — … tệp không có mốc sinh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                        f\"trong nội dung ({theo_mtime[0].name}…): không kết luận được thứ tự khoá\")\n                trang_thai = _DRAFT",
+   "moi": "                                        f\"trong nội dung ({theo_mtime[0].name}…): không kết luận được thứ tự khoá\")\n                pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-15",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «script/A7 còn … dòng tham số chưa điền (tên biến cụm/ngưỡng/…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            \"biến vào G5 dictionary rồi chạy lại run_g6_auto.py, hoặc sửa tay script và dòng log A7\")\n        trang_thai = _DRAFT",
+   "moi": "            \"biến vào G5 dictionary rồi chạy lại run_g6_auto.py, hoặc sửa tay script và dòng log A7\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-16",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «script có lời gọi «…» (NGOÀI PHẠM VI bộ máy G6) — máy không»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            \"hai; chưa được PASS bằng máy\")\n        trang_thai = _DRAFT",
+   "moi": "            \"hai; chưa được PASS bằng máy\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-17",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «SAP §4 không rút được họ mô hình (Cox/logistic/Poisson/thứ b…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"định tính) — thống kê viên đối chiếu tay; chưa được PASS\")\n        trang_thai = _DRAFT",
+   "moi": "                                \"định tính) — thống kê viên đối chiếu tay; chưa được PASS\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-18",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «mô hình chính «…» CHỈ có trong dòng chú thích — thống kê viê…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"(bỏ dấu #) dòng nạp dữ liệu khoá + mô hình chính theo SAP §4 rồi mới xác nhận G6\")\n        trang_thai = _DRAFT",
+   "moi": "                                \"(bỏ dấu #) dòng nạp dữ liệu khoá + mô hình chính theo SAP §4 rồi mới xác nhận G6\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-19",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «không nhận ra mô hình phân tích chính trong script — chưa đố…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-09\", None, \"không nhận ra mô hình phân tích chính trong script — chưa đối chiếu được với SAP §4\")\n        trang_thai = _DRAFT",
+   "moi": "        add(\"G6-AUTO-09\", None, \"không nhận ra mô hình phân tích chính trong script — chưa đối chiếu được với SAP §4\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NHAP-20",
+   "chot": "[khoá hệ G6] tiêu chí chưa đo được phải hạ cổng về bản nháp — nhánh «script không ghi phiên bản môi trường (R: sessionInfo(); Pyt…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"phiên bản gói) — kết quả không tái lập được; chưa được PASS\")\n        trang_thai = _DRAFT",
+   "moi": "                                \"phiên bản gói) — kết quả không tái lập được; chưa được PASS\")\n        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-02",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "              f\"nhạy §9 · dữ liệu thiếu §6); chạy `{lenh_chay}` trên dữ liệu đã khoá\")\n        return _DRAFT",
+   "moi": "              f\"nhạy §9 · dữ liệu thiếu §6); chạy `{lenh_chay}` trên dữ liệu đã khoá\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-03",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «… không đọc được (…) — chạy lại `…`»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", None, f\"{CS6.TEP_KQ_JSON} không đọc được ({type(exc).__name__}) — chạy lại `{lenh_chay}`\")\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-13\", None, f\"{CS6.TEP_KQ_JSON} không đọc được ({type(exc).__name__}) — chạy lại `{lenh_chay}`\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-04",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «không kiểm được đặc tả …: …»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", None, f\"không kiểm được đặc tả {CS6.TEP_DAC_TA}: {exc}\"[:400])\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-13\", None, f\"không kiểm được đặc tả {CS6.TEP_DAC_TA}: {exc}\"[:400])\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-05",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «… không phải đối tượng JSON — chạy lại `…`»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", None, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chạy lại `{lenh_chay}`\")\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-13\", None, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chạy lại `{lenh_chay}`\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-06",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «SAP chưa chạy TRỌN:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-13\", False, \"SAP chưa chạy TRỌN: \" + \"; \".join(van_de)[:900])\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-13\", False, \"SAP chưa chạy TRỌN: \" + \"; \".join(van_de)[:900])\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-07",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «chưa có chỉ mục … — chưa đo được p hiệu chỉnh và nhãn thăm d…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"SAP §8\")\n        return _DRAFT",
+   "moi": "                                \"SAP §8\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-08",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiế…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"sánh theo SAP §8\")\n        return _DRAFT",
+   "moi": "                                \"sánh theo SAP §8\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-09",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «không đọc được chỉ mục/đặc tả (…) — chưa đo được đa so sánh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-16\", None, f\"không đọc được chỉ mục/đặc tả ({type(exc).__name__}) — chưa đo được đa so sánh\")\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-16\", None, f\"không đọc được chỉ mục/đặc tả ({type(exc).__name__}) — chưa đo được đa so sánh\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-10",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «… không phải đối tượng JSON — chưa đo được đa so sánh»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-16\", None, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chưa đo được đa so sánh\")\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-16\", None, f\"{CS6.TEP_KQ_JSON} không phải đối tượng JSON — chưa đo được đa so sánh\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-11",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «chưa có chỉ mục … (SAP chưa chạy) — chưa đo được giả định củ…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"hình chính\")\n        return _DRAFT",
+   "moi": "                                \"hình chính\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-12",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «hợp đồng SAP máy đọc không dùng được (G6-AUTO-09 báo chi tiế…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"cách xử lý giả định theo SAP §5\")\n        return _DRAFT",
+   "moi": "                                \"cách xử lý giả định theo SAP §5\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-13",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «không đọc được chỉ mục (…) — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-15\", None, f\"không đọc được chỉ mục ({type(exc).__name__}) — chưa đo được giả định\")\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-15\", None, f\"không đọc được chỉ mục ({type(exc).__name__}) — chưa đo được giả định\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-14",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «chỉ mục không phải đối tượng JSON — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        add(\"G6-AUTO-15\", None, \"chỉ mục không phải đối tượng JSON — chưa đo được giả định\")\n        return _DRAFT",
+   "moi": "        add(\"G6-AUTO-15\", None, \"chỉ mục không phải đối tượng JSON — chưa đo được giả định\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-15",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «chưa có … (phân tích chính chưa chạy) — chưa đo được giả»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                    \"định của mô hình chính\")\n            return _DRAFT",
+   "moi": "                                    \"định của mô hình chính\")\n            return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-16",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «không đọc được … (…) — chưa đo được giả»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                    \"định\")\n            return _DRAFT",
+   "moi": "                                    \"định\")\n            return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-17",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «… không phải đối tượng JSON — chưa đo được giả định»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            add(\"G6-AUTO-15\", None, f\"{CS6.TEP_TOM_TAT_CHINH} không phải đối tượng JSON — chưa đo được giả định\")\n            return _DRAFT",
+   "moi": "            add(\"G6-AUTO-15\", None, f\"{CS6.TEP_TOM_TAT_CHINH} không phải đối tượng JSON — chưa đo được giả định\")\n            return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-18",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «không đọc được … — chưa đo được nguồn gốc dữ liệu của kết qu…»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                                \"(tệp hỏng/ghi dở); chạy lại `python3 tools/chay_sap_g6.py chay --study <mã>`\")\n        return _DRAFT",
+   "moi": "                                \"(tệp hỏng/ghi dở); chạy lại `python3 tools/chay_sap_g6.py chay --study <mã>`\")\n        return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-TRA-NHAP-19",
+   "chot": "[khoá hệ G6] bộ chấm con chưa đạt phải trả bản nháp — nhánh «… lỗi bản diễn giải:»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        bool(noi_qua))\n    return _DRAFT",
+   "moi": "        bool(noi_qua))\n    return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A00-BO-BA",
+   "chot": "[khoá hệ G6] AUTO-00 thiếu SAP ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "thieu = [p.name for p in (art_p, sap_p, cp_p) if not p.exists()]",
+   "moi": "thieu = [p.name for p in (art_p, cp_p) if not p.exists()]",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-MOI-SEED",
+   "chot": "[khoá hệ G6] AUTO-02 mọi seed trong script phải trùng SAP",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if seed_art and all(s == so for s in seed_art):",
+   "moi": "if seed_art:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-LUOI-CU",
+   "chot": "[khoá hệ G6] AUTO-02 lưới cũ: mục seed còn [CẦN] ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "draft_cu_seed = bool(sd.get(\"muc_con_can\")) and not sd.get(\"tho\")",
+   "moi": "draft_cu_seed = False",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-LUOI-CU-THO",
+   "chot": "[khoá hệ G6] AUTO-02 có bản thô đã chốt thì lưới cũ không hạ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "draft_cu_seed = bool(sd.get(\"muc_con_can\")) and not sd.get(\"tho\")",
+   "moi": "draft_cu_seed = bool(sd.get(\"muc_con_can\"))",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A02-DT-NGAU-NHIEN",
+   "chot": "[khoá hệ G6] AUTO-02 định tính còn bước ngẫu nhiên ⇒ không tự công nhận «không áp dụng»",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if _la_dinh_tinh(thu_muc, hd_nd) and not _BUOC_NGAU_NHIEN.search(art):",
+   "moi": "if _la_dinh_tinh(thu_muc, hd_nd):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-LECH",
+   "chot": "[khoá hệ G6] AUTO-03 α lệch ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif a_sap and a_art and a_sap not in a_art:",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-LECH-RONG",
+   "chot": "[khoá hệ G6] AUTO-03 α lệch theo lưới rộng ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif not a_sap and a_cu and a_art and a_cu not in a_art:",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-LUOI-CU",
+   "chot": "[khoá hệ G6] AUTO-03 lưới cũ còn [CẦN] ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "draft_cu_alpha = bool(al.get(\"can_rong\")) and not a_cu",
+   "moi": "draft_cu_alpha = False",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-CAN-HEP",
+   "chot": "[khoá hệ G6] AUTO-03 §12 hẹp còn [CẦN] ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if alpha_o_trong or draft_cu_alpha or al.get(\"can_hep\"):",
+   "moi": "if alpha_o_trong or draft_cu_alpha:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-KAD-NHANH",
+   "chot": "[khoá hệ G6] AUTO-03 «không áp dụng» dứt khoát",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif not a_sap and not alpha_o_trong and al.get(\"khong_ap_dung\"):",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A03-DT-KIEM-DINH",
+   "chot": "[khoá hệ G6] AUTO-03 định tính có kiểm định ⇒ thống kê viên xác nhận",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if _la_dinh_tinh(thu_muc, hd_nd) and not _KIEM_DINH.search(art):",
+   "moi": "if _la_dinh_tinh(thu_muc, hd_nd):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-VANG",
+   "chot": "[khoá hệ G6] AUTO-04 kết cục SAP vắng trong script ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "vang = sorted(t for t in ten_kc | ({kc_chinh} if kc_chinh else set()) if _bo_dau(t) not in art_bd)",
+   "moi": "vang = []",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-CHINH-LECH",
+   "chot": "[khoá hệ G6] AUTO-04 kết cục chính lệch ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif kc_chinh and bien_kc and _bo_dau(bien_kc) != _bo_dau(kc_chinh):",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A04-DINH-TINH",
+   "chot": "[khoá hệ G6] AUTO-04 định tính không có biến kết cục ⇒ đạt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif not kc_chinh and _la_dinh_tinh(thu_muc, hd_nd):",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-TUOI",
+   "chot": "[khoá hệ G6] AUTO-05 «age» trùng «tuổi» trong SAP §7",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if ten not in sap7 and not (ten == \"age\" and \"tuoi\" in sap7) and not nhan})",
+   "moi": "if ten not in sap7 and not nhan})",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-CO-NHAN",
+   "chot": "[khoá hệ G6] AUTO-05 nhóm con ngoài SAP có nhãn thăm dò",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "co_nhan = sorted({ten for ten, nhan, _ in nhom_con if nhan and ten not in sap7})",
+   "moi": "co_nhan = []",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-CUA-SO-NHAN",
+   "chot": "[khoá hệ G6] AUTO-05 nhãn post-hoc chỉ miễn trừ cùng khối (2 dòng trước)",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "for x in dong[max(0, i - 2):i + 1])))",
+   "moi": "for x in dong[0:i + 1])))",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-DOI-SO-TU-KHOA",
+   "chot": "[khoá hệ G6] AUTO-05 đối số từ khoá Subgroup=… không phải lời khai",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if bd[:m.start()].rstrip()[-1:] in (\"(\", \",\"):",
+   "moi": "if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-VONG-LAP",
+   "chot": "[khoá hệ G6] AUTO-05 nhận vòng lặp for sg in [...]",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "m = re.search(r\"for\\s+(?:sg|sub|subgroup|nhom_con)\\s+in\\s+\\[([^\\]]*)\\]\", bd)",
+   "moi": "m = None",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A05-TUOI-CUNG",
+   "chot": "[khoá hệ G6] AUTO-05 nhận ngưỡng tuổi cứng",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if re.search(r\"['\\\"](?:age|tuoi)\\s*>=\\s*\\d+['\\\"]|\\bage_cut\\s*=\\s*\\d+\", bd):",
+   "moi": "if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-CO-KQ",
+   "chot": "[khoá hệ G6] AUTO-06 đã có kết quả thì phải kiểm thứ tự khoá",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if not kq:\n        add(\"G6-AUTO-06\", True,",
+   "moi": "    if True:\n        add(\"G6-AUTO-06\", True,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-KHONG-G5",
+   "chot": "[khoá hệ G6] AUTO-06 kết quả khi G5 chưa khoá ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if not g5_ok:\n            add(\"G6-AUTO-06\", False,",
+   "moi": "        if False:\n            add(\"G6-AUTO-06\", False,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-LOCKED-AT",
+   "chot": "[khoá hệ G6] AUTO-06 không có locked_at ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        elif moc_khoa is None:",
+   "moi": "        elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-TRUOC",
+   "chot": "[khoá hệ G6] AUTO-06 kết quả trước khoá ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            if truoc:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A06-THEO-MTIME",
+   "chot": "[khoá hệ G6] AUTO-06 tệp có mốc nội tại không bị coi theo mtime",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "theo_mtime = [k for k in kq if k not in noi_tai]",
+   "moi": "theo_mtime = list(kq)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A07-COX",
+   "chot": "[khoá hệ G6] AUTO-07 biến thời gian dự phòng chỉ là thiếu khi phân tích chính Cox",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "them_ts = _THAM_SO_KHUON_G6 + ((_THAM_SO_THOI_GIAN,) if _PHAN_TICH_COX.search(art_md) else ())",
+   "moi": "them_ts = _THAM_SO_KHUON_G6 + (_THAM_SO_THOI_GIAN,)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A07-COX-ART",
+   "chot": "[khoá hệ G6] AUTO-07 Cox ⇒ biến thời gian dự phòng là tham số thiếu",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "them_ts = _THAM_SO_KHUON_G6 + ((_THAM_SO_THOI_GIAN,) if _PHAN_TICH_COX.search(art_md) else ())",
+   "moi": "them_ts = _THAM_SO_KHUON_G6",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-STOP",
+   "chot": "[khoá hệ G6] AUTO-08 00_setup.R phải stop() khi bị chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not (_co_dong_thi_hanh(setup, r\"kiem_khoa_phan_tich\\.py\") and _co_dong_thi_hanh(setup, r\"\\bstop\\(\")):",
+   "moi": "if not _co_dong_thi_hanh(setup, r\"kiem_khoa_phan_tich\\.py\"):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-NAP-SETUP",
+   "chot": "[khoá hệ G6] AUTO-08 script R đọc dữ liệu phải nạp 00_setup.R",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not _co_dong_thi_hanh(scripts[t], r\"source\\([^)]*00_setup\\.R\")]",
+   "moi": "if False]",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-MIEN-G5",
+   "chot": "[khoá hệ G6] AUTO-08 chỉ miễn script làm sạch đúng bộ sinh G5",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "              and not _la_script_lam_sach_g5(t, nd)]",
+   "moi": "              ]",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-HAI-CHOT",
+   "chot": "[khoá hệ G6] AUTO-08 script Python phải gọi CẢ hai chốt khoá",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                           and _co_dong_thi_hanh(scripts[t], r\"_require_locked_dataset\\(\"))]",
+   "moi": "                           )]",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A08-THIEU-CHOT",
+   "chot": "[khoá hệ G6] AUTO-08 thiếu chốt ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if thieu_chot:\n        add(\"G6-AUTO-08\", False,",
+   "moi": "    if False:\n        add(\"G6-AUTO-08\", False,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DONG-THI-HANH",
+   "chot": "[khoá hệ G6] dòng chú thích không phải dòng thi hành",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not s or s.startswith(\"#\") or s.startswith(\"def \"):",
+   "moi": "if not s or s.startswith(\"def \"):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-SAI-HO",
+   "chot": "[khoá hệ G6] AUTO-09 mô hình chính sai họ SAP ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif ho_script[0] not in ho_sap:",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-CHI-THI-HANH",
+   "chot": "[khoá hệ G6] AUTO-09 mô hình chỉ trong chú thích không tính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "ho_script = _ho_mo_hinh_script(\"\\n\".join(_dong_thi_hanh(nguon_mo_hinh)))",
+   "moi": "ho_script = _ho_mo_hinh_script(nguon_mo_hinh)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-NPV",
+   "chot": "[khoá hệ G6] AUTO-09 phương pháp ngoài phạm vi thiếu lời gọi ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif npv_thieu:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-NPV-CO",
+   "chot": "[khoá hệ G6] AUTO-09 phương pháp ngoài phạm vi có lời gọi ⇒ chưa đo được",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif npv:\n        add(\"G6-AUTO-09\", None,",
+   "moi": "    elif False:\n        add(\"G6-AUTO-09\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-HO-SAP",
+   "chot": "[khoá hệ G6] AUTO-09 SAP không rút được họ ⇒ chưa đo được",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif not ho_sap:\n        add(\"G6-AUTO-09\", None,",
+   "moi": "    elif False:\n        add(\"G6-AUTO-09\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-HD-LOI",
+   "chot": "[khoá hệ G6] AUTO-09 hợp đồng SAP không dùng được ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if loi_hop_dong:\n        add(\"G6-AUTO-09\", False,",
+   "moi": "    if False:\n        add(\"G6-AUTO-09\", False,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-LUOT-HONG-HA",
+   "chot": "[khoá hệ G6] AUTO-09 tóm tắt hỏng ⇒ không còn đạt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "**({\"pass\": None} if k9[\"pass\"] is True else {}))",
+   "moi": "**({}))",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-LUOT-HONG-NHAP",
+   "chot": "[khoá hệ G6] AUTO-09 tóm tắt hỏng không gỡ trạng thái chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return _DRAFT if trang_thai != \"BLOCKED\" else trang_thai",
+   "moi": "return _DRAFT",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-LUOT-HONG-NHAP2",
+   "chot": "[khoá hệ G6] AUTO-09 tóm tắt hỏng ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return _DRAFT if trang_thai != \"BLOCKED\" else trang_thai",
+   "moi": "return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-LUOT-LECH",
+   "chot": "[khoá hệ G6] AUTO-09 lượt chạy lệch SAP ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "k9.update({\"pass\": False, \"blocking\": True})",
+   "moi": "k9.update({\"pass\": False, \"blocking\": False})",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-LUOT-KHONG-NHAN",
+   "chot": "[khoá hệ G6] AUTO-09 tóm tắt có khối mà không nhận ra họ ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif dat is None and co_khoi_phan_tich(tom) and k9[\"pass\"] is True:",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A09-LUOT-GOI",
+   "chot": "[khoá hệ G6] AUTO-09 đối chiếu cả lượt chạy thật",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if not loi_hop_dong:\n        trang_thai = _doi_chieu_luot_chay_vao_auto09(ket, thu_muc, hd_nd, trang_thai)",
+   "moi": "    if False:\n        trang_thai = _doi_chieu_luot_chay_vao_auto09(ket, thu_muc, hd_nd, trang_thai)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-CHUA-KHOI",
+   "chot": "[khoá hệ G6] lượt chạy: tóm tắt chỉ có siêu dữ liệu ⇒ chưa đo được",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if not co_khoi_phan_tich(tom):\n        return None,",
+   "moi": "    if False:\n        return None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-EPV-WARN",
+   "chot": "[khoá hệ G6] lượt chạy: cảnh báo EPV cũng là rào EPV",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if hd_nd.get(\"bien_co_hiem\") and (mv.get(\"rao_epv\") or \"EPV\" in str(mv.get(\"warning\") or \"\")):",
+   "moi": "if hd_nd.get(\"bien_co_hiem\") and mv.get(\"rao_epv\"):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-EPV-LOI",
+   "chot": "[khoá hệ G6] lượt chạy: biến cố hiếm lỗi ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if pp and (b.get(\"phuong_phap\") != pp or b.get(\"error\")):",
+   "moi": "if pp and b.get(\"phuong_phap\") != pp:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-EPV-HO",
+   "chot": "[khoá hệ G6] lượt chạy: biến cố hiếm đúng SAP §5 coi là đúng họ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            ho_chay = ho_chay | ho_sap",
+   "moi": "            pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-KC-CHUA-HO-TRO",
+   "chot": "[khoá hệ G6] lượt chạy: KTC hiệu số chưa hỗ trợ ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if kc[\"chua_ho_tro\"]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-KHONG-GIAO",
+   "chot": "[khoá hệ G6] lượt chạy: họ đã chạy ngoài họ SAP ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if not ho_sap & ho_chay:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-RD-VANG",
+   "chot": "[khoá hệ G6] lượt chạy: SAP khai KTC hiệu số mà tóm tắt không có hiệu số ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if po.get(\"risk_diff\") is None:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-RD-PP",
+   "chot": "[khoá hệ G6] lượt chạy: KTC hiệu số sai phương pháp ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        elif po.get(\"risk_diff_ci_method\") != kc[\"phuong_phap\"]:",
+   "moi": "        elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DC-LOI-KHONG-HO",
+   "chot": "[khoá hệ G6] lượt chạy: lỗi KTC vẫn chặn khi không nhận ra họ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if loi:\n            return False, \"; \".join(loi)\n        thieu",
+   "moi": "        if False:\n            return False, \"; \".join(loi)\n        thieu",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HO-DK",
+   "chot": "[khoá hệ G6] họ tóm tắt: logistic có điều kiện nhận cả conditional/clogit",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if m.startswith(\"logistic_dk\") or \"conditional\" in m or \"clogit\" in m:",
+   "moi": "if m.startswith(\"logistic_dk\"):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HO-LOGISTIC",
+   "chot": "[khoá hệ G6] họ tóm tắt: logistic",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        elif m.startswith(\"logistic\"):\n            ho.add(\"logistic\")",
+   "moi": "        elif False:\n            ho.add(\"logistic\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HO-SONG-CON",
+   "chot": "[khoá hệ G6] họ tóm tắt: khối sống còn lỗi không tính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if isinstance(sv, dict) and sv and not sv.get(\"error\"):",
+   "moi": "if isinstance(sv, dict) and sv:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HO-TUYEN-TINH",
+   "chot": "[khoá hệ G6] họ tóm tắt: hiệu trung bình chỉ khi kết cục liên tục",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if po.get(\"outcome_type\") == \"continuous\" and po.get(\"md_crude\") is not None:",
+   "moi": "if po.get(\"md_crude\") is not None:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HO-PLS",
+   "chot": "[khoá hệ G6] họ tóm tắt: PLS-SEM lỗi seminr không tính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if isinstance(pls, dict) and pls.get(\"danh_gia\") and not (pls.get(\"loi\") or {}).get(\"seminr\"):",
+   "moi": "if isinstance(pls, dict) and pls.get(\"danh_gia\"):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HO-PO-LOI",
+   "chot": "[khoá hệ G6] họ tóm tắt: kết cục chính lỗi không tính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if isinstance(po, dict) and not po.get(\"error\"):",
+   "moi": "if isinstance(po, dict):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-CO-KHOI",
+   "chot": "[khoá hệ G6] khối rỗng không phải khối phân tích",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return isinstance(tom, dict) and any(tom.get(k) not in (None, {}, []) for k in KHOI_PHAN_TICH)",
+   "moi": "return isinstance(tom, dict) and any(tom.get(k) is not None for k in KHOI_PHAN_TICH)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A10-PY",
+   "chot": "[khoá hệ G6] AUTO-10 script Python cũng phải ghi phiên bản",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if (r_tep and not co_r) or (py_tep and not co_py):",
+   "moi": "if r_tep and not co_r:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A10-R",
+   "chot": "[khoá hệ G6] AUTO-10 script R phải ghi sessionInfo",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if (r_tep and not co_r) or (py_tep and not co_py):",
+   "moi": "if py_tep and not co_py:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A10-MIEN-G5",
+   "chot": "[khoá hệ G6] AUTO-10 miễn script làm sạch G5",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "py_tep = [t for t in scripts if t.endswith(\".py\") and not _la_script_lam_sach_g5(t, scripts[t])]",
+   "moi": "py_tep = [t for t in scripts if t.endswith(\".py\")]",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-HAI-DONG",
+   "chot": "[khoá hệ G6] AUTO-11 phải chạy CẢ svydesign lẫn postStratify",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if re.search(_RE_SVYDESIGN, chay) and re.search(_RE_POSTSTRATIFY, chay):",
+   "moi": "if re.search(_RE_SVYDESIGN, chay):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-NAP-SETUP",
+   "chot": "[khoá hệ G6] AUTO-11 chỉ tính script nạp 00_setup.R",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                  and _co_dong_thi_hanh(nd, r\"source\\([^)]*00_setup\\.R\")]",
+   "moi": "                  ]",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A11-KHONG-AP",
+   "chot": "[khoá hệ G6] AUTO-11 SAP gọi postStratify thì phải kiểm",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif not (hd_nd.get(\"khai_bao\") or {}).get(\"post_stratify\"):",
+   "moi": "    elif True:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-H01-VAI",
+   "chot": "[khoá hệ G6] HUMAN-01 vai phải là STATISTICIAN|PI",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if g6p.get(\"reviewed_by_role\") not in (\"STATISTICIAN\", \"PI\"):",
+   "moi": "if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-H01-SOM",
+   "chot": "[khoá hệ G6] HUMAN-01 xác nhận trước ngày sinh script ⇒ không hợp lệ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif str(g6p.get(\"reviewed_at\"))[:10] < str(cp.get(\"run_date\") or \"\")[:10]:",
+   "moi": "elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-H01-DAU",
+   "chot": "[khoá hệ G6] HUMAN-01 dấu vân tay phải khớp script hiện tại",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if g6p.get(\"dau_van_tay_chot\") != dau:",
+   "moi": "if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-H01-BAT",
+   "chot": "[khoá hệ G6] HUMAN-01 phải bật scripts_match_sap_confirmed",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not g6p.get(\"scripts_match_sap_confirmed\"):",
+   "moi": "if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-H01-ISO",
+   "chot": "[khoá hệ G6] HUMAN-01 reviewed_at phải ISO, không tương lai",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not CS.iso_khong_tuong_lai(g6p.get(\"reviewed_at\")):",
+   "moi": "if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-H01-OK",
+   "chot": "[khoá hệ G6] HUMAN-01 xác nhận lỗi không được tính là xác nhận",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "nguoi_ok = bool(g6p) and not ly_do_nguoi",
+   "moi": "nguoi_ok = bool(g6p)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-KET-CHAN",
+   "chot": "[khoá hệ G6] kết luận: chỉ mục CHẶN mới làm BLOCKED",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if any(k[\"blocking\"] and k[\"pass\"] is False for k in ket):",
+   "moi": "if any(k[\"pass\"] is False for k in ket):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-KET-CHAN-2",
+   "chot": "[khoá hệ G6] kết luận: mục chặn đỏ ⇒ BLOCKED",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if any(k[\"blocking\"] and k[\"pass\"] is False for k in ket):",
+   "moi": "if any(k[\"blocking\"] and k[\"pass\"] is None for k in ket):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-KET-NHAP",
+   "chot": "[khoá hệ G6] kết luận: bản nháp không lên PASS dù người đã xác nhận",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif trang_thai != _DRAFT and nguoi_ok:",
+   "moi": "elif nguoi_ok:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-KET-NGUOI",
+   "chot": "[khoá hệ G6] kết luận: PASS cần xác nhận người hợp lệ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif trang_thai != _DRAFT and nguoi_ok:",
+   "moi": "elif trang_thai != _DRAFT:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-CHUA-TU-DONG",
+   "chot": "[khoá hệ G6] AUTO-13 đặc tả «chờ làm tay» không bao giờ là xong",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if pt.get(\"chua_tu_dong\"):",
+   "moi": "        if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-XONG",
+   "chot": "[khoá hệ G6] AUTO-13 chỉ DA_CHAY/DA_KIEM là xong",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if tt not in TRANG_THAI_XONG:",
+   "moi": "        if tt == \"LOI\":",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-VANG-LA-CHUA",
+   "chot": "[khoá hệ G6] AUTO-13 phân tích vắng khỏi lượt chạy là chưa chạy",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "tt = (theo_id.get(pid) or {}).get(\"trang_thai\") if pid in theo_id else \"CHUA_CHAY\"",
+   "moi": "tt = (theo_id.get(pid) or {}).get(\"trang_thai\") if pid in theo_id else \"DA_CHAY\"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-DAU",
+   "chot": "[khoá hệ G6] AUTO-13 lượt chạy phải theo đúng dấu đặc tả hiện hành",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if cm_dt.get(\"dau\") != k[\"dau\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-DUYET-LUC-CHAY",
+   "chot": "[khoá hệ G6] AUTO-13 đặc tả lúc chạy phải đã duyệt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    elif cm_dt.get(\"duyet\") != \"DA_DUYET\":",
+   "moi": "    elif False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-DUYET",
+   "chot": "[khoá hệ G6] AUTO-13 đặc tả hiện hành phải đã duyệt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if k[\"duyet\"] != \"DA_DUYET\":",
+   "moi": "    if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-LOI",
+   "chot": "[khoá hệ G6] AUTO-13 đặc tả còn lỗi ⇒ chưa chạy trọn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if k[\"loi\"]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A13-VAN-DE",
+   "chot": "[khoá hệ G6] AUTO-13 còn vấn đề ⇒ chưa đạt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if van_de:\n        add(\"G6-AUTO-13\", False,",
+   "moi": "    if False:\n        add(\"G6-AUTO-13\", False,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A17-CHI-TRUE",
+   "chot": "[khoá hệ G6] AUTO-17 chưa đo được ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return trang_thai if dat is True else _DRAFT",
+   "moi": "return trang_thai if dat is not False else _DRAFT",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-TRA",
+   "chot": "[khoá hệ G6] AUTO-16 chưa đạt ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "add(\"G6-AUTO-16\", dat, chi_tiet, dat is False)\n    return trang_thai if dat else _DRAFT",
+   "moi": "add(\"G6-AUTO-16\", dat, chi_tiet, dat is False)\n    return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-DS",
+   "chot": "[khoá hệ G6] AUTO-16 chỉ phân tích dạng đối tượng vào phép tính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "ds = [pt for pt in dt.get(\"phan_tich\") or [] if isinstance(pt, dict)]\n    alpha",
+   "moi": "ds = list(dt.get(\"phan_tich\") or [])\n    alpha",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A16-ALPHA",
+   "chot": "[khoá hệ G6] AUTO-16 dùng α của hợp đồng SAP",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "alpha = ((hop_dong.get(\"noi_dung\") or {}).get(\"gia_thuyet\") or {}).get(\"alpha\")",
+   "moi": "alpha = None",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-TRA",
+   "chot": "[khoá hệ G6] AUTO-15 chưa đạt ⇒ bản nháp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "add(\"G6-AUTO-15\", dat, chi_tiet, dat is False)\n    return trang_thai if dat else _DRAFT",
+   "moi": "add(\"G6-AUTO-15\", dat, chi_tiet, dat is False)\n    return trang_thai",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-DINH-TINH",
+   "chot": "[khoá hệ G6] AUTO-15 phân tích chính định tính không cần tóm tắt",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "dinh_tinh = GD.chinh_dinh_tinh(cm.get(\"phan_tich\"))",
+   "moi": "dinh_tinh = False",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A15-TOM",
+   "chot": "[khoá hệ G6] AUTO-15 phán trên tóm tắt THẬT của lượt chính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    dat, chi_tiet = GD.cham(cm.get(\"gia_dinh\"), tom, hop_dong, dinh_tinh=dinh_tinh)",
+   "moi": "    dat, chi_tiet = GD.cham(cm.get(\"gia_dinh\"), None, hop_dong, dinh_tinh=dinh_tinh)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-CHI-MUC-RIENG",
+   "chot": "[khoá hệ G6] AUTO-14 chỉ mục một mình vẫn phải đối chiếu",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not tom and not cm_p.is_file():",
+   "moi": "if not tom:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-SHA-HOP-LE",
+   "chot": "[khoá hệ G6] AUTO-14 manifest phải có sha256 hợp lệ",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if man.get(\"status\") != \"LOCKED_FOR_ANALYSIS\" or not re.fullmatch(r\"[0-9a-f]{64}\", sha_man):",
+   "moi": "if man.get(\"status\") != \"LOCKED_FOR_ANALYSIS\":",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-KHOA-R",
+   "chot": "[khoá hệ G6] AUTO-14 tóm tắt đường R dùng locked_data_sha256",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "do = tt.get(\"locked_data_sha256\") if ten == TOM_TAT_R else dl.get(\"sha256_do_luc_chay\")",
+   "moi": "do = dl.get(\"sha256_do_luc_chay\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-SHA-LUC-CHAY",
+   "chot": "[khoá hệ G6] AUTO-14 sha256 manifest lúc chạy cũng phải trùng",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif do != sha_man or (dl.get(\"sha256\") and str(dl[\"sha256\"]).strip().lower() != sha_man):",
+   "moi": "elif do != sha_man:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-CM-THIEU",
+   "chot": "[khoá hệ G6] AUTO-14 chỉ mục thiếu sha256 ⇒ thiếu",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        elif not sha_cm:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-THIEU",
+   "chot": "[khoá hệ G6] AUTO-14 thiếu sha256 đo lúc chạy ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if lech or thieu:\n",
+   "moi": "    if lech:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-HONG",
+   "chot": "[khoá hệ G6] AUTO-14 tệp hỏng ⇒ chưa đo được",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if hong:\n        add(\"G6-AUTO-14\", None,",
+   "moi": "    if False:\n        add(\"G6-AUTO-14\", None,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-TOM-PHU",
+   "chot": "[khoá hệ G6] AUTO-14 đọc cả tóm tắt đường CLI/R",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "tom += [thu_muc / rel for rel in TOM_TAT_PHU if (thu_muc / rel).is_file()]",
+   "moi": "tom += []",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-MANIFEST-GHIM",
+   "chot": "[khoá hệ G6] AUTO-14 tôn trọng manifest ghim ở study_meta",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "p = thu_muc / rel if rel else thu_muc / \"DATA_LOCK_manifest.json\"",
+   "moi": "p = thu_muc / \"DATA_LOCK_manifest.json\"",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A14-KHAC",
+   "chot": "[khoá hệ G6] AUTO-14 tệp khoá đổi sau khoá ⇒ chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if sha_nay != sha_man:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-LOC-TK",
+   "chot": "[khoá hệ G6] AUTO-12 «không xác định thiết kế» là chưa đo được, không phải lỗi",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        loi = [x for x in loi if not x.startswith(\"không xác định được thiết kế\")]",
+   "moi": "        pass",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-CHUA-TRON",
+   "chot": "[khoá hệ G6] AUTO-12 chưa suy được thiết kế ⇒ chưa đo trọn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if not loi and not tk:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-A12-NOI-QUA",
+   "chot": "[khoá hệ G6] AUTO-12 lỗi văn phong phải chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "noi_qua = [x for x in loi if x.startswith(\"văn phong:\")]",
+   "moi": "noi_qua = []",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-FIN-WRITE",
+   "chot": "[khoá hệ G6] write=False không ghi tệp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if write and thu_muc.exists():",
+   "moi": "if thu_muc.exists():",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-FIN-DO",
+   "chot": "[khoá hệ G6] báo cáo md đánh dấu mục chặn",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "dong.append(f\"- {dau} `{k['id']}`{' 🔴' if k['blocking'] and k['pass'] is False else ''}: {k['detail']}\")",
+   "moi": "dong.append(f\"- {dau} `{k['id']}`: {k['detail']}\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-FIN-CP",
+   "chot": "[khoá hệ G6] checkpoint ghi trạng thái bộ chấm",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "                cp[\"quality_gate\"] = {\"status\": trang_thai, \"version\": VERSION,",
+   "moi": "                cp[\"quality_gate_cu\"] = {\"status\": trang_thai, \"version\": VERSION,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-MAIN-MA",
+   "chot": "[khoá hệ G6] mã thoát BLOCKED = 3",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return {\"BLOCKED\": 3, \"DRAFT_NEEDS_HUMAN_PARAMETERS\": 2,",
+   "moi": "return {\"BLOCKED\": 2, \"DRAFT_NEEDS_HUMAN_PARAMETERS\": 2,",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-G4-SO-CAI",
+   "chot": "[khoá hệ G6] G4 khoá = chữ ký sổ cái",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if not gc.ledger_approved(\"G4\", study, sap_p, repo_root=root):",
+   "moi": "        if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-G4-CHAM",
+   "chot": "[khoá hệ G6] G4 khoá = G4 chấm trực tiếp PASS",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        if not gc.g4_quality_contract_satisfied(study, repo_root=root):",
+   "moi": "        if False:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-G4-LOI",
+   "chot": "[khoá hệ G6] G4 không đo được ≠ đã khoá",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        return False, f\"không đo được ({type(exc).__name__})\"\n    return True, \"sổ cái",
+   "moi": "        return True, f\"không đo được ({type(exc).__name__})\"\n    return True, \"sổ cái",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-G5-TRANG-THAI",
+   "chot": "[khoá hệ G6] G5 khoá đòi manifest LOCKED_FOR_ANALYSIS",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if not isinstance(manifest, dict) or manifest.get(\"status\") != \"LOCKED_FOR_ANALYSIS\":",
+   "moi": "if not isinstance(manifest, dict):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-G5-SO-CAI",
+   "chot": "[khoá hệ G6] G5 khoá đòi chữ ký G5",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return bool(gc.ledger_approved(\"G5\", study, thu_muc / \"G5_checkpoint.json\", repo_root=root)), manifest",
+   "moi": "return True, manifest",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-G5-LOI",
+   "chot": "[khoá hệ G6] G5 không đo được ≠ đã khoá",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    except Exception:  # noqa: BLE001\n        return False, manifest",
+   "moi": "    except Exception:  # noqa: BLE001\n        return True, manifest",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DAN-DUONG-TEN",
+   "chot": "[khoá hệ G6] tệp dẫn đường đòi đúng tên tệp",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if ten not in _TEP_DAN_DUONG or _DAU_DAN_DUONG not in noi_dung:",
+   "moi": "if _DAU_DAN_DUONG not in noi_dung:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DAN-DUONG-PT",
+   "chot": "[khoá hệ G6] tệp dẫn đường không được có dòng phân tích",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return not any(_RE_PHAN_TICH_PY.search(d) for d in _dong_thi_hanh(noi_dung))",
+   "moi": "return True",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-LAM-SACH-G5",
+   "chot": "[khoá hệ G6] script làm sạch G5 đòi đúng dòng mô tả bộ sinh",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return bool(mau and mau.search(noi_dung[:600]))",
+   "moi": "return bool(mau)",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-DINH-TINH-HD",
+   "chot": "[khoá hệ G6] định tính suy từ họ SAP khi chưa giải được thiết kế",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "return \"qualitative\" in ((hd_nd or {}).get(\"phan_tich_chinh\") or {}).get(\"ho_mo_hinh\", [])",
+   "moi": "return False",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-MOC-JSON",
+   "chot": "[khoá hệ G6] mốc sinh nội tại chỉ đọc từ tóm tắt JSON",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if p.suffix.lower() != \".json\":\n        return None",
+   "moi": "    if False:\n        return None",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-MOC-DICT",
+   "chot": "[khoá hệ G6] mốc sinh: JSON không phải đối tượng ⇒ không có mốc",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    if not isinstance(d, dict):\n        return None\n    v = d.get",
+   "moi": "    if False:\n        return None\n    v = d.get",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-R-THOAT",
+   "chot": "[khoá hệ G6] cắt chú thích R: bỏ qua ký tự đã thoát trong chuỗi",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            if c == \"\\\\\":\n                i += 2",
+   "moi": "            if c == \"\\\\\":\n                i += 1",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-R-NHAY",
+   "chot": "[khoá hệ G6] cắt chú thích R: # trong chuỗi không phải chú thích",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "        elif c in \"'\\\"`\":\n            nhay = c",
+   "moi": "        elif False:\n            nhay = c",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-R-THAN-DONG",
+   "chot": "[khoá hệ G6] tách hàm R: hàm một dòng",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "elif d.count(\"{\") > d.count(\"}\"):",
+   "moi": "elif True:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-R-NAP-SACH",
+   "chot": "[khoá hệ G6] chuỗi nạp R: source( trong chú thích cuối dòng không tính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "if khac not in chuoi and _co_dong_thi_hanh(sach, rf\"source\\([^)]*{re.escape(khac)}\"):",
+   "moi": "if khac not in chuoi and _co_dong_thi_hanh(scripts[t], rf\"source\\([^)]*{re.escape(khac)}\"):",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-R-GOI-HAM",
+   "chot": "[khoá hệ G6] đường chạy R: hàm không ai gọi không tính",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "               and any(re.search(rf\"(?<![\\w.]){re.escape(ten)}\\s*\\(\", d) for d in chay)]",
+   "moi": "               ]",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-VAN-TAY-DUOI",
+   "chot": "[khoá hệ G6] dấu vân tay chỉ gồm script R/Python + A7",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "tep = sorted(p for p in (thu_muc / \"scripts\").glob(\"*\") if p.suffix in (\".R\", \".r\", \".py\"))",
+   "moi": "tep = sorted(p for p in (thu_muc / \"scripts\").glob(\"*\"))",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-NAP-SCRIPT-DAN-DUONG",
+   "chot": "[khoá hệ G6] tệp dẫn đường không vào danh sách script phân tích",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "            if not _la_tep_dan_duong(sf.name, noi_dung_sf):",
+   "moi": "            if True:",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HD-DOC-CHUA-DO-LA-REVIEW",
+   "chot": "[khoá hệ G6] hoi_dong_cong đọc tiêu chí G6 pass=None (◌) thành REVIEW — không bao giờ thành PASS (G6 khoá thiếu bản diễn giải)",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "st = {True: \"PASS\", None: \"REVIEW\"}.get(r.get(\"pass\"), \"BLOCK\" if r.get(\"blocking\") else \"REVIEW\")",
+   "moi": "st = {True: \"PASS\", None: \"PASS\"}.get(r.get(\"pass\"), \"BLOCK\" if r.get(\"blocking\") else \"REVIEW\")",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G6K-HD-AUTO12-GIAO-G6T3",
+   "chot": "[khoá hệ G6] G6-AUTO-12 (diễn giải) giao nhiệm vụ G6-T3 của agent dien-giai-ket-qua — bỏ ánh xạ thì tiêu chí thành CHUA_PHAN_CONG",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "\"G6-AUTO-12\": \"G6-T3\",",
+   "moi": "\"G6-AUTO-12-BO\": \"G6-T3\",",
+   "test": "tests/test_g6_khoa_he_dot_bien_20261208.py"
+  },
+  {
    "ma": "MN-DC-KHOI-MOT-NHOM",
    "chot": "[single_arm] đề cương nộp dùng khối can thiệp MỘT NHÓM (không in «Nhóm không phơi nhiễm: Không có nhóm chứng»; TREND 4/9)",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
@@ -13208,670 +15472,6 @@
    "cu": "da_ky=lambda: (GC.ledger_approved(",
    "moi": "da_ky=lambda: False and (GC.ledger_approved(",
    "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G2P-KHAI-DOC",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] lời khai đọc từ gate_params",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "        v = k.get(\"interventional\") if isinstance(k, Mapping) else None\n",
-   "moi": "        v = None\n",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_doc_g1_va_g8"
-  },
-  {
-   "ma": "G2P-KHAI-BOOL",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] chỉ bool là lời khai",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "        if isinstance(v, bool):\n            vals.append(v)",
-   "moi": "        if v is not None:\n            vals.append(v)",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_doc_g1_va_g8"
-  },
-  {
-   "ma": "G2P-KHAI-NGUOC",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] G1/G8 ngược ⇒ (True, True)",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    if len(set(vals)) > 1:\n        return True, True",
-   "moi": "    if False:\n        return True, True",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_nguoc_nhau_chieu_an_toan"
-  },
-  {
-   "ma": "G2P-KHAI-G8",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] G8 là nguồn lùi của lời khai",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "NOI_KHAI_CAN_THIEP = (\"G1\", \"G8\")",
-   "moi": "NOI_KHAI_CAN_THIEP = (\"G1\",)",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_doc_g1_va_g8"
-  },
-  {
-   "ma": "G2P-NGUOC-LY-DO",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] lý do nêu hai nơi khai ngược",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    if nguoc:\n        ly_do +=",
-   "moi": "    if False:\n        ly_do +=",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_nguoc_ghi_ly_do"
-  },
-  {
-   "ma": "G2P-MA-TRUYEN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] design_code truyền vào thắng meta",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    ma = design_code if design_code else _ma_chuoi_de_tai(meta)",
-   "moi": "    ma = _ma_chuoi_de_tai(meta)",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_uu_tien_design_code_truyen_vao"
-  },
-  {
-   "ma": "G2P-PL-KHAI",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] phan_loai_de_tai dùng lời khai PI",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    kq, ly_do = la_thu_nghiem_icmje(ma, khai, ma_bien_the(meta))",
-   "moi": "    kq, ly_do = la_thu_nghiem_icmje(ma, None, ma_bien_the(meta))",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_de_tai"
-  },
-  {
-   "ma": "G2P-PL-BIEN-THE",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] phan_loai_de_tai dùng biến thể G1",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "    kq, ly_do = la_thu_nghiem_icmje(ma, khai, ma_bien_the(meta))",
-   "moi": "    kq, ly_do = la_thu_nghiem_icmje(ma, khai, \"\")",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_de_tai"
-  },
-  {
-   "ma": "G2P-NON-RANDOMIZED",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] non_randomized là thử nghiệm",
-   "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "MA_CHUOI_THU_NGHIEM_ICMJE = frozenset({\"rct\", \"non_randomized\"})",
-   "moi": "MA_CHUOI_THU_NGHIEM_ICMJE = frozenset({\"rct\"})",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_non_randomized_la_thu_nghiem"
-  },
-  {
-   "ma": "G2P-THU-NGHIEM-G2",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] G2 phân loại qua nguồn chung",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    return BTTK.phan_loai_de_tai(meta, design_code)",
-   "moi": "    return BTTK.la_thu_nghiem_icmje(design_code)",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
-  },
-  {
-   "ma": "G2P-TRDS-LOAI",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS 15 thử nghiệm không ngẫu nhiên ⇒ Interventional",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "        design_type = \"Interventional\"\n        if not _real_text(g2.get(\"primary_purpose\")):",
-   "moi": "        pass\n        if not _real_text(g2.get(\"primary_purpose\")):",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
-  },
-  {
-   "ma": "G2P-TRDS-MUC-DICH",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS 15 mục đích chưa khai ⇒ ô [CẦN]",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "            primary_purpose = MUC_DICH_CAN_KHAI",
-   "moi": "            pass",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
-  },
-  {
-   "ma": "G2P-TRDS-CAN-KHAI",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS 15 chưa phân loại ⇒ ô [CẦN]",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "        design_type = LOAI_CAN_KHAI",
-   "moi": "        pass",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_truoc_sau_chua_khai_la_o_can"
-  },
-  {
-   "ma": "G2P-TRDS-MOT-NHOM",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS một nhóm theo biến thể",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    mot_nhom = BTTK.ma_bien_the(meta) == \"single_arm\"",
-   "moi": "    mot_nhom = False",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
-  },
-  {
-   "ma": "G2P-TRDS-NHANH",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS mục 13/15 dạng thử nghiệm",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    if design_code == \"rct\" or tn is True:\n        intervention_value",
-   "moi": "    if design_code == \"rct\":\n        intervention_value",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
-  },
-  {
-   "ma": "G2P-TRDS-PHAN-BO",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS phân bổ một nhóm",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "allocation = \"Randomized\" if design_code == \"rct\" else (PHAN_BO_MOT_NHOM if mot_nhom else \"Non-randomized\")",
-   "moi": "allocation = \"Randomized\" if design_code == \"rct\" else \"Non-randomized\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
-  },
-  {
-   "ma": "G2P-TRDS-NHOM-CHUNG",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS nhóm chứng của một nhánh",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "\"comparator\": comparator or (KHONG_NHOM_CHUNG if mot_nhom else comparator),",
-   "moi": "\"comparator\": comparator,",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
-  },
-  {
-   "ma": "G2P-ICF-THU-NGHIEM",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF thử nghiệm không ngẫu nhiên đòi yếu tố ICH",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    if thu_nghiem is True and design_code != \"rct\":\n        can |= NHAN_ICF_THU_NGHIEM",
-   "moi": "    if False:\n        can |= NHAN_ICF_THU_NGHIEM",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_icf_thu_nghiem_khong_ngau_nhien_doi_yeu_to_ich_e6"
-  },
-  {
-   "ma": "G2P-ICF-NHAN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF thử nghiệm không ngẫu nhiên không đòi 2b",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "NHAN_ICF_THU_NGHIEM = NHAN_ICF_RCT - {\"2b\"}",
-   "moi": "NHAN_ICF_THU_NGHIEM = NHAN_ICF_RCT",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_icf_thu_nghiem_khong_ngau_nhien_doi_yeu_to_ich_e6"
-  },
-  {
-   "ma": "G2P-ICF-TRUYEN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] evaluate truyền cờ thử nghiệm vào kiem_icf",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    icf_thieu, icf_lech = kiem_icf(package_text, design_code, _tn_icf)",
-   "moi": "    icf_thieu, icf_lech = kiem_icf(package_text, design_code)",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_danh_gia_icf_mot_nhanh_thieu_muc_thu_nghiem"
-  },
-  {
-   "ma": "G2P-MIEN-ICF",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] thử nghiệm không được miễn ICF ở bộ chấm",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    _mien_icf = _tn_icf is not True and _g2_meta(meta)",
-   "moi": "    _mien_icf = _g2_meta(meta)",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_danh_gia_khong_mien_icf_cho_thu_nghiem"
-  },
-  {
-   "ma": "G2P-AN-TOAN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] kế hoạch an toàn cho mọi thử nghiệm",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    if thu_nghiem_g2(design_code, meta)[0] is True:\n        return True\n    return _g2_meta",
-   "moi": "    if False:\n        return True\n    return _g2_meta",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_ke_hoach_an_toan_cho_thu_nghiem_khong_ngau_nhien"
-  },
-  {
-   "ma": "G2P-GAP-MASKING",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b masking cho thử nghiệm",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    if design_code == \"rct\" or tn is True:\n        if not _real_text(v15.get(\"masking\")):",
-   "moi": "    if design_code == \"rct\":\n        if not _real_text(v15.get(\"masking\")):",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_mot_nhanh_doi_masking_va_muc_dich"
-  },
-  {
-   "ma": "G2P-GAP-MUC-DICH",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b mục đích chính",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    if tn is True and design_code != \"rct\" and not _real_text(v15.get(\"primary_purpose\")):",
-   "moi": "    if False:",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_mot_nhanh_doi_masking_va_muc_dich"
-  },
-  {
-   "ma": "G2P-GAP-CHUA-LOAI",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b chưa phân loại",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    if tn is None:\n        gaps.append(f\"#15 Study Type — chưa phân loại",
-   "moi": "    if False:\n        gaps.append(f\"#15 Study Type — chưa phân loại",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_truoc_sau_chua_phan_loai"
-  },
-  {
-   "ma": "G2P-GAP-NGUOC",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b hai nơi khai ngược",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    elif BTTK.khai_can_thiep(meta)[1]:",
-   "moi": "    elif False:",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_nguoc_nhau"
-  },
-  {
-   "ma": "G2P-GAP-TRUYEN-META",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b nhận meta",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    chua_khai = registration_pi_confirmation_gaps(registration, design_code, meta)",
-   "moi": "    chua_khai = registration_pi_confirmation_gaps(registration, design_code)",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_danh_gia_08b_doc_bien_the"
-  },
-  {
-   "ma": "G2P-TUYEN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] attestation thử nghiệm phải tuyển tiến cứu",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "    elif thu_nghiem_g2(design_code, meta)[0] is True and mode != \"PROSPECTIVE_NEW_PARTICIPANTS\":",
-   "moi": "    elif False:",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_tuyen_tien_cuu_cho_thu_nghiem"
-  },
-  {
-   "ma": "G2P-MUC-13",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] mục 13 dạng thử nghiệm đòi can thiệp + nhóm chứng",
-   "tep": "tools/g2_quality_gate.py",
-   "cu": "        if number == 13 and (design_code == \"rct\" or (isinstance(value, Mapping) and \"intervention\" in value)):",
-   "moi": "        if number == 13 and design_code == \"rct\":",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_muc_13_thu_nghiem_doi_can_thiep_va_nhom_chung"
-  },
-  {
-   "ma": "G2P-G8-KHAI-G1",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] G8 đọc lời khai chuẩn ở G1",
-   "tep": "tools/g8_quality_gate.py",
-   "cu": "        g8 = {**g8, \"interventional\": _khai_ct}",
-   "moi": "        pass",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_g8_doc_loi_khai_g1"
-  },
-  {
-   "ma": "G2P-SINH-LA-TN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] bộ sinh phân loại cùng hàm bộ chấm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    return design_code == \"rct\" or G2Q.thu_nghiem_g2(design_code, meta)[0] is True",
-   "moi": "    return design_code == \"rct\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_nguy_co_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-HO-SO",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] biến thể can thiệp dùng hồ sơ nguy cơ thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    ra = dict(RISK_PROFILES[\"rct\"])\n    for khoa in",
-   "moi": "    ra = dict(risk)\n    for khoa in",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_nguy_co_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-GIU",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] giữ cảnh báo đỏ sẵn có",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "            ra[khoa] = risk[khoa]",
-   "moi": "            pass",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_giu_canh_bao_va_khong_ha"
-  },
-  {
-   "ma": "G2P-SINH-GHI-CHU",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ghi chú thông tin hồ sơ thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    ra[\"_ghi_chu_thu_nghiem\"] = GHI_CHU_HO_SO_THU_NGHIEM.format(ma=ma or design_code)",
-   "moi": "    pass",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_nguy_co_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-KHONG-HA",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] không đổi hồ sơ thuần tập quan sát",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    if design_code == \"rct\" or not la_thu_nghiem_g2(design_code, meta):\n        return risk",
-   "moi": "    if design_code == \"rct\":\n        return risk",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_giu_canh_bao_va_khong_ha"
-  },
-  {
-   "ma": "G2P-SINH-GOI",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] main() gọi ap_thu_nghiem",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    risk = ap_thu_nghiem(risk, design_code, _study_meta_for_g2)\n",
-   "moi": "    pass\n",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_dau_cuoi_mot_nhanh_dung_ho_so_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-GHI-CHU-HIEN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] hồ sơ in ghi chú thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "{f\"> ℹ {risk['_ghi_chu_thu_nghiem']}\" + chr(10) + chr(10) if risk.get(\"_ghi_chu_thu_nghiem\") else \"\"}",
-   "moi": "{\"\"}",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
-  },
-  {
-   "ma": "G2P-SINH-LOAI-CT",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] bảng rủi ro theo loại can thiệp cho thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    if not la_thu_nghiem_g2(design_code, meta):\n        return risk\n    pl = phan_loai_can_thiep",
-   "moi": "    if design_code != \"rct\":\n        return risk\n    pl = phan_loai_can_thiep",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_loai_can_thiep_cho_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-MIEN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] bộ sinh không miễn ICF cho thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    if not isinstance(meta, dict) or la_thu_nghiem_g2(design_code, meta):\n        return False",
-   "moi": "    if not isinstance(meta, dict) or design_code == \"rct\":\n        return False",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_khong_mien_icf_cho_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-TN-KHONG-NN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF Việt nhận diện thử nghiệm không ngẫu nhiên",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    tn_khong_nn = design_code != \"rct\" and la_thu_nghiem_g2(design_code, meta)",
-   "moi": "    tn_khong_nn = False",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-MOT-NHOM",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] bước 2 phân biệt một nhóm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    mot_nhom = tn_khong_nn and _mot_nhom(meta)",
-   "moi": "    mot_nhom = False",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-MOT-NHOM-HAM",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] _mot_nhom theo biến thể single_arm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    return _BTTK.ma_bien_the(meta) == \"single_arm\"",
-   "moi": "    return False",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-BUOC2",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] bước 2 thử nghiệm (Việt)",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    if tn_khong_nn:\n        buoc2 = BUOC2_THU_NGHIEM_MOT_NHOM",
-   "moi": "    if False:\n        buoc2 = BUOC2_THU_NGHIEM_MOT_NHOM",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-STEP2",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] bước 2 thử nghiệm (Anh)",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "        buoc2 = STEP2_TRIAL_SINGLE_GROUP if _mot_nhom(meta) else STEP2_TRIAL_NONRANDOM_GROUPS",
-   "moi": "        pass",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
-  },
-  {
-   "ma": "G2P-SINH-TN-ICF",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] khối ICF dùng cờ thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    _tn = la_thu_nghiem_g2(design_code, meta)\n    co_thu_thuat",
-   "moi": "    _tn = design_code == \"rct\"\n    co_thu_thuat",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
-  },
-  {
-   "ma": "G2P-SINH-6B",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF 6b/6d cho thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    if _tn:\n        icf_6b = \"\"\"",
-   "moi": "    if design_code == \"rct\":\n        icf_6b = \"\"\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
-  },
-  {
-   "ma": "G2P-SINH-5B",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF 5b/6f–6h cho thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    if _tn:\n        icf_2b = \"\"\"",
-   "moi": "    if design_code == \"rct\":\n        icf_2b = \"\"\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
-  },
-  {
-   "ma": "G2P-SINH-2B-RCT",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF 2b chỉ RCT",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "        if design_code != \"rct\":\n            # thử nghiệm không ngẫu nhiên: không có phân nhóm",
-   "moi": "        if False:\n            # thử nghiệm không ngẫu nhiên: không có phân nhóm",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
-  },
-  {
-   "ma": "G2P-SINH-EN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF Anh cho thử nghiệm",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "    if _tn:\n        en_2b = \"\"\"",
-   "moi": "    if design_code == \"rct\":\n        en_2b = \"\"\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
-  },
-  {
-   "ma": "G2P-SINH-EN-2B",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF Anh 2b chỉ RCT",
-   "tep": "tools/run_g2_auto.py",
-   "cu": "        if design_code != \"rct\":\n            en_2b = \"\"",
-   "moi": "        if False:\n            en_2b = \"\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
-  },
-  {
-   "ma": "G2P-NQ-MONG-GOI",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] trục thiết kế dùng loại mong đợi theo biến thể",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "        mong, ly_do_tn = loai_dang_ky_mong_doi(tk, meta)",
-   "moi": "        mong, ly_do_tn = (\"interventional\" if tk in THIET_KE_CAN_THIEP else (\"observational\" if tk in THIET_KE_QUAN_SAT else None)), \"\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_mot_nhanh_khai_interventional_khong_lech"
-  },
-  {
-   "ma": "G2P-NQ-TN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] thử nghiệm theo biến thể ⇒ interventional",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "    if tn is True or tk in THIET_KE_CAN_THIEP:\n        return \"interventional\", ly_do",
-   "moi": "    if tk in THIET_KE_CAN_THIEP:\n        return \"interventional\", ly_do",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_loai_mong_doi"
-  },
-  {
-   "ma": "G2P-NQ-NONE",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] chưa khai ⇒ không so cứng",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "    if tn is None:\n        return None, ly_do",
-   "moi": "    if False:\n        return None, ly_do",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_loai_mong_doi"
-  },
-  {
-   "ma": "G2P-NQ-CAN-XEM",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] chưa khai ⇒ CẦN XEM",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "        elif not mong and ly_do_tn:",
-   "moi": "        elif False:",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_truoc_sau_chua_khai_can_xem"
-  },
-  {
-   "ma": "G2P-NQ-VI-BIEN-THE",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] lệch cứng nêu lý do biến thể",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "        vi_bien_the = f\"; {ly_do_tn}\" if ly_do_tn and tk not in THIET_KE_CAN_THIEP else \"\"",
-   "moi": "        vi_bien_the = \"\"",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_mot_nhanh_khai_observational_lech_cung"
-  },
-  {
-   "ma": "G2P-NQ-GHI-MONG",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] ghi loại mong đợi cho pipeline",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "        ket_tk[\"mong_dang_ky\"] = mong",
-   "moi": "        pass",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_mot_nhanh_khai_interventional_khong_lech"
-  },
-  {
-   "ma": "G2P-PIPE-MONG",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] pipeline đọc loại mong đợi của nhất quán",
-   "tep": "tools/run_pipeline.py",
-   "cu": "                mong = k[\"mong_dang_ky\"] if \"mong_dang_ky\" in k else (",
-   "moi": "                mong = (",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_pipeline_doc_loai_mong_doi_cua_nhat_quan"
-  },
-  {
-   "ma": "G2P-GL-NHAN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: «Interventional ·» không là nhãn hỏi lại can thiệp",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "|^intervention(?!al)|^exposure|",
-   "moi": "|^intervention|^exposure|",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_nhan_interventional_khong_la_cau_hoi_can_thiep"
-  },
-  {
-   "ma": "G2P-GL-AT-GOI",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: bước G2 chép kế hoạch an toàn của hồ sơ",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "        self._dien_ke_hoach_an_toan(hs.get(\"ke_hoach_an_toan\"))\n",
-   "moi": "        self._dien_ke_hoach_an_toan(None)\n",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_g2_goi_chep_ke_hoach_an_toan_truoc_buoc_dien_chung"
-  },
-  {
-   "ma": "G2P-GL-AT-CHEP",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: chép đủ 5 mục kế hoạch an toàn vào tệp",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "            if (kh or {}).get(so):\n                text = text.replace(f\"## {tieu_de}",
-   "moi": "            if (kh or {}).get(so) and so == \"1\":\n                text = text.replace(f\"## {tieu_de}",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
-  },
-  {
-   "ma": "G2P-GL-AT-QS",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập bán thực nghiệm: PI xác nhận kế hoạch an toàn",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "\"primary_purpose\": \"Health Services Research\", \"safety_plan_confirmed\": True}\n    hs[\"ke_hoach_an_toan\"]",
-   "moi": "\"primary_purpose\": \"Health Services Research\", \"safety_plan_confirmed\": False}\n    hs[\"ke_hoach_an_toan\"]",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
-  },
-  {
-   "ma": "G2P-GL-AT-MN",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập một nhánh: PI xác nhận kế hoạch an toàn",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "                \"safety_plan_confirmed\": True}\n    hs[\"ke_hoach_an_toan\"] = _ke_hoach_an_toan_chuong_trinh(\n        \"dừng tuyển",
-   "moi": "                \"safety_plan_confirmed\": False}\n    hs[\"ke_hoach_an_toan\"] = _ke_hoach_an_toan_chuong_trinh(\n        \"dừng tuyển",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
-  },
-  {
-   "ma": "G2P-GL-AT-MUC",
-   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: hồ sơ khai đủ 5 mục kế hoạch an toàn",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "        \"5\": (\"Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra,",
-   "moi": "        \"6\": (\"Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra,",
-   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
-  },
-  {
-   "ma": "GLAT-VAI-RE",
-   "chot": "[giả lập kế hoạch an toàn RCT] ô chỉ ghi vai người điền được nhận ra",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "_O_VAI_DIEN_RE = re.compile(r\"^(?:chu nhiem|",
-   "moi": "_O_VAI_DIEN_RE = re.compile(r\"^(?:chu nhiem x|",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_o_chi_ghi_vai_lay_nhan_tieu_de_khong_dien_ten"
-  },
-  {
-   "ma": "GLAT-VAI-NHAN",
-   "chot": "[giả lập kế hoạch an toàn RCT] ô chỉ ghi vai lấy nhãn từ tiêu đề mục",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "            nhan = tieu_de_muc_truoc(tep_text, m.start())\n",
-   "moi": "            nhan = trong_o[:80]\n",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_o_chi_ghi_vai_lay_nhan_tieu_de_khong_dien_ten"
-  },
-  {
-   "ma": "GLAT-VAI-KHONG-SO-O",
-   "chot": "[giả lập kế hoạch an toàn RCT] ô chỉ ghi vai không so nội dung ô với mẫu câu trả lời",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "        if tl is None and not vai_dien:",
-   "moi": "        if tl is None:",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_o_chi_ghi_vai_lay_nhan_tieu_de_khong_dien_ten"
-  },
-  {
-   "ma": "GLAT-TIEU-DE-BO-SO",
-   "chot": "[giả lập kế hoạch an toàn RCT] tiêu đề mục bỏ số thứ tự",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "return re.sub(r\"^\\d+[a-z]?[.)]\\s*\", \"\", m.group(1)).strip()[:80]",
-   "moi": "return m.group(1).strip()[:80]",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_tieu_de_muc_truoc"
-  },
-  {
-   "ma": "GLAT-TIEU-DE-GAN-NHAT",
-   "chot": "[giả lập kế hoạch an toàn RCT] tiêu đề GẦN NHẤT phía trên ô",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "    for dong in reversed(tep_text[:vi_tri].splitlines()):",
-   "moi": "    for dong in tep_text[:vi_tri].splitlines():",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_tieu_de_muc_truoc"
-  },
-  {
-   "ma": "GLAT-DUNG-THIEU",
-   "chot": "[giả lập kế hoạch an toàn RCT] hồ sơ thiếu mục ⇒ giả lập dừng",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "        if con:\n            raise ValueError(",
-   "moi": "        if con and False:\n            raise ValueError(",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_dien_ke_hoach_dung_khi_ho_so_thieu_muc"
-  },
-  {
-   "ma": "GLAT-DUNG-KHONG-TEP",
-   "chot": "[giả lập kế hoạch an toàn RCT] G2 không đòi kế hoạch an toàn ⇒ không làm gì",
-   "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "        if not tep.is_file():  # G2 không đòi",
-   "moi": "        if False:  # G2 không đòi",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_dien_ke_hoach_dung_khi_ho_so_thieu_muc"
-  },
-  {
-   "ma": "GLAT-GOC",
-   "chot": "[giả lập kế hoạch an toàn RCT] RCT gốc khai kế hoạch an toàn (biến thể sao từ đây)",
-   "tep": "tools/gia_lap_kich_ban_them.py",
-   "cu": "            \"ke_hoach_an_toan\": ke_hoach_an_toan_thu_nghiem(**AN_TOAN_TIN_NHAN),",
-   "moi": "            \"_bo_ke_hoach_an_toan\": ke_hoach_an_toan_thu_nghiem(**AN_TOAN_TIN_NHAN),",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_moi_kich_ban_doi_ke_hoach_an_toan_deu_khai_du_5_muc"
-  },
-  {
-   "ma": "GLAT-B-CUM",
-   "chot": "[giả lập kế hoạch an toàn RCT] quy tắc dừng theo cụm được ghi",
-   "tep": "tools/gia_lap_kich_ban_them.py",
-   "cu": "    them_cum = f\" Từng cụm: {dung_cum}.\" if dung_cum else \"\"",
-   "moi": "    them_cum = \"\"",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
-  },
-  {
-   "ma": "GLAT-B-PHIEU",
-   "chot": "[giả lập kế hoạch an toàn RCT] phiếu biến cố ghi phần riêng của thiết kế",
-   "tep": "tools/gia_lap_kich_ban_them.py",
-   "cu": "    them_phieu = f\", {phieu_them}\" if phieu_them else \"\"",
-   "moi": "    them_phieu = \"\"",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
-  },
-  {
-   "ma": "GLAT-B-GIUA-KY",
-   "chot": "[giả lập kế hoạch an toàn RCT] quy tắc dừng khớp SAP: không phân tích giữa kỳ",
-   "tep": "tools/gia_lap_kich_ban_them.py",
-   "cu": "Toàn nghiên cứu: dừng khi Hội đồng Đạo đức yêu cầu vì lý do an toàn; không có phân tích \"",
-   "moi": "Toàn nghiên cứu: dừng khi Hội đồng Đạo đức yêu cầu vì lý do an toàn; có phân tích \"",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_khop_sap_khong_giua_ky_khong_dmc"
-  },
-  {
-   "ma": "GLAT-B-DSMB",
-   "chot": "[giả lập kế hoạch an toàn RCT] mục DSMB khớp SAP: không lập DMC",
-   "tep": "tools/gia_lap_kich_ban_them.py",
-   "cu": "        \"4\": (f\"Không lập DSMB/DMC: {khong_dsmb}.",
-   "moi": "        \"4\": (f\"Lập DSMB/DMC: {khong_dsmb}.",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_khop_sap_khong_giua_ky_khong_dmc"
-  },
-  {
-   "ma": "GLAT-B-BIEN-CO",
-   "chot": "[giả lập kế hoạch an toàn RCT] mục 1 kể biến cố riêng của thiết kế",
-   "tep": "tools/gia_lap_kich_ban_them.py",
-   "cu": "f\"liên quan {can_thiep} — kể cả {bien_co}.",
-   "moi": "f\"liên quan {can_thiep}.",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
-  },
-  {
-   "ma": "GLAT-KK",
-   "chot": "[giả lập kế hoạch an toàn RCT] không kém hơn: kế hoạch riêng của tái khám qua điện thoại",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"hình thức tái khám\",",
-   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"hình thức tái khám\",",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
-  },
-  {
-   "ma": "GLAT-CUM",
-   "chot": "[giả lập kế hoạch an toàn RCT] theo cụm: kế hoạch nêu quy tắc dừng theo cụm",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\",\n        dung_cum=",
-   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\",\n        dung_cum=",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
-  },
-  {
-   "ma": "GLAT-BUOC-THANG",
-   "chot": "[giả lập kế hoạch an toàn RCT] bậc thang: phân tích theo giai đoạn của lịch bậc thang",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\", phan_tich=",
-   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\", phan_tich=",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
-  },
-  {
-   "ma": "GLAT-BAT-CHEO",
-   "chot": "[giả lập kế hoạch an toàn RCT] bắt chéo: biến cố theo điều kiện và giai đoạn",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
-   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
-  },
-  {
-   "ma": "GLAT-DO-LAP",
-   "chot": "[giả lập kế hoạch an toàn RCT] đo lặp: biến cố theo SAP của biến thể",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(  # đo lặp",
-   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(  # đo lặp",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
-  },
-  {
-   "ma": "GLAT-NHI-THUC-AM",
-   "chot": "[giả lập kế hoạch an toàn RCT] kết cục đếm: biến cố theo SAP của biến thể",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(  # kết cục đếm",
-   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(  # kết cục đếm",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
-  },
-  {
-   "ma": "GLAT-CT-NGAT",
-   "chot": "[giả lập kế hoạch an toàn RCT] chương trình (một nhánh/bán thực nghiệm): mục 1 kể biến cố của SAP",
-   "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "\"chương trình — kể cả hạ huyết áp có triệu chứng, ngất, té ngã có chấn thương.",
-   "moi": "\"chương trình — kể cả hạ huyết áp có triệu chứng.",
-   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
   }
  ]
 }
