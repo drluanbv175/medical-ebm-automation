@@ -508,6 +508,9 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "quasi_experimental": {
         "ten": "nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (quasi-experimental)",
         "ma_chuoi": ("cohort",),
+        # 08/12/2026: thiếu nhãn ⇒ G1 chép nhãn mã chuỗi «Nghiên cứu Đoàn hệ (Cohort)» và G3–G10 khai một nghiên cứu
+        # CAN THIỆP là thuần tập quan sát (TREND 1 «cách phân bổ can thiệp»; cùng lẽ trước–sau/ITS đã có nhãn)
+        "nhan_thiet_ke": "Nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (Non-randomised controlled study)",
         "chuan_bao_cao": (_TREND,),
         "danh_gia_sai_lech": ("ROBINS-I (PMID 27733354)",),
         "muc": (("phan_nhom", "Cơ chế phân nhóm can thiệp/chứng (không ngẫu nhiên) và đơn vị phân nhóm"),
@@ -537,6 +540,9 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "single_arm": {
         "ten": "thử nghiệm can thiệp một nhánh (single-arm)",
         "ma_chuoi": ("cohort",),
+        # 08/12/2026 (đề cương G10 lượt mn10 ghi «Nghiên cứu Đoàn hệ (Cohort)» ở 5 chỗ): thử nghiệm can thiệp một nhánh
+        # không phải thuần tập quan sát — nhãn riêng để G1 → G3–G10 khai đúng thiết kế
+        "nhan_thiet_ke": "Thử nghiệm can thiệp một nhánh (Single-arm trial)",
         "chuan_bao_cao": (_TREND,),
         "danh_gia_sai_lech": ("Khi so với nhóm chứng ngoài/lịch sử: ROBINS-I (PMID 27733354)",),
         "muc": (("ly_do_mot_nhanh", "Vì sao thử nghiệm một nhánh, không có nhóm chứng"),

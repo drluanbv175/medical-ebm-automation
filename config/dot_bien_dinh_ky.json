@@ -10008,6 +10008,46 @@
    "cu": "    bang = G1A.bang_truy_nguyen_cong_cu(out_dir, study)",
    "moi": "    bang = G1A._bang_cosmin(out_dir, study)",
    "test": "tests/test_phieu_trich_pha_cong_cu_20261208.py"
+  },
+  {
+   "ma": "TK-BT-NHAN-MOT-NHANH",
+   "chot": "[biến thể] thử nghiệm một nhánh có nhãn thiết kế riêng (G1 → G10 không ghi «Đoàn hệ (Cohort)»)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"nhan_thiet_ke\": \"Thử nghiệm can thiệp một nhánh (Single-arm trial)\",",
+   "moi": "\"nhan_thiet_ke_x\": \"Thử nghiệm can thiệp một nhánh (Single-arm trial)\",",
+   "test": "tests/test_g10_ten_thiet_ke_bien_the_20261208.py"
+  },
+  {
+   "ma": "TK-BT-NHAN-QUASI",
+   "chot": "[biến thể] can thiệp có nhóm chứng không ngẫu nhiên có nhãn thiết kế riêng",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"nhan_thiet_ke\": \"Nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (Non-randomised controlled study)\",",
+   "moi": "\"nhan_thiet_ke_x\": \"Nghiên cứu can thiệp có nhóm chứng không ngẫu nhiên (Non-randomised controlled study)\",",
+   "test": "tests/test_g10_ten_thiet_ke_bien_the_20261208.py"
+  },
+  {
+   "ma": "TK-QD-KTC-KHAC-95",
+   "chot": "[quyết định đã chốt] chỉ rút cách trình bày SAP §4 khi KTC ở mức khác 95%",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "tb if tb and _KTC_KHAC_95.search(tb) else None",
+   "moi": "tb if tb else None",
+   "test": "tests/test_g10_ten_thiet_ke_bien_the_20261208.py"
+  },
+  {
+   "ma": "TK-G10-CACH-UOC-LUONG",
+   "chot": "[G10] ma trận truy xuất dùng cách trình bày SAP §4 thay câu cứng «95% CI»",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "(f\"ước lượng chính trình bày theo SAP §4: {tb}\" if tb",
+   "moi": "(f\"ước lượng chính trình bày theo SAP §4: {tb}\" if False",
+   "test": "tests/test_g10_ten_thiet_ke_bien_the_20261208.py"
+  },
+  {
+   "ma": "TK-G10-THAY-VACH",
+   "chot": "[G10] «|» trong câu SAP không làm vỡ bảng ma trận truy xuất",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": ".replace(\"|\", \"/\").rstrip(\". \")",
+   "moi": ".replace(\"|\", \"|\").rstrip(\". \")",
+   "test": "tests/test_g10_ten_thiet_ke_bien_the_20261208.py"
   }
  ]
 }
