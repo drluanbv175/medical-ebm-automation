@@ -74,6 +74,10 @@ QUESTION_TYPES = {
     # bão hòa dữ liệu), G4 hard-block khi N=0, G7 gán sai checklist STROBE thay
     # COREQ/SRQR. Cùng lớp lỗi & cùng khuôn vá đã làm cho "prediction" 2026-07-17.
     "qualitative":  "Định tính/hỗn hợp (COREQ/SRQR — bão hòa dữ liệu thay power)",
+    # M3 08/12/2026 (khoá hệ G0): ba loại câu hỏi mới của bảng dùng chung skill_standards.QUESTION_TYPES.
+    "economic":     "Kinh tế y tế (đánh giá lồng trong RCT/thuần tập — CHEERS 2022)",
+    "measurement":  "Thuộc tính đo lường của công cụ (COSMIN)",
+    "screening":    "Sàng lọc (RCT cho hiệu quả chương trình; STARD cho độ chính xác test)",
 }
 
 REPORTING_STANDARDS = {
@@ -1304,6 +1308,41 @@ def infer_study_design(question_type: str, gaps: dict, topic: str, loai_cau_hoi_
                      "HÒA DỮ LIỆU (không ấn định cỡ mẫu cứng như power/effect size). Chuyển "
                      "`nghien-cuu-dinh-tinh` để thiết kế chi tiết. Chuẩn báo cáo: COREQ (phỏng "
                      "vấn/nhóm tiêu điểm) / SRQR (định tính nói chung).")
+
+    elif question_type == "economic":
+        # M3 08/12/2026: đánh giá kinh tế là CẤU PHẦN trên một thiết kế (gate_params.G1.economic_evaluation ⇒ SAP §16,
+        # G6 ICER/CEAC) — máy không biết dữ liệu hiệu quả lấy từ thử nghiệm, thuần tập hay mô hình ⇒ MƠ HỒ, PI ghim.
+        primary = "Đánh giá kinh tế y tế lồng trong RCT (trial-based economic evaluation)"
+        internal = "rct"
+        alt1 = "Đánh giá kinh tế trên thuần tập/dữ liệu thực hành (khi không ngẫu nhiên hoá được)"
+        alt2 = ("Mô hình quyết định (cây quyết định/Markov) — ngoài 8 mã chuỗi G0–G10, chuyển agent kinh-te-y-te")
+        rationale = ("Câu hỏi KINH TẾ Y TẾ (so sánh chi phí và hệ quả của các phương án): cần nguồn hiệu quả so sánh "
+                     "(thường là RCT) + cấu phần đánh giá kinh tế khai ở gate_params.G1.economic_evaluation (quan điểm, "
+                     "khung thời gian, chiết khấu, nguồn chi phí/utility, phân tích bất định). Báo cáo CHEERS 2022 "
+                     "(Husereau 2022, PMID 35017145). Nguồn dữ liệu hiệu quả là quyết định của PI ⇒ ghim thiết kế.")
+        ambiguous = True
+
+    elif question_type == "measurement":
+        primary = "Nghiên cứu thẩm định thuộc tính đo lường (cắt ngang — COSMIN)"
+        internal = "cross_sectional"
+        alt1 = "Thuần tập lặp đo (độ tin cậy test–retest, độ đáp ứng — responsiveness)"
+        alt2 = "Dịch–thích nghi văn hoá chéo trước khi thẩm định (chuyển agent cong-cu-do-luong)"
+        rationale = ("Câu hỏi THUỘC TÍNH ĐO LƯỜNG của công cụ (hiệu lực cấu trúc, nhất quán nội tại, độ tin cậy, sai số "
+                     "đo, độ đáp ứng — phân loại COSMIN, Mokkink 2010, PMID 20494804): cắt ngang cho hiệu lực/nhất quán; "
+                     "thuộc tính cần đo lặp (test–retest, responsiveness) thì cần thuần tập. Báo cáo theo COSMIN "
+                     "reporting guideline (Gagnier 2021, PMID 33818733) kèm STROBE.")
+
+    elif question_type == "screening":
+        # M3 08/12/2026: «sàng lọc» gồm HAI câu hỏi khác thiết kế — hiệu quả chương trình (RCT) và độ chính xác của
+        # test sàng lọc (diagnostic/STARD). Máy không tách được từ loại câu hỏi ⇒ MƠ HỒ, PI ghim.
+        primary = "Thử nghiệm ngẫu nhiên sàng lọc (sàng lọc so với không sàng lọc trên kết cục)"
+        internal = "rct"
+        alt1 = "Nghiên cứu độ chính xác của test sàng lọc (diagnostic — STARD) nếu câu hỏi là test có đúng không"
+        alt2 = "Thuần tập/bệnh–chứng (khi không ngẫu nhiên hoá được chương trình sàng lọc)"
+        rationale = ("Câu hỏi SÀNG LỌC: hiệu quả của chương trình trên kết cục quan trọng (tử vong, biến cố) cần RCT; độ "
+                     "chính xác của test sàng lọc thì thiết kế chẩn đoán (STARD). Tiêu chí Wilson–Jungner (Andermann "
+                     "2008, PMID 18438522). Hai câu hỏi này khác thiết kế ⇒ PI ghim.")
+        ambiguous = True
 
     else:  # descriptive
         primary = "Nghiên cứu Cắt ngang Mô tả (Cross-sectional / Prevalence)"
