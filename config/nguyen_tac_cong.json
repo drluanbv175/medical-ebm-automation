@@ -29,8 +29,8 @@
    {
     "ma": "NTC-G0-1",
     "ten": "Câu hỏi do bác sĩ chốt, máy không thay",
-    "noi_dung": "PICO/PECO đủ 4 thành phần, MỘT kết cục chính đo được có thời điểm, giả thuyết H0/H1 kèm chiều kỳ vọng và loại kiểm định; loại câu hỏi xác định rõ.",
-    "can_cu": "SPIRIT 2025 (mục tiêu, kết cục); ICH E9(R1) 2019 (câu hỏi khoa học định trước)",
+    "noi_dung": "Khung câu hỏi phù hợp loại đề tài (PICO/PECO, PCC, SPIDER…) đủ thành phần của khung đó, MỘT kết cục chính đo được có thời điểm, giả thuyết H0/H1 kèm chiều kỳ vọng và loại kiểm định; loại câu hỏi xác định rõ.",
+    "can_cu": "SPIRIT 2025 (mục tiêu, kết cục); ICH E9(R1) 2019 (câu hỏi khoa học định trước); khung PCC — JBI Manual for Evidence Synthesis 2024 §10.2.3 (doi:10.46658/JBIMES-24-01); khung SPIDER — Cooke 2012 (PMID 22829486)",
     "tieu_chi": [
      "G0-AUTO-01",
      "G0-HUMAN-01",
@@ -54,6 +54,7 @@
      "G0-AUTO-02",
      "G0-AUTO-03",
      "G0-AUTO-08",
+     "G0-AUTO-09",
      "G0-HUMAN-06"
     ],
     "chung": [
@@ -108,6 +109,20 @@
      "CL"
     ],
     "ai_lam": "Hệ (máy chặn)"
+   },
+   {
+    "ma": "NTC-G0-6",
+    "ten": "Kết cục chính được đối chiếu bộ kết cục cốt lõi và quan trọng với người bệnh",
+    "noi_dung": "PI khai đã tra cơ sở dữ liệu COMET: có bộ kết cục cốt lõi (COS) và dùng / có COS nhưng không dùng + lý do / chưa có COS; kèm câu «kết cục này quan trọng với người bệnh vì…».",
+    "can_cu": "COMET Handbook v1.0 (Williamson 2017, PMID 28681707, doi:10.1186/s13063-017-1978-4)",
+    "tieu_chi": [
+     "G0-HUMAN-09"
+    ],
+    "chung": [
+     "KH",
+     "TR"
+    ],
+    "ai_lam": "Hệ soạn phương án kết cục (cau-hoi-nghien-cuu); PI tra COMET và chốt (gói ký)"
    }
   ],
   "G1": [
@@ -1129,14 +1144,35 @@
    "ngay": "2026-12-08",
    "nguoi": "bac_si",
    "hinh_thuc": "lời gõ trong chat",
-   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-7 «Giữ mù trong quản trị dữ liệu: rà soát và khoá trước khi gỡ mù» — nội dung chép từ mục (i) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.1.1, §4.1.4; ICH E9 1998 §5.1 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-15 (giữ mù: rà soát + khoá trước gỡ mù, ghi mốc gỡ mù, SAP ký trước gỡ mù; phân tích bị chặn khi chưa ghi gỡ mù); quy tắc chấm G5-2026.3; 59 → 60 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
+   "pham_vi": "phương án (b) của gói quyết định cổng G0 (audit/DANH-GIA-CONG-G0-CAU-HOI-NGHIEN-CUU_20261208.md §6), phần (i): NTC-G0-2 += G0-AUTO-09 (Đ1 — T3 G0_TONG_HOP_BANG_CHUNG và T4 G0_KHOANG_TRONG phải có và đạt kiem_tong_hop/kiem_khoang_trong; Đ4 — T4 nêu đặc trưng khoảng trống theo PICOS và lý do theo 4 nhóm của khung Robinson 2011, PMID 21937195, tổng quan hệ thống làm nền phải là bài đã sàng ở T3, Lund 2016, PMID 27797786; lược đồ g0/khoang_trong/v2); chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
+   "loi_bac_si": "(b) Duyệt (i)+(ii)+(iii) (Recommended)"
+  },
+  {
+   "ngay": "2026-12-08",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "phương án (b) của gói quyết định cổng G0 (audit/DANH-GIA-CONG-G0-CAU-HOI-NGHIEN-CUU_20261208.md §6), phần (ii): sửa chữ NTC-G0-1 từ «PICO/PECO đủ 4 thành phần» thành «Khung câu hỏi phù hợp loại đề tài (PICO/PECO, PCC, SPIDER…) đủ thành phần của khung đó» (Đ2); phần còn lại của nội dung giữ nguyên văn; căn cứ thêm nguồn của Đ2 — PCC dẫn JBI Manual for Evidence Synthesis 2024 §10.2.3 thay cho PMID 33038124 của gói vì tóm tắt PubMed của bài đó không nêu PCC (kiểm 08/12/2026), SPIDER PMID 22829486 như gói",
+   "loi_bac_si": "(b) Duyệt (i)+(ii)+(iii) (Recommended)"
+  },
+  {
+   "ngay": "2026-12-08",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "phương án (b) của gói quyết định cổng G0 (audit/DANH-GIA-CONG-G0-CAU-HOI-NGHIEN-CUU_20261208.md §6), phần (iii): THÊM NTC-G0-6 «Kết cục chính được đối chiếu bộ kết cục cốt lõi và quan trọng với người bệnh» — tên chép nguyên văn từ gói, nội dung từ Đ3, căn cứ COMET Handbook (PMID 28681707) — kèm tiêu chí người G0-HUMAN-09 (gate_params.G0.bo_ket_cuc_cot_loi + ket_cuc_quan_trong_voi_nguoi_benh; giá trị «khong_ap_dung» chỉ cho khung PCC/SPIDER vì hai khung này không có kết cục so sánh — hệ quả của phần (ii)); 59 → 60 nguyên tắc riêng. Hiệu lực tiến cứu từ 2026-12-08: G0 đã khoá trước ngày đó, không mở bởi CAPA và nội dung còn khớp dấu khoá thì G0-AUTO-09/G0-HUMAN-09 vẫn được chấm nhưng báo ở mục «chuẩn mới chưa áp», không hạ trạng thái; phần (iv) GRIPP2 KHÔNG duyệt",
+   "loi_bac_si": "(b) Duyệt (i)+(ii)+(iii) (Recommended)"
+  },
+  {
+   "ngay": "2026-12-08",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-7 «Giữ mù trong quản trị dữ liệu: rà soát và khoá trước khi gỡ mù» — nội dung chép từ mục (i) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.1.1, §4.1.4; ICH E9 1998 §5.1 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-15 (giữ mù: rà soát + khoá trước gỡ mù, ghi mốc gỡ mù, SAP ký trước gỡ mù; phân tích bị chặn khi chưa ghi gỡ mù); quy tắc chấm G5-2026.3; 60 → 61 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
    "loi_bac_si": "duyệt A"
   },
   {
    "ngay": "2026-12-08",
    "nguoi": "bac_si",
    "hinh_thuc": "lời gõ trong chat",
-   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-8 «Hệ thống thu thập dữ liệu được thẩm định trước khi dùng» — nội dung chép từ mục (ii) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.3.4 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-16 (system_validation trong hồ sơ vận hành G5-OPS-2026.3; thẩm định sau ngày nạp ⇒ chặn); quy tắc chấm G5-2026.3; 60 → 61 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
+   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-8 «Hệ thống thu thập dữ liệu được thẩm định trước khi dùng» — nội dung chép từ mục (ii) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.3.4 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-16 (system_validation trong hồ sơ vận hành G5-OPS-2026.3; thẩm định sau ngày nạp ⇒ chặn); quy tắc chấm G5-2026.3; 61 → 62 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
    "loi_bac_si": "duyệt A"
   }
  ]

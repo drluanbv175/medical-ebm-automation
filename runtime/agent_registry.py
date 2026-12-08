@@ -382,10 +382,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # viet-ban-thao.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
 # 08/12/2026: gộp nhánh chính (tới f44faa4f chore(agents): đồng bộ bản sao bien-so-nghien-cuu.md, dieu-…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 08/12/2026: chép 2 agent G5 (dieu-phoi-g5, quan-ly-du-lieu) từ nguồn gốc (tools/dong_bo_agent_y_khoa.py --vao).
-# 08/12/2026 (G5-2026.3, «duyệt A»): chép lại dieu-phoi-g5 + quan-ly-du-lieu từ nguồn gốc (--vao).
+# 08/12/2026: gộp nhánh chính (tới c00d33c9 Merge pull request #557 from drluanbv175/claude/g3-cho-khau-…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 08/12/2026: gộp nhánh chính (tới adf4b33a khoá hệ G0: chuẩn G0-2026.2 theo lời duyệt (b) của bác sĩ + M3…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "7782d0e41fa8becb48d6de8fca64e510dd527507fecfdb9fc61ae436433c0f5d"
+    "3f57fadd20c42db213f8fa11bc0ea77bbbaf770c83980c95d3f5eacbd1511662"
 )
 
 MINIMUM_AGENT_COUNT = 64
