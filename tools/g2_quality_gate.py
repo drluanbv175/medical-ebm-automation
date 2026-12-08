@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Mapping, Optional
 
 import annex2_quality_gate as A2X
+import bien_the_thiet_ke as BTTK
 import cong_song as CS
 import gate_contract as GC
 import pii_van_ban as PII
@@ -193,6 +194,24 @@ WHO_PRIMARY_PURPOSE: dict[str, str] = {
 MASKING_CAN_KHAI = "[CẦN — Open label / Single blind / Double blind: khai gate_params.G1.blinding]"
 MASKING_KHONG_AP_DUNG = "Not applicable - no assigned intervention"
 
+# ── Đề tài có phải THỬ NGHIỆM theo ICMJE (08/12/2026, G2 phân loại theo biến thể) ────────────────────────────────────
+# Biến thể chạy trên mã chuỗi gần nhất: thử nghiệm một nhánh (single_arm) và can thiệp có nhóm chứng không ngẫu nhiên
+# (quasi_experimental) mang mã «cohort» nên bản cũ khai mục 15 «Observational», mục 13 «no prospectively assigned
+# intervention», không đòi kế hoạch an toàn, các yếu tố đồng thuận của thử nghiệm (ICH E6(R3) 2.8.10) hay tuyển tiến
+# cứu — trái định nghĩa thử nghiệm của ICMJE và WHO (phân bổ TIẾN CỨU vào can thiệp, có hoặc không nhóm chứng). Lỗi lộ
+# ở G8 (khoá hệ 08/12) nhưng phải sửa ở ĐÂY: đăng ký hồi cứu không sửa được. Phân loại qua MỘT nguồn
+# bien_the_thiet_ke.phan_loai_de_tai (mã chuỗi + biến thể + lời khai gate_params.G1.interventional).
+LOAI_CAN_KHAI = "[CẦN — Interventional / Observational: PI khai gate_params.G1.interventional=true/false]"
+MUC_DICH_CAN_KHAI = ("[CẦN — Treatment / Prevention / Supportive care / Health services research…: khai "
+                     "gate_params.G2.primary_purpose]")
+KHONG_NHOM_CHUNG = "None - single-group assignment (no concurrent comparator)"
+PHAN_BO_MOT_NHOM = "Not applicable - single-group assignment"
+
+
+def thu_nghiem_g2(design_code: str, meta: Optional[Mapping[str, Any]]) -> tuple[Optional[bool], str]:
+    """(True thử nghiệm · False không · None PI phải khai, lý do) — bien_the_thiet_ke.phan_loai_de_tai."""
+    return BTTK.phan_loai_de_tai(meta, design_code)
+
 # ── ICF: nhãn mục bắt buộc theo thiết kế (G2-04, G2-10, G2-11) ──────────────────────────────────────────────────────
 # Khớp NHÃN MỤC ở ĐẦU DÒNG («2b. PHÂN NHÓM NGẪU NHIÊN»), không khớp chuỗi trên cả tệp. Chung mọi thiết kế: 7 mục gốc +
 # 1b/4b/4c/6c (Helsinki §26). RCT thêm 6b/6d và các yếu tố đồng thuận của thử nghiệm can thiệp theo ICH E6(R3) mục
@@ -201,6 +220,8 @@ MASKING_KHONG_AP_DUNG = "Not applicable - no assigned intervention"
 # khi nộp. 6e (mẫu sinh học) là mục «XÓA nếu không áp dụng» nên không bắt buộc; hai bản Việt/Anh phải CÙNG tập mục.
 NHAN_ICF_CHUNG = frozenset({"1", "1b", "2", "3", "4", "4b", "4c", "5", "6", "6c", "7"})
 NHAN_ICF_RCT = frozenset({"2b", "5b", "6b", "6d", "6f", "6g", "6h"})
+#: Yếu tố đồng thuận của thử nghiệm can thiệp TRỪ «2b phân nhóm ngẫu nhiên» — áp cho thử nghiệm không ngẫu nhiên.
+NHAN_ICF_THU_NGHIEM = NHAN_ICF_RCT - {"2b"}
 _NHAN_MUC_ICF_RE = re.compile(r"^\s*(\d{1,2}[a-h]?)\.\s+\S", re.MULTILINE)
 _TIEU_DE_TAI_LIEU_RE = re.compile(r"^##\s+TÀI LIỆU\s+(\d+)\b", re.MULTILINE)
 _TIEU_DE_CAP2_RE = re.compile(r"^##\s", re.MULTILINE)
@@ -225,11 +246,15 @@ def nhan_muc_icf(khoi: str) -> set[str]:
     return {m.group(1).lower() for m in _NHAN_MUC_ICF_RE.finditer(unicodedata.normalize("NFC", khoi or ""))}
 
 
-def kiem_icf(package_text: str, design_code: str) -> tuple[list[str], list[str]]:
-    """(mục bắt buộc thiếu ở ICF tiếng Việt, mục lệch giữa ICF tiếng Việt và tiếng Anh)."""
+def kiem_icf(package_text: str, design_code: str, thu_nghiem: Optional[bool] = None) -> tuple[list[str], list[str]]:
+    """(mục bắt buộc thiếu ở ICF tiếng Việt, mục lệch giữa ICF tiếng Việt và tiếng Anh).
+
+    ``thu_nghiem`` (thu_nghiem_g2): thử nghiệm KHÔNG ngẫu nhiên đòi các yếu tố đồng thuận của thử nghiệm trừ 2b."""
     vi = nhan_muc_icf(khoi_tai_lieu(package_text, 4))
     en = nhan_muc_icf(khoi_tai_lieu(package_text, 5))
     can = set(NHAN_ICF_CHUNG) | (set(NHAN_ICF_RCT) if design_code == "rct" else set())
+    if thu_nghiem is True and design_code != "rct":
+        can |= NHAN_ICF_THU_NGHIEM
     thieu = sorted(can - vi, key=_thu_tu_nhan)
     lech = sorted(vi ^ en, key=_thu_tu_nhan) if vi and en else []
     return thieu, lech
@@ -254,6 +279,8 @@ def ten_ke_hoach_an_toan(study: str) -> str:
 
 
 def can_ke_hoach_an_toan(design_code: str, meta: Optional[Mapping[str, Any]]) -> bool:
+    if thu_nghiem_g2(design_code, meta)[0] is True:  # 08/12/2026: mọi thử nghiệm can thiệp, không chỉ mã «rct»
+        return True
     return design_code == "rct" or _g2_meta(meta or {}).get("safety_plan_required") is True
 
 
@@ -646,6 +673,16 @@ def who_trds_values(
     g1 = _gate_meta(meta, "G1")
     g2 = _gate_meta(meta, "G2")
     primary_purpose = _real_text(g2.get("primary_purpose")) or WHO_PRIMARY_PURPOSE.get(design_code, "Other")
+    # 08/12/2026: thử nghiệm KHÔNG ngẫu nhiên (biến thể trên mã chuỗi quan sát) khai Interventional; mục đích của nó máy
+    # không đoán (điều trị/dự phòng/dịch vụ y tế…) ⇒ ô [CẦN]. Chưa phân loại được (trước–sau/ITS chưa khai) ⇒ ô [CẦN].
+    tn, _ = thu_nghiem_g2(design_code, meta)
+    mot_nhom = BTTK.ma_bien_the(meta) == "single_arm"
+    if tn is True and design_code != "rct":
+        design_type = "Interventional"
+        if not _real_text(g2.get("primary_purpose")):
+            primary_purpose = MUC_DICH_CAN_KHAI
+    elif tn is None:
+        design_type = LOAI_CAN_KHAI
     intervention = (
         _real_text(g1.get("intervention_or_exposure"))
         or _real_text(g0.get("intervention"))
@@ -668,15 +705,16 @@ def who_trds_values(
             if not primary_outcome or item.casefold() != primary_outcome.casefold()
         ]
 
-    if design_code == "rct":
+    if design_code == "rct" or tn is True:
         intervention_value: Any = {
             "intervention": intervention,
-            "comparator": comparator,
+            # thử nghiệm một nhánh không có nhóm chứng đồng thời — khai đúng như vậy thay vì để trống
+            "comparator": comparator or (KHONG_NHOM_CHUNG if mot_nhom else comparator),
         }
         # VÁ 04/10/2026 (G2-07): masking lấy từ quyết định G1 (blinding/masking — cùng nguồn với dac_ta_thiet_ke);
         # chưa khai thì để ô [CẦN], KHÔNG in cứng «Blinded».
         masking = _real_text(g1.get("blinding")) or _real_text(g1.get("masking")) or MASKING_CAN_KHAI
-        allocation = "Randomized"
+        allocation = "Randomized" if design_code == "rct" else (PHAN_BO_MOT_NHOM if mot_nhom else "Non-randomized")
     else:
         intervention_value = {
             "assigned_intervention": "Not applicable - no prospectively assigned intervention",
@@ -780,9 +818,13 @@ def render_who_trds_khoa_hoc(values: Mapping[int, Any]) -> dict[int, str]:
     }
 
 
-def registration_pi_confirmation_gaps(document: Mapping[str, Any], design_code: str) -> list[str]:
+def registration_pi_confirmation_gaps(document: Mapping[str, Any], design_code: str,
+                                      meta: Optional[Mapping[str, Any]] = None) -> list[str]:
     """Mục WHO TRDS máy TỰ ĐIỀN mà PI chưa khai (G2-07): 9 Public title và 12 Health condition còn chép tên đề tài
-    khoa học (mục 10); RCT chưa khai masking ở mục 15."""
+    khoa học (mục 10); RCT chưa khai masking ở mục 15.
+
+    08/12/2026: ``meta`` cho phép phân loại thử nghiệm theo biến thể (thu_nghiem_g2) — thử nghiệm không ngẫu nhiên cũng
+    phải khai masking và mục đích chính; chưa phân loại được hoặc hai nơi khai ngược nhau ⇒ một dòng chờ PI."""
     items = document.get("items")
     by_number = {
         item.get("number"): item.get("value")
@@ -795,10 +837,18 @@ def registration_pi_confirmation_gaps(document: Mapping[str, Any], design_code: 
         gia_tri = _real_text(by_number.get(so))
         if not gia_tri or (tieu_de_kh and gia_tri.casefold() == tieu_de_kh.casefold()):
             gaps.append(f"#{so} {nhan} (đang chép tên đề tài — PI khai gate_params.G2.{khoa})")
-    if design_code == "rct":
-        v15 = by_number.get(15) if isinstance(by_number.get(15), Mapping) else {}
+    tn, ly_do_tn = thu_nghiem_g2(design_code, meta)
+    v15 = by_number.get(15) if isinstance(by_number.get(15), Mapping) else {}
+    if design_code == "rct" or tn is True:
         if not _real_text(v15.get("masking")):
             gaps.append("#15 Study Type — masking chưa khai (gate_params.G1.blinding)")
+    if tn is True and design_code != "rct" and not _real_text(v15.get("primary_purpose")):
+        gaps.append("#15 Study Type — mục đích chính của thử nghiệm chưa khai (gate_params.G2.primary_purpose)")
+    if tn is None:
+        gaps.append(f"#15 Study Type — chưa phân loại Interventional/Observational: {ly_do_tn}")
+    elif BTTK.khai_can_thiep(meta)[1]:
+        gaps.append("#15 Study Type — gate_params.G1.interventional và gate_params.G8.interventional khai NGƯỢC nhau "
+                    "(tạm coi là thử nghiệm) — PI sửa cho thống nhất")
     return gaps
 
 
@@ -940,7 +990,7 @@ def scientific_registration_item_gaps(
     }
 
     def _item_empty(number: int, value: Any) -> bool:
-        if number == 13 and design_code == "rct":
+        if number == 13 and (design_code == "rct" or (isinstance(value, Mapping) and "intervention" in value)):
             return not (
                 isinstance(value, Mapping)
                 and _real_text(value.get("intervention"))
@@ -1283,6 +1333,9 @@ def validate_attestation(
         errors.append("Thiếu/sai recruitment_mode")
     if design_code == "rct" and mode != "PROSPECTIVE_NEW_PARTICIPANTS":
         errors.append("RCT phải dùng recruitment_mode tiến cứu tuyển người tham gia")
+    elif thu_nghiem_g2(design_code, meta)[0] is True and mode != "PROSPECTIVE_NEW_PARTICIPANTS":
+        errors.append("Thử nghiệm can thiệp (phân bổ tiến cứu theo ICMJE) phải dùng recruitment_mode tiến cứu tuyển "
+                      "người tham gia")
 
     registration = attestation.get("registration")
     if not isinstance(registration, Mapping):
@@ -1450,13 +1503,15 @@ def evaluate_g2_quality(
     # 15/11/2026: PI xin miễn ICF (không áp cho RCT) ⇒ hai mục chỉ có trong PHIẾU ĐỒNG Ý (bồi thường cho người tham
     # gia; tài trợ/COI nói với người tham gia) không đòi — tài trợ/COI vẫn khai ở TÀI LIỆU 8.
     _mien_icf = design_code != "rct" and _g2_meta(meta).get("icf_waiver_requested") is True
+    _tn_icf = thu_nghiem_g2(design_code, meta)[0]
+    _mien_icf = _mien_icf and _tn_icf is not True  # 08/12/2026: thử nghiệm không ngẫu nhiên cũng không được miễn ICF
     missing_markers = [
         marker for marker in _PACKAGE_MARKERS
         if marker.casefold() not in package_text.casefold()
         and not (_mien_icf and marker in _MARKER_CHI_ICF)
     ]
     # VÁ 04/10/2026 (G2-04/G2-10): ICF tiếng Việt phải có đủ nhãn mục bắt buộc THEO THIẾT KẾ, khớp ở đầu dòng.
-    icf_thieu, icf_lech = kiem_icf(package_text, design_code)
+    icf_thieu, icf_lech = kiem_icf(package_text, design_code, _tn_icf)
     # 15/11/2026: PI xin miễn ICF (không áp cho RCT) ⇒ TÀI LIỆU 4/5 là ghi chú «không áp dụng» (run_g2_auto
     # .thu_gon_icf_khi_xin_mien) — mục ICF bắt buộc không đòi; Hội đồng quyết ở TÀI LIỆU 9 và lúc ký
     # (--g2-icf-waiver-approved).
@@ -1578,14 +1633,16 @@ def evaluate_g2_quality(
         "từ PICO thật của đề tài (checkpoint G1) trước khi đăng ký thật.",
     ))
     # VÁ 04/10/2026 (G2-07): mục máy TỰ ĐIỀN (9 Public title, 12 Health condition chép tên đề tài; masking của RCT).
-    chua_khai = registration_pi_confirmation_gaps(registration, design_code)
+    chua_khai = registration_pi_confirmation_gaps(registration, design_code, meta)
     automatic.append(_criterion(
         "G2-AUTO-08b",
         "Mục WHO TRDS tự điền đã được PI khai (9 tiêu đề công khai, 12 tình trạng sức khỏe, 15 masking của RCT)",
         "REVIEW" if chua_khai else "PASS",
         ("chưa khai: " + "; ".join(chua_khai)) if chua_khai else "mục 9/12 (và masking RCT) đã do PI khai",
-        "Khai gate_params.G2.public_title (ngôn ngữ đại chúng), gate_params.G2.health_condition và — với RCT — "
-        "gate_params.G1.blinding, rồi chạy lại run_g2_auto.py để làm mới bản đăng ký.",
+        "Khai gate_params.G2.public_title (ngôn ngữ đại chúng), gate_params.G2.health_condition; với thử nghiệm "
+        "(RCT, một nhánh, can thiệp không ngẫu nhiên) khai gate_params.G1.blinding và — ngoài RCT — "
+        "gate_params.G2.primary_purpose; biến thể trước–sau/chuỗi thời gian khai gate_params.G1.interventional; "
+        "rồi chạy lại run_g2_auto.py để làm mới bản đăng ký.",
     ))
     # VÁ 04/10/2026 (G2-08 / QĐ-6 — mặc định an toàn chờ bác sĩ duyệt): phiên bản đề cương/ICF «hiện hành» là KHAI BÁO
     # của PI (khuôn không còn gieo «1.0»). «1.0» trên đề tài cũ có thể là giá trị khuôn gieo trước 04/10/2026.

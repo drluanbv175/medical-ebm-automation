@@ -1457,6 +1457,10 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
             {"sai_lech": "Sai lệch chọn do thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)",
              "bien_phap": "Mô tả số người tăng huyết áp mỗi tháng; chuẩn hoá định nghĩa mẫu số cho mọi tháng",
              "chieu": "Chiều lệch không xác định trước; người nặng rời phòng khám làm tỷ lệ cao hơn thực tế"}],
+        # 08/12/2026: lời khai «nhóm nghiên cứu có phân bổ tiến cứu vào can thiệp không» là quyết định THIẾT KẾ ⇒ khoá
+        # chuẩn gate_params.G1.interventional (G2 đọc khi lập đăng ký/ICF — trước G8); chương trình do phòng khám
+        # triển khai, nghiên cứu chỉ phân tích chuỗi ⇒ không phải thử nghiệm (ICMJE không bắt buộc đăng ký).
+        "interventional": False,
         "bien_the_thiet_ke": {
             "ma": "interrupted_time_series",
             "ly_do": ("Chương trình áp dụng cho toàn phòng khám từ một tháng xác định; chuỗi tháng dài trước và sau "
@@ -1825,6 +1829,10 @@ def _truoc_sau(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[s
             {"sai_lech": "Sai lệch do mất dấu (người không đo được tháng 6)",
              "bien_phap": "Gọi nhắc trước hẹn; mô tả đặc điểm lúc vào của người mất dấu so với người đủ hai lần đo",
              "chieu": "Người kiểm soát kém dễ bỏ tái khám hơn ⇒ hiệu cao hơn thực tế"}],
+        # 08/12/2026: lời khai «nhóm nghiên cứu có phân bổ tiến cứu vào can thiệp không» là quyết định THIẾT KẾ ⇒ khoá
+        # chuẩn gate_params.G1.interventional (G2 đọc khi lập đăng ký/ICF — trước G8); chương trình do phòng khám
+        # triển khai, nghiên cứu chỉ tuyển và đo ⇒ không phải thử nghiệm (ICMJE không bắt buộc đăng ký).
+        "interventional": False,
         "bien_the_thiet_ke": {
             "ma": "before_after",
             "ly_do": ("Chương trình triển khai cho toàn phòng khám cùng lúc, không có nhóm chứng đồng thời; đo chuẩn "
@@ -4386,6 +4394,9 @@ def _mot_nhanh(ts: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
                 "tham_so": {"p0": p["p0"], "p1": p["p1"], "alpha": 0.05, "beta": 0.20, "loai": "toi_uu"}}}})
     for k in ("ly_do_khong_nhom_chung", "do_luong", "ghep_cap", "xu_huong_nen", "hoi_quy_trung_binh"):
         g1["bien_the_thiet_ke"].pop(k, None)
+    # 08/12/2026: kế thừa G1 của trước–sau (khai không can thiệp) — một nhánh do NGHIÊN CỨU phân bổ tiến cứu vào can
+    # thiệp ⇒ thử nghiệm theo ICMJE, PI khai đúng (để lời khai kế thừa thì G2/G8 báo mâu thuẫn — đúng luật).
+    g1["interventional"] = True
     g3.update({"effect_type": "RR", "effect_size": round(p["p1"] / p["p0"], 3), "p0": p["p0"],
                "p0_source": ("Giả định của chủ nhiệm — chưa có số liệu tại cơ sở: p0 = 30% đáp ứng sau 6 tháng ở người "
                              "chưa kiểm soát, thấp hơn tỷ lệ kiểm soát chung 43,6% lúc bắt đầu chương trình Kaiser "

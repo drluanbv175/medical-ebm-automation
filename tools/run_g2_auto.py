@@ -409,6 +409,47 @@ def get_risk_profile(internal_code: str, design_primary: str = "") -> dict:
     return profile
 
 
+def la_thu_nghiem_g2(design_code: str, meta: Optional[dict]) -> bool:
+    """Đề tài là THỬ NGHIỆM LÂM SÀNG theo ICMJE (08/12/2026) — RCT hoặc biến thể can thiệp của mã chuỗi cohort.
+
+    Nguồn phân loại DUY NHẤT `g2_quality_gate.thu_nghiem_g2` (→ `bien_the_thiet_ke.phan_loai_de_tai`): một nhánh /
+    bán thực nghiệm là thử nghiệm «with or without concurrent comparison or control groups»; trước–sau / chuỗi thời gian
+    gián đoạn theo lời khai `gate_params.G1.interventional`. Bộ sinh và bộ chấm G2 dùng CHUNG một hàm ⇒ hồ sơ máy sinh
+    không bao giờ lệch luật chấm."""
+    return design_code == "rct" or G2Q.thu_nghiem_g2(design_code, meta)[0] is True
+
+
+#: Ghi chú hồ sơ nguy cơ khi biến thể can thiệp mượn hồ sơ chung của thử nghiệm (thông tin, KHÔNG phải cảnh báo đỏ).
+GHI_CHU_HO_SO_THU_NGHIEM = (
+    "Thiết kế là thử nghiệm can thiệp KHÔNG ngẫu nhiên ({ma}) — theo định nghĩa ICMJE vẫn là thử nghiệm lâm sàng "
+    "(«with or without concurrent comparison or control groups») ⇒ dùng hồ sơ nguy cơ chung của thử nghiệm: đăng ký "
+    "TRƯỚC khi tuyển người đầu tiên, phiếu đồng ý đủ mục can thiệp, kế hoạch an toàn AE/SAE. Hội đồng quyết định lộ "
+    "trình cuối; can thiệp nguy cơ tối thiểu (PI chốt `gate_params.G2.intervention_type`) có thể được xét rút gọn."
+)
+
+
+def ap_thu_nghiem(risk: dict, design_code: str, meta: Optional[dict]) -> dict:
+    """Biến thể can thiệp của mã chuỗi cohort ⇒ hồ sơ nguy cơ chung của thử nghiệm (08/12/2026).
+
+    Lỗi gốc: hồ sơ nguy cơ chọn theo MÃ CHUỖI — `single_arm`/`quasi_experimental` chạy trên mã `cohort` ⇒ nhận hồ sơ
+    thuần tập quan sát (nguy cơ TỐI THIỂU, rút gọn, đăng ký «khuyến khích», không bảng rủi ro can thiệp) trong khi bộ
+    chấm G2 coi là thử nghiệm (đăng ký bắt buộc, tuyển tiến cứu, phiếu đồng ý đủ mục can thiệp). Hàm chỉ NÂNG về hồ sơ
+    thử nghiệm — không bao giờ hạ; RCT giữ nguyên chuỗi xử lý cũ."""
+    if design_code == "rct" or not la_thu_nghiem_g2(design_code, meta):
+        return risk
+    ma = ""
+    if isinstance(meta, dict):
+        import bien_the_thiet_ke as _BTTK  # noqa: PLC0415
+
+        ma = _BTTK.ma_bien_the(meta) or ""
+    ra = dict(RISK_PROFILES["rct"])
+    for khoa in ("_fallback_warning",):
+        if risk.get(khoa):
+            ra[khoa] = risk[khoa]
+    ra["_ghi_chu_thu_nghiem"] = GHI_CHU_HO_SO_THU_NGHIEM.format(ma=ma or design_code)
+    return ra
+
+
 def ap_quyet_dinh_dang_ky(risk: dict, meta: Optional[dict]) -> dict:
     """Quyết định đăng ký PI ĐÃ GHIM ở `gate_params.G2` thắng gợi ý mặc định theo thiết kế (17/10/2026).
 
@@ -674,8 +715,9 @@ def ap_loi_ich_theo_muc_tieu(risk: dict, design_code: str, meta: Optional[dict])
 
 
 def _pi_xin_mien_icf(design_code: str, meta: Optional[dict]) -> bool:
-    """PI đã chọn xin miễn phiếu đồng ý (`gate_params.G2.icf_waiver_requested` = true) — không bao giờ cho RCT."""
-    if design_code == "rct" or not isinstance(meta, dict):
+    """PI đã chọn xin miễn phiếu đồng ý (`gate_params.G2.icf_waiver_requested` = true) — không bao giờ cho thử nghiệm
+    (RCT hay biến thể can thiệp theo ICMJE — 08/12/2026: bộ chấm G2 cũng không miễn)."""
+    if not isinstance(meta, dict) or la_thu_nghiem_g2(design_code, meta):
         return False
     g2 = ((meta.get("gate_params") or {}).get("G2") or {}) if isinstance(meta.get("gate_params"), dict) else {}
     return g2.get("icf_waiver_requested") is True
@@ -732,8 +774,9 @@ def ap_loai_can_thiep(risk: dict, design_code: str, meta: Optional[dict], topic:
     Máy SUY được loại (PI chưa chốt) ⇒ Bảng vẫn liệt kê MỌI loại (loại máy suy gắn [CẦN PI XÁC NHẬN — máy suy], loại khác
     [CẦN PI CHỌN]); phiếu đồng thuận một ô [CẦN] kèm gợi ý loại máy suy (sửa sau thẩm định #248).
     Chưa rõ ⇒ giữ mặc định an toàn (Bảng liệt kê mọi loại để PI chọn, phiếu đồng thuận một ô [CẦN]). Mức nguy cơ/lộ trình
-    IRB CHỈ đổi khi PI đã chốt loại — máy suy không được hạ mức nguy cơ trình Hội đồng."""
-    if design_code != "rct":
+    IRB CHỈ đổi khi PI đã chốt loại — máy suy không được hạ mức nguy cơ trình Hội đồng.
+    08/12/2026: áp cho MỌI thử nghiệm theo ICMJE (`la_thu_nghiem_g2`), không chỉ mã chuỗi «rct»."""
+    if not la_thu_nghiem_g2(design_code, meta):
         return risk
     pl = phan_loai_can_thiep(meta, topic)
     ra = dict(risk)
@@ -929,6 +972,28 @@ def _chu_thuong_dau(x: str) -> str:
     return x
 
 
+#: Bước 2 của phiếu đồng ý cho thử nghiệm KHÔNG ngẫu nhiên (08/12/2026) — tiếng Việt / tiếng Anh cùng nghĩa.
+BUOC2_THU_NGHIEM_MOT_NHOM = ("Trả lời phỏng vấn ban đầu và được đo các chỉ số theo phiếu thu thập số liệu, sau đó nhận "
+                             "can thiệp của nghiên cứu (mọi người tham gia đều nhận cùng một can thiệp — nghiên cứu "
+                             "không có nhóm đối chứng).")
+BUOC2_THU_NGHIEM_CO_NHOM_CHUNG = ("Trả lời phỏng vấn ban đầu và được đo các chỉ số theo phiếu thu thập số liệu, sau đó "
+                                  "vào nhóm can thiệp hoặc nhóm đối chứng theo cách phân nhóm KHÔNG ngẫu nhiên đã nêu "
+                                  "trong đề cương.")
+STEP2_TRIAL_SINGLE_GROUP = ("Answer a baseline interview and have measurements taken using the case report form, then "
+                            "receive the study intervention (all participants receive the same intervention — there is "
+                            "no control group).")
+STEP2_TRIAL_NONRANDOM_GROUPS = ("Answer a baseline interview and have measurements taken using the case report form, "
+                                "then join the intervention group or the control group by the NON-random allocation "
+                                "described in the protocol.")
+
+
+def _mot_nhom(meta: Optional[dict]) -> bool:
+    """Thử nghiệm một nhánh (không có nhóm đối chứng đồng thời) — theo biến thể thiết kế đã ghim ở G1."""
+    import bien_the_thiet_ke as _BTTK  # noqa: PLC0415
+
+    return _BTTK.ma_bien_the(meta) == "single_arm"
+
+
 def _icf_tu_g1(meta: Optional[dict], design_code: str) -> Dict[str, str]:
     """Nội dung phiếu đồng ý suy THẲNG từ quyết định đã chốt ở G1 (16/11/2026, giả lập 15 kịch bản).
 
@@ -991,6 +1056,12 @@ def _icf_tu_g1(meta: Optional[dict], design_code: str) -> Dict[str, str]:
                 ra["biet_nhom"] += "; người đo kết quả và người phân tích số liệu thì không được biết"
         elif re.search(r"mù đôi|mù ba|double[- ]blind|triple[- ]blind", mu):
             ra["biet_nhom"] = "sẽ không biết anh/chị ở nhóm nào cho tới khi kết thúc nghiên cứu"
+    # 08/12/2026: thử nghiệm KHÔNG ngẫu nhiên (một nhánh / bán thực nghiệm — ICMJE) cũng phải nói người tham gia nhận can
+    # thiệp gì và vào nhóm thế nào (ICH E6(R3) 2.8.10); không có xác suất ngẫu nhiên nên không có mục 2b.
+    tn_khong_nn = design_code != "rct" and la_thu_nghiem_g2(design_code, meta)
+    # Lựa chọn thay thế (6b) KHÔNG chép nhánh chứng: nhánh chứng của thử nghiệm không ngẫu nhiên là một nhánh NGHIÊN CỨU
+    # (vd «tuần chẵn»), không phải điều trị sẵn có ngoài nghiên cứu ⇒ để ô [CẦN] cho chủ nhiệm.
+    mot_nhom = tn_khong_nn and _mot_nhom(meta)
     buoc2 = {
         "rct": "Trả lời phỏng vấn ban đầu và được đo các chỉ số theo phiếu thu thập số liệu, sau đó được phân nhóm "
                "ngẫu nhiên (mục 2b).",
@@ -1002,6 +1073,8 @@ def _icf_tu_g1(meta: Optional[dict], design_code: str) -> Dict[str, str]:
         "qualitative": "Tham gia một buổi phỏng vấn sâu với nghiên cứu viên; buổi phỏng vấn chỉ được ghi âm khi "
                        "anh/chị đồng ý.",
     }.get(design_code)
+    if tn_khong_nn:
+        buoc2 = BUOC2_THU_NGHIEM_MOT_NHOM if mot_nhom else BUOC2_THU_NGHIEM_CO_NHOM_CHUNG
     if buoc2:
         ra["buoc_1"] = "Ký phiếu đồng ý này sau khi được giải thích đầy đủ và có thời gian đặt câu hỏi."
         ra["buoc_2"] = buoc2
@@ -1108,6 +1181,8 @@ def _icf_en(meta: Optional[dict], design_code: str, n_display: str) -> Dict[str,
         "qualitative": "Take part in one in-depth interview with a researcher; the interview is audio-recorded only "
                        "with your agreement.",
     }.get(design_code)
+    if design_code != "rct" and la_thu_nghiem_g2(design_code, meta):
+        buoc2 = STEP2_TRIAL_SINGLE_GROUP if _mot_nhom(meta) else STEP2_TRIAL_NONRANDOM_GROUPS
     if buoc2:
         ra.setdefault("step1", "Sign this consent form after a full explanation and time to ask questions.")
         ra.setdefault("step2", buoc2)
@@ -1275,7 +1350,10 @@ def generate_g2_full_package(
     # không áp dụng]; lời cuối do chủ nhiệm và Hội đồng quyết định.
     _g2_meta_icf = ((meta or {}).get("gate_params") or {}).get("G2") or {} if isinstance(meta, dict) else {}
     _tuyen_moi = str((_g2_meta_icf or {}).get("recruitment_mode") or "").upper() == "PROSPECTIVE_NEW_PARTICIPANTS"
-    co_thu_thuat = design_code in ("rct", "cohort", "diagnostic") or (design_code == "prediction" and _tuyen_moi)
+    # 08/12/2026: `_tn` = thử nghiệm theo ICMJE (RCT hoặc biến thể can thiệp) — cùng hàm với bộ chấm G2.
+    _tn = la_thu_nghiem_g2(design_code, meta)
+    co_thu_thuat = (design_code in ("rct", "cohort", "diagnostic") or (design_code == "prediction" and _tuyen_moi)
+                    or _tn)
     _icf_buoc4 = _icf_tu_g1(meta, design_code).get("buoc_tai_kham")
     if design_code == "diagnostic":
         icf_extra_steps = (
@@ -1359,7 +1437,7 @@ def generate_g2_full_package(
                          lambda _m: _m.group(1) + XDLI.boc(_coi["icf"], dau="   ", thut="   ", rong=100),
                          icf_4bc, count=1, flags=re.S)
 
-    if design_code == "rct":
+    if _tn:
         icf_6b = """
 6b. LỰA CHỌN THAY THẾ
    Nếu không tham gia, anh/chị vẫn có thể tiếp tục điều trị theo phác đồ
@@ -1416,7 +1494,7 @@ def generate_g2_full_package(
     # đồng/cơ quan quản lý, thông tin mới, theo dõi khi ngừng/rút, các trường hợp chấm dứt — và mục 5 còn câu «Chỉ nhóm
     # nghiên cứu được phép truy cập» trái với yếu tố truy cập hồ sơ gốc. Máy chỉ chèn khung [CẦN]; đối chiếu nguyên văn
     # ICH và lời cuối do chủ nhiệm/Hội đồng quyết định. Nhãn mục khớp g2_quality_gate.NHAN_ICF_RCT.
-    if design_code == "rct":
+    if _tn:
         icf_2b = """
 2b. PHÂN NHÓM NGẪU NHIÊN
    Anh/chị sẽ được phân vào một trong các nhóm: [CẦN — tên các nhóm can
@@ -1430,6 +1508,10 @@ def generate_g2_full_package(
             icf_2b = icf_2b.replace("[CẦN — vd 1/2 (50%) mỗi nhóm]", _g["xac_suat"])
         if _g.get("biet_nhom"):
             icf_2b = icf_2b.replace("[CẦN — có/không] biết anh/chị ở nhóm nào", _g["biet_nhom"])
+        if design_code != "rct":
+            # thử nghiệm không ngẫu nhiên: không có phân nhóm ngẫu nhiên/xác suất (nhãn 2b chỉ đòi ở RCT); các mục
+            # 5b/6b/6d/6f–6h vẫn bắt buộc (g2_quality_gate.NHAN_ICF_THU_NGHIEM).
+            icf_2b = ""
         icf_truy_cap = (
             "   ✅ Chỉ nhóm nghiên cứu được phép truy cập dữ liệu danh tính — NGOẠI LỆ ở mục 5b\n"
             "      (giám sát viên, kiểm tra viên, Hội đồng Đạo đức, cơ quan quản lý)"
@@ -1485,7 +1567,7 @@ def generate_g2_full_package(
     en_6c = """
 6c. COMPENSATION FOR INJURY
    [TO BE COMPLETED — treatment/compensation policy for study-related injury and its funding source]."""
-    if design_code == "rct":
+    if _tn:
         en_2b = """
 2b. RANDOM ASSIGNMENT
    You will be assigned by chance (randomly) to one of: [TO BE COMPLETED — study arms]. Probability of each
@@ -1511,6 +1593,8 @@ def generate_g2_full_package(
 6h. TERMINATION OF PARTICIPATION
    Your participation may be ended without your consent when: [TO BE COMPLETED — e.g. safety reasons, no longer
    eligible, study stopped by the Ethics Committee/sponsor/regulator]."""
+        if design_code != "rct":
+            en_2b = ""
     else:
         en_2b = en_5b = en_6b = en_6d = en_6fgh = ""
     _e = _icf_en_cho_khoi(meta, design_code)
@@ -1754,7 +1838,7 @@ Chữ ký chủ nhiệm: [CẦN KÝ]   |   Ngày: ___/___/{year}
 | ICF bắt buộc | {"✅ Có" if risk["icf_required"] else "⚠ Có thể miễn — xem Tài liệu 9"} |
 | Chuẩn báo cáo | {reporting_std} |
 
-{f"> {risk['_fallback_warning']}" + chr(10) + chr(10) if risk.get("_fallback_warning") else ""}---
+{f"> {risk['_fallback_warning']}" + chr(10) + chr(10) if risk.get("_fallback_warning") else ""}{f"> ℹ {risk['_ghi_chu_thu_nghiem']}" + chr(10) + chr(10) if risk.get("_ghi_chu_thu_nghiem") else ""}---
 
 ## TÀI LIỆU 1 — ĐƠN XIN PHÊ DUYỆT IRB
 
@@ -2788,6 +2872,7 @@ def main():
         out_dir,
         seed={"title": topic},
     )
+    risk = ap_thu_nghiem(risk, design_code, _study_meta_for_g2)
     risk = ap_quyet_dinh_dang_ky(risk, _study_meta_for_g2)
     risk = ap_loai_can_thiep(risk, design_code, _study_meta_for_g2, topic)
     risk = ap_nguon_du_lieu(risk, design_code, _study_meta_for_g2)

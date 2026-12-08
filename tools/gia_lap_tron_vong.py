@@ -4225,6 +4225,8 @@ TRA_LOI_G2_CHUNG: Tuple[Tuple[str, str], ...] = (
                                                "hiện hành"),
     (r"chu nhiem chon.*se.*se khong|^se\s*/\s*se khong", "sẽ"),
     (r"vd chuyen tuyen dieu tri", "chuyển tuyến điều trị theo phác đồ chuẩn"),
+    # 08/12/2026: thử nghiệm không ngẫu nhiên có mục 6b; nhánh chứng của nó không phải điều trị ngoài nghiên cứu
+    (r"thay the san co ngoai", "tiếp tục điều trị theo phác đồ chuẩn hiện hành tại cơ sở"),
     (r"cach thong bao", "qua điện thoại và tại lần tái khám kế tiếp"),
     (r"xu ly the nao", "giữ lại ở dạng đã khử định danh để phân tích theo nguyên tắc ý định điều trị"),
     (r"vi ly do an toan, khong con du tieu chuan", "vì lý do an toàn của anh/chị, khi anh/chị không còn đủ tiêu "
