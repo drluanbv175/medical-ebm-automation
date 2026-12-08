@@ -207,6 +207,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/bien_the_thiet_ke.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: khối `co_mau` của biến thể có cỡ mẫu riêng (phương pháp + nguồn + kết quả) trước khi in vào SAP §18; chốt kiểm `tools/g1_quality_gate.py`; nguyên tắc: khoa học.
 - Công cụ `tools/run_g1_auto.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: tự động hoá G1: thiết kế + đề cương lõi + SAP khung; chốt kiểm `tools/g1_quality_gate.py`; nguyên tắc: khoa học · phương pháp phù hợp · khách quan.
 - Công cụ `tools/run_g4_auto.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: SAP final + chứng chỉ khoá SAP; chốt kiểm `tools/g4_quality_gate.py`; nguyên tắc: khách quan · đạt chuẩn định trước · kết quả kiểm chứng được.
+- Công cụ `tools/chat_luong_chon_mau.py` (dùng phụ, 08/12/2026) — điểm chất lượng chọn mẫu của `thiet-ke-nghien-cuu`: mục JBI 3 (cỡ mẫu đủ) đọc trạng thái G3 — chỉ `PASS_G3_CONFIRMED` mới là «Có», bản nháp là «Không rõ», BLOCKED là «Không»; khối cỡ mẫu chưa chốt thì không trình là «đủ».
 
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 

@@ -57,6 +57,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g0_auto.py --study <mã> --topic "<chủ đề>" [--query-en "…"]` — PubMed thật + ClinicalTrials.gov tự động (`--skip-registry` chỉ khi mất mạng, phải ghi lý do)
+- Công cụ `tools/ban_do_chung_cu.py` (kiểm, 08/12/2026) — đầu ra G0-T3 của `tong-quan-y-van`: `python3 tools/ban_do_chung_cu.py --study <mã>`; `CHUA_KHAI_TRUC` ⇒ trả G0-T3 khai `khung_ban_do`; ô `TRONG_TAP_TIM`/`CHI_GIAN_TIEP` đối chiếu khoảng trống G0-T4 — phát biểu khoảng trống kèm phạm vi «trong tập tìm G0», không tuyệt đối hoá. Chốt kiểm `tests/test_ban_do_chung_cu_20261208.py`.
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g0_quality_gate.py --study <mã>`;
   trạng thái: `DRAFT_READY_NEEDS_HUMAN_REVIEW` → `PASS_G0_CONFIRMED`.
 - **Chấm lại ≠ dựng lại (09/10/2026):** G0 dừng vì chờ bác sĩ/PI (`MISSING_PICO`) trên nền bằng chứng đã có ⇒ `run_pipeline.py` chỉ CHẤM LẠI bằng `g0_quality_gate.py` (không tra lại PubMed, không sinh lại A1); muốn dựng lại nền bằng chứng (vd PI đổi `query_en`) thì `--from G0`. `gate_status` + `pending_doctor_actions` của `G0_checkpoint.json` do bộ chấm đồng bộ từ kết quả chấm — đọc chúng, không chép danh sách việc cũ. `G0_pubmed_raw.json → search_provenance` giữ CSDL, ngày tra, chuỗi hiệu lực, bộ lọc, trần từng nhánh (PRISMA-S) cho gói tìm bổ sung.
