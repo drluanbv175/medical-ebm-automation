@@ -23,15 +23,16 @@ for _p in (ROOT / "tools", ROOT / "tests"):
 
 import g0_quality_gate as G0Q  # noqa: E402
 import gate_contract as GC  # noqa: E402
-from test_g0_quality_gate_20260728 import _artifact_text, _checkpoint, _confirmed_g0_meta  # noqa: E402
+from test_g0_quality_gate_20260728 import T3_T4_DAT, _artifact_text, _checkpoint, _confirmed_g0_meta  # noqa: E402
 
 
-def _cham(g0=None, cp=None, registry=None, meta_them=None):
+def _cham(g0=None, cp=None, registry=None, meta_them=None, t3_t4=T3_T4_DAT):
     cp = cp or _checkpoint()
     meta = {"gate_params": {"G0": g0 if g0 is not None else _confirmed_g0_meta()}}
     meta.update(meta_them or {})
     return G0Q.evaluate_g0_quality(checkpoint=cp, meta=meta, artifact_text=_artifact_text(),
-                                   registry_check=registry if registry is not None else cp.get("registry_check"))
+                                   registry_check=registry if registry is not None else cp.get("registry_check"),
+                                   t3_t4_check=t3_t4)
 
 
 def _row(r, tid):
