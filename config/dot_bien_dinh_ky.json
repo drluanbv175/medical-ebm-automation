@@ -11464,6 +11464,198 @@
    "cu": "    if \"cần bác sĩ kiểm chứng\" in artifact.lower():",
    "moi": "    if True:",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7K-CAT-PHU-LUC",
+   "chot": "[G7 K18 chế độ nộp] chỉ chấm THÂN bài (cắt phụ lục bảng kiểm)",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    than = (\"\\n\" + (text or \"\")).split(_MOC_PHU_LUC_BANG_KIEM, 1)[0][1:]",
+   "moi": "    than = text or \"\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_goi_che_do_nop_tren_than_bai_cat_phu_luc"
+  },
+  {
+   "ma": "G7K-MA-NGOAI-BANG",
+   "chot": "[G7 K18 chế độ nộp] mã thiết kế ngoài bảng chuẩn ⇒ chưa đo",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        if not ma or ma not in KCM.S.REPORTING_STANDARDS:",
+   "moi": "        if not ma:",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_khong_ro_thiet_ke_la_chua_do_khong_goi_k18[thiet_ke_la]"
+  },
+  {
+   "ma": "G7K-BIEN-THE",
+   "chot": "[G7 K18 chế độ nộp] chuẩn riêng của biến thể chấm cùng",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        bien_the = KCM.bien_the_tu_meta(dict(meta or {})) or None",
+   "moi": "        bien_the = None",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_truyen_bien_the_cua_de_tai"
+  },
+  {
+   "ma": "G7K-CHE-DO-NOP",
+   "chot": "[G7 K18 chế độ nộp] K18 gọi ở chế độ nộp",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        return dict(KB.k18(than, ma, nop=True, bien_the=bien_the))",
+   "moi": "        return dict(KB.k18(than, ma, nop=False, bien_the=bien_the))",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_goi_che_do_nop_tren_than_bai_cat_phu_luc"
+  },
+  {
+   "ma": "G7K-MA-CHUAN-HOA",
+   "chot": "[G7 K18 chế độ nộp] K18 nhận mã đã chuẩn hoá",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        return dict(KB.k18(than, ma, nop=True, bien_the=bien_the))",
+   "moi": "        return dict(KB.k18(than, str(design_code), nop=True, bien_the=bien_the))",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_chuan_hoa_ma_thiet_ke"
+  },
+  {
+   "ma": "G7K-LOI-CHUA-DO",
+   "chot": "[G7 K18 chế độ nộp] K18 lỗi ⇒ chưa đo được (không sập)",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        return {\"loi\": f\"không chạy được K18: {type(exc).__name__}\"}",
+   "moi": "        raise",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_cham_k18_loi_khi_chay_la_chua_do"
+  },
+  {
+   "ma": "G7K-TT-LOI",
+   "chot": "[G7 K18 chế độ nộp] kết quả lỗi ⇒ REVIEW chưa đo",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if k18.get(\"loi\"):\n        return \"REVIEW\", f\"{dau}K18 chế độ nộp chưa đo được",
+   "moi": "    if False:\n        return \"REVIEW\", f\"{dau}K18 chế độ nộp chưa đo được",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_k18_loi_la_review_chua_do_duoc"
+  },
+  {
+   "ma": "G7K-TT-BAN-NOP-CHAN",
+   "chot": "[G7 K18 chế độ nộp] bản hết ô chờ còn mục thiếu ⇒ BLOCK",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        if ban_nop:\n            return \"BLOCK\"",
+   "moi": "        if False:\n            return \"BLOCK\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_ban_nop_con_muc_thieu_la_chan_va_liet_ke_muc"
+  },
+  {
+   "ma": "G7K-TT-O-CHO-REVIEW",
+   "chot": "[G7 K18 chế độ nộp] còn ô chờ ⇒ REVIEW, không BLOCK",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        if ban_nop:\n            return \"BLOCK\"",
+   "moi": "        if True:\n            return \"BLOCK\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_con_o_cho_thi_review_va_bao_se_chan"
+  },
+  {
+   "ma": "G7K-TT-GIOI-HAN",
+   "chot": "[G7 K18 chế độ nộp] bằng chứng chỉ hiện 6 mục đầu",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "for x in vi_pham[:_SO_MUC_HIEN_K18])",
+   "moi": "for x in vi_pham)",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_nhieu_muc_thieu_hien_sau_muc_dau_va_dem_phan_con_lai"
+  },
+  {
+   "ma": "G7K-TT-DEM-CON",
+   "chot": "[G7 K18 chế độ nộp] đếm phần mục còn lại",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        them = f\" (+{len(vi_pham) - _SO_MUC_HIEN_K18} mục)\" if len(vi_pham) > _SO_MUC_HIEN_K18 else \"\"",
+   "moi": "        them = \"\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_nhieu_muc_thieu_hien_sau_muc_dau_va_dem_phan_con_lai"
+  },
+  {
+   "ma": "G7K-TT-CAT-DAI",
+   "chot": "[G7 K18 chế độ nộp] mục quá dài bị cắt gọn",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        ds = \" · \".join(x if len(x) <= 160 else x[:159] + \"…\" for x",
+   "moi": "        ds = \" · \".join(x for x",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_muc_thieu_qua_dai_bi_cat_gon"
+  },
+  {
+   "ma": "G7K-TT-RONG",
+   "chot": "[G7 K18 chế độ nộp] K18 không ra dòng nào ⇒ REVIEW",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if not tom_tat:\n        return \"REVIEW\"",
+   "moi": "    if False:\n        return \"REVIEW\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_k18_khong_ra_dong_nao_la_review"
+  },
+  {
+   "ma": "G7K-TT-CO-SO",
+   "chot": "[G7 K18 chế độ nộp] chuẩn cơ sở chưa đo ⇒ REVIEW",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if co_so:\n        return \"REVIEW\"",
+   "moi": "    if False:\n        return \"REVIEW\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_chuan_co_so_chua_do_la_review_khong_bao_gio_pass"
+  },
+  {
+   "ma": "G7K-TT-MUC-CHUA-DO",
+   "chot": "[G7 K18 chế độ nộp] mục chưa đo ⇒ REVIEW",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if chua_do:\n        return \"REVIEW\"",
+   "moi": "    if False:\n        return \"REVIEW\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_muc_chua_do_la_review_khong_bao_gio_pass"
+  },
+  {
+   "ma": "G7K-TT-DIEU-KIEN",
+   "chot": "[G7 K18 chế độ nộp] chuẩn có điều kiện chưa đo ghi ⚪",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    ghi = f\"; ⚪ chuẩn có điều kiện chưa đo (không tính đạt, không chặn): {', '.join(dieu_kien)}\" if dieu_kien else \"\"",
+   "moi": "    ghi = \"\"",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_chuan_co_dieu_kien_chua_do_ghi_xam_khong_chan"
+  },
+  {
+   "ma": "G7K-A04-CHI-KHI-IMRAD",
+   "chot": "[G7 K18 chế độ nộp] K18 chỉ chấm khi đủ đề mục IMRAD",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "    if art_status == \"PASS\" and k18_nop is not None:",
+   "moi": "    if k18_nop is not None:",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_thieu_de_muc_imrad_van_chan_bang_chung_imrad"
+  },
+  {
+   "ma": "G7K-A04-BAN-NOP",
+   "chot": "[G7 K18 chế độ nộp] ô chờ quyết định bản nộp",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "            k18_nop, ban_nop=not con_trong and ph[\"results\"] == 0, tien_to=art_evidence)",
+   "moi": "            k18_nop, ban_nop=True, tien_to=art_evidence)",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_con_o_cho_thi_g7_auto_04_review_khong_chan_cong"
+  },
+  {
+   "ma": "G7K-A04-TIEN-TO",
+   "chot": "[G7 K18 chế độ nộp] giữ bằng chứng IMRAD đứng trước",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "            k18_nop, ban_nop=not con_trong and ph[\"results\"] == 0, tien_to=art_evidence)",
+   "moi": "            k18_nop, ban_nop=not con_trong and ph[\"results\"] == 0, tien_to=\"\")",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_ban_nop_thieu_muc_k18_chan_g7_auto_04_va_ca_cong"
+  },
+  {
+   "ma": "G7K-STUDY-NOI-DAY",
+   "chot": "[G7 K18 chế độ nộp] evaluate_study chấm K18 từ đĩa",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,",
+   "moi": "        k18_nop=None,",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_cham_k18_tren_ban_thao_tren_dia"
+  },
+  {
+   "ma": "G7K-STUDY-THIET-KE-SONG",
+   "chot": "[G7 K18 chế độ nộp] dùng thiết kế SỐNG",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,",
+   "moi": "        k18_nop=cham_k18_nop(text, \"cohort\", meta) if text.strip() else None,",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_cham_k18_tren_ban_thao_tren_dia"
+  },
+  {
+   "ma": "G7K-STUDY-VANG-BAN-THAO",
+   "chot": "[G7 K18 chế độ nộp] vắng bản thảo không chấm K18",
+   "tep": "tools/g7_quality_gate.py",
+   "cu": "        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,",
+   "moi": "        k18_nop=cham_k18_nop(text, _dc_live, meta),",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_evaluate_study_khong_ban_thao_thi_khong_cham_k18"
+  },
+  {
+   "ma": "G7K-KB-CO-SO",
+   "chot": "[G7 K18 chế độ nộp] k18 trả chuẩn cơ sở chưa đo",
+   "tep": "tools/kiem_ban_thao_tap_chi.py",
+   "cu": "    ra[\"chuan_co_so_chua_do\"] = sorted(co_so)",
+   "moi": "    ra[\"chuan_co_so_chua_do\"] = []",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_k18_that_tra_chuan_co_so_chua_do_cua_bien_the"
+  },
+  {
+   "ma": "G7K-KB-DIEU-KIEN",
+   "chot": "[G7 K18 chế độ nộp] k18 tách chuẩn có điều kiện khỏi chuẩn cơ sở",
+   "tep": "tools/kiem_ban_thao_tap_chi.py",
+   "cu": "    ra[\"chuan_dieu_kien_chua_do\"] = sorted({c for c, _ly in kq.get(\"chua_do\") or []} - co_so)",
+   "moi": "    ra[\"chuan_dieu_kien_chua_do\"] = sorted({c for c, _ly in kq.get(\"chua_do\") or []})",
+   "test": "tests/test_g7_k18_nop_20261208.py::test_k18_that_tra_chuan_co_so_chua_do_cua_bien_the"
   }
  ]
 }

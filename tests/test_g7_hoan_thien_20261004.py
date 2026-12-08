@@ -54,6 +54,7 @@ import run_g7_auto as G7A  # noqa: E402
 import run_g10_assemble as G10  # noqa: E402
 import skill_standards as S  # noqa: E402
 
+from tests import _ban_thao_tac_gia_k18 as _TG  # noqa: E402 — tác giả viết đủ mục chuẩn báo cáo (K18 nộp)
 from tests import _g6_luot_chay_tron as _G6LT  # noqa: E402 — lượt chạy trọn SAP hợp lệ (G6-AUTO-13/14, 05/12/2026)
 from tests.test_g6_hoan_thien_20261004 import _de_tai_g6_that  # noqa: E402
 
@@ -289,7 +290,10 @@ def _hoan_thien(study: str, out: Path, goc: Path, monkeypatch, thiet_ke: str) ->
     _ghi_tom_tat_g6(out, study, thiet_ke, N_PHAN_TICH)
     _ghi_dien_giai_g6(out, study, thiet_ke)
     md = out / f"G7_A8_MANUSCRIPT_{study}.md"
-    text = _viet_ket_luan(_dien_ban_thao(md.read_text(encoding="utf-8"), N_PHAN_TICH), out, thiet_ke)
+    # 08/12/2026 (G7-AUTO-04 chấm K18 chế độ nộp): tác giả viết đủ từng mục chuẩn báo cáo của thiết kế — bản «hoàn
+    # thiện» cũ thiếu 13–28 mục nên không phải bản nộp được (tests/_ban_thao_tac_gia_k18.py).
+    text = _viet_ket_luan(_TG.viet_theo_chuan(_dien_ban_thao(md.read_text(encoding="utf-8"), N_PHAN_TICH), thiet_ke),
+                          out, thiet_ke)
     _ghi(md, text)
     _ghi_a12_that(out, study, goc, monkeypatch)
     _chot_g7(out, text)
@@ -304,8 +308,13 @@ def test_chung_h_dau_cuoi_g7_8_thiet_ke_toi_pass_va_xac_nhan_gan_dau(tmp_path, m
     assert ma == GC.EXIT_BLOCKED, "khung vừa sinh: DỪNG chờ input thật (không 0, không 3)"
     bao = _cham(study, out, goc)
     assert bao["status"] == G7Q.STATUS_DRAFT_READY, _chua_dat(bao)
-    for ma_tc in ("G7-AUTO-00", "G7-AUTO-01", "G7-AUTO-01b", "G7-AUTO-02", "G7-AUTO-04", "G7-AUTO-06"):
+    for ma_tc in ("G7-AUTO-00", "G7-AUTO-01", "G7-AUTO-01b", "G7-AUTO-02", "G7-AUTO-06"):
         assert _ck(bao, ma_tc)["status"] == "PASS", (ma_tc, _ck(bao, ma_tc)["evidence"])
+    # 08/12/2026 (G7-AUTO-04 chấm K18 chế độ nộp): khung vừa sinh đủ đề mục IMRAD nhưng chưa có nội dung từng mục chuẩn
+    # báo cáo ⇒ REVIEW kèm danh sách mục thiếu (chặn khi hết ô chờ mà vẫn thiếu) — không bao giờ PASS như trước.
+    k4 = _ck(bao, "G7-AUTO-04")
+    assert k4["status"] == "REVIEW" and k4["evidence"].startswith("A8 đủ 7 mục IMRAD") and "K18 chế độ nộp" in \
+        k4["evidence"] and "mục còn thiếu" in k4["evidence"] and "CHẶN khi hết ô chờ" in k4["evidence"], k4
     # 05/12/2026 (G6-AUTO-15): G6 PASS nghĩa là SAP ĐÃ chạy trọn — tóm tắt lượt chính có mặt (chay_sap_g6 coi thiếu tóm
     # tắt là LỖI). Khung G7 vẫn REVIEW vì bác sĩ chưa chốt results_final; nhánh «thiếu tóm tắt» kiểm bằng cách gỡ tạm.
     k3 = _ck(bao, "G7-AUTO-03")
