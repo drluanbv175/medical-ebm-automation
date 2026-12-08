@@ -20,6 +20,19 @@ LÀM GÌ
      trong sổ ở thư mục làm việc (chưa commit) thì gợi ý commit rồi chạy lại; mã là tiền tố thì gợi ý mã đầy đủ.
   Mặc định đo trên một worktree TẠM của HEAD (rồi xoá) để không làm tiến trình khác trong cùng worktree nạp nhầm
   mã đột biến; `--tai-cho` đột biến ngay trong repo — chỉ cho bản checkout dùng một lần (CI).
+
+SỔ = TỆP GỐC + THƯ MỤC MẢNH (08/12/2026)
+=========================================
+Đo ngày 08/12/2026: 16 PR mở cùng NỐI mục vào cuối mảng `dot_bien` của MỘT tệp `config/dot_bien_dinh_ky.json` ⇒ hai PR
+bất kỳ xung đột văn bản; gộp một PR là mọi PR còn lại phải gộp lại nhánh gốc và chạy lại toàn bộ CI (40–60 phút/lượt).
+Bảo vệ nhánh không đòi nhánh cập nhật (`strict=false`) — PR KHÔNG xung đột văn bản gộp được ngay, nên nút thắt là chính
+tệp dùng chung. Sổ nay gồm tệp gốc (giữ nguyên, các PR đang mở vẫn gộp như cũ) + mọi tệp `config/dot_bien/*.json`
+(cùng khuôn `{"dot_bien": [...]}`), đọc theo thứ tự: tệp gốc trước, rồi các mảnh theo tên tệp.
+  • ĐỘT BIẾN MỚI: thêm MỘT tệp mảnh riêng cho PR, ví dụ `config/dot_bien/g0-chuan-2026-2-20261208.json` — KHÔNG nối vào
+    tệp gốc nữa (nối vào tệp gốc là tái tạo xung đột dây chuyền).
+  • Fail-closed: mã trùng giữa bất kỳ hai nguồn (tệp gốc/mảnh) ⇒ sổ hỏng (bản sao xung đột OneDrive « 2.json» cũng bị
+    bắt ở đây); mảnh không đọc được, không có mảng `dot_bien` hoặc mảng rỗng ⇒ sổ hỏng. Tệp không đuôi `.json` trong
+    thư mục mảnh (README) không được đọc.
 Mã thoát: 0 mọi đột biến bị bắt · 1 có đột biến sống sót / sổ lệch / nền đỏ · 2 không đo được (thiếu sổ, thiếu pytest,
 mã `--chi` vắng khỏi sổ, 0 đột biến để chạy). Đỏ (1) thắng ⚪ (2) khi cùng có.
 
@@ -45,21 +58,48 @@ for _s in (sys.stdout, sys.stderr):
 
 GOC = Path(__file__).resolve().parents[1]
 SO = "config/dot_bien_dinh_ky.json"
+THU_MUC_MANH = "config/dot_bien"   # mảnh sổ: mỗi PR thêm một tệp *.json riêng (08/12/2026)
 THOI_HAN = 900   # giây mỗi lượt pytest
 
 
+def cac_tep_so(goc: Path) -> List[Path]:
+    """Các tệp tạo nên sổ, đúng thứ tự đọc: tệp gốc trước, rồi mảnh `config/dot_bien/*.json` theo tên tệp."""
+    thu_muc = goc / THU_MUC_MANH
+    manh = sorted(p for p in thu_muc.glob("*.json") if p.is_file()) if thu_muc.is_dir() else []
+    return [goc / SO, *manh]
+
+
+def doc_so_tho(goc: Path) -> List[Dict[str, Any]]:
+    """Mọi mục của tệp gốc + các mảnh, CHƯA kiểm khoá/mã trùng. Tệp không đọc được hoặc không có mảng «dot_bien»
+    ⇒ OSError/ValueError (sổ hỏng không được coi là rỗng); mảnh có mảng rỗng ⇒ ValueError (mảnh không đóng góp gì
+    là dấu hiệu ghi nhầm)."""
+    ds: List[Dict[str, Any]] = []
+    for p in cac_tep_so(goc):
+        ten = p.relative_to(goc).as_posix()
+        du = json.loads(p.read_text(encoding="utf-8"))
+        muc = du.get("dot_bien") if isinstance(du, dict) else None
+        if not isinstance(muc, list) or not muc:
+            raise ValueError(f"{ten}: không có danh sách «dot_bien» (hoặc danh sách rỗng)")
+        ds.extend(muc)
+    return ds
+
+
 def doc_so(goc: Path) -> List[Dict[str, Any]]:
-    """Danh sách đột biến của sổ; thiếu khoá bắt buộc ⇒ ValueError (sổ hỏng không được coi là rỗng)."""
-    du = json.loads((goc / SO).read_text(encoding="utf-8"))
-    ds = du.get("dot_bien")
-    if not isinstance(ds, list) or not ds:
-        raise ValueError("sổ không có danh sách «dot_bien»")
+    """Danh sách đột biến của sổ (tệp gốc + mảnh); thiếu khoá bắt buộc hoặc mã trùng ⇒ ValueError."""
+    ds = doc_so_tho(goc)
+    dem: Dict[str, int] = {}
     for m in ds:
+        if not isinstance(m, dict):
+            raise ValueError(f"mục không phải đối tượng JSON: {m!r}")
         thieu = [k for k in ("ma", "tep", "cu", "moi", "test") if not isinstance(m.get(k), str) or not m.get(k)]
         if thieu:
             raise ValueError(f"mục {m.get('ma', '?')} thiếu khoá {thieu}")
         if m["cu"] == m["moi"]:
             raise ValueError(f"mục {m['ma']}: «moi» trùng «cu» — không phải đột biến")
+        dem[m["ma"]] = dem.get(m["ma"], 0) + 1
+    trung = sorted(ma for ma, n in dem.items() if n > 1)
+    if trung:
+        raise ValueError(f"mã trùng giữa tệp gốc/các mảnh sổ: {', '.join(trung)} — mỗi mã phải duy nhất")
     return ds
 
 
@@ -173,8 +213,7 @@ def ma_chi_o_thu_muc_lam_viec(goc: Path, ma_vang: List[str]) -> List[str]:
     if not ma_vang:
         return []
     try:
-        co = {m.get("ma") for m in json.loads((goc / SO).read_text(encoding="utf-8")).get("dot_bien") or []
-              if isinstance(m, dict)}
+        co = {m.get("ma") for m in doc_so_tho(goc) if isinstance(m, dict)}   # gồm cả mảnh chưa commit
     except (OSError, ValueError, AttributeError):
         return []
     return [ma for ma in ma_vang if ma in co]

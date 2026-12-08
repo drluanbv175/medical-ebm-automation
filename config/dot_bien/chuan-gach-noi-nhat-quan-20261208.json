@@ -1,0 +1,69 @@
+{
+ "ghi_chu": "Đọc tên chuẩn báo cáo có gạch nối nhất quán xuyên cổng (PR #587, 08/12/2026): đột biến SSGN-* phủ skill_standards.chuan_trong_dong — mở rộng là token riêng, hậu tố/năm sau gạch nối, gạch nối Unicode, hậu tố không phải chuẩn. Dời nguyên văn từ tệp gốc sang mảnh riêng khi gộp nền sau #584 (quy ước config/dot_bien/README.md).",
+ "dot_bien": [
+  {
+   "ma": "SSGN-BO-MO-RONG",
+   "chot": "[nhất quán xuyên cổng] phần mở rộng có gạch nối («STARD-AI») là token RIÊNG, không bị bỏ âm thầm",
+   "tep": "tools/skill_standards.py",
+   "cu": "            ten = [f\"{goc}-{_HAU_TO_CHUAN_BAO_CAO.get(hau, hau)}\"]",
+   "moi": "            continue",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  },
+  {
+   "ma": "SSGN-VIET-CHUAN",
+   "chot": "[nhất quán xuyên cổng] PI khai viết HOA («STROBE-EQUITY») về đúng cách viết của hệ («STROBE-Equity»)",
+   "tep": "tools/skill_standards.py",
+   "cu": "_HAU_TO_CHUAN_BAO_CAO.get(hau, hau)}\"]",
+   "moi": "hau}\"]",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  },
+  {
+   "ma": "SSGN-GOC-TRONG-HAU",
+   "chot": "[nhất quán xuyên cổng] «STROBE-RECORD» là hai chuẩn STROBE và RECORD",
+   "tep": "tools/skill_standards.py",
+   "cu": "        elif hau in _CHUAN_GOC_BAO_CAO:",
+   "moi": "        elif False:",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  },
+  {
+   "ma": "SSGN-SECTIONAL",
+   "chot": "[nhất quán xuyên cổng] «CROSS-SECTIONAL» không phải chuẩn báo cáo",
+   "tep": "tools/skill_standards.py",
+   "cu": "        if hau in _HAU_TO_KHONG_PHAI_CHUAN:\n            continue\n",
+   "moi": "        if False:\n            continue\n",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  },
+  {
+   "ma": "SSGN-NAM",
+   "chot": "[nhất quán xuyên cổng] «STARD-2015» (năm sau gạch nối) đọc là chuẩn gốc STARD",
+   "tep": "tools/skill_standards.py",
+   "cu": "|(?P<nam>(?:19|20)\\d{2})))?",
+   "moi": "))?",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  },
+  {
+   "ma": "SSGN-UNICODE",
+   "chot": "[nhất quán xuyên cổng] gạch nối Unicode «STARD–AI» đọc như «STARD-AI»",
+   "tep": "tools/skill_standards.py",
+   "cu": "    van = _GACH_NOI_UNICODE_RE.sub(\"-\", unicodedata.normalize(\"NFC\", str(dong or \"\")))",
+   "moi": "    van = unicodedata.normalize(\"NFC\", str(dong or \"\"))",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  },
+  {
+   "ma": "SSGN-UNICODE-CHU",
+   "chot": "[nhất quán xuyên cổng] gạch dài không dính chữ sau («STROBE–(…)») giữ hành vi cũ: vẫn là STROBE",
+   "tep": "tools/skill_standards.py",
+   "cu": "[\\u2010-\\u2013](?=[A-Za-z])\")",
+   "moi": "[\\u2010-\\u2013]\")",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  },
+  {
+   "ma": "SSGN-HAU-TO-DAI",
+   "chot": "[nhất quán xuyên cổng] hậu tố dài («Equity», «ROUTINE», «Cluster») vẫn đọc được",
+   "tep": "tools/skill_standards.py",
+   "cu": "(?P<hau_to>[A-Za-z][A-Za-z0-9]{0,11})",
+   "moi": "(?P<hau_to>[A-Za-z][A-Za-z0-9]{0,1})",
+   "test": "tests/test_chuan_gach_noi_nhat_quan_20261208.py"
+  }
+ ]
+}
