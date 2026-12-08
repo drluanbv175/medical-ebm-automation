@@ -143,9 +143,14 @@ def _noi_dung(ma: str, design_code: str, study: str, meta: Optional[Mapping[str,
         return ("[CẦN họ tên, đơn vị, vai trò của từng người soạn/góp ý SAP; bản nháp do máy sinh từ G1–G3 thì ghi "
                 "rõ ai rà và chịu trách nhiệm nội dung]")
     if ma == "7":
+        # 09/12/2026: ô trống đứng ngay sau NHÃN CON riêng — trước đây đứng sau câu hỏi G1 nên người điền (và bộ giả
+        # lập) đọc câu hỏi thành nhãn ô («phơi nhiễm NSAID…» ⇒ tưởng hỏi lại phơi nhiễm đã chốt); câu hỏi đã có dấu
+        # kết câu thì không thêm dấu chấm («…không?.»)
         cau_hoi = str(_g(meta, "G1").get("research_question") or "").strip()
-        dau = f"Câu hỏi nghiên cứu (G1): {cau_hoi}. " if cau_hoi else ""
-        return dau + "[CẦN tóm tắt 2–4 câu: bối cảnh, khoảng trống bằng chứng, lý do tiến hành — từ đề cương]"
+        cau_hoi = cau_hoi if not cau_hoi or cau_hoi[-1] in ".?!" else cau_hoi + "."
+        dau = f"Câu hỏi nghiên cứu (G1): {cau_hoi} " if cau_hoi else ""
+        return dau + ("Tóm tắt bối cảnh và lý do: [CẦN 2–4 câu: bối cảnh, khoảng trống bằng chứng, lý do tiến hành — "
+                      "từ đề cương]")
     if ma == "10":
         return _ngau_nhien_hoa(meta)
     if ma == "13a, 13b, 13c":

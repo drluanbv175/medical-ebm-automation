@@ -85,7 +85,7 @@
    "ma": "G4M-K19-CAU-HOI",
    "chot": "[§19 Gamble 2017] bối cảnh mang câu hỏi nghiên cứu G1",
    "tep": "tools/g4_khung_gamble.py",
-   "cu": "dau = f\"Câu hỏi nghiên cứu (G1): {cau_hoi}. \" if cau_hoi else \"\"",
+   "cu": "dau = f\"Câu hỏi nghiên cứu (G1): {cau_hoi} \" if cau_hoi else \"\"",
    "moi": "dau = \"\"",
    "test": "tests/test_g4_muc_19_gamble_20261208.py"
   },
@@ -271,6 +271,22 @@
    "tep": "tools/quet_dien_sai_kieu.py",
    "cu": "(?:phiên bản|version)[^*]*\\*\\*\\s*:?",
    "moi": "(?:phiên bản)[^*]*\\*\\*\\s*:?",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-CAU-HOI-DAU",
+   "chot": "[§19 Gamble 7] câu hỏi G1 đã có dấu kết câu thì không thêm dấu chấm",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "cau_hoi = cau_hoi if not cau_hoi or cau_hoi[-1] in \".?!\" else cau_hoi + \".\"",
+   "moi": "cau_hoi = cau_hoi + \".\" if cau_hoi else cau_hoi",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-NHAN-CON-7",
+   "chot": "[§19 Gamble 7] ô trống đứng sau nhãn con, không sau câu hỏi G1",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "(\"Tóm tắt bối cảnh và lý do: [CẦN 2–4 câu",
+   "moi": "(\"[CẦN 2–4 câu",
    "test": "tests/test_g4_muc_19_gamble_20261208.py"
   }
  ]

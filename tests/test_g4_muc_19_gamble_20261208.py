@@ -140,6 +140,20 @@ def test_boi_canh_mang_cau_hoi_g1():
     assert "Câu hỏi nghiên cứu (G1): Tỷ lệ X ở người Y là bao nhiêu?" in dong and "[CẦN" in dong
 
 
+def test_boi_canh_o_trong_dung_sau_nhan_con_khong_sau_cau_hoi():
+    """Ô trống của Gamble 7 đứng ngay sau nhãn con — không để câu hỏi G1 thành nhãn ô (giả lập case_control 09/12)."""
+    meta = {"gate_params": {"G1": {"research_question": "Phơi nhiễm NSAID có liên quan với xuất huyết không?"}}}
+    dong = next(x for x in G19.dong_muc_19("case_control", "S", meta) if "(Gamble 7)" in x)
+    assert dong.split("[CẦN")[0].rstrip().endswith("Tóm tắt bối cảnh và lý do:"), dong
+    assert "không?." not in dong and "không? Tóm tắt" in dong
+
+
+def test_boi_canh_cau_hoi_chua_co_dau_ket_cau_duoc_them_dau_cham():
+    meta = {"gate_params": {"G1": {"research_question": "Tỷ lệ X ở người Y"}}}
+    dong = next(x for x in G19.dong_muc_19("cohort", "S", meta) if "(Gamble 7)" in x)
+    assert "Câu hỏi nghiên cứu (G1): Tỷ lệ X ở người Y. Tóm tắt bối cảnh và lý do: [CẦN" in dong, dong
+
+
 def test_so_do_theo_chuan_cua_thiet_ke():
     def dong23(d):
         return next(x for x in G19.dong_muc_19(d, "S") if "(Gamble 23)" in x)
@@ -256,7 +270,8 @@ def test_quet_nhan_dam_phien_ban_khong_bao_q4():
     import quet_dien_sai_kieu as Q  # noqa: PLC0415
 
     assert Q.quet("- **Phiên bản đề cương tham chiếu (Gamble 3):** 1.0  ") == []
-    assert Q.quet("* **Protocol version used by this SAP:** 2.1.3") == []
+    # nhãn có «version» cách số hơn 30 ký tự (luật nhìn ngược cũ không với tới) — dòng tiếng Việt nên vẫn bị quét
+    assert Q.quet("* **Số version của đề cương mà bản SAP này tham chiếu tới:** 2.1.3") == []
 
 
 def test_quet_nhan_dam_phien_ban_van_quet_phan_con_lai():
