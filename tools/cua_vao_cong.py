@@ -780,4 +780,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    # thiếu thư viện ⇒ chạy lại bằng ~/.ebm-venv (08/12/2026: python3 hệ thống chấm sống sai ⇒ «chưa đạt» giả)
+    import moi_truong_venv as _MV
+    _MV.dam_bao_moi_truong(__file__)
     raise SystemExit(main())
