@@ -56,6 +56,9 @@ KICH_BAN = {
     "cross_sectional_dong_thuan": "cat_ngang_dong_thuan",
     # 06/12/2026 — can thiệp có nhóm chứng không ngẫu nhiên (phân nhóm theo tuần): RR hiệu chỉnh nhiễu, TREND có nhóm
     "cohort_quasi": "thuan_tap_ban_thuc_nghiem",
+    # 08/12/2026 — thử nghiệm can thiệp một nhánh hai giai đoạn Simon: G3 theo bộ tính Simon 1989 tối ưu, suy luận theo
+    # thứ tự giai đoạn (Koyama & Chen 2008), TREND
+    "cohort_mot_nhanh": "thuan_tap_mot_nhanh",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

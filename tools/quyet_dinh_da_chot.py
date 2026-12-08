@@ -53,6 +53,9 @@ GHI_CHU_DIEN_SAN_RE = HD.GHI_CHU_DIEN_SAN_RE
 #: vai của ma trận G3 mà cột «công cụ» chứa ĐỊNH NGHĨA chứ không phải nguồn đo (`dinh_nghia_thay_the.VAI_TRO`, biến
 #: tuân thủ đề cương của RCT)
 VAI_MANG_DINH_NGHIA = frozenset({"dinh_nghia_thay_the", "tuan_thu_de_cuong"})
+#: biến thể KHÔNG có nhóm chứng đồng thời: «phơi nhiễm/yếu tố chính» của ma trận truy xuất G10 là can thiệp G1 (kèm
+#: điều kiện so sánh G1 — lần đo lúc vào của trước–sau, ngưỡng p0 của một nhánh); giá trị = tên dùng trong ghi nguồn
+_BIEN_THE_YEU_TO_LA_CAN_THIEP = {"before_after": "trước–sau", "single_arm": "một nhánh"}
 
 
 # ─────────────────────────────── tiện ích đọc ───────────────────────────────
@@ -254,11 +257,15 @@ def _theo_thiet_ke(out_dir: Path, study: str, meta: Mapping[str, Any], hd: Optio
     # 05/12/2026 (trước–sau không nhóm chứng, lượt trọn vòng ts2): ma trận không có biến vai trò phơi nhiễm — «yếu tố
     # chính» của ma trận truy xuất G10 là CAN THIỆP, điều kiện so sánh là lần đo lúc vào (G1 đã chốt cả hai); trước bản
     # vá ô này in «[CẦN BỔ SUNG]» (G10-AUTO-09)
-    if str(BT.khoi(meta).get("ma") or "") == "before_after" and co_noi_dung(g1.get("intervention_or_exposure")):
+    # 08/12/2026 (thử nghiệm một nhánh, lượt trọn vòng mn9): cùng lẽ — không có nhóm chứng, «yếu tố chính» là CAN THIỆP
+    # và điều kiện so sánh là ngưỡng không chấp nhận p0 định trước (G1 đã chốt cả hai); trước bản vá ô này in
+    # «[CẦN BỔ SUNG]» và gói G10 không khoá được (G10-AUTO-09)
+    ma_bt = str(BT.khoi(meta).get("ma") or "")
+    if ma_bt in _BIEN_THE_YEU_TO_LA_CAN_THIEP and co_noi_dung(g1.get("intervention_or_exposure")):
         ss = g1.get("comparator")
         dat("exposure", f"Can thiệp: {str(g1['intervention_or_exposure']).rstrip('. ')}"
             + (f" — điều kiện so sánh: {str(ss).rstrip('. ')}" if co_noi_dung(ss) else ""),
-            "G1 (can thiệp và điều kiện so sánh — biến thể trước–sau)")
+            f"G1 (can thiệp và điều kiện so sánh — biến thể {_BIEN_THE_YEU_TO_LA_CAN_THIEP[ma_bt]})")
     # 07/12/2026 (đồng thuận hai phương pháp đo, lượt trọn vòng l5): không có phơi nhiễm — «yếu tố chính» của ma trận
     # truy xuất G10 là PHƯƠNG PHÁP SO SÁNH (vai `phep_do_so_sanh` của ma trận G3); trước bản vá ô này in «[CẦN BỔ SUNG]»
     # (G10-AUTO-09)

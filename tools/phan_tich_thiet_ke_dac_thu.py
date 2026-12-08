@@ -70,6 +70,13 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              lệ — Bland & Altman 1999 PMID 10501650) + ICC(A,1) đồng thuận tuyệt đối (Shrout & Fleiss 1979 PMID
              18839484). Bộ máy ở `mo_hinh_dong_thuan.py`. Kiểm chéo: R lm + shapiro.test + irr::icc và SPSS
              DESCRIPTIVES + REGRESSION + RELIABILITY /ICC=MODEL(RANDOM) TYPE(ABSOLUTE).
+  mot_nhanh (08/12/2026, việc 3 đối chiếu yêu cầu hoàn thiện) THỬ NGHIỆM MỘT NHÁNH: một dòng mỗi người — kết cục
+             đáp ứng 0/1 (`--outcome`, đã định nghĩa theo ITT ở bộ biến), ngưỡng không chấp nhận `--p0`; thiết kế hai
+             giai đoạn Simon khai đủ `--n1 --r1 --n-ke-hoach --r-tong` và cột giai đoạn `--giai-doan` (1/2). Một giai
+             đoạn: nhị thức chính xác một phía + KTC Clopper–Pearson 90%/95%. Hai giai đoạn: p, KTC 90% và ước lượng
+             không chệch trung vị theo thứ tự giai đoạn (Koyama & Chen 2008, PMID 17960777), kết luận theo quy tắc
+             x > r. Bộ máy ở `mo_hinh_mot_nhanh.py`. Kiểm chéo: R base (pbinom/dbinom/uniroot/qbeta) và SPSS
+             CDF.BINOM/PDF.BINOM/IDF.BETA + chia đôi — cả ba khớp ví dụ mục 3.4 của bài.
 
 Mỗi lượt: đọc dữ liệu ĐÃ KHOÁ (G5, đúng hàm kiểm khoá của cổng) khi G4 đã khoá → ghi `<gate>_analysis_summary.json`
 (ước lượng + đặc tả), `<gate>_ket_qua.md`, và — với `--kiem-cheo` — chạy CÙNG phép tính bằng R (pROC/glm/metafor) và
@@ -134,6 +141,8 @@ LOAI = {
     "nhi_thuc_am": ("outcome", "nhom"),
     # 06/12/2026 (M5): đồng thuận hai phương pháp đo — cột phương pháp A, cột phương pháp B (hiệu = A − B)
     "dong_thuan": ("phuong_phap_a", "phuong_phap_b"),
+    # 08/12/2026 (việc 3): thử nghiệm một nhánh — cột đáp ứng 0/1 + ngưỡng không chấp nhận p0 (số, không phải cột)
+    "mot_nhanh": ("outcome", "p0"),
 }
 #: tham số TUỲ CHỌN theo loại (22/11/2026): gộp — biến phân nhóm tiền định của SAP §7 (Q giữa nhóm) và `mo_hinh`
 #: («ngau_nhien» mặc định = DerSimonian–Laird của phân tích chính; «co_dinh» = nghịch đảo phương sai — độ nhạy SAP §9
@@ -166,12 +175,16 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh"),
                  # đặc điểm nền
                  "nhi_thuc_am": ("covariates", "thoi_gian_phoi_nhiem", "vars"),
                  # đồng thuận: ngưỡng chấp nhận lâm sàng Δ (số > 0, cùng đơn vị đo — SAP định trước)
-                 "dong_thuan": ("nguong_lam_sang",)}
+                 "dong_thuan": ("nguong_lam_sang",),
+                 # một nhánh: thiết kế hai giai đoạn Simon (đủ bốn số hoặc không số nào) + cột giai đoạn 1/2
+                 "mot_nhanh": ("giai_doan", "n1", "r1", "n_ke_hoach", "r")}
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
 THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
                                     # `covariates` LÀ danh sách cột nhưng đã nối riêng (không thêm nguyên danh sách)
                                     "covariates", "moc_cif", "uoc_luong", "nguong_lam_sang",
+                                    # một nhánh: ngưỡng và tham số thiết kế là SỐ
+                                    "p0", "n1", "r1", "n_ke_hoach", "r",
                                     # đo lặp dạng rộng: danh sách cột (đọc riêng) + danh sách thời điểm (số);
                                     # biến nền Bảng 1 (danh sách cột, chỉ Bảng 1 đọc)
                                     "cot_lan_do", "moc_lan_do", "vars"})
@@ -734,6 +747,21 @@ def dong_thuan(hang: List[Dict[str, Any]], phuong_phap_a: str, phuong_phap_b: st
         raise TuChoi(str(e)) from e
 
 
+def mot_nhanh(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
+    """Thử nghiệm một nhánh — ĐÚNG hàm `mo_hinh_mot_nhanh.phan_tich` (một nguồn sự thật); lỗi ⇒ TuChoi.
+
+    `p0` bắt buộc (SAP định trước); bốn tham số Simon khai đủ hoặc không khai (bộ máy tự chặn khai thiếu)."""
+    import mo_hinh_mot_nhanh as MMN  # noqa: PLC0415
+
+    if ts.get("p0") in (None, ""):
+        raise TuChoi("mot_nhanh: thiếu --p0 (tỷ lệ đáp ứng không chấp nhận, định trước ở SAP)")
+    so = {k: (None if ts.get(k) in (None, "") else int(ts[k])) for k in ("n1", "r1", "n_ke_hoach", "r")}
+    try:
+        return MMN.phan_tich(hang, ts["outcome"], float(ts["p0"]), giai_doan=ts.get("giai_doan") or None, **so)
+    except MMN.TuChoi as e:
+        raise TuChoi(str(e)) from e
+
+
 def dinh_tinh(hang: List[Dict[str, Any]], chu_de: str, chu_de_nguoi_2: Optional[str] = None) -> Dict[str, Any]:
     dem: Dict[str, int] = {}
     for r in hang:
@@ -844,6 +872,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
     if loai == "dong_thuan":
         ng = ts.get("nguong_lam_sang")
         return dong_thuan(hang, ts["phuong_phap_a"], ts["phuong_phap_b"], None if ng in (None, "") else float(ng))
+    if loai == "mot_nhanh":
+        return mot_nhanh(hang, ts)
     return dinh_tinh(hang, ts["chu_de"], ts.get("chu_de_nguoi_2") or None)
 
 
@@ -926,6 +956,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         import mo_hinh_dong_thuan as MDT  # noqa: PLC0415
 
         return MDT.so_doi_chieu(kq)
+    if loai == "mot_nhanh":  # tên khoá do bộ máy quy định (cùng kịch bản R và tệp CSV của SPSS)
+        import mo_hinh_mot_nhanh as MMN  # noqa: PLC0415
+
+        return MMN.so_doi_chieu(kq)
     ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])}
     dt = kq.get("dong_thuan_hai_nguoi") or {}
     return ra | ({"kappa": dt["kappa"]} if dt.get("kappa") is not None else {})
@@ -1154,7 +1188,9 @@ def _bien_bang1(df: Any, loai: str, ts: Dict[str, Any], nhom: Optional[str]) -> 
                 (ts.get("thoi_gian"), ts.get("su_kien")) if loai == "canh_tranh" else
                 (ts.get("outcome"),) if loai == "diem_xu_huong" else
                 (ts.get("outcome"),) if loai == "nhi_thuc_am" else
-                (ts.get("phuong_phap_a"), ts.get("phuong_phap_b")) if loai == "dong_thuan" else ())
+                (ts.get("phuong_phap_a"), ts.get("phuong_phap_b")) if loai == "dong_thuan" else
+                # một nhánh: kết cục đáp ứng và giai đoạn tuyển là biến KẾT QUẢ/THIẾT KẾ, không phải đặc điểm nền
+                (ts.get("outcome"), ts.get("giai_doan")) if loai == "mot_nhanh" else ())
     return RSA.bien_bang1_mo_ta(df, list(df.columns), (nhom, ts.get("nhan_nghien_cuu"), ts.get("chu_de"), *bo_chuoi))
 
 
@@ -1204,9 +1240,10 @@ def bang1_dac_thu(study: str, loai: str, ts: Dict[str, Any]) -> Optional[Dict[st
             "chuoi_thoi_gian": ts.get("sau_can_thiep"), "do_lap": ts.get("nhom") or None,
             "canh_tranh": ts.get("nhom"), "diem_xu_huong": ts.get("nhom"), "nhi_thuc_am": ts.get("nhom")}.get(loai)
     if loai not in ("du_bao", "chan_doan", "dinh_tinh", "gop", "chuoi_thoi_gian", "truoc_sau", "do_lap", "canh_tranh",
-                    "diem_xu_huong", "nhi_thuc_am", "dong_thuan"):
+                    "diem_xu_huong", "nhi_thuc_am", "dong_thuan", "mot_nhanh"):
         return None
-    can = [str(x) for x in (ts.get(k) for k in LOAI[loai] if k not in ("nguong", "covariates")) if x]
+    can = [str(x) for x in (ts.get(k) for k in LOAI[loai]
+                            if k not in ("nguong", "covariates") and k not in THAM_SO_KHONG_PHAI_COT) if x]
     rong = loai == "do_lap" and dang_rong_do_lap(ts)
     if rong:  # 06/12/2026: dạng rộng — một dòng mỗi người sẵn; quần thể Bảng 1 = người có mã (và nhóm), như phân tích
         can = [str(ts["ma_nguoi"])]
@@ -1744,6 +1781,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                                                *(["offset(log(na_T))"] if tg else [])]))
     elif loai == "dong_thuan":
         than = R_DONG_THUAN.format(a=ts["phuong_phap_a"], b=ts["phuong_phap_b"])
+    elif loai == "mot_nhanh":
+        import mo_hinh_mot_nhanh as MMN  # noqa: PLC0415
+
+        than = MMN.kich_ban_r(ts)
     else:
         cd = ts["chu_de"]
         than = (f'bang <- sort(table(df[["{cd}"]][df[["{cd}"]] != ""]), decreasing = TRUE)\n'
@@ -1787,6 +1828,8 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
                 *([(ts["thoi_gian_phoi_nhiem"], "F20.10")] if ts.get("thoi_gian_phoi_nhiem") else [])]
     if loai == "dong_thuan":
         return [(ts["phuong_phap_a"], "F20.10"), (ts["phuong_phap_b"], "F20.10")]
+    if loai == "mot_nhanh":
+        return [(ts["outcome"], "F8.0"), *([(ts["giai_doan"], "F8.0")] if ts.get("giai_doan") else [])]
     # định tính: cột người mã hoá thứ hai (tuỳ chọn) cũng vào tệp dữ liệu — R tính kappa trên chính tệp này
     return [(ts["chu_de"], "A400"), *([(ts["chu_de_nguoi_2"], "A400")] if ts.get("chu_de_nguoi_2") else [])]
 
@@ -1974,6 +2017,10 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                 f"RELIABILITY /VARIABLES={xa} {xb} /SCALE('dong_thuan') ALL /MODEL=ALPHA "
                 "/ICC=MODEL(RANDOM) TYPE(ABSOLUTE) CIN=95 TESTVAL=0.",
                 "OMSEND."]
+    elif loai == "mot_nhanh":  # nhị thức dạng đóng + chia đôi (SPSS không có thủ tục suy luận sau Simon)
+        import mo_hinh_mot_nhanh as MMN  # noqa: PLC0415
+
+        than = MMN.kich_ban_spss(ts, str(ra))
     elif loai == "truoc_sau":
         xt, yt = ts["truoc"], ts["sau"]
         luu = (f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
@@ -2563,6 +2610,8 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += md_nhi_thuc_am(kq, so)
     elif loai == "dong_thuan":
         dl += md_dong_thuan(kq, so)
+    elif loai == "mot_nhanh":
+        dl += md_mot_nhanh(kq, so)
     else:
         dl += [f"- {kq['n_ban_go_bang']} bản gỡ băng, {kq['so_chu_de']} chủ đề", "", "| Chủ đề | n | % |",
                "|---|---|---|"]
@@ -2707,6 +2756,36 @@ def md_dong_thuan(kq: Dict[str, Any], so: Any) -> List[str]:
     return dl + [f"- Cảnh báo: {c_}" for c_ in kq.get("canh_bao") or []]
 
 
+def md_mot_nhanh(kq: Dict[str, Any], so: Any) -> List[str]:
+    """Phần kết quả thử nghiệm một nhánh của `<gate>_ket_qua.md`: số đáp ứng · tỷ lệ · so với p0 theo đúng thiết kế
+    (một giai đoạn: nhị thức chính xác; hai giai đoạn Simon: thứ tự giai đoạn) · kết luận theo quy tắc đã khoá."""
+    pct = lambda v: so(100 * v, 1)  # noqa: E731
+    ci, cp = kq["ci_chinh"], kq["ci_95_clopper_pearson"]
+    dl = [f"- {kq['n']} người được phân tích, {kq['x']} người đáp ứng («{kq['cot']['outcome']}» = 1): tỷ lệ đáp ứng "
+          f"**{pct(kq['ty_le'])}%**; ngưỡng không chấp nhận p0 = {pct(kq['p0'])}%"]
+    if kq["thiet_ke"] == "mot_giai_doan":
+        dl += [f"- KTC chính xác Clopper–Pearson 90% (nhất quán với kiểm định một phía α = 0,05): {pct(ci[0])}% đến "
+               f"{pct(ci[1])}%; KTC 95%: {pct(cp[0])}% đến {pct(cp[1])}%",
+               f"- Phép thử nhị thức chính xác một phía H0: π ≤ p0 — p = {so(kq['p_mot_phia'], 4)} ⇒ "
+               + ("bác bỏ H0" if kq["bac_bo_h0"] else "không bác bỏ H0")]
+    else:
+        tk = kq["tham_so_thiet_ke"]
+        dl += ["", "| Thiết kế Simon (đã khoá) | Giai đoạn 1 | Toàn bộ |", "|---|---|---|",
+               f"| Cỡ mẫu | n1 = {tk['n1']} | n = {tk['n_ke_hoach']} |",
+               f"| Ngưỡng (≤ thì dừng / không bác bỏ) | r1 = {tk['r1']} | r = {tk['r']} |",
+               f"| Số đáp ứng quan sát | x1 = {kq['x1']} | x = {kq['x']} |", "",
+               ("- Dừng sau giai đoạn 1 vì vô ích (x1 ≤ r1) — không tuyển giai đoạn 2" if kq["dung_giai_doan_1"] else
+                "- Giai đoạn 1 vượt ngưỡng (x1 > r1) ⇒ tuyển đủ giai đoạn 2"),
+               f"- Kết luận theo quy tắc của thiết kế: {'BÁC BỎ H0 (x > r)' if kq['bac_bo_h0'] else 'không bác bỏ H0'}",
+               f"- p theo thứ tự giai đoạn (Koyama & Chen 2008, phương trình 4) = {so(kq['p_thu_tu_giai_doan'], 4)}; "
+               f"KTC 90% hai phía theo thứ tự giai đoạn: {pct(ci[0])}% đến {pct(ci[1])}%; ước lượng không chệch "
+               f"trung vị {pct(kq['uoc_luong_trung_vi'])}%",
+               f"- Báo kèm để so với y văn (KHÔNG dùng kết luận — bỏ qua quy tắc dừng): p quy ước một giai đoạn "
+               f"{so(kq['p_quy_uoc'], 4)}; KTC Clopper–Pearson 95% {pct(cp[0])}% đến {pct(cp[1])}%"]
+    dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._"]
+    return dl + [f"- Cảnh báo: {c_}" for c_ in kq.get("canh_bao") or []]
+
+
 def ma_thoat_kiem_cheo(kc: Optional[Dict[str, Any]]) -> int:
     """Mã thoát của một lượt theo kết quả kiểm chéo: LECH/LOI ⇒ 1; KHOP, KHONG_DO_DUOC hoặc không kiểm ⇒ 0.
 
@@ -2740,7 +2819,8 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     if ts.get("mo_hinh") not in (None, *MO_HINH_GOP):
         raise TuChoi(f"mo_hinh phải thuộc {list(MO_HINH_GOP)}")
     _g4_da_khoa(study)
-    can = ([ts[k] for k in LOAI[loai] if k not in ("nguong", "covariates", "nguong_wtp")]
+    can = ([ts[k] for k in LOAI[loai] if k not in ("nguong", "covariates", "nguong_wtp")
+            and k not in THAM_SO_KHONG_PHAI_COT]
            + list(ts.get("covariates") or [])
            + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
     tk_rong = None
@@ -2821,7 +2901,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Phân tích chính + kiểm chéo SPSS/R: chẩn đoán · dự báo · gộp · định tính "
                                              "· kinh tế · chuỗi thời gian ngắt quãng · trước–sau ghép cặp · đo lặp "
                                              "· nguy cơ cạnh tranh · điểm xu hướng (IPTW) · kết cục đếm (nhị "
-                                             "thức âm) · đồng thuận hai phương pháp đo")
+                                             "thức âm) · đồng thuận hai phương pháp đo · thử nghiệm một nhánh "
+                                             "(Simon)")
     ap.add_argument("--study", required=True)
     ap.add_argument("--gate", default="G6")
     ap.add_argument("--data", default=None, help="(bỏ qua — luôn dùng dữ liệu ĐÃ KHOÁ của đề tài)")
@@ -2862,6 +2943,14 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--nguong-lam-sang", dest="nguong_lam_sang", type=float, default=None,
                     help="dong_thuan: ngưỡng chấp nhận lâm sàng Δ (> 0, cùng đơn vị đo — SAP định trước); giới hạn "
                          "đồng thuận và KTC của chúng được so với ±Δ")
+    ap.add_argument("--p0", dest="p0", type=float, default=None,
+                    help="mot_nhanh: tỷ lệ đáp ứng KHÔNG chấp nhận p0 (H0: π ≤ p0 — SAP định trước)")
+    ap.add_argument("--giai-doan", dest="giai_doan", default=None,
+                    help="mot_nhanh hai giai đoạn: cột giai đoạn tuyển (1/2)")
+    for k, mo_ta in (("n1", "cỡ mẫu giai đoạn 1"), ("r1", "ngưỡng giai đoạn 1 (≤ r1 thì dừng)"),
+                     ("n_ke_hoach", "cỡ mẫu toàn bộ theo kế hoạch"), ("r", "ngưỡng cuối (≤ r thì không bác bỏ H0)")):
+        ap.add_argument("--r-tong" if k == "r" else "--" + k.replace("_", "-"), dest=k, type=int, default=None,
+                        help=f"mot_nhanh — thiết kế Simon: {mo_ta}")
     ap.add_argument("--nguong-wtp", dest="nguong_wtp", type=float, default=None,
                     help="kinh_te: ngưỡng sẵn lòng chi trả cho một đơn vị hiệu quả (SAP khai)")
     ap.add_argument("--covariates", default="")
@@ -2890,6 +2979,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 2
     if a.hat_giong is not None and "hat_giong" in LOAI_TUY_CHON.get(a.loai, ()):  # 0 là hạt giống hợp lệ
         ts["hat_giong"] = a.hat_giong
+    if a.loai == "mot_nhanh":  # r1 = 0 là ngưỡng Simon hợp lệ — không lọc theo truthiness
+        ts |= {k: getattr(a, k) for k in ("n1", "r1", "n_ke_hoach", "r") if getattr(a, k) is not None}
     if a.loai in ("du_bao", "canh_tranh", "diem_xu_huong", "nhi_thuc_am"):
         ts["covariates"] = [c.strip() for c in a.covariates.split(",") if c.strip()]
     if a.loai == "canh_tranh" and a.moc_cif.strip():

@@ -326,7 +326,24 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _nhi_thuc_am(dt)
     if loai == "dong_thuan":
         return _dong_thuan(dt)
+    if loai == "mot_nhanh":
+        return _mot_nhanh(dt)
     return []
+
+
+def _mot_nhanh(dt: dict) -> List[Dict[str, Any]]:
+    """Thử nghiệm một nhánh (họ «mot_nhanh», `mo_hinh_mot_nhanh.phan_tich`, 08/12/2026). Phép thử nhị thức CHÍNH XÁC —
+    không có giả định phân phối tiệm cận để kiểm; thiết kế hai giai đoạn: quy tắc dừng đã khoá được tuân thủ (bộ máy
+    TỪ CHỐI chạy khi số người giai đoạn 1 khác n1 hoặc dừng/đi tiếp sai quy tắc — có kết quả nghĩa là đã đạt)."""
+    ra = [_kiem("mot_nhanh", "chinh_xac", "Phép thử nhị thức chính xác (không dựa xấp xỉ chuẩn)", "dat",
+                f"n = {dt.get('n')}, x = {dt.get('x')}", ghi_chu="phân phối nhị thức chính xác — không cần cỡ mẫu lớn")]
+    if dt.get("thiet_ke") == "hai_giai_doan_simon":
+        tk = dt.get("tham_so_thiet_ke") or {}
+        ra.append(_kiem("mot_nhanh", "quy_tac_dung", "Tuân thủ quy tắc dừng Simon đã khoá", "dat",
+                        f"x1 = {dt.get('x1')}, r1 = {tk.get('r1')} — "
+                        + ("dừng sau giai đoạn 1" if dt.get("dung_giai_doan_1") else "tuyển tiếp giai đoạn 2"),
+                        ghi_chu="bộ máy từ chối khi số người giai đoạn 1 ≠ n1 hoặc dừng/đi tiếp sai quy tắc"))
+    return ra
 
 
 def _nhi_thuc_am(dt: dict) -> List[Dict[str, Any]]:
