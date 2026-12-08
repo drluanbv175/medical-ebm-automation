@@ -9939,10 +9939,10 @@
   },
   {
    "ma": "MN-BT-MAT-THEO-DOI",
-   "chot": "[biến thể] một nhánh khai câu xử lý mất theo dõi (STROBE 12d)",
+   "chot": "[biến thể] câu xử lý mất theo dõi của một nhánh tự nêu «mất theo dõi» trong nội dung (STROBE 12d)",
    "tep": "tools/bien_the_thiet_ke.py",
-   "cu": "\"mat_theo_doi\": (\"người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng \"",
-   "moi": "\"mat_theo_doi_x\": (\"người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng \"",
+   "cu": "\"mat_theo_doi\": (\"người mất theo dõi (mất dấu) được tính là không đáp ứng theo định nghĩa kết cục và vẫn ở \"",
+   "moi": "\"mat_theo_doi\": (\"người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng và vẫn ở \"",
    "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   },
   {

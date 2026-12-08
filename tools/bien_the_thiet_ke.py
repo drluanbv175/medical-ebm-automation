@@ -557,10 +557,13 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # khi phân tích sống còn; một nhánh tính người mất dấu là không đáp ứng (quy ước ITT của thiết kế Simon — cùng
         # câu SAP §4 «Quần thể» và §6 của biến thể). Không có số: số người mất dấu nằm ở sơ đồ luồng.
         "ban_thao_g7": {
-            "mat_theo_doi": ("người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng "
-                             "theo định nghĩa kết cục và vẫn ở trong mẫu số (theo ý định điều trị), không điền khuyết; "
-                             "số người mất dấu và lý do được báo cáo ở sơ đồ luồng; phân tích độ nhạy chỉ trên người "
-                             "đánh giá được kết cục"),
+            # Mệnh đề ĐẦU tự nêu cách xử lý mất theo dõi (lượt mn8: câu cũ viết «người mất dấu hoặc không đánh giá được
+            # kết cục…» — chữ «mất theo dõi» chỉ ở nhãn, và «không đánh giá» sát lần khớp làm luật dùng chung
+            # `khong_cung_cap_thong_tin` bỏ cả mệnh đề ⇒ 12d thiếu). Nghĩa giữ nguyên SAP §4/§6 của biến thể.
+            "mat_theo_doi": ("người mất theo dõi (mất dấu) được tính là không đáp ứng theo định nghĩa kết cục và vẫn ở "
+                             "trong mẫu số (theo ý định điều trị), cũng như người có kết cục không xác định được ở mốc "
+                             "đánh giá; không điền khuyết; số người mất theo dõi và lý do được báo cáo ở sơ đồ luồng; "
+                             "phân tích độ nhạy chỉ trên người có kết cục xác định được ở mốc đánh giá"),
         },
         # 08/12/2026 (việc 3 — kịch bản trọn vòng single_arm): phân tích chính là tỷ lệ đáp ứng so với ngưỡng p0 theo
         # thiết kế Simon — bộ máy G6 `mo_hinh_mot_nhanh.py`, họ «mot_nhanh» (độc quyền) của hop_dong_sap. Mã chuỗi thuần

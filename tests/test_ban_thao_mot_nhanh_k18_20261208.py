@@ -184,7 +184,11 @@ def test_mot_nhanh_co_cau_xu_ly_mat_theo_doi_dat_12d():
     mat = BTTK.ban_thao_g7(_meta("single_arm"), "mat_theo_doi")
     assert mat and "không đáp ứng" in mat and "ý định điều trị" in mat
     mau = {y.ten: y.mau for y in K17._STROBE_TIEU_CHI[("12d", "thuan_tap")][3]}["xử lý mất theo dõi"]
-    assert re.search(mau, f"*Xử lý mất theo dõi:* {mat}.", re.I)
+    # đúng cách K17/K18 tìm bằng chứng, trên RIÊNG mệnh đề nêu cách xử lý (không dựa vào vế «báo cáo ở sơ đồ luồng»):
+    # lượt mn8 — «không đánh giá được kết cục» sát lần khớp làm luật `khong_cung_cap_thong_tin` bỏ cả mệnh đề
+    dau = mat.split(";")[0]
+    assert K17._tim(mau, [(1, f"*Xử lý mất theo dõi:* {dau}.  ")]), dau
+    assert not K17._tim(mau, [(1, "*Xử lý mất theo dõi:* người mất dấu hoặc không đánh giá được kết cục.  ")])
 
 
 def test_quasi_sap1_khong_in_nhom_phoi_nhiem():

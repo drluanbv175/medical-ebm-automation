@@ -2577,12 +2577,14 @@ def _khoi_mot_nhanh_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = Non
                     f"phía theo thứ tự giai đoạn là {_p_g6(kq.get('p_thu_tu_giai_doan'))} (p quy ước, coi như một giai "
                     f"đoạn: {_p_g6(kq.get('p_quy_uoc'))})")
     else:
-        suy_luan = (f"KTC chính xác hai phía mức tin cậy {_so_g6(kq.get('muc_ktc_chinh'))} "
+        suy_luan = (f"KTC chính xác hai phía (mức tin cậy {_so_g6(kq.get('muc_ktc_chinh'))}): "
                     f"{_ci_g6(kq.get('ci_chinh'))}; p một phía (nhị thức chính xác) = {_p_g6(kq.get('p_mot_phia'))}")
     bac_bo = kq.get("bac_bo_h0")
     ra += [f"Tỷ lệ đáp ứng{vai}: {_so_g6(kq.get('ty_le'))} so với p0 = {_so_g6(kq.get('p0'))}; {suy_luan}; tỷ lệ thô "
            f"kèm 95% CI Clopper–Pearson {_ci_g6(kq.get('ci_95_clopper_pearson'))} {N}  ",
-           "Kết luận theo quy tắc định trước của thiết kế: "
+           # một giai đoạn (vd độ nhạy) không có quy tắc x > r của thiết kế Simon — kết luận của phép thử một phía
+           ("Kết luận theo quy tắc định trước của thiết kế (bác bỏ khi tổng số đáp ứng > r): " if hai_gd
+            else "Kết luận của phép thử nhị thức chính xác một phía: ")
            + ("bác bỏ H0 (π ≤ p0)" if bac_bo is True else "không bác bỏ H0 (π ≤ p0)" if bac_bo is False
               else "[CẦN KẾT QUẢ THẬT — G6 không ghi]") + f" {N}  "]
     ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
