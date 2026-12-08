@@ -25,11 +25,12 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 
 | Mã | Nguyên tắc | Nội dung | Căn cứ | Tiêu chí máy | Chung | Ai làm |
 |---|---|---|---|---|---|---|
-| NTC-G0-1 | Câu hỏi do bác sĩ chốt, máy không thay | PICO/PECO đủ 4 thành phần, MỘT kết cục chính đo được có thời điểm, giả thuyết H0/H1 kèm chiều kỳ vọng và loại kiểm định; loại câu hỏi xác định rõ. | SPIRIT 2025 (mục tiêu, kết cục); ICH E9(R1) 2019 (câu hỏi khoa học định trước) | G0-AUTO-01, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07 | Khoa học, Trung thực – minh bạch | Bác sĩ chốt đề tài + mục tiêu; hệ soạn phương án, kiểm đủ thành phần |
-| NTC-G0-2 | Tính mới chứng minh bằng y văn thật | Khoảng trống nghiên cứu dựa trên ≥ 1 PMID thật, số kết quả tìm kiếm thật, truy vấn phủ đủ khái niệm PICO đã chốt; người thật đọc lại bằng chứng. | Chống lãng phí nghiên cứu (Lancet REWARD 2014); TOP 2025 (tái lập truy vấn) | G0-AUTO-02, G0-AUTO-03, G0-AUTO-08, G0-HUMAN-06 | Khoa học, Trung thực – minh bạch, Tái lập | Hệ tìm + tổng hợp (cau-hoi-nghien-cuu, khoang-trong-nghien-cuu); bác sĩ đọc lại |
+| NTC-G0-1 | Câu hỏi do bác sĩ chốt, máy không thay | Khung câu hỏi phù hợp loại đề tài (PICO/PECO, PCC, SPIDER…) đủ thành phần của khung đó, MỘT kết cục chính đo được có thời điểm, giả thuyết H0/H1 kèm chiều kỳ vọng và loại kiểm định; loại câu hỏi xác định rõ. | SPIRIT 2025 (mục tiêu, kết cục); ICH E9(R1) 2019 (câu hỏi khoa học định trước); khung PCC — JBI Manual for Evidence Synthesis 2024 §10.2.3 (doi:10.46658/JBIMES-24-01); khung SPIDER — Cooke 2012 (PMID 22829486) | G0-AUTO-01, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07 | Khoa học, Trung thực – minh bạch | Bác sĩ chốt đề tài + mục tiêu; hệ soạn phương án, kiểm đủ thành phần |
+| NTC-G0-2 | Tính mới chứng minh bằng y văn thật | Khoảng trống nghiên cứu dựa trên ≥ 1 PMID thật, số kết quả tìm kiếm thật, truy vấn phủ đủ khái niệm PICO đã chốt; người thật đọc lại bằng chứng. | Chống lãng phí nghiên cứu (Lancet REWARD 2014); TOP 2025 (tái lập truy vấn) | G0-AUTO-02, G0-AUTO-03, G0-AUTO-08, G0-AUTO-09, G0-HUMAN-06 | Khoa học, Trung thực – minh bạch, Tái lập | Hệ tìm + tổng hợp (cau-hoi-nghien-cuu, khoang-trong-nghien-cuu); bác sĩ đọc lại |
 | NTC-G0-3 | Không lặp lại nghiên cứu đang/đã làm | Tra ClinicalTrials.gov (máy) và WHO ICTRP/PROSPERO, đánh giá chồng lấn khi có thử nghiệm đang tuyển. | Tuyên bố Helsinki 2024 (tránh nghiên cứu không cần thiết, đăng ký); WHO ICTRP | G0-AUTO-06, G0-HUMAN-08 | Đạo đức, Khoa học | Hệ tra ClinicalTrials.gov; PI tra ICTRP/PROSPERO (gói ký) |
 | NTC-G0-4 | Khả thi đánh giá trước khi thiết kế | Chấm đủ 5 tiêu chí FINER, có lý do cho từng tiêu chí; chưa ĐẠT thì không sang G1. | FINER (Hulley, Designing Clinical Research) | G0-HUMAN-05 | Khoa học, Kiểm soát chất lượng liên tục | Hệ chấm đề xuất; bác sĩ xác nhận |
 | NTC-G0-5 | Hồ sơ sạch, đủ hợp đồng cho cổng sau | Không thông tin định danh trong mọi trường; checkpoint và artifact A1 đủ thành phần để cổng sau đọc máy. | Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15; Singapore Statement 2010 | G0-AUTO-00, G0-AUTO-04, G0-AUTO-05, G0-AUTO-07 | Tôn trọng đối tượng, Kiểm soát chất lượng liên tục | Hệ (máy chặn) |
+| NTC-G0-6 | Kết cục chính được đối chiếu bộ kết cục cốt lõi và quan trọng với người bệnh | PI khai đã tra cơ sở dữ liệu COMET: có bộ kết cục cốt lõi (COS) và dùng / có COS nhưng không dùng + lý do / chưa có COS; kèm câu «kết cục này quan trọng với người bệnh vì…». | COMET Handbook v1.0 (Williamson 2017, PMID 28681707, doi:10.1186/s13063-017-1978-4) | G0-HUMAN-09 | Khoa học, Tôn trọng đối tượng | Hệ soạn phương án kết cục (cau-hoi-nghien-cuu); PI tra COMET và chốt (gói ký) |
 
 **NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G0` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
 
@@ -73,7 +74,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G0 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (17) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (19) của
 `tools/g0_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
@@ -81,8 +82,8 @@ của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm v
 |---|---|
 | `G0-T1` — agent `cau-hoi-nghien-cuu` | G0-AUTO-00, G0-AUTO-01, G0-AUTO-04, G0-AUTO-05 |
 | `G0-T2` — agent `thu-thu-tai-lieu` | G0-AUTO-02, G0-AUTO-03, G0-AUTO-08 |
-| `G0-T4` — agent `khoang-trong-nghien-cuu` | G0-AUTO-06 |
-| `PI@G0-T1` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `cau-hoi-nghien-cuu` | G0-AUTO-07, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07 |
+| `G0-T4` — agent `khoang-trong-nghien-cuu` | G0-AUTO-06, G0-AUTO-09 |
+| `PI@G0-T1` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `cau-hoi-nghien-cuu` | G0-AUTO-07, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07, G0-HUMAN-09 |
 | `PI@G0-T3` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `tong-quan-y-van` | G0-HUMAN-06 |
 | `PI@G0-T4` — NGƯỜI PI quyết/ký; agent chuẩn bị hồ sơ + lệnh: `khoang-trong-nghien-cuu` | G0-HUMAN-05, G0-HUMAN-08 |
 

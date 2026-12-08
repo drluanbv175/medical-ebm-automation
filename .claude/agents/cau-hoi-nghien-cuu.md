@@ -260,7 +260,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G0-T1` — Câu hỏi PICO/PECO, kết cục chính, loại câu hỏi, giả thuyết | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json` | G0-AUTO-00, G0-AUTO-01, G0-AUTO-04, G0-AUTO-05 | PI: G0-AUTO-07, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07 |
+| `G0-T1` — Câu hỏi PICO/PECO, kết cục chính, loại câu hỏi, giả thuyết | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json` | G0-AUTO-00, G0-AUTO-01, G0-AUTO-04, G0-AUTO-05 | PI: G0-AUTO-07, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07, G0-HUMAN-09 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G0-T4` (khoang-trong-nghien-cuu). Không bao giờ chấm đầu ra do chính bạn làm.
 

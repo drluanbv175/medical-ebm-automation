@@ -96,7 +96,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G0-T4` — Khoảng trống nghiên cứu, đối chiếu guideline, trùng lặp đăng ký (FINER) | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json`, `G0_KHOANG_TRONG_<mã>.json` | G0-AUTO-06 + kiểm máy cấp nhiệm vụ: khoảng trống: bảng guideline/văn bản quy phạm · phát biểu 1–2 câu không tuyệt đối hoá · loại + mức tính mới · trạng thái nguồn · nháp FINER (F/E để PI quyết) | PI: G0-HUMAN-05, G0-HUMAN-08 |
+| `G0-T4` — Khoảng trống nghiên cứu, đối chiếu guideline, trùng lặp đăng ký (FINER) | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json`, `G0_KHOANG_TRONG_<mã>.json` | G0-AUTO-06, G0-AUTO-09 + kiểm máy cấp nhiệm vụ: khoảng trống: bảng guideline/văn bản quy phạm · phát biểu 1–2 câu không tuyệt đối hoá · loại + mức tính mới · trạng thái nguồn · nháp FINER (F/E để PI quyết) · đặc trưng PICOS + lý do khoảng trống theo Robinson 2011 + tổng quan làm nền đã sàng ở T3 (g0/khoang_trong/v2) | PI: G0-HUMAN-05, G0-HUMAN-08 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G0-T1` (cau-hoi-nghien-cuu). Không bao giờ chấm đầu ra do chính bạn làm.
 
