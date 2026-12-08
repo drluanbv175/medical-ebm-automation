@@ -375,7 +375,7 @@ tên); khai báo AI (`ai_disclosure.ai_used`) phải KHỚP `gate_params.G8.ai_u
 chiều `gate_params.G8.ipd_sharing` (G8-13); thử nghiệm lâm sàng theo định nghĩa ICMJE §III.L.1 (phân bổ tiến cứu vào
 can thiệp, có hay không có nhóm chứng — mã `rct`/`non_randomized`, biến thể `single_arm`/`quasi_experimental`, hoặc
 `gate_params.G8.interventional = true` (đúng bool); MỘT nguồn `bien_the_thiet_ke.la_can_thiep`, dùng chung cho G8 đăng
-ký/chia sẻ dữ liệu, đối chiếu TRDS 15 và hồ sơ sau chấp thuận; khoá hệ G9 08/12/2026) ⇒
+ký/chia sẻ dữ liệu, tám nguyên tắc đề cương và hồ sơ sau chấp thuận; khoá hệ G9 08/12/2026) ⇒
 `data_availability.clinical_trial = true` đủ who/what/when/how (không chia sẻ IPD thì lý do + khớp bản đăng ký);
 trước–sau/ITS chỉ là thử nghiệm khi PI khai phân bổ tiến cứu; `final_package.reporting_checklist_path` trỏ checklist chuẩn báo cáo THẬT (CONSORT/STROBE…) — KHÔNG trỏ A9 của
 G8; mẫu phản hồi phản biện (Phần 7) là tệp riêng `G9_RESPONSE_TEMPLATE_<mã>.md` — việc SAU khi nộp, ngoài gói liêm

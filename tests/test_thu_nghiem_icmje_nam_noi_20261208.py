@@ -4,11 +4,13 @@ Vì sao có: G9-HUMAN-05 đã đọc MỘT nguồn `bien_the_thiet_ke.la_thu_ngh
 khác vẫn so cứng mã «rct» (hoặc {rct, non_randomized}):
   - G8 G8-AUTO-07/08: thử nghiệm một nhánh, can thiệp có nhóm chứng không ngẫu nhiên (mã chuỗi «cohort») và mã
     «non_randomized» không bị đòi đăng ký lẫn tuyên bố chia sẻ dữ liệu (ICMJE §III.L.1, §III.L.3);
-  - đối chiếu xuyên cổng (TRDS 15) báo LỆCH CỨNG GIẢ khi bản đăng ký khai đúng «Interventional»;
-  - run_pipeline (K2) suy lại giá trị mong đợi từ mã trần — cùng lệch giả;
   - tám nguyên tắc đề cương (`_can_thiep`) bỏ các đòi hỏi của thử nghiệm can thiệp;
   - hồ sơ sau chấp thuận kết luận «không phải thử nghiệm» chỉ vì mã chuỗi là «cohort».
 Thêm: `placeholder_contract` bỏ lọt chữ giữ chỗ bỏ dấu chữ thường «[can xac nhan]».
+
+09/12/2026: phép so loại đăng ký TRDS 15 (đối chiếu xuyên cổng + run_pipeline K2) KHÔNG nối ở đây — nó phải đổi CÙNG
+bộ sinh bản đăng ký G2 (`g2_quality_gate.who_trds_values`), nếu không đề tài bán thực nghiệm/một nhánh bị chặn cụt ở G2
+(CI giả lập `cohort_quasi`/`cohort_mot_nhanh` đỏ trên 65e17913). Hai phía đó đi chung trong PR G2 phân loại thử nghiệm.
 
 Mọi ca dùng đề tài tổng hợp (không PII, không khoá thật). Mỗi mục `TN5-*` của `config/dot_bien_dinh_ky.json` khai tệp
 này làm test bắt. Cần bác sĩ kiểm chứng.
@@ -16,7 +18,6 @@ này làm test bắt. Cần bác sĩ kiểm chứng.
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,9 +33,7 @@ if str(TOOLS_DIR) not in sys.path:
 import bien_the_thiet_ke as BT  # noqa: E402
 import g8_quality_gate as G8Q  # noqa: E402
 import ho_so_sau_chap_thuan as HS  # noqa: E402
-import nhat_quan_xuyen_cong as NQ  # noqa: E402
 import placeholder_contract as PC  # noqa: E402
-import run_pipeline as RP  # noqa: E402
 import tam_nguyen_tac_de_cuong as TN  # noqa: E402
 
 from tests.test_g8_quality_gate import _evaluate, _meta, _row  # noqa: E402
@@ -136,95 +135,6 @@ def test_g8_cong_thuan_tap_khong_bi_doi():
     bao_cao = _evaluate(design_code="cohort", meta=_meta_g8_mot_nhanh(None))
     assert _row(bao_cao, "G8-AUTO-07")["status"] == "PASS", _row(bao_cao, "G8-AUTO-07")
     assert _row(bao_cao, "G8-AUTO-08")["status"] == "PASS", _row(bao_cao, "G8-AUTO-08")
-
-
-# ───────────────────────────────────────────────────────────── 3) đối chiếu xuyên cổng TRDS 15
-def _ghi(p: Path, v: Any) -> None:
-    p.write_text(v if isinstance(v, str) else json.dumps(v, ensure_ascii=False), encoding="utf-8", newline="\n")
-
-
-def _de_tai(tmp_path: Path, *, thiet_ke: str = "cohort", bien_the: Optional[str] = None,
-            g8: Optional[Dict[str, Any]] = None, loai_trds: str = "Interventional") -> Path:
-    out = tmp_path / "exports" / STUDY
-    out.mkdir(parents=True)
-    kc = "Tỷ lệ đạt đích HbA1c sau 6 tháng (biến DatDich_6T)"
-    g1: Dict[str, Any] = {"design": thiet_ke, "primary_outcome": {"name": kc}}
-    if bien_the:
-        g1[BT.KHOA_G1] = {"ma": bien_the}
-    gp: Dict[str, Any] = {"G0": {"primary_outcome": kc}, "G1": g1, "G3": {"confirmed_n": 120}}
-    if g8 is not None:
-        gp["G8"] = g8
-    _ghi(out / "study_meta.json", {"design_code": thiet_ke, "study_kind": "synthetic_test", "gate_params": gp})
-    _ghi(out / "G3_checkpoint.json", {"design_code": thiet_ke, "confirmed_n": 120, "alpha": 0.05, "power": 0.8})
-    _ghi(out / f"G2_REGISTRATION_DRAFT_{STUDY}.json", {"items": [
-        {"number": "15", "label": "Study Type", "value": str({"design": loai_trds})},
-        {"number": "17", "label": "Target Sample Size", "value": "120"}]})
-    return out
-
-
-def _tk(ket: Dict[str, Any]) -> Dict[str, Any]:
-    return next(k for k in ket["thong_so"] if k["ma"] == "thiet_ke")
-
-
-@pytest.mark.parametrize("bien_the, g8", [("single_arm", None), ("quasi_experimental", None),
-                                          (None, {"interventional": True})])
-def test_doi_chieu_thu_nghiem_tren_cohort_khai_interventional_la_khop(tmp_path, bien_the, g8):
-    tk = _tk(NQ.doi_chieu(_de_tai(tmp_path, bien_the=bien_the, g8=g8), STUDY))
-    assert tk["muc"] == NQ.MUC_KHOP, tk
-    assert tk["mong_doi_dang_ky"] == {"cohort": "interventional"}, tk
-
-
-def test_doi_chieu_thuan_tap_khai_interventional_van_lech_cung_va_chi_loi_ra(tmp_path):
-    tk = _tk(NQ.doi_chieu(_de_tai(tmp_path), STUDY))
-    assert tk["muc"] == NQ.MUC_LECH_CUNG, tk
-    assert "sửa bản đăng ký G2" in tk["ghi_chu"] and "gate_params.G8.interventional = true" in tk["ghi_chu"], tk
-    assert tk["mong_doi_dang_ky"] == {"cohort": "observational"}, tk
-
-
-def test_doi_chieu_thu_nghiem_mot_nhanh_khai_observational_la_lech_cung(tmp_path):
-    tk = _tk(NQ.doi_chieu(_de_tai(tmp_path, bien_the="single_arm", loai_trds="Observational"), STUDY))
-    assert tk["muc"] == NQ.MUC_LECH_CUNG, tk
-    # mong đợi Interventional ⇒ chỉ một lối ra: sửa đăng ký (không gợi ý khai interventional)
-    assert "gate_params.G8.interventional" not in tk["ghi_chu"], tk
-
-
-@pytest.mark.parametrize("tk, meta, mong", [
-    ("rct", None, "interventional"),
-    ("non_randomized", None, "interventional"),
-    ("cohort", None, "observational"),
-    ("cohort", _m("cohort", "single_arm"), "interventional"),
-    ("cohort", _m("cohort", g8={"interventional": True}), "interventional"),
-    ("cohort", _m("cohort", "before_after"), "observational"),
-    ("diagnostic", None, None),
-    ("diagnostic", _m("diagnostic", g8={"interventional": True}), "interventional"),
-])
-def test_loai_dang_ky_mong_doi(tk, meta, mong):
-    assert NQ.loai_dang_ky_mong_doi(tk, meta) == mong
-
-
-# ───────────────────────────────────────────────────────────── 4) run_pipeline K2 — tập nguồn con
-_NGUON_CON = [{"cong": "G1", "noi": "study_meta.gate_params.G1.design", "gia_tri": "cohort"},
-              {"cong": "G2", "noi": "đăng ký TRDS mục 15 (Study Type)", "gia_tri": "Interventional"}]
-
-
-@pytest.mark.parametrize("bang, lech", [
-    ({"cohort": "interventional"}, False),   # giá trị đã đọc biến thể ⇒ không lệch
-    ({"cohort": "observational"}, True),
-    (None, True),                            # thiếu bảng ⇒ suy từ mã trần (đường cũ)
-    ({"rct": "interventional"}, True),       # mã không có trong bảng ⇒ suy từ mã trần
-])
-def test_con_lech_trong_dung_bang_mong_doi_theo_ma(bang, lech):
-    k: Dict[str, Any] = {"ma": "thiet_ke", "nguon": _NGUON_CON + [{"cong": "G3", "noi": "G3_checkpoint.design_code",
-                                                                   "gia_tri": "cohort"}]}
-    if bang is not None:
-        k["mong_doi_dang_ky"] = bang
-    assert RP._con_lech_trong(k, _NGUON_CON) is lech
-
-
-def test_con_lech_trong_dung_ket_qua_doi_chieu_that(tmp_path):
-    """Đầu cuối: bảng do doi_chieu ghi được run_pipeline dùng lại — thử nghiệm một nhánh không bị quy lệch cho G1/G2."""
-    tk = _tk(NQ.doi_chieu(_de_tai(tmp_path, bien_the="single_arm"), STUDY))
-    assert RP._con_lech_trong(tk, _NGUON_CON) is False
 
 
 # ───────────────────────────────────────────────────────────── 5) tám nguyên tắc đề cương

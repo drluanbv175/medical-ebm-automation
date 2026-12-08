@@ -12634,75 +12634,11 @@
    "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
   },
   {
-   "ma": "TN5-NQ-01",
-   "chot": "[thử nghiệm ICMJE 5 nơi] loai_dang_ky_mong_doi: bỏ đọc la_can_thiep",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "        if BT.la_can_thiep(meta, tk)[0]:\n            return \"interventional\"",
-   "moi": "        if False:\n            return \"interventional\"",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
-   "ma": "TN5-NQ-02",
-   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu TRDS 15: mong đợi không đọc meta",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "        mong = loai_dang_ky_mong_doi(tk, meta)",
-   "moi": "        mong = loai_dang_ky_mong_doi(tk)",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
-   "ma": "TN5-NQ-03",
-   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu TRDS 15: bỏ lối ra khai interventional",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "            if mong == \"observational\":\n                cach_sua += (",
-   "moi": "            if False:\n                cach_sua += (",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
-   "ma": "TN5-NQ-04",
-   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu TRDS 15: gợi ý khai interventional cả khi mong đợi can thiệp",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "            if mong == \"observational\":\n                cach_sua += (",
-   "moi": "            if True:\n                cach_sua += (",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
-   "ma": "TN5-NQ-05",
-   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu: bảng mong đợi theo mã không đọc meta",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "    ket_tk[\"mong_doi_dang_ky\"] = {m: loai_dang_ky_mong_doi(m, meta) for m in sorted(x for x in ma_tk if x)}",
-   "moi": "    ket_tk[\"mong_doi_dang_ky\"] = {m: loai_dang_ky_mong_doi(m) for m in sorted(x for x in ma_tk if x)}",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
-   "ma": "TN5-NQ-06",
-   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu: không ghi bảng mong đợi",
-   "tep": "tools/nhat_quan_xuyen_cong.py",
-   "cu": "    ket_tk[\"mong_doi_dang_ky\"] = {m: loai_dang_ky_mong_doi(m, meta) for m in sorted(x for x in ma_tk if x)}",
-   "moi": "    pass",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
-   "ma": "TN5-RP-01",
-   "chot": "[thử nghiệm ICMJE 5 nơi] run_pipeline K2: bỏ bảng mong đợi, suy từ mã trần",
-   "tep": "tools/run_pipeline.py",
-   "cu": "                mong = bang[tk] if isinstance(bang, dict) and tk in bang else NQ.loai_dang_ky_mong_doi(tk)",
-   "moi": "                mong = NQ.loai_dang_ky_mong_doi(tk)",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
-   "ma": "TN5-RP-02",
-   "chot": "[thử nghiệm ICMJE 5 nơi] run_pipeline K2: tra bảng không kiểm mã có trong bảng",
-   "tep": "tools/run_pipeline.py",
-   "cu": "                mong = bang[tk] if isinstance(bang, dict) and tk in bang else NQ.loai_dang_ky_mong_doi(tk)",
-   "moi": "                mong = bang[tk] if isinstance(bang, dict) else NQ.loai_dang_ky_mong_doi(tk)",
-   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
-  },
-  {
    "ma": "TN5-TN-01",
-   "chot": "[thử nghiệm ICMJE 5 nơi] tám nguyên tắc _can_thiep: không đọc meta",
+   "chot": "[thử nghiệm ICMJE 5 nơi] tám nguyên tắc _can_thiep: chỉ xét mã {rct, non_randomized}, bỏ la_can_thiep",
    "tep": "tools/tam_nguyen_tac_de_cuong.py",
-   "cu": "    return NQ.loai_dang_ky_mong_doi(ctx.thiet_ke, ctx.meta) == \"interventional\"",
-   "moi": "    return NQ.loai_dang_ky_mong_doi(ctx.thiet_ke) == \"interventional\"",
+   "cu": "    return BT.la_can_thiep(ctx.meta if isinstance(ctx.meta, dict) else None, ctx.thiet_ke)[0]",
+   "moi": "    return ctx.thiet_ke in {\"rct\", \"non_randomized\"}",
    "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
   },
   {

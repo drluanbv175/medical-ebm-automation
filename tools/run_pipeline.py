@@ -755,10 +755,8 @@ def _con_lech_trong(k: Dict[str, Any], nguon: List[Dict[str, Any]]) -> bool:
             dang_ky = [n for n in nguon if "mục 15" in str(n.get("noi"))]
             if dang_ky and len(ma_tk) == 1:
                 tk = next(iter(ma_tk))
-                # 08/12/2026: giá trị mong đợi theo từng mã do nhat_quan_xuyen_cong tính (đã đọc biến thể thử nghiệm
-                # và lời khai G8.interventional) — suy lại từ mã trần sẽ báo lệch giả cho thử nghiệm một nhánh.
-                bang = k.get("mong_doi_dang_ky")
-                mong = bang[tk] if isinstance(bang, dict) and tk in bang else NQ.loai_dang_ky_mong_doi(tk)
+                mong = ("interventional" if tk in NQ.THIET_KE_CAN_THIEP
+                        else "observational" if tk in NQ.THIET_KE_QUAN_SAT else None)
                 thuc = NQ._loai_dang_ky(dang_ky[0].get("gia_tri"))
                 return bool(mong and thuc and mong != thuc)
             return False

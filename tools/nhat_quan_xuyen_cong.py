@@ -77,22 +77,6 @@ THIET_KE_CAN_THIEP = frozenset({"rct", "non_randomized"})
 THIET_KE_QUAN_SAT = frozenset({"case_control", "cohort", "cross_sectional", "case_report", "prediction"})
 # Nghiên cứu độ chính xác chẩn đoán: cơ quan đăng ký xếp khi Interventional khi Observational ⇒ chỉ CẦN XEM.
 THIET_KE_DANG_KY_MO_HO = frozenset({"diagnostic"})
-
-
-def loai_dang_ky_mong_doi(tk: Optional[str], meta: Optional[Dict[str, Any]] = None) -> Optional[str]:
-    """Loại nghiên cứu TRDS 15 mong đợi cho thiết kế `tk`: «interventional» / «observational» / None (không so).
-
-    08/12/2026 (khoá hệ G9, nối tiếp): bản cũ chỉ xét mã — thử nghiệm một nhánh, can thiệp có nhóm chứng không ngẫu
-    nhiên (mã chuỗi «cohort») hay đề tài PI khai `gate_params.G8.interventional = true` bị mong đợi «Observational» ⇒
-    bản đăng ký khai đúng «Interventional» bị báo LỆCH CỨNG GIẢ. Một nguồn `bien_the_thiet_ke.la_can_thiep`."""
-    if tk in THIET_KE_CAN_THIEP:
-        return "interventional"
-    if isinstance(meta, dict):
-        import bien_the_thiet_ke as BT  # noqa: PLC0415 — import lười
-
-        if BT.la_can_thiep(meta, tk)[0]:
-            return "interventional"
-    return "observational" if tk in THIET_KE_QUAN_SAT else None
 # Thông số mà G10 đòi phải SO ĐƯỢC (≥ 2 nơi) theo thiết kế — thiếu ⇒ REVIEW, không phải PASS im lặng.
 _KHONG_CO_CO_MAU = frozenset({"qualitative", "sr_ma", "systematic_review"})
 _KHONG_CO_KET_CUC = frozenset({"qualitative"})
@@ -749,18 +733,12 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
     ma_tk = {canon(n["gia_tri"]) for n in nguon_tk}
     if _co_that(loai) and len(ma_tk) == 1:
         tk = next(iter(ma_tk))
-        mong = loai_dang_ky_mong_doi(tk, meta)
+        mong = "interventional" if tk in THIET_KE_CAN_THIEP else ("observational" if tk in THIET_KE_QUAN_SAT else None)
         thuc = _loai_dang_ky(loai)
         ket_tk["nguon"].append({"cong": "G2", "noi": "đăng ký TRDS mục 15 (Study Type)", "gia_tri": loai})
         if mong and thuc and mong != thuc:
-            # Mong đợi quan sát mà đăng ký khai can thiệp: có thể đăng ký sai — HOẶC đề tài thật sự phân bổ tiến cứu
-            # vào can thiệp (khi đó là thử nghiệm theo ICMJE, PI khai gate_params.G8.interventional = true).
-            cach_sua = "sửa bản đăng ký G2"
-            if mong == "observational":
-                cach_sua += (", hoặc nếu nghiên cứu phân bổ tiến cứu người tham gia vào can thiệp thì PI khai "
-                             "gate_params.G8.interventional = true")
             ket_tk = _ket("thiet_ke", "Mã thiết kế", ket_tk["nguon"], MUC_LECH_CUNG,
-                          f"thiết kế «{tk}» nhưng đăng ký khai «{loai}» (mong đợi {mong.title()}) — {cach_sua}")
+                          f"thiết kế «{tk}» nhưng đăng ký khai «{loai}» (mong đợi {mong.title()}) — sửa bản đăng ký G2")
         elif mong and not thuc:
             ket_tk = _ket("thiet_ke", "Mã thiết kế", ket_tk["nguon"], _muc_cao_nhat([ket_tk["muc"], MUC_CAN_XEM]),
                           f"{ket_tk['ghi_chu']}; không đọc được loại nghiên cứu ở đăng ký («{loai}») — chủ nhiệm "
@@ -769,10 +747,6 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
             ket_tk = _ket("thiet_ke", "Mã thiết kế", ket_tk["nguon"], _muc_cao_nhat([ket_tk["muc"], MUC_CAN_XEM]),
                           f"{ket_tk['ghi_chu']}; nghiên cứu chẩn đoán khai «Interventional» ở đăng ký — đúng "
                           "khi có can thiệp theo đề cương (vd test quyết định xử trí), chủ nhiệm xác nhận")
-    # run_pipeline (K2) đánh giá lại lệch trên TẬP NGUỒN CON (các cổng phía trước) — tập con có thể chỉ còn một mã dù
-    # tập đủ có hai, nên ghi giá trị mong đợi cho TỪNG mã đã gặp (đã đọc biến thể thử nghiệm và lời khai G8), không để
-    # nơi kia suy lại từ mã trần (báo lệch giả cho thử nghiệm một nhánh/không ngẫu nhiên).
-    ket_tk["mong_doi_dang_ky"] = {m: loai_dang_ky_mong_doi(m, meta) for m in sorted(x for x in ma_tk if x)}
     ket.append(ket_tk)
 
     # 4) Kết cục chính.
