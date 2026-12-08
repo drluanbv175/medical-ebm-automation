@@ -9976,6 +9976,70 @@
    "cu": "    if _grade_violation:\n        errors.append(f\"R4",
    "moi": "    if False:\n        errors.append(f\"R4",
    "test": "tests/test_g0_guardrail_r4_r5_reverse_tautology_20260731.py"
+  },
+  {
+   "ma": "G0M-A8-CHUA-CHOT",
+   "chot": "[khoá hệ G0] AUTO-08 PICO đã chốt thì phải đối chiếu truy vấn",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if g0.get(\"pico_confirmed\") is not True:\n        return _criterion(\"G0-AUTO-08\"",
+   "moi": "    if True:\n        return _criterion(\"G0-AUTO-08\"",
+   "test": "tests/test_g0_truy_van_khai_niem_20261115.py"
+  },
+  {
+   "ma": "G0M-A8-THIEU",
+   "chot": "[khoá hệ G0] AUTO-08 khái niệm vắng trong truy vấn ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "            if q and not any(_co_trong_truy_van(t, q) for t in tn):",
+   "moi": "            if False:",
+   "test": "tests/test_g0_truy_van_khai_niem_20261115.py"
+  },
+  {
+   "ma": "G0M-A8-MAY-DICH",
+   "chot": "[khoá hệ G0] AUTO-08 truy vấn máy dịch mà khái niệm không đối chiếu được ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if khong_kiem and not pi_viet:",
+   "moi": "    if False:",
+   "test": "tests/test_g0_truy_van_khai_niem_20261115.py"
+  },
+  {
+   "ma": "G0M-A8-KET-REVIEW",
+   "chot": "[khoá hệ G0] AUTO-08 còn vấn đề ⇒ kết REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    return _criterion(\"G0-AUTO-08\", nhan, \"REVIEW\", \"; \".join(van_de) + ghi_loai, hanh)",
+   "moi": "    return _criterion(\"G0-AUTO-08\", nhan, \"PASS\", \"; \".join(van_de) + ghi_loai, hanh)",
+   "test": "tests/test_g0_truy_van_khai_niem_20261115.py"
+  },
+  {
+   "ma": "G0M-A8-CTGOV",
+   "chot": "[khoá hệ G0] AUTO-08 đối chiếu cả truy vấn ClinicalTrials.gov",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if isinstance(rc, Mapping) and rc.get(\"query\"):\n        truy_van[\"ClinicalTrials.gov\"]",
+   "moi": "    if False:\n        truy_van[\"ClinicalTrials.gov\"]",
+   "test": "tests/test_g0_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G0M-A8-MIEN",
+   "chot": "[khoá hệ G0] AUTO-08 miễn trừ chỉ cho đề tài đã ký trước mốc luật",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if mien:\n        return _criterion(\"G0-AUTO-08\"",
+   "moi": "    if True:\n        return _criterion(\"G0-AUTO-08\"",
+   "test": "tests/test_g0_truy_van_khai_niem_20261115.py"
+  },
+  {
+   "ma": "G0M-A8-RO-I-O",
+   "chot": "[khoá hệ G0] AUTO-08 token của khái niệm khác không phủ hộ",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": " and x.lower() not in khac:",
+   "moi": ":",
+   "test": "tests/test_g0_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G0M-A8-PI-VIET",
+   "chot": "[khoá hệ G0] AUTO-08 chỉ truy vấn PI tự viết mới được ghi chú thay vì REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    pi_viet = bool(str(meta.get(\"query_en\") or \"\").strip()) or pi_khai",
+   "moi": "    pi_viet = True",
+   "test": "tests/test_g0_truy_van_khai_niem_20261115.py"
   }
  ]
 }

@@ -210,3 +210,26 @@ def test_g0m_r1c_khong_tra_duoc_khong_mac_dinh_ok(monkeypatch):
     kq = R0.guardrail_check_g0(_artifact_text(), {"all_pmids": ["30000001"]})
     assert not any(e.startswith("R1C") for e in kq["errors"]), kq["errors"]
     assert any("0 ok" in w and "1 chưa kiểm được" in w for w in kq["warnings"]), kq["warnings"]
+
+
+# ── G0-AUTO-08 — truy vấn phủ khái niệm PICO ────────────────────────────────────────────────────────────────────────
+def test_g0m_a8_truy_van_clinicaltrials_thieu_khai_niem_thi_review():
+    """Truy vấn PubMed đủ khái niệm nhưng truy vấn ClinicalTrials.gov thiếu can thiệp ⇒ REVIEW, nêu đúng nguồn."""
+    cp = _checkpoint(registry_check={"checked": True, "n_trials": 46, "n_active": 16,
+                                     "query": "heart failure preserved ejection fraction"})
+    a8 = _row(_cham_g0(_confirmed_g0_meta(), cp=cp), "G0-AUTO-08")
+    assert a8["status"] == "REVIEW" and "vắng trong truy vấn ClinicalTrials.gov" in a8["evidence"], a8
+    cp["registry_check"]["query"] += " dapagliflozin"
+    assert _row(_cham_g0(_confirmed_g0_meta(), cp=cp), "G0-AUTO-08")["status"] == "PASS"
+
+
+def test_g0m_a8_token_cua_khai_niem_khac_khong_phu_ho():
+    """Token Latin «FIB-4» nằm ở cả I lẫn câu kết cục: không được dùng để phủ hộ O (và ngược lại) khi truy vấn do máy
+    dịch — nếu không, truy vấn chỉ có «FIB-4» sẽ được coi là phủ cả kết cục «độ chính xác»."""
+    g0 = _confirmed_g0_meta()
+    g0["intervention"] = "Chỉ số FIB-4 tính tại phòng khám"
+    g0["primary_outcome"] = "Độ chính xác của FIB-4"
+    g0.pop("khai_niem_tim_kiem")
+    cp = _checkpoint(base_query="heart failure preserved ejection fraction FIB-4")
+    a8 = _row(_cham_g0(g0, cp=cp), "G0-AUTO-08")
+    assert a8["status"] == "REVIEW" and "không đối chiếu được I, O" in a8["evidence"], a8
