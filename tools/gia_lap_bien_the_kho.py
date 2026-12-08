@@ -4518,8 +4518,13 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
         "checklist": "TREND (nghiên cứu can thiệp không ngẫu nhiên)", "checklist_dat": "20/22 mục (91%)",
         "checklist_thieu": "mục 16 (số phân tích theo giai đoạn, người mất dấu), mục 20 (diễn giải theo nguồn sai "
                            "lệch)"}
-    hs["tham_so_G8"] = {**hs["tham_so_G8"],
-                        "primary_outcome": "Đáp ứng huyết áp tâm thu sau 6 tháng (dap_ung)"}
+    # 08/12/2026 (khoá hệ G8): kịch bản kế thừa tham số của trước–sau, nơi PI khai `interventional: False` (chương trình
+    # do phòng khám triển khai). Một nhánh thì NGHIÊN CỨU phân bổ tiến cứu người tham gia vào can thiệp ⇒ là thử nghiệm
+    # theo ICMJE («with or without concurrent comparison or control groups») — PI khai đúng là True; để lời khai kế thừa
+    # thì G8-AUTO-07 báo mâu thuẫn (đúng luật). Sửa FIXTURE cho hợp lệ, không nới luật chấm.
+    hs["tham_so_G8"] = {**{k: v for k, v in hs["tham_so_G8"].items() if k != "interventional"},
+                        "primary_outcome": "Đáp ứng huyết áp tâm thu sau 6 tháng (dap_ung)",
+                        "interventional": True}
     hs["dac_ta_G10"] = {
         **hs["dac_ta_G10"],
         "bias_risks": "Không có nhóm chứng (xu hướng chung, sự kiện đồng thời); hồi quy về trung bình; mất dấu",
