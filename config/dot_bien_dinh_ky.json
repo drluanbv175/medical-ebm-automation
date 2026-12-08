@@ -11616,6 +11616,390 @@
    "cu": "checkpoint_hashes_ok if lock else 'chưa có'",
    "moi": "checkpoint_hashes_ok",
    "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-KHONG-AP-DUNG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 khai không áp dụng có lý do ⇒ PASS",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if _ly_do_khong_ap_dung(sv.get(\"not_applicable_reason\")):\n        return _criterion(\"G5-AUTO-16\"",
+   "moi": "    if False:\n        return _criterion(\"G5-AUTO-16\"",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-LY-DO-NGUONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] lý do không áp dụng ≥ 20 ký tự (biên)",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "len(str(value).strip()) >= LY_DO_KHONG_AP_DUNG_TOI_THIEU",
+   "moi": "len(str(value).strip()) > LY_DO_KHONG_AP_DUNG_TOI_THIEU",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-LY-DO-O-TRONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] lý do là ô [CẦN…] không tính",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    return PC.co_noi_dung_that(value) and len(str(value).strip())",
+   "moi": "    return len(str(value).strip())",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-TRUONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 đòi mã biên bản thẩm định",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "for k in (\"system\", \"version\", \"evidence_ref\") if not PC.co_noi_dung_that(sv.get(k))]",
+   "moi": "for k in (\"system\", \"version\") if not PC.co_noi_dung_that(sv.get(k))]",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-COMPLETED",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 đòi completed=true",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if sv.get(\"completed\") is not True:\n        thieu.insert(0, \"completed=true\")",
+   "moi": "    if False:\n        thieu.insert(0, \"completed=true\")",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-NGAY",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 ngày thẩm định sai/tương lai",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    loi_ngay = _ngay_hop_le(sv.get(\"validated_at\"))\n    if loi_ngay:",
+   "moi": "    loi_ngay = _ngay_hop_le(sv.get(\"validated_at\"))\n    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-CO-DU-LIEU",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 thiếu khi đã có dữ liệu ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        return _criterion(\"G5-AUTO-16\", nhan, \"BLOCK\" if has_real_data else \"REVIEW\",",
+   "moi": "        return _criterion(\"G5-AUTO-16\", nhan, \"REVIEW\",",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-MOC-NAP-DU-PHONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 đọc imported_at khi thiếu UTC",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        moc_nap = _moc_utc(intake.get(\"imported_at_utc\") or intake.get(\"imported_at\"))",
+   "moi": "        moc_nap = _moc_utc(intake.get(\"imported_at_utc\"))",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-SAU-NAP",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 thẩm định cùng ngày nạp vẫn đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if ngay_tham_dinh > ngay_nap:",
+   "moi": "        if ngay_tham_dinh >= ngay_nap:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-SAU-NAP-CHAN",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 thẩm định sau ngày nạp ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if ngay_tham_dinh > ngay_nap:",
+   "moi": "        if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-CO-INTAKE",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 so với mốc nạp khi có intake",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    bang_chung = f\"{he} {ban} thẩm định {ngay_tham_dinh}\"\n    if intake:",
+   "moi": "    bang_chung = f\"{he} {ban} thẩm định {ngay_tham_dinh}\"\n    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A16-MOC-HONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-16 không đọc được mốc nạp ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if moc_nap is None:\n            return _criterion(\"G5-AUTO-16\", nhan, \"REVIEW\",",
+   "moi": "        if moc_nap is None:\n            return _criterion(\"G5-AUTO-16\", nhan, \"PASS\",",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-GO-MU-MOC",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] bản ghi gỡ mù đòi mốc đọc được",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if moc is None:\n        loi.append(\"unblinded_at_utc không đọc được\")",
+   "moi": "    if False:\n        loi.append(\"unblinded_at_utc không đọc được\")",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-GO-MU-TRUONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] bản ghi gỡ mù đòi evidence_ref",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    for k in (\"authorised_by_role\", \"evidence_ref\"):\n        if not PC.co_noi_dung_that(rec.get(k)):",
+   "moi": "    for k in (\"authorised_by_role\",):\n        if not PC.co_noi_dung_that(rec.get(k)):",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-RCT-PHAI-KHAI",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] RCT phải khai applicable",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if thiet_ke in THIET_KE_PHAN_BO and not isinstance(ap_dung, bool):",
+   "moi": "    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-O-KHUON",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] applicable là ô khuôn không bao giờ PASS",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if ap_dung is not None and not isinstance(ap_dung, bool):",
+   "moi": "    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-RCT-LY-DO",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] RCT khai không làm mù phải có lý do",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if thiet_ke in THIET_KE_PHAN_BO and not _ly_do_khong_ap_dung(bl.get(\"not_applicable_reason\")):",
+   "moi": "        if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-CO-DU-LIEU",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-15 thiếu khi đã có dữ liệu ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    xau = \"BLOCK\" if has_real_data else \"REVIEW\"",
+   "moi": "    xau = \"REVIEW\"",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-RA-SOAT-XONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-15 đòi rà soát mù đã xong",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if bl.get(\"blind_review_completed\") is not True:",
+   "moi": "    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-RA-SOAT-NGAY",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-15 ngày rà soát mù hợp lệ",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    loi_ngay = _ngay_hop_le(bl.get(\"blind_review_at\"))\n    if loi_ngay:",
+   "moi": "    loi_ngay = _ngay_hop_le(bl.get(\"blind_review_at\"))\n    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-TRUONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-15 đòi kế hoạch gỡ mù",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    for k in (\"evidence_ref\", \"unblinding_plan\"):",
+   "moi": "    for k in (\"evidence_ref\",):",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-SU-KIEN-DANH-SACH",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] unblinding_events phải là danh sách",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not isinstance(su_kien, list):",
+   "moi": "    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-SU-KIEN-AT",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] gỡ mù khẩn cấp đòi mốc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if _ngay_hop_le(ev.get(\"at\")) or not PC.co_noi_dung_that(ev.get(\"reason\")) \\",
+   "moi": "        if False or not PC.co_noi_dung_that(ev.get(\"reason\")) \\",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-SU-KIEN-LY-DO",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] gỡ mù khẩn cấp đòi lý do",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if _ngay_hop_le(ev.get(\"at\")) or not PC.co_noi_dung_that(ev.get(\"reason\")) \\",
+   "moi": "        if _ngay_hop_le(ev.get(\"at\")) or False \\",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-SU-KIEN-BANG-CHUNG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] gỡ mù khẩn cấp đòi bằng chứng",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "                or not PC.co_noi_dung_that(ev.get(\"evidence_ref\")):",
+   "moi": "                or False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-DA-GO-MU",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] khoá khi đã gỡ mù ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if trang_thai and trang_thai != \"chua_go_mu\":",
+   "moi": "    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-TRANG-THAI-TRONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] status_at_lock bắt buộc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif not trang_thai:",
+   "moi": "    elif False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-RA-SOAT-SAU-KHOA",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] rà soát mù cùng ngày khoá vẫn đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if ngay_ra > moc_khoa.astimezone().date():",
+   "moi": "        if ngay_ra >= moc_khoa.astimezone().date():",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-RA-SOAT-SAU-KHOA-CHAN",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] rà soát mù sau ngày khoá ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if ngay_ra > moc_khoa.astimezone().date():",
+   "moi": "        if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-CO-BAN-GHI",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] bản ghi gỡ mù được chấm",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if go_mu[\"co\"]:",
+   "moi": "    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-GO-MU-CHUA-KHOA",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] gỡ mù khi chưa khoá ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            if moc_khoa is None:\n                vi_pham.append",
+   "moi": "            if False:\n                vi_pham.append",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-GO-MU-SAU-KHOA",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] gỡ mù phải SAU mốc khoá (không trùng)",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            elif not moc > moc_khoa:",
+   "moi": "            elif not moc >= moc_khoa:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-SAP-TRUOC-GO-MU",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] SAP ký TRƯỚC mốc gỡ mù (không trùng)",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            if sap_dau is None or not moc > sap_dau:",
+   "moi": "            if sap_dau is None or not moc >= sap_dau:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-SAP-CHUA-KY",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] SAP chưa ký ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            if sap_dau is None or not moc > sap_dau:",
+   "moi": "            if sap_dau is not None and not moc > sap_dau:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-SAP-CONG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] mốc SAP lấy từ sổ cái G4",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            sap_dau, _ = _moc_ky_so_cai(study, \"G4\",",
+   "moi": "            sap_dau, _ = _moc_ky_so_cai(study, \"G2\",",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-VI-PHAM",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] vi phạm giữ mù ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if vi_pham:\n        return _criterion(\"G5-AUTO-15\", nhan, \"BLOCK\"",
+   "moi": "    if False:\n        return _criterion(\"G5-AUTO-15\", nhan, \"BLOCK\"",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-A15-THIEU",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] khai thiếu giữ mù ⇒ không PASS",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if thieu:\n        return _criterion(\"G5-AUTO-15\", nhan, xau,",
+   "moi": "    if False:\n        return _criterion(\"G5-AUTO-15\", nhan, xau,",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-CHUA-GHI-AP-DUNG",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] không làm mù thì không chặn phân tích",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if bl.get(\"applicable\") is not True:\n        return None",
+   "moi": "    if False:\n        return None",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-CHUA-GHI-LOI",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] bản ghi gỡ mù thiếu trường vẫn chặn",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not go_mu[\"co\"] or go_mu[\"loi\"]:",
+   "moi": "    if not go_mu[\"co\"]:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-GC-CHAN",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] chốt phân tích dùng chung chặn khi chưa ghi gỡ mù",
+   "tep": "tools/gate_contract.py",
+   "cu": "    if _ly_do_mu:\n        blockers.append(_ly_do_mu)",
+   "moi": "    if False:\n        blockers.append(_ly_do_mu)",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-GC-IMPORT",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] không nạp được bộ chấm G5 ⇒ chặn (fail-closed)",
+   "tep": "tools/gate_contract.py",
+   "cu": "        _ly_do_mu = \"go_mu_khong_do_duoc: không nạp được g5_quality_gate\"",
+   "moi": "        _ly_do_mu = None",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-THIET-KE-NOI",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] AUTO-15 đọc mã thiết kế thật của đề tài",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    _thiet_ke = str(GC.resolve_design_code(out_dir, default=\"\")[0] or \"\").strip().lower()\n    automatic.append(tieu_chi_giu_mu",
+   "moi": "    _thiet_ke = \"\"\n    automatic.append(tieu_chi_giu_mu",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-PHIEN-BAN",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] hợp đồng chất lượng G5-2026.3",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "QUALITY_CONTRACT_VERSION = \"G5-2026.3\"",
+   "moi": "QUALITY_CONTRACT_VERSION = \"G5-2026.2\"",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-PHAN-BO",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] rct là thiết kế có phân bổ",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "THIET_KE_PHAN_BO = frozenset({\"rct\"})",
+   "moi": "THIET_KE_PHAN_BO = frozenset()",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-KHUON-KHONG-PHAN-BO",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] khuôn RCT không tự ghi «không áp dụng»",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if thiet_ke and thiet_ke not in G5Q.THIET_KE_PHAN_BO:",
+   "moi": "    if thiet_ke:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-KHUON-KHONG-PHAN-BO-GHI",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] khuôn thiết kế không phân bổ ghi sẵn «không áp dụng»",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if thiet_ke and thiet_ke not in G5Q.THIET_KE_PHAN_BO:",
+   "moi": "    if False:",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-KHUON-NANG-2026-2",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] hồ sơ 2026.2 được nâng lên 2026.3",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "hien_co.get(\"schema_version\") in (\"G5-OPS-2026.1\", \"G5-OPS-2026.2\")",
+   "moi": "hien_co.get(\"schema_version\") in (\"G5-OPS-2026.1\",)",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
+  },
+  {
+   "ma": "G5M3-KHUON-THIET-KE",
+   "chot": "[G5-2026.3 «duyệt A» 08/12] khuôn mới mang mã thiết kế vào mục giữ mù",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "        **_muc_van_hanh_2026_3(design_code),",
+   "moi": "        **_muc_van_hanh_2026_3(),",
+   "test": "tests/test_g5_chuan_2026_3_20261208.py"
   }
  ]
 }

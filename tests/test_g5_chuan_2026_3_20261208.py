@@ -142,6 +142,15 @@ def test_a15_thiet_ke_rct_thieu_applicable_la_review_block(tmp_path):
     assert _cham15(tmp_path, {}, co_du_lieu=True)["status"] == "BLOCK"
 
 
+def test_a15_rct_bo_trong_applicable_ma_co_ly_do_van_khong_dat(tmp_path):
+    """RCT phải KHAI applicable (true/false); có sẵn lý do «không áp dụng» mà bỏ trống applicable không được coi là đã
+    khai nhãn mở — tránh hồ sơ thiếu quyết định mù lọt qua bằng một câu lý do (đột biến G5M3-A15-RCT-PHAI-KHAI)."""
+    payload = {"blinding": {"not_applicable_reason": "Nhãn mở — so sánh tư vấn với chăm sóc thường"}}
+    r = _cham15(tmp_path, payload)
+    assert r["status"] == "REVIEW" and "chưa khai blinding.applicable" in r["evidence"], r
+    assert _cham15(tmp_path, payload, co_du_lieu=True)["status"] == "BLOCK"
+
+
 def test_a15_applicable_la_o_khuon_khong_bao_gio_pass(tmp_path):
     payload = {"blinding": {"applicable": "[CẦN true/false — RCT bắt buộc khai]"}}
     assert _cham15(tmp_path, payload, thiet_ke="")["status"] == "REVIEW"
