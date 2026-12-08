@@ -19,6 +19,7 @@
 | G1-AUTO-05 | Đủ bộ A1b/A2/A2b/A13/A13b và các phần bắt buộc | PASS | 5/5 artifact có mặt và qua kiểm cấu trúc |
 | G1-AUTO-07 | Đề cương lõi không còn ô trống thuộc phạm vi G1 (dòng hoãn cho cổng sau được bỏ qua) | PASS | mọi dòng thuộc G1 của PHẦN 0 đã có nội dung |
 | G1-AUTO-06 | Có định danh PMID/DOI khớp chuỗi trong Evidence Ledger (CHƯA xác minh qua PubMed/Crossref — việc đó thuộc cổng A12 kiem-chung-trich-dan) | PASS | 57 PMID/DOI được thu, ledger_traceable=True (khớp CHUỖI, KHÔNG gọi PubMed để xác minh tồn tại) |
+| G1-AUTO-08 | Sổ rủi ro phủ khâu phân tích số liệu và khâu khống chế sai lệch | PASS | «phân tích số liệu»: R8; «khống chế sai lệch»: R4, R9 |
 
 ## Xác nhận người thật
 | Mã | Tiêu chí | Trạng thái | Bằng chứng |
@@ -30,7 +31,7 @@
 | G1-HUMAN-05 | Estimand đủ 5 thuộc tính khi là RCT | PASS | N/A cho thiết kế không phải RCT |
 | G1-HUMAN-06 | Đề cương lõi, kiểm soát sai lệch và tính khả thi được xác nhận | PASS | protocol_core_confirmed=True; bias_controls_confirmed=True; feasibility_confirmed=True |
 | G1-HUMAN-07 | Khoảng trống và nội dung trích dẫn đã được người thật đọc lại | PASS | evidence_review_confirmed=True; identifiers=57 |
-| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | REVIEW | reviewed_by_role=pi; reviewed_at=2026-11-29T14:56:24+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận bc3d57b0d6e08644 ≠ hiện tại 290d121ede21ed84) — chủ nhiệm đọc lại rồi xác nhận lại |
+| G1-HUMAN-08 | Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung | PASS | reviewed_by_role=pi; reviewed_at=2026-12-08T19:25:57+07:00; xác nhận gắn đúng nội dung hiện tại |
 
 ## Manifest artifact
 | Artifact | Đường dẫn | SHA-256 |
@@ -50,6 +51,15 @@
 | ICH E6(R3) Annex 2 Step 4 | Thử nghiệm có yếu tố phi tập trung, pragmatic và/hoặc RWD | https://database.ich.org/sites/default/files/ICH_E6%28R3%29_Annex%202_Guideline_Step%204_2026_0603_0.pdf |
 | PRISMA-P 2015 | Protocol tổng quan hệ thống | DOI:10.1186/2046-4053-4-1 |
 | ICH E6(R3) | Quality-by-design và GCP cho thử nghiệm lâm sàng | https://www.ema.europa.eu/en/ich-e6-good-clinical-practice-scientific-guideline |
+| ICH E8(R1) — General considerations for clinical studies | NTC-G1-1/2: thiết kế phù hợp mục đích, chất lượng từ khâu thiết kế | https://www.ema.europa.eu/en/scientific-guidelines/ich-e8-general-considerations-clinical-studies |
+| ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis | NTC-G1-3: estimand và biến cố xen giữa định trước trong đề cương | https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf |
+| STROBE (von Elm và cs., 2007) | NTC-G1-4: chuẩn báo cáo cho thiết kế quan sát | PMID:18064739; DOI:10.1016/S0140-6736(07)61602-X |
+| STARD 2015 | NTC-G1-4: chuẩn báo cáo cho nghiên cứu độ chính xác chẩn đoán | PMID:26511519; DOI:10.1136/bmj.h5527 |
+| TRIPOD+AI (2024) | NTC-G1-4: chuẩn báo cáo cho mô hình dự báo | PMID:38626948; DOI:10.1136/bmj-2023-078378 |
+| PRISMA 2020 | NTC-G1-4: chuẩn báo cáo cho tổng quan hệ thống | PMID:33782057; DOI:10.1136/bmj.n71 |
+| GRAMMS (O'Cathain và cs., 2008) | NTC-G1-4: chuẩn báo cáo cho nghiên cứu hỗn hợp định tính–định lượng | PMID:18416914; DOI:10.1258/jhsrp.2007.007074 |
+| Singapore Statement on Research Integrity (2010) | NTC-G1-5: trung thực trong trích dẫn và trình bày | PMID:21390871; DOI:10.1080/08989621.2011.557296 |
+| ICMJE Recommendations (Updated January 2026) | NTC-G1-5: trích dẫn chính xác, nguồn kiểm chứng được | https://www.icmje.org/recommendations/ |
 
 ## Giới hạn phán định
 PASS_G1_CONFIRMED chỉ xác nhận thiết kế/reporting map và bộ artifact G1 theo bằng chứng đã ghi; không thay IRB, khóa SAP, dữ liệu thật hoặc thẩm định khoa học độc lập. Checklist báo cáo đánh giá tính đầy đủ của mô tả, không tự chứng minh chất lượng thiết kế hay thực hiện.
