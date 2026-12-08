@@ -163,7 +163,7 @@
     }
    ],
    "lenh": "GIA_LAP_TRON_VONG=1 python -m pytest tests/test_gia_lap_bien_the_kho_20261116.py",
-   "gioi_han": "17 phương pháp máy không tự chạy (hop_dong_sap.NGOAI_PHAM_VI) — hệ khai minh bạch và chỉ đường R; G5–G10 mới chứng minh trên giả lập, chưa trên đề tài thật",
+   "gioi_han": "18 phương pháp máy không tự chạy (hop_dong_sap.NGOAI_PHAM_VI) — hệ khai minh bạch và chỉ đường R; G5–G10 mới chứng minh trên giả lập, chưa trên đề tài thật",
    "viec": 3
   },
   {
@@ -336,7 +336,7 @@
     }
    ],
    "lenh": "python3 tools/g6_quality_gate.py --study <mã>",
-   "gioi_han": "17 phương pháp ngoài phạm vi máy (hop_dong_sap.NGOAI_PHAM_VI) — khai minh bạch, chỉ đường R; KHÔNG làm Đ5b (bác sĩ 05/12)",
+   "gioi_han": "18 phương pháp ngoài phạm vi máy (hop_dong_sap.NGOAI_PHAM_VI) — khai minh bạch, chỉ đường R; KHÔNG làm Đ5b (bác sĩ 05/12)",
    "viec": 2
   },
   {

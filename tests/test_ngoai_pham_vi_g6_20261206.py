@@ -39,7 +39,7 @@ def _ma(sap4: str) -> list[str]:
 # ───────────────────────────── (a) bảng máy đọc nhất quán ─────────────────────────────
 def test_bang_ngoai_pham_vi_nhat_quan():
     ma = [m for m, _, _ in HD.NGOAI_PHAM_VI]
-    assert len(ma) == len(set(ma)) == 17
+    assert len(ma) == len(set(ma)) == 18
     assert set(HD.GOI_Y_NGOAI_PHAM_VI) == set(ma) and all(HD.GOI_Y_NGOAI_PHAM_VI.values())
     # mọi mục có mẫu nhận diện script (thiếu ⇒ G6-AUTO-09 đỏ vĩnh viễn kể cả khi thống kê viên chạy đúng)
     assert set(G6Q._NGOAI_PHAM_VI_SCRIPT) == set(ma)
@@ -47,7 +47,7 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     assert not set(ma) & {ho for ho, _ in HD.HO_SAP}
     # mỗi mục hoặc có mẫu dò trực tiếp, hoặc là mục kết hợp dò trong phuong_phap_ngoai_pham_vi
     ket_hop = {"chon_poisson_nb", "nb_hon_hop", "iptw_nb", "iptw_song_con", "iptw_do_lap", "bland_altman_lap",
-               "dong_thuan_nhieu_pp"}
+               "dong_thuan_nhieu_pp", "mot_nhanh_nhieu_giai_doan"}
     assert set(HD._NPV_MAU) | ket_hop == set(ma) and not set(HD._NPV_MAU) & (ket_hop - {"nb_hon_hop"})
 
 
@@ -76,6 +76,10 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     ("Bland–Altman; giới hạn đồng thuận từ mô hình hỗn hợp tuyến tính, hệ số chặn ngẫu nhiên theo người",
      ["bland_altman_lap"]),
     ("Bland–Altman cho ba máy đo; ICC(A,1) đồng thuận", ["dong_thuan_nhieu_pp"]),
+    # 08/12/2026: một nhánh nhiều hơn hai giai đoạn — bộ máy chỉ suy luận Simon 1–2 giai đoạn
+    ("Thử nghiệm một nhánh ba giai đoạn; kiểm định nhị thức chính xác một phía so với p0",
+     ["mot_nhanh_nhieu_giai_doan"]),
+    ("Single-arm multi-stage design (Fleming 1982)", ["mot_nhanh_nhieu_giai_doan"]),
     ("Limits of agreement among more than two methods", ["dong_thuan_nhieu_pp"]),
     ("Bland–Altman; hồi quy Passing–Bablok; hồi quy Deming", ["passing_bablok", "deming"]),
     ("Bland–Altman và hệ số tương hợp Lin (CCC)", ["ccc_lin"]),

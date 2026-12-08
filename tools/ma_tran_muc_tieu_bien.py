@@ -82,9 +82,12 @@ COT_BAT_BUOC = ("muc_tieu", "khai_niem", "vai_tro", "bien", "kieu")
 #: (tham chiếu đang dùng) trên cùng người, cùng đại lượng với kết cục chính (giá trị đo bằng phương pháp cần đánh giá).
 #: G6 lấy cặp này cho Bland–Altman + ICC(A,1) (hiệu = kết cục chính − phép đo so sánh), không đưa vào mô hình như hiệp
 #: biến và không đoán cặp theo tên biến.
+#: 08/12/2026 (việc 3 — trọn vòng thử nghiệm một nhánh): «giai_doan» — GIAI ĐOẠN TUYỂN (1/2) của thiết kế hai giai đoạn
+#: Simon. G6 đếm số đáp ứng giai đoạn 1 theo cột này để áp quy tắc dừng đã khoá và suy luận theo thứ tự giai đoạn
+#: (Koyama & Chen 2008, PMID 17960777); không đưa vào mô hình như hiệp biến, không vào Bảng 1.
 VAI_TRO = frozenset({"ket_cuc_chinh", "ket_cuc_phu", "phoi_nhiem", "yeu_to", "hiep_bien", "phan_tang", "thoi_gian",
                      "su_kien", "mo_ta", "cum", "trong_so", "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep",
-                     "bien_ghep", "do_truoc", "ton_hai", "lan_do", "phep_do_so_sanh"})
+                     "bien_ghep", "do_truoc", "ton_hai", "lan_do", "phep_do_so_sanh", "giai_doan"})
 KIEU = frozenset({"nhi_phan", "danh_dinh", "thu_tu", "lien_tuc", "dem", "ngay", "thoi_gian_den_su_kien", "van_ban"})
 
 #: Mốc luật (bác sĩ duyệt). Cổng đã KÝ trước mốc (G4 hoặc G10) không bị hạ cấp ở G3 — luật mới không hạ cấp quyết
@@ -726,7 +729,7 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
                           "hiep_bien": [], "phan_tang": [], "thoi_gian": None, "su_kien": None, "cum": None,
                           "trong_so": None, "mo_ta": [], "dinh_nghia_thay_the": [], "tuan_thu_de_cuong": None,
                           "bo_ghep": None, "bien_ghep": [], "do_truoc": {}, "ton_hai": [], "lan_do": {},
-                          "phep_do_so_sanh": None}
+                          "phep_do_so_sanh": None, "giai_doan": None}
     dong = list(dong)
     for r in dong:
         v, b = r.get("vai_tro"), str(r.get("bien") or "").strip()
@@ -734,7 +737,8 @@ def vai_tro_tu_dong(dong: Iterable[Mapping[str, str]]) -> Dict[str, Any]:
             continue
         if v == "ket_cuc_chinh":
             ra["ket_cuc"], ra["ket_cuc_kieu"] = b, r.get("kieu")
-        elif v in ("thoi_gian", "su_kien", "cum", "trong_so", "tuan_thu_de_cuong", "bo_ghep", "phep_do_so_sanh"):
+        elif v in ("thoi_gian", "su_kien", "cum", "trong_so", "tuan_thu_de_cuong", "bo_ghep", "phep_do_so_sanh",
+                   "giai_doan"):
             ra[v] = ra[v] or b
         elif v in ra and isinstance(ra[v], list) and b not in ra[v]:
             ra[v].append(b)

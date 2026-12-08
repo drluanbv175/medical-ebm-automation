@@ -1546,6 +1546,32 @@ def _gia_dinh_bat_cheo(n: Nguon, bt: Dict[str, Any]) -> List[str]:
     return [n.td.thay(cau + (f"; căn cứ: {nguon}." if nguon else "."))]
 
 
+def _gia_dinh_mot_nhanh(n: Nguon, bt: Dict[str, Any]) -> List[str]:
+    """Câu giả định của bộ tính Simon (08/12/2026 — trọn vòng single_arm; STROBE/TREND mục 10: cỡ mẫu phải nêu phương
+    pháp và tham số): tỷ lệ đáp ứng không chấp nhận p0, mong muốn p1, α một phía và lực mẫu đích lấy từ
+    `co_mau.tham_so` G3 đã tính lại; căn cứ là `co_mau.nguon` PI khai (PMID ⇒ số trích dẫn). Không phải một nhánh hoặc
+    thiếu p0/p1 ⇒ []."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    if str(bt.get("ma") or "") != "single_arm":
+        return []
+    cm = BTTK.khoi(n.meta).get("co_mau")
+    cm = cm if isinstance(cm, dict) else {}
+    ts = bt.get("tham_so") if isinstance(bt.get("tham_so"), dict) else cm.get("tham_so")
+    ts = ts if isinstance(ts, dict) else {}
+    p0, p1 = ts.get("p0"), ts.get("p1")
+    if not isinstance(p0, (int, float)) or not isinstance(p1, (int, float)):
+        return []
+    a = ts.get("alpha") if isinstance(ts.get("alpha"), (int, float)) else 0.05
+    b = ts.get("beta") if isinstance(ts.get("beta"), (int, float)) else 0.20
+    loai = "tối ưu (kỳ vọng cỡ mẫu nhỏ nhất khi π = p0)" if ts.get("loai", "toi_uu") == "toi_uu" else \
+        "minimax (cỡ mẫu tối đa nhỏ nhất)"
+    cau = (f"Thiết kế hai giai đoạn {loai}, giả định tỷ lệ đáp ứng không chấp nhận p0 = {_so(p0, 3)} và mong muốn p1 = "
+           f"{_so(p1, 3)}, α một phía = {_so(a, 3)}, lực mẫu đích {_so(100 * (1 - b), 1)}%")
+    nguon = lam_sach(str(cm.get("nguon") or "")).rstrip(".")
+    return [n.td.thay(cau + (f"; căn cứ: {nguon}." if nguon else "."))]
+
+
 def doan_co_mau(n: Nguon) -> List[str]:
     """Đoạn cỡ mẫu tiếng Việt dựng từ con số G3 đã chốt (không chép khối «dán đề cương» còn lời dặn dòng lệnh)."""
     c, g3, td = n.g3cp, n.g3, n.td
@@ -1618,6 +1644,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
         elif isinstance(icc, (int, float)):
             dong.append(f"Giả định hệ số tương quan nội cụm (ICC) bằng {_so(icc, 3)}.")
         dong += _gia_dinh_bat_cheo(n, bt)
+        dong += _gia_dinh_mot_nhanh(n, bt)
         # 06/12/2026 (GRRAS 2011 mục 6, M5 trọn vòng): đoạn cỡ mẫu nêu số người đánh giá và số lần đo lặp đã định —
         # lời khai `nguoi_do_lap_lai` của khối biến thể (PI khai; vắng thì không viết, K17 GRRAS 6 báo thiếu)
         nd = BTTK.khoi(n.meta).get("nguoi_do_lap_lai")
@@ -2441,7 +2468,11 @@ def khoi_can_thiep_truoc_sau(n: "Nguon") -> List[str]:
     nhiễm; điều kiện so sánh là lần đo lúc vào) và bỏ trống các yếu tố TREND 2004 mục 4 (nội dung, người thực hiện,
     cách và nơi chuyển tải, liều–thời lượng, hoạt động tăng tuân thủ), mục 8 (đơn vị và cách phân bổ) và mục 9 (làm
     mù). Câu phân bổ là sự thật cấu trúc của biến thể (`bien_the_thiet_ke.de_cuong_nop`); mọi yếu tố còn lại do chủ
-    nhiệm khai ở G1 — chưa khai ⇒ ô «………» (K17 báo đúng mục), không câu nào dựng thay quyết định của người."""
+    nhiệm khai ở G1 — chưa khai ⇒ ô «………» (K17 báo đúng mục), không câu nào dựng thay quyết định của người.
+
+    08/12/2026 (việc 3 — lượt trọn vòng single_arm): thử nghiệm MỘT NHÁNH dùng cùng khối — cũng một nhóm, điều kiện so
+    sánh là ngưỡng p0 định trước (không phải nhóm không phơi nhiễm); trước đó rơi vào khuôn thuần tập và in «Nhóm không
+    phơi nhiễm: Không có nhóm chứng», bỏ trống TREND 2004 mục 4 và 9."""
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
 
     ct = n.g1.get("intervention_or_exposure") or n.s("exposure_intervention", "description")
@@ -2593,7 +2624,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
         if la_thu_nghiem_cum(n):
             dong += _dong_khai(n, "Đồng ý tham gia ở mức cụm và mức cá nhân", _khai(n, "cluster_consent"), True)
         dong.append("")
-    elif tk == "cohort" and ma_bien_the(n) == "before_after":
+    elif tk == "cohort" and ma_bien_the(n) in ("before_after", "single_arm"):  # một nhóm — 08/12/2026 thêm một nhánh
         muc("Can thiệp và điều kiện so sánh")
         dong += khoi_can_thiep_truoc_sau(n)
     elif tk == "cohort" and ma_bien_the(n) == "quasi_experimental":
