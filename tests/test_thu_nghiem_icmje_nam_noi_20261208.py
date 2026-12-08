@@ -1,9 +1,7 @@
-"""Định nghĩa thử nghiệm lâm sàng theo ICMJE nối vào G8 và bốn công cụ (08/12/2026, nối tiếp khoá hệ G9).
+"""Định nghĩa thử nghiệm lâm sàng theo ICMJE nối vào các công cụ ngoài G9 (08/12/2026, nối tiếp khoá hệ G9).
 
 Vì sao có: G9-HUMAN-05 đã đọc MỘT nguồn `bien_the_thiet_ke.la_thu_nghiem_lam_sang` (PR khoá hệ G9), nhưng năm nơi
 khác vẫn so cứng mã «rct» (hoặc {rct, non_randomized}):
-  - G8 G8-AUTO-07/08: thử nghiệm một nhánh, can thiệp có nhóm chứng không ngẫu nhiên (mã chuỗi «cohort») và mã
-    «non_randomized» không bị đòi đăng ký lẫn tuyên bố chia sẻ dữ liệu (ICMJE §III.L.1, §III.L.3);
   - tám nguyên tắc đề cương (`_can_thiep`) bỏ các đòi hỏi của thử nghiệm can thiệp;
   - hồ sơ sau chấp thuận kết luận «không phải thử nghiệm» chỉ vì mã chuỗi là «cohort».
 Thêm: `placeholder_contract` bỏ lọt chữ giữ chỗ bỏ dấu chữ thường «[can xac nhan]».
@@ -11,9 +9,11 @@ Thêm: `placeholder_contract` bỏ lọt chữ giữ chỗ bỏ dấu chữ thư
 09/12/2026: phép so loại đăng ký TRDS 15 (đối chiếu xuyên cổng + run_pipeline K2) KHÔNG nối ở đây — nó phải đổi CÙNG
 bộ sinh bản đăng ký G2 (`g2_quality_gate.who_trds_values`), nếu không đề tài bán thực nghiệm/một nhánh bị chặn cụt ở G2
 (CI giả lập `cohort_quasi`/`cohort_mot_nhanh` đỏ trên 65e17913). Hai phía đó đi chung trong PR G2 phân loại thử nghiệm.
+G8-AUTO-07/08 theo khoá hệ G8 (#577, `bien_the_thiet_ke.la_thu_nghiem_icmje`, test riêng của G8) — tệp này không kiểm
+G8.
 
-Mọi ca dùng đề tài tổng hợp (không PII, không khoá thật). Mỗi mục `TN5-*` của `config/dot_bien_dinh_ky.json` khai tệp
-này làm test bắt. Cần bác sĩ kiểm chứng.
+Mọi ca dùng đề tài tổng hợp (không PII, không khoá thật). Mỗi mục `TN5-*` của mảnh
+`config/dot_bien/g9-khoa-he-20261208.json` khai tệp này làm test bắt. Cần bác sĩ kiểm chứng.
 """
 
 from __future__ import annotations
@@ -31,12 +31,9 @@ if str(TOOLS_DIR) not in sys.path:
     sys.path.insert(0, str(TOOLS_DIR))
 
 import bien_the_thiet_ke as BT  # noqa: E402
-import g8_quality_gate as G8Q  # noqa: E402
 import ho_so_sau_chap_thuan as HS  # noqa: E402
 import placeholder_contract as PC  # noqa: E402
 import tam_nguyen_tac_de_cuong as TN  # noqa: E402
-
-from tests.test_g8_quality_gate import _evaluate, _meta, _row  # noqa: E402
 
 STUDY = "PYTEST-TN5"
 
@@ -79,62 +76,6 @@ def test_la_can_thiep_bien_the_dung_truoc_loi_khai_g8():
     """Có cả biến thể lẫn lời khai G8 ⇒ lý do nêu biến thể (nguồn cụ thể hơn)."""
     co, ly = BT.la_can_thiep(_m("cohort", "single_arm", g8={"interventional": True}), "cohort")
     assert co and "single_arm" in ly
-
-
-# ───────────────────────────────────────────────────────────── 2) G8 — đăng ký + chia sẻ dữ liệu
-_G8_KHONG_DANG_KY: Dict[str, Any] = {}
-
-
-@pytest.mark.parametrize("ma, meta, muc", [
-    ("cohort", _m("cohort", "single_arm"), "REVIEW"),
-    ("cohort", _m("cohort", "quasi_experimental"), "REVIEW"),
-    ("non_randomized", None, "REVIEW"),
-    ("cohort", _m("cohort", "before_after"), "PASS"),
-    ("cohort", _m("cohort"), "PASS"),
-    ("cohort", None, "PASS"),
-])
-def test_g8_dang_ky_theo_dinh_nghia_icmje(ma, meta, muc):
-    st, van_de = G8Q.registration_issues(ma, _G8_KHONG_DANG_KY, {}, None, meta=meta)
-    assert st == muc, (ma, meta, van_de)
-    if muc == "REVIEW":
-        assert any("thiếu mã đăng ký hợp lệ" in v for v in van_de), van_de
-
-
-@pytest.mark.parametrize("ma, meta, muc", [
-    ("cohort", _m("cohort", "single_arm"), "REVIEW"),
-    ("non_randomized", None, "REVIEW"),
-    ("cohort", _m("cohort", "before_after"), "PASS"),
-    ("cohort", None, "PASS"),
-])
-def test_g8_chia_se_du_lieu_theo_dinh_nghia_icmje(ma, meta, muc):
-    st, van_de = G8Q.data_sharing_issues(ma, _G8_KHONG_DANG_KY, meta=meta)
-    assert st == muc, (ma, meta, van_de)
-    if muc == "REVIEW":
-        assert any("thiếu tuyên bố chia sẻ dữ liệu" in v for v in van_de), van_de
-
-
-def _meta_g8_mot_nhanh(bien_the: Optional[str]) -> Dict[str, Any]:
-    """Meta đủ của fixture G8 nhưng BỎ khai đăng ký/chia sẻ/interventional; thêm biến thể G1."""
-    meta = _meta(interventional=None, registration_id=None, registration_date=None, first_enrolment_date=None,
-                 data_sharing_statement=None)
-    g1: Dict[str, Any] = {"design": "cohort"}
-    if bien_the:
-        g1[BT.KHOA_G1] = {"ma": bien_the}
-    meta["gate_params"]["G1"] = g1
-    return meta
-
-
-def test_g8_cong_thu_nghiem_mot_nhanh_bi_doi_dang_ky_va_chia_se():
-    """Mức cổng: evaluate_g8_quality PHẢI chuyền meta xuống hai hàm — bỏ thì thử nghiệm một nhánh lọt qua."""
-    bao_cao = _evaluate(design_code="cohort", meta=_meta_g8_mot_nhanh("single_arm"))
-    assert _row(bao_cao, "G8-AUTO-07")["status"] == "REVIEW", _row(bao_cao, "G8-AUTO-07")
-    assert _row(bao_cao, "G8-AUTO-08")["status"] == "REVIEW", _row(bao_cao, "G8-AUTO-08")
-
-
-def test_g8_cong_thuan_tap_khong_bi_doi():
-    bao_cao = _evaluate(design_code="cohort", meta=_meta_g8_mot_nhanh(None))
-    assert _row(bao_cao, "G8-AUTO-07")["status"] == "PASS", _row(bao_cao, "G8-AUTO-07")
-    assert _row(bao_cao, "G8-AUTO-08")["status"] == "PASS", _row(bao_cao, "G8-AUTO-08")
 
 
 # ───────────────────────────────────────────────────────────── 5) tám nguyên tắc đề cương

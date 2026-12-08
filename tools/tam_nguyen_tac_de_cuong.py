@@ -986,7 +986,7 @@ def _mien_dong_thuan_trong(van: str) -> bool:
 def _can_thiep(ctx: NguCanh) -> bool:
     """Thiết kế can thiệp? 08/12/2026 (khoá hệ G9, nối tiếp): bản cũ chỉ xét mã {rct, non_randomized} ⇒ thử nghiệm một
     nhánh/không ngẫu nhiên (mã chuỗi «cohort») thoát các đòi hỏi của thử nghiệm can thiệp (TN-QC-01/02 theo ICH E6(R3),
-    TN-DD-08 quy tắc dừng). MỘT nguồn `bien_the_thiet_ke.la_can_thiep` (cùng G8, G9, hồ sơ sau chấp thuận); mã
+    TN-DD-08 quy tắc dừng). nguồn `bien_the_thiet_ke.la_can_thiep` (cùng G9-HUMAN-05, hồ sơ sau chấp thuận); mã
     {rct, non_randomized} vẫn là can thiệp khi đề tài không có meta.
 
     09/12/2026: không đi qua đối chiếu xuyên cổng — phép so TRDS 15 ở đó phải đổi CÙNG bộ sinh bản đăng ký G2 (PR riêng

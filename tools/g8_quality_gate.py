@@ -68,6 +68,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
+import bien_the_thiet_ke as BTTK
 import cong_song as CS
 import gate_contract as GC
 import pipeline_freshness as PF
@@ -282,20 +283,12 @@ _REGISTRY_ID_RE = re.compile(
 # an intervention"). CỐ Ý rộng hơn design_code=="rct": ICMJE liệt kê đích danh cả
 # can thiệp cải tiến chất lượng, giáo dục, hành vi. Với thiết kế quan sát, ICMJE
 # KHUYẾN KHÍCH chứ không bắt buộc đăng ký ⇒ chỉ nhắc, không tính là lỗi.
-_TRIAL_LIKE_DESIGNS = frozenset({"rct"})
+# SỬA 08/12/2026 (khoá hệ G8): câu trên từng KHÔNG được mã thi hành — chỉ «rct» (hoặc PI tự khai interventional=true)
+# là thử nghiệm, nên biến thể thử nghiệm một nhánh / can thiệp không ngẫu nhiên (chạy trên mã chuỗi «cohort») được in
+# «thiết kế quan sát» và PASS khi CHƯA đăng ký. Nay phân loại qua MỘT nguồn `bien_the_thiet_ke.la_thu_nghiem_icmje`
+# (mã chuỗi + biến thể + lời khai của PI); hằng số dưới chỉ giữ tên cũ cho nơi đọc.
+_TRIAL_LIKE_DESIGNS = BTTK.MA_CHUOI_THU_NGHIEM_ICMJE
 _REGISTRATION_ENCOURAGED_DESIGNS = frozenset({"cohort", "cross_sectional", "case_control"})
-
-
-def _la_thu_nghiem(design_code: str, g8: Mapping[str, Any], meta: Optional[Mapping[str, Any]] = None) -> bool:
-    """Đề tài có phải thử nghiệm theo ICMJE §III.L.1 không: mã rct, lời khai PI `interventional`, HOẶC can thiệp do
-    nghiên cứu phân bổ theo MỘT nguồn `bien_the_thiet_ke.la_can_thiep` (08/12/2026 — single_arm/quasi_experimental trên
-    mã chuỗi «cohort» và mã «non_randomized» từng được coi là quan sát nên G8 không đòi đăng ký lẫn tuyên bố chia sẻ dữ
-    liệu, dù ICMJE tính mọi phân bổ tiến cứu vào can thiệp, có hay không có nhóm chứng)."""
-    if design_code in _TRIAL_LIKE_DESIGNS or g8.get("interventional") is True:
-        return True
-    import bien_the_thiet_ke as BT  # noqa: PLC0415 — import lười
-
-    return BT.la_can_thiep(meta if isinstance(meta, Mapping) else None, design_code or None)[0]
 
 # 5 trường bắt buộc của data sharing statement (ICMJE §III.L.3).
 _DATA_SHARING_FIELDS: Sequence[tuple[str, Sequence[str]]] = (
@@ -819,7 +812,7 @@ def _ngay_iso(value: Any) -> Optional[date]:
 
 def registration_issues(design_code: str, g8: Mapping[str, Any], g2: Mapping[str, Any],
                         attestation: Optional[Mapping[str, Any]] = None,
-                        meta: Optional[Mapping[str, Any]] = None) -> tuple[str, list[str]]:
+                        bien_the: str = "") -> tuple[str, list[str]]:
     """Kiểm đăng ký nghiên cứu theo ICMJE §III.L.1.
 
     Trả (mức, danh sách vấn đề). CỐ Ý không gắn vào ``design_code == "rct"``: định
@@ -831,8 +824,14 @@ def registration_issues(design_code: str, g8: Mapping[str, Any], g2: Mapping[str
     (registration.registration_id/registration_date, first_enrolment_date) — gate_params.G8 khai khác ⇒ REVIEW; (2) ngày
     phải ISO YYYY-MM-DD và so bằng date (so chuỗi thô từng cho đăng ký hồi cứu qua); (3) mã đăng ký phải KHỚP TRỌN
     mẫu registry («xem NCT0123456789» từng đạt); (4) thiết kế không xác định ⇒ REVIEW, không mặc định im lặng là quan
-    sát."""
-    interventional = _la_thu_nghiem(design_code, g8, meta)
+    sát.
+
+    SỬA 08/12/2026 (khoá hệ G8): ``bien_the`` — mã biến thể thiết kế (gate_params.G1.bien_the_thiet_ke.ma);
+    thử nghiệm một nhánh/can thiệp không ngẫu nhiên là THỬ NGHIỆM dù chạy trên mã chuỗi quan sát; biến thể
+    trước–sau/ITS mà PI chưa khai gate_params.G8.interventional ⇒ REVIEW (máy không đoán)."""
+    interventional, ly_do_loai = BTTK.la_thu_nghiem_icmje(design_code, g8.get("interventional"), bien_the)
+    if interventional is None:
+        return "REVIEW", [ly_do_loai]
     if not design_code and not interventional:
         return "REVIEW", [_KHONG_XAC_DINH_THIET_KE]
     att = attestation if isinstance(attestation, Mapping) else {}
@@ -871,6 +870,10 @@ def registration_issues(design_code: str, g8: Mapping[str, Any], g2: Mapping[str
         problems.append(
             "dùng ngày phê duyệt Hội đồng Đạo đức thay cho ngày đăng ký — ICMJE nói rõ không thay thế được"
         )
+    if bien_the in BTTK.BIEN_THE_THU_NGHIEM_ICMJE and g8.get("interventional") is False:
+        problems.append(ly_do_loai)
+    elif problems and design_code not in _TRIAL_LIKE_DESIGNS:
+        problems.insert(0, ly_do_loai)
     return ("REVIEW" if problems else "PASS"), problems
 
 
@@ -887,8 +890,7 @@ def g8_kem_tuyen_bo_g7(meta: Mapping[str, Any], g8: Mapping[str, Any]) -> Mappin
     return {**dict(g8), "data_sharing_statement": g7_tuyen_bo}
 
 
-def data_sharing_issues(design_code: str, g8: Mapping[str, Any],
-                        meta: Optional[Mapping[str, Any]] = None) -> tuple[str, list[str]]:
+def data_sharing_issues(design_code: str, g8: Mapping[str, Any], bien_the: str = "") -> tuple[str, list[str]]:
     """ICMJE §III.L.3 — chỉ BẮT BUỘC với báo cáo kết quả thử nghiệm lâm sàng.
 
     Thiết kế không xác định ⇒ REVIEW (G8-10). SỬA 05/10/2026 (soát từng cổng G8-13): tuyên bố KHÔNG chia sẻ dữ liệu cá
@@ -896,8 +898,12 @@ def data_sharing_issues(design_code: str, g8: Mapping[str, Any],
     dụ 4: «No» và các mục còn lại «Not available/Not applicable». Bản cũ đòi từ khoá của đủ 5 trường cả khi câu trả lời
     là KHÔNG ⇒ giữ REVIEW vĩnh viễn (muốn gỡ chỉ có cách nhồi từ khoá). PI khai TƯỜNG MINH gate_params.G8.ipd_sharing
     =false (bool) — tránh suy từ văn bản («không chia sẻ dữ liệu ĐỊNH DANH» vẫn có thể là tuyên bố CÓ chia sẻ); văn
-    bản phải có ý phủ định cho khớp; «undecided» vẫn bị từ chối."""
-    interventional = _la_thu_nghiem(design_code, g8, meta)
+    bản phải có ý phủ định cho khớp; «undecided» vẫn bị từ chối. 08/12/2026: phân loại thử nghiệm qua
+    ``bien_the_thiet_ke.la_thu_nghiem_icmje`` (mã chuỗi + biến thể ``bien_the`` + lời khai PI) — cùng nguồn với
+    G8-AUTO-07."""
+    interventional, ly_do_loai = BTTK.la_thu_nghiem_icmje(design_code, g8.get("interventional"), bien_the)
+    if interventional is None:
+        return "REVIEW", [ly_do_loai]
     if not design_code and not interventional:
         return "REVIEW", [_KHONG_XAC_DINH_THIET_KE]
     statement = str(g8.get("data_sharing_statement") or "")
@@ -1419,7 +1425,10 @@ def evaluate_g8_quality(
     ))
 
     # ── G8-AUTO-07 — đăng ký nghiên cứu ────────────────────────────────────
-    reg_status, reg_problems = registration_issues(design_code, g8, g2_checkpoint, attestation_g2, meta=meta)
+    # 08/12/2026 (khoá hệ G8): biến thể thiết kế quyết định đề tài có phải THỬ NGHIỆM theo ICMJE (single_arm/quasi chạy
+    # trên mã chuỗi «cohort» nhưng là phân bổ tiến cứu vào can thiệp) — nguồn chung bien_the_thiet_ke.
+    bien_the = BTTK.ma_bien_the(meta)
+    reg_status, reg_problems = registration_issues(design_code, g8, g2_checkpoint, attestation_g2, bien_the=bien_the)
     automatic.append(_criterion(
         "G8-AUTO-07",
         "Đăng ký nghiên cứu đúng ICMJE (tiền cứu, không dùng ngày IRB thay thế)",
@@ -1429,7 +1438,7 @@ def evaluate_g8_quality(
     ))
 
     # ── G8-AUTO-08 — chia sẻ dữ liệu ───────────────────────────────────────
-    ds_status, ds_problems = data_sharing_issues(design_code, g8_kem_tuyen_bo_g7(meta, g8), meta=meta)
+    ds_status, ds_problems = data_sharing_issues(design_code, g8_kem_tuyen_bo_g7(meta, g8), bien_the=bien_the)
     automatic.append(_criterion(
         "G8-AUTO-08",
         "Tuyên bố chia sẻ dữ liệu đủ 5 trường (thử nghiệm lâm sàng)",

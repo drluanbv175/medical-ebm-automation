@@ -387,7 +387,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 08/12/2026 (khoá hệ G9 + nối tiếp): nop-bai-phan-hoi.md và binh-duyet.md dạy luật thử nghiệm lâm sàng theo ICMJE
 # (một nguồn bien_the_thiet_ke.la_can_thiep, dùng chung G8/G9); gộp khoá hệ G0 (#562) — sinh lại manifest từ cây đã gộp.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "4f5337d1440389b07c95b419d414762859e181525bda8c1cd35d18072b84bd11"
+    "2aa93e78a2062fb32334b9a78819c467c258567b4ed7c36a6960d62e55b9856e"
 )
 
 MINIMUM_AGENT_COUNT = 64

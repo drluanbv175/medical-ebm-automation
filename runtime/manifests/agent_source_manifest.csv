@@ -1,7 +1,7 @@
 path,sha256,size_bytes
 .claude/agents/an-toan-nghien-cuu.md,d5ac76e249f0e13735de00b25817a4fe57f38d5e378e05e2a08675a44d155e57,28665
 .claude/agents/bien-so-nghien-cuu.md,78a64848b4089233c51a15b9e418f6c974e3fae625a8b4bafeb5d2161146ea63,51846
-.claude/agents/binh-duyet.md,e018243f5262ac6e594f0170f730a69ee90836e5b87c80dbf3553fdfb27dafb2,40975
+.claude/agents/binh-duyet.md,4ffc9e3ae93113f0e55a7509c085ff5209ae59d7fe9cc7384cdaefa516770ecd,41043
 .claude/agents/cap-nhat-guideline.md,efba1b98babb263eedb3cf07904168bbae9150dc831366b2a5f4dfa2363c7d96,24865
 .claude/agents/cau-hoi-nghien-cuu.md,00158a2b3558963e988f3f40e496fdd9d8987e9511ccebe268891e9ec44de645,35211
 .claude/agents/cham-soc-giam-nhe.md,3db3eb377542cffaffce4e6338aa4362e56db56265da37c87060b9cc24836eb9,30184
@@ -40,7 +40,7 @@ path,sha256,size_bytes
 .claude/agents/meta-phan-tich.md,041ef0417df946bc1fd16de417df09545640f45801164c05114ae5bf5b2acec3,26100
 .claude/agents/mo-hinh-tien-luong.md,30494d3470166e726e92d226e03c506865f61697df60642d2acb5b9b44fe082f,26571
 .claude/agents/nghien-cuu-dinh-tinh.md,016ea12bd860472ad0668f2618010afbc5abdd0318e04bb4e1687f36752766ee,29248
-.claude/agents/nop-bai-phan-hoi.md,01ccb913eb052fdb8905bfdb7af486e3c6a30ac3e4f9f0b64260765e109f1f41,43229
+.claude/agents/nop-bai-phan-hoi.md,467c50fd419eed410e1b13a705ad6f1f249d9818e73a296c9ccd7584e8b85602,43243
 .claude/agents/phan-bien-tranh-bien.md,0bf0c8f8d3fc68e57225e2ffdf8be743e6c03358831ce3862abdb2e2997b713e,12746
 .claude/agents/phan-tich-thong-ke.md,7f2535fb3ec0602b005e3b81fe700a34afdecdac6ff8d6823901599ac1578fb4,136932
 .claude/agents/pico-lam-sang.md,f5e105b48421c24edc3c3e952f551e5260f2d38d04cc6230c3cc501a5b22c328,18093

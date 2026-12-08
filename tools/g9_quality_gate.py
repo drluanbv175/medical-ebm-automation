@@ -1183,8 +1183,8 @@ def evaluate_study(
     da_block = readiness.get("data_availability")
     # SỬA 08/12/2026 (khoá hệ G9): bản cũ chỉ ép khi mã thiết kế là «rct» — thử nghiệm một nhánh và can thiệp có nhóm
     # chứng không ngẫu nhiên (mã chuỗi «cohort») khai clinical_trial=false vẫn READY. Định nghĩa thử nghiệm của ICMJE
-    # (§III.L.1) không đòi ngẫu nhiên hay nhóm chứng ⇒ đọc MỘT nguồn `bien_the_thiet_ke.la_can_thiep` (cùng nguồn với G8
-    # đăng ký/chia sẻ dữ liệu): biến thể thử nghiệm, mã «non_randomized», và lời khai tường minh của G8
+    # (§III.L.1) không đòi ngẫu nhiên hay nhóm chứng ⇒ đọc nguồn `bien_the_thiet_ke.la_can_thiep` (cùng định nghĩa với
+    # G8 `la_thu_nghiem_icmje`): biến thể thử nghiệm, mã «non_randomized», và lời khai tường minh của G8
     # (`gate_params.G8.interventional`, điều phối G8↔G9 như khai AI và chia sẻ IPD).
     import bien_the_thiet_ke as BT  # noqa: PLC0415 — import lười
 
