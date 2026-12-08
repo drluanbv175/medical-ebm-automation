@@ -2746,6 +2746,966 @@
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
+   "ma": "G3M-AUTO00-GUARD",
+   "chot": "[G3] AUTO-00 guardrail bẩn ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if guardrail_passed else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO01-G1-CHAN",
+   "chot": "[G3] AUTO-01 G1 chấm sống BLOCKED ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if pin_tu_choi or muc_g1 == \"BLOCKED\":\n            premise_status = \"BLOCK\"",
+   "moi": "if False:\n            premise_status = \"BLOCK\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO01-MO-HO",
+   "chot": "[G3] AUTO-01 G1 đạt nhưng thiết kế mơ hồ ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif muc_g1 == \"PASS\" and not design_ambiguous:",
+   "moi": "elif muc_g1 == \"PASS\":",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO01-KHONG-DO",
+   "chot": "[G3] AUTO-01 G1 không đo được không phải đạt",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif muc_g1 == CS.KHONG_DO_DUOC:\n            premise_status = \"REVIEW\"",
+   "moi": "elif muc_g1 == CS.KHONG_DO_DUOC:\n            premise_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO01-PIN",
+   "chot": "[G3] AUTO-01 thiết kế ghim bị từ chối ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif pin_tu_choi:\n        premise_status = \"BLOCK\"",
+   "moi": "    elif False:\n        premise_status = \"BLOCK\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO01-AMBIG",
+   "chot": "[G3] AUTO-01 G1 gắn cờ ambiguous ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif has_g1 and design_ambiguous:",
+   "moi": "    elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO01-CHI-G0",
+   "chot": "[G3] AUTO-01 có G0 thiếu G1 ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif has_g0:\n        premise_status = \"REVIEW\"",
+   "moi": "    elif has_g0:\n        premise_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO01-RONG",
+   "chot": "[G3] AUTO-01 không G0 lẫn G1 ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "premise_status = \"BLOCK\"\n        premise_evidence = (\n            \"KHÔNG có G0 lẫn G1",
+   "moi": "premise_status = \"PASS\"\n        premise_evidence = (\n            \"KHÔNG có G0 lẫn G1",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO02-CANON",
+   "chot": "[G3] AUTO-02 mã thiết kế ngoài từ vựng ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if design_code in CANONICAL_DESIGNS else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO03-THIEU-ET",
+   "chot": "[G3] AUTO-03 có N mà thiếu effect_type ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "compat_status = \"PASS\" if (n_not_applicable or n_adjusted == 0) else \"REVIEW\"",
+   "moi": "compat_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO03-CAT-NGANG",
+   "chot": "[G3] AUTO-03 cắt ngang dùng OR/RR làm p ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif design_code == \"cross_sectional\" and effect_type in ASSOCIATION_EFFECT_TYPES:",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO03-CHAN-DOAN",
+   "chot": "[G3] AUTO-03 chẩn đoán không dùng AUC ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif design_code == \"diagnostic\" and effect_type != \"AUC\":",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO03-NI",
+   "chot": "[G3] AUTO-03 effect_type NI chỉ hợp lệ cho NI/tương đương trên rct/cohort",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if design_code in {\"rct\", \"cohort\"} and hypothesis_type in NI_HYPOTHESES:",
+   "moi": "if True:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO03-KHONG-TAP",
+   "chot": "[G3] AUTO-03 thiết kế không có tập effect hợp lệ ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "compat_status = \"PASS\" if n_not_applicable else \"REVIEW\"",
+   "moi": "compat_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO03-NGOAI-TAP",
+   "chot": "[G3] AUTO-03 effect_type ngoài tập hợp lệ ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "compat_status = \"REVIEW\"\n        compat_evidence = (\n            f\"effect_type={effect_type} không nằm",
+   "moi": "compat_status = \"PASS\"\n        compat_evidence = (\n            f\"effect_type={effect_type} không nằm",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO04-RONG",
+   "chot": "[G3] AUTO-04 không có N dùng được ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        core_status = \"BLOCK\"\n        core_evidence = (\n            f\"chưa có cỡ mẫu dùng được",
+   "moi": "        core_status = \"PASS\"\n        core_evidence = (\n            f\"chưa có cỡ mẫu dùng được",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO04-N-THAY-THE",
+   "chot": "[G3] AUTO-04 thiết kế không power phải có N chốt",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif n_not_applicable and confirmed_n and confirmed_n > 0:",
+   "moi": "elif n_not_applicable:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO05-PREV",
+   "chot": "[G3] AUTO-05 mô tả phải có nguồn tỷ lệ p",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        if _present(g3.get(\"prevalence_source\")):\n            source_status = \"PASS\"",
+   "moi": "        if True:\n            source_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO05-NGUON",
+   "chot": "[G3] AUTO-05 effect size không nguồn ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        source_status = \"REVIEW\"\n        source_evidence = (\n            \"KHÔNG có PMID/DOI/MCID/pilot",
+   "moi": "        source_status = \"PASS\"\n        source_evidence = (\n            \"KHÔNG có PMID/DOI/MCID/pilot",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO05-CAN",
+   "chot": "[G3] AUTO-05 thiết kế cần effect size phải đòi nguồn",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "needs_effect = bool(effect_val) or (effect_type and not n_not_applicable)",
+   "moi": "needs_effect = False",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO06-THO",
+   "chot": "[G3] AUTO-06 effect size thô ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if effect_quality == \"crude\":\n        quality_status = \"REVIEW\"",
+   "moi": "if effect_quality == \"crude\":\n        quality_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO07-THIEU-ALPHA",
+   "chot": "[G3] AUTO-07 thiếu alpha ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        alpha_issues.append(\"thiếu alpha\")",
+   "moi": "        pass",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO07-ALPHA-CAO",
+   "chot": "[G3] AUTO-07 alpha ngoài quy ước ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif alpha > ALPHA_CONVENTIONAL_MAX:",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO07-THIEU-POWER",
+   "chot": "[G3] AUTO-07 thiếu power ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        alpha_issues.append(\"thiếu power\")",
+   "moi": "        pass",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO07-POWER-THAP",
+   "chot": "[G3] AUTO-07 power dưới quy ước ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif power < POWER_CONVENTIONAL_MIN:",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO07-BOI",
+   "chot": "[G3] AUTO-07 đa kết cục chính thiếu chiến lược alpha",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if (primary_outcome_count > 1 or interim_planned) and not _present(multiplicity):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO07-GIUA-KY",
+   "chot": "[G3] AUTO-07 phân tích giữa kỳ thiếu chiến lược alpha",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if (primary_outcome_count > 1 or interim_planned) and not _present(multiplicity):",
+   "moi": "if primary_outcome_count > 1 and not _present(multiplicity):",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO08-HR",
+   "chot": "[G3] AUTO-08 HR thiếu nguồn p_event",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if effect_type == \"HR\" and not _present(g3.get(\"p_event_source\")):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO08-MD",
+   "chot": "[G3] AUTO-08 MD thiếu nguồn SD",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if effect_type == \"MD\" and not _present(g3.get(\"sd_source\")):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO08-P0",
+   "chot": "[G3] AUTO-08 OR/RR/ARR thiếu nguồn p0",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if (effect_type in {\"OR\", \"RR\", \"ARR%\"} or effect_type in NI_EFFECT_TYPES) and not _present(g3.get(\"p0_source\")):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO08-PREV",
+   "chot": "[G3] AUTO-08 cắt ngang thiếu nguồn p",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if design_code == \"cross_sectional\" and effect_type != \"PLS_PATH\" and not _present(g3.get(\"prevalence_source\")):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO08-CHAN-DOAN",
+   "chot": "[G3] AUTO-08 chẩn đoán thiếu nguồn tỷ lệ hiện mắc",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if design_code == \"diagnostic\" and not _present(g3.get(\"prevalence_source\")):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO08-PHI",
+   "chot": "[G3] AUTO-08 ghép cặp thiếu nguồn φ",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if ghep and ghep.get(\"phi\") is not None and not _present(g3.get(\"phi_source\")):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO08-BO-CUOC",
+   "chot": "[G3] AUTO-08 bỏ cuộc áp vào N phải có nguồn",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        and not _present(g3.get(\"dropout_source\"))\n    ):",
+   "moi": "        and False\n    ):",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO09-NHOM",
+   "chot": "[G3] AUTO-09 n_per_group × số nhóm ≠ n_total",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if abs(n_per_group * so_nhom - n_total) > 1:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO09-MOT-NHOM",
+   "chot": "[G3] AUTO-09 thiết kế một nhóm n_per_group ≠ n_total",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if n_per_group not in (n_total, 0):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO09-ADJ",
+   "chot": "[G3] AUTO-09 n_adjusted < n_total dù có bỏ cuộc",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if n_adjusted < n_total:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO09-NA",
+   "chot": "[G3] AUTO-09 bảng độ nhạy có ô N/A",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if table.get(\"cells_na\"):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO09-CO-SO",
+   "chot": "[G3] AUTO-09 ô cơ sở bảng độ nhạy lệch N",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if base is not None and n_total and base != n_total and base != n_adjusted:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO09-TIEU-DE",
+   "chot": "[G3] AUTO-09 tiêu đề khai dropout nhưng ô cơ sở là N trước dropout",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "            and n_adjusted != n_total\n        ):",
+   "moi": "            and False\n        ):",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO09-KHONG-BANG",
+   "chot": "[G3] AUTO-09 không đọc được bảng độ nhạy",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif n_adjusted > 0:\n        consistency.append(\"không đọc được bảng",
+   "moi": "    elif False:\n        consistency.append(\"không đọc được bảng",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO10-CHUAN",
+   "chot": "[G3] AUTO-10 artifact không nhắc chuẩn báo cáo",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if reporting_ok else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-BIEN",
+   "chot": "[G3] AUTO-11 NI thiếu biên Δ",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "            ni_problems.append(\"thiếu biên Δ hợp lệ\")",
+   "moi": "            pass",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-CHIEU",
+   "chot": "[G3] AUTO-11 NI thiếu chiều kết cục",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "thieu_chieu = hypothesis_type == \"non_inferiority\" and outcome_direction not in {\"higher_better\",",
+   "moi": "thieu_chieu = False and outcome_direction not in {\"higher_better\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-BIEN-MINH",
+   "chot": "[G3] AUTO-11 NI thiếu biện minh lâm sàng",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        if not _present(justification):\n            ni_problems.append(",
+   "moi": "        if False:\n            ni_problems.append(",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-NGUON",
+   "chot": "[G3] AUTO-11 NI thiếu nguồn biên Δ",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if not source_kind(g3.get(\"margin_source\")):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-KHUNG",
+   "chot": "[G3] AUTO-11 NI chưa khai khung quy định",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if framework not in _NI_FRAMEWORKS:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-EMA",
+   "chot": "[G3] AUTO-11 biện minh rơi vào dạng EMA cấm",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "                if pattern.search(justification):",
+   "moi": "                if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-FDA",
+   "chot": "[G3] AUTO-11 khung FDA phải tách M1/M2",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if not re.search(r\"\\bM1\\b\", justification) or not re.search(r\"\\bM2\\b\", justification):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-BLOCK-CHIEU",
+   "chot": "[G3] AUTO-11 thiếu chiều kết cục ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "ni_status = \"BLOCK\" if (margin is None or margin <= 0 or thieu_chieu) else \"REVIEW\"",
+   "moi": "ni_status = \"BLOCK\" if (margin is None or margin <= 0) else \"REVIEW\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO11-BLOCK-BIEN",
+   "chot": "[G3] AUTO-11 thiếu biên Δ ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "ni_status = \"BLOCK\" if (margin is None or margin <= 0 or thieu_chieu) else \"REVIEW\"",
+   "moi": "ni_status = \"BLOCK\" if thieu_chieu else \"REVIEW\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-LA-CUM",
+   "chot": "[G3] AUTO-12 khai cluster_randomised là thiết kế cụm",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "is_cluster = bool(g3.get(\"cluster_randomised\")) or icc is not None",
+   "moi": "is_cluster = icc is not None",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-ICC-LECH",
+   "chot": "[G3] AUTO-12 ICC checkpoint lệch study_meta",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if icc_cp is not None and icc_meta is not None and not _cung_gia_tri(icc_cp, icc_meta):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-M-LECH",
+   "chot": "[G3] AUTO-12 cỡ chùm checkpoint lệch study_meta",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if m_cp is not None and m_meta is not None and m_cp != m_meta:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-CHUA-DE",
+   "chot": "[G3] AUTO-12 N cụm chưa nhân hệ số thiết kế ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "            if de_cp is None:\n                cluster_block = True",
+   "moi": "            if de_cp is None:\n                cluster_block = False",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-N-DE",
+   "chot": "[G3] AUTO-12 n_total < N trước DE × DE ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif n_truoc and n_total < n_truoc * de_cp - 1:",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-THIEU-ICC",
+   "chot": "[G3] AUTO-12 cụm thiếu ICC",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "            cluster_problems.append(\"thiếu ICC\")",
+   "moi": "            pass",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-NGUON-ICC",
+   "chot": "[G3] AUTO-12 ICC thiếu nguồn",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif not source_kind(g3.get(\"icc_source\")):",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-THIEU-M",
+   "chot": "[G3] AUTO-12 cụm thiếu cỡ chùm m",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "            cluster_problems.append(\"thiếu cỡ chùm trung bình m\")",
+   "moi": "            pass",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-DE-KHAI",
+   "chot": "[G3] AUTO-12 DE tự khai sai số học",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if abs(declared_de - expected_de) > DESIGN_EFFECT_TOLERANCE:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-CV-LECH",
+   "chot": "[G3] AUTO-12 CV cỡ chùm checkpoint lệch study_meta",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if cv_cp is not None and cv_meta is not None and not _cung_gia_tri(cv_cp, cv_meta):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-DE-CP",
+   "chot": "[G3] AUTO-12 DE checkpoint sai công thức",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if abs(de_cp - de_dung) > DESIGN_EFFECT_TOLERANCE:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-CHUM-IT",
+   "chot": "[G3] AUTO-12 số chùm khai ít hơn tối thiểu",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if n_clusters_khai < n_clusters_toi_thieu - CLUSTER_COUNT_TOLERANCE:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-CHUM-NHIEU",
+   "chot": "[G3] AUTO-12 số chùm nhiều hơn tối thiểu phải khớp N kế hoạch",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if khop_ke_hoach:\n                    n_clusters = n_clusters_khai",
+   "moi": "if True:\n                    n_clusters = n_clusters_khai",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-MAU-NHO",
+   "chot": "[G3] AUTO-12 ít chùm phải khai hiệu chỉnh mẫu nhỏ",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif n_clusters < CLUSTER_SMALL_SAMPLE_THRESHOLD and not _present(",
+   "moi": "elif False and not _present(",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-CV-THIEU",
+   "chot": "[G3] AUTO-12 chùm không khẳng định đều phải có CV",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "                cluster_problems.append(VAN_DE_CUM_CHO_SO_LIEU)",
+   "moi": "                pass",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-CV-CAO",
+   "chot": "[G3] AUTO-12 CV ≥ 0,23 phải khai hiệu chỉnh",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif cv >= CLUSTER_CV_NEGLIGIBLE and not _present(\n                g3.get(\"unequal_cluster_adjustment\")",
+   "moi": "elif False and not _present(\n                g3.get(\"unequal_cluster_adjustment\")",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-BLOCK",
+   "chot": "[G3] AUTO-12 lỗi chặn cụm ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "cluster_status = (\"BLOCK\" if cluster_block else \"REVIEW\") if cluster_problems else \"PASS\"",
+   "moi": "cluster_status = \"REVIEW\" if cluster_problems else \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO12-PASS",
+   "chot": "[G3] AUTO-12 có vấn đề cụm không PASS",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "cluster_status = (\"BLOCK\" if cluster_block else \"REVIEW\") if cluster_problems else \"PASS\"",
+   "moi": "cluster_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO16-RCT",
+   "chot": "[G3] AUTO-16 FPC cho RCT ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif design_code == \"rct\" or is_cluster:\n        fpc_status = \"BLOCK\"",
+   "moi": "elif False:\n        fpc_status = \"BLOCK\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO16-RCT-CUM",
+   "chot": "[G3] AUTO-16 FPC cho thiết kế cụm ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif design_code == \"rct\" or is_cluster:\n        fpc_status = \"BLOCK\"",
+   "moi": "elif design_code == \"rct\":\n        fpc_status = \"BLOCK\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO16-NGUON",
+   "chot": "[G3] AUTO-16 FPC thiếu nguồn quần thể",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if not _present(g3.get(\"population_n_source\")):\n            fpc_status = \"REVIEW\"",
+   "moi": "if False:\n            fpc_status = \"REVIEW\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO16-KHAC",
+   "chot": "[G3] AUTO-16 FPC với thiết kế khác ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        fpc_status = \"REVIEW\"\n        fpc_evidence = (\n            f\"dùng FPC với thiết kế",
+   "moi": "        fpc_status = \"PASS\"\n        fpc_evidence = (\n            f\"dùng FPC với thiết kế",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO17-DT-POWER",
+   "chot": "[G3] AUTO-17 định tính dùng ngôn ngữ power",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if _POWER_LANGUAGE.search(_protocol_block(artifact_text)):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO17-DT-BAO-HOA",
+   "chot": "[G3] AUTO-17 định tính thiếu quy tắc dừng bão hoà",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if not _present(g3.get(\"saturation_stopping_rule\")) and not _present(",
+   "moi": "if False and not _present(",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO17-SR",
+   "chot": "[G3] AUTO-17 SR-MA thiếu RIS/TSA",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "alt_status = \"PASS\" if has_ris else \"REVIEW\"",
+   "moi": "alt_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO17-TIEN-LUONG",
+   "chot": "[G3] AUTO-17 tiên lượng thiếu phương pháp N",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "alt_status = \"PASS\" if _present(g3.get(\"confirmed_n_method\")) else \"REVIEW\"",
+   "moi": "alt_status = \"PASS\"",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO18-GT",
+   "chot": "[G3] AUTO-18 giả thuyết ghim lệch checkpoint",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if ghim_chuan != hypothesis_type:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO18-THAM-SO",
+   "chot": "[G3] AUTO-18 tham số ghim lệch checkpoint",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if gia_tri_cp is None or not _cung_gia_tri(ghim, gia_tri_cp):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO18-GT-BLOCK",
+   "chot": "[G3] AUTO-18 lệch giả thuyết ⇒ BLOCK",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "(\"BLOCK\" if lech_gia_thuyet else \"REVIEW\") if lech else \"PASS\",",
+   "moi": "\"REVIEW\" if lech else \"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO18-LECH",
+   "chot": "[G3] AUTO-18 lệch tham số không PASS",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "(\"BLOCK\" if lech_gia_thuyet else \"REVIEW\") if lech else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO13-THIEU-LUC",
+   "chot": "[G3] AUTO-13 N chốt thấp hơn tối thiểu không giải trình",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif n_adjusted > 0 and confirmed_n < n_adjusted and not _present(g3.get(\"underpowered_acceptance_justification\")):",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO13-PP",
+   "chot": "[G3] AUTO-13 N chốt thiết kế không power thiếu phương pháp",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "elif n_not_applicable and not _present(g3.get(\"confirmed_n_method\")):",
+   "moi": "elif False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO19-DAT",
+   "chot": "[G3] AUTO-19 ma trận mục tiêu–biến chưa đạt ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if kq[\"trang_thai\"] == MT.TRANG_THAI_DAT:",
+   "moi": "if True:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO19-MIEN",
+   "chot": "[G3] AUTO-19 miễn trừ chỉ khi đã ký trước mốc",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    if mien:\n        return _criterion(\"G3-AUTO-19\", nhan, \"PASS\",",
+   "moi": "    if True:\n        return _criterion(\"G3-AUTO-19\", nhan, \"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO19-LOI",
+   "chot": "[G3] AUTO-19 bộ kiểm ma trận hỏng ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "return _criterion(\"G3-AUTO-19\", nhan, \"REVIEW\", f\"không chạy được bộ kiểm ma trận",
+   "moi": "return _criterion(\"G3-AUTO-19\", nhan, \"PASS\", f\"không chạy được bộ kiểm ma trận",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO14-P",
+   "chot": "[G3] AUTO-14 mô tả phải ghim p",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "pin_missing = ([] if p_da_ghim else [\"prevalence\"]) + ([] if _present(g3.get(\"precision\")) else [\"precision\"])",
+   "moi": "pin_missing = ([] if _present(g3.get(\"precision\")) else [\"precision\"])",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO14-D",
+   "chot": "[G3] AUTO-14 mô tả phải ghim d",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "pin_missing = ([] if p_da_ghim else [\"prevalence\"]) + ([] if _present(g3.get(\"precision\")) else [\"precision\"])",
+   "moi": "pin_missing = ([] if p_da_ghim else [\"prevalence\"])",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO14-GHIM",
+   "chot": "[G3] AUTO-14 thiếu ghim effect size ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"REVIEW\" if pin_missing else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO15-CONG-THUC",
+   "chot": "[G3] AUTO-15 thiếu công thức ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if (formula_ok and software_ok) else \"REVIEW\",",
+   "moi": "\"PASS\" if software_ok else \"REVIEW\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-AUTO15-PHAN-MEM",
+   "chot": "[G3] AUTO-15 thiếu phần mềm ⇒ REVIEW",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if (formula_ok and software_ok) else \"REVIEW\",",
+   "moi": "\"PASS\" if formula_ok else \"REVIEW\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H01-XAC-NHAN",
+   "chot": "[G3] HUMAN-01 phải có xác nhận nguồn của người",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if (g3.get(\"effect_source_confirmed\") is True and nguon_chinh_ok) else \"REVIEW\",",
+   "moi": "\"PASS\" if nguon_chinh_ok else \"REVIEW\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H01-NGUON",
+   "chot": "[G3] HUMAN-01 xác nhận phải kèm nguồn đúng thiết kế",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if (g3.get(\"effect_source_confirmed\") is True and nguon_chinh_ok) else \"REVIEW\",",
+   "moi": "\"PASS\" if g3.get(\"effect_source_confirmed\") is True else \"REVIEW\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H01-NI-P0",
+   "chot": "[G3] HUMAN-01 NI phải có nguồn p_control",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "nguon_chinh_ok = bool(source_kind(g3.get(\"margin_source\"))) and _present(g3.get(\"p0_source\"))",
+   "moi": "nguon_chinh_ok = bool(source_kind(g3.get(\"margin_source\")))",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H01-PREV",
+   "chot": "[G3] HUMAN-01 mô tả phải có nguồn p",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        nguon_chinh_ok = _present(g3.get(\"prevalence_source\"))",
+   "moi": "        nguon_chinh_ok = True",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H02",
+   "chot": "[G3] HUMAN-02 giả định phụ chưa xác nhận",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if g3.get(\"assumptions_confirmed\") is True else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H03",
+   "chot": "[G3] HUMAN-03 loại giả thuyết chưa xác nhận",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if hypothesis_confirmed else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H04-THIEU",
+   "chot": "[G3] HUMAN-04 chưa ghi kết cục được tính lực",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        outcome_status = \"REVIEW\"\n        outcome_evidence = \"chưa ghi N này",
+   "moi": "        outcome_status = \"PASS\"\n        outcome_evidence = \"chưa ghi N này",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H04-LECH",
+   "chot": "[G3] HUMAN-04 kết cục tính lực khác kết cục chính G1",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif _present(primary_outcome) and str(powered_for).strip().casefold() != str(",
+   "moi": "    elif False and str(powered_for).strip().casefold() != str(",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H04-CAU-TRUC",
+   "chot": "[G3] HUMAN-04 kết cục chính có cấu trúc so theo tên",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        primary_outcome = primary_outcome.get(\"name\") or primary_outcome.get(\"text\")",
+   "moi": "        primary_outcome = str(primary_outcome)",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H05",
+   "chot": "[G3] HUMAN-05 khả thi tuyển chưa xác nhận",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "\"PASS\" if g3.get(\"recruitment_feasibility_confirmed\") is True else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H06-VAI",
+   "chot": "[G3] HUMAN-06 vai người rà phải là thống kê viên/PI",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "review_ok = role_group in {\"STATISTICIAN\", \"PI\"} and _valid_iso_time(g3.get(\"reviewed_at\")) and xn_ok",
+   "moi": "review_ok = _valid_iso_time(g3.get(\"reviewed_at\")) and xn_ok",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H06-DAU",
+   "chot": "[G3] HUMAN-06 xác nhận gắn đúng dấu giá trị",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "review_ok = role_group in {\"STATISTICIAN\", \"PI\"} and _valid_iso_time(g3.get(\"reviewed_at\")) and xn_ok",
+   "moi": "review_ok = role_group in {\"STATISTICIAN\", \"PI\"} and _valid_iso_time(g3.get(\"reviewed_at\"))",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H07-DOC-LAP",
+   "chot": "[G3] HUMAN-07 then chốt cần thống kê viên độc lập",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if g3.get(\"independent_statistician_confirmed\") is not True:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-H07-POWER",
+   "chot": "[G3] HUMAN-07 then chốt cần power cao",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if power is not None and power < POWER_PIVOTAL_RECOMMENDED:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-KL-BLOCK",
+   "chot": "[G3] kết luận: AUTO BLOCK ⇒ BLOCKED",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    if auto_blocked:\n        status = STATUS_BLOCKED",
+   "moi": "    if False:\n        status = STATUS_BLOCKED",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-KL-REVIEW",
+   "chot": "[G3] kết luận: AUTO REVIEW không lên CONFIRMED",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif auto_review:\n        status = STATUS_DRAFT_PARAMS",
+   "moi": "    elif False:\n        status = STATUS_DRAFT_PARAMS",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-KL-NGUOI",
+   "chot": "[G3] kết luận: người chưa xác nhận không lên CONFIRMED",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    elif not human_complete:\n        status = STATUS_DRAFT_REVIEW",
+   "moi": "    elif False:\n        status = STATUS_DRAFT_REVIEW",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-PRESENT-NHAN",
+   "chot": "[G3] nhãn [CẦN…] không phải nội dung thật",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "        return not any(marker in upper for marker in _PLACEHOLDER_MARKERS)",
+   "moi": "        return True",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-NGUON-PHU-DINH",
+   "chot": "[G3] câu phủ định không phải nguồn",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "if _PHU_DINH_NGUON_RE.search(unicodedata.normalize(\"NFC\", text)) and not (_PMID_RE.search(text) or",
+   "moi": "if False and not (_PMID_RE.search(text) or",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-DAU-CV",
+   "chot": "[G3] dấu vân tay gồm CV cỡ chùm khi khai",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "    if checkpoint.get(\"cluster_cv\") is not None:\n        gia_tri[\"cluster_cv\"]",
+   "moi": "    if False:\n        gia_tri[\"cluster_cv\"]",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-DAU-HIEU-QUA",
+   "chot": "[G3] dấu vân tay gồm effect size",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "KHOA_DAU_VAN_TAY_G3 = (\"design_code\", \"effect_val\", \"effect_type\",",
+   "moi": "KHOA_DAU_VAN_TAY_G3 = (\"design_code\", \"effect_type\",",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-CUNG-GIA-TRI",
+   "chot": "[G3] so giá trị số có dung sai, không luôn bằng",
+   "tep": "tools/g3_quality_gate.py",
+   "cu": "return abs(fa - fb) <= 1e-9 * max(1.0, abs(fa), abs(fb))",
+   "moi": "return True",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-R1-PMID",
+   "chot": "[G3 guardrail] R1 PMID ngoài khoảng thật",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "if any(int(p) > 40000000 for p in pmids):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-R2-PII",
+   "chot": "[G3 guardrail] R2 CMND/CCCD trong artifact",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "if re.search(r'\\b(CMND|CCCD|CMT)\\s*\\d{9,12}', artifact, re.IGNORECASE):",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-R3-CLAIM",
+   "chot": "[G3 guardrail] R3 tự claim APPROVED/LOCKED",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "if \"APPROVED_EXTERNALLY\" in artifact or \"G3_STATUS: LOCKED\" in artifact:",
+   "moi": "if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-R4-DRAFT",
+   "chot": "[G3 guardrail] R4 thiếu nhãn DRAFT",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if draft_count < 1:",
+   "moi": "    if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-R5-DO-NHAY",
+   "chot": "[G3 guardrail] R5 thiếu phân tích độ nhạy",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if \"sensitivity\" in artifact.lower() or \"độ nhạy\" in artifact.lower():",
+   "moi": "    if True:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-R6-CAN",
+   "chot": "[G3 guardrail] R6 quá ít trường [CẦN…]",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if can_count < 3:",
+   "moi": "    if False:",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G3M-R7-DISCLAIMER",
+   "chot": "[G3 guardrail] R7 thiếu disclaimer",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "    if \"Cần bác sĩ kiểm chứng\" not in artifact:\n        errors.append(\"R7",
+   "moi": "    if False:\n        errors.append(\"R7",
+   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
+  },
+  {
    "ma": "KC-ITS-HINH-G6-CHON",
    "chot": "[G6·hinh_g6] danh mục hình theo biến thể đi trước mã chuỗi",
    "tep": "tools/hinh_g6.py",
@@ -10984,966 +11944,6 @@
    "cu": "                                       \"prediction_model/economic/measurement/screening \"",
    "moi": "                                       \"prediction_model \"",
    "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO00-GUARD",
-   "chot": "[G3] AUTO-00 guardrail bẩn ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if guardrail_passed else \"BLOCK\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO01-G1-CHAN",
-   "chot": "[G3] AUTO-01 G1 chấm sống BLOCKED ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if pin_tu_choi or muc_g1 == \"BLOCKED\":\n            premise_status = \"BLOCK\"",
-   "moi": "if False:\n            premise_status = \"BLOCK\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO01-MO-HO",
-   "chot": "[G3] AUTO-01 G1 đạt nhưng thiết kế mơ hồ ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif muc_g1 == \"PASS\" and not design_ambiguous:",
-   "moi": "elif muc_g1 == \"PASS\":",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO01-KHONG-DO",
-   "chot": "[G3] AUTO-01 G1 không đo được không phải đạt",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif muc_g1 == CS.KHONG_DO_DUOC:\n            premise_status = \"REVIEW\"",
-   "moi": "elif muc_g1 == CS.KHONG_DO_DUOC:\n            premise_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO01-PIN",
-   "chot": "[G3] AUTO-01 thiết kế ghim bị từ chối ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif pin_tu_choi:\n        premise_status = \"BLOCK\"",
-   "moi": "    elif False:\n        premise_status = \"BLOCK\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO01-AMBIG",
-   "chot": "[G3] AUTO-01 G1 gắn cờ ambiguous ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif has_g1 and design_ambiguous:",
-   "moi": "    elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO01-CHI-G0",
-   "chot": "[G3] AUTO-01 có G0 thiếu G1 ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif has_g0:\n        premise_status = \"REVIEW\"",
-   "moi": "    elif has_g0:\n        premise_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO01-RONG",
-   "chot": "[G3] AUTO-01 không G0 lẫn G1 ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "premise_status = \"BLOCK\"\n        premise_evidence = (\n            \"KHÔNG có G0 lẫn G1",
-   "moi": "premise_status = \"PASS\"\n        premise_evidence = (\n            \"KHÔNG có G0 lẫn G1",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO02-CANON",
-   "chot": "[G3] AUTO-02 mã thiết kế ngoài từ vựng ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if design_code in CANONICAL_DESIGNS else \"BLOCK\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO03-THIEU-ET",
-   "chot": "[G3] AUTO-03 có N mà thiếu effect_type ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "compat_status = \"PASS\" if (n_not_applicable or n_adjusted == 0) else \"REVIEW\"",
-   "moi": "compat_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO03-CAT-NGANG",
-   "chot": "[G3] AUTO-03 cắt ngang dùng OR/RR làm p ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif design_code == \"cross_sectional\" and effect_type in ASSOCIATION_EFFECT_TYPES:",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO03-CHAN-DOAN",
-   "chot": "[G3] AUTO-03 chẩn đoán không dùng AUC ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif design_code == \"diagnostic\" and effect_type != \"AUC\":",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO03-NI",
-   "chot": "[G3] AUTO-03 effect_type NI chỉ hợp lệ cho NI/tương đương trên rct/cohort",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if design_code in {\"rct\", \"cohort\"} and hypothesis_type in NI_HYPOTHESES:",
-   "moi": "if True:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO03-KHONG-TAP",
-   "chot": "[G3] AUTO-03 thiết kế không có tập effect hợp lệ ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "compat_status = \"PASS\" if n_not_applicable else \"REVIEW\"",
-   "moi": "compat_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO03-NGOAI-TAP",
-   "chot": "[G3] AUTO-03 effect_type ngoài tập hợp lệ ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "compat_status = \"REVIEW\"\n        compat_evidence = (\n            f\"effect_type={effect_type} không nằm",
-   "moi": "compat_status = \"PASS\"\n        compat_evidence = (\n            f\"effect_type={effect_type} không nằm",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO04-RONG",
-   "chot": "[G3] AUTO-04 không có N dùng được ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        core_status = \"BLOCK\"\n        core_evidence = (\n            f\"chưa có cỡ mẫu dùng được",
-   "moi": "        core_status = \"PASS\"\n        core_evidence = (\n            f\"chưa có cỡ mẫu dùng được",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO04-N-THAY-THE",
-   "chot": "[G3] AUTO-04 thiết kế không power phải có N chốt",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif n_not_applicable and confirmed_n and confirmed_n > 0:",
-   "moi": "elif n_not_applicable:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO05-PREV",
-   "chot": "[G3] AUTO-05 mô tả phải có nguồn tỷ lệ p",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        if _present(g3.get(\"prevalence_source\")):\n            source_status = \"PASS\"",
-   "moi": "        if True:\n            source_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO05-NGUON",
-   "chot": "[G3] AUTO-05 effect size không nguồn ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        source_status = \"REVIEW\"\n        source_evidence = (\n            \"KHÔNG có PMID/DOI/MCID/pilot",
-   "moi": "        source_status = \"PASS\"\n        source_evidence = (\n            \"KHÔNG có PMID/DOI/MCID/pilot",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO05-CAN",
-   "chot": "[G3] AUTO-05 thiết kế cần effect size phải đòi nguồn",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "needs_effect = bool(effect_val) or (effect_type and not n_not_applicable)",
-   "moi": "needs_effect = False",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO06-THO",
-   "chot": "[G3] AUTO-06 effect size thô ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if effect_quality == \"crude\":\n        quality_status = \"REVIEW\"",
-   "moi": "if effect_quality == \"crude\":\n        quality_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO07-THIEU-ALPHA",
-   "chot": "[G3] AUTO-07 thiếu alpha ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        alpha_issues.append(\"thiếu alpha\")",
-   "moi": "        pass",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO07-ALPHA-CAO",
-   "chot": "[G3] AUTO-07 alpha ngoài quy ước ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif alpha > ALPHA_CONVENTIONAL_MAX:",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO07-THIEU-POWER",
-   "chot": "[G3] AUTO-07 thiếu power ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        alpha_issues.append(\"thiếu power\")",
-   "moi": "        pass",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO07-POWER-THAP",
-   "chot": "[G3] AUTO-07 power dưới quy ước ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif power < POWER_CONVENTIONAL_MIN:",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO07-BOI",
-   "chot": "[G3] AUTO-07 đa kết cục chính thiếu chiến lược alpha",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if (primary_outcome_count > 1 or interim_planned) and not _present(multiplicity):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO07-GIUA-KY",
-   "chot": "[G3] AUTO-07 phân tích giữa kỳ thiếu chiến lược alpha",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if (primary_outcome_count > 1 or interim_planned) and not _present(multiplicity):",
-   "moi": "if primary_outcome_count > 1 and not _present(multiplicity):",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO08-HR",
-   "chot": "[G3] AUTO-08 HR thiếu nguồn p_event",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if effect_type == \"HR\" and not _present(g3.get(\"p_event_source\")):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO08-MD",
-   "chot": "[G3] AUTO-08 MD thiếu nguồn SD",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if effect_type == \"MD\" and not _present(g3.get(\"sd_source\")):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO08-P0",
-   "chot": "[G3] AUTO-08 OR/RR/ARR thiếu nguồn p0",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if (effect_type in {\"OR\", \"RR\", \"ARR%\"} or effect_type in NI_EFFECT_TYPES) and not _present(g3.get(\"p0_source\")):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO08-PREV",
-   "chot": "[G3] AUTO-08 cắt ngang thiếu nguồn p",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if design_code == \"cross_sectional\" and effect_type != \"PLS_PATH\" and not _present(g3.get(\"prevalence_source\")):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO08-CHAN-DOAN",
-   "chot": "[G3] AUTO-08 chẩn đoán thiếu nguồn tỷ lệ hiện mắc",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if design_code == \"diagnostic\" and not _present(g3.get(\"prevalence_source\")):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO08-PHI",
-   "chot": "[G3] AUTO-08 ghép cặp thiếu nguồn φ",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if ghep and ghep.get(\"phi\") is not None and not _present(g3.get(\"phi_source\")):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO08-BO-CUOC",
-   "chot": "[G3] AUTO-08 bỏ cuộc áp vào N phải có nguồn",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        and not _present(g3.get(\"dropout_source\"))\n    ):",
-   "moi": "        and False\n    ):",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO09-NHOM",
-   "chot": "[G3] AUTO-09 n_per_group × số nhóm ≠ n_total",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if abs(n_per_group * so_nhom - n_total) > 1:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO09-MOT-NHOM",
-   "chot": "[G3] AUTO-09 thiết kế một nhóm n_per_group ≠ n_total",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if n_per_group not in (n_total, 0):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO09-ADJ",
-   "chot": "[G3] AUTO-09 n_adjusted < n_total dù có bỏ cuộc",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if n_adjusted < n_total:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO09-NA",
-   "chot": "[G3] AUTO-09 bảng độ nhạy có ô N/A",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if table.get(\"cells_na\"):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO09-CO-SO",
-   "chot": "[G3] AUTO-09 ô cơ sở bảng độ nhạy lệch N",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if base is not None and n_total and base != n_total and base != n_adjusted:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO09-TIEU-DE",
-   "chot": "[G3] AUTO-09 tiêu đề khai dropout nhưng ô cơ sở là N trước dropout",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "            and n_adjusted != n_total\n        ):",
-   "moi": "            and False\n        ):",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO09-KHONG-BANG",
-   "chot": "[G3] AUTO-09 không đọc được bảng độ nhạy",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif n_adjusted > 0:\n        consistency.append(\"không đọc được bảng",
-   "moi": "    elif False:\n        consistency.append(\"không đọc được bảng",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO10-CHUAN",
-   "chot": "[G3] AUTO-10 artifact không nhắc chuẩn báo cáo",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if reporting_ok else \"REVIEW\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-BIEN",
-   "chot": "[G3] AUTO-11 NI thiếu biên Δ",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "            ni_problems.append(\"thiếu biên Δ hợp lệ\")",
-   "moi": "            pass",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-CHIEU",
-   "chot": "[G3] AUTO-11 NI thiếu chiều kết cục",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "thieu_chieu = hypothesis_type == \"non_inferiority\" and outcome_direction not in {\"higher_better\",",
-   "moi": "thieu_chieu = False and outcome_direction not in {\"higher_better\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-BIEN-MINH",
-   "chot": "[G3] AUTO-11 NI thiếu biện minh lâm sàng",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        if not _present(justification):\n            ni_problems.append(",
-   "moi": "        if False:\n            ni_problems.append(",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-NGUON",
-   "chot": "[G3] AUTO-11 NI thiếu nguồn biên Δ",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if not source_kind(g3.get(\"margin_source\")):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-KHUNG",
-   "chot": "[G3] AUTO-11 NI chưa khai khung quy định",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if framework not in _NI_FRAMEWORKS:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-EMA",
-   "chot": "[G3] AUTO-11 biện minh rơi vào dạng EMA cấm",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "                if pattern.search(justification):",
-   "moi": "                if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-FDA",
-   "chot": "[G3] AUTO-11 khung FDA phải tách M1/M2",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if not re.search(r\"\\bM1\\b\", justification) or not re.search(r\"\\bM2\\b\", justification):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-BLOCK-CHIEU",
-   "chot": "[G3] AUTO-11 thiếu chiều kết cục ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "ni_status = \"BLOCK\" if (margin is None or margin <= 0 or thieu_chieu) else \"REVIEW\"",
-   "moi": "ni_status = \"BLOCK\" if (margin is None or margin <= 0) else \"REVIEW\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO11-BLOCK-BIEN",
-   "chot": "[G3] AUTO-11 thiếu biên Δ ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "ni_status = \"BLOCK\" if (margin is None or margin <= 0 or thieu_chieu) else \"REVIEW\"",
-   "moi": "ni_status = \"BLOCK\" if thieu_chieu else \"REVIEW\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-LA-CUM",
-   "chot": "[G3] AUTO-12 khai cluster_randomised là thiết kế cụm",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "is_cluster = bool(g3.get(\"cluster_randomised\")) or icc is not None",
-   "moi": "is_cluster = icc is not None",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-ICC-LECH",
-   "chot": "[G3] AUTO-12 ICC checkpoint lệch study_meta",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if icc_cp is not None and icc_meta is not None and not _cung_gia_tri(icc_cp, icc_meta):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-M-LECH",
-   "chot": "[G3] AUTO-12 cỡ chùm checkpoint lệch study_meta",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if m_cp is not None and m_meta is not None and m_cp != m_meta:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-CHUA-DE",
-   "chot": "[G3] AUTO-12 N cụm chưa nhân hệ số thiết kế ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "            if de_cp is None:\n                cluster_block = True",
-   "moi": "            if de_cp is None:\n                cluster_block = False",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-N-DE",
-   "chot": "[G3] AUTO-12 n_total < N trước DE × DE ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif n_truoc and n_total < n_truoc * de_cp - 1:",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-THIEU-ICC",
-   "chot": "[G3] AUTO-12 cụm thiếu ICC",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "            cluster_problems.append(\"thiếu ICC\")",
-   "moi": "            pass",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-NGUON-ICC",
-   "chot": "[G3] AUTO-12 ICC thiếu nguồn",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif not source_kind(g3.get(\"icc_source\")):",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-THIEU-M",
-   "chot": "[G3] AUTO-12 cụm thiếu cỡ chùm m",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "            cluster_problems.append(\"thiếu cỡ chùm trung bình m\")",
-   "moi": "            pass",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-DE-KHAI",
-   "chot": "[G3] AUTO-12 DE tự khai sai số học",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if abs(declared_de - expected_de) > DESIGN_EFFECT_TOLERANCE:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-CV-LECH",
-   "chot": "[G3] AUTO-12 CV cỡ chùm checkpoint lệch study_meta",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if cv_cp is not None and cv_meta is not None and not _cung_gia_tri(cv_cp, cv_meta):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-DE-CP",
-   "chot": "[G3] AUTO-12 DE checkpoint sai công thức",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if abs(de_cp - de_dung) > DESIGN_EFFECT_TOLERANCE:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-CHUM-IT",
-   "chot": "[G3] AUTO-12 số chùm khai ít hơn tối thiểu",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if n_clusters_khai < n_clusters_toi_thieu - CLUSTER_COUNT_TOLERANCE:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-CHUM-NHIEU",
-   "chot": "[G3] AUTO-12 số chùm nhiều hơn tối thiểu phải khớp N kế hoạch",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if khop_ke_hoach:\n                    n_clusters = n_clusters_khai",
-   "moi": "if True:\n                    n_clusters = n_clusters_khai",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-MAU-NHO",
-   "chot": "[G3] AUTO-12 ít chùm phải khai hiệu chỉnh mẫu nhỏ",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif n_clusters < CLUSTER_SMALL_SAMPLE_THRESHOLD and not _present(",
-   "moi": "elif False and not _present(",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-CV-THIEU",
-   "chot": "[G3] AUTO-12 chùm không khẳng định đều phải có CV",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "                cluster_problems.append(VAN_DE_CUM_CHO_SO_LIEU)",
-   "moi": "                pass",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-CV-CAO",
-   "chot": "[G3] AUTO-12 CV ≥ 0,23 phải khai hiệu chỉnh",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif cv >= CLUSTER_CV_NEGLIGIBLE and not _present(\n                g3.get(\"unequal_cluster_adjustment\")",
-   "moi": "elif False and not _present(\n                g3.get(\"unequal_cluster_adjustment\")",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-BLOCK",
-   "chot": "[G3] AUTO-12 lỗi chặn cụm ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "cluster_status = (\"BLOCK\" if cluster_block else \"REVIEW\") if cluster_problems else \"PASS\"",
-   "moi": "cluster_status = \"REVIEW\" if cluster_problems else \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO12-PASS",
-   "chot": "[G3] AUTO-12 có vấn đề cụm không PASS",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "cluster_status = (\"BLOCK\" if cluster_block else \"REVIEW\") if cluster_problems else \"PASS\"",
-   "moi": "cluster_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO16-RCT",
-   "chot": "[G3] AUTO-16 FPC cho RCT ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif design_code == \"rct\" or is_cluster:\n        fpc_status = \"BLOCK\"",
-   "moi": "elif False:\n        fpc_status = \"BLOCK\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO16-RCT-CUM",
-   "chot": "[G3] AUTO-16 FPC cho thiết kế cụm ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif design_code == \"rct\" or is_cluster:\n        fpc_status = \"BLOCK\"",
-   "moi": "elif design_code == \"rct\":\n        fpc_status = \"BLOCK\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO16-NGUON",
-   "chot": "[G3] AUTO-16 FPC thiếu nguồn quần thể",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if not _present(g3.get(\"population_n_source\")):\n            fpc_status = \"REVIEW\"",
-   "moi": "if False:\n            fpc_status = \"REVIEW\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO16-KHAC",
-   "chot": "[G3] AUTO-16 FPC với thiết kế khác ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        fpc_status = \"REVIEW\"\n        fpc_evidence = (\n            f\"dùng FPC với thiết kế",
-   "moi": "        fpc_status = \"PASS\"\n        fpc_evidence = (\n            f\"dùng FPC với thiết kế",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO17-DT-POWER",
-   "chot": "[G3] AUTO-17 định tính dùng ngôn ngữ power",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if _POWER_LANGUAGE.search(_protocol_block(artifact_text)):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO17-DT-BAO-HOA",
-   "chot": "[G3] AUTO-17 định tính thiếu quy tắc dừng bão hoà",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if not _present(g3.get(\"saturation_stopping_rule\")) and not _present(",
-   "moi": "if False and not _present(",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO17-SR",
-   "chot": "[G3] AUTO-17 SR-MA thiếu RIS/TSA",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "alt_status = \"PASS\" if has_ris else \"REVIEW\"",
-   "moi": "alt_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO17-TIEN-LUONG",
-   "chot": "[G3] AUTO-17 tiên lượng thiếu phương pháp N",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "alt_status = \"PASS\" if _present(g3.get(\"confirmed_n_method\")) else \"REVIEW\"",
-   "moi": "alt_status = \"PASS\"",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO18-GT",
-   "chot": "[G3] AUTO-18 giả thuyết ghim lệch checkpoint",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if ghim_chuan != hypothesis_type:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO18-THAM-SO",
-   "chot": "[G3] AUTO-18 tham số ghim lệch checkpoint",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if gia_tri_cp is None or not _cung_gia_tri(ghim, gia_tri_cp):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO18-GT-BLOCK",
-   "chot": "[G3] AUTO-18 lệch giả thuyết ⇒ BLOCK",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "(\"BLOCK\" if lech_gia_thuyet else \"REVIEW\") if lech else \"PASS\",",
-   "moi": "\"REVIEW\" if lech else \"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO18-LECH",
-   "chot": "[G3] AUTO-18 lệch tham số không PASS",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "(\"BLOCK\" if lech_gia_thuyet else \"REVIEW\") if lech else \"PASS\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO13-THIEU-LUC",
-   "chot": "[G3] AUTO-13 N chốt thấp hơn tối thiểu không giải trình",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif n_adjusted > 0 and confirmed_n < n_adjusted and not _present(g3.get(\"underpowered_acceptance_justification\")):",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO13-PP",
-   "chot": "[G3] AUTO-13 N chốt thiết kế không power thiếu phương pháp",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "elif n_not_applicable and not _present(g3.get(\"confirmed_n_method\")):",
-   "moi": "elif False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO19-DAT",
-   "chot": "[G3] AUTO-19 ma trận mục tiêu–biến chưa đạt ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if kq[\"trang_thai\"] == MT.TRANG_THAI_DAT:",
-   "moi": "if True:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO19-MIEN",
-   "chot": "[G3] AUTO-19 miễn trừ chỉ khi đã ký trước mốc",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    if mien:\n        return _criterion(\"G3-AUTO-19\", nhan, \"PASS\",",
-   "moi": "    if True:\n        return _criterion(\"G3-AUTO-19\", nhan, \"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO19-LOI",
-   "chot": "[G3] AUTO-19 bộ kiểm ma trận hỏng ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "return _criterion(\"G3-AUTO-19\", nhan, \"REVIEW\", f\"không chạy được bộ kiểm ma trận",
-   "moi": "return _criterion(\"G3-AUTO-19\", nhan, \"PASS\", f\"không chạy được bộ kiểm ma trận",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO14-P",
-   "chot": "[G3] AUTO-14 mô tả phải ghim p",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "pin_missing = ([] if p_da_ghim else [\"prevalence\"]) + ([] if _present(g3.get(\"precision\")) else [\"precision\"])",
-   "moi": "pin_missing = ([] if _present(g3.get(\"precision\")) else [\"precision\"])",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO14-D",
-   "chot": "[G3] AUTO-14 mô tả phải ghim d",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "pin_missing = ([] if p_da_ghim else [\"prevalence\"]) + ([] if _present(g3.get(\"precision\")) else [\"precision\"])",
-   "moi": "pin_missing = ([] if p_da_ghim else [\"prevalence\"])",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO14-GHIM",
-   "chot": "[G3] AUTO-14 thiếu ghim effect size ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"REVIEW\" if pin_missing else \"PASS\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO15-CONG-THUC",
-   "chot": "[G3] AUTO-15 thiếu công thức ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if (formula_ok and software_ok) else \"REVIEW\",",
-   "moi": "\"PASS\" if software_ok else \"REVIEW\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-AUTO15-PHAN-MEM",
-   "chot": "[G3] AUTO-15 thiếu phần mềm ⇒ REVIEW",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if (formula_ok and software_ok) else \"REVIEW\",",
-   "moi": "\"PASS\" if formula_ok else \"REVIEW\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H01-XAC-NHAN",
-   "chot": "[G3] HUMAN-01 phải có xác nhận nguồn của người",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if (g3.get(\"effect_source_confirmed\") is True and nguon_chinh_ok) else \"REVIEW\",",
-   "moi": "\"PASS\" if nguon_chinh_ok else \"REVIEW\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H01-NGUON",
-   "chot": "[G3] HUMAN-01 xác nhận phải kèm nguồn đúng thiết kế",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if (g3.get(\"effect_source_confirmed\") is True and nguon_chinh_ok) else \"REVIEW\",",
-   "moi": "\"PASS\" if g3.get(\"effect_source_confirmed\") is True else \"REVIEW\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H01-NI-P0",
-   "chot": "[G3] HUMAN-01 NI phải có nguồn p_control",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "nguon_chinh_ok = bool(source_kind(g3.get(\"margin_source\"))) and _present(g3.get(\"p0_source\"))",
-   "moi": "nguon_chinh_ok = bool(source_kind(g3.get(\"margin_source\")))",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H01-PREV",
-   "chot": "[G3] HUMAN-01 mô tả phải có nguồn p",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        nguon_chinh_ok = _present(g3.get(\"prevalence_source\"))",
-   "moi": "        nguon_chinh_ok = True",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H02",
-   "chot": "[G3] HUMAN-02 giả định phụ chưa xác nhận",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if g3.get(\"assumptions_confirmed\") is True else \"REVIEW\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H03",
-   "chot": "[G3] HUMAN-03 loại giả thuyết chưa xác nhận",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if hypothesis_confirmed else \"REVIEW\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H04-THIEU",
-   "chot": "[G3] HUMAN-04 chưa ghi kết cục được tính lực",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        outcome_status = \"REVIEW\"\n        outcome_evidence = \"chưa ghi N này",
-   "moi": "        outcome_status = \"PASS\"\n        outcome_evidence = \"chưa ghi N này",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H04-LECH",
-   "chot": "[G3] HUMAN-04 kết cục tính lực khác kết cục chính G1",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif _present(primary_outcome) and str(powered_for).strip().casefold() != str(",
-   "moi": "    elif False and str(powered_for).strip().casefold() != str(",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H04-CAU-TRUC",
-   "chot": "[G3] HUMAN-04 kết cục chính có cấu trúc so theo tên",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        primary_outcome = primary_outcome.get(\"name\") or primary_outcome.get(\"text\")",
-   "moi": "        primary_outcome = str(primary_outcome)",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H05",
-   "chot": "[G3] HUMAN-05 khả thi tuyển chưa xác nhận",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "\"PASS\" if g3.get(\"recruitment_feasibility_confirmed\") is True else \"REVIEW\",",
-   "moi": "\"PASS\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H06-VAI",
-   "chot": "[G3] HUMAN-06 vai người rà phải là thống kê viên/PI",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "review_ok = role_group in {\"STATISTICIAN\", \"PI\"} and _valid_iso_time(g3.get(\"reviewed_at\")) and xn_ok",
-   "moi": "review_ok = _valid_iso_time(g3.get(\"reviewed_at\")) and xn_ok",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H06-DAU",
-   "chot": "[G3] HUMAN-06 xác nhận gắn đúng dấu giá trị",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "review_ok = role_group in {\"STATISTICIAN\", \"PI\"} and _valid_iso_time(g3.get(\"reviewed_at\")) and xn_ok",
-   "moi": "review_ok = role_group in {\"STATISTICIAN\", \"PI\"} and _valid_iso_time(g3.get(\"reviewed_at\"))",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H07-DOC-LAP",
-   "chot": "[G3] HUMAN-07 then chốt cần thống kê viên độc lập",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if g3.get(\"independent_statistician_confirmed\") is not True:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-H07-POWER",
-   "chot": "[G3] HUMAN-07 then chốt cần power cao",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if power is not None and power < POWER_PIVOTAL_RECOMMENDED:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-KL-BLOCK",
-   "chot": "[G3] kết luận: AUTO BLOCK ⇒ BLOCKED",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    if auto_blocked:\n        status = STATUS_BLOCKED",
-   "moi": "    if False:\n        status = STATUS_BLOCKED",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-KL-REVIEW",
-   "chot": "[G3] kết luận: AUTO REVIEW không lên CONFIRMED",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif auto_review:\n        status = STATUS_DRAFT_PARAMS",
-   "moi": "    elif False:\n        status = STATUS_DRAFT_PARAMS",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-KL-NGUOI",
-   "chot": "[G3] kết luận: người chưa xác nhận không lên CONFIRMED",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    elif not human_complete:\n        status = STATUS_DRAFT_REVIEW",
-   "moi": "    elif False:\n        status = STATUS_DRAFT_REVIEW",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-PRESENT-NHAN",
-   "chot": "[G3] nhãn [CẦN…] không phải nội dung thật",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "        return not any(marker in upper for marker in _PLACEHOLDER_MARKERS)",
-   "moi": "        return True",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-NGUON-PHU-DINH",
-   "chot": "[G3] câu phủ định không phải nguồn",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "if _PHU_DINH_NGUON_RE.search(unicodedata.normalize(\"NFC\", text)) and not (_PMID_RE.search(text) or",
-   "moi": "if False and not (_PMID_RE.search(text) or",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-DAU-CV",
-   "chot": "[G3] dấu vân tay gồm CV cỡ chùm khi khai",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "    if checkpoint.get(\"cluster_cv\") is not None:\n        gia_tri[\"cluster_cv\"]",
-   "moi": "    if False:\n        gia_tri[\"cluster_cv\"]",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-DAU-HIEU-QUA",
-   "chot": "[G3] dấu vân tay gồm effect size",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "KHOA_DAU_VAN_TAY_G3 = (\"design_code\", \"effect_val\", \"effect_type\",",
-   "moi": "KHOA_DAU_VAN_TAY_G3 = (\"design_code\", \"effect_type\",",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-CUNG-GIA-TRI",
-   "chot": "[G3] so giá trị số có dung sai, không luôn bằng",
-   "tep": "tools/g3_quality_gate.py",
-   "cu": "return abs(fa - fb) <= 1e-9 * max(1.0, abs(fa), abs(fb))",
-   "moi": "return True",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-R1-PMID",
-   "chot": "[G3 guardrail] R1 PMID ngoài khoảng thật",
-   "tep": "tools/run_g3_auto.py",
-   "cu": "if any(int(p) > 40000000 for p in pmids):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-R2-PII",
-   "chot": "[G3 guardrail] R2 CMND/CCCD trong artifact",
-   "tep": "tools/run_g3_auto.py",
-   "cu": "if re.search(r'\\b(CMND|CCCD|CMT)\\s*\\d{9,12}', artifact, re.IGNORECASE):",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-R3-CLAIM",
-   "chot": "[G3 guardrail] R3 tự claim APPROVED/LOCKED",
-   "tep": "tools/run_g3_auto.py",
-   "cu": "if \"APPROVED_EXTERNALLY\" in artifact or \"G3_STATUS: LOCKED\" in artifact:",
-   "moi": "if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-R4-DRAFT",
-   "chot": "[G3 guardrail] R4 thiếu nhãn DRAFT",
-   "tep": "tools/run_g3_auto.py",
-   "cu": "    if draft_count < 1:",
-   "moi": "    if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-R5-DO-NHAY",
-   "chot": "[G3 guardrail] R5 thiếu phân tích độ nhạy",
-   "tep": "tools/run_g3_auto.py",
-   "cu": "    if \"sensitivity\" in artifact.lower() or \"độ nhạy\" in artifact.lower():",
-   "moi": "    if True:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-R6-CAN",
-   "chot": "[G3 guardrail] R6 quá ít trường [CẦN…]",
-   "tep": "tools/run_g3_auto.py",
-   "cu": "    if can_count < 3:",
-   "moi": "    if False:",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
-  },
-  {
-   "ma": "G3M-R7-DISCLAIMER",
-   "chot": "[G3 guardrail] R7 thiếu disclaimer",
-   "tep": "tools/run_g3_auto.py",
-   "cu": "    if \"Cần bác sĩ kiểm chứng\" not in artifact:\n        errors.append(\"R7",
-   "moi": "    if False:\n        errors.append(\"R7",
-   "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
   }
  ]
 }
