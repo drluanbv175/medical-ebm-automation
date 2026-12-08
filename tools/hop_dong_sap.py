@@ -835,6 +835,24 @@ XU_LY_GIA_DINH: Dict[str, re.Pattern] = {
 }
 
 
+#: 07/12/2026 — ba cách xử lý vi phạm nguy cơ tỷ lệ gộp trong mã «cox_thoi_gian» (TÁCH ĐÚNG các nhánh của mẫu trên,
+#: không thêm nghĩa mới): G6-AUTO-15 chỉ nhận cách bộ máy đã chạy mà SAP định trước — phân tầng KHÔNG xử lý được vi phạm
+#: của chính biến nhóm (gia_dinh_mo_hinh.phan_quyet).
+CACH_COX: Dict[str, re.Pattern] = {
+    "phan_tang": re.compile(r"phân\s+tầng|strata|stratif"),
+    "tt": re.compile(r"tương\s+tác\s+(?:với\s+)?(?:log\s*)?(?:thời\s+gian|time)|time[\s-]?varying"
+                     r"|thay\s+đổi\s+theo\s+thời\s+gian"),
+    "rmst": re.compile(r"(?<![a-z])rmst(?![a-z])"),
+}
+
+
+def cach_cox_sap(nguyen_van: Optional[str]) -> List[str]:
+    """Các cách xử lý vi phạm PH SAP §5 định trước, từ `gia_dinh.nguyen_van` của hợp đồng (bộ đọc DUY NHẤT — G6 không dò
+    chữ SAP). Cụm đứng sau phủ định của CÙNG mệnh đề không tính (như `gia_dinh_sap`)."""
+    cf = unicodedata.normalize("NFC", str(nguyen_van or "")).casefold()
+    return sorted(ma for ma, mau in CACH_COX.items() if any(not bi_phu_dinh(cf, m.start()) for m in mau.finditer(cf)))
+
+
 def gia_dinh_sap(sap5: str) -> Dict[str, Any]:
     """Ô «Giả định» của SAP §5 → {nguyen_van, xu_ly[], o_trong} — bộ đọc DUY NHẤT (G6 không dò chữ SAP).
 

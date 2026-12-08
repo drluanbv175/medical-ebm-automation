@@ -1258,6 +1258,8 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
                     f"{_trong_o(kiem_dt.get('dau'), 20)}) — chạy lại `chay_sap_g6.py chay`; không chép {ten_loai}]  "]
     dong = [tieu_de_khoi or f"*Kết cục phụ — chép từ chỉ mục SAP G6 (`{TEP_SAP_KET_QUA_G6}`), mỗi phân tích một tóm tắt "
                             "riêng*  ", ""]
+    dss = cm.get("da_so_sanh") if isinstance(cm.get("da_so_sanh"), dict) else {}
+    tham_do = {str(i) for i in (dss.get("tham_do") or [])}
     for x in phu:
         tieu_de = f"**`{_mot_dong(x.get('id'), 60)}`** (SAP {_mot_dong(x.get('sap_muc') or '—', 20)})"
         if x.get("mo_ta"):
@@ -1267,6 +1269,10 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
             # thuật ngữ (vd «Hạ đường huyết nặng») ⇒ nhãn nói rõ đây là tác hại theo nhóm — không thì số tác hại
             # thật bị báo thiếu.
             tieu_de += " — tác hại theo nhóm"
+        if str(x.get("id")) in tham_do:
+            # 08/12/2026 (G6 phương án b): G6 xếp phân tích này là THĂM DÒ (p ngoài họ hiệu chỉnh SAP §8) ⇒ nhãn đi
+            # cùng dòng tiêu đề của nó ở mọi trạng thái — cổng G7-AUTO-03 đối chiếu (g7_quality_gate.NHAN_THAM_DO_G6)
+            tieu_de += f" — _{G7Q.NHAN_THAM_DO_G6}_"
         trang_thai = x.get("trang_thai")
         if trang_thai == "CHUA_TU_DONG":
             dong += [f"{tieu_de}: [CẦN THỐNG KÊ VIÊN — SAP cam kết nhưng hệ chưa có công cụ, làm tay: "
@@ -1324,6 +1330,36 @@ def dung_ket_cuc_phu_g6(out_dir: Path, vai: str = "phu", chon: Optional[Callable
                  f"— SAP cam kết {ten_loai} này nhưng {TEP_SAP_KET_QUA_G6} chưa có — chạy `chay_sap_g6.py chay` đủ đặc "
                  "tả (không `--chi`)]  ", ""]
     return dong
+
+
+def khoi_da_so_sanh_g7(out_dir: Path) -> Optional[list[str]]:
+    """§4 bảng p hiệu chỉnh đa so sánh theo SAP §8 — chép NGUYÊN VĂN khối `da_so_sanh` của chỉ mục G6 (08/12/2026, G6
+    phương án b). G6 đã hiệu chỉnh ⇒ bảng «Phân tích | p chưa hiệu chỉnh | p hiệu chỉnh» (mỗi phân tích của họ một dòng);
+    G6 không tính được ⇒ ô [CẦN THỐNG KÊ VIÊN] kèm lý do G6 ghi; SAP không hiệu chỉnh/chỉ mục cũ ⇒ None (không in gì —
+    nhãn thăm dò đi trên dòng tiêu đề từng phân tích). Chỉ mục chạy trên dữ liệu khác bản khoá ⇒ không chép.
+    Cổng G7-AUTO-03 (g7_quality_gate.doi_chieu_da_so_sanh_g6) đối chiếu lại từng ô với chỉ mục."""
+    out_dir = Path(out_dir)
+    cm = G7Q._read_json(out_dir / TEP_SAP_KET_QUA_G6)
+    dss = cm.get("da_so_sanh") if isinstance(cm, dict) and isinstance(cm.get("da_so_sanh"), dict) else None
+    if not dss or dss.get("trang_thai") not in ("DA_HIEU_CHINH", "KHONG_TINH_DUOC"):
+        return None
+    manifest = G7Q._read_json(out_dir / "DATA_LOCK_manifest.json")
+    sha_khoa = str(manifest.get("sha256") or "").strip().lower()
+    dl = cm.get("du_lieu_khoa") if isinstance(cm.get("du_lieu_khoa"), dict) else {}
+    sha_cm = str(dl.get("sha256") or "").strip().lower()
+    if manifest.get("status") != "LOCKED_FOR_ANALYSIS" or (sha_cm and sha_khoa and sha_cm != sha_khoa):
+        return [f"[CẦN KẾT QUẢ THẬT — {TEP_SAP_KET_QUA_G6} không chạy trên bản khoá hiện hành — không chép p hiệu chỉnh "
+                "đa so sánh]  "]
+    ten_pp = G7Q.TEN_PP_DA_SO_SANH.get(str(dss.get("phuong_phap_sap")), _mot_dong(dss.get("phuong_phap_sap"), 40))
+    if dss.get("trang_thai") == "KHONG_TINH_DUOC":
+        return [f"*{G7Q.TIEU_DE_DA_SO_SANH_G6} — {ten_pp}*: [CẦN THỐNG KÊ VIÊN — G6 không tính được p hiệu chỉnh: "
+                f"{_trong_o(dss.get('ly_do'))}]  "]
+    ho = [x for x in (dss.get("ho") or []) if isinstance(x, dict) and x.get("id")]
+    dong = [f"*{G7Q.TIEU_DE_DA_SO_SANH_G6} — {ten_pp}, họ {len(ho)} phân tích (chép từ chỉ mục `{TEP_SAP_KET_QUA_G6}`)* "
+            f"{NHAN_DOI_CHIEU_G6}  ", "", "| Phân tích | p chưa hiệu chỉnh | p hiệu chỉnh |", "|---|---|---|"]
+    dong += hien_so_g6([f"| `{_mot_dong(x['id'], 60)}` | {_p_g6(x.get('p_tho'))} | {_p_g6(x.get('p_hieu_chinh'))} |"
+                        for x in ho])
+    return [*dong, ""]
 
 
 def _dong_bang_chung_thu_tuc(tieu_de: str, x: dict, cm: Any) -> list[str]:
@@ -1504,6 +1540,70 @@ def _bang_firth_g6(b: dict, tieu_de: str) -> list[str]:
                 else f"[CẦN THỐNG KÊ VIÊN — G6 không tìm được cận KTC{'' if boot else ' hồ sơ'}]")
         dong.append(f"| `{_mot_dong(r.get('variable', '?'))}` | {_so_g6(r.get('OR_adj'))} | {o_ci} | {_p_g6(r.get('p'))} |")
     return dong + [""]
+
+
+def _khoi_po_tung_phan_g7(pp: Any, N: str) -> list[str]:
+    """07/12/2026 — Brant bác bỏ và SAP (mục giả định) định trước tỷ lệ odds từng phần ⇒ G6 chạy mô hình từng phần
+    (`ordinal.po_tung_phan`); bản thảo phải báo ĐÚNG mô hình đó (OR theo từng ngưỡng của biến được thả), không chỉ OR
+    chung của mô hình tỷ lệ odds đã bị bác bỏ. Lỗi G6 ⇒ ô [CẦN THỐNG KÊ VIÊN]; «không cần» (Brant giữ) ⇒ không in."""
+    if not isinstance(pp, dict) or pp.get("khong_can"):
+        return []
+    if pp.get("error"):
+        return [f"Tỷ lệ odds từng phần (cách xử lý vi phạm Brant theo SAP): [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: "
+                f"{_trong_o(pp['error'])}]  ", ""]
+    if pp.get("khong_hoi_tu"):
+        return ["Tỷ lệ odds từng phần: [CẦN THỐNG KÊ VIÊN — G6 gắn cờ không hội tụ, không dùng số này]  ", ""]
+    tha = ", ".join(f"`{_mot_dong(v)}`" for v in pp.get("bien_tha") or [])
+    dong = [f"*Giả định tỷ lệ odds bị bác bỏ (Brant) ⇒ theo SAP dùng mô hình tỷ lệ odds từng phần — biến có hệ số riêng "
+            f"theo ngưỡng: {tha}; n = {_so_g6(pp.get('n'))}* {N}  ", "",
+            "| Biến | Ngưỡng | OR | 95% CI | p |", "|---|---|---|---|---|"]
+    for r in pp.get("results") or []:
+        if not isinstance(r, dict):
+            continue
+        ten = _mot_dong(r.get("variable", "?"))
+        if r.get("ty_le_odds_chung"):
+            dong.append(f"| `{ten}` | chung | {_so_g6(r.get('OR'))} | {_ci_g6(r.get('CI_95'))} | {_p_g6(r.get('p'))} |")
+            continue
+        for t in r.get("theo_nguong") or []:
+            dong.append(f"| `{ten}` | {_mot_dong(t.get('nguong'))} | {_so_g6(t.get('OR'))} | {_ci_g6(t.get('CI_95'))} | "
+                        f"{_p_g6(t.get('p'))} |")
+    return dong + [""]
+
+
+def _khoi_xu_ly_ph_g7(xl: Any, N: str) -> list[str]:
+    """07/12/2026 — Schoenfeld bác bỏ nguy cơ tỷ lệ của biến nhóm và SAP định trước cách xử lý ⇒ G6 chạy Cox hệ số theo
+    log t + RMST (`survival.xu_ly_ph`); bản thảo phải báo HR THEO THỜI ĐIỂM và hiệu RMST, không chỉ một HR chung của mô
+    hình đã vi phạm giả định. Lỗi G6 ⇒ ô [CẦN THỐNG KÊ VIÊN]; «không cần» ⇒ không in. Chỉ CHÉP số (`_so_g6`)."""
+    if not isinstance(xl, dict) or xl.get("khong_can"):
+        return []
+    if xl.get("error"):
+        return [f"Xử lý vi phạm nguy cơ tỷ lệ (theo SAP): [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(xl['error'])}]  ",
+                ""]
+    dong = [f"*Giả định nguy cơ tỷ lệ của biến nhóm bị bác bỏ (Schoenfeld, mô hình {_mot_dong(xl.get('mo_hinh', '?'))})"
+            f" ⇒ theo SAP báo HR thay đổi theo thời gian và RMST* {N}  ", ""]
+    tt = xl.get("tt") if isinstance(xl.get("tt"), dict) else {}
+    if tt.get("error") or tt.get("khong_hoi_tu"):
+        dong += [f"Cox hệ số theo log t: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: "
+                 f"{_trong_o(tt.get('error') or tt.get('ly_do') or 'không hội tụ')}]  ", ""]
+    elif tt:
+        g = tt.get("tuong_tac_log_t") or {}
+        dong += [f"Cox hệ số theo log t (`{_mot_dong(tt.get('bien_nhom', '?'))}` × log t): γ = {_so_g6(g.get('he_so'))}, "
+                 f"p = {_p_g6(g.get('p'))} {N}  ", "", "| Thời điểm (phân vị biến cố) | HR | 95% CI |", "|---|---|---|"]
+        for h in tt.get("HR_theo_thoi_diem") or []:
+            if isinstance(h, dict):
+                dong.append(f"| {_so_g6(h.get('t'))} ({_so_g6(h.get('phan_vi'))}) | {_so_g6(h.get('HR'))} | "
+                            f"{_ci_g6(h.get('CI_95'))} |")
+        dong.append("")
+    rm = xl.get("rmst") if isinstance(xl.get("rmst"), dict) else {}
+    if rm.get("error"):
+        dong += [f"RMST: [CẦN THỐNG KÊ VIÊN — G6 báo lỗi: {_trong_o(rm['error'])}]  ", ""]
+    elif isinstance(rm.get("hieu"), dict):
+        h, ts = rm["hieu"], rm.get("ty_so") or {}
+        dong += [f"RMST tới τ = {_so_g6(rm.get('tau'))} ({_mot_dong(rm.get('nguon_tau', ''))}; không hiệu chỉnh hiệp "
+                 f"biến): hiệu {_mot_dong(rm.get('so_sanh', ''))} = {_so_g6(h.get('uoc_luong'))} (95% CI "
+                 f"{_ci_g6(h.get('CI_95'))}; p = {_p_g6(h.get('p'))}); tỷ số {_so_g6(ts.get('uoc_luong'))} (95% CI "
+                 f"{_ci_g6(ts.get('CI_95'))}) {N}  ", ""]
+    return dong
 
 
 def _bang_mo_hinh_g6(tieu_de: str, mh: Any) -> list[str]:
@@ -2930,6 +3030,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
                                                           "bảng trên; số Brant không chép vào nháp)")
         if cb_br:
             s3 += cb_br + [""]
+        s3 += _khoi_po_tung_phan_g7(tt["ordinal"].get("po_tung_phan"), N)
     sv = tt.get("survival")
     if isinstance(sv, dict):
         if sv.get("error"):
@@ -2953,6 +3054,7 @@ def _khoi_uoc_luong_g6(tt: dict, nguon: str, tien_to: str = "G6", chinh: Optiona
             s3.append(f"{ten}{hb}{vai}: HR = {_so_g6(c['HR'])} (95% CI {_ci_g6(c.get('CI_95'))}), p = "
                       f"{_p_g6(c.get('p'))} {N}  ")
         s3 += _dong_canh_bao_g6(sv.get("epv_warning"), nhan="G6 cảnh báo EPV của mô hình Cox ở trên")
+        s3 += _khoi_xu_ly_ph_g7(sv.get("xu_ly_ph"), N)
         s3.append("")
     km = tt.get("kaplan_meier")
     if isinstance(km, dict) and isinstance(km.get("groups"), dict) and km["groups"]:
@@ -6043,6 +6145,7 @@ def generate_manuscript(
                                    "§2/§8]  "]),
                "*(Xem file Table3.docx — từ G6)*",
                ""] if khung_dt["co_ket_cuc_phu"] or kq6.get("s4") else []),
+            *(kq6.get("da_so_sanh") or []),
             *(_khoi_ton_hai_ket_qua(kq6.get("ton_hai")) if design_code == "rct" else []),
             khung_dt["nhan_do_nhay"],
             *(kq6["s5"] or ["[CẦN KẾT QUẢ THẬT — từ SAP sensitivity analysis (G4)]  ", ""]),
@@ -7179,6 +7282,7 @@ def main() -> None:
     if ket_qua_g6.get("da_dung"):
         # kết cục phụ của chay_sap_g6 (giả lập lần 3) và (22/11/2026) tác hại theo nhóm SAP §15 — tên nhóm gắn SAU tự kiểm
         ket_qua_g6["s4"] = gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir), ket_qua_g6.get("nhan_nhom")) or None
+        ket_qua_g6["da_so_sanh"] = khoi_da_so_sanh_g7(out_dir)   # 08/12/2026: p hiệu chỉnh SAP §8 (G6 phương án b)
         ket_qua_g6["ton_hai"] = gan_ten_nhom(dung_ket_cuc_phu_g6(out_dir, ton_hai=True),
                                              ket_qua_g6.get("nhan_nhom")) or None
         # 23/11/2026: §5 ĐỦ mọi phân tích độ nhạy SAP cam kết (đặc tả G6 vai «do_nhay»), mỗi mục một khối số G6; mục

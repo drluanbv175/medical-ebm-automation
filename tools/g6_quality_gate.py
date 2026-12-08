@@ -102,7 +102,8 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.10.0"  # 06/12/2026: G6-AUTO-09 — phương pháp NGOÀI PHẠM VI bộ máy (hợp đồng v6 `ngoai_pham_vi`)
+VERSION = "1.11.0"  # 08/12/2026: G6-AUTO-06 v2 — thứ tự khoá theo mốc sinh GHI TRONG tệp kết quả (không chỉ mtime)
+# 1.10.0 (06/12/2026): G6-AUTO-09 — phương pháp NGOÀI PHẠM VI bộ máy (hợp đồng v6 `ngoai_pham_vi`)
 # 1.9.0 (05/12/2026): G6-AUTO-17 (tái chạy tất định trên bản sao tạm — NTC-G6-4; Đ5a)
 # 1.8.0 (05/12/2026): G6-AUTO-12 + ý nghĩa lâm sàng (Đ6: MCID khoá ở G3 · nhãn KTC/MCID · hiệu số + NNT)
 # 1.6.0 (05/12/2026): G6-AUTO-16 (đa so sánh khớp SAP §8 — NTC-G6-3)
@@ -253,6 +254,25 @@ _MAU_KET_QUA_G6 = (
     "G6_sensitivity_*.xlsx",
 )
 _THU_MUC_KET_QUA = ("", "06_ket_qua", "06_phan_tich_R/output")
+
+def _moc_sinh_trong_tep(p: Path) -> float | None:
+    """G6-AUTO-06 v2 (08/12/2026): mốc sinh GHI TRONG NỘI DUNG một tệp kết quả (epoch giây) — tóm tắt JSON của
+    run_stats_analysis/đường R mang `generated` (hoặc `generated_at`). Không phải JSON/không có/hỏng ⇒ None (dùng
+    mtime).
+    Mốc không múi giờ hiểu là giờ máy — cùng quy ước với `locked_at` không múi ở trên (`datetime.timestamp()`)."""
+    if p.suffix.lower() != ".json":
+        return None
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, ValueError):
+        return None
+    if not isinstance(d, dict):
+        return None
+    v = d.get("generated") or d.get("generated_at")
+    try:
+        return datetime.fromisoformat(str(v).strip()).timestamp() if v else None
+    except ValueError:
+        return None
 
 # G6-AUTO-09 — họ mô hình: từ khoá SAP §4 (đã bỏ dấu, chữ thường) và lời gọi hàm trong script (VÁ 04/10/2026, G6-04).
 _HO_SAP = HD.HO_SAP
@@ -1041,15 +1061,23 @@ def evaluate_study(study: str, out_dir: Path | None = None, write: bool = True,
                 mtime_ngo = PF.mtime_khong_tin_duoc(thu_muc)
             except Exception:  # noqa: BLE001
                 mtime_ngo = None
-            truoc = [k.name for k in kq if k.stat().st_mtime < moc_khoa]
+            # 08/12/2026 (G6 phương án b — AUTO-06 v2): tệp MANG mốc sinh trong nội dung (tóm tắt JSON `generated`)
+            # so mốc đó — bản clone/giải nén/OneDrive đổi mtime chứ không đổi nội dung; chỉ tệp không có mốc nội tại
+            # (bảng .txt, .xlsx, hình, đầu ra R) mới dùng mtime. Không suy mốc của tệp này từ tệp khác: một tệp cũ
+            # trước khoá mà lượt sau không ghi đè sẽ bị che nếu mượn mốc của tóm tắt cùng tiền tố.
+            noi_tai = {k: t for k in kq if (t := _moc_sinh_trong_tep(k)) is not None}
+            truoc = [k.name for k in kq if (noi_tai[k] if k in noi_tai else k.stat().st_mtime) < moc_khoa]
+            theo_mtime = [k for k in kq if k not in noi_tai]
+            nguon = f"{len(noi_tai)} theo mốc sinh ghi trong tệp, {len(theo_mtime)} theo mtime"
             if truoc:
                 add("G6-AUTO-06", False,
-                    f"kết quả có TRƯỚC thời điểm khoá dữ liệu: {truoc[:3]} — vi phạm DATA LOCK", True)
-            elif mtime_ngo:
-                add("G6-AUTO-06", None, f"mtime không tin được ({mtime_ngo}) — không kết luận được thứ tự khoá")
+                    f"kết quả có TRƯỚC thời điểm khoá dữ liệu: {truoc[:3]} — vi phạm DATA LOCK ({nguon})", True)
+            elif mtime_ngo and theo_mtime:
+                add("G6-AUTO-06", None, f"mtime không tin được ({mtime_ngo}) — {len(theo_mtime)} tệp không có mốc sinh "
+                                        f"trong nội dung ({theo_mtime[0].name}…): không kết luận được thứ tự khoá")
                 trang_thai = _DRAFT
             else:
-                add("G6-AUTO-06", True, f"{len(kq)} file kết quả đều SAU khoá dữ liệu (G5 đã ký)")
+                add("G6-AUTO-06", True, f"{len(kq)} file kết quả đều SAU khoá dữ liệu (G5 đã ký) — {nguon}")
 
     # ── G6-AUTO-07: tham số script còn trống theo DANH SÁCH RIÊNG của khuôn sinh (VÁ 03/10/2026) ──
     # Lượt đo 03/10: script cắt ngang thứ bậc còn «[CẦN TÊN BIẾN CỤM …]», covariate dự phòng «age + sex +
