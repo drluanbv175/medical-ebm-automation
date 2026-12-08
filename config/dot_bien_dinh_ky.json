@@ -5490,6 +5490,46 @@
    "test": "tests/test_trinh_bay_nghien_cuu_20261206.py"
   },
   {
+   "ma": "VENV-QMS-CHUAN-KHOA",
+   "chot": "[venv QMS] chuan_khoa.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_moi_truong_venv_20261118.py"
+  },
+  {
+   "ma": "VENV-QMS-SO-KHOA",
+   "chot": "[venv QMS] so_khoa.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
+   "tep": "tools/so_khoa.py",
+   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_moi_truong_venv_20261118.py"
+  },
+  {
+   "ma": "VENV-QMS-XAC-NHAN-LAI",
+   "chot": "[venv QMS] xac_nhan_lai_cong.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
+   "tep": "tools/xac_nhan_lai_cong.py",
+   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_moi_truong_venv_20261118.py"
+  },
+  {
+   "ma": "VENV-QMS-CAPA",
+   "chot": "[venv QMS] capa.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
+   "tep": "tools/capa.py",
+   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_moi_truong_venv_20261118.py"
+  },
+  {
+   "ma": "VENV-QMS-DS-DIEM-VAO",
+   "chot": "[venv QMS] chuan_khoa/so_khoa/xac_nhan_lai_cong là điểm vào chuỗi cổng (DIEM_VAO_CHUOI_CONG)",
+   "tep": "tools/moi_truong_venv.py",
+   "cu": "    + [\"chuan_khoa.py\", \"so_khoa.py\", \"xac_nhan_lai_cong.py\",",
+   "moi": "    + [\"so_khoa.py\", \"xac_nhan_lai_cong.py\",",
+   "test": "tests/test_venv_cong_cu_qms_20261208.py"
+  },
+  {
    "ma": "QDSK-DS-PMID",
    "chot": "[bộ nhận diện số] dãy PMID không lặp nhãn là định danh",
    "tep": "tools/quet_dien_sai_kieu.py",
@@ -10984,46 +11024,6 @@
    "cu": "                                       \"prediction_model/economic/measurement/screening \"",
    "moi": "                                       \"prediction_model \"",
    "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
-  },
-  {
-   "ma": "VENV-QMS-CHUAN-KHOA",
-   "chot": "[venv QMS] chuan_khoa.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
-   "tep": "tools/chuan_khoa.py",
-   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
-   "moi": "    pass\n",
-   "test": "tests/test_moi_truong_venv_20261118.py"
-  },
-  {
-   "ma": "VENV-QMS-SO-KHOA",
-   "chot": "[venv QMS] so_khoa.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
-   "tep": "tools/so_khoa.py",
-   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
-   "moi": "    pass\n",
-   "test": "tests/test_moi_truong_venv_20261118.py"
-  },
-  {
-   "ma": "VENV-QMS-XAC-NHAN-LAI",
-   "chot": "[venv QMS] xac_nhan_lai_cong.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
-   "tep": "tools/xac_nhan_lai_cong.py",
-   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
-   "moi": "    pass\n",
-   "test": "tests/test_moi_truong_venv_20261118.py"
-  },
-  {
-   "ma": "VENV-QMS-CAPA",
-   "chot": "[venv QMS] capa.py gọi dam_bao_moi_truong trước main() — python3 hệ thống không được chấm sống sai",
-   "tep": "tools/capa.py",
-   "cu": "    _MV.dam_bao_moi_truong(__file__)\n",
-   "moi": "    pass\n",
-   "test": "tests/test_moi_truong_venv_20261118.py"
-  },
-  {
-   "ma": "VENV-QMS-DS-DIEM-VAO",
-   "chot": "[venv QMS] chuan_khoa/so_khoa/xac_nhan_lai_cong là điểm vào chuỗi cổng (DIEM_VAO_CHUOI_CONG)",
-   "tep": "tools/moi_truong_venv.py",
-   "cu": "    + [\"chuan_khoa.py\", \"so_khoa.py\", \"xac_nhan_lai_cong.py\",",
-   "moi": "    + [\"so_khoa.py\", \"xac_nhan_lai_cong.py\",",
-   "test": "tests/test_venv_cong_cu_qms_20261208.py"
   }
  ]
 }
