@@ -291,6 +291,11 @@ _HO_SCRIPT = (
     ("dong_thuan", re.compile(r"\bbland\.altman[\w.]*\s*\(|\bblandr\.\w+\s*\(|\bBlandAltman\w*\s*\(|\birr::icc\s*\("
                               r"|\bicc\s*\([^\n]*?type\s*=\s*[\"']agreement|\bICC\s*\(|(?i:/ICC\s*=\s*MODEL)"
                               r"|\bintraclass_corr\s*\(|\bdong_thuan\s*\(")),
+    # 08/12/2026 (việc 3): THỬ NGHIỆM MỘT NHÁNH — clinfun::ph2simon, OneArmPhaseTwoStudy, binom.test một phía «greater»
+    # (một giai đoạn) hoặc hàm dùng chung của hệ `mot_nhanh(` (00_setup.R). `binom.test(` hai phía trần hay ước lượng
+    # tỷ lệ + KTC (họ proportion) KHÔNG qua: bỏ qua quy tắc dừng Simon cho KTC/p chệch (Koyama & Chen 2008).
+    ("mot_nhanh", re.compile(r"\bmot_nhanh\s*\(|\bph2simon\s*\(|\bOneArmPhaseTwo\w*\s*\("
+                             r"|\bbinom\.test\s*\([^\n]*alternative\s*=\s*[\"']greater")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -337,6 +342,9 @@ _NGOAI_PHAM_VI_SCRIPT = {
     "gop_mang_luoi": (re.compile(r"\bnetmeta\s*\(|\bmtc\.(?:network|model|run)\s*\(|\bnma\s*\(|\bset_agd_\w+\s*\("),),
     "bayes": (re.compile(r"\bbrm\s*\(|\bstan_\w+\s*\(|\bstan\s*\(|\bjags\w*\s*\(|\binla\s*\(|\bMCMCglmm\s*\("
                          r"|\bbayesmeta\s*\(|\bpm\.sample\s*\("),),
+    # 08/12/2026: thử nghiệm một nhánh > 2 giai đoạn — gsDesign::gsBinomialExact (biên nhị thức chính xác nhiều giai
+    # đoạn) hoặc gói ph2mult; bộ máy mot_nhanh chỉ suy luận 1–2 giai đoạn (Koyama & Chen 2008, PMID 17960777)
+    "mot_nhanh_nhieu_giai_doan": (re.compile(r"\bgsBinomialExact\s*\(|\bph2mult\w*\s*\("),),
 }
 
 
@@ -607,7 +615,7 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
                "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
                "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
-               "dong_thuan": {"dong_thuan"}}
+               "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

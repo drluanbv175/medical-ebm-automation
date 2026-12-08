@@ -497,6 +497,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_bat_cheo"] = _bat_cheo(rct, vi, tt)  # 04/12/2026: biến thể bắt chéo 2 × 2 (Hills–Armitage)
     kb["thuan_tap_its"] = _chuoi_thoi_gian(coh, vi, tt)  # 04/12/2026: chuỗi thời gian ngắt quãng (hồi quy phân đoạn)
     kb["thuan_tap_truoc_sau"] = _truoc_sau(coh, vi, tt)  # 05/12/2026: trước–sau ghép cặp (McNemar, t ghép cặp)
+    kb["thuan_tap_mot_nhanh"] = _mot_nhanh(kb["thuan_tap_truoc_sau"], vi)  # 08/12/2026: một nhánh Simon 5/15 → 18/46
     kb["rct_do_lap"] = _do_lap(rct, vi)  # 06/12/2026: RCT đo lặp (mô hình hỗn hợp nhóm × thời gian)
     # 06/12/2026: thuần tập có tử vong cạnh tranh (Fine–Gray) — kế thừa thuần tập sống còn đã có hồ sơ trọn vòng
     kb["thuan_tap_canh_tranh"] = _canh_tranh(kb["thuan_tap_song_con"], vi)
@@ -4170,3 +4171,363 @@ def _pls_sem(cn: Dict[str, Any], vi: Callable[[str], str], tt: str, _ky_g2: Call
                      "phân tích thống kê.")}}
     kb["ho_so_tron_vong"] = hs
     return kb
+
+
+# ══ THỬ NGHIỆM MỘT NHÁNH hai giai đoạn Simon (08/12/2026 — việc 3 của bản đối chiếu yêu cầu hoàn thiện 07/12) ═══════
+#: p0 = 0,30 · p1 = 0,50 · α một phía 0,05 · lực 80% ⇒ Simon tối ưu 5/15 → 18/46 (bộ tính `co_mau_bien_the.tinh
+#: ("single_arm")`, khớp bảng gốc Simon 1989 PMID 2702835). Tham số mô phỏng huyết áp: nền 150 ± 8 mmHg (người chưa
+#: kiểm soát, rút lại tới khi ≥ 140), thay đổi tháng 6 −20 ± 12 mmHg, 7% mất dấu — GIẢ ĐỊNH của bộ mô phỏng, chọn để
+#: lượt mô phỏng (seed cố định) đi qua giai đoạn 1 (6/15 > 5) và chạy đủ cả hai giai đoạn; nhánh dừng sau giai đoạn 1
+#: được kiểm bằng test riêng của bộ máy (`tests/test_mo_hinh_mot_nhanh_20261208.py`).
+MOT_NHANH = {"p0": 0.30, "p1": 0.50, "n1": 15, "r1": 5, "n": 46, "r": 18, "nen": 150, "sd_nen": 8, "doi": -20,
+             "sd_doi": 12, "nguong": 140, "mat_dau": 0.07}
+
+
+def _mot_nhanh(ts: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """THỬ NGHIỆM MỘT NHÁNH hai giai đoạn Simon (08/12/2026 — bác sĩ: «Thực hiện tất cả các vấn đề hoàn thiện cho tôi
+    đảm bảo sự trung thực…», việc 3: biến thể single_arm phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Kế thừa kịch bản trước–sau (cùng mã đề tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng
+    `tieu_de`): cùng chương trình chuẩn hoá kiểm soát tăng huyết áp, nhưng chỉ tuyển người ĐANG chưa kiểm soát (huyết áp
+    tâm thu ≥ 140 mmHg dù dùng thuốc) và hỏi câu hỏi khác — tỷ lệ đáp ứng sau 6 tháng có vượt ngưỡng không chấp nhận
+    p0 = 30% không, để quyết định có triển khai rộng. Thiết kế Simon tối ưu: giai đoạn 1 tuyển 15 người, ≤ 5 đáp ứng thì
+    dừng; qua thì tuyển đủ 46 người, > 18 đáp ứng thì bác bỏ H0. Phân tích chính: bộ máy G6 `mo_hinh_mot_nhanh.py` (p,
+    KTC 90% và ước lượng không chệch trung vị theo thứ tự giai đoạn — Koyama & Chen 2008, PMID 17960777). Mất dấu tính
+    là không đáp ứng theo định nghĩa kết cục (quy ước ITT của thiết kế). Mọi số liệu là MÔ PHỎNG."""
+    p = MOT_NHANH
+    mn = _sao(ts, id_test="cohort_mot_nhanh", goc="thuan_tap_phoi_nhiem", nen_g0_tu="thuan_tap_truoc_sau",
+              mo_ta="Thử nghiệm một nhánh hai giai đoạn Simon (tỷ lệ đáp ứng huyết áp so với p0 = 30%)",
+              tieu_de=("Tỷ lệ đáp ứng huyết áp sau 6 tháng chương trình chuẩn hoá kiểm soát tăng huyết áp ở người tăng "
+                       "huyết áp chưa kiểm soát điều trị ngoại trú: thử nghiệm một nhánh hai giai đoạn Simon"),
+              bien_the={"mot_nhanh": {
+                  "dap_ung": "dap_ung", "giai_doan": "giai_doan", "ha_vao": "ha_tt_vao", "ha_sau": "ha_tt_sau",
+                  "theo_doi": "tai_kham_t6", "ngay_vao": "ngay_vao", "n1": p["n1"], "r1": p["r1"], "nen": p["nen"],
+                  "sd_nen": p["sd_nen"], "doi": p["doi"], "sd_doi": p["sd_doi"], "nguong": p["nguong"],
+                  "khoang": [80, 220], "ty_le_mat_dau": p["mat_dau"]}})
+    dap = "1, Đáp ứng (< 140 mmHg ở tháng 6) | 0, Không đáp ứng (≥ 140 mmHg hoặc không đo được ở tháng 6)"
+    mn["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã người tham gia", "", "", "", ""),
+            ("ngay_vao", "text", "Ngày vào nghiên cứu (đo lần 1)", "", "date_dmy", "", ""),
+            ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+            ("gioi", "radio", "Giới", "1, Nam | 0, Nữ", "", "", ""),
+            ("so_thuoc_nen", "text", "Số thuốc hạ huyết áp đang dùng lúc vào", "", "integer", "1", "4"),
+            ("ha_tt_vao", "text", "Huyết áp tâm thu lúc vào (mmHg, trung bình 2 lần đo chuẩn hoá)", "", "integer",
+             "140", "220"),
+            ("giai_doan", "radio", "Giai đoạn tuyển của thiết kế hai giai đoạn",
+             "1, Giai đoạn 1 (15 người đầu) | 2, Giai đoạn 2", "", "", ""),
+            ("tai_kham_t6", "radio", "Đo lại huyết áp ở tháng 6", "1, Có đo lại tháng 6 | 0, Không đo được (mất dấu)",
+             "", "", ""),
+            ("ngay_do_sau", "text", "Ngày đo huyết áp lần 2 (tháng 6)", "", "date_dmy", "", ""),
+            ("ha_tt_sau", "text", "Huyết áp tâm thu tháng 6 (mmHg, trung bình 2 lần đo chuẩn hoá)", "", "integer",
+             "80", "220"),
+            ("dap_ung", "radio", "Đáp ứng huyết áp ở tháng 6", dap, "", "", "")],
+        "meta_bien": {"ha_tt_sau": {"nhanh": "[tai_kham_t6] = '1'"},
+                      "ngay_do_sau": {"nhanh": "[tai_kham_t6] = '1'"}},
+        "ma_tran": [
+            ("1", "Đáp ứng huyết áp tâm thu", "ket_cuc_chinh", "dap_ung", "nhi_phan", "KC1",
+             "Đo chuẩn hoá tháng 6: trung bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn; đáp ứng khi "
+             "< 140 mmHg; không đo được ở tháng 6 tính là không đáp ứng (quy ước ITT, cố định trước khi thu dữ liệu)",
+             "SAP §4 kết cục chính (tỷ lệ đáp ứng so với p0)"),
+            ("1", "Giai đoạn tuyển", "giai_doan", "giai_doan", "danh_dinh", "TK1",
+             "Thứ tự tuyển: 15 người đầu là giai đoạn 1, người sau là giai đoạn 2", "SAP §4 thiết kế hai giai đoạn"),
+            ("1", "Huyết áp tâm thu", "ket_cuc_phu", "ha_tt_sau", "lien_tuc", "KC2",
+             "Đo chuẩn hoá tháng 6 (mmHg), giữ dạng liên tục — không phân nhóm",
+             "Kết cục phụ — mô tả thăm dò tháng 6 so với lúc vào trên cùng người, không kiểm định"),
+            ("1", "Huyết áp tâm thu", "do_truoc", "ha_tt_vao", "lien_tuc", "KC2T",
+             "Đo chuẩn hoá lúc vào (mmHg): cùng máy, cùng quy trình với lần đo tháng 6",
+             "Kết cục phụ — lần đo lúc vào (mô tả cùng người)"),
+            ("1", "Tuổi", "mo_ta", "tuoi", "lien_tuc", "MT1", "Phiếu thu thập lúc vào", "Mô tả mẫu"),
+            ("1", "Giới", "mo_ta", "gioi", "nhi_phan", "MT2", "Phiếu thu thập lúc vào", "Mô tả mẫu"),
+            ("1", "Số thuốc hạ huyết áp lúc vào", "mo_ta", "so_thuoc_nen", "dem", "MT3", "Đơn thuốc lúc vào",
+             "Mô tả mẫu"),
+            ("1", "Đo lại huyết áp ở tháng 6", "mo_ta", "tai_kham_t6", "nhi_phan", "MT4",
+             "Phiếu thu thập tháng 6", "Mô tả mất dấu (TREND)")]}
+    g0, g1, g3 = mn["pi"]["G0"], mn["pi"]["G1"], mn["pi"]["G3"]
+    ket_cuc = "Đáp ứng huyết áp tâm thu sau 6 tháng"
+    do_kc = ("Huyết áp tâm thu < 140 mmHg (trung bình 2 lần đo chuẩn hoá) ở tháng 6; không đo được ở tháng 6 tính là "
+             "không đáp ứng")
+    moc = "Tháng 6 sau khi vào chương trình"
+    phu = "Huyết áp tâm thu sau 6 tháng so với lúc vào (mmHg) trên cùng người"
+    quan_the = ("Người tăng huyết áp từ 18 tuổi điều trị ngoại trú, đang dùng thuốc hạ huyết áp mà huyết áp tâm thu "
+                "lúc vào ≥ 140 mmHg")
+    g0.update({
+        "population": quan_the,
+        "comparison": ("Không có nhóm chứng — tỷ lệ đáp ứng so với ngưỡng không chấp nhận p0 = 30% chủ nhiệm ấn định "
+                       "trước"),
+        "outcomes": [ket_cuc, phu], "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc,
+        "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "Tỷ lệ đáp ứng huyết áp tâm thu sau 6 tháng không vượt 30% (π ≤ 0,30)",
+        "hypothesis_h1": "Tỷ lệ đáp ứng huyết áp tâm thu sau 6 tháng vượt 30%, mức mong muốn 50% (π ≥ 0,50)",
+        "expected_direction": "Tỷ lệ đáp ứng cao hơn ngưỡng không chấp nhận 30% (kiểm định một phía)",
+        "question_type": "therapy",
+        "finer_feasible": vi("Đạt — phòng khám có khoảng 20 người tăng huyết áp chưa kiểm soát mới mỗi tháng; tuyển "
+                             "tối đa 46 người trong 6 tháng, giai đoạn 1 chỉ 15 người"),
+        "finer_interesting": vi("Đạt — phòng khám cần biết chương trình có đưa đủ người chưa kiểm soát về đích để đáng "
+                                "triển khai rộng không"),
+        "finer_novel": vi("Đạt — chưa có thử nghiệm đo chuẩn hoá ở người chưa kiểm soát của chương trình này tại phòng "
+                          "khám ngoại trú Việt Nam (theo nền bằng chứng G0)"),
+        "finer_ethical": vi("Đạt — chương trình theo phác đồ đã dùng, đo huyết áp chuẩn hoá, có phiếu đồng ý; dừng sớm "
+                            "nếu giai đoạn 1 cho thấy không hiệu quả để không đưa thêm người vào"),
+        "finer_relevant": vi("Đạt — kết quả quyết định triển khai chương trình rộng hay thiết kế lại trước khi đánh giá"
+                             " có nhóm chứng"),
+        "novelty_justification": vi("Chương trình của Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát huyết áp "
+                                    "từ 43,6% lên 80,4% (PMID 23989679) ở hệ thống y tế Hoa Kỳ; chưa có thử nghiệm "
+                                    "đo chuẩn hoá trên người chưa kiểm soát tại phòng khám ngoại trú Việt Nam"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; thử nghiệm "
+                                          "một nhánh tiến cứu tại một cơ sở")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi là chương trình có đạt mức đáp ứng đủ để triển khai rộng không, chưa phải so "
+                               "sánh hiệu quả với chăm sóc thường quy; thử nghiệm một nhánh hai giai đoạn Simon trả lời"
+                               " câu hỏi đó với cỡ mẫu nhỏ và dừng sớm khi giai đoạn 1 không đạt. Không có nhóm chứng "
+                               "nên tỷ lệ đáp ứng chỉ so với ngưỡng định trước, không ước lượng tác động nhân quả"),
+        # 08/12/2026: mục tiêu KHÔNG mang số (K10 — ngưỡng đích 140 mmHg và p0 30% đã có nguồn ở phương pháp/cỡ mẫu)
+        "objectives": ["Ước lượng tỷ lệ đáp ứng huyết áp sau 6 tháng chương trình chuẩn hoá kiểm soát tăng huyết áp ở "
+                       "người chưa kiểm soát và kiểm định tỷ lệ đó có vượt ngưỡng không chấp nhận định trước không"],
+        "research_question": ("Ở người tăng huyết áp điều trị ngoại trú chưa kiểm soát dù đang dùng thuốc, tỷ lệ đáp "
+                              "ứng huyết áp tâm thu sau 6 tháng chương trình chuẩn hoá kiểm soát tăng huyết áp có vượt "
+                              "30% không?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "nhị phân"},
+        "secondary_outcomes": [phu],
+        "population": quan_the,
+        "inclusion_criteria": ["Người từ 18 tuổi có chẩn đoán tăng huyết áp (ICD-10 I10) đang điều trị ngoại trú",
+                               "Đang dùng ít nhất một thuốc hạ huyết áp và huyết áp tâm thu lúc vào ≥ 140 mmHg (trung "
+                               "bình 2 lần đo chuẩn hoá)", "Đồng ý tham gia"],
+        "comparator": "Không có nhóm chứng — tỷ lệ đáp ứng so với ngưỡng không chấp nhận p0 = 30% định trước",
+        "recruitment_strategy": ("Mời liên tiếp mọi người đủ tiêu chuẩn tới khám; 15 người đầu là giai đoạn 1, chỉ "
+                                 "tuyển tiếp giai đoạn 2 khi giai đoạn 1 có trên 5 người đáp ứng"),
+        "estimand": {"population": quan_the,
+                     "treatment_condition": "6 tháng tham gia chương trình chuẩn hoá kiểm soát tăng huyết áp",
+                     "variable": ket_cuc,
+                     "intercurrent_events_strategy": ("Mất dấu hoặc không đo được tháng 6: tính là không đáp ứng "
+                                                      "(chiến lược tổng hợp — composite); mô tả đặc điểm lúc vào của "
+                                                      "người mất dấu"),
+                     "population_summary_measure": ("Tỷ lệ đáp ứng kèm KTC 90% và ước lượng không chệch trung vị "
+                                                    "theo thứ tự giai đoạn (Koyama & Chen 2008)")},
+        "background_problem": vi("Tỷ lệ kiểm soát huyết áp ở người tăng huyết áp điều trị ngoại trú còn thấp; chương "
+                                 "trình có sổ quản lý và phác đồ chuẩn hoá đã nâng tỷ lệ kiểm soát ở hệ thống y tế lớn "
+                                 "(PMID 23989679)"),
+        "knowledge_gap": vi("Chưa biết chương trình đưa được bao nhiêu người chưa kiểm soát về đích tại phòng khám "
+                            "ngoại trú Việt Nam"),
+        "study_schema_timeline": ("Vào chương trình (huyết áp tâm thu ≥ 140 mmHg) → đo lần 1 → chăm sóc theo chương "
+                                  "trình 6 tháng → đo lần 2 (tháng 6) → sau 15 người: quyết định dừng hoặc tuyển tiếp "
+                                  "giai đoạn 2"),
+        "stopping_rescue_rules": ("Dừng tuyển sau giai đoạn 1 nếu ≤ 5/15 người đáp ứng (dừng vì không hiệu quả theo "
+                                  "thiết kế Simon); huyết áp ≥ 180/110 mmHg ở bất kỳ lần đo nào ⇒ chuyển ngay bác sĩ "
+                                  "điều trị"),
+        # 08/12/2026 (lượt trọn vòng 3 — TREND 2004 mục 4 và 9 đo thật còn thiếu): chi tiết can thiệp và làm mù
+        "intervention_dose_adherence": ("Tái khám mỗi tháng trong 6 tháng theo phác đồ của chương trình, đo lại huyết "
+                                        "áp khi lần đo đầu chưa đạt và tăng bậc thuốc theo phác đồ; điều dưỡng gọi "
+                                        "nhắc trước mỗi hẹn để tăng tuân thủ tái khám; ghi số lần khám trong 6 tháng "
+                                        "để mô tả mức tham gia"),
+        "intervention_provider": ("Điều dưỡng chương trình đo lại huyết áp và cập nhật sổ quản lý; bác sĩ điều trị "
+                                  "chỉnh thuốc theo phác đồ theo bậc"),
+        "intervention_delivery": "Trực tiếp, từng người, tại mỗi lần tái khám theo lịch của chương trình",
+        "intervention_setting": "Phòng khám ngoại trú bệnh viện — cùng nơi tuyển người tham gia",
+        "blinding": ("Không làm mù người tham gia và người thực hiện can thiệp (một nhánh, chương trình áp dụng công "
+                     "khai); điều dưỡng đo huyết áp tháng 6 không chuyển tải chương trình và không xem kết quả lần đo "
+                     "lúc vào; thống kê viên chạy phân tích theo SAP đã khoá"),
+        "bias_controls": [
+            {"sai_lech": "Không có nhóm chứng (xu hướng chung, sự kiện đồng thời)",
+             "bien_phap": "So với ngưỡng p0 chủ nhiệm ấn định trước; ghi nhận sự kiện đồng thời; diễn giải là tỷ lệ "
+                          "đáp ứng, không phải tác động nhân quả",
+             "chieu": "Xu hướng cải thiện chung làm tỷ lệ đáp ứng cao hơn phần do chương trình"},
+            # 08/12/2026: STROBE 9 đòi nêu đúng LOẠI sai lệch — hồi quy về trung bình sinh ra từ sai số đo lường ngẫu
+            # nhiên và dao động sinh học trong người khi tuyển theo ngưỡng
+            {"sai_lech": "Hồi quy về trung bình (sai số đo lường ngẫu nhiên và dao động huyết áp trong người)",
+             "bien_phap": "Lần đo lúc vào là trung bình 2 lần đo chuẩn hoá; tuyển liên tiếp, không chọn theo trị số "
+                          "cực đoan",
+             "chieu": "Người có huyết áp lúc vào cao bất thường tự giảm ở lần sau, làm tỷ lệ đáp ứng cao hơn thực"},
+            {"sai_lech": "Sai lệch chọn do mất dấu (người không đánh giá được ở tháng 6)",
+             "bien_phap": ("Hạn chế mất dấu bằng gọi nhắc trước hẹn; người mất dấu tính là không đáp ứng; mô tả đặc "
+                           "điểm lúc vào của họ; phân tích độ nhạy chỉ trên người đánh giá được"),
+             "chieu": "Quy ước tính mất dấu là không đáp ứng làm tỷ lệ đáp ứng thấp hơn thực nếu người mất dấu có "
+                      "đáp ứng"}],
+        "bien_the_thiet_ke": {
+            "ma": "single_arm",
+            "ly_do": ("Câu hỏi G0 là tỷ lệ đáp ứng của chương trình có vượt ngưỡng không chấp nhận p0 = 30% không — một"
+                      " tỷ lệ so với ngưỡng định trước, không phải so sánh hai nhóm; thử nghiệm một nhánh hai giai đoạn"
+                      " trả lời đúng câu hỏi này với ít người nhất khi chương trình không hiệu quả"),
+            "ly_do_mot_nhanh": ("Câu hỏi là chương trình có đạt mức đáp ứng đủ để triển khai rộng không; thử nghiệm "
+                                "có nhóm chứng chỉ đáng làm khi mức đáp ứng vượt ngưỡng — thiết kế Simon cho phép dừng "
+                                "sớm với ít người khi chương trình không hiệu quả"),
+            "nguong_dap_ung": ("p0 = 30% (không chấp nhận) và p1 = 50% (mong muốn) do chủ nhiệm ấn định — giả định, "
+                               "chưa có số liệu tại cơ sở; p0 thấp hơn tỷ lệ kiểm soát chung 43,6% lúc bắt đầu chương "
+                               "trình Kaiser Permanente (Jaffe 2013, PMID 23989679) vì quần thể chỉ gồm người chưa "
+                               "kiểm soát"),
+            "so_sanh_ngoai": ("Không dùng nhóm chứng ngoài hay lịch sử để kết luận; chỉ đặt cạnh số liệu chương trình "
+                              "Kaiser Permanente (PMID 23989679) ở phần bàn luận"),
+            "giam_sai_lech": ("Mời liên tiếp mọi người đủ tiêu chuẩn đến khám và ghi sổ mời (kể cả người từ chối) để "
+                              "tránh chọn người có tiên lượng tốt; ngưỡng p0, định nghĩa đáp ứng và quy tắc dừng chốt "
+                              "trước khi tuyển; kết cục đo bằng máy đo tự động bởi điều dưỡng không chuyển tải chương "
+                              "trình; không kết luận tác động từ so sánh với số liệu ngoài — khi đặt cạnh ở phần bàn "
+                              "luận chỉ dùng nguồn có quần thể tương đồng về tiêu chuẩn chọn và cùng định nghĩa đáp "
+                              "ứng"),
+            "quy_tac_dung": ("Giai đoạn 1: 15 người; ≤ 5 người đáp ứng ⇒ dừng vì không hiệu quả. Qua giai đoạn 1 ⇒ "
+                             "tuyển đủ 46 người; > 18 người đáp ứng ⇒ bác bỏ H0 (π ≤ 0,30)"),
+            "an_toan": ("Ghi biến cố bất lợi nghiêm trọng (nhập viện, ngất, té ngã có chấn thương) và hạ huyết áp có "
+                        "triệu chứng vào sổ biến cố; huyết áp ≥ 180/110 mmHg chuyển ngay bác sĩ điều trị"),
+            "co_mau": {
+                "phuong_phap": "Simon 1989 — thiết kế hai giai đoạn tối ưu, α một phía 0,05, lực 80%",
+                "nguon": ("PMID 2702835 (Simon 1989); p0 = 0,30 và p1 = 0,50 là giả định của chủ nhiệm — chưa có số "
+                          "liệu tại cơ sở; mức tăng 20 điểm % thận trọng so với mức tăng 43,6% → 80,4% của Jaffe "
+                          "2013 (PMID 23989679)"),
+                "ket_qua": ("Simon tối ưu 5/15 → 18/46: giai đoạn 1 15 người, dừng nếu ≤ 5 đáp ứng; tổng 46 người, bác "
+                            "bỏ H0 nếu > 18 đáp ứng (EN(p0) = 23,6; PET(p0) = 0,72; α thực 0,050; lực thực 80,3%); mất "
+                            "dấu tính là không đáp ứng nên không bù cỡ mẫu"),
+                "tham_so": {"p0": p["p0"], "p1": p["p1"], "alpha": 0.05, "beta": 0.20, "loai": "toi_uu"}}}})
+    for k in ("ly_do_khong_nhom_chung", "do_luong", "ghep_cap", "xu_huong_nen", "hoi_quy_trung_binh"):
+        g1["bien_the_thiet_ke"].pop(k, None)
+    g3.update({"effect_type": "RR", "effect_size": round(p["p1"] / p["p0"], 3), "p0": p["p0"],
+               "p0_source": ("Giả định của chủ nhiệm — chưa có số liệu tại cơ sở: p0 = 30% đáp ứng sau 6 tháng ở người "
+                             "chưa kiểm soát, thấp hơn tỷ lệ kiểm soát chung 43,6% lúc bắt đầu chương trình Kaiser "
+                             "Permanente (PMID: 23989679, Jaffe 2013)"),
+               "effect_source": ("Giả định của chủ nhiệm: p1 = 50% (tăng 20 điểm %, tỷ số 1,667) — thận trọng so với "
+                                 "mức tăng 43,6% → 80,4% của chương trình Kaiser Permanente (PMID: 23989679)"),
+               "dropout": 0.0,
+               "dropout_source": ("Không bù mất dấu — thiết kế Simon tính người mất dấu là không đáp ứng (ITT), cỡ "
+                                  "mẫu 46 là số tuyển tối đa"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n"],
+               "software": "run_g3_auto.py (bộ tính thử nghiệm một nhánh — Simon 1989 tối ưu)",
+               "confirmed_n_method": vi("46 người (tối đa) theo bộ tính Simon tối ưu 5/15 → 18/46 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau); không bù mất dấu vì mất dấu tính là "
+                                        "không đáp ứng")})
+    mn["ho_so_tron_vong"] = _ho_so_mot_nhanh(mn["ho_so_tron_vong"])
+    return mn
+
+
+def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của thử nghiệm một nhánh — sao từ hồ sơ trước–sau, ghi đè phần khác."""
+    from gia_lap_kich_ban_them import _ky_g2  # noqa: PLC0415
+
+    p = MOT_NHANH
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "Tỷ lệ đáp ứng huyết áp sau 6 tháng chương trình chuẩn hoá: thử nghiệm "
+                                            "một nhánh"}
+    hs["ky_G2"] = _ky_g2(TIEN_CUU, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999976")
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", "Biến cố bất lợi nghiêm trọng (nhập viện, ngất, té ngã có chấn thương) và hạ huyết áp có "
+                             "triệu chứng — mô tả số người và tỷ lệ; huyết áp ≥ 180/110 mmHg chuyển ngay bác sĩ điều "
+                             "trị"),
+        (r"^gia dinh", "Kết cục nhị phân độc lập giữa người; số người giai đoạn 1 và tổng số đúng thiết kế (15 và 46) —"
+                       " cỡ mẫu thực khác thiết kế thì suy luận theo thứ tự giai đoạn không áp dụng, báo cáo lệch"),
+        (r"nhom nho tien dinh", "Không có nhóm nhỏ tiền định — cỡ mẫu tính cho một kiểm định trong toàn mẫu"),
+        (r"^dieu chinh", "Không điều chỉnh — một kết cục chính; huyết áp tâm thu (kết cục phụ) chỉ diễn giải thăm dò"),
+        # 08/12/2026: độ nhạy THẬT cho quy ước ITT của Simon — chỉ người đánh giá được kết cục (bỏ người mất dấu thay
+        # vì tính là không đáp ứng), nhị thức chính xác một giai đoạn (cùng bộ máy `mo_hinh_mot_nhanh`, nhánh một giai
+        # đoạn); số người khác n1/n nên KHÔNG suy luận theo thứ tự giai đoạn
+        (r"kich ban cu the", "Chỉ người đánh giá được kết cục ở tháng 6 (bỏ người mất dấu thay vì tính là không đáp "
+                             "ứng): tỷ lệ đáp ứng với KTC chính xác Clopper–Pearson 90% và phép thử nhị thức chính xác "
+                             "một phía so với p0 = 30%, không theo thiết kế hai giai đoạn — đánh giá ảnh hưởng của quy "
+                             "ước tính mất dấu là không đáp ứng")]
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": ("Tỷ lệ đáp ứng huyết áp tâm thu < 140 mmHg ở tháng 6 so với p0 = 30% sau thiết kế Simon "
+                           "5/15 → 18/46 (p, KTC 90% và ước lượng không chệch trung vị theo thứ tự giai đoạn)"),
+                 "tham_so": {"loai_dac_thu": "mot_nhanh", "outcome": "dap_ung", "p0": p["p0"],
+                             "giai_doan": "giai_doan", "n1": p["n1"], "r1": p["r1"], "n_ke_hoach": p["n"],
+                             "r": p["r"]}},
+                {"id": "MT1_ha_tt", "vai": "phu", "sap_muc": "§2",
+                 "sap_neo": "Huyết áp tâm thu sau 6 tháng so với lúc vào",
+                 "mo_ta": "Huyết áp tâm thu: hiệu trung bình tháng 6 − lúc vào trên cùng người (t ghép cặp)",
+                 "tham_so": {"loai_dac_thu": "truoc_sau", "truoc": "ha_tt_vao", "sau": "ha_tt_sau",
+                             "kieu_ket_cuc": "lien_tuc"}},
+                {"id": "DN_danh_gia_duoc", "vai": "do_nhay", "sap_muc": "§9",
+                 "sap_neo": "Chỉ người đánh giá được kết cục ở tháng 6",
+                 "mo_ta": ("Chỉ người đánh giá được kết cục ở tháng 6 — nhị thức chính xác một giai đoạn so với p0 = "
+                           "30% (quy ước mất dấu là không đáp ứng)"),
+                 "tham_so": {"loai_dac_thu": "mot_nhanh", "outcome": "dap_ung", "p0": p["p0"],
+                             "loc": "tai_kham_t6 == 1"}}]
+    hs["dien_giai"] = {
+        "bang": [_dong("Đáp ứng huyết áp tâm thu < 140 mmHg", "Tỷ lệ đáp ứng (ước lượng không chệch trung vị), %",
+                       "mn_ty_le", "G6", "So với p0 = 30%: {mn_ket_luan_ngan}"),
+                 _dong("Huyết áp tâm thu", "Hiệu trung bình (tháng 6 − lúc vào), mmHg", "ts_hieu_tb", "G6_MT1_ha_tt",
+                       "Âm là huyết áp giảm; chỉ trên người đo được tháng 6"),
+                 _dong("Độ nhạy: chỉ người đánh giá được kết cục", "Tỷ lệ đáp ứng (nhị thức một giai đoạn), %",
+                       "mn_ty_le", "G6_DN_danh_gia_duoc",
+                       "Bỏ người mất dấu thay vì tính là không đáp ứng — tỷ lệ cao hơn nếu quy ước ITT làm thấp đi")],
+        "muc_2": ("Trong {mn_n} người tuyển theo thiết kế Simon, giai đoạn 1 có {mn_x1}/{mn_n1} người đáp ứng (vượt "
+                  "ngưỡng dừng {mn_r1}) nên thử nghiệm tuyển tiếp giai đoạn 2. Tổng cộng {mn_x}/{mn_n} người đáp ứng "
+                  "(tỷ lệ thô {mn_ty_le_tho}%); ước lượng không chệch trung vị của tỷ lệ đáp ứng là {mn_ty_le}% (KTC "
+                  "90% {mn_ty_le_duoi}–{mn_ty_le_tren}%), kiểm định một phía theo thứ tự giai đoạn {mn_p}. "
+                  "{mn_ket_luan}. Huyết áp tâm thu trung bình của người đo được tháng 6 thay đổi {ts_hieu_tb} mmHg (KTC"
+                  " 95% {ts_hieu_tb_duoi} đến {ts_hieu_tb_tren}). Đây là tỷ lệ đáp ứng so với ngưỡng định trước, không "
+                  "phải tác động nhân quả của chương trình: không có nhóm chứng nên xu hướng chung và hồi quy về trung "
+                  "bình chưa được tách. Về ý nghĩa lâm sàng: cứ 100 người chưa kiểm soát vào chương trình thì khoảng "
+                  "{mn_ty_le} người đạt huyết áp tâm thu < 140 mmHg ở tháng 6, so với mức 30 người chủ nhiệm coi là "
+                  "không đáng triển khai."),
+        "muc_3": ("Chương trình của Jaffe và cộng sự (2013) ở Kaiser Permanente Bắc California nâng tỷ lệ kiểm soát "
+                  "huyết áp từ 43,6% lên 80,4% trong 2001–2009 (PMID 23989679). Nghiên cứu đó mô tả tỷ lệ kiểm soát "
+                  "của toàn bộ người tăng huyết áp trong một hệ thống y tế lớn theo năm, còn ở đây là tỷ lệ đáp ứng "
+                  "sau 6 tháng ở người đang chưa kiểm soát, nên chỉ đối chiếu được chiều; tác giả chưa đọc toàn văn "
+                  "bài này."),
+        "muc_4": ("Điểm mạnh: ngưỡng p0 và quy tắc dừng định trước, suy luận đúng thiết kế hai giai đoạn (Koyama & "
+                  "Chen 2008), đo chuẩn hoá, kiểm chéo SPSS–R. Hạn chế: không có nhóm chứng nên không tách được xu "
+                  "hướng chung và hồi quy về trung bình; tuyển người có huyết áp lúc vào ≥ 140 mmHg làm hồi quy về "
+                  "trung bình rõ hơn; quy ước tính mất dấu là không đáp ứng có thể đánh giá thấp tỷ lệ đáp ứng (xem độ "
+                  "nhạy chỉ trên người đánh giá được); cỡ mẫu nhỏ nên KTC rộng; một cơ sở nên kết quả chỉ khái quát "
+                  "cho phòng khám ngoại trú có cách tổ chức và quần thể người chưa kiểm soát tương tự."),
+        "muc_5": ("Hàm ý cho thực hành: tỷ lệ đáp ứng vượt ngưỡng định trước là căn cứ để chuyển sang đánh giá có nhóm "
+                  "chứng (chăm sóc thường quy) trước khi triển khai rộng, không phải bằng chứng tác động. Hướng tiếp: "
+                  "thử nghiệm ngẫu nhiên theo cụm phòng khám hoặc chuỗi thời gian ngắt quãng khi có dữ liệu thường "
+                  "quy.")}
+    tl = dict(hs["tra_loi_G7"])
+    for k in (r"khong chay gan da tri", r"dien giai xet ky vong dinh truoc"):
+        tl.pop(k, None)
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong {mn_n} người chưa kiểm soát, {mn_x} người đáp ứng; ước lượng không "
+                                            "chệch trung vị của tỷ lệ đáp ứng {mn_ty_le}% (KTC 90% {mn_ty_le_duoi}–"
+                                            "{mn_ty_le_tren}%), kiểm định một phía so với p0 = 30% {mn_p}."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp chưa kiểm soát điều trị ngoại trú, tỷ lệ đáp ứng "
+                                            "huyết áp tâm thu sau 6 tháng chương trình chuẩn hoá là {mn_ty_le}%; "
+                                            "{mn_ket_luan_ngan}. Thiết kế một nhánh nên đây chưa phải tác động nhân "
+                                            "quả."),
+        r"khong chua ket cuc phu": ("Huyết áp tâm thu (kết cục phụ) được phân tích bằng t ghép cặp tháng 6 so với lúc "
+                                    "vào trên người đo được (SAP §2)"),
+        r"khong chay gan da tri": ("Không gán đa trị — mất dấu tính là không đáp ứng theo định nghĩa kết cục (khớp "
+                                   "SAP §6)"),
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với chương trình Kaiser Permanente (Jaffe "
+                                              "2013, PMID 23989679); tác giả chưa đọc toàn văn bài này"),
+        r"mesh terms": "Hypertension; Quality Improvement; Clinical Trials, Phase II as Topic; Blood Pressure",
+        r"dien giai xet ky vong dinh truoc": (
+            "Kết quả so với giả thuyết định trước: {mn_ket_luan}; ước lượng không chệch trung vị {mn_ty_le}% (KTC 90% "
+            "{mn_ty_le_duoi}–{mn_ty_le_tren}%). KTC rộng phản ánh cỡ mẫu {mn_n} người; chỉ có một kết cục chính nên "
+            "kết luận chính không chịu vấn đề so sánh bội. Độ lớn có thể bị phóng đại bởi hồi quy về trung bình và xu "
+            "hướng chung (xem Hạn chế)")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tỷ lệ đáp ứng huyết áp sau 6 tháng chương trình chuẩn hoá: thử nghiệm một nhánh hai giai đoạn",
+        "thiet_ke": "Thử nghiệm một nhánh hai giai đoạn Simon (tiến cứu, một cơ sở)",
+        "ly_do": ("Suy luận đúng thiết kế hai giai đoạn theo SAP đã khoá; tỷ lệ đáp ứng {mn_ty_le}% (KTC 90% "
+                  "{mn_ty_le_duoi}–{mn_ty_le_tren}%). Cần bàn rõ hơn giới hạn không nhóm chứng và hồi quy về trung "
+                  "bình."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — mất dấu", "Báo số người mất dấu theo từng giai đoạn và đặc điểm lúc vào của họ"),
+                      ("Kết quả — luồng người", "Thêm sơ đồ luồng theo giai đoạn 1 và giai đoạn 2")],
+        "cau_hoi": ["Ngưỡng p0 = 30% dựa trên căn cứ nào và chốt trước khi tuyển chưa?",
+                    "Có sự kiện nào trong 6 tháng (đổi hướng dẫn, đổi thuốc) có thể giải thích tỷ lệ đáp ứng không?"],
+        "checklist": "TREND (nghiên cứu can thiệp không ngẫu nhiên)", "checklist_dat": "20/22 mục (91%)",
+        "checklist_thieu": "mục 16 (số phân tích theo giai đoạn, người mất dấu), mục 20 (diễn giải theo nguồn sai "
+                           "lệch)"}
+    hs["tham_so_G8"] = {**hs["tham_so_G8"],
+                        "primary_outcome": "Đáp ứng huyết áp tâm thu sau 6 tháng (dap_ung)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": "Không có nhóm chứng (xu hướng chung, sự kiện đồng thời); hồi quy về trung bình; mất dấu",
+        "bias_controls": ("Ngưỡng p0 và quy tắc dừng định trước; đo chuẩn hoá trung bình 2 lần, cùng quy trình hai lần "
+                          "đo; mất dấu tính là không đáp ứng; mô tả người mất dấu"),
+        "timeline": "18 tháng: chuẩn bị và đạo đức 3 tháng; tuyển tối đa 6 tháng; đo tháng 6 đến tháng 12; phân tích và"
+                    " viết 6 tháng",
+        "literature_review": ("Chương trình Kaiser Permanente (Jaffe 2013, PMID 23989679) nâng tỷ lệ kiểm soát từ "
+                              "43,6% lên 80,4%; chưa có thử nghiệm ở người chưa kiểm soát tại Việt Nam"),
+        "summary": ("Bối cảnh: tỷ lệ kiểm soát huyết áp ở người tăng huyết áp ngoại trú còn thấp. Mục tiêu: ước lượng "
+                    "tỷ lệ đáp ứng huyết áp tâm thu sau 6 tháng chương trình chuẩn hoá và kiểm định tỷ lệ đó có vượt "
+                    "30% không. Phương pháp: thử nghiệm một nhánh hai giai đoạn Simon 5/15 → 18/46; suy luận theo thứ "
+                    "tự giai đoạn (Koyama & Chen 2008)."),
+        "safety_plan": ("Biến cố bất lợi nghiêm trọng trong 6 tháng (nhập viện, ngất, té ngã có chấn thương) và hạ "
+                        "huyết áp có triệu chứng ghi vào sổ biến cố của nghiên cứu — tách khỏi bộ dữ liệu phân tích —, "
+                        "báo cáo Hội đồng Đạo đức theo quy trình đơn vị; huyết áp ≥ 180/110 mmHg chuyển ngay bác sĩ "
+                        "điều trị; dừng tuyển sau giai đoạn 1 nếu ≤ 5/15 người đáp ứng"),
+        "limitations": "Một cơ sở; không có nhóm chứng; cỡ mẫu nhỏ; mất dấu tính là không đáp ứng"}
+    return hs

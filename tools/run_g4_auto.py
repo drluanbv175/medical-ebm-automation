@@ -545,6 +545,10 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     main_method = BT.phuong_phap_sap4(hon_hop) or main_method
     # 05/12/2026 (trước–sau ghép cặp): quần thể và dữ liệu thiếu theo phân tích chính của biến thể (ca đủ, không MI)
     analysis_pop = BT.sap_g4(hon_hop, "quan_the") or analysis_pop
+    # 08/12/2026 (lượt trọn vòng 4 single_arm, đọc tay đề cương nộp): §1 in «Nhóm phơi nhiễm vs không phơi nhiễm» của mã
+    # chuỗi thuần tập cho thiết kế MỘT NHÓM (một nhánh, trước–sau ghép cặp) — sai sự thật cấu trúc; biến thể khai câu
+    # đúng (gồm đơn vị phân tích — TREND 2004 mục 10)
+    pop = BT.sap_g4(hon_hop, "quan_the_chinh") or pop
     thieu_bt = BT.sap_g4(hon_hop, "du_lieu_thieu")
     da_bien_bt = BT.sap_g4(hon_hop, "da_bien")
 
@@ -643,7 +647,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     if design_code == "qualitative":
         dong_muc4.append("- **Trình bày:** chủ đề, chủ đề con và trích dẫn minh hoạ ẩn danh (COREQ/SRQR)  ")
     else:
-        dong_muc4.append("- **Trình bày:** ước lượng + 95%CI; không báo p-value đơn độc  ")
+        # 08/12/2026: biến thể có cách trình bày riêng (một nhánh Simon: KTC 90% theo thứ tự giai đoạn, không phải 95%)
+        dong_muc4.append(f"- **Trình bày:** {BT.sap_g4(hon_hop, 'trinh_bay') or 'ước lượng + 95%CI; không báo p-value đơn độc'}  ")
 
     # THÊM 2026-07-20: §5-§9 cho định tính theo khung COREQ/SRQR (không MI/Bonferroni vô nghĩa).
     if design_code == "qualitative":
@@ -1253,7 +1258,9 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
 # biến ở §4 ⇒ MT-09 «SAP chưa gọi đúng tên biến».
 _NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời gian theo dõi"), ("su_kien", "biến sự kiện"),
                           ("trong_so", "biến trọng số"), ("bo_ghep", "biến mã bộ ghép"),
-                          ("phep_do_so_sanh", "biến đo bằng phương pháp so sánh"))
+                          ("phep_do_so_sanh", "biến đo bằng phương pháp so sánh"),
+                          # 08/12/2026 (việc 3): giai đoạn tuyển của thiết kế hai giai đoạn Simon
+                          ("giai_doan", "biến thiết kế Simon (1/2)"))
 
 
 def _them_bien_vai_tro(sap: str, khung) -> str:

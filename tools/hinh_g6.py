@@ -376,6 +376,31 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                 f"Distribution of {y_} per person by group (n = {len(dong)}; {so_0} with no event) — overdispersed "
                 "counts motivate the negative binomial model; rate ratio and 95% CI in the G6 table")
             MT.ve_phan_bo(dong, y_, _them("phan-bo", ten), cot_nhom="nhom", kieu="hist", ngon_ngu=ngon_ngu)
+        elif dac_thu == "mot_nhanh" and vai == "chinh" and ts.get("giai_doan"):
+            # 08/12/2026 (việc 3 — trọn vòng single_arm): CÙNG quần thể của lượt G6 (mọi người đã tuyển, mất dấu đã
+            # mã không đáp ứng). Tỷ lệ đáp ứng của TỪNG giai đoạn tuyển và cả hai giai đoạn, KTC 95% chính xác
+            # Clopper–Pearson (mô tả — TREND 2004 mục 17). Ước lượng chính theo thiết kế (ước lượng không chệch trung
+            # vị, KTC 90% theo thứ tự giai đoạn — Koyama & Chen 2008) KHÔNG đọc được từ các cột ⇒ chú thích nói rõ.
+            import bieu_do_mo_ta as MT  # noqa: PLC0415
+
+            y_, gd = ts["outcome"], ts["giai_doan"]
+            df = nap(study, [y_, gd], loc)[[y_, gd]].dropna()
+            vi = ngon_ngu == "vi"
+            ten_gd = {1: "Giai đoạn 1" if vi else "Stage 1", 2: "Giai đoạn 2" if vi else "Stage 2"}
+            dong = [{"giai_doan": ten_gd[int(float(r[gd]))], "gia_tri": str(int(float(r[y_])))}
+                    for r in df.to_dict("records")]
+            dong += [{"giai_doan": "Cả hai giai đoạn" if vi else "Both stages", "gia_tri": r["gia_tri"]}
+                     for r in list(dong)]
+            p0 = float(ts["p0"])
+            ten = (f"Tỷ lệ đáp ứng {y_} theo giai đoạn tuyển (n = {len(df)}), KTC 95% chính xác Clopper–Pearson của "
+                   f"từng cột; ngưỡng không chấp nhận p0 = {100 * p0:g}%. Ước lượng theo thiết kế hai giai đoạn (không "
+                   "chệch trung vị, KTC 90% theo thứ tự giai đoạn) ở bảng G6") if vi else (
+                f"Response rate ({y_}) by enrolment stage (n = {len(df)}), exact Clopper–Pearson 95% CI per bar; "
+                f"unacceptable rate p0 = {100 * p0:g}%. Design-based estimate (median-unbiased, stage-wise 90% CI) in "
+                "the G6 table")
+            MT.ve_cot_ktc(dong, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="giai_doan",
+                          ktc="clopper-pearson", ngon_ngu=ngon_ngu,
+                          nhan_bien="Tỷ lệ đáp ứng" if vi else "Response rate")
         elif dac_thu == "dong_thuan" and vai == "chinh":
             # 06/12/2026 (G6 phương án b — trọn vòng cat_ngang_dong_thuan): CÙNG quần thể của lượt G6 (cặp đo đủ cả hai
             # phương pháp) và CÙNG hàm `mo_hinh_dong_thuan.bland_altman` của G6 ⇒ độ chệch, giới hạn đồng thuận và KTC

@@ -252,6 +252,11 @@ HO_SAP = (
     # tương quan Pearson (không đo đồng thuận — Bland & Altman 1986, PMID 2868172) vẫn qua G6-AUTO-09. Dò bằng
     # `_DONG_THUAN_RE` trên §4 đã bỏ ô «[CẦN …]»; «ICC» trần (thiết kế cụm, mô hình hỗn hợp) KHÔNG tính.
     ("dong_thuan", ("bland-altman", "bland altman", "gioi han dong thuan", "limits of agreement", "icc dong thuan")),
+    # THỬ NGHIỆM MỘT NHÁNH (08/12/2026, việc 3 — biến thể single_arm) — họ RIÊNG và ĐỘC QUYỀN: khối Simon nhắc «tỷ lệ
+    # đáp ứng», «Clopper–Pearson», «nhị thức» — để họ ước lượng tỷ lệ (Wilson) hay logistic lọt vào thì script chỉ in tỷ
+    # lệ + KTC, bỏ qua quy tắc dừng của thiết kế hai giai đoạn (KTC/p quy ước chệch sau dừng sớm — Koyama & Chen 2008,
+    # PMID 17960777) vẫn qua G6-AUTO-09. Dò bằng `_MOT_NHANH_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("mot_nhanh", ("simon", "mot nhanh", "single-arm", "single arm", "ty le dap ung khong chap nhan")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -323,6 +328,21 @@ def _co_diem_xu_huong(sap4: str) -> bool:
     return bool(_DIEM_XU_HUONG_RE.search(bd)) and not _GHEP_CAP_PS_RE.search(bd)
 
 
+#: thử nghiệm một nhánh — thiết kế Simon / «một nhánh» / single-arm, hoặc phép thử nhị thức chính xác so với p0 (đã bỏ
+#: dấu, chữ thường). «Tỷ lệ đáp ứng» trần KHÔNG tính (thử nghiệm hai nhánh cũng có kết cục đáp ứng).
+_MOT_NHANH_RE = re.compile(r"\bsimon\b|thu nghiem mot nhanh|nghien cuu mot nhanh|thiet ke mot nhanh"
+                           r"|\bsingle[- ]arm\b|\bsingle[- ]group (?:phase|trial)"
+                           r"|ty le dap ung khong chap nhan|nhi thuc chinh xac mot phia[^\n.;]{0,40}\bp0\b")
+#: thiết kế một nhánh NHIỀU HƠN HAI giai đoạn (Fleming, Simon mở rộng ba giai đoạn) — bộ máy chỉ có một/hai giai đoạn
+_NPV_MOT_NHANH_NHIEU_GD = re.compile(r"\b(?:ba|bon|3|4|nhieu)\s+giai doan\b|\bthree[- ]stage\b|\bmulti[- ]stage\b"
+                                     r"|\bfleming\b")
+
+
+def _co_mot_nhanh(sap4: str) -> bool:
+    """SAP §4 khai phân tích thử nghiệm một nhánh: bỏ mọi ô «[…]» chưa điền rồi dò `_MOT_NHANH_RE`."""
+    return bool(_MOT_NHANH_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
 def _co_nhi_thuc_am(sap4: str) -> bool:
     """SAP §4 khai hồi quy nhị thức âm: bỏ mọi ô «[…]» chưa điền rồi dò `_NHI_THUC_AM_RE`."""
     return bool(_NHI_THUC_AM_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
@@ -339,7 +359,8 @@ def ho_mo_hinh(sap4: str) -> set:
     # họ logistic_dk dò trên bản «đ» → «d»; các họ khác GIỮ cách dò cũ — chuẩn hoá «đ» cho mọi họ sẽ kích hoạt từ khoá
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
-    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan")
+    ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
+                                                    "mot_nhanh")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -354,6 +375,12 @@ def ho_mo_hinh(sap4: str) -> set:
     if (_co_dong_thuan(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
             and not any(t in bd for t in _GOP_TUONG_MINH)):
         return {"dong_thuan"}
+    # 08/12/2026 (việc 3): thử nghiệm một nhánh là phân tích chính DUY NHẤT — «tỷ lệ đáp ứng + KTC Clopper–Pearson»,
+    # «nhị thức» trong khối Simon là thành phần của cùng bộ máy. Có họ chính khác (ROC, logistic có điều kiện, Cox —
+    # kết cục thời gian một nhánh ngoài phạm vi), mô hình đo lặp hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
+    if (_co_mot_nhanh(sap4) and not (ho & {"roc", "logistic_dk", "cox"}) and not _co_do_lap(sap4)
+            and not any(t in bd for t in _GOP_TUONG_MINH)):
+        return {"mot_nhanh"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -425,6 +452,10 @@ NGOAI_PHAM_VI = (
     ("ccc_lin", "hệ số tương hợp Lin (CCC)", "R epiR::epi.ccc hoặc DescTools::CCC"),
     ("gop_mang_luoi", "phân tích gộp mạng lưới", "R netmeta, gemtc hoặc multinma"),
     ("bayes", "phân tích Bayes", "R brms, rstanarm hoặc JAGS (khai phân phối tiên nghiệm)"),
+    # 08/12/2026 (việc 3): bộ máy một nhánh chỉ có một giai đoạn và hai giai đoạn Simon
+    ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
+     "R clinfun::ph2simon chỉ cho hai giai đoạn — nhiều giai đoạn: suy luận theo thứ tự giai đoạn (Jennison & "
+     "Turnbull) do thống kê viên lập trình riêng"),
 )
 GOI_Y_NGOAI_PHAM_VI = {ma: goi_y for ma, _, goi_y in NGOAI_PHAM_VI}
 #: mẫu dò TRỰC TIẾP trên §4 đã bỏ dấu (bo_dau_d) và bỏ ô «[…]» chưa điền; các mục kết hợp dò trong
@@ -488,6 +519,7 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["iptw_do_lap"] = iptw and do_lap
     co["bland_altman_lap"] = dong_thuan and (do_lap or bool(_NPV_DO_LAP_DONG_THUAN.search(bd)))
     co["dong_thuan_nhieu_pp"] = dong_thuan and bool(_NPV_NHIEU_PP.search(bd))
+    co["mot_nhanh_nhieu_giai_doan"] = _co_mot_nhanh(sap4) and bool(_NPV_MOT_NHANH_NHIEU_GD.search(bd))
     return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 

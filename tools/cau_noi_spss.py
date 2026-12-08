@@ -1511,7 +1511,9 @@ _VAI_TRO_SPSS = {"ket_cuc_chinh": "TARGET", "ket_cuc_phu": "TARGET", "thoi_gian"
                  "trong_so": "NONE", "bo_ghep": "NONE", "bien_ghep": "INPUT", "do_truoc": "INPUT",
                  "lan_do": "TARGET",
                  # 06/12/2026 (M5): phép đo bằng phương pháp so sánh — cùng đại lượng với kết cục chính (Bland–Altman)
-                 "phep_do_so_sanh": "TARGET"}
+                 "phep_do_so_sanh": "TARGET",
+                 # 08/12/2026 (việc 3): giai đoạn tuyển Simon — biến thiết kế, không phải dự báo hay kết cục
+                 "giai_doan": "NONE"}
 
 
 def _so_hay_none(x) -> float | None:
@@ -1585,7 +1587,7 @@ def thuoc_tinh_ky_vong(b: dict) -> dict[str, str]:
 #: vai trò ĐẦU quyết định VARIABLE ROLE. Vai TARGET (kết cục chính/phụ, tổn hại) đứng trước «do_truoc» (INPUT).
 UU_TIEN_VAI_TRO = ("ket_cuc_chinh", "ket_cuc_phu", "ton_hai", "lan_do", "do_truoc", "phep_do_so_sanh", "phoi_nhiem",
                    "yeu_to", "hiep_bien", "phan_tang", "cum", "thoi_gian", "su_kien", "trong_so",
-                   "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep", "bien_ghep", "mo_ta")
+                   "dinh_nghia_thay_the", "tuan_thu_de_cuong", "bo_ghep", "bien_ghep", "giai_doan", "mo_ta")
 
 
 def vai_tro_spss(b: dict) -> str:

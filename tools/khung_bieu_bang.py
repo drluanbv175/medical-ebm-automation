@@ -177,6 +177,11 @@ class NguCanh:
     # 06/12/2026 (M5 trọn vòng cat_ngang_dong_thuan): ngưỡng chấp nhận lâm sàng Δ của biến thể đồng thuận hai phương
     # pháp đo (`bien_the_thiet_ke.co_mau.tham_so.nguong_lam_sang`, PI chốt ở G1 — cùng chỗ G6 đọc); None khi không khai.
     nguong_dong_thuan: Optional[float] = None
+    # 08/12/2026 (việc 3 — lượt trọn vòng mn5, đọc tay chương 5): thử nghiệm MỘT NHÁNH — p0, p1 PI chốt ở G1
+    # (`bien_the_thiet_ke.co_mau.tham_so`) và (n1, r1, n, r) tính lại TẤT ĐỊNH bằng đúng bộ tính G3
+    # (`co_mau_bien_the.tinh`, cùng chỗ G6 `run_g6_auto.ap_mot_nhanh` đọc) để bảng quyết định của chương dự kiến kết
+    # quả in đúng quy tắc dừng của thiết kế; None khi không phải biến thể này hoặc chưa khai p0.
+    mot_nhanh: Optional[Dict[str, Any]] = None
 
 
 # ─────────────────────────────── nạp dữ kiện ───────────────────────────────
@@ -355,9 +360,34 @@ def nap_ngu_canh(out_dir: Path, study: str, thiet_ke: str = "", muc_tieu: Option
         cm = BTTK.khoi(meta).get("co_mau")
         nl = ((cm.get("tham_so") or {}) if isinstance(cm, dict) else {}).get("nguong_lam_sang")
         nguong = float(nl) if isinstance(nl, (int, float)) and not isinstance(nl, bool) and nl > 0 else None
+    mn = _tham_so_mot_nhanh(BTTK.khoi(meta)) if bt == "single_arm" else None
     return NguCanh(tk, list(muc_tieu or []), bien, list(ma_tran or []), pt, n, hoi_cuu, luong,
                    tin_cay=tin_cay, nhan_to=nhan_to, pls=pls, bien_the=str(bt or ""), ghep_cap=ghep,
-                   nguong_dong_thuan=nguong)
+                   nguong_dong_thuan=nguong, mot_nhanh=mn)
+
+
+def _tham_so_mot_nhanh(khoi: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Tham số thiết kế của thử nghiệm một nhánh (08/12/2026): p0, p1 từ khối biến thể G1 ĐÃ CHỐT; hai giai đoạn
+    (mặc định, `hai_giai_doan` khác false) thì (n1, r1, n, r) tính lại bằng bộ tính G3 — cùng tham số thì cùng số với
+    mục cỡ mẫu và với G6. Thiếu p0 hoặc bộ tính báo lỗi ⇒ chỉ giữ những gì có (bảng in quy tắc theo ký hiệu, không bịa
+    số)."""
+    cm = khoi.get("co_mau") if isinstance(khoi, dict) else None
+    ts = (cm.get("tham_so") or {}) if isinstance(cm, dict) else {}
+    p0, p1 = ts.get("p0"), ts.get("p1")
+    if isinstance(p0, bool) or not isinstance(p0, (int, float)) or not 0 < p0 < 1:
+        return None
+    ra: Dict[str, Any] = {"p0": float(p0), "hai_giai_doan": ts.get("hai_giai_doan", True) is not False}
+    if isinstance(p1, (int, float)) and not isinstance(p1, bool) and 0 < p1 < 1:
+        ra["p1"] = float(p1)
+    if ra["hai_giai_doan"]:
+        import co_mau_bien_the as CMBT  # noqa: PLC0415
+
+        try:
+            kq = CMBT.tinh("single_arm", ts)["ket_qua"]
+            ra.update({"n1": int(kq["n1"]), "r1": int(kq["r1"]), "n": int(kq["n"]), "r": int(kq["r"])})
+        except (KeyError, TypeError, ValueError):
+            pass
+    return ra
 
 
 _THANG_RE = re.compile(r"mức hợp lệ\s*(\d+(?:[.,]\d+)?)\s*[–-]\s*(\d+(?:[.,]\d+)?)", re.I)
@@ -604,6 +634,19 @@ def _so_do(nc: NguCanh) -> Khung:
         buoc, tach = [], []
         ten = ("Sơ đồ chọn đối tượng nghiên cứu và theo dõi qua hai lần đo (theo TREND)" if nc.ghep_cap else
                "Sơ đồ chọn đối tượng nghiên cứu ở thời kỳ trước và thời kỳ sau (theo TREND)")
+    elif nc.bien_the == "single_arm":
+        # 08/12/2026 (TREND 2004 mục 13; lượt trọn vòng mn5): thử nghiệm một nhánh không có «nhóm phơi nhiễm / không
+        # phơi nhiễm» của mã chuỗi thuần tập — hộp lấy ĐÚNG khuôn G6 tạo (`ve_bieu_do.mau_so_do_luong("mot_nhanh")`:
+        # tuyển qua hai giai đoạn → mất dấu tính là không đáp ứng, vẫn phân tích → phân tích theo ý định điều trị);
+        # đề tài đã có sổ riêng thì lấy sổ.
+        import ve_bieu_do as VB  # noqa: PLC0415
+
+        mau_bt = [] if nc.luong else VB.mau_so_do_luong("mot_nhanh", nc.hoi_cuu)
+        buoc, tach = [], []
+        hai = not nc.mot_nhanh or nc.mot_nhanh.get("hai_giai_doan", True)
+        # tên giữ cụm «chọn đối tượng» — hình bắt buộc của mã chuỗi thuần tập (`BAT_BUOC["cohort"]`, K9)
+        ten = ("Sơ đồ chọn đối tượng nghiên cứu qua hai giai đoạn tuyển và đánh giá kết cục (theo TREND)" if hai else
+               "Sơ đồ chọn đối tượng nghiên cứu và đánh giá kết cục (theo TREND)")
     elif nc.bien_the == "interrupted_time_series":
         # 05/12/2026: chuỗi thời gian ngắt quãng đếm ĐIỂM THỜI GIAN của chuỗi tổng hợp, tách trước/sau mốc can thiệp —
         # khuôn thuần tập («hồ sơ», «nhóm phơi nhiễm / không phơi nhiễm») không có thật. Hộp lấy ĐÚNG khuôn G6 tạo
@@ -767,7 +810,7 @@ def _bien_nen_truoc_sau(nc: NguCanh) -> List[Tuple[str, str]]:
     """Biến Bảng 1 của trước–sau (05/12/2026): lần đo TRƯỚC của kết cục (vai «do_truoc», MT-13) rồi biến mô tả, hiệp
     biến, phân tầng — cùng tập G6 mô tả (`run_g6_auto.ap_cap_truoc_sau` → `bien_bang1`). Khuôn thuần tập chỉ lấy hiệp
     biến/yếu tố ⇒ ma trận trước–sau (không có hai vai đó) rơi về hai hàng mặc định Tuổi/Giới."""
-    ra, da = [], set()
+    ra, da = [], set(_bien_cong_lan_sau(nc))
     for vai in (("do_truoc",), ("mo_ta", "hiep_bien", "phan_tang")):
         for r in nc.ma_tran:
             v, b = (r.get("vai_tro") or "").strip(), (r.get("bien") or "").strip()
@@ -776,6 +819,23 @@ def _bien_nen_truoc_sau(nc: NguCanh) -> List[Tuple[str, str]]:
                 da.add(b)
                 ra.append((b, r.get("khai_niem") or ""))
     return ra[:30]
+
+
+def _bien_cong_lan_sau(nc: NguCanh) -> List[str]:
+    """Biến mà logic nhánh của KẾT CỤC (chính/phụ) dựa vào — «có đo lần sau không» (08/12/2026, lượt trọn vòng mn5,
+    đọc tay Bảng 1). Biến đó ghi ở lần theo dõi, là TÌNH TRẠNG THEO DÕI chứ không phải đặc điểm lúc vào: in nó thành
+    hàng của bảng «đặc điểm lúc vào» là sai thời điểm, và ở trước–sau ghép cặp (cột đủ hai lần đo / thiếu lần đo sau)
+    hàng đó còn tự suy ra 100 % / 0 %. Số người mất dấu nằm ở sơ đồ luồng. Đọc theo logic nhánh của từ điển G5, không
+    đoán theo tên biến."""
+    ra: List[str] = []
+    for r in nc.ma_tran:
+        if (r.get("vai_tro") or "").strip() not in ("ket_cuc_chinh", "ket_cuc_phu"):
+            continue
+        b = nc.bien.get((r.get("bien") or "").strip())
+        for ten in re.findall(r"\[([A-Za-z_][A-Za-z0-9_]*)\]", b.nhanh if b else ""):
+            if ten not in ra:
+                ra.append(ten)
+    return ra
 
 
 def _bang_dac_diem(nc: NguCanh) -> Khung:
@@ -802,6 +862,21 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
         them = ["Bảng mô tả không kèm giá trị p; cột người thiếu lần đo sau đặt cạnh cột người đủ hai lần đo để nhận "
                 "diện nguy cơ sai lệch do mất dấu.",
                 "Cột cuối là số người thiếu dữ liệu của từng biến trên toàn bộ người tham gia."]
+    elif nc.bien_the == "single_arm":
+        # 08/12/2026 (TREND 2004 mục 14–15; lượt trọn vòng mn5): một nhánh — không có nhóm so sánh đồng thời nên không
+        # có cột «nhóm phơi nhiễm» và không đánh giá tương đồng ban đầu giữa các nhóm; cột theo giai đoạn tuyển của
+        # thiết kế hai giai đoạn (vai «giai_doan» — cùng biến G6 đếm số đáp ứng giai đoạn 1).
+        hai = not nc.mot_nhanh or nc.mot_nhanh.get("hai_giai_doan", True)
+        nhom = ([f"Giai đoạn 1 (n = {X})", f"Giai đoạn 2 (n = {X})"] if hai else []) + [
+            f"Toàn bộ người tham gia (n = {X})", "Số thiếu, n (%)"]
+        ten = ("Đặc điểm lúc vào của người tham gia theo giai đoạn tuyển" if hai else
+               "Đặc điểm lúc vào của người tham gia")
+        them = ["Bảng mô tả không kèm giá trị p; không có nhóm so sánh đồng thời nên không đánh giá tương đồng ban "
+                "đầu giữa các nhóm — đặc điểm lúc vào của toàn bộ người tham gia được đặt cạnh quần thể làm căn cứ "
+                "ngưỡng p0 để xét khả năng khái quát."]
+        if hai:
+            them.append("Cột giai đoạn 2 để trống khi thử nghiệm dừng sau giai đoạn 1.")
+        them.append("Cột cuối là số người thiếu dữ liệu của từng biến trên toàn bộ người tham gia.")
     elif nc.bien_the == "before_after":
         nhom = [f"Thời kỳ trước (n = {X})", f"Thời kỳ sau (n = {X})", "Số thiếu, n (%)"]
         ten = "Đặc điểm của đối tượng nghiên cứu ở thời kỳ trước và thời kỳ sau"
@@ -836,7 +911,7 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
         them = ["Cột cuối là số người thiếu dữ liệu của từng biến."]
     so_cot = len(nhom)
     dong: List[List[str]] = []
-    for ten_b, kn in (_bien_nen_truoc_sau(nc) if nc.bien_the == "before_after" else _bien_nen(nc)):
+    for ten_b, kn in (_bien_nen_truoc_sau(nc) if nc.bien_the in ("before_after", "single_arm") else _bien_nen(nc)):
         hang = _dong_mo_ta(nc, ten_b, kn, so_cot)
         for j, d in enumerate(hang):
             if nhom[-1].startswith("Số thiếu"):
@@ -848,7 +923,18 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
         if nhom[-1].startswith("Số thiếu"):  # 06/12/2026: cột số thiếu là «n (%)», không phải «TB ± ĐLC» của biến
             for d in dong:
                 d[-1] = f"{X} ({X})"
-    tg = _bien_thoi_gian_theo_doi(nc) if tk in ("cohort", "prediction") and nc.bien_the != "before_after" else None
+    tg = (_bien_thoi_gian_theo_doi(nc) if tk in ("cohort", "prediction")
+          and nc.bien_the not in ("before_after", "single_arm") else None)
+    if nc.bien_the == "single_arm":
+        # 08/12/2026 (STROBE 14c; lượt trọn vòng mn5): thời gian từ khi vào đến lần đo sau — kết cục chính ITT không
+        # có logic nhánh (mất dấu = không đáp ứng) nên đọc nhánh của kết cục phụ đo ở lần sau
+        mn_ngay = _ngay_hai_lan_do(nc, ca_ket_cuc_phu=True)
+        if mn_ngay:
+            dong.append(["Thời gian từ khi vào đến lần đo sau (thời gian theo dõi, ngày), trung vị [KTPV]"]
+                        + [f"{X} [{X}]"] * (so_cot - 1) + [f"{X} ({X})"])
+            them = them + [f"Thời gian theo dõi = «{_thuong_dau(mn_ngay[1].nhan)}» − "
+                           f"«{_thuong_dau(mn_ngay[0].nhan)}», chỉ tính trên người có lần đo sau; đối chiếu với mốc "
+                           "đánh giá kết cục của đề cương."]
     hai_ngay = _ngay_hai_lan_do(nc) if nc.bien_the == "before_after" and nc.ghep_cap else None
     if hai_ngay:  # STROBE 14c / TREND 2004 mục 14: thời gian theo dõi = khoảng giữa hai lần đo, chỉ người đủ hai lần đo
         dong.append(["Khoảng thời gian giữa hai lần đo (thời gian theo dõi, ngày), trung vị [KTPV]", "—", f"{X} [{X}]",
@@ -866,13 +952,17 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
                                                                "chuẩn, ngược lại trung vị [KTPV]."] + them))
 
 
-def _ngay_hai_lan_do(nc: NguCanh) -> Optional[Tuple[Bien, Bien]]:
+def _ngay_hai_lan_do(nc: NguCanh, ca_ket_cuc_phu: bool = False) -> Optional[Tuple[Bien, Bien]]:
     """(ngày lần đo lúc vào, ngày lần đo sau) của trước–sau ghép cặp — 05/12/2026 (lượt trọn vòng ts3; STROBE 14c «tóm
     tắt thời gian theo dõi», TREND 2004 mục 14). Ngày lần đo sau = biến kiểu ngày có CÙNG logic nhánh (khác rỗng) với
     kết cục chính ở lần đo sau — chỉ hỏi khi lần đo sau diễn ra; ngày lúc vào = biến kiểu ngày không có nhánh. Không
-    đoán theo tên biến: thiếu một trong hai ⇒ None (khung không lập hàng mà bộ biến không tính được)."""
-    kc = next((nc.bien.get((r.get("bien") or "").strip()) for r in nc.ma_tran
-               if (r.get("vai_tro") or "").strip() == "ket_cuc_chinh"), None)
+    đoán theo tên biến: thiếu một trong hai ⇒ None (khung không lập hàng mà bộ biến không tính được).
+
+    `ca_ket_cuc_phu` (08/12/2026, thử nghiệm một nhánh): kết cục chính theo ý định điều trị không có nhánh (mất dấu tính
+    là không đáp ứng) ⇒ lấy nhánh của kết cục chính HOẶC kết cục phụ đầu tiên có nhánh."""
+    vai = ("ket_cuc_chinh", "ket_cuc_phu") if ca_ket_cuc_phu else ("ket_cuc_chinh",)
+    ung = [nc.bien.get((r.get("bien") or "").strip()) for r in nc.ma_tran if (r.get("vai_tro") or "").strip() in vai]
+    kc = next((b for b in ung if b and b.nhanh), None) if ca_ket_cuc_phu else (ung[0] if ung else None)
     if not kc or not kc.nhanh:
         return None
     sau = next((b for b in nc.bien.values() if b.kieu == "ngay" and b.nhanh == kc.nhanh and b.ten != kc.ten), None)
@@ -898,7 +988,8 @@ def _bang_bien_co(nc: NguCanh) -> Optional[Khung]:
     kc = _dong_ma_tran(nc, vai=("ket_cuc_chinh",))
     # 05/12/2026: trước–sau không có nhóm phơi nhiễm hay nguy cơ tích luỹ — kết cục ở hai lần đo nằm ở bảng của mục tiêu
     # (`_khung_truoc_sau`)
-    if nc.thiet_ke != "cohort" or not kc or nc.bien_the == "before_after":
+    # 08/12/2026: một nhánh cũng vậy — số đáp ứng theo giai đoạn ở bảng của mục tiêu (`_khung_mot_nhanh`)
+    if nc.thiet_ke != "cohort" or not kc or nc.bien_the in ("before_after", "single_arm"):
         return None
     ten_kc = _thuong_dau(_nhan_bien(nc, kc[0].get("bien") or "", kc[0].get("khai_niem") or "", don_vi=False))
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm phơi nhiễm", "Nhóm không phơi nhiễm"))]
@@ -1194,6 +1285,88 @@ def _khung_truoc_sau(nc: NguCanh, k: int, dong_mt: List[Dict[str, str]]) -> List
     return ra
 
 
+#: STROBE 2007 mục 15 (thuần tập — mã chuỗi của thử nghiệm một nhánh): số biến cố của kết cục chính
+BIEN_CO_MN = "Kết cục nhị phân: số người đáp ứng (số biến cố của kết cục chính) và tỷ lệ trên mọi người đã tuyển."
+
+
+def _khung_mot_nhanh(nc: NguCanh, k: int, dong_mt: List[Dict[str, str]]) -> List[Khung]:
+    """Thử nghiệm một nhánh (08/12/2026, lượt trọn vòng mn5 — đọc tay chương 5): khuôn mô tả của mã chuỗi thuần tập
+    trộn tỷ lệ đáp ứng với tuổi/giới và in KTC 95% cho mọi chỉ số — không có quy tắc dừng, không có ước lượng theo thứ
+    tự giai đoạn. Khung theo ĐÚNG phân tích G6 chạy (`mo_hinh_mot_nhanh.phan_tich`, `run_g6_auto._bang_mot_nhanh`):
+    số đáp ứng theo giai đoạn so với quy tắc Simon (n1, r1, n, r tính lại bằng bộ tính G3 — `_tham_so_mot_nhanh`);
+    tỷ lệ đáp ứng kèm KTC 90% hai phía và p một phía theo thứ tự giai đoạn (Koyama & Chen 2008), tỷ lệ thô kèm KTC
+    95% Clopper–Pearson báo kèm (TREND 2004 mục 16–17: mẫu số theo ý định điều trị, ước lượng kèm độ chính xác). Kết
+    cục phụ chỉ MÔ TẢ (G6 không kiểm định kết cục phụ của biến thể này; SAP: diễn giải thăm dò)."""
+    import ma_tran_muc_tieu_bien as MTB  # noqa: PLC0415
+
+    ts = nc.mot_nhanh or {}
+    hai = ts.get("hai_giai_doan", True)
+    p0 = f"{_so_gon(round(ts['p0'] * 100, 1))}%" if "p0" in ts else "p0"
+    kc = next(r for r in dong_mt if (r.get("vai_tro") or "") == "ket_cuc_chinh")
+    ten_kc = _thuong_dau(_nhan_bien(nc, (kc.get("bien") or "").strip(), kc.get("khai_niem") or "", don_vi=False))
+    ra: List[Khung] = []
+    itt = ("Mẫu số là mọi người đã tuyển (theo ý định điều trị); người mất dấu hoặc không đánh giá được kết cục tính "
+           "là không đáp ứng theo định nghĩa kết cục.")
+    if hai:
+        co_so = all(x in ts for x in ("n1", "r1", "n", "r"))
+        qt1 = (f"Dừng vì không hiệu quả khi ≤ {ts['r1']} người đáp ứng trong {ts['n1']} người" if co_so else
+               "Dừng vì không hiệu quả khi số đáp ứng ≤ r1 trong n1 người (theo mục cỡ mẫu)")
+        qt2 = (f"Bác bỏ H0 (π ≤ {p0}) khi > {ts['r']} người đáp ứng trong {ts['n']} người" if co_so else
+               f"Bác bỏ H0 (π ≤ {p0}) khi tổng số đáp ứng > r trong n người (theo mục cỡ mẫu)")
+        cot = ["Giai đoạn", "Số người tuyển", "Số người đáp ứng", "Quy tắc quyết định định trước", "Quyết định"]
+        dong = [["Giai đoạn 1", X, X, qt1, "Dừng / tiếp tục giai đoạn 2"],
+                ["Giai đoạn 2", X, X, "—", "—"],
+                ["Toàn bộ (giai đoạn 1 + 2)", X, X, qt2, "Bác bỏ / không bác bỏ H0"]]
+        ra.append(Khung("bang", f"Số người đáp ứng theo giai đoạn và quyết định theo thiết kế hai giai đoạn Simon "
+                        f"(Mục tiêu {k})", cot, dong,
+                        _ghi_chu(cot, dong, [itt, "Hàng giai đoạn 2 để trống khi thử nghiệm dừng sau giai đoạn 1; "
+                                             "quy tắc quyết định là quy tắc đã khoá trước khi tuyển."])))
+    cot = ["Chỉ số", "n/N", "Ước lượng, %", "Khoảng tin cậy", "p"]
+    if hai:
+        dong = [[f"{_hoa_dau(ten_kc)}: ước lượng không chệch trung vị (ước lượng chính)", "—", X,
+                 f"KTC 90% hai phía theo thứ tự giai đoạn: {X} – {X}", f"{X} (một phía, H0: π ≤ {p0})"],
+                [f"{_hoa_dau(ten_kc)}: tỷ lệ thô (báo kèm)", f"{X}/{X}", X,
+                 f"KTC 95% Clopper–Pearson: {X} – {X}", "—"]]
+        them = [itt, BIEN_CO_MN,
+                "Ước lượng chính, KTC 90% hai phía (nhất quán với kiểm định một phía α = 0,05) và giá trị p một "
+                "phía tính theo thứ tự giai đoạn trên cỡ mẫu thực tế (Koyama & Chen 2008); tỷ lệ thô kèm KTC 95% "
+                "Clopper–Pearson báo kèm để so với y văn, không dùng để kết luận."]
+    else:
+        dong = [[f"{_hoa_dau(ten_kc)}: tỷ lệ (ước lượng chính)", f"{X}/{X}", X,
+                 f"KTC 90% Clopper–Pearson hai phía: {X} – {X}", f"{X} (một phía, H0: π ≤ {p0})"],
+                [f"{_hoa_dau(ten_kc)}: tỷ lệ (báo kèm)", f"{X}/{X}", X, f"KTC 95% Clopper–Pearson: {X} – {X}", "—"]]
+        them = [itt, BIEN_CO_MN,
+                "Giá trị p theo kiểm định nhị thức chính xác một phía; KTC 90% hai phía nhất quán với kiểm định "
+                "một phía α = 0,05; KTC 95% báo kèm để so với y văn."]
+    ra.append(Khung("bang", f"Tỷ lệ {ten_kc} so với ngưỡng không chấp nhận p0 = {p0} (Mục tiêu {k})", cot, dong,
+                    _ghi_chu(cot, dong, them)))
+    cap, _loi = MTB.cap_do_truoc(nc.ma_tran)
+    phu = [r for r in dong_mt if (r.get("vai_tro") or "") == "ket_cuc_phu"]
+    if phu:
+        cot3 = ["Kết cục phụ", "Lúc vào", "Lần đo sau", "Hiệu sau − trước trên cùng người"]
+        dong3 = []
+        for r in phu:
+            b = (r.get("bien") or "").strip()
+            nhi = (r.get("kieu") or (nc.bien.get(b).kieu if b in nc.bien else "")).strip() == "nhi_phan"
+            ten = _nhan_bien(nc, b, r.get("khai_niem") or "", don_vi=not nhi)
+            do = f"{X} ({X})" if nhi else f"{X} ± {X}"
+            dong3.append([f"{ten}, " + ("n (%)" if nhi else "TB ± ĐLC"), do if b in cap else "—", do,
+                          (f"{X} điểm %" if nhi else f"{X} ± {X}") if b in cap else "—"])
+        them3 = ["Mô tả trên người đủ hai lần đo; kết cục phụ chỉ diễn giải thăm dò, không kiểm định ý nghĩa."]
+        if any(d[1] == "—" for d in dong3):
+            them3.append("Kết cục phụ chưa có lần đo lúc vào trong bộ biến số chỉ trình bày lần đo sau.")
+        ra.append(Khung("bang", f"Kết cục phụ ở lần đo lúc vào và lần đo sau (Mục tiêu {k})", cot3, dong3,
+                        _ghi_chu(cot3, dong3, them3)))
+    nhan = ([f"{_hoa_dau(ten_kc)} — ước lượng chính (KTC 90%)"] if hai else
+            [f"{_hoa_dau(ten_kc)} (KTC 90%)"]) + [f"{_hoa_dau(ten_kc)} — tỷ lệ thô (KTC 95%)"]
+    ra.append(Khung("bieu_do", f"Tỷ lệ {ten_kc} kèm khoảng tin cậy so với ngưỡng p0 = {p0} (Mục tiêu {k})",
+                    dac_ta={"kieu": "forest", "nhan": nhan, "ref": ts["p0"] * 100 if "p0" in ts else None,
+                            "truc_x": "Tỷ lệ đáp ứng (%)", "log": False, "phan_tram": True},
+                    ghi_chu=[f"Đường dọc là ngưỡng không chấp nhận p0 = {p0}; mỗi hàng là một ước lượng kèm khoảng tin "
+                             "cậy của nó."]))
+    return ra
+
+
 def _khung_bat_cheo(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]]) -> List[Khung]:
     """Thử nghiệm bắt chéo 2 × 2 (04/12/2026): khuôn Hills–Armitage — kết cục của TỪNG trình tự ở mỗi giai đoạn, nửa
     hiệu số giai đoạn, rồi hiệu ứng điều trị TRONG NGƯỜI (hiệu trung bình nửa hiệu số giữa hai trình tự) và hiệu ứng
@@ -1414,6 +1587,8 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
     if nc.bien_the == "before_after" and any((r.get("vai_tro") or "") in ("ket_cuc_chinh", "ket_cuc_phu")
                                              for r in dong_mt):
         return _khung_truoc_sau(nc, k, dong_mt)
+    if nc.bien_the == "single_arm" and any((r.get("vai_tro") or "") == "ket_cuc_chinh" for r in dong_mt):
+        return _khung_mot_nhanh(nc, k, dong_mt)
     if tk == "rct" and any((r.get("vai_tro") or "") == "phoi_nhiem" for r in dong_mt):
         return _khung_rct(nc, k, ten_mt, dong_mt, pts)
     if _la_muc_tieu_pls(nc, dong_mt, pts):
@@ -1675,6 +1850,19 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
 
 
 def _khung_an_toan(nc: NguCanh) -> List[Khung]:
+    if nc.bien_the == "single_arm":
+        # 08/12/2026 (TREND 2004 mục 19; lượt trọn vòng mn5): thử nghiệm can thiệp một nhánh vẫn báo biến cố bất lợi —
+        # một cột toàn bộ người tham gia; biến vai «ton_hai» của ma trận trước, hàng mặc định không lặp tên đã khai.
+        bc = [r for r in nc.ma_tran if (r.get("vai_tro") or "") == "ton_hai"]
+        dong = [[_nhan_bien(nc, r["bien"].strip(), r.get("khai_niem") or ""), f"{X} ({X})", X] for r in bc]
+        da_co = {d[0].casefold() for d in dong}
+        dong += [[t, f"{X} ({X})", X] for t in ("Có ít nhất một biến cố bất lợi", "Biến cố bất lợi nghiêm trọng",
+                                                 "Ngừng can thiệp do biến cố bất lợi") if t.casefold() not in da_co]
+        cot = ["Biến cố", "Số người có biến cố, n (%)", "Số biến cố"]
+        return [Khung("bang", "Biến cố bất lợi trong thời gian theo dõi", cot, dong,
+                      _ghi_chu(cot, dong, ["Mẫu số là mọi người đã tuyển; mỗi người được tính một lần cho mỗi loại "
+                                           "biến cố ở cột số người; định nghĩa và phân độ mức nặng theo mục theo dõi "
+                                           "an toàn của đề cương."]))]
     if nc.thiet_ke != "rct":
         return []
     if nc.bien_the == "crossover":

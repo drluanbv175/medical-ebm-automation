@@ -336,9 +336,12 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                      # 06/12/2026 (M7, trọn vòng `cohort_quasi`): can thiệp có nhóm chứng không ngẫu nhiên (bán thực
                      # nghiệm) chạy trên khuôn thuần tập nhưng tên thiết kế đúng là tên của biến thể — gọi «thuần tập»
                      # là sai tên; «không ngẫu nhiên» trơn không đủ (phải là tên thiết kế can thiệp)
+                     # 08/12/2026 (trọn vòng `cohort_mot_nhanh`): thử nghiệm can thiệp MỘT NHÁNH (biến thể single_arm)
+                     # cũng chạy trên khuôn thuần tập — tên đúng là tên biến thể; «một nhánh» trơn không đủ
                      (_y("tên thiết kế", r"cắt ngang|thuần tập|bệnh[\s–-]*chứng|chuỗi thời gian ngắt quãng|"
                                          r"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|"
-                                         r"quasi[\s-]*experiment"),
+                                         r"quasi[\s-]*experiment|thử nghiệm (can thiệp )?một nhánh|"
+                                         r"single[\s-]*arm"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",

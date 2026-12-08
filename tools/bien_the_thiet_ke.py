@@ -83,6 +83,10 @@ _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18
 _STROBE_MR = ("STROBE-MR 2021", "Skrivankova VW và cs. JAMA 2021;326(16):1614-21", "34698778")
 _HUSSEY = ("Hussey & Hughes 2007", "Hussey MA, Hughes JP. Contemp Clin Trials 2007;28(2):182-91", "16829207")
 _SIMON = ("Simon 1989 (thiết kế hai giai đoạn)", "Simon R. Control Clin Trials 1989;10(1):1-10", "2702835")
+#: 08/12/2026 (việc 3 — single_arm trọn vòng): suy luận ĐÚNG sau thiết kế hai giai đoạn (p theo thứ tự giai đoạn, KTC,
+#: ước lượng không chệch trung vị) — bộ máy G6 `mo_hinh_mot_nhanh.py`; xác minh PubMed 08/12/2026 (DOI 10.1002/sim.3123)
+_KOYAMA = ("Koyama & Chen 2008 (suy luận sau thiết kế Simon)", "Koyama T, Chen H. Stat Med 2008;27(16):3145-54",
+           "17960777")
 _CONSORT_BAT_CHEO = ("CONSORT crossover 2019", "Dwan K và cs. BMJ 2019;366:l4378", "31366597")
 _JULIOUS = ("Julious 2004 (cỡ mẫu song song và bắt chéo, dữ liệu chuẩn)", "Julious SA. Stat Med 2004;23(12):1921-86",
             "15195324")
@@ -377,6 +381,14 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # đúng phân tích chính. Ghép cặp: phép so sánh trong người cần CẢ HAI lần đo ⇒ ca đủ là phân tích chính, mất dấu
         # mô tả và bàn như nguồn sai lệch; không hứa gán đa trị. Hai mẫu độc lập ⇒ giữ khuôn của mã chuỗi.
         "sap_g4": {
+            # 08/12/2026 (đọc tay đề cương nộp lượt trọn vòng một nhánh — cùng khuôn): §1 in «Nhóm phơi nhiễm vs không
+            # phơi nhiễm» của mã chuỗi — thiết kế một nhóm không có nhóm nào; nêu đúng đơn vị phân tích (TREND 10)
+            "quan_the_chinh": {
+                "ghep_cap": ("Mọi người đủ tiêu chuẩn vào chương trình — một nhóm tự đối chứng, so sánh lần đo sau với "
+                             "lần đo lúc vào trên cùng người; đơn vị phân tích là từng người tham gia"),
+                "khong_ghep_cap": ("Hai mẫu độc lập: người đủ tiêu chuẩn của thời kỳ trước và của thời kỳ sau khi "
+                                   "triển khai can thiệp; đơn vị phân tích là từng người của mỗi mẫu"),
+            },
             "quan_the": {"ghep_cap": "Người đủ hai lần đo (ca đủ — phân tích ghép cặp); người thiếu lần đo sau mô tả "
                                      "riêng theo SAP §6"},
             "du_lieu_thieu": {"ghep_cap": (
@@ -395,9 +407,11 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                  "đo sau (MNAR) làm ước lượng ca đủ có thể lệch — nguồn sai lệch do mất dấu, bàn ở phần hạn chế"))},
             # §3: một nhóm tự đối chứng — không có «nhóm» để so đặc điểm nền; phép so có nghĩa là người thiếu lần đo
             # sau với người đủ hai lần đo (cùng lời hứa của «du_lieu_thieu»)
+            # 08/12/2026: nói rõ vì sao không đánh giá tương đồng ban đầu giữa các nhóm (TREND 2004 mục 15) — trước đó
+            # K17 chỉ «đạt» nhờ chữ «hiệu chỉnh» trong «không hiệu chỉnh hiệp biến» ở §5 (xanh giả, đã siết tiêu chí)
             "mo_ta": {"ghep_cap": "So sánh đặc điểm lúc vào của người thiếu lần đo sau với người đủ hai lần đo (mô tả "
                                   "nguy cơ sai lệch do mất dấu, không kiểm định ý nghĩa) — một nhóm tự đối chứng nên "
-                                  "không có so sánh đặc điểm nền giữa các nhóm"},
+                                  "không có nhóm để đánh giá tương đồng ban đầu giữa các nhóm"},
             # §5: phân tích chính là McNemar / t ghép cặp, không có mô hình hồi quy. Câu KHÔNG chứa chữ EPV/VIF/EPP —
             # G4-AUTO-04 miễn bằng nhánh riêng đọc ĐÚNG câu này ở §5, không bằng việc khớp từ khoá
             "da_bien": {"ghep_cap": "không có mô hình đa biến — phân tích chính so sánh trong người, mỗi người là đối "
@@ -520,9 +534,82 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         "muc": (("ly_do_mot_nhanh", "Vì sao thử nghiệm một nhánh, không có nhóm chứng"),
                 ("nguong_dap_ung", "Tỷ lệ đáp ứng không chấp nhận (p0) và mong muốn (p1), kèm nguồn"),
                 ("so_sanh_ngoai", "Đối chiếu với nhóm chứng ngoài/lịch sử (nếu có) và nguồn"),
+                # 08/12/2026 (lượt trọn vòng single_arm, TREND 2004 mục 8 «biện pháp giảm sai lệch do không ngẫu nhiên
+                # hoá»): sổ thiếu mục này nên đề cương một nhánh không bao giờ nói được cách hạn chế chọn người và so
+                # sánh với ngưỡng ngoài — biến thể có nhóm chứng (quasi) đã có «hieu_chinh»
+                ("giam_sai_lech", "Biện pháp giảm sai lệch do không phân bổ ngẫu nhiên và không có nhóm chứng"),
                 ("quy_tac_dung", "Quy tắc dừng sớm (vd dừng vì vô ích sau giai đoạn 1)"),
                 ("an_toan", "Theo dõi và báo cáo biến cố bất lợi (AE/SAE)")),
         "co_mau": "rieng", "nguon_co_mau": (_SIMON,),
+        # 08/12/2026: hình và sơ đồ luồng riêng (`ve_bieu_do.DANH_MUC["mot_nhanh"]`, `MAU_SO_DO_LUONG_BIEN_THE`) —
+        # mất dấu tính là không đáp ứng và vẫn phân tích (ITT), không có forest thô/hiệu chỉnh của thuần tập
+        "thiet_ke_hinh": "mot_nhanh",
+        "mau_so_do_luong": "mot_nhanh",
+        # 08/12/2026 (việc 3 — kịch bản trọn vòng single_arm): phân tích chính là tỷ lệ đáp ứng so với ngưỡng p0 theo
+        # thiết kế Simon — bộ máy G6 `mo_hinh_mot_nhanh.py`, họ «mot_nhanh» (độc quyền) của hop_dong_sap. Mã chuỗi thuần
+        # tập in §4 theo effect_type (RR/OR hai nhóm) — không có nhánh cho một nhánh ⇒ khai §4 riêng. KHÔNG viết «độ
+        # nhạy», «Cox», «logistic», «hỗn hợp», «ba giai đoạn», «Wilson» ở §4 (khoá của họ khác/ngoài phạm vi).
+        "nguon_phuong_phap": (_SIMON, _KOYAMA),
+        "phuong_phap_sap4": ("Thử nghiệm một nhánh theo thiết kế hai giai đoạn tối ưu Simon (Simon 1989, PMID "
+                             "2702835): kết cục chính là tỷ lệ đáp ứng; giai đoạn 1 tuyển n1 người và dừng vì không "
+                             "hiệu quả khi số đáp ứng ≤ r1; qua giai đoạn 1 thì tuyển đủ n người và bác bỏ H0: π ≤ p0 "
+                             "khi tổng số đáp ứng > r (n1, r1, n, r và p0 khai ở SAP §18 và đề cương). Suy luận sau "
+                             "thiết kế theo Koyama & Chen 2008 (PMID 17960777): giá trị p một phía theo thứ tự giai "
+                             "đoạn, KTC 90% hai phía (nhất quán với kiểm định một phía α = 0,05) và ước lượng không "
+                             "chệch trung vị của tỷ lệ đáp ứng, tính trên cỡ mẫu thực tế; báo kèm tỷ lệ thô với KTC "
+                             "95% chính xác Clopper–Pearson. Không có nhóm chứng đồng thời — không so sánh giữa các "
+                             "nhóm"),
+        "sap_g4": {
+            # §4 «Quần thể»: mã chuỗi cohort in «complete case + MI» — trái §6 của biến thể (không điền khuyết) ⇒ khai
+            # quần thể theo quy ước ITT của thiết kế Simon
+            "quan_the": ("Mọi người đã tuyển (theo ý định điều trị) — người mất dấu hoặc không đánh giá được kết cục "
+                         "tính là không đáp ứng theo định nghĩa kết cục; không điền khuyết; độ nhạy chỉ trên người "
+                         "đánh giá được kết cục theo SAP §9"),
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này; bộ máy chạy trên người có
+            # giá trị kết cục (mất dấu đã mã «không đáp ứng» theo định nghĩa kết cục — quy ước ITT của thiết kế Simon)
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — người mất dấu hoặc không đánh giá "
+                 "được kết cục đã được mã là không đáp ứng theo định nghĩa kết cục (Phụ lục D), nên thiếu chỉ còn do "
+                 "lỗi nhập liệu; báo cáo số người thiếu và lý do, không điền khuyết"),
+                ("MCAR cho phần thiếu do lỗi nhập liệu; người mất dấu được tính là không đáp ứng — quy ước thận trọng "
+                 "có thể đánh giá thấp tỷ lệ đáp ứng thật khi người mất dấu có đáp ứng, bàn ở phần hạn chế"),
+            ),
+            # 08/12/2026 (lượt trọn vòng 4, đọc tay): §1 khuôn thuần tập in «Nhóm phơi nhiễm vs không phơi nhiễm» —
+            # thử nghiệm một nhánh không có nhóm nào; nêu đúng đơn vị phân tích (TREND 2004 mục 10)
+            "quan_the_chinh": ("Mọi người đủ tiêu chuẩn đã tuyển vào thử nghiệm (một nhánh, không có nhóm so sánh); "
+                               "đơn vị phân tích là từng người tham gia"),
+            # §4 «Trình bày»: khuôn in «ước lượng + 95%CI» — suy luận chính theo thiết kế dùng KTC 90% hai phía
+            "trinh_bay": ("ước lượng không chệch trung vị kèm KTC 90% hai phía và giá trị p một phía theo thứ tự giai "
+                          "đoạn (theo thiết kế); tỷ lệ thô kèm KTC 95% Clopper–Pearson để so với y văn; không báo "
+                          "p-value đơn độc"),
+            # §3: một nhánh — không có nhóm để so đặc điểm nền (TREND 2004 mục 15 nêu lý do, không «đạt» suông)
+            "mo_ta": ("Mô tả toàn mẫu đặc điểm lúc vào (trung bình ± SD hoặc trung vị [IQR]; tần số và tỷ lệ); số "
+                      "người tuyển và số đáp ứng theo từng giai đoạn; không có nhóm so sánh — kết cục chính so với "
+                      "ngưỡng p0 định trước ở SAP §4; không có nhóm đồng thời nên không đánh giá tương đồng ban đầu "
+                      "giữa các nhóm — đặc điểm lúc vào của toàn mẫu được đặt cạnh quần thể làm căn cứ ngưỡng p0 để "
+                      "xét khả năng khái quát"),
+            # §5: câu KHÔNG chứa EPV/VIF/EPP — G4-AUTO-04 miễn bằng nhánh đọc đúng câu này
+            "da_bien": ("không có mô hình đa biến — thử nghiệm một nhánh ước lượng tỷ lệ đáp ứng so với ngưỡng p0 định "
+                        "trước (SAP §4), không có nhóm so sánh nên không ước lượng hiệu ứng cần hiệu chỉnh; không hiệu "
+                        "chỉnh hiệp biến, không chọn biến"),
+        },
+        # SAP §7 khuôn in «Kiểm định tương tác: Mô hình với interaction term» — một nhánh không có mô hình, không có
+        # nhóm nhỏ tiền định (08/12/2026, lượt trọn vòng 4 đọc tay)
+        "tuong_tac_sap7": ("Không áp dụng — thử nghiệm một nhánh không có nhóm so sánh và không có mô hình đa biến nên "
+                           "không có số hạng tương tác; không có nhóm nhỏ tiền định"),
+        # G10 «Yếu tố nhiễu»: một nhánh không có nhóm so sánh nên không có ước lượng tác động để hiệu chỉnh — sự thật
+        # cấu trúc (lượt mn5 đọc tay: bỏ khái niệm «phơi nhiễm» của mã chuỗi thuần tập)
+        "nhieu_g10": ("Không áp dụng — thử nghiệm một nhánh không có nhóm so sánh nên không ước lượng tác động của can "
+                      "thiệp so với nhóm khác và không có biến nhiễu để đưa vào mô hình; tỷ lệ đáp ứng được so với "
+                      "ngưỡng p0 định trước. Chọn người và xu hướng chung theo thời gian không kiểm soát được bằng "
+                      "thiết kế, bàn ở phần hạn chế"),
+        # Đề cương nộp (TREND 8; STROBE 8): một nhánh không phân bổ, không có nhóm để so cách đo
+        "de_cuong": {
+            "phan_bo": ("không phân bổ — mọi người đủ tiêu chuẩn được tuyển liên tiếp đều nhận can thiệp (thử nghiệm "
+                        "một nhánh); giai đoạn 1 và giai đoạn 2 tuyển nối tiếp theo thiết kế hai giai đoạn"),
+            "do_luong": ("kết cục đáp ứng của mọi người đo bằng cùng một phiếu (Phụ lục C), cùng định nghĩa biến (Phụ "
+                         "lục D) và cùng quy trình đo ở hai giai đoạn"),
+        },
     },
     "case_series": {
         "ten": "chuỗi ca (case series)",

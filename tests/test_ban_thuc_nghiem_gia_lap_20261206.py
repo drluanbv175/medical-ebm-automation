@@ -332,13 +332,15 @@ def test_chuong_phuong_phap_re_nhanh_theo_bien_the(tmp_path, ma, muc, nhom):
 
 
 # ── lượt 2: TREND đo thật cho biến thể này
-def test_trend_da_kiem_chung_cho_ban_thuc_nghiem_nhung_chua_cho_mot_nhanh():
-    assert TC.DA_KIEM_CHUNG_THEO_BIEN_THE["TREND 2004"] == ("before_after", "quasi_experimental")
+def test_trend_da_kiem_chung_cho_ban_thuc_nghiem_nhung_chua_cho_ma_khong_bien_the():
+    # 08/12/2026 (việc 3): thử nghiệm một nhánh đã kiểm chứng trên đề cương trọn vòng `cohort_mot_nhanh`
+    assert TC.DA_KIEM_CHUNG_THEO_BIEN_THE["TREND 2004"] == ("before_after", "quasi_experimental", "single_arm")
     md = "# ĐỀ CƯƠNG\n\n# 1. ĐẶT VẤN ĐỀ\n\nNội dung.\n"
     kq = K.doi_chieu(md, "cohort", bien_the="quasi_experimental")
     assert "TREND 2004" not in dict(kq["chua_do"])
     assert any(r.trang_thai == "thieu" for r in kq["ket_qua"] if r.chuan == "TREND 2004")
-    assert "TREND 2004" in dict(K.doi_chieu(md, "cohort", bien_the="single_arm")["chua_do"])
+    assert "TREND 2004" not in dict(K.doi_chieu(md, "cohort", bien_the="single_arm")["chua_do"])
+    assert "TREND 2004" in dict(K.doi_chieu(md, "non_randomized")["chua_do"])
 
 
 # ── lượt 3: G0 — khối thiết kế bán thực nghiệm không phải khái niệm (G10-AUTO-03)

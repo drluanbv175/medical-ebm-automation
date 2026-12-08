@@ -172,6 +172,16 @@ THAM_SO = {
     "phuong_phap_a": ("--phuong-phap-a", "s"),
     "phuong_phap_b": ("--phuong-phap-b", "s"),
     "nguong_lam_sang": ("--nguong-lam-sang", "so"),
+    # 08/12/2026 (việc 3 — biến thể single_arm): THỬ NGHIỆM MỘT NHÁNH — `outcome` đáp ứng 0/1 + p0 (tỷ lệ không chấp
+    # nhận, SAP định trước); thiết kế hai giai đoạn Simon khai đủ n1/r1/n_ke_hoach/r + cột giai đoạn 1/2. Một giai
+    # đoạn: nhị thức chính xác + Clopper–Pearson; hai giai đoạn: suy luận theo thứ tự giai đoạn (Koyama & Chen 2008,
+    # PMID 17960777) — `mo_hinh_mot_nhanh.py`.
+    "p0": ("--p0", "ty_le_mo"),
+    "giai_doan": ("--giai-doan", "s"),
+    "n1": ("--n1", "nguyen"),
+    "r1": ("--r1", "nguyen"),
+    "n_ke_hoach": ("--n-ke-hoach", "nguyen"),
+    "r": ("--r-tong", "nguyen"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -201,7 +211,7 @@ DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên qu
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
-           "nhi_thuc_am", "dong_thuan")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "nhi_thuc_am", "dong_thuan", "mot_nhanh")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -269,7 +279,9 @@ def doc_dac_ta(d: Path) -> dict:
 
 #: Khoảng hợp lệ của tham số số nguyên (mặc định 0–200: số bộ gán đa trị). Bootstrap hiệu chỉnh lạc quan (22/11/2026):
 #: SAP thường khai 200–2.000 lần; trần 5.000 giữ thời gian chạy hữu hạn (mỗi lần khớp lại mô hình ở Python và R).
-KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1)}
+KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1),
+                 # 08/12/2026 (một nhánh): cỡ mẫu/ngưỡng Simon — thiết kế pha II thực tế dưới 1000 người
+                 "n1": (1, 1000), "r1": (0, 1000), "n_ke_hoach": (2, 1000), "r": (0, 1000)}
 
 
 def _hiep_bien_rong_hop_le(ten: str, v, ts: dict) -> bool:
@@ -335,6 +347,9 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
         # 06/12/2026 (M5): ngưỡng chấp nhận lâm sàng Δ là nửa độ rộng ±Δ — chặn ngay ở đặc tả, không đợi lúc chạy
         if ten == "nguong_lam_sang" and not (math.isfinite(v) and v > 0):
             return [f"{ten}: cần một số > 0 (cùng đơn vị đo)"]
+    elif kieu == "ty_le_mo":  # 08/12/2026 (một nhánh): p0 là tỷ lệ trong khoảng MỞ (0; 1) — 0 hay 1 vô nghĩa
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not (math.isfinite(v) and 0 < v < 1):
+            return [f"{ten}: cần một tỷ lệ trong khoảng (0; 1)"]
     elif kieu == "nguyen":
         lo, hi = KHOANG_NGUYEN.get(ten, (0, 200))
         if isinstance(v, bool) or not isinstance(v, int) or not lo <= v <= hi:
@@ -1209,6 +1224,8 @@ def doi_so_run_stats(pt: dict) -> list[str]:
             ds += [co, *v]
         elif kieu in ("so", "nguyen"):
             ds += [co, format(v, "g") if isinstance(v, float) else str(v)]
+        elif kieu == "ty_le_mo":  # repr giữ đủ chữ số của p0
+            ds += [co, repr(float(v))]
         else:
             ds += [co, str(v)]
     if any(x.startswith("--i-confirm") for x in ds):  # rào cứng: không bao giờ ghi đè cổng
@@ -1341,6 +1358,17 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "icc": ic["uoc"], "icc_ci_95": ic["ci_95"], "chech_ty_le_p": dt_["chech_ty_le"]["p"],
                 "ngoai_gioi_han": dt_["ngoai_gioi_han"]["so"], "n": dt_["n"],
                 "nguong_lam_sang": dt_.get("nguong_lam_sang")}
+        elif loai == "mot_nhanh":  # 08/12/2026 (việc 3): tỷ lệ đáp ứng + KTC chính + p theo đúng thiết kế
+            hai = dt_["thiet_ke"] == "hai_giai_doan_simon"
+            ra["mot_nhanh"] = {
+                "thiet_ke": dt_["thiet_ke"], "uoc_luong_chinh": "ty_le_dap_ung", "n": dt_["n"], "x": dt_["x"],
+                "ty_le": dt_["ty_le"], "p0": dt_["p0"], "ci_chinh": dt_["ci_chinh"],
+                "muc_ktc_chinh": dt_["muc_ktc_chinh"], "ci_95_cp": dt_["ci_95_clopper_pearson"],
+                "p": dt_["p_thu_tu_giai_doan"] if hai else dt_["p_mot_phia"], "bac_bo_h0": dt_["bac_bo_h0"]}
+            if hai:
+                ra["mot_nhanh"] |= {"x1": dt_["x1"], "dung_giai_doan_1": dt_["dung_giai_doan_1"],
+                                    "uoc_luong_trung_vi": dt_["uoc_luong_trung_vi"], "p_quy_uoc": dt_["p_quy_uoc"],
+                                    "tham_so_thiet_ke": dt_["tham_so_thiet_ke"]}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1886,6 +1914,22 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"thuận 95% {_so(x.get('gioi_han_duoi'))} đến {_so(x.get('gioi_han_tren'))} · ICC(A,1) "
                 f"{_so(x.get('icc'), 3)}{so_icc} · chệch tỷ lệ {_p(x.get('chech_ty_le_p'))}"
                 f"{so_ng} · n = {x.get('n')}, {x.get('ngoai_gioi_han')} hiệu ngoài giới hạn")
+    if u.get("mot_nhanh"):  # 08/12/2026 (việc 3)
+        x = u["mot_nhanh"]
+        ci, muc = x.get("ci_chinh"), round(100 * (x.get("muc_ktc_chinh") or 0.9))
+        so_ci = (f" (KTC {muc}% {_so(100 * ci[0], 1)}–{_so(100 * ci[1], 1)}%)"
+                 if isinstance(ci, (list, tuple)) and len(ci) == 2 else "")
+        ket = "bác bỏ H0" if x.get("bac_bo_h0") else "không bác bỏ H0"
+        if x.get("thiet_ke") == "hai_giai_doan_simon":
+            tk = x.get("tham_so_thiet_ke") or {}
+            return (f"Tỷ lệ đáp ứng {x.get('x')}/{x.get('n')} = {_so(100 * x.get('ty_le', 0), 1)}%{so_ci} so với p0 "
+                    f"{_so(100 * x.get('p0', 0), 1)}% · Simon (n1 {tk.get('n1')}, r1 {tk.get('r1')}, n "
+                    f"{tk.get('n_ke_hoach')}, r {tk.get('r')}): x1 = {x.get('x1')}"
+                    f"{' — dừng sau giai đoạn 1' if x.get('dung_giai_doan_1') else ''} · p theo thứ tự giai đoạn "
+                    f"{_p(x.get('p'))}, ước lượng không chệch trung vị {_so(100 * x.get('uoc_luong_trung_vi', 0), 1)}%"
+                    f" ⇒ {ket}")
+        return (f"Tỷ lệ đáp ứng {x.get('x')}/{x.get('n')} = {_so(100 * x.get('ty_le', 0), 1)}%{so_ci} so với p0 "
+                f"{_so(100 * x.get('p0', 0), 1)}% · nhị thức chính xác một phía {_p(x.get('p'))} ⇒ {ket}")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"
