@@ -382,10 +382,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # viet-ban-thao.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
 # 08/12/2026: gộp nhánh chính (tới f44faa4f chore(agents): đồng bộ bản sao bien-so-nghien-cuu.md, dieu-…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 08/12/2026 (khoá hệ G9): nop-bai-phan-hoi.md dạy luật thử nghiệm lâm sàng theo ICMJE (một nguồn
-# bien_the_thiet_ke.la_thu_nghiem_lam_sang) — sinh lại manifest.
+# 08/12/2026 (khoá hệ G9 + nối tiếp): nop-bai-phan-hoi.md và binh-duyet.md dạy luật thử nghiệm lâm sàng theo ICMJE
+# (một nguồn bien_the_thiet_ke.la_can_thiep, dùng chung G8/G9) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "74ecb47d3ec3392aec92a11b736174a96edaa06848f4d74a3f686e57fdd141af"
+    "2fe53388201f0af1a7e34e48ccd47eef1db8543b412f9dedbba4fa20aebfd8cc"
 )
 
 MINIMUM_AGENT_COUNT = 64
