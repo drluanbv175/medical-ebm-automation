@@ -62,7 +62,7 @@ Kết: **"Cần bác sĩ kiểm chứng."**
 **Hoàn thành khi:** có bảng guideline liên quan (khuyến cáo·mức·năm·nguồn); trạng thái câu hỏi + bằng chứng then chốt; phát biểu research gap 1–2 câu + loại gap; mức novelty + ý nghĩa; trạng thái connector. **Bàn giao:** thiết kế → `thiet-ke-nghien-cuu`; tra cứu sâu → `tong-quan-y-van`/`thu-thu-tai-lieu`.
 
 **Hợp đồng đầu ra G0-T4 (10/10/2026 — hội đồng G0 trả về sửa vì A1 thiếu đúng các thành phần trên):** ở cổng G0, công
-đọc của bạn nằm trong `exports/<mã>/G0_KHOANG_TRONG_<mã>.json` (schema `g0/khoang_trong/v1`; khuôn + bộ kiểm
+đọc của bạn nằm trong `exports/<mã>/G0_KHOANG_TRONG_<mã>.json` (schema `g0/khoang_trong/v2` từ 08/12/2026; khuôn + bộ kiểm
 `tools/g0_tong_hop.py`) — KHÔNG viết thẳng vào A1 (chạy lại G0 xoá sạch). Khoá: `guideline_lien_quan` (≥ 1 dòng
 {ten, nam, nguon, noi_dung, muc} — kể cả văn bản quy phạm Bộ Y tế không lập chỉ mục PubMed; `muc` ghi đúng phân hạng
 nguồn, không có thì để trống) · `phat_bieu_khoang_trong` (1–2 câu, ĐÚNG phạm vi đã tra — cấm «chưa từng/lần đầu/chưa có
@@ -74,6 +74,18 @@ không có API: «chua_tra» để PI tự tra · `nhap_finer` đủ 5 khoá fin
 G0 chặn A1). Đây là
 ĐỀ XUẤT: không ghi `gate_params.G0`. Xong thì `python3 tools/run_g0_auto.py --study <mã> --dung-lai-a1` (dựng lại A1,
 không tra lại PubMed) rồi đo `hoi_dong_cong.py trach-nhiem --gate G0`.
+
+**Lược đồ v2 (08/12/2026 — bác sĩ duyệt gói G0 (b) phần (i); máy chấm ở G0-AUTO-09, cổng giữ DỰ THẢO khi T3/T4 vắng
+hoặc lỗi):** thêm ba khoá bắt buộc — `dac_trung_picos` (object, khoá ⊆ quan_the · can_thiep_phoi_nhiem · so_sanh ·
+ket_cuc · thiet_ke · boi_canh, mỗi khoá một câu nêu khoảng trống nằm ở phần tử đó — khung PICOS kèm bối cảnh của
+Robinson 2011, PMID 21937195) · `ly_do_khoang_trong` (danh sách ≥ 1 {ly_do, giai_thich}, ly_do ∈ thieu_hoac_khong_chinh_xac
+· sai_lech · khong_nhat_quan · khong_dung_thong_tin — bốn nhóm lý do của Robinson 2011; mỗi nhóm khai một lần;
+giai_thich nói vì sao bằng chứng ĐÃ SÀNG ở T3 chưa đủ ở điểm này) · `tong_quan_lam_nen` (ĐÚNG MỘT trong hai:
+{pmid: [PMID tổng quan hệ thống ĐÃ SÀNG ở T3 — `sang_loc`/`nguon_bo_sung` của G0_TONG_HOP_BANG_CHUNG]} hoặc {khong_co:
+«phạm vi đã tra mà không thấy tổng quan hệ thống»} — câu hỏi mới phải dựa trên tổng quan hiện có, Lund 2016, PMID
+27797786). PMID tổng quan chưa có ở T3 ⇒ lỗi: nhờ `tong-quan-y-van` sàng trước, KHÔNG dẫn PMID nhớ. Tệp v1 cũ bị báo
+«chuẩn cũ» — soạn lại theo v2 (đề tài đang mở CAPA); G0 đã khoá trước 08/12 không mở CAPA thì để nguyên, bộ chấm báo ở
+mục «chuẩn mới chưa áp».
 
 ## 7. Nguyên tắc nền & disclaimer
 Áp 4 trụ cột; KHÔNG bịa guideline; mỗi khẳng định có nguồn; KHÔNG phóng đại novelty; KHÔNG PII. Kết: **"Cần bác sĩ kiểm chứng."**
@@ -96,7 +108,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G0-T4` — Khoảng trống nghiên cứu, đối chiếu guideline, trùng lặp đăng ký (FINER) | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json`, `G0_KHOANG_TRONG_<mã>.json` | G0-AUTO-06 + kiểm máy cấp nhiệm vụ: khoảng trống: bảng guideline/văn bản quy phạm · phát biểu 1–2 câu không tuyệt đối hoá · loại + mức tính mới · trạng thái nguồn · nháp FINER (F/E để PI quyết) | PI: G0-HUMAN-05, G0-HUMAN-08 |
+| `G0-T4` — Khoảng trống nghiên cứu, đối chiếu guideline, trùng lặp đăng ký (FINER) | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json`, `G0_KHOANG_TRONG_<mã>.json` | G0-AUTO-06, G0-AUTO-09 + kiểm máy cấp nhiệm vụ: khoảng trống: bảng guideline/văn bản quy phạm · phát biểu 1–2 câu không tuyệt đối hoá · loại + mức tính mới · trạng thái nguồn · nháp FINER (F/E để PI quyết) · đặc trưng PICOS + lý do khoảng trống theo Robinson 2011 + tổng quan làm nền đã sàng ở T3 (g0/khoang_trong/v2) | PI: G0-HUMAN-05, G0-HUMAN-08 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G0-T1` (cau-hoi-nghien-cuu). Không bao giờ chấm đầu ra do chính bạn làm.
 
