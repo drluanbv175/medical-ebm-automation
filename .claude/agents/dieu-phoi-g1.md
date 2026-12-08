@@ -150,6 +150,11 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
   nằm ở `tu_khoa_bi_bo_qua` của `G1_checkpoint.json` (cũng in khi chạy) — trình nguyên văn cho PI, không tự áp.
   Chỉ «thử nghiệm lâm sàng/clinical trial» mà không khai ngẫu nhiên hoá ⇒ RCT nhưng MƠ HỒ (G1-AUTO-04 REVIEW, PI
   ghim); có cụm phủ định («không ngẫu nhiên», «một nhánh», «non-RCT», «ngẫu nhiên hoá Mendel») ⇒ ngoài 8 mã, MƠ HỒ.
+- **Ba loại câu hỏi mới (M3, 08/12/2026):** `economic` ⇒ nhóm {rct, cohort, sr_ma}, máy suy RCT nhưng MƠ HỒ (nguồn
+  hiệu quả là quyết định của PI) và G1-AUTO-02d chỉ PASS khi có `gate_params.G1.economic_evaluation` (thiếu ⇒ REVIEW:
+  không có SAP §16, không có ICER/CEAC); `measurement` ⇒ {cross_sectional, cohort} (cắt ngang COSMIN; đo lặp
+  test–retest/responsiveness ⇒ thuần tập); `screening` ⇒ {rct, cohort, case_control, diagnostic, sr_ma}, máy suy RCT
+  nhưng MƠ HỒ (hiệu quả chương trình ≠ độ chính xác test — PI ghim). Mô hình quyết định thuần tuý nằm ngoài 8 mã.
 - **G1-AUTO-02d CHẶN** khi thiết kế do MÁY suy (PI chưa ghim) trái loại câu hỏi G0; PI đã ghim đúng thiết kế đang
   dùng ⇒ chỉ REVIEW (PI giải trình nếu cố ý). Gỡ: chạy lại `run_g1_auto.py` (suy lại theo G0), hoặc PI sửa
   `question_type` ở G0, hoặc PI ghim `design_code` — agent KHÔNG tự ghim để qua cổng. G1 đã xác nhận không bị hạ

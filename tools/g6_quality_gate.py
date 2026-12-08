@@ -102,7 +102,12 @@ for _s in (sys.stdout, sys.stderr):
 
 HERE = Path(__file__).resolve().parent
 EXPORTS = HERE.parent / "exports"
-VERSION = "1.11.0"  # 08/12/2026: G6-AUTO-06 v2 — thứ tự khoá theo mốc sinh GHI TRONG tệp kết quả (không chỉ mtime)
+# Phiên bản HỢP ĐỒNG chất lượng G6 (khuôn chung G0–G10, 08/12/2026 — khoá hệ G6): đổi luật chấm theo
+# hướng làm đổi phán quyết ⇒ tăng số này; sổ đột biến `config/dot_bien_dinh_ky.json` (mã G6K-*) canh mọi
+# dòng quyết định của bộ chấm.
+QUALITY_CONTRACT_VERSION = "G6-2026.1"
+VERSION = "1.12.0"  # 08/12/2026: khoá hệ G6 — hợp đồng G6-2026.1 + sổ đột biến phủ mọi dòng quyết định
+# 1.11.0 (08/12/2026): G6-AUTO-06 v2 — thứ tự khoá theo mốc sinh GHI TRONG tệp kết quả (không chỉ mtime)
 # 1.10.0 (06/12/2026): G6-AUTO-09 — phương pháp NGOÀI PHẠM VI bộ máy (hợp đồng v6 `ngoai_pham_vi`)
 # 1.9.0 (05/12/2026): G6-AUTO-17 (tái chạy tất định trên bản sao tạm — NTC-G6-4; Đ5a)
 # 1.8.0 (05/12/2026): G6-AUTO-12 + ý nghĩa lâm sàng (Đ6: MCID khoá ở G3 · nhãn KTC/MCID · hiệu số + NNT)
@@ -1621,7 +1626,8 @@ def _cham_dien_giai(study: str, thu_muc: Path, add, trang_thai: str) -> str:
 
 def _finish(study: str, thu_muc: Path, trang_thai: str, ket: list[dict],
             write: bool) -> dict:
-    bao = {"gate": "G6_QUALITY", "version": VERSION, "study": study,
+    bao = {"gate": "G6_QUALITY", "version": VERSION, "contract_version": QUALITY_CONTRACT_VERSION,
+           "study": study,
            "status": trang_thai, "checks": ket, "standards_basis": list(STANDARDS_BASIS),
            "generated_at": datetime.now().isoformat(timespec="seconds"),
            "disclaimer": "Tự khai có dấu vết — KHÔNG phải cổng ký; không thay "
@@ -1641,6 +1647,7 @@ def _finish(study: str, thu_muc: Path, trang_thai: str, ket: list[dict],
             try:
                 cp = json.loads(cpp.read_text(encoding="utf-8"))
                 cp["quality_gate"] = {"status": trang_thai, "version": VERSION,
+                                      "contract_version": QUALITY_CONTRACT_VERSION,
                                       "at": bao["generated_at"]}
                 # VÁ 04/10/2026 (G6-07): bộ CHẤM không được làm mtime checkpoint nhảy lên «bây giờ» — xoá dấu G6 lỗi
                 # thời so với G4/G5 (mọi bộ chấm khác đã dùng hàm giữ mốc sinh từ 27/09).
