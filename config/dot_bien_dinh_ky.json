@@ -9960,6 +9960,14 @@
    "cu": "\"alpha_phia\": \"one-sided\",",
    "moi": "\"alpha_phia_x\": \"one-sided\",",
    "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G10-YEU-TO-CAN-THIEP",
+   "chot": "[G10] ma trận truy xuất: yếu tố chính của thử nghiệm một nhánh là can thiệp G1 + ngưỡng p0 (G10-AUTO-09)",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "\"single_arm\": \"một nhánh\"}",
+   "moi": "\"single_arm_x\": \"một nhánh\"}",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   }
  ]
 }

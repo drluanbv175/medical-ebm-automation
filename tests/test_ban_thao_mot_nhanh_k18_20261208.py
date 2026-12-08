@@ -26,6 +26,7 @@ import bien_the_thiet_ke as BTTK  # noqa: E402
 import hop_dong_sap as HD  # noqa: E402
 import kiem_chuan_de_cuong_theo_muc as K17  # noqa: E402
 import mo_hinh_mot_nhanh as M  # noqa: E402
+import quyet_dinh_da_chot as QD  # noqa: E402
 import run_g7_auto as G7  # noqa: E402
 import tieu_chi_chuan_de_cuong as TC  # noqa: E402
 
@@ -194,3 +195,35 @@ def test_mot_nhanh_co_cau_xu_ly_mat_theo_doi_dat_12d():
 def test_quasi_sap1_khong_in_nhom_phoi_nhiem():
     qt = next(d for d in _sap("quasi_experimental").splitlines() if d.startswith("- **Quần thể chính:**"))
     assert "phơi nhiễm" not in qt and "nhóm chứng" in qt and "đơn vị phân tích là từng người" in qt
+
+
+# ── G10-AUTO-09: «phơi nhiễm/yếu tố chính» của ma trận truy xuất (lượt trọn vòng mn9 in «[CẦN BỔ SUNG]»)
+def _meta_g10(ma="single_arm", g1=None):
+    return {"gate_params": {"G1": {"design": "cohort", "bien_the_thiet_ke": {"ma": ma}, **(g1 or {})}}}
+
+
+_G1_MOT_NHANH = {"intervention_or_exposure": "Chương trình chuẩn hoá kiểm soát tăng huyết áp.",
+                 "comparator": "Không có nhóm chứng — tỷ lệ đáp ứng so với ngưỡng không chấp nhận p0 = 30% định trước"}
+
+
+def test_g10_yeu_to_chinh_mot_nhanh_la_can_thiep_va_nguong_p0(tmp_path):
+    ghi = {}
+    QD._theo_thiet_ke(tmp_path, "ZZ", _meta_g10(g1=_G1_MOT_NHANH), None,
+                      lambda k, v, nguon: ghi.setdefault(k, (v, nguon)))
+    assert ghi["exposure"][0] == ("Can thiệp: Chương trình chuẩn hoá kiểm soát tăng huyết áp — điều kiện so sánh: "
+                                  + _G1_MOT_NHANH["comparator"])
+    assert ghi["exposure"][1].endswith("biến thể một nhánh)")
+
+
+def test_g10_yeu_to_chinh_mot_nhanh_chua_chot_can_thiep_khong_dung_cau(tmp_path):
+    ghi = {}
+    QD._theo_thiet_ke(tmp_path, "ZZ", _meta_g10(), None, lambda k, v, nguon: ghi.setdefault(k, (v, nguon)))
+    assert "exposure" not in ghi  # G1 chưa chốt can thiệp ⇒ ô để [CẦN BỔ SUNG], không dựng câu thay
+
+
+def test_g10_yeu_to_chinh_bien_the_co_nhom_chung_khong_lay_can_thiep(tmp_path):
+    # quasi có nhóm chứng đồng thời: phơi nhiễm là biến phân nhóm của ma trận G3, không phải câu can thiệp G1
+    ghi = {}
+    QD._theo_thiet_ke(tmp_path, "ZZ", _meta_g10(ma="quasi_experimental", g1=_G1_MOT_NHANH), None,
+                      lambda k, v, nguon: ghi.setdefault(k, (v, nguon)))
+    assert not str((ghi.get("exposure") or ("",))[0]).startswith("Can thiệp:")
