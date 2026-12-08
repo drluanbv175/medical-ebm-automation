@@ -171,3 +171,32 @@ def test_kiem_cheo_r_khop_python(tmp_path):
     r_so = {d.split("\t")[0]: float(d.split("\t")[1]) for d in ra.splitlines() if "\t" in d}
     for k, v in py.items():
         assert r_so[k] == pytest.approx(v, abs=1e-6), k
+
+
+def test_cong_sap_g6_p0_la_ty_le_trong_khoang_mo():
+    """Tham số `--p0` của chay_sap_g6 (kiểu «ty_le_mo»): 0, 1, bool, NaN hay chuỗi đều bị chặn ngay ở đặc tả."""
+    import chay_sap_g6 as CS
+    for v in (0, 1, 0.0, 1.0, True, -0.1, 1.2, float("nan"), "0.3"):
+        assert CS._kiem_gia_tri("p0", "ty_le_mo", v), v
+    assert CS._kiem_gia_tri("p0", "ty_le_mo", 0.3) == []
+
+
+def _meta_mn(ts: dict) -> dict:
+    return {"gate_params": {"G1": {"bien_the_thiet_ke": {"co_mau": {"tham_so": ts}}}}}
+
+
+def test_ap_mot_nhanh_khong_tu_dat_p0_va_tinh_lai_simon_bang_bo_tinh_g3():
+    import run_g6_auto as R
+    v = {"outcome": "dap_ung", "vai_tro_ma_tran": {"giai_doan": "giai_doan"}, "all_vars": ["dap_ung", "giai_doan"]}
+    for ts in ({}, {"p0": 0}, {"p0": True}, {"p0": 1.0}):
+        assert "không tự đặt ngưỡng" in R.ap_mot_nhanh(dict(v), _meta_mn(ts)), ts
+    ts = {"p0": 0.30, "p1": 0.50, "alpha": 0.05, "beta": 0.20, "loai": "toi_uu"}
+    vv = dict(v)
+    assert R.ap_mot_nhanh(vv, _meta_mn(ts)) is None
+    assert vv["mn_thiet_ke"] == {"n1": 15, "r1": 5, "n_ke_hoach": 46, "r": 18} and vv["mn_giai_doan"] == "giai_doan"
+    assert vv["mn_p0"] == 0.30 and vv["exposure"] is None and vv["covariates"] == []
+    assert "không đoán theo tên biến" in R.ap_mot_nhanh(dict(v, vai_tro_ma_tran={}), _meta_mn(ts))
+    assert "KHÔNG có trong từ điển G5" in R.ap_mot_nhanh(dict(v, all_vars=["dap_ung"]), _meta_mn(ts))
+    mot = dict(v)
+    assert R.ap_mot_nhanh(mot, _meta_mn({"p0": 0.30, "hai_giai_doan": False})) is None
+    assert mot["mn_thiet_ke"] is None and mot["mn_giai_doan"] is None  # một giai đoạn: không cần cột giai đoạn
