@@ -753,8 +753,14 @@ def ghim_thiet_ke(meta: Optional[Mapping[str, Any]]) -> Tuple[str, bool]:
 # qua dac_ta_thiet_ke(out_dir). Giá trị chưa biết là None — KHÔNG BAO GIỜ thay bằng mặc định.
 DAC_TA_KHOA = ("design_code", "question_type", "test_type", "hypothesis_type", "margin", "outcome_direction",
                "estimand", "masking", "alpha_sidedness")
+# M3 (08/12/2026, khoá hệ G0): thêm ba loại câu hỏi mà khung cũ ép vào «treatment»/«descriptive» —
+#   «economic»    đánh giá kinh tế y tế (so sánh chi phí và hệ quả; CHEERS 2022, Husereau 2022, PMID 35017145);
+#   «measurement» thuộc tính đo lường của công cụ (COSMIN: Mokkink 2010, PMID 20494804; báo cáo Gagnier 2021,
+#                 PMID 33818733);
+#   «screening»   hiệu quả/giá trị của chương trình sàng lọc (Wilson–Jungner, Andermann 2008, PMID 18438522).
+# Căn nguyên/yếu tố nguy cơ đã là bí danh của «harm» (thang CEBM gộp harm/etiology) — chỉ thêm cách viết tiếng Việt.
 QUESTION_TYPES = frozenset({"treatment", "diagnosis", "prognosis", "harm", "descriptive", "qualitative", "sr",
-                            "prediction_model"})
+                            "prediction_model", "economic", "measurement", "screening"})
 _BI_DANH_QUESTION_TYPE = {
     "therapy": "treatment", "intervention": "treatment", "dieu_tri": "treatment", "điều_trị": "treatment",
     "diagnostic": "diagnosis", "chan_doan": "diagnosis", "chẩn_đoán": "diagnosis",
@@ -765,6 +771,12 @@ _BI_DANH_QUESTION_TYPE = {
     "dinh_tinh": "qualitative", "định_tính": "qualitative",
     "systematic_review": "sr", "sr_ma": "sr", "meta_analysis": "sr",
     "prediction": "prediction_model", "du_bao": "prediction_model",
+    "can_nguyen": "harm", "căn_nguyên": "harm", "yeu_to_nguy_co": "harm", "yếu_tố_nguy_cơ": "harm",
+    "economic_evaluation": "economic", "health_economic": "economic", "cost_effectiveness": "economic",
+    "kinh_te": "economic", "kinh_tế": "economic", "kinh_te_y_te": "economic", "kinh_tế_y_tế": "economic",
+    "psychometric": "measurement", "measurement_properties": "measurement", "thuoc_tinh_do_luong": "measurement",
+    "thuộc_tính_đo_lường": "measurement", "do_luong": "measurement", "đo_lường": "measurement",
+    "sang_loc": "screening", "sàng_lọc": "screening", "tam_soat": "screening", "tầm_soát": "screening",
 }
 HYPOTHESIS_TYPES = frozenset({"superiority", "non_inferiority", "equivalence", "descriptive_precision"})
 _BI_DANH_HYPOTHESIS = {"ni": "non_inferiority", "noninferiority": "non_inferiority",

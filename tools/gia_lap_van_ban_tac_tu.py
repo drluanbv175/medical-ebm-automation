@@ -478,6 +478,56 @@ _LOAI_THEO_TU = (("bang_chung", ("không đồng nhất", "mâu thuẫn", "thi�
                  ("cap_nhat", ("cập nhật",)))
 
 
+# 08/12/2026 (T4 v2 — bác sĩ duyệt gói G0 (b) phần (i), Đ4): mỗi loại khoảng trống ứng với phần tử PICOS + bối cảnh
+# nơi khoảng trống nằm và nhóm lý do của khung Robinson 2011 (PMID 21937195): bằng chứng ở nơi khác/quần thể khác/công
+# cụ khác ⇒ «không đúng thông tin cần» (not the right information); bằng chứng ít/cũ ⇒ «thiếu hoặc không chính xác».
+_PICOS_LY_DO_THEO_LOAI = {
+    "boi_canh": ("boi_canh", "khong_dung_thong_tin"),
+    "quan_the": ("quan_the", "khong_dung_thong_tin"),
+    "cong_cu_do": ("ket_cuc", "khong_dung_thong_tin"),
+    "bang_chung": ("thiet_ke", "thieu_hoac_khong_chinh_xac"),
+    "cap_nhat": ("can_thiep_phoi_nhiem", "thieu_hoac_khong_chinh_xac"),
+}
+_GIAI_THICH_LY_DO = {
+    "khong_dung_thong_tin": "Bằng chứng đã sàng ở T3 đo ở quần thể, bối cảnh hoặc bằng công cụ khác nên chưa trả lời "
+                            "đúng câu hỏi này (trong phạm vi đã tra).",
+    "thieu_hoac_khong_chinh_xac": "Số nghiên cứu liên quan đã sàng ở T3 còn ít hoặc ước lượng chưa đủ chính xác để kết "
+                                  "luận (trong phạm vi đã tra).",
+}
+_NHAN_TONG_QUAN = ("Phân tích gộp", "Tổng quan hệ thống")
+
+
+def _picos_va_ly_do(loai: Sequence[str], g0: Mapping[str, Any]) -> Tuple[Dict[str, str], List[Dict[str, str]]]:
+    """Đặc trưng PICOS + lý do Robinson suy TẤT ĐỊNH từ loại khoảng trống và PICO PI đã khai (giả lập G0-T4)."""
+    noi_dung = {
+        "boi_canh": "Ngoại trú tại Việt Nam",
+        "quan_the": _cau_dau(g0.get("population")) or "Quần thể của câu hỏi tại cơ sở",
+        "ket_cuc": _cau_dau(g0.get("primary_outcome_measure") or g0.get("primary_outcome")) or "Công cụ đo kết cục",
+        "thiet_ke": "Thiết kế đủ mạnh cho câu hỏi này",
+        "can_thiep_phoi_nhiem": _cau_dau(g0.get("intervention")) or "Can thiệp/phơi nhiễm của câu hỏi",
+    }
+    dt: Dict[str, str] = {}
+    ld: List[Dict[str, str]] = []
+    for k in loai:
+        phan_tu, ly_do = _PICOS_LY_DO_THEO_LOAI.get(k, _PICOS_LY_DO_THEO_LOAI["boi_canh"])
+        dt.setdefault(phan_tu, noi_dung[phan_tu])
+        if all(x["ly_do"] != ly_do for x in ld):
+            ld.append({"ly_do": ly_do, "giai_thich": _GIAI_THICH_LY_DO[ly_do]})
+    return dt, ld
+
+
+def _tong_quan_lam_nen(out_dir: Path, study: str) -> Dict[str, Any]:
+    """Tổng quan hệ thống/phân tích gộp LIÊN QUAN đã sàng ở T3 (Lund 2016, PMID 27797786); không có ⇒ nói rõ phạm vi."""
+    th = _doc_json(out_dir / GT.TEP_TONG_HOP.format(study=study))
+    ds = [b for k in ("sang_loc", "nguon_bo_sung") for b in (th.get(k) or []) if isinstance(b, dict)]
+    pm = sorted({str(b.get("pmid")) for b in ds if b.get("lien_quan") in ("truc_tiep", "gian_tiep")
+                 and str(b.get("thiet_ke_that") or "").startswith(_NHAN_TONG_QUAN) and b.get("pmid")})
+    if pm:
+        return {"pmid": pm}
+    return {"khong_co": (f"Đã sàng {len(ds)} bản ghi ở T3 (nền G0 và nhánh không lọc thiết kế); không có tổng quan hệ "
+                         "thống hoặc phân tích gộp liên quan trong phạm vi đã tra.")}
+
+
 def _cau_dau(v: Any) -> str:
     t = re.sub(r"\s+", " ", str(v or "")).strip()
     m = re.match(r"(.{20,690}?[.;])(\s|$)", t)
@@ -486,7 +536,10 @@ def _cau_dau(v: Any) -> str:
 
 def soan_khoang_trong(out_dir: Path, study: str, meta: Mapping[str, Any], hom_nay: date) -> Dict[str, Any]:
     """G0-T4: bảng guideline (nhánh guideline của nền G0; vắng ⇒ một dòng nói rõ đã rà nhánh nào), phát biểu khoảng
-    trống từ biện minh tính mới PI đã khai, trạng thái nguồn từ checkpoint, nháp FINER (F/E để PI quyết)."""
+    trống từ biện minh tính mới PI đã khai, trạng thái nguồn từ checkpoint, nháp FINER (F/E để PI quyết).
+
+    08/12/2026 (lược đồ g0/khoang_trong/v2): thêm đặc trưng PICOS + lý do Robinson theo loại khoảng trống và tổng quan
+    làm nền lấy từ T3 đã ghi trong out_dir (gọi SAU soan_tong_hop)."""
     out_dir = Path(out_dir)
     cp = _doc_json(out_dir / "G0_checkpoint.json")
     raw = _doc_json(out_dir / "G0_pubmed_raw.json")
@@ -510,6 +563,7 @@ def soan_khoang_trong(out_dir: Path, study: str, meta: Mapping[str, Any], hom_na
         nj = "Bằng chứng hiện có chưa trả lời câu hỏi này trong bối cảnh ngoại trú tại Việt Nam (trong phạm vi đã tra)."
     thap = nj.casefold()
     loai = [k for k, tu in _LOAI_THEO_TU if any(t in thap for t in tu)] or ["boi_canh"]
+    dt, ld = _picos_va_ly_do(loai, g0)
     rc = cp.get("registry_check") if isinstance(cp.get("registry_check"), dict) else {}
     ctgov = "day_du" if rc and not rc.get("error") and rc.get("status") != "error" else ("partial" if rc else
                                                                                       "chua_tra")
@@ -530,6 +584,9 @@ def soan_khoang_trong(out_dir: Path, study: str, meta: Mapping[str, Any], hom_na
         "muc_novelty": {"muc": "mo_rong_boi_canh",
                         "y_nghia": "Kiểm chứng câu hỏi đã có bằng chứng ở nơi khác trong bối cảnh ngoại trú tại Việt "
                                    "Nam, trong phạm vi các nguồn đã tra."},
+        "dac_trung_picos": dt,
+        "ly_do_khoang_trong": ld,
+        "tong_quan_lam_nen": _tong_quan_lam_nen(out_dir, study),
         "trang_thai_nguon": {"pubmed": pubmed, "clinicaltrials_gov": ctgov,
                              "who_ictrp": "day_du" if ictrp_ngay else "chua_tra"},
         "ghi_chu_trang_thai_nguon": ("PubMed theo truy vấn G0; ClinicalTrials.gov theo bước tra đăng ký tự động của "
