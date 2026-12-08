@@ -501,6 +501,18 @@ _THU_THAP = {
 for _ma, _tt in _THU_THAP.items():
     if _ma in KICH_BAN:
         KICH_BAN[_ma]["pi"]["G1"].setdefault("data_collection_method", _tt)
+# 08/12/2026 (G0-HUMAN-09, NTC-G0-6 — bác sĩ duyệt gói G0 (b) phần (iii)): một G0 chốt hợp lệ có kết quả tra bộ kết cục
+# cốt lõi (COMET Handbook v1.0, PMID 28681707) + vì sao kết cục chính quan trọng với người bệnh. PI GIẢ LẬP không tra
+# COMET thật ⇒ khai «chua_co» và nói rõ là giả lập (không phải nhận định về y văn); kịch bản tự khai thì giữ.
+for _kb in KICH_BAN.values():
+    _g0_pi = (_kb.get("pi") or {}).get("G0")
+    if isinstance(_g0_pi, dict):
+        _g0_pi.setdefault("bo_ket_cuc_cot_loi", {
+            "ngay_tra": "<HOM_NAY>", "ket_qua": "chua_co",
+            "ly_do": "PI giả lập không tra COMET thật — giá trị chỉ để đo đường chạy của cổng"})
+        _g0_pi.setdefault("ket_cuc_quan_trong_voi_nguoi_benh", _vi(
+            f"Kết cục chính «{_g0_pi.get('primary_outcome') or 'của đề tài'}» gắn trực tiếp với quyết định điều trị "
+            "hoặc trải nghiệm của người bệnh (nhận định của PI giả lập)"))
 
 
 # ══════════════════════════════════════════════════════════════════════════════════════════════ tiện ích
@@ -919,7 +931,7 @@ class GiaLap:
         th, loi_th = GT.doc(self.out, GT.TEP_TONG_HOP, self.study)
         kt, loi_kt = GT.doc(self.out, GT.TEP_KHOANG_TRONG, self.study)
         can_th = th is None or bool(loi_th) or bool(GT.kiem_tong_hop(th, nen, kl or None))
-        can_kt = kt is None or bool(loi_kt) or bool(GT.kiem_khoang_trong(kt))
+        can_kt = kt is None or bool(loi_kt) or bool(GT.kiem_khoang_trong(kt, GT.pmid_da_sang(th) if th else None))
         if not (can_th or can_kt):
             return False
         self._da_soan_g0.add(khoa)
