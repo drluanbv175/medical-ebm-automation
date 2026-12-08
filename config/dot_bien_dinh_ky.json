@@ -12078,7 +12078,7 @@
    "chot": "[§19 Gamble 2017] dòng tổn hại cho quan sát (Gamble 30) có trong khung",
    "tep": "tools/g4_khung_gamble.py",
    "cu": "    (\"30\", \"Tổn hại\", _QUAN_SAT),\n",
-   "moi": "",
+   "moi": "    (\"30\", \"Tổn hại\", frozenset()),\n",
    "test": "tests/test_g4_muc_19_gamble_20261208.py"
   },
   {
@@ -12190,7 +12190,7 @@
    "chot": "[§19 Gamble 2017] khuôn SAP in §19",
    "tep": "tools/run_g4_auto.py",
    "cu": "        *G19.dong_muc_19(design_code, study, hon_hop if isinstance(hon_hop, dict) else None),\n",
-   "moi": "",
+   "moi": "        # §19 bị gỡ khỏi khuôn (đột biến)\n",
    "test": "tests/test_g4_muc_19_gamble_20261208.py"
   },
   {
