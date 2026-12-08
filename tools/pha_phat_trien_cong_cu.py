@@ -43,7 +43,12 @@ THÊM 29/10/2026 (tranh biện hội đồng G1 C1a, G1-TB-20261028T204958-b2aab
                     cột câu chữ nguyên văn từ phụ lục đề cương; --tron sinh lại mà GIỮ cột chủ nhiệm đã điền.
   huong-dan-ma-hoa  xuất hướng dẫn mã hoá các biểu mẫu (thang 1–4, van_de, loai_van_de, nhóm chuyên gia, câu hỏi mở,
                     câu thăm dò đích danh) — mọi câu chữ là DỰ THẢO cho chủ nhiệm duyệt.
-Mã thoát: 0 xong · 1 (chỉ nhan-thuc) vi phạm tiêu chí F5 · 2 lỗi đầu vào.
+THÊM 08/12/2026 (chip «Tổng quát hoá công cụ pha công cụ cho phiếu trích hồ sơ»): `--loai-cong-cu phieu-trich`
+  (hoặc study_meta.json → gate_params.G1.loai_cong_cu = "phieu_trich") đổi câu hỏi mở, nhóm hội đồng, thang «phù
+  hợp», nghĩa mã loai_van_de và nhãn báo cáo sang ngữ cảnh NGƯỜI TRÍCH hồ sơ; bỏ mọi ngưỡng mặc định của C1a (F5,
+  6–10 thành viên, ≥ 2 đại diện người bệnh, 20 phút) — ngưỡng do người dùng truyền vào KÈM nguồn. Vắng cờ và vắng
+  khai ⇒ chế độ bộ câu hỏi, hành vi như cũ.
+Mã thoát: 0 xong · 1 (nhan-thuc) vượt tiêu chí F5/ngưỡng trích thử, (hoi-dong) lệch thành phần · 2 lỗi đầu vào.
 """
 from __future__ import annotations
 
@@ -213,7 +218,10 @@ def tinh_cvi(cot: list[str], dong: list[dict[str, str]], muc_thang: list[str] | 
 
 
 # ---------------------------------------------------------------- phỏng vấn nhận thức
-def tinh_nhan_thuc(cot: list[str], dong: list[dict[str, str]], nguong_ty_le: float, nguong_so_muc: int) -> dict:
+def tinh_nhan_thuc(cot: list[str], dong: list[dict[str, str]], nguong_ty_le: float, nguong_so_muc: int,
+                   nguon: str = NGUON_F5) -> dict:
+    """Tỷ lệ người (bộ câu hỏi) hoặc lượt trích (phiếu trích) gặp vấn đề theo mục. `nguon` = nguồn của ngưỡng (mặc định
+    F5 của C1a). Khoá `vi_pham_f5` giữ tên cũ cho người đọc JSON đã có; `vi_pham_tieu_chi` là tên trung tính."""
     thieu = [c for c in ("ma_nguoi", "muc", "van_de") if c not in cot]
     if thieu:
         raise LoiDauVao(f"nhật ký thiếu cột: {', '.join(thieu)}")
@@ -248,9 +256,9 @@ def tinh_nhan_thuc(cot: list[str], dong: list[dict[str, str]], nguong_ty_le: flo
     vi_pham = len(vuot) >= nguong_so_muc
     return {
         "so_nguoi_phong_van": len(nguoi), "so_muc": len(theo_muc),
-        "nguong": {"ty_le": nguong_ty_le, "so_muc": nguong_so_muc, "nguon": NGUON_F5},
+        "nguong": {"ty_le": nguong_ty_le, "so_muc": nguong_so_muc, "nguon": nguon},
         "so_muc_vuot_nguong": len(vuot), "muc_vuot_nguong": [m["muc"] for m in vuot],
-        "vi_pham_f5": vi_pham,
+        "vi_pham_f5": vi_pham, "vi_pham_tieu_chi": vi_pham,
         "muc": sorted(theo_muc.values(), key=lambda m: (-m["ty_le"], m["muc"])),
     }
 
@@ -475,35 +483,72 @@ def _canh_bao_nguyen_van(khong_thay: list[str]) -> list[str]:
             + ", ".join(khong_thay)] if khong_thay else []
 
 
-def tinh_hoi_dong(cot: list[str], dong: list[dict[str, str]], tv_min: int = 6, tv_max: int = 10,
-                  nb_min: int = 2, dv_max: int = 2) -> dict:
-    """Thành phần hội đồng so với đề cương + câu hỏi mở chưa được chủ nhiệm phản hồi. Chỉ đếm dòng đã khai nhóm."""
+def _khoang(a: int | None, b: int | None) -> str:
+    return f"{a}–{b}" if a is not None and b is not None else (f"≥ {a}" if a is not None else f"≤ {b}")
+
+
+def tinh_hoi_dong(cot: list[str], dong: list[dict[str, str]], tv_min: int | None = None, tv_max: int | None = None,
+                  nb_min: int | None = None, dv_max: int | None = None, loai: str = "bo_cau_hoi",
+                  nguon: str | None = None) -> dict:
+    """Thành phần hội đồng so với ngưỡng + câu hỏi mở chưa được chủ nhiệm phản hồi. Chỉ đếm dòng đã khai nhóm.
+
+    Bộ câu hỏi: ngưỡng vắng ⇒ mặc định đề cương C1a (6–10 thành viên, ≥ 2 đại diện người bệnh, ≤ 2 người của đơn vị
+    nghiên cứu; NGUON_THANH_PHAN). Phiếu trích (THÊM 08/12/2026): KHÔNG có ngưỡng mặc định — chỉ kiểm ngưỡng người dùng
+    khai, và khai ngưỡng thì phải kèm `nguon`; nhóm `dai_dien_nguoi_benh` không áp dụng (lỗi đầu vào). Không khai
+    ngưỡng nào ⇒ `da_khai_nguong` False, `vi_pham_thanh_phan` rỗng nhưng KHÔNG phải kết luận «đúng thành phần»."""
+    hs = ho_so(loai)
     thieu = [c for c in COT_HOI_DONG if c not in cot]
     if thieu:
         raise LoiDauVao(f"biểu mẫu hội đồng thiếu cột: {', '.join(thieu)}")
+    if hs["loai"] == "bo_cau_hoi":
+        tv_min, tv_max = (6 if tv_min is None else tv_min), (10 if tv_max is None else tv_max)
+        nb_min, dv_max = (2 if nb_min is None else nb_min), (2 if dv_max is None else dv_max)
+        nguon = nguon or NGUON_THANH_PHAN
+    else:
+        if nb_min is not None:
+            raise LoiDauVao("phiếu trích hồ sơ không có nhóm đại diện người bệnh — bỏ ngưỡng người bệnh tối thiểu")
+        if any(x is not None for x in (tv_min, tv_max, dv_max)) and not nguon:
+            raise LoiDauVao("ngưỡng thành phần hội đồng của phiếu trích phải kèm nguồn (--nguon-nguong: văn bản chủ "
+                            "nhiệm ấn định + mục số) — công cụ không mặc định ngưỡng của đề cương C1a")
     tv = [d for d in dong if d["ma_chuyen_gia"] and d["nhom"]]
     for d in tv:
-        if d["nhom"] not in NHOM_CHUYEN_GIA:
-            raise LoiDauVao(f"{d['ma_chuyen_gia']}: nhóm «{d['nhom']}» không thuộc {', '.join(NHOM_CHUYEN_GIA)}")
+        if d["nhom"] == "dai_dien_nguoi_benh" and hs["loai"] == "phieu_trich":
+            raise LoiDauVao(f"{d['ma_chuyen_gia']}: nhóm «dai_dien_nguoi_benh» không áp dụng cho phiếu trích hồ sơ "
+                            f"(không có người bệnh trả lời phiếu) — dùng {', '.join(hs['nhom'])}")
+        if d["nhom"] not in hs["nhom"]:
+            raise LoiDauVao(f"{d['ma_chuyen_gia']}: nhóm «{d['nhom']}» không thuộc {', '.join(hs['nhom'])}")
         if d["thuoc_don_vi_nghien_cuu"] not in {"co", "khong"}:
             raise LoiDauVao(f"{d['ma_chuyen_gia']}: thuoc_don_vi_nghien_cuu phải là co/khong")
-    nb = sum(1 for d in tv if d["nhom"] == "dai_dien_nguoi_benh")
+    nb = sum(1 for d in tv if d["nhom"] == "dai_dien_nguoi_benh") if hs["loai"] == "bo_cau_hoi" else None
     dv = sum(1 for d in tv if d["thuoc_don_vi_nghien_cuu"] == "co")
-    vi_pham = ([f"{len(tv)} thành viên ngoài khoảng {tv_min}–{tv_max}"] if not tv_min <= len(tv) <= tv_max else []) \
-        + ([f"{nb} đại diện người bệnh < {nb_min}"] if nb < nb_min else []) \
-        + ([f"{dv} thành viên thuộc đơn vị nghiên cứu > {dv_max}"] if dv > dv_max else [])
-    y_kien = sum(1 for d in tv for k in CAU_HOI_MO if d[k])
-    chua_phan_hoi = [d["ma_chuyen_gia"] for d in tv if any(d[k] for k in CAU_HOI_MO) and not d["phan_hoi_chu_nhiem"]]
+    ngoai = (tv_min is not None and len(tv) < tv_min) or (tv_max is not None and len(tv) > tv_max)
+    vi_pham = ([f"{len(tv)} thành viên ngoài khoảng {_khoang(tv_min, tv_max)}"] if ngoai else []) \
+        + ([f"{nb} đại diện người bệnh < {nb_min}"] if nb_min is not None and nb is not None and nb < nb_min else []) \
+        + ([f"{dv} thành viên thuộc đơn vị nghiên cứu > {dv_max}"] if dv_max is not None and dv > dv_max else [])
+    y_kien = sum(1 for d in tv for k in hs["cau_hoi_mo"] if d[k])
+    chua_phan_hoi = [d["ma_chuyen_gia"] for d in tv
+                     if any(d[k] for k in hs["cau_hoi_mo"]) and not d["phan_hoi_chu_nhiem"]]
     return {"so_thanh_vien": len(tv), "so_dai_dien_nguoi_benh": nb, "so_thuoc_don_vi": dv,
-            "theo_nhom": {n: sum(1 for d in tv if d["nhom"] == n) for n in NHOM_CHUYEN_GIA},
+            "theo_nhom": {n: sum(1 for d in tv if d["nhom"] == n) for n in hs["nhom"]},
             "nguong": {"thanh_vien": [tv_min, tv_max], "nguoi_benh_toi_thieu": nb_min, "don_vi_toi_da": dv_max,
-                       "nguon": NGUON_THANH_PHAN},
+                       "nguon": nguon},
+            "da_khai_nguong": any(x is not None for x in (tv_min, tv_max, nb_min, dv_max)),
+            "loai_cong_cu": hs["loai"],
             "vi_pham_thanh_phan": vi_pham, "so_y_kien_noi_dung_thieu": y_kien,
             "chua_phan_hoi": len(chua_phan_hoi)}
 
 
-def tinh_theo_nguoi(cot: list[str], dong: list[dict[str, str]], nguong_phut: float = 20.0) -> dict:
-    """Thời gian điền phiếu (trung vị, khoảng) + số người nêu nội dung còn thiếu. Dòng chưa ghi thời gian bỏ qua."""
+def tinh_theo_nguoi(cot: list[str], dong: list[dict[str, str]], nguong_phut: float | None = None,
+                    loai: str = "bo_cau_hoi", nguon_nguong: str | None = None) -> dict:
+    """Thời gian điền phiếu/thời gian trích (trung vị, khoảng) + số người/lượt nêu nội dung còn thiếu. Dòng chưa ghi
+    thời gian bỏ qua. Bộ câu hỏi: mốc vắng ⇒ 20 phút (tiêu chí 4 C1a). Phiếu trích (08/12/2026): không có mốc mặc
+    định — chỉ mô tả; khai mốc thì phải kèm `nguon_nguong`."""
+    if ho_so(loai)["loai"] == "bo_cau_hoi":
+        nguong_phut = 20.0 if nguong_phut is None else nguong_phut
+        nguon_nguong = nguon_nguong or NGUON_TIEU_CHI_4
+    elif nguong_phut is not None and not nguon_nguong:
+        raise LoiDauVao("mốc thời gian trích của phiếu trích phải kèm nguồn (--nguon-nguong-phut) — mốc 20 phút là "
+                        "của bộ câu hỏi C1a")
     thieu = [c for c in COT_THEO_NGUOI if c not in cot]
     if thieu:
         raise LoiDauVao(f"nhật ký theo người thiếu cột: {', '.join(thieu)}")
@@ -523,8 +568,8 @@ def tinh_theo_nguoi(cot: list[str], dong: list[dict[str, str]], nguong_phut: flo
     n = len(tg)
     tv = (tg[n // 2] if n % 2 else (tg[n // 2 - 1] + tg[n // 2]) / 2) if n else float("nan")
     return {"so_nguoi_co_thoi_gian": n, "trung_vi_phut": tv, "min_phut": tg[0] if n else float("nan"),
-            "max_phut": tg[-1] if n else float("nan"), "nguong_phut": nguong_phut, "nguon_nguong": NGUON_TIEU_CHI_4,
-            "vuot_nguong_so_bo": bool(n) and tv > nguong_phut,
+            "max_phut": tg[-1] if n else float("nan"), "nguong_phut": nguong_phut, "nguon_nguong": nguon_nguong,
+            "vuot_nguong_so_bo": bool(n) and nguong_phut is not None and tv > nguong_phut,
             "so_nguoi_neu_noi_dung_thieu": sum(1 for d in dong if d["noi_dung_con_thieu"])}
 
 
@@ -545,11 +590,99 @@ NGHIA_NHOM_CHUYEN_GIA = {
     "khac": "khác — ghi rõ ở cột ghi chú của biên bản",
 }
 
+# ---------------------------------------------------------------- loại công cụ (THÊM 08/12/2026)
+# Công cụ viết cho BỘ CÂU HỎI hài lòng C1a (người bệnh trả lời phiếu). Đề tài BTM dùng PHIẾU TRÍCH HỒ SƠ: người trích
+# đọc hồ sơ/hệ thống thông tin bệnh viện, không có người bệnh trả lời ⇒ câu hỏi mở về «sự hài lòng», nhóm «đại diện
+# người bệnh», nhãn «phỏng vấn nhận thức», mốc 20 phút và tiêu chí F5 đều sai bối cảnh (đề xuất kiểm định phiếu trích
+# BTM G1-T4 §2.3, §2.4, §3.3–3.5). Câu chữ dưới đây là DỰ THẢO chung cho mọi phiếu trích — chủ nhiệm duyệt câu chữ.
+LOAI_CONG_CU = ("bo_cau_hoi", "phieu_trich")
+KHOA_LOAI_CONG_CU = "loai_cong_cu"  # study_meta.json → gate_params.G1.loai_cong_cu
+NGUON_GRRAS = "Kottner và cs. 2011 (GRRAS), PMID 21130355"
+NHOM_CHUYEN_GIA_PHIEU_TRICH = ("lam_sang", "quan_ly_chat_luong", "phuong_phap_thong_ke", "khac")
+CAU_HOI_MO_PHIEU_TRICH = {
+    "km1_khia_canh_thieu": "Trong từng phần của phiếu trích, còn dữ kiện nào trong hồ sơ/hệ thống thông tin bệnh viện "
+                           "cần để xác định biến hoặc kết cục mà phiếu chưa trích, hoặc tình huống nào trong hồ sơ mà "
+                           "quy tắc trích chưa nói cách ghi? (ghi phần + dữ kiện/tình huống)",
+    "km2_linh_vuc_thieu": "Ngoài các phần hiện có, còn thông tin nào cần cho các mục tiêu nghiên cứu mà phiếu trích "
+                          "chưa đề cập?",
+}
+NHAN_THANG_PHU_HOP = {"1": "Không phù hợp", "2": "Chỉ phù hợp nếu sửa nhiều",
+                      "3": "Phù hợp, cần sửa nhỏ câu chữ hoặc quy tắc", "4": "Phù hợp và rõ ràng"}
+NGHIA_LOAI_VAN_DE_PHIEU_TRICH = {
+    "hieu_cau_hoi": "định nghĩa/quy tắc trích mơ hồ hoặc hai người trích hiểu khác nhau",
+    "nho_lai": "khó tìm dữ kiện trong hồ sơ/hệ thống thông tin bệnh viện",
+    "can_nhac": "hồ sơ không rõ, người trích phải phán đoán hay diễn giải",
+    "chon_dap_an": "dữ kiện có nhưng khó ghi vào phương án, đơn vị hoặc số ô có sẵn",
+    "khac": "vấn đề khác — ghi rõ ở de_xuat_sua",
+}
+NGHIA_NHOM_CHUYEN_GIA_PHIEU_TRICH = {
+    "lam_sang": "bác sĩ lâm sàng chuyên khoa của biến/kết cục",
+    "quan_ly_chat_luong": "quản lý chất lượng hoặc mã hoá bệnh tật/hồ sơ bệnh án",
+    "phuong_phap_thong_ke": "phương pháp nghiên cứu/thống kê",
+    "khac": "khác (vd dược sĩ lâm sàng) — ghi rõ ở cột ghi chú của biên bản",
+}
+
+
+def chuan_loai(gia_tri: object) -> str:
+    """Chuẩn hoá loại công cụ: «phieu-trich»/«phieu_trich» ⇒ phieu_trich; rỗng ⇒ bo_cau_hoi; giá trị lạ ⇒ lỗi (không
+    đoán — gõ nhầm không được lặng lẽ rơi về khuôn C1a)."""
+    v = str(gia_tri or "").strip().lower().replace("-", "_")
+    if not v:
+        return "bo_cau_hoi"
+    if v not in LOAI_CONG_CU:
+        raise LoiDauVao(f"loại công cụ «{gia_tri}» không thuộc {', '.join(LOAI_CONG_CU)}")
+    return v
+
+
+def ho_so(loai: str = "bo_cau_hoi") -> dict:
+    """Danh mục + câu chữ theo loại công cụ (một nguồn cho CLI, hướng dẫn mã hoá và hàm tính)."""
+    if chuan_loai(loai) == "phieu_trich":
+        return {"loai": "phieu_trich", "nhom": NHOM_CHUYEN_GIA_PHIEU_TRICH,
+                "nghia_nhom": NGHIA_NHOM_CHUYEN_GIA_PHIEU_TRICH, "cau_hoi_mo": CAU_HOI_MO_PHIEU_TRICH,
+                "nhan_thang": NHAN_THANG_PHU_HOP, "nghia_loai_van_de": NGHIA_LOAI_VAN_DE_PHIEU_TRICH}
+    return {"loai": "bo_cau_hoi", "nhom": NHOM_CHUYEN_GIA, "nghia_nhom": NGHIA_NHOM_CHUYEN_GIA,
+            "cau_hoi_mo": CAU_HOI_MO, "nhan_thang": NHAN_THANG_LIEN_QUAN, "nghia_loai_van_de": NGHIA_LOAI_VAN_DE}
+
+
+def doc_loai_cong_cu(duong: str | Path) -> str | None:
+    """Loại công cụ khai ở study_meta.json gần nhất (`duong` là tệp/thư mục trong exports/<đề tài>/…, dò lên tối đa 3
+    cấp). Không thấy study_meta hoặc study_meta không khai ⇒ None. study_meta hỏng hay giá trị lạ ⇒ lỗi đầu vào."""
+    p = Path(duong).resolve()
+    if p.is_file() or (not p.exists() and p.suffix):
+        p = p.parent
+    for d in [p, *p.parents][:4]:
+        sm = d / "study_meta.json"
+        if not sm.is_file():
+            continue
+        try:
+            meta = json.loads(sm.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise LoiDauVao(f"{sm.as_posix()}: không đọc được ({exc})") from exc
+        g1 = (meta.get("gate_params") or {}).get("G1") if isinstance(meta, dict) else None
+        v = g1.get(KHOA_LOAI_CONG_CU) if isinstance(g1, dict) else None
+        return chuan_loai(v) if v not in (None, "") else None
+    return None
+
+
+def xac_dinh_loai(co: str | None, duong: str | Path | None) -> str:
+    """Cờ `--loai-cong-cu` hoặc khai ở study_meta; hai nguồn cùng có mà lệch nhau ⇒ lỗi (không để cờ CLI lặng lẽ đè
+    khai của đề tài); không nguồn nào ⇒ bo_cau_hoi (hành vi cũ)."""
+    khai = doc_loai_cong_cu(duong) if duong else None
+    if co:
+        c = chuan_loai(co)
+        if khai and khai != c:
+            raise LoiDauVao(f"--loai-cong-cu {c} lệch study_meta.json gate_params.G1.{KHOA_LOAI_CONG_CU} = {khai}")
+        return c
+    return khai or "bo_cau_hoi"
+
 
 def sinh_huong_dan_ma_hoa(thu_muc: Path, tham_do: list[str] | None = None,
-                          muc_nhat_ky_them: list[str] | None = None) -> Path:
+                          muc_nhat_ky_them: list[str] | None = None, loai: str = "bo_cau_hoi") -> Path:
     """Hướng dẫn mã hoá các biểu mẫu pha phát triển (`huong_dan_ma_hoa.md`). Câu thăm dò đích danh (`tham_do`) lấy câu
-    chữ từ bảng truy xuất (ưu tiên cột nguyên văn) ⇒ mục không có trong bảng ⇒ lỗi. Không ghi đè tệp đã có."""
+    chữ từ bảng truy xuất (ưu tiên cột nguyên văn) ⇒ mục không có trong bảng ⇒ lỗi. Không ghi đè tệp đã có.
+    `loai` = phieu_trich ⇒ câu chữ cho NGƯỜI TRÍCH hồ sơ (thang phù hợp, lượt trích, thời gian trích)."""
+    hs = ho_so(loai)
+    pt = hs["loai"] == "phieu_trich"
     thu_muc = Path(thu_muc)
     p = thu_muc / TEP_HUONG_DAN
     if p.exists():
@@ -563,39 +696,78 @@ def sinh_huong_dan_ma_hoa(thu_muc: Path, tham_do: list[str] | None = None,
     if thieu:
         raise LoiDauVao(f"câu thăm dò cho mục không có trong {TEP_TRUY_XUAT}: {', '.join(thieu)}")
     du = "_(DỰ THẢO — chủ nhiệm duyệt câu chữ)_"
+    if pt:
+        dau = [
+            "# Hướng dẫn mã hoá — pha phát triển phiếu trích hồ sơ", "",
+            "> Sinh bằng `pha_phat_trien_cong_cu.py huong-dan-ma-hoa --loai-cong-cu phieu-trich`. Chỉ ghi MÃ ẨN DANH "
+            "(CG01…, NT01…) — không ghi họ tên chuyên gia, người trích hay dữ kiện nhận ra được người bệnh. Cần bác "
+            "sĩ kiểm chứng.", "",
+            "## 1. Phiếu chấm CVI (`phieu_cvi.csv`)", "",
+            f"Mỗi ô là điểm phù hợp 1–4 của định nghĩa vận hành (dữ kiện lấy ở đâu, tính thế nào, mã hoá ra sao) với "
+            f"khái niệm cần đo {du}:", "",
+        ]
+        thang = f"Điểm 3 hoặc 4 tính là «phù hợp» khi tính I-CVI; ô trống = chuyên gia chưa chấm ({NGUON_POLIT_2007})."
+        nhom_ghi = ["- Nhóm `dai_dien_nguoi_benh` không áp dụng cho phiếu trích hồ sơ (không có người bệnh trả lời "
+                    "phiếu)."]
+        muc3 = ["## 3. Nhật ký trích thử theo mục (`nhat_ky_phong_van_nhan_thuc.csv`)", "",
+                "- Mỗi dòng = một LƯỢT TRÍCH × một mục (cột `ma_nguoi` ghi mã lượt trích). `van_de`: `0` = không vấn "
+                "đề · `1` = gặp vấn đề khi trích."]
+        de_xuat = "- `de_xuat_sua`: câu chữ quy tắc trích đề xuất."
+        muc4 = ["## 4. Nhật ký theo lượt trích (`nhat_ky_phong_van_nhan_thuc_theo_nguoi.csv`)", "",
+                "- `thoi_gian_dien_phut`: số phút trích hồ sơ đó (mô tả; mốc thời gian, nếu dùng, do chủ nhiệm khai "
+                "kèm nguồn).",
+                "- `noi_dung_con_thieu`: dữ kiện hồ sơ có, cần cho mục tiêu, mà phiếu không có chỗ ghi — không ghi dữ "
+                "kiện nhận ra được người bệnh.", ""]
+    else:
+        dau = [
+            "# Hướng dẫn mã hoá — pha phát triển bộ câu hỏi", "",
+            "> Sinh bằng `pha_phat_trien_cong_cu.py huong-dan-ma-hoa`. Chỉ ghi MÃ ẨN DANH (CG01…, NT01…) — không ghi "
+            "họ tên chuyên gia hay người bệnh. Cần bác sĩ kiểm chứng.", "",
+            "## 1. Phiếu chấm CVI (`phieu_cvi.csv`)", "",
+            f"Mỗi ô là điểm liên quan 1–4 {du}:", "",
+        ]
+        thang = (f"Điểm 3 hoặc 4 tính là «liên quan» khi tính I-CVI; ô trống = chuyên gia chưa chấm "
+                 f"({NGUON_POLIT_2007}).")
+        nhom_ghi = []
+        muc3 = ["## 3. Nhật ký phỏng vấn nhận thức theo mục (`nhat_ky_phong_van_nhan_thuc.csv`)", "",
+                "- Mỗi dòng = một người × một mục. `van_de`: `0` = không vấn đề · `1` = hỏi lại hoặc hiểu sai."]
+        de_xuat = "- `de_xuat_sua`: câu chữ người phỏng vấn đề xuất, ghi nguyên lời người tham gia nếu có."
+        muc4 = ["## 4. Nhật ký theo người (`nhat_ky_phong_van_nhan_thuc_theo_nguoi.csv`)", "",
+                f"- `thoi_gian_dien_phut`: số phút điền phiếu ({NGUON_TIEU_CHI_4}).",
+                "- `noi_dung_con_thieu`: điều người tham gia thấy phiếu chưa hỏi.", ""]
     dong = [
-        "# Hướng dẫn mã hoá — pha phát triển bộ câu hỏi", "",
-        "> Sinh bằng `pha_phat_trien_cong_cu.py huong-dan-ma-hoa`. Chỉ ghi MÃ ẨN DANH (CG01…, NT01…) — không ghi "
-        "họ tên chuyên gia hay người bệnh. Cần bác sĩ kiểm chứng.", "",
-        "## 1. Phiếu chấm CVI (`phieu_cvi.csv`)", "",
-        f"Mỗi ô là điểm liên quan 1–4 {du}:", "",
-        *[f"- `{k}` = {v}" for k, v in NHAN_THANG_LIEN_QUAN.items()], "",
-        f"Điểm 3 hoặc 4 tính là «liên quan» khi tính I-CVI; ô trống = chuyên gia chưa chấm ({NGUON_POLIT_2007}).", "",
+        *dau,
+        *[f"- `{k}` = {v}" for k, v in hs["nhan_thang"].items()], "",
+        thang, "",
         "## 2. Biểu mẫu hội đồng chuyên gia (`phieu_cvi_hoi_dong.csv`)", "",
-        "- `nhom`: " + " · ".join(f"`{k}` = {v}" for k, v in NGHIA_NHOM_CHUYEN_GIA.items()),
+        "- `nhom`: " + " · ".join(f"`{k}` = {v}" for k, v in hs["nghia_nhom"].items()),
+        *nhom_ghi,
         "- `thuoc_don_vi_nghien_cuu`: `co` / `khong`",
         f"- Hai câu hỏi mở {du}:",
-        *[f"  - `{k}`: {v}" for k, v in CAU_HOI_MO.items()],
+        *[f"  - `{k}`: {v}" for k, v in hs["cau_hoi_mo"].items()],
         "- `phan_hoi_chu_nhiem`: chủ nhiệm ghi cách xử lý từng ý kiến (thêm câu, sửa câu, không đổi kèm lý do).", "",
-        "## 3. Nhật ký phỏng vấn nhận thức theo mục (`nhat_ky_phong_van_nhan_thuc.csv`)", "",
-        "- Mỗi dòng = một người × một mục. `van_de`: `0` = không vấn đề · `1` = hỏi lại hoặc hiểu sai.",
-        "- `loai_van_de` (chỉ khi `van_de` = `1`): " + " · ".join(f"`{k}` = {v}" for k, v in NGHIA_LOAI_VAN_DE.items()),
-        "- `de_xuat_sua`: câu chữ người phỏng vấn đề xuất, ghi nguyên lời người tham gia nếu có.", "",
-        "## 4. Nhật ký theo người (`nhat_ky_phong_van_nhan_thuc_theo_nguoi.csv`)", "",
-        f"- `thoi_gian_dien_phut`: số phút điền phiếu ({NGUON_TIEU_CHI_4}).",
-        "- `noi_dung_con_thieu`: điều người tham gia thấy phiếu chưa hỏi.", "",
+        *muc3,
+        "- `loai_van_de` (chỉ khi `van_de` = `1`): "
+        + " · ".join(f"`{k}` = {v}" for k, v in hs["nghia_loai_van_de"].items()),
+        de_xuat, "",
+        *muc4,
     ]
     if tham_do:
-        dong += [f"## 5. Câu thăm dò đích danh {du}", ""]
+        dong += [f"## 5. Câu thăm dò {'người trích' if pt else 'đích danh'} {du}", ""]
         for m in tham_do:
-            dong += [f"**{m}** — «{cau[m.lower()]}»", "",
-                     "- Hiểu câu hỏi: «Ông/Bà có thể nói lại câu này bằng lời của mình không? Theo Ông/Bà, câu này hỏi "
-                     "về điều gì?»",
-                     "- Trải nghiệm thật: «Hôm nay Ông/Bà có thực sự sử dụng hoặc trải qua điều câu này hỏi không? Nếu "
-                     "không, Ông/Bà đã chọn mức nào và vì sao?» (đối chiếu nhu cầu ô «không sử dụng»)", ""]
+            dong += [f"**{m}** — «{cau[m.lower()]}»", ""]
+            dong += (["- Hiểu định nghĩa: «Anh/Chị hiểu định nghĩa của mục này thế nào? Dữ kiện này lấy ở đâu trong hồ "
+                      "sơ/hệ thống thông tin bệnh viện?»",
+                      "- Tình huống phán đoán: «Có hồ sơ nào Anh/Chị phải tự phán đoán khi ghi mục này không? Đã ghi "
+                      "theo quy tắc nào?»", ""] if pt else
+                     ["- Hiểu câu hỏi: «Ông/Bà có thể nói lại câu này bằng lời của mình không? Theo Ông/Bà, câu này "
+                      "hỏi về điều gì?»",
+                      "- Trải nghiệm thật: «Hôm nay Ông/Bà có thực sự sử dụng hoặc trải qua điều câu này hỏi không? "
+                      "Nếu không, Ông/Bà đã chọn mức nào và vì sao?» (đối chiếu nhu cầu ô «không sử dụng»)", ""])
     if muc_nhat_ky_them:
-        dong += ["## 6. Mục ghi thêm vào nhật ký phỏng vấn nhận thức", "",
-                 "Ghi như mục 3 (mỗi người × mục một dòng): " + ", ".join(f"`{m}`" for m in muc_nhat_ky_them) + ". "
+        dong += [f"## 6. Mục ghi thêm vào nhật ký {'trích thử' if pt else 'phỏng vấn nhận thức'}", "",
+                 f"Ghi như mục 3 (mỗi {'lượt trích' if pt else 'người'} × mục một dòng): "
+                 + ", ".join(f"`{m}`" for m in muc_nhat_ky_them) + ". "
                  "Mục chưa có trong phiếu CVI chỉ vào phiếu khi chủ nhiệm quyết.", ""]
     dong += ["## Lưu ý sửa đổi", "",
              "Đổi câu chữ của phiếu SAU pha phát triển là sửa đổi đề cương: phải báo Hội đồng Đạo đức trước khi dùng "
@@ -611,15 +783,17 @@ def _f(x: float, so: int = 2) -> str:
     return "—" if not math.isfinite(x) else f"{x:.{so}f}"
 
 
-def in_cvi(kq: dict) -> str:
+def in_cvi(kq: dict, loai: str = "bo_cau_hoi") -> str:
     pv = kq.get("pham_vi_s_cvi") or {}
     pham_vi = (f"- Phạm vi S-CVI: {pv['so_muc_thang']} mục thuộc thang (mẫu {' '.join(pv['mau'])}); "
                f"{len(pv['muc_ngoai_thang'])} mục ngoài thang chỉ báo I-CVI" if pv.get("da_khai")
                else "- Phạm vi S-CVI: mọi mục có điểm (chưa khai --muc-thang)")
+    thang = (["- Thang: mức PHÙ HỢP 1–4 của định nghĩa vận hành (phiếu trích hồ sơ); điểm 3–4 tính là phù hợp"]
+             if ho_so(loai)["loai"] == "phieu_trich" else [])
     dong = [
         f"# Giá trị nội dung — hội đồng {kq['so_chuyen_gia']} chuyên gia, {kq['so_muc']} mục", "",
         f"- S-CVI/Ave = {_f(kq['s_cvi_ave'])} · S-CVI/UA = {_f(kq['s_cvi_ua'])} (báo cả hai — {NGUON_POLIT_2006})",
-        pham_vi, "",
+        pham_vi, *thang, "",
         "| Mục | Số CG chấm | Chấm 3–4 | I-CVI | Kappa hiệu chỉnh | Thuộc thang |", "|---|---|---|---|---|---|",
     ]
     for m in kq["muc"]:
@@ -632,21 +806,32 @@ def in_cvi(kq: dict) -> str:
     return "\n".join(dong)
 
 
-def in_nhan_thuc(kq: dict) -> str:
+def in_nhan_thuc(kq: dict, loai: str = "bo_cau_hoi") -> str:
     ng = kq["nguong"]
-    ket = (f"🔴 VI PHẠM F5: {kq['so_muc_vuot_nguong']} mục ≥ {ng['ty_le']:.0%} (ngưỡng {ng['so_muc']} mục) — "
-           "sửa câu chữ rồi dry-run lại (không phải dừng đề tài)" if kq["vi_pham_f5"]
-           else f"🟢 Chưa vi phạm F5: {kq['so_muc_vuot_nguong']} mục ≥ {ng['ty_le']:.0%} (ngưỡng {ng['so_muc']} mục)")
+    pt = ho_so(loai)["loai"] == "phieu_trich"
+    if pt:
+        ket = (f"🔴 VƯỢT NGƯỠNG TRÍCH THỬ: {kq['so_muc_vuot_nguong']} mục ≥ {ng['ty_le']:.0%} (ngưỡng {ng['so_muc']} "
+               "mục) — viết lại định nghĩa/quy tắc trích rồi trích thử vòng 2" if kq["vi_pham_f5"]
+               else f"🟢 Chưa vượt ngưỡng trích thử: {kq['so_muc_vuot_nguong']} mục ≥ {ng['ty_le']:.0%} (ngưỡng "
+                    f"{ng['so_muc']} mục)")
+    else:
+        ket = (f"🔴 VI PHẠM F5: {kq['so_muc_vuot_nguong']} mục ≥ {ng['ty_le']:.0%} (ngưỡng {ng['so_muc']} mục) — "
+               "sửa câu chữ rồi dry-run lại (không phải dừng đề tài)" if kq["vi_pham_f5"]
+               else f"🟢 Chưa vi phạm F5: {kq['so_muc_vuot_nguong']} mục ≥ {ng['ty_le']:.0%} "
+                    f"(ngưỡng {ng['so_muc']} mục)")
     dong = [
-        f"# Phỏng vấn nhận thức — {kq['so_nguoi_phong_van']} người, {kq['so_muc']} mục", "",
+        (f"# Trích thử phiếu trích hồ sơ — {kq['so_nguoi_phong_van']} lượt trích, {kq['so_muc']} mục" if pt
+         else f"# Phỏng vấn nhận thức — {kq['so_nguoi_phong_van']} người, {kq['so_muc']} mục"), "",
         f"- {ket} ({ng['nguon']})", "",
-        "| Mục | Số người | Có vấn đề | Tỷ lệ | Loại vấn đề | Có đề xuất sửa |", "|---|---|---|---|---|---|",
+        f"| Mục | {'Số lượt trích' if pt else 'Số người'} | Có vấn đề | Tỷ lệ | Loại vấn đề | Có đề xuất sửa |",
+        "|---|---|---|---|---|---|",
     ]
     for m in kq["muc"]:
         loai = ", ".join(f"{k}: {v}" for k, v in sorted(m["loai"].items())) or "—"
         dong.append(f"| {m['muc']} | {m['so_nguoi']} | {m['so_co_van_de']} | {m['ty_le']:.0%} | {loai} |"
                     f" {m['so_de_xuat']} |")
-    dong += ["", "_Tỷ lệ tính trên số người đã được hỏi về MỤC ĐÓ. Không in mã người tham gia._",
+    dong += ["", ("_Tỷ lệ tính trên số lượt trích đã ghi MỤC ĐÓ. Không in mã lượt trích hay mã hồ sơ._" if pt
+                  else "_Tỷ lệ tính trên số người đã được hỏi về MỤC ĐÓ. Không in mã người tham gia._"),
              "_Cần bác sĩ kiểm chứng._"]
     return "\n".join(dong)
 
@@ -655,8 +840,15 @@ def _json(kq: dict) -> str:
     return json.dumps(kq, ensure_ascii=False, indent=2, allow_nan=True)
 
 
+def _them_loai(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--loai-cong-cu", choices=("bo-cau-hoi", "phieu-trich", "bo_cau_hoi", "phieu_trich"),
+                   help="bộ câu hỏi (mặc định, khuôn C1a) hay phiếu trích hồ sơ; vắng ⇒ đọc study_meta.json "
+                        "gate_params.G1.loai_cong_cu của đề tài; lệch nhau ⇒ lỗi")
+
+
 def chay(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Số liệu pha phát triển bộ câu hỏi (CVI + phỏng vấn nhận thức).")
+    ap = argparse.ArgumentParser(description="Số liệu pha phát triển bộ câu hỏi/phiếu trích hồ sơ (CVI + phỏng vấn "
+                                             "nhận thức/trích thử).")
     sub = ap.add_subparsers(dest="lenh", required=True)
     a_mau = sub.add_parser("mau", help="sinh phiếu CVI + nhật ký phỏng vấn nhận thức rỗng")
     a_mau.add_argument("--muc", nargs="+", required=True)
@@ -667,16 +859,25 @@ def chay(argv: list[str] | None = None) -> int:
     a_cvi.add_argument("--json", action="store_true")
     a_cvi.add_argument("--muc-thang", nargs="+", metavar="MAU",
                        help="mẫu mục THUỘC THANG (vd '[A-F][0-9]*'): S-CVI chỉ tính trên các mục này")
-    a_nt = sub.add_parser("nhan-thuc", help="tổng hợp nhật ký phỏng vấn nhận thức + tiêu chí F5")
+    _them_loai(a_cvi)
+    a_nt = sub.add_parser("nhan-thuc", help="tổng hợp nhật ký phỏng vấn nhận thức/trích thử + tiêu chí dừng")
     a_nt.add_argument("tep")
-    a_nt.add_argument("--nguong-ty-le", type=float, default=0.20, help="mặc định 0,20 theo F5 đề cương C1a")
-    a_nt.add_argument("--nguong-so-muc", type=int, default=3, help="mặc định 3 theo F5 đề cương C1a")
+    a_nt.add_argument("--nguong-ty-le", type=float,
+                      help="bộ câu hỏi: mặc định 0,20 theo F5 đề cương C1a; phiếu trích: BẮT BUỘC (không mặc định)")
+    a_nt.add_argument("--nguong-so-muc", type=int,
+                      help="bộ câu hỏi: mặc định 3 theo F5 đề cương C1a; phiếu trích: BẮT BUỘC (không mặc định)")
+    a_nt.add_argument("--nguon-nguong", help="nguồn của ngưỡng (văn bản + mục số); phiếu trích: BẮT BUỘC")
     a_nt.add_argument("--json", action="store_true")
-    a_nt.add_argument("--theo-nguoi", help="nhật ký theo người (thời gian điền phiếu + nội dung còn thiếu)")
+    a_nt.add_argument("--theo-nguoi", help="nhật ký theo người/lượt trích (thời gian + nội dung còn thiếu)")
+    a_nt.add_argument("--nguong-phut", type=float,
+                      help="mốc thời gian so sơ bộ; bộ câu hỏi: mặc định 20 (C1a); phiếu trích: không mặc định")
+    a_nt.add_argument("--nguon-nguong-phut", help="nguồn của mốc thời gian (phiếu trích: bắt buộc khi khai mốc)")
+    _them_loai(a_nt)
     a_bs = sub.add_parser("bo-sung", help="sinh biểu mẫu hội đồng (thành phần + 2 câu hỏi mở) + nhật ký theo người")
     a_bs.add_argument("--so-chuyen-gia", type=int, required=True)
     a_bs.add_argument("--so-nguoi", type=int, default=1)
     a_bs.add_argument("--thu-muc", required=True)
+    _them_loai(a_bs)
     a_tx = sub.add_parser("truy-xuat", help="sinh bảng truy xuất nguồn gốc câu hỏi từ từ điển REDCap")
     a_tx.add_argument("--muc", nargs="+", default=[])
     a_tx.add_argument("--muc-tu-cvi", action="store_true", help="lấy các mục của phieu_cvi.csv trong --thu-muc")
@@ -691,15 +892,24 @@ def chay(argv: list[str] | None = None) -> int:
     a_hdm.add_argument("--thu-muc", required=True)
     a_hdm.add_argument("--tham-do", nargs="+", default=[], help="mục cần câu thăm dò đích danh")
     a_hdm.add_argument("--muc-nhat-ky-them", nargs="+", default=[], help="mục ghi thêm vào nhật ký phỏng vấn nhận thức")
+    _them_loai(a_hdm)
     a_hd = sub.add_parser("hoi-dong", help="kiểm thành phần hội đồng chuyên gia + câu hỏi mở chưa phản hồi")
     a_hd.add_argument("tep")
     a_hd.add_argument("--json", action="store_true")
+    a_hd.add_argument("--thanh-vien-min", type=int, help="bộ câu hỏi: mặc định 6 (C1a); phiếu trích: không mặc định")
+    a_hd.add_argument("--thanh-vien-max", type=int, help="bộ câu hỏi: mặc định 10 (C1a); phiếu trích: không mặc định")
+    a_hd.add_argument("--nguoi-benh-toi-thieu", type=int,
+                      help="chỉ bộ câu hỏi: mặc định 2 (C1a); phiếu trích không có nhóm này")
+    a_hd.add_argument("--don-vi-toi-da", type=int, help="bộ câu hỏi: mặc định 2 (C1a); phiếu trích: không mặc định")
+    a_hd.add_argument("--nguon-nguong", help="nguồn của ngưỡng thành phần (phiếu trích: bắt buộc khi khai ngưỡng)")
+    _them_loai(a_hd)
     a = ap.parse_args(argv)
     if a.lenh == "bo-sung":
+        hs = ho_so(xac_dinh_loai(a.loai_cong_cu, a.thu_muc))
         for p in sinh_bo_sung(a.so_chuyen_gia, Path(a.thu_muc), a.so_nguoi):
             print(f"đã tạo {p}")
         print("Câu hỏi mở (DỰ THẢO — chủ nhiệm duyệt câu chữ):")
-        for k, v in CAU_HOI_MO.items():
+        for k, v in hs["cau_hoi_mo"].items():
             print(f"  {k}: {v}")
         return 0
     if a.lenh == "truy-xuat":
@@ -717,18 +927,27 @@ def chay(argv: list[str] | None = None) -> int:
             print(f"⚠️ {c}")
         return 0
     if a.lenh == "huong-dan-ma-hoa":
-        print(f"đã tạo {sinh_huong_dan_ma_hoa(Path(a.thu_muc), a.tham_do, a.muc_nhat_ky_them)} — câu chữ là DỰ THẢO, "
-              "chủ nhiệm duyệt. Cần bác sĩ kiểm chứng.")
+        loai = xac_dinh_loai(a.loai_cong_cu, a.thu_muc)
+        print(f"đã tạo {sinh_huong_dan_ma_hoa(Path(a.thu_muc), a.tham_do, a.muc_nhat_ky_them, loai)} — câu chữ là DỰ "
+              "THẢO, chủ nhiệm duyệt. Cần bác sĩ kiểm chứng.")
         return 0
     if a.lenh == "hoi-dong":
-        kq = tinh_hoi_dong(*_doc_csv(a.tep))
+        loai = xac_dinh_loai(a.loai_cong_cu, a.tep)
+        kq = tinh_hoi_dong(*_doc_csv(a.tep), a.thanh_vien_min, a.thanh_vien_max, a.nguoi_benh_toi_thieu,
+                           a.don_vi_toi_da, loai, a.nguon_nguong)
         if a.json:
             print(_json(kq))
         else:
             vp = kq["vi_pham_thanh_phan"]
-            print(f"# Hội đồng chuyên gia — {kq['so_thanh_vien']} thành viên đã khai\n\n- "
-                  + (f"🔴 Lệch thành phần ({kq['nguong']['nguon']}): " + "; ".join(vp) if vp
-                     else f"🟢 Thành phần đúng {kq['nguong']['nguon']}")
+            if not kq["da_khai_nguong"]:
+                ket = ("⚪ Chưa khai ngưỡng thành phần — phiếu trích hồ sơ không có ngưỡng mặc định (6–10 thành viên, "
+                       "≥ 2 đại diện người bệnh là của bộ câu hỏi C1a); truyền --thanh-vien-min/--thanh-vien-max/"
+                       "--don-vi-toi-da kèm --nguon-nguong để kiểm. Không kết luận thành phần.")
+            else:
+                ket = (f"🔴 Lệch thành phần ({kq['nguong']['nguon']}): " + "; ".join(vp) if vp
+                       else f"🟢 Thành phần đúng {kq['nguong']['nguon']}")
+            tieu_de = " (phiếu trích hồ sơ)" if kq["loai_cong_cu"] == "phieu_trich" else ""
+            print(f"# Hội đồng chuyên gia{tieu_de} — {kq['so_thanh_vien']} thành viên đã khai\n\n- " + ket
                   + f"\n- Ý kiến về nội dung còn thiếu: {kq['so_y_kien_noi_dung_thieu']} · thành viên chưa được chủ "
                   f"nhiệm phản hồi: {kq['chua_phan_hoi']}\n\n_Cần bác sĩ kiểm chứng._")
         return 1 if kq["vi_pham_thanh_phan"] else 0
@@ -738,21 +957,36 @@ def chay(argv: list[str] | None = None) -> int:
         print("Điền mã ẩn danh (CG01…, NT01…) — KHÔNG ghi họ tên chuyên gia hay người bệnh. Cần bác sĩ kiểm chứng.")
         return 0
     if a.lenh == "cvi":
+        loai = xac_dinh_loai(a.loai_cong_cu, a.tep)
         kq = tinh_cvi(*_doc_csv(a.tep), muc_thang=a.muc_thang)
-        print(_json(kq) if a.json else in_cvi(kq))
+        print(_json(kq) if a.json else in_cvi(kq, loai))
         return 0
-    if not 0 < a.nguong_ty_le <= 1 or a.nguong_so_muc < 1:
+    loai = xac_dinh_loai(a.loai_cong_cu, a.tep)
+    if loai == "phieu_trich":
+        if a.nguong_ty_le is None or a.nguong_so_muc is None or not a.nguon_nguong:
+            raise LoiDauVao("phiếu trích hồ sơ không có ngưỡng trích thử mặc định (F5 là của bộ câu hỏi C1a) — truyền "
+                            "--nguong-ty-le, --nguong-so-muc và --nguon-nguong (văn bản chủ nhiệm ấn định + mục số)")
+        ty_le, so_muc, nguon = a.nguong_ty_le, a.nguong_so_muc, a.nguon_nguong
+    else:
+        ty_le = 0.20 if a.nguong_ty_le is None else a.nguong_ty_le
+        so_muc = 3 if a.nguong_so_muc is None else a.nguong_so_muc
+        nguon = a.nguon_nguong or NGUON_F5
+    if not 0 < ty_le <= 1 or so_muc < 1:
         raise LoiDauVao("ngưỡng không hợp lệ: 0 < --nguong-ty-le ≤ 1 và --nguong-so-muc ≥ 1")
-    kq = tinh_nhan_thuc(*_doc_csv(a.tep), a.nguong_ty_le, a.nguong_so_muc)
+    kq = tinh_nhan_thuc(*_doc_csv(a.tep), ty_le, so_muc, nguon)
     if a.theo_nguoi:
-        kq["theo_nguoi"] = tinh_theo_nguoi(*_doc_csv(a.theo_nguoi))
-    van = _json(kq) if a.json else in_nhan_thuc(kq)
+        kq["theo_nguoi"] = tinh_theo_nguoi(*_doc_csv(a.theo_nguoi), a.nguong_phut, loai, a.nguon_nguong_phut)
+    van = _json(kq) if a.json else in_nhan_thuc(kq, loai)
     if a.theo_nguoi and not a.json:
         t = kq["theo_nguoi"]
-        van += (f"\n\n- Thời gian điền phiếu: trung vị {_f(t['trung_vi_phut'], 1)} phút "
-                f"({_f(t['min_phut'], 0)}–{_f(t['max_phut'], 0)}; {t['so_nguoi_co_thoi_gian']} người)"
+        pt = loai == "phieu_trich"
+        van += (f"\n\n- Thời gian {'trích' if pt else 'điền phiếu'}: trung vị {_f(t['trung_vi_phut'], 1)} phút "
+                f"({_f(t['min_phut'], 0)}–{_f(t['max_phut'], 0)}; {t['so_nguoi_co_thoi_gian']} "
+                f"{'lượt trích' if pt else 'người'})"
                 + (f" — 🟠 vượt sơ bộ {t['nguong_phut']:g} phút" if t["vuot_nguong_so_bo"] else "")
-                + f" ({t['nguon_nguong']})\n- Người nêu nội dung còn thiếu: {t['so_nguoi_neu_noi_dung_thieu']}")
+                + f" ({t['nguon_nguong'] or 'chưa khai mốc thời gian — chỉ mô tả'})\n- "
+                + f"{'Lượt trích nêu dữ kiện phiếu còn thiếu' if pt else 'Người nêu nội dung còn thiếu'}: "
+                + f"{t['so_nguoi_neu_noi_dung_thieu']}")
     print(van)
     return 1 if kq["vi_pham_f5"] else 0
 
