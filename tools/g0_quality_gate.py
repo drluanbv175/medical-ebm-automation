@@ -143,9 +143,11 @@ REQUIRED_PUBMED_KEYS: Sequence[str] = (
 # và thiếu «qualitative»/«prediction» ⇒ đề tài định tính/dự báo kẹt REVIEW mãi. Nay chuẩn hoá qua bảng DÙNG CHUNG
 # skill_standards.chuan_hoa_question_type (therapy ≡ treatment…). «sr» là THIẾT KẾ, không phải loại câu hỏi.
 _QUESTION_TYPES_CHAP_NHAN = frozenset({"treatment", "diagnosis", "prognosis", "harm", "descriptive", "qualitative",
-                                       "prediction_model"})
-# Loại câu hỏi có so sánh/hiệu ứng: test_type «descriptive» với các loại này phải có lý do (G0-06).
-_QUESTION_TYPES_CO_GIA_THUYET = frozenset({"treatment", "diagnosis", "prognosis", "harm"})
+                                       "prediction_model", "economic", "measurement", "screening"})
+# Loại câu hỏi có so sánh/hiệu ứng: test_type «descriptive» với các loại này phải có lý do (G0-06). M3 08/12/2026:
+# «screening» (sàng lọc so với không sàng lọc trên kết cục) có so sánh ⇒ thuộc nhóm này; «economic» ước lượng ICER
+# (thường không kiểm định giả thuyết) và «measurement» ước lượng thuộc tính đo lường ⇒ KHÔNG đòi lý do «descriptive».
+_QUESTION_TYPES_CO_GIA_THUYET = frozenset({"treatment", "diagnosis", "prognosis", "harm", "screening"})
 _TEST_TYPES = {
     "superiority", "non_inferiority", "non-inferiority", "equivalence",
     "descriptive", "mô tả",
@@ -1120,7 +1122,7 @@ def evaluate_g0_quality(
         "Điền test_type (superiority/non_inferiority/equivalence/descriptive); "
         "nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và "
         "expected_direction." + (_HANH_DONG_GO_O_TRONG if hypo_residue and not hypo_ok else "")
-        + (" Câu hỏi điều trị/chẩn đoán/tiên lượng/tác hại mà chỉ mô tả: viết descriptive_justification."
+        + (" Câu hỏi điều trị/chẩn đoán/tiên lượng/tác hại/sàng lọc mà chỉ mô tả: viết descriptive_justification."
            if can_ly_do_mo_ta and not ly_do_mo_ta_ok else ""),
     ))
 
@@ -1131,7 +1133,8 @@ def evaluate_g0_quality(
         "PASS" if qtype_ok else "REVIEW",
         f"question_type={qtype or 'thiếu'}" + (f" (chuẩn hoá: {qtype_canon})" if qtype_canon else "")
         + (" — «sr» là THIẾT KẾ, không phải loại câu hỏi" if qtype_canon == "sr" else ""),
-        "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+        "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model/"
+        "economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc).",
     ))
 
     finer_keys = ("finer_feasible", "finer_interesting", "finer_novel",

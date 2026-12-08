@@ -114,7 +114,7 @@ Nhiệm vụ KHÔNG có tiêu chí máy (chất lượng CHỈ bảo đảm bằ
 
 ## Biến thể thiết kế ngoài 8 mã (01/12/2026)
 
-Bác sĩ ghim stepped-wedge/N-of-1/tổng quan phạm vi/tổng quan ô/NMA/ITS/trước–sau/giả thực nghiệm/một nhánh/chuỗi ca/ngẫu nhiên Mendel ⇒ G1-AUTO-02c chặn và chỉ đường: ghim MÃ CHUỖI của biến thể + khai `gate_params.G1.bien_the_thiet_ke` (sổ và kiểm: `python3 tools/bien_the_thiet_ke.py --danh-sach` · `--study <mã>`). G1-AUTO-02f (chỉ phát khi đề tài khai biến thể, giao G1-T1 `thiet-ke-nghien-cuu`) chặn khi thiếu yếu tố bắt buộc, `co_mau` (biến thể có cỡ mẫu riêng) hoặc mã chuỗi không khớp. Không có khối ⇒ tiêu chí vắng = «không áp dụng», không phải «chưa đo». Hệ quả xuôi dòng phải nêu khi trình chọn biến thể (02/12/2026): K17 của đề cương nộp chấm thêm chuẩn báo cáo của biến thể — CONSORT-SW/PRIOR/STROBE-MR đo được; CENT/SPENT, PRISMA-ScR/JBI, PRISMA-NMA chưa đo ⇒ đề cương bị chặn tới khi hệ có tiêu chí đo; TREND 2004 đo thật cho trước–sau (05/12/2026) và can thiệp có nhóm chứng không ngẫu nhiên (06/12/2026), còn chưa đo cho thử nghiệm một nhánh.
+Bác sĩ ghim stepped-wedge/N-of-1/tổng quan phạm vi/tổng quan ô/NMA/ITS/trước–sau/giả thực nghiệm/một nhánh/chuỗi ca/ngẫu nhiên Mendel ⇒ G1-AUTO-02c chặn và chỉ đường: ghim MÃ CHUỖI của biến thể + khai `gate_params.G1.bien_the_thiet_ke` (sổ và kiểm: `python3 tools/bien_the_thiet_ke.py --danh-sach` · `--study <mã>`). G1-AUTO-02f (chỉ phát khi đề tài khai biến thể, giao G1-T1 `thiet-ke-nghien-cuu`) chặn khi thiếu yếu tố bắt buộc, `co_mau` (biến thể có cỡ mẫu riêng) hoặc mã chuỗi không khớp. Không có khối ⇒ tiêu chí vắng = «không áp dụng», không phải «chưa đo». Hệ quả xuôi dòng phải nêu khi trình chọn biến thể (02/12/2026): K17 của đề cương nộp chấm thêm chuẩn báo cáo của biến thể — CONSORT-SW/PRIOR/STROBE-MR đo được; CENT/SPENT, PRISMA-ScR/JBI, PRISMA-NMA chưa đo ⇒ đề cương bị chặn tới khi hệ có tiêu chí đo; TREND 2004 đo thật cho trước–sau (05/12/2026), can thiệp có nhóm chứng không ngẫu nhiên (06/12/2026) và thử nghiệm một nhánh (08/12/2026); mã thiết kế non_randomized không khai biến thể vẫn chưa đo.
 
 ## 5. Điểm quyết định phải tranh biện
 | Mã | Câu hỏi phải tranh biện | Thẩm quyền quyết | Bắt buộc trước khi đề xuất trình ký |
@@ -150,6 +150,11 @@ trỏ `nguon_bat_dong` = id biên bản đánh giá.
   nằm ở `tu_khoa_bi_bo_qua` của `G1_checkpoint.json` (cũng in khi chạy) — trình nguyên văn cho PI, không tự áp.
   Chỉ «thử nghiệm lâm sàng/clinical trial» mà không khai ngẫu nhiên hoá ⇒ RCT nhưng MƠ HỒ (G1-AUTO-04 REVIEW, PI
   ghim); có cụm phủ định («không ngẫu nhiên», «một nhánh», «non-RCT», «ngẫu nhiên hoá Mendel») ⇒ ngoài 8 mã, MƠ HỒ.
+- **Ba loại câu hỏi mới (M3, 08/12/2026):** `economic` ⇒ nhóm {rct, cohort, sr_ma}, máy suy RCT nhưng MƠ HỒ (nguồn
+  hiệu quả là quyết định của PI) và G1-AUTO-02d chỉ PASS khi có `gate_params.G1.economic_evaluation` (thiếu ⇒ REVIEW:
+  không có SAP §16, không có ICER/CEAC); `measurement` ⇒ {cross_sectional, cohort} (cắt ngang COSMIN; đo lặp
+  test–retest/responsiveness ⇒ thuần tập); `screening` ⇒ {rct, cohort, case_control, diagnostic, sr_ma}, máy suy RCT
+  nhưng MƠ HỒ (hiệu quả chương trình ≠ độ chính xác test — PI ghim). Mô hình quyết định thuần tuý nằm ngoài 8 mã.
 - **G1-AUTO-02d CHẶN** khi thiết kế do MÁY suy (PI chưa ghim) trái loại câu hỏi G0; PI đã ghim đúng thiết kế đang
   dùng ⇒ chỉ REVIEW (PI giải trình nếu cố ý). Gỡ: chạy lại `run_g1_auto.py` (suy lại theo G0), hoặc PI sửa
   `question_type` ở G0, hoặc PI ghim `design_code` — agent KHÔNG tự ghim để qua cổng. G1 đã xác nhận không bị hạ
