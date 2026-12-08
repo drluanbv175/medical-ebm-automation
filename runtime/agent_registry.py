@@ -378,10 +378,13 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 08/12/2026: gộp nhánh chính (tới 82a15688 feat(G6/G7): partial PO + Cox vi phạm PH (log t, RMST) + nhãn…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 08/12/2026: sinh lại khối trách nhiệm 3 agent G0 (cau-hoi-nghien-cuu · khoang-trong-nghien-cuu · dieu-phoi-g0) theo
-# chuẩn G0-2026.2 (PHAN_CONG thêm G0-AUTO-09 → G0-T4, G0-HUMAN-09 → PI@G0-T1) — scripts/regenerate_agent_manifest.py.
+# 08/12/2026: đồng bộ bản sao bien-so-nghien-cuu.md, dieu-phoi-g1.md, phan-tich-thong-ke.md, thiet-ke-nghien-cuu.md,
+# viet-ban-thao.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
+# 08/12/2026: chuẩn G0-2026.2 + M3 — khối dạy cau-hoi-nghien-cuu · khoang-trong-nghien-cuu · dieu-phoi-g0 · dieu-phoi-g1
+# · _NGUYEN-TAC-DUYET chép nguyên văn từ repo gốc, khối trách nhiệm sinh lại (PHAN_CONG thêm G0-AUTO-09 → G0-T4,
+# G0-HUMAN-09 → PI@G0-T1); gộp nhánh chính tới 162ac664 — scripts/regenerate_agent_manifest.py.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "d1f2a57aa2c07bb1315e3fb30a781aa52279f162a388a43f0d2b021044a81947"
+    "d8d1e46e4e40ca67572d2a75fe2c8a2683ee62ff3f9c8a469700b6a21d314657"
 )
 
 MINIMUM_AGENT_COUNT = 64
