@@ -1598,7 +1598,11 @@ def _ho_so_its(coh: Dict[str, Any], cc_dac_thu: Dict[str, Any], sd_khong_ap_dung
                     "Mẫu số (số người tăng huyết áp có lần khám) có thay đổi sau chương trình không?"],
         "checklist": "STROBE + RECORD (dữ liệu thu thập thường quy)", "checklist_dat": "20/22 mục (91%)",
         "checklist_thieu": "mục 13 (dòng dữ liệu theo tháng), mục 16c (thay đổi tuyệt đối tại các mốc)"}
-    hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": "Tỷ lệ kiểm soát huyết áp hằng tháng (ty_le_kiem_soat)"}
+    # 08/12/2026 (khoá hệ G8): ITS là biến thể ICMJE «PI phải khai» (bien_the_thiet_ke.BIEN_THE_CAN_KHAI_ICMJE) — đề tài
+    # này đánh giá HỒI CỨU chuỗi tổng hợp của một chương trình không do nhóm nghiên cứu phân bổ (tra_loi_G4 «không có
+    # can thiệp do nghiên cứu chỉ định») ⇒ không phải thử nghiệm; thiếu lời khai thì G8-AUTO-07/08 REVIEW.
+    hs["tham_so_G8"] = {**hs["tham_so_G8"], "primary_outcome": "Tỷ lệ kiểm soát huyết áp hằng tháng (ty_le_kiem_soat)",
+                        "interventional": False}
     hs["dac_ta_G10"] = {
         **hs["dac_ta_G10"],
         "bias_risks": ("Sự kiện đồng thời với chương trình; thay đổi cách đo và ghi huyết áp; thay đổi thành phần "
@@ -1975,8 +1979,12 @@ def _ho_so_truoc_sau(coh: Dict[str, Any], ky_g2: Callable) -> Dict[str, Any]:
                     "Người mất dấu khác người đủ hai lần đo ra sao về huyết áp lúc vào?"],
         "checklist": "TREND (nghiên cứu can thiệp không ngẫu nhiên)", "checklist_dat": "20/22 mục (91%)",
         "checklist_thieu": "mục 16 (số phân tích mỗi nhóm, người mất dấu), mục 20 (diễn giải theo nguồn sai lệch)"}
+    # 08/12/2026 (khoá hệ G8): trước–sau là biến thể ICMJE «PI phải khai» (bien_the_thiet_ke.BIEN_THE_CAN_KHAI_ICMJE).
+    # Chương trình do PHÒNG KHÁM triển khai cho mọi người tăng huyết áp, nghiên cứu chỉ tuyển và đo (tra_loi_G4 «nghiên
+    # cứu không chỉ định can thiệp») ⇒ PI khai không phải thử nghiệm; đăng ký NCT là tự nguyện (ICMJE khuyến khích).
     hs["tham_so_G8"] = {**hs["tham_so_G8"],
-                        "primary_outcome": "Kiểm soát huyết áp tâm thu sau 6 tháng so với lúc vào (kiem_soat_sau)"}
+                        "primary_outcome": "Kiểm soát huyết áp tâm thu sau 6 tháng so với lúc vào (kiem_soat_sau)",
+                        "interventional": False}
     hs["dac_ta_G10"] = {
         **{k: v for k, v in hs["dac_ta_G10"].items()
            if k not in ("routine_code_validation", "routine_database_access")},
@@ -4510,8 +4518,13 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
         "checklist": "TREND (nghiên cứu can thiệp không ngẫu nhiên)", "checklist_dat": "20/22 mục (91%)",
         "checklist_thieu": "mục 16 (số phân tích theo giai đoạn, người mất dấu), mục 20 (diễn giải theo nguồn sai "
                            "lệch)"}
-    hs["tham_so_G8"] = {**hs["tham_so_G8"],
-                        "primary_outcome": "Đáp ứng huyết áp tâm thu sau 6 tháng (dap_ung)"}
+    # 08/12/2026 (khoá hệ G8): kịch bản kế thừa tham số của trước–sau, nơi PI khai `interventional: False` (chương trình
+    # do phòng khám triển khai). Một nhánh thì NGHIÊN CỨU phân bổ tiến cứu người tham gia vào can thiệp ⇒ là thử nghiệm
+    # theo ICMJE («with or without concurrent comparison or control groups») — PI khai đúng là True; để lời khai kế thừa
+    # thì G8-AUTO-07 báo mâu thuẫn (đúng luật). Sửa FIXTURE cho hợp lệ, không nới luật chấm.
+    hs["tham_so_G8"] = {**{k: v for k, v in hs["tham_so_G8"].items() if k != "interventional"},
+                        "primary_outcome": "Đáp ứng huyết áp tâm thu sau 6 tháng (dap_ung)",
+                        "interventional": True}
     hs["dac_ta_G10"] = {
         **hs["dac_ta_G10"],
         "bias_risks": "Không có nhóm chứng (xu hướng chung, sự kiện đồng thời); hồi quy về trung bình; mất dấu",

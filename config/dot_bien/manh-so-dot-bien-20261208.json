@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "Mảnh đầu tiên của sổ đột biến (08/12/2026): chốt của chính cơ chế mảnh — bộ đọc chung gộp tệp gốc + config/dot_bien/*.json, fail-closed khi mã trùng / mảnh rỗng; mọi nơi đọc sổ thấy mảnh. Từ nay mỗi PR thêm MỘT tệp mảnh riêng, không nối vào tệp gốc.",
+ "dot_bien": [
+  {
+   "ma": "MSB-DOC-MANH",
+   "chot": "[mảnh sổ] bộ đọc gộp mảnh config/dot_bien/*.json sau tệp gốc",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    return [goc / SO, *manh]",
+   "moi": "    return [goc / SO]",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-THU-TU",
+   "chot": "[mảnh sổ] mảnh đọc theo thứ tự tên tệp (tất định trên mọi hệ tệp)",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    manh = sorted(p for p in thu_muc.glob(\"*.json\") if p.is_file()) if thu_muc.is_dir() else []",
+   "moi": "    manh = sorted((p for p in thu_muc.glob(\"*.json\") if p.is_file()), reverse=True) if thu_muc.is_dir() else []",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-CHI-JSON",
+   "chot": "[mảnh sổ] chỉ đọc tệp *.json trong thư mục mảnh (README/bản .bak không phải sổ)",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    manh = sorted(p for p in thu_muc.glob(\"*.json\") if p.is_file()) if thu_muc.is_dir() else []",
+   "moi": "    manh = sorted(p for p in thu_muc.glob(\"*\") if p.is_file()) if thu_muc.is_dir() else []",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-TRUNG",
+   "chot": "[mảnh sổ] mã trùng giữa tệp gốc/các mảnh ⇒ sổ hỏng (fail-closed)",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    if trung:\n        raise ValueError(f\"mã trùng giữa tệp gốc/các mảnh sổ",
+   "moi": "    if False:\n        raise ValueError(f\"mã trùng giữa tệp gốc/các mảnh sổ",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-MANH-RONG",
+   "chot": "[mảnh sổ] mảnh rỗng/không có mảng dot_bien ⇒ sổ hỏng",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        if not isinstance(muc, list) or not muc:",
+   "moi": "        if not isinstance(muc, list):",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-CHUA-COMMIT",
+   "chot": "[mảnh sổ] gợi ý «chưa commit» thấy mã khai ở mảnh",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        co = {m.get(\"ma\") for m in doc_so_tho(goc) if isinstance(m, dict)}",
+   "moi": "        co = {m.get(\"ma\") for m in json.loads((goc / SO).read_text(encoding=\"utf-8\"))[\"dot_bien\"] if isinstance(m, dict)}",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-KC-MANH",
+   "chot": "[mảnh sổ] kiểm chứng hệ thống (R-22) đọc sổ bằng bộ đọc chung — thấy đột biến ở mảnh",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "        so_tho = KDB.doc_so_tho(repo)",
+   "moi": "        so_tho = (G._doc_json(repo / \"config\" / \"dot_bien_dinh_ky.json\") or {}).get(\"dot_bien\")",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-KC-TRUNG",
+   "chot": "[mảnh sổ] kiểm chứng hệ thống: mã trùng qua mảnh ⇒ không đọc được sổ (không lặng lẽ lấy bản sau)",
+   "tep": "tools/kiem_chung_he_thong.py",
+   "cu": "        if len({m[\"ma\"] for m in co_ma}) == len(co_ma):",
+   "moi": "        if True:",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  },
+  {
+   "ma": "MSB-CI-PATHS",
+   "chot": "[mảnh sổ] CI đột biến chạy khi PR chỉ thêm mảnh",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "      - \"config/dot_bien/**\"   # 08/12/2026: mảnh sổ — mỗi PR một tệp, hết xung đột dây chuyền ở tệp gốc\n",
+   "moi": "      # (đột biến MSB-CI-PATHS: bỏ kích hoạt khi PR chỉ thêm mảnh)\n",
+   "test": "tests/test_manh_so_dot_bien_20261208.py"
+  }
+ ]
+}
