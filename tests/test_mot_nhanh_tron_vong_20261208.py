@@ -36,6 +36,7 @@ import sinh_de_cuong_nop_hoi_dong as SDC  # noqa: E402
 KB = BTK.kich_ban_kho()["thuan_tap_mot_nhanh"]
 MN = KB["bien_the"]["mot_nhanh"]
 G1 = KB["pi"]["G1"]
+G1_G6 = KB["ho_so_tron_vong"]["g6"]
 P = BTK.MOT_NHANH
 
 
@@ -370,3 +371,30 @@ def test_khung_an_toan_mot_nhanh_mot_cot_toan_bo():
     assert "Mẫu số là mọi người đã tuyển" in " ".join(at[0].ghi_chu)
     tieu_de = [m.tieu_de for m in KBB.dung_khung(ngu)]
     assert tieu_de[-1] == "An toàn của can thiệp"
+
+
+def test_bang_do_nhay_mot_nhanh_giu_so_lieu_ktc_90_va_khong_cat_giua_chu():
+    """Soát tay đề cương trọn vòng 08/12/2026, Bảng 5.5: «so với p0%» (bộ làm sạch xoá «= 30»), ô cắt cứng 110 ký tự
+    «…quy ước mất dấu là kh», cột «KTC 95%» trái SAP (Clopper–Pearson 90%) và «cùng chiều / khác chiều» cho một
+    tỷ lệ."""
+    KBB, ngu = _ngu_canh_mn()
+    dn = next(p for p in G1_G6 if p["vai"] == "do_nhay")
+    ngu.phan_tich = [dn]
+    bang = KBB._khung_nhom_nho_do_nhay(ngu)[0]
+    assert bang.cot[3] == "Ước lượng, % (KTC 90%)"
+    dong = bang.dong[0]
+    assert "p0 = 30%" in dong[0] and "p0%" not in dong[0]
+    assert dong[-1].startswith("chênh") and "cùng chiều" not in dong[-1]
+    assert "Clopper–Pearson 90%" in " ".join(bang.ghi_chu)
+    dai = dict(dn, mo_ta=dn["mo_ta"] + " — " + "đối chiếu với quy ước tính người mất dấu là không đáp ứng " * 2)
+    ngu.phan_tich = [dai]
+    o = KBB._khung_nhom_nho_do_nhay(ngu)[0].dong[0][0]
+    assert len(o) <= 110 and o.endswith("…") and o[:-1] == o[:-1].rstrip()
+    assert dai["mo_ta"].startswith(o[:-1]) and dai["mo_ta"][len(o) - 1] in " —"  # dừng ở ranh giới từ
+    # Không đổi hành vi bỏ MÃ còn sót và số liệu thập phân
+    assert KBB._lam_sach_mo_ta(ngu, "Nhóm (nhom_tuoi = 2)") == "Nhóm"
+    assert KBB._lam_sach_mo_ta(ngu, "Giới = 1") == "Giới"
+    assert KBB._lam_sach_mo_ta(ngu, "so với p0 = 0,30") == "So với p0 = 0,30"
+    # Biến thể khác giữ tiêu đề KTC 95%
+    ngu.bien_the, ngu.phan_tich = "before_after", [dn]
+    assert KBB._khung_nhom_nho_do_nhay(ngu)[0].cot[3] == "Ước lượng (KTC 95%)"

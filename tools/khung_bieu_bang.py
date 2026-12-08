@@ -253,7 +253,9 @@ def _lam_sach_mo_ta(ngu: "NguCanh", s: str) -> str:
         return _thuong_dau(b.nhan) if b else m.group(0).replace("_", " ")
 
     s = re.sub(r"(?<![\w./-])[a-z][a-z0-9]*_[a-z0-9_]+\b", _nhan, s)
-    s = re.sub(r"\s*=\s*\d+\b", "", s)
+    # 08/12/2026: chỉ bỏ MÃ còn sót («= 2»), KHÔNG bỏ số liệu thật — «so với p0 = 30%» từng thành «so với p0%» trong
+    # Bảng 5.5 của thử nghiệm một nhánh (số theo sau là % hoặc phần thập phân thì là giá trị, không phải mã).
+    s = re.sub(r"\s*=\s*\d+\b(?![,.]\d)(?!\s*%)", "", s)
     # Ngoặc kép văn bản tiếng Việt “…” (đặc tả viết «…» cho máy) — soát 20/11/2026.
     s = s.replace("«", "“").replace("»", "”")
     return _hoa_dau(re.sub(r"\s+", " ", s).strip(" —-"))
@@ -424,6 +426,17 @@ def _la_mau_chung_luong(dong: List[Dict[str, str]], tk: str, ghep_cap: bool = Tr
 def _hoa_dau(s: str) -> str:
     s = re.sub(r"\s+", " ", str(s or "")).strip()
     return s[:1].upper() + s[1:] if s else s
+
+
+def _cat_ranh_gioi_tu(s: str, toi_da: int) -> str:
+    """Rút gọn ô bảng ở RANH GIỚI TỪ kèm «…» — cắt cứng `s[:110]` từng để lại «…(quy ước mất dấu là kh» trong Bảng 5.5
+    của thử nghiệm một nhánh (soát tay 08/12/2026). Chuỗi đủ ngắn thì giữ nguyên."""
+    s = str(s or "")
+    if len(s) <= toi_da:
+        return s
+    dau = s[:toi_da - 1]
+    cat = dau.rfind(" ")
+    return (dau[:cat] if cat > toi_da // 2 else dau).rstrip(" ,;:—-(") + "…"
 
 
 def _thuong_dau(s: str) -> str:
@@ -1773,7 +1786,11 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
         return []
     chinh = _phan_tich_chinh(nc)
     _ten, vt, ref = _thuoc_do(chinh, nc.thiet_ke)
-    cot = ["Phân tích", "Loại", "n", "Ước lượng (KTC 95%)", "So với phân tích chính"]
+    # 08/12/2026: thử nghiệm một nhánh — phân tích độ nhạy dùng cùng bộ máy `mo_hinh_mot_nhanh` (KTC chính xác
+    # Clopper–Pearson 90% hai phía, nhất quán với kiểm định một phía α = 0,05); tiêu đề cứng «KTC 95%» từng trái SAP.
+    mot_nhanh = nc.bien_the == "single_arm"
+    cot = ["Phân tích", "Loại", "n", "Ước lượng, % (KTC 90%)" if mot_nhanh else "Ước lượng (KTC 95%)",
+           "So với phân tích chính"]
     # 20/11/2026: dòng nhóm nhỏ từng lặp nguyên chuỗi «Tỷ lệ kết cục chính — … — <nhóm>» 9 lần (bảng khó đọc, forest
     # cắt 40 ký tự ⇒ 9 nhãn giống hệt). Phần chung đưa lên ghi chú/tên biểu đồ; mỗi dòng chỉ còn tên nhóm.
     mo_ta_nn = [_lam_sach_mo_ta(ngu_canh_nho, str(p.get("mo_ta") or p.get("id"))) for p in nn]
@@ -1787,7 +1804,7 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
     # tỷ số/hiệu số (soát 20/11/2026: Bảng 5.6 BTM ghi «cùng chiều» cho tỷ lệ từng nhóm).
     def _la_ty_le(p: Dict[str, Any], mo_ta: str) -> bool:
         ts_p = p.get("tham_so") or {}
-        if "ty_le" in ts_p:
+        if "ty_le" in ts_p or ts_p.get("loai_dac_thu") == "mot_nhanh":  # một nhánh: ước lượng là TỶ LỆ đáp ứng
             return True
         if ts_p.get("outcome_type") or ts_p.get("outcome"):
             return False
@@ -1801,10 +1818,11 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
         ty_le = False
         so_ty_so = f"{X} đến {X}"
     mo_ta_dn = [_lam_sach_mo_ta(ngu_canh_nho, str(p.get("mo_ta") or p.get("id"))) for p in dn]
-    dong = [[r[:110], "nhóm nhỏ", X, f"{X} ({X} – {X})",
+    dong = [[_cat_ranh_gioi_tu(r, 110), "nhóm nhỏ", X, f"{X} ({X} – {X})",
              so_ty_le if not dong_thuan and (ty_le or _la_ty_le(p, m)) else so_ty_so]
             for r, p, m in zip(rieng_nn, nn, mo_ta_nn)] + [
-        [m[:110], "độ nhạy", X, f"{X} ({X} – {X})", so_ty_le if not dong_thuan and _la_ty_le(p, m) else so_ty_so]
+        [_cat_ranh_gioi_tu(m, 110), "độ nhạy", X, f"{X} ({X} – {X})",
+         so_ty_le if not dong_thuan and _la_ty_le(p, m) else so_ty_so]
         for p, m in zip(dn, mo_ta_dn)]
     # KHÔNG tự khẳng định «kèm kiểm định tương tác»: câu cứng đó từng mâu thuẫn SAP của cả BTM («mô tả, không kiểm định
     # tương tác») lẫn C1a («không có số hạng tương tác định trước») — phản biện máy BTM 20/11/2026. Cách kiểm định nhóm
@@ -1813,6 +1831,10 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
     if dong_thuan:
         ghi.append("Mỗi dòng ước lượng lại độ chệch (hiệu trung bình A − B) kèm KTC 95% và hai giới hạn đồng thuận 95% "
                    "trên người thuộc nhóm hoặc thoả điều kiện của phân tích, đối chiếu với phân tích chính.")
+    if mot_nhanh:
+        ghi.append("Ước lượng là tỷ lệ đáp ứng kèm KTC chính xác Clopper–Pearson 90% hai phía (nhất quán với kiểm định "
+                   "một phía α = 0,05) tính như một giai đoạn trên người thoả điều kiện của phân tích — không suy luận "
+                   "theo thứ tự giai đoạn vì số người khác cỡ mẫu thiết kế.")
     cot_cuoi = {d[-1] for d in dong}
     if so_ty_le in cot_cuoi:
         ghi.append("Cột cuối: với tỷ lệ ghi chênh lệch (điểm phần trăm) so với ước lượng của phân tích chính"

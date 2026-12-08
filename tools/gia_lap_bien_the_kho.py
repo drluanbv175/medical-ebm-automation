@@ -4433,8 +4433,8 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
                              "kieu_ket_cuc": "lien_tuc"}},
                 {"id": "DN_danh_gia_duoc", "vai": "do_nhay", "sap_muc": "§9",
                  "sap_neo": "Chỉ người đánh giá được kết cục ở tháng 6",
-                 "mo_ta": ("Chỉ người đánh giá được kết cục ở tháng 6 — nhị thức chính xác một giai đoạn so với p0 = "
-                           "30% (quy ước mất dấu là không đáp ứng)"),
+                 "mo_ta": ("Chỉ người đánh giá được kết cục ở tháng 6 (bỏ người mất dấu) — nhị thức chính xác so với "
+                           "p0 = 30%"),
                  "tham_so": {"loai_dac_thu": "mot_nhanh", "outcome": "dap_ung", "p0": p["p0"],
                              "loc": "tai_kham_t6 == 1"}}]
     hs["dien_giai"] = {
