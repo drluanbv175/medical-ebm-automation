@@ -89,6 +89,20 @@ def test_dung_giai_doan_1_p_la_duoi_nhi_thuc():
     assert kq["p_thu_tu_giai_doan"] == pytest.approx(float(stats.binom.sf(3, 15, 0.30)), abs=1e-12)
 
 
+def test_bien_quy_tac_simon_x1_bang_r1_va_x_bang_r():
+    """Biên của quy tắc (2 đột biến sống sót 08/12/2026): dừng với ĐÚNG r1 người đáp ứng ⇒ p = P(X1 ≥ r1) của nhánh
+    dừng; đi hết hai giai đoạn với ĐÚNG r người đáp ứng ⇒ KHÔNG bác bỏ H0 (quy tắc x > r, không phải x ≥ r)."""
+    from scipy import stats
+
+    kq = M.phan_tich(_hang(5, 15, 0, 0), "y", 0.30, n1=15, r1=5, n_ke_hoach=46, r=18, giai_doan="gd")
+    assert kq["dung_giai_doan_1"] is True and kq["bac_bo_h0"] is False
+    assert kq["p_thu_tu_giai_doan"] == pytest.approx(float(stats.binom.sf(4, 15, 0.30)), abs=1e-12)
+    bang_r = M.phan_tich(_hang(6, 15, 12, 31), "y", 0.30, n1=15, r1=5, n_ke_hoach=46, r=18, giai_doan="gd")
+    assert bang_r["dung_giai_doan_1"] is False and bang_r["bac_bo_h0"] is False  # x = 18 = r
+    hon_r = M.phan_tich(_hang(6, 15, 13, 31), "y", 0.30, n1=15, r1=5, n_ke_hoach=46, r=18, giai_doan="gd")
+    assert hon_r["bac_bo_h0"] is True  # x = 19 > r
+
+
 def test_mot_giai_doan_nhi_thuc_chinh_xac_va_clopper_pearson():
     from scipy import stats
 
