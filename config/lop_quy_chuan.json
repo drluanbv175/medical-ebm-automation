@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "07/12/2026",
+ "cap_nhat": "08/12/2026",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -915,6 +915,106 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-07",
    "can_cu_ra_soat": "PubMed PMID 18436948: «GRADE: an emerging consensus on rating quality of evidence and strength of recommendations», BMJ 2008;336(7650):924-6, Guyatt GH và cs., GRADE Working Group; loạt hướng dẫn PMID 21195583 (J Clin Epidemiol 2011;64(4):383-94)."
+  },
+  {
+   "ma": "JBI-MES-2024-PCC",
+   "ten": "JBI Manual for Evidence Synthesis — chương 10 Scoping reviews, §10.2.3 (khung PCC: population, concept, context)",
+   "phien_ban": "JBI 2024 (Aromataris E và cs., chủ biên)",
+   "nguon": "https://doi.org/10.46658/JBIMES-24-01",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "JBI Manual for Evidence Synthesis",
+   "khop_can_cu": "JBI Manual for Evidence Synthesis",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "JBI Manual for Evidence Synthesis 2024 — §10.2.3 (PCC: population, concept, context)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-08",
+   "can_cu_ra_soat": "Crossref DOI 10.46658/JBIMES-24-01: «JBI Manual for Evidence Synthesis», JBI 2024, chủ biên Aromataris E, Lockwood C, Porritt K, Pilla B, Jordan Z, ISBN 9780648848820; chương 10 «Scoping reviews» DOI 10.46658/JBIMES-24-09 (Peters MDJ và cs.). Đã đọc §10.2.3 «Defining and aligning the objective/s and question/s» trên wiki chính thức jbi-global-wiki.refined.site (trang 355862687): «JBI suggests utilising the PCC (population, concept and context) approach»."
+  },
+  {
+   "ma": "SPIDER-2012",
+   "ten": "SPIDER — Sample, Phenomenon of Interest, Design, Evaluation, Research type (khung câu hỏi tổng hợp chứng cứ định tính)",
+   "phien_ban": "Cooke A, Smith D, Booth A 2012",
+   "nguon": "https://doi.org/10.1177/1049732312452938",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "SPIDER",
+   "khop_can_cu": "SPIDER",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "SPIDER (Cooke và cs. 2012)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-08",
+   "can_cu_ra_soat": "PubMed PMID 22829486 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Beyond PICO: the SPIDER tool for qualitative evidence synthesis», Qual Health Res 2012;22(10):1435-43, Cooke A, Smith D, Booth A."
+  },
+  {
+   "ma": "COMET-HANDBOOK-1.0",
+   "ten": "The COMET Handbook — phát triển và áp dụng bộ kết cục cốt lõi (core outcome set)",
+   "phien_ban": "Version 1.0 (Williamson PR và cs. 2017)",
+   "nguon": "https://doi.org/10.1186/s13063-017-1978-4",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "COMET Handbook",
+   "khop_can_cu": "COMET Handbook",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "COMET Handbook v1.0 (Williamson và cs. 2017)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-08",
+   "can_cu_ra_soat": "PubMed PMID 28681707 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «The COMET Handbook: version 1.0», Trials 2017;18(Suppl 3):280, Williamson PR, Altman DG, Bagley H và cs."
+  },
+  {
+   "ma": "ROBINSON-GAP-2011",
+   "ten": "Khung xác định và đặc trưng khoảng trống nghiên cứu từ tổng quan hệ thống (PICOS + lý do khoảng trống)",
+   "phien_ban": "Robinson KA, Saldanha IJ, McKoy NA 2011",
+   "nguon": "https://doi.org/10.1016/j.jclinepi.2011.06.009",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "Robinson KA",
+   "khop_can_cu": "Robinson",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "Robinson KA và cs. 2011 — khung xác định và đặc trưng khoảng trống nghiên cứu"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-08",
+   "can_cu_ra_soat": "PubMed PMID 21937195 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Development of a framework to identify research gaps from systematic reviews», J Clin Epidemiol 2011;64(12):1325-30, Robinson KA, Saldanha IJ, McKoy NA."
+  },
+  {
+   "ma": "LUND-EBR-2016",
+   "ten": "Towards evidence based research — câu hỏi nghiên cứu mới dựa trên tổng quan hệ thống hiện có",
+   "phien_ban": "Lund H và cs. 2016",
+   "nguon": "https://doi.org/10.1136/bmj.i5440",
+   "ap_dung_cong": [
+    "G0"
+   ],
+   "khop_co_so": "Lund H và cs",
+   "khop_can_cu": "Lund H",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/g0_quality_gate.py",
+     "chuoi": "Lund H và cs. 2016 — Towards evidence based research"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-08",
+   "can_cu_ra_soat": "PubMed PMID 27797786 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Towards evidence based research», BMJ 2016;355:i5440, Lund H, Brunnhuber K, Juhl C, Robinson K, Leenaars M và cs."
   }
  ],
  "ngay_cap_nhat": null,

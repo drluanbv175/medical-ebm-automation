@@ -24,12 +24,14 @@ import gate_contract as GC  # noqa: E402
 import run_g0_auto as G0A  # noqa: E402
 import run_g8_auto as G8A  # noqa: E402
 import run_pipeline as RP  # noqa: E402
-from test_g0_quality_gate_20260728 import _artifact_text, _checkpoint, _confirmed_g0_meta  # noqa: E402
+from test_g0_quality_gate_20260728 import T3_T4_DAT, _artifact_text, _checkpoint, _confirmed_g0_meta  # noqa: E402
 
 
 def _cham(g0: dict) -> dict:
+    # 08/12/2026 (G0-AUTO-09): T3/T4 đạt kiểm máy — đồ gá không dựng thư mục đề tài nên truyền kết quả kiểm.
     return G0Q.evaluate_g0_quality(checkpoint=_checkpoint(), meta={"gate_params": {"G0": g0}},
-                                   artifact_text=_artifact_text(), registry_check=_checkpoint().get("registry_check"))
+                                   artifact_text=_artifact_text(), registry_check=_checkpoint().get("registry_check"),
+                                   t3_t4_check=T3_T4_DAT)
 
 
 def _cau_hoi_xong_cho_pi() -> dict:
