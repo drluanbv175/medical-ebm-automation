@@ -9176,6 +9176,54 @@
    "cu": "    if _sap_bia_thuan_g7(sap):\n        return _khoi_bia_g7(sap)",
    "moi": "    pass",
    "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "G3C-CAPA-DONG-LOC",
+   "chot": "[chuẩn khoá] chỉ CAPA CHƯA đóng mới được quy lý do — CAPA đã đóng mà khâu còn hỏng ⇒ 🔴 KHOA_KHONG_DAT",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    mo = [c for c in ds if c.get(\"trang_thai\") not in _CAPA_DA_DONG]",
+   "moi": "    mo = list(ds)",
+   "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "G3C-CAPA-LIET-KE",
+   "chot": "[chuẩn khoá] CAPA phải LIỆT KÊ khâu (khau_phai_mo_lai ∪ pham_vi.cong ∪ ly_do_khong_mo) mới phân loại lại",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        if not m or m.group(1) not in capa or gate not in capa[m.group(1)][\"khau\"]:",
+   "moi": "        if not m or m.group(1) not in capa:",
+   "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "G3C-MOI-LY-DO",
+   "chot": "[chuẩn khoá] còn bất kỳ lý do 🔴 nào không phải CAPA ⇒ giữ KHOA_KHONG_DAT (không nới chuẩn)",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "            return None\n        ma_ly.append(m.group(1))",
+   "moi": "            continue\n        ma_ly.append(m.group(1))",
+   "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "G3C-KHAU-TRUOC",
+   "chot": "[chuẩn khoá] khâu trước trong cùng CAPA chưa khoá lại ⇒ ⏳ CHO_KHAU_TRUOC_CAPA (BTM G1/G3 chờ G0)",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "    if truoc:\n        loai = \"CHO_KHAU_TRUOC_CAPA\"",
+   "moi": "    if False:\n        loai = \"CHO_KHAU_TRUOC_CAPA\"",
+   "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "G3C-KET-CHUA-DO",
+   "chot": "[chuẩn khoá] khoá theo CAPA còn ô ⚪ ⇒ đề tài vẫn CHUA_DO (không giấu phần chưa đo)",
+   "tep": "tools/chuan_khoa.py",
+   "cu": " or any(x.get(\"chua_do\") for x in theo_capa):",
+   "moi": ":",
+   "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "G3C-GOV-VIEC-HE",
+   "chot": "[governor ⑭] PHAI_MO_LAI_THEO_CAPA là việc hệ (so_khoa mo theo CAPA), không phải vỡ khoá",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": ",\n                   \"PHAI_MO_LAI_THEO_CAPA\": \"viec_he\"}",
+   "moi": "}",
+   "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
   }
  ]
 }

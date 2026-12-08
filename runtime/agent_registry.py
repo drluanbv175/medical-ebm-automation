@@ -374,8 +374,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 08/12/2026: gộp nhánh chính (tới 8adb059d feat(governor): lớp thứ tư «yêu cầu hoàn thiện của bác sĩ»…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 08/12/2026: chép dieu-phoi-nghien-cuu từ nguồn gốc (kiểm toán khoá khi khâu trước đang sửa trong CAPA), sinh lại
+# manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "e0d347faa68544c15640f5ef19b5c5dc04898e1369b7f763625bd80dc66bed4b"
+    "6c0d5c1a35b529cd4f5d2d6416a7fd25ca1fc7166ce108adbca17630469f4235"
 )
 
 MINIMUM_AGENT_COUNT = 64
