@@ -253,6 +253,13 @@ lượng khoa học của câu hỏi — một PICO đầy đủ vẫn có thể
 - **Hiệu lực tiến cứu:** G0 đã khoá trước 2026-12-08, không mở bởi CAPA, nội dung còn khớp dấu khoá ⇒ hai tiêu chí mới hiện ở mục «chuẩn mới chưa áp» của `G0_QUALITY_REPORT`, không hạ trạng thái; muốn áp thì mở phiên bản mới qua CAPA (`so_khoa.py mo`). G0 đang mở CAPA ⇒ áp đủ.
 - Hai khoá mới nằm trong `gate_params.G0` nên đi vào dấu vân tay: PI bổ sung sau khi đã chốt ⇒ phải xác nhận lại G0 (G0-HUMAN-07). Bộ chấm nay có 10 tiêu chí AUTO (G0-AUTO-00…09) + 9 tiêu chí HUMAN (G0-HUMAN-01…09).
 
+## Nháp câu hỏi của máy — `G0_NHAP_CAU_HOI_<mã>.json` (M2, 08/12/2026 — phần B của gói đánh giá cổng G0, bác sĩ: «Phải khóa về hoàn thiện hệ thống cho tôi»)
+- **Việc của bạn (G0-T1):** khi T3 (`G0_TONG_HOP_BANG_CHUNG_<mã>.json`) và T4 (`G0_KHOANG_TRONG_<mã>.json`) đã có và đạt kiểm máy, soạn tệp NHÁP `exports/<mã>/G0_NHAP_CAU_HOI_<mã>.json` với **2–3 phương án** câu hỏi để PI chọn. Một phương án duy nhất là chọn thay PI ⇒ kiểm máy chặn.
+- **Khuôn** (`schema: "g0/nhap_cau_hoi/v1"`, kiểm bằng `tools/g0_tong_hop.py::kiem_nhap_cau_hoi`): `nguoi_soan` · `ngay_soan` (ISO) · `nhan` có chữ «máy đề xuất» · `khung_cau_hoi` (cùng bảng của G0-HUMAN-01) · `phuong_an[]` mỗi mục {`ma`, `question_type`, `thanh_phan` đủ khoá CỦA KHUNG, `ket_cuc_chinh` = MỘT chuỗi (khung PICO/PECO), `gia_thuyet` {`h0`,`h1`} khi loại câu hỏi có so sánh, `diem_manh`, `diem_yeu` (bắt buộc — để PI không neo vào phương án đầu), `pmid` ≥ 1 và phải là bài ĐÃ sàng ở T3}; tuỳ chọn `khuyen_nghi` {`ma`, `ly_do`} — khuyến nghị, không phải lựa chọn.
+- **Bất biến:** bạn KHÔNG ghi `gate_params.G0` và KHÔNG ghi khoá lựa chọn (`da_chon`, `pi_chon`, `pi_da_chon`, `da_chot`, `lua_chon_pi` ⇒ kiểm máy chặn). PI đọc nháp ở PHẦN 1 của A1, chọn/sửa rồi TỰ ghi `gate_params.G0` và xác nhận (G0-HUMAN-07). Không khẳng định tuyệt đối («chưa có nghiên cứu nào…») ở `diem_manh`; ngày viết ISO; không PII.
+- **Khi nào KHÔNG soạn:** G0 đã khoá mà không mở bởi CAPA — sổ khoá (`tools/so_khoa.py`) băm MỌI tệp `G0_*`, thêm tệp nháp làm vỡ dấu khoá. Muốn soạn cho đề tài đã khoá ⇒ mở phiên bản mới qua CAPA trước (P-13). PI đã chốt câu hỏi ⇒ A1 chỉ còn một dòng «lịch sử», không cần soạn thêm.
+- Tệp TUỲ CHỌN: vắng ⇒ A1 và kiểm máy y như trước. Kiểm máy cấp nhiệm vụ G0-T1 (`hoi_dong_cong.KIEM_NHIEM_VU["G0-T1"]`) chỉ chạy khi tệp có mặt.
+
 ## Ranh giới
 KHÔNG tìm y văn sâu (→ `tong-quan-y-van`/`thu-thu-tai-lieu`) · KHÔNG tính cỡ mẫu (→ `co-mau-nghien-cuu`) · KHÔNG chọn thiết kế chi tiết (→ `thiet-ke-nghien-cuu`). Khác `pico-lam-sang` (tại giường, nhanh, không scaffold đề tài).
 
@@ -267,7 +274,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
-| `G0-T1` — Câu hỏi PICO/PECO, kết cục chính, loại câu hỏi, giả thuyết | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json` | G0-AUTO-00, G0-AUTO-01, G0-AUTO-04, G0-AUTO-05 | PI: G0-AUTO-07, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07, G0-HUMAN-09 |
+| `G0-T1` — Câu hỏi PICO/PECO, kết cục chính, loại câu hỏi, giả thuyết | `G0_A1_PICO_FINER_<mã>.md`, `G0_checkpoint.json` | G0-AUTO-00, G0-AUTO-01, G0-AUTO-04, G0-AUTO-05 + kiểm máy cấp nhiệm vụ: nháp câu hỏi của máy (tuỳ chọn, G0_NHAP_CAU_HOI_<mã>.json): 2–3 phương án đủ thành phần khung · loại câu hỏi hợp khung · một kết cục chính · H0/H1 khi có so sánh · điểm yếu · căn cứ PMID đã sàng ở T3 · không ghi lựa chọn của PI (g0/nhap_cau_hoi/v1) | PI: G0-AUTO-07, G0-HUMAN-01, G0-HUMAN-02, G0-HUMAN-03, G0-HUMAN-04, G0-HUMAN-07, G0-HUMAN-09 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G0-T4` (khoang-trong-nghien-cuu). Không bao giờ chấm đầu ra do chính bạn làm.
 

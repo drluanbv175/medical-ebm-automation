@@ -954,8 +954,11 @@ def generate_a1_artifact(topic: str, study_name: str, queries: dict,
     _dong_pico_dau = ("> PICO, giả thuyết và FINER ĐÃ được PI chốt — PHẦN 1/1b/2 hiển thị giá trị đã chốt (chỉ đọc); "
                       "khung soạn lần đầu được ẩn.\n" if _an_khung else
                       "> **Hệ KHÔNG suy ra PICO.** Mọi ô P/I/C/O bên dưới là chỗ TRỐNG — bác sĩ phải tự viết.\n")
+    # 08/12/2026 (M2): nháp câu hỏi của máy (`G0_NHAP_CAU_HOI_<mã>.json`, tuỳ chọn) — tệp vắng ⇒ "" (A1 y như trước);
+    # PI đã chốt ⇒ một dòng ghi nháp chỉ còn là lịch sử. Máy KHÔNG ghi gate_params.G0.
+    khoi_nhap_cau_hoi = GT.khoi_nhap_cau_hoi(out_dir, study_name, da_chot=_an_khung)
     if _an_khung:
-        phan_1 = ("## PHẦN 1 — PICO / PECO (đã chốt — chỉ đọc)\n\n" + khoi_pico_chot
+        phan_1 = ("## PHẦN 1 — PICO / PECO (đã chốt — chỉ đọc)\n\n" + khoi_nhap_cau_hoi + khoi_pico_chot
                   + f"\n**Topic đề tài:** {topic}\n**Truy vấn PubMed:** `{queries.get('base', topic)}`\n\n"
                   "> Sửa PICO thì sửa `study_meta.json → gate_params.G0` rồi PI chốt lại (G0-HUMAN-07).\n\n")
     else:
@@ -965,7 +968,7 @@ def generate_a1_artifact(topic: str, study_name: str, queries: dict,
 **Topic đề tài:** {topic}
 **Truy vấn PubMed:** `{queries.get('base', topic)}`
 
-```
+{khoi_nhap_cau_hoi}```
 ═══════════════════════════════════════════════════════
 CÂU HỎI NGHIÊN CỨU (dự thảo — bác sĩ điều chỉnh):
 "Ở [P — điền], [I/E — điền] có liên quan đến / dẫn đến

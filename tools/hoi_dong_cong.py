@@ -2369,6 +2369,22 @@ def _kiem_sap_rct(out_dir: Path, study: str) -> List[str]:
     return [f"SAP {m}" for m in con if m.startswith(("§13", "§14", "§15"))]
 
 
+def _kiem_nhap_cau_hoi_g0(out_dir: Path, study: str) -> List[str]:
+    """G0-T1 — `G0_NHAP_CAU_HOI_<mã>.json` (M2, 08/12/2026) theo ĐÚNG `g0_tong_hop.kiem_nhap_cau_hoi` mà bộ sinh A1
+    dùng: 2–3 phương án đủ thành phần khung, loại câu hỏi hợp khung, một kết cục chính, H0/H1 khi có so sánh, điểm yếu,
+    căn cứ PMID đã sàng ở T3; không ghi lựa chọn của PI. Tệp TUỲ CHỌN — vắng ⇒ không có việc (đề tài cũ/đã khoá như
+    trước); có mà hỏng ⇒ việc của `cau-hoi-nghien-cuu`."""
+    import g0_tong_hop as GT  # noqa: PLC0415
+
+    du_lieu, loi_doc = GT.doc(out_dir, GT.TEP_NHAP_CAU_HOI, study)
+    if loi_doc:
+        return [loi_doc]
+    if du_lieu is None:
+        return []
+    t3, _ = GT.doc(out_dir, GT.TEP_TONG_HOP, study)
+    return GT.kiem_nhap_cau_hoi(du_lieu, GT.pmid_da_sang(t3) if t3 is not None else None)
+
+
 def _kiem_tong_hop_g0(out_dir: Path, study: str) -> List[str]:
     """G0-T3 — `G0_TONG_HOP_BANG_CHUNG_<mã>.json` theo ĐÚNG `tools/g0_tong_hop.kiem_tong_hop` mà bộ sinh A1 dùng: sàng
     lọc ĐỦ mọi PMID nền của checkpoint, nguồn bổ sung có PMID/DOI + cách tìm, tóm lược dẫn PMID liên quan trực tiếp,
@@ -2410,6 +2426,9 @@ def _kiem_khoang_trong_g0(out_dir: Path, study: str) -> List[str]:
 # trạng thái cổng; lỗi ⇒ việc của agent nhiệm vụ trong bảng trách nhiệm. Chỉ kiểm CẤU TRÚC — chất lượng nội dung (đủ
 # biến cho câu hỏi/DAG…) vẫn do đánh giá chéo bảo đảm.
 KIEM_NHIEM_VU: Dict[str, Tuple[str, Any]] = {
+    "G0-T1": ("nháp câu hỏi của máy (tuỳ chọn, G0_NHAP_CAU_HOI_<mã>.json): 2–3 phương án đủ thành phần khung · loại "
+              "câu hỏi hợp khung · một kết cục chính · H0/H1 khi có so sánh · điểm yếu · căn cứ PMID đã sàng ở T3 · "
+              "không ghi lựa chọn của PI (g0/nhap_cau_hoi/v1)", _kiem_nhap_cau_hoi_g0),
     "G0-T3": ("tổng hợp bằng chứng: sàng lọc đủ mọi PMID nền · nguồn bổ sung có cách tìm · tóm lược dẫn PMID liên quan "
               "trực tiếp · đã kiểm rút bài", _kiem_tong_hop_g0),
     "G0-T4": ("khoảng trống: bảng guideline/văn bản quy phạm · phát biểu 1–2 câu không tuyệt đối hoá · loại + mức tính "

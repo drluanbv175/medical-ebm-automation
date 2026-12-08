@@ -10488,6 +10488,198 @@
    "cu": "                                       \"prediction_model/economic/measurement/screening \"",
    "moi": "                                       \"prediction_model \"",
    "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-NHAN",
+   "chot": "[M2] nháp phải ghi «máy đề xuất»",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if NHAN_MAY_DE_XUAT not in _chuoi(du_lieu.get(\"nhan\")).lower():",
+   "moi": "    if False and NHAN_MAY_DE_XUAT not in _chuoi(du_lieu.get(\"nhan\")).lower():",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-LUA-CHON-PI",
+   "chot": "[M2] máy không ghi khoá lựa chọn của PI",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "_KHOA_LUA_CHON_PI = (\"da_chon\", \"pi_chon\", \"pi_da_chon\", \"da_chot\", \"lua_chon_pi\")",
+   "moi": "_KHOA_LUA_CHON_PI = (\"pi_da_chon\", \"da_chot\", \"lua_chon_pi\")",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-SO-PHUONG-AN",
+   "chot": "[M2] cần ≥ 2 phương án (một phương án = chọn thay PI)",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "SO_PHUONG_AN = (2, 3)",
+   "moi": "SO_PHUONG_AN = (1, 3)",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-SO-PHUONG-AN-TRAN",
+   "chot": "[M2] tối đa 3 phương án",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "SO_PHUONG_AN = (2, 3)",
+   "moi": "SO_PHUONG_AN = (2, 4)",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-KHUNG-LA",
+   "chot": "[M2] khung lạ bị bắt",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        loi.append(f\"{nhan}: «khung_cau_hoi» «{khung}» không thuộc {', '.join(G0Q.KHUNG_CAU_HOI)}\")\n",
+   "moi": "        pass\n",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-TRUNG-MA",
+   "chot": "[M2] trùng mã phương án bị bắt",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        elif ma in ma_hop_le:\n            loi.append(f\"{nhan}: {ten} trùng mã với phương án trước\")\n",
+   "moi": "        elif ma in ma_hop_le:\n            pass\n",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-THANH-PHAN",
+   "chot": "[M2] đủ thành phần CỦA KHUNG",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        thieu = [k for k, _ in truong if not _chuoi(tp.get(k))]",
+   "moi": "        thieu = [k for k, _ in truong[:1] if not _chuoi(tp.get(k))]",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-LOAI-CAU-HOI",
+   "chot": "[M2] loại câu hỏi thuộc bảng dùng chung",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if qt not in G0Q._QUESTION_TYPES_CHAP_NHAN:",
+   "moi": "        if qt is not None and qt not in G0Q._QUESTION_TYPES_CHAP_NHAN:",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-KHUNG-LOAI",
+   "chot": "[M2] PCC/SPIDER không hợp loại có so sánh (cùng luật G0-HUMAN-01)",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        elif khung in G0Q._KHUNG_KHONG_SO_SANH and qt in G0Q._QUESTION_TYPES_CO_GIA_THUYET:",
+   "moi": "        elif khung in (\"spider\",) and qt in G0Q._QUESTION_TYPES_CO_GIA_THUYET:",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-KET-CUC-MOT",
+   "chot": "[M2] một kết cục chính (chuỗi) cho PICO/PECO",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if khung in (\"pico\", \"peco\") and not _chuoi(pa.get(\"ket_cuc_chinh\")):",
+   "moi": "        if khung in (\"pico\", \"peco\") and not pa.get(\"ket_cuc_chinh\"):",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-GIA-THUYET",
+   "chot": "[M2] H0 và H1 khi có so sánh",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            if not (_chuoi(gt.get(\"h0\")) and _chuoi(gt.get(\"h1\"))):",
+   "moi": "            if not (_chuoi(gt.get(\"h0\")) or _chuoi(gt.get(\"h1\"))):",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-DIEM-YEU",
+   "chot": "[M2] điểm yếu bắt buộc",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if not _chuoi(pa.get(\"diem_yeu\")):",
+   "moi": "        if not pa.get(\"diem_yeu\"):",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-TUYET-DOI",
+   "chot": "[M2] không khẳng định tuyệt đối ở điểm mạnh",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        m = _TUYET_DOI.search(_chuoi(pa.get(\"diem_manh\")))",
+   "moi": "        m = None",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-PMID-DANG",
+   "chot": "[M2] PMID căn cứ đúng dạng",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if not pm or any(not _PMID.match(x) for x in pm):",
+   "moi": "        if not pm:",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-PMID-T3",
+   "chot": "[M2] PMID căn cứ phải đã sàng ở T3",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            ngoai = [x for x in pm if x not in tap_t3]",
+   "moi": "            ngoai = []",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-TRUNG-NOI-DUNG",
+   "chot": "[M2] hai phương án trùng nội dung bị bắt",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            if khoa in da_thay:",
+   "moi": "            if khoa in da_thay and False:",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-KHUYEN-NGHI",
+   "chot": "[M2] khuyến nghị trỏ đúng mã + có lý do",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if not isinstance(kn, dict) or _chuoi(str(kn.get(\"ma\") or \"\")) not in ma_hop_le or not _chuoi(kn.get(\"ly_do\")):",
+   "moi": "        if not isinstance(kn, dict):",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-PII",
+   "chot": "[M2] quét PII/ngày dd/mm/yyyy trên nháp",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "                       \"lựa chọn; PI vẫn chọn\")\n    _quet_pii(nhan, du_lieu, loi)\n",
+   "moi": "                       \"lựa chọn; PI vẫn chọn\")\n",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-KHOI-VANG",
+   "chot": "[M2] tệp vắng ⇒ khối rỗng (A1 như trước)",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        return f\"> ⚠ {loi_doc}\\n\\n\" if loi_doc else \"\"",
+   "moi": "        return f\"> ⚠ {loi_doc}\\n\\n\" if loi_doc else \"> Chưa có nháp câu hỏi.\\n\"",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-KHOI-DA-CHOT",
+   "chot": "[M2] PI đã chốt ⇒ chỉ dòng lịch sử",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if da_chot:\n        return (f\"> Nháp câu hỏi của máy",
+   "moi": "    if False:\n        return (f\"> Nháp câu hỏi của máy",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-KHOI-CANH-BAO",
+   "chot": "[M2] A1 hiện lỗi cấu trúc của nháp",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        ra += [\"> ⚠ Nháp câu hỏi còn lỗi cấu trúc — sửa rồi dựng lại A1:\"] + [f\"> - {x}\" for x in loi] + [\"\"]",
+   "moi": "        pass",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-HD-KIEM",
+   "chot": "[M2] kiểm máy G0-T1 nối vào bảng trách nhiệm",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "              \"không ghi lựa chọn của PI (g0/nhap_cau_hoi/v1)\", _kiem_nhap_cau_hoi_g0),",
+   "moi": "              \"không ghi lựa chọn của PI (g0/nhap_cau_hoi/v1)\", lambda _o, _s: []),",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-HD-T3",
+   "chot": "[M2] kiểm máy G0-T1 đối chiếu PMID T3",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "    return GT.kiem_nhap_cau_hoi(du_lieu, GT.pmid_da_sang(t3) if t3 is not None else None)",
+   "moi": "    return GT.kiem_nhap_cau_hoi(du_lieu, None)",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M2-A1-CHEN",
+   "chot": "[M2] A1 chèn khối nháp vào PHẦN 1 khi chưa chốt",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "`{queries.get('base', topic)}`\n\n{khoi_nhap_cau_hoi}```",
+   "moi": "`{queries.get('base', topic)}`\n\n```",
+   "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
   }
  ]
 }

@@ -37,6 +37,16 @@ SCHEMA_TONG_HOP = "g0/tong_hop_bang_chung/v1"
 #: `g0_quality_gate.TIEU_CHI_CHUAN_MOI`).
 SCHEMA_KHOANG_TRONG = "g0/khoang_trong/v2"
 SCHEMA_KHOANG_TRONG_CU = ("g0/khoang_trong/v1",)
+#: 08/12/2026 (M2 của gói đánh giá cổng G0): NHÁP câu hỏi của agent `cau-hoi-nghien-cuu` — 2–3 phương án để PI CHỌN và
+#: sửa rồi TỰ ghi `gate_params.G0`. Tệp TUỲ CHỌN: vắng ⇒ A1 và kiểm máy y như trước (đề tài cũ/đã khoá không đổi).
+#: Máy/agent KHÔNG ghi `gate_params`, KHÔNG đánh dấu phương án «đã chọn» — câu hỏi là quyết định của PI (phân vai).
+TEP_NHAP_CAU_HOI = "G0_NHAP_CAU_HOI_{study}.json"
+SCHEMA_NHAP_CAU_HOI = "g0/nhap_cau_hoi/v1"
+NHAN_MAY_DE_XUAT = "máy đề xuất"
+#: Số phương án: ≥ 2 để PI có lựa chọn thật (một phương án duy nhất = máy chọn thay, neo quyết định); ≤ 3 để đọc được.
+SO_PHUONG_AN = (2, 3)
+#: Khoá gốc thể hiện LỰA CHỌN của PI — máy không được ghi (lựa chọn chỉ sống ở `gate_params.G0` do PI ghi).
+_KHOA_LUA_CHON_PI = ("da_chon", "pi_chon", "pi_da_chon", "da_chot", "lua_chon_pi")
 
 LIEN_QUAN = ("truc_tiep", "gian_tiep", "khong")
 NHAN_LIEN_QUAN = {"truc_tiep": "trực tiếp", "gian_tiep": "gián tiếp", "khong": "không liên quan"}
@@ -628,4 +638,143 @@ def khoi_nhap_finer(out_dir: Optional[Path], study: str) -> str:
           "`gate_params.G0.finer_*`, mỗi khoá một câu «ĐẠT — <lý do>»):**", ""]
     for k in FINER_KHOA:
         ra.append(f"- `{k}`: {_o(finer.get(k))}")
+    return "\n".join(ra) + "\n"
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# M2 (08/12/2026) — nháp câu hỏi của máy: `G0_NHAP_CAU_HOI_<mã>.json` (agent `cau-hoi-nghien-cuu`, nhiệm vụ G0-T1)
+# ════════════════════════════════════════════════════════════════════════════
+
+def kiem_nhap_cau_hoi(du_lieu: Any, pmid_t3: Optional[Iterable[Any]] = None) -> List[str]:
+    """G0-T1 — lỗi cấu trúc của nháp câu hỏi (rỗng = đạt).
+
+    Mỗi phương án đủ thành phần CỦA KHUNG (cùng bảng `g0_quality_gate.KHUNG_CAU_HOI` mà G0-HUMAN-01 chấm), loại câu
+    hỏi thuộc bảng dùng chung, khung hợp loại (PCC/SPIDER không dùng cho câu hỏi có so sánh — cùng luật G0-HUMAN-01),
+    MỘT kết cục chính (khung PICO/PECO), giả thuyết H0/H1 khi loại câu hỏi có so sánh, điểm yếu nêu rõ (giảm neo vào
+    phương án đầu), căn cứ PMID — có T3 thì phải là bài ĐÃ sàng ở T3 (`pmid_da_sang`), không phải PMID nhớ."""
+    import g0_quality_gate as G0Q  # noqa: PLC0415 — import lười: g0_quality_gate import mô-đun này ở cấp mô-đun
+    import skill_standards as S  # noqa: PLC0415
+
+    nhan = "nháp câu hỏi G0-T1"
+    if not isinstance(du_lieu, dict):
+        return [f"{nhan}: không phải object JSON"]
+    loi: List[str] = []
+    _kiem_dau(du_lieu, SCHEMA_NHAP_CAU_HOI, nhan, loi)
+    if NHAN_MAY_DE_XUAT not in _chuoi(du_lieu.get("nhan")).lower():
+        loi.append(f"{nhan}: «nhan» phải ghi rõ «{NHAN_MAY_DE_XUAT}» — người đọc phân biệt được nháp của máy với "
+                   "câu hỏi PI đã chốt")
+    co_chon = [k for k in _KHOA_LUA_CHON_PI if k in du_lieu]
+    if co_chon:
+        loi.append(f"{nhan}: có khoá «{', '.join(co_chon)}» — máy KHÔNG ghi lựa chọn của PI; PI chọn rồi TỰ ghi "
+                   "gate_params.G0 (G0-HUMAN-07)")
+    khung = _chuoi(str(du_lieu.get("khung_cau_hoi") or G0Q.KHUNG_MAC_DINH)).lower()
+    truong = G0Q.KHUNG_CAU_HOI.get(khung)
+    if not truong:
+        loi.append(f"{nhan}: «khung_cau_hoi» «{khung}» không thuộc {', '.join(G0Q.KHUNG_CAU_HOI)}")
+        truong = ()
+    ds = du_lieu.get("phuong_an")
+    if not isinstance(ds, list) or not SO_PHUONG_AN[0] <= len(ds) <= SO_PHUONG_AN[1]:
+        loi.append(f"{nhan}: «phuong_an» cần {SO_PHUONG_AN[0]}–{SO_PHUONG_AN[1]} phương án — một phương án là máy "
+                   "chọn thay PI")
+        ds = ds if isinstance(ds, list) else []
+    tap_t3 = {str(x).strip() for x in pmid_t3} if pmid_t3 is not None else None
+    da_thay: Dict[str, str] = {}
+    ma_hop_le: List[str] = []
+    for i, pa in enumerate(ds, 1):
+        if not isinstance(pa, dict):
+            loi.append(f"{nhan}: phuong_an[{i}] không phải object")
+            continue
+        ma = _chuoi(str(pa.get("ma") or ""))
+        ten = f"phuong_an[{i}]" + (f" «{ma}»" if ma else "")
+        if not ma:
+            loi.append(f"{nhan}: {ten} thiếu «ma»")
+        elif ma in ma_hop_le:
+            loi.append(f"{nhan}: {ten} trùng mã với phương án trước")
+        else:
+            ma_hop_le.append(ma)
+        tp = pa.get("thanh_phan") if isinstance(pa.get("thanh_phan"), dict) else {}
+        thieu = [k for k, _ in truong if not _chuoi(tp.get(k))]
+        if thieu:
+            loi.append(f"{nhan}: {ten} thiếu thành phần khung {khung.upper()}: {', '.join(thieu)}")
+        qt = S.chuan_hoa_question_type(pa.get("question_type"))
+        if qt not in G0Q._QUESTION_TYPES_CHAP_NHAN:
+            loi.append(f"{nhan}: {ten} «question_type» «{_chuoi(str(pa.get('question_type') or ''))}» không thuộc "
+                       f"{', '.join(sorted(G0Q._QUESTION_TYPES_CHAP_NHAN))}")
+        elif khung in G0Q._KHUNG_KHONG_SO_SANH and qt in G0Q._QUESTION_TYPES_CO_GIA_THUYET:
+            loi.append(f"{nhan}: {ten} khung {khung.upper()} không có thành phần so sánh/kết cục — không hợp loại câu "
+                       f"hỏi «{qt}» (dùng PICO/PECO; cùng luật G0-HUMAN-01)")
+        if khung in ("pico", "peco") and not _chuoi(pa.get("ket_cuc_chinh")):
+            loi.append(f"{nhan}: {ten} «ket_cuc_chinh» phải là MỘT kết cục (một chuỗi), không phải danh sách")
+        if qt in G0Q._QUESTION_TYPES_CO_GIA_THUYET:
+            gt = pa.get("gia_thuyet") if isinstance(pa.get("gia_thuyet"), dict) else {}
+            if not (_chuoi(gt.get("h0")) and _chuoi(gt.get("h1"))):
+                loi.append(f"{nhan}: {ten} loại «{qt}» có so sánh ⇒ cần «gia_thuyet» {{h0, h1}}")
+        if not _chuoi(pa.get("diem_yeu")):
+            loi.append(f"{nhan}: {ten} thiếu «diem_yeu» — mỗi phương án nêu điểm yếu để PI cân nhắc, không neo vào "
+                       "phương án đầu")
+        m = _TUYET_DOI.search(_chuoi(pa.get("diem_manh")))
+        if m:
+            loi.append(f"{nhan}: {ten} khẳng định tuyệt đối «{m.group(0)}» ở «diem_manh» — hạ về đúng phạm vi đã tra")
+        pm = pa.get("pmid")
+        pm = [_chuoi(str(x)) for x in pm] if isinstance(pm, list) else []
+        if not pm or any(not _PMID.match(x) for x in pm):
+            loi.append(f"{nhan}: {ten} «pmid» cần ≥ 1 PMID đúng dạng làm căn cứ")
+        elif tap_t3 is not None:
+            ngoai = [x for x in pm if x not in tap_t3]
+            if ngoai:
+                loi.append(f"{nhan}: {ten} PMID {', '.join(ngoai)} chưa được sàng ở T3 (G0_TONG_HOP_BANG_CHUNG) — căn "
+                           "cứ phải là bài đã đọc, không phải PMID nhớ")
+        khoa = json.dumps({"tp": {k: _chuoi(tp.get(k)).lower() for k, _ in truong}, "qt": qt}, ensure_ascii=False,
+                          sort_keys=True)
+        if any(_chuoi(tp.get(k)) for k, _ in truong):
+            if khoa in da_thay:
+                loi.append(f"{nhan}: {ten} trùng nội dung với phương án «{da_thay[khoa]}» — phương án phải khác nhau")
+            else:
+                da_thay[khoa] = ma or str(i)
+    kn = du_lieu.get("khuyen_nghi")
+    if kn is not None:
+        if not isinstance(kn, dict) or _chuoi(str(kn.get("ma") or "")) not in ma_hop_le or not _chuoi(kn.get("ly_do")):
+            loi.append(f"{nhan}: «khuyen_nghi» (tuỳ chọn) cần {{ma ∈ mã phương án, ly_do}} — khuyến nghị không phải "
+                       "lựa chọn; PI vẫn chọn")
+    _quet_pii(nhan, du_lieu, loi)
+    return loi
+
+
+def khoi_nhap_cau_hoi(out_dir: Optional[Path], study: str, da_chot: bool = False) -> str:
+    """Khối A1 trình bày nháp câu hỏi. Tệp vắng ⇒ "" (A1 y như trước — tệp tuỳ chọn); PI đã chốt G0 ⇒ một dòng ghi
+    nháp chỉ còn là lịch sử (câu hỏi đã chốt hiển thị ở khối chỉ đọc)."""
+    du_lieu, loi_doc = doc(out_dir, TEP_NHAP_CAU_HOI, study) if out_dir else (None, None)
+    ten = TEP_NHAP_CAU_HOI.format(study=study)
+    if du_lieu is None:
+        return f"> ⚠ {loi_doc}\n\n" if loi_doc else ""
+    if da_chot:
+        return (f"> Nháp câu hỏi của máy (`{ten}`) chỉ còn là lịch sử — PI ĐÃ chốt câu hỏi ở "
+                "`gate_params.G0` (khối chỉ đọc bên dưới).\n\n")
+    t3, _ = doc(out_dir, TEP_TONG_HOP, study) if out_dir else (None, None)
+    loi = kiem_nhap_cau_hoi(du_lieu, pmid_da_sang(t3) if t3 is not None else None)
+    khung = _chuoi(str(du_lieu.get("khung_cau_hoi") or "pico")).lower()
+    ra = [f"### Nháp câu hỏi — **{NHAN_MAY_DE_XUAT.upper()}** (`{ten}`, soạn bởi `{_o(du_lieu.get('nguoi_soan'))}` "
+          f"ngày {_o(du_lieu.get('ngay_soan'))})", "",
+          "> Đây KHÔNG phải câu hỏi đã chốt. PI đọc, chọn hoặc sửa một phương án rồi TỰ ghi "
+          "`study_meta.json → gate_params.G0` (G0-HUMAN-01…07). Máy không ghi `gate_params`.", "",
+          f"Khung: **{_o(khung.upper())}**", ""]
+    for pa in du_lieu.get("phuong_an") or []:
+        if not isinstance(pa, dict):
+            continue
+        tp = pa.get("thanh_phan") if isinstance(pa.get("thanh_phan"), dict) else {}
+        gt = pa.get("gia_thuyet") if isinstance(pa.get("gia_thuyet"), dict) else {}
+        ra += [f"**Phương án {_o(pa.get('ma'))}** — loại câu hỏi `{_o(pa.get('question_type'))}`", ""]
+        ra += [f"- {_o(k)}: {_o(v)}" for k, v in tp.items()]
+        if _chuoi(pa.get("ket_cuc_chinh")):
+            ra.append(f"- Kết cục chính (một): {_o(pa.get('ket_cuc_chinh'))}")
+        if gt:
+            ra.append(f"- H0: {_o(gt.get('h0'))} · H1: {_o(gt.get('h1'))}")
+        ra += [f"- Điểm mạnh: {_o(pa.get('diem_manh'))}", f"- Điểm yếu: {_o(pa.get('diem_yeu'))}",
+               "- Căn cứ: " + (", ".join(f"PMID {_o(x)}" for x in pa.get("pmid") or []) or "—"), ""]
+    kn = du_lieu.get("khuyen_nghi") if isinstance(du_lieu.get("khuyen_nghi"), dict) else None
+    if kn:
+        ra += [f"**Khuyến nghị của máy (không phải lựa chọn):** phương án {_o(kn.get('ma'))} — {_o(kn.get('ly_do'))}",
+               ""]
+    if loi:
+        ra += ["> ⚠ Nháp câu hỏi còn lỗi cấu trúc — sửa rồi dựng lại A1:"] + [f"> - {x}" for x in loi] + [""]
     return "\n".join(ra) + "\n"

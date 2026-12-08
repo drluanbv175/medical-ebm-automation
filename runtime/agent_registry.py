@@ -383,8 +383,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 08/12/2026: chuẩn G0-2026.2 + M3 — khối dạy cau-hoi-nghien-cuu · khoang-trong-nghien-cuu · dieu-phoi-g0 · dieu-phoi-g1
 # · _NGUYEN-TAC-DUYET chép nguyên văn từ repo gốc, khối trách nhiệm sinh lại (PHAN_CONG thêm G0-AUTO-09 → G0-T4,
 # G0-HUMAN-09 → PI@G0-T1); gộp nhánh chính tới 162ac664 — scripts/regenerate_agent_manifest.py.
+# 08/12/2026: M2 nháp câu hỏi của máy — khối dạy cau-hoi-nghien-cuu · dieu-phoi-g0 chép nguyên văn từ repo gốc, khối
+# trách nhiệm sinh lại (KIEM_NHIEM_VU thêm G0-T1) — scripts/regenerate_agent_manifest.py.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "d8d1e46e4e40ca67572d2a75fe2c8a2683ee62ff3f9c8a469700b6a21d314657"
+    "9d781b8a4a18f58f73141268535312f63e0be7e6accab9edfb91ba1881f70a39"
 )
 
 MINIMUM_AGENT_COUNT = 64
