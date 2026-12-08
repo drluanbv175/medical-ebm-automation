@@ -9136,6 +9136,46 @@
    "cu": "\"pmid\": \"18436948\"",
    "moi": "\"pmid\": \"21195583\"",
    "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
+  },
+  {
+   "ma": "BIA-SAP16-THUAN",
+   "chot": "[BIA §16] «Loại phân tích» chỉ BIA ⇒ khuôn ISPOR BIA GPP II, không khuôn CEA",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    return \"BIA\" in loai and not (loai & {\"CEA\", \"CUA\", \"CBA\"})",
+   "moi": "    return False",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-CALC-KICH-BAN-HIEN-TAI",
+   "chot": "[BIA] kịch bản hiện tại dùng tỷ lệ uc_t (không phải u_t của kịch bản mới)",
+   "tep": "tools/health_econ_calc.py",
+   "cu": "        c_cur_kb = n_t * (uc_t * cost_new + (1 - uc_t) * cost_current)",
+   "moi": "        c_cur_kb = n_t * (u_t * cost_new + (1 - u_t) * cost_current)",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-G6-CHAY-TU-CHOI",
+   "chot": "[BIA G6] phan_tich_thiet_ke_dac_thu từ chối kinh_te khi SAP §16 là BIA thuần",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if loai == \"kinh_te\" and sap_bia_thuan(thu_muc_de_tai(study), study):",
+   "moi": "    if False and sap_bia_thuan(thu_muc_de_tai(study), study):",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-G6-KIEM-DAC-TA",
+   "chot": "[BIA G6] chay_sap_g6 kiem báo lỗi đặc tả kinh_te khi SAP §16 là BIA thuần",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            if ts[\"loai_dac_thu\"] == \"kinh_te\" and PTD.sap_bia_thuan(d, d.name, goc_so_cai):",
+   "moi": "            if False:",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-G7-PHUONG-PHAP",
+   "chot": "[BIA G7] phương pháp chép §16 BIA, không khối CHEERS",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if _sap_bia_thuan_g7(sap):\n        return _khoi_bia_g7(sap)",
+   "moi": "    pass",
+   "test": "tests/test_bia_sap_g6_20261208.py"
   }
  ]
 }
