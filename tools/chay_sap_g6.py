@@ -499,6 +499,8 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         elif ts.get("loai_dac_thu"):
             import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
 
+            if ts["loai_dac_thu"] == "kinh_te" and PTD.sap_bia_thuan(d, d.name, goc_so_cai):
+                loi.append(f"{pid}: {PTD.BIA_TU_CHOI}")  # 08/12/2026: BIA thuần ⇒ G6 CEA không áp (fail-closed)
             thieu = [x for x in PTD.LOAI.get(ts["loai_dac_thu"], ()) if ts.get(x) in (None, "", [])]
             if thieu:
                 loi.append(f"{pid}: phân tích {ts['loai_dac_thu']} thiếu tham số: {', '.join(thieu)}")

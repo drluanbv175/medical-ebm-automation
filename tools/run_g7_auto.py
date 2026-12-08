@@ -4489,6 +4489,35 @@ def _sap_muc_16_g7(out_dir: Path, study: str) -> Optional[dict]:
             for nhan, gt in HD.cac_nhan(hd, 16) if gt.strip()}
 
 
+def _sap_bia_thuan_g7(sap: Optional[dict]) -> bool:
+    """SAP §16 khai «Loại phân tích» là BIA thuần (không kèm CEA/CUA/CBA) — cùng định nghĩa với khuôn §16 của G4."""
+    if not sap:
+        return False
+    import run_g4_auto as G4A  # noqa: PLC0415
+
+    return G4A.la_bia_thuan({"loai_phan_tich": sap.get("Loại phân tích", "")})
+
+
+def _khoi_bia_g7(sap: dict) -> list:
+    """Phương pháp phân tích TÁC ĐỘNG NGÂN SÁCH (08/12/2026 — chip BIA): SAP §16 khuôn BIA (ISPOR BIA GPP II, PMID
+    24438712) ⇒ chép NGUYÊN chữ các dòng đã khai (quy mô quần thể, cơ cấu điều trị hiện tại/dự kiến, khung thời gian,
+    chi phí, chiết khấu, kịch bản, kiểm định mô hình); dòng còn ô [CẦN…] ⇒ ô [CẦN] nói rõ thiếu gì. Không in nhãn CHEERS:
+    luật hệ thống (G1-T8) báo cáo BIA theo ISPOR BIA GPP II."""
+    import run_g4_auto as G4A  # noqa: PLC0415
+
+    dong = ["**Phân tích tác động ngân sách (ISPOR BIA GPP II):**  ",
+            "*Kế hoạch phân tích:* định trước ở mục §16 của kế hoạch phân tích thống kê (SAP); nơi truy cập như kế "
+            "hoạch phân tích thống kê (mục Khai báo).  ", ""]
+    for _khoa, nhan_sap, goi_y in G4A.KINH_TE_O_BIA:
+        gt = sap.get(nhan_sap, "")
+        dong += [_dong_khai(nhan_sap, "" if "[CẦN" in gt.upper() else gt,
+                            f"{nhan_sap[:1].lower() + nhan_sap[1:]}: {goi_y} — khai ở SAP §16"), ""]
+    for nhan in ("Nguồn tham số", "Phân tích chính", "Bất định"):
+        if sap.get(nhan) and "[CẦN" not in sap[nhan].upper():
+            dong += [f"*{nhan}:* {sap[nhan]}.  ", ""]
+    return dong
+
+
 def _khoi_kinh_te_g7(out_dir: Path, study: str) -> list:
     """Phương pháp đánh giá kinh tế y tế (CHEERS 2022 mục 4, 7–15, 17–21) — 22/11/2026, giả lập biến thể kinh tế y tế:
     SAP đã khoá §16 (góc nhìn, so sánh, khung thời gian, chiết khấu, tiền tệ/năm giá, hạng mục chi phí, đơn vị hiệu quả,
@@ -4499,6 +4528,8 @@ def _khoi_kinh_te_g7(out_dir: Path, study: str) -> list:
         return []
     import run_g4_auto as G4A  # noqa: PLC0415 — nhãn dòng SAP §16 là hợp đồng của bộ sinh G4
 
+    if _sap_bia_thuan_g7(sap):
+        return _khoi_bia_g7(sap)
     dong = ["**Đánh giá kinh tế y tế (CHEERS 2022):**  ",
             "*Kế hoạch phân tích kinh tế:* định trước ở mục §16 của kế hoạch phân tích thống kê (SAP); nơi truy cập như "
             "kế hoạch phân tích thống kê (mục Khai báo).  ", ""]
@@ -4567,8 +4598,12 @@ def _tom_tat_kinh_te_g7(out_dir: Path, study: str) -> list:
     trọn vòng biến thể kinh tế y tế: G6 đã tính ICER/NMB/bootstrap/CEAC nhưng tóm tắt không có dòng kinh tế nào ⇒ K18
     báo thiếu «phân tích thay thế». Chép từ tóm tắt G6 loại «kinh_te» qua đường kiểm chung (`_dong_g6_da_kiem`); G6 chưa
     chạy hay không đạt kiểm ⇒ ô [CẦN KẾT QUẢ THẬT] nói rõ thiếu gì. SAP không có §16 ⇒ []."""
-    if _sap_muc_16_g7(out_dir, study) is None:
+    sap = _sap_muc_16_g7(out_dir, study)
+    if sap is None:
         return []
+    if _sap_bia_thuan_g7(sap):  # 08/12/2026: BIA không có kết quả G6 (G6 «kinh_te» từ chối BIA) — số từ lệnh bia
+        return ["**Budget impact:** [CẦN KẾT QUẢ THẬT — ngân sách hai kịch bản và tác động ngân sách ΔB theo từng năm, "
+                "kèm phân tích kịch bản/độ nhạy, từ `health_econ_calc.py bia` với tham số SAP §16]  ", ""]
     for vai in ("phu", "chinh"):
         d = _dong_g6_da_kiem(out_dir, vai, lambda pt: (pt.get("tham_so") or {}).get("loai_dac_thu") == "kinh_te",
                              _cau_kinh_te_g6)
@@ -5643,11 +5678,16 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
     ra["phuong_phap"] += _khoi_kinh_te_g7(out_dir, study)
     # 06/12/2026 (CHEERS 2022 mục 1, 2, 25): tiêu đề nêu đánh giá kinh tế, tóm tắt có kết quả kinh tế + phân tích bất
     # định, Kết quả nêu khác biệt do sự tham gia của người bệnh/cộng đồng
-    if _sap_muc_16_g7(out_dir, study) is not None:
-        ra["goi_y_tieu_de"].append("> *(có đánh giá kinh tế — CHEERS 2022 mục 1: tiêu đề nêu «phân tích chi phí–hiệu "
+    sap16 = _sap_muc_16_g7(out_dir, study)
+    if sap16 is not None:
+        bia = _sap_bia_thuan_g7(sap16)  # 08/12/2026: BIA thuần — gợi ý tiêu đề riêng, không gắn mục CHEERS (G1-T8)
+        ra["goi_y_tieu_de"].append("> *(có phân tích tác động ngân sách — gợi ý: tiêu đề nêu «phân tích tác động ngân "
+                                   "sách» và can thiệp được đánh giá)*  " if bia else
+                                   "> *(có đánh giá kinh tế — CHEERS 2022 mục 1: tiêu đề nêu «phân tích chi phí–hiệu "
                                    "quả» (hay chi phí–thoả dụng) và các can thiệp được so sánh)*  ")
         ra["tom_tat"] += _tom_tat_kinh_te_g7(out_dir, study)
-        ra["ket_qua"] += _cheers_25_g7(out_dir, study, meta)
+        if not bia:
+            ra["ket_qua"] += _cheers_25_g7(out_dir, study, meta)
     # 06/12/2026 (SRQR 2014 S1, «identifying the study as qualitative … is recommended»): đề tài hỗn hợp — tiêu đề nên
     # nêu cấu phần định tính hoặc phương pháp thu thập; tiêu đề là lời tác giả, G7 chỉ gợi ý
     if HH.khoi(meta):

@@ -393,10 +393,83 @@ KINH_TE_O = (
 )
 
 
+# 08/12/2026 (chip «Hỗ trợ BIA trong SAP §16 và G6»): §16 cũ LUÔN in khuôn CEA (ICER/NMB/CEAC, chuẩn CHEERS) kể cả khi
+# «Loại phân tích» là phân tích TÁC ĐỘNG NGÂN SÁCH (BIA). BIA trả lời câu hỏi khác — «người giữ ngân sách phải chi thêm
+# bao nhiêu mỗi năm nếu đưa can thiệp vào» — và báo cáo theo ISPOR BIA Good Practice II (Sullivan 2014, PMID 24438712;
+# bản I: Mauskopf 2007, PMID 17888098); luật hệ thống (hoi_dong_cong G1-T8, agent kinh-te-y-te) không chấm BIA theo
+# CHEERS. Các phần tử dưới đây lấy từ phần tóm tắt GPP II: quy mô quần thể đủ điều kiện, cơ cấu điều trị hiện tại và dự
+# kiến, chi phí của từng cơ cấu, thay đổi chi phí liên quan bệnh, khung thời gian theo người giữ ngân sách, phân tích độ
+# nhạy theo kịch bản, kiểm định mô hình (face validity + kiểm tra phép tính).
+_LOAI_KT_RE = re.compile(r"\b(CEA|CUA|CBA|BIA)\b")
+_BIA_CHU_RE = re.compile(r"tác\s+động\s+ngân\s+sách|budget\s+impact", re.I)
+
+KINH_TE_O_BIA = (
+    ("loai_phan_tich", "Loại phân tích", "BIA — phân tích tác động ngân sách theo ISPOR BIA GPP II"),
+    ("perspective", "Góc nhìn người giữ ngân sách", "ai chi trả: quỹ BHYT/cơ sở y tế/chương trình — một góc nhìn chính"),
+    ("eligible_population", "Quần thể đủ điều kiện và quy mô",
+     "định nghĩa quần thể dùng can thiệp + số người mỗi năm (tỷ lệ mắc/hiện mắc × dân số, nguồn số liệu)"),
+    ("current_mix", "Cơ cấu điều trị hiện tại", "các phương án đang dùng và tỷ lệ mỗi phương án (nguồn)"),
+    ("new_mix", "Cơ cấu điều trị dự kiến (mức chấp nhận theo từng năm)",
+     "tỷ lệ chuyển sang can thiệp mới ở năm 1, 2, … và phương án bị thay thế"),
+    ("time_horizon", "Khung thời gian", "theo chu kỳ ngân sách của người ra quyết định, báo theo từng năm"),
+    ("cost_items", "Hạng mục chi phí và nguồn đơn giá",
+     "chi phí can thiệp + chi phí liên quan bệnh thay đổi theo cơ cấu; nguồn giá — không tự đặt đơn giá"),
+    ("currency_year", "Đơn vị tiền tệ và năm giá", "vd VND, giá năm 2026"),
+    ("discounting", "Chiết khấu",
+     "có/không và lý do — đối chiếu nguyên văn ISPOR BIA GPP về chiết khấu trước khi khai"),
+    ("scenarios", "Phân tích độ nhạy (kịch bản + một chiều)",
+     "kịch bản mức chấp nhận/quy mô quần thể/đơn giá và khoảng thấp–cao của từng tham số (nguồn)"),
+    ("validation", "Kiểm định mô hình", "face validity với người giữ ngân sách + kiểm tra lại phép tính"),
+)
+
+
+def loai_kinh_te(kt) -> set:
+    """Tập loại phân tích kinh tế khai ở «loai_phan_tich» (CEA/CUA/CBA/BIA); chữ «tác động ngân sách»/«budget impact»
+    tính là BIA. Không khai ⇒ tập rỗng."""
+    if not isinstance(kt, dict):
+        return set()
+    chu = str(kt.get("loai_phan_tich") or "")
+    loai = set(_LOAI_KT_RE.findall(chu.upper()))
+    if _BIA_CHU_RE.search(chu):
+        loai.add("BIA")
+    return loai
+
+
+def la_bia_thuan(loai) -> bool:
+    """True khi chỉ có BIA (không kèm CEA/CUA/CBA) — §16 dùng khuôn BIA thay khuôn CEA."""
+    loai = loai_kinh_te(loai) if isinstance(loai, dict) else set(loai or ())
+    return "BIA" in loai and not (loai & {"CEA", "CUA", "CBA"})
+
+
+def _muc_bia(kt: dict) -> list:
+    """§16 khuôn BIA (ISPOR BIA GPP II) — ô vắng là [CẦN BÁC SĨ …]; không có ICER/WTP/QALY/kiểm định giả thuyết."""
+    dong = ["", "### §16 PHÂN TÍCH TÁC ĐỘNG NGÂN SÁCH (ISPOR BIA GPP II — PMID 24438712)", ""]
+    for khoa, nhan, goi_y in KINH_TE_O_BIA:
+        v = kt.get(khoa)
+        dong.append(f"- **{nhan}:** {v}  " if v not in (None, "", []) else
+                    f"- **{nhan}:** [CẦN BÁC SĨ — {goi_y}; khai ở gate_params.G1.economic_evaluation.{khoa}]  ")
+    nguon = kt.get("bien_tham_so")
+    dong.append("- **Nguồn tham số:** " + (f"{nguon}  " if nguon not in (None, "", []) else
+                                          "[CẦN BÁC SĨ — nguồn quy mô quần thể, mức chấp nhận, đơn giá (PMID/DOI/văn "
+                                          "bản giá) hoặc biến trong bộ biến G3; khai bien_tham_so]  "))
+    dong += ["- **Phân tích chính:** ngân sách hai kịch bản (hiện tại và có can thiệp mới) theo từng năm; tác động ngân "
+             "sách ΔB_t = chi phí kịch bản mới − chi phí kịch bản hiện tại ở năm t, kèm tổng cộng dồn; không tính "
+             "ICER, không dùng ngưỡng WTP hay QALY, không kiểm định giả thuyết  ",
+             "- **Bất định:** phân tích theo kịch bản và độ nhạy một chiều (biểu đồ tornado trên ΔB cộng dồn) bằng lệnh "
+             "tất định `health_econ_calc.py bia` với tham số khai ở mục này  ",
+             "- **Chuẩn báo cáo:** ISPOR BIA GPP II (Sullivan 2014, PMID 24438712); theo luật hệ thống (G1-T8), BIA "
+             "không chấm theo CHEERS 2022  ", ""]
+    return dong
+
+
 def muc_kinh_te(kt) -> list:
-    """§16 ĐÁNH GIÁ KINH TẾ Y TẾ — [] khi G1 không khai economic_evaluation."""
+    """§16 ĐÁNH GIÁ KINH TẾ Y TẾ — [] khi G1 không khai economic_evaluation. «Loại phân tích» chỉ là BIA ⇒ khuôn BIA
+    (`_muc_bia`); có CEA/CUA/CBA (kể cả kèm BIA) ⇒ khuôn CEA giữ nguyên, kèm dòng BIA khi có BIA."""
     if not isinstance(kt, dict) or not kt:
         return []
+    loai = loai_kinh_te(kt)
+    if la_bia_thuan(loai):
+        return _muc_bia(kt)
     dong = ["", "### §16 ĐÁNH GIÁ KINH TẾ Y TẾ (CHEERS 2022 — PMID 35017145)", ""]
     for khoa, nhan, goi_y in KINH_TE_O:
         v = kt.get(khoa)
@@ -410,8 +483,15 @@ def muc_kinh_te(kt) -> list:
              "phần tư của mặt phẳng chi phí–hiệu quả; lợi ích ròng gia tăng NMB = WTP × ΔE − ΔC tại ngưỡng WTP  ",
              "- **Bất định:** bootstrap phi tham số phân tầng theo nhánh (B = 2000, seed 20261115 cố định trong công cụ "
              "phan_tich_thiet_ke_dac_thu.py), KTC 95% phân vị cho ΔC, ΔE và NMB; đường CEAC tại 0–3 × WTP  ",
-             "- **Chuẩn báo cáo:** CHEERS 2022 (28 mục) kèm chuẩn báo cáo của thiết kế chính  ", ""]
-    return dong
+             "- **Chuẩn báo cáo:** CHEERS 2022 (28 mục) kèm chuẩn báo cáo của thiết kế chính  "]
+    if "BIA" in loai:  # CEA kèm BIA: phần BIA khai ở economic_evaluation.bia, báo cáo theo ISPOR BIA GPP II
+        bia = kt.get("bia") if isinstance(kt.get("bia"), dict) else {}
+        thieu = [nhan for khoa, nhan, _g in KINH_TE_O_BIA[1:] if bia.get(khoa) in (None, "", [])]
+        dong.append("- **Phân tích tác động ngân sách kèm theo:** " + (
+            "khai đủ ở gate_params.G1.economic_evaluation.bia; ΔB theo từng năm bằng `health_econ_calc.py bia`, báo "
+            "cáo theo ISPOR BIA GPP II (PMID 24438712)  " if not thieu else
+            f"[CẦN BÁC SĨ — khai ở gate_params.G1.economic_evaluation.bia: {'; '.join(thieu)}]  "))
+    return dong + [""]
 
 
 def muc_hon_hop(meta) -> list:

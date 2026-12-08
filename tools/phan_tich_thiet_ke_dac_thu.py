@@ -1313,6 +1313,28 @@ def _ghi_nguyen_tu(p: Path, noi_dung: str) -> None:
     os.replace(tam, p)
 
 
+# 08/12/2026 (chip «Hỗ trợ BIA trong SAP §16 và G6»): G6 «kinh_te» là CEA HAI NHÁNH trên dữ liệu bệnh nhân đã khoá
+# (ΔC/ΔE, ICER, NMB, bootstrap, CEAC). Phân tích TÁC ĐỘNG NGÂN SÁCH (BIA) không có hai nhánh bệnh nhân để so — nó là mô
+# hình tất định từ tham số SAP §16 (quy mô quần thể, mức chấp nhận, đơn giá; ISPOR BIA GPP II, PMID 24438712). Chạy CEA
+# trên một đề tài BIA sẽ cho con số trả lời sai câu hỏi ⇒ TỪ CHỐI (fail-closed) và chỉ đúng công cụ.
+BIA_TU_CHOI = ("SAP §16 khai phân tích TÁC ĐỘNG NGÂN SÁCH (BIA) — G6 «kinh_te» chỉ chạy CEA hai nhánh trên dữ liệu đã "
+               "khoá (ICER/NMB/bootstrap), không áp cho BIA. BIA là mô hình tất định từ tham số SAP §16: chạy "
+               "`python3 tools/health_econ_calc.py bia --population … --uptake … --cost-new … --cost-current …` (kèm "
+               "--param/--scenario theo SAP §16; ISPOR BIA GPP II, PMID 24438712)")
+
+
+def sap_bia_thuan(d: Path, study: str, goc_so_cai: Optional[Path] = None) -> bool:
+    """SAP khai §16 «Loại phân tích» là BIA thuần (không kèm CEA/CUA/CBA)? Đọc từ HỢP ĐỒNG SAP máy đọc
+    (`hop_dong_sap`); hợp đồng vắng/không hợp lệ hay không có §16 ⇒ False (chốt khoá G4 và đối chiếu SAP lo phần đó)."""
+    import hop_dong_sap as HD  # noqa: PLC0415
+    import run_g4_auto as G4A  # noqa: PLC0415 — một định nghĩa «BIA thuần» dùng chung với khuôn §16
+
+    hd = HD.doc_hop_le(Path(d), study, goc_so_cai)
+    if not HD.co_muc(hd, 16):
+        return False
+    return G4A.la_bia_thuan({"loai_phan_tich": HD.nhan(hd, 16, "Loại phân tích")})
+
+
 def _g4_da_khoa(study: str) -> None:
     import run_stats_analysis as RSA  # noqa: PLC0415
 
@@ -2710,6 +2732,8 @@ def hiep_bien_hang_sau_loc(hang: Sequence[Dict[str, Any]], ts: Dict[str, Any]) -
 def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bool) -> int:
     if loai not in LOAI:
         raise TuChoi(f"--loai phải thuộc {sorted(LOAI)}")
+    if loai == "kinh_te" and sap_bia_thuan(thu_muc_de_tai(study), study):
+        raise TuChoi(BIA_TU_CHOI)
     thieu = [k for k in LOAI[loai] if ts.get(k) in (None, "", [])]
     if thieu:
         raise TuChoi(f"thiếu tham số: {', '.join(thieu)}")
