@@ -486,3 +486,69 @@ def test_g2p_dau_cuoi_mot_nhanh_dung_ho_so_thu_nghiem():
         assert "KHÔNG ngẫu nhiên (cohort)" in md and "vẫn là thử nghiệm lâm sàng" in md
     finally:
         shutil.rmtree(d, ignore_errors=True)
+
+
+def test_g2p_gia_lap_nhan_interventional_khong_la_cau_hoi_can_thiep():
+    """Bộ giả lập trọn vòng: ô mục đích chính TRDS 15 đứng sau GIÁ TRỊ «Interventional ·» — không phải câu hỏi lại can
+    thiệp G1 đã chốt (bản cũ khớp «^intervention» ⇒ chép tên can thiệp vào ô mục đích, đếm «hỏi lại» là lỗi máy).
+    Nhãn «Intervention:» thật vẫn là câu hỏi lại can thiệp đã chốt."""
+    import gia_lap_tron_vong as GL  # noqa: PLC0415
+
+    meta = {"gate_params": {"G1": {"intervention_or_exposure": "Chương trình chuẩn hoá kiểm soát tăng huyết áp"}}}
+    dong = f"Trường 15, Study type:\n Interventional · {G2Q.MUC_DICH_CAN_KHAI} · {G2Q.PHAN_BO_MOT_NHOM}\n"
+    o = GL.phan_loai_o(dong, "G2", "G2_A3.md", meta, {}, "rct", [], {})
+    assert o and all(x["loai"] != "hoi_lai_da_chot" for x in o), o
+    o2 = GL.phan_loai_o("Intervention: [CẦN mô tả can thiệp]\n", "G2", "G2_A3.md", meta, {}, "rct", [], {})
+    assert [x["loai"] for x in o2] == ["hoi_lai_da_chot"], o2
+
+
+@pytest.mark.parametrize("ma", ["thuan_tap_mot_nhanh", "thuan_tap_ban_thuc_nghiem"])
+def test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the(ma, tmp_path):
+    """Hai biến thể nay là thử nghiệm can thiệp ⇒ G2-AUTO-07 đòi kế hoạch an toàn 5 mục + PI xác nhận.
+
+    Hồ sơ giả lập phải có 5 mục chủ nhiệm khai, và bước giả lập chép ĐÚNG 5 mục đó vào tệp — không điền tên chủ nhiệm
+    vào ô khung «[CẦN — chủ nhiệm điền]» (lỗi khớp nhãn «chủ nhiệm» của bước điền chung)."""
+    import types  # noqa: PLC0415
+
+    import gia_lap_bien_the_kho as GBK  # noqa: PLC0415
+    import gia_lap_tron_vong as GL  # noqa: PLC0415
+
+    hs = GBK.kich_ban_kho()[ma]["ho_so_tron_vong"]
+    kh = hs["ke_hoach_an_toan"]
+    assert hs["G2"]["safety_plan_confirmed"] is True
+    assert sorted(kh) == [so for so, _ in G2Q.MUC_KE_HOACH_AN_TOAN] and all(str(v).strip() for v in kh.values())
+    study = "ZZ-G2P-AT"
+    tep = tmp_path / G2Q.ten_ke_hoach_an_toan(study)
+    tep.write_text(G2Q.khung_ke_hoach_an_toan(study), encoding="utf-8", newline="\n")
+    GL.TronVong._dien_ke_hoach_an_toan(types.SimpleNamespace(out=tmp_path, study=study), kh)
+    text = tep.read_text(encoding="utf-8")
+    assert "[CẦN" not in text and GL.TEN_CHU_NHIEM not in text
+    meta = {"gate_params": {"G1": {"interventional": True}, "G2": {"safety_plan_confirmed": True}}}
+    tt, bc = G2Q.kiem_ke_hoach_an_toan(tmp_path, study, "cohort", meta)
+    assert tt == "PASS", bc
+
+
+def test_g2p_gia_lap_g2_goi_chep_ke_hoach_an_toan_truoc_buoc_dien_chung():
+    """Bước G2 của giả lập GỌI chép kế hoạch an toàn ngay sau khi sinh hồ sơ đạo đức và TRƯỚC bước điền chung.
+
+    Bước điền chung điền tên chủ nhiệm vào ô khung. Kiểm trên cây cú pháp: chỉ dòng thi hành, không khớp chú thích."""
+    import ast  # noqa: PLC0415
+    import inspect  # noqa: PLC0415
+    import textwrap  # noqa: PLC0415
+
+    import gia_lap_tron_vong as GL  # noqa: PLC0415
+
+    than = ast.parse(textwrap.dedent(inspect.getsource(GL.TronVong.g2))).body[0].body
+    vi_tri = {}
+    for i, cau in enumerate(than):
+        for nut in ast.walk(cau):
+            if isinstance(nut, ast.Call) and isinstance(nut.func, ast.Attribute):
+                if nut.func.attr == "_dien_ke_hoach_an_toan":
+                    assert ast.unparse(nut.args[0]) == "hs.get('ke_hoach_an_toan')", ast.unparse(nut)
+                    vi_tri.setdefault("chep", i)
+                elif nut.func.attr == "chay" and any("run_g2_auto" in ast.unparse(a) for a in nut.args):
+                    vi_tri.setdefault("sinh", i)
+                elif nut.func.attr == "hoan_thien_tep":
+                    vi_tri.setdefault("dien", i)
+    assert set(vi_tri) == {"sinh", "chep", "dien"}, vi_tri
+    assert vi_tri["sinh"] < vi_tri["chep"] < vi_tri["dien"], vi_tri

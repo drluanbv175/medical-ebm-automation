@@ -13216,6 +13216,54 @@
    "cu": "                mong = k[\"mong_dang_ky\"] if \"mong_dang_ky\" in k else (",
    "moi": "                mong = (",
    "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_pipeline_doc_loai_mong_doi_cua_nhat_quan"
+  },
+  {
+   "ma": "G2P-GL-NHAN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: «Interventional ·» không là nhãn hỏi lại can thiệp",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "|^intervention(?!al)|^exposure|",
+   "moi": "|^intervention|^exposure|",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_nhan_interventional_khong_la_cau_hoi_can_thiep"
+  },
+  {
+   "ma": "G2P-GL-AT-GOI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: bước G2 chép kế hoạch an toàn của hồ sơ",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        self._dien_ke_hoach_an_toan(hs.get(\"ke_hoach_an_toan\"))\n",
+   "moi": "        self._dien_ke_hoach_an_toan(None)\n",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_g2_goi_chep_ke_hoach_an_toan_truoc_buoc_dien_chung"
+  },
+  {
+   "ma": "G2P-GL-AT-CHEP",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: chép đủ 5 mục kế hoạch an toàn vào tệp",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            if kh.get(so):\n                text = text.replace(f\"## {tieu_de}",
+   "moi": "            if kh.get(so) and so == \"1\":\n                text = text.replace(f\"## {tieu_de}",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
+  },
+  {
+   "ma": "G2P-GL-AT-QS",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập bán thực nghiệm: PI xác nhận kế hoạch an toàn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"primary_purpose\": \"Health Services Research\", \"safety_plan_confirmed\": True}\n    hs[\"ke_hoach_an_toan\"]",
+   "moi": "\"primary_purpose\": \"Health Services Research\", \"safety_plan_confirmed\": False}\n    hs[\"ke_hoach_an_toan\"]",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
+  },
+  {
+   "ma": "G2P-GL-AT-MN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập một nhánh: PI xác nhận kế hoạch an toàn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                \"safety_plan_confirmed\": True}\n    hs[\"ke_hoach_an_toan\"] = _ke_hoach_an_toan_chuong_trinh(\n        \"dừng tuyển",
+   "moi": "                \"safety_plan_confirmed\": False}\n    hs[\"ke_hoach_an_toan\"] = _ke_hoach_an_toan_chuong_trinh(\n        \"dừng tuyển",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
+  },
+  {
+   "ma": "G2P-GL-AT-MUC",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: hồ sơ khai đủ 5 mục kế hoạch an toàn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "        \"5\": (\"Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra,",
+   "moi": "        \"6\": (\"Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra,",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
   }
  ]
 }
