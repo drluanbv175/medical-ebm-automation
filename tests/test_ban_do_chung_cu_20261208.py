@@ -135,6 +135,7 @@ def test_tieu_de_tu_pubmed_raw_dung_de_khop():
     ("Hướng dẫn thực hành ADA 2026", "HUONG_DAN"),
     ("Thử nghiệm ngẫu nhiên cụm, 40 phòng khám", "RCT"),
     ("Cắt ngang, chọn mẫu ngẫu nhiên đơn", "CAT_NGANG"),
+    ("Chọn ngẫu nhiên 300 người bệnh rồi khảo sát cắt ngang", "CAT_NGANG"),
     ("Chuỗi thời gian ngắt quãng", "CAN_THIEP_KHONG_NN"),
     ("Đoàn hệ hồi cứu, dữ liệu EHR", "DOAN_HE"),
     ("Bệnh–chứng ghép cặp", "BENH_CHUNG"),
