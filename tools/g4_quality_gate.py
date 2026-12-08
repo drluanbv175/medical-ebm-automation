@@ -158,7 +158,11 @@ STANDARDS_BASIS: Sequence[Mapping[str, str]] = (
     {
         "standard": "Gamble C et al. Guidelines for the Content of Statistical Analysis Plans in Clinical Trials. "
                     "JAMA 2017;318(23):2337-43 (PMID 29260229)",
-        "scope": "Tập mục tối thiểu của SAP — căn cứ cho mục bắt buộc §1/§2/§4/§5/§9/§10 (và §13–§15 với RCT)",
+        # 08/12/2026: «bám Gamble» từng là lời tuyên bố không đo — nay mức phủ TỪNG mục trong 55 mục được đo bằng
+        # tools/g4_doi_chieu_gamble.py (ma trận config/g4_gamble_2017_ma_tran.json, test giữ ma trận khớp mã sống).
+        "scope": "Tập mục tối thiểu của SAP — căn cứ cho mục bắt buộc §1/§2/§4/§5/§9/§10 (và §13–§15 với RCT); mức "
+                 "phủ từng mục trong 55 mục đo bằng tools/g4_doi_chieu_gamble.py — chỉ mục CO_CHOT là đạt, mục "
+                 "khác là khoảng trống của hệ",
         "pmid": "29260229",
     },
     {

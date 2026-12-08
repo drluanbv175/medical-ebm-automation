@@ -1,0 +1,1328 @@
+{
+ "_ghi_chu": "Đối chiếu từng mục Gamble 2017 (55 mục — JAMA 2017;318:2337, PMID 29260229, DOI 10.1001/jama.2017.18556) và mục bổ sung của Hiemstra 2019 cho SAP quan sát (BMC Med Res Methodol 2019;19:233, PMID 31818263, DOI 10.1186/s12874-019-0879-5 — Bảng 1 dựng lại trọn danh mục Gamble, có phép tác giả) với khuôn SAP (tools/run_g4_auto.py) và tiêu chí của tools/g4_quality_gate.py. Tóm tắt mục là lời của hệ, không chép nguyên văn. Trạng thái: CO_CHOT (khuôn có ô + tiêu chí G4 chặn) · MOT_PHAN (tiêu chí chỉ phủ một phần) · CO_KHUON (khuôn có ô, không tiêu chí) · CHUA_PHU (không ô, không tiêu chí) · KHONG_AP_DUNG (có căn cứ). Chỉ CO_CHOT tính là đạt. Kiểm: python3 tools/g4_doi_chieu_gamble.py",
+ "phien_ban": "2026-12-08",
+ "pham_vi": {
+  "rct": [
+   "rct"
+  ],
+  "quan_sat": [
+   "cohort",
+   "case_control",
+   "cross_sectional"
+  ],
+  "ngoai_pham_vi": "diagnostic/prediction/sr_ma/qualitative theo chuẩn riêng (STARD/TRIPOD+AI/PRISMA/SRQR) — không đối chiếu ở đây"
+ },
+ "muc": [
+  {
+   "ma": "1a",
+   "phan": "1 Hành chính",
+   "ten": "Title",
+   "tom_tat": "Tên đề tài khớp đề cương, ghi rõ là SAP, có tên viết tắt",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\| Tên đề tài \\|"
+    ],
+    "ghi_chu": "máy điền tên chính thức (TDT.ten_chinh_thuc); không tiêu chí G4 đối chiếu tên với đề cương; không có ô tên viết tắt"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\| Tên đề tài \\|"
+    ],
+    "ghi_chu": "máy điền tên chính thức (TDT.ten_chinh_thuc); không tiêu chí G4 đối chiếu tên với đề cương; không có ô tên viết tắt"
+   }
+  },
+  {
+   "ma": "1b",
+   "phan": "1 Hành chính",
+   "ten": "Trial registration number",
+   "tom_tat": "Số đăng ký nghiên cứu",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "số đăng ký nằm ở hồ sơ G2 (đăng ký nghiên cứu); khuôn SAP chỉ có «Mã nghiên cứu» nội bộ, không trích số đăng ký"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "số đăng ký nằm ở hồ sơ G2 (đăng ký nghiên cứu); khuôn SAP chỉ có «Mã nghiên cứu» nội bộ, không trích số đăng ký"
+   }
+  },
+  {
+   "ma": "2",
+   "phan": "1 Hành chính",
+   "ten": "SAP version",
+   "tom_tat": "Số phiên bản SAP kèm ngày",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\| Phiên bản \\|",
+     "\\| Ngày soạn SAP \\|",
+     "LỊCH SỬ PHIÊN BẢN SAP"
+    ],
+    "ghi_chu": "khuôn có ô phiên bản + ngày + bảng lịch sử; không tiêu chí kiểm số phiên bản (G4-HUMAN-08 gắn chữ ký vào BĂM nội dung — mạnh hơn số phiên bản nhưng không thay ô này)"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\| Phiên bản \\|",
+     "\\| Ngày soạn SAP \\|",
+     "LỊCH SỬ PHIÊN BẢN SAP"
+    ],
+    "ghi_chu": "khuôn có ô phiên bản + ngày + bảng lịch sử; không tiêu chí kiểm số phiên bản (G4-HUMAN-08 gắn chữ ký vào BĂM nội dung — mạnh hơn số phiên bản nhưng không thay ô này)"
+   }
+  },
+  {
+   "ma": "3",
+   "phan": "1 Hành chính",
+   "ten": "Protocol version",
+   "tom_tat": "Viện dẫn phiên bản đề cương đang áp dụng",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng phiên bản đề cương; SAP thật C1a tự thêm ghi chú «QUAN HỆ VỚI ĐỀ CƯƠNG» bằng tay"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng phiên bản đề cương; SAP thật C1a tự thêm ghi chú «QUAN HỆ VỚI ĐỀ CƯƠNG» bằng tay"
+   }
+  },
+  {
+   "ma": "4a",
+   "phan": "1 Hành chính",
+   "ten": "SAP revisions — history",
+   "tom_tat": "Lịch sử sửa đổi SAP",
+   "rct": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "LỊCH SỬ PHIÊN BẢN SAP",
+     "THAY ĐỔI SAU KHI KH[ÓO]A"
+    ],
+    "ghi_chu": "có bảng lịch sử + bảng thay đổi sau khoá; chốt chỉ đòi dòng «SAP AMENDMENT» khi ký SAU ngày khoá dữ liệu (ky_sau_khoa_du_lieu) — không kiểm lịch sử đầy đủ"
+   },
+   "quan_sat": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "LỊCH SỬ PHIÊN BẢN SAP",
+     "THAY ĐỔI SAU KHI KH[ÓO]A"
+    ],
+    "ghi_chu": "có bảng lịch sử + bảng thay đổi sau khoá; chốt chỉ đòi dòng «SAP AMENDMENT» khi ký SAU ngày khoá dữ liệu (ky_sau_khoa_du_lieu) — không kiểm lịch sử đầy đủ"
+   }
+  },
+  {
+   "ma": "4b",
+   "phan": "1 Hành chính",
+   "ten": "SAP revisions — justification",
+   "tom_tat": "Lý do của từng lần sửa SAP",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\| Phiên bản \\| Ngày \\| Người soạn \\| Thay đổi chính \\|",
+     "\\| Ngày \\| Mô tả thay đổi \\| Loại \\| Người duyệt \\|"
+    ],
+    "ghi_chu": "có cột mô tả thay đổi và phân loại; không có cột LÝ DO riêng, không tiêu chí đòi lý do"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\| Phiên bản \\| Ngày \\| Người soạn \\| Thay đổi chính \\|",
+     "\\| Ngày \\| Mô tả thay đổi \\| Loại \\| Người duyệt \\|"
+    ],
+    "ghi_chu": "có cột mô tả thay đổi và phân loại; không có cột LÝ DO riêng, không tiêu chí đòi lý do"
+   }
+  },
+  {
+   "ma": "4c",
+   "phan": "1 Hành chính",
+   "ten": "SAP revisions — timing",
+   "tom_tat": "Thời điểm sửa SAP so với phân tích giữa kỳ (quan sát: so với các lần phân tích lặp lại)",
+   "rct": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "THAY ĐỔI SAU KHI KH[ÓO]A"
+    ],
+    "ghi_chu": "đối chiếu ngày ký/sửa đổi với ngày KHOÁ DỮ LIỆU; chưa đối chiếu với mốc phân tích giữa kỳ/lặp lại"
+   },
+   "quan_sat": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "THAY ĐỔI SAU KHI KH[ÓO]A"
+    ],
+    "ghi_chu": "đối chiếu ngày ký/sửa đổi với ngày KHOÁ DỮ LIỆU; chưa đối chiếu với mốc phân tích giữa kỳ/lặp lại"
+   }
+  },
+  {
+   "ma": "5",
+   "phan": "1 Hành chính",
+   "ten": "Roles and responsibility",
+   "tom_tat": "Tên, đơn vị, vai của người đóng góp SAP",
+   "rct": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-HUMAN-07"
+    ],
+    "moc": [
+     "Người soạn"
+    ],
+    "ghi_chu": "vai người xác nhận được kiểm (G4-HUMAN-07); tên + đơn vị người soạn chỉ có cột «Người soạn», không chốt; không có ô đơn vị"
+   },
+   "quan_sat": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-HUMAN-07"
+    ],
+    "moc": [
+     "Người soạn"
+    ],
+    "ghi_chu": "vai người xác nhận được kiểm (G4-HUMAN-07); tên + đơn vị người soạn chỉ có cột «Người soạn», không chốt; không có ô đơn vị"
+   }
+  },
+  {
+   "ma": "6a",
+   "phan": "1 Hành chính",
+   "ten": "Signature — SAP author",
+   "tom_tat": "Chữ ký người soạn SAP",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng ký của NGƯỜI SOẠN SAP; chứng chỉ khoá có «Chủ nhiệm đề tài» và «Đồng tác giả», sổ cái ký theo vai STATISTICIAN/PI"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng ký của NGƯỜI SOẠN SAP; chứng chỉ khoá có «Chủ nhiệm đề tài» và «Đồng tác giả», sổ cái ký theo vai STATISTICIAN/PI"
+   }
+  },
+  {
+   "ma": "6b",
+   "phan": "1 Hành chính",
+   "ten": "Signature — senior statistician",
+   "tom_tat": "Chữ ký thống kê viên phụ trách",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-HUMAN-01",
+     "G4-HUMAN-03",
+     "G4-HUMAN-08"
+    ],
+    "moc": [
+     "SAP LOCK CERTIFICATE"
+    ],
+    "ghi_chu": "sổ cái đòi chữ ký vai STATISTICIAN, khác người ký vai khác, gắn băm nội dung hiện tại (HMAC — mức bảo đảm nêu ở G4-HUMAN-02)"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-HUMAN-01",
+     "G4-HUMAN-03",
+     "G4-HUMAN-08"
+    ],
+    "moc": [
+     "SAP LOCK CERTIFICATE"
+    ],
+    "ghi_chu": "sổ cái đòi chữ ký vai STATISTICIAN, khác người ký vai khác, gắn băm nội dung hiện tại (HMAC — mức bảo đảm nêu ở G4-HUMAN-02)"
+   }
+  },
+  {
+   "ma": "6c",
+   "phan": "1 Hành chính",
+   "ten": "Signature — chief investigator",
+   "tom_tat": "Chữ ký chủ nhiệm/PI",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-HUMAN-01",
+     "G4-HUMAN-08"
+    ],
+    "moc": [
+     "Chủ nhiệm đề tài:"
+    ],
+    "ghi_chu": "sổ cái đòi chữ ký vai PI gắn băm nội dung hiện tại"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-HUMAN-01",
+     "G4-HUMAN-08"
+    ],
+    "moc": [
+     "Chủ nhiệm đề tài:"
+    ],
+    "ghi_chu": "sổ cái đòi chữ ký vai PI gắn băm nội dung hiện tại"
+   }
+  },
+  {
+   "ma": "7",
+   "phan": "2 Giới thiệu",
+   "ten": "Background and rationale",
+   "tom_tat": "Tóm tắt bối cảnh và lý do nghiên cứu",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn SAP không có mục bối cảnh (nằm ở đề cương G1)"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn SAP không có mục bối cảnh (nằm ở đề cương G1)"
+   }
+  },
+  {
+   "ma": "8",
+   "phan": "2 Giới thiệu",
+   "ten": "Objectives",
+   "tom_tat": "Mục tiêu cụ thể và giả thuyết (quan sát: kể cả mục tiêu phụ)",
+   "rct": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-11"
+    ],
+    "moc": [
+     "Giả thuyết mục tiêu phụ"
+    ],
+    "ghi_chu": "kết cục chính khớp câu hỏi đã chốt (G4-AUTO-11); giả thuyết phụ in ở §12 khi G0 khai; không có mục mục tiêu/giả thuyết chính riêng"
+   },
+   "quan_sat": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-11"
+    ],
+    "moc": [
+     "Giả thuyết mục tiêu phụ"
+    ],
+    "ghi_chu": "kết cục chính khớp câu hỏi đã chốt (G4-AUTO-11); giả thuyết phụ in ở §12 khi G0 khai; không có mục mục tiêu/giả thuyết chính riêng"
+   }
+  },
+  {
+   "ma": "9",
+   "phan": "3 Phương pháp",
+   "ten": "Study design",
+   "tom_tat": "Mô tả ngắn thiết kế",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-02"
+    ],
+    "moc": [
+     "\\| Thiết kế \\|"
+    ],
+    "ghi_chu": "mã thiết kế G4 phải khớp G1/G3"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-02"
+    ],
+    "moc": [
+     "\\| Thiết kế \\|"
+    ],
+    "ghi_chu": "mã thiết kế G4 phải khớp G1/G3"
+   }
+  },
+  {
+   "ma": "10",
+   "phan": "3 Phương pháp",
+   "ten": "Randomization",
+   "tom_tat": "Chi tiết ngẫu nhiên hoá (phân tầng, tối thiểu hoá)",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn RCT không có dòng ngẫu nhiên hoá (§1 chỉ trỏ đề cương §6.2 cho can thiệp/đối chứng)"
+   },
+   "quan_sat": {
+    "trang_thai": "KHONG_AP_DUNG",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "Hiemstra 2019 Bảng 1: không áp dụng cho nghiên cứu quan sát"
+   }
+  },
+  {
+   "ma": "11",
+   "phan": "3 Phương pháp",
+   "ten": "Power considerations",
+   "tom_tat": "Cỡ mẫu/power (quan sát: power hoặc khác biệt phát hiện được khi cỡ mẫu cho sẵn)",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-03",
+     "G4-AUTO-12",
+     "G4-AUTO-14"
+    ],
+    "moc": [
+     "### §12 ALPHA"
+    ],
+    "ghi_chu": "số liệu §12 khớp G3 chấm sống PASS; N thấp hơn tối thiểu phải giải trình"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-03",
+     "G4-AUTO-12",
+     "G4-AUTO-14"
+    ],
+    "moc": [
+     "### §12 ALPHA"
+    ],
+    "ghi_chu": "số liệu §12 khớp G3 chấm sống PASS; N thấp hơn tối thiểu phải giải trình"
+   }
+  },
+  {
+   "ma": "12",
+   "phan": "3 Phương pháp",
+   "ten": "Framework",
+   "tom_tat": "Khung kiểm định vượt trội / tương đương / không kém hơn",
+   "rct": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-03",
+     "G4-AUTO-09"
+    ],
+    "moc": [
+     "Loại giả thuyết"
+    ],
+    "ghi_chu": "không kém hơn/tương đương: khai + đối chiếu G3 + biên Δ có nguồn; vượt trội (mặc định) không in dòng khai khung"
+   },
+   "quan_sat": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-03",
+     "G4-AUTO-09"
+    ],
+    "moc": [
+     "Loại giả thuyết"
+    ],
+    "ghi_chu": "không kém hơn/tương đương: khai + đối chiếu G3 + biên Δ có nguồn; vượt trội (mặc định) không in dòng khai khung"
+   }
+  },
+  {
+   "ma": "13a",
+   "phan": "3 Phương pháp",
+   "ten": "Interim analyses",
+   "tom_tat": "Phân tích giữa kỳ (quan sát: phân tích lặp lại) và mốc thời gian",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "### §13 PHÂN TÍCH GIỮA KỲ",
+     "Có phân tích giữa kỳ"
+    ],
+    "ghi_chu": "§13 bắt buộc với RCT"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn quan sát không có dòng khai có/không phân tích lặp lại"
+   }
+  },
+  {
+   "ma": "13b",
+   "phan": "3 Phương pháp",
+   "ten": "Interim — alpha adjustment",
+   "tom_tat": "Điều chỉnh mức ý nghĩa do phân tích giữa kỳ/lặp lại",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Quy tắc dừng \\(stopping rule\\)"
+    ],
+    "ghi_chu": "§13 hỏi quy tắc dừng + alpha spending"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn quan sát không có dòng này"
+   }
+  },
+  {
+   "ma": "13c",
+   "phan": "3 Phương pháp",
+   "ten": "Stopping guidance",
+   "tom_tat": "Hướng dẫn dừng nghiên cứu sớm",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Ai xem kết quả giữa kỳ và ai quyết định dừng",
+     "### §14 HỘI ĐỒNG THEO DÕI DỮ LIỆU"
+    ],
+    "ghi_chu": "§13 + §14 (DMC/DSMB) bắt buộc với RCT"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn quan sát không có dòng này"
+   }
+  },
+  {
+   "ma": "14",
+   "phan": "3 Phương pháp",
+   "ten": "Timing of final analysis",
+   "tom_tat": "Thời điểm phân tích cuối",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "Chỉ sau (?:khi )?G4"
+    ],
+    "ghi_chu": "PHẦN 6 khuôn: chỉ phân tích sau khoá SAP + khoá dữ liệu (thứ tự G5→G6 do hợp đồng cổng chặn, không phải tiêu chí G4); không khai thời điểm theo độ dài theo dõi"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "Chỉ sau (?:khi )?G4"
+    ],
+    "ghi_chu": "PHẦN 6 khuôn: chỉ phân tích sau khoá SAP + khoá dữ liệu (thứ tự G5→G6 do hợp đồng cổng chặn, không phải tiêu chí G4); không khai thời điểm theo độ dài theo dõi"
+   }
+  },
+  {
+   "ma": "15",
+   "phan": "3 Phương pháp",
+   "ten": "Timing of outcome assessments",
+   "tom_tat": "Thời điểm đo kết cục, kể cả cửa sổ thăm khám",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "thời điểm: "
+    ],
+    "ghi_chu": "§2 in «thời điểm» từ kết cục có cấu trúc của G1 khi G1 khai; không tiêu chí G4 kiểm; không có ô cửa sổ thăm khám",
+    "moc_sap": [
+     "[Tt]hời điểm(?: đo)?:"
+    ]
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "thời điểm: "
+    ],
+    "ghi_chu": "§2 in «thời điểm» từ kết cục có cấu trúc của G1 khi G1 khai; không tiêu chí G4 kiểm; không có ô cửa sổ thăm khám",
+    "moc_sap": [
+     "[Tt]hời điểm(?: đo)?:"
+    ]
+   }
+  },
+  {
+   "ma": "16",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Level of significance",
+   "tom_tat": "Mức ý nghĩa thống kê",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-03"
+    ],
+    "moc": [
+     "\\*\\*Alpha"
+    ],
+    "ghi_chu": "alpha §12 + chứng chỉ khoá khớp G3"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-03"
+    ],
+    "moc": [
+     "\\*\\*Alpha"
+    ],
+    "ghi_chu": "alpha §12 + chứng chỉ khoá khớp G3"
+   }
+  },
+  {
+   "ma": "17",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Multiplicity",
+   "tom_tat": "Điều chỉnh đa so sánh và lý do",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-06",
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "### §8 ĐA SO SÁNH"
+    ],
+    "ghi_chu": "§8 đã điền, Bonferroni khớp số học; xác nhận tiền định trước khoá dữ liệu"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-06",
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "### §8 ĐA SO SÁNH"
+    ],
+    "ghi_chu": "§8 đã điền, Bonferroni khớp số học; xác nhận tiền định trước khoá dữ liệu"
+   }
+  },
+  {
+   "ma": "18",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Confidence intervals",
+   "tom_tat": "Khoảng tin cậy sẽ báo cáo",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\*\\*Trình bày:\\*\\*"
+    ],
+    "ghi_chu": "§4 «Trình bày» mặc định «ước lượng + 95%CI» (NI: KTC hai phía 1−2α); không tiêu chí kiểm mức KTC"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "\\*\\*Trình bày:\\*\\*"
+    ],
+    "ghi_chu": "§4 «Trình bày» mặc định «ước lượng + 95%CI» (NI: KTC hai phía 1−2α); không tiêu chí kiểm mức KTC"
+   }
+  },
+  {
+   "ma": "19a",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Adherence — definition",
+   "tom_tat": "Định nghĩa tuân thủ can thiệp và mức phơi nhiễm",
+   "rct": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Chiến lược cải thiện và theo dõi tuân thủ"
+    ],
+    "ghi_chu": "§15 bắt buộc có ô tuân thủ (SPIRIT 15c — cách cải thiện/theo dõi); định nghĩa tuân thủ dùng cho phân tích chỉ có khi G3 khai biến tuân thủ (dòng «theo đề cương» ở §9), không chốt"
+   },
+   "quan_sat": {
+    "trang_thai": "KHONG_AP_DUNG",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "Hiemstra 2019 Bảng 1: không áp dụng cho nghiên cứu quan sát"
+   }
+  },
+  {
+   "ma": "19b",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Adherence — presentation",
+   "tom_tat": "Cách trình bày tuân thủ",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng trình bày tuân thủ"
+   },
+   "quan_sat": {
+    "trang_thai": "KHONG_AP_DUNG",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "Hiemstra 2019 Bảng 1: không áp dụng cho nghiên cứu quan sát"
+   }
+  },
+  {
+   "ma": "19c",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Protocol deviations — definition",
+   "tom_tat": "Định nghĩa sai lệch đề cương",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+   }
+  },
+  {
+   "ma": "19d",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Protocol deviations — summary",
+   "tom_tat": "Sai lệch đề cương nào sẽ được tóm tắt",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+   }
+  },
+  {
+   "ma": "20",
+   "phan": "4 Nguyên tắc thống kê",
+   "ten": "Analysis populations",
+   "tom_tat": "Định nghĩa quần thể phân tích",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10",
+     "G4-AUTO-15"
+    ],
+    "moc": [
+     "### §1 QUẦN THỂ PHÂN TÍCH",
+     "Quần thể phân tích CHÍNH"
+    ],
+    "ghi_chu": "§1 bắt buộc; RCT: quần thể phân tích chính + estimand ICH E9(R1)"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "### §1 QUẦN THỂ PHÂN TÍCH",
+     "\\*\\*Quần thể:\\*\\*"
+    ],
+    "ghi_chu": "§1 bắt buộc; §4 ghi quần thể phân tích"
+   }
+  },
+  {
+   "ma": "21",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Screening data",
+   "tom_tat": "Báo dữ liệu sàng lọc để mô tả tính đại diện",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng dữ liệu sàng lọc"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng dữ liệu sàng lọc"
+   }
+  },
+  {
+   "ma": "22",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Eligibility",
+   "tom_tat": "Tóm tắt tiêu chí chọn",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "\\*\\*Tiêu chí nhận\\b",
+     "\\*\\*Tiêu chí loại\\b"
+    ],
+    "ghi_chu": "§1 bắt buộc — còn ô trống thì không qua"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "\\*\\*Tiêu chí nhận\\b",
+     "\\*\\*Tiêu chí loại\\b"
+    ],
+    "ghi_chu": "§1 bắt buộc — còn ô trống thì không qua"
+   }
+  },
+  {
+   "ma": "23",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Recruitment",
+   "tom_tat": "Thông tin cho sơ đồ CONSORT (quan sát: STROBE)",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có khung sơ đồ chọn (SAP thật BTM tự thêm «Hình 1 Sơ đồ chọn»)"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có khung sơ đồ chọn (SAP thật BTM tự thêm «Hình 1 Sơ đồ chọn»)"
+   }
+  },
+  {
+   "ma": "24a",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Withdrawal — level",
+   "tom_tat": "Mức rút khỏi/mất theo dõi",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "§12 chỉ có «tỷ lệ bỏ cuộc dự kiến» cho cỡ mẫu; RCT §15 có tiêu chí rút cho từng người — không phải kế hoạch báo cáo rút/mất theo dõi"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "§12 chỉ có «tỷ lệ bỏ cuộc dự kiến» cho cỡ mẫu; RCT §15 có tiêu chí rút cho từng người — không phải kế hoạch báo cáo rút/mất theo dõi"
+   }
+  },
+  {
+   "ma": "24b",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Withdrawal — timing",
+   "tom_tat": "Thời điểm rút/mất theo dõi",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   }
+  },
+  {
+   "ma": "24c",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Withdrawal — reasons and presentation",
+   "tom_tat": "Lý do và cách trình bày rút/mất theo dõi",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   }
+  },
+  {
+   "ma": "25a",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Baseline characteristics — list",
+   "tom_tat": "Danh sách đặc điểm nền sẽ tóm tắt",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "### §11 DUMMY TABLES",
+     "### §3 THỐNG KÊ MÔ TẢ"
+    ],
+    "ghi_chu": "Bảng 1 khung ở §11 + §3; §3/§11 không thuộc mục bắt buộc của G4-AUTO-10"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "### §11 DUMMY TABLES",
+     "### §3 THỐNG KÊ MÔ TẢ"
+    ],
+    "ghi_chu": "Bảng 1 khung ở §11 + §3; §3/§11 không thuộc mục bắt buộc của G4-AUTO-10"
+   }
+  },
+  {
+   "ma": "25b",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Baseline characteristics — summary",
+   "tom_tat": "Cách tóm tắt mô tả đặc điểm nền",
+   "rct": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "Biến liên tục: trung bình"
+    ],
+    "ghi_chu": "§3 máy điền theo thiết kế (RCT: không kiểm định khác biệt nền); không tiêu chí kiểm"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_KHUON",
+    "chot": [],
+    "moc": [
+     "Biến liên tục: trung bình"
+    ],
+    "ghi_chu": "§3 máy điền theo thiết kế (RCT: không kiểm định khác biệt nền); không tiêu chí kiểm"
+   }
+  },
+  {
+   "ma": "26a",
+   "phan": "6 Phân tích",
+   "ten": "Outcomes — specification",
+   "tom_tat": "Kết cục chính/phụ, thời điểm, thứ tự quan trọng",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10",
+     "G4-AUTO-11"
+    ],
+    "moc": [
+     "\\*\\*Kết cục chính\\b",
+     "Kết cục được coi là kết cục chính"
+    ],
+    "ghi_chu": "§2 bắt buộc; kết cục chính khớp G0/G1; §8 khai chỉ một kết cục chính"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10",
+     "G4-AUTO-11"
+    ],
+    "moc": [
+     "\\*\\*Kết cục chính\\b",
+     "Kết cục được coi là kết cục chính"
+    ],
+    "ghi_chu": "§2 bắt buộc; kết cục chính khớp G0/G1; §8 khai chỉ một kết cục chính"
+   }
+  },
+  {
+   "ma": "26b",
+   "phan": "6 Phân tích",
+   "ten": "Outcomes — measurement and units",
+   "tom_tat": "Cách đo và đơn vị",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "\\*\\*Đơn vị / ngưỡng:\\*\\*"
+    ],
+    "ghi_chu": "§2 bắt buộc — ô «Đơn vị / ngưỡng» phải điền"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "\\*\\*Đơn vị / ngưỡng:\\*\\*"
+    ],
+    "ghi_chu": "§2 bắt buộc — ô «Đơn vị / ngưỡng» phải điền"
+   }
+  },
+  {
+   "ma": "26c",
+   "phan": "6 Phân tích",
+   "ten": "Outcomes — derivation",
+   "tom_tat": "Cách tính/biến đổi để ra kết cục",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "biến phái sinh đặc tả ở bộ biến G3 (tools/bien_phai_sinh*), SAP không có dòng riêng"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "biến phái sinh đặc tả ở bộ biến G3 (tools/bien_phai_sinh*), SAP không có dòng riêng"
+   }
+  },
+  {
+   "ma": "27a",
+   "phan": "6 Phân tích",
+   "ten": "Analysis methods",
+   "tom_tat": "Phương pháp phân tích và cách trình bày hiệu ứng",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10",
+     "G4-AUTO-15"
+    ],
+    "moc": [
+     "### §4 PHÂN TÍCH CHÍNH",
+     "\\*\\*Phương pháp:\\*\\*"
+    ],
+    "ghi_chu": "§4 bắt buộc; RCT: thước đo tổng hợp của estimand"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "### §4 PHÂN TÍCH CHÍNH",
+     "\\*\\*Phương pháp:\\*\\*"
+    ],
+    "ghi_chu": "§4 bắt buộc"
+   }
+  },
+  {
+   "ma": "27b",
+   "phan": "6 Phân tích",
+   "ten": "Covariate adjustment",
+   "tom_tat": "Hiệu chỉnh biến số",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-04",
+     "G4-HUMAN-04"
+    ],
+    "moc": [
+     "### §5 PHÂN TÍCH ĐA BIẾN",
+     "\\*\\*Biến độc lập đưa vào:\\*\\*"
+    ],
+    "ghi_chu": "§5: EPV/VIF, biến cố hiếm; thống kê viên xác nhận"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-04",
+     "G4-HUMAN-04"
+    ],
+    "moc": [
+     "### §5 PHÂN TÍCH ĐA BIẾN",
+     "\\*\\*Biến độc lập đưa vào:\\*\\*"
+    ],
+    "ghi_chu": "§5: EPV/VIF, biến cố hiếm; thống kê viên xác nhận"
+   }
+  },
+  {
+   "ma": "27c",
+   "phan": "6 Phân tích",
+   "ten": "Assumption checks",
+   "tom_tat": "Cách kiểm giả định",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "\\*\\*Giả định:\\*\\*"
+    ],
+    "ghi_chu": "§5 bắt buộc — ô «Giả định» phải điền"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "\\*\\*Giả định:\\*\\*"
+    ],
+    "ghi_chu": "§5 bắt buộc — ô «Giả định» phải điền"
+   }
+  },
+  {
+   "ma": "27d",
+   "phan": "6 Phân tích",
+   "ten": "Alternative methods",
+   "tom_tat": "Phương pháp thay thế khi giả định không đạt",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng phương án thay thế (SAP thật C1a tự ghi ngưỡng vi phạm tỷ lệ odds ở §4)"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng phương án thay thế (SAP thật C1a tự ghi ngưỡng vi phạm tỷ lệ odds ở §4)"
+   }
+  },
+  {
+   "ma": "27e",
+   "phan": "6 Phân tích",
+   "ten": "Sensitivity analyses",
+   "tom_tat": "Phân tích độ nhạy định trước",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "### §9 PHÂN TÍCH ĐỘ NHẠY"
+    ],
+    "ghi_chu": "§9 bắt buộc từ 04/10/2026"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "### §9 PHÂN TÍCH ĐỘ NHẠY"
+    ],
+    "ghi_chu": "§9 bắt buộc từ 04/10/2026"
+   }
+  },
+  {
+   "ma": "27f",
+   "phan": "6 Phân tích",
+   "ten": "Subgroup analyses",
+   "tom_tat": "Phân tích nhóm nhỏ định trước và cách định nghĩa nhóm",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-07",
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "### §7 PHÂN TÍCH NHÓM NHỎ"
+    ],
+    "ghi_chu": "§7 đã điền; xác nhận tiền định trước khoá dữ liệu"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-07",
+     "G4-HUMAN-06"
+    ],
+    "moc": [
+     "### §7 PHÂN TÍCH NHÓM NHỎ"
+    ],
+    "ghi_chu": "§7 đã điền; xác nhận tiền định trước khoá dữ liệu"
+   }
+  },
+  {
+   "ma": "28",
+   "phan": "6 Phân tích",
+   "ten": "Missing data",
+   "tom_tat": "Báo cáo và xử lý dữ liệu thiếu",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-05",
+     "G4-HUMAN-05"
+    ],
+    "moc": [
+     "### §6 DỮ LIỆU THIẾU"
+    ],
+    "ghi_chu": "§6 điền thật; thống kê viên xác nhận cơ chế thiếu"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-05",
+     "G4-HUMAN-05"
+    ],
+    "moc": [
+     "### §6 DỮ LIỆU THIẾU"
+    ],
+    "ghi_chu": "§6 điền thật; thống kê viên xác nhận cơ chế thiếu"
+   }
+  },
+  {
+   "ma": "29",
+   "phan": "6 Phân tích",
+   "ten": "Additional analyses",
+   "tom_tat": "Phân tích bổ sung (vd CACE)",
+   "rct": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-10",
+     "G4-AUTO-16"
+    ],
+    "moc": [
+     "### §16 ĐÁNH GIÁ KINH TẾ"
+    ],
+    "ghi_chu": "cấu phần bổ sung đã khai ở G1 (kinh tế §16, hỗn hợp §17, biến thể §18) có mục và chốt; phân tích bổ sung khác (vd CACE) không có ô riêng"
+   },
+   "quan_sat": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-10",
+     "G4-AUTO-16"
+    ],
+    "moc": [
+     "### §16 ĐÁNH GIÁ KINH TẾ"
+    ],
+    "ghi_chu": "cấu phần bổ sung đã khai ở G1 (kinh tế §16, hỗn hợp §17, biến thể §18) có mục và chốt; phân tích bổ sung khác (vd CACE) không có ô riêng"
+   }
+  },
+  {
+   "ma": "30",
+   "phan": "6 Phân tích",
+   "ten": "Harms",
+   "tom_tat": "Tóm tắt và phân tích dữ liệu an toàn",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "### §15 TỔN HẠI",
+     "\\*\\*Cách phân tích tổn hại:\\*\\*"
+    ],
+    "ghi_chu": "§15 bắt buộc với RCT (định nghĩa, cách đánh giá, cách phân tích theo nhóm)"
+   },
+   "quan_sat": {
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "\\*\\*Kết cục an toàn:\\*\\*"
+    ],
+    "ghi_chu": "Hiemstra: chỉ áp khi nghiên cứu tác động can thiệp; §2 có ô «Kết cục an toàn» phải điền, không có dòng mức độ/mã hoá/cách phân tích"
+   }
+  },
+  {
+   "ma": "31",
+   "phan": "6 Phân tích",
+   "ten": "Statistical software",
+   "tom_tat": "Phần mềm thống kê",
+   "rct": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-08"
+    ],
+    "moc": [
+     "### §10 PHẦN MỀM \\+ SEED"
+    ],
+    "ghi_chu": "phần mềm + seed cụ thể"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-08"
+    ],
+    "moc": [
+     "### §10 PHẦN MỀM \\+ SEED"
+    ],
+    "ghi_chu": "phần mềm + seed cụ thể"
+   }
+  },
+  {
+   "ma": "32a",
+   "phan": "6 Phân tích",
+   "ten": "References — nonstandard methods",
+   "tom_tat": "Tài liệu cho phương pháp không chuẩn",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có mục tài liệu tham chiếu của SAP"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có mục tài liệu tham chiếu của SAP"
+   }
+  },
+  {
+   "ma": "32b",
+   "phan": "6 Phân tích",
+   "ten": "References — data management plan",
+   "tom_tat": "Viện dẫn kế hoạch quản lý dữ liệu",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "DMP do G2/G5 quản; SAP không viện dẫn"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "DMP do G2/G5 quản; SAP không viện dẫn"
+   }
+  },
+  {
+   "ma": "32c",
+   "phan": "6 Phân tích",
+   "ten": "References — master files",
+   "tom_tat": "Viện dẫn hồ sơ gốc nghiên cứu và hồ sơ thống kê",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   }
+  },
+  {
+   "ma": "32d",
+   "phan": "6 Phân tích",
+   "ten": "References — SOPs",
+   "tom_tat": "Viện dẫn quy trình chuẩn (SOP) áp dụng",
+   "rct": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   },
+   "quan_sat": {
+    "trang_thai": "CHUA_PHU",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "khuôn không có dòng này"
+   }
+  },
+  {
+   "ma": "H-NHIEU",
+   "phan": "5 Quần thể nghiên cứu",
+   "ten": "Potential confounding covariates (Hiemstra 2019)",
+   "tom_tat": "Biến gây nhiễu tiềm năng và cách xử lý",
+   "rct": {
+    "trang_thai": "KHONG_AP_DUNG",
+    "chot": [],
+    "moc": [],
+    "ghi_chu": "mục Hiemstra chỉ dành cho nghiên cứu quan sát; RCT kiểm soát nhiễu bằng ngẫu nhiên hoá"
+   },
+   "quan_sat": {
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-04",
+     "G4-HUMAN-04"
+    ],
+    "moc": [
+     "DAG"
+    ],
+    "ghi_chu": "chốt 08/12/2026: §5 phải nêu chiến lược kiểm soát nhiễu hoặc khai rõ không suy nhân quả",
+    "moc_sap": [
+     "\\bDAG\\b|biến (?:gây )?nhiễu|không (?:suy|ước lượng|kết luận)[^.;\\n]{0,25}nhân quả"
+    ]
+   }
+  }
+ ]
+}
