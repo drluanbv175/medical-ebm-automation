@@ -381,7 +381,7 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 08/12/2026: sinh lại khối trách nhiệm 3 agent G0 (cau-hoi-nghien-cuu · khoang-trong-nghien-cuu · dieu-phoi-g0) theo
 # chuẩn G0-2026.2 (PHAN_CONG thêm G0-AUTO-09 → G0-T4, G0-HUMAN-09 → PI@G0-T1) — scripts/regenerate_agent_manifest.py.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "44bfaaefc56d954c067f75d752c8cddbae1089248237f138590f152d9c5eb12d"
+    "823b4b550838c6c952f14ecac3427a941ac44e1b66385c84788295b157f0df0d"
 )
 
 MINIMUM_AGENT_COUNT = 64

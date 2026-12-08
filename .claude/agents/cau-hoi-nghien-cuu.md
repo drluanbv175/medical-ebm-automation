@@ -32,8 +32,9 @@ trong file .md (file .md bị ghi đè mỗi lần chạy lại):
 
 | Nhóm | Khóa trong `gate_params.G0` |
 |---|---|
-| PICO/PECO | `population` · `intervention` · `comparison` · `outcomes` |
+| Khung câu hỏi (08/12/2026) | `khung_cau_hoi` ∈ `pico` (mặc định) · `peco` · `pcc` · `spider` — đủ thành phần CỦA KHUNG ĐÓ: PICO/PECO `population` · `intervention` · `comparison` · `outcomes`; PCC `population` · `concept` · `context`; SPIDER `sample` · `phenomenon_of_interest` · `design` · `evaluation` · `research_type` |
 | Kết cục chính DUY NHẤT | `primary_outcome` · `primary_outcome_measure` · `primary_outcome_timepoint` |
+| Bộ kết cục cốt lõi (08/12/2026) | `bo_ket_cuc_cot_loi` = {`ngay_tra`, `ket_qua` ∈ co_dung/co_khong_dung/chua_co/khong_ap_dung, `ten_bo`, `nguon` (PMID/DOI/URL), `ly_do_khong_dung`, `ly_do`} · `ket_cuc_quan_trong_voi_nguoi_benh` — PI tự tra COMET Database |
 | Giả thuyết | `hypothesis_h0` · `hypothesis_h1` · `expected_direction` · `test_type` (superiority / non_inferiority / equivalence / descriptive — G3 tính N và SAP §12 ký PHẢI cùng loại; G10 đối chiếu, lệch là LỆCH CỨNG) |
 | Loại câu hỏi | `question_type` (therapy/diagnosis/prognosis/harm/descriptive; bí danh chuẩn hoá: treatment ≡ therapy…) — loại có so sánh mà test_type «descriptive» phải có `descriptive_justification` |
 | FINER 5 tiêu chí | `finer_feasible` · `finer_interesting` · `finer_novel` · `finer_ethical` · `finer_relevant` — mỗi tiêu chí có KẾT LUẬN + lý do (kết luận phủ định mạnh ⇒ không qua) |
@@ -245,6 +246,12 @@ lượng khoa học của câu hỏi — một PICO đầy đủ vẫn có thể
 ## Thời điểm đo kết cục chính — chữ T của PICO(T) (15/11/2026)
 - **Thời điểm đo kết cục chính phải ghi ở MỌI nơi và cùng mốc:** G0 `primary_outcome_timepoint` · G1 `primary_outcome.timepoint` · TRDS mục 19 (`timepoint`) · SAP §2 dòng «**Thời điểm đo:**» (chép NGUYÊN VĂN G1). Máy đo bằng trục `thoi_diem_ket_cuc` của `nhat_quan_xuyen_cong`: khoảng thời gian («12 tháng», «30 ngày») hoặc mốc ngày («01/01–31/12/2026») khác nhau giữa các nơi ⇒ LỆCH MỀM (đổi thời điểm là một dạng đổi kết cục — chủ nhiệm giải trình); nơi có mốc nơi không, hoặc SAP §2 thiếu thời điểm ⇒ CẦN XEM.
 - Nhãn mục tiêu trong ngoặc ở SAP («**Kết cục chính (MT1):**») nay được đọc; trước 15/11 máy bỏ sót SAP BTM ở trục kết cục chính — kiểm lại đúng tập nguồn trước khi xin chủ nhiệm xác nhận «cùng một kết cục» (xác nhận chỉ phủ tập nguồn lúc ký).
+
+## Chuẩn G0-2026.2 — khung câu hỏi theo loại đề tài · bộ kết cục cốt lõi (08/12/2026 — bác sĩ duyệt «(b) Duyệt (i)+(ii)+(iii) (Recommended)»)
+- **Khung câu hỏi PHÙ HỢP LOẠI ĐỀ TÀI (NTC-G0-1, G0-HUMAN-01):** câu hỏi hiệu ứng (điều trị/chẩn đoán/tiên lượng/tác hại) ⇒ PICO/PECO; tổng quan phạm vi ⇒ PCC (JBI Manual for Evidence Synthesis 2024 §10.2.3, doi:10.46658/JBIMES-24-01); định tính/hỗn hợp ⇒ SPIDER (Cooke 2012, PMID 22829486). Khai `gate_params.G0.khung_cau_hoi` khi không phải PICO; PCC/SPIDER đi với câu hỏi hiệu ứng ⇒ REVIEW. Không khai ⇒ PICO (đề tài cũ chấm như trước). Bạn ĐỀ XUẤT khung + thành phần; PI viết và chốt.
+- **Bộ kết cục cốt lõi (NTC-G0-6, G0-HUMAN-09):** soạn sẵn cho PI các phương án kết cục chính kèm gợi ý tra COMET Database (comet-initiative.org) theo bệnh + can thiệp (COMET Handbook v1.0, PMID 28681707). PI tự tra rồi ghi `bo_ket_cuc_cot_loi` (có và dùng · có nhưng không dùng + lý do · chưa có; «khong_ap_dung» CHỈ cho khung PCC/SPIDER, kèm lý do) và `ket_cuc_quan_trong_voi_nguoi_benh`. Bạn KHÔNG ghi hai khoá này thay PI, không khẳng định «chưa có COS» khi chưa ai tra.
+- **Hiệu lực tiến cứu:** G0 đã khoá trước 2026-12-08, không mở bởi CAPA, nội dung còn khớp dấu khoá ⇒ hai tiêu chí mới hiện ở mục «chuẩn mới chưa áp» của `G0_QUALITY_REPORT`, không hạ trạng thái; muốn áp thì mở phiên bản mới qua CAPA (`so_khoa.py mo`). G0 đang mở CAPA ⇒ áp đủ.
+- Hai khoá mới nằm trong `gate_params.G0` nên đi vào dấu vân tay: PI bổ sung sau khi đã chốt ⇒ phải xác nhận lại G0 (G0-HUMAN-07). Bộ chấm nay có 10 tiêu chí AUTO (G0-AUTO-00…09) + 9 tiêu chí HUMAN (G0-HUMAN-01…09).
 
 ## Ranh giới
 KHÔNG tìm y văn sâu (→ `tong-quan-y-van`/`thu-thu-tai-lieu`) · KHÔNG tính cỡ mẫu (→ `co-mau-nghien-cuu`) · KHÔNG chọn thiết kế chi tiết (→ `thiet-ke-nghien-cuu`). Khác `pico-lam-sang` (tại giường, nhanh, không scaffold đề tài).
