@@ -1772,6 +1772,34 @@
     "nt:tai_lap": "khớp R survival (finegray + coxph cluster, survfit đa trạng thái, coxph tt) và SPSS COXREG trên cùng dữ liệu"
    }
   },
+  "cox_vi_pham_ph.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "xử lý vi phạm nguy cơ tỷ lệ của biến nhóm (Schoenfeld bác bỏ) theo cách SAP §5 định trước: Cox hệ số biến nhóm thay đổi theo log t (Efron, HR theo thời điểm) và hiệu/tỷ số RMST tới τ (Kaplan–Meier, Uno 2014 PMID 24982461); τ vượt theo dõi, ≠ 2 nhóm, thời gian ≤ 0 ⇒ lỗi, không báo ước lượng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_cox_vi_pham_ph_20261207.py", "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "chỉ nhận cách xử lý SAP định trước; phân tầng không được coi là xử lý vi phạm của chính biến nhóm",
+    "nt:tai_lap": "khớp R survival coxph tt() (Efron) tới 2e-6 và survfit rmean tới 1e-6 (giá trị ghim trong test)"
+   }
+  },
+  "mo_hinh_po_tung_phan.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "mô hình tỷ lệ odds từng phần (Peterson & Harrell 1990) — cách xử lý SAP §5 định trước khi Brant bác bỏ giả định tỷ lệ odds: thả ràng buộc đúng biến có Brant riêng p < 0,05 (luật định trước), OR theo từng ngưỡng + KTC + Wald bằng nhau, sai số độc lập hoặc sandwich theo cụm; xác suất không đơn điệu ⇒ lỗi, không báo ước lượng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_mo_hinh_po_tung_phan_20261207.py", "tests/test_g6_auto_15_gia_dinh_mo_hinh_20261205.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "chỉ thả ràng buộc cho biến vi phạm theo luật định trước; không tự thả mọi biến khi không xác định được biến vi phạm",
+    "nt:tai_lap": "khớp R ordinal::clm(nominal =) tới 1e-4 và trùng khít statsmodels OrderedModel khi không thả biến (giá trị ghim trong test)"
+   }
+  },
   "mo_hinh_diem_xu_huong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",

@@ -19,9 +19,13 @@ Luật theo họ mô hình (họ do `g6_quality_gate.ho_mo_hinh_tom_tat` nhận 
     phải định trước sai số vững. Có hiệu chỉnh cụm ⇒ sai số sandwich vốn vững. Chuẩn phần dư: chỉ ghi thông tin.
   • Poisson vững — sai số sandwich không dựa giả định phương sai = trung bình (Zou 2004, PMID 15033648); phân tán
     Pearson ghi thông tin; mô hình không hội tụ ⇒ vi phạm không có cách xử lý.
-  • thứ bậc — Brant (tỷ lệ odds); vi phạm ⇒ SAP định trước tỷ lệ odds từng phần — bộ máy G6 CHƯA chạy được ⇒ chặn.
-  • Cox — Schoenfeld của biến nhóm (nguy cơ tỷ lệ); vi phạm ⇒ SAP định trước phân tầng/hệ số theo thời gian/RMST — bộ
-    máy G6 CHƯA chạy được ⇒ chặn.
+  • thứ bậc — Brant (tỷ lệ odds); vi phạm ⇒ SAP định trước tỷ lệ odds từng phần. Từ 07/12/2026 bộ máy CHẠY ĐƯỢC
+    (`mo_hinh_po_tung_phan`, cờ `--xu-ly-gia-dinh partial_po`; biến thả = Brant riêng p < 0,05): tóm tắt có khối
+    `ordinal.po_tung_phan` hợp lệ ⇒ đã xử lý; khối lỗi/vắng ⇒ chặn.
+  • Cox — Schoenfeld của biến nhóm (nguy cơ tỷ lệ); vi phạm ⇒ SAP định trước phân tầng/hệ số theo thời gian/RMST. Từ
+    07/12/2026 bộ máy chạy (`--xu-ly-gia-dinh cox_thoi_gian`, cox_vi_pham_ph) Cox hệ số theo log t + RMST; đã xử lý khi
+    khối `survival.xu_ly_ph` có cách hợp lệ TRÙNG cách SAP định trước (hop_dong_sap.cach_cox_sap). SAP chỉ khai phân
+    tầng ⇒ chặn: phân tầng không xử lý được vi phạm của chính biến nhóm.
   • dự báo — EPV ≥ 10 (Peduzzi 1996); vi phạm ⇒ chưa có cách xử lý trong bộ máy ⇒ chặn.
   • gộp — mô hình hiệu ứng ngẫu nhiên không giả định đồng nhất; mô hình cố định làm chính mà Q có p < 0,10 (Cochrane
     Handbook §10.10.2) ⇒ vi phạm.
@@ -61,7 +65,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
-PHIEN_BAN = 1
+PHIEN_BAN = 2   # 07/12/2026: tỷ lệ odds từng phần + xử lý vi phạm PH (Cox theo log t · RMST) chạy được
 NGUONG_P = 0.05          # mức bác bỏ của phép kiểm giả định (Breusch–Pagan, Brant, Schoenfeld)
 NGUONG_P_Q_GOP = 0.10    # kiểm định Q dị biệt — Cochrane Handbook §10.10.2 (công suất thấp ⇒ dùng 0,10)
 NGUONG_EPV = 10          # Peduzzi 1996 (J Clin Epidemiol 49:1373–1379)
@@ -70,10 +74,15 @@ KET_QUA = ("dat", "vi_pham", "khong_ap_dung", "chua_do", "thong_tin")
 #: mã cách xử lý — khớp `hop_dong_sap.XU_LY_GIA_DINH`; giá trị: tên đọc + bộ máy G6 đã chạy được chưa
 XU_LY: Dict[str, Tuple[str, bool]] = {
     "hc3": ("sai số chuẩn vững HC3", True),
-    "partial_po": ("tỷ lệ odds từng phần / logit thứ tự tổng quát", False),
-    "cox_thoi_gian": ("Cox phân tầng / hệ số thay đổi theo thời gian / RMST", False),
+    "partial_po": ("tỷ lệ odds từng phần / logit thứ tự tổng quát", True),
+    "cox_thoi_gian": ("Cox phân tầng / hệ số thay đổi theo thời gian / RMST", True),
     "bien_co_hiem": ("phương pháp biến cố hiếm SAP §5", True),
 }
+#: 07/12/2026 — mã cách xử lý truyền tới bộ máy qua cờ `run_stats_analysis --xu-ly-gia-dinh` (đặc tả chay_sap_g6
+#: khoá `tham_so.xu_ly_gia_dinh`). hc3 bộ máy luôn tính; bien_co_hiem có cờ riêng `--bien-co-hiem`.
+XU_LY_QUA_CO = ("partial_po", "cox_thoi_gian")
+#: cách con của «cox_thoi_gian» bộ máy chạy được khi vi phạm PH là của BIẾN NHÓM (hop_dong_sap.CACH_COX)
+CACH_COX_CHAY = ("tt", "rmst")
 CAN_KIEM = "Cần bác sĩ kiểm chứng."
 
 
@@ -203,8 +212,25 @@ def _thu_bac(od: dict) -> List[Dict[str, Any]]:
     canh = "; ".join(br.get("canh_bao") or [])
     if p >= NGUONG_P:
         return [_kiem("ordinal", "ty_le_odds", ten, "dat", f"p = {_so(p)}", ghi_chu=canh)] + _cum("ordinal", od)
-    return [_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", "partial_po", None, canh)] + \
+    da, ghi = _po_tung_phan_da_chay(od, canh)
+    return [_kiem("ordinal", "ty_le_odds", ten, "vi_pham", f"p = {_so(p)}", "partial_po", da, ghi)] + \
         _cum("ordinal", od)
+
+
+def _po_tung_phan_da_chay(od: dict, canh: str) -> Tuple[Optional[str], str]:
+    """(xu_ly_da_chay, ghi_chu) của vi phạm Brant: khối `po_tung_phan` hợp lệ (có kết quả, hội tụ, không lỗi) ⇒
+    "partial_po"; ngược lại None kèm lý do (lỗi của bộ máy chép nguyên văn) — 07/12/2026."""
+    pp = od.get("po_tung_phan") if isinstance(od.get("po_tung_phan"), dict) else None
+
+    def noi(x: str) -> str:
+        return "; ".join(t for t in (canh, x) if t)
+    if pp is None:
+        return None, noi("")
+    if pp.get("error"):
+        return None, noi(f"tỷ lệ odds từng phần lỗi: {str(pp['error'])[:200]}")
+    if pp.get("khong_hoi_tu") or not pp.get("results") or pp.get("khong_can"):
+        return None, noi("khối tỷ lệ odds từng phần không có kết quả hội tụ")
+    return "partial_po", noi(f"tỷ lệ odds từng phần — thả ràng buộc: {', '.join(map(str, pp.get('bien_tha') or []))}")
 
 
 def _cox(sv: dict) -> List[Dict[str, Any]]:
@@ -222,7 +248,38 @@ def _cox(sv: dict) -> List[Dict[str, Any]]:
     loai = "hiệu chỉnh" if mh is sv.get("adjusted") else "thô"
     if p >= NGUONG_P:
         return [_kiem("cox", "nguy_co_ty_le", ten, "dat", f"p = {_so(p)} (mô hình {loai})")]
-    return [_kiem("cox", "nguy_co_ty_le", ten, "vi_pham", f"p = {_so(p)} (mô hình {loai})", "cox_thoi_gian", None)]
+    cach, ghi = _cox_xu_ly_da_chay(sv)
+    k = _kiem("cox", "nguy_co_ty_le", ten, "vi_pham", f"p = {_so(p)} (mô hình {loai})", "cox_thoi_gian",
+              "cox_thoi_gian" if cach else None, ghi)
+    k["cach_da_chay"] = cach  # 07/12/2026: phan_quyet đối chiếu với cách SAP định trước (hop_dong_sap.cach_cox_sap)
+    return [k]
+
+
+def _cox_xu_ly_da_chay(sv: dict) -> Tuple[List[str], str]:
+    """(cách hợp lệ đã chạy ⊆ CACH_COX_CHAY, ghi chú) của khối `survival.xu_ly_ph` khi Schoenfeld bác bỏ — 07/12/2026.
+    Cách hợp lệ: Cox theo log t hội tụ có γ · RMST có hiệu số; lỗi của bộ máy chép nguyên văn."""
+    xl = sv.get("xu_ly_ph") if isinstance(sv.get("xu_ly_ph"), dict) else None
+    if xl is None:
+        return [], ""
+    if xl.get("error"):
+        return [], f"xử lý vi phạm PH lỗi: {str(xl['error'])[:200]}"
+    if xl.get("khong_can"):
+        return [], "khối xử lý vi phạm PH ghi «không cần» trong khi Schoenfeld bác bỏ — khối không cùng mô hình"
+    cach, ghi = [], []
+    tt = xl.get("tt") if isinstance(xl.get("tt"), dict) else {}
+    if tt.get("hoi_tu") and isinstance(tt.get("tuong_tac_log_t"), dict) and not tt.get("error"):
+        cach.append("tt")
+    elif tt:
+        ly_do = str(tt.get("error") or tt.get("ly_do") or "không hội tụ")[:160]
+        ghi.append(f"Cox theo log t không có kết quả: {ly_do}")
+    rm = xl.get("rmst") if isinstance(xl.get("rmst"), dict) else {}
+    if isinstance(rm.get("hieu"), dict) and not rm.get("error"):
+        cach.append("rmst")
+    elif rm:
+        ghi.append(f"RMST không có kết quả: {str(rm.get('error') or 'thiếu hiệu số')[:160]}")
+    if cach:
+        ghi.insert(0, "đã chạy: " + ", ".join(cach))
+    return sorted(cach), "; ".join(ghi)
 
 
 def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
@@ -554,8 +611,11 @@ def sap_tu_hop_dong(hd: Optional[dict]) -> Optional[Dict[str, Any]]:
     nd = hd.get("noi_dung") if isinstance(hd.get("noi_dung"), dict) else hd
     gd = nd.get("gia_dinh") if isinstance(nd.get("gia_dinh"), dict) else None
     bch = nd.get("bien_co_hiem") if isinstance(nd.get("bien_co_hiem"), dict) else {}
+    import hop_dong_sap as HD  # noqa: PLC0415 — bộ đọc chữ SAP DUY NHẤT
+
     return {"co_truong": gd is not None, "xu_ly": sorted((gd or {}).get("xu_ly") or []),
-            "o_trong": bool((gd or {}).get("o_trong", True)), "bien_co_hiem": bch.get("phuong_phap")}
+            "o_trong": bool((gd or {}).get("o_trong", True)), "bien_co_hiem": bch.get("phuong_phap"),
+            "cach_cox": HD.cach_cox_sap((gd or {}).get("nguyen_van"))}
 
 
 def phan_quyet(kiem: List[Dict[str, Any]], sap: Optional[Dict[str, Any]]) -> Tuple[Optional[bool], List[str]]:
@@ -582,8 +642,21 @@ def phan_quyet(kiem: List[Dict[str, Any]], sap: Optional[Dict[str, Any]]) -> Tup
                 loi.append(f"{dau} — hợp đồng SAP chưa có trường «gia_dinh» (ô «Giả định» §5) để đối chiếu cách xử lý")
             elif can not in sap.get("xu_ly", []):
                 loi.append(f"{dau} — SAP §5 «Giả định» không định trước «{ten}»: xử lý ngoài SAP không được tự chọn")
-            elif not chay_duoc or da != can:
+            elif not chay_duoc:
                 loi.append(f"{dau} — SAP định trước «{ten}» nhưng bộ máy G6 chưa chạy được cách xử lý này")
+            elif da != can:  # 07/12/2026: bộ máy chạy được nhưng lượt này không có kết quả hợp lệ của cách xử lý
+                loi.append(f"{dau} — SAP định trước «{ten}» nhưng lượt chạy không có kết quả hợp lệ của cách xử lý "
+                           "này (đặc tả chưa giao hoặc bộ máy báo lỗi — xem ghi chú)")
+            elif can == "cox_thoi_gian":  # 07/12/2026: chỉ nhận CÁCH CON mà SAP định trước
+                sap_cach = set(sap.get("cach_cox") or [])
+                if not (set(k.get("cach_da_chay") or []) & sap_cach):
+                    if sap_cach and sap_cach <= {"phan_tang"}:
+                        loi.append(f"{dau} — SAP chỉ định trước Cox phân tầng: phân tầng KHÔNG xử lý được vi phạm "
+                                   "nguy cơ tỷ lệ của chính biến nhóm (phân tầng theo nhóm làm mất HR của nhóm) — "
+                                   "SAP cần định trước hệ số theo thời gian hoặc RMST")
+                    else:
+                        loi.append(f"{dau} — lượt chạy chỉ có {sorted(k.get('cach_da_chay') or []) or 'không cách nào'}"
+                                   f" hợp lệ, SAP định trước {sorted(sap_cach) or 'không rõ cách'}")
     if loi:
         return False, loi
     if any(k["ket_qua"] == "chua_do" for k in kiem):

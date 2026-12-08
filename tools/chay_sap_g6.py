@@ -105,6 +105,12 @@ THAM_SO = {
     # biến cố hiếm SAP §5 khai; engine chạy nó khi rào EPV chặn. `kiem` đòi mọi phân tích có kết cục khai đúng phương
     # pháp SAP (mo_ta_chinh_xac | firth — engine tự chạy cả hai từ 23/11/2026; Firth không kết hợp được cột cụm).
     "bien_co_hiem": ("--bien-co-hiem", "bien_co_hiem"),
+    # 07/12/2026: cách xử lý vi phạm giả định SAP §5 «Giả định» ĐỊNH TRƯỚC mà bộ máy chạy qua cờ (danh sách mã thuộc
+    # gia_dinh_mo_hinh.XU_LY_QUA_CO — partial_po, cox_thoi_gian). `kiem` đối chiếu hai chiều với hợp đồng SAP
+    # (kiem_xu_ly_gia_dinh_sap).
+    "xu_ly_gia_dinh": ("--xu-ly-gia-dinh", "xu_ly_gd"),
+    # 07/12/2026: τ của RMST khi SAP định trước (đơn vị của cột thời gian); vắng ⇒ quy tắc mặc định survRM2, ghi nguồn τ
+    "rmst_tau": ("--rmst-tau", "so"),
     # 23/11/2026 (bệnh–chứng ghép cặp CÁ THỂ): cột MÃ BỘ GHÉP ⇒ engine chạy hồi quy logistic có điều kiện theo bộ ghép.
     # `kiem`: SAP §4 họ «logistic có điều kiện» ⇒ phân tích cùng kết cục chính phải khai; SAP không khai họ đó mà đặc
     # tả khai ⇒ LỖI (lượt chạy sẽ lệch họ SAP).
@@ -347,6 +353,8 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
         # 06/12/2026 (M5): ngưỡng chấp nhận lâm sàng Δ là nửa độ rộng ±Δ — chặn ngay ở đặc tả, không đợi lúc chạy
         if ten == "nguong_lam_sang" and not (math.isfinite(v) and v > 0):
             return [f"{ten}: cần một số > 0 (cùng đơn vị đo)"]
+        if ten == "rmst_tau" and not (math.isfinite(v) and v > 0):
+            return [f"{ten}: cần một số > 0 (đơn vị của cột thời gian)"]
     elif kieu == "ty_le_mo":  # 08/12/2026 (một nhánh): p0 là tỷ lệ trong khoảng MỞ (0; 1) — 0 hay 1 vô nghĩa
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not (math.isfinite(v) and 0 < v < 1):
             return [f"{ten}: cần một tỷ lệ trong khoảng (0; 1)"]
@@ -366,6 +374,10 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
         tu_chay = [ma for ma, (_ten, co) in G4Q.BIEN_CO_HIEM.items() if co]
         if v not in tu_chay:
             return [f"{ten}: phải thuộc {tu_chay} (phương pháp engine tự chạy khi rào EPV chặn)"]
+    elif kieu == "xu_ly_gd":
+        if (not isinstance(v, list) or not v or len(set(v)) != len(v)
+                or any(not isinstance(x, str) or x not in GD.XU_LY_QUA_CO for x in v)):
+            return [f"{ten}: cần danh sách mã không trùng thuộc {list(GD.XU_LY_QUA_CO)} (cách xử lý bộ máy chạy được)"]
     elif kieu == "bang_chung":
         import bang_chung_dinh_tinh as BCD  # noqa: PLC0415
 
@@ -502,6 +514,8 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         elif ts.get("loai_dac_thu"):
             import phan_tich_thiet_ke_dac_thu as PTD  # noqa: PLC0415
 
+            if ts["loai_dac_thu"] == "kinh_te" and PTD.sap_bia_thuan(d, d.name, goc_so_cai):
+                loi.append(f"{pid}: {PTD.BIA_TU_CHOI}")  # 08/12/2026: BIA thuần ⇒ G6 CEA không áp (fail-closed)
             thieu = [x for x in PTD.LOAI.get(ts["loai_dac_thu"], ()) if ts.get(x) in (None, "", [])]
             if thieu:
                 loi.append(f"{pid}: phân tích {ts['loai_dac_thu']} thiếu tham số: {', '.join(thieu)}")
@@ -572,6 +586,7 @@ def kiem_dac_ta(d: Path, dt: dict, goc_so_cai: Path | None = None) -> dict:
         loi += loi_kc
         canh_bao += canh_kc
         loi += kiem_bien_co_hiem_sap(ds, hd)
+        loi += kiem_xu_ly_gia_dinh_sap(ds, hd)
         loi += kiem_bo_ghep_sap(ds, hd)
         loi += kiem_du_lieu_thieu_sap(ds, hd)
         loi += kiem_hat_giong_sap(ds, hd)
@@ -663,6 +678,35 @@ def kiem_kc_hieu_so_sap(ds: list, sap_text: str) -> tuple[list[str], list[str]]:
             canh.append(f"{pt.get('id')}: SAP §4 không khai phương pháp KTC hiệu số nguy cơ — đặc tả chọn "
                         f"«{ts['kc_hieu_so']}» (ghi trong tóm tắt; thống kê viên xác nhận lựa chọn)")
     return loi, canh
+
+
+def kiem_xu_ly_gia_dinh_sap(ds: list, sap) -> list[str]:
+    """Lỗi đặc tả ↔ ô «Giả định» SAP §5 (07/12/2026, G6-AUTO-15): (1) đặc tả khai `xu_ly_gia_dinh` mà SAP KHÔNG định
+    trước ⇒ LỖI (xử lý ngoài SAP không được tự chọn); (2) SAP định trước tỷ lệ odds từng phần ⇒ MỌI hồi quy thứ tự có
+    kết cục phải khai «partial_po» — thiếu thì Brant bác bỏ sẽ bị chặn mà bộ máy không chạy cách xử lý đã định; (3) SAP
+    định trước cách xử lý vi phạm nguy cơ tỷ lệ ⇒ MỌI phân tích sống còn (time + event) phải khai «cox_thoi_gian»;
+    `rmst_tau` chỉ hợp lệ khi đã khai «cox_thoi_gian»."""
+    sap_xl = set((_noi_dung(sap).get("gia_dinh") or {}).get("xu_ly") or [])
+    loi = []
+    for pt in ds:
+        ts = pt.get("tham_so") if isinstance(pt, dict) else None
+        if not isinstance(ts, dict):
+            continue
+        khai = set(ts.get("xu_ly_gia_dinh") or []) if isinstance(ts.get("xu_ly_gia_dinh"), list) else set()
+        loi += [f"{pt.get('id')}: đặc tả khai xu_ly_gia_dinh «{m}» nhưng SAP §5 «Giả định» không định trước — xử lý "
+                "ngoài SAP không được tự chọn" for m in sorted(khai - sap_xl)]
+        if ("partial_po" in sap_xl and ts.get("outcome_type") == "ordinal" and ts.get("outcome")
+                and "partial_po" not in khai):
+            loi.append(f"{pt.get('id')}: SAP §5 định trước tỷ lệ odds từng phần khi Brant bác bỏ nhưng hồi quy thứ tự "
+                       "không khai xu_ly_gia_dinh [\"partial_po\"] — vi phạm sẽ bị chặn mà bộ máy không chạy cách "
+                       "xử lý")
+        if "cox_thoi_gian" in sap_xl and ts.get("time") and ts.get("event") and "cox_thoi_gian" not in khai:
+            loi.append(f"{pt.get('id')}: SAP §5 định trước cách xử lý vi phạm nguy cơ tỷ lệ nhưng phân tích sống còn "
+                       "không khai xu_ly_gia_dinh [\"cox_thoi_gian\"] — Schoenfeld bác bỏ sẽ bị chặn mà bộ máy không "
+                       "chạy cách xử lý")
+        if ts.get("rmst_tau") is not None and "cox_thoi_gian" not in khai:
+            loi.append(f"{pt.get('id')}: rmst_tau chỉ có nghĩa khi khai xu_ly_gia_dinh [\"cox_thoi_gian\"]")
+    return loi
 
 
 def kiem_bien_co_hiem_sap(ds: list, sap_text: str) -> list[str]:
@@ -1216,7 +1260,7 @@ def doi_so_run_stats(pt: dict) -> list[str]:
         if kieu == "cau_hinh":
             ds += [co, json.dumps(v, ensure_ascii=False, sort_keys=True)]
             continue
-        if kieu == "ds":
+        if kieu in ("ds", "xu_ly_gd"):
             ds += [co, ",".join(v)]
         elif kieu in ("ds_so", "ds_moc"):  # repr giữ đủ chữ số — mốc không bị làm tròn khi qua dòng lệnh
             ds += [co, ",".join(repr(float(x)) for x in v)]

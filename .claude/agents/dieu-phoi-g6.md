@@ -82,6 +82,10 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   (gồm chiến lược nhiều tầng: Holm/FDR chỉ cho họ kết cục phụ) mà có kiểm định ⇒ ◌ «chưa đo được» + bản nháp (không bao
   giờ đạt): sửa tại NGUỒN là SAP §8 qua G4 (`thiet-ke-nghien-cuu`;
   SAP đã khoá ⇒ thay bằng phiên bản mới theo CAPA, P-13), không đoán phương pháp, không sửa tay chỉ mục.
+  Từ 08/12/2026 khối `da_so_sanh` đi tiếp sang G7: bản thảo phải mang nhãn thăm dò + bảng p hiệu chỉnh khớp chỉ mục
+  (G7-AUTO-03 đối chiếu) — chỉ mục sai thì G7 cũng chặn, nên sửa ở G6 trước khi giao G7.
+- **G6-AUTO-06 v2 (08/12/2026):** thứ tự kết quả/khoá đo bằng mốc sinh GHI TRONG tệp (tóm tắt JSON `generated`) — clone đổi
+  mtime không che được kết quả sinh trước khoá; tệp không có mốc nội tại vẫn so mtime (không mượn mốc tệp khác).
 - **Giả định của mô hình chính theo SAP §5 (05/12/2026 — G6-AUTO-15, nguyên tắc riêng MỚI NTC-G6-6 «Giả định của
   phương pháp được kiểm và xử lý theo SAP», cùng lời duyệt phương án (b); SAMPL, PMID 25441757):** bộ máy ghi chẩn đoán
   THẬT vào `G6_analysis_summary.json` — logistic: số biến cố/tham số (EPV ≥ 10) + hội tụ; tuyến tính: Breusch–Pagan +
@@ -90,8 +94,12 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   phạm đọc từ hợp đồng SAP (trường `gia_dinh`, bộ đọc DUY NHẤT `hop_dong_sap.gia_dinh_sap` — ô «Giả định» của §5) và
   phương pháp biến cố hiếm §5. Lượt `chay_sap_g6.py chay` ghi khối `gia_dinh` vào chỉ mục (+ mục «Giả định của mô hình
   chính (SAP §5)» ở `G6_SAP_ket_qua.md`); cổng TÍNH LẠI bằng `gia_dinh_mo_hinh.khoi` và so. CHẶN khi: vi phạm mà SAP §5
-  không định trước cách xử lý (không tự chọn cách xử lý sau khi thấy dữ liệu), SAP định trước cách bộ máy CHƯA chạy được
-  (tỷ lệ odds từng phần cho thứ bậc; Cox phân tầng/hệ số theo thời gian/RMST), lượt biến cố hiếm dùng phương pháp khác SAP,
+  không định trước cách xử lý (không tự chọn cách xử lý sau khi thấy dữ liệu), SAP định trước tỷ lệ odds từng phần mà
+  lượt chạy không có khối `ordinal.po_tung_phan` hợp lệ (từ 07/12/2026 bộ máy CHẠY ĐƯỢC — `tools/mo_hinh_po_tung_phan.py`,
+  đặc tả khai `tham_so.xu_ly_gia_dinh: ["partial_po"]`), Schoenfeld bác bỏ mà khối `survival.xu_ly_ph` không có cách hợp lệ
+  TRÙNG cách SAP định trước (từ 07/12/2026 `tools/cox_vi_pham_ph.py` chạy Cox hệ số theo log t + RMST, đặc tả khai
+  `xu_ly_gia_dinh: ["cox_thoi_gian"]`; SAP CHỈ khai phân tầng ⇒ chặn vì phân tầng không xử lý được vi phạm của chính biến
+  nhóm), lượt biến cố hiếm dùng phương pháp khác SAP,
   khối thiếu hay lệch. Chẩn đoán vắng (tóm tắt của lượt chạy trước 05/12/2026) ⇒ ◌ «chưa đo được» + bản nháp: chạy lại
   TRỌN SAP. Cổng CHẶN vì giả định ⇒ báo bác sĩ đúng vi phạm + cách xử lý SAP đã khai; mở/cho qua là quyền bác sĩ —
   không sửa tay tóm tắt/chỉ mục, không sửa SAP sau khi thấy dữ liệu (SAP đã khoá ⇒ phiên bản mới theo CAPA, P-13).
