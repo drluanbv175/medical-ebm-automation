@@ -13248,6 +13248,1238 @@
    "cu": "                                       \"prediction_model/economic/measurement/screening \"",
    "moi": "                                       \"prediction_model \"",
    "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G8M-A00",
+   "chot": "[khoá hệ G8] AUTO-00 guardrail bẩn ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"PASS\" if guardrail_passed else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_r6_and_item_auto_check_20260730.py::TestG8Auto00RefreshesGuardrailInsteadOfTrustingStaleCache::test_stale_cached_pass_but_fresh_content_has_pii_is_now_caught"
+  },
+  {
+   "ma": "G8M-A01",
+   "chot": "[khoá hệ G8] AUTO-01 thiếu A9 ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"PASS\" if presubmission_text.strip() else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A02",
+   "chot": "[khoá hệ G8] AUTO-02 thiếu bản thảo ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        \"PASS\" if manuscript_text.strip() else \"REVIEW\",\n        f\"{len(manuscript_text)} ký tự\",",
+   "moi": "        \"PASS\",\n        f\"{len(manuscript_text)} ký tự\",",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A03",
+   "chot": "[khoá hệ G8] AUTO-03 A12 chưa đạt ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"PASS\" if citation_ok else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_quality_gate.py::test_a12_chua_dat_thi_CHAN_cong"
+  },
+  {
+   "ma": "G8M-A04-CHAN",
+   "chot": "[khoá hệ G8] AUTO-04 vệt nội bộ ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"BLOCK\" if trace_evidence else \"PASS\" if manuscript_text.strip() else \"REVIEW\",",
+   "moi": "\"PASS\" if manuscript_text.strip() else \"REVIEW\",",
+   "test": "tests/test_g8_quality_gate.py::test_vet_cong_cu_noi_bo_lam_CHAN_cong"
+  },
+  {
+   "ma": "G8M-A04-RONG",
+   "chot": "[khoá hệ G8] AUTO-04 bản thảo rỗng ⇒ REVIEW (không xanh giả)",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"BLOCK\" if trace_evidence else \"PASS\" if manuscript_text.strip() else \"REVIEW\",",
+   "moi": "\"BLOCK\" if trace_evidence else \"PASS\",",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_auto_04_khong_co_ban_thao_thi_khong_do_duoc_khong_pass"
+  },
+  {
+   "ma": "G8M-A04-O-MAU",
+   "chot": "[khoá hệ G8] AUTO-04 ô mẫu/ô trống cũng CHẶN",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    residues = manuscript_residues(manuscript_text) if manuscript_text else []",
+   "moi": "    residues = []",
+   "test": "tests/test_placeholder_g8_20261004.py::test_ban_thao_con_o_bi_g8_auto_04_chan"
+  },
+  {
+   "ma": "G8M-A04-DUOI",
+   "chot": "[khoá hệ G8] AUTO-04 quét cả phần đuôi sau phụ lục",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    body = \"\\n\".join(_manuscript_scan_regions(manuscript))",
+   "moi": "    body = _body_without_labels_section(manuscript)",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A04-TRONG",
+   "chot": "[khoá hệ G8] AUTO-04 «___» ngoài bảng là ô trống",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "            for hit in PC.tim(line, (PC.TRONG,)):\n                _add(line, hit.khop)\n    return found\n\n\ndef ledger_records",
+   "moi": "            pass\n    return found\n\n\ndef ledger_records",
+   "test": "tests/test_placeholder_g8_20261004.py::test_ban_thao_con_o_bi_g8_auto_04_chan"
+  },
+  {
+   "ma": "G8M-A04-KHUON-G7",
+   "chot": "[khoá hệ G8] AUTO-04 chuỗi khuôn G7",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        for hit in PC.tim(region, _MANUSCRIPT_FAMILIES, them=_G7_TEMPLATE_LITERALS):",
+   "moi": "        for hit in PC.tim(region, _MANUSCRIPT_FAMILIES, them=()):",
+   "test": "tests/test_placeholder_g8_20261004.py::test_ban_thao_con_o_bi_g8_auto_04_chan"
+  },
+  {
+   "ma": "G8M-A04-MAU-G7",
+   "chot": "[khoá hệ G8] AUTO-04 mẫu biểu thức khuôn G7",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "                if match:\n                    _add(line, match.group(0))",
+   "moi": "                if False:\n                    _add(line, match.group(0))",
+   "test": "tests/test_placeholder_g8_20261004.py::test_ban_thao_con_o_bi_g8_auto_04_chan"
+  },
+  {
+   "ma": "G8M-A04-CHECKLIST",
+   "chot": "[khoá hệ G8] AUTO-04 «checklist nội bộ»",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    (\"nhắc 'checklist nội bộ'\", re.compile(r\"checklist\\s+nội\\s+bộ\", re.IGNORECASE)),\n",
+   "moi": "    # (\"nhắc 'checklist nội bộ'\", re.compile(r\"checklist\\s+nội\\s+bộ\", re.IGNORECASE)),\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A04-AB",
+   "chot": "[khoá hệ G8] AUTO-04 lựa chọn (A) hay (B) bỏ ngỏ",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        re.compile(r\"\\(A\\)\\s*(hay|hoặc|or)\\s*\\(B\\)\", re.IGNORECASE),",
+   "moi": "        re.compile(r\"(?!x)x\"),",
+   "test": "tests/test_g8_quality_gate.py::test_bat_lua_chon_A_hay_B_con_bo_ngo"
+  },
+  {
+   "ma": "G8M-A04-TEP",
+   "chot": "[khoá hệ G8] AUTO-04 tên tệp pipeline",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        re.compile(r\"(run_g\\d+_auto\\.py|G\\d_checkpoint\\.json|study_meta\\.json|approval_ledger)\", re.IGNORECASE),",
+   "moi": "        re.compile(r\"(?!x)x\"),",
+   "test": "tests/test_g8_quality_gate.py::test_bat_ten_file_pipeline_trong_ban_thao"
+  },
+  {
+   "ma": "G8M-A05-KHAI",
+   "chot": "[khoá hệ G8] AUTO-05 chưa khai kết cục ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not _present(declared_outcome):\n        return \"REVIEW\", \"chưa khai kết cục chính",
+   "moi": "    if False:\n        return \"REVIEW\", \"chưa khai kết cục chính",
+   "test": "tests/test_g8_quality_gate.py::test_chua_khai_ket_cuc_chinh_thi_ra_soat"
+  },
+  {
+   "ma": "G8M-A05-SAP-RONG",
+   "chot": "[khoá hệ G8] AUTO-05 không rút được kết cục chính SAP ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not chinh_sap:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A05-KHONG-CHINH",
+   "chot": "[khoá hệ G8] AUTO-05 khai kết cục phụ ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not any(khai in c or c in khai for c in chinh_sap):",
+   "moi": "    if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_09_ban_thao_neu_ket_cuc_phu_lam_ket_cuc_chinh_thi_chan"
+  },
+  {
+   "ma": "G8M-A05-VANG",
+   "chot": "[khoá hệ G8] AUTO-05 kết cục vắng khỏi bản thảo ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if khai not in _chuan_kc(\"\\n\".join(vung_gui)):",
+   "moi": "    if False:",
+   "test": "tests/test_g8_quality_gate.py::test_ket_cuc_chinh_bien_mat_khoi_ban_thao_bi_chan"
+  },
+  {
+   "ma": "G8M-A05-CAU",
+   "chot": "[khoá hệ G8] AUTO-05 câu «kết cục chính» phải chứa kết cục",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if any(khai in c for c in cau_ban_thao):",
+   "moi": "    if True:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_09_ban_thao_neu_ket_cuc_phu_lam_ket_cuc_chinh_thi_chan"
+  },
+  {
+   "ma": "G8M-A05-DOI",
+   "chot": "[khoá hệ G8] AUTO-05 nêu kết cục phụ làm chính ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    doi = [p for p in phu_sap if len(p) >= 8 and any(p in c for c in cau_ban_thao)]",
+   "moi": "    doi = []",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_09_ban_thao_neu_ket_cuc_phu_lam_ket_cuc_chinh_thi_chan"
+  },
+  {
+   "ma": "G8M-A05-DINH-TINH",
+   "chot": "[khoá hệ G8] AUTO-05 neo định tính",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    neo = _CAU_KET_CUC_CHINH_DINH_TINH_RE if _la_dinh_tinh(design_code) else _CAU_KET_CUC_CHINH_RE",
+   "moi": "    neo = _CAU_KET_CUC_CHINH_RE",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A05-KHONG-CAU",
+   "chot": "[khoá hệ G8] AUTO-05 không có câu kết cục chính ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not cau_ban_thao:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A06-KIEU",
+   "chot": "[khoá hệ G8] AUTO-06 ai_use_declared không phải bool",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if declared is not None and not isinstance(declared, bool):",
+   "moi": "    if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_08_ai_use_declared_phai_la_bool"
+  },
+  {
+   "ma": "G8M-A06-CHUA-KHAI",
+   "chot": "[khoá hệ G8] AUTO-06 chưa khai AI ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        issues.append(\"chưa khai dứt khoát có/không dùng AI (ICMJE: không khai có thể bị coi là misconduct)\")",
+   "moi": "        pass",
+   "test": "tests/test_g8_quality_gate.py::test_khong_khai_ai_la_thieu_sot"
+  },
+  {
+   "ma": "G8M-A06-CONG-CU",
+   "chot": "[khoá hệ G8] AUTO-06 thiếu tên công cụ AI",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if not _present(g8.get(\"ai_tools\")):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_quality_gate.py::test_khai_co_dung_ai_nhung_thieu_ten_cong_cu"
+  },
+  {
+   "ma": "G8M-A06-MUC-DICH",
+   "chot": "[khoá hệ G8] AUTO-06 thiếu mục đích AI",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if not _present(g8.get(\"ai_purpose\")):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A06-COVER",
+   "chot": "[khoá hệ G8] AUTO-06 thiếu khai AI ở cover letter",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if g8.get(\"ai_declared_in_cover_letter\") is not True:",
+   "moi": "        if False:",
+   "test": "tests/test_g8_quality_gate.py::test_thieu_khai_ai_trong_cover_letter"
+  },
+  {
+   "ma": "G8M-A06-BAN-THAO",
+   "chot": "[khoá hệ G8] AUTO-06 thiếu khai AI trong bản thảo",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if manuscript and not any(",
+   "moi": "        if False and not any(",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A06-KHAI-SAI",
+   "chot": "[khoá hệ G8] AUTO-06 khai không dùng AI mà bản thảo nhắc AI",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif declared is False:",
+   "moi": "    elif False:",
+   "test": "tests/test_g8_quality_gate.py::test_khai_khong_dung_ai_nhung_ban_thao_that_thua_nhan_bi_bat"
+  },
+  {
+   "ma": "G8M-A06-TAC-GIA",
+   "chot": "[khoá hệ G8] AUTO-06 AI ở khối tác giả",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if _AI_TOOL_NAME_RE.search(author_block) and re.search(",
+   "moi": "        if False and re.search(",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A06-TLTK",
+   "chot": "[khoá hệ G8] AUTO-06 AI trong TLTK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if ref_idx > 0 and _AI_TOOL_NAME_RE.search(manuscript[ref_idx:]):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_quality_gate.py::test_trich_dan_noi_dung_ai_trong_tltk_bi_bat"
+  },
+  {
+   "ma": "G8M-A06-TT",
+   "chot": "[khoá hệ G8] AUTO-06 trạng thái",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"REVIEW\" if ai_issues else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_08_ai_use_declared_phai_la_bool"
+  },
+  {
+   "ma": "G8M-A07-RONG",
+   "chot": "[khoá hệ G8] AUTO-07 thiết kế không xác định ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    att = attestation",
+   "moi": "        pass\n    att = attestation",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_10_thiet_ke_khong_xac_dinh_thi_review_khong_mac_dinh_quan_sat"
+  },
+  {
+   "ma": "G8M-A07-MA",
+   "chot": "[khoá hệ G8] AUTO-07 mã đăng ký khớp TRỌN mẫu registry",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not registration_id or not _REGISTRY_ID_RE.fullmatch(registration_id):",
+   "moi": "    if not registration_id:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_07_dang_ky_ngay_iso_va_ma_khop_tron"
+  },
+  {
+   "ma": "G8M-A07-LECH-ATT",
+   "chot": "[khoá hệ G8] AUTO-07 gate_params lệch attestation G2",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if gia_tri_att and khai and khai != str(gia_tri_att).strip():",
+   "moi": "        if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_07_attestation_g2_la_nguon_tham_quyen"
+  },
+  {
+   "ma": "G8M-A07-HOI-CUU",
+   "chot": "[khoá hệ G8] AUTO-07 đăng ký hồi cứu",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if reg_date > enrol_date:",
+   "moi": "        if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_07_dang_ky_ngay_iso_va_ma_khop_tron"
+  },
+  {
+   "ma": "G8M-A07-THIEU-NGAY",
+   "chot": "[khoá hệ G8] AUTO-07 thiếu ngày đăng ký/tuyển",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        problems.append(\"thiếu ngày đăng ký và/hoặc ngày tuyển ca đầu tiên để đối chiếu\")",
+   "moi": "        pass",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A07-IRB",
+   "chot": "[khoá hệ G8] AUTO-07 ngày IRB thay ngày đăng ký",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if g8.get(\"registration_date_is_irb_date\") is True:",
+   "moi": "    if False:",
+   "test": "tests/test_g8_quality_gate.py::test_dung_ngay_irb_thay_ngay_dang_ky_bi_bat"
+  },
+  {
+   "ma": "G8M-A07-KQ",
+   "chot": "[khoá hệ G8] AUTO-07 vấn đề ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return (\"REVIEW\" if problems else \"PASS\"), problems\n\n\n_PHU_DINH_RE",
+   "moi": "    return \"PASS\", problems\n\n\n_PHU_DINH_RE",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_07_dang_ky_ngay_iso_va_ma_khop_tron"
+  },
+  {
+   "ma": "G8M-A07-ISO",
+   "chot": "[khoá hệ G8] AUTO-07 ngày phải ISO",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not re.fullmatch(r\"\\d{4}-\\d{2}-\\d{2}\", text):\n        return None",
+   "moi": "    if not text:\n        return None",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A08-RONG",
+   "chot": "[khoá hệ G8] AUTO-08 thiết kế không xác định ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    statement =",
+   "moi": "        pass\n    statement =",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_10_thiet_ke_khong_xac_dinh_thi_review_khong_mac_dinh_quan_sat"
+  },
+  {
+   "ma": "G8M-A08-THIEU",
+   "chot": "[khoá hệ G8] AUTO-08 thử nghiệm thiếu tuyên bố ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        return \"REVIEW\", [\"thiếu tuyên bố chia sẻ dữ liệu (bắt buộc cho thử nghiệm lâm sàng)\"]",
+   "moi": "        return \"PASS\", [\"thiếu tuyên bố chia sẻ dữ liệu (bắt buộc cho thử nghiệm lâm sàng)\"]",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A08-UNDECIDED",
+   "chot": "[khoá hệ G8] AUTO-08 «undecided» bị từ chối",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if re.search(r\"(undecided|chưa quyết định|sẽ xem xét sau)\", statement, re.IGNORECASE):",
+   "moi": "    if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_13_tuyen_bo_khong_chia_se_ipd_hop_le_khi_khai_tuong_minh"
+  },
+  {
+   "ma": "G8M-A08-IPD-KHOP",
+   "chot": "[khoá hệ G8] AUTO-08 ipd_sharing=false phải khớp văn bản",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if not _PHU_DINH_RE.search(statement):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_13_tuyen_bo_khong_chia_se_ipd_hop_le_khi_khai_tuong_minh"
+  },
+  {
+   "ma": "G8M-A08-IPD-HOP-LE",
+   "chot": "[khoá hệ G8] AUTO-08 KHÔNG chia sẻ là hợp lệ",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if ipd is False and not problems:",
+   "moi": "    if False and not problems:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_13_tuyen_bo_khong_chia_se_ipd_hop_le_khi_khai_tuong_minh"
+  },
+  {
+   "ma": "G8M-A08-5-TRUONG",
+   "chot": "[khoá hệ G8] AUTO-08 đủ 5 trường",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if not any(token.casefold() in lowered for token in tokens):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_13_tuyen_bo_khong_chia_se_ipd_hop_le_khi_khai_tuong_minh"
+  },
+  {
+   "ma": "G8M-A08-KQ",
+   "chot": "[khoá hệ G8] AUTO-08 vấn đề ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return (\"REVIEW\" if problems else \"PASS\"), problems\n\n\ndef _recommendation_segments",
+   "moi": "    return \"PASS\", problems\n\n\ndef _recommendation_segments",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_13_tuyen_bo_khong_chia_se_ipd_hop_le_khi_khai_tuong_minh"
+  },
+  {
+   "ma": "G8M-A08-G7",
+   "chot": "[khoá hệ G8] AUTO-08 kế thừa tuyên bố đã khai ở G7",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if _present(str(g8.get(\"data_sharing_statement\") or \"\")) or not _present(str(g7_tuyen_bo or \"\")):",
+   "moi": "    if True:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A09-IS-TRUE",
+   "chot": "[khoá hệ G8] AUTO-09 cờ cover letter phải đúng true",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if g8.get(key) is not True\n    ]\n    automatic.append(_criterion(\n        \"G8-AUTO-09\",",
+   "moi": "        if not g8.get(key)\n    ]\n    automatic.append(_criterion(\n        \"G8-AUTO-09\",",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A09-TT",
+   "chot": "[khoá hệ G8] AUTO-09 trạng thái",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"REVIEW\" if cover_missing else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A10-NGUONG",
+   "chot": "[khoá hệ G8] AUTO-10 checklist < 60% ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif pct < 60:",
+   "moi": "    elif pct < 0:",
+   "test": "tests/test_g8_quality_gate.py::test_checklist_duoi_nguong_bi_ra_soat_la_kiem_doc_lap_lan_hai"
+  },
+  {
+   "ma": "G8M-A10-KHONG-DOC",
+   "chot": "[khoá hệ G8] AUTO-10 không đọc được % ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        rep_status, rep_evidence = \"REVIEW\", \"không đọc được % hoàn thành checklist chuẩn báo cáo\"",
+   "moi": "        rep_status, rep_evidence = \"PASS\", \"không đọc được % hoàn thành checklist chuẩn báo cáo\"",
+   "test": "tests/test_g8_quality_gate.py::test_g8_auto_10_key_mismatch_20260731"
+  },
+  {
+   "ma": "G8M-A10-KHOA",
+   "chot": "[khoá hệ G8] AUTO-10 đọc đúng khoá reporting_score_pct",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    reporting_pct = checkpoint.get(\"reporting_score_pct\")",
+   "moi": "    reporting_pct = None",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_doi_chung_ban_nhan_xet_hop_le_thi_pass"
+  },
+  {
+   "ma": "G8M-A11",
+   "chot": "[khoá hệ G8] AUTO-11 G1/G2 lệch thiết kế ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"REVIEW\" if design_drift_warning else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_quality_gate.py::test_lech_thiet_ke_g1_g2_bi_canh_bao_khong_bi_chan"
+  },
+  {
+   "ma": "G8M-A12-KHONG-NHUNG",
+   "chot": "[khoá hệ G8] AUTO-12 A9 không nhúng hash mà có bản thảo ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        hash_status = \"BLOCK\"\n        hash_evidence = (\n            \"A9 KHÔNG ràng buộc",
+   "moi": "        hash_status = \"PASS\"\n        hash_evidence = (\n            \"A9 KHÔNG ràng buộc",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_03_a9_khong_nhung_bam_ban_thao_thi_chan"
+  },
+  {
+   "ma": "G8M-A12-MAT-BT",
+   "chot": "[khoá hệ G8] AUTO-12 bản thảo biến mất ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif _live_hash is None:\n        hash_status = \"REVIEW\"",
+   "moi": "    elif _live_hash is None:\n        hash_status = \"PASS\"",
+   "test": "tests/test_g8_manuscript_hash_binding_20260904.py::TestEvaluateG8QualityAuto12Matrix::test_khong_co_ban_thao_song_thi_review"
+  },
+  {
+   "ma": "G8M-A12-SO",
+   "chot": "[khoá hệ G8] AUTO-12 so hash",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif _embedded_hash == _live_hash:",
+   "moi": "    elif True:",
+   "test": "tests/test_g8_manuscript_hash_binding_20260904.py::TestEvaluateG8QualityAuto12Matrix::test_hash_lech_va_da_ky_thi_block"
+  },
+  {
+   "ma": "G8M-A12-DA-KY",
+   "chot": "[khoá hệ G8] AUTO-12 sửa sau khi ký ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        hash_status = \"BLOCK\" if ledger_signed else \"REVIEW\"",
+   "moi": "        hash_status = \"REVIEW\"",
+   "test": "tests/test_g8_manuscript_hash_binding_20260904.py::TestEvaluateG8QualityAuto12Matrix::test_hash_lech_va_da_ky_thi_block"
+  },
+  {
+   "ma": "G8M-A12-REGEX",
+   "chot": "[khoá hệ G8] AUTO-12 trích hash nhúng",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return m.group(1) if m else None",
+   "moi": "    return None",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_doi_chung_ban_nhan_xet_hop_le_thi_pass"
+  },
+  {
+   "ma": "G8M-A12B-MAT",
+   "chot": "[khoá hệ G8] AUTO-12b bản nhận xét đã ràng buộc mà biến mất",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        bc_status = \"BLOCK\" if ledger_signed else \"REVIEW\"\n        bc_evidence = f\"A9 đã ràng buộc",
+   "moi": "        bc_status = \"PASS\"\n        bc_evidence = f\"A9 đã ràng buộc",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_04_bam_ban_nhan_xet_vang_hoac_lech"
+  },
+  {
+   "ma": "G8M-A12B-CHUA-NHUNG",
+   "chot": "[khoá hệ G8] AUTO-12b A9 chưa nhúng băm bản nhận xét",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif _bam_bc is None:\n        bc_status = \"BLOCK\" if ledger_signed else \"REVIEW\"",
+   "moi": "    elif _bam_bc is None:\n        bc_status = \"PASS\"",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_04_bam_ban_nhan_xet_vang_hoac_lech"
+  },
+  {
+   "ma": "G8M-A12B-SO",
+   "chot": "[khoá hệ G8] AUTO-12b so băm",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif _bam_bc == _live_bc:",
+   "moi": "    elif True:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_04_bam_ban_nhan_xet_vang_hoac_lech"
+  },
+  {
+   "ma": "G8M-A12B-DA-KY",
+   "chot": "[khoá hệ G8] AUTO-12b sửa bản nhận xét sau ký ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        bc_status = \"BLOCK\" if ledger_signed else \"REVIEW\"\n        bc_evidence = (\n            f\"bản nhận xét đã SỬA",
+   "moi": "        bc_status = \"REVIEW\"\n        bc_evidence = (\n            f\"bản nhận xét đã SỬA",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_04_bam_ban_nhan_xet_vang_hoac_lech"
+  },
+  {
+   "ma": "G8M-A13-TT",
+   "chot": "[khoá hệ G8] AUTO-13 G7 chưa PASS ⇒ không PASS",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "g7_song.get(\"status\") if g7_song.get(\"status\") in (\"PASS\", \"REVIEW\", \"BLOCK\") else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_06_g7_chua_pass_song_thi_khong_dat"
+  },
+  {
+   "ma": "G8M-A13-MAC-DINH",
+   "chot": "[khoá hệ G8] AUTO-13 không đo được G7 ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    g7_song = dict(tien_de_g7 or {\"status\": \"REVIEW\",",
+   "moi": "    g7_song = dict(tien_de_g7 or {\"status\": \"PASS\",",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_06_g7_chua_pass_song_thi_khong_dat"
+  },
+  {
+   "ma": "G8M-A13-SONG",
+   "chot": "[khoá hệ G8] AUTO-13 ánh xạ G7 sống",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        tien_de_g7 = {\"status\": \"PASS\" if muc == \"PASS\" else \"BLOCK\" if muc == \"BLOCKED\" else \"REVIEW\",",
+   "moi": "        tien_de_g7 = {\"status\": \"PASS\",",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-TT",
+   "chot": "[khoá hệ G8] HUMAN-01 bản nhận xét có vấn đề ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"PASS\" if not report_problems else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_quality_gate.py::test_thieu_ban_nhan_xet_phan_bien_thi_ra_soat"
+  },
+  {
+   "ma": "G8M-H01-MUC",
+   "chot": "[khoá hệ G8] HUMAN-01 thiếu mục bắt buộc",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "            problems.append(f\"thiếu mục '{label}' (tiêu đề mục)\")",
+   "moi": "            pass",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_12_ban_nhan_xet_chi_co_tu_khoa_khong_duoc_tinh"
+  },
+  {
+   "ma": "G8M-H01-CHUA-CHON",
+   "chot": "[khoá hệ G8] HUMAN-01 khuyến nghị chưa rõ mức",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif muc_khuyen_nghi(report_text) is None:",
+   "moi": "    elif False:",
+   "test": "tests/test_g8_quality_gate.py::test_ban_nhan_xet_thieu_khuyen_nghi_ro_muc"
+  },
+  {
+   "ma": "G8M-H01-LY-DO",
+   "chot": "[khoá hệ G8] HUMAN-01 khuyến nghị phải có lý do",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if len(re.findall(r\"\\w\", _ly_do_khuyen_nghi(report_text))) < 15:",
+   "moi": "    if len(re.findall(r\"\\w\", _ly_do_khuyen_nghi(report_text))) < 0:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_12_khuyen_nghi_phai_co_ly_do"
+  },
+  {
+   "ma": "G8M-H01-KET-LUAN",
+   "chot": "[khoá hệ G8] HUMAN-01 kết luận chưa chọn",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif ket_luan_tong_the(report_text) is None:",
+   "moi": "    elif False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_12_ket_luan_phai_duoc_chon"
+  },
+  {
+   "ma": "G8M-H01-VI-TRI",
+   "chot": "[khoá hệ G8] HUMAN-01 lỗi nghiêm trọng phải có vị trí",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if thieu_vi_tri:\n        problems.append",
+   "moi": "    if False:\n        problems.append",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_12_loi_nghiem_trong_thieu_vi_tri_bi_bao"
+  },
+  {
+   "ma": "G8M-H01-O-MAU",
+   "chot": "[khoá hệ G8] HUMAN-01 ô mẫu còn trong bản nhận xét",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    residues = review_template_residues(report_text)",
+   "moi": "    residues = []",
+   "test": "tests/test_placeholder_g8_20261004.py::test_ket_luan_de_ca_hai_lua_chon_va_o_mau"
+  },
+  {
+   "ma": "G8M-H01-NHIEU-MUC",
+   "chot": "[khoá hệ G8] khuyến nghị tích nhiều mức",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if len(ticked) > 1:",
+   "moi": "    if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-DONG-MAU",
+   "chot": "[khoá hệ G8] dòng mẫu liệt kê các mức ☐ chưa tích",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if len(seg_boxed) >= 2 and not seg_ticked:",
+   "moi": "        if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-TICH-MOT",
+   "chot": "[khoá hệ G8] mức đã tích phải DUY NHẤT",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        return next(iter(ticked)) if len(ticked) == 1 else None",
+   "moi": "        return next(iter(ticked))",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-NEU-MOT",
+   "chot": "[khoá hệ G8] mức nêu không tích phải DUY NHẤT",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return next(iter(neu)) if len(neu) == 1 else None",
+   "moi": "    return next(iter(neu)) if neu else None",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-TRU-O-TRONG",
+   "chot": "[khoá hệ G8] mức trong ô ☐ không tính là đã nêu",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        neu |= {k for k, r in _LEVEL_ANY_RE.items() if r.search(upper)} - boxed",
+   "moi": "        neu |= {k for k, r in _LEVEL_ANY_RE.items() if r.search(upper)}",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-ACCEPT-WITH",
+   "chot": "[khoá hệ G8] «accept with minor revisions» là MỘT mức",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        upper = _ACCEPT_WITH_RE.sub(\"\", segment.upper())\n        ticked |=",
+   "moi": "        upper = segment.upper()\n        ticked |=",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-HAI-LUA-CHON",
+   "chot": "[khoá hệ G8] kết luận còn để cả hai lựa chọn",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if doan is None or _UNCHOSEN_CONCLUSION_RE.search(doan):",
+   "moi": "    if doan is None:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-CAN-SUA-THANG",
+   "chot": "[khoá hệ G8] «cần sửa thêm» thắng «sẵn sàng»",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if _KET_LUAN_CAN_SUA_RE.search(doan):\n        return \"can_sua\"",
+   "moi": "    if False:\n        return \"can_sua\"",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-H01-TIEU-DE",
+   "chot": "[khoá hệ G8] mục nhận theo DÒNG TIÊU ĐỀ (không chuỗi con)",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return bool(re.match(re.escape(n) + r\"\\s*(?:[:：(—–\\-]|\\*\\*|$)\", bo))",
+   "moi": "    return n in upper",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_12_ban_nhan_xet_chi_co_tu_khoa_khong_duoc_tinh"
+  },
+  {
+   "ma": "G8M-H01-TRICH-DAN",
+   "chot": "[khoá hệ G8] trích nguyên văn không phải ô trống",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    clean = _QUOTED_SPAN_RE.sub(\"\", _nfc(report_text))",
+   "moi": "    clean = _nfc(report_text)",
+   "test": "tests/test_placeholder_g8_20261004.py::test_trich_nguyen_van_o_trong_cua_ban_thao_khong_bi_tinh"
+  },
+  {
+   "ma": "G8M-H01-BANG-RONG",
+   "chot": "[khoá hệ G8] bảng chỉ có số thứ tự là ô mẫu",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    found.extend(_empty_template_tables(clean))",
+   "moi": "    pass",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H01-DONG-O-TICH",
+   "chot": "[khoá hệ G8] «___» trên dòng có ô tích là hợp lệ",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if (not line.strip() or _CHECKBOX_CHAR_RE.search(line) or _HR_LINE_RE.match(line)",
+   "moi": "        if (not line.strip() or _HR_LINE_RE.match(line)",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LOI-DEM-BANG",
+   "chot": "[khoá hệ G8] đếm hàng lỗi trong bảng",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "            so += 1\n            vi_tri = next(",
+   "moi": "            vi_tri = next(",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-LOI-VI-TRI",
+   "chot": "[khoá hệ G8] hàng lỗi thiếu vị trí",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "            if vi_tri is not None and (vi_tri >= len(cells) or not cells[vi_tri]):",
+   "moi": "            if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_mau_binh_duyet_da_tich_doc_dung"
+  },
+  {
+   "ma": "G8M-LOI-GACH",
+   "chot": "[khoá hệ G8] gạch đầu dòng có chữ là một lỗi",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if m and not _KHONG_CO_RE.search(m.group(1)) and PC.co_noi_dung_that(m.group(1)):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-LOI-KHONG-CO",
+   "chot": "[khoá hệ G8] hàng «không có» không phải lỗi",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "            if all(not c or re.fullmatch(r\"#?\\d*\\.?\", c) or _KHONG_CO_RE.fullmatch(c) for c in cells):",
+   "moi": "            if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_mau_binh_duyet_da_tich_doc_dung"
+  },
+  {
+   "ma": "G8M-H05-COI-CHAN",
+   "chot": "[khoá hệ G8] tự khai CÓ xung đột ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        elif dap == \"co\" and ten == \"xung đột lợi ích\":",
+   "moi": "        elif False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_tu_khai_co_xung_dot_hoac_dong_tac_gia_thi_chan"
+  },
+  {
+   "ma": "G8M-H05-DONG-TG",
+   "chot": "[khoá hệ G8] tự khai LÀ đồng tác giả ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        elif dap == \"co\" and ten.startswith(\"đồng tác giả\"):",
+   "moi": "        elif False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_tu_khai_co_xung_dot_hoac_dong_tac_gia_thi_chan"
+  },
+  {
+   "ma": "G8M-H05-AI-CHI-TIET",
+   "chot": "[khoá hệ G8] khai CÓ dùng AI phải nêu công cụ + mục đích",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "            if not PC.co_noi_dung_that(chi_tiet):",
+   "moi": "            if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_khai_bao_chua_du_thi_review"
+  },
+  {
+   "ma": "G8M-H05-XAC-NHAN",
+   "chot": "[khoá hệ G8] chưa tích cam kết bảo mật ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not any(_O_TICH_RE.search(_nfc(d)) for d in xac_nhan):",
+   "moi": "    if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_khai_bao_chua_du_thi_review"
+  },
+  {
+   "ma": "G8M-H05-CHUA-TICH",
+   "chot": "[khoá hệ G8] câu khai chưa tích đúng một ô",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if dap is None:\n            xem.append(f\"câu khai",
+   "moi": "        if False:\n            xem.append(f\"câu khai",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_khai_bao_chua_du_thi_review"
+  },
+  {
+   "ma": "G8M-H05-THIEU-CAU",
+   "chot": "[khoá hệ G8] thiếu câu khai",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "            xem.append(f\"không thấy câu khai «{ten}» (kèm ô tích) trong khối khai báo\")",
+   "moi": "            pass",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H05-THIEU-KHOI",
+   "chot": "[khoá hệ G8] thiếu khối khai báo",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        return [], [\"thiếu khối «KHAI BÁO CỦA NGƯỜI PHẢN BIỆN» trong bản nhận xét (mẫu binh-duyet.md)\"]",
+   "moi": "        return [], []",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_thieu_khoi_khai_bao_thi_review_du_co_cac_co_gate_params"
+  },
+  {
+   "ma": "G8M-H05-MOT-O",
+   "chot": "[khoá hệ G8] đáp án phải đúng MỘT ô",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return next(iter(da_tich)) if len(da_tich) == 1 else None",
+   "moi": "    return next(iter(da_tich)) if da_tich else None",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H05-CAU-HOI",
+   "chot": "[khoá hệ G8] chỉ đọc phần câu hỏi trước ô tích",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return dong[: m.start()] if m else dong",
+   "moi": "    return dong",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_cau_khai_doc_theo_cau_hoi_khong_doc_chi_tiet_dong_khac"
+  },
+  {
+   "ma": "G8M-H05-CO",
+   "chot": "[khoá hệ G8] 4 cờ khai báo trong gate_params.G8",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if g8.get(key) is not True\n    ]\n    # G8-02",
+   "moi": "        if False\n    ]\n    # G8-02",
+   "test": "tests/test_g8_quality_gate.py::test_thieu_khai_bao_cua_nguoi_phan_bien_bi_ra_soat"
+  },
+  {
+   "ma": "G8M-H05-TT-CHAN",
+   "chot": "[khoá hệ G8] HUMAN-05 tự khai xung đột ⇒ BLOCK",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"BLOCK\" if kb_chan else \"REVIEW\" if van_de_05 else \"PASS\",",
+   "moi": "\"REVIEW\" if van_de_05 else \"PASS\",",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_tu_khai_co_xung_dot_hoac_dong_tac_gia_thi_chan"
+  },
+  {
+   "ma": "G8M-H05-TT-XEM",
+   "chot": "[khoá hệ G8] HUMAN-05 thiếu khai ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"BLOCK\" if kb_chan else \"REVIEW\" if van_de_05 else \"PASS\",",
+   "moi": "\"BLOCK\" if kb_chan else \"PASS\",",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_khai_bao_chua_du_thi_review"
+  },
+  {
+   "ma": "G8M-H02",
+   "chot": "[khoá hệ G8] HUMAN-02 chưa ký ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"PASS\" if ledger_signed else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_quality_gate.py::test_da_co_nhan_xet_nhung_chua_ky_thi_cho_chu_ky"
+  },
+  {
+   "ma": "G8M-H03-SHARED",
+   "chot": "[khoá hệ G8] HUMAN-03 khoá chung ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif signature_scope == \"shared\":\n        scope_status = \"REVIEW\"",
+   "moi": "    elif signature_scope == \"shared\":\n        scope_status = \"PASS\"",
+   "test": "tests/test_g8_quality_gate.py::test_khoa_chung_bi_ha_muc_khang_dinh"
+  },
+  {
+   "ma": "G8M-H03-KHONG-RO",
+   "chot": "[khoá hệ G8] HUMAN-03 phạm vi không rõ ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    else:\n        scope_status = \"REVIEW\"",
+   "moi": "    else:\n        scope_status = \"PASS\"",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H04-CHUAN-HOA",
+   "chot": "[khoá hệ G8] HUMAN-04 so reviewer_ref sau chuẩn hoá",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if gate != \"G8\" and ref and g8_ref and norm_ref(ref) == norm_ref(g8_ref)",
+   "moi": "        if gate != \"G8\" and ref and g8_ref and ref == g8_ref",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_14_reviewer_ref_chuan_hoa_truoc_khi_so"
+  },
+  {
+   "ma": "G8M-H04-CHUA-KY",
+   "chot": "[khoá hệ G8] HUMAN-04 chưa có bản ghi G8 ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if not g8_ref:\n        ref_status, ref_evidence = \"REVIEW\"",
+   "moi": "    if not g8_ref:\n        ref_status, ref_evidence = \"PASS\"",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H04-TRUNG",
+   "chot": "[khoá hệ G8] HUMAN-04 trùng người ký ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif clashes:",
+   "moi": "    elif False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_14_reviewer_ref_chuan_hoa_truoc_khi_so"
+  },
+  {
+   "ma": "G8M-H04-NORM",
+   "chot": "[khoá hệ G8] norm_ref không phân biệt hoa/thường",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return re.sub(r\"[\\s._\\-]+\", \"\", unicodedata.normalize(\"NFC\", str(ref or \"\")).casefold())",
+   "moi": "    return re.sub(r\"[\\s._\\-]+\", \"\", unicodedata.normalize(\"NFC\", str(ref or \"\")))",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_14_reviewer_ref_chuan_hoa_truoc_khi_so"
+  },
+  {
+   "ma": "G8M-H04-CONG",
+   "chot": "[khoá hệ G8] HUMAN-04 đối chiếu G2/G4/G5/G9",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        for gate in (\"G2\", \"G4\", \"G5\", \"G8\", \"G9\")",
+   "moi": "        for gate in (\"G8\",)",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-H06-MUC",
+   "chot": "[khoá hệ G8] HUMAN-06 khuyến nghị phải cho phép nộp",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if muc not in _MUC_CHO_PHEP_NOP:",
+   "moi": "        if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-H06-SUA-LON",
+   "chot": "[khoá hệ G8] HUMAN-06 sửa lớn không cho phép nộp",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "_MUC_CHO_PHEP_NOP = (\"chấp nhận\", \"sửa nhỏ\")",
+   "moi": "_MUC_CHO_PHEP_NOP = (\"chấp nhận\", \"sửa nhỏ\", \"sửa lớn\")",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-H06-KET-LUAN",
+   "chot": "[khoá hệ G8] HUMAN-06 kết luận phải «sẵn sàng nộp»",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if ket_luan != \"san_sang\":",
+   "moi": "        if False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-H06-LOI",
+   "chot": "[khoá hệ G8] HUMAN-06 còn lỗi nghiêm trọng",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if so_loi:\n            van_de_06.append",
+   "moi": "        if False:\n            van_de_06.append",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-H06-TT",
+   "chot": "[khoá hệ G8] HUMAN-06 trạng thái",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"REVIEW\" if van_de_06 else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-TT-NGUOI-CHAN",
+   "chot": "[khoá hệ G8] tiêu chí người CHẶN ⇒ BLOCKED",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    auto_blocked = any(row[\"status\"] == \"BLOCK\" for row in automatic + approval)",
+   "moi": "    auto_blocked = any(row[\"status\"] == \"BLOCK\" for row in automatic)",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_tu_khai_co_xung_dot_hoac_dong_tac_gia_thi_chan"
+  },
+  {
+   "ma": "G8M-TT-DRAFT",
+   "chot": "[khoá hệ G8] AUTO REVIEW ⇒ DRAFT",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    auto_review = any(row[\"status\"] == \"REVIEW\" for row in automatic)",
+   "moi": "    auto_review = False",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_06_g7_chua_pass_song_thi_khong_dat"
+  },
+  {
+   "ma": "G8M-TT-READY",
+   "chot": "[khoá hệ G8] chưa có nhận xét, chưa ký ⇒ READY",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif not has_review_evidence and not ledger_signed:",
+   "moi": "    elif False:",
+   "test": "tests/test_g8_quality_gate.py::test_goi_sach_nhung_chua_co_phan_bien_thi_o_trang_thai_san_sang"
+  },
+  {
+   "ma": "G8M-TT-PENDING",
+   "chot": "[khoá hệ G8] người chưa đủ ⇒ PENDING",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif not approval_complete:",
+   "moi": "    elif False:",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-TT-DU-NGUOI",
+   "chot": "[khoá hệ G8] đủ tiêu chí người mới REVIEWED",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    approval_complete = all(row[\"status\"] == \"PASS\" for row in approval)",
+   "moi": "    approval_complete = True",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_01_ket_luan_phan_bien_khong_cho_nop_thi_human_06_review"
+  },
+  {
+   "ma": "G8M-TT-BLOCKED",
+   "chot": "[khoá hệ G8] có BLOCK ⇒ BLOCKED",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if auto_blocked:\n        status = STATUS_BLOCKED",
+   "moi": "    if False:\n        status = STATUS_BLOCKED",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_02_tu_khai_co_xung_dot_hoac_dong_tac_gia_thi_chan"
+  },
+  {
+   "ma": "G8M-TT-SAN-SANG",
+   "chot": "[khoá hệ G8] gói chỉ sẵn sàng khi không REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "\"package_ready_for_review\": not auto_blocked and not auto_review,",
+   "moi": "\"package_ready_for_review\": not auto_blocked,",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-TT-MA-THOAT",
+   "chot": "[khoá hệ G8] BLOCKED ⇒ mã thoát guardrail",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return 0 if report[\"status\"] != STATUS_BLOCKED else GC.EXIT_GUARDRAIL_FAIL",
+   "moi": "    return 0",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-P-CAN",
+   "chot": "[khoá hệ G8] _present: nhãn [CẦN] không phải nội dung",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if \"[CẦN\" in text.upper() or \"[CAN\" in text.upper():",
+   "moi": "        if False:",
+   "test": "tests/test_placeholder_g8_20261004.py::test_present_g8_khong_coi_o_trong_la_da_dien"
+  },
+  {
+   "ma": "G8M-P-CHUNG",
+   "chot": "[khoá hệ G8] _present: vị từ chung placeholder",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        return PC.co_noi_dung_that(text)\n    return bool(value)",
+   "moi": "        return True\n    return bool(value)",
+   "test": "tests/test_placeholder_g8_20261004.py::test_present_g8_khong_coi_o_trong_la_da_dien"
+  },
+  {
+   "ma": "G8M-P-BOOL",
+   "chot": "[khoá hệ G8] _present: False là chưa có",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if isinstance(value, bool):\n        return value\n    if isinstance(value, str):\n        text = value.strip()\n        if not text:\n            return False\n        if \"[CẦN\"",
+   "moi": "    if isinstance(value, bool):\n        return True\n    if isinstance(value, str):\n        text = value.strip()\n        if not text:\n            return False\n        if \"[CẦN\"",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-ES-ATT",
+   "chot": "[khoá hệ G8] attestation G2 đã ký là nguồn thẩm quyền",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        if G7Q.g2_da_duyet(study, out_dir, repo_root)[0]:",
+   "moi": "        if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-ES-THIET-KE",
+   "chot": "[khoá hệ G8] thiết kế sống resolve_design_code",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        design_code_song, design_drift_warning = GC.resolve_design_code(out_dir, default=\"\")",
+   "moi": "        design_code_song, design_drift_warning = \"\", None",
+   "test": "tests/test_g8_hoan_thien_20261004.py::test_g8_10_evaluate_study_dung_thiet_ke_song"
+  },
+  {
+   "ma": "G8M-R1",
+   "chot": "[khoá hệ G8] R1 không có checkpoint ⇒ lỗi",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if n_exists == 0:",
+   "moi": "    if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-R2",
+   "chot": "[khoá hệ G8] R2 PII ⇒ lỗi",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "        if _PV.co_nhan(artifact, p):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_r6_and_item_auto_check_20260730.py::TestG8Auto00RefreshesGuardrailInsteadOfTrustingStaleCache::test_stale_cached_pass_but_fresh_content_has_pii_is_now_caught"
+  },
+  {
+   "ma": "G8M-R3",
+   "chot": "[khoá hệ G8] R3 tuyên bố SAN SANG NOP khi pipeline chưa đủ",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if \"SAN SANG NOP\" in artifact and pipeline[\"n_pass\"] < 6:",
+   "moi": "    if \"SAN SANG NOP\" in artifact and pipeline[\"n_pass\"] < 0:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-R4",
+   "chot": "[khoá hệ G8] R4 GRADE không nguồn ⇒ lỗi",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if unsourced_grade:",
+   "moi": "    if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-R4-CUA-SO",
+   "chot": "[khoá hệ G8] R4 cửa sổ tìm PMID/DOI",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "        if not re.search(r'PMID|DOI', window, re.IGNORECASE):",
+   "moi": "        if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-R5",
+   "chot": "[khoá hệ G8] R5 kết quả hardcoded ⇒ lỗi",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "        if \"[CAN KET QUA THAT\" not in ctx and \"[CẦN KẾT\" not in ctx:",
+   "moi": "        if False:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-R7",
+   "chot": "[khoá hệ G8] R7 thiếu disclaimer ⇒ lỗi",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if \"can bac si kiem chung\" in artifact.lower() or \"Cần bác sĩ kiểm chứng\" in artifact:",
+   "moi": "    if True:",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-R-PASSED",
+   "chot": "[khoá hệ G8] guardrail có lỗi ⇒ passed=False",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    passed = len(errors) == 0\n    status = \"[OK] PASS\" if passed else f\"[CANH BAO] {len(errors)} LOI\"",
+   "moi": "    passed = True\n    status = \"[OK] PASS\" if passed else f\"[CANH BAO] {len(errors)} LOI\"",
+   "test": "tests/test_g8_r6_and_item_auto_check_20260730.py::TestG8Auto00RefreshesGuardrailInsteadOfTrustingStaleCache::test_stale_cached_pass_but_fresh_content_has_pii_is_now_caught"
+  },
+  {
+   "ma": "G8M-DS-REPORTING",
+   "chot": "[khoá hệ G8] g8_status cần reporting_ok",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if irb_ok and sap_ok and g7_ok and results_final and score_ok and reporting_ok:",
+   "moi": "    if irb_ok and sap_ok and g7_ok and results_final and score_ok:",
+   "test": "tests/test_g8_quality_gate.py::test_checklist_thap_KHONG_con_duoc_pass_du_5_dieu_kien_kia_dat"
+  },
+  {
+   "ma": "G8M-DS-RESULTS",
+   "chot": "[khoá hệ G8] g8_status cần kết quả thật",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if irb_ok and sap_ok and g7_ok and results_final and score_ok and reporting_ok:",
+   "moi": "    if irb_ok and sap_ok and g7_ok and score_ok and reporting_ok:",
+   "test": "tests/test_g8_quality_gate.py::test_thieu_results_final_van_pending"
+  },
+  {
+   "ma": "G8M-DS-PARTIAL",
+   "chot": "[khoá hệ G8] PARTIAL cần kết quả thật",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    if irb_ok and sap_ok and g7_ok and results_final:\n        missing_partial",
+   "moi": "    if irb_ok and sap_ok and g7_ok:\n        missing_partial",
+   "test": "tests/test_g8_quality_gate.py::test_thieu_results_final_van_pending"
+  },
+  {
+   "ma": "G8M-LNC-RCT",
+   "chot": "[khoá hệ G8] ICMJE: mã chuỗi rct là thử nghiệm",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if ma in MA_CHUOI_THU_NGHIEM_ICMJE:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-BIEN-THE",
+   "chot": "[khoá hệ G8] ICMJE: biến thể một nhánh/quasi là thử nghiệm dù chạy trên cohort",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if bt in BIEN_THE_THU_NGHIEM_ICMJE:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-MAU-THUAN",
+   "chot": "[khoá hệ G8] ICMJE: biến thể thử nghiệm mà PI khai interventional=false ⇒ ghi MÂU THUẪN",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        if khai is False:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-KHAI-TRUE",
+   "chot": "[khoá hệ G8] ICMJE: PI khai interventional=true ⇒ thử nghiệm",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if khai is True:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-CAN-KHAI",
+   "chot": "[khoá hệ G8] ICMJE: trước–sau/ITS chưa khai ⇒ None (máy không đoán)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if bt in BIEN_THE_CAN_KHAI_ICMJE and khai is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-BOOL",
+   "chot": "[khoá hệ G8] ICMJE: chỉ bool mới là lời khai",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    khai = khai_interventional if isinstance(khai_interventional, bool) else None\n",
+   "moi": "    khai = khai_interventional\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-MA-BT",
+   "chot": "[khoá hệ G8] ICMJE: đọc mã biến thể từ gate_params.G1",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    return str(khoi(meta).get(\"ma\") or \"\").strip()\n",
+   "moi": "    return \"\"\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-QUASI",
+   "chot": "[khoá hệ G8] ICMJE: quasi_experimental trong sổ biến thể thử nghiệm",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "BIEN_THE_THU_NGHIEM_ICMJE = frozenset({\"single_arm\", \"quasi_experimental\"})",
+   "moi": "BIEN_THE_THU_NGHIEM_ICMJE = frozenset({\"single_arm\"})",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-LNC-ITS",
+   "chot": "[khoá hệ G8] ICMJE: ITS trong sổ biến thể phải khai",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "BIEN_THE_CAN_KHAI_ICMJE = frozenset({\"before_after\", \"interrupted_time_series\"})",
+   "moi": "BIEN_THE_CAN_KHAI_ICMJE = frozenset({\"before_after\"})",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A07-BIEN-THE",
+   "chot": "[khoá hệ G8] AUTO-07/08 đọc biến thể từ meta",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    bien_the = BTTK.ma_bien_the(meta)\n",
+   "moi": "    bien_the = \"\"\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A07-NONE",
+   "chot": "[khoá hệ G8] AUTO-07 chưa khai interventional (trước–sau/ITS) ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if interventional is None:\n        return \"REVIEW\", [ly_do_loai]\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    att =",
+   "moi": "    if False:\n        return \"REVIEW\", [ly_do_loai]\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    att =",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A08-NONE",
+   "chot": "[khoá hệ G8] AUTO-08 chưa khai interventional (trước–sau/ITS) ⇒ REVIEW",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if interventional is None:\n        return \"REVIEW\", [ly_do_loai]\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    statement =",
+   "moi": "    if False:\n        return \"REVIEW\", [ly_do_loai]\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    statement =",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A07-MAU-THUAN",
+   "chot": "[khoá hệ G8] AUTO-07 biến thể thử nghiệm khai interventional=false ⇒ REVIEW dù đăng ký đủ",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    if bien_the in BTTK.BIEN_THE_THU_NGHIEM_ICMJE and g8.get(\"interventional\") is False:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A07-LY-DO",
+   "chot": "[khoá hệ G8] AUTO-07 nêu lý do coi là thử nghiệm khi chạy trên mã quan sát",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    elif problems and design_code not in _TRIAL_LIKE_DESIGNS:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A07-TRUYEN",
+   "chot": "[khoá hệ G8] AUTO-07 truyền biến thể vào bộ kiểm đăng ký",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "attestation_g2, bien_the=bien_the)",
+   "moi": "attestation_g2)",
+   "test": "tests/test_g8_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G8M-A08-TRUYEN",
+   "chot": "[khoá hệ G8] AUTO-08 truyền biến thể vào bộ kiểm chia sẻ dữ liệu",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "g8_kem_tuyen_bo_g7(meta, g8), bien_the=bien_the)",
+   "moi": "g8_kem_tuyen_bo_g7(meta, g8))",
+   "test": "tests/test_g8_khoa_he_20261208.py"
   }
  ]
 }
