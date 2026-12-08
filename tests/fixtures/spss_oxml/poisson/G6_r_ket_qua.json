@@ -1,6 +1,6 @@
 {
  "study": "F2-POISSON",
- "luc": "2026-11-24T01:47:56+07:00",
+ "luc": "2026-12-08T17:24:31+07:00",
  "rscript": "/usr/local/bin/Rscript",
  "chay_bang": "nền (Rscript --vanilla — cùng R với RStudio)",
  "r_phien_ban": "R version 4.6.2 (2026-10-29)",
@@ -11,7 +11,7 @@
   "survival": "3.8.12",
   "ordinal": "2026.7.26"
  },
- "du_lieu": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n1k9qxui/exports/F2-POISSON/05_clean_locked/k.csv",
+ "du_lieu": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n0tfgi7l/exports/F2-POISSON/05_clean_locked/k.csv",
  "sha256_du_lieu": "1ca37f2b6c4138739a4efabddd86a6e2069b12b6c9ffc8bd8792f17fe3143aab",
  "so_ca_doc": 600,
  "dac_ta": {
@@ -84,7 +84,8 @@
   "don_vi_phoi_nhiem": null,
   "thang_do": {},
   "hon_hop": true,
-  "trong_so": null
+  "trong_so": null,
+  "ke_hoach_boot": null
  },
  "loai_ket_cuc": "poisson_pr",
  "ket_qua": {
@@ -314,7 +315,7 @@
  },
  "loi": {},
  "canh_bao": [],
- "script": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n1k9qxui/exports/F2-POISSON/r/F2-POISSON_phan_tich.R",
- "nhat_ky": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n1k9qxui/exports/F2-POISSON/r/ket_qua/F2-POISSON_phan_tich.log",
+ "script": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n0tfgi7l/exports/F2-POISSON/r/F2-POISSON_phan_tich.R",
+ "nhat_ky": "/var/folders/t_/nspjmxbs4gdb3yw_gwqk533h0000gn/T/f2-dc-n0tfgi7l/exports/F2-POISSON/r/ket_qua/F2-POISSON_phan_tich.log",
  "disclaimer": "Cần bác sĩ kiểm chứng."
 }
