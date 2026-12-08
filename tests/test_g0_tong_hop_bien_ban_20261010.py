@@ -89,6 +89,11 @@ def _khoang_trong_hop_le() -> dict:
         "nhap_finer": {"finer_feasible": "CẦN PI QUYẾT — rủi ro tỷ lệ đồng ý", "finer_interesting": "ĐỀ XUẤT ĐẠT — …",
                        "finer_novel": "ĐỀ XUẤT ĐẠT — …", "finer_ethical": "CẦN PI QUYẾT — riêng tư",
                        "finer_relevant": "ĐỀ XUẤT ĐẠT — …"},
+        # 08/12/2026 (T4 v2 — bác sĩ duyệt (b) phần (i), Đ4): đặc trưng PICOS + lý do Robinson 2011 + tổng quan nền.
+        "dac_trung_picos": {"quan_the": "Người bệnh ngoại trú tại chính khoa", "boi_canh": "Bệnh viện tuyến cuối"},
+        "ly_do_khoang_trong": [{"ly_do": "khong_dung_thong_tin",
+                                "giai_thich": "Bằng chứng hiện có đo ở bối cảnh khác, không trả lời cho chính khoa"}],
+        "tong_quan_lam_nen": {"pmid": ["32992600"]},
     }
 
 
@@ -228,11 +233,32 @@ def test_kiem_khoang_trong_hop_le_va_tung_vi_pham():
         "trạng thái nguồn thiếu ICTRP": lambda d: d["trang_thai_nguon"].pop("who_ictrp"),
         "phát biểu quá dài": lambda d: d.update(phat_bieu_khoang_trong="x" * 701),
         "ngày dd/mm/yyyy": lambda d: d["guideline_lien_quan"][0].update(nam="ngày 08/01/2024"),
+        # T4 v2 (08/12/2026)
+        "lược đồ v1 cũ": lambda d: d.update(schema="g0/khoang_trong/v1"),
+        "thiếu đặc trưng PICOS": lambda d: d.pop("dac_trung_picos"),
+        "đặc trưng PICOS object rỗng": lambda d: d.update(dac_trung_picos={}),
+        "đặc trưng PICOS khoá lạ": lambda d: d["dac_trung_picos"].update(dan_so="x"),
+        "đặc trưng PICOS rỗng nội dung": lambda d: d["dac_trung_picos"].update(ket_cuc=" "),
+        "thiếu lý do Robinson": lambda d: d.update(ly_do_khoang_trong=[]),
+        "lý do ngoài 4 nhóm": lambda d: d["ly_do_khoang_trong"][0].update(ly_do="chua_ai_lam"),
+        "lý do khai hai lần": lambda d: d["ly_do_khoang_trong"].append(dict(d["ly_do_khoang_trong"][0])),
+        "lý do thiếu giải thích": lambda d: d["ly_do_khoang_trong"][0].pop("giai_thich"),
+        "thiếu tổng quan nền": lambda d: d.pop("tong_quan_lam_nen"),
+        "tổng quan nền khai cả hai": lambda d: d["tong_quan_lam_nen"].update(khong_co="đã tra Cochrane"),
+        "tổng quan nền PMID sai dạng": lambda d: d.update(tong_quan_lam_nen={"pmid": ["PMC123"]}),
     }
     for ten, sua in ca.items():
         d = _khoang_trong_hop_le()
         sua(d)
         assert GT.kiem_khoang_trong(d), f"không bắt được: {ten}"
+    # Tổng quan nền phải là bài ĐÃ sàng ở T3 — đối chiếu khi có tập PMID của T3.
+    assert GT.kiem_khoang_trong(_khoang_trong_hop_le(), GT.pmid_da_sang(_tong_hop_hop_le())) == []
+    loi = GT.kiem_khoang_trong(_khoang_trong_hop_le(), ["34445940"])
+    assert any("32992600 chưa được sàng ở T3" in x for x in loi), loi
+    # Không có tổng quan thì nói rõ phạm vi đã tra — hợp lệ.
+    d = _khoang_trong_hop_le()
+    d["tong_quan_lam_nen"] = {"khong_co": "Đã tra PubMed (systematic review[pt]) và Cochrane, không thấy tổng quan"}
+    assert GT.kiem_khoang_trong(d) == []
 
 
 def test_tep_hong_bao_loi_doc_khong_coi_la_vang(tmp_path):
@@ -274,7 +300,7 @@ def test_khoi_trach_nhiem_agent_hien_kiem_may():
         dong = next(x for x in van.splitlines() if x.startswith("| `G0-T3`"))
         assert "kiểm máy cấp nhiệm vụ" in dong and "G0_TONG_HOP_BANG_CHUNG_<mã>.json" in dong
     dong = next(x for x in SL.khoi_agent("khoang-trong-nghien-cuu").splitlines() if x.startswith("| `G0-T4`"))
-    assert "G0-AUTO-06 + kiểm máy cấp nhiệm vụ" in dong and "G0_KHOANG_TRONG_<mã>.json" in dong
+    assert "G0-AUTO-06, G0-AUTO-09 + kiểm máy cấp nhiệm vụ" in dong and "G0_KHOANG_TRONG_<mã>.json" in dong
 
 
 # ── 5. StudySpec: khoảng trống do NGƯỜI viết thắng câu suy của máy ─────────────────────────────────────────

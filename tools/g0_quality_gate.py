@@ -52,7 +52,7 @@ import sys as _sys_r4
 import unicodedata
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 for _s_r4 in (_sys_r4.stdout, _sys_r4.stderr):
     try:
@@ -74,7 +74,44 @@ STATUS_BLOCKED = "BLOCKED"
 STATUS_DRAFT_READY = "DRAFT_READY_NEEDS_HUMAN_REVIEW"
 STATUS_CONFIRMED = "PASS_G0_CONFIRMED"
 
-QUALITY_CONTRACT_VERSION = "G0-2026.1"
+QUALITY_CONTRACT_VERSION = "G0-2026.2"
+
+# ── Chuẩn G0 bản 2026.2 (bác sĩ duyệt 08/12/2026 phương án (b) của gói đánh giá cổng G0:
+#    audit/DANH-GIA-CONG-G0-CAU-HOI-NGHIEN-CUU_20261208.md — «(b) Duyệt (i)+(ii)+(iii)») ─────────────────────────────
+#   (i)  G0-AUTO-09 — T3/T4 phải có và đạt kiểm máy; khoảng trống nêu lý do theo Robinson 2011 (NTC-G0-2);
+#   (ii) G0-HUMAN-01 — khung câu hỏi PHÙ HỢP LOẠI ĐỀ TÀI (PICO/PECO, PCC, SPIDER), đủ thành phần khung (NTC-G0-1);
+#   (iii) G0-HUMAN-09 — kết cục chính đối chiếu bộ kết cục cốt lõi (COMET) và quan trọng với người bệnh (NTC-G0-6).
+# HIỆU LỰC TIẾN CỨU (P-13 «một cổng đã khoá không bao giờ bị chỉnh sửa trực tiếp»): phiên bản G0 đã KHOÁ trước ngày hiệu
+# lực, không mở bởi CAPA và nội dung còn khớp dấu khoá ⇒ hai tiêu chí MỚI (AUTO-09, HUMAN-09) không tính vào kết luận
+# của phiên bản đó mà hiện ở `chuan_moi_chua_ap` kèm trạng thái thật — bác sĩ quyết mở phiên bản mới qua CAPA hay
+# không. Không tính là đạt. Phiên bản đang mở, đề tài mới, giả lập ⇒ áp đầy đủ. (ii) tương thích ngược: không khai
+# khung ⇒ PICO như cũ.
+NGAY_HIEU_LUC_CHUAN_2026_2 = "2026-12-08"
+TIEU_CHI_CHUAN_2026_2 = frozenset({"G0-AUTO-09", "G0-HUMAN-09"})
+
+# Khung câu hỏi (ii): khoá gate_params.G0 + nhãn của từng thành phần. PECO dùng chung khoá «intervention» cho phơi
+# nhiễm (A1 ghi «I/E»). PCC — JBI Manual for Evidence Synthesis 2024 §10.2.3 «population, concept and context»
+# (doi:10.46658/JBIMES-24-01); SPIDER — Cooke 2012, PMID 22829486 (doi:10.1177/1049732312452938).
+KHUNG_CAU_HOI: Dict[str, Tuple[Tuple[str, str], ...]] = {
+    "pico": (("population", "P"), ("intervention", "I"), ("comparison", "C"), ("outcomes", "O")),
+    "peco": (("population", "P"), ("intervention", "E"), ("comparison", "C"), ("outcomes", "O")),
+    "pcc": (("population", "Population"), ("concept", "Concept"), ("context", "Context")),
+    "spider": (("sample", "Sample"), ("phenomenon_of_interest", "Phenomenon of Interest"), ("design", "Design"),
+               ("evaluation", "Evaluation"), ("research_type", "Research type")),
+}
+KHUNG_MAC_DINH = "pico"
+# Khung KHÔNG có thành phần so sánh/kết cục — không hợp loại câu hỏi hiệu ứng (điều trị/chẩn đoán/tiên lượng/tác hại).
+_KHUNG_KHONG_SO_SANH = frozenset({"pcc", "spider"})
+
+# (iii) Kết quả tra COMET Database — COMET Handbook v1.0, Williamson 2017, PMID 28681707
+# (doi:10.1186/s13063-017-1978-4).
+KET_QUA_COT_LOI = {
+    "co_dung": "có bộ kết cục cốt lõi phù hợp và dùng",
+    "co_khong_dung": "có bộ kết cục cốt lõi nhưng không dùng (có lý do)",
+    "chua_co": "chưa có bộ kết cục cốt lõi cho câu hỏi này",
+    "khong_ap_dung": "không áp dụng (khung PCC/SPIDER, không có kết cục so sánh)",
+}
+_NGUON_COT_LOI = re.compile(r"^(?:(?:pmid:?\s*)?\d{6,9}|(?:doi:\s*)?10\.\d{4,9}/\S+|https?://\S+)$", re.IGNORECASE)
 
 # Các mục BẮT BUỘC phải hiện diện trong artifact A1 — ánh xạ 1-1 với 6 THÀNH PHẦN
 # của doctrine cau-hoi-nghien-cuu.md. Thiếu mục nào = artifact chưa đủ khung để
@@ -106,9 +143,11 @@ REQUIRED_PUBMED_KEYS: Sequence[str] = (
 # và thiếu «qualitative»/«prediction» ⇒ đề tài định tính/dự báo kẹt REVIEW mãi. Nay chuẩn hoá qua bảng DÙNG CHUNG
 # skill_standards.chuan_hoa_question_type (therapy ≡ treatment…). «sr» là THIẾT KẾ, không phải loại câu hỏi.
 _QUESTION_TYPES_CHAP_NHAN = frozenset({"treatment", "diagnosis", "prognosis", "harm", "descriptive", "qualitative",
-                                       "prediction_model"})
-# Loại câu hỏi có so sánh/hiệu ứng: test_type «descriptive» với các loại này phải có lý do (G0-06).
-_QUESTION_TYPES_CO_GIA_THUYET = frozenset({"treatment", "diagnosis", "prognosis", "harm"})
+                                       "prediction_model", "economic", "measurement", "screening"})
+# Loại câu hỏi có so sánh/hiệu ứng: test_type «descriptive» với các loại này phải có lý do (G0-06). M3 08/12/2026:
+# «screening» (sàng lọc so với không sàng lọc trên kết cục) có so sánh ⇒ thuộc nhóm này; «economic» ước lượng ICER
+# (thường không kiểm định giả thuyết) và «measurement» ước lượng thuộc tính đo lường ⇒ KHÔNG đòi lý do «descriptive».
+_QUESTION_TYPES_CO_GIA_THUYET = frozenset({"treatment", "diagnosis", "prognosis", "harm", "screening"})
 _TEST_TYPES = {
     "superiority", "non_inferiority", "non-inferiority", "equivalence",
     "descriptive", "mô tả",
@@ -206,6 +245,36 @@ _STANDARDS_BASIS = (
         "scope": "NTC-G0-5: trung thực và trách nhiệm trong nghiên cứu",
         "pmid": "21390871",
         "doi": "10.1080/08989621.2011.557296",
+    },
+    # 08/12/2026 — chuẩn G0 2026.2 (bác sĩ duyệt phương án (b)).
+    {
+        "standard": "Robinson KA và cs. 2011 — khung xác định và đặc trưng khoảng trống nghiên cứu",
+        "scope": "NTC-G0-2 / G0-AUTO-09: khoảng trống đặc trưng theo PICOS + bối cảnh, lý do theo bốn nhóm",
+        "pmid": "21937195",
+        "doi": "10.1016/j.jclinepi.2011.06.009",
+    },
+    {
+        "standard": "Lund H và cs. 2016 — Towards evidence based research",
+        "scope": "NTC-G0-2 / G0-AUTO-09: câu hỏi mới dựa trên tổng quan hệ thống hiện có",
+        "pmid": "27797786",
+        "doi": "10.1136/bmj.i5440",
+    },
+    {
+        "standard": "JBI Manual for Evidence Synthesis 2024 — §10.2.3 (PCC: population, concept, context)",
+        "scope": "NTC-G0-1 / G0-HUMAN-01: khung câu hỏi của tổng quan phạm vi",
+        "doi": "10.46658/JBIMES-24-01",
+    },
+    {
+        "standard": "SPIDER (Cooke và cs. 2012)",
+        "scope": "NTC-G0-1 / G0-HUMAN-01: khung câu hỏi nghiên cứu định tính/hỗn hợp",
+        "pmid": "22829486",
+        "doi": "10.1177/1049732312452938",
+    },
+    {
+        "standard": "COMET Handbook v1.0 (Williamson và cs. 2017)",
+        "scope": "NTC-G0-6 / G0-HUMAN-09: đối chiếu bộ kết cục cốt lõi; kết cục quan trọng với người bệnh",
+        "pmid": "28681707",
+        "doi": "10.1186/s13063-017-1978-4",
     },
 )
 
@@ -650,6 +719,121 @@ def _tieu_chi_phu_pico(checkpoint: Mapping[str, Any], meta: Mapping[str, Any],
     return _criterion("G0-AUTO-08", nhan, "REVIEW", "; ".join(van_de) + ghi_loai, hanh)
 
 
+def _tieu_chi_t3_t4(checkpoint: Mapping[str, Any], artifact_paths: Mapping[str, Path],
+                    t3_t4_check: Optional[Mapping[str, Any]]) -> Dict[str, str]:
+    """G0-AUTO-09 — NTC-G0-2 (bác sĩ duyệt 08/12/2026, phương án (b) phần (i)).
+
+    Tổng hợp bằng chứng T3 (`G0_TONG_HOP_BANG_CHUNG_<mã>.json`, agent tong-quan-y-van) và phân tích khoảng trống T4
+    (`G0_KHOANG_TRONG_<mã>.json`, agent khoang-trong-nghien-cuu) phải CÓ và ĐẠT kiểm máy của `g0_tong_hop`; T4 theo
+    `g0/khoang_trong/v2` nêu khoảng trống nằm ở phần tử PICOS nào và LÝ DO theo bốn nhóm của Robinson 2011 (PMID
+    21937195), kèm tổng quan hệ thống làm nền đã sàng ở T3 (Lund 2016, PMID 27797786). Trước mốc này hai tệp chỉ là
+    việc của bảng trách nhiệm hội đồng: một G0 chưa ai đọc bài vẫn lên PASS_G0_CONFIRMED.
+    Không định vị được thư mục ⇒ REVIEW (không kiểm được không phải «đạt»)."""
+    nhan = "Tổng hợp bằng chứng (T3) và phân tích khoảng trống (T4) có và đạt kiểm máy; khoảng trống nêu lý do"
+    hanh = ("Agent tong-quan-y-van soạn/sửa G0_TONG_HOP_BANG_CHUNG_<mã>.json (T3); agent khoang-trong-nghien-cuu "
+            f"soạn/sửa G0_KHOANG_TRONG_<mã>.json theo {GT.SCHEMA_KHOANG_TRONG} (dac_trung_picos · ly_do_khoang_trong "
+            "theo Robinson 2011 · tong_quan_lam_nen); kiểm bằng tools/g0_tong_hop.py rồi dựng lại A1: "
+            "python3 tools/run_g0_auto.py --study <mã> --dung-lai-a1.")
+    if isinstance(t3_t4_check, Mapping):
+        l3 = [str(x) for x in t3_t4_check.get("loi_t3") or []]
+        l4 = [str(x) for x in t3_t4_check.get("loi_t4") or []]
+    else:
+        a1 = (artifact_paths or {}).get("A1")
+        if a1 is None or not Path(a1).name.startswith("G0_A1_PICO_FINER_"):
+            return _criterion("G0-AUTO-09", nhan, "REVIEW",
+                              "không định vị được thư mục đề tài (thiếu đường dẫn A1) — chưa kiểm được T3/T4", hanh)
+        pr = checkpoint.get("pubmed_results") if isinstance(checkpoint.get("pubmed_results"), Mapping) else {}
+        pmids = pr.get("all_pmids") or checkpoint.get("pmids_verified") or []
+        try:
+            l3, l4 = GT.kiem_t3_t4(Path(a1).parent, Path(a1).stem[len("G0_A1_PICO_FINER_"):], pmids)
+        except Exception as exc:  # noqa: BLE001 — không kiểm được ⇒ báo, không coi là đạt
+            return _criterion("G0-AUTO-09", nhan, "REVIEW", f"không kiểm được T3/T4: {type(exc).__name__}", hanh)
+    if not l3 and not l4:
+        return _criterion("G0-AUTO-09", nhan, "PASS",
+                          f"T3 và T4 đạt kiểm máy (T4 {GT.SCHEMA_KHOANG_TRONG}: đặc trưng PICOS · lý do Robinson · "
+                          "tổng quan làm nền)", hanh)
+    phan = []
+    for ten, ds in (("T3", l3), ("T4", l4)):
+        if ds:
+            phan.append(f"{ten} {len(ds)} lỗi: " + "; ".join(ds[:2]) + (" …" if len(ds) > 2 else ""))
+    return _criterion("G0-AUTO-09", nhan, "REVIEW", " | ".join(phan), hanh)
+
+
+def _tieu_chi_cot_loi(g0: Mapping[str, Any], khung: str) -> Dict[str, str]:
+    """G0-HUMAN-09 — NTC-G0-6 (bác sĩ duyệt 08/12/2026, phương án (b) phần (iii)).
+
+    Kết cục chính được đối chiếu bộ kết cục cốt lõi (core outcome set) trong COMET Database và nêu vì sao nó quan
+    trọng với người bệnh (COMET Handbook v1.0 — Williamson 2017, PMID 28681707). Đây là việc tra + nhận định của người
+    (máy không gọi COMET): PI ghi `gate_params.G0.bo_ket_cuc_cot_loi` và `ket_cuc_quan_trong_voi_nguoi_benh`.
+    «khong_ap_dung» chỉ cho khung PCC/SPIDER (không có kết cục so sánh)."""
+    nhan = "Kết cục chính đối chiếu bộ kết cục cốt lõi (COMET) và quan trọng với người bệnh"
+    hanh = ("Tra COMET Database (comet-initiative.org) theo bệnh + can thiệp rồi ghi "
+            "gate_params.G0.bo_ket_cuc_cot_loi = "
+            '{"ngay_tra": "YYYY-MM-DD", "ket_qua": "co_dung|co_khong_dung|chua_co|khong_ap_dung", "ten_bo": "…", '
+            '"nguon": "PMID/DOI/URL", "ly_do_khong_dung": "…", "ly_do": "…"} và ket_cuc_quan_trong_voi_nguoi_benh '
+            "(vì sao kết cục chính quan trọng với người bệnh).")
+    cos = g0.get("bo_ket_cuc_cot_loi")
+    if not isinstance(cos, Mapping):
+        return _criterion("G0-HUMAN-09", nhan, "REVIEW", "thiếu bo_ket_cuc_cot_loi (chưa ghi kết quả tra COMET)", hanh)
+    kq = cos.get("ket_qua")
+    loi: List[str] = []
+    if kq not in KET_QUA_COT_LOI:
+        loi.append(f"ket_qua phải ∈ {', '.join(KET_QUA_COT_LOI)}")
+    if not _valid_iso_time(cos.get("ngay_tra")):
+        loi.append("ngay_tra thiếu/sai (ISO-8601, không ở tương lai)")
+    if kq in ("co_dung", "co_khong_dung"):
+        if not _present(cos.get("ten_bo")):
+            loi.append("thiếu ten_bo (tên bộ kết cục cốt lõi)")
+        if not _NGUON_COT_LOI.match(str(cos.get("nguon") or "").strip()):
+            loi.append("nguon phải là PMID, DOI hoặc URL của bộ kết cục cốt lõi")
+    if kq == "co_khong_dung" and not _present(cos.get("ly_do_khong_dung")):
+        loi.append("thiếu ly_do_khong_dung")
+    if kq == "khong_ap_dung":
+        if khung not in _KHUNG_KHONG_SO_SANH:
+            loi.append(f"«khong_ap_dung» chỉ dành cho khung PCC/SPIDER (khung hiện tại: {khung.upper()})")
+        if not _present(cos.get("ly_do")):
+            loi.append("thiếu ly_do")
+    elif not _present(g0.get("ket_cuc_quan_trong_voi_nguoi_benh")):
+        loi.append("thiếu ket_cuc_quan_trong_voi_nguoi_benh")
+    if loi:
+        o_trong = _con_o_trong(cos) or _con_o_trong(g0.get("ket_cuc_quan_trong_voi_nguoi_benh"))
+        return _criterion("G0-HUMAN-09", nhan, "REVIEW", "; ".join(loi),
+                          hanh + (_HANH_DONG_GO_O_TRONG if o_trong else ""))
+    ten = f" — {cos.get('ten_bo')}" if kq in ("co_dung", "co_khong_dung") else ""
+    return _criterion("G0-HUMAN-09", nhan, "PASS", f"tra COMET {cos.get('ngay_tra')}: {KET_QUA_COT_LOI[kq]}{ten}", hanh)
+
+
+def _mien_chuan_moi(artifact_paths: Mapping[str, Path], meta: Mapping[str, Any]) -> Optional[str]:
+    """Lý do áp HIỆU LỰC TIẾN CỨU cho chuẩn 2026.2 (None ⇒ áp đầy đủ).
+
+    Chỉ miễn khi ĐỦ ba điều (fail-closed — lỗi đọc nào cũng ⇒ áp đầy đủ): (1) sổ khoá `qms/SO_KHOA.json` có G0 KHÔNG
+    mở bởi CAPA; (2) phiên bản hiện hành khoá TRƯỚC ngày hiệu lực; (3) nội dung hiện tại còn khớp dấu khoá (khoá bị
+    phá thì không được che bằng miễn trừ)."""
+    a1 = (artifact_paths or {}).get("A1")
+    if a1 is None:
+        return None
+    out_dir = Path(a1).parent
+    try:
+        so = json.loads((out_dir / "qms" / "SO_KHOA.json").read_text(encoding="utf-8"))
+        e = (so.get("cong") or {}).get("G0")
+        if not isinstance(e, dict) or e.get("mo_boi_capa"):
+            return None
+        pb = next((r for r in e.get("phien_ban") or []
+                   if isinstance(r, dict) and r.get("so") == e.get("phien_ban_hien_hanh")), None)
+        luc = str((pb or {}).get("khoa_luc") or e.get("khoa_luc") or "")
+        if len(luc) < 10 or luc[:10] >= NGAY_HIEU_LUC_CHUAN_2026_2:
+            return None
+        import so_khoa as SK  # noqa: PLC0415 — nạp muộn
+
+        bam, _ = SK.noi_dung_khoa(out_dir, "G0", dict(meta))
+        if not bam or bam != e.get("bam"):
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+    return (f"G0 v{e.get('phien_ban_hien_hanh')} khoá {luc} — trước ngày hiệu lực {NGAY_HIEU_LUC_CHUAN_2026_2} của "
+            f"chuẩn {QUALITY_CONTRACT_VERSION} — và không mở bởi CAPA")
+
+
 def evaluate_g0_quality(
     *,
     checkpoint: Mapping[str, Any],
@@ -658,8 +842,12 @@ def evaluate_g0_quality(
     artifact_paths: Optional[Mapping[str, Path]] = None,
     guardrail_passed: Optional[bool] = None,
     registry_check: Optional[Mapping[str, Any]] = None,
+    t3_t4_check: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Chấm G0 theo hai tầng: máy kiểm được vs người thật phải chốt."""
+    """Chấm G0 theo hai tầng: máy kiểm được vs người thật phải chốt.
+
+    `t3_t4_check` = {"loi_t3": [...], "loi_t4": [...]} khi người gọi ĐÃ tự kiểm T3/T4 (test, công cụ đã chạy
+    `g0_tong_hop.kiem_t3_t4`); vắng ⇒ bộ chấm tự kiểm trên thư mục của A1 (đường `evaluate_study` luôn đi lối này)."""
     artifact_paths = artifact_paths or {}
     automatic: List[Dict[str, str]] = []
     human: List[Dict[str, str]] = []
@@ -832,27 +1020,47 @@ def evaluate_g0_quality(
     # ── G0-AUTO-08 — truy vấn tìm chứng cứ PHỦ khái niệm PICO đã chốt (bác sĩ duyệt 15/11/2026) ───────────────────
     automatic.append(_tieu_chi_phu_pico(checkpoint, meta, registry_check, artifact_paths))
 
+    # ── G0-AUTO-09 — T3/T4 có và đạt kiểm máy; khoảng trống nêu lý do Robinson (bác sĩ duyệt 08/12/2026) ─────────────
+    automatic.append(_tieu_chi_t3_t4(checkpoint, artifact_paths, t3_t4_check))
+
     # ── Tầng HUMAN — đọc study_meta.json → gate_params.G0 ─────────────────────
     g0 = _g0_meta(meta)
     dau_hien_tai = dau_van_tay_g0(checkpoint, meta)
 
-    pico_fields = {
-        "population": g0.get("population"),
-        "intervention": g0.get("intervention"),
-        "comparison": g0.get("comparison"),
-        "outcomes": g0.get("outcomes"),
-    }
+    # 08/12/2026 (bác sĩ duyệt phương án (b), phần (ii) — NTC-G0-1): khung câu hỏi PHÙ HỢP LOẠI ĐỀ TÀI, đủ thành phần
+    # CỦA KHUNG ĐÓ. Không khai `khung_cau_hoi` ⇒ PICO (mọi đề tài cũ chấm y như trước).
+    qtype_canon = S.chuan_hoa_question_type(g0.get("question_type"))
+    khung = str(g0.get("khung_cau_hoi") or KHUNG_MAC_DINH).strip().lower()
+    truong_khung = KHUNG_CAU_HOI.get(khung, ())
+    pico_fields = {k: g0.get(k) for k, _ in truong_khung}
     pico_missing = [k for k, v in pico_fields.items() if not _present(v)]
     pico_residue = [k for k in pico_missing if _con_o_trong(pico_fields[k])]
+    khung_loi: List[str] = []
+    if not truong_khung:
+        khung_loi.append(f"khung_cau_hoi «{khung}» không thuộc {', '.join(KHUNG_CAU_HOI)}")
+    elif khung in _KHUNG_KHONG_SO_SANH and qtype_canon in _QUESTION_TYPES_CO_GIA_THUYET:
+        khung_loi.append(f"khung {khung.upper()} không có thành phần so sánh/kết cục — không hợp loại câu hỏi "
+                         f"«{qtype_canon}» (dùng PICO/PECO)")
+    phan_01 = list(khung_loi) + ([
+        f"thiếu: {', '.join(pico_missing)}"
+        + (f" (còn ô trống/nhãn nháp: {', '.join(pico_residue)})" if pico_residue else "")
+    ] if pico_missing else [])
+    if phan_01:
+        ev_01 = "; ".join(phan_01)
+    elif khung == KHUNG_MAC_DINH:
+        ev_01 = "P/I/C/O đều có nội dung"
+    else:
+        ev_01 = f"khung {khung.upper()}: {'/'.join(nh for _, nh in truong_khung)} đều có nội dung"
     human.append(_criterion(
-        "G0-HUMAN-01", "PICO/PECO đủ 4 thành phần do bác sĩ viết",
-        "PASS" if not pico_missing else "REVIEW",
-        (
-            f"thiếu: {', '.join(pico_missing)}"
-            + (f" (còn ô trống/nhãn nháp: {', '.join(pico_residue)})" if pico_residue else "")
-        ) if pico_missing else "P/I/C/O đều có nội dung",
+        "G0-HUMAN-01", "Khung câu hỏi phù hợp loại đề tài (PICO/PECO, PCC, SPIDER) đủ thành phần, do bác sĩ viết",
+        "PASS" if not pico_missing and not khung_loi else "REVIEW",
+        ev_01,
         "Điền gate_params.G0.population/intervention/comparison/outcomes "
         "trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy)."
+        + (f" Khung {khung.upper()}: điền {', '.join(k for k, _ in truong_khung)}."
+           if truong_khung and khung != KHUNG_MAC_DINH else "")
+        + (" Khai gate_params.G0.khung_cau_hoi ∈ pico/peco/pcc/spider đúng loại đề tài (tổng quan phạm vi ⇒ pcc; "
+           "định tính ⇒ spider; câu hỏi hiệu ứng ⇒ pico/peco)." if khung_loi else "")
         + (_HANH_DONG_GO_O_TRONG if pico_residue else ""),
     ))
 
@@ -898,7 +1106,6 @@ def evaluate_g0_quality(
     descriptive = test_type in {"descriptive", "mô tả"}
     # VÁ 04/10/2026 (soát từng cổng, G0-06): loại câu hỏi có so sánh/hiệu ứng (điều trị, chẩn đoán, tiên lượng, tác
     # hại) mà khai test_type «descriptive» thì bỏ qua được giả thuyết mà vẫn PASS — nay phải có lý do bằng chữ.
-    qtype_canon = S.chuan_hoa_question_type(g0.get("question_type"))
     can_ly_do_mo_ta = descriptive and qtype_canon in _QUESTION_TYPES_CO_GIA_THUYET
     ly_do_mo_ta_ok = _present(g0.get("descriptive_justification"))
     hypo_ok = test_ok and (descriptive or (h0_ok and h1_ok and dir_ok)) and (not can_ly_do_mo_ta or ly_do_mo_ta_ok)
@@ -915,7 +1122,7 @@ def evaluate_g0_quality(
         "Điền test_type (superiority/non_inferiority/equivalence/descriptive); "
         "nếu không phải nghiên cứu mô tả thì điền cả hypothesis_h0/h1 và "
         "expected_direction." + (_HANH_DONG_GO_O_TRONG if hypo_residue and not hypo_ok else "")
-        + (" Câu hỏi điều trị/chẩn đoán/tiên lượng/tác hại mà chỉ mô tả: viết descriptive_justification."
+        + (" Câu hỏi điều trị/chẩn đoán/tiên lượng/tác hại/sàng lọc mà chỉ mô tả: viết descriptive_justification."
            if can_ly_do_mo_ta and not ly_do_mo_ta_ok else ""),
     ))
 
@@ -926,7 +1133,8 @@ def evaluate_g0_quality(
         "PASS" if qtype_ok else "REVIEW",
         f"question_type={qtype or 'thiếu'}" + (f" (chuẩn hoá: {qtype_canon})" if qtype_canon else "")
         + (" — «sr» là THIẾT KẾ, không phải loại câu hỏi" if qtype_canon == "sr" else ""),
-        "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model.",
+        "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model/"
+        "economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc).",
     ))
 
     finer_keys = ("finer_feasible", "finer_interesting", "finer_novel",
@@ -1019,6 +1227,18 @@ def evaluate_g0_quality(
         "nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn).",
     ))
 
+    # ── G0-HUMAN-09 — đối chiếu bộ kết cục cốt lõi + kết cục quan trọng với người bệnh (bác sĩ duyệt 08/12/2026) ────
+    human.append(_tieu_chi_cot_loi(g0, khung))
+
+    # Hiệu lực tiến cứu của chuẩn 2026.2: phiên bản đã khoá trước ngày hiệu lực ⇒ tiêu chí MỚI tách sang
+    # `chuan_moi_chua_ap` (vẫn chấm thật, vẫn hiện, không tính vào kết luận của phiên bản đã khoá).
+    ly_do_mien = _mien_chuan_moi(artifact_paths, meta)
+    chuan_moi_chua_ap: List[Dict[str, str]] = []
+    if ly_do_mien:
+        chuan_moi_chua_ap = [r for r in automatic + human if r["id"] in TIEU_CHI_CHUAN_2026_2]
+        automatic = [r for r in automatic if r["id"] not in TIEU_CHI_CHUAN_2026_2]
+        human = [r for r in human if r["id"] not in TIEU_CHI_CHUAN_2026_2]
+
     # ── Kết luận ─────────────────────────────────────────────────────────────
     auto_blocked = any(row["status"] == "BLOCK" for row in automatic)
     auto_review = any(row["status"] == "REVIEW" for row in automatic)
@@ -1060,6 +1280,7 @@ def evaluate_g0_quality(
             checkpoint.get("design_suggestion"), meta
         ),
         "dau_van_tay_hien_tai": dau_hien_tai,
+        "khung_cau_hoi": khung,
         "scope_statement": (
             "PASS_G0_CONFIRMED chỉ xác nhận rằng câu hỏi nghiên cứu ĐÃ ĐƯỢC MỘT "
             "NGƯỜI THẬT VIẾT RA VÀ CHỐT, và nền bằng chứng máy dựng là thật. "
@@ -1068,6 +1289,19 @@ def evaluate_g0_quality(
             "có thể là một PICO tồi."
         ),
     }
+    if ly_do_mien:
+        report["chuan_moi_chua_ap"] = {
+            "ban_chuan": QUALITY_CONTRACT_VERSION,
+            "ngay_hieu_luc": NGAY_HIEU_LUC_CHUAN_2026_2,
+            "ly_do": ly_do_mien,
+            "tieu_chi": chuan_moi_chua_ap,
+            "huong_dan": (
+                "Phiên bản G0 đang khoá không sửa trực tiếp (P-13). Muốn áp chuẩn mới: bác sĩ mở phiên bản mới "
+                "qua CAPA (`python3 tools/so_khoa.py mo --study <mã> --cong G0 --capa <mã CAPA> …`), hệ hoàn thiện "
+                "các mục dưới đây rồi khoá phiên bản kế tiếp. Không mở: phiên bản hiện hành giữ hiệu lực; các mục "
+                "dưới đây là khoảng cách ĐÃ BIẾT, không phải đạt."
+            ),
+        }
 
     # needs_input máy-đọc-được cho pipeline: chỉ khi phần máy đã sạch mà người
     # thật chưa chốt — đây là lần đầu REASON_MISSING_PICO được dùng thật.
@@ -1137,6 +1371,19 @@ def write_quality_report(study: str, out_dir: Path,
     if pending:
         lines.extend(["", "## Việc còn lại trước khi được ghi PASS_G0_CONFIRMED"])
         lines.extend(f"{i}. {a}" for i, a in enumerate(pending, 1))
+
+    cm = report.get("chuan_moi_chua_ap") or {}
+    if cm:
+        lines.extend([
+            "",
+            f"## Chuẩn {cm.get('ban_chuan')} chưa áp cho phiên bản đang khoá (hiệu lực từ {cm.get('ngay_hieu_luc')})",
+            f"> {cm.get('ly_do')}. {cm.get('huong_dan')}",
+            "",
+            "| Mã | Tiêu chí | Trạng thái (chấm thật) | Bằng chứng |",
+            "|---|---|---|---|",
+            *[f"| {r['id']} | {r['label']} | {r['status']} | {str(r['evidence']).replace('|', '/')} |"
+              for r in cm.get("tieu_chi") or []],
+        ])
 
     std = report.get("expected_reporting_standard") or {}
     if std:

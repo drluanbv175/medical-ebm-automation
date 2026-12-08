@@ -924,6 +924,25 @@ def generate_a1_artifact(topic: str, study_name: str, queries: dict,
                      "theo quyết định đó, KHÔNG suy từ số hit; mục này chỉ còn giá trị lịch sử.\n"
                      if _ma_ghim else "")
     _can_prospero = _ma_ghim == "sr_ma"
+    # 08/12/2026 (bác sĩ duyệt (b) phần (ii)): ô khung câu hỏi theo khung PI khai — PICO/PECO giữ khuôn cũ nguyên văn;
+    # PCC/SPIDER tick theo thành phần của khung đó (cùng bảng KHUNG_CAU_HOI với bộ chấm G0-HUMAN-01).
+    _khung = str(_g0m.get("khung_cau_hoi") or G0Q.KHUNG_MAC_DINH).strip().lower()
+    if _khung in ("pcc", "spider"):
+        _tp_khung = G0Q.KHUNG_CAU_HOI[_khung]
+        _o_khung = (f"{_o_tick(_g0m, *(k for k, _ in _tp_khung))} {_khung.upper()} {len(_tp_khung)} thành phần"
+                    f"                 → gate_params.G0.khung_cau_hoi = \"{_khung}\" + "
+                    + "/".join(k for k, _ in _tp_khung))
+    else:
+        _o_khung = (f"{_o_tick(_g0m, 'population', 'intervention', 'primary_outcome')} PICO/PECO 4 thành phần"
+                    "            → gate_params.G0.population/intervention/comparison/outcomes "
+                    "(khung khác: .khung_cau_hoi = pcc|spider)")
+    # Ô T3/T4 đo THẬT bằng cùng hàm với G0-AUTO-09 (không in ☑ cứng như các dòng máy cũ).
+    _l3, _l4 = GT.kiem_t3_t4(out_dir, study_name, results.get("all_pmids") or []) if out_dir else (["?"], [])
+    _o_t3_t4 = "☑" if not _l3 and not _l4 else "☐"
+    _dem_t3_t4 = f": {len(_l3)} lỗi T3 · {len(_l4)} lỗi T4" if _l3 or _l4 else ""
+    _o_cot_loi = "☑" if isinstance(_g0m.get("bo_ket_cuc_cot_loi"), dict) and (
+        _g0m["bo_ket_cuc_cot_loi"].get("ket_qua") == "khong_ap_dung"
+        or _co_gia_tri(_g0m.get("ket_cuc_quan_trong_voi_nguoi_benh"))) else "☐"
 
     # 20/11/2026 (kiểm toàn hệ nghiên cứu): PI ĐÃ chốt G0 ⇒ ẩn khung soạn lần đầu. Trước đây PHẦN 1/1b/2 luôn in khung
     # trống ngay dưới khối giá trị đã chốt — 27–28 ô «[CẦN BÁC SĨ ẤN ĐỊNH/XÁC NHẬN]» hỏi lại PI điều đã quyết (đo trên
@@ -1186,11 +1205,13 @@ PHẦN MÁY LÀM ĐƯỢC (tự động)
 ☑ Topic đề tài đã có
 ☑ Truy vấn PubMed đã chạy ({results['total']} bài tải về / {len(results['all_pmids'])} PMID duy nhất)
 ☑ Khoảng trống nghiên cứu đã phân tích
+{_o_t3_t4} T3 (G0_TONG_HOP) và T4 (G0_KHOANG_TRONG v2) có và đạt kiểm máy (G0-AUTO-09{_dem_t3_t4})
 {'☑' if registry.get('checked') else '☐'} Đã tra đăng ký nghiên cứu đang tiến hành
 
 PHẦN CHỈ BÁC SĨ QUYẾT ĐƯỢC (hệ KHÔNG tự điền; ☑ = ĐÃ GHI trong gate_params — đạt hay không do bộ chấm quyết)
-{_o_tick(_g0m, "population", "intervention", "primary_outcome")} PICO/PECO 4 thành phần            → gate_params.G0.population/intervention/comparison/outcomes
+{_o_khung}
 {_o_tick(_g0m, "primary_outcome", "primary_outcome_measure", "primary_outcome_timepoint")} Kết cục CHÍNH duy nhất + thang đo + thời điểm → .primary_outcome{{,_measure,_timepoint}}
+{_o_cot_loi} Đối chiếu bộ kết cục cốt lõi (COMET) + vì sao quan trọng với người bệnh → .bo_ket_cuc_cot_loi/.ket_cuc_quan_trong_voi_nguoi_benh
 {_o_tick(_g0m, "hypothesis_h0", "hypothesis_h1", "expected_direction")} Giả thuyết H0/H1 + chiều kỳ vọng  → .hypothesis_h0/.hypothesis_h1/.expected_direction
 {_o_tick(_g0m, "question_type", "test_type")} Loại câu hỏi + loại kiểm định     → .question_type/.test_type
 {"☑" if _finer_du else "☐"} FINER 5 tiêu chí, MỖI khoá một câu «ĐẠT — <lý do>» → .finer_feasible/_interesting/_novel/_ethical/_relevant
