@@ -57,6 +57,8 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g10_assemble.py --study <mã>` (KHÔNG dùng cờ `--i-know-*` — mã 3)
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g10_quality_gate.py --study <mã>`;
+  chỉ XEM trạng thái sống / tái lập kết quả cổng (không ghi báo cáo, không làm tươi manifest trong checkpoint PI sắp ký):
+  thêm `--no-write`;
   trạng thái: `DRAFT_ASSEMBLED_NEEDS_COMPLETION` → `READY_FOR_G10_PI_RELEASE_APPROVAL` → `PASS_G10_RELEASE_PACKAGE_LOCKED`.
 - **Người ký (CỔNG CỨNG):** PI TỰ chạy `python3 tools/approve_gate.py --study <mã> --gate G10 --artifact exports/<mã>/G10_checkpoint.json --reviewer-role <vai>` (khi READY_FOR_G10_PI_RELEASE_APPROVAL, đúng checkpoint chứa manifest cuối). Agent KHÔNG ký, KHÔNG gọi lệnh này.
 

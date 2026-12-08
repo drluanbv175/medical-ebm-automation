@@ -21,7 +21,7 @@
     },
     {
       "id": "G0-AUTO-02",
-      "label": "Có bằng chứng THẬT làm nền (≥1 PMID từ PubMed)",
+      "label": "Có bằng chứng THẬT làm nền (≥ 1 PMID từ PubMed)",
       "status": "PASS",
       "evidence": "n_pmids=16",
       "action": "Chạy lại với --query-en \"<từ khóa tiếng Anh>\"; hệ KHÔNG bịa PMID."
@@ -60,6 +60,13 @@
       "status": "PASS",
       "evidence": "không thấy mẫu PII trong gate_params.G0 + chủ đề",
       "action": "Xoá thông tin định danh khỏi các khoá đã nêu (tên, SĐT, CCCD, BHYT, ngày sinh, email) — chỉ mô tả quần thể ở mức nhóm."
+    },
+    {
+      "id": "G0-AUTO-08",
+      "label": "Truy vấn PubMed và ClinicalTrials.gov phủ khái niệm PICO đã chốt (P · I/E · O)",
+      "status": "PASS",
+      "evidence": "đủ khái niệm; P không có trong từ điển — truy vấn PI tự viết (query_en), PI chịu trách nhiệm phủ",
+      "action": "Viết query_en (PubMed, MeSH) phủ đủ P · I/E · O rồi chạy lại run_g0_auto.py --query-en …; hoặc khai gate_params.G0.khai_niem_tim_kiem = {\"P\": [...], \"I\": [...], \"O\": [...]} (thuật ngữ tiếng Anh)."
     }
   ],
   "human_criteria": [
@@ -109,8 +116,8 @@
       "id": "G0-HUMAN-07",
       "label": "Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung)",
       "status": "PASS",
-      "evidence": "pico_confirmed=True; vai trò=pi; reviewed_at=2026-10-28T15:06:57+07:00; xác nhận gắn đúng nội dung hiện tại",
-      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"d33688f542ce7146\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
+      "evidence": "pico_confirmed=True; vai trò=pi; reviewed_at=2026-12-08T19:47:47+07:00; xác nhận gắn đúng nội dung hiện tại",
+      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"a37e40de3900af6e\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
     },
     {
       "id": "G0-HUMAN-08",
@@ -124,7 +131,7 @@
   "artifact_manifest": {
     "A1": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G0_A1_PICO_FINER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "34675b449629cf6a16f139c46d464dce80b472a3d2febbeb785e9ecf5a8b4096"
+      "sha256": "593dc89dc247b94d618a434c5af9d7c3ef462758b8b8aa9d827b0f5593b21f5d"
     }
   },
   "standards_basis": [
@@ -136,7 +143,8 @@
     {
       "standard": "FINER criteria (Hulley, Designing Clinical Research)",
       "scope": "Sàng lọc câu hỏi nghiên cứu: Feasible/Interesting/Novel/Ethical/Relevant",
-      "url": "https://www.equator-network.org/library/"
+      "pmid": "31462805",
+      "doi": "10.4103/ija.IJA_198_19"
     },
     {
       "standard": "EQUATOR Network",
@@ -147,6 +155,49 @@
       "standard": "ICMJE Recommendations",
       "scope": "Đăng ký nghiên cứu trước khi tuyển người tham gia đầu tiên",
       "url": "https://www.icmje.org/recommendations/"
+    },
+    {
+      "standard": "SPIRIT 2025",
+      "scope": "NTC-G0-1: mục tiêu và kết cục chính đo được, có thời điểm",
+      "pmid": "40294953",
+      "doi": "10.1136/bmj-2024-081477"
+    },
+    {
+      "standard": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis",
+      "scope": "NTC-G0-1: câu hỏi khoa học định trước, giả thuyết và loại kiểm định",
+      "url": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf"
+    },
+    {
+      "standard": "Lancet REWARD 2014 — Increasing value, reducing waste (Macleod và cs.)",
+      "scope": "NTC-G0-2: chống lãng phí nghiên cứu — tính mới chứng minh bằng y văn thật",
+      "pmid": "24411643",
+      "doi": "10.1016/S0140-6736(13)62329-6"
+    },
+    {
+      "standard": "TOP Guidelines 2025 (Transparency and Openness Promotion)",
+      "scope": "NTC-G0-2: truy vấn tìm y văn tái lập được",
+      "url": "https://www.cos.io/initiatives/top-guidelines"
+    },
+    {
+      "standard": "WMA Declaration of Helsinki 2024",
+      "scope": "NTC-G0-3: tránh nghiên cứu không cần thiết; đăng ký trước",
+      "url": "https://www.wma.net/policies-post/wma-declaration-of-helsinki/"
+    },
+    {
+      "standard": "WHO ICTRP — International Clinical Trials Registry Platform",
+      "scope": "NTC-G0-3: tra nghiên cứu đang/đã đăng ký để tránh lặp lại",
+      "url": "https://www.who.int/tools/clinical-trials-registry-platform"
+    },
+    {
+      "standard": "Luật 91/2025/QH15 — Luật Bảo vệ dữ liệu cá nhân",
+      "scope": "NTC-G0-5: bảo vệ dữ liệu cá nhân ngay từ câu hỏi nghiên cứu",
+      "url": "https://vanban.chinhphu.vn/?classid=1&docid=214590&pageid=27160&typegroup="
+    },
+    {
+      "standard": "Singapore Statement on Research Integrity (2010)",
+      "scope": "NTC-G0-5: trung thực và trách nhiệm trong nghiên cứu",
+      "pmid": "21390871",
+      "doi": "10.1080/08989621.2011.557296"
     }
   ],
   "expected_reporting_standard": {
@@ -154,6 +205,6 @@
     "primary": "STROBE",
     "protocol": "Protocol định trước; đăng ký nếu cần minh bạch"
   },
-  "dau_van_tay_hien_tai": "d33688f542ce7146",
+  "dau_van_tay_hien_tai": "a37e40de3900af6e",
   "scope_statement": "PASS_G0_CONFIRMED chỉ xác nhận rằng câu hỏi nghiên cứu ĐÃ ĐƯỢC MỘT NGƯỜI THẬT VIẾT RA VÀ CHỐT, và nền bằng chứng máy dựng là thật. KHÔNG thẩm định chất lượng khoa học của câu hỏi, không thay tổng quan y văn có hệ thống, không thay Hội đồng Đạo đức. Một PICO đầy đủ vẫn có thể là một PICO tồi."
 }
