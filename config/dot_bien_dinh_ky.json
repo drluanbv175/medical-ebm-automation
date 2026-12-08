@@ -10496,6 +10496,1126 @@
    "cu": ",\n                   \"PHAI_MO_LAI_THEO_CAPA\": \"viec_he\"}",
    "moi": "}",
    "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "G5M-GR-DICT",
+   "chot": "[khoá hệ G5 08/12] guardrail dạng dict phải passed=True",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        return guardrail.get(\"passed\") is True",
+   "moi": "        return True",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-GR-TEXT-LOI",
+   "chot": "[khoá hệ G5 08/12] guardrail chữ có FAIL/LỖI ⇒ không sạch",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "token in text for token in (\"FAIL\", \"LỖI\", \"ERROR\", \"BLOCK\")",
+   "moi": "token in text for token in ()",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-A00",
+   "chot": "[khoá hệ G5 08/12] AUTO-00 guardrail bẩn ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "\"PASS\" if _guardrail_ok(checkpoint) else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-LOCKED-PHU-DINH",
+   "chot": "[khoá hệ G5 08/12] «NOT LOCKED» không phải đã khoá",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if re.search(r\"(UN|CH[ƯU]A|KH[ÔO]NG|NOT)\\s*LOCKED\", text):\n        return False",
+   "moi": "    if False:\n        return False",
+   "test": "tests/test_g5_guardrail_direct_and_status_regex_20260730.py"
+  },
+  {
+   "ma": "G5M-SAFE-CHILD",
+   "chot": "[khoá hệ G5 08/12] đường dẫn ngoài thư mục đề tài bị từ chối",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        resolved.relative_to(base.resolve())",
+   "moi": "        pass",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-PII-THANH-PHAN",
+   "chot": "[khoá hệ G5 08/12] tên biến chứa thành phần định danh (phone/email…) ⇒ PII",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if norm in _DIRECT_IDENTIFIER_TOKENS or set(norm.split(\"_\")) & _DIRECT_IDENTIFIER_COMPONENTS:",
+   "moi": "    if norm in _DIRECT_IDENTIFIER_TOKENS:",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-PII-RDI-CONTAINS",
+   "chot": "[khoá hệ G5 08/12] danh sách PII của bước nạp áp cả ở G5",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "any(tok in norm for tok in RDI.PII_HEADER_CONTAINS)",
+   "moi": "any(False for tok in RDI.PII_HEADER_CONTAINS)",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-BATBUOC-CHECKBOX",
+   "chot": "[khoá hệ G5 08/12] biến bắt buộc vắng ⇒ liệt kê",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "if _normalise_key(n) not in ten_cot and str(n).strip().casefold() not in con_checkbox]",
+   "moi": "if _normalise_key(n) not in ten_cot and False]",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-DICT-HEADER",
+   "chot": "[khoá hệ G5 08/12] từ điển thiếu cột lõi ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        issues.append(f\"missing_core_headers:{missing_headers}\")",
+   "moi": "        pass",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-DICT-TRUNG",
+   "chot": "[khoá hệ G5 08/12] tên biến trùng ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        issues.append(f\"duplicate_variable_names:{duplicates[:10]}\")",
+   "moi": "        pass",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-DICT-PII",
+   "chot": "[khoá hệ G5 08/12] biến định danh trực tiếp trong từ điển ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        issues.append(f\"direct_identifier_fields:{pii_names[:10]}\")",
+   "moi": "        pass",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-DICT-IDENTIFIER",
+   "chot": "[khoá hệ G5 08/12] Identifier?=y ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        issues.append(f\"redcap_identifier_rows:{flagged_identifiers[:10]}\")",
+   "moi": "        pass",
+   "test": "tests/test_g5_quality_gate.py"
+  },
+  {
+   "ma": "G5M-DICT-TEN-RONG",
+   "chot": "[khoá hệ G5 08/12] dòng không tên biến ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        issues.append(f\"empty_variable_name_rows:{empty[:10]}\")",
+   "moi": "        pass",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-DICT-PHAN-LOAI",
+   "chot": "[khoá hệ G5 08/12] chỉ trường phân loại có mã được miễn quét tên PII",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "in {\"yesno\", \"truefalse\", \"radio\", \"dropdown\", \"checkbox\"}}",
+   "moi": "in {\"yesno\", \"truefalse\", \"radio\", \"dropdown\", \"checkbox\", \"text\"}}",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-DICT-CALC",
+   "chot": "[khoá hệ G5 08/12] trường calc không thuộc biến bắt buộc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "and not (loai_header and str(row.get(loai_header) or \"\").strip().casefold() == \"calc\")",
+   "moi": "and True",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-QLOG-DONG",
+   "chot": "[khoá hệ G5 08/12] query trạng thái lạ = còn mở",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if _normalise_key(row.get(status_header)) not in _CLOSED_QUERY_STATUSES",
+   "moi": "        if False",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-QLOG-KHONG-COT",
+   "chot": "[khoá hệ G5 08/12] nhật ký query thiếu cột trạng thái ⇒ mọi dòng mở",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        return {\"rows\": len(rows), \"open\": len(rows), \"issues\": issues}",
+   "moi": "        return {\"rows\": len(rows), \"open\": 0, \"issues\": []}",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-READONLY",
+   "chot": "[khoá hệ G5 08/12] tệp ghi được không phải chỉ-đọc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        return not bool(path.stat().st_mode & stat.S_IWUSR)",
+   "moi": "        return True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-NGAY-TUONG-LAI",
+   "chot": "[khoá hệ G5 08/12] ngày rà soát ở tương lai ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if parsed.date() > datetime.now().date():\n        return \"future\"",
+   "moi": "    if False:\n        return \"future\"",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-STATUS",
+   "chot": "[khoá hệ G5 08/12] hồ sơ vận hành chưa VERIFIED ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if payload.get(\"status\") != \"VERIFIED\":",
+   "moi": "    if False:",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-SCHEMA",
+   "chot": "[khoá hệ G5 08/12] lược đồ hồ sơ vận hành cũ ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if payload.get(\"schema_version\") != OPERATIONAL_SCHEMA_VERSION:",
+   "moi": "    if False:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-OPS-QUYEN-TOI-THIEU",
+   "chot": "[khoá hệ G5 08/12] quyền tối thiểu phải xác nhận",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not (access.get(\"completed\") is True and access.get(\"least_privilege_confirmed\") is True):",
+   "moi": "    if not (access.get(\"completed\") is True):",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-BACKUP-BAM",
+   "chot": "[khoá hệ G5 08/12] thử phục hồi phải kiểm băm",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and backup.get(\"checksum_verified\") is True",
+   "moi": "        and True",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-LUU-GIU",
+   "chot": "[khoá hệ G5 08/12] quy tắc lưu giữ phải có nội dung thật",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not (retention.get(\"confirmed\") is True and PC.co_noi_dung_that(retention.get(\"retention_rule\"))):",
+   "moi": "    if not (retention.get(\"confirmed\") is True):",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-SAI-LECH-MO",
+   "chot": "[khoá hệ G5 08/12] sai lệch đề cương còn mở ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not (deviations.get(\"reconciled\") is True and open_count == 0):",
+   "moi": "    if not (deviations.get(\"reconciled\") is True):",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-AUDIT",
+   "chot": "[khoá hệ G5 08/12] chưa rà audit trail ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if audit.get(\"completed\") is not True:\n        issues.append(\"audit_trail_not_reviewed\")",
+   "moi": "    if False:\n        issues.append(\"audit_trail_not_reviewed\")",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-OPS-BANG-CHUNG",
+   "chot": "[khoá hệ G5 08/12] evidence_ref/log_ref rỗng ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if not PC.co_noi_dung_that(section):\n            issues.append(f\"thieu_bang_chung:{ten}\")",
+   "moi": "        if False:\n            issues.append(f\"thieu_bang_chung:{ten}\")",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-VAI",
+   "chot": "[khoá hệ G5 08/12] vai người rà hồ sơ vận hành phải hợp lệ G5",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not GC.reviewer_role_satisfies_gate(\"G5\", reviewer_role):",
+   "moi": "    if False:",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-REVREF",
+   "chot": "[khoá hệ G5 08/12] thiếu reviewer_ref ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not PC.co_noi_dung_that(payload.get(\"reviewer_ref\")):\n        issues.append(\"missing_reviewer_ref\")",
+   "moi": "    if False:\n        issues.append(\"missing_reviewer_ref\")",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-NGAY",
+   "chot": "[khoá hệ G5 08/12] ngày rà soát sai/tương lai ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if loi:\n            issues.append(f\"{loi}_{field}\")",
+   "moi": "        if False:\n            issues.append(f\"{loi}_{field}\")",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-SDV-XONG",
+   "chot": "[khoá hệ G5 08/12] SDV chưa xong ⇒ cảnh báo",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        sdv.get(\"completed\") is True\n        and PC.co_noi_dung_that(sdv.get(\"method\"))",
+   "moi": "        True\n        and PC.co_noi_dung_that(sdv.get(\"method\"))",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-OPS-O-TRONG",
+   "chot": "[khoá hệ G5 08/12] hồ sơ vận hành còn ô trống ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if PC.co_o_trong(raw_text):\n        issues.append(\"unresolved_placeholder\")",
+   "moi": "    if False:\n        issues.append(\"unresolved_placeholder\")",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-DMP-NEO-CAU-TRUC",
+   "chot": "[khoá hệ G5 08/12] nhãn DMP chỉ neo ở dòng cấu trúc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            if nhan is not None and tok.casefold() in nhan.casefold():",
+   "moi": "            if tok.casefold() in line.casefold():",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-DMP-NGUONG",
+   "chot": "[khoá hệ G5 08/12] thân mục DMP phải ≥ 20 ký tự thật",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if len(that) < _NGUONG_NOI_DUNG_THAT_SAU_NHAN:",
+   "moi": "        if len(that) < 1:",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-DMP-NHAN-TRONG-CAU",
+   "chot": "[khoá hệ G5 08/12] nhãn chỉ có trong câu văn = thiếu mục",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    thieu = [tok for tok in tokens if tok.casefold() in dmp_text.casefold() and tok not in neo]",
+   "moi": "    thieu = []",
+   "test": "tests/test_g5_auto03_content_check_20260910.py"
+  },
+  {
+   "ma": "G5M-DMP-DRAFT",
+   "chot": "[khoá hệ G5 08/12] DMP còn DRAFT khi khoá ⇒ lý do",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            ly_do.append(f\"DMP còn nhãn bản nháp: {line.strip()[:90]!r}\")",
+   "moi": "            pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-DMP-KHONG-KHOI",
+   "chot": "[khoá hệ G5 08/12] DMP thiếu mục khoá ⇒ lý do",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        ly_do.append(\"DMP không có mục KHÓA CƠ SỞ DỮ LIỆU (checklist khoá) có tiêu đề riêng\")",
+   "moi": "        pass",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-DMP-KHOA-O-TRONG",
+   "chot": "[khoá hệ G5 08/12] mục khoá còn ô trống ⇒ lý do",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        ly_do.append(\"mục KHÓA CƠ SỞ DỮ LIỆU còn ô trống: \" + \" | \".join(o_trong[:3]))",
+   "moi": "        pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-DMP-TICK",
+   "chot": "[khoá hệ G5 08/12] checklist khoá chưa tick ⇒ lý do",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    chua_tick = [ln.strip() for ln in khoi.splitlines() if re.match(r\"^\\s*[-*]\\s+\\[\\s\\]\", ln)]",
+   "moi": "    chua_tick = []",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-MOC-DIA-PHUONG",
+   "chot": "[khoá hệ G5 08/12] mốc không múi giờ = giờ địa phương",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if moc.tzinfo is None:\n        moc = moc.astimezone()",
+   "moi": "    if moc.tzinfo is None:\n        moc = moc.replace(tzinfo=timezone.utc)",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-SOM-HON-GIAY",
+   "chot": "[khoá hệ G5 08/12] cùng giây với lúc ký không phải «trước khi ký»",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if moc.microsecond == 0:\n        moc_ky = moc_ky.replace(microsecond=0)",
+   "moi": "    if False:\n        moc_ky = moc_ky.replace(microsecond=0)",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-SO-CAI-APPROVED",
+   "chot": "[khoá hệ G5 08/12] chỉ lần ký APPROVED mới là mốc ký",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "and str(r.get(\"gate_id\") or \"\").upper() == gate and str(r.get(\"decision\") or \"\").upper() == \"APPROVED\"]",
+   "moi": "and str(r.get(\"gate_id\") or \"\").upper() == gate]",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-SO-CAI-SOM-NHAT",
+   "chot": "[khoá hệ G5 08/12] so với lần ký SỚM NHẤT",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    return (min(moc_tat_ca) if moc_tat_ca else None), (max(moc_hien_hanh) if moc_hien_hanh else None)",
+   "moi": "    return (max(moc_tat_ca) if moc_tat_ca else None), (max(moc_hien_hanh) if moc_hien_hanh else None)",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-TR-BAM",
+   "chot": "[khoá hệ G5 08/12] bản gỡ băng lệch băm ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            issues.append(f\"{tid}:bam_lech\")",
+   "moi": "            pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-TR-CHI-DOC",
+   "chot": "[khoá hệ G5 08/12] bản gỡ băng ghi được ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            issues.append(f\"{tid}:chua_chi_doc\")",
+   "moi": "            pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-TR-KHU-DINH-DANH",
+   "chot": "[khoá hệ G5 08/12] bản gỡ băng chưa khử định danh ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            issues.append(f\"{tid}:chua_khu_dinh_danh\")",
+   "moi": "            pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-TR-PII",
+   "chot": "[khoá hệ G5 08/12] bản gỡ băng còn mẫu PII ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "                issues.append(f\"{tid}:pii_{ten}\")",
+   "moi": "                pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-TR-CHUA-KHAI",
+   "chot": "[khoá hệ G5 08/12] transcript_id trong dữ liệu chưa khai ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            issues.append(f\"transcript_chua_co_trong_manifest:{thieu[:10]}\")",
+   "moi": "            pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-TR-RONG",
+   "chot": "[khoá hệ G5 08/12] manifest không khai bản nào ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        issues.append(\"manifest_khong_co_ban_go_bang\")",
+   "moi": "        pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-TR-KHONG-COT",
+   "chot": "[khoá hệ G5 08/12] dữ liệu thiếu cột transcript_id ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "                issues.append(\"dataset_thieu_cot_transcript_id\")",
+   "moi": "                pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-O-TRONG-CAN",
+   "chot": "[khoá hệ G5 08/12] ô [CẦN…] trong từ điển là placeholder",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if \"[CẦN\" in text or \"[REQUIRE_HUMAN\" in text:",
+   "moi": "        if \"[REQUIRE_HUMAN\" in text:",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-VAI-THU-HOI",
+   "chot": "[khoá hệ G5 08/12] quyết định khác APPROVED thu hồi chữ ký trước",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if record.get(\"decision\") != \"APPROVED\":\n            vai = []\n            continue",
+   "moi": "        if record.get(\"decision\") != \"APPROVED\":\n            continue",
+   "test": "tests/test_g5_dong_ky_20261016.py"
+  },
+  {
+   "ma": "G5M-VAI-BAM",
+   "chot": "[khoá hệ G5 08/12] chỉ chữ ký khớp băm checkpoint hiện tại",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if hash_hien_tai and record.get(\"evidence_hash\") == hash_hien_tai and nhom and nhom not in vai:",
+   "moi": "        if nhom and nhom not in vai:",
+   "test": "tests/test_g5_dong_ky_20261016.py"
+  },
+  {
+   "ma": "G5M-A12-MAU-CHUNG",
+   "chot": "[khoá hệ G5 08/12] từ điển từ bộ mẫu chung ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if spec and spec != \"bo_bien_rieng\":",
+   "moi": "    if False:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A12-MA-TRAN",
+   "chot": "[khoá hệ G5 08/12] ma trận mục tiêu–biến chưa ĐẠT ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if kq[\"trang_thai\"] != MT.TRANG_THAI_DAT:",
+   "moi": "    if False:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A13-LECH",
+   "chot": "[khoá hệ G5 08/12] phiếu lệch hồ sơ Hội đồng ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    return _criterion(\"G5-AUTO-13\", nhan, \"REVIEW\", \"; \".join(kq[\"loi\"]) or kq[\"trang_thai\"], hanh)",
+   "moi": "    return _criterion(\"G5-AUTO-13\", nhan, \"PASS\", \"; \".join(kq[\"loi\"]) or kq[\"trang_thai\"], hanh)",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A14-NGUONG-TRAN",
+   "chot": "[khoá hệ G5 08/12] ngưỡng > 5% không hợp lệ",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not 0 < tl <= NGUONG_SAI_TOI_DA_HOP_LE:",
+   "moi": "    if not 0 < tl:",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-LY-DO-NGAN",
+   "chot": "[khoá hệ G5 08/12] lý do không áp dụng phải ≥ 20 ký tự",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if PC.co_noi_dung_that(_ly_do) and len(str(_ly_do).strip()) >= LY_DO_KHONG_AP_DUNG_TOI_THIEU:",
+   "moi": "    if PC.co_noi_dung_that(_ly_do):",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-KHAI-SAU",
+   "chot": "[khoá hệ G5 08/12] ngưỡng khai sau khi có số đo ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif ng[\"luc\"] > do[\"dau_tien\"]:",
+   "moi": "    elif False:",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-VUOT",
+   "chot": "[khoá hệ G5 08/12] vượt ngưỡng sai nhập ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif ng[\"ty_le\"] is not None and do[\"ty_le\"] > ng[\"ty_le\"]:",
+   "moi": "    elif False:",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-CHUA-GIAI-QUYET",
+   "chot": "[khoá hệ G5 08/12] còn ô lệch chưa giải quyết ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if do[\"chua_giai_quyet\"]:\n        loi.append",
+   "moi": "    if False:\n        loi.append",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-KHONG-MOC",
+   "chot": "[khoá hệ G5 08/12] số đo không mốc thời gian ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif do[\"dau_tien\"] is None:",
+   "moi": "    elif False:",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-CHUA-DO",
+   "chot": "[khoá hệ G5 08/12] chưa đo được không bao giờ PASS",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if do is None:\n        return _criterion(\"G5-AUTO-14\", nhan, \"REVIEW\",",
+   "moi": "    if do is None:\n        return _criterion(\"G5-AUTO-14\", nhan, \"PASS\",",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-KIEM-MAU-HOP-LE",
+   "chot": "[khoá hệ G5 08/12] số ô sai > số ô kiểm là vô nghĩa",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if so_o <= 0 or so_sai < 0 or so_sai > so_o:",
+   "moi": "    if so_o <= 0:",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-KIND",
+   "chot": "[khoá hệ G5 08/12] chỉ đọc tóm tắt nhập kép đúng loại",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            if tom.get(\"kind\") not in (None, \"nhap_kep_tom_tat\") or not isinstance(tom.get(\"so_o_so_sanh\"), int):",
+   "moi": "            if not isinstance(tom.get(\"so_o_so_sanh\"), int):",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A14-MOI-NHAT",
+   "chot": "[khoá hệ G5 08/12] dùng tóm tắt nhập kép MỚI NHẤT",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        moc, ten, tom = ds[-1]",
+   "moi": "        moc, ten, tom = ds[0]",
+   "test": "tests/test_g5_sai_so_nhap_lieu_20261130.py"
+  },
+  {
+   "ma": "G5M-A01",
+   "chot": "[khoá hệ G5 08/12] AUTO-01 đủ DMP + từ điển + hai script",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    artifact_ok = all(artifacts.values())",
+   "moi": "    artifact_ok = artifacts[\"DMP\"]",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A02-O-TRONG-CO-DU-LIEU",
+   "chot": "[khoá hệ G5 08/12] có dữ liệu mà từ điển còn ô trống ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif has_real_data and placeholder:\n        dictionary_status = \"BLOCK\"",
+   "moi": "    elif has_real_data and placeholder:\n        dictionary_status = \"REVIEW\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A02-LOI-CAU-TRUC",
+   "chot": "[khoá hệ G5 08/12] lỗi cấu trúc từ điển ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if dictionary_issues:\n        dictionary_status = \"BLOCK\"",
+   "moi": "    if False:\n        dictionary_status = \"BLOCK\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A03-THIEU-NHAN",
+   "chot": "[khoá hệ G5 08/12] DMP thiếu nhãn ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if missing_dmp:\n        dmp_status, bang_chung = \"BLOCK\"",
+   "moi": "    if False:\n        dmp_status, bang_chung = \"BLOCK\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A03-THAN-RONG",
+   "chot": "[khoá hệ G5 08/12] DMP thân mục rỗng ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif content_thieu:\n        dmp_status = \"BLOCK\"",
+   "moi": "    elif False:\n        dmp_status = \"BLOCK\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A03-KHOA-CHUA-XONG",
+   "chot": "[khoá hệ G5 08/12] đã khoá mà DMP chưa hoàn tất ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif khoa_chua_xong:",
+   "moi": "    elif False:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A03-MUC-SONG",
+   "chot": "[khoá hệ G5 08/12] mục sống còn ô trống ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif muc_song:",
+   "moi": "    elif False:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A04-CO-DU-LIEU",
+   "chot": "[khoá hệ G5 08/12] có dữ liệu mà hồ sơ vận hành hỏng ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            \"PASS\" if operational_ok else (\"BLOCK\" if has_real_data else \"REVIEW\"),",
+   "moi": "            \"PASS\" if operational_ok else \"REVIEW\",",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A04B",
+   "chot": "[khoá hệ G5 08/12] SDV chưa khai ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            \"REVIEW\" if canh_bao_ops else \"PASS\",",
+   "moi": "            \"PASS\",",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-A05-G2-SO-CAI",
+   "chot": "[khoá hệ G5 08/12] G2 phải ký trên sổ cái",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and GC.ledger_approved(\"G2\", study, g2_artifact, repo_root=root)",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A05-G2-HOP-DONG",
+   "chot": "[khoá hệ G5 08/12] G2 phải đạt hợp đồng chất lượng",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and GC.g2_quality_contract_satisfied(g2_cp, meta, study=study, out_dir=out_dir)",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A05-G4",
+   "chot": "[khoá hệ G5 08/12] G4 SAP phải khoá hợp lệ",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    g4_ok = GC.g4_quality_contract_satisfied(study, repo_root=root)",
+   "moi": "    g4_ok = True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A05-CO-DU-LIEU",
+   "chot": "[khoá hệ G5 08/12] có dữ liệu mà G2/G4 chưa khoá ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    upstream_status = \"PASS\" if g2_ok and g4_ok else (\"BLOCK\" if has_real_data else \"REVIEW\")",
+   "moi": "    upstream_status = \"PASS\" if g2_ok and g4_ok else \"REVIEW\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A05B-TRUOC-KY",
+   "chot": "[khoá hệ G5 08/12] nạp/làm sạch trước lần ký G2/G4 ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "                if moc is not None and _som_hon(moc, dau_tien):",
+   "moi": "                if False:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A05B-SUA-DOI-SAP",
+   "chot": "[khoá hệ G5 08/12] SAP ký lại sau nạp mà không AMENDMENT ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "                if not co_sua_doi:",
+   "moi": "                if False:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A05B-KHONG-MOC",
+   "chot": "[khoá hệ G5 08/12] không đọc được mốc nạp ⇒ REVIEW",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if intake and t_nap is None:",
+   "moi": "        if False:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A06-STATUS",
+   "chot": "[khoá hệ G5 08/12] intake phải đúng trạng thái",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        intake.get(\"status\") == _INTAKE_READY_STATUS",
+   "moi": "        True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A06-PII",
+   "chot": "[khoá hệ G5 08/12] intake phải qua quét PII",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and intake.get(\"pii_scan\", {}).get(\"passed\") is True",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A06-BAM",
+   "chot": "[khoá hệ G5 08/12] bản thô phải khớp băm",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and intake_sha == intake.get(\"sha256\")",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A06-CHI-DOC",
+   "chot": "[khoá hệ G5 08/12] bản thô phải chỉ đọc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and _readonly(intake_path)\n    )",
+   "moi": "    )",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A07-READY",
+   "chot": "[khoá hệ G5 08/12] làm sạch phải ready_for_lock",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and cleaning.get(\"ready_for_lock\") is True",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A07-OUTPUT",
+   "chot": "[khoá hệ G5 08/12] bản sạch phải khớp băm",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and clean_sha == cleaning.get(\"output_sha256\")",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A07-NGUON",
+   "chot": "[khoá hệ G5 08/12] làm sạch đúng bản thô đã nạp",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and cleaning.get(\"source_sha256\") == intake.get(\"sha256\")",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A07-TU-DIEN",
+   "chot": "[khoá hệ G5 08/12] làm sạch đúng từ điển hiện hành",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and cleaning.get(\"dictionary_sha256\") == _sha256(dictionary_path)",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A07B-NGOAI-TU-DIEN",
+   "chot": "[khoá hệ G5 08/12] cột ngoài từ điển ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif ngoai_dict or thieu_bat_buoc:",
+   "moi": "    elif thieu_bat_buoc:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A07B-BAT-BUOC",
+   "chot": "[khoá hệ G5 08/12] biến bắt buộc vắng ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif ngoai_dict or thieu_bat_buoc:",
+   "moi": "    elif ngoai_dict:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A07B-KHONG-HEADER",
+   "chot": "[khoá hệ G5 08/12] có dữ liệu mà không đọc được header ⇒ không PASS",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        phu_status = \"BLOCK\" if has_real_data and cleaning else \"REVIEW\" if has_real_data else \"PASS\"",
+   "moi": "        phu_status = \"PASS\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A08-MO",
+   "chot": "[khoá hệ G5 08/12] còn query mở ⇒ không đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and query.get(\"open\") == 0",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A08-ISSUES",
+   "chot": "[khoá hệ G5 08/12] nhật ký query có lỗi ⇒ không đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and not query.get(\"issues\")",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A08-BAM",
+   "chot": "[khoá hệ G5 08/12] nhật ký query khớp băm báo cáo làm sạch",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and cleaning.get(\"query_log_sha256\") == query_sha\n        and qr_ok",
+   "moi": "        and qr_ok",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A08-GIAI-QUYET",
+   "chot": "[khoá hệ G5 08/12] tệp giải quyết query khớp băm",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        qr_sha and qr_sha == cleaning.get(\"query_resolutions_sha256\"))",
+   "moi": "        True)",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A09-XAC-NHAN",
+   "chot": "[khoá hệ G5 08/12] đủ 10 xác nhận khoá",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    confirmations_ok = all(confirmations.get(key) is True for key in required_confirmations)",
+   "moi": "    confirmations_ok = True",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-AUDIT-XAC-NHAN",
+   "chot": "[khoá hệ G5 08/12] xác nhận rà audit trail là bắt buộc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        \"audit_trail_reviewed\",\n    }",
+   "moi": "    }",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A09-VAI",
+   "chot": "[khoá hệ G5 08/12] người khoá là quản trị dữ liệu/PI",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and reviewer_group in {\"DATA_MANAGER\", \"PI\"}",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-CHI-DOC",
+   "chot": "[khoá hệ G5 08/12] bản khoá chỉ đọc",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and _readonly(locked_path)",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-SACH-BANG-KHOA",
+   "chot": "[khoá hệ G5 08/12] bản khoá = bản sạch",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and clean_sha == lock.get(\"sha256\")",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-PHIEN-BAN",
+   "chot": "[khoá hệ G5 08/12] khoá theo đúng hợp đồng hiện hành",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and lock.get(\"quality_contract_version\") == QUALITY_CONTRACT_VERSION",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-SO-DONG",
+   "chot": "[khoá hệ G5 08/12] bản khoá có ≥ 1 dòng",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and int(lock.get(\"row_count\") or 0) > 0",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-G4",
+   "chot": "[khoá hệ G5 08/12] manifest khoá ghi G4 đã duyệt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and lock.get(\"upstream_approvals\", {}).get(\"G4\") is True",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-DMP",
+   "chot": "[khoá hệ G5 08/12] manifest khoá gắn băm DMP",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and lock.get(\"dmp_sha256\") == _sha256(dmp_path)",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-CP-BAM",
+   "chot": "[khoá hệ G5 08/12] checkpoint gắn băm mọi hồ sơ",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and checkpoint_hashes_ok\n",
+   "moi": "        and True\n",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-CP-DMP",
+   "chot": "[khoá hệ G5 08/12] checkpoint gắn băm DMP",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and checkpoint.get(\"dmp_sha256\") == _sha256(dmp_path)",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-CP-KHOA",
+   "chot": "[khoá hệ G5 08/12] checkpoint gắn băm bản khoá",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        checkpoint.get(\"locked_dataset_sha256\") == locked_sha",
+   "moi": "        True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-PHAN-TICH",
+   "chot": "[khoá hệ G5 08/12] manifest khoá cho phép phân tích",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and lock.get(\"analysis_allowed\") is True",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A09-REVREF",
+   "chot": "[khoá hệ G5 08/12] manifest khoá có reviewer_ref",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        and str(lock.get(\"reviewer_ref\") or \"\").strip()",
+   "moi": "        and True",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A10-DINH-TINH",
+   "chot": "[khoá hệ G5 08/12] định tính có dữ liệu ⇒ kiểm bản gỡ băng",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if thiet_ke_g5 == \"qualitative\" and has_real_data:",
+   "moi": "    if False:",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A10-DOI-SAU-KHOA",
+   "chot": "[khoá hệ G5 08/12] manifest bản gỡ băng đổi sau khoá ⇒ lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            tr[\"issues\"].append(\"manifest_ban_go_bang_doi_sau_khi_khoa\")",
+   "moi": "            pass",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-A11-LECH-CUNG",
+   "chot": "[khoá hệ G5 08/12] lệch nhập liệu cứng ⇒ BLOCK",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if NQ.MUC_LECH_CUNG in muc_nq:\n            dong_bo_status = \"BLOCK\"",
+   "moi": "        if False:\n            dong_bo_status = \"BLOCK\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A11-TAT-CA",
+   "chot": "[khoá hệ G5 08/12] chỉ PASS khi mọi trục đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        elif all(dat_nhap):",
+   "moi": "        elif True:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A11-LECH-MEM-CONG-CU",
+   "chot": "[khoá hệ G5 08/12] lệch mềm chỉ được bỏ qua ở trục biến–đề cương",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        dat_nhap = [m == NQ.MUC_KHOP or (t[\"ma\"] == \"bien_de_cuong\" and m == NQ.MUC_LECH_MEM)",
+   "moi": "        dat_nhap = [m == NQ.MUC_KHOP or (m == NQ.MUC_LECH_MEM)",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-A11-KHONG-DO-DUOC",
+   "chot": "[khoá hệ G5 08/12] không đo được ≠ đạt",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        dong_bo_status, dong_bo_bang_chung = \"REVIEW\", f\"không đo được",
+   "moi": "        dong_bo_status, dong_bo_bang_chung = \"PASS\", f\"không đo được",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-H01",
+   "chot": "[khoá hệ G5 08/12] HUMAN-01 chỉ PASS khi sổ cái G5 khớp băm",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "            \"PASS\" if g5_approved else \"REVIEW\",",
+   "moi": "            \"PASS\",",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-ST-BLOCK",
+   "chot": "[khoá hệ G5 08/12] có BLOCK ⇒ BLOCKED",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if any_block:\n        status = STATUS_BLOCKED",
+   "moi": "    if False:\n        status = STATUS_BLOCKED",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-ST-CHUA-KHOA",
+   "chot": "[khoá hệ G5 08/12] chưa khoá kỹ thuật ⇒ DRAFT",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif not lock_ok:\n        status = STATUS_DRAFT",
+   "moi": "    elif False:\n        status = STATUS_DRAFT",
+   "test": "tests/test_g5_quality_gate.py"
+  },
+  {
+   "ma": "G5M-ST-REVIEW",
+   "chot": "[khoá hệ G5 08/12] còn REVIEW ⇒ không READY",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    elif con_review:\n        status = STATUS_DRAFT_REVIEW",
+   "moi": "    elif False:\n        status = STATUS_DRAFT_REVIEW",
+   "test": "tests/test_g5_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G5M-CP-KHONG-GHI-SAU-KY",
+   "chot": "[khoá hệ G5 08/12] không ghi checkpoint sau khi đã ký",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "        if checkpoint and not g5_approved:",
+   "moi": "        if checkpoint:",
+   "test": "tests/test_g5_quality_gate.py"
+  },
+  {
+   "ma": "G5M-MAIN-MA-THOAT",
+   "chot": "[khoá hệ G5 08/12] BLOCKED ⇒ mã thoát lỗi",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    return 0 if report[\"status\"] != STATUS_BLOCKED else GC.EXIT_GUARDRAIL_FAIL",
+   "moi": "    return 0",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-R1",
+   "chot": "[khoá hệ G5 08/12] R1 thiếu nguồn ⇒ lỗi",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if \"PMID\" in artifact or \"DOI\" in artifact or \"STROBE\" in artifact:",
+   "moi": "    if True:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-R2",
+   "chot": "[khoá hệ G5 08/12] R2 mẫu PII ⇒ lỗi",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if pii:\n        errors.append(\"R2 🔴 Phát hiện mẫu PII\")",
+   "moi": "    if False:\n        errors.append(\"R2 🔴 Phát hiện mẫu PII\")",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-R2-DAU-SO",
+   "chot": "[khoá hệ G5 08/12] R2 bắt đầu số 03/05/07",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "0[35789]\\d{8}\\b', artifact, re.I)",
+   "moi": "0[89]\\d{8}\\b', artifact, re.I)",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-R3",
+   "chot": "[khoá hệ G5 08/12] R3 vượt cổng ⇒ lỗi",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if \"Cổng A\" in artifact or \"Cổng B\" in artifact:",
+   "moi": "    if False:",
+   "test": "tests/test_g5_guardrail_direct_and_status_regex_20260730.py"
+  },
+  {
+   "ma": "G5M-R4",
+   "chot": "[khoá hệ G5 08/12] R4 thiếu DRAFT ⇒ lỗi",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if n_draft >= 1:",
+   "moi": "    if n_draft >= 0:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-R5",
+   "chot": "[khoá hệ G5 08/12] R5 < 5 ô [CẦN] ⇒ lỗi",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if can_n >= 5:",
+   "moi": "    if can_n >= 0:",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-R6",
+   "chot": "[khoá hệ G5 08/12] R6 tự gán GRADE ⇒ lỗi",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if grade_claim:\n        errors.append(\"R6",
+   "moi": "    if False:\n        errors.append(\"R6",
+   "test": "tests/test_g5_guardrail_direct_and_status_regex_20260730.py"
+  },
+  {
+   "ma": "G5M-R6-TIENG-VIET",
+   "chot": "[khoá hệ G5 08/12] R6 bắt cụm tiếng Việt",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "        r'(mức độ )?khuyến cáo\\s*[:：]?\\s*[A-D]\\b|khuyến cáo (mạnh|yếu|có điều kiện)',",
+   "moi": "        r'(?!x)x',",
+   "test": "tests/test_g5_guardrail_direct_and_status_regex_20260730.py"
+  },
+  {
+   "ma": "G5M-R7",
+   "chot": "[khoá hệ G5 08/12] R7 thiếu disclaimer ⇒ lỗi",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    if \"Cần bác sĩ kiểm chứng\" in artifact:\n        warnings.append(\"R7",
+   "moi": "    if True:\n        warnings.append(\"R7",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-R-TRANG-THAI",
+   "chot": "[khoá hệ G5 08/12] guardrail có lỗi ⇒ checkpoint không PASS",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    return \"✅ PASS\" if not errors else f\"⚠ {len(errors)} LỖI\"",
+   "moi": "    return \"✅ PASS\"",
+   "test": "tests/test_g5_dong_quyet_dinh_20261208.py"
+  },
+  {
+   "ma": "G5M-NAP-IRB",
+   "chot": "[khoá hệ G5 08/12] IRB (G2) chưa duyệt ⇒ không nạp dữ liệu thật (NTC-G5-1)",
+   "tep": "tools/import_real_dataset.py",
+   "cu": "    if not irb_da_duyet and not GC.is_synthetic_test_study(study_id, repo_root):",
+   "moi": "    if False:",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-NAP-IRB-MIEN",
+   "chot": "[khoá hệ G5 08/12] đề tài tổng hợp được miễn chốt IRB như chốt SAP",
+   "tep": "tools/import_real_dataset.py",
+   "cu": "    if not irb_da_duyet and not GC.is_synthetic_test_study(study_id, repo_root):",
+   "moi": "    if not irb_da_duyet:",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-NAP-IRB-HOP-DONG",
+   "chot": "[khoá hệ G5 08/12] IRB = chữ ký sổ cái G2 VÀ đạt hợp đồng G2",
+   "tep": "tools/import_real_dataset.py",
+   "cu": "            and GC.g2_quality_contract_satisfied(",
+   "moi": "            or GC.g2_quality_contract_satisfied(",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-NAP-IRB-LOI",
+   "chot": "[khoá hệ G5 08/12] bộ đo G2 lỗi ⇒ coi là CHƯA duyệt",
+   "tep": "tools/import_real_dataset.py",
+   "cu": "        irb_da_duyet = False\n",
+   "moi": "        irb_da_duyet = True\n",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-04B-THIEU-TEP",
+   "chot": "[khoá hệ G5 08/12] thiếu hồ sơ vận hành ⇒ AUTO-04b không xanh",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "                \"canh_bao\": [f\"sdv_chua_khai: chưa có {path.name} hợp lệ để đọc source_data_verification\"],",
+   "moi": "                \"canh_bao\": [],",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-KHOP-BAM",
+   "chot": "[khoá hệ G5 08/12] hai vế băm trống ⇒ «chưa có», không «True»",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "    if not a and not b:\n        return \"chưa có\"",
+   "moi": "    if False:\n        return \"chưa có\"",
+   "test": "tests/test_g5_khoa_he_20261208.py"
+  },
+  {
+   "ma": "G5M-CP-CHUA-CO",
+   "chot": "[khoá hệ G5 08/12] chưa có manifest khoá ⇒ checkpoint_hashes «chưa có»",
+   "tep": "tools/g5_quality_gate.py",
+   "cu": "checkpoint_hashes_ok if lock else 'chưa có'",
+   "moi": "checkpoint_hashes_ok",
+   "test": "tests/test_g5_khoa_he_20261208.py"
   }
  ]
 }
