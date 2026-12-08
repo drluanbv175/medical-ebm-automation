@@ -10536,6 +10536,286 @@
    "cu": ",\n                   \"PHAI_MO_LAI_THEO_CAPA\": \"viec_he\"}",
    "moi": "}",
    "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "AIEQ-KT-TTNT",
+   "chot": "[K17 AI] «trí tuệ nhân tạo» là thuật ngữ kỹ thuật nhận cấu phần AI",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"trí tuệ nhân tạo|(?<!khoa )học (?:máy|sâu)|",
+   "moi": "r\"(?<!khoa )học (?:máy|sâu)|",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-KHOA-HOC-MAY",
+   "chot": "[K17 AI] «Hội đồng Khoa học máy» không phải cấu phần học máy",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(?<!khoa )học (?:máy|sâu)",
+   "moi": "học (?:máy|sâu)",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-DEEP",
+   "chot": "[K17 AI] «deep learning» nhận cấu phần AI",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "machine[- ]learning|deep[- ]learning|",
+   "moi": "machine[- ]learning|",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-CNN",
+   "chot": "[K17 AI] «mạng nơ-ron» nhận cấu phần AI",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "mạng (?:nơ-?ron|thần kinh)",
+   "moi": "mạng (?:thần kinh)",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-VT-CONG",
+   "chot": "[K17 AI] «TRIPOD+AI» (tên chuẩn) không phải cấu phần AI",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"(?<![\\w+-])AI(",
+   "moi": "r\"(?<![\\w-])AI(",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-VT-HOA",
+   "chot": "[K17 AI] chữ «ai» tiếng Việt không phải AI — chỉ nhận AI viết hoa",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "AI(?![\\w+-])\")",
+   "moi": "AI(?![\\w+-])\", re.IGNORECASE)",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-NGU-CANH-AI",
+   "chot": "[K17 AI] chữ viết tắt AI cần ngữ cảnh đối tượng nghiên cứu cùng câu («AI truy cập eHospital» không tính)",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "_khop_cau_phan(van, _AI_VIET_TAT, _NGU_CANH_DOI_TUONG)",
+   "moi": "_khop_cau_phan(van, _AI_VIET_TAT)",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-NGU-CANH-LLM",
+   "chot": "[K17 LLM] ChatGPT/LLM cần ngữ cảnh đối tượng nghiên cứu cùng câu",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "_khop_cau_phan(van, _LLM_VIET_TAT, _NGU_CANH_DOI_TUONG)",
+   "moi": "_khop_cau_phan(van, _LLM_VIET_TAT)",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LLM-KT",
+   "chot": "[K17 LLM] «mô hình ngôn ngữ lớn» nhận cấu phần LLM",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"mô hình ngôn ngữ lớn|large language models?\"",
+   "moi": "r\"large language models?\"",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-SOAN",
+   "chot": "[K17 AI] câu quản trị/khai báo/trích dẫn không phải cấu phần của đề tài",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "        if _AI_HO_TRO_SOAN.search(md[dau:cuoi]):\n            continue\n",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-PMID-O",
+   "chot": "[K17 AI] hàng bảng trích dẫn (ô chỉ chứa PMID) không phải cấu phần",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "phản biện|\\|\\s*\\d{7,8}\\s*\\||",
+   "moi": "phản biện|",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-DOI-SO",
+   "chot": "[K17 AI] dòng có mã DOI «10.xxxx/» là trích dẫn",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "10\\.\\d{4,9}/|\"",
+   "moi": "\"",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-PMID",
+   "chot": "[K17 AI] dòng có chữ PMID là trích dẫn",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "Claude|tác giả|PMID|",
+   "moi": "Claude|tác giả|",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-CONG-CU",
+   "chot": "[K17 AI] «công cụ AI» trong nghiên cứu là quản trị/khai báo, không phải cấu phần",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"công cụ (?:AI|trí tuệ nhân tạo)|",
+   "moi": "r\"",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-DAU-RA",
+   "chot": "[K17 AI] «đầu ra AI» của hệ không phải cấu phần",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "đầu ra (?:của )?AI|",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-AI-DE-XUAT",
+   "chot": "[K17 AI] «AI đề xuất» của hệ không phải cấu phần",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "AI (?:đề xuất|soạn|sinh|hỗ trợ)|",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-LOAI-KHAI",
+   "chot": "[K17 AI] câu khai dùng AI (khai báo) không phải cấu phần",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(?<!triển )khai (?:\\w+ ){0,2}(?:AI|trí tuệ)|",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-PHU-DINH-SAU",
+   "chot": "[K17 AI] phủ định sau thuật ngữ («AI không tham gia») không kích hoạt",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": " or _PHU_DINH_SAU_CAU_PHAN.search(sau)",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-PHU-DINH-TRUOC",
+   "chot": "[K17 AI] phủ định trước thuật ngữ («không sử dụng trí tuệ nhân tạo») không kích hoạt",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "if (_PHU_DINH_TRUOC.search(truoc) or _PHU_DINH_SAU.search(sau) or _PHU_DINH_SAU_CAU_PHAN",
+   "moi": "if (_PHU_DINH_SAU.search(sau) or _PHU_DINH_SAU_CAU_PHAN",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-GIA-DINH",
+   "chot": "[K17 AI] câu giả định («… nếu cần») không kích hoạt",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "\n                or _GIA_DINH_SAU.search(sau)):",
+   "moi": "):",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-O-TRONG",
+   "chot": "[K17 AI] nhãn ô còn trống («…: ………») không kích hoạt",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "        if o_trong_quanh(truoc + m.group(0) + sau, len(truoc)):\n            continue\n        return True\n    return False\n\n\ndef co_cau_phan_ai",
+   "moi": "        return True\n    return False\n\n\ndef co_cau_phan_ai",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-VAN-THIET-KE",
+   "chot": "[K17 AI] chỉ xét văn bản đề tài tự nêu thiết kế (bỏ Đặt vấn đề/Bàn luận)",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    van = van_thiet_ke_de_tai(md)\n    return _khop_cau_phan(van, _AI_KY_THUAT)",
+   "moi": "    van = md\n    return _khop_cau_phan(van, _AI_KY_THUAT)",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-TK-STARD",
+   "chot": "[K17 AI] STARD-AI chỉ áp cho thiết kế diagnostic",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(\"STARD-AI 2025\", frozenset({\"diagnostic\"}), co_cau_phan_ai,",
+   "moi": "(\"STARD-AI 2025\", None, co_cau_phan_ai,",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-TK-SPIRIT",
+   "chot": "[K17 AI] SPIRIT-AI chỉ áp cho thiết kế rct",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(\"SPIRIT-AI 2020\", frozenset({\"rct\"}), co_cau_phan_ai,",
+   "moi": "(\"SPIRIT-AI 2020\", None, co_cau_phan_ai,",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-TK-EQUITY",
+   "chot": "[K17 công bằng] STROBE-Equity chỉ áp cho họ quan sát",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "(\"STROBE-Equity 2025\", _HO_QUAN_SAT, cong_bang_la_trong_tam,",
+   "moi": "(\"STROBE-Equity 2025\", None, cong_bang_la_trong_tam,",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-HO-QS",
+   "chot": "[K17 công bằng] họ quan sát gồm cả bệnh–chứng",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "_HO_QUAN_SAT = frozenset({\"cross_sectional\", \"cohort\", \"case_control\"})",
+   "moi": "_HO_QUAN_SAT = frozenset({\"cross_sectional\", \"cohort\"})",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-CO-SO",
+   "chot": "[K17 fail-closed] chuẩn mở rộng tính như chuẩn CƠ SỞ ⇒ chưa đo được thì loi_k17 CHẶN, không rơi xuống cảnh báo",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "return [(ten, f\"thiết kế {ma} · {ly_do}\")",
+   "moi": "return [(ten, f\"điều kiện {ma} · {ly_do}\")",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-NOI-DAY",
+   "chot": "[K17] nối dây chuẩn mở rộng vào chuan_ap_dung",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "    ra += [(c, ly) for c, ly in chuan_theo_cau_phan(ma, md) if c not in da_co]\n",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-EQ-CUNG-CAU",
+   "chot": "[K17 công bằng] công bằng cùng câu «nhằm/mục tiêu» ở Phương pháp/Tóm tắt vẫn là trọng tâm",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "\n            or _khop_cau_phan(van_thiet_ke_de_tai(md),\n                              re.compile(_MUC_TIEU_CUNG_CAU + \"(?:\" + _THUAT_NGU_CONG_BANG + \")\", _C)))",
+   "moi": ")",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-EQ-MUC-TIEU",
+   "chot": "[K17 công bằng] công bằng ở khối Mục tiêu là trọng tâm",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "return (dieu_kien(\"@muc_tieu:\" + _THUAT_NGU_CONG_BANG, md)",
+   "moi": "return (False",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-EQ-HEALTH",
+   "chot": "[K17 công bằng] «health inequities» nhận trọng tâm công bằng",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "health (?:in)?equit\\w*|",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-EQ-PROGRESS",
+   "chot": "[K17 công bằng] PROGRESS-Plus nhận trọng tâm công bằng",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "|PROGRESS-?Plus\")",
+   "moi": "\")",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-K18-CONSORT-AI",
+   "chot": "[K18] bài báo thử nghiệm có AI dùng CONSORT-AI thay SPIRIT-AI",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": ",\n                                  # 08/12/2026: phần mở rộng AI của thử nghiệm — đề cương SPIRIT-AI, bài báo CONSORT-AI\n                                  \"SPIRIT-AI 2020\": \"CONSORT-AI 2020\"}",
+   "moi": "}",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-NGUON-STARD",
+   "chot": "[K17 nguồn] lý do chưa đo của STARD-AI dẫn PMID đã tra",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"STARD-AI 2025\": \"STARD-AI (Sounderajah V et al. Nat Med 2025, PMID 40954311): \" + _LY_DO_CHUA_CHEP,\n",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
+  },
+  {
+   "ma": "AIEQ-NGUON-CONSORT-AI",
+   "chot": "[K18 nguồn] lý do chưa đo của CONSORT-AI dẫn PMID đã tra",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "    \"CONSORT-AI 2020\": \"CONSORT-AI (Liu X et al. Nat Med 2020, PMID 32908283): \" + _LY_DO_CHUA_CHEP,\n",
+   "moi": "",
+   "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   }
  ]
 }

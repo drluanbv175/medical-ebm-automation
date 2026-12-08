@@ -248,7 +248,9 @@ PHAN_SANG_IMRAD: Dict[str, Tuple[str, ...]] = {
 #: chương chỉ có khi đã có số liệu
 CHUONG_KET_QUA = frozenset({"ket_qua", "ban_luan", "ket_luan"})
 #: chuẩn của ĐỀ CƯƠNG đổi sang chuẩn của BÀI BÁO cùng thiết kế
-CHUAN_BAN_THAO: Dict[str, str] = {"SPIRIT 2025": "CONSORT 2025", "PRISMA-P 2015": "PRISMA 2020"}
+CHUAN_BAN_THAO: Dict[str, str] = {"SPIRIT 2025": "CONSORT 2025", "PRISMA-P 2015": "PRISMA 2020",
+                                  # 08/12/2026: phần mở rộng AI của thử nghiệm — đề cương SPIRIT-AI, bài báo CONSORT-AI
+                                  "SPIRIT-AI 2020": "CONSORT-AI 2020"}
 NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
     "CONSORT 2025": "Hopewell S et al. PLoS Med 2025;22(4):e1004587 (PMID 40228477; CC BY 4.0); cùng bản BMJ "
                     "2025;389:e081123 (PMID 40228833)",
