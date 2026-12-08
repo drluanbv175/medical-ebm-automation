@@ -720,10 +720,10 @@ def kiem_nhap_cau_hoi(du_lieu: Any, pmid_t3: Optional[Iterable[Any]] = None) -> 
         if not pm or any(not _PMID.match(x) for x in pm):
             loi.append(f"{nhan}: {ten} «pmid» cần ≥ 1 PMID đúng dạng làm căn cứ")
         elif tap_t3 is not None:
-            ngoai = [x for x in pm if x not in tap_t3]
-            if ngoai:
-                loi.append(f"{nhan}: {ten} PMID {', '.join(ngoai)} chưa được sàng ở T3 (G0_TONG_HOP_BANG_CHUNG) — căn "
-                           "cứ phải là bài đã đọc, không phải PMID nhớ")
+            ngoai_t3 = [x for x in pm if x not in tap_t3]
+            if ngoai_t3:
+                loi.append(f"{nhan}: {ten} PMID {', '.join(ngoai_t3)} chưa được sàng ở T3 (G0_TONG_HOP_BANG_CHUNG) — "
+                           "căn cứ phải là bài đã đọc, không phải PMID nhớ")
         khoa = json.dumps({"tp": {k: _chuoi(tp.get(k)).lower() for k, _ in truong}, "qt": qt}, ensure_ascii=False,
                           sort_keys=True)
         if any(_chuoi(tp.get(k)) for k, _ in truong):

@@ -10605,8 +10605,8 @@
    "ma": "G0M2-PMID-T3",
    "chot": "[M2] PMID căn cứ phải đã sàng ở T3",
    "tep": "tools/g0_tong_hop.py",
-   "cu": "            ngoai = [x for x in pm if x not in tap_t3]",
-   "moi": "            ngoai = []",
+   "cu": "            ngoai_t3 = [x for x in pm if x not in tap_t3]",
+   "moi": "            ngoai_t3 = []",
    "test": "tests/test_g0_m2_nhap_cau_hoi_20261208.py"
   },
   {
