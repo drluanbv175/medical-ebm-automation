@@ -10008,6 +10008,230 @@
    "cu": "    bang = G1A.bang_truy_nguyen_cong_cu(out_dir, study)",
    "moi": "    bang = G1A._bang_cosmin(out_dir, study)",
    "test": "tests/test_phieu_trich_pha_cong_cu_20261208.py"
+  },
+  {
+   "ma": "CC-DANG-KY",
+   "chot": "[chuỗi ca] case_series có trong danh sách biến thể có bộ tính",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "\"count_outcome\", \"method_agreement\", \"case_series\")",
+   "moi": "\"count_outcome\", \"method_agreement\")",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-WILSON",
+   "chot": "[chuỗi ca] nửa độ rộng theo score Wilson, không phải Wald",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    return z / (1 + z * z / n) * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))",
+   "moi": "    return z * math.sqrt(p * (1 - p) / n)",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-QUET-NHO-NHAT",
+   "chot": "[chuỗi ca] N là số NHỎ NHẤT đạt đúng nửa độ rộng chấp nhận",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "        if nua_do_rong_wilson(n, p, alpha) <= nua_do_rong:\n",
+   "moi": "        if nua_do_rong_wilson(n, p, alpha) <= nua_do_rong * 1.05:\n",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-N-KHAI-THIEU",
+   "chot": "[chuỗi ca] n đã khai cho KTC rộng hơn chấp nhận ⇒ lỗi",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "            if nua_khai > so[\"nua_do_rong\"]:",
+   "moi": "            if nua_khai > so[\"nua_do_rong\"] + 1:",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-N-SO-NGUYEN",
+   "chot": "[chuỗi ca] n đã khai phải là số nguyên",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "            if int(n_khai) != n_khai or n_khai < 2:\n                raise ValueError(\"n (số ca) phải là số nguyên ≥ 2\")",
+   "moi": "            if n_khai < 2:\n                raise ValueError(\"n (số ca) phải là số nguyên ≥ 2\")",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-HAI-CHU-SO",
+   "chot": "[chuỗi ca] lỗi n khai thiếu in hai chữ số thập phân (không «±10,0% > ±10,0%»)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "ca chỉ cho nửa độ rộng KTC {_pt(1 - alpha, 0)} ±{_pt(nua_khai, 2)} > \"",
+   "moi": "ca chỉ cho nửa độ rộng KTC {_pt(1 - alpha, 0)} ±{_pt(nua_khai)} > \"",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-MO-TA-THAY-LUC",
+   "chot": "[chuỗi ca] mô tả nói rõ công thức độ chính xác THAY CHO lực mẫu (K17 STROBE 10)",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "ca; tính theo công thức độ chính xác (Rothman & Greenland 2018) thay cho lực mẫu — ",
+   "moi": "ca; tính theo công thức độ chính xác (Rothman & Greenland 2018) — ",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-CAN-CO-CA",
+   "chot": "[chuỗi ca] đơn vị cỡ mẫu là «ca»",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "\"can_co\": [f\"{_nghin(kq['n'])} ca\"]}",
+   "moi": "\"can_co\": [f\"{_nghin(kq['n'])} người\"]}",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-KHOA-SO-KHAI",
+   "chot": "[chuỗi ca] N tối thiểu bỏ số ca đã khai",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                 \"case_series\": \"n\"}",
+   "moi": "                 \"case_series\": \"n_x\"}",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-KHOA-HIEU-UNG",
+   "chot": "[chuỗi ca] hệ số độ nhạy nhân nửa độ rộng KTC",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "                  \"case_series\": \"nua_do_rong\"}",
+   "moi": "                  \"case_series\": \"ty_le_ky_vong\"}",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-NGUON",
+   "chot": "[chuỗi ca] nguồn bộ tính gồm Rothman & Greenland và Newcombe",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "\"case_series\": \"Rothman & Greenland 2018, PMID 29912015; KTC Wilson — Newcombe 1998, PMID 9595616\"}",
+   "moi": "\"case_series\": \"Rothman & Greenland 2018, PMID 29912015\"}",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-DISPATCH",
+   "chot": "[chuỗi ca] `tinh` chuyển case_series sang bộ tính chuỗi ca",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "    if ma == \"case_series\":\n        return _tinh_chuoi_ca(tham_so)\n",
+   "moi": "    if ma == \"case_series_x\":\n        return _tinh_chuoi_ca(tham_so)\n",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-SO-NHOM",
+   "chot": "[chuỗi ca] một nhóm",
+   "tep": "tools/co_mau_bien_the.py",
+   "cu": "\"method_agreement\": 1, \"case_series\": 1}",
+   "moi": "\"method_agreement\": 1, \"case_series\": 2}",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-BT-CO-MAU-RIENG",
+   "chot": "[chuỗi ca] sổ biến thể: cỡ mẫu riêng của biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"co_mau\": \"rieng\", \"nguon_co_mau\": (_ROTHMAN_2018, _NEWCOMBE_1998),",
+   "moi": "        \"co_mau\": \"chung\", \"nguon_co_mau\": (_ROTHMAN_2018, _NEWCOMBE_1998),",
+   "test": "tests/test_co_mau_chuoi_ca_20261208.py"
+  },
+  {
+   "ma": "CC-BT-NHAN-THIET-KE",
+   "chot": "[chuỗi ca] nhãn thiết kế riêng — G1→G10 không chép «Cắt ngang Mô tả» của mã chuỗi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"nhan_thiet_ke\": \"Nghiên cứu chuỗi ca (Case series)\",\n",
+   "moi": "\n",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-KB-TIEU-CHI-LOAI",
+   "chot": "[chuỗi ca trọn vòng] tiêu chí loại vận hành hoá (TN-HL-07)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"Tăng huyết áp thứ phát đã được chẩn đoán (theo kết luận chuyên khoa người bệnh \"\n                               \"xuất trình khi khám tuyển)\",",
+   "moi": "\"Tăng huyết áp thứ phát đã biết\",",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-KB-TIEN-CUU",
+   "chot": "[chuỗi ca trọn vòng] tiến cứu hoàn toàn — không ghi dữ liệu «từ hồ sơ» (RECORD/đề tài hỗn hợp)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"Nghiên cứu viên ghi đặc điểm lúc chẩn đoán và đơn thuốc khởi trị vào phiếu thu \"",
+   "moi": "\"Nghiên cứu viên ghi đặc điểm lúc chẩn đoán và đơn thuốc khởi trị từ hồ sơ bệnh án \"",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-KB-NEO-SAP",
+   "chot": "[chuỗi ca trọn vòng] biện pháp mất theo dõi neo SAP §6 (DC-SAI-LECH, G10-AUTO-11)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"họ; kết cục thiếu xử lý bằng gán đa trị theo SAP §6, đối chiếu phân tích ca đầy đủ\"),",
+   "moi": "\"họ; đối chiếu phân tích ca đầy đủ\"),",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-KB-CHIEU-G1",
+   "chot": "[chuỗi ca trọn vòng] chiều sai lệch G1 viết đúng mẫu STROBE 19",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"chieu\": (\"Huyết áp đo tại phòng khám cao hơn huyết áp thường ngày nên tỷ lệ kiểm soát có thể được ước \"\n                       \"lượng thấp hơn thực tế\")}],",
+   "moi": "\"chieu\": (\"Huyết áp đo tại phòng khám cao hơn huyết áp thường ngày nên tỷ lệ kiểm soát có thể thấp hơn \"\n                       \"thực\")}],",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-KB-HAN-CHE",
+   "chot": "[chuỗi ca trọn vòng] đoạn hạn chế G7 nêu chiều tác động đúng mẫu STROBE 19",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"thường kiểm soát kém hơn nên tỷ lệ trên ca có kết cục có thể được ước lượng cao hơn thực tế; \"",
+   "moi": "\"thường kiểm soát kém hơn nên tỷ lệ trên ca có kết cục có thể cao hơn thực; \"",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-KB-DANG-KY",
+   "chot": "[chuỗi ca trọn vòng] kịch bản đăng ký trong kho",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    kb[\"cat_ngang_chuoi_ca\"] = _chuoi_ca(GL.KICH_BAN[\"cat_ngang_mo_ta\"], vi)",
+   "moi": "    kb[\"cat_ngang_chuoi_ca_x\"] = _chuoi_ca(GL.KICH_BAN[\"cat_ngang_mo_ta\"], vi)",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-K16-DANG-KY",
+   "chot": "[chuỗi ca trọn vòng] bộ kiểm 16 nhận id_test",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "    \"cross_sectional_chuoi_ca\": \"cat_ngang_chuoi_ca\",\n",
+   "moi": "\n",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-CI-YML",
+   "chot": "[chuỗi ca trọn vòng] ma trận CI chạy node của kịch bản",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "node: \"test_gia_lap_bien_the_kho[cross_sectional_chuoi_ca]\"",
+   "moi": "node: \"test_gia_lap_bien_the_kho[cross_sectional]\"",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-K17-TEN-TK",
+   "chot": "[chuỗi ca] K17 STROBE 4 nhận «chuỗi ca (case series)» là tên thiết kế",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "                                         r\"chuỗi ca|case[\\s–-]*series\"),",
+   "moi": "                                         r\"(?!x)x\"),",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-K18-TEN-TK",
+   "chot": "[chuỗi ca] K18 (bản thảo) nhận «chuỗi ca» là tên thiết kế",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "               r\"chuỗi ca|case[\\s–-]*series\")",
+   "moi": "               r\"(?!x)x\")",
+   "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
+  },
+  {
+   "ma": "CC-G5-BANG-10-BIEN",
+   "chot": "[G5 DMP] bảng 10 biến đầu in nhãn đầy đủ (không cắt cụt đơn vị)",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "{_nhan_o_bang(r[4])}",
+   "moi": "{r[4][:45]}",
+   "test": "tests/test_g5_nhan_day_du_20261208.py"
+  },
+  {
+   "ma": "CC-G5-BANG-LUAT",
+   "chot": "[G5 DMP] bảng luật kiểm tra in nhãn đầy đủ",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "        quy_tac = [_nhan_o_bang(nhan or var)]",
+   "moi": "        quy_tac = [_nhan_o_bang(nhan or var)[:70]]",
+   "test": "tests/test_g5_nhan_day_du_20261208.py"
+  },
+  {
+   "ma": "CC-G5-ONG",
+   "chot": "[G5 DMP] «|» trong nhãn đổi thành «/» để không vỡ bảng",
+   "tep": "tools/run_g5_auto.py",
+   "cu": "    return str(nhan).replace(\"|\", \"/\")",
+   "moi": "    return str(nhan)",
+   "test": "tests/test_g5_nhan_day_du_20261208.py"
   }
  ]
 }

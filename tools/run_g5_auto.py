@@ -860,6 +860,15 @@ def _ma_hop_le(choices: str) -> list:
     return [p.split(",", 1)[0].strip() for p in str(choices or "").split("|") if "," in p and p.split(",", 1)[0].strip()]
 
 
+def _nhan_o_bang(nhan: object) -> str:
+    """Nhãn biến đặt vào ô bảng Markdown của DMP (A6): giữ NGUYÊN VĂN, chỉ đổi «|» thành «/» để không vỡ bảng.
+
+    08/12/2026 (kịch bản chuỗi ca): bảng «10 biến đầu» cắt `[:45]` ⇒ «Đạt kiểm soát huyết áp ở tuần 12 (< 140/90 mm» —
+    đơn vị bị cụt, K11 chặn đề cương nộp hội đồng đúng vì tài liệu ghi số đo thiếu đơn vị; bảng luật cắt `[:70]` cùng
+    loại lỗi. Nhãn từ điển là định nghĩa biến — không được rút gọn ở tài liệu nộp."""
+    return str(nhan).replace("|", "/")
+
+
 def bang_luat_kiem_tra(rows: list) -> tuple:
     """Luật kiểm tra dữ liệu (PHẦN 3 của DMP) dựng từ CHÍNH từ điển của đề tài — trả (các dòng, số biến tự do).
 
@@ -900,7 +909,8 @@ def bang_luat_kiem_tra(rows: list) -> tuple:
         elif var in tinh and "–" in tinh[var][2]:
             pham_vi = tinh[var][2]
             hanh_dong.append("query nếu ngoài phạm vi")
-        quy_tac = [str(nhan or var).replace("|", "/")[:70]]
+        # 08/12/2026: nhãn ĐẦY ĐỦ — cắt `[:70]` từng cụt đơn vị/ngưỡng giữa chừng (vd «< 140/90 mm») trong tài liệu nộp
+        quy_tac = [_nhan_o_bang(nhan or var)]
         if bat_buoc == "y":
             quy_tac.append("bắt buộc" + (" (khi được hiện)" if dieu_kien else ""))
             hanh_dong.append("query nếu trống")
@@ -2149,7 +2159,7 @@ def generate_artifact(
         "|----------|------|------|-------|----------|",
     ]
     for r in rows[:10]:
-        lines.append(f"| `{r[0]}` | {r[1]} | {r[3]} | {r[4][:45]} | {'✓' if r[10]=='y' else ''} |")
+        lines.append(f"| `{r[0]}` | {r[1]} | {r[3]} | {_nhan_o_bang(r[4])} | {'✓' if r[10]=='y' else ''} |")
     lines += [
         "| ... | ... | ... | ... | ... |",
         f"| *(+{n_rows - 10} dòng — xem file CSV)* | | | | |",

@@ -96,6 +96,7 @@ jobs:
           # 08/12/2026 — thử nghiệm một nhánh hai giai đoạn Simon (p theo thứ tự giai đoạn, KTC 90%, ước lượng không
           # chệch trung vị — Koyama & Chen 2008): G3 theo Simon 1989 tối ưu, TREND
           - { kb: cohort_mot_nhanh, node: "test_gia_lap_bien_the_kho[cohort_mot_nhanh]" }
+          - { kb: cross_sectional_chuoi_ca, node: "test_gia_lap_bien_the_kho[cross_sectional_chuoi_ca]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }
