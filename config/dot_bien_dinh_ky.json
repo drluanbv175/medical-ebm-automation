@@ -11304,6 +11304,126 @@
    "cu": "    md_path = out_dir / f\"G7_A8_MANUSCRIPT_{study}.md\"",
    "moi": "    md_path = next(iter(sorted(out_dir.glob(\"G7_A8_MANUSCRIPT_*.md\"))), out_dir / f\"G7_A8_MANUSCRIPT_{study}.md\")",
    "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R1-SO",
+   "chot": "[khoá hệ G7] guardrail R1: dãy 9–12 chữ số không có ngữ cảnh hành chính là PII tiềm năng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if not any(kw in window for kw in _admin_context_kw):",
+   "moi": "        if False:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R1-NGU-CANH",
+   "chot": "[khoá hệ G7] guardrail R1: số có ngữ cảnh IRB/QĐ/NCT không bị coi là PII",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if not any(kw in window for kw in _admin_context_kw):",
+   "moi": "        if True:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R1-NGAY-SINH",
+   "chot": "[khoá hệ G7] guardrail R1: ngày sinh cụ thể là PII",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not pii_found and re.search(r'\\b\\d{2}/\\d{2}/\\d{4}\\b(?=\\s*sinh)', artifact):",
+   "moi": "    if False:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R1-LOI",
+   "chot": "[khoá hệ G7] guardrail R1: phát hiện PII ⇒ lỗi chặn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if pii_found:\n        errors.append(\"R1",
+   "moi": "    if False:\n        errors.append(\"R1",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R2-CAN",
+   "chot": "[khoá hệ G7] guardrail R2: số NCT kèm ô [CẦN…] là chỗ chờ, không phải bịa",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        r'(?:Đăng\\s*ký|Registration)[:\\s]+NCT\\d{8}(?!\\s*\\[CẦN)',",
+   "moi": "        r'(?:Đăng\\s*ký|Registration)[:\\s]+NCT\\d{8}',",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R2-KHOP-G2",
+   "chot": "[khoá hệ G7] guardrail R2: chỉ số NCT TRÙNG số G2 đã duyệt mới được nhận",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if fake_nct and nct_g2 and nct_g2.group(0) in fake_nct.group(0):",
+   "moi": "    if fake_nct:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R2-BIA",
+   "chot": "[khoá hệ G7] guardrail R2: số NCT tự gán ⇒ lỗi chặn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    elif fake_nct:\n        errors.append(f\"R2",
+   "moi": "    elif False:\n        errors.append(f\"R2",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R3",
+   "chot": "[khoá hệ G7] guardrail R3: bản thảo tự nhận LOCKED ⇒ lỗi chặn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if re.search(r'Trạng\\s*thái\\s*hiện\\s*tại:\\s*LOCKED', artifact, re.IGNORECASE):",
+   "moi": "    if False:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R4-DEM",
+   "chot": "[khoá hệ G7] guardrail R4: khung chưa có kết quả thật cần ≥ 2 nhãn DRAFT",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if draft_count >= 2:",
+   "moi": "    if draft_count >= 1:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R4-THAT",
+   "chot": "[khoá hệ G7] guardrail R4: chỉ kết quả THẬT mới miễn nhãn DRAFT",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    elif ket_qua_that:\n        warnings.append(\"R4",
+   "moi": "    elif True:\n        warnings.append(\"R4",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R5-BAT",
+   "chot": "[khoá hệ G7] guardrail R5: ước lượng thống kê gõ cứng ⇒ lỗi chặn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if fake_result:\n        # Cho phép",
+   "moi": "    if False:\n        # Cho phép",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R5-PHAY",
+   "chot": "[khoá hệ G7] guardrail R5: bắt cả số thập phân dấu phẩy («HR 0,64; 95%CI»)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        r'(?:HR|OR|RR|ARR|NNT|cOR)\\s*[=:]?\\s*\\d+[.,]\\d+\\s*[;,(\\[]\\s*95\\s*%\\s*CI',",
+   "moi": "        r'(?:HR|OR|RR|ARR|NNT|cOR)\\s*[=:]?\\s*\\d+[.]\\d+\\s*[;,(\\[]\\s*95\\s*%\\s*CI',",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R5-CAN",
+   "chot": "[khoá hệ G7] guardrail R5: chỉ miễn khi ước lượng nằm cạnh ô [CẦN KẾT QUẢ THẬT]",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if \"[CẦN KẾT QUẢ THẬT\" in context:",
+   "moi": "        if True:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R5-THAT",
+   "chot": "[khoá hệ G7] guardrail R5: chỉ kết quả THẬT mới hạ xuống cảnh báo",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        elif ket_qua_that:\n            warnings.append(\"R5",
+   "moi": "        elif True:\n            warnings.append(\"R5",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G7GR-R7",
+   "chot": "[khoá hệ G7] guardrail R7: thiếu disclaimer ⇒ lỗi chặn",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if \"cần bác sĩ kiểm chứng\" in artifact.lower():",
+   "moi": "    if True:",
+   "test": "tests/test_g7_khoa_he_dot_bien_20261208.py"
   }
  ]
 }

@@ -636,3 +636,61 @@ def test_es_doi_chung_dat(de_tai):
     bao = _es(de_tai)
     xau = [r for r in bao["automatic_criteria"] if r["status"] != "PASS" and r["id"] != "G7-AUTO-07"]
     assert xau == [], xau
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# guardrail_g7 (run_g7_auto) — dòng sinh LỖI quyết định G7-AUTO-00 (R6 chỉ đếm/cảnh báo, không phải dòng quyết định)
+# ════════════════════════════════════════════════════════════════════════════
+
+def _gr(them: str = "", *, nhan: str = "DRAFT — DRAFT", disclaimer: bool = True, **kw) -> list[str]:
+    import run_g7_auto as G7  # noqa: PLC0415
+
+    van = f"# BẢN THẢO {nhan}\n\n## III. KẾT QUẢ\nMô tả.{them}\n\n## IV. BÀN LUẬN\nBàn luận.\n" + (
+        "\nCần bác sĩ kiểm chứng.\n" if disclaimer else "\n")
+    loi, _canh_bao = G7.guardrail_g7(van, **kw)
+    return [x[:2] for x in loi]
+
+
+def test_guardrail_doi_chung_sach():
+    assert _gr() == []
+
+
+@pytest.mark.parametrize("them,co_loi", [
+    (" Mã người bệnh 123456789012 đã ghi.", True),         # bimat-mien: dãy số giả thử R1 (9–12 chữ số)
+    (" Số quyết định IRB 1234567890.", False),           # có ngữ cảnh hành chính
+    (" Người bệnh 01/02/1960 sinh tại X.", True),         # ngày sinh cụ thể
+])
+def test_guardrail_r1_pii(them, co_loi):
+    assert ("R1" in _gr(them)) is co_loi
+
+
+@pytest.mark.parametrize("them,dang_ky,co_loi", [
+    (" Đăng ký: NCT01234567.", None, True),                   # tự gán
+    (" Đăng ký: NCT01234567.", "NCT07654321", True),          # khác số G2 đã duyệt
+    (" Đăng ký: NCT01234567.", "NCT01234567", False),         # trùng số G2 đã duyệt
+    (" Đăng ký: NCT01234567 [CẦN xác nhận số].", None, False),  # chỗ chờ, không phải bịa
+])
+def test_guardrail_r2_nct(them, dang_ky, co_loi):
+    assert ("R2" in _gr(them, dang_ky_g2=dang_ky)) is co_loi
+
+
+def test_guardrail_r3_tu_nhan_locked():
+    assert "R3" in _gr("\nTrạng thái hiện tại: LOCKED")
+
+
+@pytest.mark.parametrize("nhan,that,co_loi", [("DRAFT", False, True), ("", True, False), ("DRAFT DRAFT", False, False)])
+def test_guardrail_r4_nhan_draft(nhan, that, co_loi):
+    assert ("R4" in _gr(nhan=nhan, ket_qua_that=that)) is co_loi
+
+
+@pytest.mark.parametrize("them,that,co_loi", [
+    (" HR 0,64; 95%CI 0,45-0,91.", False, True),                         # gõ cứng, dấu phẩy thập phân
+    (" [CẦN KẾT QUẢ THẬT — HR 0,64; 95%CI 0,45-0,91]", False, False),     # nằm trong ô chờ
+    (" HR 0,64; 95%CI 0,45-0,91.", True, False),                          # kết quả đã THẬT ⇒ cảnh báo
+])
+def test_guardrail_r5_ket_qua_go_cung(them, that, co_loi):
+    assert ("R5" in _gr(them, ket_qua_that=that)) is co_loi
+
+
+def test_guardrail_r7_thieu_disclaimer():
+    assert "R7" in _gr(disclaimer=False)
