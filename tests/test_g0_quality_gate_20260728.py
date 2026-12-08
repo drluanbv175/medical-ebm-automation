@@ -60,6 +60,11 @@ def _results(**over):
     return base
 
 
+# 08/12/2026 (G0-AUTO-09): T3/T4 đã có và đạt kiểm máy — trạng thái hợp lệ cho các ca đi đường PASS khi test không
+# dựng thư mục đề tài thật (bộ chấm không suy được thư mục từ artifact_paths).
+T3_T4_DAT = {"loi_t3": [], "loi_t4": []}
+
+
 def _confirmed_g0_meta() -> dict:
     """Khối gate_params.G0 đã được bác sĩ điền đủ (dùng cho đường PASS).
 
@@ -94,6 +99,10 @@ def _confirmed_g0_meta() -> dict:
                                         "trực tiếp"),
         # 15/11/2026 (G0-AUTO-08): thuốc can thiệp không có trong từ điển VI→EN ⇒ PI khai thuật ngữ tìm kiếm.
         "khai_niem_tim_kiem": {"I": ["dapagliflozin"]},
+        # 08/12/2026 (G0-HUMAN-09, NTC-G0-6 — COMET Handbook v1.0, PMID 28681707): PI đã tra COMET Database.
+        "bo_ket_cuc_cot_loi": {"ngay_tra": "2026-07-28", "ket_qua": "chua_co",
+                               "ly_do": "Không thấy bộ kết cục cốt lõi cho HFpEF ngoại trú"},
+        "ket_cuc_quan_trong_voi_nguoi_benh": "Tử vong và nhập viện là kết cục người bệnh trực tiếp cảm nhận",
     }
     g0["dau_van_tay_chot"] = G0Q.dau_van_tay_g0(_checkpoint(), {"gate_params": {"G0": g0}})
     return g0
@@ -154,6 +163,7 @@ def test_g0_pass_khi_bac_si_da_chot_du_quyet_dinh():
     report = G0Q.evaluate_g0_quality(
         checkpoint=_checkpoint(), meta=meta, artifact_text=_artifact_text(),
         registry_check={"checked": True, "n_trials": 46, "n_active": 16},
+        t3_t4_check=T3_T4_DAT,
     )
     assert report["status"] == G0Q.STATUS_CONFIRMED, report["pending_actions"]
     assert report["pending_actions"] == []
