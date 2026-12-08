@@ -359,8 +359,11 @@ def _muc_cua(dc: str, vi_tri: int) -> Optional[str]:
     return ten[-1] if ten else None
 
 
-def _bang_cosmin(out_dir: Optional[Path], study: Optional[str]) -> Optional[list]:
+def _bang_cosmin(out_dir: Optional[Path], study: Optional[str], bang: tuple = _COSMIN_MUC,
+                 muc_cong_cu: "re.Pattern[str]" = _MUC_CONG_CU) -> Optional[list]:
     """Dòng truy nguyên từng đặc tính COSMIN từ đề cương nộp (+ SAP §k). Không có đề cương nộp ⇒ None (giữ khuôn [CẦN]).
+    `bang`/`muc_cong_cu` (THÊM 08/12/2026): phiếu trích hồ sơ dùng bảng câu hỏi đo lường riêng (`_PHIEU_TRICH_MUC`) với
+    cùng cách truy nguyên; mặc định giữ bảng COSMIN.
 
     Ưu tiên chỗ nằm trong mục CÔNG CỤ/ĐO LƯỜNG của đề cương (tiêu đề có «công cụ», «bộ câu hỏi», «thang đo», «đo lường»
     và các mục con), rồi mới tới mục khác; chỗ trước tiêu đề đánh số đầu tiên (tóm tắt) không được trích."""
@@ -374,7 +377,7 @@ def _bang_cosmin(out_dir: Optional[Path], study: Optional[str]) -> Optional[list
         sap = unicodedata.normalize("NFC", (Path(out_dir) / f"G4_A5_SAP_FINAL_{study}.md").read_text(encoding="utf-8"))
     except OSError:
         sap = ""
-    goc_cong_cu = [h.group(1) for h in _TIEU_DE_MUC.finditer(dc) if _MUC_CONG_CU.search(h.group(2))]
+    goc_cong_cu = [h.group(1) for h in _TIEU_DE_MUC.finditer(dc) if muc_cong_cu.search(h.group(2))]
 
     def _uu_tien(muc: Optional[str]) -> int:
         if muc is None:
@@ -383,7 +386,7 @@ def _bang_cosmin(out_dir: Optional[Path], study: Optional[str]) -> Optional[list
 
     tu_xd = [c for c in ((m.start(), _muc_cua(dc, m.start())) for m in _TU_XAY_DUNG.finditer(dc)) if c[1]]
     ra = []
-    for nhan, rx, can, tim_sap in _COSMIN_MUC:
+    for nhan, rx, can, tim_sap in bang:
         cho = [(m.start(), _muc_cua(dc, m.start())) for m in re.finditer(rx, dc, re.I)]
         cho = [c for c in cho if c[1] is not None]
         if (nhan.startswith("Dịch thuật") and any(_uu_tien(c[1]) == 0 for c in tu_xd)
@@ -410,7 +413,69 @@ def _bang_cosmin(out_dir: Optional[Path], study: Optional[str]) -> Optional[list
     return ra
 
 
+# THÊM 08/12/2026 (chip «Tổng quát hoá công cụ pha công cụ cho phiếu trích hồ sơ»): thư mục `pha_cong_cu/` bật mô-đun
+# «prom_tool», và mô-đun này luôn in khung COSMIN của THANG ĐO (EFA/CFA, Cronbach, test–retest, MCID). Phiếu trích hồ sơ
+# không phải thang đo: ba câu hỏi đo lường là độ giá trị nội dung (CVI), trích thử và độ tin cậy giữa người trích —
+# báo cáo theo GRRAS (Kottner và cs. 2011, PMID 21130355, doi:10.1016/j.jclinepi.2010.03.002; 15 mục báo cáo theo tóm
+# tắt PubMed). Chế độ chỉ bật khi đề tài KHAI `gate_params.G1.loai_cong_cu = "phieu_trich"` (máy không suy từ tên đề tài).
+_NHAN_PHIEU_TRICH = "Kiểm định phiếu trích hồ sơ (CVI · trích thử · tin cậy giữa người trích — GRRAS)"
+_PHIEU_TRICH_MUC = (  # cùng khuôn _COSMIN_MUC: (nhãn, mẫu tìm, ô khi đề cương chưa nói, có tìm trong SAP không)
+    ("Độ giá trị nội dung (hội đồng chuyên gia chấm CVI)", r"\bCVI\b|giá trị nội dung",
+     "[CẦN hội đồng chuyên gia + hệ số CVI]", False),
+    ("Trích thử (thử nghiệm phiếu trên hồ sơ ngoài mẫu chính)", r"trích thử|thử nghiệm phiếu",
+     "[CẦN kế hoạch trích thử + ngưỡng do chủ nhiệm ấn định kèm nguồn]", False),
+    ("Độ tin cậy giữa người trích", r"trích lại|giữa (?:hai )?người trích|inter-?rater|tin cậy giữa",
+     "[CẦN mẫu trích lại + chỉ số đồng thuận (tỷ lệ đồng thuận, kappa kèm KTC 95%; ICC cho biến đếm)]", True),
+)
+_MUC_PHIEU_TRICH = re.compile(r"công cụ|phiếu (?:trích|thu thập)", re.I)
+_DONG_KHONG_AP_DUNG_THANG = ("- Đặc tính của thang đo đa mục (EFA/CFA, Cronbach's α/ω, test–retest, MCID, sàn–trần): "
+                             "không áp dụng — phiếu trích hồ sơ không phải thang đo.")
+
+
+def loai_cong_cu_g1(out_dir: Optional[Path]) -> str:
+    """«phieu_trich» khi study_meta.json của đề tài khai gate_params.G1.loai_cong_cu = phieu_trich; còn lại «bo_cau_hoi».
+    Đọc qua `pha_phat_trien_cong_cu.doc_loai_cong_cu` (một nguồn với công cụ pha phát triển). Giá trị lạ ⇒ ValueError —
+    không lặng lẽ rơi về khuôn COSMIN."""
+    if not out_dir or not (Path(out_dir) / "study_meta.json").is_file():
+        return "bo_cau_hoi"
+    import pha_phat_trien_cong_cu as PCC  # noqa: PLC0415
+
+    return PCC.doc_loai_cong_cu(Path(out_dir) / "study_meta.json") or "bo_cau_hoi"
+
+
+def nhan_mo_dun(module: str, out_dir: Optional[Path] = None) -> str:
+    """Nhãn mô-đun chuyên biệt — «prom_tool» của phiếu trích mang nhãn GRRAS thay cho COSMIN."""
+    if module == "prom_tool" and loai_cong_cu_g1(out_dir) == "phieu_trich":
+        return _NHAN_PHIEU_TRICH
+    return _SPECIALIST_MODULE_LABEL[module]
+
+
+def bang_truy_nguyen_cong_cu(out_dir: Optional[Path], study: Optional[str]) -> Optional[list]:
+    """Bảng truy nguyên của mô-đun công cụ đo trong A2 (dùng chung với `nhat_quan_xuyen_cong`): phiếu trích ⇒ ba câu
+    hỏi đo lường của phiếu trích; còn lại ⇒ bảng COSMIN."""
+    if loai_cong_cu_g1(out_dir) == "phieu_trich":
+        return _bang_cosmin(out_dir, study, _PHIEU_TRICH_MUC, _MUC_PHIEU_TRICH)
+    return _bang_cosmin(out_dir, study)
+
+
+def _muc_phieu_trich(out_dir: Optional[Path], study: Optional[str]) -> str:
+    bang = bang_truy_nguyen_cong_cu(out_dir, study)
+    dong = "\n".join(bang if bang is not None else [f"- {nhan}: {can}" for nhan, _rx, can, _s in _PHIEU_TRICH_MUC])
+    return f"""### MÔ-ĐUN — {_NHAN_PHIEU_TRICH}
+> Phát hiện tín hiệu: đề tài có pha phát triển công cụ (`pha_cong_cu/`) và khai công cụ là PHIẾU TRÍCH HỒ SƠ
+> (`gate_params.G1.loai_cong_cu`) — người trích đọc hồ sơ, không phải thang đo/PROM. Mỗi câu hỏi đo lường truy nguyên về
+> đề cương nộp/SAP; ô [CẦN] chỉ còn ở câu hỏi đề cương chưa nói tới.
+
+{dong}
+{_DONG_KHONG_AP_DUNG_THANG}
+- Chuẩn báo cáo: GRRAS (Kottner và cs. 2011, PMID 21130355) cho độ tin cậy giữa người trích.
+- → Cân nhắc mời agent `cong-cu-do-luong` hỗ trợ chi tiết từng bước.
+"""
+
+
 def _specialist_module_section(module: str, out_dir: Optional[Path] = None, study: Optional[str] = None) -> str:
+    if module == "prom_tool" and loai_cong_cu_g1(out_dir) == "phieu_trich":
+        return _muc_phieu_trich(out_dir, study)
     if module == "prom_tool" and _bang_cosmin(out_dir, study) is not None:
         dong = "\n".join(_bang_cosmin(out_dir, study) or [])
         return f"""### MÔ-ĐUN — {_SPECIALIST_MODULE_LABEL[module]}
@@ -2924,7 +2989,7 @@ def main():
     print(f"  → Lưu: {md_path}")
     detected_modules = mo_dun_chuyen_biet(topic, meta, out_dir)
     if detected_modules:
-        labels = ", ".join(_SPECIALIST_MODULE_LABEL[m] for m in detected_modules)
+        labels = ", ".join(nhan_mo_dun(m, out_dir) for m in detected_modules)
         print(f"  → 🧩 Mô-đun chuyên biệt phát hiện: {labels}")
 
     # Sinh đầy đủ bộ artifact G1 theo bản đồ A1-A18, không chỉ A2.

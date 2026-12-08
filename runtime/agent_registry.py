@@ -376,8 +376,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 08/12/2026: gộp nhánh chính (tới 49ba8922 Merge pull request #555 from drluanbv175/claude/bia-…) — gỡ xung đột sổ đăng
 # ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 08/12/2026: gộp nhánh chính (tới 82a15688 feat(G6/G7): partial PO + Cox vi phạm PH (log t, RMST) + nhãn…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "0a84ad7ab94f85cddef54ef7eb22ade45c751e3cfd53189d72028dce7bd580db"
+    "87eafbbc6a7363501f50de54cfe9b1774f742b9553765ed845ecb2f1a23f1750"
 )
 
 MINIMUM_AGENT_COUNT = 64
