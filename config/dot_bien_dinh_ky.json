@@ -995,10 +995,10 @@
   },
   {
    "ma": "KC-LOP-HE-GOV-TRANG-THAI-LA",
-   "chot": "[R-22/R-23/R-24 · governor ba lớp] trạng thái lạ ⇒ chưa đo được, không bao giờ đạt",
+   "chot": "[R-22/R-23/R-24/R-29 · governor các lớp] trạng thái lạ ⇒ chưa đo được, không bao giờ đạt",
    "tep": "tools/governor_nghien_cuu.py",
-   "cu": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | {\"DAT\"})]",
-   "moi": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | {\"DAT\", \"XANH_LA\"})]",
+   "cu": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | {\"DAT\"})]",
+   "moi": "_LOP_HE_VIEC | _LOP_HE_KHONG_DO | _LOP_HE_NGUOI | {\"DAT\", \"XANH_LA\"})]",
    "test": "tests/test_governor_lop_he_20261203.py"
   },
   {
@@ -8978,6 +8978,142 @@
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
+   "ma": "KC-R29-GOV-NGUOI-MAT",
+   "chot": "[R-29 · governor] mục CHO_BAC_SI ⇒ một dòng 👤 viec_nguoi",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        if nguoi:\n            viec_nguoi.append(",
+   "moi": "        if False and nguoi:\n            viec_nguoi.append(",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-GOV-NGUOI-LA",
+   "chot": "[R-29 · governor] CHO_BAC_SI là trạng thái hợp lệ (không rơi về «trạng thái lạ»)",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "_LOP_HE_NGUOI = frozenset({\"CHO_BAC_SI\"})",
+   "moi": "_LOP_HE_NGUOI = frozenset()",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-GOV-DEM-DAT",
+   "chot": "[R-29 · governor] «đạt» chỉ đếm DAT — mục chờ bác sĩ không bị đếm là đạt",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "dat = sum(1 for x in muc if isinstance(x, dict) and x.get(\"trang_thai\") == \"DAT\")",
+   "moi": "dat = len(muc) - len(hong) - len(chua)",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-GOV-TONG-NGUOI",
+   "chot": "[R-29 · governor] lượt tuần cộng việc 👤 của các lớp vào tổng chờ người",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "tong[\"cho_nguoi\"] += len(viec_nguoi_chung)",
+   "moi": "tong[\"cho_nguoi\"] += 0",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-MA-THOAT",
+   "chot": "[R-29] còn mục HONG ⇒ mã 1 (không bao giờ 0)",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "ma = 1 if (tong[HONG] or loi_chung) else",
+   "moi": "ma = 1 if (loi_chung) else",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-CHO-KHONG-DU-THAO",
+   "chot": "[R-29 · NTD-00] chỉ «chờ bác sĩ» khi dự thảo + gói 8 thành phần đã có",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        elif tep:\n            tt = CHO",
+   "moi": "        elif True:\n            tt = CHO",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-QD-KHONG-LOI",
+   "chot": "[R-29] đóng theo quyết định chỉ khi có lời bác sĩ nguyên văn",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "qd.get(\"ket\") in (\"khong_lam\", \"hoan\") and not _rong(qd.get(\"loi_bac_si\")):",
+   "moi": "qd.get(\"ket\") in (\"khong_lam\", \"hoan\"):",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-HOAN-QUA-HAN",
+   "chot": "[R-29] hoãn quá hạn ⇒ mở lại việc hệ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "(den and (hom_nay or dt.date.today()).isoformat() < den)",
+   "moi": "(den)",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-GOP-XAU-NHAT",
+   "chot": "[R-29] gộp phép đo lấy trạng thái XẤU NHẤT",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "return max(ds, key=lambda t: _HANG.get(t, _HANG[CHUA_DO])) if ds else CHUA_DO",
+   "moi": "return min(ds, key=lambda t: _HANG.get(t, _HANG[CHUA_DO])) if ds else CHUA_DO",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-GIOI-HAN",
+   "chot": "[R-29] mục đạt có giới hạn phải in giới hạn",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    if tt == DAT and yc.get(\"gioi_han\"):",
+   "moi": "    if False and yc.get(\"gioi_han\"):",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-VONG",
+   "chot": "[R-29] phụ thuộc vòng ⇒ chưa đo được (không đệ quy vô hạn, không đạt)",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "                if dep in dang_do:\n                    tt_ds.append(CHUA_DO)",
+   "moi": "                if dep in dang_do:\n                    tt_ds.append(DAT)",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-LOAI-LA",
+   "chot": "[R-29] loại phép đo lạ ⇒ chưa đo được",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        if ham is None:\n            tt_ds.append(CHUA_DO)",
+   "moi": "        if ham is None:\n            tt_ds.append(DAT)",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-DOCSTRING",
+   "chot": "[R-29 · ast_chuoi] chuỗi trong docstring không làm xanh giả",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "                doc.add(id(dau.value))",
+   "moi": "                pass",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-GOC-VANG",
+   "chot": "[R-29] tệp «goc:» khi vắng repo gốc ⇒ chưa đo được",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "            return None, f\"không thấy repo gốc để đọc {tep[4:]} (đặt EBM_WORKSPACE_ROOT)\"",
+   "moi": "            return ng.repo / tep[4:], \"\"",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-ENGINE-TEST",
+   "chot": "[R-29 · engine] engine khai CO phải có tệp test có thật",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "            if not test:\n                loi_ds.append(",
+   "moi": "            if False:\n                loi_ds.append(",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-ENGINE-ANH-XA-MOT-PHAN",
+   "chot": "[R-29 · engine] ánh xạ của mục một phần cũng phải còn hàm",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        for ax in anh_xa:",
+   "moi": "        for ax in (anh_xa if tt == \"CO\" else []):",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
+   "ma": "KC-R29-THIEU-LOI-BAC-SI",
+   "chot": "[R-29] mỗi yêu cầu phải có lời bác sĩ nguyên văn",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "            loi_chung.append(f\"{yc['ma']}: thiếu lời bác sĩ nguyên văn\")",
+   "moi": "            pass",
+   "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+  },
+  {
    "ma": "LQ-ALCOA-G5-MA-EMA",
    "chot": "[quy chuẩn ALCOA++] G5 khai đúng mã tài liệu EMA của ALCOA++ (YC-19D)",
    "tep": "tools/g5_quality_gate.py",
@@ -9000,6 +9136,46 @@
    "cu": "\"pmid\": \"18436948\"",
    "moi": "\"pmid\": \"21195583\"",
    "test": "tests/test_lop_quy_chuan_alcoa_grade_20261207.py"
+  },
+  {
+   "ma": "BIA-SAP16-THUAN",
+   "chot": "[BIA §16] «Loại phân tích» chỉ BIA ⇒ khuôn ISPOR BIA GPP II, không khuôn CEA",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    return \"BIA\" in loai and not (loai & {\"CEA\", \"CUA\", \"CBA\"})",
+   "moi": "    return False",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-CALC-KICH-BAN-HIEN-TAI",
+   "chot": "[BIA] kịch bản hiện tại dùng tỷ lệ uc_t (không phải u_t của kịch bản mới)",
+   "tep": "tools/health_econ_calc.py",
+   "cu": "        c_cur_kb = n_t * (uc_t * cost_new + (1 - uc_t) * cost_current)",
+   "moi": "        c_cur_kb = n_t * (u_t * cost_new + (1 - u_t) * cost_current)",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-G6-CHAY-TU-CHOI",
+   "chot": "[BIA G6] phan_tich_thiet_ke_dac_thu từ chối kinh_te khi SAP §16 là BIA thuần",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "    if loai == \"kinh_te\" and sap_bia_thuan(thu_muc_de_tai(study), study):",
+   "moi": "    if False and sap_bia_thuan(thu_muc_de_tai(study), study):",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-G6-KIEM-DAC-TA",
+   "chot": "[BIA G6] chay_sap_g6 kiem báo lỗi đặc tả kinh_te khi SAP §16 là BIA thuần",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "            if ts[\"loai_dac_thu\"] == \"kinh_te\" and PTD.sap_bia_thuan(d, d.name, goc_so_cai):",
+   "moi": "            if False:",
+   "test": "tests/test_bia_sap_g6_20261208.py"
+  },
+  {
+   "ma": "BIA-G7-PHUONG-PHAP",
+   "chot": "[BIA G7] phương pháp chép §16 BIA, không khối CHEERS",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if _sap_bia_thuan_g7(sap):\n        return _khoi_bia_g7(sap)",
+   "moi": "    pass",
+   "test": "tests/test_bia_sap_g6_20261208.py"
   },
   {
    "ma": "PT-HO-SO",

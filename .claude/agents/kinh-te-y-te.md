@@ -36,6 +36,12 @@ python medical-ebm-automation/tools/health_econ_calc.py psa \
     --cost2-mean <..> --cost2-se <..> --cost2-dist gamma \
     --effect2-mean <..> --effect2-se <..> --effect2-dist beta \
     --n-iterations 10000 --wtp-range 0,<max>,<step> --seed 2026
+# BIA — tác động ngân sách theo năm (ISPOR BIA GPP II, PMID 24438712), tất định, kèm tornado + kịch bản
+python medical-ebm-automation/tools/health_econ_calc.py bia --population <N năm 1,N năm 2,…> \
+    --uptake <tỷ lệ dùng can thiệp mới từng năm> [--uptake-current <tỷ lệ ở kịch bản hiện tại>] \
+    --cost-new <chi phí/người/năm với can thiệp mới> --cost-current <chi phí/người/năm phương án bị thay> \
+    [--discount-rate <r, mặc định 0>] [--param cost_new|cost_current|uptake_scale|population_scale <thấp> <cao>] \
+    [--scenario "<tên>|uptake=<…>|cost_new=<…>"] --json
 ```
 Mọi input (chi phí/utility/xác suất chuyển tiếp/phân phối) do bác sĩ/chủ nhiệm CUNG
 CẤP hoặc lấy nguồn — công cụ CHỈ tính, KHÔNG bịa giá trị. `--seed` cố định để PSA tái
@@ -120,6 +126,14 @@ python tools/gen_research_docx.py --study "<TEN>" --artifact health-economics
 - G6: phân tích `loai_dac_thu: "kinh_te"` (nhom, chi_phi, hieu_qua, nguong_wtp; sap_neo «ICER = ΔC/ΔE») ⇒ chi phí/hiệu quả từng nhánh, ΔC, ΔE, ICER + góc phần tư, NMB tại WTP, bootstrap phân tầng B = 2000 seed 20261115, CEAC 0–3 × WTP. Kiểm chéo R/SPSS chỉ so đại lượng TẤT ĐỊNH (bootstrap phụ thuộc bộ sinh số của từng phần mềm).
 - WTP cho đơn vị tự nhiên do CHỦ NHIỆM ấn định — ghi rõ không phải chuẩn quốc gia và báo CEAC đủ dải; CEAC là tần suất NMB > 0 trong mẫu bootstrap, không phải xác suất Bayes; ICER âm đọc cùng góc phần tư.
 - Giới hạn còn lại: chưa tự sinh bảng kiểm CHEERS 28 mục; CEA dựa mô hình (Markov/cây quyết định) và BIA độc lập vẫn ngoài chuỗi G0–G10 (`economic` không phải mã thiết kế chuỗi — G1-AUTO-02c chặn) ⇒ dùng health_econ_calc.py.
+
+## BIA trong SAP §16 và G6 (08/12/2026)
+
+- «Loại phân tích» chỉ là BIA (hoặc chữ «tác động ngân sách»/«budget impact») ⇒ SAP sinh §16 «PHÂN TÍCH TÁC ĐỘNG NGÂN SÁCH (ISPOR BIA GPP II — PMID 24438712)», KHÔNG có ICER/WTP/QALY/CEAC. Khai ở `gate_params.G1.economic_evaluation`: loai_phan_tich, perspective (người giữ ngân sách), eligible_population, current_mix, new_mix (mức chấp nhận theo năm), time_horizon, cost_items (gồm chi phí liên quan bệnh), currency_year, discounting, scenarios, validation (face validity + kiểm tra phép tính), bien_tham_so (nguồn tham số). Ô vắng là [CẦN BÁC SĨ …] ⇒ approve_gate chặn ký G4 như mọi §16.
+- CEA/CUA/CBA kèm BIA ⇒ §16 giữ khuôn CEA (CHEERS 2022) và thêm dòng «Phân tích tác động ngân sách kèm theo»; phần BIA khai ở `economic_evaluation.bia` (cùng các khoá trên).
+- G6: SAP §16 là BIA thuần ⇒ `loai_dac_thu: "kinh_te"` bị TỪ CHỐI cả ở `chay_sap_g6 kiem` lẫn `phan_tich_thiet_ke_dac_thu.py` (G6 «kinh_te» là CEA hai nhánh trên dữ liệu đã khoá, không trả lời câu hỏi ngân sách). Tính BIA bằng `health_econ_calc.py bia` với ĐÚNG tham số SAP §16 — không tự đặt quy mô quần thể, mức chấp nhận hay đơn giá.
+- G7: chép nguyên chữ §16 BIA vào Phương pháp («Phân tích tác động ngân sách (ISPOR BIA GPP II)»), tóm tắt có ô «Budget impact: [CẦN KẾT QUẢ THẬT …]» chờ số từ lệnh `bia`; không gắn mục CHEERS cho BIA thuần.
+- Chiết khấu trong BIA: công cụ mặc định 0, có cột chiết khấu khi khai `--discount-rate`; chủ nhiệm quyết và ghi lý do ở §16 sau khi đối chiếu nguyên văn ISPOR BIA GPP.
 
 ## Biểu đồ kết quả (21/11/2026)
 Danh mục hình bắt buộc theo thiết kế: `python3 medical-ebm-automation/tools/ve_bieu_do.py danh-muc --thiet-ke <tk>`; trước khi bàn giao: `python3 medical-ebm-automation/tools/ve_bieu_do.py kiem --thu-muc exports/<mã>/bieu-bang --thiet-ke <tk>` phải mã 0 (đủ hình bắt buộc, PNG ≥ 300 dpi, có PDF vector, đúng ngôn ngữ tài liệu). Mọi lệnh ghi PNG + PDF + JSON số liệu đã vẽ — con số trong văn bản/bảng LẤY ĐÚNG từ JSON, không tính lại; `--kiem-cheo-r` chạy lại bằng R (không có R ⇒ «không kiểm chéo được», không bao giờ ghi «khớp»); `--ngon-ngu vi` (dấu phẩy thập phân, mặc định) cho tài liệu tiếng Việt, `--ngon-ngu en` cho bản thảo quốc tế. Công cụ chỉ VẼ số đã có — không thay quyết định phương pháp.
