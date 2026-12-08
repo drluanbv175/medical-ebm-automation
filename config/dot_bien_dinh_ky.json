@@ -11035,9 +11035,9 @@
   },
   {
    "ma": "G4M-A10-DA-KY-MOC",
-   "chot": "[khoá hệ G4] AUTO-10 miễn hạ cấp chỉ cho mục bắt buộc mới (§4/§9/§13–15)",
+   "chot": "[khoá hệ G4] AUTO-10 miễn hạ cấp chỉ cho mục bắt buộc mới (§4/§9/§13–15; §19 từ 08/12/2026)",
    "tep": "tools/g4_quality_gate.py",
-   "cu": "elif still_draft and ledger_signed and all(m.split()[0] in _G4_MUC_BAT_BUOC_TU_20261004 for m in still_draft):",
+   "cu": "elif still_draft and ledger_signed and all(m.split()[0] in _G4_MUC_BAT_BUOC_SAU_KY for m in still_draft):",
    "moi": "elif still_draft and ledger_signed:",
    "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
   },
