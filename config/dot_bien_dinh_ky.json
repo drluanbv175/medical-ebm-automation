@@ -12802,6 +12802,1174 @@
    "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
   },
   {
+   "ma": "G10M-MUC-DICH-HOP-LE",
+   "chot": "[G10] mục đích ngoài danh mục ⇒ coi là chưa chọn (đòi đủ G0–G9)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return purpose if purpose in RELEASE_PURPOSES else None",
+   "moi": "return purpose or None",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-TIEN-DE-NONE-DAY-DU",
+   "chot": "[G10] mục đích chưa chọn ⇒ đòi ĐỦ G0–G9 (bi quan), không coi như gói trước dữ liệu",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if purpose in MUC_DICH_TRUOC_DU_LIEU:\n        return {\"cong\": CONG_TRUOC_DU_LIEU",
+   "moi": "    if purpose in MUC_DICH_TRUOC_DU_LIEU or purpose is None:\n        return {\"cong\": CONG_TRUOC_DU_LIEU",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-SAN-SANG-CHI-G2-G4",
+   "chot": "[G10] gói trước dữ liệu chỉ cho G2/G4 ở mức READY, G3 phải PASS",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"chap_nhan_san_sang\": frozenset({\"G2\", \"G4\"})",
+   "moi": "\"chap_nhan_san_sang\": frozenset({\"G2\", \"G3\", \"G4\"})",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-KHOA-G8",
+   "chot": "[G10] gói đầy đủ đòi G8 (bình duyệt) còn khoá",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"khoa\": (\"G2\", \"G4\", \"G5\", \"G8\", \"G9\")",
+   "moi": "\"khoa\": (\"G2\", \"G4\", \"G5\", \"G9\")",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-KHOA-G5",
+   "chot": "[G10] gói đầy đủ đòi G5 (khoá dữ liệu) còn khoá",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"khoa\": (\"G2\", \"G4\", \"G5\", \"G8\", \"G9\")",
+   "moi": "\"khoa\": (\"G2\", \"G4\", \"G8\", \"G9\")",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-CP-THEO-MUC-DICH",
+   "chot": "[G10] StudySpec gói trước dữ liệu chỉ dựng từ checkpoint G0–G4",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return {g: (v if g in cong else None) for g, v in cps.items()}",
+   "moi": "return {g: v for g, v in cps.items()}",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-DO-TUOI-LOC-G4",
+   "chot": "[G10] lọc độ tươi trước dữ liệu không được bỏ vấn đề của G0–G4",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "_CONG_SAU_DU_LIEU = frozenset(f\"G{i}\" for i in range(5, 10))",
+   "moi": "_CONG_SAU_DU_LIEU = frozenset(f\"G{i}\" for i in range(4, 10))",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-DO-TUOI-G10-DO-G04",
+   "chot": "[G10] vấn đề của G10 do G0–G4 vẫn giữ khi lọc trước dữ liệu",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "or (i.get(\"gate\") == \"G10\" and set(i.get(\"offending_upstream\") or []) <= _CONG_SAU_DU_LIEU)):",
+   "moi": "or (i.get(\"gate\") == \"G10\")):",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-TIEN-DE-G79-READY",
+   "chot": "[G10] G7–G9 chấm sống chỉ PASS khi mức PASS (READY chưa phải đạt)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "ket[g] = {\"status\": \"PASS\" if muc == \"PASS\" else",
+   "moi": "ket[g] = {\"status\": \"PASS\" if muc in (\"PASS\", \"READY\") else",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-TIEN-DE-G79-BLOCK",
+   "chot": "[G10] G7–G9 BLOCKED ⇒ BLOCK (không hạ thành REVIEW)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"BLOCK\" if muc == \"BLOCKED\" else \"REVIEW\", \"muc\": muc,",
+   "moi": "\"REVIEW\", \"muc\": muc,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A01-GATE",
+   "chot": "[G10] AUTO-01: checkpoint phải của G10",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "checkpoint.get(\"gate\") == \"G10\"\n",
+   "moi": "True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A01-STUDY",
+   "chot": "[G10] AUTO-01: checkpoint đúng mã đề tài",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and checkpoint.get(\"study\") == study\n",
+   "moi": "and True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A01-HOP-DONG-CP",
+   "chot": "[G10] AUTO-01: checkpoint đúng phiên bản hợp đồng",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and checkpoint.get(\"quality_contract_version\") == QUALITY_CONTRACT_VERSION\n",
+   "moi": "and True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A01-SCHEMA-RD",
+   "chot": "[G10] AUTO-01: readiness đúng schema",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and readiness.get(\"schema_version\") == QUALITY_CONTRACT_VERSION\n",
+   "moi": "and True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A01-STUDY-RD",
+   "chot": "[G10] AUTO-01: readiness đúng mã đề tài",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and readiness.get(\"study\") == study\n",
+   "moi": "and True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A01-DISCLAIMER",
+   "chot": "[G10] AUTO-01: readiness giữ «Cần bác sĩ kiểm chứng.»",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and readiness.get(\"disclaimer\") == \"Cần bác sĩ kiểm chứng.\"\n",
+   "moi": "and True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A01-BLOCK",
+   "chot": "[G10] AUTO-01 sai schema ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"PASS\" if structure_ok else \"BLOCK\",",
+   "moi": "\"PASS\" if structure_ok else \"REVIEW\",",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02-THIEU-CP",
+   "chot": "[G10] AUTO-02: thiếu checkpoint cổng tiền đề ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "chain_ok = not missing_checkpoints and de_cuong_ok",
+   "moi": "chain_ok = de_cuong_ok",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02-DE-CUONG",
+   "chot": "[G10] AUTO-02: guardrail đề cương chấm lại hỏng ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "chain_ok = not missing_checkpoints and de_cuong_ok",
+   "moi": "chain_ok = not missing_checkpoints",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02-CHUA-CO-MD",
+   "chot": "[G10] AUTO-02: chưa có DE_CUONG_THONG_NHAT.md ⇒ không đạt",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return False, \"chưa có DE_CUONG_THONG_NHAT (.md) — chạy run_g10_assemble.py\"",
+   "moi": "return True, \"chưa có DE_CUONG_THONG_NHAT (.md) — chạy run_g10_assemble.py\"",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02-CHECK-LOI",
+   "chot": "[G10] AUTO-02: check_de_cuong hỏng ≠ đạt",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return False, f\"không chạy được check_de_cuong: {type(exc).__name__}: {exc}\"",
+   "moi": "return True, f\"không chạy được check_de_cuong: {type(exc).__name__}: {exc}\"",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02-PASSED",
+   "chot": "[G10] AUTO-02: đề cương chấm lại passed=False ⇒ không đạt",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return bool(rep.get(\"passed\")), f\"check_de_cuong sống:",
+   "moi": "return True, f\"check_de_cuong sống:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02B-READY-CHI-G2G4",
+   "chot": "[G10] AUTO-02B: mức READY chỉ được nhận cho cổng trong chap_nhan_san_sang",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if v[\"status\"] == \"PASS\" or (gate in yeu_cau[\"chap_nhan_san_sang\"] and v.get(\"muc\") in cho_qua | {\"READY\"}):",
+   "moi": "if v[\"status\"] == \"PASS\" or (v.get(\"muc\") in cho_qua | {\"READY\"}):",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02B-MUC-READY",
+   "chot": "[G10] AUTO-02B: G2/G4 ở mức DRAFT không được nhận như READY",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "v.get(\"muc\") in cho_qua | {\"READY\"}):",
+   "moi": "v.get(\"muc\") in cho_qua | {\"READY\", \"DRAFT\"}):",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02B-KHONG-CHAM",
+   "chot": "[G10] AUTO-02B: cổng không chấm được ⇒ REVIEW, không PASS",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "v = td.get(gate) or {\"status\": \"REVIEW\", \"muc\": None",
+   "moi": "v = td.get(gate) or {\"status\": \"PASS\", \"muc\": None",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02B-BLOCK",
+   "chot": "[G10] AUTO-02B: cổng tiền đề BLOCK ⇒ BLOCK (không hạ REVIEW)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "(bi_chan if v[\"status\"] == \"BLOCK\" else chua_dat).append",
+   "moi": "(chua_dat).append",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A02B-REVIEW",
+   "chot": "[G10] AUTO-02B: còn cổng chưa đạt ⇒ REVIEW, không PASS",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"BLOCK\" if bi_chan else (\"PASS\" if not chua_dat else \"REVIEW\"),",
+   "moi": "\"BLOCK\" if bi_chan else \"PASS\",",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A03-FRESH",
+   "chot": "[G10] AUTO-03: chuỗi không tươi ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "freshness_ok = bool(fresh_report.get(\"fresh\"))",
+   "moi": "freshness_ok = True",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A03-LOC-CHI-TRUOC-DL",
+   "chot": "[G10] AUTO-03: chỉ gói trước dữ liệu mới được lọc vấn đề của G5–G9",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if purpose in MUC_DICH_TRUOC_DU_LIEU and not freshness_ok:",
+   "moi": "if not freshness_ok:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A03-LOI-DO",
+   "chot": "[G10] AUTO-03: bộ đo độ tươi hỏng ⇒ không đạt",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        freshness_ok = False\n        freshness_evidence = str(exc)",
+   "moi": "        freshness_ok = True\n        freshness_evidence = str(exc)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A03-BLOCK",
+   "chot": "[G10] AUTO-03: không tươi ⇒ BLOCK (không hạ REVIEW)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"PASS\" if freshness_ok else \"BLOCK\",",
+   "moi": "\"PASS\" if freshness_ok else \"REVIEW\",",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A04-G4",
+   "chot": "[G10] AUTO-04: G4 chấm qua hợp đồng (SAP ký + khoá)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "khoa_ok[gate] = GC.g4_quality_contract_satisfied(study, repo_root=root)",
+   "moi": "khoa_ok[gate] = True",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A04-G5",
+   "chot": "[G10] AUTO-04: G5 chấm qua hợp đồng (khoá dữ liệu)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "khoa_ok[gate] = GC.g5_quality_contract_satisfied(study, repo_root=root)",
+   "moi": "khoa_ok[gate] = True",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A04-G9",
+   "chot": "[G10] AUTO-04: G9 chấm qua hợp đồng (liêm chính tác giả)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "khoa_ok[gate] = GC.g9_quality_contract_satisfied(study, repo_root=root)",
+   "moi": "khoa_ok[gate] = True",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A04-G2G8",
+   "chot": "[G10] AUTO-04: G2/G8 chấm sống phải PASS",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "khoa_ok[gate] = (td.get(gate) or {}).get(\"status\") == \"PASS\"",
+   "moi": "khoa_ok[gate] = (td.get(gate) or {}).get(\"status\") != \"BLOCK\"",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A04-ALL",
+   "chot": "[G10] AUTO-04: MỌI cổng cứng phải khoá (all, không any)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "upstream_ok = all(khoa_ok.values())",
+   "moi": "upstream_ok = any(khoa_ok.values()) or not khoa_ok",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A05-PHAM-VI",
+   "chot": "[G10] AUTO-05: gói đầy đủ kiểm A12 trên cả tệp gói (cong=G10)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "cong=None if purpose in MUC_DICH_TRUOC_DU_LIEU else \"G10\")",
+   "moi": "cong=None)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A05-HAN",
+   "chot": "[G10] AUTO-05: biên nhận rút bài hết hạn 30 ngày lúc ký ⇒ REVIEW",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"PASS\" if citation_ok and (not het_han or g10_approved) else \"REVIEW\",",
+   "moi": "\"PASS\" if citation_ok else \"REVIEW\",",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A05-DO-HAN",
+   "chot": "[G10] AUTO-05: phải đo hạn biên nhận khi A12 đạt",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if citation_ok:\n            het_han, _tuoi = G10.han_bien_nhan_rut_bai(out_dir)",
+   "moi": "        if False:\n            het_han, _tuoi = G10.han_bien_nhan_rut_bai(out_dir)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A05-LOI",
+   "chot": "[G10] AUTO-05: bộ kiểm A12 hỏng ≠ đạt",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "citation_ok, citation_reason = False, str(exc)",
+   "moi": "citation_ok, citation_reason = True, str(exc)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12-CHI-SAU-KHOA",
+   "chot": "[G10] AUTO-12: chỉ gói ĐÃ khoá mới hạ thành cảnh báo",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if tv_status != \"PASS\" and g10_approved:",
+   "moi": "if tv_status != \"PASS\":",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12-LOI",
+   "chot": "[G10] AUTO-12: bộ chốt toàn văn hỏng ⇒ REVIEW",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "tv_status, tv_evidence = \"REVIEW\", f\"không chạy được bộ chốt toàn văn:",
+   "moi": "tv_status, tv_evidence = \"PASS\", f\"không chạy được bộ chốt toàn văn:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-SCI",
+   "chot": "[G10] AUTO-06: nội dung khoa học phải hoàn chỉnh",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "spec.get(\"scientific_content_complete\") is True\n",
+   "moi": "True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-PROTO",
+   "chot": "[G10] AUTO-06: nội dung đề cương phải hoàn chỉnh",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and spec.get(\"protocol_content_complete\") is True\n",
+   "moi": "and True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-THIEU",
+   "chot": "[G10] AUTO-06: còn mục thiếu ⇒ REVIEW",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and not thieu_ids and not loi_ngu_nghia and not spec_lech",
+   "moi": "and not loi_ngu_nghia and not spec_lech",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-NGU-NGHIA",
+   "chot": "[G10] AUTO-06: lỗi ngữ nghĩa ERROR ⇒ REVIEW",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and not thieu_ids and not loi_ngu_nghia and not spec_lech",
+   "moi": "and not thieu_ids and not spec_lech",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-LECH-LAP",
+   "chot": "[G10] AUTO-06: StudySpec tính lại khác bản đã lắp ⇒ REVIEW",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "and not thieu_ids and not loi_ngu_nghia and not spec_lech",
+   "moi": "and not thieu_ids and not loi_ngu_nghia",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-SO-LECH",
+   "chot": "[G10] AUTO-06: so StudySpec tính lại với bản đã lắp",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "lech = None if luu == json.loads(json.dumps(spec, ensure_ascii=False, default=str)) else (",
+   "moi": "lech = None if True else (",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-ERROR",
+   "chot": "[G10] AUTO-06: chỉ lỗi mức ERROR mới chặn (đọc đúng khoá severity)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if isinstance(row, Mapping) and row.get(\"severity\") == \"ERROR\"]",
+   "moi": "if isinstance(row, Mapping) and row.get(\"severity\") == \"FATAL\"]",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A06-LOI",
+   "chot": "[G10] AUTO-06: không tính lại được StudySpec ≠ hoàn chỉnh",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "spec, spec_lech = {}, f\"không tính lại được StudySpec:",
+   "moi": "spec, spec_lech = {\"scientific_content_complete\": True, \"protocol_content_complete\": True}, None and f\"không tính lại được StudySpec:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A11-LOI",
+   "chot": "[G10] AUTO-11: bộ đối chiếu xuyên cổng hỏng ⇒ REVIEW",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "nq_status, nq_evidence = \"REVIEW\", f\"không chạy được bộ đối chiếu xuyên cổng:",
+   "moi": "nq_status, nq_evidence = \"PASS\", f\"không chạy được bộ đối chiếu xuyên cổng:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-PURPOSE",
+   "chot": "[G10] HUMAN-01: mục đích trong danh mục",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        purpose in RELEASE_PURPOSES,\n",
+   "moi": "        True,\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-VERSION",
+   "chot": "[G10] HUMAN-01: phiên bản gói thật",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "_real_text(release.get(\"package_version\")),",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-TARGET",
+   "chot": "[G10] HUMAN-01: đích nhận thật",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "_real_text(release.get(\"target_system_or_recipient_ref\")),",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-REQ",
+   "chot": "[G10] HUMAN-01: yêu cầu đích đã kiểm (True thật)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "release.get(\"target_requirements_checked\") is True,",
+   "moi": "bool(release.get(\"target_requirements_checked\")),",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-PREPARED",
+   "chot": "[G10] HUMAN-01: prepared_at ISO",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "_iso_datetime(release.get(\"prepared_at\")),",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-OWNER",
+   "chot": "[G10] HUMAN-01: owner_ref thật",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "_real_text(release.get(\"owner_ref\")),",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-CHANGELOG",
+   "chot": "[G10] HUMAN-01: đã rà change log",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "release.get(\"change_log_reviewed\") is True,",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-FINAL",
+   "chot": "[G10] HUMAN-01: đã xác nhận tệp cuối",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "release.get(\"final_files_confirmed\") is True,",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-CRITICAL",
+   "chot": "[G10] HUMAN-01: không còn vấn đề nghiêm trọng",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "release.get(\"no_unresolved_critical_issues\") is True,",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-PI-REVIEW",
+   "chot": "[G10] HUMAN-01: đã chuẩn bị cho PI rà",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "release.get(\"prepared_for_pi_review\") is True,",
+   "moi": "True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H01-ALL",
+   "chot": "[G10] HUMAN-01: đủ 10/10 (all)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return all(checks), f\"purpose=",
+   "moi": "return any(checks), f\"purpose=",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-ISO-LOI",
+   "chot": "[G10] prepared_at không phải ISO ⇒ không đạt",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    except ValueError:\n        return False\n    return bool(text)",
+   "moi": "    except ValueError:\n        return True\n    return bool(text)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-REAL-NHAN",
+   "chot": "[G10] mã tham chiếu mang nhãn [CẦN…]/[TODO] không phải giá trị thật",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        and not _PLACEHOLDER_RE.search(text)\n        and text.casefold()",
+   "moi": "        and text.casefold()",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-REAL-TU-RONG",
+   "chot": "[G10] mã tham chiếu «none/n/a/chưa quyết định» không phải giá trị thật",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            \"chưa quyết định\",\n            \"n/a\",\n",
+   "moi": "            \"chưa quyết định\",\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-REAL-HOP-DONG",
+   "chot": "[G10] mã tham chiếu phải qua vị từ ô trống chung (___, TO BE COMPLETED…)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        and PC.co_noi_dung_that(text, ho=ho, them=_THEM_TRUONG)\n",
+   "moi": "        and True\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H02-TRUOC-DL",
+   "chot": "[G10] HUMAN-02: chỉ gói trước dữ liệu mới miễn đối chiếu bản thảo/tuyên bố dữ liệu",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if purpose in MUC_DICH_TRUOC_DU_LIEU:\n        # G10-09: trước dữ liệu chưa có bản thảo",
+   "moi": "    if True:\n        # G10-09: trước dữ liệu chưa có bản thảo",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-ALL-TRUE",
+   "chot": "[G10] khối xác nhận đòi True thật (chuỗi «yes» không tính)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "missing = [key for key in keys if value.get(key) is not True]",
+   "moi": "missing = [key for key in keys if not value.get(key)]",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H03-PHAT-HANH",
+   "chot": "[G10] HUMAN-03: quyền phát hành ra ngoài phải được xác nhận",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            \"access_controls_confirmed\",\n            \"external_release_permissions_confirmed\",\n        ),",
+   "moi": "            \"access_controls_confirmed\",\n        ),",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H04-TRUOC-DL",
+   "chot": "[G10] HUMAN-04: chỉ gói trước dữ liệu mới miễn môi trường phần mềm",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if purpose in MUC_DICH_TRUOC_DU_LIEU:\n        # 05/10/2026 (G10-09): gói trình Hội đồng/đăng ký có TRƯỚC dữ liệu",
+   "moi": "    if True:\n        # 05/10/2026 (G10-09): gói trình Hội đồng/đăng ký có TRƯỚC dữ liệu",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H04-CO",
+   "chot": "[G10] HUMAN-04: cờ lưu trữ phải True thật",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "missing = [key for key in boolean_keys if value.get(key) is not True]",
+   "moi": "missing = [key for key in boolean_keys if not value.get(key)]",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-H04-MA",
+   "chot": "[G10] HUMAN-04: mã nơi lưu/retention/owner phải là giá trị thật",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if not _real_text(value.get(key))\n    ]",
+   "moi": "        if not value.get(key)\n    ]",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A07-FALSE",
+   "chot": "[G10] AUTO-07: hai cờ tự xưng phải False thật (vắng ≠ không tự xưng)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "ok = submit is False and acceptance is False",
+   "moi": "ok = not submit and not acceptance",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A07-BLOCK",
+   "chot": "[G10] AUTO-07: tự xưng đã nộp ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"PASS\" if limits_ok else \"BLOCK\",",
+   "moi": "\"PASS\" if limits_ok else \"REVIEW\",",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A08-CHUA-DO",
+   "chot": "[G10] AUTO-08: chưa đo được PII ⇒ vẫn chặn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"PASS\" if contact_pii is False else \"BLOCK\",",
+   "moi": "\"PASS\" if not contact_pii else \"BLOCK\",",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A08-QUET-CHUA-CO",
+   "chot": "[G10] quét liên hệ: tệp vắng ⇒ None (không đo được), không False",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return None, f\"chưa có hoặc không đọc được {path.name}",
+   "moi": "return False, f\"chưa có hoặc không đọc được {path.name}",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A08-EMAIL",
+   "chot": "[G10] quét liên hệ readiness bắt email",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "loai = [ten for ten, bt in ((\"email\", _EMAIL_RE), (\"điện thoại\", _PHONE_RE)) if bt.search(dong)]",
+   "moi": "loai = [ten for ten, bt in ((\"điện thoại\", _PHONE_RE),) if bt.search(dong)]",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A08-DIEN-THOAI",
+   "chot": "[G10] quét liên hệ readiness bắt số điện thoại",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "loai = [ten for ten, bt in ((\"email\", _EMAIL_RE), (\"điện thoại\", _PHONE_RE)) if bt.search(dong)]",
+   "moi": "loai = [ten for ten, bt in ((\"email\", _EMAIL_RE),) if bt.search(dong)]",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-LL-BO-DOI",
+   "chot": "[G10] dò liên hệ trong tài liệu bỏ DOI/URL trước (DOI không phải số điện thoại)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "sach = _DOI_URL_RE.sub(\" \", van)",
+   "moi": "sach = van",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-LL-EMAIL",
+   "chot": "[G10] dò liên hệ trong tài liệu bắt email",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return bool(_EMAIL_RE.search(sach) or any(",
+   "moi": "return bool(any(",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-LL-TUNG-DONG",
+   "chot": "[G10] dò số điện thoại TỪNG DÒNG (ô bảng .docx không ghép thành số)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "any(_PHONE_RE.search(dong) for dong in sach.splitlines()))",
+   "moi": "_PHONE_RE.search(sach))",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-TON-TAI",
+   "chot": "[G10] AUTO-09: tệp gói vắng ⇒ thiếu",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if path is None or not path.is_file() or _sha256(path) is None",
+   "moi": "if path is None",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-NHAN-MD",
+   "chot": "[G10] AUTO-09: ô trống trong đề cương .md/gói quyết định ⇒ không sạch",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if found:\n            placeholder_hits.append(key)",
+   "moi": "        if False:\n            placeholder_hits.append(key)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-VET-MD",
+   "chot": "[G10] AUTO-09: dấu vết nội bộ trong .md ⇒ chặn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if _INTERNAL_TRACE_RE.search(text):\n            trace_hits.append(key)",
+   "moi": "        if False:\n            trace_hits.append(key)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-LL-MD",
+   "chot": "[G10] AUTO-09: liên hệ cá nhân trong .md ⇒ chặn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if _co_lien_lac_ca_nhan(text):\n            contact_pii_hits.append(key)",
+   "moi": "        if False:\n            contact_pii_hits.append(key)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-NHAN-DOCX",
+   "chot": "[G10] AUTO-09: ô trống trong chữ hiển thị .docx ⇒ không sạch",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if found:\n        placeholder_hits.append(\"final_protocol_docx\")",
+   "moi": "    if False:\n        placeholder_hits.append(\"final_protocol_docx\")",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-VET-DOCX",
+   "chot": "[G10] AUTO-09: dấu vết nội bộ trong .docx ⇒ chặn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if _INTERNAL_TRACE_RE.search(docx_text):\n        trace_hits.append(\"final_protocol_docx\")",
+   "moi": "if False:\n        trace_hits.append(\"final_protocol_docx\")",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-LL-DOCX",
+   "chot": "[G10] AUTO-09: liên hệ cá nhân trong .docx ⇒ chặn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if _co_lien_lac_ca_nhan(docx_visible):",
+   "moi": "if False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-DOCX-HONG",
+   "chot": "[G10] AUTO-09: .docx hỏng ⇒ không sạch",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return False, \"invalid_docx_container=true\", True",
+   "moi": "return True, \"invalid_docx_container=true\", False",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-NOP-NHAN",
+   "chot": "[G10] AUTO-09: bản nộp Hội đồng còn nhãn [CẦN…] ⇒ không sạch",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            if nhan:\n                placeholder_hits.append(key)",
+   "moi": "            if False:\n                placeholder_hits.append(key)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-NOP-LL",
+   "chot": "[G10] AUTO-09: bản nộp Hội đồng có liên hệ cá nhân ⇒ chặn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "            if _co_lien_lac_ca_nhan(van):\n                contact_pii_hits.append(key)",
+   "moi": "            if False:\n                contact_pii_hits.append(key)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-NOP-HONG",
+   "chot": "[G10] AUTO-09: bản nộp Hội đồng không đọc được ⇒ không sạch",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return False, \"unreadable_irb_protocol=true\", True",
+   "moi": "return True, \"unreadable_irb_protocol=true\", False",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-SACH",
+   "chot": "[G10] AUTO-09: sạch khi KHÔNG có ô trống",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "clean = not placeholder_hits and not trace_hits and not contact_pii_hits",
+   "moi": "clean = not trace_hits and not contact_pii_hits",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-CHAN-LL",
+   "chot": "[G10] AUTO-09: liên hệ cá nhân là lỗi chặn (BLOCK)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        bool(trace_hits or contact_pii_hits),\n",
+   "moi": "        bool(trace_hits),\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-LECH-LAP",
+   "chot": "[G10] AUTO-09: .md/.docx khác bản đã lắp ⇒ không sạch",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if path is not None and path.is_file() and dau_lap.get(khoa) != _sha256(path)",
+   "moi": "if False",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-BLOCK-PATH",
+   "chot": "[G10] AUTO-09: đường dẫn không an toàn ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if invalid_paths or internal_trace\n",
+   "moi": "        if internal_trace\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A09-BLOCK-VET",
+   "chot": "[G10] AUTO-09: dấu vết nội bộ/PII ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if invalid_paths or internal_trace\n",
+   "moi": "        if invalid_paths\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-PH-NHAN-RIENG",
+   "chot": "[G10] ô trống: mẫu riêng G10 ([CẦN]/[TODO]/<điền…>)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    for m in _PLACEHOLDER_RE.finditer(vb):\n        hits.append((_so_dong(vb, m.start()), m.group(0)))",
+   "moi": "    for m in ():\n        hits.append((_so_dong(vb, m.start()), m.group(0)))",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-PH-HOP-DONG",
+   "chot": "[G10] ô trống: họ NHAN + MAU_CHUNG của hợp đồng chung",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    for p in PC.tim(da_che, _HO_TAI_LIEU, _THEM_TAI_LIEU):",
+   "moi": "    for p in ():",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-PH-HOI",
+   "chot": "[G10] ô trống: «?» đứng một mình thay số liệu",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        hits.append((_so_dong(vb, m.start()), \"? \" + sau[:12].rstrip()))",
+   "moi": "        pass",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-PH-NONE",
+   "chot": "[G10] ô trống: «`None`», băng-rôn bản nháp",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    for rx in (_NONE_IN_RA_RE, _BANG_RON_NHAP_RE):",
+   "moi": "    for rx in ():",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-PH-KIEM-SOAT",
+   "chot": "[G10] ô trống: ô giá trị bảng kiểm soát phiên bản",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        if not PC.co_noi_dung_that(m.group(2)):",
+   "moi": "        if False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-PH-SO-SANH",
+   "chot": "[G10] «< số» là phép so sánh, không phải ô mẫu ngoặc nhọn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "da_che = _SO_SANH_TRUOC_SO_RE.sub(\"‹\", vb)",
+   "moi": "da_che = vb",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GOI-DAY-DU",
+   "chot": "[G10] gói đầy đủ phải mang bản thảo/bình duyệt/G9",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "day_du = purpose not in MUC_DICH_TRUOC_DU_LIEU",
+   "moi": "day_du = False",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GOI-SAP",
+   "chot": "[G10] gói luôn ràng buộc SAP G4",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"g4_sap_final\": out_dir / f\"G4_A5_SAP_FINAL_{study}.md\",\n    }",
+   "moi": "    }",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GOI-NOP-CAP",
+   "chot": "[G10] bản nộp Hội đồng có một nửa ⇒ đòi đủ cặp .md/.docx",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if nop_md.is_file() or nop_docx.is_file():",
+   "moi": "if nop_md.is_file() and nop_docx.is_file():",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GOI-PHU-KHONG-AN-TOAN",
+   "chot": "[G10] additional_artifacts không an toàn ⇒ invalid",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "invalid.append(f\"additional_artifact_{index}:unsafe_or_placeholder\")",
+   "moi": "pass",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GOI-PHU-LIST",
+   "chot": "[G10] additional_artifacts không phải danh sách ⇒ invalid",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "invalid.append(\"additional_artifacts:not_list\")",
+   "moi": "pass",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-AN-TOAN-NGOAI",
+   "chot": "[G10] đường dẫn ra ngoài thư mục đề tài ⇒ không an toàn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        resolved.relative_to(base.resolve())\n",
+   "moi": "        pass\n",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-AN-TOAN-NHAN",
+   "chot": "[G10] đường dẫn là ô trống ⇒ không an toàn",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if not _real_text(value, ho=_HO_DUONG_DAN):\n        return None",
+   "moi": "    if not value:\n        return None",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-MANIFEST-SHA",
+   "chot": "[G10] manifest ghi SHA-256 từng tệp",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "\"sha256\": _sha256(path),",
+   "moi": "\"sha256\": None,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-MANIFEST-KHOP",
+   "chot": "[G10] manifest phải khớp từng tệp",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "return isinstance(expected, Mapping) and dict(expected) == dict(current)",
+   "moi": "return isinstance(expected, Mapping)",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A10-CHI-KHI-GHI",
+   "chot": "[G10] AUTO-10: chỉ lượt ghi (trước ký) mới tự PASS manifest",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if manifest_ok or (write and not g10_approved)",
+   "moi": "if manifest_ok or not g10_approved",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A10-SAU-KY-BLOCK",
+   "chot": "[G10] AUTO-10: gói đổi sau khi PI ký ⇒ BLOCK",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "else (\"BLOCK\" if g10_approved else \"REVIEW\")",
+   "moi": "else \"REVIEW\"",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-KET-SAU-KY",
+   "chot": "[G10] đã ký mà tiêu chí khác không còn PASS ⇒ BLOCKED (sự cố khoá)",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if any_block or (g10_approved and non_pi_pending):",
+   "moi": "if any_block:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-KET-BLOCK",
+   "chot": "[G10] có tiêu chí BLOCK ⇒ BLOCKED",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if any_block or (g10_approved and non_pi_pending):",
+   "moi": "if (g10_approved and non_pi_pending):",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-KET-NON-PI",
+   "chot": "[G10] tiêu chí chưa PASS (ngoài HUMAN-05) ⇒ chưa READY",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "row[\"status\"] != \"PASS\" and row[\"id\"] != \"G10-HUMAN-05\" for row in rows",
+   "moi": "row[\"status\"] == \"BLOCK\" and row[\"id\"] != \"G10-HUMAN-05\" for row in rows",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-KET-READY",
+   "chot": "[G10] chưa có chữ ký PI ⇒ READY, không LOCKED",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    elif not g10_approved:\n        status = STATUS_READY",
+   "moi": "    elif False:\n        status = STATUS_READY",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GHI-SAU-KY",
+   "chot": "[G10] lượt ghi KHÔNG ghi đè checkpoint đã được PI ký",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "if checkpoint and not g10_approved:",
+   "moi": "if checkpoint:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GHI-READY",
+   "chot": "[G10] release_package_ready chỉ True khi READY",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "checkpoint[\"release_package_ready\"] = status == STATUS_READY",
+   "moi": "checkpoint[\"release_package_ready\"] = True",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GHI-LOCKED",
+   "chot": "[G10] lượt máy không bao giờ tự đặt release_package_locked",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "checkpoint[\"release_package_locked\"] = False",
+   "moi": "checkpoint[\"release_package_locked\"] = True",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-GHI-MANIFEST",
+   "chot": "[G10] lượt ghi trước ký cập nhật manifest hiện hành vào checkpoint",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "checkpoint[\"release_manifest\"] = current_manifest",
+   "moi": "checkpoint[\"release_manifest\"] = saved_manifest",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-THIEU-ARTIFACT",
+   "chot": "[G10] A12: chưa có artifact kiểm trích dẫn ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "return False, \"chưa chạy agent `kiem-chung-trich-dan` (thiếu artifact A12)\"",
+   "moi": "return True, \"chưa chạy agent `kiem-chung-trich-dan` (thiếu artifact A12)\"",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-PARTIAL",
+   "chot": "[G10] A12: artifact PARTIAL (connector không sẵn) ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "return False, \"artifact A12 ở trạng thái PARTIAL (connector PubMed/Crossref không sẵn lúc kiểm)\"",
+   "moi": "pass",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-DONG-XAC-NHAN",
+   "chot": "[G10] A12: thiếu dòng xác nhận sạch ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "if \"KẾT QUẢ CỔNG A12: ĐÃ XÁC MINH TOÀN BỘ TRÍCH DẪN\" not in text:",
+   "moi": "if False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-THIEU-BIEN-NHAN",
+   "chot": "[G10] A12: tự khai sạch mà thiếu biên nhận máy-kiểm ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if not receipt_path.exists():\n        return False, (\n            \"artifact A12 tự khai",
+   "moi": "    if False:\n        return False, (\n            \"artifact A12 tự khai",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-ALL-CLEAN",
+   "chot": "[G10] A12: biên nhận all_clean phải True thật",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "if receipt.get(\"all_clean\") is not True:",
+   "moi": "if receipt.get(\"all_clean\") is False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-BAM",
+   "chot": "[G10] A12: pmids_hash phải khớp pmids_checked (chống sửa tay)",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    expected_hash = CCR.pmids_hash([str(x) for x in checked_pmids])\n    if receipt.get(\"pmids_hash\") != expected_hash:",
+   "moi": "    expected_hash = CCR.pmids_hash([str(x) for x in checked_pmids])\n    if False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-CHU-KY",
+   "chot": "[G10] A12: chữ ký HMAC biên nhận phải khớp khi máy có khoá",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        if not receipt_signature or not expected_signature or not _safe_compare(\n            receipt_signature, expected_signature\n        ):\n            return False, (\n                \"receipt A12_RETRACTION_RECEIPT.json thiếu chữ ký",
+   "moi": "        if not receipt_signature:\n            return False, (\n                \"receipt A12_RETRACTION_RECEIPT.json thiếu chữ ký",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-KHONG-KHOA",
+   "chot": "[G10] A12: máy chưa có khoá + đề tài không phải synthetic ⇒ fail-closed",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    elif not GC.is_synthetic_test_study(study):\n        # VÁ 2026-07-26: trước đây chỉ fail-closed",
+   "moi": "    elif False:\n        # VÁ 2026-07-26: trước đây chỉ fail-closed",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-PMID-ARTIFACT",
+   "chot": "[G10] A12: artifact nhắc PMID chưa kiểm rút bài ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if missing:\n        return False, (\n            \"artifact A12 nhắc tới PMID",
+   "moi": "    if False:\n        return False, (\n            \"artifact A12 nhắc tới PMID",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-PMID-DE-CUONG",
+   "chot": "[G10] A12: đề cương G10 cuối nhắc PMID chưa kiểm ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "final_doc_pmids = _extract_pmids_from_final_document(study, out_dir) if kiem_ban_g10 else set()",
+   "moi": "final_doc_pmids = set()",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-PMID-GOI",
+   "chot": "[G10] A12: tệp của gói (bản thảo, SAP…) nhắc PMID chưa kiểm ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "for tep in (tep_phu_a12(study, out_dir, cong) if cong else []):",
+   "moi": "for tep in []:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-METADATA",
+   "chot": "[G10] A12: điều kiện metadata hỏng ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if not meta_ok:\n        return False, meta_reason",
+   "moi": "    if False:\n        return False, meta_reason",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12R-DOI-RUT",
+   "chot": "[G10] A12: DOI không PMID đã rút/EoC ⇒ không đạt (tín hiệu dương là nhận)",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if doi_duong_tinh:\n        # Tín hiệu DƯƠNG",
+   "moi": "    if False:\n        # Tín hiệu DƯƠNG",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-HAN-30-NGAY",
+   "chot": "[G10] hạn trạng thái rút bài 30 ngày",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "A12_RUT_BAI_HAN_NGAY = 30",
+   "moi": "A12_RUT_BAI_HAN_NGAY = 60",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-HAN-QUA-HAN",
+   "chot": "[G10] biên nhận quá hạn ⇒ cảnh báo",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "if tuoi > A12_RUT_BAI_HAN_NGAY:",
+   "moi": "if False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-HAN-KHONG-DOC",
+   "chot": "[G10] không đọc được mốc kiểm ⇒ coi như hết hạn",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        return (\"không đọc được mốc kiểm rút bài (checked_at_utc) của A12_RETRACTION_RECEIPT.json — coi như hết \"\n                \"hạn\"), None",
+   "moi": "        return None, None",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-HAN-MUI-GIO",
+   "chot": "[G10] mốc kiểm thiếu múi giờ ⇒ coi như hết hạn",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if moc.tzinfo is None:\n        return \"checked_at_utc của biên nhận rút bài thiếu múi giờ",
+   "moi": "    if False:\n        return \"checked_at_utc của biên nhận rút bài thiếu múi giờ",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-HAN-TUONG-LAI",
+   "chot": "[G10] mốc kiểm ở tương lai ⇒ cảnh báo",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "if tuoi < -1:",
+   "moi": "if False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12M-THAT-THIEU",
+   "chot": "[G10] metadata: đề tài thật thiếu biên nhận metadata ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        if GC.is_real_study_denylisted(study):\n            return False, (\n                \"đề tài THẬT thiếu receipt",
+   "moi": "        if False:\n            return False, (\n                \"đề tài THẬT thiếu receipt",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12M-ALL-RESOLVED",
+   "chot": "[G10] metadata: all_resolved phải True thật",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "if receipt.get(\"all_resolved\") is not True:",
+   "moi": "if receipt.get(\"all_resolved\") is False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12M-BAM",
+   "chot": "[G10] metadata: pmids_hash phải khớp",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    expected_hash = CCM.pmids_hash([str(x) for x in checked_pmids])\n    if receipt.get(\"pmids_hash\") != expected_hash:",
+   "moi": "    expected_hash = CCM.pmids_hash([str(x) for x in checked_pmids])\n    if False:",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-A12M-PHU",
+   "chot": "[G10] metadata: PMID bắt buộc chưa phân giải ⇒ không đạt",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if missing:\n        return False, (\n            \"PMID trong artifact/bản G10 cuối chưa được phân giải",
+   "moi": "    if False:\n        return False, (\n            \"PMID trong artifact/bản G10 cuối chưa được phân giải",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-CLI-NO-WRITE",
+   "chot": "[G10] CLI --no-write: chấm CHỈ ĐỌC, không ghi báo cáo/checkpoint",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "        write=not args.no_write,",
+   "moi": "        write=True,",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G10M-CLI-NO-WRITE-IN",
+   "chot": "[G10] CLI --no-write: in rõ «CHỈ ĐỌC» để người đọc không nhầm là đã ghi",
+   "tep": "tools/g10_quality_gate.py",
+   "cu": "    if args.no_write:\n        print(",
+   "moi": "    if False:\n        print(",
+   "test": "tests/test_g10_khoa_he_dot_bien_20261208.py"
+  },
+  {
    "ma": "G0M-A09-NOI",
    "chot": "[chuẩn G0-2026.2] AUTO-09 có mặt trong bảng tiêu chí máy",
    "tep": "tools/g0_quality_gate.py",
