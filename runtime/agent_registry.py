@@ -386,8 +386,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 08/12/2026: gộp nhánh chính (tới adf4b33a khoá hệ G0: chuẩn G0-2026.2 theo lời duyệt (b) của bác sĩ + M3…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: dạy thiet-ke-nghien-cuu công cụ đối chiếu Gamble 2017 (tools/g4_doi_chieu_gamble.py, sổ phân công C3)
+# — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "794bce331023a2f06c77c54d497cde791c0219f7b1c10c0a6235c00805b8b31d"
+    "4c4e75defe53d0c7b20bc7c28cf47552e0fba13c7461d90360631e9fb5e35506"
 )
 
 MINIMUM_AGENT_COUNT = 64
