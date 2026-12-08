@@ -115,10 +115,24 @@ def test_g0_c1a_dien_that_van_toi_pass(tmp_path):
     # (G0-HUMAN-08) — đó cũng là việc bác sĩ phải làm, không phải nới điều kiện PASS.
     if isinstance((cp.get("registry_check") or {}).get("n_active"), int) and cp["registry_check"]["n_active"] > 0:
         g0["registry_overlap_assessment"] = "Không chồng lấn — nhận định của bác sĩ (giá trị của test)"
+    # 08/12/2026 (chuẩn G0-2026.2 — bác sĩ duyệt gói G0 (b)): PI ghi kết quả tra COMET (G0-HUMAN-09) và agent
+    # khoang-trong-nghien-cuu soạn lại T4 theo lược đồ v2 (G0-AUTO-09) — cũng là việc phải làm, không nới điều kiện.
+    g0["bo_ket_cuc_cot_loi"] = {"ngay_tra": "2026-12-08", "ket_qua": "chua_co", "ly_do": "giá trị của test"}
+    g0["ket_cuc_quan_trong_voi_nguoi_benh"] = "Nhận định của bác sĩ (giá trị của test)"
+    import g0_tong_hop as GT
+
+    p4 = d / GT.TEP_KHOANG_TRONG.format(study=STUDY)
+    if p4.is_file():
+        t4 = json.loads(p4.read_text(encoding="utf-8"))
+        t4.update({"schema": GT.SCHEMA_KHOANG_TRONG, "dac_trung_picos": {"boi_canh": "giá trị của test"},
+                   "ly_do_khoang_trong": [{"ly_do": "khong_dung_thong_tin", "giai_thich": "giá trị của test"}],
+                   "tong_quan_lam_nen": {"khong_co": "giá trị của test"}})
+        p4.write_text(json.dumps(t4, ensure_ascii=False), encoding="utf-8", newline="\n")
     g0["dau_van_tay_chot"] = G0Q.dau_van_tay_g0(cp, meta)
     (d / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
     r = G0.evaluate_study(STUDY, d, write=False)
-    assert r["status"] == "PASS_G0_CONFIRMED", [c for c in r["human_criteria"] if c["status"] != "PASS"]
+    assert r["status"] == "PASS_G0_CONFIRMED", [c for c in r["automatic_criteria"] + r["human_criteria"]
+                                                if c["status"] != "PASS"]
 
 
 # ── G1: _present giữ any() để chọn nguồn; _filled đòi mọi phần tử thật ──────────────────────────────────────────────
