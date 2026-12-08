@@ -854,8 +854,12 @@
   {
    "cong_khung": "G6",
    "ten": "Sampling Quality Score",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
+    {
+     "tep": "tools/chat_luong_chon_mau.py",
+     "ham": "danh_gia"
+    },
     {
      "tep": "tools/nhat_quan_xuyen_cong.py",
      "ham": "_truc_ky_thuat_chon_mau"
@@ -866,9 +870,10 @@
     }
    ],
    "test": [
+    "tests/test_chat_luong_chon_mau_20261208.py",
     "tests/test_co_mau_chon_mau_20261115.py"
    ],
-   "thieu": "kiểm kỹ thuật chọn mẫu nhất quán G1 ↔ đề cương ↔ SAP; chưa chấm chất lượng/tính đại diện, chưa có điểm"
+   "gioi_han": "08/12/2026: hồ sơ miền JBI 2014 mục 1/2/3/5 (Munn, PMID 25197676), không cộng điểm có trọng số (Jüni 1999, PMID 10493204); chỉ áp cho thiết kế cắt ngang; mục 1 (tính đại diện) luôn chờ người đánh giá; đánh giá hỗ trợ, không phải cổng chặn"
   },
   {
    "cong_khung": "G6",
