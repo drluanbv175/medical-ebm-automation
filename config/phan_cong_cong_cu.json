@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-12-07",
+ "cap_nhat": "2026-12-08",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -806,6 +806,19 @@
    "nguyen_tac": {
     "tong:dat_chuan": "cổng G3 chỉ đạt khi mọi tiêu chí định trước đạt",
     "dct:phuong_phap": "cỡ mẫu có nguồn tham số, bộ biến đủ cho mục tiêu"
+   }
+  },
+  "g4_doi_chieu_gamble.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G4"],
+   "viec": "đối chiếu khuôn SAP + bộ chấm G4 với 55 mục Gamble 2017 và mục nhiễu Hiemstra 2019 (ma trận config/g4_gamble_2017_ma_tran.json)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_g4_doi_chieu_gamble_20261208.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ mục có tiêu chí + mốc khuôn có thật mới tính đạt; «không áp dụng» chỉ đúng chỗ nguồn cho phép",
+    "tong:bang_chung": "danh mục bám Gamble 2017 (PMID 29260229) và Hiemstra 2019 (PMID 31818263), đối chiếu mã sống"
    }
   },
   "g4_quality_gate.py": {
