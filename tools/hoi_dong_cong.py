@@ -337,8 +337,13 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         "G0-AUTO-04": "G0-T1", "G0-AUTO-05": "G0-T1", "G0-AUTO-06": "G0-T4", "G0-AUTO-07": "PI@G0-T1",
         # 15/11/2026: truy vấn tìm chứng cứ phủ khái niệm PICO đã chốt (nhiệm vụ tìm/tổng hợp bằng chứng G0).
         "G0-AUTO-08": "G0-T2",
+        # 08/12/2026 (bác sĩ duyệt phương án (b)): T3/T4 có và đạt kiểm máy — T4 (khoang-trong-nghien-cuu) chịu trách
+        # nhiệm vì lý do khoảng trống dựa trên T3; bằng chứng tiêu chí tách lỗi từng tệp để đúng agent sửa.
+        "G0-AUTO-09": "G0-T4",
         "G0-HUMAN-01": "PI@G0-T1", "G0-HUMAN-02": "PI@G0-T1", "G0-HUMAN-03": "PI@G0-T1", "G0-HUMAN-04": "PI@G0-T1",
         "G0-HUMAN-05": "PI@G0-T4", "G0-HUMAN-06": "PI@G0-T3", "G0-HUMAN-07": "PI@G0-T1", "G0-HUMAN-08": "PI@G0-T4",
+        # 08/12/2026: đối chiếu bộ kết cục cốt lõi (COMET) — cau-hoi-nghien-cuu soạn, PI chốt.
+        "G0-HUMAN-09": "PI@G0-T1",
     },
     "G1": {
         "G1-AUTO-00": "G1-T1", "G1-AUTO-01": "^G0", "G1-AUTO-02": "G1-T1", "G1-AUTO-02b": "G1-T1",
@@ -2381,13 +2386,8 @@ def _kiem_tong_hop_g0(out_dir: Path, study: str) -> List[str]:
         return ["không đọc được G0_checkpoint.json để đối chiếu tập PMID nền"]
     pr = cp.get("pubmed_results") if isinstance(cp.get("pubmed_results"), dict) else {}
     # 17/10/2026 (hội đồng G0 C1a, RQ5): đối chiếu cả nhánh KHÔNG lọc của lượt tìm (raw) — trước đây kiểm máy trả []
-    # trong khi 13 PMID bộ lọc đã loại chưa ai sàng.
-    try:
-        raw = json.loads((Path(out_dir) / "G0_pubmed_raw.json").read_text(encoding="utf-8"))
-        khong_loc = ((raw.get("search_provenance") or {}).get("nhanh") or {}).get("khong_loc") or None
-    except (OSError, json.JSONDecodeError):
-        khong_loc = None
-    return GT.kiem_tong_hop(du_lieu, pr.get("all_pmids") or cp.get("pmids_verified") or [], khong_loc)
+    # trong khi 13 PMID bộ lọc đã loại chưa ai sàng. 08/12/2026: đọc qua CÙNG hàm với G0-AUTO-09 (GT.doc_khong_loc).
+    return GT.kiem_tong_hop(du_lieu, pr.get("all_pmids") or cp.get("pmids_verified") or [], GT.doc_khong_loc(out_dir))
 
 
 def _kiem_khoang_trong_g0(out_dir: Path, study: str) -> List[str]:
@@ -2399,7 +2399,11 @@ def _kiem_khoang_trong_g0(out_dir: Path, study: str) -> List[str]:
     du_lieu, loi_doc = GT.doc(out_dir, GT.TEP_KHOANG_TRONG, study)
     if loi_doc:
         return [loi_doc]
-    return [] if du_lieu is None else GT.kiem_khoang_trong(du_lieu)
+    if du_lieu is None:
+        return []
+    # 08/12/2026 (T4 v2): tổng quan làm nền phải là bài ĐÃ sàng ở T3 — cùng đối chiếu với G0-AUTO-09.
+    t3, _ = GT.doc(out_dir, GT.TEP_TONG_HOP, study)
+    return GT.kiem_khoang_trong(du_lieu, GT.pmid_da_sang(t3) if t3 is not None else None)
 
 
 # Kiểm máy CẤP NHIỆM VỤ (10/10/2026) cho nhiệm vụ mà bộ chấm cổng không có tiêu chí: KHÔNG phải tiêu chí cổng, không đổi
@@ -2409,7 +2413,8 @@ KIEM_NHIEM_VU: Dict[str, Tuple[str, Any]] = {
     "G0-T3": ("tổng hợp bằng chứng: sàng lọc đủ mọi PMID nền · nguồn bổ sung có cách tìm · tóm lược dẫn PMID liên quan "
               "trực tiếp · đã kiểm rút bài", _kiem_tong_hop_g0),
     "G0-T4": ("khoảng trống: bảng guideline/văn bản quy phạm · phát biểu 1–2 câu không tuyệt đối hoá · loại + mức tính "
-              "mới · trạng thái nguồn · nháp FINER (F/E để PI quyết)", _kiem_khoang_trong_g0),
+              "mới · trạng thái nguồn · nháp FINER (F/E để PI quyết) · đặc trưng PICOS + lý do khoảng trống theo "
+              "Robinson 2011 + tổng quan làm nền đã sàng ở T3 (g0/khoang_trong/v2)", _kiem_khoang_trong_g0),
     "G1-T4": ("pha phát triển bộ câu hỏi: phiếu CVI đúng cấu trúc, ≥ 3 chuyên gia; nhật ký phỏng vấn nhận thức đủ cột; "
               "biểu mẫu hội đồng (thành phần + 2 câu hỏi mở), nhật ký theo người, bảng truy xuất khớp phiếu CVI",
               _kiem_pha_cong_cu),
