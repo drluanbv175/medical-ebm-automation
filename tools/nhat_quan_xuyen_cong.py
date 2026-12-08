@@ -2072,24 +2072,34 @@ def _truc_quy_trinh_du_lieu(out_dir: Path, study: str, meta: Dict[str, Any]) -> 
 
 def _truc_cong_cu_do_luong(out_dir: Path, study: str, meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """Khối COSMIN của A2 (mô-đun «prom_tool») ↔ bảng truy nguyên dựng lại từ đề cương nộp + SAP
-    (`run_g1_auto._bang_cosmin`). A2 khác bảng dựng lại ⇒ CẦN XEM (dựng lại G1); còn ô «[CẦN …]» ⇒ CẦN XEM (đề cương
+    (`run_g1_auto.bang_truy_nguyen_cong_cu` — COSMIN, hoặc bảng phiếu trích khi đề tài khai loai_cong_cu). A2 khác
+    bảng dựng lại ⇒ CẦN XEM (dựng lại G1); còn ô «[CẦN …]» ⇒ CẦN XEM (đề cương
     chưa nói tới đặc tính đó); khớp và không còn ô trống ⇒ KHỚP. Đề tài không có cấu phần công cụ đo ⇒ None."""
     import run_g1_auto as G1A  # noqa: PLC0415
 
     if "prom_tool" not in G1A.mo_dun_chuyen_biet(str(meta.get("topic") or study), meta, out_dir):
         return None
     ten = "Công cụ đo lường (COSMIN) ở A2 ↔ đề cương nộp ↔ SAP"
-    bang = G1A._bang_cosmin(out_dir, study)
+    # THÊM 08/12/2026: phiếu trích hồ sơ (gate_params.G1.loai_cong_cu) dựng bảng ba câu hỏi đo lường (CVI · trích thử ·
+    # tin cậy giữa người trích — GRRAS) thay cho COSMIN — cùng hàm với A2 để hai bên không lệch.
+    try:
+        pt = G1A.loai_cong_cu_g1(out_dir) == "phieu_trich"
+    except ValueError as exc:
+        return _ket("cong_cu_do_luong", ten, [], MUC_CAN_XEM, f"khai loại công cụ không hợp lệ: {exc}")
+    if pt:
+        ten = "Phiếu trích hồ sơ (CVI · trích thử · tin cậy giữa người trích — GRRAS) ở A2 ↔ đề cương nộp ↔ SAP"
+    bang = G1A.bang_truy_nguyen_cong_cu(out_dir, study)
     if bang is None:
         return _ket("cong_cu_do_luong", ten, [], MUC_CHUA_DU, "chưa có đề cương nộp để truy nguyên đặc tính đo lường")
     a2 = unicodedata.normalize("NFC", _doc_text(out_dir / f"G1_A2_PROTOCOL_DESIGN_{study}.md"))
-    nguon = [{"cong": "G1", "noi": "A2 PHẦN 8 — MÔ-ĐUN COSMIN", "gia_tri": f"{len(bang)} đặc tính"}]
+    nguon = [{"cong": "G1", "noi": "A2 PHẦN 8 — MÔ-ĐUN " + ("PHIẾU TRÍCH" if pt else "COSMIN"),
+              "gia_tri": f"{len(bang)} đặc tính"}]
     thieu = [d for d in bang if d not in a2]
     con_can = [d.split(":")[0].lstrip("- ") for d in bang if "[CẦN" in d]
     if thieu:
         return _ket("cong_cu_do_luong", ten, nguon, MUC_CAN_XEM,
-                    f"A2 chưa mang bảng truy nguyên COSMIN mới ({len(thieu)}/{len(bang)} dòng khác) — dựng lại G1 "
-                    "(`run_g1_auto.py --khong-tra-pubmed`)")
+                    f"A2 chưa mang bảng truy nguyên {'phiếu trích' if pt else 'COSMIN'} mới ({len(thieu)}/{len(bang)} "
+                    "dòng khác) — dựng lại G1 (`run_g1_auto.py --khong-tra-pubmed`)")
     if con_can:
         return _ket("cong_cu_do_luong", ten, nguon, MUC_CAN_XEM,
                     "đề cương chưa nói tới: " + "; ".join(con_can)
