@@ -1,0 +1,1245 @@
+{
+ "ghi_chu": "Khoá hệ cổng G4 (08/12/2026, PR #579): đột biến phủ mọi dòng quyết định của bộ chấm G4 + approve_gate G4 — dời từ tệp gốc sang mảnh theo quy ước config/dot_bien/README.md.",
+ "dot_bien": [
+  {
+   "ma": "G4M-A00-GUARD",
+   "chot": "[khoá hệ G4] AUTO-00 guardrail bẩn ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"PASS\" if guardrail_passed else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A01-BLOCKED",
+   "chot": "[khoá hệ G4] AUTO-01 G4 BLOCKED chờ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"BLOCK\" if blocked else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A02-THIEU",
+   "chot": "[khoá hệ G4] AUTO-02 thiếu design_code ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not g3_design_code or not design_code:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A02-LECH-G3",
+   "chot": "[khoá hệ G4] AUTO-02 lệch thiết kế G3↔G4 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif g3_design_code != design_code:\n        design_status = \"BLOCK\"",
+   "moi": "    elif False:\n        design_status = \"BLOCK\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A02-LECH-G1",
+   "chot": "[khoá hệ G4] AUTO-02 lệch thiết kế G1↔G4 ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif g1_design_code and g1_design_code != design_code:",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-KHONG-MUC12",
+   "chot": "[khoá hệ G4] AUTO-03 không có §12 ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not parsed[\"found\"]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-KHONG-G3",
+   "chot": "[khoá hệ G4] AUTO-03 không có G3_checkpoint ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif not g3_checkpoint:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-DINH-TINH-KHUNG",
+   "chot": "[khoá hệ G4] AUTO-03 SAP định tính in Alpha/Power ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if parsed[\"alpha\"] is not None or parsed[\"power_pct\"] is not None:",
+   "moi": "if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-ALPHA",
+   "chot": "[khoá hệ G4] AUTO-03 §12 thiếu Alpha ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"Alpha\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-ALPHA",
+   "chot": "[khoá hệ G4] AUTO-03 alpha ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_lech_so(\"alpha\", parsed[\"alpha\"], g3_alpha, 0.001)",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-POWER",
+   "chot": "[khoá hệ G4] AUTO-03 §12 thiếu Power ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"Power\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-POWER",
+   "chot": "[khoá hệ G4] AUTO-03 power ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "elif g3_power is not None and parsed[\"power_pct\"] != round(g3_power * 100):",
+   "moi": "elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-POWER-SAI-KHUNG",
+   "chot": "[khoá hệ G4] AUTO-03 in Power cho thiết kế không dùng power ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        elif parsed[\"power_pct\"] is not None:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-D",
+   "chot": "[khoá hệ G4] AUTO-03 thiết kế chính xác thiếu d ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"sai số tuyệt đối cho phép d\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-D",
+   "chot": "[khoá hệ G4] AUTO-03 d ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_lech_so(\"sai số d\", parsed[\"precision\"], g3_checkpoint.get(\"precision\"), 1e-6)",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-P",
+   "chot": "[khoá hệ G4] AUTO-03 thiết kế chính xác thiếu p ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"tỷ lệ ước lượng p\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-P",
+   "chot": "[khoá hệ G4] AUTO-03 p ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_lech_so(\"tỷ lệ ước lượng p\", parsed[\"p_uoc_luong\"], g3_checkpoint.get(\"effect_val\"), 1e-6)",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-N-UU-TIEN-CONFIRMED",
+   "chot": "[khoá hệ G4] AUTO-03 N hiệu lực = confirmed_n khi đã chốt",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "n_can = g3_confirmed if g3_confirmed else _as_int(g3_checkpoint.get(\"n_adjusted\"))",
+   "moi": "n_can = _as_int(g3_checkpoint.get(\"n_adjusted\"))",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-N-KHONG-POWER",
+   "chot": "[khoá hệ G4] AUTO-03 thiết kế không power chỉ dùng confirmed_n",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "n_can, n_nhan = g3_confirmed, \"confirmed_n\"",
+   "moi": "n_can, n_nhan = _as_int(g3_checkpoint.get(\"n_adjusted\")), \"confirmed_n\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-N",
+   "chot": "[khoá hệ G4] AUTO-03 §12 thiếu N ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"Cỡ mẫu N\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-N12",
+   "chot": "[khoá hệ G4] AUTO-03 N §12 ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            elif parsed[\"n\"] != n_can:",
+   "moi": "            elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-N-NOI-G3",
+   "chot": "[khoá hệ G4] AUTO-03 N ở §1/chứng chỉ ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            if n_can and n_noi != n_can:",
+   "moi": "            if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-N-NOI-12",
+   "chot": "[khoá hệ G4] AUTO-03 N ở §1/chứng chỉ ≠ N §12 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            elif parsed[\"n\"] is not None and n_noi != parsed[\"n\"]:",
+   "moi": "            elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-ES",
+   "chot": "[khoá hệ G4] AUTO-03 thiếu effect size ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"effect size\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-ES",
+   "chot": "[khoá hệ G4] AUTO-03 effect size ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_lech_so(\"effect_val\", parsed[\"effect_val\"], g3_effect_val, 0.005)",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-ES-TYPE",
+   "chot": "[khoá hệ G4] AUTO-03 effect_type ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "mismatches.append(f\"effect_type ký={parsed['effect_type']} ≠ G3 hiện tại={g3_effect_type}\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-HYP",
+   "chot": "[khoá hệ G4] AUTO-03 hypothesis_type ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "mismatches.append(f\"hypothesis_type ký={parsed['hypothesis_type']} ≠ G3 hiện tại={g3_hyp}\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-MARGIN",
+   "chot": "[khoá hệ G4] AUTO-03 NI thiếu margin ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"biên margin Δ\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-MARGIN",
+   "chot": "[khoá hệ G4] AUTO-03 margin ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_lech_so(\"margin\", parsed[\"margin\"], g3_checkpoint.get(\"margin\"), 0.001)",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-THIEU-SD",
+   "chot": "[khoá hệ G4] AUTO-03 MD thiếu SD ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "thieu.append(\"SD kết cục\")",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-SD",
+   "chot": "[khoá hệ G4] AUTO-03 SD ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_lech_so(\"SD\", parsed[\"sd\"], g3_checkpoint.get(\"sd\"), 0.01)",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-THAM-SO",
+   "chot": "[khoá hệ G4] AUTO-03 tham số quyết định N khác (DE, bỏ cuộc…) ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_lech_so(nhan, parsed.get(khoa), g3_checkpoint.get(khoa), dung_sai)",
+   "moi": "pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-LECH-CHIEU",
+   "chot": "[khoá hệ G4] AUTO-03 chiều kết cục ký ≠ G3 ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "and parsed[\"outcome_direction\"] != g3_checkpoint.get(\"outcome_direction\"):",
+   "moi": "and False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-TONG-BLOCK",
+   "chot": "[khoá hệ G4] AUTO-03 có lệch ⇒ BLOCK (không phải REVIEW)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "num_status, num_evidence = \"BLOCK\", \"; \".join(mismatches)",
+   "moi": "num_status, num_evidence = \"REVIEW\", \"; \".join(mismatches)",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-TONG-REVIEW",
+   "chot": "[khoá hệ G4] AUTO-03 thiếu số/sai khung ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        elif thieu or sai_khung:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A03-DUNG-SAI",
+   "chot": "[khoá hệ G4] AUTO-03 dung sai so số chặt",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if fk is not None and fg is not None and abs(fk - fg) > dung_sai:",
+   "moi": "if fk is not None and fg is not None and abs(fk - fg) > dung_sai * 1000:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-DINH-TINH",
+   "chot": "[khoá hệ G4] AUTO-04 định tính không áp EPV",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "epv_status, epv_evidence = \"PASS\", \"qualitative — §5 là CHIẾN LƯỢC MÃ HÓA",
+   "moi": "epv_status, epv_evidence = \"REVIEW\", \"qualitative — §5 là CHIẾN LƯỢC MÃ HÓA",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-SR-MA",
+   "chot": "[khoá hệ G4] AUTO-04 sr_ma không áp EPV",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "epv_status, epv_evidence = \"PASS\", \"sr_ma — §5 là TỔNG HỢP",
+   "moi": "epv_status, epv_evidence = \"REVIEW\", \"sr_ma — §5 là TỔNG HỢP",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-EPV",
+   "chot": "[khoá hệ G4] AUTO-04 §5 không nhắc EPV/VIF ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "epv_status = \"PASS\" if has_epv_terms else \"REVIEW\"",
+   "moi": "epv_status = \"PASS\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-BCH-THIEU",
+   "chot": "[khoá hệ G4] AUTO-04 thiếu phương pháp biến cố hiếm (chưa ký) ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "                    epv_status = \"REVIEW\"\n                    # 30/11/2026 (C1a): §5 đã nhắc EPV",
+   "moi": "                    epv_status = \"PASS\"\n                    # 30/11/2026 (C1a): §5 đã nhắc EPV",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-BCH-DA-KY",
+   "chot": "[khoá hệ G4] AUTO-04 luật biến cố hiếm chỉ miễn SAP ĐÃ KÝ",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "# bản sửa đổi SAP (ký lại) phải khai. Trước khi ký ⇒ chưa khoá được.\n                if ledger_signed:",
+   "moi": "# bản sửa đổi SAP (ký lại) phải khai. Trước khi ký ⇒ chưa khoá được.\n                if True:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-BCH-CHO-NGUOI",
+   "chot": "[khoá hệ G4] AUTO-04 chỉ ô gửi thống kê viên ⇒ CHỜ NGƯỜI",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "vai_bch = _vai_o_bien_co_hiem(bch) if has_epv_terms else None",
+   "moi": "vai_bch = None",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-BCH-DK",
+   "chot": "[khoá hệ G4] AUTO-04 phương pháp biến cố hiếm phải cùng kiểu ghép cặp",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if dk != (bch[\"phuong_phap\"] in BIEN_CO_HIEM_DK):",
+   "moi": "if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-BCH-CUM",
+   "chot": "[khoá hệ G4] AUTO-04 Firth thường cho thiết kế cụm ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if cum and bch[\"phuong_phap\"] == \"firth\" else",
+   "moi": "if False else",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-BCH-KHONG-CUM",
+   "chot": "[khoá hệ G4] AUTO-04 bootstrap cụm khi §4 không cụm ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if not cum and bch[\"phuong_phap\"] == \"firth_bootstrap_cum\" else \"\")",
+   "moi": "if False else \"\")",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-BCH-TRAI",
+   "chot": "[khoá hệ G4] AUTO-04 dòng Firth KTC phạt trái dòng biến cố hiếm ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "trai = (HD.dong_firth_ktc_phat(artifact_text) if bch[\"phuong_phap\"] == \"firth_bootstrap_cum\" else [])",
+   "moi": "trai = []",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-AP-DUNG-MO-TA",
+   "chot": "[khoá hệ G4] AUTO-04 cắt ngang mô tả không mục tiêu phụ thì miễn biến cố hiếm",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        return bool(co_muc_tieu_phu)\n    return True\n\n\n#: 08/12/2026 — thiết kế QUAN SÁT",
+   "moi": "        return True\n    return True\n\n\n#: 08/12/2026 — thiết kế QUAN SÁT",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-AP-DUNG-THIET-KE",
+   "chot": "[khoá hệ G4] AUTO-04 thiết kế không hồi quy nhị phân thì miễn biến cố hiếm",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if ma not in _THIET_KE_BIEN_CO_HIEM:\n        return False",
+   "moi": "    if False:\n        return False",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A05-DINH-TINH",
+   "chot": "[khoá hệ G4] AUTO-05 định tính không áp MCAR/MAR",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        missing_status = \"PASS\"\n        missing_evidence = \"qualitative",
+   "moi": "        missing_status = \"REVIEW\"\n        missing_evidence = \"qualitative",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A05-SR-MA",
+   "chot": "[khoá hệ G4] AUTO-05 sr_ma §6 ô trống/rỗng ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "missing_status = \"REVIEW\" if (PC.co_o_trong(body6) or not body6.strip()) else \"PASS\"",
+   "moi": "missing_status = \"PASS\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A05-O-TRONG",
+   "chot": "[khoá hệ G4] AUTO-05 §6 còn ô trống ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if PC.co_o_trong(body6):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A05-CO-CHE",
+   "chot": "[khoá hệ G4] AUTO-05 §6 mất cơ chế MCAR/MAR/MNAR ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "elif not re.search(r\"\\b(MCAR|MAR|MNAR)\\b\", body6, re.IGNORECASE):",
+   "moi": "elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A06-RONG",
+   "chot": "[khoá hệ G4] AUTO-06 §8 vắng/rỗng ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not _than_muc(artifact_text, \"§8\"):",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A06-O-TRONG",
+   "chot": "[khoá hệ G4] AUTO-06 §8 còn ô trống ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif PC.co_o_trong(body8):",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A06-BONF-SO-HOC",
+   "chot": "[khoá hệ G4] AUTO-06 Bonferroni sai số học ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if expected is not None and abs(expected - adj_alpha) > 0.005:",
+   "moi": "if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A06-BONF-NHAN",
+   "chot": "[khoá hệ G4] AUTO-06 ưu tiên alpha có nhãn «điều chỉnh»",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "alpha_m = alpha_labeled_m or re.search(r\"(0\\.0\\d+)\", body8)",
+   "moi": "alpha_m = re.search(r\"(0\\.0\\d+)\", body8)",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A06-BONF-KHONG-DOC",
+   "chot": "[khoá hệ G4] AUTO-06 Bonferroni không đọc được số ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            comparison_status = \"REVIEW\"\n            comparison_evidence = \"nhắc Bonferroni",
+   "moi": "            comparison_status = \"PASS\"\n            comparison_evidence = \"nhắc Bonferroni",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A07-RONG",
+   "chot": "[khoá hệ G4] AUTO-07 §7 vắng/rỗng ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not _than_muc(artifact_text, \"§7\"):",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A07-O-TRONG",
+   "chot": "[khoá hệ G4] AUTO-07 §7 còn ô trống ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif PC.co_o_trong(body7):",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A08-O-TRONG",
+   "chot": "[khoá hệ G4] AUTO-08 §10 còn ô trống ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if PC.co_o_trong(body10):",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A08-THIEU",
+   "chot": "[khoá hệ G4] AUTO-08 thiếu phần mềm/seed cụ thể ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif not has_software or not has_seed:",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A08-SEED-TRONG-DONG-PM",
+   "chot": "[khoá hệ G4] AUTO-08 cụm «seed N» không tính là phiên bản phần mềm",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "dong_pm = re.sub(r\"seed\\D{0,20}\\d+\", \" \", m_pm.group(1) if m_pm else \"\", flags=re.IGNORECASE)",
+   "moi": "dong_pm = m_pm.group(1) if m_pm else \"\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A08-CHI-DONG-PM",
+   "chot": "[khoá hệ G4] AUTO-08 chỉ dò phần mềm trên dòng «Phần mềm»",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "has_software = bool(re.search(r\"[A-Za-z]+\\s*v?\\.?\\s*\\d+(\\.\\d+)?\", dong_pm))",
+   "moi": "has_software = bool(re.search(r\"[A-Za-z]+\\s*v?\\.?\\s*\\d+(\\.\\d+)?\", body10))",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A08-KHONG-AP-DUNG",
+   "chot": "[khoá hệ G4] AUTO-08 seed «KHÔNG ÁP DỤNG» chỉ hợp lệ cho định tính/sr_ma",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if design_code in (\"qualitative\", \"sr_ma\") and re.search(r\"KHÔNG ÁP DỤNG\", dong_seed):",
+   "moi": "if re.search(r\"KHÔNG ÁP DỤNG\", dong_seed):",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A09-KHONG-NI",
+   "chot": "[khoá hệ G4] AUTO-09 chỉ NI/tương đương mới đòi margin",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if hypothesis_type not in (\"non_inferiority\", \"equivalence\"):",
+   "moi": "    if True:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A09-MARGIN-RONG",
+   "chot": "[khoá hệ G4] AUTO-09 NI thiếu margin ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        margin_status = \"BLOCK\"",
+   "moi": "        margin_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A09-NGUON",
+   "chot": "[khoá hệ G4] AUTO-09 margin cần CẢ nguồn lẫn biện minh",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if has_justification and has_source:",
+   "moi": "if has_justification or has_source:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A10-DA-KY-MOC",
+   "chot": "[khoá hệ G4] AUTO-10 miễn hạ cấp chỉ cho mục bắt buộc mới (§4/§9/§13–15)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "elif still_draft and ledger_signed and all(m.split()[0] in _G4_MUC_BAT_BUOC_TU_20261004 for m in still_draft):",
+   "moi": "elif still_draft and ledger_signed:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A10-KHONG-HA-CAP",
+   "chot": "[khoá hệ G4] AUTO-10 SAP đã ký thiếu mục mới không bị hạ cấp",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        auto10_khong_ha_cap = True",
+   "moi": "        auto10_khong_ha_cap = False",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A10-O-TRONG",
+   "chot": "[khoá hệ G4] AUTO-10 mục bắt buộc còn ô trống ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif still_draft:\n        placeholder_status = \"REVIEW\"",
+   "moi": "    elif False:\n        placeholder_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A10-CHO-NGUOI",
+   "chot": "[khoá hệ G4] AUTO-10 ô gửi đích danh người ⇒ CHỜ NGƯỜI",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "vai_con = _vai_o_trong_cua_nguoi(artifact_text, still_draft)",
+   "moi": "vai_con = []",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A10-PLS",
+   "chot": "[khoá hệ G4] AUTO-10 G1 khai PLS-SEM mà SAP thiếu khối ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if loi_pls and placeholder_status == \"PASS\":",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A11-KHOP",
+   "chot": "[khoá hệ G4] AUTO-11 §2 không chứa kết cục đã chốt ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif _gon_chu_tho(declared_outcome) in _gon_chu_tho(body2):",
+   "moi": "    elif True:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A11-UU-TIEN-G1",
+   "chot": "[khoá hệ G4] AUTO-11 ưu tiên kết cục ghim ở G1",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "declared_outcome = _ten_ket_cuc(g1_meta.get(\"primary_outcome\")) or _ten_ket_cuc(g0_meta.get(\"primary_outcome\"))",
+   "moi": "declared_outcome = _ten_ket_cuc(g0_meta.get(\"primary_outcome\")) or _ten_ket_cuc(g1_meta.get(\"primary_outcome\"))",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A11-DICT",
+   "chot": "[khoá hệ G4] AUTO-11 kết cục G1 dạng dict lấy «name»",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            value = value.get(\"name\") or value.get(\"text\")",
+   "moi": "            value = str(value)",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A11-O-TRONG",
+   "chot": "[khoá hệ G4] AUTO-11 §2 còn ô trống thì nhường AUTO-10",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif PC.co_o_trong(body2):\n        outcome_status = \"PASS\"",
+   "moi": "    elif False:\n        outcome_status = \"PASS\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A12-VANG",
+   "chot": "[khoá hệ G4] AUTO-12 không truyền g3_song ⇒ REVIEW (không đo được ≠ đạt)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        g3s_status = \"REVIEW\"\n        g3s_evidence = \"G3 không được chấm sống",
+   "moi": "        g3s_status = \"PASS\"\n        g3s_evidence = \"G3 không được chấm sống",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A12-PASS",
+   "chot": "[khoá hệ G4] AUTO-12 chỉ G3 PASS mới đạt",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if muc_g3 == \"PASS\":",
+   "moi": "        if True:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A12-BLOCKED",
+   "chot": "[khoá hệ G4] AUTO-12 G3 BLOCKED ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            g3s_status = \"BLOCK\"",
+   "moi": "            g3s_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A12-KHONG-DO",
+   "chot": "[khoá hệ G4] AUTO-12 G3 không đo được ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            g3s_status = \"REVIEW\"\n            g3s_evidence = f\"G3 KHÔNG ĐO ĐƯỢC",
+   "moi": "            g3s_status = \"PASS\"\n            g3s_evidence = f\"G3 KHÔNG ĐO ĐƯỢC",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A12-CHUA-CHOT",
+   "chot": "[khoá hệ G4] AUTO-12 G3 chưa chốt ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            g3s_status = \"REVIEW\"\n            # Sửa theo thẩm định #268",
+   "moi": "            g3s_status = \"PASS\"\n            # Sửa theo thẩm định #268",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A13-VANG-P5",
+   "chot": "[khoá hệ G4] AUTO-13 không có PHẦN 5 ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "cc_status, cc_evidence = \"REVIEW\", \"không có PHẦN 5",
+   "moi": "cc_status, cc_evidence = \"PASS\", \"không có PHẦN 5",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A13-O-TRONG",
+   "chot": "[khoá hệ G4] AUTO-13 chứng chỉ khoá còn ô trống ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif PC.co_o_trong(phan5):",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A13-KQ-KHAC",
+   "chot": "[khoá hệ G4] AUTO-13 «KQ chính» khác §2 ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if m_kq and m_kc and _ty_le_tu_chung(m_kq.group(1), m_kc.group(1)) <= 0.5:",
+   "moi": "if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A13-HD-VANG",
+   "chot": "[khoá hệ G4] AUTO-13 chưa đo hợp đồng SAP ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "hd_status, hd_evidence = \"REVIEW\", \"chưa đo hợp đồng SAP máy đọc",
+   "moi": "hd_status, hd_evidence = \"PASS\", \"chưa đo hợp đồng SAP máy đọc",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A13-HD-LOI",
+   "chot": "[khoá hệ G4] AUTO-13 hợp đồng SAP lỗi ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "hd_status, hd_evidence = \"REVIEW\", \"hợp đồng SAP máy đọc: \"",
+   "moi": "hd_status, hd_evidence = \"PASS\", \"hợp đồng SAP máy đọc: \"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A13-HD-GOP",
+   "chot": "[khoá hệ G4] AUTO-13 hợp đồng chưa đạt hạ trạng thái chứng chỉ",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if hd_status != \"PASS\":\n        cc_status = \"REVIEW\"",
+   "moi": "    if False:\n        cc_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A14-DIEU-KIEN",
+   "chot": "[khoá hệ G4] AUTO-14 confirmed_n < N tối thiểu được xét",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if n_chot and n_toi_thieu > 0 and n_chot < n_toi_thieu:",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A14-LON-HON",
+   "chot": "[khoá hệ G4] AUTO-14 khẳng định sai «lớn hơn mức tối thiểu» ⇒ BLOCK",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            ul_status = \"BLOCK\"",
+   "moi": "            ul_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A14-KHONG-NEU",
+   "chot": "[khoá hệ G4] AUTO-14 SAP không nêu thiếu lực ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        elif NHAN_LOAI_THIEU_LUC not in artifact_text:",
+   "moi": "        elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A14-GIAI-TRINH",
+   "chot": "[khoá hệ G4] AUTO-14 thiếu giải trình người thật ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        elif not _present(giai_trinh):",
+   "moi": "        elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A15-KHONG-RCT",
+   "chot": "[khoá hệ G4] AUTO-15 estimand chỉ đòi ở RCT",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if design_code != \"rct\":\n        est_status = \"PASS\"",
+   "moi": "    if True:\n        est_status = \"PASS\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A15-THIEU-G1",
+   "chot": "[khoá hệ G4] AUTO-15 G1 thiếu estimand ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if thieu_g1:\n            est_status = \"REVIEW\"",
+   "moi": "        if False:\n            est_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A15-KHONG-CO",
+   "chot": "[khoá hệ G4] AUTO-15 §4 thiếu estimand G1 ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            if khong_co:\n                est_status = \"REVIEW\"",
+   "moi": "            if False:\n                est_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A15-QUAN-THE",
+   "chot": "[khoá hệ G4] AUTO-15 §4 thiếu quần thể phân tích chính ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "            elif \"quần thể phân tích chính\" not in than4:",
+   "moi": "            elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A15-DAC-TA",
+   "chot": "[khoá hệ G4] AUTO-15 đọc estimand từ đặc tả G1 khoá",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "est = (dac_ta or {}).get(\"estimand\") if dac_ta is not None else _gate_params(meta, \"G1\").get(\"estimand\")",
+   "moi": "est = _gate_params(meta, \"G1\").get(\"estimand\")",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A16-LOI",
+   "chot": "[khoá hệ G4] AUTO-16 §18 biến thể thiếu yếu tố ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"REVIEW\" if loi_bt else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A16-PHAT",
+   "chot": "[khoá hệ G4] AUTO-16 phát khi đề tài khai biến thể",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if BT.khoi(meta):\n        loi_bt",
+   "moi": "    if False:\n        loi_bt",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H01-SO-CAI",
+   "chot": "[khoá hệ G4] HUMAN-01 chưa có ledger ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"PASS\" if ledger_signed else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H02-ROLE",
+   "chot": "[khoá hệ G4] HUMAN-02 chỉ khoá riêng theo vai mới đạt",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if signature_scope == \"role\":",
+   "moi": "    if signature_scope in (\"role\", \"shared\"):",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H02-SHARED",
+   "chot": "[khoá hệ G4] HUMAN-02 khoá chung ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        scope_status = \"REVIEW\"\n        scope_evidence = (\n            \"ký bằng khóa CHUNG",
+   "moi": "        scope_status = \"PASS\"\n        scope_evidence = (\n            \"ký bằng khóa CHUNG",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H02-KHONG-RO",
+   "chot": "[khoá hệ G4] HUMAN-02 phạm vi khoá không rõ ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        scope_status = \"REVIEW\"\n        scope_evidence = f\"chưa xác định phạm vi khóa",
+   "moi": "        scope_status = \"PASS\"\n        scope_evidence = f\"chưa xác định phạm vi khóa",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-SAU-KY",
+   "chot": "[khoá hệ G4] HUMAN-03 chỉ hiển thị sau khi ký",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_nguoi_chi_hien_thi_sau_ky = {\"G4-HUMAN-03\"}",
+   "moi": "_nguoi_chi_hien_thi_sau_ky = set()",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-VANG-TK",
+   "chot": "[khoá hệ G4] HUMAN-03 chưa có bản ký vai thống kê viên",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if khoa_tk not in ban_ky_theo_vai:",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-REF-RONG",
+   "chot": "[khoá hệ G4] HUMAN-03 bản ký thống kê viên không ghi reviewer_ref ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not tk_ref:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-TRUNG",
+   "chot": "[khoá hệ G4] HUMAN-03 thống kê viên trùng người ký vai khác ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if trung:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-LOAI-VAI-TK",
+   "chot": "[khoá hệ G4] HUMAN-03 không so thống kê viên với chính vai thống kê viên",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "if k.split(\"/\", 1)[-1] != NHOM_VAI_THONG_KE and v}",
+   "moi": "if v}",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-CU-TRUNG",
+   "chot": "[khoá hệ G4] HUMAN-03 (kiểu cũ) trùng reviewer_ref cổng khác ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if clashes:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-CU-VANG",
+   "chot": "[khoá hệ G4] HUMAN-03 (kiểu cũ) chưa có ký G4 ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if not g4_ref:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-MOI-NHAT",
+   "chot": "[khoá hệ G4] HUMAN-03 lấy bản ký MỚI NHẤT theo vai",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if khoa not in moi_nhat or moc >= moi_nhat[khoa][0]:",
+   "moi": "        if khoa not in moi_nhat:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H03-CHI-APPROVED",
+   "chot": "[khoá hệ G4] HUMAN-03 chỉ đọc bản ký APPROVED",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if str(record.get(\"decision\", \"\")).strip().upper() != \"APPROVED\":\n            continue",
+   "moi": "        if False:\n            continue",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H04-EPV",
+   "chot": "[khoá hệ G4] HUMAN-04 chưa xác nhận EPV ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"PASS\" if epv_confirmed else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H04-IS-TRUE",
+   "chot": "[khoá hệ G4] HUMAN-04 chỉ nhận đúng True (không nhận chuỗi)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "epv_confirmed = g4_meta.get(\"epv_vif_reviewed\") is True",
+   "moi": "epv_confirmed = bool(g4_meta.get(\"epv_vif_reviewed\"))",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H05-THIEU",
+   "chot": "[khoá hệ G4] HUMAN-05 chưa xác nhận cơ chế thiếu ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"PASS\" if missing_confirmed else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H06-CO",
+   "chot": "[khoá hệ G4] HUMAN-06 chưa bật subgroup tiền định ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not subgroup_confirmed:\n        subgroup_human_status = \"REVIEW\"",
+   "moi": "    if False:\n        subgroup_human_status = \"REVIEW\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H06-HARKING",
+   "chot": "[khoá hệ G4] HUMAN-06 có vấn đề mốc thời gian ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif harking_problems:",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H06-ISO",
+   "chot": "[khoá hệ G4] HUMAN-06 reviewed_at không ISO/tương lai ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if reviewed_at and not CS.iso_khong_tuong_lai(reviewed_at):",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H06-DLD-ISO",
+   "chot": "[khoá hệ G4] HUMAN-06 data_lock_date không ISO ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if data_lock_date and not _RE_ISO_NGAY.match(data_lock_date):",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H06-KHONG-REVIEWED",
+   "chot": "[khoá hệ G4] HUMAN-06 đã khoá dữ liệu mà không có reviewed_at ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif data_lock_date and not reviewed_at:",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H06-SAU-KHOA",
+   "chot": "[khoá hệ G4] HUMAN-06 xác nhận SAU ngày khoá dữ liệu ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif data_lock_date and _RE_ISO_NGAY.match(reviewed_at) and reviewed_at[:10] > data_lock_date[:10]:",
+   "moi": "    elif False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H06-KY-SAU",
+   "chot": "[khoá hệ G4] HUMAN-06 ký sổ cái sau khoá dữ liệu không amendment ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if ledger_signed and ledger_lock_timestamp:",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-KS-AMENDMENT",
+   "chot": "[khoá hệ G4] Ký sau khoá dữ liệu được miễn khi có dòng SAP AMENDMENT",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if tk[:10] <= dld[:10] or _dong_sua_doi_sap(artifact_text):",
+   "moi": "    if tk[:10] <= dld[:10]:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-KS-DLD-ISO",
+   "chot": "[khoá hệ G4] Ký sau khoá: data_lock_date sai dạng ⇒ lý do",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not _RE_ISO_NGAY.match(dld):",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-KS-TK-ISO",
+   "chot": "[khoá hệ G4] Ký sau khoá: thời điểm ký sai dạng ⇒ lý do",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if not _RE_ISO_NGAY.match(tk):",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-KS-AMENDMENT-O-TRONG",
+   "chot": "[khoá hệ G4] Dòng SAP AMENDMENT có mô tả còn ô trống không tính",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "and re.search(r\"SAP\\s+AMENDMENT\", o[2], re.IGNORECASE) and o[1] and not PC.co_o_trong(o[1]):",
+   "moi": "and re.search(r\"SAP\\s+AMENDMENT\", o[2], re.IGNORECASE) and o[1]:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H07-VAI",
+   "chot": "[khoá hệ G4] HUMAN-07 vai không thuộc nhóm thống kê/PI ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "role_ok = bool(reviewed_by_role) and GC.reviewer_role_satisfies_gate(\"G4\", reviewed_by_role)",
+   "moi": "role_ok = bool(reviewed_by_role)",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H08-DAU",
+   "chot": "[khoá hệ G4] HUMAN-08 xác nhận lệch dấu nội dung ⇒ REVIEW",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"PASS\" if xn_ok else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-H08-PHAN3",
+   "chot": "[khoá hệ G4] HUMAN-08 dấu chỉ băm PHẦN 3 (ký tay chứng chỉ không làm mất xác nhận)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    return CS.dau_van_tay(phan3 if phan3 else artifact_text)",
+   "moi": "    return CS.dau_van_tay(artifact_text)",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-TH-BLOCKED",
+   "chot": "[khoá hệ G4] Tổng hợp: có BLOCK ⇒ BLOCKED",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if auto_blocked:\n        status = STATUS_BLOCKED",
+   "moi": "    if False:\n        status = STATUS_BLOCKED",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-TH-DRAFT",
+   "chot": "[khoá hệ G4] Tổng hợp: có REVIEW ⇒ DRAFT",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif auto_review:\n        status = STATUS_DRAFT",
+   "moi": "    elif False:\n        status = STATUS_DRAFT",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-TH-LOCKED",
+   "chot": "[khoá hệ G4] Tổng hợp: người chưa đủ ⇒ READY (không LOCKED)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    elif human_complete:\n        status = STATUS_LOCKED",
+   "moi": "    elif True:\n        status = STATUS_LOCKED",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-TH-SAU-KY-11",
+   "chot": "[khoá hệ G4] Tổng hợp: AUTO-11 chỉ hiển thị sau khi ký",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_chi_hien_thi_sau_ky = {\"G4-AUTO-11\", \"G4-AUTO-13\", \"G4-AUTO-15\"}",
+   "moi": "_chi_hien_thi_sau_ky = {\"G4-AUTO-13\", \"G4-AUTO-15\"}",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-TH-SAU-KY-DK",
+   "chot": "[khoá hệ G4] Tổng hợp: trước khi ký AUTO-11/13/15 vẫn tham gia",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if not (row[\"id\"] in _chi_hien_thi_sau_ky and ledger_signed)",
+   "moi": "        if not (row[\"id\"] in _chi_hien_thi_sau_ky)",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-CK-LOCK-DATE",
+   "chot": "[khoá hệ G4] checkpoint: g4_lock_date chỉ ghi khi LOCKED",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if report.get(\"status\") == STATUS_LOCKED and ledger_lock_timestamp:",
+   "moi": "    if ledger_lock_timestamp:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-CK-XOA-LOCK-DATE",
+   "chot": "[khoá hệ G4] checkpoint: tụt khỏi LOCKED thì xoá g4_lock_date",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        checkpoint[\"g4_lock_date\"] = None",
+   "moi": "        pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-L12-CHINH-XAC",
+   "chot": "[khoá hệ G4] loại §12: PREVALENCE ⇒ chinh_xac",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if str((g3_checkpoint or {}).get(\"effect_type\") or \"\").strip().upper() == \"PREVALENCE\":",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-L12-SR",
+   "chot": "[khoá hệ G4] loại §12: systematic_review ⇒ sr_ma",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    ma = {\"systematic_review\": \"sr_ma\", \"meta_analysis\": \"sr_ma\"}.get(ma, ma)",
+   "moi": "    ma = ma",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-L12-DINH-TINH",
+   "chot": "[khoá hệ G4] loại §12: qualitative ⇒ dinh_tinh",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if ma == \"qualitative\":\n        return \"dinh_tinh\"",
+   "moi": "    if False:\n        return \"dinh_tinh\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-PRESENT-CAN",
+   "chot": "[khoá hệ G4] _present: ô «[CẦN…]» không tính là đã điền",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        return \"[CẦN\" not in text.upper() and \"[CAN\" not in text.upper()",
+   "moi": "        return True",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-R3-APPROVED-EXT",
+   "chot": "[khoá hệ G4] guardrail R3: ghi APPROVED_EXTERNALLY ⇒ lỗi",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        errors.append(\"R3 🔴 Không ghi APPROVED_EXTERNALLY\")",
+   "moi": "        pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-R4-NHAN-DRAFT",
+   "chot": "[khoá hệ G4] guardrail R4: thiếu nhãn DRAFT/CHỜ KÝ ⇒ lỗi",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "    if draft_n < 2:",
+   "moi": "    if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-R7-DISCLAIMER",
+   "chot": "[khoá hệ G4] guardrail R7: thiếu disclaimer ⇒ lỗi",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        errors.append(\"R7 🔴 Thiếu disclaimer\")",
+   "moi": "        pass",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-R3-TU-CONG-BO",
+   "chot": "[khoá hệ G4] guardrail R3: tự công bố đã khoá/duyệt ⇒ lỗi",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "            errors.append(f\"R3 🔴 Artifact tự công bố",
+   "moi": "            str(f\"R3 🔴 Artifact tự công bố",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-R3-QUY-TRINH",
+   "chot": "[khoá hệ G4] guardrail R3: câu điều kiện/quy trình không phải công bố",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "            if any(marker in before for marker in _PROCESS_MARKERS):",
+   "moi": "            if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-R3-CAN-CUNG-DONG",
+   "chot": "[khoá hệ G4] guardrail R3: dòng có [CẦN]/CHỜ KÝ không phải công bố",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        if \"[CẦN\" in line or \"CHỜ KÝ\" in line:\n            continue",
+   "moi": "        if False:\n            continue",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-THIET-KE",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: chỉ thiết kế quan sát (RCT không áp)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    if ma not in _THIET_KE_QUAN_SAT_PHAN_TICH:\n        return False",
+   "moi": "    if False:\n        return False",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-CAT-NGANG-MO-TA",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: cắt ngang ước lượng tỷ lệ chỉ áp khi có mục tiêu phụ",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        return bool(co_muc_tieu_phu)\n    return True\n\n\ndef chien_luoc_nhieu_sap",
+   "moi": "        return True\n    return True\n\n\ndef chien_luoc_nhieu_sap",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-O-GIU-CHO",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: chữ trong ô [CẦN …] không tính là lời khai",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_MAU_CHIEN_LUOC_NHIEU.search(_O_GIU_CHO.sub(\" \", body5 or \"\"))",
+   "moi": "_MAU_CHIEN_LUOC_NHIEU.search(body5 or \"\")",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-DOC",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: bộ đọc trả cụm lời khai tìm thấy",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    return m.group(0) if m else None\n\n\n#: phương pháp biến cố hiếm",
+   "moi": "    return None\n\n\n#: phương pháp biến cố hiếm",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-DAG",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: nhận lời khai DAG",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "r\"\\bDAG\\b|directed acyclic|",
+   "moi": "r\"directed acyclic|",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-BIEN-NHIEU",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: nhận lời khai «biến (gây) nhiễu»",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "|biến (?:gây )?nhiễu|",
+   "moi": "|",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-KHONG-NHAN-QUA",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: nhận lời khai rõ «không suy nhân quả»",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "|điểm xu hướng|propensity|không (?:suy|ước lượng|kết luận)[^.;\\n]{0,25}nhân quả\"",
+   "moi": "|điểm xu hướng|propensity\"",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-GOI",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: chốt được gọi trong G4-AUTO-04",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "        if ap_dung_chien_luoc_nhieu(design_code,",
+   "moi": "        if False and ap_dung_chien_luoc_nhieu(design_code,",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-REVIEW",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: thiếu lời khai ⇒ REVIEW (SAP chưa ký)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "                else:\n                    epv_status = \"REVIEW\"\n    automatic.append(_criterion(",
+   "moi": "                else:\n                    pass\n    automatic.append(_criterion(",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G4M-A04-NHIEU-DA-KY",
+   "chot": "[khoá hệ G4] G4-AUTO-04 chiến lược nhiễu: SAP đã ký trước luật không bị hạ cấp (chỉ hiển thị)",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "hoặc khai rõ không suy nhân quả)\")\n                if ledger_signed:",
+   "moi": "hoặc khai rõ không suy nhân quả)\")\n                if False:",
+   "test": "tests/test_g4_khoa_he_dot_bien_20261208.py"
+  }
+ ]
+}

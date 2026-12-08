@@ -16,6 +16,7 @@ on:
   pull_request:
     paths:
       - "config/dot_bien_dinh_ky.json"
+      - "config/dot_bien/**"   # 08/12/2026: mảnh sổ — mỗi PR một tệp, hết xung đột dây chuyền ở tệp gốc
       - "tools/kiem_dot_bien_dinh_ky.py"
       - "tools/chia_manh_dot_bien.py"
       - ".github/workflows/dot-bien-dinh-ky.yml"

@@ -1,0 +1,293 @@
+{
+ "ghi_chu": "Đối chiếu khuôn SAP G4 với 55 mục Gamble 2017 + mục nhiễu Hiemstra 2019 (08–09/12/2026, PR #583): đột biến phủ chốt của tools/g4_doi_chieu_gamble.py — dời từ tệp gốc sang mảnh theo quy ước config/dot_bien/README.md.",
+ "dot_bien": [
+  {
+   "ma": "G4M-GB-DANH-MUC-55",
+   "chot": "[đối chiếu Gamble 2017] danh mục đủ 55 mã Gamble (gỡ một mã ⇒ bắt)",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "\"27a\", \"27b\", \"27c\", \"27d\", \"27e\", \"27f\", \"28\", \"29\", \"30\", \"31\", \"32a\", \"32b\", \"32c\", \"32d\",",
+   "moi": "\"27a\", \"27b\", \"27c\", \"27e\", \"27f\", \"28\", \"29\", \"30\", \"31\", \"32a\", \"32b\", \"32c\", \"32d\",",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-KAD-QS-TAP",
+   "chot": "[đối chiếu Gamble 2017] tập không áp dụng quan sát đúng Hiemstra {10, 19a, 19b}",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "KHONG_AP_DUNG_QUAN_SAT = frozenset({\"10\", \"19a\", \"19b\"})",
+   "moi": "KHONG_AP_DUNG_QUAN_SAT = frozenset({\"10\", \"19a\", \"19b\", \"1b\"})",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-KAD-RCT-TAP",
+   "chot": "[đối chiếu Gamble 2017] RCT chỉ được ghi không áp dụng cho mục nhiễu Hiemstra",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "KHONG_AP_DUNG_RCT = frozenset({MA_NHIEU_HIEMSTRA})",
+   "moi": "KHONG_AP_DUNG_RCT = frozenset({MA_NHIEU_HIEMSTRA, \"10\"})",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-BIEU-TUONG",
+   "chot": "[đối chiếu Gamble 2017] khoảng trống không bao giờ in xanh",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "BIEU_TUONG = {CO_CHOT: \"🟢\", MOT_PHAN: \"🟡\",",
+   "moi": "BIEU_TUONG = {CO_CHOT: \"🟢\", MOT_PHAN: \"🟢\",",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-TIEU-CHI-THI-HANH",
+   "chot": "[đối chiếu Gamble 2017] tiêu chí chỉ tính lời gọi _criterion (không tính chú thích)",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "re.findall(r\"_criterion\\(\\s*\\\"(G4-(?:AUTO|HUMAN)-\\d+)\\\"\", nguon_bo_cham)",
+   "moi": "re.findall(r\"\\\"(G4-(?:AUTO|HUMAN)-\\d+)\\\"\", nguon_bo_cham)",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-NHOM-THIET-KE",
+   "chot": "[đối chiếu Gamble 2017] nhóm theo mã thiết kế (không phân biệt hoa thường)",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "ma = str(design_code or \"\").strip().lower()",
+   "moi": "ma = str(design_code or \"\").strip()",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-O-OBJECT",
+   "chot": "[đối chiếu Gamble 2017] ô không phải object ⇒ lỗi",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "return [f\"{vi_tri}: ô không phải object\"]",
+   "moi": "return []",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-TT-LA",
+   "chot": "[đối chiếu Gamble 2017] trạng thái lạ ⇒ lỗi",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "return [f\"{vi_tri}: trạng thái lạ {tt!r}\"]",
+   "moi": "return []",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-CO-CHOT",
+   "chot": "[đối chiếu Gamble 2017] CO_CHOT phải có tiêu chí + mốc",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt == CO_CHOT and not (chot and moc):",
+   "moi": "if False and tt == CO_CHOT and not (chot and moc):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-MOT-PHAN",
+   "chot": "[đối chiếu Gamble 2017] MOT_PHAN phải có tiêu chí + ghi chú",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt == MOT_PHAN and not (chot and ghi_chu):",
+   "moi": "if False and tt == MOT_PHAN and not (chot and ghi_chu):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-CO-KHUON-CHOT",
+   "chot": "[đối chiếu Gamble 2017] CO_KHUON không được có tiêu chí",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt == CO_KHUON and (chot or not moc):",
+   "moi": "if tt == CO_KHUON and (not moc):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-CO-KHUON-MOC",
+   "chot": "[đối chiếu Gamble 2017] CO_KHUON phải có mốc khuôn",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt == CO_KHUON and (chot or not moc):",
+   "moi": "if tt == CO_KHUON and (chot):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-CHUA-PHU-MOC",
+   "chot": "[đối chiếu Gamble 2017] CHUA_PHU không được có mốc",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt == CHUA_PHU and (chot or moc or not ghi_chu):",
+   "moi": "if tt == CHUA_PHU and (chot or not ghi_chu):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-CHUA-PHU-GHI-CHU",
+   "chot": "[đối chiếu Gamble 2017] CHUA_PHU phải có ghi chú khoảng trống",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt == CHUA_PHU and (chot or moc or not ghi_chu):",
+   "moi": "if tt == CHUA_PHU and (chot or moc):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-KAD-O",
+   "chot": "[đối chiếu Gamble 2017] KHONG_AP_DUNG không có tiêu chí, phải có căn cứ",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt == KHONG_AP_DUNG and (chot or not ghi_chu):",
+   "moi": "if False and tt == KHONG_AP_DUNG and (chot or not ghi_chu):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-TIEU-CHI-CO-THAT",
+   "chot": "[đối chiếu Gamble 2017] tiêu chí viện dẫn phải có thật",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "        if tc not in tieu_chi:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-TEP-KHUON",
+   "chot": "[đối chiếu Gamble 2017] tệp khuôn không đọc được ⇒ lỗi",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if moc and nguon is None:",
+   "moi": "if False and moc and nguon is None:",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-MOC-CO-THAT",
+   "chot": "[đối chiếu Gamble 2017] mốc khuôn phải có thật",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if not re.search(m, nguon):",
+   "moi": "if False:",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-MOC-REGEX",
+   "chot": "[đối chiếu Gamble 2017] mốc khuôn phải là regex hợp lệ",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "loi.append(f\"{vi_tri}: mốc khuôn /{m}/ không phải regex hợp lệ ({e})\")",
+   "moi": "pass",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-TRUNG",
+   "chot": "[đối chiếu Gamble 2017] mã trùng ⇒ lỗi",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "    if trung:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-THIEU",
+   "chot": "[đối chiếu Gamble 2017] thiếu mục ⇒ lỗi",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "    if thieu:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-THUA",
+   "chot": "[đối chiếu Gamble 2017] mục lạ ⇒ lỗi",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "    if thua:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-TOM-TAT",
+   "chot": "[đối chiếu Gamble 2017] thiếu tóm tắt mục ⇒ lỗi",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if not str(m.get(\"tom_tat\") or \"\").strip():",
+   "moi": "if False:",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-KAD-QS-KIEM",
+   "chot": "[đối chiếu Gamble 2017] kiểm tập không áp dụng của nhóm quan sát",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if kad[\"quan_sat\"] != set(KHONG_AP_DUNG_QUAN_SAT):",
+   "moi": "if False:",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-KAD-RCT-KIEM",
+   "chot": "[đối chiếu Gamble 2017] kiểm tập không áp dụng của nhóm RCT",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if kad[\"rct\"] != set(KHONG_AP_DUNG_RCT):",
+   "moi": "if False:",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-DAT",
+   "chot": "[đối chiếu Gamble 2017] chỉ CO_CHOT tính là đạt",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "\"dat\": dem[CO_CHOT],",
+   "moi": "\"dat\": dem[CO_CHOT] + dem[MOT_PHAN],",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-AP-DUNG",
+   "chot": "[đối chiếu Gamble 2017] số mục áp dụng = tổng − không áp dụng",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "ap_dung = sum(dem.values()) - dem[KHONG_AP_DUNG]",
+   "moi": "ap_dung = sum(dem.values())",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-KHOANG-TRONG",
+   "chot": "[đối chiếu Gamble 2017] khoảng trống gồm MOT_PHAN/CO_KHUON/CHUA_PHU",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if tt in (MOT_PHAN, CO_KHUON, CHUA_PHU):\n                khoang_trong",
+   "moi": "if tt in (CHUA_PHU,):\n                khoang_trong",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-DO-SAP-PHAM-VI",
+   "chot": "[đối chiếu Gamble 2017] đo SAP chỉ trên ô khuôn có (không gồm CHUA_PHU)",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "if o.get(\"trang_thai\") not in (CO_CHOT, MOT_PHAN, CO_KHUON) or not o.get(\"moc\"):",
+   "moi": "if o.get(\"trang_thai\") not in (CO_CHOT, MOT_PHAN, CO_KHUON, CHUA_PHU):",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-DO-SAP-MOC-SAP",
+   "chot": "[đối chiếu Gamble 2017] đo SAP ưu tiên moc_sap",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "mau = o.get(\"moc_sap\") or o[\"moc\"]",
+   "moi": "mau = o[\"moc\"]",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-MA-THOAT",
+   "chot": "[đối chiếu Gamble 2017] ma trận sai ⇒ mã thoát 1",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "return 1 if loi else 0",
+   "moi": "return 0",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-MA-THOAT-VAO",
+   "chot": "[đối chiếu Gamble 2017] lỗi đầu vào ⇒ mã thoát 2",
+   "tep": "tools/g4_doi_chieu_gamble.py",
+   "cu": "        print(f\"LỖI ĐẦU VÀO: {loi}\", file=sys.stderr)\n        return 2",
+   "moi": "        print(f\"LỖI ĐẦU VÀO: {loi}\", file=sys.stderr)\n        return 0",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-MT-TO-XANH",
+   "chot": "[đối chiếu Gamble 2017] ma trận tự tô xanh một khoảng trống (CHUA_PHU → CO_CHOT không bằng chứng)",
+   "tep": "config/g4_gamble_2017_ma_tran.json",
+   "cu": "\"trang_thai\": \"CHUA_PHU\",\n    \"chot\": [],\n    \"moc\": [],\n    \"ghi_chu\": \"khuôn RCT không có dòng ngẫu nhiên hoá",
+   "moi": "\"trang_thai\": \"CO_CHOT\",\n    \"chot\": [],\n    \"moc\": [],\n    \"ghi_chu\": \"khuôn RCT không có dòng ngẫu nhiên hoá",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-BO-CHAM-DOI-MA",
+   "chot": "[đối chiếu Gamble 2017] bộ chấm đổi mã tiêu chí mà ma trận viện dẫn ⇒ ma trận đỏ",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "    automatic.append(_criterion(\n        \"G4-AUTO-08\",",
+   "moi": "    automatic.append(_criterion(\n        \"G4-AUTO-08X\",",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-KHUON-BO-O",
+   "chot": "[đối chiếu Gamble 2017] khuôn SAP bỏ ô mà ma trận viện dẫn ⇒ ma trận đỏ",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "Chiến lược cải thiện và theo dõi tuân thủ",
+   "moi": "Chiến lược tuân thủ",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-GB-CO-SO-CHUAN",
+   "chot": "[đối chiếu Gamble 2017] cơ sở chuẩn Gamble của cổng trỏ tới phép đo từng mục",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "phủ từng mục trong 55 mục đo bằng tools/g4_doi_chieu_gamble.py",
+   "moi": "phủ từng mục trong 55 mục đo bằng tay",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  }
+ ]
+}
