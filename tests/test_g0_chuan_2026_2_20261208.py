@@ -228,8 +228,8 @@ def test_human09_tung_vi_pham_bi_bat():
         "có COS nguồn không phải PMID/DOI/URL": lambda g: g["bo_ket_cuc_cot_loi"].update(nguon="COMET"),
         "có COS không dùng thiếu lý do": lambda g: g["bo_ket_cuc_cot_loi"].update(ket_qua="co_khong_dung"),
         "thiếu câu quan trọng với người bệnh": lambda g: g.pop("ket_cuc_quan_trong_voi_nguoi_benh"),
-        "không áp dụng với khung PICO": lambda g: g["bo_ket_cuc_cot_loi"].update(ket_qua="khong_ap_dung",
-                                                                                  ly_do="x"),
+        "không áp dụng với khung PICO": lambda g: g["bo_ket_cuc_cot_loi"].update(
+            ket_qua="khong_ap_dung", ly_do="Đề tài cho rằng không có kết cục so sánh"),
     }
     for ten, sua in ca.items():
         g0 = _cos()
@@ -238,6 +238,13 @@ def test_human09_tung_vi_pham_bi_bat():
         r = _cham(g0)
         assert _row(r, "G0-HUMAN-09")["status"] == "REVIEW", ten
         assert r["status"] == G0Q.STATUS_DRAFT_READY, ten
+    # Ca khung PICO phải REVIEW vì ĐÚNG luật khung (lý do đã có nội dung thật) — fixture «ly_do="x"» cũ bị
+    # _present() coi là trống nên REVIEW vì «thiếu ly_do», che mất chốt khung (đột biến G0M-H09-KAD-KHUNG sống sót).
+    g0 = _cos()
+    g0["ket_cuc_quan_trong_voi_nguoi_benh"] = "Người bệnh trực tiếp cảm nhận"
+    ca["không áp dụng với khung PICO"](g0)
+    ev = _row(_cham(g0), "G0-HUMAN-09")["evidence"]
+    assert "chỉ dành cho khung PCC/SPIDER" in ev and "thiếu ly_do" not in ev, ev
 
 
 def test_human09_khong_ap_dung_chi_cho_pcc_spider_va_can_ly_do():
