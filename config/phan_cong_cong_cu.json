@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-12-06",
+ "cap_nhat": "2026-12-07",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -2942,6 +2942,20 @@
     "tong:bang_chung": "mỗi chuẩn và điều khoản truy được văn bản chính thức (url/PMID/DOI) và phiên bản cụ thể",
     "nt:khoa_hoc": "cổng nào cũng khai chuẩn quốc tế làm cơ sở; điều khoản trong mã phải có trong sổ",
     "nt:trung_thuc": "chưa đọc được nguồn chính thức thì không ghi ngày rà soát — để là việc cần rà"
+   }
+  },
+  "yeu_cau_hoan_thien.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "Sổ yêu cầu hoàn thiện của bác sĩ (R-29): mỗi yêu cầu có lời bác sĩ nguyên văn + phép đo máy tất định (AST · JSON · kịch bản trọn vòng · khung cổng · sổ engine); tự TÍNH DAT · HONG · CHO_BAC_SI · KHONG_DO_DUOC — lớp thứ tư của Research Governor, chỉ đọc",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_yeu_cau_hoan_thien_20261207.py"],
+   "nguyen_tac": {
+    "tong:kiem_chung": "trạng thái do máy tính từ mã sống, không ghi tay; ánh xạ engine phải trỏ tới hàm thật (AST)",
+    "tong:dat_chuan": "chỉ báo «hoàn thiện» khi phép đo ĐẠT; lời báo cáo, bộ nhớ, dòng chỉ mục không phải phép đo",
+    "nt:trung_thuc": "mục chờ bác sĩ chỉ khi dự thảo + gói 8 thành phần đã có thật; đóng theo quyết định chỉ khi có lời bác sĩ nguyên văn"
    }
   },
   "cua_vao_cong.py": {
