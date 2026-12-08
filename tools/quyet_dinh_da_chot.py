@@ -56,6 +56,8 @@ VAI_MANG_DINH_NGHIA = frozenset({"dinh_nghia_thay_the", "tuan_thu_de_cuong"})
 #: biến thể KHÔNG có nhóm chứng đồng thời: «phơi nhiễm/yếu tố chính» của ma trận truy xuất G10 là can thiệp G1 (kèm
 #: điều kiện so sánh G1 — lần đo lúc vào của trước–sau, ngưỡng p0 của một nhánh); giá trị = tên dùng trong ghi nguồn
 _BIEN_THE_YEU_TO_LA_CAN_THIEP = {"before_after": "trước–sau", "single_arm": "một nhánh"}
+#: SAP §4 «Trình bày» nêu khoảng tin cậy ở mức KHÁC 95% («KTC 90%», «CI 90 %»)
+_KTC_KHAC_95 = re.compile(r"(?:KTC|CI)\s*(?!95)\d{2}\s*%")
 
 
 # ─────────────────────────────── tiện ích đọc ───────────────────────────────
@@ -403,6 +405,11 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
     # ── SAP G4: phân tích chính · dữ liệu thiếu · khung bảng · câu hỏi sẽ trả lời
     pp = HD.nhan(hd, 4, "Phương pháp")
     dat("primary_analysis", f"{pp} (SAP §4 — đã chốt ở G4)" if pp else None, "SAP §4")
+    # 08/12/2026: KTC chính ở mức khác 95% (một nhánh Simon: KTC 90% hai phía, nhất quán α một phía) — ma trận truy
+    # xuất G10 từng ghi cứng «95% CI/KTC 95%»; chỉ rút khi SAP §4 «Trình bày» nêu mức KTC khác 95% (cùng luật câu
+    # trình bày của G7 `khung_theo_thiet_ke_g7`)
+    tb = HD.nhan(hd, 4, "Trình bày")
+    dat("estimate_presentation", tb if tb and _KTC_KHAC_95.search(tb) else None, "SAP §4 (Trình bày)")
     cl = HD.nhan(hd, 6, "Chiến lược")
     dat("missing_data_analysis", f"{cl} (SAP §6 — đã chốt ở G4)" if cl else None, "SAP §6")
     dat("table_shells", HD.bang(hd) or None, "SAP §11")

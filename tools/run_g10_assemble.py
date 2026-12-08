@@ -1727,6 +1727,12 @@ def build_traceability_matrix(cps, meta=None) -> str:
     exposure = _text(exposure) if exposure else TAG_BS
     aim = meta.get("aim") or TAG_BS
     research_question = meta.get("research_question") or f"Loại câu hỏi: {question_type}"
+    # 08/12/2026: KTC chính khác 95% (SAP §4, rút ở quyet_dinh_da_chot) ⇒ không ghi cứng «95% CI» (một nhánh Simon:
+    # KTC 90%); «|» trong câu SAP làm vỡ bảng Markdown
+    tb = _text(meta.get("estimate_presentation")).replace("|", "/").rstrip(". ") \
+        if meta.get("estimate_presentation") else ""
+    cach_uoc_luong = (f"ước lượng chính trình bày theo SAP §4: {tb}" if tb
+                      else "mô tả + ước lượng chính kèm 95% CI/KTC 95%")
     objectives = meta.get("objectives") or []
 
     lines = [
@@ -1739,8 +1745,8 @@ def build_traceability_matrix(cps, meta=None) -> str:
         "|---|---|---|---|---|---|",
         f"| Mục tiêu chung: {aim}; câu hỏi: {research_question} | Kết cục chính: "
         f"{primary_outcome}; phơi nhiễm/yếu tố chính: {exposure} | {crf_source} | "
-        f"Thiết kế {design}; SAP version {sap_version} ({sap_status}); mô tả + "
-        "ước lượng chính kèm 95% CI/KTC 95%, không p-value đơn độc | Bảng 1, "
+        f"Thiết kế {design}; SAP version {sap_version} ({sap_status}); {cach_uoc_luong}"
+        ", không p-value đơn độc | Bảng 1, "
         "Bảng 2, Hình 1, Hình 2 | G0/G1/G4/G5 |",
     ]
 
