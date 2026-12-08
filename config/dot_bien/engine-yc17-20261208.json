@@ -1,0 +1,197 @@
+{
+ "ghi_chu": "08/12/2026 — engine YC-17 (việc 5): «Điểm chất lượng chọn mẫu» tools/chat_luong_chon_mau.py (JBI 2014, Munn PMID 25197676; Jüni 1999 PMID 10493204) và «Dự báo sai lệch» tools/du_bao_sai_lech.py (ROBINS-E PMID 38555664; Jurek 2005 PMID 15802377; Lash 2014 PMID 25080530).",
+ "dot_bien": [
+  {
+   "ma": "CLM-MUC1-TU-CO",
+   "chot": "JBI 1 (tính đại diện) không bao giờ tự «Có»",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    return _muc(\"JBI-1\", ten, CAN_NGUOI,",
+   "moi": "    return _muc(\"JBI-1\", ten, CO,",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-PHI-XAC-SUAT",
+   "chot": "chọn mẫu phi xác suất ⇒ JBI 2 «Không»",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    if pxs and not xs:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-TRON",
+   "chot": "trộn bước xác suất và phi xác suất ⇒ JBI 2 «Không rõ»",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    if pxs and xs:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-KHUNG",
+   "chot": "xác suất mà chưa khai khung mẫu ⇒ JBI 2 «Không rõ»",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    if not _KHUNG_MAU.search(rs):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-G3-DRAFT",
+   "chot": "G3 chưa chốt không được tính là cỡ mẫu đủ",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    if tt == \"PASS_G3_CONFIRMED\":\n",
+   "moi": "    if tt.startswith((\"PASS\", \"DRAFT\")):\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-G3-BLOCK",
+   "chot": "G3 BLOCKED ⇒ JBI 3 «Không»",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    if tt == \"BLOCKED\" or tt.startswith(\"FAIL\"):\n",
+   "moi": "    if tt.startswith(\"FAIL\"):\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-DO-PHU-SO-SANH",
+   "chot": "JBI 5 đòi cả ghi lý do lẫn so sánh người tham gia với người không",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    thieu = [t for t, rx in ((\"ghi lý do\", _LY_DO), (\"so sánh người tham gia với người không\", _SO_SANH))\n",
+   "moi": "    thieu = [t for t, rx in ((\"ghi lý do\", _LY_DO),)\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-KET-LUAN-YEU-NHAT",
+   "chot": "một mục «Không» kéo kết luận xuống CAN_SUA (mục yếu nhất, Jüni 1999)",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    if KHONG in kq:\n        return CAN_SUA\n",
+   "moi": "    # (đột biến: bỏ nhánh mục yếu nhất)\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-PHAM-VI",
+   "chot": "thiết kế ngoài cắt ngang ⇒ KHONG_AP_DUNG",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    if tk not in THIET_KE_AP_DUNG:\n",
+   "moi": "    if not tk:\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-DIEM-KHONG-TINH-CHO-NGUOI",
+   "chot": "hồ sơ miền chỉ đếm «Có», không đếm mục chờ người",
+   "tep": "tools/chat_luong_chon_mau.py",
+   "cu": "    so_co = sum(1 for m in muc if m[\"ket_qua\"] == CO)\n",
+   "moi": "    so_co = sum(1 for m in muc if m[\"ket_qua\"] in (CO, CAN_NGUOI))\n",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "CLM-SO-YC",
+   "chot": "sổ yêu cầu trỏ engine chọn mẫu tới hàm thật, trạng thái CO",
+   "tep": "config/yeu_cau_hoan_thien.json",
+   "cu": "   \"ten\": \"Sampling Quality Score\",\n   \"trang_thai\": \"CO\",",
+   "moi": "   \"ten\": \"Sampling Quality Score\",\n   \"trang_thai\": \"MOT_PHAN\",",
+   "test": "tests/test_chat_luong_chon_mau_20261208.py"
+  },
+  {
+   "ma": "DBS-D1-LIEN-QUAN",
+   "chot": "chỉ mô tả tỷ lệ ⇒ miền nhiễu/đo phơi nhiễm không áp dụng",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "    if ma in (\"D1\", \"D2\") and not lien_quan:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-D4-THEO-DOI",
+   "chot": "cắt ngang không có miền can thiệp sau phơi nhiễm",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "    if ma == \"D4\" and tk not in CO_THEO_DOI:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-KHOANG-TRONG",
+   "chot": "miền có tín hiệu mà đề cương chưa khai ⇒ khoảng trống",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "            \"khoang_trong\": trang_thai == CO_TIN_HIEU and not da_khai and not noi_khac}",
+   "moi": "            \"khoang_trong\": False}",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-NOI-KHAC",
+   "chot": "miền đã xử lý ở kế hoạch không đáp ứng/dữ liệu thiếu không tính khoảng trống",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "            \"khoang_trong\": trang_thai == CO_TIN_HIEU and not da_khai and not noi_khac}",
+   "moi": "            \"khoang_trong\": trang_thai == CO_TIN_HIEU and not da_khai}",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-D7-SAP",
+   "chot": "SAP chưa khoá (kể cả READY_FOR_SIGNATURE) là tín hiệu báo cáo chọn lọc",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "        if tt != \"PASS_G4_SAP_LOCKED\":\n",
+   "moi": "        if tt == \"\":\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-CHIEU-CO-CHE",
+   "chot": "«đánh giá thấp hơn» là cơ chế, không phải chiều ước lượng (Jurek 2005)",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "          (THU_NHO, re.compile(r\"ước\\s+(?:lượng|tính)\\s+thấp|thấp\\s+hơn\\s+thực\\s+tế|underestimat|bỏ\\s+sót\", re.I)))\n",
+   "moi": "          (THU_NHO, re.compile(r\"ước\\s+(?:lượng|tính)\\s+thấp|thấp\\s+hơn|underestimat|bỏ\\s+sót\", re.I)))\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-TU-SUY-CHIEU",
+   "chot": "PI chưa nêu chiều ⇒ CHUA_DU_BAO, engine không tự suy về phía không",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "    if not c:\n        return CHUA_DU_BAO\n",
+   "moi": "    if not c:\n        return VE_NULL\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-E-VALUE-HAN-CHE",
+   "chot": "nhắc «nhiễu không đo» ở hạn chế không phải kế hoạch định lượng",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "_E_VALUE = re.compile(r\"E-?value|giá\\s+trị\\s+E\\b|độ\\s+nhạy[^.]{0,40}nhiễu\\s+không\\s+đo|\"\n",
+   "moi": "_E_VALUE = re.compile(r\"E-?value|giá\\s+trị\\s+E\\b|nhiễu\\s+không\\s+đo|\"\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-D6-HO-SO",
+   "chot": "tín hiệu «kết cục từ hồ sơ» chỉ xét định nghĩa kết cục chính",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "        if _HO_SO.search(kc):\n",
+   "moi": "        if _HO_SO.search(kc) or _HO_SO.search(nguon):\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-NHIEU-LUON",
+   "chot": "nghiên cứu không ngẫu nhiên ước lượng liên quan ⇒ miền nhiễu luôn có tín hiệu (ROBINS-E)",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "    if ma == \"D1\":\n",
+   "moi": "    if ma == \"D1_\":\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-RCT",
+   "chot": "thử nghiệm ngẫu nhiên ngoài phạm vi engine (dùng RoB 2)",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "THIET_KE_AP_DUNG = (\"cross_sectional\", \"cohort\", \"case_control\")\n",
+   "moi": "THIET_KE_AP_DUNG = (\"cross_sectional\", \"cohort\", \"case_control\", \"rct\")\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-DINH-LUONG-SAP",
+   "chot": "E-value trong SAP là kế hoạch định lượng miền nhiễu",
+   "tep": "tools/du_bao_sai_lech.py",
+   "cu": "    if ma == \"D1\" and _E_VALUE.search(sap_text or \"\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "DBS-SO-YC",
+   "chot": "sổ yêu cầu trỏ engine dự báo sai lệch tới hàm thật, trạng thái CO",
+   "tep": "config/yeu_cau_hoan_thien.json",
+   "cu": "   \"ten\": \"Bias Prediction\",\n   \"trang_thai\": \"CO\",",
+   "moi": "   \"ten\": \"Bias Prediction\",\n   \"trang_thai\": \"MOT_PHAN\",",
+   "test": "tests/test_du_bao_sai_lech_20261208.py"
+  }
+ ]
+}

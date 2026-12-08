@@ -878,8 +878,12 @@
   {
    "cong_khung": "G6",
    "ten": "Bias Prediction",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
+    {
+     "tep": "tools/du_bao_sai_lech.py",
+     "ham": "du_bao"
+    },
     {
      "tep": "tools/doi_chieu_sai_lech_sap.py",
      "ham": "kiem"
@@ -890,9 +894,10 @@
     }
    ],
    "test": [
+    "tests/test_du_bao_sai_lech_20261208.py",
     "tests/test_gia_lap_doi_chieu_sai_lech_20261122.py"
    ],
-   "thieu": "bảng tra tĩnh sai lệch theo thiết kế + kiểm biện pháp ↔ SAP + kịch bản độ nhạy E-value sinh sau phân tích (`make_sensitivity_analysis`); chưa có mô hình dự báo nguy cơ/chiều/độ lớn sai lệch cho từng đề tài"
+   "gioi_han": "08/12/2026: dự báo theo LUẬT cho từng đề cương quan sát trên bảy miền ROBINS-E (PMID 38555664) — tín hiệu nguy cơ suy từ hồ sơ, khoảng trống (miền có tín hiệu mà đề cương chưa khai), chiều chỉ đọc từ lập luận PI (Jurek 2005, PMID 15802377), kiểm kế hoạch định lượng; KHÔNG phán mức nguy cơ (việc của người), KHÔNG dự báo độ lớn bằng con số trước dữ liệu (cần tham số sai lệch — Lash 2014, PMID 25080530); thử nghiệm ngẫu nhiên dùng RoB 2, chưa nằm trong engine; đánh giá hỗ trợ, không phải cổng chặn"
   },
   {
    "cong_khung": "G7",
