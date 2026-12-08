@@ -279,9 +279,11 @@ def ten_ke_hoach_an_toan(study: str) -> str:
 
 
 def can_ke_hoach_an_toan(design_code: str, meta: Optional[Mapping[str, Any]]) -> bool:
-    if thu_nghiem_g2(design_code, meta)[0] is True:  # 08/12/2026: mọi thử nghiệm can thiệp, không chỉ mã «rct»
+    # 08/12/2026: mọi thử nghiệm can thiệp theo ICMJE, không chỉ mã «rct». RCT luôn là thử nghiệm
+    # (bien_the_thiet_ke.la_thu_nghiem_icmje) nên vế «design_code == "rct"» cũ thành mã chết — bỏ, chốt RCT đo ở đây.
+    if thu_nghiem_g2(design_code, meta)[0] is True:
         return True
-    return design_code == "rct" or _g2_meta(meta or {}).get("safety_plan_required") is True
+    return _g2_meta(meta or {}).get("safety_plan_required") is True
 
 
 def khung_ke_hoach_an_toan(study: str) -> str:
@@ -1502,9 +1504,10 @@ def evaluate_g2_quality(
     # dung mà tiêu chí NÀY không phủ.
     # 15/11/2026: PI xin miễn ICF (không áp cho RCT) ⇒ hai mục chỉ có trong PHIẾU ĐỒNG Ý (bồi thường cho người tham
     # gia; tài trợ/COI nói với người tham gia) không đòi — tài trợ/COI vẫn khai ở TÀI LIỆU 8.
-    _mien_icf = design_code != "rct" and _g2_meta(meta).get("icf_waiver_requested") is True
+    # 08/12/2026: MỌI thử nghiệm can thiệp theo ICMJE (RCT và không ngẫu nhiên) không được miễn ICF — bản cũ chỉ loại
+    # mã «rct»; RCT luôn là thử nghiệm (bien_the_thiet_ke.la_thu_nghiem_icmje) nên vế đó gộp vào đây.
     _tn_icf = thu_nghiem_g2(design_code, meta)[0]
-    _mien_icf = _mien_icf and _tn_icf is not True  # 08/12/2026: thử nghiệm không ngẫu nhiên cũng không được miễn ICF
+    _mien_icf = _tn_icf is not True and _g2_meta(meta).get("icf_waiver_requested") is True
     missing_markers = [
         marker for marker in _PACKAGE_MARKERS
         if marker.casefold() not in package_text.casefold()

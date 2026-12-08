@@ -11925,8 +11925,8 @@
    "ma": "G2M-A03-MIEN-ICF-RCT",
    "chot": "[khoá hệ G2] RCT không được miễn ICF",
    "tep": "tools/g2_quality_gate.py",
-   "cu": "_mien_icf = design_code != \"rct\" and _g2_meta(meta).get(\"icf_waiver_requested\") is True",
-   "moi": "_mien_icf = _g2_meta(meta).get(\"icf_waiver_requested\") is True",
+   "cu": "    _mien_icf = _tn_icf is not True and _g2_meta(meta)",
+   "moi": "    _mien_icf = (_tn_icf is not True or design_code == \"rct\") and _g2_meta(meta)",
    "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
   },
   {
@@ -12149,16 +12149,16 @@
    "ma": "G2M-A07-RCT",
    "chot": "[khoá hệ G2] RCT luôn cần kế hoạch an toàn",
    "tep": "tools/g2_quality_gate.py",
-   "cu": "return design_code == \"rct\" or _g2_meta(meta or {}).get(\"safety_plan_required\") is True",
-   "moi": "return _g2_meta(meta or {}).get(\"safety_plan_required\") is True",
+   "cu": "    if thu_nghiem_g2(design_code, meta)[0] is True:\n        return True\n    return _g2_meta",
+   "moi": "    if thu_nghiem_g2(design_code, meta)[0] is True and design_code != \"rct\":\n        return True\n    return _g2_meta",
    "test": "tests/test_g2_hoan_thien_20261004.py"
   },
   {
    "ma": "G2M-A07-KHAI",
    "chot": "[khoá hệ G2] PI khai safety_plan_required ⇒ cần kế hoạch an toàn",
    "tep": "tools/g2_quality_gate.py",
-   "cu": "return design_code == \"rct\" or _g2_meta(meta or {}).get(\"safety_plan_required\") is True",
-   "moi": "return design_code == \"rct\"",
+   "cu": "    return _g2_meta(meta or {}).get(\"safety_plan_required\") is True\n",
+   "moi": "    return False\n",
    "test": "tests/test_g2_hoan_thien_20261004.py"
   },
   {
@@ -12925,16 +12925,16 @@
    "ma": "G2P-MIEN-ICF",
    "chot": "[G2 phân loại thử nghiệm ICMJE] thử nghiệm không được miễn ICF ở bộ chấm",
    "tep": "tools/g2_quality_gate.py",
-   "cu": "    _mien_icf = _mien_icf and _tn_icf is not True",
-   "moi": "    _mien_icf = _mien_icf",
+   "cu": "    _mien_icf = _tn_icf is not True and _g2_meta(meta)",
+   "moi": "    _mien_icf = _g2_meta(meta)",
    "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_danh_gia_khong_mien_icf_cho_thu_nghiem"
   },
   {
    "ma": "G2P-AN-TOAN",
    "chot": "[G2 phân loại thử nghiệm ICMJE] kế hoạch an toàn cho mọi thử nghiệm",
    "tep": "tools/g2_quality_gate.py",
-   "cu": "    if thu_nghiem_g2(design_code, meta)[0] is True:  # 08/12/2026: mọi thử nghiệm can thiệp, không chỉ mã «rct»\n        return True",
-   "moi": "    if False:\n        return True",
+   "cu": "    if thu_nghiem_g2(design_code, meta)[0] is True:\n        return True\n    return _g2_meta",
+   "moi": "    if False:\n        return True\n    return _g2_meta",
    "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_ke_hoach_an_toan_cho_thu_nghiem_khong_ngau_nhien"
   },
   {
