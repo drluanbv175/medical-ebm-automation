@@ -10630,7 +10630,7 @@
    "chot": "[khoá hệ G8] AUTO-04 «checklist nội bộ»",
    "tep": "tools/g8_quality_gate.py",
    "cu": "    (\"nhắc 'checklist nội bộ'\", re.compile(r\"checklist\\s+nội\\s+bộ\", re.IGNORECASE)),\n",
-   "moi": "",
+   "moi": "    # (\"nhắc 'checklist nội bộ'\", re.compile(r\"checklist\\s+nội\\s+bộ\", re.IGNORECASE)),\n",
    "test": "tests/test_g8_khoa_he_20261208.py"
   },
   {
