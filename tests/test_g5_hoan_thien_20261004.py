@@ -436,7 +436,9 @@ def test_g5_07_ho_so_hop_le_khong_canh_bao(tmp_path):
     (lambda p: p["audit_trail_review"].update(evidence_ref="[CẦN MÃ]"),
      "thieu_bang_chung:audit_trail_review.evidence_ref"),
     (lambda p: p["audit_trail_review"].update(reviewed_at="2999-01-01"), "future_audit_reviewed_at"),
-    (lambda p: p.update(schema_version="G5-OPS-2026.1"), "schema_version_khong_phai_G5-OPS-2026.2"),
+    (lambda p: p.update(schema_version="G5-OPS-2026.1"), f"schema_version_khong_phai_{G5Q.OPERATIONAL_SCHEMA_VERSION}"),
+    # 08/12/2026 (G5-OPS-2026.3, «duyệt A»): hồ sơ 2026.2 cũng không còn hợp lệ — phải nâng cấp qua run_g5_auto.
+    (lambda p: p.update(schema_version="G5-OPS-2026.2"), f"schema_version_khong_phai_{G5Q.OPERATIONAL_SCHEMA_VERSION}"),
 ])
 def test_g5_07_bang_chung_rong_hoac_thieu_ra_audit_trail_la_loi(tmp_path, sua, loi):
     r = _sua_ho_so(_ho_so(tmp_path), sua)
@@ -485,18 +487,18 @@ def test_g5_07_ban_khoa_khong_ghi_xac_nhan_ra_audit_trail_thi_khong_ready(de_tai
     assert _cham(study, out_dir, root)["status"] != G5Q.STATUS_READY
 
 
-def test_g5_07_khuon_moi_la_2026_2_va_ho_so_cu_duoc_nang_cap_giu_nguyen_gia_tri(tmp_path):
+def test_g5_07_khuon_moi_la_ban_hien_hanh_va_ho_so_cu_duoc_nang_cap_giu_nguyen_gia_tri(tmp_path):
     (tmp_path / "moi").mkdir()
     moi = G5A.write_operational_readiness_template(tmp_path / "moi")
     payload = json.loads(moi.read_text(encoding="utf-8"))
     assert payload["schema_version"] == G5Q.OPERATIONAL_SCHEMA_VERSION
-    assert {"audit_trail_review", "source_data_verification"} <= set(payload)
+    assert {"audit_trail_review", "source_data_verification", "system_validation", "blinding"} <= set(payload)
     assert G5Q.evaluate_operational_readiness(moi)["valid"] is False, "khuôn chưa hoàn tất phải fail-closed"
 
     cu_dir = tmp_path / "cu"
     cu = _ho_so(tmp_path)
     payload_cu = json.loads(cu.read_text(encoding="utf-8"))
-    for k in ("audit_trail_review", "source_data_verification"):
+    for k in ("audit_trail_review", "source_data_verification", "system_validation", "blinding"):
         payload_cu.pop(k)
     payload_cu["schema_version"] = "G5-OPS-2026.1"
     cu_dir.mkdir()
@@ -506,6 +508,8 @@ def test_g5_07_khuon_moi_la_2026_2_va_ho_so_cu_duoc_nang_cap_giu_nguyen_gia_tri(
     assert nang["schema_version"] == G5Q.OPERATIONAL_SCHEMA_VERSION
     assert nang["access_control_review"] == payload_cu["access_control_review"], "giá trị người đã điền giữ nguyên"
     assert nang["audit_trail_review"]["completed"] is False, "mục mới ở dạng khuôn chưa hoàn tất"
+    assert nang["system_validation"]["completed"] is False, "mục 2026.3 ở dạng khuôn chưa hoàn tất"
+    assert set(nang["blinding"]) >= {"applicable"}, "mục giữ mù 2026.3 được thêm"
 
 
 # ── G5-08 — bản gỡ băng (định tính) ───────────────────────────────────────────────────────────────────────────────────

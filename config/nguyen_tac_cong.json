@@ -577,6 +577,34 @@
      "HL"
     ],
     "ai_lam": "Hệ đo bằng nhập kép/kiểm mẫu (quan-ly-du-lieu); ngưỡng khai TRƯỚC khi nhập trong DMP"
+   },
+   {
+    "ma": "NTC-G5-7",
+    "ten": "Giữ mù trong quản trị dữ liệu: rà soát và khoá trước khi gỡ mù",
+    "noi_dung": "Với thiết kế có làm mù: bắt buộc rà soát và khoá dữ liệu TRƯỚC khi gỡ mù, ghi mốc gỡ mù; mọi lần gỡ mù (theo kế hoạch hay khẩn cấp) đều được ghi nhận. Máy chặn khi mốc gỡ mù sớm hơn mốc khoá, hoặc SAP hoàn tất sau mốc gỡ mù.",
+    "can_cu": "ICH E6(R3) 2025 Phụ lục 1 §4.1.1, §4.1.4; ICH E9 1998 §5.1",
+    "tieu_chi": [
+     "G5-AUTO-15"
+    ],
+    "chung": [
+     "KQ",
+     "TT"
+    ],
+    "ai_lam": "Hệ chặn (máy so mốc khoá ↔ gỡ mù ↔ ký SAP); người quản trị dữ liệu khai rà soát mù và ghi mốc gỡ mù"
+   },
+   {
+    "ma": "NTC-G5-8",
+    "ten": "Hệ thống thu thập dữ liệu được thẩm định trước khi dùng",
+    "noi_dung": "Với mọi đề tài dùng eCRF: hồ sơ vận hành phải có mục «thẩm định hệ thống» (hệ thống, phiên bản, mã biên bản thẩm định, ngày) trước khi nạp dữ liệu thật.",
+    "can_cu": "ICH E6(R3) 2025 Phụ lục 1 §4.3.4",
+    "tieu_chi": [
+     "G5-AUTO-16"
+    ],
+    "chung": [
+     "CL",
+     "HL"
+    ],
+    "ai_lam": "Người quản trị dữ liệu khai trong hồ sơ vận hành; hệ chặn khi thiếu hoặc thẩm định sau ngày nạp"
    }
   ],
   "G6": [
@@ -1096,6 +1124,20 @@
    "hinh_thuc": "lời gõ trong chat",
    "pham_vi": "phương án (b) của gói quyết định cổng G6 (audit/DANH-GIA-CONG-G6-PHAN-TICH-THONG-KE_20261205.md), phần ánh xạ (i) cho NTC-G6-4: NTC-G6-4 += G6-AUTO-17 (Đ5a — tái chạy tất định trọn SAP trên bản sao tạm, các ước lượng trùng tóm tắt đã lưu trong dung sai làm tròn — tools/tai_chay_g6.py); kiểm chéo SPSS/R (Đ5b) GIỮ vai tư vấn như phương án (b); chỉ đổi tieu_chi, tên/nội dung/căn cứ giữ nguyên văn",
    "loi_bac_si": "Nâng cấp hệ thống với các đè xuất và thực hiện phướng án được khuyến nghị (vì phương án đó được đưa ra dựa trên tất cả nguyên tắc hệ thống xây dựng và được cho là tốt nhất)"
+  },
+  {
+   "ngay": "2026-12-08",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-7 «Giữ mù trong quản trị dữ liệu: rà soát và khoá trước khi gỡ mù» — nội dung chép từ mục (i) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.1.1, §4.1.4; ICH E9 1998 §5.1 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-15 (giữ mù: rà soát + khoá trước gỡ mù, ghi mốc gỡ mù, SAP ký trước gỡ mù; phân tích bị chặn khi chưa ghi gỡ mù); quy tắc chấm G5-2026.3; 59 → 60 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
+   "loi_bac_si": "duyệt A"
+  },
+  {
+   "ngay": "2026-12-08",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-8 «Hệ thống thu thập dữ liệu được thẩm định trước khi dùng» — nội dung chép từ mục (ii) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.3.4 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-16 (system_validation trong hồ sơ vận hành G5-OPS-2026.3; thẩm định sau ngày nạp ⇒ chặn); quy tắc chấm G5-2026.3; 60 → 61 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
+   "loi_bac_si": "duyệt A"
   }
  ]
 }

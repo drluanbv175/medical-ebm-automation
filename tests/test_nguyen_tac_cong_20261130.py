@@ -40,7 +40,8 @@ def d():
 def test_phu_du_moi_tieu_chi_va_du_11_cong(d):
     assert N.kiem_phu(d) == []
     # 05/12/2026: 58 → 59 — bác sĩ duyệt phương án (b) cổng G6, phần (ii) THÊM NTC-G6-6 (bản ghi duyet_anh_xa thứ sáu).
-    assert set(d["cong"]) == set(Q.CONG) and sum(len(v) for v in d["cong"].values()) == 59
+    # 08/12/2026: 59 → 61 — bác sĩ «duyệt A» gói NTD-00 cổng G5: THÊM NTC-G5-7 (giữ mù) + NTC-G5-8 (thẩm định hệ thống).
+    assert set(d["cong"]) == set(Q.CONG) and sum(len(v) for v in d["cong"].values()) == 61
     # 30/11/2026 (lần 2): bác sĩ duyệt ánh xạ 4 chốt máy mới — không còn nguyên tắc ⚪ nào.
     assert [n["ma"] for v in d["cong"].values() for n in v if not n["tieu_chi"]] == []
     da = {n["ma"]: n["tieu_chi"] for v in d["cong"].values() for n in v}
@@ -222,7 +223,7 @@ def test_khoi_tai_lieu_agent_du_ma_va_lenh(d):
 
 def test_cli_kiem_phu_xanh(capsys):
     assert N.main(["kiem-phu"]) == 0
-    assert "59 nguyên tắc riêng" in capsys.readouterr().out
+    assert "61 nguyên tắc riêng" in capsys.readouterr().out
 
 
 def test_cli_kiem_phu_do_khi_noi_dung_doi_sau_duyet(monkeypatch, capsys):

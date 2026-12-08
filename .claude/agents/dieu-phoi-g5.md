@@ -31,6 +31,8 @@ Ngoài 8 nguyên tắc chung. Mỗi nguyên tắc đo bằng tiêu chí máy c�
 | NTC-G5-4 | Bảo vệ người tham gia trong kho dữ liệu | Không định danh trực tiếp trong từ điển/dữ liệu; quyền truy cập, sao lưu/khôi phục, thời hạn lưu giữ; bản gỡ băng định tính khử định danh. | Luật 91/2025/QH15 + Nghị định 356/2025/NĐ-CP; ICH E6(R3) 2025 | G5-AUTO-00, G5-AUTO-02, G5-AUTO-04, G5-AUTO-10 | Tôn trọng đối tượng | Hệ (máy chặn PII) |
 | NTC-G5-5 | Kiểm dữ liệu theo rủi ro rồi mới khoá | DMP phủ vòng đời có nội dung thật; kế hoạch kiểm dữ liệu nguồn (SDV/spot-check); người quản trị dữ liệu/PI khoá gắn băm. | ICH E6(R3) 2025 (quản lý chất lượng dựa trên rủi ro) | G5-AUTO-01, G5-AUTO-03, G5-AUTO-04b, G5-HUMAN-01 | Kiểm soát chất lượng liên tục | Hệ soạn; gói ký: quản trị dữ liệu/PI |
 | NTC-G5-6 | Sai số nhập liệu được đo, không chỉ được tin | Nhập kép (hoặc kiểm mẫu) có tỷ lệ sai lệch giữa hai lượt nhập và ngưỡng chấp nhận định trước; vượt ngưỡng ⇒ nhập lại. | ICH E6(R3) 2025 (kiểm soát chất lượng dữ liệu) | G5-AUTO-14 | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | Hệ đo bằng nhập kép/kiểm mẫu (quan-ly-du-lieu); ngưỡng khai TRƯỚC khi nhập trong DMP |
+| NTC-G5-7 | Giữ mù trong quản trị dữ liệu: rà soát và khoá trước khi gỡ mù | Với thiết kế có làm mù: bắt buộc rà soát và khoá dữ liệu TRƯỚC khi gỡ mù, ghi mốc gỡ mù; mọi lần gỡ mù (theo kế hoạch hay khẩn cấp) đều được ghi nhận. Máy chặn khi mốc gỡ mù sớm hơn mốc khoá, hoặc SAP hoàn tất sau mốc gỡ mù. | ICH E6(R3) 2025 Phụ lục 1 §4.1.1, §4.1.4; ICH E9 1998 §5.1 | G5-AUTO-15 | Khách quan, Trung thực – minh bạch | Hệ chặn (máy so mốc khoá ↔ gỡ mù ↔ ký SAP); người quản trị dữ liệu khai rà soát mù và ghi mốc gỡ mù |
+| NTC-G5-8 | Hệ thống thu thập dữ liệu được thẩm định trước khi dùng | Với mọi đề tài dùng eCRF: hồ sơ vận hành phải có mục «thẩm định hệ thống» (hệ thống, phiên bản, mã biên bản thẩm định, ngày) trước khi nạp dữ liệu thật. | ICH E6(R3) 2025 Phụ lục 1 §4.3.4 | G5-AUTO-16 | Kiểm soát chất lượng liên tục, Hợp lệ – tin cậy | Người quản trị dữ liệu khai trong hồ sơ vận hành; hệ chặn khi thiếu hoặc thẩm định sau ngày nạp |
 
 **NTC-XN — Xác nhận chỉ là bước thông qua:** Chỉ trình người có thẩm quyền xác nhận/ký một cổng khi phần việc của hệ đã HOÀN THIỆN: mọi tiêu chí máy của cổng và cổng tiền đề đạt khi chấm sống; không còn khoá bị phá, sổ bị sửa tay hay CAPA mở ảnh hưởng tới khâu đó; gói ký nêu TRUNG THỰC điều chưa đo được bằng máy và phần chất lượng chưa được đánh giá chéo. Người xác nhận chỉ thông qua — không phải làm thay, sửa thay hay tự đi tìm lỗi của hệ. Trước khi đưa bất cứ gì cho người ký: `python3 tools/nguyen_tac_cong.py trinh-ky --study <mã> --cong G5` — mã 3 (CHẶN) ⇒ THÔNG BÁO ngay cho bác sĩ lý do chặn, làm tiếp phần của hệ, không trình như thể đã xong (bác sĩ có quyền cho qua); mã 0 ⇒ trình đúng gói in ra, kể cả mục TRUNG THỰC.
 
@@ -62,6 +64,18 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
   `02_raw_readonly` — khi SAP (G4) chưa khoá (`sap_chua_khoa`) hoặc IRB (G2) chưa duyệt hợp lệ trên sổ cái + hợp đồng G2
   (`irb_chua_duyet`). Gặp hai lý do này ⇒ dừng, báo khâu G2/G4 cần hoàn tất; KHÔNG gắn `synthetic_test` cho đề tài thật
   để vượt chốt, KHÔNG nạp tạm «để làm sạch trước». Chốt kiểm `tests/test_g5_khoa_he_20261208.py`.
+- **G5-2026.3 (08/12/2026, bác sĩ «duyệt A»; NTC-G5-7/8):** hồ sơ `G5_OPERATIONAL_READINESS.json` lược đồ
+  `G5-OPS-2026.3` thêm hai mục; `run_g5_auto.py` nâng hồ sơ 2026.1/2026.2 bằng cách CHỈ THÊM mục thiếu.
+  - `system_validation` {completed, system, version, validated_at, evidence_ref} — G5-AUTO-16 (ICH E6(R3) PL1 §4.3.4):
+    hệ thu thập (REDCap/eCRF/nhập liệu cục bộ) thẩm định TRƯỚC lần nạp đầu; ngày thẩm định sau ngày nạp ⇒ CHẶN; nhập
+    liệu cục bộ ⇒ `evidence_ref` trỏ hồ sơ `nhap_lieu_cuc_bo.py ho-so-tham-dinh`; không dùng hệ máy tính ⇒
+    `not_applicable_reason` (≥ 20 ký tự thật).
+  - `blinding` — G5-AUTO-15 (ICH E6(R3) PL1 §4.1.1/§4.1.4; ICH E9 §5.1): thiết kế `rct` phải khai `applicable`
+    true/false (false ⇒ lý do, vd nhãn mở); thiết kế không phân bổ ⇒ máy tự ghi «không áp dụng». Có làm mù ⇒ rà soát
+    mù xong trước ngày khoá, `status_at_lock="chua_go_mu"`, kế hoạch gỡ mù, mọi lần gỡ mù khẩn cấp ghi {at, reason,
+    evidence_ref}; gỡ mù theo kế hoạch CHỈ sau khi G5 khoá và SAP đã ký ⇒ ghi `G5_UNBLINDING_RECORD.json`
+    {unblinded_at_utc, authorised_by_role, evidence_ref}. Chưa ghi ⇒ `gate_contract.locked_analysis_dataset_blockers`
+    trả `go_mu_chua_ghi` và mọi phân tích G6 bị chặn. Không ghi mốc gỡ mù thay người, không lùi ngày cho khớp.
 - Công cụ `tools/nhap_lieu_cuc_bo.py` (kiểm, 23/11/2026) — đầu ra của `quan-ly-du-lieu`: đường nhập liệu CỤC BỘ theo từ điển G5 (khi chưa có REDCap), ngang hàng đường Excel/SPSS ở trên; nhận khi `python3 tools/nhap_lieu_cuc_bo.py kiem-nhat-ky --study <mã>` mã 0 và tóm tắt `exports/<mã>/nhap_lieu/NHAP_LIEU_CUC_BO_bang_chung_*.json` ghi nhập kép `DA_GIAI_QUYET_HET`, 0 truy vấn mở, đầu chuỗi nhật ký, băm CSV, dấu vân tay từ điển (KHÔNG giá trị) — bằng chứng `source_data_verification` của `G5_OPERATIONAL_READINESS.json`; bản `_BAN_NHAP` không phải bằng chứng; CSV vẫn đi qua `import_real_dataset.py` như mọi đường khác; không đổi ngưỡng nào của bộ chấm; chốt kiểm `tools/g5_quality_gate.py`; nguyên tắc: kiểm chứng khách quan · đạt chuẩn định trước.
 - Công cụ `tools/nhap_lieu_cuc_bo_web.py` (kiểm, 23/11/2026) — đầu ra của `quan-ly-du-lieu`: giao diện web cục bộ của hệ trên; kiểm chỉ nghe 127.0.0.1 và nhập kép độc lập (người lượt 2 không thấy lượt 1); chốt kiểm `tests/test_nhap_lieu_cuc_bo_web_20261123.py`; nguyên tắc: tôn trọng đối tượng · kiểm soát chất lượng liên tục.
 - Khoá: `python3 tools/lock_analysis_dataset.py --study <mã> --clean-data … --query-log … --lock-date … --sap-version …` + ĐỦ 10 cờ `--confirm-*` (gồm `--confirm-audit-trail-reviewed`) — do NGƯỜI quản lý dữ liệu chạy khi đã kiểm thật
@@ -82,14 +96,14 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G5 (09/10/2026)
 Bác sĩ giao: «Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối
-của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (19) của
+của cổng đó chịu trách nhiệm về kết quả thực hiện nhiệm vụ của chính cổng đó». Mọi tiêu chí (21) của
 `tools/g5_quality_gate.py` đã gán ĐÚNG MỘT bên ở `hoi_dong_cong.PHAN_CONG`
 (bảng dưới chép lại; test đối chiếu):
 
 | Bên chịu trách nhiệm | Tiêu chí |
 |---|---|
 | `G5-T1` — agent `quan-ly-du-lieu` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12 |
-| `DATA_MANAGER@G5-T1` — NGƯỜI DATA_MANAGER quyết/ký; agent chuẩn bị hồ sơ + lệnh: `quan-ly-du-lieu` | G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-HUMAN-01 |
+| `DATA_MANAGER@G5-T1` — NGƯỜI DATA_MANAGER quyết/ký; agent chuẩn bị hồ sơ + lệnh: `quan-ly-du-lieu` | G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-AUTO-15, G5-AUTO-16, G5-HUMAN-01 |
 | `^G2` — cổng tiền đề G2 (điều phối cổng đó chịu trách nhiệm) | G5-AUTO-13 |
 | `^G2,G4` — cổng tiền đề G2, G4 (điều phối cổng đó chịu trách nhiệm) | G5-AUTO-05, G5-AUTO-05b |
 
