@@ -634,6 +634,11 @@ def generate(study, topic, design_code, design_primary, reporting_std,
 
     # THÊM 2026-07-24 (vòng 18): nhãn một/hai phía theo hypothesis_type — non_inferiority dùng z MỘT PHÍA.
     _alpha_sidedness = "one-sided" if hypothesis_type == "non_inferiority" else "two-sided"
+    # 08/12/2026 (việc 3): biến thể có kiểm định một phía theo chính thiết kế (single_arm — Simon: H0 π ≤ p0) khai số
+    # phía; giá trị lạ bị bỏ qua (giữ nhãn theo hypothesis_type)
+    _phia_bt = BT.sap_g4(hon_hop, "alpha_phia")
+    if _phia_bt in ("one-sided", "two-sided"):
+        _alpha_sidedness = _phia_bt
 
     # THÊM 2026-07-19 (audit vòng 3, D1): sr_ma/prediction/qualitative — n_adjusted=0 CÓ CHỦ ĐÍCH (không dùng power);
     # N thật (nếu bác sĩ chốt qua --confirmed-n) đã được main() gán vào n_adjusted trước khi gọi.

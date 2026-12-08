@@ -2100,6 +2100,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_nhi_thuc_am_g6(kq, nguon, f" — {nhan[0]}" if chinh == "nhi_thuc_am" else "")
     elif loai == "dong_thuan":
         ra += _khoi_dong_thuan_g6(kq, nguon, f" — {nhan[0]}" if chinh == "dong_thuan" else "", tom)
+    elif loai == "mot_nhanh":  # 08/12/2026 (việc 3): thử nghiệm một nhánh — tỷ lệ đáp ứng so với p0 (Simon)
+        ra += _khoi_mot_nhanh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mot_nhanh" else "", tom)
     else:
         return []
     return ra + [""]
@@ -2528,6 +2530,65 @@ def _khoi_truoc_sau_g6(kq: dict, nguon: str, vai: str) -> list[str]:
     return ra
 
 
+def _dong_tuong_dong_g7(sap: Optional[dict]) -> list[str]:
+    """Kế hoạch đánh giá tương đồng ban đầu ĐÃ KHOÁ ở SAP §3 (`hop_dong_sap.tom_tat_g7` → «tuong_dong»; thiết kế một
+    nhóm/một nhánh: lý do không đánh giá) — 08/12/2026 (việc 3, K18 TREND 2004 mục 15: bản thảo trọn vòng không nêu).
+    Đặt ngay sau Bảng 1; SAP không có câu ⇒ không in gì."""
+    td = str((sap or {}).get("tuong_dong") or "").strip()
+    return [f"*Tương đồng ban đầu (SAP §3 đã khoá):* {td[:1].upper() + td[1:]}.  ", ""] if td else []
+
+
+def _khoi_mot_nhanh_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
+    """Thử nghiệm MỘT NHÁNH (`phan_tich_thiet_ke_dac_thu.mot_nhanh` = `mo_hinh_mot_nhanh.phan_tich`) — 08/12/2026 (việc
+    3, lượt trọn vòng single_arm): G7 không đọc loại này nên §3 kết cục chính và §5 độ nhạy của bản thảo in «chưa có
+    thông tin» dù G6 đã tính đủ. Chép số nguyên văn (bộ tự kiểm `kiem_so_trich_g6`), không tự đổi sang phần trăm hay
+    in mức KTC bằng chữ số không có trong tóm tắt (mức lấy đúng `muc_ktc_chinh`). Hai giai đoạn Simon: bảng tham số
+    thiết kế (n1, r1, n, r khoá ở G3) cạnh diễn biến thật (x1, dừng sau giai đoạn đầu), rồi suy luận theo thứ tự giai
+    đoạn (Koyama & Chen 2008, PMID 17960777): ước lượng không chệch trung vị, KTC chính, p một phía; kèm tỷ lệ thô với
+    KTC 95% Clopper–Pearson. Một giai đoạn (vd phân tích độ nhạy trên người đánh giá được): nhị thức chính xác một
+    phía. STROBE 2007 mục 14b: số người thiếu dữ liệu theo từng biến phân tích — `thieu_theo_bien` + `n_loai_thieu` của
+    tóm tắt (tóm tắt cũ không có thì không in, không suy từ n)."""
+    N = NHAN_DOI_CHIEU_G6
+    hai_gd = kq.get("thiet_ke") == "hai_giai_doan_simon"
+    ra = [f"Thử nghiệm một nhánh (G6, `{nguon}`): {_so_g6(kq.get('x'))}/{_so_g6(kq.get('n'))} người đáp ứng; "
+          f"{_mot_dong(kq.get('phuong_phap'), 280)} {N}  "]
+    tb = (tom or {}).get("thieu_theo_bien")
+    if isinstance(tb, dict) and tb:
+        ra.append("Dữ liệu thiếu theo từng biến phân tích (đếm trước khi loại, G6): "
+                  + " · ".join(f"`{_mot_dong(k, 60)}` thiếu ở {_so_g6(v)} người" for k, v in tb.items())
+                  + (f"; {_so_g6(tom.get('n_loai_thieu'))} người thiếu bị loại khỏi phân tích"
+                     if (tom or {}).get("n_loai_thieu") is not None else "") + f" {N}  ")
+    ts = kq.get("tham_so_thiet_ke") if isinstance(kq.get("tham_so_thiet_ke"), dict) else {}
+    if hai_gd:
+        dung = kq.get("dung_giai_doan_1")
+        ra += ["", "*Thiết kế hai giai đoạn Simon — tham số khoá ở G3 và diễn biến thực tế:*  ", "",
+               "| Tham số | Giá trị |", "|---|---|",
+               f"| Cỡ mẫu giai đoạn đầu (n1) | {_so_g6(ts.get('n1'))} |",
+               f"| Ngưỡng dừng vì không hiệu quả sau giai đoạn đầu (r1) | {_so_g6(ts.get('r1'))} |",
+               f"| Cỡ mẫu kế hoạch (n) | {_so_g6(ts.get('n_ke_hoach'))} |",
+               f"| Ngưỡng bác bỏ H0 (r) | {_so_g6(ts.get('r'))} |",
+               f"| Số đáp ứng ở giai đoạn đầu (x1) | {_so_g6(kq.get('x1'))} |",
+               "| Dừng sau giai đoạn đầu | " + ("có" if dung is True else "không" if dung is False
+                                               else "[CẦN KẾT QUẢ THẬT — G6 không ghi]") + " |", ""]
+        # «giai đoạn» ĐỨNG NGAY TRƯỚC một số bị `quet_dien_sai_kieu` coi là số hiệu tham chiếu («giai đoạn 2») ⇒ không
+        # đổi sang quy ước tiếng Việt (đo trên lượt trọn vòng 08/12/2026) — đặt số sau dấu «:»/«là», không sau chữ đó
+        suy_luan = (f"ước lượng không chệch trung vị {_so_g6(kq.get('uoc_luong_trung_vi'))}; KTC hai phía theo thứ tự "
+                    f"giai đoạn (mức tin cậy {_so_g6(kq.get('muc_ktc_chinh'))}): {_ci_g6(kq.get('ci_chinh'))}; p một "
+                    f"phía theo thứ tự giai đoạn là {_p_g6(kq.get('p_thu_tu_giai_doan'))} (p quy ước, coi như một giai "
+                    f"đoạn: {_p_g6(kq.get('p_quy_uoc'))})")
+    else:
+        suy_luan = (f"KTC chính xác hai phía mức tin cậy {_so_g6(kq.get('muc_ktc_chinh'))} "
+                    f"{_ci_g6(kq.get('ci_chinh'))}; p một phía (nhị thức chính xác) = {_p_g6(kq.get('p_mot_phia'))}")
+    bac_bo = kq.get("bac_bo_h0")
+    ra += [f"Tỷ lệ đáp ứng{vai}: {_so_g6(kq.get('ty_le'))} so với p0 = {_so_g6(kq.get('p0'))}; {suy_luan}; tỷ lệ thô "
+           f"kèm 95% CI Clopper–Pearson {_ci_g6(kq.get('ci_95_clopper_pearson'))} {N}  ",
+           "Kết luận theo quy tắc định trước của thiết kế: "
+           + ("bác bỏ H0 (π ≤ p0)" if bac_bo is True else "không bác bỏ H0 (π ≤ p0)" if bac_bo is False
+              else "[CẦN KẾT QUẢ THẬT — G6 không ghi]") + f" {N}  "]
+    ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
+    return ra
+
+
 def _tien_g6(v: Any) -> str:
     """Số tiền theo đúng cách G6 trình bày ở `<gate>_ket_qua.md` của phân tích kinh tế (`phan_tich_thiet_ke_dac_thu.
     md_ket_qua`: làm tròn tới đồng, dấu chấm ngăn nghìn). Vắng ⇒ ô [CẦN]."""
@@ -2891,6 +2952,17 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
         cot = dt_dt.get("cot") if isinstance(dt_dt.get("cot"), dict) else {}
         return "dong_thuan" if all(str(cot.get(k)) == str(dac_ta.get(k))
                                    for k in ("phuong_phap_a", "phuong_phap_b")) else None
+    # 08/12/2026 (việc 3 — thử nghiệm một nhánh): SAP §4 khoá tỷ lệ đáp ứng so với p0 theo thiết kế Simon; tóm tắt phải
+    # cùng kết cục · p0 · cột giai đoạn · điều kiện lọc với đặc tả vai «chinh» (lượt độ nhạy một giai đoạn trên người
+    # đánh giá được ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "mot_nhanh" and tt.get("loai_dac_thu") == "mot_nhanh":
+        dt_mn = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_mn.get("cot") if isinstance(dt_mn.get("cot"), dict) else {}
+        cung = (str(cot.get("outcome")) == str(dac_ta.get("outcome"))
+                and str(cot.get("giai_doan") or "") == str(dac_ta.get("giai_doan") or "")
+                and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or "")
+                and dt_mn.get("p0") == dac_ta.get("p0"))
+        return "mot_nhanh" if cung else None
     if dac_ta.get("loai_dac_thu"):
         return None
     if dac_ta.get("pls_sem"):  # 23/11/2026: PLS-SEM — phân tích chính là khối pls_sem của tóm tắt (nếu có)
@@ -3647,10 +3719,19 @@ def khung_theo_thiet_ke_g7(design_code: str, ket_cuc_phu_g1: Optional[list],
         cau_dn = (f"Phân tích độ nhạy định trước trong SAP đã khoá: {dn}. "
                   if dn and sap_lock_text.startswith("kế hoạch phân tích thống kê (SAP) đã khoá")
                   else f"Phân tích độ nhạy: {dn or '[CẦN — từ SAP]'}. ")
+        # 08/12/2026 (việc 3, K18 TREND 2004 mục 10): quần thể và đơn vị phân tích đã khoá ở SAP §1 (chỉ khi câu SAP nêu
+        # đơn vị phân tích — `hop_dong_sap.tom_tat_g7`)
+        qt = sap.get("quan_the")
+        cau_qt = f"Quần thể và đơn vị phân tích (SAP §1): {qt[:1].lower() + qt[1:]}. " if qt else ""
+        # KTC chính khác 95% (thiết kế Simon: 90% hai phía) ⇒ câu cố định «mọi ước lượng kèm 95%CI» sai sự thật — chép
+        # cách trình bày đã khoá ở SAP §4
+        tb = sap.get("trinh_bay")
+        cau_ci = (f"trình bày ước lượng theo SAP §4: {tb}" if tb and re.search(r"(?:KTC|CI)\s*(?!95)\d{2}\s*%", tb)
+                  else "mọi ước lượng kèm 95%CI")
         return ["**§6 Phân tích thống kê:**  ",
-                f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. " + method_line + cau_dn
+                f"Phân tích theo {sap_lock_text}. Phần mềm: {phan_mem}. " + cau_qt + method_line + cau_dn
                 + f"Dữ liệu thiếu: {sap.get('du_lieu_thieu') or '[CẦN — multiple imputation m=20 hoặc complete case]'}. "
-                + cau_them + f"Ngưỡng ý nghĩa thống kê: {nguong_alpha}; mọi ước lượng kèm 95%CI.  "]
+                + cau_them + f"Ngưỡng ý nghĩa thống kê: {nguong_alpha}; {cau_ci}.  "]
 
     return {"co_can_thiep": design_code in THIET_KE_CO_CAN_THIEP, "co_ket_cuc_phu": co_phu and not dinh_tinh or bool(phu),
             # định tính: không có dòng can thiệp/phơi nhiễm (G1 «không áp dụng»), §3 Kết quả là chủ đề, §5 là kiểm tra độ
@@ -6134,6 +6215,7 @@ def generate_manuscript(
             "",
             table1_shell,
             "",
+            *_dong_tuong_dong_g7(_sap),
             khung_dt["nhan_ket_qua_chinh"],
             *(kq6["s3"] or ["[CẦN KẾT QUẢ THẬT — tóm tắt G6 không có ước lượng kết cục chính]  ", ""]),
             *khung_dt["dong_bang_2"],
@@ -6177,6 +6259,7 @@ def generate_manuscript(
                "*Bảng 1. Đặc điểm nền người tham gia (N = [CẦN KẾT QUẢ THẬT])*  "]),
             table1_shell,
             "",
+            *_dong_tuong_dong_g7(_sap),
             khung_dt["nhan_ket_qua_chinh"],
             *(khung_dt["s3_khung"] or [
                 "[CẦN KẾT QUẢ THẬT — điền sau khi chạy 03_analysis.R từ G6]  ",

@@ -518,6 +518,14 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # 06/12/2026 (M7, trọn vòng `cohort_quasi`, K18 STROBE 12d/14c): khuôn thuần tập của G7 chỉ nói mất theo dõi và
         # thời gian theo dõi khi phân tích sống còn (kiểm duyệt, người-năm); can thiệp có nhóm chứng đo kết cục ở MỘT
         # mốc cố định ⇒ câu của biến thể. Không có số: số người đo được ở mốc nằm ở sơ đồ luồng, mốc ở lịch đánh giá G1.
+        # 08/12/2026 (việc 3, K18 TREND 10 trên bản thảo lượt trọn vòng qs3): SAP §1 khuôn thuần tập in «Nhóm phơi
+        # nhiễm vs không phơi nhiễm» — can thiệp có nhóm chứng không ngẫu nhiên có hai nhóm can thiệp/chứng, đơn vị phân
+        # tích là từng người (PI khai ở mục «phan_nhom», SAP §18)
+        "sap_g4": {
+            "quan_the_chinh": ("Người đủ tiêu chuẩn của hai nhóm đồng thời — nhóm nhận can thiệp và nhóm chứng — phân "
+                               "nhóm không ngẫu nhiên theo cơ chế khai ở SAP §18; đơn vị phân tích là từng người tham "
+                               "gia"),
+        },
         "ban_thao_g7": {
             "mat_theo_doi": ("người không đo được kết cục ở mốc đánh giá được xử lý như dữ liệu thiếu theo kế hoạch "
                              "của SAP; tỷ lệ mất dấu và đặc điểm lúc vào của người mất dấu được so giữa nhóm can thiệp "
@@ -545,6 +553,15 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
         # mất dấu tính là không đáp ứng và vẫn phân tích (ITT), không có forest thô/hiệu chỉnh của thuần tập
         "thiet_ke_hinh": "mot_nhanh",
         "mau_so_do_luong": "mot_nhanh",
+        # 08/12/2026 (việc 3, K18 STROBE 12d trên bản thảo lượt trọn vòng): khuôn thuần tập của G7 chỉ nói mất theo dõi
+        # khi phân tích sống còn; một nhánh tính người mất dấu là không đáp ứng (quy ước ITT của thiết kế Simon — cùng
+        # câu SAP §4 «Quần thể» và §6 của biến thể). Không có số: số người mất dấu nằm ở sơ đồ luồng.
+        "ban_thao_g7": {
+            "mat_theo_doi": ("người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng "
+                             "theo định nghĩa kết cục và vẫn ở trong mẫu số (theo ý định điều trị), không điền khuyết; "
+                             "số người mất dấu và lý do được báo cáo ở sơ đồ luồng; phân tích độ nhạy chỉ trên người "
+                             "đánh giá được kết cục"),
+        },
         # 08/12/2026 (việc 3 — kịch bản trọn vòng single_arm): phân tích chính là tỷ lệ đáp ứng so với ngưỡng p0 theo
         # thiết kế Simon — bộ máy G6 `mo_hinh_mot_nhanh.py`, họ «mot_nhanh» (độc quyền) của hop_dong_sap. Mã chuỗi thuần
         # tập in §4 theo effect_type (RR/OR hai nhóm) — không có nhánh cho một nhánh ⇒ khai §4 riêng. KHÔNG viết «độ
@@ -578,6 +595,11 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
             # thử nghiệm một nhánh không có nhóm nào; nêu đúng đơn vị phân tích (TREND 2004 mục 10)
             "quan_the_chinh": ("Mọi người đủ tiêu chuẩn đã tuyển vào thử nghiệm (một nhánh, không có nhóm so sánh); "
                                "đơn vị phân tích là từng người tham gia"),
+            # 08/12/2026 (việc 3, đọc bản thảo lượt trọn vòng mn7): SAP §12 khuôn in «Alpha (two-sided)» theo
+            # hypothesis_type (chỉ non_inferiority là một phía) trong khi thiết kế Simon kiểm định MỘT phía H0: π ≤ p0
+            # với α một phía (Simon 1989; bộ tính G3 `co_mau_bien_the.simon_hai_giai_doan`; §4/§18 cùng SAP) ⇒ bản thảo
+            # G7 in «α = 0,05 (hai phía)» trái thiết kế. Khai số phía của chính thiết kế.
+            "alpha_phia": "one-sided",
             # §4 «Trình bày»: khuôn in «ước lượng + 95%CI» — suy luận chính theo thiết kế dùng KTC 90% hai phía
             "trinh_bay": ("ước lượng không chệch trung vị kèm KTC 90% hai phía và giá trị p một phía theo thứ tự giai "
                           "đoạn (theo thiết kế); tỷ lệ thô kèm KTC 95% Clopper–Pearson để so với y văn; không báo "

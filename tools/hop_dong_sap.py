@@ -1914,6 +1914,23 @@ def tom_tat_g7(hd: Optional[Dict[str, Any]]) -> Dict[str, Any]:
                if re.match(r"^-\s*Biến liên tục:\s*(.+)$", d)), None)
     if lt and "[CẦN" not in lt.group(1).upper():
         ra["bien_lien_tuc"] = _sach(lt.group(1))
+    # 08/12/2026 (việc 3 — K18 trên bản thảo trọn vòng một nhánh/trước–sau/can thiệp có nhóm chứng): TREND 2004 mục 10
+    # (đơn vị phân tích) và 15 (tương đồng ban đầu) đã khoá ở SAP §1/§3 nhưng bản thảo không có câu nào. Chỉ lấy câu
+    # quần thể khi nó NÊU đơn vị phân tích (khuôn «Nhóm phơi nhiễm vs không phơi nhiễm» không thêm gì cho bản thảo).
+    qt = nhan_tho(hd, 1, "Quần thể chính")
+    if qt and "[CẦN" not in qt.upper() and re.search(r"đơn vị phân tích", qt, re.IGNORECASE):
+        ra["quan_the"] = _sach(qt)
+    td = next((d for d in dong(hd, 3) if re.search(r"tương đồng ban đầu", d, re.IGNORECASE)), None)
+    if td and "[CẦN" not in td.upper():
+        # chỉ MỆNH ĐỀ nói về tương đồng ban đầu (dòng §3 của biến thể một nhánh gồm cả mô tả mẫu, so với p0…)
+        menh_de = [x for x in re.split(r"(?<=[.;])\s+|\s+—\s+", _sach(re.sub(r"^\s*-\s*", "", td)))
+                   if re.search(r"tương đồng ban đầu", x, re.IGNORECASE)]
+        if menh_de:
+            ra["tuong_dong"] = "; ".join(x.rstrip(".; ") for x in menh_de)
+    # §4 «Trình bày»: KTC chính khác 95% (Simon: 90% hai phía) ⇒ câu cố định «mọi ước lượng kèm 95%CI» của G7 sai
+    tb = nhan_tho(hd, 4, "Trình bày")
+    if tb and "[CẦN" not in tb.upper():
+        ra["trinh_bay"] = _sach(tb)
     return ra
 
 

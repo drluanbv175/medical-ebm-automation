@@ -9848,6 +9848,118 @@
    "cu": "math.isfinite(v) and 0 < v < 1):\n            return [f\"{ten}: cần một tỷ lệ",
    "moi": "math.isfinite(v) and 0 <= v <= 1):\n            return [f\"{ten}: cần một tỷ lệ",
    "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-G7-KHOI-DAC-THU",
+   "chot": "[G7] _khoi_dac_thu_g6 dựng khối kết quả loại mot_nhanh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "elif loai == \"mot_nhanh\":",
+   "moi": "elif loai == \"mot_nhanh_x\":",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-SO-SAU-GIAI-DOAN",
+   "chot": "[G7] số p Simon không đứng ngay sau chữ «giai đoạn» (để đổi quy ước tiếng Việt)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"phía theo thứ tự giai đoạn là {_p_g6(",
+   "moi": "f\"phía theo thứ tự giai đoạn = {_p_g6(",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CHINH-P0",
+   "chot": "[G7] tóm tắt mot_nhanh là phân tích chính chỉ khi cùng p0 với đặc tả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and dt_mn.get(\"p0\") == dac_ta.get(\"p0\"))",
+   "moi": ")",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CHINH-LOC",
+   "chot": "[G7] tóm tắt mot_nhanh có bộ lọc (độ nhạy) không là phân tích chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and str(dt_g6.get(\"loc\") or \"\") == str(dac_ta.get(\"loc\") or \"\")",
+   "moi": "and True",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G4-ALPHA-PHIA",
+   "chot": "[G4] SAP §12 theo số phía α biến thể khai (Simon một phía)",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "if _phia_bt in (\"one-sided\", \"two-sided\"):",
+   "moi": "if False:",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G4-ALPHA-PHIA-LA",
+   "chot": "[G4] giá trị số phía lạ của biến thể bị bỏ qua",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "if _phia_bt in (\"one-sided\", \"two-sided\"):",
+   "moi": "if _phia_bt:",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-HD-QUAN-THE-DON-VI",
+   "chot": "[hop_dong_sap] quần thể §1 chỉ sang G7 khi nêu đơn vị phân tích",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "and re.search(r\"đơn vị phân tích\", qt, re.IGNORECASE):",
+   "moi": ":",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-HD-TUONG-DONG-MENH-DE",
+   "chot": "[hop_dong_sap] chỉ chép mệnh đề tương đồng ban đầu, không cả dòng §3",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if re.search(r\"tương đồng ban đầu\", x, re.IGNORECASE)]",
+   "moi": "]",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-TRINH-BAY-KTC",
+   "chot": "[G7] chỉ thay câu «95%CI» khi SAP §4 trình bày KTC mức khác 95%",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if tb and re.search(r\"(?:KTC|CI)\\s*(?!95)\\d{2}\\s*%\", tb)",
+   "moi": "if tb",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CAU-DON-VI",
+   "chot": "[G7] §6 nêu quần thể và đơn vị phân tích (TREND 10)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "cau_qt = f\"Quần thể và đơn vị phân tích (SAP §1): {qt[:1].lower() + qt[1:]}. \" if qt else \"\"",
+   "moi": "cau_qt = \"\"",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CAU-TUONG-DONG",
+   "chot": "[G7] câu tương đồng ban đầu sau Bảng 1 (TREND 15)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return [f\"*Tương đồng ban đầu (SAP §3 đã khoá):* {td[:1].upper() + td[1:]}.  \", \"\"] if td else []",
+   "moi": "return []",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-BT-MAT-THEO-DOI",
+   "chot": "[biến thể] một nhánh khai câu xử lý mất theo dõi (STROBE 12d)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"mat_theo_doi\": (\"người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng \"",
+   "moi": "\"mat_theo_doi_x\": (\"người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng \"",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-BT-QUASI-QUAN-THE",
+   "chot": "[biến thể] can thiệp có nhóm chứng khai quần thể chính SAP §1",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"quan_the_chinh\": (\"Người đủ tiêu chuẩn của hai nhóm đồng thời",
+   "moi": "\"quan_the_chinh_x\": (\"Người đủ tiêu chuẩn của hai nhóm đồng thời",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-BT-ALPHA-PHIA",
+   "chot": "[biến thể] một nhánh khai α một phía",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"alpha_phia\": \"one-sided\",",
+   "moi": "\"alpha_phia_x\": \"one-sided\",",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   }
  ]
 }
