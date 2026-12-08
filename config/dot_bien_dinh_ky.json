@@ -10496,6 +10496,22 @@
    "cu": ",\n                   \"PHAI_MO_LAI_THEO_CAPA\": \"viec_he\"}",
    "moi": "}",
    "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "PII-DOI-CHE",
+   "chot": "[PII] chuỗi DOI được che trước khi dò — DOI không bị báo số điện thoại/căn cước",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "    vb = _DOI.sub(lambda m: \"x\" * len(m.group(0)), vb)\n",
+   "moi": "\n",
+   "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
+  },
+  {
+   "ma": "PII-DOI-RANH-GIOI",
+   "chot": "[PII] chỉ che chuỗi đúng cú pháp DOI (không che «210.1234/5678»)",
+   "tep": "tools/pii_van_ban.py",
+   "cu": "r\"(?<![\\d.])10\\.\\d{4,9}/",
+   "moi": "r\"10\\.\\d{4,9}/",
+   "test": "tests/test_pii_doi_khong_phai_sdt_20261208.py"
   }
  ]
 }
