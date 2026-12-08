@@ -11341,16 +11341,16 @@
    "ma": "G9M-A05-22",
    "chot": "[khoá hệ G9] G9-HUMAN-05: chỉ ép thử nghiệm khi mã rct (lỗi cũ trước 08/12)",
    "tep": "tools/g9_quality_gate.py",
-   "cu": "thu_nghiem, ly_do_thu_nghiem = BT.la_thu_nghiem_lam_sang(meta, thiet_ke_song or None)",
+   "cu": "thu_nghiem, ly_do_thu_nghiem = BT.la_can_thiep(meta, thiet_ke_song or None)",
    "moi": "thu_nghiem, ly_do_thu_nghiem = thiet_ke_song == \"rct\", \"rct\"",
    "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
   },
   {
    "ma": "G9M-A05-23",
    "chot": "[khoá hệ G9] G9-HUMAN-05: bỏ đọc lời khai G8 interventional",
-   "tep": "tools/g9_quality_gate.py",
-   "cu": "if not thu_nghiem and g8_gp.get(\"interventional\") is True:",
-   "moi": "if False:",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if isinstance(g8, Mapping) and g8.get(\"interventional\") is True:\n        return True, \"PI khai gate_params.G8.interventional = true\"",
+   "moi": "    if False:\n        return True, \"PI khai gate_params.G8.interventional = true\"",
    "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
   },
   {
@@ -12120,6 +12120,174 @@
    "cu": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"single_arm\", \"quasi_experimental\"})",
    "moi": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"single_arm\", \"quasi_experimental\", \"before_after\"})",
    "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "TN5-BT-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] la_can_thiep: bỏ nhánh biến thể/rct",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    co, ly = la_thu_nghiem_lam_sang(meta, ma_chuoi)\n    if co:\n        return True, ly",
+   "moi": "    co, ly = la_thu_nghiem_lam_sang(meta, ma_chuoi)\n    if False:\n        return True, ly",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-BT-02",
+   "chot": "[thử nghiệm ICMJE 5 nơi] la_can_thiep: bỏ mã non_randomized",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if str(ma_chuoi or _ma_chuoi_de_tai(meta)).strip() == \"non_randomized\":",
+   "moi": "    if False:",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-BT-03",
+   "chot": "[thử nghiệm ICMJE 5 nơi] la_can_thiep: nhận lời khai G8 không phải bool True",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if isinstance(g8, Mapping) and g8.get(\"interventional\") is True:\n        return True, \"PI khai",
+   "moi": "    if isinstance(g8, Mapping) and g8.get(\"interventional\"):\n        return True, \"PI khai",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-G8-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] G8 _la_thu_nghiem: bỏ nguồn chung la_can_thiep",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    return BT.la_can_thiep(meta if isinstance(meta, Mapping) else None, design_code or None)[0]",
+   "moi": "    return False",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-G8-02",
+   "chot": "[thử nghiệm ICMJE 5 nơi] G8 đăng ký: không chuyền meta vào _la_thu_nghiem",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    interventional = _la_thu_nghiem(design_code, g8, meta)\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    att = ",
+   "moi": "    interventional = _la_thu_nghiem(design_code, g8, None)\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    att = ",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-G8-03",
+   "chot": "[thử nghiệm ICMJE 5 nơi] G8 chia sẻ dữ liệu: không chuyền meta vào _la_thu_nghiem",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "    interventional = _la_thu_nghiem(design_code, g8, meta)\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    statement = ",
+   "moi": "    interventional = _la_thu_nghiem(design_code, g8, None)\n    if not design_code and not interventional:\n        return \"REVIEW\", [_KHONG_XAC_DINH_THIET_KE]\n    statement = ",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-G8-04",
+   "chot": "[thử nghiệm ICMJE 5 nơi] G8-AUTO-07: evaluate không chuyền meta",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "registration_issues(design_code, g8, g2_checkpoint, attestation_g2, meta=meta)",
+   "moi": "registration_issues(design_code, g8, g2_checkpoint, attestation_g2)",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-G8-05",
+   "chot": "[thử nghiệm ICMJE 5 nơi] G8-AUTO-08: evaluate không chuyền meta",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "data_sharing_issues(design_code, g8_kem_tuyen_bo_g7(meta, g8), meta=meta)",
+   "moi": "data_sharing_issues(design_code, g8_kem_tuyen_bo_g7(meta, g8))",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-NQ-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] loai_dang_ky_mong_doi: bỏ đọc la_can_thiep",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        if BT.la_can_thiep(meta, tk)[0]:\n            return \"interventional\"",
+   "moi": "        if False:\n            return \"interventional\"",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-NQ-02",
+   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu TRDS 15: mong đợi không đọc meta",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        mong = loai_dang_ky_mong_doi(tk, meta)",
+   "moi": "        mong = loai_dang_ky_mong_doi(tk)",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-NQ-03",
+   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu TRDS 15: bỏ lối ra khai interventional",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "            if mong == \"observational\":\n                cach_sua += (",
+   "moi": "            if False:\n                cach_sua += (",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-NQ-04",
+   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu TRDS 15: gợi ý khai interventional cả khi mong đợi can thiệp",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "            if mong == \"observational\":\n                cach_sua += (",
+   "moi": "            if True:\n                cach_sua += (",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-NQ-05",
+   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu: bảng mong đợi theo mã không đọc meta",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    ket_tk[\"mong_doi_dang_ky\"] = {m: loai_dang_ky_mong_doi(m, meta) for m in sorted(x for x in ma_tk if x)}",
+   "moi": "    ket_tk[\"mong_doi_dang_ky\"] = {m: loai_dang_ky_mong_doi(m) for m in sorted(x for x in ma_tk if x)}",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-NQ-06",
+   "chot": "[thử nghiệm ICMJE 5 nơi] doi_chieu: không ghi bảng mong đợi",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    ket_tk[\"mong_doi_dang_ky\"] = {m: loai_dang_ky_mong_doi(m, meta) for m in sorted(x for x in ma_tk if x)}",
+   "moi": "    pass",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-RP-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] run_pipeline K2: bỏ bảng mong đợi, suy từ mã trần",
+   "tep": "tools/run_pipeline.py",
+   "cu": "                mong = bang[tk] if isinstance(bang, dict) and tk in bang else NQ.loai_dang_ky_mong_doi(tk)",
+   "moi": "                mong = NQ.loai_dang_ky_mong_doi(tk)",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-RP-02",
+   "chot": "[thử nghiệm ICMJE 5 nơi] run_pipeline K2: tra bảng không kiểm mã có trong bảng",
+   "tep": "tools/run_pipeline.py",
+   "cu": "                mong = bang[tk] if isinstance(bang, dict) and tk in bang else NQ.loai_dang_ky_mong_doi(tk)",
+   "moi": "                mong = bang[tk] if isinstance(bang, dict) else NQ.loai_dang_ky_mong_doi(tk)",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-TN-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] tám nguyên tắc _can_thiep: không đọc meta",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "    return NQ.loai_dang_ky_mong_doi(ctx.thiet_ke, ctx.meta) == \"interventional\"",
+   "moi": "    return NQ.loai_dang_ky_mong_doi(ctx.thiet_ke) == \"interventional\"",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-HS-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] hồ sơ sau chấp thuận: cohort có can thiệp vẫn kết luận không thử nghiệm",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "        if can_thiep:\n            return None, f\"{ly} — có thể là thử nghiệm lâm sàng",
+   "moi": "        if False:\n            return None, f\"{ly} — có thể là thử nghiệm lâm sàng",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-PC-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] chữ giữ chỗ: bỏ mẫu [can …] bỏ dấu chữ thường",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "        re.compile(r\"\\[\\s*can[\\s_]+(?:xac[\\s_]+nhan|",
+   "moi": "        re.compile(r\"(?!)(?:xac[\\s_]+nhan|",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-PC-02",
+   "chot": "[thử nghiệm ICMJE 5 nơi] chữ giữ chỗ: mẫu [can …] phân biệt hoa thường",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "r\"chu[\\s_]+nhiem|bac[\\s_]+si|pi\\b|thong[\\s_]+ke[\\s_]+vien)\", re.IGNORECASE),",
+   "moi": "r\"chu[\\s_]+nhiem|bac[\\s_]+si|pi\\b|thong[\\s_]+ke[\\s_]+vien)\"),",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-PC-03",
+   "chot": "[thử nghiệm ICMJE 5 nơi] chữ giữ chỗ: «pi» không cần ranh giới từ",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "bac[\\s_]+si|pi\\b|thong",
+   "moi": "bac[\\s_]+si|pi|thong",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
   }
  ]
 }

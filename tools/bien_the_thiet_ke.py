@@ -1024,6 +1024,27 @@ def la_thu_nghiem_lam_sang(meta: Optional[Mapping[str, Any]],
     return False, ""
 
 
+def la_can_thiep(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> Tuple[bool, str]:
+    """(đề tài có can thiệp do nghiên cứu phân bổ không, lý do) — MỘT nguồn cho các nơi hỏi «thiết kế can thiệp?» ngoài
+    G9: G8 (đăng ký + tuyên bố chia sẻ dữ liệu), đối chiếu xuyên cổng (TRDS 15), tám nguyên tắc đề cương, hồ sơ sau
+    chấp thuận.
+
+    08/12/2026 (khoá hệ G9, nối tiếp): năm nơi đó so cứng mã «rct» (hoặc {rct, non_randomized}) ⇒ thử nghiệm một nhánh
+    và can thiệp có nhóm chứng không ngẫu nhiên (mã chuỗi «cohort») bị coi là quan sát: G8 không đòi đăng ký, đối chiếu
+    xuyên cổng báo LỆCH CỨNG GIẢ khi bản đăng ký khai đúng «Interventional». Gồm: `la_thu_nghiem_lam_sang` (định nghĩa
+    ICMJE) ∪ mã chuẩn hoá «non_randomized» ∪ lời khai tường minh của PI `gate_params.G8.interventional = true` (đường
+    cho trước–sau/ITS có phân bổ tiến cứu)."""
+    co, ly = la_thu_nghiem_lam_sang(meta, ma_chuoi)
+    if co:
+        return True, ly
+    if str(ma_chuoi or _ma_chuoi_de_tai(meta)).strip() == "non_randomized":
+        return True, "mã thiết kế non_randomized"
+    g8 = (((meta or {}).get("gate_params") or {}).get("G8") or {}) if isinstance(meta, Mapping) else {}
+    if isinstance(g8, Mapping) and g8.get("interventional") is True:
+        return True, "PI khai gate_params.G8.interventional = true"
+    return False, ""
+
+
 def kiem(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> List[str]:
     """Lỗi của khối biến thể (rỗng = đạt; đề tài không khai ⇒ rỗng). `ma_chuoi`: mã thiết kế G1 đang dùng (vắng ⇒
     đọc gate_params.G1.design / design_code)."""

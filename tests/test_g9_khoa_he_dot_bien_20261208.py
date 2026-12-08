@@ -238,6 +238,9 @@ CA = [
     ("A05-truoc-sau-khong-ep", _thiet_ke("cohort", "before_after"), "G9-HUMAN-05", "PASS"),
     ("A05-thuan-tap-khong-ep", _thiet_ke("cohort"), "G9-HUMAN-05", "PASS"),
     ("A05-g8-khai-can-thiep", _thiet_ke("cohort", g8={"interventional": True}), "G9-HUMAN-05", "REVIEW"),
+    # 08/12/2026 (nối tiếp): mã «non_randomized» — can thiệp có nhóm chứng không ngẫu nhiên — là thử nghiệm theo ICMJE.
+    ("A05-khong-ngau-nhien-khai-khong-tn", _thiet_ke("non_randomized"), "G9-HUMAN-05", "REVIEW"),
+    ("A05-g8-khai-chuoi-true-khong-tinh", _thiet_ke("cohort", g8={"interventional": "true"}), "G9-HUMAN-05", "PASS"),
     ("A05-g8-khong-chia-se-g9-mo", _g8(ipd_sharing=False), "G9-HUMAN-05", "REVIEW"),
     ("A05-g8-chia-se-g9-khong", _nhieu(_g8(ipd_sharing=True),
                                        _dat("data_availability.decision", "NOT_SHARED_WITH_JUSTIFICATION"),

@@ -285,6 +285,18 @@ _REGISTRY_ID_RE = re.compile(
 _TRIAL_LIKE_DESIGNS = frozenset({"rct"})
 _REGISTRATION_ENCOURAGED_DESIGNS = frozenset({"cohort", "cross_sectional", "case_control"})
 
+
+def _la_thu_nghiem(design_code: str, g8: Mapping[str, Any], meta: Optional[Mapping[str, Any]] = None) -> bool:
+    """Đề tài có phải thử nghiệm theo ICMJE §III.L.1 không: mã rct, lời khai PI `interventional`, HOẶC can thiệp do
+    nghiên cứu phân bổ theo MỘT nguồn `bien_the_thiet_ke.la_can_thiep` (08/12/2026 — single_arm/quasi_experimental trên
+    mã chuỗi «cohort» và mã «non_randomized» từng được coi là quan sát nên G8 không đòi đăng ký lẫn tuyên bố chia sẻ dữ
+    liệu, dù ICMJE tính mọi phân bổ tiến cứu vào can thiệp, có hay không có nhóm chứng)."""
+    if design_code in _TRIAL_LIKE_DESIGNS or g8.get("interventional") is True:
+        return True
+    import bien_the_thiet_ke as BT  # noqa: PLC0415 — import lười
+
+    return BT.la_can_thiep(meta if isinstance(meta, Mapping) else None, design_code or None)[0]
+
 # 5 trường bắt buộc của data sharing statement (ICMJE §III.L.3).
 _DATA_SHARING_FIELDS: Sequence[tuple[str, Sequence[str]]] = (
     ("có chia sẻ IPD hay không", ("chia sẻ", "share")),
@@ -806,7 +818,8 @@ def _ngay_iso(value: Any) -> Optional[date]:
 
 
 def registration_issues(design_code: str, g8: Mapping[str, Any], g2: Mapping[str, Any],
-                        attestation: Optional[Mapping[str, Any]] = None) -> tuple[str, list[str]]:
+                        attestation: Optional[Mapping[str, Any]] = None,
+                        meta: Optional[Mapping[str, Any]] = None) -> tuple[str, list[str]]:
     """Kiểm đăng ký nghiên cứu theo ICMJE §III.L.1.
 
     Trả (mức, danh sách vấn đề). CỐ Ý không gắn vào ``design_code == "rct"``: định
@@ -819,7 +832,7 @@ def registration_issues(design_code: str, g8: Mapping[str, Any], g2: Mapping[str
     phải ISO YYYY-MM-DD và so bằng date (so chuỗi thô từng cho đăng ký hồi cứu qua); (3) mã đăng ký phải KHỚP TRỌN
     mẫu registry («xem NCT0123456789» từng đạt); (4) thiết kế không xác định ⇒ REVIEW, không mặc định im lặng là quan
     sát."""
-    interventional = design_code in _TRIAL_LIKE_DESIGNS or g8.get("interventional") is True
+    interventional = _la_thu_nghiem(design_code, g8, meta)
     if not design_code and not interventional:
         return "REVIEW", [_KHONG_XAC_DINH_THIET_KE]
     att = attestation if isinstance(attestation, Mapping) else {}
@@ -874,7 +887,8 @@ def g8_kem_tuyen_bo_g7(meta: Mapping[str, Any], g8: Mapping[str, Any]) -> Mappin
     return {**dict(g8), "data_sharing_statement": g7_tuyen_bo}
 
 
-def data_sharing_issues(design_code: str, g8: Mapping[str, Any]) -> tuple[str, list[str]]:
+def data_sharing_issues(design_code: str, g8: Mapping[str, Any],
+                        meta: Optional[Mapping[str, Any]] = None) -> tuple[str, list[str]]:
     """ICMJE §III.L.3 — chỉ BẮT BUỘC với báo cáo kết quả thử nghiệm lâm sàng.
 
     Thiết kế không xác định ⇒ REVIEW (G8-10). SỬA 05/10/2026 (soát từng cổng G8-13): tuyên bố KHÔNG chia sẻ dữ liệu cá
@@ -883,7 +897,7 @@ def data_sharing_issues(design_code: str, g8: Mapping[str, Any]) -> tuple[str, l
     là KHÔNG ⇒ giữ REVIEW vĩnh viễn (muốn gỡ chỉ có cách nhồi từ khoá). PI khai TƯỜNG MINH gate_params.G8.ipd_sharing
     =false (bool) — tránh suy từ văn bản («không chia sẻ dữ liệu ĐỊNH DANH» vẫn có thể là tuyên bố CÓ chia sẻ); văn
     bản phải có ý phủ định cho khớp; «undecided» vẫn bị từ chối."""
-    interventional = design_code in _TRIAL_LIKE_DESIGNS or g8.get("interventional") is True
+    interventional = _la_thu_nghiem(design_code, g8, meta)
     if not design_code and not interventional:
         return "REVIEW", [_KHONG_XAC_DINH_THIET_KE]
     statement = str(g8.get("data_sharing_statement") or "")
@@ -1405,7 +1419,7 @@ def evaluate_g8_quality(
     ))
 
     # ── G8-AUTO-07 — đăng ký nghiên cứu ────────────────────────────────────
-    reg_status, reg_problems = registration_issues(design_code, g8, g2_checkpoint, attestation_g2)
+    reg_status, reg_problems = registration_issues(design_code, g8, g2_checkpoint, attestation_g2, meta=meta)
     automatic.append(_criterion(
         "G8-AUTO-07",
         "Đăng ký nghiên cứu đúng ICMJE (tiền cứu, không dùng ngày IRB thay thế)",
@@ -1415,7 +1429,7 @@ def evaluate_g8_quality(
     ))
 
     # ── G8-AUTO-08 — chia sẻ dữ liệu ───────────────────────────────────────
-    ds_status, ds_problems = data_sharing_issues(design_code, g8_kem_tuyen_bo_g7(meta, g8))
+    ds_status, ds_problems = data_sharing_issues(design_code, g8_kem_tuyen_bo_g7(meta, g8), meta=meta)
     automatic.append(_criterion(
         "G8-AUTO-08",
         "Tuyên bố chia sẻ dữ liệu đủ 5 trường (thử nghiệm lâm sàng)",

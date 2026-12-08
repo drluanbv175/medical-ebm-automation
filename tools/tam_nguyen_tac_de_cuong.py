@@ -984,9 +984,12 @@ def _mien_dong_thuan_trong(van: str) -> bool:
 
 
 def _can_thiep(ctx: NguCanh) -> bool:
+    """Thiết kế can thiệp? 08/12/2026 (khoá hệ G9, nối tiếp): bản cũ chỉ xét mã {rct, non_randomized} ⇒ thử nghiệm một
+    nhánh/không ngẫu nhiên (mã chuỗi «cohort») thoát các đòi hỏi của thử nghiệm can thiệp (TN-QC-01/02 theo ICH E6(R3),
+    TN-DD-08 quy tắc dừng). Cùng một nguồn với đối chiếu xuyên cổng (`loai_dang_ky_mong_doi`)."""
     import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415
 
-    return ctx.thiet_ke in NQ.THIET_KE_CAN_THIEP
+    return NQ.loai_dang_ky_mong_doi(ctx.thiet_ke, ctx.meta) == "interventional"
 
 
 def tn_ton_01(ctx: NguCanh) -> KetQuaDo:
