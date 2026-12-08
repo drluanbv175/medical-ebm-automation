@@ -34,7 +34,7 @@ import run_g4_auto as G4  # noqa: E402
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _chuoi_da_chot import dien_phan_rct  # noqa: E402
+from _chuoi_da_chot import dien_muc_19, dien_phan_rct  # noqa: E402
 
 # 04/10/2026 (soát từng cổng G4): SAP RCT in estimand G1 (G4-03) — fixture truyền estimand đủ 5 thuộc tính và bộ chấm
 # nhận CÙNG đặc tả qua dac_ta (G4-AUTO-15); G3 chấm sống truyền dạng đã chốt (G4-AUTO-12) — test riêng ở
@@ -148,6 +148,8 @@ def _filled_comparative_sap(**overrides):
     for old, new in _COMPARATIVE_FILLS:
         assert old in text, f"template không còn chứa placeholder mong đợi: {old[:50]!r}"
         text = text.replace(old, new)
+    # 08/12/2026: §19 (mục Gamble — RCT và quan sát) bắt buộc — fixture điền như người thật.
+    text = dien_muc_19(text)
     # 04/10/2026 (G4-02/G4-03): SAP RCT bắt buộc «Quần thể phân tích CHÍNH» và §13–§15 — fixture điền như người thật.
     return dien_phan_rct(text) if design_code == "rct" else text
 
