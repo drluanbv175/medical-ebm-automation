@@ -382,11 +382,14 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # viet-ban-thao.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py).
 # 08/12/2026: gộp nhánh chính (tới f44faa4f chore(agents): đồng bộ bản sao bien-so-nghien-cuu.md, dieu-…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 08/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py) — mục 3h chiến lược
-# kiểm soát nhiễu ở SAP quan sát (khoá hệ G4).
-# 08/12/2026 — thiet-ke-nghien-cuu mục 3i (§19 Gamble)
+# 08/12/2026: gộp nhánh chính (tới c00d33c9 Merge pull request #557 from drluanbv175/claude/g3-cho-khau-…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 08/12/2026: gộp nhánh chính (tới adf4b33a khoá hệ G0: chuẩn G0-2026.2 theo lời duyệt (b) của bác sĩ + M3…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 08/12/2026: gộp nhánh chính (tới 321072e1 Gộp #579 (đã gộp nhánh nền G0 #562/G10 #563/Poisson #564) vào…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "c5cbce384acbc33e8612aae2c6033411c2a54f68ffe4ea3bcd2300834be050bf"
+    "b16be8163ef78b22babe68c5cff0502aef77386a8e5b28e1638bf755a4d8d9f4"
 )
 
 MINIMUM_AGENT_COUNT = 64

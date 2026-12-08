@@ -23,6 +23,7 @@ for _p in (str(_TOOLS), str(_TESTS)):
 
 import cong_song as CS  # noqa: E402
 import g0_quality_gate as G0Q  # noqa: E402
+import g0_tong_hop as GT  # noqa: E402
 import g1_quality_gate as G1Q  # noqa: E402
 import skill_standards as S  # noqa: E402
 from test_g0_quality_gate_20260728 import _artifact_text, _checkpoint, _confirmed_g0_meta  # noqa: E402
@@ -88,6 +89,40 @@ def danh_dau_de_tai_thu(exports_root: Path, study: str) -> Path:
     return meta_path
 
 
+def ghi_t3_t4_hop_le(out_dir: Path, study: str, pmids) -> None:
+    """Ghi T3 (G0_TONG_HOP_BANG_CHUNG) + T4 (G0_KHOANG_TRONG v2) HỢP LỆ cho tập PMID nền.
+
+    08/12/2026 (G0-AUTO-09, bác sĩ duyệt gói G0 (b)): một G0 chốt đủ phải có hai tệp agent đạt kiểm máy. Giá trị tổng
+    hợp của đồ gá, không PII."""
+    pm = [str(x) for x in pmids]
+    _ghi(out_dir / GT.TEP_TONG_HOP.format(study=study), {
+        "schema": GT.SCHEMA_TONG_HOP, "nguoi_soan": "tong-quan-y-van", "ngay_soan": "2026-07-28",
+        "sang_loc": [{"pmid": x, "thiet_ke_that": "thử nghiệm ngẫu nhiên", "lien_quan": "truc_tiep",
+                      "tom_tat": "Cùng câu hỏi ở quần thể khác"} for x in pm],
+        "nguon_bo_sung": [],
+        "tong_hop": f"Bằng chứng trực tiếp ở quần thể khác (PMID {pm[0]}).",
+        "muc_bang_chung_sau_sang_loc": f"Sau sàng lọc: {len(pm)} bài liên quan trực tiếp (PMID {pm[0]}).",
+        "rut_bai": {"ngay": "2026-07-28", "cong_cu": "check_citation_retraction.py", "ket_qua": "0 rút",
+                    "pmid_da_kiem": pm},
+    })
+    _ghi(out_dir / GT.TEP_KHOANG_TRONG.format(study=study), {
+        "schema": GT.SCHEMA_KHOANG_TRONG, "nguoi_soan": "khoang-trong-nghien-cuu", "ngay_soan": "2026-07-28",
+        "guideline_lien_quan": [{"ten": "Hướng dẫn chuyên ngành", "nam": "2024", "nguon": "Hội chuyên ngành",
+                                 "noi_dung": "Khuyến cáo chung", "muc": ""}],
+        "phat_bieu_khoang_trong": "Chưa có dữ liệu ở quần thể ngoại trú tại cơ sở trong phạm vi đã tra.",
+        "loai_khoang_trong": ["boi_canh"],
+        "muc_novelty": {"muc": "mo_rong_boi_canh", "y_nghia": "Kiểm chứng ở bối cảnh ngoại trú"},
+        "trang_thai_nguon": {"pubmed": "day_du", "clinicaltrials_gov": "day_du", "who_ictrp": "day_du"},
+        "nhap_finer": {"finer_feasible": f"{GT.TIEN_TO_PI} — tuyển đủ", "finer_interesting": "ĐỀ XUẤT ĐẠT — …",
+                       "finer_novel": "ĐỀ XUẤT ĐẠT — …", "finer_ethical": f"{GT.TIEN_TO_PI} — riêng tư",
+                       "finer_relevant": "ĐỀ XUẤT ĐẠT — …"},
+        "dac_trung_picos": {"boi_canh": "Ngoại trú tại cơ sở"},
+        "ly_do_khoang_trong": [{"ly_do": "khong_dung_thong_tin",
+                                "giai_thich": "Bằng chứng hiện có đo ở quần thể và bối cảnh khác"}],
+        "tong_quan_lam_nen": {"khong_co": "Đã tra PubMed (systematic review[pt]); không thấy tổng quan hệ thống"},
+    })
+
+
 def dung_g0_g1_da_chot(out_dir: Path, study: str, *, them_meta: Optional[Dict[str, Any]] = None,
                        kiem: bool = True, thiet_ke: str = "rct", chot_g1: bool = True,
                        mau_hieu_qua: Optional[list] = None) -> Dict[str, Any]:
@@ -104,6 +139,7 @@ def dung_g0_g1_da_chot(out_dir: Path, study: str, *, them_meta: Optional[Dict[st
     cp0 = _checkpoint(study=study)
     _ghi(out_dir / "G0_checkpoint.json", cp0)
     _ghi(out_dir / f"G0_A1_PICO_FINER_{study}.md", _artifact_text())
+    ghi_t3_t4_hop_le(out_dir, study, (cp0.get("pubmed_results") or {}).get("all_pmids") or [])
 
     meta = copy.deepcopy(_confirmed_meta())
     g0 = _confirmed_g0_meta()

@@ -73,7 +73,10 @@ SCHEMA = "nguyen_tac_cong/v1"
 # SAP» kèm G6-AUTO-15 (58 → 59 nguyên tắc riêng) — bản ghi thứ sáu.
 # 05/12/2026 (cùng lời duyệt phương án (b)): NTC-G6-4 += G6-AUTO-17 (Đ5a — tái chạy tất định trên bản sao tạm) — bản ghi
 # thứ bảy; kiểm chéo SPSS/R (Đ5b) giữ vai tư vấn.
-BAM_DA_DUYET = "02f12d5a0e74d2a26cc117bccab6382b2246943191a1ae00a7ed781015f2db24"
+# 08/12/2026: bác sĩ duyệt phương án (b) của gói quyết định cổng G0 («(b) Duyệt (i)+(ii)+(iii) (Recommended)») — (i)
+# NTC-G0-2 += G0-AUTO-09 · (ii) sửa chữ NTC-G0-1 thành khung câu hỏi theo loại đề tài · (iii) THÊM NTC-G0-6 (COMET) kèm
+# G0-HUMAN-09 (59 → 60 nguyên tắc riêng) — bản ghi thứ tám đến mười; (iv) GRIPP2 không duyệt.
+BAM_DA_DUYET = "a3c901e02e8b7166e4855e55112ef6e6bff69a11474d624307da02d14625bd10"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 
