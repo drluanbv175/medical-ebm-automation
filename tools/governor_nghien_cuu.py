@@ -831,7 +831,18 @@ def _do_chuan_goi_ky(kq: Dict[str, Any], st: str, g: Dict[str, Any], chay: ChayL
 # ⑭ KIỂM TOÁN CHUẨN KHOÁ mọi khoá hiện có (03/12/2026 — bước 1+2 bác sĩ duyệt): nhãn của `chuan_khoa.py kiem-toan` →
 # nhóm governor. Khoá hiện có KHÔNG đạt ⇒ vỡ khoá (mở lại là quyền bác sĩ — P-13: chỉ thay bằng phiên bản mới qua CAPA);
 # còn ⚪ / chưa vào sổ ⇒ việc hệ; đang mở có kiểm soát / bị từ chối khoá đã có dòng ở ③ (sổ khoá) và ④ (CAPA).
-_KIEM_TOAN_NHOM = {"KHOA_KHONG_DAT": "vo_khoa", "KHOA_CON_CHUA_DO": "viec_he", "KHOA_SONG_CHUA_VAO_SO": "viec_he"}
+# 08/12/2026: khoá chỉ hỏng vì CAPA CHƯA ĐÓNG có liệt kê khâu (`chuan_khoa.LOAI_THEO_CAPA`) KHÔNG phải vỡ khoá — CAPA đã
+# quản đúng việc đó (dòng ở ④); «phải mở lại theo CAPA» là việc hệ (`so_khoa.py mo` theo CAPA), hai loại «chờ» (khâu
+# trước khoá lại / đóng CAPA) không sinh dòng mới. CAPA đã đóng mà khâu vẫn hỏng ⇒ chuan_khoa trả lại KHOA_KHONG_DAT.
+_KIEM_TOAN_NHOM = {"KHOA_KHONG_DAT": "vo_khoa", "KHOA_CON_CHUA_DO": "viec_he", "KHOA_SONG_CHUA_VAO_SO": "viec_he",
+                   "PHAI_MO_LAI_THEO_CAPA": "viec_he"}
+_NHAN_VIEC_HE_KIEM_TOAN = {
+    "KHOA_CON_CHUA_DO": "khoá hiện có còn phần chưa đo — hệ đo cho được",
+    "KHOA_SONG_CHUA_VAO_SO": "chấm sống đang khoá nhưng chưa vào sổ khoá — `so_khoa.py chup --ghi` (chuẩn khoá quyết "
+                             "định)",
+    "PHAI_MO_LAI_THEO_CAPA": "CAPA đang mở khai khâu này PHẢI MỞ LẠI mà chưa mở — `so_khoa.py mo` theo CAPA đó, sửa "
+                             "tại nguồn rồi khoá phiên bản mới (không mở CAPA mới)",
+}
 
 
 def _do_kiem_toan_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) -> None:
@@ -850,10 +861,8 @@ def _do_kiem_toan_khoa(kq: Dict[str, Any], st: str, chay: ChayLenh, vet: Any) ->
         if not nhom:
             continue
         ly = [f"🔴 {v}" for v in x.get("do") or []] + [f"⚪ {v}" for v in x.get("chua_do") or []]
-        nhan = {"vo_khoa": "khoá hiện có KHÔNG đạt chuẩn khoá — mở CAPA, thay bằng phiên bản mới (P-13)",
-                "viec_he": ("khoá hiện có còn phần chưa đo — hệ đo cho được" if x.get("loai") == "KHOA_CON_CHUA_DO"
-                            else "chấm sống đang khoá nhưng chưa vào sổ khoá — `so_khoa.py chup --ghi` (chuẩn khoá "
-                            "quyết định)")}[nhom]
+        nhan = ("khoá hiện có KHÔNG đạt chuẩn khoá — mở CAPA, thay bằng phiên bản mới (P-13)" if nhom == "vo_khoa"
+                else _NHAN_VIEC_HE_KIEM_TOAN[str(x.get("loai"))])
         kq[nhom].append(_viec("chuan_khoa", f"{x.get('gate')}: {nhan}" + (": " + "; ".join(ly) if ly else "")[:300],
                               lenh))
 

@@ -30,7 +30,10 @@ xanh. Chỉ DAT mới được khoá (`so_khoa chup` gọi `danh_gia` trước k
 
 KIỂM TOÁN (bước 1): `kiem-toan` chấm lại MỌI khoá hiện có — mọi mục sổ khoá (kể cả đang mở bởi CAPA) và mọi khâu chấm
 sống đang khoá — theo đúng chuẩn trên. Khoá không đạt ⇒ 🔴 «khoá hiện có KHÔNG đạt chuẩn» (mở CAPA, sửa tại nguồn);
-khoá còn ⚪ ⇒ «khoá hiện có còn phần chưa đo» (hệ đo tiếp). Chỉ đọc; `--ghi` chỉ lưu báo cáo `qms/KIEM_TOAN_KHOA.json`
+khoá còn ⚪ ⇒ «khoá hiện có còn phần chưa đo» (hệ đo tiếp). Khoá mà MỌI lý do 🔴 là CAPA chưa đóng có liệt kê khâu đó
+(08/12/2026) ⇒ ⏳ «chờ khâu trước khoá lại (CAPA-…)» / 🟡 «phải mở lại theo CAPA» / ⏳ «chờ đóng CAPA» — không đề xuất
+CAPA mới; `ket` vẫn CHUA_DAT, CAPA đã đóng ⇒ lại 🔴 (`LOAI_THEO_CAPA`). Chỉ đọc; `--ghi` chỉ lưu báo cáo
+`qms/KIEM_TOAN_KHOA.json`
 và MỘT sự kiện GHI_CHU vào vết kiểm toán — không mở khoá, không sửa tài liệu, không ký.
 
 Lệnh:
@@ -441,6 +444,93 @@ def _gate_song_dang_khoa(study: str, out_dir: Path) -> Dict[str, bool]:
     return {r["gate"]: r.get("da_khoa_song", r.get("da_khoa")) is True for r in kq["cong"]}
 
 
+# ───────────────────────────────────────────────────── khoá chỉ hỏng vì CAPA CHƯA ĐÓNG có liệt kê khâu (08/12/2026)
+# Lỗi thật: BTM — CAPA-20261203-01 (DANG_KHAC_PHUC) khai `khau_phai_mo_lai` [G0, G1, G3]; G1 đã mở lại và khoá v2, G0 và
+# G3 chưa mở. Sổ khoá không còn `mo_boi_capa` nào ⇒ `capa_khau` rỗng ⇒ G0/G1/G3 đều «🔴 khoá hiện có KHÔNG đạt chuẩn —
+# mở CAPA» với lý do DUY NHẤT «CAPA CAPA-20261203-01 … còn mở ở G0[, G1]» — đề xuất mở CAPA cho đúng việc CAPA đang mở
+# đã quản. Phân loại lại (KHÔNG nới chuẩn: `ket` giữ CHUA_DAT, lý do giữ nguyên; chỉ đổi `loai` = việc phải làm):
+#   CHO_KHAU_TRUOC_CAPA   ⏳ còn khâu TRƯỚC trong cùng CAPA chưa khoá lại (phải mở lại mà chưa mở · đang mở bởi CAPA ·
+#                            chưa có trong sổ) — P-04: khâu trước khoá lại trước, khâu này chấm lại sau;
+#   PHAI_MO_LAI_THEO_CAPA 🟡 không còn khâu trước chờ, nhưng CAPA khai CHÍNH khâu này phải mở lại mà chưa mở — việc hệ
+#                            `so_khoa.py mo` theo CAPA đó;
+#   CHO_DONG_CAPA         ⏳ khâu đã khoá lại trong CAPA, không còn khâu trước chờ — chờ đánh giá hiệu lực/đóng CAPA.
+# Điều kiện (fail-closed): MỌI lý do 🔴 của khoá là «CAPA <mã> …» của CAPA CHƯA đóng (không DONG/HUY) mà CAPA đó LIỆT KÊ
+# khâu này (`khau_phai_mo_lai` ∪ `pham_vi.cong` ∪ khoá của `ly_do_khong_mo` — khâu người đã xét là không phải mở lại).
+# Còn lý do khác · CAPA không liệt kê khâu · CAPA đã đóng (lý do khâu trước còn hỏng là lý do khác) · không đo được CAPA
+# hoặc vết kiểm toán ⇒ giữ KHOA_KHONG_DAT 🔴.
+LOAI_THEO_CAPA = ("CHO_KHAU_TRUOC_CAPA", "PHAI_MO_LAI_THEO_CAPA", "CHO_DONG_CAPA")
+_CAPA_DA_DONG = ("DONG", "HUY")
+_LY_DO_CAPA = re.compile(r"^\[ba_truc\] CAPA (\S+) \(")
+
+
+def capa_chua_dong_theo_khau(qd: Path) -> Dict[str, Dict[str, List[str]]]:
+    """{mã: {"khau": khâu CAPA liệt kê, "chua_mo": khâu phải mở lại mà chưa mở, "khong_mo": khâu người đã xét không phải
+    mở lại}} của mọi CAPA CHƯA đóng. Bản ghi CAPA hỏng / vết kiểm toán hỏng ⇒ ValueError (người gọi: không phân loại
+    lại — khoá giữ 🔴, lỗi thành ⚪)."""
+    import capa as CP  # noqa: PLC0415 — nhập muộn (kéo theo so_khoa, vet_kiem_toan)
+    import vet_kiem_toan as V  # noqa: PLC0415
+
+    ds = CP.ds_capa(qd)
+    hong = [str(c.get("ma")) for c in ds if c.get("_hong")]
+    if hong:
+        raise ValueError(f"bản ghi CAPA hỏng ({', '.join(hong)})")
+    mo = [c for c in ds if c.get("trang_thai") not in _CAPA_DA_DONG]
+    if not mo:
+        return {}
+    ok, loi, _ = V.kiem_chuoi(qd)
+    if not ok:
+        raise ValueError(f"vết kiểm toán hỏng ({loi[0] if loi else '?'}) — không đo được khâu đã mở theo CAPA")
+    su_kien = V.doc(qd)
+    ra: Dict[str, Dict[str, List[str]]] = {}
+    for c in mo:
+        ah = c.get("anh_huong") if isinstance(c.get("anh_huong"), dict) else {}
+        khong_mo = [g for g in (ah.get("ly_do_khong_mo") or {}) if g in Q.CONG]
+        khau = set(ah.get("khau_phai_mo_lai") or []) | set((c.get("pham_vi") or {}).get("cong") or []) | set(khong_mo)
+        ra[str(c.get("ma"))] = {"khau": sorted((g for g in khau if g in Q.CONG), key=_so_cong),
+                                "chua_mo": CP.khau_chua_mo_theo_capa(qd, c, su_kien), "khong_mo": khong_mo}
+    return ra
+
+
+def _cho_khoa_lai(h: str, ma: str, c: Dict[str, List[str]], cong_so: Dict[str, Any]) -> bool:
+    """Khâu `h` của CAPA `ma` CHƯA khoá lại xong: phải mở lại mà chưa mở · đang mở bởi chính CAPA · chưa có trong sổ."""
+    if h in c["chua_mo"]:
+        return True
+    e = cong_so.get(h)
+    if isinstance(e, dict):
+        return str(e.get("mo_boi_capa") or "") == ma
+    return h not in c["khong_mo"]
+
+
+def phan_loai_theo_capa(gate: str, do: Sequence[str], capa: Dict[str, Dict[str, List[str]]],
+                        cong_so: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Hàm thuần: khoá `gate` (KHOA_KHONG_DAT) mà MỌI lý do 🔴 quy được cho CAPA chưa đóng có liệt kê `gate` ⇒ phân loại
+    theo CAPA (xem khối chú thích trên); không thoả ⇒ None (giữ 🔴)."""
+    if not do:
+        return None
+    ma_ly: List[str] = []
+    for v in do:
+        m = _LY_DO_CAPA.match(str(v))
+        if not m or m.group(1) not in capa or gate not in capa[m.group(1)]["khau"]:
+            return None
+        ma_ly.append(m.group(1))
+    ma_ly = sorted(set(ma_ly))
+    truoc = sorted({h for ma in ma_ly for h in capa[ma]["khau"]
+                    if _so_cong(h) < _so_cong(gate) and _cho_khoa_lai(h, ma, capa[ma], cong_so)}, key=_so_cong)
+    tu_mo_lai = any(gate in capa[ma]["chua_mo"] for ma in ma_ly)
+    ten = ", ".join(ma_ly)
+    if truoc:
+        loai = "CHO_KHAU_TRUOC_CAPA"
+        ghi = (f"chờ khâu trước khoá lại ({ten}: {', '.join(truoc)}) — không mở CAPA mới; chấm lại khoá này sau khi "
+               "khâu trước khoá lại" + ("; sau đó khâu này cũng phải mở lại theo CAPA" if tu_mo_lai else ""))
+    elif tu_mo_lai:
+        loai = "PHAI_MO_LAI_THEO_CAPA"
+        ghi = f"{ten} khai khâu này PHẢI MỞ LẠI mà chưa mở — việc hệ: `so_khoa.py mo` theo {ten} (không mở CAPA mới)"
+    else:
+        loai = "CHO_DONG_CAPA"
+        ghi = f"đã khoá lại trong {ten} — chờ đánh giá hiệu lực và đóng CAPA (không mở CAPA mới)"
+    return {"loai": loai, "capa": ma_ly, "khau_truoc": truoc, "phai_mo_lai": tu_mo_lai, "ghi_chu": ghi}
+
+
 def kiem_toan_de_tai(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = None,
                      trang_thai: Optional[Callable[[str, Path], Dict[str, bool]]] = None) -> Dict[str, Any]:
     """Chấm chuẩn khoá cho MỌI khoá hiện có của một đề tài. Không ghi gì."""
@@ -464,6 +554,11 @@ def kiem_toan_de_tai(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = N
     khau = sorted(set(cong_so) | {g for g, v in song.items() if v}, key=_so_cong)
     capa_khau = sorted({str(e.get("mo_boi_capa")) for e in cong_so.values() if isinstance(e, dict)
                         and e.get("mo_boi_capa")})
+    try:
+        capa_cd = capa_chua_dong_theo_khau(qd)
+    except Exception as exc:  # noqa: BLE001 — không đo được CAPA ⇒ không phân loại lại (khoá giữ 🔴), báo ⚪
+        capa_cd = {}
+        loi.append(f"không đo được CAPA chưa đóng theo khâu: {type(exc).__name__}: {str(exc)[:160]}")
     ra: List[Dict[str, Any]] = []
     for g in khau:
         e = cong_so.get(g) or {}
@@ -480,10 +575,13 @@ def kiem_toan_de_tai(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = N
             kq["loai"] = "KHOA_SONG_CHUA_VAO_SO"
         else:
             kq["loai"] = {DAT: "KHOA_DAT", CHUA_DAT: "KHOA_KHONG_DAT", CHUA_DO: "KHOA_CON_CHUA_DO"}[kq["ket"]]
+            pl = phan_loai_theo_capa(g, kq["do"], capa_cd, cong_so) if kq["loai"] == "KHOA_KHONG_DAT" else None
+            if pl:
+                kq["loai"], kq["theo_capa"] = pl["loai"], pl  # `ket`/`do` giữ nguyên — không nới chuẩn
         ra.append(kq)
     dem = {k: sum(1 for x in ra if x["loai"] == k) for k in
            ("KHOA_DAT", "KHOA_KHONG_DAT", "KHOA_CON_CHUA_DO", "DANG_MO_CO_KIEM_SOAT", "KHOA_SONG_CHUA_VAO_SO",
-            "TU_CHOI_KHOA")}
+            "TU_CHOI_KHOA", *LOAI_THEO_CAPA)}
     return {"study": study, "luc": Q.bay_gio(), "khau": ra, "dem": dem, "loi": loi}
 
 
@@ -494,11 +592,13 @@ BIEU_TUONG[CON_VIEC_MO] = "🟡"
 def ket_de_tai(kt: Dict[str, Any]) -> str:
     """Kết luận kiểm toán một đề tài: khoá (không mở bởi CAPA) không đạt ⇒ CHUA_DAT; còn ⚪ hoặc lỗi đo ⇒ CHUA_DO; khoá
     hiện có đều đạt nhưng khâu đang mở có kiểm soát (hoặc bị sổ khoá từ chối khoá) chưa đủ chuẩn để khoá ⇒ CON_VIEC_MO;
-    còn lại DAT."""
-    khoa = [x for x in kt["khau"] if x["loai"] not in ("DANG_MO_CO_KIEM_SOAT", "TU_CHOI_KHOA")]
+    còn lại DAT. Khoá chỉ hỏng vì CAPA chưa đóng có liệt kê khâu (`LOAI_THEO_CAPA`, 08/12/2026) là việc CAPA đang quản ⇒
+    không tính CHUA_DAT của đề tài, nhưng ô ⚪ của nó VẪN tính CHUA_DO (không giấu phần chưa đo)."""
+    theo_capa = [x for x in kt["khau"] if x["loai"] in LOAI_THEO_CAPA]
+    khoa = [x for x in kt["khau"] if x["loai"] not in ("DANG_MO_CO_KIEM_SOAT", "TU_CHOI_KHOA", *LOAI_THEO_CAPA)]
     if any(x["ket"] == CHUA_DAT for x in khoa):
         return CHUA_DAT
-    if kt["loi"] or any(x["ket"] == CHUA_DO for x in khoa):
+    if kt["loi"] or any(x["ket"] == CHUA_DO for x in khoa) or any(x.get("chua_do") for x in theo_capa):
         return CHUA_DO
     if any(x["ket"] != DAT for x in kt["khau"]):
         return CON_VIEC_MO
@@ -539,7 +639,10 @@ _NHAN_LOAI = {"KHOA_DAT": "🟢 khoá đạt chuẩn",
               "DANG_MO_CO_KIEM_SOAT": "🟡 đang mở có kiểm soát — các mục dưới phải xong trước khi khoá lại",
               "KHOA_SONG_CHUA_VAO_SO": "🟡 chấm sống đang khoá nhưng chưa vào sổ khoá",
               "TU_CHOI_KHOA": "🟡 sổ khoá TỪ CHỐI khoá vì chuẩn chưa đạt — hệ làm cho đạt mọi chuẩn rồi "
-                              "`so_khoa.py chup`"}
+                              "`so_khoa.py chup`",
+              "CHO_KHAU_TRUOC_CAPA": "⏳ chờ khâu trước khoá lại trong CAPA đang mở — không mở CAPA mới",
+              "PHAI_MO_LAI_THEO_CAPA": "🟡 CAPA đang mở khai khâu này PHẢI MỞ LẠI mà chưa mở — việc hệ theo CAPA đó",
+              "CHO_DONG_CAPA": "⏳ đã khoá lại trong CAPA đang mở — chờ đánh giá hiệu lực/đóng CAPA"}
 
 
 def in_kiem_toan(kt: Dict[str, Any]) -> str:
@@ -548,7 +651,10 @@ def in_kiem_toan(kt: Dict[str, Any]) -> str:
     for x in kt["khau"]:
         dong.append(f"  {x['gate']} — {_NHAN_LOAI[x['loai']]} (chuẩn: {x['ket']}"
                     + (f"; phiên bản v{x['phien_ban']}" if x.get("phien_ban") else "") + ")")
-        dong += [f"      🔴 {v}" for v in x["do"]] + [f"      ⚪ {v}" for v in x["chua_do"]]
+        if x.get("theo_capa"):
+            dong.append(f"      {_NHAN_LOAI[x['loai']][:1]} {x['theo_capa']['ghi_chu']}")
+        dau = "      ↳ lý do (CAPA đang quản) " if x.get("theo_capa") else "      🔴 "
+        dong += [f"{dau}{v}" for v in x["do"]] + [f"      ⚪ {v}" for v in x["chua_do"]]
         dong += [f"      · {v}" for t in TRUC for v in x["truc"][t].get("ghi_chu") or [] if v.startswith("chờ")]
     return "\n".join(dong)
 
