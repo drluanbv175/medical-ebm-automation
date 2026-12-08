@@ -377,7 +377,8 @@ HOP_DONG_VAO: Dict[str, Dict[str, Truong]] = {
     "G0": {
         "question_type": Truong("lua_chon", chuan_hoa=_chuan_question_type, can_cu="skill_standards",
                                 hop_le="treatment/diagnosis/prognosis/harm/descriptive/qualitative/sr/"
-                                       "prediction_model (bí danh: therapy, etiology…)"),
+                                       "prediction_model/economic/measurement/screening "
+                                       "(bí danh: therapy, etiology, kinh_te, psychometric, sang_loc…)"),
         "test_type": Truong("lua_chon", chuan_hoa=_chuan_test_type, can_cu="g0_quality_gate._TEST_TYPES",
                             hop_le="superiority/non_inferiority/equivalence/descriptive"),
         "pico_confirmed": _CO, "evidence_reviewed_confirmed": _CO,

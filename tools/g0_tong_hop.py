@@ -31,7 +31,12 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 TEP_TONG_HOP = "G0_TONG_HOP_BANG_CHUNG_{study}.json"
 TEP_KHOANG_TRONG = "G0_KHOANG_TRONG_{study}.json"
 SCHEMA_TONG_HOP = "g0/tong_hop_bang_chung/v1"
-SCHEMA_KHOANG_TRONG = "g0/khoang_trong/v1"
+#: 08/12/2026 (bác sĩ duyệt phương án (b) của gói đánh giá G0, phần (i)): T4 bản v2 thêm đặc trưng khoảng trống theo
+#: PICOS + bối cảnh, LÝ DO khoảng trống theo khung Robinson 2011 và tổng quan hệ thống làm nền (Lund 2016). Tệp v1 vẫn
+#: ĐỌC được nhưng không đạt kiểm — phải soạn lại theo v2 (phiên bản G0 đã khoá trước ngày hiệu lực: xem
+#: `g0_quality_gate.TIEU_CHI_CHUAN_MOI`).
+SCHEMA_KHOANG_TRONG = "g0/khoang_trong/v2"
+SCHEMA_KHOANG_TRONG_CU = ("g0/khoang_trong/v1",)
 
 LIEN_QUAN = ("truc_tiep", "gian_tiep", "khong")
 NHAN_LIEN_QUAN = {"truc_tiep": "trực tiếp", "gian_tiep": "gián tiếp", "khong": "không liên quan"}
@@ -73,6 +78,16 @@ def thang_lien_quan() -> str:
     muc = "\n".join(f"- {k} ({NHAN_LIEN_QUAN[k]}): {v};" for k, v in DINH_NGHIA_LIEN_QUAN.items())
     return muc + "\nNguyên tắc áp dụng:\n" + "\n".join(f"  · {x};" for x in NGUYEN_TAC_AP_DUNG)
 LOAI_KHOANG_TRONG = ("bang_chung", "quan_the", "boi_canh", "phuong_phap", "cong_cu_do", "ket_cuc", "cap_nhat")
+#: Robinson KA, Saldanha IJ, McKoy NA. J Clin Epidemiol 2011;64(12):1325-30 (PMID 21937195,
+#: doi:10.1016/j.jclinepi.2011.06.009): khoảng trống được ĐẶC TRƯNG bằng các phần tử PICOS (kèm bối cảnh) và nêu
+#: LÝ DO nó tồn tại theo bốn nhóm.
+DAC_TRUNG_PICOS = ("quan_the", "can_thiep_phoi_nhiem", "so_sanh", "ket_cuc", "thiet_ke", "boi_canh")
+LY_DO_KHOANG_TRONG = {
+    "thieu_hoac_khong_chinh_xac": "thông tin thiếu hoặc không chính xác (insufficient or imprecise information)",
+    "sai_lech": "thông tin bị sai lệch (biased information)",
+    "khong_nhat_quan": "không nhất quán hoặc chưa rõ có nhất quán (inconsistency or unknown consistency)",
+    "khong_dung_thong_tin": "không đúng thông tin cần (not the right information)",
+}
 MUC_NOVELTY = ("moi_hoan_toan", "mo_rong_boi_canh", "nhan_rong_co_kiem_chung", "cap_nhat", "trung_lap")
 TRANG_THAI_NGUON = ("day_du", "partial", "chua_tra", "khong_ap_dung")
 NGUON_BAT_BUOC = ("pubmed", "clinicaltrials_gov", "who_ictrp")
@@ -338,13 +353,112 @@ def kiem_tong_hop(du_lieu: Any, all_pmids: Iterable[Any], khong_loc: Optional[Di
     return loi
 
 
-def kiem_khoang_trong(du_lieu: Any) -> List[str]:
-    """G0-T4 — lỗi cấu trúc của `G0_KHOANG_TRONG_<mã>.json` (rỗng = đạt)."""
+def pmid_da_sang(du_lieu_t3: Any) -> List[str]:
+    """PMID đã được sàng ở T3: bảng sàng lọc nền G0 + nguồn bổ sung (đúng dạng, bỏ trùng, sắp xếp)."""
+    if not isinstance(du_lieu_t3, dict):
+        return []
+    ra = set()
+    for khoa in ("sang_loc", "nguon_bo_sung"):
+        ds = du_lieu_t3.get(khoa)
+        for bai in ds if isinstance(ds, list) else []:
+            pm = _chuoi(str(bai.get("pmid") or "")) if isinstance(bai, dict) else ""
+            if _PMID.match(pm):
+                ra.add(pm)
+    return sorted(ra)
+
+
+def _kiem_ly_do_robinson(du_lieu: Dict[str, Any], nhan: str, loi: List[str],
+                         pmid_t3: Optional[Iterable[Any]]) -> None:
+    """Ba khối của T4 v2 (08/12/2026): đặc trưng PICOS · lý do Robinson · tổng quan hệ thống làm nền."""
+    dt = du_lieu.get("dac_trung_picos")
+    if not isinstance(dt, dict) or not dt:
+        loi.append(f"{nhan}: «dac_trung_picos» cần object nêu khoảng trống nằm ở phần tử nào ⊆ "
+                   f"{', '.join(DAC_TRUNG_PICOS)} (Robinson 2011 — PICOS kèm bối cảnh)")
+    else:
+        la = sorted(k for k in dt if k not in DAC_TRUNG_PICOS)
+        if la:
+            loi.append(f"{nhan}: «dac_trung_picos» có khoá lạ {', '.join(la)} — chỉ dùng {', '.join(DAC_TRUNG_PICOS)}")
+        rong = sorted(k for k in dt if k in DAC_TRUNG_PICOS and not _chuoi(dt.get(k)))
+        if rong:
+            loi.append(f"{nhan}: «dac_trung_picos» có phần tử không có nội dung: {', '.join(rong)}")
+    ld = du_lieu.get("ly_do_khoang_trong")
+    if not isinstance(ld, list) or not ld:
+        loi.append(f"{nhan}: «ly_do_khoang_trong» cần danh sách ≥ 1 {{ly_do, giai_thich}} với ly_do ∈ "
+                   f"{', '.join(LY_DO_KHOANG_TRONG)} (bốn nhóm lý do của Robinson 2011, PMID 21937195)")
+        ld = []
+    da_co: List[str] = []
+    for i, m in enumerate(ld, 1):
+        if not isinstance(m, dict):
+            loi.append(f"{nhan}: ly_do_khoang_trong[{i}] không phải object")
+            continue
+        if m.get("ly_do") not in LY_DO_KHOANG_TRONG:
+            loi.append(f"{nhan}: ly_do_khoang_trong[{i}].ly_do phải ∈ {', '.join(LY_DO_KHOANG_TRONG)}")
+        elif m["ly_do"] in da_co:
+            loi.append(f"{nhan}: ly_do_khoang_trong — «{m['ly_do']}» khai hai lần")
+        else:
+            da_co.append(m["ly_do"])
+        if not _chuoi(m.get("giai_thich")):
+            loi.append(f"{nhan}: ly_do_khoang_trong[{i}] thiếu «giai_thich» (vì sao bằng chứng hiện có chưa đủ ở điểm "
+                       "này)")
+    tq = du_lieu.get("tong_quan_lam_nen")
+    pm = tq.get("pmid") if isinstance(tq, dict) else None
+    kc = _chuoi(tq.get("khong_co")) if isinstance(tq, dict) else ""
+    if not isinstance(tq, dict) or (pm is None) == (not kc):
+        loi.append(f"{nhan}: «tong_quan_lam_nen» cần ĐÚNG MỘT trong hai: {{pmid: [PMID tổng quan hệ thống đã đọc]}} "
+                   "hoặc {khong_co: «phạm vi đã tra mà không thấy tổng quan hệ thống»} — câu hỏi mới phải dựa trên "
+                   "tổng quan hiện có (Lund 2016, PMID 27797786)")
+    elif pm is not None:
+        ds = pm if isinstance(pm, list) else []
+        sai = [str(x) for x in ds if not (isinstance(x, str) and _PMID.match(x.strip()))]
+        if not ds or sai:
+            loi.append(f"{nhan}: «tong_quan_lam_nen.pmid» cần danh sách ≥ 1 PMID đúng dạng"
+                       + (f" (sai: {', '.join(sai[:5])})" if sai else ""))
+        elif pmid_t3 is not None:
+            ngoai = sorted({x.strip() for x in ds} - {str(x) for x in pmid_t3})
+            if ngoai:
+                loi.append(f"{nhan}: tổng quan làm nền PMID {', '.join(ngoai[:5])} chưa được sàng ở T3 "
+                           "(G0_TONG_HOP_BANG_CHUNG) — đọc và ghi vào «sang_loc»/«nguon_bo_sung» trước")
+
+
+def doc_khong_loc(out_dir: Path) -> Optional[Dict[str, Any]]:
+    """Nhánh KHÔNG lọc của `G0_pubmed_raw.json` (None nếu vắng/hỏng) — dùng chung cho bộ chấm G0 và hội đồng."""
+    try:
+        raw = json.loads((Path(out_dir) / "G0_pubmed_raw.json").read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    nhanh = (raw.get("search_provenance") or {}).get("nhanh") if isinstance(raw, dict) else None
+    if not isinstance(nhanh, dict):
+        return None
+    return nhanh.get("khong_loc") or None
+
+
+def kiem_t3_t4(out_dir: Path, study: str, all_pmids: Iterable[Any]) -> Tuple[List[str], List[str]]:
+    """(lỗi T3, lỗi T4) cho G0-AUTO-09 — tệp VẮNG là lỗi (khác bảng trách nhiệm của hội đồng, nơi vắng là «thiếu đầu
+    ra» báo riêng): cổng không được PASS khi chưa ai đọc bài và chưa ai phân tích khoảng trống."""
+    t3, loi3 = doc(out_dir, TEP_TONG_HOP, study)
+    t4, loi4 = doc(out_dir, TEP_KHOANG_TRONG, study)
+    l3 = [loi3] if loi3 else ([f"thiếu {TEP_TONG_HOP.format(study=study)} (G0-T3 — agent tong-quan-y-van)"]
+                              if t3 is None else kiem_tong_hop(t3, all_pmids, doc_khong_loc(out_dir)))
+    l4 = [loi4] if loi4 else ([f"thiếu {TEP_KHOANG_TRONG.format(study=study)} (G0-T4 — agent khoang-trong-nghien-cuu)"]
+                              if t4 is None else kiem_khoang_trong(t4, pmid_da_sang(t3) if t3 is not None else None))
+    return l3, l4
+
+
+def kiem_khoang_trong(du_lieu: Any, pmid_t3: Optional[Iterable[Any]] = None) -> List[str]:
+    """G0-T4 — lỗi cấu trúc của `G0_KHOANG_TRONG_<mã>.json` (rỗng = đạt).
+
+    `pmid_t3` = tập PMID đã sàng ở T3 (sàng lọc + nguồn bổ sung, `pmid_da_sang`); có thì mọi tổng quan hệ thống
+    làm nền khai ở T4 phải nằm trong tập đó (đã được đọc), không phải PMID nhớ."""
     nhan = "khoảng trống G0-T4"
     if not isinstance(du_lieu, dict):
         return [f"{nhan}: không phải object JSON"]
     loi: List[str] = []
+    if du_lieu.get("schema") in SCHEMA_KHOANG_TRONG_CU:
+        loi.append(f"{nhan}: tệp theo chuẩn cũ «{du_lieu.get('schema')}» — soạn lại theo «{SCHEMA_KHOANG_TRONG}»: "
+                   "thêm «dac_trung_picos», «ly_do_khoang_trong» (khung Robinson 2011, PMID 21937195) và "
+                   "«tong_quan_lam_nen» (Lund 2016, PMID 27797786)")
     _kiem_dau(du_lieu, SCHEMA_KHOANG_TRONG, nhan, loi)
+    _kiem_ly_do_robinson(du_lieu, nhan, loi, pmid_t3)
     gl = du_lieu.get("guideline_lien_quan")
     if not isinstance(gl, list) or not gl:
         loi.append(f"{nhan}: «guideline_lien_quan» cần ≥ 1 dòng (kể cả văn bản quy phạm trong nước không lập chỉ "
@@ -463,7 +577,8 @@ def khoi_khoang_trong(out_dir: Optional[Path], study: str) -> str:
                 "trong nước không lập chỉ mục PubMed), phát biểu khoảng trống 1–2 câu + loại, mức tính mới + ý nghĩa, "
                 "trạng thái từng nguồn tra, nháp lý do FINER. Khuôn và bộ kiểm: `tools/g0_tong_hop.py`."
                 + (f"\n> ⚠ {loi_doc}" if loi_doc else "") + "\n")
-    loi = kiem_khoang_trong(du_lieu)
+    t3, _ = doc(out_dir, TEP_TONG_HOP, study) if out_dir else (None, None)
+    loi = kiem_khoang_trong(du_lieu, pmid_da_sang(t3) if t3 is not None else None)
     ra = [f"Nguồn: `{ten}` — soạn bởi `{_o(du_lieu.get('nguoi_soan'))}` ngày {_o(du_lieu.get('ngay_soan'))}. "
           "**ĐỀ XUẤT — PI duyệt; nơi chốt là `gate_params.G0.novelty_justification`.**", "",
           "**Guideline / văn bản quy phạm liên quan:**", "",
@@ -479,6 +594,22 @@ def khoi_khoang_trong(out_dir: Optional[Path], study: str) -> str:
            f"**Loại khoảng trống:** {', '.join(_o(x) for x in du_lieu.get('loai_khoang_trong') or []) or '—'}", "",
            f"**Mức tính mới:** {_o(nv.get('muc'))} — {_o(nv.get('y_nghia'))}", "",
            "**Trạng thái nguồn đã tra:** " + " · ".join(f"{k}={_o(v)}" for k, v in tt.items())]
+    # 08/12/2026 (T4 v2): đặc trưng PICOS + lý do Robinson + tổng quan làm nền — PI đọc ĐÚNG lý do của khoảng trống.
+    dt = du_lieu.get("dac_trung_picos") if isinstance(du_lieu.get("dac_trung_picos"), dict) else {}
+    if dt:
+        ra += ["", "**Khoảng trống nằm ở (PICOS + bối cảnh — Robinson 2011):** "
+               + " · ".join(f"{k}: {_o(v)}" for k, v in dt.items())]
+    ld = [m for m in du_lieu.get("ly_do_khoang_trong") or [] if isinstance(m, dict)] \
+        if isinstance(du_lieu.get("ly_do_khoang_trong"), list) else []
+    if ld:
+        ra += ["", "**Lý do khoảng trống (bốn nhóm của Robinson 2011, PMID 21937195):**", ""]
+        ra += [f"- {_o(LY_DO_KHOANG_TRONG.get(m.get('ly_do'), m.get('ly_do')))}: {_o(m.get('giai_thich'))}"
+               for m in ld]
+    tq = du_lieu.get("tong_quan_lam_nen") if isinstance(du_lieu.get("tong_quan_lam_nen"), dict) else {}
+    if tq:
+        ra += ["", "**Tổng quan hệ thống làm nền (Lund 2016, PMID 27797786):** "
+               + (", ".join(f"PMID {_o(x)}" for x in tq.get("pmid") or []) if tq.get("pmid")
+                  else f"không thấy — {_o(tq.get('khong_co'))}")]
     if _chuoi(du_lieu.get("ghi_chu_trang_thai_nguon")):
         ra += ["", f"**Ghi chú nguồn:** {_o(du_lieu.get('ghi_chu_trang_thai_nguon'))}"]
     if loi:

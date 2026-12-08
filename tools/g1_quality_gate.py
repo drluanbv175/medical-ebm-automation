@@ -330,6 +330,14 @@ _THIET_KE_HOP_LE_THEO_CAU_HOI: Dict[str, frozenset] = {
     "descriptive": frozenset({"cross_sectional", "cohort", "qualitative", "sr_ma"}),
     "qualitative": frozenset({"qualitative"}),
     "prediction_model": frozenset({"prediction", "cohort"}),
+    # M3 08/12/2026. Kinh tế y tế: đánh giá lồng trong RCT/thuần tập hoặc tổng quan các đánh giá kinh tế (CHEERS 2022,
+    # PMID 35017145); mô hình quyết định thuần tuý nằm ngoài 8 mã chuỗi ⇒ PI ghim + giải trình. Thuộc tính đo lường
+    # (COSMIN, PMID 20494804): cắt ngang (hiệu lực, nhất quán nội tại) hoặc thuần tập lặp đo (độ tin cậy test–retest,
+    # độ đáp ứng). Sàng lọc: RCT/thuần tập/bệnh–chứng cho hiệu quả chương trình, nghiên cứu chẩn đoán cho độ chính xác
+    # của test sàng lọc, tổng quan cho cả hai (Andermann 2008, PMID 18438522).
+    "economic": frozenset({"rct", "cohort", "sr_ma"}),
+    "measurement": frozenset({"cross_sectional", "cohort"}),
+    "screening": frozenset({"rct", "cohort", "case_control", "diagnostic", "sr_ma"}),
 }
 
 
@@ -1563,6 +1571,13 @@ def evaluate_g1_quality(
     if not hop_le:
         tk_status = "PASS"
         tk_evidence = "G0 chưa khai loại câu hỏi — không đối chiếu được (G1-AUTO-01 đã giữ G1 chờ G0 chốt)"
+    elif internal in hop_le and qt_g0 == "economic" and not _present(
+            (gp_all.get("G1") if isinstance(gp_all.get("G1"), Mapping) else {}).get("economic_evaluation")):
+        # M3 08/12/2026: câu hỏi KINH TẾ Y TẾ chỉ được trả lời khi G1 khai cấu phần đánh giá kinh tế — không có khối
+        # này thì SAP §16 không sinh (run_g4_auto), G6 không có ICER/CEAC: thiết kế đúng nhóm vẫn chưa hợp câu hỏi.
+        tk_status = "REVIEW"
+        tk_evidence = (f"thiết kế «{internal}» hợp nhóm của loại câu hỏi G0 «economic» nhưng G1 CHƯA khai "
+                       "gate_params.G1.economic_evaluation — câu hỏi kinh tế chưa có cấu phần trả lời (CHEERS 2022)")
     elif internal in hop_le:
         tk_status, tk_evidence = "PASS", f"thiết kế «{internal}» hợp với loại câu hỏi G0 «{qt_g0}»"
     elif pi_da_ghim:
@@ -1579,7 +1594,8 @@ def evaluate_g1_quality(
         tk_status,
         tk_evidence,
         "Chạy lại G1 để suy lại theo loại câu hỏi G0; hoặc PI sửa question_type ở G0, hoặc ghim gate_params.G1.design "
-        "(hoặc study_meta.design_code kèm design_code_nguon=\"PI\") — PI giải trình nếu cố ý chọn thiết kế ngoài nhóm.",
+        "(hoặc study_meta.design_code kèm design_code_nguon=\"PI\") — PI giải trình nếu cố ý chọn thiết kế ngoài nhóm. "
+        "Câu hỏi kinh tế y tế: khai gate_params.G1.economic_evaluation (CHEERS 2022).",
     ))
 
     annex2 = A2X.evaluate(meta, internal, "G1")
