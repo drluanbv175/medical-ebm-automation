@@ -236,6 +236,7 @@ def test_kiem_khoang_trong_hop_le_va_tung_vi_pham():
         # T4 v2 (08/12/2026)
         "lược đồ v1 cũ": lambda d: d.update(schema="g0/khoang_trong/v1"),
         "thiếu đặc trưng PICOS": lambda d: d.pop("dac_trung_picos"),
+        "đặc trưng PICOS object rỗng": lambda d: d.update(dac_trung_picos={}),
         "đặc trưng PICOS khoá lạ": lambda d: d["dac_trung_picos"].update(dan_so="x"),
         "đặc trưng PICOS rỗng nội dung": lambda d: d["dac_trung_picos"].update(ket_cuc=" "),
         "thiếu lý do Robinson": lambda d: d.update(ly_do_khoang_trong=[]),
