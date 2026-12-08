@@ -109,6 +109,10 @@ STATUS_LOCKED = "PASS_G4_SAP_LOCKED"
 # Mục SAP thành bắt buộc từ 04/10/2026 (soát từng cổng) — SAP đã ký trước mốc đó không bị hạ cấp vì các mục này:
 # §4/§9 (mọi thiết kế) và §13/§14/§15 (RCT — QĐ-1, G4-02).
 _G4_MUC_BAT_BUOC_TU_20261004 = frozenset({"§4", "§9", "§13", "§14", "§15"})
+# 08/12/2026: §19 (mục Gamble 2017/Hiemstra 2019 chưa có chỗ ở §1–§18 — tools/g4_khung_gamble.py) bắt buộc với RCT và
+# thiết kế quan sát. Cùng nguyên tắc: SAP đã ký trước mốc mà thiếu §19 thì hiện REVIEW, KHÔNG hạ cấp quyết định đã ký.
+_G4_MUC_BAT_BUOC_TU_20261208 = frozenset({"§19"})
+_G4_MUC_BAT_BUOC_SAU_KY = _G4_MUC_BAT_BUOC_TU_20261004 | _G4_MUC_BAT_BUOC_TU_20261208
 
 # VÁ 04/10/2026 (soát từng cổng, G4-03/G1-08): 5 thuộc tính estimand ICH E9(R1) — CÙNG tên khoá với
 # gate_params.G1.estimand (gate_contract._GATE_PARAMS_SKELETON) và g1_quality_gate._estimand_complete.
@@ -1249,12 +1253,13 @@ def evaluate_g4_quality(
     if still_draft is None:
         placeholder_status = "REVIEW"
         placeholder_evidence = "không import được approve_gate._g4_sections_still_draft để kiểm"
-    elif still_draft and ledger_signed and all(m.split()[0] in _G4_MUC_BAT_BUOC_TU_20261004 for m in still_draft):
+    elif still_draft and ledger_signed and all(m.split()[0] in _G4_MUC_BAT_BUOC_SAU_KY for m in still_draft):
         placeholder_status = "REVIEW"
         auto10_khong_ha_cap = True
         placeholder_evidence = (
             f"SAP đã ký sổ cái nhưng còn ô trống/vắng ở: {', '.join(still_draft)} — các mục này mới thành bắt "
-            "buộc từ 04/10/2026, không hạ cấp quyết định đã ký; điền qua sửa đổi SAP (amendment) nếu cần"
+            "buộc sau khi ký (§4/§9/§13–§15 từ 04/10/2026; §19 Gamble từ 08/12/2026), không hạ cấp quyết định đã "
+            "ký; điền qua sửa đổi SAP (amendment) nếu cần"
         )
     elif still_draft:
         placeholder_status = "REVIEW"
@@ -1284,11 +1289,12 @@ def evaluate_g4_quality(
     automatic.append(_criterion(
         "G4-AUTO-10",
         "Mục bắt buộc có mặt và không còn ô trống (§1/§2/§4/§5/§9/§10; RCT thêm §13/§14/§15; đánh giá kinh tế "
-        "thêm §16)",
+        "thêm §16; RCT và quan sát thêm §19 Gamble 2017 đủ từng dòng)",
         placeholder_status,
         placeholder_evidence,
-        "Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15 — approve_gate.py cũng từ chối "
-        "ký khi mục bắt buộc còn ô trống hoặc vắng.",
+        "Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15, RCT và quan sát thêm §19 "
+        "(SAP sinh trước 08/12/2026 chưa có §19 ⇒ sinh lại bằng run_g4_auto.py) — approve_gate.py cũng từ chối ký khi "
+        "mục bắt buộc còn ô trống hoặc vắng.",
     ))
 
     # ── G4-AUTO-11 — kết cục chính §2 khớp câu hỏi nghiên cứu gốc ──────────

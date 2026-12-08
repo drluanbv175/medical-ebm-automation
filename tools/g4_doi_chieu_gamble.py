@@ -38,6 +38,10 @@ from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tools"))
+# Nhóm thiết kế là MỘT nguồn với khuôn §19 và chốt ký (08/12/2026) — tái xuất để mã/test cũ dùng tên cũ.
+from g4_khung_gamble import NHOM, THIET_KE_THEO_NHOM, nhom_cua_thiet_ke  # noqa: E402,F401
+
 MA_TRAN_MAC_DINH = REPO / "config" / "g4_gamble_2017_ma_tran.json"
 TEP_BO_CHAM = "tools/g4_quality_gate.py"
 TEP_KHUON_MAC_DINH = "tools/run_g4_auto.py"
@@ -60,8 +64,6 @@ KHONG_AP_DUNG_RCT = frozenset({MA_NHIEU_HIEMSTRA})
 
 CO_CHOT, MOT_PHAN, CO_KHUON, CHUA_PHU, KHONG_AP_DUNG = "CO_CHOT", "MOT_PHAN", "CO_KHUON", "CHUA_PHU", "KHONG_AP_DUNG"
 TRANG_THAI = (CO_CHOT, MOT_PHAN, CO_KHUON, CHUA_PHU, KHONG_AP_DUNG)
-NHOM = ("rct", "quan_sat")
-THIET_KE_THEO_NHOM = {"rct": frozenset({"rct"}), "quan_sat": frozenset({"cohort", "case_control", "cross_sectional"})}
 BIEU_TUONG = {CO_CHOT: "🟢", MOT_PHAN: "🟡", CO_KHUON: "🟡", CHUA_PHU: "⚪", KHONG_AP_DUNG: "—"}
 
 
@@ -85,15 +87,6 @@ def tieu_chi_co_that(nguon_bo_cham: str) -> frozenset[str]:
     """Mã tiêu chí G4 được TẠO thật trong bộ chấm — chỉ tính lời gọi `_criterion("G4-…"`, không tính chuỗi trong
     chú thích/docstring (chốt khớp dòng thi hành, CLAUDE.md §0.8)."""
     return frozenset(re.findall(r"_criterion\(\s*\"(G4-(?:AUTO|HUMAN)-\d+)\"", nguon_bo_cham))
-
-
-def nhom_cua_thiet_ke(design_code: Any) -> Optional[str]:
-    """«rct» / «quan_sat» theo mã thiết kế; thiết kế ngoài phạm vi Gamble/Hiemstra ⇒ None."""
-    ma = str(design_code or "").strip().lower()
-    for nhom, tap in THIET_KE_THEO_NHOM.items():
-        if ma in tap:
-            return nhom
-    return None
 
 
 def _loi_o(ma: str, nhom: str, o: Any, tieu_chi: frozenset[str], doc_nguon) -> list[str]:

@@ -384,8 +384,9 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 08/12/2026: đồng bộ bản sao thiet-ke-nghien-cuu.md với nguồn gốc (tools/dong_bo_agent_y_khoa.py) — mục 3h chiến lược
 # kiểm soát nhiễu ở SAP quan sát (khoá hệ G4).
+# 08/12/2026 — thiet-ke-nghien-cuu mục 3i (§19 Gamble)
 MANIFEST_SELF_CHECK_SHA256 = (
-    "b9c1cdd304ab0b9b4c82f44e4b1ea14e147a9f16366474ee087b93cf44c85ef2"
+    "c5cbce384acbc33e8612aae2c6033411c2a54f68ffe4ea3bcd2300834be050bf"
 )
 
 MINIMUM_AGENT_COUNT = 64

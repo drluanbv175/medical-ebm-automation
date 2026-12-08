@@ -1,6 +1,6 @@
 {
- "_ghi_chu": "Đối chiếu từng mục Gamble 2017 (55 mục — JAMA 2017;318:2337, PMID 29260229, DOI 10.1001/jama.2017.18556) và mục bổ sung của Hiemstra 2019 cho SAP quan sát (BMC Med Res Methodol 2019;19:233, PMID 31818263, DOI 10.1186/s12874-019-0879-5 — Bảng 1 dựng lại trọn danh mục Gamble, có phép tác giả) với khuôn SAP (tools/run_g4_auto.py) và tiêu chí của tools/g4_quality_gate.py. Tóm tắt mục là lời của hệ, không chép nguyên văn. Trạng thái: CO_CHOT (khuôn có ô + tiêu chí G4 chặn) · MOT_PHAN (tiêu chí chỉ phủ một phần) · CO_KHUON (khuôn có ô, không tiêu chí) · CHUA_PHU (không ô, không tiêu chí) · KHONG_AP_DUNG (có căn cứ). Chỉ CO_CHOT tính là đạt. Kiểm: python3 tools/g4_doi_chieu_gamble.py",
- "phien_ban": "2026-12-08",
+ "_ghi_chu": "Đối chiếu từng mục Gamble 2017 (55 mục — JAMA 2017;318:2337, PMID 29260229, DOI 10.1001/jama.2017.18556) và mục bổ sung của Hiemstra 2019 cho SAP quan sát (BMC Med Res Methodol 2019;19:233, PMID 31818263, DOI 10.1186/s12874-019-0879-5 — Bảng 1 dựng lại trọn danh mục Gamble, có phép tác giả) với khuôn SAP (tools/run_g4_auto.py) và tiêu chí của tools/g4_quality_gate.py. Tóm tắt mục là lời của hệ, không chép nguyên văn. Trạng thái: CO_CHOT (khuôn có ô + tiêu chí G4 chặn) · MOT_PHAN (tiêu chí chỉ phủ một phần) · CO_KHUON (khuôn có ô, không tiêu chí) · CHUA_PHU (không ô, không tiêu chí) · KHONG_AP_DUNG (có căn cứ). Chỉ CO_CHOT tính là đạt. Kiểm: python3 tools/g4_doi_chieu_gamble.py Từ 08/12/2026: §19 của khuôn (tools/g4_khung_gamble.py — một nguồn cho khuôn, chốt ký approve_gate và ma trận) phủ các mục trước đây không có ô; mốc khuôn của các ô đó trỏ vào nhãn dòng ở tệp này (moc_tep).",
+ "phien_ban": "2026-12-08b",
  "pham_vi": {
   "rct": [
    "rct"
@@ -41,16 +41,32 @@
    "ten": "Trial registration number",
    "tom_tat": "Số đăng ký nghiên cứu",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "số đăng ký nằm ở hồ sơ G2 (đăng ký nghiên cứu); khuôn SAP chỉ có «Mã nghiên cứu» nội bộ, không trích số đăng ký"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Số đăng ký nghiên cứu"
+    ],
+    "ghi_chu": "§19 dòng «Số đăng ký nghiên cứu (Gamble 1b)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Số đăng ký nghiên cứu \\(Gamble 1b\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "số đăng ký nằm ở hồ sơ G2 (đăng ký nghiên cứu); khuôn SAP chỉ có «Mã nghiên cứu» nội bộ, không trích số đăng ký"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Số đăng ký nghiên cứu"
+    ],
+    "ghi_chu": "§19 dòng «Số đăng ký nghiên cứu (Gamble 1b)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Số đăng ký nghiên cứu \\(Gamble 1b\\):\\*\\*"
+    ]
    }
   },
   {
@@ -85,16 +101,32 @@
    "ten": "Protocol version",
    "tom_tat": "Viện dẫn phiên bản đề cương đang áp dụng",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng phiên bản đề cương; SAP thật C1a tự thêm ghi chú «QUAN HỆ VỚI ĐỀ CƯƠNG» bằng tay"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Phiên bản đề cương tham chiếu"
+    ],
+    "ghi_chu": "§19 dòng «Phiên bản đề cương tham chiếu (Gamble 3)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Phiên bản đề cương tham chiếu \\(Gamble 3\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng phiên bản đề cương; SAP thật C1a tự thêm ghi chú «QUAN HỆ VỚI ĐỀ CƯƠNG» bằng tay"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Phiên bản đề cương tham chiếu"
+    ],
+    "ghi_chu": "§19 dòng «Phiên bản đề cương tham chiếu (Gamble 3)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Phiên bản đề cương tham chiếu \\(Gamble 3\\):\\*\\*"
+    ]
    }
   },
   {
@@ -181,24 +213,34 @@
    "ten": "Roles and responsibility",
    "tom_tat": "Tên, đơn vị, vai của người đóng góp SAP",
    "rct": {
-    "trang_thai": "MOT_PHAN",
+    "trang_thai": "CO_CHOT",
     "chot": [
+     "G4-AUTO-10",
      "G4-HUMAN-07"
     ],
     "moc": [
-     "Người soạn"
+     "Người soạn SAP"
     ],
-    "ghi_chu": "vai người xác nhận được kiểm (G4-HUMAN-07); tên + đơn vị người soạn chỉ có cột «Người soạn», không chốt; không có ô đơn vị"
+    "ghi_chu": "§19 ô người soạn (họ tên, đơn vị, vai trò) bắt buộc (G4-AUTO-10) + vai người xác nhận được kiểm (G4-HUMAN-07)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Người soạn SAP \\(Gamble 5, 6a\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "MOT_PHAN",
+    "trang_thai": "CO_CHOT",
     "chot": [
+     "G4-AUTO-10",
      "G4-HUMAN-07"
     ],
     "moc": [
-     "Người soạn"
+     "Người soạn SAP"
     ],
-    "ghi_chu": "vai người xác nhận được kiểm (G4-HUMAN-07); tên + đơn vị người soạn chỉ có cột «Người soạn», không chốt; không có ô đơn vị"
+    "ghi_chu": "§19 ô người soạn (họ tên, đơn vị, vai trò) bắt buộc (G4-AUTO-10) + vai người xác nhận được kiểm (G4-HUMAN-07)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Người soạn SAP \\(Gamble 5, 6a\\):\\*\\*"
+    ]
    }
   },
   {
@@ -207,16 +249,32 @@
    "ten": "Signature — SAP author",
    "tom_tat": "Chữ ký người soạn SAP",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng ký của NGƯỜI SOẠN SAP; chứng chỉ khoá có «Chủ nhiệm đề tài» và «Đồng tác giả», sổ cái ký theo vai STATISTICIAN/PI"
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Người soạn SAP"
+    ],
+    "ghi_chu": "§19 có ô bắt buộc họ tên, đơn vị, vai trò người soạn (G4-AUTO-10); KHÔNG có chữ ký riêng của người soạn — chữ ký số G4 là của thống kê viên/PI (6b/6c)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Người soạn SAP \\(Gamble 5, 6a\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng ký của NGƯỜI SOẠN SAP; chứng chỉ khoá có «Chủ nhiệm đề tài» và «Đồng tác giả», sổ cái ký theo vai STATISTICIAN/PI"
+    "trang_thai": "MOT_PHAN",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Người soạn SAP"
+    ],
+    "ghi_chu": "§19 có ô bắt buộc họ tên, đơn vị, vai trò người soạn (G4-AUTO-10); KHÔNG có chữ ký riêng của người soạn — chữ ký số G4 là của thống kê viên/PI (6b/6c)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Người soạn SAP \\(Gamble 5, 6a\\):\\*\\*"
+    ]
    }
   },
   {
@@ -283,16 +341,32 @@
    "ten": "Background and rationale",
    "tom_tat": "Tóm tắt bối cảnh và lý do nghiên cứu",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn SAP không có mục bối cảnh (nằm ở đề cương G1)"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Bối cảnh và lý do"
+    ],
+    "ghi_chu": "§19 dòng «Bối cảnh và lý do (Gamble 7)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Bối cảnh và lý do \\(Gamble 7\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn SAP không có mục bối cảnh (nằm ở đề cương G1)"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Bối cảnh và lý do"
+    ],
+    "ghi_chu": "§19 dòng «Bối cảnh và lý do (Gamble 7)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Bối cảnh và lý do \\(Gamble 7\\):\\*\\*"
+    ]
    }
   },
   {
@@ -353,10 +427,18 @@
    "ten": "Randomization",
    "tom_tat": "Chi tiết ngẫu nhiên hoá (phân tầng, tối thiểu hoá)",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn RCT không có dòng ngẫu nhiên hoá (§1 chỉ trỏ đề cương §6.2 cho can thiệp/đối chứng)"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Ngẫu nhiên hoá"
+    ],
+    "ghi_chu": "§19 dòng «Ngẫu nhiên hoá (Gamble 10)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Ngẫu nhiên hoá \\(Gamble 10\\):\\*\\*"
+    ]
    },
    "quan_sat": {
     "trang_thai": "KHONG_AP_DUNG",
@@ -440,10 +522,18 @@
     "ghi_chu": "§13 bắt buộc với RCT"
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn quan sát không có dòng khai có/không phân tích lặp lại"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Phân tích giữa kỳ"
+    ],
+    "ghi_chu": "§19 dòng «Phân tích giữa kỳ (Gamble 13a, 13b, 13c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Phân tích giữa kỳ \\(Gamble 13a, 13b, 13c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -462,10 +552,18 @@
     "ghi_chu": "§13 hỏi quy tắc dừng + alpha spending"
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn quan sát không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Phân tích giữa kỳ"
+    ],
+    "ghi_chu": "§19 dòng «Phân tích giữa kỳ (Gamble 13a, 13b, 13c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Phân tích giữa kỳ \\(Gamble 13a, 13b, 13c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -485,10 +583,18 @@
     "ghi_chu": "§13 + §14 (DMC/DSMB) bắt buộc với RCT"
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn quan sát không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Phân tích giữa kỳ"
+    ],
+    "ghi_chu": "§19 dòng «Phân tích giữa kỳ (Gamble 13a, 13b, 13c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Phân tích giữa kỳ \\(Gamble 13a, 13b, 13c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -497,20 +603,32 @@
    "ten": "Timing of final analysis",
    "tom_tat": "Thời điểm phân tích cuối",
    "rct": {
-    "trang_thai": "CO_KHUON",
-    "chot": [],
-    "moc": [
-     "Chỉ sau (?:khi )?G4"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
     ],
-    "ghi_chu": "PHẦN 6 khuôn: chỉ phân tích sau khoá SAP + khoá dữ liệu (thứ tự G5→G6 do hợp đồng cổng chặn, không phải tiêu chí G4); không khai thời điểm theo độ dài theo dõi"
+    "moc": [
+     "Thời điểm phân tích cuối"
+    ],
+    "ghi_chu": "§19 dòng «Thời điểm phân tích cuối (Gamble 14)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Thời điểm phân tích cuối \\(Gamble 14\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CO_KHUON",
-    "chot": [],
-    "moc": [
-     "Chỉ sau (?:khi )?G4"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
     ],
-    "ghi_chu": "PHẦN 6 khuôn: chỉ phân tích sau khoá SAP + khoá dữ liệu (thứ tự G5→G6 do hợp đồng cổng chặn, không phải tiêu chí G4); không khai thời điểm theo độ dài theo dõi"
+    "moc": [
+     "Thời điểm phân tích cuối"
+    ],
+    "ghi_chu": "§19 dòng «Thời điểm phân tích cuối (Gamble 14)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Thời điểm phân tích cuối \\(Gamble 14\\):\\*\\*"
+    ]
    }
   },
   {
@@ -623,14 +741,18 @@
    "ten": "Adherence — definition",
    "tom_tat": "Định nghĩa tuân thủ can thiệp và mức phơi nhiễm",
    "rct": {
-    "trang_thai": "MOT_PHAN",
+    "trang_thai": "CO_CHOT",
     "chot": [
      "G4-AUTO-10"
     ],
     "moc": [
-     "Chiến lược cải thiện và theo dõi tuân thủ"
+     "Tuân thủ can thiệp"
     ],
-    "ghi_chu": "§15 bắt buộc có ô tuân thủ (SPIRIT 15c — cách cải thiện/theo dõi); định nghĩa tuân thủ dùng cho phân tích chỉ có khi G3 khai biến tuân thủ (dòng «theo đề cương» ở §9), không chốt"
+    "ghi_chu": "§19 dòng «Tuân thủ can thiệp (Gamble 19a, 19b)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tuân thủ can thiệp \\(Gamble 19a, 19b\\):\\*\\*"
+    ]
    },
    "quan_sat": {
     "trang_thai": "KHONG_AP_DUNG",
@@ -645,10 +767,18 @@
    "ten": "Adherence — presentation",
    "tom_tat": "Cách trình bày tuân thủ",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng trình bày tuân thủ"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tuân thủ can thiệp"
+    ],
+    "ghi_chu": "§19 dòng «Tuân thủ can thiệp (Gamble 19a, 19b)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tuân thủ can thiệp \\(Gamble 19a, 19b\\):\\*\\*"
+    ]
    },
    "quan_sat": {
     "trang_thai": "KHONG_AP_DUNG",
@@ -663,16 +793,32 @@
    "ten": "Protocol deviations — definition",
    "tom_tat": "Định nghĩa sai lệch đề cương",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Sai lệch đề cương"
+    ],
+    "ghi_chu": "§19 dòng «Sai lệch đề cương (Gamble 19c, 19d)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Sai lệch đề cương \\(Gamble 19c, 19d\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Sai lệch đề cương"
+    ],
+    "ghi_chu": "§19 dòng «Sai lệch đề cương (Gamble 19c, 19d)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Sai lệch đề cương \\(Gamble 19c, 19d\\):\\*\\*"
+    ]
    }
   },
   {
@@ -681,16 +827,32 @@
    "ten": "Protocol deviations — summary",
    "tom_tat": "Sai lệch đề cương nào sẽ được tóm tắt",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Sai lệch đề cương"
+    ],
+    "ghi_chu": "§19 dòng «Sai lệch đề cương (Gamble 19c, 19d)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Sai lệch đề cương \\(Gamble 19c, 19d\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng sai lệch đề cương"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Sai lệch đề cương"
+    ],
+    "ghi_chu": "§19 dòng «Sai lệch đề cương (Gamble 19c, 19d)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Sai lệch đề cương \\(Gamble 19c, 19d\\):\\*\\*"
+    ]
    }
   },
   {
@@ -728,16 +890,32 @@
    "ten": "Screening data",
    "tom_tat": "Báo dữ liệu sàng lọc để mô tả tính đại diện",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng dữ liệu sàng lọc"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Dữ liệu sàng lọc"
+    ],
+    "ghi_chu": "§19 dòng «Dữ liệu sàng lọc (Gamble 21)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Dữ liệu sàng lọc \\(Gamble 21\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng dữ liệu sàng lọc"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Dữ liệu sàng lọc"
+    ],
+    "ghi_chu": "§19 dòng «Dữ liệu sàng lọc (Gamble 21)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Dữ liệu sàng lọc \\(Gamble 21\\):\\*\\*"
+    ]
    }
   },
   {
@@ -774,16 +952,32 @@
    "ten": "Recruitment",
    "tom_tat": "Thông tin cho sơ đồ CONSORT (quan sát: STROBE)",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có khung sơ đồ chọn (SAP thật BTM tự thêm «Hình 1 Sơ đồ chọn»)"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Sơ đồ dòng người tham gia"
+    ],
+    "ghi_chu": "§19 dòng «Sơ đồ dòng người tham gia (Gamble 23)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Sơ đồ dòng người tham gia \\(Gamble 23\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có khung sơ đồ chọn (SAP thật BTM tự thêm «Hình 1 Sơ đồ chọn»)"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Sơ đồ dòng người tham gia"
+    ],
+    "ghi_chu": "§19 dòng «Sơ đồ dòng người tham gia (Gamble 23)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Sơ đồ dòng người tham gia \\(Gamble 23\\):\\*\\*"
+    ]
    }
   },
   {
@@ -792,16 +986,32 @@
    "ten": "Withdrawal — level",
    "tom_tat": "Mức rút khỏi/mất theo dõi",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "§12 chỉ có «tỷ lệ bỏ cuộc dự kiến» cho cỡ mẫu; RCT §15 có tiêu chí rút cho từng người — không phải kế hoạch báo cáo rút/mất theo dõi"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Rút khỏi và mất theo dõi"
+    ],
+    "ghi_chu": "§19 dòng «Rút khỏi và mất theo dõi (Gamble 24a, 24b, 24c)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Rút khỏi và mất theo dõi \\(Gamble 24a, 24b, 24c\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "§12 chỉ có «tỷ lệ bỏ cuộc dự kiến» cho cỡ mẫu; RCT §15 có tiêu chí rút cho từng người — không phải kế hoạch báo cáo rút/mất theo dõi"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Rút khỏi và mất theo dõi"
+    ],
+    "ghi_chu": "§19 dòng «Rút khỏi và mất theo dõi (Gamble 24a, 24b, 24c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Rút khỏi và mất theo dõi \\(Gamble 24a, 24b, 24c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -810,16 +1020,32 @@
    "ten": "Withdrawal — timing",
    "tom_tat": "Thời điểm rút/mất theo dõi",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Rút khỏi và mất theo dõi"
+    ],
+    "ghi_chu": "§19 dòng «Rút khỏi và mất theo dõi (Gamble 24a, 24b, 24c)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Rút khỏi và mất theo dõi \\(Gamble 24a, 24b, 24c\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Rút khỏi và mất theo dõi"
+    ],
+    "ghi_chu": "§19 dòng «Rút khỏi và mất theo dõi (Gamble 24a, 24b, 24c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Rút khỏi và mất theo dõi \\(Gamble 24a, 24b, 24c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -828,16 +1054,32 @@
    "ten": "Withdrawal — reasons and presentation",
    "tom_tat": "Lý do và cách trình bày rút/mất theo dõi",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Rút khỏi và mất theo dõi"
+    ],
+    "ghi_chu": "§19 dòng «Rút khỏi và mất theo dõi (Gamble 24a, 24b, 24c)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Rút khỏi và mất theo dõi \\(Gamble 24a, 24b, 24c\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Rút khỏi và mất theo dõi"
+    ],
+    "ghi_chu": "§19 dòng «Rút khỏi và mất theo dõi (Gamble 24a, 24b, 24c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Rút khỏi và mất theo dõi \\(Gamble 24a, 24b, 24c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -948,16 +1190,32 @@
    "ten": "Outcomes — derivation",
    "tom_tat": "Cách tính/biến đổi để ra kết cục",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "biến phái sinh đặc tả ở bộ biến G3 (tools/bien_phai_sinh*), SAP không có dòng riêng"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Biến phái sinh của kết cục"
+    ],
+    "ghi_chu": "§19 dòng «Biến phái sinh của kết cục (Gamble 26c)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Biến phái sinh của kết cục \\(Gamble 26c\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "biến phái sinh đặc tả ở bộ biến G3 (tools/bien_phai_sinh*), SAP không có dòng riêng"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Biến phái sinh của kết cục"
+    ],
+    "ghi_chu": "§19 dòng «Biến phái sinh của kết cục (Gamble 26c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Biến phái sinh của kết cục \\(Gamble 26c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -1051,16 +1309,32 @@
    "ten": "Alternative methods",
    "tom_tat": "Phương pháp thay thế khi giả định không đạt",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng phương án thay thế (SAP thật C1a tự ghi ngưỡng vi phạm tỷ lệ odds ở §4)"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Phương án khi giả định không đạt"
+    ],
+    "ghi_chu": "§19 dòng «Phương án khi giả định không đạt (Gamble 27d)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Phương án khi giả định không đạt \\(Gamble 27d\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng phương án thay thế (SAP thật C1a tự ghi ngưỡng vi phạm tỷ lệ odds ở §4)"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Phương án khi giả định không đạt"
+    ],
+    "ghi_chu": "§19 dòng «Phương án khi giả định không đạt (Gamble 27d)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Phương án khi giả định không đạt \\(Gamble 27d\\):\\*\\*"
+    ]
    }
   },
   {
@@ -1190,14 +1464,18 @@
     "ghi_chu": "§15 bắt buộc với RCT (định nghĩa, cách đánh giá, cách phân tích theo nhóm)"
    },
    "quan_sat": {
-    "trang_thai": "MOT_PHAN",
+    "trang_thai": "CO_CHOT",
     "chot": [
      "G4-AUTO-10"
     ],
     "moc": [
-     "\\*\\*Kết cục an toàn:\\*\\*"
+     "Tổn hại"
     ],
-    "ghi_chu": "Hiemstra: chỉ áp khi nghiên cứu tác động can thiệp; §2 có ô «Kết cục an toàn» phải điền, không có dòng mức độ/mã hoá/cách phân tích"
+    "ghi_chu": "§19 dòng «Tổn hại (Gamble 30)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tổn hại \\(Gamble 30\\):\\*\\*"
+    ]
    }
   },
   {
@@ -1232,16 +1510,32 @@
    "ten": "References — nonstandard methods",
    "tom_tat": "Tài liệu cho phương pháp không chuẩn",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có mục tài liệu tham chiếu của SAP"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu cho phương pháp không chuẩn"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu cho phương pháp không chuẩn (Gamble 32a)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu cho phương pháp không chuẩn \\(Gamble 32a\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có mục tài liệu tham chiếu của SAP"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu cho phương pháp không chuẩn"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu cho phương pháp không chuẩn (Gamble 32a)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu cho phương pháp không chuẩn \\(Gamble 32a\\):\\*\\*"
+    ]
    }
   },
   {
@@ -1250,16 +1544,32 @@
    "ten": "References — data management plan",
    "tom_tat": "Viện dẫn kế hoạch quản lý dữ liệu",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "DMP do G2/G5 quản; SAP không viện dẫn"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu: kế hoạch quản lý dữ liệu"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu: kế hoạch quản lý dữ liệu (Gamble 32b)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu: kế hoạch quản lý dữ liệu \\(Gamble 32b\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "DMP do G2/G5 quản; SAP không viện dẫn"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu: kế hoạch quản lý dữ liệu"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu: kế hoạch quản lý dữ liệu (Gamble 32b)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu: kế hoạch quản lý dữ liệu \\(Gamble 32b\\):\\*\\*"
+    ]
    }
   },
   {
@@ -1268,16 +1578,32 @@
    "ten": "References — master files",
    "tom_tat": "Viện dẫn hồ sơ gốc nghiên cứu và hồ sơ thống kê",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu: hồ sơ gốc đề tài"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu: hồ sơ gốc đề tài (Gamble 32c)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu: hồ sơ gốc đề tài \\(Gamble 32c\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu: hồ sơ gốc đề tài"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu: hồ sơ gốc đề tài (Gamble 32c)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu: hồ sơ gốc đề tài \\(Gamble 32c\\):\\*\\*"
+    ]
    }
   },
   {
@@ -1286,16 +1612,32 @@
    "ten": "References — SOPs",
    "tom_tat": "Viện dẫn quy trình chuẩn (SOP) áp dụng",
    "rct": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu: quy trình thao tác chuẩn"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu: quy trình thao tác chuẩn (Gamble 32d)» bắt buộc với RCT (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu: quy trình thao tác chuẩn \\(Gamble 32d\\):\\*\\*"
+    ]
    },
    "quan_sat": {
-    "trang_thai": "CHUA_PHU",
-    "chot": [],
-    "moc": [],
-    "ghi_chu": "khuôn không có dòng này"
+    "trang_thai": "CO_CHOT",
+    "chot": [
+     "G4-AUTO-10"
+    ],
+    "moc": [
+     "Tài liệu tham chiếu: quy trình thao tác chuẩn"
+    ],
+    "ghi_chu": "§19 dòng «Tài liệu tham chiếu: quy trình thao tác chuẩn (Gamble 32d)» bắt buộc với quan sát (từ 08/12/2026): approve_gate đòi đủ từng dòng và không còn ô trống (G4-AUTO-10)",
+    "moc_tep": "tools/g4_khung_gamble.py",
+    "moc_sap": [
+     "\\*\\*Tài liệu tham chiếu: quy trình thao tác chuẩn \\(Gamble 32d\\):\\*\\*"
+    ]
    }
   },
   {
