@@ -3,7 +3,7 @@
   "contract_version": "G1-2026.1",
   "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
   "automated_checks_passed": true,
-  "human_confirmation_complete": false,
+  "human_confirmation_complete": true,
   "automatic_criteria": [
     {
       "id": "G1-AUTO-00",
@@ -102,6 +102,13 @@
       "status": "PASS",
       "evidence": "57 PMID/DOI được thu, ledger_traceable=True (khớp CHUỖI, KHÔNG gọi PubMed để xác minh tồn tại)",
       "action": "Bổ sung Evidence Ledger có PMID/DOI thật; không bịa nguồn."
+    },
+    {
+      "id": "G1-AUTO-08",
+      "label": "Sổ rủi ro phủ khâu phân tích số liệu và khâu khống chế sai lệch",
+      "status": "PASS",
+      "evidence": "«phân tích số liệu»: R8; «khống chế sai lệch»: R4, R9",
+      "action": "Thêm vào study_meta.gate_params.G1.risk_register ít nhất một rủi ro cho mỗi khâu còn thiếu: phân tích số liệu (dữ liệu thiếu, phân tích/báo cáo có chọn lọc…) và khống chế sai lệch (chép từ G1.bias_controls). Mỗi dòng đủ id/loai/rui_ro/xac_suat/tac_dong/giam_thieu/capa/chu_nhan/trang_thai. Rồi chạy lại G1. G1 đã khoá thì mở CAPA trước (so_khoa mo)."
     }
   ],
   "human_criteria": [
@@ -157,14 +164,13 @@
     {
       "id": "G1-HUMAN-08",
       "label": "Có vai trò, thời điểm rà phương pháp và xác nhận gắn đúng nội dung",
-      "status": "REVIEW",
-      "evidence": "reviewed_by_role=pi; reviewed_at=2026-11-29T14:56:24+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận bc3d57b0d6e08644 ≠ hiện tại 290d121ede21ed84) — chủ nhiệm đọc lại rồi xác nhận lại",
+      "status": "PASS",
+      "evidence": "reviewed_by_role=pi; reviewed_at=2026-12-08T19:25:57+07:00; xác nhận gắn đúng nội dung hiện tại",
       "action": "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"290d121ede21ed84\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
     }
   ],
   "pending_actions": [
-    "Hoàn thiện G0 trước khi xác nhận G1.",
-    "Ghi reviewed_by_role, reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"290d121ede21ed84\" (dấu của các quyết định G1 đang chốt); không cần lưu danh tính."
+    "Hoàn thiện G0 trước khi xác nhận G1."
   ],
   "artifact_manifest": {
     "A1b": {
@@ -220,6 +226,57 @@
       "standard": "ICH E6(R3)",
       "scope": "Quality-by-design và GCP cho thử nghiệm lâm sàng",
       "url": "https://www.ema.europa.eu/en/ich-e6-good-clinical-practice-scientific-guideline"
+    },
+    {
+      "standard": "ICH E8(R1) — General considerations for clinical studies",
+      "scope": "NTC-G1-1/2: thiết kế phù hợp mục đích, chất lượng từ khâu thiết kế",
+      "url": "https://www.ema.europa.eu/en/scientific-guidelines/ich-e8-general-considerations-clinical-studies"
+    },
+    {
+      "standard": "ICH E9(R1) — Addendum on Estimands and Sensitivity Analysis",
+      "scope": "NTC-G1-3: estimand và biến cố xen giữa định trước trong đề cương",
+      "url": "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf"
+    },
+    {
+      "standard": "STROBE (von Elm và cs., 2007)",
+      "scope": "NTC-G1-4: chuẩn báo cáo cho thiết kế quan sát",
+      "pmid": "18064739",
+      "doi": "10.1016/S0140-6736(07)61602-X"
+    },
+    {
+      "standard": "STARD 2015",
+      "scope": "NTC-G1-4: chuẩn báo cáo cho nghiên cứu độ chính xác chẩn đoán",
+      "pmid": "26511519",
+      "doi": "10.1136/bmj.h5527"
+    },
+    {
+      "standard": "TRIPOD+AI (2024)",
+      "scope": "NTC-G1-4: chuẩn báo cáo cho mô hình dự báo",
+      "pmid": "38626948",
+      "doi": "10.1136/bmj-2023-078378"
+    },
+    {
+      "standard": "PRISMA 2020",
+      "scope": "NTC-G1-4: chuẩn báo cáo cho tổng quan hệ thống",
+      "pmid": "33782057",
+      "doi": "10.1136/bmj.n71"
+    },
+    {
+      "standard": "GRAMMS (O'Cathain và cs., 2008)",
+      "scope": "NTC-G1-4: chuẩn báo cáo cho nghiên cứu hỗn hợp định tính–định lượng",
+      "pmid": "18416914",
+      "doi": "10.1258/jhsrp.2007.007074"
+    },
+    {
+      "standard": "Singapore Statement on Research Integrity (2010)",
+      "scope": "NTC-G1-5: trung thực trong trích dẫn và trình bày",
+      "pmid": "21390871",
+      "doi": "10.1080/08989621.2011.557296"
+    },
+    {
+      "standard": "ICMJE Recommendations (Updated January 2026)",
+      "scope": "NTC-G1-5: trích dẫn chính xác, nguồn kiểm chứng được",
+      "url": "https://www.icmje.org/recommendations/"
     }
   ],
   "scope_statement": "PASS_G1_CONFIRMED chỉ xác nhận thiết kế/reporting map và bộ artifact G1 theo bằng chứng đã ghi; không thay IRB, khóa SAP, dữ liệu thật hoặc thẩm định khoa học độc lập. Checklist báo cáo đánh giá tính đầy đủ của mô tả, không tự chứng minh chất lượng thiết kế hay thực hiện.",
