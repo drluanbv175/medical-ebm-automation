@@ -109,12 +109,36 @@ def _so_dang_ky(meta: Optional[Mapping[str, Any]]) -> str:
     return "[CẦN số đăng ký (ClinicalTrials.gov / WHO ICTRP / đăng ký trong nước) từ hồ sơ G2]"
 
 
+def _phien_ban_de_cuong(meta: Optional[Mapping[str, Any]]) -> str:
+    """Gamble 3 (tham chiếu phiên bản đề cương): G1 đã chốt `protocol_version` ⇒ máy điền, không hỏi lại người
+    (09/12/2026 — giả lập RCT đếm ô này là «hỏi lại điều đã chốt»). Chưa có ⇒ ô trống như cũ."""
+    pv = str(_g(meta, "G1").get("protocol_version") or "").strip()
+    if pv:
+        return f"đề cương phiên bản {pv} — theo hồ sơ G1 (`protocol_version`)"
+    return "[CẦN số phiên bản và ngày của đề cương mà SAP này bám theo]"
+
+
+def _ngau_nhien_hoa(meta: Optional[Mapping[str, Any]]) -> str:
+    """Gamble 10 (chi tiết ngẫu nhiên hoá: có phân tầng/tối thiểu hoá không, hoặc nơi ghi thông tin đó): G1 đã chốt
+    `randomisation` ⇒ máy chép kèm nguồn (và `allocation_concealment` nếu có), không hỏi lại người (09/12/2026).
+    Chưa có ⇒ ô trống như cũ."""
+    g1 = _g(meta, "G1")
+    nn = str(g1.get("randomisation") or "").strip().rstrip(".")
+    if not nn:
+        return ("[CẦN cách sinh chuỗi ngẫu nhiên, phân tầng/khối, cách che giấu phân bổ; biến phân tầng có đưa vào mô "
+                "hình phân tích không]")
+    cg = str(g1.get("allocation_concealment") or "").strip().rstrip(".")
+    them = f"; che giấu phân bổ: {cg}" if cg else ""
+    nguon = "`randomisation`, `allocation_concealment`" if cg else "`randomisation`"
+    return f"{nn}{them} — theo đề cương (hồ sơ G1, {nguon})"
+
+
 def _noi_dung(ma: str, design_code: str, study: str, meta: Optional[Mapping[str, Any]]) -> str:
     rct = nhom_cua_thiet_ke(design_code) == "rct"
     if ma == "1b":
         return _so_dang_ky(meta)
     if ma == "3":
-        return "[CẦN số phiên bản và ngày của đề cương mà SAP này bám theo]"
+        return _phien_ban_de_cuong(meta)
     if ma == "5, 6a":
         return ("[CẦN họ tên, đơn vị, vai trò của từng người soạn/góp ý SAP; bản nháp do máy sinh từ G1–G3 thì ghi "
                 "rõ ai rà và chịu trách nhiệm nội dung]")
@@ -123,8 +147,7 @@ def _noi_dung(ma: str, design_code: str, study: str, meta: Optional[Mapping[str,
         dau = f"Câu hỏi nghiên cứu (G1): {cau_hoi}. " if cau_hoi else ""
         return dau + "[CẦN tóm tắt 2–4 câu: bối cảnh, khoảng trống bằng chứng, lý do tiến hành — từ đề cương]"
     if ma == "10":
-        return ("[CẦN cách sinh chuỗi ngẫu nhiên, phân tầng/khối, cách che giấu phân bổ; biến phân tầng có đưa vào mô "
-                "hình phân tích không]")
+        return _ngau_nhien_hoa(meta)
     if ma == "13a, 13b, 13c":
         return ("[CẦN khai «không có phân tích giữa kỳ», hoặc thời điểm, điều chỉnh mức ý nghĩa và quy tắc dừng "
                 "sớm]")

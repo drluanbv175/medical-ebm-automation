@@ -207,3 +207,67 @@ def test_sap_da_ky_chi_thieu_19_khong_ha_cap():
 def test_sap_rct_day_du_19_dat():
     r = B._evaluate()
     assert B._row(r, "G4-AUTO-10")["status"] == "PASS", B._row(r, "G4-AUTO-10")
+
+
+# ── 09/12/2026: không hỏi lại điều G1 đã chốt (giả lập RCT đếm «hỏi lại» ở Gamble 3 và 10) ─────────────
+def _meta_g1(**g1):
+    return {"gate_params": {"G1": g1}}
+
+
+def test_gamble_3_co_phien_ban_g1_may_dien():
+    nd = G19._noi_dung("3", "rct", "S", _meta_g1(protocol_version="1.2"))
+    assert nd == "đề cương phiên bản 1.2 — theo hồ sơ G1 (`protocol_version`)"
+
+
+def test_gamble_3_chua_co_phien_ban_van_la_o_trong():
+    assert G19._noi_dung("3", "cohort", "S", _meta_g1(protocol_version="  ")).startswith("[CẦN số phiên bản")
+
+
+def test_gamble_10_co_ngau_nhien_g1_may_dien_kem_che_giau():
+    nd = G19._noi_dung("10", "rct", "S", _meta_g1(randomisation="Khối 4, phân tầng theo cơ sở.",
+                                                  allocation_concealment="phong bì kín đánh số"))
+    assert nd == ("Khối 4, phân tầng theo cơ sở; che giấu phân bổ: phong bì kín đánh số — theo đề cương "
+                  "(hồ sơ G1, `randomisation`, `allocation_concealment`)")
+
+
+def test_gamble_10_chi_co_ngau_nhien_khong_bia_che_giau():
+    nd = G19._noi_dung("10", "rct", "S", _meta_g1(randomisation="Ngẫu nhiên đơn 1:1"))
+    assert nd == "Ngẫu nhiên đơn 1:1 — theo đề cương (hồ sơ G1, `randomisation`)"
+    assert "che giấu" not in nd
+
+
+def test_gamble_10_chua_co_ngau_nhien_van_la_o_trong():
+    assert G19._noi_dung("10", "rct", "S", _meta_g1(allocation_concealment="x")).startswith("[CẦN cách sinh chuỗi")
+
+
+def test_sap_rct_co_g1_khong_con_o_gamble_3_10_va_khong_loi_dien_sai_kieu():
+    import quet_dien_sai_kieu as Q  # noqa: PLC0415
+
+    meta = _meta_g1(protocol_version="1.0", randomisation="Ngẫu nhiên theo cụm 1:1", allocation_concealment="tập trung")
+    than = _than_19(_sinh("rct", meta))
+    for nhan in ("Phiên bản đề cương tham chiếu (Gamble 3)", "Ngẫu nhiên hoá (Gamble 10)"):
+        dong = next(d for d in than.splitlines() if f"**{nhan}:**" in d)
+        assert "[CẦN" not in dong, dong
+    assert not [x for x in Q.quet(than) if x.startswith("Q4")], Q.quet(than)
+
+
+# ── bộ quét điền sai kiểu: số phiên bản sau NHÃN in đậm là phiên bản (dòng gạch đầu) ───────────────────
+def test_quet_nhan_dam_phien_ban_khong_bao_q4():
+    import quet_dien_sai_kieu as Q  # noqa: PLC0415
+
+    assert Q.quet("- **Phiên bản đề cương tham chiếu (Gamble 3):** 1.0  ") == []
+    assert Q.quet("* **Protocol version used by this SAP:** 2.1.3") == []
+
+
+def test_quet_nhan_dam_phien_ban_van_quet_phan_con_lai():
+    import quet_dien_sai_kieu as Q  # noqa: PLC0415
+
+    loi = Q.quet("- **Phiên bản đề cương tham chiếu (Gamble 3):** 1.0; tỷ lệ mất dự kiến 0.15")
+    assert loi == ["Q4 dòng 1: dấu chấm thập phân «0.15» — viết dấu phẩy (0,15)"], loi
+
+
+def test_quet_nhan_dam_khong_phai_phien_ban_van_bao_q4():
+    import quet_dien_sai_kieu as Q  # noqa: PLC0415
+
+    assert Q.quet("- **Tỷ lệ mất theo dõi dự kiến của nghiên cứu này (Gamble 24):** 0.15") == [
+        "Q4 dòng 1: dấu chấm thập phân «0.15» — viết dấu phẩy (0,15)"]

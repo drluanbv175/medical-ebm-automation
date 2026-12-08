@@ -184,6 +184,94 @@
    "cu": "+ (f\"/{G19.MUC_19}\" if G19.nhom_cua_thiet_ke(design_code) else \"\"))",
    "moi": "+ \"\")",
    "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-PV-G1",
+   "chot": "[§19 Gamble 3] G1 đã chốt protocol_version ⇒ máy điền, không hỏi lại",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "    if pv:\n        return f\"đề cương phiên bản",
+   "moi": "    if False:\n        return f\"đề cương phiên bản",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-PV-RONG",
+   "chot": "[§19 Gamble 3] protocol_version chỉ khoảng trắng vẫn là chưa có",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "pv = str(_g(meta, \"G1\").get(\"protocol_version\") or \"\").strip()",
+   "moi": "pv = str(_g(meta, \"G1\").get(\"protocol_version\") or \"\")",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-GOI-3",
+   "chot": "[§19 Gamble 3] dòng Gamble 3 lấy nội dung từ hồ sơ G1",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "        return _phien_ban_de_cuong(meta)",
+   "moi": "        return \"[CẦN số phiên bản và ngày của đề cương mà SAP này bám theo]\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-NN-G1",
+   "chot": "[§19 Gamble 10] G1 đã chốt randomisation ⇒ máy chép, không hỏi lại",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "    if not nn:\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-NN-CG",
+   "chot": "[§19 Gamble 10] che giấu phân bổ chép từ G1 khi có",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "them = f\"; che giấu phân bổ: {cg}\" if cg else \"\"",
+   "moi": "them = \"\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-NN-NGUON",
+   "chot": "[§19 Gamble 10] nguồn chỉ nêu trường G1 thật sự có — không bịa che giấu phân bổ",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "nguon = \"`randomisation`, `allocation_concealment`\" if cg else \"`randomisation`\"",
+   "moi": "nguon = \"`randomisation`, `allocation_concealment`\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-GOI-10",
+   "chot": "[§19 Gamble 10] dòng Gamble 10 lấy nội dung từ hồ sơ G1",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "        return _ngau_nhien_hoa(meta)",
+   "moi": "        return \"[CẦN cách sinh chuỗi ngẫu nhiên]\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "QDSK-NHAN-PB-DONG",
+   "chot": "[điền sai kiểu Q4] số phiên bản sau nhãn in đậm là phiên bản (dòng gạch đầu) không báo dấu chấm thập phân",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "        m = _NHAN_PHIEN_BAN_DONG_RE.match(s)",
+   "moi": "        m = None",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "QDSK-NHAN-PB-CHI-SO",
+   "chot": "[điền sai kiểu Q4] chỉ che số phiên bản — phần còn lại của dòng vẫn bị quét",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "s[:m.start(\"so\")] + \" \" * len(m.group(\"so\")) + s[m.end(\"so\"):]",
+   "moi": "\" \" * len(s)",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "QDSK-NHAN-PB-TU-KHOA",
+   "chot": "[điền sai kiểu Q4] chỉ nhãn có chữ phiên bản/version mới được miễn",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "r\"^\\s*[-*•]\\s+\\*\\*[^*]*(?:phiên bản|version)[^*]*\\*\\*",
+   "moi": "r\"^\\s*[-*•]\\s+\\*\\*[^*]*\\*\\*",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "QDSK-NHAN-PB-VERSION",
+   "chot": "[điền sai kiểu Q4] nhãn tiếng Anh «version» cũng được nhận",
+   "tep": "tools/quet_dien_sai_kieu.py",
+   "cu": "(?:phiên bản|version)[^*]*\\*\\*\\s*:?",
+   "moi": "(?:phiên bản)[^*]*\\*\\*\\s*:?",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
   }
  ]
 }

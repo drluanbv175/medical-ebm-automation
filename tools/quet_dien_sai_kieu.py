@@ -295,11 +295,20 @@ def _o_dau(s: str) -> Tuple[int, str]:
     return i + trai, o.strip(" *")
 
 
+#: dòng gạch đầu có NHÃN in đậm là phiên bản, số phiên bản đứng ngay đầu giá trị («- **Phiên bản đề cương tham chiếu
+#: (Gamble 3):** 1.0») — cùng lẽ ô giá trị của nhãn phiên bản trong bảng (09/12/2026: nhãn §19 SAP G4 dài hơn khoảng
+#: 30 ký tự mà `_PHIEN_BAN_RE` nhìn ngược nên «1.0» bị báo nhầm «dấu chấm thập phân»)
+_NHAN_PHIEN_BAN_DONG_RE = re.compile(
+    r"^\s*[-*•]\s+\*\*[^*]*(?:phiên bản|version)[^*]*\*\*\s*:?\s*(?P<so>\d+(?:\.\d+)+)(?!\.?\d)", re.IGNORECASE)
+
+
 def _bo_o_khong_xet(s: str) -> str:
     """Dòng bảng: ô CÔNG THỨC («= if(fib4 >= 3.25, 1, 0)», «[lsm_kpa] < 8») và ô giá trị của nhãn PHIÊN BẢN
-    («| Phiên bản đề cương | 1.0 |») thay bằng khoảng trắng cùng độ dài."""
+    («| Phiên bản đề cương | 1.0 |») thay bằng khoảng trắng cùng độ dài. Dòng gạch đầu có nhãn in đậm là phiên bản:
+    chỉ số phiên bản ở đầu giá trị được thay — phần còn lại của dòng vẫn bị quét."""
     if not s.lstrip().startswith("|"):
-        return s
+        m = _NHAN_PHIEN_BAN_DONG_RE.match(s)
+        return s if m is None else s[:m.start("so")] + " " * len(m.group("so")) + s[m.end("so"):]
     ra, nhan_phien_ban = [], False
     for k, o in enumerate(s.split("|")):
         if k > 0 and (_CONG_THUC_O_RE.search(o) or (nhan_phien_ban and k > 1)):
