@@ -62,6 +62,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 
 ## Nháp Kết quả từ G6 (15/11/2026, giả lập lần 3)
 - Bảng 1 và kết cục phụ của nháp Kết quả nay chép từ G6 (`table1.rows`; chỉ mục chay_sap_g6). Ô nào còn «[CẦN …]» là phần G6 không có, hoặc tóm tắt không đạt luật hợp lệ (sai bản khoá, tự kiểm số lệch) — giao lại `phan-tich-thong-ke` (G6), không để `viet-ban-thao` tự điền số.
+- **Đa so sánh SAP §8 (08/12/2026 — G6 phương án b):** khối `da_so_sanh` của chỉ mục G6 đi sang bản thảo — nhãn thăm dò trên dòng tiêu đề mỗi phân tích phụ/nhóm nhỏ thăm dò và bảng «Hiệu chỉnh đa so sánh theo SAP» ở §III (`run_g7_auto.khoi_da_so_sanh_g7`). G7-AUTO-03 (NTC-G7-1, không thêm tiêu chí mới) đối chiếu lại bằng `g7_quality_gate.doi_chieu_da_so_sanh_g6`: lệch chỉ mục ⇒ CHẶN, G6 không tính được ⇒ «chưa đo được». Ô lệch giao lại `phan-tich-thong-ke` (G6) hoặc sinh lại bản thảo — `viet-ban-thao` không tự điền p.
 
 <!-- TRACH-NHIEM-CONG:BAT-DAU (sinh bằng tools/sinh_tai_lieu_trach_nhiem.py — KHÔNG sửa tay) -->
 ## 4b. Trách nhiệm hoàn chỉnh của cổng G7 (09/10/2026)
