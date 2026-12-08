@@ -104,7 +104,9 @@ def test_tong_so_tieu_chi_da_gan():
     # 05/12/2026: 223 → 224 — thêm G6-AUTO-16 (đa so sánh khớp SAP §8, G6-T1) — NTC-G6-3, cùng lời duyệt phương án (b).
     # 05/12/2026: 224 → 225 — thêm G6-AUTO-15 (giả định mô hình chính theo SAP §5) — NTC-G6-6 MỚI, cùng lời duyệt.
     # 05/12/2026: 225 → 226 — thêm G6-AUTO-17 (tái chạy tất định trên bản sao tạm) — NTC-G6-4, cùng lời duyệt (Đ5a).
-    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 226
+    # 08/12/2026: 226 → 228 — thêm G0-AUTO-09 (T3/T4 có và đạt kiểm máy, G0-T4) và G0-HUMAN-09 (bộ kết cục cốt lõi
+    # COMET, PI@G0-T1) — chuẩn G0-2026.2, bác sĩ duyệt phương án (b) phần (i)+(iii) của gói đánh giá cổng G0.
+    assert sum(len(v) for v in HD.PHAN_CONG.values()) == 228
 
 
 @pytest.mark.parametrize("gate", HD.CONG)
