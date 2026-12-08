@@ -1,5 +1,5 @@
 {
- "ghi_chu": "08/12/2026 — engine YC-17 (việc 5): «Điểm chất lượng chọn mẫu» tools/chat_luong_chon_mau.py (JBI 2014, Munn PMID 25197676; Jüni 1999 PMID 10493204) và «Dự báo sai lệch» tools/du_bao_sai_lech.py (ROBINS-E PMID 38555664; Jurek 2005 PMID 15802377; Lash 2014 PMID 25080530).",
+ "ghi_chu": "08/12/2026 — engine YC-17 (việc 5): «Điểm chất lượng chọn mẫu» tools/chat_luong_chon_mau.py (JBI 2014, Munn PMID 25197676; Jüni 1999 PMID 10493204) và «Dự báo sai lệch» tools/du_bao_sai_lech.py (ROBINS-E PMID 38555664; Jurek 2005 PMID 15802377; Lash 2014 PMID 25080530) và «Bản đồ chứng cứ» tools/ban_do_chung_cu.py (Snilstveit 2016 PMID 27387966; White 2020 PMID 37016607; Miake-Lye 2016 PMID 26864942).",
  "dot_bien": [
   {
    "ma": "CLM-MUC1-TU-CO",
@@ -192,6 +192,110 @@
    "cu": "   \"ten\": \"Bias Prediction\",\n   \"trang_thai\": \"CO\",",
    "moi": "   \"ten\": \"Bias Prediction\",\n   \"trang_thai\": \"MOT_PHAN\",",
    "test": "tests/test_du_bao_sai_lech_20261208.py"
+  },
+  {
+   "ma": "BDC-O-TRONG",
+   "chot": "ô 0 bản ghi là «trống trong tập tìm», không phải ô có chứng cứ",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "    if not ds:\n        return TRONG_TAP_TIM",
+   "moi": "    if not ds:\n        return CO_TRUC_TIEP",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-GIAN-TIEP",
+   "chot": "ô chỉ có bản ghi gián tiếp là khoảng trống CHI_GIAN_TIEP",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "        return CO_TRUC_TIEP\n    return CHI_GIAN_TIEP",
+   "moi": "        return CO_TRUC_TIEP\n    return CO_TRUC_TIEP",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-LOAI-KHONG",
+   "chot": "bản ghi sàng lọc «không liên quan» không vào bản đồ",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "if _nfc(bg.get(\"lien_quan\")) == LIEN_QUAN_KHONG:",
+   "moi": "if _nfc(bg.get(\"lien_quan\")) == \"__khong_bao_gio__\":",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-TRUNG",
+   "chot": "khử trùng bản ghi giữa các nhóm T3 theo PMID/DOI",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "            if ma in da:",
+   "moi": "            if ma in da and False:",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-KHONG-TU-DAT-TRUC",
+   "chot": "thiếu một trục ⇒ không dựng bản đồ (máy không tự đặt trục)",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "    if not i or not o:",
+   "moi": "    if not i and not o:",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-MA-HOA-UU-TIEN",
+   "chot": "mã hoá tường minh của agent thắng khớp từ khoá",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "    if tuong_minh:",
+   "moi": "    if tuong_minh and False:",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-MA-LA",
+   "chot": "mã lạ trong mã hoá tường minh được báo, không lặng lẽ bỏ",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "            loi.append(f\"{bg['_ma']}: mã {khoa_ma} không có trong khung: {', '.join(la)}\")",
+   "moi": "            pass",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-CHUA-XEP",
+   "chot": "bản ghi không xếp đủ hai trục nằm ở chua_xep, không rơi mất",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "            chua_xep.append({\"ban_ghi\": b[\"_ma\"], \"ly_do\": f\"không xếp được trục {thieu}\"})",
+   "moi": "            pass",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-NGUYEN-TU",
+   "chot": "khớp từ khoá nguyên từ («ACE» không khớp «place»)",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "return re.search(r\"(?<!\\w)\" + re.escape(tu_khoa) + r\"(?!\\w)\", van_ban, re.I) is not None",
+   "moi": "return re.search(re.escape(tu_khoa), van_ban, re.I) is not None",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-RCT-CHON-MAU",
+   "chot": "«chọn mẫu ngẫu nhiên» trong khảo sát không phải thử nghiệm ngẫu nhiên",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "r\"cụm|randomi[sz]ed|\\bRCT\\b\", re.I)),",
+   "moi": "r\"cụm|randomi[sz]ed|\\bRCT\\b|ngẫu\\s+nhiên\", re.I)),",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-VI-TRI-SOM",
+   "chot": "thuật ngữ thiết kế đứng sớm nhất thắng («Cắt ngang trên số liệu nền cohort» là cắt ngang)",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "if m and (tot is None or (m.start(), thu_tu) < tot[:2]):",
+   "moi": "if m and (tot is None or (thu_tu, m.start()) < tot[1::-1]):",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-CHUA-RO",
+   "chot": "mô tả không khớp luật thiết kế nào ⇒ CHUA_RO, không đoán",
+   "tep": "tools/ban_do_chung_cu.py",
+   "cu": "    return tot[2] if tot else CHUA_RO",
+   "moi": "    return tot[2] if tot else \"CAT_NGANG\"",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
+  },
+  {
+   "ma": "BDC-SO-YC",
+   "chot": "sổ yêu cầu trỏ engine bản đồ chứng cứ tới hàm thật, trạng thái CO",
+   "tep": "config/yeu_cau_hoan_thien.json",
+   "cu": "   \"ten\": \"Evidence Mapping\",\n   \"trang_thai\": \"CO\",",
+   "moi": "   \"ten\": \"Evidence Mapping\",\n   \"trang_thai\": \"MOT_PHAN\",",
+   "test": "tests/test_ban_do_chung_cu_20261208.py"
   }
  ]
 }

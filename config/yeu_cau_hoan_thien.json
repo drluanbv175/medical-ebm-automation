@@ -721,8 +721,12 @@
   {
    "cong_khung": "G3",
    "ten": "Evidence Mapping",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
+    {
+     "tep": "tools/ban_do_chung_cu.py",
+     "ham": "lap_ban_do"
+    },
     {
      "tep": "tools/g0_tong_hop.py",
      "ham": "khoi_tong_hop"
@@ -733,9 +737,10 @@
     }
    ],
    "test": [
+    "tests/test_ban_do_chung_cu_20261208.py",
     "tests/test_g0_t3_khong_loc_muc_sau_sang_loc_20261017.py"
    ],
-   "thieu": "chỉ có bảng PMID × thiết kế × mức liên quan và số hit theo nhánh; chưa có ma trận can thiệp/phơi nhiễm × kết cục × thiết kế hay bản đồ khoảng trống"
+   "gioi_han": "08/12/2026: ma trận can thiệp/phơi nhiễm × kết cục × thiết kế dựng từ bảng T3 của G0 quanh KHUNG do người khai (khung_ban_do — Snilstveit 2016, PMID 27387966); máy KHÔNG tự đặt trục (không có khung ⇒ CHUA_KHAI_TRUC); mã hoá tường minh của agent thắng khớp từ khoá; tập bản ghi là tập tìm G0, KHÔNG phải tìm toàn diện như bản đồ Campbell (White 2020, PMID 37016607) ⇒ ô trống = «không thấy trong tập tìm», không phải «không có chứng cứ»; không chấm chất lượng/GRADE; hai đề tài thật chưa khai khung (T3 thuộc G0 đã khoá — khai ở phiên bản G0 mới qua CAPA)"
   },
   {
    "cong_khung": "G4",
