@@ -10141,8 +10141,8 @@
    "ma": "G0M-H01-PICO",
    "chot": "[khoá hệ G0] HUMAN-01 PICO thiếu ô ⇒ REVIEW",
    "tep": "tools/g0_quality_gate.py",
-   "cu": "\"PASS\" if not pico_missing else \"REVIEW\",",
-   "moi": "\"PASS\",",
+   "cu": "\"PASS\" if not pico_missing and not khung_loi else \"REVIEW\",",
+   "moi": "\"PASS\" if not khung_loi else \"REVIEW\",",
    "test": "tests/test_g0_bo_sinh_bo_ghi_hoi_dong_20261009.py"
   },
   {
@@ -10536,6 +10536,454 @@
    "cu": ",\n                   \"PHAI_MO_LAI_THEO_CAPA\": \"viec_he\"}",
    "moi": "}",
    "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
+  },
+  {
+   "ma": "G0M-A09-NOI",
+   "chot": "[chuẩn G0-2026.2] AUTO-09 có mặt trong bảng tiêu chí máy",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    automatic.append(_tieu_chi_t3_t4(checkpoint, artifact_paths, t3_t4_check))\n",
+   "moi": "\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-A09-PASS",
+   "chot": "[chuẩn G0-2026.2] AUTO-09 chỉ PASS khi CẢ T3 lẫn T4 không lỗi",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if not l3 and not l4:\n        return _criterion(\"G0-AUTO-09\"",
+   "moi": "    if not l3 or not l4:\n        return _criterion(\"G0-AUTO-09\"",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-A09-DINH-VI",
+   "chot": "[chuẩn G0-2026.2] AUTO-09 không định vị được thư mục ⇒ REVIEW, không phải đạt",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "            return _criterion(\"G0-AUTO-09\", nhan, \"REVIEW\",\n                              \"không định vị",
+   "moi": "            return _criterion(\"G0-AUTO-09\", nhan, \"PASS\",\n                              \"không định vị",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-A09-NGOAI-LE",
+   "chot": "[chuẩn G0-2026.2] AUTO-09 lỗi khi kiểm ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "return _criterion(\"G0-AUTO-09\", nhan, \"REVIEW\", f\"không kiểm được T3/T4",
+   "moi": "return _criterion(\"G0-AUTO-09\", nhan, \"PASS\", f\"không kiểm được T3/T4",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-A09-T3-VANG",
+   "chot": "[chuẩn G0-2026.2] T3 vắng là lỗi của G0-AUTO-09",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "if t3 is None else kiem_tong_hop(t3, all_pmids, doc_khong_loc(out_dir)))",
+   "moi": "if False else [])",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-NOI",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 có mặt trong bảng tiêu chí người",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "_tieu_chi_cot_loi(g0, khung)",
+   "moi": "_criterion(\"G0-HUMAN-09\", \"x\", \"PASS\", \"x\", \"\")",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-KQ",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 kết quả tra ngoài 4 giá trị ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if kq not in KET_QUA_COT_LOI:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-NGAY",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 thiếu/sai ngày tra COMET ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if not _valid_iso_time(cos.get(\"ngay_tra\")):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-TEN",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 có bộ cốt lõi mà thiếu tên ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if not _present(cos.get(\"ten_bo\")):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-NGUON",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 nguồn bộ cốt lõi phải là PMID/DOI/URL",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if not _NGUON_COT_LOI.match(str(cos.get(\"nguon\") or \"\").strip()):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-KHONG-DUNG",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 có bộ cốt lõi không dùng phải nêu lý do",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if kq == \"co_khong_dung\" and not _present(cos.get(\"ly_do_khong_dung\")):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-KAD-KHUNG",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 «khong_ap_dung» chỉ cho khung PCC/SPIDER",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if khung not in _KHUNG_KHONG_SO_SANH:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-KAD-LY-DO",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 «khong_ap_dung» phải có lý do",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if not _present(cos.get(\"ly_do\")):\n            loi.append(\"thiếu ly_do\")",
+   "moi": "        if False:\n            loi.append(\"thiếu ly_do\")",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H09-QUAN-TRONG",
+   "chot": "[chuẩn G0-2026.2] HUMAN-09 thiếu câu quan trọng với người bệnh ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    elif not _present(g0.get(\"ket_cuc_quan_trong_voi_nguoi_benh\")):\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H01-KHUNG-LA",
+   "chot": "[chuẩn G0-2026.2] HUMAN-01 khung câu hỏi lạ ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if not truong_khung:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H01-KHUNG-HIEU-UNG",
+   "chot": "[chuẩn G0-2026.2] HUMAN-01 PCC/SPIDER với câu hỏi hiệu ứng ⇒ REVIEW",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    elif khung in _KHUNG_KHONG_SO_SANH and qtype_canon in _QUESTION_TYPES_CO_GIA_THUYET:\n",
+   "moi": "    elif False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-H01-KHUNG-TRUONG",
+   "chot": "[chuẩn G0-2026.2] HUMAN-01 đòi đủ thành phần CỦA KHUNG đã khai",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    truong_khung = KHUNG_CAU_HOI.get(khung, ())\n",
+   "moi": "    truong_khung = KHUNG_CAU_HOI.get(KHUNG_MAC_DINH, ())\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-MIEN-AP",
+   "chot": "[chuẩn G0-2026.2] G0 khoá trước ngày hiệu lực được báo «chuẩn mới chưa áp»",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "    if ly_do_mien:\n        chuan_moi_chua_ap = [r",
+   "moi": "    if False:\n        chuan_moi_chua_ap = [r",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-MIEN-CAPA",
+   "chot": "[chuẩn G0-2026.2] G0 mở bởi CAPA thì áp đủ chuẩn mới",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if not isinstance(e, dict) or e.get(\"mo_boi_capa\"):\n",
+   "moi": "        if not isinstance(e, dict):\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-MIEN-NGAY",
+   "chot": "[chuẩn G0-2026.2] G0 khoá từ ngày hiệu lực trở đi thì áp đủ",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if len(luc) < 10 or luc[:10] >= NGAY_HIEU_LUC_CHUAN_2026_2:\n",
+   "moi": "        if len(luc) < 10:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-MIEN-BAM",
+   "chot": "[chuẩn G0-2026.2] nội dung lệch dấu khoá thì không được miễn",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        if not bam or bam != e.get(\"bam\"):\n",
+   "moi": "        if not bam:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-T4-V1",
+   "chot": "[T4 v2] tệp lược đồ v1 bị báo là chuẩn cũ",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if du_lieu.get(\"schema\") in SCHEMA_KHOANG_TRONG_CU:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-T4-PICOS-VANG",
+   "chot": "[T4 v2] thiếu đặc trưng PICOS ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if not isinstance(dt, dict) or not dt:\n",
+   "moi": "    if not isinstance(dt, dict):\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-PICOS-LA",
+   "chot": "[T4 v2] đặc trưng PICOS khoá lạ ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if la:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-PICOS-RONG",
+   "chot": "[T4 v2] đặc trưng PICOS rỗng nội dung ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if rong:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-LY-DO-VANG",
+   "chot": "[T4 v2] thiếu lý do Robinson ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if not isinstance(ld, list) or not ld:\n",
+   "moi": "    if not isinstance(ld, list):\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-LY-DO-LA",
+   "chot": "[T4 v2] lý do ngoài 4 nhóm Robinson ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if m.get(\"ly_do\") not in LY_DO_KHOANG_TRONG:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-LY-DO-TRUNG",
+   "chot": "[T4 v2] lý do khai hai lần ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        elif m[\"ly_do\"] in da_co:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-GIAI-THICH",
+   "chot": "[T4 v2] lý do thiếu giải thích ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if not _chuoi(m.get(\"giai_thich\")):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-TQ-MOT",
+   "chot": "[T4 v2] tổng quan nền khai ĐÚNG MỘT trong pmid/khong_co",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    if not isinstance(tq, dict) or (pm is None) == (not kc):\n",
+   "moi": "    if not isinstance(tq, dict):\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-TQ-DANG",
+   "chot": "[T4 v2] PMID tổng quan nền sai dạng ⇒ lỗi",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "        if not ds or sai:\n",
+   "moi": "        if not ds:\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-TQ-T3",
+   "chot": "[T4 v2] tổng quan nền phải là bài đã sàng ở T3",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "            if ngoai:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-T4-PMID-BO-SUNG",
+   "chot": "[T4 v2] PMID đã sàng gồm cả nguồn bổ sung của T3",
+   "tep": "tools/g0_tong_hop.py",
+   "cu": "    for khoa in (\"sang_loc\", \"nguon_bo_sung\"):\n        ds = du_lieu_t3.get(khoa)",
+   "moi": "    for khoa in (\"sang_loc\",):\n        ds = du_lieu_t3.get(khoa)",
+   "test": "tests/test_g0_tong_hop_bien_ban_20261010.py"
+  },
+  {
+   "ma": "G0M-HD-T4-T3",
+   "chot": "[hội đồng G0-T4] đối chiếu tổng quan nền với T3 (cùng phép với AUTO-09)",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "    return GT.kiem_khoang_trong(du_lieu, GT.pmid_da_sang(t3) if t3 is not None else None)",
+   "moi": "    return GT.kiem_khoang_trong(du_lieu)",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-HD-PC-A09",
+   "chot": "[hội đồng] chủ của G0-AUTO-09 là G0-T4",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "        \"G0-AUTO-09\": \"G0-T4\",",
+   "moi": "        \"G0-AUTO-09\": \"G0-T3\",",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-A1-T34",
+   "chot": "[A1 PHẦN 6] ô T3/T4 đo thật",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    _o_t3_t4 = \"☑\" if not _l3 and not _l4 else \"☐\"",
+   "moi": "    _o_t3_t4 = \"☑\"",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-A1-COMET",
+   "chot": "[A1 PHẦN 6] ô COMET đòi câu quan trọng với người bệnh",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "        or _co_gia_tri(_g0m.get(\"ket_cuc_quan_trong_voi_nguoi_benh\"))) else \"☐\"",
+   "moi": "        or True) else \"☐\"",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-A1-KHUNG",
+   "chot": "[A1 PHẦN 6] ô khung câu hỏi theo khung PI khai",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    if _khung in (\"pcc\", \"spider\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M-GL-T4-TQ",
+   "chot": "[giả lập G0-T4] tổng quan nền lấy từ T3",
+   "tep": "tools/gia_lap_van_ban_tac_tu.py",
+   "cu": "    if pm:\n        return {\"pmid\": pm}",
+   "moi": "    if False:\n        return {\"pmid\": pm}",
+   "test": "tests/test_g0_chuan_2026_2_20261208.py"
+  },
+  {
+   "ma": "G0M3-SS-LOAI",
+   "chot": "[M3] bảng dùng chung có loại economic",
+   "tep": "tools/skill_standards.py",
+   "cu": "                            \"prediction_model\", \"economic\", \"measurement\", \"screening\"})\n",
+   "moi": "                            \"prediction_model\", \"measurement\", \"screening\"})\n",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-SS-BI-DANH",
+   "chot": "[M3] bí danh tiếng Việt «kinh tế y tế» ⇒ economic",
+   "tep": "tools/skill_standards.py",
+   "cu": "\"kinh_tế_y_tế\": \"economic\",",
+   "moi": "\"kinh_tế_y_tế\": \"descriptive\",",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-SS-CAN-NGUYEN",
+   "chot": "[M3] «căn nguyên» là bí danh của harm",
+   "tep": "tools/skill_standards.py",
+   "cu": "\"căn_nguyên\": \"harm\",",
+   "moi": "\"căn_nguyên\": \"descriptive\",",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-SS-SANG-LOC",
+   "chot": "[M3] bí danh «sàng lọc» ⇒ screening",
+   "tep": "tools/skill_standards.py",
+   "cu": "\"sàng_lọc\": \"screening\",",
+   "moi": "\"sàng_lọc\": \"harm\",",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G0-CHAP-NHAN",
+   "chot": "[M3] G0-HUMAN-04 nhận loại measurement",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "                                       \"prediction_model\", \"economic\", \"measurement\", \"screening\"})",
+   "moi": "                                       \"prediction_model\", \"economic\", \"screening\"})",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G0-SANG-LOC-SO-SANH",
+   "chot": "[M3] screening thuộc nhóm có so sánh (descriptive phải có lý do; PCC ⇒ REVIEW)",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "_QUESTION_TYPES_CO_GIA_THUYET = frozenset({\"treatment\", \"diagnosis\", \"prognosis\", \"harm\", \"screening\"})",
+   "moi": "_QUESTION_TYPES_CO_GIA_THUYET = frozenset({\"treatment\", \"diagnosis\", \"prognosis\", \"harm\"})",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G0-HUONG-DAN",
+   "chot": "[M3] hướng dẫn HUMAN-04 liệt kê loại mới",
+   "tep": "tools/g0_quality_gate.py",
+   "cu": "        \"economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc).\",",
+   "moi": "        \"economic.\",",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G1-NHOM-KINH-TE",
+   "chot": "[M3] nhóm thiết kế của câu hỏi kinh tế",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    \"economic\": frozenset({\"rct\", \"cohort\", \"sr_ma\"}),",
+   "moi": "    \"economic\": frozenset({\"rct\", \"cohort\", \"sr_ma\", \"cross_sectional\"}),",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G1-NHOM-DO-LUONG",
+   "chot": "[M3] nhóm thiết kế của câu hỏi đo lường không gồm RCT",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    \"measurement\": frozenset({\"cross_sectional\", \"cohort\"}),",
+   "moi": "    \"measurement\": frozenset({\"cross_sectional\", \"cohort\", \"rct\"}),",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G1-NHOM-SANG-LOC",
+   "chot": "[M3] nhóm thiết kế của câu hỏi sàng lọc gồm diagnostic",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    \"screening\": frozenset({\"rct\", \"cohort\", \"case_control\", \"diagnostic\", \"sr_ma\"}),",
+   "moi": "    \"screening\": frozenset({\"rct\", \"cohort\", \"case_control\", \"sr_ma\"}),",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G1-02D-KINH-TE",
+   "chot": "[M3] G1-AUTO-02d câu hỏi kinh tế đòi economic_evaluation",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    elif internal in hop_le and qt_g0 == \"economic\" and not _present(",
+   "moi": "    elif internal in hop_le and qt_g0 == \"economic_x\" and not _present(",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-G1-02D-HUONG-DAN",
+   "chot": "[M3] hướng dẫn G1-AUTO-02d nêu economic_evaluation",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"Câu hỏi kinh tế y tế: khai gate_params.G1.economic_evaluation (CHEERS 2022).\",",
+   "moi": "        \"\",",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-R1-NHAN",
+   "chot": "[M3] run_g1_auto nhận loại economic từ G0 (choices + main)",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    \"economic\":     \"Kinh tế y tế",
+   "moi": "    \"economic_\":    \"Kinh tế y tế",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-R1-KINH-TE-MO-HO",
+   "chot": "[M3] câu hỏi kinh tế ⇒ thiết kế MƠ HỒ, PI ghim",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "\"(Husereau 2022, PMID 35017145). Nguồn dữ liệu hiệu quả là quyết định của PI ⇒ ghim thiết kế.\")\n        ambiguous = True\n",
+   "moi": "\"(Husereau 2022, PMID 35017145). Nguồn dữ liệu hiệu quả là quyết định của PI ⇒ ghim thiết kế.\")\n",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-R1-DO-LUONG-MA",
+   "chot": "[M3] câu hỏi đo lường ⇒ cắt ngang COSMIN",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        primary = \"Nghiên cứu thẩm định thuộc tính đo lường (cắt ngang — COSMIN)\"\n        internal = \"cross_sectional\"\n",
+   "moi": "        primary = \"Nghiên cứu thẩm định thuộc tính đo lường (cắt ngang — COSMIN)\"\n        internal = \"rct\"\n",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-R1-SANG-LOC-MO-HO",
+   "chot": "[M3] câu hỏi sàng lọc ⇒ thiết kế MƠ HỒ, PI ghim",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "\"2008, PMID 18438522). Hai câu hỏi này khác thiết kế ⇒ PI ghim.\")\n        ambiguous = True\n",
+   "moi": "\"2008, PMID 18438522). Hai câu hỏi này khác thiết kế ⇒ PI ghim.\")\n",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
+  },
+  {
+   "ma": "G0M3-CVC-HOP-LE",
+   "chot": "[M3] cửa vào cổng nêu loại mới trong thông điệp",
+   "tep": "tools/cua_vao_cong.py",
+   "cu": "                                       \"prediction_model/economic/measurement/screening \"",
+   "moi": "                                       \"prediction_model \"",
+   "test": "tests/test_g0_m3_loai_cau_hoi_20261208.py"
   },
   {
    "ma": "AIEQ-KT-TTNT",
