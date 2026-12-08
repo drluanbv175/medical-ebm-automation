@@ -98,11 +98,18 @@ def doc_nguon(repo: Path = REPO) -> Tuple[Any, Any, Any]:
     """(cấu hình, danh sách yêu cầu của hiến chương, sổ đột biến theo mã) — tệp hỏng ⇒ None tương ứng."""
     ch = G._doc_json(repo / "config" / "kiem_chung_he_thong.json")
     hc = G._doc_json(repo / "config" / "research_governor.json")
-    so_tho = G._doc_json(repo / "config" / "dot_bien_dinh_ky.json")
+    try:
+        # 08/12/2026: sổ = tệp gốc + mảnh config/dot_bien/*.json — đọc chung bộ đọc của kiem_dot_bien_dinh_ky để đột
+        # biến khai ở mảnh được tính; mã trùng giữa các nguồn ⇒ sổ hỏng (None), không lặng lẽ lấy bản sau.
+        so_tho = KDB.doc_so_tho(repo)
+    except (OSError, ValueError):
+        so_tho = None
     r = hc.get("yeu_cau") if isinstance(hc, dict) else None
     so = None
-    if isinstance(so_tho, dict) and isinstance(so_tho.get("dot_bien"), list):
-        so = {m["ma"]: m for m in so_tho["dot_bien"] if isinstance(m, dict) and m.get("ma")}
+    if isinstance(so_tho, list):
+        co_ma = [m for m in so_tho if isinstance(m, dict) and m.get("ma")]
+        if len({m["ma"] for m in co_ma}) == len(co_ma):
+            so = {m["ma"]: m for m in co_ma}
     return ch, (r if isinstance(r, list) else None), so
 
 

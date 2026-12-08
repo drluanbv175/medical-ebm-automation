@@ -1,0 +1,189 @@
+{
+ "ghi_chu": "Lấp khoảng trống Gamble 2017 ở khuôn SAP G4 — §19 «Khung quản trị và báo cáo của SAP» (09/12/2026, PR #585): đột biến phủ chốt của tools/g4_khung_gamble.py + nhánh §19 ở run_g4_auto/approve_gate/g4_quality_gate — dời từ tệp gốc sang mảnh theo quy ước config/dot_bien/README.md.",
+ "dot_bien": [
+  {
+   "ma": "G4M-K19-DONG-NHOM",
+   "chot": "[§19 Gamble 2017] dòng §19 lọc theo nhóm thiết kế",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "return [(ma, nhan) for ma, nhan, ap in DONG_19 if nhom in ap]",
+   "moi": "return [(ma, nhan) for ma, nhan, ap in DONG_19]",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-NHOM-HOP-LE",
+   "chot": "[§19 Gamble 2017] nhóm hợp lệ mới lấy dòng riêng của nhóm",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "    if nhom in NHOM:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-DONG-CHUNG",
+   "chot": "[§19 Gamble 2017] nhóm không rõ ⇒ chỉ dòng chung của cả hai nhóm",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "return [(ma, nhan) for ma, nhan, ap in DONG_19 if ap == _CA_HAI]",
+   "moi": "return [(ma, nhan) for ma, nhan, ap in DONG_19]",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-THIEU-MAU",
+   "chot": "[§19 Gamble 2017] dòng phải là nhãn in đậm đúng khuôn",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "mau = rf\"^\\s*-\\s+\\*\\*{re.escape(nhan_day_du(ma, nhan))}:\\*\\*\"",
+   "moi": "mau = re.escape(nhan_day_du(ma, nhan))",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-THIEU-GHI",
+   "chot": "[§19 Gamble 2017] dòng vắng được ghi vào danh sách thiếu",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "            thieu.append(ma)",
+   "moi": "            pass",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-NHAN",
+   "chot": "[§19 Gamble 2017] nhãn dòng mang mã Gamble",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "return f\"{nhan} (Gamble {ma})\"",
+   "moi": "return f\"{nhan} ({ma})\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-DONG-30",
+   "chot": "[§19 Gamble 2017] dòng tổn hại cho quan sát (Gamble 30) có trong khung",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "    (\"30\", \"Tổn hại\", _QUAN_SAT),\n",
+   "moi": "    (\"30\", \"Tổn hại\", frozenset()),\n",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-NGOAI-PHAM-VI",
+   "chot": "[§19 Gamble 2017] thiết kế ngoài phạm vi không sinh §19",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "    if nhom is None:\n        return []",
+   "moi": "    if False:\n        return []",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-DK-SO",
+   "chot": "[§19 Gamble 2017] số đăng ký lấy từ hồ sơ G2",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "    if so:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-DK-KHONG-BAT-BUOC",
+   "chot": "[§19 Gamble 2017] G2 khai không bắt buộc đăng ký vẫn đòi lý do",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "if g2.get(\"registration_required\") is False:",
+   "moi": "if False:",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-CAU-HOI",
+   "chot": "[§19 Gamble 2017] bối cảnh mang câu hỏi nghiên cứu G1",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "dau = f\"Câu hỏi nghiên cứu (G1): {cau_hoi}. \" if cau_hoi else \"\"",
+   "moi": "dau = \"\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-CONSORT",
+   "chot": "[§19 Gamble 2017] sơ đồ theo chuẩn của thiết kế (CONSORT/STROBE)",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "chuan = \"CONSORT 2025\" if rct else \"STROBE\"",
+   "moi": "chuan = \"STROBE\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-THEO-NHOM",
+   "chot": "[§19 Gamble 2017] RCT trình bày sai lệch đề cương theo từng nhóm",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "+ (\" và theo từng nhóm\" if rct else \"\"))",
+   "moi": "+ \"\")",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-MA-LA",
+   "chot": "[§19 Gamble 2017] mã dòng lạ ⇒ báo lỗi",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "    raise KeyError(ma)",
+   "moi": "    return \"\"",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-MOC-MA-TRAN",
+   "chot": "[§19 Gamble 2017] đổi nhãn dòng mà ma trận viện dẫn ⇒ ma trận đỏ",
+   "tep": "tools/g4_khung_gamble.py",
+   "cu": "(\"23\", \"Sơ đồ dòng người tham gia\", _CA_HAI)",
+   "moi": "(\"23\", \"Sơ đồ\", _CA_HAI)",
+   "test": "tests/test_g4_doi_chieu_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-AG-THIET-KE",
+   "chot": "[§19 Gamble 2017] §19 bắt buộc theo thiết kế RCT/quan sát",
+   "tep": "tools/approve_gate.py",
+   "cu": "    if G19.nhom_cua_thiet_ke(design_code) or re.search(",
+   "moi": "    if False or re.search(",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-AG-VAN-BAN",
+   "chot": "[§19 Gamble 2017] SAP mang §19 thì phải điền dù thiết kế ngoài phạm vi",
+   "tep": "tools/approve_gate.py",
+   "cu": "or re.search(rf\"^#{{2,3}}\\s+{G19.MUC_19}\\b\", content, re.MULTILINE):",
+   "moi": "or False:",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-AG-THIEU",
+   "chot": "[§19 Gamble 2017] chốt ký đếm từng dòng §19",
+   "tep": "tools/approve_gate.py",
+   "cu": "thieu = G19.dong_thieu(body, G19.nhom_cua_thiet_ke(design_code)) if section_num == G19.MUC_19 else []",
+   "moi": "thieu = []",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-SAU-KY",
+   "chot": "[§19 Gamble 2017] SAP đã ký chỉ thiếu §19 không bị hạ cấp",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "all(m.split()[0] in _G4_MUC_BAT_BUOC_SAU_KY for m in still_draft)",
+   "moi": "all(m.split()[0] in _G4_MUC_BAT_BUOC_TU_20261004 for m in still_draft)",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-MOC-0812",
+   "chot": "[§19 Gamble 2017] mốc 08/12/2026 gồm §19",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "_G4_MUC_BAT_BUOC_TU_20261208 = frozenset({\"§19\"})",
+   "moi": "_G4_MUC_BAT_BUOC_TU_20261208 = frozenset()",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-KHUON",
+   "chot": "[§19 Gamble 2017] khuôn SAP in §19",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "        *G19.dong_muc_19(design_code, study, hon_hop if isinstance(hon_hop, dict) else None),\n",
+   "moi": "        # §19 bị gỡ khỏi khuôn (đột biến)\n",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-KHUON-META",
+   "chot": "[§19 Gamble 2017] khuôn truyền study_meta cho §19",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "G19.dong_muc_19(design_code, study, hon_hop if isinstance(hon_hop, dict) else None)",
+   "moi": "G19.dong_muc_19(design_code, study, None)",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  },
+  {
+   "ma": "G4M-K19-CHUOI",
+   "chot": "[§19 Gamble 2017] PHẦN 6 liệt kê §19 trong mục bắt buộc",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "+ (f\"/{G19.MUC_19}\" if G19.nhom_cua_thiet_ke(design_code) else \"\"))",
+   "moi": "+ \"\")",
+   "test": "tests/test_g4_muc_19_gamble_20261208.py"
+  }
+ ]
+}
