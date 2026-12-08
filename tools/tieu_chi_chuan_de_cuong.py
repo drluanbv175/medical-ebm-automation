@@ -151,11 +151,11 @@ CHUAN_CHUA_DOI_CHIEU_GOC: Dict[str, str] = {}
 #: SQUIRE 2.0 và CARE 2013 đã rời tập này (22/11/2026, tối): đối chiếu từng mục với bảng gốc (docstring) và tiêu chí
 #: kiểm chứng trên văn bản mẫu đề cương cải tiến chất lượng / báo cáo ca trong `tests/test_chuan_de_cuong_mo_rong_*`.
 CHUAN_CHUA_CO_VAN_BAN: Dict[str, str] = {
-    "TREND 2004": ("tiêu chí đã đối chiếu Bảng 1 bản gốc, mới kiểm chứng trên đề cương của hai biến thể: trước–sau "
-                   "không nhóm chứng và can thiệp có nhóm chứng không ngẫu nhiên (khai `bien_the_thiet_ke`) — chưa "
-                   "kiểm chứng trên đề cương mang mã thiết kế non_randomized không khai biến thể, hay biến thể khác "
-                   "(vd thử nghiệm can thiệp một nhánh) — cần kịch bản giả lập trọn vòng của đúng thiết kế/biến thể "
-                   "đó để bộ sinh viết và K17 đo; không tính là đạt"),
+    "TREND 2004": ("tiêu chí đã đối chiếu Bảng 1 bản gốc, mới kiểm chứng trên đề cương của ba biến thể: trước–sau "
+                   "không nhóm chứng, can thiệp có nhóm chứng không ngẫu nhiên và thử nghiệm can thiệp một nhánh (khai "
+                   "`bien_the_thiet_ke`) — chưa kiểm chứng trên đề cương mang mã thiết kế non_randomized không khai "
+                   "biến thể — cần kịch bản giả lập trọn vòng của đúng thiết kế đó để bộ sinh viết và K17 đo; không "
+                   "tính là đạt"),
 }
 #: (05/12/2026) Chuẩn của `CHUAN_CHUA_CO_VAN_BAN` ĐÃ kiểm chứng trên văn bản của riêng một số BIẾN THỂ thiết kế
 #: (`bien_the_thiet_ke`) — K17 đo bình thường khi đề cương khai đúng biến thể đó; thiết kế/biến thể khác vẫn «chưa đo
@@ -165,8 +165,13 @@ CHUAN_CHUA_CO_VAN_BAN: Dict[str, str] = {
 #: có nhóm chứng. 06/12/2026 (M7): TREND 2004 × quasi_experimental — đề cương nộp của kịch bản trọn vòng `cohort_quasi`
 #: (`gia_lap_bien_the_kho._ban_thuc_nghiem`: nhóm chứng đồng thời, phân nhóm xen kẽ theo tuần lịch, đơn vị phân nhóm =
 #: đơn vị phân tích = từng người) — dạng CÓ nhóm chứng của mục 4, 8, 10.
+#: 08/12/2026 (việc 3): TREND 2004 × single_arm — đề cương nộp của kịch bản trọn vòng `cohort_mot_nhanh`
+#: (`gia_lap_bien_the_kho._mot_nhanh`: thử nghiệm một nhánh hai giai đoạn Simon, không phân bổ, đơn vị phân tích = từng
+#: người, mẫu số theo ý định điều trị). Đọc tay bằng chứng từng mục đạt + xoá dòng thật (mục 8, 9, 10, 15, 16, 17 đều
+#: chuyển «thiếu») — lộ và đã vá xanh giả của mục 8, 10, 15 (khớp chữ tình cờ, câu phủ định) cho CẢ ba biến thể; mục 15
+#: ở dạng KHÔNG ÁP DỤNG có lý do («không có nhóm … không đánh giá tương đồng ban đầu»).
 DA_KIEM_CHUNG_THEO_BIEN_THE: Dict[str, Tuple[str, ...]] = {
-    "TREND 2004": ("before_after", "quasi_experimental"),
+    "TREND 2004": ("before_after", "quasi_experimental", "single_arm"),
 }
 #: Chuẩn ĐÃ đối chiếu từng mục với bản in lại toàn văn bảng gốc nhưng CHƯA bật chặn (lý do là khoảng hở đo được của
 #: bộ sinh). 22/11/2026: COREQ 2007 và SRQR 2014 đã gỡ khỏi tập — bộ sinh đề cương nộp và bản thảo G7 viết đủ mục cho
@@ -1233,14 +1238,26 @@ _TREND: Dict[str, tuple] = {
           (_y("công thức/phương pháp", CONG_THUC_CO_MAU), _y("cỡ mẫu cuối cùng", CO_MAU_CUOI))),
     "8": (("thiet_ke", "chon_mau", "can_thiep"), "bat_buoc",
           "Nêu đơn vị phân bổ, cách phân bổ và biện pháp giảm sai lệch do không ngẫu nhiên hoá.",
-          (_y("đơn vị/cách phân bổ", r"phân bổ|phân nhóm|đơn vị (can thiệp|phân bổ)|theo (khoa|cơ sở|thời gian)"),
-           _y("giảm sai lệch", r"ghép cặp|hiệu chỉnh|điểm xu hướng|propensity|phân tầng|tương đồng"))),
+          # 08/12/2026 (lượt mn5, đọc tay + xoá dòng thật): «phân nhóm» khớp «giữ dạng liên tục — không phân nhóm»
+          # của định nghĩa biến, «theo thời gian» khớp «đặc điểm không đổi theo thời gian», «hiệu chỉnh» khớp «không
+          # hiệu chỉnh hiệp biến», «tương đồng» khớp «quần thể tương đồng về tiêu chuẩn chọn» ⇒ xoá dòng phân bổ/giảm
+          # sai lệch thật mà mục vẫn đạt (xanh giả). Chỉ nhận câu nêu đơn vị/cách/cơ chế phân bổ, phân nhóm THEO một
+          # quy tắc, hoặc biện pháp giảm sai lệch có thật (không đứng sau «không/chưa»).
+          (_y("đơn vị/cách phân bổ",
+              r"(đơn vị|cách|cơ chế)[^.;:]{0,30}(phân bổ|phân nhóm)\s*[:(]|phân (bổ|nhóm) (không ngẫu nhiên )?"
+              r"(theo|xen kẽ)|đơn vị (can thiệp|phân bổ|phân nhóm) là"),
+           _y("giảm sai lệch",
+              r"ghép cặp|(?<!không )(?<!chưa )hiệu chỉnh|điểm xu hướng|propensity|(?<!không )phân tầng"
+              r"|(?<!không )(?<!chưa )(đánh giá|so sánh) (sự )?tương đồng|(mời|tuyển) liên tiếp"
+              r"|đối chứng của chính mình"))),
     "9": (("ngau_nhien", "sai_so", "can_thiep"), "bat_buoc", "Nêu ai được làm mù và cách làm mù (hoặc nêu không làm "
                                                              "mù).",
           (_y("làm mù", r"làm mù|che giấu|nhãn mở|không (thể )?làm mù"),)),
+    # 08/12/2026 (đọc tay đề cương lượt trọn vòng một nhánh): «hỗn hợp» trần khớp dòng PHẦN MỀM khuôn của MỌI đề cương
+    # («R … mô hình hỗn hợp, trọng số…») ⇒ mục 10 luôn xanh giả; chỉ nhận mô hình hỗn hợp có hiệu ứng ngẫu nhiên
     "10": (("phan_tich", "thiet_ke"), "bat_buoc", "Nêu đơn vị phân tích và cách xử lý khi khác đơn vị phân bổ.",
            (_y("đơn vị phân tích", r"đơn vị phân tích|mức (cá nhân|cụm)|hiệu chỉnh (gom )?cụm|\bICC\b|\bGEE\b|hỗn "
-                                   r"hợp"),)),
+                                   r"hợp (với|có) (hệ số chặn|hiệu ứng) ngẫu nhiên"),)),
     "11": (("phan_tich",), "bat_buoc", "Mô tả phương pháp so sánh nhóm, phân tích bổ sung, dữ liệu thiếu, phần mềm.",
            (_y("phương pháp thống kê", PP_THONG_KE), _y("dữ liệu thiếu", DU_LIEU_THIEU),
             _y("phần mềm", r"phần mềm|\bSPSS\b|\bStata\b|\bSAS\b|\bR\b"),
@@ -1253,7 +1270,19 @@ _TREND: Dict[str, tuple] = {
            (_y("bảng đặc điểm", r"Đặc điểm (chung|đối tượng|nền|ban đầu)", de_muc=True),)),
     "15": (("phan_tich", "du_kien_kq"), "ke_hoach", "Lên kế hoạch đánh giá tương đồng ban đầu và cách kiểm soát khác "
                                                     "biệt.",
-           (_y("tương đồng ban đầu", r"tương đồng|khác biệt ban đầu|cân bằng|hiệu chỉnh"),)),
+           # 08/12/2026: «hiệu chỉnh» khớp cả «không hiệu chỉnh hiệp biến» (§5 của thiết kế một nhóm) ⇒ xanh giả.
+           # Lượt mn5 (đọc tay bằng chứng): bản siết đầu vẫn khớp «không ước lượng hiệu ứng CẦN hiệu chỉnh» và «quần thể
+           # tương đồng về tiêu chuẩn chọn» — chữ tình cờ, không phải kế hoạch. Chỉ nhận (a) kế hoạch đánh giá/so sánh
+           # tương đồng, cân bằng hay đặc điểm ban đầu (không đứng sau «không/chưa»), hoặc (b) câu nêu KHÔNG ÁP DỤNG
+           # kèm lý do «không có nhóm …» (thiết kế một nhóm/một nhánh — TREND cho phép nêu không áp dụng có lý do).
+           (_y("tương đồng ban đầu",
+               r"(?<!không )(?<!chưa )(đánh giá|so sánh|kiểm tra)( sự)? (tương đồng|cân bằng|khác biệt)"
+               r"|(?<!không )(?<!chưa )(so sánh|mô tả) (các )?đặc điểm (nền|ban đầu|lúc vào)"
+               r"|khác biệt (đặc điểm )?ban đầu|mất cân bằng|cân bằng (ban đầu|giữa)|\bSMD\b|chênh lệch chuẩn hoá"
+               # hiệu chỉnh là cách kiểm soát khác biệt — trừ «không/chưa/cần hiệu chỉnh» và hiệu chỉnh Firth/liên
+               # tục (kỹ thuật ước lượng, không phải kiểm soát khác biệt ban đầu)
+               r"|(?<!không )(?<!chưa )(?<!cần )hiệu chỉnh(?! Firth)(?! liên tục)"
+               r"|không có nhóm[^.;]{0,60}(tương đồng|cân bằng|khác biệt) ban đầu"),)),
     "16": (("phan_tich",), "ke_hoach", "Nêu mẫu số của từng phân tích, có theo ý định điều trị không.",
            (_y("quần thể phân tích", r"ý định điều trị|\bITT\b|theo đề cương|quần thể (chính|phân tích)"),)),
     "17": (("du_kien_kq", "phan_tich"), "ke_hoach", "Lên kế hoạch báo cáo cỡ hiệu ứng kèm khoảng tin cậy.",

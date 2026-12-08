@@ -414,6 +414,7 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     (06/12/2026): thuần tập có nhiễu do chỉ định cho phân tích IPTW — xem `_sinh_diem_xu_huong`. nhi_thuc_am
     (06/12/2026): RCT kết cục ĐẾM quá phân tán, thời gian theo dõi khác nhau giữa người — xem `_sinh_nhi_thuc_am`.
     dong_thuan (06/12/2026): cắt ngang đồng thuận hai phương pháp đo trên cùng người — xem `_sinh_dong_thuan`.
+    mot_nhanh (08/12/2026): thử nghiệm một nhánh hai giai đoạn Simon, mỗi dòng MỘT người — xem `_sinh_mot_nhanh`.
     ban_thuc_nghiem (06/12/2026): can thiệp có nhóm chứng không ngẫu nhiên, phân nhóm theo tuần — xem
     `_sinh_ban_thuc_nghiem`."""
     p0 = float(g3.get("p0") or 0.3)
@@ -462,6 +463,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     dt = bien_the.get("dong_thuan")
     if dt:
         _sinh_dong_thuan(rows, dt, rng)
+    mn = bien_the.get("mot_nhanh")
+    if mn:
+        _sinh_mot_nhanh(rows, mn, rng)
     btn = bien_the.get("ban_thuc_nghiem")
     if btn:
         _sinh_ban_thuc_nghiem(rows, btn, rng)
@@ -778,6 +782,37 @@ def _sinh_dong_thuan(rows: List[Dict[str, Any]], dt: Mapping[str, Any], rng: ran
         t = min(hi, max(lo, rng.gauss(tb, sd)))
         r[dt["phuong_phap_b"]] = int(round(t + rng.gauss(0, s)))
         r[dt["phuong_phap_a"]] = int(round(t + mu + rng.gauss(0, s)))
+
+
+def _sinh_mot_nhanh(rows: List[Dict[str, Any]], mn: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho thử nghiệm MỘT NHÁNH hai giai đoạn Simon (08/12/2026), mỗi dòng MỘT người.
+
+    `n1` dòng đầu là giai đoạn 1, các dòng sau giai đoạn 2 (tuyển nối tiếp). Huyết áp tâm thu lúc vào ~ N(nen; sd_nen)
+    rút lại tới khi ≥ `nguong` (tiêu chuẩn chọn: chưa kiểm soát); tháng 6 = lúc vào + N(doi; sd_doi), số nguyên ép vào
+    `khoang`. Đúng round(n × ty_le_mat_dau) người (chọn ngẫu nhiên) không đo được tháng 6: cột theo dõi = 0, hai cột
+    tháng 6 trống (logic nhánh), đáp ứng = 0 theo định nghĩa kết cục (quy ước ITT của thiết kế Simon). Người còn lại
+    đáp ứng = 1 khi trị số tháng 6 < `nguong` (dữ liệu không tự mâu thuẫn). Áp ĐÚNG quy tắc dừng của thiết kế: số đáp
+    ứng giai đoạn 1 ≤ `r1` ⇒ thử nghiệm dừng, bỏ các dòng giai đoạn 2 (không tuyển tiếp). Không dùng lâm sàng."""
+    lo, hi = (int(v) for v in mn["khoang"])
+    nguong, n1 = int(mn["nguong"]), int(mn["n1"])
+    mat = set(rng.sample(range(len(rows)), min(len(rows), round(float(mn.get("ty_le_mat_dau") or 0) * len(rows)))))
+    for i, r in enumerate(rows):
+        h0 = int(round(rng.gauss(float(mn["nen"]), float(mn["sd_nen"]))))
+        while h0 < nguong:
+            h0 = int(round(rng.gauss(float(mn["nen"]), float(mn["sd_nen"]))))
+        h0 = min(h0, hi)
+        h1 = min(max(int(round(h0 + rng.gauss(float(mn["doi"]), float(mn["sd_doi"])))), lo), hi)
+        r[mn["giai_doan"]], r[mn["ha_vao"]] = (1 if i < n1 else 2), h0
+        if i in mat:
+            r[mn["theo_doi"]], r[mn["ha_sau"]], r[mn["dap_ung"]] = 0, None, 0
+        else:
+            r[mn["theo_doi"]], r[mn["ha_sau"]], r[mn["dap_ung"]] = 1, h1, int(h1 < nguong)
+    if mn.get("ngay_vao"):  # tuyển nối tiếp: ngày vào tăng theo thứ tự tuyển (giai đoạn 2 sau giai đoạn 1)
+        ngay = sorted(str(r[mn["ngay_vao"]]) for r in rows if r.get(mn["ngay_vao"]))
+        for r, d in zip((r for r in rows if r.get(mn["ngay_vao"])), ngay):
+            r[mn["ngay_vao"]] = d
+    if sum(int(r[mn["dap_ung"]]) for r in rows[:n1]) <= int(mn["r1"]):
+        del rows[n1:]
 
 
 def _sinh_ban_thuc_nghiem(rows: List[Dict[str, Any]], bt: Mapping[str, Any], rng: random.Random) -> None:
@@ -2399,6 +2434,16 @@ class TronVong:
         không phải đo lặp dạng rộng ⇒ {}."""
         ts = next((x.get("tham_so") or {} for x in ((dt or {}).get("phan_tich") or []) if x.get("vai") == "chinh"),
                   {})
+        if ts.get("loai_dac_thu") == "mot_nhanh":
+            # 08/12/2026 (single_arm): hộp ghi nhận = người MẤT DẤU (biến theo dõi của kịch bản = 0) đếm từ dữ liệu
+            # khoá — họ vẫn vào phân tích ITT (mã không đáp ứng) nên không trừ khỏi luồng
+            td = ((self.kb.get("bien_the") or {}).get("mot_nhanh") or {}).get("theo_doi")
+            ra = {"": 0}
+            for tep in sorted((self.out / "05_clean_locked").glob("*.csv")) if td else []:
+                with tep.open(encoding="utf-8", newline="") as f:
+                    ra[""] = sum(1 for r in csv.DictReader(f) if str(r.get(td) or "").strip() in ("0", "0.0"))
+                break
+            return ra
         cot = ts.get("cot_lan_do") if ts.get("loai_dac_thu") == "do_lap" else None
         if not isinstance(cot, list) or len(cot) < 2:
             return {}
@@ -2574,7 +2619,7 @@ class TronVong:
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
-                "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc")
+                "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2714,6 +2759,15 @@ class TronVong:
                 return kq(t.get("uoc"), t.get("ci_95"), None, tep_tom, 3)
             t = (dt.get("gioi_han_dong_thuan") or {}).get("duoi" if lay == "dt_loa_duoi" else "tren") or {}
             return kq(t.get("uoc"), t.get("ci_95"), None, tep_tom, 2)
+        if lay == "mn_ty_le":
+            # 08/12/2026 (trọn vòng thuan_tap_mot_nhanh): thử nghiệm một nhánh — hai giai đoạn: ước lượng không chệch
+            # trung vị, KTC 90% và p theo thứ tự giai đoạn (Koyama & Chen 2008); một giai đoạn: tỷ lệ thô, KTC
+            # Clopper–Pearson 90%, p nhị thức chính xác. Phần trăm chỉ engine in ở `<gate>_ket_qua.md` (JSON giữ 0–1).
+            if tom.get("loai_dac_thu") != "mot_nhanh":
+                return None
+            hai = dt.get("thiet_ke") == "hai_giai_doan_simon"
+            return kq(dt.get("uoc_luong_trung_vi" if hai else "ty_le"), dt.get("ci_chinh"),
+                      dt.get("p_thu_tu_giai_doan" if hai else "p_mot_phia"), f"{gate}_ket_qua.md", 1, 100.0)
         if lay == "pls_beta":  # 23/11/2026: hệ số đường dẫn của giả thuyết chính (đường dẫn khai ở bien_the.pls_sem)
             dd = ((self.kb.get("bien_the") or {}).get("pls_sem") or {}).get("duong_dan_chinh")
             x = next((c for c in (((tom.get("pls_sem") or {}).get("danh_gia") or {}).get("cau_truc") or [])
@@ -2973,6 +3027,8 @@ class TronVong:
                 gt["nb_mcid"] = nhan
         if tom.get("loai_dac_thu") == "dong_thuan":
             gt.update(self._gia_tri_dong_thuan(dt))
+        if tom.get("loai_dac_thu") == "mot_nhanh":
+            gt.update(self._gia_tri_mot_nhanh(dt))
         mi = tom.get("multiple_imputation") or {}
         if mi.get("pct_missing_rows") is not None:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)
@@ -3022,6 +3078,35 @@ class TronVong:
                 gt["dt_ket_luan"] = (f"giới hạn đồng thuận vượt ±{d} mmHg — không đạt đồng thuận theo ngưỡng định "
                                      "trước")
                 gt["dt_ket_luan_ngan"] = "không đạt (giới hạn đồng thuận vượt ngưỡng)"
+        return gt
+
+    def _gia_tri_mot_nhanh(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
+        """08/12/2026 (việc 3): chỗ giữ lời văn của thử nghiệm một nhánh — số người, số đáp ứng (từng giai đoạn), tham
+        số thiết kế đã khoá, tỷ lệ thô, p và câu kết luận THEO QUY TẮC CỦA THIẾT KẾ (x > r ⇒ bác bỏ H0; dừng sau giai
+        đoạn 1 ⇒ không bác bỏ) — đọc thẳng khoá engine ghi (`mo_hinh_mot_nhanh.phan_tich`)."""
+        tk = dt.get("tham_so_thiet_ke") or {}
+        hai = dt.get("thiet_ke") == "hai_giai_doan_simon"
+        p_ = dt.get("p_thu_tu_giai_doan" if hai else "p_mot_phia")
+        gt: Dict[str, Any] = {"mn_n": dt.get("n"), "mn_x": dt.get("x"), "mn_x1": dt.get("x1"), "mn_n1": tk.get("n1"),
+                              "mn_r1": tk.get("r1"), "mn_r": tk.get("r"), "mn_n_ke_hoach": tk.get("n_ke_hoach")}
+        if isinstance(dt.get("ty_le"), (int, float)):
+            gt["mn_ty_le_tho"] = self._so_vn(100 * float(dt["ty_le"]), 1)
+        if isinstance(dt.get("p0"), (int, float)):
+            gt["mn_p0"] = self._so_vn(100 * float(dt["p0"]), 0)
+        if isinstance(p_, (int, float)):
+            gt["mn_p"] = "p < 0,001" if p_ < 0.001 else f"p = {self._so_vn(float(p_), 3)}"
+        if dt.get("bac_bo_h0"):
+            gt["mn_ket_luan"] = (f"Số đáp ứng {dt.get('x')} vượt ngưỡng r = {tk.get('r')} của thiết kế nên bác bỏ H0: "
+                                 f"tỷ lệ đáp ứng vượt ngưỡng không chấp nhận {gt.get('mn_p0', '—')}%"
+                                 if hai else "Bác bỏ H0: tỷ lệ đáp ứng vượt ngưỡng không chấp nhận p0")
+            gt["mn_ket_luan_ngan"] = "vượt ngưỡng không chấp nhận (bác bỏ H0 theo quy tắc của thiết kế)"
+        elif dt.get("dung_giai_doan_1"):
+            gt["mn_ket_luan"] = (f"Giai đoạn 1 chỉ có {dt.get('x1')} người đáp ứng (≤ r1 = {tk.get('r1')}) nên thử "
+                                 "nghiệm dừng vì không hiệu quả; không bác bỏ H0")
+            gt["mn_ket_luan_ngan"] = "dừng sau giai đoạn 1 (không bác bỏ H0)"
+        else:
+            gt["mn_ket_luan"] = "Không bác bỏ H0: chưa đủ bằng chứng tỷ lệ đáp ứng vượt ngưỡng không chấp nhận"
+            gt["mn_ket_luan_ngan"] = "chưa vượt ngưỡng không chấp nhận (không bác bỏ H0)"
         return gt
 
     def _ton_hai_g6(self) -> List[Tuple[str, str, Dict[str, Any], Dict[str, Any]]]:

@@ -311,26 +311,27 @@ def test_bien_the_khong_co_chuan_rieng_khong_them_gi():
 
 
 def test_bien_the_trend_chua_kiem_chung_van_ban_la_loi():
-    """Thử nghiệm một nhánh ⇒ TREND 2004 (đã có tiêu chí nhưng chưa văn bản kiểm chứng) ⇒ ⚪ + lỗi.
+    """Mã thiết kế non_randomized không khai biến thể ⇒ TREND 2004 (đã có tiêu chí nhưng chưa văn bản kiểm chứng cho
+    văn bản đó) ⇒ ⚪ + lỗi. (Trước 08/12/2026 ví dụ là thử nghiệm một nhánh — nay đã kiểm chứng, xem dưới.)
 
     05/12/2026 (M7 bước 3): trước–sau đã kiểm chứng tiêu chí TREND trên đề cương trọn vòng `cohort_truoc_sau`
     (`TC.DA_KIEM_CHUNG_THEO_BIEN_THE`) ⇒ biến thể đó đo thật: văn bản thiếu mục là lỗi «thiếu», không còn ⚪.
-    06/12/2026 (M7, trọn vòng `cohort_quasi`): can thiệp có nhóm chứng không ngẫu nhiên cũng đã kiểm chứng ⇒ đo thật."""
+    06/12/2026 (M7, trọn vòng `cohort_quasi`): can thiệp có nhóm chứng không ngẫu nhiên cũng đã kiểm chứng ⇒ đo thật.
+    08/12/2026 (việc 3, trọn vòng `cohort_mot_nhanh`): thử nghiệm một nhánh cũng đã kiểm chứng ⇒ đo thật."""
     md = "# ĐỀ CƯƠNG\n\n# 1. ĐẶT VẤN ĐỀ\n\nNội dung.\n"
-    for bt in ("before_after", "quasi_experimental"):
+    for bt in ("before_after", "quasi_experimental", "single_arm"):
         kq = K.doi_chieu(md, "cohort", bien_the=bt)
         assert "TREND 2004" not in dict(kq["chua_do"]), bt
         assert not any(r.trang_thai == "chua_do" for r in kq["ket_qua"] if r.chuan == "TREND 2004"), bt
         loi = K.loi_k17(md, "cohort", bt)
         assert not any(x.startswith("K17 TREND 2004 CHƯA ĐO ĐƯỢC") for x in loi), bt
         assert any(x.startswith("K17 TREND 2004 mục") for x in loi), bt  # đo thật ⇒ văn bản rỗng thiếu mục ⇒ lỗi
-    for bt in ("single_arm",):
-        kq = K.doi_chieu(md, "cohort", bien_the=bt)
-        assert dict(kq["chua_do"])["TREND 2004"] == TC.CHUAN_CHUA_CO_VAN_BAN["TREND 2004"]
-        # mục bat_buoc/ke_hoach ⇒ «chưa đo được»; mục bao_cao chỉ liệt kê — không mục nào «đạt»
-        assert {r.trang_thai for r in kq["ket_qua"] if r.chuan == "TREND 2004"} <= {"chua_do", "bao_cao"}
-        assert any(r.trang_thai == "chua_do" for r in kq["ket_qua"] if r.chuan == "TREND 2004")
-        assert any(x.startswith("K17 TREND 2004 CHƯA ĐO ĐƯỢC") for x in K.loi_k17(md, "cohort", bt))
+    kq = K.doi_chieu(md, "non_randomized")
+    assert dict(kq["chua_do"])["TREND 2004"] == TC.CHUAN_CHUA_CO_VAN_BAN["TREND 2004"]
+    # mục bat_buoc/ke_hoach ⇒ «chưa đo được»; mục bao_cao chỉ liệt kê — không mục nào «đạt»
+    assert {r.trang_thai for r in kq["ket_qua"] if r.chuan == "TREND 2004"} <= {"chua_do", "bao_cao"}
+    assert any(r.trang_thai == "chua_do" for r in kq["ket_qua"] if r.chuan == "TREND 2004")
+    assert any(x.startswith("K17 TREND 2004 CHƯA ĐO ĐƯỢC") for x in K.loi_k17(md, "non_randomized"))
 
 
 def test_bien_the_cua_doc_study_meta(tmp_path):

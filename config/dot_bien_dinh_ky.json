@@ -3717,8 +3717,8 @@
    "ma": "M7B3-TS-10",
    "chot": "[M7 bước 3 trước–sau] khung: Bảng 1 biến theo thuần tập",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "(_bien_nen_truoc_sau(nc) if nc.bien_the == \"before_after\" else _bien_nen(nc))",
-   "moi": "_bien_nen(nc)",
+   "cu": "(_bien_nen_truoc_sau(nc) if nc.bien_the in (\"before_after\", \"single_arm\") else _bien_nen(nc))",
+   "moi": "(_bien_nen_truoc_sau(nc) if nc.bien_the in (\"single_arm\",) else _bien_nen(nc))",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   },
   {
@@ -3733,8 +3733,8 @@
    "ma": "M7B3-TS-12",
    "chot": "[M7 bước 3 trước–sau] khung: bảng biến cố thuần tập cho trước–sau",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": " or nc.bien_the == \"before_after\":\n        return None",
-   "moi": ":\n        return None",
+   "cu": " or nc.bien_the in (\"before_after\", \"single_arm\"):\n        return None",
+   "moi": " or nc.bien_the in (\"single_arm\",):\n        return None",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   },
   {
@@ -3869,16 +3869,16 @@
    "ma": "M7B3-NGAY-1",
    "chot": "[M7 bước 3 trước–sau] TS-NGAY: bộ biến không có ngày đo lần 2",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "            (\"ngay_do_sau\", \"text\", \"Ngày đo huyết áp lần 2 (tháng 6)\", \"\", \"date_dmy\", \"\", \"\"),\n",
-   "moi": "            # đột biến: bỏ biến ngay_do_sau khỏi bộ biến\n",
+   "cu": "thời gian theo dõi.\n            (\"ngay_do_sau\", \"text\", \"Ngày đo huyết áp lần 2 (tháng 6)\", \"\", \"date_dmy\", \"\", \"\"),\n",
+   "moi": "thời gian theo dõi.\n            # đột biến: bỏ biến ngay_do_sau khỏi bộ biến\n",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   },
   {
    "ma": "M7B3-NGAY-2",
    "chot": "[M7 bước 3 trước–sau] TS-NGAY: ngày đo lần 2 không cùng nhánh",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "\"ngay_do_sau\": {\"nhanh\": \"[tai_kham_t6] = '1'\"}}",
-   "moi": "\"ngay_do_sau\": {\"nhanh\": \"\"}}",
+   "cu": "\"kiem_soat_sau\": {\"nhanh\": \"[tai_kham_t6] = '1'\"},\n                      \"ngay_do_sau\": {\"nhanh\": \"[tai_kham_t6] = '1'\"}}",
+   "moi": "\"kiem_soat_sau\": {\"nhanh\": \"[tai_kham_t6] = '1'\"},\n                      \"ngay_do_sau\": {\"nhanh\": \"\"}}",
    "test": "tests/test_truoc_sau_tron_vong_20261205.py"
   },
   {
@@ -4437,8 +4437,8 @@
    "ma": "TH-VAI",
    "chot": "[tách biến tổn hại khỏi Bảng 1] vai «ton_hai» không hợp lệ",
    "tep": "tools/ma_tran_muc_tieu_bien.py",
-   "cu": "\"do_truoc\", \"ton_hai\", \"lan_do\", \"phep_do_so_sanh\"})",
-   "moi": "\"do_truoc\", \"lan_do\", \"phep_do_so_sanh\"})",
+   "cu": "\"do_truoc\", \"ton_hai\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\"})",
+   "moi": "\"do_truoc\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\"})",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
@@ -4557,8 +4557,8 @@
    "ma": "TH-KHUNG-VAI",
    "chot": "[tách biến tổn hại khỏi Bảng 1] bảng tác hại khung đề cương bỏ biến vai ton_hai",
    "tep": "tools/khung_bieu_bang.py",
-   "cu": "bc = [r for r in nc.ma_tran if (r.get(\"vai_tro\") or \"\") == \"ton_hai\"",
-   "moi": "bc = [r for r in nc.ma_tran if (r.get(\"vai_tro\") or \"\") == \"ton_hai_x\"",
+   "cu": "bc = [r for r in nc.ma_tran if (r.get(\"vai_tro\") or \"\") == \"ton_hai\"\n          or re.search(",
+   "moi": "bc = [r for r in nc.ma_tran if (r.get(\"vai_tro\") or \"\") == \"ton_hai_x\"\n          or re.search(",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
@@ -5173,16 +5173,16 @@
    "ma": "QE-K18-THIET-KE-QS",
    "chot": "[bán thực nghiệm] K18 tên thiết kế bản thảo nhận can thiệp không ngẫu nhiên",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "r\"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|quasi[\\s-]*experiment\")",
-   "moi": "r\"chưa có tên thiết kế này\")",
+   "cu": "r\"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|quasi[\\s-]*experiment|\"",
+   "moi": "r\"chưa có tên thiết kế này|\"",
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
   {
    "ma": "QE-TC-TREND-KIEM-CHUNG",
    "chot": "[bán thực nghiệm] TREND đo thật cho biến thể đã kiểm chứng",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
-   "cu": "\"TREND 2004\": (\"before_after\", \"quasi_experimental\"),",
-   "moi": "\"TREND 2004\": (\"before_after\",),",
+   "cu": "\"TREND 2004\": (\"before_after\", \"quasi_experimental\", \"single_arm\"),",
+   "moi": "\"TREND 2004\": (\"before_after\", \"single_arm\"),",
    "test": "tests/test_ban_thuc_nghiem_gia_lap_20261206.py"
   },
   {
@@ -7109,16 +7109,16 @@
    "ma": "M5-G6-BANG1-BIEN",
    "chot": "Bảng 1 của đồng thuận bỏ hai cột phép đo (kết quả trình bày ở bảng kết quả)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "(ts.get(\"phuong_phap_a\"), ts.get(\"phuong_phap_b\")) if loai == \"dong_thuan\" else ())",
-   "moi": "() if loai == \"dong_thuan\" else ())",
+   "cu": "(ts.get(\"phuong_phap_a\"), ts.get(\"phuong_phap_b\")) if loai == \"dong_thuan\" else",
+   "moi": "() if loai == \"dong_thuan\" else",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
    "ma": "M5-G6-BANG1-LOAI",
    "chot": "đồng thuận có Bảng 1 riêng (một cột «Toàn bộ»)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\"):",
-   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\"):",
+   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\"):",
+   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\"):",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -7157,8 +7157,8 @@
    "ma": "M5-G6-CS-DAC-THU",
    "chot": "chay_sap_g6 nhận loại dong_thuan (DAC_THU = LOAI)",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "\"nhi_thuc_am\", \"dong_thuan\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
-   "moi": "\"nhi_thuc_am\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "cu": "\"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "moi": "\"nhi_thuc_am\", \"mot_nhanh\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -7221,8 +7221,8 @@
    "ma": "M5-G6-CONG-HO",
    "chot": "[đồng thuận cổng G6] tóm tắt dong_thuan ⇒ họ «dong_thuan»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "\"dong_thuan\": {\"dong_thuan\"}}",
-   "moi": "\"dong_thuan\": {\"linear\"}}",
+   "cu": "\"dong_thuan\": {\"dong_thuan\"}, \"mot_nhanh\": {\"mot_nhanh\"}}",
+   "moi": "\"dong_thuan\": {\"linear\"}, \"mot_nhanh\": {\"mot_nhanh\"}}",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -8533,8 +8533,8 @@
    "ma": "TV5-TV-THUOC-DO",
    "chot": "[kịch bản] khoá thước đo dt_icc",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "\"nb_irr\", \"dt_chech\", \"dt_loa_duoi\", \"dt_loa_tren\", \"dt_icc\")",
-   "moi": "\"nb_irr\", \"dt_chech\", \"dt_loa_duoi\", \"dt_loa_tren\")",
+   "cu": "\"dt_loa_tren\", \"dt_icc\", \"mn_ty_le\")",
+   "moi": "\"dt_loa_tren\", \"mn_ty_le\")",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
@@ -8861,32 +8861,32 @@
    "ma": "TV5-CS-VAI",
    "chot": "[SPSS] phép đo so sánh là TARGET",
    "tep": "tools/cau_noi_spss.py",
-   "cu": "\"phep_do_so_sanh\": \"TARGET\"}",
-   "moi": "\"phep_do_so_sanh\": \"INPUT\"}",
+   "cu": "\"phep_do_so_sanh\": \"TARGET\",",
+   "moi": "\"phep_do_so_sanh\": \"INPUT\",",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
    "ma": "TV5-MT-VAI",
    "chot": "[ma trận] vai phep_do_so_sanh hợp lệ",
    "tep": "tools/ma_tran_muc_tieu_bien.py",
-   "cu": "\"ton_hai\", \"lan_do\", \"phep_do_so_sanh\"})",
-   "moi": "\"ton_hai\", \"lan_do\"})",
+   "cu": "\"ton_hai\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\"})",
+   "moi": "\"ton_hai\", \"lan_do\", \"giai_doan\"})",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
    "ma": "TV5-MT-TU-DONG",
    "chot": "[ma trận] vai_tro_tu_dong giữ biến phép đo so sánh đầu tiên",
    "tep": "tools/ma_tran_muc_tieu_bien.py",
-   "cu": "\"tuan_thu_de_cuong\", \"bo_ghep\", \"phep_do_so_sanh\"):",
-   "moi": "\"tuan_thu_de_cuong\", \"bo_ghep\"):",
+   "cu": "\"tuan_thu_de_cuong\", \"bo_ghep\", \"phep_do_so_sanh\",\n                   \"giai_doan\"):",
+   "moi": "\"tuan_thu_de_cuong\", \"bo_ghep\",\n                   \"giai_doan\"):",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
    "ma": "TV5-G4-VAI",
    "chot": "[G4] SAP §4 gọi tên biến phép đo so sánh (MT-09)",
    "tep": "tools/run_g4_auto.py",
-   "cu": "(\"bo_ghep\", \"biến mã bộ ghép\"),\n                          (\"phep_do_so_sanh\", \"biến đo bằng phương pháp so sánh\"))",
-   "moi": "(\"bo_ghep\", \"biến mã bộ ghép\"))",
+   "cu": "(\"bo_ghep\", \"biến mã bộ ghép\"),\n                          (\"phep_do_so_sanh\", \"biến đo bằng phương pháp so sánh\"),",
+   "moi": "(\"bo_ghep\", \"biến mã bộ ghép\"),",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
@@ -9560,6 +9560,414 @@
    "cu": "    v = d.get(\"generated\") or d.get(\"generated_at\")",
    "moi": "    v = d.get(\"generated_at\")",
    "test": "tests/test_g6_auto_06_moc_sinh_noi_tai_20261208.py"
+  },
+  {
+   "ma": "MN-DC-KHOI-MOT-NHOM",
+   "chot": "[single_arm] đề cương nộp dùng khối can thiệp MỘT NHÓM (không in «Nhóm không phơi nhiễm: Không có nhóm chứng»; TREND 4/9)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "ma_bien_the(n) in (\"before_after\", \"single_arm\"):",
+   "moi": "ma_bien_the(n) in (\"before_after\",):",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-SO-GIAM-SAI-LECH",
+   "chot": "[single_arm] sổ biến thể đòi mục giam_sai_lech (TREND 8) — kịch bản khai đủ mọi mục",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "(\"giam_sai_lech\", \"Biện pháp giảm sai lệch do không phân bổ ngẫu nhiên và không có nhóm chứng\"),",
+   "moi": "(\"giam_sai_lech_x\", \"Biện pháp giảm sai lệch do không phân bổ ngẫu nhiên và không có nhóm chứng\"),",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-SINH-MAT-DAU-KHONG-DAP-UNG",
+   "chot": "[single_arm] dữ liệu mô phỏng: người mất dấu tính là không đáp ứng (ITT của thiết kế Simon)",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "r[mn[\"theo_doi\"]], r[mn[\"ha_sau\"]], r[mn[\"dap_ung\"]] = 0, None, 0",
+   "moi": "r[mn[\"theo_doi\"]], r[mn[\"ha_sau\"]], r[mn[\"dap_ung\"]] = 0, None, 1",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-SINH-QUY-TAC-DUNG",
+   "chot": "[single_arm] dữ liệu mô phỏng áp đúng quy tắc dừng sau giai đoạn 1",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "if sum(int(r[mn[\"dap_ung\"]]) for r in rows[:n1]) <= int(mn[\"r1\"]):",
+   "moi": "if False:",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-SAP1-QUAN-THE-CHINH",
+   "chot": "[một nhóm] SAP §1 «Quần thể chính» lấy câu của biến thể, không «Nhóm phơi nhiễm vs không phơi nhiễm» (TREND 10)",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "pop = BT.sap_g4(hon_hop, \"quan_the_chinh\") or pop",
+   "moi": "pop = pop",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-SAP4-TRINH-BAY",
+   "chot": "[single_arm] SAP §4 «Trình bày» theo thiết kế (KTC 90%), không khuôn «95%CI»",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "{BT.sap_g4(hon_hop, 'trinh_bay') or 'ước lượng",
+   "moi": "{None or 'ước lượng",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-SAP7-TUONG-TAC",
+   "chot": "[single_arm] SAP §7 tương tác «Không áp dụng» (không có mô hình, không nhóm nhỏ)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"tuong_tac_sap7\": (\"Không áp dụng — thử nghiệm một nhánh",
+   "moi": "\"tuong_tac_sap7_x\": (\"Không áp dụng — thử nghiệm một nhánh",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-SAP4-QUAN-THE-ITT",
+   "chot": "[single_arm] SAP §4 quần thể theo ý định điều trị, không điền khuyết",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"quan_the\": (\"Mọi người đã tuyển (theo ý định điều trị)",
+   "moi": "\"quan_the\": (\"Mọi người đã tuyển (complete case)",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "TREND10-KHONG-KHOP-PHAN-MEM",
+   "chot": "[K17 TREND 10] «hỗn hợp» trong dòng phần mềm khuôn không là bằng chứng đơn vị phân tích",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"hợp (với|có) (hệ số chặn|hiệu ứng) ngẫu nhiên\"",
+   "moi": "r\"hợp\"",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "TREND15-KHONG-KHOP-PHU-DINH",
+   "chot": "[K17 TREND 15] «không hiệu chỉnh» không là bằng chứng tương đồng ban đầu",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "(?<!không )(?<!chưa )(?<!cần )hiệu chỉnh(?! Firth)(?! liên tục)",
+   "moi": "hiệu chỉnh(?! Firth)(?! liên tục)",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-K16-DANG-KY",
+   "chot": "[single_arm] kịch bản cohort_mot_nhanh đăng ký ở bộ kiểm 16",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "\"cohort_mot_nhanh\": \"thuan_tap_mot_nhanh\",",
+   "moi": "\"cohort_mot_nhanh_x\": \"thuan_tap_mot_nhanh\",",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-STROBE4-TEN-THIET-KE",
+   "chot": "[single_arm] STROBE 4 nhận tên «thử nghiệm (can thiệp) một nhánh / single-arm»",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "r\"quasi[\\s-]*experiment|thử nghiệm (can thiệp )?một nhánh|\"\n                                         r\"single[\\s-]*arm\"),",
+   "moi": "r\"quasi[\\s-]*experiment|thử-nghiệm-không-tồn-tại\"),",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-HINH-DANH-MUC",
+   "chot": "[single_arm] danh mục hình G6 một nhánh không đòi forest thô/hiệu chỉnh của thuần tập",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "\"& Chen 2008, PMID 17960777)\",\n                  \"bat_buoc\": [\"so_do_luong\", \"cot_ktc\"]",
+   "moi": "\"& Chen 2008, PMID 17960777)\",\n                  \"bat_buoc\": [\"so_do_luong\", \"forest_uoc_luong\"]",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-LUONG-MAT-DAU-GHI-NHAN",
+   "chot": "[single_arm] sơ đồ luồng: người mất dấu là hộp ghi nhận (vẫn phân tích), không trừ khỏi luồng",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "(\"Mất dấu hoặc không đánh giá được kết cục — tính là không đáp ứng, vẫn phân tích\", \"ghi_nhan\", \"\",",
+   "moi": "(\"Mất dấu hoặc không đánh giá được kết cục — tính là không đáp ứng, vẫn phân tích\", \"loai\", \"\",",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-K18-TEN-THIET-KE",
+   "chot": "[single_arm] bản thảo (K18) nhận tên «thử nghiệm (can thiệp) một nhánh / single-arm trial»",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "r\"thử nghiệm (can thiệp )?một nhánh|single[\\s-]*arm (trial|design|study)\")",
+   "moi": "r\"thử-nghiệm-không-tồn-tại\")",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "TREND8-GIAM-SAI-LECH-PHU-DINH",
+   "chot": "[TREND 8] «giảm sai lệch» không khớp «không/chưa hiệu chỉnh» (xanh giả lượt mn5)",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"ghép cặp|(?<!không )(?<!chưa )hiệu chỉnh|",
+   "moi": "r\"ghép cặp|hiệu chỉnh|",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "TREND8-PHAN-BO-TINH-CO",
+   "chot": "[TREND 8] «đơn vị/cách phân bổ» không khớp «không phân nhóm» của định nghĩa biến",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "r\"(theo|xen kẽ)|đơn vị (can thiệp|phân bổ|phân nhóm) là\"",
+   "moi": "r\"(theo|xen kẽ)|đơn vị (can thiệp|phân bổ|phân nhóm) là|phân nhóm\"",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "TREND-DA-KIEM-CHUNG-MOT-NHANH",
+   "chot": "[K17] TREND 2004 đo thật cho single_arm (sổ biến thể đã kiểm chứng)",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "(\"before_after\", \"quasi_experimental\", \"single_arm\")",
+   "moi": "(\"before_after\", \"quasi_experimental\")",
+   "test": "tests/test_k17_chuan_bien_the_20261202.py"
+  },
+  {
+   "ma": "MN-KBB-THAM-SO-G3",
+   "chot": "[chương 5 một nhánh] n1/r1/n/r tính lại bằng bộ tính G3, không bịa",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "            ra.update({\"n1\": int(kq[\"n1\"]), \"r1\": int(kq[\"r1\"]), \"n\": int(kq[\"n\"]), \"r\": int(kq[\"r\"])})",
+   "moi": "            ra.update({\"n1\": int(kq[\"n1\"]), \"r1\": int(kq[\"r1\"]), \"n\": int(kq[\"n\"]), \"r\": int(kq[\"r\"]) + 1})",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-KBB-BIEN-CONG-LAN-SAU",
+   "chot": "[Bảng 1] biến cổng lần đo sau («đo lại tháng 6») không vào bảng đặc điểm lúc vào",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    ra, da = [], set(_bien_cong_lan_sau(nc))",
+   "moi": "    ra, da = [], set()",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-KBB-KHUNG-RIENG",
+   "chot": "[chương 5 một nhánh] mục tiêu đi khung riêng (Simon, KTC 90%), không khung thuần tập",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        return _khung_mot_nhanh(nc, k, dong_mt)",
+   "moi": "        pass",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-KBB-SO-DO-TREND",
+   "chot": "[Hình 5.1 một nhánh] sơ đồ lấy khuôn G6 «mot_nhanh» theo TREND, không hộp phơi nhiễm",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    elif nc.bien_the == \"single_arm\":\n        # 08/12/2026 (TREND 2004 mục 13;",
+   "moi": "    elif nc.bien_the == \"single_arm_tat\":\n        # 08/12/2026 (TREND 2004 mục 13;",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-KBB-AN-TOAN-MOT-COT",
+   "chot": "[Bảng an toàn một nhánh] một cột toàn bộ người tham gia",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if nc.bien_the == \"single_arm\":\n        # 08/12/2026 (TREND 2004 mục 19;",
+   "moi": "    if nc.bien_the == \"single_arm_tat\":\n        # 08/12/2026 (TREND 2004 mục 19;",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-KBB-DO-NHAY-KTC90",
+   "chot": "[Bảng độ nhạy một nhánh] tiêu đề KTC 90% đúng SAP (Clopper–Pearson 90%)",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    mot_nhanh = nc.bien_the == \"single_arm\"\n",
+   "moi": "    mot_nhanh = False\n",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "KBB-LAM-SACH-GIU-SO-LIEU",
+   "chot": "[bảng chương 5] làm sạch mô tả chỉ bỏ MÃ «= 2», giữ giá trị «p0 = 30%»",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "s = re.sub(r\"\\s*=\\s*\\d+\\b(?![,.]\\d)(?!\\s*%)\", \"\", s)",
+   "moi": "s = re.sub(r\"\\s*=\\s*\\d+\\b\", \"\", s)",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "KBB-CAT-RANH-GIOI-TU",
+   "chot": "[bảng chương 5] ô dài rút gọn ở ranh giới từ, không cắt giữa chữ",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        [_cat_ranh_gioi_tu(m, 110), \"độ nhạy\"",
+   "moi": "        [m[:110], \"độ nhạy\"",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-KBB-LA-TY-LE",
+   "chot": "[Bảng độ nhạy một nhánh] ước lượng là tỷ lệ ⇒ cột cuối «chênh … điểm %»",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "if \"ty_le\" in ts_p or ts_p.get(\"loai_dac_thu\") == \"mot_nhanh\":",
+   "moi": "if \"ty_le\" in ts_p:",
+   "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
+  },
+  {
+   "ma": "MN-ENG-P-THU-TU-DUNG",
+   "chot": "[G6 một nhánh] p theo thứ tự giai đoạn: dừng ở giai đoạn 1 khi x1 ≤ r1",
+   "tep": "tools/mo_hinh_mot_nhanh.py",
+   "cu": "    if x1 <= r1:\n        return _sf(x1, n1, pi)",
+   "moi": "    if x1 < r1:\n        return _sf(x1, n1, pi)",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-ENG-TONG-GIAI-DOAN-2",
+   "chot": "[G6 một nhánh] tổng Koyama–Chen chạy từ r1 + 1",
+   "tep": "tools/mo_hinh_mot_nhanh.py",
+   "cu": "for a in range(r1 + 1, n1 + 1)))",
+   "moi": "for a in range(r1, n1 + 1)))",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-ENG-CLOPPER-DUOI",
+   "chot": "[G6 một nhánh] cận dưới Clopper–Pearson Beta(a; x, n − x + 1)",
+   "tep": "tools/mo_hinh_mot_nhanh.py",
+   "cu": "float(stats.beta.ppf(a, x, n - x + 1))",
+   "moi": "float(stats.beta.ppf(a, x, n - x))",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-ENG-KTC-90",
+   "chot": "[G6 một nhánh] KTC chính 90% hai phía (nhất quán kiểm định một phía α = 0,05)",
+   "tep": "tools/mo_hinh_mot_nhanh.py",
+   "cu": "MUC_KTC_CHINH = 0.90",
+   "moi": "MUC_KTC_CHINH = 0.95",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-ENG-DI-TIEP-SAI-QUY-TAC",
+   "chot": "[G6 một nhánh] x1 ≤ r1 mà có giai đoạn 2 ⇒ từ chối (đi tiếp sai quy tắc)",
+   "tep": "tools/mo_hinh_mot_nhanh.py",
+   "cu": "        if x1 <= tr1:\n",
+   "moi": "        if x1 < tr1:\n",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-ENG-BAC-BO-X-LON-HON-R",
+   "chot": "[G6 một nhánh] bác bỏ H0 khi đi hết hai giai đoạn và x > r",
+   "tep": "tools/mo_hinh_mot_nhanh.py",
+   "cu": "bac_bo = (not dung) and x > tr",
+   "moi": "bac_bo = (not dung) and x >= tr",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-G6-P0-KHONG-TU-DAT",
+   "chot": "[G6 một nhánh] thiếu p0 đã chốt ở G1 ⇒ dừng, không tự đặt ngưỡng",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    p0 = ts.get(\"p0\")\n    if isinstance(p0, bool)",
+   "moi": "    p0 = ts.get(\"p0\") or 0.3\n    if isinstance(p0, bool)",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-G6-GIAI-DOAN-THEO-MA-TRAN",
+   "chot": "[G6 một nhánh] cột giai đoạn lấy theo vai «giai_doan» của ma trận, không đoán tên",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "        gd = (v.get(\"vai_tro_ma_tran\") or {}).get(\"giai_doan\")\n",
+   "moi": "        gd = (v.get(\"vai_tro_ma_tran\") or {}).get(\"giai_doan\") or \"giai_doan\"\n",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-SAP-P0-KHOANG-MO",
+   "chot": "[chay_sap_g6] --p0 là tỷ lệ trong khoảng mở (0; 1)",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "math.isfinite(v) and 0 < v < 1):\n            return [f\"{ten}: cần một tỷ lệ",
+   "moi": "math.isfinite(v) and 0 <= v <= 1):\n            return [f\"{ten}: cần một tỷ lệ",
+   "test": "tests/test_mo_hinh_mot_nhanh_20261208.py"
+  },
+  {
+   "ma": "MN-G7-KHOI-DAC-THU",
+   "chot": "[G7] _khoi_dac_thu_g6 dựng khối kết quả loại mot_nhanh",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "elif loai == \"mot_nhanh\":",
+   "moi": "elif loai == \"mot_nhanh_x\":",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-SO-SAU-GIAI-DOAN",
+   "chot": "[G7] số p Simon không đứng ngay sau chữ «giai đoạn» (để đổi quy ước tiếng Việt)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "f\"phía theo thứ tự giai đoạn là {_p_g6(",
+   "moi": "f\"phía theo thứ tự giai đoạn = {_p_g6(",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CHINH-P0",
+   "chot": "[G7] tóm tắt mot_nhanh là phân tích chính chỉ khi cùng p0 với đặc tả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and dt_mn.get(\"p0\") == dac_ta.get(\"p0\"))",
+   "moi": ")",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CHINH-LOC",
+   "chot": "[G7] tóm tắt mot_nhanh có bộ lọc (độ nhạy) không là phân tích chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "and str(dt_g6.get(\"loc\") or \"\") == str(dac_ta.get(\"loc\") or \"\")",
+   "moi": "and True",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G4-ALPHA-PHIA",
+   "chot": "[G4] SAP §12 theo số phía α biến thể khai (Simon một phía)",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "if _phia_bt in (\"one-sided\", \"two-sided\"):",
+   "moi": "if False:",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G4-ALPHA-PHIA-LA",
+   "chot": "[G4] giá trị số phía lạ của biến thể bị bỏ qua",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "if _phia_bt in (\"one-sided\", \"two-sided\"):",
+   "moi": "if _phia_bt:",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-HD-QUAN-THE-DON-VI",
+   "chot": "[hop_dong_sap] quần thể §1 chỉ sang G7 khi nêu đơn vị phân tích",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "and re.search(r\"đơn vị phân tích\", qt, re.IGNORECASE):",
+   "moi": ":",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-HD-TUONG-DONG-MENH-DE",
+   "chot": "[hop_dong_sap] chỉ chép mệnh đề tương đồng ban đầu, không cả dòng §3",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "if re.search(r\"tương đồng ban đầu\", x, re.IGNORECASE)]",
+   "moi": "]",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-TRINH-BAY-KTC",
+   "chot": "[G7] chỉ thay câu «95%CI» khi SAP §4 trình bày KTC mức khác 95%",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "if tb and re.search(r\"(?:KTC|CI)\\s*(?!95)\\d{2}\\s*%\", tb)",
+   "moi": "if tb",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CAU-DON-VI",
+   "chot": "[G7] §6 nêu quần thể và đơn vị phân tích (TREND 10)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "cau_qt = f\"Quần thể và đơn vị phân tích (SAP §1): {qt[:1].lower() + qt[1:]}. \" if qt else \"\"",
+   "moi": "cau_qt = \"\"",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G7-CAU-TUONG-DONG",
+   "chot": "[G7] câu tương đồng ban đầu sau Bảng 1 (TREND 15)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "return [f\"*Tương đồng ban đầu (SAP §3 đã khoá):* {td[:1].upper() + td[1:]}.  \", \"\"] if td else []",
+   "moi": "return []",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-BT-MAT-THEO-DOI",
+   "chot": "[biến thể] câu xử lý mất theo dõi của một nhánh tự nêu «mất theo dõi» trong nội dung (STROBE 12d)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"mat_theo_doi\": (\"người mất theo dõi (mất dấu) được tính là không đáp ứng theo định nghĩa kết cục và vẫn ở \"",
+   "moi": "\"mat_theo_doi\": (\"người mất dấu hoặc không đánh giá được kết cục ở mốc đánh giá được tính là không đáp ứng và vẫn ở \"",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-BT-QUASI-QUAN-THE",
+   "chot": "[biến thể] can thiệp có nhóm chứng khai quần thể chính SAP §1",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"quan_the_chinh\": (\"Người đủ tiêu chuẩn của hai nhóm đồng thời",
+   "moi": "\"quan_the_chinh_x\": (\"Người đủ tiêu chuẩn của hai nhóm đồng thời",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-BT-ALPHA-PHIA",
+   "chot": "[biến thể] một nhánh khai α một phía",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"alpha_phia\": \"one-sided\",",
+   "moi": "\"alpha_phia_x\": \"one-sided\",",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
+  },
+  {
+   "ma": "MN-G10-YEU-TO-CAN-THIEP",
+   "chot": "[G10] ma trận truy xuất: yếu tố chính của thử nghiệm một nhánh là can thiệp G1 + ngưỡng p0 (G10-AUTO-09)",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "\"single_arm\": \"một nhánh\"}",
+   "moi": "\"single_arm_x\": \"một nhánh\"}",
+   "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   },
   {
    "ma": "PT-HO-SO",

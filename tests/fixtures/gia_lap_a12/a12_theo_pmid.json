@@ -112,6 +112,13 @@
    ],
    "source": "pubmed"
   },
+  "17960777": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "18316489": {
    "status": "ok",
    "sources_tried": [
@@ -503,6 +510,13 @@
    "source": "pubmed"
   },
   "26964707": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "2702835": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -2179,6 +2193,24 @@
    "year": "2007",
    "doi": "10.1093/intqhc/mzm042"
   },
+  "17960777": {
+   "status": "resolved",
+   "title": "Proper inference from Simon's two-stage designs.",
+   "authors": "Koyama T, Chen H",
+   "journal": "Statistics in medicine",
+   "year": "2008",
+   "doi": "10.1002/sim.3123",
+   "n_authors": 2,
+   "authors_6": [
+    "Koyama T",
+    "Chen H"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "27",
+   "issue": "16",
+   "pages": "3145-54",
+   "pmcid": "PMC6047527"
+  },
   "18316489": {
    "status": "resolved",
    "title": "Improving hypertension control in diabetes mellitus: the effects of collaborative and proactive health communication.",
@@ -3060,6 +3092,22 @@
    "journal": "Journal of clinical epidemiology",
    "year": "2016",
    "doi": "10.1016/j.jclinepi.2016.02.031"
+  },
+  "2702835": {
+   "status": "resolved",
+   "title": "Optimal two-stage designs for phase II clinical trials.",
+   "authors": "Simon R",
+   "journal": "Controlled clinical trials",
+   "year": "1989",
+   "doi": "10.1016/0197-2456(89)90015-9",
+   "n_authors": 1,
+   "authors_6": [
+    "Simon R"
+   ],
+   "journal_abbr": "Control Clin Trials",
+   "volume": "10",
+   "issue": "1",
+   "pages": "1-10"
   },
   "27052266": {
    "status": "resolved",

@@ -185,6 +185,15 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "dong_thuan": {"chuan": _STROBE_LUONG + " · đồng thuận hai phương pháp đo: đồ thị Bland–Altman kèm KTC 95% của độ "
                                            "chệch và giới hạn đồng thuận (Bland & Altman 1999, PMID 10501650)",
                    "bat_buoc": ["so_do_luong", "bland_altman"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    # 08/12/2026 (việc 3 — trọn vòng single_arm, biến thể single_arm của `bien_the_thiet_ke`): thử nghiệm một nhánh
+    # không có ước lượng thô/hiệu chỉnh ⇒ không đòi forest của thuần tập. TREND 2004 mục 13 (luồng người tham gia qua
+    # từng giai đoạn, kể cả theo dõi) ⇒ sơ đồ luồng; mục 17 (kết quả kèm độ chính xác) ⇒ cột tỷ lệ đáp ứng theo giai
+    # đoạn tuyển kèm KTC chính xác Clopper–Pearson (mô tả). Ước lượng chính theo thiết kế (Koyama & Chen 2008, PMID
+    # 17960777 — ước lượng không chệch trung vị, KTC 90% theo thứ tự giai đoạn) ở bảng G6, không đọc từ các cột.
+    "mot_nhanh": {"chuan": "TREND 2004 (mục 13: luồng người tham gia qua từng giai đoạn; mục 17: kết quả kèm độ chính "
+                           "xác) · thử nghiệm một nhánh hai giai đoạn Simon: ước lượng theo thiết kế ở bảng G6 (Koyama "
+                           "& Chen 2008, PMID 17960777)",
+                  "bat_buoc": ["so_do_luong", "cot_ktc"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -324,6 +333,17 @@ MAU_SO_DO_LUONG["nhi_thuc_am"] = MAU_SO_DO_LUONG["rct"]
 # 06/12/2026 (M5 đồng thuận): phân tích trên người đủ cả hai phép đo ⇒ khuôn luồng cắt ngang của mã chuỗi (người thiếu
 # một phép đo ra khỏi phân tích ca đầy đủ)
 MAU_SO_DO_LUONG["dong_thuan"] = MAU_SO_DO_LUONG["cross_sectional"]
+# 08/12/2026 (việc 3 — trọn vòng single_arm): thiết kế Simon phân tích theo ý định điều trị — người mất dấu hoặc không
+# đánh giá được kết cục TÍNH LÀ KHÔNG ĐÁP ỨNG và VẪN vào phân tích chính ⇒ hộp «ghi_nhan» (có số và lý do, không trừ
+# khỏi luồng — TREND 2004 mục 13b: mất theo dõi kèm lý do); khuôn thuần tập «Loại khỏi phân tích: thiếu kết cục» sẽ
+# trừ nhầm họ. Số người từng giai đoạn tuyển (n1, tổng n) báo ở bảng/văn bản kết quả.
+_TRUC_MN = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", ""),
+            ("Không tham gia", "loai", "", "Không đủ tiêu chuẩn: ; Từ chối tham gia: ; Lý do khác: "),
+            ("Tuyển vào thử nghiệm (giai đoạn 1 và giai đoạn 2 khi được tiếp tục)", "chinh", "", ""),
+            ("Mất dấu hoặc không đánh giá được kết cục — tính là không đáp ứng, vẫn phân tích", "ghi_nhan", "",
+             "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
+            ("Đưa vào phân tích chính (theo ý định điều trị)", "chinh", "", "")]
+MAU_SO_DO_LUONG["mot_nhanh"] = _TRUC_MN
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -412,6 +432,9 @@ MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
             ("Mất theo dõi / ngừng", "loai", nh, "Mất liên lạc: ; Rút đồng ý: ; Lý do khác: "),
             ("Đưa vào phân tích", "chinh", nh, ""))],
 }
+# 08/12/2026: thử nghiệm một nhánh — cùng khuôn với danh mục hình «mot_nhanh» (G6, khung đề cương và đề cương nộp đọc
+# chung một mẫu)
+MAU_SO_DO_LUONG_BIEN_THE["mot_nhanh"] = _TRUC_MN
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
 

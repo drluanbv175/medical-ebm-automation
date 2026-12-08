@@ -1842,6 +1842,20 @@
     "nt:tai_lap": "khớp R (lm, shapiro.test, irr::icc) và SPSS (DESCRIPTIVES, REGRESSION, RELIABILITY /ICC=MODEL(RANDOM) TYPE(ABSOLUTE)) trên cùng dữ liệu"
    }
   },
+  "mo_hinh_mot_nhanh.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "thử nghiệm can thiệp một nhánh: tỷ lệ đáp ứng so với ngưỡng không chấp nhận p0 — thiết kế hai giai đoạn Simon: p một phía theo thứ tự giai đoạn, KTC 90% hai phía và ước lượng không chệch trung vị (Koyama & Chen 2008) trên cỡ mẫu thực tế, kèm KTC 95% Clopper–Pearson; một giai đoạn: nhị thức chính xác một phía — một nguồn sự thật cho loại «mot_nhanh» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_mo_hinh_mot_nhanh_20261208.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "suy luận sau thiết kế Simon theo thứ tự giai đoạn (Koyama & Chen 2008, PMID 17960777) — không dùng p nhị thức quy ước (bỏ qua quy tắc dừng); cỡ mẫu thực khác n1 lẫn n kế hoạch, dữ liệu trái quy tắc dừng, ba giai đoạn trở lên ⇒ từ chối, không tự xấp xỉ",
+    "nt:tai_lap": "khớp R base (pbinom, dbinom, uniroot, qbeta, binom.test) và SPSS (CDF.BINOM, PDF.BINOM, IDF.BETA, chia đôi) trên cùng dữ liệu"
+   }
+  },
   "mo_hinh_nhi_thuc_am.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
