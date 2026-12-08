@@ -10614,7 +10614,7 @@
    "chot": "[K17 AI] câu quản trị/khai báo/trích dẫn không phải cấu phần của đề tài",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "        if _AI_HO_TRO_SOAN.search(md[dau:cuoi]):\n            continue\n",
-   "moi": "",
+   "moi": "        if False:\n            continue\n",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
@@ -10654,7 +10654,7 @@
    "chot": "[K17 AI] «đầu ra AI» của hệ không phải cấu phần",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "đầu ra (?:của )?AI|",
-   "moi": "",
+   "moi": "(?!)|",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
@@ -10662,7 +10662,7 @@
    "chot": "[K17 AI] «AI đề xuất» của hệ không phải cấu phần",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "AI (?:đề xuất|soạn|sinh|hỗ trợ)|",
-   "moi": "",
+   "moi": "(?!)|",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
@@ -10670,7 +10670,7 @@
    "chot": "[K17 AI] câu khai dùng AI (khai báo) không phải cấu phần",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "(?<!triển )khai (?:\\w+ ){0,2}(?:AI|trí tuệ)|",
-   "moi": "",
+   "moi": "(?!)|",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
@@ -10678,7 +10678,7 @@
    "chot": "[K17 AI] phủ định sau thuật ngữ («AI không tham gia») không kích hoạt",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": " or _PHU_DINH_SAU_CAU_PHAN.search(sau)",
-   "moi": "",
+   "moi": " or False",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
@@ -10758,7 +10758,7 @@
    "chot": "[K17] nối dây chuẩn mở rộng vào chuan_ap_dung",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "    ra += [(c, ly) for c, ly in chuan_theo_cau_phan(ma, md) if c not in da_co]\n",
-   "moi": "",
+   "moi": "    ra += []\n",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
@@ -10782,7 +10782,7 @@
    "chot": "[K17 công bằng] «health inequities» nhận trọng tâm công bằng",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
    "cu": "health (?:in)?equit\\w*|",
-   "moi": "",
+   "moi": "(?!)|",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
@@ -10803,18 +10803,18 @@
   },
   {
    "ma": "AIEQ-NGUON-STARD",
-   "chot": "[K17 nguồn] lý do chưa đo của STARD-AI dẫn PMID đã tra",
+   "chot": "[K17 nguồn] lý do chưa đo của STARD-AI dẫn PMID đã tra (mất nguồn ⇒ đỏ)",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "    \"STARD-AI 2025\": \"STARD-AI (Sounderajah V et al. Nat Med 2025, PMID 40954311): \" + _LY_DO_CHUA_CHEP,\n",
-   "moi": "",
+   "moi": "    \"STARD-AI 2025\": _LY_DO_CHUA_CHEP,\n",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   },
   {
    "ma": "AIEQ-NGUON-CONSORT-AI",
-   "chot": "[K18 nguồn] lý do chưa đo của CONSORT-AI dẫn PMID đã tra",
+   "chot": "[K18 nguồn] lý do chưa đo của CONSORT-AI dẫn PMID đã tra (mất nguồn ⇒ đỏ)",
    "tep": "tools/tieu_chi_chuan_de_cuong.py",
    "cu": "    \"CONSORT-AI 2020\": \"CONSORT-AI (Liu X et al. Nat Med 2020, PMID 32908283): \" + _LY_DO_CHUA_CHEP,\n",
-   "moi": "",
+   "moi": "    \"CONSORT-AI 2020\": _LY_DO_CHUA_CHEP,\n",
    "test": "tests/test_k17_k18_chuan_mo_rong_ai_cong_bang_20261208.py"
   }
  ]
