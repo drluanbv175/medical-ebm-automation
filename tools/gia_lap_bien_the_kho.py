@@ -504,6 +504,7 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["thuan_tap_diem_xu_huong"] = _diem_xu_huong(coh, vi)  # 06/12/2026: thuần tập IPTW (điểm xu hướng, ATE)
     kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
     kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
+    kb["cat_ngang_chuoi_ca"] = _chuoi_ca(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 08/12/2026: chuỗi ca (độ chính xác)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
     kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
@@ -4543,4 +4544,248 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
                         "báo cáo Hội đồng Đạo đức theo quy trình đơn vị; huyết áp ≥ 180/110 mmHg chuyển ngay bác sĩ "
                         "điều trị; dừng tuyển sau giai đoạn 1 nếu ≤ 5/15 người đáp ứng"),
         "limitations": "Một cơ sở; không có nhóm chứng; cỡ mẫu nhỏ; mất dấu tính là không đáp ứng"}
+    return hs
+
+
+# ══ CHUỖI CA tuyển liên tiếp (08/12/2026 — việc 3 của bản đối chiếu yêu cầu hoàn thiện 07/12) ══════════════════════
+#: Cỡ mẫu theo ĐỘ CHÍNH XÁC (bộ tính `co_mau_bien_the.tinh("case_series")` — Rothman & Greenland 2018, PMID 29912015;
+#: KTC score Wilson — Newcombe 1998, PMID 9595616): tỷ lệ giả định p = 0,5 (cỡ mẫu lớn nhất khi chưa có ước tính tại cơ
+#: sở — cùng quy ước kịch bản cắt ngang gốc), nửa độ rộng ±10 điểm % ⇒ 93 ca có kết cục; bù 10% không tái khám tuần 12
+#: ⇒ tuyển 104 ca. p = 0,5 cũng là tham số sinh dữ liệu mô phỏng (bộ sinh cắt ngang của `gia_lap_tron_vong`).
+CHUOI_CA = {"p": 0.5, "d": 0.1, "n": 93, "mat_theo_doi": 0.1, "n_tuyen": 104}
+
+
+def _chuoi_ca(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """CHUỖI CA tuyển liên tiếp (08/12/2026 — bác sĩ: «Thực hiện tất cả các vấn đề hoàn thiện cho tôi đảm bảo sự trung
+    thực…», việc 3: biến thể case_series phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Kế thừa cắt ngang người tăng huyết áp điều trị ngoại trú (cùng mã đề tài + chủ đề «tỷ lệ kiểm soát huyết áp» ⇒ đọc
+    thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`); khác từ G1: tuyển liên tiếp và đầy đủ mọi người MỚI
+    chẩn đoán tăng huyết áp khởi trị thuốc hạ áp tại phòng khám, đánh giá kết cục ở lần tái khám tuần 12. Không có nhóm
+    so sánh, không kiểm định giả thuyết: kết cục chính là tỷ lệ kiểm soát huyết áp kèm KTC 95% Wilson (G6 «ty_le»). Khối
+    `gate_params.G1.bien_the_thiet_ke` mã «case_series» ⇒ G3 theo bộ tính độ chính xác (thay công thức của mã chuỗi cắt
+    ngang). Chuẩn báo cáo: phần áp dụng của STROBE (sổ biến thể không có chuẩn riêng); đánh giá phương pháp theo bảng
+    kiểm JBI cho chuỗi ca (Munn 2020, PMID 33038125). Mọi số liệu là MÔ PHỎNG."""
+    p = CHUOI_CA
+    ten = ("Tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị ở người tăng huyết áp mới chẩn đoán điều trị ngoại trú: "
+           "chuỗi ca")
+    kb = _sao(cn, id_test="cross_sectional_chuoi_ca", goc="cat_ngang_mo_ta", nen_g0_tu="cat_ngang_mo_ta",
+              mo_ta="Chuỗi ca tuyển liên tiếp — tỷ lệ kiểm soát huyết áp tuần 12, cỡ mẫu theo độ chính xác (Wilson)",
+              tieu_de=ten)
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+            ("ngay_kham", "text", "Ngày tái khám tuần 12 (đánh giá kết cục)", "", "date_dmy", "", ""),
+            ("tuoi", "text", "Tuổi lúc chẩn đoán (năm)", "", "integer", "18", "110"),
+            ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", ""),
+            ("so_thuoc", "text", "Số thuốc hạ áp khởi trị", "", "integer", "1", "3"),
+            ("ha_tt_vao", "text", "Huyết áp tâm thu lúc chẩn đoán, trung bình 2 lần đo (mmHg)", "", "integer", "140",
+             "220"),
+            ("ha_tt_tb", "text", "Huyết áp tâm thu tuần 12, trung bình 2 lần đo (mmHg)", "", "integer", "60", "260"),
+            ("kiem_soat_ha", "radio", "Đạt kiểm soát huyết áp ở tuần 12 (< 140/90 mmHg)", "0, Không | 1, Có", "", "",
+             ""),
+            ("kiem_soat_ha_130", "calc", "Đạt đích huyết áp tâm thu < 130 mmHg ở tuần 12 (máy tự tính)",
+             "if([ha_tt_tb] < 130, 1, 0)", "", "", ""),
+            ("thuoc_khac", "text", "Thuốc khác đang dùng, ghi rõ", "", "", "", "")],
+        "ma_tran": [
+            ("1", "tỷ lệ kiểm soát huyết áp ở tuần 12", "ket_cuc_chinh", "kiem_soat_ha", "nhi_phan", "C1",
+             "Đo huyết áp chuẩn hoá ở lần tái khám tuần 12 (máy đã hiệu chuẩn, ngồi nghỉ 5 phút, trung bình 2 lần đo); "
+             "kiểm soát khi < 140/90 mmHg", "SAP §4 tỷ lệ + KTC 95% Wilson"),
+            ("1", "tỷ lệ kiểm soát huyết áp ở tuần 12", "dinh_nghia_thay_the", "kiem_soat_ha_130", "nhi_phan", "C2",
+             "Đích huyết áp tâm thu < 130 mmHg theo hướng dẫn ACC/AHA 2017 (Whelton 2018, PMID 29133356)",
+             "SAP §9 định nghĩa thay thế"),
+            ("1", "tuổi", "mo_ta", "tuoi", "lien_tuc", "A1", "phiếu lúc chẩn đoán", "SAP §3 mô tả"),
+            ("1", "giới", "mo_ta", "gioi", "nhi_phan", "A2", "phiếu lúc chẩn đoán", "SAP §3 mô tả"),
+            ("1", "số thuốc hạ áp khởi trị", "mo_ta", "so_thuoc", "dem", "B1", "đơn thuốc khởi trị", "SAP §3 mô tả"),
+            ("1", "huyết áp tâm thu lúc chẩn đoán", "mo_ta", "ha_tt_vao", "lien_tuc", "B2",
+             "Đo chuẩn hoá lúc chẩn đoán: cùng máy, cùng quy trình với lần đo tuần 12", "SAP §3 mô tả")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    ket_cuc = "Tỷ lệ người bệnh đạt kiểm soát huyết áp ở tuần 12"
+    do_kc = "Huyết áp phòng khám trung bình 2 lần đo < 140/90 mmHg ở lần tái khám tuần 12"
+    moc = "Tuần 12 sau khởi trị (lần tái khám thường quy, cho phép ± 2 tuần)"
+    quan_the = ("Người trưởng thành ≥ 18 tuổi mới chẩn đoán tăng huyết áp khởi trị thuốc hạ áp tại phòng khám ngoại "
+                "trú")
+    g0.update({
+        "population": quan_the,
+        "intervention": ("Không áp dụng — chuỗi ca mô tả; khởi trị thuốc hạ áp theo thực hành thường quy là yếu tố "
+                         "định nghĩa ca, không phải can thiệp nghiên cứu"),
+        "comparison": "Không áp dụng — chuỗi ca không có nhóm so sánh",
+        "outcomes": ["Tỷ lệ kiểm soát huyết áp (< 140/90 mmHg) ở tuần 12 sau khởi trị",
+                     "Đặc điểm lúc chẩn đoán và phác đồ khởi trị"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "expected_direction": "Không áp dụng — ước lượng tỷ lệ kèm khoảng tin cậy 95% Wilson",
+        "descriptive_justification": vi("Mục tiêu là mô tả tỷ lệ kiểm soát huyết áp sau 12 tuần ở một chuỗi ca người "
+                                        "mới khởi trị để làm nền cho cải tiến chất lượng; không có nhóm so sánh nên "
+                                        "không kiểm định giả thuyết"),
+        "finer_feasible": vi(f"Đạt — tuyển liên tiếp {p['n_tuyen']} ca người mới chẩn đoán khởi trị trong giai đoạn "
+                             "tuyển 6 tháng tại phòng khám ngoại trú"),
+        "finer_novel": vi("Đạt — chưa có số liệu tỷ lệ kiểm soát sau khởi trị ở người mới chẩn đoán tại phòng khám "
+                          "ngoại trú Việt Nam (theo nền bằng chứng G0)"),
+        "novelty_justification": vi("Chưa có số liệu tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị cho người mới chẩn "
+                                    "đoán tại phòng khám ngoại trú này"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; chuỗi ca "
+                                          "tiến cứu tại một cơ sở")})
+    g1.update({
+        "design_rationale": vi("Câu hỏi mô tả (G0 descriptive) về kết cục sau khởi trị ở người mới chẩn đoán — chuỗi "
+                               "ca tuyển liên tiếp, đánh giá một lần ở tuần 12; không có nhóm so sánh nên chỉ mô tả tỷ "
+                               "lệ, không ước lượng tác động của điều trị"),
+        "objectives": ["Mô tả tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị ở người tăng huyết áp mới chẩn đoán điều "
+                       "trị ngoại trú"],
+        "research_question": ("Ở người tăng huyết áp mới chẩn đoán khởi trị tại phòng khám ngoại trú, tỷ lệ đạt kiểm "
+                              "soát huyết áp sau 12 tuần là bao nhiêu?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "nhị phân"},
+        "secondary_outcomes": ["Đặc điểm lúc chẩn đoán và phác đồ khởi trị"],
+        "population": quan_the,
+        "inclusion_criteria": ["Tuổi ≥ 18",
+                               "Mới chẩn đoán tăng huyết áp (ICD-10 I10) và khởi trị thuốc hạ áp lần đầu tại phòng "
+                               "khám trong giai đoạn tuyển"],
+        "exclusion_criteria": ["Đang mang thai (theo khai báo của người bệnh)",
+                               "Tăng huyết áp thứ phát đã được chẩn đoán (theo kết luận chuyên khoa người bệnh "
+                               "xuất trình khi khám tuyển)",
+                               "Không đồng ý tham gia"],
+        "study_period": "2027-03 đến 2027-12",
+        "intervention_or_exposure": ("Không có can thiệp nghiên cứu — mọi ca khởi trị thuốc hạ áp theo thực hành "
+                                     "thường quy (yếu tố định nghĩa ca)"),
+        "recruitment_strategy": ("Tuyển liên tiếp và đầy đủ mọi người mới chẩn đoán và khởi trị trong giai đoạn tuyển; "
+                                 "sổ khởi trị của phòng khám làm khung, ghi cả người từ chối và lý do"),
+        "follow_up_schedule": "Một lần đánh giá kết cục ở lần tái khám thường quy tuần 12 sau khởi trị (± 2 tuần)",
+        "estimand": {"population": quan_the,
+                     "treatment_condition": "Khởi trị thuốc hạ áp theo thực hành thường quy (yếu tố định nghĩa ca)",
+                     "variable": "Đạt kiểm soát huyết áp (< 140/90 mmHg) ở tuần 12 sau khởi trị",
+                     "intercurrent_events_strategy": ("Ca không đánh giá được ở tuần 12 (mất theo dõi, chuyển cơ sở): "
+                                                      "báo số ca và lý do; dữ liệu thiếu xử lý theo SAP §6, đối chiếu "
+                                                      "phân tích ca đầy đủ"),
+                     "population_summary_measure": "Tỷ lệ kèm khoảng tin cậy 95% Wilson"},
+        "background_problem": vi("Kiểm soát huyết áp sau khởi trị ở người mới chẩn đoán chưa được đo định kỳ tại phòng "
+                                 "khám"),
+        "knowledge_gap": vi("Thiếu số liệu tỷ lệ kiểm soát sau khởi trị ở người mới chẩn đoán tại cơ sở này"),
+        "study_schema_timeline": ("Chẩn đoán tăng huyết áp và khởi trị (tuyển liên tiếp) → ghi đặc điểm lúc chẩn đoán "
+                                  "→ tái khám tuần 12: đo huyết áp chuẩn hoá → kết cục"),
+        # 08/12/2026 (lượt trọn vòng 5): tiêu chí loại «… ghi trong hồ sơ bệnh án» khớp điều kiện dữ liệu thường quy
+        # của K17 ⇒ RECORD áp, mà dòng cũ «ghi … từ hồ sơ khám» làm đề tài thành HỖN HỢP (thu mới + hồ sơ) — bộ sinh đề
+        # cương khi đó viết MỌI nguồn số liệu là «không thu thập cho câu hỏi nghiên cứu» (sai với lần đo tuần 12).
+        # Chuỗi ca mẫu là TIẾN CỨU hoàn toàn: nghiên cứu viên ghi phiếu ngay tại lần khám chẩn đoán; tiêu chí loại xác
+        # định khi khám tuyển. Đề tài hỗn hợp thật khai phần dữ liệu có sẵn và PI quyết RECORD (skill_standards).
+        "data_collection_method": ("Nghiên cứu viên ghi đặc điểm lúc chẩn đoán và đơn thuốc khởi trị vào phiếu thu "
+                                   "thập ngay tại lần khám chẩn đoán; đo huyết áp chuẩn hoá 2 lần ở lần tái khám tuần "
+                                   "12, ghi vào phiếu thu thập"),
+        "bias_controls": [
+            {"sai_lech": "Sai lệch chọn khi tuyển (bỏ sót ca hoặc chọn ca có tiên lượng tốt)",
+             "bien_phap": ("Tuyển liên tiếp và đầy đủ theo sổ khởi trị của phòng khám; ghi số người từ chối và lý do; "
+                           "so đặc điểm người từ chối với người tham gia"),
+             "chieu": ("Bỏ sót người khởi trị ở ngày đông khám (thường nặng hơn) làm tỷ lệ kiểm soát được ước lượng "
+                       "cao hơn thực tế")},
+            {"sai_lech": "Sai lệch do mất theo dõi trước tuần 12",
+             "bien_phap": ("Gọi nhắc trước hẹn tuần 12; báo số ca mất theo dõi, lý do và đặc điểm lúc chẩn đoán của "
+                           "họ; kết cục thiếu xử lý bằng gán đa trị theo SAP §6, đối chiếu phân tích ca đầy đủ"),
+             "chieu": ("Người bỏ tái khám thường kiểm soát kém hơn nên tỷ lệ trên ca có kết cục có thể được ước lượng "
+                       "cao hơn thực tế")},
+            {"sai_lech": "Sai lệch đo lường huyết áp (hiệu ứng áo choàng trắng)",
+             "bien_phap": "Đo chuẩn hoá bằng máy đã hiệu chuẩn, ngồi nghỉ 5 phút, đo 2 lần, cùng quy trình hai lần đo",
+             "chieu": ("Huyết áp đo tại phòng khám cao hơn huyết áp thường ngày nên tỷ lệ kiểm soát có thể được ước "
+                       "lượng thấp hơn thực tế")}],
+        "sampling_design": ["khac:tuyển liên tiếp và đầy đủ (chuỗi ca)"],
+        "bien_the_thiet_ke": {
+            "ma": "case_series",
+            "ly_do": ("Câu hỏi G0 mô tả kết cục sau khởi trị ở một nhóm người cùng định nghĩa ca (mới chẩn đoán, khởi "
+                      "trị tại phòng khám), không có nhóm so sánh — chuỗi ca tuyển liên tiếp là thiết kế đúng; cỡ mẫu "
+                      "theo độ chính xác của tỷ lệ, không theo lực"),
+            "dinh_nghia_ca": ("Người ≥ 18 tuổi mới chẩn đoán tăng huyết áp (ICD-10 I10; huyết áp phòng khám "
+                              "≥ 140/90 mmHg ở ít nhất hai lần khám) và khởi trị thuốc hạ áp lần đầu tại phòng khám"),
+            "tuyen_lien_tiep": ("Tuyển liên tiếp và đầy đủ mọi ca thoả định nghĩa trong giai đoạn tuyển 6 tháng "
+                                "(03–08/2027) theo sổ khởi trị; không chọn lọc; ghi người từ chối và lý do"),
+            "thong_tin_ca": ("Mỗi ca ghi tuổi, giới, huyết áp tâm thu lúc chẩn đoán, số thuốc hạ áp khởi trị và thuốc "
+                             "khác đang dùng"),
+            "theo_doi": ("Kết cục là kiểm soát huyết áp (< 140/90 mmHg, trung bình 2 lần đo chuẩn hoá) ở lần tái khám "
+                         "thường quy tuần 12 sau khởi trị (± 2 tuần); ca không tái khám được báo là mất theo dõi kèm "
+                         "lý do"),
+            "co_mau": {
+                "phuong_phap": ("Cỡ mẫu theo độ chính xác (Rothman & Greenland 2018): nửa độ rộng KTC 95% score Wilson "
+                                "của tỷ lệ kiểm soát"),
+                "nguon": ("PMID 29912015 (Rothman & Greenland 2018); KTC Wilson — PMID 9595616 (Newcombe 1998); tỷ lệ "
+                          "giả định p = 0,5 cho cỡ mẫu lớn nhất khi chưa có ước tính tại cơ sở; nửa độ rộng ±10 điểm % "
+                          "do chủ nhiệm ấn định"),
+                "ket_qua": (f"{p['n']} ca có kết cục ở tuần 12: nửa độ rộng KTC 95% Wilson ±9,96% quanh tỷ lệ giả định "
+                            f"50%; bù {int(p['mat_theo_doi'] * 100)}% mất theo dõi ⇒ tuyển {p['n_tuyen']} ca"),
+                "tham_so": {"ty_le_ky_vong": p["p"], "nua_do_rong": p["d"], "alpha": 0.05}}}})
+    g3.update({"prevalence": p["p"], "precision": p["d"], "dropout": p["mat_theo_doi"],
+               "prevalence_source": ("Giả định p = 0,5 cho cỡ mẫu lớn nhất khi chưa có ước tính tỷ lệ kiểm soát sau "
+                                     "khởi trị tại cơ sở"),
+               "dropout_source": "Giả định 10% không tái khám tuần 12 — chưa có số liệu tại cơ sở",
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính chuỗi ca — độ chính xác, KTC Wilson)",
+               "confirmed_n_method": vi(f"{p['n_tuyen']} ca: {p['n']} ca có kết cục theo bộ tính chuỗi ca (Rothman & "
+                                        "Greenland 2018, KTC Wilson — khai ở gate_params.G1.bien_the_thiet_ke.co_mau), "
+                                        f"bù {int(p['mat_theo_doi'] * 100)}% mất theo dõi")})
+    kb["ho_so_tron_vong"] = _ho_so_chuoi_ca(kb["ho_so_tron_vong"])
+    return kb
+
+
+def _ho_so_chuoi_ca(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của chuỗi ca — sao từ hồ sơ cắt ngang mô tả, ghi đè phần nói về thiết kế."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "Tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị: chuỗi ca"}
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4["ket cuc an toan"] = ("Không áp dụng — chuỗi ca mô tả, điều trị theo thực hành thường quy, không có can thiệp "
+                              "nghiên cứu")
+    hs["tra_loi_G4"] = list(tl4.items())
+    dg = hs["dien_giai"]
+    dg["bang"][0] = {**dg["bang"][0], "ket_cuc": "Kiểm soát huyết áp (< 140/90 mmHg) ở tuần 12",
+                     "y_nghia": "Tỷ lệ người mới khởi trị đạt đích sau 12 tuần"}
+    dg["muc_2"] = ("Trong chuỗi {n_ty_le} ca mới chẩn đoán khởi trị có kết cục ở tuần 12, {so_su_kien} ca đạt kiểm "
+                   "soát huyết áp: tỷ lệ {ty_le}% (KTC 95% Wilson {ty_le_duoi}–{ty_le_tren}%). Đây là ước lượng mô tả "
+                   "của chuỗi ca, không có nhóm so sánh và không kiểm định giả thuyết nên không có giá trị p, cũng "
+                   "không phải tác động của điều trị. Về ý nghĩa lâm sàng: cứ 100 người mới khởi trị thì khoảng "
+                   "{ty_le} người đạt đích sau 12 tuần — số còn lại cần được rà soát điều trị ở lần tái khám này.")
+    dg["muc_3"] = ("NCD-RisC ước tính năm 2019 tỷ lệ kiểm soát 23% (nữ) và 18% (nam) trong số người tăng huyết áp toàn "
+                   "cầu (PMID 34450083). Mẫu số khác nhau: NCD-RisC tính trên mọi người tăng huyết áp kể cả chưa chẩn "
+                   "đoán, chưa điều trị, còn chuỗi ca này chỉ gồm người mới chẩn đoán đã khởi trị, đánh giá ở tuần 12, "
+                   "nên hai con số không so trực tiếp được; tác giả chưa đọc toàn văn bài này.")
+    dg["muc_4"] = ("Điểm mạnh: tuyển liên tiếp và đầy đủ theo sổ khởi trị, cỡ mẫu {n} ca theo bộ tính độ chính xác, đo "
+                   "huyết áp chuẩn hoá cùng quy trình, phân tích theo SAP đã khoá và kiểm chéo SPSS–R khớp. Hạn chế: "
+                   "không có nhóm so sánh nên không tách được phần do điều trị với diễn tiến tự nhiên và hồi quy về "
+                   "trung bình; một mốc đánh giá (tuần 12) nên không biết kiểm soát có duy trì; người bỏ tái khám "
+                   "thường kiểm soát kém hơn nên tỷ lệ trên ca có kết cục có thể được ước lượng cao hơn thực tế; "
+                   "một cơ sở nên kết quả chỉ khái quát cho phòng khám ngoại trú có cách khởi trị và quần thể tương "
+                   "tự.")
+    dg["muc_5"] = ("Hàm ý cho thực hành: lần tái khám tuần 12 là điểm rà soát cho người chưa đạt đích (tăng liều, phối "
+                   "hợp thuốc, tuân thủ). Hướng tiếp: theo dõi dọc tỷ lệ kiểm soát duy trì và nghiên cứu có nhóm so "
+                   "sánh khi đánh giá một chương trình cải tiến.")
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trong chuỗi {n_ty_le} ca mới chẩn đoán khởi trị, {so_su_kien} ca đạt kiểm "
+                                            "soát huyết áp ở tuần 12: tỷ lệ {ty_le}% (KTC 95% Wilson {ty_le_duoi}–"
+                                            "{ty_le_tren}%)."),
+        r"^conclusions?$|2.3 cau tom tat": ("Ở người tăng huyết áp mới chẩn đoán khởi trị tại phòng khám ngoại trú, "
+                                            "{ty_le}% đạt kiểm soát huyết áp sau 12 tuần; chuỗi ca không có nhóm so "
+                                            "sánh nên đây là mô tả, không phải tác động của điều trị."),
+        r"khong chua ket cuc phu": ("Đặc điểm lúc chẩn đoán và phác đồ khởi trị (số thuốc hạ áp khởi trị, huyết áp "
+                                    "tâm thu lúc chẩn đoán) được mô tả ở Bảng 1 theo SAP §3"),
+        r"mesh terms": "Hypertension; Antihypertensive Agents; Blood Pressure; Outpatients"})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị ở người tăng huyết áp mới chẩn đoán: chuỗi ca",
+        "thiet_ke": "Chuỗi ca tuyển liên tiếp (tiến cứu, một cơ sở)",
+        "ly_do": ("Định nghĩa ca và tuyển liên tiếp rõ, cỡ mẫu theo độ chính xác, tỷ lệ {ty_le}% (KTC 95% Wilson "
+                  "{ty_le_duoi}–{ty_le_tren}%) kiểm chéo SPSS/R khớp. Cần bàn rõ hơn giới hạn không có nhóm so sánh."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Kết quả — luồng ca", "Thêm sơ đồ luồng: số ca khởi trị, từ chối, mất theo dõi trước tuần 12")],
+        "cau_hoi": ["Sổ khởi trị có ghi đủ mọi ca trong giai đoạn tuyển không, có ca nào bị bỏ sót?",
+                    "Đích huyết áp < 140/90 mmHg có điều chỉnh cho người cao tuổi hoặc đái tháo đường không?"],
+        "checklist": "STROBE (phần áp dụng cho chuỗi ca) và bảng kiểm JBI cho chuỗi ca",
+        "checklist_dat": "20/22 mục STROBE (91%)",
+        "checklist_thieu": "mục 13 (sơ đồ luồng ca), mục 12d (xử lý ca mất theo dõi)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "bias_risks": "Sai lệch chọn khi tuyển; mất theo dõi trước tuần 12; sai số đo huyết áp; không có nhóm so sánh",
+        "bias_controls": ("Tuyển liên tiếp và đầy đủ theo sổ khởi trị; gọi nhắc trước hẹn tuần 12; đo huyết áp chuẩn "
+                          "hoá hai lần, lấy trung bình"),
+        "timeline": ("15 tháng: chuẩn bị và đạo đức 3 tháng; tuyển 6 tháng; đánh giá tuần 12 tới tháng 9 của thu thập; "
+                     "phân tích và viết 3 tháng"),
+        "summary": ("Bối cảnh: kiểm soát huyết áp sau khởi trị ở người mới chẩn đoán chưa được đo tại phòng khám. Mục "
+                    "tiêu: mô tả tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị. Phương pháp: chuỗi ca tuyển liên tiếp, "
+                    "tỷ lệ và KTC 95% Wilson; cỡ mẫu theo độ chính xác."),
+        "limitations": "Một cơ sở; không có nhóm so sánh; một mốc đánh giá (tuần 12); mất theo dõi"}
     return hs

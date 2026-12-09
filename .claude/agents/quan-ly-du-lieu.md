@@ -49,6 +49,9 @@ python medical-ebm-automation/tools/run_g5_auto.py --study "MA-DE-TAI"
 >    mục/khoảng, thiếu câu bắt buộc, logic nhánh, luật `_luat-dq.csv`) ⇒ sửa TRONG EXCEL theo phiếu gốc rồi nhập lại;
 >    `--tiep-nhan` chỉ chạy cổng `import_real_dataset.py` khi sạch. Máy KHÔNG tự sửa giá trị; logic nhánh/luật DQ
 >    không đánh giá được ⇒ cảnh báo, không phải «đạt».
+>    **Chốt đạo đức khi nạp (08/12/2026, NTC-G5-1):** `import_real_dataset.py` từ chối nạp (không chép `02_raw_readonly`)
+>    khi IRB (G2) chưa duyệt hợp lệ — `irb_chua_duyet` — hoặc SAP (G4) chưa khoá — `sap_chua_khoa`. Đây không phải lỗi
+>    dữ liệu: dừng, báo khâu cần hoàn tất; KHÔNG gắn `synthetic_test` cho đề tài thật để vượt chốt.
 >    **So ngày + tham số T0 (02/12/2026):** luật DQ so lớn/nhỏ NGÀY khi hai vế là ngày ISO `YYYY-MM-DD` (hoặc
 >    `YYYY-MM-DD HH:MM`) có thật, cùng loại; vế ngày trống/sai định dạng/không có thật ⇒ «không đánh giá được» (logic
 >    ba trị: sai «and» bất kỳ = sai, đúng «or» bất kỳ = đúng) ⇒ trạng thái CHƯA ĐỦ, không bao giờ «sạch» — luật ngày
