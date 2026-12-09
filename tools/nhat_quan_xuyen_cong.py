@@ -75,6 +75,29 @@ BIEU_TUONG = {MUC_LECH_CUNG: "🔴", MUC_LECH_MEM: "🟠", MUC_CAN_XEM: "🟡", 
 # Loại nghiên cứu mục TRDS 15 suy từ thiết kế — chỉ hai tập CHẮC CHẮN; thiết kế khác không so (tránh lệch cứng giả).
 THIET_KE_CAN_THIEP = frozenset({"rct", "non_randomized"})
 THIET_KE_QUAN_SAT = frozenset({"case_control", "cohort", "cross_sectional", "case_report", "prediction"})
+
+
+def loai_dang_ky_mong_doi(tk: Optional[str], meta: Optional[Dict[str, Any]]) -> Tuple[Optional[str], str]:
+    """Loại nghiên cứu TRDS 15 MONG ĐỢI cho thiết kế ``tk`` của CHÍNH đề tài (08/12/2026) ⇒ («interventional» /
+    «observational» / None, lý do).
+
+    Trước đây chỉ theo MÃ CHUỖI: thử nghiệm một nhánh / bán thực nghiệm chạy trên mã «cohort» bị mong đợi Observational
+    ⇒ đăng ký khai ĐÚNG «Interventional» lại bị báo LỆCH CỨNG, còn khai sai «Observational» thì «khớp». Nay qua nguồn
+    chung ``bien_the_thiet_ke.phan_loai_de_tai`` (cùng hàm G2 và G8 dùng): thử nghiệm theo ICMJE ⇒ interventional; biến
+    thể trước–sau/ITS mà PI chưa khai ``gate_params.G1.interventional`` ⇒ None kèm lý do (CẦN XEM, không so cứng); thiết
+    kế quan sát chắc chắn ⇒ observational; còn lại ⇒ None."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    tn, ly_do = BTTK.phan_loai_de_tai(meta if isinstance(meta, dict) else {}, tk)
+    if tn is True or tk in THIET_KE_CAN_THIEP:
+        return "interventional", ly_do
+    if tn is None:
+        return None, ly_do
+    if tk in THIET_KE_QUAN_SAT:
+        return "observational", ""
+    return None, ""
+
+
 # Nghiên cứu độ chính xác chẩn đoán: cơ quan đăng ký xếp khi Interventional khi Observational ⇒ chỉ CẦN XEM.
 THIET_KE_DANG_KY_MO_HO = frozenset({"diagnostic"})
 # Thông số mà G10 đòi phải SO ĐƯỢC (≥ 2 nơi) theo thiết kế — thiếu ⇒ REVIEW, không phải PASS im lặng.
@@ -733,20 +756,27 @@ def doi_chieu(out_dir: Path, study: Optional[str] = None) -> Dict[str, Any]:
     ma_tk = {canon(n["gia_tri"]) for n in nguon_tk}
     if _co_that(loai) and len(ma_tk) == 1:
         tk = next(iter(ma_tk))
-        mong = "interventional" if tk in THIET_KE_CAN_THIEP else ("observational" if tk in THIET_KE_QUAN_SAT else None)
+        mong, ly_do_tn = loai_dang_ky_mong_doi(tk, meta)
         thuc = _loai_dang_ky(loai)
         ket_tk["nguon"].append({"cong": "G2", "noi": "đăng ký TRDS mục 15 (Study Type)", "gia_tri": loai})
+        vi_bien_the = f"; {ly_do_tn}" if ly_do_tn and tk not in THIET_KE_CAN_THIEP else ""
         if mong and thuc and mong != thuc:
             ket_tk = _ket("thiet_ke", "Mã thiết kế", ket_tk["nguon"], MUC_LECH_CUNG,
-                          f"thiết kế «{tk}» nhưng đăng ký khai «{loai}» (mong đợi {mong.title()}) — sửa bản đăng ký G2")
+                          f"thiết kế «{tk}» nhưng đăng ký khai «{loai}» (mong đợi {mong.title()}{vi_bien_the}) — sửa "
+                          "bản đăng ký G2")
         elif mong and not thuc:
             ket_tk = _ket("thiet_ke", "Mã thiết kế", ket_tk["nguon"], _muc_cao_nhat([ket_tk["muc"], MUC_CAN_XEM]),
                           f"{ket_tk['ghi_chu']}; không đọc được loại nghiên cứu ở đăng ký («{loai}») — chủ nhiệm "
                           "đọc lại")
+        elif not mong and ly_do_tn:
+            ket_tk = _ket("thiet_ke", "Mã thiết kế", ket_tk["nguon"], _muc_cao_nhat([ket_tk["muc"], MUC_CAN_XEM]),
+                          f"{ket_tk['ghi_chu']}; đăng ký khai «{loai}» nhưng chưa đối chiếu được — {ly_do_tn}")
         elif tk in THIET_KE_DANG_KY_MO_HO and thuc == "interventional":
             ket_tk = _ket("thiet_ke", "Mã thiết kế", ket_tk["nguon"], _muc_cao_nhat([ket_tk["muc"], MUC_CAN_XEM]),
                           f"{ket_tk['ghi_chu']}; nghiên cứu chẩn đoán khai «Interventional» ở đăng ký — đúng "
                           "khi có can thiệp theo đề cương (vd test quyết định xử trí), chủ nhiệm xác nhận")
+        # run_pipeline._con_lech_trong đọc lại loại MONG ĐỢI này (không tự suy lại theo mã chuỗi — 08/12/2026).
+        ket_tk["mong_dang_ky"] = mong
     ket.append(ket_tk)
 
     # 4) Kết cục chính.

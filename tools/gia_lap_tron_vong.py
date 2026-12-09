@@ -166,7 +166,10 @@ def gia_tri_da_chot(meta: Mapping[str, Any], cps: Mapping[str, Mapping[str, Any]
         (r"gia thuyet|hypothes", " / ".join(_text(g0.get(k)) for k in ("hypothesis_h0", "hypothesis_h1") if g0.get(k)),
          "G0.hypothesis"),
         # 16/11/2026: neo đầu nhãn — «post-trial access to the intervention» (ICF tiếng Anh) không hỏi lại can thiệp
-        (r"^can thiep|^phoi nhiem|^intervention|^exposure|mo ta chi tiet tu pico i", g1.get("intervention_or_exposure"),
+        # 08/12/2026: «Interventional ·» là GIÁ TRỊ loại nghiên cứu đứng trước ô mục đích chính (TRDS 15), không phải
+        # nhãn hỏi can thiệp — bản cũ khớp «^intervention» ⇒ chép tên can thiệp vào ô mục đích, đếm nhầm «hỏi lại»
+        (r"^can thiep|^phoi nhiem|^intervention(?!al)|^exposure|mo ta chi tiet tu pico i",
+         g1.get("intervention_or_exposure"),
          "G1.intervention"),
         (r"so sanh|doi chung|comparator", g1.get("comparator"), "G1.comparator"),
         (r"chien luoc tuyen|tuyen chon|recruitment", g1.get("recruitment_strategy"), "G1.recruitment_strategy"),
@@ -1442,6 +1445,25 @@ class TronVong:
             for muc, gt, ng, neo in dong:
                 w.writerow([muc, gt, ng, "", neo, ""])
 
+    def _dien_ke_hoach_an_toan(self, kh: Optional[Mapping[str, str]]) -> None:
+        """Chép kế hoạch an toàn 5 mục chủ nhiệm khai (``ho_so_tron_vong.ke_hoach_an_toan``) vào tệp G2_SAFETY_PLAN.
+
+        08/12/2026: ô khung «[CẦN — chủ nhiệm điền]» của tệp này lấy nhãn từ chính nội dung ô ⇒ khớp mẫu «chủ nhiệm»
+        của TRA_LOI_CHUNG và bị điền TÊN chủ nhiệm thay cho nội dung an toàn. Hồ sơ có khai 5 mục thì chép đúng mục theo
+        số mục của `g2_quality_gate.MUC_KE_HOACH_AN_TOAN`; hồ sơ không khai thì để nguyên cho bước điền chung."""
+        if not kh:
+            return
+        import g2_quality_gate as G2Q  # noqa: PLC0415
+
+        tep = self.out / G2Q.ten_ke_hoach_an_toan(self.study)
+        if not tep.is_file():
+            return
+        text = tep.read_text(encoding="utf-8")
+        for so, tieu_de in G2Q.MUC_KE_HOACH_AN_TOAN:
+            if kh.get(so):
+                text = text.replace(f"## {tieu_de}\n\n[CẦN — chủ nhiệm điền]", f"## {tieu_de}\n\n{kh[so]}", 1)
+        tep.write_text(text, encoding="utf-8", newline="\n")
+
     def g2(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         self._ghi_quy_trinh_du_lieu()
@@ -1459,6 +1481,7 @@ class TronVong:
         self._ghi_meta(meta)
         self._soan_phieu_thu_thap()
         self.chay("G2 sinh hồ sơ đạo đức", "run_g2_auto.py", "--study", self.study)
+        self._dien_ke_hoach_an_toan(hs.get("ke_hoach_an_toan"))
         da_hoi: Dict[str, str] = {}
         tra = list(hs.get("tra_loi_G2", [])) + list(TRA_LOI_G2_CHUNG) + list(TRA_LOI_CHUNG)
         for tep in sorted(self.out.glob(f"G2_*{self.study}*.md")):
@@ -4225,6 +4248,8 @@ TRA_LOI_G2_CHUNG: Tuple[Tuple[str, str], ...] = (
                                                "hiện hành"),
     (r"chu nhiem chon.*se.*se khong|^se\s*/\s*se khong", "sẽ"),
     (r"vd chuyen tuyen dieu tri", "chuyển tuyến điều trị theo phác đồ chuẩn"),
+    # 08/12/2026: thử nghiệm không ngẫu nhiên có mục 6b; nhánh chứng của nó không phải điều trị ngoài nghiên cứu
+    (r"thay the san co ngoai", "tiếp tục điều trị theo phác đồ chuẩn hiện hành tại cơ sở"),
     (r"cach thong bao", "qua điện thoại và tại lần tái khám kế tiếp"),
     (r"xu ly the nao", "giữ lại ở dạng đã khử định danh để phân tích theo nguyên tắc ý định điều trị"),
     (r"vi ly do an toan, khong con du tieu chuan", "vì lý do an toàn của anh/chị, khi anh/chị không còn đủ tiêu "

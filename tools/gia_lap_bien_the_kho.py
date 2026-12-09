@@ -1458,6 +1458,10 @@ def _chuoi_thoi_gian(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
             {"sai_lech": "Sai lệch chọn do thay đổi thành phần người bệnh theo thời gian (mẫu số thay đổi)",
              "bien_phap": "Mô tả số người tăng huyết áp mỗi tháng; chuẩn hoá định nghĩa mẫu số cho mọi tháng",
              "chieu": "Chiều lệch không xác định trước; người nặng rời phòng khám làm tỷ lệ cao hơn thực tế"}],
+        # 08/12/2026: lời khai «nhóm nghiên cứu có phân bổ tiến cứu vào can thiệp không» là quyết định THIẾT KẾ ⇒ khoá
+        # chuẩn gate_params.G1.interventional (G2 đọc khi lập đăng ký/ICF — trước G8); chương trình do phòng khám
+        # triển khai, nghiên cứu chỉ phân tích chuỗi ⇒ không phải thử nghiệm (ICMJE không bắt buộc đăng ký).
+        "interventional": False,
         "bien_the_thiet_ke": {
             "ma": "interrupted_time_series",
             "ly_do": ("Chương trình áp dụng cho toàn phòng khám từ một tháng xác định; chuỗi tháng dài trước và sau "
@@ -1826,6 +1830,10 @@ def _truoc_sau(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[s
             {"sai_lech": "Sai lệch do mất dấu (người không đo được tháng 6)",
              "bien_phap": "Gọi nhắc trước hẹn; mô tả đặc điểm lúc vào của người mất dấu so với người đủ hai lần đo",
              "chieu": "Người kiểm soát kém dễ bỏ tái khám hơn ⇒ hiệu cao hơn thực tế"}],
+        # 08/12/2026: lời khai «nhóm nghiên cứu có phân bổ tiến cứu vào can thiệp không» là quyết định THIẾT KẾ ⇒ khoá
+        # chuẩn gate_params.G1.interventional (G2 đọc khi lập đăng ký/ICF — trước G8); chương trình do phòng khám
+        # triển khai, nghiên cứu chỉ tuyển và đo ⇒ không phải thử nghiệm (ICMJE không bắt buộc đăng ký).
+        "interventional": False,
         "bien_the_thiet_ke": {
             "ma": "before_after",
             "ly_do": ("Chương trình triển khai cho toàn phòng khám cùng lúc, không có nhóm chứng đồng thời; đo chuẩn "
@@ -2269,6 +2277,34 @@ def _ban_thuc_nghiem(coh: Dict[str, Any], vi: Callable[[str], str], tt: str) -> 
     return ct
 
 
+def _ke_hoach_an_toan_chuong_trinh(dung_toan_bo: str) -> Dict[str, str]:
+    """Kế hoạch an toàn 5 mục (G2-AUTO-07) do CHỦ NHIỆM khai cho thử nghiệm chương trình chuẩn hoá kiểm soát tăng huyết
+    áp (một nhánh, bán thực nghiệm).
+
+    08/12/2026: G2 nay xếp hai thiết kế này là thử nghiệm can thiệp theo ICMJE nên đòi kế hoạch an toàn riêng như RCT.
+    Nội dung an toàn là quyết định của chủ nhiệm — giả lập chỉ chép nguyên văn vào tệp (`_dien_ke_hoach_an_toan`).
+    Khoá = số mục của `g2_quality_gate.MUC_KE_HOACH_AN_TOAN`; ``dung_toan_bo`` là quy tắc dừng toàn nghiên cứu riêng
+    của từng thiết kế."""
+    return {
+        "1": ("Biến cố bất lợi: mọi sự cố sức khoẻ bất lợi từ lúc vào nghiên cứu đến tháng 6, có hay không liên quan "
+              "chương trình. Biến cố bất lợi nghiêm trọng: tử vong, đe doạ tính mạng, nhập viện hoặc kéo dài nằm viện, "
+              "tàn tật. SUSAR không áp dụng — chương trình dùng thuốc hạ huyết áp đã cấp phép theo phác đồ chuẩn, "
+              "không có sản phẩm thử nghiệm. Phân độ nhẹ, vừa, nặng theo mức ảnh hưởng sinh hoạt; đánh giá liên quan "
+              "với chương trình (chắc chắn, có thể, không liên quan)."),
+        "2": ("Biến cố bất lợi nghiêm trọng: nghiên cứu viên báo chủ nhiệm trong 24 giờ kể từ khi biết; chủ nhiệm báo "
+              "Hội đồng Đạo đức theo thời hạn trong quy trình của Hội đồng. Biến cố không nghiêm trọng: tổng hợp hằng "
+              "tháng và nêu trong báo cáo định kỳ gửi Hội đồng."),
+        "3": ("Từng người: ngừng chương trình khi hạ huyết áp có triệu chứng tái diễn, có biến cố nghiêm trọng liên "
+              "quan chương trình hoặc người tham gia xin rút; huyết áp từ 180/110 mmHg trở lên được chuyển ngay bác sĩ "
+              "điều trị. Toàn nghiên cứu: " + dung_toan_bo),
+        "4": ("Không lập DSMB/DMC: can thiệp tổ chức chăm sóc nguy cơ tối thiểu, dùng thuốc đã cấp phép theo phác đồ "
+              "chuẩn, theo dõi 6 tháng. Chủ nhiệm rà sổ biến cố hằng tháng và báo Hội đồng Đạo đức."),
+        "5": ("Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra, mô tả, mức độ, tính nghiêm trọng, liên quan với "
+              "chương trình, xử trí, kết cục. Phiếu lưu trong sổ biến cố, tách khỏi bộ dữ liệu phân tích, không ghi "
+              "thông tin định danh."),
+    }
+
+
 def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
     """Hồ sơ trọn vòng (G2 → G10) của kịch bản can thiệp có nhóm chứng không ngẫu nhiên — sao từ thuần tập gốc, ghi đè
     phần khác (cùng phương pháp phân tích chính: Poisson sai số robust, RR hiệu chỉnh)."""
@@ -2279,7 +2315,13 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
                 "public_title": ("Chương trình chuẩn hoá kiểm soát tăng huyết áp so với chăm sóc thường quy: nghiên "
                                  "cứu can thiệp có nhóm chứng không ngẫu nhiên"),
                 "health_condition": "Tăng huyết áp nguyên phát (ICD-10 I10)", "recruitment_mode": TIEN_CUU,
-                "registration_required": True, "registration_registry": "ClinicalTrials.gov"}
+                "registration_required": True, "registration_registry": "ClinicalTrials.gov",
+                # 08/12/2026: thử nghiệm không ngẫu nhiên ⇒ G2 hỏi mục đích chính (TRDS 15) và kế hoạch an toàn
+                # (G2-AUTO-07) — PI khai
+                "primary_purpose": "Health Services Research", "safety_plan_confirmed": True}
+    hs["ke_hoach_an_toan"] = _ke_hoach_an_toan_chuong_trinh(
+        "dừng khi Hội đồng Đạo đức yêu cầu vì lý do an toàn; không có phân tích giữa kỳ nên không dừng sớm vì "
+        "hiệu quả.")
     hs["ky_G2"] = _ky_g2(TIEN_CUU, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999976")
     hs["tra_loi_G4"] = [
         (r"ket cuc an toan", "Biến cố bất lợi nghiêm trọng trong 6 tháng (nhập viện, ngất, té ngã có chấn thương) ghi "
@@ -4387,6 +4429,9 @@ def _mot_nhanh(ts: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]: 
                 "tham_so": {"p0": p["p0"], "p1": p["p1"], "alpha": 0.05, "beta": 0.20, "loai": "toi_uu"}}}})
     for k in ("ly_do_khong_nhom_chung", "do_luong", "ghep_cap", "xu_huong_nen", "hoi_quy_trung_binh"):
         g1["bien_the_thiet_ke"].pop(k, None)
+    # 08/12/2026: kế thừa G1 của trước–sau (khai không can thiệp) — một nhánh do NGHIÊN CỨU phân bổ tiến cứu vào can
+    # thiệp ⇒ thử nghiệm theo ICMJE, PI khai đúng (để lời khai kế thừa thì G2/G8 báo mâu thuẫn — đúng luật).
+    g1["interventional"] = True
     g3.update({"effect_type": "RR", "effect_size": round(p["p1"] / p["p0"], 3), "p0": p["p0"],
                "p0_source": ("Giả định của chủ nhiệm — chưa có số liệu tại cơ sở: p0 = 30% đáp ứng sau 6 tháng ở người "
                              "chưa kiểm soát, thấp hơn tỷ lệ kiểm soát chung 43,6% lúc bắt đầu chương trình Kaiser "
@@ -4411,8 +4456,14 @@ def _ho_so_mot_nhanh(goc: Dict[str, Any]) -> Dict[str, Any]:
 
     p = MOT_NHANH
     hs = copy.deepcopy(goc)
+    # 08/12/2026: thử nghiệm không ngẫu nhiên ⇒ G2 hỏi mục đích chính (TRDS 15) và kế hoạch an toàn (G2-AUTO-07) — PI
+    # khai: chương trình tổ chức chăm sóc; dừng toàn nghiên cứu theo quy tắc Simon định trước
     hs["G2"] = {**hs["G2"], "public_title": "Tỷ lệ đáp ứng huyết áp sau 6 tháng chương trình chuẩn hoá: thử nghiệm "
-                                            "một nhánh"}
+                                            "một nhánh", "primary_purpose": "Health Services Research",
+                "safety_plan_confirmed": True}
+    hs["ke_hoach_an_toan"] = _ke_hoach_an_toan_chuong_trinh(
+        "dừng tuyển sau giai đoạn 1 nếu không quá 5/15 người đáp ứng (quy tắc Simon định trước); dừng khi Hội đồng Đạo "
+        "đức yêu cầu vì lý do an toàn.")
     hs["ky_G2"] = _ky_g2(TIEN_CUU, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999976")
     hs["tra_loi_G4"] = [
         (r"ket cuc an toan", "Biến cố bất lợi nghiêm trọng (nhập viện, ngất, té ngã có chấn thương) và hạ huyết áp có "

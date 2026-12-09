@@ -755,8 +755,12 @@ def _con_lech_trong(k: Dict[str, Any], nguon: List[Dict[str, Any]]) -> bool:
             dang_ky = [n for n in nguon if "mục 15" in str(n.get("noi"))]
             if dang_ky and len(ma_tk) == 1:
                 tk = next(iter(ma_tk))
-                mong = ("interventional" if tk in NQ.THIET_KE_CAN_THIEP
-                        else "observational" if tk in NQ.THIET_KE_QUAN_SAT else None)
+                # 08/12/2026: loại đăng ký mong đợi do nhat_quan_xuyen_cong tính theo CẢ biến thể thiết kế (thử nghiệm
+                # một nhánh/bán thực nghiệm trên mã «cohort» là Interventional) — kết quả cũ không mang khoá ⇒ suy theo
+                # mã chuỗi như trước.
+                mong = k["mong_dang_ky"] if "mong_dang_ky" in k else (
+                    "interventional" if tk in NQ.THIET_KE_CAN_THIEP
+                    else "observational" if tk in NQ.THIET_KE_QUAN_SAT else None)
                 thuc = NQ._loai_dang_ky(dang_ky[0].get("gia_tri"))
                 return bool(mong and thuc and mong != thuc)
             return False
