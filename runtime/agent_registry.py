@@ -395,8 +395,14 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 09/12/2026: gộp nhánh chính (tới a87ca8c6 #574 RECORD) vào khoá hệ G4 — gỡ xung đột sổ đăng ký agent,
 # sinh lại manifest.
 # 09/12/2026: gộp khoá hệ G4 mới (33bdb105, nền a87ca8c6) vào đối chiếu Gamble — sinh lại manifest.
+# 09/12/2026: gộp nhánh chính (tới 08557e6c chore(agents): đồng bộ bản sao cap-nhat-guideline.md với nguồn…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới ccb40bc0 #575 khoá hệ G5) vào khoá hệ G4 — gỡ xung đột sổ đăng ký agent,
+# sinh lại manifest.
+# 09/12/2026: gộp nhánh khoá hệ G4 mới (7f2aaf17, nền ccb40bc0 #575) vào đối chiếu Gamble — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "9e72bc56afdbb361393d49485bfabf28e760abedaff7b0636c9ef026f84d9954"
+    "39efb5520ba2131d3064602bd1b3a5d1a342a1d1f85f2bd1b1fc87cffa4b3e8c"
 )
 
 MINIMUM_AGENT_COUNT = 64

@@ -77,9 +77,9 @@ def danh_dau_de_tai_thu(exports_root: Path, study: str) -> Path:
     """Đánh dấu ``study_kind=synthetic_test`` (đúng khoá mà tools/mark_study_synthetic.py ghi) cho test chỉ kiểm CƠ CHẾ
     nạp/khử định danh/làm sạch, không dựng chuỗi G0→G4.
 
-    Từ 04/10/2026 (G5-02), đề tài thật chỉ nạp được dữ liệu khi SAP (G4) đã khoá hợp lệ; đề tài thử nghiệm tổng hợp được
-    miễn như ở mọi chốt sổ cái khác. Test cần đường «đề tài thật» thì dựng chuỗi bằng
-    g5_test_helpers.prepare_upstream_approvals."""
+    Từ 04/10/2026 (G5-02), đề tài thật chỉ nạp được dữ liệu khi SAP (G4) đã khoá hợp lệ; từ 08/12/2026 (khoá hệ G5,
+    NTC-G5-1) còn phải có IRB (G2) duyệt hợp lệ. Đề tài thử nghiệm tổng hợp được miễn như ở mọi chốt sổ cái khác. Test
+    cần đường «đề tài thật» thì dựng chuỗi bằng g5_test_helpers.prepare_upstream_approvals."""
     thu_muc = Path(exports_root) / study
     thu_muc.mkdir(parents=True, exist_ok=True)
     meta_path = thu_muc / "study_meta.json"

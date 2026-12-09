@@ -58,6 +58,10 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 - Nhập liệu bằng tay qua Excel: `python3 tools/nhap_lieu_excel.py mau|so-sanh|nhap --study <mã> …` — giao
   `quan-ly-du-lieu` (quy trình ở tài liệu agent đó); nhập kép `TRUNG_KHOP` + `nhap` sạch rồi mới tới
   `import_real_dataset.py` (`--tiep-nhan`). Không tự sửa giá trị trong Excel thay người nhập.
+- Chốt đạo đức ở bước nạp (08/12/2026, NTC-G5-1): `import_real_dataset.py` từ chối nạp — không chép một dòng nào vào
+  `02_raw_readonly` — khi SAP (G4) chưa khoá (`sap_chua_khoa`) hoặc IRB (G2) chưa duyệt hợp lệ trên sổ cái + hợp đồng G2
+  (`irb_chua_duyet`). Gặp hai lý do này ⇒ dừng, báo khâu G2/G4 cần hoàn tất; KHÔNG gắn `synthetic_test` cho đề tài thật
+  để vượt chốt, KHÔNG nạp tạm «để làm sạch trước». Chốt kiểm `tests/test_g5_khoa_he_20261208.py`.
 - Công cụ `tools/nhap_lieu_cuc_bo.py` (kiểm, 23/11/2026) — đầu ra của `quan-ly-du-lieu`: đường nhập liệu CỤC BỘ theo từ điển G5 (khi chưa có REDCap), ngang hàng đường Excel/SPSS ở trên; nhận khi `python3 tools/nhap_lieu_cuc_bo.py kiem-nhat-ky --study <mã>` mã 0 và tóm tắt `exports/<mã>/nhap_lieu/NHAP_LIEU_CUC_BO_bang_chung_*.json` ghi nhập kép `DA_GIAI_QUYET_HET`, 0 truy vấn mở, đầu chuỗi nhật ký, băm CSV, dấu vân tay từ điển (KHÔNG giá trị) — bằng chứng `source_data_verification` của `G5_OPERATIONAL_READINESS.json`; bản `_BAN_NHAP` không phải bằng chứng; CSV vẫn đi qua `import_real_dataset.py` như mọi đường khác; không đổi ngưỡng nào của bộ chấm; chốt kiểm `tools/g5_quality_gate.py`; nguyên tắc: kiểm chứng khách quan · đạt chuẩn định trước.
 - Công cụ `tools/nhap_lieu_cuc_bo_web.py` (kiểm, 23/11/2026) — đầu ra của `quan-ly-du-lieu`: giao diện web cục bộ của hệ trên; kiểm chỉ nghe 127.0.0.1 và nhập kép độc lập (người lượt 2 không thấy lượt 1); chốt kiểm `tests/test_nhap_lieu_cuc_bo_web_20261123.py`; nguyên tắc: tôn trọng đối tượng · kiểm soát chất lượng liên tục.
 - Khoá: `python3 tools/lock_analysis_dataset.py --study <mã> --clean-data … --query-log … --lock-date … --sap-version …` + ĐỦ 10 cờ `--confirm-*` (gồm `--confirm-audit-trail-reviewed`) — do NGƯỜI quản lý dữ liệu chạy khi đã kiểm thật
