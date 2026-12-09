@@ -417,6 +417,14 @@ def _query_log_report(path: Optional[Path]) -> Dict[str, Any]:
     return {"rows": len(rows), "open": len(unresolved), "issues": issues}
 
 
+def _khop_bam(a: Any, b: Any) -> str:
+    """Chữ cho BẰNG CHỨNG so băm: «chưa có» khi CẢ HAI vế trống (VÁ 08/12/2026, khoá hệ G5 — bản cũ in
+    ``hash_match=True`` vì None == None, dễ đọc nhầm là đã khớp). Chỉ để hiển thị; phán quyết vẫn ở biểu thức gốc."""
+    if not a and not b:
+        return "chưa có"
+    return str(bool(a) and a == b)
+
+
 def _readonly(path: Optional[Path]) -> bool:
     if path is None or not path.exists():
         return False
@@ -453,7 +461,11 @@ def evaluate_operational_readiness(path: Path) -> Dict[str, Any]:
     issues: list[str] = []
     canh_bao: list[str] = []
     if not payload:
-        return {"valid": False, "issues": ["missing_or_invalid_record"], "canh_bao": [], "sha256": None}
+        # VÁ 08/12/2026 (khoá hệ G5): thiếu hồ sơ thì SDV cũng CHƯA khai — bản cũ trả canh_bao rỗng nên G5-AUTO-04b báo
+        # PASS «source_data_verification đã khai» khi tệp không tồn tại (xanh giả, thấy ở BTM 08/12). Chưa đo ≠ đạt.
+        return {"valid": False, "issues": ["missing_or_invalid_record"],
+                "canh_bao": [f"sdv_chua_khai: chưa có {path.name} hợp lệ để đọc source_data_verification"],
+                "sha256": None}
     if payload.get("schema_version") != OPERATIONAL_SCHEMA_VERSION:
         issues.append(f"schema_version_khong_phai_{OPERATIONAL_SCHEMA_VERSION}")
     if payload.get("status") != "VERIFIED":
@@ -1226,7 +1238,7 @@ def evaluate_study(
             "Bản raw khử định danh có checksum và chỉ đọc",
             "PASS" if intake_ok else ("BLOCK" if has_real_data else "REVIEW"),
             (
-                f"status={intake.get('status')}; hash_match={intake_sha == intake.get('sha256')}; "
+                f"status={intake.get('status')}; hash_match={_khop_bam(intake_sha, intake.get('sha256'))}; "
                 f"readonly={_readonly(intake_path)}"
             ),
             "Nạp dữ liệu qua import_real_dataset.py; không khóa file ngoài provenance intake.",
@@ -1252,8 +1264,8 @@ def evaluate_study(
             "PASS" if cleaning_ok else ("BLOCK" if has_real_data else "REVIEW"),
             (
                 f"status={cleaning.get('status')}; output_hash_match="
-                f"{clean_sha == cleaning.get('output_sha256')}; "
-                f"source_matches_intake={cleaning.get('source_sha256') == intake.get('sha256')}; "
+                f"{_khop_bam(clean_sha, cleaning.get('output_sha256'))}; "
+                f"source_matches_intake={_khop_bam(cleaning.get('source_sha256'), intake.get('sha256'))}; "
                 f"dictionary_loaded={cleaning.get('dictionary_loaded')}"
             ),
             "Chạy clean_research_dataset.py trên raw readonly với đúng data dictionary G5.",
@@ -1316,7 +1328,7 @@ def evaluate_study(
             (
                 f"rows={query.get('rows')}; open={query.get('open')}; "
                 f"issues={query.get('issues')}; hash_match="
-                f"{cleaning.get('query_log_sha256') == query_sha}; giai_quyet_khop={qr_ok}"
+                f"{_khop_bam(cleaning.get('query_log_sha256'), query_sha)}; giai_quyet_khop={qr_ok}"
             ),
             "Đối chiếu nguồn rồi ghi tệp giải quyết query (clean_research_dataset.py --query-resolutions: mã "
             "da_sua/xac_nhan_dung/khong_ap_dung_co_ly_do + lý do + người đóng + thời điểm ISO); không tự sửa giá trị.",
@@ -1388,10 +1400,10 @@ def evaluate_study(
             "Manifest khóa liên kết toàn bộ hồ sơ và dataset chỉ đọc",
             "PASS" if lock_ok else ("BLOCK" if lock else "REVIEW"),
             (
-                f"status={lock.get('status')}; checksum={locked_sha == lock.get('sha256')}; "
+                f"status={lock.get('status')}; checksum={_khop_bam(locked_sha, lock.get('sha256'))}; "
                 f"readonly={_readonly(locked_path)}; reviewer_group={reviewer_group}; "
                 f"confirmations={confirmations_ok}; "
-                f"checkpoint_hashes={checkpoint_hashes_ok}"
+                f"checkpoint_hashes={checkpoint_hashes_ok if lock else 'chưa có'}"
             ),
             "Khóa lại qua lock_analysis_dataset.py sau khi mọi điều kiện đã đủ.",
         )

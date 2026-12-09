@@ -15,7 +15,8 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
   <mục>     mọi khoá trong `BIEN_THE[ma]["muc"]` (chuỗi có nội dung thật, không «[CẦN …]»)
   co_mau    {phuong_phap, nguon, ket_qua} — BẮT BUỘC khi biến thể có cỡ mẫu riêng (`co_mau == "rieng"`): công thức
             của mã chuỗi ở G3 KHÔNG đại diện cho thiết kế này. Biến thể CÓ bộ tính của hệ (stepped_wedge, single_arm,
-            mendelian_randomization, crossover, interrupted_time_series, before_after — `tools/co_mau_bien_the.py`)
+            mendelian_randomization, crossover, interrupted_time_series, before_after, case_series —
+            `tools/co_mau_bien_the.py`)
             phải khai thêm `tham_so` để máy tính lại: ket_qua phải chứa đúng số bộ tính ra (số cụm; r1/n1 và r/n của
             Simon; «N người» của MR, bắt chéo và trước–sau; «K điểm sau can thiệp» của ITS), lực không đạt ⇒ chặn;
             trước–sau KHÔNG ghép cặp (`tham_so.ghep_cap = false`) ⇒ ⚪; MR kết cục nhị phân khai
@@ -25,10 +26,10 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
-Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1, chuỗi ca
-(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`), trước–sau không ghép cặp và MR kết cục nhị phân — con số ở khối
-`co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các
-chuẩn báo cáo riêng của biến thể.
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1
+(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`; chuỗi ca có bộ tính độ chính xác từ 08/12/2026), trước–sau không ghép
+cặp và MR kết cục nhị phân — con số ở khối `co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc`
+chưa có tiêu chí từng mục cho các chuẩn báo cáo riêng của biến thể.
 
 PMID của mọi nguồn dưới đây đã tra PubMed 01/12/2026 (tiêu đề khớp); bản thảo G7 dẫn kèm PMID ⇒ A12 kiểm rút bài.
 
@@ -80,6 +81,12 @@ _ITS = ("Hồi quy chuỗi thời gian ngắt quãng (hướng dẫn)", "Bernal 
 _TURNER_ITS = ("Phương pháp phân tích chuỗi thời gian ngắt quãng (so sánh mô phỏng)",
                "Turner SL và cs. BMC Med Res Methodol 2021;21(1):181", "34454418")
 _JBI_CASE_SERIES = ("JBI — chuỗi ca", "Munn Z và cs. JBI Evid Synth 2020;18(10):2127-33", "33038125")
+#: 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu chuỗi ca theo ĐỘ CHÍNH XÁC (độ rộng KTC) thay cho lực; KTC score
+#: Wilson cho một tỷ lệ — bộ tính G3 `co_mau_bien_the.co_mau_chuoi_ca`. Tra PubMed 08/12/2026 (tiêu đề khớp).
+_ROTHMAN_2018 = ("Rothman & Greenland 2018 (cỡ mẫu theo độ chính xác)",
+                 "Rothman KJ, Greenland S. Epidemiology 2018;29(5):599-603", "29912015")
+_NEWCOMBE_1998 = ("Newcombe 1998 (KTC hai phía cho một tỷ lệ — score Wilson)",
+                  "Newcombe RG. Stat Med 1998;17(8):857-72", "9595616")
 _STROBE_MR = ("STROBE-MR 2021", "Skrivankova VW và cs. JAMA 2021;326(16):1614-21", "34698778")
 _HUSSEY = ("Hussey & Hughes 2007", "Hussey MA, Hughes JP. Contemp Clin Trials 2007;28(2):182-91", "16829207")
 _SIMON = ("Simon 1989 (thiết kế hai giai đoạn)", "Simon R. Control Clin Trials 1989;10(1):1-10", "2702835")
@@ -645,6 +652,10 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "case_series": {
         "ten": "chuỗi ca (case series)",
         "ma_chuoi": ("cross_sectional",),
+        # 08/12/2026 (trọn vòng `cross_sectional_chuoi_ca`): thiếu nhãn ⇒ G1 chép nhãn mã chuỗi «Nghiên cứu Cắt ngang Mô
+        # tả (Cross-sectional / Prevalence)» và G2 (hồ sơ đạo đức, bản đăng ký), G3, G4, G8, G9 khai một chuỗi ca theo
+        # dõi tới tuần 12 là khảo sát tỷ lệ hiện mắc tại một thời điểm — cùng lẽ trước–sau/ITS/một nhánh
+        "nhan_thiet_ke": "Nghiên cứu chuỗi ca (Case series)",
         "chuan_bao_cao": (),
         "ghi_chu_chuan": "báo cáo theo phần áp dụng của chuẩn mã chuỗi (STROBE); đánh giá phương pháp theo JBI",
         "danh_gia_sai_lech": ("Bảng kiểm JBI cho chuỗi ca (PMID 33038125)",),
@@ -652,7 +663,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("tuyen_lien_tiep", "Tuyển ca liên tiếp và đầy đủ hay chọn lọc; giai đoạn tuyển"),
                 ("thong_tin_ca", "Thông tin nhân khẩu học và lâm sàng ghi cho mỗi ca"),
                 ("theo_doi", "Kết cục, thời gian theo dõi và cách xác định")),
-        "co_mau": "rieng", "nguon_co_mau": (),
+        "co_mau": "rieng", "nguon_co_mau": (_ROTHMAN_2018, _NEWCOMBE_1998),
         "nguon_phuong_phap": (_JBI_CASE_SERIES,),
     },
     "mendelian_randomization": {
