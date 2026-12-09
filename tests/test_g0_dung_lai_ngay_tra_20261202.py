@@ -61,8 +61,16 @@ def test_ngay_tra_sai_dang_khong_duoc_in(tmp_path, monkeypatch):
     assert _dong(a1, "> Tạo tự động:").endswith("| Truy vấn PubMed thật")
 
 
-def test_luot_chay_day_du_khong_truyen_ngay_tra_van_nhu_cu():
-    """Lượt tra đầy đủ: ngày PHẦN 3 = ngày chạy (tra ngay lúc đó) — hành vi cũ giữ nguyên."""
+def test_luot_chay_day_du_khong_truyen_ngay_tra_van_nhu_cu(monkeypatch):
+    """Lượt tra đầy đủ: ngày PHẦN 3 = ngày chạy (tra ngay lúc đó) — hành vi cũ giữ nguyên.
+
+    10/12/2026: lượt tra đầy đủ gắn nhãn theo cấu hình lúc chạy; conftest ép USE_MOCK_SOURCES=true nên fixture phải đặt
+    cấu hình PubMed THẬT thì mới đúng ca «lượt tra thật» mà test này kiểm
+    (ca giả lập: test_g0_nhan_nguon_dung_lai_20261210).
+    """
+    from app.config import settings  # noqa: PLC0415
+    monkeypatch.setattr(settings, "use_mock_sources", False)
+    monkeypatch.setattr(settings, "ncbi_email", "tester@example.org")
     res = KHUNG._results()
     gaps = G0.analyze_evidence_gaps(res, "x", meta=KHUNG.META_GHIM, base_query="q")
     a1 = G0.generate_a1_artifact("x", STUDY, {"base": "q"}, res, gaps, "2026-12-02 10:00", meta=KHUNG.META_GHIM)

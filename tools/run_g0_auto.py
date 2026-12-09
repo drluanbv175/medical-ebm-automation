@@ -784,27 +784,71 @@ def _in_mock_mode() -> bool:
     return _ly_do_gia_lap() is not None
 
 
-def _evidence_source_label() -> str:
+# Lính canh «không truyền lý do»: lượt tra đầy đủ dùng cấu hình lúc chạy (bản ghi vừa tra ra), lượt DỰNG LẠI truyền lý do
+# đọc từ `G0_pubmed_raw.json` (có thể là None = tra thật). Không dùng None làm mặc định vì None mang nghĩa «thật».
+_THEO_CAU_HINH = object()
+_NHANH_RAW = ("sr_ma", "rct", "guideline", "recent", "observational", "khong_loc")
+
+
+def _nguon_gia_lap_da_luu(raw: dict) -> Optional[str]:
+    """Lý do bản ghi trong `G0_pubmed_raw.json` là GIẢ LẬP, hoặc None nếu lượt tra ĐÃ LƯU là PubMed thật (10/12/2026).
+
+    Lỗi có thật 10/12/2026 (CAPA-20261209-01): dựng lại A1 của C1a và BTM trong một shell đặt USE_MOCK_SOURCES=true đã đổi
+    §3 từ «THẬT — từ PubMed» sang «⚠ DỮ LIỆU GIẢ LẬP» cho lượt tra PubMed thật ngày 14/10 và 25/10 — nhãn lấy theo cấu hình
+    LƯỢT DỰNG LẠI, không theo lượt tra. Chiều ngược lại còn nguy hiểm hơn: raw từ một lượt giả lập, dựng lại ở máy có
+    PubMed thật ⇒ fixture được in «THẬT — PMID được xác minh» (xanh giả). Nhãn phải đi theo NGUỒN GỐC dữ liệu.
+
+    Nguồn sự thật: `search_provenance.nguon_gia_lap` do lượt tra ghi lúc tra (None = thật). Tệp raw cũ (trước 10/12/2026)
+    chưa có khoá ⇒ suy từ dữ liệu: mọi PMID nằm trong kho minh hoạ `app.sources._fixtures` (nơi PubMedClient lấy bản ghi
+    giả lập) ⇒ giả lập; không có PMID nào ⇒ không xác định được ⇒ coi như KHÔNG thật (không bao giờ xanh khi không đo được).
+    """
+    sp = raw.get("search_provenance") if isinstance(raw.get("search_provenance"), dict) else {}
+    if "nguon_gia_lap" in sp:
+        v = sp.get("nguon_gia_lap")
+        if v is None:
+            return None
+        return v.strip() if isinstance(v, str) and v.strip() else "search_provenance.nguon_gia_lap không hợp lệ"
+    pmids = {str(x["pmid"]).strip() for k in _NHANH_RAW for x in (raw.get(k) or [])
+             if isinstance(x, dict) and str(x.get("pmid") or "").strip()}
+    if not pmids:
+        return "tệp raw cũ không ghi nguồn tra và không có PMID nào — không xác định được lượt tra thật hay giả lập"
+    from app.sources._fixtures import MOCK_EVIDENCE  # noqa: PLC0415 — chỉ cần khi suy nguồn của tệp raw cũ
+    kho_minh_hoa = {str(i.get("pmid")).strip() for i in MOCK_EVIDENCE if i.get("pmid")}
+    if pmids <= kho_minh_hoa:
+        return "mọi PMID trùng kho dữ liệu minh hoạ (app.sources._fixtures) — lượt tra cũ chạy giả lập"
+    return None
+
+
+def _ly_do_hieu_luc(ly_do) -> Optional[str]:
+    return _ly_do_gia_lap() if ly_do is _THEO_CAU_HINH else ly_do
+
+
+def _evidence_source_label(ly_do=_THEO_CAU_HINH) -> str:
     """Nhãn tiêu đề §3 — KHÔNG được viết "THẬT" khi dữ liệu là fixture.
 
     ★ VÁ 2026-07-28: ở chế độ USE_MOCK_SOURCES=true, PubMedClient trả bản ghi
     FIXTURE (thường lạc đề), nhưng artifact vẫn in nguyên "BẰNG CHỨNG HIỆN CÓ
     (THẬT — từ PubMed)" và "PMIDs đã được xác minh". Một file A1 sinh trong lúc
     thử nghiệm mà lọt vào hồ sơ đề tài sẽ đọc y hệt một file thật.
+    `ly_do` (10/12/2026): lý do giả lập của DỮ LIỆU (dựng lại truyền `_nguon_gia_lap_da_luu(raw)`); bỏ trống ⇒ cấu hình lúc chạy.
     """
-    return "⚠ DỮ LIỆU GIẢ LẬP — KHÔNG DÙNG" if _in_mock_mode() else "THẬT — từ PubMed"
+    return "⚠ DỮ LIỆU GIẢ LẬP — KHÔNG DÙNG" if _ly_do_hieu_luc(ly_do) is not None else "THẬT — từ PubMed"
 
 
-def _evidence_source_warning() -> str:
-    if _ly_do_gia_lap() == "thiếu NCBI_EMAIL":
+def _evidence_source_warning(ly_do=_THEO_CAU_HINH) -> str:
+    ly_do = _ly_do_hieu_luc(ly_do)
+    if ly_do == "thiếu NCBI_EMAIL":
         return ("⚠️ **CẢNH BÁO: thiếu NCBI_EMAIL — PubMed KHÔNG được tra thật.** Danh sách dưới đây là dữ liệu "
                 "GIẢ LẬP, KHÔNG phải kết quả PubMed và KHÔNG được dùng cho bất kỳ quyết định nghiên cứu nào. "
                 "Khai NCBI_EMAIL trong kho secrets (hoặc chạy lại với --email) để có bằng chứng thật.")
-    if _in_mock_mode():
-        return ("⚠️ **CẢNH BÁO: đang chạy chế độ USE_MOCK_SOURCES=true.** Danh sách dưới "
+    if ly_do == "USE_MOCK_SOURCES=true":
+        return ("⚠️ **CẢNH BÁO: lượt tra chạy chế độ USE_MOCK_SOURCES=true.** Danh sách dưới "
                 "đây là dữ liệu GIẢ LẬP dùng để thử phần mềm, KHÔNG phải kết quả PubMed và "
                 "KHÔNG được dùng cho bất kỳ quyết định nghiên cứu nào. Chạy lại với "
                 "USE_MOCK_SOURCES=false để có bằng chứng thật.")
+    if ly_do is not None:
+        return (f"⚠️ **CẢNH BÁO: lượt tra đã lưu KHÔNG phải PubMed thật ({ly_do}).** Danh sách dưới đây KHÔNG được "
+                "dùng cho bất kỳ quyết định nghiên cứu nào. Chạy lại G0 đầy đủ (có --topic) với PubMed thật.")
     return ("Danh sách dưới đây là kết quả THẬT từ PubMed E-utilities — PMID được xác minh TỒN TẠI trên PubMed. "
             "Trạng thái rút bài KHÔNG được khẳng định ở đây: xem §3.0 (nếu agent đã kiểm) và guardrail R1C trong "
             "G0_checkpoint.json; không kiểm được là «chưa kiểm», không phải «chưa bị rút».")
@@ -862,8 +906,12 @@ _NGAY_TRA_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")  # ngày tra PubMed đã lưu: 
 def generate_a1_artifact(topic: str, study_name: str, queries: dict,
                           results: dict, gaps: dict, run_date: str,
                           registry: Optional[dict] = None, meta: Optional[dict] = None,
-                          out_dir: Optional[Path] = None, ngay_tra: Optional[str] = None) -> str:
+                          out_dir: Optional[Path] = None, ngay_tra: Optional[str] = None,
+                          ly_do_gia_lap=_THEO_CAU_HINH) -> str:
     """Sinh artifact A1 hoàn chỉnh với kết quả PubMed thật.
+
+    `ly_do_gia_lap` (10/12/2026): lý do dữ liệu là GIẢ LẬP theo NGUỒN GỐC lượt tra (None = PubMed thật). Dựng lại từ dữ
+    liệu đã lưu PHẢI truyền `_nguon_gia_lap_da_luu(raw)`; bỏ trống ⇒ cấu hình lúc chạy (lượt tra đầy đủ: tra ngay lúc đó).
 
     `ngay_tra` (02/12/2026): ngày THẬT của lượt tra PubMed (`G0_pubmed_raw.json → search_provenance.ngay_tra`) khi DỰNG
     LẠI văn bản từ dữ liệu đã lưu. PHẦN 3 và khoảng năm §3.5 ghi theo ngày tra, không theo ngày dựng lại — trước đây
@@ -875,8 +923,10 @@ def generate_a1_artifact(topic: str, study_name: str, queries: dict,
 
     ngay_bc = ngay_tra if isinstance(ngay_tra, str) and _NGAY_TRA_RE.match(ngay_tra) else run_date
     dung_lai = ngay_bc[:10] != run_date[:10]
-    dong_tao = (f"> Tạo tự động: {run_date} | Dựng lại văn bản từ lượt tra PubMed thật ngày {ngay_bc[:10]} "
-                "(không tra lại)" if dung_lai else f"> Tạo tự động: {run_date} | Truy vấn PubMed thật")
+    gia_lap = _ly_do_hieu_luc(ly_do_gia_lap)
+    kieu_tra = "PubMed thật" if gia_lap is None else "PubMed ⚠ GIẢ LẬP"
+    dong_tao = (f"> Tạo tự động: {run_date} | Dựng lại văn bản từ lượt tra {kieu_tra} ngày {ngay_bc[:10]} "
+                "(không tra lại)" if dung_lai else f"> Tạo tự động: {run_date} | Truy vấn {kieu_tra}")
     sr_list = _format_article_list(results["sr_ma"])
     rct_list = _format_article_list(results["rct"])
     guide_list = _format_article_list(results["guideline"])
@@ -1099,9 +1149,9 @@ CÂU HỎI NGHIÊN CỨU (dự thảo — bác sĩ điều chỉnh):
 
 {phan_2}---
 
-## PHẦN 3 — BẰNG CHỨNG HIỆN CÓ ({_evidence_source_label()} — {ngay_bc[:10]})
+## PHẦN 3 — BẰNG CHỨNG HIỆN CÓ ({_evidence_source_label(gia_lap)} — {ngay_bc[:10]})
 
-> **Lưu ý:** {_evidence_source_warning()}
+> **Lưu ý:** {_evidence_source_warning(gia_lap)}
 > Bác sĩ cần đọc toàn văn để kiểm chứng nội dung.
 > Mỗi tiêu đề mục ghi RỜI hai con số: ~số hit (toàn kho PubMed) và số bài hệ đã tải
 > về (bị chặn bởi `--max-results`) — trước 2026-07-28 hai số này bị trộn làm một.
@@ -1710,9 +1760,13 @@ def dung_lai_a1(study: str, out_dir: Path, chi_van_ban: bool = False) -> int:
     meta = GC.load_study_meta(out_dir)
     gaps = analyze_evidence_gaps(results, topic, registry=registry, meta=meta, base_query=base)
     run_date = datetime.now().strftime("%Y-%m-%d %H:%M")
+    gia_lap = _nguon_gia_lap_da_luu(raw)  # 10/12/2026: nhãn theo NGUỒN GỐC lượt tra, không theo cấu hình lúc dựng lại
+    if gia_lap is not None:
+        print(f"  ⚠ Lượt tra đã lưu KHÔNG phải PubMed thật ({gia_lap}) — §3 của A1 gắn nhãn GIẢ LẬP.")
     artifact_md = generate_a1_artifact(topic, study, {"base": base}, results, gaps, run_date,
                                        registry=registry, meta=meta, out_dir=out_dir,
-                                       ngay_tra=(raw.get("search_provenance") or {}).get("ngay_tra"))
+                                       ngay_tra=(raw.get("search_provenance") or {}).get("ngay_tra"),
+                                       ly_do_gia_lap=gia_lap)
     md_path = out_dir / f"G0_A1_PICO_FINER_{study}.md"
     if chi_van_ban:  # chỉ văn bản: guardrail TRƯỚC khi ghi — lỗi thì không đụng bản đang có
         guardrail = guardrail_check_g0(artifact_md, results)
@@ -2039,6 +2093,9 @@ def main():
             "co_so_du_lieu": "PubMed (MEDLINE và phần còn lại của PubMed)",
             "giao_dien": "NCBI E-utilities (esearch/efetch) qua app.sources.pubmed.PubMedClient",
             "ngay_tra": datetime.now().isoformat(timespec="seconds"),
+            # 10/12/2026: nguồn gốc của CHÍNH lượt tra này (None = PubMed thật) — dựng lại A1 đọc khoá này để gắn nhãn §3,
+            # không đọc cấu hình của lượt dựng lại (xem _nguon_gia_lap_da_luu).
+            "nguon_gia_lap": _ly_do_gia_lap(),
             "truy_van_goc": queries.get("base", ""),
             "query_en_do_nguoi_cung_cap": bool(args.query_en),
             "nhanh": results.get("provenance", {}),
