@@ -23,6 +23,15 @@ def _sao(nguon: Dict[str, Any], **ghi_de: Any) -> Dict[str, Any]:
     return kb
 
 
+def _an_toan_tin_nhan(**ghi_de: str) -> Dict[str, str]:
+    """Kế hoạch an toàn 5 mục (G2-AUTO-07) của biến thể RCT: phần của thử nghiệm tin nhắn gốc
+    (`gia_lap_kich_ban_them.AN_TOAN_TIN_NHAN`) + phần riêng của biến thể (09/12/2026). Biến thể khác can thiệp ghi đè đủ
+    các khoá; ``bien_co`` phải chứa các biến cố mà «kết cục an toàn» SAP của chính biến thể liệt kê."""
+    from gia_lap_kich_ban_them import AN_TOAN_TIN_NHAN, ke_hoach_an_toan_thu_nghiem  # noqa: PLC0415 — tránh nhập vòng
+
+    return ke_hoach_an_toan_thu_nghiem(**{**AN_TOAN_TIN_NHAN, **ghi_de})
+
+
 def _dong(ket_cuc: str, thuoc_do: str, lay: str, gate: str, y_nghia: str) -> Dict[str, str]:
     return {"ket_cuc": ket_cuc, "thuoc_do": thuoc_do, "lay": lay, "gate": gate, "y_nghia": y_nghia}
 
@@ -872,6 +881,10 @@ def _buoc_thang(cum: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
     bt["pi"]["G1"]["sampling_design"] = ["cum", "khac:tuyển liên tiếp người bệnh mới trong từng phòng khám mỗi giai "
                                                 "đoạn"]
     hs = copy.deepcopy(cum["ho_so_tron_vong"])
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="chương trình tin nhắn của phòng khám", phan_tich="giai đoạn của phòng khám theo lịch bậc thang",
+        dung_cum=("phòng khám chuyển sang chương trình đúng bước đã ngẫu nhiên hoá; chỉ ngừng triển khai cho cả cụm "
+                  "khi Hội đồng Đạo đức yêu cầu vì lý do an toàn"))
     hs["tra_loi_G4"] = [(r"cau truc cum", "Hồi quy Poisson với sai số chuẩn theo cụm (cluster-robust), phòng khám là "
                                           "cụm; giai đoạn là hiệu ứng thời gian cố định theo thiết kế bậc thang")] + [
         x for x in hs["tra_loi_G4"] if x[0] != r"cau truc cum"]
@@ -1172,6 +1185,17 @@ def _bat_cheo(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[st
     hs = copy.deepcopy(rct["ho_so_tron_vong"])
     hs["G2"] = {**hs["G2"], "public_title": "Uống thuốc hạ áp buổi tối hay buổi sáng", "intervention_type": "other"}
     hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999978"}
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="thời điểm uống thuốc",
+        bien_co="chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng ở cả hai giai đoạn và thời gian rửa thải",
+        khong_susar=("hai điều kiện dùng cùng thuốc hạ huyết áp đã cấp phép, cùng liều theo phác đồ chuẩn, chỉ "
+                     "khác giờ uống; không có sản phẩm thử nghiệm"),
+        ngung_tung_nguoi=("trở về giờ uống thường lệ khi có hạ huyết áp tư thế có triệu chứng, tiểu đêm làm mất "
+                          "ngủ kéo dài, biến cố nghiêm trọng liên quan hoặc khi người tham gia xin rút"),
+        khong_dsmb=("so sánh hai giờ uống của cùng thuốc đã cấp phép, nguy cơ tối thiểu, theo dõi ngắn, không "
+                    "phân tích giữa kỳ"),
+        moc_cuoi="hết giai đoạn thứ hai", phan_tich="trình tự được phân bổ",
+        phieu_them="điều kiện đang nhận và giai đoạn xảy ra")
     an_toan = ("Biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng) ghi theo phiếu biến cố, quy về điều "
                "kiện đang nhận và giai đoạn xảy ra, kể cả thời gian rửa thải")
     hs["tra_loi_G4"] = [
@@ -2286,9 +2310,12 @@ def _ke_hoach_an_toan_chuong_trinh(dung_toan_bo: str) -> Dict[str, str]:
     Khoá = số mục của `g2_quality_gate.MUC_KE_HOACH_AN_TOAN`; ``dung_toan_bo`` là quy tắc dừng toàn nghiên cứu riêng
     của từng thiết kế."""
     return {
+        # 09/12/2026: kể đủ biến cố mà «kết cục an toàn» SAP của hai thiết kế liệt kê (nhập viện, ngất, té ngã có
+        # chấn thương) — chốt đối chiếu SAP ↔ kế hoạch an toàn trong test_gia_lap_ke_hoach_an_toan_20261209
         "1": ("Biến cố bất lợi: mọi sự cố sức khoẻ bất lợi từ lúc vào nghiên cứu đến tháng 6, có hay không liên quan "
-              "chương trình. Biến cố bất lợi nghiêm trọng: tử vong, đe doạ tính mạng, nhập viện hoặc kéo dài nằm viện, "
-              "tàn tật. SUSAR không áp dụng — chương trình dùng thuốc hạ huyết áp đã cấp phép theo phác đồ chuẩn, "
+              "chương trình — kể cả hạ huyết áp có triệu chứng, ngất, té ngã có chấn thương. Biến cố bất lợi nghiêm "
+              "trọng: tử vong, đe doạ tính mạng, nhập viện hoặc kéo dài nằm viện, tàn tật. SUSAR không áp dụng — "
+              "chương trình dùng thuốc hạ huyết áp đã cấp phép theo phác đồ chuẩn, "
               "không có sản phẩm thử nghiệm. Phân độ nhẹ, vừa, nặng theo mức ảnh hưởng sinh hoạt; đánh giá liên quan "
               "với chương trình (chắc chắn, có thể, không liên quan)."),
         "2": ("Biến cố bất lợi nghiêm trọng: nghiên cứu viên báo chủ nhiệm trong 24 giờ kể từ khi biết; chủ nhiệm báo "
@@ -2644,6 +2671,8 @@ def _do_lap(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  #
     hs = copy.deepcopy(rct["ho_so_tron_vong"])
     hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và huyết áp tâm thu đo lặp trong 6 tháng"}
     hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999975"}
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(  # đo lặp: biến cố theo «kết cục an toàn» của SAP biến thể
+        bien_co="chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn và cơn tăng huyết áp từ 180/110 mmHg trở lên")
     hs["tra_loi_G4"] = [
         (r"ket cuc an toan", "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ghi "
                              "theo phiếu biến cố, so theo nhóm phân bổ"),
@@ -3259,6 +3288,8 @@ def _nhi_thuc_am(rct: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any
     hs = copy.deepcopy(rct["ho_so_tron_vong"])
     hs["G2"] = {**hs["G2"], "public_title": "Tin nhắn nhắc uống thuốc và số liều thuốc hạ áp bỏ lỡ trong 6 tháng"}
     hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999974"}
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(  # kết cục đếm: biến cố theo «kết cục an toàn» của SAP biến thể
+        bien_co="chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn và cơn tăng huyết áp từ 180/110 mmHg trở lên")
     hs["tra_loi_G4"] = [
         (r"ket cuc an toan", "Biến cố bất lợi trong 6 tháng (chóng mặt, hạ huyết áp tư thế, phiền vì tin nhắn) ghi "
                              "theo phiếu biến cố, so theo nhóm phân bổ"),
@@ -3709,6 +3740,15 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs["G2"].update({"public_title": "Tái khám qua điện thoại so với trực tiếp trong kiểm soát huyết áp",
                      "intervention_type": "other"})
     hs["ky_G2"] = _ky_g2(TIEN_CUU, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999981")
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="hình thức tái khám",
+        bien_co="biến cố do trì hoãn khám trực tiếp: huyết áp ≥ 180/110 mmHg, nhập viện",
+        khong_susar=("can thiệp là cách tổ chức tái khám, thuốc hạ huyết áp do bác sĩ điều trị kê theo phác đồ chuẩn; "
+                     "không có sản phẩm thử nghiệm"),
+        ngung_tung_nguoi=("chuyển sang tái khám trực tiếp khi người tham gia có triệu chứng cần khám, khi có biến cố "
+                          "nghiêm trọng hoặc khi người tham gia xin"),
+        khong_dsmb=("can thiệp tổ chức chăm sóc nguy cơ tối thiểu, thuốc theo phác đồ chuẩn, theo dõi 6 tháng, không "
+                    "phân tích giữa kỳ"))
     hs["tra_loi_G4"] = _tra_loi_sap(
         "Biến cố do trì hoãn khám trực tiếp (huyết áp ≥ 180/110 mmHg, nhập viện) ghi theo phiếu biến cố",
         "tuổi và giới là yếu tố tiên lượng mạnh của kiểm soát huyết áp, hiệu chỉnh để tăng độ chính xác",
@@ -3796,6 +3836,10 @@ def _ho_so_bien_the(kb, rct, coh, _ky_g2, _nhom_gioi, _sd_khong_ap_dung, _tra_lo
     hs = copy.deepcopy(rct["ho_so_tron_vong"])
     hs["G2"].update({"public_title": "Chương trình tin nhắn theo phòng khám và kiểm soát huyết áp"})
     hs["ky_G2"] = _ky_g2(TIEN_CUU, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999982")
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="chương trình tin nhắn của phòng khám",
+        dung_cum=("phòng khám chỉ ngừng triển khai chương trình cho cả cụm khi Hội đồng Đạo đức yêu cầu vì lý do "
+                  "an toàn"))
     for pt in hs["g6"]:  # phân tích không kế thừa (chính, nhóm con) khai cột cụm; kế thừa thì nhận từ chính
         if pt.get("tham_so") and not pt.get("chua_tu_dong") and not pt.get("ke_thua"):
             pt["tham_so"] = {**pt["tham_so"], "cot_cum": "ma_phong_kham"}
