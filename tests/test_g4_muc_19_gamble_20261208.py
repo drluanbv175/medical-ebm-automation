@@ -271,7 +271,7 @@ def test_quet_nhan_dam_phien_ban_khong_bao_q4():
 
     assert Q.quet("- **Phiên bản đề cương tham chiếu (Gamble 3):** 1.0  ") == []
     # nhãn có «version» cách số hơn 30 ký tự (luật nhìn ngược cũ không với tới) — dòng tiếng Việt nên vẫn bị quét
-    assert Q.quet("* **Số version của đề cương mà bản SAP này tham chiếu tới:** 2.1.3") == []
+    assert Q.quet("* **Số version của đề cương mà bản SAP này tham chiếu tới:** 1.2") == []  # «2.1.3» vốn không bị Q4
 
 
 def test_quet_nhan_dam_phien_ban_van_quet_phan_con_lai():
