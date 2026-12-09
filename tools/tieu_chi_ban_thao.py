@@ -265,7 +265,9 @@ THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cr
                # 06/12/2026 (M7, trọn vòng `cohort_quasi`): tên thiết kế của can thiệp có nhóm chứng không ngẫu nhiên
                r"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|quasi[\s-]*experiment|"
                # 08/12/2026 (trọn vòng `cohort_mot_nhanh`): tên thiết kế của thử nghiệm can thiệp một nhánh
-               r"thử nghiệm (can thiệp )?một nhánh|single[\s-]*arm (trial|design|study)")
+               r"thử nghiệm (can thiệp )?một nhánh|single[\s-]*arm (trial|design|study)|"
+               # 08/12/2026 (trọn vòng `cross_sectional_chuoi_ca`): tên thiết kế chuỗi ca (biến thể case_series)
+               r"chuỗi ca|case[\s–-]*series")
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"

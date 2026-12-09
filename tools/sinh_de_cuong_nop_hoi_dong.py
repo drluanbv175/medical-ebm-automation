@@ -2031,6 +2031,56 @@ def du_lieu_thuong_quy(n: "Nguon", van: str) -> bool:
     return KCM.co_dieu_kien(KCM.DU_LIEU_THUONG_QUY, van)
 
 
+#: 08/12/2026 (biến thể chuỗi ca, lượt trọn vòng 5 — đề tài HỖN HỢP: nhóm nghiên cứu thu mới + khai thác dữ liệu có sẵn,
+#: vd C1a «phiếu khảo sát người bệnh» + «lớp dữ liệu HIS/eHospital»). RECORD 2015 áp cho PHẦN dữ liệu thường quy, không
+#: cho phần nhóm tự thu. Bản cũ viết MỌI nguồn đã chốt là «được ghi nhận cho mục đích lâm sàng, không được thu thập cho
+#: câu hỏi nghiên cứu này» — sai với phiếu khảo sát do chính nhóm phát — và đếm «hồ sơ», bỏ «người từ chối», cho đề tài
+#: tuyển người tiến cứu. Nguồn CÓ SẴN: tên nguồn khớp biểu thức dữ liệu thường quy của K17 hoặc gọi tên hệ thống/hồ sơ
+#: lâm sàng có sẵn. Nguồn THU MỚI: tên nguồn khớp biểu thức khảo sát của K17 (phiếu tự điền, bảng hỏi, phỏng vấn…) hoặc
+#: nói thu mới/đo trực tiếp — và không phải nguồn có sẵn.
+_NGUON_CO_SAN = r"eHospital|hồ sơ|bệnh án|sổ (khám|theo dõi|đăng ký)|đơn thuốc|cấp phát"
+_NGUON_THU_MOI = r"thu mới|đo trực tiếp|phiếu (khảo sát|điều tra)"
+
+
+def _hoi_cuu_thu_cap(n: "Nguon") -> bool:
+    """G2 đã chốt đề tài hồi cứu trên dữ liệu thứ cấp (không tuyển người mới) ⇒ mọi nguồn số liệu là dữ liệu có sẵn."""
+    g2 = ((n.meta or {}).get("gate_params") or {}).get("G2") or {}
+    return str(g2.get("recruitment_mode") or "").strip() == "RETROSPECTIVE_SECONDARY_DATA"
+
+
+def _tuyen_nguoi(n: "Nguon") -> bool:
+    """Đề tài TUYỂN NGƯỜI (người có thể từ chối): G2 chốt tuyển người tham gia mới, hoặc có nguồn số liệu thu mới."""
+    g2 = ((n.meta or {}).get("gate_params") or {}).get("G2") or {}
+    if str(g2.get("recruitment_mode") or "").strip() == "PROSPECTIVE_NEW_PARTICIPANTS":
+        return True
+    return bool(phan_nguon_thuong_quy(n)[1])
+
+
+def phan_nguon_thuong_quy(n: "Nguon") -> Tuple[Optional[List[str]], List[str]]:
+    """(nguồn dữ liệu thường quy, nguồn thu mới) trong các nguồn số liệu đã chốt (`nguon_so_lieu`).
+
+    * Đề tài hồi cứu trên dữ liệu thứ cấp, hoặc không nguồn nào là thu mới ⇒ mọi nguồn là thường quy (như trước).
+    * Có nguồn thu mới ⇒ chỉ các nguồn nhận diện được là có sẵn; không nhận diện được nguồn nào ⇒ ``None`` — câu RECORD
+      để ô trống cho chủ nhiệm, không khẳng định nguồn nào «không được thu thập cho câu hỏi nghiên cứu»."""
+    import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+
+    ds = nguon_so_lieu(n)
+    if _hoi_cuu_thu_cap(n):
+        return ds, []
+    co_san = re.compile(KCM.DU_LIEU_THUONG_QUY + "|" + _NGUON_CO_SAN, re.IGNORECASE)
+    thu_moi = re.compile(KCM.KHAO_SAT + "|" + _NGUON_THU_MOI, re.IGNORECASE)
+    moi = [x for x in ds if not co_san.search(x) and thu_moi.search(x)]
+    if not moi:
+        return ds, []
+    return ([x for x in ds if co_san.search(x)] or None), moi
+
+
+def _ten_nguon_thuong_quy(n: "Nguon") -> str:
+    """Tên các nguồn dữ liệu thường quy cho câu RECORD; đề tài hỗn hợp không nhận diện được nguồn có sẵn ⇒ ô trống."""
+    tq, _moi = phan_nguon_thuong_quy(n)
+    return CHAM if tq is None else "; ".join(_thuong(x) for x in tq)
+
+
 DAU_CHON_THUONG_QUY = "@@CHON_QUAN_THE_THUONG_QUY@@"
 #: lý do loại/tiêu chuẩn loại trừ nói về ĐỘ SẴN CÓ hay CHẤT LƯỢNG của dữ liệu (không có số đo, số đo không hợp lệ, kết
 #: quả không xác định, hồ sơ thiếu/trùng, mất dấu) — khác tiêu chuẩn lâm sàng («không đủ tiêu chuẩn», «thiếu máu»,
@@ -2102,7 +2152,7 @@ def chon_quan_the_thuong_quy(n: "Nguon", van: str) -> List[str]:
             loc.append(x)
     if not loc:
         return [f"- Lọc theo độ sẵn có và chất lượng dữ liệu khi chọn quần thể: {CHAM}"]
-    nguon = "; ".join(_thuong(x) for x in nguon_so_lieu(n))
+    nguon = _ten_nguon_thuong_quy(n)  # 08/12/2026: đề tài hỗn hợp chỉ gọi tên nguồn có sẵn, không gọi phiếu thu mới
     ra = ["- Chọn quần thể từ dữ liệu thường quy" + (f" ({nguon})" if nguon else "") + ": áp tiêu chuẩn lựa chọn và "
           "loại trừ ở mục đối tượng nghiên cứu, rồi lọc theo độ sẵn có và chất lượng dữ liệu — " + "; ".join(loc) + "."]
     if chinh:
@@ -2133,7 +2183,9 @@ def he_qua_thuong_quy(n: "Nguon", van: str) -> List[str]:
     nguồn dữ liệu đã chốt, biến xác định bằng mã chẩn đoán/đơn thuốc (nếu văn bản có), dữ liệu thiếu, nhiễu chưa đo."""
     if n.thiet_ke in ("sr_ma", "qualitative") or not du_lieu_thuong_quy(n, van.replace(DAU_THUONG_QUY, "")):
         return []
-    nguon = "; ".join(_thuong(x) for x in nguon_so_lieu(n))
+    # 08/12/2026: đề tài hỗn hợp — chỉ nguồn có sẵn mang hệ quả này; phiếu nhóm tự thu không «được ghi nhận cho mục đích
+    # lâm sàng». Không nhận diện được nguồn có sẵn ⇒ ô trống (`phan_nguon_thuong_quy`)
+    nguon = _ten_nguon_thuong_quy(n)
     ma = [r for r, bt in (("mã chẩn đoán", r"\bICD"), ("đơn thuốc", r"đơn thuốc|cấp phát")) if re.search(bt, van)]
     # 01/12/2026 (K20 TN-HL-10): sai lệch phân loại được NÊU thì phải kèm biện pháp — chỉ nêu biện pháp ĐÃ có thật trong
     # hồ sơ (kiểm tra theo từ điển dữ liệu ở Phụ lục D, bước kiểm chứng nhập liệu đã chốt); không có ⇒ không bịa, câu
@@ -3406,7 +3458,9 @@ def dem_khong_tham_gia(n: "Nguon", van: str) -> List[str]:
         if (_THU_NGUOI_TU_CHOI_RE.search(c) or _KHONG_THAM_GIA_RE.search(c)) and (
                 _KHONG_DINH_DANH_RE.search(c) or (_KHONG_THAM_GIA_RE.search(c) and _TONG_HOP_RE.search(c))):
             return []
-    doi = "hồ sơ" if du_lieu_thuong_quy(n, van) else "người"
+    # 08/12/2026: đề tài HỖN HỢP/tiến cứu có dùng thêm dữ liệu thường quy vẫn tuyển NGƯỜI — người có thể từ chối; chỉ
+    # đề tài toàn dữ liệu có sẵn mới đếm hồ sơ
+    doi = "hồ sơ" if du_lieu_thuong_quy(n, van) and not _tuyen_nguoi(n) else "người"
     tu_choi = "" if doi == "hồ sơ" else " từ chối hoặc"
     return [f"- Sơ đồ chọn ghi số {doi} ở từng bước và số {doi}{tu_choi} không đủ tiêu chuẩn theo từng lý do, chỉ ở "
             "dạng số liệu tổng hợp, không định danh.", ""]
