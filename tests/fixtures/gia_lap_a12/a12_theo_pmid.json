@@ -656,6 +656,13 @@
    ],
    "source": "pubmed"
   },
+  "29912015": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "30159775": {
    "status": "ok",
    "sources_tried": [
@@ -762,6 +769,13 @@
    "source": "pubmed"
   },
   "32865377": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "33038125": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1882,6 +1896,13 @@
    "source": "pubmed"
   },
   "7501743": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "9595616": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -3421,6 +3442,23 @@
    "year": "2018",
    "doi": "10.1370/afm.2174"
   },
+  "29912015": {
+   "status": "resolved",
+   "title": "Planning Study Size Based on Precision Rather Than Power.",
+   "authors": "Rothman KJ, Greenland S",
+   "journal": "Epidemiology (Cambridge, Mass.)",
+   "year": "2018",
+   "doi": "10.1097/EDE.0000000000000876",
+   "n_authors": 2,
+   "authors_6": [
+    "Rothman KJ",
+    "Greenland S"
+   ],
+   "journal_abbr": "Epidemiology",
+   "volume": "29",
+   "issue": "5",
+   "pages": "599-603"
+  },
   "30159775": {
    "status": "resolved",
    "title": "Proton pump inhibitors' use and risk of hip fracture: a systematic review and meta-analysis.",
@@ -3695,6 +3733,27 @@
    "volume": "383",
    "issue": "15",
    "pages": "1413-1424"
+  },
+  "33038125": {
+   "status": "resolved",
+   "title": "Methodological quality of case series studies: an introduction to the JBI critical appraisal tool.",
+   "authors": "Munn Z, Barker TH, Moola S, Tufanaru C, Stern C",
+   "journal": "JBI evidence synthesis",
+   "year": "2020",
+   "doi": "10.11124/JBISRIR-D-19-00099",
+   "n_authors": 8,
+   "authors_6": [
+    "Munn Z",
+    "Barker TH",
+    "Moola S",
+    "Tufanaru C",
+    "Stern C",
+    "McArthur A"
+   ],
+   "journal_abbr": "JBI Evid Synth",
+   "volume": "18",
+   "issue": "10",
+   "pages": "2127-2133"
   },
   "33059620": {
    "status": "resolved",
@@ -6254,6 +6313,22 @@
    "volume": "118",
    "issue": "3",
    "pages": "392-404"
+  },
+  "9595616": {
+   "status": "resolved",
+   "title": "Two-sided confidence intervals for the single proportion: comparison of seven methods.",
+   "authors": "Newcombe RG",
+   "journal": "Statistics in medicine",
+   "year": "1998",
+   "doi": "10.1002/(sici)1097-0258(19980430)17:8<857::aid-sim777>3.0.co;2-e",
+   "n_authors": 1,
+   "authors_6": [
+    "Newcombe RG"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "17",
+   "issue": "8",
+   "pages": "857-72"
   },
   "9839354": {
    "status": "resolved",

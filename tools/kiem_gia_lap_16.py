@@ -59,6 +59,9 @@ KICH_BAN = {
     # 08/12/2026 — thử nghiệm can thiệp một nhánh hai giai đoạn Simon: G3 theo bộ tính Simon 1989 tối ưu, suy luận theo
     # thứ tự giai đoạn (Koyama & Chen 2008), TREND
     "cohort_mot_nhanh": "thuan_tap_mot_nhanh",
+    # 08/12/2026 — chuỗi ca tuyển liên tiếp (người mới khởi trị, tỷ lệ kiểm soát tuần 12): G3 theo bộ tính độ chính xác
+    # (Rothman & Greenland 2018, KTC Wilson), STROBE phần áp dụng + JBI chuỗi ca
+    "cross_sectional_chuoi_ca": "cat_ngang_chuoi_ca",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",
