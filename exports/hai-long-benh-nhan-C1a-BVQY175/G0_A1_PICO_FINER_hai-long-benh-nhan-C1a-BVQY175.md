@@ -1,5 +1,5 @@
 # A1 — CÂU HỎI NGHIÊN CỨU & PICO | hai-long-benh-nhan-C1a-BVQY175
-> Tạo tự động: 2026-12-03 20:48 | Dựng lại văn bản từ lượt tra PubMed thật ngày 2026-10-14 (không tra lại)
+> Tạo tự động: 2026-12-10 04:59 | Dựng lại văn bản từ lượt tra PubMed thật ngày 2026-10-14 (không tra lại)
 > PICO, giả thuyết và FINER ĐÃ được PI chốt — PHẦN 1/1b/2 hiển thị giá trị đã chốt (chỉ đọc); khung soạn lần đầu được ẩn.
 > Thứ G0 làm được là dựng NỀN BẰNG CHỨNG (PHẦN 3) và chỉ ra khoảng trống (PHẦN 4) để bác sĩ
 > viết PICO có căn cứ. (Câu cũ ở dòng này ghi "xác nhận hoặc chỉnh PICO, không điền
@@ -14,7 +14,7 @@
 
 ## PHẦN 1 — PICO / PECO (đã chốt — chỉ đọc)
 
-> **Đã ghi trong `study_meta.json → gate_params.G0`** — PI chốt lúc 2026-10-28T15:06:57+07:00 (vai PI; dấu vân tay lúc chốt d33688f542ce7146). Khối này CHỈ ĐỌC; khung bên dưới chỉ dùng khi soạn lần đầu.
+> **Đã ghi trong `study_meta.json → gate_params.G0`** — PI chốt lúc 2026-12-08T19:47:47+07:00 (vai PI; dấu vân tay lúc chốt a37e40de3900af6e). Khối này CHỈ ĐỌC; khung bên dưới chỉ dùng khi soạn lần đầu.
 >
 > - **P — Quần thể:** Người bệnh ngoại trú từ đủ 18 tuổi trở lên (kể cả phụ nữ mang thai), đủ sức khỏe và năng lực nhận thức/ngôn ngữ để trả lời, đã cơ bản hoàn thành quy trình khám tại Khoa Khám bệnh C1a, Trung tâm Khám bệnh và Điều trị theo yêu cầu C1, Bệnh viện Quân y 175, và đồng ý tham gia tự nguyện (mục 4.3.1 đề cương)
 > - **I/E — Can thiệp/phơi nhiễm:** Không có can thiệp — nghiên cứu quan sát. Phơi nhiễm trung tâm của Mục tiêu 2 là thời gian chờ khám đo theo mốc HIS/eHospital, báo hiệu ứng theo mỗi 15 phút chờ thêm (mục 4.6.3 đề cương)
@@ -256,7 +256,7 @@ Nguồn: `G0_TONG_HOP_BANG_CHUNG_hai-long-benh-nhan-C1a-BVQY175.json` — soạn
 > có đọc bài nằm ở PHẦN 4b; nơi chốt là `gate_params.G0.novelty_justification`.
 
 ## PHẦN 4b — ĐỐI CHIẾU GUIDELINE, PHÁT BIỂU KHOẢNG TRỐNG, TÍNH MỚI (agent `khoang-trong-nghien-cuu`)
-Nguồn: `G0_KHOANG_TRONG_hai-long-benh-nhan-C1a-BVQY175.json` — soạn bởi `khoang-trong-nghien-cuu (agent, theo biên bản G0-DG-20261007T182841-79f9a227); sửa 2026-10-11 theo biên bản BD-G0-T2 (gộp 9 DOI trong nước — bản trước bỏ sót); cập nhật 2026-10-17 theo biên bản DP-G0-2 (G0-TB-20261017T100650-0c046ac2) — Claude soạn trực tiếp, chưa qua đánh giá chéo; PI quyết ở G0-HUMAN-05/06` ngày 2026-10-17. **ĐỀ XUẤT — PI duyệt; nơi chốt là `gate_params.G0.novelty_justification`.**
+Nguồn: `G0_KHOANG_TRONG_hai-long-benh-nhan-C1a-BVQY175.json` — soạn bởi `khoang-trong-nghien-cuu (agent, theo biên bản G0-DG-20261007T182841-79f9a227); sửa 2026-10-11 theo biên bản BD-G0-T2 (gộp 9 DOI trong nước — bản trước bỏ sót); cập nhật 2026-10-17 theo biên bản DP-G0-2 (G0-TB-20261017T100650-0c046ac2) — Claude soạn trực tiếp, chưa qua đánh giá chéo; PI quyết ở G0-HUMAN-05/06; 2026-12-09 nâng lên lược đồ g0/khoang_trong/v2 theo chuẩn G0-2026.2 (Claude soạn CHỈ từ T3 G0_TONG_HOP_BANG_CHUNG + T4 v1, không thêm nguồn ngoài) — PI quyết ở G0-HUMAN-05/06` ngày 2026-12-09. **ĐỀ XUẤT — PI duyệt; nơi chốt là `gate_params.G0.novelty_justification`.**
 
 **Guideline / văn bản quy phạm liên quan:**
 
@@ -269,11 +269,20 @@ Nguồn: `G0_KHOANG_TRONG_hai-long-benh-nhan-C1a-BVQY175.json` — soạn bởi 
 
 **Phát biểu khoảng trống:** Trong phạm vi đã tra (PubMed tới 2026-10-17, Europe PMC, Crossref tiếng Việt — §7 G0_TIM_BO_SUNG_PRISMA_S), đã có khảo sát hài lòng ngoại trú tại khoa khám theo yêu cầu (doi:10.52163/yhc.v67icd5.5018), tại bệnh viện quân y (doi:10.52163/yhc.v64i1.573) và tại BV Quân y 175 ở khoa YHCT (doi:10.52163/yhc.v66i1.1940), nhưng chưa thấy nghiên cứu tại Khoa C1a. Thời gian chờ từ phần mềm/HIS đã có (PMID 28690831; PMID 29915440) nhưng chưa thấy nghiên cứu gắn hài lòng với thời gian chờ lấy từ mốc HIS (bài gắn hai yếu tố dùng tự báo, PMID 34017606); đa mức cấp cơ sở/tỉnh đã có, chưa thấy ICC theo bàn khám.
 
-**Loại khoảng trống:** boi_canh, cong_cu_do
+**Loại khoảng trống:** boi_canh, cong_cu_do, phuong_phap
 
 **Mức tính mới:** nhan_rong_co_kiem_chung — Không mới về chủ đề: đã có khảo sát tại Việt Nam, kể cả tại khoa khám theo yêu cầu và tại bệnh viện quân y (PMID 42625778; doi:10.52163/yhc.v67icd5.5018; doi:10.52163/yhc.v64i1.573). Giá trị nằm ở: dữ liệu nền tại chính Khoa C1a để cải tiến chất lượng và đối chiếu các kỳ sau; gắn mức hài lòng với thời gian chờ lấy từ mốc HIS thay vì tự báo hoặc bấm giờ (thời gian chờ từ HIS đơn thuần đã có — PMID 28690831; PMID 29915440); ước lượng ICC theo bàn khám trong một khoa (phân tích đa mức cấp cơ sở y tế/tỉnh đã có — PMID 34017606); kiểm định cấu trúc lĩnh vực có bổ sung chi phí (đề cương §3.5).
 
 **Trạng thái nguồn đã tra:** pubmed=partial · clinicaltrials_gov=day_du · who_ictrp=day_du · prospero=khong_ap_dung · nguon_trong_nuoc=partial
+
+**Khoảng trống nằm ở (PICOS + bối cảnh — Robinson 2011):** boi_canh: Khoa C1a (khám theo yêu cầu), Bệnh viện Quân y 175 — trong phạm vi đã tra chưa thấy khảo sát hài lòng ngoại trú tại khoa này; khảo sát cùng loại đã có ở khoa khám theo yêu cầu khác (doi:10.52163/yhc.v67icd5.5018), ở bệnh viện quân y (doi:10.52163/yhc.v64i1.573) và ở khoa YHCT của BV Quân y 175 (doi:10.52163/yhc.v66i1.1940). · can_thiep_phoi_nhiem: Thời gian chờ đo khách quan từ mốc HIS gắn với mức hài lòng — bài gắn hai yếu tố đã có dùng thời gian tự báo (PMID 34017606) hoặc phỏng vấn trực tiếp (doi:10.55401/y8fmp830); thời gian chờ lấy từ HIS đơn thuần đã có (PMID 28690831; PMID 29915440). · thiet_ke: Phân tích đa mức ước lượng ICC theo bàn khám trong một khoa — phân tích đa mức ở cấp cơ sở y tế/tỉnh đã có (PMID 34017606), chưa thấy ở cấp bàn khám.
+
+**Lý do khoảng trống (bốn nhóm của Robinson 2011, PMID 21937195):**
+
+- thông tin thiếu hoặc không chính xác (insufficient or imprecise information): Chưa có dữ liệu hài lòng ngoại trú tại chính Khoa C1a để làm nền cải tiến chất lượng và đối chiếu các kỳ sau; tổng quan hệ thống có gộp (PMID 40995744) cho tỷ lệ hài lòng ngoại trú không đồng nhất rất cao (I² 98,61%), nên không mượn được ước lượng của bối cảnh khác.
+- không đúng thông tin cần (not the right information): Bằng chứng gắn hài lòng với thời gian chờ dùng thời gian tự báo hoặc phỏng vấn (PMID 34017606; doi:10.55401/y8fmp830), không phải mốc HIS khách quan; phân tích đa mức ở cấp cơ sở/tỉnh, không ở cấp bàn khám; tổng quan hệ thống (PMID 32992600) ghi phần lớn nghiên cứu dùng bộ câu hỏi tự xây, thiếu công cụ chuẩn hoá — đề tài kiểm định cấu trúc lĩnh vực theo khung QĐ 56/QĐ-BYT có bổ sung chi phí.
+
+**Tổng quan hệ thống làm nền (Lund 2016, PMID 27797786):** PMID 32992600, PMID 40995744
 
 **Ghi chú nguồn:** PubMed «partial»: một chuỗi MeSH + từ tự do PI chọn (chạy lại 2026-10-14) kèm nhánh KHÔNG lọc thiết kế để đối chiếu recall; Europe PMC 3 nhánh (2026-10-14, gói G0_TIM_BO_SUNG_PRISMA_S) + nguồn bổ sung — chưa phải tổng quan hệ thống. ClinicalTrials.gov: tra lại 2026-10-14 bằng chuỗi PubMed đã bỏ thẻ trường — 5 hồ sơ khớp chữ, 3 đang/sắp tuyển (NCT07602231, NCT07555704, NCT07540637); theo tiêu đề cả 5 khác chủ đề (phẫu thuật dây chằng, phục hồi chóp xoay, viêm gan B, trầm cảm, PTSD) — PI đánh giá chồng lấn ở G0-HUMAN-08 (chủ yếu phủ thử nghiệm can thiệp). WHO ICTRP không có API — PI đã tự tra 2026-10-11 (gate_params.G0.registry_manual_checked.ictrp). Nguồn trong nước (Tạp chí Y học Việt Nam, Y Dược học Quân sự…): bản nháp cũ De-cuong_Hai-long-C1a_BVQY175.md (dòng 154, §3.5) còn ô [CẦN CHỦ NHIỆM GHI]; bản nộp Hội đồng DE_CUONG_NOP_HOI_DONG_hai-long-benh-nhan-C1a-BVQY175.md Bảng 3.1 đã điền đủ chiến lược tìm. Bổ sung 2026-10-11: nguồn trong nước tra qua Crossref (2 truy vấn tiếng Việt) — «partial»: chỉ phủ tạp chí có DOI; WHO ICTRP PI đã tự tra 2026-10-11. Bổ sung 2026-10-17: lượt tìm nhắm đúng thời gian chờ × hài lòng và ICC/đa mức trên PubMed, Europe PMC, Crossref tiếng Việt (§7 G0_TIM_BO_SUNG_PRISMA_S).
 
@@ -314,11 +323,13 @@ PHẦN MÁY LÀM ĐƯỢC (tự động)
 ☑ Topic đề tài đã có
 ☑ Truy vấn PubMed đã chạy (16 bài tải về / 16 PMID duy nhất)
 ☑ Khoảng trống nghiên cứu đã phân tích
+☑ T3 (G0_TONG_HOP) và T4 (G0_KHOANG_TRONG v2) có và đạt kiểm máy (G0-AUTO-09)
 ☑ Đã tra đăng ký nghiên cứu đang tiến hành
 
 PHẦN CHỈ BÁC SĨ QUYẾT ĐƯỢC (hệ KHÔNG tự điền; ☑ = ĐÃ GHI trong gate_params — đạt hay không do bộ chấm quyết)
-☑ PICO/PECO 4 thành phần            → gate_params.G0.population/intervention/comparison/outcomes
+☑ PICO/PECO 4 thành phần            → gate_params.G0.population/intervention/comparison/outcomes (khung khác: .khung_cau_hoi = pcc|spider)
 ☑ Kết cục CHÍNH duy nhất + thang đo + thời điểm → .primary_outcome{,_measure,_timepoint}
+☐ Đối chiếu bộ kết cục cốt lõi (COMET) + vì sao quan trọng với người bệnh → .bo_ket_cuc_cot_loi/.ket_cuc_quan_trong_voi_nguoi_benh
 ☑ Giả thuyết H0/H1 + chiều kỳ vọng  → .hypothesis_h0/.hypothesis_h1/.expected_direction
 ☑ Loại câu hỏi + loại kiểm định     → .question_type/.test_type
 ☑ FINER 5 tiêu chí, MỖI khoá một câu «ĐẠT — <lý do>» → .finer_feasible/_interesting/_novel/_ethical/_relevant
@@ -328,7 +339,7 @@ PHẦN CHỈ BÁC SĨ QUYẾT ĐƯỢC (hệ KHÔNG tự điền; ☑ = ĐÃ GHI
 ```
 
 **Hành động tiếp theo của bác sĩ** (danh sách SỐNG luôn ở `python3 tools/hoi_dong_cong.py cham-song --study hai-long-benh-nhan-C1a-BVQY175 --gate G0`):
-> PI đã chốt G0 lúc 2026-10-28T15:06:57+07:00. Nếu bộ chấm báo dấu vân tay lệch (G0-HUMAN-07) thì chỉ cần chốt lại; các bước 1–4 dưới đây là quy trình lần đầu.
+> PI đã chốt G0 lúc 2026-12-08T19:47:47+07:00. Nếu bộ chấm báo dấu vân tay lệch (G0-HUMAN-07) thì chỉ cần chốt lại; các bước 1–4 dưới đây là quy trình lần đầu.
 1. Đọc ĐỦ danh sách bài ở PHẦN 3 (bảng sàng lọc §3.0 nếu có) và hồ sơ đăng ký ở §3.6
 2. Mở `study_meta.json`, điền khối `gate_params.G0` theo bảng trên
 3. Chạy `python tools/g0_quality_gate.py --study hai-long-benh-nhan-C1a-BVQY175` — bộ chấm in `dau_van_tay_chot` của nội dung HIỆN TẠI;

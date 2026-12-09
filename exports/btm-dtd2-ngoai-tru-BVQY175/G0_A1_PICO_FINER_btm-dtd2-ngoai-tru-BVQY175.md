@@ -1,5 +1,5 @@
 # A1 — CÂU HỎI NGHIÊN CỨU & PICO | btm-dtd2-ngoai-tru-BVQY175
-> Tạo tự động: 2026-12-02 15:03 | Dựng lại văn bản từ lượt tra PubMed thật ngày 2026-10-25 (không tra lại)
+> Tạo tự động: 2026-12-10 04:59 | Dựng lại văn bản từ lượt tra PubMed thật ngày 2026-10-25 (không tra lại)
 > PICO, giả thuyết và FINER ĐÃ được PI chốt — PHẦN 1/1b/2 hiển thị giá trị đã chốt (chỉ đọc); khung soạn lần đầu được ẩn.
 > Thứ G0 làm được là dựng NỀN BẰNG CHỨNG (PHẦN 3) và chỉ ra khoảng trống (PHẦN 4) để bác sĩ
 > viết PICO có căn cứ. (Câu cũ ở dòng này ghi "xác nhận hoặc chỉnh PICO, không điền
@@ -14,7 +14,7 @@
 
 ## PHẦN 1 — PICO / PECO (đã chốt — chỉ đọc)
 
-> **Đã ghi trong `study_meta.json → gate_params.G0`** — PI chốt lúc 2026-11-18T11:40:57+07:00 (vai chủ nhiệm đề tài; dấu vân tay lúc chốt 9475cdb714650351). Khối này CHỈ ĐỌC; khung bên dưới chỉ dùng khi soạn lần đầu.
+> **Đã ghi trong `study_meta.json → gate_params.G0`** — PI chốt lúc 2026-12-02T17:38:27+07:00 (vai chủ nhiệm đề tài; dấu vân tay lúc chốt 5f3baa104db5315f). Khối này CHỈ ĐỌC; khung bên dưới chỉ dùng khi soạn lần đầu.
 >
 > - **P — Quần thể:** Người từ 18 tuổi, chẩn đoán đái tháo đường típ 2 (ICD-10 E11), quản lý ngoại trú tại Khoa Khám bệnh BVQY175, có ít nhất 2 lượt khám trong cửa sổ hồi cứu 01/01/2026–31/12/2026; loại trừ: lọc máu hoặc ghép thận, có thai, đái tháo đường típ 1 hoặc thể khác.
 > - **I/E — Can thiệp/phơi nhiễm:** Không có can thiệp — nghiên cứu quan sát hồi cứu. Biến giải thích cho mục tiêu phụ 4: tuổi, giới, nhóm đối tượng khám (quân nhân / BHYT / dịch vụ); thời gian mắc ĐTĐ, HbA1c gần nhất, đang dùng insulin, số thuốc hạ glucose; tăng huyết áp, BMI, bệnh tim mạch do xơ vữa hoặc suy tim; số lượt khám trong cửa sổ, phòng khám theo dõi chính (nội tiết / nội chung).
@@ -307,7 +307,7 @@ Nguồn: `G0_TONG_HOP_BANG_CHUNG_btm-dtd2-ngoai-tru-BVQY175.json` — soạn b�
 > có đọc bài nằm ở PHẦN 4b; nơi chốt là `gate_params.G0.novelty_justification`.
 
 ## PHẦN 4b — ĐỐI CHIẾU GUIDELINE, PHÁT BIỂU KHOẢNG TRỐNG, TÍNH MỚI (agent `khoang-trong-nghien-cuu`)
-Nguồn: `G0_KHOANG_TRONG_btm-dtd2-ngoai-tru-BVQY175.json` — soạn bởi `khoang-trong-nghien-cuu (phiên Claude Code, điều phối trực tiếp — CHƯA qua đánh giá chéo hội đồng cổng)` ngày 2026-10-25. **ĐỀ XUẤT — PI duyệt; nơi chốt là `gate_params.G0.novelty_justification`.**
+Nguồn: `G0_KHOANG_TRONG_btm-dtd2-ngoai-tru-BVQY175.json` — soạn bởi `khoang-trong-nghien-cuu (phiên Claude Code, điều phối trực tiếp — CHƯA qua đánh giá chéo hội đồng cổng); 2026-12-09 nâng lên lược đồ g0/khoang_trong/v2 theo chuẩn G0-2026.2 (Claude soạn CHỈ từ T3 G0_TONG_HOP_BANG_CHUNG + T4 v1 + phiếu G0_TRA_ICTRP_20261028.md, không thêm nguồn ngoài) — PI quyết ở G0-HUMAN-05/06` ngày 2026-12-09. **ĐỀ XUẤT — PI duyệt; nơi chốt là `gate_params.G0.novelty_justification`.**
 
 **Guideline / văn bản quy phạm liên quan:**
 
@@ -321,13 +321,22 @@ Nguồn: `G0_KHOANG_TRONG_btm-dtd2-ngoai-tru-BVQY175.json` — soạn bởi `kho
 
 **Phát biểu khoảng trống:** Y văn quốc tế cho thấy hụt ở mọi bước của chuỗi chăm sóc thận cho người ĐTĐ típ 2 (xét nghiệm UACR, ghi nhận chẩn đoán BTM, kê thuốc bảo vệ thận); ở Việt Nam, các nghiên cứu tìm được (PubMed + Crossref, tra 2026-10-25; chưa tra Google Scholar, thư viện luận văn và tạp chí không có DOI) chủ yếu ước tính tỷ lệ BTM ở người đã được xét nghiệm với định nghĩa không thống nhất (từ đủ tiêu chuẩn KDIGO, xác nhận sau 3 tháng, đến chỉ dùng eGFR hoặc chỉ một lần đo albumin niệu — chưa đủ tiêu chuẩn BTM) hoặc mô tả kê đơn ở người đã có BTM; trong phạm vi đã tra chưa thấy nghiên cứu đo đồng thời cả chuỗi xét nghiệm → phát hiện → ghi nhận → điều trị ở người ĐTĐ típ 2 ngoại trú tại bệnh viện quân đội.
 
-**Loại khoảng trống:** boi_canh, ket_cuc
+**Loại khoảng trống:** boi_canh, ket_cuc, quan_the
 
 **Mức tính mới:** mo_rong_boi_canh — Câu hỏi không mới trên thế giới; điểm mới nằm ở (1) đo cả chuỗi chăm sóc thận thay vì chỉ tỷ lệ BTM, (2) bối cảnh Khoa Khám bệnh một bệnh viện quân đội tuyến cuối phía Nam, (3) tạo số liệu nền cho dự án cải tiến (nhắc xét nghiệm trong HIS) tại chính BVQY175. Phạm vi tra: PubMed + Crossref; chưa tra Google Scholar, thư viện luận văn, tạp chí không đăng ký DOI.
 
-**Trạng thái nguồn đã tra:** pubmed=day_du · clinicaltrials_gov=partial · who_ictrp=chua_tra · crossref_tap_chi_trong_nuoc=partial · tap_chi_y_duoc_thuc_hanh_175=partial · prospero=khong_ap_dung
+**Trạng thái nguồn đã tra:** pubmed=day_du · clinicaltrials_gov=partial · who_ictrp=partial · crossref_tap_chi_trong_nuoc=partial · tap_chi_y_duoc_thuc_hanh_175=partial · prospero=khong_ap_dung
 
-**Ghi chú nguồn:** PubMed: lấy đủ 60/60 bản ghi nhánh không lọc của truy vấn G0 + 3 truy vấn bổ sung. ClinicalTrials.gov: bộ G0 gửi chuỗi cú pháp PubMed nên kết quả 0 hồ sơ không có giá trị kết luận; tra lại qua connector (type 2 diabetes chronic kidney disease, địa điểm Vietnam) ngày 2026-10-25: 2 thử nghiệm thuốc (NCT07662135, NCT02540993), không có nghiên cứu về chuỗi chăm sóc. WHO ICTRP: PI tự tra. Crossref: 5 truy vấn tiếng Việt, không phủ tạp chí không đăng ký DOI. Tạp chí Y Dược Thực hành 175: tra Crossref theo tiền tố DOI 10.59354 — không thấy bài về chuỗi chăm sóc thận ở ĐTĐ; có 1 bài mô tả dùng thuốc ĐTĐ ở người cao tuổi ngoại trú BVQY175 (DOI 10.59354/ydth175.2023.227).
+**Khoảng trống nằm ở (PICOS + bối cảnh — Robinson 2011):** quan_the: Người ĐTĐ típ 2 ngoại trú nói chung, kể cả người CHƯA được xét nghiệm — nghiên cứu Việt Nam tìm được chủ yếu ước tính tỷ lệ BTM ở người ĐÃ được xét nghiệm, hoặc mô tả kê đơn ở người đã có BTM. · ket_cuc: Cả chuỗi chăm sóc thận đo đồng thời: được xét nghiệm đủ UACR + creatinin trong 12 tháng → phát hiện BTM theo KDIGO 2024 (xác nhận sau 3 tháng) → ghi nhận chẩn đoán (mã ICD) → điều trị bảo vệ thận ở người đủ chỉ định theo KDIGO 2022. · boi_canh: Khoa Khám bệnh một bệnh viện quân đội tuyến cuối phía Nam (BVQY175) — trong phạm vi đã tra (PubMed, Crossref tiếng Việt, tiền tố DOI Tạp chí Y Dược Thực hành 175, ClinicalTrials.gov, WHO ICTRP) chưa thấy nghiên cứu cùng câu hỏi.
+
+**Lý do khoảng trống (bốn nhóm của Robinson 2011, PMID 21937195):**
+
+- thông tin thiếu hoặc không chính xác (insufficient or imprecise information): Chưa có số liệu Việt Nam về tỷ lệ người ĐTĐ típ 2 ngoại trú được xét nghiệm đủ UACR + creatinin; tổng quan hệ thống có gộp (PMID 41345917, 30 nghiên cứu) cho tỷ lệ xét nghiệm uACR không đồng nhất rất cao (49%, KTC 95% 7–93%, I² khoảng 100%), nên không mượn được ước lượng của hệ thống y tế khác.
+- không đúng thông tin cần (not the right information): Nghiên cứu trong nước dùng định nghĩa BTM không thống nhất (chỉ eGFR hoặc một lần đo albumin niệu — chưa đủ tiêu chuẩn KDIGO) và mỗi nghiên cứu chỉ đo MỘT khâu (tỷ lệ BTM hoặc kê đơn), không đo cả chuỗi xét nghiệm → phát hiện → ghi nhận → điều trị cần cho dự án cải tiến tại BVQY175.
+
+**Tổng quan hệ thống làm nền (Lund 2016, PMID 27797786):** PMID 41345917
+
+**Ghi chú nguồn:** PubMed: lấy đủ 60/60 bản ghi nhánh không lọc của truy vấn G0 + 3 truy vấn bổ sung. ClinicalTrials.gov: bộ G0 gửi chuỗi cú pháp PubMed nên kết quả 0 hồ sơ không có giá trị kết luận; tra lại qua connector (type 2 diabetes chronic kidney disease, địa điểm Vietnam) ngày 2026-10-25: 2 thử nghiệm thuốc (NCT07662135, NCT02540993), không có nghiên cứu về chuỗi chăm sóc. WHO ICTRP: «partial» — máy tra hộ 2026-10-28 (G0_TRA_ICTRP_20261028.md: 3 lượt theo tiêu đề/điều kiện tiếng Anh, chưa mở từng hồ sơ; không thấy hồ sơ cùng câu hỏi), chủ nhiệm đã xác nhận (gate_params.G0.registry_manual_checked.ictrp = 2026-10-28). Crossref: 5 truy vấn tiếng Việt, không phủ tạp chí không đăng ký DOI. Tạp chí Y Dược Thực hành 175: tra Crossref theo tiền tố DOI 10.59354 — không thấy bài về chuỗi chăm sóc thận ở ĐTĐ; có 1 bài mô tả dùng thuốc ĐTĐ ở người cao tuổi ngoại trú BVQY175 (DOI 10.59354/ydth175.2023.227).
 
 ---
 
@@ -366,11 +375,13 @@ PHẦN MÁY LÀM ĐƯỢC (tự động)
 ☑ Topic đề tài đã có
 ☑ Truy vấn PubMed đã chạy (30 bài tải về / 30 PMID duy nhất)
 ☑ Khoảng trống nghiên cứu đã phân tích
+☑ T3 (G0_TONG_HOP) và T4 (G0_KHOANG_TRONG v2) có và đạt kiểm máy (G0-AUTO-09)
 ☑ Đã tra đăng ký nghiên cứu đang tiến hành
 
 PHẦN CHỈ BÁC SĨ QUYẾT ĐƯỢC (hệ KHÔNG tự điền; ☑ = ĐÃ GHI trong gate_params — đạt hay không do bộ chấm quyết)
-☑ PICO/PECO 4 thành phần            → gate_params.G0.population/intervention/comparison/outcomes
+☑ PICO/PECO 4 thành phần            → gate_params.G0.population/intervention/comparison/outcomes (khung khác: .khung_cau_hoi = pcc|spider)
 ☑ Kết cục CHÍNH duy nhất + thang đo + thời điểm → .primary_outcome{,_measure,_timepoint}
+☐ Đối chiếu bộ kết cục cốt lõi (COMET) + vì sao quan trọng với người bệnh → .bo_ket_cuc_cot_loi/.ket_cuc_quan_trong_voi_nguoi_benh
 ☐ Giả thuyết H0/H1 + chiều kỳ vọng  → .hypothesis_h0/.hypothesis_h1/.expected_direction
 ☑ Loại câu hỏi + loại kiểm định     → .question_type/.test_type
 ☑ FINER 5 tiêu chí, MỖI khoá một câu «ĐẠT — <lý do>» → .finer_feasible/_interesting/_novel/_ethical/_relevant
@@ -380,7 +391,7 @@ PHẦN CHỈ BÁC SĨ QUYẾT ĐƯỢC (hệ KHÔNG tự điền; ☑ = ĐÃ GHI
 ```
 
 **Hành động tiếp theo của bác sĩ** (danh sách SỐNG luôn ở `python3 tools/hoi_dong_cong.py cham-song --study btm-dtd2-ngoai-tru-BVQY175 --gate G0`):
-> PI đã chốt G0 lúc 2026-11-18T11:40:57+07:00. Nếu bộ chấm báo dấu vân tay lệch (G0-HUMAN-07) thì chỉ cần chốt lại; các bước 1–4 dưới đây là quy trình lần đầu.
+> PI đã chốt G0 lúc 2026-12-02T17:38:27+07:00. Nếu bộ chấm báo dấu vân tay lệch (G0-HUMAN-07) thì chỉ cần chốt lại; các bước 1–4 dưới đây là quy trình lần đầu.
 1. Đọc ĐỦ danh sách bài ở PHẦN 3 (bảng sàng lọc §3.0 nếu có) và hồ sơ đăng ký ở §3.6
 2. Mở `study_meta.json`, điền khối `gate_params.G0` theo bảng trên
 3. Chạy `python tools/g0_quality_gate.py --study btm-dtd2-ngoai-tru-BVQY175` — bộ chấm in `dau_van_tay_chot` của nội dung HIỆN TẠI;
