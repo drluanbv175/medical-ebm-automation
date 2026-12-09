@@ -13802,6 +13802,1806 @@
    "test": "tests/test_chuan_khoa_cho_capa_20261208.py"
   },
   {
+   "ma": "G2M-A01-BLOCK",
+   "chot": "[khoá hệ G2] AUTO-01 lỗi liêm chính ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"BLOCK\" if loi_liem_chinh else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A01-RONG",
+   "chot": "[khoá hệ G2] AUTO-01 không có hồ sơ ⇒ lỗi «chưa có hồ sơ G2»",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if package_text else [\"chưa có hồ sơ G2\"]",
+   "moi": "if package_text else []",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-R1-PII",
+   "chot": "[khoá hệ G2] R1 PII trong hồ sơ hiện hành ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if pii:\n        loi.append(f\"R1",
+   "moi": "if False:\n        loi.append(f\"R1",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-R2-SO-TU-GAN",
+   "chot": "[khoá hệ G2] R2 số phê duyệt tự gán ≠ attestation ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not any(so in x or x in so for x in mien):",
+   "moi": "if False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-R2-MIEN",
+   "chot": "[khoá hệ G2] R2 số trùng attestation được miễn",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "for x in (att.get(\"approval_number\"), dang_ky.get(\"registration_id\"))",
+   "moi": "for x in ()",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-R3-APPROVED",
+   "chot": "[khoá hệ G2] R3 APPROVED_EXTERNALLY ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if \"APPROVED_EXTERNALLY\" in base:",
+   "moi": "if False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-R3-LOCKED",
+   "chot": "[khoá hệ G2] R3 tự ghi LOCKED ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif _R3_LOCKED_RE.search(base):",
+   "moi": "elif False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-R7-DISCLAIMER",
+   "chot": "[khoá hệ G2] R7 thiếu «Cần bác sĩ kiểm chứng» ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if \"cần bác sĩ\" not in thuong or \"kiểm chứng\" not in thuong:",
+   "moi": "if False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A02-SONG-BLOCK",
+   "chot": "[khoá hệ G2] AUTO-02 G1 sống BLOCKED ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "g1_trang = \"BLOCK\"\n",
+   "moi": "g1_trang = \"PASS\"\n",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A02-KHONG-DO",
+   "chot": "[khoá hệ G2] AUTO-02 G1 không đo được ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "g1_trang = \"REVIEW\"\n            g1_bang = f\"G1 KHÔNG ĐO ĐƯỢC",
+   "moi": "g1_trang = \"PASS\"\n            g1_bang = f\"G1 KHÔNG ĐO ĐƯỢC",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A02-SONG-KHAC",
+   "chot": "[khoá hệ G2] AUTO-02 G1 sống chưa PASS ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "g1_trang, g1_bang = \"REVIEW\", f\"G1 chấm sống=",
+   "moi": "g1_trang, g1_bang = \"PASS\", f\"G1 chấm sống=",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A02-LUU",
+   "chot": "[khoá hệ G2] AUTO-02 bản lưu G1 chưa PASS_G1_CONFIRMED ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "g1_trang = \"PASS\" if g1_status == \"PASS_G1_CONFIRMED\" else \"REVIEW\"",
+   "moi": "g1_trang = \"PASS\"",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A02-DA-CHOT",
+   "chot": "[khoá hệ G2] G1 sống PASS ⇒ g1_da_chot (06b lệch thiết kế ⇒ BLOCK)",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "g1_da_chot = muc_g1 == \"PASS\"",
+   "moi": "g1_da_chot = False",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A02-NGUON-SONG",
+   "chot": "[khoá hệ G2] AUTO-02 ưu tiên G1 chấm sống hơn bản lưu",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if isinstance(g1_song, Mapping) and g1_song.get(\"nguon\") in (CS.NGUON_SONG, CS.NGUON_LOI):",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-ES-G1-SONG",
+   "chot": "[khoá hệ G2] evaluate_study truyền G1 chấm sống",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "g1_song=CS.trang_thai_song(\"G1\", study, out_dir) if g1 else None,",
+   "moi": "g1_song=None,",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-A02B-BLOCK",
+   "chot": "[khoá hệ G2] AUTO-02b Annex 2 BLOCK ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "{\"BLOCK\": \"BLOCK\", \"NEEDS_DECLARATION\": \"REVIEW\"}.get(annex2[\"status\"], \"PASS\"),",
+   "moi": "{\"NEEDS_DECLARATION\": \"REVIEW\"}.get(annex2[\"status\"], \"PASS\"),",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A02B-KHAI",
+   "chot": "[khoá hệ G2] AUTO-02b RCT chưa khai annex2 ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "{\"BLOCK\": \"BLOCK\", \"NEEDS_DECLARATION\": \"REVIEW\"}.get(annex2[\"status\"], \"PASS\"),",
+   "moi": "{\"BLOCK\": \"BLOCK\"}.get(annex2[\"status\"], \"PASS\"),",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A03-MARKER",
+   "chot": "[khoá hệ G2] AUTO-03 thiếu marker tài liệu ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"BLOCK\" if missing_markers or icf_thieu or not package_text else \"PASS\",",
+   "moi": "\"BLOCK\" if icf_thieu or not package_text else \"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A03-ICF-THIEU",
+   "chot": "[khoá hệ G2] AUTO-03 ICF tiếng Việt thiếu mục bắt buộc ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"BLOCK\" if missing_markers or icf_thieu or not package_text else \"PASS\",",
+   "moi": "\"BLOCK\" if missing_markers or not package_text else \"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A03-MIEN-ICF-RCT",
+   "chot": "[khoá hệ G2] RCT không được miễn ICF",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "_mien_icf = design_code != \"rct\" and _g2_meta(meta).get(\"icf_waiver_requested\") is True",
+   "moi": "_mien_icf = _g2_meta(meta).get(\"icf_waiver_requested\") is True",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-ICF-RCT",
+   "chot": "[khoá hệ G2] ICF RCT phải có mục riêng của RCT",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "can = set(NHAN_ICF_CHUNG) | (set(NHAN_ICF_RCT) if design_code == \"rct\" else set())",
+   "moi": "can = set(NHAN_ICF_CHUNG)",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A03B",
+   "chot": "[khoá hệ G2] AUTO-03b ICF Anh lệch Việt ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if icf_lech else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-ICF-LECH",
+   "chot": "[khoá hệ G2] đối chiếu tập mục ICF Việt/Anh",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "lech = sorted(vi ^ en, key=_thu_tu_nhan) if vi and en else []",
+   "moi": "lech = []",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A04",
+   "chot": "[khoá hệ G2] AUTO-04 lỗi bản đăng ký ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"BLOCK\" if registration_errors else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-TRDS-PHIEN-BAN",
+   "chot": "[khoá hệ G2] WHO TRDS sai phiên bản ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if document.get(\"who_trds_version\") != WHO_TRDS_VERSION:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-TRDS-DEM",
+   "chot": "[khoá hệ G2] WHO TRDS phải đủ 24 mục",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not isinstance(items, list) or len(items) != WHO_TRDS_ITEM_COUNT:",
+   "moi": "if not isinstance(items, list):",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-TRDS-SO-MUC",
+   "chot": "[khoá hệ G2] WHO TRDS thiếu/trùng số mục ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if numbers != set(range(1, WHO_TRDS_ITEM_COUNT + 1)):",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-TRDS-NHAN",
+   "chot": "[khoá hệ G2] WHO TRDS sai nhãn mục ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if number in WHO_TRDS_LABELS and item.get(\"label\") != WHO_TRDS_LABELS[number]:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-TRDS-9-10-RONG",
+   "chot": "[khoá hệ G2] WHO TRDS mục 9/10 trống ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not (isinstance(value, str) and value.strip()):",
+   "moi": "if False:",
+   "test": "tests/test_g2_auto04_registration_tautology_20260730.py"
+  },
+  {
+   "ma": "G2M-TRDS-TRUNG-MA",
+   "chot": "[khoá hệ G2] WHO TRDS mục 9/10 trùng mã đề tài ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if isinstance(value, str) and value.strip() == study_code.strip():",
+   "moi": "if False:",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-A05",
+   "chot": "[khoá hệ G2] AUTO-05 còn ô trước nộp ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if lai_trang_thai else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A05-ATT",
+   "chot": "[khoá hệ G2] có attestation ⇒ MỌI ô (kể cả sau phê duyệt) lái AUTO-05",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "lai_trang_thai = unresolved if attestation else truoc_nop",
+   "moi": "lai_trang_thai = truoc_nop",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-SAU-PD",
+   "chot": "[khoá hệ G2] ô trước nộp không bị xếp nhầm vào sau phê duyệt",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif all(_la_o_sau_phe_duyet(dong, nhan, o) or _SAU_NGHIEN_CUU_RE.search(o) for nhan, o in con):",
+   "moi": "elif con:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-SAU-NC",
+   "chot": "[khoá hệ G2] ô không phải sau nghiên cứu không bị xếp nhầm",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if all(_SAU_NGHIEN_CUU_RE.search(o) for _nhan, o in con):",
+   "moi": "if con:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-PII-CU",
+   "chot": "[khoá hệ G2] ô dấu hiệu cũ chỉ miễn PII khi dòng có gợi ý PII",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "mien = _la_o_pii(nhan, o) and (dong_co_goi_y_pii or not cu)",
+   "moi": "mien = _la_o_pii(nhan, o)",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-HO-MOI",
+   "chot": "[khoá hệ G2] quét họ ô trống mới ngoài khối hướng dẫn",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "con = _o_trong_cua_dong(tho, dong, quet_ho_moi=not trong_khoi_huong_dan)",
+   "moi": "con = _o_trong_cua_dong(tho, dong, quet_ho_moi=False)",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-CAN-GIUA",
+   "chot": "[khoá hệ G2] nhãn CẦN giữa ngoặc là ô trống",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "khop.extend((m.start(), m.end(), False) for m in _CAN_GIUA_NGOAC_RE.finditer(dong))",
+   "moi": "khop.extend(())",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-THEM-G2",
+   "chot": "[khoá hệ G2] chuỗi riêng khuôn G2 là ô trống",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "for chuoi in _THEM_G2:",
+   "moi": "for chuoi in ():",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-TRONG",
+   "chot": "[khoá hệ G2] họ ô trống «___»/«……» sau khi che chỗ ký",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "for bieu_thuc in PC.mau(PC.TRONG):",
+   "moi": "for bieu_thuc in ():",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-UNRESOLVED",
+   "chot": "[khoá hệ G2] unresolved gồm cả ô sau phê duyệt (approve_gate từ chối ký)",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if moc != \"sau_nghien_cuu\"]",
+   "moi": "if moc == \"truoc_nop\"]",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-PH-CHAN-TRANG",
+   "chot": "[khoá hệ G2] chân bản nháp WHO TRDS xếp sau phê duyệt",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if _CHAN_TRANG_DANG_KY_RE.search(dong) and o.strip().upper() == \"[CẦN]\":",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A06",
+   "chot": "[khoá hệ G2] AUTO-06 thiết kế mơ hồ ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if design_ambiguous else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A06-NGUON",
+   "chot": "[khoá hệ G2] evaluate_study truyền cờ design_ambiguous",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "design_ambiguous=bool(checkpoint.get(\"design_ambiguous\")),",
+   "moi": "design_ambiguous=False,",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A06B-KHONG-XD",
+   "chot": "[khoá hệ G2] AUTO-06b không xác định thiết kế ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "tk_trang, tk_bang = \"BLOCK\", (f\"không xác định",
+   "moi": "tk_trang, tk_bang = \"PASS\", (f\"không xác định",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A06B-LECH",
+   "chot": "[khoá hệ G2] AUTO-06b G2 lệch thiết kế G1 ⇒ không PASS",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif ma_g1 and ma_g1 != ma_g2:",
+   "moi": "elif False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A06B-DA-CHOT",
+   "chot": "[khoá hệ G2] AUTO-06b lệch với G1 đã xác nhận ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "tk_trang = \"BLOCK\" if g1_da_chot else \"REVIEW\"",
+   "moi": "tk_trang = \"REVIEW\"",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A06B-NGUON",
+   "chot": "[khoá hệ G2] evaluate_study truyền thiết kế G1 hiện hành",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "g1_design_code=g1_design_code,\n    )",
+   "moi": "g1_design_code=None,\n    )",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A07-RCT",
+   "chot": "[khoá hệ G2] RCT luôn cần kế hoạch an toàn",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "return design_code == \"rct\" or _g2_meta(meta or {}).get(\"safety_plan_required\") is True",
+   "moi": "return _g2_meta(meta or {}).get(\"safety_plan_required\") is True",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A07-KHAI",
+   "chot": "[khoá hệ G2] PI khai safety_plan_required ⇒ cần kế hoạch an toàn",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "return design_code == \"rct\" or _g2_meta(meta or {}).get(\"safety_plan_required\") is True",
+   "moi": "return design_code == \"rct\"",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A07-TEP",
+   "chot": "[khoá hệ G2] thiếu tệp kế hoạch an toàn ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "return \"REVIEW\", f\"thiếu {ten}",
+   "moi": "return \"PASS\", f\"thiếu {ten}",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A07-MUC",
+   "chot": "[khoá hệ G2] thiếu mục kế hoạch an toàn ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if so not in phan:",
+   "moi": "if False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A07-TRONG",
+   "chot": "[khoá hệ G2] mục kế hoạch an toàn trống/[CẦN] ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif not phan[so].strip() or PC.co_o_trong(phan[so]):",
+   "moi": "elif False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A07-XAC-NHAN",
+   "chot": "[khoá hệ G2] PI chưa xác nhận kế hoạch an toàn ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if _g2_meta(meta or {}).get(\"safety_plan_confirmed\") is not True:",
+   "moi": "if False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A08",
+   "chot": "[khoá hệ G2] AUTO-08 mục 13/14/19/20 trống ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if still_empty_scientific else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A08-13-RCT",
+   "chot": "[khoá hệ G2] RCT mục 13 phải có cả nhóm so sánh",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "                and _real_text(value.get(\"intervention\"))\n                and _real_text(value.get(\"comparator\"))\n",
+   "moi": "                and _real_text(value.get(\"intervention\"))\n",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A08-14",
+   "chot": "[khoá hệ G2] mục 14 phải có cả tiêu chí loại",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "                and not _who_trds_value_empty(value.get(\"inclusion\"))\n                and not _who_trds_value_empty(value.get(\"exclusion\"))\n",
+   "moi": "                and not _who_trds_value_empty(value.get(\"inclusion\"))\n",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A08-19",
+   "chot": "[khoá hệ G2] mục 19 phải có thời điểm đo",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "                and _real_text(value.get(\"measure\"))\n                and _real_text(value.get(\"timepoint\"))\n",
+   "moi": "                and _real_text(value.get(\"measure\"))\n",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-REAL-DICT",
+   "chot": "[khoá hệ G2] dict/list không phải văn bản thật",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if isinstance(value, (Mapping, list, tuple, set)):\n        return None",
+   "moi": "if False:\n        return None",
+   "test": "tests/test_g2_ban_nhap_dang_ky_tu_du_kien_ghim_20260927.py"
+  },
+  {
+   "ma": "G2M-REAL-CAN",
+   "chot": "[khoá hệ G2] «[can …]» thường là ô trống",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "or _CAN_KHONG_DAU_RE.search(text)",
+   "moi": "or False",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-REAL-PC",
+   "chot": "[khoá hệ G2] họ ô trống chung không phải nội dung thật",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "or not PC.co_noi_dung_that(text, them=_REAL_TEXT_DAU_HIEU_CU)",
+   "moi": "or False",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A08B",
+   "chot": "[khoá hệ G2] AUTO-08b mục tự điền chưa khai ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if chua_khai else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A08B-CHEP",
+   "chot": "[khoá hệ G2] mục 9/12 chép tên đề tài khoa học ⇒ chưa khai",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not gia_tri or (tieu_de_kh and gia_tri.casefold() == tieu_de_kh.casefold()):",
+   "moi": "if not gia_tri:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A08B-MASK",
+   "chot": "[khoá hệ G2] RCT chưa khai masking ⇒ chưa khai",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not _real_text(v15.get(\"masking\")):",
+   "moi": "if False:",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A10",
+   "chot": "[khoá hệ G2] AUTO-10 phiên bản chưa khai ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if thieu_pb else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A10-MIEN-ICF",
+   "chot": "[khoá hệ G2] xin miễn ICF thì không đòi icf_version",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not _real_text(g2m.get(k)) and not (k == \"icf_version\" and g2m.get(\"icf_waiver_requested\") is True)]",
+   "moi": "if not _real_text(g2m.get(k))]",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-A11",
+   "chot": "[khoá hệ G2] AUTO-11 PI khai không đăng ký trái nghĩa vụ ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"BLOCK\" if mau_thuan_dk else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A11-TIEN-CUU",
+   "chot": "[khoá hệ G2] tiến cứu tuyển mới ⇒ bắt buộc đăng ký",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "phai_dang_ky = che_do_tuyen == \"PROSPECTIVE_NEW_PARTICIPANTS\" or design_code == \"sr_ma\"",
+   "moi": "phai_dang_ky = design_code == \"sr_ma\"",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A11-SRMA",
+   "chot": "[khoá hệ G2] SR/MA ⇒ bắt buộc đăng ký",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "phai_dang_ky = che_do_tuyen == \"PROSPECTIVE_NEW_PARTICIPANTS\" or design_code == \"sr_ma\"",
+   "moi": "phai_dang_ky = che_do_tuyen == \"PROSPECTIVE_NEW_PARTICIPANTS\"",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A12-BLOCK",
+   "chot": "[khoá hệ G2] AUTO-12 có nhóm dễ tổn thương mà thiếu bảo vệ ⇒ BLOCK",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if nhom_dtt is None else (\"BLOCK\" if loi_dtt else \"PASS\"),",
+   "moi": "\"REVIEW\" if nhom_dtt is None else \"PASS\",",
+   "test": "tests/test_g2_nhom_de_ton_thuong_20261130.py"
+  },
+  {
+   "ma": "G2M-A12-NONE",
+   "chot": "[khoá hệ G2] AUTO-12 G1 chưa pin quần thể ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if nhom_dtt is None else (\"BLOCK\" if loi_dtt else \"PASS\"),",
+   "moi": "\"PASS\" if nhom_dtt is None else (\"BLOCK\" if loi_dtt else \"PASS\"),",
+   "test": "tests/test_g2_nhom_de_ton_thuong_20261130.py"
+  },
+  {
+   "ma": "G2M-DTT-NONE",
+   "chot": "[khoá hệ G2] G1 chưa pin quần thể lẫn tiêu chí chọn ⇒ None",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not quan_the and not tieu_chi_chon:\n        return None",
+   "moi": "if False:\n        return None",
+   "test": "tests/test_g2_nhom_de_ton_thuong_20261130.py"
+  },
+  {
+   "ma": "G2M-DTT-PHU-DINH",
+   "chot": "[khoá hệ G2] cụm bị phủ định không tính là nhóm dễ tổn thương",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if any(not _PHU_DINH_TRUOC.search(d[max(0, m.start() - 40):m.start()])",
+   "moi": "if any(True",
+   "test": "tests/test_g2_nhom_de_ton_thuong_20261130.py"
+  },
+  {
+   "ma": "G2M-DTT-LOAI-TRU",
+   "chot": "[khoá hệ G2] phần sau «loại trừ» của câu quần thể bị bỏ",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "doan.append(q[:cat.start()] if cat else q)",
+   "moi": "doan.append(q)",
+   "test": "tests/test_g2_nhom_de_ton_thuong_20261130.py"
+  },
+  {
+   "ma": "G2M-BVN-NOI-DUNG",
+   "chot": "[khoá hệ G2] mục bảo vệ phải có nội dung thật ≥ 20 ký tự",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not (m and _real_text(m.group(1))\n                    and PC.co_noi_dung_that(m.group(1), toi_thieu=NOI_DUNG_TOI_THIEU_TL3B)):",
+   "moi": "if not m:",
+   "test": "tests/test_g2_nhom_de_ton_thuong_20261130.py"
+  },
+  {
+   "ma": "G2M-H01",
+   "chot": "[khoá hệ G2] HUMAN-01 attestation lỗi ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"PASS\" if not attestation_errors else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-H01-RONG",
+   "chot": "[khoá hệ G2] HUMAN-01 chưa có attestation ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": ") if attestation else [\"Chưa có phụ lục quyết định IRB có cấu trúc\"]",
+   "moi": ") if attestation else []",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-VA-SCHEMA",
+   "chot": "[khoá hệ G2] attestation sai schema ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if attestation.get(\"schema_version\") != ATTESTATION_SCHEMA:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-STUDY",
+   "chot": "[khoá hệ G2] attestation khác mã đề tài ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if attestation.get(\"study\") != study:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-QUYET-DINH",
+   "chot": "[khoá hệ G2] quyết định đạo đức phải APPROVED/EXEMPT/WAIVER",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if attestation.get(\"ethics_decision\") not in {\"APPROVED\", \"EXEMPT\", \"WAIVER\"}:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-TRUONG",
+   "chot": "[khoá hệ G2] thiếu mã hội đồng/số quyết định/phiên bản protocol ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "        if not str(attestation.get(field) or \"\").strip():\n            errors.append(f\"Thiếu {label}\")\n\n",
+   "moi": "        if False:\n            errors.append(f\"Thiếu {label}\")\n\n",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-NGAY-PD",
+   "chot": "[khoá hệ G2] ngày phê duyệt phải YYYY-MM-DD",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if approval_date is None:\n        errors.append(\"Ngày phê duyệt",
+   "moi": "if False:\n        errors.append(\"Ngày phê duyệt",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-PD-TUONG-LAI",
+   "chot": "[khoá hệ G2] ngày phê duyệt không ở tương lai",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif approval_date > today:",
+   "moi": "elif False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-HAN",
+   "chot": "[khoá hệ G2] phải có hạn hiệu lực hoặc xác nhận không ghi hạn",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not valid_until and not no_expiry:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-HET-HAN",
+   "chot": "[khoá hệ G2] phê duyệt hết hiệu lực ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if valid_until and valid_until < today:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-PROTOCOL",
+   "chot": "[khoá hệ G2] phiên bản protocol hiện hành ≠ bản được duyệt ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if protocol_version and approved_protocol != protocol_version:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-ICF",
+   "chot": "[khoá hệ G2] thiếu phiên bản ICF được duyệt/quyết định miễn ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not waiver and not approved_icf:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-ICF-KHOP",
+   "chot": "[khoá hệ G2] phiên bản ICF hiện hành ≠ bản được duyệt ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if current_icf and not waiver and approved_icf != current_icf:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-MODE",
+   "chot": "[khoá hệ G2] recruitment_mode sai ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if mode not in _RECRUITMENT_MODES:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-RCT-MODE",
+   "chot": "[khoá hệ G2] RCT phải tuyển tiến cứu",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if design_code == \"rct\" and mode != \"PROSPECTIVE_NEW_PARTICIPANTS\":",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-REQ-SRMA",
+   "chot": "[khoá hệ G2] SR/MA ⇒ registration.required",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "            mode == \"PROSPECTIVE_NEW_PARTICIPANTS\"\n            or design_code == \"sr_ma\"\n",
+   "moi": "            mode == \"PROSPECTIVE_NEW_PARTICIPANTS\"\n",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-REQ-CO",
+   "chot": "[khoá hệ G2] cờ registration.required phải khớp nghĩa vụ",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if bool(registration.get(\"required\")) != required:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-REGISTERED",
+   "chot": "[khoá hệ G2] bắt buộc đăng ký ⇒ status REGISTERED",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if required and status != \"REGISTERED\":",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-REG-TRUONG",
+   "chot": "[khoá hệ G2] thiếu registry/mã/ngày đăng ký ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if not str(registration.get(field) or \"\").strip():",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-REG-TUONG-LAI",
+   "chot": "[khoá hệ G2] ngày đăng ký không ở tương lai",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif registration_date > today:",
+   "moi": "elif False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-REG-MUON",
+   "chot": "[khoá hệ G2] đăng ký muộn hơn ngày tuyển đầu tiên ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if enrolment_date and registration_date and registration_date > enrolment_date:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-SR-TIM",
+   "chot": "[khoá hệ G2] SR/MA thiếu ngày bắt đầu tìm ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if design_code == \"sr_ma\" and first_search_date is None:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-SR-MUON",
+   "chot": "[khoá hệ G2] SR/MA đăng ký muộn hơn ngày tìm ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "and registration_date > first_search_date",
+   "moi": "and False",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-NOT-REQ",
+   "chot": "[khoá hệ G2] không bắt buộc ⇒ status NOT_REQUIRED",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif status != \"NOT_REQUIRED\":",
+   "moi": "elif False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-HASH",
+   "chot": "[khoá hệ G2] băm hồ sơ nền ≠ attestation ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if attestation.get(\"package_sha256_before_attestation\") != base_hash:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-DAU-LECH",
+   "chot": "[khoá hệ G2] dấu đầu vào lệch sau khi Hội đồng duyệt ⇒ lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif dau_ky != dau_nay:",
+   "moi": "elif False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-VA-OUT-DIR",
+   "chot": "[khoá hệ G2] HUMAN-01 so dấu đầu vào (truyền out_dir)",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "out_dir=package_path.parent,",
+   "moi": "out_dir=None,",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-H02",
+   "chot": "[khoá hệ G2] HUMAN-02 sổ cái chưa duyệt ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"PASS\" if ledger_approved else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-H02-NGUON",
+   "chot": "[khoá hệ G2] evaluate_study truyền kết quả sổ cái thật",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "ledger_approved=ledger_ok,",
+   "moi": "ledger_approved=True,",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-A09",
+   "chot": "[khoá hệ G2] AUTO-09 mã hội đồng dùng reviewer_ref chung ⇒ REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"REVIEW\" if attestation and ethics_ref_source != \"explicit\" else \"PASS\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-ST-BLOCK",
+   "chot": "[khoá hệ G2] một tiêu chí BLOCK ⇒ BLOCKED",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "auto_blocked = any(row[\"status\"] == \"BLOCK\" for row in _status_driving)",
+   "moi": "auto_blocked = False",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-ST-REVIEW",
+   "chot": "[khoá hệ G2] một tiêu chí REVIEW ⇒ DRAFT",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "auto_review = any(row[\"status\"] == \"REVIEW\" for row in _status_driving)",
+   "moi": "auto_review = False",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-ST-APPROVAL",
+   "chot": "[khoá hệ G2] đủ tiêu chí người mới APPROVED",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "approval_complete = all(row[\"status\"] == \"PASS\" for row in approval)",
+   "moi": "approval_complete = True",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-ST-READY",
+   "chot": "[khoá hệ G2] chưa có attestation ⇒ READY (không PENDING)",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif not attestation:\n        status = STATUS_READY",
+   "moi": "elif False:\n        status = STATUS_READY",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-ST-PENDING",
+   "chot": "[khoá hệ G2] có attestation mà thiếu sổ cái ⇒ PENDING",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "elif not approval_complete:",
+   "moi": "elif False:",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-ST-READY-CO",
+   "chot": "[khoá hệ G2] package_ready_for_submission cần không REVIEW",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"package_ready_for_submission\": not auto_blocked and not auto_review,",
+   "moi": "\"package_ready_for_submission\": not auto_blocked,",
+   "test": "tests/test_g2_o_mau_chung_icf_20261003.py"
+  },
+  {
+   "ma": "G2M-CP-LOCKED",
+   "chot": "[khoá hệ G2] checkpoint chỉ ghi LOCKED khi APPROVED",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "if report.get(\"status\") == STATUS_APPROVED:\n        attestation",
+   "moi": "if True:\n        attestation",
+   "test": "tests/test_g2_quality_gate.py"
+  },
+  {
+   "ma": "G2M-CP-XOA",
+   "chot": "[khoá hệ G2] tụt khỏi APPROVED ⇒ xoá trường khoá trong checkpoint",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "            checkpoint.pop(khoa, None)",
+   "moi": "            pass",
+   "test": "tests/test_g2_hoan_thien_20261004.py"
+  },
+  {
+   "ma": "G2M-MAIN-EXIT",
+   "chot": "[khoá hệ G2] CLI BLOCKED ⇒ mã thoát lỗi",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "return 0 if report[\"status\"] != STATUS_BLOCKED else GC.EXIT_GUARDRAIL_FAIL",
+   "moi": "return 0",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-R1",
+   "chot": "[khoá hệ G2] guardrail sinh R1 PII ⇒ lỗi",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if pii_found:\n        errors.append(f\"R1",
+   "moi": "if False:\n        errors.append(f\"R1",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-R2",
+   "chot": "[khoá hệ G2] guardrail sinh R2 số bịa ⇒ lỗi",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if fake_irb:\n",
+   "moi": "if False:\n",
+   "test": "tests/test_g2_icf_subsections_and_specialist_modules.py"
+  },
+  {
+   "ma": "G2M-RA-R3A",
+   "chot": "[khoá hệ G2] guardrail sinh R3 APPROVED_EXTERNALLY ⇒ lỗi",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if \"APPROVED_EXTERNALLY\" in artifact:\n        errors.append",
+   "moi": "if False:\n        errors.append",
+   "test": "tests/test_g2_guardrail_r4r5_thong_tin_20261017.py"
+  },
+  {
+   "ma": "G2M-RA-R3L",
+   "chot": "[khoá hệ G2] guardrail sinh R3 tự ghi LOCKED ⇒ lỗi",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "elif re.search(r'Trạng\\s*thái\\s*hiện\\s*tại:\\s*LOCKED', artifact, re.IGNORECASE):",
+   "moi": "elif False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-R6-MIEN",
+   "chot": "[khoá hệ G2] ghi chú miễn ICF mà không có đơn TÀI LIỆU 9 ⇒ lỗi",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if la_ho_so_xin_mien_icf(artifact):",
+   "moi": "if True:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-KHOA",
+   "chot": "[khoá hệ G2] run_g2_auto dừng khi G2 đang khoá",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    SK.dung_neu_cong_khoa(out_dir, \"G2\")",
+   "moi": "    pass",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-CUA-VAO",
+   "chot": "[khoá hệ G2] run_g2_auto dừng khi đầu vào sai hợp đồng",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    CV.chan_neu_loi(out_dir, \"G2\")",
+   "moi": "    pass",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-GIU-EXIT",
+   "chot": "[khoá hệ G2] giữ bản biên tập ⇒ mã 2",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "        raise SystemExit(GC.EXIT_BLOCKED)\n    if not guardrail",
+   "moi": "        pass\n    if not guardrail",
+   "test": "tests/test_g2_artifact_overwrite_guard_20260901.py"
+  },
+  {
+   "ma": "G2M-RA-EXIT",
+   "chot": "[khoá hệ G2] guardrail lỗi/BLOCKED ⇒ mã thoát lỗi",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "if not guardrail[\"passed\"] or quality_gate[\"status\"] == G2Q.STATUS_BLOCKED:",
+   "moi": "if False:",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-LUAT-CU",
+   "chot": "[khoá hệ G2] rào chống đè: bản cũ ít ô trống hơn ⇒ giữ",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "cu_day_du_hon_theo_luat_cu=(ban_cu.count(\"[CẦN\") < artifact_md.count(\"[CẦN\") or tong_cu < tong_moi),",
+   "moi": "cu_day_du_hon_theo_luat_cu=False,",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2M-RA-DA-KY",
+   "chot": "[khoá hệ G2] rào chống đè: không hạ cấp hồ sơ đã ký",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "da_ky=lambda: (GC.ledger_approved(",
+   "moi": "da_ky=lambda: False and (GC.ledger_approved(",
+   "test": "tests/test_g2_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-CAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Annex 2: chuỗi «[CẦN…»/«[DỰ THẢO]» không phải nội dung thật",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        if not text or \"[CẦN\" in text or \"[DỰ THẢO]\" in text:\n            return False\n        return PC.co_noi_dung_that(text)",
+   "moi": "        if not text:\n            return False\n        return True",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-PC-STR",
+   "chot": "[khoá hệ G2 — phụ thuộc] Annex 2: chuỗi phải qua vị từ hợp đồng placeholder chung",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        return PC.co_noi_dung_that(text)",
+   "moi": "        return True",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-PC-LIST",
+   "chot": "[khoá hệ G2 — phụ thuộc] Annex 2: danh sách/dict phải có MỌI phần tử thật",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        return bool(value) and PC.co_noi_dung_that(value)",
+   "moi": "        return bool(value)",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-FALSE",
+   "chot": "[khoá hệ G2 — phụ thuộc] Annex 2: giá trị False không phải nội dung",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    if value is None or value is False:",
+   "moi": "    if value is None:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-KHONG-RCT",
+   "chot": "[khoá hệ G2 — phụ thuộc] Annex 2 khai áp dụng cho thiết kế không phải RCT ⇒ BLOCK",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    if str(design_code) != \"rct\":\n        if applicable:",
+   "moi": "    if str(design_code) != \"rct\":\n        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-RCT",
+   "chot": "[khoá hệ G2 — phụ thuộc] Annex 2 chỉ xét RCT; thiết kế khác không khai ⇒ NOT_APPLICABLE",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    if str(design_code) != \"rct\":",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-CHUA-KHAI",
+   "chot": "[khoá hệ G2 — phụ thuộc] RCT chưa khai Annex 2 ⇒ NEEDS_DECLARATION, không suy «không áp dụng»",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        if cfg.get(\"applicable\") is None:",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-APP-METHODS",
+   "chot": "[khoá hệ G2 — phụ thuộc] Có methodology ⇒ coi như đã khai áp dụng",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    applicable = cfg.get(\"applicable\") is True or bool(methods)",
+   "moi": "    applicable = cfg.get(\"applicable\") is True",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-MAU-THUAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] applicable=false mà có methodology ⇒ lỗi mâu thuẫn",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    if cfg.get(\"applicable\") is False and methods:",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-CHUA-CHON",
+   "chot": "[khoá hệ G2 — phụ thuộc] applicable=true mà chưa chọn methodology ⇒ lỗi",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    if not methods:\n        unknown.append(",
+   "moi": "    if False:\n        unknown.append(",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-STAGE",
+   "chot": "[khoá hệ G2 — phụ thuộc] G2 đòi trường G2 (không phải trường G1)",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    required = dict(COMMON_G1_FIELDS if stage == \"G1\" else COMMON_G2_FIELDS)",
+   "moi": "    required = dict(COMMON_G1_FIELDS)",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-METHOD-FIELDS",
+   "chot": "[khoá hệ G2 — phụ thuộc] Mỗi methodology thêm trường riêng của nó",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        required.update(method_fields[method])",
+   "moi": "        pass",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-ERRORS",
+   "chot": "[khoá hệ G2 — phụ thuộc] Lỗi khai báo (không chỉ thiếu trường) cũng BLOCK",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "        \"status\": \"BLOCK\" if missing or errors else \"PASS\",",
+   "moi": "        \"status\": \"BLOCK\" if missing else \"PASS\",",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-UNKNOWN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Methodology lạ ⇒ lỗi",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    unknown = sorted(methods - METHODS)",
+   "moi": "    unknown = []",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-CHUOI",
+   "chot": "[khoá hệ G2 — phụ thuộc] methodologies là một chuỗi ⇒ coi là một phần tử",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    if isinstance(raw_methods, str):\n        raw_methods = [raw_methods]",
+   "moi": "    if isinstance(raw_methods, str):\n        pass",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-LOWER",
+   "chot": "[khoá hệ G2 — phụ thuộc] methodology không phân biệt hoa/thường",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    methods = {str(item).strip().lower() for item in raw_methods if str(item).strip()}",
+   "moi": "    methods = {str(item).strip() for item in raw_methods if str(item).strip()}",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-A2X-GIAO",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chỉ lấy trường của methodology hợp lệ (lạ ⇒ lỗi, không sập)",
+   "tep": "tools/annex2_quality_gate.py",
+   "cu": "    for method in methods & METHODS:",
+   "moi": "    for method in methods:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-SAI-FN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Nhận diện căn cứ miễn đồng thuận SAI đã biết (TT43 Điều 15, Helsinki §29)",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "    return any(d in (van_ban or \"\") for d in DAU_HIEU_CAN_CU_SAI)",
+   "moi": "    return False",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-SAI-DAU-HIEU",
+   "chot": "[khoá hệ G2 — phụ thuộc] Đủ ba dấu hiệu căn cứ sai",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "DAU_HIEU_CAN_CU_SAI = (\"Điều 15\", \"§29\", \"§ 29\")",
+   "moi": "DAU_HIEU_CAN_CU_SAI = (\"§ 29\",)",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-DL-SAI-FN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Nhận diện căn cứ SAI về thông báo vi phạm dữ liệu (NĐ 356 Điều 23)",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "    return [d for d in DAU_HIEU_CAN_CU_LUU_TRU_SAI + DAU_HIEU_CAN_CU_VI_PHAM_SAI if d in (van_ban or \"\")]",
+   "moi": "    return [d for d in DAU_HIEU_CAN_CU_LUU_TRU_SAI if d in (van_ban or \"\")]",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-LUU-TRU-SAI",
+   "chot": "[khoá hệ G2 — phụ thuộc] Nhận diện căn cứ lưu trữ SAI (TT38/2018 cả hai cách viết)",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "DAU_HIEU_CAN_CU_LUU_TRU_SAI = (\"TT38/2018\", \"38/2018/TT-BYT\")",
+   "moi": "DAU_HIEU_CAN_CU_LUU_TRU_SAI = (\"TT38/2018\",)",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-HELSINKI-32",
+   "chot": "[khoá hệ G2 — phụ thuộc] Căn cứ miễn đồng thuận là Helsinki 2024 §32",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "bản sửa đổi tháng 10/2024) §32 (dữ liệu",
+   "moi": "bản sửa đổi tháng 10/2024) §29 (dữ liệu",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-TT43-D7",
+   "chot": "[khoá hệ G2 — phụ thuộc] Căn cứ miễn đồng thuận là TT43/2024 Điều 7 khoản 1 điểm b",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "Thông tư 43/2024/TT-BYT, Điều 7 khoản 1 điểm b (Hội đồng",
+   "moi": "Thông tư 43/2024/TT-BYT, Điều 15 (Hội đồng",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-NGAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Căn cứ rút gọn một dòng cũng đúng TT43 Điều 7 khoản 1 điểm b",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "    \"TT43/2024/TT-BYT Điều 7 khoản 1 điểm b\"\n)",
+   "moi": "    \"TT43/2024/TT-BYT Điều 15\"\n)",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-RUT-GON",
+   "chot": "[khoá hệ G2 — phụ thuộc] Thẩm định rút gọn chỉ cho nguy cơ tối thiểu — TT43 Điều 16 khoản 6",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "Điều 16 khoản 6: thẩm định",
+   "moi": "Điều 16 khoản 5: thẩm định",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-72H",
+   "chot": "[khoá hệ G2 — phụ thuộc] Thông báo vi phạm dữ liệu chậm nhất 72 giờ — Luật 91/2025 Điều 23 khoản 1",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "chậm nhất 72 giờ kể từ khi phát hiện \"",
+   "moi": "chậm nhất 24 giờ kể từ khi phát hiện \"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-ND356-D28",
+   "chot": "[khoá hệ G2 — phụ thuộc] Nội dung thông báo vi phạm theo NĐ 356/2025 Điều 28",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "NOI_DUNG_THONG_BAO_VI_PHAM = \"nội dung thông báo theo Nghị định 356/2025/NĐ-CP, Điều 28\"",
+   "moi": "NOI_DUNG_THONG_BAO_VI_PHAM = \"nội dung thông báo theo Nghị định 356/2025/NĐ-CP, Điều 23\"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-CIOMS-III",
+   "chot": "[khoá hệ G2 — phụ thuộc] Đủ ba điều kiện CIOMS 2016 Hướng dẫn 10",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "    (\"iii_nguy_co_toi_thieu\", \"(iii) Nguy cơ không vượt mức tối thiểu đối với người tham gia và nhóm của họ\"),\n",
+   "moi": "    # (iii) bỏ\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-CC-VAN-BAN-NOP",
+   "chot": "[khoá hệ G2 — phụ thuộc] Văn bản nộp viết «đoạn» thay «§»",
+   "tep": "tools/can_cu_dao_duc.py",
+   "cu": "CAN_CU_MIEN_DONG_THUAN_VAN_BAN_NOP = CAN_CU_MIEN_DONG_THUAN.replace(\"§\", \"đoạn \")",
+   "moi": "CAN_CU_MIEN_DONG_THUAN_VAN_BAN_NOP = CAN_CU_MIEN_DONG_THUAN",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-CHU-CAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Ô chờ điền «[CẦN…]» không phải dữ kiện đã khai",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "    if not s or \"[CẦN\" in s.upper() or s.upper().startswith(\"[TO BE\"):",
+   "moi": "    if not s:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-CHU-TOBE",
+   "chot": "[khoá hệ G2 — phụ thuộc] Ô chờ điền «[TO BE…]» không phải dữ kiện đã khai",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "    if not s or \"[CẦN\" in s.upper() or s.upper().startswith(\"[TO BE\"):",
+   "moi": "    if not s or \"[CẦN\" in s.upper():",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-TAI-TRO-VANG",
+   "chot": "[khoá hệ G2 — phụ thuộc] Vắng external_funding ⇒ None (giữ ô khai), không suy «không có tài trợ»",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "        \"tai_tro_ngoai\": ngoai if isinstance(ngoai, bool) else None,",
+   "moi": "        \"tai_tro_ngoai\": ngoai if isinstance(ngoai, bool) else False,",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-MUC-C",
+   "chot": "[khoá hệ G2 — phụ thuộc] Mục C chỉ in «Không có» khi đã khai external_funding=false",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "    khong = k.get(\"tai_tro_ngoai\") is False",
+   "moi": "    khong = not k.get(\"tai_tro_ngoai\")",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-MUC-D",
+   "chot": "[khoá hệ G2 — phụ thuộc] Mục D chỉ in «Không áp dụng» khi đã khai external_funding=false",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "(VAI_TRO_KHONG_TAI_TRO if k.get(\"tai_tro_ngoai\") is False else \"\")",
+   "moi": "(VAI_TRO_KHONG_TAI_TRO if not k.get(\"tai_tro_ngoai\") else \"\")",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-MUC-A-KHONG-TICH",
+   "chot": "[khoá hệ G2 — phụ thuộc] Mục A (tài chính cá nhân) không tích sẵn «Không có»",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "mỗi thành viên khai bản riêng):\\n\"\n    \"☐ Không có\\n\"",
+   "moi": "mỗi thành viên khai bản riêng):\\n\"\n    \"☑ Không có\\n\"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-MUC-B-KHONG-TICH",
+   "chot": "[khoá hệ G2 — phụ thuộc] Mục B (phi tài chính cá nhân) không tích sẵn «Không có»",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "người ký tự đánh dấu:\\n\"\n    \"☐ Không có\\n\"",
+   "moi": "người ký tự đánh dấu:\\n\"\n    \"☑ Không có\\n\"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-B2-KHONG-TICH",
+   "chot": "[khoá hệ G2 — phụ thuộc] Mục B2 chưa khai xung đột cơ cấu ⇒ không tích «Không có»",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "        return (dau + \"☐ Không có\\n\"",
+   "moi": "        return (dau + \"☑ Không có\\n\"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-COI-DON",
+   "chot": "[khoá hệ G2 — phụ thuộc] Đơn: chưa khai COI ⇒ ô khai, không bao giờ ghi «Không có»",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "khai đầy đủ ở Tài liệu 8\" if k.get(\"tom_tat\") else O_COI_DON",
+   "moi": "khai đầy đủ ở Tài liệu 8\" if k.get(\"tom_tat\") else \"Không có\"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-DE-CUONG",
+   "chot": "[khoá hệ G2 — phụ thuộc] Đề cương nộp không bao giờ cam kết «không có xung đột lợi ích»",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "        return [\"- Xung đột lợi ích: \" + ca_nhan[:1].upper() + ca_nhan[1:]]",
+   "moi": "        return [\"- Xung đột lợi ích: Nhóm nghiên cứu cam kết không có xung đột lợi ích.\"]",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-CHIA-SE-DOC",
+   "chot": "[khoá hệ G2 — phụ thuộc] Lựa chọn chia sẻ dữ liệu lạ ⇒ coi như chưa quyết",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "        \"chia_se\": dg.get(\"sharing_choice\") if dg.get(\"sharing_choice\") in CHIA_SE else \"\",",
+   "moi": "        \"chia_se\": dg.get(\"sharing_choice\") or \"\",",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-CHIA-SE-DONG",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chưa quyết chia sẻ dữ liệu ⇒ khuôn có ô chờ bác sĩ chọn",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "    if chon not in CHIA_SE:",
+   "moi": "    if not chon:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-CHIA-SE-TICH",
+   "chot": "[khoá hệ G2 — phụ thuộc] Đánh dấu ĐÚNG MỘT lựa chọn chia sẻ",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "    o = {c: \"☑\" if c == chon else \"☐\" for c in CHIA_SE}",
+   "moi": "    o = {c: \"☑\" for c in CHIA_SE}",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-NHAN-CAP",
+   "chot": "[khoá hệ G2 — phụ thuộc] Đọc «Phê duyệt quyền» từ chuỗi gộp khi không có «Cấp quyền»",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "        nhan_cap = \"Cấp quyền\" if quyen.get(\"Cấp quyền\") else \"Phê duyệt quyền\"",
+   "moi": "        nhan_cap = \"Cấp quyền\"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-PHAN-QUYEN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Phân quyền truy cập đọc từ chuỗi gộp DMP khi không có khoá riêng",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "        \"phan_quyen\": _chu(dg.get(\"access_rules\")) or quyen.get(\"Phân quyền truy cập\", \"\"),",
+   "moi": "        \"phan_quyen\": _chu(dg.get(\"access_rules\")),",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-HO-SO-KEM",
+   "chot": "[khoá hệ G2 — phụ thuộc] Hồ sơ kèm thêm chỉ nhận mục thật",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "        \"ho_so_kem\": [s for s in (_chu(x) for x in (kem if isinstance(kem, list) else [])) if s],",
+   "moi": "        \"ho_so_kem\": [s for s in (_chu(x) for x in (kem if isinstance(kem, list) else []))],",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-THOI-HAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chỉ in căn cứ thời hạn lưu khi thời hạn đã chốt",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "    if co_thoi_han:\n",
+   "moi": "    if True:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-XD-THE-NGUON",
+   "chot": "[khoá hệ G2 — phụ thuộc] Bỏ thẻ nguồn «(DMP …)» cuối chuỗi gộp",
+   "tep": "tools/xung_dot_loi_ich.py",
+   "cu": "    s = _THE_NGUON_CUOI_RE.sub(\"\", s).replace(\";;\", \";\")",
+   "moi": "    s = s.replace(\";;\", \";\")",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-CHU-CAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Khoá ngữ nghĩa chỉ là ô chờ điền ⇒ coi như vắng",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    if not cho_o and v.strip().upper().startswith(\"[CẦN\"):",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-CHO-O",
+   "chot": "[khoá hệ G2 — phụ thuộc] Văn bản đã soạn giữ cả ô sau phê duyệt hợp lệ",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    return {k: _chu(v, True) for k, v in ds.items() if k in KHOI and _chu(v, True)}",
+   "moi": "    return {k: _chu(v) for k, v in ds.items() if k in KHOI and _chu(v, True)}",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-KHOI-HOP-LE",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chỉ nhận khối đã soạn có tên hợp lệ",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "for k, v in ds.items() if k in KHOI and _chu(v, True)}",
+   "moi": "for k, v in ds.items() if _chu(v, True)}",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-KHOI-LA",
+   "chot": "[khoá hệ G2 — phụ thuộc] Báo tên khối gõ sai (không lặng lẽ bỏ qua)",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    return sorted(k for k in ds if k not in KHOI) if isinstance(ds, Mapping) else []",
+   "moi": "    return []",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-TRDS-SO",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chỉ nhận số trường WHO TRDS là chữ số",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "        if str(k).isdigit() and _chu(v, True):",
+   "moi": "        if _chu(v, True):",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-NGAY-DAO",
+   "chot": "[khoá hệ G2 — phụ thuộc] Ngày phiên bản đổi đúng YYYY-MM-DD ⇒ DD/MM/YYYY",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "f\"{m.group(3)}/{m.group(2)}/{m.group(1)}\"",
+   "moi": "f\"{m.group(2)}/{m.group(3)}/{m.group(1)}\"",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-NGAY-KHAI",
+   "chot": "[khoá hệ G2 — phụ thuộc] Ngày phiên bản đã khai thắng ngày chạy",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    v = _chu(_g2(meta).get(\"ngay_phien_ban\")) or str(run_date or \"\")[:10]",
+   "moi": "    v = str(run_date or \"\")[:10]",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-TEN-HD",
+   "chot": "[khoá hệ G2 — phụ thuộc] Tên ngắn Hội đồng bỏ phần tên bệnh viện",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    m = re.match(r\"(Hội đồng [^,]*?)(?:\\s+(?:Bệnh viện|Trường|Viện|Sở)\\b.*)?$\", s)",
+   "moi": "    m = re.match(r\"(Hội đồng [^,]*)$\", s)",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-NGUYEN-VAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Văn bản người soạn đi thẳng, không gộp khoảng trắng",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "            if not gon or not gop_khoang_trang:",
+   "moi": "            if not gop_khoang_trang:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-LONG-MA",
+   "chot": "[khoá hệ G2 — phụ thuộc] Mã giữ chỗ lồng nhau được thay hết",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "        for _ in range(5):",
+   "moi": "        for _ in range(1):",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-TRDS-CHI-TRUONG",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chỉ thay trường WHO TRDS đã soạn",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "        if m and int(m.group(1)) in ghi_de:",
+   "moi": "        if m:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-TRDS-BO-CU",
+   "chot": "[khoá hệ G2 — phụ thuộc] Thay trường WHO TRDS bỏ dòng giá trị cũ",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "            while j < len(dong) and dong[j].strip():\n                j += 1",
+   "moi": "            while False:\n                j += 1",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-DK-CHUA-TRA",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chưa từng tra đăng ký thật ⇒ không dựng kết quả «đã tra»",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    if not isinstance(ct, Mapping) or not ct.get(\"checked\"):",
+   "moi": "    if not isinstance(ct, Mapping):",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HG-THAN-VANG",
+   "chot": "[khoá hệ G2 — phụ thuộc] Không có TÀI LIỆU số đó ⇒ giữ nguyên văn bản",
+   "tep": "tools/ho_so_g2_da_soan.py",
+   "cu": "    if not m:\n        return van_ban\n    return van_ban[:m.start(2)]",
+   "moi": "    return van_ban[:m.start(2)]",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-KHOA-BB",
+   "chot": "[khoá hệ G2 — phụ thuộc] Thiếu khoá bắt buộc của JSON hồ sơ ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if k not in d_goc:\n            van_de.append(f\"THIẾU khoá bắt buộc: {k}\")",
+   "moi": "        if False:\n            van_de.append(f\"THIẾU khoá bắt buộc: {k}\")",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-XOR-ICF",
+   "chot": "[khoá hệ G2 — phụ thuộc] Có ĐÚNG MỘT trong ICF hoặc đơn miễn ICF",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if (d.get(\"icf\") is None) == (d.get(\"mien_icf\") is None):",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-LECH-TEN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Tên đề tài JSON lệch study_meta ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if title_thuc and _lay(d_goc, \"bia\", \"ten_de_tai\") not in (title_thuc, None):",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-MIEN-CO-ICF",
+   "chot": "[khoá hệ G2 — phụ thuộc] Xin miễn ICF mà JSON còn khối icf ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if g2.get(\"icf_waiver_requested\") and d.get(\"icf\") is not None:",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-KHONG-MIEN-CO-DON",
+   "chot": "[khoá hệ G2 — phụ thuộc] Không xin miễn mà JSON có đơn miễn ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if g2.get(\"icf_waiver_requested\") is False and d.get(\"mien_icf\") is not None:",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-A9",
+   "chot": "[khoá hệ G2 — phụ thuộc] Hồi cứu dữ liệu sẵn có mà Phụ lục 10/A9 «Không» ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if g2.get(\"recruitment_mode\") == \"RETROSPECTIVE_SECONDARY_DATA\" and a9 is False:",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-RUT-GON-A",
+   "chot": "[khoá hệ G2 — phụ thuộc] Phụ lục 10 «Có» ở A1–A6 ⇒ không được quy trình rút gọn",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if co_a:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-RUT-GON-C4",
+   "chot": "[khoá hệ G2 — phụ thuộc] Phụ lục 10 C4 thử nghiệm can thiệp ⇒ không được quy trình rút gọn",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if _lay(d, \"phu_luc_10\", \"phan_nam\", \"C4_thu_nghiem_thuoc_can_thiep\", \"gia_tri\") is True:",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-CIOMS",
+   "chot": "[khoá hệ G2 — phụ thuộc] Đơn miễn chưa lập luận đủ ba điều kiện CIOMS ⇒ còn việc",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if thieu_dk:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-TRUNG-THUC",
+   "chot": "[khoá hệ G2 — phụ thuộc] Cờ «dữ liệu xác định được» khai sai sự thật ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if co_xd is True and co_json is False:",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-CO-CHUA-XAC-NHAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Cờ «dữ liệu xác định được» chưa xác nhận ⇒ còn việc",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if co_json is None:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-TIEP-XUC",
+   "chot": "[khoá hệ G2 — phụ thuộc] Có tiếp xúc người tham gia ⇒ còn việc kiểm điều kiện (i)",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if _lay(mi, \"co_do\", \"co_tiep_xuc_nguoi_tham_gia\") is True:",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-DAU-NGUON",
+   "chot": "[khoá hệ G2 — phụ thuộc] Nguồn đã chốt đổi sau lượt trích ⇒ còn việc trích lại",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if dau_cu and dau_cu != n_chung.dau_nguon():",
+   "moi": "    if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-LECH-DOI-CHIEU",
+   "chot": "[khoá hệ G2 — phụ thuộc] Lệch đối chiếu đề cương ↔ G2 ↔ hồ sơ ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if lech:\n        van_de.append(",
+   "moi": "    if False:\n        van_de.append(",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-CU-HON",
+   "chot": "[khoá hệ G2 — phụ thuộc] Word cũ hơn JSON ⇒ chưa sạch",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    cu_hon = [p.name for p in word_docs if p.stat().st_mtime < moc_json]",
+   "moi": "    cu_hon = []",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-THIEU-TEP",
+   "chot": "[khoá hệ G2 — phụ thuộc] Thiếu tệp Word bắt buộc ⇒ còn việc",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if not _tep_hien_co(thu_muc_hdd, mau_glob):",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-DAU-NOI-BO",
+   "chot": "[khoá hệ G2 — phụ thuộc] Word còn dấu nội bộ chưa giải ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        if HSC.DAU_DANH_DAU.search(van_ban):",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-DAU-VET",
+   "chot": "[khoá hệ G2 — phụ thuộc] Word mang dấu vết máy ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if dau_vet:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-MARKDOWN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Phiếu thu thập còn cú pháp markdown thô ⇒ vấn đề",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "            if tho:\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-MA-CON-CAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] Ô «[CẦN» còn trong Word ⇒ mã 1",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if van_de or con_viec or so_can > 0 or can_trong_word > 0 or not word_docs or cu_hon:",
+   "moi": "    if van_de or con_viec or so_can > 0 or not word_docs or cu_hon:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-MA-VAN-DE",
+   "chot": "[khoá hệ G2 — phụ thuộc] Có vấn đề ⇒ mã 1",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "    if van_de or con_viec or so_can > 0 or can_trong_word > 0 or not word_docs or cu_hon:",
+   "moi": "    if con_viec or so_can > 0 or can_trong_word > 0 or not word_docs or cu_hon:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-HD-MA-CHUA-TRICH",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chưa trích ⇒ KHÔNG ĐO ĐƯỢC (mã 2), không xanh",
+   "tep": "tools/ho_so_hdd_bvqy175.py",
+   "cu": "        return 2\n    d_goc = json.loads",
+   "moi": "        return 0\n    d_goc = json.loads",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-QC-CO",
+   "chot": "[khoá hệ G2 — phụ thuộc] Phụ lục 11 «Thử nghiệm lâm sàng» Có ⇒ thuộc Điều 6 khoản 1 điểm a",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    if qc is True:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-C4-CO",
+   "chot": "[khoá hệ G2 — phụ thuộc] C4 Có mà Phụ lục 11 chưa khai ⇒ chưa xác định (không đoán)",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    if c4 is True:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-C4-KHONG",
+   "chot": "[khoá hệ G2 — phụ thuộc] C4 Không ⇒ không thuộc phạm vi thử nghiệm",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    if c4 is False:\n        return False, \"Phụ lục 10 C4",
+   "moi": "    if False:\n        return False, \"Phụ lục 10 C4",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-GIA-TRI-BOOL",
+   "chot": "[khoá hệ G2 — phụ thuộc] Câu trả lời Có/Không chỉ nhận bool; khác bool ⇒ chưa khai",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    return v if isinstance(v, bool) else None",
+   "moi": "    return bool(v) if v is not None else None",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-QD-CHUA-CO",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chưa có quyết định chấp thuận ⇒ dữ kiện cần nhập, không tự ghi",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "        \"quyet_dinh_chap_thuan\": qd or HSC.can_nhap(",
+   "moi": "        \"quyet_dinh_chap_thuan\": qd or \"Đã chấp thuận\" or HSC.can_nhap(",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-KHOA-DL",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chưa khoá dữ liệu ⇒ không ghi «đã khoá»",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    du_lieu_khoa = (f\"Cơ sở dữ liệu đã khoá ngày {khoa}.\" if HSC.co(khoa) else",
+   "moi": "    du_lieu_khoa = (f\"Cơ sở dữ liệu đã khoá ngày {khoa}.\" if True else",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-VET-TRANG-THAI",
+   "chot": "[khoá hệ G2 — phụ thuộc] Nhãn trạng thái máy trong văn bản nộp ⇒ dấu vết máy",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    ra += [f\"nhãn trạng thái máy «{m.group(0)}»\" for m in _NHAN_TRANG_THAI_MAY.finditer(van)]",
+   "moi": "    ra += []",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-SC-VET-CAN",
+   "chot": "[khoá hệ G2 — phụ thuộc] «[CẦN …]» còn trong văn bản nộp ⇒ dấu vết máy",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "    ra += [\"dấu nội bộ «[CẦN …]»\"] if \"[CẦN\" in van else []",
+   "moi": "    ra += []",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-RONG",
+   "chot": "[khoá hệ G2 — phụ thuộc] Truy vấn rỗng ⇒ «chưa tra», không gọi mạng",
+   "tep": "tools/trial_registry.py",
+   "cu": "    if not term:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-MOCK",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chế độ dữ liệu giả ⇒ bỏ tra, không bịa",
+   "tep": "tools/trial_registry.py",
+   "cu": "        if getattr(settings, \"use_mock_sources\", False):",
+   "moi": "        if False:",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-CHECKED-INT",
+   "chot": "[khoá hệ G2 — phụ thuộc] Chỉ «đã tra» khi tổng số là số nguyên thật",
+   "tep": "tools/trial_registry.py",
+   "cu": "        out[\"checked\"] = isinstance(out[\"n_trials\"], int)",
+   "moi": "        out[\"checked\"] = True",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-RESET",
+   "chot": "[khoá hệ G2 — phụ thuộc] Lỗi giữa hai lệnh gọi ⇒ n_trials về None",
+   "tep": "tools/trial_registry.py",
+   "cu": "        out[\"n_trials\"] = None\n        out[\"n_active\"] = None",
+   "moi": "        out[\"n_active\"] = None",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-BANG-CHUA-TRA",
+   "chot": "[khoá hệ G2 — phụ thuộc] Bảng prior art: chưa tra ⇒ nói chưa tra, không «0 hồ sơ»",
+   "tep": "tools/trial_registry.py",
+   "cu": "    if not registry.get(\"checked\"):\n        return (",
+   "moi": "    if False:\n        return (",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-REFS-CHUA-TRA",
+   "chot": "[khoá hệ G2 — phụ thuộc] Trích prior art: chưa tra ⇒ nhãn chưa tra",
+   "tep": "tools/trial_registry.py",
+   "cu": "    if not registry.get(\"checked\"):\n        return f\"[{NOT_CHECKED_LABEL}",
+   "moi": "    if False:\n        return f\"[{NOT_CHECKED_LABEL}",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-CONSOLE-CHUA-TRA",
+   "chot": "[khoá hệ G2 — phụ thuộc] Tóm tắt dòng lệnh: chưa tra ⇒ nói chưa tra",
+   "tep": "tools/trial_registry.py",
+   "cu": "    if not registry.get(\"checked\"):\n        return [",
+   "moi": "    if False:\n        return [",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-CP-N",
+   "chot": "[khoá hệ G2 — phụ thuộc] Checkpoint: chưa tra ⇒ n_trials None (không phải 0)",
+   "tep": "tools/trial_registry.py",
+   "cu": "        \"n_trials\": registry.get(\"n_trials\") if checked else None,",
+   "moi": "        \"n_trials\": registry.get(\"n_trials\") or 0,",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-CP-LOI",
+   "chot": "[khoá hệ G2 — phụ thuộc] Checkpoint: chưa tra ⇒ ghi lý do lỗi",
+   "tep": "tools/trial_registry.py",
+   "cu": "        \"error\": None if checked else (registry.get(\"error\") or \"không rõ\"),",
+   "moi": "        \"error\": None,",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
+   "ma": "G2P-TR-CP-VIEC",
+   "chot": "[khoá hệ G2 — phụ thuộc] Checkpoint: chưa tra ⇒ có việc tự tra trước khi nộp",
+   "tep": "tools/trial_registry.py",
+   "cu": "        \"pending_action\": None if checked else (",
+   "moi": "        \"pending_action\": None if True else (",
+   "test": "tests/test_g2_khoa_he_phu_thuoc_20261208.py"
+  },
+  {
    "ma": "G10M-MUC-DICH-HOP-LE",
    "chot": "[G10] mục đích ngoài danh mục ⇒ coi là chưa chọn (đòi đủ G0–G9)",
    "tep": "tools/g10_quality_gate.py",
