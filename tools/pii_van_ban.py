@@ -40,6 +40,13 @@ _NHAN_CHAT = ("tên bệnh nhân", "họ tên", "họ và tên", "ngày sinh", "
 _TIEN_TO_HOC_THUAT = re.compile(r"(?:pmid|pmcid|nct|doi|isbn|issn|irb|ethics|hđđđ|đăng ký|registration)[\s:#./-]*$",
                                 re.IGNORECASE)
 
+# 08/12/2026 (gói ký G0 C1a, G0-HUMAN-09): DOI KHÔNG BAO GIỜ là PII. Chuẩn G0-2026.2 buộc ghi nguồn bộ kết cục cốt lõi
+# là PMID/DOI/URL trong gate_params.G0, mà hậu tố DOI Springer «10.1186/s41687-026-01159-1» khớp mẫu số điện thoại
+# («026-01159-1») ⇒ G0-AUTO-07 BLOCK oan; tiền tố «doi:» không cứu được vì số nằm GIỮA hậu tố (miễn tiền tố học thuật
+# chỉ xét chữ đứng ngay trước). Che cả chuỗi DOI (cú pháp Crossref khuyến nghị: 10.<4–9 số>/<ký tự an toàn>) bằng «x»
+# trước khi quét; số điện thoại/email/căn cước đứng CẠNH DOI (cách bằng khoảng trắng/dấu chấm phẩy) vẫn bị bắt.
+_DOI = re.compile(r"(?<![\d.])10\.\d{4,9}/[-._;()/:A-Za-z0-9]+")
+
 # Số tiền (kinh phí «150000000 đồng») không phải số căn cước.
 _HAU_TO_TIEN = re.compile(r"\s*(?:đ\b|đồng|vnđ|vnd|usd|\$)", re.IGNORECASE)
 
@@ -122,6 +129,7 @@ def quet_pii_van_ban(van_ban: Any, *, che_do: str = CHAT, mien: Iterable[str] = 
     vb = _van_ban(van_ban)
     if not vb.strip():
         return []
+    vb = _DOI.sub(lambda m: "x" * len(m.group(0)), vb)
     mien_set = {unicodedata.normalize("NFC", str(m)).strip() for m in mien if str(m or "").strip()}
     ra: List[PhatHienPII] = []
     da_thay: set = set()
