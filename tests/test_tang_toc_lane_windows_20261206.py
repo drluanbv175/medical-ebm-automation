@@ -105,6 +105,27 @@ def test_dong_ho_ao_khong_cho_that_ma_van_ghi_dung_khoang_gian(monkeypatch):
     assert da_ngu() == pytest.approx(sum(ngu))
 
 
+@pytest.mark.parametrize("goc", [4094.5, 4095.0, 1_048_575.0])
+def test_dong_ho_ao_chinh_xac_khi_gio_that_dung_yen_quanh_luy_thua_2(monkeypatch, goc):
+    """Hồi quy CI Windows PR y khoa #578 (09/12/2026): lượt ngủ ra 0.5000000000004547 > 0,5.
+
+    Giả đúng đồng hồ Windows (GetTickCount64): bội số 1 ms, ĐỨNG YÊN giữa các lần gọi, giá trị cỡ thời gian máy đã chạy
+    ngay dưới một lũy thừa 2 (4096 s ≈ phút 67 của lane; 2²⁰ s cho máy chạy lâu). Trước bản sửa fixture: 248/2000 mốc
+    quanh 4095 s cho [0.5, 0.5000000000004547]. Khoảng giãn nhị phân phải ra ĐÚNG 0,5 ở mọi mốc — so bằng `==`, không
+    dung sai: lệch 1 ulp ở đây là lỗi của đồng hồ ảo, không phải của mã giãn nhịp.
+    """
+    for i in range(1000):
+        t = round(goc + i * 0.001, 3)
+        with monkeypatch.context() as mp:
+            mp.setattr(time, "monotonic", lambda t=t: t)
+            ngu: list = []
+            gan_dong_ho_ao(mp, ngu)
+            url = "https://api.vi-du-luy-thua-2.test/a"
+            for _ in range(3):
+                http_mod._throttle(url, 0.5)
+            assert ngu == [0.5, 0.5], (t, ngu)
+
+
 # ════════════════════════════════════════════════════════════════════════════
 # 3. Đệm cây import theo tệp: nhanh, nhưng tệp sửa thì phải đo lại
 # ════════════════════════════════════════════════════════════════════════════

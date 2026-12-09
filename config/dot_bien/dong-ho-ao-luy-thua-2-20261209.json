@@ -1,0 +1,13 @@
+{
+  "ghi_chu": "Mảnh 09/12/2026 (PR #578, sửa CI Windows): đồng hồ ảo của test lượng tử hoá giờ thật về lưới 2⁻²⁰ s để khoảng giãn nhị phân luôn chính xác khi giờ máy (GetTickCount64, đứng yên giữa các lần gọi) nằm ngay dưới một lũy thừa 2; trước sửa: lượt ngủ 0.5000000000004547.",
+  "dot_bien": [
+    {
+      "ma": "LANE-DONG-HO-AO-LUOI",
+      "chot": "[lane Windows] đồng hồ ảo lượng tử hoá giờ thật về lưới 2⁻²⁰ s — giãn nhịp 0,5 s chính xác quanh mốc 4096 s",
+      "tep": "tests/dong_ho_ao.py",
+      "cu": "        return math.floor(that() * _BUOC_MOI_GIAY) / _BUOC_MOI_GIAY + lech[0]",
+      "moi": "        return that() + lech[0]",
+      "test": "tests/test_tang_toc_lane_windows_20261206.py"
+    }
+  ]
+}
