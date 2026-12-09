@@ -1293,6 +1293,12 @@ def evaluate_g8_quality(
     ({status, evidence}), vắng ⇒ «không đo được», không bao giờ đạt (G8-06); `attestation_g2` — attestation đã ký trong
     gói G2 khi G2 đã duyệt, nguồn THẨM QUYỀN cho mã/ngày đăng ký (G8-07)."""
     g8 = _g8_meta(meta)
+    # 08/12/2026 (G2 phân loại thử nghiệm): lời khai «có phân bổ tiến cứu vào can thiệp» đọc qua MỘT nguồn với G2 và
+    # kiểm nhất quán — khoá chuẩn gate_params.G1.interventional, lùi về khoá cũ G8; hai nơi ngược nhau ⇒ True (chiều an
+    # toàn, G2 báo REVIEW). Chỉ ghi đè khi CÓ lời khai, để G8 không mất lời khai cũ.
+    _khai_ct, _ = BTTK.khai_can_thiep(meta)
+    if _khai_ct is not None:
+        g8 = {**g8, "interventional": _khai_ct}
     # LƯU Ý (G8-F5, MEDIUM DOWNSTREAM_CONTRACT_RISK): design_code ở đây KHÔNG
     # đến từ G8_checkpoint.json (write_g8_checkpoint() trong run_g8_auto.py
     # không bao giờ ghi khóa "design_code") — luôn rơi về g2_checkpoint, khác

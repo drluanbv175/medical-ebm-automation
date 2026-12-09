@@ -379,6 +379,19 @@ def dien_phan_rct(text: str) -> str:
     return text[:dau] + khoi + text[cuoi:]
 
 
+def dien_muc_19(text: str) -> str:
+    """Điền mọi ô của §19 (mục Gamble 2017/Hiemstra 2019 — bắt buộc với RCT và quan sát từ 08/12/2026) như người thật;
+    SAP không có §19 (thiết kế ngoài phạm vi) ⇒ giữ nguyên."""
+    import re
+
+    if "### §19" not in text:
+        return text
+    dau = text.index("### §19")
+    cuoi = text.index("## PHẦN 4", dau)
+    khoi = re.sub(r"\[CẦN[^\]]*\]", "Đã khai theo đề cương (không có mục đặc biệt)", text[dau:cuoi])
+    return text[:dau] + khoi + text[cuoi:]
+
+
 # Ô có NỘI DUNG mà bộ chấm kiểm (EPV/VIF ở §5, phần mềm+seed ở §10, đa so sánh ở §8, kết cục chính ở §2) điền theo
 # NHÃN dòng; mọi ô còn lại của PHẦN 3 điền câu trung tính. Theo MẪU (không chuỗi cố định) để bền với vn_prose_style.
 _DIEN_THEO_NHAN = (

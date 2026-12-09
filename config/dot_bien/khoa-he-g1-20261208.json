@@ -1,0 +1,869 @@
+{
+ "ghi_chu": "Mảnh khoá hệ cổng G1 (08/12/2026, PR yk #568): 108 đột biến G1M-* phủ bộ chấm g1_quality_gate (luật AUTO/HUMAN, nhãn nháp riêng G1, dấu vân tay, guardrail R1–R7) và run_g1_auto; mỗi mục bị bắt bởi tests/test_g1_khoa_he_dot_bien_20261208.py hoặc test G1 sẵn có. Ba mục G1 cũ (G1-DAU-VAN-TAY, KC-ITS-G1-NHAN, PT-A2-GRRAS) vẫn ở tệp gốc.",
+ "dot_bien": [
+  {
+   "ma": "G1M-AUTO00-GUARD",
+   "chot": "[khoá hệ G1] AUTO-00 guardrail bẩn ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if guardrail_passed else \"BLOCK\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-NGUON-LOI",
+   "chot": "[khoá hệ G1] AUTO-01 G0 chấm sống LỖI vẫn đi nhánh sống (không rơi về bản lưu PASS)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "g0_song.get(\"nguon\") in (CS.NGUON_SONG, CS.NGUON_LOI):",
+   "moi": "g0_song.get(\"nguon\") in (CS.NGUON_SONG,):",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-SONG-BLOCK",
+   "chot": "[khoá hệ G1] AUTO-01 G0 sống BLOCKED ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "g0_status, g0_evidence = \"BLOCK\", f\"G0 chấm sống=BLOCKED{luu_khac}\"",
+   "moi": "g0_status, g0_evidence = \"REVIEW\", f\"G0 chấm sống=BLOCKED{luu_khac}\"",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-KHONG-DO",
+   "chot": "[khoá hệ G1] AUTO-01 G0 không đo được ≠ đạt",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "g0_status, g0_evidence = \"REVIEW\", f\"G0 KHÔNG ĐO ĐƯỢC",
+   "moi": "g0_status, g0_evidence = \"PASS\", f\"G0 KHÔNG ĐO ĐƯỢC",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-SONG-NHAP",
+   "chot": "[khoá hệ G1] AUTO-01 G0 sống còn nháp ⇒ REVIEW (dù bản lưu PASS)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            g0_status = \"REVIEW\"\n            g0_evidence = f\"G0 chấm sống=",
+   "moi": "            g0_status = \"PASS\"\n            g0_evidence = f\"G0 chấm sống=",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-CHUA-G0",
+   "chot": "[khoá hệ G1] AUTO-01 chưa có G0 ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        g0_status = \"REVIEW\"\n        g0_evidence = \"Chưa có G0",
+   "moi": "        g0_status = \"PASS\"\n        g0_evidence = \"Chưa có G0",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-LUU-BLOCK",
+   "chot": "[khoá hệ G1] AUTO-01 G0 lưu BLOCKED ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        g0_status = \"BLOCK\"\n        g0_evidence = \"G0 quality contract đang BLOCKED\"",
+   "moi": "        g0_status = \"REVIEW\"\n        g0_evidence = \"G0 quality contract đang BLOCKED\"",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-LUU-NHAP",
+   "chot": "[khoá hệ G1] AUTO-01 G0 lưu chưa CONFIRMED ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        g0_status = \"REVIEW\"\n        g0_evidence = (\n            f\"G0 quality_gate={g0_quality_status}; \"",
+   "moi": "        g0_status = \"PASS\"\n        g0_evidence = (\n            f\"G0 quality_gate={g0_quality_status}; \"",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-KIEU-CU",
+   "chot": "[khoá hệ G1] AUTO-01 G0 kiểu cũ (chưa có hợp đồng chất lượng) ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        g0_status = \"REVIEW\"\n        g0_evidence = \"G0 kiểu cũ",
+   "moi": "        g0_status = \"PASS\"\n        g0_evidence = \"G0 kiểu cũ",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-GUARD-BAN",
+   "chot": "[khoá hệ G1] AUTO-01 G0 guardrail bẩn ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        g0_status = \"BLOCK\"\n        g0_evidence = \"Có checkpoint G0 nhưng guardrail chưa đạt\"",
+   "moi": "        g0_status = \"REVIEW\"\n        g0_evidence = \"Có checkpoint G0 nhưng guardrail chưa đạt\"",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO01-IS-TRUE",
+   "chot": "[khoá hệ G1] AUTO-01 guardrail G0 kiểu cũ phải là True thật (chuỗi «false» không tính)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "isinstance(g0_guard, Mapping) and g0_guard.get(\"passed\") is True",
+   "moi": "isinstance(g0_guard, Mapping) and bool(g0_guard.get(\"passed\"))",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02-CANON",
+   "chot": "[khoá hệ G1] AUTO-02 mã thiết kế ngoài vocabulary ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if canonical_ok else \"BLOCK\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02C-PIN",
+   "chot": "[khoá hệ G1] AUTO-02c pin bị từ chối ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"BLOCK\" if pin_tu_choi else \"PASS\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02E-KHOI",
+   "chot": "[khoá hệ G1] AUTO-02e đề tài hỗn hợp luôn được chấm",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    if _HH.khoi(meta):\n        loi_hh = _HH.kiem(meta)",
+   "moi": "    if False:\n        loi_hh = _HH.kiem(meta)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02E-LOI",
+   "chot": "[khoá hệ G1] AUTO-02e GRAMMS thiếu ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            \"BLOCK\" if loi_hh else \"PASS\",\n",
+   "moi": "            \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02F-KHOI",
+   "chot": "[khoá hệ G1] AUTO-02f biến thể thiết kế luôn được chấm",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    if _BT.khoi(meta):\n        loi_bt = _BT.kiem(meta, internal)",
+   "moi": "    if False:\n        loi_bt = _BT.kiem(meta, internal)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02F-LOI",
+   "chot": "[khoá hệ G1] AUTO-02f biến thể thiếu yếu tố ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            \"BLOCK\" if loi_bt else \"PASS\",\n",
+   "moi": "            \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02D-HOP-LE",
+   "chot": "[khoá hệ G1] AUTO-02d thiết kế ngoài nhóm của loại câu hỏi không được PASS",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    elif internal in hop_le:\n        tk_status, tk_evidence = \"PASS\"",
+   "moi": "    elif True:\n        tk_status, tk_evidence = \"PASS\"",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02D-PI-GHIM",
+   "chot": "[khoá hệ G1] AUTO-02d PI đã ghim thiết kế ngoài nhóm ⇒ REVIEW (giải trình)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        tk_status = \"REVIEW\"\n        tk_evidence = (f\"thiết kế «{internal}» (PI đã ghim)",
+   "moi": "        tk_status = \"PASS\"\n        tk_evidence = (f\"thiết kế «{internal}» (PI đã ghim)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02D-MAY-SUY",
+   "chot": "[khoá hệ G1] AUTO-02d máy suy trái loại câu hỏi ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        tk_status = \"BLOCK\"\n        tk_evidence = (f\"thiết kế «{internal}» do MÁY suy",
+   "moi": "        tk_status = \"REVIEW\"\n        tk_evidence = (f\"thiết kế «{internal}» do MÁY suy",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02D-DAU-NGUOI",
+   "chot": "[khoá hệ G1] AUTO-02d chỉ ghim CÓ DẤU NGƯỜI mới hạ BLOCK xuống REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    pi_da_ghim = ghim_02d_co_dau and _present(ghim_02d) and",
+   "moi": "    pi_da_ghim = _present(ghim_02d) and",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02B-KHAI",
+   "chot": "[khoá hệ G1] AUTO-02b RCT chưa khai annex2.applicable ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "{\"BLOCK\": \"BLOCK\", \"NEEDS_DECLARATION\": \"REVIEW\"}",
+   "moi": "{\"BLOCK\": \"BLOCK\", \"NEEDS_DECLARATION\": \"PASS\"}",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO02B-BLOCK",
+   "chot": "[khoá hệ G1] AUTO-02b Annex 2 lỗi ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "{\"BLOCK\": \"BLOCK\", \"NEEDS_DECLARATION\": \"REVIEW\"}",
+   "moi": "{\"BLOCK\": \"REVIEW\", \"NEEDS_DECLARATION\": \"REVIEW\"}",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO03",
+   "chot": "[khoá hệ G1] AUTO-03 chuẩn báo cáo lệch thiết kế ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if reporting_ok else \"BLOCK\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO03-DU-TOKEN",
+   "chot": "[khoá hệ G1] AUTO-03 phải đủ MỌI token (định tính: COREQ và SRQR)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "reporting_ok = bool(expected_tokens) and all(",
+   "moi": "reporting_ok = bool(expected_tokens) and any(",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO03B",
+   "chot": "[khoá hệ G1] AUTO-03b chuẩn đề cương lệch thiết kế ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if protocol_ok else \"BLOCK\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO03B-CANON",
+   "chot": "[khoá hệ G1] AUTO-03b thiết kế không token riêng phải khớp chuẩn đề cương canon",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        protocol_ok = bool(protocol) and protocol.casefold() == official_protocol.casefold()",
+   "moi": "        protocol_ok = bool(protocol)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04",
+   "chot": "[khoá hệ G1] AUTO-04 thiết kế mơ hồ ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"REVIEW\" if ambiguous else \"PASS\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04B-NGUONG",
+   "chot": "[khoá hệ G1] AUTO-04b ngưỡng 7 nhóm sai lệch cho thiết kế định lượng",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    _DEFAULT_MIN_BIAS_CONTROLS = 7",
+   "moi": "    _DEFAULT_MIN_BIAS_CONTROLS = 6",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04B-PHUONG-AN",
+   "chot": "[khoá hệ G1] AUTO-04b thiếu phương án thay thế ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        not alternatives_complete\n        or not bias_ok",
+   "moi": "        not bias_ok",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04B-MO-HO-LY-DO",
+   "chot": "[khoá hệ G1] AUTO-04b mơ hồ mà chưa có lý do nháp ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        or (ambiguous and not draft_rationale_present)",
+   "moi": "        or False",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04B-MO-HO",
+   "chot": "[khoá hệ G1] AUTO-04b mơ hồ ⇒ REVIEW (PI chọn phương án)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    elif ambiguous:\n        design_comparison_status = \"REVIEW\"",
+   "moi": "    elif ambiguous:\n        design_comparison_status = \"PASS\"",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04B-LY-DO",
+   "chot": "[khoá hệ G1] AUTO-04b thiếu lý do chọn ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    elif not primary_present or not rationale_present:",
+   "moi": "    elif not primary_present:",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04C-KHUON",
+   "chot": "[khoá hệ G1] AUTO-04c khuôn phân tích sai thiết kế ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"BLOCK\" if method_conflicts or ghep_tt == \"BLOCK\" else \"PASS\",",
+   "moi": "        \"BLOCK\" if ghep_tt == \"BLOCK\" else \"PASS\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04C-GHEP",
+   "chot": "[khoá hệ G1] AUTO-04c kiểu ghép bệnh–chứng sai ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"BLOCK\" if method_conflicts or ghep_tt == \"BLOCK\" else \"PASS\",",
+   "moi": "        \"BLOCK\" if method_conflicts else \"PASS\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO04C-HOA-THUONG",
+   "chot": "[khoá hệ G1] AUTO-04c khớp khuôn không phân biệt hoa/thường",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        if pattern.casefold() in a2_text.casefold():",
+   "moi": "        if pattern in a2_text:",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-GHEP-CHUA-CHOT",
+   "chot": "[khoá hệ G1] bệnh–chứng chưa chốt kiểu ghép ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    if kieu is None:\n        return (\"BLOCK\",",
+   "moi": "    if kieu is None:\n        return (\"PASS\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-GHEP-CHIEU",
+   "chot": "[khoá hệ G1] kiểu ghép cá thể cấm logistic không điều kiện (và ngược lại)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    mau_trai = _RE_LOGISTIC_KDK if kieu == \"ca_the\" else _RE_LOGISTIC_DK",
+   "moi": "    mau_trai = _RE_LOGISTIC_DK if kieu == \"ca_the\" else _RE_LOGISTIC_KDK",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-GHEP-PHU-DINH",
+   "chot": "[khoá hệ G1] câu phủ định «không dùng logistic có điều kiện» không bị coi là dùng",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    trai = mau_trai.search(_RE_PHU_DINH_DK.sub(\" \", bd))",
+   "moi": "    trai = mau_trai.search(bd)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO05",
+   "chot": "[khoá hệ G1] AUTO-05 artifact thiếu ⇒ BLOCK",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"BLOCK\" if artifact_failures else \"PASS\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO05-MUC",
+   "chot": "[khoá hệ G1] AUTO-05 thiếu mục bắt buộc ⇒ lỗi",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        if missing_sections:\n            artifact_failures.append",
+   "moi": "        if False:\n            artifact_failures.append",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO05-DISCLAIMER",
+   "chot": "[khoá hệ G1] AUTO-05 artifact thiếu disclaimer ⇒ lỗi",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        if \"cần bác sĩ kiểm chứng\" not in text.casefold():\n            artifact_failures.append",
+   "moi": "        if False:\n            artifact_failures.append",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO05-DU-5",
+   "chot": "[khoá hệ G1] AUTO-05 kiểm cả 5 artifact",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    for key in REQUIRED_ARTIFACT_KEYS:\n        path = artifact_paths.get(key)",
+   "moi": "    for key in REQUIRED_ARTIFACT_KEYS[:1]:\n        path = artifact_paths.get(key)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO07",
+   "chot": "[khoá hệ G1] AUTO-07 còn ô trống thuộc G1 ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"REVIEW\" if o_g1 else \"PASS\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO07-HOAN-LAN",
+   "chot": "[khoá hệ G1] AUTO-07 dòng vừa hoãn cổng sau vừa trống phần G1 vẫn bị đếm",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        if _HOAN_CHO_CONG_SAU.search(d) and not PC.co_o_trong(_HOAN_CHO_CONG_SAU.sub(\"\", d)):",
+   "moi": "        if _HOAN_CHO_CONG_SAU.search(d):",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO07-HOAN-G1",
+   "chot": "[khoá hệ G1] AUTO-07 «[CẦN … G1 …]» không phải hoãn cho cổng sau",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "_HOAN_CHO_CONG_SAU = re.compile(r\"\\[CẦN[^\\]]*\\bG(?:[2-9]|10)\\b[^\\]]*\\]\")",
+   "moi": "_HOAN_CHO_CONG_SAU = re.compile(r\"\\[CẦN[^\\]]*\\bG(?:[1-9]|10)\\b[^\\]]*\\]\")",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO07-VUNG",
+   "chot": "[khoá hệ G1] AUTO-07 chỉ đếm trong PHẦN 0 (tới dấu ---)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    vung = text[bat_dau: ket_thuc if ket_thuc > 0 else len(text)]",
+   "moi": "    vung = text[bat_dau:]",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO07-CHO-NGUOI",
+   "chot": "[khoá hệ G1] AUTO-07 «CHỜ NGƯỜI» chỉ khi MỌI dòng còn trống thuộc PI",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    chi_cua_pi = bool(o_g1) and all(dong_cua_pi_g1(x) for x in o_g1)",
+   "moi": "    chi_cua_pi = bool(o_g1) and any(dong_cua_pi_g1(x) for x in o_g1)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO06-LEDGER",
+   "chot": "[khoá hệ G1] AUTO-06 định danh phải có trong Evidence Ledger",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if identifiers and ledger_traceable else \"REVIEW\",",
+   "moi": "        \"PASS\" if identifiers else \"REVIEW\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO06-HOA-THUONG",
+   "chot": "[khoá hệ G1] AUTO-06 DOI khớp không phân biệt hoa/thường",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        str(identifier).casefold() in ledger_text.casefold()",
+   "moi": "        str(identifier) in ledger_text",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO08",
+   "chot": "[khoá hệ G1] AUTO-08 sổ rủi ro thiếu khâu ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"REVIEW\" if khau_thieu else \"PASS\",\n",
+   "moi": "        \"PASS\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-AUTO08-CHUA-KHAI",
+   "chot": "[khoá hệ G1] AUTO-08 chưa khai sổ ⇒ coi như thiếu mọi khâu",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "RR.khau_g1_con_thieu(so_rr) if co_so else list(RR.KHAU_BAT_BUOC_G1)",
+   "moi": "RR.khau_g1_con_thieu(so_rr) if co_so else []",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H01",
+   "chot": "[khoá hệ G1] HUMAN-01 chưa xác nhận thiết kế ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if design_confirmed else \"REVIEW\",",
+   "moi": "        \"PASS\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H01-IS-TRUE",
+   "chot": "[khoá hệ G1] HUMAN-01 design_confirmed phải là True thật",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    design_confirmed = g1.get(\"design_confirmed\") is True and",
+   "moi": "    design_confirmed = bool(g1.get(\"design_confirmed\")) and",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H01-PIN",
+   "chot": "[khoá hệ G1] HUMAN-01 pin phải khớp thiết kế đang dùng",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "design_confirmed = g1.get(\"design_confirmed\") is True and pin_matches and not rationale_residue",
+   "moi": "design_confirmed = g1.get(\"design_confirmed\") is True and not rationale_residue",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H01-LY-DO",
+   "chot": "[khoá hệ G1] HUMAN-01 design_rationale còn ô trống ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "design_confirmed = g1.get(\"design_confirmed\") is True and pin_matches and not rationale_residue",
+   "moi": "design_confirmed = g1.get(\"design_confirmed\") is True and pin_matches",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H01-PIN-CHUAN",
+   "chot": "[khoá hệ G1] HUMAN-01 so pin SAU chuẩn hoá về mã chuỗi",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    pin_matches = _present(pinned_design) and S.ma_thiet_ke_chuoi(str(pinned_design)) == internal",
+   "moi": "    pin_matches = _present(pinned_design)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H02",
+   "chot": "[khoá hệ G1] HUMAN-02 mục tiêu/kết cục chưa chốt ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if objective_ok else \"REVIEW\",",
+   "moi": "        \"PASS\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H02-KET-CUC",
+   "chot": "[khoá hệ G1] HUMAN-02 kết cục chính đủ 4 thành phần",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            _list_complete(objectives)\n            and outcome_complete\n",
+   "moi": "            _list_complete(objectives)\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H02-KC-O-TRONG",
+   "chot": "[khoá hệ G1] HUMAN-02 primary_outcome còn ô trống ⇒ chưa đủ",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "outcome_complete = all(_filled(value) for value in outcome.values()) and not _con_o_trong(",
+   "moi": "outcome_complete = all(_filled(value) for value in outcome.values()) or not _con_o_trong(",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H02-SR-RQ",
+   "chot": "[khoá hệ G1] HUMAN-02 tổng quan hệ thống bắt buộc research_question",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            and (internal != \"sr_ma\" or _filled(research_question))",
+   "moi": "            and True",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H02-TUY-CHON",
+   "chot": "[khoá hệ G1] HUMAN-02 trường tuỳ chọn đã khai không được còn ô trống",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            and (internal != \"sr_ma\" or _filled(research_question))\n            and not optional_residue",
+   "moi": "            and (internal != \"sr_ma\" or _filled(research_question))",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H02-RQ-TUY-CHON",
+   "chot": "[khoá hệ G1] HUMAN-02 research_question là trường tuỳ chọn được chấm ô trống",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    if internal not in (\"qualitative\", \"sr_ma\"):  # hai thiết kế",
+   "moi": "    if False:  # hai thiết kế",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H02-DINH-TINH",
+   "chot": "[khoá hệ G1] HUMAN-02 định tính bắt buộc hiện tượng trung tâm",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            and _filled(g1.get(\"central_phenomenon\"))",
+   "moi": "            and True",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-LIST-RONG",
+   "chot": "[khoá hệ G1] danh sách rỗng không phải đã điền",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    return isinstance(value, (list, tuple)) and bool(value) and all(",
+   "moi": "    return isinstance(value, (list, tuple)) and all(",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-FILLED-PHAN-TU",
+   "chot": "[khoá hệ G1] danh sách còn phần tử «___» là CHƯA điền",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    return _present(value) and not _con_o_trong(value)",
+   "moi": "    return _present(value)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H03",
+   "chot": "[khoá hệ G1] HUMAN-03 khung chọn chưa xác định ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if frame_ok else \"REVIEW\",",
+   "moi": "        \"PASS\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H03-TUYEN",
+   "chot": "[khoá hệ G1] HUMAN-03 bắt buộc chiến lược tuyển mẫu",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            all(_filled(v) for v in (population, setting, period, recruitment))",
+   "moi": "            all(_filled(v) for v in (population, setting, period))",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H03-LOAI-TRU",
+   "chot": "[khoá hệ G1] HUMAN-03 bắt buộc tiêu chí loại trừ",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            and _list_complete(inclusion)\n            and _list_complete(exclusion)\n        )",
+   "moi": "            and _list_complete(inclusion)\n        )",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H03-SR-NGUON",
+   "chot": "[khoá hệ G1] HUMAN-03 tổng quan bắt buộc nguồn tìm",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            and _list_complete(sources)",
+   "moi": "            and True",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H03-SR-NGAY",
+   "chot": "[khoá hệ G1] HUMAN-03 tổng quan bắt buộc ngày tìm cuối",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "                    g1.get(\"search_last_date\"),\n",
+   "moi": "                    \"đã điền\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H04",
+   "chot": "[khoá hệ G1] HUMAN-04 can thiệp/đối chứng/lịch theo dõi chưa có ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"PASS\" if treatment_frame_ok else \"REVIEW\",",
+   "moi": "        \"PASS\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H04-THEO-DOI",
+   "chot": "[khoá hệ G1] HUMAN-04 bắt buộc lịch theo dõi",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "            _filled(value) for value in (intervention, comparator, follow_up)",
+   "moi": "            _filled(value) for value in (intervention, comparator)",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H04-BAO-HOA",
+   "chot": "[khoá hệ G1] HUMAN-04 định tính bắt buộc tiêu chí bão hoà",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "                g1.get(\"saturation_criterion\"),\n            )",
+   "moi": "            )",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H05",
+   "chot": "[khoá hệ G1] HUMAN-05 RCT thiếu estimand ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    estimand_ok = internal != \"rct\" or _estimand_complete(g1)",
+   "moi": "    estimand_ok = True",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H05-SU-KIEN-XEN",
+   "chot": "[khoá hệ G1] HUMAN-05 estimand đủ chiến lược sự kiện xen giữa (ICH E9(R1))",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "        \"intercurrent_events_strategy\",\n",
+   "moi": "        \"population\",\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H06-BIAS",
+   "chot": "[khoá hệ G1] HUMAN-06 cần cả cờ xác nhận bảng sai lệch",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "\"PASS\" if feasibility_ok and protocol_ok and bias_review_ok else \"REVIEW\",",
+   "moi": "\"PASS\" if feasibility_ok and protocol_ok else \"REVIEW\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H06-IS-TRUE",
+   "chot": "[khoá hệ G1] HUMAN-06 feasibility_confirmed phải là True thật",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    feasibility_ok = g1.get(\"feasibility_confirmed\") is True",
+   "moi": "    feasibility_ok = bool(g1.get(\"feasibility_confirmed\"))",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H07-DINH-DANH",
+   "chot": "[khoá hệ G1] HUMAN-07 không có định danh nguồn thì chưa đọc lại được",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    evidence_review_ok = g1.get(\"evidence_review_confirmed\") is True and bool(identifiers)",
+   "moi": "    evidence_review_ok = g1.get(\"evidence_review_confirmed\") is True",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H08-VAI",
+   "chot": "[khoá hệ G1] HUMAN-08 vai trò ngoài danh sách ⇒ REVIEW",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    review_ok = role in _REVIEW_ROLES and _valid_review_time(g1.get(\"reviewed_at\")) and xn_ok",
+   "moi": "    review_ok = _valid_review_time(g1.get(\"reviewed_at\")) and xn_ok",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H08-DAU",
+   "chot": "[khoá hệ G1] HUMAN-08 xác nhận phải gắn đúng dấu vân tay nội dung",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    review_ok = role in _REVIEW_ROLES and _valid_review_time(g1.get(\"reviewed_at\")) and xn_ok",
+   "moi": "    review_ok = role in _REVIEW_ROLES and _valid_review_time(g1.get(\"reviewed_at\"))",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H08-AGENT",
+   "chot": "[khoá hệ G1] HUMAN-08 vai «agent» không phải người rà",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    \"chủ nhiệm\",\n}",
+   "moi": "    \"chủ nhiệm\",\n    \"agent\",\n}",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-H08-CHUAN-VAI",
+   "chot": "[khoá hệ G1] HUMAN-08 vai được chuẩn hoá (khoảng trắng, hoa/thường)",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    return str(value or \"\").strip().casefold()",
+   "moi": "    return str(value or \"\")",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-DAU-TU-THAN",
+   "chot": "[khoá hệ G1] dấu vân tay không băm chính ô dau_van_tay_chot",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "\"evidence_review_confirmed\", \"reviewed_by_role\", \"reviewed_at\", \"dau_van_tay_chot\",",
+   "moi": "\"evidence_review_confirmed\", \"reviewed_by_role\", \"reviewed_at\",",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-DAU-THIET-KE",
+   "chot": "[khoá hệ G1] dấu vân tay gồm thiết kế đang dùng",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    return CS.dau_van_tay(g1, str(design.get(\"internal_code\") or \"\"), meta.get(\"design_code\"))\n",
+   "moi": "    return CS.dau_van_tay(g1, \"\", meta.get(\"design_code\"))\n",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-KL-BLOCK",
+   "chot": "[khoá hệ G1] kết luận: có AUTO BLOCK ⇒ BLOCKED",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    if auto_blocked:\n        status = STATUS_BLOCKED",
+   "moi": "    if False:\n        status = STATUS_BLOCKED",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-KL-AUTO-REVIEW",
+   "chot": "[khoá hệ G1] kết luận: AUTO REVIEW không lên CONFIRMED",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    elif auto_review or not human_complete:",
+   "moi": "    elif not human_complete:",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-KL-NGUOI",
+   "chot": "[khoá hệ G1] kết luận: người chưa đủ không lên CONFIRMED",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    elif auto_review or not human_complete:",
+   "moi": "    elif auto_review:",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-KL-DU-NGUOI",
+   "chot": "[khoá hệ G1] kết luận: đủ cả 8 mục người",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    human_complete = all(row[\"status\"] == \"PASS\" for row in human)",
+   "moi": "    human_complete = all(row[\"status\"] == \"PASS\" for row in human[:-1])",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-ES-G0-SONG",
+   "chot": "[khoá hệ G1] chấm lại G1 dùng G0 CHẤM SỐNG",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    g0_song = CS.trang_thai_song(\"G0\", study, out_dir)\n    report = evaluate_g1_quality(",
+   "moi": "    g0_song = None\n    report = evaluate_g1_quality(",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-ES-GUARD",
+   "chot": "[khoá hệ G1] chấm lại G1 đọc đúng guardrail đã lưu",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    guardrail_passed = isinstance(guard, Mapping) and guard.get(\"passed\") is True",
+   "moi": "    guardrail_passed = True",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-ES-CHUA-CP",
+   "chot": "[khoá hệ G1] chấm lại G1 khi chưa có checkpoint ⇒ BLOCKED",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    if not cp:\n        report[\"status\"] = STATUS_BLOCKED",
+   "moi": "    if False:\n        report[\"status\"] = STATUS_BLOCKED",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R2-PII",
+   "chot": "[khoá hệ G1] R2 PII ⇒ lỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if hit:\n        errors.append(f\"R2 🔴 PII",
+   "moi": "    if False:\n        errors.append(f\"R2 🔴 PII",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R2-CCCD",
+   "chot": "[khoá hệ G1] R2 bắt «cccd»",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    pii_keywords = [\"tên bệnh nhân\", \"họ tên\", \"ngày sinh\", \"cccd\"]",
+   "moi": "    pii_keywords = [\"tên bệnh nhân\", \"họ tên\", \"ngày sinh\"]",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R2-SO-HO-SO",
+   "chot": "[khoá hệ G1] R2 bắt «số hồ sơ» kèm giá trị",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if hit is None and _PV.nhan_so_ho_so(artifact_normalized):",
+   "moi": "    if False and _PV.nhan_so_ho_so(artifact_normalized):",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R2-NFC",
+   "chot": "[khoá hệ G1] R2 chuẩn hoá NFC trước khi so (NFD không lọt)",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    artifact_normalized = unicodedata.normalize(\"NFC\", artifact).lower()",
+   "moi": "    artifact_normalized = artifact.lower()",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R3-NGAY-KHOA",
+   "chot": "[khoá hệ G1] R3 G4_LOCK_DATE đã điền ⇒ lỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    _g4_fake_lock_date = any(v != \"[date]\" for v in _g4_lock_dates)",
+   "moi": "    _g4_fake_lock_date = False",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R3-G4-LOCKED",
+   "chot": "[khoá hệ G1] R3 «G4=LOCKED» ⇒ lỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if _g4_fake_lock_date or \"G4=LOCKED\" in artifact:",
+   "moi": "    if _g4_fake_lock_date:",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R4",
+   "chot": "[khoá hệ G1] R4 hiệu số không nguồn ⇒ lỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        if \"[cần\" not in window and \"pmid\" not in window and not _DOI_NGUON_R4.search(window):",
+   "moi": "        if False:",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R4-DOI-DUNG-DANG",
+   "chot": "[khoá hệ G1] R4 chỉ DOI đúng định dạng mới là nguồn (chữ «doi» trơn không)",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "_DOI_NGUON_R4 = re.compile(r\"\\b10\\.\\d{4,9}/[^\\s;,)\\]]+\")",
+   "moi": "_DOI_NGUON_R4 = re.compile(r\"doi\")",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R4-DOI-NHAN",
+   "chot": "[khoá hệ G1] R4 DOI đúng định dạng gần hiệu số được nhận là nguồn",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        if \"[cần\" not in window and \"pmid\" not in window and not _DOI_NGUON_R4.search(window):",
+   "moi": "        if \"[cần\" not in window and \"pmid\" not in window:",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R4-CUA-SO",
+   "chot": "[khoá hệ G1] R4 nguồn phải ở gần (±80 ký tự) hiệu số",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        window = _artifact_lower_r4[max(0, m.start() - 80): m.end() + 80]",
+   "moi": "        window = _artifact_lower_r4[max(0, m.start() - 800): m.end() + 800]",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R5",
+   "chot": "[khoá hệ G1] R5 cỡ mẫu cụ thể không nhãn ⇒ lỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        if \"[cần\" not in window:\n            unlabeled_matches.append",
+   "moi": "        if False:\n            unlabeled_matches.append",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R5-HAI-CHAM",
+   "chot": "[khoá hệ G1] R5 bắt cả «cỡ mẫu: N» (dấu hai chấm)",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    for m in _re.finditer(r'cỡ mẫu[^\\n]{0,40}?[:=]\\s*\\d+', artifact_lower):",
+   "moi": "    for m in _re.finditer(r'cỡ mẫu[^\\n]{0,40}?=\\s*\\d+', artifact_lower):",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R7",
+   "chot": "[khoá hệ G1] R7 thiếu disclaimer ⇒ lỗi",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    if \"cần bác sĩ kiểm chứng\" not in artifact.lower():\n        errors.append(\"R7",
+   "moi": "    if False:\n        errors.append(\"R7",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-R-PASSED",
+   "chot": "[khoá hệ G1] guardrail passed = không lỗi nào",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "    return {\"passed\": len(errors) == 0, \"errors\": errors, \"warnings\": warnings}",
+   "moi": "    return {\"passed\": True, \"errors\": errors, \"warnings\": warnings}",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-MAIN-G0-SONG",
+   "chot": "[khoá hệ G1] run_g1_auto truyền G0 CHẤM SỐNG vào bộ chấm",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        g0_song=G1Q.CS.trang_thai_song(\"G0\", study, out_dir),",
+   "moi": "        g0_song=None,",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G1M-MAIN-EXIT",
+   "chot": "[khoá hệ G1] run_g1_auto thoát lỗi khi G1 BLOCKED",
+   "tep": "tools/run_g1_auto.py",
+   "cu": "        not guardrail[\"passed\"]\n        or quality_gate[\"status\"] == G1Q.STATUS_BLOCKED",
+   "moi": "        not guardrail[\"passed\"]",
+   "test": "tests/test_g1_khoa_he_dot_bien_20261208.py"
+  }
+ ]
+}

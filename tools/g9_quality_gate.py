@@ -1181,9 +1181,18 @@ def evaluate_study(
     except Exception:  # noqa: BLE001 — không xác định thì không ép
         thiet_ke_song = ""
     da_block = readiness.get("data_availability")
-    if thiet_ke_song == "rct" and not (isinstance(da_block, Mapping) and da_block.get("clinical_trial") is True):
+    # SỬA 08/12/2026 (khoá hệ G9): bản cũ chỉ ép khi mã thiết kế là «rct» — thử nghiệm một nhánh và can thiệp có nhóm
+    # chứng không ngẫu nhiên (mã chuỗi «cohort») khai clinical_trial=false vẫn READY. Định nghĩa thử nghiệm của ICMJE
+    # (§III.L.1) không đòi ngẫu nhiên hay nhóm chứng ⇒ đọc nguồn `bien_the_thiet_ke.la_can_thiep` (cùng định nghĩa với
+    # G8 `la_thu_nghiem_icmje`): biến thể thử nghiệm, mã «non_randomized», và lời khai tường minh của G8
+    # (`gate_params.G8.interventional`, điều phối G8↔G9 như khai AI và chia sẻ IPD).
+    import bien_the_thiet_ke as BT  # noqa: PLC0415 — import lười
+
+    thu_nghiem, ly_do_thu_nghiem = BT.la_can_thiep(meta, thiet_ke_song or None)
+    if thu_nghiem and not (isinstance(da_block, Mapping) and da_block.get("clinical_trial") is True):
         data_ok = False
-        data_evidence = f"thiết kế rct nhưng data_availability.clinical_trial ≠ true — {data_evidence}"
+        data_evidence = (f"thử nghiệm lâm sàng theo ICMJE ({ly_do_thu_nghiem}) nhưng data_availability.clinical_trial "
+                         f"≠ true — {data_evidence}")
     # Điều phối G8↔G9 (05/10/2026): G8 đã khai TƯỜNG MINH có/không chia sẻ dữ liệu cá nhân (gate_params.G8.ipd_sharing,
     # G8-13) ⇒ quyết định của G9 phải cùng chiều.
     quyet_dinh = str(da_block.get("decision") or "").strip().upper() if isinstance(da_block, Mapping) else ""

@@ -166,7 +166,10 @@ def gia_tri_da_chot(meta: Mapping[str, Any], cps: Mapping[str, Mapping[str, Any]
         (r"gia thuyet|hypothes", " / ".join(_text(g0.get(k)) for k in ("hypothesis_h0", "hypothesis_h1") if g0.get(k)),
          "G0.hypothesis"),
         # 16/11/2026: neo đầu nhãn — «post-trial access to the intervention» (ICF tiếng Anh) không hỏi lại can thiệp
-        (r"^can thiep|^phoi nhiem|^intervention|^exposure|mo ta chi tiet tu pico i", g1.get("intervention_or_exposure"),
+        # 08/12/2026: «Interventional ·» là GIÁ TRỊ loại nghiên cứu đứng trước ô mục đích chính (TRDS 15), không phải
+        # nhãn hỏi can thiệp — bản cũ khớp «^intervention» ⇒ chép tên can thiệp vào ô mục đích, đếm nhầm «hỏi lại»
+        (r"^can thiep|^phoi nhiem|^intervention(?!al)|^exposure|mo ta chi tiet tu pico i",
+         g1.get("intervention_or_exposure"),
          "G1.intervention"),
         (r"so sanh|doi chung|comparator", g1.get("comparator"), "G1.comparator"),
         (r"chien luoc tuyen|tuyen chon|recruitment", g1.get("recruitment_strategy"), "G1.recruitment_strategy"),
@@ -248,6 +251,23 @@ _TU_CHUNG = {"n", "ngay", "thang", "nam", "bo", "sung", "can", "ky", "ten", "ho"
              "nhan", "change", "response", "the", "to", "be", "completed", "date", "neu", "co"}
 
 
+#: Ô chỉ ghi VAI người điền («[CẦN — chủ nhiệm điền]» đứng riêng dưới một tiêu đề mục): nội dung ô nói AI điền, không
+#: nói điền GÌ. 09/12/2026: khung kế hoạch an toàn G2 (`g2_quality_gate.khung_ke_hoach_an_toan`) có 5 ô như vậy; nhãn
+#: lấy từ nội dung ô («chu nhiem dien») khớp mẫu «chu nhiem» của TRA_LOI_CHUNG ⇒ giả lập điền TÊN chủ nhiệm vào cả 5 mục
+#: (định nghĩa biến cố, quy tắc dừng, DSMB…) và G2 vẫn PASS. Nhãn đúng của ô là TIÊU ĐỀ MỤC phía trên.
+_O_VAI_DIEN_RE = re.compile(r"^(?:chu nhiem|pi|nghien cuu vien|thong ke vien|nha tai tro|bac si)\s+dien$")
+
+
+def tieu_de_muc_truoc(tep_text: str, vi_tri: int) -> str:
+    """Tiêu đề Markdown gần nhất phía trên ``vi_tri`` (bỏ dấu ``#`` và số mục «1.»), tối đa 80 ký tự; rỗng nếu
+    không có tiêu đề nào."""
+    for dong in reversed(tep_text[:vi_tri].splitlines()):
+        m = re.match(r"^#{1,6}\s+(.*\S)", dong)
+        if m:
+            return re.sub(r"^\d+[a-z]?[.)]\s*", "", m.group(1)).strip()[:80]
+    return ""
+
+
 def nhan_co_nghia(k: str) -> bool:
     """Nhãn ô đủ nghĩa để so «hỏi lặp» (17/11/2026 — bộ đếm cũ tính «N =», «/», «Ngày» là hỏi lặp ⇒ 18–39 ô «lỗi
     máy» mỗi đề tài toàn là nhiễu): còn ≥ 2 từ (≥ 2 chữ cái) ngoài các từ chung của khuôn. Cùng với điều kiện nhãn
@@ -289,7 +309,11 @@ def phan_loai_o(tep_text: str, cong: str, tep: str, meta: Mapping[str, Any], cps
         nhan = (truoc.split(":")[-1].strip() if ":" in truoc else ("" if len(truoc) > 60 else truoc))[-80:]
         trong_o = re.sub(r"^\[\s*(?:cần|can|to be completed)[\s,.—:–-]*", "", bo_dau(o_txt)).rstrip("] ").strip()
         nhan_truoc = bool(nhan) and "]" not in nhan and "[" not in nhan  # nhãn trường thật đứng trước ô
-        if not nhan_truoc:
+        # ô chỉ ghi vai người điền ⇒ nhãn là tiêu đề mục; không có tiêu đề thì để trống nhãn (ô «chưa có hồ sơ»)
+        vai_dien = not nhan_truoc and bool(_O_VAI_DIEN_RE.match(trong_o))
+        if vai_dien:
+            nhan = tieu_de_muc_truoc(tep_text, m.start())
+        elif not nhan_truoc:
             nhan = trong_o[:80] or nhan  # nhãn trước ô lẫn đuôi ô khác ⇒ dùng nội dung trong ô
         k = bo_dau(nhan)
         o = {"cong": cong, "tep": tep, "dong": so, "nhan": nhan, "o": o_txt, "vi_tri": m.start()}
@@ -348,7 +372,7 @@ def phan_loai_o(tep_text: str, cong: str, tep: str, meta: Mapping[str, Any], cps
         chot = None if re.search(r"ket qua that|sau khi co du lieu|so lieu de trong", trong_o + " " + k) else next(
             ((v, ten) for mau, v, ten in bang if mau.search(k)), None)
         tl = next((v for mau, v in tra_loi if k and re.search(mau, k)), None)
-        if tl is None:  # nhãn không khớp mẫu nào ⇒ mới so nội dung trong ô
+        if tl is None and not vai_dien:  # nhãn không khớp mẫu nào ⇒ mới so nội dung trong ô (trừ ô chỉ ghi vai)
             tl = next((v for mau, v in tra_loi if re.search(mau, trong_o)), None)
         if ly_do:
             o.update(loai="khong_ap_dung", dien=f"Không áp dụng — {ly_do}")
@@ -1442,6 +1466,32 @@ class TronVong:
             for muc, gt, ng, neo in dong:
                 w.writerow([muc, gt, ng, "", neo, ""])
 
+    def _dien_ke_hoach_an_toan(self, kh: Optional[Mapping[str, str]]) -> None:
+        """Chép kế hoạch an toàn 5 mục chủ nhiệm khai (``ho_so_tron_vong.ke_hoach_an_toan``) vào tệp G2_SAFETY_PLAN.
+
+        08/12/2026: ô khung «[CẦN — chủ nhiệm điền]» của tệp này lấy nhãn từ chính nội dung ô ⇒ khớp mẫu «chủ nhiệm»
+        của TRA_LOI_CHUNG và bị điền TÊN chủ nhiệm thay cho nội dung an toàn. Hồ sơ có khai 5 mục thì chép đúng mục theo
+        số mục của `g2_quality_gate.MUC_KE_HOACH_AN_TOAN`.
+
+        09/12/2026: tệp còn ô khung sau khi chép ⇒ hồ sơ kịch bản thiếu mục ⇒ DỪNG bằng ValueError (giả lập ghi «bước
+        sập», test đỏ) thay vì để bước điền chung lấp «chưa có thông tin»: chủ nhiệm không thể xác nhận một kế hoạch an
+        toàn còn trống (safety_plan_confirmed), còn G2-AUTO-07 chỉ soát mục có chữ hay không. Trước đó 11 kịch bản RCT
+        không khai mục nào và cả 5 mục bị điền tên chủ nhiệm."""
+        import g2_quality_gate as G2Q  # noqa: PLC0415
+
+        tep = self.out / G2Q.ten_ke_hoach_an_toan(self.study)
+        if not tep.is_file():  # G2 không đòi kế hoạch an toàn (run_g2_auto chỉ dựng khung khi đòi)
+            return
+        text = tep.read_text(encoding="utf-8")
+        for so, tieu_de in G2Q.MUC_KE_HOACH_AN_TOAN:
+            if (kh or {}).get(so):
+                text = text.replace(f"## {tieu_de}\n\n[CẦN — chủ nhiệm điền]", f"## {tieu_de}\n\n{kh[so]}", 1)
+        tep.write_text(text, encoding="utf-8", newline="\n")
+        con = [so for so, tieu_de in G2Q.MUC_KE_HOACH_AN_TOAN if f"## {tieu_de}\n\n[CẦN — chủ nhiệm điền]" in text]
+        if con:
+            raise ValueError(f"{self.ma}: G2 đòi kế hoạch an toàn nhưng hồ sơ trọn vòng chưa khai mục {', '.join(con)} "
+                             "— thêm ho_so_tron_vong.ke_hoach_an_toan đủ 5 mục")
+
     def g2(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}
         self._ghi_quy_trinh_du_lieu()
@@ -1459,6 +1509,7 @@ class TronVong:
         self._ghi_meta(meta)
         self._soan_phieu_thu_thap()
         self.chay("G2 sinh hồ sơ đạo đức", "run_g2_auto.py", "--study", self.study)
+        self._dien_ke_hoach_an_toan(hs.get("ke_hoach_an_toan"))
         da_hoi: Dict[str, str] = {}
         tra = list(hs.get("tra_loi_G2", [])) + list(TRA_LOI_G2_CHUNG) + list(TRA_LOI_CHUNG)
         for tep in sorted(self.out.glob(f"G2_*{self.study}*.md")):
@@ -3745,8 +3796,9 @@ Kết luận tổng thể: {ket_luan}
 
     def _khai_g9(self) -> None:
         """PI và từng tác giả (mã vai, không tên thật) khai `G9_PUBLICATION_READINESS.json` — bằng chứng chữ ký giữ
-        ngoài repo nên chỉ ghi mã tham chiếu GIA-LAP-…; đề tài tổng hợp, không tài trợ, không phải thử nghiệm lâm
-        sàng."""
+        ngoài repo nên chỉ ghi mã tham chiếu GIA-LAP-…; đề tài tổng hợp, không tài trợ; thử nghiệm lâm sàng theo MỘT
+        nguồn `bien_the_thiet_ke.la_thu_nghiem_lam_sang` (08/12/2026: thử nghiệm một nhánh/can thiệp có nhóm chứng
+        không ngẫu nhiên từng khai «không phải thử nghiệm» — cùng lỗi G9-HUMAN-05 đã vá)."""
         p = self.out / "G9_PUBLICATION_READINESS.json"
         d = _doc_json(p)
         if not d:
@@ -3776,7 +3828,10 @@ Kết luận tổng thể: {ket_luan}
                               "human_verification_confirmed": True, "sensitive_or_confidential_data_uploaded": False,
                               "ai_not_author_confirmed": True, "manuscript_statement_final": True,
                               "cover_letter_statement_final": True, "confirmed_at": nay}
-        thu_nghiem = self.kb.get("design_code") == "rct" or "rct" in str(self.ma)
+        import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+        thu_nghiem = (self.kb.get("design_code") == "rct" or "rct" in str(self.ma)
+                      or BT.la_thu_nghiem_lam_sang(self._meta())[0])
         d["data_availability"] = {**(d.get("data_availability") or {}), "decision": "NOT_SHARED_WITH_JUSTIFICATION",
                                   "statement_final": True, "clinical_trial": thu_nghiem,
                                   "registry_statement_consistent": True if thu_nghiem else None,
@@ -4249,6 +4304,8 @@ TRA_LOI_G2_CHUNG: Tuple[Tuple[str, str], ...] = (
                                                "hiện hành"),
     (r"chu nhiem chon.*se.*se khong|^se\s*/\s*se khong", "sẽ"),
     (r"vd chuyen tuyen dieu tri", "chuyển tuyến điều trị theo phác đồ chuẩn"),
+    # 08/12/2026: thử nghiệm không ngẫu nhiên có mục 6b; nhánh chứng của nó không phải điều trị ngoài nghiên cứu
+    (r"thay the san co ngoai", "tiếp tục điều trị theo phác đồ chuẩn hiện hành tại cơ sở"),
     (r"cach thong bao", "qua điện thoại và tại lần tái khám kế tiếp"),
     (r"xu ly the nao", "giữ lại ở dạng đã khử định danh để phân tích theo nguyên tắc ý định điều trị"),
     (r"vi ly do an toan, khong con du tieu chuan", "vì lý do an toàn của anh/chị, khi anh/chị không còn đủ tiêu "

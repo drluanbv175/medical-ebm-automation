@@ -924,9 +924,25 @@ NGUON_CHUAN_MO_RONG = {
                "doi:10.1371/journal.pmed.1001885. PMID: 26440803"),
 }
 # Token chuẩn báo cáo đọc trên MỘT dòng khai báo (chữ in hoa, không ăn «Cross-sectional»).
+# 08/12/2026: đọc cả PHẦN MỞ RỘNG có gạch nối thành token RIÊNG («STARD-AI», «CONSORT-AI», «SPIRIT-AI», «TRIPOD-LLM»,
+# «STROBE-Equity», «PRISMA-P», «CONSORT-SW»…). Trước ngày này đuôi `(?![A-Za-z\-])` bỏ ÂM THẦM cả cụm: «STARD 2015 +
+# STARD-AI 2025» đọc thành {STARD}, «CONSORT-AI 2020» thành {} ⇒ trục `chuan_bao_cao` của nhat_quan_xuyen_cong coi
+# «STARD-AI» ở cổng này và «STARD 2015» ở cổng kia là KHỚP, và chuẩn mở rộng PI khai ở `G1.reporting_extensions` biến
+# mất khỏi chuỗi chuẩn của đề tài (G1 → G2/G4/G10) — fail-open. Cùng lúc: «STARD-2015» (năm sau gạch nối) đọc là STARD.
+_CHUAN_GOC_BAO_CAO = ("STROBE", "RECORD", "CROSS", "CHERRIES", "COSMIN", "CONSORT", "SPIRIT", "STARD", "TRIPOD",
+                      "PRISMA", "COREQ", "SRQR", "CHEERS", "SQUIRE", "TREND", "CARE", "STREGA", "MOOSE")
 CHUAN_BAO_CAO_RE = re.compile(
-    r"(?<![A-Za-z])(STROBE|RECORD|CROSS|CHERRIES|COSMIN|CONSORT|SPIRIT|STARD|TRIPOD|PRISMA|COREQ|SRQR|CHEERS|"
-    r"SQUIRE|TREND|CARE|STREGA|MOOSE)(?![A-Za-z\-])")
+    r"(?<![A-Za-z])(" + "|".join(_CHUAN_GOC_BAO_CAO) + r")"
+    r"(?:-(?:(?P<hau_to>[A-Za-z][A-Za-z0-9]{0,11})|(?P<nam>(?:19|20)\d{2})))?(?![A-Za-z\-])")
+#: Cách viết CHUẨN của hậu tố đã gặp trong hệ (K17/K18, sổ biến thể) — chỉ để thống nhất chữ hoa/thường khi PI khai
+#: (`reporting_extensions` được viết HOA trước khi đọc: «STROBE-EQUITY» ⇒ «STROBE-Equity»). Hậu tố lạ vẫn thành token
+#: riêng (viết HOA) — không bao giờ bị bỏ âm thầm.
+_HAU_TO_CHUAN_BAO_CAO = {h.upper(): h for h in (
+    "AI", "LLM", "Equity", "P", "S", "ScR", "NMA", "DTA", "SW", "NI", "ROUTINE", "MR", "Cluster")}
+#: Hậu tố KHÔNG phải phần mở rộng: «CROSS-SECTIONAL» (thiết kế cắt ngang viết HOA) — bỏ như trước.
+_HAU_TO_KHONG_PHAI_CHUAN = frozenset({"SECTIONAL"})
+#: Gạch nối Unicode (‐ ‑ ‒ –) dính liền GIỮA tên chuẩn và hậu tố chữ ⇒ coi như «-» («STARD–AI»).
+_GACH_NOI_UNICODE_RE = re.compile(r"(?<=[A-Z])[\u2010-\u2013](?=[A-Za-z])")
 # «không thu mới» là PHỦ ĐỊNH (BTM: «Khai thác nguồn CÓ SẴN, không thu mới») — không được đọc thành thu mới.
 _THU_MOI_RE = re.compile(r"(?<!kh[ôo]ng\s)(?:thu\s+m[ớo]i|ph[ỏo]ng\s+v[ấa]n\s+m[ớo]i|tuy[ểe]n\s+m[ớo]i)", re.I)
 _KHAO_SAT_RE = re.compile(r"phi[ếe]u|b[ộo]\s+c[âa]u\s+h[ỏo]i|kh[ảa]o\s+s[áa]t|questionnaire|survey", re.I)
@@ -974,11 +990,24 @@ def nguon_du_lieu(data_collection_method: Any) -> Dict[str, bool]:
 
 
 def chuan_trong_dong(dong: Any) -> List[str]:
-    """Các chuẩn báo cáo gọi tên trên MỘT dòng khai báo (thứ tự xuất hiện, không trùng)."""
+    """Các chuẩn báo cáo gọi tên trên MỘT dòng khai báo (thứ tự xuất hiện, không trùng).
+
+    08/12/2026: phần mở rộng có gạch nối là token RIÊNG («STARD 2015 + STARD-AI 2025» ⇒ [STARD, STARD-AI]); hậu tố là
+    tên một chuẩn gốc («STROBE-RECORD») ⇒ hai token [STROBE, RECORD]; năm sau gạch nối («STARD-2015») ⇒ chuẩn gốc;
+    «CROSS-SECTIONAL» không phải chuẩn."""
     ra: List[str] = []
-    for m in CHUAN_BAO_CAO_RE.finditer(unicodedata.normalize("NFC", str(dong or ""))):
-        if m.group(1) not in ra:
-            ra.append(m.group(1))
+    van = _GACH_NOI_UNICODE_RE.sub("-", unicodedata.normalize("NFC", str(dong or "")))
+    for m in CHUAN_BAO_CAO_RE.finditer(van):
+        goc, hau = m.group(1), (m.group("hau_to") or "").upper()
+        if hau in _HAU_TO_KHONG_PHAI_CHUAN:
+            continue
+        if not hau:
+            ten = [goc]
+        elif hau in _CHUAN_GOC_BAO_CAO:
+            ten = [goc, hau]
+        else:
+            ten = [f"{goc}-{_HAU_TO_CHUAN_BAO_CAO.get(hau, hau)}"]
+        ra += [t for t in ten if t not in ra]
     return ra
 
 

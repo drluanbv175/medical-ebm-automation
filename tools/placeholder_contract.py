@@ -86,6 +86,10 @@ _MAU: dict[str, tuple[re.Pattern[str], ...]] = {
         # Bản bỏ dấu của [CẦN …] — CHỮ HOA và không phải đầu một từ dài hơn («[Cancer]», «[can thiệp]», «[Canxi]»
         # không khớp).
         re.compile(r"\[\s*CAN(?=[\s_\]—:\-]|$)"),
+        # 08/12/2026 (khoá hệ G9): bản bỏ dấu CHỮ THƯỜNG chỉ khi theo sau là động từ/vai điển hình của ô chờ điền —
+        # «[can xac nhan]», «[can bo sung]» từng được tính «đã điền»; «[can thiệp]», «[can be shared]» không khớp.
+        re.compile(r"\[\s*can[\s_]+(?:xac[\s_]+nhan|bo[\s_]+sung|dien|ghi|nhap|kiem[\s_]+tra|cap[\s_]+nhat|"
+                   r"chu[\s_]+nhiem|bac[\s_]+si|pi\b|thong[\s_]+ke[\s_]+vien)", re.IGNORECASE),
         re.compile(r"CHƯA XÁC NHẬN"),
         re.compile(r"<(?![!/])(?![^<>\n]*=)[^<>\n]{0,40}\b(?:điền|fill|name|date|tên|ngày)\b[^<>\n]{0,40}>",
                    re.IGNORECASE),

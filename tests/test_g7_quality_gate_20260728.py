@@ -262,6 +262,9 @@ def test_evaluate_study_doc_ban_thao_TU_DIA(tmp_path, monkeypatch):
     monkeypatch.setattr(G10, "citation_verification_ok", lambda *a, **k: (True, "giả lập: A12 + receipt sạch"))
     monkeypatch.setattr(G7Q, "cham_chong_spin", lambda *a, **k: {
         "status": "PASS", "evidence": "giả lập: Tóm tắt/Kết luận nêu đúng kết cục chính"})
+    # 08/12/2026: K18 chế độ nộp (G7-AUTO-04) giả lập đạt như các phép trên — hành vi khoá ở test_g7_k18_nop_20261208 +
+    # ca đầu–cuối 8 thiết kế của test_g7_hoan_thien.
+    monkeypatch.setattr(G7Q, "cham_k18_nop", lambda *a, **k: {"tom_tat": {"STROBE 2007": {"dat": 30}}, "vi_pham": []})
     study = "T-G7"
     d = tmp_path / study
     d.mkdir(parents=True)

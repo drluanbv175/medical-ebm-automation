@@ -1,0 +1,1653 @@
+{
+ "ghi_chu": "Khoá hệ cổng G9 (08/12/2026, bác sĩ: «Hãy hoàn thiện cổng G9 sau đó khóa lại cho tôi…»): 198 mục G9M-* phủ mọi dòng quyết định của g9_quality_gate / run_g9_auto / bien_the_thiet_ke (G9-HUMAN-05), test tests/test_g9_khoa_he_dot_bien_20261208.py; nối tiếp «Nối định nghĩa thử nghiệm ICMJE…»: TN5-* (nguồn la_can_thiep, tám nguyên tắc, hồ sơ sau chấp thuận, chữ giữ chỗ [can …]), test tests/test_thu_nghiem_icmje_nam_noi_20261208.py. Dời từ tệp gốc sang mảnh khi gộp #584 (09/12); G8 theo khoá hệ G8 #577 nên bỏ TN5-G8-*.",
+ "dot_bien": [
+  {
+   "ma": "G9M-A01-01",
+   "chot": "[khoá hệ G9] _authors_ok: vế «_real_text(ref)» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(ref),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-02",
+   "chot": "[khoá hệ G9] _authors_ok: vế «criteria_ok» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                criteria_ok,\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-03",
+   "chot": "[khoá hệ G9] _authors_ok: vế «roles_ok» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                roles_ok,\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-04",
+   "chot": "[khoá hệ G9] _authors_ok: vế «author.get(\"coi_form_completed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                author.get(\"coi_form_completed\") is True,\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-05",
+   "chot": "[khoá hệ G9] _authors_ok: vế «_real_text(author.get(\"coi_evidence_ref\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(author.get(\"coi_evidence_ref\")),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-06",
+   "chot": "[khoá hệ G9] _authors_ok: vế «author.get(\"data_access_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                author.get(\"data_access_confirmed\") is True,\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-07",
+   "chot": "[khoá hệ G9] _authors_ok: vế «_iso_date(author.get(\"attested_at\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _iso_date(author.get(\"attested_at\")),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-08",
+   "chot": "[khoá hệ G9] _authors_ok: vế «_real_text(author.get(\"attestation_evidence_ref\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(author.get(\"attestation_evidence_ref\")),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A02-01",
+   "chot": "[khoá hệ G9] _authorship_ok: vế «value.get(\"order_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"order_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A02-02",
+   "chot": "[khoá hệ G9] _authorship_ok: vế «value.get(\"credit_mapping_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"credit_mapping_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A02-03",
+   "chot": "[khoá hệ G9] _authorship_ok: vế «value.get(\"acknowledgements_permission_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"acknowledgements_permission_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A02-04",
+   "chot": "[khoá hệ G9] _authorship_ok: vế «value.get(\"dispute_absent_or_resolved\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"dispute_absent_or_resolved\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A02-05",
+   "chot": "[khoá hệ G9] _authorship_ok: vế «guarantor in author_refs» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            guarantor in author_refs,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A03-01",
+   "chot": "[khoá hệ G9] _coi_ok: vế «value.get(\"all_author_forms_complete\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"all_author_forms_complete\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A03-02",
+   "chot": "[khoá hệ G9] _coi_ok: vế «_real_text(value.get(\"collective_coi_statement\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(value.get(\"collective_coi_statement\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A03-03",
+   "chot": "[khoá hệ G9] _coi_ok: vế «_real_text(value.get(\"funding_statement\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(value.get(\"funding_statement\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A03-04",
+   "chot": "[khoá hệ G9] _coi_ok: vế «_real_text(value.get(\"sponsor_role_statement\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(value.get(\"sponsor_role_statement\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A03-05",
+   "chot": "[khoá hệ G9] _coi_ok: vế «value.get(\"sponsor_no_publication_restriction_confirmed\") is» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"sponsor_no_publication_restriction_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-01",
+   "chot": "[khoá hệ G9] _ai_ok: vế «ai_used in {True, False}» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            ai_used in {True, False},\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-02",
+   "chot": "[khoá hệ G9] _ai_ok: vế «value.get(\"human_verification_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"human_verification_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-03",
+   "chot": "[khoá hệ G9] _ai_ok: vế «value.get(\"sensitive_or_confidential_data_uploaded\") is Fals» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"sensitive_or_confidential_data_uploaded\") is False,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-04",
+   "chot": "[khoá hệ G9] _ai_ok: vế «value.get(\"ai_not_author_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"ai_not_author_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-05",
+   "chot": "[khoá hệ G9] _ai_ok: vế «value.get(\"manuscript_statement_final\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"manuscript_statement_final\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-06",
+   "chot": "[khoá hệ G9] _ai_ok: vế «value.get(\"cover_letter_statement_final\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"cover_letter_statement_final\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-07",
+   "chot": "[khoá hệ G9] _ai_ok: vế «_iso_date(value.get(\"confirmed_at\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"cover_letter_statement_final\") is True,\n            _iso_date(value.get(\"confirmed_at\")),\n",
+   "moi": "            value.get(\"cover_letter_statement_final\") is True,\n            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-01",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «_real_text(value.get(\"what_data\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        related = value.get(\"related_documents\")\n        trial_ok = all(\n            (\n                _real_text(value.get(\"what_data\")),\n",
+   "moi": "        related = value.get(\"related_documents\")\n        trial_ok = all(\n            (\n                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-02",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «isinstance(related, list) and bool(related)» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                isinstance(related, list) and bool(related),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-03",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «_real_text(value.get(\"available_from\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(value.get(\"available_from\")),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-04",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «_real_text(value.get(\"availability_duration\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(value.get(\"availability_duration\")),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-05",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «_real_text(value.get(\"access_criteria\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(value.get(\"access_criteria\")),\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-06",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «_real_text(value.get(\"access_mechanism\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(value.get(\"access_criteria\")),\n                _real_text(value.get(\"access_mechanism\")),\n",
+   "moi": "                _real_text(value.get(\"access_criteria\")),\n                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-07",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «value.get(\"registry_statement_consistent\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                value.get(\"registry_statement_consistent\") is True,\n",
+   "moi": "                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-08",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «_real_text(value.get(\"what_data\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    elif decision in {\"OPEN\", \"CONTROLLED_ACCESS\"}:\n        trial_ok = all(\n            (\n                _real_text(value.get(\"what_data\")),\n",
+   "moi": "    elif decision in {\"OPEN\", \"CONTROLLED_ACCESS\"}:\n        trial_ok = all(\n            (\n                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-09",
+   "chot": "[khoá hệ G9] _data_availability_ok: vế «_real_text(value.get(\"access_mechanism\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "                _real_text(value.get(\"what_data\")),\n                _real_text(value.get(\"access_mechanism\")),\n",
+   "moi": "                _real_text(value.get(\"what_data\")),\n                True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-01",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «value.get(\"all_authors_can_review_supporting_data\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"all_authors_can_review_supporting_data\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-02",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «author_ref in author_refs» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            author_ref in author_refs,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-03",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «value.get(\"primary_data_access_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"primary_data_access_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-04",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «value.get(\"analysis_participation_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"analysis_participation_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-05",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «isinstance(collaboration, bool)» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            isinstance(collaboration, bool),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-06",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «isinstance(sponsored, bool)» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            isinstance(sponsored, bool),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-07",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «_iso_date(value.get(\"confirmed_at\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            isinstance(sponsored, bool),\n            _iso_date(value.get(\"confirmed_at\")),\n",
+   "moi": "            isinstance(sponsored, bool),\n            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-08",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «value.get(\"sponsor_agreement_preserves_data_access\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"sponsor_agreement_preserves_data_access\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-09",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «value.get(\"sponsor_agreement_preserves_publication_independe» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"sponsor_agreement_preserves_publication_independence\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-10",
+   "chot": "[khoá hệ G9] data_access_governance_ok: vế «_real_text(value.get(\"sponsor_agreement_evidence_ref\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(value.get(\"sponsor_agreement_evidence_ref\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-01",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"original_work_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"original_work_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-02",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"duplicate_submission_absent\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"duplicate_submission_absent\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-03",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"overlap_disclosed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"overlap_disclosed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-04",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"preprint_status_declared\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"preprint_status_declared\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-05",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"plagiarism_review_completed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"plagiarism_review_completed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-06",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «_real_text(value.get(\"plagiarism_report_ref\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(value.get(\"plagiarism_report_ref\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-07",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «_real_text(value.get(\"journal_or_institution_criterion\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(value.get(\"journal_or_institution_criterion\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-08",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"human_similarity_review_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"human_similarity_review_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-09",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"image_integrity_reviewed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"image_integrity_reviewed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-10",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"results_match_locked_analysis\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"results_match_locked_analysis\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A06-11",
+   "chot": "[khoá hệ G9] _publication_integrity_ok: vế «value.get(\"analysis_deviations_disclosed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"analysis_deviations_disclosed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-01",
+   "chot": "[khoá hệ G9] _venue_ok: vế «_real_text(value.get(\"target_journal\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(value.get(\"target_journal\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-02",
+   "chot": "[khoá hệ G9] _venue_ok: vế «bool(re.match(r\"^https://\", url, re.IGNORECASE))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            bool(re.match(r\"^https://\", url, re.IGNORECASE)),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-03",
+   "chot": "[khoá hệ G9] _venue_ok: vế «value.get(\"scope_fit_confirmed\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"scope_fit_confirmed\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-04",
+   "chot": "[khoá hệ G9] _venue_ok: vế «value.get(\"peer_review_process_checked\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"peer_review_process_checked\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-05",
+   "chot": "[khoá hệ G9] _venue_ok: vế «value.get(\"fees_checked\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"fees_checked\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-06",
+   "chot": "[khoá hệ G9] _venue_ok: vế «value.get(\"archiving_checked\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"archiving_checked\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-07",
+   "chot": "[khoá hệ G9] _venue_ok: vế «value.get(\"correction_retraction_policy_checked\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"correction_retraction_policy_checked\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-08",
+   "chot": "[khoá hệ G9] _venue_ok: vế «value.get(\"indexing_verified_from_primary_source\") is True» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            value.get(\"indexing_verified_from_primary_source\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A07-09",
+   "chot": "[khoá hệ G9] _venue_ok: vế «_iso_date(value.get(\"checked_at\"))» bị bỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _iso_date(value.get(\"checked_at\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-01",
+   "chot": "[khoá hệ G9] _real_text: bỏ bắt placeholder",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and not _PLACEHOLDER_RE.search(text)",
+   "moi": "and True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-02",
+   "chot": "[khoá hệ G9] _real_text: bỏ danh sách chữ rỗng nghĩa",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "not in {\"none\", \"null\", \"unknown\", \"undecided\", \"not decided\", \"chưa quyết định\"}",
+   "moi": "not in {\"null\"}",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-03",
+   "chot": "[khoá hệ G9] _real_text: bỏ vị từ nội dung thật dùng chung",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and PC.co_noi_dung_that(text)",
+   "moi": "and True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-04",
+   "chot": "[khoá hệ G9] _iso_date: không phân tích ngày",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        datetime.fromisoformat(text.replace(\"Z\", \"+00:00\"))\n    except ValueError:",
+   "moi": "        str(text)\n    except ValueError:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-05",
+   "chot": "[khoá hệ G9] _safe_child: bỏ chặn đường dẫn ra ngoài thư mục",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        resolved.relative_to(base.resolve())\n",
+   "moi": "        resolved.resolve()\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-06",
+   "chot": "[khoá hệ G9] _safe_child: nhận giá trị placeholder",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    if not _real_text(value):\n        return None",
+   "moi": "    if not str(value):\n        return None",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-07",
+   "chot": "[khoá hệ G9] _chuan_vai_tro: bỏ chuẩn hoá gạch dài",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "re.sub(r\"[\\u2010-\\u2015]\", \"-\", str(role or \"\"))",
+   "moi": "str(role or \"\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-08",
+   "chot": "[khoá hệ G9] _chuan_vai_tro: bỏ gọn khoảng trắng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "return re.sub(r\"\\s+\", \" \", re.sub(",
+   "moi": "return (lambda _a, _b, x: x)(1, 2, re.sub(",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-RT-09",
+   "chot": "[khoá hệ G9] _chuan_vai_tro: phân biệt hoa thường",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": ").strip().casefold()\n",
+   "moi": ").strip()\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-09",
+   "chot": "[khoá hệ G9] _authors_ok: bỏ đối chiếu số tác giả",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if not isinstance(authors, list) or len(authors) != expected:",
+   "moi": "if not isinstance(authors, list):",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-10",
+   "chot": "[khoá hệ G9] _authors_ok: tác giả không phải dict bị bỏ qua",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "issues.append(f\"author_{index}:invalid\")",
+   "moi": "None",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-11",
+   "chot": "[khoá hệ G9] _authors_ok: bỏ đòi đủ 4 tiêu chí ICMJE",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "criteria.get(key) is True\n",
+   "moi": "True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-12",
+   "chot": "[khoá hệ G9] _authors_ok: nhận danh sách vai rỗng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "roles_ok = bool(isinstance(roles, list) and roles and not sai_vai)",
+   "moi": "roles_ok = bool(isinstance(roles, list) and not sai_vai)",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-13",
+   "chot": "[khoá hệ G9] _authors_ok: nhận vai ngoài CRediT",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "roles_ok = bool(isinstance(roles, list) and roles and not sai_vai)",
+   "moi": "roles_ok = bool(isinstance(roles, list) and roles)",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A01-14",
+   "chot": "[khoá hệ G9] _authors_ok: bỏ chặn mã tác giả trùng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if len(set(refs)) != len(refs):",
+   "moi": "if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-08",
+   "chot": "[khoá hệ G9] _ai_ok: không coi tải dữ liệu nhạy cảm là nguy hiểm",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "unsafe = value.get(\"sensitive_or_confidential_data_uploaded\") is True",
+   "moi": "unsafe = False",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-09",
+   "chot": "[khoá hệ G9] _ai_ok: có dùng AI mà không đòi công cụ/mục đích",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    if ai_used is True:\n        tools",
+   "moi": "    if False:\n        tools",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-10",
+   "chot": "[khoá hệ G9] _ai_ok: nhận danh sách công cụ rỗng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            and tools\n",
+   "moi": "            and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-11",
+   "chot": "[khoá hệ G9] _ai_ok: nhận tên công cụ rỗng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and all(_real_text(item) for item in tools)",
+   "moi": "and True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-12",
+   "chot": "[khoá hệ G9] _ai_ok: nhận danh sách mục đích rỗng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            and purposes\n",
+   "moi": "            and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-13",
+   "chot": "[khoá hệ G9] _ai_ok: nhận mục đích placeholder",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and all(_real_text(item) for item in purposes)",
+   "moi": "and True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-14",
+   "chot": "[khoá hệ G9] G9-HUMAN-04: tải dữ liệu nhạy cảm không chặn",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"BLOCK\" if unsafe_ai else (\"PASS\" if ai_ok else \"REVIEW\"),",
+   "moi": "(\"PASS\" if ai_ok else \"REVIEW\"),",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-15",
+   "chot": "[khoá hệ G9] G9-HUMAN-04: luôn PASS khi không chặn",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"BLOCK\" if unsafe_ai else (\"PASS\" if ai_ok else \"REVIEW\"),",
+   "moi": "\"BLOCK\" if unsafe_ai else \"PASS\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A04-16",
+   "chot": "[khoá hệ G9] G9-HUMAN-04: bỏ đối chiếu khai AI G8↔G9",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if isinstance(g8_ai, bool) and isinstance(g9_ai, bool) and g8_ai != g9_ai:",
+   "moi": "if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-10",
+   "chot": "[khoá hệ G9] _data_availability_ok: nhận quyết định bất kỳ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "decision in {\"OPEN\", \"CONTROLLED_ACCESS\", \"NOT_SHARED_WITH_JUSTIFICATION\"}\n",
+   "moi": "bool(decision)\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-11",
+   "chot": "[khoá hệ G9] _data_availability_ok: bỏ CONTROLLED_ACCESS khỏi quyết định hợp lệ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "decision in {\"OPEN\", \"CONTROLLED_ACCESS\", \"NOT_SHARED_WITH_JUSTIFICATION\"}\n",
+   "moi": "decision in {\"OPEN\", \"NOT_SHARED_WITH_JUSTIFICATION\"}\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-12",
+   "chot": "[khoá hệ G9] _data_availability_ok: bỏ đòi tuyên bố đã chốt",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and value.get(\"statement_final\") is True\n",
+   "moi": "and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-13",
+   "chot": "[khoá hệ G9] _data_availability_ok: bỏ đòi khai có/không là thử nghiệm",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and value.get(\"clinical_trial\") in {True, False}\n",
+   "moi": "and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-14",
+   "chot": "[khoá hệ G9] _data_availability_ok: thử nghiệm không chia sẻ IPD đòi đủ chi tiết như chia sẻ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if value.get(\"clinical_trial\") is True and decision == \"NOT_SHARED_WITH_JUSTIFICATION\":",
+   "moi": "if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-15",
+   "chot": "[khoá hệ G9] _data_availability_ok: thử nghiệm không chia sẻ — bỏ đòi lý do",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "trial_ok = bool(_real_text(value.get(\"access_criteria\")) and value.get(\"registry_statement_consistent\") is True)",
+   "moi": "trial_ok = bool(value.get(\"registry_statement_consistent\") is True)",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-16",
+   "chot": "[khoá hệ G9] _data_availability_ok: thử nghiệm không chia sẻ — bỏ đòi khớp bản đăng ký",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "trial_ok = bool(_real_text(value.get(\"access_criteria\")) and value.get(\"registry_statement_consistent\") is True)",
+   "moi": "trial_ok = bool(_real_text(value.get(\"access_criteria\")))",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-17",
+   "chot": "[khoá hệ G9] _data_availability_ok: thử nghiệm chia sẻ — bỏ cả khối who/what/when/how",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    elif value.get(\"clinical_trial\") is True:\n        related",
+   "moi": "    elif False:\n        related",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-18",
+   "chot": "[khoá hệ G9] _data_availability_ok: chia sẻ mở — bỏ đòi chi tiết",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    elif decision in {\"OPEN\", \"CONTROLLED_ACCESS\"}:",
+   "moi": "    elif False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-19",
+   "chot": "[khoá hệ G9] _data_availability_ok: không chia sẻ — bỏ đòi lý do",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        trial_ok = _real_text(value.get(\"access_criteria\"))\n",
+   "moi": "        trial_ok = True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-20",
+   "chot": "[khoá hệ G9] _data_availability_ok: bỏ vế nền",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "return base and trial_ok, f\"decision=",
+   "moi": "return trial_ok, f\"decision=",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-21",
+   "chot": "[khoá hệ G9] _data_availability_ok: bỏ vế chi tiết",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "return base and trial_ok, f\"decision=",
+   "moi": "return base, f\"decision=",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-22",
+   "chot": "[khoá hệ G9] G9-HUMAN-05: chỉ ép thử nghiệm khi mã rct (lỗi cũ trước 08/12)",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "thu_nghiem, ly_do_thu_nghiem = BT.la_can_thiep(meta, thiet_ke_song or None)",
+   "moi": "thu_nghiem, ly_do_thu_nghiem = thiet_ke_song == \"rct\", \"rct\"",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-23",
+   "chot": "[khoá hệ G9] G9-HUMAN-05: bỏ đọc lời khai G8 interventional",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if isinstance(g8, Mapping) and g8.get(\"interventional\") is True:\n        return True, \"PI khai gate_params.G8.interventional = true\"",
+   "moi": "    if False:\n        return True, \"PI khai gate_params.G8.interventional = true\"",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-24",
+   "chot": "[khoá hệ G9] G9-HUMAN-05: bỏ ép clinical_trial cho thử nghiệm",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if thu_nghiem and not (isinstance(da_block, Mapping) and da_block.get(\"clinical_trial\") is True):",
+   "moi": "if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-25",
+   "chot": "[khoá hệ G9] G9-HUMAN-05: bỏ lệch G8 không chia sẻ ↔ G9 chia sẻ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if (g8_ipd is False and quyet_dinh in {\"OPEN\", \"CONTROLLED_ACCESS\"}) or (",
+   "moi": "if False or (",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05-26",
+   "chot": "[khoá hệ G9] G9-HUMAN-05: bỏ lệch G8 chia sẻ ↔ G9 không chia sẻ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "g8_ipd is True and quyet_dinh == \"NOT_SHARED_WITH_JUSTIFICATION\"):",
+   "moi": "False):",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-11",
+   "chot": "[khoá hệ G9] HUMAN-05A: hợp tác học thuật–ngoài học thuật không đòi tác giả học thuật",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "or value.get(\"primary_data_access_author_is_academic\") is True",
+   "moi": "or True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-12",
+   "chot": "[khoá hệ G9] HUMAN-05A: có tài trợ không đòi hợp đồng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "sponsor_ok = sponsored is False or all(",
+   "moi": "sponsor_ok = True or all(",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-13",
+   "chot": "[khoá hệ G9] HUMAN-05A: bỏ vế nền",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "ok = base_ok and collaboration_ok and sponsor_ok",
+   "moi": "ok = collaboration_ok and sponsor_ok",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-14",
+   "chot": "[khoá hệ G9] HUMAN-05A: bỏ vế hợp tác",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "ok = base_ok and collaboration_ok and sponsor_ok",
+   "moi": "ok = base_ok and sponsor_ok",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A05A-15",
+   "chot": "[khoá hệ G9] HUMAN-05A: bỏ vế tài trợ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "ok = base_ok and collaboration_ok and sponsor_ok",
+   "moi": "ok = base_ok and collaboration_ok",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A08-01",
+   "chot": "[khoá hệ G9] _ethics_ok: bỏ khoá «ethics_statement_final»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            \"ethics_statement_final\",\n",
+   "moi": "            # \"ethics_statement_final\",\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A08-02",
+   "chot": "[khoá hệ G9] _ethics_ok: bỏ khoá «consent_or_waiver_statement_final»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            \"consent_or_waiver_statement_final\",\n",
+   "moi": "            # \"consent_or_waiver_statement_final\",\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A08-03",
+   "chot": "[khoá hệ G9] _ethics_ok: bỏ khoá «registration_statement_final»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            \"registration_statement_final\",\n",
+   "moi": "            # \"registration_statement_final\",\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A08-04",
+   "chot": "[khoá hệ G9] _ethics_ok: bỏ khoá «no_identifiable_participant_content_confirmed»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            \"no_identifiable_participant_content_confirmed\",\n",
+   "moi": "            # \"no_identifiable_participant_content_confirmed\",\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A11-01",
+   "chot": "[khoá hệ G9] _institutional_ok: chưa trả lời coi như không cần",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        if required is False:\n            return True",
+   "moi": "        if required is not True:\n            return True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A11-02",
+   "chot": "[khoá hệ G9] _institutional_ok: cần mà không đòi xác nhận",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "value.get(f\"{prefix}_confirmed\") is True\n",
+   "moi": "True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A11-03",
+   "chot": "[khoá hệ G9] _institutional_ok: cần mà không đòi ngày",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and _iso_date(value.get(f\"{prefix}_confirmed_at\"))\n",
+   "moi": "and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A11-04",
+   "chot": "[khoá hệ G9] _institutional_ok: chưa trả lời không chặn",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        return False\n\n    groups",
+   "moi": "        return True\n\n    groups",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A11-05",
+   "chot": "[khoá hệ G9] _institutional_ok: bỏ nhóm department_head",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "groups = (\"department_head\", \"internal_review\", \"sponsor_review\")",
+   "moi": "groups = (\"internal_review\", \"sponsor_review\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A11-06",
+   "chot": "[khoá hệ G9] _institutional_ok: bỏ nhóm internal_review",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "groups = (\"department_head\", \"internal_review\", \"sponsor_review\")",
+   "moi": "groups = (\"department_head\", \"sponsor_review\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-A11-07",
+   "chot": "[khoá hệ G9] _institutional_ok: bỏ nhóm sponsor_review",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "groups = (\"department_head\", \"internal_review\", \"sponsor_review\")",
+   "moi": "groups = (\"department_head\", \"internal_review\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M01-01",
+   "chot": "[khoá hệ G9] AUTO-01: bỏ kiểm cổng của checkpoint",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        checkpoint.get(\"gate\") == \"G9\"\n",
+   "moi": "        True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M01-02",
+   "chot": "[khoá hệ G9] AUTO-01: bỏ kiểm đề tài của checkpoint",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        and checkpoint.get(\"study\") == study\n",
+   "moi": "        and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M01-03",
+   "chot": "[khoá hệ G9] AUTO-01: bỏ kiểm phiên bản checkpoint",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        and checkpoint.get(\"quality_contract_version\") == QUALITY_CONTRACT_VERSION\n",
+   "moi": "        and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M01-04",
+   "chot": "[khoá hệ G9] AUTO-01: bỏ kiểm phiên bản readiness",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        and readiness.get(\"schema_version\") == QUALITY_CONTRACT_VERSION\n",
+   "moi": "        and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M01-05",
+   "chot": "[khoá hệ G9] AUTO-01: bỏ kiểm đề tài readiness",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        and readiness.get(\"study\") == study\n",
+   "moi": "        and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M01-06",
+   "chot": "[khoá hệ G9] AUTO-01: bỏ kiểm miễn trừ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        and readiness.get(\"disclaimer\") == \"Cần bác sĩ kiểm chứng.\"\n",
+   "moi": "        and True\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M01-07",
+   "chot": "[khoá hệ G9] AUTO-01: luôn PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if structure_ok else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M02-01",
+   "chot": "[khoá hệ G9] AUTO-02: tin guardrail mà không chấm lại",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "guardrail_ok = bool(fresh_guardrail.get(\"passed\")) if a10_text else False",
+   "moi": "guardrail_ok = True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M02-02",
+   "chot": "[khoá hệ G9] AUTO-02: thiếu A10 vẫn coi đạt",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "guardrail_ok = bool(fresh_guardrail.get(\"passed\")) if a10_text else False",
+   "moi": "guardrail_ok = bool(fresh_guardrail.get(\"passed\")) if a10_text else True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M02-03",
+   "chot": "[khoá hệ G9] AUTO-02: luôn PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if guardrail_ok else \"BLOCK\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M02-04",
+   "chot": "[khoá hệ G9] guardrail R1: bỏ bắt PII",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "if any(re.search(p, artifact, re.IGNORECASE) for p in pii_patterns):",
+   "moi": "if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M02-05",
+   "chot": "[khoá hệ G9] guardrail R3: bỏ bắt tự nhận PASSED",
+   "tep": "tools/run_g9_auto.py",
+   "cu": "if re.search(r'G9[_\\s]?STATUS\\s*[:=]\\s*PASSED', artifact, re.IGNORECASE):",
+   "moi": "if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M03-01",
+   "chot": "[khoá hệ G9] AUTO-03: bỏ tiền đề g2_ok",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "upstream_ok = g2_ok and g4_ok and g5_ok and g8_ok",
+   "moi": "upstream_ok = g4_ok and g5_ok and g8_ok",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M03-02",
+   "chot": "[khoá hệ G9] AUTO-03: bỏ tiền đề g4_ok",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "upstream_ok = g2_ok and g4_ok and g5_ok and g8_ok",
+   "moi": "upstream_ok = g2_ok and g5_ok and g8_ok",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M03-03",
+   "chot": "[khoá hệ G9] AUTO-03: bỏ tiền đề g5_ok",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "upstream_ok = g2_ok and g4_ok and g5_ok and g8_ok",
+   "moi": "upstream_ok = g2_ok and g4_ok and g8_ok",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M03-04",
+   "chot": "[khoá hệ G9] AUTO-03: bỏ tiền đề g8_ok",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "upstream_ok = g2_ok and g4_ok and g5_ok and g8_ok",
+   "moi": "upstream_ok = g2_ok and g4_ok and g5_ok",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M03-05",
+   "chot": "[khoá hệ G9] AUTO-03: G8 chỉ cần sổ cái, không cần chấm sống PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "g8_ok = g8_ledger and g8_song.get(\"muc\") == \"PASS\"",
+   "moi": "g8_ok = g8_ledger",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M03-06",
+   "chot": "[khoá hệ G9] AUTO-03: G8 không cần A9 tồn tại",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "g8_ledger = bool(g8_artifact.exists() and GC.ledger_approved(",
+   "moi": "g8_ledger = bool(GC.ledger_approved(",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M03-07",
+   "chot": "[khoá hệ G9] AUTO-03: luôn PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if upstream_ok else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M04-01",
+   "chot": "[khoá hệ G9] AUTO-04: bỏ hạn 30 ngày rút bài",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if citation_ok and (not het_han or g9_approved) else \"REVIEW\",",
+   "moi": "\"PASS\" if citation_ok else \"REVIEW\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M04-02",
+   "chot": "[khoá hệ G9] AUTO-04: bỏ đòi A12 đạt",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if citation_ok and (not het_han or g9_approved) else \"REVIEW\",",
+   "moi": "\"PASS\" if (not het_han or g9_approved) else \"REVIEW\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M04-03",
+   "chot": "[khoá hệ G9] AUTO-04: hết hạn sau khi khoá huỷ khoá",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if citation_ok and (not het_han or g9_approved) else \"REVIEW\",",
+   "moi": "\"PASS\" if citation_ok and (not het_han) else \"REVIEW\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M04-04",
+   "chot": "[khoá hệ G9] AUTO-04: không đo hạn rút bài",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            het_han, _tuoi = G10.han_bien_nhan_rut_bai(out_dir)",
+   "moi": "            het_han, _tuoi = None, None",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-01",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ đòi tệp «presubmission_review»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        \"presubmission_review\",\n        \"citation_verification\",",
+   "moi": "        \"citation_verification\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-02",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ đòi tệp «citation_verification»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        \"citation_verification\",\n        \"citation_retraction_receipt\",",
+   "moi": "        \"citation_retraction_receipt\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-03",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ đòi tệp «citation_retraction_receipt»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        \"citation_retraction_receipt\",\n        \"citation_metadata_receipt\",",
+   "moi": "        \"citation_metadata_receipt\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-04",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ đòi tệp «citation_metadata_receipt»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        \"citation_metadata_receipt\",\n        \"publication_readiness\",",
+   "moi": "        \"publication_readiness\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-05",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ đòi tệp «reporting_checklist»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        \"reporting_checklist\",\n        \"cover_letter\",",
+   "moi": "        \"cover_letter\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-06",
+   "chot": "[khoá hệ G9] AUTO-05: checklist trỏ vào A9 vẫn nhận",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    if trung_a9:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-07",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ bộ dò ô trống bản thảo của G8",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            if G8Q.manuscript_residues(text):",
+   "moi": "            if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-08",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ bộ dò vệt nội bộ bản thảo của G8",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            if G8Q.scan_internal_traces(text):",
+   "moi": "            if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-09",
+   "chot": "[khoá hệ G9] AUTO-05: cover letter không bắt dòng ký «___»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "text, ho=PC.HO_MAC_DINH + ((PC.TRONG,) if key == \"cover_letter\" else ())):",
+   "moi": "text, ho=PC.HO_MAC_DINH):",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-10",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ bắt placeholder ở A10/checklist/thư ngỏ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        elif _PLACEHOLDER_RE.search(text) or PC.co_o_trong(",
+   "moi": "        elif False and PC.co_o_trong(",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-11",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ bắt vệt nội bộ",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        if _INTERNAL_TRACE_RE.search(text):\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-12",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ vế placeholder trong «sạch»",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "clean = not placeholder_hits and not trace_hits",
+   "moi": "clean = not trace_hits",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-13",
+   "chot": "[khoá hệ G9] AUTO-05: vệt nội bộ không chặn",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "internal_traces={trace_hits}\", bool(trace_hits)",
+   "moi": "internal_traces={trace_hits}\", False",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-14",
+   "chot": "[khoá hệ G9] AUTO-05: vệt nội bộ chỉ REVIEW",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"BLOCK\" if internal_trace else (\"PASS\" if docs_ok and package_meta_ok else \"REVIEW\"),",
+   "moi": "(\"PASS\" if docs_ok and package_meta_ok else \"REVIEW\"),",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-15",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ vế tài liệu",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"BLOCK\" if internal_trace else (\"PASS\" if docs_ok and package_meta_ok else \"REVIEW\"),",
+   "moi": "\"BLOCK\" if internal_trace else (\"PASS\" if package_meta_ok else \"REVIEW\"),",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-16",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ vế metadata gói",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"BLOCK\" if internal_trace else (\"PASS\" if docs_ok and package_meta_ok else \"REVIEW\"),",
+   "moi": "\"BLOCK\" if internal_trace else (\"PASS\" if docs_ok else \"REVIEW\"),",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-17",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ phiên bản bản thảo",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(final.get(\"manuscript_version\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-18",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ phiên bản gói",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _real_text(final.get(\"package_version\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-19",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ ngày chốt",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            _iso_date(final.get(\"finalized_at\")),\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M05-20",
+   "chot": "[khoá hệ G9] AUTO-05: bỏ cờ trình PI",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "            final.get(\"prepared_for_pi_review\") is True,\n",
+   "moi": "            True,\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M06-01",
+   "chot": "[khoá hệ G9] AUTO-06: bỏ dò điện thoại",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "loai = [ten for ten, bt in ((\"email\", _EMAIL_RE), (\"điện thoại\", _PHONE_RE)) if bt.search(dong)]",
+   "moi": "loai = [ten for ten, bt in ((\"email\", _EMAIL_RE),) if bt.search(dong)]",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M06-02",
+   "chot": "[khoá hệ G9] AUTO-06: bỏ dò email",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "loai = [ten for ten, bt in ((\"email\", _EMAIL_RE), (\"điện thoại\", _PHONE_RE)) if bt.search(dong)]",
+   "moi": "loai = [ten for ten, bt in ((\"điện thoại\", _PHONE_RE),) if bt.search(dong)]",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M06-03",
+   "chot": "[khoá hệ G9] quet_lien_he: tệp vắng coi như sạch",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "return None, f\"chưa có hoặc không đọc được",
+   "moi": "return False, f\"chưa có hoặc không đọc được",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M06-04",
+   "chot": "[khoá hệ G9] AUTO-06: bỏ quét readiness",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if (contact_pii is False and a10_pii is False) else \"BLOCK\",",
+   "moi": "\"PASS\" if (a10_pii is False) else \"BLOCK\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M06-05",
+   "chot": "[khoá hệ G9] AUTO-06: bỏ quét A10",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if (contact_pii is False and a10_pii is False) else \"BLOCK\",",
+   "moi": "\"PASS\" if (contact_pii is False) else \"BLOCK\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M07-01",
+   "chot": "[khoá hệ G9] AUTO-07: manifest luôn khớp",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "manifest_ok = _manifest_matches(saved_manifest, current_manifest)",
+   "moi": "manifest_ok = True",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M07-02",
+   "chot": "[khoá hệ G9] AUTO-07: so manifest chỉ theo kiểu",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "return isinstance(expected, Mapping) and dict(expected) == dict(current)",
+   "moi": "return isinstance(expected, Mapping)",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M07-03",
+   "chot": "[khoá hệ G9] AUTO-07: manifest không băm tệp",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"sha256\": _sha256(path),",
+   "moi": "\"sha256\": None,",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M07-04",
+   "chot": "[khoá hệ G9] AUTO-07: sau ký vẫn hợp thức hoá manifest mới",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if manifest_ok or (write and not g9_approved)",
+   "moi": "if manifest_ok or write",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M07-05",
+   "chot": "[khoá hệ G9] AUTO-07: sửa sau ký chỉ REVIEW",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "else (\"BLOCK\" if g9_approved else \"REVIEW\")",
+   "moi": "else \"REVIEW\"",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-H09-01",
+   "chot": "[khoá hệ G9] HUMAN-09: luôn PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "\"PASS\" if g9_approved else \"REVIEW\",",
+   "moi": "\"PASS\",",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-H10-01",
+   "chot": "[khoá hệ G9] HUMAN-10: bỏ phát hiện trùng người ký",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if gate != \"G9\" and ref and g9_ref and G8Q.norm_ref(ref) == G8Q.norm_ref(g9_ref)",
+   "moi": "if False",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-H10-02",
+   "chot": "[khoá hệ G9] HUMAN-10: trùng người ký vẫn PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        elif clashes:\n",
+   "moi": "        elif False:\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-H10-03",
+   "chot": "[khoá hệ G9] HUMAN-10: không đối chiếu G2",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "for gate in (\"G2\", \"G4\", \"G5\", \"G8\", \"G9\")",
+   "moi": "for gate in (\"G4\", \"G5\", \"G8\", \"G9\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-01",
+   "chot": "[khoá hệ G9] AUTO-08: không đọc được Phần 8 vẫn PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    if found is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-02",
+   "chot": "[khoá hệ G9] AUTO-08: tích sớm sau ký cũng báo",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if ticked and pre_pending and not approved:",
+   "moi": "if ticked and pre_pending:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-03",
+   "chot": "[khoá hệ G9] AUTO-08: tích khi không còn thiếu cũng báo",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if ticked and pre_pending and not approved:",
+   "moi": "if ticked and not approved:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-04",
+   "chot": "[khoá hệ G9] AUTO-08: đã ký mà tờ chưa tích vẫn PASS",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "if approved and ticked == 0:",
+   "moi": "if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-05",
+   "chot": "[khoá hệ G9] AUTO-08: chỉ đếm ☑",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "_PART8_TICKED_RE = re.compile(r\"[☑☒]|\\[[xX]\\]\")",
+   "moi": "_PART8_TICKED_RE = re.compile(r\"[☑]\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-06",
+   "chot": "[khoá hệ G9] AUTO-08: không đếm ô [ ]",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "unticked = section.count(\"☐\") + section.count(\"[ ]\")",
+   "moi": "unticked = section.count(\"☐\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-07",
+   "chot": "[khoá hệ G9] AUTO-08: không có mục Phần 8 vẫn đếm",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    if not m:\n        return (None, 0, 0)",
+   "moi": "    if False:\n        return (None, 0, 0)",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-08",
+   "chot": "[khoá hệ G9] AUTO-08: đếm cả ngoài Phần 8",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "section = text[m.start():]",
+   "moi": "section = text",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-M08-09",
+   "chot": "[khoá hệ G9] AUTO-08: HUMAN-10 tính là còn thiếu",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "row[\"id\"] not in (\"G9-HUMAN-09\", \"G9-HUMAN-10\")\n",
+   "moi": "row[\"id\"] not in (\"G9-HUMAN-09\",)\n",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TT-01",
+   "chot": "[khoá hệ G9] Trạng thái: BLOCK không thắng",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "any_block = any(row[\"status\"] == \"BLOCK\" for row in rows)",
+   "moi": "any_block = False",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TT-02",
+   "chot": "[khoá hệ G9] Trạng thái: HUMAN-09 chặn READY",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and row[\"id\"] not in (\"G9-HUMAN-09\", \"G9-HUMAN-10\", \"G9-AUTO-08\")",
+   "moi": "and row[\"id\"] not in (\"G9-HUMAN-10\", \"G9-AUTO-08\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TT-03",
+   "chot": "[khoá hệ G9] Trạng thái: HUMAN-10 chặn READY",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and row[\"id\"] not in (\"G9-HUMAN-09\", \"G9-HUMAN-10\", \"G9-AUTO-08\")",
+   "moi": "and row[\"id\"] not in (\"G9-HUMAN-09\", \"G9-AUTO-08\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TT-04",
+   "chot": "[khoá hệ G9] Trạng thái: AUTO-08 chặn khoá",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "and row[\"id\"] not in (\"G9-HUMAN-09\", \"G9-HUMAN-10\", \"G9-AUTO-08\")",
+   "moi": "and row[\"id\"] not in (\"G9-HUMAN-09\", \"G9-HUMAN-10\")",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TT-05",
+   "chot": "[khoá hệ G9] Trạng thái: chưa ký vẫn LOCKED",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "    elif not g9_approved:\n        status = STATUS_READY",
+   "moi": "    elif False:\n        status = STATUS_READY",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TT-06",
+   "chot": "[khoá hệ G9] Ghi: đã ký vẫn ghi đè checkpoint",
+   "tep": "tools/g9_quality_gate.py",
+   "cu": "        if checkpoint and not g9_approved:",
+   "moi": "        if checkpoint:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TN-01",
+   "chot": "[khoá hệ G9] Nguồn thử nghiệm: bỏ một nhánh",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"single_arm\", \"quasi_experimental\"})",
+   "moi": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"quasi_experimental\"})",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TN-02",
+   "chot": "[khoá hệ G9] Nguồn thử nghiệm: bỏ giả thực nghiệm",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"single_arm\", \"quasi_experimental\"})",
+   "moi": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"single_arm\"})",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TN-03",
+   "chot": "[khoá hệ G9] Nguồn thử nghiệm: rct không còn là thử nghiệm",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if mc == \"rct\":\n        return True, \"mã thiết kế rct\"",
+   "moi": "    if False:\n        return True, \"mã thiết kế rct\"",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TN-04",
+   "chot": "[khoá hệ G9] Nguồn thử nghiệm: bỏ đọc biến thể",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if ma in BIEN_THE_THU_NGHIEM_LAM_SANG:",
+   "moi": "    if False:",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "G9M-TN-05",
+   "chot": "[khoá hệ G9] Nguồn thử nghiệm: trước–sau cũng ép",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"single_arm\", \"quasi_experimental\"})",
+   "moi": "BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({\"single_arm\", \"quasi_experimental\", \"before_after\"})",
+   "test": "tests/test_g9_khoa_he_dot_bien_20261208.py"
+  },
+  {
+   "ma": "TN5-BT-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] la_can_thiep: bỏ nhánh biến thể/rct",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    co, ly = la_thu_nghiem_lam_sang(meta, ma_chuoi)\n    if co:\n        return True, ly",
+   "moi": "    co, ly = la_thu_nghiem_lam_sang(meta, ma_chuoi)\n    if False:\n        return True, ly",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-BT-02",
+   "chot": "[thử nghiệm ICMJE 5 nơi] la_can_thiep: bỏ mã non_randomized",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if str(ma_chuoi or _ma_chuoi_de_tai(meta)).strip() == \"non_randomized\":",
+   "moi": "    if False:",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-BT-03",
+   "chot": "[thử nghiệm ICMJE 5 nơi] la_can_thiep: nhận lời khai G8 không phải bool True",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if isinstance(g8, Mapping) and g8.get(\"interventional\") is True:\n        return True, \"PI khai",
+   "moi": "    if isinstance(g8, Mapping) and g8.get(\"interventional\"):\n        return True, \"PI khai",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-TN-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] tám nguyên tắc _can_thiep: chỉ xét mã {rct, non_randomized}, bỏ la_can_thiep",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "    return BT.la_can_thiep(ctx.meta if isinstance(ctx.meta, dict) else None, ctx.thiet_ke)[0]",
+   "moi": "    return ctx.thiet_ke in {\"rct\", \"non_randomized\"}",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-HS-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] hồ sơ sau chấp thuận: cohort có can thiệp vẫn kết luận không thử nghiệm",
+   "tep": "tools/ho_so_sau_chap_thuan.py",
+   "cu": "        if can_thiep:\n            return None, f\"{ly} — có thể là thử nghiệm lâm sàng",
+   "moi": "        if False:\n            return None, f\"{ly} — có thể là thử nghiệm lâm sàng",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-PC-01",
+   "chot": "[thử nghiệm ICMJE 5 nơi] chữ giữ chỗ: bỏ mẫu [can …] bỏ dấu chữ thường",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "        re.compile(r\"\\[\\s*can[\\s_]+(?:xac[\\s_]+nhan|",
+   "moi": "        re.compile(r\"(?!)(?:xac[\\s_]+nhan|",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-PC-02",
+   "chot": "[thử nghiệm ICMJE 5 nơi] chữ giữ chỗ: mẫu [can …] phân biệt hoa thường",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "r\"chu[\\s_]+nhiem|bac[\\s_]+si|pi\\b|thong[\\s_]+ke[\\s_]+vien)\", re.IGNORECASE),",
+   "moi": "r\"chu[\\s_]+nhiem|bac[\\s_]+si|pi\\b|thong[\\s_]+ke[\\s_]+vien)\"),",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  },
+  {
+   "ma": "TN5-PC-03",
+   "chot": "[thử nghiệm ICMJE 5 nơi] chữ giữ chỗ: «pi» không cần ranh giới từ",
+   "tep": "tools/placeholder_contract.py",
+   "cu": "bac[\\s_]+si|pi\\b|thong",
+   "moi": "bac[\\s_]+si|pi|thong",
+   "test": "tests/test_thu_nghiem_icmje_nam_noi_20261208.py"
+  }
+ ]
+}

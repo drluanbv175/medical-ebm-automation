@@ -232,9 +232,14 @@ def test_g4_khuon_va_kiem_tuong_thich_kieu_ghep():
     assert not G4Q.la_sap_co_dieu_kien("Hồi quy logistic không điều kiện, hiệu chỉnh theo các biến ghép")
 
 
+#: 08/12/2026 — SAP quan sát phải nêu chiến lược kiểm soát nhiễu (G4-AUTO-04, Hiemstra 2019 PMID 31818263): fixture
+#: §5 tối thiểu thêm lời khai để vẫn là SAP hợp lệ (sửa fixture, không nới assertion).
+_NHIEU = "- Biến gây nhiễu chọn trước theo DAG (nguyên nhân của phơi nhiễm hoặc kết cục)\n"
+
+
 def _auto04(pp4: str, dong5: str, ky: bool = False) -> dict:
     text = (f"### §4 PHÂN TÍCH CHÍNH\n- **Phương pháp:** {pp4}\n\n### §5 PHÂN TÍCH ĐA BIẾN\n- EPV ≈ 20; VIF < 5\n"
-            f"{dong5}\n\n### §6 DỮ LIỆU THIẾU\n")
+            f"{_NHIEU}{dong5}\n\n### §6 DỮ LIỆU THIẾU\n")
     bao = G4Q.evaluate_g4_quality(study="S", checkpoint={"design_code": "case_control"}, artifact_text=text,
                                   g3_checkpoint={"design_code": "case_control"}, g1_checkpoint={}, meta={},
                                   ledger_signed=ky, ledger_reason="", signature_scope=None, role_key_available=False,

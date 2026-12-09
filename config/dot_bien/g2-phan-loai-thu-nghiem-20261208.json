@@ -1,0 +1,509 @@
+{
+ "ghi_chu": "G2 + nhất quán xuyên cổng: phân loại thử nghiệm theo biến thể (ICMJE) qua nguồn chung bien_the_thiet_ke.phan_loai_de_tai (PR #586, 08/12/2026) — 57 mục cho mã cổng G2/nhất quán xuyên cổng/G8 + 6 mục G2P-GL-* cho phần sửa giả lập; mỗi mục đã đo đỏ đúng chỗ rồi phục hồi xanh.",
+ "dot_bien": [
+  {
+   "ma": "G2P-KHAI-DOC",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] lời khai đọc từ gate_params",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        v = k.get(\"interventional\") if isinstance(k, Mapping) else None\n",
+   "moi": "        v = None\n",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_doc_g1_va_g8"
+  },
+  {
+   "ma": "G2P-KHAI-BOOL",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] chỉ bool là lời khai",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        if isinstance(v, bool):\n            vals.append(v)",
+   "moi": "        if v is not None:\n            vals.append(v)",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_doc_g1_va_g8"
+  },
+  {
+   "ma": "G2P-KHAI-NGUOC",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] G1/G8 ngược ⇒ (True, True)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if len(set(vals)) > 1:\n        return True, True",
+   "moi": "    if False:\n        return True, True",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_nguoc_nhau_chieu_an_toan"
+  },
+  {
+   "ma": "G2P-KHAI-G8",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] G8 là nguồn lùi của lời khai",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "NOI_KHAI_CAN_THIEP = (\"G1\", \"G8\")",
+   "moi": "NOI_KHAI_CAN_THIEP = (\"G1\",)",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_doc_g1_va_g8"
+  },
+  {
+   "ma": "G2P-NGUOC-LY-DO",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] lý do nêu hai nơi khai ngược",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    if nguoc:\n        ly_do +=",
+   "moi": "    if False:\n        ly_do +=",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_nguoc_ghi_ly_do"
+  },
+  {
+   "ma": "G2P-MA-TRUYEN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] design_code truyền vào thắng meta",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    ma = design_code if design_code else _ma_chuoi_de_tai(meta)",
+   "moi": "    ma = _ma_chuoi_de_tai(meta)",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_uu_tien_design_code_truyen_vao"
+  },
+  {
+   "ma": "G2P-PL-KHAI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] phan_loai_de_tai dùng lời khai PI",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    kq, ly_do = la_thu_nghiem_icmje(ma, khai, ma_bien_the(meta))",
+   "moi": "    kq, ly_do = la_thu_nghiem_icmje(ma, None, ma_bien_the(meta))",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_de_tai"
+  },
+  {
+   "ma": "G2P-PL-BIEN-THE",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] phan_loai_de_tai dùng biến thể G1",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    kq, ly_do = la_thu_nghiem_icmje(ma, khai, ma_bien_the(meta))",
+   "moi": "    kq, ly_do = la_thu_nghiem_icmje(ma, khai, \"\")",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_phan_loai_de_tai"
+  },
+  {
+   "ma": "G2P-NON-RANDOMIZED",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] non_randomized là thử nghiệm",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "MA_CHUOI_THU_NGHIEM_ICMJE = frozenset({\"rct\", \"non_randomized\"})",
+   "moi": "MA_CHUOI_THU_NGHIEM_ICMJE = frozenset({\"rct\"})",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_non_randomized_la_thu_nghiem"
+  },
+  {
+   "ma": "G2P-THU-NGHIEM-G2",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] G2 phân loại qua nguồn chung",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    return BTTK.phan_loai_de_tai(meta, design_code)",
+   "moi": "    return BTTK.la_thu_nghiem_icmje(design_code)",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
+  },
+  {
+   "ma": "G2P-TRDS-LOAI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS 15 thử nghiệm không ngẫu nhiên ⇒ Interventional",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "        design_type = \"Interventional\"\n        if not _real_text(g2.get(\"primary_purpose\")):",
+   "moi": "        pass\n        if not _real_text(g2.get(\"primary_purpose\")):",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
+  },
+  {
+   "ma": "G2P-TRDS-MUC-DICH",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS 15 mục đích chưa khai ⇒ ô [CẦN]",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "            primary_purpose = MUC_DICH_CAN_KHAI",
+   "moi": "            pass",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
+  },
+  {
+   "ma": "G2P-TRDS-CAN-KHAI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS 15 chưa phân loại ⇒ ô [CẦN]",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "        design_type = LOAI_CAN_KHAI",
+   "moi": "        pass",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_truoc_sau_chua_khai_la_o_can"
+  },
+  {
+   "ma": "G2P-TRDS-MOT-NHOM",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS một nhóm theo biến thể",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    mot_nhom = BTTK.ma_bien_the(meta) == \"single_arm\"",
+   "moi": "    mot_nhom = False",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
+  },
+  {
+   "ma": "G2P-TRDS-NHANH",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS mục 13/15 dạng thử nghiệm",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if design_code == \"rct\" or tn is True:\n        intervention_value",
+   "moi": "    if design_code == \"rct\":\n        intervention_value",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
+  },
+  {
+   "ma": "G2P-TRDS-PHAN-BO",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS phân bổ một nhóm",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "allocation = \"Randomized\" if design_code == \"rct\" else (PHAN_BO_MOT_NHOM if mot_nhom else \"Non-randomized\")",
+   "moi": "allocation = \"Randomized\" if design_code == \"rct\" else \"Non-randomized\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
+  },
+  {
+   "ma": "G2P-TRDS-NHOM-CHUNG",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] TRDS nhóm chứng của một nhánh",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "\"comparator\": comparator or (KHONG_NHOM_CHUNG if mot_nhom else comparator),",
+   "moi": "\"comparator\": comparator,",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_trds_mot_nhanh_la_interventional"
+  },
+  {
+   "ma": "G2P-ICF-THU-NGHIEM",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF thử nghiệm không ngẫu nhiên đòi yếu tố ICH",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if thu_nghiem is True and design_code != \"rct\":\n        can |= NHAN_ICF_THU_NGHIEM",
+   "moi": "    if False:\n        can |= NHAN_ICF_THU_NGHIEM",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_icf_thu_nghiem_khong_ngau_nhien_doi_yeu_to_ich_e6"
+  },
+  {
+   "ma": "G2P-ICF-NHAN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF thử nghiệm không ngẫu nhiên không đòi 2b",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "NHAN_ICF_THU_NGHIEM = NHAN_ICF_RCT - {\"2b\"}",
+   "moi": "NHAN_ICF_THU_NGHIEM = NHAN_ICF_RCT",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_icf_thu_nghiem_khong_ngau_nhien_doi_yeu_to_ich_e6"
+  },
+  {
+   "ma": "G2P-ICF-TRUYEN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] evaluate truyền cờ thử nghiệm vào kiem_icf",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    icf_thieu, icf_lech = kiem_icf(package_text, design_code, _tn_icf)",
+   "moi": "    icf_thieu, icf_lech = kiem_icf(package_text, design_code)",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_danh_gia_icf_mot_nhanh_thieu_muc_thu_nghiem"
+  },
+  {
+   "ma": "G2P-MIEN-ICF",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] thử nghiệm không được miễn ICF ở bộ chấm",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    _mien_icf = _tn_icf is not True and _g2_meta(meta)",
+   "moi": "    _mien_icf = _g2_meta(meta)",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_danh_gia_khong_mien_icf_cho_thu_nghiem"
+  },
+  {
+   "ma": "G2P-AN-TOAN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] kế hoạch an toàn cho mọi thử nghiệm",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if thu_nghiem_g2(design_code, meta)[0] is True:\n        return True\n    return _g2_meta",
+   "moi": "    if False:\n        return True\n    return _g2_meta",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_ke_hoach_an_toan_cho_thu_nghiem_khong_ngau_nhien"
+  },
+  {
+   "ma": "G2P-GAP-MASKING",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b masking cho thử nghiệm",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if design_code == \"rct\" or tn is True:\n        if not _real_text(v15.get(\"masking\")):",
+   "moi": "    if design_code == \"rct\":\n        if not _real_text(v15.get(\"masking\")):",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_mot_nhanh_doi_masking_va_muc_dich"
+  },
+  {
+   "ma": "G2P-GAP-MUC-DICH",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b mục đích chính",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if tn is True and design_code != \"rct\" and not _real_text(v15.get(\"primary_purpose\")):",
+   "moi": "    if False:",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_mot_nhanh_doi_masking_va_muc_dich"
+  },
+  {
+   "ma": "G2P-GAP-CHUA-LOAI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b chưa phân loại",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    if tn is None:\n        gaps.append(f\"#15 Study Type — chưa phân loại",
+   "moi": "    if False:\n        gaps.append(f\"#15 Study Type — chưa phân loại",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_truoc_sau_chua_phan_loai"
+  },
+  {
+   "ma": "G2P-GAP-NGUOC",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b hai nơi khai ngược",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    elif BTTK.khai_can_thiep(meta)[1]:",
+   "moi": "    elif False:",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_khai_pi_nguoc_nhau"
+  },
+  {
+   "ma": "G2P-GAP-TRUYEN-META",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] AUTO-08b nhận meta",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    chua_khai = registration_pi_confirmation_gaps(registration, design_code, meta)",
+   "moi": "    chua_khai = registration_pi_confirmation_gaps(registration, design_code)",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_danh_gia_08b_doc_bien_the"
+  },
+  {
+   "ma": "G2P-TUYEN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] attestation thử nghiệm phải tuyển tiến cứu",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "    elif thu_nghiem_g2(design_code, meta)[0] is True and mode != \"PROSPECTIVE_NEW_PARTICIPANTS\":",
+   "moi": "    elif False:",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_tuyen_tien_cuu_cho_thu_nghiem"
+  },
+  {
+   "ma": "G2P-MUC-13",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] mục 13 dạng thử nghiệm đòi can thiệp + nhóm chứng",
+   "tep": "tools/g2_quality_gate.py",
+   "cu": "        if number == 13 and (design_code == \"rct\" or (isinstance(value, Mapping) and \"intervention\" in value)):",
+   "moi": "        if number == 13 and design_code == \"rct\":",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_muc_13_thu_nghiem_doi_can_thiep_va_nhom_chung"
+  },
+  {
+   "ma": "G2P-G8-KHAI-G1",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] G8 đọc lời khai chuẩn ở G1",
+   "tep": "tools/g8_quality_gate.py",
+   "cu": "        g8 = {**g8, \"interventional\": _khai_ct}",
+   "moi": "        pass",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_g8_doc_loi_khai_g1"
+  },
+  {
+   "ma": "G2P-SINH-LA-TN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] bộ sinh phân loại cùng hàm bộ chấm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    return design_code == \"rct\" or G2Q.thu_nghiem_g2(design_code, meta)[0] is True",
+   "moi": "    return design_code == \"rct\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_nguy_co_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-HO-SO",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] biến thể can thiệp dùng hồ sơ nguy cơ thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    ra = dict(RISK_PROFILES[\"rct\"])\n    for khoa in",
+   "moi": "    ra = dict(risk)\n    for khoa in",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_nguy_co_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-GIU",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giữ cảnh báo đỏ sẵn có",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "            ra[khoa] = risk[khoa]",
+   "moi": "            pass",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_giu_canh_bao_va_khong_ha"
+  },
+  {
+   "ma": "G2P-SINH-GHI-CHU",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ghi chú thông tin hồ sơ thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    ra[\"_ghi_chu_thu_nghiem\"] = GHI_CHU_HO_SO_THU_NGHIEM.format(ma=ma or design_code)",
+   "moi": "    pass",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_nguy_co_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-KHONG-HA",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] không đổi hồ sơ thuần tập quan sát",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if design_code == \"rct\" or not la_thu_nghiem_g2(design_code, meta):\n        return risk",
+   "moi": "    if design_code == \"rct\":\n        return risk",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_ho_so_giu_canh_bao_va_khong_ha"
+  },
+  {
+   "ma": "G2P-SINH-GOI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] main() gọi ap_thu_nghiem",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    risk = ap_thu_nghiem(risk, design_code, _study_meta_for_g2)\n",
+   "moi": "    pass\n",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_dau_cuoi_mot_nhanh_dung_ho_so_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-GHI-CHU-HIEN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] hồ sơ in ghi chú thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "{f\"> ℹ {risk['_ghi_chu_thu_nghiem']}\" + chr(10) + chr(10) if risk.get(\"_ghi_chu_thu_nghiem\") else \"\"}",
+   "moi": "{\"\"}",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
+  },
+  {
+   "ma": "G2P-SINH-LOAI-CT",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] bảng rủi ro theo loại can thiệp cho thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if not la_thu_nghiem_g2(design_code, meta):\n        return risk\n    pl = phan_loai_can_thiep",
+   "moi": "    if design_code != \"rct\":\n        return risk\n    pl = phan_loai_can_thiep",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_loai_can_thiep_cho_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-MIEN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] bộ sinh không miễn ICF cho thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if not isinstance(meta, dict) or la_thu_nghiem_g2(design_code, meta):\n        return False",
+   "moi": "    if not isinstance(meta, dict) or design_code == \"rct\":\n        return False",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_khong_mien_icf_cho_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-TN-KHONG-NN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF Việt nhận diện thử nghiệm không ngẫu nhiên",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    tn_khong_nn = design_code != \"rct\" and la_thu_nghiem_g2(design_code, meta)",
+   "moi": "    tn_khong_nn = False",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-MOT-NHOM",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] bước 2 phân biệt một nhóm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    mot_nhom = tn_khong_nn and _mot_nhom(meta)",
+   "moi": "    mot_nhom = False",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-MOT-NHOM-HAM",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] _mot_nhom theo biến thể single_arm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    return _BTTK.ma_bien_the(meta) == \"single_arm\"",
+   "moi": "    return False",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-BUOC2",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] bước 2 thử nghiệm (Việt)",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if tn_khong_nn:\n        buoc2 = BUOC2_THU_NGHIEM_MOT_NHOM",
+   "moi": "    if False:\n        buoc2 = BUOC2_THU_NGHIEM_MOT_NHOM",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-STEP2",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] bước 2 thử nghiệm (Anh)",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "        buoc2 = STEP2_TRIAL_SINGLE_GROUP if _mot_nhom(meta) else STEP2_TRIAL_NONRANDOM_GROUPS",
+   "moi": "        pass",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_buoc_2_thu_nghiem"
+  },
+  {
+   "ma": "G2P-SINH-TN-ICF",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] khối ICF dùng cờ thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    _tn = la_thu_nghiem_g2(design_code, meta)\n    co_thu_thuat",
+   "moi": "    _tn = design_code == \"rct\"\n    co_thu_thuat",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
+  },
+  {
+   "ma": "G2P-SINH-6B",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF 6b/6d cho thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if _tn:\n        icf_6b = \"\"\"",
+   "moi": "    if design_code == \"rct\":\n        icf_6b = \"\"\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
+  },
+  {
+   "ma": "G2P-SINH-5B",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF 5b/6f–6h cho thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if _tn:\n        icf_2b = \"\"\"",
+   "moi": "    if design_code == \"rct\":\n        icf_2b = \"\"\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
+  },
+  {
+   "ma": "G2P-SINH-2B-RCT",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF 2b chỉ RCT",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "        if design_code != \"rct\":\n            # thử nghiệm không ngẫu nhiên: không có phân nhóm",
+   "moi": "        if False:\n            # thử nghiệm không ngẫu nhiên: không có phân nhóm",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
+  },
+  {
+   "ma": "G2P-SINH-EN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF Anh cho thử nghiệm",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if _tn:\n        en_2b = \"\"\"",
+   "moi": "    if design_code == \"rct\":\n        en_2b = \"\"\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
+  },
+  {
+   "ma": "G2P-SINH-EN-2B",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ICF Anh 2b chỉ RCT",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "        if design_code != \"rct\":\n            en_2b = \"\"",
+   "moi": "        if False:\n            en_2b = \"\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_sinh_icf_mot_nhanh_du_muc_thu_nghiem_khong_2b"
+  },
+  {
+   "ma": "G2P-NQ-MONG-GOI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] trục thiết kế dùng loại mong đợi theo biến thể",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        mong, ly_do_tn = loai_dang_ky_mong_doi(tk, meta)",
+   "moi": "        mong, ly_do_tn = (\"interventional\" if tk in THIET_KE_CAN_THIEP else (\"observational\" if tk in THIET_KE_QUAN_SAT else None)), \"\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_mot_nhanh_khai_interventional_khong_lech"
+  },
+  {
+   "ma": "G2P-NQ-TN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] thử nghiệm theo biến thể ⇒ interventional",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if tn is True or tk in THIET_KE_CAN_THIEP:\n        return \"interventional\", ly_do",
+   "moi": "    if tk in THIET_KE_CAN_THIEP:\n        return \"interventional\", ly_do",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_loai_mong_doi"
+  },
+  {
+   "ma": "G2P-NQ-NONE",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] chưa khai ⇒ không so cứng",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "    if tn is None:\n        return None, ly_do",
+   "moi": "    if False:\n        return None, ly_do",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_loai_mong_doi"
+  },
+  {
+   "ma": "G2P-NQ-CAN-XEM",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] chưa khai ⇒ CẦN XEM",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        elif not mong and ly_do_tn:",
+   "moi": "        elif False:",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_truoc_sau_chua_khai_can_xem"
+  },
+  {
+   "ma": "G2P-NQ-VI-BIEN-THE",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] lệch cứng nêu lý do biến thể",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        vi_bien_the = f\"; {ly_do_tn}\" if ly_do_tn and tk not in THIET_KE_CAN_THIEP else \"\"",
+   "moi": "        vi_bien_the = \"\"",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_mot_nhanh_khai_observational_lech_cung"
+  },
+  {
+   "ma": "G2P-NQ-GHI-MONG",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] ghi loại mong đợi cho pipeline",
+   "tep": "tools/nhat_quan_xuyen_cong.py",
+   "cu": "        ket_tk[\"mong_dang_ky\"] = mong",
+   "moi": "        pass",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_nq_mot_nhanh_khai_interventional_khong_lech"
+  },
+  {
+   "ma": "G2P-PIPE-MONG",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] pipeline đọc loại mong đợi của nhất quán",
+   "tep": "tools/run_pipeline.py",
+   "cu": "                mong = k[\"mong_dang_ky\"] if \"mong_dang_ky\" in k else (",
+   "moi": "                mong = (",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_pipeline_doc_loai_mong_doi_cua_nhat_quan"
+  },
+  {
+   "ma": "G2P-GL-NHAN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: «Interventional ·» không là nhãn hỏi lại can thiệp",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "|^intervention(?!al)|^exposure|",
+   "moi": "|^intervention|^exposure|",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_nhan_interventional_khong_la_cau_hoi_can_thiep"
+  },
+  {
+   "ma": "G2P-GL-AT-GOI",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: bước G2 chép kế hoạch an toàn của hồ sơ",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        self._dien_ke_hoach_an_toan(hs.get(\"ke_hoach_an_toan\"))\n",
+   "moi": "        self._dien_ke_hoach_an_toan(None)\n",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_g2_goi_chep_ke_hoach_an_toan_truoc_buoc_dien_chung"
+  },
+  {
+   "ma": "G2P-GL-AT-CHEP",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: chép đủ 5 mục kế hoạch an toàn vào tệp",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            if (kh or {}).get(so):\n                text = text.replace(f\"## {tieu_de}",
+   "moi": "            if (kh or {}).get(so) and so == \"1\":\n                text = text.replace(f\"## {tieu_de}",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
+  },
+  {
+   "ma": "G2P-GL-AT-QS",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập bán thực nghiệm: PI xác nhận kế hoạch an toàn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"primary_purpose\": \"Health Services Research\", \"safety_plan_confirmed\": True}\n    hs[\"ke_hoach_an_toan\"]",
+   "moi": "\"primary_purpose\": \"Health Services Research\", \"safety_plan_confirmed\": False}\n    hs[\"ke_hoach_an_toan\"]",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
+  },
+  {
+   "ma": "G2P-GL-AT-MN",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập một nhánh: PI xác nhận kế hoạch an toàn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                \"safety_plan_confirmed\": True}\n    hs[\"ke_hoach_an_toan\"] = _ke_hoach_an_toan_chuong_trinh(\n        \"dừng tuyển",
+   "moi": "                \"safety_plan_confirmed\": False}\n    hs[\"ke_hoach_an_toan\"] = _ke_hoach_an_toan_chuong_trinh(\n        \"dừng tuyển",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
+  },
+  {
+   "ma": "G2P-GL-AT-MUC",
+   "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: hồ sơ khai đủ 5 mục kế hoạch an toàn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "        \"5\": (\"Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra,",
+   "moi": "        \"6\": (\"Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra,",
+   "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
+  }
+ ]
+}

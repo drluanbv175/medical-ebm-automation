@@ -77,6 +77,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import buoc_dang_mo as BDM  # noqa: E402 — cần sys.path.insert trước
 import g2_quality_gate as G2Q  # noqa: E402 — cần sys.path.insert trước
+import g4_khung_gamble as G19  # noqa: E402 — §19 Gamble 2017/Hiemstra 2019 (08/12/2026)
 import g4_quality_gate as G4Q  # noqa: E402 — cần sys.path.insert trước
 import g5_quality_gate as G5Q  # noqa: E402 — cần sys.path.insert trước
 import g8_quality_gate as G8Q  # noqa: E402 — cần sys.path.insert trước
@@ -138,6 +139,13 @@ _G4_REQUIRED_SECTIONS_RCT = {
 # economic_evaluation) ⇒ §16 của SAP BẮT BUỘC; SAP mang §16 thì cũng phải điền (như §13–§15).
 _G4_REQUIRED_SECTIONS_KINH_TE = {"§16": "Đánh giá kinh tế y tế (CHEERS 2022)"}
 
+# 08/12/2026 (đối chiếu từng mục Gamble 2017 — tools/g4_doi_chieu_gamble.py): ~19–20 mục của danh mục nội dung SAP
+# (Gamble 2017, PMID 29260229; Hiemstra 2019 cho quan sát, PMID 31818263) không có ô nào trong khuôn ⇒ không cổng nào
+# đòi. §19 gom chúng, BẮT BUỘC với RCT và thiết kế quan sát (thuần tập/bệnh–chứng/cắt ngang) — đủ TỪNG dòng (nguồn
+# g4_khung_gamble.DONG_19) và không còn ô trống. SAP đã ký trước mốc không bị hạ cấp (g4_quality_gate
+# ._G4_MUC_BAT_BUOC_TU_20261208).
+_G4_REQUIRED_SECTIONS_GAMBLE = {G19.MUC_19: G19.NHAN_MUC_19}
+
 
 def _g4_muc_bat_buoc(content: str, design_code: str | None = None, co_kinh_te: bool = False) -> dict[str, str]:
     """Tập mục bắt buộc của MỘT SAP: 6 mục lõi; thêm §13–§15 khi thiết kế là RCT HOẶC chính văn bản đã có các mục đó
@@ -150,6 +158,8 @@ def _g4_muc_bat_buoc(content: str, design_code: str | None = None, co_kinh_te: b
         muc.update(_G4_REQUIRED_SECTIONS_RCT)
     if co_kinh_te or re.search(r"^#{2,3}\s+§16\b", content, re.MULTILINE):
         muc.update(_G4_REQUIRED_SECTIONS_KINH_TE)
+    if G19.nhom_cua_thiet_ke(design_code) or re.search(rf"^#{{2,3}}\s+{G19.MUC_19}\b", content, re.MULTILINE):
+        muc.update(_G4_REQUIRED_SECTIONS_GAMBLE)
     return muc
 
 
@@ -198,7 +208,11 @@ def _g4_sections_still_draft(content: str, design_code: str | None = None, co_ki
                 end = j
                 break
         body = "\n".join(lines[start:end])
-        if PC.co_o_trong(body):
+        # §19: từng dòng Gamble phải có mặt (xoá một dòng mà giữ tiêu đề mục vẫn bị bắt), rồi mới xét ô trống.
+        thieu = G19.dong_thieu(body, G19.nhom_cua_thiet_ke(design_code)) if section_num == G19.MUC_19 else []
+        if thieu:
+            ket_qua.append(f"{section_num} ({label}) — THIẾU DÒNG Gamble {'; '.join(thieu)}")
+        elif PC.co_o_trong(body):
             ket_qua.append(f"{section_num} ({label})")
     if tim_thay == 0:
         return [f"{so_muc} ({nhan}) — VẮNG SẠCH, tài liệu không có mục bắt buộc nào"

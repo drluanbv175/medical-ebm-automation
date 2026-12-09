@@ -118,10 +118,15 @@ def test_doc_phuong_phap_bien_co_hiem(dong, pp):
     assert G4Q.phuong_phap_bien_co_hiem_sap(dong)["phuong_phap"] == pp
 
 
+#: 08/12/2026 — SAP quan sát phải nêu chiến lược kiểm soát nhiễu (G4-AUTO-04, Hiemstra 2019 PMID 31818263): fixture
+#: §5 tối thiểu thêm lời khai để vẫn là SAP hợp lệ (sửa fixture, không nới assertion).
+_NHIEU = "- Biến gây nhiễu chọn trước theo DAG (nguyên nhân của phơi nhiễm hoặc kết cục)\n"
+
+
 def _g4_auto04(tmp_path, monkeypatch, dong5: str, ky: bool) -> dict:
     """Chạy G4-AUTO-04 qua evaluate_g4_quality với SAP §5 tối thiểu (thiết kế thuần tập)."""
     text = ("### §4 PHÂN TÍCH CHÍNH\n- **Phương pháp:** Hồi quy logistic → OR\n\n### §5 PHÂN TÍCH ĐA BIẾN\n"
-            f"- EPV ≈ 20; VIF < 5\n{dong5}\n\n### §6 DỮ LIỆU THIẾU\n")
+            f"- EPV ≈ 20; VIF < 5\n{_NHIEU}{dong5}\n\n### §6 DỮ LIỆU THIẾU\n")
     bao = G4Q.evaluate_g4_quality(study="S", checkpoint={"design_code": "cohort"}, artifact_text=text,
                                   g3_checkpoint={"design_code": "cohort"}, g1_checkpoint={}, meta={}, ledger_signed=ky,
                                   ledger_reason="", signature_scope=None, role_key_available=False, cross_gate_refs={})

@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-12-07",
+ "cap_nhat": "2026-12-08",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -806,6 +806,32 @@
    "nguyen_tac": {
     "tong:dat_chuan": "cổng G3 chỉ đạt khi mọi tiêu chí định trước đạt",
     "dct:phuong_phap": "cỡ mẫu có nguồn tham số, bộ biến đủ cho mục tiêu"
+   }
+  },
+  "g4_doi_chieu_gamble.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G4"],
+   "viec": "đối chiếu khuôn SAP + bộ chấm G4 với 55 mục Gamble 2017 và mục nhiễu Hiemstra 2019 (ma trận config/g4_gamble_2017_ma_tran.json)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_g4_doi_chieu_gamble_20261208.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "chỉ mục có tiêu chí + mốc khuôn có thật mới tính đạt; «không áp dụng» chỉ đúng chỗ nguồn cho phép",
+    "tong:bang_chung": "danh mục bám Gamble 2017 (PMID 29260229) và Hiemstra 2019 (PMID 31818263), đối chiếu mã sống"
+   }
+  },
+  "g4_khung_gamble.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G4"],
+   "viec": "một nguồn danh mục §19 «Khung quản trị và báo cáo của SAP» (dòng Gamble theo nhóm RCT/quan sát) cho run_g4_auto, approve_gate và g4_quality_gate",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_g4_muc_19_gamble_20261208.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "SAP chưa ký chỉ khoá được khi §19 đủ mọi dòng của nhóm thiết kế và không còn ô chờ điền",
+    "dct:kiem_chung": "mỗi dòng mang nhãn mã Gamble 2017 (PMID 29260229) để đối chiếu lại được từng mục"
    }
   },
   "g4_quality_gate.py": {
@@ -3122,6 +3148,48 @@
    "nguyen_tac": {
     "nt:trung_thuc": "mọi sự kiện được ghi lại, không sửa được mà không lộ (ALCOA+)",
     "nt:tai_lap": "chuỗi băm cho phép dựng lại đúng trình tự quyết định"
+   }
+  },
+  "chat_luong_chon_mau.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1"],
+   "nhiem_vu": ["G1-T1"],
+   "viec": "điểm chất lượng chọn mẫu cho đề cương cắt ngang theo bốn mục chọn mẫu JBI 2014 (Munn, PMID 25197676); kết luận theo mục yếu nhất, không cộng điểm trọng số (Jüni 1999, PMID 10493204)",
+   "nguoi_dung_phu": ["co-mau-nghien-cuu"],
+   "nguoi_kiem": ["dieu-phoi-g1"],
+   "chot_kiem": ["tests/test_chat_luong_chon_mau_20261208.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "cách chọn mẫu, khung mẫu và độ phủ chấm theo công cụ thẩm định đã công bố, không theo luật tự đặt",
+    "nt:trung_thuc": "mục tính đại diện luôn chờ người phán; máy không đếm mục chờ người thành «có»"
+   }
+  },
+  "du_bao_sai_lech.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1", "G4"],
+   "nhiem_vu": ["G1-T1", "G4-T1"],
+   "viec": "dự báo sai lệch trước dữ liệu theo bảy miền ROBINS-E (PMID 38555664): tín hiệu từ hồ sơ, khoảng trống so với sai lệch PI đã khai, chiều chỉ đọc từ lập luận PI, kiểm kế hoạch định lượng",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": ["dieu-phoi-g4"],
+   "chot_kiem": ["tests/test_du_bao_sai_lech_20261208.py"],
+   "nguyen_tac": {
+    "nt:khach_quan": "miền có tín hiệu mà đề cương chưa khai là khoảng trống đo được, không phải nhận định",
+    "nt:trung_thuc": "không phán mức nguy cơ, không tự suy chiều (Jurek 2005), không dự báo độ lớn bằng con số (Lash 2014)"
+   }
+  },
+  "ban_do_chung_cu.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "tong-quan-y-van",
+   "cong": ["G0"],
+   "nhiem_vu": ["G0-T3"],
+   "viec": "bản đồ chứng cứ can thiệp/phơi nhiễm × kết cục × thiết kế từ bảng T3 quanh khung_ban_do do người khai (Snilstveit 2016, PMID 27387966)",
+   "nguoi_dung_phu": ["khoang-trong-nghien-cuu"],
+   "nguoi_kiem": ["dieu-phoi-g0"],
+   "chot_kiem": ["tests/test_ban_do_chung_cu_20261208.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "mỗi ô dẫn về bản ghi PMID/DOI cụ thể đã sàng lọc",
+    "nt:trung_thuc": "ô trống là «không thấy trong tập tìm G0», không phải «không có chứng cứ» (White 2020); máy không tự đặt trục"
    }
   }
  }

@@ -63,8 +63,29 @@ def test_artifact_moi_nen_van_co_ten_rieng():
 def test_co_tran_thoi_gian_va_cache_pip():
     d = _doc()
     job = d[d.index("\n  offline-hermetic-tests:\n"):d.index("\n  ci-ok:\n")]
-    assert re.search(r"(?m)^    timeout-minutes: \d+", job), "job chính không có trần thời gian"
+    assert re.search(r"(?m)^    timeout-minutes: (\d+|\$\{\{ matrix\.timeout_minutes \}\})$", job), \
+        "job chính không có trần thời gian"
     assert "cache: pip" in job and "cache-dependency-path: requirements.lock.txt" in job
+
+
+def test_tran_rieng_tung_nen_moi_nen_deu_co_va_co_gioi_han():
+    """09/12/2026: trần riêng từng nền qua ma trận. Một nền THIẾU `timeout_minutes` ⇒ biểu thức rỗng ⇒ GitHub dùng
+    mặc định 360 phút (job treo đốt 6 giờ) — nên mọi nền trong `include` phải có số nguyên, trong (0, 180]."""
+    d = _doc()
+    job = d[d.index("\n  offline-hermetic-tests:\n"):d.index("\n  ci-ok:\n")]
+    if not re.search(r"(?m)^    timeout-minutes: \$\{\{ matrix\.timeout_minutes \}\}$", job):
+        return  # trần chung bằng số — test trên đã đòi
+    khoi = job[job.index("        include:\n"):job.index("\n    runs-on:")]
+    nen = re.split(r"(?m)^          - os: ", khoi)[1:]
+    assert len(nen) >= 2, "ma trận phải có cả ubuntu lẫn windows"
+    tran = {}
+    for k in nen:
+        ten = k.split("\n", 1)[0].strip()
+        m = re.search(r"(?m)^            timeout_minutes: (\d+)$", k)
+        assert m, f"nền {ten} thiếu timeout_minutes ⇒ GitHub ngầm dùng 360 phút"
+        tran[ten] = int(m.group(1))
+        assert 0 < tran[ten] <= 180, f"trần {ten} = {tran[ten]} phút ngoài (0, 180]"
+    assert tran["windows-latest"] > tran["ubuntu-latest"], "windows chậm hơn ubuntu (đo 08–09/12) ⇒ trần phải cao hơn"
 
 
 def test_job_tong_ket_ci_ok_dong_vai_required_check_on_dinh():

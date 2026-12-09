@@ -69,7 +69,10 @@ def test_duoi_sau_phu_luc_van_duoc_quet():
 
 
 # ── gate_params.G8 ────────────────────────────────────────────────────────────────────────────────────────────────
-@pytest.mark.parametrize("v", ["___", "[TBD]", "[đơn vị]", "?", "-", "xxx", "[CẦN X]", "[can bo sung]", ["___"]])
+# 09/12/2026 (khoá hệ G9): «[can bo sung]» nay vị từ chung `placeholder_contract` cũng bắt (mẫu bỏ dấu chữ thường) ⇒
+# thêm «[can tac gia]» — chỉ nhánh `[CAN` riêng của `_present` bắt — để đột biến G8M-P-CAN vẫn có test giết.
+@pytest.mark.parametrize("v", ["___", "[TBD]", "[đơn vị]", "?", "-", "xxx", "[CẦN X]", "[can bo sung]", "[can tac gia]",
+                               ["___"]])
 def test_present_g8_khong_coi_o_trong_la_da_dien(v):
     assert G8Q._present(v) is False, v
 

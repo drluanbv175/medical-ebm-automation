@@ -1013,15 +1013,21 @@ ICMJE_NGUON_DINH_NGHIA = (
     "ICMJE Recommendations (Updated January 2026) — Clinical Trial Registration: "
     "https://www.icmje.org/recommendations/browse/publishing-and-editorial-issues/clinical-trial-registration.html"
 )
-#: Mã chuỗi G0–G10 là thử nghiệm.
-MA_CHUOI_THU_NGHIEM_ICMJE = frozenset({"rct"})
+#: Mã thiết kế là thử nghiệm. «non_randomized» (TREND 2004 — thử nghiệm không ngẫu nhiên) có từ trước ở
+#: nhat_quan_xuyen_cong.THIET_KE_CAN_THIEP và g1_quality_gate; 08/12/2026 gom về MỘT nguồn này.
+MA_CHUOI_THU_NGHIEM_ICMJE = frozenset({"rct", "non_randomized"})
 #: Biến thể mà bản chất là PHÂN BỔ TIẾN CỨU vào can thiệp dù chạy trên mã chuỗi quan sát — «with or without concurrent
 #: comparison or control groups»; phân bổ không ngẫu nhiên vẫn là phân bổ.
 BIEN_THE_THU_NGHIEM_ICMJE = frozenset({"single_arm", "quasi_experimental"})
 #: Biến thể tuỳ việc nhóm nghiên cứu CÓ phân bổ can thiệp hay không (cải tiến chất lượng/giáo dục tiến cứu = thử nghiệm;
 #: đánh giá hồi cứu một can thiệp không do nhóm phân bổ = không) ⇒ máy KHÔNG đoán, PI khai
-#: gate_params.G8.interventional.
+#: gate_params.G1.interventional (đọc qua ``khai_can_thiep``).
 BIEN_THE_CAN_KHAI_ICMJE = frozenset({"before_after", "interrupted_time_series"})
+#: Lời khai «nhóm nghiên cứu có PHÂN BỔ TIẾN CỨU người tham gia vào can thiệp không» là QUYẾT ĐỊNH THIẾT KẾ ⇒ khoá
+#: chuẩn ở G1 (có trước khi lập hồ sơ đăng ký G2). ``gate_params.G8.interventional`` là khoá CŨ (trước 08/12/2026
+#: chỉ G8 đọc) — vẫn đọc làm nguồn lùi để đề tài đã khai ở G8 không phải khai lại.
+KHOA_KHAI_CAN_THIEP = "gate_params.G1.interventional"
+NOI_KHAI_CAN_THIEP = ("G1", "G8")
 
 
 def ma_bien_the(meta: Optional[Mapping[str, Any]]) -> str:
@@ -1036,7 +1042,7 @@ def la_thu_nghiem_icmje(design_code: Any, khai_interventional: Any = None,
     Mã chuỗi «rct» ⇒ thử nghiệm. Biến thể thuộc ``BIEN_THE_THU_NGHIEM_ICMJE`` ⇒ thử nghiệm bất kể mã chuỗi (lời khai
     ``interventional=false`` MÂU THUẪN định nghĩa, không miễn được). PI khai ``interventional=true`` ⇒ thử nghiệm. Biến
     thể thuộc ``BIEN_THE_CAN_KHAI_ICMJE`` chưa khai ⇒ None (cổng gọi phải ra REVIEW, không im lặng coi là quan sát). Còn
-    lại ⇒ không. ``khai_interventional``: giá trị ``gate_params.G8.interventional`` — chỉ bool mới tính là lời khai."""
+    lại ⇒ không. ``khai_interventional``: lời khai của PI (``khai_can_thiep``) — chỉ bool mới tính là lời khai."""
     ma = str(design_code or "").strip().lower()
     bt = str(bien_the or "").strip()
     khai = khai_interventional if isinstance(khai_interventional, bool) else None
@@ -1047,15 +1053,50 @@ def la_thu_nghiem_icmje(design_code: Any, khai_interventional: Any = None,
                  "nghĩa ICMJE («with or without concurrent comparison or control groups») dù chạy trên mã chuỗi "
                  f"«{ma or '?'}»")
         if khai is False:
-            ly_do += "; gate_params.G8.interventional=false MÂU THUẪN định nghĩa này — không dùng được để miễn đăng ký"
+            ly_do += (f"; lời khai {KHOA_KHAI_CAN_THIEP}=false MÂU THUẪN định nghĩa này — không dùng được để "
+                      "miễn đăng ký")
         return True, ly_do
     if khai is True:
-        return True, "PI khai gate_params.G8.interventional=true (phân bổ tiến cứu vào can thiệp)"
+        return True, f"PI khai {KHOA_KHAI_CAN_THIEP}=true (phân bổ tiến cứu vào can thiệp)"
     if bt in BIEN_THE_CAN_KHAI_ICMJE and khai is None:
         return None, (f"biến thể «{bt}» có thể là can thiệp do nhóm nghiên cứu phân bổ tiến cứu (cải tiến chất lượng, "
                       "giáo dục — ICMJE coi là thử nghiệm) hoặc đánh giá một can thiệp không do nhóm phân bổ "
-                      "(không bắt buộc đăng ký) — PI khai gate_params.G8.interventional=true/false")
+                      f"(không bắt buộc đăng ký) — PI khai {KHOA_KHAI_CAN_THIEP}=true/false")
     return False, "không phải thử nghiệm lâm sàng theo định nghĩa ICMJE"
+
+
+def khai_can_thiep(meta: Optional[Mapping[str, Any]]) -> Tuple[Optional[bool], bool]:
+    """(lời khai «có phân bổ tiến cứu vào can thiệp», hai nơi khai NGƯỢC nhau?) — đọc ``NOI_KHAI_CAN_THIEP``.
+
+    Chỉ bool mới là lời khai (chuỗi «true» không tính). G1 và G8 cùng khai mà ngược nhau ⇒ (True, True): theo CHIỀU AN
+    TOÀN coi là thử nghiệm (đòi đăng ký tiến cứu, kế hoạch an toàn, đủ yếu tố đồng thuận) cho tới khi PI sửa cho thống
+    nhất — cổng gọi phải báo REVIEW khi cờ thứ hai bật, không im lặng chọn một bên."""
+    gp = (meta or {}).get("gate_params") if isinstance(meta, Mapping) else None
+    gp = gp if isinstance(gp, Mapping) else {}
+    vals = []
+    for cong in NOI_KHAI_CAN_THIEP:
+        k = gp.get(cong)
+        v = k.get("interventional") if isinstance(k, Mapping) else None
+        if isinstance(v, bool):
+            vals.append(v)
+    if not vals:
+        return None, False
+    if len(set(vals)) > 1:
+        return True, True
+    return vals[0], False
+
+
+def phan_loai_de_tai(meta: Optional[Mapping[str, Any]], design_code: Any = None) -> Tuple[Optional[bool], str]:
+    """``la_thu_nghiem_icmje`` trên CHÍNH đề tài: mã chuỗi (``design_code`` vắng ⇒ G1), biến thể G1, lời khai PI.
+
+    MỘT cửa cho mọi cổng cần biết đề tài có phải thử nghiệm (G2 đăng ký/ICF/an toàn, kiểm nhất quán xuyên cổng, G8)."""
+    ma = design_code if design_code else _ma_chuoi_de_tai(meta)
+    khai, nguoc = khai_can_thiep(meta)
+    kq, ly_do = la_thu_nghiem_icmje(ma, khai, ma_bien_the(meta))
+    if nguoc:
+        ly_do += ("; gate_params.G1.interventional và gate_params.G8.interventional khai NGƯỢC nhau — tạm coi là thử "
+                  "nghiệm (chiều an toàn), PI sửa cho thống nhất")
+    return kq, ly_do
 
 
 def _ma_chuoi_de_tai(meta: Optional[Mapping[str, Any]]) -> str:
@@ -1064,6 +1105,57 @@ def _ma_chuoi_de_tai(meta: Optional[Mapping[str, Any]]) -> str:
     if not d and isinstance(meta, Mapping):
         d = meta.get("design_code")
     return str(d or "").strip()
+
+
+#: Biến thể chạy trên mã chuỗi KHÁC «rct» nhưng là THỬ NGHIỆM LÂM SÀNG theo định nghĩa ICMJE (Recommendations §III.L.1,
+#: trang «Clinical Trial Registration» đọc lại ngày 08/12/2026: «any research project that prospectively assigns people
+#: or a group of people to an intervention, with or without concurrent comparison or control groups»). Hai biến thể dưới
+#: đây phân bổ TIẾN CỨU người tham gia vào can thiệp — một nhánh không nhóm chứng, hoặc có nhóm chứng không ngẫu nhiên.
+#: Biến thể chạy trên «rct» (bậc thang, bắt chéo, N-of-1, kết cục đếm) đã là thử nghiệm nhờ mã chuỗi.
+#: CỐ Ý KHÔNG gồm trước–sau và chuỗi thời gian ngắt quãng: hai thiết kế này thường đánh giá một thay đổi thực hành hay
+#: chính sách đã xảy ra, không do nhóm nghiên cứu phân bổ — có phân bổ tiến cứu thì PI khai tường minh
+#: `gate_params.G8.interventional = true` (các cổng đọc lời khai đó). Ép cả hai thành thử nghiệm sẽ đòi số đăng ký
+#: không tồn tại cho nghiên cứu hồi cứu — báo đỏ giả.
+BIEN_THE_THU_NGHIEM_LAM_SANG = frozenset({"single_arm", "quasi_experimental"})
+
+
+def la_thu_nghiem_lam_sang(meta: Optional[Mapping[str, Any]],
+                           ma_chuoi: Optional[str] = None) -> Tuple[bool, str]:
+    """(đề tài có phải thử nghiệm lâm sàng theo ICMJE không, lý do) — MỘT nguồn cho mọi cổng đòi yêu cầu riêng của thử
+    nghiệm (tuyên bố chia sẻ dữ liệu, đăng ký).
+
+    08/12/2026 (khoá hệ G9): G9-HUMAN-05 chỉ ép `data_availability.clinical_trial = true` khi mã chuỗi là «rct» — thử
+    nghiệm một nhánh và can thiệp có nhóm chứng không ngẫu nhiên (mã chuỗi «cohort») tự khai «không phải thử nghiệm»
+    vẫn READY, bỏ qua yêu cầu tuyên bố chia sẻ dữ liệu ICMJE §III.L.3 dành cho báo cáo kết quả thử nghiệm.
+    `ma_chuoi` vắng ⇒ đọc `gate_params.G1.design`/`design_code`."""
+    mc = str(ma_chuoi or _ma_chuoi_de_tai(meta)).strip()
+    if mc == "rct":
+        return True, "mã thiết kế rct"
+    ma = str(khoi(meta).get("ma") or "")
+    if ma in BIEN_THE_THU_NGHIEM_LAM_SANG:
+        return True, f"biến thể «{ma}» ({BIEN_THE[ma]['ten']}) phân bổ tiến cứu vào can thiệp"
+    return False, ""
+
+
+def la_can_thiep(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> Tuple[bool, str]:
+    """(đề tài có can thiệp do nghiên cứu phân bổ không, lý do) — nguồn cho G9-HUMAN-05, tám nguyên tắc đề cương và hồ
+    sơ sau chấp thuận. G8-AUTO-07/08 đọc `la_thu_nghiem_icmje` (khoá hệ G8) — cùng định nghĩa ICMJE, thêm giá trị «PI
+    phải khai» cho trước–sau/ITS; hợp nhất hai hàm thuộc PR G2 phân loại thử nghiệm.
+
+    08/12/2026 (khoá hệ G9, nối tiếp): năm nơi đó so cứng mã «rct» (hoặc {rct, non_randomized}) ⇒ thử nghiệm một nhánh
+    và can thiệp có nhóm chứng không ngẫu nhiên (mã chuỗi «cohort») bị coi là quan sát: G8 không đòi đăng ký, đối chiếu
+    xuyên cổng báo LỆCH CỨNG GIẢ khi bản đăng ký khai đúng «Interventional». Gồm: `la_thu_nghiem_lam_sang` (định nghĩa
+    ICMJE) ∪ mã chuẩn hoá «non_randomized» ∪ lời khai tường minh của PI `gate_params.G8.interventional = true` (đường
+    cho trước–sau/ITS có phân bổ tiến cứu)."""
+    co, ly = la_thu_nghiem_lam_sang(meta, ma_chuoi)
+    if co:
+        return True, ly
+    if str(ma_chuoi or _ma_chuoi_de_tai(meta)).strip() == "non_randomized":
+        return True, "mã thiết kế non_randomized"
+    g8 = (((meta or {}).get("gate_params") or {}).get("G8") or {}) if isinstance(meta, Mapping) else {}
+    if isinstance(g8, Mapping) and g8.get("interventional") is True:
+        return True, "PI khai gate_params.G8.interventional = true"
+    return False, ""
 
 
 def kiem(meta: Optional[Mapping[str, Any]], ma_chuoi: Optional[str] = None) -> List[str]:

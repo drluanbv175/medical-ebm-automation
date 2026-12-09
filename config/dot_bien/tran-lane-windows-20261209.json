@@ -1,0 +1,37 @@
+{
+  "ghi_chu": "09/12/2026 — trần riêng từng nền của offline-ci (bác sĩ: «nâng trần hợp lí giúp tôi»): ubuntu 90, windows 150; chốt mọi nền có trần trong (0, 180] và windows > ubuntu.",
+  "dot_bien": [
+    {
+      "ma": "TRAN-WIN-THIEU",
+      "chot": "[trần CI] nền windows thiếu timeout_minutes ⇒ GitHub ngầm 360 phút",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "            artifact: offline-ci-results-windows\n            timeout_minutes: 150\n",
+      "moi": "            artifact: offline-ci-results-windows\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+      "ma": "TRAN-WIN-VUOT-180",
+      "chot": "[trần CI] trần windows không được nới quá 180 phút",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "            timeout_minutes: 150\n",
+      "moi": "            timeout_minutes: 400\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+      "ma": "TRAN-WIN-THAP-HON-UBUNTU",
+      "chot": "[trần CI] trần windows phải cao hơn ubuntu (windows chậm hơn, đo 08–09/12)",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "            timeout_minutes: 150\n",
+      "moi": "            timeout_minutes: 60\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    },
+    {
+      "ma": "TRAN-JOB-MAT",
+      "chot": "[trần CI] job chính phải có trần thời gian",
+      "tep": ".github/workflows/offline-ci.yml",
+      "cu": "    timeout-minutes: ${{ matrix.timeout_minutes }}\n",
+      "moi": "    # (đột biến: mất trần thời gian của job)\n",
+      "test": "tests/test_offline_ci_workflow_20261002.py"
+    }
+  ]
+}

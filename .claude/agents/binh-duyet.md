@@ -273,8 +273,8 @@ mang chữ "ĐỘC LẬP"**, xem mục kế tiếp.
 | G8-AUTO-04 | bản thảo không còn vệt công cụ nội bộ/ô mẫu (bộ quét DÙNG CHUNG G7/G9/G10) | không có bản thảo ⇒ REVIEW, không PASS |
 | G8-AUTO-05 | kết cục chính trong bản thảo = kết cục chính SAP §2 | đổi kết cục ⇒ báo outcome switching, không «sửa cho khớp» |
 | G8-AUTO-06 | khai báo AI (ICMJE Mục V, 1/2026): `gate_params.G8.ai_use_declared` là bool thật | chuỗi «có»/«không» không được nhận |
-| G8-AUTO-07 | đăng ký: `registration_id` KHỚP ĐÚNG mã trong attestation G2 (không chứa-chuỗi), ngày ISO, phát hiện đăng ký hồi cứu | không dùng ngày IRB thay ngày đăng ký |
-| G8-AUTO-08 | tuyên bố chia sẻ dữ liệu (thử nghiệm): đủ 5 trường; `ipd_sharing: false` hợp lệ khi tuyên bố có câu phủ định rõ (ICMJE 2017 ví dụ 4, PMID 28582414) | thiếu phủ định ⇒ REVIEW |
+| G8-AUTO-07 | đăng ký: `registration_id` KHỚP ĐÚNG mã trong attestation G2 (không chứa-chuỗi), ngày ISO, phát hiện đăng ký hồi cứu; BẮT BUỘC với mọi thử nghiệm theo ICMJE §III.L.1 — mã `rct`, biến thể `single_arm`/`quasi_experimental` (kể cả trên mã `cohort`), hoặc `gate_params.G8.interventional = true`; biến thể trước–sau/ITS chưa khai ⇒ REVIEW (nguồn `bien_the_thiet_ke.la_thu_nghiem_icmje`, khoá hệ G8 08/12/2026) | không dùng ngày IRB thay ngày đăng ký; không coi thử nghiệm một nhánh là quan sát |
+| G8-AUTO-08 | tuyên bố chia sẻ dữ liệu (thử nghiệm — cùng định nghĩa với G8-AUTO-07): đủ 5 trường; `ipd_sharing: false` hợp lệ khi tuyên bố có câu phủ định rõ (ICMJE 2017 ví dụ 4, PMID 28582414) | thiếu phủ định ⇒ REVIEW |
 | G8-AUTO-09/10 | cover letter đủ nội dung ICMJE §IV.B; checklist chuẩn báo cáo đạt ngưỡng (xếp theo phần bản thảo, thang theo nguồn thẩm quyền) | — |
 | G8-AUTO-11 | mã thiết kế G1 ↔ G2 không lệch | — |
 | G8-AUTO-12 / 12b | A9 NHÚNG băm bản thảo VÀ băm bản nhận xét; chữ ký G8 ràng buộc đúng hai nội dung đó | sửa bản thảo/bản nhận xét SAU ký ⇒ G8 hết PASS ⇒ G9/G10 dừng; KHÔNG sửa A9 cho khớp |

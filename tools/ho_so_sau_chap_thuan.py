@@ -133,6 +133,13 @@ def pham_vi_thu_nghiem(n: HSC.NguonDeTai) -> tuple[bool | None, str]:
     if c4 is False:
         return False, "Phụ lục 10 C4: «thử nghiệm thuốc/can thiệp» Không"
     if n.thiet_ke_ma in THIET_KE_KHONG_CAN_THIEP:
+        # 08/12/2026 (khoá hệ G9, nối tiếp): mã chuỗi «cohort» còn chở thử nghiệm một nhánh/không ngẫu nhiên — có can
+        # thiệp phân bổ thì KHÔNG được kết luận «không phải thử nghiệm»; để dữ kiện cần nhập (Phụ lục 11).
+        import bien_the_thiet_ke as BT  # noqa: PLC0415 — import lười
+
+        can_thiep, ly = BT.la_can_thiep(n.meta, n.thiet_ke_ma)
+        if can_thiep:
+            return None, f"{ly} — có thể là thử nghiệm lâm sàng; chưa khai Phụ lục 11 «Thử nghiệm lâm sàng»"
         return False, f"thiết kế {n.thiet_ke_ma} không có can thiệp"
     return None, f"chưa khai Phụ lục 11 «Thử nghiệm lâm sàng»; thiết kế «{n.thiet_ke_ma or 'chưa chốt'}»"
 

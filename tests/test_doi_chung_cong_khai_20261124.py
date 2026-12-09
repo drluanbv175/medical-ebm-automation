@@ -411,7 +411,10 @@ def _auto04_cat_ngang(text: str, ky: bool = False) -> dict:
 
 def test_cong_g4_auto04_cat_ngang_muc_tieu_phu_doi_khai_bien_co_hiem():
     goc = ("### §4 PHÂN TÍCH CHÍNH\n- **Phương pháp:** Ước lượng tỷ lệ + KTC 95% (Wilson)\n\n### §5 PHÂN TÍCH ĐA BIẾN\n"
-           "- EPV ≈ 7; VIF < 5\n{dong5}\n\n### §6 DỮ LIỆU THIẾU\n\n### §12 CỠ MẪU\n{dong12}\n")
+           "- EPV ≈ 7; VIF < 5\n- Biến gây nhiễu chọn theo DAG (kiến thức lâm sàng)\n{dong5}\n\n"
+           "### §6 DỮ LIỆU THIẾU\n\n### §12 CỠ MẪU\n{dong12}\n")
+    # 08/12/2026: SAP quan sát có mô hình đa biến phải nêu chiến lược kiểm soát nhiễu (G4-AUTO-04, khoá hệ G4) — fixture
+    # khai sẵn để test này chỉ đo luật biến cố hiếm.
     phu = f"- **{G4Q.NHAN_GIA_THUYET_PHU}, gate_params.G0.hypothesis_secondary):** yếu tố X liên quan Y  "
     firth = f"- **{G4Q.NHAN_BIEN_CO_HIEM}:** {G4Q.BIEN_CO_HIEM['firth'][0]}"
     assert _auto04_cat_ngang(goc.format(dong5="", dong12=phu))["status"] == "REVIEW"
