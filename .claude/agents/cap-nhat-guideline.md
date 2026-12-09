@@ -129,7 +129,10 @@ bucket S3 PMC OA nên chạy được cả trên Cloud. Mã 1 = bài không có 
 §2septies (điều khoản NXB về AI/TDM): `python3 tools/doc_toan_van_co_nguoi.py --pmid <PMID>` lấy đường đọc; NXB «cấm»
 chưa uỷ quyền (guideline ESC ở MỌI nơi đăng, ADA, AHA/Wolters Kluwer, Elsevier/JACC…) ⇒ bác sĩ đọc trực tiếp rồi ghi
 `--bac-si-da-doc <PMID> --ghi-chu "<kết luận của bác sĩ>" --ghi`; không tự mở trang tạp chí. Mã 2 = CHƯA BIẾT: ghi
-«chưa đọc được toàn văn», không suy ra nội dung từ tóm tắt.
+«chưa đọc được toàn văn», không suy ra nội dung từ tóm tắt. **Lệnh còn chữ giữ chỗ (`<…>`, `…`) KHÔNG đưa bác sĩ trong khối
+`bash` một dòng** — app gắn nút Run, bấm là chạy nguyên văn (sự cố 08/12/2026); viết văn xuôi nói rõ chỗ phải thay. Mọi lối
+ghi (`--ghi-chu`, `--ly-do`, `--can-cu`, `doc_nguon_chinh_thuc.py bac-si-da-doc`) từ chối chữ giữ chỗ và cổng
+`verify_dashboard.py` không tính dòng sổ còn chữ giữ chỗ là «đã đọc».
 
 **Mục «apply» KHÔNG có PMID (thêm 20/11/2026):** nguồn chính thức (trang FDA/MHRA, nhãn DailyMed/openFDA, guideline
 chỉ có DOI/URL) cũng phải có bằng chứng ĐÃ ĐỌC — cổng `verify_dashboard.py --strict-sources` CHẶN «ĐỌC NGUỒN CHÍNH
