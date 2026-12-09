@@ -388,14 +388,31 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới 0685284f khoá hệ G3: sổ đột biến 120 mục cho mọi dòng quyết định của bộ…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới 887d9f14 khoá hệ G10 (M1): sổ đột biến phủ mọi dòng quyết định của cổng…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới 9bffe85b gộp nhánh nền feat/r1-1-2-design-gap-remediation (887d9f14)…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới 088bfe9c gộp nhánh khoá hệ G4 mới (9bffe85b) vào đối chiếu Gamble 2017) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: dạy thiet-ke-nghien-cuu mục 3i — §19 dòng Gamble 3/10 máy điền từ hồ sơ G1 khi có — sinh lại manifest.
+# 09/12/2026: mục §19 Gamble của thiet-ke-nghien-cuu đổi số 3i → 3j (mục 3i dành cho
+# chuẩn AI/LLM/công bằng K17/K18 của #582, đã gộp ở repo gốc) — sinh lại manifest.
+# 09/12/2026: gộp nhánh chính (tới a87ca8c6 #574 RECORD) vào khoá hệ G4 — gỡ xung đột sổ đăng ký agent,
+# sinh lại manifest.
+# 09/12/2026: gộp khoá hệ G4 mới (33bdb105, nền a87ca8c6) vào đối chiếu Gamble — sinh lại manifest.
+# 09/12/2026: gộp đối chiếu Gamble mới (e7a04d82, nền a87ca8c6) vào lấp §19 Gamble — sinh lại manifest.
 # 09/12/2026: gộp nhánh chính (tới 08557e6c chore(agents): đồng bộ bản sao cap-nhat-guideline.md với nguồn…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 09/12/2026: gộp nhánh chính (tới ccb40bc0 sửa(G5): khoá hệ cổng G5 — chặn IRB khi nạp, AUTO-04b, bằng…) — gỡ xung đột
-# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 09/12/2026: gộp nhánh chính (tới e0abe883 gộp(nền): nhận feat tới ccb40bc0 (#574 #576 #567 #575); gỡ…) — gỡ xung đột
+# 09/12/2026: gộp nhánh chính (tới ccb40bc0 #575 khoá hệ G5) vào khoá hệ G4 — gỡ xung đột sổ đăng ký agent,
+# sinh lại manifest.
+# 09/12/2026: gộp nhánh khoá hệ G4 mới (7f2aaf17, nền ccb40bc0 #575) vào đối chiếu Gamble — gỡ xung đột sổ
+# đăng ký agent, sinh lại manifest.
+# 09/12/2026: gộp nhánh đối chiếu Gamble mới (e3ac956a, nền ccb40bc0 #575) vào lấp §19 Gamble — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest.
+# 09/12/2026: gộp nhánh chính (tới cc31f804 gộp nhánh đối chiếu Gamble mới (e3ac956a) vào lấp §19 Gamble) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "78ac2649ae5674675ecb44fc1cbacb0ed597665c93916143042f6b3bc40d0cbc"
+    "5f5a3da512de769cdaf48397c162029c3877434204d4eb54b7967086f5f07f61"
 )
 
 MINIMUM_AGENT_COUNT = 64

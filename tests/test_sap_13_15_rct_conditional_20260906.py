@@ -116,9 +116,11 @@ class TestPreSignatureGateRct:
         # cùng §1/§2/§5/§9/§10 (ô trống) và §4 (estimand + quần thể phân tích CHÍNH chưa khai — G4-03).
         text = _gen("rct")
         labels = {re.match(r"(§\d+)", s).group(1) for s in AG._g4_sections_still_draft(text, "rct")}
-        assert labels == {"§1", "§2", "§4", "§5", "§9", "§10", "§13", "§14", "§15"}
+        # 08/12/2026: + §19 (mục Gamble 2017 — bắt buộc với RCT và quan sát, còn ô trống khi vừa sinh)
+        assert labels == {"§1", "§2", "§4", "§5", "§9", "§10", "§13", "§14", "§15", "§19"}
         assert set(AG._G4_REQUIRED_SECTIONS) == {"§1", "§2", "§4", "§5", "§9", "§10"}
         assert set(AG._G4_REQUIRED_SECTIONS_RCT) == {"§13", "§14", "§15"}
+        assert set(AG._G4_REQUIRED_SECTIONS_GAMBLE) == {"§19"}
         # Không truyền thiết kế: văn bản mang §13–§15 thì vẫn bị đòi điền (không lách bằng thiếu design_code).
         tu_van_ban = {re.match(r"(§\d+)", s).group(1) for s in AG._g4_sections_still_draft(text)}
         assert {"§13", "§14", "§15"} <= tu_van_ban
