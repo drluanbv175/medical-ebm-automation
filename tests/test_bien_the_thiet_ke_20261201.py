@@ -84,6 +84,9 @@ THAM_SO_HOP_LE = {
     "method_agreement": {"tham_so": {"nguong_lam_sang": 10, "sd_hieu": 3.8, "chech": 1.0},
                          "ket_qua": "148 người phân tích được, mỗi người đo bằng cả hai phương pháp; lực 80,2% (Lu "
                                     "2016)"},
+    # 08/12/2026 (việc 3) — chuỗi ca, cỡ mẫu theo độ chính xác (Rothman & Greenland 2018): p 0,3 · d 0,1 ⇒ 78 ca
+    "case_series": {"tham_so": {"ty_le_ky_vong": 0.3, "nua_do_rong": 0.1},
+                    "ket_qua": "78 ca liên tiếp; nửa độ rộng KTC 95% Wilson ±9,97% (Rothman & Greenland 2018)"},
 }
 
 
