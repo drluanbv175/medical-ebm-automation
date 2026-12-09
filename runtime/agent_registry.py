@@ -393,8 +393,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 09/12/2026: gộp nhánh chính (tới 088bfe9c gộp nhánh khoá hệ G4 mới (9bffe85b) vào đối chiếu Gamble 2017) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: dạy thiet-ke-nghien-cuu mục 3i — §19 dòng Gamble 3/10 máy điền từ hồ sơ G1 khi có — sinh lại manifest.
+# 09/12/2026: mục §19 Gamble của thiet-ke-nghien-cuu đổi số 3i → 3j (mục 3i dành cho
+# chuẩn AI/LLM/công bằng K17/K18 của #582, đã gộp ở repo gốc) — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "679e5eb5c32666f026b71546513877ae1bf3c7e3bbeb4038560e2554f142c385"
+    "c037650fbcf99a1922612eefb2d146015fbb7e10b82ff493f82679fae8e05b5b"
 )
 
 MINIMUM_AGENT_COUNT = 64
