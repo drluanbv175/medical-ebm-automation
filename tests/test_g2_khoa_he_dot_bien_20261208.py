@@ -298,6 +298,9 @@ def test_g2m_a08_13_rct_muc_13_thieu_nhom_so_sanh_thi_con_trong(tmp_path):
 def test_g2m_real_can_o_can_khong_dau_khong_phai_noi_dung_that():
     """G2M-REAL-CAN: «[can bo sung]» (chữ «cần» gõ không dấu) là ô trống — không được tính là nội dung thật."""
     assert G2Q._real_text("[can bo sung]") is None
+    # 09/12/2026 (khoá hệ G9): «[can bo sung]» nay vị từ chung `placeholder_contract` cũng bắt (mẫu bỏ dấu chữ thường)
+    # ⇒ thêm «[can tac gia]» — chỉ `_CAN_KHONG_DAU_RE` của G2 bắt — để đột biến G2M-REAL-CAN vẫn có test giết.
+    assert G2Q._real_text("[can tac gia]") is None
     assert G2Q._real_text("Can thiệp X theo protocol") == "Can thiệp X theo protocol"
 
 
