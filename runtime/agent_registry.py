@@ -388,10 +388,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới 0685284f khoá hệ G3: sổ đột biến 120 mục cho mọi dòng quyết định của bộ…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 09/12/2026: gộp nhánh chính (tới a87ca8c6 sửa(RECORD): đề tài hỗn hợp chỉ gọi tên nguồn có sẵn; tuyển…) — gỡ xung đột
+# 09/12/2026: gộp nhánh chính (tới 08557e6c chore(agents): đồng bộ bản sao cap-nhat-guideline.md với nguồn…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới ccb40bc0 sửa(G5): khoá hệ cổng G5 — chặn IRB khi nạp, AUTO-04b, bằng…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "a507e29345b9cd4ecd2ce3849a0c8b36afbebf79ce8d4ac2ee2e172bee0912c3"
+    "4a5e7e31f2a85f98454bf45799a0fe4be59177859291e73c451580377ebcf59f"
 )
 
 MINIMUM_AGENT_COUNT = 64

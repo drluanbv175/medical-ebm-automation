@@ -12917,8 +12917,8 @@
    "ma": "MN-STROBE4-TEN-THIET-KE",
    "chot": "[single_arm] STROBE 4 nhận tên «thử nghiệm (can thiệp) một nhánh / single-arm»",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "r\"quasi[\\s-]*experiment|thử nghiệm (can thiệp )?một nhánh|\"\n                                         r\"single[\\s-]*arm\"),",
-   "moi": "r\"quasi[\\s-]*experiment|thử-nghiệm-không-tồn-tại\"),",
+   "cu": "r\"quasi[\\s-]*experiment|thử nghiệm (can thiệp )?một nhánh|\"\n                                         r\"single[\\s-]*arm|\"",
+   "moi": "r\"quasi[\\s-]*experiment|thử-nghiệm-không-tồn-tại|\"",
    "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
   },
   {
@@ -12941,8 +12941,8 @@
    "ma": "MN-K18-TEN-THIET-KE",
    "chot": "[single_arm] bản thảo (K18) nhận tên «thử nghiệm (can thiệp) một nhánh / single-arm trial»",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "r\"thử nghiệm (can thiệp )?một nhánh|single[\\s-]*arm (trial|design|study)\")",
-   "moi": "r\"thử-nghiệm-không-tồn-tại\")",
+   "cu": "r\"thử nghiệm (can thiệp )?một nhánh|single[\\s-]*arm (trial|design|study)|\"",
+   "moi": "r\"thử-nghiệm-không-tồn-tại|\"",
    "test": "tests/test_mot_nhanh_tron_vong_20261208.py"
   },
   {

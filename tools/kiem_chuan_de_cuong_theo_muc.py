@@ -341,7 +341,10 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                      (_y("tên thiết kế", r"cắt ngang|thuần tập|bệnh[\s–-]*chứng|chuỗi thời gian ngắt quãng|"
                                          r"can thiệp (có nhóm chứng )?không ngẫu nhiên|bán thực nghiệm|"
                                          r"quasi[\s-]*experiment|thử nghiệm (can thiệp )?một nhánh|"
-                                         r"single[\s-]*arm"),
+                                         r"single[\s-]*arm|"
+                                         # 08/12/2026 (trọn vòng `cross_sectional_chuoi_ca`): đề cương ghi đúng
+                                         # «chuỗi ca (case series)» mà mục 4 báo thiếu tên thiết kế
+                                         r"chuỗi ca|case[\s–-]*series"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",
