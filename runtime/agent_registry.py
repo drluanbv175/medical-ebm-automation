@@ -386,6 +386,8 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 08/12/2026: gộp nhánh chính (tới adf4b33a khoá hệ G0: chuẩn G0-2026.2 theo lời duyệt (b) của bác sĩ + M3…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới 0685284f khoá hệ G3: sổ đột biến 120 mục cho mọi dòng quyết định của bộ…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới 887d9f14 khoá hệ G10 (M1): sổ đột biến phủ mọi dòng quyết định của cổng…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới 9bffe85b gộp nhánh nền feat/r1-1-2-design-gap-remediation (887d9f14)…) — gỡ xung đột
@@ -395,8 +397,12 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # 09/12/2026: dạy thiet-ke-nghien-cuu mục 3i — §19 dòng Gamble 3/10 máy điền từ hồ sơ G1 khi có — sinh lại manifest.
 # 09/12/2026: mục §19 Gamble của thiet-ke-nghien-cuu đổi số 3i → 3j (mục 3i dành cho
 # chuẩn AI/LLM/công bằng K17/K18 của #582, đã gộp ở repo gốc) — sinh lại manifest.
+# 09/12/2026: gộp nhánh chính (tới a87ca8c6 #574 RECORD) vào khoá hệ G4 — gỡ xung đột sổ đăng ký agent,
+# sinh lại manifest.
+# 09/12/2026: gộp khoá hệ G4 mới (33bdb105, nền a87ca8c6) vào đối chiếu Gamble — sinh lại manifest.
+# 09/12/2026: gộp đối chiếu Gamble mới (e7a04d82, nền a87ca8c6) vào lấp §19 Gamble — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "c037650fbcf99a1922612eefb2d146015fbb7e10b82ff493f82679fae8e05b5b"
+    "cefcb9c964d970bafc0eff7bd80ed1f0120411207e494f39102786f427eb2426"
 )
 
 MINIMUM_AGENT_COUNT = 64
