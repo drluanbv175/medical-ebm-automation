@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "Mảnh của PR #574 (08/12/2026): đề tài hỗn hợp/RECORD chỉ gọi tên nguồn có sẵn; tuyển người thì đếm người; K17 «liên kết dữ liệu (nếu có)» không phải liên kết. Dời từ tệp gốc sang mảnh theo quy ước #584.",
+ "dot_bien": [
+  {
+   "ma": "RHH-NGUON-CO-SAN",
+   "chot": "[đề tài hỗn hợp] chỉ nguồn có sẵn là dữ liệu thường quy (không gọi phiếu thu mới)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    return ([x for x in ds if co_san.search(x)] or None), moi\n",
+   "moi": "    return ds, moi\n",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-O-TRONG",
+   "chot": "[đề tài hỗn hợp] không nhận diện được nguồn có sẵn ⇒ ô trống, không khẳng định",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    return CHAM if tq is None else \"; \".join(_thuong(x) for x in tq)",
+   "moi": "    return \"\" if tq is None else \"; \".join(_thuong(x) for x in tq)",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-HOI-CUU",
+   "chot": "[đề tài hỗn hợp] G2 hồi cứu dữ liệu thứ cấp ⇒ mọi nguồn là thường quy",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if _hoi_cuu_thu_cap(n):\n        return ds, []\n",
+   "moi": "    if False:\n        return ds, []\n",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-CO-SAN-THANG",
+   "chot": "[đề tài hỗn hợp] nguồn trích hồ sơ vào phiếu vẫn là nguồn có sẵn",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    moi = [x for x in ds if not co_san.search(x) and thu_moi.search(x)]",
+   "moi": "    moi = [x for x in ds if thu_moi.search(x)]",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-HE-QUA-DUNG",
+   "chot": "[RECORD 19.1] câu hệ quả chỉ gọi tên nguồn có sẵn",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    nguon = _ten_nguon_thuong_quy(n)\n",
+   "moi": "    nguon = \"; \".join(_thuong(x) for x in nguon_so_lieu(n))\n",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-CHON-DUNG",
+   "chot": "[RECORD 13.1] câu chọn quần thể chỉ gọi tên nguồn có sẵn",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    nguon = _ten_nguon_thuong_quy(n)  # 08/12/2026",
+   "moi": "    nguon = \"; \".join(_thuong(x) for x in nguon_so_lieu(n))  # 08/12/2026",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-DEM-NGUOI",
+   "chot": "[K20 TN-DD-09] đề tài tuyển người đếm người (có người từ chối), không đếm hồ sơ",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    doi = \"hồ sơ\" if du_lieu_thuong_quy(n, van) and not _tuyen_nguoi(n) else \"người\"",
+   "moi": "    doi = \"hồ sơ\" if du_lieu_thuong_quy(n, van) else \"người\"",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-TUYEN-G2",
+   "chot": "[K20 TN-DD-09] G2 chốt tuyển người mới ⇒ tuyển người",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if str(g2.get(\"recruitment_mode\") or \"\").strip() == \"PROSPECTIVE_NEW_PARTICIPANTS\":\n        return True\n",
+   "moi": "    if str(g2.get(\"recruitment_mode\") or \"\").strip() == \"PROSPECTIVE_NEW_PARTICIPANTS_X\":\n        return True\n",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-TUYEN-THU-MOI",
+   "chot": "[K20 TN-DD-09] có nguồn thu mới ⇒ tuyển người (chưa qua G2)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    return bool(phan_nguon_thuong_quy(n)[1])\n",
+   "moi": "    return False\n",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  },
+  {
+   "ma": "RHH-K17-NEU-CO",
+   "chot": "[K17] «liên kết dữ liệu (nếu có)» không kích hoạt RECORD 6.3/12.3",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "_GIA_DINH_SAU = re.compile(r\"^[^.;|]{0,40}(\\b(nếu|khi) (cần|có thể|phù hợp|cần thiết)\\b|\\(\\s*nếu có\\s*\\))\",",
+   "moi": "_GIA_DINH_SAU = re.compile(r\"^[^.;|]{0,40}(\\b(nếu|khi) (cần|có thể|phù hợp|cần thiết)\\b)\",",
+   "test": "tests/test_record_de_tai_hon_hop_20261208.py"
+  }
+ ]
+}
