@@ -1,0 +1,101 @@
+{
+ "ghi_chu": "Mảnh của PR sửa nhãn nguồn PubMed khi dựng lại A1 G0 (10/12/2026, CAPA-20261209-01): §3 và dòng «Tạo tự động» theo NGUỒN GỐC lượt tra đã lưu (search_provenance.nguon_gia_lap; raw cũ suy từ PMID), không theo cấu hình lượt dựng lại.",
+ "dot_bien": [
+  {
+   "ma": "NND-TRUYEN-LY-DO",
+   "chot": "[nhãn nguồn G0] dựng lại A1 truyền lý do giả lập ĐÃ LƯU, không để cấu hình lúc dựng quyết định",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "                                       ly_do_gia_lap=gia_lap)\n",
+   "moi": "                                       )\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-HIEU-LUC",
+   "chot": "[nhãn nguồn G0] lý do truyền vào thắng cấu hình lúc chạy",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    return _ly_do_gia_lap() if ly_do is _THEO_CAU_HINH else ly_do\n",
+   "moi": "    return _ly_do_gia_lap()\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-NHAN-THEO-LY-DO",
+   "chot": "[nhãn nguồn G0] tiêu đề §3 theo lý do của DỮ LIỆU",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "return \"⚠ DỮ LIỆU GIẢ LẬP — KHÔNG DÙNG\" if _ly_do_hieu_luc(ly_do) is not None else \"THẬT — từ PubMed\"",
+   "moi": "return \"⚠ DỮ LIỆU GIẢ LẬP — KHÔNG DÙNG\" if _in_mock_mode() else \"THẬT — từ PubMed\"",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-CANH-BAO-THEO-LY-DO",
+   "chot": "[nhãn nguồn G0] lời cảnh báo §3 theo lý do của DỮ LIỆU",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    ly_do = _ly_do_hieu_luc(ly_do)\n    if ly_do == \"thiếu NCBI_EMAIL\":\n",
+   "moi": "    ly_do = _ly_do_gia_lap()\n    if ly_do == \"thiếu NCBI_EMAIL\":\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-CANH-BAO-CHUNG",
+   "chot": "[nhãn nguồn G0] lý do giả lập khác (raw cũ, giá trị hỏng) KHÔNG được rơi về lời «THẬT từ PubMed»",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    if ly_do is not None:\n        return (f\"⚠️ **CẢNH BÁO: lượt tra đã lưu",
+   "moi": "    if False:\n        return (f\"⚠️ **CẢNH BÁO: lượt tra đã lưu",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-DONG-TAO",
+   "chot": "[nhãn nguồn G0] dòng «Tạo tự động» không nói «PubMed thật» cho dữ liệu giả lập",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    kieu_tra = \"PubMed thật\" if gia_lap is None else \"PubMed ⚠ GIẢ LẬP\"\n",
+   "moi": "    kieu_tra = \"PubMed thật\"\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-KHOA-CHUOI",
+   "chot": "[nhãn nguồn G0] khoá nguon_gia_lap mang chuỗi lý do ⇒ giả lập (chiều xanh giả)",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "        if v is None:\n            return None\n",
+   "moi": "        if v is None or isinstance(v, str):\n            return None\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-KHOA-HONG",
+   "chot": "[nhãn nguồn G0] khoá nguon_gia_lap rỗng/hỏng không bao giờ được coi là thật",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "return v.strip() if isinstance(v, str) and v.strip() else \"search_provenance.nguon_gia_lap không hợp lệ\"",
+   "moi": "return v.strip() if isinstance(v, str) and v.strip() else None",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-RAW-CU-KHO",
+   "chot": "[nhãn nguồn G0] raw cũ có mọi PMID trong kho minh hoạ ⇒ giả lập",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    if pmids <= kho_minh_hoa:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-RAW-CU-RONG",
+   "chot": "[nhãn nguồn G0] raw cũ không có PMID nào ⇒ không xác định ⇒ không «THẬT»",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "    if not pmids:\n",
+   "moi": "    if not pmids:\n        return None\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-NHANH-KHONG-LOC",
+   "chot": "[nhãn nguồn G0] suy nguồn raw cũ xét MỌI nhánh, kể cả nhánh không lọc thiết kế",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "_NHANH_RAW = (\"sr_ma\", \"rct\", \"guideline\", \"recent\", \"observational\", \"khong_loc\")",
+   "moi": "_NHANH_RAW = (\"sr_ma\", \"rct\", \"guideline\", \"recent\", \"observational\")",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  },
+  {
+   "ma": "NND-GHI-RAW",
+   "chot": "[nhãn nguồn G0] lượt tra đầy đủ ghi search_provenance.nguon_gia_lap lúc tra",
+   "tep": "tools/run_g0_auto.py",
+   "cu": "            \"nguon_gia_lap\": _ly_do_gia_lap(),\n",
+   "moi": "            # đột biến: bỏ ghi nguồn gốc lượt tra\n",
+   "test": "tests/test_g0_nhan_nguon_dung_lai_20261210.py"
+  }
+ ]
+}
