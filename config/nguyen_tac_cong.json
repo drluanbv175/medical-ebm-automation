@@ -592,6 +592,34 @@
      "HL"
     ],
     "ai_lam": "Hệ đo bằng nhập kép/kiểm mẫu (quan-ly-du-lieu); ngưỡng khai TRƯỚC khi nhập trong DMP"
+   },
+   {
+    "ma": "NTC-G5-7",
+    "ten": "Giữ mù trong quản trị dữ liệu: rà soát và khoá trước khi gỡ mù",
+    "noi_dung": "Với thiết kế có làm mù: bắt buộc rà soát và khoá dữ liệu TRƯỚC khi gỡ mù, ghi mốc gỡ mù; mọi lần gỡ mù (theo kế hoạch hay khẩn cấp) đều được ghi nhận. Máy chặn khi mốc gỡ mù sớm hơn mốc khoá, hoặc SAP hoàn tất sau mốc gỡ mù.",
+    "can_cu": "ICH E6(R3) 2025 Phụ lục 1 §4.1.1, §4.1.4; ICH E9 1998 §5.1",
+    "tieu_chi": [
+     "G5-AUTO-15"
+    ],
+    "chung": [
+     "KQ",
+     "TT"
+    ],
+    "ai_lam": "Hệ chặn (máy so mốc khoá ↔ gỡ mù ↔ ký SAP); người quản trị dữ liệu khai rà soát mù và ghi mốc gỡ mù"
+   },
+   {
+    "ma": "NTC-G5-8",
+    "ten": "Hệ thống thu thập dữ liệu được thẩm định trước khi dùng",
+    "noi_dung": "Với mọi đề tài dùng eCRF: hồ sơ vận hành phải có mục «thẩm định hệ thống» (hệ thống, phiên bản, mã biên bản thẩm định, ngày) trước khi nạp dữ liệu thật.",
+    "can_cu": "ICH E6(R3) 2025 Phụ lục 1 §4.3.4",
+    "tieu_chi": [
+     "G5-AUTO-16"
+    ],
+    "chung": [
+     "CL",
+     "HL"
+    ],
+    "ai_lam": "Người quản trị dữ liệu khai trong hồ sơ vận hành; hệ chặn khi thiếu hoặc thẩm định sau ngày nạp"
    }
   ],
   "G6": [
@@ -1132,6 +1160,20 @@
    "hinh_thuc": "lời gõ trong chat",
    "pham_vi": "phương án (b) của gói quyết định cổng G0 (audit/DANH-GIA-CONG-G0-CAU-HOI-NGHIEN-CUU_20261208.md §6), phần (iii): THÊM NTC-G0-6 «Kết cục chính được đối chiếu bộ kết cục cốt lõi và quan trọng với người bệnh» — tên chép nguyên văn từ gói, nội dung từ Đ3, căn cứ COMET Handbook (PMID 28681707) — kèm tiêu chí người G0-HUMAN-09 (gate_params.G0.bo_ket_cuc_cot_loi + ket_cuc_quan_trong_voi_nguoi_benh; giá trị «khong_ap_dung» chỉ cho khung PCC/SPIDER vì hai khung này không có kết cục so sánh — hệ quả của phần (ii)); 59 → 60 nguyên tắc riêng. Hiệu lực tiến cứu từ 2026-12-08: G0 đã khoá trước ngày đó, không mở bởi CAPA và nội dung còn khớp dấu khoá thì G0-AUTO-09/G0-HUMAN-09 vẫn được chấm nhưng báo ở mục «chuẩn mới chưa áp», không hạ trạng thái; phần (iv) GRIPP2 KHÔNG duyệt",
    "loi_bac_si": "(b) Duyệt (i)+(ii)+(iii) (Recommended)"
+  },
+  {
+   "ngay": "2026-12-08",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-7 «Giữ mù trong quản trị dữ liệu: rà soát và khoá trước khi gỡ mù» — nội dung chép từ mục (i) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.1.1, §4.1.4; ICH E9 1998 §5.1 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-15 (giữ mù: rà soát + khoá trước gỡ mù, ghi mốc gỡ mù, SAP ký trước gỡ mù; phân tích bị chặn khi chưa ghi gỡ mù); quy tắc chấm G5-2026.3; 60 → 61 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
+   "loi_bac_si": "duyệt A"
+  },
+  {
+   "ngay": "2026-12-08",
+   "nguoi": "bac_si",
+   "hinh_thuc": "lời gõ trong chat",
+   "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-8 «Hệ thống thu thập dữ liệu được thẩm định trước khi dùng» — nội dung chép từ mục (ii) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.3.4 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-16 (system_validation trong hồ sơ vận hành G5-OPS-2026.3; thẩm định sau ngày nạp ⇒ chặn); quy tắc chấm G5-2026.3; 61 → 62 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
+   "loi_bac_si": "duyệt A"
   }
  ]
 }

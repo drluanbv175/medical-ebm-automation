@@ -248,7 +248,7 @@ def write_g5_toolkit(
     )
     today = datetime.now().date().isoformat()
     operational = {
-        # G5-OPS-2026.2 (04/10/2026, G5-07): thêm rà audit trail + đối chiếu dữ liệu nguồn (SDV).
+        # G5-OPS-2026.2 (04/10/2026, G5-07): thêm rà audit trail + đối chiếu dữ liệu nguồn (SDV); 2026.3 xem dưới.
         "schema_version": G5Q.OPERATIONAL_SCHEMA_VERSION,
         "status": "VERIFIED",
         "access_control_review": {
@@ -287,6 +287,19 @@ def write_g5_toolkit(
             "so_o_kiem": 200,
             "so_o_sai": 1,
             "kiem_luc": today,
+        },
+        # G5-OPS-2026.3 (08/12/2026, bác sĩ duyệt «duyệt A»): thẩm định hệ thống thu thập trước khi dùng (G5-AUTO-16,
+        # ICH E6(R3) PL1 §4.3.4) + giữ mù (G5-AUTO-15) — fixture là thiết kế quan sát nên khai «không áp dụng».
+        "system_validation": {
+            "completed": True,
+            "system": "REDCap",
+            "version": "14.0 (fixture)",
+            "validated_at": today,
+            "evidence_ref": "PYTEST-CSV-001",
+        },
+        "blinding": {
+            "applicable": False,
+            "not_applicable_reason": "Fixture pytest: thiết kế quan sát, không phân bổ can thiệp nên không làm mù.",
         },
         "reviewer_role": "DATA_GOVERNANCE_QA_REVIEWER",
         "reviewer_ref": "PYTEST-G5-DATA-REVIEWER",

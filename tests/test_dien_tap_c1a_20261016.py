@@ -257,6 +257,11 @@ def test_dien_tap_c1a(monkeypatch):
                     "source_data_verification": {"method": "Kiểm ngẫu nhiên 10% phiếu so với phiếu giấy",
                                                  "fraction_or_n": "10%", "completed": True,
                                                  "evidence_ref": "DIEN-TAP-SDV"},
+                    # G5-OPS-2026.3 (08/12/2026, «duyệt A»): thẩm định hệ thống thu thập + giữ mù (C1a cắt ngang)
+                    "system_validation": {"completed": True, "system": "REDCap", "version": "diễn tập",
+                                          "validated_at": nay, "evidence_ref": "DIEN-TAP-CSV"},
+                    "blinding": {"applicable": False,
+                                 "not_applicable_reason": "Cắt ngang — không phân bổ can thiệp nên không làm mù"},
                     "reviewer_role": "DATA_GOVERNANCE_QA_REVIEWER", "reviewer_ref": "DIEN-TAP-DM"})
         p_ops.write_text(json.dumps(ops, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
         du_lieu = _du_lieu_mo_phong(bo_checkbox=os.environ.get("DIEN_TAP_BO_CHECKBOX", "0") == "1")

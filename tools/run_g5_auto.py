@@ -1901,7 +1901,54 @@ def _muc_van_hanh_2026_2() -> dict:
     }
 
 
-def write_operational_readiness_template(out_dir: Path) -> Path:
+def _muc_van_hanh_2026_3(design_code: str = "") -> dict:
+    """Hai mục mới của hồ sơ G5-OPS-2026.3 (08/12/2026, bác sĩ duyệt «duyệt A»), dạng khuôn chưa hoàn tất.
+
+    system_validation (G5-AUTO-16, ICH E6(R3) Phụ lục 1 §4.3.4): hệ thống thu thập được thẩm định TRƯỚC lần nạp đầu.
+    blinding (G5-AUTO-15, ICH E6(R3) Phụ lục 1 §4.1.1/§4.1.4; ICH E9 §5.1): rà soát + khoá TRƯỚC khi gỡ mù; mốc gỡ mù
+    theo kế hoạch ghi SAU khoá ở G5_UNBLINDING_RECORD.json (tệp riêng — hồ sơ này đóng băng lúc khoá).
+
+    Mã thiết kế đã biết mà không có phân bổ can thiệp (ngoài G5Q.THIET_KE_PHAN_BO) ⇒ khuôn ghi sẵn «không áp dụng» kèm
+    lý do suy từ mã thiết kế (sự kiện máy đo được, không phải phán đoán); RCT/chưa rõ ⇒ ô trống, người khai."""
+    thiet_ke = str(design_code or "").strip().lower()
+    if thiet_ke and thiet_ke not in G5Q.THIET_KE_PHAN_BO:
+        blinding = {
+            "applicable": False,
+            "not_applicable_reason": (f"Thiết kế {thiet_ke} không phân bổ can thiệp — không có danh sách phân bổ để "
+                                      "làm mù/gỡ mù (máy suy từ mã thiết kế của G1/G2)."),
+        }
+    else:
+        blinding = {
+            "applicable": "[CẦN true/false — RCT bắt buộc khai]",
+            "not_applicable_reason": None,
+            "blind_review_completed": False,
+            "blind_review_at": "[CẦN NGÀY RÀ SOÁT DỮ LIỆU KHI CÒN MÙ — TRƯỚC KHI KHOÁ]",
+            "evidence_ref": "[CẦN MÃ BIÊN BẢN RÀ SOÁT MÙ, KHÔNG PII]",
+            "status_at_lock": "chua_go_mu",
+            "unblinding_plan": "[CẦN: ai gỡ mù, khi nào (chỉ sau khi G5 ký khoá), danh sách phân bổ lưu ở đâu]",
+            "unblinding_events": [],
+            "huong_dan": ("Không làm mù (nhãn mở) ⇒ applicable=false + not_applicable_reason và xoá các trường còn "
+                          "lại. Gỡ mù khẩn cấp trước khoá: thêm {at, reason, evidence_ref} vào unblinding_events. Gỡ mù "
+                          "theo kế hoạch: CHỈ sau khi G5 khoá ⇒ ghi G5_UNBLINDING_RECORD.json {unblinded_at_utc, "
+                          "authorised_by_role, evidence_ref}."),
+        }
+    return {
+        "system_validation": {
+            "completed": False,
+            "system": "[CẦN TÊN HỆ THỐNG THU THẬP: REDCap / hệ nhập liệu cục bộ / khác]",
+            "version": "[CẦN PHIÊN BẢN]",
+            "validated_at": "[CẦN NGÀY YYYY-MM-DD — TRƯỚC lần nạp dữ liệu đầu]",
+            "evidence_ref": "[CẦN MÃ BIÊN BẢN THẨM ĐỊNH, KHÔNG PII]",
+            "not_applicable_reason": None,
+            "huong_dan": ("Điền completed=true, system, version, validated_at, evidence_ref; hệ nhập liệu cục bộ: "
+                          "evidence_ref trỏ hồ sơ `python3 tools/nhap_lieu_cuc_bo.py ho-so-tham-dinh --study <mã>`. "
+                          "Không dùng hệ máy tính nào để thu thập ⇒ xoá các trường đó, ghi not_applicable_reason."),
+        },
+        "blinding": blinding,
+    }
+
+
+def write_operational_readiness_template(out_dir: Path, design_code: str = "") -> Path:
     """Sinh hồ sơ vận hành fail-closed; người có thẩm quyền phải hoàn tất.
 
     VÁ 04/10/2026 (soát từng cổng, G5-07): khuôn theo lược đồ G5-OPS-2026.2 (thêm audit_trail_review và
@@ -1914,8 +1961,10 @@ def write_operational_readiness_template(out_dir: Path) -> Path:
             hien_co = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             return path  # hỏng/không đọc được: để nguyên cho người sửa — bộ chấm báo missing_or_invalid_record
-        if isinstance(hien_co, dict) and hien_co.get("schema_version") == "G5-OPS-2026.1":
-            them = {k: v for k, v in _muc_van_hanh_2026_2().items() if k not in hien_co}
+        # 08/12/2026: nâng 2026.1 và 2026.2 lên 2026.3 — chỉ THÊM mục còn thiếu, giữ mọi giá trị người đã điền.
+        if isinstance(hien_co, dict) and hien_co.get("schema_version") in ("G5-OPS-2026.1", "G5-OPS-2026.2"):
+            moi = {**_muc_van_hanh_2026_2(), **_muc_van_hanh_2026_3(design_code)}
+            them = {k: v for k, v in moi.items() if k not in hien_co}
             hien_co.update(them)
             hien_co["schema_version"] = G5Q.OPERATIONAL_SCHEMA_VERSION
             path.write_text(json.dumps(hien_co, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
@@ -1948,6 +1997,7 @@ def write_operational_readiness_template(out_dir: Path) -> Path:
             "log_ref": "[CẦN MÃ DEVIATION LOG, KHÔNG PII]",
         },
         **_muc_van_hanh_2026_2(),
+        **_muc_van_hanh_2026_3(design_code),
         "reviewer_role": "[CẦN DATA_MANAGER hoặc PI]",
         "reviewer_ref": "[CẦN MÃ THAM CHIẾU, KHÔNG GHI HỌ TÊN/PII]",
         "disclaimer": "Cần bác sĩ kiểm chứng.",
@@ -2853,7 +2903,7 @@ def main():
     # Sinh REDCap CSV
     csv_path, n_vars = generate_csv(study, out, rows)
     print(f"  → REDCap CSV: {csv_path} ({n_vars} dòng)")
-    operations_path = write_operational_readiness_template(out)
+    operations_path = write_operational_readiness_template(out, design_code)
     print(f"  → Hồ sơ vận hành: {operations_path}")
     if design_code == "qualitative":
         transcript_path = write_transcript_manifest_template(out)
@@ -2917,7 +2967,8 @@ def main():
             # VÁ 04/10/2026 (G5-07): hồ sơ G5-OPS-2026.2 gồm cả rà audit trail và đối chiếu dữ liệu nguồn (SDV).
             f"Hoàn tất {G5Q.OPERATIONAL_READINESS_JSON} ({G5Q.OPERATIONAL_SCHEMA_VERSION}) bằng bằng chứng tại "
             "đơn vị: quyền truy cập, thử phục hồi, lưu trữ, sai lệch đề cương, RÀ AUDIT TRAIL, đối chiếu dữ liệu nguồn "
-            "(nhập kép/kiểm ngẫu nhiên ≥ 10% — hoặc lý do không áp dụng); mọi evidence_ref/log_ref là mã thật",
+            "(nhập kép/kiểm ngẫu nhiên ≥ 10% — hoặc lý do không áp dụng), THẨM ĐỊNH HỆ THỐNG thu thập trước lần nạp "
+            "đầu, GIỮ MÙ (thiết kế có làm mù); mọi evidence_ref/log_ref là mã thật",
             "Thu thập dữ liệu thật (chỉ sau G2 = LOCKED và G4 = SAP đã khoá — import_real_dataset từ chối trước đó)",
             "Đóng truy vấn dữ liệu bằng tệp --query-resolutions (mã da_sua / xac_nhan_dung / khong_ap_dung_co_ly_do "
             "kèm lý do, người xử lý, thời điểm) khi chạy clean_research_dataset.py",

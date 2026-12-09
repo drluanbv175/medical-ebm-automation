@@ -76,7 +76,10 @@ SCHEMA = "nguyen_tac_cong/v1"
 # 08/12/2026: bác sĩ duyệt phương án (b) của gói quyết định cổng G0 («(b) Duyệt (i)+(ii)+(iii) (Recommended)») — (i)
 # NTC-G0-2 += G0-AUTO-09 · (ii) sửa chữ NTC-G0-1 thành khung câu hỏi theo loại đề tài · (iii) THÊM NTC-G0-6 (COMET) kèm
 # G0-HUMAN-09 (59 → 60 nguyên tắc riêng) — bản ghi thứ tám đến mười; (iv) GRIPP2 không duyệt.
-BAM_DA_DUYET = "a3c901e02e8b7166e4855e55112ef6e6bff69a11474d624307da02d14625bd10"
+# 08/12/2026: bác sĩ duyệt «duyệt A» gói NTD-00 (báo cáo khoá cổng G5) — THÊM NTC-G5-7 (giữ mù: rà soát + khoá trước
+# gỡ mù, G5-AUTO-15) và NTC-G5-8 (thẩm định hệ thống thu thập trước khi dùng, G5-AUTO-16); 60 → 62 nguyên tắc riêng —
+# bản ghi thứ mười một và mười hai (gộp sau G0, băm tính lại trên nội dung hợp nhất).
+BAM_DA_DUYET = "88f1c9f772d3b2233d6c73d13c70ef9077ae31f504b03b7843521c0b7919caa2"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 

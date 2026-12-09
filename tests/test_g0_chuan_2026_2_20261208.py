@@ -350,7 +350,8 @@ def test_nguyen_tac_g0_khop_loi_duyet():
     assert g0["NTC-G0-6"]["ten"] == ("Kết cục chính được đối chiếu bộ kết cục cốt lõi và quan trọng với người "
                                      "bệnh")
     assert g0["NTC-G0-6"]["tieu_chi"] == ["G0-HUMAN-09"] and "28681707" in g0["NTC-G0-6"]["can_cu"]
-    loi = [x for x in d["duyet_anh_xa"] if x["ngay"] == "2026-12-08"]
+    # Lọc theo GÓI G0 (không chỉ theo ngày): cùng ngày 08/12 còn bản ghi «duyệt A» của gói NTD-00 cổng G5.
+    loi = [x for x in d["duyet_anh_xa"] if x["ngay"] == "2026-12-08" and "gói quyết định cổng G0" in x["pham_vi"]]
     assert len(loi) == 3 and all(x["loi_bac_si"] == "(b) Duyệt (i)+(ii)+(iii) (Recommended)" for x in loi)
     assert "GRIPP2" in loi[-1]["pham_vi"] and "KHÔNG duyệt" in loi[-1]["pham_vi"]
 
