@@ -124,8 +124,16 @@ tính lại:
     của bộ tính này — cho 79 với chính ví dụ đó (thiếu cỡ mẫu; lực thật của 79 là 78,6%), còn khi μ = 0 thì chỉ
     thừa 1 (σ 3,3 · Δ 8: 145 so với chính xác 144). tests/test_tron_vong_dong_thuan_20261206.py.
 
-CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, case_series, MR kết cục nhị phân, và trước–sau KHÔNG
-ghép cặp — chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
+  • case_series (08/12/2026, việc 3) — chuỗi ca KHÔNG có nhóm so sánh, không kiểm định giả thuyết ⇒ cỡ mẫu theo ĐỘ
+    CHÍNH XÁC thay cho lực (Rothman KJ, Greenland S. Epidemiology 2018;29:599–603, PMID 29912015): N nhỏ nhất để nửa
+    độ rộng KTC (1 − α) score Wilson của tỷ lệ kỳ vọng p của kết cục chính không quá d chủ nhiệm ấn định trước,
+        nửa độ rộng = z/(1 + z²/n) · √(p(1 − p)/n + z²/(4n²)),
+    KTC Wilson là khoảng Newcombe 1998 khuyến nghị cho một tỷ lệ (Stat Med 1998;17:857–72, PMID 9595616) và là khoảng
+    G6 báo. Đối chiếu ngoài: khớp `statsmodels.stats.proportion.proportion_confint(method="wilson")` tới mọi chữ số;
+    p 0,3 · d 0,1 ⇒ 78 ca (n = 77 cho ±10,03%). tests/test_co_mau_chuoi_ca_20261208.py.
+
+CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp —
+chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
 Chỉ tính toán — không đọc/ghi tệp, không gọi mạng. Effect size, ICC, p0/p1 phải có NGUỒN (khai ở `co_mau.nguon`) — bộ
 tính không bịa tham số.
@@ -160,8 +168,8 @@ _N = NormalDist()
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
                        "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
-                       "count_outcome", "method_agreement")
-BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1", "case_series")
+                       "count_outcome", "method_agreement", "case_series")
+BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1",)
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
 NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single_arm": "Simon 1989, PMID 2702835",
@@ -173,7 +181,9 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "competing_risks": "Latouche 2004, PMID 15490425; Tanaka 2024, PMID 38910129",
                  "propensity_weighting": "Austin 2021, PMID 34510501; Fleiss 1980, PMID 26625475",
                  "count_outcome": "Zhu & Lakkis 2014, PMID 24038204",
-                 "method_agreement": "Lu 2016, PMID 27838682"}
+                 "method_agreement": "Lu 2016, PMID 27838682",
+                 # 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu theo ĐỘ CHÍNH XÁC, KTC Wilson
+                 "case_series": "Rothman & Greenland 2018, PMID 29912015; KTC Wilson — Newcombe 1998, PMID 9595616"}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -182,7 +192,7 @@ NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan"
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
            "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2,
-           "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1}
+           "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1, "case_series": 1}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 N_SIMON_TOI_DA = 400
@@ -191,6 +201,7 @@ N_BAT_CHEO_TOI_DA = 100_000
 N_TRUOC_SAU_TOI_DA = 100_000
 N_DO_LAP_TOI_DA = 1_000_000
 N_CANH_TRANH_TOI_DA = 10_000_000
+N_CHUOI_CA_TOI_DA = 100_000
 
 
 def _vn(x: float, le: int) -> str:
@@ -1241,6 +1252,78 @@ def _tinh_dong_thuan(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
 
 
+# ──────────────────────────────── chuỗi ca (độ chính xác — Rothman & Greenland 2018; KTC Wilson — Newcombe 1998)
+def nua_do_rong_wilson(n: int, p: float, alpha: float = 0.05) -> float:
+    """Nửa độ rộng KTC (1 − α) score Wilson của tỷ lệ p với n ca: z/(1 + z²/n) · √(p(1 − p)/n + z²/(4n²))."""
+    z = _N.inv_cdf(1 - alpha / 2)
+    return z / (1 + z * z / n) * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+
+
+def khoang_wilson(n: int, p: float, alpha: float = 0.05) -> tuple:
+    """(cận dưới, cận trên) KTC score Wilson kỳ vọng khi tỷ lệ quan sát đúng bằng p — cùng công thức G6 báo."""
+    z = _N.inv_cdf(1 - alpha / 2)
+    tam = (p + z * z / (2 * n)) / (1 + z * z / n)
+    nua = nua_do_rong_wilson(n, p, alpha)
+    return max(0.0, tam - nua), min(1.0, tam + nua)
+
+
+def co_mau_chuoi_ca(p: float, nua_do_rong: float, alpha: float = 0.05) -> Dict[str, Any]:
+    """N ca NHỎ NHẤT để nửa độ rộng KTC (1 − α) Wilson của tỷ lệ kỳ vọng p không quá `nua_do_rong` — cỡ mẫu theo độ
+    chính xác thay vì lực (Rothman & Greenland 2018, PMID 29912015; Bland 2009, PMID 19808754): chuỗi ca không có nhóm
+    so sánh, không kiểm định giả thuyết. KTC score Wilson được khuyến nghị cho một tỷ lệ (Newcombe 1998, PMID 9595616) —
+    G6 báo đúng khoảng này. Nửa độ rộng h(n) = z·√(p(1 − p)·n + z²/4)/(n + z²) GIẢM NGẶT theo n: dấu của h′(n) là dấu
+    của p(1 − p)(z² − n) − z²/2, luôn âm vì p(1 − p) ≤ 1/4 ⇒ n đầu tiên đạt là n nhỏ nhất (quét tăng dần; đối chiếu
+    08/12 với quét «mọi n tới n + 50»: 0/4.851 cặp (p, d) khác nhau — chốt cũ đó là mã chết, đã bỏ)."""
+    if not 0 < p < 1:
+        raise ValueError("ty_le_ky_vong phải trong (0, 1)")
+    if not 0 < nua_do_rong < 0.5:
+        raise ValueError("nua_do_rong phải trong (0; 0,5) — ví dụ 0,1 là ±10 điểm phần trăm")
+    if not 0 < alpha < 1:
+        raise ValueError("alpha phải trong (0, 1)")
+    for n in range(2, N_CHUOI_CA_TOI_DA + 1):
+        if nua_do_rong_wilson(n, p, alpha) <= nua_do_rong:
+            return {"n": n, "nua_do_rong": nua_do_rong_wilson(n, p, alpha), "khoang": khoang_wilson(n, p, alpha)}
+    raise ValueError(f"cần hơn {_nghin(N_CHUOI_CA_TOI_DA)} ca — nửa độ rộng quá hẹp")
+
+
+def _tinh_chuoi_ca(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh chuỗi ca của `tinh`: ty_le_ky_vong (p của kết cục chính — y văn/số liệu cơ sở, ghi nguồn), nua_do_rong (d,
+    nửa độ rộng KTC chủ nhiệm chấp nhận); tuỳ chọn n (số ca đã khai — thường là số ca liên tiếp dự kiến trong giai đoạn
+    tuyển), alpha. Không có lực: `luc` do G3 truyền bị bỏ qua (không kiểm định giả thuyết)."""
+    loi: List[str] = []
+    so: Dict[str, Optional[float]] = {}
+    for khoa, nhan in (("ty_le_ky_vong", "tỷ lệ kỳ vọng của kết cục chính (y văn/số liệu cơ sở, ghi nguồn)"),
+                       ("nua_do_rong", "nửa độ rộng KTC chấp nhận được (vd 0,1 = ±10 điểm phần trăm), chủ nhiệm ấn "
+                                       "định trước")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    n_khai = _so(tham_so.get("n"))
+    try:
+        kq = co_mau_chuoi_ca(so["ty_le_ky_vong"], so["nua_do_rong"], alpha)
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 2:
+                raise ValueError("n (số ca) phải là số nguyên ≥ 2")
+            nua_khai = nua_do_rong_wilson(int(n_khai), so["ty_le_ky_vong"], alpha)
+            if nua_khai > so["nua_do_rong"]:
+                # hai chữ số thập phân: 77 ca cho ±10,03% — làm tròn một chữ số sẽ in «±10,0% > ±10,0%»
+                loi.append(f"n={int(n_khai)} ca chỉ cho nửa độ rộng KTC {_pt(1 - alpha, 0)} ±{_pt(nua_khai, 2)} > "
+                           f"±{_pt(so['nua_do_rong'], 2)} (Wilson) — cần ≥ {_nghin(kq['n'])} ca")
+            kq = {**kq, "n": int(n_khai), "nua_do_rong": nua_khai,
+                  "khoang": khoang_wilson(int(n_khai), so["ty_le_ky_vong"], alpha)}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    duoi, tren = kq["khoang"]
+    mo_ta = (f"{_nghin(kq['n'])} ca; tính theo công thức độ chính xác (Rothman & Greenland 2018) thay cho lực mẫu — "
+             f"chuỗi ca không có nhóm so sánh, không kiểm định giả thuyết: nửa độ rộng KTC {_pt(1 - alpha, 0)} score "
+             f"Wilson (Newcombe 1998) của tỷ lệ kỳ vọng {_pt(so['ty_le_ky_vong'])} là ±{_pt(kq['nua_do_rong'], 2)}, "
+             f"không quá ±{_pt(so['nua_do_rong'], 2)} chấp nhận ⇒ KTC kỳ vọng {_pt(duoi)} đến {_pt(tren)}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} ca"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -1298,6 +1381,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_nhi_thuc_am(tham_so)
     if ma == "method_agreement":
         return _tinh_dong_thuan(tham_so)
+    if ma == "case_series":
+        return _tinh_chuoi_ca(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -1446,11 +1531,15 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 #: Khoá «số đã khai» bị bỏ khi tính N TỐI THIỂU (bộ tính tìm số nhỏ nhất đạt lực) · khoá hiệu ứng nhân hệ số độ nhạy.
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
                  "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
-                 "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n", "method_agreement": "n"}
+                 "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n", "method_agreement": "n",
+                 "case_series": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
                   "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
                   "competing_risks": "shr", "propensity_weighting": "hieu_ung", "count_outcome": "irr",
-                  "method_agreement": "nguong_lam_sang"}
+                  "method_agreement": "nguong_lam_sang",
+                  # chuỗi ca: «hiệu ứng» của cỡ mẫu theo độ chính xác là nửa độ rộng KTC — hệ số < 1 ⇒ KTC hẹp hơn
+                  # ⇒ N lớn hơn, cùng chiều với «hiệu ứng nhỏ hơn» của bộ tính theo lực
+                  "case_series": "nua_do_rong"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,

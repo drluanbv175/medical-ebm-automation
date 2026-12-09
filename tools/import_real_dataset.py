@@ -425,6 +425,31 @@ def import_dataset(study: str, data_path: Path, *,
             "column": None,
             "detail": "G4 (SAP) chưa khoá hợp lệ (PASS_G4_SAP_LOCKED) — không nạp dữ liệu thật trước khi ký khoá SAP.",
         })
+    # VÁ 08/12/2026 (khoá hệ G5): NTC-G5-1 (bác sĩ duyệt) «G2 (IRB) và G4 (SAP) có phê duyệt hợp lệ TRƯỚC khi nạp/làm
+    # sạch dữ liệu thật». Bản 04/10 chỉ chặn SAP chưa khoá, mà g4_quality_gate KHÔNG đòi G2 đã duyệt ⇒ dữ liệu thật của
+    # người tham gia được chép vào 02_raw_readonly khi Hội đồng Đạo đức chưa duyệt (checkpoint G5 lại ghi «import_real_
+    # dataset từ chối trước đó» — chưa đúng). G5-AUTO-05/05b chỉ bắt SAU khi đã chép. Nay đo G2 bằng ĐÚNG phép đo của
+    # bước khoá (lock_analysis_dataset._upstream_approval_report): chữ ký G2 trên sổ cái + hợp đồng chất lượng G2.
+    try:
+        _g2_cp = json.loads((out_dir / "G2_checkpoint.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        _g2_cp = {}
+    try:
+        irb_da_duyet = bool(
+            GC.ledger_approved("G2", study_id, out_dir / f"G2_A3_ETHICS_PACKAGE_{study_id}.md", repo_root=repo_root)
+            and GC.g2_quality_contract_satisfied(_g2_cp if isinstance(_g2_cp, dict) else {},
+                                                 GC.load_study_meta(out_dir), study=study_id, out_dir=out_dir)
+        )
+    except Exception:  # noqa: BLE001 — không đo được ⇒ không phải «đã duyệt»
+        irb_da_duyet = False
+    if not irb_da_duyet and not GC.is_synthetic_test_study(study_id, repo_root):
+        issues.append({
+            "severity": "blocker",
+            "type": "irb_chua_duyet",
+            "column": None,
+            "detail": "G2 (Hội đồng Đạo đức/IRB) chưa duyệt hợp lệ trên sổ cái — không nạp dữ liệu thật của người tham "
+                      "gia trước khi có phê duyệt đạo đức (NTC-G5-1).",
+        })
 
     query_log = out_dir / "04_query_logs" / "data_intake_query_log.csv"
     _write_query_log(query_log, issues)
@@ -436,6 +461,7 @@ def import_dataset(study: str, data_path: Path, *,
         "imported_at": imported_at,
         "imported_at_utc": imported_at_utc,
         "sap_da_khoa_luc_nap": sap_da_khoa,
+        "irb_da_duyet_luc_nap": irb_da_duyet,
         "source_filename": _safe_source_filename(data_path),
         "source_filename_redacted": _safe_source_filename(data_path) != data_path.name,
         "supported_format": suffix in SUPPORTED_SUFFIXES,
