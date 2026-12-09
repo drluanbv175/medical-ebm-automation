@@ -51,7 +51,7 @@ import statistics
 import subprocess
 import sys
 import unicodedata
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
@@ -1843,6 +1843,7 @@ class TronVong:
         self._ky("G5", "G5_checkpoint.json", "DATA_GOVERNANCE_QA_REVIEWER", "GIA-LAP-DM")
         self._ky("G5", "G5_checkpoint.json", "PI", "GIA-LAP-PI")
         self.cong["G5"] = {"trang_thai": self.cham("G5")}
+        self._go_mu_theo_ke_hoach()
         self.do_truc("sau_G5")
 
     def _bang_trich_xuat_sr(self) -> None:
@@ -2162,7 +2163,20 @@ class TronVong:
         nay = self.hom_nay.isoformat()
         p = self.out / "G5_OPERATIONAL_READINESS.json"
         ops = _doc_json(p)
-        ops.update({"schema_version": "G5-OPS-2026.2", "status": "VERIFIED",
+        # 08/12/2026 (G5-OPS-2026.3, bác sĩ duyệt «duyệt A»): thêm thẩm định hệ thống thu thập TRƯỚC khi dùng
+        # (G5-AUTO-16) và giữ mù (G5-AUTO-15) — RCT giả lập làm mù người đo kết cục + thống kê viên (G1.blinding).
+        if self.thiet_ke == "rct":
+            giu_mu = {"applicable": True, "blind_review_completed": True, "blind_review_at": nay,
+                      "evidence_ref": "GIA-LAP-BLIND-REVIEW", "status_at_lock": "chua_go_mu",
+                      "unblinding_plan": "Gỡ mù nhóm phân bổ cho thống kê viên chỉ sau khi G5 khoá và SAP (G4) đã ký",
+                      "unblinding_events": []}
+        else:
+            giu_mu = {"applicable": False,
+                      "not_applicable_reason": f"Thiết kế {self.thiet_ke} không phân bổ can thiệp — không làm mù"}
+        ops.update({"schema_version": "G5-OPS-2026.3", "status": "VERIFIED",
+                    "system_validation": {"completed": True, "system": "Nhập liệu cục bộ (Excel + SPSS nhập kép)",
+                                          "version": "giả lập", "validated_at": nay, "evidence_ref": "GIA-LAP-CSV"},
+                    "blinding": giu_mu,
                     "access_control_review": {"completed": True, "reviewed_at": nay, "least_privilege_confirmed": True,
                                               "evidence_ref": "GIA-LAP-ACCESS"},
                     "backup_restore_test": {"completed": True, "tested_at": nay, "restore_verified": True,
@@ -2175,6 +2189,16 @@ class TronVong:
                                                  "completed": True, "evidence_ref": "nhap_lieu/so_sanh_1"},
                     "reviewer_role": "DATA_GOVERNANCE_QA_REVIEWER", "reviewer_ref": "GIA-LAP-DM"})
         _ghi_json(p, ops)
+
+    def _go_mu_theo_ke_hoach(self) -> None:
+        """RCT có làm mù: gỡ mù theo kế hoạch CHỈ SAU khi G5 khoá + SAP đã ký, ghi `G5_UNBLINDING_RECORD.json`
+        (G5-AUTO-15, ICH E6(R3) PL1 §4.1.1/§4.1.4) — thiếu bản ghi thì `locked_analysis_dataset_blockers` chặn mọi
+        phân tích G6."""
+        if self.thiet_ke != "rct":
+            return
+        _ghi_json(self.out / "G5_UNBLINDING_RECORD.json",
+                  {"unblinded_at_utc": datetime.now(timezone.utc).isoformat(), "authorised_by_role": "PI",
+                   "evidence_ref": "GIA-LAP-UNBLIND", "ghi_chu": "Giả lập — gỡ mù theo kế hoạch sau khoá G5"})
 
     def _bo_sung_epv(self, sap: Path) -> None:
         """Thống kê viên bổ sung EPV/VIF vào §5 (G4-AUTO-04) — tính từ N hiệu lực và tỷ lệ biến cố của G3. Việc ĐÚNG VAI

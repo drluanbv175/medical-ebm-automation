@@ -177,6 +177,15 @@ def locked_analysis_dataset_blockers(
         blockers.append(f"manifest_status_not_locked:{manifest.get('status')}")
     elif manifest.get("analysis_allowed") is not True:
         blockers.append("analysis_allowed_false")
+    # 08/12/2026 (G5-2026.3, G5-AUTO-15 — bác sĩ duyệt «duyệt A»): đề tài khai có làm mù ⇒ phải GHI mốc gỡ mù
+    # (G5_UNBLINDING_RECORD.json) trước khi phân tích; thứ tự gỡ mù ↔ khoá ↔ SAP do bộ chấm G5 phán.
+    try:
+        import g5_quality_gate as _g5  # noqa: PLC0415 — import lười, tránh vòng import lúc nạp mô-đun
+        _ly_do_mu = _g5.go_mu_chua_ghi(str(study), repo_root=root)
+    except ImportError:
+        _ly_do_mu = "go_mu_khong_do_duoc: không nạp được g5_quality_gate"
+    if _ly_do_mu:
+        blockers.append(_ly_do_mu)
 
     locked_rel = manifest.get("locked_dataset_path") if manifest else None
     locked_path = study_dir / locked_rel if locked_rel else None

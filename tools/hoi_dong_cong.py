@@ -399,6 +399,9 @@ PHAN_CONG: Dict[str, Dict[str, str]] = {
         # 30/11/2026 (NTC-G5-6): sai số nhập liệu ĐO được so với ngưỡng khai trước — người quản trị dữ liệu khai ngưỡng
         # trong DMP trước khi nhập rồi đo bằng nhập kép (nhap_lieu_excel/nhap_lieu_cuc_bo) hoặc kiểm mẫu.
         "G5-AUTO-14": "DATA_MANAGER@G5-T1",
+        # 08/12/2026 (G5-2026.3, bác sĩ duyệt «duyệt A»): giữ mù — rà soát + khoá trước gỡ mù (NTC-G5-7) và thẩm định
+        # hệ thống thu thập trước khi dùng (NTC-G5-8); người quản trị dữ liệu khai trong hồ sơ vận hành.
+        "G5-AUTO-15": "DATA_MANAGER@G5-T1", "G5-AUTO-16": "DATA_MANAGER@G5-T1",
         "G5-HUMAN-01": "DATA_MANAGER@G5-T1",
     },
     # 10/10/2026: G6-AUTO-09 (mô hình phân tích chính ↔ SAP §4) theo thiết kế — tổng quan hệ thống có gộp ⇒ G6-T2

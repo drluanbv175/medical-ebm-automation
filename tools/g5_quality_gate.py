@@ -36,10 +36,21 @@ STATUS_DRAFT = "DRAFT_READY_NEEDS_REAL_DATA"
 STATUS_DRAFT_REVIEW = "DRAFT_LOCKED_NEEDS_HUMAN_REVIEW"
 STATUS_READY = "READY_FOR_G5_APPROVAL"
 STATUS_LOCKED = "PASS_G5_DATA_LOCKED"
-QUALITY_CONTRACT_VERSION = "G5-2026.2"  # 04/10/2026: khoá gắn DMP, giải quyết query, bản gỡ băng
+QUALITY_CONTRACT_VERSION = "G5-2026.3"  # 04/10/2026: khoá gắn DMP, giải quyết query, bản gỡ băng
+# 08/12/2026 (bác sĩ duyệt nguyên văn «duyệt A» gói NTD-00 của audit/KHOA-CONG-G5_20261208.md): G5-2026.3 thêm
+# G5-AUTO-15 giữ mù (ICH E6(R3) Phụ lục 1 §4.1.1/§4.1.4; ICH E9 §5.1) và G5-AUTO-16 thẩm định hệ thống thu thập dữ
+# liệu trước khi dùng (ICH E6(R3) Phụ lục 1 §4.3.4). Manifest khoá G5-2026.2 cũ ⇒ lock_analysis_dataset chặn, đòi
+# di trú + người rà lại (P-13: cổng khoá chỉ thay bằng phiên bản mới).
 # VÁ 04/10/2026 (soát từng cổng, G5-07): hồ sơ vận hành phiên bản 2 — bằng chứng (evidence_ref/log_ref) bắt buộc, thêm
 # rà soát audit trail và kế hoạch kiểm dữ liệu nguồn (SDV/spot-check, QĐ-10).
-OPERATIONAL_SCHEMA_VERSION = "G5-OPS-2026.2"
+# 08/12/2026: hồ sơ vận hành phiên bản 3 — thêm system_validation (G5-AUTO-16) và blinding (G5-AUTO-15).
+OPERATIONAL_SCHEMA_VERSION = "G5-OPS-2026.3"
+# 08/12/2026 (G5-AUTO-15): mốc gỡ mù THEO KẾ HOẠCH ghi SAU khi khoá — tệp riêng, KHÔNG gắn băm vào khoá (hồ sơ vận
+# hành đã đóng băng lúc khoá). Bộ chấm G5 đọc lại tệp này mỗi lần chấm (chốt khoá phân tích chấm G5 trực tiếp).
+UNBLINDING_RECORD_JSON = "G5_UNBLINDING_RECORD.json"
+# Mã chuỗi thiết kế có PHÂN BỔ can thiệp (ngẫu nhiên) — phải khai tường minh có làm mù hay không. Thiết kế khác
+# không có danh sách phân bổ để gỡ mù ⇒ «không áp dụng» trừ khi hồ sơ khai applicable=true.
+THIET_KE_PHAN_BO = frozenset({"rct"})
 # VÁ 04/10/2026 (G5-08): bản gỡ băng/ghi âm của thiết kế định tính — dữ liệu thô nhạy PII nhất — vào manifest có băm.
 TRANSCRIPT_MANIFEST_JSON = "TRANSCRIPT_manifest.json"
 # VÁ 04/10/2026 (G5-04, QĐ-9): mã đóng query hợp lệ (kèm lý do, người đóng, thời điểm ISO).
@@ -121,6 +132,13 @@ STANDARDS_BASIS = (
             "https://www.ema.europa.eu/en/ich-e6-good-clinical-practice-"
             "scientific-guideline"
         ),
+    },
+    # 08/12/2026 (G5-2026.3, G5-AUTO-15): SAP hoàn tất trước khi gỡ mù, ghi hồ sơ chính thức thời điểm hoàn tất SAP và
+    # thời điểm gỡ mù (ICH E9 §5.1; «blind review» định nghĩa ở §7.1).
+    {
+        "standard": "ICH E9 — Statistical Principles for Clinical Trials (1998), §5.1",
+        "scope": "SAP hoàn tất trước khi gỡ mù; ghi thời điểm hoàn tất SAP và thời điểm gỡ mù (G5-AUTO-15)",
+        "url": "https://www.ema.europa.eu/en/ich-e9-statistical-principles-clinical-trials-scientific-guideline",
     },
     {
         "standard": "FDA Electronic Systems, Electronic Records and Signatures (2024)",
@@ -994,6 +1012,184 @@ def tieu_chi_sai_nhap_lieu(out_dir: Path, meta: Mapping[str, Any], sdv: Mapping[
     return _criterion("G5-AUTO-14", nhan, "PASS", f"{so} ≤ ngưỡng {ng['ty_le']:.4%} khai trước", hanh)
 
 
+def _muc_ops(payload: Mapping[str, Any], ten: str) -> Mapping[str, Any]:
+    value = payload.get(ten) if isinstance(payload, Mapping) else None
+    return value if isinstance(value, Mapping) else {}
+
+
+def _ly_do_khong_ap_dung(value: Any) -> bool:
+    return PC.co_noi_dung_that(value) and len(str(value).strip()) >= LY_DO_KHONG_AP_DUNG_TOI_THIEU
+
+
+def tieu_chi_tham_dinh_he_thong(payload: Mapping[str, Any], intake: Mapping[str, Any],
+                                has_real_data: bool) -> Dict[str, str]:
+    """G5-AUTO-16 (NTC-G5-8, bác sĩ duyệt 08/12/2026): hệ thống thu thập dữ liệu (REDCap/eCRF/hệ nhập liệu cục bộ) được
+    thẩm định TRƯỚC khi dùng — ICH E6(R3) Phụ lục 1 §4.3.4 «Systems should be appropriately validated prior to use».
+
+    Hồ sơ vận hành ``system_validation`` {completed, system, version, validated_at, evidence_ref} — HOẶC
+    ``not_applicable_reason`` (≥ 20 ký tự thật, vd không dùng hệ thống máy tính nào để thu thập). Thẩm định SAU lần nạp
+    dữ liệu thật đầu tiên ⇒ BLOCK (dữ liệu đã đi qua hệ chưa thẩm định). Thiếu/chưa xong ⇒ REVIEW khi chưa có dữ liệu,
+    BLOCK khi đã có (không đo được ≠ đạt)."""
+    nhan = "Hệ thống thu thập dữ liệu (eCRF/REDCap/nhập liệu cục bộ) được thẩm định trước khi dùng"
+    hanh = (f"Khai system_validation {{completed=true, system, version, validated_at, evidence_ref}} trong "
+            f"{OPERATIONAL_READINESS_JSON} — thẩm định TRƯỚC lần nạp đầu; hệ nhập liệu cục bộ: evidence_ref trỏ hồ sơ "
+            "`nhap_lieu_cuc_bo.py ho-so-tham-dinh`; không dùng hệ máy tính ⇒ not_applicable_reason kèm lý do.")
+    sv = _muc_ops(payload, "system_validation")
+    if _ly_do_khong_ap_dung(sv.get("not_applicable_reason")):
+        return _criterion("G5-AUTO-16", nhan, "PASS",
+                          f"không áp dụng — {str(sv.get('not_applicable_reason')).strip()[:300]}", hanh)
+    thieu = [k for k in ("system", "version", "evidence_ref") if not PC.co_noi_dung_that(sv.get(k))]
+    if sv.get("completed") is not True:
+        thieu.insert(0, "completed=true")
+    loi_ngay = _ngay_hop_le(sv.get("validated_at"))
+    if loi_ngay:
+        thieu.append(f"validated_at ({loi_ngay})")
+    if thieu:
+        return _criterion("G5-AUTO-16", nhan, "BLOCK" if has_real_data else "REVIEW",
+                          "system_validation chưa đủ: " + ", ".join(thieu), hanh)
+    ngay_tham_dinh = datetime.fromisoformat(str(sv.get("validated_at")).strip()).date()
+    he, ban = str(sv.get("system")).strip()[:60], str(sv.get("version")).strip()[:30]
+    bang_chung = f"{he} {ban} thẩm định {ngay_tham_dinh}"
+    if intake:
+        moc_nap = _moc_utc(intake.get("imported_at_utc") or intake.get("imported_at"))
+        if moc_nap is None:
+            return _criterion("G5-AUTO-16", nhan, "REVIEW",
+                              f"{bang_chung}; không đọc được mốc nạp để so thứ tự", hanh)
+        ngay_nap = moc_nap.astimezone().date()
+        if ngay_tham_dinh > ngay_nap:
+            return _criterion("G5-AUTO-16", nhan, "BLOCK",
+                              f"{bang_chung} — SAU lần nạp dữ liệu thật ngày {ngay_nap}", hanh)
+        bang_chung += f" ≤ ngày nạp {ngay_nap}"
+    return _criterion("G5-AUTO-16", nhan, "PASS", bang_chung, hanh)
+
+
+def doc_ban_ghi_go_mu(out_dir: Path) -> Dict[str, Any]:
+    """Đọc ``G5_UNBLINDING_RECORD.json`` (mốc gỡ mù theo kế hoạch): {co, moc (UTC|None), loi[]}. Tệp vắng ⇒ co=False."""
+    path = Path(out_dir) / UNBLINDING_RECORD_JSON
+    if not path.exists():
+        return {"co": False, "moc": None, "loi": []}
+    rec = _read_json(path)
+    loi: list = []
+    moc = _moc_utc(rec.get("unblinded_at_utc"))
+    if moc is None:
+        loi.append("unblinded_at_utc không đọc được")
+    for k in ("authorised_by_role", "evidence_ref"):
+        if not PC.co_noi_dung_that(rec.get(k)):
+            loi.append(f"thiếu {k}")
+    return {"co": True, "moc": moc, "loi": loi}
+
+
+def tieu_chi_giu_mu(study: str, out_dir: Path, design_code: str, payload: Mapping[str, Any],
+                    lock: Mapping[str, Any], has_real_data: bool, repo_root: Path) -> Dict[str, str]:
+    """G5-AUTO-15 (NTC-G5-7, bác sĩ duyệt 08/12/2026): với thiết kế có làm mù — rà soát dữ liệu và KHOÁ TRƯỚC khi gỡ mù,
+    ghi mốc gỡ mù; SAP hoàn tất trước mốc gỡ mù. ICH E6(R3) Phụ lục 1 §4.1.1 («database review prior to planned
+    unblinding»), §4.1.4 (ghi nhận mọi lần gỡ mù, có kế hoạch hay không); ICH E9 §5.1.
+
+    Áp dụng: mã chuỗi thiết kế có phân bổ (THIET_KE_PHAN_BO) phải khai ``blinding.applicable`` true/false (false ⇒ lý
+    do, vd nhãn mở); thiết kế khác ⇒ không áp dụng trừ khi khai applicable=true. Khi áp dụng, hồ sơ vận hành (đóng băng
+    lúc khoá) phải có rà soát mù đã xong (blind_review_at ≤ ngày khoá), trạng thái lúc khoá «chua_go_mu», kế hoạch gỡ
+    mù, và mọi lần gỡ mù khẩn cấp ghi đủ {at, reason, evidence_ref}. Mốc gỡ mù theo kế hoạch ghi SAU khoá ở
+    ``G5_UNBLINDING_RECORD.json``: gỡ mù khi chưa khoá / không sau mốc khoá / không sau lần ký SAP (G4) đầu tiên ⇒
+    BLOCK."""
+    nhan = "Thiết kế có làm mù: rà soát và khoá dữ liệu TRƯỚC khi gỡ mù, ghi mốc gỡ mù, SAP hoàn tất trước gỡ mù"
+    hanh = (f"Khai blinding trong {OPERATIONAL_READINESS_JSON}: applicable; khi có làm mù — blind_review_completed, "
+            "blind_review_at, evidence_ref, status_at_lock=\"chua_go_mu\", unblinding_plan, unblinding_events (gỡ mù "
+            "khẩn cấp: at, reason, evidence_ref); gỡ mù theo kế hoạch CHỈ sau khi G5 khoá ⇒ ghi "
+            f"{UNBLINDING_RECORD_JSON} "
+            "{unblinded_at_utc, authorised_by_role, evidence_ref}.")
+    bl = _muc_ops(payload, "blinding")
+    ap_dung = bl.get("applicable")
+    thiet_ke = str(design_code or "").strip().lower()
+    xau = "BLOCK" if has_real_data else "REVIEW"
+    if thiet_ke in THIET_KE_PHAN_BO and not isinstance(ap_dung, bool):
+        return _criterion("G5-AUTO-15", nhan, xau,
+                          f"thiết kế {thiet_ke} có phân bổ can thiệp — chưa khai blinding.applicable (true/false)",
+                          hanh)
+    if ap_dung is not None and not isinstance(ap_dung, bool):
+        # Ô khuôn «[CẦN true/false …]» (hoặc chữ bất kỳ) không bao giờ được hiểu là «không áp dụng».
+        return _criterion("G5-AUTO-15", nhan, xau,
+                          f"blinding.applicable phải là true/false, đang là {str(ap_dung)[:60]!r}", hanh)
+    if ap_dung is not True:
+        if thiet_ke in THIET_KE_PHAN_BO and not _ly_do_khong_ap_dung(bl.get("not_applicable_reason")):
+            return _criterion("G5-AUTO-15", nhan, xau,
+                              f"thiết kế {thiet_ke} khai không làm mù mà thiếu not_applicable_reason (≥ "
+                              f"{LY_DO_KHONG_AP_DUNG_TOI_THIEU} ký tự, vd nhãn mở)", hanh)
+        ly_do = str(bl.get("not_applicable_reason") or "").strip()
+        if not ly_do:
+            ly_do = f"thiết kế {thiet_ke or 'chưa rõ'} không phân bổ can thiệp mù"
+        return _criterion("G5-AUTO-15", nhan, "PASS", f"không áp dụng — {ly_do[:200]}", hanh)
+    thieu: list = []
+    if bl.get("blind_review_completed") is not True:
+        thieu.append("blind_review_completed=true")
+    loi_ngay = _ngay_hop_le(bl.get("blind_review_at"))
+    if loi_ngay:
+        thieu.append(f"blind_review_at ({loi_ngay})")
+    for k in ("evidence_ref", "unblinding_plan"):
+        if not PC.co_noi_dung_that(bl.get(k)):
+            thieu.append(k)
+    trang_thai = str(bl.get("status_at_lock") or "").strip()
+    su_kien = bl.get("unblinding_events")
+    if su_kien is None:
+        su_kien = []
+    if not isinstance(su_kien, list):
+        thieu.append("unblinding_events phải là danh sách")
+        su_kien = []
+    for i, ev in enumerate(su_kien, 1):
+        ev = ev if isinstance(ev, Mapping) else {}
+        if _ngay_hop_le(ev.get("at")) or not PC.co_noi_dung_that(ev.get("reason")) \
+                or not PC.co_noi_dung_that(ev.get("evidence_ref")):
+            thieu.append(f"gỡ mù khẩn cấp #{i} ghi chưa đủ {{at, reason, evidence_ref}}")
+    vi_pham: list = []
+    if trang_thai and trang_thai != "chua_go_mu":
+        vi_pham.append(f"status_at_lock={trang_thai!r} — dữ liệu khoá khi phân bổ đã bị gỡ mù")
+    elif not trang_thai:
+        thieu.append('status_at_lock="chua_go_mu"')
+    moc_khoa = _moc_utc(lock.get("locked_at")) if lock else None
+    if moc_khoa is not None and not loi_ngay:
+        ngay_ra = datetime.fromisoformat(str(bl.get("blind_review_at")).strip()).date()
+        if ngay_ra > moc_khoa.astimezone().date():
+            vi_pham.append(f"rà soát mù ngày {ngay_ra} SAU khi khoá {moc_khoa.isoformat(timespec='seconds')}")
+    go_mu = doc_ban_ghi_go_mu(out_dir)
+    trang_go_mu = "chưa gỡ mù theo kế hoạch"
+    if go_mu["co"]:
+        thieu.extend(f"{UNBLINDING_RECORD_JSON}: {x}" for x in go_mu["loi"])
+        moc = go_mu["moc"]
+        if moc is not None:
+            trang_go_mu = f"gỡ mù {moc.isoformat(timespec='seconds')}"
+            if moc_khoa is None:
+                vi_pham.append(f"gỡ mù lúc {moc.isoformat(timespec='seconds')} khi dữ liệu CHƯA khoá")
+            elif not moc > moc_khoa:
+                vi_pham.append(f"gỡ mù lúc {moc.isoformat(timespec='seconds')} KHÔNG sau mốc khoá "
+                               f"{moc_khoa.isoformat(timespec='seconds')}")
+            sap_dau, _ = _moc_ky_so_cai(study, "G4", Path(out_dir) / f"G4_A5_SAP_FINAL_{study}.md", repo_root)
+            if sap_dau is None or not moc > sap_dau:
+                vi_pham.append(f"SAP (G4) chưa được ký hoàn tất trước mốc gỡ mù {moc.isoformat(timespec='seconds')}")
+    if vi_pham:
+        return _criterion("G5-AUTO-15", nhan, "BLOCK", "; ".join(vi_pham + thieu), hanh)
+    if thieu:
+        return _criterion("G5-AUTO-15", nhan, xau, "blinding chưa đủ: " + "; ".join(thieu), hanh)
+    return _criterion("G5-AUTO-15", nhan, "PASS",
+                      f"rà soát mù {bl.get('blind_review_at')}; lúc khoá: chưa gỡ mù; {len(su_kien)} lần gỡ mù "
+                      "khẩn cấp "
+                      f"đã ghi; {trang_go_mu}", hanh)
+
+
+def go_mu_chua_ghi(study: str, repo_root: Optional[Path] = None) -> Optional[str]:
+    """Lý do chặn PHÂN TÍCH khi đề tài khai có làm mù mà chưa ghi mốc gỡ mù (None = không chặn). Gọi từ
+    gate_contract.locked_analysis_dataset_blockers — chốt dùng chung của mọi khuôn phân tích và đường R (G5-AUTO-15:
+    «ghi mốc gỡ mù»; thứ tự gỡ mù ↔ khoá ↔ SAP do G5-AUTO-15 chấm, mà phân tích luôn đòi G5 chấm trực tiếp là khoá)."""
+    root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[1]
+    out_dir = root / "exports" / str(study)
+    bl = _muc_ops(_read_json(out_dir / OPERATIONAL_READINESS_JSON), "blinding")
+    if bl.get("applicable") is not True:
+        return None
+    go_mu = doc_ban_ghi_go_mu(out_dir)
+    if not go_mu["co"] or go_mu["loi"]:
+        return (f"go_mu_chua_ghi: thiết kế có làm mù — ghi {UNBLINDING_RECORD_JSON} {{unblinded_at_utc, "
+                "authorised_by_role, evidence_ref}} SAU khi G5 khoá, trước khi chạy phân tích")
+    return None
+
+
 def evaluate_study(
     study: str,
     out_dir: Path,
@@ -1482,6 +1678,11 @@ def evaluate_study(
     # THÊM 30/11/2026 (NTC-G5-6, bác sĩ duyệt): sai số nhập liệu được đo, không chỉ được tin.
     _sdv = _read_json(operational_path).get("source_data_verification")
     automatic.append(tieu_chi_sai_nhap_lieu(out_dir, meta, _sdv if isinstance(_sdv, Mapping) else {}, has_locked_data))
+    # THÊM 08/12/2026 (G5-2026.3, bác sĩ duyệt «duyệt A»): NTC-G5-7 giữ mù · NTC-G5-8 thẩm định hệ thống.
+    _ops_tho = _read_json(operational_path)
+    _thiet_ke = str(GC.resolve_design_code(out_dir, default="")[0] or "").strip().lower()
+    automatic.append(tieu_chi_giu_mu(study, out_dir, _thiet_ke, _ops_tho, lock, has_real_data, root))
+    automatic.append(tieu_chi_tham_dinh_he_thong(_ops_tho, intake, has_real_data))
 
     g5_approved = bool(
         checkpoint_path.exists()

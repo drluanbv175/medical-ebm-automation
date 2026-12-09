@@ -52,6 +52,12 @@ python medical-ebm-automation/tools/run_g5_auto.py --study "MA-DE-TAI"
 >    **Chốt đạo đức khi nạp (08/12/2026, NTC-G5-1):** `import_real_dataset.py` từ chối nạp (không chép `02_raw_readonly`)
 >    khi IRB (G2) chưa duyệt hợp lệ — `irb_chua_duyet` — hoặc SAP (G4) chưa khoá — `sap_chua_khoa`. Đây không phải lỗi
 >    dữ liệu: dừng, báo khâu cần hoàn tất; KHÔNG gắn `synthetic_test` cho đề tài thật để vượt chốt.
+>    **Hồ sơ vận hành G5-OPS-2026.3 (08/12/2026, bác sĩ «duyệt A»):** thêm `system_validation` {completed, system,
+>    version, validated_at, evidence_ref} — thẩm định hệ thu thập TRƯỚC lần nạp đầu (G5-AUTO-16; nhập liệu cục bộ ⇒
+>    `evidence_ref` = hồ sơ `nhap_lieu_cuc_bo.py ho-so-tham-dinh`) — và `blinding` (G5-AUTO-15): RCT khai `applicable`;
+>    có làm mù ⇒ rà soát mù trước khoá, `status_at_lock="chua_go_mu"`, gỡ mù theo kế hoạch chỉ sau khoá G5 + ký SAP rồi
+>    ghi `G5_UNBLINDING_RECORD.json` {unblinded_at_utc, authorised_by_role, evidence_ref} (thiếu ⇒ phân tích bị chặn
+>    `go_mu_chua_ghi`). Hai mục này do NGƯỜI quản trị dữ liệu điền bằng bằng chứng thật; agent chỉ soạn khuôn + lệnh.
 >    **So ngày + tham số T0 (02/12/2026):** luật DQ so lớn/nhỏ NGÀY khi hai vế là ngày ISO `YYYY-MM-DD` (hoặc
 >    `YYYY-MM-DD HH:MM`) có thật, cùng loại; vế ngày trống/sai định dạng/không có thật ⇒ «không đánh giá được» (logic
 >    ba trị: sai «and» bất kỳ = sai, đúng «or» bất kỳ = đúng) ⇒ trạng thái CHƯA ĐỦ, không bao giờ «sạch» — luật ngày
@@ -448,7 +454,7 @@ bạn ĐẠT (điều phối cổng chịu trách nhiệm với điều phối t
 | Nhiệm vụ | Bạn LÀM — đầu ra (tên là HỢP ĐỒNG) | Tiêu chí bạn phải đưa tới ĐẠT | Hồ sơ + lệnh bạn chuẩn bị cho NGƯỜI |
 |---|---|---|---|
 | `G3-T3` — CRF kỹ thuật, từ điển dữ liệu dự kiến, luật kiểm tra | `_bo-bien-rieng.csv` | — (không có tiêu chí cổng; kiểm máy cấp nhiệm vụ: luật kiểm tra CRF: lựa chọn · công thức calc · khoảng hợp lệ · trường bắt buộc; nội dung bảo đảm bằng đánh giá chéo) | — |
-| `G5-T1` — Nạp, làm sạch, đóng truy vấn, khử định danh, khoá dữ liệu, gói tái lặp | `G5_A6_DATA_MGMT_<mã>.md`, `DATA_LOCK_manifest.json`, `G5_REDCap_dictionary_<mã>.csv`, `G5_checkpoint.json` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12 | DATA_MANAGER: G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-HUMAN-01 |
+| `G5-T1` — Nạp, làm sạch, đóng truy vấn, khử định danh, khoá dữ liệu, gói tái lặp | `G5_A6_DATA_MGMT_<mã>.md`, `DATA_LOCK_manifest.json`, `G5_REDCap_dictionary_<mã>.csv`, `G5_checkpoint.json` | G5-AUTO-00, G5-AUTO-01, G5-AUTO-02, G5-AUTO-03, G5-AUTO-06, G5-AUTO-07, G5-AUTO-07b, G5-AUTO-08, G5-AUTO-09, G5-AUTO-10, G5-AUTO-11, G5-AUTO-12 | DATA_MANAGER: G5-AUTO-04, G5-AUTO-04b, G5-AUTO-14, G5-AUTO-15, G5-AUTO-16, G5-HUMAN-01 |
 
 Bạn CHẤM CHÉO (người chấm chuyên môn, rubric RQ1–RQ8 — `hoi_dong_cong.py mau --loai danh_gia_cheo`): `G1-T3` (ke-hoach-trien-khai), `G2-T1` (dao-duc-dang-ky), `G3-T2` (bien-so-nghien-cuu). Không bao giờ chấm đầu ra do chính bạn làm.
 
