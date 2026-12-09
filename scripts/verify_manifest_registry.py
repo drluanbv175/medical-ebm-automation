@@ -8,19 +8,18 @@ hash-verified, đủ 4 required agent. Ngược lại exit 1.
 """
 from __future__ import annotations
 
-import hashlib
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from runtime.agent_registry import (  # noqa: E402
-    MANIFEST_SELF_CHECK_SHA256,
     MINIMUM_AGENT_COUNT,
     REQUIRED_AGENTS,
     SCOPE_A_MANIFEST_PATH,
     AgentRegistry,
     RegistryMode,
+    manifest_lech_chuan_tac,
 )
 
 REQUIRED_4 = {"dieu-phoi-nghien-cuu", "dieu-phoi-lam-sang",
@@ -44,9 +43,12 @@ def main() -> int:
     if not mb.exists():
         print("FAIL: manifest missing")
         return 1
-    actual = hashlib.sha256(mb.read_bytes()).hexdigest()
-    self_ok = actual == MANIFEST_SELF_CHECK_SHA256
+    # 09/12/2026: so TỪNG BYTE với bản chuẩn tắc sinh từ .claude/agents (hằng ghim MANIFEST_SELF_CHECK_SHA256 đã bỏ).
+    lech = manifest_lech_chuan_tac(mb.read_bytes())
+    self_ok = not lech
     print(f"manifest_self_check={'MATCH' if self_ok else 'DRIFT'}")
+    for x in lech[:5]:
+        print(f"  - {x}")
     ok = ok and self_ok
 
     reg = AgentRegistry(mode=RegistryMode.FULL_SCOPE_A)

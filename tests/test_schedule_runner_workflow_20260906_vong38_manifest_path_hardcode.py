@@ -49,8 +49,8 @@ class TestCaChinhTenThuMucCheckoutKhongAnhHuongKetQua:
             schedule_runner.SCOPE_A_MANIFEST_PATH = fake_path
             schedule_runner.IN_REPO_MANIFEST_PATH = fake_path
             try:
-                # Nội dung sao y hệt IN_REPO_MANIFEST_PATH thật → hash mặc
-                # định (MANIFEST_SELF_CHECK_SHA256) đã khớp sẵn, không cần
+                # Nội dung sao y hệt IN_REPO_MANIFEST_PATH thật → trùng
+                # từng byte bản chuẩn tắc sinh từ .claude/agents, không cần
                 # truyền expected_sha riêng.
                 rep = schedule_runner.check_manifest_integrity()
             finally:
