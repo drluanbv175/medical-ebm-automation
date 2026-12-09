@@ -659,7 +659,9 @@ def test_g4_xac_nhan_kieu_cu_khong_dau_la_review():
 def test_g4_sua_muc_5_sau_khi_xac_nhan_mat_hieu_luc():
     goc = _filled_comparative_sap()
     meta = _meta(g4_overrides={"dau_van_tay_chot": G4Q.dau_van_tay_g4(goc)})
-    sua = goc.replace("Tuổi, HbA1c — EPV=15 cho 8 biến", "Tuổi, HbA1c, BMI — EPV=12 cho 10 biến")
+    sua = goc.replace("Tuổi, HbA1c — biến gây nhiễu chọn theo DAG; EPV=15 cho 8 biến",
+                      "Tuổi, HbA1c, BMI — biến gây nhiễu chọn theo DAG; EPV=12 cho 10 biến")
+    assert sua != goc  # 08/12/2026: mốc trỏ vào câu fixture — fixture đổi mà mốc cũ thì test xanh giả
     row = _row(_evaluate(artifact_text=sua, meta=meta), "G4-HUMAN-08")
     assert row["status"] == "REVIEW" and "đã đổi" in row["evidence"]
 

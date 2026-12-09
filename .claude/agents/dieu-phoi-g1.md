@@ -60,6 +60,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 
 ## 4. Công cụ thật của cổng
 - `python3 tools/run_g1_auto.py --study <mã> [--question-type …]` — đọc loại câu hỏi từ G0
+- Công cụ `tools/chat_luong_chon_mau.py` (kiểm, 08/12/2026) — đầu ra G1-T1 của `thiet-ke-nghien-cuu`: đề cương cắt ngang chạy `python3 tools/chat_luong_chon_mau.py --study <mã>`; `CAN_SUA` (một mục JBI «Không») ⇒ trả G1-T1 sửa tại nguồn trước khi xin đánh giá chéo; mục 1 (tính đại diện) là điểm phán của người — đưa vào điểm quyết định tranh biện, không tự kết. Chốt kiểm `tests/test_chat_luong_chon_mau_20261208.py`.
 - Chấm (CLI có GHI báo cáo/checkpoint — chạy sau khi nhiệm vụ xong): `python3 tools/g1_quality_gate.py --study <mã>`;
   trạng thái: `DRAFT_READY_NEEDS_HUMAN_REVIEW` → `PASS_G1_CONFIRMED`.
 - **Xác nhận người (cổng mềm):** PI/nhà phương pháp ghi quyết định vào `gate_params.G1` (đủ khoá theo thiết kế; RCT khai `annex2.applicable`; estimand 5 thuộc tính) và xác nhận gắn `dau_van_tay_chot`. Agent CHÉP dấu cho người xác nhận nhìn — KHÔNG tự ghi.

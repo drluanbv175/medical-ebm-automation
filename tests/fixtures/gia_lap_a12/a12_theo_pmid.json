@@ -642,6 +642,13 @@
    ],
    "source": "pubmed"
   },
+  "29260229": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "29386350": {
    "status": "ok",
    "sources_tried": [
@@ -727,6 +734,13 @@
    "source": "pubmed"
   },
   "31535829": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "31818263": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -3413,6 +3427,27 @@
    "pages": "569-573",
    "pmcid": "PMC6098414"
   },
+  "29260229": {
+   "status": "resolved",
+   "title": "Guidelines for the Content of Statistical Analysis Plans in Clinical Trials.",
+   "authors": "Gamble C, Krishan A, Stocken D, Lewis S, Juszczak E",
+   "journal": "JAMA",
+   "year": "2017",
+   "doi": "10.1001/jama.2017.18556",
+   "n_authors": 15,
+   "authors_6": [
+    "Gamble C",
+    "Krishan A",
+    "Stocken D",
+    "Lewis S",
+    "Juszczak E",
+    "Doré C"
+   ],
+   "journal_abbr": "JAMA",
+   "volume": "318",
+   "issue": "23",
+   "pages": "2337-2343"
+  },
   "29386350": {
    "status": "resolved",
    "title": "A Universal Standard for the Validation of Blood Pressure Measuring Devices: Association for the Advancement of Medical Instrumentation/European Society of Hypertension/International Organization for Standardization (AAMI/ESH/ISO) Collaboration Statement.",
@@ -3635,6 +3670,27 @@
    "volume": "381",
    "issue": "21",
    "pages": "1995-2008"
+  },
+  "31818263": {
+   "status": "resolved",
+   "title": "DEBATE-statistical analysis plans for observational studies.",
+   "authors": "Hiemstra B, Keus F, Wetterslev J, Gluud C, van der Horst ICC",
+   "journal": "BMC medical research methodology",
+   "year": "2019",
+   "doi": "10.1186/s12874-019-0879-5",
+   "n_authors": 5,
+   "authors_6": [
+    "Hiemstra B",
+    "Keus F",
+    "Wetterslev J",
+    "Gluud C",
+    "van der Horst ICC"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "19",
+   "issue": "1",
+   "pages": "233",
+   "pmcid": "PMC6902479"
   },
   "31820546": {
    "status": "resolved",

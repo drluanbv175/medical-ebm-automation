@@ -1,0 +1,165 @@
+{
+ "ghi_chu": "Mảnh sổ đột biến của PR #590 — giả lập kế hoạch an toàn 5 mục cho mọi kịch bản RCT (ô chỉ ghi vai lấy nhãn tiêu đề mục; dừng khi hồ sơ thiếu mục; hồ sơ 5 mục khớp SAP từng biến thể).",
+ "dot_bien": [
+  {
+   "ma": "GLAT-VAI-RE",
+   "chot": "[giả lập kế hoạch an toàn RCT] ô chỉ ghi vai người điền được nhận ra",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "_O_VAI_DIEN_RE = re.compile(r\"^(?:chu nhiem|",
+   "moi": "_O_VAI_DIEN_RE = re.compile(r\"^(?:chu nhiem x|",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_o_chi_ghi_vai_lay_nhan_tieu_de_khong_dien_ten"
+  },
+  {
+   "ma": "GLAT-VAI-NHAN",
+   "chot": "[giả lập kế hoạch an toàn RCT] ô chỉ ghi vai lấy nhãn từ tiêu đề mục",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            nhan = tieu_de_muc_truoc(tep_text, m.start())\n",
+   "moi": "            nhan = trong_o[:80]\n",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_o_chi_ghi_vai_lay_nhan_tieu_de_khong_dien_ten"
+  },
+  {
+   "ma": "GLAT-VAI-KHONG-SO-O",
+   "chot": "[giả lập kế hoạch an toàn RCT] ô chỉ ghi vai không so nội dung ô với mẫu câu trả lời",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if tl is None and not vai_dien:",
+   "moi": "        if tl is None:",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_o_chi_ghi_vai_lay_nhan_tieu_de_khong_dien_ten"
+  },
+  {
+   "ma": "GLAT-TIEU-DE-BO-SO",
+   "chot": "[giả lập kế hoạch an toàn RCT] tiêu đề mục bỏ số thứ tự",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "return re.sub(r\"^\\d+[a-z]?[.)]\\s*\", \"\", m.group(1)).strip()[:80]",
+   "moi": "return m.group(1).strip()[:80]",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_tieu_de_muc_truoc"
+  },
+  {
+   "ma": "GLAT-TIEU-DE-GAN-NHAT",
+   "chot": "[giả lập kế hoạch an toàn RCT] tiêu đề GẦN NHẤT phía trên ô",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "    for dong in reversed(tep_text[:vi_tri].splitlines()):",
+   "moi": "    for dong in tep_text[:vi_tri].splitlines():",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_tieu_de_muc_truoc"
+  },
+  {
+   "ma": "GLAT-DUNG-THIEU",
+   "chot": "[giả lập kế hoạch an toàn RCT] hồ sơ thiếu mục ⇒ giả lập dừng",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if con:\n            raise ValueError(",
+   "moi": "        if con and False:\n            raise ValueError(",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_dien_ke_hoach_dung_khi_ho_so_thieu_muc"
+  },
+  {
+   "ma": "GLAT-DUNG-KHONG-TEP",
+   "chot": "[giả lập kế hoạch an toàn RCT] G2 không đòi kế hoạch an toàn ⇒ không làm gì",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if not tep.is_file():  # G2 không đòi",
+   "moi": "        if False:  # G2 không đòi",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_dien_ke_hoach_dung_khi_ho_so_thieu_muc"
+  },
+  {
+   "ma": "GLAT-GOC",
+   "chot": "[giả lập kế hoạch an toàn RCT] RCT gốc khai kế hoạch an toàn (biến thể sao từ đây)",
+   "tep": "tools/gia_lap_kich_ban_them.py",
+   "cu": "            \"ke_hoach_an_toan\": ke_hoach_an_toan_thu_nghiem(**AN_TOAN_TIN_NHAN),",
+   "moi": "            \"_bo_ke_hoach_an_toan\": ke_hoach_an_toan_thu_nghiem(**AN_TOAN_TIN_NHAN),",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_moi_kich_ban_doi_ke_hoach_an_toan_deu_khai_du_5_muc"
+  },
+  {
+   "ma": "GLAT-B-CUM",
+   "chot": "[giả lập kế hoạch an toàn RCT] quy tắc dừng theo cụm được ghi",
+   "tep": "tools/gia_lap_kich_ban_them.py",
+   "cu": "    them_cum = f\" Từng cụm: {dung_cum}.\" if dung_cum else \"\"",
+   "moi": "    them_cum = \"\"",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
+  },
+  {
+   "ma": "GLAT-B-PHIEU",
+   "chot": "[giả lập kế hoạch an toàn RCT] phiếu biến cố ghi phần riêng của thiết kế",
+   "tep": "tools/gia_lap_kich_ban_them.py",
+   "cu": "    them_phieu = f\", {phieu_them}\" if phieu_them else \"\"",
+   "moi": "    them_phieu = \"\"",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
+  },
+  {
+   "ma": "GLAT-B-GIUA-KY",
+   "chot": "[giả lập kế hoạch an toàn RCT] quy tắc dừng khớp SAP: không phân tích giữa kỳ",
+   "tep": "tools/gia_lap_kich_ban_them.py",
+   "cu": "Toàn nghiên cứu: dừng khi Hội đồng Đạo đức yêu cầu vì lý do an toàn; không có phân tích \"",
+   "moi": "Toàn nghiên cứu: dừng khi Hội đồng Đạo đức yêu cầu vì lý do an toàn; có phân tích \"",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_khop_sap_khong_giua_ky_khong_dmc"
+  },
+  {
+   "ma": "GLAT-B-DSMB",
+   "chot": "[giả lập kế hoạch an toàn RCT] mục DSMB khớp SAP: không lập DMC",
+   "tep": "tools/gia_lap_kich_ban_them.py",
+   "cu": "        \"4\": (f\"Không lập DSMB/DMC: {khong_dsmb}.",
+   "moi": "        \"4\": (f\"Lập DSMB/DMC: {khong_dsmb}.",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_khop_sap_khong_giua_ky_khong_dmc"
+  },
+  {
+   "ma": "GLAT-B-BIEN-CO",
+   "chot": "[giả lập kế hoạch an toàn RCT] mục 1 kể biến cố riêng của thiết kế",
+   "tep": "tools/gia_lap_kich_ban_them.py",
+   "cu": "f\"liên quan {can_thiep} — kể cả {bien_co}.",
+   "moi": "f\"liên quan {can_thiep}.",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
+  },
+  {
+   "ma": "GLAT-KK",
+   "chot": "[giả lập kế hoạch an toàn RCT] không kém hơn: kế hoạch riêng của tái khám qua điện thoại",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"hình thức tái khám\",",
+   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"hình thức tái khám\",",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
+  },
+  {
+   "ma": "GLAT-CUM",
+   "chot": "[giả lập kế hoạch an toàn RCT] theo cụm: kế hoạch nêu quy tắc dừng theo cụm",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\",\n        dung_cum=",
+   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\",\n        dung_cum=",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
+  },
+  {
+   "ma": "GLAT-BUOC-THANG",
+   "chot": "[giả lập kế hoạch an toàn RCT] bậc thang: phân tích theo giai đoạn của lịch bậc thang",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\", phan_tich=",
+   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"chương trình tin nhắn của phòng khám\", phan_tich=",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_ke_hoach_dac_thu_thiet_ke_cum_bac_thang_bat_cheo"
+  },
+  {
+   "ma": "GLAT-BAT-CHEO",
+   "chot": "[giả lập kế hoạch an toàn RCT] bắt chéo: biến cố theo điều kiện và giai đoạn",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
+   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
+  },
+  {
+   "ma": "GLAT-DO-LAP",
+   "chot": "[giả lập kế hoạch an toàn RCT] đo lặp: biến cố theo SAP của biến thể",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(  # đo lặp",
+   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(  # đo lặp",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
+  },
+  {
+   "ma": "GLAT-NHI-THUC-AM",
+   "chot": "[giả lập kế hoạch an toàn RCT] kết cục đếm: biến cố theo SAP của biến thể",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(  # kết cục đếm",
+   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(  # kết cục đếm",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
+  },
+  {
+   "ma": "GLAT-CT-NGAT",
+   "chot": "[giả lập kế hoạch an toàn RCT] chương trình (một nhánh/bán thực nghiệm): mục 1 kể biến cố của SAP",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"chương trình — kể cả hạ huyết áp có triệu chứng, ngất, té ngã có chấn thương.",
+   "moi": "\"chương trình — kể cả hạ huyết áp có triệu chứng.",
+   "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
+  }
+ ]
+}

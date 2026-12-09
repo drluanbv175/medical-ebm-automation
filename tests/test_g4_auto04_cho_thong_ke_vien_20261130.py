@@ -33,8 +33,13 @@ DONG_C1A = (f"- **{NHAN}:** hồi quy logistic Firth (logistf), KTC hợp lý c�
             "báo kèm hiệu ứng thiết kế]  ")
 
 
+#: 08/12/2026 — SAP quan sát phải nêu chiến lược kiểm soát nhiễu (G4-AUTO-04, Hiemstra 2019 PMID 31818263): fixture
+#: §5 tối thiểu thêm lời khai để vẫn là SAP hợp lệ (sửa fixture, không nới assertion).
+_NHIEU = "- Biến gây nhiễu chọn trước theo DAG (nguyên nhân của phơi nhiễm hoặc kết cục)\n"
+
+
 def _auto04(dong5: str, co_epv: bool = True, ky: bool = False) -> dict:
-    epv = "- EPV ≈ 20; VIF < 5\n" if co_epv else "- Chọn biến theo DAG\n"
+    epv = "- EPV ≈ 20; VIF < 5\n" + _NHIEU if co_epv else "- Chọn biến theo DAG\n"
     text = ("### §4 PHÂN TÍCH CHÍNH\n- **Phương pháp:** Hồi quy logistic → OR\n\n### §5 PHÂN TÍCH ĐA BIẾN\n"
             f"{epv}{dong5}\n\n### §6 DỮ LIỆU THIẾU\n")
     bao = G4Q.evaluate_g4_quality(study="S", checkpoint={"design_code": "cohort"}, artifact_text=text,

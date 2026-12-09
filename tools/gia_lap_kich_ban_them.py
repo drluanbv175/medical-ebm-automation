@@ -1064,6 +1064,51 @@ def _ky_g2(che_do: str, dang_ky: str, *, mien_icf: bool = False, quyet_dinh: str
     return ky
 
 
+def ke_hoach_an_toan_thu_nghiem(*, can_thiep: str, bien_co: str, khong_susar: str, ngung_tung_nguoi: str,
+                                khong_dsmb: str, moc_cuoi: str = "tái khám tháng 6",
+                                phan_tich: str = "nhóm được phân bổ", dung_cum: str = "",
+                                phieu_them: str = "") -> Dict[str, str]:
+    """Kế hoạch an toàn 5 mục (G2-AUTO-07) do CHỦ NHIỆM khai cho một thử nghiệm ngẫu nhiên của giả lập.
+
+    09/12/2026: trước đó không kịch bản RCT nào khai ⇒ bước điền chung ghi TÊN chủ nhiệm vào cả 5 mục. Khoá là số mục
+    của `g2_quality_gate.MUC_KE_HOACH_AN_TOAN`; TronVong._dien_ke_hoach_an_toan chép nguyên văn vào tệp. Phần chung
+    khớp SAP của mọi RCT giả lập (TRA_LOI_G4_RCT: không phân tích giữa kỳ, không lập DMC, chỉ dừng khi Hội đồng Đạo
+    đức yêu cầu vì an toàn); ``bien_co`` phải chứa đủ các biến cố mà «kết cục an toàn» của SAP liệt kê."""
+    them_cum = f" Từng cụm: {dung_cum}." if dung_cum else ""
+    them_phieu = f", {phieu_them}" if phieu_them else ""
+    return {
+        "1": (f"Biến cố bất lợi: mọi sự cố sức khoẻ bất lợi từ lúc phân nhóm đến {moc_cuoi}, ở mọi nhóm, có hay không "
+              f"liên quan {can_thiep} — kể cả {bien_co}. Biến cố bất lợi nghiêm trọng: tử vong, đe doạ tính mạng, nhập "
+              f"viện hoặc kéo dài nằm viện, tàn tật. SUSAR không áp dụng — {khong_susar}. Phân độ nhẹ, vừa, nặng theo "
+              f"mức ảnh hưởng sinh hoạt; đánh giá liên quan với {can_thiep} (chắc chắn, có thể, không liên quan)."),
+        "2": ("Biến cố bất lợi nghiêm trọng: nghiên cứu viên báo chủ nhiệm trong 24 giờ kể từ khi biết; chủ nhiệm báo "
+              "Hội đồng Đạo đức theo thời hạn trong quy trình của Hội đồng. Biến cố không nghiêm trọng: tổng hợp hằng "
+              "tháng và nêu trong báo cáo định kỳ gửi Hội đồng."),
+        "3": (f"Từng người: {ngung_tung_nguoi}; huyết áp từ 180/110 mmHg trở lên được chuyển ngay bác sĩ điều trị; "
+              f"người ngừng can thiệp vẫn được theo dõi tới {moc_cuoi} nếu đồng ý và được phân tích theo {phan_tich}."
+              f"{them_cum} Toàn nghiên cứu: dừng khi Hội đồng Đạo đức yêu cầu vì lý do an toàn; không có phân tích "
+              "giữa kỳ nên không dừng sớm vì hiệu quả."),
+        "4": (f"Không lập DSMB/DMC: {khong_dsmb}. Chủ nhiệm rà sổ biến cố hằng tháng và báo Hội đồng Đạo đức theo "
+              "quy định."),
+        "5": (f"Phiếu biến cố bất lợi của nghiên cứu: ngày xảy ra, mô tả, mức độ, tính nghiêm trọng, liên quan với "
+              f"{can_thiep}{them_phieu}, xử trí, kết cục. Phiếu lưu trong sổ biến cố, tách khỏi bộ dữ liệu phân tích, "
+              "không ghi thông tin định danh."),
+    }
+
+
+#: Thử nghiệm tin nhắn nhắc uống thuốc (RCT gốc và mọi biến thể sao từ nó): biến cố khớp «kết cục an toàn» của SAP
+#: («Biến cố bất lợi do tin nhắn (phàn nàn, lo âu)») + cơn tăng huyết áp của TRA_LOI_G4_RCT.
+AN_TOAN_TIN_NHAN: Dict[str, str] = {
+    "can_thiep": "tin nhắn nhắc uống thuốc",
+    "bien_co": "phàn nàn, lo âu do tin nhắn và cơn tăng huyết áp từ 180/110 mmHg trở lên",
+    "khong_susar": ("can thiệp là tin nhắn nhắc uống thuốc (hành vi), thuốc hạ huyết áp do bác sĩ điều trị kê theo "
+                    "phác đồ chuẩn; không có sản phẩm thử nghiệm"),
+    "ngung_tung_nguoi": ("ngừng gửi tin nhắn khi người tham gia xin dừng, khi tin nhắn gây lo âu hay phiền ảnh hưởng "
+                         "sinh hoạt, hoặc khi có biến cố nghiêm trọng liên quan tin nhắn"),
+    "khong_dsmb": "can thiệp hành vi nguy cơ tối thiểu, theo dõi 6 tháng, không phân tích giữa kỳ",
+}
+
+
 def ho_so_tron_vong() -> Dict[str, Dict[str, Any]]:
     """gate_params.G2 + tham số ký G2 + câu trả lời riêng của các vai theo từng kịch bản.
 
@@ -1079,6 +1124,8 @@ def ho_so_tron_vong() -> Dict[str, Dict[str, Any]]:
                    "intervention_type": "behavioral", "recruitment_mode": tien_cuu, "registration_required": True,
                    "registration_registry": "ClinicalTrials.gov", "safety_plan_confirmed": True},
             "ky_G2": _ky_g2(tien_cuu, "REGISTERED", registry="ClinicalTrials.gov", ma_dk="NCT99999999"),
+            # 09/12/2026: chủ nhiệm xác nhận kế hoạch an toàn ⇒ phải khai đủ 5 mục (biến thể RCT sao từ đây)
+            "ke_hoach_an_toan": ke_hoach_an_toan_thu_nghiem(**AN_TOAN_TIN_NHAN),
         },
         "cat_ngang_mo_ta": {
             "G2": {**chung, "public_title": "Tỷ lệ kiểm soát huyết áp ở người điều trị ngoại trú",

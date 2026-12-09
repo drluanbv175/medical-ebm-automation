@@ -742,6 +742,139 @@ CHUAN_DIEU_KIEN_RCT: Tuple[Tuple[str, str, str], ...] = (
     ("CONSORT Cluster 2012", CUM_NGAU_NHIEN, "thử nghiệm ngẫu nhiên theo cụm"),
     ("CONSORT NI 2012", KHONG_KEM_HON, "thử nghiệm không kém hơn hoặc tương đương"),
 )
+
+# ═══════════ CHUẨN THEO CẤU PHẦN: trí tuệ nhân tạo · mô hình ngôn ngữ lớn · công bằng sức khoẻ (08/12/2026) ═══════════
+# VÌ SAO (bác sĩ 08/12/2026, khi khoá hệ G7: «Với cổng G7 đạt các tiêu chuẩn tốt nhất,đạt tiêu chuẩn quốc tế hãy khoá
+# cổng giúp tôi»; đối chiếu EQUATOR cùng ngày): chuẩn LÕI của K17/K18 đều là bản hiện hành, nhưng đề tài có cấu phần AI
+# hay lấy công bằng sức khoẻ làm trọng tâm chỉ bị chấm theo chuẩn lõi — các mục riêng của phần mở rộng (bộ dữ liệu,
+# phiên bản thuật toán, tương tác người–AI, phân tích ca lỗi, thiên lệch thuật toán; yếu tố công bằng PROGRESS-Plus…)
+# không ai đo, đề cương vẫn lên xanh. Phần mở rộng (nguồn tra PubMed 08/12/2026):
+#   STARD-AI 2025 — Sounderajah V et al. Nat Med 2025 (PMID 40954311; Author Correction PMID 42443516, không phải rút
+#                   bài): 18 mục mới/sửa CỘNG THÊM vào STARD 2015 cho nghiên cứu chính xác chẩn đoán lấy AI làm xét
+#                   nghiệm đánh giá.
+#   SPIRIT-AI 2020 / CONSORT-AI 2020 — Cruz Rivera S et al. / Liu X et al. Nat Med 2020 (PMID 32908284 / 32908283):
+#                   15 / 14 mục mới cho đề cương / báo cáo thử nghiệm có can thiệp chứa cấu phần AI.
+#   TRIPOD-LLM 2025 — Gallifant J et al. Nat Med 2025 (PMID 39779929): phần mở rộng của TRIPOD+AI cho nghiên cứu dùng
+#                   mô hình ngôn ngữ lớn, dạng mô-đun theo thiết kế/nhiệm vụ.
+#   STROBE-Equity 2025 — Dewidar O et al. BMJ 2025 (PMID 40903054); JAMA Netw Open 2025 (PMID 40899932): nghiên cứu
+#                   quan sát có trọng tâm công bằng sức khoẻ.
+# CÁCH ÁP: chỉ đọc văn bản đề tài tự nêu thiết kế (`van_thiet_ke_de_tai`: bỏ mở đầu, bàn luận, phụ lục, tài liệu tham
+# khảo; K18 chỉ đưa vào Phương pháp + Tóm tắt). Lý do áp mang tiền tố «thiết kế …» ⇒ tính như chuẩn CƠ SỞ
+# (`chuan_co_so_chua_do`): chưa có tiêu chí theo mục thì `loi_k17` báo lỗi CHẶN — khác CONSORT-ROUTINE (04/12, chỉ cảnh
+# báo) vì các mục của những phần mở rộng này mô tả chính cấu phần định nghĩa đề tài (mô hình AI, tương tác người–AI,
+# yếu tố công bằng): thiếu chúng thì chuẩn lõi không đo được điều cốt lõi nhất của đề tài. Fail-closed tới khi có bảng
+# mục nguyên văn (`tieu_chi_chuan_de_cuong.CHUAN_CHUA_CO_NGUON`).
+# BẪY ĐÃ GẶP (quét văn bản hai đề tài thật 08/12/2026): «ai» tiếng Việt (= người nào: «đã có ai ĐANG LÀM chưa?») — chữ
+# AI chỉ nhận khi VIẾT HOA, đứng riêng; câu khai báo dùng công cụ AI hỗ trợ soạn thảo (ICMJE) không phải cấu phần nghiên
+# cứu (kể cả «khai AI», nhờ công cụ phản biện); «TRIPOD+AI» là TÊN chuẩn, không phải cấu phần; «… được bàn luận theo
+# hướng công bằng trong chăm sóc» (BTM) không phải mục tiêu về công bằng ⇒ công bằng chỉ tính khi nằm ở khối Mục tiêu
+# hoặc cùng câu với «mục tiêu/nhằm/objective/aim». Lượt quét thứ hai (cả bản sao lưu, `qms/luu_tru/`) còn gặp:
+# «Hội đồng Khoa học máy» (chứa «học máy»); câu QUẢN TRỊ đầu ra AI của chính hệ («| AI đề xuất | Gắn nhãn dự thảo…»,
+# «Người kiểm tra đầu ra AI», «E. SỬ DỤNG CÔNG CỤ AI TRONG NGHIÊN CỨU», «thư mục Claude AI»); hàng bảng trích dẫn
+# («| 41950426 | Large-scale AI analysis … |» — tên bài của nghiên cứu khác) ⇒ chữ viết tắt AI/LLM/ChatGPT phải có
+# NGỮ CẢNH đối tượng nghiên cứu cùng câu, và câu quản trị/khai báo/trích dẫn bị loại (`_AI_HO_TRO_SOAN`). Phủ định đứng
+# SAU thuật ngữ («AI không tham gia») cũng loại (`_PHU_DINH_SAU_CAU_PHAN`). Sau cả hai lượt: 0 kích hoạt trên toàn bộ
+# văn bản Markdown của C1a và BTM; K17/K18 hai đề tài giống byte-cho-byte trước/sau thay đổi.
+#: Thuật ngữ KỸ THUẬT (đủ để nhận cấu phần, không cần ngữ cảnh) và chữ VIẾT TẮT (chỉ nhận khi cùng câu có ngữ cảnh
+#: đối tượng nghiên cứu `_NGU_CANH_DOI_TUONG`). «AI» chỉ nhận khi VIẾT HOA, đứng riêng, không dính «+» («TRIPOD+AI»).
+_AI_KY_THUAT = re.compile(
+    r"trí tuệ nhân tạo|(?<!khoa )học (?:máy|sâu)|mạng (?:nơ-?ron|thần kinh) (?:nhân tạo|tích chập|sâu)|"
+    r"artificial intelligence|machine[- ]learning|deep[- ]learning|(?:convolutional )?neural networks?|"
+    r"computer[- ]aided (?:detection|diagnosis)",
+    re.IGNORECASE)
+_AI_VIET_TAT = re.compile(r"(?<![\w+-])AI(?![\w+-])")
+_LLM_KY_THUAT = re.compile(r"mô hình ngôn ngữ lớn|large language models?", re.IGNORECASE)
+_LLM_VIET_TAT = re.compile(r"(?i:chat ?gpt|(?<![\w-])gpt-?\d)|(?<![\w+-])LLMs?(?![\w+-])")
+_NGU_CANH_DOI_TUONG = re.compile(
+    r"mô hình|thuật toán|hệ thống|phần mềm|xét nghiệm|index test|can thiệp|chẩn đoán|phân loại|phát hiện|sàng lọc|"
+    r"đọc (?:ảnh|phim|kết quả|điện tâm đồ)|dự báo|dự đoán|độ nhạy|độ đặc hiệu|độ chính xác|AUC|câu trả lời|trả lời|"
+    r"hiệu năng|based|assisted|accuracy|performance|prompt|lời nhắc", re.IGNORECASE)
+#: Câu KHÔNG nói về cấu phần của đề tài: dùng công cụ AI để soạn/biên tập/dịch/phản biện văn bản (khai báo ICMJE), quản
+#: trị đầu ra AI của hệ («AI đề xuất», «đầu ra AI», «công cụ AI», agent, Claude), tác giả, và dòng trích dẫn (chữ
+#: PMID/DOI, ô bảng chỉ chứa số PMID 7–8 chữ số, mã DOI «10.xxxx/» — tên bài của nghiên cứu khác).
+_AI_HO_TRO_SOAN = re.compile(r"soạn thảo|biên tập|chỉnh sửa (?:ngôn ngữ|văn phong|câu chữ)|hỗ trợ (?:viết|soạn|dịch)|"
+                             r"dịch thuật|khai báo|(?<!triển )khai (?:\w+ ){0,2}(?:AI|trí tuệ)|ICMJE|văn phong|"
+                             r"ngữ pháp|phản biện|\|\s*\d{7,8}\s*\||10\.\d{4,9}/|"
+                             r"công cụ (?:AI|trí tuệ nhân tạo)|đầu ra (?:của )?AI|AI (?:đề xuất|soạn|sinh|hỗ trợ)|"
+                             r"\bagent\b|Claude|tác giả|PMID|\bdoi\b|writing|editing|disclos|grammar", re.IGNORECASE)
+_THUAT_NGU_CONG_BANG = (r"(?:bất bình đẳng|bất công bằng|công bằng|chênh lệch)\s+(?:về\s+|trong\s+)?"
+                        r"(?:sức khỏe|sức khoẻ|y tế|chăm sóc|tiếp cận)|health (?:in)?equit\w*|"
+                        r"(?:in)?equit(?:y|ies) in health|health (?:inequalit|disparit)\w*|PROGRESS-?Plus")
+_MUC_TIEU_CUNG_CAU = r"(?:mục tiêu|nhằm|objectives?|aims?|câu hỏi nghiên cứu)\b[^\n]{0,160}?"
+#: Phủ định đứng SAU thuật ngữ cấu phần, trong cùng mệnh đề: «AI không tham gia», «trí tuệ nhân tạo chưa được sử dụng»,
+#: «AI was not used» — `_PHU_DINH_SAU` chung chỉ bắt «không áp dụng/ngoài phạm vi».
+_PHU_DINH_SAU_CAU_PHAN = re.compile(
+    r"^[^.;|]{0,30}?(?:\b(?:không|chưa)\s+(?:được\s+)?(?:tham gia|dùng|sử dụng|áp dụng)|"
+    r"\b(?:is|was|were|are)\s+not\s+(?:used|involved|applied))", re.IGNORECASE)
+
+
+def _khop_cau_phan(md: str, mau: "re.Pattern[str]", ngu_canh: "Optional[re.Pattern[str]]" = None) -> bool:
+    """Có câu (dòng logic) nêu cấu phần `mau` như việc CỦA đề tài: bỏ câu quản trị/khai báo/trích dẫn
+    (`_AI_HO_TRO_SOAN`), câu phủ định/giả định («không sử dụng trí tuệ nhân tạo», «… nếu cần») và nhãn ô còn trống —
+    cùng luật với `co_dieu_kien`. `ngu_canh`: câu phải có thêm ngữ cảnh này (dùng cho chữ viết tắt)."""
+    md = phang_hoa_ngat_dong(unicodedata.normalize("NFC", md))
+    for m in mau.finditer(md):
+        dau = md.rfind("\n", 0, m.start()) + 1
+        cuoi = md.find("\n", m.end())
+        cuoi = len(md) if cuoi < 0 else cuoi
+        truoc, sau = md[dau:m.start()], md[m.end():cuoi]
+        if _AI_HO_TRO_SOAN.search(md[dau:cuoi]):
+            continue
+        if ngu_canh is not None and not ngu_canh.search(md[dau:cuoi]):
+            continue
+        if (_PHU_DINH_TRUOC.search(truoc) or _PHU_DINH_SAU.search(sau) or _PHU_DINH_SAU_CAU_PHAN.search(sau)
+                or _GIA_DINH_SAU.search(sau)):
+            continue
+        if o_trong_quanh(truoc + m.group(0) + sau, len(truoc)):
+            continue
+        return True
+    return False
+
+
+def co_cau_phan_ai(md: str) -> bool:
+    """Đề tài có cấu phần trí tuệ nhân tạo (xét nghiệm đánh giá/can thiệp/mô hình là AI) — chỉ xét văn bản đề tài tự
+    nêu thiết kế (`van_thiet_ke_de_tai`)."""
+    van = van_thiet_ke_de_tai(md)
+    return _khop_cau_phan(van, _AI_KY_THUAT) or _khop_cau_phan(van, _AI_VIET_TAT, _NGU_CANH_DOI_TUONG)
+
+
+def co_cau_phan_llm(md: str) -> bool:
+    """Đề tài phát triển/đánh giá/dùng mô hình ngôn ngữ lớn như một cấu phần nghiên cứu (`van_thiet_ke_de_tai`)."""
+    van = van_thiet_ke_de_tai(md)
+    return _khop_cau_phan(van, _LLM_KY_THUAT) or _khop_cau_phan(van, _LLM_VIET_TAT, _NGU_CANH_DOI_TUONG)
+
+
+def cong_bang_la_trong_tam(md: str) -> bool:
+    """Công bằng sức khoẻ là TRỌNG TÂM của đề tài: nêu ở khối Mục tiêu/Câu hỏi/Giả thuyết (kể cả khi khối đó nằm trong
+    chương Đặt vấn đề), hoặc cùng câu với «mục tiêu/nhằm/objective/aim» trong văn bản đề tài tự nêu thiết kế (tóm tắt
+    bản thảo không có đề mục Mục tiêu riêng)."""
+    return (dieu_kien("@muc_tieu:" + _THUAT_NGU_CONG_BANG, md)
+            or _khop_cau_phan(van_thiet_ke_de_tai(md),
+                              re.compile(_MUC_TIEU_CUNG_CAU + "(?:" + _THUAT_NGU_CONG_BANG + ")", _C)))
+
+
+_HO_QUAN_SAT = frozenset({"cross_sectional", "cohort", "case_control"})
+#: (tên chuẩn đề cương, mã thiết kế áp dụng — None = mọi thiết kế có người tham gia, hàm điều kiện, lý do). K18 đổi
+#: chuẩn đề cương sang chuẩn bài báo qua `tieu_chi_ban_thao.CHUAN_BAN_THAO` (SPIRIT-AI → CONSORT-AI).
+CHUAN_THEO_CAU_PHAN: Tuple[Tuple[str, Optional[frozenset], Callable[[str], bool], str], ...] = (
+    ("STARD-AI 2025", frozenset({"diagnostic"}), co_cau_phan_ai,
+     "cấu phần AI — xét nghiệm đánh giá dùng trí tuệ nhân tạo (STARD-AI cộng thêm vào STARD 2015)"),
+    ("SPIRIT-AI 2020", frozenset({"rct"}), co_cau_phan_ai,
+     "cấu phần AI — can thiệp chứa trí tuệ nhân tạo (SPIRIT-AI cho đề cương, CONSORT-AI cho bài báo)"),
+    ("TRIPOD-LLM 2025", None, co_cau_phan_llm,
+     "cấu phần mô hình ngôn ngữ lớn (TRIPOD-LLM, phần mở rộng của TRIPOD+AI)"),
+    ("STROBE-Equity 2025", _HO_QUAN_SAT, cong_bang_la_trong_tam,
+     "công bằng sức khoẻ là trọng tâm của nghiên cứu quan sát (STROBE-Equity)"),
+)
+
+
+def chuan_theo_cau_phan(ma: str, md: str) -> List[Tuple[str, str]]:
+    """[(tên chuẩn, lý do «thiết kế … · …»)] của các phần mở rộng theo cấu phần (`CHUAN_THEO_CAU_PHAN`); mỗi hàm điều
+    kiện tự giới hạn vùng đọc."""
+    return [(ten, f"thiết kế {ma} · {ly_do}") for ten, ho, ham, ly_do in CHUAN_THEO_CAU_PHAN
+            if (ho is None or ma in ho) and ham(md)]
+
+
 #: Khối KHÔNG mô tả thiết kế của chính đề tài: chương mở đầu (nhắc nghiên cứu khác), tài liệu tham khảo (tên bài),
 #: phụ lục và phần bàn luận. Điều kiện của phần mở rộng RCT chỉ đọc phần còn lại — «Thiếu thử nghiệm không kém hơn…» ở
 #: Đặt vấn đề hay tên một bài «cluster randomised trial» trong danh mục tham khảo không biến thử nghiệm vượt trội cá
@@ -822,6 +955,14 @@ NGUON_CHUAN: Dict[str, str] = {
     "CARE 2013": "Gagnier JJ et al. J Med Case Rep 2013;7:223 (PMID 24228906)",
     "CONSORT Cluster 2012": "Campbell MK et al. BMJ 2012;345:e5661 (PMID 22951546)",
     "CONSORT NI 2012": "Piaggio G et al. JAMA 2012;308(24):2594-604 (PMID 23268518)",
+    # 08/12/2026 — tra PubMed (metadata + tóm tắt) trước khi ghi
+    "STARD-AI 2025": ("Sounderajah V et al. Nat Med 2025, doi:10.1038/s41591-025-03953-8 (PMID 40954311); Author "
+                      "Correction Nat Med 2026;32(9):3493 (PMID 42443516)"),
+    "SPIRIT-AI 2020": ("Cruz Rivera S et al. Nat Med 2020, doi:10.1038/s41591-020-1037-7 (PMID 32908284); cùng bản BMJ "
+                       "2020;370:m3210 (PMID 32907797)"),
+    "TRIPOD-LLM 2025": "Gallifant J et al. Nat Med 2025, doi:10.1038/s41591-024-03425-5 (PMID 39779929)",
+    "STROBE-Equity 2025": ("Dewidar O et al. BMJ 2025, doi:10.1136/bmj-2024-083882 (PMID 40903054); cùng bản JAMA Netw "
+                           "Open 2025 (PMID 40899932)"),
 }
 
 
@@ -931,6 +1072,9 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
         van_tk = van_thiet_ke_de_tai(md)
         ra += [(ten, ly_do) for ten, mau, ly_do in CHUAN_DIEU_KIEN_RCT
                if ten not in bi_thay and co_dieu_kien(mau, van_tk)]
+    # 08/12/2026: phần mở rộng theo cấu phần AI / mô hình ngôn ngữ lớn / công bằng — tính như chuẩn cơ sở (fail-closed)
+    da_co = {c for c, _ in ra}
+    ra += [(c, ly) for c, ly in chuan_theo_cau_phan(ma, md) if c not in da_co]
     ra.append(("Việt Nam", "mọi đề tài có người tham gia thực hiện tại Việt Nam"))
     return ra
 

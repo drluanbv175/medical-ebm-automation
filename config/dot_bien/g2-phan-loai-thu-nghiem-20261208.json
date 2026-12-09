@@ -477,8 +477,8 @@
    "ma": "G2P-GL-AT-CHEP",
    "chot": "[G2 phân loại thử nghiệm ICMJE] giả lập: chép đủ 5 mục kế hoạch an toàn vào tệp",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "            if kh.get(so):\n                text = text.replace(f\"## {tieu_de}",
-   "moi": "            if kh.get(so) and so == \"1\":\n                text = text.replace(f\"## {tieu_de}",
+   "cu": "            if (kh or {}).get(so):\n                text = text.replace(f\"## {tieu_de}",
+   "moi": "            if (kh or {}).get(so) and so == \"1\":\n                text = text.replace(f\"## {tieu_de}",
    "test": "tests/test_g2_phan_loai_thu_nghiem_20261208.py::test_g2p_gia_lap_ke_hoach_an_toan_thu_nghiem_bien_the"
   },
   {

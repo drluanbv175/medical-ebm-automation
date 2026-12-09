@@ -28,6 +28,7 @@ sys.path.insert(0, str(TOOLS))
 import bien_the_thiet_ke as BT  # noqa: E402  (biến thể thiết kế ngoài 8 mã — §18, 01/12/2026)
 import cong_song as CS  # noqa: E402  (chấm sống G3 trước khi sinh SAP — G4-04)
 import dau_may_sinh as DMS  # noqa: E402  (dấu SHA-256 bản máy sinh — K6, 14/11/2026)
+import g4_khung_gamble as G19  # noqa: E402  (§19 mục Gamble 2017/Hiemstra 2019 chưa có chỗ — 08/12/2026)
 import g4_quality_gate as G4Q  # noqa: E402  (khung §12 dùng chung với bộ chấm — G4-06)
 import gate_contract as GC  # noqa: E402  (hợp đồng DỪNG dùng chung)
 import hon_hop as HH  # noqa: E402  (thiết kế hỗn hợp — §17, 17/11/2026)
@@ -46,6 +47,13 @@ import vn_prose_style as _VNSTYLE  # noqa: E402  (chuẩn hoá văn phong artifa
 # run_g3_auto.py::N_NOT_APPLICABLE_DESIGNS — sửa 1 nơi phải sửa cả 2 (2 file
 # độc lập, không cross-import CLI script khác để tránh side-effect).
 N_NOT_APPLICABLE_DESIGNS = {"sr_ma", "prediction", "qualitative"}
+
+
+def chuoi_muc_bat_buoc(design_code) -> str:
+    """Chuỗi mục bắt buộc in ở PHẦN 6 và checkpoint — cùng tập với approve_gate._g4_muc_bat_buoc (RCT thêm §13–§15;
+    RCT và quan sát thêm §19 Gamble 2017/Hiemstra 2019 từ 08/12/2026)."""
+    return ("§1/§2/§4/§5/§9/§10" + ("/§13/§14/§15" if design_code == "rct" else "")
+            + (f"/{G19.MUC_19}" if G19.nhom_cua_thiet_ke(design_code) else ""))
 
 
 def load_cp(path):
@@ -1091,7 +1099,7 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             chung_chi_so += [f"║ Giả thuyết: {hypothesis_type:<48} ║",
                              f"║ Margin (Δ): {_so(margin):<48} ║"]
 
-    muc_bat_buoc = "§1/§2/§4/§5/§9/§10" + ("/§13/§14/§15" if design_code == "rct" else "")
+    muc_bat_buoc = chuoi_muc_bat_buoc(design_code)
     vai_tro_ky = GC.required_reviewer_role_hint("G4")
     lines = [
         "# A5 — SAP FINAL + SAP LOCK CERTIFICATE (DRAFT — CHỜ BÁC SĨ KÝ)",
@@ -1165,6 +1173,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         *muc_kinh_te(kinh_te),
         *muc_hon_hop(hon_hop),
         *BT.muc_sap(hon_hop),  # §18 — [] khi G1 không khai bien_the_thiet_ke (hon_hop = study_meta đầy đủ)
+        # §19 (08/12/2026) — mục Gamble 2017/Hiemstra 2019 chưa có chỗ ở §1–§18; chỉ RCT và quan sát, [] với thiết kế khác
+        *G19.dong_muc_19(design_code, study, hon_hop if isinstance(hon_hop, dict) else None),
         "",
         "---",
         "",
@@ -1800,7 +1810,7 @@ def main():
         write_docx(artifact, docx)
         print(f"  → DOCX: {docx}")
 
-    muc_bat_buoc = "§1/§2/§4/§5/§9/§10" + ("/§13/§14/§15" if design_code == "rct" else "")
+    muc_bat_buoc = chuoi_muc_bat_buoc(design_code)
     cp = {
         "gate": "G4", "study": study, "run_date": run_date,
         "g4_status": "PENDING — CHỜ BÁC SĨ KÝ SAP",

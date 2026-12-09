@@ -309,6 +309,68 @@ def _criterion(criterion_id: str, label: str, status: str,
             "evidence": evidence, "action": action}
 
 
+_MOC_PHU_LUC_BANG_KIEM = "\n## PHỤ LỤC — CHECKLIST"
+_SO_MUC_HIEN_K18 = 6
+
+
+def cham_k18_nop(text: str, design_code: Optional[str], meta: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """K18 chế độ NỘP trên THÂN bài thảo G7 (08/12/2026) — cùng nguồn `kiem_ban_thao_tap_chi.k18(nop=True)` với lệnh
+    kiểm tay. Cắt từ phụ lục bảng kiểm trở đi (như `run_g7_auto.ket_qua_k18_g7`: chữ của chính phụ lục không được tính
+    là thân bài đã viết mục đó). Chuẩn riêng của biến thể (`gate_params.G1.bien_the_thiet_ke`) chấm cùng chuẩn cơ sở.
+    Không xác định được thiết kế hay K18 lỗi ⇒ {"loi": …} — «chưa đo được», không bao giờ là đạt và cũng không là lỗi
+    bản thảo."""
+    than = ("\n" + (text or "")).split(_MOC_PHU_LUC_BANG_KIEM, 1)[0][1:]
+    try:
+        import kiem_ban_thao_tap_chi as KB  # noqa: PLC0415 — import lười (mô-đun K18 nặng, chỉ cần khi chấm từ đĩa)
+        import kiem_chuan_de_cuong_theo_muc as KCM  # noqa: PLC0415
+
+        ma = KCM.S.canonical_design_code(str(design_code or ""))
+        # Mã ngoài bảng chuẩn báo cáo: K18 chỉ đo được phần chuẩn Việt Nam («(không xác định)» không tính là chuẩn cơ
+        # sở chưa đo) ⇒ có thể ra «đủ mục» giả — coi là chưa đo được.
+        if not ma or ma not in KCM.S.REPORTING_STANDARDS:
+            return {"loi": f"không xác định được thiết kế G1 (gate_params.G1.design={design_code!r}) — chưa đối chiếu "
+                           "chuẩn báo cáo theo mục"}
+        bien_the = KCM.bien_the_tu_meta(dict(meta or {})) or None
+        return dict(KB.k18(than, ma, nop=True, bien_the=bien_the))
+    except Exception as exc:  # noqa: BLE001 — không đo được ≠ đạt, cũng ≠ bản thảo sai
+        return {"loi": f"không chạy được K18: {type(exc).__name__}"}
+
+
+def trang_thai_k18_nop(k18: Mapping[str, Any], *, ban_nop: bool, tien_to: str = "") -> tuple[str, str]:
+    """(status, evidence) phần K18 chế độ nộp của G7-AUTO-04.
+
+    Còn mục thiếu: bản đã hết ô chờ (`ban_nop`) ⇒ BLOCK; còn ô chờ ⇒ REVIEW (chưa tự nhận là bản nộp — sẽ CHẶN khi hết
+    ô chờ mà vẫn thiếu). Chuẩn CƠ SỞ của thiết kế/biến thể chưa có tiêu chí, mục «chưa đo được» hoặc K18 không ra dòng
+    nào ⇒ REVIEW. Chỉ PASS khi mọi mục đạt/không áp dụng (cảnh báo K18 và chuẩn CÓ ĐIỀU KIỆN chưa đo không chặn — ghi
+    ⚪, cùng luật bộ phán giả lập `kiem_gia_lap_16.kiem_chuan_bao_cao`)."""
+    dau = f"{tien_to}; " if tien_to else ""
+    if k18.get("loi"):
+        return "REVIEW", f"{dau}K18 chế độ nộp chưa đo được: {k18['loi']} — không tính là đạt"
+    vi_pham = [str(x) for x in (k18.get("vi_pham") or [])]
+    tom_tat = k18.get("tom_tat") or {}
+    tom = "; ".join(f"{c}: " + ", ".join(f"{k}={n}" for k, n in sorted((v or {}).items()))
+                    for c, v in sorted(tom_tat.items()))
+    if vi_pham:
+        ds = " · ".join(x if len(x) <= 160 else x[:159] + "…" for x in vi_pham[:_SO_MUC_HIEN_K18])
+        them = f" (+{len(vi_pham) - _SO_MUC_HIEN_K18} mục)" if len(vi_pham) > _SO_MUC_HIEN_K18 else ""
+        if ban_nop:
+            return "BLOCK", f"{dau}K18 chế độ nộp: {len(vi_pham)} mục chuẩn báo cáo còn THIẾU — {ds}{them}"
+        return "REVIEW", (f"{dau}bản thảo còn ô chờ — K18 chế độ nộp: {len(vi_pham)} mục còn thiếu (CHẶN khi hết ô chờ "
+                          f"mà vẫn thiếu) — {ds}{them}")
+    if not tom_tat:
+        return "REVIEW", f"{dau}K18 chế độ nộp không ra kết quả theo mục nào — chưa đo được, không tính là đạt"
+    co_so = [str(c) for c in (k18.get("chuan_co_so_chua_do") or [])]
+    if co_so:
+        return "REVIEW", (f"{dau}K18 chế độ nộp: chuẩn báo cáo của thiết kế CHƯA ĐO ĐƯỢC (chưa có tiêu chí tự động): "
+                          f"{', '.join(co_so)} — không tính là đạt; đối chiếu tay từng mục ({tom})")
+    chua_do = sum(int((v or {}).get("chua_do") or 0) for v in tom_tat.values())
+    if chua_do:
+        return "REVIEW", f"{dau}K18 chế độ nộp: {chua_do} mục CHƯA ĐO ĐƯỢC — không tính là đạt ({tom})"
+    dieu_kien = [str(c) for c in (k18.get("chuan_dieu_kien_chua_do") or [])]
+    ghi = f"; ⚪ chuẩn có điều kiện chưa đo (không tính đạt, không chặn): {', '.join(dieu_kien)}" if dieu_kien else ""
+    return "PASS", f"{dau}K18 chế độ nộp: đủ mục chuẩn báo cáo của thiết kế ({tom}){ghi}"
+
+
 def count_placeholders(text: str) -> Dict[str, int]:
     """Đếm ô còn trống trong bản thảo HIỆN TẠI (bản trên đĩa, không phải bản mẫu)."""
     return {
@@ -1064,8 +1126,12 @@ def evaluate_g7_quality(
     lech_alpha: Optional[List[str]] = None,
     dien_sai_kieu: Optional[List[str]] = None,
     chong_spin: Optional[Mapping[str, str]] = None,
+    k18_nop: Optional[Mapping[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Chấm G7 theo hai tầng: máy kiểm được vs người thật phải chốt.
+
+    `k18_nop` (08/12/2026): kết quả `cham_k18_nop` (K18 chế độ nộp trên thân bài) — có ⇒ G7-AUTO-04 chấm thêm từng mục
+    chuẩn báo cáo của thiết kế; None ⇒ người gọi không đo (kiểm đơn vị), G7-AUTO-04 chỉ xét đề mục IMRAD.
 
     `checkpoints` là dict {"G0": {...}, "G1": {...}, …, "G7": {...}}.
     `tien_de` (04/10/2026, G7-01): trạng thái SỐNG G0–G6 do evaluate_study tính (tien_de_song); vắng ⇒ «không đo được»
@@ -1161,10 +1227,7 @@ def evaluate_g7_quality(
     else:
         art_status = "PASS"
         art_evidence = f"A8 đủ {len(REQUIRED_A8_SECTIONS)} mục IMRAD"
-    automatic.append(_criterion(
-        "G7-AUTO-04", "Artifact A8 có đủ cấu trúc IMRAD", art_status, art_evidence,
-        "Sinh lại bản thảo bằng run_g7_auto.py.",
-    ))
+    # Dòng G7-AUTO-04 được nối SAU khối ô trống bên dưới: phần K18 chế độ nộp cần biết bản thảo còn ô chờ hay không.
 
     # ── Ô còn trống — DÙNG CHUNG bộ quét của G8 (G7-06) ─────────────────────
     # Bản cũ chỉ đếm «[CẦN KẾT QUẢ THẬT]» ⇒ PASS khi còn [CẦN…] ngoài kết quả, «___», «[Tác giả] et al.», «[Năm]»,
@@ -1185,6 +1248,24 @@ def evaluate_g7_quality(
     # 23/11/2026: ô chờ ở chỗ bộ sinh ĐÃ CÓ dữ kiện đã chốt để viết là LỖI BỘ SINH (không phải phần tác giả còn nợ)
     # ⇒ CHẶN, kể cả khi người điền đã lấp ô đó (bộ sinh ghi ô của bản vừa sinh vào G7_checkpoint).
     o_du_kien = list(dict.fromkeys(o_cho_du_kien or []))
+
+    # 08/12/2026 (K18 chế độ NỘP, NTC-G7-2 «Báo cáo đúng chuẩn của thiết kế»): đủ đề mục IMRAD chưa phải đủ chuẩn báo
+    # cáo — bản thảo khung xương thiếu 12–23 mục CONSORT/STROBE… từng qua G7 rồi qua cả G8 máy. Nay G7-AUTO-04 chấm
+    # thêm từng mục chuẩn báo cáo của thiết kế (+ chuẩn riêng của biến thể) bằng K18 chế độ nộp trên THÂN bài. Bản thảo
+    # đã hết ô chờ (tự nhận là bản nộp) mà còn mục thiếu ⇒ CHẶN; còn ô chờ ⇒ REVIEW kèm danh sách mục thiếu (sẽ chặn khi
+    # hết ô mà vẫn thiếu); mục K18 chưa đo được ⇒ REVIEW, không bao giờ PASS. Không thêm mã tiêu chí mới: phép đo nằm
+    # trong G7-AUTO-04 vốn đã thuộc NTC-G7-2 (ánh xạ bác sĩ đã duyệt giữ nguyên).
+    if art_status == "PASS" and k18_nop is not None:
+        art_status, art_evidence = trang_thai_k18_nop(
+            k18_nop, ban_nop=not con_trong and ph["results"] == 0, tien_to=art_evidence)
+    automatic.append(_criterion(
+        "G7-AUTO-04", "Artifact A8 đủ cấu trúc IMRAD và đủ mục chuẩn báo cáo của thiết kế (K18 chế độ nộp)",
+        art_status, art_evidence,
+        "Sinh lại bản thảo bằng run_g7_auto.py; mục chuẩn báo cáo còn thiếu thì viết bổ sung vào THÂN bài (không "
+        "viết vào phụ lục bảng kiểm) rồi đo lại: python3 tools/kiem_ban_thao_tap_chi.py <bản thảo> --tap-chi "
+        "<tạp chí> --nop.",
+    ))
+
     automatic.append(_criterion(
         "G7-AUTO-05", "Không còn ô trống / ô mẫu chưa soạn trong phần bản thảo gửi tạp chí",
         "BLOCK" if o_du_kien else "PASS" if not con_trong and ph["results"] == 0 else "REVIEW",
@@ -1530,6 +1611,8 @@ def evaluate_study(study: str, out_dir: Path, *, write: bool = True,
         chong_spin=cham_chong_spin(text, out_dir, study, meta, _dc_live),
         o_cho_du_kien=o_cho_co_du_kien(out_dir, study, text)
         + [str(x) for x in ((checkpoints.get("G7") or {}).get("o_cho_co_du_kien_khi_sinh") or [])],
+        # 08/12/2026: K18 chế độ nộp trên thân bài, theo thiết kế SỐNG (cùng nguồn G7-AUTO-01b) + biến thể của đề tài.
+        k18_nop=cham_k18_nop(text, _dc_live, meta) if text.strip() else None,
     )
     if write:
         write_quality_report(study, out_dir, report)

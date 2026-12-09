@@ -721,8 +721,12 @@
   {
    "cong_khung": "G3",
    "ten": "Evidence Mapping",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
+    {
+     "tep": "tools/ban_do_chung_cu.py",
+     "ham": "lap_ban_do"
+    },
     {
      "tep": "tools/g0_tong_hop.py",
      "ham": "khoi_tong_hop"
@@ -733,9 +737,10 @@
     }
    ],
    "test": [
+    "tests/test_ban_do_chung_cu_20261208.py",
     "tests/test_g0_t3_khong_loc_muc_sau_sang_loc_20261017.py"
    ],
-   "thieu": "chỉ có bảng PMID × thiết kế × mức liên quan và số hit theo nhánh; chưa có ma trận can thiệp/phơi nhiễm × kết cục × thiết kế hay bản đồ khoảng trống"
+   "gioi_han": "08/12/2026: ma trận can thiệp/phơi nhiễm × kết cục × thiết kế dựng từ bảng T3 của G0 quanh KHUNG do người khai (khung_ban_do — Snilstveit 2016, PMID 27387966); máy KHÔNG tự đặt trục (không có khung ⇒ CHUA_KHAI_TRUC); mã hoá tường minh của agent thắng khớp từ khoá; tập bản ghi là tập tìm G0, KHÔNG phải tìm toàn diện như bản đồ Campbell (White 2020, PMID 37016607) ⇒ ô trống = «không thấy trong tập tìm», không phải «không có chứng cứ»; không chấm chất lượng/GRADE; hai đề tài thật chưa khai khung (T3 thuộc G0 đã khoá — khai ở phiên bản G0 mới qua CAPA)"
   },
   {
    "cong_khung": "G4",
@@ -854,8 +859,12 @@
   {
    "cong_khung": "G6",
    "ten": "Sampling Quality Score",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
+    {
+     "tep": "tools/chat_luong_chon_mau.py",
+     "ham": "danh_gia"
+    },
     {
      "tep": "tools/nhat_quan_xuyen_cong.py",
      "ham": "_truc_ky_thuat_chon_mau"
@@ -866,15 +875,20 @@
     }
    ],
    "test": [
+    "tests/test_chat_luong_chon_mau_20261208.py",
     "tests/test_co_mau_chon_mau_20261115.py"
    ],
-   "thieu": "kiểm kỹ thuật chọn mẫu nhất quán G1 ↔ đề cương ↔ SAP; chưa chấm chất lượng/tính đại diện, chưa có điểm"
+   "gioi_han": "08/12/2026: hồ sơ miền JBI 2014 mục 1/2/3/5 (Munn, PMID 25197676), không cộng điểm có trọng số (Jüni 1999, PMID 10493204); chỉ áp cho thiết kế cắt ngang; mục 1 (tính đại diện) luôn chờ người đánh giá; đánh giá hỗ trợ, không phải cổng chặn"
   },
   {
    "cong_khung": "G6",
    "ten": "Bias Prediction",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
+    {
+     "tep": "tools/du_bao_sai_lech.py",
+     "ham": "du_bao"
+    },
     {
      "tep": "tools/doi_chieu_sai_lech_sap.py",
      "ham": "kiem"
@@ -885,9 +899,10 @@
     }
    ],
    "test": [
+    "tests/test_du_bao_sai_lech_20261208.py",
     "tests/test_gia_lap_doi_chieu_sai_lech_20261122.py"
    ],
-   "thieu": "bảng tra tĩnh sai lệch theo thiết kế + kiểm biện pháp ↔ SAP + kịch bản độ nhạy E-value sinh sau phân tích (`make_sensitivity_analysis`); chưa có mô hình dự báo nguy cơ/chiều/độ lớn sai lệch cho từng đề tài"
+   "gioi_han": "08/12/2026: dự báo theo LUẬT cho từng đề cương quan sát trên bảy miền ROBINS-E (PMID 38555664) — tín hiệu nguy cơ suy từ hồ sơ, khoảng trống (miền có tín hiệu mà đề cương chưa khai), chiều chỉ đọc từ lập luận PI (Jurek 2005, PMID 15802377), kiểm kế hoạch định lượng; KHÔNG phán mức nguy cơ (việc của người), KHÔNG dự báo độ lớn bằng con số trước dữ liệu (cần tham số sai lệch — Lash 2014, PMID 25080530); thử nghiệm ngẫu nhiên dùng RoB 2, chưa nằm trong engine; đánh giá hỗ trợ, không phải cổng chặn"
   },
   {
    "cong_khung": "G7",

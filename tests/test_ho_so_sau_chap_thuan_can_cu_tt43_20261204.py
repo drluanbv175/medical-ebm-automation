@@ -104,6 +104,20 @@ def test_pham_vi_thu_nghiem(de_tai, design, pl11, c4, ky_vong) -> None:
     assert ly_do, "phải ghi lý do phạm vi"
 
 
+def test_tap_khong_can_thiep_tach_roi_thiet_ke_can_thiep() -> None:
+    """Tập «thiết kế không can thiệp» (chưa khai thì kết luận «không phải thử nghiệm») không bao giờ chứa mã thiết kế
+    can thiệp (rct, non_randomized).
+
+    09/12/2026: từ khi `pham_vi_thu_nghiem` hỏi thêm `bien_the_thiet_ke.la_can_thiep` (khoá hệ G9, nối tiếp), mã «rct»
+    lỡ lọt vào tập này vẫn ra «chưa xác định» nhờ lớp chặn thứ hai — đột biến KC-TT43-D61A-THIET-KE thành tương đương
+    về kết luận nên ca tham số ở trên không còn bắt được. Hai tập phải tách rời NGAY TẠI NGUỒN, không trông vào lớp
+    sau."""
+    import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415 — tools/ đã nằm trong sys.path
+
+    chong = SCT.THIET_KE_KHONG_CAN_THIEP & NQ.THIET_KE_CAN_THIEP
+    assert not chong, f"mã can thiệp nằm trong tập không can thiệp: {sorted(chong)}"
+
+
 def test_khong_phai_thu_nghiem_khong_trich_dieu_6_1_a(de_tai, capsys) -> None:
     goc = de_tai()  # cắt ngang; fixture khai Phụ lục 10 C4 «Không»
     d = SCT.trich(goc, STUDY, {})

@@ -109,6 +109,10 @@ STATUS_LOCKED = "PASS_G4_SAP_LOCKED"
 # Mục SAP thành bắt buộc từ 04/10/2026 (soát từng cổng) — SAP đã ký trước mốc đó không bị hạ cấp vì các mục này:
 # §4/§9 (mọi thiết kế) và §13/§14/§15 (RCT — QĐ-1, G4-02).
 _G4_MUC_BAT_BUOC_TU_20261004 = frozenset({"§4", "§9", "§13", "§14", "§15"})
+# 08/12/2026: §19 (mục Gamble 2017/Hiemstra 2019 chưa có chỗ ở §1–§18 — tools/g4_khung_gamble.py) bắt buộc với RCT và
+# thiết kế quan sát. Cùng nguyên tắc: SAP đã ký trước mốc mà thiếu §19 thì hiện REVIEW, KHÔNG hạ cấp quyết định đã ký.
+_G4_MUC_BAT_BUOC_TU_20261208 = frozenset({"§19"})
+_G4_MUC_BAT_BUOC_SAU_KY = _G4_MUC_BAT_BUOC_TU_20261004 | _G4_MUC_BAT_BUOC_TU_20261208
 
 # VÁ 04/10/2026 (soát từng cổng, G4-03/G1-08): 5 thuộc tính estimand ICH E9(R1) — CÙNG tên khoá với
 # gate_params.G1.estimand (gate_contract._GATE_PARAMS_SKELETON) và g1_quality_gate._estimand_complete.
@@ -158,8 +162,28 @@ STANDARDS_BASIS: Sequence[Mapping[str, str]] = (
     {
         "standard": "Gamble C et al. Guidelines for the Content of Statistical Analysis Plans in Clinical Trials. "
                     "JAMA 2017;318(23):2337-43 (PMID 29260229)",
-        "scope": "Tập mục tối thiểu của SAP — căn cứ cho mục bắt buộc §1/§2/§4/§5/§9/§10 (và §13–§15 với RCT)",
+        # 08/12/2026: «bám Gamble» từng là lời tuyên bố không đo — nay mức phủ TỪNG mục trong 55 mục được đo bằng
+        # tools/g4_doi_chieu_gamble.py (ma trận config/g4_gamble_2017_ma_tran.json, test giữ ma trận khớp mã sống).
+        "scope": "Tập mục tối thiểu của SAP — căn cứ cho mục bắt buộc §1/§2/§4/§5/§9/§10 (và §13–§15 với RCT); mức "
+                 "phủ từng mục trong 55 mục đo bằng tools/g4_doi_chieu_gamble.py — chỉ mục CO_CHOT là đạt, mục "
+                 "khác là khoảng trống của hệ",
         "pmid": "29260229",
+    },
+    {
+        # 08/12/2026 (khoá hệ G4, chuẩn quốc tế): Gamble 2017 viết cho THỬ NGHIỆM; hai đề tài thật của hệ đều là quan
+        # sát. Hiemstra 2019 đối chiếu 32 mục SAP thử nghiệm với SAP quan sát: 30 mục áp dụng y nguyên, 2 mục (ngẫu
+        # nhiên hoá, tuân thủ can thiệp) không áp dụng, và đề xuất ĐÚNG MỘT mục mới — cách xử lý hiệu chỉnh nhiễu.
+        "standard": "Hiemstra B et al. DEBATE — statistical analysis plans for observational studies. "
+                    "BMC Med Res Methodol 2019;19:233 (PMID 31818263)",
+        "scope": "Thiết kế quan sát có mô hình đa biến: SAP §5 nêu cách xử lý hiệu chỉnh nhiễu (G4-AUTO-04)",
+        "pmid": "31818263",
+    },
+    {
+        "standard": "VanderWeele TJ. Principles of confounder selection. Eur J Epidemiol 2019;34(3):211-9 "
+                    "(PMID 30840181)",
+        "scope": "Căn cứ nhân quả để chọn biến hiệu chỉnh (nguyên nhân của phơi nhiễm/kết cục, loại biến công cụ) — "
+                 "nội dung gợi ý của lời khai chiến lược nhiễu ở §5 (G4-AUTO-04)",
+        "pmid": "30840181",
     },
     {
         "standard": "Moher D et al. CONSORT 2010 explanation and elaboration. BMJ 2010;340:c869 (PMID 20332511)",
@@ -451,6 +475,36 @@ def ap_dung_bien_co_hiem(design_code: Any, sap4: str = "", co_muc_tieu_phu: bool
     if ma == "cross_sectional" and re.search(r"ước lượng tỷ lệ|uoc luong ty le", sap4 or "", re.I):
         return bool(co_muc_tieu_phu)
     return True
+
+
+#: 08/12/2026 — thiết kế QUAN SÁT có mô hình đa biến: SAP §5 phải nêu cách xử lý hiệu chỉnh nhiễu (Hiemstra 2019,
+#: PMID 31818263 — mục bổ sung duy nhất khi áp hướng dẫn SAP thử nghiệm cho nghiên cứu quan sát). RCT: ngẫu nhiên hoá
+#: xử lý nhiễu; chẩn đoán/dự báo/định tính/sr_ma: không có phơi nhiễm cần hiệu chỉnh nhiễu.
+_THIET_KE_QUAN_SAT_PHAN_TICH = ("cohort", "case_control", "cross_sectional")
+#: lời khai được nhận: căn cứ nhân quả (DAG/đồ thị nhân quả/biến gây nhiễu/điểm xu hướng) HOẶC khai rõ không suy nhân
+#: quả (mục tiêu thăm dò — vd BTM «không suy nhân quả», «không biến nào được chọn với vai trò biến nhiễu»).
+_MAU_CHIEN_LUOC_NHIEU = re.compile(
+    r"\bDAG\b|directed acyclic|đồ thị (?:có hướng|nhân quả)|sơ đồ nhân quả|biến (?:gây )?nhiễu|\bconfound"
+    r"|điểm xu hướng|propensity|không (?:suy|ước lượng|kết luận)[^.;\n]{0,25}nhân quả", re.IGNORECASE)
+#: ô giữ chỗ — chữ trong ô không phải lời khai (khuôn «[CẦN BÁC SĨ LIỆT KÊ — kèm lý do lâm sàng / DAG]» chưa điền)
+_O_GIU_CHO = re.compile(r"\[CẦN[^\]]*\]")
+
+
+def ap_dung_chien_luoc_nhieu(design_code: Any, sap4: str = "", co_muc_tieu_phu: bool = False) -> bool:
+    """Thiết kế quan sát có mô hình đa biến ⇒ §5 phải nêu cách xử lý hiệu chỉnh nhiễu. Cắt ngang MÔ TẢ (§4 ước lượng
+    tỷ lệ) chỉ áp dụng khi có mục tiêu phụ phân tích — cùng quy ước với `ap_dung_bien_co_hiem`."""
+    ma = str(design_code or "").strip().lower()
+    if ma not in _THIET_KE_QUAN_SAT_PHAN_TICH:
+        return False
+    if ma == "cross_sectional" and re.search(r"ước lượng tỷ lệ|uoc luong ty le", sap4 or "", re.I):
+        return bool(co_muc_tieu_phu)
+    return True
+
+
+def chien_luoc_nhieu_sap(body5: str) -> Optional[str]:
+    """Cụm từ đầu tiên ở §5 nêu chiến lược kiểm soát nhiễu (đã bỏ ô «[CẦN …]»), hoặc None."""
+    m = _MAU_CHIEN_LUOC_NHIEU.search(_O_GIU_CHO.sub(" ", body5 or ""))
+    return m.group(0) if m else None
 
 
 #: phương pháp biến cố hiếm SAP §5 khai — bộ đọc SAP duy nhất (hop_dong_sap); tên cũ là bí danh
@@ -976,14 +1030,32 @@ def evaluate_g4_quality(
                         epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải sửa)"
                     else:
                         epv_status = "REVIEW"
+        # 08/12/2026 (khoá hệ G4, chuẩn quốc tế): thiết kế quan sát có mô hình đa biến ⇒ §5 nêu cách xử lý hiệu chỉnh
+        # nhiễu — căn cứ nhân quả hoặc khai rõ không suy nhân quả (Hiemstra 2019, PMID 31818263). Luật mới không hạ cấp
+        # SAP ĐÃ KÝ (cùng nguyên tắc các luật 23–30/11): chỉ hiển thị; bản sửa đổi phải khai.
+        if ap_dung_chien_luoc_nhieu(design_code, _section_body(artifact_text, "§4"),
+                                    co_muc_tieu_phu_phan_tich(artifact_text)):
+            cum_nhieu = chien_luoc_nhieu_sap(body5)
+            if cum_nhieu:
+                epv_evidence += f"; chiến lược kiểm soát nhiễu: «{cum_nhieu}»"
+            else:
+                epv_evidence += ("; §5 chưa nêu cách xử lý hiệu chỉnh nhiễu của thiết kế quan sát (căn cứ nhân quả — "
+                                 "DAG, biến gây nhiễu chọn theo kiến thức — hoặc khai rõ không suy nhân quả)")
+                if ledger_signed:
+                    epv_evidence += " (SAP đã ký trước luật này — chỉ hiển thị; SAP sửa đổi phải khai)"
+                else:
+                    epv_status = "REVIEW"
     automatic.append(_criterion(
         "G4-AUTO-04",
-        "§5 phân tích đa biến có nhắc EPV/EPP/pmsampsize/VIF khi áp dụng",
+        "§5 phân tích đa biến có nhắc EPV/EPP/pmsampsize/VIF khi áp dụng (thiết kế quan sát: kèm chiến lược kiểm soát "
+        "nhiễu)",
         epv_status,
         epv_evidence,
         "Ghi rõ EPV (Ogundimu 2016, PMID 26964707) hoặc VIF cho từng biến độc lập ở §5; thiết kế có hồi quy nhị "
         f"phân khai dòng «{NHAN_BIEN_CO_HIEM}» với một phương pháp: "
-        + " | ".join(v[0] for v in BIEN_CO_HIEM.values()) + ".",
+        + " | ".join(v[0] for v in BIEN_CO_HIEM.values()) + "; thiết kế quan sát nêu cách xử lý hiệu chỉnh nhiễu: DAG/"
+        "biến gây nhiễu chọn theo kiến thức (VanderWeele 2019, PMID 30840181) hoặc khai rõ mục tiêu thăm dò không suy "
+        "nhân quả (Hiemstra 2019, PMID 31818263).",
     ))
 
     # ── G4-AUTO-05 — §6 dữ liệu thiếu đã điền (không chỉ đếm MCAR/MAR/MNAR) ─
@@ -1181,12 +1253,13 @@ def evaluate_g4_quality(
     if still_draft is None:
         placeholder_status = "REVIEW"
         placeholder_evidence = "không import được approve_gate._g4_sections_still_draft để kiểm"
-    elif still_draft and ledger_signed and all(m.split()[0] in _G4_MUC_BAT_BUOC_TU_20261004 for m in still_draft):
+    elif still_draft and ledger_signed and all(m.split()[0] in _G4_MUC_BAT_BUOC_SAU_KY for m in still_draft):
         placeholder_status = "REVIEW"
         auto10_khong_ha_cap = True
         placeholder_evidence = (
             f"SAP đã ký sổ cái nhưng còn ô trống/vắng ở: {', '.join(still_draft)} — các mục này mới thành bắt "
-            "buộc từ 04/10/2026, không hạ cấp quyết định đã ký; điền qua sửa đổi SAP (amendment) nếu cần"
+            "buộc sau khi ký (§4/§9/§13–§15 từ 04/10/2026; §19 Gamble từ 08/12/2026), không hạ cấp quyết định đã "
+            "ký; điền qua sửa đổi SAP (amendment) nếu cần"
         )
     elif still_draft:
         placeholder_status = "REVIEW"
@@ -1216,11 +1289,12 @@ def evaluate_g4_quality(
     automatic.append(_criterion(
         "G4-AUTO-10",
         "Mục bắt buộc có mặt và không còn ô trống (§1/§2/§4/§5/§9/§10; RCT thêm §13/§14/§15; đánh giá kinh tế "
-        "thêm §16)",
+        "thêm §16; RCT và quan sát thêm §19 Gamble 2017 đủ từng dòng)",
         placeholder_status,
         placeholder_evidence,
-        "Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15 — approve_gate.py cũng từ chối "
-        "ký khi mục bắt buộc còn ô trống hoặc vắng.",
+        "Điền đủ (và khôi phục nếu đã xoá) §1/§2/§4/§5/§9/§10, RCT thêm §13/§14/§15, RCT và quan sát thêm §19 "
+        "(SAP sinh trước 08/12/2026 chưa có §19 ⇒ sinh lại bằng run_g4_auto.py) — approve_gate.py cũng từ chối ký khi "
+        "mục bắt buộc còn ô trống hoặc vắng.",
     ))
 
     # ── G4-AUTO-11 — kết cục chính §2 khớp câu hỏi nghiên cứu gốc ──────────
