@@ -56,6 +56,7 @@ Nhiệm vụ có điều kiện không áp dụng cho thiết kế ⇒ ghi lý d
 ## 4. Công cụ thật của cổng
 - Công cụ `tools/dinh_nghia_thay_the.py` (kiểm) — đầu ra của `thiet-ke-nghien-cuu`: SAP §9 ghi định nghĩa thay thế cụ thể kèm căn cứ, không còn dòng chung; chốt kiểm `tests/test_g6_tu_dong_khong_viec_tay_20261122.py`; nguyên tắc: đạt chuẩn định trước.
 - Công cụ `tools/hop_dong_sap.py` (kiểm, 23/11/2026) — đầu ra của `thiet-ke-nghien-cuu`: hợp đồng SAP máy đọc `G4_SAP_CONTRACT_<mã>.json` khớp văn bản SAP và băm nằm trong chứng chỉ khoá (`python3 tools/hop_dong_sap.py kiem --study <mã>`); thiếu/cũ/lệch ⇒ G4-AUTO-13 REVIEW, SAP chưa ký được; chốt kiểm `tools/g4_quality_gate.py`; nguyên tắc: kiểm chứng khách quan · đạt chuẩn định trước.
+- Công cụ `tools/du_bao_sai_lech.py` (kiểm, 08/12/2026) — đầu ra của `thiet-ke-nghien-cuu`: chạy `python3 tools/du_bao_sai_lech.py --study <mã>` trước khi trình ký; miền D7 (chọn kết quả báo cáo) có tín hiệu cho tới khi SAP `PASS_G4_SAP_LOCKED` — đúng kỳ vọng; miền khác ở `khoang_trong` ⇒ trả G1/G4 sửa tại nguồn; `chua_dinh_luong` ⇒ đối chiếu mục phân tích độ nhạy của SAP. Không phán mức nguy cơ thay người. Chốt kiểm `tests/test_du_bao_sai_lech_20261208.py`.
 - `python3 tools/run_g4_auto.py --study <mã> [--regenerate-sap]`
   Chạy lại khi SAP ĐÃ BIÊN TẬP ⇒ bộ sinh GIỮ NGUYÊN SAP từng byte (không đè `.docx` chuẩn), vẫn ghi lại
   `G4_checkpoint.json` theo thượng nguồn hiện hành (`sap_giu_ban_bien_tap: true`), thoát mã 2 — trạng thái ĐÚNG,

@@ -123,6 +123,7 @@ thẩm quyền.
 Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C1–C6 bằng `python3 tools/tieu_chuan_hoan_thien.py`. Mỗi công cụ có đúng một chủ: chủ chạy công cụ và chịu trách nhiệm đầu ra tới khi chốt kiểm đạt; người kiểm đối chiếu độc lập; người dùng phụ chỉ dùng, không sửa đầu ra thay chủ. Dòng dưới là phần của agent này chưa nêu ở chỗ khác trong tệp.
 - Công cụ `tools/trial_registry.py` (chủ) — tra sổ đăng ký ClinicalTrials.gov (G0 + G2); chốt kiểm `tools/g0_quality_gate.py`; nguyên tắc: trung thực–minh bạch · câu hỏi giá trị.
 - Công cụ `tools/g0_quality_gate.py` (dùng phụ) — bộ chấm cổng G0 đo đầu ra nhiệm vụ G0-T4 của agent này: tự chấm trước khi trả, tiêu chí đỏ thì sửa tại nguồn (chủ `dieu-phoi-g0`); nguyên tắc: đạt chuẩn định trước · câu hỏi giá trị.
+- Công cụ `tools/ban_do_chung_cu.py` (dùng phụ, 08/12/2026) — bản đồ chứng cứ của `tong-quan-y-van`: ô `TRONG_TAP_TIM`/`CHI_GIAN_TIEP` là ỨNG VIÊN khoảng trống cho G0-T4, phát biểu kèm phạm vi «trong tập tìm G0» (White 2020, PMID 37016607); không dùng ô trống làm bằng chứng «chưa ai nghiên cứu».
 
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 

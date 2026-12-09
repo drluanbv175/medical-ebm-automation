@@ -392,8 +392,10 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới ccb40bc0 sửa(G5): khoá hệ cổng G5 — chặn IRB khi nạp, AUTO-04b, bằng…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới e0abe883 gộp(nền): nhận feat tới ccb40bc0 (#574 #576 #567 #575); gỡ…) — gỡ xung đột
+# sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "c5e76966eea426a2157cf96de5c35a84069c9badb34331d2875393a1f9b33c9f"
+    "78ac2649ae5674675ecb44fc1cbacb0ed597665c93916143042f6b3bc40d0cbc"
 )
 
 MINIMUM_AGENT_COUNT = 64
