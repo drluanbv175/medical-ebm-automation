@@ -2506,7 +2506,14 @@ def _ho_so_ban_thuc_nghiem(coh: Dict[str, Any]) -> Dict[str, Any]:
                         "ngay bác sĩ điều trị; biến cố bất lợi nghiêm trọng trong 6 tháng (nhập viện, ngất, té ngã có "
                         "chấn thương) ghi vào sổ biến cố của nghiên cứu ở cả hai nhóm, báo cáo Hội đồng Đạo đức theo "
                         "quy trình đơn vị và tổng hợp số người theo nhóm trong báo cáo kết quả; sự cố bảo mật dữ liệu "
-                        "báo cáo theo quy trình đơn vị"),
+                        "báo cáo theo quy trình đơn vị; không có phân tích giữa kỳ về hiệu quả và không lập ban giám "
+                        "sát dữ liệu độc lập — chương trình tổ chức lại chăm sóc theo phác đồ đang áp dụng, nguy cơ "
+                        "tối thiểu, theo dõi 6 tháng; quy tắc dừng vì an toàn: chủ nhiệm rà sổ biến cố hằng tháng, "
+                        "biến cố bất lợi nghiêm trọng ở nhóm chương trình cao rõ so với nhóm chứng ⇒ tạm dừng tuyển và "
+                        "báo Hội đồng Đạo đức"),
+        # 09/12/2026: can thiệp có nhóm chứng không ngẫu nhiên là thử nghiệm theo ICMJE ⇒ tám nguyên tắc đề cương đòi
+        # TN-DD-08 (SPIRIT 2025 mục 28b: phân tích giữa kỳ/quy tắc dừng/ban giám sát, hoặc nêu rõ không có và lý do).
+        # Sửa FIXTURE cho hợp lệ, không nới luật chấm.
         "limitations": "Một cơ sở; phân nhóm không ngẫu nhiên đoán trước được; có thể lây nhiễm can thiệp; mất dấu"}
     return hs
 

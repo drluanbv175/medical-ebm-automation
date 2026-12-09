@@ -3772,8 +3772,9 @@ Kết luận tổng thể: {ket_luan}
 
     def _khai_g9(self) -> None:
         """PI và từng tác giả (mã vai, không tên thật) khai `G9_PUBLICATION_READINESS.json` — bằng chứng chữ ký giữ
-        ngoài repo nên chỉ ghi mã tham chiếu GIA-LAP-…; đề tài tổng hợp, không tài trợ, không phải thử nghiệm lâm
-        sàng."""
+        ngoài repo nên chỉ ghi mã tham chiếu GIA-LAP-…; đề tài tổng hợp, không tài trợ; thử nghiệm lâm sàng theo MỘT
+        nguồn `bien_the_thiet_ke.la_thu_nghiem_lam_sang` (08/12/2026: thử nghiệm một nhánh/can thiệp có nhóm chứng
+        không ngẫu nhiên từng khai «không phải thử nghiệm» — cùng lỗi G9-HUMAN-05 đã vá)."""
         p = self.out / "G9_PUBLICATION_READINESS.json"
         d = _doc_json(p)
         if not d:
@@ -3803,7 +3804,10 @@ Kết luận tổng thể: {ket_luan}
                               "human_verification_confirmed": True, "sensitive_or_confidential_data_uploaded": False,
                               "ai_not_author_confirmed": True, "manuscript_statement_final": True,
                               "cover_letter_statement_final": True, "confirmed_at": nay}
-        thu_nghiem = self.kb.get("design_code") == "rct" or "rct" in str(self.ma)
+        import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+        thu_nghiem = (self.kb.get("design_code") == "rct" or "rct" in str(self.ma)
+                      or BT.la_thu_nghiem_lam_sang(self._meta())[0])
         d["data_availability"] = {**(d.get("data_availability") or {}), "decision": "NOT_SHARED_WITH_JUSTIFICATION",
                                   "statement_final": True, "clinical_trial": thu_nghiem,
                                   "registry_statement_consistent": True if thu_nghiem else None,

@@ -984,9 +984,16 @@ def _mien_dong_thuan_trong(van: str) -> bool:
 
 
 def _can_thiep(ctx: NguCanh) -> bool:
-    import nhat_quan_xuyen_cong as NQ  # noqa: PLC0415
+    """Thiết kế can thiệp? 08/12/2026 (khoá hệ G9, nối tiếp): bản cũ chỉ xét mã {rct, non_randomized} ⇒ thử nghiệm một
+    nhánh/không ngẫu nhiên (mã chuỗi «cohort») thoát các đòi hỏi của thử nghiệm can thiệp (TN-QC-01/02 theo ICH E6(R3),
+    TN-DD-08 quy tắc dừng). nguồn `bien_the_thiet_ke.la_can_thiep` (cùng G9-HUMAN-05, hồ sơ sau chấp thuận); mã
+    {rct, non_randomized} vẫn là can thiệp khi đề tài không có meta.
 
-    return ctx.thiet_ke in NQ.THIET_KE_CAN_THIEP
+    09/12/2026: không đi qua đối chiếu xuyên cổng — phép so TRDS 15 ở đó phải đổi CÙNG bộ sinh bản đăng ký G2 (PR riêng
+    của G2), đổi một phía làm dây chuyền chặn cụt đề tài bán thực nghiệm/một nhánh (CI giả lập 09/12)."""
+    import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+    return BT.la_can_thiep(ctx.meta if isinstance(ctx.meta, dict) else None, ctx.thiet_ke)[0]
 
 
 def tn_ton_01(ctx: NguCanh) -> KetQuaDo:

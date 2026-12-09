@@ -1,0 +1,121 @@
+"""Định nghĩa thử nghiệm lâm sàng theo ICMJE nối vào các công cụ ngoài G9 (08/12/2026, nối tiếp khoá hệ G9).
+
+Vì sao có: G9-HUMAN-05 đã đọc MỘT nguồn `bien_the_thiet_ke.la_thu_nghiem_lam_sang` (PR khoá hệ G9), nhưng năm nơi
+khác vẫn so cứng mã «rct» (hoặc {rct, non_randomized}):
+  - tám nguyên tắc đề cương (`_can_thiep`) bỏ các đòi hỏi của thử nghiệm can thiệp;
+  - hồ sơ sau chấp thuận kết luận «không phải thử nghiệm» chỉ vì mã chuỗi là «cohort».
+Thêm: `placeholder_contract` bỏ lọt chữ giữ chỗ bỏ dấu chữ thường «[can xac nhan]».
+
+09/12/2026: phép so loại đăng ký TRDS 15 (đối chiếu xuyên cổng + run_pipeline K2) KHÔNG nối ở đây — nó phải đổi CÙNG
+bộ sinh bản đăng ký G2 (`g2_quality_gate.who_trds_values`), nếu không đề tài bán thực nghiệm/một nhánh bị chặn cụt ở G2
+(CI giả lập `cohort_quasi`/`cohort_mot_nhanh` đỏ trên 65e17913). Hai phía đó đi chung trong PR G2 phân loại thử nghiệm.
+G8-AUTO-07/08 theo khoá hệ G8 (#577, `bien_the_thiet_ke.la_thu_nghiem_icmje`, test riêng của G8) — tệp này không kiểm
+G8.
+
+Mọi ca dùng đề tài tổng hợp (không PII, không khoá thật). Mỗi mục `TN5-*` của mảnh
+`config/dot_bien/g9-khoa-he-20261208.json` khai tệp này làm test bắt. Cần bác sĩ kiểm chứng.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any, Dict, Optional
+
+import pytest
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+TOOLS_DIR = REPO_ROOT / "tools"
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import bien_the_thiet_ke as BT  # noqa: E402
+import ho_so_sau_chap_thuan as HS  # noqa: E402
+import placeholder_contract as PC  # noqa: E402
+import tam_nguyen_tac_de_cuong as TN  # noqa: E402
+
+STUDY = "PYTEST-TN5"
+
+
+def _m(ma_chuoi: Optional[str] = "cohort", bien_the: Optional[str] = None,
+       g8: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """study_meta tối thiểu: thiết kế G1, biến thể (nếu có), khai G8 (nếu có)."""
+    g1: Dict[str, Any] = {}
+    if ma_chuoi:
+        g1["design"] = ma_chuoi
+    if bien_the:
+        g1[BT.KHOA_G1] = {"ma": bien_the}
+    gp: Dict[str, Any] = {"G1": g1}
+    if g8 is not None:
+        gp["G8"] = g8
+    return {"gate_params": gp}
+
+
+# ───────────────────────────────────────────────────────────── 1) nguồn chung `la_can_thiep`
+@pytest.mark.parametrize("meta, ma_chuoi, mong, cum", [
+    (_m("cohort", "single_arm"), "cohort", True, "single_arm"),
+    (_m("cohort", "quasi_experimental"), "cohort", True, "quasi_experimental"),
+    (_m("rct"), "rct", True, "rct"),
+    (_m("non_randomized"), "non_randomized", True, "non_randomized"),
+    (_m("non_randomized"), None, True, "non_randomized"),  # vắng mã ⇒ đọc G1.design
+    (_m("cohort", g8={"interventional": True}), "cohort", True, "PI khai gate_params.G8.interventional"),
+    (_m("cohort", g8={"interventional": "true"}), "cohort", False, ""),  # chỉ nhận bool True
+    (_m("cohort", "before_after"), "cohort", False, ""),
+    (_m("cohort", "interrupted_time_series"), "cohort", False, ""),
+    (_m("cohort"), "cohort", False, ""),
+    (None, "cohort", False, ""),
+])
+def test_la_can_thiep_mot_nguon(meta, ma_chuoi, mong, cum):
+    co, ly = BT.la_can_thiep(meta, ma_chuoi)
+    assert co is mong, (meta, ma_chuoi, ly)
+    assert cum in ly
+
+
+def test_la_can_thiep_bien_the_dung_truoc_loi_khai_g8():
+    """Có cả biến thể lẫn lời khai G8 ⇒ lý do nêu biến thể (nguồn cụ thể hơn)."""
+    co, ly = BT.la_can_thiep(_m("cohort", "single_arm", g8={"interventional": True}), "cohort")
+    assert co and "single_arm" in ly
+
+
+# ───────────────────────────────────────────────────────────── 5) tám nguyên tắc đề cương
+@pytest.mark.parametrize("thiet_ke, meta, mong", [
+    ("rct", {}, True),
+    ("non_randomized", {}, True),
+    ("cohort", _m("cohort", "single_arm"), True),
+    ("cohort", _m("cohort", "quasi_experimental"), True),
+    ("cohort", _m("cohort", g8={"interventional": True}), True),
+    ("cohort", _m("cohort", "before_after"), False),
+    ("cohort", {}, False),
+    ("cross_sectional", {}, False),
+])
+def test_tam_nguyen_tac_can_thiep(thiet_ke, meta, mong):
+    assert TN._can_thiep(SimpleNamespace(thiet_ke=thiet_ke, meta=meta)) is mong
+
+
+# ───────────────────────────────────────────────────────────── 6) hồ sơ sau chấp thuận
+@pytest.mark.parametrize("meta, mong, cum", [
+    (_m("cohort", "single_arm"), None, "Phụ lục 11"),
+    (_m("cohort", g8={"interventional": True}), None, "Phụ lục 11"),
+    (_m("cohort"), False, "không có can thiệp"),
+    (_m("cohort", "before_after"), False, "không có can thiệp"),
+])
+def test_ho_so_khong_ket_luan_khong_phai_thu_nghiem_khi_co_can_thiep(meta, mong, cum):
+    kq, ly = HS.pham_vi_thu_nghiem(SimpleNamespace(meta=meta, thiet_ke_ma="cohort"))
+    assert kq is mong, (kq, ly)
+    assert cum in ly
+
+
+# ───────────────────────────────────────────────────────────── 7) chữ giữ chỗ bỏ dấu chữ thường
+@pytest.mark.parametrize("gia_tri", ["[can xac nhan]", "[can bo sung]", "[CAN dien]", "[can_pi]", "[Can ghi]",
+                                     "[can nhap]", "[can kiem tra]", "[can cap nhat]", "[can chu nhiem xac nhan]",
+                                     "[can bac si duyet]", "[can thong ke vien]"])
+def test_giu_cho_bo_dau_chu_thuong_khong_tinh_da_dien(gia_tri):
+    assert PC.co_noi_dung_that(gia_tri) is False, gia_tri
+    assert PC.co_o_trong(f"Ngày đăng ký: {gia_tri}"), gia_tri
+
+
+@pytest.mark.parametrize("gia_tri", ["[can thiệp]", "[Canxi]", "IPD [can be shared upon request]",
+                                     "[cancer registry]", "[can pin]"])
+def test_noi_dung_that_co_chu_can_khong_bi_bat(gia_tri):
+    assert PC.co_noi_dung_that(gia_tri) is True, gia_tri
