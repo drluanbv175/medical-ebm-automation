@@ -569,6 +569,11 @@ def de_tai(tmp_path, monkeypatch):
     monkeypatch.setattr(G7Q, "_quet_dien_sai_kieu", lambda _t: [])
     monkeypatch.setattr(G7Q, "cham_chong_spin", lambda *_a, **_k: {"status": "PASS", "evidence": "giả lập"})
     monkeypatch.setattr(G7Q, "o_cho_co_du_kien", lambda *_a, **_k: [])
+    # 08/12/2026: K18 chế độ nộp (phần chuẩn báo cáo của G7-AUTO-04) là bộ chấm phụ trợ như các bộ trên — giả lập
+    # kết quả đạt có chủ đích (mọi mục CONSORT đạt). Phép chấm K18 thật khoá ở test_g7_k18_nop_20261208 và ca
+    # đầu–cuối 8 thiết kế của test_g7_hoan_thien (bản thảo tác giả viết đủ mục, tests/_ban_thao_tac_gia_k18.py).
+    monkeypatch.setattr(G7Q, "cham_k18_nop", lambda *_a, **_k: {"tom_tat": {"CONSORT 2025": {"dat": 42}},
+                                                                   "vi_pham": []})
     monkeypatch.setattr(GC, "resolve_design_code", lambda *_a, **_k: ("rct", goi.get("lech")))
     return out, tmp_path, goi
 

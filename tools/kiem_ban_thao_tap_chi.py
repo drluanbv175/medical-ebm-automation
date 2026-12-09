@@ -251,8 +251,12 @@ def bien_the_cua(md_path: Path) -> str:
 
 def k18(md: str, thiet_ke: str, nop: bool = False, giao_thuc: bool = False, bien_the: Optional[str] = None) -> Dict:
     """K18 — chuẩn báo cáo theo mục. {'vi_pham', 'ghi_chu', 'tom_tat': {chuẩn: {trạng thái: số}}, 'co_so_lieu'}.
-    `bien_the`: mã biến thể thiết kế — chuẩn riêng của biến thể chấm như chuẩn cơ sở (`K.chuan_ap_dung`)."""
-    ra: Dict = {"vi_pham": [], "ghi_chu": [], "tom_tat": {}, "co_so_lieu": None}
+    `bien_the`: mã biến thể thiết kế — chuẩn riêng của biến thể chấm như chuẩn cơ sở (`K.chuan_ap_dung`).
+    08/12/2026 (G7-AUTO-04 chấm K18 chế độ nộp): thêm `chuan_co_so_chua_do` (chuẩn CƠ SỞ của thiết kế/biến thể chưa có
+    tiêu chí — cùng luật `KCM.chuan_co_so_chua_do` với bộ phán giả lập: «không đo được» không bao giờ là đạt) và
+    `chuan_dieu_kien_chua_do` (chuẩn có điều kiện chưa đo — ⚪, không chặn)."""
+    ra: Dict = {"vi_pham": [], "ghi_chu": [], "tom_tat": {}, "co_so_lieu": None,
+                "chuan_co_so_chua_do": [], "chuan_dieu_kien_chua_do": []}
     if not KCM.S.canonical_design_code(thiet_ke or ""):
         thong_bao = ("K18: không xác định được thiết kế (gate_params.G1.design của đề tài hoặc --thiet-ke) — chưa đối "
                      "chiếu chuẩn báo cáo theo mục, KHÔNG tính là đạt")
@@ -284,6 +288,9 @@ def k18(md: str, thiet_ke: str, nop: bool = False, giao_thuc: bool = False, bien
                              + f"[{', '.join(chua_do)}]")
     for c, ly in kq.get("chua_do") or []:
         ra["ghi_chu"].append(f"{nhan}: {c} — {ly}")
+    co_so = KCM.chuan_co_so_chua_do(kq)
+    ra["chuan_co_so_chua_do"] = sorted(co_so)
+    ra["chuan_dieu_kien_chua_do"] = sorted({c for c, _ly in kq.get("chua_do") or []} - co_so)
     return ra
 
 

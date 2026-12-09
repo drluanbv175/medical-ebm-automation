@@ -388,13 +388,14 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới 0685284f khoá hệ G3: sổ đột biến 120 mục cho mọi dòng quyết định của bộ…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
-# 09/12/2026 (khoá hệ G9): nop-bai-phan-hoi.md và binh-duyet.md dạy luật thử nghiệm lâm sàng theo ICMJE (G9 đọc
-# bien_the_thiet_ke.la_can_thiep, G8 đọc la_thu_nghiem_icmje); gộp nhánh chính tới ccb40bc0 (#575/#576/#567/#574)
-# — sinh lại manifest từ cây đã gộp.
-# 09/12/2026: gộp nhánh chính (tới 23eff530 gộp nhánh chính tới ccb40bc0 (#575/#576/#567/#574) — gỡ xung…) — gỡ xung đột
+# 09/12/2026: gộp nhánh chính (tới 08557e6c chore(agents): đồng bộ bản sao cap-nhat-guideline.md với nguồn…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới ccb40bc0 sửa(G5): khoá hệ cổng G5 — chặn IRB khi nạp, AUTO-04b, bằng…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới dac4c37f gộp: nền feat/r1-1-2-design-gap-remediation tới ccb40bc0 (#575…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 MANIFEST_SELF_CHECK_SHA256 = (
-    "841dc90eb53f118b56172947b3948687f3cc6c32e784cb8b9afbc07aaa88a4c4"
+    "520e1909e5cc89b3e5972190c0f3b0b0c91f8b73cf3ce6d5cd93be875f16274b"
 )
 
 MINIMUM_AGENT_COUNT = 64
