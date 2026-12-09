@@ -386,12 +386,17 @@ SCOPE_A_MANIFEST_PATH = IN_REPO_MANIFEST_PATH  # tương thích tên cũ; trỏ 
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 08/12/2026: gộp nhánh chính (tới adf4b33a khoá hệ G0: chuẩn G0-2026.2 theo lời duyệt (b) của bác sĩ + M3…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới 0685284f khoá hệ G3: sổ đột biến 120 mục cho mọi dòng quyết định của bộ…) — gỡ xung
+# đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới 887d9f14 khoá hệ G10 (M1): sổ đột biến phủ mọi dòng quyết định của cổng…) — gỡ xung
 # đột sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
 # 09/12/2026: gộp nhánh chính (tới 9bffe85b gộp nhánh nền feat/r1-1-2-design-gap-remediation (887d9f14)…) — gỡ xung đột
 # sổ đăng ký agent, sinh lại manifest (tools/dong_bo_agent_y_khoa.py --go-xung-dot).
+# 09/12/2026: gộp nhánh chính (tới a87ca8c6 #574 RECORD) vào khoá hệ G4 — gỡ xung đột sổ đăng ký agent,
+# sinh lại manifest.
+# 09/12/2026: gộp khoá hệ G4 mới (33bdb105, nền a87ca8c6) vào đối chiếu Gamble — sinh lại manifest.
 MANIFEST_SELF_CHECK_SHA256 = (
-    "47be9eb10db4754aef6be9bed64699094c4081547a2b352f6286e4ec00ad4244"
+    "9e72bc56afdbb361393d49485bfabf28e760abedaff7b0636c9ef026f84d9954"
 )
 
 MINIMUM_AGENT_COUNT = 64

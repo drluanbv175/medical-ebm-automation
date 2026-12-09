@@ -936,7 +936,12 @@ def chuan_ap_dung(thiet_ke: str, md: str, bien_the: Optional[str] = None) -> Lis
 _PHU_DINH_TRUOC = re.compile(r"\b(không|chưa|ngoài phạm vi)\b[^.;:|]{0,60}$", re.IGNORECASE)
 #: (22/11/2026) điều kiện ở thể giả định — «matching nếu cần», «… nếu có» (bảng sai lệch mẫu của bộ sinh G7 bản thảo
 #: thuần tập) — chưa phải việc đề tài làm
-_GIA_DINH_SAU = re.compile(r"^[^.;|]{0,40}\b(nếu|khi) (cần|có thể|phù hợp|cần thiết)\b", re.IGNORECASE)
+#: 08/12/2026 (biến thể chuỗi ca, lượt trọn vòng 5): chú thích trên nói «… nếu có» nhưng biểu thức thiếu đúng dạng đó —
+#: câu mẫu bảng rủi ro phiếu đồng thuận cắt ngang của G2 «liên kết dữ liệu (nếu có) chỉ qua mã nghiên cứu» làm điều kiện
+#: «có liên kết cơ sở dữ liệu» đúng ⇒ K17 đòi RECORD 6.3 (sơ đồ liên kết) và 12.3 (mức + chất lượng liên kết) cho đề
+#: tài KHÔNG liên kết dữ liệu. Chỉ dạng ngoặc «(nếu có)» — «nếu có biến cố…» là mệnh đề điều kiện của câu khác.
+_GIA_DINH_SAU = re.compile(r"^[^.;|]{0,40}(\b(nếu|khi) (cần|có thể|phù hợp|cần thiết)\b|\(\s*nếu có\s*\))",
+                           re.IGNORECASE)
 # «Cấu phần định tính có thể bổ trợ … và không bắt buộc trong đề tài này» (bài báo giao thức C1a) từng kích hoạt GRAMMS
 _PHU_DINH_SAU = re.compile(r"^[^.;|]{0,160}(không áp dụng|ngoài phạm vi|không thuộc phạm vi|"
                            r"không bắt buộc trong (đề tài|nghiên cứu))", re.IGNORECASE)
