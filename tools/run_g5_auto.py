@@ -1803,6 +1803,13 @@ def guardrail(artifact: str) -> tuple[list, list]:
     return errors, warnings
 
 
+def trang_thai_guardrail(errors: list) -> str:
+    """Chuỗi trạng thái guardrail ghi vào checkpoint G5 (G5-AUTO-00 đọc lại bằng `g5_quality_gate._guardrail_ok`).
+
+    Tách hàm 08/12/2026 (khoá hệ G5) để test được trực tiếp: có lỗi R1–R7 ⇒ KHÔNG BAO GIỜ là «✅ PASS»."""
+    return "✅ PASS" if not errors else f"⚠ {len(errors)} LỖI"
+
+
 # ---------------------------------------------------------------------------
 # GENERATE CSV
 # ---------------------------------------------------------------------------
@@ -2858,7 +2865,7 @@ def main():
         print(f"  {w}")
     for e in errors:
         print(f"  {e}")
-    status = "✅ PASS" if not errors else f"⚠ {len(errors)} LỖI"
+    status = trang_thai_guardrail(errors)
     print(f"  → Guardrail: {status}")
 
     # Sinh data_cleaning.py
