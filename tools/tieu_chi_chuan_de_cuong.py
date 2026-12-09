@@ -1691,6 +1691,28 @@ CHUAN_CHUA_CO_NGUON: Dict[str, str] = {
                         " đọc "
                         "được qua kênh được phép — chưa có tiêu chí theo mục, KHÔNG ĐO ĐƯỢC, không tính là đạt"),
 }
+# 08/12/2026 — phần mở rộng theo cấu phần AI / mô hình ngôn ngữ lớn / công bằng (`kiem_chuan_de_cuong_theo_muc.
+# CHUAN_THEO_CAU_PHAN`): kích hoạt như chuẩn CƠ SỞ ⇒ chưa có tiêu chí thì K17 CHẶN (fail-closed). Nguồn đã tra PubMed.
+_LY_DO_CHUA_CHEP = ("chưa có tiêu chí theo mục — bảng mục gốc chưa được chép nguyên văn và kiểm chứng vào hệ; "
+                    "KHÔNG ĐO ĐƯỢC, không tính là đạt")
+CHUAN_CHUA_CO_NGUON.update({
+    "STARD-AI 2025": "STARD-AI (Sounderajah V et al. Nat Med 2025, PMID 40954311): " + _LY_DO_CHUA_CHEP,
+    "SPIRIT-AI 2020": "SPIRIT-AI (Cruz Rivera S et al. Nat Med 2020, PMID 32908284): " + _LY_DO_CHUA_CHEP,
+    "CONSORT-AI 2020": "CONSORT-AI (Liu X et al. Nat Med 2020, PMID 32908283): " + _LY_DO_CHUA_CHEP,
+    "TRIPOD-LLM 2025": "TRIPOD-LLM (Gallifant J et al. Nat Med 2025, PMID 39779929): " + _LY_DO_CHUA_CHEP,
+    "STROBE-Equity 2025": "STROBE-Equity (Dewidar O et al. BMJ 2025, PMID 40903054): " + _LY_DO_CHUA_CHEP,
+})
+NGUON_CHUAN_THEM.update({
+    "STARD-AI 2025": ("Sounderajah V et al. Nat Med 2025, doi:10.1038/s41591-025-03953-8 (PMID 40954311); Author "
+                      "Correction Nat Med 2026;32(9):3493 (PMID 42443516)"),
+    "SPIRIT-AI 2020": ("Cruz Rivera S et al. Nat Med 2020, doi:10.1038/s41591-020-1037-7 (PMID 32908284); cùng bản BMJ "
+                       "2020;370:m3210 (PMID 32907797)"),
+    "CONSORT-AI 2020": ("Liu X et al. Nat Med 2020, doi:10.1038/s41591-020-1034-x (PMID 32908283); cùng bản BMJ "
+                        "2020;370:m3164 (PMID 32909959)"),
+    "TRIPOD-LLM 2025": "Gallifant J et al. Nat Med 2025, doi:10.1038/s41591-024-03425-5 (PMID 39779929)",
+    "STROBE-Equity 2025": ("Dewidar O et al. BMJ 2025, doi:10.1136/bmj-2024-083882 (PMID 40903054); cùng bản JAMA Netw "
+                           "Open 2025 (PMID 40899932)"),
+})
 NGUON_CHUAN_THEM.update({
     "CONSORT-SW 2018": "Hemming K et al. BMJ 2018;363:k1614 (PMID 30413417)",
     "PRIOR 2022": "Gates M et al. BMJ 2022;378:e070849 (PMID 35944924)",
