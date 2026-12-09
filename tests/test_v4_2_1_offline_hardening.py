@@ -204,8 +204,16 @@ class TestGap009ManifestInRepo:
         assert reg.count() == MINIMUM_AGENT_COUNT
         assert all(e.hash_verified for e in reg.all_agents())
 
-    def test_self_check_fails_closed_on_manifest_tamper(self, monkeypatch):
-        """Đổi hằng self-check → mô phỏng manifest bị sửa → fail-closed."""
-        monkeypatch.setattr(ar, "MANIFEST_SELF_CHECK_SHA256", "0" * 64)
-        with pytest.raises(AgentManifestSelfCheckError):
+    def test_self_check_fails_closed_on_manifest_tamper(self, monkeypatch, tmp_path):
+        """Manifest bị sửa THẬT (đổi một chữ số sha của một dòng) → fail-closed. 09/12/2026: hằng ghim đã bỏ, self-check
+        so từng byte với bản chuẩn tắc nên phép thử dùng tệp bị sửa thật thay vì đổi hằng."""
+        goc = ar.SCOPE_A_MANIFEST_PATH.read_text(encoding="utf-8")
+        dong = goc.split("\n")
+        i = next(k for k, d in enumerate(dong) if d.startswith(".claude/agents/"))
+        p, sha, n = dong[i].split(",")
+        dong[i] = f"{p},{'0' if sha[0] != '0' else '1'}{sha[1:]},{n}"
+        gia = tmp_path / "agent_source_manifest.csv"
+        gia.write_text("\n".join(dong), encoding="utf-8", newline="\n")
+        monkeypatch.setattr(ar, "SCOPE_A_MANIFEST_PATH", gia)
+        with pytest.raises(AgentManifestSelfCheckError, match="lệch sha/size"):
             AgentRegistry(mode=RegistryMode.FULL_SCOPE_A)

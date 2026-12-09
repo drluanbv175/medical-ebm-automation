@@ -7,10 +7,10 @@ Dùng khi đội agent thay đổi hợp lệ (thêm/sửa agent) khiến manife
 (hash mismatch). Quét ĐÚNG cùng bộ lọc với `runtime/agent_registry.py`
 (`_load_from_agents_dir_strict`): bỏ file bắt đầu bằng "_" và "README.md".
 
-Sau khi chạy, script IN RA self-check SHA-256 mới của chính manifest —
-phải dán tay giá trị này vào hằng số MANIFEST_SELF_CHECK_SHA256 trong
-`runtime/agent_registry.py` (thiết kế cố ý: không tự sửa mã nguồn, để
-việc "khóa lại baseline" luôn là một bước NGƯỜI xác nhận, không lặng lẽ).
+Từ 09/12/2026 KHÔNG còn bước dán tay mã băm cả manifest vào `runtime/agent_registry.py`: hằng ghim
+MANIFEST_SELF_CHECK_SHA256 đã bỏ (mọi PR sửa agent đều đổi cùng dòng đó ⇒ xung đột dây chuyền); registry tự kiểm
+manifest TRÙNG TỪNG BYTE bản chuẩn tắc `build_canonical_manifest()`. Bước người xác nhận là duyệt diff manifest trong
+PR (mỗi agent đổi = một dòng đổi). Định dạng chuẩn tắc: tiêu đề, rồi mỗi agent một dòng trống + một dòng.
 
 Dùng:
   python3 scripts/regenerate_agent_manifest.py          # preview, không đổi file
@@ -20,7 +20,6 @@ Dùng:
 from __future__ import annotations
 
 import argparse
-import hashlib
 import pathlib
 import sys
 
@@ -28,18 +27,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from runtime.agent_registry import (  # noqa: E402
     AGENTS_DIR,
-    MANIFEST_SELF_CHECK_SHA256,
     MINIMUM_AGENT_COUNT,
     SCOPE_A_MANIFEST_PATH,
+    agent_source_files,
+    build_canonical_manifest,
 )
-
-
-def _sha256(path: pathlib.Path) -> str:
-    hasher = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            hasher.update(chunk)
-    return hasher.hexdigest()
 
 
 def main() -> int:
@@ -53,33 +45,21 @@ def main() -> int:
         print(f"LỖI: không thấy {AGENTS_DIR}")
         return 1
 
-    rows = []
-    for md_file in sorted(AGENTS_DIR.glob("*.md")):
-        agent_id = md_file.stem
-        if agent_id.startswith("_") or agent_id == "README":
-            continue
-        sha = _sha256(md_file)
-        size = md_file.stat().st_size
-        rel_path = f".claude/agents/{md_file.name}"
-        rows.append((rel_path, sha, size))
+    so_agent = len(agent_source_files())
+    content = build_canonical_manifest()
 
-    lines = ["path,sha256,size_bytes"] + [f"{p},{s},{n}" for p, s, n in rows]
-    content = "\n".join(lines) + "\n"
-
-    print(f"Quét được {len(rows)} agent trong {AGENTS_DIR}")
-    self_hash = hashlib.sha256(content.encode("utf-8")).hexdigest()
-    print(f"Self-check SHA-256 của manifest MỚI: {self_hash}")
-    print(f"→ Cập nhật MANIFEST_SELF_CHECK_SHA256 trong runtime/agent_registry.py = "
-          f'"{self_hash}"')
+    print(f"Quét được {so_agent} agent trong {AGENTS_DIR}")
     print(f"→ Cập nhật MINIMUM_AGENT_COUNT trong runtime/agent_registry.py nếu số agent đổi "
-          f"(hiện quét được {len(rows)}).")
+          f"(hiện quét được {so_agent}).")
 
     if args.check:
         problems = []
-        if len(rows) < MINIMUM_AGENT_COUNT:
-            problems.append(f"agent_count {len(rows)} < MINIMUM_AGENT_COUNT {MINIMUM_AGENT_COUNT}")
+        if so_agent < MINIMUM_AGENT_COUNT:
+            problems.append(f"agent_count {so_agent} < MINIMUM_AGENT_COUNT {MINIMUM_AGENT_COUNT}")
         try:
-            current_content = SCOPE_A_MANIFEST_PATH.read_text(encoding="utf-8")
+            # So TỪNG BYTE (09/12/2026): read_text() dịch CRLF→LF nên manifest CRLF từng lọt --check; trước đây hằng
+            # ghim mã băm cả tệp che lỗ này, nay hằng đã bỏ nên phải đọc byte.
+            current_content = SCOPE_A_MANIFEST_PATH.read_bytes()
         except OSError as exc:
             problems.append(f"không đọc được manifest hiện tại: {exc}")
             current_content = None
@@ -91,16 +71,14 @@ def main() -> int:
         # rỗng lọt qua --check thành "CHECK PASS" (đã tái hiện thật: làm rỗng
         # manifest_source rồi chạy --check vẫn báo PASS). current_content=None
         # (thay vì "") đánh dấu riêng ca "không đọc được file", tránh báo trùng.
-        if current_content is not None and current_content != content:
+        if current_content is not None and current_content != content.encode("utf-8"):
             problems.append("manifest hiện tại khác nội dung sinh lại từ .claude/agents")
-        if self_hash != MANIFEST_SELF_CHECK_SHA256:
-            problems.append("MANIFEST_SELF_CHECK_SHA256 không khớp manifest sinh lại")
         if problems:
             print("CHECK FAIL:")
             for problem in problems:
                 print(f"- {problem}")
             return 1
-        print("CHECK PASS: manifest hiện tại khớp agent source và self-check.")
+        print("CHECK PASS: manifest hiện tại trùng từng byte bản chuẩn tắc sinh từ agent source.")
     elif args.write:
         # SỬA 2026-07-08: Path.write_text() chỉ nhận tham số newline= từ Python
         # 3.10 — venv dự án đang chạy 3.9 (xem ~/.ebm-venv) nên crash TypeError.

@@ -39,13 +39,12 @@ hỏng) rồi ``monkeypatch.setattr(mod, "SCOPE_A_MANIFEST_PATH", <tmp_path>)`` 
 mọi lần gọi ``mod.main()`` sau đó chỉ đọc/ghi file tạm của riêng test, không
 bao giờ chạm ``runtime/manifests/agent_source_manifest.csv`` thật.
 
-Test KHÔNG monkeypatch ``AGENTS_DIR``/``MANIFEST_SELF_CHECK_SHA256``/
-``MINIMUM_AGENT_COUNT`` — chúng vẫn đọc từ ``.claude/agents/`` thật (chỉ ĐỌC,
-không ghi) để có ``content``/``self_hash`` xác thực; test đã xác nhận bằng
-tay (ngoài bộ test) rằng ở trạng thái hiện tại của repo, `self_hash` khớp
-đúng ``MANIFEST_SELF_CHECK_SHA256`` và số agent >= ``MINIMUM_AGENT_COUNT`` —
-nên phép thử KHÔNG bị nhiễu bởi hai luật kia; ca chính chỉ khác biệt đúng ở
-guard đang kiểm."""
+Test KHÔNG monkeypatch ``AGENTS_DIR``/``MINIMUM_AGENT_COUNT`` — chúng vẫn
+đọc từ ``.claude/agents/`` thật (chỉ ĐỌC, không ghi) để có ``content`` chuẩn
+tắc xác thực; số agent >= ``MINIMUM_AGENT_COUNT`` nên phép thử KHÔNG bị nhiễu
+bởi luật đó; ca chính chỉ khác biệt đúng ở guard đang kiểm. (09/12/2026: hằng
+ghim ``MANIFEST_SELF_CHECK_SHA256`` đã bỏ — --check so TỪNG BYTE với bản chuẩn
+tắc.)"""
 from __future__ import annotations
 
 import importlib.util

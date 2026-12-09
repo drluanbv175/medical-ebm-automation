@@ -15,12 +15,13 @@ from typing import List, Optional
 
 from runtime.agent_registry import (
     IN_REPO_MANIFEST_PATH,
-    MANIFEST_SELF_CHECK_SHA256,
     MINIMUM_AGENT_COUNT,
     REQUIRED_AGENTS,
     SCOPE_A_MANIFEST_PATH,
     AgentRegistry,
     RegistryMode,
+    build_canonical_manifest,
+    manifest_lech_chuan_tac,
 )
 
 # Tiền tố "source quan trọng" — untracked ở đây là cảnh báo.
@@ -42,16 +43,26 @@ class JobReport:
 # ── Building blocks (pure, testable) ──────────────────────────────────────────
 
 def check_manifest_integrity(expected_sha: Optional[str] = None) -> JobReport:
-    expected = expected_sha or MANIFEST_SELF_CHECK_SHA256
+    """Toàn vẹn manifest. Mặc định (09/12/2026): manifest phải TRÙNG TỪNG BYTE bản chuẩn tắc sinh từ .claude/agents —
+    hằng ghim MANIFEST_SELF_CHECK_SHA256 đã bỏ (điểm nóng xung đột). `expected_sha` (tuỳ chọn) vẫn so mã băm cả tệp
+    như cũ cho người gọi muốn ghim một bản cụ thể."""
     mb = pathlib.Path(SCOPE_A_MANIFEST_PATH)
     findings = []
     ok = True
     if not mb.exists():
         return JobReport("manifest_integrity", False, ["MANIFEST_MISSING"], {})
-    actual = hashlib.sha256(mb.read_bytes()).hexdigest()
-    if actual != expected:
+    du_lieu = mb.read_bytes()
+    actual = hashlib.sha256(du_lieu).hexdigest()
+    if expected_sha:
+        expected = expected_sha
+        lech = [] if actual == expected else ["mã băm khác giá trị ghim truyền vào"]
+    else:
+        expected = hashlib.sha256(build_canonical_manifest().encode("utf-8")).hexdigest()
+        lech = manifest_lech_chuan_tac(du_lieu)
+    if lech:
         ok = False
         findings.append(f"MANIFEST_HASH_MISMATCH:{actual[:12]}!={expected[:12]}")
+        findings += [f"MANIFEST_LECH:{x}" for x in lech[:5]]
     # Vá 2026-09-06 (audit vòng 38, phát hiện #4): bản cũ so chuỗi con
     # "medical-ebm-automation/runtime/manifests" — literal TÊN THƯ MỤC
     # checkout, không phải vị trí thật của manifest. Repo clone/checkout vào

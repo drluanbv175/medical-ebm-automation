@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "Mảnh của PR bỏ điểm nóng xung đột SHA sổ đăng ký agent (09/12/2026): registry tự kiểm manifest TRÙNG TỪNG BYTE bản chuẩn tắc (bỏ hằng ghim MANIFEST_SELF_CHECK_SHA256 và nhật ký nối thêm), CSV cách dòng trống để hai PR sửa hai agent khác nhau gộp sạch.",
+ "dot_bien": [
+  {
+   "ma": "BDN-REG-TU-KIEM",
+   "chot": "[manifest chuẩn tắc] registry so manifest với bản chuẩn tắc trước khi tin",
+   "tep": "runtime/agent_registry.py",
+   "cu": "        lech = manifest_lech_chuan_tac(manifest_bytes)",
+   "moi": "        lech = []",
+   "test": "tests/test_agent_manifest_khong_diem_nong_20261209.py"
+  },
+  {
+   "ma": "BDN-REG-BYTE",
+   "chot": "[manifest chuẩn tắc] so TỪNG BYTE — CRLF/khoảng trắng không lọt",
+   "tep": "runtime/agent_registry.py",
+   "cu": "    if manifest_bytes == chuan.encode(\"utf-8\"):",
+   "moi": "    if manifest_bytes.replace(b\"\\r\", b\"\") == chuan.encode(\"utf-8\"):",
+   "test": "tests/test_agent_manifest_khong_diem_nong_20261209.py"
+  },
+  {
+   "ma": "BDN-REG-DONG-TRONG",
+   "chot": "[manifest chuẩn tắc] mỗi dòng agent cách một dòng trống (gộp sạch hai agent liền kề)",
+   "tep": "runtime/agent_registry.py",
+   "cu": "        dong += [\"\", f\".claude/agents/{md.name},{_compute_sha256(md)},{md.stat().st_size}\"]",
+   "moi": "        dong += [f\".claude/agents/{md.name},{_compute_sha256(md)},{md.stat().st_size}\"]",
+   "test": "tests/test_agent_manifest_khong_diem_nong_20261209.py"
+  },
+  {
+   "ma": "BDN-REG-LOC",
+   "chot": "[manifest chuẩn tắc] bộ lọc tệp agent bỏ tệp «_…» và README",
+   "tep": "runtime/agent_registry.py",
+   "cu": "    return [md for md in sorted(thu_muc.glob(\"*.md\")) if not md.stem.startswith(\"_\") and md.stem != \"README\"]",
+   "moi": "    return [md for md in sorted(thu_muc.glob(\"*.md\")) if md.stem != \"README\"]",
+   "test": "tests/test_agent_manifest_khong_diem_nong_20261209.py"
+  },
+  {
+   "ma": "BDN-REGEN-BYTE",
+   "chot": "[manifest chuẩn tắc] regenerate --check đọc BYTE (read_text dịch CRLF)",
+   "tep": "scripts/regenerate_agent_manifest.py",
+   "cu": "            current_content = SCOPE_A_MANIFEST_PATH.read_bytes()",
+   "moi": "            current_content = SCOPE_A_MANIFEST_PATH.read_text(encoding=\"utf-8\").encode(\"utf-8\")",
+   "test": "tests/test_agent_manifest_khong_diem_nong_20261209.py"
+  },
+  {
+   "ma": "BDN-SR-TU-KIEM",
+   "chot": "[manifest chuẩn tắc] schedule_runner kiểm toàn vẹn theo bản chuẩn tắc",
+   "tep": "research_automation/schedule_runner.py",
+   "cu": "        lech = manifest_lech_chuan_tac(du_lieu)",
+   "moi": "        lech = []",
+   "test": "tests/test_agent_manifest_khong_diem_nong_20261209.py"
+  },
+  {
+   "ma": "BDN-VMR-TU-KIEM",
+   "chot": "[manifest chuẩn tắc] verify_manifest_registry báo DRIFT khi manifest lệch",
+   "tep": "scripts/verify_manifest_registry.py",
+   "cu": "    self_ok = not lech",
+   "moi": "    self_ok = True",
+   "test": "tests/test_agent_manifest_khong_diem_nong_20261209.py"
+  }
+ ]
+}
