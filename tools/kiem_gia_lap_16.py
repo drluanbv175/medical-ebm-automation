@@ -62,6 +62,9 @@ KICH_BAN = {
     # 08/12/2026 — chuỗi ca tuyển liên tiếp (người mới khởi trị, tỷ lệ kiểm soát tuần 12): G3 theo bộ tính độ chính xác
     # (Rothman & Greenland 2018, KTC Wilson), STROBE phần áp dụng + JBI chuỗi ca
     "cross_sectional_chuoi_ca": "cat_ngang_chuoi_ca",
+    # 10/12/2026 (YC-06) — tổng quan ô: tái phân tích các thử nghiệm gốc duy nhất, ma trận trích dẫn + CCA
+    # (Pieper 2014), AMSTAR 2, tái phân tích riêng từng tổng quan; chuẩn báo cáo PRIOR 2022
+    "sr_ma_tong_quan_o": "tong_quan_o",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

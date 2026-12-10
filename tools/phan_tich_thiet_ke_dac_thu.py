@@ -149,7 +149,10 @@ LOAI = {
 #: «Hiệu ứng cố định so với hiệu ứng ngẫu nhiên»). Cả hai luôn được tính trong MỘT lượt; `mo_hinh` chọn ước lượng báo
 #: làm kết quả của mục đặc tả và đại lượng kiểm chéo metafor (method = "DL" hay "FE"). Dự báo — số lần bootstrap hiệu
 #: chỉnh lạc quan (SAP §9).
-LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh"),
+LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
+                 # 10/12/2026 (YC-06, tổng quan ô): `cot_tong_quan` = danh sách cột 0/1 «nghiên cứu gốc có trong tổng
+                 # quan X» ⇒ mức chồng lấn nghiên cứu gốc giữa các tổng quan (CCA — Pieper 2014; PRIOR 2022 mục
+                 # 9b, 17), tính trên CÙNG tập nghiên cứu của phân tích (sau lọc)
                  # định tính: cột mã của người mã hoá THỨ HAI (cùng bộ mã, gán độc lập) ⇒ kappa Cohen (SAP §9
                  # confirmability) — số và tỷ lệ cặp trùng báo kèm
                  "dinh_tinh": ("chu_de_nguoi_2",),
@@ -181,6 +184,8 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh"),
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
 THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
+                                    # tổng quan ô: danh sách cột thành viên (đọc riêng như covariates)
+                                    "cot_tong_quan",
                                     # `covariates` LÀ danh sách cột nhưng đã nối riêng (không thêm nguyên danh sách)
                                     "covariates", "moc_cif", "uoc_luong", "nguong_lam_sang",
                                     # một nhánh: ngưỡng và tham số thiết kế là SỐ
@@ -478,8 +483,44 @@ def phan_nhom_gop(tung: Sequence[Dict[str, Any]], bien: str, nhan_nhom: Optional
                  "p_giua_nhom": float(stats.chi2.sf(qb, len(nhom) - 1))}
 
 
+#: Ngưỡng diễn giải tỷ lệ phủ đã hiệu chỉnh (CCA, %) — Pieper D và cs. J Clin Epidemiol 2014;67(4):368-75 (PMID
+#: 24581293): 0–5 nhẹ, 6–10 vừa, 11–15 cao, > 15 rất cao.
+MUC_CCA = ((5.0, "nhẹ"), (10.0, "vừa"), (15.0, "cao"), (float("inf"), "rất cao"))
+
+
+def chong_lan_tong_quan(hang: List[Dict[str, Any]], cot: Sequence[str]) -> Dict[str, Any]:
+    """Mức chồng lấn nghiên cứu gốc giữa các tổng quan (tổng quan ô — PRIOR 2022 mục 9b, 17): ma trận trích dẫn là các
+    cột 0/1 `cot` (mỗi cột một tổng quan, mỗi dòng một nghiên cứu gốc DUY NHẤT). CCA = (N − r) / (r·c − r) với N = tổng
+    lượt đưa vào (tổng các ô = 1), r = số nghiên cứu gốc, c = số tổng quan (Pieper 2014, PMID 24581293). Nghiên cứu gốc
+    không thuộc tổng quan nào là lỗi dữ liệu của tổng quan ô ⇒ TuChoi (không lặng lẽ đếm)."""
+    cot = [str(x) for x in cot]
+    if len(cot) < 2:
+        raise TuChoi("cot_tong_quan cần ≥ 2 cột (mỗi cột một tổng quan) để đo chồng lấn")
+    ma_tran = []
+    for r in hang:
+        dong = []
+        for x in cot:
+            v = _so_dem(r.get(x))
+            if v not in (0, 1):
+                raise TuChoi(f"cot_tong_quan «{x}» phải là 0/1 (gặp {r.get(x)!r})")
+            dong.append(int(v))
+        if not any(dong):
+            raise TuChoi("có nghiên cứu gốc không thuộc tổng quan nào trong ma trận trích dẫn")
+        ma_tran.append(dong)
+    r_, c_ = len(ma_tran), len(cot)
+    n_ = sum(sum(d) for d in ma_tran)
+    if r_ < 2:
+        raise TuChoi("đo chồng lấn cần ≥ 2 nghiên cứu gốc")
+    cca = 100.0 * (n_ - r_) / (r_ * c_ - r_)
+    muc = next(t for nguong, t in MUC_CCA if cca <= nguong)
+    return {"so_tong_quan": c_, "so_nghien_cuu_goc": r_, "tong_luot_dua_vao": n_, "cca_pct": cca, "muc": muc,
+            "theo_tong_quan": [{"cot": x, "so_nghien_cuu": sum(d[j] for d in ma_tran)} for j, x in enumerate(cot)],
+            "cach_tinh": "CCA = (N − r) / (r·c − r); N tổng lượt đưa vào, r số nghiên cứu gốc, c số tổng quan",
+            "nguon": "Pieper D và cs. J Clin Epidemiol 2014;67(4):368-75 (PMID 24581293)"}
+
+
 def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str, phan_nhom: Optional[str] = None,
-        nhan_nhom: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+        nhan_nhom: Optional[Dict[str, str]] = None, cot_tong_quan: Optional[Sequence[str]] = None) -> Dict[str, Any]:
     tung = []
     for r in hang:
         yi, vi = _o_rr(float(r[a]), float(r[n1]), float(r[c]), float(r[n0]))
@@ -517,6 +558,8 @@ def gop(hang: List[Dict[str, Any]], nhan: str, a: str, n1: str, c: str, n0: str,
           "egger": egger([t["log_rr"] for t in tung], [t["var"] for t in tung])}
     if phan_nhom:
         ra["phan_nhom"] = phan_nhom_gop(tung, phan_nhom, nhan_nhom)
+    if cot_tong_quan:
+        ra["chong_lan"] = chong_lan_tong_quan(hang, cot_tong_quan)
     return ra
 
 
@@ -849,7 +892,7 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
                       hat_giong_cua(ts, HAT_GIONG_BOOT))
     if loai == "gop":
         return gop(hang, ts["nhan_nghien_cuu"], ts["su_kien_can_thiep"], ts["n_can_thiep"], ts["su_kien_chung"],
-                   ts["n_chung"], ts.get("phan_nhom") or None, nhan_nhom)
+                   ts["n_chung"], ts.get("phan_nhom") or None, nhan_nhom, list(ts.get("cot_tong_quan") or []))
     if loai == "kinh_te":
         return kinh_te(hang, ts["nhom"], ts["chi_phi"], ts["hieu_qua"], float(ts["nguong_wtp"]),
                        hat_giong=hat_giong_cua(ts, HAT_GIONG_KT))
@@ -902,6 +945,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
             ra[f"rr_nhom_{g['ma']}"] = g["rr"]
         if pn.get("q_giua_nhom") is not None:
             ra |= {"q_giua_nhom": pn["q_giua_nhom"], "p_giua_nhom": pn["p_giua_nhom"]}
+        cl = kq.get("chong_lan") or {}
+        if cl:  # tổng quan ô: ma trận trích dẫn — R tính lại từ cùng các cột 0/1
+            ra |= {"chong_lan_cca": cl["cca_pct"], "chong_lan_n": cl["tong_luot_dua_vao"],
+                   "chong_lan_r": cl["so_nghien_cuu_goc"]}
         return ra
     if loai == "kinh_te":  # đại lượng TẤT ĐỊNH — bootstrap phụ thuộc bộ sinh số ngẫu nhiên của từng phần mềm, không so
         ra = {"chi_phi_tb_1": kq["chi_phi_tb"]["can_thiep"], "chi_phi_tb_0": kq["chi_phi_tb"]["so_sanh"],
@@ -1669,6 +1716,12 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
                    'if (length(mu) >= 2) { mb <- metafor::rma(yi = mu, sei = se, method = "FE")\n'
                    '  ghi("q_giua_nhom", mb$QE); ghi("p_giua_nhom", mb$QEp) }\n'
                    if ts.get("phan_nhom") else "")
+                + (f'# Tổng quan ô — ma trận trích dẫn (cột 0/1 mỗi tổng quan): CCA = (N − r)/(r·c − r), Pieper 2014\n'
+                   f'mt <- as.matrix(df[, c({", ".join(repr(str(x)) for x in ts["cot_tong_quan"])})])\n'
+                   'r0 <- nrow(mt); c0 <- ncol(mt); n0 <- sum(mt)\n'
+                   'ghi("chong_lan_cca", 100 * (n0 - r0) / (r0 * c0 - r0)); ghi("chong_lan_n", n0); '
+                   'ghi("chong_lan_r", r0)\n'
+                   if ts.get("cot_tong_quan") else "")
                 + '# metafor::forest(m, atransf = exp)  # biểu đồ rừng\n')
     elif loai == "kinh_te":
         g, cc, ee, lam = ts["nhom"], ts["chi_phi"], ts["hieu_qua"], float(ts["nguong_wtp"])
@@ -1805,7 +1858,8 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
         return [(ts["outcome"], "F8.0"), *[(c, "F20.10") for c in ts["covariates"]]]
     if loai == "gop":  # biến phân nhóm (tuỳ chọn) chỉ R dùng — đọc dạng chuỗi cho mọi kiểu mã
         return [(ts["nhan_nghien_cuu"], "A60"), *[(ts[k], "F20.6") for k in LOAI["gop"][1:]],
-                *([(ts["phan_nhom"], "A60")] if ts.get("phan_nhom") else [])]
+                *([(ts["phan_nhom"], "A60")] if ts.get("phan_nhom") else []),
+                *[(str(x), "F8.0") for x in ts.get("cot_tong_quan") or []]]
     if loai == "kinh_te":
         return [(ts["nhom"], "F8.0"), (ts["chi_phi"], "F20.4"), (ts["hieu_qua"], "F20.10")]
     if loai == "chuoi_thoi_gian":
@@ -2302,7 +2356,8 @@ def _doc_kq_spss(p: Path, loai: str) -> Dict[str, float]:
 # tuyệt đối và Egger; phân nhóm (số nhóm thay đổi theo dữ liệu) chỉ R so.
 DAI_LUONG_SPSS = {"du_bao": ("c_statistic", "brier")}
 # 22/11/2026: hiệu ứng cố định của gộp (metafor method = "FE") và kappa hai người mã hoá (định tính) — chỉ R so.
-_CHI_R = ("rr_nhom_", "q_giua_nhom", "p_giua_nhom", "rr_gop_co_dinh", "ci_duoi_co_dinh", "ci_tren_co_dinh", "kappa")
+_CHI_R = ("rr_nhom_", "q_giua_nhom", "p_giua_nhom", "rr_gop_co_dinh", "ci_duoi_co_dinh", "ci_tren_co_dinh", "kappa",
+          "chong_lan_")
 
 
 def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
@@ -2467,6 +2522,13 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
             if pn.get("q_giua_nhom") is not None:
                 dl += ["", f"- Khác biệt giữa phân nhóm: Q = {so(pn['q_giua_nhom'], 2)} (df {pn['df_giua_nhom']}), "
                            f"p = {so(pn['p_giua_nhom'], 3)}"]
+        cl = kq.get("chong_lan") or {}
+        if cl:
+            dl += ["", f"Chồng lấn nghiên cứu gốc giữa {cl['so_tong_quan']} tổng quan (ma trận trích dẫn): "
+                       f"{cl['so_nghien_cuu_goc']} nghiên cứu gốc duy nhất, {cl['tong_luot_dua_vao']} lượt đưa vào; "
+                       f"tỷ lệ phủ đã hiệu chỉnh CCA = {so(cl['cca_pct'], 1)}% (mức {cl['muc']} — {cl['nguon']})", "",
+                   "| Tổng quan (cột) | Số nghiên cứu gốc |", "|---|---|"]
+            dl += [f"| {t['cot']} | {t['so_nghien_cuu']} |" for t in cl["theo_tong_quan"]]
     elif loai == "kinh_te":
         def tien(v):
             return "—" if v is None else f"{v:,.0f}".replace(",", ".")
@@ -2821,7 +2883,7 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     _g4_da_khoa(study)
     can = ([ts[k] for k in LOAI[loai] if k not in ("nguong", "covariates", "nguong_wtp")
             and k not in THAM_SO_KHONG_PHAI_COT]
-           + list(ts.get("covariates") or [])
+           + list(ts.get("covariates") or []) + [str(x) for x in ts.get("cot_tong_quan") or []]
            + [ts[k] for k in LOAI_TUY_CHON.get(loai, ()) if ts.get(k) and k not in THAM_SO_KHONG_PHAI_COT])
     tk_rong = None
     thieu_theo_bien: Optional[Dict[str, int]] = None  # dạng rộng đo lặp đếm theo người/lần đo — không có số theo cột
@@ -2954,6 +3016,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--nguong-wtp", dest="nguong_wtp", type=float, default=None,
                     help="kinh_te: ngưỡng sẵn lòng chi trả cho một đơn vị hiệu quả (SAP khai)")
     ap.add_argument("--covariates", default="")
+    ap.add_argument("--cot-tong-quan", dest="cot_tong_quan", default="",
+                    help="gop (tổng quan ô): các cột 0/1 «nghiên cứu gốc có trong tổng quan X», cách nhau dấu phẩy ⇒ "
+                         "ma trận trích dẫn và CCA (Pieper 2014)")
     ap.add_argument("--moc-cif", dest="moc_cif", default="",
                     help="canh_tranh: mốc thời gian của tỷ lệ mắc tích luỹ, cách nhau bằng dấu phẩy (SAP định trước); "
                          "vắng ⇒ hết thời gian theo dõi chung của hai nhóm")
@@ -2967,7 +3032,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     a = ap.parse_args(argv)
     ts = {k: getattr(a, k) for k in LOAI[a.loai] if k != "covariates"}
     ts |= {k: getattr(a, k) for k in LOAI_TUY_CHON.get(a.loai, ()) if getattr(a, k, None)
-           and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars")}
+           and k not in ("covariates", "moc_cif", "cot_lan_do", "moc_lan_do", "vars", "cot_tong_quan")}
+    if a.loai == "gop" and a.cot_tong_quan.strip():
+        ts["cot_tong_quan"] = [c.strip() for c in a.cot_tong_quan.split(",") if c.strip()]
     if "vars" in LOAI_TUY_CHON.get(a.loai, ()) and a.vars.strip():
         ts["vars"] = [c.strip() for c in a.vars.split(",") if c.strip()]
     if a.loai == "do_lap" and (a.cot_lan_do.strip() or a.moc_lan_do.strip()):

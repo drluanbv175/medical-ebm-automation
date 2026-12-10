@@ -1,0 +1,173 @@
+{
+  "ghi_chu": "Mảnh của PR YC-06 (10/12/2026): biến thể umbrella_review (tổng quan ô) chạy trọn vòng G0→G10 — CCA Pieper 2014 (PMID 24581293) ở engine gộp, kiểm chéo R, cờ --cot-tong-quan, ma trận trích dẫn mô phỏng. Phép đo YC-06 đòi kịch bản nằm trong ma trận CI (nơi giám khảo chấm).",
+  "dot_bien": [
+    {
+      "ma": "TQO-CCA-CONG-THUC",
+      "chot": "[tổng quan ô] CCA = (N − r)/(r·c − r) đúng Pieper 2014",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    cca = 100.0 * (n_ - r_) / (r_ * c_ - r_)",
+      "moi": "    cca = 100.0 * (n_ - r_) / (r_ * c_)",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-NGUONG-PIEPER",
+      "chot": "[tổng quan ô] ngưỡng CCA 5/10/15 đúng Pieper 2014",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "MUC_CCA = ((5.0, \"nhẹ\"), (10.0, \"vừa\"), (15.0, \"cao\"), (float(\"inf\"), \"rất cao\"))",
+      "moi": "MUC_CCA = ((5.0, \"nhẹ\"), (10.0, \"vừa\"), (20.0, \"cao\"), (float(\"inf\"), \"rất cao\"))",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-NC-MO-COI",
+      "chot": "[tổng quan ô] nghiên cứu gốc không thuộc tổng quan nào ⇒ từ chối",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        if not any(dong):\n",
+      "moi": "        if not dong:\n",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-CHI-0-1",
+      "chot": "[tổng quan ô] ô ma trận trích dẫn chỉ nhận 0/1",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "            if v not in (0, 1):\n",
+      "moi": "            if v not in (0, 1, 2):\n",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-HAI-COT",
+      "chot": "[tổng quan ô] đo chồng lấn cần ≥ 2 tổng quan",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    if len(cot) < 2:\n",
+      "moi": "    if len(cot) < 1:\n",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-HAI-NC",
+      "chot": "[tổng quan ô] đo chồng lấn cần ≥ 2 nghiên cứu gốc",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "    if r_ < 2:\n",
+      "moi": "    if r_ < 1:\n",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-TINH-NOI-COT",
+      "chot": "[tổng quan ô] tinh() chuyển cot_tong_quan vào phân tích gộp",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "ts[\"n_chung\"], ts.get(\"phan_nhom\") or None, nhan_nhom, list(ts.get(\"cot_tong_quan\") or []))",
+      "moi": "ts[\"n_chung\"], ts.get(\"phan_nhom\") or None, nhan_nhom, [])",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-CHI-R",
+      "chot": "[tổng quan ô] khoá chồng lấn chỉ R so (SPSS không tính CCA)",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "\"ci_tren_co_dinh\", \"kappa\",\n          \"chong_lan_\")",
+      "moi": "\"ci_tren_co_dinh\", \"kappa\",\n          )",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-R-CONG-THUC",
+      "chot": "[tổng quan ô] R tính lại CCA độc lập bằng cùng công thức",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "'ghi(\"chong_lan_cca\", 100 * (n0 - r0) / (r0 * c0 - r0)); ",
+      "moi": "'ghi(\"chong_lan_cca\", 100 * (n0 - r0) / (r0 * c0)); ",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-CLI-THAM-SO",
+      "chot": "[tổng quan ô] đặc tả G6 cot_tong_quan nối sang --cot-tong-quan",
+      "tep": "tools/chay_sap_g6.py",
+      "cu": "    \"cot_tong_quan\": (\"--cot-tong-quan\", \"ds\"),",
+      "moi": "    \"cot_tong_quan_cu\": (\"--cot-tong-quan\", \"ds\"),",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-MO-PHONG-NAM",
+      "chot": "[tổng quan ô] thử nghiệm thuộc tổng quan khi năm ≤ năm tìm cuối",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            r[cot] = 1 if nam <= int(nam_tim) else 0",
+      "moi": "            r[cot] = 1 if nam < int(nam_tim) else 0",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-MO-PHONG-MO-COI",
+      "chot": "[tổng quan ô] dữ liệu mô phỏng có thử nghiệm mồ côi ⇒ dừng",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        if not any(r[c] for c, _n in spec[\"cot\"]):",
+      "moi": "        if False:",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "YC06-DO-THEO-CI",
+      "chot": "[YC-06] biến thể chỉ tính khi kịch bản nằm trong ma trận CI giả lập",
+      "tep": "tools/yeu_cau_hoan_thien.py",
+      "cu": "            (co if str((v or {}).get(\"id_test\") or \"\") in trong_ci else ngoai_ci).add(ma)",
+      "moi": "            co.add(ma)",
+      "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
+    },
+    {
+      "ma": "TQO-K15-DE-MUC-TONG-QUAN",
+      "chot": "[YC-06] K10/K15: chỉ đề mục BẮT ĐẦU bằng «Tổng quan» mới là phần tổng quan tài liệu",
+      "tep": "tools/kiem_de_cuong_nop_hoi_dong.py",
+      "cu": "    r\"ĐẶT VẤN ĐỀ|BÀN LUẬN|^\\**(?:CHƯƠNG\\s+[\\dIVX]+\\.?\\s*[:.\\-–]?\\s*)?(?:[\\dIVX]+(?:\\.\\d+)*\\.?\\s+)?TỔNG QUAN\", re.I)",
+      "moi": "    r\"ĐẶT VẤN ĐỀ|BÀN LUẬN|TỔNG QUAN\", re.I)",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-G7-CHI-CHUOI-TONG-QUAN",
+      "chot": "[YC-06] khối G7 biến thể tổng quan chỉ cho biến thể thuộc chuỗi sr_ma",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if \"sr_ma\" not in bt.get(\"ma_chuoi\", ()):\n        return ra\n    k = BTTK.khoi(meta)",
+      "moi": "    k = BTTK.khoi(meta)",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-G7-GOI-O-NHANH-SR-MA",
+      "chot": "[YC-06] nhánh sr_ma của khoi_chuan_bao_cao_g7 gọi khối biến thể tổng quan",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        for k_, v_ in _khoi_tong_quan_bien_the_g7(out_dir, meta, g7).items():\n            ra[k_] += v_\n",
+      "moi": "",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-G7-DEM-ROB",
+      "chot": "[YC-06] PRIOR 18b: đếm đúng phân bố nguy cơ sai lệch nghiên cứu gốc",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                dem[str(v)] = dem.get(str(v), 0) + 1",
+      "moi": "                dem[str(v)] = 1",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-G7-KHOA-AMSTAR",
+      "chot": "[YC-06] PRIOR 18a: lời khai chất lượng từng tổng quan nằm trong khoá tác giả bộ giả lập chép",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "                         \"review_quality_ratings\")",
+      "moi": "                         )",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-DC-KHONG-IN-HAI-LAN",
+      "chot": "[YC-06] đề cương: mục tiêu chuẩn chọn biến thể không in lại ở 4.1",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "        if khoa in bt.get(\"muc_tieu_chuan_chon\", ()):\n            continue",
+      "moi": "        pass",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-DC-MUC-PHAN-TICH",
+      "chot": "[YC-06] đề cương: mục biến thể tự khai muc_phan_tich in ở phần phân tích",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "    return _MUC_PHAN_TICH_BIEN_THE | frozenset(bt.get(\"muc_phan_tich\", ()))",
+      "moi": "    return _MUC_PHAN_TICH_BIEN_THE",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    },
+    {
+      "ma": "TQO-JBI-LA-PHUONG-PHAP",
+      "chot": "[YC-06] JBI 2015 là nguồn phương pháp, không là chuẩn báo cáo cơ sở",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "        \"chuan_bao_cao\": (_PRIOR,),",
+      "moi": "        \"chuan_bao_cao\": (_PRIOR, _UMBRELLA),",
+      "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
+    }
+  ]
+}

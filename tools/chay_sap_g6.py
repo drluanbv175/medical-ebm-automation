@@ -83,6 +83,8 @@ THAM_SO = {
     "outcome": ("--outcome", "s"),
     "group": ("--group", "s"),
     "covariates": ("--covariates", "ds"),
+    # 10/12/2026 (YC-06, tổng quan ô): cột 0/1 thành viên của từng tổng quan ⇒ ma trận trích dẫn + CCA (gộp)
+    "cot_tong_quan": ("--cot-tong-quan", "ds"),
     "hiep_bien_phan_loai": ("--hiep-bien-phan-loai", "ds"),
     "outcome_type": ("--outcome-type", "s"),
     "don_vi_phoi_nhiem": ("--don-vi-phoi-nhiem", "so"),

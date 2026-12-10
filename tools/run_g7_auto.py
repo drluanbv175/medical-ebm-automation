@@ -4129,7 +4129,10 @@ KHOA_TAC_GIA_BAN_THAO = ("data_sharing_statement", "funding_declared", "protocol
                          # 07/12/2026 (GRRAS 2011 mục 11, 12): số người đo THỰC TẾ, đặc điểm của họ và số lần đo đã
                          # thực hiện — chỉ nhóm thực hiện biết, theo nhật ký đo; đề cương chỉ có số đã định (khối biến
                          # thể G1 `nguoi_do_lap_lai`)
-                         "measurement_conduct_actual")
+                         "measurement_conduct_actual",
+                         # 10/12/2026 (PRIOR 2022 mục 18a): mức chất lượng AMSTAR 2 (hoặc ROBIS) của TỪNG tổng quan
+                         # đưa vào — phán đoán của hai người đánh giá sau khi đọc tổng quan; đề cương chỉ có công cụ
+                         "review_quality_ratings")
 #: 22/11/2026 (PRISMA 2020 mục 22): mức chắc chắn GRADE của kết cục chính — PHÁN ĐOÁN của nhóm tác giả (5 lĩnh vực), khai ở
 #: `gate_params.G7.grade_certainty` (một trong bốn mức) + `grade_rationale` (lý do theo từng lĩnh vực); máy KHÔNG xếp
 MUC_GRADE = ("cao", "trung bình", "thấp", "rất thấp")
@@ -5742,6 +5745,82 @@ def _khoi_grras_g7(meta: dict, design_code: str) -> dict:
     return ra
 
 
+def _nhan_muc_bien_the(nhan: str) -> str:
+    """Tên mục của sổ biến thể bỏ phần lời dặn PI («(vd …)», «: chi tiết», «, kèm nguồn») — cùng cách đề cương nộp."""
+    return re.sub(r",?\s*kèm nguồn$", "", nhan.split(":")[0].split("(")[0]).strip()
+
+
+def _khoi_tong_quan_bien_the_g7(out_dir: Path, meta: dict, g7: dict) -> dict:
+    """Biến thể của chuỗi tổng quan hệ thống (tổng quan ô…) — 10/12/2026, trọn vòng `sr_ma_tong_quan_o` (YC-06): bản
+    thảo tổng quan ô thiếu PRIOR 2022 mục 5a, 5b, 8b, 9b, 9c, 11b, 13, 14, 17, 18a, 18b dù G1 đã khai đủ khối biến thể —
+    G7 chưa chép khối đó (các biến thể RCT/thuần tập có khối riêng: bắt chéo, bậc thang, TREND…).
+
+    Phương pháp (§3 riêng thiết kế): mỗi mục sổ biến thể PI đã khai ở `gate_params.G1.bien_the_thiet_ke` (cùng nguồn
+    đề cương nộp in ở 4.x), nhãn bỏ phần lời dặn; mục vắng ⇒ ô [CẦN]. Kèm dòng chuẩn báo cáo riêng của biến thể.
+    Kết quả: chồng lấn nghiên cứu gốc chép từ tóm tắt G6 hợp lệ (`dac_thu.chong_lan` — CCA, Pieper 2014) và phân bố
+    nguy cơ sai lệch của nghiên cứu gốc đếm từ cột RoB của bảng đặc điểm từng nghiên cứu G6 (`hinh_g6.TIEN_TO_ROB`);
+    tổng quan ô thêm mức chất lượng của TỪNG tổng quan — lời khai tác giả `gate_params.G7.review_quality_ratings`
+    (phán đoán của người đánh giá AMSTAR 2/ROBIS, máy không chấm thay). Biến thể không thuộc chuỗi tổng quan ⇒ rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import hinh_g6 as HG6  # noqa: PLC0415
+
+    ra: dict = {"phuong_phap_3": [], "ket_qua": []}
+    ma = BTTK.ma_bien_the(meta)
+    bt = BTTK.BIEN_THE.get(ma) or {}
+    if "sr_ma" not in bt.get("ma_chuoi", ()):
+        return ra
+    k = BTTK.khoi(meta)
+    chuan = chuan_bien_the_ban_thao("sr_ma", ma)
+    ra["phuong_phap_3"] += [f"**§3e Phương pháp riêng của thiết kế — {bt['ten']}:**  ", ""]
+    for ten, nguon in chuan:
+        ra["phuong_phap_3"] += [f"Báo cáo theo thêm {ten} — chuẩn báo cáo riêng của thiết kế"
+                                + (f" ({nguon})" if nguon else "") + " — bảng kiểm ở Phụ lục.  ", ""]
+    for khoa, nhan in bt.get("muc", ()):
+        ten_muc = _nhan_muc_bien_the(nhan)
+        ra["phuong_phap_3"] += [_dong_khai(ten_muc, _ha_dau(_gia_tri_chot(k.get(khoa))).rstrip("."),
+                                           ten_muc.lower() + " (khối biến thể G1)"), ""]
+    g6 = doc_tom_tat_g6_hop_le(out_dir)
+    tt = g6.get("tom_tat") if g6.get("hop_le") else None
+    tt = tt if isinstance(tt, dict) else {}
+    dt = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+    cl = dt.get("chong_lan") if isinstance(dt.get("chong_lan"), dict) else {}
+    bd = tt.get("bang_dac_diem_nghien_cuu") if isinstance(tt.get("bang_dac_diem_nghien_cuu"), dict) else {}
+    nhan_cot = {str(c.get("bien")): str(c.get("nhan") or c.get("bien")) for c in bd.get("cot") or []
+                if isinstance(c, dict)}
+    dong: list = []
+    if isinstance(cl.get("cca_pct"), (int, float)):
+        theo = "; ".join(f"{nhan_cot.get(str(x.get('cot')), str(x.get('cot')))}: {x.get('so_nghien_cuu')}"
+                         for x in cl.get("theo_tong_quan") or [] if isinstance(x, dict))
+        dong += [f"*Mức độ chồng lấn nghiên cứu gốc giữa các tổng quan:* {cl.get('so_tong_quan')} tổng quan chứa "
+                 f"{cl.get('so_nghien_cuu_goc')} nghiên cứu gốc duy nhất với {cl.get('tong_luot_dua_vao')} lượt đưa "
+                 f"vào; CCA = {so_viet(round(float(cl['cca_pct']), 1))}% (mức «{cl.get('muc')}» — {cl.get('nguon')})"
+                 + (f"; số nghiên cứu gốc theo từng tổng quan — {theo}" if theo else "")
+                 + f"; ma trận trích dẫn là các cột «có trong» của bảng đặc điểm từng nghiên cứu. {NHAN_DOI_CHIEU_G6}  ",
+                 ""]
+    cot_rob = [b for b in nhan_cot if b.lower().startswith(HG6.TIEN_TO_ROB)]
+    if cot_rob:
+        dem: dict = {}
+        for d in bd.get("dong") or []:
+            v = ((d or {}).get("gia_tri") or {}).get(cot_rob[0]) if isinstance(d, dict) else None
+            if v not in (None, ""):
+                dem[str(v)] = dem.get(str(v), 0) + 1
+        if dem:
+            c0 = cot_rob[0].lower()
+            cong_cu = "QUADAS" if c0.startswith("quadas") else ("RoB 2" if c0.startswith("rob2") else cot_rob[0])
+            dong += [f"*Bảng nguy cơ sai lệch của các nghiên cứu gốc ({cong_cu}):* "
+                     + "; ".join(f"{m} {n}" for m, n in dem.items())
+                     + f" trên {sum(dem.values())} nghiên cứu gốc (cột «{nhan_cot[cot_rob[0]]}» của bảng đặc điểm "
+                     f"từng nghiên cứu). {NHAN_DOI_CHIEU_G6}  ", ""]
+    if ma == "umbrella_review":
+        dong += [_dong_khai("Bảng đánh giá chất lượng (AMSTAR 2 hoặc ROBIS) của từng tổng quan",
+                            _gia_tri_chot(g7.get("review_quality_ratings")).rstrip("."),
+                            "mức chất lượng AMSTAR 2/ROBIS của từng tổng quan đưa vào, do người đánh giá khai "
+                            "(gate_params.G7.review_quality_ratings)"), ""]
+    if dong:
+        ra["ket_qua"] += ["**Kết quả riêng của thiết kế (" + ", ".join(t for t, _n in chuan) + "):**  ", *dong]
+    return ra
+
+
 def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_vars: Optional[list] = None,
                           reporting_extensions: Optional[list] = None) -> dict:
     """Dòng bản thảo cho các mục chuẩn báo cáo theo thiết kế mà K18 còn báo thiếu (22/11/2026, chiều), theo chỗ đặt:
@@ -5851,6 +5930,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra["ket_qua"] += ["**Nghiên cứu đưa vào tổng hợp và báo cáo không đạt tiêu chí (PRISMA 2020 mục 16b, 17):**  ",
                           _trich_dan_nc_tong_quan_g7(out_dir), _bao_cao_loai_tong_quan_g7(out_dir), "",
                           *_muc_chac_chan_tong_quan_g7(g7, _gia_tri_chot(po.get("name")))]
+        # 10/12/2026 (YC-06, PRIOR 2022): biến thể của chuỗi tổng quan — khối phương pháp và kết quả riêng
+        for k_, v_ in _khoi_tong_quan_bien_the_g7(out_dir, meta, g7).items():
+            ra[k_] += v_
     # 06/12/2026 (CI #534): TREND 2004 của biến thể can thiệp không ngẫu nhiên (trước–sau…) — mọi mã chuỗi
     for k, v in _khoi_trend_g7(out_dir, study, meta, g1, design_code).items():
         ra[k] += v

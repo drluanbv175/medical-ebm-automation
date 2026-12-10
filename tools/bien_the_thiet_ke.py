@@ -238,7 +238,15 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "umbrella_review": {
         "ten": "tổng quan ô (tổng quan của các tổng quan hệ thống)",
         "ma_chuoi": ("sr_ma",),
-        "chuan_bao_cao": (_PRIOR, _UMBRELLA),
+        # 10/12/2026 (YC-06, trọn vòng `sr_ma_tong_quan_o`): JBI 2015 là tài liệu PHƯƠNG PHÁP (cách tiến hành tổng
+        # quan ô), không phải bảng mục báo cáo ⇒ «nguon_phuong_phap» như JBI của chuỗi ca; để ở «chuan_bao_cao» thì
+        # K17/K18 coi là chuẩn cơ sở «chưa đo được» mãi mãi và không tổng quan ô nào qua được. Chuẩn báo cáo là PRIOR
+        "chuan_bao_cao": (_PRIOR,),
+        "nguon_phuong_phap": (_UMBRELLA,),
+        # Mục in ĐÚNG PHẦN đề cương mà PRIOR 2022 chấm (thay vì gom ở 4.1): tiêu chí chọn tổng quan ⇒ 4.3 (mục 5a, 5b,
+        # 8b); chồng lấn và đánh giá chất lượng ⇒ phần phân tích qua §18 SAP (mục 9b, 11b, 13, 18b)
+        "muc_tieu_chuan_chon": ("tieu_chi_tong_quan",),
+        "muc_phan_tich": ("chong_lan", "danh_gia_chat_luong"),
         "danh_gia_sai_lech": ("AMSTAR 2 (PMID 28935701) hoặc ROBIS cho từng tổng quan",),
         "muc": (("tieu_chi_tong_quan", "Tiêu chí chọn tổng quan hệ thống/phân tích gộp đưa vào"),
                 ("chong_lan", "Cách xử lý chồng lấn nghiên cứu gốc giữa các tổng quan (vd ma trận trích dẫn, tỷ lệ phủ "

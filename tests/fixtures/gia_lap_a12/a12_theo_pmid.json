@@ -383,6 +383,13 @@
    ],
    "source": "pubmed"
   },
+  "24581293": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "24777151": {
    "status": "ok",
    "sources_tried": [
@@ -461,6 +468,13 @@
    "source": "pubmed"
   },
   "26238958": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26360830": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -608,6 +622,13 @@
    "source": "pubmed"
   },
   "2868172": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "28935701": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -783,6 +804,13 @@
    "source": "pubmed"
   },
   "32865377": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "32877652": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -978,6 +1006,13 @@
    ],
    "source": "pubmed"
   },
+  "35944924": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "35983870": {
    "status": "ok",
    "sources_tried": [
@@ -986,6 +1021,13 @@
    "source": "pubmed"
   },
   "36002638": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "36041474": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -2424,7 +2466,8 @@
    ],
    "journal_abbr": "BMC Med Res Methodol",
    "volume": "9",
-   "pages": "86"
+   "pages": "86",
+   "pmcid": "PMC2809074"
   },
   "20332511": {
    "status": "resolved",
@@ -2824,6 +2867,26 @@
    "issue": "6",
    "pages": "992-1000"
   },
+  "24581293": {
+   "status": "resolved",
+   "title": "Systematic review finds overlapping reviews were not mentioned in every other overview.",
+   "authors": "Pieper D, Antoine SL, Mathes T, Neugebauer EA, Eikermann M",
+   "journal": "Journal of clinical epidemiology",
+   "year": "2014",
+   "doi": "10.1016/j.jclinepi.2013.11.007",
+   "n_authors": 5,
+   "authors_6": [
+    "Pieper D",
+    "Antoine SL",
+    "Mathes T",
+    "Neugebauer EA",
+    "Eikermann M"
+   ],
+   "journal_abbr": "J Clin Epidemiol",
+   "volume": "67",
+   "issue": "4",
+   "pages": "368-75"
+  },
   "24777151": {
    "status": "resolved",
    "title": "Risk of upper gastrointestinal bleeding with selective serotonin reuptake inhibitors with or without concurrent nonsteroidal anti-inflammatory use: a systematic review and meta-analysis.",
@@ -2982,7 +3045,8 @@
    "journal_abbr": "Syst Rev",
    "volume": "4",
    "issue": "1",
-   "pages": "1"
+   "pages": "1",
+   "pmcid": "PMC4320440"
   },
   "25898902": {
    "status": "resolved",
@@ -3025,6 +3089,27 @@
    "issue": "28",
    "pages": "3661-79",
    "pmcid": "PMC4626409"
+  },
+  "26360830": {
+   "status": "resolved",
+   "title": "Summarizing systematic reviews: methodological development, conduct and reporting of an umbrella review approach.",
+   "authors": "Aromataris E, Fernandez R, Godfrey CM, Holly C, Khalil H",
+   "journal": "International journal of evidence-based healthcare",
+   "year": "2015",
+   "doi": "10.1097/XEB.0000000000000055",
+   "n_authors": 6,
+   "authors_6": [
+    "Aromataris E",
+    "Fernandez R",
+    "Godfrey CM",
+    "Holly C",
+    "Khalil H",
+    "Tungpunkom P"
+   ],
+   "journal_abbr": "Int J Evid Based Healthc",
+   "volume": "13",
+   "issue": "3",
+   "pages": "132-40"
   },
   "26462494": {
    "status": "resolved",
@@ -3354,6 +3439,27 @@
    "volume": "1",
    "issue": "8476",
    "pages": "307-10"
+  },
+  "28935701": {
+   "status": "resolved",
+   "title": "AMSTAR 2: a critical appraisal tool for systematic reviews that include randomised or non-randomised studies of healthcare interventions, or both.",
+   "authors": "Shea BJ, Reeves BC, Wells G, Thuku M, Hamel C",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2017",
+   "doi": "10.1136/bmj.j4008",
+   "n_authors": 11,
+   "authors_6": [
+    "Shea BJ",
+    "Reeves BC",
+    "Wells G",
+    "Thuku M",
+    "Hamel C",
+    "Moran J"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "358",
+   "pages": "j4008",
+   "pmcid": "PMC5833365"
   },
   "29020191": {
    "status": "resolved",
@@ -3789,6 +3895,27 @@
    "volume": "383",
    "issue": "15",
    "pages": "1413-1424"
+  },
+  "32877652": {
+   "status": "resolved",
+   "title": "SGLT2 inhibitors in patients with heart failure with reduced ejection fraction: a meta-analysis of the EMPEROR-Reduced and DAPA-HF trials.",
+   "authors": "Zannad F, Ferreira JP, Pocock SJ, Anker SD, Butler J",
+   "journal": "Lancet (London, England)",
+   "year": "2020",
+   "doi": "10.1016/S0140-6736(20)31824-9",
+   "n_authors": 11,
+   "authors_6": [
+    "Zannad F",
+    "Ferreira JP",
+    "Pocock SJ",
+    "Anker SD",
+    "Butler J",
+    "Filippatos G"
+   ],
+   "journal_abbr": "Lancet",
+   "volume": "396",
+   "issue": "10254",
+   "pages": "819-829"
   },
   "33038125": {
    "status": "resolved",
@@ -4241,6 +4368,27 @@
    "year": "2022",
    "doi": "10.1590/S0004-2803.202202000-40"
   },
+  "35944924": {
+   "status": "resolved",
+   "title": "Reporting guideline for overviews of reviews of healthcare interventions: development of the PRIOR statement.",
+   "authors": "Gates M, Gates A, Pieper D, Fernandes RM, Tricco AC",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2022",
+   "doi": "10.1136/bmj-2022-070849",
+   "n_authors": 20,
+   "authors_6": [
+    "Gates M",
+    "Gates A",
+    "Pieper D",
+    "Fernandes RM",
+    "Tricco AC",
+    "Moher D"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "378",
+   "pages": "e070849",
+   "pmcid": "PMC9361065"
+  },
   "35983870": {
    "status": "resolved",
    "title": "Bedtime dosing of antihypertensive medications: systematic review and consensus statement: International Society of Hypertension position paper endorsed by World Hypertension League and European Society of Hypertension.",
@@ -4282,6 +4430,27 @@
    "issue": "1",
    "pages": "14452",
    "pmcid": "PMC9402708"
+  },
+  "36041474": {
+   "status": "resolved",
+   "title": "SGLT-2 inhibitors in patients with heart failure: a comprehensive meta-analysis of five randomised controlled trials.",
+   "authors": "Vaduganathan M, Docherty KF, Claggett BL, Jhund PS, de Boer RA",
+   "journal": "Lancet (London, England)",
+   "year": "2022",
+   "doi": "10.1016/S0140-6736(22)01429-5",
+   "n_authors": 14,
+   "authors_6": [
+    "Vaduganathan M",
+    "Docherty KF",
+    "Claggett BL",
+    "Jhund PS",
+    "de Boer RA",
+    "Hernandez AF"
+   ],
+   "journal_abbr": "Lancet",
+   "volume": "400",
+   "issue": "10354",
+   "pages": "757-767"
   },
   "36089508": {
    "status": "resolved",
@@ -5724,7 +5893,8 @@
    "journal_abbr": "Diabetes Obes Metab",
    "volume": "28",
    "issue": "7",
-   "pages": "6142-6150"
+   "pages": "6142-6150",
+   "pmcid": "PMC13243968"
   },
   "42063912": {
    "status": "resolved",
@@ -5850,7 +6020,8 @@
    "journal_abbr": "Diabetes Obes Metab",
    "volume": "28",
    "issue": "8",
-   "pages": "7083-7093"
+   "pages": "7083-7093",
+   "pmcid": "PMC13341376"
   },
   "42260096": {
    "status": "resolved",
@@ -5986,7 +6157,8 @@
    "journal_abbr": "CMAJ",
    "volume": "198",
    "issue": "26",
-   "pages": "E992-E1001"
+   "pages": "E992-E1001",
+   "pmcid": "PMC13374707"
   },
   "42471097": {
    "status": "resolved",
@@ -6089,7 +6261,8 @@
    "journal_abbr": "Daru",
    "volume": "34",
    "issue": "2",
-   "pages": "56"
+   "pages": "56",
+   "pmcid": "PMC13451175"
   },
   "42566274": {
    "status": "resolved",
@@ -6118,7 +6291,8 @@
    "journal_abbr": "Eur J Clin Pharmacol",
    "volume": "82",
    "issue": "9",
-   "pages": "232"
+   "pages": "232",
+   "pmcid": "PMC13469376"
   },
   "42591121": {
    "status": "resolved",
@@ -6138,7 +6312,8 @@
    ],
    "journal_abbr": "Front Endocrinol (Lausanne)",
    "volume": "17",
-   "pages": "1902802"
+   "pages": "1902802",
+   "pmcid": "PMC13461399"
   },
   "42616235": {
    "status": "resolved",
@@ -6260,7 +6435,7 @@
    "title": "SGLT2 Inhibitors Reduce Heart Failure Hospitalization, Cardiovascular Death and Kidney Outcomes in Type 2 Diabetes: A Meta-Analysis of Randomized Controlled Trials.",
    "authors": "Elbataa A, Mansour A, Elazab A, Alabed A, Masood RJ",
    "journal": "Diabetes, obesity & metabolism",
-   "year": "2026",
+   "year": "2027",
    "doi": "10.1111/dom.71411",
    "n_authors": 16,
    "authors_6": [
@@ -6271,7 +6446,10 @@
     "Masood RJ",
     "Albogami AF"
    ],
-   "journal_abbr": "Diabetes Obes Metab"
+   "journal_abbr": "Diabetes Obes Metab",
+   "volume": "29",
+   "issue": "1",
+   "pages": "104-119"
   },
   "42929421": {
    "status": "resolved",
@@ -6312,7 +6490,8 @@
    ],
    "journal_abbr": "Front Endocrinol (Lausanne)",
    "volume": "17",
-   "pages": "1955431"
+   "pages": "1955431",
+   "pmcid": "PMC13713430"
   },
   "43000000": {
    "status": "resolved",

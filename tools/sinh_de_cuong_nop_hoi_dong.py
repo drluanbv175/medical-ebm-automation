@@ -2418,6 +2418,31 @@ _MUC_PHAN_TICH_BIEN_THE = frozenset({"mo_hinh", "phuong_phap_chinh", "tong_hop",
                                      "hoi_quy_trung_binh"})
 
 
+def _muc_phan_tich(bt: Dict[str, Any]) -> frozenset:
+    """Mục của biến thể in ở phần PHÂN TÍCH (qua bản chép §18 SAP) thay vì 4.1: tập chung + mục biến thể tự khai
+    `muc_phan_tich` (10/12/2026, tổng quan ô: chồng lấn, đánh giá chất lượng — PRIOR 2022 chấm ở phần phân tích)."""
+    return _MUC_PHAN_TICH_BIEN_THE | frozenset(bt.get("muc_phan_tich", ()))
+
+
+def dong_tieu_chuan_bien_the(n: "Nguon") -> List[str]:
+    """Dòng thêm vào 4.x.1 «Tiêu chuẩn lựa chọn» từ mục biến thể khai `muc_tieu_chuan_chon` (10/12/2026, tổng quan ô:
+    tiêu chí chọn tổng quan, định nghĩa tổng quan hệ thống, có/không đưa nghiên cứu gốc — PRIOR 2022 mục 5a, 5b, 8b chấm
+    ở phần tiêu chuẩn chọn). Không khai biến thể hoặc mục để trống ⇒ []."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ma = ma_bien_the(n)
+    if not ma:
+        return []
+    bt, k = BTTK.BIEN_THE[ma], BTTK.khoi(n.meta)
+    nhan = dict(bt.get("muc", ()))
+    dong: List[str] = []
+    for khoa in bt.get("muc_tieu_chuan_chon", ()):
+        if khoa in nhan and _co(k.get(khoa)):  # nhãn sổ là lời dặn PI — chỉ giữ phần tên mục (như khối 4.1)
+            ten_muc = re.sub(r",?\s*kèm nguồn$", "", nhan[khoa].split(":")[0]).strip()
+            dong.append(f"- {ten_muc}: {_cau(n.td.thay(str(k[khoa])))}")
+    return dong
+
+
 def _sap_co_muc_18(n: "Nguon") -> bool:
     return bool(muc_sap(getattr(n, "sap_text", "") or "").get(18))
 
@@ -2433,7 +2458,7 @@ def loc_muc_18_da_in(n: "Nguon", muc18: Sequence[Tuple[str, str]]) -> List[Tuple
         return list(muc18)
     bt = BTTK.BIEN_THE[ma]
     da_in = {"biến thể", BTTK._LY_DO[1].lower(), "chuẩn báo cáo của biến thể"}
-    da_in |= {nhan.lower() for khoa, nhan in bt.get("muc", ()) if khoa not in _MUC_PHAN_TICH_BIEN_THE}
+    da_in |= {nhan.lower() for khoa, nhan in bt.get("muc", ()) if khoa not in _muc_phan_tich(bt)}
     if co_mau_bien_the_dung(n):
         da_in |= {"cỡ mẫu theo thiết kế biến thể", "bộ tính của hệ tính lại (tools/co_mau_bien_the.py)"}
     ra: List[Tuple[str, str]] = []
@@ -2472,8 +2497,10 @@ def khoi_bien_the_thiet_ke(n: "Nguon") -> List[str]:
     for khoa, nhan in bt.get("muc", ()):
         if khoa == "tuong_quan" and co_mau_bien_the_dung(n):
             continue  # in ở đoạn cỡ mẫu (CONSORT-SW 7a) — không chép hai lần
-        if khoa in _MUC_PHAN_TICH_BIEN_THE and sap18:
+        if khoa in _muc_phan_tich(bt) and sap18:
             continue  # in ở phần phân tích qua bản chép §18 của SAP (`loc_muc_18_da_in`)
+        if khoa in bt.get("muc_tieu_chuan_chon", ()):
+            continue  # in ở 4.x.1 «Tiêu chuẩn lựa chọn» (`dong_tieu_chuan_bien_the`)
         v = _gia_tri(k.get(khoa))
         if v:  # nhãn sổ là lời dặn PI («…: chi tiết», «…, kèm nguồn») — đề cương chỉ giữ phần tên mục
             ten_muc = re.sub(r",?\s*kèm nguồn$", "", nhan.split(":")[0]).strip()
@@ -2634,6 +2661,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     # 04/12/2026 (CONSORT cụm/bậc thang mục 4a): thử nghiệm cụm có HAI bộ tiêu chuẩn — tiêu đề phải nói rõ bộ nào
     dong += [f"### 4.{so[0]}.1. Tiêu chuẩn lựa chọn" + (" người tham gia" if la_thu_nghiem_cum(n) else ""), ""]
     dong += [f"- {_cau(x)}" for x in _danh_sach(n.g1.get("inclusion_criteria") or n.s("population", "inclusion"))]
+    dong += dong_tieu_chuan_bien_the(n)
     dong += ["", f"### 4.{so[0]}.2. Tiêu chuẩn loại trừ", ""]
     dong += [f"- {_cau(x)}" for x in _danh_sach(n.g1.get("exclusion_criteria") or n.s("population", "exclusion"))]
     dong.append("")

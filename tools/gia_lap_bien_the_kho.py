@@ -514,6 +514,9 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
     kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
     kb["cat_ngang_chuoi_ca"] = _chuoi_ca(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 08/12/2026: chuỗi ca (độ chính xác)
+    # 10/12/2026 (YC-06): tổng quan ô — tái phân tích các thử nghiệm gốc duy nhất + chồng lấn (CCA), AMSTAR 2,
+    # PRIOR 2022
+    kb["tong_quan_o"] = _tong_quan_o(GL.KICH_BAN["tong_quan_gop"], vi)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
     kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
@@ -4891,3 +4894,295 @@ def _ho_so_chuoi_ca(goc: Dict[str, Any]) -> Dict[str, Any]:
                     "tỷ lệ và KTC 95% Wilson; cỡ mẫu theo độ chính xác."),
         "limitations": "Một cơ sở; không có nhóm so sánh; một mốc đánh giá (tuần 12); mất theo dõi"}
     return hs
+
+
+# ══ TỔNG QUAN Ô (tổng quan của các tổng quan hệ thống) ═══════════════════════════════════════════════════════════════
+#: Ba tổng quan hệ thống MÔ PHỎNG (nhãn hư cấu TQ-A/B/C) và năm tìm kiếm cuối của mỗi tổng quan: một thử nghiệm gốc
+#: (mã «TNxx-năm» của bộ sinh sr_ma) thuộc tổng quan khi năm công bố ≤ năm tìm cuối ⇒ ma trận trích dẫn tất định, không
+#: rút số ngẫu nhiên (không đổi số liệu mô phỏng của tổng quan gộp gốc).
+TONG_QUAN_O = {"cot": [["trong_tq_a", 2018], ["trong_tq_b", 2020], ["trong_tq_c", 2024]],
+               "nhan": {"trong_tq_a": "TQ-A (tìm tới 2018)", "trong_tq_b": "TQ-B (tìm tới 2020)",
+                        "trong_tq_c": "TQ-C (tìm tới 2024)"}}
+
+
+def _tong_quan_o(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """TỔNG QUAN Ô — tổng quan của các tổng quan hệ thống (10/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»: biến thể
+    umbrella_review phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Kế thừa tổng quan hệ thống và phân tích gộp SGLT2 ↔ nhập viện vì suy tim ở người đái tháo đường típ 2 (cùng mã đề
+    tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`). Đơn vị đưa vào là TỔNG QUAN HỆ THỐNG
+    (không tìm thêm nghiên cứu gốc); dữ liệu G5 là bảng các thử nghiệm gốc DUY NHẤT trích từ các tổng quan kèm ma trận
+    trích dẫn (cột 0/1 «có trong tổng quan X»). G6: tái phân tích gộp các thử nghiệm gốc duy nhất (không đếm trùng),
+    tỷ lệ phủ đã hiệu chỉnh CCA (Pieper 2014, PMID 24581293) và tái phân tích riêng tập thử nghiệm của từng tổng quan
+    (so kết luận giữa các tổng quan — PRIOR 2022 mục 22a). Chất lượng tổng quan: AMSTAR 2 (Shea 2017, PMID 28935701).
+    Khối `gate_params.G1.bien_the_thiet_ke` mã «umbrella_review» ⇒ chuẩn báo cáo PRIOR 2022 (PMID 35944924). Mọi số
+    liệu là MÔ PHỎNG; ba tổng quan đưa vào là nhãn hư cấu."""
+    ten = ("Thuốc ức chế SGLT2 và nhập viện vì suy tim ở người đái tháo đường típ 2 không có suy tim lúc đầu: tổng "
+           "quan ô các tổng quan hệ thống và phân tích gộp")
+    kb = _sao(tq, id_test="sr_ma_tong_quan_o", goc="tong_quan_gop", nen_g0_tu="tong_quan_gop",
+              mo_ta="Tổng quan ô — tái phân tích thử nghiệm gốc duy nhất, chồng lấn CCA, AMSTAR 2 (PRIOR 2022)",
+              tieu_de=ten, bien_the={"tong_quan_o": copy.deepcopy(TONG_QUAN_O)})
+    bo = list(kb["bien_so"]["bo_bien"])
+    bo = [(b[0], b[1], "RoB 2 — đánh giá chung (lấy từ tổng quan; đánh giá lại khi tổng quan báo thiếu)", *b[3:])
+          if b[0] == "rob2_tong" else b for b in bo]
+    bo += [(c, "yesno", f"Thử nghiệm có trong {TONG_QUAN_O['nhan'][c]}", "", "", "", "")
+           for c, _nam in TONG_QUAN_O["cot"]]
+    kb["bien_so"] = {"bo_bien": bo, "ma_tran": list(kb["bien_so"]["ma_tran"]) + [
+        ("1", f"Thử nghiệm có trong {TONG_QUAN_O['nhan'][c]}", "mo_ta", c, "nhi_phan", f"OV{i + 1}",
+         "Ma trận trích dẫn (hai người lập độc lập)", "§5 chồng lấn (CCA)")
+        for i, (c, _nam) in enumerate(TONG_QUAN_O["cot"])]}
+    g0, g1 = kb["pi"]["G0"], kb["pi"]["G1"]
+    g0.update({
+        "novelty_justification": vi("Đã có nhiều tổng quan hệ thống và phân tích gộp với tập thử nghiệm chồng lấn và "
+                                    "kết luận khác nhau về độ lớn lợi ích — chưa có tổng quan ô tổng hợp, đánh giá "
+                                    "chất lượng và đo mức chồng lấn của chúng"),
+        "registry_overlap_assessment": vi("Đã tra PROSPERO: chưa có tổng quan ô đăng ký trùng câu hỏi")})
+    muc_bt = {
+        "tieu_chi_tong_quan": (
+            "Đơn vị đưa vào là tổng quan hệ thống các thử nghiệm ngẫu nhiên (kèm phân tích gộp hay chỉ tổng hợp mô "
+            "tả); chỉ tổng hợp các tổng quan, không tìm thêm nghiên cứu gốc ngoài các tổng quan. Một tổng quan hệ "
+            "thống được định nghĩa là tổng quan có câu hỏi rõ, tìm kiếm có hệ thống ở ít nhất hai cơ sở dữ liệu, "
+            "tiêu chuẩn chọn định trước và đánh giá nguy cơ sai lệch của nghiên cứu gốc. Khi hai tổng quan chồng lấn "
+            "về quần thể, can thiệp, so sánh và kết cục (PICO), giữ lại tất cả tổng quan cho phần mô tả và đánh giá "
+            "chất lượng; tổng quan mới nhất, chất lượng cao nhất theo AMSTAR 2 được dùng làm nguồn chính khi diễn "
+            "giải"),
+        "chong_lan": (
+            "Nhận diện chồng lấn nghiên cứu gốc giữa các tổng quan bằng ma trận trích dẫn (mỗi dòng một thử nghiệm "
+            "gốc duy nhất, mỗi cột một tổng quan) do hai người lập độc lập; định lượng mức chồng lấn cho kết cục chính "
+            "bằng tỷ lệ phủ đã hiệu chỉnh (corrected covered area, CCA — Pieper 2014, PMID 24581293). Tái phân tích "
+            "gộp chỉ dùng mỗi thử nghiệm gốc một lần để không đếm trùng người tham gia; mức chồng lấn được trình bày "
+            "bằng bảng ma trận trích dẫn kèm CCA"),
+        "danh_gia_chat_luong": (
+            "Hai người đánh giá độc lập chất lượng phương pháp của từng tổng quan bằng AMSTAR 2 (Shea 2017, PMID "
+            "28935701), bất đồng do người thứ ba quyết định; bảng trình bày đánh giá AMSTAR 2 của từng tổng quan. "
+            "Nguy cơ sai lệch của các nghiên cứu gốc lấy từ tổng quan (RoB 2 do tổng quan báo); tự đánh giá lại bằng "
+            "RoB 2 khi tổng quan báo thiếu hoặc có sai sót, và bảng trình bày nguy cơ sai lệch của các nghiên cứu gốc "
+            "kèm nguồn (lấy từ tổng quan hay đánh giá lại). Sai lệch do báo cáo được xét ở mức tổng quan (AMSTAR 2 "
+            "mục 15) và ở mức nghiên cứu gốc (kiểm định Egger khi có ít nhất 10 thử nghiệm)"),
+        "mau_thuan": (
+            "Khi dữ liệu hoặc kết quả không thống nhất giữa các tổng quan (số biến cố, số người, ước lượng gộp), đối "
+            "chiếu với bài gốc của thử nghiệm và dùng số của bài gốc; khác biệt kết quả giữa các tổng quan được tái "
+            "phân tích riêng tập thử nghiệm của từng tổng quan và bàn luận nguyên nhân (thời điểm tìm, tiêu chuẩn "
+            "chọn, mô hình gộp)"),
+        "do_chac_chan": (
+            "Độ chắc chắn của bằng chứng cho từng kết cục đánh giá lại theo GRADE trên tái phân tích các thử nghiệm "
+            "gốc duy nhất; mức GRADE do từng tổng quan báo được lấy từ tổng quan và đặt cạnh để so")}
+    g1.update({
+        "design_rationale": vi("Đã có nhiều tổng quan hệ thống và phân tích gộp về cùng câu hỏi, chồng lấn thử "
+                               "nghiệm và khác nhau về độ lớn lợi ích — tổng quan ô tổng hợp các tổng quan, đánh giá "
+                               "chất lượng bằng AMSTAR 2, đo mức chồng lấn và tái phân tích các thử nghiệm gốc duy "
+                               "nhất"),
+        "objectives": ["Tổng hợp các tổng quan hệ thống và phân tích gộp về hiệu quả của thuốc ức chế SGLT2 lên nhập "
+                       "viện vì suy tim ở người đái tháo đường típ 2 không có suy tim lúc đầu, đánh giá chất lượng và "
+                       "mức chồng lấn của chúng"],
+        "research_question": ("Các tổng quan hệ thống và phân tích gộp về thuốc ức chế SGLT2 ở người đái tháo đường "
+                              "típ 2 không có suy tim lúc đầu cho thấy gì về nhập viện vì suy tim, với chất lượng và "
+                              "mức chồng lấn ra sao?"),
+        # «có hoặc không phân tích gộp» từng làm K18 bỏ bằng chứng PRISMA 5 (cụm «không phân tích» là lời «không
+        # cung cấp thông tin» của luật dùng chung) — câu của dữ liệu giả lập, sửa câu chứ không nới luật
+        "inclusion_criteria": ["Tổng quan hệ thống các thử nghiệm ngẫu nhiên có đối chứng, kèm phân tích gộp hay chỉ "
+                               "tổng hợp mô tả",
+                               "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc đầu",
+                               "So sánh thuốc ức chế SGLT2 với giả dược hoặc điều trị chuẩn",
+                               "Báo cáo nhập viện vì suy tim",
+                               "Không giới hạn ngôn ngữ, năm công bố hay tình trạng xuất bản"],
+        "exclusion_criteria": ["Tổng quan tường thuật không tìm kiếm có hệ thống",
+                               "Tổng quan chỉ gồm người suy tim lúc đầu",
+                               "Tổng quan gộp chung nghiên cứu quan sát với thử nghiệm mà không tách được"],
+        "information_sources": ["PubMed/MEDLINE", "Embase", "Cochrane Database of Systematic Reviews",
+                                "Epistemonikos", "PROSPERO"],
+        "search_strategy": ("Chiến lược tìm kết hợp MeSH và từ khoá cho thuốc ức chế SGLT2, ĐTĐ típ 2 và bộ lọc tổng "
+                            "quan hệ thống/phân tích gộp; báo cáo theo PRISMA-S"),
+        "study_selection_process": ("Hai người sàng lọc độc lập tiêu đề–tóm tắt rồi toàn văn các tổng quan; bất đồng "
+                                    "do người thứ ba quyết định"),
+        "estimand": {"population": "Người ĐTĐ típ 2 không suy tim lúc đầu trong các thử nghiệm gốc của các tổng quan",
+                     "treatment_condition": "SGLT2 so với giả dược hoặc điều trị chuẩn",
+                     "variable": "Nhập viện vì suy tim",
+                     "intercurrent_events_strategy": "Theo định nghĩa của từng thử nghiệm gốc (ITT)",
+                     "population_summary_measure": ("RR gộp tái phân tích trên các thử nghiệm gốc duy nhất (mô hình "
+                                                    "hiệu ứng ngẫu nhiên DerSimonian–Laird)")},
+        "background_problem": vi("Nhiều tổng quan hệ thống về thuốc ức chế SGLT2 và nhập viện vì suy tim cho ước "
+                                 "lượng khác nhau, chồng lấn thử nghiệm và chất lượng không đồng đều"),
+        "knowledge_gap": vi("Chưa có tổng hợp các tổng quan kèm đánh giá chất lượng và mức chồng lấn cho riêng người "
+                            "không có suy tim lúc đầu"),
+        "study_schema_timeline": ("Đăng ký PROSPERO → tìm tổng quan → sàng lọc → AMSTAR 2 → ma trận trích dẫn và CCA "
+                                  "→ trích thử nghiệm gốc → tái phân tích gộp → GRADE"),
+        "critical_to_quality": vi("Hai người đánh giá AMSTAR 2 và lập ma trận trích dẫn độc lập"),
+        "monitoring_plan": vi("Đối chiếu số liệu thử nghiệm với bài gốc khi các tổng quan báo không thống nhất"),
+        "bien_the_thiet_ke": {
+            "ma": "umbrella_review",
+            "ly_do": ("Câu hỏi đã có nhiều tổng quan hệ thống với kết luận khác nhau — tổng quan ô là thiết kế đúng để "
+                      "tổng hợp, đánh giá chất lượng và đo chồng lấn; tái phân tích các thử nghiệm gốc duy nhất tránh "
+                      "đếm trùng người tham gia"),
+            **muc_bt}})
+    kb["ho_so_tron_vong"] = _ho_so_tong_quan_o(kb["ho_so_tron_vong"])
+    return kb
+
+
+def _ho_so_tong_quan_o(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của tổng quan ô — sao từ hồ sơ tổng quan gộp, ghi đè phần nói về thiết kế."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "SGLT2 và nhập viện vì suy tim ở ĐTĐ típ 2: tổng quan ô"}
+    # PRISMA 2020 mục 16b: tổng quan đọc toàn văn có vẻ đạt tiêu chí nhưng bị loại — tổng quan THẬT, PMID và tác giả
+    # đầu tra PubMed 10/12/2026; lý do loại đọc từ phần Phương pháp của tóm tắt (quần thể chỉ gồm người suy tim)
+    hs["sang_loc_toan_van_loai"] = [
+        {"bao_cao": "Phân tích gộp EMPEROR-Reduced và DAPA-HF", "trich_dan": "Zannad và cộng sự 2020, PMID 32877652",
+         "nhom_ly_do": "Sai quần thể", "ly_do": "chỉ gộp thử nghiệm ở người suy tim phân suất tống máu giảm"},
+        {"bao_cao": "Phân tích gộp năm thử nghiệm SGLT2 ở suy tim",
+         "trich_dan": "Vaduganathan và cộng sự 2022, PMID 36041474", "nhom_ly_do": "Sai quần thể",
+         "ly_do": "chỉ gộp thử nghiệm ở người suy tim (mọi phân suất tống máu)"}]
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4.update({
+        r"dieu kien gop": ("Tái phân tích gộp các thử nghiệm gốc DUY NHẤT trích từ các tổng quan (mỗi thử nghiệm một "
+                           "lần, không đếm trùng) khi có ít nhất 2 thử nghiệm báo cùng kết cục và tương đồng lâm sàng"),
+        r"tong hop khi khong gop": ("Tổng hợp mô tả theo hướng dẫn SWiM: bảng đặc điểm, kết luận và AMSTAR 2 của "
+                                    "từng tổng quan, ma trận trích dẫn kèm CCA"),
+        r"kich ban cu the": ("Loại nghiên cứu nguy cơ sai lệch cao; Tái phân tích riêng tập thử nghiệm của từng tổng "
+                             "quan")})
+    hs["tra_loi_G4"] = list(tl4.items())
+    cot = [c for c, _nam in TONG_QUAN_O["cot"]]
+    # mục kế thừa tham số của mục chính: None ⇒ bộ ghép bỏ khoá (chồng lấn chỉ tính một lần ở §4)
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": ("RR gộp nhập viện vì suy tim tái phân tích trên các thử nghiệm gốc duy nhất (ngẫu nhiên DL) + RR "
+                   "cố định, τ², I²; ma trận trích dẫn và CCA"),
+         "tham_so": {"loai_dac_thu": "gop", "nhan_nghien_cuu": "study_id", "su_kien_can_thiep": "bien_co_can_thiep",
+                     "n_can_thiep": "n_can_thiep", "su_kien_chung": "bien_co_chung", "n_chung": "n_chung",
+                     "cot_tong_quan": cot}},
+        {"id": "NC_thuoc", "vai": "nhom_con", "sap_muc": "§7", "sap_neo": "Loại thuốc SGLT2",
+         "mo_ta": "Phân nhóm theo thuốc SGLT2 (gộp riêng từng thuốc, Q giữa nhóm)", "ke_thua": True,
+         "tham_so": {"phan_nhom": "thuoc_sglt2", "cot_tong_quan": None}},
+        {"id": "DN_co_dinh", "vai": "do_nhay", "sap_muc": "§9",
+         "sap_neo": "Hiệu ứng cố định so với hiệu ứng ngẫu nhiên",
+         "mo_ta": "RR gộp hiệu ứng cố định (nghịch đảo phương sai)", "ke_thua": True,
+         "tham_so": {"mo_hinh": "co_dinh", "cot_tong_quan": None}},
+        {"id": "DN_rob_thap", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Loại nghiên cứu nguy cơ sai lệch cao",
+         "mo_ta": "Loại thử nghiệm RoB 2 «cao»", "ke_thua": True,
+         "tham_so": {"loc": "rob2_tong != 3", "cot_tong_quan": None}},
+        *[{"id": f"TQ_{c[-1].upper()}", "vai": "do_nhay", "sap_muc": "§9",
+           "sap_neo": "Tái phân tích riêng tập thử nghiệm của từng tổng quan",
+           "mo_ta": f"Tái phân tích tập thử nghiệm của {TONG_QUAN_O['nhan'][c]}", "ke_thua": True,
+           "tham_so": {"loc": f"{c} == 1", "cot_tong_quan": None}} for c in cot]]
+    _ho_so_sau_g6_tong_quan_o(hs)
+    return hs
+
+
+def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
+    """Hồ sơ sau G6 (G6.5 → G10) của tổng quan ô — lời văn nói về TỔNG QUAN CÁC TỔNG QUAN: tái phân tích trên thử
+    nghiệm gốc duy nhất, chồng lấn (CCA — chỗ giữ {cca_pct}/{cca_muc} đọc từ engine), AMSTAR 2, chuẩn PRIOR 2022.
+    So sánh y văn giữ đúng bài thật đã dùng ở tổng quan gộp (Zelniker 2019, PMID 30424892)."""
+    import gia_lap_ho_so_sau_g6 as HS  # noqa: PLC0415 — tránh nhập vòng
+
+    moi = HS._ho_so(
+        ten_bai=("Thuốc ức chế SGLT2 và nhập viện vì suy tim ở người đái tháo đường típ 2: tổng quan ô các tổng "
+                 "quan hệ thống và phân tích gộp"),
+        thiet_ke="Tổng quan ô (tổng quan của các tổng quan hệ thống)",
+        bang=[
+            HS._dong("Nhập viện vì suy tim — thử nghiệm gốc duy nhất", "RR gộp (ngẫu nhiên, DerSimonian–Laird)",
+                     "rr_gop", "G6", "Giảm khoảng một phần ba nguy cơ tương đối"),
+            HS._dong("Nhập viện vì suy tim — thử nghiệm gốc duy nhất", "RR gộp (cố định)", "rr_gop_co_dinh", "G6",
+                     "Gần trùng mô hình ngẫu nhiên"),
+            *[HS._dong(f"Tái phân tích tập thử nghiệm của {TONG_QUAN_O['nhan'][c]}", "RR gộp (ngẫu nhiên)", "rr_gop",
+                       f"G6_TQ_{c[-1].upper()}", "Cùng chiều với kết quả trên tập thử nghiệm gốc duy nhất")
+              for c, _nam in TONG_QUAN_O["cot"]],
+        ],
+        muc=(
+            ("{so_tong_quan} tổng quan đưa vào chứa {so_tn_goc} thử nghiệm gốc duy nhất ({so_luot_dua_vao} lượt đưa "
+             "vào); mức chồng lấn theo CCA là {cca_pct}% («{cca_muc}»), nên kết quả của từng tổng quan không độc "
+             "lập với nhau. Tái phân tích gộp {k} thử nghiệm gốc duy nhất (mỗi thử nghiệm một lần) cho RR nhập viện "
+             "vì suy tim {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}); I² {i2_pct}%, τ² {tau2}. Về ý nghĩa lâm "
+             "sàng, mức giảm khoảng một phần ba nguy cơ tương đối là đáng kể; nguy cơ tuyệt đối phụ thuộc nguy cơ "
+             "nền của từng nhóm người bệnh."),
+            ("Chiều và độ lớn phù hợp với phân tích gộp 3 thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và "
+             "cộng sự (2019): SGLT2i giảm tử vong tim mạch hoặc nhập viện vì suy tim với HR 0,77 (KTC 95% 0,71–0,84), "
+             "lợi ích tương tự dù có hay không tiền sử suy tim (PMID 30424892). Kết cục khác nhau (gộp so với riêng "
+             "nhập viện vì suy tim); tác giả " + HS._KC_TRUNG + ". Ba tổng quan đưa vào cho kết luận cùng chiều; "
+             "khác biệt về độ chính xác giữa các tổng quan chủ yếu do tổng quan tìm muộn hơn có thêm thử nghiệm."),
+            ("Điểm mạnh: tái phân tích trên thử nghiệm gốc duy nhất nên không đếm trùng người tham gia, đo chồng lấn "
+             "bằng ma trận trích dẫn và CCA, hai người đánh giá AMSTAR 2 độc lập, kiểm chéo R (metafor) và SPSS khớp. "
+             "Hạn chế: tổng quan ô chỉ phủ thử nghiệm mà các tổng quan đã tìm được — thử nghiệm công bố sau lần tìm "
+             "của tổng quan mới nhất không có mặt; nguy cơ sai lệch của thử nghiệm gốc phần lớn lấy từ các tổng quan; "
+             "mức chồng lấn cao làm các tổng quan không phải nguồn chứng cứ độc lập."),
+            ("Hàm ý cho thực hành: chứng cứ tổng hợp từ các tổng quan ủng hộ cân nhắc SGLT2i ở người đái tháo đường "
+             "típ 2 có nguy cơ tim mạch để giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: cập nhật "
+             "khi có tổng quan mới và đánh giá lại mức chắc chắn GRADE cho từng kết cục."),
+        ),
+        tra_loi_g7=HS._tra_loi_g7(
+            ket_qua=("{so_tong_quan} tổng quan chứa {so_tn_goc} thử nghiệm gốc duy nhất (CCA {cca_pct}%, «{cca_muc}»); "
+                     "tái phân tích {k} thử nghiệm: SGLT2i giảm nhập viện vì suy tim với RR {rr_gop} (KTC 95% "
+                     "{rr_gop_duoi}–{rr_gop_tren}); I² {i2_pct}%."),
+            ket_luan=("Các tổng quan hệ thống thống nhất rằng ở người đái tháo đường típ 2 không có suy tim lúc đầu, "
+                      "SGLT2i giảm nhập viện vì suy tim khoảng một phần ba."),
+            ket_cuc_phu=("Kết cục phụ (tử vong tim mạch; biến cố thận) chưa tổng hợp ở đợt này — báo cáo riêng theo "
+                         "đề cương PROSPERO"),
+            du_lieu_thieu="Tổng hợp ở cấp tổng quan và thử nghiệm — không có dữ liệu thiếu cấp cá nhân (khớp SAP §6)",
+            giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "
+                        "quan ô này không đánh giá cơ chế"),
+            diem_manh=("Hai người đánh giá AMSTAR 2 và trích dữ liệu độc lập; ma trận trích dẫn và CCA; kiểm chéo R "
+                       "(metafor) và SPSS khớp"),
+            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892); tác giả " + HS._KC_TRUNG,
+            mesh=("Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Systematic "
+                  "Reviews as Topic; Meta-Analysis"),
+        ),
+        ly_do=("Tìm tổng quan ở nhiều nguồn, AMSTAR 2 từng tổng quan, ma trận trích dẫn và CCA {cca_pct}%; RR gộp "
+               "trên thử nghiệm gốc duy nhất {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}) kiểm chéo metafor khớp. "
+               "Cần bàn rõ hơn khác biệt giữa các tổng quan và sai lệch báo cáo ở hai mức."),
+        gop_y=[
+            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Kết quả — chồng lấn", "Trình bày ma trận trích dẫn kèm CCA cho từng kết cục (PRIOR 2022 mục 17)"),
+            ("Bàn luận — khác biệt giữa các tổng quan", "Bàn khác biệt kết quả giữa các tổng quan và lý do (PRIOR "
+                                                        "2022 mục 22a)"),
+        ],
+        cau_hoi=["Các tổng quan có định nghĩa nhập viện vì suy tim thống nhất không?",
+                 "Khi một thử nghiệm có số liệu khác nhau giữa hai tổng quan, nhóm đã đối chiếu với bài gốc chưa?"],
+        checklist=("PRIOR 2022", "25/27 mục (93%)",
+                   "mục 13 (sai lệch báo cáo ở mức tổng quan và thử nghiệm gốc), mục 22a (khác biệt kết quả giữa các "
+                   "tổng quan)"),
+        dac_ta=HS._dac_ta_g10(
+            team=("Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, 2 người sàng lọc, trích dữ liệu và đánh giá "
+                  "AMSTAR 2 độc lập"),
+            budget="Kinh phí đơn vị cấp cho truy cập toàn văn và phân tích",
+            bias_risks=("Chồng lấn thử nghiệm gốc giữa các tổng quan; tổng quan chất lượng thấp; sai lệch công bố ở "
+                        "mức tổng quan và thử nghiệm gốc"),
+            bias_controls=("Tái phân tích trên thử nghiệm gốc duy nhất; ma trận trích dẫn và CCA; AMSTAR 2 do hai "
+                           "người độc lập; đối chiếu bài gốc khi số liệu giữa các tổng quan không khớp"),
+            timeline=("8 tháng: đăng ký PROSPERO và tìm 1 tháng; sàng lọc, trích và AMSTAR 2 trong 3 tháng; phân tích "
+                      "2 tháng; viết và công bố 2 tháng"),
+            literature_review=("Zelniker 2019 (PMID 30424892) gộp 3 thử nghiệm kết cục tim mạch; nhiều tổng quan sau "
+                               "đó lặp lại câu hỏi với tập thử nghiệm chồng lấn nhau, cần tổng hợp ở mức tổng quan"),
+            theoretical_framework_not_applicable=("Tổng quan ô chứng cứ can thiệp — không dựa trên khung lý thuyết"),
+            literature_consensus="Các tổng quan nhất quán rằng SGLT2i giảm nhập viện vì suy tim",
+            literature_disagreements=("Các tổng quan khác nhau về tập thử nghiệm đưa vào và độ chính xác của ước lượng "
+                                      "gộp"),
+            summary=("Bối cảnh: nhiều tổng quan hệ thống về SGLT2i và nhập viện vì suy tim có tập thử nghiệm chồng "
+                     "lấn. Mục tiêu: tổng hợp các tổng quan và tái phân tích trên thử nghiệm gốc duy nhất ở người đái "
+                     "tháo đường típ 2. Phương pháp: tổng quan ô theo PRIOR 2022, AMSTAR 2, ma trận trích dẫn và CCA, "
+                     "gộp RR bằng mô hình ngẫu nhiên DerSimonian–Laird."),
+            pilot="Thử chiến lược tìm và phiếu trích trên 2 tổng quan đã biết",
+            safety_plan="Không có người tham gia — tổng quan dữ liệu đã công bố",
+            limitations=("Chỉ phủ thử nghiệm các tổng quan đã tìm được; nguy cơ sai lệch thử nghiệm gốc phần lớn lấy "
+                         "từ tổng quan; chồng lấn cao; khác biệt kết quả giữa các tổng quan (thời điểm tìm, tiêu chuẩn "
+                         "chọn, mô hình gộp) sẽ được bàn luận nguyên nhân"),
+            search_strings_full=('PubMed: ("Sodium-Glucose Transporter 2 Inhibitors"[MeSH] OR gliflozin*[tiab]) AND '
+                                 '("Heart Failure"[MeSH] OR "heart failure"[tiab]) AND ("Diabetes Mellitus, Type '
+                                 '2"[MeSH] OR "type 2 diabetes"[tiab]) AND (systematic review[pt] OR meta-analysis[pt] '
+                                 'OR "systematic review"[tiab]); không giới hạn ngôn ngữ; câu lệnh tương ứng cho '
+                                 'Embase, Cochrane Database of Systematic Reviews, Epistemonikos và PROSPERO'),
+            rob_assessment_process=("AMSTAR 2 cho từng tổng quan; hai người đánh giá độc lập, bất đồng do người thứ ba "
+                                    "quyết định; RoB 2 của thử nghiệm gốc lấy từ tổng quan, đánh giá lại khi thiếu "
+                                    "hoặc sai sót"),
+            protocol_amendment_plan=("Mọi sửa đổi quan trọng của đề cương (tiêu chuẩn chọn tổng quan, kết cục, cách xử "
+                                     "lý chồng lấn) được cập nhật trên PROSPERO trước khi áp dụng, ghi vào nhật ký "
+                                     "sửa đổi kèm ngày và lý do, và báo cáo trong bài tổng quan ô"),
+        ),
+    )
+    moi["tra_loi_G7"] = [*moi["tra_loi_G7"], (
+        r"^limitations$", "Chỉ phủ thử nghiệm các tổng quan đã tìm được; nguy cơ sai lệch thử nghiệm gốc phần lớn lấy "
+                          "từ tổng quan; mức chồng lấn giữa các tổng quan cao.")]
+    # PRIOR 2022 mục 18a: mức AMSTAR 2 của TỪNG tổng quan là phán đoán của hai người đánh giá — lời khai tác giả G7
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "review_quality_ratings": (
+        "; ".join(f"{TONG_QUAN_O['nhan'][c]}: {m}" for (c, _nam), m in zip(TONG_QUAN_O["cot"],
+                                                                          ("thấp", "trung bình", "cao")))
+        + " (AMSTAR 2, hai người đánh giá độc lập)")}
+    for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
+        hs[k] = moi[k]

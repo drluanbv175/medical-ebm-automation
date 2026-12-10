@@ -931,6 +931,19 @@ def _kich_ban_kho() -> Dict[str, Dict[str, Any]]:
     return {**BTK.kich_ban_kho(), **GCT.kich_ban_chan_thuc()}
 
 
+def _ma_tran_trich_dan(rows: List[Dict[str, Any]], spec: Mapping[str, Any]) -> None:
+    """Tổng quan ô (10/12/2026, YC-06): ma trận trích dẫn MÔ PHỎNG — cột 0/1 «thử nghiệm có trong tổng quan X»; thử
+    nghiệm thuộc tổng quan khi năm công bố (trong mã «TNxx-năm») ≤ năm tìm cuối của tổng quan. Tất định, không rút số
+    ngẫu nhiên. Tổng quan cuối phải phủ mọi thử nghiệm (đơn vị dữ liệu của tổng quan ô là thử nghiệm CÓ trong ít nhất
+    một tổng quan) — khai sai ⇒ dừng ngay, không sinh dữ liệu trái định nghĩa."""
+    for r in rows:
+        nam = int(str(r["study_id"]).rsplit("-", 1)[-1])
+        for cot, nam_tim in spec["cot"]:
+            r[cot] = 1 if nam <= int(nam_tim) else 0
+        if not any(r[c] for c, _n in spec["cot"]):
+            raise ValueError(f"tổng quan ô: thử nghiệm {r['study_id']} không thuộc tổng quan nào")
+
+
 def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any], n: int,
                  seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
     """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng."""
@@ -955,6 +968,8 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
                          "n_can_thiep": n1, "bien_co_can_thiep": int(round(n1 * p0 * rng.uniform(0.6, 0.85))),
                          "n_chung": n0, "bien_co_chung": int(round(n0 * p0)),
                          "theo_doi_thang": round(rng.uniform(18, 50), 1), "rob2_tong": rng.choice((1, 1, 2))})
+        if bien_the and bien_the.get("tong_quan_o"):
+            _ma_tran_trich_dan(rows, bien_the["tong_quan_o"])
         return rows
     p0 = float(g3.get("p0") or g3.get("prevalence") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
@@ -3028,6 +3043,14 @@ class TronVong:
                 # 23/11/2026 (chốt «điền sai kiểu» Q4): số thực nguyên («41.0») in dạng số nguyên «41»
                 gt[k] = (self._so_vn(v, 1) if isinstance(v, float) and not v.is_integer()
                          else int(v) if isinstance(v, float) else v)
+        # 10/12/2026 (YC-06 tổng quan ô): độ chồng lấn thử nghiệm gốc giữa các tổng quan (CCA, Pieper 2014) — đọc
+        # thẳng khoá engine ghi ở phân tích gộp có ma trận trích dẫn; không có ma trận ⇒ không có khoá (lời văn tổng
+        # quan ô dùng chỗ giữ này sẽ KeyError — lộ ngay, không điền rỗng)
+        cl = dt.get("chong_lan") or {}
+        if isinstance(cl.get("cca_pct"), (int, float)):
+            gt.update({"cca_pct": self._so_vn(float(cl["cca_pct"]), 1), "cca_muc": cl.get("muc"),
+                       "so_tong_quan": cl.get("so_tong_quan"), "so_tn_goc": cl.get("so_nghien_cuu_goc"),
+                       "so_luot_dua_vao": cl.get("tong_luot_dua_vao")})
         for i, cd in enumerate(dt.get("chu_de") or [], 1):
             gt[f"chu_de_{i}_ten"] = cd.get("chu_de")
             gt[f"chu_de_{i}_n"] = cd.get("n")
