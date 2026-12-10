@@ -594,7 +594,7 @@
   {
    "cong_khung": "G1",
    "ten": "AI tìm Research Gap",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/run_g0_auto.py",
@@ -622,7 +622,7 @@
     "tests/test_kiem_tong_quan_g0_api_20261118.py",
     "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "10/12/2026: engine AI tự đọc tóm tắt G0 và đề xuất khoảng trống ĐÃ CÓ (engine_khoang_trong ai — máy kiểm lại mọi PMID trong câu trả lời; test bằng khách giả) nhưng CHƯA chạy thật lượt nào: tích hợp đọc câu trả lời tự do của mô hình phải chạy thật ≥1 lượt trước khi khai CO (bài học 17/11) — lượt đầu chi Claude API, cần bác sĩ duyệt (ước tính chạy khô ≈0,20 USD BTM + ≈0,16 USD C1a)"
+   "gioi_han": "10/12/2026: engine_khoang_trong ai đã CHẠY THẬT một lượt trên hai đề tài (bác sĩ duyệt chi: «YC-17 duyệt A»): C1a 56 bài · 40.520 token vào + 1.291 ra ≈ 0,09 USD; BTM 80 bài · 66.867 + 1.385 ≈ 0,15 USD; câu trả lời đúng khuôn, 9/9 khoảng trống có căn cứ trong tập bài đã giao (máy kiểm lại mọi định danh). Là TƯ VẤN của máy — không mở/chặn cổng; mục đề xuất thêm và độ lệch mức tính mới chuyển PI xem; mỗi lượt sau vẫn tính phí API."
   },
   {
    "cong_khung": "G1",
@@ -646,7 +646,7 @@
     "tests/test_g0_tong_hop_bien_ban_20261010.py",
     "tests/test_engine_yc17_20261210.py"
    ],
-   "gioi_han": "10/12/2026: điểm tính mới 0–100 tất định KT1–KT5 từ bảng G0-T3/T4 (nguồn chỉ lấy được một phần phải có ghi chú trạng thái nguồn); phần AI tự đọc y văn dùng chung engine «AI tìm Research Gap» — chưa chạy thật lượt nào."
+   "gioi_han": "10/12/2026: điểm tính mới 0–100 tất định KT1–KT5 từ bảng G0-T3/T4 (nguồn chỉ lấy được một phần phải có ghi chú trạng thái nguồn); phần AI tự đọc y văn dùng chung engine «AI tìm Research Gap» — đã chạy thật một lượt 10/12/2026 (mức tính mới AI so với agent: C1a «gần», BTM «khớp»)."
   },
   {
    "cong_khung": "G2",
