@@ -99,6 +99,9 @@ def test_truc_khong_co_phep_do_rieng_la_chua_do():
     assert any(x.startswith("dao_duc:") and "không có phép đo nào áp dụng" in x for x in kq["chua_do"])
     # QMS/trích dẫn/nhất quán đi kèm KHÔNG tính là phép đo riêng của trục
     assert kq["nam"]["chat_luong"]["ket"] == CK.DAT
+    # ma trận «không đo được» là phép đo ĐI KÈM — không lấp chỗ trống: trục vẫn phải nêu «không có phép đo nào»
+    kq3 = _nam("G8", NT5.tk_dat("G8"), mt={"o": None}, cau_hinh={"bo_sung": {}})
+    assert any(x.startswith("dao_duc:") and "không có phép đo nào áp dụng" in x for x in kq3["chua_do"])
 
 
 def test_nguyen_tac_do_la_chua_dat_phan_chieu_khong_lap_ly_do():
@@ -166,6 +169,13 @@ def test_o_ma_tran_cua_khau_theo_cot():
 def test_qms_cua_ba_truc_vao_truc_chat_luong():
     kq = _nam("G4", NT5.tk_dat("G4"), khac=_khac(ba_do=["sổ khoá: G4 bị sửa sau khoá"]))
     assert kq["nam"]["chat_luong"]["ket"] == CK.CHUA_DAT
+    # dòng QMS đứng tên trong phép đo của trục chất lượng (khoá đề tài in tên nguồn đỏ) — không chỉ nhờ NTC-XN
+    qms = [x for x in kq["nam"]["chat_luong"]["phep_do"] if x["nguon"].startswith("QMS")]
+    assert [x["tt"] for x in qms] == ["do"] and "sổ khoá" in qms[0]["ghi"]
+    ntc_khong_xn = {**NTC_THAT, "nguyen_tac_xuyen_cong": []}
+    kq2 = CK.truc_nam_truc("G4", NT5.tk_dat("G4"), {"o": {}}, _khac(ba_do=["sổ khoá: G4 bị sửa sau khoá"]),
+                           ntc=ntc_khong_xn, cau_hinh=CH_THAT)
+    assert kq2["nam"]["chat_luong"]["ket"] == CK.CHUA_DAT
 
 
 # ───────────────────────────────────────────────────────────────────────────── danh_gia
