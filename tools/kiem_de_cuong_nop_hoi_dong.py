@@ -246,9 +246,10 @@ def loi_k8(md: str) -> List[str]:
 # Phản biện máy đề cương BTM bắt «(15,32% đến 31,1%)» trong tổng quan: hai nghiên cứu trong nước có thật nhưng KHÔNG nằm
 # trong danh mục tài liệu tham khảo của đề cương, câu chỉ mang [11] ở MỆNH ĐỀ SAU dấu «;» nên người đọc tưởng có
 # nguồn.
-# 10/12/2026 (YC-06, trọn vòng tổng quan ô): «TỔNG QUAN» chỉ khi đề mục BẮT ĐẦU bằng nó (chương «3. TỔNG QUAN TÀI LIỆU»,
-# mục «1.2. Tổng quan về…») — đề mục kết quả «5.2. Kết quả theo mục tiêu 1: Tổng hợp các tổng quan hệ thống…» từng bị coi
-# là phần tổng quan tài liệu nên ghi chú bảng GRADE «cao, trung bình, thấp, rất thấp» bị K15 báo thiếu nguồn
+# 10/12/2026 (YC-06, trọn vòng tổng quan ô): «TỔNG QUAN» chỉ khi đề mục BẮT ĐẦU bằng nó (chương «3. TỔNG QUAN TÀI
+# LIỆU», mục «1.2. Tổng quan về…») — đề mục kết quả «5.2. Kết quả theo mục tiêu 1: Tổng hợp các tổng quan hệ
+# thống…» từng bị coi là phần tổng quan tài liệu nên ghi chú bảng GRADE «cao, trung bình, thấp, rất thấp» bị K15 báo
+# thiếu nguồn
 _PHAN_CHUNG_CU_RE = re.compile(
     r"ĐẶT VẤN ĐỀ|BÀN LUẬN|^\**(?:CHƯƠNG\s+[\dIVX]+\.?\s*[:.\-–]?\s*)?(?:[\dIVX]+(?:\.\d+)*\.?\s+)?TỔNG QUAN", re.I)
 _SO_KET_QUA_RE = re.compile(
