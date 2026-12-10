@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "Khoá HỆ THỐNG — điều kiện (9) kiểm cuối năm trục (bác sĩ 10/12/2026): khoa_he_thong.dieu_kien_nam_truc, do_nam_truc_rieng, chuan_khoa.phu_nam_truc.",
+ "dot_bien": [
+  {
+   "ma": "KHT9-TRONG-BANG",
+   "chot": "[khoá hệ thống] (9) năm trục nằm trong bảng điều kiện",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    (\"nam_truc\", \"(9) Kiểm cuối năm trục của hệ thống (khoa học · đạo đức · chất lượng · truy vết · tái lập)\"),\n",
+   "moi": "    # (9) bỏ khỏi bảng điều kiện\n",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-KHONG-RIENG",
+   "chot": "[khoá hệ thống] trục không có phép đo riêng ⇒ ⚪",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "(CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else XANH)",
+   "moi": "(CHUA_DO_TT if CHUA_DO_TT in tts else XANH)",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-PHAN-CHIEU",
+   "chot": "[khoá hệ thống] điều kiện (1)–(8) phản chiếu vào trục cùng nghĩa",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "pc = {k: dk[k][\"tt\"] for k in PHAN_CHIEU_TRUC[t] if k in dk}",
+   "moi": "pc = {}",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-TT-LA",
+   "chot": "[khoá hệ thống] trạng thái lạ của phép đo ⇒ ⚪",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "if x.get(\"tt\") not in (XANH, DO, CHUA_DO_TT):",
+   "moi": "if False:",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-VANG",
+   "chot": "[khoá hệ thống] nguồn đo năm trục vắng ⇒ ⚪",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "dk[\"nam_truc\"] = _do(\"nam_truc\", CHUA_DO_TT, [\"nguồn đo năm trục vắng",
+   "moi": "dk[\"nam_truc\"] = _do(\"nam_truc\", XANH, [\"nguồn đo năm trục vắng",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-KHONG-DICT",
+   "chot": "[khoá hệ thống] phép đo năm trục không đọc được ⇒ ⚪",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "return _do(\"nam_truc\", CHUA_DO_TT, [\"không đọc được phép đo năm trục của hệ\"])",
+   "moi": "return _do(\"nam_truc\", XANH, [\"không đọc được phép đo năm trục của hệ\"])",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-DANH-GIA",
+   "chot": "[khoá hệ thống] danh_gia chấm điều kiện (9) từ phép đo",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "dk[\"nam_truc\"] = loi or dieu_kien_nam_truc(v, dk)",
+   "moi": "dk[\"nam_truc\"] = loi or _do(\"nam_truc\", XANH, [])",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-KHUNG",
+   "chot": "[khoá hệ thống] khung năm trục thiếu cổng ⇒ 🔴",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "DO if thieu else XANH,",
+   "moi": "XANH,",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-KHUNG-HONG",
+   "chot": "[khoá hệ thống] khung năm trục hỏng ⇒ ⚪ mọi trục",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "phu = {t: _phep(\"khung năm trục ở 11 cổng\", CHUA_DO_TT,",
+   "moi": "phu = {t: _phep(\"khung năm trục ở 11 cổng\", XANH,",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-QC",
+   "chot": "[khoá hệ thống] Q1–Q8 chưa đạt ⇒ trục khoa học không xanh",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "tt = (DO if any(x.get(\"trang_thai\") in (LQ.LOI, LQ.VIEC) for x in xau) else CHUA_DO_TT) if xau else XANH",
+   "moi": "tt = XANH",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-ED1",
+   "chot": "[khoá hệ thống] YC-22 tắt ⇒ trục đạo đức 🔴",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "if GC.ed1_bat_buoc():",
+   "moi": "if True:",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-HIEN-CHUONG",
+   "chot": "[khoá hệ thống] hiến chương gãy truy nguyên ⇒ trục truy vết không xanh",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "DO if loi else (CHUA_DO_TT if chua else XANH),",
+   "moi": "XANH,",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-VET",
+   "chot": "[khoá hệ thống] chuỗi vết kiểm toán bị sửa ⇒ 🔴",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "XANH if nguyen else DO",
+   "moi": "XANH",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-LOCK",
+   "chot": "[khoá hệ thống] gói chưa ghim phiên bản ⇒ trục tái lập 🔴",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "lech = [d for d in dong if \"==\" not in d and \" @ \" not in d]",
+   "moi": "lech = []",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-LOCK-VANG",
+   "chot": "[khoá hệ thống] thiếu requirements.lock ⇒ 🔴",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "return _phep(f\"{TEP_LOCK} ghim phiên bản\", DO, [f\"không có {TEP_LOCK}",
+   "moi": "return _phep(f\"{TEP_LOCK} ghim phiên bản\", XANH, [f\"không có {TEP_LOCK}",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-KHOI-AGENT",
+   "chot": "[khoá hệ thống] khối agent lệch bộ sinh ⇒ 🔴",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "lech = [p.name for p, cu, moi in kh if cu != moi]",
+   "moi": "lech = []",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-BAN-KE",
+   "chot": "[khoá hệ thống] bản kê agent lệch ⇒ 🔴",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    if r.returncode == 0:\n        return _phep(\"bản kê agent",
+   "moi": "    if True:\n        return _phep(\"bản kê agent",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-AN-TOAN",
+   "chot": "[khoá hệ thống] một phép đo hỏng ⇒ ⚪ riêng phép đó",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "return _phep(nguon, CHUA_DO_TT, [f\"phép đo hỏng",
+   "moi": "return _phep(nguon, XANH, [f\"phép đo hỏng",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-GOC-KHAC",
+   "chot": "[khoá hệ thống] --goc khác đo bằng công cụ của chính repo đó",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    if not cung_repo(goc):\n        return json_tu_repo(goc, [\"tools/khoa_he_thong.py\", \"nam-truc-rieng\"",
+   "moi": "    if False:\n        return json_tu_repo(goc, [\"tools/khoa_he_thong.py\", \"nam-truc-rieng\"",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-NGUON",
+   "chot": "[khoá hệ thống] nguồn đo thật nối dây năm trục",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "\"bang_ke\": _bang_ke_that, \"nam_truc\": do_nam_truc_rieng}",
+   "moi": "\"bang_ke\": _bang_ke_that}",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT9-PHU-BO-SUNG",
+   "chot": "[chuẩn khoá] khung năm trục đếm tiêu chí bổ sung",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "phu[g][t] += [f\"tiêu chí {b.get('tieu_chi')}\" for b in ds if isinstance(b, dict)]",
+   "moi": "phu[g][t] += []",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  }
+ ]
+}

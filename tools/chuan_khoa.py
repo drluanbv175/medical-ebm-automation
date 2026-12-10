@@ -393,6 +393,24 @@ def doc_nam_truc(tep: Path = TEP_NAM_TRUC) -> Dict[str, Any]:
     return d
 
 
+def phu_nam_truc(ntc: Dict[str, Any], cau_hinh: Dict[str, Any]) -> Dict[str, Dict[str, List[str]]]:
+    """KHUNG khai báo năm trục — {cổng: {trục: [phép đo RIÊNG đã khai]}}: nguyên tắc cổng/xuyên cổng gắn nhãn của trục
+    + tiêu chí bổ sung `config/nam_truc_khoa.json`. Ô rỗng = trục của cổng đó chưa có phép đo nào (khoá hệ thống đọc
+    bảng này — `khoa_he_thong.py` điều kiện (9))."""
+    phu: Dict[str, Dict[str, List[str]]] = {}
+    xn = list(ntc.get("nguyen_tac_xuyen_cong") or [])
+    for g in Q.CONG:
+        phu[g] = {t: [] for t, _ in NAM_TRUC}
+        for nt in list(((ntc.get("cong") or {}).get(g)) or []) + xn:
+            for t in {truc_cua_nhan(x) for x in nt.get("chung") or []}:
+                if t in phu[g]:
+                    phu[g][t].append(f"nguyên tắc {nt.get('ma')}")
+        for t, ds in ((cau_hinh.get("bo_sung") or {}).get(g) or {}).items():
+            if t in phu[g]:
+                phu[g][t] += [f"tiêu chí {b.get('tieu_chi')}" for b in ds if isinstance(b, dict)]
+    return phu
+
+
 def _tt_tieu_chi(ma: str, st: Optional[str], co_dieu_kien: Sequence[str]) -> Tuple[str, str]:
     """Trạng thái MỘT tiêu chí bộ chấm ⇒ (dat · do · chua_do · cho_nguoi · kad, ghi chú)."""
     if st == "PASS":
