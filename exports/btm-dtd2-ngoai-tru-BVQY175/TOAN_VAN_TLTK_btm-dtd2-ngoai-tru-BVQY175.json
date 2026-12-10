@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "luc": "2026-12-04T17:24:48",
+  "luc": "2026-12-10T13:57:04",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md"
@@ -737,6 +737,68 @@
       "toan_van": true,
       "nguon": "endnote",
       "tep": null,
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "doi:10.1111/dme.14286",
+        "pmid:32124488"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-32124488_CHR.pdf",
+      "lan_da_thu": [
+        {
+          "lan": "truy_cap_mo",
+          "ngay": "2026-12-10",
+          "ket_qua": "--gom-toan-van (Unpaywall theo DOI): không có bản truy cập mở hợp lệ"
+        }
+      ]
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:30579710"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-30579710_UPW.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:31908789"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-31908789_BANIN.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:39855535"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-39855535_CHR.pdf",
+      "lan_da_thu": []
+    },
+    {
+      "so": -1,
+      "tai_lieu": "LUAN_CU_G0",
+      "khoa": [
+        "pmid:41158577"
+      ],
+      "toan_van": true,
+      "nguon": "kho_toan_van",
+      "tep": "PMID-41158577_BANIN.pdf",
       "lan_da_thu": []
     }
   ]

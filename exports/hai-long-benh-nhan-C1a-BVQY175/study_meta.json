@@ -35,7 +35,7 @@
       "novelty_justification": "Tính mới ở mức «nhân rộng có kiểm chứng» (replication vào bối cảnh mới). Không mới về chủ đề: đã có khảo sát tại Việt Nam, kể cả tại khoa khám theo yêu cầu và tại bệnh viện quân y (PMID 42625778; doi:10.52163/yhc.v67icd5.5018; doi:10.52163/yhc.v64i1.573). Giá trị nằm ở: dữ liệu nền tại chính Khoa C1a để cải tiến chất lượng và đối chiếu các kỳ sau; gắn mức hài lòng với thời gian chờ lấy từ mốc HIS thay vì tự báo hoặc bấm giờ (thời gian chờ từ HIS đơn thuần đã có — PMID 28690831; PMID 29915440); ước lượng ICC theo bàn khám trong một khoa (phân tích đa mức cấp cơ sở y tế/tỉnh đã có — PMID 34017606); kiểm định cấu trúc lĩnh vực có bổ sung chi phí (đề cương §3.5). Trong phạm vi đã tra (PubMed tới 2026-10-17, Europe PMC, Crossref tiếng Việt — §7 G0_TIM_BO_SUNG_PRISMA_S), đã có khảo sát hài lòng ngoại trú tại khoa khám theo yêu cầu (doi:10.52163/yhc.v67icd5.5018), tại bệnh viện quân y (doi:10.52163/yhc.v64i1.573) và tại BV Quân y 175 ở khoa YHCT (doi:10.52163/yhc.v66i1.1940), nhưng chưa thấy nghiên cứu tại Khoa C1a. Thời gian chờ từ phần mềm/HIS đã có (PMID 28690831; PMID 29915440) nhưng chưa thấy nghiên cứu gắn hài lòng với thời gian chờ lấy từ mốc HIS (bài gắn hai yếu tố dùng tự báo, PMID 34017606); đa mức cấp cơ sở/tỉnh đã có, chưa thấy ICC theo bàn khám.",
       "pico_confirmed": true,
       "reviewed_by_role": "PI",
-      "reviewed_at": "2026-12-08T19:47:47+07:00",
+      "reviewed_at": "2026-12-10T12:18:27+07:00",
       "descriptive_justification": null,
       "registry_manual_checked": {
         "ictrp": "2026-10-17",
@@ -43,9 +43,17 @@
         "ictrp_ket_qua": "không thấy nghiên cứu trùng"
       },
       "registry_overlap_assessment": "Không chồng lấn với câu hỏi đề tài: NCT07602231 (Anterior Cruciate Ligament Rupture, Enhanced Recovery After Surgery (ERAS) Protocol, Ambulatory Surgery); NCT07555704 (Rotator Cuff Tear, Telemedecine, Rotator Cuff Injuries); NCT07540637 (Chronic Hepatitis B) — theo tiêu đề và bệnh/tình trạng đăng ký, đều là thử nghiệm can thiệp cho vấn đề khác, không phải khảo sát hài lòng với dịch vụ khám ngoại trú theo yêu cầu.",
-      "dau_van_tay_chot": "a37e40de3900af6e",
+      "dau_van_tay_chot": "0357df779ab67f17",
       "hypothesis_secondary": "MT2: H0: OR chung = 1; H1: OR chung ≠ 1, hai phía, α = 0,05; mô hình logistic thứ tự là mô hình chính; lực theo Whitehead ở n hiệu dụng khoảng 612 (850 phiếu phân tích ÷ DE 1,39, CV cỡ chùm 0,14; độ nhạy CV 1,0: khoảng 478)",
-      "hypothesis_secondary_source": "Câu khuyến nghị của hội đồng G1 (biên bản G1-TB-20261025T152307-267c5105) cho phương án (i) PI chọn 25/10/2026 — tệp DE-XUAT-GATE-PARAMS-G1_20261025.json, bác sĩ duyệt «Duyệt tệp đề xuất»; n hiệu dụng cập nhật 26/10/2026 theo CV 0,14 (phương án A, bác sĩ chọn 25/10/2026)."
+      "hypothesis_secondary_source": "Câu khuyến nghị của hội đồng G1 (biên bản G1-TB-20261025T152307-267c5105) cho phương án (i) PI chọn 25/10/2026 — tệp DE-XUAT-GATE-PARAMS-G1_20261025.json, bác sĩ duyệt «Duyệt tệp đề xuất»; n hiệu dụng cập nhật 26/10/2026 theo CV 0,14 (phương án A, bác sĩ chọn 25/10/2026).",
+      "bo_ket_cuc_cot_loi": {
+        "ngay_tra": "2026-12-08",
+        "ket_qua": "co_khong_dung",
+        "ten_bo": "A core outcome set of patient-reported experience measures for primary care (Poitras và cs., J Patient Rep Outcomes 2026;10(1), PMID 43000582)",
+        "nguon": "doi:10.1186/s41687-026-01159-1",
+        "ly_do_khong_dung": "Tra CSDL COMET ngày 08/12/2026 và PubMed bổ sung ngày 10/12/2026 (core outcome set × satisfaction/experience/PREM × outpatient/hospital): không có bộ kết cục cốt lõi cho HÀI LÒNG của người bệnh ngoại trú tại bệnh viện. Bộ gần nhất (Poitras 2026, COMET study 3096, Delphi theo COS-STAD) đo TRẢI NGHIỆM người bệnh ở CHĂM SÓC BAN ĐẦU với 6 cấu trúc (tiếp cận, liên tục, phối hợp, giao tiếp, toàn diện, người bệnh tham gia): khác cấu trúc đo (trải nghiệm ≠ hài lòng), khác bối cảnh (chăm sóc ban đầu ≠ khoa khám bệnh theo yêu cầu của bệnh viện), và hai cấu trúc liên tục, phối hợp không đo được trong một lần khám cắt ngang. Kết cục chính G1 (hài lòng chung, một câu Likert 5 mức) do PI chốt, giữ nguyên. Hai cấu trúc trùng nghĩa (tiếp cận; giao tiếp) có lĩnh vực tương ứng trong bộ câu hỏi của đề tài (khả năng tiếp cận; thái độ ứng xử của nhân viên y tế) — dùng để đối chiếu khi bàn luận."
+      },
+      "ket_cuc_quan_trong_voi_nguoi_benh": "Hài lòng là kết cục do chính người bệnh báo cáo về dịch vụ họ trực tiếp trải qua (thủ tục, thời gian chờ, giao tiếp, cơ sở vật chất). Tổng quan hệ thống 35 nghiên cứu ở bệnh viện hạng ba Trung Quốc (Li và cs. 2020, PMID 32992600) ghi người bệnh ngoại trú hài lòng thấp nhất với vệ sinh bệnh viện và quy trình khám, nhất là thời gian chờ — các lĩnh vực đề tài đo và cơ sở có thể cải tiến."
     },
     "G1": {
       "protocol_version": "1.0",
