@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "10/12/2026 — YC-22 ed1 bắt buộc cho phê duyệt cổng đề tài thật (bác sĩ: «YC-22 duyệt A»): cờ EBM_ED1_BAT_BUOC bật mặc định, tắt bằng =0; giả lập giữ v4; con dấu v4:shared không thuộc luật.",
+ "dot_bien": [
+  {
+   "ma": "ED1-MAC-DINH-BAT",
+   "chot": "[YC-22] cờ ed1 BẬT mặc định",
+   "tep": "tools/gate_contract.py",
+   "cu": "    return os.environ.get(ED1_BAT_BUOC_ENV, \"1\").strip().casefold() not in _ED1_GIA_TRI_TAT",
+   "moi": "    return os.environ.get(ED1_BAT_BUOC_ENV, \"0\").strip().casefold() not in _ED1_GIA_TRI_TAT",
+   "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
+  },
+  {
+   "ma": "ED1-TAT-BANG-0",
+   "chot": "[YC-22] EBM_ED1_BAT_BUOC=0 tắt được luật (đường lùi đã nêu trong gói)",
+   "tep": "tools/gate_contract.py",
+   "cu": "_ED1_GIA_TRI_TAT = frozenset({\"0\", \"false\",",
+   "moi": "_ED1_GIA_TRI_TAT = frozenset({\"false\",",
+   "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
+  },
+  {
+   "ma": "ED1-MIEN-GIA-LAP",
+   "chot": "[YC-22] đề tài giả lập giữ luật cũ (v4 vẫn xanh)",
+   "tep": "tools/gate_contract.py",
+   "cu": "    if not ed1_bat_buoc() or is_synthetic_test_study(study, repo_root):",
+   "moi": "    if not ed1_bat_buoc():",
+   "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
+  },
+  {
+   "ma": "ED1-DOC-CO",
+   "chot": "[YC-22] luật đọc cờ (tắt ⇒ không chặn)",
+   "tep": "tools/gate_contract.py",
+   "cu": "    if not ed1_bat_buoc() or is_synthetic_test_study(study, repo_root):",
+   "moi": "    if is_synthetic_test_study(study, repo_root):",
+   "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
+  },
+  {
+   "ma": "ED1-CHI-NHAN-ED1",
+   "chot": "[YC-22] chỉ scheme ed1 qua — v4 bị chặn",
+   "tep": "tools/gate_contract.py",
+   "cu": "    if scheme == _ED_SIGNATURE_SCHEME:\n        return None\n    return (f\"YC-22:",
+   "moi": "    if scheme:\n        return None\n    return (f\"YC-22:",
+   "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
+  },
+  {
+   "ma": "ED1-LEDGER-APPROVED",
+   "chot": "[YC-22] ledger_approved áp luật ed1 cho đề tài thật",
+   "tep": "tools/gate_contract.py",
+   "cu": "    if ly_do_chua_ky_ed1(latest, study, root):\n        return False",
+   "moi": "    if False:\n        return False",
+   "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
+  },
+  {
+   "ma": "ED1-APPROVE-GATE-TU-CHOI",
+   "chot": "[YC-22] approve_gate từ chối ghi bản ghi không-ed1 của đề tài thật",
+   "tep": "tools/approve_gate.py",
+   "cu": "    if ly_do_ed1:\n        print(f\"✗ TỪ CHỐI ghi phê duyệt — {ly_do_ed1}.\")",
+   "moi": "    if False:\n        print(f\"✗ TỪ CHỐI ghi phê duyệt — {ly_do_ed1}.\")",
+   "test": "tests/test_ed1_bat_buoc_yc22_20261210.py"
+  }
+ ]
+}
