@@ -2413,7 +2413,8 @@ _LY_DO_NN_N1 = (r"ngẫu nhiên[^.]{0,200}(nhằm|để|tránh|giảm|hạn ch�
 _SINH_THU_TU = r"máy tính|phần mềm|bảng số ngẫu nhiên|hàm ngẫu nhiên|cân bằng thứ tự|counterbalanc"
 _RANG_BUOC_N1 = r"theo (cặp|khối)|ghép cặp|(khối|cặp)[^.]{0,60}(ngẫu nhiên|thứ tự)"
 #: trình tự viết bằng mã can thiệp (AB/BA, ABBA…) — PHÂN BIỆT HOA THƯỜNG: bộ chấm bật IGNORECASE, mà «ba» là từ
-#: tiếng Việt («ba chu kỳ»); câu «trình tự đầy đủ…» không kèm trình tự cụ thể KHÔNG đạt (mục 8c đòi chính trình tự)
+#: tiếng Việt («lần lượt hai, ba, ba tuần» sẽ thành trình tự B-A nếu không phân biệt); câu «trình tự đầy
+#: đủ…» không kèm trình tự cụ thể KHÔNG đạt (mục 8c đòi chính trình tự)
 _TRINH_TU_DAY_DU = r"(?-i:\b[AB]{2,}(?:\s*(?:/|,|–|-|hoặc|hay)\s*[AB]{2,})+\b|\b[AB]{4,}\b)"
 _TAI_LIEU_RIENG_N1 = (r"tài liệu riêng|văn bản riêng|(không|chưa) (công bố|tiết lộ|cho biết)[^.]{0,80}(người|những "
                       r"người) (tuyển|ghi danh|phân bổ|gán)")

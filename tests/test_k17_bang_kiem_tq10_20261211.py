@@ -223,9 +223,10 @@ def test_mot_thu_nghiem_n_of_1_khong_doi_muc_cua_chuoi():
 
 
 def test_trinh_tu_day_du_phan_biet_hoa_thuong_va_doi_trinh_tu_cu_the():
-    """«ba chu kỳ» là chữ tiếng Việt, không phải trình tự B-A; «trình tự đầy đủ được lập trước» không nêu trình tự."""
+    """«ba» là chữ tiếng Việt: «lần lượt hai, ba, ba tuần» KHÔNG phải trình tự B-A/B-A (bộ chấm bật IGNORECASE nên mẫu
+    phải tự phân biệt hoa thường); câu «trình tự đầy đủ … lập trước» không nêu chính trình tự ⇒ thiếu."""
     md = _sua(N1, "Trình tự dự kiến của một người có dạng AB-BA-AB hoặc BA-AB-BA.",
-              "Trình tự đầy đủ dự kiến của các giai đoạn gồm ba chu kỳ, ab ba ab.")
+              "Trình tự đầy đủ dự kiến được lập trước; độ dài các giai đoạn lần lượt là hai, ba, ba tuần.")
     assert _cent(md)["8c"].trang_thai == "thieu"
     for trinh_tu in ("ABBAAB", "AB/BA/AB", "AB, BA, AB", "AB hoặc BA"):
         md = _sua(N1, "AB-BA-AB hoặc BA-AB-BA", trinh_tu)
