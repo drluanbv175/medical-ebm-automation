@@ -338,6 +338,7 @@
   "R-26": {
    "test": [
     "tests/test_chuan_khoa_20261203.py",
+    "tests/test_chuan_khoa_nam_truc_20261210.py",
     "tests/test_governor_chuan_khoa_20261203.py",
     "tests/test_so_khoa_chuan_khoa_20261203.py",
     "tests/test_trich_dan_moi_khau_20261207.py"
@@ -360,7 +361,16 @@
     "KC-R26-CHUA-DO-NEU-LENH-DO",
     "KC-R26-TRICH-DAN-MOI-KHAU",
     "KC-R26-MOI-KHAU-DO-HONG",
-    "KC-R26-GOI-Y-KHAU-KHAC"
+    "KC-R26-GOI-Y-KHAU-KHAC",
+    "NT5-TRONG-TRUC",
+    "NT5-RIENG",
+    "NT5-KHONG-PHEP-DO",
+    "NT5-CHO-QUA-KHONG-CHE",
+    "NT5-CHO-NGUOI",
+    "NT5-PHAN-CHIEU-NT",
+    "NT5-BO-SUNG-MOI",
+    "NT5-FALLBACK",
+    "NT5-DANH-GIA-HONG"
    ]
   },
   "R-27": {
