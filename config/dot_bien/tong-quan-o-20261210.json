@@ -126,7 +126,7 @@
       "chot": "[YC-06] nhánh sr_ma của khoi_chuan_bao_cao_g7 gọi khối biến thể tổng quan",
       "tep": "tools/run_g7_auto.py",
       "cu": "        for k_, v_ in _khoi_tong_quan_bien_the_g7(out_dir, meta, g7).items():\n            ra[k_] += v_\n",
-      "moi": "",
+      "moi": "        pass  # đột biến: bỏ lời gọi khối biến thể tổng quan\n",
       "test": "tests/test_tong_quan_o_chong_lan_20261210.py"
     },
     {
