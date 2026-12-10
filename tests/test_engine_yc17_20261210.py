@@ -104,6 +104,16 @@ def test_smart_dong_tu_mo_ho_truot_S(tmp_path):
     assert kq["ket"] == TK.CHUA_DAT
 
 
+def test_smart_khong_mo_dau_bang_dong_tu_cu_the_truot_S(tmp_path):
+    """Mục tiêu mở đầu bằng danh từ (không động từ hành động) ⇒ S trượt, dù không có động từ mơ hồ."""
+    m = _meta(objectives=["MT1: HbA1c sau 6 tháng ở người bệnh đái tháo đường típ 2 ngoại trú"])
+    kq = TK.cham_smart(m, _de_tai(tmp_path, meta=m))
+    s = kq["muc_tieu"][0]["chieu"]["S"]
+    assert s["ket"] == TK.O_CHUA_DAT
+    assert "động từ hành động cụ thể" in s["can_cu"]
+    assert kq["ket"] == TK.CHUA_DAT
+
+
 def test_smart_thieu_cong_cu_truot_M(tmp_path):
     mt = [dict(MA_TRAN[0], cong_cu="")] + MA_TRAN[1:]
     kq = TK.cham_smart(_meta(), _de_tai(tmp_path, ma_tran=mt))
