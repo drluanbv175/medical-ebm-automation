@@ -165,7 +165,7 @@ def test_de_cuong_in_tieu_chi_tong_quan_o_phan_tieu_chuan_chon_khong_o_4_1():
 
 
 def _g7_tqo(tmp_path, monkeypatch, meta, tom_tat=None):
-    (tmp_path / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "study_meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8", newline="\n")
     monkeypatch.setattr(G7, "doc_tom_tat_g6_hop_le",
                         lambda _d: {"hop_le": tom_tat is not None, "tom_tat": tom_tat or {}})
     return G7._khoi_tong_quan_bien_the_g7(tmp_path, meta, meta["gate_params"]["G7"])
