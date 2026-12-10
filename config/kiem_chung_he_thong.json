@@ -282,7 +282,8 @@
   "R-24": {
    "test": [
     "tests/test_lop_quy_chuan_20261203.py",
-    "tests/test_governor_lop_he_20261203.py"
+    "tests/test_governor_lop_he_20261203.py",
+    "tests/test_lop_quy_chuan_q8_20261210.py"
    ],
    "test_goc": [],
    "dot_bien": [
@@ -304,7 +305,22 @@
     "KC-LOP-HE-GOV-LOI-CHUNG",
     "KC-LOP-HE-GOV-MAU-THUAN",
     "KC-LOP-HE-GOV-TRANG-THAI-LA",
-    "KC-LOP-HE-GOV-VIEC-HE"
+    "KC-LOP-HE-GOV-VIEC-HE",
+    "Q8-PMID-TRUNG",
+    "Q8-MAU-RONG",
+    "Q8-KHOP-TRON",
+    "Q8-TEN-THIEU",
+    "Q8-PMID-LA",
+    "Q8-MAU-CHET",
+    "Q8-CHUA-DO-KHONG-SUY",
+    "Q8-CONG-CU-VAN",
+    "Q8-TEN-BIEN-THE",
+    "Q8-PMID-TRAN",
+    "Q8-TRONG-KIEM",
+    "Q8-DANH-MUC-CHUA-DO",
+    "Q8-SO-PRISMA-S",
+    "Q8-G1-KHAI",
+    "Q8-G1-TRUNG"
    ]
   },
   "R-25": {
