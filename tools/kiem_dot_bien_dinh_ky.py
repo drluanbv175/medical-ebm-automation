@@ -18,6 +18,10 @@ LÀM GÌ
   4. ⚪ CHƯA ĐO ĐƯỢC (07/12/2026): `--chi` nêu mã không có trong sổ của bản được đo, hoặc không còn đột biến nào để
      chạy ⇒ liệt kê mã vắng, mã thoát 2 — «0 đột biến» KHÔNG BAO GIỜ được in thành kết quả đạt. Mã chỉ có
      trong sổ ở thư mục làm việc (chưa commit) thì gợi ý commit rồi chạy lại; mã là tiền tố thì gợi ý mã đầy đủ.
+  5. Tiến độ + thời gian (10/12/2026): mỗi đột biến xong in NGAY một dòng «[i/n] ✅|❌ <mã> <giây> s» ra stderr (flush)
+     để log CI hiện tiến độ thật; kết quả ghi `giay` từng đột biến, `nen_giay` từng test nền, `tong_giay`; bản in cuối
+     nêu tổng thời gian và năm đột biến chậm nhất — số liệu để cân mảnh CI bằng thời gian THẬT của máy CI (Mac nhanh hơn
+     máy CI ≈ ≥ 1,8×, nên không lấy số đo Mac thay).
   Mặc định đo trên một worktree TẠM của HEAD (rồi xoá) để không làm tiến trình khác trong cùng worktree nạp nhầm
   mã đột biến; `--tai-cho` đột biến ngay trong repo — chỉ cho bản checkout dùng một lần (CI).
 
@@ -47,6 +51,7 @@ import json
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -140,6 +145,7 @@ def thu_dot_bien(goc: Path, m: Dict[str, Any]) -> Dict[str, Any]:
     """Áp một đột biến, chạy test, PHỤC HỒI tệp nguyên byte. Trả {ma, ket_qua: bat_duoc|song_sot, ma_pytest}."""
     p = goc / m["tep"]
     goc_bytes = p.read_bytes()
+    bat_dau = time.perf_counter()
     try:
         p.write_bytes(goc_bytes.decode("utf-8").replace(m["cu"], m["moi"], 1).encode("utf-8"))
         rc = chay_test(goc, m["test"])
@@ -148,7 +154,23 @@ def thu_dot_bien(goc: Path, m: Dict[str, Any]) -> Dict[str, Any]:
         _xoa_cache(goc)
     # mã 5 = pytest không thu được test nào: đích khai sai — không phải «bắt được»
     return {"ma": m["ma"], "chot": m.get("chot", ""), "ket_qua": "bat_duoc" if rc not in (0, 5) else "song_sot",
-            "ma_pytest": rc}
+            "ma_pytest": rc, "giay": round(time.perf_counter() - bat_dau, 2)}
+
+
+def in_tien_do(i: int, tong: int, x: Dict[str, Any]) -> None:
+    """Một dòng tiến độ ra stderr NGAY khi một đột biến xong (stdout giữ sạch cho --json)."""
+    dau = "✅" if x["ket_qua"] == "bat_duoc" else "❌"
+    print(f"[{i}/{tong}] {dau} {x['ma']} {x['giay']:.1f} s", file=sys.stderr, flush=True)
+
+
+def tom_tat_thoi_gian(ket: Dict[str, Any], so_cham: int = 5) -> str:
+    """«Thời gian: tổng … · nền … · chậm nhất: …» — dữ liệu cân mảnh CI."""
+    kq = ket.get("ket_qua") or []
+    cham = sorted(kq, key=lambda x: -float(x.get("giay") or 0))[:so_cham]
+    nen = sum(float(v) for v in (ket.get("nen_giay") or {}).values())
+    return (f"Thời gian: tổng {float(ket.get('tong_giay') or 0):.1f} s · nền {nen:.1f} s · {len(kq)} đột biến"
+            + (" · chậm nhất: " + ", ".join(f"{x['ma']} {float(x.get('giay') or 0):.1f} s" for x in cham)
+               if cham else ""))
 
 
 def chay(goc: Path, chi: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -168,13 +190,22 @@ def chay(goc: Path, chi: Optional[List[str]] = None) -> Dict[str, Any]:
         ket["goi_y_tien_to"] = {ma: g for ma, g in goi_y.items() if g}
     if loi_so or not ds:
         return ket
+    bat_dau = time.perf_counter()
+    ket["nen_giay"] = {}
     for test in dict.fromkeys(m["test"] for m in ds):
+        t0 = time.perf_counter()
         rc = chay_test(goc, test)
+        ket["nen_giay"][test] = round(time.perf_counter() - t0, 2)
         if rc != 0:
             ket["nen_do"].append(f"{test} (mã {rc})")
     if ket["nen_do"]:
+        ket["tong_giay"] = round(time.perf_counter() - bat_dau, 2)
         return ket
-    ket["ket_qua"] = [thu_dot_bien(goc, m) for m in ds]
+    for i, m in enumerate(ds, 1):
+        x = thu_dot_bien(goc, m)
+        ket["ket_qua"].append(x)
+        in_tien_do(i, len(ds), x)
+    ket["tong_giay"] = round(time.perf_counter() - bat_dau, 2)
     return ket
 
 
@@ -280,7 +311,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"  ✗ NỀN ĐỎ (chưa đột biến mà test đã đỏ): {x}")
     for x in ket["ket_qua"]:
         dau = "✅ bắt được" if x["ket_qua"] == "bat_duoc" else "❌ SỐNG SÓT"
-        print(f"  {dau} {x['ma']} — {x['chot']} (pytest mã {x['ma_pytest']})")
+        print(f"  {dau} {x['ma']} — {x['chot']} (pytest mã {x['ma_pytest']}, {x['giay']:.1f} s)")
+    if ket["ket_qua"] or ket.get("nen_giay"):
+        print(tom_tat_thoi_gian(ket))
     ma = ma_thoat(ket)
     if ma == 0:
         print("KẾT: mọi đột biến bị bắt")
