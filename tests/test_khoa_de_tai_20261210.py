@@ -226,7 +226,7 @@ def test_so_cai_thieu_tep_do_khong_khoa_ky_la_chua_do(tmp_path, monkeypatch):
 
     (tmp_path / "exports" / STUDY).mkdir(parents=True)
     assert KD._so_cai_that(STUDY, tmp_path)["tt"] == KD.DO
-    (tmp_path / "exports" / STUDY / "approval_ledger.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "exports" / STUDY / "approval_ledger.json").write_text("[]", encoding="utf-8", newline="\n")
     monkeypatch.setattr(GC, "verify_ledger_chain", lambda r: (True, None))
     monkeypatch.setattr(GC, "any_signing_key_available", lambda: False)
     r = KD._so_cai_that(STUDY, tmp_path)
@@ -283,7 +283,7 @@ def test_ghi_bien_ban_kiem_lai_sua_tay_va_loi_thoi(goc):
     # sửa tay biên bản ngoài công cụ ⇒ 🔴 và đề tài KHÔNG còn khoá
     sua = copy.deepcopy(bb)
     sua["phien_ban"][0]["truc"]["dao_duc"] = "do"
-    KD.tep_bien_ban(qd).write_text(json.dumps(sua, ensure_ascii=False), encoding="utf-8")
+    KD.tep_bien_ban(qd).write_text(json.dumps(sua, ensure_ascii=False), encoding="utf-8", newline="\n")
     kq4 = _dg(goc, g)
     assert kq4["bien_ban"]["trang_thai"] == "SUA_TAY" and kq4["ket"] == KD.CHUA_DAT
     with pytest.raises(ValueError):
