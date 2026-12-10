@@ -75,17 +75,18 @@ def _de_tai(tmp_path: Path, meta=None, ma_tran=None, g3="PASS_G3_LOCKED", sap="M
             de_cuong=None) -> Path:
     out = tmp_path / "exports" / S
     out.mkdir(parents=True, exist_ok=True)
-    (out / "study_meta.json").write_text(json.dumps(meta or _meta(), ensure_ascii=False), encoding="utf-8")
+    (out / "study_meta.json").write_text(json.dumps(meta or _meta(), ensure_ascii=False),
+                                         encoding="utf-8", newline="\n")
     _csv(out / "_ma-tran-muc-tieu-bien.csv", ma_tran or MA_TRAN)
     _csv(out / "_bo-bien-rieng.csv", [{"Variable / Field Name": b, "Form Name": "f", "Field Type": "text",
                                        "Field Label": b, "Identifier?": ""} for b in ("hba1c_6t", "nhom", "tuoi")])
     _csv(out / "_bien-phai-sinh.csv", [{"ten_bien": "tuan_thu_an", "cong_thuc": "tong"}])
     if g3:
-        (out / "G3_QUALITY_REPORT.json").write_text(json.dumps({"status": g3}), encoding="utf-8")
+        (out / "G3_QUALITY_REPORT.json").write_text(json.dumps({"status": g3}), encoding="utf-8", newline="\n")
     if sap is not None:
-        (out / f"G4_A5_SAP_FINAL_{S}.md").write_text(sap, encoding="utf-8")
+        (out / f"G4_A5_SAP_FINAL_{S}.md").write_text(sap, encoding="utf-8", newline="\n")
     if de_cuong is not None:
-        (out / f"DE_CUONG_NOP_HOI_DONG_{S}.md").write_text(de_cuong, encoding="utf-8")
+        (out / f"DE_CUONG_NOP_HOI_DONG_{S}.md").write_text(de_cuong, encoding="utf-8", newline="\n")
     return out
 
 
@@ -271,7 +272,7 @@ def test_peco_cat_ngang_doc_de_cuong(tmp_path):
     m = _meta_peco(design="cross_sectional")
     out = _de_tai(tmp_path, meta=m, de_cuong="Thiết kế cắt ngang không xác lập được trình tự thời gian.")
     assert CH.kiem_peco(m, out)["chieu"]["E4_thoi_diem"]["ket"] == CH.O_DAT
-    (out / f"DE_CUONG_NOP_HOI_DONG_{S}.md").write_text("Thiết kế cắt ngang.", encoding="utf-8")
+    (out / f"DE_CUONG_NOP_HOI_DONG_{S}.md").write_text("Thiết kế cắt ngang.", encoding="utf-8", newline="\n")
     assert CH.kiem_peco(m, out)["chieu"]["E4_thoi_diem"]["ket"] == CH.O_CHUA_DAT
 
 
@@ -297,7 +298,7 @@ def test_got_cau_hoi_khong_bao_gio_sua_meta(tmp_path):
     truoc = json.dumps(m, sort_keys=True, ensure_ascii=False)
     out = _de_tai(tmp_path, meta=m)
     (out / f"G0_KHOANG_TRONG_{S}.json").write_text(json.dumps({"muc_novelty": {"muc": "cap_nhat"}}),
-                                                   encoding="utf-8")
+                                                   encoding="utf-8", newline="\n")
     kq = CH.de_xuat_got_cau_hoi(m, out, S)
     ma = {x["ma"] for x in kq["de_xuat"]}
     assert {"GQ-01", "GQ-03", "GQ-08"} <= ma, ma
@@ -381,9 +382,10 @@ def test_kiem_ai_xac_minh_dinh_danh_va_nhan():
 def _goc_kt(tmp_path) -> Path:
     out = tmp_path / "exports" / S
     out.mkdir(parents=True)
-    (out / f"G0_TONG_HOP_BANG_CHUNG_{S}.json").write_text(json.dumps(TH), encoding="utf-8")
-    (out / f"G0_KHOANG_TRONG_{S}.json").write_text(json.dumps(_kt(), ensure_ascii=False), encoding="utf-8")
-    (out / "study_meta.json").write_text(json.dumps(_meta(), ensure_ascii=False), encoding="utf-8")
+    (out / f"G0_TONG_HOP_BANG_CHUNG_{S}.json").write_text(json.dumps(TH), encoding="utf-8", newline="\n")
+    (out / f"G0_KHOANG_TRONG_{S}.json").write_text(json.dumps(_kt(), ensure_ascii=False),
+                                                   encoding="utf-8", newline="\n")
+    (out / "study_meta.json").write_text(json.dumps(_meta(), ensure_ascii=False), encoding="utf-8", newline="\n")
     return tmp_path
 
 
@@ -589,8 +591,8 @@ def test_prisma_luong_do_khong_bao_loi_so_hoc():
 
 
 def test_prisma_cli_ghi_tep(tmp_path, capsys):
-    (tmp_path / "pm.nbib").write_text(NBIB, encoding="utf-8")
-    (tmp_path / "em.ris").write_text(RIS, encoding="utf-8")
+    (tmp_path / "pm.nbib").write_text(NBIB, encoding="utf-8", newline="\n")
+    (tmp_path / "em.ris").write_text(RIS, encoding="utf-8", newline="\n")
     _csv(tmp_path / "so.csv", SO_DU)
     ma = PR.main(["tong-hop", "--nguon", f"pubmed={tmp_path / 'pm.nbib'}", "--nguon", f"embase={tmp_path / 'em.ris'}",
                   "--so-sang-loc", str(tmp_path / "so.csv"), "--ra", str(tmp_path / "ra")])
@@ -658,7 +660,7 @@ def test_redcap_thu_lai_5xx_khong_thu_lai_4xx():
 
 def test_redcap_tu_dien_csv_va_doi_chieu(tmp_path):
     csv_tu_dien = RC.tu_dien_sang_csv(META_RC)
-    (tmp_path / "td.csv").write_text(csv_tu_dien, encoding="utf-8")
+    (tmp_path / "td.csv").write_text(csv_tu_dien, encoding="utf-8", newline="\n")
     assert RC.ten_bien_cuc_bo(tmp_path / "td.csv") == ["record_id", "ho_ten", "hba1c", "ghi_chu"]
     assert csv_tu_dien.splitlines()[0].startswith("Variable / Field Name,Form Name,Section Header")
     dc = RC.doi_chieu(META_RC, ["record_id", "hba1c", "egfr"])
@@ -729,11 +731,12 @@ def test_san_sang_p2_ban_thao(tmp_path):
 
 def test_san_sang_p3_p4(tmp_path):
     assert SS.do_trich_dan(S, tmp_path)["trang_thai"] == "CHUA_DO"
-    (tmp_path / f"A12_CITATION_VERIFICATION_{S}.md").write_text("x", encoding="utf-8")
+    (tmp_path / f"A12_CITATION_VERIFICATION_{S}.md").write_text("x", encoding="utf-8", newline="\n")
     assert SS.do_trich_dan(S, tmp_path, kiem=lambda s, o: (False, "PARTIAL"))["trang_thai"] == "CHUA_DAT"
     assert SS.do_trich_dan(S, tmp_path, kiem=lambda s, o: (True, ""))["trang_thai"] == "DAT"
     assert SS.do_liem_chinh(tmp_path)["trang_thai"] == "CHUA_DO"
-    (tmp_path / "G9_QUALITY_REPORT.json").write_text(json.dumps({"status": "FAIL_G9_MISSING"}), encoding="utf-8")
+    (tmp_path / "G9_QUALITY_REPORT.json").write_text(json.dumps({"status": "FAIL_G9_MISSING"}),
+                                                     encoding="utf-8", newline="\n")
     assert SS.do_liem_chinh(tmp_path)["trang_thai"] == "CHUA_DAT"
-    (tmp_path / "G9_QUALITY_REPORT.json").write_text(json.dumps({"status": "PASS_G9"}), encoding="utf-8")
+    (tmp_path / "G9_QUALITY_REPORT.json").write_text(json.dumps({"status": "PASS_G9"}), encoding="utf-8", newline="\n")
     assert SS.do_liem_chinh(tmp_path)["trang_thai"] == "DAT"
