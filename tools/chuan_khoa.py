@@ -399,15 +399,15 @@ def phu_nam_truc(ntc: Dict[str, Any], cau_hinh: Dict[str, Any]) -> Dict[str, Dic
     bảng này — `khoa_he_thong.py` điều kiện (9))."""
     phu: Dict[str, Dict[str, List[str]]] = {}
     xn = list(ntc.get("nguyen_tac_xuyen_cong") or [])
-    for g in Q.CONG:
-        phu[g] = {t: [] for t, _ in NAM_TRUC}
-        for nt in list(((ntc.get("cong") or {}).get(g)) or []) + xn:
+    for cong in Q.CONG:
+        phu[cong] = {t: [] for t, _ in NAM_TRUC}
+        for nt in list(((ntc.get("cong") or {}).get(cong)) or []) + xn:
             for t in {truc_cua_nhan(x) for x in nt.get("chung") or []}:
-                if t in phu[g]:
-                    phu[g][t].append(f"nguyên tắc {nt.get('ma')}")
-        for t, ds in ((cau_hinh.get("bo_sung") or {}).get(g) or {}).items():
-            if t in phu[g]:
-                phu[g][t] += [f"tiêu chí {b.get('tieu_chi')}" for b in ds if isinstance(b, dict)]
+                if t in phu[cong]:
+                    phu[cong][t].append(f"nguyên tắc {nt.get('ma')}")
+        for t, ds in ((cau_hinh.get("bo_sung") or {}).get(cong) or {}).items():
+            if t in phu[cong]:
+                phu[cong][t] += [f"tiêu chí {b.get('tieu_chi')}" for b in ds if isinstance(b, dict)]
     return phu
 
 

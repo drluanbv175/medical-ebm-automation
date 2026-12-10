@@ -93,7 +93,7 @@
    "ma": "KHT9-HIEN-CHUONG",
    "chot": "[khoá hệ thống] hiến chương gãy truy nguyên ⇒ trục truy vết không xanh",
    "tep": "tools/khoa_he_thong.py",
-   "cu": "DO if loi else (CHUA_DO_TT if chua else XANH),",
+   "cu": "DO if loi else CHUA_DO_TT if chua else XANH,",
    "moi": "XANH,",
    "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
   },
@@ -165,8 +165,8 @@
    "ma": "KHT9-PHU-BO-SUNG",
    "chot": "[chuẩn khoá] khung năm trục đếm tiêu chí bổ sung",
    "tep": "tools/chuan_khoa.py",
-   "cu": "phu[g][t] += [f\"tiêu chí {b.get('tieu_chi')}\" for b in ds if isinstance(b, dict)]",
-   "moi": "phu[g][t] += []",
+   "cu": "phu[cong][t] += [f\"tiêu chí {b.get('tieu_chi')}\" for b in ds if isinstance(b, dict)]",
+   "moi": "phu[cong][t] += []",
    "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
   }
  ]

@@ -333,7 +333,7 @@ def _do_hien_chuong(goc: Path) -> Dict[str, Any]:
     kq = G.kiem_hien_chuong_tep(repo=goc, goc=goc_he(goc) or goc.parent)
     loi, chua = list(kq.get("loi") or []), list(kq.get("chua_do") or [])
     dm = kq.get("dem") or {}
-    return _phep("hiến chương truy nguyên P → R → F → công cụ/test", DO if loi else (CHUA_DO_TT if chua else XANH),
+    return _phep("hiến chương truy nguyên P → R → F → công cụ/test", DO if loi else CHUA_DO_TT if chua else XANH,
                  loi + chua or [f"{dm.get('nguyen_tac', 0)} P · {dm.get('yeu_cau', 0)} R · {dm.get('chuc_nang', 0)} F"])
 
 
