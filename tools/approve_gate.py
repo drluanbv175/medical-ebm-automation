@@ -1250,6 +1250,16 @@ def _ky(args: argparse.Namespace) -> int:
                                  reviewer_role=args.reviewer_role, reviewer_ref=args.reviewer_ref,
                                  decision=args.decision, is_synthetic=False,
                                  prev_hash=prev_hash)
+    # YC-22 (bác sĩ duyệt 10/12/2026: «YC-22 duyệt A»): đề tài thật chỉ nhận chữ ký ed1 — bản ghi v4/không chữ ký sẽ
+    # không bao giờ được ledger_approved() tính, nên KHÔNG ghi vào sổ cái; nói rõ vai nào thiếu khoá riêng ed1.
+    ly_do_ed1 = GC.ly_do_chua_ky_ed1({"approver_signature": signature}, args.study,
+                                     Path(__file__).resolve().parents[1])
+    if ly_do_ed1:
+        print(f"✗ TỪ CHỐI ghi phê duyệt — {ly_do_ed1}.")
+        print(f"   Vai {args.reviewer_role} (nhóm {role_group or '?'}) chưa có khoá riêng Ed25519 trên máy này:"
+              " phát khoá bằng nút «Phat Khoa Ed25519.command» (HUONG-DAN-PHAT-KHOA-ED25519.md), rồi chạy lại lệnh.")
+        print("   Không ghi gì — sổ cái và chuỗi băm nguyên vẹn.")
+        return 1
     if signature:
         for dong in bao_loai_khoa_ky(signature, role_group or "", args.gate):
             print(dong)

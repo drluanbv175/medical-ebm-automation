@@ -1746,6 +1746,32 @@ def signature_scheme(record: Dict[str, Any]) -> Optional[str]:
     return parts[0]
 
 
+# YC-22 — ED1 BẮT BUỘC CHO ĐỀ TÀI THẬT (bác sĩ duyệt nguyên văn 10/12/2026: «YC-22 duyệt A»; gói
+# audit/GOI-QUYET-DINH-ED1-BAT-BUOC_20261210.md). Phê duyệt cổng của đề tài thật (study_kind ≠ synthetic_test) chỉ
+# được tính khi bản ghi ký «ed1» — chữ ký bất đối xứng, máy kiểm chỉ cần khoá CÔNG, nên ai chỉ giữ khoá HMAC chung
+# không còn giả được phê duyệt. BẬT mặc định; tắt (đường lùi đã nêu trong gói) bằng EBM_ED1_BAT_BUOC=0. Đề tài giả
+# lập giữ nguyên luật cũ. Con dấu niêm phong sổ cái (approval_ledger.seal.json, v4:shared) KHÔNG thuộc luật này.
+# Giới hạn: ed1 không chứng minh các vai do những người KHÁC NHAU ký.
+ED1_BAT_BUOC_ENV = "EBM_ED1_BAT_BUOC"
+_ED1_GIA_TRI_TAT = frozenset({"0", "false", "off", "no", "tat", "tắt", "khong", "không"})
+
+
+def ed1_bat_buoc() -> bool:
+    """True khi luật YC-22 đang bật: mặc định BẬT, chỉ tắt khi biến môi trường mang giá trị tắt tường minh."""
+    return os.environ.get(ED1_BAT_BUOC_ENV, "1").strip().casefold() not in _ED1_GIA_TRI_TAT
+
+
+def ly_do_chua_ky_ed1(record: Any, study: str, repo_root: Optional[Path] = None) -> Optional[str]:
+    """Lý do bản ghi phê duyệt KHÔNG được tính vì luật YC-22, hoặc None khi luật không chặn bản ghi này."""
+    if not ed1_bat_buoc() or is_synthetic_test_study(study, repo_root):
+        return None
+    scheme = signature_scheme(record) if isinstance(record, dict) else None
+    if scheme == _ED_SIGNATURE_SCHEME:
+        return None
+    return (f"YC-22: đề tài thật chỉ nhận phê duyệt ký ed1 (Ed25519); bản ghi này "
+            f"{'ký ' + scheme if scheme else 'không có chữ ký hợp lệ'} — tắt luật: {ED1_BAT_BUOC_ENV}=0")
+
+
 def verify_approval_signature(record: Dict[str, Any], study: str) -> bool:
     """Xác minh LẠI chữ ký một bản ghi ledger bằng khóa cục bộ hiện tại.
 
@@ -2421,6 +2447,8 @@ def ledger_approved(gate_id: str, study: str, artifact_path: Path,
         # nới một li nào cho dữ liệu người thật.
         if not is_synthetic_test_study(study, root):
             return False
+    if ly_do_chua_ky_ed1(latest, study, root):
+        return False
     try:
         actual_hash = hashlib.sha256(Path(artifact_path).read_bytes()).hexdigest()
     except (OSError, ValueError):
