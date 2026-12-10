@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import copy
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -208,10 +207,16 @@ def test_ba_truc_that_gan_trang_thai_tieu_chi(monkeypatch, tmp_path):
     assert tk["_tieu_chi"] == {"G8-AUTO-08": "PASS", "G8-HUMAN-05": "REVIEW"}
 
 
-def test_trach_nhiem_tra_trang_thai_moi_tieu_chi():
-    """`hoi_dong_cong.trach_nhiem` trả `tieu_chi` (id + status) — nguồn của `_tieu_chi` (khớp DÒNG return)."""
-    src = (ROOT / "tools" / "hoi_dong_cong.py").read_text(encoding="utf-8")
-    assert re.search(r'^\s+"tieu_chi": \[\{"id": r\["id"\], "status": r\["status"\]\} for r in rows\],$', src, re.M)
+def test_trach_nhiem_tra_trang_thai_moi_tieu_chi(monkeypatch, tmp_path):
+    """`hoi_dong_cong.trach_nhiem` trả `tieu_chi` (id + status của MỌI tiêu chí) — nguồn của `_tieu_chi`. Đo HÀNH VI
+    trên bộ chấm tiêm (cùng khung `test_trach_nhiem_cong_20261009`), không khớp chuỗi mã."""
+    import test_trach_nhiem_cong_20261009 as TN  # noqa: PLC0415
+
+    out = TN._de_tai(tmp_path)
+    TN._song(monkeypatch, {"G3": ("DRAFT_READY", TN._g3(**{"G3-HUMAN-01": "REVIEW"}))})
+    tc = {r["id"]: r["status"] for r in HD.trach_nhiem(TN.STUDY, "G3", out)["tieu_chi"]}
+    assert len(tc) == len(HD.PHAN_CONG["G3"]) and tc["G3-HUMAN-01"] == "REVIEW"
+    assert all(v == "PASS" for k, v in tc.items() if k != "G3-HUMAN-01")
 
 
 # ───────────────────────────────────────────────────────────────────────────── khoá đề tài
