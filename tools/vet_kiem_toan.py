@@ -64,6 +64,9 @@ LOAI = (
     # cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng tái lập» — tools/khoa_de_tai.py ghi khi khoá
     # đề tài.
     "KHOA_DE_TAI",
+    # 10/12/2026 — khoá HỆ THỐNG nghiên cứu (Research Lock) và kiểm soát thay đổi sau khoá (tools/khoa_he_thong.py).
+    "KHOA_HE_THONG",
+    "THAY_DOI_HE_THONG",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000
