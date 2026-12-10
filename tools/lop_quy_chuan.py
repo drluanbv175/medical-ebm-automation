@@ -10,7 +10,7 @@ Luật 91/2025 Điều 23 khoản 1, WHO TRDS mục 19, 21 CFR Part 11 §11.10(e
 có MỘT sổ nào cho biết hệ cam kết tuân thủ chuẩn nào, phiên bản nào, rà nguồn chính thức lúc nào, và điều khoản nào
 được chốt nào thi hành. Trích dẫn đổi trong mã (nâng phiên bản, thêm điều khoản) không ai đối chiếu.
 
-LÀM GÌ — bảy phép đo, mỗi phép có kết quả riêng
+LÀM GÌ — tám phép đo, mỗi phép có kết quả riêng
 ================================================
   Q1 Cơ sở chuẩn của TỪNG cổng G0–G10: cổng phải khai `STANDARDS_BASIS`; mỗi mục có tên chuẩn và truy được nguồn
      (url https · PMID · DOI). Cổng không khai ⇒ lỗi; mục không truy được ⇒ lỗi.
@@ -42,6 +42,18 @@ LÀM GÌ — bảy phép đo, mỗi phép có kết quả riêng
      nguyên tắc viện dẫn 22 chuẩn không có trong sổ (SPIRIT 2025, CONSORT 2025, STROBE, STARD, TRIPOD+AI, PRISMA,
      ICH E8(R1), ICH E9, TOP 2025, Singapore Statement, SAMPL…) và 53 cặp (chuẩn, cổng) chưa khai trong
      `STANDARDS_BASIS` — Q1–Q6 vẫn xanh vì chúng chỉ nhìn những gì sổ đã biết. Nguyên tắc xuyên cổng chỉ kiểm mảnh.
+  Q8 Chuẩn mã THI HÀNH ↔ sổ, khép kín (10/12/2026): bác sĩ yêu cầu «Hãy đảm bảo hệ thống đã đạt tất cả các tiêu chuẩn
+     quốc tế cho nghiên cứu y khoa». Q1–Q7 chỉ nhìn chuẩn mà cổng KHAI hoặc nguyên tắc VIỆN DẪN; còn chuẩn mà công cụ
+     THI HÀNH (bảng mục K17/K18, sổ biến thể thiết kế, bảng mục gốc, công cụ thẩm định nguy cơ sai lệch) thì không
+     phép đo nào đối chiếu với sổ. Đo 10/12/2026 trước khi có Q8: 49 chuẩn/công cụ được thi hành mà sổ không có (COREQ,
+     SRQR, CHEERS, CARE, SQUIRE, TREND, RECORD, CROSS, PRISMA-P/ScR/NMA, CONSORT-SW/AI…, RoB 2, ROBINS-I, AMSTAR 2,
+     QUADAS-3, tiêu chí EPOC…) — kể cả «PRISMA-P 2015» mà G1 khai trong STANDARDS_BASIS (Q6 chỉ đi chiều sổ → cổng),
+     và PRISMA-S chỉ lộ qua PMID trong giá trị của danh mục. Q8 đọc
+     `DANH_MUC_THI_HANH` (các danh mục chuẩn mà công cụ thi hành), tách TÊN chuẩn, TOKEN (họ chuẩn báo cáo qua
+     `skill_standards.CHUAN_BAO_CAO_RE`, công cụ thẩm định qua `_RX_CONG_CU`) và PMID; mỗi chuẩn trong sổ khai mẫu
+     `khop_thi_hanh` (khớp TRỌN tên) và `pmid` (danh sách). Luật: tên có phiên bản trong danh mục cấu trúc khớp ĐÚNG
+     MỘT chuẩn (mẫu quá rộng nuốt phần mở rộng ⇒ lỗi); gốc họ chuẩn và token trong văn tự do khớp ÍT NHẤT một; mỗi
+     PMID thuộc ĐÚNG MỘT chuẩn; mẫu `khop_thi_hanh` không khớp tên nào ⇒ «mất chốt». Danh mục không nạp được ⇒ ⚪.
 
 Mã thoát (khớp `ma_thoat` trong JSON): 0 mọi phép đo đạt · 1 có phát hiện cần sửa (lỗi hoặc việc rà soát) ·
 2 chưa đo được (thiếu sổ, không đọc được mã nguồn, không nạp được cổng) mà không có phát hiện loại 1.
@@ -499,9 +511,184 @@ def do_q7(so: Any, nguyen_tac: Any) -> Dict[str, Any]:
     return kq
 
 
+#: Danh mục chuẩn mà công cụ THI HÀNH (Q8) — (mô-đun trong tools/, thuộc tính, cách đọc):
+#:   «ten»      khoá là TÊN chuẩn có phiên bản («STROBE 2007», «CONSORT_SW») ⇒ khớp ĐÚNG MỘT chuẩn; giá trị quét PMID;
+#:   «goc»      phần tử/khoá là GỐC họ chuẩn («COSMIN», «CROSS») ⇒ khớp ít nhất một; giá trị quét PMID;
+#:   «bien_the» sổ biến thể thiết kế: tên ở `chuan_bao_cao[*][0]` (ĐÚNG MỘT), PMID ở `chuan_bao_cao[*][2]`, văn
+#:              `danh_gia_sai_lech` đọc như «van»;
+#:   «van»      văn bản tự do (mọi chuỗi lồng trong giá trị) ⇒ token họ chuẩn + công cụ thẩm định (ít nhất một) và PMID.
+#: Thêm một danh mục chuẩn mới vào hệ ⇒ thêm vào đây cùng lúc (bộ test `test_lop_quy_chuan_q8_20261210.py` chốt danh
+#: sách này khớp các mô-đun đang có).
+DANH_MUC_THI_HANH: Tuple[Tuple[str, str, str], ...] = (
+    ("kiem_chuan_de_cuong_theo_muc", "NGUON_CHUAN", "ten"),
+    ("tieu_chi_chuan_de_cuong", "NGUON_CHUAN_THEM", "ten"),
+    ("tieu_chi_chuan_de_cuong", "CHUAN_CHUA_CO_NGUON", "ten"),
+    ("tieu_chi_ban_thao", "CHUAN_BAN_THAO", "ten"),
+    ("tieu_chi_ban_thao", "NGUON_CHUAN_BAN_THAO", "ten"),
+    ("bien_the_thiet_ke", "BIEN_THE", "bien_the"),
+    ("chuan_bao_cao_items", "GIAY_PHEP", "ten"),
+    ("chuan_bien_the_items", "NGUON", "ten"),
+    ("skill_standards", "_CHUAN_GOC_BAO_CAO", "goc"),
+    ("skill_standards", "CHUAN_MO_RONG", "goc"),
+    ("skill_standards", "NGUON_CHUAN_MO_RONG", "goc"),
+    ("skill_standards", "REPORTING_STANDARDS", "van"),
+    ("run_g1_auto", "REPORTING_STANDARDS", "van"),
+    ("ho_so_sau_chap_thuan", "CHUAN_BAO_CAO", "van"),
+)
+#: Công cụ thẩm định / mô tả can thiệp nhận ra trong văn tự do (từ điển RỘNG hơn những gì mã đang dùng — công cụ mới
+#: được thêm vào danh mục mà sổ chưa có sẽ bị bắt, không lọt vì từ điển hẹp). Phân biệt hoa/thường.
+_RX_CONG_CU = re.compile(
+    r"(?<![\w-])(RoB 2|RoB-ME|ROBINS-I(?: V2)?|ROBINS-E|ROBIS|AMSTAR[ -]?2|QUADAS-(?:2|3|C)|PROBAST(?:\+AI)?|"
+    r"CINeMA|GRADE|TIDieR|ICH-GCP|EPOC|COSMIN Risk of Bias|JBI|Newcastle[- ]Ottawa|MINORS|CASP|MMAT|AGREE(?: II|-REX)?|"
+    r"ROBUST-RCT|RoB-SPEO|NOS|AXIS)(?![\w+])")
+_RX_PMID = re.compile(r"PMID[:\s]*(\d{6,9})")
+_RX_PMID_TRAN = re.compile(r"\d{6,9}")
+
+
+def _chuoi_trong(x: Any) -> Iterable[str]:
+    """Mọi chuỗi lồng trong giá trị (dict/tuple/list/str)."""
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for v in x.values():
+            yield from _chuoi_trong(v)
+    elif isinstance(x, (list, tuple, set, frozenset)):
+        for v in x:
+            yield from _chuoi_trong(v)
+
+
+def _pmid_trong(x: Any) -> Set[str]:
+    """PMID ghi «PMID 123…» trong chuỗi, hoặc chuỗi chỉ gồm chữ số (vị trí PMID của bộ ba/bộ bốn nguồn)."""
+    ra: Set[str] = set()
+    for s in _chuoi_trong(x):
+        ra |= set(_RX_PMID.findall(s))
+        if _RX_PMID_TRAN.fullmatch(s.strip()):
+            ra.add(s.strip())
+    return ra
+
+
+def _token_van(s: str, rx_chuan: Any) -> List[str]:
+    """Token họ chuẩn báo cáo («PRISMA-P», «STROBE») + công cụ thẩm định («RoB 2») trong một chuỗi văn tự do."""
+    ra: List[str] = []
+    if rx_chuan is not None:
+        for m in rx_chuan.finditer(s):
+            hau = m.groupdict().get("hau_to")
+            ra.append(m.group(1) + (f"-{hau}" if hau else ""))
+    ra += [m.group(1) for m in _RX_CONG_CU.finditer(s)]
+    return ra
+
+
+def chuan_thi_hanh(nap: Any = importlib.import_module) -> Dict[str, Any]:
+    """Đọc `DANH_MUC_THI_HANH` ⇒ {"ten": {tên: [nơi]}, "goc": {token: [nơi]}, "pmid": {pmid: [nơi]}, "khong_do": [...]}.
+
+    «ten» phải khớp ĐÚNG MỘT chuẩn; «goc» (gốc họ chuẩn, token văn tự do) khớp ít nhất một."""
+    ten: Dict[str, List[str]] = {}
+    goc: Dict[str, List[str]] = {}
+    pmid: Dict[str, List[str]] = {}
+    khong: List[str] = []
+    rx_chuan = None
+    try:
+        rx_chuan = getattr(nap("skill_standards"), "CHUAN_BAO_CAO_RE", None)
+    except Exception as e:  # noqa: BLE001 — không nạp được ⇒ token họ chuẩn chưa đo được
+        khong.append(f"không nạp được skill_standards để tách token họ chuẩn ({type(e).__name__})")
+
+    def them(dich: Dict[str, List[str]], k: str, noi: str) -> None:
+        dich.setdefault(k.strip(), []).append(noi)
+
+    for mod, thuoc_tinh, cach in DANH_MUC_THI_HANH:
+        noi = f"{mod}.{thuoc_tinh}"
+        try:
+            gt = getattr(nap(mod), thuoc_tinh)
+        except Exception as e:  # noqa: BLE001 — danh mục không đọc được là «chưa đo được», không phải «khép kín»
+            khong.append(f"{noi}: không đọc được ({type(e).__name__})")
+            continue
+        if cach in ("ten", "goc"):
+            khoa = list(gt) if isinstance(gt, dict) else list(gt)
+            for k in khoa:
+                them(ten if cach == "ten" else goc, str(k), noi)
+            if isinstance(gt, dict):
+                if thuoc_tinh == "CHUAN_BAN_THAO":  # giá trị là TÊN chuẩn bài báo thay cho chuẩn đề cương
+                    for v in gt.values():
+                        them(ten, str(v), noi)
+                for p in _pmid_trong(list(gt.values())):
+                    them(pmid, p, noi)
+        elif cach == "bien_the":
+            for ma_bt, bt in (gt or {}).items():
+                for x in (bt or {}).get("chuan_bao_cao") or ():
+                    them(ten, str(x[0]), f"{noi}[{ma_bt}]")
+                    for p in _pmid_trong(tuple(x[1:])):
+                        them(pmid, p, f"{noi}[{ma_bt}]")
+                for s in _chuoi_trong((bt or {}).get("danh_gia_sai_lech") or ()):
+                    for t in _token_van(s, rx_chuan):
+                        them(goc, t, f"{noi}[{ma_bt}].danh_gia_sai_lech")
+                    for p in _pmid_trong(s):
+                        them(pmid, p, f"{noi}[{ma_bt}].danh_gia_sai_lech")
+        else:  # van
+            for s in _chuoi_trong(gt):
+                for t in _token_van(s, rx_chuan):
+                    them(goc, t, noi)
+                for p in _pmid_trong(s):
+                    them(pmid, p, noi)
+    return {"ten": ten, "goc": goc, "pmid": pmid, "khong_do": khong}
+
+
+def do_q8(so: Any, nap: Any = importlib.import_module) -> Dict[str, Any]:
+    """Q8 — mọi chuẩn/công cụ mà mã THI HÀNH phải có trong sổ (tên, token, PMID), và sổ không giữ mẫu chết."""
+    ten_q = "Chuẩn mã thi hành ↔ sổ (khép kín)"
+    lenh = "tools/lop_quy_chuan.py::DANH_MUC_THI_HANH ↔ config/lop_quy_chuan.json::khop_thi_hanh/pmid"
+    loi: List[str] = []
+    mau: List[Tuple[str, re.Pattern]] = []
+    chu_pmid: Dict[str, List[str]] = {}
+    for c in so.get("chuan") or []:
+        ma = str(c.get("ma"))
+        rx = c.get("khop_thi_hanh")
+        if rx is not None:
+            try:
+                mau.append((ma, re.compile(str(rx))))
+            except re.error:
+                loi.append(f"{ma}: «khop_thi_hanh» không phải regex hợp lệ")
+        for p in c.get("pmid") or []:
+            if not _RX_PMID_TRAN.fullmatch(str(p)):
+                loi.append(f"{ma}: PMID «{p}» sai định dạng")
+            chu_pmid.setdefault(str(p), []).append(ma)
+    for p, ds in sorted(chu_pmid.items()):
+        if len(ds) > 1:
+            loi.append(f"PMID {p} được khai cho nhiều chuẩn ({', '.join(ds)}) — mỗi PMID thuộc đúng một chuẩn")
+    th = chuan_thi_hanh(nap)
+    dung: Set[str] = set()
+
+    def khop(t: str) -> List[str]:
+        return [ma for ma, rx in mau if rx.fullmatch(t)]
+
+    for t, noi in sorted(th["ten"].items()):
+        ds = khop(t)
+        dung.update(ds)
+        if not ds:
+            loi.append(f"«{t}» được thi hành ({noi[0]}) nhưng sổ quy chuẩn không có chuẩn nào khớp — đăng ký chuẩn "
+                       "(nguồn chính thức đã đọc, phiên bản, cổng)")
+        elif len(ds) > 1:
+            loi.append(f"«{t}» ({noi[0]}) khớp {len(ds)} chuẩn ({', '.join(ds)}) — mẫu khop_thi_hanh quá rộng")
+    for t, noi in sorted(th["goc"].items()):
+        ds = khop(t)
+        dung.update(ds)
+        if not ds:
+            loi.append(f"«{t}» được nêu trong danh mục thi hành ({noi[0]}) nhưng sổ quy chuẩn không có chuẩn nào khớp")
+    for p, noi in sorted(th["pmid"].items()):
+        if p not in chu_pmid:
+            loi.append(f"PMID {p} được viện dẫn trong danh mục thi hành ({noi[0]}) nhưng không thuộc chuẩn nào của sổ")
+    if not th["khong_do"]:
+        for ma, _ in mau:
+            if ma not in dung:
+                loi.append(f"{ma}: mẫu khop_thi_hanh không khớp tên nào trong danh mục thi hành — mất chốt")
+    kq = _ket("Q8", ten_q, list(dict.fromkeys(loi)), khong_do=th["khong_do"], lenh=lenh)
+    kq["so_ten"] = len(th["ten"]) + len(th["goc"])
+    kq["so_pmid"] = len(th["pmid"])
+    return kq
+
+
 def kiem(repo: Path = REPO, *, so: Any = None, ket_quet: Any = None, nap: Any = importlib.import_module,
          bay_gio: Optional[dt.date] = None, nguyen_tac: Any = None) -> Dict[str, Any]:
-    """Chạy Q1–Q7. Sổ hỏng ⇒ Q2–Q7 «chưa đo được», không bao giờ đạt. Thiếu bộ nguyên tắc ⇒ Q7 «chưa đo được»."""
+    """Chạy Q1–Q8. Sổ hỏng ⇒ Q2–Q8 «chưa đo được», không bao giờ đạt. Thiếu bộ nguyên tắc ⇒ Q7 «chưa đo được»."""
     hom_nay = bay_gio or dt.date.today()
     if nguyen_tac is None:
         try:
@@ -521,10 +708,11 @@ def kiem(repo: Path = REPO, *, so: Any = None, ket_quet: Any = None, nap: Any = 
                                                          ("Q4", "Phiên bản chuẩn khớp mã"),
                                                          ("Q5", "Rà soát nguồn chính thức trong hạn"),
                                                          ("Q6", "Sổ ↔ cơ sở chuẩn của cổng (hai chiều)"),
-                                                         ("Q7", "Căn cứ nguyên tắc cổng ↔ sổ ↔ cổng"))]
+                                                         ("Q7", "Căn cứ nguyên tắc cổng ↔ sổ ↔ cổng"),
+                                                         ("Q8", "Chuẩn mã thi hành ↔ sổ (khép kín)"))]
     else:
         ds += [do_q2(so), do_q3(so, quet(repo / "tools") if ket_quet is None else ket_quet), do_q4(so, repo),
-               do_q5(so, hom_nay), do_q6(so, nap), do_q7(so, nguyen_tac)]
+               do_q5(so, hom_nay), do_q6(so, nap), do_q7(so, nguyen_tac), do_q8(so, nap)]
     tong = {k: sum(1 for x in ds if x["trang_thai"] == k) for k in (DAT, LOI, VIEC, KHONG_DO)}
     ma = 1 if tong[LOI] or tong[VIEC] else (2 if tong[KHONG_DO] else 0)
     return {"schema": SCHEMA_KQ, "ngay": hom_nay.isoformat(), "phep_do": ds, "tong": tong,

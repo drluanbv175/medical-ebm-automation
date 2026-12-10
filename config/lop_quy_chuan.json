@@ -1,6 +1,6 @@
 {
  "schema": "ebm.lop_quy_chuan/1",
- "cap_nhat": "08/12/2026",
+ "cap_nhat": "10/12/2026",
  "mo_ta": "SỔ QUY CHUẨN (Regulatory Layer) — bác sĩ yêu cầu 03/12/2026 «gắn chặt với các chuẩn quốc tế». Mỗi chuẩn: phiên bản, nguồn chính thức, cổng áp dụng, chuỗi phiên bản trong mã (Q4), điều khoản được mã trích dẫn (Q3), ngày + căn cứ rà soát nguồn chính thức (Q5 — chỉ ghi khi ĐÃ đọc được nguồn; chưa đọc được ⇒ null + ghi chú). Kiểm: python3 tools/lop_quy_chuan.py kiem. Không phải ý kiến pháp lý.",
  "han_ra_soat_ngay": 365,
  "chuan": [
@@ -67,7 +67,8 @@
    ],
    "ngay_ra_soat": "2026-12-03",
    "can_cu_ra_soat": "PDF trang 1: «Final version Adopted on 06 January 2025».",
-   "khop_can_cu": "E6\\(R3\\)"
+   "khop_can_cu": "E6\\(R3\\)",
+   "khop_thi_hanh": "ICH-GCP"
   },
   {
    "ma": "ICH-E6R3-ANNEX2",
@@ -424,7 +425,12 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 40294953: «SPIRIT 2025 statement: updated guideline for protocols of randomised trials», BMJ 2025;389:e081477, DOI 10.1136/bmj-2024-081477 (Crossref khớp tiêu đề, 34 mục tối thiểu). Bản đồng xuất bản: JAMA PMID 40294593 (DOI 10.1001/jama.2025.4486), Lancet PMID 42290521 (DOI 10.1016/S0140-6736(25)00770-6)."
+   "can_cu_ra_soat": "PubMed PMID 40294953: «SPIRIT 2025 statement: updated guideline for protocols of randomised trials», BMJ 2025;389:e081477, DOI 10.1136/bmj-2024-081477 (Crossref khớp tiêu đề, 34 mục tối thiểu). Bản đồng xuất bản: JAMA PMID 40294593 (DOI 10.1001/jama.2025.4486), Lancet PMID 42290521 (DOI 10.1016/S0140-6736(25)00770-6).",
+   "khop_thi_hanh": "SPIRIT(?: 2025)?",
+   "pmid": [
+    "40294593",
+    "40294956"
+   ]
   },
   {
    "ma": "CONSORT-2025",
@@ -450,7 +456,12 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 40228833: «CONSORT 2025 statement: updated guideline for reporting randomised trials», BMJ 2025;389:e081123, DOI 10.1136/bmj-2024-081123 (Crossref khớp, bảng kiểm 30 mục). Bản đồng xuất bản JAMA PMID 40228499 (DOI 10.1001/jama.2025.4347)."
+   "can_cu_ra_soat": "PubMed PMID 40228833: «CONSORT 2025 statement: updated guideline for reporting randomised trials», BMJ 2025;389:e081123, DOI 10.1136/bmj-2024-081123 (Crossref khớp, bảng kiểm 30 mục). Bản đồng xuất bản JAMA PMID 40228499 (DOI 10.1001/jama.2025.4347).",
+   "khop_thi_hanh": "CONSORT(?: 2025)?",
+   "pmid": [
+    "40228833",
+    "40228477"
+   ]
   },
   {
    "ma": "STROBE-2007",
@@ -473,7 +484,13 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 18064739: «The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) statement: guidelines for reporting observational studies», Lancet 2007;370(9596):1453-7, von Elm E và cs."
+   "can_cu_ra_soat": "PubMed PMID 18064739: «The Strengthening the Reporting of Observational Studies in Epidemiology (STROBE) statement: guidelines for reporting observational studies», Lancet 2007;370(9596):1453-7, von Elm E và cs.",
+   "khop_thi_hanh": "STROBE(?: 2007)?",
+   "pmid": [
+    "18064739",
+    "17941714",
+    "17941715"
+   ]
   },
   {
    "ma": "STARD-2015",
@@ -495,7 +512,11 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 26511519: «STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies», BMJ 2015;351:h5527, Bossuyt PM và cs."
+   "can_cu_ra_soat": "PubMed PMID 26511519: «STARD 2015: an updated list of essential items for reporting diagnostic accuracy studies», BMJ 2015;351:h5527, Bossuyt PM và cs.",
+   "khop_thi_hanh": "STARD(?: 2015)?",
+   "pmid": [
+    "26511519"
+   ]
   },
   {
    "ma": "TRIPOD-AI-2024",
@@ -517,7 +538,11 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 38626948: «TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods», BMJ 2024;385:e078378, Collins GS và cs."
+   "can_cu_ra_soat": "PubMed PMID 38626948: «TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods», BMJ 2024;385:e078378, Collins GS và cs.",
+   "khop_thi_hanh": "TRIPOD(?:\\+AI(?: 2024)?|_AI)?",
+   "pmid": [
+    "38626948"
+   ]
   },
   {
    "ma": "PRISMA-2020",
@@ -538,7 +563,12 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 33782057: «The PRISMA 2020 statement: an updated guideline for reporting systematic reviews», BMJ 2021;372:n71, Page MJ và cs."
+   "can_cu_ra_soat": "PubMed PMID 33782057: «The PRISMA 2020 statement: an updated guideline for reporting systematic reviews», BMJ 2021;372:n71, Page MJ và cs.",
+   "khop_thi_hanh": "PRISMA(?: 2020|_TOM_TAT)?",
+   "pmid": [
+    "33782057",
+    "33780438"
+   ]
   },
   {
    "ma": "EQUATOR",
@@ -697,7 +727,8 @@
    "phien_ban": "O'Cathain và cs. 2008",
    "nguon": "https://doi.org/10.1258/jhsrp.2007.007074",
    "ap_dung_cong": [
-    "G1"
+    "G1",
+    "G7"
    ],
    "khop_co_so": "GRAMMS",
    "khop_can_cu": "GRAMMS",
@@ -709,7 +740,11 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 18416914: «The quality of mixed methods studies in health services research», J Health Serv Res Policy 2008;13(2):92-8, O'Cathain A và cs."
+   "can_cu_ra_soat": "PubMed PMID 18416914: «The quality of mixed methods studies in health services research», J Health Serv Res Policy 2008;13(2):92-8, O'Cathain A và cs.",
+   "khop_thi_hanh": "GRAMMS(?: 2008)?",
+   "pmid": [
+    "18416914"
+   ]
   },
   {
    "ma": "ICH-E9-1998",
@@ -742,7 +777,7 @@
    "ap_dung_cong": [
     "G3"
    ],
-   "khop_co_so": "COSMIN",
+   "khop_co_so": "COSMIN(?! 2021| Risk of Bias)",
    "khop_can_cu": "COSMIN",
    "phien_ban_trong_ma": [
     {
@@ -752,7 +787,11 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-06",
-   "can_cu_ra_soat": "PubMed PMID 20494804: «The COSMIN study reached international consensus on taxonomy, terminology, and definitions of measurement properties…», J Clin Epidemiol 2010;63(7):737-45, Mokkink LB và cs."
+   "can_cu_ra_soat": "PubMed PMID 20494804: «The COSMIN study reached international consensus on taxonomy, terminology, and definitions of measurement properties…», J Clin Epidemiol 2010;63(7):737-45, Mokkink LB và cs.",
+   "khop_thi_hanh": "COSMIN(?: 2010)?",
+   "pmid": [
+    "20494804"
+   ]
   },
   {
    "ma": "SAP-GAMBLE-2017",
@@ -914,7 +953,11 @@
    ],
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-07",
-   "can_cu_ra_soat": "PubMed PMID 18436948: «GRADE: an emerging consensus on rating quality of evidence and strength of recommendations», BMJ 2008;336(7650):924-6, Guyatt GH và cs., GRADE Working Group; loạt hướng dẫn PMID 21195583 (J Clin Epidemiol 2011;64(4):383-94)."
+   "can_cu_ra_soat": "PubMed PMID 18436948: «GRADE: an emerging consensus on rating quality of evidence and strength of recommendations», BMJ 2008;336(7650):924-6, Guyatt GH và cs., GRADE Working Group; loạt hướng dẫn PMID 21195583 (J Clin Epidemiol 2011;64(4):383-94).",
+   "khop_thi_hanh": "GRADE",
+   "pmid": [
+    "18436948"
+   ]
   },
   {
    "ma": "JBI-MES-2024-PCC",
@@ -1015,6 +1058,1208 @@
    "dieu_khoan": [],
    "ngay_ra_soat": "2026-12-08",
    "can_cu_ra_soat": "PubMed PMID 27797786 (metadata «resolved», chưa bị rút — check_citations 08/12/2026): «Towards evidence based research», BMJ 2016;355:i5440, Lund H, Brunnhuber K, Juhl C, Robinson K, Leenaars M và cs."
+  },
+  {
+   "ma": "RECORD-2015",
+   "ten": "RECORD — REporting of studies Conducted using Observational Routinely-collected health Data",
+   "phien_ban": "RECORD statement 2015",
+   "nguon": "https://doi.org/10.1371/journal.pmed.1001885",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "RECORD 2015",
+   "khop_can_cu": "\\bRECORD\\b",
+   "pmid": [
+    "26440803"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "RECORD 2015"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 26440803 (siêu dữ liệu đọc 10/12/2026): PLoS Med 2015, Benchimol EI và cs., DOI 10.1371/journal.pmed.1001885 — khớp tên và phiên bản chuẩn mà mã thi hành («RECORD 2015»).",
+   "khop_thi_hanh": "RECORD(?: 2015)?"
+  },
+  {
+   "ma": "CONSORT-ROUTINE-2021",
+   "ten": "CONSORT extension for trials conducted using cohorts and routinely collected data (CONSORT-ROUTINE)",
+   "phien_ban": "CONSORT-ROUTINE 2021",
+   "nguon": "https://doi.org/10.1136/bmj.n857",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT\\-ROUTINE 2021",
+   "khop_can_cu": "CONSORT-ROUTINE",
+   "pmid": [
+    "33926904"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CONSORT-ROUTINE 2021"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 33926904 (siêu dữ liệu đọc 10/12/2026): BMJ 2021, Kwakkenbos L và cs., DOI 10.1136/bmj.n857 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT-ROUTINE 2021»).",
+   "khop_thi_hanh": "CONSORT-ROUTINE(?: 2021)?"
+  },
+  {
+   "ma": "CROSS-2021",
+   "ten": "CROSS — Consensus-Based Checklist for Reporting of Survey Studies",
+   "phien_ban": "CROSS 2021",
+   "nguon": "https://doi.org/10.1007/s11606-021-06737-1",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CROSS 2021",
+   "khop_can_cu": "\\bCROSS\\b(?!-)",
+   "pmid": [
+    "33886027"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CROSS 2021"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 33886027 (siêu dữ liệu đọc 10/12/2026): J Gen Intern Med 2021, Sharma A và cs., DOI 10.1007/s11606-021-06737-1 — khớp tên và phiên bản chuẩn mà mã thi hành («CROSS 2021»).",
+   "khop_thi_hanh": "CROSS(?: 2021)?"
+  },
+  {
+   "ma": "COSMIN-2021",
+   "ten": "COSMIN reporting guideline for studies on measurement properties of patient-reported outcome measures",
+   "phien_ban": "COSMIN reporting guideline 2021",
+   "nguon": "https://doi.org/10.1007/s11136-021-02822-4",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "COSMIN 2021",
+   "khop_can_cu": "COSMIN 2021",
+   "pmid": [
+    "33818733"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "COSMIN 2021"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 33818733 (siêu dữ liệu đọc 10/12/2026): Qual Life Res 2021, Gagnier JJ và cs., DOI 10.1007/s11136-021-02822-4 — khớp tên và phiên bản chuẩn mà mã thi hành («COSMIN 2021»).",
+   "khop_thi_hanh": "COSMIN 2021"
+  },
+  {
+   "ma": "COREQ-2007",
+   "ten": "COREQ — Consolidated criteria for reporting qualitative research",
+   "phien_ban": "COREQ 2007 (32 mục)",
+   "nguon": "https://doi.org/10.1093/intqhc/mzm042",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "COREQ 2007",
+   "khop_can_cu": "\\bCOREQ\\b",
+   "pmid": [
+    "17872937"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "COREQ 2007"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 17872937 (siêu dữ liệu đọc 10/12/2026): Int J Qual Health Care 2007, Tong A và cs., DOI 10.1093/intqhc/mzm042 — khớp tên và phiên bản chuẩn mà mã thi hành («COREQ 2007»).",
+   "khop_thi_hanh": "COREQ(?: 2007)?"
+  },
+  {
+   "ma": "SRQR-2014",
+   "ten": "SRQR — Standards for Reporting Qualitative Research",
+   "phien_ban": "SRQR 2014",
+   "nguon": "https://doi.org/10.1097/ACM.0000000000000388",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "SRQR 2014",
+   "khop_can_cu": "\\bSRQR\\b",
+   "pmid": [
+    "24979285"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "SRQR 2014"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 24979285 (siêu dữ liệu đọc 10/12/2026): Acad Med 2014, O'Brien BC và cs., DOI 10.1097/ACM.0000000000000388 — khớp tên và phiên bản chuẩn mà mã thi hành («SRQR 2014»).",
+   "khop_thi_hanh": "SRQR(?: 2014)?"
+  },
+  {
+   "ma": "SQUIRE-2.0",
+   "ten": "SQUIRE 2.0 — Standards for QUality Improvement Reporting Excellence",
+   "phien_ban": "SQUIRE 2.0 (2015/2016)",
+   "nguon": "https://doi.org/10.1136/bmjqs-2015-004411",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "SQUIRE 2\\.0",
+   "khop_can_cu": "\\bSQUIRE\\b",
+   "pmid": [
+    "26369893"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "SQUIRE 2.0"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 26369893 (siêu dữ liệu đọc 10/12/2026): BMJ Qual Saf 2016, Ogrinc G và cs., DOI 10.1136/bmjqs-2015-004411 — khớp tên và phiên bản chuẩn mà mã thi hành («SQUIRE 2.0»).",
+   "khop_thi_hanh": "SQUIRE(?: 2\\.0)?"
+  },
+  {
+   "ma": "CHEERS-2022",
+   "ten": "CHEERS 2022 — Consolidated Health Economic Evaluation Reporting Standards",
+   "phien_ban": "CHEERS 2022",
+   "nguon": "https://doi.org/10.1136/bmj-2021-067975",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CHEERS 2022",
+   "khop_can_cu": "\\bCHEERS\\b",
+   "pmid": [
+    "35017145"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CHEERS 2022"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 35017145 (siêu dữ liệu đọc 10/12/2026): BMJ 2022, Husereau D và cs., DOI 10.1136/bmj-2021-067975 — khớp tên và phiên bản chuẩn mà mã thi hành («CHEERS 2022»).",
+   "khop_thi_hanh": "CHEERS(?: 2022)?"
+  },
+  {
+   "ma": "TREND-2004",
+   "ten": "TREND — Transparent Reporting of Evaluations with Nonrandomized Designs",
+   "phien_ban": "TREND 2004",
+   "nguon": "https://doi.org/10.2105/ajph.94.3.361",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "TREND 2004",
+   "khop_can_cu": "\\bTREND\\b",
+   "pmid": [
+    "14998794"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "TREND 2004"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 14998794 (siêu dữ liệu đọc 10/12/2026): Am J Public Health 2004, Des Jarlais DC và cs., DOI 10.2105/ajph.94.3.361 — khớp tên và phiên bản chuẩn mà mã thi hành («TREND 2004»).",
+   "khop_thi_hanh": "TREND(?: 2004)?"
+  },
+  {
+   "ma": "CARE-2013",
+   "ten": "CARE — CAse REport guidelines",
+   "phien_ban": "CARE 2013",
+   "nguon": "https://doi.org/10.1186/1752-1947-7-223",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CARE 2013",
+   "khop_can_cu": "\\bCARE\\b",
+   "pmid": [
+    "24228906"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CARE 2013"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 24228906 (siêu dữ liệu đọc 10/12/2026): J Med Case Rep 2013, Gagnier JJ và cs., DOI 10.1186/1752-1947-7-223 — khớp tên và phiên bản chuẩn mà mã thi hành («CARE 2013»).",
+   "khop_thi_hanh": "CARE(?: 2013)?"
+  },
+  {
+   "ma": "CONSORT-CLUSTER-2012",
+   "ten": "CONSORT 2010 statement: extension to cluster randomised trials",
+   "phien_ban": "CONSORT cluster extension 2012",
+   "nguon": "https://doi.org/10.1136/bmj.e5661",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT Cluster 2012",
+   "khop_can_cu": "CONSORT [Cc]luster",
+   "pmid": [
+    "22951546"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CONSORT Cluster 2012"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 22951546 (siêu dữ liệu đọc 10/12/2026): BMJ 2012, Campbell MK và cs., DOI 10.1136/bmj.e5661 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT Cluster 2012»).",
+   "khop_thi_hanh": "CONSORT Cluster 2012"
+  },
+  {
+   "ma": "CONSORT-NI-2012",
+   "ten": "CONSORT extension for noninferiority and equivalence randomized trials",
+   "phien_ban": "CONSORT NI/equivalence extension 2012",
+   "nguon": "https://doi.org/10.1001/jama.2012.87802",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT NI 2012",
+   "khop_can_cu": "CONSORT NI",
+   "pmid": [
+    "23268518"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "CONSORT NI 2012"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 23268518 (siêu dữ liệu đọc 10/12/2026): JAMA 2012, Piaggio G và cs., DOI 10.1001/jama.2012.87802 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT NI 2012»).",
+   "khop_thi_hanh": "CONSORT NI 2012"
+  },
+  {
+   "ma": "STARD-AI-2025",
+   "ten": "STARD-AI — reporting guideline for diagnostic accuracy studies using artificial intelligence",
+   "phien_ban": "STARD-AI 2025 (+ Author Correction 2026)",
+   "nguon": "https://doi.org/10.1038/s41591-025-03953-8",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "STARD\\-AI 2025",
+   "khop_can_cu": "STARD-AI",
+   "pmid": [
+    "40954311",
+    "42443516"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "STARD-AI 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 40954311, 42443516 (siêu dữ liệu đọc 10/12/2026): Nat Med 2025, Sounderajah V; Author Correction Nat Med 2026 PMID 42443516 và cs., DOI 10.1038/s41591-025-03953-8 — khớp tên và phiên bản chuẩn mà mã thi hành («STARD-AI 2025»).",
+   "khop_thi_hanh": "STARD-AI(?: 2025)?"
+  },
+  {
+   "ma": "SPIRIT-AI-2020",
+   "ten": "SPIRIT-AI extension — clinical trial protocols for interventions involving artificial intelligence",
+   "phien_ban": "SPIRIT-AI 2020",
+   "nguon": "https://doi.org/10.1038/s41591-020-1037-7",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "SPIRIT\\-AI 2020",
+   "khop_can_cu": "SPIRIT-AI",
+   "pmid": [
+    "32908284",
+    "32907797"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "SPIRIT-AI 2020"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 32908284, 32907797 (siêu dữ liệu đọc 10/12/2026): Nat Med 2020, Cruz Rivera S; cùng bản BMJ 2020;370:m3210 PMID 32907797 và cs., DOI 10.1038/s41591-020-1037-7 — khớp tên và phiên bản chuẩn mà mã thi hành («SPIRIT-AI 2020»).",
+   "khop_thi_hanh": "SPIRIT-AI(?: 2020)?"
+  },
+  {
+   "ma": "CONSORT-AI-2020",
+   "ten": "CONSORT-AI extension — clinical trial reports for interventions involving artificial intelligence",
+   "phien_ban": "CONSORT-AI 2020",
+   "nguon": "https://doi.org/10.1038/s41591-020-1034-x",
+   "ap_dung_cong": [
+    "G7"
+   ],
+   "khop_co_so": "CONSORT\\-AI 2020",
+   "khop_can_cu": "CONSORT-AI",
+   "pmid": [
+    "32908283",
+    "32909959"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "CONSORT-AI 2020"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 32908283, 32909959 (siêu dữ liệu đọc 10/12/2026): Nat Med 2020, Liu X; cùng bản BMJ 2020;370:m3164 PMID 32909959 và cs., DOI 10.1038/s41591-020-1034-x — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT-AI 2020»).",
+   "khop_thi_hanh": "CONSORT-AI(?: 2020)?"
+  },
+  {
+   "ma": "TRIPOD-LLM-2025",
+   "ten": "TRIPOD-LLM — reporting guideline for studies using large language models",
+   "phien_ban": "TRIPOD-LLM 2025",
+   "nguon": "https://doi.org/10.1038/s41591-024-03425-5",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "TRIPOD\\-LLM 2025",
+   "khop_can_cu": "TRIPOD-LLM",
+   "pmid": [
+    "39779929"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "TRIPOD-LLM 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 39779929 (siêu dữ liệu đọc 10/12/2026): Nat Med 2025, Gallifant J và cs., DOI 10.1038/s41591-024-03425-5 — khớp tên và phiên bản chuẩn mà mã thi hành («TRIPOD-LLM 2025»).",
+   "khop_thi_hanh": "TRIPOD-LLM(?: 2025)?"
+  },
+  {
+   "ma": "STROBE-EQUITY-2025",
+   "ten": "STROBE-Equity — reporting on health equity in observational research",
+   "phien_ban": "STROBE-Equity 2025",
+   "nguon": "https://doi.org/10.1136/bmj-2024-083882",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "STROBE\\-Equity 2025",
+   "khop_can_cu": "STROBE-Equity",
+   "pmid": [
+    "40903054",
+    "40899932"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "STROBE-Equity 2025"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 40903054, 40899932 (siêu dữ liệu đọc 10/12/2026): BMJ 2025, Dewidar O; cùng bản JAMA Netw Open 2025 PMID 40899932 và cs., DOI 10.1136/bmj-2024-083882 — khớp tên và phiên bản chuẩn mà mã thi hành («STROBE-Equity 2025»).",
+   "khop_thi_hanh": "STROBE-Equity(?: 2025)?"
+  },
+  {
+   "ma": "SANRA-2019",
+   "ten": "SANRA — Scale for the quality Assessment of Narrative Review Articles",
+   "phien_ban": "SANRA 2019",
+   "nguon": "https://doi.org/10.1186/s41073-019-0064-8",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "SANRA 2019",
+   "khop_can_cu": "\\bSANRA\\b",
+   "pmid": [
+    "30962953"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "SANRA 2019"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 30962953 (siêu dữ liệu đọc 10/12/2026): Res Integr Peer Rev 2019, Baethge C và cs., DOI 10.1186/s41073-019-0064-8 — khớp tên và phiên bản chuẩn mà mã thi hành («SANRA 2019»).",
+   "khop_thi_hanh": "SANRA(?: 2019)?"
+  },
+  {
+   "ma": "PRISMA-S-2021",
+   "ten": "PRISMA-S — extension for reporting literature searches in systematic reviews",
+   "phien_ban": "PRISMA-S 2021",
+   "nguon": "https://doi.org/10.5195/jmla.2021.962",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "PRISMA\\-S 2021",
+   "khop_can_cu": "PRISMA-S\\b",
+   "pmid": [
+    "34285662"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "Rethlefsen ML et al. J Med Libr Assoc 2021"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 34285662 (siêu dữ liệu đọc 10/12/2026): J Med Libr Assoc 2021, Rethlefsen ML và cs., DOI 10.5195/jmla.2021.962 — khớp tên và phiên bản chuẩn mà mã thi hành («Rethlefsen ML et al. J Med Libr Assoc 2021»)."
+  },
+  {
+   "ma": "CONSORT-SW-2018",
+   "ten": "CONSORT extension for stepped wedge cluster randomised trials",
+   "phien_ban": "CONSORT-SW 2018",
+   "nguon": "https://doi.org/10.1136/bmj.k1614",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT\\-SW 2018",
+   "khop_can_cu": "CONSORT-SW",
+   "pmid": [
+    "30413417"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "CONSORT-SW 2018"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 30413417 (siêu dữ liệu đọc 10/12/2026): BMJ 2018, Hemming K và cs., DOI 10.1136/bmj.k1614 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT-SW 2018»).",
+   "khop_thi_hanh": "CONSORT[-_]SW(?: 2018)?"
+  },
+  {
+   "ma": "PRIOR-2022",
+   "ten": "PRIOR — Preferred Reporting Items for Overviews of Reviews",
+   "phien_ban": "PRIOR 2022",
+   "nguon": "https://doi.org/10.1136/bmj-2022-070849",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "PRIOR 2022",
+   "khop_can_cu": "\\bPRIOR\\b",
+   "pmid": [
+    "35944924"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "PRIOR 2022"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 35944924 (siêu dữ liệu đọc 10/12/2026): BMJ 2022, Gates M và cs., DOI 10.1136/bmj-2022-070849 — khớp tên và phiên bản chuẩn mà mã thi hành («PRIOR 2022»).",
+   "khop_thi_hanh": "PRIOR(?: 2022)?"
+  },
+  {
+   "ma": "CONSORT-CROSSOVER-2019",
+   "ten": "CONSORT 2010 statement: extension to randomised crossover trials",
+   "phien_ban": "CONSORT crossover extension 2019",
+   "nguon": "https://doi.org/10.1136/bmj.l4378",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CONSORT crossover 2019",
+   "khop_can_cu": "CONSORT crossover",
+   "pmid": [
+    "31366597"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "CONSORT crossover 2019"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 31366597 (siêu dữ liệu đọc 10/12/2026): BMJ 2019, Dwan K và cs., DOI 10.1136/bmj.l4378 — khớp tên và phiên bản chuẩn mà mã thi hành («CONSORT crossover 2019»).",
+   "khop_thi_hanh": "CONSORT(?: crossover 2019|_CROSSOVER)"
+  },
+  {
+   "ma": "STROBE-MR-2021",
+   "ten": "STROBE-MR — reporting of observational studies using Mendelian randomisation",
+   "phien_ban": "STROBE-MR 2021 (+ E&E BMJ 2021)",
+   "nguon": "https://doi.org/10.1001/jama.2021.18236",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "STROBE\\-MR 2021",
+   "khop_can_cu": "STROBE-MR",
+   "pmid": [
+    "34698778",
+    "34702754"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "STROBE-MR 2021"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 34698778, 34702754 (siêu dữ liệu đọc 10/12/2026): JAMA 2021, Skrivankova VW; E&E BMJ 2021 PMID 34702754 và cs., DOI 10.1001/jama.2021.18236 — khớp tên và phiên bản chuẩn mà mã thi hành («STROBE-MR 2021»).",
+   "khop_thi_hanh": "STROBE-MR(?: 2021)?"
+  },
+  {
+   "ma": "GRRAS-2011",
+   "ten": "GRRAS — Guidelines for Reporting Reliability and Agreement Studies",
+   "phien_ban": "GRRAS 2011",
+   "nguon": "https://doi.org/10.1016/j.jclinepi.2010.03.002",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "GRRAS 2011",
+   "khop_can_cu": "\\bGRRAS\\b",
+   "pmid": [
+    "21130355"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "GRRAS 2011"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 21130355 (siêu dữ liệu đọc 10/12/2026): J Clin Epidemiol 2011, Kottner J và cs., DOI 10.1016/j.jclinepi.2010.03.002 — khớp tên và phiên bản chuẩn mà mã thi hành («GRRAS 2011»).",
+   "khop_thi_hanh": "GRRAS(?: 2011)?"
+  },
+  {
+   "ma": "CENT-2015",
+   "ten": "CENT — CONSORT extension for reporting N-of-1 trials",
+   "phien_ban": "CENT 2015",
+   "nguon": "https://doi.org/10.1136/bmj.h1738",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "CENT 2015",
+   "khop_can_cu": "\\bCENT\\b",
+   "pmid": [
+    "25976398"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "CENT 2015"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 25976398 (siêu dữ liệu đọc 10/12/2026): BMJ 2015, Vohra S và cs., DOI 10.1136/bmj.h1738 — khớp tên và phiên bản chuẩn mà mã thi hành («CENT 2015»).",
+   "khop_thi_hanh": "CENT(?: 2015)?"
+  },
+  {
+   "ma": "SPENT-2019",
+   "ten": "SPENT — SPIRIT extension for N-of-1 trial protocols",
+   "phien_ban": "SPENT 2019 (BMJ 2020;368:m122)",
+   "nguon": "https://doi.org/10.1136/bmj.m122",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "SPENT 2019",
+   "khop_can_cu": "\\bSPENT\\b",
+   "pmid": [
+    "32107202"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "SPENT 2019 (đề cương N-of-1)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 32107202 (siêu dữ liệu đọc 10/12/2026): BMJ 2020, Porcino AJ và cs., DOI 10.1136/bmj.m122 — khớp tên và phiên bản chuẩn mà mã thi hành («SPENT 2019 (đề cương N-of-1)»).",
+   "khop_thi_hanh": "SPENT 2019(?: \\(đề cương N-of-1\\))?"
+  },
+  {
+   "ma": "PRISMA-SCR-2018",
+   "ten": "PRISMA-ScR — PRISMA extension for scoping reviews",
+   "phien_ban": "PRISMA-ScR 2018",
+   "nguon": "https://doi.org/10.7326/M18-0850",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "PRISMA\\-ScR 2018",
+   "khop_can_cu": "PRISMA-ScR",
+   "pmid": [
+    "30178033"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "PRISMA-ScR 2018"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 30178033 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2018, Tricco AC và cs., DOI 10.7326/M18-0850 — khớp tên và phiên bản chuẩn mà mã thi hành («PRISMA-ScR 2018»).",
+   "khop_thi_hanh": "PRISMA-ScR(?: 2018)?"
+  },
+  {
+   "ma": "PRISMA-NMA-2015",
+   "ten": "PRISMA extension for systematic reviews incorporating network meta-analyses",
+   "phien_ban": "PRISMA-NMA 2015",
+   "nguon": "https://doi.org/10.7326/M14-2385",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "PRISMA\\-NMA 2015",
+   "khop_can_cu": "PRISMA-NMA",
+   "pmid": [
+    "26030634"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/tieu_chi_chuan_de_cuong.py",
+     "chuoi": "PRISMA-NMA 2015"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 26030634 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2015, Hutton B và cs., DOI 10.7326/M14-2385 — khớp tên và phiên bản chuẩn mà mã thi hành («PRISMA-NMA 2015»).",
+   "khop_thi_hanh": "PRISMA-NMA(?: 2015)?"
+  },
+  {
+   "ma": "PRISMA-P-2015",
+   "ten": "PRISMA-P — Preferred Reporting Items for Systematic review and Meta-Analysis Protocols",
+   "phien_ban": "PRISMA-P 2015",
+   "nguon": "https://doi.org/10.1186/2046-4053-4-1",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "PRISMA\\-P 2015",
+   "khop_can_cu": "PRISMA-P\\b",
+   "pmid": [
+    "25554246"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+     "chuoi": "PRISMA-P 2015"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 25554246 (siêu dữ liệu đọc 10/12/2026): Syst Rev 2015, Moher D và cs., DOI 10.1186/2046-4053-4-1 — khớp tên và phiên bản chuẩn mà mã thi hành («PRISMA-P 2015»).",
+   "khop_thi_hanh": "PRISMA-P(?: 2015)?"
+  },
+  {
+   "ma": "JBI-UMBRELLA-2015",
+   "ten": "JBI methodology for umbrella reviews",
+   "phien_ban": "Aromataris E và cs. 2015",
+   "nguon": "https://doi.org/10.1097/XEB.0000000000000055",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "JBI 2015 \\(umbrella reviews\\)",
+   "khop_can_cu": "JBI 2015",
+   "pmid": [
+    "26360830"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "JBI 2015 (phương pháp tổng quan ô)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 26360830 (siêu dữ liệu đọc 10/12/2026): Int J Evid Based Healthc 2015, Aromataris E và cs., DOI 10.1097/XEB.0000000000000055 — khớp tên và phiên bản chuẩn mà mã thi hành («JBI 2015 (phương pháp tổng quan ô)»).",
+   "khop_thi_hanh": "JBI 2015 \\(phương pháp tổng quan ô\\)"
+  },
+  {
+   "ma": "JBI-SCOPING-2020",
+   "ten": "JBI updated methodological guidance for scoping reviews",
+   "phien_ban": "Peters MDJ và cs. 2020",
+   "nguon": "https://doi.org/10.11124/JBIES-20-00167",
+   "ap_dung_cong": [
+    "G1",
+    "G7"
+   ],
+   "khop_co_so": "JBI 2020 \\(scoping reviews\\)",
+   "khop_can_cu": "JBI 2020 \\(scoping",
+   "pmid": [
+    "33038124"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "JBI 2020 (phương pháp tổng quan phạm vi)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 33038124 (siêu dữ liệu đọc 10/12/2026): JBI Evid Synth 2020, Peters MDJ và cs., DOI 10.11124/JBIES-20-00167 — khớp tên và phiên bản chuẩn mà mã thi hành («JBI 2020 (phương pháp tổng quan phạm vi)»).",
+   "khop_thi_hanh": "JBI 2020 \\(phương pháp tổng quan phạm vi\\)"
+  },
+  {
+   "ma": "HARPER-2023",
+   "ten": "HARPER — HARmonized Protocol Template to Enhance Reproducibility (ISPE/ISPOR)",
+   "phien_ban": "HARPER 2023",
+   "nguon": "https://doi.org/10.1002/pds.5507",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "HARPER 2023",
+   "khop_can_cu": "\\bHARPER\\b",
+   "pmid": [
+    "36215113"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/chuan_bao_cao_items.py",
+     "chuoi": "HARPER"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 36215113 (siêu dữ liệu đọc 10/12/2026): Pharmacoepidemiol Drug Saf 2023, Wang SV và cs., DOI 10.1002/pds.5507 — khớp tên và phiên bản chuẩn mà mã thi hành («HARPER»).",
+   "khop_thi_hanh": "HARPER"
+  },
+  {
+   "ma": "CHERRIES-2004",
+   "ten": "CHERRIES — Checklist for Reporting Results of Internet E-Surveys",
+   "phien_ban": "CHERRIES 2004",
+   "nguon": "https://doi.org/10.2196/jmir.6.3.e34",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "CHERRIES 2004",
+   "khop_can_cu": "\\bCHERRIES\\b",
+   "pmid": [
+    "15471760"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "CHERRIES"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 15471760 (siêu dữ liệu đọc 10/12/2026): J Med Internet Res 2004, Eysenbach G và cs., DOI 10.2196/jmir.6.3.e34 — khớp tên và phiên bản chuẩn mà mã thi hành («CHERRIES»).",
+   "khop_thi_hanh": "CHERRIES(?: 2004)?"
+  },
+  {
+   "ma": "STREGA-2009",
+   "ten": "STREGA — STrengthening the REporting of Genetic Association studies",
+   "phien_ban": "STREGA 2009",
+   "nguon": "https://doi.org/10.1007/s10654-008-9302-y",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "STREGA 2009",
+   "khop_can_cu": "\\bSTREGA\\b",
+   "pmid": [
+    "19189221"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "STREGA"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 19189221 (siêu dữ liệu đọc 10/12/2026): Eur J Epidemiol 2009, Little J và cs., DOI 10.1007/s10654-008-9302-y — khớp tên và phiên bản chuẩn mà mã thi hành («STREGA»).",
+   "khop_thi_hanh": "STREGA(?: 2009)?"
+  },
+  {
+   "ma": "MOOSE-2000",
+   "ten": "MOOSE — Meta-analysis Of Observational Studies in Epidemiology",
+   "phien_ban": "MOOSE 2000",
+   "nguon": "https://doi.org/10.1001/jama.283.15.2008",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "MOOSE 2000",
+   "khop_can_cu": "\\bMOOSE\\b",
+   "pmid": [
+    "10789670"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "MOOSE"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 10789670 (siêu dữ liệu đọc 10/12/2026): JAMA 2000, Stroup DF và cs., DOI 10.1001/jama.283.15.2008 — khớp tên và phiên bản chuẩn mà mã thi hành («MOOSE»).",
+   "khop_thi_hanh": "MOOSE(?: 2000)?"
+  },
+  {
+   "ma": "TIDIER-2014",
+   "ten": "TIDieR — Template for Intervention Description and Replication",
+   "phien_ban": "TIDieR 2014",
+   "nguon": "https://doi.org/10.1136/bmj.g1687",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "TIDieR 2014",
+   "khop_can_cu": "TIDieR",
+   "pmid": [
+    "24609605"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "TIDieR cho mô tả can thiệp"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 24609605 (siêu dữ liệu đọc 10/12/2026): BMJ 2014, Hoffmann TC và cs., DOI 10.1136/bmj.g1687 — khớp tên và phiên bản chuẩn mà mã thi hành («TIDieR cho mô tả can thiệp»).",
+   "khop_thi_hanh": "TIDieR(?: 2014)?"
+  },
+  {
+   "ma": "ROB2-2019",
+   "ten": "RoB 2 — revised Cochrane risk-of-bias tool for randomised trials",
+   "phien_ban": "RoB 2 (2019)",
+   "nguon": "https://doi.org/10.1136/bmj.l4898",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "RoB 2 \\(2019\\)",
+   "khop_can_cu": "\\bRoB 2\\b",
+   "pmid": [
+    "31462531"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "RoB 2 (PMID 31462531)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 31462531 (siêu dữ liệu đọc 10/12/2026): BMJ 2019, Sterne JAC và cs., DOI 10.1136/bmj.l4898 — khớp tên và phiên bản chuẩn mà mã thi hành («RoB 2 (PMID 31462531)»).",
+   "khop_thi_hanh": "RoB 2"
+  },
+  {
+   "ma": "ROBINS-I-2016",
+   "ten": "ROBINS-I — risk of bias in non-randomised studies of interventions",
+   "phien_ban": "ROBINS-I (2016)",
+   "nguon": "https://doi.org/10.1136/bmj.i4919",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "ROBINS\\-I \\(2016\\)",
+   "khop_can_cu": "ROBINS-I\\b",
+   "pmid": [
+    "27733354"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "ROBINS-I (PMID 27733354)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 27733354 (siêu dữ liệu đọc 10/12/2026): BMJ 2016, Sterne JA và cs., DOI 10.1136/bmj.i4919 — khớp tên và phiên bản chuẩn mà mã thi hành («ROBINS-I (PMID 27733354)»).",
+   "khop_thi_hanh": "ROBINS-I(?: V2)?"
+  },
+  {
+   "ma": "ROBINS-E-2024",
+   "ten": "ROBINS-E — risk of bias in non-randomized studies of exposures",
+   "phien_ban": "ROBINS-E (2024)",
+   "nguon": "https://doi.org/10.1016/j.envint.2024.108602",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "ROBINS\\-E \\(2024\\)",
+   "khop_can_cu": "ROBINS-E\\b",
+   "pmid": [
+    "38555664"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "ROBINS-E"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 38555664 (siêu dữ liệu đọc 10/12/2026): Environ Int 2024, Higgins JPT và cs., DOI 10.1016/j.envint.2024.108602 — khớp tên và phiên bản chuẩn mà mã thi hành («ROBINS-E»).",
+   "khop_thi_hanh": "ROBINS-E"
+  },
+  {
+   "ma": "AMSTAR2-2017",
+   "ten": "AMSTAR 2 — critical appraisal tool for systematic reviews",
+   "phien_ban": "AMSTAR 2 (2017)",
+   "nguon": "https://doi.org/10.1136/bmj.j4008",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "AMSTAR 2 \\(2017\\)",
+   "khop_can_cu": "AMSTAR[ -]?2",
+   "pmid": [
+    "28935701"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "AMSTAR 2 (PMID 28935701)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 28935701 (siêu dữ liệu đọc 10/12/2026): BMJ 2017, Shea BJ và cs., DOI 10.1136/bmj.j4008 — khớp tên và phiên bản chuẩn mà mã thi hành («AMSTAR 2 (PMID 28935701)»).",
+   "khop_thi_hanh": "AMSTAR[ -]?2"
+  },
+  {
+   "ma": "ROBIS-2016",
+   "ten": "ROBIS — risk of bias in systematic reviews",
+   "phien_ban": "ROBIS (2016)",
+   "nguon": "https://doi.org/10.1016/j.jclinepi.2015.06.005",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "ROBIS \\(2016\\)",
+   "khop_can_cu": "\\bROBIS\\b",
+   "pmid": [
+    "26092286"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "ROBIS cho từng tổng quan"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 26092286 (siêu dữ liệu đọc 10/12/2026): J Clin Epidemiol 2016, Whiting P và cs., DOI 10.1016/j.jclinepi.2015.06.005 — khớp tên và phiên bản chuẩn mà mã thi hành («ROBIS cho từng tổng quan»).",
+   "khop_thi_hanh": "ROBIS"
+  },
+  {
+   "ma": "QUADAS-3-2026",
+   "ten": "QUADAS-3 — quality assessment of diagnostic accuracy studies (bản hiện hành)",
+   "phien_ban": "QUADAS-3 (2026)",
+   "nguon": "https://doi.org/10.7326/ANNALS-25-02104",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "QUADAS\\-3 \\(2026\\)",
+   "khop_can_cu": "QUADAS-3",
+   "pmid": [
+    "41698208"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "QUADAS-3 hiện hành"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 41698208 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2026, Whiting PF và cs., DOI 10.7326/ANNALS-25-02104 — khớp tên và phiên bản chuẩn mà mã thi hành («QUADAS-3 hiện hành»).",
+   "khop_thi_hanh": "QUADAS-3"
+  },
+  {
+   "ma": "QUADAS-2-2011",
+   "ten": "QUADAS-2 — revised tool for quality assessment of diagnostic accuracy studies (tương thích ngược)",
+   "phien_ban": "QUADAS-2 (2011)",
+   "nguon": "https://doi.org/10.7326/0003-4819-155-8-201110180-00009",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "QUADAS\\-2 \\(2011\\)",
+   "khop_can_cu": "QUADAS-2",
+   "pmid": [
+    "22007046"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "QUADAS-2/QUADAS-C"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 22007046 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2011, Whiting PF và cs., DOI 10.7326/0003-4819-155-8-201110180-00009 — khớp tên và phiên bản chuẩn mà mã thi hành («QUADAS-2/QUADAS-C»).",
+   "khop_thi_hanh": "QUADAS-2"
+  },
+  {
+   "ma": "QUADAS-C-2021",
+   "ten": "QUADAS-C — risk of bias tool for comparative diagnostic accuracy studies",
+   "phien_ban": "QUADAS-C (2021)",
+   "nguon": "https://doi.org/10.7326/M21-2234",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "QUADAS\\-C \\(2021\\)",
+   "khop_can_cu": "QUADAS-C",
+   "pmid": [
+    "34698503"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "QUADAS-2/QUADAS-C"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 34698503 (siêu dữ liệu đọc 10/12/2026): Ann Intern Med 2021, Yang B và cs., DOI 10.7326/M21-2234 — khớp tên và phiên bản chuẩn mà mã thi hành («QUADAS-2/QUADAS-C»).",
+   "khop_thi_hanh": "QUADAS-C"
+  },
+  {
+   "ma": "PROBAST-AI-2025",
+   "ten": "PROBAST+AI — risk of bias and applicability of prediction models using regression or AI",
+   "phien_ban": "PROBAST+AI (2025)",
+   "nguon": "https://doi.org/10.1136/bmj-2024-082505",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "PROBAST\\+AI \\(2025\\)",
+   "khop_can_cu": "PROBAST\\+AI",
+   "pmid": [
+    "40127903"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/skill_standards.py",
+     "chuoi": "PROBAST+AI"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 40127903 (siêu dữ liệu đọc 10/12/2026): BMJ 2025, Moons KGM và cs., DOI 10.1136/bmj-2024-082505 — khớp tên và phiên bản chuẩn mà mã thi hành («PROBAST+AI»).",
+   "khop_thi_hanh": "PROBAST\\+AI"
+  },
+  {
+   "ma": "CINEMA-2020",
+   "ten": "CINeMA — confidence in network meta-analysis",
+   "phien_ban": "CINeMA (2020)",
+   "nguon": "https://doi.org/10.1371/journal.pmed.1003082",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "CINeMA \\(2020\\)",
+   "khop_can_cu": "CINeMA",
+   "pmid": [
+    "32243458"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "CINeMA (PMID 32243458)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 32243458 (siêu dữ liệu đọc 10/12/2026): PLoS Med 2020, Nikolakopoulou A và cs., DOI 10.1371/journal.pmed.1003082 — khớp tên và phiên bản chuẩn mà mã thi hành («CINeMA (PMID 32243458)»).",
+   "khop_thi_hanh": "CINeMA"
+  },
+  {
+   "ma": "JBI-CASE-SERIES-2020",
+   "ten": "JBI critical appraisal checklist for case series",
+   "phien_ban": "Munn Z và cs. 2020",
+   "nguon": "https://doi.org/10.11124/JBISRIR-D-19-00099",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "JBI case series checklist \\(2020\\)",
+   "khop_can_cu": "JBI case series",
+   "pmid": [
+    "33038125"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "Bảng kiểm JBI cho chuỗi ca (PMID 33038125)"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 33038125 (siêu dữ liệu đọc 10/12/2026): JBI Evid Synth 2020, Munn Z và cs., DOI 10.11124/JBISRIR-D-19-00099 — khớp tên và phiên bản chuẩn mà mã thi hành («Bảng kiểm JBI cho chuỗi ca (PMID 33038125)»).",
+   "khop_thi_hanh": "JBI"
+  },
+  {
+   "ma": "COSMIN-ROB-2020",
+   "ten": "COSMIN Risk of Bias tool — studies on reliability and measurement error",
+   "phien_ban": "COSMIN Risk of Bias (2020)",
+   "nguon": "https://doi.org/10.1186/s12874-020-01179-5",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "COSMIN Risk of Bias \\(2020\\)",
+   "khop_can_cu": "COSMIN Risk of Bias",
+   "pmid": [
+    "33267819"
+   ],
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "COSMIN Risk of Bias cho nghiên cứu độ tin cậy"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "PubMed PMID 33267819 (siêu dữ liệu đọc 10/12/2026): BMC Med Res Methodol 2020, Mokkink LB và cs., DOI 10.1186/s12874-020-01179-5 — khớp tên và phiên bản chuẩn mà mã thi hành («COSMIN Risk of Bias cho nghiên cứu độ tin cậy»).",
+   "khop_thi_hanh": "COSMIN Risk of Bias"
+  },
+  {
+   "ma": "EPOC-ROB-2017",
+   "ten": "Cochrane EPOC — Suggested risk of bias criteria for EPOC reviews (mục 2: interrupted time series)",
+   "phien_ban": "EPOC Resources for review authors, 2017 (bản «Suggested Risk of bias 2017 08»)",
+   "nguon": "https://epoc.cochrane.org/sites/epoc.cochrane.org/files/uploads/Resources-for-authors2017/suggested_risk_of_bias_criteria_for_epoc_reviews.pdf",
+   "ap_dung_cong": [
+    "G1"
+   ],
+   "khop_co_so": "Cochrane EPOC",
+   "khop_can_cu": "\\bEPOC\\b",
+   "khop_thi_hanh": "EPOC",
+   "phien_ban_trong_ma": [
+    {
+     "tep": "tools/bien_the_thiet_ke.py",
+     "chuoi": "tiêu chí chuỗi thời gian ngắt quãng của Cochrane EPOC"
+    }
+   ],
+   "dieu_khoan": [],
+   "ngay_ra_soat": "2026-12-10",
+   "can_cu_ra_soat": "Đọc PDF chính thức trên epoc.cochrane.org ngày 10/12/2026: tiêu đề «Suggested risk of bias criteria for EPOC reviews», chân trang «Suggested Risk of bias 2017 08», trích dẫn đề nghị «EPOC Resources for review authors, 2017»; mục 2 «Risk of bias for interrupted time series studies» — bảy tiêu chí chuẩn. Trang tài nguyên ghi nhóm EPOC «no longer active», không ghi tài liệu bị thay thế."
   }
  ],
  "ngay_cap_nhat": null,
