@@ -66,12 +66,16 @@ class Gia:
         self.hl = {"ket": "DAT", "do": [], "loi": [], "chi_tieu": "0 lần"}
         self.kc = {"tt": KD.XANH, "chi_tiet": ["khớp"]}
         self.sc = {"tt": KD.XANH, "chi_tiet": ["khớp"]}
+        # (e) khoá phân tích đo sống — mặc định XANH: không lý do chặn, G6-AUTO-14 đạt (11/12/2026)
+        self.kp = {"chan": [], "sha256": "a" * 64, "tep_khoa": "05_clean_locked/du_lieu.csv",
+                   "g6": [{"ma": "G6-AUTO-14", "dat": True, "chi_tiet": "khớp"}]}
 
     def nguon(self):
         return {"so": lambda qd: self.so, "so_khoa_kiem": lambda qd, od, m: self.so_kiem,
                 "kiem_toan": lambda s, g: self.kt, "capa_ds": lambda qd: self.capa,
                 "capa_kiem": lambda qd: self.capa_kiem, "ma_tran": lambda od, s: self.mt,
-                "hieu_luc": lambda g, s: self.hl, "kiem_cheo": lambda od: self.kc, "so_cai": lambda s, g: self.sc}
+                "hieu_luc": lambda g, s: self.hl, "kiem_cheo": lambda od: self.kc, "so_cai": lambda s, g: self.sc,
+                "khoa_phan_tich": lambda s, g: self.kp}
 
 
 @pytest.fixture

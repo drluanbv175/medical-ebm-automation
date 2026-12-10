@@ -189,14 +189,24 @@ def _context_text(context: Mapping[str, Any]) -> str:
     return "\n".join(parts)
 
 
+def _attested(context: Mapping[str, Any], key: str) -> bool:
+    """Xác nhận khẳng định (đã duyệt / đã xác minh / đã khoá) chỉ tính khi giá trị đúng là ``True``.
+
+    11/12/2026: trước đây dùng truthiness nên chuỗi ``"false"``/``"no"`` hay số ``1`` cũng được coi là đã duyệt bác sĩ,
+    đã xác minh trích dẫn, đã khoá dữ liệu — vượt P004/P006/P008. Cờ CHỈ BÁO RỦI RO (PII, cờ đỏ, dữ liệu thô) vẫn
+    giữ truthiness vì sai kiểu ở đó làm CHẶN, tức là fail-closed.
+    """
+    return context.get(key) is True
+
+
 class PolicyEngine:
     """Đánh giá policy dạng deterministic, không gọi AI."""
 
     def evaluate(self, context: Mapping[str, Any]) -> PolicyDecision:
         flags = merge_feature_flags(context.get("feature_flags") or {})
         violations: List[PolicyViolation] = []
-        action = str(context.get("action") or "").lower()
-        lane = str(context.get("lane") or "").lower()
+        action = str(context.get("action") or "").strip().lower()
+        lane = str(context.get("lane") or "").strip().lower()
 
         if context.get("contains_pii") or contains_pii_text(_context_text(context)):
             violations.append(PolicyViolation(
@@ -222,7 +232,7 @@ class PolicyEngine:
                 "Tạo claim registry entry trước khi tạo khuyến nghị.",
             ))
 
-        if context.get("citation_required") and not context.get("citation_verified"):
+        if context.get("citation_required") and not _attested(context, "citation_verified"):
             violations.append(PolicyViolation(
                 "EBM-V7-P004",
                 "block",
@@ -239,14 +249,14 @@ class PolicyEngine:
             ))
 
         if action in {"clinical_release", "publish_clinical", "apply_recommendation"}:
-            if not context.get("physician_approved"):
+            if not _attested(context, "physician_approved"):
                 violations.append(PolicyViolation(
                     "EBM-V7-P006",
                     "block",
                     "Đầu ra lâm sàng chưa được bác sĩ duyệt.",
                     "Đưa về cổng review, chỉ phát hành sau phê duyệt.",
                 ))
-            if not flags.get("v7_clinical_release", False):
+            if flags.get("v7_clinical_release") is not True:
                 violations.append(PolicyViolation(
                     "EBM-V7-P007",
                     "block",
@@ -254,7 +264,7 @@ class PolicyEngine:
                     "Bật flag có kiểm soát sau khi shadow mode đạt chuẩn.",
                 ))
 
-        if action == "research_official_analysis" and not context.get("data_locked"):
+        if action == "research_official_analysis" and not _attested(context, "data_locked"):
             violations.append(PolicyViolation(
                 "EBM-V7-P008",
                 "block",
@@ -281,7 +291,7 @@ class PolicyEngine:
             ))
 
         if action in {"chatgpt_export", "export"}:
-            if not flags.get("v7_chatgpt_project_export", False):
+            if flags.get("v7_chatgpt_project_export") is not True:
                 violations.append(PolicyViolation(
                     "EBM-V7-P010",
                     "block",

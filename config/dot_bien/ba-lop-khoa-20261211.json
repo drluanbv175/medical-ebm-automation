@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "11/12/2026 — gia cố ba lớp khoá: khoá đề tài điều kiện (e) khoá phân tích đo sống; cờ V7 và xác nhận policy engine fail-closed; khoá hệ thống đo cờ rủi ro cao + phủ app/core.",
+ "dot_bien": [
+  {
+   "ma": "KHOA-PT-BO-DIEU-KIEN",
+   "chot": "[khoá đề tài (e)] điều kiện khoá phân tích không vào kết luận ⇒ đổi dữ liệu khoá vẫn DAT",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "tts = [cong[\"tt\"], chuan[\"tt\"], capa[\"tt\"], tt_truc, phan_tich[\"tt\"]]",
+   "moi": "tts = [cong[\"tt\"], chuan[\"tt\"], capa[\"tt\"], tt_truc]",
+   "test": "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py"
+  },
+  {
+   "ma": "KHOA-PT-BO-QUA-CHOT",
+   "chot": "[khoá đề tài (e)] bỏ qua lý do chặn của chốt khoá dữ liệu dùng chung",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if chan or lech_g6:\n        tt = DO",
+   "moi": "    if lech_g6:\n        tt = DO",
+   "test": "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py"
+  },
+  {
+   "ma": "KHOA-PT-G6-MO-HO-XANH",
+   "chot": "[khoá đề tài (e)] G6-AUTO-14 chưa đo/mơ hồ bị coi là xanh",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "chua_g6 = [x for x in g6 if x.get(\"dat\") is not True and x.get(\"dat\") is not False]",
+   "moi": "chua_g6 = []",
+   "test": "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py"
+  },
+  {
+   "ma": "KHOA-PT-BIEN-BAN-SHA",
+   "chot": "[khoá đề tài (e)] biên bản không lỗi thời khi bộ dữ liệu khoá đổi",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if du_lieu_ghi and du_lieu_ghi != (phan_tich or {}).get(\"sha256\"):",
+   "moi": "    if False:",
+   "test": "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py"
+  },
+  {
+   "ma": "CO-V7-EP-KIEU-LONG",
+   "chot": "[cờ V7] chuỗi \"false\" bật cờ rủi ro cao (bool(v))",
+   "tep": "app/core/feature_flags.py",
+   "cu": "    return value is True\n",
+   "moi": "    return bool(value)\n",
+   "test": "tests/test_v7_co_va_xac_nhan_nghiem_20261211.py"
+  },
+  {
+   "ma": "PE-XAC-NHAN-LONG",
+   "chot": "[policy engine] chuỗi \"false\" được coi là đã duyệt/đã xác minh/đã khoá",
+   "tep": "app/core/policy_engine.py",
+   "cu": "    return context.get(key) is True\n",
+   "moi": "    return bool(context.get(key))\n",
+   "test": "tests/test_v7_co_va_xac_nhan_nghiem_20261211.py"
+  },
+  {
+   "ma": "PE-HANH-DONG-KHOANG-TRANG",
+   "chot": "[policy engine] hành động có khoảng trắng né P006/P007",
+   "tep": "app/core/policy_engine.py",
+   "cu": "action = str(context.get(\"action\") or \"\").strip().lower()",
+   "moi": "action = str(context.get(\"action\") or \"\").lower()",
+   "test": "tests/test_v7_co_va_xac_nhan_nghiem_20261211.py"
+  },
+  {
+   "ma": "KH-CO-RUI-RO-BO-PHEP-DO",
+   "chot": "[khoá hệ thống] trục đạo đức không đo cờ rủi ro cao V7",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    ra[\"dao_duc\"].append(_phep_an_toan(\"cờ rủi ro cao V7\", lambda: _do_co_rui_ro(goc)))\n",
+   "moi": "",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KH-CO-RUI-RO-BO-THU-FALSE",
+   "chot": "[khoá hệ thống] phép đo cờ không thử ép kiểu lỏng",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        elif mod.merge_feature_flags({k: \"false\"}).get(k) is not False:",
+   "moi": "        elif False:",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KH-VUNG-APP-CORE",
+   "chot": "[khoá hệ thống] app/core (cờ V7, policy engine) ra khỏi kiểm soát thay đổi",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "\"runtime\", \"tests\", \"app/core\")",
+   "moi": "\"runtime\", \"tests\")",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  }
+ ]
+}

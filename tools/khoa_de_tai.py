@@ -8,7 +8,7 @@ tái lập.Sau đó sẽ là Khóa hệ thống nghiên cứu (Study Lock / Rese
 ký. CAPA-20261209-01 (BTM, phòng ngừa #1) đòi đúng chốt máy này: một khoá lệch chuẩn hiện hành ⇒ đề tài không khoá được
 và hiện việc CAPA.
 
-ĐIỀU KIỆN (fail-closed — đủ cả bốn mới DAT):
+ĐIỀU KIỆN (fail-closed — đủ cả năm mới DAT):
   (a) CỔNG: MỌI cổng G0–G10 (`qms_chung.CONG`; hệ không có cổng nào được miễn theo thiết kế — `buoc_dang_mo.CONG`
       cũng đòi cả 11) nằm trong sổ khoá và `so_khoa.kiem` xanh cho cổng đó; sổ có bất kỳ dòng đỏ/vàng nào (vết kiểm
       toán hỏng, khoá bị phá, đang mở có kiểm soát, bị từ chối khoá, cần chấm lại) ⇒ 🔴.
@@ -29,6 +29,16 @@ và hiện việc CAPA.
       Mỗi trục còn đòi trục CÙNG TÊN ở kiểm cuối năm trục của MỌI cổng (`chuan_khoa` trục nam_truc, 10/12/2026).
       Gộp: có phép đo 🔴 ⇒ 🔴 · còn phép đo ⚪ (kể cả khi phần khác xanh) ⇒ ⚪ · trục không có phép đo nào áp dụng ⇒ ⚪.
       Phép đo hỏng/lỗi ⇒ ⚪ «chưa đo được» — KHÔNG BAO GIỜ xanh. Khâu chưa khoá ⇒ trục chuẩn khoá của khâu đó ⚪.
+  (e) KHOÁ PHÂN TÍCH đo SỐNG lúc khoá đề tài (11/12/2026): nội dung khoá của một cổng chỉ là tệp `GN_*` + gate_params
+      (`so_khoa.noi_dung_khoa`), nên `DATA_LOCK_manifest.json` và bộ dữ liệu `05_clean_locked/…` NẰM NGOÀI mọi dấu khoá
+      cổng, và `so_khoa.kiem` không chạy lại bộ chấm — đổi bộ dữ liệu khoá (kèm sửa sha256 trong manifest) sau khi G5/G6
+      đã khoá không làm đỏ được điều kiện (a)–(d). Điều kiện này gọi ĐÚNG hai hàm đã có, không viết lại phép đo:
+        `gate_contract.locked_analysis_dataset_blockers` trên tệp khoá do manifest chỉ định (LOCKED_FOR_ANALYSIS,
+          analysis_allowed, bản ghi gỡ mù khi có làm mù, tệp còn, sha256 đo lại = manifest);
+        `g6_quality_gate._cham_nguon_goc_du_lieu` (G6-AUTO-14): sha256 đo lúc chạy ở MỌI tóm tắt kết quả G6 = manifest
+          hiện hành = tệp khoá đo lại.
+      Có lý do chặn hoặc G6-AUTO-14 lệch ⇒ 🔴; G6-AUTO-14 chưa đo được ⇒ ⚪; phép đo hỏng ⇒ ⚪. Biên bản ghi sha256
+      bộ dữ liệu khoá; sha256 hiện hành khác bản đã ghi ⇒ biên bản LỖI THỜI.
 
 KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · còn lại DAT (mã 0) · tham số sai ⇒ mã 3.
 
@@ -186,10 +196,31 @@ def _so_cai_that(study: str, goc: Path) -> Dict[str, Any]:
     return {"tt": XANH, "chi_tiet": [f"{n} bản ghi — chuỗi băm và dấu niêm phong khớp"]}
 
 
+def _khoa_phan_tich_that(study: str, goc: Path) -> Dict[str, Any]:
+    """(e) Khoá dữ liệu phân tích đo SỐNG: chốt dùng chung của cổng + G6-AUTO-14. Không ghi gì."""
+    import g6_quality_gate as G6Q  # noqa: PLC0415
+    import gate_contract as GC  # noqa: PLC0415
+
+    goc = Path(goc)
+    out_dir = goc / "exports" / study
+    _, man = GC.locked_analysis_dataset_blockers(study, "", repo_root=goc)  # chỉ để đọc tệp khoá manifest chỉ định
+    rel = str((man or {}).get("locked_dataset_path") or "")
+    tep_khoa = (out_dir / rel) if rel else None
+    chan, man = GC.locked_analysis_dataset_blockers(study, str(tep_khoa) if tep_khoa else "", repo_root=goc)
+    if not tep_khoa:
+        chan = [x for x in chan if x != "provided_data_is_not_locked_dataset"]  # «.» không phải tệp nào cả
+    g6: List[Dict[str, Any]] = []
+    G6Q._cham_nguon_goc_du_lieu(out_dir, lambda ma, dat, ct, *_a, **_k: g6.append(
+        {"ma": ma, "dat": dat, "chi_tiet": ct}), "khoa_de_tai")
+    return {"chan": list(chan), "sha256": (man or {}).get("sha256"),
+            "tep_khoa": rel or None, "g6": g6}
+
+
 def nguon_that() -> Nguon:
     return {"so": _so_that, "so_khoa_kiem": _so_khoa_kiem_that, "kiem_toan": _kiem_toan_that,
             "capa_ds": _capa_ds_that, "capa_kiem": _capa_kiem_that, "ma_tran": _ma_tran_that,
-            "hieu_luc": _hieu_luc_that, "kiem_cheo": _kiem_cheo_that, "so_cai": _so_cai_that}
+            "hieu_luc": _hieu_luc_that, "kiem_cheo": _kiem_cheo_that, "so_cai": _so_cai_that,
+            "khoa_phan_tich": _khoa_phan_tich_that}
 
 
 # ═════════════════════════════════ hàm thuần ═════════════════════════════════════════════════
@@ -279,6 +310,42 @@ def dieu_kien_capa(ds: List[Dict[str, Any]], kiem: Dict[str, Any]) -> Dict[str, 
     ct += [f"sổ CAPA: {x}" for x in (kiem.get("do") or [])]
     tt = DO if (mo or kiem.get("do")) else XANH
     return {"tt": tt, "capa_mo": mo, "chi_tiet": ct}
+
+
+GIAI_THICH_CHAN = {
+    "missing_DATA_LOCK_manifest": "chưa có DATA_LOCK_manifest.json — chưa khoá bằng tools/lock_analysis_dataset.py",
+    "analysis_allowed_false": "manifest khoá không cho phân tích (analysis_allowed ≠ true)",
+    "locked_dataset_path_missing": "manifest khoá không chỉ tệp dữ liệu khoá",
+    "locked_dataset_missing": "tệp dữ liệu khoá không còn ở đường dẫn manifest chỉ định",
+    "locked_dataset_checksum_missing": "manifest khoá không ghi sha256",
+    "locked_dataset_checksum_mismatch": "sha256 tệp dữ liệu khoá đo lại KHÁC manifest — dữ liệu đổi sau khi khoá",
+}
+
+
+def dieu_kien_phan_tich(kp: Dict[str, Any]) -> Dict[str, Any]:
+    """(e) dữ liệu phân tích còn đúng bản khoá và mọi kết quả G6 xuất phát từ bản khoá đó (đo sống)."""
+    ct: List[str] = []
+    chan = [str(x) for x in (kp.get("chan") or [])]
+    for x in chan:
+        ct.append(f"chốt khoá dữ liệu: {GIAI_THICH_CHAN.get(x, x)}")
+    g6 = [x for x in (kp.get("g6") or []) if isinstance(x, dict)]
+    lech_g6 = [x for x in g6 if x.get("dat") is False]
+    chua_g6 = [x for x in g6 if x.get("dat") is not True and x.get("dat") is not False]
+    for x in lech_g6 + chua_g6:
+        dau = "🔴" if x.get("dat") is False else "⚪"
+        ct.append(f"{x.get('ma') or 'G6-AUTO-14'} {dau} {str(x.get('chi_tiet') or '')[:220]}")
+    if chan or lech_g6:
+        tt = DO
+    elif chua_g6 or not g6:
+        tt = CHUA_DO_TT
+        if not g6:
+            ct.append("G6-AUTO-14 không trả kết quả — chưa đo được nguồn gốc dữ liệu của kết quả")
+    else:
+        tt = XANH
+        sha = str(kp.get("sha256") or "")
+        ct.append(f"bộ dữ liệu khoá {kp.get('tep_khoa') or '?'} khớp manifest (sha256 {sha[:12]}…); "
+                  "mọi kết quả G6 xuất phát từ bản khoá này")
+    return {"tt": tt, "sha256": kp.get("sha256") if tt == XANH else None, "chi_tiet": ct}
 
 
 def do_cot_ma_tran(mt: Dict[str, Any], cot: str) -> Dict[str, Any]:
@@ -397,7 +464,7 @@ def _goi_nguon(nhan: str, fn: Callable[..., Any], *args: Any) -> Tuple[Optional[
 
 
 def danh_gia(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, Any]:
-    """Đánh giá khoá đề tài (CHỈ ĐỌC). Trả {study, ket, dieu_kien{cong,chuan,capa,truc}, truc{...}, bien_ban, bam}."""
+    """Đánh giá khoá đề tài (CHỈ ĐỌC). Trả {study, ket, dieu_kien{cong,chuan,capa,truc,phan_tich}, truc, bien_ban}."""
     ng = {**nguon_that(), **(nguon or {})}
     goc = Path(goc)
     out_dir = goc / "exports" / study
@@ -431,6 +498,9 @@ def danh_gia(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> 
     hl, e_hl = _goi_nguon("hiệu lực biện pháp khoá", ng["hieu_luc"], goc, study)
     kc, e_kc = _goi_nguon("kiểm chéo G6", ng["kiem_cheo"], out_dir)
     sc, e_sc = _goi_nguon("sổ cái phê duyệt", ng["so_cai"], study, goc)
+    kp, e_kp = _goi_nguon("khoá phân tích", ng["khoa_phan_tich"], study, goc)
+    phan_tich = ({"tt": CHUA_DO_TT, "sha256": None, "chi_tiet": e_kp["chi_tiet"]} if e_kp
+                 else dieu_kien_phan_tich(kp if isinstance(kp, dict) else {}))
 
     truc: Dict[str, Dict[str, Any]] = {}
     for khoa, ten in TRUC:
@@ -455,9 +525,9 @@ def danh_gia(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> 
         truc[khoa] = {"ten": ten, "tt": gop(pd), "phep_do": pd}
     tt_truc = gop([{"tt": t["tt"]} for t in truc.values()])
 
-    bb = kiem_bien_ban(qd, so if isinstance(so, dict) else {}, cong)
-    dk = {"cong": cong, "chuan": chuan, "capa": capa, "truc": {"tt": tt_truc}}
-    tts = [cong["tt"], chuan["tt"], capa["tt"], tt_truc] + ([DO] if bb["tt"] == DO else [])
+    bb = kiem_bien_ban(qd, so if isinstance(so, dict) else {}, cong, phan_tich)
+    dk = {"cong": cong, "chuan": chuan, "capa": capa, "truc": {"tt": tt_truc}, "phan_tich": phan_tich}
+    tts = [cong["tt"], chuan["tt"], capa["tt"], tt_truc, phan_tich["tt"]] + ([DO] if bb["tt"] == DO else [])
     ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else DAT)
     kq = {"schema": SCHEMA, "study": study, "luc": Q.bay_gio(), "ket": ket, "dieu_kien": dk, "truc": truc,
           "bien_ban": bb,
@@ -476,8 +546,12 @@ def _bam_bien_ban_ghi_cuoi(qd: Path) -> Optional[str]:
     return (sk[-1].get("chi_tiet") or {}).get("bam_bien_ban") if sk else None
 
 
-def kiem_bien_ban(qd: Path, so: Dict[str, Any], cong: Dict[str, Any]) -> Dict[str, Any]:
-    """Biên bản hiện có: CHƯA CÓ · CÒN HIỆU LỰC · LỖI THỜI (cổng đổi có kiểm soát sau lúc khoá) · 🔴 SỬA TAY/HỎNG."""
+def kiem_bien_ban(qd: Path, so: Dict[str, Any], cong: Dict[str, Any],
+                  phan_tich: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Biên bản hiện có: CHƯA CÓ · CÒN HIỆU LỰC · LỖI THỜI (cổng/bộ dữ liệu khoá đổi sau lúc khoá) · 🔴 SỬA TAY/HỎNG.
+
+    Biên bản ghi sha256 bộ dữ liệu khoá (từ 11/12/2026): sha256 hiện hành khác ⇒ LỖI THỜI. Biên bản cũ không có trường
+    này ⇒ chỉ so cổng như trước (điều kiện (e) vẫn đo sống mỗi lượt)."""
     p = tep_bien_ban(qd)
     if not p.is_file():
         return {"trang_thai": "CHUA_CO", "tt": KAD, "chi_tiet": ["đề tài chưa có biên bản khoá đề tài"]}
@@ -498,6 +572,12 @@ def kiem_bien_ban(qd: Path, so: Dict[str, Any], cong: Dict[str, Any]) -> Dict[st
     cuoi = pbs[-1]
     cong_so = so.get("cong") if isinstance(so.get("cong"), dict) else {}
     doi = [g for g in Q.CONG if (cuoi.get("cong") or {}).get(g, {}).get("bam") != (cong_so.get(g) or {}).get("bam")]
+    du_lieu_ghi = (cuoi.get("du_lieu_khoa") or {}).get("sha256") if isinstance(cuoi.get("du_lieu_khoa"), dict) else None
+    if du_lieu_ghi and du_lieu_ghi != (phan_tich or {}).get("sha256"):
+        return {"trang_thai": "LOI_THOI", "tt": KAD, "so": cuoi.get("so"), "doi": ["DU_LIEU_KHOA"],
+                "chi_tiet": [f"khoá đề tài v{cuoi.get('so')} ({cuoi.get('khoa_luc')}) LỖI THỜI — bộ dữ liệu khoá không "
+                             f"còn là bản sha256 {str(du_lieu_ghi)[:12]}… đã ghi lúc khoá; khoá lại dữ liệu có "
+                             "kiểm soát rồi đạt lại đủ điều kiện mới `--ghi` phiên bản mới"]}
     if doi:
         return {"trang_thai": "LOI_THOI", "tt": KAD, "so": cuoi.get("so"), "doi": doi,
                 "chi_tiet": [f"khoá đề tài v{cuoi.get('so')} ({cuoi.get('khoa_luc')}) LỖI THỜI — cổng đổi sau lúc "
@@ -525,12 +605,14 @@ def ghi_bien_ban(kq: Dict[str, Any], goc: Path, tac_nhan: Dict[str, str]) -> Dic
     so_pb = len(bb.get("phien_ban") or []) + 1
     pb = {"so": so_pb, "khoa_luc": Q.bay_gio(), "tac_nhan": {"vai": tac_nhan["vai"], "ma": tac_nhan["ma"]},
           "cong": kq["dieu_kien"]["cong"]["khoa"], "truc": {k: v["tt"] for k, v in kq["truc"].items()},
+          "du_lieu_khoa": {"sha256": (kq["dieu_kien"].get("phan_tich") or {}).get("sha256")},
           "bam_danh_gia": kq["bam"], "thay_the": (so_pb - 1) if so_pb > 1 else None}
     bb["phien_ban"] = list(bb.get("phien_ban") or []) + [pb]
     qd.mkdir(parents=True, exist_ok=True)
     Q.ghi_json(p, bb)
     V.ghi_su_kien(qd, LOAI_SU_KIEN, TEN_TEP, tac_nhan,
-                  f"khoá đề tài v{so_pb}: mọi cổng G0–G10 khoá đạt chuẩn hiện hành, 0 CAPA mở, năm trục 🟢",
+                  f"khoá đề tài v{so_pb}: mọi cổng G0–G10 khoá đạt chuẩn hiện hành, 0 CAPA mở, năm trục 🟢, "
+                  "dữ liệu khoá khớp manifest",
                   {"bam_bien_ban": Q.bam(bb), "phien_ban": so_pb, "bam_danh_gia": kq["bam"]})
     return {"ghi": True, "phien_ban": so_pb, "tep": p.as_posix()}
 
@@ -538,7 +620,8 @@ def ghi_bien_ban(kq: Dict[str, Any], goc: Path, tac_nhan: Dict[str, str]) -> Dic
 # ═════════════════════════════════ in báo cáo ════════════════════════════════════════════════
 _TEN_DK = (("cong", "(a) Mọi cổng G0–G10 đã khoá trong sổ khoá"),
            ("chuan", "(b) Mọi khoá đạt chuẩn khoá HIỆN HÀNH"),
-           ("capa", "(c) Không còn CAPA mở"))
+           ("capa", "(c) Không còn CAPA mở"),
+           ("phan_tich", "(e) Khoá phân tích: dữ liệu khoá khớp manifest + mọi kết quả G6 từ bản khoá (đo sống)"))
 
 
 def in_bao_cao(kq: Dict[str, Any], toi_da: int = 8) -> str:
