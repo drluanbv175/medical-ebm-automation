@@ -51,6 +51,8 @@ TEP_DONG = "_prisma_dong.csv"
 TEP_KQ = "_prisma_ket_qua.json"
 CHUAN = "PRISMA 2020 (Page MJ et al. BMJ 2021;372:n71, PMID 33782057)"
 DISCLAIMER = "Cần bác sĩ kiểm chứng."
+#: Điểm cuối tìm của Europe PMC — dùng để đọc `hitCount` (số bài khớp thật) khi connector không có count_hits.
+EPMC_SEARCH = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 
 
 class LoiPrisma(ValueError):
@@ -196,6 +198,42 @@ def _may_khach_that(ten: str):  # pragma: no cover — cần mạng/cấu hình 
     raise LoiPrisma(f"chưa có connector tra sống cho «{ten}» — dùng tệp xuất của CSDL đó")
 
 
+def _so_nguyen(x: Any) -> Optional[int]:
+    """Số nguyên không âm hoặc None — không bao giờ đoán 0 từ giá trị hỏng."""
+    if isinstance(x, bool) or x is None:
+        return None
+    try:
+        n = int(str(x).strip())
+    except (TypeError, ValueError):
+        return None
+    return n if n >= 0 else None
+
+
+def dem_hit(kh: Any, ten: str, truy_van: str) -> Optional[int]:
+    """Số bài khớp THẬT của ĐÚNG truy vấn đã tải — cùng điều kiện với lệnh tải (không thêm bộ lọc loại bài).
+
+    Chạy thật 10/12/2026 lộ lỗi: PubMedClient.count_hits mặc định cộng bộ lọc loại bài (SR/MA…) nên báo «hit 1»
+    trong khi lệnh tải không lọc lấy về 28 bản ghi ⇒ «bị cắt» luôn sai. Europe PMC không có count_hits ⇒ đọc
+    `hitCount` của chính điểm cuối tìm. Không đếm được ⇒ None (chưa biết), KHÔNG suy ra 0.
+    """
+    if hasattr(kh, "count_hits"):
+        try:
+            try:
+                return _so_nguyen(kh.count_hits(truy_van, pubtype_filter=None))
+            except TypeError:  # connector không nhận pubtype_filter ⇒ vốn không lọc loại bài
+                return _so_nguyen(kh.count_hits(truy_van))
+        except Exception:  # noqa: BLE001 — không đếm được hit ⇒ None, không đoán
+            return None
+    if ten == "europepmc" and hasattr(kh, "http"):
+        try:
+            data = kh.http.get_json(EPMC_SEARCH, params={"query": truy_van, "format": "json", "pageSize": 1,
+                                                         "resultType": "idlist"})
+        except Exception:  # noqa: BLE001
+            return None
+        return _so_nguyen((data or {}).get("hitCount") if isinstance(data, dict) else None)
+    return None
+
+
 def tim(truy_van: str, nguon: Sequence[str], toi_da: int = 500,
         may_khach: Optional[Callable[[str], Any]] = None) -> Dict[str, Any]:
     """Tra sống từng nguồn; trả bản ghi + nhật ký PRISMA-S (nguồn, truy vấn, ngày, số hit, số đã tải, bị cắt)."""
@@ -206,12 +244,7 @@ def tim(truy_van: str, nguon: Sequence[str], toi_da: int = 500,
         kh = may_khach(ten)
         if getattr(kh, "use_mock", False):
             raise LoiPrisma(f"nguồn «{ten}» đang ở chế độ GIẢ LẬP — số PRISMA không dựng trên bản ghi giả")
-        so_hit: Optional[int] = None
-        if hasattr(kh, "count_hits"):
-            try:
-                so_hit = int(kh.count_hits(truy_van))
-            except Exception:  # noqa: BLE001 — không đếm được hit ⇒ ghi None, không đoán
-                so_hit = None
+        so_hit = dem_hit(kh, ten, truy_van)
         try:
             kq = kh.search(truy_van, max_results=toi_da, pubtype_filter=None)
         except TypeError:
@@ -220,7 +253,7 @@ def tim(truy_van: str, nguon: Sequence[str], toi_da: int = 500,
                        getattr(r, "doi", "") or "", getattr(r, "pmid", "") or "") for r in kq]
         ban_ghi.extend(bg)
         nhat_ky.append({"nguon": ten, "truy_van": truy_van, "ngay": date.today().isoformat(), "so_hit": so_hit,
-                        "da_tai": len(bg), "bi_cat": so_hit is not None and len(bg) < so_hit})
+                        "da_tai": len(bg), "bi_cat": None if so_hit is None else len(bg) < so_hit})
     return {"ban_ghi": ban_ghi, "nhat_ky": nhat_ky}
 
 
@@ -368,14 +401,17 @@ def tinh_so_prisma(ban_ghi: Sequence[Dict[str, Any]], so: Sequence[Dict[str, str
         "bao_cao_dua_vao": len(dua_vao), "nghien_cuu_dua_vao": len(nghien_cuu),
     }
     bi_cat = [n["nguon"] for n in nhat_ky if n.get("bi_cat")]
+    # Nhật ký có khoá bi_cat = None: không đếm được số hit ⇒ chưa chứng minh đã tải trọn — không phải «không bị cắt».
+    chua_ro_cat = [n["nguon"] for n in nhat_ky if "bi_cat" in n and n["bi_cat"] is None]
     con_thieu = {"sang_loc": thieu_sl, "toan_van": thieu_tv}
     if loi:
         trang_thai = "LOI_SO"
-    elif bi_cat or thieu_sl or thieu_tv or not ban_ghi:
+    elif bi_cat or chua_ro_cat or thieu_sl or thieu_tv or not ban_ghi:
         trang_thai = "CHUA_DAT"
     else:
         trang_thai = "DAT"
     return {"trang_thai": trang_thai, "so_hop": so_hop, "loi": loi, "con_thieu": con_thieu, "bi_cat": bi_cat,
+            "chua_ro_cat": chua_ro_cat,
             "nhat_ky_tim": list(nhat_ky), "duy_nhat": duy_nhat, "chuan": CHUAN, "luu_y": DISCLAIMER}
 
 
@@ -410,6 +446,25 @@ def kiem_so_hoc(dong: Sequence[Dict[str, str]]) -> List[str]:
     import bieu_do_bao_cao as BBC  # noqa: PLC0415 — dùng CHÍNH bộ kiểm số học của sơ đồ luồng
 
     return BBC.kiem_so_hoc_luong(dong)["loi"]
+
+
+def ap_so_hoc(kq: Dict[str, Any]) -> Dict[str, Any]:
+    """Kiểm số học sơ đồ CHỈ khi luồng đã trọn (mọi bản ghi/báo cáo có quyết định).
+
+    Chạy thật 10/12/2026: 513 bản ghi chưa sàng lọc bị bộ kiểm số học đọc thành «Báo cáo cần tìm toàn văn n = 0 nhưng
+    513 − 0 = 513» ⇒ LOI_SO — luồng DỞ bị báo là SAI SỐ. Luồng chưa trọn ⇒ «chưa kiểm» (không phải đạt), trạng thái giữ
+    CHUA_DAT; lỗi quyết định thật vẫn do `tinh_so_prisma` bắt (LOI_SO từ `loi`).
+    """
+    luong_do = bool(kq["con_thieu"]["sang_loc"] or kq["con_thieu"]["toan_van"])
+    if luong_do:
+        kq["loi_so_hoc"] = []
+        kq["so_hoc"] = "CHUA_KIEM"
+        return kq
+    kq["loi_so_hoc"] = kiem_so_hoc(dong_luong(kq["so_hop"]))
+    kq["so_hoc"] = "LOI" if kq["loi_so_hoc"] else "DAT"
+    if kq["loi_so_hoc"]:
+        kq["trang_thai"] = "LOI_SO"
+    return kq
 
 
 # ════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -461,6 +516,10 @@ def in_bao_cao(kq: Dict[str, Any]) -> str:
                     f"mẫu ở {TEP_CAN_SANG_LOC}")
     for n in kq["bi_cat"]:
         dong.append(f"  🟡 nguồn «{n}» bị cắt (đã tải < số hit) — xuất trọn từ CSDL hoặc tăng --toi-da")
+    for n in kq.get("chua_ro_cat", []):
+        dong.append(f"  🟡 nguồn «{n}» không đếm được số hit — chưa chứng minh đã tải trọn; xuất trọn từ CSDL")
+    if kq.get("so_hoc") == "CHUA_KIEM":
+        dong.append("  ⚪ số học sơ đồ: chưa kiểm — luồng còn bản ghi chưa có quyết định (không phải đạt)")
     for x in kq.get("loi_so_hoc", []):
         dong.append(f"  🔴 số học sơ đồ: {x}")
     dong.append(f"Chuẩn: {kq['chuan']}. {DISCLAIMER}")
@@ -506,10 +565,10 @@ def main(argv: Optional[Sequence[str]] = None, may_khach: Optional[Callable[[str
             (a.ra / "nhat_ky_tim.json").write_text(json.dumps(kq["nhat_ky"], ensure_ascii=False, indent=2) + "\n",
                                                    encoding="utf-8", newline="\n")
             for n in kq["nhat_ky"]:
-                cat = " — BỊ CẮT" if n["bi_cat"] else ""
+                cat = {True: " — BỊ CẮT", None: " — CHƯA BIẾT có bị cắt (không đếm được hit)"}.get(n["bi_cat"], "")
                 print(f"{n['nguon']}: {n['da_tai']} bản ghi (hit {n['so_hit']}){cat}")
             print(DISCLAIMER)
-            return 1 if any(n["bi_cat"] for n in kq["nhat_ky"]) else 0
+            return 1 if any(n["bi_cat"] is not False for n in kq["nhat_ky"]) else 0
         if not a.nguon:
             print("cần ít nhất một --nguon TEN=TEP", file=sys.stderr)
             return 3
@@ -523,9 +582,7 @@ def main(argv: Optional[Sequence[str]] = None, may_khach: Optional[Callable[[str
         print(f"🔴 {exc}", file=sys.stderr)
         return 2
     kq = tinh_so_prisma(ban_ghi, so, nhat_ky)
-    kq["loi_so_hoc"] = kiem_so_hoc(dong_luong(kq["so_hop"]))
-    if kq["loi_so_hoc"]:
-        kq["trang_thai"] = "LOI_SO"
+    ap_so_hoc(kq)
     if a.ra:
         kq["tep"] = ghi_ket_qua(kq, a.ra, a.ve)
     if a.json:

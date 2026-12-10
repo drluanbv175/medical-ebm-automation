@@ -3111,6 +3111,90 @@
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "thư viện dùng chung của bộ QMS (băm, ghi nguyên tử, chặn PII) — không phải công cụ một nhiệm vụ G0–G10; kiểm qua tests/test_qms_he_chat_luong_20261130.py"
   },
+  "engine_cau_hoi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "cau-hoi-nghien-cuu",
+   "cong": ["G0"],
+   "viec": "PICO Engine (kiểm cấu trúc câu hỏi theo khung đã khai + tách nháp P/I/C/O từ câu vấn đề, không ghi hồ sơ) · PECO Engine (kiểm riêng phơi nhiễm: định nghĩa, đo lường, tham chiếu, thời điểm theo thiết kế, nhiễu — STROBE 7/8/12) · đề xuất gọt câu hỏi GQ-01…GQ-08 (chỉ đề xuất, không viết lại câu hỏi) — YC-17",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_engine_yc17_20261210.py"],
+   "nguyen_tac": {
+    "dct:gia_tri": "câu hỏi có đủ thành phần và câu chữ nhắc đúng thành phần đã chốt",
+    "nt:khach_quan": "máy chỉ đề xuất gọt, không viết lại câu hỏi của bác sĩ; tách P/I/C/O chỉ là bản nháp không ghi hồ sơ",
+    "tong:bang_chung": "PECO theo Morgan 2018 (PMID 30166065) và STROBE (PMID 17941714)"
+   }
+  },
+  "engine_khoang_trong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "khoang-trong-nghien-cuu",
+   "cong": ["G0"],
+   "viec": "điểm tính mới tất định (mức khai + KT1–KT5 nhất quán: mức hợp lệ, mâu thuẫn tổng quan nền, PMID thuộc tập G0, đặc trưng + lý do Robinson 2011, nguồn tra đủ) + AI đề xuất khoảng trống/tính mới — chạy khô mặc định, --goi-api cần bác sĩ duyệt chi; máy kiểm lại định danh của AI — YC-17",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_engine_yc17_20261210.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "khoảng trống đặc trưng theo Robinson 2011 (PMID 21937195); mọi PMID nêu phải thuộc tập tìm G0",
+    "nt:trung_thuc": "tra nguồn một phần chỉ đạt khi có giải thích minh bạch; AI nêu định danh ngoài tập giao ⇒ «không xác minh»",
+    "nt:khach_quan": "điểm AI là tư vấn cho PI, không sửa G0"
+   }
+  },
+  "engine_thiet_ke.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "thiet-ke-nghien-cuu",
+   "cong": ["G1", "G4"],
+   "viec": "SMART Validator (chấm từng mục tiêu G1 theo S-M-A-R-T) · Objective Alignment Score (điểm khớp mục tiêu → biến → bộ biến → SAP, 0–100 kèm độ phủ) · CONSORT 2025 trên đề cương RCT (mục chỉ thuộc kết quả/bàn luận chấm ở bản thảo K18) — YC-17",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_engine_yc17_20261210.py"],
+   "nguyen_tac": {
+    "dct:phuong_phap": "mục tiêu đo được, có công cụ đo và nối tới SAP",
+    "dct:kha_thi": "chiều A của SMART đọc cỡ mẫu G3 và xác nhận khả thi tuyển mẫu",
+    "tong:kiem_chung": "⚪ chưa đo không tính đạt; điểm chỉ tính trên liên kết đo được"
+   }
+  },
+  "prisma_tu_dong.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "tong-quan-y-van",
+   "cong": ["G0", "G1"],
+   "viec": "PRISMA tự động: nhập tệp xuất nhiều CSDL (RIS/MEDLINE/CSV) hoặc tra sống PubMed/Europe PMC (từ chối nguồn giả lập) → loại trùng DOI/PMID/tiêu đề+năm → sổ sàng lọc do người quyết → tự điền số PRISMA 2020 + kiểm số học bằng bieu_do_bao_cao, nhật ký PRISMA-S — YC-17",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_engine_yc17_20261210.py"],
+   "nguyen_tac": {
+    "tong:bang_chung": "PRISMA 2020 (PMID 33782057) và PRISMA-S (PMID 34285662)",
+    "nt:tai_lap": "số PRISMA tính lại được từ tệp xuất + sổ sàng lọc; tải ít hơn số hit ⇒ CHƯA ĐẠT",
+    "nt:khach_quan": "máy không tự chọn/loại bài; chỉ kiểm sổ đủ và nhất quán"
+   }
+  },
+  "redcap_api.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "quan-ly-du-lieu",
+   "cong": ["G5"],
+   "viec": "REDCap Connector: API chỉ đọc (version/project/metadata/record), chạy khô mặc định, https + token 32 hex từ biến môi trường, bỏ trường định danh trước khi xuất bản ghi, đối chiếu từ điển máy chủ với từ điển G5; bản ghi đi tiếp qua cửa tiếp nhận G5 — chưa có máy chủ REDCap thật — YC-17",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_engine_yc17_20261210.py"],
+   "nguyen_tac": {
+    "nt:ton_trong": "KHÔNG PII: chỉ xin trường không gắn cờ định danh; còn trường định danh ⇒ dừng, không ghi tệp",
+    "nt:trung_thuc": "chưa chạy với máy chủ thật — ghi rõ ở giới hạn",
+    "nt:kiem_soat_cl": "lỗi 4xx dừng ngay, không thử lại; token không bao giờ in"
+   }
+  },
+  "diem_san_sang_cong_bo.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "nop-bai-phan-hoi",
+   "cong": ["G9"],
+   "viec": "Publication Readiness Score: gộp bốn thành phần đã có bộ đo (cổng G0–G9 · thể lệ tạp chí + K18 chế độ nộp · A12 trích dẫn/rút bài · G9 liêm chính) thành điểm 0–100 nội bộ kèm độ phủ; SẴN SÀNG chỉ khi đo đủ 4/4 và cả 4 đạt — chỉ đọc — YC-17",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_engine_yc17_20261210.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "⚪ chưa đo không bao giờ tính đạt; thang nội bộ ghi rõ không phải thang quốc tế",
+    "nt:kiem_soat_cl": "chỉ gộp bộ đo sẵn có, không nới chuẩn của bộ đo nào",
+    "nt:trung_thuc": "chỉ đọc — không ký, không khoá"
+   }
+  },
   "khoa_de_tai.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",

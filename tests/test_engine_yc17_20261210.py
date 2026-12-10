@@ -488,6 +488,18 @@ def test_prisma_so_hop_va_so_hoc_dat():
     assert PR.kiem_so_hoc(PR.dong_luong(s)) == []
 
 
+def test_prisma_luong_tron_nhung_chua_biet_cat_van_chua_dat():
+    """Sàng lọc đủ nhưng một nguồn không đếm được hit ⇒ CHUA_DAT (chưa chứng minh tải trọn), số học vẫn kiểm."""
+    nk = [{"nguon": "pubmed", "so_hit": None, "da_tai": 2, "bi_cat": None}]
+    kq = PR.ap_so_hoc(PR.tinh_so_prisma(_bg(), SO_DU, nk))
+    assert kq["chua_ro_cat"] == ["pubmed"] and kq["trang_thai"] == "CHUA_DAT" and kq["so_hoc"] == "DAT"
+
+
+def test_prisma_luong_tron_ap_so_hoc_dat():
+    kq = PR.ap_so_hoc(PR.tinh_so_prisma(_bg(), SO_DU))
+    assert kq["trang_thai"] == "DAT" and kq["so_hoc"] == "DAT" and kq["loi_so_hoc"] == []
+
+
 def test_prisma_so_thieu_quyet_dinh_la_chua_dat():
     kq = PR.tinh_so_prisma(_bg(), SO_DU[:1])
     assert kq["trang_thai"] == "CHUA_DAT"
@@ -526,6 +538,54 @@ def test_prisma_tim_ghi_bi_cat():
     kq = PR.tim("q", ["pubmed"], may_khach=lambda _t: kh)
     assert kq["nhat_ky"][0]["bi_cat"] is True
     assert PR.tinh_so_prisma(kq["ban_ghi"], [], kq["nhat_ky"])["trang_thai"] == "CHUA_DAT"
+
+
+def test_prisma_dem_hit_cung_dieu_kien_voi_lenh_tai():
+    """Chạy thật 10/12: count_hits mặc định lọc loại bài ⇒ «hit 1» khi tải 28 — phải đếm KHÔNG lọc."""
+    recs = [SimpleNamespace(title=f"Bài số {i} đủ dài để phân biệt", publication_date="2024", doi=f"10.1/{i}",
+                            pmid=str(100 + i)) for i in range(3)]
+
+    def dem(q, pubtype_filter="systematic[sb]"):
+        return 1 if pubtype_filter else 3
+
+    kh = SimpleNamespace(use_mock=False, count_hits=dem, search=lambda q, max_results, pubtype_filter: recs)
+    nk = PR.tim("q", ["pubmed"], may_khach=lambda _t: kh)["nhat_ky"][0]
+    assert nk["so_hit"] == 3 and nk["bi_cat"] is False
+
+
+def test_prisma_dem_hit_europepmc_doc_hitcount():
+    rec = SimpleNamespace(title="Một bài báo Europe PMC đủ dài", publication_date="2024", doi="10.1/e", pmid="9")
+    http = SimpleNamespace(get_json=lambda url, params: {"hitCount": 2023, "resultList": {"result": []}})
+    kh = SimpleNamespace(use_mock=False, http=http, search=lambda q, max_results: [rec])
+    nk = PR.tim("q", ["europepmc"], may_khach=lambda _t: kh)["nhat_ky"][0]
+    assert nk["so_hit"] == 2023 and nk["bi_cat"] is True
+
+
+def test_prisma_khong_dem_duoc_hit_la_chua_biet_khong_phai_khong_cat(capsys):
+    rec = SimpleNamespace(title="Một bài báo không đếm được hit", publication_date="2024", doi="10.1/n", pmid="8")
+    http = SimpleNamespace(get_json=lambda url, params: {"resultList": {}})  # thiếu hitCount
+    kh = SimpleNamespace(use_mock=False, http=http, search=lambda q, max_results: [rec])
+    kq = PR.tim("q", ["europepmc"], may_khach=lambda _t: kh)
+    assert kq["nhat_ky"][0]["so_hit"] is None and kq["nhat_ky"][0]["bi_cat"] is None
+    tong = PR.tinh_so_prisma(kq["ban_ghi"], [], kq["nhat_ky"])
+    assert tong["chua_ro_cat"] == ["europepmc"] and tong["trang_thai"] == "CHUA_DAT"
+    assert "không đếm được số hit" in PR.in_bao_cao(PR.ap_so_hoc(tong))
+
+
+def test_prisma_cli_tim_chua_biet_cat_tra_ma_1(tmp_path, capsys):
+    rec = SimpleNamespace(title="Một bài báo không đếm được hit", publication_date="2024", doi="10.1/n", pmid="8")
+    kh = SimpleNamespace(use_mock=False, search=lambda q, max_results: [rec])
+    ma = PR.main(["tim", "--truy-van", "q", "--csdl", "khac", "--ra", str(tmp_path)], may_khach=lambda _t: kh)
+    assert ma == 1 and "CHƯA BIẾT có bị cắt" in capsys.readouterr().out
+
+
+def test_prisma_luong_do_khong_bao_loi_so_hoc():
+    """Chạy thật 10/12: 513 bản ghi chưa sàng lọc bị báo LOI_SO — luồng dở phải là CHUA_DAT, số học «chưa kiểm»."""
+    recs = [PR._ban_ghi("pubmed", f"Tiêu đề bài báo thứ {i} đủ dài", "2024", f"10.9/{i}", str(500 + i))
+            for i in range(4)]
+    kq = PR.ap_so_hoc(PR.tinh_so_prisma(recs, [], []))
+    assert kq["trang_thai"] == "CHUA_DAT" and kq["so_hoc"] == "CHUA_KIEM" and kq["loi_so_hoc"] == []
+    assert "chưa kiểm" in PR.in_bao_cao(kq)
 
 
 def test_prisma_cli_ghi_tep(tmp_path, capsys):

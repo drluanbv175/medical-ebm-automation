@@ -607,18 +607,27 @@
     {
      "tep": "tools/g0_tong_hop.py",
      "ham": "kiem_khoang_trong"
+    },
+    {
+     "tep": "tools/engine_khoang_trong.py",
+     "ham": "ai_khoang_trong"
+    },
+    {
+     "tep": "tools/engine_khoang_trong.py",
+     "ham": "kiem_ai"
     }
    ],
    "test": [
     "tests/test_g0_quality_gate_20260728.py",
-    "tests/test_kiem_tong_quan_g0_api_20261118.py"
+    "tests/test_kiem_tong_quan_g0_api_20261118.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "khoảng trống sinh theo LUẬT từ số hit PubMed/CT.gov; Claude API chỉ chấm chéo phát biểu của agent (thí điểm, chạy khô) — chưa có engine AI tự đọc y văn và phát hiện khoảng trống"
+   "thieu": "10/12/2026: engine AI tự đọc tóm tắt G0 và đề xuất khoảng trống ĐÃ CÓ (engine_khoang_trong ai — máy kiểm lại mọi PMID trong câu trả lời; test bằng khách giả) nhưng CHƯA chạy thật lượt nào: tích hợp đọc câu trả lời tự do của mô hình phải chạy thật ≥1 lượt trước khi khai CO (bài học 17/11) — lượt đầu chi Claude API, cần bác sĩ duyệt (ước tính chạy khô ≈0,20 USD BTM + ≈0,16 USD C1a)"
   },
   {
    "cong_khung": "G1",
    "ten": "AI đánh giá mức độ mới",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/run_g0_auto.py",
@@ -627,17 +636,22 @@
     {
      "tep": "tools/g0_tong_hop.py",
      "ham": "kiem_khoang_trong"
+    },
+    {
+     "tep": "tools/engine_khoang_trong.py",
+     "ham": "diem_tinh_moi"
     }
    ],
    "test": [
-    "tests/test_g0_tong_hop_bien_ban_20261010.py"
+    "tests/test_g0_tong_hop_bien_ban_20261010.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "novelty_concern là câu chọn theo ngưỡng số SR/RCT; muc_novelty do agent khai, máy chỉ kiểm cấu trúc — chưa có điểm tính mới và chưa có AI tự đánh giá"
+   "gioi_han": "10/12/2026: điểm tính mới 0–100 tất định KT1–KT5 từ bảng G0-T3/T4 (nguồn chỉ lấy được một phần phải có ghi chú trạng thái nguồn); phần AI tự đọc y văn dùng chung engine «AI tìm Research Gap» — chưa chạy thật lượt nào."
   },
   {
    "cong_khung": "G2",
    "ten": "PICO Engine",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/g0_quality_gate.py",
@@ -650,17 +664,26 @@
     {
      "tep": "tools/khung_de_tai.py",
      "ham": "truy_van_tu_khai_niem"
+    },
+    {
+     "tep": "tools/engine_cau_hoi.py",
+     "ham": "cau_truc_cau_hoi"
+    },
+    {
+     "tep": "tools/engine_cau_hoi.py",
+     "ham": "tach_tu_van_de"
     }
    ],
    "test": [
-    "tests/test_g0_quality_gate_20260728.py"
+    "tests/test_g0_quality_gate_20260728.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "máy KIỂM đủ P/I/C/O và truy vấn phủ khái niệm; chưa có engine dựng/cấu trúc PICO từ vấn đề (gate_contract: bác sĩ tự viết)"
+   "gioi_han": "10/12/2026: engine_cau_hoi tách P/I/C/O từ G1 đã khai và tách PICO NHÁP từ câu vấn đề (--van-de) — nháp là ĐỀ XUẤT; PICO chốt vẫn do bác sĩ viết theo gate_contract, máy không ghi vào study_meta."
   },
   {
    "cong_khung": "G2",
    "ten": "PECO Engine",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/khung_de_tai.py",
@@ -669,16 +692,31 @@
     {
      "tep": "tools/khung_de_tai.py",
      "ham": "khai_niem_chuan"
+    },
+    {
+     "tep": "tools/engine_cau_hoi.py",
+     "ham": "kiem_peco"
     }
    ],
-   "thieu": "PECO dùng chung trường intervention với PICO — chưa có phép kiểm riêng cho phơi nhiễm (đo lường, cửa sổ phơi nhiễm)"
+   "test": [
+    "tests/test_engine_yc17_20261210.py"
+   ],
+   "gioi_han": "10/12/2026: kiểm riêng phơi nhiễm (định nghĩa, đo lường, cửa sổ phơi nhiễm, nhóm so sánh) cho đề tài quan sát theo Morgan 2018 (PMID 30166065); đề tài can thiệp ⇒ KHONG_AP_DUNG; ô thiếu dữ kiện ⇒ chưa đo được."
   },
   {
    "cong_khung": "G2",
    "ten": "Auto Question Refinement",
-   "trang_thai": "CHUA",
-   "anh_xa": [],
-   "thieu": "không có hàm gọt/đề xuất lại câu hỏi; hệ cố ý không viết lại câu hỏi của bác sĩ"
+   "trang_thai": "CO",
+   "anh_xa": [
+    {
+     "tep": "tools/engine_cau_hoi.py",
+     "ham": "de_xuat_got_cau_hoi"
+    }
+   ],
+   "test": [
+    "tests/test_engine_yc17_20261210.py"
+   ],
+   "gioi_han": "10/12/2026: chỉ ĐỀ XUẤT gọt câu hỏi (GQ-01…08: thiếu tuổi/bối cảnh, kết cục không đo được, so sánh ngầm…) kèm căn cứ; hệ vẫn KHÔNG viết lại câu hỏi của bác sĩ."
   },
   {
    "cong_khung": "G3",
@@ -702,7 +740,7 @@
   {
    "cong_khung": "G3",
    "ten": "PRISMA Agent",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/bieu_do_bao_cao.py",
@@ -711,12 +749,29 @@
     {
      "tep": "tools/bieu_do_bao_cao.py",
      "ham": "kiem_so_hoc_luong"
+    },
+    {
+     "tep": "tools/prisma_tu_dong.py",
+     "ham": "tim"
+    },
+    {
+     "tep": "tools/prisma_tu_dong.py",
+     "ham": "loai_trung"
+    },
+    {
+     "tep": "tools/prisma_tu_dong.py",
+     "ham": "tinh_so_prisma"
+    },
+    {
+     "tep": "tools/prisma_tu_dong.py",
+     "ham": "dem_hit"
     }
    ],
    "test": [
-    "tests/test_bieu_do_do_luong_bao_cao_20261121.py"
+    "tests/test_bieu_do_do_luong_bao_cao_20261121.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "vẽ sơ đồ PRISMA 2020 từ số người nhập + kiểm số học, kiểm đề cương theo PRISMA-P; chưa có luồng tự tìm nhiều CSDL → loại trùng → sàng lọc → tự điền số PRISMA"
+   "gioi_han": "10/12/2026: tìm sống PubMed + Europe PMC (đã chạy thật: đếm hit cùng điều kiện lệnh tải, báo «bị cắt»/«chưa biết» khi tải không trọn) hoặc đọc tệp xuất RIS/MEDLINE/CSV của CSDL khác → loại trùng DOI/PMID/tiêu đề+năm → điền số PRISMA 2020 (PMID 33782057) + nhật ký PRISMA-S (PMID 34285662); QUYẾT ĐỊNH sàng lọc/toàn văn vẫn do người (sổ sàng lọc) — máy chỉ đếm và kiểm số học khi luồng đã trọn."
   },
   {
    "cong_khung": "G3",
@@ -745,7 +800,7 @@
   {
    "cong_khung": "G4",
    "ten": "SMART Validator",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/g1_quality_gate.py",
@@ -754,17 +809,22 @@
     {
      "tep": "tools/g1_quality_gate.py",
      "ham": "_outcome_components"
+    },
+    {
+     "tep": "tools/engine_thiet_ke.py",
+     "ham": "cham_smart"
     }
    ],
    "test": [
-    "tests/test_g1_quality_gate.py"
+    "tests/test_g1_quality_gate.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "kiểm có mục tiêu và kết cục chính đủ tên/thước đo/thời điểm/loại dữ liệu; chưa chấm từng mục tiêu theo S-M-A-R-T"
+   "gioi_han": "10/12/2026: chấm từng mục tiêu theo S-M-A-R-T từ đề cương + ma trận mục tiêu–biến + G3; ô thiếu dữ kiện ⇒ chưa đo được, không xanh; không tự sửa mục tiêu."
   },
   {
    "cong_khung": "G4",
    "ten": "Objective Alignment Score",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/ma_tran_muc_tieu_bien.py",
@@ -773,12 +833,17 @@
     {
      "tep": "tools/nhat_quan_xuyen_cong.py",
      "ham": "_truc_muc_tieu"
+    },
+    {
+     "tep": "tools/engine_thiet_ke.py",
+     "ham": "diem_khop_muc_tieu"
     }
    ],
    "test": [
-    "tests/test_dong_bo_xuyen_cong_20261115.py"
+    "tests/test_dong_bo_xuyen_cong_20261115.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "kiểm khớp mục tiêu → biến → SAP → bảng giả → từ điển G5 (ĐẠT/CHƯA ĐẠT + lỗi); chưa có điểm"
+   "gioi_han": "10/12/2026: điểm khớp 0–100 trên các khâu ĐO ĐƯỢC (mục tiêu → biến → SAP → bảng giả → từ điển G5); khâu chưa có tệp ⇒ chưa đo, không tính vào mẫu số như đạt."
   },
   {
    "cong_khung": "G5",
@@ -806,17 +871,22 @@
   {
    "cong_khung": "G5",
    "ten": "CONSORT Engine",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
      "ham": "chuan_ap_dung"
+    },
+    {
+     "tep": "tools/engine_thiet_ke.py",
+     "ham": "kiem_consort_de_cuong"
     }
    ],
    "test": [
-    "tests/test_k17_chuan_bien_the_20261202.py"
+    "tests/test_k17_chuan_bien_the_20261202.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "pha đề cương RCT dùng SPIRIT 2025 (đúng chuẩn cho đề cương) + phần mở rộng CONSORT cụm/không kém hơn; CONSORT 2025 lõi chỉ áp ở bản thảo"
+   "gioi_han": "10/12/2026: kiểm mục CONSORT 2025 (PMID 40228477) khả áp ở đề cương RCT (thiết kế khác ⇒ KHONG_AP_DUNG); SPIRIT 2025 vẫn là chuẩn chính cho đề cương, CONSORT lõi đầy đủ áp ở bản thảo (K18)."
   },
   {
    "cong_khung": "G5",
@@ -926,7 +996,7 @@
   {
    "cong_khung": "G7",
    "ten": "REDCap Connector",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/g5_quality_gate.py",
@@ -935,12 +1005,25 @@
     {
      "tep": "tools/import_real_dataset.py",
      "ham": "import_dataset"
+    },
+    {
+     "tep": "tools/redcap_api.py",
+     "ham": "xuat_tu_dien"
+    },
+    {
+     "tep": "tools/redcap_api.py",
+     "ham": "xuat_ban_ghi"
+    },
+    {
+     "tep": "tools/redcap_api.py",
+     "ham": "doi_chieu"
     }
    ],
    "test": [
-    "tests/test_nhap_lieu_cuc_bo_20261123.py"
+    "tests/test_nhap_lieu_cuc_bo_20261123.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "trao đổi qua TỆP (từ điển REDCap, CSV xuất); chưa có kết nối API REDCap (đơn vị chưa có máy chủ REDCap)"
+   "gioi_han": "10/12/2026: cầu nối API REDCap chỉ-đọc (chạy khô mặc định, https, khoá từ biến môi trường, chỉ xin trường không định danh); kiểm bằng đường truyền giả theo đặc tả API REDCap — CHƯA chạy với máy chủ thật vì đơn vị chưa có máy chủ REDCap; trao đổi qua tệp vẫn dùng được."
   },
   {
    "cong_khung": "G7",
@@ -1113,7 +1196,7 @@
   {
    "cong_khung": "G10",
    "ten": "Publication Readiness Score",
-   "trang_thai": "MOT_PHAN",
+   "trang_thai": "CO",
    "anh_xa": [
     {
      "tep": "tools/kiem_ban_thao_tap_chi.py",
@@ -1122,12 +1205,21 @@
     {
      "tep": "tools/cham_diem_nghien_cuu.py",
      "ham": "cham"
+    },
+    {
+     "tep": "tools/diem_san_sang_cong_bo.py",
+     "ham": "tinh"
+    },
+    {
+     "tep": "tools/diem_san_sang_cong_bo.py",
+     "ham": "gop"
     }
    ],
    "test": [
-    "tests/test_kiem_ban_thao_tap_chi_20261119.py"
+    "tests/test_kiem_ban_thao_tap_chi_20261119.py",
+    "tests/test_engine_yc17_20261210.py"
    ],
-   "thieu": "có kiểm thể lệ tạp chí + K18 và điểm 0–100 theo cổng (thang nội bộ); chưa có một điểm sẵn sàng công bố gộp"
+   "gioi_han": "10/12/2026: điểm sẵn sàng công bố gộp 4 thành phần (cổng G0–G9 · bản thảo K18 --nop · A12 · G9); SAN_SANG chỉ khi đo đủ 4/4 và cả bốn đạt; điểm KHÔNG thay chữ ký G9/G10."
   }
  ]
 }

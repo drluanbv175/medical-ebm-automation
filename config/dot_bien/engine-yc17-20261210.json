@@ -269,8 +269,8 @@
    "ma": "PRS-THIEU-QD",
    "chot": "[PRISMA] còn bản ghi chưa quyết định ⇒ CHƯA ĐẠT",
    "tep": "tools/prisma_tu_dong.py",
-   "cu": "    elif bi_cat or thieu_sl or thieu_tv or not ban_ghi:",
-   "moi": "    elif bi_cat or not ban_ghi:",
+   "cu": "    elif bi_cat or chua_ro_cat or thieu_sl or thieu_tv or not ban_ghi:",
+   "moi": "    elif bi_cat or chua_ro_cat or not ban_ghi:",
    "test": "tests/test_engine_yc17_20261210.py"
   },
   {
@@ -325,7 +325,7 @@
    "ma": "PRS-BI-CAT",
    "chot": "[PRISMA] tải ít hơn số hit ⇒ bị cắt",
    "tep": "tools/prisma_tu_dong.py",
-   "cu": "\"bi_cat\": so_hit is not None and len(bg) < so_hit",
+   "cu": "\"bi_cat\": None if so_hit is None else len(bg) < so_hit",
    "moi": "\"bi_cat\": False",
    "test": "tests/test_engine_yc17_20261210.py"
   },
@@ -431,6 +431,54 @@
    "tep": "tools/diem_san_sang_cong_bo.py",
    "cu": "if st.upper().startswith(\"PASS\")",
    "moi": "if st",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-DEM-KHONG-LOC",
+   "chot": "[PRISMA] đếm hit cùng điều kiện lệnh tải (không lọc loại bài)",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "                return _so_nguyen(kh.count_hits(truy_van, pubtype_filter=None))",
+   "moi": "                return _so_nguyen(kh.count_hits(truy_van))",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-EPMC-HITCOUNT",
+   "chot": "[PRISMA] Europe PMC đọc hitCount",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "        return _so_nguyen((data or {}).get(\"hitCount\") if isinstance(data, dict) else None)",
+   "moi": "        return None",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-CAT-CHUA-BIET",
+   "chot": "[PRISMA] không đếm được hit ⇒ bi_cat CHƯA BIẾT (None), không phải False",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "None if so_hit is None else",
+   "moi": "False if so_hit is None else",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-CHUA-RO-CAT-CHUA-DAT",
+   "chot": "[PRISMA] nguồn chưa rõ bị cắt ⇒ CHUA_DAT",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "bi_cat or chua_ro_cat or thieu_sl",
+   "moi": "bi_cat or thieu_sl",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-SO-HOC-CHI-KHI-TRON",
+   "chot": "[PRISMA] số học sơ đồ chỉ kiểm khi luồng trọn",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "    if luong_do:",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-CLI-TIM-CHUA-BIET",
+   "chot": "[PRISMA] lệnh tim trả mã 1 khi chưa biết có bị cắt",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "return 1 if any(n[\"bi_cat\"] is not False for n in kq[\"nhat_ky\"]) else 0",
+   "moi": "return 1 if any(n[\"bi_cat\"] for n in kq[\"nhat_ky\"]) else 0",
    "test": "tests/test_engine_yc17_20261210.py"
   }
  ]
