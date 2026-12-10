@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "contract_version": "G0-2026.1",
+  "contract_version": "G0-2026.2",
   "status": "PASS_G0_CONFIRMED",
   "automated_checks_passed": true,
   "human_confirmation_complete": true,
@@ -67,12 +67,19 @@
       "status": "PASS",
       "evidence": "đủ khái niệm; P không có trong từ điển — truy vấn PI tự viết (query_en), PI chịu trách nhiệm phủ",
       "action": "Viết query_en (PubMed, MeSH) phủ đủ P · I/E · O rồi chạy lại run_g0_auto.py --query-en …; hoặc khai gate_params.G0.khai_niem_tim_kiem = {\"P\": [...], \"I\": [...], \"O\": [...]} (thuật ngữ tiếng Anh)."
+    },
+    {
+      "id": "G0-AUTO-09",
+      "label": "Tổng hợp bằng chứng (T3) và phân tích khoảng trống (T4) có và đạt kiểm máy; khoảng trống nêu lý do",
+      "status": "PASS",
+      "evidence": "T3 và T4 đạt kiểm máy (T4 g0/khoang_trong/v2: đặc trưng PICOS · lý do Robinson · tổng quan làm nền)",
+      "action": "Agent tong-quan-y-van soạn/sửa G0_TONG_HOP_BANG_CHUNG_<mã>.json (T3); agent khoang-trong-nghien-cuu soạn/sửa G0_KHOANG_TRONG_<mã>.json theo g0/khoang_trong/v2 (dac_trung_picos · ly_do_khoang_trong theo Robinson 2011 · tong_quan_lam_nen); kiểm bằng tools/g0_tong_hop.py rồi dựng lại A1: python3 tools/run_g0_auto.py --study <mã> --dung-lai-a1."
     }
   ],
   "human_criteria": [
     {
       "id": "G0-HUMAN-01",
-      "label": "PICO/PECO đủ 4 thành phần do bác sĩ viết",
+      "label": "Khung câu hỏi phù hợp loại đề tài (PICO/PECO, PCC, SPIDER) đủ thành phần, do bác sĩ viết",
       "status": "PASS",
       "evidence": "P/I/C/O đều có nội dung",
       "action": "Điền gate_params.G0.population/intervention/comparison/outcomes trong study_meta.json (ghi 'không có nhóm so sánh — mô tả' nếu đúng vậy)."
@@ -96,7 +103,7 @@
       "label": "Loại câu hỏi đã xác định",
       "status": "PASS",
       "evidence": "question_type=descriptive (chuẩn hoá: descriptive)",
-      "action": "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model."
+      "action": "Điền question_type: treatment (≡ therapy)/diagnosis/prognosis/harm/descriptive/qualitative/prediction_model/economic (kinh tế y tế — CHEERS 2022)/measurement (thuộc tính đo lường — COSMIN)/screening (sàng lọc)."
     },
     {
       "id": "G0-HUMAN-05",
@@ -116,8 +123,8 @@
       "id": "G0-HUMAN-07",
       "label": "Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung)",
       "status": "PASS",
-      "evidence": "pico_confirmed=True; vai trò=pi; reviewed_at=2026-12-08T19:47:47+07:00; xác nhận gắn đúng nội dung hiện tại",
-      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"a37e40de3900af6e\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
+      "evidence": "pico_confirmed=True; vai trò=pi; reviewed_at=2026-12-10T12:18:27+07:00; xác nhận gắn đúng nội dung hiện tại",
+      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"0357df779ab67f17\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
     },
     {
       "id": "G0-HUMAN-08",
@@ -125,13 +132,20 @@
       "status": "PASS",
       "evidence": "đã ghi ngày tra",
       "action": "Tự tra WHO ICTRP (trialsearch.who.int) — và PROSPERO nếu là tổng quan hệ thống — rồi ghi gate_params.G0.registry_manual_checked = {\"ictrp\": \"YYYY-MM-DD\", \"prospero\": \"YYYY-MM-DD\"}; có thử nghiệm đang tuyển khớp ⇒ viết registry_overlap_assessment (khác biệt/chồng lấn)."
+    },
+    {
+      "id": "G0-HUMAN-09",
+      "label": "Kết cục chính đối chiếu bộ kết cục cốt lõi (COMET) và quan trọng với người bệnh",
+      "status": "PASS",
+      "evidence": "tra COMET 2026-12-08: có bộ kết cục cốt lõi nhưng không dùng (có lý do) — A core outcome set of patient-reported experience measures for primary care (Poitras và cs., J Patient Rep Outcomes 2026;10(1), PMID 43000582)",
+      "action": "Tra COMET Database (comet-initiative.org) theo bệnh + can thiệp rồi ghi gate_params.G0.bo_ket_cuc_cot_loi = {\"ngay_tra\": \"YYYY-MM-DD\", \"ket_qua\": \"co_dung|co_khong_dung|chua_co|khong_ap_dung\", \"ten_bo\": \"…\", \"nguon\": \"PMID/DOI/URL\", \"ly_do_khong_dung\": \"…\", \"ly_do\": \"…\"} và ket_cuc_quan_trong_voi_nguoi_benh (vì sao kết cục chính quan trọng với người bệnh)."
     }
   ],
   "pending_actions": [],
   "artifact_manifest": {
     "A1": {
       "path": "exports/hai-long-benh-nhan-C1a-BVQY175/G0_A1_PICO_FINER_hai-long-benh-nhan-C1a-BVQY175.md",
-      "sha256": "593dc89dc247b94d618a434c5af9d7c3ef462758b8b8aa9d827b0f5593b21f5d"
+      "sha256": "39fe64ddc85d0c882f4fe2b7cbe300b12dc2d73c96c4f8bfb984fdb889271f22"
     }
   },
   "standards_basis": [
@@ -198,6 +212,35 @@
       "scope": "NTC-G0-5: trung thực và trách nhiệm trong nghiên cứu",
       "pmid": "21390871",
       "doi": "10.1080/08989621.2011.557296"
+    },
+    {
+      "standard": "Robinson KA và cs. 2011 — khung xác định và đặc trưng khoảng trống nghiên cứu",
+      "scope": "NTC-G0-2 / G0-AUTO-09: khoảng trống đặc trưng theo PICOS + bối cảnh, lý do theo bốn nhóm",
+      "pmid": "21937195",
+      "doi": "10.1016/j.jclinepi.2011.06.009"
+    },
+    {
+      "standard": "Lund H và cs. 2016 — Towards evidence based research",
+      "scope": "NTC-G0-2 / G0-AUTO-09: câu hỏi mới dựa trên tổng quan hệ thống hiện có",
+      "pmid": "27797786",
+      "doi": "10.1136/bmj.i5440"
+    },
+    {
+      "standard": "JBI Manual for Evidence Synthesis 2024 — §10.2.3 (PCC: population, concept, context)",
+      "scope": "NTC-G0-1 / G0-HUMAN-01: khung câu hỏi của tổng quan phạm vi",
+      "doi": "10.46658/JBIMES-24-01"
+    },
+    {
+      "standard": "SPIDER (Cooke và cs. 2012)",
+      "scope": "NTC-G0-1 / G0-HUMAN-01: khung câu hỏi nghiên cứu định tính/hỗn hợp",
+      "pmid": "22829486",
+      "doi": "10.1177/1049732312452938"
+    },
+    {
+      "standard": "COMET Handbook v1.0 (Williamson và cs. 2017)",
+      "scope": "NTC-G0-6 / G0-HUMAN-09: đối chiếu bộ kết cục cốt lõi; kết cục quan trọng với người bệnh",
+      "pmid": "28681707",
+      "doi": "10.1186/s13063-017-1978-4"
     }
   ],
   "expected_reporting_standard": {
@@ -205,6 +248,7 @@
     "primary": "STROBE",
     "protocol": "Protocol định trước; đăng ký nếu cần minh bạch"
   },
-  "dau_van_tay_hien_tai": "a37e40de3900af6e",
+  "dau_van_tay_hien_tai": "0357df779ab67f17",
+  "khung_cau_hoi": "pico",
   "scope_statement": "PASS_G0_CONFIRMED chỉ xác nhận rằng câu hỏi nghiên cứu ĐÃ ĐƯỢC MỘT NGƯỜI THẬT VIẾT RA VÀ CHỐT, và nền bằng chứng máy dựng là thật. KHÔNG thẩm định chất lượng khoa học của câu hỏi, không thay tổng quan y văn có hệ thống, không thay Hội đồng Đạo đức. Một PICO đầy đủ vẫn có thể là một PICO tồi."
 }

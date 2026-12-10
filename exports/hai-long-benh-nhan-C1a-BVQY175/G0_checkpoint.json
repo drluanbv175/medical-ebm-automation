@@ -187,19 +187,19 @@
     "pmid:42582692",
     "pmid:42625778"
   ],
-  "quality_contract_version": "G0-2026.1",
+  "quality_contract_version": "G0-2026.2",
   "quality_gate": {
     "status": "PASS_G0_CONFIRMED",
-    "contract_version": "G0-2026.1",
+    "contract_version": "G0-2026.2",
     "automated_checks_passed": true,
     "human_confirmation_complete": true,
     "pending_actions": [],
-    "dau_van_tay_luc_cham": "a37e40de3900af6e"
+    "dau_van_tay_luc_cham": "0357df779ab67f17"
   },
   "needs_input": {
     "blocked": false,
     "reason_code": "MISSING_PICO",
-    "human_message": "ĐÃ GỠ (2026-10-17T17:00:56) — cổng đã PASS_G0_CONFIRMED; nội dung cũ: G0 đã dựng xong NỀN BẰNG CHỨNG; câu hỏi nghiên cứu (PICO, kết cục chính, giả thuyết, loại câu hỏi) ĐÃ đạt — còn chờ bác sĩ/PI: G0-HUMAN-07. Không cần tra lại PubMed; điền xong thì chấm lại.",
+    "human_message": "ĐÃ GỠ (2026-12-10T12:18:27) — cổng đã PASS_G0_CONFIRMED; nội dung cũ: G0 đã dựng xong NỀN BẰNG CHỨNG; câu hỏi nghiên cứu (PICO, kết cục chính, giả thuyết, loại câu hỏi) ĐÃ đạt — còn chờ bác sĩ/PI: G0-HUMAN-07. Không cần tra lại PubMed; điền xong thì chấm lại.",
     "remediation": {
       "action": "rerun_with_real_input",
       "command": "sửa exports/<study>/study_meta.json → gate_params.G0 rồi chạy: python tools/g0_quality_gate.py --study <study>",
@@ -219,7 +219,7 @@
     },
     "supplied_by": "doctor",
     "resolved_by": "g0_quality_gate.refresh_checkpoint",
-    "resolved_at": "2026-10-17T17:00:56"
+    "resolved_at": "2026-12-10T12:18:27"
   },
   "a1_dung_lai_luc": "2026-10-17T15:43:45"
 }
