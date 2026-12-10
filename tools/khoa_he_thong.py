@@ -138,7 +138,29 @@ def la_tep_khoa(duong: str) -> bool:
 
 
 # ═════════════════════════════════ nguồn đo thật (tiêm được để kiểm thử) ═══════════════════════
+def cung_repo(goc: Path) -> bool:
+    """`goc` có phải chính repo chứa công cụ này không."""
+    return Path(goc).resolve() == BASE
+
+
+def json_tu_repo(goc: Path, lenh: List[str], chay: Optional[Callable[..., Any]] = None) -> Any:
+    """Chạy công cụ của CHÍNH repo `goc` (cwd = goc) và đọc JSON từ stdout.
+
+    10/12/2026 (đo thật `--goc <cây chính>` từ một worktree): lớp hệ và tiêu chuẩn từng import module của repo CHỨA
+    công cụ ⇒ đọc `state/` của worktree (không có lượt kiểm chứng nào) và báo «29 mục chưa đo được» trong khi cây chính
+    vừa ghi 29/29 🟢 — đo sai chỗ. Không đọc được JSON ⇒ ném lỗi ⇒ điều kiện ⚪, không bao giờ xanh."""
+    r = (chay or subprocess.run)([sys.executable, "-B", *lenh], cwd=str(goc), capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace", timeout=1800)
+    ra = r.stdout or ""
+    try:
+        return json.loads(ra[ra.index("{"):])
+    except ValueError as exc:
+        raise RuntimeError(f"{lenh[0]} của repo {goc}: không đọc được JSON (mã {r.returncode})") from exc
+
+
 def _lop_he_that(goc: Path) -> Dict[str, Any]:
+    if not cung_repo(goc):
+        return json_tu_repo(goc, ["tools/governor_nghien_cuu.py", "lop-he", "--json"])
     import governor_nghien_cuu as G  # noqa: PLC0415
 
     return G.lop_he_song()
@@ -147,7 +169,7 @@ def _lop_he_that(goc: Path) -> Dict[str, Any]:
 def _tieu_chuan_that(goc: Path) -> Dict[str, Any]:
     import tieu_chuan_hoan_thien as TC  # noqa: PLC0415
 
-    kq = TC.do()
+    kq = TC.do() if cung_repo(goc) else json_tu_repo(goc, ["tools/tieu_chuan_hoan_thien.py", "--json"])
     return {"dat": TC.dat_tron(kq), "tong": kq.get("tong") or {}, "bao_cao": TC.in_bao_cao(kq)}
 
 
