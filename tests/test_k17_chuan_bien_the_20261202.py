@@ -5,8 +5,10 @@ bản mẫu … không bịa mục từ trí nhớ». Mỗi test khoá một hà
 
   · ba chuẩn có tiêu chí theo mục (CONSORT-SW 2018, PRIOR 2022 — kèm nguyên văn CC; STROBE-MR 2021 — chỉ mã + chủ đề
     vì giấy phép bản in E&E không nhất quán) đạt trên văn bản mẫu kiểm chứng; bỏ một yếu tố ⇒ mục thiếu;
-  · ba chuẩn chưa đọc được bảng gốc qua kênh được phép (CENT 2015, PRISMA-ScR 2018, PRISMA-NMA 2015) và chuẩn phương
-    pháp kèm theo (SPENT, JBI) ⇒ ⚪ «chưa đo được» kèm lý do, là chuẩn CƠ SỞ nên `loi_k17` báo lỗi — không bao giờ đạt;
+  · chuẩn của biến thể chưa có tiêu chí (cơ chế kiểm bằng một chuẩn giả gắn tạm vào biến thể — từ 11/12/2026 mọi
+    chuẩn thật của biến thể đã có tiêu chí: CENT 2015, SPENT 2019, PRISMA-ScR 2018, PRISMA-NMA 2015 theo TQ-10 «A»,
+    kiểm ở `test_k17_bang_kiem_tq10_20261211.py`) ⇒ ⚪ «chưa đo được» kèm lý do, là chuẩn CƠ SỞ nên `loi_k17` báo lỗi —
+    không bao giờ đạt;
   · nối dây: chuẩn của biến thể cộng vào chuẩn của mã chuỗi; stepped-wedge THAY CONSORT Cluster; biến thể ngoài sổ ⇒
     fail-closed; không khai biến thể ⇒ hành vi cũ;
   · bộ sinh nguyên văn: tách bảng, nhận phần/nhãn nhóm, từ chối giấy phép CC không nhất quán.
@@ -244,7 +246,8 @@ def test_strobe_mr_mot_mau_khong_doi_muc_hai_mau():
 
 
 def test_ba_chuan_da_kiem_chung_khong_nam_trong_tap_chua_co_van_ban():
-    for c in ("CONSORT-SW 2018", "PRIOR 2022", "STROBE-MR 2021", "CONSORT crossover 2019"):
+    for c in ("CONSORT-SW 2018", "PRIOR 2022", "STROBE-MR 2021", "CONSORT crossover 2019", "CENT 2015", "SPENT 2019",
+              "PRISMA-ScR 2018", "PRISMA-NMA 2015"):
         assert c not in TC.CHUAN_CHUA_CO_VAN_BAN
         assert TC.danh_sach_muc_them(c)
 
@@ -275,14 +278,24 @@ def test_bac_thang_thay_consort_cum_va_la_chuan_co_so():
     assert dict(ap)["CONSORT-SW 2018"] == "thiết kế rct · biến thể stepped_wedge"
 
 
-@pytest.mark.parametrize("tk, bt, chuan, ly_do", [
-    ("sr_ma", "scoping_review", "PRISMA-ScR 2018", "chưa đọc được"),
-    ("sr_ma", "network_meta_analysis", "PRISMA-NMA 2015", "chưa đọc được"),
-    ("rct", "n_of_1", "CENT 2015", "chưa đọc được"),
-    ("rct", "n_of_1", "SPENT 2019 (đề cương N-of-1)", "chưa có tiêu chí"),
-    ("sr_ma", "scoping_review", "JBI 2020 (phương pháp tổng quan phạm vi)", "chưa có tiêu chí"),
-])
-def test_chuan_chua_co_nguon_chua_do_va_loi_k17(tk, bt, chuan, ly_do):
+#: chuẩn GIẢ gắn tạm vào một biến thể để kiểm cơ chế «chuẩn của biến thể chưa có tiêu chí ⇒ ⚪, không bao giờ đạt»
+#: (11/12/2026: không còn chuẩn thật nào của biến thể thiếu tiêu chí — TQ-10 «A»)
+CHUAN_GIA = "CHUẨN THỬ CHƯA ĐO 2099"
+LY_DO_GIA = "chưa đọc được bảng mục gốc qua kênh được phép (chuẩn giả kiểm cơ chế) — KHÔNG ĐO ĐƯỢC, không tính là đạt"
+
+
+def gan_chuan_gia(monkeypatch, bt: str) -> None:
+    import bien_the_thiet_ke as BT
+
+    monkeypatch.setitem(BT.BIEN_THE[bt], "chuan_bao_cao",
+                        tuple(BT.BIEN_THE[bt].get("chuan_bao_cao") or ()) + ((CHUAN_GIA, "nguồn giả", "0"),))
+    monkeypatch.setitem(TC.CHUAN_CHUA_CO_NGUON, CHUAN_GIA, LY_DO_GIA)
+
+
+@pytest.mark.parametrize("tk, bt", [("sr_ma", "scoping_review"), ("sr_ma", "network_meta_analysis"), ("rct", "n_of_1")])
+def test_chuan_chua_co_nguon_chua_do_va_loi_k17(monkeypatch, tk, bt):
+    gan_chuan_gia(monkeypatch, bt)
+    chuan, ly_do = CHUAN_GIA, "chưa đọc được"
     md = "# ĐỀ CƯƠNG\n\n# 1. ĐẶT VẤN ĐỀ\n\nNội dung.\n"
     kq = K.doi_chieu(md, tk, bien_the=bt)
     cd = dict(kq["chua_do"])
@@ -344,21 +357,24 @@ def test_bien_the_cua_doc_study_meta(tmp_path):
     assert K.bien_the_tu_meta(meta) == "stepped_wedge" and K.bien_the_tu_meta(None) == ""
 
 
-def test_cli_bien_the_vao_json_va_ma_thoat(tmp_path, capsys):
+def test_cli_bien_the_vao_json_va_ma_thoat(tmp_path, capsys, monkeypatch):
+    gan_chuan_gia(monkeypatch, "scoping_review")
     tep = tmp_path / "dc.md"
     tep.write_text("# ĐỀ CƯƠNG\n\n# 1. ĐẶT VẤN ĐỀ\n\nNội dung.\n", encoding="utf-8", newline="\n")
     ma = K.main(["--study", "khong-co-thu-muc", "--tep", str(tep), "--thiet-ke", "sr_ma",
                  "--bien-the", "scoping_review", "--json"])
     ra = json.loads(capsys.readouterr().out)
     assert ra["bien_the"] == "scoping_review"
-    assert "PRISMA-ScR 2018" in dict(ra["chua_do"])
+    assert CHUAN_GIA in dict(ra["chua_do"]) and "PRISMA-ScR 2018" not in dict(ra["chua_do"])
     assert ma == 1  # chuẩn cơ sở của biến thể chưa đo được ⇒ không báo đạt
 
 
 def test_bo_kiem_de_cuong_nop_truyen_bien_the():
     md = "# ĐỀ CƯƠNG\n\n# 1. ĐẶT VẤN ĐỀ\n\nNội dung.\n"
     assert not [x for x in KDC.loi_k17(md, "sr_ma") if "PRISMA-ScR" in x]
-    assert [x for x in KDC.loi_k17(md, "sr_ma", "scoping_review") if x.startswith("K17 PRISMA-ScR 2018 CHƯA ĐO ĐƯỢC")]
+    # 11/12/2026: PRISMA-ScR có tiêu chí (TQ-10 «A») ⇒ đề cương rỗng thiếu MỤC của nó, không còn dòng «CHƯA ĐO ĐƯỢC»
+    loi = [x for x in KDC.loi_k17(md, "sr_ma", "scoping_review") if x.startswith("K17 PRISMA-ScR 2018")]
+    assert loi and not [x for x in loi if "CHƯA ĐO ĐƯỢC" in x]
 
 
 # ═══════════════════════════════════ bộ sinh nguyên văn + dữ liệu
@@ -461,7 +477,7 @@ def test_ma_tran_tam_nguyen_tac_doc_bien_the(tmp_path, monkeypatch):
     goi = _spy(monkeypatch, K, "doi_chieu")
     kq = TNT.NguCanh(d, "thu-bien-the").k17()
     assert goi and goi[0][1].get("bien_the") == "scoping_review"
-    assert "PRISMA-ScR 2018" in dict(kq["chua_do"])
+    assert any(r.chuan == "PRISMA-ScR 2018" for r in kq["ket_qua"])  # chuẩn của biến thể được chấm theo mục
 
 
 def test_hoi_dong_khoa_hoc_doc_bien_the(tmp_path, monkeypatch):

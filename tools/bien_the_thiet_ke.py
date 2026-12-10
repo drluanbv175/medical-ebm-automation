@@ -62,7 +62,7 @@ SO_DIEM_TOI_THIEU_ITS = 3
 # (tên chuẩn, trích dẫn ngắn, PMID)
 _CONSORT_SW = ("CONSORT-SW 2018", "Hemming K và cs. BMJ 2018;363:k1614", "30413417")
 _CENT = ("CENT 2015", "Vohra S và cs. BMJ 2015;350:h1738", "25976398")
-_SPENT = ("SPENT 2019 (đề cương N-of-1)", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
+_SPENT = ("SPENT 2019", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
 _PRISMA_SCR = ("PRISMA-ScR 2018", "Tricco AC và cs. Ann Intern Med 2018;169(7):467-73", "30178033")
 _JBI_SCOPING = ("JBI 2020 (phương pháp tổng quan phạm vi)", "Peters MDJ và cs. JBI Evid Synth 2020;18(10):2119-26",
                 "33038124")
@@ -239,7 +239,11 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "scoping_review": {
         "ten": "tổng quan phạm vi (scoping review)",
         "ma_chuoi": ("sr_ma",),
-        "chuan_bao_cao": (_PRISMA_SCR, _JBI_SCOPING),
+        # 11/12/2026 (TQ-10 «A»): JBI 2020 là tài liệu PHƯƠNG PHÁP (cách tiến hành tổng quan phạm vi), không phải bảng
+        # mục báo cáo ⇒ «nguon_phuong_phap» như JBI 2015 của tổng quan ô; để ở «chuan_bao_cao» thì K17/K18 coi là
+        # chuẩn cơ sở «chưa đo được» mãi mãi. Chuẩn báo cáo là PRISMA-ScR 2018 (đã có tiêu chí theo mục).
+        "chuan_bao_cao": (_PRISMA_SCR,),
+        "nguon_phuong_phap": (_JBI_SCOPING,),
         "danh_gia_sai_lech": ("Không bắt buộc — PRISMA-ScR để đánh giá phê bình từng nguồn là tuỳ chọn",),
         "muc": (("khung_pcc", "Khung câu hỏi Population–Concept–Context (PCC)"),
                 ("dang_ky_de_cuong", "Nơi đăng ký hoặc công bố đề cương (vd Open Science Framework)"),
