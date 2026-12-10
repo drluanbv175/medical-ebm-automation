@@ -560,11 +560,15 @@
      ]
     }
    ],
-   "gioi_han": "HMAC là đối xứng — không chứng minh được người ký độc lập với chủ nhiệm; ép ed1 khi khoá riêng còn trên Mac có thể làm hỏng con dấu niêm phong (CLAUDE.md §4)",
+   "gioi_han": "10/12/2026 (duyệt A): ledger_approved() chỉ tính phê duyệt ký ed1 cho đề tài thật; approve_gate.py từ chối ghi bản ghi không-ed1 của đề tài thật; cờ EBM_ED1_BAT_BUOC bật mặc định, tắt bằng =0. Con dấu niêm phong vẫn HMAC v4:shared (chuyển con dấu sang ed1 là lựa chọn C — động khoá riêng, TQ-07). ed1 không chứng minh các vai do những người KHÁC NHAU ký.",
    "viec": 10,
    "duyet": {
     "du_thao": "goc:audit/GOI-QUYET-DINH-ED1-BAT-BUOC_*.md",
-    "tham_quyen": "TQ-11"
+    "tham_quyen": "TQ-11",
+    "da_duyet": {
+     "ngay": "2026-12-10",
+     "loi_bac_si": "YC-22 duyệt A"
+    }
    }
   }
  ],

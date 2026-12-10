@@ -44,6 +44,13 @@ atexit.register(shutil.rmtree, _THU_MUC_KHOA_GIA_PHIEN, True)
 KHOA_GIA_PHIEN = CBM.tao_khoa_gia(_THU_MUC_KHOA_GIA_PHIEN)
 os.environ[KHOA_ENV] = str(KHOA_GIA_PHIEN)
 
+# YC-22 (bác sĩ duyệt 10/12/2026: «YC-22 duyệt A»): vận hành thật BẬT mặc định luật «đề tài thật chỉ nhận chữ
+# ký ed1». Fixture của bộ test cũ ký bằng khoá HMAC GIẢ (đo 10/12: ~30 test trong ~1.150 test đầu của nhóm test cổng
+# đỏ khi bật) — chúng kiểm luật KHÁC (vai, băm, chuỗi, thu hồi…), nên cả phiên chạy với cờ TẮT. Luật YC-22 (mặc định
+# bật, v4 đề tài thật đỏ, giả lập xanh, con dấu v4:shared xanh, approve_gate từ chối) được kiểm riêng ở
+# tests/test_ed1_bat_buoc_yc22_20261210.py — tệp đó tự xoá/đặt cờ trong từng test. Mã vận hành KHÔNG có nhánh pytest.
+os.environ["EBM_ED1_BAT_BUOC"] = "0"
+
 # ── V4.2.1: Hermetic OFFLINE CI guard (chỉ kích hoạt khi MRAQ_OFFLINE_CI=1) ────
 # Mục tiêu: FAIL nếu có API key / runtime live, và CHẶN mọi kết nối mạng outbound.
 # Không ảnh hưởng các lần chạy dev/thường (guard tự tắt khi cờ không bật).
