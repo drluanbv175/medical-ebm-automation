@@ -67,7 +67,11 @@ QUYEN_BAC_SI = ("Khi cổng CHẶN: nêu NGAY cho bác sĩ cổng nào, lý do c
                 "chặn / bác sĩ cho qua). Mở cổng, cho qua cổng là QUYỀN QUYẾT ĐỊNH CỦA BÁC SĨ (bác sĩ 30/11/2026) — "
                 "agent KHÔNG tự mở, KHÔNG tự cho qua, KHÔNG nới chốt để hết chặn. Bác sĩ nói «cho qua» trong chat ⇒ "
                 "chỉ GHI NGUYÊN VĂN: `python3 tools/nguyen_tac_cong.py cho-qua --study <mã> --cong GN --ma <mã> --loi "
-                "\"<nguyên văn>\"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed.")
+                "\"<nguyên văn>\"`. Agent vẫn không ký cổng G; bộ chấm cổng cứng + approve_gate vẫn fail-closed. "
+                # YC-22 (bác sĩ duyệt 10/12/2026: «YC-22 duyệt A») — gate_contract.ed1_bat_buoc / ly_do_chua_ky_ed1.
+                "Đề tài thật: `approve_gate` chỉ ghi chữ ký `ed1` (YC-22, bác sĩ duyệt 10/12/2026: «YC-22 duyệt A»); "
+                "máy thiếu khoá riêng Ed25519 của vai ⇒ từ chối, không ghi sổ — báo bác sĩ phát khoá bằng nút «Phat "
+                "Khoa Ed25519.command»; agent không phát, đọc hay chép khoá riêng.")
 TIEU_DE_BUOC_LS = "## ⚙️ CHẾ ĐỘ TỰ ĐỘNG"
 TIEU_DE_TU_RA_LS = "## 🔁 TỰ-RÀ HOÀN CHỈNH"
 _YEU_CAU = ("«Từng cổng hãy đảm bảo với các Agent thực hiện một cách hoàn chỉnh các vấn đề của cổng đó và điều phối\n"
