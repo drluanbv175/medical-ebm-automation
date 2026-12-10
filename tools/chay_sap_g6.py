@@ -190,6 +190,16 @@ THAM_SO = {
     "r1": ("--r1", "nguyen"),
     "n_ke_hoach": ("--n-ke-hoach", "nguyen"),
     "r": ("--r-tong", "nguyen"),
+    # 10/12/2026 (YC-06 — biến thể mendelian_randomization): NGẪU NHIÊN MENDEL HAI MẪU — mỗi dòng một SNP: mã SNP, β/SE
+    # SNP–phơi nhiễm, β/SE SNP–kết cục (alen đã hài hoà), tuỳ chọn tần số alen hiệu ứng và số lần bootstrap trung vị có
+    # trọng số (hạt giống = SAP §10) — `mo_hinh_mr.py`.
+    "snp": ("--snp", "s"),
+    "beta_x": ("--beta-x", "s"),
+    "se_x": ("--se-x", "s"),
+    "beta_y": ("--beta-y", "s"),
+    "se_y": ("--se-y", "s"),
+    "eaf": ("--eaf", "s"),
+    "so_lan_bootstrap": ("--so-lan-bootstrap", "nguyen"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -219,7 +229,7 @@ DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên qu
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
-           "nhi_thuc_am", "dong_thuan", "mot_nhanh")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -289,7 +299,10 @@ def doc_dac_ta(d: Path) -> dict:
 #: SAP thường khai 200–2.000 lần; trần 5.000 giữ thời gian chạy hữu hạn (mỗi lần khớp lại mô hình ở Python và R).
 KHOANG_NGUYEN = {"bootstrap": (0, 5000), "hat_giong": (0, 2**31 - 1),
                  # 08/12/2026 (một nhánh): cỡ mẫu/ngưỡng Simon — thiết kế pha II thực tế dưới 1000 người
-                 "n1": (1, 1000), "r1": (0, 1000), "n_ke_hoach": (2, 1000), "r": (0, 1000)}
+                 "n1": (1, 1000), "r1": (0, 1000), "n_ke_hoach": (2, 1000), "r": (0, 1000),
+                 # 10/12/2026 (ngẫu nhiên Mendel): bootstrap tham số trung vị có trọng số — dưới 100 lần sai số Monte
+                 # Carlo quá lớn (bộ máy từ chối), trên 10.000 lần không thêm độ chính xác có ý nghĩa
+                 "so_lan_bootstrap": (100, 10000)}
 
 
 def _hiep_bien_rong_hop_le(ten: str, v, ts: dict) -> bool:
@@ -1415,6 +1428,17 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 ra["mot_nhanh"] |= {"x1": dt_["x1"], "dung_giai_doan_1": dt_["dung_giai_doan_1"],
                                     "uoc_luong_trung_vi": dt_["uoc_luong_trung_vi"], "p_quy_uoc": dt_["p_quy_uoc"],
                                     "tham_so_thiet_ke": dt_["tham_so_thiet_ke"]}
+        elif loai == "mr":  # 10/12/2026 (YC-06): IVW (chính) + MR-Egger + trung vị có trọng số + giả định
+            i_, e_, w_ = dt_["ivw"], dt_["egger"], dt_["trung_vi"]
+            ra["mr"] = {
+                "uoc_luong_chinh": "ivw", "n_snp": dt_["n_snp"],
+                "ivw": {"beta": i_["beta"], "ci_95": i_["ci_95"], "p": i_["p"], "q": i_["q"], "p_q": i_["p_q"],
+                        "i2_pct": i_["i2_pct"]},
+                "egger": {"beta": e_["beta"], "ci_95": e_["ci_95"], "p": e_["p"], "chan": e_["chan"],
+                          "ci_95_chan": e_["ci_95_chan"], "p_chan": e_["p_chan"], "i2_gx": e_["i2_gx"]},
+                "trung_vi": {"beta": w_["beta"], "ci_95": w_["ci_95"], "p": w_["p"]},
+                "f_tb": dt_["f"]["tb"], "f_min": dt_["f"]["min"], "so_f_duoi_10": dt_["f"]["so_duoi_10"],
+                **({"r2_cong_cu": dt_["r2_cong_cu"]} if "r2_cong_cu" in dt_ else {})}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1976,6 +2000,14 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                     f" ⇒ {ket}")
         return (f"Tỷ lệ đáp ứng {x.get('x')}/{x.get('n')} = {_so(100 * x.get('ty_le', 0), 1)}%{so_ci} so với p0 "
                 f"{_so(100 * x.get('p0', 0), 1)}% · nhị thức chính xác một phía {_p(x.get('p'))} ⇒ {ket}")
+    if u.get("mr"):  # 10/12/2026 (YC-06)
+        x = u["mr"]
+        i_, e_, w_ = x.get("ivw") or {}, x.get("egger") or {}, x.get("trung_vi") or {}
+        return (f"Ngẫu nhiên Mendel {x.get('n_snp')} SNP · IVW {_so(i_.get('beta'))}{_ktc(i_.get('ci_95'))}, "
+                f"{_p(i_.get('p'))} · MR-Egger {_so(e_.get('beta'))}{_ktc(e_.get('ci_95'))}, hệ số chặn "
+                f"{_so(e_.get('chan'), 4)} ({_p(e_.get('p_chan'))}) · trung vị có trọng số "
+                f"{_so(w_.get('beta'))}{_ktc(w_.get('ci_95'))} · F trung bình {_so(x.get('f_tb'), 1)} · Q "
+                f"{_so(i_.get('q'), 1)} ({_p(i_.get('p_q'))})")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

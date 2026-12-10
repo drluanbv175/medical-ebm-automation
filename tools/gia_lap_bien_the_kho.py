@@ -517,6 +517,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     # 10/12/2026 (YC-06): tổng quan ô — tái phân tích các thử nghiệm gốc duy nhất + chồng lấn (CCA), AMSTAR 2,
     # PRIOR 2022
     kb["tong_quan_o"] = _tong_quan_o(GL.KICH_BAN["tong_quan_gop"], vi)
+    # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — bảng thống kê tóm tắt GWAS (mỗi dòng một SNP), nền G0 riêng
+    kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
     kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
@@ -5192,3 +5194,385 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
         + " (AMSTAR 2, hai người đánh giá độc lập)")}
     for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
         hs[k] = moi[k]
+
+
+# ══ NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════
+#: Tham số MÔ PHỎNG bảng thống kê tóm tắt (đọc bởi `gia_lap_tron_vong._sinh_mr`). Neo y văn đã tra PubMed 10/12/2026:
+#: GWAS phơi nhiễm BMI tới 339.224 người, 97 locus đạt p < 5 × 10⁻⁸, giải thích ~2,7% biến thiên BMI (Locke 2015, PMID
+#: 25673413); GWAS kết cục huyết áp tâm thu UK Biobank N = 458.577 người châu Âu (Evangelou 2018, PMID 30224653 — số
+#: người đọc ở toàn văn PMC6284793); hiệu ứng nhân quả mô phỏng 1,65 mmHg trên mỗi SD BMI lấy đúng ước lượng ngẫu nhiên
+#: Mendel của Lyall 2017 (PMID 28678979). SD huyết áp tâm thu 20 mmHg, tỷ lệ và độ lớn đa hiệu là GIẢ ĐỊNH của kịch bản.
+NGAU_NHIEN_MENDEL = {"so_snp": 97, "n_phoi_nhiem": 339224, "n_ket_cuc": 458577, "beta_nhan_qua": 1.65,
+                     "sd_ket_cuc": 20.0, "ty_le_da_hieu": 0.1, "sd_da_hieu": 0.04, "hat_giong": 20261210,
+                     "r2_xz": 0.027}
+
+
+def _ngau_nhien_mendel(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»: biến thể mendelian_randomization
+    phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Mã chuỗi cắt ngang (sổ biến thể cho cohort/case_control/cross_sectional) nhưng CHỦ ĐỀ KHÁC gốc ⇒ mã đề tài, chủ đề,
+    câu tìm và nền G0 riêng (`tests/fixtures/gia_lap_nen_g0/cat_ngang_mr/`, lưu ở lượt có mạng — như kịch bản đồng
+    thuận). Câu hỏi: BMI có làm tăng huyết áp tâm thu không — công cụ là các SNP liên quan BMI ở mức toàn hệ gen; dữ
+    liệu G5 là BẢNG THỐNG KÊ TÓM TẮT (mỗi dòng một SNP hư cấu «SNP_GLxxx»: β/SE với phơi nhiễm và kết cục, alen đã hài
+    hoà), không có người tham gia ⇒ G2 miễn xét (EXEMPT), miễn phiếu đồng ý, không tuyển người. G3 theo bộ tính Brion
+    2013 (PMID 24159078). G6: bộ máy `mo_hinh_mr.py` (IVW tác động ngẫu nhiên nhân tính chính; MR-Egger, trung vị có
+    trọng số; F, Q, I²GX), vai cột lấy theo ma trận (ma_bien_the, sai_so_phoi_nhiem, sai_so_ket_cuc). Chuẩn báo cáo
+    STROBE-MR 2021 (PMID 34698778). Mọi số liệu là MÔ PHỎNG."""
+    import gia_lap_dinh_ky as GL  # noqa: PLC0415 — tránh nhập vòng (GL nhập kich_ban_them)
+
+    p = NGAU_NHIEN_MENDEL
+    ten = ("Chỉ số khối cơ thể và huyết áp tâm thu ở người trưởng thành: nghiên cứu ngẫu nhiên Mendel hai mẫu trên "
+           "thống kê tóm tắt GWAS")
+    kb = _sao(cn, study=f"{GL.TIEN_TO_DE_TAI}NGAU-NHIEN-MENDEL", id_test="cross_sectional_mr", goc="cat_ngang_mo_ta",
+              mo_ta=("Ngẫu nhiên Mendel hai mẫu BMI → huyết áp tâm thu — IVW, MR-Egger, trung vị có trọng số "
+                     "(STROBE-MR)"),
+              topic=ten, tieu_de=ten,
+              query_en=('("Mendelian Randomization Analysis"[MeSH] OR "mendelian randomi*"[tiab]) AND ("body mass '
+                        'index"[MeSH] OR "body mass index"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND ("blood '
+                        'pressure"[MeSH] OR "blood pressure"[tiab] OR hypertension[MeSH] OR hypertension[tiab])'),
+              bien_the={"mr": {k: p[k] for k in ("so_snp", "n_phoi_nhiem", "n_ket_cuc", "beta_nhan_qua", "sd_ket_cuc",
+                                                 "ty_le_da_hieu", "sd_da_hieu", "hat_giong")}})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã dòng dữ liệu (mỗi dòng một SNP)", "", "", "", ""),
+            ("snp", "text", "Mã biến thể di truyền (SNP — mã hư cấu của bộ mô phỏng)", "", "", "", ""),
+            ("alen_hieu_ung", "text", "Alen hiệu ứng (alen tăng BMI sau hài hoà; một chữ A/C/G/T)", "", "", "", ""),
+            ("alen_khac", "text", "Alen còn lại (một chữ A/C/G/T)", "", "", "", ""),
+            ("eaf", "text", "Tần số alen hiệu ứng", "", "number", "0", "1"),
+            ("beta_x", "text", "β SNP–BMI (độ lệch chuẩn BMI trên mỗi alen hiệu ứng)", "", "number", "-1", "1"),
+            ("se_x", "text", "Sai số chuẩn của β SNP–BMI", "", "number", "0", "1"),
+            ("beta_y", "text", "β SNP–huyết áp tâm thu (mmHg trên mỗi alen hiệu ứng)", "", "number", "-5", "5"),
+            ("se_y", "text", "Sai số chuẩn của β SNP–huyết áp tâm thu (mmHg)", "", "number", "0", "5")],
+        "ma_tran": [
+            ("1", "hiệu ứng nhân quả của BMI lên huyết áp tâm thu", "ket_cuc_chinh", "beta_y", "lien_tuc", "Y1",
+             "β SNP–huyết áp tâm thu từ thống kê tóm tắt GWAS UK Biobank (Evangelou 2018, PMID 30224653)",
+             "SAP §4 ngẫu nhiên Mendel (IVW)"),
+            ("1", "sai số chuẩn của β SNP–huyết áp tâm thu", "sai_so_ket_cuc", "se_y", "lien_tuc", "Y2",
+             "Sai số chuẩn của β SNP–huyết áp tâm thu (cùng GWAS)", "SAP §4 trọng số nghịch đảo phương sai"),
+            # STROBE-MR 4d: dòng «Biến độc lập (phơi nhiễm…)» của đề cương in khái niệm này — nêu phơi nhiễm và cách đo,
+            # không chép khái niệm của kết cục
+            ("1", "chỉ số khối cơ thể do di truyền, đo bằng β SNP–BMI của GWAS GIANT 2015", "phoi_nhiem", "beta_x",
+             "lien_tuc", "X1",
+             "β SNP–BMI từ thống kê tóm tắt GWAS GIANT (Locke 2015, PMID 25673413)", "SAP §4 ngẫu nhiên Mendel"),
+            ("1", "sai số chuẩn của β SNP–BMI", "sai_so_phoi_nhiem", "se_x", "lien_tuc", "X2",
+             "Sai số chuẩn của β SNP–BMI (cùng GWAS)", "SAP §4 thống kê F, trung vị có trọng số"),
+            ("1", "biến thể di truyền làm biến công cụ", "ma_bien_the", "snp", "van_ban", "S1",
+             "Mã SNP sau gom cụm và hài hoà alen", "SAP §4 đơn vị phân tích"),
+            ("1", "tần số alen hiệu ứng", "mo_ta", "eaf", "lien_tuc", "S2", "GWAS phơi nhiễm",
+             "SAP §3 mô tả; §9 độ nhạy"),
+            ("1", "alen hiệu ứng", "mo_ta", "alen_hieu_ung", "van_ban", "S3", "GWAS phơi nhiễm, sau hài hoà",
+             "SAP §3 mô tả"),
+            ("1", "alen còn lại", "mo_ta", "alen_khac", "van_ban", "S4", "GWAS phơi nhiễm, sau hài hoà",
+             "SAP §3 mô tả")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    ket_cuc = "Hiệu ứng nhân quả của chỉ số khối cơ thể lên huyết áp tâm thu"
+    do_kc = ("Thay đổi huyết áp tâm thu (mmHg) trên mỗi độ lệch chuẩn BMI tăng do di truyền — ước lượng nghịch đảo "
+             "phương sai (IVW) từ các SNP liên quan BMI")
+    moc = "Huyết áp tâm thu đo lúc vào UK Biobank (thống kê tóm tắt GWAS — không theo dõi người)"
+    quan_the = ("Người trưởng thành tổ tiên châu Âu trong hai GWAS công bố: GIANT 2015 (BMI) và UK Biobank (huyết áp "
+                "tâm thu)")
+    g0.pop("descriptive_justification", None)
+    g0.update({
+        "population": quan_the,
+        "intervention": ("Phơi nhiễm: chỉ số khối cơ thể (BMI) cao hơn do di truyền — đại diện bằng các SNP liên quan "
+                         "BMI ở mức toàn hệ gen"),
+        "comparison": "BMI thấp hơn do di truyền (so sánh theo mỗi độ lệch chuẩn BMI)",
+        "outcomes": ["Huyết áp tâm thu (mmHg) — hiệu ứng nhân quả trên mỗi độ lệch chuẩn BMI",
+                     "Đa hiệu ngang có hướng (hệ số chặn MR-Egger) và không đồng nhất giữa các SNP (Q Cochran)"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "BMI không có hiệu ứng nhân quả lên huyết áp tâm thu (ước lượng β IVW bằng 0)",
+        "hypothesis_h1": "BMI có hiệu ứng nhân quả lên huyết áp tâm thu (ước lượng β IVW khác 0)",
+        "expected_direction": "BMI cao hơn do di truyền làm tăng huyết áp tâm thu",
+        "test_type": "superiority", "question_type": "harm",
+        "finer_feasible": vi("Đạt — thống kê tóm tắt của hai GWAS đã công bố, tải được công khai; phân tích trên máy "
+                             "đơn vị trong 4 tháng"),
+        "finer_interesting": vi("Đạt — béo phì và tăng huyết áp cùng gặp nhiều ở người khám ngoại trú"),
+        "finer_novel": vi("Đạt — ước lượng hai mẫu với bộ SNP độc lập của GWAS BMI lớn và GWAS huyết áp UK Biobank, "
+                          "kèm phân tích bổ sung dưới giả định khác về đa hiệu (theo nền bằng chứng G0)"),
+        "finer_ethical": vi("Đạt — chỉ dùng thống kê tóm tắt công bố, không có dữ liệu cá thể"),
+        "finer_relevant": vi("Đạt — độ lớn hiệu ứng nhân quả giúp tư vấn giảm cân để hạ huyết áp ở phòng khám"),
+        "novelty_justification": vi("Ước lượng nhân quả đã công bố khác nhau theo bộ SNP và phương pháp; Lyall 2017 "
+                                    "(PMID 28678979) dùng dữ liệu cá thể một mẫu — cần ước lượng hai mẫu trên thống "
+                                    "kê tóm tắt kèm đánh giá đa hiệu"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; ngẫu nhiên "
+                                          "Mendel trên thống kê tóm tắt công bố, không tuyển người")})
+    muc_bt = {
+        "cong_cu_di_truyen": (
+            "SNP liên quan BMI ở mức toàn hệ gen (p < 5 × 10⁻⁸) trong GWAS GIANT 2015 (Locke 2015, PMID 25673413: 97 "
+            "locus, giải thích khoảng 2,7% biến thiên BMI); gom cụm loại mất cân bằng liên kết (r² < 0,001 trong cửa "
+            "sổ 10.000 kb, giữ SNP có p nhỏ nhất); không chọn SNP sau khi xem liên quan với kết cục"),
+        "nguon_du_lieu": (
+            "Phân tích hồi cứu một lần trên thống kê tóm tắt GWAS công bố, không có dữ liệu cá thể: phơi nhiễm từ "
+            "GIANT 2015 (tới 339.224 người tham gia được phân tích, tổ tiên châu Âu, PMID 25673413); kết cục từ GWAS "
+            "huyết áp tâm thu UK Biobank (458.577 người tham gia được phân tích, tổ tiên châu Âu, Evangelou 2018, PMID "
+            "30224653). Hai mẫu cùng tổ tiên; GIANT 2015 không gồm người UK Biobank nên không chồng lấn mẫu"),
+        # 10/12/2026 (lượt trọn vòng 8, K18 STROBE 2007 13a = STROBE-MR 10a «numbers of individuals at each stage»):
+        # nêu số người ĐƯỢC PHÂN TÍCH ở từng GWAS nguồn — luồng §1 của bản thảo đếm SNP, không đếm người
+        "gia_dinh_iv": (
+            "Ba giả định biến công cụ: (1) liên quan — thống kê F từng SNP, cảnh báo khi F < 10 (Burgess & Thompson "
+            "2011, PMID 21414999); (2) độc lập với nhiễu — hai GWAS đã hiệu chỉnh thành phần chính, cùng tổ tiên; "
+            "(3) loại trừ (không đa hiệu ngang) — hệ số chặn MR-Egger (Bowden 2015, PMID 26050253), Q Cochran, so "
+            "IVW với trung vị có trọng số (Bowden 2016, PMID 27061298); I²GX đánh giá giả định NOME (Bowden 2016, "
+            "PMID 27616674)"),
+        "phuong_phap_chinh": (
+            "Phân tích chính: IVW tác động ngẫu nhiên nhân tính (Burgess 2013, PMID 24114802). Phân tích bổ sung: "
+            "MR-Egger và trung vị có trọng số; ước lượng trình bày trên mỗi độ lệch chuẩn BMI kèm KTC 95%")}
+    n_kc = f"{p['n_ket_cuc']:,}".replace(",", ".")  # nhóm nghìn kiểu Việt (K11)
+    g1.update({
+        "design_rationale": vi("Câu hỏi nhân quả (G0 harm) mà phơi nhiễm BMI không phân bổ ngẫu nhiên được và liên "
+                               "quan quan sát bị nhiễu bởi lối sống — ngẫu nhiên Mendel dùng biến thể di truyền (phân "
+                               "bố ngẫu nhiên khi thụ thai) làm biến công cụ; hai mẫu trên thống kê tóm tắt GWAS công "
+                               "bố"),
+        "objectives": ["Ước lượng hiệu ứng nhân quả của chỉ số khối cơ thể lên huyết áp tâm thu bằng ngẫu nhiên Mendel "
+                       "hai mẫu trên thống kê tóm tắt GWAS công bố"],
+        # STROBE-MR 3: nêu ngẫu nhiên Mendel chỉ ước tính nhân quả DƯỚI các giả định riêng (lượt 6, K17 đề cương nộp)
+        "research_question": ("Ở người trưởng thành tổ tiên châu Âu, BMI cao hơn do di truyền có làm tăng huyết áp tâm "
+                              "thu không, và tăng bao nhiêu mmHg trên mỗi độ lệch chuẩn BMI, khi ước tính nhân quả "
+                              "dưới ba giả định biến công cụ (liên quan, độc lập, loại trừ)?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Đa hiệu ngang có hướng (hệ số chặn MR-Egger)",
+                               "Không đồng nhất giữa các SNP (Q Cochran)"],
+        "population": quan_the,
+        "inclusion_criteria": ["SNP liên quan BMI đạt p < 5 × 10⁻⁸ trong GWAS phơi nhiễm",
+                               "SNP độc lập sau gom cụm (r² < 0,001 trong cửa sổ 10.000 kb)",
+                               "SNP có trong GWAS kết cục và hài hoà được alen"],
+        "exclusion_criteria": ["SNP palindrome không xác định được mạch (tần số alen gần 0,5)",
+                               "SNP không có trong GWAS kết cục (không thay bằng SNP đại diện)"],
+        "setting": ("Thống kê tóm tắt GWAS công bố (GIANT 2015; UK Biobank) — phân tích tại phòng khám ngoại trú bệnh "
+                    "viện (đơn vị chủ trì)"),
+        "study_period": "2027-03 đến 2027-06",
+        "intervention_or_exposure": ("Phơi nhiễm: BMI (mỗi độ lệch chuẩn) do di truyền; biến công cụ là các SNP liên "
+                                     "quan BMI"),
+        "comparator": "Không áp dụng — ngẫu nhiên Mendel so sánh theo liều (mỗi độ lệch chuẩn BMI)",
+        "recruitment_strategy": ("Không tuyển người — chọn SNP theo luồng định trước (ngưỡng toàn hệ gen, gom cụm, hài "
+                                 "hoà alen) từ thống kê tóm tắt công bố"),
+        "follow_up_schedule": "Không theo dõi — thống kê tóm tắt GWAS",
+        "estimand": {"population": quan_the,
+                     "treatment_condition": "BMI cao hơn 1 độ lệch chuẩn suốt đời do di truyền so với BMI tham chiếu",
+                     "variable": "Huyết áp tâm thu (mmHg)",
+                     "intercurrent_events_strategy": "Không áp dụng (thống kê tóm tắt, một lần đo trong GWAS)",
+                     "population_summary_measure": "Hiệu ứng nhân quả (mmHg trên mỗi SD BMI) — IVW kèm KTC 95%"},
+        "background_problem": vi("Béo phì và tăng huyết áp cùng gặp nhiều ở người khám ngoại trú; liên quan quan sát "
+                                 "giữa BMI và huyết áp có thể bị nhiễu bởi lối sống và điều kiện kinh tế–xã hội, nên "
+                                 "chưa rõ giảm BMI làm giảm huyết áp bao nhiêu — con số này cần cho tư vấn giảm cân "
+                                 "tại phòng khám"),
+        # câu bằng chứng chép đúng số trong tóm tắt PubMed (PMID 28678979, JAMA Cardiol 2017) — kho A12
+        "evidence_summary": ("Nghiên cứu ngẫu nhiên Mendel trên 119.859 người tham gia UK Biobank (PMID 28678979) dùng "
+                             "điểm nguy cơ di truyền gồm 93 SNP liên quan BMI: mỗi độ lệch chuẩn BMI cao hơn do di "
+                             "truyền đi kèm huyết áp tâm thu cao hơn 1,65 mmHg (KTC 95% 0,78–2,52 mmHg)"),
+        # «Khoảng trống» nêu thẳng (STROBE 2007 mục 2 — lý do thực hiện); KHÔNG khẳng định «chưa có nghiên cứu nào»
+        "knowledge_gap": vi("Khoảng trống cần lấp: ước lượng nhân quả đã công bố khác nhau theo bộ SNP và phương pháp; "
+                            "cần ước lượng hai mẫu với bộ SNP độc lập của GWAS BMI lớn và GWAS huyết áp tâm thu UK "
+                            "Biobank, kèm phân tích bổ sung dưới giả định khác về đa hiệu"),
+        "benefit_risk_rationale": ("Không có người tham gia, không can thiệp — chỉ dùng thống kê tóm tắt công bố, "
+                                   "không có nguy cơ cho cá nhân"),
+        "study_schema_timeline": ("Tải thống kê tóm tắt hai GWAS → chọn SNP (ngưỡng toàn hệ gen, gom cụm) → hài hoà "
+                                  "alen → IVW, MR-Egger, trung vị có trọng số"),
+        "intervention_dose_adherence": "N/A — không có can thiệp, không có người tham gia",
+        "stopping_rescue_rules": "N/A — không có người tham gia, không can thiệp",
+        "critical_to_quality": ("Hài hoà alen đúng mạch giữa hai GWAS; ngưỡng chọn SNP định trước; hai GWAS cùng tổ "
+                                "tiên, không chồng lấn mẫu"),
+        "monitoring_plan": "Hai người kiểm độc lập bảng SNP sau hài hoà alen trước khi khoá dữ liệu",
+        "data_collection_method": ("Tải thống kê tóm tắt công bố của hai GWAS (β, sai số chuẩn, alen hiệu ứng, tần số "
+                                   "alen) từ kho dữ liệu công khai; chọn SNP và hài hoà alen bằng kịch bản phân tích; "
+                                   "không thu thập dữ liệu trên người"),
+        "sampling_design": ["khac:chọn SNP theo luồng định trước (ngưỡng toàn hệ gen, gom cụm, hài hoà alen)"],
+        "bias_controls": [
+            {"sai_lech": "Sai lệch do công cụ yếu (weak instrument bias)",
+             "bien_phap": ("Chỉ dùng SNP đạt ngưỡng toàn hệ gen; báo thống kê F từng SNP; hai GWAS không chồng lấn "
+                           "mẫu"),
+             "chieu": ("Khi mẫu phơi nhiễm độc lập với mẫu kết cục, công cụ yếu kéo ước lượng về phía 0 (Pierce & "
+                       "Burgess 2013, PMID 23863760)")},
+            {"sai_lech": "Sai lệch do đa hiệu ngang (vi phạm giả định loại trừ)",
+             "bien_phap": "Đặt MR-Egger và trung vị có trọng số cạnh IVW; báo Q Cochran và hệ số chặn MR-Egger",
+             "chieu": "Đa hiệu có hướng dương làm ước lượng IVW cao hơn hiệu ứng nhân quả thật"},
+            # phân tầng quần thể là NHIỄU của liên quan SNP–tính trạng (STROBE 9: nguồn + biện pháp cùng dòng)
+            {"sai_lech": "Nhiễu do phân tầng quần thể",
+             "bien_phap": ("Kiểm soát bằng hai GWAS cùng tổ tiên châu Âu, đã hiệu chỉnh thành phần chính di "
+                           "truyền"),
+             "chieu": "Có thể lệch theo cả hai chiều tuỳ cấu trúc quần thể còn sót"}],
+        "risk_register": [
+            {"id": "R1", "loai": "Nguồn dữ liệu", "rui_ro": "Kho thống kê tóm tắt đổi phiên bản hoặc ngừng cung cấp",
+             "giam_thieu": "Tải và lưu bản thống kê tóm tắt kèm mã băm ngay khi bắt đầu",
+             "capa": "Ghi phiên bản thay thế và báo cáo sai lệch so với đề cương", "chu_nhan": "Quản lý dữ liệu",
+             "xac_suat": "Thấp", "tac_dong": "Trung bình", "trang_thai": "Mở"},
+            {"id": "R2", "loai": "Sai lệch", "rui_ro": "Đa hiệu ngang hoặc công cụ yếu làm lệch ước lượng chính",
+             "giam_thieu": "Áp dụng đúng các biện pháp trong bảng kiểm soát sai lệch của đề cương",
+             "capa": "Đặt cạnh MR-Egger và trung vị có trọng số; nêu chiều sai lệch ở phần hạn chế",
+             "chu_nhan": "Nhà phương pháp", "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"},
+            {"id": "R3", "loai": "Phân tích số liệu", "rui_ro": "Hài hoà alen sai mạch làm đổi dấu β của một số SNP",
+             "giam_thieu": "Hai người kiểm độc lập bảng hài hoà; loại SNP palindrome không xác định được mạch",
+             "capa": "Chạy lại phân tích sau khi sửa bảng hài hoà; ghi vào nhật ký sai lệch",
+             "chu_nhan": "Thống kê viên", "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"}],
+        "bien_the_thiet_ke": {
+            "ma": "mendelian_randomization",
+            "ly_do": ("Câu hỏi nhân quả về một phơi nhiễm không phân bổ ngẫu nhiên được (BMI) — biến thể di truyền làm "
+                      "biến công cụ tránh nhiễu do lối sống; thống kê tóm tắt GWAS công bố đủ lớn nên dùng thiết kế "
+                      "hai mẫu"),
+            **muc_bt,
+            "co_mau": {
+                "phuong_phap": ("Lực của ngẫu nhiên Mendel theo Brion 2013 (PMID 24159078): một công cụ tổng hợp, kết "
+                                "cục liên tục, α hai phía 0,05; n là cỡ mẫu GWAS kết cục"),
+                "nguon": ("ρ² = 0,027 — các SNP giải thích khoảng 2,7% biến thiên BMI (Locke 2015, PMID 25673413); "
+                          "hiệu ứng cần phát hiện 1,65 mmHg trên mỗi SD BMI (Lyall 2017, PMID 28678979); độ lệch "
+                          "chuẩn huyết áp tâm thu 20 mmHg là giả định của chủ nhiệm, chưa có nguồn cho đúng quần thể "
+                          "GWAS"),
+                "ket_qua": (f"{n_kc} người ở GWAS kết cục (Evangelou 2018, PMID 30224653): lực 100,0% để "
+                            "phát hiện 1,65 mmHg trên mỗi SD BMI"),
+                "tham_so": {"r2_xz": p["r2_xz"], "beta_yx": p["beta_nhan_qua"], "var_x": 1,
+                            "var_y": p["sd_ket_cuc"] ** 2, "alpha": 0.05, "luc": 0.80, "n": p["n_ket_cuc"],
+                            "ket_cuc": "lien_tuc"}}}})
+    # khung vượt trội: G0 khai H0/H1 cho hiệu ứng nhân quả và N do lực của bộ tính Brion 2013 quyết định (không phải độ
+    # chính xác của một tỷ lệ — mã chuỗi cắt ngang giữ «descriptive_precision» thì G0 ≠ G3, chặn ký G4)
+    g3.update({"dropout": 0.0, "powered_for_outcome": ket_cuc, "confirmed_n": p["n_ket_cuc"],
+               "hypothesis_type": "superiority",
+               "prevalence_source": vi("Công thức ước lượng một tỷ lệ của mã chuỗi cắt ngang chỉ để đối chiếu — lực "
+                                       "theo bộ tính ngẫu nhiên Mendel Brion 2013 (PMID 24159078) khai ở "
+                                       "gate_params.G1.bien_the_thiet_ke.co_mau"),
+               "dropout_source": ("Không áp dụng — thống kê tóm tắt GWAS đã công bố, không mất người tham gia; SNP "
+                                  "không dùng được báo ở luồng chọn SNP"),
+               "software": "run_g3_auto.py (bộ tính ngẫu nhiên Mendel, Brion 2013)",
+               "confirmed_n_method": vi(f"{n_kc} người là cỡ mẫu GWAS kết cục đã công bố (Evangelou 2018, "
+                                        "PMID 30224653); lực theo Brion 2013 khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau")})
+    kb["ho_so_tron_vong"] = _ho_so_mr(cn["ho_so_tron_vong"], vi)
+    return kb
+
+
+def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của ngẫu nhiên Mendel — sao từ hồ sơ cắt ngang mô tả, ghi đè phần nói về thiết kế,
+    người tham gia và kết quả."""
+    from gia_lap_kich_ban_them import _ky_g2, _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {"protocol_version": "1.0", "public_title": "Chỉ số khối cơ thể và huyết áp tâm thu: ngẫu nhiên Mendel",
+                "health_condition": "Tăng huyết áp nguyên phát (ICD-10 I10); béo phì (ICD-10 E66)",
+                "recruitment_mode": "NOT_APPLICABLE", "registration_required": False, "icf_waiver_requested": True}
+    hs["ky_G2"] = _ky_g2("NOT_APPLICABLE", "NOT_REQUIRED", mien_icf=True, quyet_dinh="EXEMPT")
+    hs["tra_loi_G4"] = _tra_loi_sap(
+        "Không áp dụng — không có người tham gia, không có can thiệp (thống kê tóm tắt GWAS công bố)",
+        vi("Không áp dụng — ngẫu nhiên Mendel thay hiệu chỉnh nhiễu bằng biến công cụ di truyền; không chọn hiệp biến"),
+        ("Ba giả định biến công cụ: F từng SNP (liên quan), hai GWAS cùng tổ tiên đã hiệu chỉnh thành phần chính (độc "
+         "lập), hệ số chặn MR-Egger và Q Cochran (loại trừ); I²GX cho giả định NOME của MR-Egger"),
+        # «Không áp dụng» (không «Không có nhóm nhỏ tiền định»): nhãn SAP §7 «Nhóm nhỏ tiền định: Không có …» bộ kiểm
+        # K17 không đọc là phủ định ⇒ STROBE 7 đòi biến điều chỉnh tác động cho một đề tài không phân nhóm
+        "Không áp dụng — thống kê tóm tắt không có dữ liệu cá thể để phân nhóm",
+        "Chỉ SNP có tần số alen hiệu ứng ≥ 0,2")
+    ts_mr = {"loai_dac_thu": "mr", "snp": "snp", "beta_x": "beta_x", "se_x": "se_x", "beta_y": "beta_y",
+             "se_y": "se_y", "eaf": "eaf", "so_lan_bootstrap": 1000}
+    # MR-Egger và trung vị có trọng số do CÙNG bộ máy MT1_chinh xuất ⇒ neo thêm «MR-Egger» phủ mệnh đề «phân tích bổ
+    # sung» ở SAP §4/§18 (hop_dong_sap.menh_de_phan_tich_phu), không dựng mục đặc tả chạy lại lần hai
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4> | MR-Egger",
+                 "mo_ta": "Ngẫu nhiên Mendel hai mẫu BMI → huyết áp tâm thu: IVW + MR-Egger + trung vị có trọng số",
+                 "tham_so": ts_mr},
+                {"id": "DN_eaf", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Chỉ SNP có tần số alen hiệu ứng ≥ 0,2",
+                 "mo_ta": "Độ nhạy: chỉ SNP có tần số alen hiệu ứng ≥ 0,2", "ke_thua": True,
+                 "tham_so": {"loc": "eaf >= 0.2"}}]
+    dv = "mmHg trên mỗi SD BMI (KTC 95%)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Huyết áp tâm thu — IVW (phân tích chính)", dv, "mr_ivw", "G6",
+                       "Hiệu ứng nhân quả ước lượng khi mọi SNP là công cụ hợp lệ"),
+                 _dong("Huyết áp tâm thu — MR-Egger (độ dốc)", dv, "mr_egger", "G6",
+                       "Cho phép đa hiệu có hướng (giả định InSIDE); kém chính xác hơn IVW"),
+                 _dong("Huyết áp tâm thu — trung vị có trọng số", dv, "mr_trung_vi", "G6",
+                       "Đúng khi ≥ 50% trọng số đến từ SNP hợp lệ"),
+                 _dong("Độ nhạy: SNP có tần số alen hiệu ứng ≥ 0,2", dv, "mr_ivw", "G6_DN_eaf",
+                       "Gần ước lượng chính nếu SNP tần số thấp không làm lệch kết quả")],
+        # lượt 7 (K18 STROBE 20 cắt ngang, STROBE-MR 16b): ước lượng nhân quả nêu kèm điều kiện giả định, không «làm
+        # tăng» trơn
+        "muc_2": ("Dưới ba giả định biến công cụ, trên {mr_n_snp} SNP làm biến công cụ, ước lượng nhân quả IVW là "
+                  "huyết áp tâm thu cao hơn {mr_ivw} mmHg trên mỗi độ lệch chuẩn BMI cao hơn do di truyền (KTC 95% "
+                  "{mr_ivw_duoi} đến {mr_ivw_tren}; p {mr_ivw_p}). Hai phân tích "
+                  "bổ sung cùng chiều: trung vị có trọng số {mr_trung_vi} mmHg (KTC 95% {mr_trung_vi_duoi} đến "
+                  "{mr_trung_vi_tren}) và MR-Egger {mr_egger} mmHg (KTC 95% {mr_egger_duoi} đến {mr_egger_tren}). Hệ "
+                  "số chặn MR-Egger {mr_chan} (KTC 95% {mr_chan_duoi} đến {mr_chan_tren}; {mr_p_chan}) và Q Cochran "
+                  "{mr_q} ({mr_p_q}) là căn cứ đánh giá đa hiệu ngang có hướng. Công cụ đủ mạnh: F trung bình "
+                  "{mr_f_tb}, thấp nhất {mr_f_min}, {mr_f_duoi} SNP dưới ngưỡng {mr_nguong_f}; I²GX = {mr_i2gx}. Về ý "
+                  "nghĩa lâm sàng: ước lượng là hiệu ứng của chênh lệch BMI suốt đời do di truyền, không phải hiệu "
+                  "quả của giảm cân trong vài tháng."),
+        "muc_3": ("Lyall và cộng sự (2017) dùng điểm nguy cơ di truyền 93 SNP trên 119.859 người UK Biobank và báo "
+                  "huyết áp tâm thu cao hơn 1,65 mmHg (KTC 95% 0,78–2,52) trên mỗi độ lệch chuẩn BMI (PMID 28678979). "
+                  "Nghiên cứu đó dùng dữ liệu cá thể một mẫu, còn nghiên cứu này dùng thống kê tóm tắt hai mẫu và bộ "
+                  "SNP của GIANT 2015, nên hai ước lượng không trùng hoàn toàn quần thể và cách chọn công cụ; tác giả "
+                  "chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: công cụ di truyền tránh nhiễu do lối sống của liên quan quan sát, hai GWAS lớn cùng tổ "
+                  "tiên và không chồng lấn mẫu, phân tích chính và bổ sung định trước trong SAP đã khoá, kiểm chéo R "
+                  "và SPSS khớp. Hạn chế: ba giả định biến công cụ không kiểm định trực tiếp được — đa hiệu ngang có "
+                  "hướng làm lệch IVW theo dấu của hệ số chặn MR-Egger, nên đặt cạnh MR-Egger và trung vị có trọng "
+                  "số; công cụ yếu trong thiết kế hai mẫu kéo ước lượng về phía không (Pierce & Burgess 2013); ước "
+                  "lượng phản "
+                  "ánh chênh lệch BMI suốt đời, có thể lớn hơn hiệu quả của giảm cân ngắn hạn; hai GWAS đều là người "
+                  "tổ tiên châu Âu nên chưa khái quát trực tiếp sang quần thể người Việt Nam (khác tổ tiên)."),
+        "muc_5": ("Hàm ý cho thực hành: nếu ba giả định biến công cụ thoả, kết quả ủng hộ quan hệ nhân quả giữa BMI và "
+                  "huyết áp tâm thu, là căn cứ cho tư "
+                  "vấn kiểm soát cân nặng ở người tăng huyết áp. Hướng tiếp: ngẫu nhiên Mendel trên GWAS quần thể Đông "
+                  "Á và thử nghiệm can thiệp giảm cân có đo huyết áp.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trên {mr_n_snp} SNP làm biến công cụ, ước lượng nhân quả IVW là huyết áp "
+                                            "tâm thu cao hơn {mr_ivw} mmHg trên mỗi độ lệch chuẩn BMI cao hơn do di "
+                                            "truyền (KTC 95% {mr_ivw_duoi} đến {mr_ivw_tren})."),
+        # G7-AUTO-10 (lượt 7): Kết luận phải nhắc kết cục chính đã chốt
+        r"^conclusions?$|2.3 cau tom tat": ("Hiệu ứng nhân quả của chỉ số khối cơ thể lên huyết áp tâm thu, ước "
+                                            "tính dưới ba giả định biến công cụ, là {mr_ivw} mmHg trên mỗi độ lệch "
+                                            "chuẩn BMI (IVW); MR-Egger và trung vị có trọng số cùng chiều."),
+        r"khong chua ket cuc phu": ("Hệ số chặn MR-Egger và Q Cochran trình bày ở dòng giả định biến công cụ dưới bảng "
+                                    "kết quả ngẫu nhiên Mendel (Kết quả, mục kết cục chính)"),
+        r"khong chay gan da tri": ("Không gán đa trị — phân tích chỉ gồm SNP có đủ β và sai số chuẩn ở cả hai GWAS (ca "
+                                   "đầy đủ), khớp SAP §6"),
+        r"giai thich sinh hoc": ("Mô mỡ tăng hoạt hoá hệ thần kinh giao cảm và hệ renin–angiotensin–aldosteron; nghiên "
+                                 "cứu này không đo trực tiếp các cơ chế đó"),
+        r"diem manh khac": "Ba ước lượng ngẫu nhiên Mendel được kiểm chéo độc lập bằng R và SPSS, khớp bộ máy chính",
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Lyall 2017 (PMID 28678979); tác giả chưa "
+                                              "đọc toàn văn bài này"),
+        r"mesh terms": ("Mendelian Randomization Analysis; Body Mass Index; Blood Pressure; Hypertension; Genome-Wide "
+                        "Association Study")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["tac_gia_G7"] = {**hs["tac_gia_G7"],
+                        "author_contributions": ("Tác giả 1: ý tưởng, thiết kế, chọn SNP, viết bản thảo; Tác giả 2: kế "
+                                                 "hoạch phân tích, phân tích số liệu, duyệt bản thảo (CRediT)"),
+                        "data_sharing_statement": ("Thống kê tóm tắt GWAS dùng trong nghiên cứu đã công bố công khai "
+                                                   "(GIANT 2015; UK Biobank); bảng SNP sau hài hoà alen, mã phân tích "
+                                                   "R và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả liên "
+                                                   "lạc")}
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Chỉ số khối cơ thể và huyết áp tâm thu: nghiên cứu ngẫu nhiên Mendel hai mẫu",
+        "thiet_ke": "Ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt GWAS",
+        "ly_do": ("Luồng chọn SNP định trước, IVW {mr_ivw} mmHg (KTC 95% {mr_ivw_duoi} đến {mr_ivw_tren}) kèm MR-Egger "
+                  "và trung vị có trọng số, kiểm chéo R và SPSS khớp. Cần trình bày rõ hơn theo STROBE-MR."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — dữ liệu", "Ghi rõ phiên bản và nơi tải thống kê tóm tắt của hai GWAS (STROBE-MR "
+                                                "mục 5)")],
+        "cau_hoi": ["Bộ SNP có loại SNP liên quan trực tiếp huyết áp (đa hiệu ngang) trước khi phân tích không?",
+                    "Độ lệch chuẩn huyết áp tâm thu dùng cho tính lực lấy từ đâu?"],
+        "checklist": "STROBE-MR 2021",
+        "checklist_dat": "18/20 mục (90%)",
+        "checklist_thieu": "mục 5 (nơi lấy thống kê tóm tắt), mục 4c (luồng chọn SNP)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "team": "Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, quản lý dữ liệu",
+        "budget": "Kinh phí đơn vị cấp cho phân tích (không thu thập dữ liệu)",
+        "bias_risks": "Công cụ yếu; đa hiệu ngang; phân tầng quần thể; hài hoà alen sai mạch",
+        "bias_controls": ("Ngưỡng toàn hệ gen và báo F; MR-Egger, trung vị có trọng số, Q Cochran; hai GWAS cùng tổ "
+                          "tiên, không chồng lấn; hai người kiểm bảng hài hoà"),
+        "timeline": "6 tháng: chuẩn bị 1 tháng; tải và hài hoà dữ liệu 1 tháng; phân tích 2 tháng; viết 2 tháng",
+        "literature_review": ("Lyall 2017 (PMID 28678979) ước lượng ngẫu nhiên Mendel trên dữ liệu cá thể UK Biobank; "
+                              "GWAS BMI (Locke 2015, PMID 25673413) và GWAS huyết áp (Evangelou 2018, PMID 30224653) "
+                              "cung cấp thống kê tóm tắt cho thiết kế hai mẫu"),
+        "theoretical_framework_not_applicable": ("Nghiên cứu ngẫu nhiên Mendel — khung là lý thuyết biến công cụ (ba "
+                                                 "giả định) chứ không phải khung lý thuyết hành vi; mục tiêu là ước "
+                                                 "lượng hiệu ứng nhân quả"),
+        "literature_consensus": "BMI cao hơn do di truyền đi kèm huyết áp tâm thu cao hơn (PMID 28678979)",
+        "literature_disagreements": "Độ lớn ước lượng khác nhau theo bộ SNP, quần thể và phương pháp xử lý đa hiệu",
+        "summary": ("Bối cảnh: liên quan quan sát giữa BMI và huyết áp bị nhiễu bởi lối sống. Mục tiêu: ước lượng hiệu "
+                    "ứng nhân quả của BMI lên huyết áp tâm thu. Phương pháp: ngẫu nhiên Mendel hai mẫu trên thống kê "
+                    "tóm tắt GWAS; IVW chính, MR-Egger và trung vị có trọng số bổ sung."),
+        "pilot": "Không áp dụng — không thu thập dữ liệu; chạy thử kịch bản hài hoà alen trên 5 SNP",
+        "safety_plan": "Không có người tham gia, không can thiệp — không có kế hoạch an toàn cho người tham gia",
+        # STROBE-MR 15: hạn chế phải xét tính hợp lệ của giả định biến công cụ (vi phạm do đa hiệu)
+        "limitations": ("Vi phạm giả định loại trừ do đa hiệu ngang không kiểm định trực tiếp được (chỉ đánh giá "
+                        "gián tiếp qua hệ số chặn MR-Egger); quần thể tổ tiên châu Âu; BMI suốt đời")}
+    return hs

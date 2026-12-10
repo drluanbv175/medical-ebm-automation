@@ -944,6 +944,51 @@ def _ma_tran_trich_dan(rows: List[Dict[str, Any]], spec: Mapping[str, Any]) -> N
             raise ValueError(f"tổng quan ô: thử nghiệm {r['study_id']} không thuộc tổng quan nào")
 
 
+#: Cặp alen KHÔNG đối xứng (palindrome A/T, C/G bị loại khi hài hoà — luồng chọn SNP của ngẫu nhiên Mendel)
+_CAP_ALEN = (("A", "G"), ("G", "A"), ("A", "C"), ("C", "A"), ("G", "T"), ("T", "G"), ("C", "T"), ("T", "C"))
+
+
+#: |z| tương ứng p = 5 × 10⁻⁸ hai phía (ngưỡng toàn hệ gen)
+Z_TOAN_HE_GEN = 5.45
+
+
+def _sinh_mr(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """10/12/2026 (YC-06 — ngẫu nhiên Mendel hai mẫu): bảng THỐNG KÊ TÓM TẮT MÔ PHỎNG, mỗi dòng một SNP — không có
+    người tham gia nên không đi qua vòng sinh theo người (đề tài khai cỡ mẫu GWAS hàng trăm nghìn người).
+
+    Mô hình sinh (alen hiệu ứng = alen tăng phơi nhiễm): tần số alen p ~ U(0,1; 0,5), H = 2p(1 − p); SE SNP–phơi nhiễm
+    = 1/√(H·n_X) (phơi nhiễm chuẩn hoá 1 SD); z thật = 5,5 + 1,8·LogNormal(0; 1,1) — đuôi nặng như GWAS thật (vài locus
+    hiệu ứng lớn); hạt giống kịch bản cho tổng z²/n_X ≈ 2,6% (G3 khai 2,7% theo Locke 2015). SNP CHỌN THEO β QUAN SÁT
+    như GWAS thật: z quan sát chưa đạt ngưỡng toàn hệ gen (|z| ≥ 5,45 ⇔ p < 5 × 10⁻⁸) thì rút lại ⇒ F quan sát ≥ 29,7.
+    10/12/2026: bản đầu (z thật = 5,5 + Exp(3,5), chọn theo z THẬT) cho I²GX = 0,875 — vi phạm NOME của MR-Egger
+    (Bowden 2016) ⇒ G6 dừng đúng luật; z quan sát lại có thể rơi dưới ngưỡng (không đúng cách chọn công cụ).
+    SE SNP–kết cục = SD_Y/√(H·n_Y); đa hiệu ngang α ~ N(0, sd) ở một tỷ lệ SNP định trước; β quan sát = giá trị thật +
+    sai số N(0, SE). Hiệu ứng nhân quả, cỡ mẫu hai GWAS, SD kết cục, tỷ lệ và độ lớn đa hiệu do kịch bản khai. Alen rút
+    bằng bộ số ngẫu nhiên RIÊNG (hạt giống + 1) ⇒ không xê dịch số của β/SE."""
+    rng = random.Random(int(spec["hat_giong"]))
+    rng_alen = random.Random(int(spec["hat_giong"]) + 1)
+    nx, ny = float(spec["n_phoi_nhiem"]), float(spec["n_ket_cuc"])
+    bc, sdy = float(spec["beta_nhan_qua"]), float(spec["sd_ket_cuc"])
+    tl_dh, sd_dh = float(spec["ty_le_da_hieu"]), float(spec["sd_da_hieu"])
+    rows: List[Dict[str, Any]] = []
+    for j in range(int(spec["so_snp"])):
+        while True:  # chọn công cụ theo β SNP–phơi nhiễm QUAN SÁT đạt ngưỡng toàn hệ gen
+            p = round(rng.uniform(0.1, 0.5), 3)
+            h = 2 * p * (1 - p)
+            sx = 1 / math.sqrt(h * nx)
+            g = (5.5 + 1.8 * rng.lognormvariate(0, 1.1)) * sx
+            bx = g + rng.gauss(0, sx)
+            if abs(bx) / sx >= Z_TOAN_HE_GEN:
+                break
+        sy = sdy / math.sqrt(h * ny)
+        a = rng.gauss(0, sd_dh) if rng.random() < tl_dh else 0.0
+        hieu_ung, khac = rng_alen.choice(_CAP_ALEN)
+        rows.append({"record_id": f"R{j + 1:04d}", "snp": f"SNP_GL{j + 1:03d}", "alen_hieu_ung": hieu_ung,
+                     "alen_khac": khac, "eaf": p, "beta_x": round(bx, 6), "se_x": round(sx, 6),
+                     "beta_y": round(bc * g + a + rng.gauss(0, sy), 6), "se_y": round(sy, 6)})
+    return rows
+
+
 def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any], n: int,
                  seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
     """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng."""
@@ -971,6 +1016,8 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
         if bien_the and bien_the.get("tong_quan_o"):
             _ma_tran_trich_dan(rows, bien_the["tong_quan_o"])
         return rows
+    if bien_the and bien_the.get("mr"):
+        return _sinh_mr(bien_the["mr"])
     p0 = float(g3.get("p0") or g3.get("prevalence") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     for i in range(int(n)):
@@ -1606,6 +1653,11 @@ class TronVong:
         # («Định nghĩa thay thế của kết cục chính `…`») — không neo cụm trơn «định nghĩa thay thế» vì §8 («Điều chỉnh: …
         # định nghĩa thay thế và độ nhạy chỉ diễn giải thăm dò») đứng trước và không phải nơi xử lý sai lệch
         ("định nghĩa thay thế", ("định nghĩa thay thế của kết cục chính",)),
+        # 10/12/2026 (YC-06, ngẫu nhiên Mendel): đa hiệu ngang ⇒ MR-Egger/trung vị có trọng số (SAP §4); phân tầng quần
+        # thể ⇒ «thành phần chính» đã hiệu chỉnh trong GWAS gốc (SAP §5 «Giả định»)
+        ("MR-Egger", ("MR-Egger",)),
+        ("trung vị có trọng số", ("trung vị có trọng số",)),
+        ("thành phần chính", ("thành phần chính",)),
     )
 
     @staticmethod
@@ -2310,8 +2362,9 @@ class TronVong:
                 pt["tham_so"] = ts_chinh
             elif x.get("ke_thua"):
                 pt["tham_so"] = {k: v for k, v in {**ts_chinh, **(x.get("tham_so") or {})}.items() if v is not None}
-            if pt.get("sap_neo") == "<§4>":
-                pt["sap_neo"] = phuong_phap_sap(hd)
+            neo0 = CS6.neo_cua(pt)
+            if "<§4>" in neo0:  # 10/12/2026 (MR): «<§4>» có thể đi kèm neo khác, vd «<§4> | MR-Egger»
+                pt["sap_neo"] = " | ".join(phuong_phap_sap(hd) if n == "<§4>" else n for n in neo0)
             ds.append(pt)
         if self.thiet_ke == "rct":
             self._dac_ta_rct(ts_chinh, ds)
@@ -2709,7 +2762,8 @@ class TronVong:
                 "do_dac_hieu", "ppv", "npv", "c_statistic", "rr_gop", "rr_gop_co_dinh", "chu_de_1", "hr_hieu_chinh",
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
-                "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le")
+                "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
+                "mr_trung_vi")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2849,6 +2903,14 @@ class TronVong:
                 return kq(t.get("uoc"), t.get("ci_95"), None, tep_tom, 3)
             t = (dt.get("gioi_han_dong_thuan") or {}).get("duoi" if lay == "dt_loa_duoi" else "tren") or {}
             return kq(t.get("uoc"), t.get("ci_95"), None, tep_tom, 2)
+        if lay in ("mr_ivw", "mr_egger", "mr_trung_vi"):
+            # 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel): ước lượng nhân quả trên mỗi SD phơi nhiễm — IVW (chính,
+            # KTC theo chuẩn), MR-Egger (độ dốc, KTC theo t với J − 2 bậc tự do), trung vị có trọng số (SE bootstrap).
+            # Chỉ đọc khi tóm tắt là lượt ngẫu nhiên Mendel.
+            if tom.get("loai_dac_thu") != "mr":
+                return None
+            t = dt.get({"mr_ivw": "ivw", "mr_egger": "egger", "mr_trung_vi": "trung_vi"}[lay]) or {}
+            return kq(t.get("beta"), t.get("ci_95"), t.get("p"), tep_tom, 2)
         if lay == "mn_ty_le":
             # 08/12/2026 (trọn vòng thuan_tap_mot_nhanh): thử nghiệm một nhánh — hai giai đoạn: ước lượng không chệch
             # trung vị, KTC 90% và p theo thứ tự giai đoạn (Koyama & Chen 2008); một giai đoạn: tỷ lệ thô, KTC
@@ -2998,7 +3060,9 @@ class TronVong:
                        f"{ten}_tren": self._so_vn(u["ci"][1], le),
                        f"{ten}_p": "—" if u["p"] is None else ("< 0,001" if u["p"] < 0.001
                                                                 else self._so_vn(u["p"], 3))})
-            if ten.startswith("dt_"):  # 06/12/2026 (M5): hiệu hai phép đo thường âm ⇒ dấu trừ «−» như bản thảo
+            # 06/12/2026 (M5): hiệu hai phép đo thường âm ⇒ dấu trừ «−» như bản thảo; 10/12/2026 (YC-06): cận dưới
+            # KTC của ước lượng nhân quả ngẫu nhiên Mendel (MR-Egger rộng) cũng có thể âm
+            if ten.startswith(("dt_", "mr_")):
                 for k_ in (ten, f"{ten}_duoi", f"{ten}_tren"):
                     gt[k_] = gt[k_].replace("-", "−")
 
@@ -3127,6 +3191,8 @@ class TronVong:
             gt.update(self._gia_tri_dong_thuan(dt))
         if tom.get("loai_dac_thu") == "mot_nhanh":
             gt.update(self._gia_tri_mot_nhanh(dt))
+        if tom.get("loai_dac_thu") == "mr":
+            gt.update(self._gia_tri_mr(dt))
         mi = tom.get("multiple_imputation") or {}
         if mi.get("pct_missing_rows") is not None:
             gt["pct_thieu"] = self._so_vn(float(mi["pct_missing_rows"]), 1)
@@ -3177,6 +3243,30 @@ class TronVong:
                                      "trước")
                 gt["dt_ket_luan_ngan"] = "không đạt (giới hạn đồng thuận vượt ngưỡng)"
         return gt
+
+    def _gia_tri_mr(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
+        """10/12/2026 (YC-06): chỗ giữ lời văn của ngẫu nhiên Mendel hai mẫu — số SNP, F (trung bình, thấp nhất, số SNP
+        dưới ngưỡng), Q Cochran + p, hệ số chặn MR-Egger (KTC, p), I²GX và ngưỡng của bộ máy — đọc thẳng khoá engine
+        ghi (`mo_hinh_mr.phan_tich`). Số âm in dấu trừ «−» (U+2212) như bản thảo."""
+        def so(x: Any, le: int) -> Optional[str]:
+            return self._so_vn(float(x), le).replace("-", "−") if isinstance(x, (int, float)) else None
+
+        def p_(x: Any) -> Optional[str]:
+            if not isinstance(x, (int, float)):
+                return None
+            return "p < 0,001" if x < 0.001 else f"p = {self._so_vn(float(x), 3)}"
+
+        f, i_, e_ = dt.get("f") or {}, dt.get("ivw") or {}, dt.get("egger") or {}
+        ng = dt.get("nguong") or {}
+        ci = e_.get("ci_95_chan") or [None, None]
+        gt: Dict[str, Any] = {"mr_n_snp": dt.get("n_snp"), "mr_f_tb": so(f.get("tb"), 1),
+                              "mr_f_min": so(f.get("min"), 1), "mr_f_duoi": f.get("so_duoi_10"),
+                              "mr_nguong_f": ng.get("f"), "mr_q": so(i_.get("q"), 1), "mr_p_q": p_(i_.get("p_q")),
+                              "mr_chan": so(e_.get("chan"), 4), "mr_chan_duoi": so(ci[0], 4),
+                              "mr_chan_tren": so(ci[1], 4), "mr_p_chan": p_(e_.get("p_chan")),
+                              # I²GX giữ dạng tỷ số 0–1 như tóm tắt G6 và bản thảo G7 (không đổi sang %)
+                              "mr_i2gx": so(e_.get("i2_gx"), 3), "mr_nguong_i2gx": so(ng.get("i2_gx"), 1)}
+        return {k: v for k, v in gt.items() if v is not None}
 
     def _gia_tri_mot_nhanh(self, dt: Mapping[str, Any]) -> Dict[str, Any]:
         """08/12/2026 (việc 3): chỗ giữ lời văn của thử nghiệm một nhánh — số người, số đáp ứng (từng giai đoạn), tham

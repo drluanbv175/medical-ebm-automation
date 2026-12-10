@@ -111,7 +111,10 @@ def plt_chuan():
     import matplotlib.pyplot as plt  # noqa: PLC0415
 
     plt.rcParams.update({
-        "font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif", "Liberation Serif"],
+        # 10/12/2026 (YC-06, lượt trọn vòng ngẫu nhiên Mendel): «font.family» là MỘT họ chung «serif» ⇒ matplotlib chỉ
+        # lấy phông đầu tìm thấy của «font.serif» (Times New Roman), KHÔNG dự phòng theo glyph ⇒ «10⁻⁸» in ô trống.
+        # Danh sách họ ⇒ glyph Times thiếu (chữ mũ ⁻ ⁸…) lấy từ DejaVu Serif.
+        "font.family": ["serif", "DejaVu Serif"], "font.serif": ["Times New Roman", "DejaVu Serif", "Liberation Serif"],
         "font.size": 9.5, "axes.titlesize": 10, "axes.labelsize": 9.5, "legend.fontsize": 8.5,
         "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.8,
         "xtick.major.width": 0.8, "ytick.major.width": 0.8, "lines.linewidth": 1.0,

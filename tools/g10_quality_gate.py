@@ -287,7 +287,10 @@ _SO_SANH_TRUOC_SO_RE = re.compile(r"<(?=\s*[\d.,])")
 # Dư lượng riêng của khuôn G10 (run_g10_assemble.py) không mang nhãn: số liệu thiếu in «?» (default="?" của n_sr/n_rct/
 # α/power/n…, «| ? | ? |» tạp chí), mã thiết kế None in thành «`None`», băng-rôn «🚧 BẢN NHÁP — CHƯA SẴN SÀNG NỘP» do
 # main() chèn đầu tài liệu (lắp lại mới xoá — chấm độc lập vẫn phải thấy).
-_O_HOI_TRONG_RE = re.compile(r"(?<![\w?])\?(?![\w?])")
+# 10/12/2026 (YC-06, trọn vòng `cat_ngang_mr`): «?» ngay sau dấu đóng ngoặc/nháy là dấu hỏi của câu văn xuôi
+# («… (liên quan, độc lập, loại trừ)? ; mục tiêu: …») — ô số liệu trống luôn có khoảng trắng hoặc ngoặc MỞ trước
+# «?» («| ? |», «(?)»)
+_O_HOI_TRONG_RE = re.compile(r"(?<![\w?)»”\"])\?(?![\w?])")
 _NONE_IN_RA_RE = re.compile(r"`None`|Mã thiết kế nội bộ:\W*None\b")
 _BANG_RON_NHAP_RE = re.compile(r"BẢN NHÁP\s+—")
 # Bảng «Kiểm soát phiên bản»: ô GIÁ TRỊ của 4 dòng này phải là nội dung thật theo vị từ trường (MỌI họ) — khuôn in

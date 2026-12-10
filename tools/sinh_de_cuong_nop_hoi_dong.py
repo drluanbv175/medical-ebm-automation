@@ -910,6 +910,13 @@ def don_mien_dong_thuan(n: Nguon) -> List[str]:
     ly_do = ("Đề tài chỉ sử dụng dữ liệu hồi cứu trích từ hồ sơ bệnh án; dữ liệu được khử định danh trước khi phân "
              "tích. Việc liên lạc lại từng người bệnh để xin đồng ý là không khả thi, và nghiên cứu không làm thay đổi "
              "chăm sóc của người bệnh nên nguy cơ là tối thiểu.") if hoi_cuu else f"Lý do đề nghị: {CHAM}"
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    # 10/12/2026 (YC-06): biến thể chỉ dùng dữ liệu TỔNG HỢP công bố (ngẫu nhiên Mendel trên thống kê tóm tắt GWAS)
+    # khai lý do riêng — câu «hồi cứu hồ sơ bệnh án» sai sự thật, ô [CẦN] để trống đơn nộp Hội đồng
+    ly_do_bt = (BTTK.BIEN_THE.get(str((BTTK.khoi(n.meta) or {}).get("ma") or "")) or {}).get("ly_do_mien_dong_thuan")
+    if ly_do_bt:  # lời khai của biến thể thắng suy đoán «hồi cứu hồ sơ bệnh án»
+        ly_do = f"Lý do đề nghị: {ly_do_bt}"
     import can_cu_dao_duc as CCDD  # noqa: PLC0415
 
     return [ly_do, "", f"Căn cứ đề nghị: {CCDD.CAN_CU_MIEN_DONG_THUAN_VAN_BAN_NOP}", "",

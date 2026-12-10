@@ -401,6 +401,32 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             MT.ve_cot_ktc(dong, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="giai_doan",
                           ktc="clopper-pearson", ngon_ngu=ngon_ngu,
                           nhan_bien="Tỷ lệ đáp ứng" if vi else "Response rate")
+        elif dac_thu == "mr" and vai == "chinh":
+            # 10/12/2026 (YC-06 — trọn vòng mendelian_randomization): CÙNG tập SNP của lượt G6 (đủ năm cột) và CÙNG
+            # `mo_hinh_mr.phan_tich` (bootstrap cùng số lần, cùng hạt giống) ⇒ mọi số trên hình trùng bảng G6. Bốn hình
+            # mặc định của MR-Base (Hemani 2018, PMID 29846171); phễu theo Bowden 2015 (PMID 26050253).
+            import bieu_do_mr as BM  # noqa: PLC0415
+            import mo_hinh_mr as MMR  # noqa: PLC0415
+
+            cot = [ts[k] for k in PT.LOAI["mr"]]
+            hang = nap(study, cot, loc)[cot].dropna().to_dict("records")
+            kq = MMR.phan_tich(hang, *cot, so_lan_bootstrap=ts.get("so_lan_bootstrap"), hat_giong=ts.get("hat_giong"))
+            vi = ngon_ngu == "vi"
+            j = kq["n_snp"]
+            BM.ve_phan_tan(kq, _them("mr-phan-tan", (
+                f"Liên quan SNP–kết cục theo SNP–phơi nhiễm ({j} SNP, KTC 95% hai chiều); đường IVW, MR-Egger và trung "
+                "vị có trọng số — hệ số ở bảng G6") if vi else (
+                f"SNP–outcome against SNP–exposure associations ({j} SNPs, 95% CIs); IVW, MR-Egger and weighted "
+                "median lines — estimates in the G6 table")), ngon_ngu)
+            BM.ve_forest(kq, _them("mr-forest", (
+                f"Tỷ số Wald từng SNP ({j} SNP) và ba ước lượng gộp, KTC 95%") if vi else (
+                f"Per-SNP Wald ratios ({j} SNPs) and three pooled estimates, 95% CI")), ngon_ngu)
+            BM.ve_pheu(kq, _them("mr-pheu", (
+                "Phễu tỷ số Wald theo độ chính xác — bất đối xứng gợi ý đa hiệu có hướng") if vi else (
+                "Funnel plot of Wald ratios by precision — asymmetry suggests directional pleiotropy")), ngon_ngu)
+            BM.ve_bo_tung(kq, _them("mr-bo-tung", (
+                f"IVW khi bỏ lần lượt từng SNP ({j} lượt)") if vi else (
+                f"Leave-one-SNP-out IVW ({j} runs)")), ngon_ngu)
         elif dac_thu == "dong_thuan" and vai == "chinh":
             # 06/12/2026 (G6 phương án b — trọn vòng cat_ngang_dong_thuan): CÙNG quần thể của lượt G6 (cặp đo đủ cả hai
             # phương pháp) và CÙNG hàm `mo_hinh_dong_thuan.bland_altman` của G6 ⇒ độ chệch, giới hạn đồng thuận và KTC

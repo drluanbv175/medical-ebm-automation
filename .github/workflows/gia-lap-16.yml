@@ -102,6 +102,9 @@ jobs:
           # 10/12/2026 — tổng quan ô (tổng quan các tổng quan hệ thống): tái phân tích thử nghiệm gốc duy nhất, ma trận
           # trích dẫn + CCA (Pieper 2014) kiểm chéo R, AMSTAR 2; chuẩn báo cáo PRIOR 2022
           - { kb: sr_ma_tong_quan_o, node: "test_gia_lap_bien_the_kho[sr_ma_tong_quan_o]" }
+          # 10/12/2026 — ngẫu nhiên Mendel hai mẫu (BMI → huyết áp tâm thu, thống kê tóm tắt GWAS): IVW + MR-Egger +
+          # trung vị có trọng số kiểm chéo R/SPSS; G3 theo Brion 2013; STROBE-MR 2021
+          - { kb: cross_sectional_mr, node: "test_gia_lap_bien_the_kho[cross_sectional_mr]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

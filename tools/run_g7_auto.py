@@ -1907,6 +1907,14 @@ def _nhan_nhanh_luong_g7(out_dir: Path, mac_dinh: str = "nhóm") -> str:
     return str(BTTK.ban_thao_g7(_doc_meta_g7(out_dir), "nhan_nhanh_luong") or mac_dinh)
 
 
+def _don_vi_luong_g7(out_dir: Path, mac_dinh: Optional[str] = None) -> Optional[str]:
+    """Đơn vị đếm của §1 Tuyển chọn theo biến thể G1 (10/12/2026 — ngẫu nhiên Mendel đếm SNP của luồng chọn biến công
+    cụ, bản thảo cũ in «152 người» cho 152 SNP); không khai ⇒ `mac_dinh` (ITS «điểm thời gian», còn lại «người»)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    return BTTK.ban_thao_g7(_doc_meta_g7(out_dir), "don_vi_luong") or mac_dinh
+
+
 def _cau_phan_bo_luong_g7(out_dir: Path) -> str:
     """Động từ của câu phân bổ trong §1 Tuyển chọn theo biến thể G1 (bậc thang: người tham gia «được tuyển theo lịch
     chuyển đã phân bổ ngẫu nhiên của cụm» — không phải «được phân bổ ngẫu nhiên»); không khai ⇒ khuôn RCT song song."""
@@ -2102,6 +2110,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_dong_thuan_g6(kq, nguon, f" — {nhan[0]}" if chinh == "dong_thuan" else "", tom)
     elif loai == "mot_nhanh":  # 08/12/2026 (việc 3): thử nghiệm một nhánh — tỷ lệ đáp ứng so với p0 (Simon)
         ra += _khoi_mot_nhanh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mot_nhanh" else "", tom)
+    elif loai == "mr":  # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — IVW + MR-Egger + trung vị có trọng số
+        ra += _khoi_mr_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mr" else "", tom)
     else:
         return []
     return ra + [""]
@@ -2538,6 +2548,47 @@ def _dong_tuong_dong_g7(sap: Optional[dict]) -> list[str]:
     return [f"*Tương đồng ban đầu (SAP §3 đã khoá):* {td[:1].upper() + td[1:]}.  ", ""] if td else []
 
 
+def _khoi_mr_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
+    """Ngẫu nhiên Mendel hai mẫu (`phan_tich_thiet_ke_dac_thu.mr` = `mo_hinh_mr.phan_tich`) — 10/12/2026 (YC-06): bảng
+    ba ước lượng (IVW tác động ngẫu nhiên nhân tính là chính; MR-Egger và trung vị có trọng số là độ nhạy — STROBE-MR
+    11b, 13) và dòng giả định biến công cụ (F từng SNP, Q Cochran, hệ số chặn MR-Egger, I²GX — STROBE-MR 12b). Chỉ chép
+    số nguyên văn của tóm tắt (bộ tự kiểm `kiem_so_trich_g6`), kể cả ngưỡng (`nguong` của kết quả)."""
+    N = NHAN_DOI_CHIEU_G6
+    i_, e_, w_ = (kq.get(k) if isinstance(kq.get(k), dict) else {} for k in ("ivw", "egger", "trung_vi"))
+    f = kq.get("f") if isinstance(kq.get("f"), dict) else {}
+    ng = kq.get("nguong") if isinstance(kq.get("nguong"), dict) else {}
+    ra = [f"Ngẫu nhiên Mendel hai mẫu (G6, `{nguon}`): {_so_g6(kq.get('n_snp'))} SNP làm biến công cụ; "
+          f"{_mot_dong(kq.get('phuong_phap'), 320)} {N}  ", "",
+          "| Phương pháp | Ước lượng nhân quả (β) | 95% CI | p |", "|---|---|---|---|",
+          f"| IVW tác động ngẫu nhiên nhân tính{vai} | {_so_g6(i_.get('beta'))} | {_ci_g6(i_.get('ci_95'))} | "
+          f"{_p_g6(i_.get('p'))} |",
+          f"| MR-Egger (độ dốc) | {_so_g6(e_.get('beta'))} | {_ci_g6(e_.get('ci_95'))} | {_p_g6(e_.get('p'))} |",
+          f"| Trung vị có trọng số | {_so_g6(w_.get('beta'))} | {_ci_g6(w_.get('ci_95'))} | {_p_g6(w_.get('p'))} |",
+          "",
+          f"Giả định biến công cụ: thống kê F trung bình {_so_g6(f.get('tb'))}, thấp nhất {_so_g6(f.get('min'))}; "
+          f"{_so_g6(f.get('so_duoi_10'))} SNP có F dưới ngưỡng {_so_g6(ng.get('f'))}; Q Cochran của IVW = "
+          f"{_so_g6(i_.get('q'))} (p = {_p_g6(i_.get('p_q'))}); hệ số chặn MR-Egger {_so_g6(e_.get('chan'))} "
+          f"(95% CI {_ci_g6(e_.get('ci_95_chan'))}; p = {_p_g6(e_.get('p_chan'))}); I²GX = {_so_g6(e_.get('i2_gx'))} "
+          f"(ngưỡng {_so_g6(ng.get('i2_gx'))}) {N}  "]
+    # 10/12/2026 (lượt trọn vòng 7, K18): thang trình bày (STROBE-MR 11b — SAP §4 của biến thể), liên quan SNP–kết cục
+    # từng SNP (STROBE-MR 11a = «summary measures» của STROBE 2007 mục 15) và dữ liệu thiếu theo biến (STROBE 2007 mục
+    # 14b — chép nguyên văn `thieu_theo_bien` + `n_loai_thieu` của tóm tắt G6, không suy từ n)
+    # KHÔNG ghi «SAP §4» hay «KTC 95%»: chữ số ngoài tóm tắt G6 ⇒ `kiem_so_trich_g6` bỏ CẢ khối (lượt 8); «95% CI» là
+    # cụm cố định tự kiểm miễn
+    ra += ["", "Thang trình bày: ước lượng nhân quả là thay đổi của kết cục trên mỗi độ lệch chuẩn phơi nhiễm, kèm 95% CI "
+               "(theo kế hoạch phân tích đã khoá).  ",
+           f"Liên quan SNP–kết cục và SNP–phơi nhiễm của {_so_g6(kq.get('n_snp'))} SNP (β và sai số chuẩn từ hai GWAS) "
+           f"trình bày theo từng SNP ở hình phân tán và hình tỷ số Wald từng SNP của G6 {N}  "]
+    tb = (tom or {}).get("thieu_theo_bien")
+    if isinstance(tb, dict) and tb:
+        ra.append("Dữ liệu thiếu theo từng biến phân tích (đếm trước khi loại, G6): "
+                  + " · ".join(f"`{_mot_dong(k, 60)}` thiếu ở {_so_g6(v)} SNP" for k, v in tb.items())
+                  + (f"; {_so_g6(tom.get('n_loai_thieu'))} SNP thiếu bị loại khỏi phân tích (ca đầy đủ, không điền "
+                     "khuyết)" if (tom or {}).get("n_loai_thieu") is not None else "") + f" {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(c, 220)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
+    return ra
+
+
 def _khoi_mot_nhanh_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
     """Thử nghiệm MỘT NHÁNH (`phan_tich_thiet_ke_dac_thu.mot_nhanh` = `mo_hinh_mot_nhanh.phan_tich`) — 08/12/2026 (việc
     3, lượt trọn vòng single_arm): G7 không đọc loại này nên §3 kết cục chính và §5 độ nhạy của bản thảo in «chưa có
@@ -2589,6 +2640,15 @@ def _khoi_mot_nhanh_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = Non
               else "[CẦN KẾT QUẢ THẬT — G6 không ghi]") + f" {N}  "]
     ra += [f"Cảnh báo của G6: {_mot_dong(c, 200)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
     return ra
+
+
+def _n_nghin(n: Any) -> str:
+    """Cỡ mẫu từ 5 chữ số nhóm nghìn bằng dấu chấm (K11 — 10/12/2026, ngẫu nhiên Mendel: N GWAS 42.420 in «42420»);
+    dưới 10.000 giữ nguyên như mọi bản thảo trước đó."""
+    if isinstance(n, (int, float)) and not isinstance(n, bool) and math.isfinite(n) and float(n).is_integer() \
+            and abs(n) >= 10000:
+        return f"{int(n):,}".replace(",", ".")
+    return str(n)
 
 
 def _tien_g6(v: Any) -> str:
@@ -2965,6 +3025,14 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
                 and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or "")
                 and dt_mn.get("p0") == dac_ta.get("p0"))
         return "mot_nhanh" if cung else None
+    # 10/12/2026 (YC-06 — ngẫu nhiên Mendel hai mẫu): SAP §4 khoá IVW trên năm cột thống kê tóm tắt; tóm tắt phải cùng
+    # năm cột và cùng điều kiện lọc với đặc tả vai «chinh» (lượt độ nhạy bỏ SNP yếu ⇒ không gắn nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "mr" and tt.get("loai_dac_thu") == "mr":
+        dt_mr = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cot = dt_mr.get("cot") if isinstance(dt_mr.get("cot"), dict) else {}
+        cung = (all(str(cot.get(k)) == str(dac_ta.get(k)) for k in ("snp", "beta_x", "se_x", "beta_y", "se_y"))
+                and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
+        return "mr" if cung else None
     if dac_ta.get("loai_dac_thu"):
         return None
     if dac_ta.get("pls_sem"):  # 23/11/2026: PLS-SEM — phân tích chính là khối pls_sem của tóm tắt (nếu có)
@@ -3996,6 +4064,13 @@ def _ly_do_mien_g7(out_dir: Path) -> Optional[str]:
         gp = (json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8")).get("gate_params") or {})
     except (OSError, ValueError, AttributeError):
         return None
+    # 10/12/2026 (YC-06, ngẫu nhiên Mendel — K18 TT43-Đ7.1b): biến thể khai lý do miễn riêng (thống kê tóm tắt công khai,
+    # không liên hệ ai) ⇒ cùng lý do đề cương nộp đã in (`sinh_de_cuong_nop_hoi_dong.don_mien_dong_thuan`)
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ly_bt = BTTK.tra(_doc_meta_g7(out_dir)).get("ly_do_mien_dong_thuan")
+    if ly_bt:
+        return _ha_dau(str(ly_bt)).rstrip(".")
     return _LY_DO_MIEN_THEO_TUYEN_MAU.get(str((gp.get("G2") or {}).get("recruitment_mode") or "").strip())
 
 
@@ -5750,6 +5825,62 @@ def _nhan_muc_bien_the(nhan: str) -> str:
     return re.sub(r",?\s*kèm nguồn$", "", nhan.split(":")[0].split("(")[0]).strip()
 
 
+def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
+    """Ngẫu nhiên Mendel hai mẫu — 10/12/2026, trọn vòng `cat_ngang_mr` (YC-06): bản thảo thiếu STROBE-MR 2021 mục 3,
+    4d, 5, 10d, 16b dù G1 đã khai đủ khối biến thể — khuôn của mã chuỗi cắt ngang không có chỗ cho ba giả định biến
+    công cụ, nguồn hai mẫu và cách đánh giá phơi nhiễm.
+
+    Giới thiệu: một câu nêu ngẫu nhiên Mendel chỉ ước tính nhân quả dưới ba giả định (đặc tính của thiết kế — STROBE-MR
+    3). Phương pháp: mỗi mục sổ biến thể PI đã khai (`gate_params.G1.bien_the_thiet_ke`, cùng nguồn đề cương nộp in ở
+    4.x; nhãn bỏ phần lời dặn) và câu đánh giá phơi nhiễm/kết cục chép khái niệm + công cụ đo của ma trận mục tiêu–biến
+    (STROBE-MR 4d). Kết quả: nguồn hai mẫu (quần thể, tổ tiên, chồng lấn — STROBE-MR 10d) chép lời khai G1. Bàn luận:
+    câu diễn giải nhân quả có điều kiện (STROBE-MR 16b). Mục vắng ⇒ ô [CẦN]; biến thể khác ⇒ rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    ra: dict = {"gioi_thieu": [], "phuong_phap_3": [], "ket_qua": [], "ban_luan_han_che": []}
+    ma = BTTK.ma_bien_the(meta)
+    if ma != "mendelian_randomization":
+        return ra
+    bt = BTTK.BIEN_THE[ma]
+    k = BTTK.khoi(meta) or {}
+    ra["gioi_thieu"] += ["Ngẫu nhiên Mendel chỉ ước tính hiệu ứng nhân quả dưới ba giả định biến công cụ (liên quan, "
+                         "độc lập, loại trừ — xem Phương pháp); giả định bị vi phạm thì ước lượng lệch.  ", ""]
+    ra["phuong_phap_3"] += [f"**§3e Phương pháp riêng của thiết kế — {bt['ten']}:**  ", ""]
+    for chuan, nguon in chuan_bien_the_ban_thao("cross_sectional", ma):
+        ra["phuong_phap_3"] += [f"Báo cáo theo thêm {chuan} — chuẩn báo cáo riêng của thiết kế"
+                                + (f" ({nguon})" if nguon else "") + " — bảng kiểm ở Phụ lục.  ", ""]
+    for khoa, nhan in bt.get("muc", ()):
+        ten_muc = _nhan_muc_bien_the(nhan)
+        ra["phuong_phap_3"] += [_dong_khai(ten_muc, _ha_dau(_gia_tri_chot(k.get(khoa))).rstrip("."),
+                                           ten_muc.lower() + " (khối biến thể G1)"), ""]
+    dong, _loi = MT.doc_ma_tran(Path(out_dir))
+
+    def _kn(vai: str) -> str:
+        r = next((r for r in dong or [] if r.get("vai_tro") == vai and str(r.get("khai_niem") or "").strip()), None)
+        if not r:
+            return ""
+        cc = str(r.get("cong_cu") or "").strip()
+        return f"{_ha_dau(str(r['khai_niem']).strip())} (`{r.get('bien')}`" + (f"; {cc}" if cc else "") + ")"
+
+    x_, y_ = _kn("phoi_nhiem"), _kn("ket_cuc_chinh")
+    ra["phuong_phap_3"] += [_dong_khai("Đánh giá phơi nhiễm và kết cục",
+                                       f"phơi nhiễm là {x_}; kết cục là {y_}" if x_ and y_ else "",
+                                       "khái niệm và cách đo của phơi nhiễm, kết cục (ma trận mục tiêu–biến)"), ""]
+    # Bảo vệ dữ liệu cá nhân (K18 Việt Nam DLCN — Luật 91/2025/QH15): bộ máy G6 của biến thể chỉ nhận cột β/SE theo
+    # SNP (`mo_hinh_mr`), tức thống kê tóm tắt — nêu đúng điều đó thay cho câu mã hoá/khử định danh của dữ liệu cá nhân
+    ra["phuong_phap_3"] += ["Bảo vệ dữ liệu cá nhân: nghiên cứu chỉ dùng thống kê tóm tắt theo SNP (β và sai số chuẩn) "
+                            "của hai GWAS, đã khử định danh ở nghiên cứu gốc; không truy cập dữ liệu cá nhân của người "
+                            "tham gia.  ", ""]
+    ra["ket_qua"] += [_dong_khai("Hai mẫu GWAS — quần thể, tổ tiên, chồng lấn mẫu",
+                                 _ha_dau(_gia_tri_chot(k.get("nguon_du_lieu"))).rstrip("."),
+                                 "nguồn dữ liệu của hai mẫu (khối biến thể G1)"), ""]
+    ra["ban_luan_han_che"] += ["Diễn giải nhân quả thận trọng: ước lượng chỉ là hiệu ứng nhân quả khi ba giả định biến "
+                               "công cụ thoả; các giả định này không kiểm định trực tiếp được, nên MR-Egger và trung vị "
+                               "có trọng số được đặt cạnh IVW.  ", ""]
+    return ra
+
+
 def _khoi_tong_quan_bien_the_g7(out_dir: Path, meta: dict, g7: dict) -> dict:
     """Biến thể của chuỗi tổng quan hệ thống (tổng quan ô…) — 10/12/2026, trọn vòng `sr_ma_tong_quan_o` (YC-06): bản
     thảo tổng quan ô thiếu PRIOR 2022 mục 5a, 5b, 8b, 9b, 9c, 11b, 13, 14, 17, 18a, 18b dù G1 đã khai đủ khối biến thể —
@@ -5938,6 +6069,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         ra[k] += v
     # 07/12/2026: GRRAS 2011 của biến thể đồng thuận hai phương pháp đo (mục 2, 11, 12)
     for k, v in _khoi_grras_g7(meta, design_code).items():
+        ra[k] += v
+    # 10/12/2026 (YC-06): STROBE-MR 2021 của biến thể ngẫu nhiên Mendel (mục 3, 4d, 5, 10d, 16b)
+    for k, v in _khoi_mr_g7(out_dir, meta).items():
         ra[k] += v
     # 22/11/2026 (COREQ 2007, SRQR 2014): đề tài định tính hoặc đề tài hỗn hợp có cấu phần định tính
     nguon_dt = HH.nguon_dinh_tinh(meta)
@@ -6521,7 +6655,7 @@ def generate_manuscript(
         # việc chưa làm, vừa in ra con số 0 như thể đó là kết quả tính toán.
         (
             f"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. "
-            f"Cần {n_adjusted} {don_vi_n_g7(don_vi_diem)} (chi tiết xem Bảng S1 — G3 checkpoint).  "
+            f"Cần {_n_nghin(n_adjusted)} {don_vi_n_g7(don_vi_diem)} (chi tiết xem Bảng S1 — G3 checkpoint).  "
             if (formula_used and n_adjusted)
             # 16/11/2026: thiết kế KHÔNG tính N theo lực (tổng quan–gộp, định tính, dự báo) có N PI đã chốt ở G3.
             # 22/11/2026: N kèm ĐƠN VỊ «người» — K18 (TRIPOD+AI 10 «cỡ mẫu cuối cùng») đòi số kèm đơn vị; trước đó mục
@@ -7650,7 +7784,7 @@ def main() -> None:
         # 06/12/2026 (gộp #531 + K18 biến thể): đơn vị đếm và nhãn mặc định theo ITS (`don_vi_tuyen_chon_g7`); nhãn
         # nhánh và câu phân bổ khai trong sổ biến thể thắng nhãn mặc định
         khoi_tuyen_chon=khoi_tuyen_chon_g7(doc_so_do_luong_g7(out_dir, study), design_code,
-                                           don_vi_tuyen_chon_g7(g3)[0],
+                                           _don_vi_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[0]),
                                            _nhan_nhanh_luong_g7(out_dir, don_vi_tuyen_chon_g7(g3)[1]),
                                            _cau_phan_bo_luong_g7(out_dir)),
         boi_canh_vn=_boi_canh_vn(out_dir),

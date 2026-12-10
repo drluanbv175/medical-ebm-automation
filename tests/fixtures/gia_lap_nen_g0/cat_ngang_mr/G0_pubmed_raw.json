@@ -1,0 +1,759 @@
+{
+  "sr_ma": [
+    {
+      "pmid": "41995935",
+      "title": "Metabolic Dysfunction-Associated Steatotic Liver Disease and Respiratory Disorders: A Systematic Review of Clinical and Pathophysiological Associations.",
+      "year": "2026",
+      "journal": "Current obesity reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41995935/",
+      "authors": "Georgakopoulou VE, Steiropoulos P, Androutsakos T, Karabella I, Reppas K"
+    },
+    {
+      "pmid": "41863162",
+      "title": "Underweight and the Risk of Atrial Fibrillation in the Asian Population.",
+      "year": "2026",
+      "journal": "Current medicinal chemistry",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41863162/",
+      "authors": "Zhang M, Deng Y, Tang X, Zhao H, Bai J"
+    },
+    {
+      "pmid": "41730832",
+      "title": "The association between steatotic liver disease and chronic kidney disease: a meta-analysis and Mendelian randomization study highlighting metabolic comorbidities.",
+      "year": "2026",
+      "journal": "Nutrition & diabetes",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41730832/",
+      "authors": "Ji X, Jiang J, Liu Y, Li L, Yang H"
+    },
+    {
+      "pmid": "41236085",
+      "title": "Childhood Obesity and Age-Related Diseases: A Systematic Review and Meta-Analysis of Mendelian Randomization Evidence.",
+      "year": "2026",
+      "journal": "Pediatric obesity",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41236085/",
+      "authors": "Zhu H, Yi X, He M, Wu S, Li M"
+    },
+    {
+      "pmid": "41117297",
+      "title": "Mapping Gastroesophageal Reflux Disease and Coronary Artery Disease: A Comprehensive Analysis of Multivariable Mendelian Randomization and Shared Genetic Etiology.",
+      "year": "2025",
+      "journal": "Clinical cardiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41117297/",
+      "authors": "Zhen Y, Yuan X, Ruan M, Lu H, Liang D"
+    },
+    {
+      "pmid": "40974350",
+      "title": "The Genetic Associations Between Kidney Stones, Obesity, Type 2 Diabetes, and Hypertension.",
+      "year": "2025",
+      "journal": "Mayo Clinic proceedings",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40974350/",
+      "authors": "Zhou LT, Stark IW, Ali AE, Jayachandran M, Haskic Z"
+    },
+    {
+      "pmid": "40637029",
+      "title": "Risk Factors of Periodontitis: Evidence From Two-Sample Mendelian Randomization and Meta-Analysis.",
+      "year": "2025",
+      "journal": "Journal of periodontal research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40637029/",
+      "authors": "Yan L, Liu Z, Xie B, Huang Y, Wu Y"
+    },
+    {
+      "pmid": "40609175",
+      "title": "Linking obstructive sleep apnea with pulmonary hypertension via pooled prevalence and causal association: A systematic review, meta-analysis and Mendelian randomization.",
+      "year": "2025",
+      "journal": "Heart & lung : the journal of critical care",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40609175/",
+      "authors": "Du D, Qin J, Hu X, Xu D, Gao L"
+    },
+    {
+      "pmid": "40259522",
+      "title": "Genome Wide Association Study (GWAS) Identifies Novel Genetic Loci for Second-Generation Antipsychotics (SGA)-Induced Metabolic Syndrome (MetS).",
+      "year": "2025",
+      "journal": "Clinical and translational science",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40259522/",
+      "authors": "El Rouby N, Owusu-Obeng A, Preuss MH, Lee S, Shi M"
+    },
+    {
+      "pmid": "39174317",
+      "title": "Impact of multiple obesity metrics on hypertensive disorders of pregnancy: a meta-analysis and Mendelian randomisation study.",
+      "year": "2024",
+      "journal": "Heart (British Cardiac Society)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39174317/",
+      "authors": "Sun M, Gao M, Luo M, Wang T, Ruan X"
+    },
+    {
+      "pmid": "38716647",
+      "title": "Risk Factors for Intracerebral Hemorrhage: Genome-Wide Association Study and Mendelian Randomization Analyses.",
+      "year": "2024",
+      "journal": "Stroke",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38716647/",
+      "authors": "Larsson SC, Chen J, Gill D, Burgess S, Yuan S"
+    },
+    {
+      "pmid": "38485964",
+      "title": "Mendelian randomization study on insulin resistance and risk of hypertension and cardiovascular disease.",
+      "year": "2024",
+      "journal": "Scientific reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38485964/",
+      "authors": "Zhang F, Yu Z"
+    },
+    {
+      "pmid": "38230882",
+      "title": "Metabolic syndrome, its components, and gastrointestinal cancer risk: a meta-analysis of 31 prospective cohorts and Mendelian randomization study.",
+      "year": "2024",
+      "journal": "Journal of gastroenterology and hepatology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38230882/",
+      "authors": "Zhan ZQ, Chen YZ, Huang ZM, Luo YH, Zeng JJ"
+    },
+    {
+      "pmid": "38225600",
+      "title": "Mendelian randomization studies on coronary artery disease: a systematic review and meta-analysis.",
+      "year": "2024",
+      "journal": "Systematic reviews",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38225600/",
+      "authors": "Silva S, Fatumo S, Nitsch D"
+    },
+    {
+      "pmid": "38062574",
+      "title": "Bidirectional relationship between type 2 diabetes mellitus and coronary artery disease: Prospective cohort study and genetic analyses.",
+      "year": "2024",
+      "journal": "Chinese medical journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38062574/",
+      "authors": "Zhang W, Zhang L, Xiao C, Wu X, Cui H"
+    }
+  ],
+  "rct": [
+    {
+      "pmid": "34749668",
+      "title": "Effect of n-3 polyunsaturated fatty acids on ischemic heart disease and cardiometabolic risk factors: a two-sample Mendelian randomization study.",
+      "year": "2021",
+      "journal": "BMC cardiovascular disorders",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34749668/",
+      "authors": "Xu B, Xu Z, Xu D, Tan X"
+    },
+    {
+      "pmid": "24553426",
+      "title": "Alcohol consumption and cognitive impairment in older men: a mendelian randomization study.",
+      "year": "2014",
+      "journal": "Neurology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24553426/",
+      "authors": "Almeida OP, Hankey GJ, Yeap BB, Golledge J, Flicker L"
+    },
+    {
+      "pmid": "24302542",
+      "title": "Genetically predicted testosterone and cardiovascular risk factors in men: a Mendelian randomization analysis in the Guangzhou Biobank Cohort Study.",
+      "year": "2014",
+      "journal": "International journal of epidemiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/24302542/",
+      "authors": "Zhao J, Jiang C, Lam TH, Liu B, Cheng KK"
+    }
+  ],
+  "guideline": [],
+  "recent": [
+    {
+      "pmid": "41995935",
+      "title": "Metabolic Dysfunction-Associated Steatotic Liver Disease and Respiratory Disorders: A Systematic Review of Clinical and Pathophysiological Associations.",
+      "year": "2026",
+      "journal": "Current obesity reports",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41995935/",
+      "authors": "Georgakopoulou VE, Steiropoulos P, Androutsakos T, Karabella I, Reppas K"
+    },
+    {
+      "pmid": "41863162",
+      "title": "Underweight and the Risk of Atrial Fibrillation in the Asian Population.",
+      "year": "2026",
+      "journal": "Current medicinal chemistry",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41863162/",
+      "authors": "Zhang M, Deng Y, Tang X, Zhao H, Bai J"
+    },
+    {
+      "pmid": "41730832",
+      "title": "The association between steatotic liver disease and chronic kidney disease: a meta-analysis and Mendelian randomization study highlighting metabolic comorbidities.",
+      "year": "2026",
+      "journal": "Nutrition & diabetes",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41730832/",
+      "authors": "Ji X, Jiang J, Liu Y, Li L, Yang H"
+    },
+    {
+      "pmid": "41236085",
+      "title": "Childhood Obesity and Age-Related Diseases: A Systematic Review and Meta-Analysis of Mendelian Randomization Evidence.",
+      "year": "2026",
+      "journal": "Pediatric obesity",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41236085/",
+      "authors": "Zhu H, Yi X, He M, Wu S, Li M"
+    },
+    {
+      "pmid": "41117297",
+      "title": "Mapping Gastroesophageal Reflux Disease and Coronary Artery Disease: A Comprehensive Analysis of Multivariable Mendelian Randomization and Shared Genetic Etiology.",
+      "year": "2025",
+      "journal": "Clinical cardiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41117297/",
+      "authors": "Zhen Y, Yuan X, Ruan M, Lu H, Liang D"
+    },
+    {
+      "pmid": "40974350",
+      "title": "The Genetic Associations Between Kidney Stones, Obesity, Type 2 Diabetes, and Hypertension.",
+      "year": "2025",
+      "journal": "Mayo Clinic proceedings",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40974350/",
+      "authors": "Zhou LT, Stark IW, Ali AE, Jayachandran M, Haskic Z"
+    },
+    {
+      "pmid": "40637029",
+      "title": "Risk Factors of Periodontitis: Evidence From Two-Sample Mendelian Randomization and Meta-Analysis.",
+      "year": "2025",
+      "journal": "Journal of periodontal research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40637029/",
+      "authors": "Yan L, Liu Z, Xie B, Huang Y, Wu Y"
+    },
+    {
+      "pmid": "40609175",
+      "title": "Linking obstructive sleep apnea with pulmonary hypertension via pooled prevalence and causal association: A systematic review, meta-analysis and Mendelian randomization.",
+      "year": "2025",
+      "journal": "Heart & lung : the journal of critical care",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40609175/",
+      "authors": "Du D, Qin J, Hu X, Xu D, Gao L"
+    },
+    {
+      "pmid": "40259522",
+      "title": "Genome Wide Association Study (GWAS) Identifies Novel Genetic Loci for Second-Generation Antipsychotics (SGA)-Induced Metabolic Syndrome (MetS).",
+      "year": "2025",
+      "journal": "Clinical and translational science",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40259522/",
+      "authors": "El Rouby N, Owusu-Obeng A, Preuss MH, Lee S, Shi M"
+    },
+    {
+      "pmid": "39174317",
+      "title": "Impact of multiple obesity metrics on hypertensive disorders of pregnancy: a meta-analysis and Mendelian randomisation study.",
+      "year": "2024",
+      "journal": "Heart (British Cardiac Society)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/39174317/",
+      "authors": "Sun M, Gao M, Luo M, Wang T, Ruan X"
+    }
+  ],
+  "observational": [
+    {
+      "pmid": "42804811",
+      "title": "Global, Regional and National burden of dementia attributable to metabolic dysregulation from 1990 to 2021, with projections of burden to 2050: An analysis of the global burden of disease study 2021.",
+      "year": "2026",
+      "journal": "Diabetes & metabolic syndrome",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42804811/",
+      "authors": "Wang K, Song M, Lu J, Li D, Cui H"
+    },
+    {
+      "pmid": "42556871",
+      "title": "A study on risk factors for the progression from T2DM to end-stage renal disease based on Mendelian randomization and logistic regression analysis.",
+      "year": "2026",
+      "journal": "Renal failure",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42556871/",
+      "authors": "Wang Y, Guo X, Li Y, Fu Q, Zhang C"
+    },
+    {
+      "pmid": "42490625",
+      "title": "Exploring parental prenatal influences on child health: A multicohort study and data visualisation tool.",
+      "year": "2026",
+      "journal": "PLoS medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42490625/",
+      "authors": "Sharp GC, Lawlor DA, Easey KE, Kundu S, Elhakeem A"
+    },
+    {
+      "pmid": "42457939",
+      "title": "Age-related changes in adiposity and cardiometabolic disease risk: a longitudinal and prospective study in the UK Biobank.",
+      "year": "2026",
+      "journal": "International journal of obesity (2005)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42457939/",
+      "authors": "Rask-Andersen M, Lo Faro V, Karlsson T, Johansson Å"
+    },
+    {
+      "pmid": "42434303",
+      "title": "Educational attainment and diabetes risk: triangulation evidence from UK Biobank prospective cohort, NHANES 2011-2018, and cross-trait genomics analyses.",
+      "year": "2026",
+      "journal": "Frontiers in endocrinology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42434303/",
+      "authors": "Geng G, Qiu S, Zhang Z, Liu X, Wang X"
+    },
+    {
+      "pmid": "42338424",
+      "title": "Age at menarche and adverse pregnancy and perinatal outcomes: triangulating evidence from multivariable and Mendelian randomization analyses.",
+      "year": "2026",
+      "journal": "International journal of epidemiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42338424/",
+      "authors": "Aiton E, Borges MC, Gonçalves Soares A, Clayton GL, Bond TA"
+    },
+    {
+      "pmid": "42033882",
+      "title": "Hypocholesterolemia is a consequence, not a cause, of kidney cancer: A bidirectional Mendelian randomization study with NHANES 2001-2018.",
+      "year": "2026",
+      "journal": "Cancer epidemiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42033882/",
+      "authors": "Zhang X, Tu Z, Zhao M, Qiu W"
+    },
+    {
+      "pmid": "41961676",
+      "title": "Body fat percentage and hypertension risk: A population-based observational and Mendelian randomization study.",
+      "year": "2026",
+      "journal": "Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41961676/",
+      "authors": "Qu Y, Jiang C, Wang M, Chen Y, Liu Z"
+    },
+    {
+      "pmid": "41666231",
+      "title": "Systematic assessment of obesity-related risk factors in renal cancer etiology: A longitudinal risk and Mendelian randomization analysis.",
+      "year": "2026",
+      "journal": "PLoS medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41666231/",
+      "authors": "Alcala K, Mariosa D, Jacobson S, Coscia-Requena C, Dimou N"
+    },
+    {
+      "pmid": "41568975",
+      "title": "High Body Mass Index as a Causal Risk Factor for Vascular-Related Dementia: A Mendelian Randomization Study.",
+      "year": "2026",
+      "journal": "The Journal of clinical endocrinology and metabolism",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41568975/",
+      "authors": "Nordestgaard LT, Luo J, Emanuelsson F, Leyden G, Sanderson E"
+    },
+    {
+      "pmid": "41559995",
+      "title": "Causal effects of modifiable risk factors on obstructive sleep apnea: A Mendelian randomization study and validation study.",
+      "year": "2026",
+      "journal": "Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41559995/",
+      "authors": "Li Z"
+    },
+    {
+      "pmid": "41338326",
+      "title": "Proteomics networks linking diet to cardiometabolic risk factors: the Framingham Heart Study.",
+      "year": "2026",
+      "journal": "The American journal of clinical nutrition",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41338326/",
+      "authors": "Lee S, Joehanes R, Huan T, Liu C, Levy D"
+    },
+    {
+      "pmid": "41131989",
+      "title": "Higher Circulating Testosterone Linked to Higher CAD Risk in Men: Mendelian Randomization and Survival Analyses.",
+      "year": "2026",
+      "journal": "The Journal of clinical endocrinology and metabolism",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41131989/",
+      "authors": "Morbey EJ, Day FR, Butterworth AS, Wareham NJ, Perry JRB"
+    },
+    {
+      "pmid": "40959886",
+      "title": "Blood Pressure and Mortality in Mexico City: A Mendelian Randomization Study.",
+      "year": "2025",
+      "journal": "Hypertension (Dallas, Tex. : 1979)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40959886/",
+      "authors": "Turner M, Kuri-Morales P, Alegre-Díaz J, Baca P, Garcilazo-Ávila JA"
+    },
+    {
+      "pmid": "40958224",
+      "title": "Genetic association and potential mediators between subjective well-being and cardiovascular events: A bidirectional two-sample, two-step Mendelian randomization study.",
+      "year": "2025",
+      "journal": "Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40958224/",
+      "authors": "Shen R, Lyu Y, Yang C, Zou S, Xu Y"
+    }
+  ],
+  "khong_loc": [
+    {
+      "pmid": "43123369",
+      "title": "LOVA-GWAS: disentangling direct genetic effects from indirect effects mediated by exposures via multivariable Mendelian randomization.",
+      "year": "2026",
+      "journal": "Human genetics",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43123369/"
+    },
+    {
+      "pmid": "43079520",
+      "title": "Single-point insulin sensitivity estimator and incident cardiometabolic multimorbidity: a prospective cohort study of middle-aged and older Chinese adults.",
+      "year": "2026",
+      "journal": "Diabetology & metabolic syndrome",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43079520/"
+    },
+    {
+      "pmid": "43042614",
+      "title": "Unraveling Time-Varying Causal Effects of Multiple Exposures: Integrating Functional Data Analysis With Multivariable Mendelian Randomization.",
+      "year": "2026",
+      "journal": "Statistics in medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43042614/"
+    },
+    {
+      "pmid": "43012814",
+      "title": "A Mendelian randomization analysis of the causal effect of body mass index on biomarkers and renal failure risk.",
+      "year": "2026",
+      "journal": "Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43012814/"
+    },
+    {
+      "pmid": "43000394",
+      "title": "Cross-biobank genetics of gamma-glutamyl transferase in East Asians identifies loci, shared cardiometabolic comorbidities, and precision risk stratification for type 2 diabetes.",
+      "year": "2026",
+      "journal": "Cell & bioscience",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/43000394/"
+    },
+    {
+      "pmid": "42999555",
+      "title": "Gestational Diabetes Mellitus and Birth Weight: A Bidirectional Mendelian Randomization and Cohort Study in China.",
+      "year": "2026",
+      "journal": "Diabetes, metabolic syndrome and obesity : targets and therapy",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42999555/"
+    },
+    {
+      "pmid": "42991583",
+      "title": "The Bidirectional Relationship Between Serum Uric Acid and Hypertension.",
+      "year": "2026",
+      "journal": "International journal of hypertension",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42991583/"
+    },
+    {
+      "pmid": "42972375",
+      "title": "Effects of maternal and paternal smoking on offspring cardiometabolic risk factors in adulthood: a multi-method intergenerational Mendelian randomization study.",
+      "year": "2026",
+      "journal": "BMC medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42972375/"
+    },
+    {
+      "pmid": "42964882",
+      "title": "Adiponectin and Pulmonary Hypertension Risk: Mendelian Randomization and Receptor-Side Genetic Evidence.",
+      "year": "2026",
+      "journal": "Pulmonary circulation",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42964882/"
+    },
+    {
+      "pmid": "42937089",
+      "title": "Adjusting for Medication Use in GWAS and Its Impact on Mendelian Randomisation Analyses: An Example of Systolic Blood Pressure in UK Biobank.",
+      "year": "2026",
+      "journal": "Genetic epidemiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42937089/"
+    },
+    {
+      "pmid": "42893902",
+      "title": "Valid Inference for Two Sample Summary Statistics Mendelian Randomization.",
+      "year": "2026",
+      "journal": "Statistics in medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42893902/"
+    },
+    {
+      "pmid": "42854003",
+      "title": "Genetic risk factors and causal associations with sudden cardiac arrest: A Mendelian randomization study.",
+      "year": "2026",
+      "journal": "Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42854003/"
+    },
+    {
+      "pmid": "42840305",
+      "title": "Integrative Genomic Analysis Reveals Insulin Resistance as a Key Mediator in the Causal Link between Metabolic Dysfunction-associated Steatohepatitis and Hypertension.",
+      "year": "2026",
+      "journal": "JMA journal",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42840305/"
+    },
+    {
+      "pmid": "42824443",
+      "title": "Global Burden of Pulmonary Arterial Hypertension in Older Adults and Its Causal Association With Body Mass Index.",
+      "year": "2026",
+      "journal": "Pulmonary circulation",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42824443/"
+    },
+    {
+      "pmid": "42804811",
+      "title": "Global, Regional and National burden of dementia attributable to metabolic dysregulation from 1990 to 2021, with projections of burden to 2050: An analysis of the global burden of disease study 2021.",
+      "year": "2026",
+      "journal": "Diabetes & metabolic syndrome",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42804811/"
+    },
+    {
+      "pmid": "42736671",
+      "title": "An Atlas of Modifiers of Age at Onset in Huntington's Disease.",
+      "year": "2026",
+      "journal": "Current neuropharmacology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42736671/"
+    },
+    {
+      "pmid": "42726446",
+      "title": "Mediators of the Association Between Stroke and Blood Cells: A Two-Step Multivariable Mendelian Randomization Study.",
+      "year": "2026",
+      "journal": "CNS neuroscience & therapeutics",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42726446/"
+    },
+    {
+      "pmid": "42723700",
+      "title": "The effect of genetically predicted higher adulthood body mass index on blood pressure traits: A protocol for a systematic review and meta-analysis of Mendelian randomisation studies.",
+      "year": "2026",
+      "journal": "Wellcome open research",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42723700/"
+    },
+    {
+      "pmid": "42715608",
+      "title": "Comparing genome-wide significant and chemosensory variants as instruments for dietary patterns in Mendelian randomization.",
+      "year": "2026",
+      "journal": "International journal of epidemiology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42715608/"
+    },
+    {
+      "pmid": "42620887",
+      "title": "Genetically predicted body mass index and self-reported hearing difficulty: a two-sample Mendelian randomization study with external replication.",
+      "year": "2026",
+      "journal": "Journal of otology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42620887/"
+    },
+    {
+      "pmid": "42608999",
+      "title": "Mendelian randomization investigation into testosterone's trade-offs between longevity and reproductive fitness.",
+      "year": "2026",
+      "journal": "The aging male : the official journal of the International Society for the Study of the Aging Male",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42608999/"
+    },
+    {
+      "pmid": "42607210",
+      "title": "Chronic psychosocial stress: A primary driver of sleep apnea onset in rats and humans.",
+      "year": "2026",
+      "journal": "Proceedings of the National Academy of Sciences of the United States of America",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42607210/"
+    },
+    {
+      "pmid": "42588147",
+      "title": "Dietary Quality Along a Plant-Based Continuum: The Role of Added Salt, Oil, and Sugar in Chronic Disease Risk.",
+      "year": "2026",
+      "journal": "Nutrients",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42588147/"
+    },
+    {
+      "pmid": "42556871",
+      "title": "A study on risk factors for the progression from T2DM to end-stage renal disease based on Mendelian randomization and logistic regression analysis.",
+      "year": "2026",
+      "journal": "Renal failure",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42556871/"
+    },
+    {
+      "pmid": "42536565",
+      "title": "Causal link between circulating beta-hydroxybutyrate and myocardial infarction: Evidence from Mendelian randomization.",
+      "year": "2026",
+      "journal": "Medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42536565/"
+    },
+    {
+      "pmid": "42528305",
+      "title": "Chrononutrition, Circadian Rhythms, and Genetic Susceptibility in Noncommunicable Diseases: Sex-Specific Perspective.",
+      "year": "2026",
+      "journal": "Nutrition reviews",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42528305/"
+    },
+    {
+      "pmid": "42496099",
+      "title": "Genetic architecture shared between body shape phenotypes and preeclampsia-related diseases: a genome-wide cross-trait analysis.",
+      "year": "2026",
+      "journal": "Journal of obstetrics and gynaecology : the journal of the Institute of Obstetrics and Gynaecology",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42496099/"
+    },
+    {
+      "pmid": "42490625",
+      "title": "Exploring parental prenatal influences on child health: A multicohort study and data visualisation tool.",
+      "year": "2026",
+      "journal": "PLoS medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42490625/"
+    },
+    {
+      "pmid": "42487592",
+      "title": "Causal Relationship between Obesity-related Indicators and Major Peripheral Vascular Diseases: Two-sample and Multivariate Mendelian Randomization Studies.",
+      "year": "2026",
+      "journal": "Current medicinal chemistry",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42487592/"
+    },
+    {
+      "pmid": "42478377",
+      "title": "Genetic Associations With Carotid Intima-Media Thickness in the Chinese Population and Shared Genetic Architecture With Cardiometabolic Diseases and Traits.",
+      "year": "2026",
+      "journal": "Circulation. Genomic and precision medicine",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42478377/"
+    }
+  ],
+  "true_counts": {
+    "sr_ma": 45,
+    "rct": 3,
+    "guideline": 0,
+    "observational": 95,
+    "recent": 36
+  },
+  "search_provenance": {
+    "co_so_du_lieu": "PubMed (MEDLINE và phần còn lại của PubMed)",
+    "giao_dien": "NCBI E-utilities (esearch/efetch) qua app.sources.pubmed.PubMedClient",
+    "ngay_tra": "2026-12-10T19:36:57",
+    "nguon_gia_lap": null,
+    "truy_van_goc": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab])",
+    "query_en_do_nguoi_cung_cap": true,
+    "nhanh": {
+      "sr_ma": {
+        "nhom_ket_qua": "sr_ma",
+        "truy_van": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND (systematic review[pt] OR meta-analysis[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND (systematic review[pt] OR meta-analysis[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 45,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "41995935",
+          "41863162",
+          "41730832",
+          "41236085",
+          "41117297",
+          "40974350",
+          "40637029",
+          "40609175",
+          "40259522",
+          "39174317",
+          "38716647",
+          "38485964",
+          "38230882",
+          "38225600",
+          "38062574"
+        ]
+      },
+      "rct": {
+        "nhom_ket_qua": "rct",
+        "truy_van": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND randomized controlled trial[pt]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND randomized controlled trial[pt]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 3,
+        "so_bai_lay_ve": 3,
+        "pmid_lay_ve": [
+          "34749668",
+          "24553426",
+          "24302542"
+        ]
+      },
+      "guideline": {
+        "nhom_ket_qua": "guideline",
+        "truy_van": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND (guideline[pt] OR practice guideline[pt])",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND (guideline[pt] OR practice guideline[pt])) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 5,
+        "loai_trung_pmid": true,
+        "so_hit_that": 0,
+        "so_bai_lay_ve": 0,
+        "pmid_lay_ve": []
+      },
+      "observational": {
+        "nhom_ket_qua": "observational",
+        "truy_van": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab])",
+        "bo_loc": "(\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "chuoi_hieu_luc": "((\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab])) AND (\"Cohort Studies\"[MeSH] OR \"Case-Control Studies\"[MeSH] OR \"Cross-Sectional Studies\"[MeSH] OR \"Observational Study\"[Publication Type] OR \"Prospective Studies\"[MeSH] OR \"Retrospective Studies\"[MeSH])",
+        "tran_so_bai": 15,
+        "loai_trung_pmid": true,
+        "so_hit_that": 95,
+        "so_bai_lay_ve": 15,
+        "pmid_lay_ve": [
+          "42804811",
+          "42556871",
+          "42490625",
+          "42457939",
+          "42434303",
+          "42338424",
+          "42033882",
+          "41961676",
+          "41666231",
+          "41568975",
+          "41559995",
+          "41338326",
+          "41131989",
+          "40959886",
+          "40958224"
+        ]
+      },
+      "recent_5yr": {
+        "nhom_ket_qua": "recent",
+        "truy_van": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND 2021:2026[dp]",
+        "bo_loc": "(\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "chuoi_hieu_luc": "((\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]) AND 2021:2026[dp]) AND (\"systematic review\"[Publication Type] OR \"meta-analysis\"[Publication Type] OR \"randomized controlled trial\"[Publication Type] OR \"guideline\"[Publication Type] OR \"practice guideline\"[Publication Type])",
+        "tran_so_bai": 10,
+        "loai_trung_pmid": false,
+        "so_hit_that": 36,
+        "so_bai_lay_ve": 10,
+        "pmid_lay_ve": [
+          "41995935",
+          "41863162",
+          "41730832",
+          "41236085",
+          "41117297",
+          "40974350",
+          "40637029",
+          "40609175",
+          "40259522",
+          "39174317"
+        ]
+      },
+      "khong_loc": {
+        "nhom_ket_qua": null,
+        "truy_van": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab])",
+        "bo_loc": null,
+        "chuoi_hieu_luc": "((\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab]))",
+        "tran_so_bai": 30,
+        "loai_trung_pmid": false,
+        "chi_ghi_lai": true,
+        "so_hit_that": 576,
+        "so_bai_lay_ve": 30,
+        "pmid_lay_ve": [
+          "43123369",
+          "43079520",
+          "43042614",
+          "43012814",
+          "43000394",
+          "42999555",
+          "42991583",
+          "42972375",
+          "42964882",
+          "42937089",
+          "42893902",
+          "42854003",
+          "42840305",
+          "42824443",
+          "42804811",
+          "42736671",
+          "42726446",
+          "42723700",
+          "42715608",
+          "42620887",
+          "42608999",
+          "42607210",
+          "42588147",
+          "42556871",
+          "42536565",
+          "42528305",
+          "42496099",
+          "42490625",
+          "42487592",
+          "42478377"
+        ],
+        "pmid_bo_loc_da_loai": [
+          "43123369",
+          "43079520",
+          "43042614",
+          "43012814",
+          "43000394",
+          "42999555",
+          "42991583",
+          "42972375",
+          "42964882",
+          "42937089",
+          "42893902",
+          "42854003",
+          "42840305",
+          "42824443",
+          "42736671",
+          "42726446",
+          "42723700",
+          "42715608",
+          "42620887",
+          "42608999",
+          "42607210",
+          "42588147",
+          "42536565",
+          "42528305",
+          "42496099",
+          "42487592",
+          "42478377"
+        ]
+      }
+    },
+    "loi_nhanh": {}
+  }
+}

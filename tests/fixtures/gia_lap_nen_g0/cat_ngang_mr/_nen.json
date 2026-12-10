@@ -1,0 +1,7 @@
+{
+  "luc": "2026-12-10T19:37:49+07:00",
+  "study": "ZZCANARY-NGAU-NHIEN-MENDEL",
+  "topic": "Chỉ số khối cơ thể và huyết áp tâm thu ở người trưởng thành: nghiên cứu ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt GWAS",
+  "query_en": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab])",
+  "base_query": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab])"
+}
