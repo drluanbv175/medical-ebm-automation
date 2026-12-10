@@ -62,7 +62,7 @@
    "chot": "[khoá hệ thống] trục đạo đức không đo cờ rủi ro cao V7",
    "tep": "tools/khoa_he_thong.py",
    "cu": "    ra[\"dao_duc\"].append(_phep_an_toan(\"cờ rủi ro cao V7\", lambda: _do_co_rui_ro(goc)))\n",
-   "moi": "",
+   "moi": "    pass  # bỏ phép đo cờ rủi ro cao\n",
    "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
   },
   {
