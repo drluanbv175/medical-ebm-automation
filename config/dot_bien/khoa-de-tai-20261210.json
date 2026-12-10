@@ -1,0 +1,148 @@
+{
+ "dot_bien": [
+  {
+   "ma": "KDT-GOP-CHUA-DO",
+   "chot": "[khoá đề tài] trục còn phép đo ⚪ thì không bao giờ xanh",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if not co or any(x[\"tt\"] != XANH for x in co):\n",
+   "moi": "    if not co:\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-SO-KHOA-VANG",
+   "chot": "[khoá đề tài] sổ khoá còn dòng vàng (đang mở có kiểm soát/từ chối) ⇒ chưa khoá",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    tt = DO if (chua or kiem.get(\"do\") or kiem.get(\"vang\") or kiem.get(\"chua_chup\")) else XANH\n",
+   "moi": "    tt = DO if (chua or kiem.get(\"do\") or kiem.get(\"chua_chup\")) else XANH\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-THIEU-CONG",
+   "chot": "[khoá đề tài] mọi cổng G0–G10 phải khoá xanh — thiếu một cổng là đỏ",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    chua = [g for g in Q.CONG if g not in xanh]\n",
+   "moi": "    chua = []\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-LECH-CHUAN",
+   "chot": "[khoá đề tài] khoá lệch chuẩn hiện hành ⇒ đỏ + việc CAPA VD-07",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "        if loai == \"KHOA_KHONG_DAT\":\n            co_do = True\n",
+   "moi": "        if loai == \"KHOA_KHONG_DAT\":\n            co_do = False\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-CHO-DONG-CAPA",
+   "chot": "[khoá đề tài] khoá còn do CAPA quản (chờ đóng CAPA) chưa phải khoá đạt chuẩn",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "                 \"CHO_KHAU_TRUOC_CAPA\", \"PHAI_MO_LAI_THEO_CAPA\", \"CHO_DONG_CAPA\")\n",
+   "moi": "                 \"CHO_KHAU_TRUOC_CAPA\", \"PHAI_MO_LAI_THEO_CAPA\")\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-CAPA-CHO-HIEU-LUC",
+   "chot": "[khoá đề tài] CAPA chờ đánh giá hiệu lực vẫn là CAPA chưa đóng",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "        elif c.get(\"trang_thai\") not in CAPA_XONG:\n",
+   "moi": "        elif c.get(\"trang_thai\") in (\"MO\", \"DA_PHAN_TICH\", \"DANG_KHAC_PHUC\"):\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-KET-CHUA-DO",
+   "chot": "[khoá đề tài] còn ⚪ ở bất kỳ điều kiện nào ⇒ CHUA_DO, không DAT",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else DAT)\n",
+   "moi": "    ket = CHUA_DAT if DO in tts else DAT\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-LOI-DO-XANH",
+   "chot": "[khoá đề tài] phép đo hỏng là ⚪ «chưa đo được», không xanh",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    return _do(nguon, CHUA_DO_TT, [f\"phép đo hỏng",
+   "moi": "    return _do(nguon, XANH, [f\"phép đo hỏng",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-NGAT-NEM-LAI",
+   "chot": "[khoá đề tài] KeyboardInterrupt/SystemExit luôn ném lại",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if isinstance(exc, (KeyboardInterrupt, SystemExit)):\n        raise exc\n",
+   "moi": "    if isinstance(exc, (KeyboardInterrupt, SystemExit)):\n        pass\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-COT-MA-TRAN-CHUA-DO",
+   "chot": "[khoá đề tài] cột ma trận còn ô ⚪ ⇒ phép đo ⚪",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    elif dem[CHUA_DO_TT] or la:\n",
+   "moi": "    elif la:\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-KHAU-CHUA-CHAM",
+   "chot": "[khoá đề tài] khâu chưa khoá ⇒ trục chuẩn khoá của khâu đó ⚪",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "            co_chua = True\n            ct.append(f\"{g}: chưa khoá — trục chưa chấm\")\n",
+   "moi": "            ct.append(f\"{g}: chưa khoá — trục chưa chấm\")\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-SO-CAI-KHONG-KHOA",
+   "chot": "[khoá đề tài] không có khoá xác minh dấu niêm phong ⇒ ⚪, không xanh giả",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if not GC.any_signing_key_available():\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-KIEM-CHEO-LECH",
+   "chot": "[khoá đề tài] kiểm chéo G6 LỆCH/lỗi ⇒ đỏ",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    elif tt in (KC.LECH, KC.LOI, KC.TU_CHOI):\n        muc = DO\n",
+   "moi": "    elif tt in (KC.LECH, KC.LOI, KC.TU_CHOI):\n        muc = CHUA_DO_TT\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-GHI-CHI-KHI-DAT",
+   "chot": "[khoá đề tài] chỉ ghi biên bản khi kết luận DAT",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if kq.get(\"ket\") != DAT:\n        raise ValueError",
+   "moi": "    if False:\n        raise ValueError",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-BIEN-BAN-SUA-TAY",
+   "chot": "[khoá đề tài] biên bản khác băm ở vết kiểm toán ⇒ 🔴 sửa tay",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if ghi is None or ghi != Q.bam(bb):\n",
+   "moi": "    if ghi is None:\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-BIEN-BAN-LOI-THOI",
+   "chot": "[khoá đề tài] cổng đổi sau lúc khoá đề tài ⇒ biên bản lỗi thời",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    if doi:\n        return {\"trang_thai\": \"LOI_THOI\"",
+   "moi": "    if False:\n        return {\"trang_thai\": \"LOI_THOI\"",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-DAO-DUC-G2-G9",
+   "chot": "[khoá đề tài] trục đạo đức đòi G2 và G9 khoá xanh",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "    thieu = [g for g in CONG_DAO_DUC if g not in (cong.get(\"da_khoa\") or [])]\n",
+   "moi": "    thieu = []\n",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  },
+  {
+   "ma": "KDT-LOAI-SU-KIEN",
+   "chot": "[khoá đề tài] vết kiểm toán nhận loại sự kiện KHOA_DE_TAI",
+   "tep": "tools/vet_kiem_toan.py",
+   "cu": "    \"KHOA_DE_TAI\",\n)",
+   "moi": ")",
+   "test": "tests/test_khoa_de_tai_20261210.py"
+  }
+ ]
+}
