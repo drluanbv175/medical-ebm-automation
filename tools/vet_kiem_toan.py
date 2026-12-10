@@ -60,6 +60,10 @@ LOAI = (
     # 03/12/2026 — bước 4 bác sĩ duyệt (đo hiệu lực biện pháp): so_khoa.py phan-loai-mo ghi nguyên nhân HỒI CỨU cho lần
     # mở khoá TRƯỚC luật (lần mở sau luật ghi nguyên nhân ngay trong MO_KHOA).
     "PHAN_LOAI_MO_KHOA",
+    # 10/12/2026 — bác sĩ 09/12: «một nghiên cứu được khóa khi toàn bộ các cổng đã được khóa và vượt qua kiểm tra cuối
+    # cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng tái lập» — tools/khoa_de_tai.py ghi khi khoá
+    # đề tài.
+    "KHOA_DE_TAI",
 )
 _TRUONG = ("stt", "luc", "loai", "doi_tuong", "tac_nhan", "ly_do", "chi_tiet", "prev", "bam")
 TRAN_LY_DO = 2000
