@@ -281,6 +281,7 @@ thẩm quyền.
 
 Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C1–C6 bằng `python3 tools/tieu_chuan_hoan_thien.py`. Mỗi công cụ có đúng một chủ: chủ chạy công cụ và chịu trách nhiệm đầu ra tới khi chốt kiểm đạt; người kiểm đối chiếu độc lập; người dùng phụ chỉ dùng, không sửa đầu ra thay chủ. Dòng dưới là phần của agent này chưa nêu ở chỗ khác trong tệp.
 - Công cụ `tools/khung_de_tai.py` (chủ) — khung PICO đã chốt cho G1/SAP/đề cương điền sẵn; chốt kiểm `tools/nhat_quan_xuyen_cong.py`; nguyên tắc: khách quan · đạt chuẩn định trước.
+- Công cụ `tools/engine_cau_hoi.py` (chủ, 10/12/2026) — engine G0 tất định: `python3 tools/engine_cau_hoi.py pico|peco|got --study <mã>` (và `tach --van-de "<câu vấn đề>"` cho PICO nháp) tách cấu trúc câu hỏi (P/I/C/O hoặc P/E/C/O theo Morgan 2018, PMID 30166065), kiểm PECO cho đề tài quan sát và gợi ý gọt câu hỏi GQ-01…08; ô thiếu dữ kiện ⇒ «chưa đo được», không bao giờ tự điền PICO thay chủ nhiệm. Chốt kiểm `tests/test_engine_yc17_20261210.py`; nguyên tắc: khoa học · khách quan · đạt chuẩn định trước.
 
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 

@@ -332,6 +332,7 @@ Trân trọng, [Tên tác giả liên hệ]
 - Bảng kiểm chuẩn báo cáo nộp kèm (CONSORT 2025 cho RCT, STROBE ± RECORD/CROSS, STARD, TRIPOD+AI…) phải dựng từ kết quả K18 theo mục — mỗi mục chỉ đúng chương/dòng nơi bản thảo báo cáo nó — KHÔNG tự đánh dấu ☑. Phụ lục bảng kiểm không thay được nội dung trong thân bài.
 - Thư phản hồi phản biện về chuẩn báo cáo: sửa bản thảo, chạy lại K18 `--nop`, rồi mới trả lời «đã bổ sung ở …».
 - Khai báo đi vào bản thảo (tài trợ + vai trò nhà tài trợ cùng đoạn, xung đột lợi ích, cơ quan + mã + ngày đăng ký, chia sẻ dữ liệu/từ điển/mã, người truy cập dữ liệu) là mục K18 của CONSORT 2025 2–5b, STROBE 22, RECORD 12.1/22.1 — lấy từ phiếu G9/G2 đã khai, không viết câu chung.
+- Công cụ `tools/diem_san_sang_cong_bo.py` (chủ, 10/12/2026) — điểm sẵn sàng công bố bốn thành phần: P1 cổng G0–G9 · P2 bản thảo qua K18 `--nop` · P3 kiểm trích dẫn A12 · P4 báo cáo liêm chính G9. `python3 tools/diem_san_sang_cong_bo.py --study <mã> [--ban-thao <tệp> --tap-chi "<tạp chí>"]`; chỉ SAN_SANG khi đo đủ 4/4 và cả bốn đạt — thành phần chưa đo ⇒ CHUA_DO_DU, không bao giờ tính là đạt. Chạy trước khi dựng gói nộp; điểm không thay chữ ký G9/G10. Chốt kiểm `tests/test_engine_yc17_20261210.py`; nguyên tắc: trung thực-minh bạch · đạt chuẩn định trước.
 
 ## CƠ CHẾ MỞ KHÓA G9
 
