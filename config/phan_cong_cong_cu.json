@@ -1,6 +1,6 @@
 {
  "schema": "phan_cong_cong_cu/v1",
- "cap_nhat": "2026-12-08",
+ "cap_nhat": "2026-12-10",
  "mo_ta": "Sổ phân công CÔNG CỤ của hệ nghiên cứu G0–G10: mỗi tệp tools/*.py|*.sh cấp đầu có ĐÚNG MỘT mục — nghiên cứu (đúng một agent chủ gắn cổng, người dùng phụ, người kiểm, chốt kiểm, nguyên tắc kèm lý do) hoặc ngoài phạm vi (kèm lý do). Đo bằng tools/tieu_chuan_hoan_thien.py (C1–C6). Không lập nguồn sự thật thứ hai: nhiệm vụ/tiêu chí đọc từ tools/hoi_dong_cong.py, cổng cứng từ tools/gate_contract.py, chủ plugin từ sổ plugin_ownership_registry.json của repo gốc.",
  "khop_nguon": {
    "nhiem_vu_tieu_chi": "tools/hoi_dong_cong.py — NHIEM_VU, PHAN_CONG, KIEM_NHIEM_VU",
@@ -3110,6 +3110,20 @@
   "qms_chung.py": {
    "pham_vi": "ngoai_pham_vi",
    "ly_do": "thư viện dùng chung của bộ QMS (băm, ghi nguyên tử, chặn PII) — không phải công cụ một nhiệm vụ G0–G10; kiểm qua tests/test_qms_he_chat_luong_20261130.py"
+  },
+  "khoa_de_tai.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "dieu-phoi-nghien-cuu",
+   "cong": ["*"],
+   "viec": "khoá ĐỀ TÀI (Study Lock): mọi cổng G0–G10 khoá xanh trong sổ khoá + mọi khoá đạt chuẩn khoá hiện hành + 0 CAPA chưa đóng + năm trục kiểm cuối (khoa học · đạo đức · chất lượng · truy vết · tái lập) — chạy khô mặc định, --ghi chỉ khi DAT (biên bản qms/KHOA_DE_TAI.json + sự kiện KHOA_DE_TAI)",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tests/test_khoa_de_tai_20261210.py"],
+   "nguyen_tac": {
+    "tong:dat_chuan": "đề tài chỉ khoá khi MỌI cổng đã khoá đạt chuẩn hiện hành và năm trục kiểm cuối đều 🟢 — ⚪ chưa đo không bao giờ khoá được (bác sĩ 09/12/2026)",
+    "nt:kiem_soat_cl": "khoá lệch chuẩn hiện hành hay CAPA chưa đóng chặn khoá đề tài và hiện việc CAPA VD-07 (CAPA-20261209-01 phòng ngừa #1)",
+    "nt:tai_lap": "biên bản khoá đề tài ghi phiên bản + băm nội dung từng cổng; cổng đổi sau lúc khoá ⇒ biên bản lỗi thời, phải khoá lại"
+   }
   },
   "so_khoa.py": {
    "pham_vi": "nghien_cuu",
