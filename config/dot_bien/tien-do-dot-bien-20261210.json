@@ -1,0 +1,61 @@
+{
+ "ghi_chu": "Đột biến của tiến độ + thời gian từng đột biến (10/12/2026) — dữ liệu cân mảnh CI bằng thời gian thật.",
+ "dot_bien": [
+  {
+   "ma": "TDB-TIEN-DO",
+   "chot": "[tiến độ đột biến] in một dòng tiến độ ngay khi mỗi đột biến xong",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        in_tien_do(i, len(ds), x)",
+   "moi": "        pass",
+   "test": "tests/test_tien_do_dot_bien_20261210.py"
+  },
+  {
+   "ma": "TDB-STDERR",
+   "chot": "[tiến độ đột biến] dòng tiến độ ra stderr, stdout sạch cho --json",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "print(f\"[{i}/{tong}] {dau} {x['ma']} {x['giay']:.1f} s\", file=sys.stderr, flush=True)",
+   "moi": "print(f\"[{i}/{tong}] {dau} {x['ma']} {x['giay']:.1f} s\", flush=True)",
+   "test": "tests/test_tien_do_dot_bien_20261210.py"
+  },
+  {
+   "ma": "TDB-DAU-SONG",
+   "chot": "[tiến độ đột biến] đột biến sống sót đánh dấu ❌",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    dau = \"✅\" if x[\"ket_qua\"] == \"bat_duoc\" else \"❌\"",
+   "moi": "    dau = \"✅\"",
+   "test": "tests/test_tien_do_dot_bien_20261210.py"
+  },
+  {
+   "ma": "TDB-GIAY",
+   "chot": "[tiến độ đột biến] ghi giây thật của từng đột biến",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "\"ma_pytest\": rc, \"giay\": round(time.perf_counter() - bat_dau, 2)}",
+   "moi": "\"ma_pytest\": rc, \"giay\": 0.0}",
+   "test": "tests/test_tien_do_dot_bien_20261210.py"
+  },
+  {
+   "ma": "TDB-CHAM-SAP",
+   "chot": "[tiến độ đột biến] chậm nhất xếp từ chậm tới nhanh",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "    cham = sorted(kq, key=lambda x: -float(x.get(\"giay\") or 0))[:so_cham]",
+   "moi": "    cham = list(kq)[:so_cham]",
+   "test": "tests/test_tien_do_dot_bien_20261210.py"
+  },
+  {
+   "ma": "TDB-IN-TOM-TAT",
+   "chot": "[tiến độ đột biến] bản in cuối có dòng thời gian",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        print(tom_tat_thoi_gian(ket))",
+   "moi": "        pass",
+   "test": "tests/test_tien_do_dot_bien_20261210.py"
+  },
+  {
+   "ma": "TDB-NEN-GIAY",
+   "chot": "[tiến độ đột biến] ghi giây lượt nền từng test",
+   "tep": "tools/kiem_dot_bien_dinh_ky.py",
+   "cu": "        ket[\"nen_giay\"][test] = round(time.perf_counter() - t0, 2)",
+   "moi": "        ket[\"nen_giay\"][test] = 0.0",
+   "test": "tests/test_tien_do_dot_bien_20261210.py"
+  }
+ ]
+}
