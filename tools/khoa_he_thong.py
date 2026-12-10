@@ -193,8 +193,20 @@ def _nguyen_tac_that(goc: Path) -> Optional[Dict[str, Any]]:
     if spec is None or spec.loader is None:
         raise RuntimeError("không nạp được tools/khoa_nguyen_tac.py của repo gốc")
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    kq = mod.danh_gia(mod.nap(), g)
+    duong_cu, mo_cu = list(sys.path), set(sys.modules)
+    try:
+        spec.loader.exec_module(mod)
+        kq = mod.danh_gia(mod.nap(), g)
+    finally:
+        # 11/12/2026 (đo thật từ worktree): mô-đun repo gốc chèn `<gốc>/medical-ebm-automation/tools` (cây chính — mã có
+        # thể cũ hơn) lên đầu sys.path ⇒ mọi import sau đó (capa, kiem_dot_bien_dinh_ky, chuan_khoa…) nạp NHẦM bản cây
+        # chính — điều kiện (4)(5)(9) đo sai chỗ. Trả sys.path và bỏ mô-đun vừa nạp từ repo gốc (ngoài repo này).
+        sys.path[:] = duong_cu
+        goc_g, ban_than = Path(g).resolve(), BASE.resolve()
+        for ten in set(sys.modules) - mo_cu:
+            f = getattr(sys.modules.get(ten), "__file__", None) or ""
+            if f and Path(f).resolve().is_relative_to(goc_g) and not Path(f).resolve().is_relative_to(ban_than):
+                del sys.modules[ten]
     return {"kq": kq, "KHOA": mod.KHOA, "KDD": mod.KDD}
 
 

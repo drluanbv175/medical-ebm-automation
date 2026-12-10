@@ -168,6 +168,22 @@
    "cu": "phu[cong][t] += [f\"tiêu chí {b.get('tieu_chi')}\" for b in ds if isinstance(b, dict)]",
    "moi": "phu[cong][t] += []",
    "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT-SYS-PATH-TRA",
+   "chot": "[khoá hệ thống] nạp nguyên tắc repo gốc xong phải trả sys.path (không đo nhầm mã cây chính)",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        sys.path[:] = duong_cu\n",
+   "moi": "        pass\n",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
+  },
+  {
+   "ma": "KHT-SYS-MODULES-BO",
+   "chot": "[khoá hệ thống] bỏ mô-đun vừa nạp từ repo gốc khỏi sys.modules",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "                del sys.modules[ten]\n",
+   "moi": "                pass\n",
+   "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
   }
  ]
 }

@@ -265,3 +265,23 @@ def test_cli_nam_truc_rieng_in_json(monkeypatch, capsys):
 
 def test_nguon_that_noi_day_nam_truc():
     assert KH.nguon_that()["nam_truc"] is KH.do_nam_truc_rieng
+
+
+def test_nguyen_tac_goc_khong_lam_lech_sys_path(monkeypatch, tmp_path):
+    """Đo thật 11/12/2026: mô-đun repo gốc chèn cây chính lên đầu sys.path ⇒ các điều kiện sau nạp NHẦM mã cây chính.
+    `_nguyen_tac_that` phải trả sys.path và bỏ mô-đun vừa nạp từ repo gốc."""
+    goc = tmp_path / "goc"
+    (goc / "tools" / "mo_dun").mkdir(parents=True)
+    (goc / "tools" / "mo_dun" / "mo_dun_gia_nt5.py").write_text("X = 1\n", encoding="utf-8")
+    (goc / "tools" / "khoa_nguyen_tac.py").write_text(
+        "import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).parent / 'mo_dun'))\n"
+        "import mo_dun_gia_nt5  # noqa\nKHOA, KDD = 'KHOA', 'KHONG_DO_DUOC'\n"
+        "def nap():\n    return {}\n"
+        "def danh_gia(d, g):\n"
+        "    return {'bo': [{'ma': 'KNT-01', 'trang_thai': 'KHOA'}], 'loi_so': [], 'co_do': False}\n",
+        encoding="utf-8")
+    monkeypatch.setenv("EBM_WORKSPACE_ROOT", str(goc))
+    truoc = list(sys.path)
+    kq = KH._nguyen_tac_that(KH.BASE)
+    assert kq["kq"]["bo"][0]["trang_thai"] == "KHOA"
+    assert sys.path == truoc and "mo_dun_gia_nt5" not in sys.modules
