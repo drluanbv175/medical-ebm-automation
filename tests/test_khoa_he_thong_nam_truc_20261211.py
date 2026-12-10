@@ -143,7 +143,7 @@ def test_khung_thieu_tieu_chi_bo_sung_la_do(tmp_path):
     p = g / "config" / "nam_truc_khoa.json"
     d = json.loads(p.read_text(encoding="utf-8"))
     del d["bo_sung"]["G9"]["tai_lap"]
-    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    p.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8", newline="\n")
     phu = KH._do_phu_cong(g)
     assert phu["tai_lap"]["tt"] == KH.DO and "G9" in phu["tai_lap"]["chi_tiet"][0]
     assert phu["khoa_hoc"]["tt"] == KH.XANH
@@ -193,7 +193,7 @@ def test_vet_kiem_toan_bi_sua_la_do(tmp_path):
     V.ghi_su_kien(qd, "THAY_DOI_HE_THONG", "x", {"vai": "he_thong", "ma": "t"}, "lý do")
     assert KH._do_vet(tmp_path)["tt"] == KH.XANH
     p = V.tep_so(qd)
-    p.write_text(p.read_text(encoding="utf-8").replace("lý do", "lý do đã sửa"), encoding="utf-8")
+    p.write_text(p.read_text(encoding="utf-8").replace("lý do", "lý do đã sửa"), encoding="utf-8", newline="\n")
     assert KH._do_vet(tmp_path)["tt"] == KH.DO
 
 
@@ -201,7 +201,7 @@ def test_vet_kiem_toan_bi_sua_la_do(tmp_path):
                                               ("# chỉ chú thích\n", KH.DO), (None, KH.DO)])
 def test_lock_ghim_phien_ban(tmp_path, noi_dung, ky_vong):
     if noi_dung is not None:
-        (tmp_path / KH.TEP_LOCK).write_text(noi_dung, encoding="utf-8")
+        (tmp_path / KH.TEP_LOCK).write_text(noi_dung, encoding="utf-8", newline="\n")
     assert KH._do_lock(tmp_path)["tt"] == ky_vong
 
 
@@ -221,7 +221,7 @@ def test_khoi_agent_lech_bo_sinh_la_do(monkeypatch, tmp_path):
 def test_ban_ke_agent_check(tmp_path, ma, ky_vong):
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts" / "regenerate_agent_manifest.py").write_text(
-        f"import sys\nprint('CHECK FAIL' if {ma} else 'CHECK PASS')\nsys.exit({ma})\n", encoding="utf-8")
+        f"import sys\nprint('CHECK FAIL' if {ma} else 'CHECK PASS')\nsys.exit({ma})\n", encoding="utf-8", newline="\n")
     assert KH._do_ban_ke_agent(tmp_path)["tt"] == ky_vong
 
 
@@ -272,14 +272,14 @@ def test_nguyen_tac_goc_khong_lam_lech_sys_path(monkeypatch, tmp_path):
     `_nguyen_tac_that` phải trả sys.path và bỏ mô-đun vừa nạp từ repo gốc."""
     goc = tmp_path / "goc"
     (goc / "tools" / "mo_dun").mkdir(parents=True)
-    (goc / "tools" / "mo_dun" / "mo_dun_gia_nt5.py").write_text("X = 1\n", encoding="utf-8")
+    (goc / "tools" / "mo_dun" / "mo_dun_gia_nt5.py").write_text("X = 1\n", encoding="utf-8", newline="\n")
     (goc / "tools" / "khoa_nguyen_tac.py").write_text(
         "import sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).parent / 'mo_dun'))\n"
         "import mo_dun_gia_nt5  # noqa\nKHOA, KDD = 'KHOA', 'KHONG_DO_DUOC'\n"
         "def nap():\n    return {}\n"
         "def danh_gia(d, g):\n"
         "    return {'bo': [{'ma': 'KNT-01', 'trang_thai': 'KHOA'}], 'loi_so': [], 'co_do': False}\n",
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     monkeypatch.setenv("EBM_WORKSPACE_ROOT", str(goc))
     truoc = list(sys.path)
     kq = KH._nguyen_tac_that(KH.BASE)
