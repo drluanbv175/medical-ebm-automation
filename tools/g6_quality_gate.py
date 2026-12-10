@@ -176,6 +176,15 @@ STANDARDS_BASIS = (
         "pmid": "25441757",
         "doi": "10.1016/j.ijnurstu.2014.09.006",
     },
+    {
+        "standard": "Singapore Statement on Research Integrity (2010)",
+        # 10/12/2026: trục ĐẠO ĐỨC của kiểm cuối năm trục khi khoá G6 (config/nam_truc_khoa.json) — đo bằng G6-AUTO-06
+        # (kết quả sinh sau khoá dữ liệu) và G6-AUTO-08 (script chỉ đọc dữ liệu qua chốt khoá).
+        "scope": "Trách nhiệm 3 «Research Methods», 4 «Research Records» — phân tích đúng bộ dữ liệu đã khoá, không "
+                 "phân tích trước khoá (G6-AUTO-06, G6-AUTO-08)",
+        "pmid": "21390871",
+        "doi": "10.1080/08989621.2011.557296",
+    },
 )
 _KHONG_AP_DUNG = HD.KHONG_AP_DUNG_RE
 # 18/11/2026 — bước ngẫu nhiên / kiểm định thống kê trong script (R hoặc Python): có một trong hai thì «không áp dụng»

@@ -26,6 +26,7 @@ và hiện việc CAPA.
         truy_vet   cột trung thực-minh bạch; sổ khoá + vết kiểm toán nguyên vẹn; trục trích dẫn của chuẩn khoá ở MỌI
                    khâu; sổ cái phê duyệt: chuỗi băm + dấu niêm phong
         tai_lap    cột tái lập; trục tổng «kết quả kiểm chứng được»; kiểm chéo G6 bằng phần mềm thứ hai
+      Mỗi trục còn đòi trục CÙNG TÊN ở kiểm cuối năm trục của MỌI cổng (`chuan_khoa` trục nam_truc, 10/12/2026).
       Gộp: có phép đo 🔴 ⇒ 🔴 · còn phép đo ⚪ (kể cả khi phần khác xanh) ⇒ ⚪ · trục không có phép đo nào áp dụng ⇒ ⚪.
       Phép đo hỏng/lỗi ⇒ ⚪ «chưa đo được» — KHÔNG BAO GIỜ xanh. Khâu chưa khoá ⇒ trục chuẩn khoá của khâu đó ⚪.
 
@@ -338,6 +339,27 @@ def do_truc_chuan_khoa(kt: Dict[str, Any], truc: str) -> Dict[str, Any]:
     return _do(nhan, tt, ct or ["mọi khâu 🟢"])
 
 
+def do_nam_truc_khau(kt: Dict[str, Any], truc: str) -> Dict[str, Any]:
+    """Trục `truc` của KIỂM CUỐI NĂM TRỤC từng cổng (`chuan_khoa` trục nam_truc — 10/12/2026) qua MỌI khâu G0–G10:
+    cổng nào 🔴 trục đó ⇒ 🔴; khâu chưa khoá / chưa có kết quả năm trục ⇒ ⚪."""
+    nhan = f"kiểm cuối năm trục của từng cổng — {truc}"
+    theo = {x.get("gate"): x for x in kt.get("khau") or []}
+    ct: List[str] = []
+    co_do = co_chua = False
+    for g in Q.CONG:
+        r = ((((theo.get(g) or {}).get("truc") or {}).get("nam_truc") or {}).get("nam") or {}).get(truc) or {}
+        k = r.get("ket")
+        if k == "CHUA_DAT":
+            co_do = True
+            ct.append(f"{g}: 🔴 " + "; ".join(x.get("nguon", "") for x in r.get("phep_do") or []
+                                              if x.get("tt") == "do")[:140])
+        elif k != "DAT":
+            co_chua = True
+            ct.append(f"{g}: ⚪ " + ("chưa khoá — chưa có kết quả năm trục" if not r else "còn phép đo chưa đo được"))
+    tt = DO if co_do else (CHUA_DO_TT if co_chua else XANH)
+    return _do(nhan, tt, ct or ["mọi cổng 🟢 ở trục này"])
+
+
 def do_cong_dao_duc(cong: Dict[str, Any]) -> Dict[str, Any]:
     thieu = [g for g in CONG_DAO_DUC if g not in (cong.get("da_khoa") or [])]
     return _do("G2 (đạo đức · đăng ký) và G9 (liêm chính tác giả) đã khoá xanh", DO if thieu else XANH,
@@ -419,6 +441,7 @@ def danh_gia(study: str, goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> 
             pd.append(e_mt or do_truc_tong(mt, tk))
         for tck in TRUC_CHUAN_KHOA[khoa]:
             pd.append(e_kt or do_truc_chuan_khoa(kt, tck))
+        pd.append(e_kt or do_nam_truc_khau(kt, khoa))  # trục cùng tên ở kiểm cuối năm trục của MỌI cổng
         if khoa == "dao_duc":
             pd.append(do_cong_dao_duc(cong))
         if khoa == "chat_luong":

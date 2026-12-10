@@ -237,6 +237,15 @@ STANDARDS_BASIS: Sequence[Mapping[str, str]] = (
         "scope": "NTC-G4-5: SAP khoá trước, mã phân tích tái lập",
         "url": "https://www.cos.io/initiatives/top-guidelines",
     },
+    {
+        "standard": "Singapore Statement on Research Integrity (2010)",
+        # 10/12/2026: trục ĐẠO ĐỨC của kiểm cuối năm trục khi khoá G4 (config/nam_truc_khoa.json) — đo bằng G4-AUTO-00
+        # (guardrail liêm chính), G4-HUMAN-06 (tiền định nhóm con/đa so sánh trước khoá), G4-HUMAN-03 (độc lập).
+        "scope": "Trách nhiệm 1 «Integrity», 3 «Research Methods», 9 «Conflict of Interest» — đạo đức của kế hoạch "
+                 "phân tích (G4-AUTO-00, G4-HUMAN-06, G4-HUMAN-03)",
+        "pmid": "21390871",
+        "doi": "10.1080/08989621.2011.557296",
+    },
 )
 
 
