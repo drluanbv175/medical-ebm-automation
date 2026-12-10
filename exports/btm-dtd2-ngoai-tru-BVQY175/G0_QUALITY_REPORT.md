@@ -1,6 +1,6 @@
 # BÁO CÁO CHẤT LƯỢNG G0 — btm-dtd2-ngoai-tru-BVQY175
 
-**Trạng thái:** `DRAFT_READY_NEEDS_HUMAN_REVIEW`  ·  **Hợp đồng:** `G0-2026.2`
+**Trạng thái:** `PASS_G0_CONFIRMED`  ·  **Hợp đồng:** `G0-2026.2`
 
 > G0 = cổng CÂU HỎI NGHIÊN CỨU. `DRAFT_READY_NEEDS_HUMAN_REVIEW` là kết quả
 > ĐÚNG của một lần chạy tự động — không phải lỗi. Chỉ `PASS_G0_CONFIRMED`
@@ -29,12 +29,9 @@
 | G0-HUMAN-04 | Loại câu hỏi đã xác định | PASS | question_type=descriptive (chuẩn hoá: descriptive) |
 | G0-HUMAN-05 | FINER đánh giá đủ từng tiêu chí (5/5), kết luận ĐẠT và có lý do | PASS | 5/5 tiêu chí có kết luận đạt kèm lý do |
 | G0-HUMAN-06 | Đã đọc lại bằng chứng G0 và biện minh tính mới | PASS | evidence_reviewed_confirmed=True; novelty_justification=có |
-| G0-HUMAN-07 | Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung) | REVIEW | pico_confirmed=True; vai trò=chủ nhiệm đề tài; reviewed_at=2026-12-10T12:17:35+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 86353ce90c252cb8 ≠ hiện tại f776e17fdd834bf2) — chủ nhiệm đọc lại rồi xác nhận lại |
+| G0-HUMAN-07 | Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung) | PASS | pico_confirmed=True; vai trò=chủ nhiệm đề tài; reviewed_at=2026-12-10T14:07:16+07:00; xác nhận gắn đúng nội dung hiện tại |
 | G0-HUMAN-08 | PI đã tự tra WHO ICTRP (và PROSPERO cho tổng quan) + đánh giá chồng lấn khi có thử nghiệm đang tuyển | PASS | đã ghi ngày tra |
 | G0-HUMAN-09 | Kết cục chính đối chiếu bộ kết cục cốt lõi (COMET) và quan trọng với người bệnh | PASS | tra COMET 2026-12-08: có bộ kết cục cốt lõi nhưng không dùng (có lý do) — ICHOM Diabetes Standard Set — A standard set of person-centred outcomes for diabetes mellitus (Nano và cs., Diabet Med 2020;37(12):2009-18, PMID 32124488) |
-
-## Việc còn lại trước khi được ghi PASS_G0_CONFIRMED
-1. Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot="f776e17fdd834bf2" (dấu của nội dung đang chốt). Không cần lưu danh tính.
 
 ## Chuẩn báo cáo DỰ KIẾN (G1 quyết định chính thức)
 - Mã thiết kế suy từ gợi ý G0: `cross_sectional`
