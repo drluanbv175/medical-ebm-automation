@@ -1,7 +1,7 @@
 {
   "schema": "de_tai/toan_van_tltk/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "luc": "2026-12-10T13:31:41",
+  "luc": "2026-12-10T13:57:04",
   "nguoi_do": "tools/nap_endnote_de_tai.py --ghi-bien-nhan-toan-van (đo trên thư viện EndNote thật)",
   "tai_lieu": [
     "DE_CUONG_NOP_HOI_DONG_btm-dtd2-ngoai-tru-BVQY175.md"
@@ -800,28 +800,6 @@
       "nguon": "kho_toan_van",
       "tep": "PMID-41158577_BANIN.pdf",
       "lan_da_thu": []
-    },
-    {
-      "so": -1,
-      "tai_lieu": "LUAN_CU_G0",
-      "khoa": [
-        "pmid:42810354"
-      ],
-      "toan_van": false,
-      "nguon": null,
-      "tep": null,
-      "lan_da_thu": [
-        {
-          "lan": "trinh_duyet",
-          "ngay": "2026-12-10",
-          "ket_qua": "Lancet Diabetes Endocrinol đòi mua bài: Chrome của bác sĩ (phiên 20261210-131744) bị chuyển /fulltext về /abstract, trang hiện 'Get full text access' và 'subscribe or purchase for full access', không "
-        },
-        {
-          "lan": "truy_cap_mo",
-          "ngay": "2026-12-10",
-          "ket_qua": "--gom-toan-van (PMC + Unpaywall theo PMID): không có bản truy cập mở hợp lệ"
-        }
-      ]
     }
   ]
 }

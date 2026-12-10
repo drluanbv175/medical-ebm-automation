@@ -1,10 +1,10 @@
 {
   "schema": "de_tai/kiem_rut_bai_trich_dan/v1",
   "study": "btm-dtd2-ngoai-tru-BVQY175",
-  "checked_at": "2026-12-10T05:20:06+00:00",
+  "checked_at": "2026-12-10T06:56:15+00:00",
   "cong_cu": "tools/kiem_rut_bai_trich_dan.py — PMID: RetractionChain (Retraction Watch → NCBI → Europe PMC); DOI không PMID: Crossref updated-by + Retraction Watch theo DOI",
   "tong": {
-    "ok": 70
+    "ok": 69
   },
   "ket_qua": {
     "doi:10.52389/ydls.v20i0.2832": {
@@ -416,12 +416,6 @@
       "nguon": "luận cứ G0"
     },
     "pmid:41158577": {
-      "status": "ok",
-      "source": "pubmed",
-      "reason": "",
-      "nguon": "luận cứ G0"
-    },
-    "pmid:42810354": {
       "status": "ok",
       "source": "pubmed",
       "reason": "",

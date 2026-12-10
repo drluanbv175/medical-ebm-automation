@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "contract_version": "G0-2026.2",
-  "status": "PASS_G0_CONFIRMED",
+  "status": "DRAFT_READY_NEEDS_HUMAN_REVIEW",
   "automated_checks_passed": true,
-  "human_confirmation_complete": true,
+  "human_confirmation_complete": false,
   "automatic_criteria": [
     {
       "id": "G0-AUTO-00",
@@ -122,9 +122,9 @@
     {
       "id": "G0-HUMAN-07",
       "label": "Chủ nhiệm/nhà phương pháp chốt PICO (vai trò + thời điểm + gắn đúng nội dung)",
-      "status": "PASS",
-      "evidence": "pico_confirmed=True; vai trò=chủ nhiệm đề tài; reviewed_at=2026-12-10T12:17:35+07:00; xác nhận gắn đúng nội dung hiện tại",
-      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"86353ce90c252cb8\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
+      "status": "REVIEW",
+      "evidence": "pico_confirmed=True; vai trò=chủ nhiệm đề tài; reviewed_at=2026-12-10T12:17:35+07:00; nội dung đã đổi sau khi xác nhận (dấu lúc xác nhận 86353ce90c252cb8 ≠ hiện tại f776e17fdd834bf2) — chủ nhiệm đọc lại rồi xác nhận lại",
+      "action": "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"f776e17fdd834bf2\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
     },
     {
       "id": "G0-HUMAN-08",
@@ -141,7 +141,9 @@
       "action": "Tra COMET Database (comet-initiative.org) theo bệnh + can thiệp rồi ghi gate_params.G0.bo_ket_cuc_cot_loi = {\"ngay_tra\": \"YYYY-MM-DD\", \"ket_qua\": \"co_dung|co_khong_dung|chua_co|khong_ap_dung\", \"ten_bo\": \"…\", \"nguon\": \"PMID/DOI/URL\", \"ly_do_khong_dung\": \"…\", \"ly_do\": \"…\"} và ket_cuc_quan_trong_voi_nguoi_benh (vì sao kết cục chính quan trọng với người bệnh)."
     }
   ],
-  "pending_actions": [],
+  "pending_actions": [
+    "Đặt pico_confirmed=true, reviewed_by_role (PI/chủ nhiệm/methodologist), reviewed_at dạng ISO-8601 (không ở tương lai) và dau_van_tay_chot=\"f776e17fdd834bf2\" (dấu của nội dung đang chốt). Không cần lưu danh tính."
+  ],
   "artifact_manifest": {
     "A1": {
       "path": "exports/btm-dtd2-ngoai-tru-BVQY175/G0_A1_PICO_FINER_btm-dtd2-ngoai-tru-BVQY175.md",
@@ -248,7 +250,30 @@
     "primary": "STROBE",
     "protocol": "Protocol định trước; đăng ký nếu cần minh bạch"
   },
-  "dau_van_tay_hien_tai": "86353ce90c252cb8",
+  "dau_van_tay_hien_tai": "f776e17fdd834bf2",
   "khung_cau_hoi": "pico",
-  "scope_statement": "PASS_G0_CONFIRMED chỉ xác nhận rằng câu hỏi nghiên cứu ĐÃ ĐƯỢC MỘT NGƯỜI THẬT VIẾT RA VÀ CHỐT, và nền bằng chứng máy dựng là thật. KHÔNG thẩm định chất lượng khoa học của câu hỏi, không thay tổng quan y văn có hệ thống, không thay Hội đồng Đạo đức. Một PICO đầy đủ vẫn có thể là một PICO tồi."
+  "scope_statement": "PASS_G0_CONFIRMED chỉ xác nhận rằng câu hỏi nghiên cứu ĐÃ ĐƯỢC MỘT NGƯỜI THẬT VIẾT RA VÀ CHỐT, và nền bằng chứng máy dựng là thật. KHÔNG thẩm định chất lượng khoa học của câu hỏi, không thay tổng quan y văn có hệ thống, không thay Hội đồng Đạo đức. Một PICO đầy đủ vẫn có thể là một PICO tồi.",
+  "needs_input": {
+    "blocked": true,
+    "reason_code": "MISSING_PICO",
+    "human_message": "G0 đã dựng xong NỀN BẰNG CHỨNG; câu hỏi nghiên cứu (PICO, kết cục chính, giả thuyết, loại câu hỏi) ĐÃ đạt — còn chờ bác sĩ/PI: G0-HUMAN-07. Không cần tra lại PubMed; điền xong thì chấm lại.",
+    "remediation": {
+      "action": "rerun_with_real_input",
+      "command": "sửa exports/<study>/study_meta.json → gate_params.G0 rồi chạy: python tools/g0_quality_gate.py --study <study>",
+      "study_meta_patch": {
+        "gate_params": {
+          "G0": {
+            "pico_confirmed": true
+          }
+        }
+      },
+      "must_not_fabricate": [
+        "PICO",
+        "primary_outcome",
+        "FINER",
+        "hypothesis"
+      ]
+    },
+    "supplied_by": "doctor"
+  }
 }
