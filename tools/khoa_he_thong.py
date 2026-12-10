@@ -1,0 +1,638 @@
+#!/usr/bin/env python3
+"""KHOÁ HỆ THỐNG NGHIÊN CỨU (Research Lock) — khoá khi MỌI lớp năng lực đạt; mọi thay đổi sau khoá có kiểm soát.
+
+VÌ SAO (bác sĩ, nguyên văn):
+  09/12/2026 — «Một cổng được khóa khi đạt chuẩn của cổng đó; một nghiên cứu được khóa khi toàn bộ các cổng đã được
+  khóa và vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng tái lập.Sau đó sẽ là
+  Khóa hệ thống nghiên cứu (Study Lock / Research Lock)».
+  10/12/2026 — «Hoàn thiện hệ thống nghiên cứu với các vấn đề còn lại sau khi khóa các cổng và sau đó Khóa hệ thống
+  nghiên cứu (Study Lock / Research Lock).»
+Tầng khoá CỔNG (`chuan_khoa.py` + `so_khoa.py`) và tầng khoá ĐỀ TÀI (`khoa_de_tai.py`) khoá HỒ SƠ của một đề tài. Công
+cụ này khoá BỘ MÁY dùng chung cho mọi đề tài (công cụ cổng, cấu hình chuẩn, agent, sổ cái, bộ kiểm): đạt chuẩn thì đóng
+băng một phiên bản có băm; sau đó mọi thay đổi phải đi qua kiểm soát thay đổi (ICH E6(R3) — kiểm soát phiên bản hệ
+thống máy tính; tương tự P-13 «cổng khoá chỉ thay bằng phiên bản mới»). Khoá hệ thống KHÔNG đòi đề tài đã khoá — tiến độ
+đề tài đo riêng bằng `khoa_de_tai.py` (`--kem-de-tai` in kèm để đối chiếu, không tính vào kết luận).
+
+ĐIỀU KIỆN (fail-closed — đủ cả tám mới DAT):
+  (1) lop_he      bốn lớp hệ của Research Governor (`governor_nghien_cuu.lop_he_song`): kiểm chứng hệ thống (test +
+                  đột biến mỗi yêu cầu), giám sát agent, lớp quy chuẩn, YÊU CẦU HOÀN THIỆN của bác sĩ. Mục 🤖 cần
+                  sửa ⇒ 🔴; mục 👤 chờ bác sĩ duyệt ⇒ 🔴 (chưa hoàn thiện — việc thẩm quyền); chưa đo được ⇒ ⚪.
+  (2) tieu_chuan  tiêu chuẩn hoàn thiện agent · điều phối · công cụ (`tieu_chuan_hoan_thien.do` + `dat_tron`).
+  (3) nguyen_tac  mọi bộ nguyên tắc đã KHOÁ bằng lời bác sĩ (`<repo gốc>/tools/khoa_nguyen_tac.py`): dự thảo/đổi sau
+                  duyệt/lệch nơi áp dụng ⇒ 🔴; không đo được hoặc không thấy repo gốc ⇒ ⚪.
+  (4) capa_he     sổ CAPA phạm vi HỆ THỐNG (`qms/` của repo này): mọi CAPA DONG/HUY và `capa.kiem_so` sạch.
+  (5) dot_bien    sổ đột biến (tệp gốc + mảnh) hợp lệ: không trùng mã, mỗi đoạn «cu» xuất hiện đúng một lần.
+  (6) agent       bản sao agent ở repo này trùng TỪNG BYTE bản nguồn ở repo gốc (`.claude/agents/`).
+  (7) git         cây làm việc sạch ở các vùng bị khoá và HEAD trùng nhánh theo dõi (khoá gắn với commit đã công bố).
+  (8) ci          check bắt buộc `ci-ok` của HEAD trên GitHub thành công (không tra được ⇒ ⚪).
+  Mỗi điều kiện: phép đo hỏng ⇒ ⚪ «chưa đo được» — KHÔNG BAO GIỜ xanh.
+KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · còn lại DAT (mã 0) · tham số sai ⇒ mã 3.
+
+BẢN KHOÁ (theo dõi bằng git, CI đọc được):
+  `config/khoa_he_thong.json`        mỗi phiên bản: số, lúc khoá, commit, nhánh, số tệp + băm bảng kê, kết quả tám điều
+                                     kiện, băm đánh giá, lời bác sĩ nguyên văn, tác nhân; danh sách `thay_doi`.
+  `config/khoa_he_thong/v<N>.tsv`    bảng kê `đường-dẫn<TAB>blob-sha` của mọi tệp git theo dõi trong VUNG_KHOA (lấy từ
+                                     `git ls-files -s`, chạy được cả trên bản checkout nông của CI).
+  Hai tệp này không nằm trong bảng kê (tránh vòng). `--ghi` chỉ khi DAT; nối phiên bản mới, phiên bản cũ giữ nguyên.
+
+KIỂM SOÁT THAY ĐỔI SAU KHOÁ (`kiem-thay-doi`, chạy trong CI qua tests/test_khoa_he_thong_rang_buoc_20261210.py):
+  so bảng kê hiện tại với bảng kê phiên bản cuối ⇒ tệp thêm/sửa/xoá trong VUNG_KHOA phải được phủ bởi một mục
+  `thay_doi` của đúng phiên bản đó (mẫu fnmatch + lý do + căn cứ). Tệp không được phủ ⇒ 🔴 «thay đổi ngoài kiểm soát».
+  Ghi mục: `khoa_he_thong.py them-thay-doi --ly-do ... --tep <mẫu> --can-cu pr:<...>`. Gom đủ thay đổi, đạt lại tám
+  điều kiện thì `--ghi` phiên bản mới (bảng kê mới làm mốc).
+
+RANH GIỚI: chạy khô mặc định. KHÔNG ký sổ cái, KHÔNG đổi gate_params, KHÔNG đổi nguyên tắc đã khoá, KHÔNG mở cổng hay
+đề tài. Mục 👤 chỉ được liệt kê kèm lệnh của nó — quyết định vẫn của bác sĩ.
+
+Lệnh:
+  python3 tools/khoa_he_thong.py [kiem] [--json] [--kem-de-tai]      # tám điều kiện + kiểm soát thay đổi
+  python3 tools/khoa_he_thong.py ghi --loi-bac-si "<nguyên văn>" [--vai he_thong --ma khoa_he_thong]
+  python3 tools/khoa_he_thong.py kiem-thay-doi [--json]              # chỉ kiểm soát thay đổi (nhanh, ngoại tuyến)
+  python3 tools/khoa_he_thong.py them-thay-doi --ly-do "<...>" --tep "<mẫu>" [--tep ...] --can-cu loai:giá-trị
+Cần bác sĩ kiểm chứng.
+"""
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qms_chung as Q  # noqa: E402
+import vet_kiem_toan as V  # noqa: E402
+
+BASE = Path(__file__).resolve().parents[1]
+SCHEMA = "khoa_he_thong/v1"
+TEP_KHOA = "config/khoa_he_thong.json"
+THU_MUC_BANG_KE = "config/khoa_he_thong"
+LOAI_SU_KIEN = "KHOA_HE_THONG"
+LOAI_THAY_DOI = "THAY_DOI_HE_THONG"
+CHECK_BAT_BUOC = "ci-ok"
+# Vùng bộ máy bị khoá: công cụ cổng, cấu hình chuẩn, script, agent, sổ cái thật (runtime), bộ kiểm.
+VUNG_KHOA: Tuple[str, ...] = ("tools", "config", "scripts", ".claude/agents", "runtime", "tests")
+LOAI_CAN_CU = ("pr", "commit", "capa", "lenh", "tep", "tieu_chi", "su_kien")
+
+DAT, CHUA_DAT, CHUA_DO = "DAT", "CHUA_DAT", "CHUA_DO"
+XANH, DO, CHUA_DO_TT, KAD = "xanh", "do", "chua_do", "khong_ap_dung"
+BIEU_TUONG = {XANH: "🟢", DO: "🔴", CHUA_DO_TT: "⚪", KAD: "▫️", DAT: "🟢", CHUA_DAT: "🔴", CHUA_DO: "⚪"}
+MA_THOAT = {DAT: 0, CHUA_DAT: 1, CHUA_DO: 2}
+CAPA_XONG = ("DONG", "HUY")
+DIEU_KIEN: Tuple[Tuple[str, str], ...] = (
+    ("lop_he", "(1) Bốn lớp hệ của Research Governor (kiểm chứng · agent · quy chuẩn · yêu cầu hoàn thiện)"),
+    ("tieu_chuan", "(2) Tiêu chuẩn hoàn thiện agent · điều phối · công cụ"),
+    ("nguyen_tac", "(3) Mọi bộ nguyên tắc đã khoá bằng lời bác sĩ"),
+    ("capa_he", "(4) Không còn CAPA hệ thống mở"),
+    ("dot_bien", "(5) Sổ đột biến hợp lệ"),
+    ("agent", "(6) Bản sao agent trùng byte bản nguồn"),
+    ("git", "(7) Cây sạch ở vùng khoá, HEAD trùng nhánh theo dõi"),
+    ("ci", f"(8) Check bắt buộc «{CHECK_BAT_BUOC}» của HEAD thành công"),
+)
+Nguon = Dict[str, Callable[..., Any]]
+
+
+def _do(nguon: str, tt: str, chi_tiet: List[str], **them: Any) -> Dict[str, Any]:
+    d = {"nguon": nguon, "tt": tt, "chi_tiet": [str(c) for c in chi_tiet]}
+    d.update(them)
+    return d
+
+
+def _loi(nguon: str, exc: BaseException) -> Dict[str, Any]:
+    if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+        raise exc
+    return _do(nguon, CHUA_DO_TT, [f"phép đo hỏng — {type(exc).__name__}: {str(exc)[:200]}"])
+
+
+def _goi_nguon(nguon: str, fn: Callable[..., Any], *args: Any) -> Tuple[Optional[Any], Optional[Dict[str, Any]]]:
+    try:
+        return fn(*args), None
+    except BaseException as exc:  # noqa: BLE001 — lỗi đo ⇒ ⚪, không bao giờ xanh; ngắt/thoát vẫn ném lại
+        return None, _loi(nguon, exc)
+
+
+def _git(goc: Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(goc), *args], capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=120)
+    if r.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args[:3])}: mã {r.returncode} — {(r.stderr or '').strip()[:160]}")
+    return r.stdout
+
+
+def goc_he(goc: Path) -> Optional[Path]:
+    """Repo gốc (nguồn agent + `tools/khoa_nguyen_tac.py`): biến EBM_WORKSPACE_ROOT, rồi thư mục cha của repo này."""
+    ung_vien = [os.environ.get("EBM_WORKSPACE_ROOT", ""), str(Path(goc).resolve().parent)]
+    for u in ung_vien:
+        if u and (Path(u) / "tools" / "khoa_nguyen_tac.py").is_file():
+            return Path(u)
+    return None
+
+
+def la_tep_khoa(duong: str) -> bool:
+    """Tệp của chính bản khoá — không nằm trong bảng kê (tránh vòng)."""
+    return duong == TEP_KHOA or duong.startswith(THU_MUC_BANG_KE + "/")
+
+
+# ═════════════════════════════════ nguồn đo thật (tiêm được để kiểm thử) ═══════════════════════
+def cung_repo(goc: Path) -> bool:
+    """`goc` có phải chính repo chứa công cụ này không."""
+    return Path(goc).resolve() == BASE
+
+
+def json_tu_repo(goc: Path, lenh: List[str], chay: Optional[Callable[..., Any]] = None) -> Any:
+    """Chạy công cụ của CHÍNH repo `goc` (cwd = goc) và đọc JSON từ stdout.
+
+    10/12/2026 (đo thật `--goc <cây chính>` từ một worktree): lớp hệ và tiêu chuẩn từng import module của repo CHỨA
+    công cụ ⇒ đọc `state/` của worktree (không có lượt kiểm chứng nào) và báo «29 mục chưa đo được» trong khi cây chính
+    vừa ghi 29/29 🟢 — đo sai chỗ. Không đọc được JSON ⇒ ném lỗi ⇒ điều kiện ⚪, không bao giờ xanh."""
+    r = (chay or subprocess.run)([sys.executable, "-B", *lenh], cwd=str(goc), capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace", timeout=1800)
+    ra = r.stdout or ""
+    try:
+        return json.loads(ra[ra.index("{"):])
+    except ValueError as exc:
+        raise RuntimeError(f"{lenh[0]} của repo {goc}: không đọc được JSON (mã {r.returncode})") from exc
+
+
+def _lop_he_that(goc: Path) -> Dict[str, Any]:
+    if not cung_repo(goc):
+        return json_tu_repo(goc, ["tools/governor_nghien_cuu.py", "lop-he", "--json"])
+    import governor_nghien_cuu as G  # noqa: PLC0415
+
+    return G.lop_he_song()
+
+
+def _tieu_chuan_that(goc: Path) -> Dict[str, Any]:
+    import tieu_chuan_hoan_thien as TC  # noqa: PLC0415
+
+    kq = TC.do() if cung_repo(goc) else json_tu_repo(goc, ["tools/tieu_chuan_hoan_thien.py", "--json"])
+    return {"dat": TC.dat_tron(kq), "tong": kq.get("tong") or {}, "bao_cao": TC.in_bao_cao(kq)}
+
+
+def _nguyen_tac_that(goc: Path) -> Optional[Dict[str, Any]]:
+    g = goc_he(goc)
+    if g is None:
+        return None
+    import importlib.util  # noqa: PLC0415
+
+    spec = importlib.util.spec_from_file_location("khoa_nguyen_tac_goc", g / "tools" / "khoa_nguyen_tac.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError("không nạp được tools/khoa_nguyen_tac.py của repo gốc")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    kq = mod.danh_gia(mod.nap(), g)
+    return {"kq": kq, "KHOA": mod.KHOA, "KDD": mod.KDD}
+
+
+def _capa_he_that(goc: Path) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    import capa as C  # noqa: PLC0415
+
+    qd = Q.thu_muc_qms(None, Path(goc))
+    return C.ds_capa(qd), C.kiem_so(qd)
+
+
+def _dot_bien_that(goc: Path) -> Tuple[int, List[str]]:
+    import kiem_dot_bien_dinh_ky as KDB  # noqa: PLC0415
+
+    ds = KDB.doc_so(Path(goc))
+    return len(ds), KDB.kiem_so(Path(goc), ds)
+
+
+def _agent_that(goc: Path) -> Optional[Dict[str, List[str]]]:
+    g = goc_he(goc)
+    if g is None:
+        return None
+    nguon, ban = g / ".claude" / "agents", Path(goc) / ".claude" / "agents"
+    lech, thieu = [], []
+    so = 0
+    for p in sorted(ban.glob("*.md")):
+        q = nguon / p.name
+        if not q.is_file():
+            thieu.append(p.name)
+            continue
+        so += 1
+        if p.read_bytes() != q.read_bytes():
+            lech.append(p.name)
+    return {"so": [str(so)], "lech": lech, "thieu_nguon": thieu}
+
+
+def _git_that(goc: Path) -> Dict[str, Any]:
+    bam = _git(goc, "status", "--porcelain", "--", *VUNG_KHOA).splitlines()
+    bam = [d for d in bam if not la_tep_khoa(d[3:].strip().strip('"'))]
+    head = _git(goc, "rev-parse", "HEAD").strip()
+    try:
+        theo_doi = _git(goc, "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}").strip()
+        trai, phai = _git(goc, "rev-list", "--left-right", "--count", "HEAD...@{u}").split()
+    except RuntimeError:
+        theo_doi, trai, phai = "", "?", "?"
+    return {"head": head, "ban": bam, "theo_doi": theo_doi, "truoc": trai, "sau": phai}
+
+
+def _ci_that(goc: Path, sha: str) -> Optional[str]:
+    """Kết luận check `ci-ok` của commit trên GitHub; None khi không tra được (mạng/gh vắng)."""
+    url = _git(goc, "remote", "get-url", "origin").strip()
+    slug = url.split("github.com")[-1].lstrip(":/").removesuffix(".git")
+    if slug.count("/") != 1:
+        return None
+    r = subprocess.run(["gh", "api", f"repos/{slug}/commits/{sha}/check-runs?check_name={CHECK_BAT_BUOC}",
+                        "--jq", "[.check_runs[] | (.conclusion // .status)] | join(\",\")"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+    if r.returncode != 0:
+        return None
+    return r.stdout.strip()
+
+
+def _bang_ke_that(goc: Path) -> Dict[str, str]:
+    """{đường-dẫn: blob-sha} của mọi tệp git theo dõi trong VUNG_KHOA, trừ tệp của bản khoá."""
+    ra: Dict[str, str] = {}
+    for dong in _git(goc, "ls-files", "-s", "--", *VUNG_KHOA).splitlines():
+        meta, _, duong = dong.partition("\t")
+        phan = meta.split()
+        if len(phan) >= 2 and duong and not la_tep_khoa(duong):
+            ra[duong] = phan[1]
+    return ra
+
+
+def nguon_that() -> Nguon:
+    return {"lop_he": _lop_he_that, "tieu_chuan": _tieu_chuan_that, "nguyen_tac": _nguyen_tac_that,
+            "capa_he": _capa_he_that, "dot_bien": _dot_bien_that, "agent": _agent_that, "git": _git_that,
+            "ci": _ci_that, "bang_ke": _bang_ke_that}
+
+
+# ═════════════════════════════════ tám điều kiện ═══════════════════════════════════════════════
+def dieu_kien_lop_he(lh: Dict[str, Any]) -> Dict[str, Any]:
+    """🤖 cần sửa ⇒ 🔴 · 👤 chờ bác sĩ ⇒ 🔴 (chưa hoàn thiện) · chưa đo được ⇒ ⚪ · còn lại 🟢."""
+    viec_he, nguoi, chua = (list(lh.get(k) or []) for k in ("viec_he", "viec_nguoi", "khong_do"))
+    ct = [f"🤖 {v.get('mo_ta')} — `{v.get('lenh')}`" for v in viec_he]
+    ct += [f"👤 {v.get('mo_ta')} — `{v.get('lenh')}`" for v in nguoi]
+    ct += [f"⚪ {v.get('mo_ta')}" for v in chua]
+    tom = lh.get("tom_tat") or {}
+    if not tom:
+        return _do("lop_he", CHUA_DO_TT, ct + ["không có lớp hệ nào được đo"])
+    tt = DO if (viec_he or nguoi) else (CHUA_DO_TT if chua else XANH)
+    tom_dong = [f"{v.get('ten')}: 🟢 {v.get('dat', 0)} · 🤖 {v.get('can_sua', 0)} · 👤 {v.get('cho_bac_si', 0)} · "
+                f"⚪ {v.get('chua_do', 0)}" for v in tom.values() if isinstance(v, dict)]
+    return _do("lop_he", tt, ct, tom_tat=tom_dong)
+
+
+def dieu_kien_tieu_chuan(tc: Dict[str, Any]) -> Dict[str, Any]:
+    t = tc.get("tong") or {}
+    dong = (f"agent {t.get('agent_dat')}/{t.get('agent')} · điều phối {t.get('dieu_phoi_dat')}/{t.get('dieu_phoi')} · "
+            f"công cụ {t.get('cong_cu_dat')}/{t.get('cong_cu')}")
+    if tc.get("dat") is True:
+        return _do("tieu_chuan", XANH, [dong])
+    loi = [d.strip() for d in str(tc.get("bao_cao") or "").splitlines() if "❌" in d][:12]
+    return _do("tieu_chuan", DO, [dong] + loi)
+
+
+def dieu_kien_nguyen_tac(nt: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if nt is None:
+        return _do("nguyen_tac", CHUA_DO_TT,
+                   ["không thấy repo gốc (tools/khoa_nguyen_tac.py) — đặt EBM_WORKSPACE_ROOT"])
+    kq, khoa, kdd = nt["kq"], nt["KHOA"], nt["KDD"]
+    bo = list(kq.get("bo") or [])
+    if not bo:
+        return _do("nguyen_tac", CHUA_DO_TT, ["danh mục bộ nguyên tắc rỗng"])
+    chua_khoa = [b for b in bo if b.get("trang_thai") != khoa]
+    ct = [f"{b.get('ma')} {b.get('trang_thai')}: {'; '.join(map(str, b.get('ghi_chu') or []))[:160]}"
+          for b in chua_khoa]
+    ct += [f"sổ duyệt: {x}" for x in kq.get("loi_so") or []]
+    # Dự thảo chưa duyệt · đổi sau duyệt · lệch nguyên văn · sổ duyệt hỏng ⇒ 🔴; chỉ «không đo được» ⇒ ⚪.
+    if kq.get("co_do") or kq.get("loi_so") or any(b.get("trang_thai") != kdd for b in chua_khoa):
+        return _do("nguyen_tac", DO, ct)
+    if chua_khoa:
+        return _do("nguyen_tac", CHUA_DO_TT, ct)
+    return _do("nguyen_tac", XANH, [f"{len(bo)}/{len(bo)} bộ nguyên tắc đã khoá"])
+
+
+def dieu_kien_capa(ds: List[Dict[str, Any]], kiem: Dict[str, Any]) -> Dict[str, Any]:
+    mo = [c for c in ds if c.get("trang_thai") not in CAPA_XONG]
+    if not isinstance(kiem, dict):
+        return _do("capa_he", CHUA_DO_TT, ["không đọc được kết quả kiểm sổ CAPA"])
+    do_so = [str(x) for x in kiem.get("do") or []]
+    vang = [str(x) for x in kiem.get("vang") or []]
+    ct = [f"{c.get('ma')} {c.get('trang_thai')} (hạn {c.get('han_xu_ly')})" for c in mo]
+    ct += [f"sổ CAPA 🔴: {x}" for x in do_so] + [f"sổ CAPA 🟡: {x}" for x in vang]
+    if mo or do_so:
+        return _do("capa_he", DO, ct)
+    if vang:
+        return _do("capa_he", CHUA_DO_TT, ct)
+    return _do("capa_he", XANH, [f"{len(ds)} CAPA hệ thống, tất cả DONG/HUY"])
+
+
+def dieu_kien_dot_bien(so: int, loi: List[str]) -> Dict[str, Any]:
+    if loi:
+        return _do("dot_bien", DO, loi[:20] + ([f"… +{len(loi) - 20}"] if len(loi) > 20 else []))
+    if so <= 0:
+        return _do("dot_bien", CHUA_DO_TT, ["sổ đột biến rỗng — không có gì chứng minh chốt bắt lỗi"])
+    return _do("dot_bien", XANH, [f"{so} đột biến, không trùng mã, mỗi đoạn «cu» khớp đúng một chỗ"])
+
+
+def dieu_kien_agent(ag: Optional[Dict[str, List[str]]]) -> Dict[str, Any]:
+    if ag is None:
+        return _do("agent", CHUA_DO_TT, ["không thấy repo gốc — không so được bản sao agent với nguồn"])
+    so = int((ag.get("so") or ["0"])[0])
+    ct = [f"lệch byte: {t}" for t in ag.get("lech") or []]
+    ct += [f"không có ở nguồn: {t}" for t in ag.get("thieu_nguon") or []]
+    if ct:
+        return _do("agent", DO, ct)
+    if so == 0:
+        return _do("agent", CHUA_DO_TT, ["không có bản sao agent nào để so"])
+    return _do("agent", XANH, [f"{so}/{so} bản sao agent trùng byte nguồn"])
+
+
+def dieu_kien_git(g: Dict[str, Any]) -> Dict[str, Any]:
+    ct = [f"chưa commit: {d}" for d in (g.get("ban") or [])[:15]]
+    if not g.get("theo_doi"):
+        return _do("git", CHUA_DO_TT if not ct else DO, ct + ["nhánh không theo dõi nhánh nào — khoá phải gắn commit "
+                                                               "đã công bố"])
+    if str(g.get("truoc")) != "0" or str(g.get("sau")) != "0":
+        ct.append(f"HEAD lệch {g.get('theo_doi')}: trước {g.get('truoc')} · sau {g.get('sau')} commit")
+    if ct:
+        return _do("git", DO, ct)
+    return _do("git", XANH, [f"HEAD {str(g.get('head'))[:8]} = {g.get('theo_doi')}, vùng khoá sạch"])
+
+
+def dieu_kien_ci(ket: Optional[str]) -> Dict[str, Any]:
+    if ket is None:
+        return _do("ci", CHUA_DO_TT, ["không tra được GitHub (mạng/gh) — CI chưa đo được"])
+    ds = [k for k in ket.split(",") if k]
+    if not ds:
+        return _do("ci", CHUA_DO_TT, [f"HEAD chưa có check «{CHECK_BAT_BUOC}»"])
+    if all(k == "success" for k in ds):
+        return _do("ci", XANH, [f"«{CHECK_BAT_BUOC}» success"])
+    if any(k in ("failure", "cancelled", "timed_out", "action_required", "startup_failure", "stale") for k in ds):
+        return _do("ci", DO, [f"«{CHECK_BAT_BUOC}»: {ket}"])
+    return _do("ci", CHUA_DO_TT, [f"«{CHECK_BAT_BUOC}» đang chạy: {ket}"])
+
+
+# ═════════════════════════════════ bản khoá + kiểm soát thay đổi ═══════════════════════════════
+def doc_ban_khoa(goc: Path) -> Optional[Dict[str, Any]]:
+    p = Path(goc) / TEP_KHOA
+    return Q.doc_json(p) if p.is_file() else None
+
+
+def doc_bang_ke(goc: Path, so: int) -> Dict[str, str]:
+    p = Path(goc) / THU_MUC_BANG_KE / f"v{so}.tsv"
+    ra: Dict[str, str] = {}
+    for dong in p.read_text(encoding="utf-8").splitlines():
+        if dong and not dong.startswith("#"):
+            duong, _, sha = dong.partition("\t")
+            ra[duong] = sha
+    return ra
+
+
+def bam_bang_ke(bk: Dict[str, str]) -> str:
+    return hashlib.sha256("".join(f"{k}\t{bk[k]}\n" for k in sorted(bk)).encode("utf-8")).hexdigest()
+
+
+def bam_phien_ban(pb: Dict[str, Any]) -> str:
+    return Q.bam(pb)
+
+
+def kiem_thay_doi(goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, Any]:
+    """CHUA_KHOA (chưa khoá) · HONG · SACH (không đổi) · CO_KIEM_SOAT (mọi tệp đổi được phủ) · NGOAI_KIEM_SOAT."""
+    n = nguon or nguon_that()
+    try:
+        bk = doc_ban_khoa(goc)
+    except (OSError, ValueError) as exc:
+        return {"trang_thai": "HONG", "tt": DO, "chi_tiet": [f"bản khoá đọc hỏng: {type(exc).__name__}"]}
+    if bk is None:
+        return {"trang_thai": "CHUA_KHOA", "tt": KAD, "chi_tiet": ["hệ thống chưa có phiên bản khoá nào"]}
+    pbs = bk.get("phien_ban") or []
+    if bk.get("schema") != SCHEMA or not pbs:
+        return {"trang_thai": "HONG", "tt": DO, "chi_tiet": ["bản khoá sai lược đồ hoặc không có phiên bản"]}
+    cuoi = pbs[-1]
+    so = cuoi.get("so")
+    try:
+        cu = doc_bang_ke(goc, int(so))
+    except (OSError, ValueError, TypeError) as exc:
+        return {"trang_thai": "HONG", "tt": DO, "chi_tiet": [f"bảng kê v{so} đọc hỏng: {type(exc).__name__}"]}
+    if bam_bang_ke(cu) != cuoi.get("bam_bang_ke"):
+        return {"trang_thai": "HONG", "tt": DO, "so": so,
+                "chi_tiet": [f"bảng kê v{so} khác băm ghi trong bản khoá — sửa tay bảng kê"]}
+    moi, loi = _goi_nguon("bang_ke", n["bang_ke"], goc)
+    if loi:
+        return {"trang_thai": "CHUA_DO", "tt": CHUA_DO_TT, "so": so, "chi_tiet": loi["chi_tiet"]}
+    doi = sorted({k for k in set(cu) | set(moi) if cu.get(k) != moi.get(k)})
+    if not doi:
+        return {"trang_thai": "SACH", "tt": XANH, "so": so, "doi": [],
+                "chi_tiet": [f"khoá hệ thống v{so} ({cuoi.get('khoa_luc')}): vùng khoá không đổi"]}
+    muc = [m for m in bk.get("thay_doi") or [] if m.get("phien_ban") == so]
+    ngoai = [t for t in doi if not any(fnmatch.fnmatch(t, mau) for m in muc for mau in m.get("tep") or [])]
+    if ngoai:
+        return {"trang_thai": "NGOAI_KIEM_SOAT", "tt": DO, "so": so, "doi": doi, "ngoai": ngoai,
+                "chi_tiet": [f"{len(ngoai)}/{len(doi)} tệp đổi sau khoá hệ thống v{so} KHÔNG có mục kiểm soát thay "
+                             "đổi: " + ", ".join(ngoai[:12]) + (" …" if len(ngoai) > 12 else ""),
+                             "ghi mục: python3 tools/khoa_he_thong.py them-thay-doi --ly-do \"<vì sao>\" "
+                             "--tep \"<mẫu>\" --can-cu pr:<repo#số>"]}
+    return {"trang_thai": "CO_KIEM_SOAT", "tt": XANH, "so": so, "doi": doi,
+            "chi_tiet": [f"{len(doi)} tệp đổi sau khoá v{so}, đều có mục kiểm soát thay đổi ({len(muc)} mục)"]}
+
+
+def them_thay_doi(goc: Path, ly_do: str, mau: List[str], can_cu: List[Dict[str, str]], tac_nhan: Dict[str, str],
+                  capa: Optional[str] = None) -> Dict[str, Any]:
+    """Nối MỘT mục kiểm soát thay đổi vào phiên bản khoá cuối (+ sự kiện THAY_DOI_HE_THONG ở vết kiểm toán hệ)."""
+    loi = Q.kiem_tac_nhan(tac_nhan)
+    if loi:
+        raise ValueError("; ".join(loi))
+    if len(ly_do.strip()) < 10:
+        raise ValueError("lý do thay đổi quá ngắn (≥ 10 ký tự) — ghi vì sao đổi")
+    mau = [m.strip() for m in mau if m and m.strip()]
+    if not mau:
+        raise ValueError("cần ít nhất một mẫu tệp (--tep)")
+    xau = [m for m in mau if m in ("*", "**", "*/*") or not m.split("/")[0].replace("*", "")]
+    if xau:
+        raise ValueError(f"mẫu quá rộng {xau} — phải bắt đầu bằng thư mục cụ thể (vd tools/ten_cong_cu.py)")
+    if not can_cu or any(c.get("loai") not in LOAI_CAN_CU or not str(c.get("gia_tri") or "").strip() for c in can_cu):
+        raise ValueError(f"căn cứ phải dạng loai:giá-trị với loai thuộc {LOAI_CAN_CU}")
+    bk = doc_ban_khoa(goc)
+    if bk is None or not bk.get("phien_ban"):
+        raise ValueError("hệ thống chưa khoá — chưa cần kiểm soát thay đổi")
+    so = bk["phien_ban"][-1]["so"]
+    cu = [m for m in bk.get("thay_doi") or [] if m.get("phien_ban") == so]
+    ma = f"TD-{Q.bay_gio()[:10].replace('-', '')}-v{so}-{len(cu) + 1:02d}"
+    muc = {"ma": ma, "phien_ban": so, "luc": Q.bay_gio(), "ly_do": ly_do.strip(), "tep": mau, "can_cu": can_cu,
+           "capa": capa, "tac_nhan": {"vai": tac_nhan["vai"], "ma": tac_nhan["ma"]}}
+    bk["thay_doi"] = list(bk.get("thay_doi") or []) + [muc]
+    Q.ghi_json(Path(goc) / TEP_KHOA, bk)
+    qd = Q.thu_muc_qms(None, Path(goc))
+    V.ghi_su_kien(qd, LOAI_THAY_DOI, TEP_KHOA, tac_nhan, f"{ma}: {ly_do.strip()[:160]}",
+                  {"ma": ma, "phien_ban": so, "tep": mau})
+    return muc
+
+
+def ghi_khoa(kq: Dict[str, Any], goc: Path, loi_bac_si: str, tac_nhan: Dict[str, str], *,
+             nguon: Optional[Nguon] = None) -> Dict[str, Any]:
+    """Nối MỘT phiên bản khoá hệ thống + bảng kê vN + MỘT sự kiện KHOA_HE_THONG. Từ chối khi kết luận không DAT."""
+    if kq.get("ket") != DAT:
+        raise ValueError(f"kết luận {kq.get('ket')} — chỉ khoá hệ thống khi DAT")
+    loi = Q.kiem_tac_nhan(tac_nhan)
+    if loi:
+        raise ValueError("; ".join(loi))
+    if len(loi_bac_si.strip()) < 10:
+        raise ValueError("cần lời bác sĩ nguyên văn (--loi-bac-si) — khoá hệ thống là quyết định của bác sĩ")
+    td = kq.get("thay_doi") or {}
+    if td.get("tt") == DO:
+        raise ValueError("bản khoá hiện có hỏng hoặc có thay đổi ngoài kiểm soát — xử lý trước, không ghi đè")
+    if td.get("trang_thai") == "SACH":
+        return {"ghi": False, "ly_do": f"khoá v{td.get('so')} còn hiệu lực và vùng khoá không đổi — không ghi thêm"}
+    n = nguon or nguon_that()
+    bk_moi = n["bang_ke"](goc)
+    if not bk_moi:
+        raise ValueError("bảng kê rỗng — không khoá được hệ không có tệp")
+    bk = doc_ban_khoa(goc) or {"schema": SCHEMA, "phien_ban": [], "thay_doi": []}
+    so = len(bk.get("phien_ban") or []) + 1
+    p_bk = Path(goc) / THU_MUC_BANG_KE / f"v{so}.tsv"
+    p_bk.parent.mkdir(parents=True, exist_ok=True)
+    noi = "".join(f"{k}\t{bk_moi[k]}\n" for k in sorted(bk_moi))
+    p_bk.write_text(f"# bảng kê khoá hệ thống v{so} — đường-dẫn<TAB>blob-sha (git ls-files -s)\n" + noi,
+                    encoding="utf-8", newline="\n")
+    pb = {"so": so, "khoa_luc": Q.bay_gio(), "commit": kq.get("head"), "theo_doi": kq.get("theo_doi"),
+          "vung": list(VUNG_KHOA), "so_tep": len(bk_moi), "bam_bang_ke": bam_bang_ke(bk_moi),
+          "dieu_kien": {k: v["tt"] for k, v in kq["dieu_kien"].items()}, "bam_danh_gia": kq["bam"],
+          "loi_bac_si": loi_bac_si.strip(), "tac_nhan": {"vai": tac_nhan["vai"], "ma": tac_nhan["ma"]},
+          "thay_the": (so - 1) if so > 1 else None}
+    bk["phien_ban"] = list(bk.get("phien_ban") or []) + [pb]
+    bk.setdefault("thay_doi", [])
+    Q.ghi_json(Path(goc) / TEP_KHOA, bk)
+    V.ghi_su_kien(Q.thu_muc_qms(None, Path(goc)), LOAI_SU_KIEN, TEP_KHOA, tac_nhan,
+                  f"khoá hệ thống nghiên cứu v{so}: tám điều kiện 🟢, {len(bk_moi)} tệp vùng khoá",
+                  {"phien_ban": so, "bam_phien_ban": bam_phien_ban(pb), "bam_bang_ke": pb["bam_bang_ke"],
+                   "commit": pb["commit"]})
+    return {"ghi": True, "phien_ban": so, "tep": [TEP_KHOA, p_bk.relative_to(goc).as_posix()]}
+
+
+# ═════════════════════════════════ đánh giá ════════════════════════════════════════════════════
+def danh_gia(goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, Any]:
+    n = nguon or nguon_that()
+    goc = Path(goc)
+    dk: Dict[str, Dict[str, Any]] = {}
+
+    v, loi = _goi_nguon("lop_he", n["lop_he"], goc)
+    dk["lop_he"] = loi or dieu_kien_lop_he(v)
+    v, loi = _goi_nguon("tieu_chuan", n["tieu_chuan"], goc)
+    dk["tieu_chuan"] = loi or dieu_kien_tieu_chuan(v)
+    v, loi = _goi_nguon("nguyen_tac", n["nguyen_tac"], goc)
+    dk["nguyen_tac"] = loi or dieu_kien_nguyen_tac(v)
+    v, loi = _goi_nguon("capa_he", n["capa_he"], goc)
+    dk["capa_he"] = loi or dieu_kien_capa(*v)
+    v, loi = _goi_nguon("dot_bien", n["dot_bien"], goc)
+    dk["dot_bien"] = loi or dieu_kien_dot_bien(*v)
+    v, loi = _goi_nguon("agent", n["agent"], goc)
+    dk["agent"] = loi or dieu_kien_agent(v)
+    g, loi = _goi_nguon("git", n["git"], goc)
+    dk["git"] = loi or dieu_kien_git(g)
+    head = (g or {}).get("head")
+    if head:
+        v, loi = _goi_nguon("ci", n["ci"], goc, head)
+        dk["ci"] = loi or dieu_kien_ci(v)
+    else:
+        dk["ci"] = _do("ci", CHUA_DO_TT, ["không biết HEAD — không tra được CI"])
+    td = kiem_thay_doi(goc, nguon=n)
+
+    tts = [x["tt"] for x in dk.values()] + ([td["tt"]] if td["tt"] != KAD else [])
+    ket = CHUA_DAT if DO in tts else (CHUA_DO if CHUA_DO_TT in tts else DAT)
+    kq = {"schema": SCHEMA, "luc": Q.bay_gio(), "ket": ket, "head": head, "theo_doi": (g or {}).get("theo_doi"),
+          "dieu_kien": dk, "thay_doi": td,
+          "luu_y": "Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. Cần bác sĩ kiểm chứng."}
+    kq["bam"] = Q.bam({k: kq[k] for k in ("ket", "head", "dieu_kien", "thay_doi")})
+    return kq
+
+
+def in_bao_cao(kq: Dict[str, Any], toi_da: int = 10) -> str:
+    d = [f"KHOÁ HỆ THỐNG NGHIÊN CỨU (Research Lock) — {BIEU_TUONG[kq['ket']]} {kq['ket']}"]
+    for k, ten in DIEU_KIEN:
+        x = kq["dieu_kien"][k]
+        d.append(f"{BIEU_TUONG[x['tt']]} {ten}")
+        for c in x.get("tom_tat") or []:
+            d.append(f"    · {c}")
+        ct = x.get("chi_tiet") or []
+        for c in ct[:toi_da]:
+            d.append(f"    • {c[:240]}")
+        if len(ct) > toi_da:
+            d.append(f"    … +{len(ct) - toi_da} dòng (--json để xem đủ)")
+    td = kq["thay_doi"]
+    d.append(f"{BIEU_TUONG[td['tt']]} Kiểm soát thay đổi sau khoá: {td['trang_thai']} — {'; '.join(td['chi_tiet'])}")
+    if kq.get("de_tai"):
+        d.append("Đối chiếu tiến độ đề tài (KHÔNG tính vào kết luận khoá hệ thống):")
+        for s in kq["de_tai"]:
+            d.append(f"    {BIEU_TUONG.get(s.get('ket'), '?')} {s.get('study')}: {s.get('ket')}")
+    d.append("⚪ không bao giờ là đạt. Chỉ đọc — không ký, không đổi gate_params, không đổi nguyên tắc đã khoá. "
+             "Cần bác sĩ kiểm chứng.")
+    return "\n".join(d)
+
+
+def _de_tai(goc: Path) -> List[Dict[str, Any]]:
+    import khoa_de_tai as KDT  # noqa: PLC0415
+
+    return [{"study": s, "ket": KDT.danh_gia(s, goc)["ket"]} for s in KDT._de_tai_that(goc)]
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    Q.ep_utf8()
+    ap = argparse.ArgumentParser(description="Khoá hệ thống nghiên cứu (Research Lock) — tám điều kiện + kiểm soát "
+                                             "thay đổi sau khoá.")
+    ap.add_argument("lenh", nargs="?", default="kiem", choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi"))
+    ap.add_argument("--goc", default=str(BASE), help="repo y khoa (mặc định repo này)")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--kem-de-tai", action="store_true", help="in kèm kết luận khoá đề tài (không tính vào kết luận)")
+    ap.add_argument("--loi-bac-si", default="", help="ghi: lời bác sĩ NGUYÊN VĂN cho lần khoá này")
+    ap.add_argument("--ly-do", default="", help="them-thay-doi: vì sao đổi")
+    ap.add_argument("--tep", action="append", default=[], help="them-thay-doi: mẫu tệp (fnmatch), lặp được")
+    ap.add_argument("--can-cu", action="append", default=[], help="them-thay-doi: loai:giá-trị, lặp được")
+    ap.add_argument("--capa", default=None, help="them-thay-doi: mã CAPA liên quan (nếu có)")
+    ap.add_argument("--vai", default="he_thong")
+    ap.add_argument("--ma", default="khoa_he_thong")
+    a = ap.parse_args(argv)
+    goc = Path(a.goc)
+    if not (goc / "tools").is_dir():
+        print(f"--goc không phải repo y khoa: {goc}", file=sys.stderr)
+        return 3
+    tn = {"vai": a.vai, "ma": a.ma}
+
+    if a.lenh == "them-thay-doi":
+        cc = []
+        for c in a.can_cu:
+            loai, _, gt = c.partition(":")
+            cc.append({"loai": loai.strip(), "gia_tri": gt.strip()})
+        try:
+            muc = them_thay_doi(goc, a.ly_do, a.tep, cc, tn, a.capa)
+        except ValueError as exc:
+            print(f"không ghi — {exc}", file=sys.stderr)
+            return 3
+        print(json.dumps(muc, ensure_ascii=False, indent=1) if a.json
+              else f"✍️ đã ghi {muc['ma']} ({', '.join(muc['tep'])})")
+        return 0
+
+    if a.lenh == "kiem-thay-doi":
+        td = kiem_thay_doi(goc)
+        print(json.dumps(td, ensure_ascii=False, indent=1) if a.json
+              else f"{BIEU_TUONG[td['tt']]} {td['trang_thai']} — {'; '.join(td['chi_tiet'])}")
+        return 1 if td["tt"] == DO else (2 if td["tt"] == CHUA_DO_TT else 0)
+
+    kq = danh_gia(goc)
+    if a.kem_de_tai:
+        v, loi = _goi_nguon("de_tai", _de_tai, goc)
+        kq["de_tai"] = v if loi is None else [{"study": "?", "ket": CHUA_DO, "loi": loi["chi_tiet"]}]
+    ghi_kq: Optional[Dict[str, Any]] = None
+    if a.lenh == "ghi":
+        try:
+            ghi_kq = ghi_khoa(kq, goc, a.loi_bac_si, tn)
+        except ValueError as exc:
+            ghi_kq = {"ghi": False, "ly_do": str(exc)}
+    print(json.dumps(kq, ensure_ascii=False, indent=1, default=str) if a.json else in_bao_cao(kq))
+    if ghi_kq is not None:
+        print(("✍️ đã ghi khoá hệ thống v{phien_ban}: {tep}".format(**ghi_kq) if ghi_kq.get("ghi")
+               else f"không ghi khoá — {ghi_kq.get('ly_do')}"), file=sys.stderr if a.json else sys.stdout)
+        if not ghi_kq.get("ghi") and kq["ket"] == DAT:
+            return 3
+    return MA_THOAT[kq["ket"]]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

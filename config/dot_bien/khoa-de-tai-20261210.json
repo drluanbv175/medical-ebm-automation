@@ -140,8 +140,8 @@
    "ma": "KDT-LOAI-SU-KIEN",
    "chot": "[khoá đề tài] vết kiểm toán nhận loại sự kiện KHOA_DE_TAI",
    "tep": "tools/vet_kiem_toan.py",
-   "cu": "    \"KHOA_DE_TAI\",\n)",
-   "moi": ")",
+   "cu": "    \"KHOA_DE_TAI\",\n    # 10/12/2026 — khoá HỆ THỐNG",
+   "moi": "    # 10/12/2026 — khoá HỆ THỐNG",
    "test": "tests/test_khoa_de_tai_20261210.py"
   }
  ]

@@ -124,6 +124,7 @@ Phân công máy đọc ở `config/phan_cong_cong_cu.json` (repo y khoa), đo C
 - Công cụ `tools/trial_registry.py` (chủ) — tra sổ đăng ký ClinicalTrials.gov (G0 + G2); chốt kiểm `tools/g0_quality_gate.py`; nguyên tắc: trung thực–minh bạch · câu hỏi giá trị.
 - Công cụ `tools/g0_quality_gate.py` (dùng phụ) — bộ chấm cổng G0 đo đầu ra nhiệm vụ G0-T4 của agent này: tự chấm trước khi trả, tiêu chí đỏ thì sửa tại nguồn (chủ `dieu-phoi-g0`); nguyên tắc: đạt chuẩn định trước · câu hỏi giá trị.
 - Công cụ `tools/ban_do_chung_cu.py` (dùng phụ, 08/12/2026) — bản đồ chứng cứ của `tong-quan-y-van`: ô `TRONG_TAP_TIM`/`CHI_GIAN_TIEP` là ỨNG VIÊN khoảng trống cho G0-T4, phát biểu kèm phạm vi «trong tập tìm G0» (White 2020, PMID 37016607); không dùng ô trống làm bằng chứng «chưa ai nghiên cứu».
+- Công cụ `tools/engine_khoang_trong.py` (chủ, 10/12/2026) — chấm tính mới KT1–KT5 từ bảng G0-T3/T4 đã có (`python3 tools/engine_khoang_trong.py diem --study <mã>`); nguồn chỉ lấy được một phần thì phải ghi chú trạng thái nguồn, thiếu ghi chú ⇒ KT5 trượt. Lệnh `ai` mặc định CHẠY KHÔ (in ước tính chi phí); gọi Claude API (`--goi-api`) chỉ khi bác sĩ duyệt trong chat, đầu ra AI là ỨNG VIÊN phải đối chiếu PMID/DOI. Chốt kiểm `tests/test_engine_yc17_20261210.py`; nguyên tắc: bằng chứng · minh bạch · khách quan.
 
 ## BƯỚC TỰ KIỂM — trước khi trả đầu ra
 
