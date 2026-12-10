@@ -4990,7 +4990,9 @@ def _tong_quan_o(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]
                                "Tổng quan chỉ gồm người suy tim lúc đầu",
                                "Tổng quan gộp chung nghiên cứu quan sát với thử nghiệm mà không tách được"],
         "information_sources": ["PubMed/MEDLINE", "Embase", "Cochrane Database of Systematic Reviews",
-                                "Epistemonikos", "PROSPERO"],
+                                "Epistemonikos", "PROSPERO",
+                                "Tài liệu xám: báo cáo đánh giá công nghệ y tế (HTA) và danh mục tham khảo của các "
+                                "tổng quan đưa vào"],
         "search_strategy": ("Chiến lược tìm kết hợp MeSH và từ khoá cho thuốc ức chế SGLT2, ĐTĐ típ 2 và bộ lọc tổng "
                             "quan hệ thống/phân tích gộp; báo cáo theo PRISMA-S"),
         "study_selection_process": ("Hai người sàng lọc độc lập tiêu đề–tóm tắt rồi toàn văn các tổng quan; bất đồng "
@@ -5098,11 +5100,15 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
              "lợi ích tương tự dù có hay không tiền sử suy tim (PMID 30424892). Kết cục khác nhau (gộp so với riêng "
              "nhập viện vì suy tim); tác giả " + HS._KC_TRUNG + ". Ba tổng quan đưa vào cho kết luận cùng chiều; "
              "khác biệt về độ chính xác giữa các tổng quan chủ yếu do tổng quan tìm muộn hơn có thêm thử nghiệm."),
+            # PRISMA 2020 mục 23c (hạn chế của CHÍNH quy trình tổng quan, cùng đoạn) và PRIOR 2022 mục 22a (khác biệt
+            # giữa các tổng quan) — đoạn này vào §5 Hạn chế của Bàn luận bản thảo
             ("Điểm mạnh: tái phân tích trên thử nghiệm gốc duy nhất nên không đếm trùng người tham gia, đo chồng lấn "
              "bằng ma trận trích dẫn và CCA, hai người đánh giá AMSTAR 2 độc lập, kiểm chéo R (metafor) và SPSS khớp. "
-             "Hạn chế: tổng quan ô chỉ phủ thử nghiệm mà các tổng quan đã tìm được — thử nghiệm công bố sau lần tìm "
-             "của tổng quan mới nhất không có mặt; nguy cơ sai lệch của thử nghiệm gốc phần lớn lấy từ các tổng quan; "
-             "mức chồng lấn cao làm các tổng quan không phải nguồn chứng cứ độc lập."),
+             "Hạn chế của quy trình tổng quan này: chiến lược tìm kiếm nhắm tới tổng quan hệ thống nên chỉ phủ thử "
+             "nghiệm mà các tổng quan đã tìm được — thử nghiệm công bố sau lần tìm của tổng quan mới nhất không có "
+             "mặt; nguy cơ sai lệch của thử nghiệm gốc phần lớn lấy từ các tổng quan; mức chồng lấn cao làm các tổng "
+             "quan không phải nguồn chứng cứ độc lập. Ba tổng quan cho kết luận cùng chiều; khác biệt về độ chính xác "
+             "giữa các tổng quan chủ yếu do tổng quan tìm muộn hơn có thêm thử nghiệm."),
             ("Hàm ý cho thực hành: chứng cứ tổng hợp từ các tổng quan ủng hộ cân nhắc SGLT2i ở người đái tháo đường "
              "típ 2 có nguy cơ tim mạch để giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: cập nhật "
              "khi có tổng quan mới và đánh giá lại mức chắc chắn GRADE cho từng kết cục."),
