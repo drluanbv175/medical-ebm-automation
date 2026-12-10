@@ -145,7 +145,10 @@ def test_ten_va_pmid_bien_the_moi_bi_bat():
 
 
 def test_danh_muc_khong_nap_duoc_la_chua_do():
-    kq = LQ.do_q8(SO_THAT, nap=_nap_gia(tieu_chi_ban_thao=ImportError("x")))
+    # Sổ có một mẫu không khớp tên nào: khi danh mục thiếu, KHÔNG được suy «mất chốt» từ dữ liệu thiếu.
+    so = copy.deepcopy(SO_THAT)
+    so["chuan"].append({"ma": "CHET-1", "khop_thi_hanh": "XYZ-9999"})
+    kq = LQ.do_q8(so, nap=_nap_gia(tieu_chi_ban_thao=ImportError("x")))
     assert kq["trang_thai"] == LQ.KHONG_DO
     assert not any("mất chốt" in x for x in kq["chi_tiet"])
 
@@ -154,7 +157,9 @@ def test_cong_khai_chuan_thi_hanh_co_nguon():
     """G1/G7 khai chuẩn thi hành trong STANDARDS_BASIS, mỗi mục truy được nguồn — Q1 và Q6 đạt trên mã thật."""
     for q in (LQ.do_q1(), LQ.do_q6(SO_THAT)):
         assert q["trang_thai"] == LQ.DAT, q["chi_tiet"]
-    g1 = {x["standard"] for x in importlib.import_module("g1_quality_gate")._STANDARDS_BASIS}
-    g7 = {x["standard"] for x in importlib.import_module("g7_quality_gate")._STANDARDS_BASIS}
+    ds1 = [x["standard"] for x in importlib.import_module("g1_quality_gate")._STANDARDS_BASIS]
+    ds7 = [x["standard"] for x in importlib.import_module("g7_quality_gate")._STANDARDS_BASIS]
+    assert len(ds1) == len(set(ds1)) and len(ds7) == len(set(ds7)), "một chuẩn khai hai lần trong STANDARDS_BASIS"
+    g1, g7 = set(ds1), set(ds7)
     assert {"PRISMA-P 2015", "RoB 2 (2019)", "QUADAS-3 (2026)", "SPIRIT-AI 2020"} <= g1
     assert {"CONSORT-AI 2020", "COREQ 2007", "PRIOR 2022"} <= g7 and "SPIRIT-AI 2020" not in g7

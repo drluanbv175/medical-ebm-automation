@@ -1,47 +1,125 @@
 {
  "ghi_chu": "Q8 lớp quy chuẩn (10/12/2026) — chuẩn mã THI HÀNH ↔ sổ quy chuẩn khép kín (bác sĩ: «Hãy đảm bảo hệ thống đã đạt tất cả các tiêu chuẩn quốc tế cho nghiên cứu y khoa»). Mỗi đột biến làm chốt Q8 đỏ đúng chỗ trong tests/test_lop_quy_chuan_q8_20261210.py.",
  "dot_bien": [
-  {"ma": "Q8-PMID-TRUNG", "chot": "[Q8] mỗi PMID thuộc đúng một chuẩn trong sổ", "tep": "tools/lop_quy_chuan.py",
-   "cu": "    for p, ds in sorted(chu_pmid.items()):\n        if len(ds) > 1:", "moi": "    for p, ds in sorted(chu_pmid.items()):\n        if len(ds) > 99:",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-MAU-RONG", "chot": "[Q8] tên có phiên bản khớp đúng một chuẩn (mẫu quá rộng ⇒ lỗi)", "tep": "tools/lop_quy_chuan.py",
-   "cu": "        elif len(ds) > 1:\n            loi.append(f\"«{t}» ({noi[0]}) khớp", "moi": "        elif len(ds) > 99:\n            loi.append(f\"«{t}» ({noi[0]}) khớp",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-KHOP-TRON", "chot": "[Q8] khớp TRỌN tên (fullmatch), không khớp một phần", "tep": "tools/lop_quy_chuan.py",
-   "cu": "        return [ma for ma, rx in mau if rx.fullmatch(t)]", "moi": "        return [ma for ma, rx in mau if rx.search(t)]",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-TEN-THIEU", "chot": "[Q8] tên thi hành không khớp chuẩn nào ⇒ lỗi", "tep": "tools/lop_quy_chuan.py",
-   "cu": "        if not ds:\n            loi.append(f\"«{t}» được thi hành", "moi": "        if False:\n            loi.append(f\"«{t}» được thi hành",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-PMID-LA", "chot": "[Q8] PMID viện dẫn trong danh mục phải thuộc một chuẩn của sổ", "tep": "tools/lop_quy_chuan.py",
-   "cu": "        if p not in chu_pmid:", "moi": "        if False:",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-MAU-CHET", "chot": "[Q8] mẫu khop_thi_hanh không khớp tên nào ⇒ mất chốt", "tep": "tools/lop_quy_chuan.py",
-   "cu": "            if ma not in dung:", "moi": "            if False:",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-CHUA-DO-KHONG-SUY", "chot": "[Q8] danh mục không nạp được ⇒ không suy «mất chốt»", "tep": "tools/lop_quy_chuan.py",
-   "cu": "    if not th[\"khong_do\"]:\n        for ma, _ in mau:", "moi": "    if True:\n        for ma, _ in mau:",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-CONG-CU-VAN", "chot": "[Q8] công cụ thẩm định nêu trong văn tự do được tách thành token", "tep": "tools/lop_quy_chuan.py",
-   "cu": "    ra += [m.group(1) for m in _RX_CONG_CU.finditer(s)]", "moi": "    ra += []",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-TEN-BIEN-THE", "chot": "[Q8] tên chuẩn báo cáo của biến thể thiết kế được đọc", "tep": "tools/lop_quy_chuan.py",
-   "cu": "                    them(ten, str(x[0]), f\"{noi}[{ma_bt}]\")", "moi": "                    pass",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-PMID-TRAN", "chot": "[Q8] PMID trần ở vị trí PMID của bộ nguồn được đọc", "tep": "tools/lop_quy_chuan.py",
-   "cu": "        if _RX_PMID_TRAN.fullmatch(s.strip()):", "moi": "        if False:",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-TRONG-KIEM", "chot": "[Q8] kiem() chạy Q8 cùng Q1–Q7", "tep": "tools/lop_quy_chuan.py",
-   "cu": "do_q6(so, nap), do_q7(so, nguyen_tac), do_q8(so, nap)]", "moi": "do_q6(so, nap), do_q7(so, nguyen_tac)]",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-DANH-MUC-CHUA-DO", "chot": "[Q8] danh mục không đọc được là chưa đo được", "tep": "tools/lop_quy_chuan.py",
-   "cu": "            khong.append(f\"{noi}: không đọc được ({type(e).__name__})\")\n            continue", "moi": "            continue",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-SO-PRISMA-S", "chot": "[Q8 sổ] PRISMA-S chỉ lộ qua PMID — sổ phải giữ PMID 34285662", "tep": "config/lop_quy_chuan.json",
-   "cu": "   \"pmid\": [\n    \"34285662\"\n   ],", "moi": "   \"pmid\": [],",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"},
-  {"ma": "Q8-G1-KHAI", "chot": "[Q8/Q6] G1 khai chuẩn thi hành ở đề cương trong STANDARDS_BASIS", "tep": "tools/g1_quality_gate.py",
-   "cu": "    ('PRISMA-P 2015', '25554246', '10.1186/2046-4053-4-1',", "moi": "    ('PRISMA-P 2015 (bỏ)', '25554246', '10.1186/2046-4053-4-1',",
-   "test": "tests/test_lop_quy_chuan_q8_20261210.py"}
+  {
+   "ma": "Q8-PMID-TRUNG",
+   "chot": "[Q8] mỗi PMID thuộc đúng một chuẩn trong sổ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "    for p, ds in sorted(chu_pmid.items()):\n        if len(ds) > 1:",
+   "moi": "    for p, ds in sorted(chu_pmid.items()):\n        if len(ds) > 99:",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-MAU-RONG",
+   "chot": "[Q8] tên có phiên bản khớp đúng một chuẩn (mẫu quá rộng ⇒ lỗi)",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        elif len(ds) > 1:\n            loi.append(f\"«{t}» ({noi[0]}) khớp",
+   "moi": "        elif len(ds) > 99:\n            loi.append(f\"«{t}» ({noi[0]}) khớp",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-KHOP-TRON",
+   "chot": "[Q8] khớp TRỌN tên (fullmatch), không khớp một phần",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        return [ma for ma, rx in mau if rx.fullmatch(t)]",
+   "moi": "        return [ma for ma, rx in mau if rx.search(t)]",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-TEN-THIEU",
+   "chot": "[Q8] tên thi hành không khớp chuẩn nào ⇒ lỗi",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        if not ds:\n            loi.append(f\"«{t}» được thi hành",
+   "moi": "        if False:\n            loi.append(f\"«{t}» được thi hành",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-PMID-LA",
+   "chot": "[Q8] PMID viện dẫn trong danh mục phải thuộc một chuẩn của sổ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        if p not in chu_pmid:",
+   "moi": "        if False:",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-MAU-CHET",
+   "chot": "[Q8] mẫu khop_thi_hanh không khớp tên nào ⇒ mất chốt",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "            if ma not in dung:",
+   "moi": "            if False:",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-CHUA-DO-KHONG-SUY",
+   "chot": "[Q8] danh mục không nạp được ⇒ không suy «mất chốt»",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "    if not th[\"khong_do\"]:\n        for ma, _ in mau:",
+   "moi": "    if True:\n        for ma, _ in mau:",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-CONG-CU-VAN",
+   "chot": "[Q8] công cụ thẩm định nêu trong văn tự do được tách thành token",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "    ra += [m.group(1) for m in _RX_CONG_CU.finditer(s)]",
+   "moi": "    ra += []",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-TEN-BIEN-THE",
+   "chot": "[Q8] tên chuẩn báo cáo của biến thể thiết kế được đọc",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                    them(ten, str(x[0]), f\"{noi}[{ma_bt}]\")",
+   "moi": "                    pass",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-PMID-TRAN",
+   "chot": "[Q8] PMID trần ở vị trí PMID của bộ nguồn được đọc",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "        if _RX_PMID_TRAN.fullmatch(s.strip()):",
+   "moi": "        if False:",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-TRONG-KIEM",
+   "chot": "[Q8] kiem() chạy Q8 cùng Q1–Q7",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "do_q6(so, nap), do_q7(so, nguyen_tac), do_q8(so, nap)]",
+   "moi": "do_q6(so, nap), do_q7(so, nguyen_tac)]",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-DANH-MUC-CHUA-DO",
+   "chot": "[Q8] danh mục không đọc được là chưa đo được",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "            khong.append(f\"{noi}: không đọc được ({type(e).__name__})\")\n            continue",
+   "moi": "            continue",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-SO-PRISMA-S",
+   "chot": "[Q8 sổ] PRISMA-S chỉ lộ qua PMID — sổ phải giữ PMID 34285662",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "   \"pmid\": [\n    \"34285662\"\n   ],",
+   "moi": "   \"pmid\": [],",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-G1-KHAI",
+   "chot": "[Q8/Q6] G1 khai chuẩn thi hành ở đề cương trong STANDARDS_BASIS",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    ('RoB 2 (2019)',",
+   "moi": "    ('RoB 2 (2019) (bỏ)',",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "Q8-G1-TRUNG",
+   "chot": "[Q8/Q6] mỗi chuẩn khai đúng một lần trong STANDARDS_BASIS của G1",
+   "tep": "tools/g1_quality_gate.py",
+   "cu": "    ('SPENT 2019',",
+   "moi": "    ('CENT 2015',",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  }
  ]
 }

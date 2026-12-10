@@ -250,8 +250,6 @@ _CHUAN_THI_HANH_DE_CUONG = (
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('PRISMA-NMA 2015', '26030634', '10.7326/M14-2385',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
-    ('PRISMA-P 2015', '25554246', '10.1186/2046-4053-4-1',
-     'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('JBI 2015 (umbrella reviews)', '26360830', '10.1097/XEB.0000000000000055',
      'chuẩn báo cáo hệ thi hành ở đề cương (K17 · biến thể thiết kế)'),
     ('JBI 2020 (scoping reviews)', '33038124', '10.11124/JBIES-20-00167',
