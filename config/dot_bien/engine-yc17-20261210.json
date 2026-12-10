@@ -1,0 +1,437 @@
+{
+ "ghi_chu": "Mảnh của PR YC-17 (10/12/2026): sáu engine hoàn thiện khung hệ nghiên cứu — engine_cau_hoi, engine_khoang_trong, engine_thiet_ke, prisma_tu_dong, redcap_api, diem_san_sang_cong_bo. Mỗi đột biến phải làm đỏ đúng test của nó.",
+ "dot_bien": [
+  {
+   "ma": "ETK-S-DONG-TU",
+   "chot": "[SMART] mục tiêu không mở đầu bằng động từ cụ thể ⇒ S trượt",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    if not DONG_TU_CU_THE.search(van):",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-M-CONG-CU",
+   "chot": "[SMART] biến nội dung thiếu công cụ đo ⇒ M trượt",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    if thieu_cc:",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-M-BO-BIEN",
+   "chot": "[SMART] biến không có trong bộ biến/sổ phái sinh ⇒ M trượt",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    vang = [str(r.get(\"bien\")) for r in noi_dung if not _co_bien(r.get(\"bien\"), bo_bien, phai_sinh)]",
+   "moi": "    vang = []",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-A-G3",
+   "chot": "[SMART] G3 chưa PASS ⇒ A trượt",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    if not st.startswith(\"PASS_G3\"):",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-A-POWERED",
+   "chot": "[SMART] mục tiêu chính cần kết cục được tính cỡ mẫu",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    if la_chinh and not str(g3p.get(\"powered_for_outcome\") or \"\").strip():",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-T-MOC",
+   "chot": "[SMART] không có mốc thời gian ⇒ T trượt",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    m = MOC_THOI_GIAN.search(van)",
+   "moi": "    m = MOC_THOI_GIAN.search(van) or re.search(r\".\", van)",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-T-KE-THUA",
+   "chot": "[SMART] chỉ kế thừa thời gian khi mục tiêu trước đạt T",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    if THAM_CHIEU_THOI_GIAN.search(van) and truoc_dat_t:",
+   "moi": "    if THAM_CHIEU_THOI_GIAN.search(van):",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-KET-TONG",
+   "chot": "[thiết kế] một chiều trượt ⇒ cả mục tiêu CHƯA ĐẠT",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    if any(k in (CHUA_DAT, O_CHUA_DAT) for k in cac_ket):",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-KHOP-SAP",
+   "chot": "[điểm khớp] SAP phải gọi tên từng mục tiêu",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "        elif re.search(rf\"\\b(MT\\s*{i}|mục tiêu\\s*{i})\\b\", sap, re.IGNORECASE):",
+   "moi": "        elif True:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-KHOP-CHI-DO-DUOC",
+   "chot": "[điểm khớp] điểm chỉ tính trên liên kết đo được",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "        do = [v for v in lk.values() if v[\"ket\"] != O_CHUA_DO]",
+   "moi": "        do = list(lk.values())",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-CONSORT-RCT",
+   "chot": "[CONSORT] thiết kế không phải RCT ⇒ không áp dụng",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "    if (S.canonical_design_code(thiet_ke) or \"\") != \"rct\":",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ETK-CONSORT-BAN-THAO",
+   "chot": "[CONSORT] mục chỉ thuộc chương kết quả/bàn luận ⇒ chấm ở bản thảo",
+   "tep": "tools/engine_thiet_ke.py",
+   "cu": "        if not phan - CHUONG_CHI_BAN_THAO:",
+   "moi": "        if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-PICO-NHAC",
+   "chot": "[PICO] câu hỏi phải nhắc từng thành phần",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "[:4])) if chung",
+   "moi": "[:4])) if True",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-PICO-NA",
+   "chot": "[PICO] so sánh «N/A — lý do» được nhận",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "        if NA.search(gia_tri):",
+   "moi": "        if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-PECO-AP-DUNG",
+   "chot": "[PECO] không có câu hỏi/biến phơi nhiễm ⇒ không áp dụng",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "    return khung == \"peco\" or loai in (\"harm\", \"prognosis\") or bool(_dong_phoi_nhiem(out_dir))",
+   "moi": "    return True",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-PECO-E3",
+   "chot": "[PECO] thiếu mức tham chiếu ⇒ E3 trượt",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "    if not c_van:\n        ch[",
+   "moi": "    if False:\n        ch[",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-PECO-E4-DOAN-HE",
+   "chot": "[PECO] đoàn hệ cần lịch theo dõi",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "if _co(g1.get(\"follow_up_schedule\")) else",
+   "moi": "if True else",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-PECO-DE-CUONG",
+   "chot": "[PECO] E4 đọc cả văn bản đề cương",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "    van_g1 += \" \" + _van_de_cuong(out_dir)",
+   "moi": "    van_g1 += \"\"",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-PECO-E5",
+   "chot": "[PECO] thiếu biến nhiễu ⇒ E5 trượt",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "    if co_hiep_bien or NHIEU.search(van_g1):",
+   "moi": "    if True:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-GOT-TUOI",
+   "chot": "[gọt câu hỏi] quần thể thiếu tuổi/bối cảnh ⇒ GQ-01",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "        thieu = [t for t, mau in ((\"tuổi\", TUOI), (\"bối cảnh\", BOI_CANH)) if not mau.search(p_van)]",
+   "moi": "        thieu = []",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-GOT-SO-SANH",
+   "chot": "[gọt câu hỏi] câu hỏi so sánh thiếu C ⇒ GQ-03",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "    if loai in G0Q._QUESTION_TYPES_CO_GIA_THUYET and c_trong:",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "ECH-GOT-NOVELTY",
+   "chot": "[gọt câu hỏi] tính mới thấp ⇒ GQ-08",
+   "tep": "tools/engine_cau_hoi.py",
+   "cu": "    if muc in (\"cap_nhat\", \"trung_lap\"):",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-KT1",
+   "chot": "[tính mới] mức lạ ⇒ KT1 trượt",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "f\"mức «{muc}»\") if muc in DIEM_MUC",
+   "moi": "f\"mức «{muc}»\") if True",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-KT2",
+   "chot": "[tính mới] «mới hoàn toàn» mâu thuẫn tổng quan nền ⇒ KT2 trượt",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "    if muc == \"moi_hoan_toan\" and (nen or truc_tiep):",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-KT3",
+   "chot": "[tính mới] PMID ngoài tập G0 ⇒ KT3 trượt",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "        ngoai = sorted(nhac - tap)",
+   "moi": "        ngoai = []",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-KT4",
+   "chot": "[tính mới] cần cả đặc trưng lẫn lý do Robinson",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "if loai and ly_do",
+   "moi": "if loai or ly_do",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-KT5-GHI-CHU",
+   "chot": "[tính mới] tra một phần chỉ đạt khi có giải thích",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "    elif chi_partial and str(kt.get(\"ghi_chu_trang_thai_nguon\") or \"\").strip():",
+   "moi": "    elif chi_partial:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-KT5-CHUA-TRA",
+   "chot": "[tính mới] nguồn chưa tra thì ghi chú không cứu",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "    chi_partial = all(tt.get(n) in TRANG_THAI_DU or tt.get(n) == \"partial\" for n in GTH.NGUON_BAT_BUOC)",
+   "moi": "    chi_partial = True",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-AI-NGOAI-TAP",
+   "chot": "[AI khoảng trống] định danh ngoài tập giao ⇒ không xác minh",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "        ngoai = [x for x in dd if x not in hop_le]",
+   "moi": "        ngoai = []",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "EKT-AI-LECH",
+   "chot": "[AI khoảng trống] so bậc tính mới với agent",
+   "tep": "tools/engine_khoang_trong.py",
+   "cu": "        so_sanh = \"khop\" if lech == 0 else (\"gan\" if lech == 1 else \"lech\")",
+   "moi": "        so_sanh = \"khop\"",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-DOI-CHUAN",
+   "chot": "[PRISMA] DOI bỏ tiền tố URL trước khi so",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "    t = re.sub(r\"^(https?://(dx\\.)?doi\\.org/|doi:\\s*)\", \"\", t)",
+   "moi": "    t = t",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-TRUNG-GOP",
+   "chot": "[PRISMA] gộp cụm theo bí danh chung",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "            if k in gap:",
+   "moi": "            if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-TD-NAM",
+   "chot": "[PRISMA] khoá tiêu đề phải kèm năm",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "    return \"td:\" + hashlib.sha1(f\"{t}|{b['nam']}\".encode()).hexdigest()[:12]",
+   "moi": "    return \"td:\" + hashlib.sha1(t.encode()).hexdigest()[:12]",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-THIEU-QD",
+   "chot": "[PRISMA] còn bản ghi chưa quyết định ⇒ CHƯA ĐẠT",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "    elif bi_cat or thieu_sl or thieu_tv or not ban_ghi:",
+   "moi": "    elif bi_cat or not ban_ghi:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-MA-LA",
+   "chot": "[PRISMA] mã sổ không có trong bản ghi ⇒ lỗi sổ",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "        if ma is None:",
+   "moi": "        if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-TRAI-NHAU",
+   "chot": "[PRISMA] hai quyết định trái nhau ⇒ lỗi sổ",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "        if cu is not None and cu[\"quyet_dinh\"] != q:",
+   "moi": "        if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-LY-DO-TV",
+   "chot": "[PRISMA] loại ở toàn văn phải có lý do (mục 16a)",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "        if g == \"toan_van\" and q == \"loai\" and not r[\"ly_do\"]:",
+   "moi": "        if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-RA-KHOI-LUONG",
+   "chot": "[PRISMA] bản ghi đã loại không còn quyết định bước sau",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "            if m in sau:",
+   "moi": "            if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-KHONG-LAY",
+   "chot": "[PRISMA] đếm báo cáo không lấy được toàn văn",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "    khong_lay = [m for m in tim_tv if qd[\"lay_toan_van\"].get(m, {}).get(\"quyet_dinh\") == \"khong_lay_duoc\"]",
+   "moi": "    khong_lay = []",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-GIA-LAP",
+   "chot": "[PRISMA] từ chối nguồn giả lập",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "        if getattr(kh, \"use_mock\", False):",
+   "moi": "        if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "PRS-BI-CAT",
+   "chot": "[PRISMA] tải ít hơn số hit ⇒ bị cắt",
+   "tep": "tools/prisma_tu_dong.py",
+   "cu": "\"bi_cat\": so_hit is not None and len(bg) < so_hit",
+   "moi": "\"bi_cat\": False",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "RC-HTTPS",
+   "chot": "[REDCap] chỉ https (trừ localhost)",
+   "tep": "tools/redcap_api.py",
+   "cu": "    elif p.scheme != \"https\" and p.hostname not in (\"localhost\", \"127.0.0.1\"):",
+   "moi": "    elif False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "RC-TOKEN-32",
+   "chot": "[REDCap] token 32 ký tự hex",
+   "tep": "tools/redcap_api.py",
+   "cu": "    elif not re.fullmatch(r\"[0-9A-Fa-f]{32}\", token):",
+   "moi": "    elif False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "RC-BO-DINH-DANH",
+   "chot": "[REDCap] chỉ xin trường không định danh",
+   "tep": "tools/redcap_api.py",
+   "cu": "                  if t[\"field_name\"] not in dinh_danh and t.get(\"field_type\") != \"descriptive\"]",
+   "moi": "                  if t.get(\"field_type\") != \"descriptive\"]",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "RC-LOT-DINH-DANH",
+   "chot": "[REDCap] bản ghi còn trường định danh ⇒ dừng",
+   "tep": "tools/redcap_api.py",
+   "cu": "        if lot:",
+   "moi": "        if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "RC-4XX",
+   "chot": "[REDCap] lỗi 4xx không thử lại",
+   "tep": "tools/redcap_api.py",
+   "cu": "            if 400 <= ma < 500 and ma != 429:",
+   "moi": "            if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "RC-CHE-TOKEN",
+   "chot": "[REDCap] thông điệp lỗi che token",
+   "tep": "tools/redcap_api.py",
+   "cu": "f\"token {che_token(self._token)}; không thử lại\")",
+   "moi": "f\"token {self._token}; không thử lại\")",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "RC-CHAY-KHO",
+   "chot": "[REDCap] mặc định chạy khô, không mở mạng",
+   "tep": "tools/redcap_api.py",
+   "cu": "    if not a.chay:",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "SS-CHI-DO-DUOC",
+   "chot": "[sẵn sàng công bố] ⚪ không tính vào điểm",
+   "tep": "tools/diem_san_sang_cong_bo.py",
+   "cu": "    do_duoc = [k for k in THANH_PHAN if thanh_phan[k][\"trang_thai\"] != \"CHUA_DO\"]",
+   "moi": "    do_duoc = list(THANH_PHAN)",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "SS-DU-BON",
+   "chot": "[sẵn sàng công bố] SẴN SÀNG chỉ khi đo đủ 4/4",
+   "tep": "tools/diem_san_sang_cong_bo.py",
+   "cu": "    if len(do_duoc) == len(THANH_PHAN) and len(dat) == len(THANH_PHAN):",
+   "moi": "    if len(dat) == len(do_duoc):",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "SS-P1-CHUA-DAT",
+   "chot": "[sẵn sàng công bố] cổng chưa tới/chưa đạt ⇒ P1 CHƯA ĐẠT",
+   "tep": "tools/diem_san_sang_cong_bo.py",
+   "cu": "    if chua:",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "SS-P2-VI-PHAM",
+   "chot": "[sẵn sàng công bố] vi phạm thể lệ/K18 ⇒ P2 CHƯA ĐẠT",
+   "tep": "tools/diem_san_sang_cong_bo.py",
+   "cu": "    if vp:",
+   "moi": "    if False:",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "SS-P3-A12",
+   "chot": "[sẵn sàng công bố] A12 không sạch ⇒ P3 CHƯA ĐẠT",
+   "tep": "tools/diem_san_sang_cong_bo.py",
+   "cu": "    return _kq(\"DAT\", \"A12 sạch, receipt rút bài khớp\") if ok else",
+   "moi": "    return _kq(\"DAT\", \"A12 sạch, receipt rút bài khớp\") if True else",
+   "test": "tests/test_engine_yc17_20261210.py"
+  },
+  {
+   "ma": "SS-P4-PASS",
+   "chot": "[sẵn sàng công bố] G9 phải PASS",
+   "tep": "tools/diem_san_sang_cong_bo.py",
+   "cu": "if st.upper().startswith(\"PASS\")",
+   "moi": "if st",
+   "test": "tests/test_engine_yc17_20261210.py"
+  }
+ ]
+}
