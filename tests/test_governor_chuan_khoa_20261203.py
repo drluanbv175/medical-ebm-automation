@@ -16,6 +16,7 @@ for _p in (str(_TESTS.parent / "tools"), str(_TESTS)):
 
 import chuan_khoa as CK  # noqa: E402
 import governor_nghien_cuu as G  # noqa: E402
+import ho_tro_nam_truc_20261210 as NT5  # noqa: E402
 from test_governor_nghien_cuu_20261201 import ST, Chay, _bdm, _j, _mo_ta  # noqa: E402
 
 GOI = (1, _j(_bdm(goi_ky=("G2",))), "")
@@ -84,8 +85,9 @@ def test_kiem_toan_goi_khong_co_co_ghi():
 
 # ───────────────────────────────────────────────────────────────────────────── chuan_khoa --truoc-ky
 def _tk_cho_nguoi():
-    return {"trang_thai": "DUOC_TRINH", "ly_do_chan": [], "_ket_trach": "AGENT_XONG_CHO_NGUOI",
-            "viec_cua_nguoi": [{"id": "G2-HUMAN-01", "vai": "PI"}]}
+    # Đủ dữ kiện cho trục nam_truc: nguyên tắc chứa G2-HUMAN-01 🟡 «chờ người xác nhận», tiêu chí đó REVIEW.
+    return NT5.tk_dat("G2", cho_nguoi=("G2-HUMAN-01",), trang_thai="DUOC_TRINH", _ket_trach="AGENT_XONG_CHO_NGUOI",
+                      viec_cua_nguoi=[{"id": "G2-HUMAN-01", "vai": "PI"}])
 
 
 def test_truoc_ky_tieu_chi_nguoi_cho_ky_la_ghi_chu():

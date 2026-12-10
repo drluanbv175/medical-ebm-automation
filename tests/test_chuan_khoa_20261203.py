@@ -26,6 +26,9 @@ import governor_nghien_cuu as GOV  # noqa: E402
 import qms_chung as Q  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "tests"))
+import ho_tro_nam_truc_20261210 as NT5  # noqa: E402
+
 ST = "de-tai-chuan-khoa"
 
 
@@ -139,7 +142,8 @@ def _nguon(tk=None, mt=None, ts=None, td=None, loi=None):
     def ba(study, gate, out):
         if loi == "ba_truc":
             raise RuntimeError("hỏng")
-        return (tk or {}).get(gate, {"trang_thai": "DA_XAC_NHAN", "ly_do_chan": [], "_ket_trach": "DAT_TIEU_CHI"})
+        # Kết quả trình ký đủ dữ kiện (màu nguyên tắc + trạng thái tiêu chí) — trục nam_truc đọc chúng.
+        return (tk or {}).get(gate) or NT5.tk_dat(gate)
 
     def ma(study, out):
         if loi == "ma_tran":
@@ -234,7 +238,7 @@ def test_kiem_toan_phan_loai_khoa(tmp_path):
     _so_khoa(tmp_path, {"G0": {"phien_ban_hien_hanh": 1}, "G1": {"mo_boi_capa": "CAPA-7"},
                         "G3": {"phien_ban_hien_hanh": 1}})
     mt = _mt(("tongquan", "kh", "DC-SO-LIEU-TOAN-VAN", "chua_do"), ("sap", "qc", "TN-QC-10", "chua_do"))
-    tk = {"G3": {"trang_thai": "BI_CHAN", "ly_do_chan": ["CAPA CAPA-7 (G1) còn mở"], "_ket_trach": "DAT_TIEU_CHI"}}
+    tk = {"G3": NT5.tk_dat("G3", trang_thai="BI_CHAN", ly_do_chan=["CAPA CAPA-7 (G1) còn mở"])}
     kt = CK.kiem_toan_de_tai(ST, tmp_path, nguon=_nguon(tk=tk, mt=mt),
                              trang_thai=lambda s, o: {"G0": True, "G2": True, "G3": True})
     loai = {x["gate"]: x["loai"] for x in kt["khau"]}

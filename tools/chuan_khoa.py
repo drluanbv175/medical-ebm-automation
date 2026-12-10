@@ -11,7 +11,7 @@ dụng. Lỗi nằm sẵn trong khâu đã khoá, mỗi lỗi lộ ra là một 
 thiếu khâu phân tích) đã ⚪ từ 01/12; chuẩn trích dẫn (toàn văn 18/11, rút bài) chỉ đo ở G10-AUTO-12 ⇒ C1a đổi TLTK
 03/12 chạm G0/G1/G3 đã khoá.
 
-CHUẨN KHOÁ của khâu GN = BỐN TRỤC; mỗi trục trả DAT · CHUA_DAT (🔴) · CHUA_DO (⚪):
+CHUẨN KHOÁ của khâu GN = NĂM TRỤC (bốn trục đo + kiểm cuối năm trục); mỗi trục trả DAT · CHUA_DAT (🔴) · CHUA_DO (⚪):
   ba_truc   — `nguyen_tac_cong.trinh_ky` (tiêu chí bộ chấm · nguyên tắc cổng · QMS). Bỏ ĐÚNG lý do «CAPA <mã> còn mở»
               của CAPA đang mở phiên bản khâu này (khoá lại là bước của chính CAPA đó — không tự chặn mình). Bác sĩ cho
               qua ĐÚNG bộ lý do hiện tại (BAC_SI_CHO_QUA) ⇒ đạt trục này (quyền bác sĩ — P-08).
@@ -25,6 +25,14 @@ CHUẨN KHOÁ của khâu GN = BỐN TRỤC; mỗi trục trả DAT · CHUA_DAT 
               mục · đã rút/có thông báo quan ngại · không lấy được toàn văn mà không được bác sĩ giữ ⇒ CHUA_DAT; chưa có
               kết luận rút bài / kết luận quá hạn / chưa có biên nhận toàn văn / còn làn chưa thử ⇒ CHUA_DO. Đưa luật
               toàn văn (bác sĩ 18/11) và kiểm rút bài về ĐÚNG khâu dùng nguồn, không chờ G10.
+  nam_truc  — KIỂM CUỐI NĂM TRỤC (10/12/2026; bác sĩ: «Một cổng ,một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa
+              được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng
+              tái lập.»): gom phép đo ĐÃ CÓ của khâu vào khoa học · đạo đức · chất lượng · truy vết · tái lập — nguyên
+              tắc cổng theo nhãn «chung» (KH/HL/KQ · DD/TR · CL · TT · TL), nguyên tắc xuyên cổng NTC-XN, tiêu chí
+              bổ sung ở `config/nam_truc_khoa.json` (lấp 10 ô cổng × trục không có nguyên tắc nào gắn nhãn; mỗi
+              dòng nêu chuẩn trong sổ quy chuẩn đã áp dụng cho cổng), ô ma trận của khâu theo cột; QMS → chất lượng,
+              trích dẫn → truy vết, nhất quán → khoa học đi kèm. Trục không có phép đo RIÊNG nào ⇒ ⚪ — khâu không
+              khoá được.
 Kết luận khâu: có 🔴 ⇒ CHUA_DAT; không 🔴 mà có ⚪ ⇒ CHUA_DO; còn lại DAT. Phép đo hỏng ⇒ ⚪ của trục đó, không bao giờ
 xanh. Chỉ DAT mới được khoá (`so_khoa chup` gọi `danh_gia` trước khi ghi khoá — bước 2).
 
@@ -63,9 +71,10 @@ import qms_chung as Q  # noqa: E402
 
 BASE = Path(__file__).resolve().parents[1]
 DAT, CHUA_DAT, CHUA_DO = "DAT", "CHUA_DAT", "CHUA_DO"
-TRUC = ("ba_truc", "ma_tran", "nhat_quan", "trich_dan")
+TRUC = ("ba_truc", "ma_tran", "nhat_quan", "trich_dan", "nam_truc")
 TEN_TRUC = {"ba_truc": "ba trục cổng (tiêu chí · nguyên tắc · QMS)", "ma_tran": "ma trận 8 nguyên tắc",
-            "nhat_quan": "nhất quán xuyên cổng", "trich_dan": "trích dẫn (toàn văn · rút bài · loại bỏ)"}
+            "nhat_quan": "nhất quán xuyên cổng", "trich_dan": "trích dẫn (toàn văn · rút bài · loại bỏ)",
+            "nam_truc": "kiểm cuối năm trục (khoa học · đạo đức · chất lượng · truy vết · tái lập)"}
 BIEU_TUONG = {DAT: "🟢", CHUA_DAT: "🔴", CHUA_DO: "⚪"}
 TEP_BAO_CAO = "KIEM_TOAN_KHOA.json"
 SCHEMA_BAO_CAO = "chuan_khoa/kiem_toan/v1"
@@ -348,6 +357,181 @@ def in_trich_dan_moi_khau(kq: Dict[str, Any]) -> str:
     return "\n".join(dong)
 
 
+# ───────────────────────────────────────────────────────────────────────────── trục 5: kiểm cuối năm trục (10/12/2026)
+# Bác sĩ 10/12/2026 (nguyên văn): «Một cổng ,một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa được khoá sau khi
+# vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng tái lập.» Trục này gom các
+# phép đo ĐÃ CÓ của khâu vào năm trục; trục không có phép đo RIÊNG nào áp dụng cho khâu ⇒ ⚪ (không khoá được).
+NAM_TRUC: Tuple[Tuple[str, str], ...] = (("khoa_hoc", "Tính khoa học"), ("dao_duc", "Đạo đức"),
+                                         ("chat_luong", "Chất lượng"), ("truy_vet", "Truy vết"),
+                                         ("tai_lap", "Khả năng tái lập"))
+# Cột ma trận 8 nguyên tắc của từng trục — CÙNG định nghĩa với `khoa_de_tai.COT_MA_TRAN` (test giữ hai bảng khớp).
+COT_CUA_TRUC: Dict[str, Tuple[str, ...]] = {
+    "khoa_hoc": ("khoa_hoc", "hop_le_tin_cay", "khach_quan"),
+    "dao_duc": ("dao_duc", "ton_trong"),
+    "chat_luong": ("kiem_soat_cl",),
+    "truy_vet": ("trung_thuc",),
+    "tai_lap": ("tai_lap",),
+}
+# Nhãn «chung» của nguyên tắc cổng (config/nguyen_tac_cong.json::nguyen_tac_chung) ↔ cột ma trận cùng nghĩa.
+COT_CUA_NHAN: Dict[str, str] = {"KH": "khoa_hoc", "HL": "hop_le_tin_cay", "KQ": "khach_quan", "DD": "dao_duc",
+                                "TR": "ton_trong", "CL": "kiem_soat_cl", "TT": "trung_thuc", "TL": "tai_lap"}
+TEP_NAM_TRUC = BASE / "config" / "nam_truc_khoa.json"
+SCHEMA_NAM_TRUC = "nam_truc_khoa/v1"
+_MAU_NT = {"🟢": "dat", "🔴": "do", "⚪": "chua_do"}
+_MAU_MT = {"xanh": "dat", "do": "do", "chua_do": "chua_do", "khong_ap_dung": "kad"}
+
+
+def truc_cua_nhan(nhan: str) -> Optional[str]:
+    cot = COT_CUA_NHAN.get(nhan)
+    return next((t for t, ds in COT_CUA_TRUC.items() if cot in ds), None)
+
+
+def doc_nam_truc(tep: Path = TEP_NAM_TRUC) -> Dict[str, Any]:
+    d = Q.doc_json(tep)
+    if d.get("schema") != SCHEMA_NAM_TRUC:
+        raise ValueError(f"{tep}: schema phải là {SCHEMA_NAM_TRUC}")
+    return d
+
+
+def _tt_tieu_chi(ma: str, st: Optional[str], co_dieu_kien: Sequence[str]) -> Tuple[str, str]:
+    """Trạng thái MỘT tiêu chí bộ chấm ⇒ (dat · do · chua_do · cho_nguoi · kad, ghi chú)."""
+    if st == "PASS":
+        return "dat", "đạt"
+    if st == "BLOCK":
+        return "do", "CHẶN"
+    if st == "REVIEW":
+        return ("cho_nguoi", "chờ người xác nhận") if "-HUMAN-" in ma else ("do", "cần xem")
+    if st is None and ma in co_dieu_kien:
+        return "kad", "không áp dụng (tiêu chí có điều kiện)"
+    return "chua_do", f"bộ chấm chưa phát tiêu chí ({st!r}) — chưa đo được"
+
+
+def _nguon_nam_truc(gate: str, tk: Any, mt: Any, truc_khac: Dict[str, TrucKq], ntc: Dict[str, Any],
+                    cau_hinh: Dict[str, Any], co_dieu_kien: Sequence[str]) -> Dict[str, List[Dict[str, Any]]]:
+    """Mọi phép đo của khâu, xếp theo trục. `rieng=True` = phép đo đo ĐÚNG trục (nguyên tắc gắn nhãn, tiêu chí bổ sung,
+    ô ma trận) — chỉ loại này tính là «trục có phép đo»; ba trục còn lại của chuẩn khoá đi kèm, không tính phủ."""
+    nguon: Dict[str, List[Dict[str, Any]]] = {t: [] for t, _ in NAM_TRUC}
+
+    def them(truc: Optional[str], ten: str, tt: str, ghi: str, rieng: bool = True, phan_chieu: bool = True) -> None:
+        if truc in nguon:
+            nguon[truc].append({"nguon": ten, "tt": tt, "ghi": ghi[:200], "rieng": rieng, "phan_chieu": phan_chieu})
+
+    tk = tk if isinstance(tk, dict) else {}
+    mau_nt = {n.get("ma"): n for n in tk.get("nguyen_tac") or [] if isinstance(n, dict)}
+    for nt in list(((ntc.get("cong") or {}).get(gate)) or []):
+        n = mau_nt.get(nt["ma"])
+        pc = n is not None  # màu nguyên tắc đã nằm trong lý do của trục ba_truc; thiếu hẳn kết quả là phát hiện MỚI
+        if n is None:
+            tt, ghi = "chua_do", "chưa có kết quả chấm nguyên tắc"
+        elif n.get("mau") == "🟡":
+            tt = "cho_nguoi" if str(n.get("ly_do") or "").startswith("chờ người xác nhận") else "do"
+            ghi = str(n.get("ly_do") or "")
+        else:
+            tt, ghi = _MAU_NT.get(n.get("mau"), "chua_do"), str(n.get("ly_do") or "")
+        for t in {truc_cua_nhan(x) for x in nt.get("chung") or []}:
+            them(t, f"nguyên tắc {nt['ma']}", tt, ghi, phan_chieu=pc)
+    kbt = (truc_khac.get("ba_truc") or {}).get("ket")
+    tt_xn = {DAT: "dat", CHUA_DAT: "do"}.get(kbt, "chua_do")
+    for nt in ntc.get("nguyen_tac_xuyen_cong") or []:
+        for t in {truc_cua_nhan(x) for x in nt.get("chung") or []}:
+            them(t, f"nguyên tắc xuyên cổng {nt['ma']}", tt_xn, f"ba trục cổng: {kbt}")
+    st_tc = tk.get("_tieu_chi")
+    for t, ds in ((cau_hinh.get("bo_sung") or {}).get(gate) or {}).items():
+        for b in ds:
+            if not isinstance(st_tc, dict):
+                tt, ghi = "chua_do", "chưa có trạng thái tiêu chí của bộ chấm"
+            else:
+                tt, ghi = _tt_tieu_chi(b["tieu_chi"], st_tc.get(b["tieu_chi"]), co_dieu_kien)
+            # Tiêu chí ĐÃ phát mà chưa đạt: bảng trách nhiệm (trục ba_truc) đã nêu; chưa phát/thiếu dữ kiện là MỚI.
+            them(t, f"tiêu chí {b['tieu_chi']} ({b['chuan']})", tt, ghi, phan_chieu=tt != "chua_do")
+    o = mt.get("o") if isinstance(mt, dict) else None
+    if not isinstance(o, dict):
+        for t, _ in NAM_TRUC:
+            them(t, "ma trận 8 nguyên tắc", "chua_do", "ma trận không đo được", rieng=False)
+    else:
+        for t, cots in COT_CUA_TRUC.items():
+            for cot in cots:
+                tts = [_MAU_MT.get(pd.get("trang_thai"), "chua_do")
+                       for phan, hang in o.items() if isinstance(hang, dict)
+                       for pd in ((hang.get(cot) or {}).get("phep_do") or [] if isinstance(hang.get(cot), dict) else [])
+                       if isinstance(pd, dict) and khau_cua_phep_do(pd.get("ma"), phan) == gate]
+                tts = [x for x in tts if x != "kad"]
+                if tts:
+                    tt = "do" if "do" in tts else "chua_do" if "chua_do" in tts else "dat"
+                    them(t, f"ma trận — cột {cot}", tt, f"{len(tts)} phép đo của {gate}")
+    bt = truc_khac.get("ba_truc") or {}
+    ql = [x for x in list(bt.get("do") or []) if _la_qms(x)]
+    ql_cd = [x for x in list(bt.get("chua_do") or []) if _la_qms(x)]
+    them("chat_luong", "QMS của khâu (vết kiểm toán · sổ khoá · CAPA · hội đồng)",
+         "do" if ql else "chua_do" if ql_cd else "dat", "; ".join((ql + ql_cd)[:2]) or "sạch", rieng=False)
+    for t, k in (("truy_vet", "trich_dan"), ("khoa_hoc", "nhat_quan")):
+        r = truc_khac.get(k) or {}
+        them(t, f"trục {k} của chuẩn khoá", {DAT: "dat", CHUA_DAT: "do"}.get(r.get("ket"), "chua_do"),
+             "; ".join(list(r.get("do") or []) + list(r.get("chua_do") or []))[:200] or "đạt", rieng=False)
+    return nguon
+
+
+def _la_qms(ly_do: str) -> bool:
+    import nguyen_tac_cong as NTC  # noqa: PLC0415
+
+    return NTC.truc_cua_ly_do(str(ly_do)) == "chat_luong"
+
+
+def truc_nam_truc(gate: str, tk: Any, mt: Any, truc_khac: Dict[str, TrucKq], *, truoc_ky: bool = False,
+                  ntc: Optional[Dict[str, Any]] = None, cau_hinh: Optional[Dict[str, Any]] = None,
+                  co_dieu_kien: Optional[Sequence[str]] = None) -> TrucKq:
+    """Trục 5 — KIỂM CUỐI NĂM TRỤC của khâu: khoa học · đạo đức · chất lượng · truy vết · tái lập.
+
+    Mỗi trục: có phép đo 🔴 ⇒ 🔴; còn ⚪ ⇒ ⚪; không có phép đo RIÊNG nào (nguyên tắc gắn nhãn, tiêu chí bổ sung ở
+    config/nam_truc_khoa.json, ô ma trận của khâu) ⇒ ⚪ «trục không có phép đo nào áp dụng». «Chờ người xác nhận» là 🔴
+    như trục ba_truc, trừ khi kiểm gói TRƯỚC khi ký (`truoc_ky`). Bác sĩ cho qua đúng bộ lý do hiện tại (BAC_SI_CHO_QUA)
+    ⇒ phép đo của nguyên tắc/tiêu chí thành ghi chú — nhưng trục KHÔNG có phép đo vẫn ⚪ (khoảng trống của hệ, không
+    nằm trong bộ lý do bác sĩ đã xét)."""
+    if ntc is None:
+        import nguyen_tac_cong as NTC  # noqa: PLC0415
+
+        ntc = NTC.doc()
+        co_dieu_kien = NTC.TIEU_CHI_CO_DIEU_KIEN if co_dieu_kien is None else co_dieu_kien
+    cau_hinh = doc_nam_truc() if cau_hinh is None else cau_hinh
+    cho_qua = isinstance(tk, dict) and tk.get("trang_thai") == "BAC_SI_CHO_QUA"
+    nguon = _nguon_nam_truc(gate, tk, mt, truc_khac, ntc, cau_hinh, tuple(co_dieu_kien or ()))
+    do: List[str] = []
+    chua_do: List[str] = []
+    ghi: List[str] = []
+    phan_chieu: List[Tuple[str, str]] = []
+    nam: Dict[str, Any] = {}
+    for t, ten in NAM_TRUC:
+        ds = nguon[t]
+        for x in ds:
+            if x["tt"] == "cho_nguoi":
+                x["tt"] = "ghi" if truoc_ky else "do"
+            if cho_qua and x["rieng"] and x["tt"] in ("do", "chua_do"):
+                x["tt"] = "ghi"
+        xd = [x for x in ds if x["tt"] == "do"]
+        xc = [x for x in ds if x["tt"] == "chua_do"]
+        co_rieng = [x for x in ds if x["rieng"] and x["tt"] != "kad"]
+        # Chỉ phát hiện MỚI vào do/chua_do (phép đo phản chiếu đã nằm ở trục khác — nêu lại sẽ làm sai phân loại
+        # «chờ CAPA» và lặp lý do); phần phản chiếu vẫn quyết kết luận trục ở `nam` và ở `phan_chieu`.
+        for loai, ds_tt, dich in (("do", xd, do), ("chua_do", xc, chua_do)):
+            moi = [x for x in ds_tt if not x["phan_chieu"]]
+            if moi:
+                dich.append(f"{t}: " + "; ".join(f"{x['nguon']} — {x['ghi']}"[:140] for x in moi[:3])
+                            + (f" (+{len(moi) - 3})" if len(moi) > 3 else ""))
+            if len(moi) < len(ds_tt):
+                phan_chieu.append((loai, f"{t}: " + "; ".join(x["nguon"] for x in ds_tt if x["phan_chieu"])[:200]))
+        if not co_rieng:
+            chua_do.append(f"{t}: trục không có phép đo nào áp dụng cho {gate} — hệ phải xây phép đo")
+        ghi += [f"{t}: {x['nguon']} — {x['ghi']}"[:160] for x in ds if x["tt"] == "ghi"][:2]
+        ket = CHUA_DAT if xd else CHUA_DO if (xc or not co_rieng) else DAT
+        nam[t] = {"ten": ten, "ket": ket, "phep_do": ds}
+    kq = _truc(do, chua_do, ghi)
+    kets = [v["ket"] for v in nam.values()]
+    kq["ket"] = CHUA_DAT if CHUA_DAT in kets else CHUA_DO if CHUA_DO in kets else DAT
+    kq["nam"] = nam
+    kq["phan_chieu"] = phan_chieu
+    return kq
+
+
 # ───────────────────────────────────────────────────────────────────────────── nguồn đo thật (thay được trong test)
 def _ba_truc_that(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
     import hoi_dong_cong as HD  # noqa: PLC0415
@@ -356,6 +540,8 @@ def _ba_truc_that(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
     trach = HD.trach_nhiem(study, gate, out_dir)
     tk = NTC.trinh_ky(study, gate, out_dir, trach=trach)
     tk["_ket_trach"] = trach.get("ket_luan")
+    # Trạng thái từng tiêu chí bộ chấm — trục nam_truc đọc tiêu chí bổ sung (config/nam_truc_khoa.json).
+    tk["_tieu_chi"] = {r["id"]: r["status"] for r in trach.get("tieu_chi") or [] if isinstance(r, dict)}
     return tk
 
 
@@ -403,21 +589,34 @@ def danh_gia(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = N
     out_dir = Path(out_dir)
     bd = bo_dem or BoDem()
     truc: Dict[str, TrucKq] = {}
+    tk: Any = None
     try:
-        truc["ba_truc"] = truc_ba_truc(bd.nguon["ba_truc"](study, gate, out_dir), gate, capa_mo, capa_dang_mo_khau,
-                                       truoc_ky)
+        tk = bd.nguon["ba_truc"](study, gate, out_dir)
+        truc["ba_truc"] = truc_ba_truc(tk, gate, capa_mo, capa_dang_mo_khau, truoc_ky)
     except Exception as exc:  # noqa: BLE001
         truc["ba_truc"] = _khong_do(f"trình ký {gate}: {type(exc).__name__}: {str(exc)[:160]}")
     tt, mt = bd.lay("ma_tran", study, out_dir)
     truc["ma_tran"] = truc_ma_tran(mt, gate) if tt == "ok" else _khong_do(f"ma trận 8 nguyên tắc: {mt}")
+    mt_nam = mt if tt == "ok" else None
     tt, ts = bd.lay("thong_so", study, out_dir)
     truc["nhat_quan"] = truc_nhat_quan(ts, gate) if tt == "ok" else _khong_do(f"nhất quán xuyên cổng: {ts}")
     try:
         truc["trich_dan"] = bd.nguon["trich_dan"](out_dir, study, gate, meta)
     except Exception as exc:  # noqa: BLE001
         truc["trich_dan"] = _khong_do(f"trích dẫn {gate}: {type(exc).__name__}: {str(exc)[:160]}")
+    try:
+        truc["nam_truc"] = truc_nam_truc(gate, tk, mt_nam, truc, truoc_ky=truoc_ky)
+    except Exception as exc:  # noqa: BLE001 — kiểm cuối hỏng = ⚪, không bao giờ «đạt»
+        truc["nam_truc"] = _khong_do(f"kiểm cuối năm trục {gate}: {type(exc).__name__}: {str(exc)[:160]}")
     do = [f"[{t}] {x}" for t in TRUC for x in truc[t]["do"]]
     chua_do = [f"[{t}] {x}" for t in TRUC for x in truc[t]["chua_do"]]
+    # Fail-closed: kết luận năm trục tệ hơn mọi lý do đã nêu (phép đo phản chiếu mà trục gốc không báo) ⇒ nêu ra.
+    k5 = truc["nam_truc"].get("ket")
+    for loai, dong in truc["nam_truc"].get("phan_chieu") or []:
+        if loai == "do" and k5 == CHUA_DAT and not do:
+            do.append(f"[nam_truc] {dong}")
+        elif loai == "chua_do" and not do and not chua_do and k5 == CHUA_DO:
+            chua_do.append(f"[nam_truc] {dong}")
     ket = CHUA_DAT if do else CHUA_DO if chua_do else DAT
     return {"study": study, "gate": gate, "ket": ket, "capa_mo": capa_mo, "truc": truc, "do": do, "chua_do": chua_do,
             "truoc_ky": truoc_ky, "bam": Q.bam({"gate": gate, "do": do, "chua_do": chua_do})}

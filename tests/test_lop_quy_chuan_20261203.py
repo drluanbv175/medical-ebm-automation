@@ -21,6 +21,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -79,6 +80,10 @@ def _nap(cs_theo_cong=None, loi=()):
     cs_theo_cong = cs_theo_cong or {}
 
     def nap(ten):
+        if not re.fullmatch(r"g\d+_quality_gate", ten):
+            # 10/12/2026 (Q8): danh mục chuẩn mã thi hành của thế giới thử — RỖNG (không tên, không PMID), để các
+            # test tổng hợp đo đúng Q1–Q7 của sổ thử; Q8 có bộ test riêng (test_lop_quy_chuan_q8_20261210.py).
+            return SimpleNamespace(**{t: {} for _, t, _ in LQ.DANH_MUC_THI_HANH}, CHUAN_BAO_CAO_RE=None)
         i = int(ten[1:].split("_")[0])
         if i in loi:
             raise ImportError(ten)
@@ -272,7 +277,8 @@ def test_q6_that_g2_khai_cioms_g5_khai_part11_annex11():
 # ───────────────────────────────────────────────────────────────────────────── TỔNG + MÃ THOÁT
 def test_so_hong_thi_q2_q7_chua_do_ma_2(tmp_path):
     kq = LQ.kiem(tmp_path, so={"schema": "sai"}, ket_quet={}, nap=_nap(), bay_gio=HOM_NAY)
-    assert [x["trang_thai"] for x in kq["phep_do"]] == [LQ.DAT] + [LQ.KHONG_DO] * 6
+    # Q2–Q8 (Q8 thêm 10/12/2026) đều «chưa đo được» khi sổ hỏng — không phép đo nào được suy «đạt».
+    assert [x["trang_thai"] for x in kq["phep_do"]] == [LQ.DAT] + [LQ.KHONG_DO] * 7
     assert kq["ma_thoat"] == 2
 
 

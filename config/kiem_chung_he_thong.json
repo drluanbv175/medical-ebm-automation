@@ -282,7 +282,8 @@
   "R-24": {
    "test": [
     "tests/test_lop_quy_chuan_20261203.py",
-    "tests/test_governor_lop_he_20261203.py"
+    "tests/test_governor_lop_he_20261203.py",
+    "tests/test_lop_quy_chuan_q8_20261210.py"
    ],
    "test_goc": [],
    "dot_bien": [
@@ -304,7 +305,19 @@
     "KC-LOP-HE-GOV-LOI-CHUNG",
     "KC-LOP-HE-GOV-MAU-THUAN",
     "KC-LOP-HE-GOV-TRANG-THAI-LA",
-    "KC-LOP-HE-GOV-VIEC-HE"
+    "KC-LOP-HE-GOV-VIEC-HE",
+    "Q8-PMID-TRUNG",
+    "Q8-MAU-RONG",
+    "Q8-KHOP-TRON",
+    "Q8-TEN-THIEU",
+    "Q8-PMID-LA",
+    "Q8-MAU-CHET",
+    "Q8-CHUA-DO-KHONG-SUY",
+    "Q8-CONG-CU-VAN",
+    "Q8-TEN-BIEN-THE",
+    "Q8-PMID-TRAN",
+    "Q8-TRONG-KIEM",
+    "Q8-DANH-MUC-CHUA-DO"
    ]
   },
   "R-25": {
@@ -325,6 +338,7 @@
   "R-26": {
    "test": [
     "tests/test_chuan_khoa_20261203.py",
+    "tests/test_chuan_khoa_nam_truc_20261210.py",
     "tests/test_governor_chuan_khoa_20261203.py",
     "tests/test_so_khoa_chuan_khoa_20261203.py",
     "tests/test_trich_dan_moi_khau_20261207.py"
@@ -347,7 +361,16 @@
     "KC-R26-CHUA-DO-NEU-LENH-DO",
     "KC-R26-TRICH-DAN-MOI-KHAU",
     "KC-R26-MOI-KHAU-DO-HONG",
-    "KC-R26-GOI-Y-KHAU-KHAC"
+    "KC-R26-GOI-Y-KHAU-KHAC",
+    "NT5-TRONG-TRUC",
+    "NT5-RIENG",
+    "NT5-KHONG-PHEP-DO",
+    "NT5-CHO-QUA-KHONG-CHE",
+    "NT5-CHO-NGUOI",
+    "NT5-PHAN-CHIEU-NT",
+    "NT5-BO-SUNG-MOI",
+    "NT5-FALLBACK",
+    "NT5-DANH-GIA-HONG"
    ]
   },
   "R-27": {
