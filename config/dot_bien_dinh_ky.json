@@ -1757,7 +1757,7 @@
    "ma": "KC-BT-41-PHAN-TICH",
    "chot": "[Biến thể→đề cương] 4.1 không in mục phân tích khi SAP có §18",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "if khoa in _MUC_PHAN_TICH_BIEN_THE and sap18:",
+   "cu": "if khoa in _muc_phan_tich(bt) and sap18:",
    "moi": "if False:",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
