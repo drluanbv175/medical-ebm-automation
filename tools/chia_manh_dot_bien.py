@@ -23,7 +23,7 @@ Fail-closed: mảnh rỗng, chỉ số mảnh ngoài khoảng hoặc mã trùng 
 của `kiem_dot_bien_dinh_ky.py` rơi về chạy CẢ sổ (lại chạm trần), còn mã trùng sẽ bị hai mảnh cùng chạy.
 
 Dùng (CI: `--so-manh ${{ strategy.job-total }} --manh ${{ strategy.job-index }}`):
-    python tools/chia_manh_dot_bien.py --so-manh 4 --manh 0      → mã của mảnh 0, ngăn bằng dấu phẩy
+    python tools/chia_manh_dot_bien.py --so-manh 6 --manh 0      → mã của mảnh 0, ngăn bằng dấu phẩy
     python tools/chia_manh_dot_bien.py --do-thoi-gian            → đo lại bảng thời gian (chạy mỗi tệp test một lượt)
 """
 from __future__ import annotations
