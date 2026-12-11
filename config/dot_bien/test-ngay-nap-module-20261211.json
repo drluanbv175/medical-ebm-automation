@@ -1,0 +1,29 @@
+{
+ "ghi_chu": "11/12/2026 — test năm biên SerpApi tính năm LÚC CHẠY (hết đỏ giả khi lượt CI vắt qua giao thừa UTC); đột biến nới/siết biên năm hợp lý phải làm test đỏ. Q8 nguồn phương pháp: bản sửa của #606 đã vào nền (TQ10-Q8-PP-DOC/DUNG phủ đọc và chỗ thi hành) — giữ thêm TNM-Q8-PP-DOI-SO: nguồn phương pháp bị coi là tên chuẩn (đòi đăng ký) phải đỏ.",
+ "dot_bien": [
+  {
+   "ma": "TNM-SERP-NAM-NOI",
+   "chot": "[test ngày nạp module 11/12] biên năm SerpApi nới thành năm hiện tại + 2 ⇒ ca «năm sau nữa» phải đỏ",
+   "tep": "app/sources/serpapi_scholar.py",
+   "cu": "    return _NAM_TOI_THIEU <= nam <= date.today().year + 1",
+   "moi": "    return _NAM_TOI_THIEU <= nam <= date.today().year + 2",
+   "test": "tests/test_serpapi_scholar.py"
+  },
+  {
+   "ma": "TNM-SERP-NAM-SIET",
+   "chot": "[test ngày nạp module 11/12] biên năm SerpApi siết còn năm hiện tại ⇒ ca «năm sau» phải đỏ",
+   "tep": "app/sources/serpapi_scholar.py",
+   "cu": "    return _NAM_TOI_THIEU <= nam <= date.today().year + 1",
+   "moi": "    return _NAM_TOI_THIEU <= nam <= date.today().year",
+   "test": "tests/test_serpapi_scholar.py"
+  },
+  {
+   "ma": "TNM-Q8-PP-DOI-SO",
+   "chot": "[Q8 11/12] nguồn phương pháp bị coi là tên chuẩn (đòi đăng ký) ⇒ phải đỏ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                    them(phuong_phap, str(x[0]), f\"{noi}[{ma_bt}].nguon_phuong_phap\")",
+   "moi": "                    them(ten, str(x[0]), f\"{noi}[{ma_bt}].nguon_phuong_phap\")",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  }
+ ]
+}
