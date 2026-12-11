@@ -25,7 +25,10 @@ import gate_contract as GC  # noqa: E402
 import run_g5_auto as G5A  # noqa: E402
 
 HOM_NAY = date.today()
-NGAY_MAI = (HOM_NAY + timedelta(days=1)).isoformat()
+# Ngày TƯƠNG LAI cách 2 ngày, không phải «ngày mai»: hằng số tính lúc nạp module (thu thập test),
+# còn cổng so với đồng hồ lúc CHẤM — lượt CI dài vắt qua nửa đêm UTC biến «ngày mai» thành
+# «hôm nay» và test đỏ giả (CI #605, 11/12/2026). Đệm 2 ngày giữ đúng ý «tương lai bị từ chối».
+NGAY_TUONG_LAI = (HOM_NAY + timedelta(days=2)).isoformat()
 HOM_QUA = (HOM_NAY - timedelta(days=1)).isoformat()
 LY_DO_DU = "Không dùng hệ máy tính — phiếu giấy"  # ≥ 20 ký tự
 assert len(LY_DO_DU) >= G5Q.LY_DO_KHONG_AP_DUNG_TOI_THIEU
@@ -77,7 +80,7 @@ def test_a16_chua_hoan_tat_la_khong_dat():
     assert _cham16(_sv(completed="true"), co_du_lieu=True)["status"] == "BLOCK", "chuỗi «true» không phải True"
 
 
-@pytest.mark.parametrize("ngay", ["", "[CẦN NGÀY]", "2026-13-40", NGAY_MAI])
+@pytest.mark.parametrize("ngay", ["", "[CẦN NGÀY]", "2026-13-40", NGAY_TUONG_LAI])
 def test_a16_ngay_tham_dinh_sai_hoac_tuong_lai_la_khong_dat(ngay):
     assert _cham16(_sv(validated_at=ngay))["status"] == "REVIEW"
 
@@ -180,7 +183,7 @@ def test_a15_day_du_chua_khoa_chua_go_mu_la_pass(tmp_path):
     ({"blind_review_completed": False}, "blind_review_completed"),
     ({"blind_review_completed": "true"}, "blind_review_completed"),
     ({"blind_review_at": ""}, "blind_review_at"),
-    ({"blind_review_at": NGAY_MAI}, "blind_review_at"),
+    ({"blind_review_at": NGAY_TUONG_LAI}, "blind_review_at"),
     ({"evidence_ref": "[CẦN MÃ]"}, "evidence_ref"),
     ({"unblinding_plan": ""}, "unblinding_plan"),
     ({"status_at_lock": ""}, "status_at_lock"),

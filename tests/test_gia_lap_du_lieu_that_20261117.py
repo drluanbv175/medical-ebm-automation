@@ -450,7 +450,8 @@ def test_cam_ket_huy_bang_noi_ma_theo_quy_trinh_da_chot(tmp_path):
     import sinh_de_cuong_nop_hoi_dong as SDC
 
     n = object.__new__(SDC.Nguon)
-    n.out, n.g1, n.g2 = tmp_path, {}, {"recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA"}
+    # Nguon thật luôn có `meta` (study_meta.json) — đơn miễn đồng thuận đọc biến thể G1 từ đó (10/12/2026)
+    n.out, n.g1, n.g2, n.meta = tmp_path, {}, {"recruitment_mode": "RETROSPECTIVE_SECONDARY_DATA"}, {}
     cu = " ".join(SDC.don_mien_dong_thuan(n))
     assert "huỷ sau khi kết thúc nghiên cứu" in cu  # chưa chốt quy trình ⇒ câu khuôn chung
     _csv(tmp_path / "_quy-trinh-du-lieu.csv", ["muc", "gia_tri", "nguon", "neo_g2"],

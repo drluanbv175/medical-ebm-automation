@@ -172,11 +172,21 @@ def test_k18_that_tren_ban_thao_khung_xuong_rct_bao_thieu_muc():
     assert any("CONSORT" in x for x in kq["vi_pham"]), kq["vi_pham"][:3]
 
 
-def test_k18_that_tra_chuan_co_so_chua_do_cua_bien_the():
-    """`k18` trả chuẩn riêng của biến thể chưa có tiêu chí (N-of-1 → CENT 2015) dạng có cấu trúc."""
+def test_k18_that_tra_chuan_co_so_chua_do_cua_bien_the(monkeypatch):
+    """`k18` trả chuẩn riêng của biến thể chưa có tiêu chí dạng có cấu trúc. 11/12/2026 (TQ-10 «A»): CENT 2015 có tiêu
+    chí ⇒ không còn «chưa đo»; cơ chế kiểm bằng một chuẩn giả gắn tạm vào biến thể n_of_1."""
+    import bien_the_thiet_ke as BT
+    import tieu_chi_chuan_de_cuong as TC
+
     kq = KB.k18(_ban_thao(), "rct", nop=True, bien_the="n_of_1")
-    assert "CENT 2015" in kq["chuan_co_so_chua_do"], kq["chuan_co_so_chua_do"]
-    assert "CENT 2015" not in kq["chuan_dieu_kien_chua_do"], kq["chuan_dieu_kien_chua_do"]
+    assert kq["chuan_co_so_chua_do"] == [], kq["chuan_co_so_chua_do"]
+    gia = "CHUẨN THỬ CHƯA ĐO 2099"
+    monkeypatch.setitem(BT.BIEN_THE["n_of_1"], "chuan_bao_cao",
+                        tuple(BT.BIEN_THE["n_of_1"]["chuan_bao_cao"]) + ((gia, "nguồn giả", "0"),))
+    monkeypatch.setitem(TC.CHUAN_CHUA_CO_NGUON, gia, "chuẩn giả kiểm cơ chế — KHÔNG ĐO ĐƯỢC, không tính là đạt")
+    kq = KB.k18(_ban_thao(), "rct", nop=True, bien_the="n_of_1")
+    assert kq["chuan_co_so_chua_do"] == [gia], kq["chuan_co_so_chua_do"]
+    assert gia not in kq["chuan_dieu_kien_chua_do"], kq["chuan_dieu_kien_chua_do"]
 
 
 def test_k18_that_khong_bien_the_khong_co_chuan_co_so_chua_do():

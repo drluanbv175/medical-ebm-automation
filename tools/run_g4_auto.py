@@ -564,7 +564,10 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             định giả thuyết».
     """
     g3 = dict(g3 or {})
-    loai12 = G4Q.loai_muc_12(design_code, {"effect_type": effect_type})
+    # 10/12/2026 (YC-06): khung §12 theo CÁCH N được quyết định — bộ tính theo lực của biến thể G1 (ngẫu nhiên Mendel)
+    # nằm trong checkpoint G3 «bien_the_co_mau»
+    loai12 = G4Q.loai_muc_12(design_code, {"effect_type": effect_type,
+                                           "bien_the_co_mau": g3.get("bien_the_co_mau")})
     sap_sections = {
         "rct": ("Nhóm can thiệp vs nhóm chứng", None, "t-test hoặc Mann-Whitney; logistic/log-rank"),
         "cohort": ("Nhóm phơi nhiễm vs không phơi nhiễm", "Phân tích đầy đủ (complete case + MI)", "Cox regression; logistic regression"),
@@ -1031,12 +1034,18 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         ]
     else:
         tieu_de_12 = "### §12 ALPHA + POWER"
+        _bt_luc = g3.get("bien_the_co_mau") if loai12 == "power" and design_code == "cross_sectional" else None
+        _bt_luc = _bt_luc if isinstance(_bt_luc, dict) and _bt_luc.get("nguon") else None
         muc_12 = [
             f"- **Alpha ({_alpha_sidedness}):** {_so(alpha)}  ",
             f"- **Power:** {_phan_tram(power)}  ",
             dong_n_12,
             (f"- **Effect size:** N/A — {design_code} không dùng effect size  " if effect_size_not_applicable else
-             (f"- **Effect size dự kiến:** {effect_type} = {_so(effect_val)}  " if effect_val is not None
+             # 10/12/2026 (YC-06): N theo bộ tính LỰC của biến thể ⇒ hiệu ứng cần phát hiện là tham số của bộ tính đó
+             # (đặc tả cỡ mẫu biến thể ở §18), không phải tỷ lệ đối chiếu PREVALENCE của mã chuỗi
+             (f"- **Effect size dự kiến:** theo bộ tính của biến thể ({_bt_luc['nguon']}) — hiệu ứng cần phát hiện "
+              "và nguồn ở dòng «Cỡ mẫu theo thiết kế biến thể»  " if _bt_luc else
+              f"- **Effect size dự kiến:** {effect_type} = {_so(effect_val)}  " if effect_val is not None
               else "- **Effect size:** [CẦN từ G3]  ")),
         ]
         if hypothesis_type in ("non_inferiority", "equivalence"):
@@ -1052,7 +1061,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             muc_12.append(f"- **Độ lệch chuẩn (SD) kết cục:** {_so(sd)}  " if sd is not None
                           else "- **SD kết cục:** [CẦN từ G3 — bắt buộc khi effect_type=MD]  ")
         for khoa, nhan in (("p0", "Tỷ lệ biến cố nhóm chứng (p0)"), ("p_event", "Tỷ lệ biến cố (log-rank, p_event)")):
-            if g3.get(khoa) is not None:
+            # 10/12/2026 (YC-06): bộ tính theo lực của biến thể không dùng p0/p_event (mặc định máy còn trong checkpoint)
+            if g3.get(khoa) is not None and not _bt_luc:
                 muc_12.append(f"- **{nhan}:** {_so(g3.get(khoa))}  ")
         if design_code == "diagnostic" and g3.get("n_benh") is not None:
             muc_12 += [f"- **Số ca bệnh cần:** {_n(g3.get('n_benh'))}  ",
@@ -1163,7 +1173,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         *muc_10,
         "### §11 DUMMY TABLES (Khung bảng kết quả)",
         "",
-        *_bang_gia(design_code, loai12),
+        # 10/12/2026 (YC-06): biến thể khai khung bảng riêng (ngẫu nhiên Mendel — đơn vị là SNP, không có người)
+        *(BT.sap_g4(hon_hop, "bang_gia") or _bang_gia(design_code, loai12)),
         *_bang_theo_muc_tieu(muc_tieu, HH.muc_tieu_dinh_tinh(hon_hop) if HH.khoi(hon_hop) else frozenset()),
         "",
         tieu_de_12,
@@ -1355,7 +1366,10 @@ _NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời 
                           ("trong_so", "biến trọng số"), ("bo_ghep", "biến mã bộ ghép"),
                           ("phep_do_so_sanh", "biến đo bằng phương pháp so sánh"),
                           # 08/12/2026 (việc 3): giai đoạn tuyển của thiết kế hai giai đoạn Simon
-                          ("giai_doan", "biến thiết kế Simon (1/2)"))
+                          ("giai_doan", "biến thiết kế Simon (1/2)"),
+                          # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — cột ghép cặp của thống kê tóm tắt
+                          ("ma_bien_the", "biến định danh SNP"), ("sai_so_phoi_nhiem", "sai số chuẩn của β SNP–phơi nhiễm"),
+                          ("sai_so_ket_cuc", "sai số chuẩn của β SNP–kết cục"))
 
 
 def _them_bien_vai_tro(sap: str, khung) -> str:

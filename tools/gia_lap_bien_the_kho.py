@@ -514,6 +514,11 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["rct_nhi_thuc_am"] = _nhi_thuc_am(rct, vi)  # 06/12/2026: RCT kết cục đếm (nhị thức âm, offset log thời gian)
     kb["cat_ngang_dong_thuan"] = _dong_thuan(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 06/12/2026: đồng thuận 2 phép đo
     kb["cat_ngang_chuoi_ca"] = _chuoi_ca(GL.KICH_BAN["cat_ngang_mo_ta"], vi)  # 08/12/2026: chuỗi ca (độ chính xác)
+    # 10/12/2026 (YC-06): tổng quan ô — tái phân tích các thử nghiệm gốc duy nhất + chồng lấn (CCA), AMSTAR 2,
+    # PRIOR 2022
+    kb["tong_quan_o"] = _tong_quan_o(GL.KICH_BAN["tong_quan_gop"], vi)
+    # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — bảng thống kê tóm tắt GWAS (mỗi dòng một SNP), nền G0 riêng
+    kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
     kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
@@ -4890,4 +4895,684 @@ def _ho_so_chuoi_ca(goc: Dict[str, Any]) -> Dict[str, Any]:
                     "tiêu: mô tả tỷ lệ kiểm soát huyết áp sau 12 tuần khởi trị. Phương pháp: chuỗi ca tuyển liên tiếp, "
                     "tỷ lệ và KTC 95% Wilson; cỡ mẫu theo độ chính xác."),
         "limitations": "Một cơ sở; không có nhóm so sánh; một mốc đánh giá (tuần 12); mất theo dõi"}
+    return hs
+
+
+# ══ TỔNG QUAN Ô (tổng quan của các tổng quan hệ thống) ═══════════════════════════════════════════════════════════════
+#: Ba tổng quan hệ thống MÔ PHỎNG (nhãn hư cấu TQ-A/B/C) và năm tìm kiếm cuối của mỗi tổng quan: một thử nghiệm gốc
+#: (mã «TNxx-năm» của bộ sinh sr_ma) thuộc tổng quan khi năm công bố ≤ năm tìm cuối ⇒ ma trận trích dẫn tất định, không
+#: rút số ngẫu nhiên (không đổi số liệu mô phỏng của tổng quan gộp gốc).
+TONG_QUAN_O = {"cot": [["trong_tq_a", 2018], ["trong_tq_b", 2020], ["trong_tq_c", 2024]],
+               "nhan": {"trong_tq_a": "TQ-A (tìm tới 2018)", "trong_tq_b": "TQ-B (tìm tới 2020)",
+                        "trong_tq_c": "TQ-C (tìm tới 2024)"}}
+
+
+def _tong_quan_o(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """TỔNG QUAN Ô — tổng quan của các tổng quan hệ thống (10/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»: biến thể
+    umbrella_review phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Kế thừa tổng quan hệ thống và phân tích gộp SGLT2 ↔ nhập viện vì suy tim ở người đái tháo đường típ 2 (cùng mã đề
+    tài + chủ đề ⇒ đọc thẳng nền G0 của gốc, `nen_g0_tu`; tiêu đề riêng `tieu_de`). Đơn vị đưa vào là TỔNG QUAN HỆ THỐNG
+    (không tìm thêm nghiên cứu gốc); dữ liệu G5 là bảng các thử nghiệm gốc DUY NHẤT trích từ các tổng quan kèm ma trận
+    trích dẫn (cột 0/1 «có trong tổng quan X»). G6: tái phân tích gộp các thử nghiệm gốc duy nhất (không đếm trùng),
+    tỷ lệ phủ đã hiệu chỉnh CCA (Pieper 2014, PMID 24581293) và tái phân tích riêng tập thử nghiệm của từng tổng quan
+    (so kết luận giữa các tổng quan — PRIOR 2022 mục 22a). Chất lượng tổng quan: AMSTAR 2 (Shea 2017, PMID 28935701).
+    Khối `gate_params.G1.bien_the_thiet_ke` mã «umbrella_review» ⇒ chuẩn báo cáo PRIOR 2022 (PMID 35944924). Mọi số
+    liệu là MÔ PHỎNG; ba tổng quan đưa vào là nhãn hư cấu."""
+    ten = ("Thuốc ức chế SGLT2 và nhập viện vì suy tim ở người đái tháo đường típ 2 không có suy tim lúc đầu: tổng "
+           "quan ô các tổng quan hệ thống và phân tích gộp")
+    kb = _sao(tq, id_test="sr_ma_tong_quan_o", goc="tong_quan_gop", nen_g0_tu="tong_quan_gop",
+              mo_ta="Tổng quan ô — tái phân tích thử nghiệm gốc duy nhất, chồng lấn CCA, AMSTAR 2 (PRIOR 2022)",
+              tieu_de=ten, bien_the={"tong_quan_o": copy.deepcopy(TONG_QUAN_O)})
+    bo = list(kb["bien_so"]["bo_bien"])
+    bo = [(b[0], b[1], "RoB 2 — đánh giá chung (lấy từ tổng quan; đánh giá lại khi tổng quan báo thiếu)", *b[3:])
+          if b[0] == "rob2_tong" else b for b in bo]
+    bo += [(c, "yesno", f"Thử nghiệm có trong {TONG_QUAN_O['nhan'][c]}", "", "", "", "")
+           for c, _nam in TONG_QUAN_O["cot"]]
+    kb["bien_so"] = {"bo_bien": bo, "ma_tran": list(kb["bien_so"]["ma_tran"]) + [
+        ("1", f"Thử nghiệm có trong {TONG_QUAN_O['nhan'][c]}", "mo_ta", c, "nhi_phan", f"OV{i + 1}",
+         "Ma trận trích dẫn (hai người lập độc lập)", "§5 chồng lấn (CCA)")
+        for i, (c, _nam) in enumerate(TONG_QUAN_O["cot"])]}
+    g0, g1 = kb["pi"]["G0"], kb["pi"]["G1"]
+    g0.update({
+        "novelty_justification": vi("Đã có nhiều tổng quan hệ thống và phân tích gộp với tập thử nghiệm chồng lấn và "
+                                    "kết luận khác nhau về độ lớn lợi ích — chưa có tổng quan ô tổng hợp, đánh giá "
+                                    "chất lượng và đo mức chồng lấn của chúng"),
+        "registry_overlap_assessment": vi("Đã tra PROSPERO: chưa có tổng quan ô đăng ký trùng câu hỏi")})
+    muc_bt = {
+        "tieu_chi_tong_quan": (
+            "Đơn vị đưa vào là tổng quan hệ thống các thử nghiệm ngẫu nhiên (kèm phân tích gộp hay chỉ tổng hợp mô "
+            "tả); chỉ tổng hợp các tổng quan, không tìm thêm nghiên cứu gốc ngoài các tổng quan. Một tổng quan hệ "
+            "thống được định nghĩa là tổng quan có câu hỏi rõ, tìm kiếm có hệ thống ở ít nhất hai cơ sở dữ liệu, "
+            "tiêu chuẩn chọn định trước và đánh giá nguy cơ sai lệch của nghiên cứu gốc. Khi hai tổng quan chồng lấn "
+            "về quần thể, can thiệp, so sánh và kết cục (PICO), giữ lại tất cả tổng quan cho phần mô tả và đánh giá "
+            "chất lượng; tổng quan mới nhất, chất lượng cao nhất theo AMSTAR 2 được dùng làm nguồn chính khi diễn "
+            "giải"),
+        "chong_lan": (
+            "Nhận diện chồng lấn nghiên cứu gốc giữa các tổng quan bằng ma trận trích dẫn (mỗi dòng một thử nghiệm "
+            "gốc duy nhất, mỗi cột một tổng quan) do hai người lập độc lập; định lượng mức chồng lấn cho kết cục chính "
+            "bằng tỷ lệ phủ đã hiệu chỉnh (corrected covered area, CCA — Pieper 2014, PMID 24581293). Tái phân tích "
+            "gộp chỉ dùng mỗi thử nghiệm gốc một lần để không đếm trùng người tham gia; mức chồng lấn được trình bày "
+            "bằng bảng ma trận trích dẫn kèm CCA"),
+        "danh_gia_chat_luong": (
+            "Hai người đánh giá độc lập chất lượng phương pháp của từng tổng quan bằng AMSTAR 2 (Shea 2017, PMID "
+            "28935701), bất đồng do người thứ ba quyết định; bảng trình bày đánh giá AMSTAR 2 của từng tổng quan. "
+            "Nguy cơ sai lệch của các nghiên cứu gốc lấy từ tổng quan (RoB 2 do tổng quan báo); tự đánh giá lại bằng "
+            "RoB 2 khi tổng quan báo thiếu hoặc có sai sót, và bảng trình bày nguy cơ sai lệch của các nghiên cứu gốc "
+            "kèm nguồn (lấy từ tổng quan hay đánh giá lại). Sai lệch do báo cáo được xét ở mức tổng quan (AMSTAR 2 "
+            "mục 15) và ở mức nghiên cứu gốc (kiểm định Egger khi có ít nhất 10 thử nghiệm)"),
+        "mau_thuan": (
+            "Khi dữ liệu hoặc kết quả không thống nhất giữa các tổng quan (số biến cố, số người, ước lượng gộp), đối "
+            "chiếu với bài gốc của thử nghiệm và dùng số của bài gốc; khác biệt kết quả giữa các tổng quan được tái "
+            "phân tích riêng tập thử nghiệm của từng tổng quan và bàn luận nguyên nhân (thời điểm tìm, tiêu chuẩn "
+            "chọn, mô hình gộp)"),
+        "do_chac_chan": (
+            "Độ chắc chắn của bằng chứng cho từng kết cục đánh giá lại theo GRADE trên tái phân tích các thử nghiệm "
+            "gốc duy nhất; mức GRADE do từng tổng quan báo được lấy từ tổng quan và đặt cạnh để so")}
+    g1.update({
+        "design_rationale": vi("Đã có nhiều tổng quan hệ thống và phân tích gộp về cùng câu hỏi, chồng lấn thử "
+                               "nghiệm và khác nhau về độ lớn lợi ích — tổng quan ô tổng hợp các tổng quan, đánh giá "
+                               "chất lượng bằng AMSTAR 2, đo mức chồng lấn và tái phân tích các thử nghiệm gốc duy "
+                               "nhất"),
+        "objectives": ["Tổng hợp các tổng quan hệ thống và phân tích gộp về hiệu quả của thuốc ức chế SGLT2 lên nhập "
+                       "viện vì suy tim ở người đái tháo đường típ 2 không có suy tim lúc đầu, đánh giá chất lượng và "
+                       "mức chồng lấn của chúng"],
+        "research_question": ("Các tổng quan hệ thống và phân tích gộp về thuốc ức chế SGLT2 ở người đái tháo đường "
+                              "típ 2 không có suy tim lúc đầu cho thấy gì về nhập viện vì suy tim, với chất lượng và "
+                              "mức chồng lấn ra sao?"),
+        # «có hoặc không phân tích gộp» từng làm K18 bỏ bằng chứng PRISMA 5 (cụm «không phân tích» là lời «không
+        # cung cấp thông tin» của luật dùng chung) — câu của dữ liệu giả lập, sửa câu chứ không nới luật
+        "inclusion_criteria": ["Tổng quan hệ thống các thử nghiệm ngẫu nhiên có đối chứng, kèm phân tích gộp hay chỉ "
+                               "tổng hợp mô tả",
+                               "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc đầu",
+                               "So sánh thuốc ức chế SGLT2 với giả dược hoặc điều trị chuẩn",
+                               "Báo cáo nhập viện vì suy tim",
+                               "Không giới hạn ngôn ngữ, năm công bố hay tình trạng xuất bản"],
+        "exclusion_criteria": ["Tổng quan tường thuật không tìm kiếm có hệ thống",
+                               "Tổng quan chỉ gồm người suy tim lúc đầu",
+                               "Tổng quan gộp chung nghiên cứu quan sát với thử nghiệm mà không tách được"],
+        "information_sources": ["PubMed/MEDLINE", "Embase", "Cochrane Database of Systematic Reviews",
+                                "Epistemonikos", "PROSPERO",
+                                "Tài liệu xám: báo cáo đánh giá công nghệ y tế (HTA) và danh mục tham khảo của các "
+                                "tổng quan đưa vào"],
+        "search_strategy": ("Chiến lược tìm kết hợp MeSH và từ khoá cho thuốc ức chế SGLT2, ĐTĐ típ 2 và bộ lọc tổng "
+                            "quan hệ thống/phân tích gộp; báo cáo theo PRISMA-S"),
+        "study_selection_process": ("Hai người sàng lọc độc lập tiêu đề–tóm tắt rồi toàn văn các tổng quan; bất đồng "
+                                    "do người thứ ba quyết định"),
+        "estimand": {"population": "Người ĐTĐ típ 2 không suy tim lúc đầu trong các thử nghiệm gốc của các tổng quan",
+                     "treatment_condition": "SGLT2 so với giả dược hoặc điều trị chuẩn",
+                     "variable": "Nhập viện vì suy tim",
+                     "intercurrent_events_strategy": "Theo định nghĩa của từng thử nghiệm gốc (ITT)",
+                     "population_summary_measure": ("RR gộp tái phân tích trên các thử nghiệm gốc duy nhất (mô hình "
+                                                    "hiệu ứng ngẫu nhiên DerSimonian–Laird)")},
+        "background_problem": vi("Nhiều tổng quan hệ thống về thuốc ức chế SGLT2 và nhập viện vì suy tim cho ước "
+                                 "lượng khác nhau, chồng lấn thử nghiệm và chất lượng không đồng đều"),
+        "knowledge_gap": vi("Chưa có tổng hợp các tổng quan kèm đánh giá chất lượng và mức chồng lấn cho riêng người "
+                            "không có suy tim lúc đầu"),
+        "study_schema_timeline": ("Đăng ký PROSPERO → tìm tổng quan → sàng lọc → AMSTAR 2 → ma trận trích dẫn và CCA "
+                                  "→ trích thử nghiệm gốc → tái phân tích gộp → GRADE"),
+        "critical_to_quality": vi("Hai người đánh giá AMSTAR 2 và lập ma trận trích dẫn độc lập"),
+        "monitoring_plan": vi("Đối chiếu số liệu thử nghiệm với bài gốc khi các tổng quan báo không thống nhất"),
+        "bien_the_thiet_ke": {
+            "ma": "umbrella_review",
+            "ly_do": ("Câu hỏi đã có nhiều tổng quan hệ thống với kết luận khác nhau — tổng quan ô là thiết kế đúng để "
+                      "tổng hợp, đánh giá chất lượng và đo chồng lấn; tái phân tích các thử nghiệm gốc duy nhất tránh "
+                      "đếm trùng người tham gia"),
+            **muc_bt}})
+    kb["ho_so_tron_vong"] = _ho_so_tong_quan_o(kb["ho_so_tron_vong"])
+    return kb
+
+
+def _ho_so_tong_quan_o(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của tổng quan ô — sao từ hồ sơ tổng quan gộp, ghi đè phần nói về thiết kế."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "SGLT2 và nhập viện vì suy tim ở ĐTĐ típ 2: tổng quan ô"}
+    # PRISMA 2020 mục 16b: tổng quan đọc toàn văn có vẻ đạt tiêu chí nhưng bị loại — tổng quan THẬT, PMID và tác giả
+    # đầu tra PubMed 10/12/2026; lý do loại đọc từ phần Phương pháp của tóm tắt (quần thể chỉ gồm người suy tim)
+    hs["sang_loc_toan_van_loai"] = [
+        {"bao_cao": "Phân tích gộp EMPEROR-Reduced và DAPA-HF", "trich_dan": "Zannad và cộng sự 2020, PMID 32877652",
+         "nhom_ly_do": "Sai quần thể", "ly_do": "chỉ gộp thử nghiệm ở người suy tim phân suất tống máu giảm"},
+        {"bao_cao": "Phân tích gộp năm thử nghiệm SGLT2 ở suy tim",
+         "trich_dan": "Vaduganathan và cộng sự 2022, PMID 36041474", "nhom_ly_do": "Sai quần thể",
+         "ly_do": "chỉ gộp thử nghiệm ở người suy tim (mọi phân suất tống máu)"}]
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4.update({
+        r"dieu kien gop": ("Tái phân tích gộp các thử nghiệm gốc DUY NHẤT trích từ các tổng quan (mỗi thử nghiệm một "
+                           "lần, không đếm trùng) khi có ít nhất 2 thử nghiệm báo cùng kết cục và tương đồng lâm sàng"),
+        r"tong hop khi khong gop": ("Tổng hợp mô tả theo hướng dẫn SWiM: bảng đặc điểm, kết luận và AMSTAR 2 của "
+                                    "từng tổng quan, ma trận trích dẫn kèm CCA"),
+        r"kich ban cu the": ("Loại nghiên cứu nguy cơ sai lệch cao; Tái phân tích riêng tập thử nghiệm của từng tổng "
+                             "quan")})
+    hs["tra_loi_G4"] = list(tl4.items())
+    cot = [c for c, _nam in TONG_QUAN_O["cot"]]
+    # mục kế thừa tham số của mục chính: None ⇒ bộ ghép bỏ khoá (chồng lấn chỉ tính một lần ở §4)
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": ("RR gộp nhập viện vì suy tim tái phân tích trên các thử nghiệm gốc duy nhất (ngẫu nhiên DL) + RR "
+                   "cố định, τ², I²; ma trận trích dẫn và CCA"),
+         "tham_so": {"loai_dac_thu": "gop", "nhan_nghien_cuu": "study_id", "su_kien_can_thiep": "bien_co_can_thiep",
+                     "n_can_thiep": "n_can_thiep", "su_kien_chung": "bien_co_chung", "n_chung": "n_chung",
+                     "cot_tong_quan": cot}},
+        {"id": "NC_thuoc", "vai": "nhom_con", "sap_muc": "§7", "sap_neo": "Loại thuốc SGLT2",
+         "mo_ta": "Phân nhóm theo thuốc SGLT2 (gộp riêng từng thuốc, Q giữa nhóm)", "ke_thua": True,
+         "tham_so": {"phan_nhom": "thuoc_sglt2", "cot_tong_quan": None}},
+        {"id": "DN_co_dinh", "vai": "do_nhay", "sap_muc": "§9",
+         "sap_neo": "Hiệu ứng cố định so với hiệu ứng ngẫu nhiên",
+         "mo_ta": "RR gộp hiệu ứng cố định (nghịch đảo phương sai)", "ke_thua": True,
+         "tham_so": {"mo_hinh": "co_dinh", "cot_tong_quan": None}},
+        {"id": "DN_rob_thap", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Loại nghiên cứu nguy cơ sai lệch cao",
+         "mo_ta": "Loại thử nghiệm RoB 2 «cao»", "ke_thua": True,
+         "tham_so": {"loc": "rob2_tong != 3", "cot_tong_quan": None}},
+        *[{"id": f"TQ_{c[-1].upper()}", "vai": "do_nhay", "sap_muc": "§9",
+           "sap_neo": "Tái phân tích riêng tập thử nghiệm của từng tổng quan",
+           "mo_ta": f"Tái phân tích tập thử nghiệm của {TONG_QUAN_O['nhan'][c]}", "ke_thua": True,
+           "tham_so": {"loc": f"{c} == 1", "cot_tong_quan": None}} for c in cot]]
+    _ho_so_sau_g6_tong_quan_o(hs)
+    return hs
+
+
+def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
+    """Hồ sơ sau G6 (G6.5 → G10) của tổng quan ô — lời văn nói về TỔNG QUAN CÁC TỔNG QUAN: tái phân tích trên thử
+    nghiệm gốc duy nhất, chồng lấn (CCA — chỗ giữ {cca_pct}/{cca_muc} đọc từ engine), AMSTAR 2, chuẩn PRIOR 2022.
+    So sánh y văn giữ đúng bài thật đã dùng ở tổng quan gộp (Zelniker 2019, PMID 30424892)."""
+    import gia_lap_ho_so_sau_g6 as HS  # noqa: PLC0415 — tránh nhập vòng
+
+    moi = HS._ho_so(
+        ten_bai=("Thuốc ức chế SGLT2 và nhập viện vì suy tim ở người đái tháo đường típ 2: tổng quan ô các tổng "
+                 "quan hệ thống và phân tích gộp"),
+        thiet_ke="Tổng quan ô (tổng quan của các tổng quan hệ thống)",
+        bang=[
+            HS._dong("Nhập viện vì suy tim — thử nghiệm gốc duy nhất", "RR gộp (ngẫu nhiên, DerSimonian–Laird)",
+                     "rr_gop", "G6", "Giảm khoảng một phần ba nguy cơ tương đối"),
+            HS._dong("Nhập viện vì suy tim — thử nghiệm gốc duy nhất", "RR gộp (cố định)", "rr_gop_co_dinh", "G6",
+                     "Gần trùng mô hình ngẫu nhiên"),
+            *[HS._dong(f"Tái phân tích tập thử nghiệm của {TONG_QUAN_O['nhan'][c]}", "RR gộp (ngẫu nhiên)", "rr_gop",
+                       f"G6_TQ_{c[-1].upper()}", "Cùng chiều với kết quả trên tập thử nghiệm gốc duy nhất")
+              for c, _nam in TONG_QUAN_O["cot"]],
+        ],
+        muc=(
+            ("{so_tong_quan} tổng quan đưa vào chứa {so_tn_goc} thử nghiệm gốc duy nhất ({so_luot_dua_vao} lượt đưa "
+             "vào); mức chồng lấn theo CCA là {cca_pct}% («{cca_muc}»), nên kết quả của từng tổng quan không độc "
+             "lập với nhau. Tái phân tích gộp {k} thử nghiệm gốc duy nhất (mỗi thử nghiệm một lần) cho RR nhập viện "
+             "vì suy tim {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}); I² {i2_pct}%, τ² {tau2}. Về ý nghĩa lâm "
+             "sàng, mức giảm khoảng một phần ba nguy cơ tương đối là đáng kể; nguy cơ tuyệt đối phụ thuộc nguy cơ "
+             "nền của từng nhóm người bệnh."),
+            ("Chiều và độ lớn phù hợp với phân tích gộp 3 thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và "
+             "cộng sự (2019): SGLT2i giảm tử vong tim mạch hoặc nhập viện vì suy tim với HR 0,77 (KTC 95% 0,71–0,84), "
+             "lợi ích tương tự dù có hay không tiền sử suy tim (PMID 30424892). Kết cục khác nhau (gộp so với riêng "
+             "nhập viện vì suy tim); tác giả " + HS._KC_TRUNG + ". Ba tổng quan đưa vào cho kết luận cùng chiều; "
+             "khác biệt về độ chính xác giữa các tổng quan chủ yếu do tổng quan tìm muộn hơn có thêm thử nghiệm."),
+            # PRISMA 2020 mục 23c (hạn chế của CHÍNH quy trình tổng quan, cùng đoạn) và PRIOR 2022 mục 22a (khác biệt
+            # giữa các tổng quan) — đoạn này vào §5 Hạn chế của Bàn luận bản thảo
+            ("Điểm mạnh: tái phân tích trên thử nghiệm gốc duy nhất nên không đếm trùng người tham gia, đo chồng lấn "
+             "bằng ma trận trích dẫn và CCA, hai người đánh giá AMSTAR 2 độc lập, kiểm chéo R (metafor) và SPSS khớp. "
+             "Hạn chế của quy trình tổng quan này: chiến lược tìm kiếm nhắm tới tổng quan hệ thống nên chỉ phủ thử "
+             "nghiệm mà các tổng quan đã tìm được — thử nghiệm công bố sau lần tìm của tổng quan mới nhất không có "
+             "mặt; nguy cơ sai lệch của thử nghiệm gốc phần lớn lấy từ các tổng quan; mức chồng lấn cao làm các tổng "
+             "quan không phải nguồn chứng cứ độc lập. Ba tổng quan cho kết luận cùng chiều; khác biệt về độ chính xác "
+             "giữa các tổng quan chủ yếu do tổng quan tìm muộn hơn có thêm thử nghiệm."),
+            ("Hàm ý cho thực hành: chứng cứ tổng hợp từ các tổng quan ủng hộ cân nhắc SGLT2i ở người đái tháo đường "
+             "típ 2 có nguy cơ tim mạch để giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: cập nhật "
+             "khi có tổng quan mới và đánh giá lại mức chắc chắn GRADE cho từng kết cục."),
+        ),
+        tra_loi_g7=HS._tra_loi_g7(
+            ket_qua=("{so_tong_quan} tổng quan chứa {so_tn_goc} thử nghiệm gốc duy nhất (CCA {cca_pct}%, «{cca_muc}»); "
+                     "tái phân tích {k} thử nghiệm: SGLT2i giảm nhập viện vì suy tim với RR {rr_gop} (KTC 95% "
+                     "{rr_gop_duoi}–{rr_gop_tren}); I² {i2_pct}%."),
+            ket_luan=("Các tổng quan hệ thống thống nhất rằng ở người đái tháo đường típ 2 không có suy tim lúc đầu, "
+                      "SGLT2i giảm nhập viện vì suy tim khoảng một phần ba."),
+            ket_cuc_phu=("Kết cục phụ (tử vong tim mạch; biến cố thận) chưa tổng hợp ở đợt này — báo cáo riêng theo "
+                         "đề cương PROSPERO"),
+            du_lieu_thieu="Tổng hợp ở cấp tổng quan và thử nghiệm — không có dữ liệu thiếu cấp cá nhân (khớp SAP §6)",
+            giai_thich=("Một giả thuyết được nêu trong y văn là tác dụng lợi niệu thải natri và giảm tiền gánh; tổng "
+                        "quan ô này không đánh giá cơ chế"),
+            diem_manh=("Hai người đánh giá AMSTAR 2 và trích dữ liệu độc lập; ma trận trích dẫn và CCA; kiểm chéo R "
+                       "(metafor) và SPSS khớp"),
+            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892); tác giả " + HS._KC_TRUNG,
+            mesh=("Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Systematic "
+                  "Reviews as Topic; Meta-Analysis"),
+        ),
+        ly_do=("Tìm tổng quan ở nhiều nguồn, AMSTAR 2 từng tổng quan, ma trận trích dẫn và CCA {cca_pct}%; RR gộp "
+               "trên thử nghiệm gốc duy nhất {rr_gop} (KTC 95% {rr_gop_duoi}–{rr_gop_tren}) kiểm chéo metafor khớp. "
+               "Cần bàn rõ hơn khác biệt giữa các tổng quan và sai lệch báo cáo ở hai mức."),
+        gop_y=[
+            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Kết quả — chồng lấn", "Trình bày ma trận trích dẫn kèm CCA cho từng kết cục (PRIOR 2022 mục 17)"),
+            ("Bàn luận — khác biệt giữa các tổng quan", "Bàn khác biệt kết quả giữa các tổng quan và lý do (PRIOR "
+                                                        "2022 mục 22a)"),
+        ],
+        cau_hoi=["Các tổng quan có định nghĩa nhập viện vì suy tim thống nhất không?",
+                 "Khi một thử nghiệm có số liệu khác nhau giữa hai tổng quan, nhóm đã đối chiếu với bài gốc chưa?"],
+        checklist=("PRIOR 2022", "25/27 mục (93%)",
+                   "mục 13 (sai lệch báo cáo ở mức tổng quan và thử nghiệm gốc), mục 22a (khác biệt kết quả giữa các "
+                   "tổng quan)"),
+        dac_ta=HS._dac_ta_g10(
+            team=("Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, 2 người sàng lọc, trích dữ liệu và đánh giá "
+                  "AMSTAR 2 độc lập"),
+            budget="Kinh phí đơn vị cấp cho truy cập toàn văn và phân tích",
+            bias_risks=("Chồng lấn thử nghiệm gốc giữa các tổng quan; tổng quan chất lượng thấp; sai lệch công bố ở "
+                        "mức tổng quan và thử nghiệm gốc"),
+            bias_controls=("Tái phân tích trên thử nghiệm gốc duy nhất; ma trận trích dẫn và CCA; AMSTAR 2 do hai "
+                           "người độc lập; đối chiếu bài gốc khi số liệu giữa các tổng quan không khớp"),
+            timeline=("8 tháng: đăng ký PROSPERO và tìm 1 tháng; sàng lọc, trích và AMSTAR 2 trong 3 tháng; phân tích "
+                      "2 tháng; viết và công bố 2 tháng"),
+            literature_review=("Zelniker 2019 (PMID 30424892) gộp 3 thử nghiệm kết cục tim mạch; nhiều tổng quan sau "
+                               "đó lặp lại câu hỏi với tập thử nghiệm chồng lấn nhau, cần tổng hợp ở mức tổng quan"),
+            theoretical_framework_not_applicable=("Tổng quan ô chứng cứ can thiệp — không dựa trên khung lý thuyết"),
+            literature_consensus="Các tổng quan nhất quán rằng SGLT2i giảm nhập viện vì suy tim",
+            literature_disagreements=("Các tổng quan khác nhau về tập thử nghiệm đưa vào và độ chính xác của ước lượng "
+                                      "gộp"),
+            summary=("Bối cảnh: nhiều tổng quan hệ thống về SGLT2i và nhập viện vì suy tim có tập thử nghiệm chồng "
+                     "lấn. Mục tiêu: tổng hợp các tổng quan và tái phân tích trên thử nghiệm gốc duy nhất ở người đái "
+                     "tháo đường típ 2. Phương pháp: tổng quan ô theo PRIOR 2022, AMSTAR 2, ma trận trích dẫn và CCA, "
+                     "gộp RR bằng mô hình ngẫu nhiên DerSimonian–Laird."),
+            pilot="Thử chiến lược tìm và phiếu trích trên 2 tổng quan đã biết",
+            safety_plan="Không có người tham gia — tổng quan dữ liệu đã công bố",
+            limitations=("Chỉ phủ thử nghiệm các tổng quan đã tìm được; nguy cơ sai lệch thử nghiệm gốc phần lớn lấy "
+                         "từ tổng quan; chồng lấn cao; khác biệt kết quả giữa các tổng quan (thời điểm tìm, tiêu chuẩn "
+                         "chọn, mô hình gộp) sẽ được bàn luận nguyên nhân"),
+            search_strings_full=('PubMed: ("Sodium-Glucose Transporter 2 Inhibitors"[MeSH] OR gliflozin*[tiab]) AND '
+                                 '("Heart Failure"[MeSH] OR "heart failure"[tiab]) AND ("Diabetes Mellitus, Type '
+                                 '2"[MeSH] OR "type 2 diabetes"[tiab]) AND (systematic review[pt] OR meta-analysis[pt] '
+                                 'OR "systematic review"[tiab]); không giới hạn ngôn ngữ; câu lệnh tương ứng cho '
+                                 'Embase, Cochrane Database of Systematic Reviews, Epistemonikos và PROSPERO'),
+            rob_assessment_process=("AMSTAR 2 cho từng tổng quan; hai người đánh giá độc lập, bất đồng do người thứ ba "
+                                    "quyết định; RoB 2 của thử nghiệm gốc lấy từ tổng quan, đánh giá lại khi thiếu "
+                                    "hoặc sai sót"),
+            protocol_amendment_plan=("Mọi sửa đổi quan trọng của đề cương (tiêu chuẩn chọn tổng quan, kết cục, cách xử "
+                                     "lý chồng lấn) được cập nhật trên PROSPERO trước khi áp dụng, ghi vào nhật ký "
+                                     "sửa đổi kèm ngày và lý do, và báo cáo trong bài tổng quan ô"),
+        ),
+    )
+    moi["tra_loi_G7"] = [*moi["tra_loi_G7"], (
+        r"^limitations$", "Chỉ phủ thử nghiệm các tổng quan đã tìm được; nguy cơ sai lệch thử nghiệm gốc phần lớn lấy "
+                          "từ tổng quan; mức chồng lấn giữa các tổng quan cao.")]
+    # PRIOR 2022 mục 18a: mức AMSTAR 2 của TỪNG tổng quan là phán đoán của hai người đánh giá — lời khai tác giả G7
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "review_quality_ratings": (
+        "; ".join(f"{TONG_QUAN_O['nhan'][c]}: {m}" for (c, _nam), m in zip(TONG_QUAN_O["cot"],
+                                                                          ("thấp", "trung bình", "cao")))
+        + " (AMSTAR 2, hai người đánh giá độc lập)")}
+    for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
+        hs[k] = moi[k]
+
+
+# ══ NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════
+#: Tham số MÔ PHỎNG bảng thống kê tóm tắt (đọc bởi `gia_lap_tron_vong._sinh_mr`). Neo y văn đã tra PubMed 10/12/2026:
+#: GWAS phơi nhiễm BMI tới 339.224 người, 97 locus đạt p < 5 × 10⁻⁸, giải thích ~2,7% biến thiên BMI (Locke 2015, PMID
+#: 25673413); GWAS kết cục huyết áp tâm thu UK Biobank N = 458.577 người châu Âu (Evangelou 2018, PMID 30224653 — số
+#: người đọc ở toàn văn PMC6284793); hiệu ứng nhân quả mô phỏng 1,65 mmHg trên mỗi SD BMI lấy đúng ước lượng ngẫu nhiên
+#: Mendel của Lyall 2017 (PMID 28678979). SD huyết áp tâm thu 20 mmHg, tỷ lệ và độ lớn đa hiệu là GIẢ ĐỊNH của kịch bản.
+NGAU_NHIEN_MENDEL = {"so_snp": 97, "n_phoi_nhiem": 339224, "n_ket_cuc": 458577, "beta_nhan_qua": 1.65,
+                     "sd_ket_cuc": 20.0, "ty_le_da_hieu": 0.1, "sd_da_hieu": 0.04, "hat_giong": 20261210,
+                     "r2_xz": 0.027}
+
+
+def _ngau_nhien_mendel(cn: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»: biến thể mendelian_randomization
+    phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Mã chuỗi cắt ngang (sổ biến thể cho cohort/case_control/cross_sectional) nhưng CHỦ ĐỀ KHÁC gốc ⇒ mã đề tài, chủ đề,
+    câu tìm và nền G0 riêng (`tests/fixtures/gia_lap_nen_g0/cat_ngang_mr/`, lưu ở lượt có mạng — như kịch bản đồng
+    thuận). Câu hỏi: BMI có làm tăng huyết áp tâm thu không — công cụ là các SNP liên quan BMI ở mức toàn hệ gen; dữ
+    liệu G5 là BẢNG THỐNG KÊ TÓM TẮT (mỗi dòng một SNP hư cấu «SNP_GLxxx»: β/SE với phơi nhiễm và kết cục, alen đã hài
+    hoà), không có người tham gia ⇒ G2 miễn xét (EXEMPT), miễn phiếu đồng ý, không tuyển người. G3 theo bộ tính Brion
+    2013 (PMID 24159078). G6: bộ máy `mo_hinh_mr.py` (IVW tác động ngẫu nhiên nhân tính chính; MR-Egger, trung vị có
+    trọng số; F, Q, I²GX), vai cột lấy theo ma trận (ma_bien_the, sai_so_phoi_nhiem, sai_so_ket_cuc). Chuẩn báo cáo
+    STROBE-MR 2021 (PMID 34698778). Mọi số liệu là MÔ PHỎNG."""
+    import gia_lap_dinh_ky as GL  # noqa: PLC0415 — tránh nhập vòng (GL nhập kich_ban_them)
+
+    p = NGAU_NHIEN_MENDEL
+    ten = ("Chỉ số khối cơ thể và huyết áp tâm thu ở người trưởng thành: nghiên cứu ngẫu nhiên Mendel hai mẫu trên "
+           "thống kê tóm tắt GWAS")
+    kb = _sao(cn, study=f"{GL.TIEN_TO_DE_TAI}NGAU-NHIEN-MENDEL", id_test="cross_sectional_mr", goc="cat_ngang_mo_ta",
+              mo_ta=("Ngẫu nhiên Mendel hai mẫu BMI → huyết áp tâm thu — IVW, MR-Egger, trung vị có trọng số "
+                     "(STROBE-MR)"),
+              topic=ten, tieu_de=ten,
+              query_en=('("Mendelian Randomization Analysis"[MeSH] OR "mendelian randomi*"[tiab]) AND ("body mass '
+                        'index"[MeSH] OR "body mass index"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND ("blood '
+                        'pressure"[MeSH] OR "blood pressure"[tiab] OR hypertension[MeSH] OR hypertension[tiab])'),
+              bien_the={"mr": {k: p[k] for k in ("so_snp", "n_phoi_nhiem", "n_ket_cuc", "beta_nhan_qua", "sd_ket_cuc",
+                                                 "ty_le_da_hieu", "sd_da_hieu", "hat_giong")}})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("record_id", "text", "Mã dòng dữ liệu (mỗi dòng một SNP)", "", "", "", ""),
+            ("snp", "text", "Mã biến thể di truyền (SNP — mã hư cấu của bộ mô phỏng)", "", "", "", ""),
+            ("alen_hieu_ung", "text", "Alen hiệu ứng (alen tăng BMI sau hài hoà; một chữ A/C/G/T)", "", "", "", ""),
+            ("alen_khac", "text", "Alen còn lại (một chữ A/C/G/T)", "", "", "", ""),
+            ("eaf", "text", "Tần số alen hiệu ứng", "", "number", "0", "1"),
+            ("beta_x", "text", "β SNP–BMI (độ lệch chuẩn BMI trên mỗi alen hiệu ứng)", "", "number", "-1", "1"),
+            ("se_x", "text", "Sai số chuẩn của β SNP–BMI", "", "number", "0", "1"),
+            ("beta_y", "text", "β SNP–huyết áp tâm thu (mmHg trên mỗi alen hiệu ứng)", "", "number", "-5", "5"),
+            ("se_y", "text", "Sai số chuẩn của β SNP–huyết áp tâm thu (mmHg)", "", "number", "0", "5")],
+        "ma_tran": [
+            ("1", "hiệu ứng nhân quả của BMI lên huyết áp tâm thu", "ket_cuc_chinh", "beta_y", "lien_tuc", "Y1",
+             "β SNP–huyết áp tâm thu từ thống kê tóm tắt GWAS UK Biobank (Evangelou 2018, PMID 30224653)",
+             "SAP §4 ngẫu nhiên Mendel (IVW)"),
+            ("1", "sai số chuẩn của β SNP–huyết áp tâm thu", "sai_so_ket_cuc", "se_y", "lien_tuc", "Y2",
+             "Sai số chuẩn của β SNP–huyết áp tâm thu (cùng GWAS)", "SAP §4 trọng số nghịch đảo phương sai"),
+            # STROBE-MR 4d: dòng «Biến độc lập (phơi nhiễm…)» của đề cương in khái niệm này — nêu phơi nhiễm và cách đo,
+            # không chép khái niệm của kết cục
+            ("1", "chỉ số khối cơ thể do di truyền, đo bằng β SNP–BMI của GWAS GIANT 2015", "phoi_nhiem", "beta_x",
+             "lien_tuc", "X1",
+             "β SNP–BMI từ thống kê tóm tắt GWAS GIANT (Locke 2015, PMID 25673413)", "SAP §4 ngẫu nhiên Mendel"),
+            ("1", "sai số chuẩn của β SNP–BMI", "sai_so_phoi_nhiem", "se_x", "lien_tuc", "X2",
+             "Sai số chuẩn của β SNP–BMI (cùng GWAS)", "SAP §4 thống kê F, trung vị có trọng số"),
+            ("1", "biến thể di truyền làm biến công cụ", "ma_bien_the", "snp", "van_ban", "S1",
+             "Mã SNP sau gom cụm và hài hoà alen", "SAP §4 đơn vị phân tích"),
+            ("1", "tần số alen hiệu ứng", "mo_ta", "eaf", "lien_tuc", "S2", "GWAS phơi nhiễm",
+             "SAP §3 mô tả; §9 độ nhạy"),
+            ("1", "alen hiệu ứng", "mo_ta", "alen_hieu_ung", "van_ban", "S3", "GWAS phơi nhiễm, sau hài hoà",
+             "SAP §3 mô tả"),
+            ("1", "alen còn lại", "mo_ta", "alen_khac", "van_ban", "S4", "GWAS phơi nhiễm, sau hài hoà",
+             "SAP §3 mô tả")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    ket_cuc = "Hiệu ứng nhân quả của chỉ số khối cơ thể lên huyết áp tâm thu"
+    do_kc = ("Thay đổi huyết áp tâm thu (mmHg) trên mỗi độ lệch chuẩn BMI tăng do di truyền — ước lượng nghịch đảo "
+             "phương sai (IVW) từ các SNP liên quan BMI")
+    moc = "Huyết áp tâm thu đo lúc vào UK Biobank (thống kê tóm tắt GWAS — không theo dõi người)"
+    quan_the = ("Người trưởng thành tổ tiên châu Âu trong hai GWAS công bố: GIANT 2015 (BMI) và UK Biobank (huyết áp "
+                "tâm thu)")
+    g0.pop("descriptive_justification", None)
+    g0.update({
+        "population": quan_the,
+        "intervention": ("Phơi nhiễm: chỉ số khối cơ thể (BMI) cao hơn do di truyền — đại diện bằng các SNP liên quan "
+                         "BMI ở mức toàn hệ gen"),
+        "comparison": "BMI thấp hơn do di truyền (so sánh theo mỗi độ lệch chuẩn BMI)",
+        "outcomes": ["Huyết áp tâm thu (mmHg) — hiệu ứng nhân quả trên mỗi độ lệch chuẩn BMI",
+                     "Đa hiệu ngang có hướng (hệ số chặn MR-Egger) và không đồng nhất giữa các SNP (Q Cochran)"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": "BMI không có hiệu ứng nhân quả lên huyết áp tâm thu (ước lượng β IVW bằng 0)",
+        "hypothesis_h1": "BMI có hiệu ứng nhân quả lên huyết áp tâm thu (ước lượng β IVW khác 0)",
+        "expected_direction": "BMI cao hơn do di truyền làm tăng huyết áp tâm thu",
+        "test_type": "superiority", "question_type": "harm",
+        "finer_feasible": vi("Đạt — thống kê tóm tắt của hai GWAS đã công bố, tải được công khai; phân tích trên máy "
+                             "đơn vị trong 4 tháng"),
+        "finer_interesting": vi("Đạt — béo phì và tăng huyết áp cùng gặp nhiều ở người khám ngoại trú"),
+        "finer_novel": vi("Đạt — ước lượng hai mẫu với bộ SNP độc lập của GWAS BMI lớn và GWAS huyết áp UK Biobank, "
+                          "kèm phân tích bổ sung dưới giả định khác về đa hiệu (theo nền bằng chứng G0)"),
+        "finer_ethical": vi("Đạt — chỉ dùng thống kê tóm tắt công bố, không có dữ liệu cá thể"),
+        "finer_relevant": vi("Đạt — độ lớn hiệu ứng nhân quả giúp tư vấn giảm cân để hạ huyết áp ở phòng khám"),
+        "novelty_justification": vi("Ước lượng nhân quả đã công bố khác nhau theo bộ SNP và phương pháp; Lyall 2017 "
+                                    "(PMID 28678979) dùng dữ liệu cá thể một mẫu — cần ước lượng hai mẫu trên thống "
+                                    "kê tóm tắt kèm đánh giá đa hiệu"),
+        "registry_overlap_assessment": vi("Đã tra WHO ICTRP và ClinicalTrials.gov, không thấy đề tài trùng; ngẫu nhiên "
+                                          "Mendel trên thống kê tóm tắt công bố, không tuyển người")})
+    muc_bt = {
+        "cong_cu_di_truyen": (
+            "SNP liên quan BMI ở mức toàn hệ gen (p < 5 × 10⁻⁸) trong GWAS GIANT 2015 (Locke 2015, PMID 25673413: 97 "
+            "locus, giải thích khoảng 2,7% biến thiên BMI); gom cụm loại mất cân bằng liên kết (r² < 0,001 trong cửa "
+            "sổ 10.000 kb, giữ SNP có p nhỏ nhất); không chọn SNP sau khi xem liên quan với kết cục"),
+        "nguon_du_lieu": (
+            "Phân tích hồi cứu một lần trên thống kê tóm tắt GWAS công bố, không có dữ liệu cá thể: phơi nhiễm từ "
+            "GIANT 2015 (tới 339.224 người tham gia được phân tích, tổ tiên châu Âu, PMID 25673413); kết cục từ GWAS "
+            "huyết áp tâm thu UK Biobank (458.577 người tham gia được phân tích, tổ tiên châu Âu, Evangelou 2018, PMID "
+            "30224653). Hai mẫu cùng tổ tiên; GIANT 2015 không gồm người UK Biobank nên không chồng lấn mẫu"),
+        # 10/12/2026 (lượt trọn vòng 8, K18 STROBE 2007 13a = STROBE-MR 10a «numbers of individuals at each stage»):
+        # nêu số người ĐƯỢC PHÂN TÍCH ở từng GWAS nguồn — luồng §1 của bản thảo đếm SNP, không đếm người
+        "gia_dinh_iv": (
+            "Ba giả định biến công cụ: (1) liên quan — thống kê F từng SNP, cảnh báo khi F < 10 (Burgess & Thompson "
+            "2011, PMID 21414999); (2) độc lập với nhiễu — hai GWAS đã hiệu chỉnh thành phần chính, cùng tổ tiên; "
+            "(3) loại trừ (không đa hiệu ngang) — hệ số chặn MR-Egger (Bowden 2015, PMID 26050253), Q Cochran, so "
+            "IVW với trung vị có trọng số (Bowden 2016, PMID 27061298); I²GX đánh giá giả định NOME (Bowden 2016, "
+            "PMID 27616674)"),
+        "phuong_phap_chinh": (
+            "Phân tích chính: IVW tác động ngẫu nhiên nhân tính (Burgess 2013, PMID 24114802). Phân tích bổ sung: "
+            "MR-Egger và trung vị có trọng số; ước lượng trình bày trên mỗi độ lệch chuẩn BMI kèm KTC 95%")}
+    n_kc = f"{p['n_ket_cuc']:,}".replace(",", ".")  # nhóm nghìn kiểu Việt (K11)
+    g1.update({
+        "design_rationale": vi("Câu hỏi nhân quả (G0 harm) mà phơi nhiễm BMI không phân bổ ngẫu nhiên được và liên "
+                               "quan quan sát bị nhiễu bởi lối sống — ngẫu nhiên Mendel dùng biến thể di truyền (phân "
+                               "bố ngẫu nhiên khi thụ thai) làm biến công cụ; hai mẫu trên thống kê tóm tắt GWAS công "
+                               "bố"),
+        "objectives": ["Ước lượng hiệu ứng nhân quả của chỉ số khối cơ thể lên huyết áp tâm thu bằng ngẫu nhiên Mendel "
+                       "hai mẫu trên thống kê tóm tắt GWAS công bố"],
+        # STROBE-MR 3: nêu ngẫu nhiên Mendel chỉ ước tính nhân quả DƯỚI các giả định riêng (lượt 6, K17 đề cương nộp)
+        "research_question": ("Ở người trưởng thành tổ tiên châu Âu, BMI cao hơn do di truyền có làm tăng huyết áp tâm "
+                              "thu không, và tăng bao nhiêu mmHg trên mỗi độ lệch chuẩn BMI, khi ước tính nhân quả "
+                              "dưới ba giả định biến công cụ (liên quan, độc lập, loại trừ)?"),
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": ["Đa hiệu ngang có hướng (hệ số chặn MR-Egger)",
+                               "Không đồng nhất giữa các SNP (Q Cochran)"],
+        "population": quan_the,
+        "inclusion_criteria": ["SNP liên quan BMI đạt p < 5 × 10⁻⁸ trong GWAS phơi nhiễm",
+                               "SNP độc lập sau gom cụm (r² < 0,001 trong cửa sổ 10.000 kb)",
+                               "SNP có trong GWAS kết cục và hài hoà được alen"],
+        "exclusion_criteria": ["SNP palindrome không xác định được mạch (tần số alen gần 0,5)",
+                               "SNP không có trong GWAS kết cục (không thay bằng SNP đại diện)"],
+        "setting": ("Thống kê tóm tắt GWAS công bố (GIANT 2015; UK Biobank) — phân tích tại phòng khám ngoại trú bệnh "
+                    "viện (đơn vị chủ trì)"),
+        "study_period": "2027-03 đến 2027-06",
+        "intervention_or_exposure": ("Phơi nhiễm: BMI (mỗi độ lệch chuẩn) do di truyền; biến công cụ là các SNP liên "
+                                     "quan BMI"),
+        "comparator": "Không áp dụng — ngẫu nhiên Mendel so sánh theo liều (mỗi độ lệch chuẩn BMI)",
+        "recruitment_strategy": ("Không tuyển người — chọn SNP theo luồng định trước (ngưỡng toàn hệ gen, gom cụm, hài "
+                                 "hoà alen) từ thống kê tóm tắt công bố"),
+        "follow_up_schedule": "Không theo dõi — thống kê tóm tắt GWAS",
+        "estimand": {"population": quan_the,
+                     "treatment_condition": "BMI cao hơn 1 độ lệch chuẩn suốt đời do di truyền so với BMI tham chiếu",
+                     "variable": "Huyết áp tâm thu (mmHg)",
+                     "intercurrent_events_strategy": "Không áp dụng (thống kê tóm tắt, một lần đo trong GWAS)",
+                     "population_summary_measure": "Hiệu ứng nhân quả (mmHg trên mỗi SD BMI) — IVW kèm KTC 95%"},
+        "background_problem": vi("Béo phì và tăng huyết áp cùng gặp nhiều ở người khám ngoại trú; liên quan quan sát "
+                                 "giữa BMI và huyết áp có thể bị nhiễu bởi lối sống và điều kiện kinh tế–xã hội, nên "
+                                 "chưa rõ giảm BMI làm giảm huyết áp bao nhiêu — con số này cần cho tư vấn giảm cân "
+                                 "tại phòng khám"),
+        # câu bằng chứng chép đúng số trong tóm tắt PubMed (PMID 28678979, JAMA Cardiol 2017) — kho A12
+        "evidence_summary": ("Nghiên cứu ngẫu nhiên Mendel trên 119.859 người tham gia UK Biobank (PMID 28678979) dùng "
+                             "điểm nguy cơ di truyền gồm 93 SNP liên quan BMI: mỗi độ lệch chuẩn BMI cao hơn do di "
+                             "truyền đi kèm huyết áp tâm thu cao hơn 1,65 mmHg (KTC 95% 0,78–2,52 mmHg)"),
+        # «Khoảng trống» nêu thẳng (STROBE 2007 mục 2 — lý do thực hiện); KHÔNG khẳng định «chưa có nghiên cứu nào»
+        "knowledge_gap": vi("Khoảng trống cần lấp: ước lượng nhân quả đã công bố khác nhau theo bộ SNP và phương pháp; "
+                            "cần ước lượng hai mẫu với bộ SNP độc lập của GWAS BMI lớn và GWAS huyết áp tâm thu UK "
+                            "Biobank, kèm phân tích bổ sung dưới giả định khác về đa hiệu"),
+        "benefit_risk_rationale": ("Không có người tham gia, không can thiệp — chỉ dùng thống kê tóm tắt công bố, "
+                                   "không có nguy cơ cho cá nhân"),
+        "study_schema_timeline": ("Tải thống kê tóm tắt hai GWAS → chọn SNP (ngưỡng toàn hệ gen, gom cụm) → hài hoà "
+                                  "alen → IVW, MR-Egger, trung vị có trọng số"),
+        "intervention_dose_adherence": "N/A — không có can thiệp, không có người tham gia",
+        "stopping_rescue_rules": "N/A — không có người tham gia, không can thiệp",
+        "critical_to_quality": ("Hài hoà alen đúng mạch giữa hai GWAS; ngưỡng chọn SNP định trước; hai GWAS cùng tổ "
+                                "tiên, không chồng lấn mẫu"),
+        "monitoring_plan": "Hai người kiểm độc lập bảng SNP sau hài hoà alen trước khi khoá dữ liệu",
+        "data_collection_method": ("Tải thống kê tóm tắt công bố của hai GWAS (β, sai số chuẩn, alen hiệu ứng, tần số "
+                                   "alen) từ kho dữ liệu công khai; chọn SNP và hài hoà alen bằng kịch bản phân tích; "
+                                   "không thu thập dữ liệu trên người"),
+        "sampling_design": ["khac:chọn SNP theo luồng định trước (ngưỡng toàn hệ gen, gom cụm, hài hoà alen)"],
+        "bias_controls": [
+            {"sai_lech": "Sai lệch do công cụ yếu (weak instrument bias)",
+             "bien_phap": ("Chỉ dùng SNP đạt ngưỡng toàn hệ gen; báo thống kê F từng SNP; hai GWAS không chồng lấn "
+                           "mẫu"),
+             "chieu": ("Khi mẫu phơi nhiễm độc lập với mẫu kết cục, công cụ yếu kéo ước lượng về phía 0 (Pierce & "
+                       "Burgess 2013, PMID 23863760)")},
+            {"sai_lech": "Sai lệch do đa hiệu ngang (vi phạm giả định loại trừ)",
+             "bien_phap": "Đặt MR-Egger và trung vị có trọng số cạnh IVW; báo Q Cochran và hệ số chặn MR-Egger",
+             "chieu": "Đa hiệu có hướng dương làm ước lượng IVW cao hơn hiệu ứng nhân quả thật"},
+            # phân tầng quần thể là NHIỄU của liên quan SNP–tính trạng (STROBE 9: nguồn + biện pháp cùng dòng)
+            {"sai_lech": "Nhiễu do phân tầng quần thể",
+             "bien_phap": ("Kiểm soát bằng hai GWAS cùng tổ tiên châu Âu, đã hiệu chỉnh thành phần chính di "
+                           "truyền"),
+             "chieu": "Có thể lệch theo cả hai chiều tuỳ cấu trúc quần thể còn sót"}],
+        "risk_register": [
+            {"id": "R1", "loai": "Nguồn dữ liệu", "rui_ro": "Kho thống kê tóm tắt đổi phiên bản hoặc ngừng cung cấp",
+             "giam_thieu": "Tải và lưu bản thống kê tóm tắt kèm mã băm ngay khi bắt đầu",
+             "capa": "Ghi phiên bản thay thế và báo cáo sai lệch so với đề cương", "chu_nhan": "Quản lý dữ liệu",
+             "xac_suat": "Thấp", "tac_dong": "Trung bình", "trang_thai": "Mở"},
+            {"id": "R2", "loai": "Sai lệch", "rui_ro": "Đa hiệu ngang hoặc công cụ yếu làm lệch ước lượng chính",
+             "giam_thieu": "Áp dụng đúng các biện pháp trong bảng kiểm soát sai lệch của đề cương",
+             "capa": "Đặt cạnh MR-Egger và trung vị có trọng số; nêu chiều sai lệch ở phần hạn chế",
+             "chu_nhan": "Nhà phương pháp", "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"},
+            {"id": "R3", "loai": "Phân tích số liệu", "rui_ro": "Hài hoà alen sai mạch làm đổi dấu β của một số SNP",
+             "giam_thieu": "Hai người kiểm độc lập bảng hài hoà; loại SNP palindrome không xác định được mạch",
+             "capa": "Chạy lại phân tích sau khi sửa bảng hài hoà; ghi vào nhật ký sai lệch",
+             "chu_nhan": "Thống kê viên", "xac_suat": "Trung bình", "tac_dong": "Trung bình", "trang_thai": "Mở"}],
+        "bien_the_thiet_ke": {
+            "ma": "mendelian_randomization",
+            "ly_do": ("Câu hỏi nhân quả về một phơi nhiễm không phân bổ ngẫu nhiên được (BMI) — biến thể di truyền làm "
+                      "biến công cụ tránh nhiễu do lối sống; thống kê tóm tắt GWAS công bố đủ lớn nên dùng thiết kế "
+                      "hai mẫu"),
+            **muc_bt,
+            "co_mau": {
+                "phuong_phap": ("Lực của ngẫu nhiên Mendel theo Brion 2013 (PMID 24159078): một công cụ tổng hợp, kết "
+                                "cục liên tục, α hai phía 0,05; n là cỡ mẫu GWAS kết cục"),
+                "nguon": ("ρ² = 0,027 — các SNP giải thích khoảng 2,7% biến thiên BMI (Locke 2015, PMID 25673413); "
+                          "hiệu ứng cần phát hiện 1,65 mmHg trên mỗi SD BMI (Lyall 2017, PMID 28678979); độ lệch "
+                          "chuẩn huyết áp tâm thu 20 mmHg là giả định của chủ nhiệm, chưa có nguồn cho đúng quần thể "
+                          "GWAS"),
+                "ket_qua": (f"{n_kc} người ở GWAS kết cục (Evangelou 2018, PMID 30224653): lực 100,0% để "
+                            "phát hiện 1,65 mmHg trên mỗi SD BMI"),
+                "tham_so": {"r2_xz": p["r2_xz"], "beta_yx": p["beta_nhan_qua"], "var_x": 1,
+                            "var_y": p["sd_ket_cuc"] ** 2, "alpha": 0.05, "luc": 0.80, "n": p["n_ket_cuc"],
+                            "ket_cuc": "lien_tuc"}}}})
+    # khung vượt trội: G0 khai H0/H1 cho hiệu ứng nhân quả và N do lực của bộ tính Brion 2013 quyết định (không phải độ
+    # chính xác của một tỷ lệ — mã chuỗi cắt ngang giữ «descriptive_precision» thì G0 ≠ G3, chặn ký G4)
+    g3.update({"dropout": 0.0, "powered_for_outcome": ket_cuc, "confirmed_n": p["n_ket_cuc"],
+               "hypothesis_type": "superiority",
+               "prevalence_source": vi("Công thức ước lượng một tỷ lệ của mã chuỗi cắt ngang chỉ để đối chiếu — lực "
+                                       "theo bộ tính ngẫu nhiên Mendel Brion 2013 (PMID 24159078) khai ở "
+                                       "gate_params.G1.bien_the_thiet_ke.co_mau"),
+               "dropout_source": ("Không áp dụng — thống kê tóm tắt GWAS đã công bố, không mất người tham gia; SNP "
+                                  "không dùng được báo ở luồng chọn SNP"),
+               "software": "run_g3_auto.py (bộ tính ngẫu nhiên Mendel, Brion 2013)",
+               "confirmed_n_method": vi(f"{n_kc} người là cỡ mẫu GWAS kết cục đã công bố (Evangelou 2018, "
+                                        "PMID 30224653); lực theo Brion 2013 khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau")})
+    kb["ho_so_tron_vong"] = _ho_so_mr(cn["ho_so_tron_vong"], vi)
+    return kb
+
+
+def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của ngẫu nhiên Mendel — sao từ hồ sơ cắt ngang mô tả, ghi đè phần nói về thiết kế,
+    người tham gia và kết quả."""
+    from gia_lap_kich_ban_them import _ky_g2, _tra_loi_sap  # noqa: PLC0415 — tránh nhập vòng
+
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {"protocol_version": "1.0", "public_title": "Chỉ số khối cơ thể và huyết áp tâm thu: ngẫu nhiên Mendel",
+                "health_condition": "Tăng huyết áp nguyên phát (ICD-10 I10); béo phì (ICD-10 E66)",
+                "recruitment_mode": "NOT_APPLICABLE", "registration_required": False, "icf_waiver_requested": True}
+    hs["ky_G2"] = _ky_g2("NOT_APPLICABLE", "NOT_REQUIRED", mien_icf=True, quyet_dinh="EXEMPT")
+    hs["tra_loi_G4"] = _tra_loi_sap(
+        "Không áp dụng — không có người tham gia, không có can thiệp (thống kê tóm tắt GWAS công bố)",
+        vi("Không áp dụng — ngẫu nhiên Mendel thay hiệu chỉnh nhiễu bằng biến công cụ di truyền; không chọn hiệp biến"),
+        ("Ba giả định biến công cụ: F từng SNP (liên quan), hai GWAS cùng tổ tiên đã hiệu chỉnh thành phần chính (độc "
+         "lập), hệ số chặn MR-Egger và Q Cochran (loại trừ); I²GX cho giả định NOME của MR-Egger"),
+        # «Không áp dụng» (không «Không có nhóm nhỏ tiền định»): nhãn SAP §7 «Nhóm nhỏ tiền định: Không có …» bộ kiểm
+        # K17 không đọc là phủ định ⇒ STROBE 7 đòi biến điều chỉnh tác động cho một đề tài không phân nhóm
+        "Không áp dụng — thống kê tóm tắt không có dữ liệu cá thể để phân nhóm",
+        "Chỉ SNP có tần số alen hiệu ứng ≥ 0,2")
+    ts_mr = {"loai_dac_thu": "mr", "snp": "snp", "beta_x": "beta_x", "se_x": "se_x", "beta_y": "beta_y",
+             "se_y": "se_y", "eaf": "eaf", "so_lan_bootstrap": 1000}
+    # MR-Egger và trung vị có trọng số do CÙNG bộ máy MT1_chinh xuất ⇒ neo thêm «MR-Egger» phủ mệnh đề «phân tích bổ
+    # sung» ở SAP §4/§18 (hop_dong_sap.menh_de_phan_tich_phu), không dựng mục đặc tả chạy lại lần hai
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4> | MR-Egger",
+                 "mo_ta": "Ngẫu nhiên Mendel hai mẫu BMI → huyết áp tâm thu: IVW + MR-Egger + trung vị có trọng số",
+                 "tham_so": ts_mr},
+                {"id": "DN_eaf", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Chỉ SNP có tần số alen hiệu ứng ≥ 0,2",
+                 "mo_ta": "Độ nhạy: chỉ SNP có tần số alen hiệu ứng ≥ 0,2", "ke_thua": True,
+                 "tham_so": {"loc": "eaf >= 0.2"}}]
+    dv = "mmHg trên mỗi SD BMI (KTC 95%)"
+    hs["dien_giai"] = {
+        "bang": [_dong("Huyết áp tâm thu — IVW (phân tích chính)", dv, "mr_ivw", "G6",
+                       "Hiệu ứng nhân quả ước lượng khi mọi SNP là công cụ hợp lệ"),
+                 _dong("Huyết áp tâm thu — MR-Egger (độ dốc)", dv, "mr_egger", "G6",
+                       "Cho phép đa hiệu có hướng (giả định InSIDE); kém chính xác hơn IVW"),
+                 _dong("Huyết áp tâm thu — trung vị có trọng số", dv, "mr_trung_vi", "G6",
+                       "Đúng khi ≥ 50% trọng số đến từ SNP hợp lệ"),
+                 _dong("Độ nhạy: SNP có tần số alen hiệu ứng ≥ 0,2", dv, "mr_ivw", "G6_DN_eaf",
+                       "Gần ước lượng chính nếu SNP tần số thấp không làm lệch kết quả")],
+        # lượt 7 (K18 STROBE 20 cắt ngang, STROBE-MR 16b): ước lượng nhân quả nêu kèm điều kiện giả định, không «làm
+        # tăng» trơn
+        "muc_2": ("Dưới ba giả định biến công cụ, trên {mr_n_snp} SNP làm biến công cụ, ước lượng nhân quả IVW là "
+                  "huyết áp tâm thu cao hơn {mr_ivw} mmHg trên mỗi độ lệch chuẩn BMI cao hơn do di truyền (KTC 95% "
+                  "{mr_ivw_duoi} đến {mr_ivw_tren}; p {mr_ivw_p}). Hai phân tích "
+                  "bổ sung cùng chiều: trung vị có trọng số {mr_trung_vi} mmHg (KTC 95% {mr_trung_vi_duoi} đến "
+                  "{mr_trung_vi_tren}) và MR-Egger {mr_egger} mmHg (KTC 95% {mr_egger_duoi} đến {mr_egger_tren}). Hệ "
+                  "số chặn MR-Egger {mr_chan} (KTC 95% {mr_chan_duoi} đến {mr_chan_tren}; {mr_p_chan}) và Q Cochran "
+                  "{mr_q} ({mr_p_q}) là căn cứ đánh giá đa hiệu ngang có hướng. Công cụ đủ mạnh: F trung bình "
+                  "{mr_f_tb}, thấp nhất {mr_f_min}, {mr_f_duoi} SNP dưới ngưỡng {mr_nguong_f}; I²GX = {mr_i2gx}. Về ý "
+                  "nghĩa lâm sàng: ước lượng là hiệu ứng của chênh lệch BMI suốt đời do di truyền, không phải hiệu "
+                  "quả của giảm cân trong vài tháng."),
+        "muc_3": ("Lyall và cộng sự (2017) dùng điểm nguy cơ di truyền 93 SNP trên 119.859 người UK Biobank và báo "
+                  "huyết áp tâm thu cao hơn 1,65 mmHg (KTC 95% 0,78–2,52) trên mỗi độ lệch chuẩn BMI (PMID 28678979). "
+                  "Nghiên cứu đó dùng dữ liệu cá thể một mẫu, còn nghiên cứu này dùng thống kê tóm tắt hai mẫu và bộ "
+                  "SNP của GIANT 2015, nên hai ước lượng không trùng hoàn toàn quần thể và cách chọn công cụ; tác giả "
+                  "chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: công cụ di truyền tránh nhiễu do lối sống của liên quan quan sát, hai GWAS lớn cùng tổ "
+                  "tiên và không chồng lấn mẫu, phân tích chính và bổ sung định trước trong SAP đã khoá, kiểm chéo R "
+                  "và SPSS khớp. Hạn chế: ba giả định biến công cụ không kiểm định trực tiếp được — đa hiệu ngang có "
+                  "hướng làm lệch IVW theo dấu của hệ số chặn MR-Egger, nên đặt cạnh MR-Egger và trung vị có trọng "
+                  "số; công cụ yếu trong thiết kế hai mẫu kéo ước lượng về phía không (Pierce & Burgess 2013); ước "
+                  "lượng phản "
+                  "ánh chênh lệch BMI suốt đời, có thể lớn hơn hiệu quả của giảm cân ngắn hạn; hai GWAS đều là người "
+                  "tổ tiên châu Âu nên chưa khái quát trực tiếp sang quần thể người Việt Nam (khác tổ tiên)."),
+        "muc_5": ("Hàm ý cho thực hành: nếu ba giả định biến công cụ thoả, kết quả ủng hộ quan hệ nhân quả giữa BMI và "
+                  "huyết áp tâm thu, là căn cứ cho tư "
+                  "vấn kiểm soát cân nặng ở người tăng huyết áp. Hướng tiếp: ngẫu nhiên Mendel trên GWAS quần thể Đông "
+                  "Á và thử nghiệm can thiệp giảm cân có đo huyết áp.")}
+    tl = dict(hs["tra_loi_G7"])
+    tl.update({
+        r"khong dien truoc khi phan tich": ("Trên {mr_n_snp} SNP làm biến công cụ, ước lượng nhân quả IVW là huyết áp "
+                                            "tâm thu cao hơn {mr_ivw} mmHg trên mỗi độ lệch chuẩn BMI cao hơn do di "
+                                            "truyền (KTC 95% {mr_ivw_duoi} đến {mr_ivw_tren})."),
+        # G7-AUTO-10 (lượt 7): Kết luận phải nhắc kết cục chính đã chốt
+        r"^conclusions?$|2.3 cau tom tat": ("Hiệu ứng nhân quả của chỉ số khối cơ thể lên huyết áp tâm thu, ước "
+                                            "tính dưới ba giả định biến công cụ, là {mr_ivw} mmHg trên mỗi độ lệch "
+                                            "chuẩn BMI (IVW); MR-Egger và trung vị có trọng số cùng chiều."),
+        r"khong chua ket cuc phu": ("Hệ số chặn MR-Egger và Q Cochran trình bày ở dòng giả định biến công cụ dưới bảng "
+                                    "kết quả ngẫu nhiên Mendel (Kết quả, mục kết cục chính)"),
+        r"khong chay gan da tri": ("Không gán đa trị — phân tích chỉ gồm SNP có đủ β và sai số chuẩn ở cả hai GWAS (ca "
+                                   "đầy đủ), khớp SAP §6"),
+        r"giai thich sinh hoc": ("Mô mỡ tăng hoạt hoá hệ thần kinh giao cảm và hệ renin–angiotensin–aldosteron; nghiên "
+                                 "cứu này không đo trực tiếp các cơ chế đó"),
+        r"diem manh khac": "Ba ước lượng ngẫu nhiên Mendel được kiểm chéo độc lập bằng R và SPSS, khớp bộ máy chính",
+        r"phan tich so sanh khi co ket qua": ("Đối chiếu ở đoạn so sánh với Lyall 2017 (PMID 28678979); tác giả chưa "
+                                              "đọc toàn văn bài này"),
+        r"mesh terms": ("Mendelian Randomization Analysis; Body Mass Index; Blood Pressure; Hypertension; Genome-Wide "
+                        "Association Study")})
+    hs["tra_loi_G7"] = list(tl.items())
+    hs["tac_gia_G7"] = {**hs["tac_gia_G7"],
+                        "author_contributions": ("Tác giả 1: ý tưởng, thiết kế, chọn SNP, viết bản thảo; Tác giả 2: kế "
+                                                 "hoạch phân tích, phân tích số liệu, duyệt bản thảo (CRediT)"),
+                        "data_sharing_statement": ("Thống kê tóm tắt GWAS dùng trong nghiên cứu đã công bố công khai "
+                                                   "(GIANT 2015; UK Biobank); bảng SNP sau hài hoà alen, mã phân tích "
+                                                   "R và từ điển dữ liệu được cung cấp theo yêu cầu gửi tác giả liên "
+                                                   "lạc")}
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "ten_bai": "Chỉ số khối cơ thể và huyết áp tâm thu: nghiên cứu ngẫu nhiên Mendel hai mẫu",
+        "thiet_ke": "Ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt GWAS",
+        "ly_do": ("Luồng chọn SNP định trước, IVW {mr_ivw} mmHg (KTC 95% {mr_ivw_duoi} đến {mr_ivw_tren}) kèm MR-Egger "
+                  "và trung vị có trọng số, kiểm chéo R và SPSS khớp. Cần trình bày rõ hơn theo STROBE-MR."),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — dữ liệu", "Ghi rõ phiên bản và nơi tải thống kê tóm tắt của hai GWAS (STROBE-MR "
+                                                "mục 5)")],
+        "cau_hoi": ["Bộ SNP có loại SNP liên quan trực tiếp huyết áp (đa hiệu ngang) trước khi phân tích không?",
+                    "Độ lệch chuẩn huyết áp tâm thu dùng cho tính lực lấy từ đâu?"],
+        "checklist": "STROBE-MR 2021",
+        "checklist_dat": "18/20 mục (90%)",
+        "checklist_thieu": "mục 5 (nơi lấy thống kê tóm tắt), mục 4c (luồng chọn SNP)"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "team": "Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, quản lý dữ liệu",
+        "budget": "Kinh phí đơn vị cấp cho phân tích (không thu thập dữ liệu)",
+        "bias_risks": "Công cụ yếu; đa hiệu ngang; phân tầng quần thể; hài hoà alen sai mạch",
+        "bias_controls": ("Ngưỡng toàn hệ gen và báo F; MR-Egger, trung vị có trọng số, Q Cochran; hai GWAS cùng tổ "
+                          "tiên, không chồng lấn; hai người kiểm bảng hài hoà"),
+        "timeline": "6 tháng: chuẩn bị 1 tháng; tải và hài hoà dữ liệu 1 tháng; phân tích 2 tháng; viết 2 tháng",
+        "literature_review": ("Lyall 2017 (PMID 28678979) ước lượng ngẫu nhiên Mendel trên dữ liệu cá thể UK Biobank; "
+                              "GWAS BMI (Locke 2015, PMID 25673413) và GWAS huyết áp (Evangelou 2018, PMID 30224653) "
+                              "cung cấp thống kê tóm tắt cho thiết kế hai mẫu"),
+        "theoretical_framework_not_applicable": ("Nghiên cứu ngẫu nhiên Mendel — khung là lý thuyết biến công cụ (ba "
+                                                 "giả định) chứ không phải khung lý thuyết hành vi; mục tiêu là ước "
+                                                 "lượng hiệu ứng nhân quả"),
+        "literature_consensus": "BMI cao hơn do di truyền đi kèm huyết áp tâm thu cao hơn (PMID 28678979)",
+        "literature_disagreements": "Độ lớn ước lượng khác nhau theo bộ SNP, quần thể và phương pháp xử lý đa hiệu",
+        "summary": ("Bối cảnh: liên quan quan sát giữa BMI và huyết áp bị nhiễu bởi lối sống. Mục tiêu: ước lượng hiệu "
+                    "ứng nhân quả của BMI lên huyết áp tâm thu. Phương pháp: ngẫu nhiên Mendel hai mẫu trên thống kê "
+                    "tóm tắt GWAS; IVW chính, MR-Egger và trung vị có trọng số bổ sung."),
+        "pilot": "Không áp dụng — không thu thập dữ liệu; chạy thử kịch bản hài hoà alen trên 5 SNP",
+        "safety_plan": "Không có người tham gia, không can thiệp — không có kế hoạch an toàn cho người tham gia",
+        # STROBE-MR 15: hạn chế phải xét tính hợp lệ của giả định biến công cụ (vi phạm do đa hiệu)
+        "limitations": ("Vi phạm giả định loại trừ do đa hiệu ngang không kiểm định trực tiếp được (chỉ đánh giá "
+                        "gián tiếp qua hệ số chặn MR-Egger); quần thể tổ tiên châu Âu; BMI suốt đời")}
     return hs

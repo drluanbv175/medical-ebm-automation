@@ -2025,7 +2025,9 @@ def _plt():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt  # noqa: PLC0415
 
-    plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "DejaVu Serif", "Liberation Serif"],
+    # danh sách họ (không phải một họ chung) ⇒ glyph Times thiếu lấy từ DejaVu Serif (cùng lẽ bieu_do_chung, 10/12/2026)
+    plt.rcParams.update({"font.family": ["serif", "DejaVu Serif"],
+                         "font.serif": ["Times New Roman", "DejaVu Serif", "Liberation Serif"],
                          "font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
                          "svg.hashsalt": "khung-bieu-bang", "pdf.fonttype": 42})
     return plt
