@@ -1191,6 +1191,15 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "bien": (f"{v.get('outcome')} ~ {v.get('exposure')}"
                          + "".join(f" + {h}" for h in v.get("covariates") or [])
                          + (f" + offset(log({tg}))" if tg else ""))}
+    if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06 — trọn vòng gộp mạng lưới)
+        return {"nhan": "phân tích gộp mạng lưới tần suất — so sánh trực tiếp và gián tiếp",
+                "phuong_phap": ("bình phương tối thiểu có trọng số trên các so sánh (Rücker 2012), τ² mô men của "
+                                "mạng lưới, hiệu ứng ngẫu nhiên cho mọi cặp can thiệp; không nhất quán bằng thiết kế × "
+                                "điều trị (Higgins 2012) và tách nút (Dias 2010); xếp hạng P-score (Rücker & Schwarzer "
+                                "2015) — PRISMA-NMA 2015"),
+                "thu_vien": "base",
+                "bien": (f"{v.get('nm_hieu_ung')} (SE {v.get('nm_sai_so')}) ~ {v.get('nm_can_thiep_1')} vs "
+                         f"{v.get('nm_can_thiep_2')}; mỗi dòng một nghiên cứu hai nhánh")}
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06 — trọn vòng loạt thử nghiệm N-of-1)
         return {"nhan": "loạt thử nghiệm N-of-1 — ước lượng từng người và gộp",
                 "phuong_phap": ("trung bình hiệu B − A qua các chu kỳ cho TỪNG người kèm KTC 95% theo t (CENT 2015 mục "
@@ -1373,7 +1382,7 @@ def ap_canh_tranh(v: dict) -> Optional[str]:
 
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
                     dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False,
-                    ban_do: bool = False, n_cua_1: bool = False) -> str:
+                    ban_do: bool = False, n_cua_1: bool = False, gop_mang_luoi: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1395,6 +1404,9 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
                 "trong GWAS gốc)")
     if mot_nhanh:  # 08/12/2026 (việc 3): một nhánh — tỷ lệ đáp ứng so với p0 định trước, không có nhóm so sánh
         return "Không áp dụng — thử nghiệm một nhánh (tỷ lệ đáp ứng so với p0 định trước; SAP §4 không hiệu chỉnh)"
+    if gop_mang_luoi:  # 11/12/2026 (YC-06): gộp mạng lưới — tổng hợp cấp nghiên cứu, không hiệp biến cá nhân
+        return ("Không áp dụng — phân tích gộp mạng lưới tổng hợp cấp nghiên cứu (giả định bắc cầu đánh giá bằng so "
+                "sánh biến điều chỉnh hiệu ứng giữa các so sánh, không phải hiệp biến của mô hình)")
     if n_cua_1:  # 11/12/2026 (YC-06): loạt N-of-1 — so sánh trong người qua các chu kỳ, không mô hình hiệu chỉnh
         return ("Không áp dụng — loạt thử nghiệm N-of-1 (mỗi người là đối chứng của chính mình qua các chu kỳ; không mô "
                 "hình hiệu chỉnh)")
@@ -1412,7 +1424,7 @@ def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
     """`_nhan_hiep_bien` với cờ thiết kế đặc thù lấy từ dict biến `v` (một chỗ cho script R, Python, A7, bản in)."""
     return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
                            bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")),
-                           bool(v.get("ban_do")), bool(v.get("n_cua_1")))
+                           bool(v.get("ban_do")), bool(v.get("n_cua_1")), bool(v.get("gop_mang_luoi")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -3988,6 +4000,22 @@ def _bang_dong_thuan(v: dict) -> list:
     ]
 
 
+def _bang_gop_mang_luoi(v: dict) -> list:
+    """11/12/2026 (YC-06): bảng khung A7 của gộp mạng lưới — cùng phân tích với 03_analysis.R thật."""
+    return [
+        ("Bảng 2 — Hiệu ứng so với can thiệp tham chiếu (SAP §4; PRISMA-NMA mục 21)", [
+            ("Can thiệp", "Hiệu ứng ngẫu nhiên (KTC 95%)", "Hiệu ứng cố định (KTC 95%)", "P-score"),
+            ("[mỗi can thiệp]", "[chạy 03_analysis.R]", "[chạy]", "[chạy] — mô tả, không thay KTC"),
+        ]),
+        ("Bảng 3 — Không đồng nhất và không nhất quán (SAP §4; PRISMA-NMA mục S5)", [
+            ("Đại lượng", "Giá trị", "Bậc tự do", "p"),
+            ("Q toàn mạng lưới · τ² · I²", "[chạy]", "[chạy]", "[chạy]"),
+            ("Q giữa thiết kế (thiết kế × điều trị)", "[chạy]", "[chạy]", "[chạy]"),
+            ("Tách nút: trực tiếp − gián tiếp (mỗi so sánh có cả hai nguồn)", "[chạy]", "—", "[chạy]"),
+        ]),
+    ]
+
+
 def _bang_n_cua_1(v: dict) -> list:
     """11/12/2026 (YC-06): bảng khung A7 của loạt thử nghiệm N-of-1 — cùng phân tích với 03_analysis.R thật."""
     return [
@@ -4250,6 +4278,12 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 "«phep_do_so_sanh») |",
                 f"| Ngưỡng chấp nhận Δ | {v.get('dt_nguong') if v.get('dt_nguong') is not None else '—'} | "
                 "gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.nguong_lam_sang (định trước) |"]
+    if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): năm cột theo vai ma trận (ap_gop_mang_luoi)
+        return [f"| Kết cục chính — hiệu ứng can thiệp 1 so với 2 | `{v.get('nm_hieu_ung')}` (SE `{v.get('nm_sai_so')}`) | "
+                "Ma trận, vai «ket_cuc_chinh» + «sai_so_ket_cuc» (thang cộng được) |",
+                f"| Can thiệp 1 · can thiệp 2 | `{v.get('nm_can_thiep_1')}` · `{v.get('nm_can_thiep_2')}` | Ma trận, "
+                "hai dòng vai «phoi_nhiem» theo thứ tự |",
+                f"| Mã nghiên cứu | `{v.get('nm_nhan')}` | Mỗi dòng một nghiên cứu hai nhánh |"]
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06): cột hiệu từng chu kỳ theo vai ma trận (ap_n_cua_1)
         return [f"| Kết cục chính — hiệu B − A từng chu kỳ | {', '.join(f'`{c}`' for c in v.get('n1_cot') or [])} | Ma "
                 "trận, vai «lan_do» (chu kỳ sớm hơn, theo thứ tự) + «ket_cuc_chinh» (chu kỳ cuối); mỗi dòng một người |",
@@ -4343,6 +4377,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_ban_do(v)
     elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): SAP §4 khoá loạt N-of-1 — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_n_cua_1(v)
+    elif v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_gop_mang_luoi(v)
     elif v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = TABLE_SHELLS_ITS
     elif outcome_ordinal:
@@ -4435,6 +4471,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
                          "IVW trên mỗi đơn vị phơi nhiễm")
     elif v.get("ban_do"):  # 11/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = f"Tổng quan phạm vi — {dac_thu['phuong_phap']}; ước lượng chính là số nguồn theo nhóm"
+    elif v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Phân tích gộp mạng lưới — {dac_thu['phuong_phap']}; ước lượng chính là hiệu ứng ngẫu "
+                         "nhiên của từng can thiệp so với can thiệp tham chiếu")
     elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Loạt thử nghiệm N-of-1 — {dac_thu['phuong_phap']}; ước lượng chính là hiệu B − A gộp, kèm "
                          "ước lượng từng người")
@@ -4860,8 +4899,15 @@ def main():
     v["n_cua_1"] = not _loi_hd_pls and "n_cua_1" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
     if v["n_cua_1"]:
         v["mo_ta_ty_le"] = False
+    # 11/12/2026 (YC-06 — trọn vòng gộp mạng lưới): SAP §4 khoá họ «gop_mang_luoi» (độc quyền) ⇒ 03_analysis.R gọi
+    # gop_mang_luoi() (hàm ở 00_setup.R) trên năm cột theo vai ma trận (ap_gop_mang_luoi). Không bản vá này khuôn theo
+    # mã chuỗi sr_ma sinh script gộp cặp đôi metabin — bỏ so sánh gián tiếp và kiểm tra không nhất quán.
+    v["gop_mang_luoi"] = not _loi_hd_pls and "gop_mang_luoi" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh")
+                                                                or [])
+    if v["gop_mang_luoi"]:
+        v["mo_ta_ty_le"] = False
     if (v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or v["mot_nhanh"] or v["mr"]
-            or v["ban_do"] or v["n_cua_1"] or design_code in ("sr_ma", "qualitative")):
+            or v["ban_do"] or v["n_cua_1"] or v["gop_mang_luoi"] or design_code in ("sr_ma", "qualitative")):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
                                 "đối chứng của chính mình)") if v["paired"] else
                                ("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (đồng thuận hai phương pháp đo — mỗi "
@@ -4874,6 +4920,8 @@ def main():
                                 "đồ hoá) — không có người tham gia trong dữ liệu") if v["ban_do"] else
                                ("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (loạt thử nghiệm N-of-1 — mỗi người "
                                 "nhận cả A và B qua các chu kỳ, là đối chứng của chính mình)") if v["n_cua_1"] else
+                               ("ℹ️  Đơn vị phân tích là NGHIÊN CỨU hai nhánh (gộp mạng lưới — mỗi dòng một so sánh "
+                                "trực tiếp) — không có người tham gia trong dữ liệu") if v["gop_mang_luoi"] else
                                "ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
                               for d in v.get("detection_log") or []]
@@ -4931,6 +4979,8 @@ def main():
         _ly_do_vai_tro = ap_ban_do(v)
     if not _ly_do_vai_tro and v.get("n_cua_1"):
         _ly_do_vai_tro = ap_n_cua_1(v)
+    if not _ly_do_vai_tro and v.get("gop_mang_luoi"):
+        _ly_do_vai_tro = ap_gop_mang_luoi(v)
     if not _ly_do_vai_tro:  # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») — không lấy biến thời gian
         _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)
     if _ly_do_vai_tro:
@@ -5057,6 +5107,10 @@ def main():
             sps, cb_sps = {}, ["thử nghiệm một nhánh: cú pháp SPSS (AGGREGATE số đáp ứng, CDF.BINOM/PDF.BINOM cho p theo "
                                "thứ tự giai đoạn, IDF.BETA cho Clopper–Pearson, chia đôi cho KTC/trung vị) do chay_sap_g6 "
                                "--kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): gộp mạng lưới — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["gộp mạng lưới: cú pháp SPSS (MATRIX — bình phương tối thiểu có trọng số trên các so "
+                               "sánh, τ² mô men, hiệu ứng ngẫu nhiên; AGGREGATE theo thiết kế cho Q trong thiết kế) do "
+                               "chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
         elif v.get("n_cua_1"):  # 11/12/2026 (YC-06): loạt N-of-1 — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["loạt thử nghiệm N-of-1: cú pháp SPSS (MEAN/SD/NVALID từng người, IDF.T cho KTC, "
                                "AGGREGATE gộp sang tập đã DATASET DECLARE, CDF.T cho p) do chay_sap_g6 --kiem-cheo sinh "
@@ -5175,6 +5229,10 @@ def main():
             "n_cua_1":         bool(v.get("n_cua_1")),
             "n1_cot":          ({"cot_chu_ky": v.get("n1_cot"), "nhan_nguoi": v.get("n1_nhan")}
                                 if v.get("n_cua_1") else None),
+            # 11/12/2026 (YC-06): gộp mạng lưới — năm cột theo vai ma trận
+            "gop_mang_luoi":   bool(v.get("gop_mang_luoi")),
+            "nm_cot":          ({k: v.get(f"nm_{k}") for k in ("nhan", "can_thiep_1", "can_thiep_2", "hieu_ung",
+                                                                "sai_so")} if v.get("gop_mang_luoi") else None),
         },
         "scripts_generated": generated_paths,
         "n_scripts":         len(generated_paths),
@@ -5424,6 +5482,35 @@ def ap_mr(v: dict) -> Optional[str]:
     return None
 
 
+def ap_gop_mang_luoi(v: dict) -> Optional[str]:
+    """11/12/2026 (YC-06 — trọn vòng gộp mạng lưới): SAP §4 khoá họ «gop_mang_luoi» ⇒ năm cột THEO VAI MA TRẬN: hiệu
+    ứng = kết cục chính, sai số chuẩn = «sai_so_ket_cuc», can thiệp 1 và 2 = hai dòng «phoi_nhiem» theo thứ tự, mã
+    nghiên cứu = `study_id` trong từ điển. G6 không đoán theo tên biến; thiếu vai nào ⇒ DỪNG kèm việc tiếp. Trả lý do
+    DỪNG; None khi đi tiếp."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    pn = list(vt.get("phoi_nhiem") or [])
+    co = {str(x).lower() for x in v.get("all_vars") or []}
+    cot = {"hieu_ung": vt.get("ket_cuc") or v.get("outcome"), "sai_so": vt.get("sai_so_ket_cuc"),
+           "can_thiep_1": pn[0] if pn else None, "can_thiep_2": pn[1] if len(pn) > 1 else None,
+           "nhan": "study_id" if (not co or "study_id" in co) else None}
+    thieu = [k for k, b in cot.items() if not b]
+    if thieu:
+        return ("gộp mạng lưới cần đủ năm cột theo vai ma trận mục tiêu–biến (ket_cuc_chinh = hiệu ứng can thiệp 1 so "
+                "với 2, sai_so_ket_cuc, hai dòng phoi_nhiem = can thiệp 1 rồi can thiệp 2, cột mã nghiên cứu study_id) — "
+                f"đang thiếu {', '.join(thieu)}; G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm "
+                "vai rồi chạy python tools/ma_tran_muc_tieu_bien.py kiem")
+    vang = [b for b in cot.values() if co and str(b).lower() not in co]
+    if vang:
+        return f"cột gộp mạng lưới KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    for k, b in cot.items():
+        v[f"nm_{k}"] = b
+    v["outcome"], v["exposure"], v["covariates"] = cot["hieu_ung"], cot["can_thiep_1"], []
+    v.setdefault("detection_log", []).append(
+        f"✅ Gộp mạng lưới THEO MA TRẬN: hiệu ứng `{cot['hieu_ung']}` (SE `{cot['sai_so']}`), can thiệp "
+        f"`{cot['can_thiep_1']}` so với `{cot['can_thiep_2']}`, mã nghiên cứu `{cot['nhan']}`")
+    return None
+
+
 def ap_n_cua_1(v: dict) -> Optional[str]:
     """11/12/2026 (YC-06 — trọn vòng loạt N-of-1): SAP §4 khoá họ «n_cua_1» ⇒ cột hiệu B − A từng chu kỳ = các dòng vai
     «lan_do» của kết cục chính (chu kỳ sớm hơn, theo thứ tự dòng) rồi chính kết cục chính (chu kỳ cuối) — cùng ghép cặp
@@ -5453,6 +5540,36 @@ def ap_n_cua_1(v: dict) -> Optional[str]:
 #: chu kỳ của từng người + KTC t (bậc tự do k − 1), gộp t một mẫu trên trung bình từng người (bậc tự do m − 1), ψ² theo
 #: mô men. Đặt ở 00_setup.R để dòng mô hình chính của 03_analysis.R là lời gọi `loat_n_cua_1(` (G6-AUTO-09 đối chiếu họ
 #: «n_cua_1»).
+#: 11/12/2026 (YC-06): hàm gộp mạng lưới nạp ở 00_setup.R khi SAP §4 khoá họ «gop_mang_luoi» — CÙNG mô hình với bộ
+#: máy G6 (`mo_hinh_gop_mang_luoi.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_gop_mang_luoi.kich_ban_r`): ma trận thiết
+#: kế từ hai cột can thiệp, bình phương tối thiểu có trọng số, τ² mô men, hiệu ứng ngẫu nhiên, Q trong/giữa thiết kế.
+#: Đặt ở 00_setup.R để dòng mô hình chính của 03_analysis.R là lời gọi `gop_mang_luoi(` (G6-AUTO-09 đối chiếu họ).
+HAM_R_GOP_MANG_LUOI = """\
+# ---- Gộp mạng lưới tần suất (SAP §4 họ «gop_mang_luoi») — cùng mô hình bộ máy G6 (mo_hinh_gop_mang_luoi.py) ----
+gop_mang_luoi <- function(df, nc, t1, t2, te, se, ref = NULL) {
+  d <- df[!(is.na(df[[nc]]) | df[[nc]] == ""), ]
+  a <- trimws(as.character(d[[t1]])); b <- trimws(as.character(d[[t2]]))
+  y <- as.numeric(d[[te]]); v <- as.numeric(d[[se]])^2
+  nut <- sort(unique(c(a, b)), method = "radix"); if (is.null(ref)) ref <- nut[1]
+  cot <- setdiff(nut, ref); X <- matrix(0, length(y), length(cot), dimnames = list(NULL, cot))
+  for (i in seq_along(y)) { if (a[i] %in% cot) X[i, a[i]] <- 1; if (b[i] %in% cot) X[i, b[i]] <- -1 }
+  gls <- function(w) { C <- solve(t(X) %*% (w * X)); dd <- C %*% t(X) %*% (w * y)
+    list(d = drop(dd), C = C, Q = sum(w * (y - X %*% dd)^2)) }
+  f <- gls(1 / v); dfq <- length(y) - length(cot); w <- 1 / v
+  mau <- sum(w) - sum(diag(solve(t(X) %*% (w * X), t(X) %*% (w^2 * X))))
+  tau2 <- if (dfq > 0) max(0, (f$Q - dfq) / mau) else 0                     # τ² mô men của mạng lưới
+  r <- gls(1 / (v + tau2))                                                   # hiệu ứng ngẫu nhiên
+  so_voi_ref <- data.frame(can_thiep = cot, te = r$d, se = sqrt(diag(r$C)),
+                           ci_lo = r$d - 1.959964 * sqrt(diag(r$C)), ci_hi = r$d + 1.959964 * sqrt(diag(r$C)))
+  s1 <- match(a, nut); s2 <- match(b, nut); dau <- s1 < s2
+  tk <- ifelse(dau, paste(a, b, sep = "\001"), paste(b, a, sep = "\001")); yh <- ifelse(dau, y, -y); qt <- 0
+  for (k in unique(tk)) { s <- tk == k; ww <- 1 / v[s]; qt <- qt + sum(ww * (yh[s] - sum(ww * yh[s]) / sum(ww))^2) }
+  list(so_voi_tham_chieu = so_voi_ref, tham_chieu = ref, Q = f$Q, df = dfq, tau2 = tau2,
+       Q_giua = max(0, f$Q - qt))                                            # thiết kế × điều trị (Higgins 2012)
+}
+"""
+
+
 HAM_R_N_CUA_1 = """\
 # ---- Loạt thử nghiệm N-of-1 (SAP §4 họ «n_cua_1») — cùng công thức bộ máy G6 (mo_hinh_n_cua_1.py) và kiểm chéo R ----
 loat_n_cua_1 <- function(df, cot_chu_ky) {
@@ -5619,6 +5736,8 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_BAN_DO
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `loat_n_cua_1(`
         return HAM_R_N_CUA_1
+    if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `gop_mang_luoi(`
+        return HAM_R_GOP_MANG_LUOI
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
 
 
@@ -5661,6 +5780,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_ban_do_with_vars(v)
     if v.get("n_cua_1"):  # 11/12/2026 (YC-06): SAP §4 khoá loạt N-of-1 (họ «n_cua_1», độc quyền) — trước nhánh MD rct
         return _r03_n_cua_1_with_vars(v)
+    if v.get("gop_mang_luoi"):  # 11/12/2026 (YC-06): SAP §4 khoá gộp mạng lưới (họ «gop_mang_luoi») — trước nhánh sr_ma
+        return _r03_gop_mang_luoi_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -6166,6 +6287,24 @@ source(here::here("scripts", "00_setup.R"))
 # sw <- stats::shapiro.test(dd)                    # chuẩn của hiệu (giả định của giới hạn đồng thuận)
 # print(c(n = n, bias = bias, bias_lo = bias_ktc[1], bias_hi = bias_ktc[2], loa_lo = loa[1], loa_hi = loa[2])); print(ic)
 {doi_chieu}message("03_analysis.R (đồng thuận) — Biến: {a}/{b} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_gop_mang_luoi_with_vars(v: dict) -> str:
+    """11/12/2026 (YC-06 — trọn vòng gộp mạng lưới): mọi cặp + không nhất quán (SAP §4 họ «gop_mang_luoi»). Dòng mô hình
+    chính (◆) là lời gọi `gop_mang_luoi(` (hàm nạp ở 00_setup.R — `HAM_R_GOP_MANG_LUOI`) để G6-AUTO-09 đối chiếu họ; số
+    chính thức (kể cả tách nút và P-score) do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    c = {k: v.get(f"nm_{k}") for k in ("nhan", "can_thiep_1", "can_thiep_2", "hieu_ung", "sai_so")}
+    return f"""\
+# 03_analysis.R — GỘP MẠNG LƯỚI TẦN SUẤT (SAP §4): so sánh trực tiếp + gián tiếp dưới giả định nhất quán
+# Biến: hiệu ứng {c['hieu_ung']} (SE {c['sai_so']}) của {c['can_thiep_1']} so với {c['can_thiep_2']}; mã {c['nhan']}
+# Mỗi dòng là MỘT nghiên cứu hai nhánh — PRISMA-NMA 2015 mục S1–S5.
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- gop_mang_luoi(df, "{c['nhan']}", "{c['can_thiep_1']}", "{c['can_thiep_2']}", "{c['hieu_ung']}", "{c['sai_so']}")  # ◆ MÔ HÌNH CHÍNH (SAP §4)
+# print(kq$so_voi_tham_chieu)                  # hiệu ứng ngẫu nhiên so với tham chiếu, 95%CI (ci_lo, ci_hi)
+# print(c(Q = kq$Q, df = kq$df, tau2 = kq$tau2, Q_giua = kq$Q_giua))   # không đồng nhất + không nhất quán
+message("03_analysis.R (gộp mạng lưới) | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

@@ -519,6 +519,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["tong_quan_o"] = _tong_quan_o(GL.KICH_BAN["tong_quan_gop"], vi)
     # 11/12/2026 (YC-06): tổng quan phạm vi — bản đồ chứng cứ (số nguồn theo nhóm, KTC Wilson, ô trống), PRISMA-ScR
     kb["tong_quan_pham_vi"] = _tong_quan_pham_vi(GL.KICH_BAN["tong_quan_gop"], vi)
+    # 11/12/2026 (YC-06): gộp mạng lưới — SGLT2i, GLP-1 RA, DPP-4i với giả dược (trực tiếp + gián tiếp), PRISMA-NMA
+    kb["tong_quan_gop_mang_luoi"] = _gop_mang_luoi(GL.KICH_BAN["tong_quan_gop"], vi)
     # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — bảng thống kê tóm tắt GWAS (mỗi dòng một SNP), nền G0 riêng
     kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
     # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — giờ uống thuốc hạ áp của từng người, 3 chu kỳ, nền G0 của bắt chéo
@@ -5550,6 +5552,367 @@ def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
     hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "data_sharing_statement": (
         "Tổng quan chỉ dùng dữ liệu đã công bố, không có dữ liệu cá thể người tham gia; biểu mẫu lập bản đồ đã điền "
         "cho từng nguồn, danh sách nguồn đưa vào và kịch bản phân tích R được công bố kèm bài trên OSF")}
+
+
+# ══ GỘP MẠNG LƯỚI (11/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════════════════
+#: Tham số MÔ PHỎNG bảng trích xuất (đọc bởi `gia_lap_tron_vong._sinh_gop_mang_luoi`): 24 thử nghiệm HAI NHÁNH trên mạng
+#: lưới bốn nút (giả dược, SGLT2i, GLP-1 RA, DPP-4i) có cả so sánh với giả dược lẫn so sánh trực tiếp giữa thuốc (vòng
+#: kín ⇒ đo được không nhất quán). Chiều hiệu ứng neo y văn đã tra PubMed 11/12/2026: phân tích gộp mạng lưới 764 thử
+#: nghiệm (421.346 người) của Palmer 2021 — SGLT2i giảm nhập viện vì suy tim nhiều hơn GLP-1 RA (PMID 33441402). Độ lớn
+#: log HR thật, τ, tỷ lệ biến cố, cỡ mẫu, thời gian theo dõi và tỷ lệ RoB 2 là GIẢ ĐỊNH của kịch bản, không phải nhận
+#: định về y văn; các thử nghiệm «TNxx» là hư cấu.
+GOP_MANG_LUOI = {"hat_giong": 20261213, "tham_chieu": "Giả dược",
+                 "so_sanh": [["SGLT2i", "Giả dược", 7], ["GLP-1 RA", "Giả dược", 6], ["DPP-4i", "Giả dược", 5],
+                             ["SGLT2i", "DPP-4i", 2], ["GLP-1 RA", "DPP-4i", 2], ["SGLT2i", "GLP-1 RA", 2]],
+                 "log_hr_that": {"Giả dược": 0.0, "SGLT2i": -0.36, "GLP-1 RA": -0.10, "DPP-4i": 0.02},
+                 "tau": 0.05, "n_tu": 1200, "n_den": 9000, "ty_le_bien_co_nam": 0.012, "theo_doi_tu": 1.5,
+                 "theo_doi_den": 4.5, "ty_le_rob": {"1": 0.6, "2": 0.3, "3": 0.1}, "nam_tu": 2015, "nam_den": 2025}
+#: tham số G6 của bộ máy gộp mạng lưới — dùng chung cho phân tích chính và độ nhạy (kế thừa)
+#: 11/12/2026 (lượt trọn vòng 5, K18 PRISMA 2020 mục 19a + PRISMA-NMA S4): bốn cột số người/số biến cố từng nhánh —
+#: chỉ trình bày bảng từng thử nghiệm và số người theo so sánh, không vào mô hình
+TS_GOP_MANG_LUOI = {"loai_dac_thu": "gop_mang_luoi", "nhan_nghien_cuu": "study_id", "can_thiep_1": "can_thiep_1",
+                    "can_thiep_2": "can_thiep_2", "hieu_ung": "log_hr", "sai_so": "se_log_hr",
+                    "can_thiep_tham_chieu": "Giả dược", "huong_tot": "nho_tot", "thang_hieu_ung": "log",
+                    "ten_hieu_ung": "HR",
+                    "so_nguoi_1": "n_nhanh_1", "so_nguoi_2": "n_nhanh_2", "bien_co_1": "bien_co_1",
+                    "bien_co_2": "bien_co_2"}
+
+
+def _gop_mang_luoi(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """PHÂN TÍCH GỘP MẠNG LƯỚI — tổng quan hệ thống có gộp mạng lưới (11/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»:
+    biến thể network_meta_analysis phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Cùng chủ đề nhập viện vì suy tim ở người đái tháo đường típ 2 với tổng quan gộp gốc (cùng mã đề tài ⇒ đọc thẳng nền
+    G0 của gốc, `nen_g0_tu`), nhưng so sánh BA nhóm thuốc (SGLT2i, đồng vận thụ thể GLP-1, ức chế DPP-4) với giả dược
+    và với nhau, dùng cả chứng cứ trực tiếp lẫn gián tiếp. Dữ liệu G5 là bảng trích xuất mỗi dòng MỘT thử nghiệm hai
+    nhánh (log HR và sai số chuẩn của kết cục chính, hai can thiệp, cỡ mẫu, thời gian theo dõi, RoB 2). G6: bộ máy
+    `mo_hinh_gop_mang_luoi.py` — gộp mạng lưới tần suất (Rücker 2012, PMID 26053424), hiệu ứng ngẫu nhiên τ² mô men,
+    HR so với giả dược, không nhất quán thiết kế × điều trị (Higgins 2012, PMID 26062084) và tách nút (Dias 2010, PMID
+    20213715), P-score (Rücker & Schwarzer 2015, PMID 26227148). Khối `gate_params.G1.bien_the_thiet_ke` mã
+    «network_meta_analysis» ⇒ PRISMA-NMA 2015 (PMID 26030634), độ tin cậy CINeMA (PMID 32243458). Mọi số liệu là MÔ
+    PHỎNG; các thử nghiệm «TNxx» là hư cấu."""
+    ten = ("Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4 với nhập viện vì suy tim ở người đái tháo đường "
+           "típ 2: tổng quan hệ thống và phân tích gộp mạng lưới")
+    kb = _sao(tq, id_test="sr_ma_gop_mang_luoi", goc="tong_quan_gop", nen_g0_tu="tong_quan_gop",
+              mo_ta=("Gộp mạng lưới — HR so với giả dược (trực tiếp + gián tiếp), không nhất quán, P-score, "
+                     "PRISMA-NMA"),
+              tieu_de=ten, bien_the={"gop_mang_luoi": copy.deepcopy(GOP_MANG_LUOI)})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("study_id", "text", "Mã thử nghiệm (tác giả–năm)", "", "", "", ""),
+            ("ma_dang_ky", "text", "Mã đăng ký thử nghiệm (bản ghi đăng ký là báo cáo nguồn)", "", "", "", ""),
+            ("can_thiep_1", "text", "Can thiệp nhánh 1 (SGLT2i, GLP-1 RA, DPP-4i hoặc Giả dược)", "", "", "", ""),
+            ("can_thiep_2", "text", "Can thiệp nhánh 2 — nhánh so sánh của cùng thử nghiệm", "", "", "", ""),
+            ("log_hr", "text", "log HR nhập viện vì suy tim, nhánh 1 so với nhánh 2", "", "number", "-3", "3"),
+            ("se_log_hr", "text", "Sai số chuẩn của log HR", "", "number", "0", "2"),
+            ("n_ngau_nhien", "text", "Số người được phân bổ ngẫu nhiên (hai nhánh)", "", "integer", "20", "100000"),
+            ("n_nhanh_1", "text", "Số người được phân bổ ngẫu nhiên vào nhánh 1", "", "integer", "10", "50000"),
+            ("n_nhanh_2", "text", "Số người được phân bổ ngẫu nhiên vào nhánh 2", "", "integer", "10", "50000"),
+            ("bien_co_1", "text", "Số người nhập viện vì suy tim ở nhánh 1", "", "integer", "0", "50000"),
+            ("bien_co_2", "text", "Số người nhập viện vì suy tim ở nhánh 2", "", "integer", "0", "50000"),
+            ("theo_doi_nam", "text", "Thời gian theo dõi trung vị (năm)", "", "number", "0", "10"),
+            ("rob2_tong", "radio", "RoB 2 — đánh giá chung", "1, Thấp | 2, Có lo ngại | 3, Cao", "", "", "")],
+        "ma_tran": [
+            ("1", "Nhập viện vì suy tim (log HR nhánh 1 so với nhánh 2)", "ket_cuc_chinh", "log_hr", "lien_tuc", "KC1",
+             "Bảng trích xuất kép (hai người độc lập)", "§4"),
+            ("1", "Sai số chuẩn của log HR", "sai_so_ket_cuc", "se_log_hr", "lien_tuc", "KC2",
+             "Bảng trích xuất kép (hai người độc lập)", "§4"),
+            # 11/12/2026 (lượt trọn vòng 5, PRISMA 2020 mục 9): nguồn nói rõ số người trích và độc lập — bản thảo in
+            # nguồn của biến phơi nhiễm ở §3 Phương pháp
+            ("1", "Can thiệp nhánh 1", "phoi_nhiem", "can_thiep_1", "van_ban", "TX1",
+             "Bảng trích xuất kép (hai người trích xuất độc lập)", "§4"),
+            ("1", "Can thiệp nhánh 2", "phoi_nhiem", "can_thiep_2", "van_ban", "TX2",
+             "Bảng trích xuất kép (hai người trích xuất độc lập)", "§4"),
+            ("1", "Nguy cơ sai lệch", "phan_tang", "rob2_tong", "thu_tu", "RB1", "RoB 2 (hai người độc lập)", "§9"),
+            ("1", "Cỡ mẫu thử nghiệm", "mo_ta", "n_ngau_nhien", "lien_tuc", "MT1", "Bảng trích xuất", "§5 bắc cầu"),
+            ("1", "Số người nhánh 1", "mo_ta", "n_nhanh_1", "lien_tuc", "MT3", "Bảng trích xuất kép", "§4"),
+            ("1", "Số người nhánh 2", "mo_ta", "n_nhanh_2", "lien_tuc", "MT4", "Bảng trích xuất kép", "§4"),
+            ("1", "Số biến cố nhánh 1", "mo_ta", "bien_co_1", "lien_tuc", "MT5", "Bảng trích xuất kép", "§4"),
+            ("1", "Số biến cố nhánh 2", "mo_ta", "bien_co_2", "lien_tuc", "MT6", "Bảng trích xuất kép", "§4"),
+            ("1", "Thời gian theo dõi", "mo_ta", "theo_doi_nam", "lien_tuc", "MT2", "Bảng trích xuất", "§5 bắc cầu")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    g0.update({
+        "intervention": "Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 hoặc ức chế DPP-4",
+        "comparison": ("Giả dược hoặc một thuốc khác trong mạng lưới — so sánh trực tiếp và gián tiếp qua giả dược "
+                       "làm nút chung"),
+        "primary_outcome_measure": ("Nhập viện vì suy tim — HR so với giả dược ước lượng bằng gộp mạng lưới từ log HR "
+                                    "và sai số chuẩn của từng thử nghiệm"),
+        "hypothesis_h0": "Nguy cơ nhập viện vì suy tim như nhau giữa mỗi nhóm thuốc và giả dược (HR = 1)",
+        "hypothesis_h1": "Ít nhất một nhóm thuốc có nguy cơ nhập viện vì suy tim khác giả dược (HR ≠ 1)",
+        "expected_direction": "SGLT2i giảm nhập viện vì suy tim nhiều hơn GLP-1 RA và DPP-4i",
+        "novelty_justification": vi("Các phân tích gộp cặp đôi so từng nhóm thuốc với giả dược; chưa có so sánh đồng "
+                                    "thời ba nhóm thuốc ở riêng người không có suy tim lúc đầu dùng cả chứng cứ trực "
+                                    "tiếp lẫn gián tiếp"),
+        "registry_overlap_assessment": vi("Đã tra PROSPERO: chưa có phân tích gộp mạng lưới đăng ký trùng câu hỏi")})
+    muc_bt = {
+        "mang_luoi": (
+            "Bốn nút của mạng lưới: giả dược, thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4. Mọi thuốc và "
+            "mọi liều của cùng một nhóm được gộp vào cùng một nút vì giả định hiệu ứng nhóm (cùng cơ chế tác dụng), "
+            "giả định này được kiểm lại ở phần bắc cầu. Giả dược là nút tham chiếu. Sơ đồ mạng lưới dự kiến có cả so "
+            "sánh với giả dược và so sánh trực tiếp giữa các nhóm thuốc, "
+            "trình bày bằng hình học mạng lưới (độ dày cạnh theo số thử nghiệm)"),
+        "bac_cau": (
+            "Đánh giá giả định bắc cầu (transitivity) bằng cách so phân bố các biến điều chỉnh hiệu ứng giữa các so "
+            "sánh trực tiếp: tuổi, eGFR, tỷ lệ bệnh tim mạch do xơ vữa nền, thời gian theo dõi và nguy cơ biến cố ở "
+            "nhánh giả dược; khác biệt lớn ⇒ không gộp mạng lưới mà tổng hợp từng cặp"),
+        "khong_nhat_quan": (
+            "Kiểm tra không nhất quán toàn cục bằng mô hình thiết kế × điều trị (tách Q thành trong và giữa thiết kế — "
+            "Higgins 2012) và cục bộ bằng tách nút trực tiếp so với gián tiếp (Dias 2010) cho mọi so sánh có cả hai "
+            "nguồn chứng cứ"),
+        "mo_hinh": (
+            "Khung tần suất theo lý thuyết đồ thị (Rücker 2012), hiệu ứng ngẫu nhiên với một τ² chung cho mọi so sánh "
+            "(giả định không đồng nhất như nhau giữa các so sánh), hiệu ứng cố định trình bày song song; kết cục phân "
+            "tích trên thang log HR"),
+        "xep_hang": (
+            "Xếp hạng bằng P-score (Rücker & Schwarzer 2015 — tương đương tần suất của SUCRA); P-score chỉ mô tả, "
+            "luôn diễn giải cùng HR và KTC 95%, không dùng một mình để chọn thuốc"),
+        "do_chac_chan": (
+            "Độ tin cậy của chứng cứ cho từng kết quả so sánh đánh giá bằng CINeMA (Nikolakopoulou 2020) sáu miền: "
+            "sai lệch trong "
+            "nghiên cứu, sai lệch báo cáo, tính gián tiếp, độ không chính xác, không đồng nhất và không nhất quán; hai "
+            "người đánh giá độc lập")}
+    g1.update({
+        # 11/12/2026 (lượt trọn vòng 3 — PRISMA-NMA mục 3): lý do phải nói VÌ SAO cần phân tích gộp mạng lưới
+        "design_rationale": vi("Chọn phân tích gộp mạng lưới vì câu hỏi cần so sánh đồng thời ba nhóm thuốc trong khi "
+                               "phần lớn các cặp thuốc chưa có so sánh trực tiếp; mạng lưới kết hợp chứng cứ trực tiếp "
+                               "và gián tiếp qua giả dược làm nút chung (PRISMA-NMA 2015)"),
+        "objectives": ["So sánh hiệu quả của thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4 với giả dược "
+                       "và với nhau lên nhập viện vì suy tim ở người đái tháo đường típ 2 không có suy tim lúc đầu"],
+        "research_question": ("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, thuốc ức chế SGLT2, đồng vận thụ "
+                              "thể GLP-1 và ức chế DPP-4 khác nhau thế nào về nhập viện vì suy tim so với giả dược và "
+                              "so với nhau?"),
+        "primary_outcome": {"name": "Nhập viện vì suy tim",
+                            "measure": ("HR so với giả dược ước lượng bằng gộp mạng lưới (hiệu ứng ngẫu nhiên) từ log "
+                                        "HR và sai số chuẩn của từng thử nghiệm"),
+                            "timepoint": "Thời gian theo dõi dài nhất của từng thử nghiệm",
+                            "type": "thời gian đến biến cố"},
+        "inclusion_criteria": ["Thử nghiệm ngẫu nhiên có đối chứng hai nhánh",
+                               "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc đầu",
+                               "So sánh hai trong các can thiệp: thuốc ức chế SGLT2, đồng vận thụ thể GLP-1, ức chế "
+                               "DPP-4, giả dược",
+                               "Báo cáo HR nhập viện vì suy tim kèm KTC 95% hoặc đủ dữ liệu để tính",
+                               # PRISMA-P mục 8 — đặc điểm báo cáo
+                               "Không giới hạn ngôn ngữ, năm xuất bản hay tình trạng xuất bản (gồm kết quả chỉ đăng "
+                               "trên cơ sở đăng ký thử nghiệm)"],
+        "exclusion_criteria": ["Thử nghiệm chỉ tuyển người suy tim lúc đầu", "Theo dõi dưới 24 tuần",
+                               "Thử nghiệm có hơn hai nhánh (cần mô hình tương quan giữa các so sánh)"],
+        "intervention_or_exposure": "Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 hoặc ức chế DPP-4, mọi thuốc và liều",
+        "comparator": "Giả dược hoặc một nhóm thuốc khác trong mạng lưới",
+        "estimand": {"population": "Người ĐTĐ típ 2 không suy tim lúc đầu trong các thử nghiệm hai nhánh",
+                     "treatment_condition": "Mỗi nhóm thuốc so với giả dược và so với nhau",
+                     "variable": "Nhập viện vì suy tim (thời gian đến biến cố)",
+                     "intercurrent_events_strategy": "Theo định nghĩa của từng thử nghiệm gốc (ITT)",
+                     "population_summary_measure": ("HR gộp mạng lưới so với giả dược (hiệu ứng ngẫu nhiên, τ² mô men "
+                                                    "chung)")},
+        "background_problem": vi("Bác sĩ cần chọn giữa ba nhóm thuốc hạ đường huyết có dữ liệu tim mạch nhưng thử "
+                                 "nghiệm so sánh trực tiếp giữa các nhóm còn ít"),
+        "evidence_summary": vi("Các thử nghiệm kết cục tim mạch so từng nhóm thuốc với giả dược; một số thử nghiệm "
+                               "so sánh trực tiếp hai nhóm thuốc"),
+        "knowledge_gap": vi("Chưa có ước lượng đồng thời ba nhóm thuốc cho riêng người không có suy tim lúc đầu dùng "
+                            "cả chứng cứ trực tiếp và gián tiếp"),
+        # mỗi bước là một câu đầy đủ (bộ sinh đề cương đánh số từng bước tách bằng «→»; lượt 3 in «Tìm kiếm.»)
+        "study_schema_timeline": (
+            "Đăng ký đề cương trên PROSPERO trước khi tìm kiếm → Tìm kiếm có hệ thống trên các cơ sở dữ liệu và cơ sở "
+            "đăng ký thử nghiệm → Hai người sàng lọc độc lập tiêu đề–tóm tắt rồi toàn văn → Hai người trích xuất log "
+            "HR, sai số chuẩn và đánh giá RoB 2 độc lập → Đánh giá giả định bắc cầu trước khi gộp → Gộp mạng lưới "
+            "hiệu ứng ngẫu nhiên và xếp hạng P-score → Kiểm tra không nhất quán toàn cục và cục bộ → Đánh giá độ tin "
+            "cậy của chứng cứ bằng CINeMA"),
+        # PRISMA-P mục 12 — liệt kê biến cần trích xuất
+        "critical_to_quality": vi("Dữ liệu cần trích xuất từ mỗi thử nghiệm (thiết kế, cỡ mẫu, hai can thiệp, log HR "
+                                  "và sai số chuẩn của kết cục chính, thời gian theo dõi, RoB 2) do hai người trích "
+                                  "xuất độc lập rồi đối chiếu"),
+        # STROBE 19 / PRISMA-P 14: sổ sai lệch có CHIỀU ảnh hưởng (lượt 3 in «Chiều ảnh hưởng dự kiến: ………»)
+        "bias_controls": [
+            {"sai_lech": "Vi phạm giả định bắc cầu",
+             "chieu": ("Không đoán trước được chiều — ước lượng gián tiếp lệch theo hướng của biến điều chỉnh hiệu ứng "
+                       "phân bố không đều"),
+             "bien_phap": ("So phân bố tuổi, eGFR, bệnh tim mạch do xơ vữa nền, thời gian theo dõi giữa các so sánh "
+                           "trực tiếp trước khi gộp; khác biệt lớn thì tổng hợp từng cặp")},
+            {"sai_lech": "Không nhất quán giữa chứng cứ trực tiếp và gián tiếp",
+             "chieu": "Hai chiều — ước lượng mạng lưới nghiêng về nguồn chứng cứ có trọng số lớn hơn",
+             "bien_phap": ("Tách Q thiết kế × điều trị và tách nút; báo cáo riêng chứng cứ trực tiếp và gián tiếp khi "
+                           "p < 0,05")},
+            {"sai_lech": "Sai lệch công bố",
+             "chieu": "Thường phóng đại lợi ích — HR lệch xa 1 về phía có lợi",
+             "bien_phap": ("Tìm cả cơ sở đăng ký thử nghiệm; biểu đồ phễu và Egger khi có từ 10 thử nghiệm mỗi so "
+                           "sánh; miền sai lệch báo cáo của CINeMA")},
+            {"sai_lech": "Sai lệch trong từng thử nghiệm",
+             "chieu": "Thử nghiệm nguy cơ sai lệch cao thường phóng đại hiệu quả",
+             # 11/12/2026 (lượt 4): «phân tích độ nhạy» viết đủ chữ kèm đúng điều nó làm ở SAP §9 để thống kê viên
+             # nối được dòng đối chiếu (DC-SAI-LECH SL-05 «[CẦN §]»)
+             "bien_phap": ("RoB 2 hai người độc lập; phân tích độ nhạy loại thử nghiệm nguy cơ sai lệch cao (RoB 2) "
+                           "rồi chạy lại mạng lưới; miền tương ứng của CINeMA")}],
+        "monitoring_plan": vi("Đối chiếu bảng trích xuất sau mỗi năm thử nghiệm"),
+        "bien_the_thiet_ke": {
+            "ma": "network_meta_analysis",
+            "ly_do": ("Cần so sánh đồng thời ba nhóm thuốc trong khi phần lớn các cặp thuốc chưa có so sánh trực tiếp "
+                      "— gộp mạng lưới kết hợp chứng cứ trực tiếp và gián tiếp (PRISMA-NMA 2015; CINeMA)"),
+            **muc_bt}})
+    cu = g3.get("confirmed_n_method") or ""
+    assert cu.startswith("RIS cho kết cục chính:"), cu[:40]
+    g3["confirmed_n_method"] = cu.replace("RIS cho kết cục chính:", "RIS cho so sánh trực tiếp chính của mạng lưới "
+                                          "(SGLT2i so với giả dược), kết cục chính:", 1)
+    kb["ho_so_tron_vong"] = _ho_so_gop_mang_luoi(kb["ho_so_tron_vong"])
+    return kb
+
+
+def _ho_so_gop_mang_luoi(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của phân tích gộp mạng lưới — sao từ hồ sơ tổng quan gộp, ghi đè phần nói về thiết
+    kế. Báo cáo loại khi đọc toàn văn (PRISMA 2020 mục 16b) giữ đúng các thử nghiệm THẬT của gốc (chỉ người suy tim)."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "SGLT2i, GLP-1 RA, DPP-4i và nhập viện vì suy tim: gộp mạng lưới"}
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4.update({
+        r"phan mem": "Python 3 (bộ máy mo_hinh_gop_mang_luoi); kiểm chéo R 4.6 (base) và SPSS 31 (MATRIX)",
+        r"packages": "base R 4.6 (đại số ma trận, không cần gói ngoài); SPSS MATRIX",
+        r"nhom nho tien dinh": ("Không áp dụng — biến điều chỉnh hiệu ứng được xem xét qua đánh giá bắc cầu (SAP §5); "
+                                "hồi quy gộp mạng lưới không định trước"),
+        r"^dieu chinh": ("Không điều chỉnh đa so sánh — một kết cục chính; các so sánh trong mạng lưới trình bày kèm "
+                         "KTC 95%"),
+        # kịch bản PI thêm ở §9 phải KHÁC dòng khuôn của biến thể (do_nhay_sr đã in «bỏ RoB 2 cao») — trùng thì SAP và
+        # đề cương in một phân tích hai lần (lượt trọn vòng 3)
+        r"kich ban cu the": "Loại thử nghiệm theo dõi dưới 2 năm rồi chạy lại mạng lưới"})
+    hs["tra_loi_G4"] = list(tl4.items())
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": ("Gộp mạng lưới tần suất: HR nhập viện vì suy tim của SGLT2i, GLP-1 RA, DPP-4i so với giả dược (hiệu "
+                   "ứng ngẫu nhiên và cố định), τ², I², không nhất quán thiết kế × điều trị, tách nút, P-score"),
+         "tham_so": dict(TS_GOP_MANG_LUOI)},
+        {"id": "DN_rob_thap", "vai": "do_nhay", "sap_muc": "§9",
+         "sap_neo": "Loại thử nghiệm nguy cơ sai lệch cao (RoB 2) rồi chạy lại mạng lưới",
+         "mo_ta": "Gộp mạng lưới bỏ các thử nghiệm RoB 2 «cao»", "ke_thua": True,
+         "tham_so": {"loc": "rob2_tong != 3"}},
+        {"id": "DN_theo_doi", "vai": "do_nhay", "sap_muc": "§9",
+         "sap_neo": "Loại thử nghiệm theo dõi dưới 2 năm rồi chạy lại mạng lưới",
+         "mo_ta": "Gộp mạng lưới bỏ các thử nghiệm theo dõi dưới 2 năm", "ke_thua": True,
+         "tham_so": {"loc": "theo_doi_nam >= 2"}}]
+    _ho_so_sau_g6_gop_mang_luoi(hs)
+    return hs
+
+
+def _ho_so_sau_g6_gop_mang_luoi(hs: Dict[str, Any]) -> None:
+    """Hồ sơ sau G6 (G6.5 → G10) của phân tích gộp mạng lưới — lời văn nói về MẠNG LƯỚI: HR so với giả dược của từng
+    nhóm thuốc (chỗ giữ {nma_<mã>} đọc từ engine), không nhất quán, P-score chỉ mô tả, PRISMA-NMA 2015. So sánh y văn
+    dùng bài thật đã tra PubMed 11/12/2026 (Palmer 2021, PMID 33441402) với đúng mệnh đề của phần tóm tắt."""
+    import gia_lap_ho_so_sau_g6 as HS  # noqa: PLC0415 — tránh nhập vòng
+
+    moi = HS._ho_so(
+        ten_bai=("Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4 với nhập viện vì suy tim ở người đái tháo "
+                 "đường típ 2: tổng quan hệ thống và phân tích gộp mạng lưới"),
+        thiet_ke="Tổng quan hệ thống và phân tích gộp mạng lưới",
+        bang=[
+            HS._dong("Nhập viện vì suy tim — SGLT2i so với giả dược", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:SGLT2i", "G6", "Giảm khoảng một phần ba nguy cơ tương đối"),
+            HS._dong("Nhập viện vì suy tim — GLP-1 RA so với giả dược", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:GLP-1 RA", "G6", "Giảm ít hơn SGLT2i"),
+            HS._dong("Nhập viện vì suy tim — DPP-4i so với giả dược", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:DPP-4i", "G6", "KTC 95% chứa 1 — chưa thấy khác biệt"),
+            HS._dong("SGLT2i so với giả dược — bỏ thử nghiệm RoB 2 cao", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:SGLT2i", "G6_DN_rob_thap", "Cùng chiều với phân tích chính")],
+        muc=(
+            ("Mạng lưới gồm {so_tn} thử nghiệm hai nhánh, {so_can_thiep} can thiệp và {so_thiet_ke} so sánh trực "
+             "tiếp. So với giả dược (hiệu ứng ngẫu nhiên), SGLT2i giảm nhập viện vì suy tim với HR {nma_sglt2i} (KTC "
+             "95% {nma_sglt2i_duoi}–{nma_sglt2i_tren}), GLP-1 RA với HR {nma_glp1ra} (KTC 95% {nma_glp1ra_duoi}–"
+             "{nma_glp1ra_tren}), còn DPP-4i có HR {nma_dpp4i} (KTC 95% {nma_dpp4i_duoi}–{nma_dpp4i_tren}). Không "
+             "đồng nhất thấp (τ² {tau2}, I² {i2_pct}%); không thấy không nhất quán giữa thiết kế (Q {q_giua}, bậc tự "
+             "do {df_giua}, p {p_giua}) và {so_tach_nut_lech}/{so_tach_nut} so sánh tách nút có p < 0,05. Xếp hạng "
+             "theo P-score: {xep_hang_ds} — chỉ mô tả, đọc cùng HR và KTC. Về ý nghĩa lâm sàng, mức giảm khoảng một "
+             "phần ba nguy cơ tương đối với SGLT2i là đáng kể; nguy cơ tuyệt đối phụ thuộc nguy cơ nền của từng "
+             "người bệnh."),
+            ("Chiều kết quả phù hợp với phân tích gộp mạng lưới tần suất hiệu ứng ngẫu nhiên của Palmer và cộng sự "
+             "(2021) trên 764 thử nghiệm (421.346 người): SGLT2i giảm nhập viện vì suy tim nhiều hơn GLP-1 RA (PMID "
+             "33441402). Quần thể khác nhau (tổng quan đó gồm cả người có suy tim và nhiều mức nguy cơ, tổng quan này "
+             "chỉ người không có suy tim lúc đầu); tác giả " + HS._KC_TRUNG + ". Ước lượng gián tiếp giữa các nhóm "
+             "thuốc dựa nhiều vào giả dược làm nút chung, nên phụ thuộc giả định bắc cầu."),
+            # PRISMA 2020 mục 23b–23c (hạn chế của bằng chứng và của quy trình) — đoạn này vào §5 Hạn chế của Bàn luận
+            ("Điểm mạnh: đăng ký đề cương trước, trích xuất kép và RoB 2 hai người, đánh giá không nhất quán cả toàn "
+             "cục lẫn cục bộ, kiểm chéo R và SPSS khớp. Hạn chế của bằng chứng được đưa vào: phần lớn so sánh giữa các "
+             "nhóm thuốc là gián tiếp; mỗi nút gộp nhiều thuốc và liều của cùng nhóm (giả định hiệu ứng nhóm). Hạn chế "
+             "của quy trình tổng quan này: chỉ đưa vào thử nghiệm hai nhánh; dưới 10 thử nghiệm cho mỗi so sánh nên "
+             "sai lệch công bố chỉ đánh giá trong miền sai lệch báo cáo của CINeMA; P-score không thay khoảng "
+             "tin cậy; giả định bắc cầu và giả định nhất quán chỉ kiểm được ở các vòng khép kín của mạng lưới — "
+             "không phát hiện không nhất quán không chứng minh mạng lưới nhất quán."),
+            ("Hàm ý cho thực hành: ở người đái tháo đường típ 2 không có suy tim, chứng cứ mạng lưới ủng hộ ưu tiên "
+             "cân nhắc SGLT2i khi mục tiêu là giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: thử "
+             "nghiệm đối đầu SGLT2i với GLP-1 RA và cập nhật mạng lưới khi có thử nghiệm mới."),
+        ),
+        tra_loi_g7=HS._tra_loi_g7(
+            ket_qua=("Mạng lưới {so_tn} thử nghiệm, {so_can_thiep} can thiệp: so với giả dược, SGLT2i HR {nma_sglt2i} "
+                     "(KTC 95% {nma_sglt2i_duoi}–{nma_sglt2i_tren}), GLP-1 RA HR {nma_glp1ra} (KTC 95% "
+                     "{nma_glp1ra_duoi}–{nma_glp1ra_tren}), DPP-4i HR {nma_dpp4i} (KTC 95% {nma_dpp4i_duoi}–"
+                     "{nma_dpp4i_tren}); I² {i2_pct}%, không nhất quán giữa thiết kế p {p_giua}."),
+            ket_luan=("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, SGLT2i giảm nhập viện vì suy tim nhiều "
+                      "nhất trong ba nhóm thuốc; GLP-1 RA giảm ít hơn; DPP-4i chưa thấy khác giả dược."),
+            ket_cuc_phu=("Kết cục phụ (tử vong tim mạch; biến cố bất lợi nghiêm trọng) chưa gộp mạng lưới ở đợt này — "
+                         "báo cáo riêng theo đề cương PROSPERO"),
+            du_lieu_thieu=("Gộp ở cấp thử nghiệm — thử nghiệm không báo log HR và sai số chuẩn được ghi lại, không gán "
+                           "(khớp SAP §6)"),
+            giai_thich="Không áp dụng — tổng quan không đánh giá cơ chế",
+            diem_manh=("Đăng ký đề cương trước; trích xuất kép, RoB 2 hai người; đánh giá không nhất quán toàn cục và "
+                       "cục bộ; kiểm chéo R và SPSS khớp"),
+            so_sanh="Đối chiếu ở đoạn so sánh với Palmer 2021 (PMID 33441402); tác giả " + HS._KC_TRUNG,
+            mesh=("Sodium-Glucose Transporter 2 Inhibitors; Glucagon-Like Peptide-1 Receptor Agonists; Dipeptidyl-"
+                  "Peptidase IV Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Network Meta-Analysis"),
+        ),
+        ly_do=("Đánh giá bắc cầu và không nhất quán toàn cục lẫn cục bộ, trình bày HR so với giả dược kèm KTC và "
+               "P-score chỉ mô tả, kiểm chéo R khớp. Cần nêu rõ đóng góp của chứng cứ gián tiếp và cách gộp thuốc vào "
+               "nút."),
+        gop_y=[
+            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Kết quả — mạng lưới", "Đặt hình học mạng lưới ngay trước bảng HR so với giả dược (PRISMA-NMA S3)"),
+            ("Phương pháp — nút", "Nêu rõ thuốc và liều gộp vào từng nút và lý do giả định hiệu ứng nhóm"),
+        ],
+        cau_hoi=["Các biến điều chỉnh hiệu ứng đã so giữa những so sánh trực tiếp nào, và chênh lệch lớn nhất là gì?",
+                 "Có thử nghiệm nhiều nhánh nào bị loại không, và loại chúng có làm đổi mạng lưới không?"],
+        checklist=("PRISMA-NMA 2015", "30/32 mục (94%)",
+                   "mục 15 và 22 (sai lệch công bố — dưới 10 thử nghiệm mỗi so sánh, chỉ đánh giá trong CINeMA), mục "
+                   "S5 (phân tích bổ sung — chưa có hồi quy gộp mạng lưới)"),
+        dac_ta=HS._dac_ta_g10(
+            team=("Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, 2 người sàng lọc, trích xuất và đánh giá RoB 2 "
+                  "độc lập"),
+            budget="Kinh phí đơn vị cấp cho truy cập toàn văn và phân tích",
+            bias_risks=("Vi phạm giả định bắc cầu; không nhất quán giữa chứng cứ trực tiếp và gián tiếp; sai lệch công "
+                        "bố; sai lệch trong từng thử nghiệm"),
+            bias_controls=("Đánh giá bắc cầu trước khi gộp; kiểm không nhất quán toàn cục và cục bộ; RoB 2 hai người, "
+                           "độ nhạy bỏ thử nghiệm nguy cơ cao; CINeMA cho từng so sánh"),
+            timeline=("8 tháng: đăng ký PROSPERO và tìm 1 tháng; sàng lọc và trích xuất 3 tháng; phân tích mạng lưới "
+                      "và CINeMA 2 tháng; viết và công bố 2 tháng"),
+            literature_review=("Palmer 2021 (PMID 33441402) gộp mạng lưới 764 thử nghiệm: SGLT2i giảm nhập viện vì suy "
+                               "tim nhiều hơn GLP-1 RA; chưa có ước lượng riêng cho người không có suy tim lúc đầu"),
+            theoretical_framework_not_applicable="Tổng quan hệ thống có gộp mạng lưới — không dựa trên khung lý thuyết",
+            literature_consensus=("Thuốc ức chế SGLT2 giảm nhập viện vì suy tim nhiều hơn đồng vận thụ thể GLP-1 "
+                                  "(Palmer 2021, PMID 33441402)"),
+            literature_disagreements="Độ lớn lợi ích ở người không có suy tim lúc đầu và vị trí của DPP-4i",
+            summary=("Bối cảnh: chưa có so sánh đồng thời ba nhóm thuốc hạ đường huyết về nhập viện vì suy tim ở người "
+                     "không có suy tim. Mục tiêu: so sánh SGLT2i, GLP-1 RA và DPP-4i với giả dược và với nhau. Phương "
+                     "pháp: tổng quan hệ thống và gộp mạng lưới tần suất theo PRISMA-NMA; hiệu ứng ngẫu nhiên, không "
+                     "nhất quán thiết kế × điều trị và tách nút, P-score, CINeMA."),
+            pilot="Thử biểu mẫu trích xuất trên năm thử nghiệm bởi hai người rồi hiệu chỉnh",
+            safety_plan="Không có người tham gia — tổng quan dữ liệu đã công bố",
+            # PRISMA-NMA mục 25 — bàn giả định bắc cầu, tính nhất quán và hình học mạng lưới
+            limitations=("Phần lớn so sánh giữa thuốc là gián tiếp nên kết quả dựa vào giả định bắc cầu và tính nhất "
+                         "quán giữa chứng cứ trực tiếp và gián tiếp, vốn chỉ kiểm được ở các so sánh có vòng khép kín; "
+                         "hình học mạng lưới thưa ở các so sánh đối đầu; gộp thuốc theo nhóm; chỉ thử nghiệm hai "
+                         "nhánh; sai lệch công bố khó đánh giá khi dưới 10 thử nghiệm mỗi so sánh"),
+            search_strings_full=('PubMed: ("Sodium-Glucose Transporter 2 Inhibitors"[MeSH] OR gliflozin*[tiab] OR '
+                                 '"Glucagon-Like Peptide-1 Receptor Agonists"[MeSH] OR "Dipeptidyl-Peptidase IV '
+                                 'Inhibitors"[MeSH] OR gliptin*[tiab]) AND ("Diabetes Mellitus, Type 2"[MeSH] OR "type '
+                                 '2 diabetes"[tiab]) AND randomized controlled trial[pt]; câu lệnh tương ứng cho '
+                                 'Embase, Cochrane CENTRAL và ClinicalTrials.gov'),
+            rob_assessment_process=("Hai người đánh giá độc lập RoB 2 cho kết cục chính của từng thử nghiệm, bất đồng "
+                                    "do người thứ ba quyết định; độ tin cậy kết quả mạng lưới theo CINeMA"),
+            protocol_amendment_plan=("Mọi sửa đổi quan trọng của đề cương (tiêu chí chọn, cách gộp nút, mô hình) được "
+                                     "cập nhật trên PROSPERO trước khi áp dụng, ghi vào nhật ký sửa đổi kèm ngày và lý "
+                                     "do, và báo cáo trong bài tổng quan"),
+        ),
+    )
+    moi["tra_loi_G7"] = [*moi["tra_loi_G7"], (
+        r"^limitations$", ("Phần lớn so sánh giữa thuốc là gián tiếp; gộp thuốc theo nhóm; chỉ thử nghiệm hai nhánh."))]
+    for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
+        hs[k] = moi[k]
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "data_sharing_statement": (
+        "Tổng quan chỉ dùng dữ liệu đã công bố, không có dữ liệu cá thể người tham gia; bảng trích xuất log HR và RoB "
+        "2 của từng thử nghiệm, danh sách thử nghiệm đưa vào và kịch bản phân tích R được công bố kèm bài trên OSF")}
 
 
 # ══ NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════

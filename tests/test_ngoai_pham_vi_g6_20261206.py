@@ -47,7 +47,9 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     assert not set(ma) & {ho for ho, _ in HD.HO_SAP}
     # mỗi mục hoặc có mẫu dò trực tiếp, hoặc là mục kết hợp dò trong phuong_phap_ngoai_pham_vi
     ket_hop = {"chon_poisson_nb", "nb_hon_hop", "iptw_nb", "iptw_song_con", "iptw_do_lap", "bland_altman_lap",
-               "dong_thuan_nhieu_pp", "mot_nhanh_nhieu_giai_doan"}
+               "dong_thuan_nhieu_pp", "mot_nhanh_nhieu_giai_doan",
+               # 11/12/2026 (YC-06): gộp mạng lưới hai nhánh có bộ máy — chỉ «có thử nghiệm nhiều nhánh» còn ngoài
+               "gop_mang_luoi_nhieu_nhanh"}
     assert set(HD._NPV_MAU) | ket_hop == set(ma) and not set(HD._NPV_MAU) & (ket_hop - {"nb_hon_hop"})
 
 
@@ -84,7 +86,11 @@ def test_bang_ngoai_pham_vi_nhat_quan():
     ("Bland–Altman; hồi quy Passing–Bablok; hồi quy Deming", ["passing_bablok", "deming"]),
     ("Bland–Altman và hệ số tương hợp Lin (CCC)", ["ccc_lin"]),
     ("Lin's concordance correlation coefficient with 95% CI", ["ccc_lin"]),
-    ("Phân tích gộp mạng lưới (network meta-analysis) theo tần suất", ["gop_mang_luoi"]),
+    # 11/12/2026 (YC-06): gộp mạng lưới tần suất hai nhánh có bộ máy (họ «gop_mang_luoi»); chỉ mạng lưới có thử nghiệm
+    # nhiều nhánh còn ngoài phạm vi
+    ("Phân tích gộp mạng lưới (network meta-analysis) theo tần suất", []),
+    ("Phân tích gộp mạng lưới tần suất, gồm cả thử nghiệm ba nhánh", ["gop_mang_luoi_nhieu_nhanh"]),
+    ("Network meta-analysis including multi-arm trials", ["gop_mang_luoi_nhieu_nhanh"]),
     ("Mô hình Bayes phân cấp; phân phối tiên nghiệm yếu; MCMC 4 chuỗi", ["bayes"]),
     ("Bayesian logistic regression (brms) with weakly informative priors; 95% credible interval", ["bayes"]),
 ])
@@ -202,7 +208,7 @@ def test_kiem_dac_ta_chay_sap_g6_goi_kiem_ngoai_pham_vi():
     ("passing_bablok", 'kq <- mcr::mcreg(d$a, d$b, method.reg = "PaBa")'),
     ("deming", 'kq <- mcr::mcreg(d$a, d$b, method.reg = "Deming")'),
     ("ccc_lin", "kq <- epiR::epi.ccc(d$a, d$b)"),
-    ("gop_mang_luoi", 'kq <- netmeta(TE, seTE, treat1, treat2, studlab, sm = "OR")'),
+    ("gop_mang_luoi_nhieu_nhanh", 'p <- pairwise(treat, event, n, studlab = id)\nkq <- netmeta(p, sm = "OR")'),
     ("bayes", "m <- brm(y ~ t, family = bernoulli(), data = d)"),
 ])
 def test_script_co_loi_goi_dung_phuong_phap(ma, script):
@@ -219,6 +225,8 @@ def test_script_co_loi_goi_dung_phuong_phap(ma, script):
     ("chon_poisson_nb", "nb <- MASS::glm.nb(y ~ t, data = d)"),  # thiếu nhánh Poisson của quy tắc chọn
     ("quasi_poisson", "m <- glm(y ~ t, family = poisson, data = d)"),
     ("bayes", "m <- glm(y ~ t, family = binomial, data = d)"),
+    # bộ máy hai nhánh của hệ chạy trên mạng lưới có thử nghiệm nhiều nhánh (bộ máy từ chối — script phải tự viết)
+    ("gop_mang_luoi_nhieu_nhanh", "kq <- gop_mang_luoi(d, \"study\", \"t1\", \"t2\", \"te\", \"se\")"),
 ])
 def test_script_phuong_phap_gan_nhat_la_thieu(ma, script):
     ten = dict((m, t) for m, t, _ in HD.NGOAI_PHAM_VI)[ma]

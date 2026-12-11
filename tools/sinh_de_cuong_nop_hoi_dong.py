@@ -1950,7 +1950,10 @@ def do_luong_nhu_nhau(n: "Nguon") -> List[str]:
         a, b = _NHOM_SO_SANH["rct" if ma_bien_the(n) == "quasi_experimental" else n.thiet_ke]
         ra.append(f"- Đo lường như nhau giữa các nhóm: {a} và {b} được thu thập bằng cùng một phiếu (Phụ lục C), cùng "
                   "định nghĩa biến (Phụ lục D) và theo cùng lịch thu thập.")
-    else:
+    elif n.thiet_ke != "sr_ma":
+        # 11/12/2026 (YC-06, gộp mạng lưới): tổng quan hệ thống không có người tham gia — vai «phoi_nhiem» của gộp mạng
+        # lưới là CỘT can thiệp của từng so sánh, không phải nhóm người; câu STROBE 8 «mọi người tham gia… cùng phiếu»
+        # sai với tổng quan. Độ đồng nhất của trích xuất đã in ở «Bảo đảm chất lượng đo lường» (trích xuất kép).
         # 24/11/2026 (đề tài đối chứng công khai): cắt ngang có mục tiêu phân tích khai biến «phoi_nhiem» ⇒ bảng biến in
         # «Phơi nhiễm/nhóm so sánh» và STROBE 8 đòi tính tương đồng cách đo giữa các nhóm — dựng từ CHÍNH biến đã khai.
         pn = [_thuong(r.get("khai_niem")) for r in n.ma_tran if r.get("vai_tro") == "phoi_nhiem"
@@ -2275,8 +2278,16 @@ def han_che_suy_rong(n: "Nguon") -> List[str]:
     pop = _thuong(n.g1.get("population") or n.s("population", "description"))
     noi = _thuong(n.g1.get("setting") or n.s("design", "setting"))
     if n.thiet_ke == "sr_ma":
+        # 11/12/2026 (YC-06): mức áp dụng theo đúng khung chấm của biến thể — gộp mạng lưới chấm bằng CINeMA
+        # (PRISMA-NMA; Nikolakopoulou 2020, PMID 32243458), tổng quan phạm vi không chấm mức chắc chắn (PRISMA-ScR bỏ
+        # mục đó)
+        ap = {"network_meta_analysis": "độ tin cậy của chứng cứ theo CINeMA cho từng so sánh quyết định mức độ áp dụng "
+                                       "vào thực hành",
+              "scoping_review": "tổng quan phạm vi mô tả chứng cứ đang có và khoảng trống, không đánh giá hiệu quả nên "
+                                "không dùng làm căn cứ áp dụng một can thiệp"}.get(
+            ma_bien_the(n), "mức chắc chắn của bằng chứng theo GRADE quyết định mức độ áp dụng vào thực hành")
         ra.append(f"- Phạm vi suy rộng: kết luận áp dụng cho quần thể của các nghiên cứu được gộp ({pop or CHAM}); "
-                  "mức chắc chắn của bằng chứng theo GRADE quyết định mức độ áp dụng vào thực hành.")
+                  f"{ap}.")
     elif n.thiet_ke == "qualitative":
         ra.append(f"- Phạm vi suy rộng: kết quả định tính không nhằm suy rộng thống kê; tính chuyển giao sang bối cảnh "
                   f"khác dựa trên mô tả chi tiết người tham gia ({pop or CHAM}) và bối cảnh ({noi or CHAM}).")

@@ -211,6 +211,26 @@ THAM_SO = {
     # từng người — Jiang 2025) — `mo_hinh_n_cua_1.py`.
     "cot_chu_ky": ("--cot-chu-ky", "ds"),
     "nhan_nguoi": ("--nhan-nguoi", "s"),
+    # 11/12/2026 (YC-06 — biến thể network_meta_analysis): GỘP MẠNG LƯỚI — mỗi dòng một nghiên cứu hai nhánh: hai cột
+    # tên can thiệp, cột hiệu ứng (thang cộng được) và sai số chuẩn; tên can thiệp tham chiếu + hướng tốt là GIÁ TRỊ
+    # (SAP khai) — `mo_hinh_gop_mang_luoi.py`.
+    "can_thiep_1": ("--can-thiep-1", "s"),
+    "can_thiep_2": ("--can-thiep-2", "s"),
+    "hieu_ung": ("--hieu-ung", "s"),
+    "sai_so": ("--sai-so", "s"),
+    # 11/12/2026: bốn cột số người/số biến cố từng nhánh (khai đủ bốn hoặc không cột nào) — chỉ để trình bày bảng từng
+    # nghiên cứu (PRISMA 2020 mục 19a) và số người theo so sánh (PRISMA-NMA S4), không vào mô hình
+    "so_nguoi_1": ("--so-nguoi-1", "s"),
+    "so_nguoi_2": ("--so-nguoi-2", "s"),
+    "bien_co_1": ("--bien-co-1", "s"),
+    "bien_co_2": ("--bien-co-2", "s"),
+    # tên can thiệp tham chiếu là GIÁ TRỊ trong dữ liệu («Giả dược», «GLP-1 RA» — có dấu, khoảng trắng, gạch nối) ⇒ kiểu
+    # «gia_tri», không phải tên cột; hướng tốt và thang hiệu ứng là liệt kê của bộ máy (HUONG, THANG)
+    "can_thiep_tham_chieu": ("--can-thiep-tham-chieu", "gia_tri"),
+    "huong_tot": ("--huong-tot", "liet_ke_nma"),
+    "thang_hieu_ung": ("--thang-hieu-ung", "liet_ke_nma"),
+    # tên thước đo (HR/OR/RR trên thang log, MD/SMD/RD trên thang cộng) — chỉ trình bày; bộ máy kiểm khớp thang
+    "ten_hieu_ung": ("--ten-hieu-ung", "liet_ke_nma"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -241,7 +261,7 @@ MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kế
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
            "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
-           "n_cua_1")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "n_cua_1", "gop_mang_luoi")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -413,6 +433,19 @@ def _kiem_gia_tri(ten: str, kieu: str, v) -> list[str]:
     elif kieu == "loai":
         if v not in DAC_THU:
             return [f"{ten}: phải thuộc {DAC_THU}"]
+    elif kieu == "gia_tri":
+        # 11/12/2026 (YC-06 gộp mạng lưới): GIÁ TRỊ của một cột (tên can thiệp tham chiếu) — chuỗi an toàn một dòng,
+        # không bắt đầu bằng «-» (không lẫn thành cờ dòng lệnh), không nháy/gạch ngược (giá trị được chép vào kịch bản
+        # kiểm chéo R/SPSS dạng chuỗi trích dẫn), tối đa 80 ký tự
+        if not chuoi_an_toan(v) or len(v) > 80 or any(c in v for c in "\"'`\\"):
+            return [f"{ten}: cần một giá trị chuỗi một dòng ≤ 80 ký tự, không nháy hay gạch ngược"]
+    elif kieu == "liet_ke_nma":
+        import mo_hinh_gop_mang_luoi as MNM  # noqa: PLC0415
+
+        hop_le = (MNM.HUONG if ten == "huong_tot" else
+                  tuple(x for ds in MNM.TEN_HIEU_UNG.values() for x in ds) if ten == "ten_hieu_ung" else MNM.THANG)
+        if v not in hop_le:
+            return [f"{ten}: phải thuộc {hop_le}"]
     elif kieu == "nhan_to":
         if v not in NHAN_TO:
             return [f"{ten}: phải thuộc {NHAN_TO}"]
@@ -1461,6 +1494,21 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "nhom_nhieu_nhat": dt_["nhom_nhieu_nhat"],
                 **({"bien_cheo": ch.get("bien_cheo"), "n_cheo": ch.get("n"), "so_o": ch.get("so_o"),
                     "so_o_trong": ch.get("so_o_trong")} if ch else {})}
+        elif loai == "gop_mang_luoi":  # 11/12/2026 (YC-06): so với tham chiếu (ngẫu nhiên) + τ² + không nhất quán
+            kd_, kn_ = dt_["khong_dong_nhat"], dt_["khong_nhat_quan"]
+            ref_ = dt_["tham_chieu"]
+            ra["gop_mang_luoi"] = {
+                "uoc_luong_chinh": "hieu_ung_so_voi_tham_chieu_ngau_nhien", "k": dt_["n_nghien_cuu"],
+                "n_can_thiep": dt_["n_can_thiep"], "n_thiet_ke": dt_["n_thiet_ke"], "tham_chieu": ref_,
+                "thang": dt_.get("thang", "cong"),
+                "so_voi_tham_chieu": [{"can_thiep": r["can_thiep"], "te": r["te"], "ci_95": r["ci_95"], "p": r["p"],
+                                       **({"exp": r["exp"]} if r.get("exp") else {})}
+                                      for r in dt_["ngau_nhien"] if r["doi_chung"] == ref_],
+                "tau2": kd_["tau2"], "I2": kd_["I2"], "q": kd_["Q"], "p_q": kd_["p"],
+                "q_giua": kn_["Q_giua"], "df_giua": kn_["df_giua"], "p_giua": kn_["p_giua"],
+                "so_tach_nut": len(kn_["tach_nut"]),
+                "p_tach_nut_min": min((t["p"] for t in kn_["tach_nut"]), default=None),
+                "xep_hang": dt_["xep_hang"], "p_score": dt_["p_score"]}
         elif loai == "n_cua_1":  # 11/12/2026 (YC-06): gộp t một mẫu + từng người theo KTC + thành phần phương sai
             g_, ps_ = dt_["gop"], dt_["phuong_sai"]
             ra["n_cua_1"] = {
@@ -2055,6 +2103,17 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"(khoảng trống chứng cứ), n = {x.get('n_cheo')}" if x.get("bien_cheo") else "")
         return (f"Bản đồ chứng cứ {x.get('n_nguon')} nguồn theo «{x.get('bien')}» ({x.get('so_nhom')} nhóm; "
                 f"{x.get('n_thieu')} nguồn thiếu mã): {nhom}{cheo} — mô tả, không gộp hiệu ứng")
+    if u.get("gop_mang_luoi"):  # 11/12/2026 (YC-06)
+        x = u["gop_mang_luoi"]
+        # thang log (log HR/OR/RR): trình bày exp(hiệu ứng) và exp(KTC) — tỷ số, không phải log tỷ số
+        cap = "; ".join(f"{r.get('can_thiep')} {_so(r['exp'][0])}{_ktc(r['exp'][1:])} (tỷ số)" if r.get("exp") else
+                        f"{r.get('can_thiep')} {_so(r.get('te'))}{_ktc(r.get('ci_95'))}"
+                        for r in x.get("so_voi_tham_chieu") or [])
+        return (f"Gộp mạng lưới {x.get('k')} nghiên cứu, {x.get('n_can_thiep')} can thiệp — so với "
+                f"{x.get('tham_chieu')} (ngẫu nhiên): {cap}; τ² {_so(x.get('tau2'), 4)}, I² "
+                f"{_so(100 * (x.get('I2') or 0), 1)}%; Q giữa thiết kế {_so(x.get('q_giua'), 2)} "
+                f"({_p(x.get('p_giua'))}); "
+                f"P-score: {' > '.join(x.get('xep_hang') or [])}")
     if u.get("n_cua_1"):  # 11/12/2026 (YC-06)
         x = u["n_cua_1"]
         pl = x.get("phan_loai") or {}
