@@ -2663,6 +2663,7 @@ def trach_nhiem(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
     return {"schema": "hoi_dong_cong/trach_nhiem/v1", "study": study, "gate": gate, "dieu_phoi": dieu_phoi_cong(gate),
             "trang_thai_song": song.get("status"), "nguon": song.get("nguon"), "ly_do_khong_do": song.get("ly_do"),
             "thiet_ke": ma_tk, "ket_luan": ket, "so_tieu_chi": len(rows), "so_dat": len(dat),
+            "tieu_chi": [{"id": r["id"], "status": r["status"]} for r in rows],
             "agent_con_viec": agent_con, "cho_nguoi": cho_nguoi, "cho_cong_truoc": cho_truoc,
             "chua_phan_cong": chua_gan, "nhiem_vu": nhiem_vu, "chua_cham": chua_cham, "nhat_quan_xuyen_cong": nq_cong,
             "chi_dam_bao_bang_danh_gia_cheo": chi_danh_gia,

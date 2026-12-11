@@ -419,7 +419,7 @@
   },
   {
    "ma": "R-26",
-   "noi_dung": "Chỉ khoá một khâu khi MỌI chuẩn của khâu đã đo và đều đạt (bước 1+2 bác sĩ duyệt 03/12/2026): chuẩn khoá `chuan_khoa.py` đo bốn trục — ba trục khoa học · đạo đức & nguyên tắc · chất lượng, ma trận 8 nguyên tắc, nhất quán xuyên cổng, trích dẫn (toàn văn + rút bài, kể cả định danh trong văn bản luận cứ) — cộng chốt thứ tự khâu; còn 🔴 hoặc ô ⚪ chưa đo ⇒ `so_khoa.py chup` TỪ CHỐI khoá (TU_CHOI_KHOA), không chụp lại trạng thái; gói ký chỉ trình khi chuẩn khoá DAT (`kiem --truoc-ky`); mỗi lượt kiểm toán MỌI khoá hiện có (`kiem-toan`) — khoá không đạt ⇒ 🔴, còn ⚪ ⇒ việc hệ.",
+   "noi_dung": "Chỉ khoá một khâu khi MỌI chuẩn của khâu đã đo và đều đạt (bước 1+2 bác sĩ duyệt 03/12/2026): chuẩn khoá `chuan_khoa.py` đo năm trục — ba trục khoa học · đạo đức & nguyên tắc · chất lượng, ma trận 8 nguyên tắc, nhất quán xuyên cổng, trích dẫn (toàn văn + rút bài, kể cả định danh trong văn bản luận cứ), và kiểm cuối năm trục khoa học · đạo đức · chất lượng · truy vết · tái lập (bác sĩ 10/12/2026 — mỗi trục phải có phép đo riêng của khâu, thiếu ⇒ ⚪) — cộng chốt thứ tự khâu; còn 🔴 hoặc ô ⚪ chưa đo ⇒ `so_khoa.py chup` TỪ CHỐI khoá (TU_CHOI_KHOA), không chụp lại trạng thái; gói ký chỉ trình khi chuẩn khoá DAT (`kiem --truoc-ky`); mỗi lượt kiểm toán MỌI khoá hiện có (`kiem-toan`) — khoá không đạt ⇒ 🔴, còn ⚪ ⇒ việc hệ.",
    "tu_nguyen_tac": [
     "P-12",
     "P-13",
@@ -431,7 +431,8 @@
     "tools/governor_nghien_cuu.py",
     "tests/test_chuan_khoa_20261203.py",
     "tests/test_so_khoa_chuan_khoa_20261203.py",
-    "tests/test_governor_chuan_khoa_20261203.py"
+    "tests/test_governor_chuan_khoa_20261203.py",
+    "tests/test_chuan_khoa_nam_truc_20261210.py"
    ]
   },
   {

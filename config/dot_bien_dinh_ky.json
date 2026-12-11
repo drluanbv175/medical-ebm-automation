@@ -6773,8 +6773,8 @@
    "ma": "LQ-Q7-TRONG-KIEM",
    "chot": "[quy chuẩn Q7] Q7 nằm trong bảy phép đo của `kiem`",
    "tep": "tools/lop_quy_chuan.py",
-   "cu": "do_q6(so, nap), do_q7(so, nguyen_tac)]",
-   "moi": "do_q6(so, nap)]",
+   "cu": "do_q7(so, nguyen_tac), do_q8(so, nap)]",
+   "moi": "do_q8(so, nap)]",
    "test": "tests/test_lop_quy_chuan_20261203.py"
   },
   {

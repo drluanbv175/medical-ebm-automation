@@ -1,0 +1,173 @@
+{
+ "ghi_chu": "Kiểm cuối NĂM TRỤC khi khoá cổng/đề tài (bác sĩ 10/12/2026) — chuan_khoa trục nam_truc, khoa_de_tai, hoi_dong_cong.trach_nhiem, config/nam_truc_khoa.json.",
+ "dot_bien": [
+  {
+   "ma": "NT5-TRONG-TRUC",
+   "chot": "[năm trục] nam_truc là trục thứ năm của chuẩn khoá cổng",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "TRUC = (\"ba_truc\", \"ma_tran\", \"nhat_quan\", \"trich_dan\", \"nam_truc\")",
+   "moi": "TRUC = (\"ba_truc\", \"ma_tran\", \"nhat_quan\", \"trich_dan\")",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-RIENG",
+   "chot": "[năm trục] chỉ phép đo RIÊNG của cổng mới tính là trục có phép đo",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "co_rieng = [x for x in ds if x[\"rieng\"] and x[\"tt\"] != \"kad\"]",
+   "moi": "co_rieng = [x for x in ds if x[\"tt\"] != \"kad\"]",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-KHONG-PHEP-DO",
+   "chot": "[năm trục] trục không có phép đo riêng ⇒ ⚪, không bao giờ xanh",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "ket = CHUA_DAT if xd else CHUA_DO if (xc or not co_rieng) else DAT",
+   "moi": "ket = CHUA_DAT if xd else CHUA_DO if xc else DAT",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-KHONG-PHEP-DO-DONG",
+   "chot": "[năm trục] trục không có phép đo riêng phải nêu thành lý do «chưa đo được»",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "        if not co_rieng:\n",
+   "moi": "        if not co_rieng and False:\n",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-CHO-QUA-KHONG-CHE",
+   "chot": "[năm trục] bác sĩ cho qua bộ lý do KHÔNG che trục thiếu phép đo",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "CHUA_DO if (xc or not co_rieng) else DAT",
+   "moi": "CHUA_DO if (xc or not (co_rieng or cho_qua)) else DAT",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-CHO-QUA",
+   "chot": "[năm trục] bác sĩ cho qua ⇒ phép đo riêng đỏ thành ghi chú",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "cho_qua = isinstance(tk, dict) and tk.get(\"trang_thai\") == \"BAC_SI_CHO_QUA\"",
+   "moi": "cho_qua = False",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-CHO-NGUOI",
+   "chot": "[năm trục] việc chờ người: trước ký là ghi chú, lúc khoá là đỏ",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "x[\"tt\"] = \"ghi\" if truoc_ky else \"do\"",
+   "moi": "x[\"tt\"] = \"ghi\"",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-NHAN",
+   "chot": "[năm trục] nhãn DD của nguyên tắc cổng thuộc trục đạo đức",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "\"DD\": \"dao_duc\",",
+   "moi": "\"DD\": \"khoa_hoc\",",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-PHAN-CHIEU-NT",
+   "chot": "[năm trục] thiếu kết quả nguyên tắc là phát hiện MỚI, không phản chiếu",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "pc = n is not None",
+   "moi": "pc = True",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-BO-SUNG-MOI",
+   "chot": "[năm trục] tiêu chí bổ sung chưa phát là phát hiện MỚI",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "phan_chieu=tt != \"chua_do\")",
+   "moi": "phan_chieu=True)",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-FALLBACK",
+   "chot": "[năm trục] danh_gia fail-closed khi năm trục tệ hơn mọi lý do đã nêu",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "if loai == \"do\" and k5 == CHUA_DAT and not do:",
+   "moi": "if False:",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-QMS",
+   "chot": "[năm trục] dòng QMS của ba trục vào trục chất lượng",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "ql = [x for x in list(bt.get(\"do\") or []) if _la_qms(x)]",
+   "moi": "ql = []",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-MT-KHAU",
+   "chot": "[năm trục] ô ma trận chỉ tính phép đo thuộc đúng khâu",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "khau_cua_phep_do(pd.get(\"ma\"), phan) == gate]",
+   "moi": "khau_cua_phep_do(pd.get(\"ma\"), phan) != gate]",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-DANH-GIA-HONG",
+   "chot": "[năm trục] kiểm cuối hỏng ⇒ ⚪, không bao giờ đạt",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "truc[\"nam_truc\"] = _khong_do(f\"kiểm cuối năm trục {gate}: {type(exc).__name__}: {str(exc)[:160]}\")",
+   "moi": "truc[\"nam_truc\"] = _truc()",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-BA-TRUC-TIEU-CHI",
+   "chot": "[năm trục] _ba_truc_that gắn trạng thái từng tiêu chí",
+   "tep": "tools/chuan_khoa.py",
+   "cu": "tk[\"_tieu_chi\"] = {r[\"id\"]: r[\"status\"] for r in trach.get(\"tieu_chi\") or [] if isinstance(r, dict)}",
+   "moi": "tk[\"_tieu_chi\"] = {}",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-TRACH-TIEU-CHI",
+   "chot": "[năm trục] trach_nhiem trả trạng thái THẬT của mọi tiêu chí",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "\"tieu_chi\": [{\"id\": r[\"id\"], \"status\": r[\"status\"]} for r in rows],",
+   "moi": "\"tieu_chi\": [{\"id\": r[\"id\"], \"status\": \"PASS\"} for r in rows],",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-CAU-HINH-G9",
+   "chot": "[năm trục] G9 có phép đo riêng cho trục tái lập",
+   "tep": "config/nam_truc_khoa.json",
+   "cu": "\"G9\": {\n   \"tai_lap\": [",
+   "moi": "\"G9\": {\n   \"tai_lap_bo\": [",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-SINGAPORE-G4",
+   "chot": "[năm trục] chuẩn của tiêu chí bổ sung phải áp dụng cho cổng",
+   "tep": "config/lop_quy_chuan.json",
+   "cu": "\"G3\",\n    \"G4\",\n    \"G6\",\n    \"G7\"\n   ],\n   \"khop_co_so\": \"Singapore Statement\"",
+   "moi": "\"G3\",\n    \"G6\",\n    \"G7\"\n   ],\n   \"khop_co_so\": \"Singapore Statement\"",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "NT5-G4-SINGAPORE-CO-SO",
+   "chot": "[quy chuẩn Q6] G4 khai Singapore ở STANDARDS_BASIS khớp sổ",
+   "tep": "tools/g4_quality_gate.py",
+   "cu": "\"standard\": \"Singapore Statement on Research Integrity (2010)\",",
+   "moi": "\"standard\": \"Tuyên bố liêm chính (bỏ)\",",
+   "test": "tests/test_lop_quy_chuan_20261203.py"
+  },
+  {
+   "ma": "KDT-NAM-TRUC",
+   "chot": "[khoá đề tài] mỗi trục đề tài gồm trục cùng tên của kiểm cuối năm trục mọi cổng",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "        pd.append(e_kt or do_nam_truc_khau(kt, khoa))",
+   "moi": "        pass",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  },
+  {
+   "ma": "KDT-NAM-TRUC-DO",
+   "chot": "[khoá đề tài] cổng đỏ ở trục ⇒ trục đề tài đỏ",
+   "tep": "tools/khoa_de_tai.py",
+   "cu": "        if k == \"CHUA_DAT\":\n            co_do = True",
+   "moi": "        if k == \"CHUA_DAT_X\":\n            co_do = True",
+   "test": "tests/test_chuan_khoa_nam_truc_20261210.py"
+  }
+ ]
+}
