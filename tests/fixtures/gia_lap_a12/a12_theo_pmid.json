@@ -488,6 +488,13 @@
    ],
    "source": "pubmed"
   },
+  "25976398": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "26050253": {
    "status": "ok",
    "sources_tried": [
@@ -691,6 +698,13 @@
    ],
    "source": "pubmed"
   },
+  "28882093": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "28935701": {
    "status": "ok",
    "sources_tried": [
@@ -860,6 +874,13 @@
    "source": "pubmed"
   },
   "31855113": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "32107202": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1616,6 +1637,13 @@
    "source": "pubmed"
   },
   "40678972": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "40690192": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -3345,6 +3373,29 @@
    "year": "2015",
    "doi": "10.1111/apt.13211"
   },
+  "25976398": {
+   "status": "resolved",
+   "title": "CONSORT extension for reporting N-of-1 trials (CENT) 2015 Statement.",
+   "authors": "Vohra S, Shamseer L, Sampson M, Bukutu C, Schmid CH",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2015",
+   "doi": "10.1136/bmj.h1738",
+   "n_authors": 12,
+   "authors_6": [
+    "Vohra S",
+    "Shamseer L",
+    "Sampson M",
+    "Bukutu C",
+    "Schmid CH",
+    "Tate R"
+   ],
+   "nhom_tac_gia": [
+    "CENT Group"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "350",
+   "pages": "h1738"
+  },
   "26050253": {
    "status": "resolved",
    "title": "Mendelian randomization with invalid instruments: effect estimation and bias detection through Egger regression.",
@@ -3812,6 +3863,22 @@
    "issue": "8476",
    "pages": "307-10"
   },
+  "28882093": {
+   "status": "resolved",
+   "title": "Sample size considerations for n-of-1 trials.",
+   "authors": "Senn S",
+   "journal": "Statistical methods in medical research",
+   "year": "2019",
+   "doi": "10.1177/0962280217726801",
+   "n_authors": 1,
+   "authors_6": [
+    "Senn S"
+   ],
+   "journal_abbr": "Stat Methods Med Res",
+   "volume": "28",
+   "issue": "2",
+   "pages": "372-383"
+  },
   "28935701": {
    "status": "resolved",
    "title": "AMSTAR 2: a critical appraisal tool for systematic reviews that include randomised or non-randomised studies of healthcare interventions, or both.",
@@ -4252,6 +4319,29 @@
    "journal": "Telemedicine journal and e-health : the official journal of the American Telemedicine Association",
    "year": "2020",
    "doi": "10.1089/tmj.2019.0205"
+  },
+  "32107202": {
+   "status": "resolved",
+   "title": "SPIRIT extension and elaboration for n-of-1 trials: SPENT 2019 checklist.",
+   "authors": "Porcino AJ, Shamseer L, Chan AW, Kravitz RL, Orkin A",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2020",
+   "doi": "10.1136/bmj.m122",
+   "n_authors": 9,
+   "authors_6": [
+    "Porcino AJ",
+    "Shamseer L",
+    "Chan AW",
+    "Kravitz RL",
+    "Orkin A",
+    "Punja S"
+   ],
+   "nhom_tac_gia": [
+    "SPENT group"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "368",
+   "pages": "m122"
   },
   "32188600": {
    "status": "resolved",
@@ -6043,6 +6133,25 @@
    "volume": "45",
    "issue": "8",
    "pages": "512-521"
+  },
+  "40690192": {
+   "status": "resolved",
+   "title": "Design and Analysis of N-Of-1 Trials That Incorporate Sequential Monitoring.",
+   "authors": "Jiang S, Arnold SE, Betensky RA",
+   "journal": "Statistics in medicine",
+   "year": "2025",
+   "doi": "10.1002/sim.70177",
+   "n_authors": 3,
+   "authors_6": [
+    "Jiang S",
+    "Arnold SE",
+    "Betensky RA"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "44",
+   "issue": "15-17",
+   "pages": "e70177",
+   "pmcid": "PMC12917751"
   },
   "40725928": {
    "status": "resolved",

@@ -521,6 +521,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     kb["tong_quan_pham_vi"] = _tong_quan_pham_vi(GL.KICH_BAN["tong_quan_gop"], vi)
     # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — bảng thống kê tóm tắt GWAS (mỗi dòng một SNP), nền G0 riêng
     kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
+    # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — giờ uống thuốc hạ áp của từng người, 3 chu kỳ, nền G0 của bắt chéo
+    kb["rct_n_cua_1"] = _n_cua_1(rct, vi, tt)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
     kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
@@ -5930,3 +5932,450 @@ def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "limitations": ("Vi phạm giả định loại trừ do đa hiệu ngang không kiểm định trực tiếp được (chỉ đánh giá "
                         "gián tiếp qua hệ số chặn MR-Egger); quần thể tổ tiên châu Âu; BMI suốt đời")}
     return hs
+
+
+# ══ LOẠT THỬ NGHIỆM N-of-1 (11/12/2026 — YC-06, biến thể n_of_1) ════════════════════════════════════════════════════
+#: 31 người phân tích được theo bộ tính Jiang 2025 (σ = 8 mmHg Bulpitt 1988; ψ = 4 mmHg giả định; k = 3; Δ = 4 mmHg),
+#: bù 10% bỏ cuộc ⇒ 35 người tuyển. Mỗi giai đoạn 2 tuần, mỗi chu kỳ một cặp giai đoạn (sáng/tối) thứ tự ngẫu nhiên.
+N_CUA_1 = {"n_phan_tich": 31, "n_tuyen": 35, "sd_trong": 8, "sd_tuong_tac": 4, "so_chu_ky": 3, "hieu_ung": 4,
+           "tuan_gd": 2}
+
+
+def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """LOẠT THỬ NGHIỆM N-of-1 (11/12/2026 — YC-06: dựng kịch bản trọn vòng cho biến thể n_of_1, bác sĩ «Tiếp tục»).
+
+    Chọn giờ uống thuốc hạ áp cho TỪNG người: mỗi người tăng huyết áp ổn định qua 3 chu kỳ, mỗi chu kỳ hai giai đoạn
+    2 tuần (uống toàn bộ thuốc buổi sáng · buổi tối) thứ tự ngẫu nhiên trong chu kỳ. Kết cục mỗi chu kỳ là hiệu huyết áp
+    tâm trương phòng khám tối − sáng (trường calc, tính sau khoá). Mỗi người MỘT dòng dữ liệu. G6: hiệu từng người (KTC
+    t, k − 1 bậc tự do) + hiệu gộp (t một mẫu trên trung bình từng người) + thành phần phương sai — bộ máy
+    `mo_hinh_n_cua_1` (Jiang 2025, PMID 40690192; CENT 2015, PMID 25976398). Cùng câu hỏi lâm sàng với kịch bản bắt
+    chéo ⇒ dùng lại nền G0 đã lưu của `rct_bat_cheo` (cùng truy vấn). Mọi số liệu là MÔ PHỎNG."""
+    p = N_CUA_1
+    k = p["so_chu_ky"]
+    ck = range(1, k + 1)
+    cot_a, cot_b = [f"ha_sang_{j}" for j in ck], [f"ha_toi_{j}" for j in ck]
+    hieu = [f"hieu_ck{j}" for j in ck]
+    # nền G0 kế thừa đòi CÙNG mã đề tài với kịch bản gốc (`GiaLap.nap_nen_g0`) — như bậc thang kế thừa RCT cụm: chủ đề
+    # là của nền, tiêu đề riêng nêu «N-of-1» (CENT 2015 mục 1a)
+    bt = _sao(rct, study=f"{tt}RCT-BAT-CHEO", id_test="rct_n_cua_1", goc="rct_nhi_phan", nen_g0_tu="rct_bat_cheo",
+              mo_ta="Loạt thử nghiệm N-of-1: 3 chu kỳ sáng/tối thứ tự ngẫu nhiên (chọn giờ uống thuốc hạ áp)",
+              topic=("Uống thuốc hạ áp buổi tối so với buổi sáng và huyết áp tâm trương phòng khám ở người tăng huyết "
+                     "áp ổn định điều trị ngoại trú: thử nghiệm ngẫu nhiên bắt chéo"),
+              tieu_de=("Uống thuốc hạ áp buổi tối so với buổi sáng và huyết áp tâm trương phòng khám ở từng người tăng "
+                       "huyết áp ổn định điều trị ngoại trú: loạt thử nghiệm N-of-1 ngẫu nhiên"),
+              query_en=('("evening dosing"[tiab] OR "bedtime dosing"[tiab] OR chronotherapy[tiab] OR "dosing '
+                        'time"[tiab] OR "administration time"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) '
+                        'AND (antihypertensive[tiab] OR "Antihypertensive Agents"[MeSH])'),
+              bien_the={"n_cua_1": {
+                  "cot_a": cot_a, "cot_b": cot_b, "cot_thu_tu": [f"thu_tu_{j}" for j in ck], "calc": hieu,
+                  "nen": 86, "hieu_ung": -p["hieu_ung"], "sd_tuong_tac": p["sd_tuong_tac"],
+                  "sd_trong": p["sd_trong"], "sd_giua": 7, "khoang": [40, 130], "thieu": 2,
+                  "cot_do_du": [f"do_du_ck{j}" for j in ck],
+                  "bien_co": {"bien_co_toi": 0.12, "bien_co_sang": 0.08}}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    bo_bien = [("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+               ("ngay_vao", "text", "Ngày vào nghiên cứu", "", "date_dmy", "", ""),
+               ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+               ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", "")]
+    for j in ck:
+        bo_bien += [
+            (f"thu_tu_{j}", "radio", f"Thứ tự được phân bổ ở chu kỳ {j}",
+             "1, Tối trước (tối → sáng) | 0, Sáng trước (sáng → tối)", "", "", ""),
+            (f"do_du_ck{j}", "radio", f"Đo đủ huyết áp cuối cả hai giai đoạn của chu kỳ {j}",
+             "1, Đo đủ | 0, Lỡ hẹn đo (thiếu kết cục chu kỳ)", "", "", ""),
+            (f"ha_sang_{j}", "text", f"Huyết áp tâm trương phòng khám cuối giai đoạn uống buổi sáng, chu kỳ {j} (mmHg)",
+             "", "integer", "40", "130"),
+            (f"ha_toi_{j}", "text", f"Huyết áp tâm trương phòng khám cuối giai đoạn uống buổi tối, chu kỳ {j} (mmHg)",
+             "", "integer", "40", "130"),
+            (f"hieu_ck{j}", "calc", f"Hiệu huyết áp tâm trương tối − sáng, chu kỳ {j} (mmHg, máy tự tính)",
+             f"[ha_toi_{j}] - [ha_sang_{j}]", "", "", "")]
+    bo_bien += [
+        ("tuan_thu_de_cuong", "radio", "Tuân thủ đề cương (uống ≥ 80% số liều đúng khung giờ ở mọi giai đoạn, không "
+         "vi phạm đề cương chính)", *bc),
+        ("bien_co_toi", "radio", "Có biến cố bất lợi trong các giai đoạn uống thuốc buổi tối (chóng mặt, hạ huyết áp "
+         "tư thế, tiểu đêm tăng)", *bc),
+        ("bien_co_sang", "radio", "Có biến cố bất lợi trong các giai đoạn uống thuốc buổi sáng (chóng mặt, hạ huyết áp "
+         "tư thế, tiểu đêm tăng)", *bc)]
+    kn = "hiệu huyết áp tâm trương phòng khám tối − sáng"
+    bt["bien_so"] = {
+        "bo_bien": bo_bien,
+        # lỡ hẹn đo là thiếu CÓ CHỦ ĐÍCH của đề cương: lần đo chỉ hỏi khi cờ «đo đủ» = 1 (logic nhánh REDCap như
+        # `tai_kham_t6` của kịch bản bắt chéo) ⇒ G5 không coi ô trống là truy vấn thiếu trường bắt buộc
+        "meta_bien": {c: {"nhanh": f"[do_du_ck{j}] = '1'"}
+                      for j in ck for c in (f"ha_sang_{j}", f"ha_toi_{j}")},
+        "ma_tran": [
+            ("1", kn, "ket_cuc_chinh", hieu[-1], "lien_tuc", "C1",
+             f"Hiệu tối − sáng của chu kỳ {k} (chu kỳ cuối): huyết áp tâm trương phòng khám cuối mỗi giai đoạn, trung "
+             "bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn", "SAP §4 kết cục chính — chu kỳ cuối"),
+            # chu kỳ sớm hơn: vai «lan_do» theo THỨ TỰ chu kỳ, cùng mục tiêu · khái niệm · kiểu với kết cục chính
+            # (`run_g6_auto.ap_n_cua_1` ghép cột chu kỳ từ đây — G6 không đoán theo tên biến)
+            *[("1", kn, "lan_do", hieu[j - 1], "lien_tuc", f"C1{chr(64 + j)}", f"Hiệu tối − sáng của chu kỳ {j}",
+               f"SAP §4 chu kỳ {j}") for j in range(1, k)],
+            *[("1", f"đo đủ kết cục chu kỳ {j}", "mo_ta", f"do_du_ck{j}", "nhi_phan", f"MT{j}",
+               f"Phiếu khám cuối chu kỳ {j}", "Mô tả lỡ hẹn đo (CENT 2015 mục 13)") for j in ck],
+            ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
+             "Tuân thủ đề cương: uống ≥ 80% số liều đúng khung giờ của giai đoạn ở mọi giai đoạn và không vi phạm đề "
+             "cương chính", "SAP §9 phân tích theo đề cương"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "Đặc điểm nền (Bảng 1)"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "Đặc điểm nền (Bảng 1)"),
+            ("1", "biến cố bất lợi khi uống thuốc buổi tối (tổn hại)", "ton_hai", "bien_co_toi", "nhi_phan", "S1",
+             "phiếu biến cố", "SAP §15 tổn hại"),
+            ("1", "biến cố bất lợi khi uống thuốc buổi sáng (tổn hại)", "ton_hai", "bien_co_sang", "nhi_phan", "S2",
+             "phiếu biến cố", "SAP §15 tổn hại")]}
+    g0, g1, g3 = bt["pi"]["G0"], bt["pi"]["G1"], bt["pi"]["G3"]
+    tg = p["tuan_gd"]
+    can_thiep = (f"Uống toàn bộ liều thuốc hạ áp đang dùng một lần mỗi ngày vào buổi tối trước khi ngủ (21–23 giờ) "
+                 f"trong giai đoạn {tg} tuần của mỗi chu kỳ — cùng thuốc, cùng liều")
+    chung = (f"Uống cùng thuốc, cùng liều một lần mỗi ngày vào buổi sáng sau khi thức dậy (6–8 giờ) trong giai đoạn "
+             f"{tg} tuần còn lại của mỗi chu kỳ")
+    ket_cuc = "Huyết áp tâm trương phòng khám"
+    do_kc = ("Trung bình 2 lần đo huyết áp tâm trương phòng khám (mmHg) ở lần khám cuối mỗi giai đoạn; kết cục của "
+             "chu kỳ là hiệu tối − sáng")
+    moc = f"Cuối mỗi giai đoạn {tg} tuần của {k} chu kỳ (tuần {2 * tg}, {4 * tg} và {6 * tg})"
+    g0.update({
+        "intervention": can_thiep, "comparison": chung,
+        "population": ("Người trưởng thành ≥ 18 tuổi tăng huyết áp nguyên phát ổn định đang dùng một thuốc hạ áp uống "
+                       "một lần mỗi ngày, quản lý ngoại trú"),
+        "outcomes": [f"{ket_cuc}: hiệu tối − sáng của từng người qua {k} chu kỳ và hiệu trung bình quần thể",
+                     "Biến cố bất lợi trong từng điều kiện"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("Hiệu trung bình quần thể của huyết áp tâm trương khi uống thuốc buổi tối so với buổi sáng "
+                          "bằng 0"),
+        "hypothesis_h1": ("Hiệu trung bình quần thể của huyết áp tâm trương khi uống thuốc buổi tối so với buổi sáng "
+                          "khác 0"),
+        "expected_direction": "Huyết áp tâm trương khi uống buổi tối thấp hơn khi uống buổi sáng ở phần lớn người",
+        "novelty_justification": vi("Tổng quan Cochrane 2024 (PMID 38353289) gồm 25 thử nghiệm và rất ít tin cậy vào "
+                                    "chứng cứ về khác biệt giữa uống thuốc buổi tối và buổi sáng ở mức nhóm; chưa có "
+                                    "loạt thử nghiệm N-of-1 cho biết người nào hưởng lợi khi đổi giờ uống"),
+        "registry_overlap_assessment": ("Đã tra WHO ICTRP và ClinicalTrials.gov: có thử nghiệm thời điểm dùng thuốc "
+                                        "hạ áp song song và bắt chéo, chưa có loạt thử nghiệm N-of-1 tại Việt Nam"),
+        "finer_novel": "Đạt — chưa có loạt thử nghiệm N-of-1 về giờ uống thuốc hạ áp tại Việt Nam",
+        "finer_feasible": f"Đạt — mỗi người là đối chứng của chính mình qua {k} chu kỳ nên chỉ cần 35 người"})
+    g1.update({
+        # CENT 2015 mục 3a: lý do chọn N-of-1 + đặc điểm thiết kế (số chu kỳ, độ dài giai đoạn, rửa thải)
+        "design_rationale": vi(f"Câu hỏi là giờ uống nào tốt hơn cho TỪNG người: tăng huyết áp là bệnh mạn ổn định, "
+                               f"tác dụng của giờ uống hồi phục sau khi đổi lại và huyết áp đo lặp lại được, nên chọn "
+                               f"loạt thử nghiệm N-of-1 — {k} chu kỳ, mỗi chu kỳ hai giai đoạn {tg} tuần (sáng, tối) "
+                               f"thứ tự ngẫu nhiên, đo cuối giai đoạn; gộp các người cho hiệu trung bình quần thể"),
+        "research_question": ("Ở người tăng huyết áp ổn định điều trị ngoại trú, uống thuốc hạ áp buổi tối so với buổi "
+                              "sáng làm huyết áp tâm trương phòng khám của từng người và trung bình quần thể khác bao "
+                              "nhiêu?"),
+        "background_problem": ("Thời điểm uống thuốc hạ áp một lần mỗi ngày có thể ảnh hưởng mức kiểm soát huyết áp "
+                               "nhưng chứng cứ mức nhóm còn mâu thuẫn và đáp ứng có thể khác nhau giữa người"),
+        "knowledge_gap": "Thiếu chứng cứ ở mức từng người về giờ uống thuốc hạ áp — thử nghiệm song song chỉ cho hiệu "
+                         "trung bình nhóm",
+        "evidence_summary": ("Tổng quan Cochrane 2024 (PMID 38353289): 25 thử nghiệm, 3.016 người tăng huyết áp "
+                             "nguyên phát; biến cố bất lợi chung RR 0,89 (KTC 95% 0,67–1,20), chứng cứ rất ít tin "
+                             "cậy (PMID 38353289); rất ít tin cậy vào chứng cứ rằng uống buổi tối không hơn không kém "
+                             "buổi sáng trong hạ huyết áp 24 giờ (PMID 38353289)"),
+        "benefit_risk_rationale": ("Cùng thuốc, cùng liều, chỉ đổi giờ uống — nguy cơ thấp (chóng mặt, hạ huyết áp "
+                                   "tư thế, tiểu đêm); lợi ích trực tiếp: mỗi người biết giờ uống phù hợp với mình"),
+        # MỘT mục tiêu: hiệu từng người và hiệu gộp dùng CHUNG các cột chu kỳ của ma trận (G3-AUTO-19 đòi mỗi mục
+        # tiêu có dòng riêng trong ma trận mục tiêu–biến)
+        "objectives": [f"Ước lượng hiệu huyết áp tâm trương phòng khám tối − sáng của từng người qua {k} chu kỳ và "
+                       "hiệu trung bình quần thể khi gộp loạt thử nghiệm N-of-1"],
+        "population": g0["population"],
+        # CENT 2015 mục 4a / SPENT 2019 mục 10: bệnh, tiêu chuẩn chẩn đoán, bệnh kèm, điều trị đang dùng đồng thời
+        "inclusion_criteria": ["Tuổi ≥ 18",
+                               "Tăng huyết áp nguyên phát đã được chẩn đoán theo tiêu chuẩn chẩn đoán của phác đồ tăng "
+                               "huyết áp đơn vị đang áp dụng (huyết áp phòng khám ≥ 140/90 mmHg ở ít nhất hai lần "
+                               "khám)",
+                               "Điều trị nền là đúng một thuốc hạ áp uống một lần mỗi ngày, liều ổn định ≥ 4 tuần",
+                               "Có điện thoại di động để nhận nhắc giờ uống thuốc"],
+        "exclusion_criteria": ["Làm việc ca đêm",
+                               "Tăng huyết áp thứ phát hoặc tăng huyết áp áo choàng trắng đã được chẩn đoán theo "
+                               "kết luận của bác sĩ chuyên khoa tim mạch hoặc nội tiết trên giấy ra viện, phiếu khám "
+                               "chuyên khoa",
+                               "Bệnh kèm dự kiến phải đổi thuốc hạ áp trong 14 tuần (suy tim mất bù, bệnh thận mạn "
+                               "đang lọc máu); bệnh kèm khác được ghi nhận lúc vào, không loại trừ",
+                               "Thuốc đang dùng đồng thời làm thay đổi huyết áp (thuốc chống viêm không steroid hằng "
+                               "ngày, corticoid toàn thân); thuốc khác ghi nhận lúc vào và giữ nguyên trong thời gian "
+                               "nghiên cứu",
+                               "Đang mang thai (theo khai báo của người bệnh)",
+                               "Dự kiến chuyển nơi điều trị trong 14 tuần"],
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": [f"Biến cố bất lợi trong từng điều kiện (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng), "
+                               f"đánh giá tại tuần "
+                               f"{', '.join(str(j * tg) for j in range(1, 2 * k))} và {2 * k * tg} (lần khám cuối "
+                               f"mỗi giai đoạn)"],
+        "estimand": {"population": "Người tăng huyết áp ổn định điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Uống thuốc hạ áp buổi tối so với buổi sáng",
+                     "variable": "Hiệu huyết áp tâm trương phòng khám tối − sáng của mỗi chu kỳ",
+                     "population_summary_measure": "Hiệu trung bình quần thể (tối − sáng) và hiệu của từng người",
+                     "intercurrent_events_strategy": ("Treatment-policy cho đổi liều hoặc đổi thuốc; người thiếu hiệu "
+                                                      "ở một chu kỳ không vào phân tích chính (ca đầy đủ)")},
+        "intervention_or_exposure": can_thiep, "comparator": chung,
+        "intervention_dose_adherence": ("Một lần mỗi ngày đúng khung giờ của giai đoạn; tuân thủ đo bằng đếm viên "
+                                        "thuốc còn lại và nhật ký giờ uống thuốc cuối mỗi giai đoạn"),
+        # CENT 2015 mục 8a–8c, SPENT 2019 mục 16a: lý do ngẫu nhiên hoá thứ tự, ràng buộc (theo cặp), trình tự đầy
+        # đủ dự kiến (mã A = uống buổi sáng, B = uống buổi tối — cùng quy ước «B − A» của SAP), ràng buộc ở tài liệu
+        # riêng
+        "randomisation": vi(f"Danh sách ngẫu nhiên sinh bằng phần mềm cho từng người: ở mỗi chu kỳ trong {k} chu kỳ, "
+                            "thứ tự hai giai đoạn ngẫu nhiên theo cặp — AB hoặc BA (A là uống buổi sáng, B là uống "
+                            f"buổi tối), tỷ lệ 1:1; trình tự đầy đủ của một người gồm {2 * k} giai đoạn, ví dụ ABBAAB. "
+                            "Thứ tự được ngẫu nhiên hoá nhằm tránh xu hướng theo thời gian và kỳ vọng của người tham "
+                            "gia làm sai lệch hiệu so sánh. Chi tiết ràng buộc của danh sách để ở tài liệu riêng, "
+                            "người tuyển không xem được"),
+        "allocation_concealment": ("Thống kê viên độc lập sinh danh sách thứ tự và chuẩn bị phong bì đánh số kín, mờ "
+                                   "đục theo từng người và từng chu kỳ; điều dưỡng nghiên cứu chỉ mở phong bì của chu "
+                                   "kỳ kế tiếp khi chu kỳ trước kết thúc"),
+        "blinding": ("Người đo huyết áp và thống kê viên không biết người tham gia đang ở giai đoạn nào; người tham "
+                     "gia không làm mù được (tự uống thuốc theo giờ)"),
+        "follow_up_schedule": ", ".join(f"tuần {tg * i}" for i in range(1, 2 * k + 1)) + " (cuối mỗi giai đoạn)",
+        "study_schema_timeline": (f"Sàng lọc và ký phiếu đồng ý → mở phong bì thứ tự của chu kỳ, uống thuốc theo giờ "
+                                  f"của giai đoạn đầu trong {tg} tuần rồi theo giờ còn lại trong {tg} tuần → đo huyết "
+                                  f"áp phòng khám cuối mỗi giai đoạn → lặp lại cho đủ {k} chu kỳ → báo kết quả của "
+                                  "chính người đó khi hoàn thành"),
+        "stopping_rescue_rules": ("Huyết áp ≥ 180/110 mmHg hoặc hạ huyết áp có triệu chứng ⇒ ngừng giai đoạn và xử "
+                                  "trí theo phác đồ; người tham gia rút khỏi nghiên cứu bất kỳ lúc nào"),
+        # CENT 2015 mục 6a.2: tính chất đo lường của công cụ đo kết cục
+        "critical_to_quality": ("Đo huyết áp chuẩn hoá bằng máy đo tự động đã được kiểm định độ chính xác lâm sàng "
+                                "và hiệu chuẩn định kỳ; lấy trung bình 2 lần đo để tăng độ tin cậy, "
+                                "cùng khung giờ ở mọi lần khám; bỏ cuộc trước khi hoàn thành mọi chu kỳ < 10%"),
+        "study_period": "2027-03 đến 2028-03",
+        "bias_controls": [
+            {"sai_lech": "Không làm mù người tham gia (tự uống thuốc theo giờ)",
+             "chieu": "Có thể phóng đại hiệu của điều kiện người tham gia kỳ vọng tốt hơn",
+             "bien_phap": ("Người đo huyết áp không biết giai đoạn; kết cục là huyết áp đo bằng máy tự động, không "
+                           "phải tự báo cáo")},
+            {"sai_lech": "Hiệu ứng mang sang từ giờ uống của giai đoạn trước",
+             "chieu": "Kéo hiệu B − A về 0 (thu nhỏ khác biệt giữa hai giờ uống)",
+             "bien_phap": f"Đo cuối giai đoạn {tg} tuần — phần đầu giai đoạn đóng vai rửa thải"},
+            {"sai_lech": "Uống sai khung giờ của giai đoạn",
+             "chieu": "Kéo hiệu B − A về 0",
+             "bien_phap": ("Tin nhắn nhắc giờ uống; đếm viên thuốc và nhật ký giờ uống; phân tích độ nhạy theo đề "
+                           "cương (per-protocol)")},
+            {"sai_lech": "Bỏ cuộc trước khi hoàn thành mọi chu kỳ",
+             "chieu": "Không xác định — phụ thuộc lý do bỏ cuộc có liên quan đáp ứng hay không",
+             "bien_phap": "Báo cáo số người và lý do theo chu kỳ ở sơ đồ luồng; phân tích độ nhạy chỉ hai chu kỳ đầu"}],
+        "bien_the_thiet_ke": {
+            "ma": "n_of_1",
+            "ly_do": ("Câu hỏi về giờ uống thuốc phù hợp cho từng người, bệnh mạn ổn định và tác dụng của giờ uống hết "
+                      "sau khi đổi lại, nên chọn loạt thử nghiệm N-of-1 — mỗi người là đối chứng của chính mình qua "
+                      "nhiều chu kỳ, cho cả hiệu của từng người lẫn hiệu trung bình quần thể khi gộp"),
+            "so_chu_ky": (f"{k} chu kỳ, mỗi chu kỳ hai giai đoạn {tg} tuần (một giai đoạn uống buổi sáng, một giai "
+                          f"đoạn uống buổi tối); tổng {2 * k * tg} tuần; mọi người tham gia theo cùng một lịch — "
+                          "thiết kế không điều chỉnh riêng cho từng người"),
+            # 11/12/2026 (lượt trọn vòng 8, CENT 2015 mục 8b «type of randomisation; details of any restriction»):
+            # ngẫu nhiên theo cặp trong chu kỳ = khối cỡ 2 — nêu rõ ràng buộc, không chỉ «theo cặp»
+            "thu_tu_ngau_nhien": ("Thứ tự hai giai đoạn trong mỗi chu kỳ ngẫu nhiên theo khối cỡ 2 (mỗi chu kỳ là một "
+                                  "khối AB hoặc BA, tỷ lệ 1:1), không phân tầng, bằng danh sách sinh trước cho từng "
+                                  "người, giấu bằng phong bì kín theo chu kỳ"),
+            "rua_thai": ("Không có giai đoạn rửa thải riêng — đổi giờ uống không đổi thuốc hay liều, tác dụng của giờ "
+                         f"cũ hết sau vài ngày; huyết áp đo cuối giai đoạn {tg} tuần nên phần đầu giai đoạn đóng vai "
+                         "rửa thải"),
+            "lam_mu": ("Người đo huyết áp và thống kê viên không biết giai đoạn; người tham gia không làm mù được (tự "
+                       "uống thuốc theo giờ)"),
+            "ket_cuc_lap": ("Huyết áp tâm trương phòng khám đo bằng máy tự động đã được kiểm định độ chính xác lâm "
+                            "sàng và hiệu chuẩn định kỳ, trung bình 2 lần đo, ở cuối mỗi giai đoạn của "
+                            f"{k} chu kỳ ({2 * k} lần đo mỗi người)"),
+            # CENT 2015 mục 12c / SPENT 2019 mục 20a2 (tương quan trong người, hiệu ứng giai đoạn, mang sang) và kế
+            # hoạch báo cáo CENT mục 13a.1, 13c, 14b, 16, 17a.1, 18, 19 — đúng những gì G6 tính và G7 trình bày
+            "mo_hinh": ("Phân tích từng người: hiệu tối − sáng trung bình qua các chu kỳ kèm KTC 95% theo t; gộp: kiểm "
+                        "định t một mẫu trên trung bình từng người (mô hình hai tầng Jiang 2025), báo kèm độ lệch "
+                        "chuẩn tương tác điều trị × người. Tương quan giữa các lần đo trong cùng một người được xử lý "
+                        "bằng cách lấy hiệu trong từng chu kỳ rồi tóm mỗi người thành một trung bình (tầng một) trước "
+                        "khi gộp (tầng hai). Hiệu ứng giai đoạn được xử lý bằng thiết kế: thứ tự ngẫu nhiên theo cặp "
+                        "trong từng chu kỳ làm hiệu ứng giai đoạn triệt tiêu trung bình trong hiệu B − A; không ước "
+                        "lượng riêng vì 3 chu kỳ không đủ lực. Hiệu ứng mang sang được hạn chế bằng đo cuối giai đoạn "
+                        "và bàn ở phần hạn chế. Kế hoạch báo cáo: số và trình tự giai đoạn đã hoàn thành của từng "
+                        "người, mọi thay đổi so với kế hoạch kèm lý do; người rút hoặc bỏ cuộc sau phân bổ kèm lý do "
+                        "và giai đoạn xảy ra; giai đoạn hay thử nghiệm của một người bị dừng sớm kèm lý do (sơ đồ "
+                        "luồng, CENT 2015 mục 13–14). Số giai đoạn được phân tích theo từng điều kiện (uống buổi tối, "
+                        "uống buổi sáng) và số thử nghiệm được gộp vào ước lượng quần thể (CENT 2015 mục 16). Kết quả "
+                        "từng chu kỳ của mỗi người và kết quả từng người trình bày bằng biểu đồ rừng (CENT 2015 mục "
+                        "17a). Báo cáo độ lệch chuẩn trong người σ, độ lệch chuẩn tương tác ψ và tương quan giữa các "
+                        "lần đo trong cùng một người (CENT 2015 mục 18). Biến cố bất lợi được báo "
+                        "cáo theo từng điều kiện (CENT 2015 mục 19)"),
+            "co_mau": {
+                "phuong_phap": ("Jiang 2025 — gộp loạt thử nghiệm N-of-1, kết cục liên tục: phương sai của trung bình "
+                                "từng người ψ² + 2σ²/k (σ độ lệch chuẩn trong người mỗi giai đoạn, ψ độ lệch chuẩn "
+                                "tương tác điều trị × người); t không trung tâm, bậc tự do m − 1 (Senn 2019)"),
+                "nguon": ("PMID 40690192 (Jiang 2025); PMID 28882093 (Senn 2019); độ lệch chuẩn trong người của huyết "
+                          "áp tâm trương 8 mmHg (Bulpitt 1988, PMID 3042353); hiệu 4 mmHg — thận trọng hơn mốc 5 mmHg "
+                          "tâm trương của Law 2009 (PMID 19454737); ψ = 4 mmHg là giả định thận trọng (chưa có nguồn "
+                          "đo trực tiếp)"),
+                "ket_qua": f"{p['n_phan_tich']} người phân tích được, mỗi người {k} chu kỳ; lực 80,3%",
+                "tham_so": {"sd_trong": p["sd_trong"], "sd_tuong_tac": p["sd_tuong_tac"], "so_chu_ky": k,
+                            "hieu_ung": p["hieu_ung"], "alpha": 0.05, "luc": 0.80}}}})
+    for kk in ("p0", "p0_source"):
+        g3.pop(kk, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu_ung"], "sd": p["sd_trong"], "dropout": 0.1,
+               "dropout_source": "Giả định thận trọng 10% cho thử nghiệm 12 tuần — chưa có nguồn y văn",
+               "sd_source": ("PMID: 3042353 (Bulpitt 1988) — huyết áp tâm trương có độ lệch chuẩn trong người 8 mmHg; "
+                             "dùng cho bộ tính loạt N-of-1 Jiang 2025 (PMID 40690192)"),
+               "effect_source": ("Giả định thận trọng: hiệu 4 mmHg tâm trương (tối − sáng), nhỏ hơn mốc 5 mmHg tâm "
+                                 "trương mà Law 2009 (PMID 19454737) gắn với giảm biến cố tim mạch"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính loạt N-of-1 Jiang 2025)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Jiang 2025 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù bỏ cuộc 10% ⇒ "
+                                        f"{p['n_tuyen']} người")})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Chọn giờ uống thuốc hạ áp cho từng người", "intervention_type": "other"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999971"}
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="thời điểm uống thuốc",
+        bien_co="chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng ở mọi giai đoạn của các chu kỳ",
+        khong_susar=("hai điều kiện dùng cùng thuốc hạ huyết áp đã cấp phép, cùng liều theo phác đồ chuẩn, chỉ "
+                     "khác giờ uống; không có sản phẩm thử nghiệm"),
+        ngung_tung_nguoi=("trở về giờ uống thường lệ khi có hạ huyết áp tư thế có triệu chứng, tiểu đêm làm mất "
+                          "ngủ kéo dài, biến cố nghiêm trọng liên quan hoặc khi người tham gia xin rút"),
+        khong_dsmb=("so sánh hai giờ uống của cùng thuốc đã cấp phép trên từng người, nguy cơ thấp, theo dõi "
+                    "ngắn, không phân tích giữa kỳ"),
+        moc_cuoi="hết chu kỳ cuối", phan_tich="điều kiện đang nhận ở giai đoạn xảy ra",
+        phieu_them="điều kiện đang nhận, chu kỳ và giai đoạn xảy ra")
+    an_toan = ("Biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng) ghi theo phiếu biến cố, quy về điều "
+               "kiện đang nhận, chu kỳ và giai đoạn xảy ra")
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", an_toan),
+        (r"dag|ly do lam sang", "Mỗi người là đối chứng của chính mình nên hiệu tối − sáng trong cùng chu kỳ không bị "
+                                "nhiễu bởi yếu tố không đổi theo thời gian; thứ tự ngẫu nhiên trong từng chu kỳ cân "
+                                "bằng xu hướng theo thời gian; không hiệu chỉnh hiệp biến"),
+        (r"^gia dinh", "Phân phối chuẩn của trung bình hiệu từng người (Shapiro–Wilk, biểu đồ Q–Q); hiệu ứng mang "
+                       "sang không đáng kể nhờ đo cuối giai đoạn"),
+        (r"nhom nho tien dinh", "Không có nhóm nhỏ tiền định — khác biệt đáp ứng giữa người được mô tả bằng hiệu của "
+                                "từng người và độ lệch chuẩn tương tác điều trị × người"),
+        (r"^dieu chinh", "Không điều chỉnh — một kết cục chính (hiệu trung bình quần thể); hiệu của từng người là "
+                         "ước lượng mô tả, không kiểm định bội"),
+        (r"bien co hiem", "Không áp dụng — kết cục chính là biến liên tục (hiệu huyết áp); biến cố bất lợi chỉ mô tả "
+                          "tỷ lệ theo điều kiện"),
+        (r"kich ban cu the", "Chỉ dùng hai chu kỳ đầu (bỏ chu kỳ cuối): cùng phép tính từng người và gộp — kiểm "
+                             "độ ổn định của ước lượng theo số chu kỳ"),
+        (r"neu khong co phan tich giua ky", f"So sánh hai giờ uống của cùng thuốc đã cấp phép, theo dõi {2 * k * tg} "
+                                            "tuần; phân tích giữa kỳ không đem lại lợi ích cho người tham gia"),
+        (r"neu khong can dmc", "Cùng thuốc, cùng liều đã cấp phép, chỉ đổi giờ uống; chủ nhiệm theo dõi an toàn qua "
+                               "phiếu biến cố cuối mỗi giai đoạn và báo Hội đồng Đạo đức theo quy định"),
+        (r"cai thien va theo doi tuan thu", f"Tin nhắn nhắc giờ uống theo khung giờ của giai đoạn; đếm viên thuốc còn "
+                                            f"lại và đối chiếu nhật ký giờ uống tại lần khám cuối mỗi giai đoạn (tuần "
+                                            f"{tg} đến tuần {2 * k * tg})"),
+        (r"dinh nghia ton hai|harms", "Biến cố bất lợi liên quan thời điểm uống thuốc: chóng mặt, hạ huyết áp tư thế, "
+                                      "tiểu đêm tăng"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG điều kiện (uống "
+                                     "buổi tối, uống buổi sáng), mẫu số là số người có dữ liệu biến cố của điều kiện "
+                                     "đó; KTC 95% Wilson; mang tính mô tả, không kiểm định so sánh")]
+    ts_n1 = {"loai_dac_thu": "n_cua_1", "cot_chu_ky": hieu, "nhan_nguoi": "record_id"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": (f"Huyết áp tâm trương: hiệu tối − sáng của từng người qua {k} chu kỳ (KTC t) và hiệu "
+                           "trung bình quần thể (t một mẫu trên trung bình từng người)"),
+                 "tham_so": dict(ts_n1)},
+                {"id": "DN_theo_de_cuong", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Phân tích theo đề cương",
+                 "mo_ta": "Chỉ người tuân thủ đề cương ở mọi giai đoạn — cùng phép tính từng người và gộp",
+                 "ke_thua": True, "tham_so": {"loc": "tuan_thu_de_cuong == 1"}},
+                {"id": "DN_hai_chu_ky", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Chỉ dùng hai chu kỳ đầu",
+                 "mo_ta": "Chỉ dùng hai chu kỳ đầu — cùng phép tính từng người và gộp",
+                 "tham_so": {**ts_n1, "cot_chu_ky": hieu[:2]}},
+                {"id": "TH_dieu_kien", "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại",
+                 "mo_ta": "Tác hại: người có ít nhất một biến cố bất lợi trong từng điều kiện",
+                 "tham_so": {"ty_le": ["bien_co_toi", "bien_co_sang"]}}]
+    dv = "Hiệu trung bình quần thể (tối − sáng), mmHg"
+    hs["dien_giai"] = {
+        "bang": [_dong(ket_cuc + " — gộp loạt N-of-1", dv, "n1_gop", "G6",
+                       "Ước lượng chính: t một mẫu trên trung bình từng người; hiệu của từng người ở biểu đồ rừng"),
+                 _dong("Độ nhạy: chỉ người tuân thủ đề cương", dv, "n1_gop", "G6_DN_theo_de_cuong",
+                       "Cùng phép tính trên người tuân thủ đề cương ở mọi giai đoạn"),
+                 _dong("Độ nhạy: chỉ hai chu kỳ đầu", dv, "n1_gop", "G6_DN_hai_chu_ky",
+                       "Ước lượng gộp ổn định khi bớt một chu kỳ — kết luận không phụ thuộc chu kỳ cuối")],
+        "muc_2": ("Hiệu trung bình quần thể của huyết áp tâm trương phòng khám (tối − sáng) là {n1_gop} mmHg (KTC 95% "
+                  "{n1_gop_duoi} đến {n1_gop_tren} mmHg; p = {n1_gop_p}), ước lượng bằng gộp loạt thử nghiệm N-of-1 "
+                  "trên trung bình từng người. Về ý nghĩa lâm sàng, mức chênh này cần đặt cạnh mốc 5 mmHg tâm trương "
+                  "mà phân tích gộp Law 2009 gắn với giảm khoảng 22% biến cố mạch vành và 41% đột quỵ (PMID "
+                  "19454737). Hiệu của từng người (biểu đồ rừng) cho biết ai có KTC nằm hẳn dưới 0 — căn cứ chọn giờ "
+                  "uống cho chính người đó. Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ "
+                  "lớn lâm sàng."),
+        "muc_3": ("Tổng quan Cochrane 2024 của Wu và cộng sự gộp 25 thử nghiệm (3.016 người) và có rất ít tin cậy vào "
+                  "chứng cứ rằng uống thuốc buổi tối không hơn không kém buổi sáng trong hạ huyết áp 24 giờ (PMID "
+                  "38353289). Tổng quan đó cho hiệu trung bình nhóm, còn loạt N-of-1 này cho thêm hiệu của từng người "
+                  "và độ phân tán đáp ứng giữa người, nên chỉ đối chiếu được chiều và độ lớn tương đối của hiệu gộp; "
+                  "tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: thứ tự ngẫu nhiên trong từng chu kỳ, mỗi người là đối chứng của chính mình qua 3 chu kỳ, "
+                  "ước lượng cả hiệu từng người lẫn hiệu gộp, cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không làm "
+                  "mù người tham gia; không có rửa thải riêng nên vẫn còn khả năng hiệu ứng mang sang; chỉ 3 chu kỳ "
+                  "nên KTC của từng người rộng; chỉ đo huyết áp phòng khám; kết quả chỉ khái quát cho người dùng một "
+                  "thuốc hạ áp."),
+        "muc_5": ("Hàm ý cho thực hành: giờ uống thuốc là lựa chọn không tốn kém, có thể quyết định theo kết quả của "
+                  "chính người bệnh thay vì theo hiệu trung bình nhóm; chưa đủ để đổi khuyến cáo khi chưa có kết cục "
+                  "tim mạch. Hướng tiếp: loạt N-of-1 nhiều chu kỳ hơn đo huyết áp 24 giờ, ở người dùng nhiều thuốc "
+                  "hạ áp.")}
+    hs["tra_loi_G7"] = [
+        (r"ai thuc hien can thiep", ("Điều dưỡng nghiên cứu (không tham gia đo huyết áp) hướng dẫn khung giờ uống "
+                                     "thuốc của từng giai đoạn, phát hộp thuốc và nhật ký giờ uống; tuân thủ đo bằng "
+                                     "đếm viên thuốc còn lại cuối mỗi giai đoạn")),
+        (r"khong dien truoc khi phan tich", ("Trong {n} người được phân tích (đủ hiệu ở mọi chu kỳ), hiệu trung bình "
+                                             "quần thể của huyết áp tâm trương phòng khám (tối − sáng) là {n1_gop} "
+                                             "mmHg (KTC 95% {n1_gop_duoi} đến {n1_gop_tren} mmHg).")),
+        (r"^conclusions?$|2.3 cau tom tat", ("Ở người tăng huyết áp ổn định điều trị ngoại trú, loạt thử nghiệm "
+                                             "N-of-1 so sánh uống thuốc hạ áp buổi tối với buổi sáng cho hiệu trung "
+                                             "bình quần thể của huyết áp tâm trương phòng khám {n1_gop} mmHg (KTC 95% "
+                                             "{n1_gop_duoi} đến {n1_gop_tren}).")),
+        (r"khong chua ket cuc phu", ("Biến cố bất lợi theo từng điều kiện báo cáo mô tả theo SAP §15")),
+        (r"giai thich sinh hoc", ("Cơ chế giả định là uống thuốc buổi tối đưa nồng độ thuốc cao vào giai đoạn huyết "
+                                  "áp tăng buổi sáng sớm; nghiên cứu này không đo huyết áp 24 giờ")),
+        (r"phan tich so sanh khi co ket qua", ("Đối chiếu chi tiết ở đoạn so sánh với tổng quan Cochrane 2024 (PMID "
+                                               "38353289); tác giả chưa đọc toàn văn bài này")),
+        (r"mesh terms", "Hypertension; Antihypertensive Agents; Drug Administration Schedule; N-of-1 Trials as Topic"),
+        *[x for x in hs["tra_loi_G7"] if x[0] not in (
+            r"ai thuc hien can thiep", r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat",
+            r"khong chua ket cuc phu", r"giai thich sinh hoc", r"phan tich so sanh khi co ket qua", r"mesh terms")]]
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "cau_hoi": ["Bao nhiêu người ngừng trước khi hoàn thành mọi chu kỳ, ở chu kỳ nào, và đã xử lý thế nào?",
+                    "Không có rửa thải riêng — đo cuối giai đoạn 2 tuần có đủ loại hiệu ứng mang sang không?"],
+        "checklist": "CENT 2015 (PMID 25976398)",
+        "checklist_thieu": ("mục sơ đồ dòng người tham gia theo chu kỳ, mục kết quả từng người kèm độ chính xác, mục "
+                            "tiếp cận đề cương"),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — ngẫu nhiên hoá", "Nêu người tạo và người giữ danh sách thứ tự theo chu kỳ "
+                                                       "(CENT mục 8–10)"),
+                      ("Kết quả — từng người", "Bổ sung bảng hiệu từng người kèm KTC bên cạnh biểu đồ rừng (CENT mục "
+                                               "17a)")],
+        "ly_do": ("Thứ tự ngẫu nhiên trong từng chu kỳ, so sánh trong người và phân tích theo SAP đã khoá; hiệu trung "
+                  "bình quần thể (tối − sáng) {n1_gop} mmHg (KTC 95% {n1_gop_duoi} đến {n1_gop_tren}). Còn vài điểm "
+                  "trình bày theo CENT."),
+        "ten_bai": "Uống thuốc hạ áp buổi tối so với buổi sáng: loạt thử nghiệm N-of-1",
+        "thiet_ke": f"Loạt thử nghiệm N-of-1, {k} chu kỳ sáng/tối thứ tự ngẫu nhiên"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "allocation_access_control": ("Thống kê viên độc lập sinh và giữ danh sách thứ tự theo người và chu kỳ; điều "
+                                      "dưỡng chỉ mở phong bì của chu kỳ kế tiếp khi chu kỳ trước kết thúc (SPIRIT 23)"),
+        "bias_controls": ("Thứ tự ngẫu nhiên trong từng chu kỳ, giấu phân bổ; người đo huyết áp không biết giai đoạn; "
+                          "đo cuối giai đoạn; phân tích trong người theo SAP đã khoá"),
+        "bias_risks": ("Không làm mù người tham gia; hiệu ứng mang sang; người tham gia uống sai khung giờ; bỏ cuộc "
+                       "trước khi hoàn thành mọi chu kỳ"),
+        "blinding_how": ("Người đo huyết áp là điều dưỡng không tham gia hướng dẫn uống thuốc, phiếu đo không ghi giai "
+                         "đoạn; thống kê viên nhận dữ liệu với mã thứ tự che đến khi khoá phân tích; người tham gia "
+                         "biết giờ mình uống thuốc (SPIRIT 24b)"),
+        "comparator_rationale": ("Uống buổi sáng là thực hành phổ biến hiện nay; so sánh trên chính từng người cho "
+                                 "biết người nào hưởng lợi khi đổi sang uống buổi tối (SPIRIT 9b)"),
+        "concomitant_care_policy": ("Không đổi thuốc hay liều trong các chu kỳ trừ khi cần vì an toàn (ghi nhận và "
+                                    "báo cáo); thuốc khác dùng như thường quy (SPIRIT 15d)"),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; không có rửa thải riêng nên còn khả năng hiệu ứng "
+                        "mang sang; chỉ 3 chu kỳ nên KTC từng người rộng; chỉ đo huyết áp phòng khám"),
+        "literature_consensus": ("Các thử nghiệm về thời điểm dùng thuốc hạ áp cho kết quả không thống nhất; tổng quan "
+                                 "Cochrane 2024 có rất ít tin cậy vào chứng cứ hiện có"),
+        "literature_disagreements": ("Khác biệt theo cách đo huyết áp (24 giờ hay phòng khám), loại thuốc và thời "
+                                     "gian theo dõi"),
+        "literature_review": ("Tổng quan Cochrane 2024 (Wu, PMID 38353289) gộp 25 thử nghiệm song song và bắt chéo; "
+                              "chưa có loạt thử nghiệm N-of-1 tại Việt Nam"),
+        "pilot": "Thử nhật ký giờ uống thuốc trên 10 người ngoài mẫu nghiên cứu; chỉnh mẫu nhật ký trước khi tuyển",
+        "ppi_plan": ("Hai người bệnh tăng huyết áp góp ý vào thiết kế nghiên cứu (khung giờ uống thuốc, cách báo kết "
+                     "quả của chính người tham gia) trước khi tuyển (SPIRIT 11)"),
+        "randomization_type": (f"Ngẫu nhiên thứ tự hai giai đoạn trong từng chu kỳ theo cặp (AB hoặc BA), {k} chu kỳ "
+                               "mỗi người, tỷ lệ 1:1, không phân tầng (SPIRIT 21b)"),
+        "safety_plan": ("Ghi biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng); mỗi biến cố được quy về "
+                        "điều kiện đang nhận, chu kỳ và giai đoạn xảy ra; huyết áp ≥ 180/110 mmHg hoặc hạ huyết áp có "
+                        "triệu chứng chuyển khám ngay; người tham gia rút khỏi nghiên cứu bất kỳ lúc nào"),
+        "summary": ("Bối cảnh: thời điểm uống thuốc hạ áp có thể ảnh hưởng mức kiểm soát huyết áp và đáp ứng có thể "
+                    "khác nhau giữa người. Mục tiêu: ước lượng hiệu huyết áp tâm trương phòng khám tối − sáng của "
+                    "từng người và trung bình quần thể. Phương pháp: loạt thử nghiệm N-of-1, 3 chu kỳ hai giai đoạn 2 "
+                    "tuần thứ tự ngẫu nhiên; hiệu từng người kèm KTC t và gộp bằng t một mẫu trên trung bình từng "
+                    "người."),
+        "theoretical_framework_not_applicable": ("Thử nghiệm so sánh hai thời điểm dùng cùng một thuốc — không dựa "
+                                                 "trên khung lý thuyết hành vi; logic can thiệp mô tả theo TIDieR"),
+        "timeline": ("18 tháng: chuẩn bị, đạo đức, đăng ký 3 tháng; tuyển và can thiệp 9 tháng; phân tích 2 tháng; "
+                     "viết và công bố 4 tháng"),
+        "unblinding_procedure": ("Người đo huyết áp và thống kê viên không biết giai đoạn; mở mã thứ tự chỉ khi có "
+                                 "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
+    bt["ho_so_tron_vong"] = hs
+    return bt

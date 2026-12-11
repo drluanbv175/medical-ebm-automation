@@ -267,6 +267,11 @@ HO_SAP = (
     # script gộp hiệu ứng (sai mục đích tổng quan phạm vi — Peters 2020, PMID 33038124) vẫn qua G6-AUTO-09. Dò bằng
     # `_BAN_DO_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("ban_do", ("ban do chung cu", "evidence map", "lap ban do")),
+    # LOẠT THỬ NGHIỆM N-of-1 (11/12/2026, YC-06 — biến thể n_of_1) — họ RIÊNG và ĐỘC QUYỀN: khối phân tích nhắc «t một
+    # mẫu trên trung bình từng người», «KTC theo t» — để họ tuyến tính lọt vào thì script hồi quy/so sánh hai nhóm (sai
+    # đối tượng suy luận: CENT 2015 đòi kết quả TỪNG người) vẫn qua G6-AUTO-09. Dò bằng `_N_CUA_1_RE` trên §4 đã bỏ ô
+    # «[CẦN …]».
+    ("n_cua_1", ("n-of-1", "n of 1")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -352,6 +357,9 @@ _NPV_MOT_NHANH_NHIEU_GD = re.compile(r"\b(?:ba|bon|3|4|nhieu)\s+giai doan\b|\bth
 #: tính (hồi quy biến công cụ của dữ liệu quan sát không di truyền là phương pháp khác).
 _MR_RE = re.compile(r"ngau nhien mendel|mendelian randomi[sz]ation|\bmr-egger\b|\bivw\b")
 _BAN_DO_RE = re.compile(r"ban do chung cu|evidence map(?:ping)?|lap ban do")
+#: loạt thử nghiệm N-of-1 — tên thiết kế tường minh (đã bỏ dấu, chữ thường); «bắt chéo» trần KHÔNG tính (bắt chéo 2 × 2
+#: là bộ máy Hills–Armitage của mã chuỗi rct)
+_N_CUA_1_RE = re.compile(r"\bn-of-1\b|\bn of 1\b")
 
 
 def _co_mr(sap4: str) -> bool:
@@ -362,6 +370,11 @@ def _co_mr(sap4: str) -> bool:
 def _co_ban_do(sap4: str) -> bool:
     """SAP §4 khai lập bản đồ chứng cứ (tổng quan phạm vi): bỏ mọi ô «[…]» chưa điền rồi dò `_BAN_DO_RE`."""
     return bool(_BAN_DO_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_n_cua_1(sap4: str) -> bool:
+    """SAP §4 khai loạt thử nghiệm N-of-1: bỏ mọi ô «[…]» chưa điền rồi dò `_N_CUA_1_RE`."""
+    return bool(_N_CUA_1_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_mot_nhanh(sap4: str) -> bool:
@@ -386,7 +399,7 @@ def ho_mo_hinh(sap4: str) -> set:
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
-                                                    "mot_nhanh", "mr", "ban_do")
+                                                    "mot_nhanh", "mr", "ban_do", "n_cua_1")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -417,6 +430,11 @@ def ho_mo_hinh(sap4: str) -> set:
     # (ROC, logistic có điều kiện, Cox) ⇒ giữ tập họ cũ.
     if _co_ban_do(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
         return {"ban_do"}
+    # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 là phân tích chính DUY NHẤT — «t một mẫu trên trung bình từng người»,
+    # «KTC theo t» trong khối là thành phần của cùng bộ máy (`mo_hinh_n_cua_1`). Có họ chính khác (ROC, logistic có điều
+    # kiện, Cox) ⇒ giữ tập họ cũ.
+    if _co_n_cua_1(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
+        return {"n_cua_1"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.

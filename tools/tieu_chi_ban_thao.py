@@ -1366,6 +1366,8 @@ _CONSORT: Dict[str, tuple] = {
 _DON_VI_SW = (r"(điều kiện|trình tự) (can thiệp|chứng)|(mỗi|từng|theo) (điều kiện|trình tự)|"
               r"each (treatment )?condition|allocated sequence")
 _DON_VI_BC_NEN = r"(theo|mỗi|từng) trình tự|trình tự (can thiệp|chứng)|by sequence"
+_DON_VI_N1 = (r"ghi danh|(tuyển|đưa|ghi tên) vào loạt (các )?thử nghiệm N[\s-]?of[\s-]?1|enrolled")
+_DON_VI_N1_NEN = r"người tham gia (của )?(cả )?loạt (các )?thử nghiệm N[\s-]?of[\s-]?1"
 _CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
     "stepped_wedge": {
         "22a": ("Theo từng điều kiện hoặc trình tự được phân bổ (CONSORT-SW 2018 mục 13a): số được phân bổ, nhận điều "
@@ -1383,6 +1385,18 @@ _CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
                 {"theo từng nhóm": _y("theo từng trình tự và giai đoạn", TC.TRINH_TU_VA_GIAI_DOAN)}),
         "25": ("Có bảng đặc điểm nền theo trình tự (CONSORT crossover 2019 mục 15).",
                {"theo nhóm": _y("theo trình tự", _DON_VI_BC_NEN)}),
+    },
+    # 11/12/2026 (YC-06, trọn vòng loạt N-of-1): bảng kiểm CENT 2015 (CC BY 4.0, consort-spirit.org — đọc 11/12/2026)
+    # thay mục 13a bằng 13a.1 (số và trình tự giai đoạn hoàn thành) và 13a.2 «For series»: số người được ghi danh,
+    # được phân bổ can thiệp và được phân tích kết cục chính — KHÔNG «for each group»; mục 15 giữ nguyên (chỉ dấu †
+    # về thông tin định danh) nhưng mọi người tham gia nhận MỌI can thiệp ⇒ quần thể nền là cả loạt (không có nhóm).
+    "n_of_1": {
+        "22a": ("Cho cả loạt (CENT 2015 mục 13a.2): số người được ghi danh, được phân bổ can thiệp và được phân tích "
+                "kết cục chính.",
+                {"theo từng nhóm": _y("cho cả loạt thử nghiệm N-of-1 (số người được ghi danh)", _DON_VI_N1)}),
+        "25": ("Có bảng đặc điểm nền của người tham gia loạt thử nghiệm N-of-1 (CONSORT mục 15 giữ nguyên trong CENT "
+               "2015; mọi người nhận mọi can thiệp).",
+               {"theo nhóm": _y("của người tham gia cả loạt", _DON_VI_N1_NEN)}),
     },
 }
 

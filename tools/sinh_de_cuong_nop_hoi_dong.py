@@ -131,7 +131,9 @@ _THAY = [(re.compile(a, re.IGNORECASE), b) for a, b in (
     (r"(?<!\()\bTreatment-policy\b(?!\))", "chiến lược theo chính sách điều trị (treatment-policy)"),
     (r"\bPI\b", "chủ nhiệm đề tài"),
     (r"\bICF\b", "phiếu đồng ý"),
-    (r"\s\+\s", " và "),
+    # «+» giữa hai từ ⇒ «và»; không đổi trong biểu thức toán («ψ² + 2σ²/k», «τ_i + ε_ij») — 11/12/2026 (YC-06):
+    # công thức phương sai của cỡ mẫu loạt N-of-1 từng in «ψ² và 2σ²/k = 58,67» ở đề cương nộp
+    (r"(?<![\d¹²³⁰-⁹)\u0370-\u03ff])(?<!_[a-z])(?<!_[a-z]{2})\s\+\s(?![\d\u0370-\u03ff])", " và "),
     (r"\bmanifest SHA-256\b", "mã băm SHA-256"),
     (r"\bkiểm checksum\b", "kiểm tra mã băm"),
     (r"\s*(?:trong|bằng|của|theo)\s+(?:công cụ|tệp|lệnh|kịch bản)\s+[\w./-]+\.(?:py|R|sps|json|md|csv)\b", ""),
@@ -1095,8 +1097,9 @@ def chuong_muc_tieu(n: Nguon) -> List[str]:
     # 22/11/2026 (SPIRIT 2025 mục 10 — mục tiêu về lợi ích VÀ tác hại): thử nghiệm có định nghĩa tổn hại ở kế hoạch phân
     # tích đã khoá (SAP §15) ⇒ nêu mục tiêu mô tả tác hại (cùng câu bản thảo G7 dùng); SAP chưa định nghĩa ⇒ không nói
     if n.thiet_ke == "rct" and co_dinh_nghia_ton_hai(n):
-        dong += ["Bên cạnh mục tiêu trên, nghiên cứu mô tả tác hại (biến cố bất lợi) ở từng nhóm theo định nghĩa định "
-                 "trước trong kế hoạch phân tích thống kê.", ""]
+        don_vi = "điều kiện can thiệp" if ma_bien_the(n) in ("crossover", "n_of_1") else "nhóm"
+        dong += [f"Bên cạnh mục tiêu trên, nghiên cứu mô tả tác hại (biến cố bất lợi) ở từng {don_vi} theo định nghĩa "
+                 "định trước trong kế hoạch phân tích thống kê.", ""]
     cau_hoi = _cau(n.g1.get("research_question") or n.s("question", "text"))
     if cau_hoi:
         dong += ["## 2.2. Câu hỏi nghiên cứu", "", cau_hoi, ""]
@@ -1589,6 +1592,30 @@ def _gia_dinh_mot_nhanh(n: Nguon, bt: Dict[str, Any]) -> List[str]:
     return [n.td.thay(cau + (f"; căn cứ: {nguon}." if nguon else "."))]
 
 
+def _gia_dinh_n_cua_1(n: Nguon, bt: Dict[str, Any]) -> List[str]:
+    """Câu giả định của bộ tính loạt N-of-1 (11/12/2026 — YC-06; SPENT 2019 mục 14 «cách xác định kèm giả định lâm
+    sàng, thống kê», SPIRIT 2025 mục 19 «tham số có nguồn»): độ lệch chuẩn trong người σ, độ lệch chuẩn tương tác điều
+    trị × người ψ, số chu kỳ k và hiệu quần thể cần phát hiện lấy từ `co_mau.tham_so` G3 đã tính lại (Jiang 2025, PMID
+    40690192); căn cứ là `co_mau.nguon` PI khai (PMID ⇒ số trích dẫn). Không phải N-of-1 hoặc thiếu tham số ⇒ []."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    if str(bt.get("ma") or "") != "n_of_1":
+        return []
+    cm = BTTK.khoi(n.meta).get("co_mau")
+    cm = cm if isinstance(cm, dict) else {}
+    ts = bt.get("tham_so") if isinstance(bt.get("tham_so"), dict) else cm.get("tham_so")
+    ts = ts if isinstance(ts, dict) else {}
+    sd, psi, k, hq = (ts.get(x) for x in ("sd_trong", "sd_tuong_tac", "so_chu_ky", "hieu_ung"))
+    if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (sd, psi, k, hq)):
+        return []
+    cau = (f"Giả định độ lệch chuẩn trong người của kết cục chính ở một giai đoạn σ = {_so(sd, 3)}, độ lệch chuẩn "
+           f"tương tác điều trị × người ψ = {_so(psi, 3)} và hiệu trung bình quần thể cần phát hiện giữa hai điều kiện "
+           f"bằng {_so(hq, 3)} (cùng đơn vị đo của kết cục chính), mỗi người {int(k)} chu kỳ; mỗi giai đoạn có 1 "
+           "quan sát kết cục (giá trị đo ở lần khám cuối giai đoạn)")
+    nguon = lam_sach(str(cm.get("nguon") or "")).rstrip(".")
+    return [n.td.thay(cau + (f"; căn cứ: {nguon}." if nguon else "."))]
+
+
 def doan_co_mau(n: Nguon) -> List[str]:
     """Đoạn cỡ mẫu tiếng Việt dựng từ con số G3 đã chốt (không chép khối «dán đề cương» còn lời dặn dòng lệnh)."""
     c, g3, td = n.g3cp, n.g3, n.td
@@ -1670,6 +1697,7 @@ def doan_co_mau(n: Nguon) -> List[str]:
             dong.append(f"Giả định hệ số tương quan nội cụm (ICC) bằng {_so(icc, 3)}.")
         dong += _gia_dinh_bat_cheo(n, bt)
         dong += _gia_dinh_mot_nhanh(n, bt)
+        dong += _gia_dinh_n_cua_1(n, bt)
         # 06/12/2026 (GRRAS 2011 mục 6, M5 trọn vòng): đoạn cỡ mẫu nêu số người đánh giá và số lần đo lặp đã định —
         # lời khai `nguoi_do_lap_lai` của khối biến thể (PI khai; vắng thì không viết, K17 GRRAS 6 báo thiếu)
         nd = BTTK.khoi(n.meta).get("nguoi_do_lap_lai")
@@ -2360,6 +2388,8 @@ _NHAN_SO_SANH = {"": ("Can thiệp và nhóm chứng", "Nhóm can thiệp", "Nh�
 # bắt chéo (04/12/2026): mỗi người nhận CẢ HAI điều kiện theo trình tự — cũng không có «nhóm» nhận riêng một can thiệp
 # (CONSORT mở rộng cho thử nghiệm bắt chéo 2019, mục 5)
 _NHAN_SO_SANH["crossover"] = _NHAN_SO_SANH["stepped_wedge"]
+# loạt N-of-1 (11/12/2026, YC-06): mỗi người nhận cả hai điều kiện qua nhiều chu kỳ (CENT 2015 mục 5)
+_NHAN_SO_SANH["n_of_1"] = _NHAN_SO_SANH["stepped_wedge"]
 
 
 def co_mau_bien_the_dung(n: "Nguon") -> bool:
@@ -2385,6 +2415,12 @@ def cau_phan_bo(n: "Nguon") -> str:
         return ("Người tham gia đủ tiêu chuẩn và đồng ý tham gia được phân bổ ngẫu nhiên vào một trong hai trình tự "
                 "can thiệp (điều kiện can thiệp ở giai đoạn 1 rồi điều kiện chứng ở giai đoạn 2, hoặc ngược lại); mỗi "
                 "người nhận cả hai điều kiện nên là đối chứng của chính mình (mục ngẫu nhiên hoá dưới đây).")
+    if ma_bien_the(n) == "n_of_1":
+        # 11/12/2026 (YC-06): loạt N-of-1 không chia người vào nhóm — ngẫu nhiên hoá THỨ TỰ hai điều kiện trong từng chu
+        # kỳ của từng người (CENT 2015 mục 8a)
+        return ("Người tham gia đủ tiêu chuẩn và đồng ý tham gia không được chia vào nhóm: mỗi người nhận cả hai điều "
+                "kiện qua các chu kỳ, thứ tự hai điều kiện trong từng chu kỳ được phân bổ ngẫu nhiên (mục ngẫu nhiên "
+                "hoá dưới đây).")
     if ma_bien_the(n) == "stepped_wedge":
         return ("Người tham gia không được phân bổ ngẫu nhiên từng người: mỗi người nhận điều kiện (can thiệp hay "
                 "chứng) theo giai đoạn mà cụm của mình đang ở tại thời điểm vào nghiên cứu; thứ tự chuyển sang can "
@@ -2593,6 +2629,10 @@ def khoi_can_thiep_rct(n: "Nguon") -> Tuple[str, List[str]]:
         # CONSORT mở rộng cho thử nghiệm bắt chéo 2019 mục 5: can thiệp theo từng giai đoạn, không theo «nhóm»
         dong.append("- Trình tự nhận can thiệp: mỗi người tham gia nhận lần lượt cả hai can thiệp, mỗi điều kiện trong "
                     "một giai đoạn theo trình tự được phân bổ, giữa hai giai đoạn có thời gian rửa thải (mục 4.1).")
+    elif ma_bien_the(n) == "n_of_1":
+        # CENT 2015 mục 5: can thiệp của TỪNG giai đoạn qua các chu kỳ
+        dong.append("- Trình tự nhận can thiệp: mỗi người tham gia nhận cả hai điều kiện trong mỗi chu kỳ, mỗi điều "
+                    "kiện một giai đoạn theo thứ tự được phân bổ ngẫu nhiên của chu kỳ đó (mục 4.1).")
     if _co(n.g1.get("intervention_dose_adherence")):
         dong.append(f"- Liều lượng và tuân thủ can thiệp: {_cau(n.g1.get('intervention_dose_adherence'))}")
     dong.append(f"- {nh[2]}: {_cau(n.g1.get('comparator') or n.s('exposure_intervention', 'comparator'))}")
@@ -3338,8 +3378,16 @@ def phu_luc_a(n: Nguon) -> List[str]:
                "du_bao": "Biến dự báo", "tham_chieu": "Tiêu chuẩn tham chiếu", "xet_nghiem": "Xét nghiệm đánh giá",
                # 17/11/2026 (phản biện máy, BTM): «yeu_to» từng in thành «yeu to» không dấu
                "yeu_to": "Yếu tố liên quan", "nhieu": "Biến nhiễu", "dieu_chinh": "Biến điều chỉnh tác động",
-               "ton_hai": "Tổn hại (biến cố bất lợi)"}
+               "ton_hai": "Tổn hại (biến cố bất lợi)", "tuan_thu_de_cuong": "Tuân thủ đề cương"}
     pp_chinh = _thuong(n.s("analysis", "primary_method"))
+    # 11/12/2026 (YC-06): loạt N-of-1 — hiệp biến chỉ mô tả (không có mô hình hiệu chỉnh), chu kỳ sớm hơn là phần của
+    # kết cục chính, tác hại theo điều kiện (CENT 2015 mục 19); khuôn chung in «Đưa vào mô hình hiệu chỉnh»
+    rieng: Dict[str, str] = {}
+    if ma_bien_the(n) == "n_of_1":
+        ten_vai.update({"hiep_bien": "Đặc điểm nền", "lan_do": "Kết cục chính — chu kỳ sớm hơn"})
+        rieng = {"hiep_bien": "Mô tả đặc điểm lúc vào; không đưa vào mô hình (mỗi người là đối chứng của chính mình)",
+                 "lan_do": "Hiệu B − A của chu kỳ, gộp vào ước lượng từng người và ước lượng quần thể",
+                 "ton_hai": "Số và tỷ lệ người có biến cố theo từng điều kiện (mô tả)"}
     dong += ["| Mục tiêu | Biến | Vai trò | Cách phân tích |", "|---|---|---|---|"]
     for r in n.ma_tran:
         vai = r.get("vai_tro", "")
@@ -3347,7 +3395,9 @@ def phu_luc_a(n: Nguon) -> List[str]:
                 "hiep_bien": "Đưa vào mô hình hiệu chỉnh", "mo_ta": "Thống kê mô tả",
                 "yeu_to": "Đưa vào mô hình yếu tố liên quan", "nhieu": "Đưa vào mô hình hiệu chỉnh",
                 "ket_cuc_phu": "Theo mục 4.9; diễn giải thăm dò",
-                "ton_hai": "Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)"}.get(vai, "Theo kế hoạch phân tích")
+                "ton_hai": "Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)",
+                "tuan_thu_de_cuong": "Xác định quần thể phân tích theo đề cương (phân tích độ nhạy)",
+                **rieng}.get(vai, "Theo kế hoạch phân tích")
         dong.append(f"| {lam_sach(r.get('muc_tieu'))} | {lam_sach(r.get('khai_niem'))} | "
                     f"{ten_vai.get(vai, 'Biến khác')} | {cach} |")
     return dong + [""]

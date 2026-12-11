@@ -2376,7 +2376,11 @@ N_OF_1 = r"N[\s-]?of[\s-]?1"
 CHUOI_N1 = (r"(chuỗi|loạt) (các )?thử nghiệm N[\s-]?of[\s-]?1|series of N[\s-]?of[\s-]?1|(gộp|tổng hợp)[^.]{0,80}(các "
             r")?thử nghiệm N[\s-]?of[\s-]?1")
 _LY_DO_N1 = (r"(" + N_OF_1 + r")[^.]{0,240}(vì|do|nhằm|để|cho phép|phù hợp)[^.]{0,200}(đáp ứng|khác (biệt|nhau)|cá thể|"
-             r"từng người|cá nhân)|(đáp ứng[^.]{0,80}khác (nhau|biệt)|cá thể hoá)[^.]{0,240}(" + N_OF_1 + ")")
+             r"từng người|cá nhân)|(đáp ứng[^.]{0,80}khác (nhau|biệt)|cá thể hoá)[^.]{0,240}(" + N_OF_1 + ")"
+             # 11/12/2026 (YC-06, trọn vòng 9): lý do đứng TRƯỚC kết luận «… nên chọn loạt thử nghiệm N-of-1» (câu G1
+             # `design_rationale`) — trước đó chỉ khớp câu mục tiêu «N-of-1 … nhằm ước lượng hiệu của từng người»
+             r"|(từng người|cá thể|cá nhân|bệnh mạn( tính)?[^.]{0,40}ổn định)[^.]{0,300}\b(nên|vì vậy|do đó|vì thế)\s+"
+             r"(chọn|dùng|sử dụng|áp dụng)[^.]{0,40}(" + N_OF_1 + ")")
 _SO_GIAI_DOAN_N1 = r"(\d+|hai|ba|bốn|năm|sáu|tám) (chu kỳ|cặp giai đoạn|giai đoạn)"
 _DO_DAI_GIAI_DOAN_N1 = (r"(mỗi|từng) (giai đoạn|chu kỳ|kỳ điều trị)[^.]{0,80}\d+\s*(ngày|tuần|tháng)|\d+\s*(ngày|tuần|"
                         r"tháng)\s*(mỗi|cho mỗi|một) (giai đoạn|chu kỳ)|(giai đoạn|chu kỳ) (kéo dài|dài)\s*\d+\s*(ngày|"

@@ -108,6 +108,9 @@ jobs:
           # 11/12/2026 — tổng quan phạm vi (lập bản đồ chứng cứ cách định nghĩa nhập viện vì suy tim): số nguồn theo
           # nhóm, KTC Wilson, bảng chéo + ô trống kiểm chéo R/SPSS; không cỡ mẫu (JBI 2020); PRISMA-ScR 2018
           - { kb: sr_ma_tong_quan_pham_vi, node: "test_gia_lap_bien_the_kho[sr_ma_tong_quan_pham_vi]" }
+          # 11/12/2026 — loạt thử nghiệm N-of-1 (giờ uống thuốc hạ áp của từng người, 3 chu kỳ): hiệu từng người +
+          # gộp t một mẫu (Jiang 2025) kiểm chéo R/SPSS; G3 theo Jiang 2025/Senn 2019; CENT 2015
+          - { kb: rct_n_cua_1, node: "test_gia_lap_bien_the_kho[rct_n_cua_1]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

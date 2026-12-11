@@ -429,6 +429,27 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
                     "có nguồn (khoảng trống chứng cứ trong mẫu đã tìm)") if vi else (
                     f"Evidence map {n1} × {n2} ({bc['n']} sources with both codes); {bc['so_o_trong']}/{bc['so_o']} "
                     "empty cells (evidence gaps in the retrieved sample)")), ngon_ngu)
+        elif dac_thu == "n_cua_1" and vai == "chinh":
+            # 11/12/2026 (YC-06 — trọn vòng n_of_1): CÙNG tập người của lượt G6 (đủ hiệu B − A ở MỌI chu kỳ — phân tích
+            # chính complete case, như `phan_tich_thiet_ke_dac_thu.chay` bỏ dòng thiếu cột chu kỳ) và CÙNG
+            # `mo_hinh_n_cua_1.phan_tich` ⇒ hiệu từng người, KTC t và hiệu gộp trên hình trùng bảng G6 (CENT 2015 mục
+            # 17a). Lượt độ nhạy (theo đề cương) cùng phép tính trên tập con — không vẽ lại.
+            import bieu_do_n_cua_1 as BN1  # noqa: PLC0415
+            import mo_hinh_n_cua_1 as MN1  # noqa: PLC0415
+
+            cot = [str(c) for c in ts.get("cot_chu_ky") or []]
+            nhan_ng = ts.get("nhan_nguoi") or None
+            df = nap(study, cot + ([nhan_ng] if nhan_ng else []), loc).dropna(subset=cot)
+            kq = MN1.phan_tich(df.to_dict("records"), cot, nhan_ng)
+            vi = ngon_ngu == "vi"
+            g = kq["gop"]
+            BN1.ve_rung(kq, _them("n-cua-1-forest", (
+                f"Hiệu B − A trung bình qua {len(cot)} chu kỳ của từng người ({kq['n_nguoi']} người, KTC 95% theo t "
+                f"của chính người đó) và hiệu gộp (t một mẫu trên trung bình từng người, df = {g['df']}) — CENT "
+                "2015 mục 17a") if vi else (
+                f"Mean B − A difference over {len(cot)} cycles per patient ({kq['n_nguoi']} patients, t-based 95% CI "
+                f"from that patient's cycles) and pooled difference (one-sample t on patient means, df = {g['df']}) — "
+                "CENT 2015 item 17a")), ngon_ngu)
         elif dac_thu == "mr" and vai == "chinh":
             # 10/12/2026 (YC-06 — trọn vòng mendelian_randomization): CÙNG tập SNP của lượt G6 (đủ năm cột) và CÙNG
             # `mo_hinh_mr.phan_tich` (bootstrap cùng số lần, cùng hạt giống) ⇒ mọi số trên hình trùng bảng G6. Bốn hình
