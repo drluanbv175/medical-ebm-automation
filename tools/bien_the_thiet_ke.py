@@ -26,10 +26,10 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
-Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1
-(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`; chuỗi ca có bộ tính độ chính xác từ 08/12/2026), trước–sau không ghép
-cặp và MR kết cục nhị phân — con số ở khối `co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc`
-chưa có tiêu chí từng mục cho các chuẩn báo cáo riêng của biến thể.
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): trước–sau không ghép cặp và MR kết cục nhị phân (N-of-1 có bộ
+tính từ 11/12/2026 — Jiang 2025 + Senn 2019; chuỗi ca có bộ tính độ chính xác từ 08/12/2026) — con số ở khối
+`co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các chuẩn
+báo cáo riêng của biến thể.
 
 PMID của mọi nguồn dưới đây đã tra PubMed 01/12/2026 (tiêu đề khớp); bản thảo G7 dẫn kèm PMID ⇒ A12 kiểm rút bài.
 
@@ -63,6 +63,11 @@ SO_DIEM_TOI_THIEU_ITS = 3
 _CONSORT_SW = ("CONSORT-SW 2018", "Hemming K và cs. BMJ 2018;363:k1614", "30413417")
 _CENT = ("CENT 2015", "Vohra S và cs. BMJ 2015;350:h1738", "25976398")
 _SPENT = ("SPENT 2019", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
+# 11/12/2026 (YC-06): nguồn bộ tính cỡ mẫu loạt N-of-1 (co_mau_bien_the._tinh_n_cua_1) — SPENT là chuẩn báo cáo,
+# không phải phương pháp tính cỡ mẫu
+_JIANG_2025 = ("Jiang 2025 (mô hình hiệu trong chu kỳ của thử nghiệm N-of-1)",
+               "Jiang S, Arnold SE, Betensky RA. Stat Med 2025;44(15-17):e70177", "40690192")
+_SENN_2019 = ("Senn 2019 (cỡ mẫu thử nghiệm N-of-1)", "Senn S. Stat Methods Med Res 2019;28(2):372-83", "28882093")
 _PRISMA_SCR = ("PRISMA-ScR 2018", "Tricco AC và cs. Ann Intern Med 2018;169(7):467-73", "30178033")
 _JBI_SCOPING = ("JBI 2020 (phương pháp tổng quan phạm vi)", "Peters MDJ và cs. JBI Evid Synth 2020;18(10):2119-26",
                 "33038124")
@@ -234,7 +239,7 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("lam_mu", "Làm mù người bệnh và người đánh giá"),
                 ("ket_cuc_lap", "Kết cục đo lặp lại: công cụ và tần suất đo"),
                 ("mo_hinh", "Phân tích từng người và/hoặc gộp nhiều thử nghiệm N-of-1 (mô hình hỗn hợp hoặc Bayes)")),
-        "co_mau": "rieng", "nguon_co_mau": (_SPENT,),
+        "co_mau": "rieng", "nguon_co_mau": (_JIANG_2025, _SENN_2019),
     },
     "scoping_review": {
         "ten": "tổng quan phạm vi (scoping review)",

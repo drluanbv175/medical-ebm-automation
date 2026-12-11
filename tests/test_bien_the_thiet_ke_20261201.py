@@ -87,6 +87,10 @@ THAM_SO_HOP_LE = {
     # 08/12/2026 (việc 3) — chuỗi ca, cỡ mẫu theo độ chính xác (Rothman & Greenland 2018): p 0,3 · d 0,1 ⇒ 78 ca
     "case_series": {"tham_so": {"ty_le_ky_vong": 0.3, "nua_do_rong": 0.1},
                     "ket_qua": "78 ca liên tiếp; nửa độ rộng KTC 95% Wilson ±9,97% (Rothman & Greenland 2018)"},
+    # 11/12/2026 (YC-06) — loạt N-of-1 (Jiang 2025 + Senn 2019): σ 8, ψ 4, k 3, Δ 4 ⇒ Var = 16 + 128/3 ⇒ 31 người,
+    # lực 80,3 % (khớp statsmodels TTestPower)
+    "n_of_1": {"tham_so": {"sd_trong": 8, "sd_tuong_tac": 4, "so_chu_ky": 3, "hieu_ung": 4},
+               "ket_qua": "31 người, mỗi người 3 chu kỳ; lực 80,3% (Jiang 2025; Senn 2019)"},
 }
 
 
@@ -318,7 +322,10 @@ def test_nguyen_tac_khong_ap_dung_khi_de_tai_khong_khai_bien_the():
 def test_cli(capsys, tmp_path, monkeypatch):
     assert BT.main(["--danh-sach"]) == 0
     out = capsys.readouterr().out
-    assert all(ma in out for ma in BT.BIEN_THE) and "⚪ chưa có bộ tính riêng" in out
+    assert all(ma in out for ma in BT.BIEN_THE)
+    # 11/12/2026 (YC-06): n_of_1 có bộ tính ⇒ không còn biến thể «rieng» nào thiếu bộ tính — dòng ⚪ chỉ in khi còn
+    assert ("⚪ chưa có bộ tính riêng" in out) == any(bt["co_mau"] == "rieng" and ma not in THAM_SO_HOP_LE
+                                                     for ma, bt in BT.BIEN_THE.items())
     assert out.count("bộ tính của hệ (tools/co_mau_bien_the.py)") == len(THAM_SO_HOP_LE)
     (tmp_path / "exports" / "S").mkdir(parents=True)
     monkeypatch.setattr(BT, "BASE", tmp_path)

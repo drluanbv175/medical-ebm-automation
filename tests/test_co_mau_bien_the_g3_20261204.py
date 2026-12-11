@@ -57,7 +57,8 @@ def test_n_toi_thieu_mot_nhanh_va_mendelian_va_bien_the_khong_bo_tinh():
     assert mr["n"] > 10 and mr["so_cum"] is None  # n khai bị bỏ, bộ tính tự tính
     assert "." in mr["mo_ta"]  # ≥ 5 chữ số ⇒ nhóm nghìn kiểu K11
     assert CMB.n_toi_thieu("mendelian_randomization", {"ket_cuc": "nhi_phan"})["chua_do"] is True
-    assert CMB.n_toi_thieu("n_of_1", {})["chua_do"] is True  # ITS có bộ tính từ 04/12/2026
+    # 11/12/2026 (YC-06): n_of_1 có bộ tính ⇒ ví dụ «biến thể không bộ tính» là tổng quan phạm vi (không có cỡ mẫu)
+    assert CMB.n_toi_thieu("scoping_review", {})["chua_do"] is True  # ITS có bộ tính từ 04/12/2026
 
 
 def test_dinh_dang_so_tieng_viet():
@@ -70,7 +71,7 @@ def test_dinh_dang_so_tieng_viet():
 # ─────────────────────────────────────────────────────────────────────────────────────── cầu bộ tính → G3
 def test_co_mau_cho_g3_chi_ap_khi_bien_the_co_bo_tinh_va_tham_so():
     assert BTTK.co_mau_cho_g3({}) is None
-    assert BTTK.co_mau_cho_g3(_meta("n_of_1")) is None
+    assert BTTK.co_mau_cho_g3(_meta("scoping_review")) is None  # biến thể không bộ tính (n_of_1 có từ 11/12/2026)
     khong_ts = {"gate_params": {"G1": {BTTK.KHOA_G1: {"ma": "stepped_wedge", "co_mau": {}}}}}
     assert BTTK.co_mau_cho_g3(khong_ts) is None
     assert BTTK.co_mau_cho_g3(_meta())["n"] == 960
