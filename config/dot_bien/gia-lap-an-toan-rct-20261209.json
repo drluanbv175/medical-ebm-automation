@@ -133,8 +133,8 @@
    "ma": "GLAT-BAT-CHEO",
    "chot": "[giả lập kế hoạch an toàn RCT] bắt chéo: biến cố theo điều kiện và giai đoạn",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
-   "moi": "    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
+   "cu": "    hs[\"ky_G2\"] = {**hs[\"ky_G2\"], \"--g2-registration-id\": \"NCT99999978\"}\n    hs[\"ke_hoach_an_toan\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
+   "moi": "    hs[\"ky_G2\"] = {**hs[\"ky_G2\"], \"--g2-registration-id\": \"NCT99999978\"}\n    hs[\"_bo\"] = _an_toan_tin_nhan(\n        can_thiep=\"thời điểm uống thuốc\",",
    "test": "tests/test_gia_lap_ke_hoach_an_toan_20261209.py::test_glat_bien_co_ke_hoach_khop_ket_cuc_an_toan_sap"
   },
   {

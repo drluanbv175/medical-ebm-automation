@@ -1299,7 +1299,9 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
 
     sap = DTT.thay_dong_chung(sap, khung.get("dinh_nghia_thay_the") or [], co_ma_tran=bool(khung.get("co_ma_tran_g3")))
     if design_code == "rct":  # CONSORT: quần thể theo đề cương định trước bằng biến tuân thủ của ma trận G3
-        sap = DTT.chen_theo_de_cuong(sap, khung.get("tuan_thu_de_cuong"), hypothesis_type)
+        sap = DTT.chen_theo_de_cuong(sap, khung.get("tuan_thu_de_cuong"), hypothesis_type,
+                                     *(("quần thể phân tích chính ở §4",) if khung.get("quan_the_phan_tich_bien_the")
+                                       else ()))
     thay = {}
     if khung.get("tieu_chi_nhan"):
         thay["- **Tiêu chí nhận:** [CẦN BÁC SĨ ĐIỀN — từ đề cương]  "] = (
@@ -1347,8 +1349,12 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
             f"- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** {khung['ngung_mot_nguoi']}{nhan}  ")
     # quần thể phân tích CHÍNH suy từ chiến lược biến cố xen ngang của estimand G1 (treatment-policy ⇒ ITT)
     if khung.get("itt_tu_estimand"):
+        # 11/12/2026 (YC-06): biến thể không có nhóm (loạt N-of-1) khai câu quần thể riêng — «phân tích theo nhóm được
+        # phân bổ» sai sự thật cấu trúc
+        qt_bt = khung.get("quan_the_phan_tich_bien_the")
         thay["- **Quần thể phân tích CHÍNH:** [CẦN THỐNG KÊ VIÊN/PI CHỐT — phải khớp chiến lược biến cố xen ngang của "
              "estimand (vd treatment-policy ⇒ ITT); quần thể khác (vd per-protocol) chỉ là phân tích độ nhạy ở §9]  "] = (
+            f"- **Quần thể phân tích CHÍNH:** {qt_bt}{nhan}  " if qt_bt else
             "- **Quần thể phân tích CHÍNH:** ITT — mọi người được ngẫu nhiên hoá, phân tích theo nhóm được phân bổ "
             "(suy từ chiến lược treatment-policy của estimand G1); per-protocol chỉ là phân tích độ nhạy ở §9"
             f"{nhan}  ")
@@ -1439,6 +1445,16 @@ def _them_bien_ton_hai(sap: str, khung, chua_nhac) -> str:
             "mục tiêu–biến)*  \n\n" + sap[m4.start():])
 
 
+def _quan_the_phan_tich_bien_the(meta) -> str:
+    """Câu «Quần thể phân tích CHÍNH» riêng của biến thể thiết kế (`sap_g4.quan_the_phan_tich`); không có ⇒ ""."""
+    try:
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    except Exception:  # noqa: BLE001 — thiếu mô-đun ⇒ khuôn của mã chuỗi
+        return ""
+    v = BTTK.sap_g4(meta, "quan_the_phan_tich")
+    return str(v).strip() if v else ""
+
+
 def _khung_sap(out, meta):
     """Khung đề tài cho SAP: G1/G0 đã chốt (khung_de_tai) + ma trận mục tiêu–biến ĐẠT (ma_tran_muc_tieu_bien)."""
     try:
@@ -1461,6 +1477,7 @@ def _khung_sap(out, meta):
         # 23/11/2026: danh sách G1 ĐÃ CHỐT nguyên dạng (định tính quyết câu hỏi/chủ đề phụ theo G1, không lùi về G0)
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),
+        "quan_the_phan_tich_bien_the": _quan_the_phan_tich_bien_the(meta),
         "itt_tu_estimand": bool(re.search(r"treatment[\s-]*policy", str(
             ((g1.get("estimand") or {}) if isinstance(g1.get("estimand"), dict) else {}).get(
                 "intercurrent_events_strategy") or ""), re.I)),

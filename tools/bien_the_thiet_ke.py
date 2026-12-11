@@ -26,10 +26,10 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
-Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1
-(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`; chuỗi ca có bộ tính độ chính xác từ 08/12/2026), trước–sau không ghép
-cặp và MR kết cục nhị phân — con số ở khối `co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc`
-chưa có tiêu chí từng mục cho các chuẩn báo cáo riêng của biến thể.
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): trước–sau không ghép cặp và MR kết cục nhị phân (N-of-1 có bộ
+tính từ 11/12/2026 — Jiang 2025 + Senn 2019; chuỗi ca có bộ tính độ chính xác từ 08/12/2026) — con số ở khối
+`co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các chuẩn
+báo cáo riêng của biến thể.
 
 PMID của mọi nguồn dưới đây đã tra PubMed 01/12/2026 (tiêu đề khớp); bản thảo G7 dẫn kèm PMID ⇒ A12 kiểm rút bài.
 
@@ -63,6 +63,11 @@ SO_DIEM_TOI_THIEU_ITS = 3
 _CONSORT_SW = ("CONSORT-SW 2018", "Hemming K và cs. BMJ 2018;363:k1614", "30413417")
 _CENT = ("CENT 2015", "Vohra S và cs. BMJ 2015;350:h1738", "25976398")
 _SPENT = ("SPENT 2019", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
+# 11/12/2026 (YC-06): nguồn bộ tính cỡ mẫu loạt N-of-1 (co_mau_bien_the._tinh_n_cua_1) — SPENT là chuẩn báo cáo,
+# không phải phương pháp tính cỡ mẫu
+_JIANG_2025 = ("Jiang 2025 (mô hình hiệu trong chu kỳ của thử nghiệm N-of-1)",
+               "Jiang S, Arnold SE, Betensky RA. Stat Med 2025;44(15-17):e70177", "40690192")
+_SENN_2019 = ("Senn 2019 (cỡ mẫu thử nghiệm N-of-1)", "Senn S. Stat Methods Med Res 2019;28(2):372-83", "28882093")
 _PRISMA_SCR = ("PRISMA-ScR 2018", "Tricco AC và cs. Ann Intern Med 2018;169(7):467-73", "30178033")
 _JBI_SCOPING = ("JBI 2020 (phương pháp tổng quan phạm vi)", "Peters MDJ và cs. JBI Evid Synth 2020;18(10):2119-26",
                 "33038124")
@@ -234,7 +239,83 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("lam_mu", "Làm mù người bệnh và người đánh giá"),
                 ("ket_cuc_lap", "Kết cục đo lặp lại: công cụ và tần suất đo"),
                 ("mo_hinh", "Phân tích từng người và/hoặc gộp nhiều thử nghiệm N-of-1 (mô hình hỗn hợp hoặc Bayes)")),
-        "co_mau": "rieng", "nguon_co_mau": (_SPENT,),
+        "co_mau": "rieng", "nguon_co_mau": (_JIANG_2025, _SENN_2019),
+        # 11/12/2026 (YC-06 — trọn vòng loạt N-of-1): thiếu nhãn ⇒ G1 chép nhãn mã chuỗi «Thử nghiệm Ngẫu nhiên
+        # Đối chứng (RCT)» và G2–G10 khai một loạt N-of-1 là RCT song song hai nhóm — CENT 2015 mục 1a đòi tiêu đề
+        # nêu «N-of-1». Mọi người nhận CẢ HAI điều trị ⇒ sơ đồ luồng MỘT trục theo chu kỳ
+        # (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`) và hình chính là rừng hiệu B − A TỪNG người + gộp
+        # (`ve_bieu_do.DANH_MUC["n_cua_1"]`, CENT mục 17a).
+        "nhan_thiet_ke": "Loạt thử nghiệm N-of-1 (Series of N-of-1 trials)",
+        "thiet_ke_hinh": "n_cua_1",
+        "mau_so_do_luong": "n_of_1",
+        # 11/12/2026 (YC-06): Bảng 1 của loạt là đặc điểm nền của MỌI người tham gia (không có nhóm — CONSORT 2025
+        # mục 25 với CENT 2015 giữ nguyên mục 15; `tieu_chi_ban_thao._CONSORT_BIEN_THE["n_of_1"]`)
+        "ban_thao_g7": {"tieu_de_bang1": "Đặc điểm nền của người tham gia loạt thử nghiệm N-of-1"},
+        # Bộ máy G6 `mo_hinh_n_cua_1.py`, họ «n_cua_1» (độc quyền) của hop_dong_sap. Mã chuỗi RCT in §4 theo
+        # effect_type (so sánh hai nhóm song song) — không có nhánh cho so sánh trong người qua nhiều chu kỳ ⇒ khai §4
+        # riêng. KHÔNG viết «độ nhạy», «Cox», «hazard», «logistic», «hỗn hợp», «ghép cặp» ở §4 (khoá của họ khác).
+        "nguon_phuong_phap": (_JIANG_2025, _SENN_2019),
+        "phuong_phap_sap4": ("Loạt thử nghiệm N-of-1 (CENT 2015, Vohra 2015, PMID 25976398): mỗi người tham gia nhận "
+                             "cả hai điều trị A và B qua k chu kỳ, thứ tự A/B ngẫu nhiên trong từng chu kỳ; kết cục "
+                             "của mỗi chu kỳ là hiệu B − A đo cuối hai giai đoạn của chu kỳ đó. Mô hình hai tầng của "
+                             "hiệu trong chu kỳ theo Jiang 2025 (PMID 40690192): hiệu ở chu kỳ j của người i bằng hiệu "
+                             "riêng τ_i của người đó cộng sai số trong chu kỳ ε_ij, với Var(ε_ij) = 2σ² và τ_i ~ N(T, "
+                             "ψ²). Từng người: hiệu trung bình qua các chu kỳ kèm KTC 95% theo t với k − "
+                             "1 bậc tự do, phân loại theo vị trí KTC so với 0. Gộp: hiệu trung bình quần thể T ước "
+                             "lượng bằng kiểm định t một mẫu trên trung bình từng người (bậc tự do m − 1), KTC 95% "
+                             "theo t — ước lượng chính, đúng mô hình của bộ tính cỡ mẫu G3 (Senn 2019, PMID 28882093). "
+                             "Thành phần phương sai: σ² từ phương sai trong người gộp, ψ² từ phương sai giữa trung "
+                             "bình từng người trừ phần do sai số trong người (cắt ở 0). Mỗi người là đối chứng của "
+                             "chính mình — không so sánh giữa các nhóm người"),
+        "sap_g4": {
+            # §4 «Quần thể»: mã chuỗi RCT in «ITT theo nhóm phân bổ» — loạt N-of-1 không có nhóm; quần thể là người
+            # đủ hiệu B − A ở mọi chu kỳ (cùng quy ước của bộ máy và bộ tính G3: mỗi người k chu kỳ)
+            "quan_the": ("Mọi người đã bắt đầu chu kỳ đầu tiên và có hiệu B − A ở mọi chu kỳ đã định; người ngừng sớm "
+                         "hoặc thiếu lần đo kết cục ở một chu kỳ được báo cáo ở sơ đồ luồng kèm lý do, không điền "
+                         "khuyết"),
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — chỉ người có hiệu B − A ở mọi chu "
+                 "kỳ vào ước lượng từng người và ước lượng gộp; người thiếu chu kỳ được báo cáo số lượng và lý do ở sơ "
+                 "đồ luồng, không điền khuyết"),
+                ("MCAR — thiếu lần đo do lỡ hẹn khám hoặc lỗi đo, không phụ thuộc đáp ứng của người đó với điều trị; "
+                 "bàn ở phần hạn chế"),
+            ),
+            # dòng «Quần thể phân tích CHÍNH» (§4): khuôn RCT suy «ITT — phân tích theo nhóm được phân bổ» từ estimand
+            # treatment-policy; loạt N-of-1 không có nhóm (SPENT 2019 mục 20c — quần thể phân tích theo thứ tự đã phân
+            # bổ khi không tuân thủ)
+            "quan_the_phan_tich": ("Người có hiệu B − A ở mọi chu kỳ đã định, phân tích theo thứ tự đã được phân bổ "
+                                   "ngẫu nhiên trong từng chu kỳ bất kể tuân thủ (chiến lược theo chính sách điều trị "
+                                   "cho đổi liều hoặc đổi thuốc); phân tích theo đề cương và chỉ hai chu kỳ đầu là "
+                                   "phân tích độ nhạy ở §9"),
+            "quan_the_chinh": ("Mọi người đủ tiêu chuẩn đã tuyển vào loạt thử nghiệm N-of-1 (mỗi người nhận cả hai "
+                               "điều trị, không có nhóm so sánh); đơn vị phân tích là từng người — hiệu B − A của các "
+                               "chu kỳ"),
+            "trinh_bay": ("hiệu B − A trung bình của từng người kèm KTC 95% theo t (biểu đồ rừng) và hiệu gộp quần thể "
+                          "kèm KTC 95% theo t; độ lệch chuẩn tương tác điều trị × người ψ và độ lệch chuẩn trong người "
+                          "σ đặt cạnh; không báo p-value đơn độc"),
+            # §3: không có nhóm — mô tả toàn mẫu + số chu kỳ hoàn thành (CENT mục 15)
+            "mo_ta": ("Mô tả toàn mẫu đặc điểm lúc vào (trung bình ± SD hoặc trung vị [IQR]; tần số và tỷ lệ); số chu "
+                      "kỳ hoàn thành của từng người; không có nhóm so sánh — mỗi người nhận cả hai điều trị nên không "
+                      "đánh giá tương đồng ban đầu giữa các nhóm"),
+            # §5: câu KHÔNG chứa EPV/VIF/EPP — G4-AUTO-04 miễn bằng nhánh đọc đúng câu này
+            "da_bien": ("không có mô hình đa biến — loạt N-of-1 so sánh hai điều trị trong cùng người qua các chu kỳ "
+                        "(SAP §4), yếu tố không đổi theo thời gian của người đó tự triệt tiêu trong hiệu B − A; không "
+                        "hiệu chỉnh hiệp biến, không chọn biến"),
+        },
+        "tuong_tac_sap7": ("Không áp dụng — loạt N-of-1 không có mô hình đa biến nên không có số hạng tương tác; khác "
+                           "biệt đáp ứng giữa người được mô tả bằng hiệu từng người và độ lệch chuẩn tương tác ψ, "
+                           "không có nhóm nhỏ tiền định"),
+        "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — mỗi người là đối chứng của chính mình và thứ tự A/B ngẫu "
+                      "nhiên trong từng chu kỳ nên yếu tố không đổi theo thời gian của người đó không gây nhiễu hiệu B "
+                      "− A; xu hướng theo thời gian cân bằng nhờ thứ tự ngẫu nhiên lặp lại qua các chu kỳ; hiệu ứng "
+                      "mang sang hạn chế bằng đo cuối giai đoạn, bàn ở phần hạn chế"),
+        "de_cuong": {
+            "phan_bo": ("thứ tự A/B ngẫu nhiên trong TỪNG chu kỳ của từng người (khối 2: AB hoặc BA), danh sách sinh "
+                        "trước bằng phần mềm; mọi người nhận cả hai điều trị"),
+            "do_luong": ("kết cục của cả hai điều trị đo bằng cùng một quy trình (Phụ lục C), cùng định nghĩa biến "
+                         "(Phụ lục D), ở cuối mỗi giai đoạn của mọi chu kỳ"),
+        },
     },
     "scoping_review": {
         "ten": "tổng quan phạm vi (scoping review)",

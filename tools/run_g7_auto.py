@@ -2114,6 +2114,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_mr_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mr" else "", tom)
     elif loai == "ban_do":  # 11/12/2026 (YC-06): tổng quan phạm vi — bản đồ chứng cứ (đếm mô tả, không gộp)
         ra += _khoi_ban_do_g6(kq, nguon, f" — {nhan[0]}" if chinh == "ban_do" else "", tom)
+    elif loai == "n_cua_1":  # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — hiệu từng người + gộp + thành phần phương sai
+        ra += _khoi_n_cua_1_g6(kq, nguon, f" — {nhan[0]}" if chinh == "n_cua_1" else "", tom)
     else:
         return []
     return ra + [""]
@@ -2628,6 +2630,59 @@ def _khoi_mr_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> l
     return ra
 
 
+def _khoi_n_cua_1_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
+    """Loạt thử nghiệm N-of-1 (`phan_tich_thiet_ke_dac_thu.n_cua_1` = `mo_hinh_n_cua_1.phan_tich`) — 11/12/2026 (YC-06,
+    lượt trọn vòng 7): G7 không đọc họ này nên §3 Kết cục chính và §5 độ nhạy in «chưa có thông tin» dù G6 đã tính đủ.
+    Hiệu trung bình quần thể (t một mẫu trên trung bình từng người — Jiang 2025), hiệu B − A của từng chu kỳ, bảng từng
+    người kèm phân loại MÔ TẢ theo vị trí KTC, thành phần phương sai σ · ψ và tương quan giữa hai chu kỳ trong cùng một
+    người (CENT 2015 mục 17a, 17a.1, 18). Chỉ chép số nguyên văn của tóm tắt (bộ tự kiểm `kiem_so_trich_g6`); không in
+    số mục chuẩn hay mức KTC bằng chữ số ngoài tóm tắt («95% CI» là cụm cố định tự kiểm miễn)."""
+    N = NHAN_DOI_CHIEU_G6
+    g, ps, pl, sh = (kq.get(k) if isinstance(kq.get(k), dict) else {}
+                     for k in ("gop", "phuong_sai", "phan_loai", "shapiro"))
+    ra = [f"Loạt thử nghiệm N-of-1 (G6, `{nguon}`): {_so_g6(kq.get('n_nguoi'))} thử nghiệm N-of-1 (mỗi người một thử "
+          f"nghiệm) được gộp; {_mot_dong(kq.get('phuong_phap'), 320)} {N}  ", "",
+          "| Ước lượng | Hiệu B − A | 95% CI | p |", "|---|---|---|---|",
+          f"| Hiệu trung bình quần thể (t một mẫu trên trung bình từng người){vai} | {_so_g6(g.get('tb'))} | "
+          f"{_ci_g6(g.get('ci_95'))} | {_p_g6(g.get('p'))} |", "",
+          f"t = {_so_g6(g.get('t'))}, df = {_so_g6(g.get('df'))}; độ lệch chuẩn của trung bình từng người "
+          f"{_so_g6(g.get('sd_giua'))} {N}  ",
+          f"Kết quả về tương quan trong cùng một người và tương tác điều trị × người: độ lệch chuẩn trong người σ = "
+          f"{_so_g6(ps.get('sigma'))}; độ lệch chuẩn tương tác ψ = {_so_g6(ps.get('psi'))}"
+          # tóm tắt sinh trước 11/12/2026 không có khoá này ⇒ bỏ vế (không in ô «G6 không ghi» giữa câu)
+          + (f"; tương quan giữa hiệu của hai chu kỳ trong cùng một người = "
+             f"{_so_g6(ps.get('tuong_quan_trong_nguoi'))}" if ps.get("tuong_quan_trong_nguoi") is not None else "")
+          + f"; tỷ lệ phương sai của trung bình từng người do tương tác = {_so_g6(ps.get('ty_le_tuong_tac'))} {N}  "]
+    if sh:
+        ra.append(f"Giả định phân phối chuẩn của trung bình từng người: Shapiro–Wilk W = {_so_g6(sh.get('W'))}, p = "
+                  f"{_p_g6(sh.get('p'))} {N}  ")
+    tck = [c for c in kq.get("theo_chu_ky") or [] if isinstance(c, dict)]
+    if tck:
+        ra += ["", f"*Hiệu B − A theo từng chu kỳ trên người có trong ước lượng (mô tả, không kiểm định)* {N}  ", "",
+               "| Chu kỳ | Biến | n | Trung bình | SD |", "|---|---|---|---|---|",
+               *[f"| {_so_g6(c.get('chu_ky'))} | `{_mot_dong(c.get('cot'), 40)}` | {_so_g6(c.get('n'))} | "
+                 f"{_so_g6(c.get('tb'))} | {_so_g6(c.get('sd'))} |" for c in tck]]
+    tung = [t for t in kq.get("tung_nguoi") or [] if isinstance(t, dict)]
+    if tung:
+        nhan_kl = {"duoi_0": "dưới 0", "tren_0": "trên 0", "chua_0": "chứa 0", "mot_chu_ky": "một chu kỳ — không có KTC"}
+        ra += ["", f"*Hiệu B − A từng người (trung bình qua các chu kỳ của chính người đó; phân loại theo vị trí 95% CI "
+                   f"so với 0 là MÔ TẢ)* {N}  ", "",
+               "| Người | Số chu kỳ | Trung bình | 95% CI | Vị trí 95% CI |", "|---|---|---|---|---|",
+               *[f"| `{_mot_dong(t.get('nguoi'), 30)}` | {_so_g6(t.get('k'))} | {_so_g6(t.get('tb'))} | "
+                 f"{_ci_g6(t.get('ci_95')) if t.get('ci_95') else '—'} | "
+                 f"{nhan_kl.get(str(t.get('ket_luan')), _mot_dong(t.get('ket_luan'), 30))} |" for t in tung]]
+    ra += ["", f"Phân loại từng người: dưới 0 ở {_so_g6(pl.get('duoi_0'))} người, trên 0 ở {_so_g6(pl.get('tren_0'))} "
+               f"người, chứa 0 ở {_so_g6(pl.get('chua_0'))} người {N}  "]
+    tb = (tom or {}).get("thieu_theo_bien")
+    if isinstance(tb, dict) and tb:
+        ra.append("Dữ liệu thiếu theo từng biến phân tích (đếm trước khi loại, G6): "
+                  + " · ".join(f"`{_mot_dong(k, 60)}` thiếu ở {_so_g6(v)} người" for k, v in tb.items())
+                  + (f"; {_so_g6(tom.get('n_loai_thieu'))} người thiếu bị loại khỏi phân tích (ca đầy đủ, không điền "
+                     "khuyết)" if (tom or {}).get("n_loai_thieu") is not None else "") + f" {N}  ")
+    ra += [f"Ghi chú của G6: {_mot_dong(kq.get('ghi_chu'), 320)} {N}  "] if kq.get("ghi_chu") else []
+    return ra
+
+
 def _khoi_mot_nhanh_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
     """Thử nghiệm MỘT NHÁNH (`phan_tich_thiet_ke_dac_thu.mot_nhanh` = `mo_hinh_mot_nhanh.phan_tich`) — 08/12/2026 (việc
     3, lượt trọn vòng single_arm): G7 không đọc loại này nên §3 kết cục chính và §5 độ nhạy của bản thảo in «chưa có
@@ -3075,6 +3130,13 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
                 and str(ch.get("bien_cheo") or "") == str(dac_ta.get("cot_cheo") or "")
                 and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
         return "ban_do" if cung else None
+    # 11/12/2026 (YC-06 — loạt N-of-1): SAP §4 khoá hiệu gộp trên ĐỦ các cột chu kỳ; tóm tắt phải cùng danh sách cột
+    # (cùng thứ tự) và cùng điều kiện lọc với đặc tả vai «chinh» (lượt hai chu kỳ đầu hay theo đề cương ⇒ không nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "n_cua_1" and tt.get("loai_dac_thu") == "n_cua_1":
+        dt_n1 = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        cung = ([str(x) for x in dt_n1.get("cot_chu_ky") or []] == [str(x) for x in dac_ta.get("cot_chu_ky") or []]
+                and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
+        return "n_cua_1" if cung else None
     if dac_ta.get("loai_dac_thu") == "mr" and tt.get("loai_dac_thu") == "mr":
         dt_mr = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_mr.get("cot") if isinstance(dt_mr.get("cot"), dict) else {}
@@ -4280,6 +4342,27 @@ def _o_can(viec: str) -> str:
     return f"[CẦN — {viec}]"
 
 
+#: đuôi «: <thiết kế>» của chủ đề G0 («…: thử nghiệm ngẫu nhiên bắt chéo») — 11/12/2026 (YC-06): kịch bản kế thừa nền
+#: G0 giữ chủ đề của nền nên câu Background của loạt N-of-1 từng viết «…: thử nghiệm ngẫu nhiên bắt chéo là vấn đề lâm
+#: sàng quan trọng» (thiết kế không phải vấn đề lâm sàng, lại là thiết kế của đề tài khác)
+_DUOI_THIET_KE_CHU_DE_RE = re.compile(r"\s*:\s*(thử nghiệm|nghiên cứu|tổng quan|phân tích|loạt|chuỗi|khảo sát)[^:]*$",
+                                      re.IGNORECASE)
+
+
+def _chu_de_lam_sang_g7(topic: Any) -> str:
+    """Chủ đề lâm sàng của câu Background: bỏ đuôi «: <thiết kế>» nếu có; bỏ xong rỗng ⇒ giữ nguyên chủ đề."""
+    t = str(topic or "")
+    return _DUOI_THIET_KE_CHU_DE_RE.sub("", t).strip() or t
+
+
+def _ten_bang1_bien_the_g7(out_dir: Path) -> Optional[str]:
+    """Tên Bảng 1 riêng của biến thể (`ban_thao_g7.tieu_de_bang1` của sổ biến thể — 11/12/2026, YC-06: loạt N-of-1 không
+    có nhóm, CONSORT 2025 mục 25 theo CENT 2015 đòi bảng nền của người tham gia cả loạt); None ⇒ tên chung."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    return BTTK.ban_thao_g7(_doc_meta_g7(out_dir), "tieu_de_bang1")
+
+
 def _doc_meta_g7(out_dir: Path) -> dict:
     try:
         meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
@@ -4994,7 +5077,11 @@ def _khoi_mo_rong_consort_g7(out_dir: Path, study: str, meta: dict, g1: dict, g3
     tc = g1.get("cluster_eligibility")
     tc = "; ".join(_gia_tri_chot(x).rstrip(".") for x in tc if _gia_tri_chot(x)) if isinstance(tc, list) else \
         _gia_tri_chot(tc)
+    # 11/12/2026 (YC-06): Phương pháp tự nêu đơn vị phân bổ — K18 nhận phần mở rộng cụm ở Phương pháp + Tóm tắt; trước
+    # đây chỉ đuôi «: thử nghiệm ngẫu nhiên theo cụm» của chủ đề trong câu Background kích hoạt (đuôi thiết kế nay bỏ
+    # khỏi câu đó — `_chu_de_lam_sang_g7`). Dữ kiện: G3 tính cỡ mẫu theo cụm (ICC + cỡ cụm), không suy từ tên đề tài.
     ra["phuong_phap_3"] += [
+        "*Đơn vị phân bổ ngẫu nhiên:* cụm — thử nghiệm ngẫu nhiên theo cụm (cỡ mẫu G3 tính theo cụm).  ", "",
         _dong_khai("Định nghĩa cụm và mức áp dụng", khai("cluster_definition"),
                    "cụm là gì; can thiệp, mục tiêu và kết cục ở mức cụm hay mức cá nhân"), "",
         _dong_khai("Tiêu chuẩn chọn cụm", tc, "tiêu chuẩn chọn cụm (phòng khám/cơ sở) vào nghiên cứu"), "",
@@ -5586,6 +5673,154 @@ def _khoi_bat_cheo_g7(out_dir: Path, study: str, meta: dict, g1: dict, redcap_va
     return ra
 
 
+
+def _hop_luong_n1_g7(hop: list) -> Optional[dict]:
+    """Các hộp của sổ sàng lọc theo mẫu loạt N-of-1 (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["n_of_1"]`) — nhận theo VỊ
+    TRÍ trong trục: hộp chính = đánh giá, ghi danh, bắt đầu chu kỳ đầu tiên, hoàn thành chu kỳ đầu tiên, hoàn thành mọi
+    chu kỳ, phân tích; hộp loại = loại trừ, không bắt đầu, ngừng trong chu kỳ đầu tiên, ngừng ở các chu kỳ sau, loại khỏi
+    phân tích. Sổ không theo mẫu đó ⇒ None (chương Kết quả giữ ô [CẦN])."""
+    chinh = [b for b in hop if b["loai"] == "chinh"]
+    loai = [b for b in hop if b["loai"] == "loai"]
+    if len(chinh) != 6 or len(loai) != 5:
+        return None
+    if not ("chu kỳ đầu tiên" in chinh[2]["buoc"].casefold() and "chu kỳ đầu tiên" in loai[2]["buoc"].casefold()
+            and "chu kỳ sau" in loai[3]["buoc"].casefold()):
+        return None
+    return {"ghi_danh": chinh[1], "bat_dau": chinh[2], "xong_ck1": chinh[3], "xong_het": chinh[4],
+            "phan_tich": chinh[5], "ngung_1": loai[2], "ngung_sau": loai[3], "loai_pt": loai[4]}
+
+
+def _quan_the_loc_n1_g7(out_dir: Path, redcap_vars: Optional[list]) -> list:
+    """Quần thể lọc của các phân tích độ nhạy SAP dạng «<biến> == 1» (vd tuân thủ đề cương ở mọi giai đoạn) — số người
+    của lượt đó (chỉ mục chạy trọn SAP) cạnh nhãn biến của từ điển G5. Chép, không suy: thiếu chỉ mục/đặc tả ⇒ []."""
+    ct = _doc_json_g7(Path(out_dir) / TEP_SAP_KET_QUA_G6)
+    dt = _doc_json_g7(Path(out_dir) / str((ct.get("dac_ta") or {}).get("tep") or "G6_DAC_TA_SAP.json"))
+    loc_theo_id = {str(a.get("id")): str((a.get("tham_so") or {}).get("loc") or "")
+                   for a in dt.get("phan_tich") or [] if isinstance(a, dict)}
+    ra = []
+    for a in ct.get("phan_tich") or []:
+        if not (isinstance(a, dict) and a.get("vai") == "do_nhay" and a.get("trang_thai") == "DA_CHAY"):
+            continue
+        m = re.fullmatch(r"\s*(\w+)\s*==\s*1\s*", loc_theo_id.get(str(a.get("id")), ""))
+        n = (a.get("uoc_luong") or {}).get("n_total") if isinstance(a.get("uoc_luong"), dict) else None
+        if m and isinstance(n, int) and not isinstance(n, bool):
+            nhan = _nhan_bien_g7(redcap_vars, m.group(1))
+            ra.append((a["id"], m.group(1), nhan, n))
+    return ra
+
+
+def _khoi_n_cua_1_g7(out_dir: Path, study: str, meta: dict, g1: dict, redcap_vars: Optional[list]) -> dict:
+    """Loạt thử nghiệm N-of-1 — CENT 2015 (Vohra 2015, PMID 25976398; bảng kiểm CC BY 4.0). 11/12/2026 (YC-06, lượt trọn
+    vòng 7): bản thảo chỉ có khuôn RCT song song ⇒ K18 thiếu CENT 3a, 6a.2, 12a–12c, 13a.1, 13c, 14b, 16, 17a.1, 18 và
+    CONSORT 17b, 22a, 24a, 28. Chép dữ kiện đã chốt: khối biến thể G1 (`bien_the_thiet_ke`: số chu kỳ, thứ tự ngẫu nhiên,
+    rửa thải/mang sang, kết cục đo lặp, mô hình), kiểu ngẫu nhiên hoá (`randomization_type`), sổ sàng lọc theo mẫu loạt
+    N-of-1 (hộp ngừng tách theo chu kỳ xảy ra), tóm tắt G6 hợp lệ họ «n_cua_1» (số chu kỳ từng người, thiếu theo biến
+    chu kỳ, thành phần phương sai) và chỉ mục chạy trọn SAP (quần thể lọc của lượt độ nhạy). Dữ kiện vắng ⇒ ô [CẦN] cùng
+    dòng nhãn (K18 vẫn báo thiếu). Không phải N-of-1 ⇒ mọi khoá rỗng."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ra: dict = {k: [] for k in ("phuong_phap_3", "phuong_phap", "ket_qua")}
+    bt = BTTK.khoi(meta)
+    if str(bt.get("ma") or "") != "n_of_1":
+        return ra
+    c = lambda k: _gia_tri_chot(bt.get(k))  # noqa: E731
+    kieu = _gia_tri_chot(meta.get("randomization_type"))
+    # câu phương pháp của mô hình (phần «Kế hoạch báo cáo» của đề cương thuộc chương Kết quả — báo cáo thật ở dưới)
+    mo_hinh = re.split(r"\s*Kế hoạch báo cáo\s*:", c("mo_hinh"), maxsplit=1)[0].strip().rstrip(".")
+    ra["phuong_phap_3"] += [
+        "Báo cáo theo phần mở rộng CONSORT cho thử nghiệm N-of-1 (CENT 2015; Vohra 2015, PMID 25976398) — bảng kiểm ở "
+        "Phụ lục.  ", "",
+        _dong_khai("Chu kỳ và giai đoạn của loạt thử nghiệm N-of-1", _ha_dau(c("so_chu_ky")),
+                   "số chu kỳ, độ dài mỗi giai đoạn và thiết kế có cá thể hoá cho từng người không (khối biến thể G1)"),
+        "",
+        _dong_khai("Rửa thải và hiệu ứng mang sang", _ha_dau(c("rua_thai")),
+                   "thời gian rửa thải hoặc cách xử lý hiệu ứng mang sang (khối biến thể G1)"), "",
+        # lượt trọn vòng 8: `randomization_type` là đặc tả PI có thể chỉ khai ở G10 (sau bản thảo) ⇒ dòng lấy khối
+        # biến thể G1 và nối kiểu ngẫu nhiên hoá khi đã khai; K18 (CONSORT 17b) chấm có nêu kiểu/ràng buộc hay không
+        _dong_khai("Thứ tự can thiệp và kiểu ngẫu nhiên hoá",
+                   "; ".join(_ha_dau(x) for x in (c("thu_tu_ngau_nhien"), kieu) if x),
+                   "cách ngẫu nhiên hoá thứ tự trong chu kỳ, kiểu ngẫu nhiên hoá và ràng buộc (theo cặp, khối, phân "
+                   "tầng)"), "",
+        _dong_khai("Kết cục đo lặp và công cụ đo", _ha_dau(c("ket_cuc_lap")),
+                   "công cụ đo kết cục, tính chất đo lường (kiểm định, độ tin cậy) và tần suất đo (khối biến thể G1)"),
+        ""]
+    ra["phuong_phap"] += [
+        _dong_khai("So sánh can thiệp và tổng hợp loạt thử nghiệm N-of-1", (
+            "kết cục chính được so sánh giữa hai can thiệp trong từng người bằng hiệu B − A của từng chu kỳ (ước lượng "
+            "từng người), rồi tổng hợp định lượng các thử nghiệm N-of-1 của loạt thành hiệu trung bình quần thể; biến "
+            "thiên của hiệu giữa các người tham gia được đánh giá bằng độ lệch chuẩn tương tác điều trị × người ψ "
+            "(Senn 2019, PMID 28882093)") if mo_hinh else "",
+            "cách so sánh can thiệp cho kết cục, cách tổng hợp các thử nghiệm và đánh giá khác biệt giữa người"), "",
+        _dong_khai("Mang sang, hiệu ứng giai đoạn và tương quan trong người", _ha_dau(mo_hinh),
+                   "cách xử lý hiệu ứng mang sang, hiệu ứng giai đoạn và tương quan giữa các lần đo trong cùng một "
+                   "người (khối biến thể G1)"), ""]
+    # ── kết quả: sổ sàng lọc (CENT 13a.1, 13a.2, 13c, 14b) + tóm tắt G6 (16, 17a.1, 18) + chỉ mục SAP (CONSORT 24a)
+    k = doc_so_do_luong_g7(out_dir, study)
+    h = _hop_luong_n1_g7(((k or {}).get("nhanh") or {}).get("", []))
+    g6 = doc_tom_tat_g6_hop_le(out_dir)
+    tt = g6.get("tom_tat") if g6.get("hop_le") and isinstance(g6.get("tom_tat"), dict) else {}
+    dt = tt.get("dac_thu") if tt.get("loai_dac_thu") == "n_cua_1" and isinstance(tt.get("dac_thu"), dict) else {}
+    N = NHAN_DOI_CHIEU_G6
+    ra["ket_qua"] += ["**Loạt thử nghiệm N-of-1 (CENT 2015):**  "]
+    if h:
+        ra["ket_qua"] += [
+            f"{h['ghi_danh']['n']} người được ghi danh vào loạt thử nghiệm N-of-1 và được phân bổ ngẫu nhiên thứ tự can "
+            f"thiệp trong từng chu kỳ; {h['bat_dau']['n']} người nhận can thiệp (bắt đầu chu kỳ đầu tiên); "
+            f"{h['phan_tich']['n']} người được phân tích kết cục chính.  ",
+            "Khác so với kế hoạch chu kỳ, kèm lý do: "
+            f"{_so_nguoi_hop_g7(h['ngung_1'])} ngừng trong chu kỳ đầu tiên{_ly_do_hop_g7(h['ngung_1'])}; "
+            f"{_so_nguoi_hop_g7(h['ngung_sau'])} ngừng ở các chu kỳ sau{_ly_do_hop_g7(h['ngung_sau'])}; "
+            f"{_so_nguoi_hop_g7(h['loai_pt'])} hoàn thành mọi chu kỳ nhưng thiếu kết cục ở ít nhất một chu kỳ"
+            f"{_ly_do_hop_g7(h['loai_pt'])}.  ",
+            "Người mất theo dõi hoặc rút sau phân bổ, kèm lý do và chu kỳ xảy ra: tại chu kỳ đầu tiên "
+            f"{_so_nguoi_hop_g7(h['ngung_1'])}{_ly_do_hop_g7(h['ngung_1'])}; tại các chu kỳ sau "
+            f"{_so_nguoi_hop_g7(h['ngung_sau'])}{_ly_do_hop_g7(h['ngung_sau'])}.  ",
+            "Dừng sớm thử nghiệm N-of-1 của từng người (ngừng trước chu kỳ cuối), kèm lý do: "
+            f"{n_viet(h['ngung_1']['n'] + h['ngung_sau']['n'])} người — {h['ngung_1']['n']} người ở chu kỳ đầu tiên và "
+            f"{h['ngung_sau']['n']} người ở các chu kỳ sau, lý do như dòng trên.  "]
+    else:
+        ra["ket_qua"] += [_dong_khai("Số người và chu kỳ của loạt", "", "số người được ghi danh, nhận can thiệp, ngừng "
+                                     "theo chu kỳ xảy ra kèm lý do và được phân tích — sổ sàng lọc theo mẫu loạt N-of-1 "
+                                     "(`ve_bieu_do.py mau-so-do-luong --bien-the n_of_1`), đủ số và khớp số học")]
+    tung = [t for t in dt.get("tung_nguoi") or [] if isinstance(t, dict) and isinstance(t.get("k"), int)]
+    cot = [str(x) for x in dt.get("cot_chu_ky") or []]
+    if tung and cot:
+        pb = dt.get("phan_bo_so_chu_ky") if isinstance(dt.get("phan_bo_so_chu_ky"), dict) else {}
+        so_gd = sum(t["k"] for t in tung)
+        thieu = tt.get("thieu_theo_bien") if isinstance(tt.get("thieu_theo_bien"), dict) else {}
+        thieu_ck = [(j, thieu[c_]) for j, c_ in enumerate(cot, 1) if isinstance(thieu.get(c_), int) and thieu[c_] > 0]
+        ra["ket_qua"] += [
+            "Số và trình tự giai đoạn đã hoàn thành của người được phân tích: " + "; ".join(
+                f"{v} người có kết cục ở {kk} chu kỳ ({2 * int(kk)} giai đoạn)" for kk, v in pb.items()
+                if str(kk).isdigit()) + f" trong {len(cot)} chu kỳ đã định; mỗi chu kỳ gồm hai giai đoạn theo thứ tự "
+            "được phân bổ ngẫu nhiên cho chu kỳ đó (G6).  ",
+            *([("Loại khỏi phân tích vì thiếu kết cục, theo chu kỳ xảy ra: " + "; ".join(
+                f"thiếu tại chu kỳ {j} ở {v} người" for j, v in thieu_ck)
+                + " (đếm theo biến trước khi loại, G6; lý do ở sổ sàng lọc).  ")] if thieu_ck else []),
+            f"Số giai đoạn được phân tích theo từng điều kiện: {so_gd} giai đoạn của mỗi điều kiện (A và B) ở "
+            f"{len(tung)} người; số thử nghiệm N-of-1 được gộp vào ước lượng quần thể: {len(tung)} (G6).  ",
+            "Kết quả từng chu kỳ (hiệu B − A theo chu kỳ) và kết quả từng người trình bày ở bảng của §3 Kết cục chính "
+            "và biểu đồ rừng của G6.  "]
+        ps = dt.get("phuong_sai") if isinstance(dt.get("phuong_sai"), dict) else {}
+        if ps.get("tuong_quan_trong_nguoi") is not None:
+            ra["ket_qua"] += [hien_so_g6(
+                "Kết quả về tương quan trong cùng một người, hiệu ứng của chu kỳ và mang sang: tương quan giữa hiệu của "
+                f"hai chu kỳ trong cùng một người = {_so_g6(ps.get('tuong_quan_trong_nguoi'))}; độ lệch chuẩn trong "
+                f"người σ = {_so_g6(ps.get('sigma'))}, độ lệch chuẩn tương tác ψ = {_so_g6(ps.get('psi'))}; hiệu ứng "
+                "của chu kỳ xem ở hiệu theo từng chu kỳ (mô tả); hiệu ứng mang sang và hiệu ứng giai đoạn xử lý theo "
+                f"thiết kế như ở Phương pháp, không ước lượng riêng {N}  ")]
+        else:
+            ra["ket_qua"] += [_dong_khai("Tương quan trong người và hiệu ứng của chu kỳ", "", "tương quan giữa hai "
+                                         "chu kỳ trong cùng một người (tóm tắt G6 `phuong_sai.tuong_quan_trong_nguoi`)")]
+    else:
+        ra["ket_qua"] += [_dong_khai("Số giai đoạn và thử nghiệm được phân tích", "", "số giai đoạn phân tích theo "
+                                     "từng điều kiện và số thử nghiệm được gộp (tóm tắt G6 hợp lệ họ «n_cua_1»)")]
+    for ma, bien, nhan, n in _quan_the_loc_n1_g7(out_dir, redcap_vars):
+        ra["ket_qua"] += [f"Quần thể lọc của phân tích độ nhạy định trước `{ma}` (`{bien}` = 1"
+                          + (f" — {_ha_dau(nhan)}" if nhan else "") + f"): {n} người (chỉ mục chạy trọn SAP, G6).  "]
+    return ra
+
+
 #: khoá ước lượng của một hàng kết quả mô hình G6 → tên thước đo in trong bản thảo (theo thứ tự ưu tiên)
 _KHOA_UOC_LUONG_HANG_G6 = (("PR_adj", "PR"), ("RR_adj", "RR"), ("OR_adj", "OR"), ("HR_adj", "HR"), ("beta", "β"),
                            ("PR", "PR"), ("RR", "RR"), ("OR", "OR"), ("HR", "HR"))
@@ -6104,6 +6339,9 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
         # 05/12/2026: phần mở rộng CONSORT cho thử nghiệm bắt chéo (Dwan 2019) — khối biến thể G1 «crossover»
         for k, v in _khoi_bat_cheo_g7(out_dir, study, meta, g1, redcap_vars).items():
             ra[k] += v
+        # 11/12/2026 (YC-06): phần mở rộng CONSORT cho thử nghiệm N-of-1 (CENT 2015) — khối biến thể «n_of_1»
+        for k, v in _khoi_n_cua_1_g7(out_dir, study, meta, g1, redcap_vars).items():
+            ra[k] += v
         # 05/12/2026: phần mở rộng CONSORT cho thử nghiệm cụm bậc thang (Hemming 2018) — khối biến thể «stepped_wedge»
         for k, v in _khoi_bac_thang_g7(out_dir, study, meta, g1, redcap_vars).items():
             ra[k] += v
@@ -6264,6 +6502,7 @@ def generate_manuscript(
     khoi_chuan: Optional[dict] = None,  # 22/11/2026 chiều: RECORD/STARD/TRIPOD+AI/PRISMA theo thiết kế (`khoi_chuan_bao_cao_g7`)
     don_vi_diem: bool = False,  # 05/12/2026: G3 đếm điểm thời gian của chuỗi (ITS — `don_vi_diem_g3`)
     ly_do_khong_co_mau: Optional[str] = None,  # 11/12/2026: biến thể không tính cỡ mẫu (tổng quan phạm vi — sổ biến thể)
+    ten_bang1: Optional[str] = None,  # 11/12/2026 (YC-06): tên Bảng 1 riêng của biến thể (loạt N-of-1 — không có nhóm)
     cau_gia_thuyet: Optional[str] = None,  # 11/12/2026: thiết kế mô tả không đặt giả thuyết thống kê (sổ biến thể)
 ) -> str:
     """
@@ -6552,7 +6791,7 @@ def generate_manuscript(
                f"*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = {kq6['n_total_txt']} điểm thời gian — G6)*  "]
               if don_vi_diem else
               ["**§2 Đặc điểm nền — Bảng 1:**  ",
-               f"*Bảng 1. Đặc điểm nền người tham gia (N = {kq6['n_total_txt']} — G6)*  "]),
+               f"*Bảng 1. {ten_bang1 or 'Đặc điểm nền người tham gia'} (N = {kq6['n_total_txt']} — G6)*  "]),
             *kq6["s2"],
             "",
             table1_shell,
@@ -6598,7 +6837,7 @@ def generate_manuscript(
                "*Bảng 1. Đặc điểm của chuỗi theo giai đoạn (N = [CẦN KẾT QUẢ THẬT] điểm thời gian)*  "]
               if don_vi_diem else
               ["**§2 Đặc điểm nền — Bảng 1:**  ",
-               "*Bảng 1. Đặc điểm nền người tham gia (N = [CẦN KẾT QUẢ THẬT])*  "]),
+               f"*Bảng 1. {ten_bang1 or 'Đặc điểm nền người tham gia'} (N = [CẦN KẾT QUẢ THẬT])*  "]),
             table1_shell,
             "",
             *_dong_tuong_dong_g7(_sap),
@@ -6677,7 +6916,7 @@ def generate_manuscript(
         "",
         "> **Lưu ý:** Mục Results và Conclusions trong tóm tắt **chỉ điền sau khi có kết quả thật.**",
         "",
-        f"**Background:** {topic} là vấn đề lâm sàng quan trọng. "
+        f"**Background:** {_chu_de_lam_sang_g7(topic)} là vấn đề lâm sàng quan trọng. "
         f"Hiện có {n_sr} tổng quan hệ thống/phân tích gộp và {n_rct} thử nghiệm ngẫu nhiên "
         f"về chủ đề này{cite_intro_1}. Tuy nhiên, {gaps_text}.  ",
         "",
@@ -7972,6 +8211,7 @@ def main() -> None:
         ket_qua_g6=ket_qua_g6,
         khoi_consort=khoi_consort_bo_sung_g7(out_dir, study, design_code),
         don_vi_diem=don_vi_diem_g3(g3),
+        ten_bang1=_ten_bang1_bien_the_g7(out_dir),
         khoi_chuan=khoi_chuan_bao_cao_g7(out_dir, study, design_code, redcap_vars,
                                          (g1.get("design") or {}).get("reporting_extensions") or []),
     )

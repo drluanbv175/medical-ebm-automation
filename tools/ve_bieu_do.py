@@ -94,6 +94,8 @@ HINH: Dict[str, tuple] = {
     # 11/12/2026 (YC-06 — tổng quan phạm vi): bản đồ chứng cứ mô tả (PRISMA-ScR mục 21; JBI 2020)
     "ban_do_nhom": ("bieu_do_ban_do.py", "ban-do-nhom", "bản đồ chứng cứ: tỷ lệ nguồn theo nhóm + KTC 95% Wilson"),
     "ban_do_cheo": ("bieu_do_ban_do.py", "ban-do-cheo", "bản đồ chứng cứ: bảng chéo hai chiều, ô trống = khoảng trống"),
+    # 11/12/2026 (YC-06 — loạt N-of-1): kết quả TỪNG người + gộp (CENT 2015 mục 17a; Vohra 2015, PMID 25976398)
+    "n_cua_1_forest": ("bieu_do_n_cua_1.py", "n-cua-1-forest", "loạt N-of-1: hiệu B − A từng người + gộp (KTC 95%)"),
 }
 
 # 22/11/2026 (kiểm toàn hệ 11 khâu): nhãn RCT trước ghi «CONSORT 2010 (mục 13)» — chuẩn hiện hành là CONSORT 2025
@@ -218,6 +220,13 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                     "ước lượng MR) · bộ hình MR-Base (Hemani 2018, PMID 29846171)",
            "bat_buoc": ["so_do_luong", "mr_phan_tan", "mr_forest"], "khuyen_nghi": ["mr_pheu", "mr_bo_tung"],
            "khi_phu_hop": {}},
+    # 11/12/2026 (YC-06 — loạt thử nghiệm N-of-1, biến thể n_of_1 của `bien_the_thiet_ke`): CENT 2015 mục 13 (luồng
+    # người tham gia qua TỪNG CHU KỲ — số bắt đầu, ngừng kèm lý do, hoàn thành) ⇒ sơ đồ luồng; mục 17a (kết quả TỪNG
+    # người kèm độ chính xác, và của nhóm khi gộp) ⇒ biểu đồ rừng hiệu B − A từng người + hiệu gộp (Vohra 2015, PMID
+    # 25976398; mô hình hai tầng Jiang 2025, PMID 40690192). Một trục: mọi người nhận CẢ HAI điều trị.
+    "n_cua_1": {"chuan": "CENT 2015 (mục 13: luồng người tham gia qua từng chu kỳ; mục 17a: kết quả từng người và gộp "
+                         "kèm độ chính xác — Vohra 2015, PMID 25976398)",
+                "bat_buoc": ["so_do_luong", "n_cua_1_forest"], "khuyen_nghi": [], "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -393,6 +402,24 @@ _TRUC_MR = [("Biến thể đạt ngưỡng toàn hệ gen (p < 5 × 10⁻⁸) �
              "Không có trong GWAS kết cục: ; Palindrome không xác định được mạch: "),
             ("SNP đưa vào phân tích chính", "chinh", "", "")]
 MAU_SO_DO_LUONG["mr"] = _TRUC_MR
+# 11/12/2026 (YC-06 — loạt thử nghiệm N-of-1): CENT 2015 mục 13 — MỘT trục (mọi người nhận cả A lẫn B theo thứ tự
+# ngẫu nhiên trong từng cặp chu kỳ). Người ngừng trước khi hoàn thành mọi chu kỳ không có đủ hiệu của các chu kỳ ⇒ hộp
+# «Loại khỏi phân tích» (phân tích chính là complete case trên mọi chu kỳ — `mo_hinh_n_cua_1`); hộp cuối = số người
+# phân tích của G6 (`n_total` của lượt n_cua_1).
+_LY_DO_NGUNG_N1 = "Mất liên lạc: ; Rút đồng ý: ; Biến cố bất lợi: ; Lý do khác: "
+_TRUC_N1 = MAU_SO_DO_LUONG["rct"][:2] + [
+    ("Tuyển vào loạt thử nghiệm N-of-1 (thứ tự A/B ngẫu nhiên trong từng chu kỳ)", "chinh", "", ""),
+    ("Không bắt đầu chu kỳ đầu tiên", "loai", "", "Từ chối can thiệp: ; Lý do khác: "),
+    ("Bắt đầu chu kỳ đầu tiên", "chinh", "", ""),
+    # 11/12/2026 (YC-06, CENT 2015 mục 13c «… with reasons, and period in which this occurred»): hộp ngừng tách theo
+    # chu kỳ xảy ra — chu kỳ đầu tiên / các chu kỳ sau (số chu kỳ khác nhau giữa đề tài ⇒ hai mốc chung cho mọi k ≥ 2)
+    ("Ngừng trong chu kỳ đầu tiên (mất theo dõi hoặc rút)", "loai", "", _LY_DO_NGUNG_N1),
+    ("Hoàn thành chu kỳ đầu tiên", "chinh", "", ""),
+    ("Ngừng ở các chu kỳ sau, trước khi hoàn thành mọi chu kỳ đã định", "loai", "", _LY_DO_NGUNG_N1),
+    ("Hoàn thành mọi chu kỳ đã định", "chinh", "", ""),
+    ("Loại khỏi phân tích (thiếu kết cục ở ≥ 1 chu kỳ)", "loai", "", "Thiếu lần đo kết cục: "),
+    ("Đưa vào phân tích (từng người và gộp)", "chinh", "", "")]
+MAU_SO_DO_LUONG["n_cua_1"] = _TRUC_N1
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -485,6 +512,7 @@ MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
 # chung một mẫu)
 MAU_SO_DO_LUONG_BIEN_THE["mot_nhanh"] = _TRUC_MN
 MAU_SO_DO_LUONG_BIEN_THE["mr"] = _TRUC_MR
+MAU_SO_DO_LUONG_BIEN_THE["n_of_1"] = _TRUC_N1
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
 

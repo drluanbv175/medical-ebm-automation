@@ -338,6 +338,9 @@ _HO_SCRIPT = (
     # 11/12/2026 (YC-06): BẢN ĐỒ CHỨNG CỨ — hàm dùng chung của hệ `ban_do_chung_cu(` (00_setup.R: đếm nguồn theo nhóm,
     # KTC Wilson, bảng chéo + ô trống). `metagen(`/`rma(` (gộp hiệu ứng) hay `binom.test(` trần KHÔNG qua.
     ("ban_do", re.compile(r"\bban_do_chung_cu\s*\(")),
+    # 11/12/2026 (YC-06): LOẠT N-of-1 — hàm dùng chung của hệ `loat_n_cua_1(` (00_setup.R: trung bình từng người qua
+    # chu kỳ + KTC t, gộp t một mẫu trên trung bình từng người). TRƯỚC linear: `t.test(` trần không phải loạt N-of-1.
+    ("n_cua_1", re.compile(r"\bloat_n_cua_1\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -658,7 +661,7 @@ _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative
                "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
                "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
                "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"},
-               "ban_do": {"ban_do"}}
+               "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

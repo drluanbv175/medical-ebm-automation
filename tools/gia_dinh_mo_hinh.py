@@ -332,7 +332,38 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _mr(dt)
     if loai == "ban_do":
         return _ban_do(dt)
+    if loai == "n_cua_1":
+        return _n_cua_1(dt)
     return []
+
+
+def _n_cua_1(dt: dict) -> List[Dict[str, Any]]:
+    """Loạt thử nghiệm N-of-1 (họ «n_cua_1», `mo_hinh_n_cua_1.phan_tich`, 11/12/2026 — YC-06). Phép thử t gộp giả định
+    trung bình từng người phân phối chuẩn (Shapiro–Wilk của bộ máy); bác bỏ ⇒ bộ máy G6 CHƯA chạy phép thay thế
+    (Wilcoxon dấu-hạng) ⇒ vi phạm không có cách xử lý (chặn, không tự đổi phép kiểm — như t ghép cặp). KTC từng người
+    cần ≥ 2 chu kỳ (bậc tự do k − 1); hiệu ứng mang sang và giai đoạn trong chu kỳ do THIẾT KẾ xử lý (rửa thải, đo cuối
+    giai đoạn — SPENT 2019), không kiểm định làm bước chọn mô hình. Số liệu từ kết quả bộ máy — không tính lại."""
+    ten = "Phân phối chuẩn của trung bình từng người (t một mẫu gộp)"
+    sw = dt.get("shapiro") if isinstance(dt.get("shapiro"), dict) else {}
+    p = _p(sw.get("p"))
+    if p is None:
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "chua_do", ghi_chu="dưới 3 người hoặc tóm tắt không có "
+                                                                          "Shapiro–Wilk")]
+    elif p >= NGUONG_P:
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "dat", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, p = {_so(p)}")]
+    else:
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "vi_pham", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, p = "
+                    f"{_so(p)}", None, None, ghi_chu="bộ máy G6 chưa chạy Wilcoxon dấu-hạng — không tự đổi phép kiểm")]
+    pb = dt.get("phan_bo_so_chu_ky") if isinstance(dt.get("phan_bo_so_chu_ky"), dict) else {}
+    mot = int(pb.get("1") or 0)
+    ra.append(_kiem("n_cua_1", "so_chu_ky", "Số chu kỳ hoàn thành mỗi người (KTC từng người cần ≥ 2 chu kỳ)",
+                    "dat" if not mot else "thong_tin",
+                    ", ".join(f"{k} chu kỳ: {v} người" for k, v in pb.items()) or "—",
+                    ghi_chu="người chỉ có 1 chu kỳ vào ước lượng gộp nhưng không có KTC riêng" if mot else ""))
+    ra.append(_kiem("n_cua_1", "mang_sang", "Hiệu ứng mang sang và giai đoạn trong chu kỳ", "thong_tin",
+                    "xử lý bằng thiết kế", ghi_chu="rửa thải và đo cuối giai đoạn (SPENT 2019); không kiểm định mang "
+                                                   "sang làm bước chọn mô hình"))
+    return ra
 
 
 def _ban_do(dt: dict) -> List[Dict[str, Any]]:

@@ -887,7 +887,15 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
                      [[f"Nghiên cứu {i}"] + [X] * (len(cot) - 1) for i in (1, 2, 3)],
                      ["Mỗi nghiên cứu một hàng; nguy cơ sai lệch theo công cụ đã nêu ở mục phương pháp."])
     nhom_ten = _bien_nhom(nc)
-    if tk == "rct":
+    if tk == "rct" and nc.bien_the == "n_of_1":
+        # 11/12/2026 (YC-06, CENT 2015 mục 15): mỗi người nhận cả hai điều kiện — không có cột «nhóm phân bổ» và không
+        # đánh giá tương đồng ban đầu giữa các nhóm
+        nhom = [f"Người tham gia (n = {X})", "Số thiếu, n (%)"]
+        ten = "Đặc điểm nền lúc vào của người tham gia loạt thử nghiệm N-of-1"
+        them = ["Bảng mô tả không kèm giá trị p; mỗi người nhận cả hai điều kiện nên không có nhóm phân bổ để so sánh "
+                "tương đồng ban đầu.",
+                "Cột cuối là số người thiếu dữ liệu của từng biến trên toàn bộ người tham gia."]
+    elif tk == "rct":
         # 01/12/2026 (CONSORT 2010 E&E mục 15; TN-HL-09): số người thiếu dữ liệu nền của từng biến
         nhom = _cot_nhom(nc, nhom_ten, ("Nhóm can thiệp", "Nhóm chứng")) + [f"Chung (n = {X})", "Số thiếu, n (%)"]
         ten = "Đặc điểm nền của người tham gia theo nhóm phân bổ"
@@ -1449,6 +1457,41 @@ def _khung_bat_cheo(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, st
                            "có khác biệt giữa hai điều kiện."])]
 
 
+def _khung_n_cua_1(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]]) -> List[Khung]:
+    """Loạt thử nghiệm N-of-1 (11/12/2026, YC-06): kết quả của TỪNG người (hiệu B − A trung bình qua các chu kỳ kèm
+    KTC t, k − 1 bậc tự do — CENT 2015 mục 17a, Vohra 2015, PMID 25976398), hiệu trung bình quần thể khi gộp (t một mẫu
+    trên trung bình từng người) cùng thành phần phương sai trong người/giữa người, và hình rừng — đúng phân tích họ
+    «n_cua_1» mà G6 chạy (`mo_hinh_n_cua_1`). Khuôn RCT song song (n/N theo nhóm phân bổ) sai cho thiết kế mà mỗi người
+    nhận cả hai điều kiện qua nhiều chu kỳ."""
+    chinh = [r for r in dong_mt if (r.get("vai_tro") or "") == "ket_cuc_chinh" and (r.get("bien") or "").strip()]
+    so_ck = len(chinh[:1]) + len([r for r in dong_mt if (r.get("vai_tro") or "") == "lan_do"])
+    ten = _nhan_bien(nc, chinh[0]["bien"].strip(), chinh[0].get("khai_niem") or "") if chinh else \
+        _hoa_dau(ten_mt)
+    ten = re.sub(r",\s*máy tự tính(?=\))", "", ten)
+    ck = f"{so_ck} chu kỳ" if so_ck > 1 else "các chu kỳ"
+    cot = ["Người tham gia (mã nghiên cứu)", "Số chu kỳ có đủ kết cục", "Hiệu trung bình B − A",
+           "KTC 95% (phân phối t, k − 1 bậc tự do)"]
+    dong = [[f"Người {i}", X, X, f"{X} – {X}"] for i in (1, 2, 3)]
+    cot_g = ["Chỉ số", "Ước lượng", "KTC 95%", "p"]
+    dong_g = [["Hiệu trung bình quần thể B − A (gộp các người)", X, f"{X} – {X}", X],
+              ["Độ lệch chuẩn trong người của một giai đoạn (σ̂)", X, "—", "—"],
+              ["Độ lệch chuẩn hiệu điều trị giữa người (ψ̂)", X, "—", "—"]]
+    return [Khung("bang", f"{ten}: hiệu B − A của từng người qua {ck} (Mục tiêu {k})", cot, dong,
+                  _ghi_chu(cot, dong, ["Mỗi hàng là một người: hiệu B − A của từng chu kỳ (B = can thiệp, A = chứng) "
+                                       "được lấy trung bình; KTC 95% theo phân phối t với k − 1 bậc tự do (k = số chu "
+                                       "kỳ có đủ kết cục); người chỉ có 1 chu kỳ không có KTC. Bảng có một hàng "
+                                       "cho mỗi người được phân tích."])),
+            Khung("bang", f"Hiệu trung bình quần thể và thành phần phương sai (Mục tiêu {k})", cot_g, dong_g,
+                  _ghi_chu(cot_g, dong_g, ["Hiệu gộp: kiểm định t một mẫu trên trung bình hiệu của từng người "
+                                           "(m − 1 bậc tự do, m = số người phân tích); σ̂ và ψ̂ ước lượng theo mô "
+                                           "hình hai tầng của loạt N-of-1, ψ̂ = 0 khi phương sai giữa người âm."])),
+            Khung("bieu_do", f"Hiệu B − A của từng người và hiệu gộp kèm KTC 95% (Mục tiêu {k})",
+                  dac_ta={"kieu": "forest", "nhan": ["Người 1", "Người 2", "Người 3", "Gộp"], "ref": 0.0,
+                          "truc_x": "Hiệu B − A (KTC 95%)", "log": False},
+                  ghi_chu=["Mỗi hàng một người, điểm là hiệu trung bình qua các chu kỳ, đoạn ngang là KTC 95%; hình "
+                           "thoi là hiệu trung bình quần thể; đường dọc tại 0 là không khác biệt giữa hai điều kiện."])]
+
+
 def _cap_dong_thuan(nc: NguCanh, dong_mt: List[Dict[str, str]]) -> Tuple[Tuple[str, str], Tuple[str, str]]:
     """(biến, khái niệm) của phương pháp cần đánh giá (A — kết cục chính) và phương pháp so sánh (B — vai
     «phep_do_so_sanh») THEO MA TRẬN, cùng quy ước G6 (`run_g6_auto` nhánh đồng thuận: hiệu = A − B)."""
@@ -1655,6 +1698,8 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
         return _khung_gop(nc, k, ten_mt)
     if tk == "qualitative":
         return _khung_dinh_tinh(nc, k, ten_mt)
+    if tk == "rct" and nc.bien_the == "n_of_1" and any((r.get("vai_tro") or "") == "ket_cuc_chinh" for r in dong_mt):
+        return _khung_n_cua_1(nc, k, ten_mt, dong_mt)
     if tk == "rct" and nc.bien_the == "crossover" and any((r.get("vai_tro") or "") == "phoi_nhiem" for r in dong_mt):
         return _khung_bat_cheo(nc, k, ten_mt, dong_mt)
     if nc.bien_the == "method_agreement" and any((r.get("vai_tro") or "") == "phep_do_so_sanh" for r in dong_mt):
@@ -1971,6 +2016,17 @@ def _khung_an_toan(nc: NguCanh) -> List[Khung]:
                                            "trong thời gian rửa thải trình bày ở cột riêng. Mẫu số của mỗi cột là số "
                                            "người có theo dõi trong điều kiện hoặc giai đoạn đó; mỗi người được tính "
                                            "một lần cho mỗi loại biến cố trong mỗi cột."]))]
+    if nc.bien_the == "n_of_1":
+        # 11/12/2026 (YC-06, CENT 2015 mục 19): tác hại theo TỪNG điều kiện — mỗi người nhận cả hai điều kiện qua các
+        # chu kỳ; không có thời gian rửa thải riêng ⇒ không có cột rửa thải của khuôn bắt chéo
+        cot = ["Biến cố", "Điều kiện can thiệp: n (%)", "Điều kiện chứng: n (%)"]
+        dong = [[t, f"{X} ({X})", f"{X} ({X})"] for t in
+                ("Có ít nhất một biến cố bất lợi", "Biến cố bất lợi nghiêm trọng",
+                 "Ngừng can thiệp do biến cố bất lợi")]
+        return [Khung("bang", "Biến cố bất lợi theo từng điều kiện can thiệp", cot, dong,
+                      _ghi_chu(cot, dong, ["Mỗi biến cố được quy về điều kiện đang nhận, chu kỳ và giai đoạn xảy ra. "
+                                           "Mẫu số của mỗi cột là số người có theo dõi trong điều kiện đó; mỗi người "
+                                           "được tính một lần cho mỗi loại biến cố trong mỗi cột."]))]
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))[:2]]
     # 05/12/2026: biến vai «ton_hai» của ma trận (SAP §15) là nguồn chính của bảng tác hại; dò khái niệm theo từ khoá
     # chỉ còn cho ma trận cũ chưa có vai này. Hàng mặc định trùng tên với một biến đã khai thì không lặp lại.

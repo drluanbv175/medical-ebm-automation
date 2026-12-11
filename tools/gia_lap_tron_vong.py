@@ -440,7 +440,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     dong_thuan (06/12/2026): cắt ngang đồng thuận hai phương pháp đo trên cùng người — xem `_sinh_dong_thuan`.
     mot_nhanh (08/12/2026): thử nghiệm một nhánh hai giai đoạn Simon, mỗi dòng MỘT người — xem `_sinh_mot_nhanh`.
     ban_thuc_nghiem (06/12/2026): can thiệp có nhóm chứng không ngẫu nhiên, phân nhóm theo tuần — xem
-    `_sinh_ban_thuc_nghiem`."""
+    `_sinh_ban_thuc_nghiem`. n_cua_1 (11/12/2026, YC-06): loạt thử nghiệm N-of-1, mỗi dòng MỘT người qua k chu kỳ — xem
+    `_sinh_n_cua_1`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -466,6 +467,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     bc = bien_the.get("bat_cheo")
     if bc and pn:
         _sinh_bat_cheo(rows, bc, pn, rng)
+    n1 = bien_the.get("n_cua_1")
+    if n1:
+        _sinh_n_cua_1(rows, n1, rng)
     ct = bien_the.get("chuoi_thoi_gian")
     if ct and kc and pn:
         _sinh_chuoi_thoi_gian(rows, ct, kc, pn, rng)
@@ -600,6 +604,44 @@ def _sinh_bat_cheo(rows: List[Dict[str, Any]], bc: Mapping[str, Any], pn: str, r
             r[cot] = None
         for cot, ty_le in (bc.get("bien_co") or {}).items():
             r[cot] = _bern(rng, float(ty_le))
+
+
+def _sinh_n_cua_1(rows: List[Dict[str, Any]], n1: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho loạt thử nghiệm N-of-1 (11/12/2026, YC-06), mỗi người MỘT dòng qua k chu kỳ.
+
+    Đúng mô hình hai tầng mà bộ tính G3 (`co_mau_bien_the._tinh_n_cua_1`) và bộ máy G6 (`mo_hinh_n_cua_1`) giả định
+    (Jiang 2025, PMID 40690192): người i có mức nền s_i ~ N(0, sd_giua) và hiệu điều trị riêng τ_i ~ N(T, ψ) với T =
+    `hieu_ung` (B − A), ψ = `sd_tuong_tac`; mỗi giai đoạn của chu kỳ j: Y_A = nền + s_i + e, Y_B = nền + s_i + τ_i +
+    e, e ~ N(0, σ = `sd_trong`) độc lập ⇒ hiệu chu kỳ d_ij = τ_i + (e_B − e_A), Var = 2σ². Thứ tự A/B mỗi chu kỳ
+    ngẫu nhiên (cột `cot_thu_tu`, 1 = B trước). Làm tròn số nguyên, ép vào `khoang`. Trường calc (hiệu từng chu kỳ) để
+    trống — tính SAU khoá ở G6 bằng công thức phái sinh đã duyệt. `thieu` người (chọn ngẫu nhiên) lỡ hẹn đo ở MỘT chu
+    kỳ ngẫu nhiên: cờ `cot_do_du` của chu kỳ đó = 0 và cả hai lần đo để trống (từ điển chỉ hỏi lần đo khi cờ = 1) ⇒ ra
+    khỏi phân tích chính complete case. Biến cố bất lợi theo từng điều kiện: Bernoulli với tỷ lệ khai ở `bien_co`.
+    Không dùng lâm sàng."""
+    lo, hi = n1["khoang"]
+    for r in rows:
+        s = rng.gauss(0, float(n1["sd_giua"]))
+        tau = rng.gauss(float(n1["hieu_ung"]), float(n1["sd_tuong_tac"]))
+        for ca, cb, ct in zip(n1["cot_a"], n1["cot_b"], n1["cot_thu_tu"]):
+            r[ct] = _bern(rng, 0.5)
+            for cot, them in ((ca, 0.0), (cb, tau)):
+                y = float(n1["nen"]) + s + them + rng.gauss(0, float(n1["sd_trong"]))
+                r[cot] = int(min(max(round(y), lo), hi))
+        for cot in n1.get("calc") or []:
+            r[cot] = None
+        for cot, ty_le in (n1.get("bien_co") or {}).items():
+            r[cot] = _bern(rng, float(ty_le))
+    cot_du = n1.get("cot_do_du") or []
+    for r in rows:
+        for cot in cot_du:
+            r[cot] = 1
+    for r in rng.sample(rows, min(int(n1.get("thieu") or 0), len(rows))):
+        j = rng.randrange(len(n1["cot_a"]))
+        if cot_du:
+            r[cot_du[j]] = 0
+            r[n1["cot_a"][j]] = r[n1["cot_b"][j]] = None
+        else:
+            r[(n1["cot_a"], n1["cot_b"])[rng.randrange(2)][j]] = None
 
 
 def _sinh_chuoi_thoi_gian(rows: List[Dict[str, Any]], ct: Mapping[str, Any], kc: str, pn: str,
@@ -2528,6 +2570,8 @@ class TronVong:
                          ("không tìm được toàn văn", 0.03), ("không nhận can thiệp", 0.03), ("mất theo dõi", 0.05),
                          # 05/12/2026: hộp lệch lịch của sổ bậc thang (không nhận điều kiện theo lịch đã phân bổ)
                          ("không nhận điều kiện", 0.03),
+                         # 11/12/2026 (YC-06): hộp ngừng ở các chu kỳ sau của loạt N-of-1 (sổ tách theo chu kỳ xảy ra)
+                         ("ngừng ở các chu kỳ sau", 0.04),
                          ("loại khỏi phân tích", 0.05), ("không có lần đo kết cục", 0.02),
                          ("tiêu chuẩn tham chiếu", 0.06))
 
@@ -2806,7 +2850,7 @@ class TronVong:
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
-                "mr_trung_vi")
+                "mr_trung_vi", "n1_gop")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2954,6 +2998,13 @@ class TronVong:
                 return None
             t = dt.get({"mr_ivw": "ivw", "mr_egger": "egger", "mr_trung_vi": "trung_vi"}[lay]) or {}
             return kq(t.get("beta"), t.get("ci_95"), t.get("p"), tep_tom, 2)
+        if lay == "n1_gop":
+            # 11/12/2026 (YC-06 — trọn vòng loạt N-of-1): hiệu B − A gộp = t một mẫu trên trung bình từng người (KTC
+            # theo t, df = m − 1; Jiang 2025, PMID 40690192). Chỉ đọc khi tóm tắt là lượt N-of-1.
+            if tom.get("loai_dac_thu") != "n_cua_1":
+                return None
+            g = dt.get("gop") or {}
+            return kq(g.get("tb"), g.get("ci_95"), g.get("p"), tep_tom, 2)
         if lay.startswith("bd_nhom:"):
             # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): tỷ lệ nguồn của MỘT nhóm trên bản đồ chứng cứ (%, KTC
             # 95% Wilson, không có p — mô tả). Phần trăm chỉ engine in ở `<gate>_ket_qua.md` (JSON giữ 0–1).

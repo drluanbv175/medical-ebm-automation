@@ -132,8 +132,20 @@ tính lại:
     G6 báo. Đối chiếu ngoài: khớp `statsmodels.stats.proportion.proportion_confint(method="wilson")` tới mọi chữ số;
     p 0,3 · d 0,1 ⇒ 78 ca (n = 77 cho ±10,03%). tests/test_co_mau_chuoi_ca_20261208.py.
 
-CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): n_of_1, MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp —
-chưa có bộ tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
+  • n_of_1 (11/12/2026, YC-06) — LOẠT thử nghiệm N-of-1 gộp (mỗi người k chu kỳ, mỗi chu kỳ một cặp giai đoạn A/B thứ
+    tự ngẫu nhiên). Mô hình hiệu trong chu kỳ của Jiang S, Arnold SE, Betensky RA. Stat Med 2025;44:e70177 (PMID
+    40690192, toàn văn PMC12917751 đọc 11/12/2026, phương trình (1)–(2)): d_ij = τ_i + ε_ij, Var(ε_ij) = 2σ² (σ = độ
+    lệch chuẩn sai số TRONG người mỗi giai đoạn), τ_i ~ N(T, ψ²) (ψ = độ lệch chuẩn tương tác điều trị × người — thành
+    phần phương sai thứ hai của mô hình Normal–Normal ở Senn S. Stat Methods Med Res 2019;28:372–83, PMID 28882093).
+    Hiệu trung bình của người i qua k chu kỳ có Var(d̄_i) = ψ² + 2σ²/k; ước lượng hiệu trung bình quần thể T là trung
+    bình của m hiệu từng người (thiết kế cân bằng) ⇒ kiểm định t một mẫu, bậc tự do m − 1, NCP = |Δ|/√((ψ² + 2σ²/k)/m);
+    m nhỏ nhất đạt lực (hai phía). Một người (ψ = 0, m = 1): số chu kỳ cố định n = (z₁₋α + z₁₋β)²·2σ²/Δ² (σ biết) — kiểm
+    bằng ba ví dụ của Jiang 2025 (7 chu kỳ: σ 3,54, τ − Δ 4,8; 10 chu kỳ: σ 4,2, τ − Δ 4,79; tương đương 3 chu kỳ với
+    lực 1 − β₀/2 = 0,9, Δ 11,1 — α một phía 0,05). Đối chiếu ngoài: lực t một mẫu khớp
+    `statsmodels.stats.power.TTestPower` (tests/test_co_mau_n_cua_1_20261211.py). Cần scipy (nạp trễ); thiếu ⇒ ⚪.
+
+CHƯA ĐO ĐƯỢC (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): MR kết cục nhị phân, và trước–sau KHÔNG ghép cặp — chưa có bộ
+tính; `co_mau` của chúng vẫn do thống kê viên tính và khai nguồn.
 
 Chỉ tính toán — không đọc/ghi tệp, không gọi mạng. Effect size, ICC, p0/p1 phải có NGUỒN (khai ở `co_mau.nguon`) — bộ
 tính không bịa tham số.
@@ -168,8 +180,9 @@ _N = NormalDist()
 #: Biến thể có bộ tính ↔ hàm kiểm khối `co_mau.tham_so` (dùng ở bien_the_thiet_ke.kiem).
 BIEN_THE_CO_BO_TINH = ("stepped_wedge", "single_arm", "mendelian_randomization", "crossover", "interrupted_time_series",
                        "before_after", "repeated_measures", "competing_risks", "propensity_weighting",
-                       "count_outcome", "method_agreement", "case_series")
-BIEN_THE_CHUA_CO_BO_TINH = ("n_of_1",)
+                       "count_outcome", "method_agreement", "case_series", "n_of_1")
+#: 11/12/2026 (YC-06): n_of_1 có bộ tính (Jiang 2025 + Senn 2019) ⇒ không còn biến thể «rieng» nào chưa có bộ tính.
+BIEN_THE_CHUA_CO_BO_TINH: tuple = ()
 SO_CUM_TOI_DA = 2000
 #: Nguồn của từng bộ tính — G3 chép vào «công thức đã dùng» (04/12/2026).
 NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single_arm": "Simon 1989, PMID 2702835",
@@ -183,7 +196,9 @@ NGUON_BO_TINH = {"stepped_wedge": "Hussey & Hughes 2007, PMID 16829207", "single
                  "count_outcome": "Zhu & Lakkis 2014, PMID 24038204",
                  "method_agreement": "Lu 2016, PMID 27838682",
                  # 08/12/2026 (việc 3 — case_series trọn vòng): cỡ mẫu theo ĐỘ CHÍNH XÁC, KTC Wilson
-                 "case_series": "Rothman & Greenland 2018, PMID 29912015; KTC Wilson — Newcombe 1998, PMID 9595616"}
+                 "case_series": "Rothman & Greenland 2018, PMID 29912015; KTC Wilson — Newcombe 1998, PMID 9595616",
+                 # 11/12/2026 (YC-06): mô hình hiệu trong chu kỳ (Jiang 2025) + tương tác điều trị × người (Senn 2019)
+                 "n_of_1": "Jiang 2025, PMID 40690192; Senn 2019, PMID 28882093"}
 #: Trước–sau: nguồn theo LOẠI kết cục (G3 chép đúng nguồn của công thức đã chạy, không cả hai).
 NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan": "Connor 1987, PMID 3567305"}
 #: Số nhóm so sánh của N bộ tính trả về. Stepped-wedge chia đều cụm cho S bước: cụm của bước g can thiệp T − g giai đoạn
@@ -192,7 +207,9 @@ NGUON_TRUOC_SAU = {"lien_tuc": "Dupont & Plummer 1990, PMID 2161310", "nhi_phan"
 #: ITS: một chuỗi, hai GIAI ĐOẠN không cân bằng — không có nhóm; `n` là số ĐIỂM THỜI GIAN (xem DON_VI).
 SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "crossover": 2,
            "interrupted_time_series": 1, "before_after": 1, "repeated_measures": 2, "competing_risks": 2,
-           "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1, "case_series": 1}
+           "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1, "case_series": 1,
+           # N-of-1: mỗi người nhận CẢ HAI điều kiện ở mọi chu kỳ — không có nhóm phân bổ
+           "n_of_1": 1}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
 #: 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel): bộ tính quyết định N theo LỰC KIỂM ĐỊNH H0 (Brion 2013: lực phát
@@ -208,6 +225,7 @@ N_TRUOC_SAU_TOI_DA = 100_000
 N_DO_LAP_TOI_DA = 1_000_000
 N_CANH_TRANH_TOI_DA = 10_000_000
 N_CHUOI_CA_TOI_DA = 100_000
+N_CUA_1_TOI_DA = 100_000
 
 
 def _vn(x: float, le: int) -> str:
@@ -1330,6 +1348,110 @@ def _tinh_chuoi_ca(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
     return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} ca"]}
 
 
+# ──────────────────────────────────────────────────────── loạt thử nghiệm N-of-1 (Jiang 2025, PMID 40690192; Senn 2019)
+def _kiem_n_cua_1(sd_trong: float, sd_tuong_tac: float, so_chu_ky: float, hieu_ung: float, alpha: float) -> None:
+    if sd_trong <= 0 or sd_tuong_tac < 0 or hieu_ung == 0:
+        raise ValueError("sd_trong phải > 0, sd_tuong_tac ≥ 0 và hieu_ung ≠ 0")
+    if int(so_chu_ky) != so_chu_ky or so_chu_ky < 2:
+        raise ValueError("so_chu_ky (số cặp giai đoạn mỗi người) phải là số nguyên ≥ 2")
+    if not 0 < alpha < 1:
+        raise ValueError("alpha phải trong (0, 1)")
+
+
+def phuong_sai_moi_nguoi_n_cua_1(sd_trong: float, sd_tuong_tac: float, so_chu_ky: int) -> float:
+    """Var(d̄_i) = ψ² + 2σ²/k — phương sai hiệu trung bình (B − A) của MỘT người qua k chu kỳ: hiệu trong chu kỳ
+    d_ij = τ_i + ε_ij, Var(ε_ij) = 2σ² (Jiang 2025, phương trình (2)); τ_i dao động quanh T với độ lệch chuẩn ψ."""
+    return sd_tuong_tac ** 2 + 2 * sd_trong ** 2 / so_chu_ky
+
+
+def luc_n_cua_1(m: int, sd_trong: float, sd_tuong_tac: float, so_chu_ky: int, hieu_ung: float,
+                alpha: float = 0.05) -> float:
+    """Lực hai phía của kiểm định t một mẫu trên m hiệu từng người: t không trung tâm, bậc tự do m − 1,
+    NCP = |Δ|/√(Var(d̄_i)/m). ImportError khi thiếu scipy (người gọi đổi thành ⚪)."""
+    from scipy import stats  # noqa: PLC0415 — nạp trễ: bộ tính khác không cần scipy
+
+    if int(m) != m or m < 2:
+        raise ValueError("m (số người) phải là số nguyên ≥ 2")
+    _kiem_n_cua_1(sd_trong, sd_tuong_tac, so_chu_ky, hieu_ung, alpha)
+    df = int(m) - 1
+    ncp = abs(hieu_ung) / math.sqrt(phuong_sai_moi_nguoi_n_cua_1(sd_trong, sd_tuong_tac, so_chu_ky) / m)
+    tc = float(stats.t.ppf(1 - alpha / 2, df))
+    return float(stats.nct.sf(tc, df, ncp) + stats.nct.cdf(-tc, df, ncp))
+
+
+def co_mau_n_cua_1(sd_trong: float, sd_tuong_tac: float, so_chu_ky: int, hieu_ung: float, alpha: float = 0.05,
+                   luc: float = 0.80) -> Dict[str, Any]:
+    """m người NHỎ NHẤT đạt lực cho hiệu trung bình quần thể của loạt N-of-1: bắt đầu dưới điểm xấp xỉ chuẩn
+    (z₁₋α/₂ + z₁₋β)²·(ψ² + 2σ²/k)/Δ² rồi tăng từng 1 (lực đơn điệu tăng theo m)."""
+    if not 0 < luc < 1:
+        raise ValueError("luc phải trong (0, 1)")
+    _kiem_n_cua_1(sd_trong, sd_tuong_tac, so_chu_ky, hieu_ung, alpha)  # chặn TRƯỚC phép chia
+    v = phuong_sai_moi_nguoi_n_cua_1(sd_trong, sd_tuong_tac, so_chu_ky)
+    xap_xi = (_N.inv_cdf(1 - alpha / 2) + _N.inv_cdf(luc)) ** 2 * v / hieu_ung ** 2
+    m = max(2, int(xap_xi) - 2)
+    while luc_n_cua_1(m, sd_trong, sd_tuong_tac, so_chu_ky, hieu_ung, alpha) < luc:
+        m += 1
+        if m > N_CUA_1_TOI_DA:
+            raise ValueError(f"cỡ mẫu vượt {N_CUA_1_TOI_DA} — kiểm lại hiệu ứng/độ lệch chuẩn")
+    return {"n": m, "so_chu_ky": int(so_chu_ky), "luc": luc_n_cua_1(m, sd_trong, sd_tuong_tac, so_chu_ky, hieu_ung,
+                                                                    alpha),
+            "phuong_sai_nguoi": v}
+
+
+def so_chu_ky_mot_nguoi(sd_trong: float, hieu_ung: float, alpha: float = 0.05, luc: float = 0.80,
+                        mot_phia: bool = False) -> int:
+    """Số chu kỳ của MỘT thử nghiệm N-of-1 thiết kế cố định, σ biết (Jiang 2025, mục 3 — d̄ ~ N(τ, 2σ²/n)):
+    n = ⌈(z₁₋α(/2) + z₁₋β)²·2σ²/Δ²⌉. Jiang dùng α MỘT phía (`mot_phia=True`) với Δ là khoảng cách tới ngưỡng
+    (τ − Δ của bài)."""
+    if sd_trong <= 0 or hieu_ung == 0 or not 0 < alpha < 1 or not 0 < luc < 1:
+        raise ValueError("sd_trong phải > 0, hieu_ung ≠ 0, alpha và luc trong (0, 1)")
+    z_a = _N.inv_cdf(1 - alpha) if mot_phia else _N.inv_cdf(1 - alpha / 2)
+    return math.ceil((z_a + _N.inv_cdf(luc)) ** 2 * 2 * sd_trong ** 2 / hieu_ung ** 2)
+
+
+def _tinh_n_cua_1(tham_so: Mapping[str, Any]) -> Dict[str, Any]:
+    """Nhánh N-of-1 của `tinh`: sd_trong (σ — độ lệch chuẩn sai số trong người mỗi giai đoạn), sd_tuong_tac (ψ — độ
+    lệch chuẩn tương tác điều trị × người, 0 nếu giả định mọi người đáp ứng như nhau), so_chu_ky (k), hieu_ung (Δ —
+    hiệu trung bình quần thể B − A cần phát hiện); tuỳ chọn n (số người đã khai), alpha, luc."""
+    loi: List[str] = []
+    so: Dict[str, Optional[float]] = {}
+    for khoa, nhan in (("sd_trong", "độ lệch chuẩn sai số TRONG người mỗi giai đoạn (σ)"),
+                       ("sd_tuong_tac", "độ lệch chuẩn tương tác điều trị × người (ψ; 0 nếu giả định đáp ứng như "
+                                        "nhau)"),
+                       ("so_chu_ky", "số chu kỳ (cặp giai đoạn A/B) mỗi người"),
+                       ("hieu_ung", "hiệu trung bình quần thể B − A cần phát hiện (cùng đơn vị với σ)")):
+        so[khoa] = _so(tham_so.get(khoa))
+        if so[khoa] is None:
+            loi.append(f"co_mau.tham_so thiếu/không phải số «{khoa}» — {nhan}")
+    if loi:
+        return {"loi": loi, "ket_qua": None, "mo_ta": "", "can_co": []}
+    alpha = _so(tham_so.get("alpha")) or 0.05
+    luc = _so(tham_so.get("luc")) or 0.80
+    sd, psi, k, d = so["sd_trong"], so["sd_tuong_tac"], so["so_chu_ky"], so["hieu_ung"]
+    try:
+        kq = co_mau_n_cua_1(sd, psi, k, d, alpha, luc)
+        n_khai = _so(tham_so.get("n"))
+        if n_khai is not None:
+            if int(n_khai) != n_khai or n_khai < 2:
+                raise ValueError("n (số người) phải là số nguyên ≥ 2")
+            luc_khai = luc_n_cua_1(int(n_khai), sd, psi, k, d, alpha)
+            if luc_khai < luc:
+                loi.append(f"n={int(n_khai)} chỉ đạt lực {_pt(luc_khai)} < {_pt(luc, 0)} (loạt N-of-1, Jiang 2025) — "
+                           f"cần ≥ {kq['n']} người")
+            kq = {**kq, "n": int(n_khai), "luc": luc_khai}
+    except ImportError:
+        return {"loi": [], "ket_qua": None, "chua_do": True, "can_co": [],
+                "mo_ta": "⚪ bộ tính N-of-1 cần scipy (t không trung tâm) — môi trường này thiếu; con số ở co_mau do "
+                         "thống kê viên tính và khai nguồn"}
+    except ValueError as exc:
+        return {"loi": [f"bộ tính không chạy được: {exc}"], "ket_qua": None, "mo_ta": "", "can_co": []}
+    mo_ta = (f"{_nghin(kq['n'])} người, mỗi người {kq['so_chu_ky']} chu kỳ (cặp giai đoạn A/B thứ tự ngẫu nhiên); "
+             f"tính theo mô hình hiệu trong chu kỳ của Jiang 2025 với thành phần tương tác điều trị × người của Senn "
+             f"2019: phương sai hiệu từng người ψ² + 2σ²/k = {_vn(kq['phuong_sai_nguoi'], 2)}, kiểm định t một mẫu "
+             f"bậc tự do n − 1, α hai phía {_vs(alpha)}; lực mẫu {_pt(kq['luc'])}")
+    return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{_nghin(kq['n'])} người"]}
+
+
 # ───────────────────────────────────────────────────────────────────────────── chuỗi thời gian ngắt quãng (Turner 2021)
 def _nap_hqpd():
     """Mô-đun hồi quy phân đoạn dùng chung với G6 (nạp trễ — cần numpy + scipy; thiếu ⇒ ImportError ⇒ ⚪)."""
@@ -1389,6 +1511,8 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
         return _tinh_dong_thuan(tham_so)
     if ma == "case_series":
         return _tinh_chuoi_ca(tham_so)
+    if ma == "n_of_1":
+        return _tinh_n_cua_1(tham_so)
     if ma == "mendelian_randomization":
         ket_cuc = str(tham_so.get("ket_cuc") or "lien_tuc")
         if ket_cuc == "nhi_phan":
@@ -1540,14 +1664,14 @@ def _tinh_its(so: Mapping[str, Any], tham_so: Mapping[str, Any], alpha: float, l
 _KHOA_SO_KHAI = {"stepped_wedge": "so_cum", "mendelian_randomization": "n", "crossover": "n",
                  "interrupted_time_series": "n_sau", "before_after": "n", "repeated_measures": "n",
                  "competing_risks": "n", "propensity_weighting": "n", "count_outcome": "n", "method_agreement": "n",
-                 "case_series": "n"}
+                 "case_series": "n", "n_of_1": "n"}
 _KHOA_HIEU_UNG = {"stepped_wedge": "hieu_ung", "mendelian_randomization": "beta_yx", "crossover": "hieu_ung",
                   "interrupted_time_series": "hieu_ung", "before_after": "hieu_ung", "repeated_measures": "hieu_ung",
                   "competing_risks": "shr", "propensity_weighting": "hieu_ung", "count_outcome": "irr",
                   "method_agreement": "nguong_lam_sang",
                   # chuỗi ca: «hiệu ứng» của cỡ mẫu theo độ chính xác là nửa độ rộng KTC — hệ số < 1 ⇒ KTC hẹp hơn
                   # ⇒ N lớn hơn, cùng chiều với «hiệu ứng nhỏ hơn» của bộ tính theo lực
-                  "case_series": "nua_do_rong"}
+                  "case_series": "nua_do_rong", "n_of_1": "hieu_ung"}
 
 
 def n_toi_thieu(ma: str, tham_so: Mapping[str, Any], he_so: float = 1.0, luc: Optional[float] = None,

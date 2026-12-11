@@ -206,6 +206,11 @@ THAM_SO = {
     "cot": ("--cot", "s"),
     "cot_cheo": ("--cot-cheo", "s"),
     "nhan_nguon": ("--nhan-nguon", "s"),
+    # 11/12/2026 (YC-06 — biến thể n_of_1): LOẠT THỬ NGHIỆM N-of-1 — mỗi dòng một NGƯỜI: các cột hiệu B − A theo thứ tự
+    # chu kỳ (trường calc) + tuỳ chọn cột mã người; ước lượng từng người (CENT 17a) và gộp (t một mẫu trên trung bình
+    # từng người — Jiang 2025) — `mo_hinh_n_cua_1.py`.
+    "cot_chu_ky": ("--cot-chu-ky", "ds"),
+    "nhan_nguoi": ("--nhan-nguoi", "s"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -235,7 +240,8 @@ DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên qu
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
-           "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do",
+           "n_cua_1")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -1455,6 +1461,15 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "nhom_nhieu_nhat": dt_["nhom_nhieu_nhat"],
                 **({"bien_cheo": ch.get("bien_cheo"), "n_cheo": ch.get("n"), "so_o": ch.get("so_o"),
                     "so_o_trong": ch.get("so_o_trong")} if ch else {})}
+        elif loai == "n_cua_1":  # 11/12/2026 (YC-06): gộp t một mẫu + từng người theo KTC + thành phần phương sai
+            g_, ps_ = dt_["gop"], dt_["phuong_sai"]
+            ra["n_cua_1"] = {
+                "uoc_luong_chinh": "hieu_B_tru_A_gop", "n": dt_["n_nguoi"], "so_chu_ky": dt_["so_chu_ky_khai"],
+                "phan_bo_so_chu_ky": dt_["phan_bo_so_chu_ky"], "tb": g_["tb"], "ci_95": g_["ci_95"], "p": g_["p"],
+                "df": g_["df"], "sd_giua": g_["sd_giua"], "sigma": ps_["sigma"], "psi": ps_["psi"],
+                "phan_loai": dt_["phan_loai"],
+                "tung_nguoi": [{"nguoi": x["nguoi"], "k": x["k"], "tb": x["tb"], "ci_95": x["ci_95"]}
+                               for x in dt_["tung_nguoi"]]}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -2040,6 +2055,13 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"(khoảng trống chứng cứ), n = {x.get('n_cheo')}" if x.get("bien_cheo") else "")
         return (f"Bản đồ chứng cứ {x.get('n_nguon')} nguồn theo «{x.get('bien')}» ({x.get('so_nhom')} nhóm; "
                 f"{x.get('n_thieu')} nguồn thiếu mã): {nhom}{cheo} — mô tả, không gộp hiệu ứng")
+    if u.get("n_cua_1"):  # 11/12/2026 (YC-06)
+        x = u["n_cua_1"]
+        pl = x.get("phan_loai") or {}
+        return (f"Loạt N-of-1 — {x.get('n')} người, {x.get('so_chu_ky')} chu kỳ: hiệu B − A gộp {_so(x.get('tb'))}"
+                f"{_ktc(x.get('ci_95'))}, {_p(x.get('p'))}; ψ {_so(x.get('psi'))}, σ trong người {_so(x.get('sigma'))}"
+                f"; từng người theo KTC 95%: dưới 0 — {pl.get('duoi_0')}, trên 0 — {pl.get('tren_0')}, chứa 0 — "
+                f"{pl.get('chua_0')}")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"
