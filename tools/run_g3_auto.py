@@ -941,6 +941,19 @@ def ap_co_mau_bien_the(meta, design_code, alpha, power, dropout, n_adjusted_chuo
             "formula": f"bộ tính của biến thể {ten} — {kq['nguon']}: {kq['mo_ta']}. {so_luong}{tham_khao}"}
 
 
+def cat_ngang_theo_luc(meta, effect_type) -> bool:
+    """Cắt ngang mà N do LỰC KIỂM ĐỊNH quyết định ⇒ giữ khung vượt trội, không ép «mô tả theo độ chính xác».
+
+    PLS-SEM (effect_type PLS_PATH — 23/11/2026) kiểm định hệ số đường dẫn. 10/12/2026 (YC-06): biến thể G1 có bộ tính
+    theo lực (ngẫu nhiên Mendel — Brion 2013, `co_mau_bien_the.BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA`): G0 khai H0/H1 cho
+    hiệu ứng nhân quả — bản cũ ép G3 về «descriptive_precision» nên loại giả thuyết G0 ≠ G3 chặn ký G4."""
+    import co_mau_bien_the as CMBT  # noqa: PLC0415
+
+    bt = (((meta or {}).get("gate_params") or {}).get("G1") or {}).get(BTTK.KHOA_G1)
+    return effect_type == "PLS_PATH" or (isinstance(bt, dict)
+                                         and bt.get("ma") in CMBT.BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA)
+
+
 def load_checkpoint(path):
     """Đọc checkpoint JSON nếu tồn tại."""
     if Path(path).exists():
@@ -1892,13 +1905,14 @@ def main():
             args.hypothesis_type = _tu_g0
             nguon_tham_so["hypothesis_type"] = "G0 test_type (study_meta.gate_params.G0)"
             print(f"  → hypothesis_type={_tu_g0} từ G0 test_type (study_meta)")
+    _theo_luc = cat_ngang_theo_luc(_study_meta, args.effect_type)
     if args.hypothesis_type is None:
         # Mặc định MÁY (không phải quyết định): thiết kế cắt ngang tính theo độ chính xác ⇒ không kiểm định giả thuyết.
         # 23/11/2026: cắt ngang PLS-SEM (effect_type PLS_PATH) kiểm định hệ số đường dẫn ⇒ khung vượt trội hai phía
         args.hypothesis_type = ("descriptive_precision" if design_code == "cross_sectional"
-                                and args.effect_type != "PLS_PATH" else "superiority")
+                                and not _theo_luc else "superiority")
         nguon_tham_so["hypothesis_type"] = "mặc định máy"
-    elif design_code == "cross_sectional" and args.hypothesis_type == "superiority" and args.effect_type != "PLS_PATH":
+    elif design_code == "cross_sectional" and args.hypothesis_type == "superiority" and not _theo_luc:
         args.hypothesis_type = "descriptive_precision"
     elif args.effect_type == "PLS_PATH" and args.hypothesis_type == "descriptive_precision":
         args.hypothesis_type = "superiority"

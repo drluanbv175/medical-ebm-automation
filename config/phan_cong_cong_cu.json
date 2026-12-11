@@ -256,6 +256,20 @@
     "nt:trung_thuc": "ước lượng vẽ đúng mô hình đã chạy"
    }
   },
+  "bieu_do_mr.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "bốn hình ngẫu nhiên Mendel hai mẫu (phân tán SNP–phơi nhiễm/SNP–kết cục kèm đường IVW, MR-Egger, trung vị có trọng số; forest tỷ số Wald từng SNP; phễu; bỏ từng SNP) vẽ từ tóm tắt G6 của «mo_hinh_mr»",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_ngau_nhien_mendel_20261210.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "số trên hình là số nguyên văn của tóm tắt G6 (test so số trên hình với kết quả), không tính lại",
+    "nt:tai_lap": "vẽ lại tất định từ cùng tóm tắt G6"
+   }
+  },
   "bieu_do_mo_ta.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -1880,6 +1894,20 @@
    "nguyen_tac": {
     "nt:khoa_hoc": "suy luận sau thiết kế Simon theo thứ tự giai đoạn (Koyama & Chen 2008, PMID 17960777) — không dùng p nhị thức quy ước (bỏ qua quy tắc dừng); cỡ mẫu thực khác n1 lẫn n kế hoạch, dữ liệu trái quy tắc dừng, ba giai đoạn trở lên ⇒ từ chối, không tự xấp xỉ",
     "nt:tai_lap": "khớp R base (pbinom, dbinom, uniroot, qbeta, binom.test) và SPSS (CDF.BINOM, PDF.BINOM, IDF.BETA, chia đôi) trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_mr.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt GWAS: IVW tác động ngẫu nhiên nhân tính (phân tích chính), MR-Egger, trung vị có trọng số (bootstrap tham số, hạt giống khai), F từng SNP, Q Cochran, I²GX — một nguồn sự thật cho loại «mr» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_ngau_nhien_mendel_20261210.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "IVW (Burgess 2013, PMID 24114802), MR-Egger (Bowden 2015, PMID 26050253), trung vị có trọng số (Bowden 2016, PMID 27061298), I²GX (Bowden 2016, PMID 27616674); dữ liệu/đặc tả sai (thiếu cột, SE ≤ 0, mọi β phơi nhiễm bằng nhau) ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R (kịch bản «kich_ban_r» chạy thật khi có Rscript) và SPSS; hồi quy có trọng số đối chiếu statsmodels WLS"
    }
   },
   "mo_hinh_nhi_thuc_am.py": {

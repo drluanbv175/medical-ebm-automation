@@ -328,7 +328,63 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _dong_thuan(dt)
     if loai == "mot_nhanh":
         return _mot_nhanh(dt)
+    if loai == "mr":
+        return _mr(dt)
     return []
+
+
+def _mr(dt: dict) -> List[Dict[str, Any]]:
+    """Ngẫu nhiên Mendel hai mẫu (họ «mr», `mo_hinh_mr.phan_tich`, 10/12/2026 — YC-06). Ba giả định biến công cụ: LIÊN
+    QUAN kiểm được (F từng SNP; ngưỡng quy ước 10 không bảo đảm hết chệch — Burgess & Thompson 2011); ĐỘC LẬP và LOẠI
+    TRỪ không kiểm định trực tiếp được — dữ liệu chỉ cho dấu hiệu gián tiếp: hệ số chặn MR-Egger (đa hiệu có hướng —
+    Bowden 2015) và Q Cochran (không đồng nhất giữa các tỷ số Wald). I²GX (Bowden 2016) là giả định NOME của chính
+    MR-Egger. Số liệu từ tóm tắt — không tính lại."""
+    f = dt.get("f") if isinstance(dt.get("f"), dict) else {}
+    i_ = dt.get("ivw") if isinstance(dt.get("ivw"), dict) else {}
+    e_ = dt.get("egger") if isinstance(dt.get("egger"), dict) else {}
+    ra: List[Dict[str, Any]] = []
+    ten = "Giả định liên quan — thống kê F từng SNP ≥ 10 (ngưỡng quy ước; chệch công cụ yếu: Burgess & Thompson 2011)"
+    fmin, ftb = _p(f.get("min")), _p(f.get("tb"))
+    if fmin is None:
+        ra.append(_kiem("mr", "lien_quan", ten, "chua_do", ghi_chu="tóm tắt không có F từng SNP"))
+    else:
+        gt = f"F thấp nhất {_so(fmin, 1)}, trung bình {_so(ftb, 1)}; {f.get('so_duoi_10')} SNP có F < 10"
+        ra.append(_kiem("mr", "lien_quan", ten, "dat", gt) if fmin >= 10 else
+                  _kiem("mr", "lien_quan", ten, "vi_pham", gt, None, None,
+                        "công cụ yếu ⇒ ước lượng hai mẫu chệch về 0; bỏ SNP yếu hoặc báo độ nhạy không có chúng "
+                        "phải định trước ở SAP"))
+    ten = "Đa hiệu có hướng — hệ số chặn MR-Egger = 0 (Bowden 2015)"
+    pc = _p(e_.get("p_chan"))
+    if pc is None:
+        ra.append(_kiem("mr", "da_hieu", ten, "chua_do", ghi_chu="tóm tắt không có hệ số chặn MR-Egger"))
+    else:
+        gt = f"hệ số chặn {_so(_p(e_.get('chan')), 4)}, p = {_so(pc)}"
+        ra.append(_kiem("mr", "da_hieu", ten, "dat", gt, ghi_chu="không có bằng chứng đa hiệu có hướng")
+                  if pc >= NGUONG_P else
+                  _kiem("mr", "da_hieu", ten, "vi_pham", gt, None, None,
+                        "IVW có thể chệch do đa hiệu có hướng — ưu tiên MR-Egger/trung vị có trọng số phải định "
+                        "trước ở SAP"))
+    ten = "Không đồng nhất giữa các tỷ số Wald — Q Cochran"
+    pq = _p(i_.get("p_q"))
+    if pq is None:
+        ra.append(_kiem("mr", "khong_dong_nhat", ten, "chua_do", ghi_chu="tóm tắt không có Q"))
+    else:
+        gt = f"Q = {_so(_p(i_.get('q')), 2)} (df {i_.get('df')}), p = {_so(pq)}, I² = {_so(_p(i_.get('i2_pct')), 1)}%"
+        ra.append(_kiem("mr", "khong_dong_nhat", ten, "dat" if pq >= NGUONG_P else "thong_tin", gt,
+                        ghi_chu="IVW dùng sai số tác động ngẫu nhiên nhân tính — không đồng nhất đã vào KTC"))
+    ten = "Giả định NOME của MR-Egger — I²GX ≥ 0,9 (Bowden 2016)"
+    i2 = _p(e_.get("i2_gx"))
+    if i2 is None:
+        ra.append(_kiem("mr", "nome", ten, "chua_do", ghi_chu="tóm tắt không có I²GX"))
+    else:
+        ra.append(_kiem("mr", "nome", ten, "dat", _so(i2, 3)) if i2 >= 0.9 else
+                  _kiem("mr", "nome", ten, "vi_pham", _so(i2, 3), None, None,
+                        "MR-Egger chệch về 0 khi I²GX thấp (hiệu chỉnh SIMEX — Bowden 2016); IVW và trung vị không "
+                        "cần giả định này"))
+    ra.append(_kiem("mr", "doc_lap_loai_tru", "Giả định độc lập và loại trừ (không kiểm định trực tiếp được)",
+                    "thong_tin", ghi_chu="dữ liệu chỉ cho dấu hiệu gián tiếp (hệ số chặn, Q, so sánh ba phương pháp); "
+                                         "lập luận sinh học và tra cứu liên quan của SNP ở phần bàn luận"))
+    return ra
 
 
 def _mot_nhanh(dt: dict) -> List[Dict[str, Any]]:

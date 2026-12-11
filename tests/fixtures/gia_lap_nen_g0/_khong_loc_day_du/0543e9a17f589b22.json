@@ -1,0 +1,5644 @@
+{
+ "schema": "gia_lap/khong_loc_day_du/v1",
+ "truy_van": "(\"Mendelian Randomization Analysis\"[MeSH] OR \"mendelian randomi*\"[tiab]) AND (\"body mass index\"[MeSH] OR \"body mass index\"[tiab] OR BMI[tiab] OR adiposity[tiab]) AND (\"blood pressure\"[MeSH] OR \"blood pressure\"[tiab] OR hypertension[MeSH] OR hypertension[tiab])",
+ "so_hit_that": 576,
+ "so_bai_lay_ve": 576,
+ "ngay_tai": "2026-12-10",
+ "cach": "PubMed E-utilities esearch (sort=date) + esummary, không lọc thiết kế",
+ "ban_ghi": [
+  {
+   "pmid": "43123369",
+   "title": "LOVA-GWAS: disentangling direct genetic effects from indirect effects mediated by exposures via multivariable Mendelian randomization.",
+   "year": "2026",
+   "journal": "Human genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "43079520",
+   "title": "Single-point insulin sensitivity estimator and incident cardiometabolic multimorbidity: a prospective cohort study of middle-aged and older Chinese adults.",
+   "year": "2026",
+   "journal": "Diabetology & metabolic syndrome",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "43042614",
+   "title": "Unraveling Time-Varying Causal Effects of Multiple Exposures: Integrating Functional Data Analysis With Multivariable Mendelian Randomization.",
+   "year": "2026",
+   "journal": "Statistics in medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "43012814",
+   "title": "A Mendelian randomization analysis of the causal effect of body mass index on biomarkers and renal failure risk.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "43000394",
+   "title": "Cross-biobank genetics of gamma-glutamyl transferase in East Asians identifies loci, shared cardiometabolic comorbidities, and precision risk stratification for type 2 diabetes.",
+   "year": "2026",
+   "journal": "Cell & bioscience",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42999555",
+   "title": "Gestational Diabetes Mellitus and Birth Weight: A Bidirectional Mendelian Randomization and Cohort Study in China.",
+   "year": "2026",
+   "journal": "Diabetes, metabolic syndrome and obesity : targets and therapy",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42991583",
+   "title": "The Bidirectional Relationship Between Serum Uric Acid and Hypertension.",
+   "year": "2026",
+   "journal": "International journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42972375",
+   "title": "Effects of maternal and paternal smoking on offspring cardiometabolic risk factors in adulthood: a multi-method intergenerational Mendelian randomization study.",
+   "year": "2026",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42964882",
+   "title": "Adiponectin and Pulmonary Hypertension Risk: Mendelian Randomization and Receptor-Side Genetic Evidence.",
+   "year": "2026",
+   "journal": "Pulmonary circulation",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42937089",
+   "title": "Adjusting for Medication Use in GWAS and Its Impact on Mendelian Randomisation Analyses: An Example of Systolic Blood Pressure in UK Biobank.",
+   "year": "2026",
+   "journal": "Genetic epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42893902",
+   "title": "Valid Inference for Two Sample Summary Statistics Mendelian Randomization.",
+   "year": "2026",
+   "journal": "Statistics in medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42854003",
+   "title": "Genetic risk factors and causal associations with sudden cardiac arrest: A Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42840305",
+   "title": "Integrative Genomic Analysis Reveals Insulin Resistance as a Key Mediator in the Causal Link between Metabolic Dysfunction-associated Steatohepatitis and Hypertension.",
+   "year": "2026",
+   "journal": "JMA journal",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42824443",
+   "title": "Global Burden of Pulmonary Arterial Hypertension in Older Adults and Its Causal Association With Body Mass Index.",
+   "year": "2026",
+   "journal": "Pulmonary circulation",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42804811",
+   "title": "Global, Regional and National burden of dementia attributable to metabolic dysregulation from 1990 to 2021, with projections of burden to 2050: An analysis of the global burden of disease study 2021.",
+   "year": "2026",
+   "journal": "Diabetes & metabolic syndrome",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42736671",
+   "title": "An Atlas of Modifiers of Age at Onset in Huntington's Disease.",
+   "year": "2026",
+   "journal": "Current neuropharmacology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42726446",
+   "title": "Mediators of the Association Between Stroke and Blood Cells: A Two-Step Multivariable Mendelian Randomization Study.",
+   "year": "2026",
+   "journal": "CNS neuroscience & therapeutics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42723700",
+   "title": "The effect of genetically predicted higher adulthood body mass index on blood pressure traits: A protocol for a systematic review and meta-analysis of Mendelian randomisation studies.",
+   "year": "2026",
+   "journal": "Wellcome open research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42715608",
+   "title": "Comparing genome-wide significant and chemosensory variants as instruments for dietary patterns in Mendelian randomization.",
+   "year": "2026",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42620887",
+   "title": "Genetically predicted body mass index and self-reported hearing difficulty: a two-sample Mendelian randomization study with external replication.",
+   "year": "2026",
+   "journal": "Journal of otology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42608999",
+   "title": "Mendelian randomization investigation into testosterone's trade-offs between longevity and reproductive fitness.",
+   "year": "2026",
+   "journal": "The aging male : the official journal of the International Society for the Study of the Aging Male",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42607210",
+   "title": "Chronic psychosocial stress: A primary driver of sleep apnea onset in rats and humans.",
+   "year": "2026",
+   "journal": "Proceedings of the National Academy of Sciences of the United States of America",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42588147",
+   "title": "Dietary Quality Along a Plant-Based Continuum: The Role of Added Salt, Oil, and Sugar in Chronic Disease Risk.",
+   "year": "2026",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42556871",
+   "title": "A study on risk factors for the progression from T2DM to end-stage renal disease based on Mendelian randomization and logistic regression analysis.",
+   "year": "2026",
+   "journal": "Renal failure",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42536565",
+   "title": "Causal link between circulating beta-hydroxybutyrate and myocardial infarction: Evidence from Mendelian randomization.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42528305",
+   "title": "Chrononutrition, Circadian Rhythms, and Genetic Susceptibility in Noncommunicable Diseases: Sex-Specific Perspective.",
+   "year": "2026",
+   "journal": "Nutrition reviews",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42496099",
+   "title": "Genetic architecture shared between body shape phenotypes and preeclampsia-related diseases: a genome-wide cross-trait analysis.",
+   "year": "2026",
+   "journal": "Journal of obstetrics and gynaecology : the journal of the Institute of Obstetrics and Gynaecology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42490625",
+   "title": "Exploring parental prenatal influences on child health: A multicohort study and data visualisation tool.",
+   "year": "2026",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42487592",
+   "title": "Causal Relationship between Obesity-related Indicators and Major Peripheral Vascular Diseases: Two-sample and Multivariate Mendelian Randomization Studies.",
+   "year": "2026",
+   "journal": "Current medicinal chemistry",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42478377",
+   "title": "Genetic Associations With Carotid Intima-Media Thickness in the Chinese Population and Shared Genetic Architecture With Cardiometabolic Diseases and Traits.",
+   "year": "2026",
+   "journal": "Circulation. Genomic and precision medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42457939",
+   "title": "Age-related changes in adiposity and cardiometabolic disease risk: a longitudinal and prospective study in the UK Biobank.",
+   "year": "2026",
+   "journal": "International journal of obesity (2005)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42434303",
+   "title": "Educational attainment and diabetes risk: triangulation evidence from UK Biobank prospective cohort, NHANES 2011-2018, and cross-trait genomics analyses.",
+   "year": "2026",
+   "journal": "Frontiers in endocrinology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42429671",
+   "title": "Sex-specific effects of depression on the incidence and risk factors for coronary heart disease: insights from multi-omics approaches.",
+   "year": "2026",
+   "journal": "European journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42410777",
+   "title": "Leisure screen time, cardiometabolic pathways, and frailty: A two-step Mendelian randomization analysis.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42407119",
+   "title": "METEOR: a data-adaptive Mendelian randomization method for powerful detection of shared and specific exposures underlying multiple outcomes.",
+   "year": "2026",
+   "journal": "Briefings in bioinformatics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42385644",
+   "title": "Causal insights of modifiable cardiovascular risk factors for dementia risk - potential for efficient prevention and improved brain health.",
+   "year": "2026",
+   "journal": "Atherosclerosis",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42338424",
+   "title": "Age at menarche and adverse pregnancy and perinatal outcomes: triangulating evidence from multivariable and Mendelian randomization analyses.",
+   "year": "2026",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42296063",
+   "title": "Sedentary Behavior, Physical Activity, and Hypertension: Genetic Liability and the Role of Metabolic Factors.",
+   "year": "2026",
+   "journal": "Clinical cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42231279",
+   "title": "A biologically informed framework for instrument selection in dietary Mendelian randomization using chemosensory genetics.",
+   "year": "2026",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42179792",
+   "title": "Phenotypic risk factors linked to acute radiation-induced toxicities: a phenome-wide Mendelian randomization study of 12,042 cancer patients.",
+   "year": "2026",
+   "journal": "Journal of Cancer",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42177119",
+   "title": "Atherosclerosis and dementia - causal aspects and preventive potential.",
+   "year": "2026",
+   "journal": "Atherosclerosis",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "42175494",
+   "title": "Unraveling the causal web of 4 adiposity indices and 92 multi-system outcomes: A body-wide Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42152420",
+   "title": "Increased risk of the onset and exacerbation of COPD in metabolic syndrome patients: A 2-sample Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42116159",
+   "title": "Disentangling the relationship between intrauterine exposures and offspring growth in mid-childhood.",
+   "year": "2026",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42085113",
+   "title": "Environmental Noise and Cardiovascular Risk: A Causal Inference Study.",
+   "year": "2026",
+   "journal": "Noise & health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42078385",
+   "title": "Widespread genetic effect heterogeneity impacts bias and power in nonlinear Mendelian randomization.",
+   "year": "2026",
+   "journal": "medRxiv : the preprint server for health sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Preprint"
+   ]
+  },
+  {
+   "pmid": "42033882",
+   "title": "Hypocholesterolemia is a consequence, not a cause, of kidney cancer: A bidirectional Mendelian randomization study with NHANES 2001-2018.",
+   "year": "2026",
+   "journal": "Cancer epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "42023302",
+   "title": "Candidate Obesity Biomarkers Identified Through Multi-Omics Analysis, Mendelian Randomization, and Mediation Analysis.",
+   "year": "2026",
+   "journal": "Food science & nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41995935",
+   "title": "Metabolic Dysfunction-Associated Steatotic Liver Disease and Respiratory Disorders: A Systematic Review of Clinical and Pathophysiological Associations.",
+   "year": "2026",
+   "journal": "Current obesity reports",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "41961676",
+   "title": "Body fat percentage and hypertension risk: A population-based observational and Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "41932828",
+   "title": "Effects of socioeconomic status on adverse pregnancy outcomes: a Mendelian randomisation and mediation analysis.",
+   "year": "2026",
+   "journal": "Journal of epidemiology and community health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41910522",
+   "title": "Excess and Dysfunctional Fat as a Primary Driver of Heart Failure With Preserved Ejection Fraction: From Institutional Recognition to Clinical Integration.",
+   "year": "2026",
+   "journal": "JACC. Heart failure",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41863162",
+   "title": "Underweight and the Risk of Atrial Fibrillation in the Asian Population.",
+   "year": "2026",
+   "journal": "Current medicinal chemistry",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "41860901",
+   "title": "An evaluation of age-varying genetic effects underlying body-mass index and blood pressure in the UK Biobank.",
+   "year": "2026",
+   "journal": "PLoS genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41857594",
+   "title": "Causal inference and mediating pathways of metabolic syndrome on calcific aortic valve stenosis: linkage disequilibrium score regression and two-sample, two-step mendelian randomization study.",
+   "year": "2026",
+   "journal": "Journal of cardiothoracic surgery",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41824853",
+   "title": "Genetic association and potential mediators between metabolic syndrome and chronic obstructive pulmonary disease: A Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41803379",
+   "title": "Deciphering the causal influence of BMI and related metabolic, inflammatory, and cardiovascular factors on brain structure: a Mendelian Randomization Study.",
+   "year": "2026",
+   "journal": "Molecular psychiatry",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41791434",
+   "title": "Genetic associations and mediating effects of insulin resistance between hypertension and sarcopenia: A bidirectional two-sample Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Experimental gerontology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41780208",
+   "title": "Global Burden of Rheumatic Heart Disease (1990-2021), Attributable Risk Factors, and Future Projections.",
+   "year": "2026",
+   "journal": "JACC. Basic to translational science",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41775896",
+   "title": "Associations between carotid artery intima-media thickness, traditional risk factors and proteins.",
+   "year": "2025",
+   "journal": "NPJ cardiovascular health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41730832",
+   "title": "The association between steatotic liver disease and chronic kidney disease: a meta-analysis and Mendelian randomization study highlighting metabolic comorbidities.",
+   "year": "2026",
+   "journal": "Nutrition & diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41691680",
+   "title": "Systematic Druggable Genome-Wide Mendelian Randomization Identifies Genetically Supported Therapeutic Targets for Coronary Artery Disease.",
+   "year": "2026",
+   "journal": "Current medicinal chemistry",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41674649",
+   "title": "Biologically informed instrument selection for dietary Mendelian randomization using chemosensory receptor variants.",
+   "year": "2026",
+   "journal": "medRxiv : the preprint server for health sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Preprint"
+   ]
+  },
+  {
+   "pmid": "41666231",
+   "title": "Systematic assessment of obesity-related risk factors in renal cancer etiology: A longitudinal risk and Mendelian randomization analysis.",
+   "year": "2026",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41627712",
+   "title": "Estimating the causal effect of cardiometabolic conditions on socioeconomic and healthcare outcomes: a scoping review of Mendelian randomization studies.",
+   "year": "2026",
+   "journal": "Health economics review",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41608325",
+   "title": "The interplay between childhood obesity and vitamin D deficiency: mechanisms and implications.",
+   "year": "2025",
+   "journal": "Frontiers in pediatrics",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41572223",
+   "title": "The causal association between systolic blood pressure and breast cancer: a two sample Mendelian randomization study.",
+   "year": "2026",
+   "journal": "BMC cancer",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41568975",
+   "title": "High Body Mass Index as a Causal Risk Factor for Vascular-Related Dementia: A Mendelian Randomization Study.",
+   "year": "2026",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41566935",
+   "title": "Associations between Metabolic Syndrome Indicators and Colon Polyps: A Mendelian Randomization Study.",
+   "year": "2026",
+   "journal": "Endocrinology and metabolism (Seoul, Korea)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41560111",
+   "title": "Exploring the genetic link between type 2 diabetes and its complications and esophageal malignancy: A Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41559995",
+   "title": "Causal effects of modifiable risk factors on obstructive sleep apnea: A Mendelian randomization study and validation study.",
+   "year": "2026",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Validation Study"
+   ]
+  },
+  {
+   "pmid": "41528053",
+   "title": "Are There Causal Associations Between Obsessive-Compulsive Disorder and Cardiometabolic Phenotypes? A Genetic Correlation and Bi-Directional Mendelian Randomization Study.",
+   "year": "2026",
+   "journal": "American journal of medical genetics. Part B, Neuropsychiatric genetics : the official publication of the International Society of Psychiatric Genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41505804",
+   "title": "Association of triglyceride and cholesterol with vestibular vertigo: Evidence from univariable and multivariable mendelian randomization and mediation analysis.",
+   "year": "2026",
+   "journal": "Brazilian journal of otorhinolaryngology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41480173",
+   "title": "Metabolic syndrome and colorectal cancer: Mechanisms, epidemiological evidence, and clinical implications.",
+   "year": "2025",
+   "journal": "World journal of clinical oncology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41474642",
+   "title": "Unveiling the Genetic Association Between Hemoglobin Concentration and Amyotrophic Lateral Sclerosis.",
+   "year": "2026",
+   "journal": "Brain and behavior",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41467369",
+   "title": "Potential Risk Factors and Therapeutic Targets for Dilated Cardiomyopathy Identified Through Mendelian Randomization Analysis.",
+   "year": "2026",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41462452",
+   "title": "Systolic and diastolic blood pressure, abdominal obesity, and alcohol consumption contribute to the risk of hypertrophic and dilated cardiomyopathies in European and East Asian populations.",
+   "year": "2025",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41449919",
+   "title": "Genetic Correlation and Mendelian Randomization Analyses Reveal Causal Links Between Metabolic-Associated Diseases or Risk Factors and Major Eye Diseases.",
+   "year": "2026",
+   "journal": "Current eye research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41425636",
+   "title": "Evaluating and comparing the predictive ability with hypertension risk among obesity indicators: a prospective cohort integrating Mendelian randomization analysis.",
+   "year": "2025",
+   "journal": "Frontiers in nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41405793",
+   "title": "Genetic links between multimorbidity and human aging.",
+   "year": "2026",
+   "journal": "GeroScience",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41404655",
+   "title": "GWAS and Replication Analysis of Apparent Treatment-Resistant Hypertension.",
+   "year": "2026",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41402213",
+   "title": "Associations of lipid-lowering drugs with cardiovascular-kidney-metabolic syndrome: A drug-target Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Journal of clinical lipidology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41387344",
+   "title": "Circulating Proteins Link Obesity With Cardiac Remodeling: Insights From Mendelian Randomization.",
+   "year": "2026",
+   "journal": "Obesity reviews : an official journal of the International Association for the Study of Obesity",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41366909",
+   "title": "Causal association between modifiable risk factors and aortic aneurysm and aortic dissection: A comprehensive Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41362434",
+   "title": "Metabolic factors, gut microbiota, and cognitive performance: Mendelian randomization analysis.",
+   "year": "2025",
+   "journal": "Journal of Alzheimer's disease reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41358052",
+   "title": "Causal Associations Between Obstructive Sleep Apnea and Hypertension: Evidence From a Bidirectional and Multivariable Mendelian Randomization Analysis.",
+   "year": "2025",
+   "journal": "International journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41340073",
+   "title": "Multi-omics integrated analysis identifies causal risk factors and therapeutic targets for diabetic retinopathy.",
+   "year": "2025",
+   "journal": "Journal of translational medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41339966",
+   "title": "Unraveling causal pathways in retinal vein occlusion: a systematic review of Mendelian randomization studies.",
+   "year": "2025",
+   "journal": "International journal of retina and vitreous",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41338326",
+   "title": "Proteomics networks linking diet to cardiometabolic risk factors: the Framingham Heart Study.",
+   "year": "2026",
+   "journal": "The American journal of clinical nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41335123",
+   "title": "Integrative Metabolomics of Targeted and Nontargeted Analyses in T2D Progression.",
+   "year": "2026",
+   "journal": "Diabetes care",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41317974",
+   "title": "Causal association and potential mediators between obstructive sleep apnea and diabetic nephropathy: A Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Experimental gerontology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41280662",
+   "title": "Machine learning and Mendelian randomization identify key lifestyle factors in coronary heart disease: A NHANES-Based study.",
+   "year": "2025",
+   "journal": "International journal of cardiology. Cardiovascular risk and prevention",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41259721",
+   "title": "Metabolic Improvement Mediates the Causal Relationship Between GLP-1 Receptor Agonists and Myocardial Infarction: A Mendelian Randomization and Mediation Analysis Study.",
+   "year": "2026",
+   "journal": "Diabetes care",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41236085",
+   "title": "Childhood Obesity and Age-Related Diseases: A Systematic Review and Meta-Analysis of Mendelian Randomization Evidence.",
+   "year": "2026",
+   "journal": "Pediatric obesity",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "41173514",
+   "title": "Impact of birth weight on cardiovascular disease and mediating role of metabolic traits: a Mendelian randomisation study.",
+   "year": "2025",
+   "journal": "Open heart",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41170685",
+   "title": "Using Mendelian randomization to investigate etiologic heterogeneity across renal cell carcinoma subtypes.",
+   "year": "2025",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41170525",
+   "title": "Glaucoma and cardiovascular disease: a bidirectional two-sample Mendelian randomization analysis.",
+   "year": "2025",
+   "journal": "Experimental biology and medicine (Maywood, N.J.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41163980",
+   "title": "Association Between Obstructive Sleep Apnea and Prostate Cancer: NHANES and the Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Nature and science of sleep",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41139448",
+   "title": "[Epidemiology of atrial fibrillation/atrial flutter and its risk factors from 1990 to 2021: a systematic analysis and Mendelian randomization study based on the China and Global Burden of Disease Study 2021].",
+   "year": "2025",
+   "journal": "Nan fang yi ke da xue xue bao = Journal of Southern Medical University",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41135383",
+   "title": "Educational Attainment as the Primary Socioeconomic Determinant of Heart Failure: A Multivariable Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "JACC. Advances",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41131989",
+   "title": "Higher Circulating Testosterone Linked to Higher CAD Risk in Men: Mendelian Randomization and Survival Analyses.",
+   "year": "2026",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41126336",
+   "title": "Magnetic resonance imaging quantifies causal body compartment effects on metabolic traits via immune phenotypes-a Mendelian randomisation study.",
+   "year": "2025",
+   "journal": "Journal of translational medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41117297",
+   "title": "Mapping Gastroesophageal Reflux Disease and Coronary Artery Disease: A Comprehensive Analysis of Multivariable Mendelian Randomization and Shared Genetic Etiology.",
+   "year": "2025",
+   "journal": "Clinical cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "41106528",
+   "title": "Association between modifiable risk factors and bradyarrhythmia: A Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Heart rhythm",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "41075965",
+   "title": "Investigating Shared Cardiovascular Factors and Genetic Overlap of Pregnancy-Related Disorders, Major Depressive Disorder, and Alzheimer's Disease.",
+   "year": "2026",
+   "journal": "Biological psychiatry",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41036025",
+   "title": "Perturbation of Circulating Inflammatory Proteins Mediates the Relationship Between Cholecystectomy and Nonalcoholic Fatty Liver Disease: A Multivariate and Mediation Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Health science reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "41031977",
+   "title": "Central Adiposity or Hypertension: Which Drives Heart Failure With a Preserved Ejection Fraction?",
+   "year": "2025",
+   "journal": "Journal of the American College of Cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "41005619",
+   "title": "Causal Associations between Pre-pregnancy Obesity Traits and Hypertensive Disorders of Pregnancy: A Two-Sample Mendelian Randomization Analyses.",
+   "year": "2026",
+   "journal": "Journal of obstetrics and gynaecology Canada : JOGC = Journal d'obstetrique et gynecologie du Canada : JOGC",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40974350",
+   "title": "The Genetic Associations Between Kidney Stones, Obesity, Type 2 Diabetes, and Hypertension.",
+   "year": "2025",
+   "journal": "Mayo Clinic proceedings",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "40969908",
+   "title": "The Causal Relationship Between Multiple Modifiable Risk Factors and Hallux Valgus: A Two-Sample Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Food science & nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40964510",
+   "title": "Unraveling the genetic basis of metabolic traits and benign adrenal tumors: a comprehensive causal analysis.",
+   "year": "2025",
+   "journal": "International journal of clinical and experimental pathology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40959886",
+   "title": "Blood Pressure and Mortality in Mexico City: A Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40958224",
+   "title": "Genetic association and potential mediators between subjective well-being and cardiovascular events: A bidirectional two-sample, two-step Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "40953027",
+   "title": "Predictors of MRI-estimated brain iron deposition in dementia and Parkinson's disease-associated subcortical regions: Genetic and observational analysis in UK Biobank.",
+   "year": "2025",
+   "journal": "Journal of Alzheimer's disease : JAD",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40949084",
+   "title": "Hypertension and BMI as Mediators of Type 2 Diabetes-Induced CKD: Insights from an Integrative Multi-Database Study.",
+   "year": "2025",
+   "journal": "Diabetes, metabolic syndrome and obesity : targets and therapy",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40922276",
+   "title": "Type 1 diabetes and its complications affect preeclampsia: A Mendelian randomization analysis.",
+   "year": "2025",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40886111",
+   "title": "Insights into modifiable risk factors of atrial fibrillation: a comprehensive Mendelian randomization study.",
+   "year": "2026",
+   "journal": "Postgraduate medical journal",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40866897",
+   "title": "The association of metabolic syndrome with aortic aneurysm: a two-sample Mendelian randomization study.",
+   "year": "2025",
+   "journal": "European journal of medical research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40846989",
+   "title": "Relationship between metabolic syndrome and overactive bladder: insights from the NHANES and Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Diabetology & metabolic syndrome",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40830277",
+   "title": "Elucidating the causal role of age of menarche, adiposity, lipid fractions, and blood pressure upon cardiovascular disease: a multivariable Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40826357",
+   "title": "Unveiling biomarkers via plasma metabolome profiling for diabetic macrovascular and microvascular complications.",
+   "year": "2025",
+   "journal": "Cardiovascular diabetology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40808477",
+   "title": "Unraveling the genetic link: causal effects and PRS predictions of adiposity-related health conditions in East Asian individuals.",
+   "year": "2025",
+   "journal": "Obesity (Silver Spring, Md.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40808471",
+   "title": "Two Birds With One Stone: The Protective Role of the Antidiabetic Drug Sodium-Glucose Cotransporter-2 Inhibitor in Neurodegenerative Diseases.",
+   "year": "2025",
+   "journal": "The European journal of neuroscience",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40792619",
+   "title": "Early menarche and childbirth accelerate aging-related outcomes and age-related diseases: Evidence for antagonistic pleiotropy in humans.",
+   "year": "2025",
+   "journal": "eLife",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40792569",
+   "title": "Proteome-Wide Mendelian Randomization Identifies Natriuretic Peptide-B and Novel Proteins as Potential Regulators of Pulse Pressure in Humans.",
+   "year": "2025",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "40766947",
+   "title": "Genetically predicted ankylosing spondylitis increases the risk of heart failure: a Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40721519",
+   "title": "Causal mediation analysis for time-varying heritable risk factors with Mendelian randomization.",
+   "year": "2025",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40719212",
+   "title": "Causal Relationships Between Gastroesophageal Reflux Disease and Myocardial Infarction: Insights From Univariable and Multivariable Mendelian Randomization Analyses.",
+   "year": "2026",
+   "journal": "Annals of human genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40701784",
+   "title": "Causal relationship between gastroesophageal reflux disease and IgA nephropathy: a Mendelian randomization analysis.",
+   "year": "2025",
+   "journal": "Renal failure",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40692194",
+   "title": "Interplay between attention-deficit/hyperactivity disorder, educational attainment, and vascular risk factors: Insights from Mendelian randomization analyses.",
+   "year": "2026",
+   "journal": "The Journal of general psychology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40677778",
+   "title": "Systematic druggable genome-wide Mendelian randomization identifies therapeutic targets for osteoporosis.",
+   "year": "2025",
+   "journal": "Osteoporosis and sarcopenia",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40655227",
+   "title": "Identification and Inference with Invalid Instruments.",
+   "year": "2025",
+   "journal": "Annual review of statistics and its application",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40646540",
+   "title": "Derivatives of the triglyceride-glucose index and their association with incident hypertension in prehypertensive individuals: a 4-year cohort study augmented by mendelian randomization.",
+   "year": "2025",
+   "journal": "Cardiovascular diabetology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40637029",
+   "title": "Risk Factors of Periodontitis: Evidence From Two-Sample Mendelian Randomization and Meta-Analysis.",
+   "year": "2025",
+   "journal": "Journal of periodontal research",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "40609175",
+   "title": "Linking obstructive sleep apnea with pulmonary hypertension via pooled prevalence and causal association: A systematic review, meta-analysis and Mendelian randomization.",
+   "year": "2025",
+   "journal": "Heart & lung : the journal of critical care",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40588408",
+   "title": "[Multi-omics Mendelian randomization study on the causality between non-ionizing radiation and facial aging].",
+   "year": "2025",
+   "journal": "Zhonghua shao shang yu chuang mian xiu fu za zhi",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40560110",
+   "title": "Causal Associations Between Socioeconomic Status, Intelligence, Cognition and Atrial Fibrillation: Evidence From Mendelian Randomization.",
+   "year": "2025",
+   "journal": "JACC. Asia",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40547339",
+   "title": "Association Between Obstructive Sleep Apnea and Non-Alcoholic Fatty Liver Disease: Epidemiological Cross-Sectional Study and Mendelian Randomization Analysis.",
+   "year": "2025",
+   "journal": "Nature and science of sleep",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40498079",
+   "title": "A sex-specific Mendelian randomization-phenome-wide association study of body mass index.",
+   "year": "2025",
+   "journal": "eLife",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40487248",
+   "title": "Causal relationship between physical activity, sleep duration, sedentary behavior, and hypertension: A Mendelian randomisation study.",
+   "year": "2025",
+   "journal": "American journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40481456",
+   "title": "Causal association of modifiable factors with cardiometabolic multimorbidity: an exposome-wide Mendelian randomization investigation.",
+   "year": "2025",
+   "journal": "Cardiovascular diabetology",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40479905",
+   "title": "Rethinking the obesity paradox in sepsis: Metabolic pharmacotherapy explains survival benefits of obesity.",
+   "year": "2025",
+   "journal": "Clinical nutrition (Edinburgh, Scotland)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40410669",
+   "title": "Examining socioeconomic differences in sepsis risk and mediation by modifiable factors: a Mendelian randomization study.",
+   "year": "2025",
+   "journal": "BMC infectious diseases",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40395981",
+   "title": "Obesity Phenotypes Causally Affect Cardiac MRI Structure and Induced Non-ischaemic Cardiomyopathy.",
+   "year": "2025",
+   "journal": "Cardiac failure review",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40383956",
+   "title": "Causal Associations of Cardiovascular Proteins and Diabetic Nephropathy Revealed by Mediation and Phenome-Wide Mendelian Randomization.",
+   "year": "2025",
+   "journal": "Endocrinology and metabolism (Seoul, Korea)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40375348",
+   "title": "Distinct pathway-based effects of blood pressure and body mass index on cardiovascular traits: comparison of novel Mendelian randomization approaches.",
+   "year": "2025",
+   "journal": "Genome medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Comparative Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40369625",
+   "title": "Dissecting the genetic determinants and biological associations between body mass index and female reproductive disorders based on genome-wide association study.",
+   "year": "2025",
+   "journal": "Reproductive biology and endocrinology : RB&E",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40369036",
+   "title": "Identification of causal plasma metabolite biomarkers for ischemic stroke using Mendelian randomization and mediation analysis.",
+   "year": "2025",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40361863",
+   "title": "Causal Associations Between Pre-Pregnancy Diabetes Mellitus and Pre-Eclampsia Risk: Insights from a Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Healthcare (Basel, Switzerland)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40357578",
+   "title": "Exploring the Causal Relationships Between Anxiety, Obesity, and Hypertension: A Two-Sample Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "American journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40329184",
+   "title": "Unveiling new insights into migraine risk stratification using machine learning models of adjustable risk factors.",
+   "year": "2025",
+   "journal": "The journal of headache and pain",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40320164",
+   "title": "Comprehensive assessment of the causal effects and metabolite mediators of glucose-lowering drug targets on cardio-renal-liver-metabolic health.",
+   "year": "2025",
+   "journal": "Metabolism: clinical and experimental",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40304040",
+   "title": "Proteome-Wide Genetic Study in East Asians and Europeans Identified Multiple Therapeutic Targets for Ischemic Stroke.",
+   "year": "2025",
+   "journal": "Stroke",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40303614",
+   "title": "Evaluating the effects of coffee consumption on the structure and function of the heart from multiple perspectives.",
+   "year": "2025",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40298850",
+   "title": "Modifiable Risk Factors and Attributable Burden of Cardiac Arrest: An Exposome-wide and Mendelian Randomization Analysis.",
+   "year": "2025",
+   "journal": "The Canadian journal of cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40295236",
+   "title": "Causal relationship between gut microbiota and metabolic syndrome: A bidirectional Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40259745",
+   "title": "Obesity, Visceral Adipose Tissue, and Essential Hypertension: Evidence From a Mendelian Randomization Study and Mediation Analysis.",
+   "year": "2025",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40259522",
+   "title": "Genome Wide Association Study (GWAS) Identifies Novel Genetic Loci for Second-Generation Antipsychotics (SGA)-Induced Metabolic Syndrome (MetS).",
+   "year": "2025",
+   "journal": "Clinical and translational science",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40247239",
+   "title": "Depression reduces cognitive function partly through effects on BMI and hypertension: a large observational study and Mendelian randomization analysis.",
+   "year": "2025",
+   "journal": "BMC psychiatry",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "40228186",
+   "title": "A Beneficial Role for Gluteofemoral Adipose Tissue in Cerebrovascular Disease: Causal Pathway and Mediation Analysis.",
+   "year": "2025",
+   "journal": "Neurology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40207525",
+   "title": "Blood Pressure, Cardiometabolic Traits, and Cardiovascular Events in Women With Uterine Fibroids: A Genetic Correlation and Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "40204511",
+   "title": "Causal associations between environmental factors and risk of IgA nephropathy and membranous nephropathy: a bidirectional Mendelian randomization and mediation analysis.",
+   "year": "2025",
+   "journal": "Renal failure",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40189994",
+   "title": "The effect of hypertension, obesity, and type 2 diabetes on lacunar stroke: A network Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40172820",
+   "title": "Metabolic Factors Mediate the Causal Effect of Physical Activity and Sedentary Behavior on Stroke and Its Subtypes: Evidence from Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Molecular neurobiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40149699",
+   "title": "Causal Effects of 25-Hydroxyvitamin D on Metabolic Syndrome and Metabolic Risk Traits: A Bidirectional Two-Sample Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Biomedicines",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40102566",
+   "title": "Gout drives metabolic dysfunction-associated steatotic liver disease through gut microbiota and inflammatory mediators.",
+   "year": "2025",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40064167",
+   "title": "Factorial Mendelian randomization of lipoprotein (a) lowering, low-density lipoprotein cholesterol lowering, and lifestyle improvements: joint associations with cardiovascular risk.",
+   "year": "2025",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40046004",
+   "title": "Assessing the role of vascular risk factors in dementia: Mendelian randomization meta-analysis and comparison with observational estimates.",
+   "year": "2022",
+   "journal": "F1000Research",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Comparative Study",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "40011749",
+   "title": "Elucidating shared genetic association between female body mass index and preeclampsia.",
+   "year": "2025",
+   "journal": "Communications biology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "40011083",
+   "title": "Telomere length mediates the causal effects of excess adiposity on cardiovascular risk: A two-step Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39993952",
+   "title": "Genetic insights into the risk of frailty on metabolic syndrome and its components: Bidirectional Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39993077",
+   "title": "Dissecting the association of genetically predicted neuroticism with pre-eclampsia: A 2-sample Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39993026",
+   "title": "Impact of Conventional Stroke Risk Factors on Early- and Late-Onset Ischemic Stroke: A Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Stroke",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39990839",
+   "title": "[Causal Relationship Between Components of Metabolic Syndrome and Endometrial Carcinoma].",
+   "year": "2024",
+   "journal": "Sichuan da xue xue bao. Yi xue ban = Journal of Sichuan University. Medical science edition",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39936290",
+   "title": "Role of Inflammatory Biomarkers in Mediating Causal Effect of Life Course Body Composition on Hypertension.",
+   "year": "2025",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39928759",
+   "title": "Physical activity associated with age at menopause: A Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39913677",
+   "title": "Prenatal and postnatal nutritional mismatch, reflected by birth weight and adult body mass index, and cardiometabolic disease risk.",
+   "year": "2026",
+   "journal": "European journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39891386",
+   "title": "Unbiased causal inference with Mendelian randomization and covariate-adjusted GWAS data.",
+   "year": "2025",
+   "journal": "HGG advances",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39871634",
+   "title": "Serum Urate and Atrial Fibrillation: A Bidirectional Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Clinical cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39837594",
+   "title": "Smoking as a causative factor in chronic kidney disease: a two-sample Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Renal failure",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39823331",
+   "title": "Genome-wide and phenome-wide studies provided insights into brain glymphatic system function and its clinical associations.",
+   "year": "2025",
+   "journal": "Science advances",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39812504",
+   "title": "Multivariable MR Can Mitigate Bias in Two-Sample MR Using Covariable-Adjusted Summary Associations.",
+   "year": "2025",
+   "journal": "Genetic epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39811155",
+   "title": "Causal Relationships Between 4 Exposure Factors and Rotator Cuff Syndrome Using Mendelian Randomization Analysis.",
+   "year": "2025",
+   "journal": "Orthopaedic journal of sports medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39809143",
+   "title": "Metabolic factors for liver cirrhosis: A Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39787159",
+   "title": "Genetic insights into the risk of hip osteoarthritis on stroke: A single-variable and multivariable Mendelian randomization.",
+   "year": "2025",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39742733",
+   "title": "The genetic association between polycystic ovary syndrome and the risk of hypertensive disorders of pregnancy: A Mendelian randomization study.",
+   "year": "2025",
+   "journal": "European journal of obstetrics, gynecology, and reproductive biology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39732150",
+   "title": "Causal relationship between Hashimoto's thyroiditis and non-ischemic cardiomyopathy and the mediating role of inflammatory cytokines: Evidence from genetic association analysis.",
+   "year": "2025",
+   "journal": "International journal of cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39675594",
+   "title": "Causal association of inflammation with ischemic stroke and its subtypes: a bidirectional Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Journal of stroke and cerebrovascular diseases : the official journal of National Stroke Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39661645",
+   "title": "Optimizing treatment of cardiovascular risk factors in cerebral small vessel disease using genetics.",
+   "year": "2025",
+   "journal": "Brain : a journal of neurology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39661221",
+   "title": "Metabolic abnormalities, liver enzymes increased risk of gallstones: a cross-sectional study and multivariate mendelian randomization analysis.",
+   "year": "2025",
+   "journal": "Internal and emergency medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39654488",
+   "title": "Association of Visceral Adipose Tissue With Hypertension: Results From the NHANES 2011-2018 and Mendelian Randomization Analyses.",
+   "year": "2025",
+   "journal": "Journal of clinical hypertension (Greenwich, Conn.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39623430",
+   "title": "Abdominal fat accumulation increases the risk of high blood pressure: evidence of 47,037 participants from Chinese and US national population surveys.",
+   "year": "2024",
+   "journal": "Nutrition journal",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39599614",
+   "title": "Dietary Factors and Cardiovascular Diseases: Comprehensive Insights from the National Health and Nutrition Examination Survey 2017-2020 and Mendelian Randomization Analysis.",
+   "year": "2024",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "39580711",
+   "title": "A Mendelian randomization study of alcohol use and cardiometabolic disease risk in a multi-ancestry population from the Million Veteran Program.",
+   "year": "2024",
+   "journal": "Alcohol, clinical & experimental research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39505872",
+   "title": "Phenotypic and genetic characteristics of retinal vascular parameters and their association with diseases.",
+   "year": "2024",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39504041",
+   "title": "Distinct Genetic Risk Profile in Aortic Stenosis Compared With Coronary Artery Disease.",
+   "year": "2025",
+   "journal": "JAMA cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39501936",
+   "title": "Association and mediation pathways of maternal hyperglycaemia and liability to gestational diabetes with neonatal outcomes: A two-sample Mendelian randomization study.",
+   "year": "2025",
+   "journal": "Diabetes, obesity & metabolism",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39487172",
+   "title": "Association between hearing loss and gout based on National Health and Nutrition Examination Survey and Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39482668",
+   "title": "The causal effects of lifestyle, circulating, pigment, and metabolic factors on early age-related macular degeneration: a comprehensive Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Journal of translational medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39482370",
+   "title": "Investigating the causal links between obstructive sleep apnea and gastrointestinal diseases mediated by metabolic syndrome through mendelian randomization.",
+   "year": "2024",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39476038",
+   "title": "Causal Relationship between Television Viewing Time, Cardiovascular Diseases, and Potential Mechanisms.",
+   "year": "2024",
+   "journal": "Arquivos brasileiros de cardiologia",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39469571",
+   "title": "Tracing links between micronutrients and type 2 diabetes risk: the singular role of selenium.",
+   "year": "2024",
+   "journal": "Frontiers in endocrinology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39465621",
+   "title": "Mediating pathways between attention deficit hyperactivity disorder and type 2 diabetes mellitus: evidence from a two-step and multivariable Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Epidemiology and psychiatric sciences",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39440431",
+   "title": "Causal associations between kidney function and aortic valve stenosis: a bidirectional Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "Renal failure",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39427492",
+   "title": "The role of metabolic factors in the association between obesity and cholelithiasis: A two-step, two-sample multivariable mendelian randomization study.",
+   "year": "2024",
+   "journal": "Clinics (Sao Paulo, Brazil)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39416436",
+   "title": "Examining the causal association between moderate alcohol consumption and cardiovascular risk factors in the Taiwan Biobank: a Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39402528",
+   "title": "HMGCR as a promising molecular target for therapeutic intervention in aortic aneurisms: a mendelian randomization study.",
+   "year": "2024",
+   "journal": "Nutrition & metabolism",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39398990",
+   "title": "Early menarche and childbirth accelerate aging-related outcomes and age-related diseases: Evidence for antagonistic pleiotropy in humans.",
+   "year": "2025",
+   "journal": "medRxiv : the preprint server for health sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Preprint"
+   ]
+  },
+  {
+   "pmid": "39351082",
+   "title": "Bidirectional Causal Association Between Chronic Obstructive Pulmonary Disease and Cardiovascular Diseases: A Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "International journal of chronic obstructive pulmonary disease",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39286647",
+   "title": "Causal relationship between modifiable risk factors and knee osteoarthritis: a Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Frontiers in medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39273615",
+   "title": "Association between Serum Glycated Hemoglobin Levels and Female Infertility: A Cross-Sectional Survey and Genetic Approach.",
+   "year": "2024",
+   "journal": "International journal of molecular sciences",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39271386",
+   "title": "Evaluating the impact of shift work on the risk of cardiometabolic disease: A Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39261770",
+   "title": "Sarcopenia as a predictor of nutritional status and comorbidities: a cross-sectional and mendelian randomization study.",
+   "year": "2024",
+   "journal": "BMC geriatrics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39256710",
+   "title": "Genetically predicted hypothyroidism, thyroid hormone treatment, and the risk of cardiovascular diseases: a mendelian randomization study.",
+   "year": "2024",
+   "journal": "BMC cardiovascular disorders",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39225363",
+   "title": "Exploring the mechanisms and relationship between body mass index and asthma: findings from Mendelian randomization.",
+   "year": "2025",
+   "journal": "The Journal of asthma : official journal of the Association for the Care of Asthma",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39199755",
+   "title": "Genetic and Modifiable Risk Factors for Postoperative Complications of Total Joint Arthroplasty: A Genome-Wide Association and Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "Bioengineering (Basel, Switzerland)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39174317",
+   "title": "Impact of multiple obesity metrics on hypertensive disorders of pregnancy: a meta-analysis and Mendelian randomisation study.",
+   "year": "2024",
+   "journal": "Heart (British Cardiac Society)",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39149712",
+   "title": "Retinal Microvasculature Causally Affects the Brain Cortical Structure: A Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "Ophthalmology science",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39128500",
+   "title": "Effect of worry, depressed affect, and sensitivity to environmental stress owing to neurotic personality on MRI markers of cerebral small vessel disease: A univariable and multivariable Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Journal of stroke and cerebrovascular diseases : the official journal of National Stroke Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39127305",
+   "title": "Modifiable risk factors mediating the impact of educational inequality on heart failure: A Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Preventive medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39119461",
+   "title": "The role of coffee and potential mediators in subclinical atherosclerosis: insights from Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Frontiers in nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39113079",
+   "title": "Discrepancies between general and central obesity in arterial stiffness: observational studies and Mendelian randomization study.",
+   "year": "2024",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39085751",
+   "title": "Childhood Adiposity and Risk of Major Clinical Heart Diseases in Adulthood: A Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "39066975",
+   "title": "Genetically Predicted Vascular Proteins and Risk of Intracranial Aneurysms: A Mendelian Randomization Study.",
+   "year": "2025",
+   "journal": "Molecular neurobiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39057708",
+   "title": "Type 2 Diabetes, Circulating Metabolites, and Calcific Aortic Valve Stenosis: A Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "Metabolites",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39050255",
+   "title": "Identification of shared genetic risks underlying metabolic syndrome and its related traits in the Korean population.",
+   "year": "2024",
+   "journal": "Frontiers in genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "39024416",
+   "title": "An atlas on multitudinous risk factors associated with incident hypertension: comprehensive exposome-wide association and wide-angled genetic analyses.",
+   "year": "2025",
+   "journal": "European journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38979809",
+   "title": "Body Mass Index and Hypertension as Mediators of the Association Between Age at Menarche and Subclinical Atherosclerosis: A Sex-Specific Mendelian Randomization Analysis.",
+   "year": "2024",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38948277",
+   "title": "[Genetic Causation Analysis of Hyperandrogenemia Testing Indicators and Preeclampsia].",
+   "year": "2024",
+   "journal": "Sichuan da xue xue bao. Yi xue ban = Journal of Sichuan University. Medical science edition",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38911051",
+   "title": "Cardiovascular disease risk factors and infertility: multivariable analyses and one-sample Mendelian randomization analyses in the Trøndelag Health Study.",
+   "year": "2024",
+   "journal": "Human reproduction open",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38909219",
+   "title": "Identification of lipid-modifying drug targets for autoimmune diseases: insights from drug target mendelian randomization.",
+   "year": "2024",
+   "journal": "Lipids in health and disease",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38907296",
+   "title": "Exploring the mediating role of calcium homeostasis in the association between diabetes mellitus, glycemic traits, and vascular and valvular calcifications: a comprehensive Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "Diabetology & metabolic syndrome",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38854966",
+   "title": "The role of digestive system diseases in cerebrovascular disease: a comprehensive Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Frontiers in neurology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38853993",
+   "title": "The Impact of Conventional Stroke Risk Factors on Early and Late Onset Ischemic Stroke: a Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "medRxiv : the preprint server for health sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Preprint"
+   ]
+  },
+  {
+   "pmid": "38840698",
+   "title": "Mediators between body mass index and atrial fibrillation: a Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Frontiers in nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38809565",
+   "title": "High Throughput Plasma Proteomics and Risk of Heart Failure and Frailty in Late Life.",
+   "year": "2024",
+   "journal": "JAMA cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38800978",
+   "title": "Causal effects of hypertensive disorders of pregnancy on future gynecologic tumors: A two-sample Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Cancer medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38780189",
+   "title": "Association of sleep traits with risk of hypertensive disorders of pregnancy: a mendelian randomization study.",
+   "year": "2024",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38776021",
+   "title": "Unraveling the Link: Mendelian Randomization Reveals Causal Relationship Between Selenium and Metabolic Syndrome.",
+   "year": "2025",
+   "journal": "Biological trace element research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38757378",
+   "title": "The causal relationship between sarcopenia-related traits and ischemic stroke: Insights from univariable and multivariable Mendelian randomization analyses.",
+   "year": "2024",
+   "journal": "CNS neuroscience & therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38725045",
+   "title": "The potential association between metabolic disorders and pulmonary tuberculosis: a Mendelian randomization study.",
+   "year": "2024",
+   "journal": "European journal of medical research",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38716647",
+   "title": "Risk Factors for Intracerebral Hemorrhage: Genome-Wide Association Study and Mendelian Randomization Analyses.",
+   "year": "2024",
+   "journal": "Stroke",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38710461",
+   "title": "Obesity and hypertension mediate the effect of education on deep intracerebral hemorrhage: A Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Journal of stroke and cerebrovascular diseases : the official journal of National Stroke Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38701290",
+   "title": "Exploring the association between multiple factors and urolithiasis: A retrospective study and Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "38688395",
+   "title": "Hypothyroidism's effect on stroke limited to specific subtypes: A Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Journal of stroke and cerebrovascular diseases : the official journal of National Stroke Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38628696",
+   "title": "Dual effects of serum urate on stroke risk and prognosis: insights from Mendelian randomization.",
+   "year": "2024",
+   "journal": "Frontiers in neurology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38601164",
+   "title": "Genetic insight into putative causes of xanthelasma palpebrarum: a Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Frontiers in immunology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38590862",
+   "title": "Causal relationship between nutritional assessment phenotypes and heart failure: A Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Heliyon",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38590845",
+   "title": "Association between basal metabolic rate and cardio-metabolic risk factors: Evidence from a Mendelian Randomization study.",
+   "year": "2024",
+   "journal": "Heliyon",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38535334",
+   "title": "Relationships and Mendelian Randomization of Gut Microbe-Derived Metabolites with Metabolic Syndrome Traits in the METSIM Cohort.",
+   "year": "2024",
+   "journal": "Metabolites",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38518854",
+   "title": "Genetically predicted mood swings increased risk of cardiovascular disease: Evidence from a Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "Journal of affective disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38507120",
+   "title": "Causal effects of sleep traits on metabolic syndrome and its components: a Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Sleep & breathing = Schlaf & Atmung",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38485964",
+   "title": "Mendelian randomization study on insulin resistance and risk of hypertension and cardiovascular disease.",
+   "year": "2024",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38461358",
+   "title": "A genome-wide association study based on the China Kadoorie Biobank identifies genetic associations between snoring and cardiometabolic traits.",
+   "year": "2024",
+   "journal": "Communications biology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38438337",
+   "title": "Associations of 50 modifiable risk factors with atrial fibrillation using Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "European journal of clinical investigation",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38435749",
+   "title": "Peripheral artery disease mediating the effect of metabolic syndrome related diseases on lower limb ulcers: Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "Frontiers in endocrinology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38425468",
+   "title": "The causal effect of air pollution on the risk of essential hypertension: a Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Frontiers in public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38387379",
+   "title": "Genome-wide analysis reveals extensive genetic overlap between childhood phenotypes and later-life type 2 diabetes.",
+   "year": "2024",
+   "journal": "Computers in biology and medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38350757",
+   "title": "Effect of Household Income on Cardiovascular Diseases, Cardiovascular Biomarkers, and Socioeconomic Factors.",
+   "year": "2024",
+   "journal": "Clinical therapeutics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38295091",
+   "title": "Causal relationship between diet and knee osteoarthritis: A Mendelian randomization analysis.",
+   "year": "2024",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38281920",
+   "title": "Integrating multiple lines of evidence to assess the effects of maternal BMI on pregnancy and perinatal outcomes.",
+   "year": "2024",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "38259784",
+   "title": "The relationship between education attainment and gout, and the mediating role of modifiable risk factors: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Frontiers in public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38230882",
+   "title": "Metabolic syndrome, its components, and gastrointestinal cancer risk: a meta-analysis of 31 prospective cohorts and Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Journal of gastroenterology and hepatology",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "38225600",
+   "title": "Mendelian randomization studies on coronary artery disease: a systematic review and meta-analysis.",
+   "year": "2024",
+   "journal": "Systematic reviews",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Systematic Review",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38220394",
+   "title": "Breakfast skipping and traits of cardiometabolic health: A mendelian randomization study.",
+   "year": "2024",
+   "journal": "Clinical nutrition ESPEN",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38218861",
+   "title": "Type 1 diabetes, its complications, and non-ischemic cardiomyopathy: a mendelian randomization study of European ancestry.",
+   "year": "2024",
+   "journal": "Cardiovascular diabetology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38206626",
+   "title": "Mediating Factors in the Association of Maternal Educational Level With Pregnancy Outcomes: A Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "38199144",
+   "title": "Causal Associations of Education Level With Cardiovascular Diseases, Cardiovascular Biomarkers, and Socioeconomic Factors.",
+   "year": "2024",
+   "journal": "The American journal of cardiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38126226",
+   "title": "Identification of Clinical Drivers of Left Atrial Enlargement Through Genomics of Left Atrial Size.",
+   "year": "2024",
+   "journal": "Circulation. Heart failure",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38123074",
+   "title": "Observational and genetic analyses of the bidirectional relationship between depression and hypertension.",
+   "year": "2024",
+   "journal": "Journal of affective disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38087288",
+   "title": "Opposite causal effects of birthweight on myocardial infarction and atrial fibrillation and the distinct mediating pathways: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Cardiovascular diabetology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38085646",
+   "title": "Association of modifiable risk factors with obstructive sleep apnea: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Aging",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38062574",
+   "title": "Bidirectional relationship between type 2 diabetes mellitus and coronary artery disease: Prospective cohort study and genetic analyses.",
+   "year": "2024",
+   "journal": "Chinese medical journal",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "38029505",
+   "title": "Disentangling the impact of gluteofemoral versus visceral fat accumulation on cardiometabolic health using sex-stratified Mendelian randomization.",
+   "year": "2023",
+   "journal": "Atherosclerosis",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "38004211",
+   "title": "Causal Effect of Relative Carbohydrate Intake on Hypertension through Psychological Well-Being and Adiposity: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "37992774",
+   "title": "Genetics of mood instability and risk of cardiovascular diseases: A univariable and multivariable Mendelian randomization study.",
+   "year": "2024",
+   "journal": "Journal of affective disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37951389",
+   "title": "Causal Association between Tea Intake and Acute Cerebrovascular Events: A Multivariate Mendelian Randomized Study in European Populations.",
+   "year": "2024",
+   "journal": "The Journal of nutrition",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37940997",
+   "title": "Roles of gut microbiota in atrial fibrillation: insights from Mendelian randomization analysis and genetic data from over 430,000 cohort study participants.",
+   "year": "2023",
+   "journal": "Cardiovascular diabetology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37939919",
+   "title": "Causal associations between modifiable risk factors and intervertebral disc degeneration.",
+   "year": "2024",
+   "journal": "The spine journal : official journal of the North American Spine Society",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37935988",
+   "title": "Independent relevance of adiposity measures to coronary heart disease risk among 0.5 million adults in UK Biobank.",
+   "year": "2023",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37925459",
+   "title": "Poor sleep and shift work associate with increased blood pressure and inflammation in UK Biobank participants.",
+   "year": "2023",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37920543",
+   "title": "Depression and risk of sarcopenia: a national cohort and Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Frontiers in psychiatry",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37918507",
+   "title": "Effects of body mass index and blood pressure on atrioventricular block: Two-sample mendelian randomization.",
+   "year": "2024",
+   "journal": "Heart rhythm",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37875953",
+   "title": "The association of metabolic syndrome with rotator cuff tendinopathy: a two-sample Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Diabetology & metabolic syndrome",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37816846",
+   "title": "Mediating effect of cumulative lipid profile burden on the effect of diet and obesity on hypertension incidence: a cohort study of people aged 35-65 in rural China.",
+   "year": "2024",
+   "journal": "European journal of clinical nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37810889",
+   "title": "Lifestyle factors, serum parameters, metabolic comorbidities, and the risk of kidney stones: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Frontiers in endocrinology",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37807832",
+   "title": "The effect of metformin on urate metabolism: Findings from observational and Mendelian randomization analyses.",
+   "year": "2024",
+   "journal": "Diabetes, obesity & metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37793095",
+   "title": "Blood DNA methylation signature of diet quality and association with cardiometabolic traits.",
+   "year": "2024",
+   "journal": "European journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "37782172",
+   "title": "TNF inhibitors associated with cardiovascular diseases and cardiometabolic risk factors: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "European review for medical and pharmacological sciences",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37770973",
+   "title": "Effect of women's fertility and sexual development on epigenetic clock: Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Clinical epigenetics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37766689",
+   "title": "Review of mendelian randomization studies on age at natural menopause.",
+   "year": "2023",
+   "journal": "Frontiers in endocrinology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "37758436",
+   "title": "Genetic Insights on the Relation of Vascular Risk Factors and Cervical Artery Dissection.",
+   "year": "2023",
+   "journal": "Journal of the American College of Cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37734206",
+   "title": "Efficacy of metformin targets on cardiometabolic health in the general population and non-diabetic individuals: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "EBioMedicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37732088",
+   "title": "Causality of particulate matter on cardiovascular diseases and cardiovascular biomarkers.",
+   "year": "2023",
+   "journal": "Frontiers in public health",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37704630",
+   "title": "Quantifying the causal impact of biological risk factors on healthcare costs.",
+   "year": "2023",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37686714",
+   "title": "Genetically Predicted Vegetable Intake and Cardiovascular Diseases and Risk Factors: An Investigation with Mendelian Randomization.",
+   "year": "2023",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37668928",
+   "title": "No association effect of genetic polymorphism was observed between polycystic ovary syndrome and cardiovascular diseases risk: a mendelian randomization study.",
+   "year": "2023",
+   "journal": "Endocrine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37668652",
+   "title": "Genetic association between coffee/caffeine consumption and the risk of obstructive sleep apnea in the European population: a two-sample Mendelian randomization study.",
+   "year": "2023",
+   "journal": "European journal of nutrition",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37640107",
+   "title": "The Associations of Genetically Predicted Plasma Alanine with Coronary Artery Disease and its Risk Factors: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "The American journal of clinical nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37637136",
+   "title": "Gut microbiota and cerebrovascular diseases: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Frontiers in microbiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37609985",
+   "title": "Type 2 Diabetes and Atrial Fibrillation: Evaluating Causal and Pleiotropic Pathways Using Mendelian Randomization.",
+   "year": "2023",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37604674",
+   "title": "Associations between modifiable risk factors and frailty: a Mendelian randomisation study.",
+   "year": "2023",
+   "journal": "Journal of epidemiology and community health",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37587460",
+   "title": "Fatty acids and pregnancy-induced hypertension: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Lipids in health and disease",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37556814",
+   "title": "Genetic Evidence Strongly Supports Managing Weight and Blood Pressure in Addition to Glycemic Control in Preventing Vascular Complications in People With Type 2 Diabetes.",
+   "year": "2023",
+   "journal": "Diabetes care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37533435",
+   "title": "Genetic association of hypertension and several other metabolic disorders with Bell's palsy.",
+   "year": "2023",
+   "journal": "Frontiers in genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37522172",
+   "title": "Genetics of Pulmonary Pressure and Right Ventricle Stress Identify Diabetes as a Causal Risk Factor.",
+   "year": "2023",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37500025",
+   "title": "The impact of sociodemographic status on the association of classical cardiovascular risk factors with coronary artery disease: a stratified Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Journal of clinical epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37498601",
+   "title": "Biomarkers Associated With Severe COVID-19 Among Populations With High Cardiometabolic Risk: A 2-Sample Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "JAMA network open",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37488110",
+   "title": "Associations of cardiovascular risk factors and lifestyle behaviors with neurodegenerative disease: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Translational psychiatry",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37459064",
+   "title": "Association of Behavioral and Clinical Risk Factors With Cataract: A Two-Sample Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Investigative ophthalmology & visual science",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37447340",
+   "title": "Genetic Association and Potential Mediators between Sarcopenia and Coronary Heart Disease: A Bidirectional Two-Sample, Two-Step Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37415075",
+   "title": "Investigating the impact of metabolic syndrome traits on telomere length: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Obesity (Silver Spring, Md.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37404054",
+   "title": "Associations of appendicular lean mass and walking pace with hypertension: a two-sample Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37386110",
+   "title": "Mendelian randomization evidence for the causal effects of socio-economic inequality on human longevity among Europeans.",
+   "year": "2023",
+   "journal": "Nature human behaviour",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37366363",
+   "title": "Smoking, Coffee Consumption, Alcohol Intake, and Obstructive Sleep Apnea: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Current neurovascular research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37295953",
+   "title": "Educational attainment, health outcomes and mortality: a within-sibship Mendelian randomization study.",
+   "year": "2023",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37285488",
+   "title": "Association Between Educational Attainment and Thyroid Function: Results From Mendelian Randomization and the NHANES Study.",
+   "year": "2023",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37273876",
+   "title": "Establishing plausibility of cardiovascular adverse effects of immunotherapies using Mendelian randomisation.",
+   "year": "2023",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37257353",
+   "title": "Cardiovascular risk factors and major recurrent coronary events: A genetic liability study in patients with coronary artery disease in the UK Biobank.",
+   "year": "2023",
+   "journal": "Atherosclerosis",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37246707",
+   "title": "Birth Weight, Cardiometabolic Factors, and Coronary Heart Disease: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37236543",
+   "title": "Insights into modifiable risk factors of erectile dysfunction, a wide-angled Mendelian Randomization study.",
+   "year": "2024",
+   "journal": "Journal of advanced research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37195241",
+   "title": "Accounting for antihypertensive medication in Mendelian randomization studies of blood pressure: methodological considerations in the Canadian Longitudinal Study on Aging.",
+   "year": "2023",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37172463",
+   "title": "Modifiable pathways for longevity: A Mendelian randomization analysis.",
+   "year": "2023",
+   "journal": "Clinical nutrition (Edinburgh, Scotland)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37170327",
+   "title": "Modifiable risk factors that mediate the effect of educational attainment on the risk of stroke: a network Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Molecular brain",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37131961",
+   "title": "Genome-wide Association Studies of Retinal Vessel Tortuosity Identify Numerous Novel Loci Revealing Genes and Pathways Associated With Ocular and Cardiometabolic Diseases.",
+   "year": "2023",
+   "journal": "Ophthalmology science",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37069993",
+   "title": "Genetically Predicted Body Selenium Concentration and estimated GFR: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Kidney international reports",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37066391",
+   "title": "MRBEE: A novel bias-corrected multivariable Mendelian Randomization method.",
+   "year": "2023",
+   "journal": "bioRxiv : the preprint server for biology",
+   "pubtypes": [
+    "Preprint",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37042641",
+   "title": "Evaluating the effect of metabolic traits on oral and oropharyngeal cancer risk using Mendelian randomization.",
+   "year": "2023",
+   "journal": "eLife",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "37014457",
+   "title": "Causal association of genetically predicted urinary sodium-potassium ratio and upper urinary calculi.",
+   "year": "2023",
+   "journal": "Urolithiasis",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "37004891",
+   "title": "Exploring the Underlying Mechanisms Linking Adiposity and Cardiovascular Disease: A Prospective Cohort Study of 404,332 UK Biobank Participants.",
+   "year": "2023",
+   "journal": "Current problems in cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "36936266",
+   "title": "The interplay between inflammatory cytokines and cardiometabolic disease: bi-directional mendelian randomisation study.",
+   "year": "2023",
+   "journal": "BMJ medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36913135",
+   "title": "Genetically elevated bioavailable testosterone level was associated with the occurrence of benign prostatic hyperplasia.",
+   "year": "2023",
+   "journal": "Journal of endocrinological investigation",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36851942",
+   "title": "Adiposity impacts cognitive function in Asian populations: an epidemiological and Mendelian Randomization study.",
+   "year": "2023",
+   "journal": "The Lancet regional health. Western Pacific",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36846989",
+   "title": "Sex-Specific Reproductive Factors Augment Cardiovascular Disease Risk in Women: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36846987",
+   "title": "Inference of Causal Relationships Between Genetic Risk Factors for Cardiometabolic Phenotypes and Female-Specific Health Conditions.",
+   "year": "2023",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "36778480",
+   "title": "MRBEE: A novel bias-corrected multivariable Mendelian Randomization method.",
+   "year": "2023",
+   "journal": "Research square",
+   "pubtypes": [
+    "Preprint",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36778476",
+   "title": "Cardiac MRI to guide heart failure and atrial fibrillation drug discovery: a Mendelian randomization analysis.",
+   "year": "2023",
+   "journal": "Research square",
+   "pubtypes": [
+    "Journal Article",
+    "Preprint"
+   ]
+  },
+  {
+   "pmid": "36717893",
+   "title": "Impact of the gut microbiota and associated metabolites on cardiometabolic traits, chronic diseases and human longevity: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Journal of translational medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36709979",
+   "title": "BMI and Cardiometabolic Traits in Japanese: A Mendelian Randomization Study.",
+   "year": "2024",
+   "journal": "Journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36682072",
+   "title": "Weak and pleiotropy robust sex-stratified Mendelian randomization in the one sample and two sample settings.",
+   "year": "2023",
+   "journal": "Genetic epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36677034",
+   "title": "Appraising the Effects of Metabolic Traits on the Risk of Glaucoma: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Metabolites",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36661066",
+   "title": "Estimation of time-varying causal effects with multivariable Mendelian randomization: some cautionary notes.",
+   "year": "2023",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36658437",
+   "title": "Genome-wide meta-analysis identifies 93 risk loci and enables risk prediction equivalent to monogenic forms of venous thromboembolism.",
+   "year": "2023",
+   "journal": "Nature genetics",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36657976",
+   "title": "Association Between Obesity and Chronic Kidney Disease: Multivariable Mendelian Randomization Analysis and Observational Data From a Bariatric Surgery Cohort.",
+   "year": "2023",
+   "journal": "Diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36640254",
+   "title": "Insights into Causal Cardiovascular Risk Factors from Mendelian Randomization.",
+   "year": "2023",
+   "journal": "Current cardiology reports",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "36633020",
+   "title": "[Cardiovascular risk factors from an aging perspective].",
+   "year": "2023",
+   "journal": "Nederlands tijdschrift voor geneeskunde",
+   "pubtypes": [
+    "English Abstract",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36630989",
+   "title": "Causal Associations Between Cardiovascular Risk Factors and Venous Thromboembolism.",
+   "year": "2023",
+   "journal": "Seminars in thrombosis and hemostasis",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36611115",
+   "title": "Causal associations of sleep apnea, snoring with cardiovascular diseases, and the role of body mass index: a two-sample Mendelian randomization study.",
+   "year": "2023",
+   "journal": "European journal of preventive cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36505257",
+   "title": "Gamma-glutamyl-leucine levels are causally associated with elevated cardio-metabolic risks.",
+   "year": "2022",
+   "journal": "Frontiers in nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36480010",
+   "title": "Causal associations of obstructive sleep apnea with cardiovascular disease: a Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Sleep",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36373429",
+   "title": "Causal Associations Between Age at Diagnosis of Diabetes and Cardiovascular Outcomes: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36353998",
+   "title": "Independent Associations of Education, Intelligence, and Cognition With Hypertension and the Mediating Effects of Cardiometabolic Risk Factors: A Mendelian Randomization Study.",
+   "year": "2023",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36297114",
+   "title": "Genome-Wide Association Analysis of Over 170,000 Individuals from the UK Biobank Identifies Seven Loci Associated with Dietary Approaches to Stop Hypertension (DASH) Diet.",
+   "year": "2022",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36277767",
+   "title": "Association of cannabis use disorder with cardiovascular diseases: A two-sample Mendelian randomization study.",
+   "year": "2022",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36253349",
+   "title": "Systematic Mendelian randomization using the human plasma proteome to discover potential therapeutic targets for stroke.",
+   "year": "2022",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36221008",
+   "title": "Investigating the causal relationships between excess adiposity and cardiometabolic health in men and women.",
+   "year": "2023",
+   "journal": "Diabetologia",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36217700",
+   "title": "Does ACE2 mediate the detrimental effect of exposures related to COVID-19 risk: A Mendelian randomization investigation.",
+   "year": "2023",
+   "journal": "Journal of medical virology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36174398",
+   "title": "Genetic determinants of cardiometabolic and pulmonary phenotypes and obstructive sleep apnoea in HCHS/SOL.",
+   "year": "2022",
+   "journal": "EBioMedicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36126568",
+   "title": "Assessing the causal associations of obstructive sleep apnea with serum uric acid levels and gout: a bidirectional two-sample Mendelian randomization study.",
+   "year": "2022",
+   "journal": "Seminars in arthritis and rheumatism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36099924",
+   "title": "Gut microbiome associations with host genotype vary across ethnicities and potentially influence cardiometabolic traits.",
+   "year": "2022",
+   "journal": "Cell host & microbe",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "36064684",
+   "title": "Vitamin D and heart failure: A two-sample mendelian randomization study.",
+   "year": "2022",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36045366",
+   "title": "L-carnitine, a friend or foe for cardiovascular disease? A Mendelian randomization study.",
+   "year": "2022",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36042491",
+   "title": "Genetic evidence for a causal relationship between type 2 diabetes and peripheral artery disease in both Europeans and East Asians.",
+   "year": "2022",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36031541",
+   "title": "Blood pressure and risk of venous thromboembolism: a cohort analysis of 5.5 million UK adults and Mendelian randomization studies.",
+   "year": "2023",
+   "journal": "Cardiovascular research",
+   "pubtypes": [
+    "Meta-Analysis",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "36003339",
+   "title": "Association of cardiovascular risk factors and lifestyle behaviors with aortic aneurysm: A Mendelian randomization study.",
+   "year": "2022",
+   "journal": "Frontiers in genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35992130",
+   "title": "The role of obesity, type 2 diabetes, and metabolic factors in gout: A Mendelian randomization study.",
+   "year": "2022",
+   "journal": "Frontiers in endocrinology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35971878",
+   "title": "The associations between modifiable risk factors and nonalcoholic fatty liver disease: A comprehensive Mendelian randomization study.",
+   "year": "2023",
+   "journal": "Hepatology (Baltimore, Md.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35948913",
+   "title": "Associations of genetically predicted IL-6 signaling with cardiovascular disease risk across population subgroups.",
+   "year": "2022",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "35947639",
+   "title": "Interaction-based Mendelian randomization with measured and unmeasured gene-by-covariate interactions.",
+   "year": "2022",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35946401",
+   "title": "Arterial Stiffness and Diabetes Risk in Framingham Heart Study and UK Biobank.",
+   "year": "2022",
+   "journal": "Circulation research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "35945198",
+   "title": "Transferability of genetic loci and polygenic scores for cardiometabolic traits in British Pakistani and Bangladeshi individuals.",
+   "year": "2022",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35904204",
+   "title": "Genetic Evidence for a Causal Role of Serum Phosphate in Coronary Artery Calcification: The Rotterdam Study.",
+   "year": "2022",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35889893",
+   "title": "Effect of Cheese Intake on Cardiovascular Diseases and Cardiovascular Biomarkers.",
+   "year": "2022",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35863541",
+   "title": "Modifiable risk factors for incident dementia and cognitive impairment: An umbrella review of evidence.",
+   "year": "2022",
+   "journal": "Journal of affective disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "35848950",
+   "title": "Interpretation of Mendelian randomization using a single measure of an exposure that varies over time.",
+   "year": "2022",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35835669",
+   "title": "Diet, Lifestyle Behaviours and Other Risk Factors Associated With Type 2 Diabetes Beyond Body Mass Index: A Mendelian Randomization Study.",
+   "year": "2022",
+   "journal": "Canadian journal of diabetes",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35793595",
+   "title": "The association between mitochondrial DNA abundance and stroke: A combination of multivariable-adjusted survival and Mendelian randomization analyses.",
+   "year": "2022",
+   "journal": "Atherosclerosis",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35748295",
+   "title": "Insulin Response to Oral Glucose and Cardiometabolic Disease: A Mendelian Randomization Study to Assess Potential Causality.",
+   "year": "2022",
+   "journal": "Diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35710362",
+   "title": "Genetically predicted higher educational attainment decreases the risk of stroke: a multivariable Mendelian randomization study.",
+   "year": "2022",
+   "journal": "BMC cardiovascular disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35698167",
+   "title": "Mendelian randomization analysis of 37 clinical factors and coronary artery disease in East Asian and European populations.",
+   "year": "2022",
+   "journal": "Genome medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35684074",
+   "title": "Observational and Genetic Associations of Modifiable Risk Factors with Aortic Valve Stenosis: A Prospective Cohort Study of 0.5 Million Participants.",
+   "year": "2022",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "35656995",
+   "title": "Genetic Determinants of Body Mass Index and Fasting Glucose Are Mediators of Grade 1 Diastolic Dysfunction.",
+   "year": "2022",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35653334",
+   "title": "A multi-population phenome-wide association study of genetically-predicted height in the Million Veteran Program.",
+   "year": "2022",
+   "journal": "PLoS genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "35613103",
+   "title": "Genome-wide and phenome-wide analysis of ideal cardiovascular health in the VA Million Veteran Program.",
+   "year": "2022",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "35610082",
+   "title": "Contribution of metabolic risk factors and lifestyle behaviors to cardiovascular disease: A mendelian randomization study.",
+   "year": "2022",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35599089",
+   "title": "Distinct causal effects of body fat distribution on cardiometabolic traits among children: Findings from the BCAMS study.",
+   "year": "2022",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35576237",
+   "title": "Robust inference of bi-directional causal relationships in presence of correlated pleiotropy with GWAS summary data.",
+   "year": "2022",
+   "journal": "PLoS genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "35536160",
+   "title": "Shared genetic components between metabolic syndrome and schizophrenia: Genetic correlation using multipopulation data sets.",
+   "year": "2022",
+   "journal": "Psychiatry and clinical neurosciences",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "35512976",
+   "title": "Polycystic ovary syndrome: a \"risk-enhancing\" factor for cardiovascular disease.",
+   "year": "2022",
+   "journal": "Fertility and sterility",
+   "pubtypes": [
+    "Journal Article",
+    "Review",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35488966",
+   "title": "Lifestyle and metabolic factors for nonalcoholic fatty liver disease: Mendelian randomization study.",
+   "year": "2022",
+   "journal": "European journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "35482055",
+   "title": "Mediators of the association between educational attainment and type 2 diabetes mellitus: a two-step multivariable Mendelian randomisation study.",
+   "year": "2022",
+   "journal": "Diabetologia",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35449023",
+   "title": "Lifestyle in adulthood can modify the causal relationship between BMI and islet function: using Mendelian randomization analysis.",
+   "year": "2022",
+   "journal": "Diabetology & metabolic syndrome",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35402429",
+   "title": "Plasma Circulating Vitamin C Levels and Risk of Endometrial Cancer: A Bi-Directional Mendelian Randomization Analysis.",
+   "year": "2022",
+   "journal": "Frontiers in medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35292824",
+   "title": "A phenome-wide bidirectional Mendelian randomization analysis of atrial fibrillation.",
+   "year": "2022",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35282373",
+   "title": "Roles of Cardiometabolic Factors in Mediating the Causal Effect of Type 2 Diabetes on Cardiovascular Diseases: A Two-Step, Two-Sample Multivariable Mendelian Randomization Study.",
+   "year": "2022",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35232963",
+   "title": "Robust Mendelian randomization in the presence of residual population stratification, batch effects and horizontal pleiotropy.",
+   "year": "2022",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "35224066",
+   "title": "Assessment of the Causal Effects of Obstructive Sleep Apnea on Atrial Fibrillation: A Mendelian Randomization Study.",
+   "year": "2022",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35138876",
+   "title": "Maternal Hypertension Increases Risk of Preeclampsia and Low Fetal Birthweight: Genetic Evidence From a Mendelian Randomization Study.",
+   "year": "2022",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35127607",
+   "title": "Relative Deprivation, Income Inequality, and Cardiovascular Health: Observational and Mendelian Randomization Studies in Hong Kong Chinese.",
+   "year": "2021",
+   "journal": "Frontiers in public health",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35074047",
+   "title": "Disease consequences of higher adiposity uncoupled from its adverse metabolic effects using Mendelian randomisation.",
+   "year": "2022",
+   "journal": "eLife",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "35049520",
+   "title": "Sex hormones, adiposity, and metabolic traits in men and women: a Mendelian randomisation study.",
+   "year": "2022",
+   "journal": "European journal of endocrinology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "35022422",
+   "title": "A multi-omics study of circulating phospholipid markers of blood pressure.",
+   "year": "2022",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35018869",
+   "title": "Validation of external and internal exposome of the findings associated to cerebral small vessel disease: A Mendelian randomization study.",
+   "year": "2022",
+   "journal": "Journal of cerebral blood flow and metabolism : official journal of the International Society of Cerebral Blood Flow and Metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "35013517",
+   "title": "Metabolic and lifestyle factors in relation to senile cataract: a Mendelian randomization study.",
+   "year": "2022",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34999880",
+   "title": "Trans-ethnic Mendelian-randomization study reveals causal relationships between cardiometabolic factors and chronic kidney disease.",
+   "year": "2022",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34932184",
+   "title": "Classical risk factors for primary coronary artery disease from an aging perspective through Mendelian Randomization.",
+   "year": "2022",
+   "journal": "GeroScience",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34921301",
+   "title": "Excess comorbidities in gout: the causal paradigm and pleiotropic approaches to care.",
+   "year": "2022",
+   "journal": "Nature reviews. Rheumatology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "34915881",
+   "title": "Blood pressure and risk of cancer: a Mendelian randomization study.",
+   "year": "2021",
+   "journal": "BMC cancer",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "34893803",
+   "title": "Contributions of obesity to kidney health and disease: insights from Mendelian randomization and the human kidney transcriptomics.",
+   "year": "2022",
+   "journal": "Cardiovascular research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34850013",
+   "title": "Conventional and Bidirectional Genetic Evidence on Resting Heart Rate and Cardiometabolic Traits.",
+   "year": "2022",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34845052",
+   "title": "Cardiovascular Risk Factors and MRI Markers of Cerebral Small Vessel Disease: A Mendelian Randomization Study.",
+   "year": "2022",
+   "journal": "Neurology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34842357",
+   "title": "Type 2 diabetes mellitus increases risk of erectile dysfunction independent of obesity and dyslipidemia: A Mendelian randomization study.",
+   "year": "2022",
+   "journal": "Andrology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34840730",
+   "title": "Cardiovascular health and risk of hospitalization with COVID-19: A Mendelian Randomization study.",
+   "year": "2021",
+   "journal": "JRSM cardiovascular disease",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34763054",
+   "title": "Risk of lower respiratory tract infections: a genome-wide association study with Mendelian randomization analysis in three independent European populations.",
+   "year": "2022",
+   "journal": "Clinical microbiology and infection : the official publication of the European Society of Clinical Microbiology and Infectious Diseases",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "34749668",
+   "title": "Effect of n-3 polyunsaturated fatty acids on ischemic heart disease and cardiometabolic risk factors: a two-sample Mendelian randomization study.",
+   "year": "2021",
+   "journal": "BMC cardiovascular disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34734990",
+   "title": "Revisiting the Alcohol Consumption Association With Age-Related Macular Degeneration: What Should We Tell Patients in 2021?",
+   "year": "2021",
+   "journal": "JAMA ophthalmology",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "34734970",
+   "title": "Association of Smoking, Alcohol Consumption, Blood Pressure, Body Mass Index, and Glycemic Risk Factors With Age-Related Macular Degeneration: A Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "JAMA ophthalmology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34730178",
+   "title": "Exploring the Relationship Between Schizophrenia and Cardiovascular Disease: A Genetic Correlation and Multivariable Mendelian Randomization Study.",
+   "year": "2022",
+   "journal": "Schizophrenia bulletin",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34729997",
+   "title": "Modifiable Risk Factors for Intracranial Aneurysm and Aneurysmal Subarachnoid Hemorrhage: A Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34709365",
+   "title": "Feasibility of a Risk-Based Approach to Cataract Surgery Preoperative Medical Evaluation.",
+   "year": "2021",
+   "journal": "JAMA ophthalmology",
+   "pubtypes": [
+    "Journal Article",
+    "Comment"
+   ]
+  },
+  {
+   "pmid": "34666504",
+   "title": "Cardiometabolic, Lifestyle, and Nutritional Factors in Relation to Varicose Veins: A Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "34662362",
+   "title": "Identifying modifiable risk factors of lung cancer: Indications from Mendelian randomization.",
+   "year": "2021",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34592243",
+   "title": "High-Density Lipoprotein 3 Cholesterol and Primary Open-Angle Glaucoma: Metabolomics and Mendelian Randomization Analyses.",
+   "year": "2022",
+   "journal": "Ophthalmology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34521746",
+   "title": "Using genetics to detangle the relationships between red cell distribution width and cardiovascular diseases: a unique role for body mass index.",
+   "year": "2021",
+   "journal": "Open heart",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "34518286",
+   "title": "Impact of risk factors for major cardiovascular diseases: a comparison of life-time observational and Mendelian randomisation findings.",
+   "year": "2021",
+   "journal": "Open heart",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Multicenter Study",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34379647",
+   "title": "Alcohol use and cardiometabolic risk in the UK Biobank: A Mendelian randomization study.",
+   "year": "2021",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "34343299",
+   "title": "Timing of Pubertal Development and Midlife Blood Pressure in Men and Women: A Mendelian Randomization Study.",
+   "year": "2022",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34333589",
+   "title": "Association between adiposity and cardiovascular outcomes: an umbrella review and meta-analysis of observational and Mendelian randomization studies.",
+   "year": "2021",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "34322150",
+   "title": "A Novel Method for Mendelian Randomization Analyses With Pleiotropy and Linkage Disequilibrium in Genetic Variants From Individual Data.",
+   "year": "2021",
+   "journal": "Frontiers in genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34312982",
+   "title": "Telomere length and metabolic syndrome traits: A Mendelian randomisation study.",
+   "year": "2021",
+   "journal": "Aging cell",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34277990",
+   "title": "The relationships of sex hormone-binding globulin, total testosterone, androstenedione and free testosterone with metabolic and reproductive features of polycystic ovary syndrome.",
+   "year": "2021",
+   "journal": "Endocrinology, diabetes & metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34261659",
+   "title": "Systematic evaluation of the association between hemoglobin levels and metabolic profile implicates beneficial effects of hypoxia.",
+   "year": "2021",
+   "journal": "Science advances",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34191437",
+   "title": "Assessment of causality between modifiable factors and heart failure: A Mendelian randomization analysis.",
+   "year": "2021",
+   "journal": "Asia Pacific journal of clinical nutrition",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34157017",
+   "title": "Causal inference for heritable phenotypic risk factors using heterogeneous genetic instruments.",
+   "year": "2021",
+   "journal": "PLoS genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "34154662",
+   "title": "Genetic correlation and causal relationships between cardio-metabolic traits and lung function impairment.",
+   "year": "2021",
+   "journal": "Genome medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34120448",
+   "title": "Causal Effect of Adiposity Measures on Blood Pressure Traits in 2 Urban Swedish Cohorts: A Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "Journal of the American Heart Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34117260",
+   "title": "A UGT1A1 variant is associated with serum total bilirubin levels, which are causal for hypertension in African-ancestry individuals.",
+   "year": "2021",
+   "journal": "NPJ genomic medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "34108397",
+   "title": "Understanding Factors That Cause Tinnitus: A Mendelian Randomization Study in the UK Biobank.",
+   "year": "2022",
+   "journal": "Ear and hearing",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34088700",
+   "title": "Type 2 Diabetes, Metabolic Traits, and Risk of Heart Failure: A Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "Diabetes care",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "34002035",
+   "title": "Risk factors mediating the effect of body mass index and waist-to-hip ratio on cardiovascular outcomes: Mendelian randomization analysis.",
+   "year": "2021",
+   "journal": "International journal of obesity (2005)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "34001814",
+   "title": "Birth weight, childhood obesity and risk of hypertension: a Mendelian randomization study.",
+   "year": "2021",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33980691",
+   "title": "Genetic Evidence for Different Adiposity Phenotypes and Their Opposing Influences on Ectopic Fat and Risk of Cardiometabolic Disease.",
+   "year": "2021",
+   "journal": "Diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33956999",
+   "title": "Type 2 Diabetes Is Causally Associated With Reduced Serum Osteocalcin: A Genomewide Association and Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "Journal of bone and mineral research : the official journal of the American Society for Bone and Mineral Research",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33924871",
+   "title": "Associations of Arachidonic Acid Synthesis with Cardiovascular Risk Factors and Relation to Ischemic Heart Disease and Stroke: A Univariable and Multivariable Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "Nutrients",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33846372",
+   "title": "Cardiometabolic risks of SARS-CoV-2 hospitalization using Mendelian Randomization.",
+   "year": "2021",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "33771188",
+   "title": "Phenome-wide investigation of the causal associations between childhood BMI and adult trait outcomes: a two-sample Mendelian randomization study.",
+   "year": "2021",
+   "journal": "Genome medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33749976",
+   "title": "Midlife vascular risk factors and risk of incident dementia: Longitudinal cohort and Mendelian randomization analyses in the UK Biobank.",
+   "year": "2021",
+   "journal": "Alzheimer's & dementia : the journal of the Alzheimer's Association",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33675447",
+   "title": "Heart rate, intelligence in adolescence, and Parkinson's disease later in life.",
+   "year": "2021",
+   "journal": "European journal of epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33619569",
+   "title": "Bias in two-sample Mendelian randomization when using heritable covariable-adjusted summary associations.",
+   "year": "2021",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33545615",
+   "title": "Circulating chemerin levels are determined through circulating platelet counts in nondiabetic Taiwanese people: A bidirectional Mendelian randomization study.",
+   "year": "2021",
+   "journal": "Atherosclerosis",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33519914",
+   "title": "Use of Multivariable Mendelian Randomization to Address Biases Due to Competing Risk Before Recruitment.",
+   "year": "2020",
+   "journal": "Frontiers in genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33422704",
+   "title": "Cardiometabolic traits mediating the effect of education on osteoarthritis risk: a Mendelian randomization study.",
+   "year": "2021",
+   "journal": "Osteoarthritis and cartilage",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33299099",
+   "title": "Association of genetically predicted blood sucrose with coronary heart disease and its risk factors in Mendelian randomization.",
+   "year": "2020",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33290405",
+   "title": "Duration of obesity exposure between ages 10 and 40 years and its relationship with cardiometabolic disease risk factors: A cohort study.",
+   "year": "2020",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33262790",
+   "title": "Causal Inference for Genetic Obesity, Cardiometabolic Profile and COVID-19 Susceptibility: A Mendelian Randomization Study.",
+   "year": "2020",
+   "journal": "Frontiers in genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33253933",
+   "title": "Investigating the causal effect of fibroblast growth factor 23 on osteoporosis and cardiometabolic disorders: A Mendelian randomization study.",
+   "year": "2021",
+   "journal": "Bone",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33243845",
+   "title": "Genetic analysis of obstructive sleep apnoea discovers a strong association with cardiometabolic health.",
+   "year": "2021",
+   "journal": "The European respiratory journal",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33243239",
+   "title": "The role of cortisol in ischemic heart disease, ischemic stroke, type 2 diabetes, and cardiovascular disease risk factors: a bi-directional Mendelian randomization study.",
+   "year": "2020",
+   "journal": "BMC medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33203906",
+   "title": "Accelerated MRI-predicted brain ageing and its associations with cardiometabolic and brain disorders.",
+   "year": "2020",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33131310",
+   "title": "Association of Cardiovascular Risk Factors and Lifestyle Behaviors With Hypertension: A Mendelian Randomization Study.",
+   "year": "2020",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33125266",
+   "title": "Comprehensive Investigation of Circulating Biomarkers and Their Causal Role in Atherosclerosis-Related Risk Factors and Clinical Events.",
+   "year": "2020",
+   "journal": "Circulation. Genomic and precision medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33107078",
+   "title": "Cardiovascular risk factors and lifestyle behaviours in relation to longevity: a Mendelian randomization study.",
+   "year": "2021",
+   "journal": "Journal of internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33100131",
+   "title": "Epigenome-wide association study identifies DNA methylation sites associated with target organ damage in older African Americans.",
+   "year": "2021",
+   "journal": "Epigenetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "33045005",
+   "title": "Novel loci for childhood body mass index and shared heritability with adult cardiometabolic traits.",
+   "year": "2020",
+   "journal": "PLoS genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32928870",
+   "title": "Deciphering the Plasma Proteome of Type 2 Diabetes.",
+   "year": "2020",
+   "journal": "Diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32917208",
+   "title": "Epigenetic loci for blood pressure are associated with hypertensive target organ damage in older African Americans from the genetic epidemiology network of Arteriopathy (GENOA) study.",
+   "year": "2020",
+   "journal": "BMC medical genomics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "32915962",
+   "title": "MR-Clust: clustering of genetic variants in Mendelian randomization with similar causal estimates.",
+   "year": "2021",
+   "journal": "Bioinformatics (Oxford, England)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32907989",
+   "title": "Lipid and metabolic syndrome traits in coronary artery disease: a Mendelian randomization study.",
+   "year": "2021",
+   "journal": "Journal of lipid research",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "32901066",
+   "title": "Human genetic determinants of the gut microbiome and their associations with health and disease: a phenome-wide association study.",
+   "year": "2020",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32841251",
+   "title": "Dissecting maternal and fetal genetic effects underlying the associations between maternal phenotypes, birth outcomes, and adult phenotypes: A mendelian-randomization and haplotype-based genetic score analysis in 10,734 mother-infant pairs.",
+   "year": "2020",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32808034",
+   "title": "The causal effects of health conditions and risk factors on social and socioeconomic outcomes: Mendelian randomization in UK Biobank.",
+   "year": "2020",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32746749",
+   "title": "Variation in Normal Range Thyroid Function Affects Serum Cholesterol Levels, Blood Pressure, and Type 2 Diabetes Risk: A Mendelian Randomization Study.",
+   "year": "2021",
+   "journal": "Thyroid : official journal of the American Thyroid Association",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32740755",
+   "title": "Genetically determined intelligence and coronary artery disease risk.",
+   "year": "2021",
+   "journal": "Clinical research in cardiology : official journal of the German Cardiac Society",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study"
+   ]
+  },
+  {
+   "pmid": "32714368",
+   "title": "Causal Effects of Overall and Abdominal Obesity on Insulin Resistance and the Risk of Type 2 Diabetes Mellitus: A Two-Sample Mendelian Randomization Study.",
+   "year": "2020",
+   "journal": "Frontiers in genetics",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32712226",
+   "title": "BMI Is Causally Associated With Pulmonary Artery Pressure But Not Hemodynamic Evidence of Pulmonary Vascular Remodeling.",
+   "year": "2021",
+   "journal": "Chest",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "32665587",
+   "title": "Avoiding dynastic, assortative mating, and population stratification biases in Mendelian randomization through within-family analyses.",
+   "year": "2020",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32636122",
+   "title": "Causal associations of body mass index and waist-to-hip ratio with cardiometabolic traits among Chinese children: A Mendelian randomization study.",
+   "year": "2020",
+   "journal": "Nutrition, metabolism, and cardiovascular diseases : NMCD",
+   "pubtypes": [
+    "Comparative Study",
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32591971",
+   "title": "Genetically, Dietary Sodium Intake Is Causally Associated with Salt-Sensitive Hypertension Risk in a Community-Based Cohort Study: a Mendelian Randomization Approach.",
+   "year": "2020",
+   "journal": "Current hypertension reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "32383070",
+   "title": "Mendelian randomization analysis does not support causal associations of birth weight with hypertension risk and blood pressure in adulthood.",
+   "year": "2020",
+   "journal": "European journal of epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "32251405",
+   "title": "Trans-biobank analysis with 676,000 individuals elucidates the association of polygenic risk scores of complex traits with human lifespan.",
+   "year": "2020",
+   "journal": "Nature medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "32118043",
+   "title": "Differences in Epidemiology and Risk Factors for Atrial Fibrillation Between Women and Men.",
+   "year": "2020",
+   "journal": "Frontiers in cardiovascular medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "32008434",
+   "title": "Urinary Albumin, Sodium, and Potassium and Cardiovascular Outcomes in the UK Biobank: Observational and Mendelian Randomization Analyses.",
+   "year": "2020",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31975536",
+   "title": "Mendelian Randomization Study of Obesity and Cerebrovascular Disease.",
+   "year": "2020",
+   "journal": "Annals of neurology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31941463",
+   "title": "Exploring the causal pathway from ischemic stroke to atrial fibrillation: a network Mendelian randomization study.",
+   "year": "2020",
+   "journal": "Molecular medicine (Cambridge, Mass.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31928076",
+   "title": "Identification of Circulating Proteins Associated With Blood Pressure Using Mendelian Randomization.",
+   "year": "2020",
+   "journal": "Circulation. Genomic and precision medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31919418",
+   "title": "Genome-wide association and Mendelian randomisation analysis provide insights into the pathogenesis of heart failure.",
+   "year": "2020",
+   "journal": "Nature communications",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis"
+   ]
+  },
+  {
+   "pmid": "31900758",
+   "title": "Using Mendelian randomization to evaluate the causal relationship between serum C-reactive protein levels and age-related macular degeneration.",
+   "year": "2020",
+   "journal": "European journal of epidemiology",
+   "pubtypes": [
+    "Evaluation Study",
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "31876630",
+   "title": "Comorbidities in gout and hyperuricemia: causality or epiphenomena?",
+   "year": "2020",
+   "journal": "Current opinion in rheumatology",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "31754239",
+   "title": "The causal role of elevated uric acid and waist circumference on the risk of metabolic syndrome components.",
+   "year": "2020",
+   "journal": "International journal of obesity (2005)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31708716",
+   "title": "On the Use of the Lasso for Instrumental Variables Estimation with Some Invalid Instruments.",
+   "year": "2019",
+   "journal": "Journal of the American Statistical Association",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "31665421",
+   "title": "Lack of association between modifiable exposures and glioma risk: a Mendelian randomization analysis.",
+   "year": "2020",
+   "journal": "Neuro-oncology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31647808",
+   "title": "Causal relationships between obesity and the leading causes of death in women and men.",
+   "year": "2019",
+   "journal": "PLoS genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31614369",
+   "title": "Negative Effects of Age at Menarche on Risk of Cardiometabolic Diseases in Adulthood: A Mendelian Randomization Study.",
+   "year": "2020",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31520584",
+   "title": "Causal association between adiposity and cardiovascular disease.",
+   "year": "2019",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "31518429",
+   "title": "Phenome-wide Mendelian-randomization study of genetically determined vitamin D on multiple health outcomes using the UK Biobank study.",
+   "year": "2019",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31501611",
+   "title": "Contribution of genetics to visceral adiposity and its relation to cardiovascular and metabolic disease.",
+   "year": "2019",
+   "journal": "Nature medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31476911",
+   "title": "Effect of Systolic Blood Pressure on Left Ventricular Structure and Function: A Mendelian Randomization Study.",
+   "year": "2019",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31369124",
+   "title": "Factorial Mendelian randomization: using genetic variants to assess interactions.",
+   "year": "2020",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "33323262",
+   "title": "A data-driven approach for studying the role of body mass in multiple diseases: a phenome-wide registry-based case-control study in the UK Biobank.",
+   "year": "2019",
+   "journal": "The Lancet. Digital health",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31227586",
+   "title": "Relationship between alcohol use, blood pressure and hypertension: an association study and a Mendelian randomisation study.",
+   "year": "2019",
+   "journal": "Journal of epidemiology and community health",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "31195408",
+   "title": "Body mass index and body composition in relation to 14 cardiovascular conditions in UK Biobank: a Mendelian randomization study.",
+   "year": "2020",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31194243",
+   "title": "Effects of the Timing of Sex-Steroid Exposure in Adolescence on Adult Health Outcomes.",
+   "year": "2019",
+   "journal": "The Journal of clinical endocrinology and metabolism",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "31170283",
+   "title": "Genetically modulated educational attainment and coronary disease risk.",
+   "year": "2019",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31122926",
+   "title": "Understanding the consequences of education inequality on cardiovascular disease: mendelian randomisation study.",
+   "year": "2019",
+   "journal": "BMJ (Clinical research ed.)",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "31099188",
+   "title": "Causal Factors for Knee, Hip, and Hand Osteoarthritis: A Mendelian Randomization Study in the UK Biobank.",
+   "year": "2019",
+   "journal": "Arthritis & rheumatology (Hoboken, N.J.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30937401",
+   "title": "Mendelian randomisation analyses find pulmonary factors mediate the effect of height on coronary artery disease.",
+   "year": "2019",
+   "journal": "Communications biology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30707692",
+   "title": "Searching for the causal effects of body mass index in over 300 000 participants in UK Biobank, using Mendelian randomization.",
+   "year": "2019",
+   "journal": "PLoS genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30670737",
+   "title": "Mendelian randomization provides support for obesity as a risk factor for meningioma.",
+   "year": "2019",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30615301",
+   "title": "Cardiometabolic Polygenic Risk Scores and Osteoarthritis Outcomes: A Mendelian Randomization Study Using Data From the Malmö Diet and Cancer Study and the UK Biobank.",
+   "year": "2019",
+   "journal": "Arthritis & rheumatology (Hoboken, N.J.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30605491",
+   "title": "The influence of obesity-related factors in the etiology of renal cell carcinoma-A mendelian randomization study.",
+   "year": "2019",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30524135",
+   "title": "Assessing the causal role of body mass index on cardiovascular health in young adults: Mendelian randomization and recall-by-genotype analyses.",
+   "year": "2018",
+   "journal": "Circulation",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30485479",
+   "title": "A Bayesian approach to Mendelian randomisation with dependent instruments.",
+   "year": "2019",
+   "journal": "Statistics in medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30462199",
+   "title": "Detecting and correcting for bias in Mendelian randomization analyses using Gene-by-Environment interactions.",
+   "year": "2019",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30354202",
+   "title": "Associations of Circulating Protein Levels With Lipid Fractions in the General Population.",
+   "year": "2018",
+   "journal": "Arteriosclerosis, thrombosis, and vascular biology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30254091",
+   "title": "Evaluation of the causal effects between subjective wellbeing and cardiometabolic health: mendelian randomisation study.",
+   "year": "2018",
+   "journal": "BMJ (Clinical research ed.)",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "30169657",
+   "title": "A comprehensive evaluation of the genetic architecture of sudden cardiac arrest.",
+   "year": "2018",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "30153260",
+   "title": "Influence of puberty timing on adiposity and cardiometabolic traits: A Mendelian randomisation study.",
+   "year": "2018",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "30045251",
+   "title": "Causal association of body mass index with hypertension using a Mendelian randomization design.",
+   "year": "2018",
+   "journal": "Medicine",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "29935421",
+   "title": "Mendelian randomisation in type 2 diabetes and coronary artery disease.",
+   "year": "2018",
+   "journal": "Current opinion in genetics & development",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "29891878",
+   "title": "Genetically driven adiposity traits increase the risk of coronary artery disease independent of blood pressure, dyslipidaemia, glycaemic traits.",
+   "year": "2018",
+   "journal": "European journal of human genetics : EJHG",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "29875125",
+   "title": "Birthweight, Type 2 Diabetes Mellitus, and Cardiovascular Disease: Addressing the Barker Hypothesis With Mendelian Randomization.",
+   "year": "2018",
+   "journal": "Circulation. Genomic and precision medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29558518",
+   "title": "Risk factors for type 2 diabetes mellitus: An exposure-wide umbrella review of meta-analyses.",
+   "year": "2018",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "29506594",
+   "title": "Blood Eosinophil Count and Metabolic, Cardiac and Pulmonary Outcomes: A Mendelian Randomization Study.",
+   "year": "2018",
+   "journal": "Twin research and human genetics : the official journal of the International Society for Twin Studies",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29215398",
+   "title": "A genetic risk score for fasting plasma glucose is independently associated with arterial stiffness: a Mendelian randomization study.",
+   "year": "2018",
+   "journal": "Journal of hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "29106476",
+   "title": "Correcting the Standard Errors of 2-Stage Residual Inclusion Estimators for Mendelian Randomization Studies.",
+   "year": "2017",
+   "journal": "American journal of epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28964830",
+   "title": "Causal effects of cardiovascular risk factors on onset of major age-related diseases: A time-to-event Mendelian randomization study.",
+   "year": "2018",
+   "journal": "Experimental gerontology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "28954281",
+   "title": "The Role of Obesity, Type 2 Diabetes, and Metabolic Factors in Pancreatic Cancer: A Mendelian Randomization Study.",
+   "year": "2017",
+   "journal": "Journal of the National Cancer Institute",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "28678979",
+   "title": "Association of Body Mass Index With Cardiometabolic Disease in the UK Biobank: A Mendelian Randomization Study.",
+   "year": "2017",
+   "journal": "JAMA cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "28601624",
+   "title": "Age at menarche and cardiovascular risk factors using Mendelian randomization in the Guangzhou Biobank Cohort Study.",
+   "year": "2017",
+   "journal": "Preventive medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "28572633",
+   "title": "Cognitive ability and physical health: a Mendelian randomization study.",
+   "year": "2017",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "28317167",
+   "title": "Semiparametric methods for estimation of a nonlinear exposure-outcome relationship using instrumental variables with application to Mendelian randomization.",
+   "year": "2017",
+   "journal": "Genetic epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "28196256",
+   "title": "Genetic Association of Waist-to-Hip Ratio With Cardiometabolic Traits, Type 2 Diabetes, and Coronary Heart Disease.",
+   "year": "2017",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural"
+   ]
+  },
+  {
+   "pmid": "28007909",
+   "title": "Mendelian randomization estimates of alanine aminotransferase with cardiovascular disease: Guangzhou Biobank Cohort study.",
+   "year": "2017",
+   "journal": "Human molecular genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "27933671",
+   "title": "Causal inference in obesity research.",
+   "year": "2017",
+   "journal": "Journal of internal medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "27808046",
+   "title": "[Obesity increases the risk of cardiovascular disease].",
+   "year": "2016",
+   "journal": "Ugeskrift for laeger",
+   "pubtypes": [
+    "Journal Article",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "27170764",
+   "title": "Association of lactase persistence genotype with milk consumption, obesity and blood pressure: a Mendelian randomization study in the 1982 Pelotas (Brazil) Birth Cohort, with a systematic review and meta-analysis.",
+   "year": "2016",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Systematic Review"
+   ]
+  },
+  {
+   "pmid": "26978208",
+   "title": "Genetic Evidence for Causal Relationships Between Maternal Obesity-Related Traits and Birth Weight.",
+   "year": "2016",
+   "journal": "JAMA",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26945778",
+   "title": "Obesity and peripheral arterial disease: A Mendelian Randomization analysis.",
+   "year": "2016",
+   "journal": "Atherosclerosis",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26907540",
+   "title": "Genetically predicted 17beta-estradiol and cardiovascular risk factors in women: a Mendelian randomization analysis using young women in Hong Kong and older women in the Guangzhou Biobank Cohort Study.",
+   "year": "2016",
+   "journal": "Annals of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26817832",
+   "title": "Evidence of a causal relationship between high serum adiponectin levels and increased cardiovascular mortality rate in patients with type 2 diabetes.",
+   "year": "2016",
+   "journal": "Cardiovascular diabetology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26644136",
+   "title": "Excessive alcohol consumption increases mortality in later life: a genetic analysis of the health in men cohort study.",
+   "year": "2017",
+   "journal": "Addiction biology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "26568383",
+   "title": "MR-PheWAS: hypothesis prioritization among potential causal effects of body mass index on many outcomes, using Mendelian randomization.",
+   "year": "2015",
+   "journal": "Scientific reports",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26092373",
+   "title": "Vitamin D and cognitive function: The Tromsø Study.",
+   "year": "2015",
+   "journal": "Journal of the neurological sciences",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "26079503",
+   "title": "Associations between Potentially Modifiable Risk Factors and Alzheimer Disease: A Mendelian Randomization Study.",
+   "year": "2015",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S."
+   ]
+  },
+  {
+   "pmid": "26002927",
+   "title": "Coffee intake and risk of obesity, metabolic syndrome and type 2 diabetes: a Mendelian randomization study.",
+   "year": "2015",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25979724",
+   "title": "Adult height, coronary heart disease and stroke: a multi-locus Mendelian randomization meta-analysis.",
+   "year": "2016",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "25712996",
+   "title": "Age- and sex-specific causal effects of adiposity on cardiovascular risk factors.",
+   "year": "2015",
+   "journal": "Diabetes",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, American Recovery and Reinvestment Act",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25411050",
+   "title": "Remnant cholesterol, low-density lipoprotein cholesterol, and blood pressure as mediators from obesity to ischemic heart disease.",
+   "year": "2015",
+   "journal": "Circulation research",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25350643",
+   "title": "The causal effect of vitamin D binding protein (DBP) levels on calcemic and cardiometabolic diseases: a Mendelian randomization study.",
+   "year": "2014",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25302496",
+   "title": "Using multivariable Mendelian randomization to disentangle the causal effects of lipid fractions.",
+   "year": "2014",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "25011450",
+   "title": "Association between alcohol and cardiovascular disease: Mendelian randomisation analysis based on individual participant data.",
+   "year": "2014",
+   "journal": "BMJ (Clinical research ed.)",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "24974252",
+   "title": "Association of vitamin D status with arterial blood pressure and hypertension risk: a mendelian randomisation study.",
+   "year": "2014",
+   "journal": "The lancet. Diabetes & endocrinology",
+   "pubtypes": [
+    "Journal Article",
+    "Meta-Analysis",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "24867305",
+   "title": "Causal associations of tobacco smoking with cardiovascular risk factors: a Mendelian randomization analysis of the HUNT Study in Norway.",
+   "year": "2014",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "24553426",
+   "title": "Alcohol consumption and cognitive impairment in older men: a mendelian randomization study.",
+   "year": "2014",
+   "journal": "Neurology",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "24462370",
+   "title": "Causal effects of body mass index on cardiometabolic traits and events: a Mendelian randomization analysis.",
+   "year": "2014",
+   "journal": "American journal of human genetics",
+   "pubtypes": [
+    "Journal Article",
+    "Observational Study"
+   ]
+  },
+  {
+   "pmid": "24302542",
+   "title": "Genetically predicted testosterone and cardiovascular risk factors in men: a Mendelian randomization analysis in the Guangzhou Biobank Cohort Study.",
+   "year": "2014",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Randomized Controlled Trial",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23938170",
+   "title": "Alcohol consumption and electrocardiographic left ventricular hypertrophy and mediation by elevated blood pressure in older Chinese men: the Guangzhou Biobank Cohort Study.",
+   "year": "2013",
+   "journal": "Alcohol (Fayetteville, N.Y.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23869090",
+   "title": "Association of plasma uric acid with ischaemic heart disease and blood pressure: mendelian randomisation analysis of two large cohorts.",
+   "year": "2013",
+   "journal": "BMJ (Clinical research ed.)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23824655",
+   "title": "The role of adiposity in cardiometabolic traits: a Mendelian randomization analysis.",
+   "year": "2013",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "23492672",
+   "title": "Exploring causal associations between alcohol and coronary heart disease risk factors: findings from a Mendelian randomization study in the Copenhagen General Population Study.",
+   "year": "2013",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23460889",
+   "title": "Vitamin D status, filaggrin genotype, and cardiovascular risk factors: a Mendelian randomization approach.",
+   "year": "2013",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "23243119",
+   "title": "Is aldehyde dehydrogenase 2 a credible genetic instrument for alcohol use in Mendelian randomization analysis in Southern Chinese men?",
+   "year": "2013",
+   "journal": "International journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22942651",
+   "title": "Exploring the relationship between maternal iron status and offspring's blood pressure and adiposity: a Mendelian randomization study.",
+   "year": "2012",
+   "journal": "Clinical epidemiology",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "22698489",
+   "title": "Nonfasting glucose, ischemic heart disease, and myocardial infarction: a Mendelian randomization study.",
+   "year": "2012",
+   "journal": "Journal of the American College of Cardiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22648266",
+   "title": "Genetically elevated levels of circulating triglycerides and brachial-ankle pulse wave velocity in a Chinese population.",
+   "year": "2013",
+   "journal": "Journal of human hypertension",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22563304",
+   "title": "The effect of elevated body mass index on ischemic heart disease risk: causal estimates from a Mendelian randomisation approach.",
+   "year": "2012",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22538361",
+   "title": "Multiple genetic variants explain measurable variance in type 2 diabetes-related traits in Pakistanis.",
+   "year": "2012",
+   "journal": "Diabetologia",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22416852",
+   "title": "Association between bilirubin and cardiovascular disease risk factors: using Mendelian randomization to assess causal inference.",
+   "year": "2012",
+   "journal": "BMC cardiovascular disorders",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, N.I.H., Intramural",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "22039354",
+   "title": "Mendelian randomization study of B-type natriuretic peptide and type 2 diabetes: evidence of causal association from population studies.",
+   "year": "2011",
+   "journal": "PLoS medicine",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "20978399",
+   "title": "Mendelian randomization: potential use of genetics to enable causal inferences regarding HIV-associated biomarkers and outcomes.",
+   "year": "2010",
+   "journal": "Current opinion in HIV and AIDS",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, Non-P.H.S.",
+    "Review"
+   ]
+  },
+  {
+   "pmid": "20018037",
+   "title": "Mendelian randomization in family data.",
+   "year": "2009",
+   "journal": "BMC proceedings",
+   "pubtypes": [
+    "Journal Article"
+   ]
+  },
+  {
+   "pmid": "19470880",
+   "title": "Does greater adiposity increase blood pressure and hypertension risk?: Mendelian randomization using the FTO/MC4R genotype.",
+   "year": "2009",
+   "journal": "Hypertension (Dallas, Tex. : 1979)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "19329528",
+   "title": "Relation of age-related cataract with obesity and obesity genes in an Asian population.",
+   "year": "2009",
+   "journal": "American journal of epidemiology",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "18714381",
+   "title": "Does high C-reactive protein concentration increase atherosclerosis? The Whitehall II Study.",
+   "year": "2008",
+   "journal": "PloS one",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, N.I.H., Extramural",
+    "Research Support, Non-U.S. Gov't",
+    "Research Support, U.S. Gov't, P.H.S."
+   ]
+  },
+  {
+   "pmid": "18550552",
+   "title": "Lifetime body mass index and later atherosclerosis risk in young adults: examining causal links using Mendelian randomization in the Cardiovascular Risk in Young Finns study.",
+   "year": "2008",
+   "journal": "European heart journal",
+   "pubtypes": [
+    "Journal Article",
+    "Multicenter Study",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  },
+  {
+   "pmid": "16325697",
+   "title": "C-reactive protein and its role in metabolic syndrome: mendelian randomisation study.",
+   "year": "2005",
+   "journal": "Lancet (London, England)",
+   "pubtypes": [
+    "Journal Article",
+    "Research Support, Non-U.S. Gov't"
+   ]
+  }
+ ]
+}

@@ -372,6 +372,11 @@ def get_risk_profile(internal_code: str, design_primary: str = "") -> dict:
     # cảnh báo thừa, các khớp không có phủ định đứng trước vẫn nâng Full
     # Board như cũ).
     _dp = str(design_primary or "").lower()
+    # 10/12/2026 (YC-06, trọn vòng `cross_sectional_mr`): «ngẫu nhiên Mendel / Mendelian randomization» là thiết kế
+    # QUAN SÁT dùng biến thể di truyền làm biến công cụ — không phân bổ can thiệp; tên thiết kế làm khớp «ngẫu nhiên» và
+    # «randomiz» ⇒ đề tài chỉ dùng thống kê tóm tắt công bố bị đẩy lên Toàn Hội đồng như RCT. Bỏ đúng tên thiết kế
+    # trước khi dò; mọi tín hiệu can thiệp/thuốc khác trong cùng mô tả vẫn nâng mức như cũ.
+    _dp = re.sub(r"ngẫu nhiên mendel|mendelian randomi[sz]ation", " ", _dp)
     _NEGATION_WORDS = ("không có", "không phải", "chưa có", "không dùng", "no ")
     text_suggests_rct = False
     for kw in _RCT_TEXT_SIGNALS:

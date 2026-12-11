@@ -189,16 +189,16 @@
    "ma": "CC-K17-TEN-TK",
    "chot": "[chuỗi ca] K17 STROBE 4 nhận «chuỗi ca (case series)» là tên thiết kế",
    "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
-   "cu": "                                         r\"chuỗi ca|case[\\s–-]*series\"),",
-   "moi": "                                         r\"(?!x)x\"),",
+   "cu": "                                         r\"chuỗi ca|case[\\s–-]*series|\"",
+   "moi": "                                         r\"(?!x)x|\"",
    "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
   },
   {
    "ma": "CC-K18-TEN-TK",
    "chot": "[chuỗi ca] K18 (bản thảo) nhận «chuỗi ca» là tên thiết kế",
    "tep": "tools/tieu_chi_ban_thao.py",
-   "cu": "               r\"chuỗi ca|case[\\s–-]*series\")",
-   "moi": "               r\"(?!x)x\")",
+   "cu": "               r\"chuỗi ca|case[\\s–-]*series|\"",
+   "moi": "               r\"(?!x)x|\"",
    "test": "tests/test_chuoi_ca_tron_vong_20261208.py"
   },
   {
