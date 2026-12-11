@@ -68,9 +68,17 @@ def test_chia_tu_choi_ma_trung_va_so_manh_sai():
         CM.chia(_ds({"a": 1}), 0)
 
 
-def test_chia_so_that_bon_manh_phu_kin_va_can_doi():
+def _so_manh_workflow() -> int:
+    """Số mảnh của ma trận workflow dot-bien (11/12/2026: bác sĩ duyệt «A — 6 mảnh») — test chia sổ thật đọc từ đây
+    để không lệch với CI."""
+    yaml = pytest.importorskip("yaml")
+    wf = yaml.safe_load((GOC / ".github/workflows/dot-bien-dinh-ky.yml").read_text(encoding="utf-8"))
+    return len(wf["jobs"]["manh"]["strategy"]["matrix"]["manh"])
+
+
+def test_chia_so_that_theo_so_manh_workflow_phu_kin_va_can_doi():
     ds = KDB.doc_so(GOC)
-    manh = CM.chia(ds, 4)
+    manh = CM.chia(ds, _so_manh_workflow())
     _kiem_bat_bien(ds, manh)
     chi_phi = {}
     for m in ds:
@@ -116,6 +124,8 @@ def test_workflow_lay_so_manh_tu_ma_tran_va_gom_ket_qua():
     assert "tools/chia_manh_dot_bien.py" in tr["pull_request"]["paths"]
     manh = wf["jobs"]["manh"]
     assert manh["strategy"]["fail-fast"] is False and len(manh["strategy"]["matrix"]["manh"]) >= 2
+    # 11/12/2026 (bác sĩ «A — 6 mảnh»): ma trận là 1…N liên tiếp (tên job «mảnh k» khớp chỉ số), N = 6, trần 60 phút
+    assert manh["strategy"]["matrix"]["manh"] == list(range(1, 7)) and manh["timeout-minutes"] == 60
     lenh = [s["run"] for s in manh["steps"] if "kiem_dot_bien_dinh_ky.py" in str(s.get("run", ""))]
     assert len(lenh) == 1
     dong = [d.strip() for d in lenh[0].splitlines() if d.strip() and not d.strip().startswith("#")]

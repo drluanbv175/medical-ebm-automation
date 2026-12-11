@@ -8,6 +8,10 @@ name: dot-bien-dinh-ky
 # Chia sổ thành 4 mảnh chạy song song theo tệp test (tools/chia_manh_dot_bien.py: hợp các mảnh = cả sổ, mảnh rỗng ⇒
 # ĐỎ). Số mảnh lấy từ chính ma trận (strategy.job-total) nên thêm/bớt mảnh không thể bỏ sót phần nào của sổ. Job
 # «dot-bien» gom kết quả: một mảnh đỏ/huỷ/bỏ qua ⇒ ĐỎ.
+#
+# 11/12/2026 — bác sĩ duyệt «A — 6 mảnh»: sổ ~3700 mã chia 4 mảnh (~920 mã/mảnh) chạm trần 60 phút — lượt PR #607
+# (head 37eec464) mảnh 1 bị HUỶ ở phút 60 khi đã bắt 891/922 đột biến, không đột biến nào sống sót. Tăng lên 6 mảnh
+# (~615 mã/mảnh); trần mỗi mảnh giữ 60 phút.
 
 on:
   schedule:
@@ -30,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        manh: [1, 2, 3, 4]
+        manh: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
