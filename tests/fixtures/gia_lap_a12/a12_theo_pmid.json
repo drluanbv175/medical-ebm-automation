@@ -768,6 +768,13 @@
    ],
    "source": "pubmed"
   },
+  "30178033": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "30224653": {
    "status": "ok",
    "sources_tried": [
@@ -888,6 +895,13 @@
    "source": "pubmed"
   },
   "32877652": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "33038124": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -3999,6 +4013,27 @@
    "issue": "11",
    "pages": "1999-2014"
   },
+  "30178033": {
+   "status": "resolved",
+   "title": "PRISMA Extension for Scoping Reviews (PRISMA-ScR): Checklist and Explanation.",
+   "authors": "Tricco AC, Lillie E, Zarin W, O'Brien KK, Colquhoun H",
+   "journal": "Annals of internal medicine",
+   "year": "2018",
+   "doi": "10.7326/M18-0850",
+   "n_authors": 28,
+   "authors_6": [
+    "Tricco AC",
+    "Lillie E",
+    "Zarin W",
+    "O'Brien KK",
+    "Colquhoun H",
+    "Levac D"
+   ],
+   "journal_abbr": "Ann Intern Med",
+   "volume": "169",
+   "issue": "7",
+   "pages": "467-473"
+  },
   "30224653": {
    "status": "resolved",
    "title": "Genetic analysis of over 1 million people identifies 535 new loci associated with blood pressure traits.",
@@ -4320,6 +4355,27 @@
    "volume": "396",
    "issue": "10254",
    "pages": "819-829"
+  },
+  "33038124": {
+   "status": "resolved",
+   "title": "Updated methodological guidance for the conduct of scoping reviews.",
+   "authors": "Peters MDJ, Marnie C, Tricco AC, Pollock D, Munn Z",
+   "journal": "JBI evidence synthesis",
+   "year": "2020",
+   "doi": "10.11124/JBIES-20-00167",
+   "n_authors": 9,
+   "authors_6": [
+    "Peters MDJ",
+    "Marnie C",
+    "Tricco AC",
+    "Pollock D",
+    "Munn Z",
+    "Alexander L"
+   ],
+   "journal_abbr": "JBI Evid Synth",
+   "volume": "18",
+   "issue": "10",
+   "pages": "2119-2126"
   },
   "33038125": {
    "status": "resolved",

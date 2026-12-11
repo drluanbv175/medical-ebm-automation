@@ -1030,15 +1030,18 @@ def loi_k17(md: str, thiet_ke: str, bien_the: Optional[str] = None) -> List[str]
 
 def loi_k9(out_dir: Path, md: str, thiet_ke: str) -> List[str]:
     """K9 — biểu bảng của chương «Dự kiến kết quả» (luật và chuẩn ở `khung_bieu_bang`)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
     import khung_bieu_bang as KBB  # noqa: PLC0415
 
+    bt = ""
     try:
         meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
         mt = ((meta.get("gate_params") or {}).get("G1") or {}).get("objectives") or []
         so_mt = len([x for x in (mt if isinstance(mt, list) else [mt]) if str(x).strip()])
+        bt = str(BTTK.khoi(meta).get("ma") or "")
     except (OSError, ValueError, AttributeError):
         so_mt = 0
-    return KBB.kiem_bieu_bang(md, thiet_ke, so_mt, goc=Path(out_dir))
+    return KBB.kiem_bieu_bang(md, thiet_ke, so_mt, goc=Path(out_dir), bien_the=bt)
 
 
 def canh_bao_k17(out_dir: Path, study: str) -> List[str]:

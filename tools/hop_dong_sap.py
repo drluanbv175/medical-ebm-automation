@@ -262,6 +262,11 @@ HO_SAP = (
     # lọt vào thì script hồi quy kết cục theo phơi nhiễm quan sát (nhiễu, nhân quả ngược — đúng điều ngẫu nhiên Mendel
     # tránh) vẫn qua G6-AUTO-09. Dò bằng `_MR_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("mr", ("ngau nhien mendel", "mendelian randomization", "mr-egger", "ivw", "trung vi co trong so")),
+    # BẢN ĐỒ CHỨNG CỨ (11/12/2026, YC-06 — biến thể scoping_review) — họ RIÊNG và ĐỘC QUYỀN: khối lập bản đồ nhắc «tỷ
+    # lệ + KTC Wilson» (ước lượng tỷ lệ), «không gộp hiệu ứng/không phân tích gộp» (meta) — để các họ đó lọt vào thì
+    # script gộp hiệu ứng (sai mục đích tổng quan phạm vi — Peters 2020, PMID 33038124) vẫn qua G6-AUTO-09. Dò bằng
+    # `_BAN_DO_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("ban_do", ("ban do chung cu", "evidence map", "lap ban do")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -346,11 +351,17 @@ _NPV_MOT_NHANH_NHIEU_GD = re.compile(r"\b(?:ba|bon|3|4|nhieu)\s+giai doan\b|\bth
 #: ngẫu nhiên Mendel — tên thiết kế, MR-Egger hoặc IVW tường minh (đã bỏ dấu, chữ thường). «Biến công cụ» trần KHÔNG
 #: tính (hồi quy biến công cụ của dữ liệu quan sát không di truyền là phương pháp khác).
 _MR_RE = re.compile(r"ngau nhien mendel|mendelian randomi[sz]ation|\bmr-egger\b|\bivw\b")
+_BAN_DO_RE = re.compile(r"ban do chung cu|evidence map(?:ping)?|lap ban do")
 
 
 def _co_mr(sap4: str) -> bool:
     """SAP §4 khai phân tích ngẫu nhiên Mendel: bỏ mọi ô «[…]» chưa điền rồi dò `_MR_RE`."""
     return bool(_MR_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_ban_do(sap4: str) -> bool:
+    """SAP §4 khai lập bản đồ chứng cứ (tổng quan phạm vi): bỏ mọi ô «[…]» chưa điền rồi dò `_BAN_DO_RE`."""
+    return bool(_BAN_DO_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_mot_nhanh(sap4: str) -> bool:
@@ -375,7 +386,7 @@ def ho_mo_hinh(sap4: str) -> set:
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
-                                                    "mot_nhanh", "mr")
+                                                    "mot_nhanh", "mr", "ban_do")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -401,6 +412,11 @@ def ho_mo_hinh(sap4: str) -> set:
     # (ROC, logistic có điều kiện, Cox) ⇒ giữ tập họ cũ.
     if _co_mr(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
         return {"mr"}
+    # 11/12/2026 (YC-06): lập bản đồ chứng cứ là phân tích chính DUY NHẤT của tổng quan phạm vi — «tỷ lệ + KTC Wilson»,
+    # «không gộp hiệu ứng» trong khối là thành phần/khẳng định của cùng bộ máy (`mo_hinh_ban_do`). Có họ chính khác
+    # (ROC, logistic có điều kiện, Cox) ⇒ giữ tập họ cũ.
+    if _co_ban_do(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
+        return {"ban_do"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -959,7 +975,8 @@ _BIEN_BANG_RE = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*)`\s*={1,2}\s*'?([A-Za-z0-9
 
 def muc_sap_bat_buoc(sap_text: str) -> List[Tuple[str, str]]:
     """Phân tích SAP mà đặc tả G6 BẮT BUỘC phải phủ: gạch đầu dòng cấp 1 của §9; mục nhãn đậm là phân tích ở §1/§3/§5/§7
-    (trừ mục ghi «KHÔNG CÓ»)."""
+    (trừ mục ghi «KHÔNG CÓ», và — 11/12/2026, trọn vòng tổng quan phạm vi — mục có giá trị mở đầu bằng «Không áp dụng»:
+    «Nhóm nhỏ tiền định: Không áp dụng — …» không hứa phân tích nào, trước đây G6 phải «chờ làm tay» một mục rỗng)."""
     ra: List[Tuple[str, str]] = []
     for m in _MUC_RE.finditer(unicodedata.normalize("NFC", sap_text or "")):
         so, than = m.group(1), m.group(3)
@@ -970,7 +987,9 @@ def muc_sap_bat_buoc(sap_text: str) -> List[Tuple[str, str]]:
                 ra.append((f"§{so}", dong.strip()))
             elif so in ("1", "3", "5", "7"):
                 nhan = re.match(r"- \*\*(.+?)\*\*", dong)
-                if nhan and _NHAN_PHAN_TICH.search(nhan.group(1)) and "KHÔNG CÓ" not in dong.upper():
+                gia_tri = dong[nhan.end():].lstrip(" :").upper() if nhan else ""
+                if nhan and _NHAN_PHAN_TICH.search(nhan.group(1)) and "KHÔNG CÓ" not in dong.upper() \
+                        and not gia_tri.startswith("KHÔNG ÁP DỤNG"):
                     ra.append((f"§{so}", dong.strip()))
     return ra
 

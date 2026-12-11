@@ -105,6 +105,9 @@ jobs:
           # 10/12/2026 — ngẫu nhiên Mendel hai mẫu (BMI → huyết áp tâm thu, thống kê tóm tắt GWAS): IVW + MR-Egger +
           # trung vị có trọng số kiểm chéo R/SPSS; G3 theo Brion 2013; STROBE-MR 2021
           - { kb: cross_sectional_mr, node: "test_gia_lap_bien_the_kho[cross_sectional_mr]" }
+          # 11/12/2026 — tổng quan phạm vi (lập bản đồ chứng cứ cách định nghĩa nhập viện vì suy tim): số nguồn theo
+          # nhóm, KTC Wilson, bảng chéo + ô trống kiểm chéo R/SPSS; không cỡ mẫu (JBI 2020); PRISMA-ScR 2018
+          - { kb: sr_ma_tong_quan_pham_vi, node: "test_gia_lap_bien_the_kho[sr_ma_tong_quan_pham_vi]" }
           # 17/11/2026 — 8 kịch bản CHÂN THỰC (phiếu nhiều phần, sàng lọc, nhánh, calc, dữ liệu sinh từ từ điển G5) +
           # phép kiểm độ chính xác: ước lượng chính phải tìm lại tham số dùng để sinh dữ liệu (tools/gia_lap_chan_thuc.py)
           - { kb: rct_chan_thuc, node: "test_gia_lap_chan_thuc[rct_chan_thuc]" }

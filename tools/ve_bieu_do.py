@@ -91,6 +91,9 @@ HINH: Dict[str, tuple] = {
     "mr_forest": ("bieu_do_mr.py", "mr-forest", "MR: tỷ số Wald từng SNP + ba ước lượng gộp"),
     "mr_pheu": ("bieu_do_mr.py", "mr-pheu", "MR: phễu tỷ số Wald theo độ chính xác"),
     "mr_bo_tung": ("bieu_do_mr.py", "mr-bo-tung", "MR: IVW bỏ từng SNP"),
+    # 11/12/2026 (YC-06 — tổng quan phạm vi): bản đồ chứng cứ mô tả (PRISMA-ScR mục 21; JBI 2020)
+    "ban_do_nhom": ("bieu_do_ban_do.py", "ban-do-nhom", "bản đồ chứng cứ: tỷ lệ nguồn theo nhóm + KTC 95% Wilson"),
+    "ban_do_cheo": ("bieu_do_ban_do.py", "ban-do-cheo", "bản đồ chứng cứ: bảng chéo hai chiều, ô trống = khoảng trống"),
 }
 
 # 22/11/2026 (kiểm toàn hệ 11 khâu): nhãn RCT trước ghi «CONSORT 2010 (mục 13)» — chuẩn hiện hành là CONSORT 2025
@@ -136,6 +139,12 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "survival": {"chuan": "STROBE/CONSORT với kết cục thời gian đến biến cố",
                  "bat_buoc": ["so_do_luong", "km"], "khuyen_nghi": ["loglog"],
                  "khi_phu_hop": {"cif": "có biến cố cạnh tranh", "forest_uoc_luong": "mô hình Cox đa biến"}},
+    # 11/12/2026 (YC-06): tổng quan phạm vi không gộp hiệu ứng, không bắt buộc đánh giá phê bình ⇒ không đòi forest/rob
+    # của mã chuỗi sr_ma; hình chính là bản đồ chứng cứ (tỷ lệ nguồn theo nhóm + KTC Wilson; bảng chéo khi có chiều 2)
+    "ban_do": {"chuan": "PRISMA-ScR 2018 (mục 17: sơ đồ luồng; Tricco 2018, PMID 30178033) · JBI 2020 (bản đồ chứng cứ "
+                        "— Peters 2020, PMID 33038124)",
+               "bat_buoc": ["so_do_luong", "ban_do_nhom"], "khuyen_nghi": [],
+               "khi_phu_hop": {"ban_do_cheo": "có chiều lập bản đồ thứ hai (bảng chéo, ô trống là khoảng trống)"}},
     # 05/12/2026 (lượt trọn vòng ITS 4): biến thể chuỗi thời gian ngắt quãng (`bien_the_thiet_ke.thiet_ke_hinh`) —
     # không có ước lượng thô/hiệu chỉnh nên không đòi forest_uoc_luong của thuần tập; hình chính là chuỗi thời gian.
     "its": {"chuan": "STROBE/RECORD (13a–b: luồng hồ sơ) · Bernal 2017, PMID 27283160 (luôn vẽ chuỗi quan sát, đường "
@@ -287,6 +296,20 @@ MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
 }
 
 MAU_SO_DO_LUONG["dta_ma"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-DTA dùng cùng các hộp PRISMA 2020
+# 11/12/2026 (YC-06, trọn vòng tổng quan phạm vi): PRISMA-ScR 2018 mục 17 (Tricco 2018, PMID 30178033) — cùng các bước
+# tìm → sàng lọc → đánh giá đủ tiêu chuẩn → đưa vào như PRISMA, nhưng đơn vị là NGUỒN BẰNG CHỨNG (thử nghiệm, nghiên cứu
+# quan sát, tổng quan, hướng dẫn, tài liệu xám), lý do loại theo khung PCC. Trước đây danh mục `ban_do` không có mẫu
+# ⇒ G6 không dựng sổ sàng lọc, «thiếu bắt buộc: so_do_luong» mãi mãi.
+MAU_SO_DO_LUONG["ban_do"] = [
+    ("Bản ghi xác định qua cơ sở dữ liệu và nguồn khác (gồm tài liệu xám)", "chinh", "", ""),
+    ("Loại trước sàng lọc", "loai", "", "Bản ghi trùng: ; Lý do khác: "),
+    ("Bản ghi được sàng lọc", "chinh", "", ""),
+    ("Loại khi sàng lọc tiêu đề/tóm tắt", "loai", "", ""),
+    ("Nguồn tìm toàn văn", "chinh", "", ""),
+    ("Không tìm được toàn văn", "loai", "", ""),
+    ("Nguồn đánh giá đủ tiêu chuẩn", "chinh", "", ""),
+    ("Nguồn bị loại", "loai", "", "Sai quần thể: ; Sai khái niệm: ; Sai bối cảnh: ; Không có dữ liệu cần lập bản đồ: "),
+    ("Nguồn bằng chứng đưa vào tổng quan", "chinh", "", "")]
 # 05/12/2026 (chip «Sửa nhãn sơ đồ luồng của biến thể ITS»): chuỗi thời gian ngắt quãng có khuôn RIÊNG — đơn vị của
 # chuỗi là ĐIỂM THỜI GIAN (tháng/tuần của chuỗi tổng hợp), không phải người hay hồ sơ. Trước đó ITS mượn khuôn thuần
 # tập nên sổ, hình G6 và bản thảo G7 §1 ghi «Hồ sơ trong khung chọn mẫu…» cho 48 tháng của chuỗi. Khuôn: các điểm thời

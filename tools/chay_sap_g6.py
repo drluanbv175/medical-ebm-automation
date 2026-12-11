@@ -200,6 +200,12 @@ THAM_SO = {
     "se_y": ("--se-y", "s"),
     "eaf": ("--eaf", "s"),
     "so_lan_bootstrap": ("--so-lan-bootstrap", "nguyen"),
+    # 11/12/2026 (YC-06 — biến thể scoping_review): BẢN ĐỒ CHỨNG CỨ — mỗi dòng một NGUỒN: cột mã nhóm biểu đồ hoá
+    # (đếm + tỷ lệ + KTC Wilson), tuỳ chọn cột chéo (bảng chéo + ô trống = khoảng trống chứng cứ) và cột nhãn nguồn
+    # (bảng đặc điểm từng nguồn) — `mo_hinh_ban_do.py`; KHÔNG gộp hiệu ứng, KHÔNG kiểm định.
+    "cot": ("--cot", "s"),
+    "cot_cheo": ("--cot-cheo", "s"),
+    "nhan_nguon": ("--nhan-nguon", "s"),
     # 21/11/2026 (khoảng trống hệ nghiên cứu — C1a đề cương 4.5.3): giá trị cấu trúc bộ câu hỏi, EFA nửa 1 + CFA nửa
     # 2, chạy bằng phan_tich_nhan_to_r.py (R psych/lavaan; phương pháp đọc từ SAP đã khoá).
     "phan_tich_nhan_to": ("--phan-tich-nhan-to", "nhan_to"),
@@ -229,7 +235,7 @@ DON_VI_1SD = "1SD"  # đơn vị phơi nhiễm = 1 độ lệch chuẩn trên qu
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")  # gộp: ước lượng báo làm kết quả (độ nhạy SAP §9 hiệu ứng cố định)
 DAC_THU = ("chan_doan", "du_bao", "gop", "dinh_tinh", "kinh_te", "chuoi_thoi_gian",
            "truoc_sau", "do_lap", "canh_tranh", "diem_xu_huong",
-           "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr")  # = phan_tich_thiet_ke_dac_thu.LOAI
+           "nhi_thuc_am", "dong_thuan", "mot_nhanh", "mr", "ban_do")  # = phan_tich_thiet_ke_dac_thu.LOAI
 NHAN_TO = ("efa_cfa",)
 KHOA_NHAN_TO = ("phan_tich_nhan_to", "tang", "thieu", "loc")
 KHOA_PLS = ("pls_sem", "bootstrap_pls", "du_lieu_thieu", "loc")
@@ -1439,6 +1445,16 @@ def _tom_tat_uoc_luong(tom: dict) -> dict:
                 "trung_vi": {"beta": w_["beta"], "ci_95": w_["ci_95"], "p": w_["p"]},
                 "f_tb": dt_["f"]["tb"], "f_min": dt_["f"]["min"], "so_f_duoi_10": dt_["f"]["so_duoi_10"],
                 **({"r2_cong_cu": dt_["r2_cong_cu"]} if "r2_cong_cu" in dt_ else {})}
+        elif loai == "ban_do":  # 11/12/2026 (YC-06): đếm nguồn theo nhóm + KTC Wilson (+ bảng chéo, ô trống)
+            ch = dt_.get("bang_cheo") or {}
+            ra["ban_do"] = {
+                "uoc_luong_chinh": "so_nguon_theo_nhom", "bien": dt_["bien"], "n_nguon": dt_["n_nguon"],
+                "n_thieu": dt_["n_thieu"], "so_nhom": dt_["so_nhom"],
+                "nhom": [{"ma": g["ma"], "nhan": g["nhan"], "n": g["n"], "ty_le": g["ty_le"],
+                          "ci_95": g["ci_95_wilson"]} for g in dt_["nhom"]],
+                "nhom_nhieu_nhat": dt_["nhom_nhieu_nhat"],
+                **({"bien_cheo": ch.get("bien_cheo"), "n_cheo": ch.get("n"), "so_o": ch.get("so_o"),
+                    "so_o_trong": ch.get("so_o_trong")} if ch else {})}
         elif loai == "dinh_tinh":
             ra["dinh_tinh"] = {"so_chu_de": dt_["so_chu_de"], "n": dt_["n_ban_go_bang"]}
             if dt_.get("dong_thuan_hai_nguoi"):  # 22/11/2026: kappa hai người mã hoá (SAP §9 confirmability)
@@ -1848,6 +1864,13 @@ def _ktc(ci) -> str:
     return f" (KTC 95% {_so(ci[0])}–{_so(ci[1])})" if isinstance(ci, (list, tuple)) and len(ci) == 2 else ""
 
 
+def _ktc_pct(ci) -> str:
+    """KTC 95% của một TỶ LỆ (0–1) in theo phần trăm một chữ số thập phân — bản đồ chứng cứ (Wilson)."""
+    if not (isinstance(ci, (list, tuple)) and len(ci) == 2):
+        return ""
+    return f", KTC 95% {_so(100 * ci[0], 1)}–{_so(100 * ci[1], 1)}%"
+
+
 #: (khoá trong uoc_luong, nhãn thước đo, khoá ước lượng, khoá KTC) — thứ tự ưu tiên khi một lượt có nhiều mô hình
 _THUOC_DO_G6 = (("poisson_pr", "PR hiệu chỉnh", "PR_adj", "CI_95"),
                 ("thu_tu", "OR chung hiệu chỉnh", "OR_adj", "CI_95"),
@@ -2008,6 +2031,15 @@ def dinh_dang_uoc_luong(u: dict) -> str:
                 f"{_so(e_.get('chan'), 4)} ({_p(e_.get('p_chan'))}) · trung vị có trọng số "
                 f"{_so(w_.get('beta'))}{_ktc(w_.get('ci_95'))} · F trung bình {_so(x.get('f_tb'), 1)} · Q "
                 f"{_so(i_.get('q'), 1)} ({_p(i_.get('p_q'))})")
+    if u.get("ban_do"):  # 11/12/2026 (YC-06)
+        x = u["ban_do"]
+        nhom = "; ".join(f"{g.get('nhan')} {g.get('n')}/{x.get('n_nguon')} ({_so(100 * (g.get('ty_le') or 0), 1)}%"
+                         f"{_ktc_pct(g.get('ci_95'))})"
+                         for g in x.get("nhom") or [])
+        cheo = (f" · bảng chéo với «{x.get('bien_cheo')}»: {x.get('so_o_trong')}/{x.get('so_o')} ô trống "
+                f"(khoảng trống chứng cứ), n = {x.get('n_cheo')}" if x.get("bien_cheo") else "")
+        return (f"Bản đồ chứng cứ {x.get('n_nguon')} nguồn theo «{x.get('bien')}» ({x.get('so_nhom')} nhóm; "
+                f"{x.get('n_thieu')} nguồn thiếu mã): {nhom}{cheo} — mô tả, không gộp hiệu ứng")
     if u.get("pls_sem"):
         x = u["pls_sem"]
         return "PLS-SEM: " + "; ".join(f"{str(d.get('duong_dan')).replace(' -> ', ' → ')} β {_so(d.get('he_so'))}"

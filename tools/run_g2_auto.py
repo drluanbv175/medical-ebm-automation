@@ -1337,6 +1337,13 @@ def generate_g2_full_package(
     # 23/11/2026 (K11): văn bản tiếng Việt in N nhóm nghìn kiểu Việt («25.462»); bản đăng ký JSON giữ số nguyên
     n_display = QDSK.viet_so(n_adjusted) if n_adjusted and n_adjusted > 0 else "[CẦN — chờ kết quả G3]"
     n_display_inline = QDSK.viet_so(n_adjusted) if n_adjusted and n_adjusted > 0 else "[CẦN — từ G3]"
+    # 11/12/2026 (YC-06, trọn vòng tổng quan phạm vi): biến thể KHÔNG tính cỡ mẫu (sổ biến thể — một nguồn với G3/G4/G7)
+    # ⇒ nói thẳng lý do; ô «[CẦN — chờ kết quả G3]» từng hỏi điều G3 đã chốt là không có, hai lần trong cùng gói
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    _ly_kcm = BTTK.ly_do_khong_co_mau(meta)
+    if _ly_kcm and not (n_adjusted and n_adjusted > 0):
+        n_display = n_display_inline = "Không áp dụng — " + _ly_kcm.split("—", 1)[-1].strip()
 
     # SỬA 2026-07-17 (bình duyệt agent `dao-duc-dang-ky` cho đề tài hài lòng
     # bệnh nhân C1a phát hiện thật): ICF trước đây LUÔN in sẵn "Bước 3: ví dụ

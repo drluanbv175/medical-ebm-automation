@@ -326,6 +326,9 @@ _HO_SCRIPT = (
     # TRƯỚC linear: hồi quy `lm(` của kết cục theo phơi nhiễm quan sát không phải ngẫu nhiên Mendel.
     ("mr", re.compile(r"\bmr_hai_mau\s*\(|\bmr_ivw\s*\(|\bmr_egger\w*\s*\(|\bmr_weighted_median\s*\("
                       r"|\bmr_median\s*\(|\bTwoSampleMR::mr\s*\(")),
+    # 11/12/2026 (YC-06): BẢN ĐỒ CHỨNG CỨ — hàm dùng chung của hệ `ban_do_chung_cu(` (00_setup.R: đếm nguồn theo nhóm,
+    # KTC Wilson, bảng chéo + ô trống). `metagen(`/`rma(` (gộp hiệu ứng) hay `binom.test(` trần KHÔNG qua.
+    ("ban_do", re.compile(r"\bban_do_chung_cu\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -645,7 +648,8 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
                "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
                "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
-               "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"}}
+               "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"},
+               "ban_do": {"ban_do"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

@@ -961,8 +961,9 @@ def load_checkpoint(path):
             return json.load(f)
     return {}
 
-def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False):
-    """Kiểm guardrail R1-R7 cho G3."""
+def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False, khong_co_mau=False):
+    """Kiểm guardrail R1-R7 cho G3. `khong_co_mau` (11/12/2026): biến thể KHÔNG có cỡ mẫu theo sổ biến thể (tổng quan
+    phạm vi) — A4 chỉ còn MỘT ô người chốt (xác nhận lý do), không có effect size/bỏ cuộc để xin ⇒ R6 cần ≥ 1 ô."""
     errors, warnings = [], []
     # R1 — Không bịa PMID
     if re.search(r'PMID:\d{8}(?!\d)', artifact):
@@ -1019,7 +1020,7 @@ def guardrail_check(artifact, n_adjusted, effect_val, missing_sd=False):
     # không phản ánh đúng tiến độ; đánh giá hoàn thiện ĐÚNG đã có sẵn ở
     # g3_quality_gate.py (G3-HUMAN-01..07).
     can_count = len(re.findall(r'\[CẦN', artifact))
-    if can_count < 3:
+    if can_count < (1 if khong_co_mau else 3):
         errors.append(f"R6 🔴 Quá ít trường [CẦN...] ({can_count})")
     else:
         warnings.append(f"R6 ✅ {can_count}+ trường [CẦN...] đã gắn nhãn")
@@ -1090,7 +1091,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                       hypothesis_type="superiority", nguon_tham_so=None, nguon_hieu_qua=None,
                       outcome_direction=None, margin=None, precision=0.05, prevalence=None, n_benh=None,
                       n_khong_benh=None, population_n=None, icc=None, cluster_size=None, cluster_cv=None, nguon_mo_ta=None,
-                      luc_phu=None, bien_the=None):
+                      luc_phu=None, bien_the=None, ly_do_khong_co_mau=None):
     """Sinh A4 — Kế hoạch cỡ mẫu.
 
     VÁ 04/10/2026 (soát từng cổng, G3-08): cột «Nguồn» in theo XUẤT XỨ THẬT của từng tham số (CLI / study_meta / đặc
@@ -1121,7 +1122,14 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
     # MỌI thiết kế trước đây sẽ sai/gây nhầm lẫn cho hypothesis_type khác
     # superiority.
     _alpha_sidedness = "one-sided" if hypothesis_type == "non_inferiority" else "two-sided"
-    if khong_dung_power:
+    if ly_do_khong_co_mau:
+        # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): biến thể không gộp hiệu ứng ⇒ KHÔNG có cỡ mẫu (lý do của sổ
+        # biến thể). Bản cũ in khung RIS/TSA, «Effect size [CẦN BÁC SĨ ẤN ĐỊNH]», «cỡ mẫu = [CẦN EFFECT SIZE]» và hai ô
+        # xin effect size/bỏ cuộc — xin thứ không tồn tại, và khối PHẦN 4 dán vào đề cương nộp mang ô trống.
+        _hang_gia_thuyet = "| Khung cỡ mẫu | Không tính cỡ mẫu (biến thể không gộp hiệu ứng) | Sổ biến thể thiết kế |"
+        _hang_alpha = "| Kiểm định giả thuyết | Không áp dụng cho thiết kế này | Theo thiết kế |"
+        _hang_luc = []
+    elif khong_dung_power:
         _hang_gia_thuyet = ("| Khung cỡ mẫu | " + KHUNG_CO_MAU_THAY_THE.get(design_code, "khung thay thế") +
                             " | Theo thiết kế |")
         _hang_alpha = "| Kiểm định giả thuyết | Không áp dụng cho thiết kế này | Theo thiết kế |"
@@ -1149,7 +1157,9 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         _hang_gia_thuyet,
         _hang_alpha,
         *_hang_luc,
-        ("| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |"
+        ("| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | không có người tham gia — đơn vị là nguồn bằng chứng |"
+         if ly_do_khong_co_mau else
+         "| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |"
          if diem_tg else
          f"| Tỷ lệ {'không trả lời' if mo_ta_chinh_xac else 'bỏ cuộc'} dự kiến | {int(dropout*100)}% | "
          "[CẦN BÁC SĨ XÁC NHẬN] |"),
@@ -1194,6 +1204,8 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                 lines.append(f"| Độ lệch chuẩn (SD) kết cục | {sd:.2f} | [CẦN XÁC NHẬN — từ y văn/pilot] |")
             else:
                 lines.append("| Độ lệch chuẩn (SD) kết cục | **[CẦN BÁC SĨ ẤN ĐỊNH]** | Không thể tự trích từ abstract |")
+    elif ly_do_khong_co_mau:
+        lines.append("| Effect size | không áp dụng | không ước lượng hiệu ứng — lập bản đồ mô tả |")
     else:
         lines += [
             "| Effect size | **[CẦN BÁC SĨ ẤN ĐỊNH]** | Không tìm được từ G0 |",
@@ -1406,7 +1418,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
         "## PHẦN 4 — KHỐI CỠ MẪU (dán vào đề cương)",
         "",
         "```",
-        f"Cỡ mẫu được tính theo {formula_used}.",
+        f"Không tính cỡ mẫu: {ly_do_khong_co_mau}" if ly_do_khong_co_mau else f"Cỡ mẫu được tính theo {formula_used}.",
     ]
     # SỬA 2026-07-29 (phát hiện qua kiểm định độc lập, HIGH): dòng "α = ...,
     # lực thống kê ..." trước đây in VÔ ĐIỀU KIỆN cho MỌI thiết kế, kể cả
@@ -1462,7 +1474,7 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
                          f"{nguon_mo_ta.get('effect_source') or '[CẦN PMID/DOI/MCID]'}),")
             lines.append(f"cần {n_per_group} người mỗi nhóm (N tổng = {n_total}).")
             lines.append(f"Tính thêm {int(dropout*100)}% bỏ cuộc dự kiến, cỡ mẫu cuối = {n_adjusted} người.")
-    else:
+    elif not ly_do_khong_co_mau:
         lines.append("cỡ mẫu = [CẦN EFFECT SIZE từ bác sĩ].")
     if confirmed_n is not None:
         lines.append(
@@ -1499,7 +1511,10 @@ def generate_artifact(study, topic, design_code, design_primary, alpha, power, e
     tieu_chi_g3 = (["- [ ] Bác sĩ xác nhận tỷ lệ dự kiến p và sai số cho phép d (nguồn: PMID/DOI hoặc pilot) "
                     "[CẦN BÁC SĨ]"] if mo_ta_chinh_xac
                    else ["- [ ] Bác sĩ xác nhận effect size (nguồn: PMID/DOI) [CẦN BÁC SĨ]"])
-    if diem_tg:
+    if ly_do_khong_co_mau:
+        tieu_chi_g3 = ["- [ ] Thống kê viên/chủ nhiệm xác nhận KHÔNG tính cỡ mẫu theo lý do của sổ biến thể "
+                       "(ghi cùng lý do ở gate_params.G3.confirmed_n_method) [CẦN BÁC SĨ]"]
+    elif diem_tg:
         tieu_chi_g3.append("- [ ] Bác sĩ xác nhận độ lệch chuẩn sai số và tự tương quan ρ của chuỗi (nguồn: chuỗi lịch "
                            "sử/PMID/DOI) [CẦN BÁC SĨ]")
     else:
@@ -2027,6 +2042,7 @@ def main():
     # đã viết riêng cho 2 thiết kế này. Kiểm design_code == sr_ma/prediction
     # TRƯỚC, không phụ thuộc effect_val còn hay không.
     ris_khoi = None
+    _ly_do_kcm = None  # 11/12/2026: lý do biến thể KHÔNG có cỡ mẫu (chỉ nhánh sr_ma gán)
     if design_code == "sr_ma":
         # THÊM 2026-07-06: sr_ma là nhánh G1 gán THƯỜNG GẶP (topic có ≥2
         # RCT chưa có SR/MA, hoặc câu hỏi tường minh yêu cầu tổng quan)
@@ -2047,8 +2063,15 @@ def main():
             "Dùng phần mềm TSA (Copenhagen Trial Unit) hoặc metafor::power. "
             "Bác sĩ/thống kê viên tính RIS sau bước trích xuất, KHÔNG bịa N ở đây.]"
         )
-        print("  ⚠️  design=sr_ma → cần RIS/TSA (không phải công thức 1 nghiên cứu) "
-              "— KHÔNG bịa số, xem hướng dẫn trong artifact A4")
+        # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): biến thể KHÔNG gộp hiệu ứng (scoping_review) ⇒ không có
+        # ước lượng nào cần lực; RIS/TSA sai mục đích. Lý do của sổ biến thể thay ô [CẦN …] (không bịa N).
+        _ly_do_kcm = BTTK.ly_do_khong_co_mau(_study_meta)
+        if _ly_do_kcm:
+            formula_used = _ly_do_kcm
+            print(f"  ℹ️  biến thể {BTTK.khoi(_study_meta).get('ma')} → {_ly_do_kcm}")
+        else:
+            print("  ⚠️  design=sr_ma → cần RIS/TSA (không phải công thức 1 nghiên cứu) "
+                  "— KHÔNG bịa số, xem hướng dẫn trong artifact A4")
         # 22/11/2026: tham số RIS CÓ CẤU TRÚC do thống kê viên ghim (gate_params.G3: p0 = tỷ lệ biến cố nhóm chứng,
         # power, ris_giam_nguy_co_tuong_doi, ris_d2) ⇒ máy TÍNH LẠI RIS và đối chiếu N đã chốt. Đo thật: checkpoint
         # G3 tổng quan gộp ghi lực 0,8 · p0 0,3 MẶC ĐỊNH MÁY trong khi đề cương và lời chốt ghi lực 90% · p_chứng 3%.
@@ -2060,7 +2083,8 @@ def main():
         def _cua_nguoi(k):
             return not str(nguon_tham_so.get(k) or "").startswith("mặc định")
 
-        if args.p0 is not None and _rrr is not None and _d2 is not None and _cua_nguoi("p0") and _cua_nguoi("power"):
+        if (not _ly_do_kcm and args.p0 is not None and _rrr is not None and _d2 is not None and _cua_nguoi("p0")
+                and _cua_nguoi("power")):
             _ris = tinh_ris(args.p0, _rrr, alpha, power, _d2)
             _lech = abs(_ris - args.confirmed_n) / _ris if args.confirmed_n else None
             ris_khoi = {"p_chung": args.p0, "giam_nguy_co_tuong_doi": _rrr, "alpha": alpha, "power": power,
@@ -2215,14 +2239,14 @@ def main():
         n_khong_benh=n_khong_benh, population_n=args.population_n, icc=args.icc, cluster_size=args.cluster_size,
         cluster_cv=args.cluster_cv,
         nguon_mo_ta={k: _g3_pinned.get(k) for k in ("effect_source", "prevalence_source", "margin_source")},
-        luc_phu=luc_phu, bien_the=(bien_the_g3 or {}).get("ket_qua"),
+        luc_phu=luc_phu, bien_the=(bien_the_g3 or {}).get("ket_qua"), ly_do_khong_co_mau=_ly_do_kcm,
     )
     md_path = out_dir / f"G3_A4_SAMPLE_SIZE_{study}.md"
     md_path.write_text(artifact, encoding="utf-8", newline="\n")
     print(f"  → Lưu: {md_path} ({len(artifact)//1000}KB)")
 
     print("🛡️  Bước 5/6: Kiểm guardrail R1-R7...")
-    errors, warnings = guardrail_check(artifact, n_adjusted, effect_val, missing_sd)
+    errors, warnings = guardrail_check(artifact, n_adjusted, effect_val, missing_sd, khong_co_mau=bool(_ly_do_kcm))
     for w in warnings:
         print(f"  {w}")
     for e in errors:
@@ -2252,8 +2276,10 @@ def main():
     # thật, khác bản chất so với D1 nhưng phát hiện được khi vá D1). Nay: đã
     # CHỐT --confirmed-n → PASS (dùng N đã chốt); CHƯA chốt → vẫn BLOCKED,
     # nhưng thông báo đúng (xem nhánh needs_input bên dưới).
+    # 11/12/2026: biến thể KHÔNG có cỡ mẫu theo sổ biến thể (tổng quan phạm vi) — N = 0 không phải «lõi rỗng chờ
+    # người tính»; lý do là của sổ biến thể và người chốt vẫn phải ghi cùng lý do (G3-AUTO-04 · G3-HUMAN-06).
     core_is_empty = (n_adjusted <= 0) and not (
-        design_code in N_NOT_APPLICABLE_DESIGNS and args.confirmed_n is not None
+        design_code in N_NOT_APPLICABLE_DESIGNS and (args.confirmed_n is not None or _ly_do_kcm)
     )
     core = GC.core_value("n_adjusted", n_adjusted, is_empty=core_is_empty)
     need = None

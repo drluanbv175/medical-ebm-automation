@@ -401,6 +401,34 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             MT.ve_cot_ktc(dong, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="giai_doan",
                           ktc="clopper-pearson", ngon_ngu=ngon_ngu,
                           nhan_bien="Tỷ lệ đáp ứng" if vi else "Response rate")
+        elif dac_thu == "ban_do" and vai in ("chinh", "nhom_con"):
+            # 11/12/2026 (YC-06 — trọn vòng scoping_review): CÙNG tập nguồn của lượt G6 (mọi nguồn; thiếu mã tự loại
+            # khỏi mẫu số) và CÙNG `mo_hinh_ban_do.phan_tich` ⇒ số nguồn, tỷ lệ, KTC Wilson và ô trống trên hình trùng
+            # bảng G6. Lượt độ nhạy (bỏ tài liệu xám…) cùng phép đếm — không vẽ lại.
+            import bieu_do_ban_do as BBD  # noqa: PLC0415
+            import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+            c1, c2 = ts["cot"], ts.get("cot_cheo") or None
+            cot = [c1, *([c2] if c2 else [])]
+            hang = nap(study, cot, loc)[cot].to_dict("records")
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            kq = MBD.phan_tich(hang, c1, c2, (tu_dien.get(c1) or {}).get("ma") or None,
+                               ((tu_dien.get(c2) or {}).get("ma") or None) if c2 else None)
+            vi = ngon_ngu == "vi"
+            n1 = str((tu_dien.get(c1) or {}).get("nhan") or c1)
+            BBD.ve_nhom(kq, _them("ban-do-nhom", (
+                f"Phân bố {kq['n_nguon']} nguồn theo {n1} ({kq['n_thieu']} nguồn thiếu mã), tỷ lệ và KTC 95% Wilson — "
+                "mô tả, không gộp hiệu ứng") if vi else (
+                f"Distribution of {kq['n_nguon']} sources by {n1} ({kq['n_thieu']} missing), share and Wilson 95% CI — "
+                "descriptive, no pooling")), ngon_ngu)
+            if c2:
+                n2 = str((tu_dien.get(c2) or {}).get("nhan") or c2)
+                bc = kq["bang_cheo"]
+                BBD.ve_cheo(kq, _them("ban-do-cheo", (
+                    f"Bản đồ chứng cứ {n1} × {n2} ({bc['n']} nguồn đủ hai mã); {bc['so_o_trong']}/{bc['so_o']} ô không "
+                    "có nguồn (khoảng trống chứng cứ trong mẫu đã tìm)") if vi else (
+                    f"Evidence map {n1} × {n2} ({bc['n']} sources with both codes); {bc['so_o_trong']}/{bc['so_o']} "
+                    "empty cells (evidence gaps in the retrieved sample)")), ngon_ngu)
         elif dac_thu == "mr" and vai == "chinh":
             # 10/12/2026 (YC-06 — trọn vòng mendelian_randomization): CÙNG tập SNP của lượt G6 (đủ năm cột) và CÙNG
             # `mo_hinh_mr.phan_tich` (bootstrap cùng số lần, cùng hạt giống) ⇒ mọi số trên hình trùng bảng G6. Bốn hình

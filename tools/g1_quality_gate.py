@@ -1620,6 +1620,10 @@ def evaluate_g1_quality(
 
     reporting = str(design.get("reporting_standard") or "")
     expected_tokens = _REPORTING_TOKENS.get(internal, ())
+    # 11/12/2026 (YC-06): biến thể THAY chuẩn chính (tổng quan phạm vi ⇒ PRISMA-ScR 2018) — đòi đúng chuẩn của biến thể
+    _chuan_bt = S.chuan_chinh_theo_bien_the(internal, gp_all.get("G1") if isinstance(gp_all.get("G1"), Mapping) else {})
+    if _chuan_bt:
+        expected_tokens = (_chuan_bt,)
     reporting_ok = bool(expected_tokens) and all(
         token.casefold() in reporting.casefold() for token in expected_tokens
     )
