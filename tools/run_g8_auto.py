@@ -1042,6 +1042,29 @@ _MUC_KHAI_BAO = (
 )
 
 
+def _bang_kiem_bien_the_g8(design_code: str, gates: dict, manuscript_text: str):
+    """(tên chuẩn, mục [(tên, mã, mô tả)], {mã: ☑/☐}) khi chuẩn báo cáo G1 là chuẩn của biến thể THAY chuẩn chính của
+    mã chuỗi (`tieu_chi_ban_thao.THAY_BAI_BAO_BOI_BIEN_THE`); None ⇒ giữ bảng kiểm của mã chuỗi. Dấu = kết quả K18 trên
+    bản thảo: đạt hoặc không áp dụng (mục tuỳ chọn không làm) ⇒ ☑, còn lại ☐ (11/12/2026, YC-06)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415 — nạp trễ
+    import skill_standards as S  # noqa: PLC0415
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    thiet_ke = (gates.get("G1") or {}).get("design") or {}
+    ten = str(thiet_ke.get("reporting_standard") or "").split(" + ")[0].strip() if isinstance(thiet_ke, dict) else ""
+    goc = S.reporting_standards_for(design_code).get("primary", "")
+    if not ten or goc not in TCB.THAY_BAI_BAO_BOI_BIEN_THE.get(ten, ()):
+        return None
+    ma_bt = next((m for m, bt in BTTK.BIEN_THE.items() if any(c[0] == ten for c in bt.get("chuan_bao_cao", ()))), None)
+    tk = S.canonical_design_code(design_code)
+    muc = TCB.danh_sach_muc_ban_thao(ten, tk, ma_bt) or []
+    if not muc:
+        return None
+    kq = TCB.doi_chieu_ban_thao(manuscript_text or "", tk, bien_the=ma_bt).get("ket_qua") or []
+    dau = {r.ma: ("☑" if r.trang_thai in ("dat", "khong_ap_dung") else "☐") for r in kq if r.chuan == ten}
+    return ten, [(m.chu_de or m.tieu_chi, m.ma, m.tieu_chi) for m in muc], {m.ma: dau.get(m.ma, "☐") for m in muc}
+
+
 def build_reporting_checklist(design_code: str, gates: dict, specialist_modules: list = None,
                                hypothesis_type: str = "superiority", margin=None,
                                manuscript_text: str = "") -> dict:
@@ -1063,11 +1086,19 @@ def build_reporting_checklist(design_code: str, gates: dict, specialist_modules:
     std_name, items = DESIGN_CHECKLIST_MAP.get(
         design_code, ("STROBE 2007", STROBE_ITEMS)
     )
+    # 11/12/2026 (YC-06, trọn vòng tổng quan phạm vi): biến thể THAY chuẩn chính (G1 ghi «PRISMA-ScR 2018» —
+    # skill_standards.chuan_chinh_theo_bien_the) ⇒ bảng kiểm của chuẩn biến thể, mỗi mục chấm bằng CHÍNH K18 trên bản
+    # thảo (cùng bộ chấm G7) — bảng PRISMA 2020 với từ khoá đoán mò từng chấm sai thiết kế và khai sai chuẩn
+    bien_the_k18 = _bang_kiem_bien_the_g8(design_code, gates, manuscript_text)
+    if bien_the_k18:
+        std_name, items, k18_dau = bien_the_k18
+    else:
+        k18_dau = {}
 
     checked = 0
     rows = []
     for item_name, item_num, item_desc in items:
-        mark = _item_auto_check(item_name, gates, design_code, manuscript_text)
+        mark = k18_dau.get(item_num) or _item_auto_check(item_name, gates, design_code, manuscript_text)
         if mark == "☑":
             checked += 1
         rows.append({

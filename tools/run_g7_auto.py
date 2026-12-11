@@ -2112,6 +2112,8 @@ def _khoi_dac_thu_g6(loai: Any, kq: Any, nguon: str, chinh: Optional[str] = None
         ra += _khoi_mot_nhanh_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mot_nhanh" else "", tom)
     elif loai == "mr":  # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — IVW + MR-Egger + trung vị có trọng số
         ra += _khoi_mr_g6(kq, nguon, f" — {nhan[0]}" if chinh == "mr" else "", tom)
+    elif loai == "ban_do":  # 11/12/2026 (YC-06): tổng quan phạm vi — bản đồ chứng cứ (đếm mô tả, không gộp)
+        ra += _khoi_ban_do_g6(kq, nguon, f" — {nhan[0]}" if chinh == "ban_do" else "", tom)
     else:
         return []
     return ra + [""]
@@ -2546,6 +2548,43 @@ def _dong_tuong_dong_g7(sap: Optional[dict]) -> list[str]:
     Đặt ngay sau Bảng 1; SAP không có câu ⇒ không in gì."""
     td = str((sap or {}).get("tuong_dong") or "").strip()
     return [f"*Tương đồng ban đầu (SAP §3 đã khoá):* {td[:1].upper() + td[1:]}.  ", ""] if td else []
+
+
+def _khoi_ban_do_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
+    """Bản đồ chứng cứ của tổng quan phạm vi (`phan_tich_thiet_ke_dac_thu.ban_do` = `mo_hinh_ban_do.phan_tich`) —
+    11/12/2026 (YC-06): bảng số nguồn theo nhóm kèm tỷ lệ và KTC 95% Wilson (PRISMA-ScR mục 18 và 21: đặc điểm nguồn và
+    tổng hợp kết quả), bảng chéo hai chiều và danh sách ô KHÔNG có nguồn (khoảng trống chứng cứ — mục 21, tổng hợp
+    theo mục tiêu). Mô tả, không gộp hiệu ứng, không kiểm định. Chỉ chép số nguyên văn của tóm tắt (bộ tự kiểm
+    `kiem_so_trich_g6`); không in mã nhóm (chỉ nhãn từ điển), không tự đổi tỷ lệ sang phần trăm."""
+    N = NHAN_DOI_CHIEU_G6
+    ra = [f"Bản đồ chứng cứ (G6, `{nguon}`){vai}: {_so_g6(kq.get('n_nguon'))} nguồn có mã theo biến "
+          f"`{_mot_dong(kq.get('bien'), 60)}`, {_so_g6(kq.get('n_thieu'))} nguồn thiếu mã (loại khỏi mẫu số); "
+          f"{_mot_dong(kq.get('phuong_phap'), 320)} {N}  ", "",
+          "| Nhóm | Số nguồn | Tỷ lệ | 95% CI (Wilson) |", "|---|---|---|---|"]
+    for g in kq.get("nhom") or []:
+        if isinstance(g, dict):
+            ra.append(f"| {_mot_dong(g.get('nhan'), 120)} | {_so_g6(g.get('n'))} | {_so_g6(g.get('ty_le'))} | "
+                      f"{_ci_g6(g.get('ci_95_wilson'))} |")
+    ch = kq.get("bang_cheo") if isinstance(kq.get("bang_cheo"), dict) else {}
+    if ch.get("o"):
+        ra += ["", f"*Bản đồ hai chiều theo `{_mot_dong(ch.get('bien_cheo'), 60)}` "
+                   f"({_so_g6(ch.get('n'))} nguồn đủ hai mã):*  ", "",
+               "| | " + " | ".join(_mot_dong(x, 60) for x in ch.get("nhan_cot") or []) + " |",
+               "|---|" + "---|" * len(ch.get("nhan_cot") or [])]
+        for nh, hang in zip(ch.get("nhan_hang") or [], ch.get("o") or []):
+            ra.append(f"| {_mot_dong(nh, 60)} | " + " | ".join(_so_g6(x) for x in hang) + " |")
+        trong = [o for o in ch.get("o_trong") or [] if isinstance(o, dict)]
+        ra += ["", f"Ô không có nguồn: {_so_g6(ch.get('so_o_trong'))}/{_so_g6(ch.get('so_o'))}"
+                   + (" — " + "; ".join(f"{_mot_dong(o.get('nhan_hang'), 60)} × {_mot_dong(o.get('nhan_cot'), 60)}"
+                                        for o in trong) if trong else "")
+                   + ". Ô trống là khoảng trống chứng cứ trong mẫu nguồn đã tìm, không phải bằng chứng «không có tác "
+                     f"dụng» {N}  "]
+    tb = (tom or {}).get("thieu_theo_bien")
+    if isinstance(tb, dict) and tb:
+        ra.append("Dữ liệu thiếu theo từng biến lập bản đồ (G6): "
+                  + " · ".join(f"`{_mot_dong(k, 60)}` thiếu ở {_so_g6(v)} nguồn" for k, v in tb.items()) + f" {N}  ")
+    ra += [f"Cảnh báo của G6: {_mot_dong(c, 220)} {N}  " for c in kq.get("canh_bao") or [] if isinstance(c, str)]
+    return ra
 
 
 def _khoi_mr_g6(kq: dict, nguon: str, vai: str, tom: Optional[dict] = None) -> list[str]:
@@ -3027,6 +3066,15 @@ def _phan_tich_chinh_g6(tt: dict, dac_ta: Optional[dict], sap: Optional[dict] = 
         return "mot_nhanh" if cung else None
     # 10/12/2026 (YC-06 — ngẫu nhiên Mendel hai mẫu): SAP §4 khoá IVW trên năm cột thống kê tóm tắt; tóm tắt phải cùng
     # năm cột và cùng điều kiện lọc với đặc tả vai «chinh» (lượt độ nhạy bỏ SNP yếu ⇒ không gắn nhãn chính)
+    # 11/12/2026 (YC-06 — tổng quan phạm vi): SAP §4 khoá bản đồ chứng cứ trên biến biểu đồ hoá (+ chiều thứ hai);
+    # tóm tắt phải cùng hai biến và cùng điều kiện lọc với đặc tả vai «chinh» (lượt bỏ tài liệu xám ⇒ không nhãn chính)
+    if dac_ta.get("loai_dac_thu") == "ban_do" and tt.get("loai_dac_thu") == "ban_do":
+        dt_bd = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
+        ch = dt_bd.get("bang_cheo") if isinstance(dt_bd.get("bang_cheo"), dict) else {}
+        cung = (str(dt_bd.get("bien")) == str(dac_ta.get("cot"))
+                and str(ch.get("bien_cheo") or "") == str(dac_ta.get("cot_cheo") or "")
+                and str(dt_g6.get("loc") or "") == str(dac_ta.get("loc") or ""))
+        return "ban_do" if cung else None
     if dac_ta.get("loai_dac_thu") == "mr" and tt.get("loai_dac_thu") == "mr":
         dt_mr = tt.get("dac_thu") if isinstance(tt.get("dac_thu"), dict) else {}
         cot = dt_mr.get("cot") if isinstance(dt_mr.get("cot"), dict) else {}
@@ -3268,7 +3316,10 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
     bien_bang1 = _bang1_tu_g6(t1, n_theo_nhom)
     # 22/11/2026 (PRISMA 2020 mục 17): tổng quan–gộp ⇒ Bảng 1 là ĐẶC ĐIỂM TỪNG NGHIÊN CỨU (G6 bang_dac_diem_nghien_cuu),
     # không phải «đặc điểm nền người tham gia» trung bình gộp mọi nghiên cứu của khuôn nghiên cứu gốc
-    bd = tt.get("bang_dac_diem_nghien_cuu") if tt.get("loai_dac_thu") == "gop" else None
+    # 11/12/2026 (YC-06, PRISMA-ScR mục 18): bản đồ chứng cứ của tổng quan phạm vi cũng là một dòng MỖI NGUỒN — trước
+    # đó rơi về «đặc điểm nền người tham gia» theo nhóm, ô trống bị điền nhầm chữ của câu trả lời khác
+    ban_do = tt.get("loai_dac_thu") == "ban_do"
+    bd = tt.get("bang_dac_diem_nghien_cuu") if tt.get("loai_dac_thu") in ("gop", "ban_do") else None
     bang_nc = _bang_dac_diem_nc_g6(bd)
     k_nc: Optional[str] = None
     if isinstance(bd, dict) and bd.get("error"):
@@ -3276,8 +3327,8 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
         bien_bang1, n_theo_nhom = [], None
     elif bang_nc:
         k_nc = _so_g6(bd.get("k")) if isinstance(bd.get("k"), int) else str(len(bd["dong"]))
-        s2 = [f"*Đặc điểm từng nghiên cứu chép nguyên văn từ tóm tắt G6 (`{nguon}`, bang_dac_diem_nghien_cuu); «—» = "
-              f"dữ liệu khoá không ghi* {N}  ", "", *bang_nc, ""]
+        s2 = [f"*Đặc điểm {'đã lập bản đồ của từng nguồn' if ban_do else 'từng nghiên cứu'} chép nguyên văn từ tóm "
+              f"tắt G6 (`{nguon}`, bang_dac_diem_nghien_cuu); «—» = dữ liệu khoá không ghi* {N}  ", "", *bang_nc, ""]
         bien_bang1, n_theo_nhom = [], None
     elif bien_bang1:
         # Thẩm định #277 (V1): tra ô theo khoá nhóm GỐC của G6 (nhãn có khoảng trắng cuối/NFD/«|» từng làm khoá đã chuẩn
@@ -3311,6 +3362,7 @@ def dung_ket_qua_tu_g6(g6: dict, tu_dien: Optional[list] = None, dac_ta_chinh: O
 
     ket = {"da_dung": True, "nguon": nguon, "n_total_txt": _so_g6(tt["n_total"]), "n_theo_nhom": n_theo_nhom,
            "bien_bang1": bien_bang1, "s1": s1, "s2": s2, "s3": s3, "s5": s5, "s5_phu": s5_phu, "k_nghien_cuu": k_nc,
+           "don_vi_nguon": ban_do and bool(k_nc),
            "tom_tat_g6": tt, "van_ban_g6": g6.get("van_ban") or "",
            "nhan_nhom": nhan_nhom}
     lech = kiem_so_trich_g6("\n".join(s1 + s2 + s3 + s5), g6.get("van_ban") or "")
@@ -4027,7 +4079,10 @@ def _khoi_tong_quan_g7(out_dir: Path, study: str, redcap_vars: Optional[list]) -
     # mỗi dữ kiện một đoạn: yếu tố «cùng đoạn» của K18 (PRISMA 8, 11 — số người + độc lập + công cụ/giai đoạn) không
     # được ghép chữ của hai dòng khác nhau (22/11/2026: «RoB 2» của dòng biến trích xuất + «Hai người … độc lập» của dòng
     # chọn nghiên cứu từng làm mục 11 «đạt» khi chưa ai chốt người đánh giá nguy cơ sai lệch)
-    return ["**§3d Nguồn tìm, chọn nghiên cứu, trích xuất và tổng hợp (PRISMA 2020 mục 5–15):**  ",
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    nhan = ("PRISMA-ScR mục 6–14" if BTTK.khong_gop_dinh_luong(_doc_meta_g7(out_dir)) else "PRISMA 2020 mục 5–15")
+    return [f"**§3d Nguồn tìm, chọn nghiên cứu, trích xuất và tổng hợp ({nhan}):**  ",
             *[x for d in dong for x in (d, "")]]
 
 
@@ -5825,6 +5880,26 @@ def _nhan_muc_bien_the(nhan: str) -> str:
     return re.sub(r",?\s*kèm nguồn$", "", nhan.split(":")[0].split("(")[0]).strip()
 
 
+def _ly_do_kcm_g7(out_dir: Path) -> Optional[str]:
+    """Lý do biến thể KHÔNG tính cỡ mẫu (`bien_the_thiet_ke.ly_do_khong_co_mau` — một nguồn với G3/G4; 11/12/2026, YC-06):
+    bản thảo tổng quan phạm vi từng in «§5 Cỡ mẫu: [CẦN CỠ MẪU TỪ G3…]» và «Cỡ mẫu kế hoạch (G3): N = 0»."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    return BTTK.ly_do_khong_co_mau(_doc_meta_g7(out_dir))
+
+
+def _cau_gia_thuyet_g7(out_dir: Path) -> Optional[str]:
+    """Biến thể mô tả không kiểm định (có lý do không tính cỡ mẫu) ⇒ nói thẳng không đặt giả thuyết thống kê — câu
+    «Chúng tôi giả thuyết rằng …» từng nhận lời «Không áp dụng» thành câu sai ngữ pháp (11/12/2026, YC-06)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    meta = _doc_meta_g7(out_dir)
+    if not BTTK.ly_do_khong_co_mau(meta):
+        return None
+    ten = str(BTTK.tra(meta).get("ten") or "thiết kế mô tả")
+    return f"{ten[:1].upper() + ten[1:]} là thiết kế mô tả nên không đặt giả thuyết thống kê."
+
+
 def _khoi_mr_g7(out_dir: Path, meta: dict) -> dict:
     """Ngẫu nhiên Mendel hai mẫu — 10/12/2026, trọn vòng `cat_ngang_mr` (YC-06): bản thảo thiếu STROBE-MR 2021 mục 3,
     4d, 5, 10d, 16b dù G1 đã khai đủ khối biến thể — khuôn của mã chuỗi cắt ngang không có chỗ cho ba giả định biến
@@ -5895,13 +5970,19 @@ def _khoi_tong_quan_bien_the_g7(out_dir: Path, meta: dict, g7: dict) -> dict:
     import bien_the_thiet_ke as BTTK  # noqa: PLC0415
     import hinh_g6 as HG6  # noqa: PLC0415
 
-    ra: dict = {"phuong_phap_3": [], "ket_qua": []}
+    ra: dict = {"phuong_phap_3": [], "ket_qua": [], "gioi_thieu": []}
     ma = BTTK.ma_bien_the(meta)
     bt = BTTK.BIEN_THE.get(ma) or {}
     if "sr_ma" not in bt.get("ma_chuoi", ()):
         return ra
     k = BTTK.khoi(meta)
     chuan = chuan_bien_the_ban_thao("sr_ma", ma)
+    # 11/12/2026 (YC-06, PRISMA-ScR mục 4): câu hỏi theo khung PCC nêu ở mục tiêu (Giới thiệu), không chỉ ở Phương pháp
+    for khoa, nhan in bt.get("muc", ()):
+        if khoa in bt.get("muc_tai_cau_hoi", ()):
+            ra["gioi_thieu"] += [_dong_khai(_nhan_muc_bien_the(nhan), _ha_dau(_gia_tri_chot(k.get(khoa))).rstrip("."),
+                                            _nhan_muc_bien_the(nhan).lower() + " (khối biến thể G1)").replace("*", ""),
+                                 ""]
     ra["phuong_phap_3"] += [f"**§3e Phương pháp riêng của thiết kế — {bt['ten']}:**  ", ""]
     for ten, nguon in chuan:
         ra["phuong_phap_3"] += [f"Báo cáo theo thêm {ten} — chuẩn báo cáo riêng của thiết kế"
@@ -5947,8 +6028,38 @@ def _khoi_tong_quan_bien_the_g7(out_dir: Path, meta: dict, g7: dict) -> dict:
                             _gia_tri_chot(g7.get("review_quality_ratings")).rstrip("."),
                             "mức chất lượng AMSTAR 2/ROBIS của từng tổng quan đưa vào, do người đánh giá khai "
                             "(gate_params.G7.review_quality_ratings)"), ""]
+    if BTTK.khong_gop_dinh_luong(meta):
+        dong += _ket_qua_ban_do_g7(bd, nhan_cot)
     if dong:
         ra["ket_qua"] += ["**Kết quả riêng của thiết kế (" + ", ".join(t for t, _n in chuan) + "):**  ", *dong]
+    return ra
+
+
+def _ket_qua_ban_do_g7(bd: dict, nhan_cot: dict) -> list:
+    """Kết quả riêng của tổng quan phạm vi (11/12/2026, YC-06 — PRISMA-ScR 2018, Tricco 2018, PMID 30178033): mục 17
+    (số nguồn qua từng bước kèm lý do loại — chỉ chỗ đã báo cáo), mục 21 (kết quả lập bản đồ theo câu hỏi và mục tiêu)
+    và mục 27 (nguồn tài trợ của các nguồn đưa vào — ĐẾM từ cột tài trợ của bảng đặc điểm từng nguồn G6, như phân bố
+    nguy cơ sai lệch ở trên; không có cột ⇒ ô [CẦN], máy không suy)."""
+    ra = ["*Số nguồn qua từng bước:* số nguồn được sàng lọc, đánh giá đủ điều kiện và đưa vào ở từng bước, kèm lý do "
+          "loại ở mỗi bước, báo cáo ở §1 Tuyển chọn và sơ đồ luồng của mục hình kết quả.  ", "",
+          "*Kết quả lập bản đồ theo câu hỏi và mục tiêu của tổng quan:* mục tiêu chính ở §3 (bản đồ chứng cứ, bảng chéo, "
+          "ô không có nguồn là khoảng trống chứng cứ), các mục tiêu còn lại ở §4 — mỗi bảng ứng với một mục tiêu và câu "
+          "hỏi đã nêu ở phần Giới thiệu.  ", ""]
+    cot = next((b for b, n in nhan_cot.items() if re.search(r"tài trợ|kinh phí|funding", n, re.I)), None)
+    dem: dict = {}
+    for d in (bd.get("dong") or []) if cot else []:
+        v = ((d or {}).get("gia_tri") or {}).get(cot) if isinstance(d, dict) else None
+        if v not in (None, ""):
+            dem[str(v)] = dem.get(str(v), 0) + 1
+    if dem:
+        ra += ["*Nguồn tài trợ của các nguồn bằng chứng được đưa vào:* "
+               + "; ".join(f"{m} {n}" for m, n in dem.items())
+               + f" trên {sum(dem.values())} nguồn (cột «{nhan_cot[cot]}» của bảng đặc điểm từng nguồn). "
+               f"{NHAN_DOI_CHIEU_G6}  ", ""]
+    else:
+        ra += ["*Nguồn tài trợ của các nguồn bằng chứng được đưa vào:* "
+               + _o_can("nguồn tài trợ của từng nguồn đưa vào (PRISMA-ScR mục 27) — biểu mẫu lập bản đồ chưa có biến "
+                        "tài trợ") + "  ", ""]
     return ra
 
 
@@ -6058,9 +6169,16 @@ def khoi_chuan_bao_cao_g7(out_dir: Path, study: str, design_code: str, redcap_va
                        "công cụ, số người đánh giá và có đánh giá độc lập không")) for x in (d, "")]
         g7 = gp.get("G7") if isinstance(gp.get("G7"), dict) else {}
         po = g1.get("primary_outcome") if isinstance(g1.get("primary_outcome"), dict) else {}
-        ra["ket_qua"] += ["**Nghiên cứu đưa vào tổng hợp và báo cáo không đạt tiêu chí (PRISMA 2020 mục 16b, 17):**  ",
+        # 11/12/2026 (YC-06): tổng quan phạm vi không ước lượng hiệu ứng ⇒ không có mức chắc chắn GRADE để chấm
+        # (PRISMA-ScR bỏ mục 22 của PRISMA 2020 — Tricco 2018, PMID 30178033); ô GRADE từng bị điền chữ không liên quan
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        khong_gop = BTTK.khong_gop_dinh_luong(meta)
+        ra["ket_qua"] += [("**Nguồn bằng chứng đưa vào và báo cáo không đạt tiêu chí (PRISMA-ScR mục 17):**  " if khong_gop
+                           else "**Nghiên cứu đưa vào tổng hợp và báo cáo không đạt tiêu chí (PRISMA 2020 mục 16b, "
+                                "17):**  "),
                           _trich_dan_nc_tong_quan_g7(out_dir), _bao_cao_loai_tong_quan_g7(out_dir), "",
-                          *_muc_chac_chan_tong_quan_g7(g7, _gia_tri_chot(po.get("name")))]
+                          *([] if khong_gop else _muc_chac_chan_tong_quan_g7(g7, _gia_tri_chot(po.get("name"))))]
         # 10/12/2026 (YC-06, PRIOR 2022): biến thể của chuỗi tổng quan — khối phương pháp và kết quả riêng
         for k_, v_ in _khoi_tong_quan_bien_the_g7(out_dir, meta, g7).items():
             ra[k_] += v_
@@ -6145,6 +6263,8 @@ def generate_manuscript(
     hon_hop_cau: Optional[str] = None,
     khoi_chuan: Optional[dict] = None,  # 22/11/2026 chiều: RECORD/STARD/TRIPOD+AI/PRISMA theo thiết kế (`khoi_chuan_bao_cao_g7`)
     don_vi_diem: bool = False,  # 05/12/2026: G3 đếm điểm thời gian của chuỗi (ITS — `don_vi_diem_g3`)
+    ly_do_khong_co_mau: Optional[str] = None,  # 11/12/2026: biến thể không tính cỡ mẫu (tổng quan phạm vi — sổ biến thể)
+    cau_gia_thuyet: Optional[str] = None,  # 11/12/2026: thiết kế mô tả không đặt giả thuyết thống kê (sổ biến thể)
 ) -> str:
     """
     Sinh toàn bộ bản thảo IMRAD skeleton A8.
@@ -6416,11 +6536,15 @@ def generate_manuscript(
             # 22/11/2026: sổ sàng lọc đủ số + khớp số học ⇒ câu STROBE 13a–b / CONSORT 22a–b; không ⇒ ô chờ như cũ
             *(khoi_tuyen_chon or ["[CẦN KẾT QUẢ THẬT] Sàng lọc: N = ___; Đủ tiêu chí: N = ___.  "]),
             *kq6["s1"],
-            f"Cỡ mẫu kế hoạch (G3): N = {n_viet(n_ke_hoach)}.  ",
+            *([] if ly_do_khong_co_mau else [f"Cỡ mẫu kế hoạch (G3): N = {n_viet(n_ke_hoach)}.  "]),
             *([] if khoi_tuyen_chon else ["*Lý do loại trừ chính:* [CẦN KẾT QUẢ THẬT — liệt kê số/lý do]  "]),
             f"*(Xem {flow_label} — sinh từ kết quả thật)*",
             "",
-            *(["**§2 Đặc điểm các nghiên cứu — Bảng 1:**  ",
+            *(["**§2 Đặc điểm các nguồn bằng chứng — Bảng 1:**  ",
+               f"*Bảng 1. Đặc điểm của từng nguồn bằng chứng được đưa vào tổng quan (n = {kq6['k_nghien_cuu']} nguồn — "
+               "G6)*  "]
+              if kq6.get("don_vi_nguon") else
+              ["**§2 Đặc điểm các nghiên cứu — Bảng 1:**  ",
                f"*Bảng 1. Đặc điểm các nghiên cứu được đưa vào tổng hợp (k = {kq6['k_nghien_cuu']} — G6)*  "]
               if kq6.get("k_nghien_cuu") else
               # 05/12/2026 (ITS): đơn vị của Bảng 1 là điểm thời gian của chuỗi, chia theo giai đoạn
@@ -6602,8 +6726,9 @@ def generate_manuscript(
            "(quần thể Việt Nam, hệ thống y tế, gene/lối sống đặc thù…)].  "),
         "",
         "**§3 Mục tiêu và giả thuyết:**  ",
-        f"Nghiên cứu này sử dụng thiết kế {design_primary} nhằm [CẦN câu hỏi PICO chính]. "
-        "Chúng tôi giả thuyết rằng [CẦN nêu chiều hướng kỳ vọng của mối liên quan/hiệu quả].  ",
+        f"Nghiên cứu này sử dụng thiết kế {design_primary} nhằm [CẦN câu hỏi PICO chính]. " + (
+            cau_gia_thuyet or "Chúng tôi giả thuyết rằng [CẦN nêu chiều hướng kỳ vọng của mối liên quan/hiệu quả].")
+        + "  ",
         # 22/11/2026 (CONSORT 2025 mục 7: mục tiêu cụ thể về CẢ lợi ích và tác hại): thử nghiệm có tổn hại định trước ở
         # SAP §15 (`_sap_tom_tat` → «ton_hai») ⇒ nêu mục tiêu mô tả tác hại; SAP chưa định nghĩa ⇒ không nói. Định nghĩa
         # tổn hại (kèm ngưỡng huyết áp ghi «≥ 180/110 mmHg») đã in nguyên chữ SAP ở Phương pháp §3b — Đặt vấn đề chỉ nêu
@@ -6654,7 +6779,8 @@ def generate_manuscript(
         # phương pháp thống kê phù hợp … Cần 0 người tham gia" — vừa khẳng định một
         # việc chưa làm, vừa in ra con số 0 như thể đó là kết quả tính toán.
         (
-            f"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. "
+            f"Không tính cỡ mẫu: {_ha_dau(ly_do_khong_co_mau.split('—', 1)[-1].strip())}.  " if ly_do_khong_co_mau
+            else f"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. "
             f"Cần {_n_nghin(n_adjusted)} {don_vi_n_g7(don_vi_diem)} (chi tiết xem Bảng S1 — G3 checkpoint).  "
             if (formula_used and n_adjusted)
             # 16/11/2026: thiết kế KHÔNG tính N theo lực (tổng quan–gộp, định tính, dự báo) có N PI đã chốt ở G3.
@@ -6855,6 +6981,34 @@ def generate_manuscript(
 CHUAN_K18_BANG_KIEM = {"rct": "CONSORT 2025", "cross_sectional": "STROBE 2007", "cohort": "STROBE 2007",
                        "case_control": "STROBE 2007", "diagnostic": "STARD 2015", "prediction": "TRIPOD+AI 2024",
                        "sr_ma": "PRISMA 2020", "qualitative": "SRQR 2014"}
+
+
+def chuan_bai_bao_bien_the_g7(design_code: str, bien_the: Optional[str]) -> str:
+    """Chuẩn bài báo của biến thể THAY chuẩn chính của mã chuỗi (11/12/2026, YC-06): tổng quan phạm vi báo cáo theo
+    PRISMA-ScR 2018, không theo PRISMA 2020 — cùng bảng thay K18 dùng (`tieu_chi_ban_thao.THAY_BAI_BAO_BOI_BIEN_THE`).
+    "" khi không có biến thể hoặc biến thể chỉ CỘNG chuẩn (bảng kiểm mở rộng như cũ)."""
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    goc = CHUAN_K18_BANG_KIEM.get(design_code, "")
+    for ten, _n in chuan_bien_the_ban_thao(design_code, bien_the):
+        if goc and goc in TCB.THAY_BAI_BAO_BOI_BIEN_THE.get(ten, ()):
+            return ten
+    return ""
+
+
+def bang_kiem_chinh_g7(design_code: str, bien_the: Optional[str], items: list, reporting_std: str,
+                       std_total: int) -> tuple:
+    """(chuẩn K18, mục, nhãn, tổng) của khối bảng kiểm CHÍNH: biến thể thay chuẩn ⇒ mục của chuẩn biến thể theo K18
+    (`danh_sach_muc_ban_thao`) — bản thảo tổng quan phạm vi từng kèm bảng kiểm PRISMA 2020 «chưa đo được» toàn bộ."""
+    thay = chuan_bai_bao_bien_the_g7(design_code, bien_the)
+    if not thay:
+        return CHUAN_K18_BANG_KIEM.get(design_code, ""), items, reporting_std, std_total
+    import tieu_chi_ban_thao as TCB  # noqa: PLC0415
+
+    muc = [(m.ma, m.chu_de or m.tieu_chi, False) for m in TCB.danh_sach_muc_ban_thao(thay, design_code, bien_the) or []]
+    return thay, muc, thay, len(muc)
+
+
 DAU_DAT_K18 = "☑ đã báo cáo"
 _DAU_THIEU_K18 = "☐ chưa báo cáo"
 _DAU_KAD_K18 = "— không áp dụng"
@@ -7045,9 +7199,9 @@ def generate_checklist(
     THÊM phụ lục CONSORT-NI/Equivalence (Piaggio 2012, xem CONSORT_NI_
     EXTENSION_ITEMS) — checklist CONSORT chuẩn KHÔNG tự đủ cho thiết kế này.
     """
-    items = _checklist_cho_thiet_ke(design_code)[2]
     k18 = k18 if k18 is not None else (ket_qua_k18_g7(md, design_code, bien_the) if md else {})
-    chuan_chinh = CHUAN_K18_BANG_KIEM.get(design_code, "")
+    chuan_chinh, items, reporting_std, std_total_items = bang_kiem_chinh_g7(
+        design_code, bien_the, _checklist_cho_thiet_ke(design_code)[2], reporting_std, std_total_items)
     block, _auto, _total = _render_checklist_block(items, reporting_std, std_total_items, k18.get(chuan_chinh),
                                                    chuan_chinh)
 
@@ -7082,7 +7236,7 @@ def generate_checklist(
         block += ni_block
 
     block += khoi_bang_kiem_mo_rong(reporting_extensions or [], k18)
-    block += khoi_bang_kiem_bien_the(design_code, bien_the, k18, reporting_extensions or [])
+    block += khoi_bang_kiem_bien_the(design_code, bien_the, k18, [*(reporting_extensions or []), chuan_chinh])
     return block
 
 
@@ -7161,7 +7315,7 @@ def cap_nhat_bang_kiem_k18(md: str, design_code: str, bien_the: Optional[str] = 
     không ảnh hưởng kết quả. Trả (văn bản mới, số dòng đã đổi). `bien_the`: xem `ket_qua_k18_g7` (khối chuẩn của biến
     thể mang cùng tiêu đề khối mở rộng nên được chấm lại cùng lượt)."""
     k18 = ket_qua_k18_g7(md, design_code, bien_the)
-    chuan_chinh = CHUAN_K18_BANG_KIEM.get(design_code, "")
+    chuan_chinh = chuan_bai_bao_bien_the_g7(design_code, bien_the) or CHUAN_K18_BANG_KIEM.get(design_code, "")
     ra: list = []
     doi = 0
     khoi: Optional[tuple] = None
@@ -7603,7 +7757,12 @@ def main() -> None:
             _muc_grade_da_khai(g7_khai if isinstance(g7_khai, dict) else {})[0])
     else:
         ket_qua_g6["do_nhay_khung"] = khoi_do_nhay_khung(out_dir)
-    if ket_qua_g6.get("da_dung") and ket_qua_g6.get("k_nghien_cuu"):
+    if ket_qua_g6.get("da_dung") and ket_qua_g6.get("don_vi_nguon"):
+        table1_shell = ("*Bảng 1: một dòng mỗi nguồn bằng chứng được đưa vào tổng quan (PRISMA-ScR mục 18) — đặc điểm đã "
+                        "lập bản đồ của từng nguồn, mã nguồn ở cột đầu để đối chiếu với trích dẫn của nguồn đó ở mục "
+                        "«Trích dẫn từng nghiên cứu được đưa vào»; giá trị chép từ dữ liệu đã khoá qua G6, mã lựa chọn "
+                        "đổi sang nhãn từ điển G5.*")
+    elif ket_qua_g6.get("da_dung") and ket_qua_g6.get("k_nghien_cuu"):
         table1_shell = ("*Bảng 1: một dòng mỗi nghiên cứu được đưa vào tổng hợp (PRISMA 2020 mục 17); giá trị chép từ dữ "
                         "liệu đã khoá qua G6, mã lựa chọn đổi sang nhãn từ điển G5; số biến cố từng nhánh ở bảng kết quả "
                         "từng nghiên cứu (§3).*")
@@ -7703,6 +7862,9 @@ def main() -> None:
                 if reporting_std.upper().startswith(k):
                     reporting_std = f"{k} {yr}"
                     break
+    # 11/12/2026 (YC-06): biến thể có chuẩn bài báo THAY chuẩn của mã chuỗi (tổng quan phạm vi ⇒ PRISMA-ScR 2018) —
+    # câu «báo cáo theo chuẩn …» của Phương pháp §1 và bảng kiểm chính cùng một chuẩn với K18
+    reporting_std = chuan_bai_bao_bien_the_g7(design_code, bien_the_g7(out_dir)) or reporting_std
 
     # Từ G2 — VÁ 04/10/2026 (soát từng cổng, G7-03): «đã được IRB phê duyệt» chỉ khi chữ ký sổ cái G2 khớp gói đạo
     # đức hiện tại VÀ hợp đồng chất lượng G2 đạt (bản cũ tin g2_irb_number — trường có thể còn sót sau khi G2 tụt).
@@ -7776,6 +7938,8 @@ def main() -> None:
         sap_tom_tat=_sap_tom_tat(out_dir, study),
         nguon_effect=_nguon_tham_so_g3(out_dir, effect_type),
         ly_do_mien=_ly_do_mien_g7(out_dir),
+        ly_do_khong_co_mau=_ly_do_kcm_g7(out_dir),
+        cau_gia_thuyet=_cau_gia_thuyet_g7(out_dir),
         khoi_rct=(_khoi_rct_g7(out_dir, _sap_tom_tat(out_dir, study), hypothesis_type) if design_code == "rct" else None),
         khoi_doi_tuong=_khoi_doi_tuong_g7(out_dir),
         khoi_chan_doan_du_bao=_khoi_chan_doan_du_bao_g7(out_dir, design_code),
@@ -7825,8 +7989,9 @@ def main() -> None:
     word_table   = word_count_table(args.word_limit)
     _bien_the_k18 = bien_the_g7(out_dir)
     k18_ban_thao = ket_qua_k18_g7(manuscript, design_code, _bien_the_k18)
-    _chuan_k18 = CHUAN_K18_BANG_KIEM.get(design_code, "")
-    _khoi, auto_count, so_dong_checklist = _render_checklist_block(items_list, reporting_std, std_total,
+    _chuan_k18, _muc_bk, _nhan_bk, _tong_bk = bang_kiem_chinh_g7(design_code, _bien_the_k18, items_list, reporting_std,
+                                                                std_total)
+    _khoi, auto_count, so_dong_checklist = _render_checklist_block(_muc_bk, _nhan_bk, _tong_bk,
                                                                    k18_ban_thao.get(_chuan_k18), _chuan_k18)
     checklist_md = generate_checklist(
         design_code=design_code,

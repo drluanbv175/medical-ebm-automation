@@ -2445,8 +2445,8 @@
    "ma": "KC-ITS-G3-A4-BO-CUOC",
    "chot": "[ITS·G3 A4] dòng bỏ cuộc ghi «không áp dụng» cho điểm thời gian",
    "tep": "tools/run_g3_auto.py",
-   "cu": "        (\"| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |\"",
-   "moi": "        (\"| Tỷ lệ bỏ cuộc dự kiến | 20% | [CẦN BÁC SĨ XÁC NHẬN] |\"",
+   "cu": "         \"| Tỷ lệ bỏ cuộc dự kiến | không áp dụng | đơn vị là điểm thời gian của chuỗi tổng hợp — không bù bỏ cuộc |\"",
+   "moi": "         \"| Tỷ lệ bỏ cuộc dự kiến | 20% | [CẦN BÁC SĨ XÁC NHẬN] |\"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -2469,8 +2469,8 @@
    "ma": "KC-ITS-G3-A4-TIEU-CHI",
    "chot": "[ITS·G3 A4] PHẦN 5 đòi xác nhận σ và ρ của chuỗi thay tỷ lệ bỏ cuộc",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    if diem_tg:\n        tieu_chi_g3.append(",
-   "moi": "    if False:\n        tieu_chi_g3.append(",
+   "cu": "    elif diem_tg:\n        tieu_chi_g3.append(",
+   "moi": "    elif False:\n        tieu_chi_g3.append(",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -3693,7 +3693,7 @@
    "ma": "G3M-R6-CAN",
    "chot": "[G3 guardrail] R6 quá ít trường [CẦN…]",
    "tep": "tools/run_g3_auto.py",
-   "cu": "    if can_count < 3:",
+   "cu": "    if can_count < (1 if khong_co_mau else 3):",
    "moi": "    if False:",
    "test": "tests/test_g3_khoa_he_dot_bien_20261208.py"
   },
@@ -3917,8 +3917,8 @@
    "ma": "KC-ITS-G7-CHAM-CUOI-5",
    "chot": "[G7·§5] câu cỡ mẫu dùng bo_cham_cuoi_g7",
    "tep": "tools/run_g7_auto.py",
-   "cu": "            f\"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. \"",
-   "moi": "            f\"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. \"",
+   "cu": "f\"Cỡ mẫu được tính theo {bo_cham_cuoi_g7(formula_used)}, {sample_size_detail}, {effect_text}. \"",
+   "moi": "f\"Cỡ mẫu được tính theo {formula_used}, {sample_size_detail}, {effect_text}. \"",
    "test": "tests/test_its_gia_lap_20261204.py"
   },
   {
@@ -8157,8 +8157,8 @@
    "ma": "M5-G6-CS-DAC-THU",
    "chot": "chay_sap_g6 nhận loại dong_thuan (DAC_THU = LOAI)",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "\"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"mr\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
-   "moi": "\"nhi_thuc_am\", \"mot_nhanh\", \"mr\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "cu": "\"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"mr\", \"ban_do\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "moi": "\"nhi_thuc_am\", \"mot_nhanh\", \"mr\", \"ban_do\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -8221,8 +8221,8 @@
    "ma": "M5-G6-CONG-HO",
    "chot": "[đồng thuận cổng G6] tóm tắt dong_thuan ⇒ họ «dong_thuan»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "\"dong_thuan\": {\"dong_thuan\"}, \"mot_nhanh\": {\"mot_nhanh\"}, \"mr\": {\"mr\"}}",
-   "moi": "\"dong_thuan\": {\"linear\"}, \"mot_nhanh\": {\"mot_nhanh\"}, \"mr\": {\"mr\"}}",
+   "cu": "\"dong_thuan\": {\"dong_thuan\"}, \"mot_nhanh\": {\"mot_nhanh\"}, \"mr\": {\"mr\"},",
+   "moi": "\"dong_thuan\": {\"linear\"}, \"mot_nhanh\": {\"mot_nhanh\"}, \"mr\": {\"mr\"},",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {

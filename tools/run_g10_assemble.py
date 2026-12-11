@@ -1722,6 +1722,12 @@ def build_traceability_matrix(cps, meta=None) -> str:
     # 05/10/2026: StudySpec trả kết cục/phơi nhiễm dạng dict — bản cũ in thẳng repr Python («{'name': …}») vào đề cương.
     primary_outcome = _text(primary_outcome) if primary_outcome else TAG_BS
     exposure = meta.get("exposure") or meta.get("main_predictor")
+    # 11/12/2026 (YC-06, trọn vòng tổng quan phạm vi): can thiệp/phơi nhiễm PI đã CHỐT ở G1 (StudySpec
+    # `exposure_intervention`) — ô «phơi nhiễm/yếu tố chính: [CẦN BỔ SUNG]» của ma trận mục tiêu từng hỏi lại điều
+    # đã chốt (tổng quan phạm vi: «Không áp dụng — … khái niệm …»), làm G10-AUTO-09 chặn khoá gói
+    _ei = meta.get("exposure_intervention")
+    if not exposure and isinstance(_ei, dict) and RS.is_present(_ei.get("description")):
+        exposure = _ei["description"]
     if not exposure and "exposure_var" in crf:
         exposure = "`exposure_var`"
     exposure = _text(exposure) if exposure else TAG_BS
@@ -1973,9 +1979,15 @@ def build_final_technical_completion(cps, meta=None) -> str:
         "| Nội dung | Trạng thái | Ghi chú chống tự ý thay đổi |",
         "|---|---|---|",
     ]
+    # 11/12/2026 (YC-06, trọn vòng tổng quan phạm vi): tên chính thức đứng trước chuỗi chủ đề tìm y văn của G0 (cùng thứ
+    # tự sec_tomtat — kịch bản kế thừa nền G0 từng in tên đề tài GỐC); mục tiêu đọc lời PI đã chốt ở G1 (aim → danh sách
+    # mục tiêu) — ô «[CẦN BỔ SUNG]» từng hỏi lại điều G1 đã chốt
+    _g1m = ((meta.get("gate_params") or {}).get("G1") or {}) if isinstance(meta, dict) else {}
+    _muc_tieu = meta.get("aim") or _g1m.get("aim") or "; ".join(
+        str(x) for x in (_g1m.get("objectives") or []) if str(x).strip()) or TAG_BS
     locked_items = [
-        ("Tên đề tài", _g(cps.get("G0"), "topic", default=meta.get("title", TAG_BS))),
-        ("Mục tiêu", meta.get("aim", TAG_BS)),
+        ("Tên đề tài", meta.get("title") or _g(cps.get("G0"), "topic", default=TAG_BS)),
+        ("Mục tiêu", _muc_tieu),
         ("Câu hỏi nghiên cứu/giả thuyết", meta.get("research_question", TAG_BS)),
         ("Thiết kế nghiên cứu", _g(cps.get("G1"), "design", "primary", default=TAG_BS)),
         ("Kết cục chính", _text(meta.get("primary_outcome"))),
@@ -2105,7 +2117,8 @@ def build_missing_information(cps, meta=None, evaluation=None) -> str:
             "Chạy lại các cổng còn thiếu hoặc ghi rõ lý do không áp dụng. | "
             "Điều phối nghiên cứu + chủ nhiệm đề tài |")
 
-    topic = _g(cps.get("G0"), "topic", default=meta.get("title") if meta else None)
+    # 11/12/2026 (YC-06): tên chính thức trước chuỗi chủ đề G0 (cùng thứ tự sec_tomtat)
+    topic = (meta or {}).get("title") or _g(cps.get("G0"), "topic", default=None)
     design = _g(cps.get("G1"), "design", "primary", default=None)
     locked_fields = [
         ("Tên đề tài", topic),

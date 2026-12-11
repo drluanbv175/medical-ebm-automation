@@ -989,6 +989,36 @@ def _sinh_mr(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _sinh_pham_vi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """11/12/2026 (YC-06 — tổng quan phạm vi): bảng LẬP BẢN ĐỒ MÔ PHỎNG, mỗi dòng một NGUỒN bằng chứng đã biểu đồ hoá —
+    không có người tham gia, không qua vòng sinh theo người, không theo N của G3 (tổng quan phạm vi không có cỡ mẫu).
+
+    Loại nguồn rút theo tỷ lệ kịch bản khai; định nghĩa kết cục rút theo bảng xác suất CÓ ĐIỀU KIỆN theo loại nguồn
+    (xác suất 0 ⇒ ô trống thật của bản đồ — khoảng trống chứng cứ do kịch bản thiết kế, không ngẫu nhiên). Khu vực, năm
+    công bố và tài liệu xám rút độc lập. Mã nguồn «NGxx-năm» hư cấu. Tất định theo hạt giống kịch bản."""
+    rng = random.Random(int(spec["hat_giong"]))
+    loai, dn = spec["ty_le_loai"], spec["dinh_nghia_theo_loai"]
+
+    def rut(bang: Mapping[str, float]) -> int:
+        u, tich = rng.random() * sum(bang.values()), 0.0
+        for ma, w in bang.items():
+            tich += w
+            if u < tich:
+                return int(ma)
+        return int(list(bang)[-1])
+
+    rows: List[Dict[str, Any]] = []
+    for i in range(int(spec["so_nguon"])):
+        ln = rut(loai)
+        nam = rng.randint(int(spec["nam_tu"]), int(spec["nam_den"]))
+        rows.append({"study_id": f"NG{i + 1:02d}-{nam}", "nam_cong_bo": nam, "loai_nguon": ln,
+                     "dinh_nghia_ket_cuc": rut(dn[str(ln)]), "khu_vuc": rut(spec["ty_le_khu_vuc"]),
+                     "tai_lieu_xam": 1 if rng.random() < float(spec["ty_le_tai_lieu_xam"]) else 0})
+        if spec.get("ty_le_tai_tro"):  # PRISMA-ScR mục 27 — nguồn tài trợ của từng nguồn (rút sau để giữ các cột cũ)
+            rows[-1]["nguon_tai_tro"] = rut(spec["ty_le_tai_tro"])
+    return rows
+
+
 def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any], n: int,
                  seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
     """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng."""
@@ -999,6 +1029,8 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
     pn = next((d[3] for d in ma_tran if d[2] == "phoi_nhiem"), None)
     rows: List[Dict[str, Any]] = []
     co_dang_ky = any(b[0] == "ma_dang_ky" for b in bien_so["bo_bien"])
+    if thiet_ke == "sr_ma" and bien_the and bien_the.get("pham_vi"):
+        return _sinh_pham_vi(bien_the["pham_vi"])
     if thiet_ke == "sr_ma":
         for i in range(max(8, min(int(n or 12), 15))):
             n1 = rng.randint(800, 5000)
@@ -1924,6 +1956,17 @@ class TronVong:
         nghiên cứu («TN01-2016»)."""
         import hashlib  # noqa: PLC0415
 
+        import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+        _meta = getattr(self, "_meta", None)  # phép thử gọi hàm này với đối tượng giả không có _meta
+        if callable(_meta) and BT.khong_gop_dinh_luong(_meta()):
+            # 11/12/2026 (YC-06): tổng quan phạm vi không gộp ⇒ không có bảng cho phân tích gộp; bảng lập bản đồ chính
+            # là bộ dữ liệu G5 đã khoá (G5-T2 không áp dụng — hoi_dong_cong._ap_dung). Vẫn báo cáo loại toàn văn.
+            TronVong._bao_cao_loai_toan_van_sr(self)
+            self.buoc.append({"buoc": "G5-T2 bảng trích xuất cấp nghiên cứu", "lenh": "—", "ma": None, "crash": False,
+                              "cuoi": ["không áp dụng — biến thể không gộp định lượng; bảng lập bản đồ là bộ dữ liệu "
+                                       "G5 đã khoá"]})
+            return
         mf = _doc_json(self.out / "DATA_LOCK_manifest.json")
         khoa = self.out / str(mf.get("locked_dataset_path") or "")
         if not mf.get("locked_dataset_path") or not khoa.is_file():
@@ -2911,6 +2954,13 @@ class TronVong:
                 return None
             t = dt.get({"mr_ivw": "ivw", "mr_egger": "egger", "mr_trung_vi": "trung_vi"}[lay]) or {}
             return kq(t.get("beta"), t.get("ci_95"), t.get("p"), tep_tom, 2)
+        if lay.startswith("bd_nhom:"):
+            # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): tỷ lệ nguồn của MỘT nhóm trên bản đồ chứng cứ (%, KTC
+            # 95% Wilson, không có p — mô tả). Phần trăm chỉ engine in ở `<gate>_ket_qua.md` (JSON giữ 0–1).
+            if tom.get("loai_dac_thu") != "ban_do":
+                return None
+            g = next((x for x in dt.get("nhom") or [] if str(x.get("ma")) == lay[len("bd_nhom:"):]), None) or {}
+            return kq(g.get("ty_le"), g.get("ci_95_wilson"), None, f"{gate}_ket_qua.md", 1, 100.0)
         if lay == "mn_ty_le":
             # 08/12/2026 (trọn vòng thuan_tap_mot_nhanh): thử nghiệm một nhánh — hai giai đoạn: ước lượng không chệch
             # trung vị, KTC 90% và p theo thứ tự giai đoạn (Koyama & Chen 2008); một giai đoạn: tỷ lệ thô, KTC
@@ -3115,6 +3165,23 @@ class TronVong:
             gt.update({"cca_pct": self._so_vn(float(cl["cca_pct"]), 1), "cca_muc": cl.get("muc"),
                        "so_tong_quan": cl.get("so_tong_quan"), "so_tn_goc": cl.get("so_nghien_cuu_goc"),
                        "so_luot_dua_vao": cl.get("tong_luot_dua_vao")})
+        # 11/12/2026 (YC-06 tổng quan phạm vi): số của bản đồ chứng cứ — đọc thẳng khoá `mo_hinh_ban_do` ghi; không có
+        # bản đồ ⇒ không có khoá (lời văn tổng quan phạm vi dùng chỗ giữ này sẽ KeyError — lộ ngay)
+        if isinstance(dt.get("n_nguon"), int) and isinstance(dt.get("nhom"), list):
+            ln = dt.get("nhom_nhieu_nhat") or {}
+            gt.update({"so_nguon": dt["n_nguon"], "so_nhom": dt.get("so_nhom"), "nhom_nhieu_nhat": ln.get("nhan"),
+                       "nhom_nhieu_nhat_n": ln.get("n"),
+                       "nhom_nhieu_nhat_pct": self._so_vn(float(ln.get("pct", 0)), 1)})
+            for i, g in enumerate(dt["nhom"], 1):
+                gt.update({f"bd_{i}_nhan": g.get("nhan"), f"bd_{i}_n": g.get("n"),
+                           f"bd_{i}_pct": self._so_vn(100 * float(g["ty_le"]), 1),
+                           f"bd_{i}_duoi": self._so_vn(100 * float(g["ci_95_wilson"][0]), 1),
+                           f"bd_{i}_tren": self._so_vn(100 * float(g["ci_95_wilson"][1]), 1)})
+            bc = dt.get("bang_cheo") or {}
+            if bc:
+                gt.update({"so_o_trong": bc.get("so_o_trong"), "so_o": bc.get("so_o"),
+                           "o_trong_ds": "; ".join(f"{o.get('nhan_hang')} × {o.get('nhan_cot')}"
+                                                   for o in bc.get("o_trong") or [])})
         for i, cd in enumerate(dt.get("chu_de") or [], 1):
             gt[f"chu_de_{i}_ten"] = cd.get("chu_de")
             gt[f"chu_de_{i}_n"] = cd.get("n")

@@ -1100,6 +1100,8 @@ def chuong_muc_tieu(n: Nguon) -> List[str]:
     cau_hoi = _cau(n.g1.get("research_question") or n.s("question", "text"))
     if cau_hoi:
         dong += ["## 2.2. Câu hỏi nghiên cứu", "", cau_hoi, ""]
+        # 11/12/2026 (PRISMA-ScR mục 4): khung câu hỏi riêng của biến thể (PCC của tổng quan phạm vi) đứng cạnh câu hỏi
+        dong += [x for d in dong_muc_bien_the(n, "muc_tai_cau_hoi", gach_dau=False) for x in (d, "")]
     h0, h1 = _cau(n.g0.get("hypothesis_h0")), _cau(n.g0.get("hypothesis_h1"))
     gt = str(n.g3.get("hypothesis_type") or n.g3cp.get("hypothesis_type") or "")
     dong += ["## 2.3. Giả thuyết nghiên cứu", ""]
@@ -1112,7 +1114,15 @@ def chuong_muc_tieu(n: Nguon) -> List[str]:
     # bị ghi «không kiểm định giả thuyết», trái với chính G0/G3 của đề tài.
     pls_gt = n.thiet_ke == "cross_sectional" and PLS.khoi_g1(n.meta) and h1 and not gt.startswith("descriptive")
     phan_tich_gt = pls_gt or (n.thiet_ke == "cross_sectional" and h1 and not gt.startswith("descriptive"))
-    if (n.thiet_ke in ("cross_sectional", "qualitative") and not phan_tich_gt) or gt.startswith("descriptive"):
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    # 11/12/2026 (YC-06, tổng quan phạm vi): biến thể KHÔNG có cỡ mẫu thì không có «độ chính xác định trước» — câu mặc
+    # định của nghiên cứu mô tả nói sai về chính thiết kế
+    if gt.startswith("descriptive") and ma_bien_the(n) and BTTK.ly_do_khong_co_mau(n.meta):
+        dong += [f"Đây là {BTTK.BIEN_THE[ma_bien_the(n)]['ten']}, mô tả, không kiểm định giả thuyết thống kê và không "
+                 "tính cỡ mẫu nên không đặt độ chính xác định trước cho ước lượng nào; mục tiêu là lập bản đồ chứng cứ "
+                 "theo câu hỏi ở mục 2.2.", ""]
+    elif (n.thiet_ke in ("cross_sectional", "qualitative") and not phan_tich_gt) or gt.startswith("descriptive"):
         dong += ["Đây là nghiên cứu " + ("định tính" if n.thiet_ke == "qualitative" else "mô tả") +
                  ", không kiểm định giả thuyết thống kê; mục tiêu là "
                  + ("tìm hiểu sâu hiện tượng nghiên cứu." if n.thiet_ke == "qualitative" else
@@ -1618,6 +1628,14 @@ def doan_co_mau(n: Nguon) -> List[str]:
                     f"nguyên tắc bão hoà dữ liệu: {quy_tac}. Dự kiến phỏng vấn khoảng {_n(chot)} người."
                     if quy_tac else f"Dự kiến phỏng vấn khoảng {_n(chot)} người, dừng khi đạt bão hoà dữ liệu.")
         return dong
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ly_kcm = BTTK.ly_do_khong_co_mau(n.meta) if ma_bien_the(n) else None
+    if n.thiet_ke == "sr_ma" and ly_kcm:
+        # 11/12/2026 (YC-06): biến thể không tính cỡ mẫu (tổng quan phạm vi) — lý do của sổ biến thể là câu duy nhất;
+        # câu chung «tổng quan hệ thống… cỡ thông tin cần thiết» và lời chốt G3 chép cùng lý do từng in «Không tính cỡ
+        # mẫu» hai lần
+        return [_cau(n.td.thay(ly_kcm))]
     if n.thiet_ke == "sr_ma":
         dong.append("Tổng quan hệ thống không tính cỡ mẫu cho một nghiên cứu đơn lẻ; mọi nghiên cứu đáp ứng tiêu chuẩn "
                     "lựa chọn đều được đưa vào. " + _cau(g3.get("confirmed_n_method") or "") +
@@ -2481,6 +2499,42 @@ def loc_muc_18_da_in(n: "Nguon", muc18: Sequence[Tuple[str, str]]) -> List[Tuple
     return ra
 
 
+def chuan_bao_cao_ket_qua(n: "Nguon", bao_cao: str) -> str:
+    """Chuẩn báo cáo KẾT QUẢ của đề cương: chuẩn bài báo của biến thể thay chuẩn của mã chuỗi khi K18 cũng thay
+    (`tieu_chi_ban_thao.THAY_BAI_BAO_BOI_BIEN_THE`, 11/12/2026 — tổng quan phạm vi báo cáo theo PRISMA-ScR 2018, không
+    theo PRISMA 2020). Câu «kết quả sẽ được báo cáo theo …» của 4.1 trước đó nói PRISMA 2020 trái với bản thảo G7."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    import tieu_chi_ban_thao as TB  # noqa: PLC0415
+
+    ma = ma_bien_the(n)
+    if not ma or not bao_cao:
+        return bao_cao
+    for ten, _trich, _pmid in BTTK.BIEN_THE[ma].get("chuan_bao_cao", ()):
+        if any(bao_cao.startswith(x) for x in TB.THAY_BAI_BAO_BOI_BIEN_THE.get(ten, ())):
+            return ten
+    return bao_cao
+
+
+def dong_muc_bien_the(n: "Nguon", nhom: str, gach_dau: bool = True) -> List[str]:
+    """Các mục của biến thể thiết kế mà sổ `bien_the_thiet_ke.BIEN_THE[ma][nhom]` đặt ngoài khối 4.1 (11/12/2026 —
+    tổng quan phạm vi: khung PCC ở 2.2 cho PRISMA-ScR mục 4, biểu mẫu lập bản đồ ở mục công cụ cho PRISMA-ScR mục 10 và
+    PRISMA-P mục 12). Chỉ mục PI đã khai; nhãn sổ bỏ phần lời dặn sau dấu «:»."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ma = ma_bien_the(n)
+    if not ma:
+        return []
+    bt, k = BTTK.BIEN_THE[ma], BTTK.khoi(n.meta)
+    nhan = dict(bt.get("muc", ()))
+    ra = []
+    for khoa in bt.get(nhom, ()):
+        v = _cau(n.td.thay(str(k.get(khoa)))) if _co(k.get(khoa)) else ""
+        if v:
+            ten = re.sub(r",?\s*kèm nguồn$", "", str(nhan.get(khoa, khoa)).split(":")[0]).strip()
+            ra.append(f"{'- ' if gach_dau else ''}{ten}: {v}")
+    return ra
+
+
 def khoi_bien_the_thiet_ke(n: "Nguon") -> List[str]:
     """Phần 4.1 riêng của BIẾN THỂ thiết kế (04/12/2026): lý do chọn biến thể, từng mục của sổ
     `bien_the_thiet_ke.BIEN_THE[ma]["muc"]` PI đã khai, chuẩn báo cáo riêng kèm số trích dẫn (PMID đã qua A12) và sơ đồ
@@ -2508,6 +2562,8 @@ def khoi_bien_the_thiet_ke(n: "Nguon") -> List[str]:
             continue  # in ở phần phân tích qua bản chép §18 của SAP (`loc_muc_18_da_in`)
         if khoa in bt.get("muc_tieu_chuan_chon", ()):
             continue  # in ở 4.x.1 «Tiêu chuẩn lựa chọn» (`dong_tieu_chuan_bien_the`)
+        if khoa in bt.get("muc_tai_cau_hoi", ()) or khoa in bt.get("muc_tai_cong_cu", ()):
+            continue  # in ở 2.2 «Câu hỏi nghiên cứu» / mục «Công cụ…» (`dong_muc_bien_the`)
         v = _gia_tri(k.get(khoa))
         if v:  # nhãn sổ là lời dặn PI («…: chi tiết», «…, kèm nguồn») — đề cương chỉ giữ phần tên mục
             ten_muc = re.sub(r",?\s*kèm nguồn$", "", nhan.split(":")[0]).strip()
@@ -2616,6 +2672,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
     ly_do = re.sub(r"^.*?Lý do của PI:\s*", "", ly_do)
     ly_do = re.sub(r"^Câu hỏi [^—]*—\s*", "", ly_do)
     de_cuong, bao_cao = _CHUAN.get(tk, ("", ""))
+    bao_cao = chuan_bao_cao_ket_qua(n, bao_cao)
     cau = f"Nghiên cứu được thiết kế theo phương pháp {ten_thiet_ke(n) or lam_sach(n.s('design', 'label'))}."
     tu_tk = set(re.findall(r"\w+", cau.lower()))
     tu_ld = re.findall(r"\w+", ly_do.lower())
@@ -2839,6 +2896,7 @@ def chuong_phuong_phap(n: Nguon) -> List[str]:
             x = re.sub(r"(?i)^Phiếu trích hồ sơ \(CRF\) dựng từ bộ biến đã duyệt.*$",
                        f"{ten_phieu} (Phụ lục C), xây dựng từ bộ biến số của đề tài", str(x))
             dong.append(f"- {nhan}: {_cau(x)}")
+    dong += dong_muc_bien_the(n, "muc_tai_cong_cu")  # 11/12/2026: biểu mẫu lập bản đồ (PRISMA-ScR 10, PRISMA-P 12)
     dong += do_luong_nhu_nhau(n)
     dong.append(DAU_TRICH_LAI)  # TN-KQ-02 — thay ở `dung_de_cuong` khi đã có toàn văn (`trich_lai_doc_lap`)
     dong.append("")

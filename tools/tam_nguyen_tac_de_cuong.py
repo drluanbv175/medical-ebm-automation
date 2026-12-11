@@ -2639,6 +2639,24 @@ def _van_tru_tltk(ctx: NguCanh) -> str:
     return _bo_nhan_trong(ctx.van_phan(*[p for p in PHAN if p != "tltk"]))
 
 
+def chuan_thay_theo_bien_the(gp: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    """Token chuẩn chính → token chuẩn của biến thể THAY nó (11/12/2026, YC-06). Tổng quan phạm vi chạy trên mã
+    chuỗi sr_ma nhưng báo cáo theo PRISMA-ScR 2018, không theo PRISMA 2020 (Tricco 2018, PMID 30178033) — cùng bảng
+    thay mà K18 dùng (`tieu_chi_ban_thao.THAY_BAI_BAO_BOI_BIEN_THE`), để đề cương và bản thảo không đòi hai chuẩn khác
+    nhau. Không khai biến thể hoặc biến thể không thay chuẩn ⇒ {} (đòi chuẩn chính như trước)."""
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415 — nạp trễ, tránh vòng nạp
+    import tieu_chi_ban_thao as TB  # noqa: PLC0415
+
+    ra: Dict[str, str] = {}
+    for ten, _trich, _pmid in BTTK.tra({"gate_params": gp or {}}).get("chuan_bao_cao", ()):
+        moi = S.chuan_trong_dong(ten)[:1]
+        for goc in TB.THAY_BAI_BAO_BOI_BIEN_THE.get(ten, ()):
+            for t in S.chuan_trong_dong(goc)[:1]:
+                if moi:
+                    ra[t] = moi[0]
+    return ra
+
+
 def tn_kh_01(ctx: NguCanh) -> Optional[KetQuaDo]:
     """Đề cương gọi tên chuẩn báo cáo CỦA ĐỀ TÀI (chính theo thiết kế + mở rộng PI đã khai) cho việc công bố kết quả."""
     ma, ten, p, nt = "TN-KH-01", "Kết quả sẽ báo cáo theo đúng chuẩn báo cáo của đề tài", "phobien", "khoa_hoc"
@@ -2653,7 +2671,8 @@ def tn_kh_01(ctx: NguCanh) -> Optional[KetQuaDo]:
     co: set = set()
     for d in _van_tru_tltk(ctx).split("\n"):
         co.update(S.chuan_trong_dong(d))
-    can = list(cb["chinh"]) + (list(cb["mo_rong"]) if cb["pi_khai"] else [])
+    thay = chuan_thay_theo_bien_the(ctx.gp)
+    can = [thay.get(c, c) for c in cb["chinh"]] + (list(cb["mo_rong"]) if cb["pi_khai"] else [])
     thieu = [c for c in can if c not in co]
     if thieu:
         return _kq(ma, ten, p, nt, DO, ly, [f"đề cương không gọi tên chuẩn báo cáo {', '.join(thieu)} của đề tài "

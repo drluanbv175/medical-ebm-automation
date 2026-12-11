@@ -239,6 +239,9 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "scoping_review": {
         "ten": "tổng quan phạm vi (scoping review)",
         "ma_chuoi": ("sr_ma",),
+        # 11/12/2026 (YC-06): G1 từng chép nhãn mã chuỗi «Tổng quan Hệ thống / Phân tích gộp» ⇒ gói G2, đề cương thống
+        # nhất G10, bản thảo khai sai thiết kế (PRISMA-ScR mục 1 — nhận diện là tổng quan phạm vi)
+        "nhan_thiet_ke": "Tổng quan phạm vi (Scoping review)",
         # 11/12/2026 (TQ-10 «A»): JBI 2020 là tài liệu PHƯƠNG PHÁP (cách tiến hành tổng quan phạm vi), không phải bảng
         # mục báo cáo ⇒ «nguon_phuong_phap» như JBI 2015 của tổng quan ô; để ở «chuan_bao_cao» thì K17/K18 coi là
         # chuẩn cơ sở «chưa đo được» mãi mãi. Chuẩn báo cáo là PRISMA-ScR 2018 (đã có tiêu chí theo mục).
@@ -250,7 +253,79 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("bieu_mau_trich", "Biểu mẫu lập bản đồ dữ liệu (data charting) và cách thử trước"),
                 ("danh_gia_chat_luong", "Có hay không đánh giá chất lượng nguồn, và lý do"),
                 ("tong_hop", "Cách tổng hợp và trình bày (bản đồ chứng cứ, bảng, mô tả) — không gộp hiệu ứng")),
+        # 11/12/2026 (YC-06, đề cương nộp lượt trọn vòng 4): khung PCC là CÂU HỎI của tổng quan (PRISMA-ScR mục 4 —
+        # mục tiêu/câu hỏi nêu dân số, khái niệm, bối cảnh) ⇒ in ở 2.2 «Câu hỏi nghiên cứu»; biểu mẫu lập bản đồ là CÔNG
+        # CỤ thu thập (PRISMA-ScR mục 10, PRISMA-P mục 12 — biến cần trích xuất) ⇒ in ở mục «Công cụ và kỹ thuật thu
+        # thập số liệu». Khối 4.1 của biến thể bỏ hai mục này để không chép hai lần.
+        "muc_tai_cau_hoi": ("khung_pcc",),
+        "muc_tai_cong_cu": ("bieu_mau_trich",),
+        # danh mục hình G6 riêng (`ve_bieu_do.DANH_MUC["ban_do"]`): sơ đồ luồng + bản đồ chứng cứ, không forest/rob
+        "thiet_ke_hinh": "ban_do",
         "co_mau": "khong_ap_dung", "nguon_co_mau": (),
+        # 11/12/2026 (YC-06, trọn vòng `sr_ma_tong_quan_pham_vi`): tổng quan phạm vi KHÔNG gộp hiệu ứng ⇒ không có ước
+        # lượng nào cần lực thống kê; RIS/TSA (cỡ mẫu của phân tích gộp ở G3 mã chuỗi sr_ma) sai mục đích. G3 nhận lý do
+        # này thay cho N (bien_the_thiet_ke.ly_do_khong_co_mau); SAP §4 in phương pháp lập bản đồ (họ «ban_do» của hợp
+        # đồng SAP ⇒ G6 chạy `mo_hinh_ban_do`, không chạy metabin).
+        # nhiệm vụ hội đồng «tổng quan hệ thống có gộp định lượng» (G5-T2 bảng trích xuất cho phân tích gộp, G6-T2 phân
+        # tích gộp) KHÔNG áp dụng — bảng lập bản đồ chính là bộ dữ liệu G5 đã khoá (`khong_gop_dinh_luong`)
+        "gop_dinh_luong": False,
+        "ly_do_khong_co_mau": ("Không tính cỡ mẫu — tổng quan phạm vi lập bản đồ mọi nguồn đạt tiêu chí và không "
+                               "gộp hiệu ứng, nên không có ước lượng nào cần lực thống kê; số nguồn do tìm kiếm có hệ "
+                               "thống quyết định (JBI 2020 — Peters 2020, PMID 33038124)"),
+        "phuong_phap_sap4": ("Lập bản đồ chứng cứ (evidence mapping) của tổng quan phạm vi theo JBI 2020 (Peters 2020, "
+                             "PMID 33038124) và PRISMA-ScR (Tricco 2018, PMID 30178033): mỗi nguồn đạt tiêu chí là một "
+                             "đơn vị; đếm số nguồn theo từng nhóm của biến lập bản đồ định trước ở biểu mẫu trích dữ "
+                             "liệu, tỷ lệ trên số nguồn có giá trị kèm KTC 95% điểm số Wilson; bảng chéo hai chiều, ô "
+                             "không có nguồn là khoảng trống chứng cứ. Không gộp hiệu ứng, không kiểm định giả thuyết"),
+        "sap_g4": {
+            # §4 «Quần thể»: đơn vị phân tích là NGUỒN; mã chuỗi sr_ma in quần thể theo thử nghiệm của phân tích gộp
+            "quan_the": ("Mọi nguồn bằng chứng đạt tiêu chí chọn theo khung PCC (thử nghiệm, nghiên cứu quan sát, tổng "
+                         "quan, hướng dẫn thực hành); mỗi nguồn là một đơn vị lập bản đồ"),
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) theo từng biến lập bản đồ — nguồn không báo một mục "
+                 "được ghi «không báo cáo» và loại khỏi mẫu số của riêng mục đó, số nguồn thiếu báo kèm bảng; không "
+                 "điền khuyết"),
+                ("MCAR không giả định — thiếu thông tin phản ánh cách báo cáo của nguồn, được mô tả như một phát "
+                 "hiện của tổng quan phạm vi"),
+            ),
+            "quan_the_chinh": ("Mọi nguồn đạt tiêu chí sau sàng lọc toàn văn; đơn vị phân tích là từng nguồn bằng "
+                               "chứng đã lập bản đồ — không có dữ liệu người tham gia"),
+            "trinh_bay": ("số nguồn và tỷ lệ theo nhóm kèm KTC 95% Wilson; bản đồ chứng cứ hai chiều có đánh dấu ô "
+                          "trống; không báo p-value, không gộp hiệu ứng"),
+            "mo_ta": ("Mô tả đặc điểm các nguồn (loại nguồn, năm công bố, khu vực, tài liệu xám) bằng số và tỷ lệ; "
+                      "không có người tham gia nên không có bảng đặc điểm người tham gia"),
+            "da_bien": ("không có mô hình đa biến — tổng quan phạm vi lập bản đồ mô tả, không ước lượng hiệu ứng (SAP "
+                        "§4); không hiệu chỉnh, không chọn biến"),
+            "bang_gia": (
+                "**Bảng 1 — Đặc điểm các nguồn đưa vào:**",
+                "| Đặc điểm | Số nguồn | % |", "|---|---|---|",
+                "| Loại nguồn · năm công bố · khu vực · tài liệu xám | [CẦN KẾT QUẢ THẬT] | |", "",
+                "**Bảng 2 — Phân bố nguồn theo biến lập bản đồ chính:**",
+                "| Nhóm | Số nguồn | % (KTC 95% Wilson) |", "|---|---|---|",
+                "| [mỗi nhóm] | [CẦN KẾT QUẢ THẬT] | |", "",
+                "**Bảng 3 — Bản đồ chứng cứ hai chiều (ô trống = khoảng trống chứng cứ):**",
+                "| | [mỗi nhóm của chiều thứ hai] |", "|---|---|",
+                "| [mỗi nhóm của biến chính] | [CẦN KẾT QUẢ THẬT] |"),
+            # 11/12/2026 (YC-06, trọn vòng lượt 4): khối §5–§10 khuôn của mã chuỗi sr_ma là khối PHÂN TÍCH GỘP (REML,
+            # I²/τ², Egger, GRADE, Q giữa phân nhóm, cố định vs ngẫu nhiên, metafor) — SAP tổng quan phạm vi in nguyên
+            # khối đó là khoá một kế hoạch không ai chạy, và G6 phải «chờ làm tay» hai mục §7/§9 không ánh xạ được.
+            "tieu_de_5_sr": "### §5 TỔNG HỢP (lập bản đồ chứng cứ — không gộp hiệu ứng)",
+            "tong_hop_sr": (
+                "- **Thước đo:** số nguồn và tỷ lệ (%) theo nhóm của biến lập bản đồ kèm KTC 95% điểm số Wilson; không "
+                "ước lượng hiệu ứng  ",
+                "- **Tổng hợp:** bản đồ chứng cứ — bảng tần suất, bảng chéo hai chiều (ô không có nguồn là khoảng "
+                "trống chứng cứ) và mô tả tường thuật theo khái niệm của khung PCC (JBI 2020; PRISMA-ScR mục 21)  ",
+                "- **Không áp dụng:** gộp hiệu ứng, không đồng nhất (I², τ²), sai lệch công bố và chấm mức chắc chắn "
+                "GRADE — tổng quan phạm vi không đánh giá hiệu quả nên không có ước lượng để gộp hay chấm  "),
+            "tieu_de_6_sr": "### §6 DỮ LIỆU THIẾU CẤP NGUỒN (không điền khuyết)",
+            "do_nhay_sr": (),
+            "phan_mem": ("Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`, bộ máy "
+                         "`mo_hinh_ban_do`) cho đếm nguồn theo nhóm, KTC Wilson và bảng chéo; R ≥ 4.3 (base R, "
+                         "`table()`) đếm lại độc lập để kiểm tra chéo; phiên bản thực chạy ghi trong nhật ký phân "
+                         "tích"),
+        },
+        "tuong_tac_sap7": ("Không áp dụng — không kiểm định giả thuyết; phân bố nguồn theo chiều thứ hai được mô tả "
+                           "bằng bảng chéo của SAP §4"),
     },
     "umbrella_review": {
         "ten": "tổng quan ô (tổng quan của các tổng quan hệ thống)",
@@ -1377,6 +1452,21 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
     kq = CMB.tinh(str(k["ma"]), _tham_so_bo_tinh(str(k["ma"]), k, cm["tham_so"])[0])
     return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
 
+
+
+def ly_do_khong_co_mau(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Lý do biến thể KHÔNG có cỡ mẫu (11/12/2026 — tổng quan phạm vi: không gộp hiệu ứng ⇒ không có ước lượng cần lực)
+    — MỘT nguồn cho bộ sinh `run_g3_auto.py` và cổng `g3_quality_gate.py`. None ⇒ không áp (không khai biến thể, hoặc
+    biến thể vẫn cần RIS/công thức như tổng quan ô, gộp mạng lưới)."""
+    v = tra(meta).get("ly_do_khong_co_mau")
+    return str(v) if v else None
+
+
+def khong_gop_dinh_luong(meta: Optional[Mapping[str, Any]]) -> bool:
+    """Biến thể KHÔNG gộp định lượng (11/12/2026 — tổng quan phạm vi lập bản đồ, PRISMA-ScR) ⇒ nhiệm vụ hội đồng có điều
+    kiện «tổng quan hệ thống có gộp định lượng» (G5-T2, G6-T2) không áp dụng dù mã chuỗi là sr_ma. False khi không khai
+    biến thể hoặc biến thể có gộp (tổng quan ô, gộp mạng lưới)."""
+    return tra(meta).get("gop_dinh_luong") is False
 
 
 def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Optional[float] = None,

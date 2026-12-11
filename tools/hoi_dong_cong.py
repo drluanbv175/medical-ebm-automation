@@ -491,7 +491,8 @@ KET_LUAN_TRACH_NHIEM = ("DAT_TIEU_CHI", "AGENT_XONG_CHO_NGUOI", "AGENT_CON_VIEC"
                         "CHUA_PHAN_CONG", "KHONG_DO_DUOC")
 
 
-def phan_cong(gate: str, ma: str, ma_thiet_ke: Optional[str] = None) -> Optional[Dict[str, Any]]:
+def phan_cong(gate: str, ma: str, ma_thiet_ke: Optional[str] = None,
+              out_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
     """Giải mã một ô của PHAN_CONG thành {loai: agent|nguoi|tien_de, …}; None nếu tiêu chí chưa được gán.
     Ô có điều kiện «A|B» chọn nhiệm vụ đầu tiên áp dụng cho `ma_thiet_ke` (không suy được ⇒ nhiệm vụ cuối)."""
     spec = PHAN_CONG.get(gate, {}).get(ma)
@@ -499,7 +500,8 @@ def phan_cong(gate: str, ma: str, ma_thiet_ke: Optional[str] = None) -> Optional
         return None
     if "|" in spec:
         lua_chon = spec.split("|")
-        chon = next((m for m in lua_chon if _nhiem_vu(gate, m) and _ap_dung(_nhiem_vu(gate, m), ma_thiet_ke)),
+        chon = next((m for m in lua_chon if _nhiem_vu(gate, m)
+                     and _ap_dung(_nhiem_vu(gate, m), ma_thiet_ke, None, out_dir)),
                     lua_chon[-1])
         nv = _nhiem_vu(gate, chon)
         return {"loai": "agent", "nhiem_vu": chon, "agent": nv["agent"] if nv else None, "lua_chon": lua_chon}
@@ -1169,7 +1171,7 @@ def _nhiem_vu_chua_phu(gate: str, out_dir: Path, da_cham: set, cu_ma: set) -> Li
     khai = doc_ap_dung(gate, out_dir)
     ra: List[str] = []
     for nv in NHIEM_VU.get(gate, []):
-        ap = _ap_dung(nv, ma_tk, khai)
+        ap = _ap_dung(nv, ma_tk, khai, Path(out_dir))
         if ap is False or nv["ma"] in da_cham:
             continue
         if not all(co_dau_ra(Path(out_dir), study, d) for d in nv["dau_ra"]):
@@ -1426,15 +1428,36 @@ def cham_song(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
             "chua_dat": chua_dat, "_bao_cao": kq.get("bao_cao")}
 
 
+def _khong_gop_dinh_luong(out_dir: Optional[Path]) -> bool:
+    """Đề tài khai biến thể không gộp định lượng (sổ biến thể — tổng quan phạm vi); không đọc được ⇒ False."""
+    if out_dir is None:
+        return False
+    try:
+        meta = json.loads((Path(out_dir) / "study_meta.json").read_text(encoding="utf-8"))
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+        return BTTK.khong_gop_dinh_luong(meta if isinstance(meta, dict) else None)
+    except (OSError, ValueError):
+        return False
+
+
 def _ap_dung(nv: Dict[str, Any], ma_thiet_ke: Optional[str],
-             khai: Optional[Dict[str, Any]] = None) -> Optional[bool]:
+             khai: Optional[Dict[str, Any]] = None, out_dir: Optional[Path] = None) -> Optional[bool]:
     """Nhiệm vụ có áp dụng cho đề tài không: True/False, hoặc None = chưa xác định. Điều kiện suy từ thiết kế đã chốt
-    (RCT/SR) do MÁY quyết; điều kiện khác dùng KHAI BÁO của điều phối cổng (`khai_ap_dung`, 10/10/2026)."""
+    (RCT/SR) do MÁY quyết; điều kiện khác dùng KHAI BÁO của điều phối cổng (`khai_ap_dung`, 10/10/2026).
+
+    11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): «tổng quan hệ thống có gộp định lượng» suy từ mã sr_ma VÀ sổ biến
+    thể — biến thể khai không gộp (tổng quan phạm vi) ⇒ False; trước đây G5 bị chặn ký vì G5-T2 đòi ≥ 2 nghiên cứu
+    trong bảng trích xuất cho phân tích gộp mà đề tài không có. Truyền `out_dir` để đọc sổ biến thể."""
     dk = nv.get("dieu_kien")
     if not dk:
         return True
     if dk in _DIEU_KIEN_THIET_KE:
-        return None if not ma_thiet_ke else ma_thiet_ke in _DIEU_KIEN_THIET_KE[dk]
+        if not ma_thiet_ke:
+            return None
+        if dk == "tổng quan hệ thống có gộp định lượng" and _khong_gop_dinh_luong(out_dir):
+            return False
+        return ma_thiet_ke in _DIEU_KIEN_THIET_KE[dk]
     k = (khai or {}).get(nv["ma"])
     return bool(k["ap_dung"]) if isinstance(k, dict) and isinstance(k.get("ap_dung"), bool) else None
 
@@ -2507,7 +2530,7 @@ def trach_nhiem(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
         ma_tk = None
     dat, agent_con, cho_nguoi, cho_truoc, chua_gan = [], [], [], [], []
     for r in rows:
-        pc = phan_cong(gate, r["id"], ma_tk)
+        pc = phan_cong(gate, r["id"], ma_tk, Path(out_dir))
         if r["status"] == "PASS":
             dat.append(r["id"])
             continue
@@ -2531,7 +2554,7 @@ def trach_nhiem(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
     nhiem_vu = []
     khai = doc_ap_dung(gate, out_dir)
     for nv in NHIEM_VU.get(gate, []):
-        ap = _ap_dung(nv, ma_tk, khai)
+        ap = _ap_dung(nv, ma_tk, khai, Path(out_dir))
         thieu = [d for d in nv["dau_ra"] if not co_dau_ra(out_dir, study, d)] if ap else []
         nhiem_vu.append({"ma": nv["ma"], "agent": nv["agent"], "ap_dung": ap, "dieu_kien": nv.get("dieu_kien"),
                          "dau_ra_thieu": thieu, "khai_ap_dung": khai.get(nv["ma"])})
@@ -2873,7 +2896,7 @@ def ho_so_cong(study: str, gate: str, out_dir: Path, dp: Optional[List[str]] = N
     bat_dong: List[Dict[str, Any]] = []
     tai_lieu_cong: List[str] = []
     for nv in NHIEM_VU.get(gate, []):
-        ap = _ap_dung(nv, ma_tk, khai)
+        ap = _ap_dung(nv, ma_tk, khai, Path(out_dir))
         tep = [x.replace("<mã>", study) for d in nv["dau_ra"] for x in phuong_an_dau_ra(d)]
         co = [t for t in tep if (out_dir / t).is_file()]
         if ap is not False:

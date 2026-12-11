@@ -836,6 +836,11 @@ def evaluate_g3_quality(
 
     n_not_applicable = design_code in N_NOT_APPLICABLE_DESIGNS
     table = parse_sensitivity_table(artifact_text)
+    # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): biến thể không gộp hiệu ứng ⇒ không có N (lý do của sổ biến thể,
+    # CÙNG hàm bộ sinh dùng). Chỉ áp cho mã chuỗi không dùng công thức lực (sr_ma) — biến thể khác vẫn đòi N/RIS.
+    import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+
+    ly_do_kcm = BTTK.ly_do_khong_co_mau(meta) if n_not_applicable else None
 
     automatic: list[dict[str, str]] = []
     human: list[dict[str, str]] = []
@@ -983,6 +988,9 @@ def evaluate_g3_quality(
             f"thiết kế {design_code} không dùng công thức power; "
             f"N thực tế = {confirmed_n}"
         )
+    elif ly_do_kcm and ly_do_kcm in formula_used:
+        core_status = "PASS"
+        core_evidence = f"biến thể không có cỡ mẫu: {ly_do_kcm[:160]}"
     else:
         core_status = "BLOCK"
         core_evidence = (
@@ -1515,6 +1523,11 @@ def evaluate_g3_quality(
             re.search(r"\b(RIS|required information size|TSA|trial sequential)\b",
                       method_text, re.IGNORECASE)
         )
+        # 11/12/2026: tổng quan phạm vi không gộp ⇒ RIS/TSA sai mục đích; nhận lý do của sổ biến thể khi người chốt
+        # cùng lý do ở confirmed_n_method (không để máy tự «đạt»)
+        if ly_do_kcm and re.search(r"không (tính|áp dụng)[^.]{0,40}cỡ mẫu|không gộp", method_text, re.IGNORECASE):
+            has_ris = True
+            method_text = f"{method_text} (biến thể không gộp hiệu ứng — không dùng RIS/TSA)"
         alt_status = "PASS" if has_ris else "REVIEW"
         alt_evidence = (
             f"phương pháp: {method_text[:80]}"

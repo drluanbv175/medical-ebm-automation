@@ -1191,6 +1191,14 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "bien": (f"{v.get('outcome')} ~ {v.get('exposure')}"
                          + "".join(f" + {h}" for h in v.get("covariates") or [])
                          + (f" + offset(log({tg}))" if tg else ""))}
+    if v.get("ban_do"):  # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi)
+        cc = v.get("bd_cot_cheo")
+        return {"nhan": "tổng quan phạm vi — lập bản đồ chứng cứ",
+                "phuong_phap": ("đếm số nguồn theo nhóm của biến biểu đồ hoá, tỷ lệ kèm KTC 95% điểm số Wilson; bảng "
+                                "chéo hai chiều, ô trống = khoảng trống chứng cứ (PRISMA-ScR — Tricco 2018; JBI — Peters "
+                                "2020); không gộp hiệu ứng, không kiểm định"),
+                "thu_vien": "base",
+                "bien": f"{v.get('bd_cot')}" + (f" × {cc}" if cc else "") + "; mỗi dòng một nguồn"}
     if v.get("mr"):  # 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel hai mẫu)
         return {"nhan": "ngẫu nhiên Mendel hai mẫu — IVW trên thống kê tóm tắt",
                 "phuong_phap": ("IVW tác động ngẫu nhiên nhân tính (phân tích chính — Burgess 2013); MR-Egger và trung vị "
@@ -1357,7 +1365,8 @@ def ap_canh_tranh(v: dict) -> Optional[str]:
 
 
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
-                    dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False) -> str:
+                    dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False,
+                    ban_do: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1379,6 +1388,8 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
                 "trong GWAS gốc)")
     if mot_nhanh:  # 08/12/2026 (việc 3): một nhánh — tỷ lệ đáp ứng so với p0 định trước, không có nhóm so sánh
         return "Không áp dụng — thử nghiệm một nhánh (tỷ lệ đáp ứng so với p0 định trước; SAP §4 không hiệu chỉnh)"
+    if ban_do:  # 11/12/2026 (YC-06): tổng quan phạm vi — đếm mô tả theo nguồn, không mô hình
+        return "Không áp dụng — tổng quan phạm vi lập bản đồ chứng cứ (đếm mô tả theo nguồn; không mô hình hiệu chỉnh)"
     if design_code == "sr_ma":
         return "Không áp dụng — tổng hợp cấp nghiên cứu (yếu tố điều chỉnh là moderator của meta-regression nếu SAP §7 "\
                "khai)"
@@ -1390,7 +1401,8 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
 def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
     """`_nhan_hiep_bien` với cờ thiết kế đặc thù lấy từ dict biến `v` (một chỗ cho script R, Python, A7, bản in)."""
     return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
-                           bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")))
+                           bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")),
+                           bool(v.get("ban_do")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -3966,6 +3978,24 @@ def _bang_dong_thuan(v: dict) -> list:
     ]
 
 
+def _bang_ban_do(v: dict) -> list:
+    """11/12/2026 (YC-06): bảng khung A7 của tổng quan phạm vi — cùng phân tích với 03_analysis.R thật."""
+    cot, cc = v.get("bd_cot") or "biến biểu đồ hoá", v.get("bd_cot_cheo")
+    bang = [
+        (f"Bảng 2 — Phân bố nguồn theo `{cot}` (SAP §4)", [
+            ("Nhóm", "Số nguồn", "% (KTC 95% Wilson)", "Ghi chú"),
+            ("[mỗi nhóm của biến]", "[chạy 03_analysis.R]", "[chạy]", "mẫu số = nguồn có mã"),
+            ("Nguồn thiếu mã", "[chạy]", "—", "loại khỏi mẫu số, báo kèm"),
+        ]),
+    ]
+    if cc:
+        bang.append((f"Bảng 3 — Bản đồ chứng cứ `{cot}` × `{cc}` (SAP §4)", [
+            ("", f"[mỗi nhóm của {cc}]", "Tổng", "Ô trống"),
+            (f"[mỗi nhóm của {cot}]", "[chạy 03_analysis.R]", "[chạy]", "[chạy] — khoảng trống chứng cứ"),
+        ]))
+    return bang
+
+
 def _bang_mr(v: dict) -> list:
     """10/12/2026 (YC-06): bảng khung A7 của ngẫu nhiên Mendel hai mẫu — cùng phân tích với 03_analysis.R thật."""
     return [
@@ -4195,6 +4225,12 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 "«phep_do_so_sanh») |",
                 f"| Ngưỡng chấp nhận Δ | {v.get('dt_nguong') if v.get('dt_nguong') is not None else '—'} | "
                 "gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.nguong_lam_sang (định trước) |"]
+    if v.get("ban_do"):  # 11/12/2026 (YC-06): cột biểu đồ hoá + cột chéo theo vai ma trận (ap_ban_do)
+        cc = v.get("bd_cot_cheo")
+        return [f"| Biến biểu đồ hoá chính | `{v.get('bd_cot')}` | Mã nhóm (ma trận, vai «ket_cuc_chinh»; mỗi dòng một "
+                "nguồn) |",
+                (f"| Chiều thứ hai của bản đồ | `{cc}` | Mã nhóm (ma trận, vai «phan_tang») |" if cc else
+                 "| Chiều thứ hai của bản đồ | — | Không có bảng chéo (SAP §4) |")]
     if v.get("mr"):  # 10/12/2026 (YC-06): năm cột thống kê tóm tắt theo vai ma trận (ap_mr)
         return [f"| Kết cục chính — β SNP–kết cục | `{v.get('mr_beta_y')}` (SE `{v.get('mr_se_y')}`) | Ma trận, vai "
                 "«ket_cuc_chinh» + «sai_so_ket_cuc» |",
@@ -4274,6 +4310,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_mot_nhanh(v)
     elif v.get("mr"):  # 10/12/2026 (YC-06): SAP §4 khoá ngẫu nhiên Mendel — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_mr(v)
+    elif v.get("ban_do"):  # 11/12/2026 (YC-06): SAP §4 khoá bản đồ chứng cứ — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_ban_do(v)
     elif v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = TABLE_SHELLS_ITS
     elif outcome_ordinal:
@@ -4364,6 +4402,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("mr"):  # 10/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Ngẫu nhiên Mendel hai mẫu — {dac_thu['phuong_phap']}; ước lượng chính là hiệu ứng nhân quả "
                          "IVW trên mỗi đơn vị phơi nhiễm")
+    elif v.get("ban_do"):  # 11/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = f"Tổng quan phạm vi — {dac_thu['phuong_phap']}; ước lượng chính là số nguồn theo nhóm"
 
     lines = [
         "# A7 — R ANALYSIS SCRIPTS + PYTHON CLI + SAP THỰC THI (DRAFT — SKELETON)",
@@ -4773,8 +4813,15 @@ def main():
     v["mr"] = not _loi_hd_pls and "mr" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
     if v["mr"]:
         v["mo_ta_ty_le"] = False
+    # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): SAP §4 khoá họ «ban_do» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R gọi ban_do_chung_cu() (hàm ở 00_setup.R) trên cột biểu đồ hoá + cột chéo theo vai ma trận
+    # (ap_ban_do). Không bản vá này khuôn theo mã chuỗi sr_ma sinh script gộp hiệu ứng metabin — sai mục đích tổng quan
+    # phạm vi (không gộp, không thẩm định bắt buộc — Peters 2020, PMID 33038124).
+    v["ban_do"] = not _loi_hd_pls and "ban_do" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
+    if v["ban_do"]:
+        v["mo_ta_ty_le"] = False
     if (v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or v["mot_nhanh"] or v["mr"]
-            or design_code in ("sr_ma", "qualitative")):
+            or v["ban_do"] or design_code in ("sr_ma", "qualitative")):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
                                 "đối chứng của chính mình)") if v["paired"] else
                                ("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (đồng thuận hai phương pháp đo — mỗi "
@@ -4783,6 +4830,8 @@ def main():
                                 "nhận cùng can thiệp, so với p0 định trước)") if v["mot_nhanh"] else
                                ("ℹ️  Đơn vị phân tích là biến thể di truyền (ngẫu nhiên Mendel hai mẫu trên thống kê "
                                 "tóm tắt) — không có người tham gia trong dữ liệu") if v["mr"] else
+                               ("ℹ️  Đơn vị phân tích là NGUỒN chứng cứ (tổng quan phạm vi — mỗi dòng một nguồn đã biểu "
+                                "đồ hoá) — không có người tham gia trong dữ liệu") if v["ban_do"] else
                                "ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
                               for d in v.get("detection_log") or []]
@@ -4836,6 +4885,8 @@ def main():
         _ly_do_vai_tro = ap_mot_nhanh(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("mr"):
         _ly_do_vai_tro = ap_mr(v)
+    if not _ly_do_vai_tro and v.get("ban_do"):
+        _ly_do_vai_tro = ap_ban_do(v)
     if not _ly_do_vai_tro:  # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») — không lấy biến thời gian
         _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)
     if _ly_do_vai_tro:
@@ -4962,6 +5013,10 @@ def main():
             sps, cb_sps = {}, ["thử nghiệm một nhánh: cú pháp SPSS (AGGREGATE số đáp ứng, CDF.BINOM/PDF.BINOM cho p theo "
                                "thứ tự giai đoạn, IDF.BETA cho Clopper–Pearson, chia đôi cho KTC/trung vị) do chay_sap_g6 "
                                "--kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("ban_do"):  # 11/12/2026 (YC-06): bản đồ chứng cứ — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["tổng quan phạm vi: cú pháp SPSS (FREQUENCIES, CROSSTABS và AGGREGATE đếm theo nhóm sang "
+                               "tập đã DATASET DECLARE) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP — không có bản xem "
+                               "trước theo mô hình hồi quy"]
         elif v.get("mr"):  # 10/12/2026 (YC-06): ngẫu nhiên Mendel — cú pháp SPSS do kiểm chéo sinh theo đặc tả
             sps, cb_sps = {}, ["ngẫu nhiên Mendel hai mẫu: cú pháp SPSS (AGGREGATE dạng đóng của IVW, Q, MR-Egger có trọng "
                                "số; SORT + CSUM cho trung vị có trọng số) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP "
@@ -5064,6 +5119,10 @@ def main():
             "mr":              bool(v.get("mr")),
             "mr_cot":          ({k: v.get(f"mr_{k}") for k in ("snp", "beta_x", "se_x", "beta_y", "se_y")}
                                 if v.get("mr") else None),
+            # 11/12/2026 (YC-06): tổng quan phạm vi — cột biểu đồ hoá + cột chéo theo vai ma trận
+            "ban_do":          bool(v.get("ban_do")),
+            "bd_cot":          ({"cot": v.get("bd_cot"), "cot_cheo": v.get("bd_cot_cheo")}
+                                if v.get("ban_do") else None),
         },
         "scripts_generated": generated_paths,
         "n_scripts":         len(generated_paths),
@@ -5313,6 +5372,51 @@ def ap_mr(v: dict) -> Optional[str]:
     return None
 
 
+def ap_ban_do(v: dict) -> Optional[str]:
+    """11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): SAP §4 khoá họ «ban_do» ⇒ cột biểu đồ hoá chính = biến vai
+    «ket_cuc_chinh» của ma trận, chiều thứ hai của bản đồ = biến «phan_tang» đầu tiên (tuỳ chọn). G6 không đoán theo
+    tên biến; thiếu kết cục chính ⇒ DỪNG kèm việc tiếp. Trả lý do DỪNG; None khi đi tiếp."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    cot, cc = vt.get("ket_cuc") or v.get("outcome"), (vt.get("phan_tang") or [None])[0]
+    if not cot:
+        return ("tổng quan phạm vi cần biến biểu đồ hoá chính theo vai ma trận mục tiêu–biến (ket_cuc_chinh, kiểu danh "
+                "định) — G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm vai rồi chạy python "
+                "tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(x).lower() for x in v.get("all_vars") or []}
+    vang = [b for b in (cot, cc) if b and co and str(b).lower() not in co]
+    if vang:
+        return f"cột bản đồ chứng cứ KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    v["bd_cot"], v["bd_cot_cheo"] = cot, cc
+    v["outcome"], v["exposure"], v["covariates"] = cot, cc or cot, []
+    v.setdefault("detection_log", []).append(
+        f"✅ Bản đồ chứng cứ THEO MA TRẬN: biến biểu đồ hoá `{cot}`"
+        + (f", chiều thứ hai `{cc}`" if cc else " (không bảng chéo)"))
+    return None
+
+
+#: 11/12/2026 (YC-06): hàm bản đồ chứng cứ nạp ở 00_setup.R khi SAP §4 khoá họ «ban_do» — CÙNG công thức với bộ máy
+#: G6 (`mo_hinh_ban_do.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_ban_do.kich_ban_r`): đếm nguồn có mã theo nhóm,
+#: tỷ lệ + KTC điểm số Wilson (Wilson 1927), bảng chéo trên nguồn có đủ hai mã, ô trống = khoảng trống chứng cứ. Đặt ở
+#: 00_setup.R để dòng mô hình chính của 03_analysis.R là lời gọi `ban_do_chung_cu(` (G6-AUTO-09 đối chiếu họ «ban_do»).
+HAM_R_BAN_DO = """\
+# ---- Bản đồ chứng cứ (SAP §4 họ «ban_do») — cùng công thức bộ máy G6 (mo_hinh_ban_do.py) và kiểm chéo R ----
+ban_do_chung_cu <- function(df, cot, cot_cheo = NULL) {
+  x <- suppressWarnings(as.numeric(df[[cot]])); co <- !is.na(x); n <- sum(co)   # mỗi dòng một nguồn
+  wil <- function(k, n) { z <- stats::qnorm(0.975); p <- k / n; m <- 1 + z^2 / n; c0 <- (p + z^2 / (2 * n)) / m
+    h <- z * sqrt(p * (1 - p) / n + z^2 / (4 * n^2)) / m
+    cbind(ci_lo = ifelse(k == 0, 0, pmax(0, c0 - h)), ci_hi = ifelse(k == n, 1, pmin(1, c0 + h))) }   # cận giải tích
+  t1 <- table(x[co]); k <- as.numeric(t1)
+  nhom <- data.frame(ma = names(t1), n = k, ty_le = k / n, wil(k, n))
+  ra <- list(n_nguon = n, n_thieu = sum(!co), nhom = nhom)
+  if (!is.null(cot_cheo)) {
+    y <- suppressWarnings(as.numeric(df[[cot_cheo]])); o <- co & !is.na(y); t2 <- table(x[o], y[o])
+    ra$bang_cheo <- t2; ra$n_cheo <- sum(o); ra$so_o_trong <- sum(t2 == 0)   # ô trống = khoảng trống chứng cứ
+  }
+  ra
+}
+"""
+
+
 #: 10/12/2026 (YC-06): hàm MR hai mẫu nạp ở 00_setup.R khi SAP §4 khoá họ «mr» — CÙNG công thức với bộ máy G6
 #: (`mo_hinh_mr.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_mr.kich_ban_r`): IVW = lm(β_Y ~ β_X − 1, trọng số SE_Y⁻²),
 #: SE nhân với max(1, σ) (tác động ngẫu nhiên nhân tính — Burgess 2013); MR-Egger trên dữ liệu định hướng β_X > 0 (t,
@@ -5412,6 +5516,8 @@ def ham_r_setup(v: dict) -> str:
         return HAM_R_MOT_NHANH
     if v.get("mr"):  # 10/12/2026 (YC-06): 03_analysis.R gọi `mr_hai_mau(`
         return HAM_R_MR
+    if v.get("ban_do"):  # 11/12/2026 (YC-06): 03_analysis.R gọi `ban_do_chung_cu(`
+        return HAM_R_BAN_DO
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
 
 
@@ -5450,6 +5556,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_mot_nhanh_with_vars(v)
     if v.get("mr"):  # 10/12/2026 (YC-06): SAP §4 khoá ngẫu nhiên Mendel (họ «mr», độc quyền) — trước nhánh cắt ngang
         return _r03_mr_with_vars(v)
+    if v.get("ban_do"):  # 11/12/2026 (YC-06): SAP §4 khoá bản đồ chứng cứ (họ «ban_do», độc quyền) — trước nhánh sr_ma
+        return _r03_ban_do_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -5955,6 +6063,27 @@ source(here::here("scripts", "00_setup.R"))
 # sw <- stats::shapiro.test(dd)                    # chuẩn của hiệu (giả định của giới hạn đồng thuận)
 # print(c(n = n, bias = bias, bias_lo = bias_ktc[1], bias_hi = bias_ktc[2], loa_lo = loa[1], loa_hi = loa[2])); print(ic)
 {doi_chieu}message("03_analysis.R (đồng thuận) — Biến: {a}/{b} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_ban_do_with_vars(v: dict) -> str:
+    """11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): đếm nguồn theo nhóm + KTC Wilson + bảng chéo (SAP §4 họ
+    «ban_do»). Dòng mô hình chính (◆) là lời gọi `ban_do_chung_cu(` (hàm nạp ở 00_setup.R — `HAM_R_BAN_DO`) để
+    G6-AUTO-09 đối chiếu họ «ban_do»; số chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    cot, cc = v["bd_cot"], v.get("bd_cot_cheo")
+    goi_cheo = f', cot_cheo = "{cc}"' if cc else ""
+    nhan_cheo, nhan_msg = (f" | chiều thứ hai={cc}", f" x {cc}") if cc else ("", "")
+    return f"""\
+# 03_analysis.R — TỔNG QUAN PHẠM VI (SAP §4): lập bản đồ chứng cứ — đếm nguồn theo nhóm, KTC Wilson, bảng chéo
+# Biến: biểu đồ hoá={cot}{nhan_cheo}
+# Mỗi dòng là MỘT nguồn đã biểu đồ hoá; không gộp hiệu ứng, không kiểm định (PRISMA-ScR; JBI 2020).
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- ban_do_chung_cu(df, cot = "{cot}"{goi_cheo})  # ◆ MÔ HÌNH CHÍNH (SAP §4) — bản đồ chứng cứ
+# print(kq$nhom)                                   # số nguồn, tỷ lệ, KTC 95% Wilson theo nhóm
+# ci_lo <- kq$nhom$ci_lo; ci_hi <- kq$nhom$ci_hi   # 95%CI Wilson của tỷ lệ từng nhóm (báo kèm mọi tỷ lệ)
+# print(kq$bang_cheo); print(kq$so_o_trong)        # bản đồ hai chiều + số ô trống (khoảng trống chứng cứ)
+message("03_analysis.R (tổng quan phạm vi) — Biến: {cot}{nhan_msg} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

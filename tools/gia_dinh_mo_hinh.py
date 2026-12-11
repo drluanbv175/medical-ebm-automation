@@ -330,7 +330,31 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _mot_nhanh(dt)
     if loai == "mr":
         return _mr(dt)
+    if loai == "ban_do":
+        return _ban_do(dt)
     return []
+
+
+def _ban_do(dt: dict) -> List[Dict[str, Any]]:
+    """Bản đồ chứng cứ của tổng quan phạm vi (họ «ban_do», `mo_hinh_ban_do.phan_tich`, 11/12/2026 — YC-06). Đếm MÔ TẢ —
+    không mô hình, không kiểm định, không gộp hiệu ứng ⇒ không có giả định phân phối để kiểm. Hai điều cần báo: KTC
+    Wilson giữ độ phủ cả khi n nhỏ/tỷ lệ gần 0–1 (Wilson 1927); nguồn THIẾU mã nhóm bị loại khỏi mẫu số — báo số thiếu
+    để người đọc thấy mẫu số thật (PRISMA-ScR mục 10–11, Tricco 2018). Số liệu từ tóm tắt — không tính lại."""
+    n, thieu = dt.get("n_nguon"), dt.get("n_thieu")
+    ra = [_kiem("ban_do", "mo_ta", "Đếm mô tả + KTC Wilson (không mô hình, không kiểm định, không gộp hiệu ứng)",
+                "dat", f"{n} nguồn, {dt.get('so_nhom')} nhóm",
+                ghi_chu="KTC điểm số Wilson giữ độ phủ khi n nhỏ hoặc tỷ lệ gần 0/1 — không cần xấp xỉ chuẩn")]
+    if isinstance(thieu, int):
+        ra.append(_kiem("ban_do", "day_du_ma", "Nguồn thiếu mã nhóm (loại khỏi mẫu số)",
+                        "dat" if thieu == 0 else "thong_tin", f"{thieu}/{(n or 0) + thieu} nguồn thiếu",
+                        ghi_chu="mẫu số tỷ lệ = số nguồn có mã; số thiếu báo kèm bảng"))
+    ch = dt.get("bang_cheo") if isinstance(dt.get("bang_cheo"), dict) else {}
+    if ch:
+        ra.append(_kiem("ban_do", "o_trong", "Ô trống của bảng chéo (khoảng trống chứng cứ — mô tả, không suy luận)",
+                        "thong_tin", f"{ch.get('so_o_trong')}/{ch.get('so_o')} ô",
+                        ghi_chu="ô trống là chỗ CHƯA có nguồn trong mẫu đã tìm — không phải bằng chứng «không có tác "
+                                "dụng»"))
+    return ra
 
 
 def _mr(dt: dict) -> List[Dict[str, Any]]:

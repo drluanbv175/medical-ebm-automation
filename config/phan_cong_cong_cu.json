@@ -256,6 +256,20 @@
     "nt:trung_thuc": "ước lượng vẽ đúng mô hình đã chạy"
    }
   },
+  "bieu_do_ban_do.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "hai hình bản đồ chứng cứ của tổng quan phạm vi (thanh tỷ lệ nguồn theo nhóm kèm KTC 95% Wilson; bản đồ nhiệt bảng chéo, ô 0 nguồn = khoảng trống chứng cứ) vẽ từ kết quả «mo_hinh_ban_do» của lượt G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_ban_do_chung_cu_20261211.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "số trên hình là số của CÙNG kết quả mo_hinh_ban_do.phan_tich (test so số trên hình với kết quả), không tính lại; ô trống ghi là khoảng trống trong mẫu đã tìm, không phải «không có tác dụng»",
+    "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
+   }
+  },
   "bieu_do_mr.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -1894,6 +1908,20 @@
    "nguyen_tac": {
     "nt:khoa_hoc": "suy luận sau thiết kế Simon theo thứ tự giai đoạn (Koyama & Chen 2008, PMID 17960777) — không dùng p nhị thức quy ước (bỏ qua quy tắc dừng); cỡ mẫu thực khác n1 lẫn n kế hoạch, dữ liệu trái quy tắc dừng, ba giai đoạn trở lên ⇒ từ chối, không tự xấp xỉ",
     "nt:tai_lap": "khớp R base (pbinom, dbinom, uniroot, qbeta, binom.test) và SPSS (CDF.BINOM, PDF.BINOM, IDF.BETA, chia đôi) trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_ban_do.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "bản đồ chứng cứ của tổng quan phạm vi: tần suất nguồn theo nhóm (n, %, KTC 95% điểm số Wilson), bảng chéo hai chiều và ô trống — không gộp hiệu ứng, không kiểm định; một nguồn sự thật cho loại «ban_do» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_ban_do_chung_cu_20261211.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "PRISMA-ScR mục 18/21 (Tricco 2018, PMID 30178033), phương pháp JBI (Peters 2020, PMID 33038124), KTC Wilson (Wilson 1927); mã không nguyên, không nguồn nào có giá trị, quá số nhóm tối đa ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R base (kịch bản «kich_ban_r» chạy thật khi có Rscript) và cú pháp SPSS sinh theo đặc tả"
    }
   },
   "mo_hinh_mr.py": {

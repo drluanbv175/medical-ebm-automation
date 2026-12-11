@@ -82,6 +82,11 @@ qua G6 mà KHÔNG có một con số nào (chay_sap_g6 ghi «không tự động
              IVW tác động ngẫu nhiên nhân tính (chính), MR-Egger định hướng + trung vị có trọng số bootstrap (bổ
              sung), F từng SNP, Q Cochran/Rücker, I²GX. Bộ máy ở `mo_hinh_mr.py`. Kiểm chéo: R lm có trọng số và
              SPSS AGGREGATE dạng đóng + SORT/CSUM cho trung vị (ước lượng điểm; sai số chuẩn bootstrap không so).
+  ban_do (11/12/2026, YC-06) BẢN ĐỒ CHỨNG CỨ của tổng quan phạm vi: một dòng mỗi nguồn đã đưa vào — biến lập bản đồ
+             mã nguyên `--cot`, tuỳ chọn biến bảng chéo `--cot-cheo` và cột mã nguồn `--nhan-nguon` (bảng đặc điểm từng
+             nguồn — PRISMA-ScR 17). Tần suất từng nhóm (n, %, KTC 95% Wilson), bảng chéo và ô 0 nguồn (khoảng trống
+             chứng cứ) — không gộp hiệu ứng, không kiểm định. Bộ máy ở `mo_hinh_ban_do.py`. Kiểm chéo: R table() và
+             SPSS AGGREGATE theo nhóm (dạng dài khoá–số).
 
 Mỗi lượt: đọc dữ liệu ĐÃ KHOÁ (G5, đúng hàm kiểm khoá của cổng) khi G4 đã khoá → ghi `<gate>_analysis_summary.json`
 (ước lượng + đặc tả), `<gate>_ket_qua.md`, và — với `--kiem-cheo` — chạy CÙNG phép tính bằng R (pROC/glm/metafor) và
@@ -150,6 +155,8 @@ LOAI = {
     "mot_nhanh": ("outcome", "p0"),
     # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — mỗi dòng một SNP: mã SNP + β/SE với phơi nhiễm và với kết cục
     "mr": ("snp", "beta_x", "se_x", "beta_y", "se_y"),
+    # 11/12/2026 (YC-06): bản đồ chứng cứ của tổng quan phạm vi — mỗi dòng một nguồn: biến lập bản đồ (mã nguyên)
+    "ban_do": ("cot",),
 }
 #: tham số TUỲ CHỌN theo loại (22/11/2026): gộp — biến phân nhóm tiền định của SAP §7 (Q giữa nhóm) và `mo_hinh`
 #: («ngau_nhien» mặc định = DerSimonian–Laird của phân tích chính; «co_dinh» = nghịch đảo phương sai — độ nhạy SAP §9
@@ -190,7 +197,9 @@ LOAI_TUY_CHON = {"gop": ("phan_nhom", "mo_hinh", "cot_tong_quan"),
                  "mot_nhanh": ("giai_doan", "n1", "r1", "n_ke_hoach", "r"),
                  # ngẫu nhiên Mendel: bootstrap trung vị có trọng số (số lần + hạt giống SAP §10) + cột tần số alen
                  # hiệu ứng (R² công cụ khi β_X theo ĐLC phơi nhiễm)
-                 "mr": ("so_lan_bootstrap", "hat_giong", "eaf")}
+                 "mr": ("so_lan_bootstrap", "hat_giong", "eaf"),
+                 # bản đồ chứng cứ: biến bảng chéo (mã nguyên) + cột mã nguồn của bảng đặc điểm từng nguồn
+                 "ban_do": ("cot_cheo", "nhan_nguon")}
 MO_HINH_GOP = ("ngau_nhien", "co_dinh")
 #: tham số tuỳ chọn KHÔNG phải tên cột dữ liệu (số lần bootstrap, lựa chọn mô hình gộp) — không vào danh sách cột
 THAM_SO_KHONG_PHAI_COT = frozenset({"bootstrap", "mo_hinh", "hat_giong", "kieu_ket_cuc", "mo_hinh_do_lap",
@@ -829,6 +838,19 @@ def mr(hang: List[Dict[str, Any]], ts: Dict[str, Any]) -> Dict[str, Any]:
         raise TuChoi(str(e)) from e
 
 
+def ban_do(hang: List[Dict[str, Any]], ts: Dict[str, Any], nhan: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Bản đồ chứng cứ — ĐÚNG hàm `mo_hinh_ban_do.phan_tich` (một nguồn sự thật); lỗi ⇒ TuChoi. `nhan`: {biến: {mã:
+    nhãn}} của từ điển (chỉ để trình bày)."""
+    import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+    nhan = nhan or {}
+    try:
+        return MBD.phan_tich(hang, ts["cot"], ts.get("cot_cheo") or None, nhan.get(str(ts["cot"])),
+                             nhan.get(str(ts.get("cot_cheo"))) if ts.get("cot_cheo") else None)
+    except MBD.TuChoi as e:
+        raise TuChoi(str(e)) from e
+
+
 def dinh_tinh(hang: List[Dict[str, Any]], chu_de: str, chu_de_nguoi_2: Optional[str] = None) -> Dict[str, Any]:
     dem: Dict[str, int] = {}
     for r in hang:
@@ -943,6 +965,8 @@ def tinh(loai: str, hang: List[Dict[str, Any]], ts: Dict[str, Any],
         return mot_nhanh(hang, ts)
     if loai == "mr":
         return mr(hang, ts)
+    if loai == "ban_do":
+        return ban_do(hang, ts, nhan_nhom)
     return dinh_tinh(hang, ts["chu_de"], ts.get("chu_de_nguoi_2") or None)
 
 
@@ -1037,6 +1061,10 @@ def cac_so_doi_chieu(loai: str, kq: Dict[str, Any]) -> Dict[str, float]:
         import mo_hinh_mr as MMR  # noqa: PLC0415
 
         return MMR.so_doi_chieu(kq)
+    if loai == "ban_do":  # tên khoá do bộ máy quy định (cùng kịch bản R và tệp CSV dạng dài của SPSS)
+        import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+        return MBD.so_doi_chieu(kq)
     ra = {f"n_{i}": c["n"] for i, c in enumerate(kq["chu_de"])}
     dt = kq.get("dong_thuan_hai_nguoi") or {}
     return ra | ({"kappa": dt["kappa"]} if dt.get("kappa") is not None else {})
@@ -1398,10 +1426,13 @@ def bang_dac_diem_nghien_cuu(study: str, ts: Dict[str, Any], dung: Sequence[str]
     import run_stats_analysis as RSA  # noqa: PLC0415
 
     nhan = ts["nhan_nghien_cuu"]
-    can = [str(ts[k]) for k in LOAI["gop"]] + ([str(ts["phan_nhom"])] if ts.get("phan_nhom") else [])
+    # 11/12/2026 (bản đồ chứng cứ): tổng quan phạm vi không có cột biến cố — quần thể = nguồn có biến lập bản đồ
+    ban_do = "cot" in ts and "su_kien_can_thiep" not in ts
+    can = ([str(nhan), str(ts["cot"])] if ban_do else
+           [str(ts[k]) for k in LOAI["gop"]] + ([str(ts["phan_nhom"])] if ts.get("phan_nhom") else []))
     try:
         df, _csv, _man = _doc_df_khoa(study, can, ts.get("loc"))
-        bo = (nhan, ts["su_kien_can_thiep"], ts["su_kien_chung"])
+        bo = (nhan,) if ban_do else (nhan, ts["su_kien_can_thiep"], ts["su_kien_chung"])
         cot = RSA.bien_bang1_mo_ta(df, [c for c in df.columns if not str(c).startswith("_")], bo)
         lua, ten = _nhan_lua_chon(study, toi_thieu=2), _nhan_truong(study)
         dung_set = {str(x) for x in dung}
@@ -1872,6 +1903,10 @@ def kich_ban_r(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_mr as MMR  # noqa: PLC0415
 
         than = MMR.kich_ban_r(ts)
+    elif loai == "ban_do":
+        import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+        than = MBD.kich_ban_r(ts)
     else:
         cd = ts["chu_de"]
         than = (f'bang <- sort(table(df[["{cd}"]][df[["{cd}"]] != ""]), decreasing = TRUE)\n'
@@ -1920,6 +1955,8 @@ def _gia_tri_spss(loai: str, ts: Dict[str, Any]) -> List[tuple[str, str]]:
         return [(ts["outcome"], "F8.0"), *([(ts["giai_doan"], "F8.0")] if ts.get("giai_doan") else [])]
     if loai == "mr":  # mã SNP đọc dạng chuỗi; tần số alen (tuỳ chọn) chỉ Python dùng cho R² công cụ
         return [(ts["snp"], "A60"), *[(ts[k], "F24.15") for k in LOAI["mr"][1:]]]
+    if loai == "ban_do":  # mã nhóm nguyên; ô trống ⇒ thiếu hệ thống (không vào mẫu số, như Python)
+        return [(ts["cot"], "F12.0"), *([(ts["cot_cheo"], "F12.0")] if ts.get("cot_cheo") else [])]
     # định tính: cột người mã hoá thứ hai (tuỳ chọn) cũng vào tệp dữ liệu — R tính kappa trên chính tệp này
     return [(ts["chu_de"], "A400"), *([(ts["chu_de_nguoi_2"], "A400")] if ts.get("chu_de_nguoi_2") else [])]
 
@@ -2115,6 +2152,10 @@ def kich_ban_spss(loai: str, ts: Dict[str, Any], csv_p: Path, ra: Path) -> str:
         import mo_hinh_mr as MMR  # noqa: PLC0415
 
         than = MMR.kich_ban_spss(ts, str(ra))
+    elif loai == "ban_do":  # AGGREGATE theo nhóm ⇒ CSV dạng dài khoá–số
+        import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+        than = MBD.kich_ban_spss(ts, str(ra))
     elif loai == "truoc_sau":
         xt, yt = ts["truoc"], ts["sau"]
         luu = (f"SAVE TRANSLATE /OUTFILE='{ra}' /TYPE=CSV /ENCODING='UTF8' /FIELDNAMES /CELLS=VALUES /REPLACE "
@@ -2378,6 +2419,10 @@ def _doc_kq_spss(p: Path, loai: str) -> Dict[str, float]:
         return _doc_oxml_nhi_thuc_am(p)
     if loai == "dong_thuan":
         return _doc_oxml_dong_thuan(p)
+    if loai == "ban_do":
+        import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+        return MBD.doc_kq_spss(p)
     with p.open(encoding="utf-8-sig", newline="") as f:
         dong = list(csv.DictReader(f))
     if loai == "dinh_tinh":
@@ -2416,6 +2461,10 @@ def dai_luong_spss(loai: str, py: Dict[str, float]) -> Optional[List[str]]:
                 if k in py]
     if loai in ("gop", "dinh_tinh"):
         return [k for k in py if not k.startswith(_CHI_R)]
+    if loai == "ban_do":  # SPSS: số nguồn theo nhóm/ô (AGGREGATE); KTC Wilson, số nhóm, số ô trống chỉ R
+        import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+        return MBD.khoa_spss(py)
     return list(DAI_LUONG_SPSS[loai]) if loai in DAI_LUONG_SPSS else None
 
 
@@ -2716,6 +2765,8 @@ def md_ket_qua(study: str, gate: str, loai: str, kq: Dict[str, Any], kc: Optiona
         dl += md_mot_nhanh(kq, so)
     elif loai == "mr":
         dl += md_mr(kq, so)
+    elif loai == "ban_do":
+        dl += md_ban_do(kq, so)
     else:
         dl += [f"- {kq['n_ban_go_bang']} bản gỡ băng, {kq['so_chu_de']} chủ đề", "", "| Chủ đề | n | % |",
                "|---|---|---|"]
@@ -2890,6 +2941,24 @@ def md_mot_nhanh(kq: Dict[str, Any], so: Any) -> List[str]:
     return dl + [f"- Cảnh báo: {c_}" for c_ in kq.get("canh_bao") or []]
 
 
+def md_ban_do(kq: Dict[str, Any], so: Any) -> List[str]:
+    """Phần kết quả bản đồ chứng cứ của `<gate>_ket_qua.md`: tần suất từng nhóm + bảng chéo + ô trống."""
+    dl = [f"- {kq['n_nguon']} nguồn có giá trị «{kq['bien']}» ({kq['n_thieu']} nguồn không báo), {kq['so_nhom']} nhóm",
+          "", "| Nhóm | Số nguồn | % | KTC 95% Wilson |", "|---|---|---|---|"]
+    dl += [f"| {x['nhan']} | {x['n']} | {so(x['pct'], 1)} | {so(100 * x['ci_95_wilson'][0], 1)}–"
+           f"{so(100 * x['ci_95_wilson'][1], 1)} |" for x in kq["nhom"]]
+    bc = kq.get("bang_cheo")
+    if bc:
+        dl += ["", f"Bảng chéo với «{bc['bien_cheo']}» ({bc['n']} nguồn có đủ hai giá trị):", "",
+               "| | " + " | ".join(bc["nhan_cot"]) + " |", "|---|" + "---|" * len(bc["cot"])]
+        dl += [f"| {bc['nhan_hang'][i]} | " + " | ".join(str(v) for v in hang) + " |" for i, hang in enumerate(bc["o"])]
+        dl += ["", f"- Ô không có nguồn nào (khoảng trống chứng cứ): {bc['so_o_trong']}/{bc['so_o']}"
+               + ("" if not bc["o_trong"] else " — " + "; ".join(f"{o['nhan_hang']} × {o['nhan_cot']}"
+                                                                 for o in bc["o_trong"]))]
+    dl += ["", f"_Phương pháp: {kq['phuong_phap']} — {'; '.join(kq['nguon'])}._", f"_{kq['ghi_chu']}._"]
+    return dl
+
+
 def md_mr(kq: Dict[str, Any], so: Any) -> List[str]:
     """Phần kết quả ngẫu nhiên Mendel hai mẫu của `<gate>_ket_qua.md`: IVW (chính) · MR-Egger · trung vị có trọng số ·
     đánh giá giả định (F, Q, hệ số chặn, I²GX)."""
@@ -2966,6 +3035,8 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
         ts = {**ts, "covariates": [c for c in ts["covariates"] if c not in hang_sau_loc]}
         print(f"ℹ️  Hiệp biến hằng định sau lọc «{ts['loc']}» — loại khỏi mô hình nhóm con: {', '.join(hang_sau_loc)}")
     nhan_nhom = _nhan_lua_chon(study, toi_thieu=2).get(str(ts["phan_nhom"])) if ts.get("phan_nhom") else None
+    if loai == "ban_do":  # 11/12/2026: nhãn của biến lập bản đồ và biến bảng chéo (chỉ để trình bày)
+        nhan_nhom = _nhan_lua_chon(study, toi_thieu=2)
     kq = tinh(loai, hang, ts, nhan_nhom)
     if loai == "do_lap":  # mô tả theo thời điểm × nhóm (bảng/hình quỹ đạo) + thống kê dạng rộng
         kq["mo_ta_theo_moc"] = mo_ta_theo_moc(hang, ts["outcome"], ts["thoi_diem"], ts.get("nhom") or None)
@@ -3016,6 +3087,9 @@ def chay(study: str, gate: str, loai: str, ts: Dict[str, Any], kiem_cheo_bat: bo
     if loai == "gop":  # PRISMA 2020 mục 17 — đặc điểm TỪNG nghiên cứu (G7 dùng bảng này làm Bảng 1 của tổng quan)
         tom["bang_dac_diem_nghien_cuu"] = bang_dac_diem_nghien_cuu(
             study, ts, [t["nghien_cuu"] for t in kq["tung_nghien_cuu"]])
+    if loai == "ban_do" and ts.get("nhan_nguon"):  # PRISMA-ScR mục 20 — dữ liệu TỪNG nguồn đã lập bản đồ
+        tom["bang_dac_diem_nghien_cuu"] = bang_dac_diem_nghien_cuu(
+            study, {**ts, "nhan_nghien_cuu": ts["nhan_nguon"]}, [str(r[ts["nhan_nguon"]]) for r in hang])
     _ghi_nguyen_tu(d / f"{gate}_analysis_summary.json", json.dumps(tom, ensure_ascii=False, indent=1))
     _ghi_nguyen_tu(d / f"{gate}_ket_qua.md", md_ket_qua(study, gate, loai, kq, kc))
     if kc is not None:
@@ -3084,6 +3158,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                      ("beta_y", "cột β SNP–kết cục"), ("se_y", "cột SE SNP–kết cục"),
                      ("eaf", "cột tần số alen hiệu ứng (tuỳ chọn — R² công cụ)")):
         ap.add_argument("--" + k.replace("_", "-"), dest=k, default=None, help=f"mr — {mo_ta}")
+    for k, mo_ta in (("cot", "biến lập bản đồ (mã nguyên của biểu mẫu trích dữ liệu)"),
+                     ("cot_cheo", "biến bảng chéo (tuỳ chọn — ô 0 nguồn là khoảng trống chứng cứ)"),
+                     ("nhan_nguon", "cột mã nguồn (tuỳ chọn — bảng đặc điểm từng nguồn, PRISMA-ScR 17)")):
+        ap.add_argument("--" + k.replace("_", "-"), dest=k, default=None, help=f"ban_do — {mo_ta}")
     ap.add_argument("--so-lan-bootstrap", dest="so_lan_bootstrap", type=int, default=None,
                     help="mr: số lần bootstrap sai số chuẩn trung vị có trọng số (SAP §10; vắng ⇒ 1000)")
     ap.add_argument("--nguong-wtp", dest="nguong_wtp", type=float, default=None,

@@ -517,6 +517,8 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     # 10/12/2026 (YC-06): tổng quan ô — tái phân tích các thử nghiệm gốc duy nhất + chồng lấn (CCA), AMSTAR 2,
     # PRIOR 2022
     kb["tong_quan_o"] = _tong_quan_o(GL.KICH_BAN["tong_quan_gop"], vi)
+    # 11/12/2026 (YC-06): tổng quan phạm vi — bản đồ chứng cứ (số nguồn theo nhóm, KTC Wilson, ô trống), PRISMA-ScR
+    kb["tong_quan_pham_vi"] = _tong_quan_pham_vi(GL.KICH_BAN["tong_quan_gop"], vi)
     # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — bảng thống kê tóm tắt GWAS (mỗi dòng một SNP), nền G0 riêng
     kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
@@ -5194,6 +5196,358 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
         + " (AMSTAR 2, hai người đánh giá độc lập)")}
     for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
         hs[k] = moi[k]
+
+
+# ══ TỔNG QUAN PHẠM VI (scoping review — lập bản đồ chứng cứ) ═════════════════════════════════════════════════════════
+#: Tham số MÔ PHỎNG bảng lập bản đồ (đọc bởi `gia_lap_tron_vong._sinh_pham_vi`): mỗi dòng một NGUỒN bằng chứng hư cấu
+#: «NGxx-năm». Mã loại nguồn: 1 thử nghiệm ngẫu nhiên · 2 nghiên cứu quan sát · 3 tổng quan hệ thống/phân tích gộp · 4
+#: hướng dẫn/đồng thuận; mã định nghĩa: 1 hội đồng thẩm định biến cố · 2 mã chẩn đoán hành chính · 3 gộp với tử vong tim
+#: mạch · 4 không định nghĩa rõ. Xác suất 0 là KHOẢNG TRỐNG THIẾT KẾ của kịch bản (thử nghiệm không dùng mã hành chính;
+#: hướng dẫn không tự định nghĩa; tổng quan luôn báo định nghĩa) — bản đồ phải hiện đúng các ô trống đó. Mọi tỷ lệ là
+#: GIẢ ĐỊNH của kịch bản, không phải nhận định về y văn.
+PHAM_VI = {"hat_giong": 20261211, "so_nguon": 42, "nam_tu": 2015, "nam_den": 2026,
+           "ty_le_loai": {"1": 0.35, "2": 0.30, "3": 0.25, "4": 0.10},
+           "dinh_nghia_theo_loai": {"1": {"1": 0.70, "2": 0.0, "3": 0.25, "4": 0.05},
+                                    "2": {"1": 0.10, "2": 0.65, "3": 0.05, "4": 0.20},
+                                    "3": {"1": 0.45, "2": 0.15, "3": 0.40, "4": 0.0},
+                                    "4": {"1": 0.0, "2": 0.0, "3": 0.0, "4": 1.0}},
+           "ty_le_khu_vuc": {"1": 0.40, "2": 0.30, "3": 0.25, "4": 0.05},
+           "ty_le_tai_lieu_xam": 0.15,
+           # PRISMA-ScR mục 27: lập bản đồ cả nguồn tài trợ của từng nguồn được đưa vào
+           "ty_le_tai_tro": {"1": 0.45, "2": 0.25, "3": 0.10, "4": 0.20}}
+#: Nhãn REDCap — KHÔNG chứa chữ số (bộ tự kiểm số của G7 coi mọi chữ số trong bản thảo là số phải có ở tóm tắt G6)
+LOAI_NGUON = ("1, Thử nghiệm ngẫu nhiên | 2, Nghiên cứu quan sát | 3, Tổng quan hệ thống hoặc phân tích gộp | "
+              "4, Hướng dẫn hoặc đồng thuận")
+DINH_NGHIA_KET_CUC = ("1, Hội đồng thẩm định biến cố | 2, Mã chẩn đoán hành chính | 3, Gộp với tử vong tim mạch | "
+                      "4, Không định nghĩa rõ")
+KHU_VUC = "1, Bắc Mỹ | 2, Châu Âu | 3, Châu Á | 4, Nhiều khu vực"
+TAI_TRO = "1, Công nghiệp dược | 2, Công lập hoặc phi lợi nhuận | 3, Không có tài trợ | 4, Không báo cáo"
+
+
+def _tong_quan_pham_vi(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """TỔNG QUAN PHẠM VI — lập bản đồ chứng cứ (11/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»: biến thể
+    scoping_review phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Cùng chủ đề SGLT2 ↔ suy tim ở người đái tháo đường típ 2 với tổng quan gộp gốc (cùng mã đề tài ⇒ đọc thẳng nền G0
+    của gốc, `nen_g0_tu`), nhưng câu hỏi là PHẠM VI: các nghiên cứu ĐỊNH NGHĨA và đo «nhập viện vì suy tim» thế nào, ở
+    loại nguồn nào — khung PCC (JBI Manual 2024 §10.2.3), câu hỏi mô tả, không có giả thuyết. Đơn vị là NGUỒN bằng chứng
+    (thử nghiệm, nghiên cứu quan sát, tổng quan, hướng dẫn); dữ liệu G5 là bảng lập bản đồ (data charting) mỗi dòng một
+    nguồn. G3 không có cỡ mẫu (lý do của sổ biến thể — không gộp hiệu ứng). G6: bộ máy `mo_hinh_ban_do.py` — số nguồn
+    theo loại kèm KTC 95% Wilson, bảng chéo loại nguồn × cách định nghĩa, ô không có nguồn là khoảng trống chứng cứ;
+    không gộp, không kiểm định. Khối `gate_params.G1.bien_the_thiet_ke` mã «scoping_review» ⇒ PRISMA-ScR 2018 (PMID
+    30178033), phương pháp JBI 2020 (PMID 33038124). Mọi số liệu là MÔ PHỎNG; các nguồn «NGxx» là hư cấu."""
+    ten = ("Định nghĩa và cách đo nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2 ở người đái tháo "
+           "đường típ 2: tổng quan phạm vi")
+    kb = _sao(tq, id_test="sr_ma_tong_quan_pham_vi", goc="tong_quan_gop", nen_g0_tu="tong_quan_gop",
+              mo_ta="Tổng quan phạm vi — lập bản đồ chứng cứ (số nguồn theo nhóm, KTC Wilson, ô trống), PRISMA-ScR",
+              tieu_de=ten, bien_the={"pham_vi": copy.deepcopy(PHAM_VI)})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("study_id", "text", "Mã nguồn (tác giả–năm)", "", "", "", ""),
+            ("nam_cong_bo", "text", "Năm công bố", "", "integer", "2000", "2027"),
+            ("loai_nguon", "radio", "Loại nguồn bằng chứng", LOAI_NGUON, "", "", ""),
+            ("dinh_nghia_ket_cuc", "radio", "Cách định nghĩa nhập viện vì suy tim", DINH_NGHIA_KET_CUC, "", "", ""),
+            ("khu_vuc", "radio", "Khu vực tiến hành", KHU_VUC, "", "", ""),
+            ("tai_lieu_xam", "yesno", "Tài liệu xám (chưa đăng trên tạp chí có bình duyệt)", "", "", "", ""),
+            ("nguon_tai_tro", "radio", "Nguồn tài trợ của nguồn bằng chứng", TAI_TRO, "", "", "")],
+        "ma_tran": [
+            ("1", "Loại nguồn bằng chứng", "ket_cuc_chinh", "loai_nguon", "danh_dinh", "BD1",
+             "Biểu mẫu lập bản đồ (hai người trích xuất dữ liệu độc lập)", "§4"),
+            ("1", "Cách định nghĩa nhập viện vì suy tim", "phan_tang", "dinh_nghia_ket_cuc", "danh_dinh", "BD2",
+             "Biểu mẫu lập bản đồ (hai người trích xuất dữ liệu độc lập)", "§4"),
+            ("1", "Năm công bố", "mo_ta", "nam_cong_bo", "lien_tuc", "BD3", "Biểu mẫu lập bản đồ", "§5"),
+            ("2", "Khu vực tiến hành", "mo_ta", "khu_vuc", "danh_dinh", "BD4", "Biểu mẫu lập bản đồ", "§2"),
+            ("1", "Tài liệu xám", "mo_ta", "tai_lieu_xam", "nhi_phan", "BD5", "Biểu mẫu lập bản đồ", "§9"),
+            ("1", "Nguồn tài trợ của nguồn", "mo_ta", "nguon_tai_tro", "danh_dinh", "BD6", "Biểu mẫu lập bản đồ",
+             "§2")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    # mục tiêu chung của PI (G1.aim — G10 in ở «Mục tiêu chung»; thiếu thì ô [CẦN] dù danh sách mục tiêu đã chốt)
+    g1["aim"] = ("Lập bản đồ cách định nghĩa và đo nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2 ở "
+                 "người đái tháo đường típ 2, theo loại nguồn bằng chứng, và chỉ ra khoảng trống chứng cứ")
+    kc = {"name": "Cách định nghĩa nhập viện vì suy tim theo loại nguồn",
+          "measure": ("Số nguồn và tỷ lệ (%) theo loại nguồn và theo cách định nghĩa nhập viện vì suy tim, kèm KTC 95% "
+                      "Wilson; bảng chéo hai chiều"),
+          "timepoint": "Tại lần tìm kiếm cuối", "type": "danh định"}
+    g0.update({
+        "khung_cau_hoi": "pcc",
+        "population": "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc vào nghiên cứu",
+        "concept": ("Cách định nghĩa và đo kết cục nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2"),
+        "context": ("Mọi loại nguồn bằng chứng (thử nghiệm ngẫu nhiên, nghiên cứu quan sát, tổng quan hệ thống, hướng "
+                    "dẫn hoặc đồng thuận), mọi quốc gia, công bố từ 2015"),
+        "intervention": "Không áp dụng — tổng quan phạm vi (khái niệm: cách định nghĩa nhập viện vì suy tim)",
+        "comparison": "Không áp dụng — tổng quan phạm vi, không có nhóm so sánh",
+        "outcomes": [kc["name"], "Khu vực tiến hành của các nguồn"],
+        "primary_outcome": kc["name"], "primary_outcome_measure": kc["measure"],
+        "primary_outcome_timepoint": kc["timepoint"],
+        "hypothesis_h0": "Không áp dụng — tổng quan phạm vi mô tả",
+        "hypothesis_h1": "Không áp dụng — tổng quan phạm vi mô tả",
+        "expected_direction": "Không áp dụng — tổng quan phạm vi mô tả",
+        "test_type": "descriptive", "question_type": "descriptive",
+        "descriptive_justification": vi("Mục tiêu là lập bản đồ cách định nghĩa kết cục và loại nguồn, không ước "
+                                        "lượng hay so sánh hiệu quả"),
+        **{k: vi(v) for k, v in (
+            ("finer_feasible", "Đạt — dữ liệu đã công bố, không cần tuyển người"),
+            ("finer_interesting", "Đạt — định nghĩa kết cục không thống nhất làm khó so sánh và gộp các nghiên cứu"),
+            ("finer_novel", "Đạt — chưa có bản đồ các cách định nghĩa nhập viện vì suy tim theo loại nguồn (theo nền "
+                            "bằng chứng G0)"),
+            ("finer_ethical", "Đạt — chỉ dùng dữ liệu đã công bố"),
+            ("finer_relevant", "Đạt — giúp chọn định nghĩa kết cục cho nghiên cứu và tổng quan sau"))},
+        "bo_ket_cuc_cot_loi": {"ngay_tra": "<HOM_NAY>", "ket_qua": "khong_ap_dung",
+                               "ly_do": ("Tổng quan phạm vi khung PCC lập bản đồ khái niệm, không có kết cục so sánh "
+                                         "giữa các nhóm")},
+        "novelty_justification": vi("Các tổng quan hệ thống đã có ước lượng hiệu quả nhưng chưa mô tả các nghiên cứu "
+                                    "định nghĩa nhập viện vì suy tim thế nào và khác nhau ra sao theo loại nguồn"),
+        "registry_overlap_assessment": vi("Đã tra Open Science Framework và PROSPERO: chưa có tổng quan phạm vi đăng "
+                                          "ký trùng câu hỏi")})
+    muc_bt = {
+        "khung_pcc": (
+            "Dân số (Population) là người trưởng thành đái tháo đường típ 2 không có suy tim lúc vào nghiên cứu; khái "
+            "niệm (Concept) là cách định nghĩa và đo kết cục nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế "
+            "SGLT2; bối cảnh (Context) là mọi loại nguồn bằng chứng ở mọi quốc gia, công bố từ 2015"),
+        "dang_ky_de_cuong": (
+            "Đề cương đăng ký trên Open Science Framework (OSF Registries) trước khi tìm kiếm; mọi sửa đổi được ghi "
+            "kèm ngày và lý do trên bản đăng ký"),
+        "bieu_mau_trich": (
+            "Biểu mẫu lập bản đồ dữ liệu (data charting) được thử trước trên năm nguồn bởi hai người rồi hiệu chỉnh; "
+            "biểu mẫu gồm các biến cần trích xuất: loại nguồn, cách định nghĩa nhập viện vì suy tim, khu vực, năm công "
+            "bố, tài liệu xám và nguồn tài trợ của từng nguồn được đưa vào (định nghĩa và mã của từng biến ở Phụ lục "
+            "D); hai người lập bản đồ độc lập, đối chiếu và liên hệ tác giả để xác nhận dữ liệu khi định nghĩa trong "
+            "nguồn không rõ"),
+        "danh_gia_chat_luong": (
+            "Không đánh giá phê bình từng nguồn vì mục tiêu là lập bản đồ cách định nghĩa kết cục, không đánh giá hiệu "
+            "quả (mục tuỳ chọn của PRISMA-ScR; JBI 2020)"),
+        "tong_hop": (
+            "Tổng hợp bằng bản đồ chứng cứ: bảng tần suất số nguồn theo loại nguồn và theo cách định nghĩa, bảng chéo "
+            "hai chiều với ô không có nguồn là khoảng trống chứng cứ, kèm mô tả tường thuật — không gộp hiệu ứng")}
+    g1.update({
+        "design_rationale": vi("Câu hỏi về cách định nghĩa kết cục và loại nguồn hiện có, không về hiệu quả — tổng "
+                               "quan phạm vi là thiết kế phù hợp để lập bản đồ khái niệm và chỉ ra khoảng trống chứng "
+                               "cứ (JBI 2020)"),
+        "objectives": [("Lập bản đồ cách định nghĩa nhập viện vì suy tim theo loại nguồn trong các nghiên cứu về thuốc "
+                        "ức chế SGLT2 ở người đái tháo đường típ 2 không có suy tim lúc đầu"),
+                       "Mô tả khu vực tiến hành của các nguồn"],
+        "research_question": ("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, các nghiên cứu về thuốc ức chế "
+                              "SGLT2 định nghĩa và đo nhập viện vì suy tim thế nào, và cách định nghĩa khác nhau ra "
+                              "sao theo loại nguồn?"),
+        "primary_outcome": dict(kc),
+        "secondary_outcomes": ["Khu vực tiến hành của các nguồn"],
+        "inclusion_criteria": ["Nguồn bằng chứng bất kỳ loại nào (thử nghiệm ngẫu nhiên, nghiên cứu quan sát, tổng "
+                               "quan hệ thống hoặc phân tích gộp, hướng dẫn hoặc đồng thuận)",
+                               "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc đầu",
+                               "Có thuốc ức chế SGLT2 và báo cáo nhập viện vì suy tim",
+                               "Công bố từ 2015, mọi ngôn ngữ, gồm tài liệu xám"],
+        "exclusion_criteria": ["Nguồn chỉ gồm người suy tim lúc đầu", "Bài bình luận, thư không có dữ liệu",
+                               "Không tách được nhóm không suy tim"],
+        "intervention_or_exposure": ("Không áp dụng — tổng quan phạm vi (khái niệm: cách định nghĩa nhập viện vì suy "
+                                     "tim)"),
+        "comparator": "Không áp dụng — tổng quan phạm vi, không có nhóm so sánh",
+        "information_sources": ["PubMed/MEDLINE", "Embase", "Cochrane Library", "ClinicalTrials.gov",
+                                "Tài liệu xám: trang web hội chuyên ngành tim mạch và nội tiết, báo cáo đánh giá công "
+                                "nghệ y tế, danh mục tham khảo của các nguồn đưa vào"],
+        "search_strategy": ("Chiến lược tìm kết hợp MeSH và từ khoá cho thuốc ức chế SGLT2, ĐTĐ típ 2 và suy tim, "
+                            "không giới hạn thiết kế; báo cáo theo PRISMA-S"),
+        "search_period": "Từ 01/01/2015 đến ngày tìm cuối 30/06/2027",
+        "study_selection_process": ("Hai người sàng lọc độc lập tiêu đề–tóm tắt rồi toàn văn; bất đồng do người thứ ba "
+                                    "quyết định"),
+        "estimand": {"population": "Không áp dụng (tổng quan phạm vi)", "treatment_condition": "Không áp dụng",
+                     "variable": "Không áp dụng", "intercurrent_events_strategy": "Không áp dụng",
+                     "population_summary_measure": "Không áp dụng — số nguồn và tỷ lệ theo nhóm, không ước lượng hiệu "
+                                                   "ứng"},
+        "background_problem": vi("Các nghiên cứu về thuốc ức chế SGLT2 dùng nhiều cách định nghĩa nhập viện vì suy "
+                                 "tim, làm khó so sánh và gộp kết quả"),
+        "evidence_summary": vi("Các thử nghiệm kết cục tim mạch lớn báo nhập viện vì suy tim, thường trong kết cục "
+                               "gộp với tử vong tim mạch"),
+        "knowledge_gap": vi("Chưa có bản đồ các cách định nghĩa nhập viện vì suy tim theo loại nguồn ở người không có "
+                            "suy tim lúc đầu"),
+        "study_schema_timeline": ("Đăng ký OSF → tìm kiếm → sàng lọc → thử biểu mẫu lập bản đồ → lập bản đồ dữ liệu → "
+                                  "bản đồ chứng cứ và mô tả"),
+        "critical_to_quality": vi("Hai người lập bản đồ độc lập trên biểu mẫu đã thử trước"),
+        "monitoring_plan": vi("Đối chiếu bảng lập bản đồ sau mỗi mười nguồn"),
+        # sổ kiểm soát sai lệch có CHIỀU ảnh hưởng dự kiến (đề cương nộp lượt 4 để ô «chiều ảnh hưởng» trống)
+        "bias_controls": [
+            {"sai_lech": "Bỏ sót tài liệu xám và nguồn ngoài tạp chí",
+             "bien_phap": "Tìm trang hội chuyên ngành, báo cáo đánh giá công nghệ y tế và danh mục tham khảo",
+             "chieu": ("Bản đồ nghiêng về định nghĩa của thử nghiệm đã công bố, số nguồn dùng mã hành chính bị ước "
+                       "lượng thấp")},
+            {"sai_lech": "Phân loại định nghĩa không nhất quán giữa hai người lập bản đồ",
+             "bien_phap": "Biểu mẫu thử trước, hai người lập bản đồ độc lập, đối chiếu và người thứ ba phân xử",
+             "chieu": "Không định trước chiều — làm nhòe ranh giới giữa các nhóm định nghĩa"},
+            {"sai_lech": "Nguồn không báo rõ định nghĩa nhập viện vì suy tim",
+             "bien_phap": "Liên hệ tác giả để xác nhận; không xác nhận được thì xếp nhóm «không định nghĩa rõ»",
+             "chieu": "Nhóm «không định nghĩa rõ» lớn hơn thực tế nếu tác giả không phản hồi"}],
+        "bien_the_thiet_ke": {
+            "ma": "scoping_review",
+            "ly_do": ("Câu hỏi về cách định nghĩa kết cục và loại nguồn — tổng quan phạm vi lập bản đồ khái niệm, "
+                      "không gộp hiệu ứng (JBI 2020; PRISMA-ScR 2018)"),
+            **muc_bt}})
+    # G3: tổng quan phạm vi KHÔNG có cỡ mẫu — bỏ tham số RIS của gốc; người chốt ghi cùng lý do của sổ biến thể
+    for k in ("confirmed_n", "p0", "power", "ris_giam_nguy_co_tuong_doi", "ris_d2"):
+        g3.pop(k, None)
+    g3.update({"confirmed_n_method": ("Không tính cỡ mẫu — tổng quan phạm vi lập bản đồ mọi nguồn đạt tiêu chí, không "
+                                      "gộp hiệu ứng; số nguồn do tìm kiếm có hệ thống quyết định"),
+               "software": "Không áp dụng — không tính cỡ mẫu",
+               "hypothesis_type": "descriptive",
+               # G3-HUMAN-04: tên kết cục chính của G1 (không có phép tính lực nào cho nó — tổng quan không gộp)
+               "powered_for_outcome": kc["name"]})
+    kb["ho_so_tron_vong"] = _ho_so_tong_quan_pham_vi(kb["ho_so_tron_vong"])
+    return kb
+
+
+def _ho_so_tong_quan_pham_vi(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của tổng quan phạm vi — sao từ hồ sơ tổng quan gộp, ghi đè phần nói về thiết kế.
+    Báo cáo loại khi đọc toàn văn (PRISMA 2020 mục 16b) giữ đúng ba thử nghiệm THẬT của gốc — cũng sai quần thể với
+    tổng quan phạm vi này (chỉ người suy tim)."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "Định nghĩa nhập viện vì suy tim trong nghiên cứu SGLT2: tổng quan phạm vi",
+                "registration_registry": "OSF Registries"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registry": "OSF Registries", "--g2-registration-id": "osf.io/gialap1"}
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4.update({
+        r"thuoc do hieu ung": ("Không áp dụng — tổng quan phạm vi không ước lượng hiệu ứng; số nguồn và tỷ lệ (%) theo "
+                               "nhóm kèm KTC 95% Wilson"),
+        r"dieu kien gop": "Không gộp hiệu ứng — tổng quan phạm vi lập bản đồ chứng cứ (JBI 2020)",
+        r"tong hop khi khong gop": ("Bản đồ chứng cứ: bảng tần suất và bảng chéo loại nguồn × cách định nghĩa nhập "
+                                    "viện vì suy tim, ô không có nguồn là khoảng trống; mô tả tường thuật theo khái "
+                                    "niệm"),
+        r"phan mem": "R 4.6 (base); kiểm chéo SPSS 31",
+        r"packages": "base R 4.6 (không cần gói ngoài)",
+        r"ket cuc an toan": "Không áp dụng — tổng quan phạm vi",
+        r"dag|ly do lam sang": "Không áp dụng — lập bản đồ ở cấp nguồn, không suy luận nhân quả",
+        r"^gia dinh": "Không có mô hình — đếm mô tả; KTC 95% Wilson cho tỷ lệ",
+        r"nhom nho tien dinh": "Không áp dụng — tổng quan phạm vi mô tả, không phân nhóm",
+        r"^dieu chinh": "Không điều chỉnh — không kiểm định giả thuyết",
+        r"kich ban cu the": "Loại tài liệu xám"})
+    hs["tra_loi_G4"] = list(tl4.items())
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": ("Bản đồ chứng cứ: số nguồn theo loại nguồn (tỷ lệ, KTC 95% Wilson) và bảng chéo loại nguồn × cách "
+                   "định nghĩa nhập viện vì suy tim; ô không có nguồn"),
+         "tham_so": {"loai_dac_thu": "ban_do", "cot": "loai_nguon", "cot_cheo": "dinh_nghia_ket_cuc",
+                     "nhan_nguon": "study_id"}},
+        {"id": "MT2_khu_vuc", "vai": "phu", "sap_muc": "§2", "sap_neo": "Khu vực tiến hành của các nguồn",
+         "mo_ta": "Số nguồn theo khu vực tiến hành (tỷ lệ, KTC 95% Wilson)",
+         "tham_so": {"loai_dac_thu": "ban_do", "cot": "khu_vuc", "nhan_nguon": "study_id"}},
+        {"id": "DN_bo_xam", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Loại tài liệu xám",
+         "mo_ta": "Bản đồ chứng cứ chỉ trên nguồn đã đăng trên tạp chí có bình duyệt", "ke_thua": True,
+         "tham_so": {"loc": "tai_lieu_xam == 0"}}]
+    _ho_so_sau_g6_tong_quan_pham_vi(hs)
+    return hs
+
+
+def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
+    """Hồ sơ sau G6 (G6.5 → G10) của tổng quan phạm vi — lời văn nói về LẬP BẢN ĐỒ: số nguồn theo nhóm, ô trống
+    (chỗ giữ {so_nguon}/{nhom_nhieu_nhat}/{so_o_trong}/{o_trong_ds} đọc từ engine), không gộp, PRISMA-ScR 2018. So sánh
+    y văn giữ đúng bài thật đã dùng ở tổng quan gộp (Zelniker 2019, PMID 30424892) với đúng mệnh đề đã kiểm."""
+    import gia_lap_ho_so_sau_g6 as HS  # noqa: PLC0415 — tránh nhập vòng
+
+    nhan = [n.split(", ", 1)[1] for n in LOAI_NGUON.split(" | ")]
+    moi = HS._ho_so(
+        ten_bai=("Định nghĩa và cách đo nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2 ở người đái "
+                 "tháo đường típ 2: tổng quan phạm vi"),
+        thiet_ke="Tổng quan phạm vi (scoping review)",
+        bang=[HS._dong(f"Loại nguồn: {n}", "Tỷ lệ nguồn (%), KTC 95% Wilson", f"bd_nhom:{i}", "G6",
+                       f"{{bd_{i}_n}}/{{so_nguon}} nguồn — mô tả, không kiểm định")
+              for i, n in enumerate(nhan, 1)],
+        muc=(
+            # PRISMA-ScR 2018 mục 24: tóm tắt kết quả chính GẮN với câu hỏi và mục tiêu của tổng quan
+            ("Về câu hỏi của tổng quan, bản đồ chứng cứ lập từ {so_nguon} nguồn đạt tiêu chí cho thấy cách định nghĩa "
+             "nhập viện vì suy tim thay đổi theo loại nguồn. "
+             "Nhóm nhiều nhất là «{nhom_nhieu_nhat}» với {nhom_nhieu_nhat_n} nguồn ({nhom_nhieu_nhat_pct}%). Bảng chéo "
+             "loại nguồn × cách định nghĩa có {so_o_trong}/{so_o} ô không có nguồn nào — khoảng trống chứng cứ: "
+             "{o_trong_ds}. Về ý nghĩa lâm sàng, cách định nghĩa khác nhau giữa các loại nguồn làm khó so sánh trực "
+             "tiếp và gộp kết quả; bản đồ chỉ cho biết chứng cứ tập trung ở đâu, không cho biết thuốc nào hiệu quả."),
+            ("Phân tích gộp ba thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và cộng sự (2019) dùng kết cục "
+             "gộp tử vong tim mạch hoặc nhập viện vì suy tim (PMID 30424892) — phù hợp với nhóm định nghĩa «gộp với tử "
+             "vong tim mạch» trên bản đồ; tác giả " + HS._KC_TRUNG + ". Các nguồn quan sát dùng mã chẩn đoán hành "
+             "chính nhiều hơn, nên ước lượng từ hai loại nguồn đo những biến cố không hoàn toàn giống nhau."),
+            # PRISMA 2020 mục 23b (hạn chế của bằng chứng được đưa vào) và 23c (của CHÍNH quy trình tổng quan) — đoạn
+            # này vào §5 Hạn chế của Bàn luận
+            ("Điểm mạnh: đăng ký đề cương trước, tìm nhiều nguồn gồm tài liệu xám, biểu mẫu lập bản đồ thử trước và "
+             "hai người lập bản đồ độc lập, kiểm chéo R và SPSS khớp. Hạn chế của bằng chứng được đưa vào: một số "
+             "nguồn không định nghĩa rõ nhập viện vì suy tim (xếp vào nhóm «không định nghĩa rõ»), và vì không đánh "
+             "giá phê bình từng nguồn (mục tuỳ chọn) nên bản đồ không cho biết chất lượng của các nghiên cứu. Hạn chế "
+             "của quy trình tổng quan này: chỉ tìm từ 2015; định nghĩa được phân loại theo bốn nhóm định trước nên có "
+             "thể làm mất chi tiết của từng nghiên cứu; tài liệu xám có thể chưa được tìm hết."),
+            ("Hàm ý cho nghiên cứu: các thử nghiệm và tổng quan sau nên báo rõ định nghĩa nhập viện vì suy tim, ưu "
+             "tiên định nghĩa có hội đồng thẩm định biến cố; nghiên cứu quan sát dùng mã hành chính cần kiểm định mã. "
+             "Hướng tiếp: lấp các ô trống của bản đồ và cập nhật khi có nguồn mới."),
+        ),
+        tra_loi_g7=HS._tra_loi_g7(
+            ket_qua=("{so_nguon} nguồn được lập bản đồ; nhóm nhiều nhất là «{nhom_nhieu_nhat}» ({nhom_nhieu_nhat_n} "
+                     "nguồn, {nhom_nhieu_nhat_pct}%); {so_o_trong}/{so_o} ô của bảng chéo loại nguồn × cách định nghĩa "
+                     "không có nguồn nào."),
+            ket_luan=("Các nghiên cứu về thuốc ức chế SGLT2 định nghĩa nhập viện vì suy tim theo nhiều cách khác nhau "
+                      "giữa các loại nguồn; còn khoảng trống chứng cứ ở một số cặp loại nguồn và định nghĩa."),
+            ket_cuc_phu="Khu vực tiến hành của các nguồn trình bày ở bảng mô tả (mục tiêu phụ)",
+            du_lieu_thieu=("Lập bản đồ ở cấp nguồn — nguồn không báo một mục được đếm riêng, không gán (khớp SAP §6)"),
+            giai_thich="Không áp dụng — tổng quan phạm vi mô tả, không đánh giá cơ chế",
+            diem_manh=("Đăng ký đề cương trước; biểu mẫu lập bản đồ thử trước, hai người lập bản đồ độc lập; kiểm "
+                       "chéo R và SPSS khớp"),
+            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892); tác giả " + HS._KC_TRUNG,
+            mesh=("Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Hospitalization; Diabetes Mellitus, Type 2; "
+                  "Outcome Assessment, Health Care"),
+        ),
+        ly_do=("Tìm nhiều nguồn gồm tài liệu xám, biểu mẫu lập bản đồ thử trước, hai người độc lập; bản đồ chứng cứ "
+               "{so_nguon} nguồn với {so_o_trong}/{so_o} ô trống, kiểm chéo R khớp. Cần nêu rõ lý do không đánh giá "
+               "phê bình nguồn và cách phân loại định nghĩa."),
+        gop_y=[
+            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Kết quả — bản đồ", "Trình bày bảng chéo kèm danh sách ô trống ngay dưới bảng (PRISMA-ScR, tổng hợp "
+                                 "kết quả)"),
+            ("Phương pháp — lập bản đồ", "Nêu rõ biểu mẫu đã thử trước trên bao nhiêu nguồn và ai lập bản đồ"),
+        ],
+        cau_hoi=["Bốn nhóm định nghĩa được định trước hay rút ra trong khi lập bản đồ?",
+                 "Khi một nguồn báo nhiều định nghĩa, nhóm đã xếp theo định nghĩa của kết cục chính chưa?"],
+        checklist=("PRISMA-ScR 2018", "20/22 mục (91%)",
+                   "mục 12 (đánh giá phê bình nguồn — tuỳ chọn, cần nêu lý do không làm), mục 18 (đặc điểm từng nguồn "
+                   "theo khái niệm)"),
+        dac_ta=HS._dac_ta_g10(
+            team=("Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, 2 người sàng lọc và lập bản đồ dữ liệu độc "
+                  "lập"),
+            budget="Kinh phí đơn vị cấp cho truy cập toàn văn và phân tích",
+            bias_risks=("Bỏ sót tài liệu xám; phân loại định nghĩa không nhất quán giữa người lập bản đồ; sai lệch "
+                        "công bố"),
+            bias_controls=("Tìm nhiều nguồn gồm tài liệu xám; biểu mẫu thử trước và hai người lập bản đồ độc lập, đối "
+                           "chiếu; liên hệ tác giả khi định nghĩa không rõ"),
+            timeline=("7 tháng: đăng ký OSF và tìm 1 tháng; sàng lọc và lập bản đồ 3 tháng; tổng hợp 1 tháng; viết và "
+                      "công bố 2 tháng"),
+            literature_review=("Zelniker 2019 (PMID 30424892) gộp ba thử nghiệm kết cục tim mạch với kết cục gộp; các "
+                               "nghiên cứu khác dùng định nghĩa nhập viện vì suy tim khác nhau, cần lập bản đồ"),
+            theoretical_framework_not_applicable="Tổng quan phạm vi lập bản đồ khái niệm — không dựa trên khung lý "
+                                                 "thuyết",
+            literature_consensus=("Nhập viện vì suy tim là thành phần của kết cục gộp chính trong các thử nghiệm kết "
+                                  "cục tim mạch của thuốc ức chế SGLT2 (Zelniker 2019, PMID 30424892)"),
+            literature_disagreements="Các nghiên cứu khác nhau về cách định nghĩa và thẩm định nhập viện vì suy tim",
+            summary=("Bối cảnh: các nghiên cứu về thuốc ức chế SGLT2 định nghĩa nhập viện vì suy tim khác nhau. Mục "
+                     "tiêu: lập bản đồ cách định nghĩa theo loại nguồn ở người đái tháo đường típ 2. Phương pháp: tổng "
+                     "quan phạm vi theo JBI 2020 và PRISMA-ScR; hai người trích xuất dữ liệu độc lập bằng biểu mẫu lập "
+                     "bản đồ; bản đồ chứng cứ (số nguồn, tỷ lệ, KTC 95% Wilson, ô trống), không gộp hiệu ứng."),
+            pilot="Thử biểu mẫu lập bản đồ trên năm nguồn bởi hai người rồi hiệu chỉnh",
+            safety_plan="Không có người tham gia — tổng quan dữ liệu đã công bố",
+            limitations=("Không đánh giá phê bình từng nguồn; chỉ tìm từ 2015; phân loại định nghĩa theo bốn nhóm định "
+                         "trước; tài liệu xám có thể chưa tìm hết"),
+            search_strings_full=('PubMed: ("Sodium-Glucose Transporter 2 Inhibitors"[MeSH] OR gliflozin*[tiab]) AND '
+                                 '("Heart Failure"[MeSH] OR "heart failure"[tiab]) AND ("Diabetes Mellitus, Type '
+                                 '2"[MeSH] OR "type 2 diabetes"[tiab]) AND ("2015/01/01"[dp] : "3000"[dp]); không giới '
+                                 'hạn thiết kế hay ngôn ngữ; câu lệnh tương ứng cho Embase, Cochrane Library và '
+                                 'ClinicalTrials.gov'),
+            rob_assessment_process=("Không đánh giá phê bình từng nguồn — tổng quan phạm vi lập bản đồ khái niệm (mục "
+                                    "tuỳ chọn của PRISMA-ScR); nêu lý do trong đề cương và bài báo"),
+            protocol_amendment_plan=("Mọi sửa đổi quan trọng của đề cương (tiêu chí chọn, biểu mẫu lập bản đồ, nhóm "
+                                     "định nghĩa) được cập nhật trên OSF trước khi áp dụng, ghi vào nhật ký sửa đổi "
+                                     "kèm ngày và lý do, và báo cáo trong bài tổng quan phạm vi"),
+        ),
+    )
+    moi["tra_loi_G7"] = [*moi["tra_loi_G7"], (
+        r"^limitations$", ("Không đánh giá phê bình từng nguồn; chỉ tìm từ 2015; phân loại định nghĩa theo bốn nhóm "
+                           "định trước."))]
+    for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
+        hs[k] = moi[k]
+    # tổng quan dữ liệu đã công bố: không có dữ liệu cá thể người tham gia để «giữ bảo mật» — chia sẻ biểu mẫu lập bản
+    # đồ đã điền, danh sách nguồn và mã phân tích (PRISMA-ScR — tính minh bạch; JBI 2020)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "data_sharing_statement": (
+        "Tổng quan chỉ dùng dữ liệu đã công bố, không có dữ liệu cá thể người tham gia; biểu mẫu lập bản đồ đã điền "
+        "cho từng nguồn, danh sách nguồn đưa vào và kịch bản phân tích R được công bố kèm bài trên OSF")}
 
 
 # ══ NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════
