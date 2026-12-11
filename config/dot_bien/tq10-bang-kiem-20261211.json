@@ -1,5 +1,5 @@
 {
-  "ghi_chu": "Mảnh của PR YC-06 TQ-10 «A» (11/12/2026): tiêu chí K17 theo mục cho CENT 2015 (Vohra 2015, PMID 25976398), SPENT 2019 (Porcino 2020, PMID 32107202), PRISMA-ScR 2018 (Tricco 2018, PMID 30178033), PRISMA-NMA 2015 (Hutton 2015, PMID 26030634) — bảng mục gốc đọc bằng Chrome của bác sĩ, chỉ mã + chủ đề; K18 SPENT→CENT gộp trùng, tiêu chí bài báo cho bốn mục tóm tắt; JBI dời sang nguồn phương pháp.",
+  "ghi_chu": "Mảnh của PR YC-06 TQ-10 «A» (11/12/2026): tiêu chí K17 theo mục cho CENT 2015 (Vohra 2015, PMID 25976398), SPENT 2019 (Porcino 2020, PMID 32107202), PRISMA-ScR 2018 (Tricco 2018, PMID 30178033), PRISMA-NMA 2015 (Hutton 2015, PMID 26030634) — bảng mục gốc đọc bằng Chrome của bác sĩ, chỉ mã + chủ đề; K18 SPENT→CENT gộp trùng, tiêu chí bài báo cho bốn mục tóm tắt; JBI dời sang nguồn phương pháp. Q8 lớp quy chuẩn đọc «nguon_phuong_phap» (JBI dời chỗ không thành mẫu chết).",
   "dot_bien": [
     {
       "ma": "TQ10-DANG-KY-CENT",
@@ -128,6 +128,22 @@
       "cu": "        (_y(\"phân tích gộp mạng lưới\", TC.GOP_MANG_LUOI), _y(\"phần phương pháp\", NHAN_PP, nhan=True),\n",
       "moi": "        (_y(\"phần phương pháp\", NHAN_PP, nhan=True),\n",
       "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-Q8-PP-DOC",
+      "chot": "[TQ-10] Q8 đọc tên nguồn phương pháp của biến thể (JBI 2015/2020 không thành mẫu chết)",
+      "tep": "tools/lop_quy_chuan.py",
+      "cu": "                for x in (bt or {}).get(\"nguon_phuong_phap\") or ():\n",
+      "moi": "                for x in (bt or {}).get(\"nguon_phuong_phap_X\") or ():\n",
+      "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+    },
+    {
+      "ma": "TQ10-Q8-PP-DUNG",
+      "chot": "[TQ-10] Q8: tên nguồn phương pháp khớp mẫu ⇒ mẫu sổ còn sống",
+      "tep": "tools/lop_quy_chuan.py",
+      "cu": "        dung.update(ds_pp)\n",
+      "moi": "        dung.update(())\n",
+      "test": "tests/test_lop_quy_chuan_q8_20261210.py"
     }
   ]
 }
