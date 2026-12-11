@@ -330,6 +330,11 @@ _HO_SCRIPT = (
     # tỷ lệ + KTC (họ proportion) KHÔNG qua: bỏ qua quy tắc dừng Simon cho KTC/p chệch (Koyama & Chen 2008).
     ("mot_nhanh", re.compile(r"\bmot_nhanh\s*\(|\bph2simon\s*\(|\bOneArmPhaseTwo\w*\s*\("
                              r"|\bbinom\.test\s*\([^\n]*alternative\s*=\s*[\"']greater")),
+    # 10/12/2026 (YC-06): NGẪU NHIÊN MENDEL hai mẫu — TwoSampleMR (mr_ivw, mr_egger_regression, mr_weighted_median),
+    # MendelianRandomization (mr_ivw, mr_egger, mr_median) hoặc hàm dùng chung của hệ `mr_hai_mau(` (00_setup.R). Đứng
+    # TRƯỚC linear: hồi quy `lm(` của kết cục theo phơi nhiễm quan sát không phải ngẫu nhiên Mendel.
+    ("mr", re.compile(r"\bmr_hai_mau\s*\(|\bmr_ivw\s*\(|\bmr_egger\w*\s*\(|\bmr_weighted_median\s*\("
+                      r"|\bmr_median\s*\(|\bTwoSampleMR::mr\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -649,7 +654,7 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
                "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
                "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
-               "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}}
+               "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

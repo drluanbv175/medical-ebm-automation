@@ -344,7 +344,9 @@ _STROBE_TIEU_CHI: Dict[Tuple[str, str], tuple] = {
                                          r"single[\s-]*arm|"
                                          # 08/12/2026 (trọn vòng `cross_sectional_chuoi_ca`): đề cương ghi đúng
                                          # «chuỗi ca (case series)» mà mục 4 báo thiếu tên thiết kế
-                                         r"chuỗi ca|case[\s–-]*series"),
+                                         r"chuỗi ca|case[\s–-]*series|"
+                                         # 10/12/2026 (YC-06, trọn vòng `cross_sectional_mr`): tên biến thể
+                                         r"ngẫu nhiên Mendel|mendelian randomi[sz]ation"),
                       _y("hướng thời gian", r"hồi cứu|tiến cứu|(một|cùng) thời điểm|theo dõi"))),
     ("5", "chung"): (("dia_diem", "thiet_ke"), "bat_buoc",
                      "Nêu nơi thực hiện và các mốc ngày cụ thể, gồm giai đoạn tuyển chọn/thu thập.",

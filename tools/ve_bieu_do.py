@@ -85,6 +85,12 @@ HINH: Dict[str, tuple] = {
     # kiem_thu_muc bỏ qua nó)
     "chuoi_thoi_gian": ("bieu_do_bao_cao.py", "chuoi-thoi-gian", "chuỗi thời gian ngắt quãng: quan sát + hồi quy phân "
                         "đoạn + đường phản thực"),
+    # 10/12/2026 (YC-06 — ngẫu nhiên Mendel hai mẫu): bộ hình mặc định của MR-Base (Hemani 2018, PMID 29846171)
+    "mr_phan_tan": ("bieu_do_mr.py", "mr-phan-tan", "MR: β SNP–kết cục theo β SNP–phơi nhiễm + đường IVW/MR-Egger/"
+                    "trung vị có trọng số"),
+    "mr_forest": ("bieu_do_mr.py", "mr-forest", "MR: tỷ số Wald từng SNP + ba ước lượng gộp"),
+    "mr_pheu": ("bieu_do_mr.py", "mr-pheu", "MR: phễu tỷ số Wald theo độ chính xác"),
+    "mr_bo_tung": ("bieu_do_mr.py", "mr-bo-tung", "MR: IVW bỏ từng SNP"),
 }
 
 # 22/11/2026 (kiểm toàn hệ 11 khâu): nhãn RCT trước ghi «CONSORT 2010 (mục 13)» — chuẩn hiện hành là CONSORT 2025
@@ -194,6 +200,15 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                            "xác) · thử nghiệm một nhánh hai giai đoạn Simon: ước lượng theo thiết kế ở bảng G6 (Koyama "
                            "& Chen 2008, PMID 17960777)",
                   "bat_buoc": ["so_do_luong", "cot_ktc"], "khuyen_nghi": ["thieu"], "khi_phu_hop": {}},
+    # 10/12/2026 (YC-06 — trọn vòng mendelian_randomization, biến thể mendelian_randomization của
+    # `bien_the_thiet_ke`): đơn vị phân tích là SNP (thống kê tóm tắt hai GWAS), không có người tham gia ⇒ sơ đồ luồng
+    # là luồng CHỌN BIẾN THỂ DI TRUYỀN (STROBE-MR mục 4c: cách chọn biến thể di truyền). Hình chính: phân tán ba đường
+    # ước lượng + forest tỷ số Wald (Hemani 2018, PMID 29846171); phễu (Bowden 2015, PMID 26050253) và bỏ từng SNP là
+    # độ nhạy khuyến nghị.
+    "mr": {"chuan": "STROBE-MR 2021 (mục 4c: chọn biến thể di truyền; 11a–b: liên quan biến thể–phơi nhiễm/kết cục và "
+                    "ước lượng MR) · bộ hình MR-Base (Hemani 2018, PMID 29846171)",
+           "bat_buoc": ["so_do_luong", "mr_phan_tan", "mr_forest"], "khuyen_nghi": ["mr_pheu", "mr_bo_tung"],
+           "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -344,6 +359,17 @@ _TRUC_MN = [("Đối tượng tiềm năng được tiếp cận", "chinh", "", 
              "Mất liên lạc: ; Rút khỏi nghiên cứu: ; Lý do khác: "),
             ("Đưa vào phân tích chính (theo ý định điều trị)", "chinh", "", "")]
 MAU_SO_DO_LUONG["mot_nhanh"] = _TRUC_MN
+# 10/12/2026 (YC-06 — ngẫu nhiên Mendel hai mẫu): luồng CHỌN SNP (STROBE-MR 4c) — đạt ngưỡng toàn hệ gen ở GWAS phơi
+# nhiễm → loại mất cân bằng liên kết → loại SNP không có/không hài hoà được ở GWAS kết cục → đưa vào phân tích. Hộp cuối
+# = số SNP phân tích chính của G6 (`n_total` của lượt mr).
+_TRUC_MR = [("Biến thể đạt ngưỡng toàn hệ gen (p < 5 × 10⁻⁸) ở GWAS phơi nhiễm", "chinh", "", ""),
+            # «Bị loại …» (không «Loại …»): câu §1 Tuyển chọn của G7 phải nêu lý do bị loại (K18 STROBE 2007 mục 13b)
+            ("Bị loại do mất cân bằng liên kết (gom cụm)", "loai", "", "r² ≥ 0,001 với SNP mạnh hơn: "),
+            ("SNP độc lập dùng làm biến công cụ", "chinh", "", ""),
+            ("Bị loại khi hài hoà với GWAS kết cục", "loai", "",
+             "Không có trong GWAS kết cục: ; Palindrome không xác định được mạch: "),
+            ("SNP đưa vào phân tích chính", "chinh", "", "")]
+MAU_SO_DO_LUONG["mr"] = _TRUC_MR
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -435,6 +461,7 @@ MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
 # 08/12/2026: thử nghiệm một nhánh — cùng khuôn với danh mục hình «mot_nhanh» (G6, khung đề cương và đề cương nộp đọc
 # chung một mẫu)
 MAU_SO_DO_LUONG_BIEN_THE["mot_nhanh"] = _TRUC_MN
+MAU_SO_DO_LUONG_BIEN_THE["mr"] = _TRUC_MR
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
 

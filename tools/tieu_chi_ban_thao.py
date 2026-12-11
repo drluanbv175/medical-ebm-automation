@@ -269,7 +269,10 @@ THIET_KE_QS = (r"cắt ngang|thuần tập|đoàn hệ|bệnh[\s–-]*chứng|cr
                # 08/12/2026 (trọn vòng `cohort_mot_nhanh`): tên thiết kế của thử nghiệm can thiệp một nhánh
                r"thử nghiệm (can thiệp )?một nhánh|single[\s-]*arm (trial|design|study)|"
                # 08/12/2026 (trọn vòng `cross_sectional_chuoi_ca`): tên thiết kế chuỗi ca (biến thể case_series)
-               r"chuỗi ca|case[\s–-]*series")
+               r"chuỗi ca|case[\s–-]*series|"
+               # 10/12/2026 (YC-06, trọn vòng `cross_sectional_mr`): ngẫu nhiên Mendel chạy trên khuôn cắt ngang — tên
+               # đúng là tên biến thể
+               r"ngẫu nhiên Mendel|mendelian randomi[sz]ation")
 #: tên sai lệch tiếng Việt và tiếng Anh (bảng sai lệch của bộ sinh G7 ghi «Selection bias», «Recall bias»…)
 NGUON_SAI_LECH = (r"(sai số|sai lệch) (chọn|thông tin|nhớ lại|đo lường|phân loại|do không trả lời|kỳ vọng xã hội)|"
                   r"nhiễu|(selection|information|recall|measurement|misclassification|non-?response|reporting|"
@@ -536,8 +539,12 @@ _GHI_DE: Dict[tuple, dict] = {
                                                                                    r"\s*\(\d|incidence|events?|"
                                                                                    r"chỉ số tóm tắt theo thời gian"
                                                                                    r"[^.\n\[]{0,40}\d"),)),
+    # 10/12/2026 (YC-06, ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt): «summary measures» của STROBE 15 là liên quan
+    # SNP–kết cục của từng biến công cụ (STROBE-MR 11a) — không có ca/tỷ lệ người; phải kèm SỐ ngay sau cụm
     ("STROBE 2007", "15", "cat_ngang"): _g(("ket_qua",), "Báo cáo số ca/tỷ lệ kết cục.",
-                                           (_y("số ca/tỷ lệ kết cục có số", r"(tỷ lệ|số (ca|người))[^.\n]{0,80}\d"),)),
+                                           (_y("số ca/tỷ lệ kết cục có số", r"(tỷ lệ|số (ca|người))[^.\n]{0,80}\d|"
+                                                                           r"liên quan SNP[\s–-]*kết cục[^.\n\[]{0,80}"
+                                                                           r"\d"),)),
     ("STROBE 2007", "16a"): _g(("ket_qua",), "Trình bày ước lượng thô và hiệu chỉnh kèm KTC; nêu biến đã hiệu "
                                               "chỉnh.",
                                (_y("ước lượng thô", r"\bthô\b|chưa hiệu chỉnh|đơn biến|crude|unadjusted"),
@@ -867,6 +874,13 @@ _GHI_DE: Dict[tuple, dict] = {
                              _y("phần phương pháp", NHAN_PP, nhan=True), _y("phần kết quả", NHAN_KQ, nhan=True),
                              _y("số tổng quan được đưa vào", r"\d+\s*(tổng quan|bài tổng quan|(systematic )?reviews?)",
                                 so_lieu=True))),
+    # STROBE-MR 2021 mục 3 (10/12/2026, trọn vòng `cat_ngang_mr`): tiêu chí đề cương đòi mục tiêu dạng DANH SÁCH đánh
+    # số (`TC.MUC_TIEU_CU_THE`) — bài báo nêu mục tiêu bằng câu văn xuôi cuối Giới thiệu (cùng lẽ TREND 2004 mục 5);
+    # yếu tố «ước tính nhân quả dưới giả định» giữ nguyên tiêu chí đề cương
+    ("STROBE-MR 2021", "3"): _g(("gioi_thieu", "tom_tat"), "Nêu mục tiêu cụ thể kèm giả thuyết nhân quả định trước "
+                                                           "(nếu có) và nêu ngẫu nhiên Mendel chỉ ước tính hiệu ứng "
+                                                           "nhân quả dưới các giả định riêng.",
+                                (_y("mục tiêu cụ thể", MUC_TIEU_CU_THE_BT), TC._STROBE_MR["3"][3][1])),
     # STROBE-MR 2021 mục 16b (đối chiếu Bảng 3 bản E&E PMC8546498): bàn cơ chế sinh học và dùng ngôn ngữ nhân quả
     # thận trọng
     ("STROBE-MR 2021", "16b"): _g(("ban_luan",), "Bàn cơ chế sinh học có thể dẫn tới quan hệ nhân quả giữa phơi nhiễm "

@@ -36,14 +36,19 @@ def test_real_text_chap_nhan(v):
 # ── văn bản hiển thị ──────────────────────────────────────────────────────────────────────────────────────────────
 @pytest.mark.parametrize("vb", ["Liên hệ: <điền tên>", "Chữ ký <Name>", "Ngày <date>", "Mục [CAN_BO_SUNG]",
                                 "Kết cục [TODO]", "tại [nơi thực hiện]", "Institution: [TO BE COMPLETED]",
-                                "| Số RCT | ? |", "Mã thiết kế nội bộ: None", "Kết quả `None`"])
+                                "| Số RCT | ? |", "Mã thiết kế nội bộ: None", "Kết quả `None`",
+                                "| Cỡ mẫu | (?) |"])
 def test_placeholder_hits_bat(vb):
     assert G10Q._placeholder_hits(vb), vb
 
 
 @pytest.mark.parametrize("vb", ["[can thiệp] cộng đồng", "[Cancer cohort] người lớn", "tuổi < 18 hoặc > 80",
                                 "Tỷ lệ là bao nhiêu ?", "Câu hỏi bao nhiêu ? Yếu tố nào liên quan",
-                                "Trạng thái: [DỰ THẢO] — chờ PI"])
+                                "Trạng thái: [DỰ THẢO] — chờ PI",
+                                # 10/12/2026 (YC-06): câu hỏi kết bằng ngoặc đóng rồi «?» là văn xuôi
+                                "dưới ba giả định (liên quan, độc lập, loại trừ)? ; mục tiêu: Ước lượng",
+                                "| Câu hỏi | … dưới ba giả định (liên quan, loại trừ)? | Không tự ý thay đổi |",
+                                "Bạn có đồng ý «tham gia»? | Có"])
 def test_placeholder_hits_khong_bao_nham(vb):
     assert G10Q._placeholder_hits(vb) == [], vb
 

@@ -152,13 +152,22 @@ def _cong_cu_gia(ng, bien_the, kich_ban, xu_ly=None):
 
 def test_bien_the_tron_vong(tmp_path):
     ng = _ng(tmp_path)
-    kb = {"a": {"pi": {"G1": {"bien_the_thiet_ke": {"ma": "crossover"}}}}, "b": {"pi": {"G1": {}}}}
+    ci = ng.repo / ".github/workflows/gia-lap-16.yml"
+    _ghi(ci, '          - { kb: kb_a, node: "test_gia_lap_bien_the_kho[kb_a]" }\n')
+    kb = {"a": {"id_test": "kb_a", "pi": {"G1": {"bien_the_thiet_ke": {"ma": "crossover"}}}},
+          "b": {"id_test": "kb_b", "pi": {"G1": {}}}}
     _cong_cu_gia(ng, {"crossover": {}, "single_arm": {}}, kb)
     tt, ct = Y.do_bien_the_tron_vong(ng, {})
-    assert tt == Y.HONG and "1/2" in ct[0] and "single_arm" in ct[0]
+    assert tt == Y.HONG and "1/2" in ct[0] and "single_arm" in ct[0] and "chưa vào CI" not in ct[0]
     kb["b"]["pi"]["G1"]["bien_the_thiet_ke"] = {"ma": "single_arm"}
     _cong_cu_gia(ng, {"crossover": {}, "single_arm": {}}, kb)
+    # 10/12/2026 (YC-06): có kịch bản mà chưa vào ma trận CI ⇒ chưa tính (giám khảo chưa chấm)
+    tt, ct = Y.do_bien_the_tron_vong(ng, {})
+    assert tt == Y.HONG and "1/2" in ct[0] and "chưa vào CI: single_arm" in ct[0]
+    _ghi(ci, '          - { kb: kb_a, node: "x[kb_a]" }\n          - { kb: kb_b, node: "x[kb_b]" }\n')
     assert Y.do_bien_the_tron_vong(ng, {})[0] == Y.DAT
+    ci.unlink()
+    assert Y.do_bien_the_tron_vong(ng, {})[0] == Y.HONG
     _ghi(ng.repo / "tools/gia_lap_bien_the_kho.py", "raise RuntimeError('hỏng')\n")
     assert Y.do_bien_the_tron_vong(ng, {})[0] == Y.CHUA_DO
 

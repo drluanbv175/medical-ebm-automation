@@ -540,6 +540,17 @@ _MAU_SO_MUC12 = HD.MAU_SO_MUC12
 parse_signed_numbers = HD.doc_so_lieu_ky
 
 
+def bo_tinh_theo_luc(g3_checkpoint: Optional[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
+    """Kết quả bộ tính biến thể (checkpoint G3 «bien_the_co_mau») khi nó quyết định N theo LỰC KIỂM ĐỊNH trên mã chuỗi
+    mô tả (`co_mau_bien_the.BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA`) và đã ra số; None khi không áp."""
+    bt = (g3_checkpoint or {}).get("bien_the_co_mau")
+    if not (isinstance(bt, Mapping) and bt.get("n") and not bt.get("loi")):
+        return None
+    import co_mau_bien_the as CMBT  # noqa: PLC0415
+
+    return bt if bt.get("ma") in CMBT.BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA else None
+
+
 def loai_muc_12(design_code: Any, g3_checkpoint: Mapping[str, Any]) -> str:
     """Khung §12/chứng chỉ khoá theo CÁCH N được quyết định (bộ sinh run_g4_auto và bộ chấm dùng CHUNG hàm này).
 
@@ -559,6 +570,10 @@ def loai_muc_12(design_code: Any, g3_checkpoint: Mapping[str, Any]) -> str:
         return "dinh_tinh"
     if ma in N_NOT_APPLICABLE_DESIGNS:
         return "khong_power"
+    # 10/12/2026 (YC-06): N do BỘ TÍNH THEO LỰC của biến thể G1 quyết định (ngẫu nhiên Mendel — Brion 2013) ⇒ khung
+    # power, kể cả khi mã chuỗi cắt ngang để effect_type PREVALENCE làm công thức đối chiếu
+    if bo_tinh_theo_luc(g3_checkpoint):
+        return "power"
     if str((g3_checkpoint or {}).get("effect_type") or "").strip().upper() == "PREVALENCE":
         return "chinh_xac"
     return "power"
@@ -912,7 +927,14 @@ def evaluate_g4_quality(
             elif parsed["n"] is not None and n_noi != parsed["n"]:
                 mismatches.append(f"N ở {noi}={n_noi} ≠ N ở §12={parsed['n']}")
 
-        if loai12 == "power":
+        bt_luc = bo_tinh_theo_luc(g3_checkpoint) if loai12 == "power" else None
+        if bt_luc:
+            # 10/12/2026 (YC-06): hiệu ứng cần phát hiện là THAM SỐ của bộ tính biến thể (đặc tả cỡ mẫu G1, in ở §18) —
+            # effect_val PREVALENCE của mã chuỗi chỉ để đối chiếu, đòi ký nó là ký sai khung. §12 phải nêu ĐÚNG bộ tính.
+            m12 = re.search(r"^###\s*§12\b.*?(?=^###\s|\Z)", artifact_text, re.M | re.S)
+            if str(bt_luc.get("nguon") or "") not in (m12.group(0) if m12 else ""):
+                thieu.append(f"§12 nêu bộ tính quyết định N ({bt_luc.get('nguon')})")
+        elif loai12 == "power":
             g3_effect_val = _as_float(g3_checkpoint.get("effect_val"))
             g3_effect_type = str(g3_checkpoint.get("effect_type") or "")
             if g3_effect_val is not None and parsed["effect_val"] is None:

@@ -1,0 +1,349 @@
+{
+  "ghi_chu": "Mảnh của PR YC-06 (10/12/2026): biến thể mendelian_randomization (ngẫu nhiên Mendel hai mẫu) chạy trọn vòng G0→G10 — bộ máy G6 mo_hinh_mr (IVW Burgess 2013 PMID 24114802, MR-Egger Bowden 2015 PMID 26050253, trung vị có trọng số Bowden 2016 PMID 27061298), giả định F/NOME, họ SAP «mr», vai ma trận, khung §12 theo lực của bộ tính Brion 2013 (PMID 24159078) trên mã chuỗi cắt ngang.",
+  "dot_bien": [
+    {
+      "ma": "MR-IVW-SAN-NHAN-TINH",
+      "chot": "[ngẫu nhiên Mendel] SE IVW nhân tính có sàn = cố định (TwoSampleMR)",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    se = se_cd * max(1.0, math.sqrt(phi))",
+      "moi": "    se = se_cd * math.sqrt(phi)",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-IVW-TRONG-SO",
+      "chot": "[ngẫu nhiên Mendel] trọng số IVW σ_Y⁻² (Burgess 2013)",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    swxx = sum(x * x / s ** 2 for x, s in zip(bx, sy))",
+      "moi": "    swxx = sum(x * x / s for x, s in zip(bx, sy))",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-EGGER-DINH-HUONG",
+      "chot": "[ngẫu nhiên Mendel] MR-Egger định hướng β_X > 0 (lật cả β_Y)",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    dau = [1.0 if x > 0 else -1.0 for x in bx]",
+      "moi": "    dau = [1.0 for x in bx]",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-EGGER-DF",
+      "chot": "[ngẫu nhiên Mendel] MR-Egger J − 2 bậc tự do",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    df = len(x) - 2",
+      "moi": "    df = len(x) - 1",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-EGGER-SE-SAN",
+      "chot": "[ngẫu nhiên Mendel] SE MR-Egger chia min(1; σ̂)",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    he = max(1.0, sigma)",
+      "moi": "    he = sigma",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-TRUNG-VI-PHAN-VI",
+      "chot": "[ngẫu nhiên Mendel] phân vị tích luỹ trung vị có trọng số (Bowden 2016)",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "        s.append((cum - 0.5 * v) / tong)",
+      "moi": "        s.append(cum / tong)",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-TU-CHOI-SNP-TRUNG",
+      "chot": "[ngẫu nhiên Mendel] từ chối mã SNP trùng",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    if len(set(ma)) != len(ma):",
+      "moi": "    if False:",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-TU-CHOI-DUOI-3-SNP",
+      "chot": "[ngẫu nhiên Mendel] cần ≥ 3 SNP",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    if j < 3:",
+      "moi": "    if j < 2:",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-TU-CHOI-BOOTSTRAP",
+      "chot": "[ngẫu nhiên Mendel] bootstrap trung vị ≥ 100 lần",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    if so_lan < 100:",
+      "moi": "    if so_lan < 10:",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-CANH-BAO-F",
+      "chot": "[ngẫu nhiên Mendel] đếm SNP F < 10",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "    yeu = sum(1 for v in f if v < NGUONG_F)",
+      "moi": "    yeu = sum(1 for v in f if v < 1.0)",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-KHOA-R",
+      "chot": "[ngẫu nhiên Mendel] khoá đối chiếu R trùng khoá Python",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "            'ghi(\"ivw_beta\", b); ghi(\"ivw_se\", se); ghi(\"ivw_se_co_dinh\", se_cd)',",
+      "moi": "            'ghi(\"ivw_b\", b); ghi(\"ivw_se\", se); ghi(\"ivw_se_co_dinh\", se_cd)',",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-KHOA-SPSS",
+      "chot": "[ngẫu nhiên Mendel] KEEP của SPSS đủ khoá đối chiếu",
+      "tep": "tools/mo_hinh_mr.py",
+      "cu": "           \"egger_se_chan egger_p_chan egger_q i2_gx wm_beta f_tb f_min\")",
+      "moi": "           \"egger_se_chan egger_p_chan egger_q i2_gx wm_beta f_tb\")",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-HO-SAP-BO-O-CAN",
+      "chot": "[ngẫu nhiên Mendel] họ «mr» không bắt ô [CẦN …] chưa điền",
+      "tep": "tools/hop_dong_sap.py",
+      "cu": "    return bool(_MR_RE.search(re.sub(r\"\\[[^\\]]*\\]\", \" \", bo_dau_d(sap4 or \"\"))))",
+      "moi": "    return bool(_MR_RE.search(bo_dau_d(sap4 or \"\")))",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G6-VAI-THIEU",
+      "chot": "[ngẫu nhiên Mendel] G6 dừng khi thiếu vai ma trận",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "    thieu = [k for k, b in cot.items() if not b]",
+      "moi": "    thieu = []",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-GIA-DINH-F",
+      "chot": "[ngẫu nhiên Mendel] giả định liên quan F ≥ 10",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "        ra.append(_kiem(\"mr\", \"lien_quan\", ten, \"dat\", gt) if fmin >= 10 else",
+      "moi": "        ra.append(_kiem(\"mr\", \"lien_quan\", ten, \"dat\", gt) if fmin >= 5 else",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-GIA-DINH-NOME",
+      "chot": "[ngẫu nhiên Mendel] giả định NOME I²GX ≥ 0,9",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "        ra.append(_kiem(\"mr\", \"nome\", ten, \"dat\", _so(i2, 3)) if i2 >= 0.9 else",
+      "moi": "        ra.append(_kiem(\"mr\", \"nome\", ten, \"dat\", _so(i2, 3)) if i2 >= 0.8 else",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-KHUNG-12-THEO-LUC",
+      "chot": "[ngẫu nhiên Mendel] SAP §12 khung power khi N do bộ tính theo lực",
+      "tep": "tools/g4_quality_gate.py",
+      "cu": "    return bt if bt.get(\"ma\") in CMBT.BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA else None",
+      "moi": "    return None",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G3-KHUNG-VUOT-TROI",
+      "chot": "[ngẫu nhiên Mendel] G3 cắt ngang giữ khung vượt trội khi bộ tính theo lực",
+      "tep": "tools/run_g3_auto.py",
+      "cu": "    return effect_type == \"PLS_PATH\" or (isinstance(bt, dict)",
+      "moi": "    return effect_type == \"PLS_PATH\" or (False and isinstance(bt, dict)",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-SO-BO-TINH-THEO-LUC",
+      "chot": "[ngẫu nhiên Mendel] sổ bộ tính theo lực có Brion 2013",
+      "tep": "tools/co_mau_bien_the.py",
+      "cu": "BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset({\"mendelian_randomization\"})",
+      "moi": "BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset()",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-SINH-SNP-HIEU-UNG",
+      "chot": "[ngẫu nhiên Mendel] dữ liệu mô phỏng mang hiệu ứng nhân quả khai",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "                     \"beta_y\": round(bc * g + a + rng.gauss(0, sy), 6), \"se_y\": round(sy, 6)})",
+      "moi": "                     \"beta_y\": round(g + a + rng.gauss(0, sy), 6), \"se_y\": round(sy, 6)})",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-NEO-PHAN-TICH-BO-SUNG",
+      "chot": "[ngẫu nhiên Mendel] mệnh đề «phân tích bổ sung» của SAP có neo đặc tả G6",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"sap_muc\": \"§4\", \"sap_neo\": \"<§4> | MR-Egger\",",
+      "moi": "\"sap_muc\": \"§4\", \"sap_neo\": \"<§4>\",",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-SAP4-MENH-DE-CO-TEN",
+      "chot": "[ngẫu nhiên Mendel] câu SAP §4 nêu tên phương pháp trong mệnh đề phân tích bổ sung",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "\"nhân tính (Burgess 2013, PMID 24114802). Phân tích bổ sung dưới giả định khác về đa hiệu \"",
+      "moi": "\"nhân tính (Burgess 2013, PMID 24114802). Có phân tích bổ sung dưới giả định khác về đa hiệu. \"",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-SINH-CHON-THEO-QUAN-SAT",
+      "chot": "[ngẫu nhiên Mendel] công cụ mô phỏng chọn theo β phơi nhiễm QUAN SÁT đạt ngưỡng toàn hệ gen",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            if abs(bx) / sx >= Z_TOAN_HE_GEN:",
+      "moi": "            if True:",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-GIA-DINH-XU-LY-MA",
+      "chot": "[ngẫu nhiên Mendel] vi phạm giả định không có xử lý định trước ⇒ xu_ly_can None (G6 fail-closed, không sập)",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "_kiem(\"mr\", \"nome\", ten, \"vi_pham\", _so(i2, 3), None, None,",
+      "moi": "_kiem(\"mr\", \"nome\", ten, \"vi_pham\", _so(i2, 3), \"diễn giải thận trọng\", None,",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G7-NHOM-NGHIN-N",
+      "chot": "[K11] cỡ mẫu từ 5 chữ số in nhóm nghìn ở bản thảo G7",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        return f\"{int(n):,}\".replace(\",\", \".\")",
+      "moi": "        return str(int(n))",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G7-GIOI-THIEU-GIA-DINH",
+      "chot": "[STROBE-MR 3] giới thiệu bản thảo MR nêu ước tính nhân quả dưới ba giả định",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "ra[\"gioi_thieu\"] += [\"Ngẫu nhiên Mendel chỉ ước tính hiệu ứng nhân quả dưới ba giả định biến công cụ (liên quan, \"",
+      "moi": "ra[\"gioi_thieu\"] += [\"Ngẫu nhiên Mendel ước tính hiệu ứng nhân quả (liên quan, \"",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G7-DLCN",
+      "chot": "[K18 DLCN] phương pháp MR nêu thống kê tóm tắt đã khử định danh",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"của hai GWAS, đã khử định danh ở nghiên cứu gốc",
+      "moi": "\"của hai GWAS, đã công bố ở nghiên cứu gốc",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G7-KET-QUA-HAI-MAU",
+      "chot": "[STROBE-MR 10d] kết quả chép nguồn hai mẫu GWAS từ khối G1",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "_ha_dau(_gia_tri_chot(k.get(\"nguon_du_lieu\"))).rstrip(\".\"),",
+      "moi": "_ha_dau(_gia_tri_chot(k.get(\"nguon\"))).rstrip(\".\"),",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G7-DON-VI-LUONG-SNP",
+      "chot": "[K11] §1 Tuyển chọn của MR đếm SNP, không đếm người",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "            \"don_vi_luong\": \"SNP\",",
+      "moi": "            \"don_vi_luong_cu\": \"SNP\",",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G7-LY-DO-MIEN-BIEN-THE",
+      "chot": "[TT43-Đ7.1b] lý do miễn đồng thuận của biến thể thắng tuyến mẫu",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    if ly_bt:\n        return _ha_dau(str(ly_bt))",
+      "moi": "    if not ly_bt:\n        return _ha_dau(str(ly_bt))",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G6-THANG-TRINH-BAY",
+      "chot": "[STROBE-MR 11b] khối G6 MR in thang trình bày ước lượng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "ra += [\"\", \"Thang trình bày: ước lượng",
+      "moi": "ra += [\"\", \"Thang đo: ước lượng",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G6-THIEU-DON-VI-SNP",
+      "chot": "[STROBE 14b] dữ liệu thiếu theo biến của MR đếm theo SNP",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "thiếu ở {_so_g6(v)} SNP\" for k, v in tb.items())",
+      "moi": "thiếu ở {_so_g6(v)} người\" for k, v in tb.items())",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-K18-STROBE-MR-3-GIA-DINH",
+      "chot": "[K18 STROBE-MR 3] bài báo phải nêu ước tính nhân quả dưới giả định",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "(_y(\"mục tiêu cụ thể\", MUC_TIEU_CU_THE_BT), TC._STROBE_MR[\"3\"][3][1])),",
+      "moi": "(_y(\"mục tiêu cụ thể\", MUC_TIEU_CU_THE_BT),)),",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-K18-STROBE-15-SNP",
+      "chot": "[K18 STROBE 15] nhận liên quan SNP–kết cục có số",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "r\"liên quan SNP[\\s–-]*kết cục",
+      "moi": "r\"liên quan SNPX[\\s–-]*kết cục",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-SO-DO-BI-LOAI",
+      "chot": "[STROBE 13b] ô loại của sơ đồ chọn SNP nêu «Bị loại» và lý do",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "(\"Bị loại do mất cân bằng liên kết (gom cụm)\"",
+      "moi": "(\"Mất cân bằng liên kết (gom cụm)\"",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-NEO-THANH-PHAN-CHINH",
+      "chot": "[K20 SL-05] neo SAP của biện pháp phân tầng quần thể",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "        (\"thành phần chính\", (\"thành phần chính\",)),",
+      "moi": "        (\"thành phần chínhX\", (\"thành phần chính\",)),",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-GLYPH-BIEU-DO-CHUNG",
+      "chot": "[hình] họ phông có DejaVu dự phòng glyph chữ mũ (bieu_do_chung)",
+      "tep": "tools/bieu_do_chung.py",
+      "cu": "\"font.family\": [\"serif\", \"DejaVu Serif\"], \"font.serif\"",
+      "moi": "\"font.family\": \"serif\", \"font.serif\"",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-GLYPH-KHUNG-BIEU-BANG",
+      "chot": "[hình] họ phông có DejaVu dự phòng glyph chữ mũ (khung_bieu_bang)",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "plt.rcParams.update({\"font.family\": [\"serif\", \"DejaVu Serif\"],",
+      "moi": "plt.rcParams.update({\"font.family\": \"serif\",",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-G6-KHOI-QUA-TU-KIEM-SO",
+      "chot": "[K18 11a/11b/12b] khối G6 MR không có chữ số ngoài tóm tắt (tự kiểm bỏ cả khối)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "kèm 95% CI \"",
+      "moi": "kèm KTC 95% \"",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "MR-KICH-BAN-SO-NGUOI-GWAS",
+      "chot": "[K18 STROBE 13a] kịch bản nêu số người được phân tích của mỗi GWAS",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"GIANT 2015 (tới 339.224 người tham gia được phân tích, tổ tiên",
+      "moi": "\"GIANT 2015 (tới 339.224 người tổ tiên",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    },
+    {
+      "ma": "G10-O-HOI-SAU-NGOAC-DONG",
+      "chot": "[G10-AUTO-09] «?» sau ngoặc/nháy đóng là câu hỏi văn xuôi, không phải ô trống",
+      "tep": "tools/g10_quality_gate.py",
+      "cu": "_O_HOI_TRONG_RE = re.compile(r\"(?<![\\w?)»”\\\"])\\?(?![\\w?])\")",
+      "moi": "_O_HOI_TRONG_RE = re.compile(r\"(?<![\\w?])\\?(?![\\w?])\")",
+      "test": "tests/test_placeholder_g10_20261004.py"
+    },
+    {
+      "ma": "G10-O-HOI-VAN-BAT-O-TRONG",
+      "chot": "[G10-AUTO-09] «| ? |» và «(?)» vẫn là ô trống",
+      "tep": "tools/g10_quality_gate.py",
+      "cu": "_O_HOI_TRONG_RE = re.compile(r\"(?<![\\w?)»”\\\"])\\?(?![\\w?])\")",
+      "moi": "_O_HOI_TRONG_RE = re.compile(r\"(?<![\\w?)»”\\\"( |])\\?(?![\\w?])\")",
+      "test": "tests/test_placeholder_g10_20261004.py"
+    },
+    {
+      "ma": "MR-DE-CUONG-LY-DO-MIEN",
+      "chot": "[TT43-Đ7.1b] đơn miễn đồng thuận đề cương nộp dùng lý do của biến thể",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "    if ly_do_bt:  # lời khai của biến thể thắng suy đoán «hồi cứu hồ sơ bệnh án»",
+      "moi": "    if False:  # lời khai của biến thể thắng suy đoán «hồi cứu hồ sơ bệnh án»",
+      "test": "tests/test_ngau_nhien_mendel_20261210.py"
+    }
+  ]
+}
