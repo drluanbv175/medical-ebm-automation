@@ -1,0 +1,21 @@
+{
+ "ghi_chu": "11/12/2026 — test năm biên SerpApi tính năm LÚC CHẠY (hết đỏ giả khi lượt CI vắt qua giao thừa UTC); đột biến nới/siết biên năm hợp lý phải làm test đỏ.",
+ "dot_bien": [
+  {
+   "ma": "TNM-SERP-NAM-NOI",
+   "chot": "[test ngày nạp module 11/12] biên năm SerpApi nới thành năm hiện tại + 2 ⇒ ca «năm sau nữa» phải đỏ",
+   "tep": "app/sources/serpapi_scholar.py",
+   "cu": "    return _NAM_TOI_THIEU <= nam <= date.today().year + 1",
+   "moi": "    return _NAM_TOI_THIEU <= nam <= date.today().year + 2",
+   "test": "tests/test_serpapi_scholar.py"
+  },
+  {
+   "ma": "TNM-SERP-NAM-SIET",
+   "chot": "[test ngày nạp module 11/12] biên năm SerpApi siết còn năm hiện tại ⇒ ca «năm sau» phải đỏ",
+   "tep": "app/sources/serpapi_scholar.py",
+   "cu": "    return _NAM_TOI_THIEU <= nam <= date.today().year + 1",
+   "moi": "    return _NAM_TOI_THIEU <= nam <= date.today().year",
+   "test": "tests/test_serpapi_scholar.py"
+  }
+ ]
+}
