@@ -1,0 +1,128 @@
+{
+ "schema": "nam_truc_khoa/v1",
+ "mo_ta": "Bổ sung phép đo cho KIỂM CUỐI NĂM TRỤC của chuẩn khoá cổng (tools/chuan_khoa.py, trục nam_truc) — bác sĩ 10/12/2026: «Một cổng, một hệ thống nghiên cứu y khoa và một nghiên cứu y khoa được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất lượng, truy vết và khả năng tái lập.» Năm trục của một cổng gom từ nhãn «chung» của nguyên tắc cổng (config/nguyen_tac_cong.json — bộ đã duyệt, KHÔNG sửa), cột ma trận 8 nguyên tắc và ba trục còn lại của chuẩn khoá. Đo 10/12/2026: 10 ô cổng × trục không có nguyên tắc nào gắn nhãn (G1/G4/G6/G7/G8 đạo đức; G2/G8/G9 tái lập; G2 khoa học, G4 chất lượng được nguyên tắc xuyên cổng NTC-XN phủ). Tệp này gắn THÊM tiêu chí bộ chấm ĐANG CÓ của cổng vào trục còn trống — mỗi dòng nêu chuẩn (mã trong config/lop_quy_chuan.json, phải đã áp dụng cho cổng đó) và lý do tiêu chí đo đúng trục. Không tạo tiêu chí mới, không đổi kết quả bộ chấm. Cần bác sĩ kiểm chứng.",
+ "cap_nhat": "10/12/2026",
+ "can_cu_ra_soat": "Singapore Statement: số và tên 14 trách nhiệm đối chiếu trang chính thức https://www.wcrif.org/statement ngày 10/12/2026.",
+ "bo_sung": {
+  "G1": {
+   "dao_duc": [
+    {
+     "tieu_chi": "G1-AUTO-00",
+     "chuan": "SINGAPORE-2010",
+     "ly_do": "Guardrail liêm chính G1: không định danh người tham gia, không tự gán số/tự xưng phê duyệt — trung thực và trách nhiệm (Singapore Statement, trách nhiệm 1 «Integrity», 2 «Adherence to Regulations»)."
+    },
+    {
+     "tieu_chi": "G1-AUTO-02b",
+     "chuan": "ICH-E6R3-ANNEX2",
+     "ly_do": "Phương pháp mới (phi tập trung/thực dụng/dữ liệu thực) đủ giám sát để bảo vệ quyền, an toàn, phúc lợi người tham gia (ICH E6(R3) Annex 2)."
+    }
+   ]
+  },
+  "G2": {
+   "tai_lap": [
+    {
+     "tieu_chi": "G2-AUTO-04",
+     "chuan": "WHO-TRDS-1.3.1",
+     "ly_do": "Đủ 24 mục WHO TRDS — kế hoạch công khai trước để người ngoài đối chiếu và lặp lại được (kết cục, cỡ mẫu, tiêu chí)."
+    },
+    {
+     "tieu_chi": "G2-AUTO-11",
+     "chuan": "ICMJE-2026",
+     "ly_do": "Đăng ký tiền cứu đúng nghĩa vụ ICMJE (trước người tham gia đầu tiên) — kết cục định trước kiểm chứng được."
+    }
+   ]
+  },
+  "G4": {
+   "dao_duc": [
+    {
+     "tieu_chi": "G4-AUTO-00",
+     "chuan": "SINGAPORE-2010",
+     "ly_do": "Guardrail liêm chính SAP: không định danh, không tự xưng phê duyệt (Singapore Statement, trách nhiệm 1 «Integrity»)."
+    },
+    {
+     "tieu_chi": "G4-HUMAN-06",
+     "chuan": "SINGAPORE-2010",
+     "ly_do": "Nhóm con/đa so sánh xác nhận TIỀN ĐỊNH trước khoá dữ liệu — chống HARKing; phương pháp và diễn giải khách quan (Singapore Statement, trách nhiệm 3 «Research Methods»)."
+    },
+    {
+     "tieu_chi": "G4-HUMAN-03",
+     "chuan": "SINGAPORE-2010",
+     "ly_do": "Thống kê viên ký khác người ký các vai khác — chỉ dấu độc lập, quản lý xung đột lợi ích (Singapore Statement, trách nhiệm 9 «Conflict of Interest»)."
+    }
+   ]
+  },
+  "G6": {
+   "dao_duc": [
+    {
+     "tieu_chi": "G6-AUTO-06",
+     "chuan": "SINGAPORE-2010",
+     "ly_do": "Kết quả sinh SAU khoá dữ liệu — không phân tích trước khoá rồi chọn kết quả (Singapore Statement, trách nhiệm 3 «Research Methods», 4 «Research Records»)."
+    },
+    {
+     "tieu_chi": "G6-AUTO-08",
+     "chuan": "SINGAPORE-2010",
+     "ly_do": "Script chỉ đọc dữ liệu QUA chốt khoá — phân tích đúng bộ dữ liệu đã khoá, hồ sơ nghiên cứu nguyên vẹn để kiểm chứng và lặp lại (Singapore Statement, trách nhiệm 4 «Research Records»)."
+    }
+   ]
+  },
+  "G7": {
+   "dao_duc": [
+    {
+     "tieu_chi": "G7-HUMAN-02",
+     "chuan": "ICMJE-2026",
+     "ly_do": "Đủ khai báo bắt buộc ICMJE (xung đột lợi ích, tài trợ) trong bản thảo."
+    },
+    {
+     "tieu_chi": "G7-AUTO-00",
+     "chuan": "COPE",
+     "ly_do": "Guardrail liêm chính bản thảo: không định danh, không tự xưng phê duyệt — đạo đức xuất bản (COPE)."
+    }
+   ]
+  },
+  "G8": {
+   "dao_duc": [
+    {
+     "tieu_chi": "G8-HUMAN-05",
+     "chuan": "COPE",
+     "ly_do": "Người phản biện khai xung đột lợi ích, tính độc lập và việc dùng AI (COPE — hướng dẫn đạo đức cho người phản biện)."
+    },
+    {
+     "tieu_chi": "G8-AUTO-06",
+     "chuan": "ICMJE-2026",
+     "ly_do": "Khai báo dùng AI đủ theo ICMJE Mục V (bản 1/2026)."
+    },
+    {
+     "tieu_chi": "G8-AUTO-07",
+     "chuan": "ICMJE-2026",
+     "ly_do": "Đăng ký nghiên cứu đúng ICMJE (tiền cứu, không lấy ngày IRB thay thế)."
+    }
+   ],
+   "tai_lap": [
+    {
+     "tieu_chi": "G8-AUTO-08",
+     "chuan": "ICMJE-2026",
+     "ly_do": "Tuyên bố chia sẻ dữ liệu đủ 5 trường (ICMJE — chia sẻ dữ liệu thử nghiệm lâm sàng)."
+    },
+    {
+     "tieu_chi": "G8-AUTO-05",
+     "chuan": "ICMJE-2026",
+     "ly_do": "Kết cục chính trong bản thảo khớp kết cục định trước ở SAP — báo cáo đúng kế hoạch, đối chiếu được."
+    }
+   ]
+  },
+  "G9": {
+   "tai_lap": [
+    {
+     "tieu_chi": "G9-HUMAN-05",
+     "chuan": "ICMJE-2026",
+     "ly_do": "Tuyên bố dữ liệu cuối cùng (thử nghiệm: dữ liệu nào, khi nào, cho ai, cách nào) — ICMJE."
+    },
+    {
+     "tieu_chi": "G9-AUTO-07",
+     "chuan": "ICH-E6R3",
+     "ly_do": "Manifest SHA-256 ràng buộc toàn bộ gói và còn nguyên sau khoá — hồ sơ thiết yếu nguyên vẹn để kiểm tra lại (ICH E6(R3))."
+    }
+   ]
+  }
+ }
+}

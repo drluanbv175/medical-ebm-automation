@@ -21,6 +21,7 @@ for _p in (str(_TESTS.parent / "tools"), str(_TESTS)):
 
 import chuan_khoa as CK  # noqa: E402
 import governor_nghien_cuu as G  # noqa: E402
+import ho_tro_nam_truc_20261210 as NT5  # noqa: E402
 import qms_chung as Q  # noqa: E402
 import vet_kiem_toan as V  # noqa: E402
 from test_governor_nghien_cuu_20261201 import ST as ST_GOV  # noqa: E402
@@ -56,8 +57,7 @@ def _dung(goc: Path, *, trang_thai="DANG_KHAC_PHUC", pham_vi=("G0", "G1"), mo_la
 def _nguon(tk: dict, chua_do: dict | None = None, do_them: dict | None = None):
     def ba(study, gate, out):
         ly = list(tk.get(gate, []))
-        return {"trang_thai": "CHUA_DUOC_TRINH" if ly else "DA_XAC_NHAN", "ly_do_chan": ly,
-                "_ket_trach": "DAT_TIEU_CHI"}
+        return NT5.tk_dat(gate, trang_thai="CHUA_DUOC_TRINH" if ly else "DA_XAC_NHAN", ly_do_chan=ly)
 
     def tr(out, study, gate, meta):
         return CK._truc((do_them or {}).get(gate, ()), (chua_do or {}).get(gate, ()))

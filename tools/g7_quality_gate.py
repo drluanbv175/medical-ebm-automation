@@ -245,6 +245,70 @@ _STANDARDS_BASIS = (
     },
 )
 
+#: 10/12/2026 (Q8 của tools/lop_quy_chuan.py — bác sĩ: «Hãy đảm bảo hệ thống đã đạt tất cả các tiêu chuẩn quốc tế
+#: cho nghiên cứu y khoa»): chuẩn báo cáo mà hệ THI HÀNH ở bản thảo (K18 — chuẩn đề cương đổi sang chuẩn bài báo qua
+#: tieu_chi_ban_thao.CHUAN_BAN_THAO; biến thể thiết kế áp cả cho bản thảo từ 05/12/2026).
+#: Mỗi dòng: (tên chuẩn, PMID, DOI, phạm vi) — đã đối chiếu PubMed 10/12/2026; Q6 đòi sổ quy chuẩn gắn G7 cho
+#: đúng các chuẩn này và ngược lại, Q8 đòi mọi chuẩn mã thi hành có trong sổ.
+_CHUAN_THI_HANH_BAN_THAO = (
+    ('RECORD 2015', '26440803', '10.1371/journal.pmed.1001885',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CONSORT-ROUTINE 2021', '33926904', '10.1136/bmj.n857',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CROSS 2021', '33886027', '10.1007/s11606-021-06737-1',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('COSMIN 2021', '33818733', '10.1007/s11136-021-02822-4',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('COREQ 2007', '17872937', '10.1093/intqhc/mzm042',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('SRQR 2014', '24979285', '10.1097/ACM.0000000000000388',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('SQUIRE 2.0', '26369893', '10.1136/bmjqs-2015-004411',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CHEERS 2022', '35017145', '10.1136/bmj-2021-067975',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('TREND 2004', '14998794', '10.2105/ajph.94.3.361',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CARE 2013', '24228906', '10.1186/1752-1947-7-223',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CONSORT Cluster 2012', '22951546', '10.1136/bmj.e5661',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CONSORT NI 2012', '23268518', '10.1001/jama.2012.87802',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('STARD-AI 2025', '40954311', '10.1038/s41591-025-03953-8',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CONSORT-AI 2020', '32908283', '10.1038/s41591-020-1034-x',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('TRIPOD-LLM 2025', '39779929', '10.1038/s41591-024-03425-5',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('STROBE-Equity 2025', '40903054', '10.1136/bmj-2024-083882',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CONSORT-SW 2018', '30413417', '10.1136/bmj.k1614',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('PRIOR 2022', '35944924', '10.1136/bmj-2022-070849',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CONSORT crossover 2019', '31366597', '10.1136/bmj.l4378',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('STROBE-MR 2021', '34698778', '10.1001/jama.2021.18236',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('GRRAS 2011', '21130355', '10.1016/j.jclinepi.2010.03.002',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('CENT 2015', '25976398', '10.1136/bmj.h1738',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('PRISMA-ScR 2018', '30178033', '10.7326/M18-0850',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('PRISMA-NMA 2015', '26030634', '10.7326/M14-2385',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('JBI 2015 (umbrella reviews)', '26360830', '10.1097/XEB.0000000000000055',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('JBI 2020 (scoping reviews)', '33038124', '10.11124/JBIES-20-00167',
+     'chuẩn báo cáo hệ thi hành ở bản thảo (K18 · biến thể thiết kế)'),
+    ('GRAMMS (O\'Cathain và cs., 2008)', '18416914', '10.1258/jhsrp.2007.007074',
+     'chuẩn báo cáo hệ thi hành ở bản thảo nghiên cứu hỗn hợp (K18)'),
+)
+_STANDARDS_BASIS = _STANDARDS_BASIS + tuple(
+    {"standard": t, "scope": p, "pmid": m, "doi": d} for t, m, d, p in _CHUAN_THI_HANH_BAN_THAO)
+
 
 # ════════════════════════════════════════════════════════════════════════════
 # Tiện ích

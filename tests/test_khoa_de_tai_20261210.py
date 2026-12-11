@@ -32,9 +32,15 @@ def _so_kiem():
     return {"do": [], "vang": [], "xanh": list(Q.CONG), "chua_chup": False}
 
 
+NAM5 = ("khoa_hoc", "dao_duc", "chat_luong", "truy_vet", "tai_lap")
+
+
 def _khau(g, loai="KHOA_DAT", ket="DAT"):
-    return {"gate": g, "loai": loai, "ket": ket, "do": [], "chua_do": [],
-            "truc": {t: {"do": [], "chua_do": []} for t in TRUC_CK}}
+    # Khoá đạt chuẩn hiện hành có đủ năm trục chuẩn khoá, gồm kiểm cuối năm trục (nam_truc) của cổng — 10/12/2026.
+    truc = {t: {"do": [], "chua_do": []} for t in TRUC_CK}
+    truc["nam_truc"] = {"do": [], "chua_do": [], "ket": "DAT",
+                        "nam": {t: {"ket": "DAT", "phep_do": []} for t in NAM5}}
+    return {"gate": g, "loai": loai, "ket": ket, "do": [], "chua_do": [], "truc": truc}
 
 
 def _kiem_toan():

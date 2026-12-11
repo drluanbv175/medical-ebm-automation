@@ -427,7 +427,8 @@ ChuanKhoa = Callable[..., Dict[str, Any]]
 
 def chuan_khoa_that(study: str, gate: str, out_dir: Path, *, capa_mo: Optional[str] = None,
                     meta: Optional[Dict[str, Any]] = None, dem: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """Chuẩn khoá 4 trục của MỘT khâu (`tools/chuan_khoa.py`). `dem` giữ bộ đệm đo chung trong một lượt `chup`."""
+    """Chuẩn khoá năm trục (bốn trục đo + kiểm cuối năm trục) của MỘT khâu (`tools/chuan_khoa.py`). `dem` giữ bộ đệm
+    đo chung trong một lượt `chup`."""
     import chuan_khoa as CK  # noqa: PLC0415
 
     bd = (dem if dem is not None else {}).setdefault("bo_dem", CK.BoDem())
