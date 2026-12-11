@@ -22,6 +22,8 @@ TÍNH trạng thái — không ai ghi tay «đạt»:
   • DAT          mọi phép đo đạt (kèm «giới hạn» nếu sổ khai — không nói quá);
   • HONG         còn việc của HỆ (thiếu hàm/kịch bản/mục sổ…, hoặc chưa soạn dự thảo cho việc cần duyệt);
   • CHO_BAC_SI   phần máy đã xong (dự thảo + gói 8 thành phần đã soạn) và chỉ còn lời duyệt nguyên văn của bác sĩ;
+                 mục này mang khoá `tham_quyen` = các mã TQ-xx lấy từ `duyet.tham_quyen` của chính nó, hoặc
+                 KẾ THỪA từ yêu cầu phụ thuộc đang chờ bác sĩ (12/12/2026 — để hòm việc xếp đúng NTD-01);
   • KHONG_DO_DUOC phép đo không chạy được (thiếu repo gốc, tệp hỏng…) — ⚪, không bao giờ tính là đạt.
 Governor (`governor_nghien_cuu.py lop-he`) đọc `kiem --json` như một lớp hệ thống ⇒ hòm việc ở repo gốc hiện mỗi mục
 chưa đạt ở MỌI phiên cho tới khi phép đo đạt. Mục đã đạt mà sau này hỏng (hồi quy) cũng tự hiện lại.
@@ -84,6 +86,8 @@ class _NgCanh:
     def __init__(self, repo: Path, goc: Optional[Path], so: Dict[str, Any]) -> None:
         self.repo, self.goc, self.so = repo, goc, so
         self.da_do: Dict[str, str] = {}
+        # Mã thẩm quyền (TQ-xx) của các yêu cầu CHO_BAC_SI đã đo — YC phụ thuộc kế thừa từ đây (12/12/2026).
+        self.tq_do: Dict[str, List[str]] = {}
 
 
 def goc_ebm(repo: Path = REPO) -> Optional[Path]:
@@ -474,6 +478,22 @@ _PHEP_DO: Dict[str, Callable[[_NgCanh, Dict[str, Any]], KetQua]] = {
 
 
 # ───────────────────────────────────────────────────────────────────────────── gộp trạng thái một yêu cầu
+# Mã thẩm quyền trong danh mục đóng của nguyên tắc duyệt (repo gốc `sync/nguyen-tac-duyet.json`); khoá
+# `duyet.tham_quyen` của sổ có thể kèm chú thích («TQ-11 (KNT-03 đang khoá)») nên chỉ lấy đúng mã.
+_MA_TQ = re.compile(r"\bTQ-\d{2}\b")
+
+
+def ma_tham_quyen(chu: Any) -> List[str]:
+    """Các mã TQ-xx (không trùng, giữ thứ tự) trong một chuỗi khai thẩm quyền; không phải chuỗi ⇒ []."""
+    if not isinstance(chu, str):
+        return []
+    ra: List[str] = []
+    for m in _MA_TQ.findall(chu):
+        if m not in ra:
+            ra.append(m)
+    return ra
+
+
 def _xau_nhat(ds: List[str]) -> str:
     return max(ds, key=lambda t: _HANG.get(t, _HANG[CHUA_DO])) if ds else CHUA_DO
 
@@ -493,6 +513,7 @@ def do_mot_yeu_cau(ng: _NgCanh, yc: Dict[str, Any], dang_do: Optional[set] = Non
     dang_do = set(dang_do or ()) | {ma}
     tt_ds: List[str] = []
     chi_tiet: List[str] = []
+    tq: List[str] = []  # thẩm quyền kế thừa từ yêu cầu phụ thuộc đang chờ bác sĩ
     phep = yc.get("phep_do")
     if not isinstance(phep, list) or not phep:
         tt_ds.append(CHUA_DO)
@@ -512,6 +533,8 @@ def do_mot_yeu_cau(ng: _NgCanh, yc: Dict[str, Any], dang_do: Optional[set] = Non
                     ng.da_do[dep] = (do_mot_yeu_cau(ng, goc_dep, dang_do, hom_nay)["trang_thai"] if goc_dep
                                      else CHUA_DO)
                 tt_ds.append(ng.da_do[dep])
+                if ng.da_do[dep] == CHO:
+                    tq += [m for m in ng.tq_do.get(dep, []) if m not in tq]
                 if ng.da_do[dep] != DAT:
                     chi_tiet.append(f"phụ thuộc {dep}: {_NHAN.get(ng.da_do[dep], ng.da_do[dep])}")
             continue
@@ -543,6 +566,7 @@ def do_mot_yeu_cau(ng: _NgCanh, yc: Dict[str, Any], dang_do: Optional[set] = Non
             chi_tiet.insert(0, f"bác sĩ đã duyệt {da_duyet.get('ngay', '?')} — hệ áp ngay")
         elif tep:
             tt = CHO
+            tq += [m for m in ma_tham_quyen(duyet.get("tham_quyen")) if m not in tq]
             chi_tiet.insert(0, f"dự thảo + gói 8 thành phần đã soạn ({Path(tep[-1]).name}); chờ lời duyệt nguyên văn"
                                + (f" — thẩm quyền {duyet['tham_quyen']}" if duyet.get("tham_quyen") else ""))
         else:
@@ -550,8 +574,14 @@ def do_mot_yeu_cau(ng: _NgCanh, yc: Dict[str, Any], dang_do: Optional[set] = Non
     if tt == DAT and yc.get("gioi_han"):
         chi_tiet.append(f"giới hạn: {yc['gioi_han']}")
     ng.da_do[ma] = tt
+    ng.tq_do[ma] = tq if tt == CHO else []
     kq = {"ma": ma, "ten": str(yc.get("ten") or ""), "trang_thai": tt, "chi_tiet": chi_tiet,
           "lenh": str(yc.get("lenh") or "python3 tools/yeu_cau_hoan_thien.py kiem")}
+    if tt == CHO:
+        # 12/12/2026: mục chờ bác sĩ mang mã thẩm quyền của nó (hoặc kế thừa từ mục phụ thuộc) để hòm việc ở repo gốc
+        # xếp đúng loại NTD-01 — trước đó bộ phân loại chỉ dò chữ của dòng governor (không có mã) nên gắn nhầm
+        # «ngoài danh mục thẩm quyền» cho YC-05/10/12/15/16/19C (TQ-11). Rỗng ⇒ sổ chưa khai thẩm quyền.
+        kq["tham_quyen"] = list(tq)
     if yc.get("viec") is not None:
         kq["viec"] = yc["viec"]
     return kq

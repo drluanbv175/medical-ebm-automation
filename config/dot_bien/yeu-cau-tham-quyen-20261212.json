@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "12/12/2026 — mục chờ bác sĩ của sổ yêu cầu hoàn thiện mang mã thẩm quyền (TQ-xx) từ duyet.tham_quyen hoặc kế thừa từ mục phụ thuộc; governor gom viec_nguoi theo thẩm quyền ⇒ hòm việc repo gốc xếp đúng NTD-01 (trước đó gắn nhầm «ngoài danh mục thẩm quyền» cho YC-05/10/12/15/16/19C — TQ-11).",
+ "dot_bien": [
+  {
+   "ma": "YCTQ-CHO-KHOA",
+   "chot": "[thẩm quyền YC 12/12] mục chờ bác sĩ không mang khoá tham_quyen ⇒ hòm việc lại gắn NTD-01 sai",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        kq[\"tham_quyen\"] = list(tq)",
+   "moi": "        pass",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-KE-THUA",
+   "chot": "[thẩm quyền YC 12/12] mục chờ vì phụ thuộc không kế thừa thẩm quyền (YC-05/YC-10) ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "                    tq += [m for m in ng.tq_do.get(dep, []) if m not in tq]",
+   "moi": "                    pass",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-TU-KHAI",
+   "chot": "[thẩm quyền YC 12/12] bỏ đọc duyet.tham_quyen của chính mục ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "            tq += [m for m in ma_tham_quyen(duyet.get(\"tham_quyen\")) if m not in tq]",
+   "moi": "            pass",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-MA-DUNG",
+   "chot": "[thẩm quyền YC 12/12] nới mẫu mã TQ (nhận «TQ-1») ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "_MA_TQ = re.compile(r\"\\bTQ-\\d{2}\\b\")",
+   "moi": "_MA_TQ = re.compile(r\"TQ-\\d+\")",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-KHONG-TRUNG",
+   "chot": "[thẩm quyền YC 12/12] mã thẩm quyền trùng không gộp ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        if m not in ra:",
+   "moi": "        if True:",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-CHI-CHO",
+   "chot": "[thẩm quyền YC 12/12] mục không chờ bác sĩ cũng mang khoá tham_quyen ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    if tt == CHO:\n        # 12/12/2026: mục chờ bác sĩ",
+   "moi": "    if True:\n        # 12/12/2026: mục chờ bác sĩ",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "GOVTQ-MANG-KHOA",
+   "chot": "[thẩm quyền YC 12/12] governor bỏ khoá tham_quyen trên dòng viec_nguoi ⇒ đỏ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "str(nhom[0].get(\"lenh\") or lenh_md), tham_quyen=list(tq) or None))",
+   "moi": "str(nhom[0].get(\"lenh\") or lenh_md), tham_quyen=None))",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "GOVTQ-GOM-NHOM",
+   "chot": "[thẩm quyền YC 12/12] governor gộp mọi thẩm quyền vào một dòng ⇒ đỏ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        nhom.setdefault(khoa, []).append(x)",
+   "moi": "        nhom.setdefault((), []).append(x)",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "GOVTQ-KHUON",
+   "chot": "[thẩm quyền YC 12/12] governor nhận tham_quyen sai khuôn (chuỗi) như danh sách ⇒ đỏ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        khoa = tuple(str(m) for m in tq) if isinstance(tq, list) and all(isinstance(m, str) for m in tq) else ()",
+   "moi": "        khoa = tuple(str(m) for m in tq) if tq else ()",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  }
+ ]
+}
