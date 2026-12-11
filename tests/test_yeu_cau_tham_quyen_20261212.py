@@ -14,6 +14,8 @@ Chốt giữ (phía repo y khoa):
     không mang khoá;
   • governor gom `viec_nguoi` theo bộ mã thẩm quyền — mỗi nhóm một dòng mang `tham_quyen`; mục không khai ⇒ dòng không
     mang khoá (hòm việc dò chữ như cũ, NTD-01 báo để sổ khai thẩm quyền);
+  • mục chờ mang `du_thao` = bản dự thảo MỚI NHẤT (đường dẫn tương đối: «goc:» so với repo gốc, còn lại so với repo
+    y khoa), kế thừa từ mục phụ thuộc; governor gộp `du_thao` của nhóm không trùng (sai khuôn bỏ qua);
   • sổ THẬT: mọi mục đang CHO_BAC_SI đều khai được thẩm quyền.
 Fixture tự dựng, ngoại tuyến. Cần bác sĩ kiểm chứng.
 """
@@ -149,3 +151,36 @@ def test_hop_dong_that_moi_muc_cho_bac_si_deu_khai_tham_quyen(capsys):
     assert not thieu, f"mục CHO_BAC_SI chưa khai thẩm quyền: {thieu}"
     g = G.lop_he_song(Chay(yeu_cau_hoan_thien_py__kiem=(rc, json.dumps(kq, ensure_ascii=False), "")), bay_gio=LUC)
     assert all(x.get("tham_quyen") for x in _nguoi_yc(g["viec_nguoi"]))
+
+
+# ───────────────────────────────────────────────────────────────────────────── dự thảo cho gói NTD-00
+def test_du_thao_tuong_doi_moi_nhat_va_ke_thua(tmp_path):
+    _ghi(tmp_path / "goc/audit/GOI-QUYET-DINH-B_20261201.md", "# cũ\n")
+    b = _yc("YC-B", VANG, duyet=_duyet(tmp_path, "B", "TQ-11"))  # thêm bản 20261212 ⇒ bản mới nhất
+    c = _yc("YC-C", VANG, duyet=_duyet(tmp_path, "C", "TQ-11"))
+    kq = _kiem(tmp_path, _yc("YC-A", _phu("YC-B", "YC-C")), b, c, _yc("YC-D", _co(tmp_path)))
+    x = {y["ma"]: y for y in kq["yeu_cau"]}
+    assert x["YC-B"]["du_thao"] == ["audit/GOI-QUYET-DINH-B_20261212.md"]
+    assert x["YC-A"]["du_thao"] == ["audit/GOI-QUYET-DINH-B_20261212.md", "audit/GOI-QUYET-DINH-C_20261212.md"]
+    assert "du_thao" not in x["YC-D"]
+
+
+def test_du_thao_trong_repo_y_khoa_tuong_doi_voi_repo_y_khoa(tmp_path):
+    _ghi(tmp_path / "yk/docs/du-thao/GOI-X_20261212.md", "# gói\n")
+    kq = _kiem(tmp_path, _yc("YC-A", VANG, duyet={"du_thao": "docs/du-thao/GOI-X_*.md", "tham_quyen": "TQ-04"}))
+    assert kq["yeu_cau"][0]["du_thao"] == ["docs/du-thao/GOI-X_20261212.md"]
+
+
+def test_governor_gop_du_thao_cua_nhom_khong_trung():
+    ket = (0, _j({"yeu_cau": [
+        {"ma": "YC-0", "trang_thai": "CHO_BAC_SI", "chi_tiet": [], "lenh": "l", "tham_quyen": ["TQ-11"],
+         "du_thao": ["audit/A.md"]},
+        {"ma": "YC-1", "trang_thai": "CHO_BAC_SI", "chi_tiet": [], "lenh": "l", "tham_quyen": ["TQ-11"],
+         "du_thao": ["audit/A.md", "audit/B.md"]},
+        {"ma": "YC-2", "trang_thai": "CHO_BAC_SI", "chi_tiet": [], "lenh": "l", "tham_quyen": ["TQ-04"],
+         "du_thao": "audit/C.md"},
+        {"ma": "YC-3", "trang_thai": "CHO_BAC_SI", "chi_tiet": [], "lenh": "l", "tham_quyen": ["TQ-04"]},
+    ], "ma_thoat": 0}), "")
+    vn = _nguoi_yc(G.lop_he_song(Chay(yeu_cau_hoan_thien_py__kiem=ket), bay_gio=LUC)["viec_nguoi"])
+    assert [(x["tham_quyen"], x.get("du_thao")) for x in vn] == [(["TQ-11"], ["audit/A.md", "audit/B.md"]),
+                                                                 (["TQ-04"], None)]

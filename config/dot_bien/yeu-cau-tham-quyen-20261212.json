@@ -1,5 +1,5 @@
 {
- "ghi_chu": "12/12/2026 — mục chờ bác sĩ của sổ yêu cầu hoàn thiện mang mã thẩm quyền (TQ-xx) từ duyet.tham_quyen hoặc kế thừa từ mục phụ thuộc; governor gom viec_nguoi theo thẩm quyền ⇒ hòm việc repo gốc xếp đúng NTD-01 (trước đó gắn nhầm «ngoài danh mục thẩm quyền» cho YC-05/10/12/15/16/19C — TQ-11).",
+ "ghi_chu": "12/12/2026 — mục chờ bác sĩ của sổ yêu cầu hoàn thiện mang mã thẩm quyền (TQ-xx) từ duyet.tham_quyen hoặc kế thừa từ mục phụ thuộc; governor gom viec_nguoi theo thẩm quyền ⇒ hòm việc repo gốc xếp đúng NTD-01 (trước đó gắn nhầm «ngoài danh mục thẩm quyền» cho YC-05/10/12/15/16/19C — TQ-11); mục chờ mang du_thao (bản dự thảo mới nhất, tương đối) để gói NTD-00 trỏ đúng tệp.",
  "dot_bien": [
   {
    "ma": "YCTQ-CHO-KHOA",
@@ -53,8 +53,8 @@
    "ma": "GOVTQ-MANG-KHOA",
    "chot": "[thẩm quyền YC 12/12] governor bỏ khoá tham_quyen trên dòng viec_nguoi ⇒ đỏ",
    "tep": "tools/governor_nghien_cuu.py",
-   "cu": "str(nhom[0].get(\"lenh\") or lenh_md), tham_quyen=list(tq) or None))",
-   "moi": "str(nhom[0].get(\"lenh\") or lenh_md), tham_quyen=None))",
+   "cu": "str(nhom[0].get(\"lenh\") or lenh_md), tham_quyen=list(tq) or None,",
+   "moi": "str(nhom[0].get(\"lenh\") or lenh_md), tham_quyen=None,",
    "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
   },
   {
@@ -71,6 +71,70 @@
    "tep": "tools/governor_nghien_cuu.py",
    "cu": "        khoa = tuple(str(m) for m in tq) if isinstance(tq, list) and all(isinstance(m, str) for m in tq) else ()",
    "moi": "        khoa = tuple(str(m) for m in tq) if tq else ()",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-DU-THAO-KHOA",
+   "chot": "[thẩm quyền YC 12/12] mục chờ bác sĩ không mang du_thao ⇒ gói NTD-00 không trỏ được dự thảo",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        kq[\"du_thao\"] = list(du)",
+   "moi": "        pass",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-DU-KE-THUA",
+   "chot": "[thẩm quyền YC 12/12] mục chờ vì phụ thuộc không kế thừa dự thảo ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "                    du += [t for t in ng.dt_do.get(dep, []) if t not in du]",
+   "moi": "                    pass",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-DU-TUONG-DOI",
+   "chot": "[thẩm quyền YC 12/12] dự thảo in đường dẫn tuyệt đối (lộ cây máy, không mở được ở máy khác) ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "        return Path(tep).relative_to(goc).as_posix()",
+   "moi": "        return Path(tep).as_posix()",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-DU-GOC",
+   "chot": "[thẩm quyền YC 12/12] dự thảo trong repo y khoa tính tương đối với repo gốc ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "    goc = ng.goc if mau.startswith(\"goc:\") and ng.goc is not None else ng.repo",
+   "moi": "    goc = ng.goc if ng.goc is not None else ng.repo",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "YCTQ-DU-MOI-NHAT",
+   "chot": "[thẩm quyền YC 12/12] trỏ bản dự thảo CŨ thay vì mới nhất ⇒ đỏ",
+   "tep": "tools/yeu_cau_hoan_thien.py",
+   "cu": "            moi_nhat = _du_thao_tuong_doi(ng, str(duyet.get(\"du_thao\")), tep[-1])",
+   "moi": "            moi_nhat = _du_thao_tuong_doi(ng, str(duyet.get(\"du_thao\")), tep[0])",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "GOVTQ-DU-THAO",
+   "chot": "[thẩm quyền YC 12/12] governor bỏ du_thao trên dòng viec_nguoi ⇒ đỏ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                                    du_thao=du_thao or None))",
+   "moi": "                                    du_thao=None))",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "GOVTQ-DU-TRUNG",
+   "chot": "[thẩm quyền YC 12/12] governor lặp dự thảo trùng trong nhóm ⇒ đỏ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                    if str(t) not in du_thao:",
+   "moi": "                    if True:",
+   "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
+  },
+  {
+   "ma": "GOVTQ-DU-KHUON",
+   "chot": "[thẩm quyền YC 12/12] governor nhận du_thao sai khuôn (chuỗi) ⇒ đỏ",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "                for t in x[\"du_thao\"] if isinstance(x.get(\"du_thao\"), list) else []:",
+   "moi": "                for t in x.get(\"du_thao\") or []:",
    "test": "tests/test_yeu_cau_tham_quyen_20261212.py"
   }
  ]

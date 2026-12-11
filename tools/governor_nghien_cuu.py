@@ -1283,8 +1283,14 @@ def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dic
         for tq, nhom in _nhom_theo_tham_quyen(nguoi):
             # 12/12/2026: mỗi nhóm cùng thẩm quyền một dòng, mang `tham_quyen` để hòm việc xếp đúng loại NTD-01
             # (trước đó dòng gộp không có mã TQ nên bị đẩy thành «ngoài danh mục thẩm quyền — hệ làm»).
+            du_thao: List[str] = []  # dự thảo của cả nhóm (không trùng) — gói trình NTD-00 trỏ tới đúng tệp
+            for x in nhom:
+                for t in x["du_thao"] if isinstance(x.get("du_thao"), list) else []:
+                    if str(t) not in du_thao:
+                        du_thao.append(str(t))
             viec_nguoi.append(_viec(nguon, _gop_muc(ten, nhom, "chờ bác sĩ duyệt"),
-                                    str(nhom[0].get("lenh") or lenh_md), tham_quyen=list(tq) or None))
+                                    str(nhom[0].get("lenh") or lenh_md), tham_quyen=list(tq) or None,
+                                    du_thao=du_thao or None))
         if not muc:
             khong_do.append(_viec(nguon, f"{ten}: không có mục nào để đo", f"python3 tools/{tep} kiem"))
         tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": True, "dat": dat, "can_sua": len(hong),
