@@ -35,6 +35,8 @@ class Gia:
         self.g = {"head": "a" * 40, "ban": [], "theo_doi": "origin/feat", "truoc": "0", "sau": "0"}
         self.ci = "success"
         self.bk = {"tools/a.py": "1" * 40, "config/b.json": "2" * 40, "tests/test_c.py": "3" * 40}
+        # (9) kiểm cuối năm trục (10/12/2026): mỗi trục một phép đo riêng ĐẠT
+        self.nt5 = {t: [{"nguon": f"phép đo riêng {t}", "tt": KH.XANH, "chi_tiet": ["đạt"]}] for t, _ in KH.NAM_TRUC_HE}
         self.loi = {}
 
     def _f(self, ten, gia_tri):
@@ -49,7 +51,7 @@ class Gia:
                 "nguyen_tac": self._f("nguyen_tac", lambda: self.nt), "capa_he": self._f("capa_he", lambda: self.capa),
                 "dot_bien": self._f("dot_bien", lambda: self.db), "agent": self._f("agent", lambda: self.ag),
                 "git": self._f("git", lambda: self.g), "ci": self._f("ci", lambda: self.ci),
-                "bang_ke": self._f("bang_ke", lambda: dict(self.bk))}
+                "bang_ke": self._f("bang_ke", lambda: dict(self.bk)), "nam_truc": self._f("nam_truc", lambda: self.nt5)}
 
 
 @pytest.fixture()

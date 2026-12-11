@@ -13,7 +13,7 @@ băng một phiên bản có băm; sau đó mọi thay đổi phải đi qua ki�
 thống máy tính; tương tự P-13 «cổng khoá chỉ thay bằng phiên bản mới»). Khoá hệ thống KHÔNG đòi đề tài đã khoá — tiến độ
 đề tài đo riêng bằng `khoa_de_tai.py` (`--kem-de-tai` in kèm để đối chiếu, không tính vào kết luận).
 
-ĐIỀU KIỆN (fail-closed — đủ cả tám mới DAT):
+ĐIỀU KIỆN (fail-closed — đủ cả chín mới DAT):
   (1) lop_he      bốn lớp hệ của Research Governor (`governor_nghien_cuu.lop_he_song`): kiểm chứng hệ thống (test +
                   đột biến mỗi yêu cầu), giám sát agent, lớp quy chuẩn, YÊU CẦU HOÀN THIỆN của bác sĩ. Mục 🤖 cần
                   sửa ⇒ 🔴; mục 👤 chờ bác sĩ duyệt ⇒ 🔴 (chưa hoàn thiện — việc thẩm quyền); chưa đo được ⇒ ⚪.
@@ -25,11 +25,19 @@ thống máy tính; tương tự P-13 «cổng khoá chỉ thay bằng phiên b�
   (6) agent       bản sao agent ở repo này trùng TỪNG BYTE bản nguồn ở repo gốc (`.claude/agents/`).
   (7) git         cây làm việc sạch ở các vùng bị khoá và HEAD trùng nhánh theo dõi (khoá gắn với commit đã công bố).
   (8) ci          check bắt buộc `ci-ok` của HEAD trên GitHub thành công (không tra được ⇒ ⚪).
+  (9) nam_truc    KIỂM CUỐI NĂM TRỤC của hệ thống — bác sĩ 10/12/2026: «Một cổng ,một hệ thống nghiên cứu y khoa và
+                  một nghiên cứu y khoa được khoá sau khi vượt qua kiểm tra cuối cùng về tính khoa học, đạo đức, chất
+                  lượng, truy vết và khả năng tái lập.» Mỗi trục có phép đo RIÊNG của hệ (`do_nam_truc_rieng`): khung
+                  năm trục phủ đủ 11 cổng (`chuan_khoa.phu_nam_truc`) + khoa học: lớp quy chuẩn Q1–Q8 · đạo đức: luật
+                  ed1 cho đề tài thật (YC-22) đang bật · truy vết: hiến chương truy nguyên P→R→F + chuỗi vết kiểm toán
+                  hệ thống · tái lập: requirements.lock ghim phiên bản, khối agent khớp bộ sinh, bản kê agent không
+                  lệch. Điều kiện (1)–(8) PHẢN CHIẾU vào trục cùng nghĩa (quyết kết luận trục, không nhân lý do).
+                  Trục không có phép đo riêng ⇒ ⚪ «hệ phải xây phép đo» — không bao giờ xanh.
   Mỗi điều kiện: phép đo hỏng ⇒ ⚪ «chưa đo được» — KHÔNG BAO GIỜ xanh.
 KẾT LUẬN: có 🔴 ⇒ CHUA_DAT (mã 1) · không 🔴 mà còn ⚪ ⇒ CHUA_DO (mã 2) · còn lại DAT (mã 0) · tham số sai ⇒ mã 3.
 
 BẢN KHOÁ (theo dõi bằng git, CI đọc được):
-  `config/khoa_he_thong.json`        mỗi phiên bản: số, lúc khoá, commit, nhánh, số tệp + băm bảng kê, kết quả tám điều
+  `config/khoa_he_thong.json`        mỗi phiên bản: số, lúc khoá, commit, nhánh, số tệp + băm bảng kê, kết quả chín điều
                                      kiện, băm đánh giá, lời bác sĩ nguyên văn, tác nhân; danh sách `thay_doi`.
   `config/khoa_he_thong/v<N>.tsv`    bảng kê `đường-dẫn<TAB>blob-sha` của mọi tệp git theo dõi trong VUNG_KHOA (lấy từ
                                      `git ls-files -s`, chạy được cả trên bản checkout nông của CI).
@@ -38,14 +46,15 @@ BẢN KHOÁ (theo dõi bằng git, CI đọc được):
 KIỂM SOÁT THAY ĐỔI SAU KHOÁ (`kiem-thay-doi`, chạy trong CI qua tests/test_khoa_he_thong_rang_buoc_20261210.py):
   so bảng kê hiện tại với bảng kê phiên bản cuối ⇒ tệp thêm/sửa/xoá trong VUNG_KHOA phải được phủ bởi một mục
   `thay_doi` của đúng phiên bản đó (mẫu fnmatch + lý do + căn cứ). Tệp không được phủ ⇒ 🔴 «thay đổi ngoài kiểm soát».
-  Ghi mục: `khoa_he_thong.py them-thay-doi --ly-do ... --tep <mẫu> --can-cu pr:<...>`. Gom đủ thay đổi, đạt lại tám
+  Ghi mục: `khoa_he_thong.py them-thay-doi --ly-do ... --tep <mẫu> --can-cu pr:<...>`. Gom đủ thay đổi, đạt lại chín
   điều kiện thì `--ghi` phiên bản mới (bảng kê mới làm mốc).
 
 RANH GIỚI: chạy khô mặc định. KHÔNG ký sổ cái, KHÔNG đổi gate_params, KHÔNG đổi nguyên tắc đã khoá, KHÔNG mở cổng hay
 đề tài. Mục 👤 chỉ được liệt kê kèm lệnh của nó — quyết định vẫn của bác sĩ.
 
 Lệnh:
-  python3 tools/khoa_he_thong.py [kiem] [--json] [--kem-de-tai]      # tám điều kiện + kiểm soát thay đổi
+  python3 tools/khoa_he_thong.py [kiem] [--json] [--kem-de-tai]      # chín điều kiện + kiểm soát thay đổi
+  python3 tools/khoa_he_thong.py nam-truc-rieng --json               # chỉ phép đo riêng năm trục (JSON)
   python3 tools/khoa_he_thong.py ghi --loi-bac-si "<nguyên văn>" [--vai he_thong --ma khoa_he_thong]
   python3 tools/khoa_he_thong.py kiem-thay-doi [--json]              # chỉ kiểm soát thay đổi (nhanh, ngoại tuyến)
   python3 tools/khoa_he_thong.py them-thay-doi --ly-do "<...>" --tep "<mẫu>" [--tep ...] --can-cu loai:giá-trị
@@ -92,6 +101,7 @@ DIEU_KIEN: Tuple[Tuple[str, str], ...] = (
     ("agent", "(6) Bản sao agent trùng byte bản nguồn"),
     ("git", "(7) Cây sạch ở vùng khoá, HEAD trùng nhánh theo dõi"),
     ("ci", f"(8) Check bắt buộc «{CHECK_BAT_BUOC}» của HEAD thành công"),
+    ("nam_truc", "(9) Kiểm cuối năm trục của hệ thống (khoa học · đạo đức · chất lượng · truy vết · tái lập)"),
 )
 Nguon = Dict[str, Callable[..., Any]]
 
@@ -183,8 +193,20 @@ def _nguyen_tac_that(goc: Path) -> Optional[Dict[str, Any]]:
     if spec is None or spec.loader is None:
         raise RuntimeError("không nạp được tools/khoa_nguyen_tac.py của repo gốc")
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    kq = mod.danh_gia(mod.nap(), g)
+    duong_cu, mo_cu = list(sys.path), set(sys.modules)
+    try:
+        spec.loader.exec_module(mod)
+        kq = mod.danh_gia(mod.nap(), g)
+    finally:
+        # 11/12/2026 (đo thật từ worktree): mô-đun repo gốc chèn `<gốc>/medical-ebm-automation/tools` (cây chính — mã có
+        # thể cũ hơn) lên đầu sys.path ⇒ mọi import sau đó (capa, kiem_dot_bien_dinh_ky, chuan_khoa…) nạp NHẦM bản cây
+        # chính — điều kiện (4)(5)(9) đo sai chỗ. Trả sys.path và bỏ mô-đun vừa nạp từ repo gốc (ngoài repo này).
+        sys.path[:] = duong_cu
+        goc_g, ban_than = Path(g).resolve(), BASE.resolve()
+        for ten in set(sys.modules) - mo_cu:
+            f = getattr(sys.modules.get(ten), "__file__", None) or ""
+            if f and Path(f).resolve().is_relative_to(goc_g) and not Path(f).resolve().is_relative_to(ban_than):
+                del sys.modules[ten]
     return {"kq": kq, "KHOA": mod.KHOA, "KDD": mod.KDD}
 
 
@@ -257,13 +279,144 @@ def _bang_ke_that(goc: Path) -> Dict[str, str]:
     return ra
 
 
+# ═════════════════════════════════ (9) kiểm cuối năm trục của HỆ THỐNG ═══════════════════════════
+NAM_TRUC_HE: Tuple[Tuple[str, str], ...] = (("khoa_hoc", "khoa học"), ("dao_duc", "đạo đức"),
+                                            ("chat_luong", "chất lượng"), ("truy_vet", "truy vết"),
+                                            ("tai_lap", "tái lập"))
+# Điều kiện (1)–(8) phản chiếu vào trục cùng nghĩa: quyết kết luận trục, KHÔNG tính là phép đo riêng của trục.
+PHAN_CHIEU_TRUC: Dict[str, Tuple[str, ...]] = {
+    "khoa_hoc": ("lop_he", "tieu_chuan"), "dao_duc": ("nguyen_tac",), "chat_luong": ("capa_he", "dot_bien", "ci"),
+    "truy_vet": ("agent", "git"), "tai_lap": ()}
+TEP_LOCK = "requirements.lock.txt"
+
+
+def _phep(nguon: str, tt: str, chi_tiet: List[str]) -> Dict[str, Any]:
+    return {"nguon": nguon, "tt": tt, "chi_tiet": [str(c) for c in chi_tiet]}
+
+
+def _phep_an_toan(nguon: str, fn: Callable[[], Dict[str, Any]]) -> Dict[str, Any]:
+    try:
+        return fn()
+    except BaseException as exc:  # noqa: BLE001 — phép đo hỏng ⇒ ⚪; ngắt/thoát vẫn ném lại
+        if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+            raise
+        return _phep(nguon, CHUA_DO_TT, [f"phép đo hỏng — {type(exc).__name__}: {str(exc)[:200]}"])
+
+
+def _do_phu_cong(goc: Path) -> Dict[str, Dict[str, Any]]:
+    """Khung năm trục: mỗi trục phải có phép đo riêng ở ĐỦ 11 cổng (thiếu ⇒ 🔴 — hệ chưa đo được trục đó ở cổng đó)."""
+    import chuan_khoa as CK  # noqa: PLC0415
+    import nguyen_tac_cong as NTC  # noqa: PLC0415
+
+    phu = CK.phu_nam_truc(NTC.doc(goc / "config" / "nguyen_tac_cong.json"),
+                          CK.doc_nam_truc(goc / "config" / "nam_truc_khoa.json"))
+    ra = {}
+    for t, _ in NAM_TRUC_HE:
+        thieu = [g for g in CK.Q.CONG if not (phu.get(g) or {}).get(t)]
+        ra[t] = _phep("khung năm trục ở 11 cổng", DO if thieu else XANH,
+                      [f"cổng không có phép đo riêng cho trục: {', '.join(thieu)}"] if thieu
+                      else [f"{len(CK.Q.CONG)}/{len(CK.Q.CONG)} cổng có phép đo riêng"])
+    return ra
+
+
+def _do_quy_chuan(goc: Path) -> Dict[str, Any]:
+    import lop_quy_chuan as LQ  # noqa: PLC0415
+
+    kq = LQ.kiem(goc)
+    xau = [x for x in kq.get("phep_do") or [] if x.get("trang_thai") != LQ.DAT]
+    ct = [f"{x.get('ma')} {x.get('trang_thai')}: {'; '.join(map(str, x.get('chi_tiet') or []))[:160]}" for x in xau]
+    tt = (DO if any(x.get("trang_thai") in (LQ.LOI, LQ.VIEC) for x in xau) else CHUA_DO_TT) if xau else XANH
+    return _phep("lớp quy chuẩn Q1–Q8 (chuẩn quốc tế ↔ mã ↔ cổng)", tt,
+                 ct or [f"Q1–Q8 🟢 · {kq.get('so_chuan')} chuẩn trong sổ"])
+
+
+def _do_ed1() -> Dict[str, Any]:
+    import gate_contract as GC  # noqa: PLC0415
+
+    if GC.ed1_bat_buoc():
+        return _phep("YC-22 — đề tài thật chỉ nhận chữ ký ed1", XANH, ["luật đang BẬT"])
+    return _phep("YC-22 — đề tài thật chỉ nhận chữ ký ed1", DO,
+                 [f"luật đang TẮT ({GC.ED1_BAT_BUOC_ENV}) — phê duyệt đề tài thật nhận cả HMAC chung"])
+
+
+def _do_hien_chuong(goc: Path) -> Dict[str, Any]:
+    import governor_nghien_cuu as G  # noqa: PLC0415
+
+    kq = G.kiem_hien_chuong_tep(repo=goc, goc=goc_he(goc) or goc.parent)
+    loi, chua = list(kq.get("loi") or []), list(kq.get("chua_do") or [])
+    dm = kq.get("dem") or {}
+    return _phep("hiến chương truy nguyên P → R → F → công cụ/test", DO if loi else CHUA_DO_TT if chua else XANH,
+                 loi + chua or [f"{dm.get('nguyen_tac', 0)} P · {dm.get('yeu_cau', 0)} R · {dm.get('chuc_nang', 0)} F"])
+
+
+def _do_vet(goc: Path) -> Dict[str, Any]:
+    nguyen, loi, n = V.kiem_chuoi(Q.thu_muc_qms(None, goc))
+    return _phep("chuỗi vết kiểm toán hệ thống", XANH if nguyen else DO, loi[:10] or [f"{n} sự kiện, chuỗi nguyên vẹn"])
+
+
+def _do_lock(goc: Path) -> Dict[str, Any]:
+    p = goc / TEP_LOCK
+    if not p.is_file():
+        return _phep(f"{TEP_LOCK} ghim phiên bản", DO, [f"không có {TEP_LOCK} — môi trường không tái lập được"])
+    dong = [d.split("#", 1)[0].strip() for d in p.read_text(encoding="utf-8").splitlines()]
+    dong = [d for d in dong if d and not d.startswith("-")]
+    lech = [d for d in dong if "==" not in d and " @ " not in d]
+    if not dong:
+        return _phep(f"{TEP_LOCK} ghim phiên bản", DO, [f"{TEP_LOCK} không có gói nào"])
+    return _phep(f"{TEP_LOCK} ghim phiên bản", DO if lech else XANH,
+                 [f"chưa ghim: {d}" for d in lech[:10]] or [f"{len(dong)} gói ghim «==»"])
+
+
+def _do_khoi_agent(goc: Path) -> Dict[str, Any]:
+    import sinh_tai_lieu_trach_nhiem as S  # noqa: PLC0415
+
+    kh = S.ke_hoach(goc / ".claude" / "agents")
+    lech = [p.name for p, cu, moi in kh if cu != moi]
+    return _phep("khối trách nhiệm agent khớp bộ sinh", DO if lech else XANH,
+                 [f"lệch bản sinh: {t}" for t in lech] or [f"{len(kh)}/{len(kh)} tệp agent khớp"])
+
+
+def _do_ban_ke_agent(goc: Path) -> Dict[str, Any]:
+    r = subprocess.run([sys.executable, "-B", "scripts/regenerate_agent_manifest.py", "--check"], cwd=str(goc),
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
+    if r.returncode == 0:
+        return _phep("bản kê agent sinh lại không lệch", XANH, ["--check đạt"])
+    duoi = [d for d in (r.stdout or "").splitlines() if d.strip()][-3:]
+    return _phep("bản kê agent sinh lại không lệch", DO, duoi or [f"--check mã {r.returncode}"])
+
+
+def do_nam_truc_rieng(goc: Path) -> Dict[str, List[Dict[str, Any]]]:
+    """Phép đo RIÊNG của từng trục ở cấp hệ thống (đo trên chính repo `goc`). Mỗi phép đo hỏng ⇒ ⚪ riêng phép đó."""
+    goc = Path(goc)
+    if not cung_repo(goc):
+        return json_tu_repo(goc, ["tools/khoa_he_thong.py", "nam-truc-rieng", "--json"])
+    ra: Dict[str, List[Dict[str, Any]]] = {t: [] for t, _ in NAM_TRUC_HE}
+    try:
+        phu = _do_phu_cong(goc)
+    except BaseException as exc:  # noqa: BLE001
+        if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+            raise
+        phu = {t: _phep("khung năm trục ở 11 cổng", CHUA_DO_TT, [f"phép đo hỏng — {type(exc).__name__}: {exc}"[:200]])
+               for t, _ in NAM_TRUC_HE}
+    for t, _ in NAM_TRUC_HE:
+        ra[t].append(phu[t])
+    ra["khoa_hoc"].append(_phep_an_toan("lớp quy chuẩn Q1–Q8", lambda: _do_quy_chuan(goc)))
+    ra["dao_duc"].append(_phep_an_toan("YC-22 ed1", _do_ed1))
+    ra["truy_vet"].append(_phep_an_toan("hiến chương", lambda: _do_hien_chuong(goc)))
+    ra["truy_vet"].append(_phep_an_toan("vết kiểm toán", lambda: _do_vet(goc)))
+    ra["tai_lap"].append(_phep_an_toan(TEP_LOCK, lambda: _do_lock(goc)))
+    ra["tai_lap"].append(_phep_an_toan("khối agent", lambda: _do_khoi_agent(goc)))
+    ra["tai_lap"].append(_phep_an_toan("bản kê agent", lambda: _do_ban_ke_agent(goc)))
+    return ra
+
+
 def nguon_that() -> Nguon:
     return {"lop_he": _lop_he_that, "tieu_chuan": _tieu_chuan_that, "nguyen_tac": _nguyen_tac_that,
             "capa_he": _capa_he_that, "dot_bien": _dot_bien_that, "agent": _agent_that, "git": _git_that,
-            "ci": _ci_that, "bang_ke": _bang_ke_that}
+            "ci": _ci_that, "bang_ke": _bang_ke_that, "nam_truc": do_nam_truc_rieng}
 
 
-# ═════════════════════════════════ tám điều kiện ═══════════════════════════════════════════════
+# ═════════════════════════════════ chín điều kiện ══════════════════════════════════════════════
 def dieu_kien_lop_he(lh: Dict[str, Any]) -> Dict[str, Any]:
     """🤖 cần sửa ⇒ 🔴 · 👤 chờ bác sĩ ⇒ 🔴 (chưa hoàn thiện) · chưa đo được ⇒ ⚪ · còn lại 🟢."""
     viec_he, nguoi, chua = (list(lh.get(k) or []) for k in ("viec_he", "viec_nguoi", "khong_do"))
@@ -371,6 +524,36 @@ def dieu_kien_ci(ket: Optional[str]) -> Dict[str, Any]:
 
 
 # ═════════════════════════════════ bản khoá + kiểm soát thay đổi ═══════════════════════════════
+def dieu_kien_nam_truc(rieng: Any, dk: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
+    """Trục: có phép đo riêng 🔴 hoặc điều kiện phản chiếu 🔴 ⇒ 🔴 · còn ⚪ (kể cả trục KHÔNG có phép đo riêng nào) ⇒ ⚪
+    · còn lại 🟢. Chỉ phép đo riêng chưa đạt nêu chi tiết; phản chiếu chỉ nêu tên điều kiện (lý do đã ở đó)."""
+    if not isinstance(rieng, dict):
+        return _do("nam_truc", CHUA_DO_TT, ["không đọc được phép đo năm trục của hệ"])
+    ct: List[str] = []
+    nam: Dict[str, Any] = {}
+    for t, ten in NAM_TRUC_HE:
+        ds = [x for x in rieng.get(t) or [] if isinstance(x, dict)]
+        for x in ds:
+            if x.get("tt") not in (XANH, DO, CHUA_DO_TT):
+                x["tt"] = CHUA_DO_TT
+        pc = {k: dk[k]["tt"] for k in PHAN_CHIEU_TRUC[t] if k in dk}
+        tts = [x["tt"] for x in ds] + list(pc.values())
+        if not ds:
+            ct.append(f"⚪ {ten}: trục không có phép đo riêng của hệ — hệ phải xây phép đo")
+        ket = DO if DO in tts else (CHUA_DO_TT if (CHUA_DO_TT in tts or not ds) else XANH)
+        for x in ds:
+            if x["tt"] != XANH:
+                ct.append(f"{BIEU_TUONG[x['tt']]} {ten} — {x.get('nguon')}: {'; '.join(x.get('chi_tiet') or [])}"[:240])
+        xau = [k for k, v in pc.items() if v != XANH]
+        if xau:
+            ct.append(f"{BIEU_TUONG[ket]} {ten} — phản chiếu điều kiện {', '.join(xau)}")
+        nam[t] = {"ten": ten, "ket": ket, "rieng": ds, "phan_chieu": pc}
+    kets = [v["ket"] for v in nam.values()]
+    tt = DO if DO in kets else (CHUA_DO_TT if CHUA_DO_TT in kets else XANH)
+    tom = " · ".join(f"{v['ten']} {BIEU_TUONG[v['ket']]}" for v in nam.values())
+    return _do("nam_truc", tt, ct or ["mỗi trục có phép đo riêng của hệ và đều đạt"], nam=nam, tom_tat=[tom])
+
+
 def doc_ban_khoa(goc: Path) -> Optional[Dict[str, Any]]:
     p = Path(goc) / TEP_KHOA
     return Q.doc_json(p) if p.is_file() else None
@@ -501,7 +684,7 @@ def ghi_khoa(kq: Dict[str, Any], goc: Path, loi_bac_si: str, tac_nhan: Dict[str,
     bk.setdefault("thay_doi", [])
     Q.ghi_json(Path(goc) / TEP_KHOA, bk)
     V.ghi_su_kien(Q.thu_muc_qms(None, Path(goc)), LOAI_SU_KIEN, TEP_KHOA, tac_nhan,
-                  f"khoá hệ thống nghiên cứu v{so}: tám điều kiện 🟢, {len(bk_moi)} tệp vùng khoá",
+                  f"khoá hệ thống nghiên cứu v{so}: chín điều kiện 🟢, {len(bk_moi)} tệp vùng khoá",
                   {"phien_ban": so, "bam_phien_ban": bam_phien_ban(pb), "bam_bang_ke": pb["bam_bang_ke"],
                    "commit": pb["commit"]})
     return {"ghi": True, "phien_ban": so, "tep": [TEP_KHOA, p_bk.relative_to(goc).as_posix()]}
@@ -533,6 +716,11 @@ def danh_gia(goc: Path = BASE, *, nguon: Optional[Nguon] = None) -> Dict[str, An
         dk["ci"] = loi or dieu_kien_ci(v)
     else:
         dk["ci"] = _do("ci", CHUA_DO_TT, ["không biết HEAD — không tra được CI"])
+    if "nam_truc" in n:
+        v, loi = _goi_nguon("nam_truc", n["nam_truc"], goc)
+        dk["nam_truc"] = loi or dieu_kien_nam_truc(v, dk)
+    else:
+        dk["nam_truc"] = _do("nam_truc", CHUA_DO_TT, ["nguồn đo năm trục vắng — kiểm cuối năm trục chưa đo được"])
     td = kiem_thay_doi(goc, nguon=n)
 
     tts = [x["tt"] for x in dk.values()] + ([td["tt"]] if td["tt"] != KAD else [])
@@ -575,9 +763,10 @@ def _de_tai(goc: Path) -> List[Dict[str, Any]]:
 
 def main(argv: Optional[List[str]] = None) -> int:
     Q.ep_utf8()
-    ap = argparse.ArgumentParser(description="Khoá hệ thống nghiên cứu (Research Lock) — tám điều kiện + kiểm soát "
+    ap = argparse.ArgumentParser(description="Khoá hệ thống nghiên cứu (Research Lock) — chín điều kiện + kiểm soát "
                                              "thay đổi sau khoá.")
-    ap.add_argument("lenh", nargs="?", default="kiem", choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi"))
+    ap.add_argument("lenh", nargs="?", default="kiem",
+                    choices=("kiem", "ghi", "kiem-thay-doi", "them-thay-doi", "nam-truc-rieng"))
     ap.add_argument("--goc", default=str(BASE), help="repo y khoa (mặc định repo này)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--kem-de-tai", action="store_true", help="in kèm kết luận khoá đề tài (không tính vào kết luận)")
@@ -607,6 +796,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 3
         print(json.dumps(muc, ensure_ascii=False, indent=1) if a.json
               else f"✍️ đã ghi {muc['ma']} ({', '.join(muc['tep'])})")
+        return 0
+
+    if a.lenh == "nam-truc-rieng":
+        print(json.dumps(do_nam_truc_rieng(goc), ensure_ascii=False, indent=1))
         return 0
 
     if a.lenh == "kiem-thay-doi":
