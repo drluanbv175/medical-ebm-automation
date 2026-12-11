@@ -314,3 +314,16 @@ def test_so_cu_dang_mo_boi_capa_khoa_lai_van_giu_v1_tu_git(repo_git):
     assert (K.thu_muc_ban_luu(q, "G0", 2) / "G0_A1_PICO.md").read_text(encoding="utf-8") == PICO_MOI
     kq = K.kiem(q, out)
     assert kq["do"] == [] and kq["vang"] == []
+
+
+@pytest.mark.parametrize("ct", ["5812345678901234567890123456789012345623",   # toàn chữ số — ca từng làm CI đỏ
+                                "5812345678231a2b3c4d5e6f708192a3b4c5d6e7f8"])  # 12 ký tự đầu toàn số, có a–f sau
+def test_nguon_git_khong_bi_chot_pii_nham_la_so_can_cuoc(ct):
+    """CI PR #613 (11/12/2026): nguồn «git:» + 12 ký tự đầu của commit tình cờ toàn chữ số ⇒ chốt PII của sổ đọc thành
+    số căn cước 12 số, từ chối ghi sự kiện lưu trữ. Chuỗi nguồn phải là TRỌN mã băm và qua được đúng chốt của sổ."""
+    ng = K.nguon_git(ct)
+    assert ng == "git:" + ct
+    ly_do = f"G0: chuyển sổ sang phiên bản — lưu bản bất biến v1 của phiên bản đang khoá (nguồn {ng})"
+    assert Q.quet_pii(ly_do, {"phien_ban": 1, "nguon": ng}) == []
+    # đối chứng: dạng cũ (12 ký tự đầu) đúng là bị chốt bắt — phép thử chạm đúng nhánh lỗi
+    assert Q.quet_pii(f"(nguồn git:{ct[:12]})") != []

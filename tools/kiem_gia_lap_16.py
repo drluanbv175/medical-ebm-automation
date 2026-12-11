@@ -74,6 +74,9 @@ KICH_BAN = {
     # 11/12/2026 (YC-06) — loạt thử nghiệm N-of-1 (giờ uống thuốc hạ áp từng người, 3 chu kỳ): hiệu từng người (KTC t) +
     # gộp t một mẫu trên trung bình từng người + thành phần phương sai (Jiang 2025); G3 theo Jiang 2025/Senn 2019; CENT
     "rct_n_cua_1": "rct_n_cua_1",
+    # 11/12/2026 (YC-06) — gộp mạng lưới (SGLT2i, GLP-1 RA, DPP-4i với giả dược, nhập viện vì suy tim): gộp tần suất
+    # theo đồ thị (Rücker 2012), không nhất quán thiết kế × điều trị + tách nút, P-score; PRISMA-NMA 2015, CINeMA
+    "sr_ma_gop_mang_luoi": "tong_quan_gop_mang_luoi",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

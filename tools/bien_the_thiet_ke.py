@@ -432,16 +432,122 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "network_meta_analysis": {
         "ten": "phân tích gộp mạng lưới (network meta-analysis)",
         "ma_chuoi": ("sr_ma",),
+        # 11/12/2026 (YC-06, trọn vòng `sr_ma_gop_mang_luoi`): PRISMA-NMA mục 1 — nhận diện là tổng quan hệ thống có
+        # phân tích gộp mạng lưới; nhãn mã chuỗi «Tổng quan Hệ thống / Phân tích gộp» không nói đó là mạng lưới
+        "nhan_thiet_ke": "Tổng quan hệ thống và phân tích gộp mạng lưới (Systematic review with network meta-analysis)",
+        # 11/12/2026 (lượt trọn vòng 5, PRISMA-NMA mục 3): bản thảo nêu VÌ SAO cần gộp mạng lưới ở Giới thiệu — G7 chép
+        # nguyên `G1.design_rationale` (`run_g7_auto._khoi_tong_quan_bien_the_g7`)
+        "ly_do_thiet_ke_tai_gioi_thieu": True,
         "chuan_bao_cao": (_PRISMA_NMA,),
         "danh_gia_sai_lech": ("RoB 2 cho từng thử nghiệm; CINeMA (PMID 32243458) cho độ tin cậy kết quả mạng lưới",),
         "muc": (("mang_luoi", "Các can thiệp (nút), cách gộp nút và sơ đồ mạng lưới dự kiến"),
                 ("bac_cau", "Đánh giá giả định bắc cầu (transitivity): các biến điều chỉnh hiệu ứng được so sánh"),
                 ("khong_nhat_quan", "Kiểm tra không nhất quán (vd tách nút, mô hình thiết kế × điều trị)"),
-                ("mo_hinh", "Khung mô hình (tần suất hay Bayes), hiệu ứng ngẫu nhiên, giả định về không đồng nhất"),
-                ("xep_hang", "Xếp hạng can thiệp (vd SUCRA) và cách diễn giải thận trọng"),
+                # 11/12/2026: nhãn không nêu «Bayes» như một lựa chọn — K17 PRISMA-NMA 14/16 xét điều kiện «Bayes» trên
+                # cả văn bản đề cương, nhãn câu hỏi in kèm lời khai làm đề cương tần suất bị đòi phân phối tiên nghiệm
+                ("mo_hinh", "Khung suy luận thống kê của mô hình, hiệu ứng ngẫu nhiên, giả định về không đồng nhất"),
+                ("xep_hang", "Xếp hạng can thiệp (P-score — tương đương tần suất của SUCRA) và cách diễn giải thận "
+                             "trọng"),
                 ("do_chac_chan", "Đánh giá độ tin cậy kết quả bằng CINeMA")),
+        # 11/12/2026 (YC-06, đề cương nộp lượt trọn vòng 3): các nút và cách gộp nút là TIÊU CHÍ CHỌN (PRISMA-NMA mục 6
+        # — điều trị đủ điều kiện trong mạng lưới, gộp điều trị vào một nút kèm lý do) ⇒ in ở 4.3, không ở 4.1
+        "muc_tieu_chuan_chon": ("mang_luoi",),
         "co_mau": "khong_ap_dung", "nguon_co_mau": (),
         "nguon_phuong_phap": (_CINEMA,),
+        # danh mục hình G6 riêng (`ve_bieu_do.DANH_MUC["gop_mang_luoi"]`): sơ đồ luồng + hình học mạng lưới + so với
+        # tham chiếu + nguy cơ sai lệch; không forest gộp cặp đôi
+        "thiet_ke_hinh": "gop_mang_luoi",
+        # SAP §4 in phương pháp gộp mạng lưới (họ «gop_mang_luoi» của hợp đồng SAP ⇒ G6 chạy `mo_hinh_gop_mang_luoi`,
+        # không chạy metabin cặp đôi). Câu không nêu thử nghiệm nhiều nhánh: bộ máy giả định mỗi nghiên cứu MỘT so sánh
+        # độc lập — thử nghiệm nhiều nhánh là mục ngoài phạm vi riêng (`hop_dong_sap.NGOAI_PHAM_VI`).
+        "phuong_phap_sap4": ("Phân tích gộp mạng lưới tần suất (network meta-analysis) theo lý thuyết đồ thị — tương "
+                             "đương bình phương tối thiểu có trọng số trên các so sánh (Rücker 2012, PMID 26053424): "
+                             "mỗi thử nghiệm hai nhánh đóng góp một so sánh (log HR và sai số chuẩn của kết cục "
+                             "chính); hiệu ứng ngẫu nhiên với τ² mô men chung cho mạng lưới, ước lượng mọi cặp can "
+                             "thiệp từ chứng cứ trực tiếp và gián tiếp, trình bày HR so với can thiệp tham chiếu kèm "
+                             "KTC 95%; không nhất quán bằng tách Q theo thiết kế × điều trị (Higgins 2012, PMID "
+                             "26062084) và tách nút (Dias 2010, PMID 20213715); xếp hạng bằng P-score (Rücker & "
+                             "Schwarzer 2015, PMID 26227148); độ tin cậy từng kết quả theo CINeMA (PMID 32243458)"),
+
+        "sap_g4": {
+            "quan_the": ("Mọi thử nghiệm ngẫu nhiên có đối chứng hai nhánh đạt tiêu chí PICO, so sánh hai trong các "
+                         "can thiệp của mạng lưới; mỗi thử nghiệm đóng góp một so sánh trực tiếp"),
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cấp nghiên cứu — thử nghiệm không báo được ước lượng "
+                 "hiệu ứng và sai số chuẩn của kết cục chính (kể cả sau khi tính từ KTC hoặc liên hệ tác giả) được ghi "
+                 "lại kèm lý do và không đưa vào mạng lưới; không gán đa trị"),
+                ("dữ liệu thiếu cấp nghiên cứu được giả định không liên quan kết quả — kiểm bằng phân tích độ nhạy và "
+                 "miền sai lệch báo cáo của CINeMA"),
+            ),
+            "quan_the_chinh": ("Mọi thử nghiệm hai nhánh có log HR và sai số chuẩn của kết cục chính sau sàng lọc toàn "
+                               "văn; đơn vị phân tích là so sánh của từng thử nghiệm — không có dữ liệu người tham "
+                               "gia"),
+            "trinh_bay": ("HR so với can thiệp tham chiếu (hiệu ứng ngẫu nhiên và cố định) kèm KTC 95%; τ², I², Q giữa "
+                          "và trong thiết kế, tách nút kèm p; P-score kèm cảnh báo chỉ mang tính mô tả"),
+            "mo_ta": ("Mô tả đặc điểm các thử nghiệm đưa vào (cặp can thiệp so sánh, cỡ mẫu, thời gian theo dõi, nguy "
+                      "cơ sai lệch RoB 2) và phân bố các biến điều chỉnh hiệu ứng theo từng so sánh trực tiếp để đánh "
+                      "giá bắc cầu; không có bảng đặc điểm người tham gia"),
+            "da_bien": ("không có mô hình đa biến — mô hình mạng lưới ước lượng hiệu ứng tương đối mọi cặp can thiệp "
+                        "từ các so sánh trực tiếp (SAP §4); không hiệu chỉnh hiệp biến, hồi quy gộp mạng lưới không "
+                        "định trước"),
+            "bang_gia": (
+                "**Bảng 1 — Đặc điểm các thử nghiệm đưa vào:**",
+                "| Thử nghiệm | Can thiệp 1 | Can thiệp 2 | Cỡ mẫu | Theo dõi | RoB 2 |", "|---|---|---|---|---|---|",
+                "| [mỗi thử nghiệm] | [CẦN KẾT QUẢ THẬT] | | | | |", "",
+                "**Bảng 2 — So với can thiệp tham chiếu (hiệu ứng ngẫu nhiên):**",
+                "| Can thiệp | HR (KTC 95%) | P-score |", "|---|---|---|",
+                "| [mỗi can thiệp] | [CẦN KẾT QUẢ THẬT] | |", "",
+                "**Bảng 3 — Không đồng nhất và không nhất quán:**",
+                "| Đại lượng | Giá trị | p |", "|---|---|---|",
+                "| τ², I², Q giữa thiết kế, tách nút | [CẦN KẾT QUẢ THẬT] | |"),
+            "tieu_de_5_sr": "### §5 TỔNG HỢP ĐỊNH LƯỢNG — GỘP MẠNG LƯỚI (chứng cứ trực tiếp và gián tiếp)",
+            "tong_hop_sr": (
+                "- **Thước đo hiệu ứng:** HR của kết cục chính, phân tích trên thang log (log HR và sai số chuẩn của "
+                "từng thử nghiệm); trình bày HR và KTC 95%  ",
+                "- **Mô hình:** gộp mạng lưới tần suất theo lý thuyết đồ thị (Rücker 2012) — hiệu ứng ngẫu nhiên là "
+                "chính, giả định phương sai giữa nghiên cứu như nhau cho mọi so sánh (τ² chung cho mạng lưới, "
+                "ước lượng theo mô men); hiệu ứng cố định trình bày song song  ",
+                "- **Điều kiện gộp định lượng:** mạng lưới liên thông, có ít nhất ba can thiệp, mọi thử nghiệm báo "
+                "được log HR và sai số chuẩn của cùng kết cục, và giả định bắc cầu được chấp nhận; không đạt thì gộp "
+                "từng cặp và tổng hợp mô tả theo SWiM  ",
+                "- **Bắc cầu (transitivity):** so sánh phân bố các biến điều chỉnh hiệu ứng (tuổi, eGFR, bệnh tim mạch "
+                "do xơ vữa nền, thời gian theo dõi) giữa các so sánh trực tiếp trước khi gộp  ",
+                # 11/12/2026 (lượt trọn vòng 3 — PRISMA-NMA 14, S1, S2, 16): thử nghiệm nhiều nhánh, độ phù hợp mô
+                # hình, hình học mạng lưới và cách xử lý khi có không nhất quán phải là câu của SAP, không chỉ ngầm
+                # trong tiêu chí loại
+                "- **Thử nghiệm nhiều nhánh:** loại ở tiêu chuẩn chọn — mô hình giả định mỗi thử nghiệm đóng góp một "
+                "so sánh độc lập; thử nghiệm ba nhánh trở lên cần mô hình tương quan giữa các so sánh của cùng thử "
+                "nghiệm, chưa định trước ở kế hoạch này  ",
+                "- **Độ phù hợp mô hình:** Q tổng của mạng lưới (tổng bình phương phần dư có trọng số của mô hình nhất "
+                "quán) so với bậc tự do; Q lớn hơn nhiều so với bậc tự do cho thấy mô hình hiệu ứng cố định không phù "
+                "hợp và hiệu ứng ngẫu nhiên là phân tích chính  ",
+                "- **Hình học mạng lưới:** mô tả hình học mạng lưới bằng đồ thị mạng lưới và bảng số thử nghiệm, số "
+                "người theo từng so sánh trực tiếp; xem xét sai lệch liên quan cấu trúc mạng lưới (so sánh chỉ có một "
+                "thử nghiệm, can thiệp chỉ nối với mạng lưới qua giả dược)  ",
+                "- **Không đồng nhất:** Q trong thiết kế, τ² và I²  ",
+                "- **Không nhất quán:** tách Q thành trong thiết kế và giữa thiết kế (Higgins 2012) và tách nút trực "
+                "tiếp so với gián tiếp (Dias 2010); nếu phát hiện không nhất quán (p < 0,05) thì kiểm tra lại dữ liệu "
+                "trích xuất của các thử nghiệm thuộc so sánh đó, xem xét phân bố biến điều chỉnh hiệu ứng và báo cáo "
+                "riêng chứng cứ trực tiếp và gián tiếp, không diễn giải ước lượng mạng lưới của cặp đó như chứng cứ "
+                "thống nhất  ",
+                "- **Mạng lưới thay thế:** các mạng lưới gồm thử nghiệm còn lại sau mỗi lần loại ở phân tích độ nhạy "
+                "(§9); không định trước cấu hình nút thay thế (tách nút theo từng thuốc) vì bảng trích xuất ghi can "
+                "thiệp ở mức nhóm thuốc  ",
+                "- **Xếp hạng:** P-score (Rücker & Schwarzer 2015) — chỉ mô tả, luôn đọc cùng HR và KTC 95%  ",
+                "- **Sai lệch công bố:** biểu đồ phễu và kiểm định Egger cho so sánh có ít nhất 10 thử nghiệm; ít "
+                "hơn ⇒ đánh giá trong miền sai lệch báo cáo của CINeMA  ",
+                "- **Độ tin cậy của chứng cứ:** CINeMA (Nikolakopoulou 2020) sáu miền cho từng so sánh — sai lệch "
+                "trong nghiên cứu, sai lệch báo cáo, tính gián tiếp, độ không chính xác, không đồng nhất, không nhất "
+                "quán  "),
+            "tieu_de_6_sr": "### §6 DỮ LIỆU THIẾU CẤP NGHIÊN CỨU (không gán đa trị)",
+            "do_nhay_sr": ("Loại thử nghiệm nguy cơ sai lệch cao (RoB 2) rồi chạy lại mạng lưới",),
+            "phan_mem": ("Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`, bộ máy "
+                         "`mo_hinh_gop_mang_luoi`) cho gộp mạng lưới, không nhất quán và P-score; R ≥ 4.3 (base R, đại "
+                         "số ma trận `solve()`) và SPSS MATRIX tính lại độc lập để kiểm tra chéo; phiên bản thực chạy "
+                         "ghi trong nhật ký phân tích"),
+        },
+        "tuong_tac_sap7": ("Không áp dụng kiểm định tương tác phân nhóm trong mạng lưới — các biến điều chỉnh hiệu ứng "
+                           "được xem xét qua đánh giá bắc cầu (SAP §5); hồi quy gộp mạng lưới không định trước"),
     },
     "interrupted_time_series": {
         "ten": "chuỗi thời gian ngắt quãng (interrupted time series)",

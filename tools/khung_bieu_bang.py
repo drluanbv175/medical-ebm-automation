@@ -637,6 +637,13 @@ def _cot_nhom(nc: NguCanh, ten: Optional[str], mac_dinh: Tuple[str, str]) -> Lis
 #: plot của tổng quan gộp; thay bằng sơ đồ chọn nguồn (PRISMA-ScR 17), bảng đặc điểm TỪNG nguồn kèm trích dẫn (18), bảng
 #: tần suất kèm KTC 95% Wilson và bản đồ chứng cứ hai chiều theo mục tiêu (21) — đúng các phân tích họ «ban_do» của G6.
 BIEN_THE_BAN_DO = ("scoping_review",)
+#: (11/12/2026, YC-06 — trọn vòng gộp mạng lưới) Biến thể GỘP MẠNG LƯỚI: mã chuỗi sr_ma nhưng kết quả là MẠNG các so
+#: sánh (PRISMA-NMA 2015, PMID 26030634) — khung gộp cặp đôi (một RR gộp, forest plot từng nghiên cứu, funnel plot, bảng
+#: GRADE) không có thật. Thay bằng: số thử nghiệm và số người theo từng so sánh trực tiếp kèm khoảng trống chứng cứ
+#: (S4), đồ thị mạng lưới (S3), hiệu ứng so với can thiệp tham chiếu kèm P-score và độ tin cậy CINeMA, biểu đồ rừng so
+#: với tham chiếu và bảng đấu cặp (21), bảng không đồng nhất – không nhất quán (S5) và kết quả các mạng lưới thay thế
+#: (23) — đúng các đầu ra họ «gop_mang_luoi» của G6 (`mo_hinh_gop_mang_luoi`, `bieu_do_gop_mang_luoi`).
+BIEN_THE_GOP_MANG_LUOI = ("network_meta_analysis",)
 
 
 def _so_do(nc: NguCanh) -> Khung:
@@ -1652,6 +1659,52 @@ def _khung_ban_do(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]
     return kh
 
 
+def _khung_gop_mang_luoi(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
+    """Mục tiêu của phân tích gộp mạng lưới (11/12/2026): khung trình bày theo PRISMA-NMA 2015 — đặc điểm mạng lưới
+    (S4), đồ thị mạng lưới (S3), hiệu ứng so với tham chiếu + biểu đồ rừng + bảng đấu cặp (21), không đồng nhất và
+    không nhất quán (S5), mạng lưới thay thế (23). Tên can thiệp chưa biết ở đề cương ⇒ ký hiệu «Can thiệp A…»; số liệu
+    điền sau phân tích (không bịa số)."""
+    nut = ["Can thiệp tham chiếu", "Can thiệp A", "Can thiệp B", "Can thiệp C"]
+    cot_s = ["So sánh trực tiếp", "Số thử nghiệm", "Số người", "Thử nghiệm nguy cơ sai lệch cao, n"]
+    dong_s = [[f"{a} – {b}", X, X, X] for i, a in enumerate(nut) for b in nut[i + 1:]]
+    cot_h = ["Can thiệp", "HR (KTC 95%) — hiệu ứng ngẫu nhiên", "HR (KTC 95%) — hiệu ứng cố định", "P-score",
+             "Độ tin cậy (CINeMA)"]
+    dong_h = [[c, f"{X} ({X} – {X})", f"{X} ({X} – {X})", X, X] for c in nut[1:]]
+    cot_l = ["Hàng so với cột"] + nut
+    dong_l = [[a] + [("—" if a == b else f"{X} ({X} – {X})") for b in nut] for a in nut]
+    cot_q = ["Đại lượng", "Giá trị", "Bậc tự do", "p"]
+    dong_q = [["τ² (mô men, chung cho mạng lưới)", X, "—", "—"], ["I² (%)", X, "—", "—"],
+              ["Q tổng của mạng lưới", X, X, X], ["Q trong thiết kế (không đồng nhất)", X, X, X],
+              ["Q giữa thiết kế (không nhất quán)", X, X, X],
+              ["Tách nút: trực tiếp so với gián tiếp, mỗi so sánh có cả hai nguồn", X, "—", X]]
+    return [Khung("bang", f"Số thử nghiệm và số người theo từng so sánh trực tiếp của mạng lưới (Mục tiêu {k})",
+                  cot_s, dong_s,
+                  _ghi_chu(cot_s, dong_s, ["So sánh không có thử nghiệm trực tiếp nào được ghi là khoảng trống chứng "
+                                           "cứ (chỉ có chứng cứ gián tiếp qua mạng lưới)."])),
+            Khung("bieu_do", f"Đồ thị mạng lưới các so sánh trực tiếp (Mục tiêu {k})",
+                  dac_ta={"kieu": "mang_luoi", "nhan": nut},
+                  ghi_chu=["Đồ thị mạng lưới được trình bày trước các bảng hiệu ứng: mỗi nút là một can thiệp, cỡ nút "
+                           "tỷ lệ với số người, độ dày cạnh tỷ lệ với số thử nghiệm so sánh trực tiếp."]),
+            Khung("bang", f"Hiệu ứng của từng can thiệp so với can thiệp tham chiếu và xếp hạng (Mục tiêu {k})",
+                  cot_h, dong_h,
+                  _ghi_chu(cot_h, dong_h, ["P-score chỉ mang tính mô tả, luôn đọc cùng HR và khoảng tin cậy 95%; độ "
+                                           "tin cậy của chứng cứ theo sáu miền CINeMA (cao, trung bình, thấp, rất "
+                                           "thấp)."])),
+            # 11/12/2026 (lượt trọn vòng 5): K9 đề cương nộp nhận biểu đồ bắt buộc của PRISMA 2020 qua chữ «forest»
+            Khung("bieu_do", "Biểu đồ rừng (forest plot) HR của từng can thiệp so với can thiệp tham chiếu "
+                  f"(Mục tiêu {k})",
+                  dac_ta={"kieu": "forest", "nhan": nut[1:], "ref": 1.0, "truc_x": "HR (KTC 95%)", "log": True},
+                  ghi_chu=["Điểm là HR gộp mạng lưới (hiệu ứng ngẫu nhiên), đoạn ngang là khoảng tin cậy 95%; đường "
+                           "dọc HR = 1.", "Chữ viết tắt — HR: tỷ số nguy cơ (hazard ratio); KTC: khoảng tin cậy."]),
+            Khung("bang", f"Bảng đấu cặp: HR (KTC 95%) giữa mọi cặp can thiệp (Mục tiêu {k})", cot_l, dong_l,
+                  ["Mỗi ô là HR của can thiệp ở hàng so với can thiệp ở cột, kèm khoảng tin cậy 95%, ước lượng từ "
+                   "chứng cứ trực tiếp và gián tiếp."]),
+            Khung("bang", f"Không đồng nhất và không nhất quán của mạng lưới (Mục tiêu {k})", cot_q, dong_q,
+                  ["Kết quả khảo sát không nhất quán được báo cáo cho toàn mạng lưới (thiết kế × điều trị) và cho từng "
+                   "so sánh có cả chứng cứ trực tiếp lẫn gián tiếp (tách nút); kết quả các mạng lưới thay thế của phân "
+                   "tích độ nhạy trình bày ở bảng phân tích độ nhạy."])]
+
+
 def _khung_gop(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
     cot_s = ["Kết cục", "Số nghiên cứu (số người)", "Hiệu ứng tương đối (KTC 95%)", "Hiệu ứng tuyệt đối (KTC 95%)",
              "I² (%)", "Mức chắc chắn GRADE"]
@@ -1694,6 +1747,8 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
         return _khung_du_bao(nc, k, ten_mt, dong_mt)
     if tk == "sr_ma" and nc.bien_the in BIEN_THE_BAN_DO:
         return _khung_ban_do(nc, k, ten_mt, dong_mt)
+    if tk == "sr_ma" and nc.bien_the in BIEN_THE_GOP_MANG_LUOI:
+        return _khung_gop_mang_luoi(nc, k, ten_mt)
     if tk == "sr_ma":
         return _khung_gop(nc, k, ten_mt)
     if tk == "qualitative":
@@ -2138,6 +2193,8 @@ def _mo_ta_hinh(kh: Khung) -> str:
             "km": "đường cong Kaplan–Meier theo nhóm, kèm số người còn nguy cơ.",
             "pheu": "funnel plot, trục hoành hiệu ứng, trục tung sai số chuẩn.",
             "so_do_chu_de": "sơ đồ chủ đề chính và chủ đề phụ.",
+            "mang_luoi": ("đồ thị mạng lưới, mỗi nút một can thiệp, cỡ nút theo số người, độ dày cạnh theo số thử "
+                          "nghiệm so sánh trực tiếp."),
             "bland_altman": ("biểu đồ Bland–Altman, trục hoành trung bình hai phép đo, trục tung hiệu hai phép đo; "
                              "đường độ chệch, giới hạn đồng thuận 95% và ngưỡng chấp nhận lâm sàng.")
             }.get(kieu, "biểu đồ.")
@@ -2321,6 +2378,25 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
         ax.legend(frameon=False, fontsize=7, loc="upper right")
     elif kieu == "so_do_chu_de":
         fig = _ve_so_do_chu_de(plt, d.get("goc") or "Câu hỏi nghiên cứu")
+    elif kieu == "mang_luoi":
+        # 11/12/2026 (gộp mạng lưới): KHUNG đồ thị mạng lưới — các nút đặt trên một vòng tròn, cạnh nét đứt giữa mọi cặp
+        # (chưa biết cặp nào có thử nghiệm trực tiếp); hình có số do G6 vẽ (`bieu_do_gop_mang_luoi.ve_mang_luoi`)
+        import math  # noqa: PLC0415
+
+        nhan = list(d.get("nhan") or ["Can thiệp 1", "Can thiệp 2", "Can thiệp 3"])
+        fig, ax = plt.subplots(figsize=(5.2, 4.4))
+        goc = [math.pi / 2 + 2 * math.pi * i / len(nhan) for i in range(len(nhan))]
+        xy = [(math.cos(g), math.sin(g)) for g in goc]
+        for i in range(len(xy)):
+            for j in range(i + 1, len(xy)):
+                ax.plot([xy[i][0], xy[j][0]], [xy[i][1], xy[j][1]], color="#888888", lw=0.9, ls="--", zorder=1)
+        for (x, y), nh in zip(xy, nhan):
+            ax.scatter([x], [y], s=900, color="white", edgecolors="#222222", linewidths=1.0, zorder=2)
+            ax.text(x * 1.32, y * 1.22, _ngat(nh, 16), ha="center", va="center", fontsize=8)
+        ax.set_xlim(-1.7, 1.7)
+        ax.set_ylim(-1.5, 1.5)
+        ax.set_aspect("equal")
+        ax.axis("off")
     else:
         raise ValueError(f"kiểu hình chưa hỗ trợ: {kieu}")
     # 06/12/2026: lưu qua cửa ra chung của hình (`bieu_do_chung.luu`: 300 dpi, siêu dữ liệu tối thiểu, ghi tệp tạm rồi

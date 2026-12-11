@@ -215,6 +215,13 @@
    ],
    "source": "pubmed"
   },
+  "20213715": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "20332511": {
    "status": "ok",
    "sources_tried": [
@@ -495,7 +502,28 @@
    ],
    "source": "pubmed"
   },
+  "26030634": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "26050253": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26053424": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26062084": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -510,6 +538,13 @@
    "source": "pubmed"
   },
   "26147376": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26227148": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -894,6 +929,13 @@
    ],
    "source": "pubmed"
   },
+  "32243458": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "3233252": {
    "status": "ok",
    "sources_tried": [
@@ -958,6 +1000,13 @@
    "source": "pubmed"
   },
   "33267819": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "33441402": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -2672,6 +2721,25 @@
    "pages": "86",
    "pmcid": "PMC2809074"
   },
+  "20213715": {
+   "status": "resolved",
+   "title": "Checking consistency in mixed treatment comparison meta-analysis.",
+   "authors": "Dias S, Welton NJ, Caldwell DM, Ades AE",
+   "journal": "Statistics in medicine",
+   "year": "2010",
+   "doi": "10.1002/sim.3767",
+   "n_authors": 4,
+   "authors_6": [
+    "Dias S",
+    "Welton NJ",
+    "Caldwell DM",
+    "Ades AE"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "29",
+   "issue": "7-8",
+   "pages": "932-44"
+  },
   "20332511": {
    "status": "resolved",
    "title": "CONSORT 2010 explanation and elaboration: updated guidelines for reporting parallel group randomised trials.",
@@ -3396,6 +3464,27 @@
    "volume": "350",
    "pages": "h1738"
   },
+  "26030634": {
+   "status": "resolved",
+   "title": "The PRISMA extension statement for reporting of systematic reviews incorporating network meta-analyses of health care interventions: checklist and explanations.",
+   "authors": "Hutton B, Salanti G, Caldwell DM, Chaimani A, Schmid CH",
+   "journal": "Annals of internal medicine",
+   "year": "2015",
+   "doi": "10.7326/M14-2385",
+   "n_authors": 17,
+   "authors_6": [
+    "Hutton B",
+    "Salanti G",
+    "Caldwell DM",
+    "Chaimani A",
+    "Schmid CH",
+    "Cameron C"
+   ],
+   "journal_abbr": "Ann Intern Med",
+   "volume": "162",
+   "issue": "11",
+   "pages": "777-84"
+  },
   "26050253": {
    "status": "resolved",
    "title": "Mendelian randomization with invalid instruments: effect estimation and bias detection through Egger regression.",
@@ -3415,6 +3504,44 @@
    "pages": "512-25",
    "pmcid": "PMC4469799"
   },
+  "26053424": {
+   "status": "resolved",
+   "title": "Network meta-analysis, electrical networks and graph theory.",
+   "authors": "Rücker G",
+   "journal": "Research synthesis methods",
+   "year": "2012",
+   "doi": "10.1002/jrsm.1058",
+   "n_authors": 1,
+   "authors_6": [
+    "Rücker G"
+   ],
+   "journal_abbr": "Res Synth Methods",
+   "volume": "3",
+   "issue": "4",
+   "pages": "312-24"
+  },
+  "26062084": {
+   "status": "resolved",
+   "title": "Consistency and inconsistency in network meta-analysis: concepts and models for multi-arm studies.",
+   "authors": "Higgins JP, Jackson D, Barrett JK, Lu G, Ades AE",
+   "journal": "Research synthesis methods",
+   "year": "2012",
+   "doi": "10.1002/jrsm.1044",
+   "n_authors": 6,
+   "authors_6": [
+    "Higgins JP",
+    "Jackson D",
+    "Barrett JK",
+    "Lu G",
+    "Ades AE",
+    "White IR"
+   ],
+   "journal_abbr": "Res Synth Methods",
+   "volume": "3",
+   "issue": "2",
+   "pages": "98-110",
+   "pmcid": "PMC4433772"
+  },
   "26118939": {
    "status": "resolved",
    "title": "Position Statement on the management of continuous subcutaneous insulin infusion (CSII): The Italian Lazio experience.",
@@ -3430,6 +3557,23 @@
    "journal": "International journal of clinical practice",
    "year": "2015",
    "doi": "10.1111/ijcp.12691"
+  },
+  "26227148": {
+   "status": "resolved",
+   "title": "Ranking treatments in frequentist network meta-analysis works without resampling methods.",
+   "authors": "Rücker G, Schwarzer G",
+   "journal": "BMC medical research methodology",
+   "year": "2015",
+   "doi": "10.1186/s12874-015-0060-8",
+   "n_authors": 2,
+   "authors_6": [
+    "Rücker G",
+    "Schwarzer G"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "15",
+   "pages": "58",
+   "pmcid": "PMC4521472"
   },
   "26238958": {
    "status": "resolved",
@@ -4363,6 +4507,28 @@
    "volume": "368",
    "pages": "m441"
   },
+  "32243458": {
+   "status": "resolved",
+   "title": "CINeMA: An approach for assessing confidence in the results of a network meta-analysis.",
+   "authors": "Nikolakopoulou A, Higgins JPT, Papakonstantinou T, Chaimani A, Del Giovane C",
+   "journal": "PLoS medicine",
+   "year": "2020",
+   "doi": "10.1371/journal.pmed.1003082",
+   "n_authors": 7,
+   "authors_6": [
+    "Nikolakopoulou A",
+    "Higgins JPT",
+    "Papakonstantinou T",
+    "Chaimani A",
+    "Del Giovane C",
+    "Egger M"
+   ],
+   "journal_abbr": "PLoS Med",
+   "volume": "17",
+   "issue": "4",
+   "pages": "e1003082",
+   "pmcid": "PMC7122720"
+  },
   "3233252": {
    "status": "resolved",
    "title": "Power calculations for matched case-control studies.",
@@ -4563,6 +4729,27 @@
    "issue": "1",
    "pages": "293",
    "pmcid": "PMC7712525"
+  },
+  "33441402": {
+   "status": "resolved",
+   "title": "Sodium-glucose cotransporter protein-2 (SGLT-2) inhibitors and glucagon-like peptide-1 (GLP-1) receptor agonists for type 2 diabetes: systematic review and network meta-analysis of randomised controlled trials.",
+   "authors": "Palmer SC, Tendal B, Mustafa RA, Vandvik PO, Li S",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2021",
+   "doi": "10.1136/bmj.m4573",
+   "n_authors": 44,
+   "authors_6": [
+    "Palmer SC",
+    "Tendal B",
+    "Mustafa RA",
+    "Vandvik PO",
+    "Li S",
+    "Hao Q"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "372",
+   "pages": "m4573",
+   "pmcid": "PMC7804890"
   },
   "33724674": {
    "status": "resolved",

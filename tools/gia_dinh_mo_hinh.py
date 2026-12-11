@@ -334,7 +334,57 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _ban_do(dt)
     if loai == "n_cua_1":
         return _n_cua_1(dt)
+    if loai == "gop_mang_luoi":
+        return _gop_mang_luoi(dt)
     return []
+
+
+def _gop_mang_luoi(dt: dict) -> List[Dict[str, Any]]:
+    """Gộp mạng lưới (họ «gop_mang_luoi», `mo_hinh_gop_mang_luoi.phan_tich`, 11/12/2026 — YC-06). Giả định NHẤT QUÁN
+    (chứng cứ trực tiếp và gián tiếp ước lượng cùng một hiệu ứng) kiểm được gián tiếp: Q giữa thiết kế (thiết kế × điều
+    trị — Higgins 2012) và tách nút (Dias 2010; công suất thấp — không có ý nghĩa không chứng minh nhất quán). Giả định
+    BẮC CẦU (phân bố biến điều chỉnh hiệu ứng tương đương giữa các so sánh) KHÔNG kiểm định được bằng thống kê — đánh
+    giá bằng so sánh đặc điểm nghiên cứu theo từng so sánh (Salanti 2012). Không đồng nhất dùng chung τ² cho cả mạng
+    lưới (Rücker 2012). Số liệu từ kết quả bộ máy — không tính lại."""
+    kd = dt.get("khong_dong_nhat") if isinstance(dt.get("khong_dong_nhat"), dict) else {}
+    kn = dt.get("khong_nhat_quan") if isinstance(dt.get("khong_nhat_quan"), dict) else {}
+    ra: List[Dict[str, Any]] = []
+    ten = "Nhất quán toàn mạng lưới — Q giữa thiết kế (thiết kế × điều trị, Higgins 2012)"
+    pg = _p(kn.get("p_giua"))
+    if pg is None:
+        ra.append(_kiem("gop_mang_luoi", "nhat_quan", ten, "chua_do",
+                        ghi_chu="mạng lưới không có vòng (bậc tự do giữa thiết kế = 0) — không kiểm được nhất quán"))
+    else:
+        gt = f"Q giữa thiết kế = {_so(_p(kn.get('Q_giua')), 2)} (df {kn.get('df_giua')}), p = {_so(pg)}"
+        ra.append(_kiem("gop_mang_luoi", "nhat_quan", ten, "dat", gt,
+                        ghi_chu="không có bằng chứng không nhất quán — công suất thấp, không chứng minh nhất quán")
+                  if pg >= NGUONG_P else
+                  _kiem("gop_mang_luoi", "nhat_quan", ten, "vi_pham", gt, None, None,
+                        "chứng cứ trực tiếp và gián tiếp lệch nhau — báo cáo cạnh ước lượng trực tiếp, tìm nguồn gốc "
+                        "(biến điều chỉnh hiệu ứng); không tự đổi mô hình"))
+    tn = [t for t in kn.get("tach_nut") or [] if isinstance(t, dict)]
+    ten = "Tách nút — trực tiếp so với gián tiếp ở từng so sánh có cả hai nguồn (Dias 2010)"
+    if not tn:
+        ra.append(_kiem("gop_mang_luoi", "tach_nut", ten, "chua_do", ghi_chu="không so sánh nào có cả hai nguồn"))
+    else:
+        lech = [t for t in tn if (_p(t.get("p")) or 1) < NGUONG_P]
+        gt = f"{len(lech)}/{len(tn)} so sánh lệch có ý nghĩa (p nhỏ nhất {_so(min(_p(t.get('p')) or 1 for t in tn))})"
+        ra.append(_kiem("gop_mang_luoi", "tach_nut", ten, "dat" if not lech else "vi_pham", gt, None, None,
+                        "" if not lech else "so sánh lệch: " + ", ".join(str(t.get("so_sanh")) for t in lech)))
+    ten = "Không đồng nhất trong mạng lưới — Q toàn mạng lưới, τ² chung (Rücker 2012)"
+    pq = _p(kd.get("p"))
+    if pq is None:
+        ra.append(_kiem("gop_mang_luoi", "khong_dong_nhat", ten, "chua_do", ghi_chu="bậc tự do = 0"))
+    else:
+        gt = (f"Q = {_so(_p(kd.get('Q')), 2)} (df {kd.get('df')}), p = {_so(pq)}; τ² = {_so(_p(kd.get('tau2')), 4)}, "
+              f"I² = {_so(100 * (_p(kd.get('I2')) or 0), 1)}%")
+        ra.append(_kiem("gop_mang_luoi", "khong_dong_nhat", ten, "dat" if pq >= NGUONG_P_Q_GOP else "thong_tin", gt,
+                        ghi_chu="mô hình hiệu ứng ngẫu nhiên (τ² chung) — không đồng nhất đã vào KTC"))
+    ra.append(_kiem("gop_mang_luoi", "bac_cau", "Giả định bắc cầu (transitivity)", "thong_tin",
+                    "không kiểm định bằng thống kê",
+                    ghi_chu="so sánh phân bố biến điều chỉnh hiệu ứng giữa các so sánh trực tiếp (bảng đặc điểm từng "
+                            "nghiên cứu — PRISMA-NMA S2; Salanti 2012)"))
+    return ra
 
 
 def _n_cua_1(dt: dict) -> List[Dict[str, Any]]:

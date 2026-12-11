@@ -297,6 +297,16 @@ def tim_ban_khoa_trong_git(out_dir: Path, gate: str, bam_khoa: str, toi_da: int 
     return None
 
 
+def nguon_git(ct: str) -> str:
+    """Chuỗi «nguồn» của bản lưu dựng từ lịch sử git: TRỌN mã băm commit (40 ký tự).
+
+    Không cắt 12 ký tự đầu: tiền tố 12 ký tự tình cờ toàn chữ số (xác suất ≈ 0,625¹² mỗi commit) khớp đúng mẫu «số
+    căn cước» 12 số của chốt PII sổ khoá ⇒ sổ TỪ CHỐI ghi sự kiện lưu trữ (CI PR #613, 11/12/2026: «58********23»).
+    Mã băm trọn vẹn có chữ a–f thì bị che thành «<băm>» trước khi dò; nếu toàn chữ số thì 40 chữ số liền nhau không
+    khớp mẫu 12 số (cần ranh giới không phải chữ số hai bên)."""
+    return f"git:{ct}"
+
+
 def _luu_phien_ban_dang_khoa(qms_dir: Path, out_dir: Path, gate: str, e: Dict[str, Any], *, ghi: bool,
                              meta: Optional[Dict[str, Any]] = None) -> Tuple[Optional[Dict[str, Any]], str]:
     """Mục sổ cũ (chưa có `phien_ban`): lập bản ghi v1 cho phiên bản đang khoá + (khi `ghi`) lưu bản bất biến — từ tệp
@@ -311,7 +321,7 @@ def _luu_phien_ban_dang_khoa(qms_dir: Path, out_dir: Path, gate: str, e: Dict[st
         if ct is None:
             return None, ("nội dung hiện tại đã khác dấu khoá và không tìm được bản khớp trong lịch sử git — không "
                           "lưu được phiên bản đang khoá")
-        nguon = f"git:{ct[:12]}"
+        nguon = nguon_git(ct)
     rec = {"so": 1, "bam": bam, "khoa_luc": e.get("khoa_luc"), "capa": None, "thay_the": None,
            "trang_thai": HIEN_HANH, "bi_thay_the_boi": None, "bi_thay_the_luc": None, "luu_tru": None, "nguon": nguon}
     if ghi:
