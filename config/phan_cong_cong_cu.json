@@ -3297,10 +3297,10 @@
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
    "cong": ["*"],
-   "viec": "khoá HỆ THỐNG nghiên cứu (Research Lock): tám điều kiện (bốn lớp Research Governor gồm yêu cầu hoàn thiện của bác sĩ · tiêu chuẩn hoàn thiện agent/công cụ · nguyên tắc đã khoá · CAPA hệ thống · sổ đột biến · bản sao agent · git · CI ci-ok) + kiểm soát thay đổi sau khoá (bảng kê blob-sha vùng tools/config/scripts/agents/runtime/tests; mục thay_doi) — chạy khô mặc định, ghi chỉ khi DAT kèm lời bác sĩ nguyên văn",
+   "viec": "khoá HỆ THỐNG nghiên cứu (Research Lock): chín điều kiện (bốn lớp Research Governor gồm yêu cầu hoàn thiện của bác sĩ · tiêu chuẩn hoàn thiện agent/công cụ · nguyên tắc đã khoá · CAPA hệ thống · sổ đột biến · bản sao agent · git · CI ci-ok · kiểm cuối năm trục khoa học/đạo đức/chất lượng/truy vết/tái lập) + kiểm soát thay đổi sau khoá (bảng kê blob-sha vùng tools/config/scripts/agents/runtime/tests; mục thay_doi) — chạy khô mặc định, ghi chỉ khi DAT kèm lời bác sĩ nguyên văn",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tests/test_khoa_he_thong_20261210.py", "tests/test_khoa_he_thong_rang_buoc_20261210.py"],
+   "chot_kiem": ["tests/test_khoa_he_thong_20261210.py", "tests/test_khoa_he_thong_rang_buoc_20261210.py", "tests/test_khoa_he_thong_nam_truc_20261211.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "hệ thống chỉ khoá khi MỌI lớp năng lực đạt — mục 👤 chờ bác sĩ hay ⚪ chưa đo không bao giờ khoá được (bác sĩ 09/12 + 10/12/2026)",
     "nt:kiem_soat_cl": "sau khoá, tệp vùng khoá đổi mà không có mục kiểm soát thay đổi ⇒ CI đỏ (ICH E6(R3) kiểm soát phiên bản hệ thống máy tính)",

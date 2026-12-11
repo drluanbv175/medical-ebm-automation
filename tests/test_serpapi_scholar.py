@@ -1012,7 +1012,9 @@ def test_malformed_publication_info_never_crashes_and_never_guesses_year(client_
     assert not r.authors
 
 
-_NAM_HIEN_TAI = date.today().year
+# Năm biên tính LÚC CHẠY test, không lúc nạp module: parser so với date.today().year lúc gọi — lượt CI
+# vắt qua giao thừa UTC sẽ làm «năm sau + 1» thành «năm sau» nếu năm chốt sẵn lúc thu thập test.
+# Ca có «{nam_sau}» / «{nam_sau_nua}» được điền trong thân test bằng năm của đúng thời điểm chạy.
 
 _CA_TRICH_NAM = [
     # 6 chuỗi NGUYÊN VĂN từ tài liệu SerpApi
@@ -1030,9 +1032,9 @@ _CA_TRICH_NAM = [
     # Dự phòng: năm nằm ở CUỐI chuỗi, không có ' - tên miền'
     ("A Smith - Nature Medicine, 2023", "2023"),
     # Biên năm hợp lệ: 1500 <= năm <= năm hiện tại + 1
-    (f"A Smith - Journal of Foo, {_NAM_HIEN_TAI + 1} - example.org", str(_NAM_HIEN_TAI + 1)),
+    ("A Smith - Journal of Foo, {nam_sau} - example.org", "{nam_sau}"),
     # Không được đoán: năm ngoài biên, hoặc chỉ là số lẫn trong tên tạp chí
-    (f"A Smith - Journal of Foo, {_NAM_HIEN_TAI + 2} - example.org", None),
+    ("A Smith - Journal of Foo, {nam_sau_nua} - example.org", None),
     ("A Smith - 2500 - example.org", None),
     ("A Smith - 1200 - example.org", None),
     ("A Smith - Journal of Foo - example.org", None),
@@ -1045,6 +1047,10 @@ _CA_TRICH_NAM = [
 @pytest.mark.parametrize("summary, nam", _CA_TRICH_NAM)
 def test_year_parsed_from_publication_info_summary(client_cls, monkeypatch, summary, nam):
     """Quy tắc trích năm ĐÁNG TIN theo spec: KHÔNG lấy 4 chữ số đầu tiên; không khớp thì None."""
+    nam_nay = date.today().year
+    dien = {"nam_sau": nam_nay + 1, "nam_sau_nua": nam_nay + 2}
+    summary = summary.format(**dien)
+    nam = nam.format(**dien) if nam is not None else None
     r = _mot_ban_ghi(client_cls, monkeypatch, _muc(publication_info={"summary": summary}))
     assert r.publication_date == nam
 
