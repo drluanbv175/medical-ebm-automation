@@ -2093,8 +2093,8 @@
    "ma": "KC-BC-KB-K10",
    "chot": "[Bắt chéo·kịch bản] mỗi mệnh đề số liệu của bằng chứng nền tự có trích dẫn (K10)",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "\"cậy (PMID 38353289); rất ít tin cậy",
-   "moi": "\"cậy; rất ít tin cậy",
+   "cu": "                             \"rút khỏi điều trị do biến cố bất lợi RR 0,76 (KTC 95% 0,47–1,23), chứng cứ rất ít tin \"\n                             \"cậy (PMID 38353289); rất ít tin cậy vào chứng cứ rằng uống buổi tối không hơn không kém \"",
+   "moi": "                             \"rút khỏi điều trị do biến cố bất lợi RR 0,76 (KTC 95% 0,47–1,23), chứng cứ rất ít tin \"\n                             \"cậy; rất ít tin cậy vào chứng cứ rằng uống buổi tối không hơn không kém \"",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
   },
   {
@@ -2125,8 +2125,8 @@
    "ma": "KC-BC-TH-SAP15",
    "chot": "[Bắt chéo·kịch bản] SAP §15 phân tích tổn hại theo điều kiện thắng câu «theo nhóm» của RCT song song",
    "tep": "tools/gia_lap_bien_the_kho.py",
-   "cu": "(r\"^cach phan tich ton hai\", \"Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG",
-   "moi": "(r\"^xx-cach phan tich ton hai\", \"Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG",
+   "cu": "        # tác hại của can thiệp (câu của RCT song song chung từng được chép sang nguyên văn)\n        (r\"dinh nghia ton hai|harms\", \"Biến cố bất lợi liên quan thời điểm uống thuốc: chóng mặt, hạ huyết áp tư thế, \"\n                                      \"tiểu đêm tăng\"),\n        (r\"^cach phan tich ton hai\", \"Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG điều kiện (uống \"",
+   "moi": "        # tác hại của can thiệp (câu của RCT song song chung từng được chép sang nguyên văn)\n        (r\"dinh nghia ton hai|harms\", \"Biến cố bất lợi liên quan thời điểm uống thuốc: chóng mặt, hạ huyết áp tư thế, \"\n                                      \"tiểu đêm tăng\"),\n        (r\"^xx-cach phan tich ton hai\", \"Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG điều kiện (uống \"",
    "test": "tests/test_bat_cheo_gia_lap_20261204.py"
   },
   {
@@ -5549,8 +5549,8 @@
    "ma": "TH-SDC-PLA",
    "chot": "[tách biến tổn hại khỏi Bảng 1] Phụ lục A không có cách phân tích của biến tổn hại",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "\"ton_hai\": \"Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)\"}",
-   "moi": "}",
+   "cu": "                \"ton_hai\": \"Số và tỷ lệ người có biến cố theo từng nhóm (mô tả)\",\n",
+   "moi": "                # (đột biến: bỏ cách phân tích tổn hại)\n",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
@@ -8117,8 +8117,8 @@
    "ma": "M5-G6-BANG1-LOAI",
    "chot": "đồng thuận có Bảng 1 riêng (một cột «Toàn bộ»)",
    "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
-   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\"):",
-   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\"):",
+   "cu": "\"diem_xu_huong\", \"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"n_cua_1\"):",
+   "moi": "\"diem_xu_huong\", \"nhi_thuc_am\", \"mot_nhanh\", \"n_cua_1\"):",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -8157,8 +8157,8 @@
    "ma": "M5-G6-CS-DAC-THU",
    "chot": "chay_sap_g6 nhận loại dong_thuan (DAC_THU = LOAI)",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "\"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"mr\", \"ban_do\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
-   "moi": "\"nhi_thuc_am\", \"mot_nhanh\", \"mr\", \"ban_do\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "cu": "\"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"mr\", \"ban_do\",\n",
+   "moi": "\"nhi_thuc_am\", \"mot_nhanh\", \"mr\", \"ban_do\",\n",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
