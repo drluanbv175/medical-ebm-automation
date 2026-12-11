@@ -1,5 +1,5 @@
 {
- "ghi_chu": "11/12/2026 — test năm biên SerpApi tính năm LÚC CHẠY (hết đỏ giả khi lượt CI vắt qua giao thừa UTC); đột biến nới/siết biên năm hợp lý phải làm test đỏ.",
+ "ghi_chu": "11/12/2026 — test năm biên SerpApi tính năm LÚC CHẠY (hết đỏ giả khi lượt CI vắt qua giao thừa UTC); đột biến nới/siết biên năm hợp lý phải làm test đỏ. Thêm: Q8 đọc «nguon_phuong_phap» làm chỗ thi hành (chống «mất chốt» JBI-UMBRELLA-2015 sau #602) mà không bắt đăng ký nguồn phương pháp.",
  "dot_bien": [
   {
    "ma": "TNM-SERP-NAM-NOI",
@@ -16,6 +16,30 @@
    "cu": "    return _NAM_TOI_THIEU <= nam <= date.today().year + 1",
    "moi": "    return _NAM_TOI_THIEU <= nam <= date.today().year",
    "test": "tests/test_serpapi_scholar.py"
+  },
+  {
+   "ma": "TNM-Q8-PP-DOC",
+   "chot": "[Q8 11/12] không đọc «nguon_phuong_phap» ⇒ JBI-UMBRELLA-2015 «mất chốt» phải đỏ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                    them(phuong_phap, str(x[0]), f\"{noi}[{ma_bt}].nguon_phuong_phap\")",
+   "moi": "                    pass",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "TNM-Q8-PP-DUNG",
+   "chot": "[Q8 11/12] nguồn phương pháp đọc được mà không tính là chỗ thi hành ⇒ phải đỏ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "    for t in th.get(\"phuong_phap\") or {}:  # chỗ thi hành của chuẩn phương pháp — chỉ chống «mất chốt», không đòi sổ",
+   "moi": "    for t in ():  # đột biến: bỏ chỗ thi hành phương pháp",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+  },
+  {
+   "ma": "TNM-Q8-PP-DOI-SO",
+   "chot": "[Q8 11/12] nguồn phương pháp bị coi là tên chuẩn (đòi đăng ký) ⇒ phải đỏ",
+   "tep": "tools/lop_quy_chuan.py",
+   "cu": "                    them(phuong_phap, str(x[0]), f\"{noi}[{ma_bt}].nguon_phuong_phap\")",
+   "moi": "                    them(ten, str(x[0]), f\"{noi}[{ma_bt}].nguon_phuong_phap\")",
+   "test": "tests/test_lop_quy_chuan_q8_20261210.py"
   }
  ]
 }

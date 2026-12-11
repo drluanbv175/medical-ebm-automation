@@ -163,3 +163,29 @@ def test_cong_khai_chuan_thi_hanh_co_nguon():
     g1, g7 = set(ds1), set(ds7)
     assert {"PRISMA-P 2015", "RoB 2 (2019)", "QUADAS-3 (2026)", "SPIRIT-AI 2020"} <= g1
     assert {"CONSORT-AI 2020", "COREQ 2007", "PRIOR 2022"} <= g7 and "SPIRIT-AI 2020" not in g7
+
+
+def test_nguon_phuong_phap_giu_cho_thi_hanh_khong_doi_dang_ky():
+    """11/12/2026 (#602 dời JBI 2015 sang «nguon_phuong_phap»): mẫu sổ khớp tên nguồn phương pháp KHÔNG «mất chốt»;
+    nguồn phương pháp chưa có trong sổ KHÔNG bị đòi đăng ký (tài liệu phương pháp không phải chuẩn quốc tế)."""
+    th = LQ.chuan_thi_hanh()
+    assert any(t.startswith("JBI 2015") for t in th["phuong_phap"])
+    assert not any(t.startswith("JBI 2015") for t in th["ten"])
+    bt = copy.deepcopy(importlib.import_module("bien_the_thiet_ke").BIEN_THE)
+    k = next(iter(bt))
+    bt[k] = dict(bt[k], nguon_phuong_phap=tuple(bt[k].get("nguon_phuong_phap") or ())
+                 + (("PHUONG-PHAP-LA 2031", "Ai đó 2031", "88888888"),))
+    so = copy.deepcopy(SO_THAT)
+    so["chuan"].append({"ma": "PP-CHI-PHUONG-PHAP", "khop_thi_hanh": r"PHUONG-PHAP-LA 2031"})
+    kq = LQ.do_q8(so, nap=_nap_gia(bien_the_thiet_ke={"BIEN_THE": bt}))
+    assert kq["trang_thai"] == LQ.DAT, kq["chi_tiet"]
+    kq2 = LQ.do_q8(SO_THAT, nap=_nap_gia(bien_the_thiet_ke={"BIEN_THE": bt}))
+    assert kq2["trang_thai"] == LQ.DAT, kq2["chi_tiet"]
+
+
+def test_nguon_phuong_phap_vang_thi_mau_van_mat_chot():
+    """Bỏ JBI 2015 khỏi «nguon_phuong_phap» của tổng quan ô ⇒ mẫu sổ JBI-UMBRELLA-2015 «mất chốt» trở lại."""
+    bt = copy.deepcopy(importlib.import_module("bien_the_thiet_ke").BIEN_THE)
+    bt["umbrella_review"] = dict(bt["umbrella_review"], nguon_phuong_phap=())
+    kq = LQ.do_q8(SO_THAT, nap=_nap_gia(bien_the_thiet_ke={"BIEN_THE": bt}))
+    assert any(x.startswith("JBI-UMBRELLA-2015:") and "mất chốt" in x for x in kq["chi_tiet"])

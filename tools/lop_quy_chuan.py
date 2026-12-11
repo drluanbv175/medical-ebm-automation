@@ -579,12 +579,15 @@ def _token_van(s: str, rx_chuan: Any) -> List[str]:
 
 
 def chuan_thi_hanh(nap: Any = importlib.import_module) -> Dict[str, Any]:
-    """Đọc `DANH_MUC_THI_HANH` ⇒ {"ten": {tên: [nơi]}, "goc": {token: [nơi]}, "pmid": {pmid: [nơi]}, "khong_do": [...]}.
+    """Đọc `DANH_MUC_THI_HANH` ⇒ {"ten": {tên: [nơi]}, "goc": {token: [nơi]}, "pmid": {pmid: [nơi]}, "khong_do": [...],
+    "phuong_phap": {tên: [nơi]}}.
 
-    «ten» phải khớp ĐÚNG MỘT chuẩn; «goc» (gốc họ chuẩn, token văn tự do) khớp ít nhất một."""
+    «ten» phải khớp ĐÚNG MỘT chuẩn; «goc» (gốc họ chuẩn, token văn tự do) khớp ít nhất một. «phuong_phap» (tên nguồn
+    PHƯƠNG PHÁP của biến thể, `nguon_phuong_phap`) chỉ là CHỖ THI HÀNH cho mẫu sổ đã khai — không bắt đăng ký."""
     ten: Dict[str, List[str]] = {}
     goc: Dict[str, List[str]] = {}
     pmid: Dict[str, List[str]] = {}
+    phuong_phap: Dict[str, List[str]] = {}
     khong: List[str] = []
     rx_chuan = None
     try:
@@ -618,6 +621,11 @@ def chuan_thi_hanh(nap: Any = importlib.import_module) -> Dict[str, Any]:
                     them(ten, str(x[0]), f"{noi}[{ma_bt}]")
                     for p in _pmid_trong(tuple(x[1:])):
                         them(pmid, p, f"{noi}[{ma_bt}]")
+                # 11/12/2026: nguồn PHƯƠNG PHÁP (tài liệu cách tiến hành, vd Burgess 2013) không phải chuẩn quốc tế ⇒
+                # KHÔNG bắt đăng ký, nhưng chuẩn đã dời từ «chuan_bao_cao» sang đây (JBI 2015 tổng quan ô, YC-06 #602)
+                # vẫn được thi hành ⇒ mẫu sổ khớp tên ở đây không bị coi «mất chốt».
+                for x in (bt or {}).get("nguon_phuong_phap") or ():
+                    them(phuong_phap, str(x[0]), f"{noi}[{ma_bt}].nguon_phuong_phap")
                 for s in _chuoi_trong((bt or {}).get("danh_gia_sai_lech") or ()):
                     for t in _token_van(s, rx_chuan):
                         them(goc, t, f"{noi}[{ma_bt}].danh_gia_sai_lech")
@@ -629,7 +637,7 @@ def chuan_thi_hanh(nap: Any = importlib.import_module) -> Dict[str, Any]:
                     them(goc, t, noi)
                 for p in _pmid_trong(s):
                     them(pmid, p, noi)
-    return {"ten": ten, "goc": goc, "pmid": pmid, "khong_do": khong}
+    return {"ten": ten, "goc": goc, "pmid": pmid, "khong_do": khong, "phuong_phap": phuong_phap}
 
 
 def do_q8(so: Any, nap: Any = importlib.import_module) -> Dict[str, Any]:
@@ -676,6 +684,8 @@ def do_q8(so: Any, nap: Any = importlib.import_module) -> Dict[str, Any]:
     for p, noi in sorted(th["pmid"].items()):
         if p not in chu_pmid:
             loi.append(f"PMID {p} được viện dẫn trong danh mục thi hành ({noi[0]}) nhưng không thuộc chuẩn nào của sổ")
+    for t in th.get("phuong_phap") or {}:  # chỗ thi hành của chuẩn phương pháp — chỉ chống «mất chốt», không đòi sổ
+        dung.update(khop(t))
     if not th["khong_do"]:
         for ma, _ in mau:
             if ma not in dung:
