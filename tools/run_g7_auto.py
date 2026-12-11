@@ -5077,7 +5077,11 @@ def _khoi_mo_rong_consort_g7(out_dir: Path, study: str, meta: dict, g1: dict, g3
     tc = g1.get("cluster_eligibility")
     tc = "; ".join(_gia_tri_chot(x).rstrip(".") for x in tc if _gia_tri_chot(x)) if isinstance(tc, list) else \
         _gia_tri_chot(tc)
+    # 11/12/2026 (YC-06): Phương pháp tự nêu đơn vị phân bổ — K18 nhận phần mở rộng cụm ở Phương pháp + Tóm tắt; trước
+    # đây chỉ đuôi «: thử nghiệm ngẫu nhiên theo cụm» của chủ đề trong câu Background kích hoạt (đuôi thiết kế nay bỏ
+    # khỏi câu đó — `_chu_de_lam_sang_g7`). Dữ kiện: G3 tính cỡ mẫu theo cụm (ICC + cỡ cụm), không suy từ tên đề tài.
     ra["phuong_phap_3"] += [
+        "*Đơn vị phân bổ ngẫu nhiên:* cụm — thử nghiệm ngẫu nhiên theo cụm (cỡ mẫu G3 tính theo cụm).  ", "",
         _dong_khai("Định nghĩa cụm và mức áp dụng", khai("cluster_definition"),
                    "cụm là gì; can thiệp, mục tiêu và kết cục ở mức cụm hay mức cá nhân"), "",
         _dong_khai("Tiêu chuẩn chọn cụm", tc, "tiêu chuẩn chọn cụm (phòng khám/cơ sở) vào nghiên cứu"), "",

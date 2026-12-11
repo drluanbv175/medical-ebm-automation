@@ -272,6 +272,14 @@
       "cu": "             r\"|(từng người|cá thể|cá nhân|bệnh mạn( tính)?[^.]{0,40}ổn định)",
       "moi": "             r\"|(KHONG_KHOP_DOT_BIEN|bệnh mạn( tính)?[^.]{0,40}ổn định_KHONG)",
       "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-CUM-PHUONG-PHAP",
+      "chot": "[G7] Phương pháp tự nêu «thử nghiệm ngẫu nhiên theo cụm» khi G3 tính cỡ mẫu theo cụm (K18 nhận phần mở rộng cụm, không dựa vào đuôi tên đề tài)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        \"*Đơn vị phân bổ ngẫu nhiên:* cụm — thử nghiệm ngẫu nhiên theo cụm (cỡ mẫu G3 tính theo cụm).  \", \"\",\n",
+      "moi": "        \"\",\n",
+      "test": "tests/test_g7_bien_the_k18_20261122.py"
     }
   ]
 }
