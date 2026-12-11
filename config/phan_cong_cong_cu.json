@@ -3199,21 +3199,21 @@
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
    "cong": ["*"],
-   "viec": "khoá ĐỀ TÀI (Study Lock): mọi cổng G0–G10 khoá xanh trong sổ khoá + mọi khoá đạt chuẩn khoá hiện hành + 0 CAPA chưa đóng + năm trục kiểm cuối (khoa học · đạo đức · chất lượng · truy vết · tái lập) — chạy khô mặc định, --ghi chỉ khi DAT (biên bản qms/KHOA_DE_TAI.json + sự kiện KHOA_DE_TAI)",
+   "viec": "khoá ĐỀ TÀI (Study Lock): mọi cổng G0–G10 khoá xanh trong sổ khoá + mọi khoá đạt chuẩn khoá hiện hành + 0 CAPA chưa đóng + năm trục kiểm cuối (khoa học · đạo đức · chất lượng · truy vết · tái lập) + (e) khoá phân tích đo sống (chốt data lock dùng chung gate_contract + G6-AUTO-14; biên bản ghi sha256 bộ dữ liệu khoá) — chạy khô mặc định, --ghi chỉ khi DAT (biên bản qms/KHOA_DE_TAI.json + sự kiện KHOA_DE_TAI)",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
-   "chot_kiem": ["tests/test_khoa_de_tai_20261210.py"],
+   "chot_kiem": ["tests/test_khoa_de_tai_20261210.py", "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py"],
    "nguyen_tac": {
     "tong:dat_chuan": "đề tài chỉ khoá khi MỌI cổng đã khoá đạt chuẩn hiện hành và năm trục kiểm cuối đều 🟢 — ⚪ chưa đo không bao giờ khoá được (bác sĩ 09/12/2026)",
     "nt:kiem_soat_cl": "khoá lệch chuẩn hiện hành hay CAPA chưa đóng chặn khoá đề tài và hiện việc CAPA VD-07 (CAPA-20261209-01 phòng ngừa #1)",
-    "nt:tai_lap": "biên bản khoá đề tài ghi phiên bản + băm nội dung từng cổng; cổng đổi sau lúc khoá ⇒ biên bản lỗi thời, phải khoá lại"
+    "nt:tai_lap": "biên bản khoá đề tài ghi phiên bản + băm nội dung từng cổng + sha256 bộ dữ liệu khoá; cổng hay bộ dữ liệu khoá đổi sau lúc khoá ⇒ biên bản lỗi thời, phải khoá lại"
    }
   },
   "khoa_he_thong.py": {
    "pham_vi": "nghien_cuu",
    "chu": "dieu-phoi-nghien-cuu",
    "cong": ["*"],
-   "viec": "khoá HỆ THỐNG nghiên cứu (Research Lock): chín điều kiện (bốn lớp Research Governor gồm yêu cầu hoàn thiện của bác sĩ · tiêu chuẩn hoàn thiện agent/công cụ · nguyên tắc đã khoá · CAPA hệ thống · sổ đột biến · bản sao agent · git · CI ci-ok · kiểm cuối năm trục khoa học/đạo đức/chất lượng/truy vết/tái lập) + kiểm soát thay đổi sau khoá (bảng kê blob-sha vùng tools/config/scripts/agents/runtime/tests; mục thay_doi) — chạy khô mặc định, ghi chỉ khi DAT kèm lời bác sĩ nguyên văn",
+   "viec": "khoá HỆ THỐNG nghiên cứu (Research Lock): chín điều kiện (bốn lớp Research Governor gồm yêu cầu hoàn thiện của bác sĩ · tiêu chuẩn hoàn thiện agent/công cụ · nguyên tắc đã khoá · CAPA hệ thống · sổ đột biến · bản sao agent · git · CI ci-ok · kiểm cuối năm trục khoa học/đạo đức/chất lượng/truy vết/tái lập, trục đạo đức đo cả cờ rủi ro cao V7 tắt mặc định) + kiểm soát thay đổi sau khoá (bảng kê blob-sha vùng tools/config/scripts/agents/runtime/tests/app/core; mục thay_doi) — chạy khô mặc định, ghi chỉ khi DAT kèm lời bác sĩ nguyên văn",
    "nguoi_dung_phu": [],
    "nguoi_kiem": [],
    "chot_kiem": ["tests/test_khoa_he_thong_20261210.py", "tests/test_khoa_he_thong_rang_buoc_20261210.py", "tests/test_khoa_he_thong_nam_truc_20261211.py"],
