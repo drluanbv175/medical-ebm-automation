@@ -1,8 +1,10 @@
 """Ràng buộc KIỂM SOÁT THAY ĐỔI sau khoá hệ thống nghiên cứu — chạy trên repo THẬT trong CI (10/12/2026).
 
 Khi `config/khoa_he_thong.json` đã có phiên bản khoá, mọi tệp thêm/sửa/xoá trong vùng khoá (tools · config · scripts ·
-.claude/agents · runtime · tests) phải được phủ bởi một mục `thay_doi` của đúng phiên bản đó. Chưa khoá ⇒ không có gì để
-ràng buộc (kiểm vẫn chạy để bắt bản khoá hỏng). Đọc `git ls-files -s` — chạy được trên bản checkout nông của CI.
+.claude/agents · runtime · tests · .github/workflows · .githooks · requirements*.txt · pytest.ini · ruff.toml + bao đóng
+import app/ — `khoa_he_thong.vung_khoa`, 11/12/2026) phải được phủ bởi một mục `thay_doi` của đúng phiên bản đó.
+Chưa khoá ⇒ không có gì để ràng buộc (kiểm vẫn chạy để bắt bản khoá hỏng). Đọc `git ls-files -s` — chạy được trên
+bản checkout nông của CI.
 """
 from __future__ import annotations
 

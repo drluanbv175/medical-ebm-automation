@@ -1,0 +1,229 @@
+{
+ "ghi_chu": "11/12/2026 — kiểm toàn diện khoá hệ thống (bác sĩ: «Kiểm tra toàn diện để vấn đề khoá hệ thống nghiên cứu y khoa của tôi được tốt nhất»): (a) vùng khoá thêm workflow CI · .githooks · requirements*.txt · pytest.ini · ruff.toml + bao đóng import app/; (b) trục chất lượng đòi lượt đột biến toàn sổ trên bộ máy y hệt HEAD; (c) bản khoá đối chiếu vết kiểm toán. Mỗi đột biến phải làm test của nó đỏ.",
+ "dot_bien": [
+  {
+   "ma": "KHTD-VUNG-CI",
+   "chot": "[khoá hệ thống toàn diện 11/12] vùng khoá bỏ workflow CI ⇒ định nghĩa ci-ok đổi ngoài kiểm soát phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "                               \".github/workflows\", \".githooks\", \"requirements.txt\", \"requirements.lock.txt\",",
+   "moi": "                               \".githooks\", \"requirements.txt\", \"requirements.lock.txt\",",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VUNG-INI",
+   "chot": "[khoá hệ thống toàn diện 11/12] vùng khoá bỏ pytest.ini ⇒ cấu hình test đổi ngoài kiểm soát phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "                               \"pytest.ini\", \"ruff.toml\")",
+   "moi": "                               \"ruff.toml\")",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-TUONG-DOI",
+   "chot": "[khoá hệ thống toàn diện 11/12] bỏ giải nhập tương đối trong gói app ⇒ app/sources/base.py, app/config.py rơi khỏi vùng khoá phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "                ten = \".\".join(goi[:len(goi) - (n.level - 1)] + ([n.module] if n.module else []))",
+   "moi": "                ten = n.module or \"\"",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-NHAP-TEN",
+   "chot": "[khoá hệ thống toàn diện 11/12] bỏ «from app import x» (tên là module con) ⇒ app/util2.py rơi khỏi vùng khoá phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "            ra.extend(f\"{ten}.{a.name}\" for a in n.names if a.name != \"*\")",
+   "moi": "            pass",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-CU-PHAP-NEM",
+   "chot": "[khoá hệ thống toàn diện 11/12] tệp không phân tích được bị bỏ qua âm thầm (rút mã khỏi vùng khoá) phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        raise RuntimeError(f\"không phân tích được {p.relative_to(goc).as_posix()}: {type(exc).__name__}\") from exc",
+   "moi": "        return []",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-DE-QUY",
+   "chot": "[khoá hệ thống toàn diện 11/12] bao đóng không đệ quy qua tệp app ⇒ module app nhập gián tiếp rơi khỏi vùng khoá phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "                tep.add(f.relative_to(goc).as_posix())\n                hang.extend(_import_app(goc, f))",
+   "moi": "                tep.add(f.relative_to(goc).as_posix())",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-GIT-VUNG",
+   "chot": "[khoá hệ thống toàn diện 11/12] (7) git chỉ soi vùng tĩnh ⇒ sửa tệp app trong bao đóng mà cây vẫn «sạch» phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    bam = _git(goc, \"status\", \"--porcelain\", \"--\", *vung_khoa(goc)).splitlines()",
+   "moi": "    bam = _git(goc, \"status\", \"--porcelain\", \"--\", *VUNG_KHOA).splitlines()",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-BANG-KE-VUNG",
+   "chot": "[khoá hệ thống toàn diện 11/12] bảng kê chỉ lấy vùng tĩnh ⇒ tệp app trong bao đóng không bị khoá phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    for dong in _git(goc, \"ls-files\", \"-s\", \"--\", *vung_khoa(goc)).splitlines():",
+   "moi": "    for dong in _git(goc, \"ls-files\", \"-s\", \"--\", *VUNG_KHOA).splitlines():",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-LUOT-BO-MAY",
+   "chot": "[khoá hệ thống toàn diện 11/12] lượt thành công trên bộ máy KHÁC HEAD được nhận làm bằng chứng phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if c is not True:\n            continue",
+   "moi": "        if c is None:\n            continue",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-LUOT-VANG",
+   "chot": "[khoá hệ thống toàn diện 11/12] commit vắng ở kho cục bộ bị coi là cùng bộ máy phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if c is None:\n            vang += 1\n            continue",
+   "moi": "        if c is None:\n            c = True",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-LUOT-THAT-BAI",
+   "chot": "[khoá hệ thống toàn diện 11/12] lượt thất bại (đột biến sống sót) không thành 🔴 phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if x.get(\"ket\") == \"failure\":",
+   "moi": "        if x.get(\"ket\") == \"failure-khong-co\":",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-LUOT-KHONG-TRON",
+   "chot": "[khoá hệ thống toàn diện 11/12] lượt bị huỷ/hết giờ coi là xanh phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        return _phep(nguon, CHUA_DO_TT, [f\"{mo_ta}: kết thúc",
+   "moi": "        return _phep(nguon, XANH, [f\"{mo_ta}: kết thúc",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-LUOT-MOI-NHAT",
+   "chot": "[khoá hệ thống toàn diện 11/12] lượt CŨ thắng lượt mới nhất cùng bộ máy phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    for x in sorted(luot, key=lambda x: str(x.get(\"luc\") or \"\"), reverse=True):",
+   "moi": "    for x in sorted(luot, key=lambda x: str(x.get(\"luc\") or \"\")):",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-CHAT-LUONG",
+   "chot": "[khoá hệ thống toàn diện 11/12] trục chất lượng mất phép đo lượt đột biến toàn sổ phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    ra[\"chat_luong\"].append(_phep_an_toan(\"lượt đột biến toàn sổ\", lambda: _do_luot_dot_bien(goc)))",
+   "moi": "    pass",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-DUONG-SO",
+   "chot": "[khoá hệ thống toàn diện 11/12] so bộ máy bỏ tệp đích của sổ ngoài vùng khoá phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    duong = sorted(set(vung_khoa(goc)) | {str(m.get(\"tep\")) for m in KDB.doc_so(Path(goc)) if m.get(\"tep\")})",
+   "moi": "    duong = sorted(set(vung_khoa(goc)))",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-CUNG-DIFF",
+   "chot": "[khoá hệ thống toàn diện 11/12] so bộ máy luôn «giống» bất kể nội dung phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        raise RuntimeError(f\"git diff {sha[:8]}..HEAD: mã {r.returncode}\")\n    return r.returncode == 0",
+   "moi": "        raise RuntimeError(f\"git diff {sha[:8]}..HEAD: mã {r.returncode}\")\n    return True",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-CUNG-VANG",
+   "chot": "[khoá hệ thống toàn diện 11/12] commit vắng trả False thay vì None (mất tín hiệu «fetch rồi đo lại») phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "                      capture_output=True, timeout=60).returncode != 0:\n        return None",
+   "moi": "                      capture_output=True, timeout=60).returncode != 0:\n        return False",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-BAM",
+   "chot": "[khoá hệ thống toàn diện 11/12] đối chiếu vết bỏ băm phiên bản ⇒ sửa tay lời bác sĩ/điều kiện lọt phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if ct.get(\"bam_phien_ban\") != bam_phien_ban(pb) or ct.get(\"bam_bang_ke\") != pb.get(\"bam_bang_ke\"):",
+   "moi": "        if ct.get(\"bam_bang_ke\") != pb.get(\"bam_bang_ke\"):",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-DUNG-MOT",
+   "chot": "[khoá hệ thống toàn diện 11/12] phiên bản không có sự kiện khoá ở vết vẫn qua phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if len(ev) != 1:\n            loi.append(f\"v{so}: {len(ev)}",
+   "moi": "        if len(ev) > 1:\n            loi.append(f\"v{so}: {len(ev)}",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-XOA",
+   "chot": "[khoá hệ thống toàn diện 11/12] phiên bản bị xoá khỏi bản khoá (vết còn sự kiện) không bị bắt phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if e.get(\"loai\") == LOAI_SU_KIEN and (e.get(\"chi_tiet\") or {}).get(\"phien_ban\") not in so_co:",
+   "moi": "        if e.get(\"loai\") == LOAI_SU_KIEN and False:",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-MUC",
+   "chot": "[khoá hệ thống toàn diện 11/12] mục thay đổi ghi tay không có sự kiện vẫn qua phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if len(ev) != 1:\n            loi.append(f\"mục thay đổi",
+   "moi": "        if len(ev) > 1:\n            loi.append(f\"mục thay đổi",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-LY-DO",
+   "chot": "[khoá hệ thống toàn diện 11/12] sửa lý do mục thay đổi sau khi ghi không bị bắt phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "                or ev[0].get(\"ly_do\") != f\"{m.get('ma')}: {str(m.get('ly_do') or '')[:160]}\"):",
+   "moi": "                ):",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-TEP",
+   "chot": "[khoá hệ thống toàn diện 11/12] sửa mẫu tệp mục thay đổi sau khi ghi (nới phạm vi) không bị bắt phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if (ct.get(\"phien_ban\") != m.get(\"phien_ban\") or ct.get(\"tep\") != m.get(\"tep\")",
+   "moi": "        if (ct.get(\"phien_ban\") != m.get(\"phien_ban\")",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-BAT-BUOC",
+   "chot": "[khoá hệ thống toàn diện 11/12] mất vết kiểm toán khi đánh giá đầy đủ chỉ ghi chú (không HONG) phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if bat_buoc:\n            return [\"mất vết",
+   "moi": "        if False:\n            return [\"mất vết",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-DANH-GIA-BAT-BUOC",
+   "chot": "[khoá hệ thống toàn diện 11/12] đánh giá khoá hệ thống không đòi vết kiểm toán phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    td = kiem_thay_doi(goc, nguon=n, doi_vet_bat_buoc=True)",
+   "moi": "    td = kiem_thay_doi(goc, nguon=n, doi_vet_bat_buoc=False)",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-CHUOI",
+   "chot": "[khoá hệ thống toàn diện 11/12] chuỗi vết kiểm toán gãy mà vẫn đối chiếu như nguyên vẹn phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    if not nguyen:\n        return [f\"vết kiểm toán hệ thống hỏng",
+   "moi": "    if False:\n        return [f\"vết kiểm toán hệ thống hỏng",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-THU-TU",
+   "chot": "[khoá hệ thống toàn diện 11/12] đảo/chèn số thứ tự phiên bản không bị bắt phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "        if so != i:\n            loi.append(f\"phiên bản thứ {i}",
+   "moi": "        if False:\n            loi.append(f\"phiên bản thứ {i}",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  },
+  {
+   "ma": "KHTD-VET-HONG",
+   "chot": "[khoá hệ thống toàn diện 11/12] lỗi đối chiếu vết không làm bản khoá HONG phải đỏ",
+   "tep": "tools/khoa_he_thong.py",
+   "cu": "    if loi_vet:\n        return {\"trang_thai\": \"HONG\"",
+   "moi": "    if False:\n        return {\"trang_thai\": \"HONG\"",
+   "test": "tests/test_khoa_he_thong_toan_dien_20261211.py"
+  }
+ ]
+}
