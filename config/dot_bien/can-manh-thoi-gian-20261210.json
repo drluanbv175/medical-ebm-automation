@@ -1,0 +1,77 @@
+{
+ "ghi_chu": "10/12/2026 — cân mảnh sổ đột biến theo thời gian chạy từng tệp test (lượt dot-bien của #578: mảnh 3 bị huỷ ở phút 60, mảnh 4 xong phút 27 dù bằng nhau về số mã). 11/12/2026: bảng giờ hiệu chỉnh bằng giây đo trên CI; workflow 6 mảnh; chốt mảnh nặng nhất dưới 85 % trần.",
+ "dot_bien": [
+  {
+   "ma": "DB-MANH-TG-DON-GIA",
+   "chot": "[cân mảnh] chi phí nhóm phải nhân giây một lượt của tệp test",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    chi_phi = {t: (len(cs) + 1) * don_gia[t] for t, cs in nhom.items()}\n",
+   "moi": "    chi_phi = {t: (len(cs) + 1) * 1.0 for t, cs in nhom.items()}\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-CONG-TAI",
+   "chot": "[cân mảnh] tải mảnh cộng chi phí theo giờ, không theo số",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "        tai[k] += chi_phi[test]\n",
+   "moi": "        tai[k] += len(chi_so) + 1\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-TRUNG-VI",
+   "chot": "[cân mảnh] tệp test chưa đo dùng trung vị của bảng",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    mac_dinh = statistics.median(da_biet) if da_biet else 1.0\n",
+   "moi": "    mac_dinh = 1.0\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-CLI-BANG",
+   "chot": "[cân mảnh] CLI của CI phải đọc bảng thời gian của repo",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "        manh = chia(KDB.doc_so(goc), a.so_manh, doc_thoi_gian(goc))[a.manh]\n",
+   "moi": "        manh = chia(KDB.doc_so(goc), a.so_manh)[a.manh]\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-SO-DUONG",
+   "chot": "[cân mảnh] ô thời gian ≤ 0 bị bỏ",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0}\n",
+   "moi": "            if isinstance(v, (int, float)) and not isinstance(v, bool)}\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-BOOL",
+   "chot": "[cân mảnh] ô kiểu đúng/sai không được coi là số giây",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0}\n",
+   "moi": "            if isinstance(v, (int, float)) and v > 0}\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-CANH-BAO",
+   "chot": "[cân mảnh] bảng vắng/hỏng phải cảnh báo, không im lặng rơi về cân theo số",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "        print(f\"⚠ không đọc được {BANG_THOI_GIAN} ({exc}) — cân mảnh theo SỐ đột biến (kém cân, vẫn đủ sổ)\",\n              file=sys.stderr)\n        return {}\n",
+   "moi": "        return {}\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-THIEU-THAM-SO",
+   "chot": "[cân mảnh] thiếu --so-manh/--manh ⇒ mã 2, không in mã nào",
+   "tep": "tools/chia_manh_dot_bien.py",
+   "cu": "    if a.so_manh is None or a.manh is None:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  },
+  {
+   "ma": "DB-MANH-TG-SO-MANH-WORKFLOW",
+   "chot": "[cân mảnh 11/12] ma trận workflow quay về bốn mảnh ⇒ mảnh nặng nhất dự báo vượt 85 % trần phải đỏ",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "        manh: [1, 2, 3, 4, 5, 6]",
+   "moi": "        manh: [1, 2, 3, 4]",
+   "test": "tests/test_can_manh_thoi_gian_20261210.py"
+  }
+ ]
+}
