@@ -108,9 +108,21 @@ def test_sao_khong_vong_tau2_dersimonian_laird_mo_rong():
     assert abs(_cap(kq, "co_dinh", "B", "A")["se"] - math.sqrt(0.5)) < 1e-12
     knq = kq["khong_nhat_quan"]
     assert knq["tach_nut"] == [] and abs(knq["Q_trong"] - 4.0) < 1e-12 and knq["df_giua"] == 0
-    assert knq["p_giua"] is None
+    assert knq["Q_giua"] == 0.0 and knq["p_giua"] is None  # Q giữa = Q − Q trong = 4 − 4 (không vòng)
     assert [(x["thiet_ke"], x["n_nghien_cuu"], x["te"]) for x in kq["truc_tiep_thiet_ke"]] == [
         ("A vs B", 2, -1.0), ("A vs C", 2, -2.0)]
+
+
+def test_q_giua_thiet_ke_la_q_tru_q_trong_thiet_ke_khi_ca_hai_duong():
+    """Tách Q của mô hình cố định (Higgins 2012, PMID 26062084): Q = Q trong thiết kế + Q giữa thiết kế. Tam giác có
+    thêm một nghiên cứu ở cạnh B–A: hai nghiên cứu B–A (1 và 3, se 1) ⇒ Q trong = (1 − 2)² + (3 − 2)² = 2 với 1 bậc
+    tự do; Q giữa phải là phần CÒN LẠI (dương, nhỏ hơn Q) — không phải toàn bộ Q. Phép thử Python thuần: CI không có
+    Rscript nên kiểm chéo R bị bỏ qua, chốt này không được dựa vào nó."""
+    kq = NMA.phan_tich(_hang([("B", "A", 1.0, 1.0), ("B", "A", 3.0, 1.0), ("C", "A", 2.0, 1.0),
+                              ("C", "B", 0.5, 1.0)]), TS)
+    q, knq = kq["khong_dong_nhat"]["Q"], kq["khong_nhat_quan"]
+    assert abs(knq["Q_trong"] - 2.0) < 1e-12 and knq["df_trong"] == 1 and knq["df_giua"] == 1
+    assert 0.0 < knq["Q_giua"] < q and abs(knq["Q_giua"] - (q - 2.0)) < 1e-12
 
 
 def test_tham_chieu_khac_chi_doi_dau_va_hieu_so():
