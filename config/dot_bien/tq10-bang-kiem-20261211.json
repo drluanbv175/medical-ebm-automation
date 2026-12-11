@@ -1,0 +1,149 @@
+{
+  "ghi_chu": "Mảnh của PR YC-06 TQ-10 «A» (11/12/2026): tiêu chí K17 theo mục cho CENT 2015 (Vohra 2015, PMID 25976398), SPENT 2019 (Porcino 2020, PMID 32107202), PRISMA-ScR 2018 (Tricco 2018, PMID 30178033), PRISMA-NMA 2015 (Hutton 2015, PMID 26030634) — bảng mục gốc đọc bằng Chrome của bác sĩ, chỉ mã + chủ đề; K18 SPENT→CENT gộp trùng, tiêu chí bài báo cho bốn mục tóm tắt; JBI dời sang nguồn phương pháp. Q8 lớp quy chuẩn đọc «nguon_phuong_phap» (JBI dời chỗ không thành mẫu chết).",
+  "dot_bien": [
+    {
+      "ma": "TQ10-DANG-KY-CENT",
+      "chot": "[TQ-10] CENT 2015 có tiêu chí đăng ký trong BANG",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "    \"CENT 2015\": (_CENT, lambda: _chi_chu_de(_CENT_CHU_DE)),\n",
+      "moi": "    # CENT 2015 bỏ khỏi BANG\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-CHUA-CO-NGUON",
+      "chot": "[TQ-10] bốn chuẩn ra khỏi tập chưa có nguồn",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "CHUAN_CHUA_CO_NGUON: Dict[str, str] = {}\n",
+      "moi": "CHUAN_CHUA_CO_NGUON: Dict[str, str] = {\"PRISMA-ScR 2018\": \"chưa đọc được\"}\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-NGUON-PMID-NMA",
+      "chot": "[TQ-10] nguồn PRISMA-NMA mang PMID 26030634",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "    \"PRISMA-NMA 2015\": \"Hutton B et al. Ann Intern Med 2015;162(11):777-84 (PMID 26030634)\",\n",
+      "moi": "    \"PRISMA-NMA 2015\": \"Hutton B et al. Ann Intern Med 2015;162(11):777-84\",\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-TRINH-TU-HOA-THUONG",
+      "chot": "[TQ-10] CENT 8c: trình tự AB/BA phân biệt hoa thường («ba» tiếng Việt)",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_TRINH_TU_DAY_DU = r\"(?-i:\\b[AB]{2,}",
+      "moi": "_TRINH_TU_DAY_DU = r\"(?:\\b[AB]{2,}",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-CHUOI-12B",
+      "chot": "[TQ-10] CENT 12b chỉ áp cho chuỗi N-of-1",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_y(\"khác biệt giữa người\", _DI_BIET_GIUA_NGUOI)),\n            CHUOI_N1, \"chỉ áp cho chuỗi thử nghiệm N-of-1\"),\n",
+      "moi": "_y(\"khác biệt giữa người\", _DI_BIET_GIUA_NGUOI))),\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-KQ-NMA-CHUONG",
+      "chot": "[TQ-10] mục kết quả NMA chỉ chấm ở chương dự kiến kết quả",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "_KQ_NMA = (\"du_kien_kq\",)\n",
+      "moi": "_KQ_NMA = (\"du_kien_kq\", \"tong_hop\")\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-TIEN-NGHIEM-KHI-BAYES",
+      "chot": "[TQ-10] PRISMA-NMA 14 chỉ đòi tiên nghiệm khi Bayes",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "|\\bprior\\b(?!\\s+(thay thế|khác))\",\n               khi=BAYES),",
+      "moi": "|\\bprior\\b(?!\\s+(thay thế|khác))\"),",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-TIEN-NGHIEM-CHINH",
+      "chot": "[TQ-10] PRISMA-NMA 14: «tiên nghiệm thay thế» không thay tiên nghiệm chính",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "r\"tiên nghiệm(?!\\s+(thay thế|khác))|",
+      "moi": "r\"tiên nghiệm|",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-S1-KHAO-SAT",
+      "chot": "[TQ-10] PRISMA-NMA S1: «cấu trúc mạng lưới» phải đi với khảo sát/đồ thị",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "                                                         r\"khảo sát|mô tả|biểu diễn|đồ thị\", 120)),",
+      "moi": "                                                         r\"\", 120)),",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-S2-VONG",
+      "chot": "[TQ-10] PRISMA-NMA S2: «vòng» phải là vòng khép kín",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "Bucher|vòng (khép kín|kín|tam giác)|loop)|",
+      "moi": "Bucher|vòng|loop)|",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-NHAT-QUAN-PHU-DINH",
+      "chot": "[TQ-10] PRISMA-NMA 25: «không nhất quán» không là giả định nhất quán",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "r\"(?<!không )nhất quán|consistency\"",
+      "moi": "r\"nhất quán|consistency\"",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-K18-SPENT-CENT",
+      "chot": "[TQ-10] K18: bài báo của SPENT 2019 là CENT 2015",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "                                  \"SPENT 2019\": \"CENT 2015\",\n",
+      "moi": "                                  # bỏ ánh xạ SPENT 2019\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-K18-KHU-TRUNG",
+      "chot": "[TQ-10] K18: CENT 2015 chấm đúng một lần khi biến thể khai cả SPENT",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "        if moi and moi in {c for c, _ in ra}:\n",
+      "moi": "        if False:\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-JBI-PHUONG-PHAP",
+      "chot": "[TQ-10] JBI là nguồn phương pháp, không phải chuẩn báo cáo của tổng quan phạm vi",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "        \"chuan_bao_cao\": (_PRISMA_SCR,),\n",
+      "moi": "        \"chuan_bao_cao\": (_PRISMA_SCR, _JBI_SCOPING),\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-K18-TT-CENT",
+      "chot": "[TQ-10] K18 tóm tắt CENT 1b phải nêu thiết kế N-of-1",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "        (_y(\"thiết kế N-of-1\", TC.N_OF_1), _y(\"số giai đoạn/chu kỳ\", TC._SO_GIAI_DOAN_N1),\n         _y(\"phần phương pháp\", NHAN_PP, nhan=True), _y(\"phần kết quả\", NHAN_KQ, nhan=True),\n",
+      "moi": "        (_y(\"số giai đoạn/chu kỳ\", TC._SO_GIAI_DOAN_N1),\n         _y(\"phần phương pháp\", NHAN_PP, nhan=True), _y(\"phần kết quả\", NHAN_KQ, nhan=True),\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-K18-TT-NMA",
+      "chot": "[TQ-10] K18 tóm tắt PRISMA-NMA 2 phải nêu phân tích gộp mạng lưới",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "        (_y(\"phân tích gộp mạng lưới\", TC.GOP_MANG_LUOI), _y(\"phần phương pháp\", NHAN_PP, nhan=True),\n",
+      "moi": "        (_y(\"phần phương pháp\", NHAN_PP, nhan=True),\n",
+      "test": "tests/test_k17_bang_kiem_tq10_20261211.py"
+    },
+    {
+      "ma": "TQ10-Q8-PP-DOC",
+      "chot": "[TQ-10] Q8 đọc tên nguồn phương pháp của biến thể (JBI 2015/2020 không thành mẫu chết)",
+      "tep": "tools/lop_quy_chuan.py",
+      "cu": "                for x in (bt or {}).get(\"nguon_phuong_phap\") or ():\n",
+      "moi": "                for x in (bt or {}).get(\"nguon_phuong_phap_X\") or ():\n",
+      "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+    },
+    {
+      "ma": "TQ10-Q8-PP-DUNG",
+      "chot": "[TQ-10] Q8: tên nguồn phương pháp khớp mẫu ⇒ mẫu sổ còn sống",
+      "tep": "tools/lop_quy_chuan.py",
+      "cu": "        dung.update(ds_pp)\n",
+      "moi": "        dung.update(())\n",
+      "test": "tests/test_lop_quy_chuan_q8_20261210.py"
+    }
+  ]
+}

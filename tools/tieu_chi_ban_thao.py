@@ -249,6 +249,9 @@ PHAN_SANG_IMRAD: Dict[str, Tuple[str, ...]] = {
 CHUONG_KET_QUA = frozenset({"ket_qua", "ban_luan", "ket_luan"})
 #: chuẩn của ĐỀ CƯƠNG đổi sang chuẩn của BÀI BÁO cùng thiết kế
 CHUAN_BAN_THAO: Dict[str, str] = {"SPIRIT 2025": "CONSORT 2025", "PRISMA-P 2015": "PRISMA 2020",
+                                  # 11/12/2026 (TQ-10): đề cương N-of-1 SPENT 2019, bài báo CENT 2015 — biến thể
+                                  # n_of_1 khai cả hai nên K18 gộp trùng (`chuan_ap_dung_ban_thao`)
+                                  "SPENT 2019": "CENT 2015",
                                   # 08/12/2026: phần mở rộng AI của thử nghiệm — đề cương SPIRIT-AI, bài báo CONSORT-AI
                                   "SPIRIT-AI 2020": "CONSORT-AI 2020"}
 NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
@@ -1123,6 +1126,39 @@ _GHI_DE.update({
                             so_lieu=True))),
 })
 
+# ═════ TQ-10 (11/12/2026): mục TÓM TẮT của CENT 2015 · SPENT 2019 · PRISMA-ScR 2018 · PRISMA-NMA 2015 ═════
+#: K17 để các mục này ở mức «bao_cao» (chỉ liệt kê ở đề cương) ⇒ bài báo cần tiêu chí riêng, không thì mục rỗng luôn
+#: «chưa đo». Tiêu chí do hệ viết từ CHỦ ĐỀ mục của bảng gốc (khối TQ-10 của `tieu_chi_chuan_de_cuong`, không nguyên
+#: văn); phần chung của tóm tắt do chuẩn nền đo (CONSORT 2025 1b, PRISMA 2020 mục 2) — ở đây chỉ phần riêng của biến thể
+_KTC_HOAC_KHA_TIN_SO = KTC_CO_SO_BT + r"|(khoảng khả tín|\bCrI\b)[^.\n\d]{0,30}\d"
+_GHI_DE.update({
+    ("CENT 2015", "1b"): _g(
+        ("tom_tat",), "Tóm tắt nêu thiết kế N-of-1 (một thử nghiệm hay chuỗi) và số giai đoạn, có phần phương pháp, "
+                      "phần kết quả và ước lượng có số kèm độ chính xác.",
+        (_y("thiết kế N-of-1", TC.N_OF_1), _y("số giai đoạn/chu kỳ", TC._SO_GIAI_DOAN_N1),
+         _y("phần phương pháp", NHAN_PP, nhan=True), _y("phần kết quả", NHAN_KQ, nhan=True),
+         _y("ước lượng có số kèm KTC/khoảng khả tín", _KTC_HOAC_KHA_TIN_SO, so_lieu=True))),
+    ("SPENT 2019", "1b"): _g(
+        ("tom_tat",), "Tóm tắt (bài báo giao thức) nêu thiết kế N-of-1 và số giai đoạn, có phần phương pháp.",
+        (_y("thiết kế N-of-1", TC.N_OF_1), _y("số giai đoạn/chu kỳ", TC._SO_GIAI_DOAN_N1),
+         _y("phần phương pháp", NHAN_PP, nhan=True))),
+    ("PRISMA-ScR 2018", "2"): _g(
+        ("tom_tat",), "Tóm tắt có cấu trúc của tổng quan phạm vi: mục tiêu, tiêu chí chọn, nguồn bằng chứng, cách lập "
+                      "bản đồ dữ liệu, kết quả và kết luận.",
+        (_y("tổng quan phạm vi", TC.TQ_PHAM_VI), _y("mục tiêu", r"mục (tiêu|đích)|nhằm|\bObjectives?\b|\baims?\b"),
+         _y("tiêu chí chọn", r"tiêu (chuẩn|chí) (lựa )?chọn|đưa vào|eligib|inclusion"),
+         _y("nguồn bằng chứng", r"cơ sở dữ liệu|PubMed|Embase|CINAHL|Scopus|nguồn (bằng chứng|tài liệu)|databases?|"
+                                r"sources of evidence"),
+         _y("cách lập bản đồ dữ liệu", r"lập bản đồ|charting|biểu mẫu (trích xuất|lập bản đồ)"),
+         _y("phần kết quả", NHAN_KQ, nhan=True), _y("phần kết luận", NHAN_KL, nhan=True))),
+    ("PRISMA-NMA 2015", "2"): _g(
+        ("tom_tat",), "Tóm tắt có cấu trúc nêu phương pháp tổng hợp mạng lưới, có phần kết quả với ước lượng có số kèm "
+                      "khoảng tin cậy/khả tín (có thể kèm xếp hạng điều trị).",
+        (_y("phân tích gộp mạng lưới", TC.GOP_MANG_LUOI), _y("phần phương pháp", NHAN_PP, nhan=True),
+         _y("phần kết quả", NHAN_KQ, nhan=True),
+         _y("ước lượng có số kèm KTC/khoảng khả tín", _KTC_HOAC_KHA_TIN_SO, so_lieu=True))),
+})
+
 # ═════════════════════════════════ CONSORT 2025 (bản thảo RCT) ═════════════════════════════════
 #: mã → (chương, tiêu chí, yếu tố, [áp dụng khi, lý do, cùng đoạn])
 _CONSORT: Dict[str, tuple] = {
@@ -1731,6 +1767,8 @@ def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None,
     # còn bỏ Giới thiệu/Bàn luận/TLTK khi văn bản chưa tách chương). Mục kết quả có tiêu chí bài báo riêng (`_GHI_DE`).
     for ten, ly_do in K.chuan_ap_dung(thiet_ke, md, bien_the):
         moi = CHUAN_BAN_THAO.get(ten)
+        if moi and moi in {c for c, _ in ra}:
+            continue  # chuẩn bài báo đã có (vd n_of_1 khai CENT 2015 lẫn SPENT 2019) — không chấm hai lần
         ra.append((moi, f"{ly_do} — bài báo dùng {moi} thay {ten}") if moi else (ten, ly_do))
     return ra
 

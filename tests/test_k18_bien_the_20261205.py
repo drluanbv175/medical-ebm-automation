@@ -31,6 +31,20 @@ import run_g7_auto as G7  # noqa: E402
 import tieu_chi_ban_thao as TBT  # noqa: E402
 import tieu_chi_chuan_de_cuong as TC  # noqa: E402
 
+#: chuẩn GIẢ gắn tạm vào biến thể n_of_1 để kiểm cơ chế «chưa đo» (11/12/2026, TQ-10 «A»: CENT 2015 đã có tiêu chí
+#: nên không còn chuẩn thật nào của biến thể thiếu tiêu chí)
+CHUAN_GIA = "CHUẨN THỬ CHƯA ĐO 2099"
+LY_DO_GIA = "chưa đọc được bảng mục gốc qua kênh được phép (chuẩn giả kiểm cơ chế) — KHÔNG ĐO ĐƯỢC, không tính là đạt"
+
+
+def _gan_chuan_gia(monkeypatch, bt: str = "n_of_1") -> None:
+    import bien_the_thiet_ke as BT
+
+    monkeypatch.setitem(BT.BIEN_THE[bt], "chuan_bao_cao",
+                        tuple(BT.BIEN_THE[bt].get("chuan_bao_cao") or ()) + ((CHUAN_GIA, "nguồn giả", "0"),))
+    monkeypatch.setitem(TC.CHUAN_CHUA_CO_NGUON, CHUAN_GIA, LY_DO_GIA)
+
+
 #: bản thảo RCT tối thiểu — đủ để K18 tách chương; nội dung không cần đạt từng mục
 MD = ("# Hiệu quả thuốc A so với giả dược: thử nghiệm ngẫu nhiên bắt chéo\n\n## TIÊU ĐỀ\n\nHiệu quả thuốc A so với giả "
       "dược: thử nghiệm ngẫu nhiên bắt chéo\n\n## TÓM TẮT CÓ CẤU TRÚC\n\n**Objective:** So sánh huyết áp.\n\n"
@@ -67,15 +81,21 @@ def test_doi_chieu_ban_thao_cham_muc_cua_chuan_bien_the():
     assert not [r for r in TBT.doi_chieu_ban_thao(MD, "rct")["ket_qua"] if r.chuan == "CONSORT crossover 2019"]
 
 
-def test_bien_the_ngoai_so_va_chuan_chua_co_nguon_la_chua_do():
-    """Biến thể lạ ⇒ chuẩn «(biến thể không xác định)» chưa đo, lý do nêu biến thể; N-of-1 ⇒ CENT 2015 chưa có bảng mục
-    gốc ⇒ chưa đo với đúng lý do của K17 (`TC.CHUAN_CHUA_CO_NGUON`). Không chuẩn nào trong hai ca được tính là đạt."""
+def test_bien_the_ngoai_so_va_chuan_chua_co_nguon_la_chua_do(monkeypatch):
+    """Biến thể lạ ⇒ chuẩn «(biến thể không xác định)» chưa đo, lý do nêu biến thể; chuẩn của biến thể chưa có bảng mục
+    gốc ⇒ chưa đo với đúng lý do của K17 (`TC.CHUAN_CHUA_CO_NGUON`). Không chuẩn nào trong hai ca được tính là đạt.
+    11/12/2026 (TQ-10 «A»): CENT 2015 có tiêu chí ⇒ được CHẤM theo mục (một lần dù N-of-1 khai cả SPENT 2019 →
+    CENT 2015), cơ chế «chưa đo» kiểm bằng chuẩn giả."""
     la = dict(TBT.doi_chieu_ban_thao(MD, "rct", bien_the="khong_co_trong_so")["chua_do"])
     assert "khong_co_trong_so" in la[K.CHUAN_BIEN_THE_LA] and "KHÔNG ĐO ĐƯỢC" in la[K.CHUAN_BIEN_THE_LA]
+    bt = TBT.doi_chieu_ban_thao(MD, "rct", bien_the="n_of_1")
+    assert not dict(bt["chua_do"]) and [c for c, _l in bt["chuan"]].count("CENT 2015") == 1
+    assert sum(r.chuan == "CENT 2015" for r in bt["ket_qua"]) == len(TC.danh_sach_muc_them("CENT 2015"))
+    _gan_chuan_gia(monkeypatch)
     n1 = dict(TBT.doi_chieu_ban_thao(MD, "rct", bien_the="n_of_1")["chua_do"])
-    assert n1["CENT 2015"] == TC.CHUAN_CHUA_CO_NGUON["CENT 2015"]
+    assert n1 == {CHUAN_GIA: LY_DO_GIA}
     gt = dict(TBT.doi_chieu_giao_thuc(MD, "rct", bien_the="n_of_1")["chua_do"])
-    assert gt["CENT 2015"] == TC.CHUAN_CHUA_CO_NGUON["CENT 2015"]
+    assert gt == {CHUAN_GIA: LY_DO_GIA}
 
 
 def test_k_doi_chieu_che_do_ban_thao_va_giao_thuc_chuyen_bien_the():
@@ -167,16 +187,20 @@ def _tron_vong(tmp_path: Path, ma: str) -> SimpleNamespace:
     return o
 
 
-def test_gia_lap_chuan_bao_cao_do_chuan_bien_the_va_ghi_chua_do(tmp_path):
+def test_gia_lap_chuan_bao_cao_do_chuan_bien_the_va_ghi_chua_do(tmp_path, monkeypatch):
     """`_chuan_bao_cao` đo bản thảo và báo cáo tổng hợp theo chuẩn của biến thể (mục thiếu mang tên chuẩn đó) và ghi
-    riêng chuẩn chưa đo được — N-of-1: CENT 2015."""
+    riêng chuẩn chưa đo được — chuẩn giả gắn vào N-of-1 (CENT 2015 có tiêu chí từ 11/12/2026)."""
     o = _tron_vong(tmp_path, "crossover")
     cb = GL.TronVong._chuan_bao_cao(o)
     assert cb["bien_the"] == "crossover" and not cb.get("loi")
     assert any(x.startswith("CONSORT crossover 2019 ") for x in cb["ban_thao_thieu"])
     assert cb["chua_do_chuan"] == {"ban_thao": [], "bao_cao": []}
     n1 = GL.TronVong._chuan_bao_cao(_tron_vong(tmp_path, "n_of_1"))
-    assert "CENT 2015" in n1["chua_do_chuan"]["ban_thao"] and "CENT 2015" in n1["chua_do_chuan"]["bao_cao"]
+    assert n1["chua_do_chuan"] == {"ban_thao": [], "bao_cao": []}
+    assert any(x.startswith("CENT 2015 ") for x in n1["ban_thao_thieu"])
+    _gan_chuan_gia(monkeypatch)
+    n1 = GL.TronVong._chuan_bao_cao(_tron_vong(tmp_path, "n_of_1"))
+    assert n1["chua_do_chuan"] == {"ban_thao": [CHUAN_GIA], "bao_cao": [CHUAN_GIA]}
 
 
 def test_gia_lap_tach_chuan_dieu_kien_chua_do_khoi_chuan_co_so(tmp_path):
@@ -196,8 +220,8 @@ def test_kiem_gia_lap_16_chuan_chua_do_la_truot():
     suy diễn."""
     cb = {"ban_thao_thieu": [], "bao_cao_thieu": [], "bao_cao_cau_truc": []}
     assert KGL.kiem_chuan_bao_cao({"chuan_bao_cao": cb}) == []
-    loi = KGL.kiem_chuan_bao_cao({"chuan_bao_cao": dict(cb, chua_do_chuan={"ban_thao": ["CENT 2015"], "bao_cao": []})})
-    assert loi == ["bản thảo: chuẩn báo cáo CHƯA ĐO ĐƯỢC (không có tiêu chí K18): CENT 2015"]
+    loi = KGL.kiem_chuan_bao_cao({"chuan_bao_cao": dict(cb, chua_do_chuan={"ban_thao": [CHUAN_GIA], "bao_cao": []})})
+    assert loi == [f"bản thảo: chuẩn báo cáo CHƯA ĐO ĐƯỢC (không có tiêu chí K18): {CHUAN_GIA}"]
     assert KGL.kiem_chuan_bao_cao({"chuan_bao_cao": dict(cb, chua_do_chuan={"ban_thao": [], "bao_cao": []})}) == []
 
 
