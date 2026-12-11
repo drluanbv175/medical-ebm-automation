@@ -88,15 +88,15 @@ def test_bien_ban_ghi_sha_va_loi_thoi_khi_du_lieu_khoa_doi(tmp_path):
 def _dung_de_tai(goc: Path, noi_dung: bytes = b"id,y\n1,0\n2,1\n") -> Path:
     od = goc / "exports" / TKD.STUDY
     (od / "05_clean_locked").mkdir(parents=True)
-    (od / "study_meta.json").write_text("{}", encoding="utf-8")
+    (od / "study_meta.json").write_text("{}", encoding="utf-8", newline="\n")
     tep = od / "05_clean_locked" / "du_lieu.csv"
     tep.write_bytes(noi_dung)
     sha = hashlib.sha256(noi_dung).hexdigest()
     (od / "DATA_LOCK_manifest.json").write_text(json.dumps({
         "status": "LOCKED_FOR_ANALYSIS", "analysis_allowed": True,
-        "locked_dataset_path": "05_clean_locked/du_lieu.csv", "sha256": sha}), encoding="utf-8")
+        "locked_dataset_path": "05_clean_locked/du_lieu.csv", "sha256": sha}), encoding="utf-8", newline="\n")
     (od / "G6A_analysis_summary.json").write_text(json.dumps(
-        {"data_lock": {"sha256": sha, "sha256_do_luc_chay": sha}}), encoding="utf-8")
+        {"data_lock": {"sha256": sha, "sha256_do_luc_chay": sha}}), encoding="utf-8", newline="\n")
     return tep
 
 
@@ -122,7 +122,7 @@ def test_nguon_that_do_khi_doi_ca_du_lieu_lan_manifest_ma_ket_qua_cu(tmp_path):
     man = tmp_path / "exports" / TKD.STUDY / "DATA_LOCK_manifest.json"
     m = json.loads(man.read_text(encoding="utf-8"))
     m["sha256"] = hashlib.sha256(moi).hexdigest()  # sửa cả manifest cho khớp — kết quả G6 vẫn từ bản cũ
-    man.write_text(json.dumps(m), encoding="utf-8")
+    man.write_text(json.dumps(m), encoding="utf-8", newline="\n")
     kp = KD._khoa_phan_tich_that(TKD.STUDY, tmp_path)
     assert kp["chan"] == []
     assert KD.dieu_kien_phan_tich(kp)["tt"] == KD.DO  # G6-AUTO-14 bắt: tóm tắt ghi sha bản cũ

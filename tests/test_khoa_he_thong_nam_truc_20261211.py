@@ -310,7 +310,7 @@ def _co(tmp_path, thay=None):
     for cu, moi in (thay or {}).items():
         assert src.count(cu) == 1
         src = src.replace(cu, moi)
-    (d / "feature_flags.py").write_text(src, encoding="utf-8")
+    (d / "feature_flags.py").write_text(src, encoding="utf-8", newline="\n")
     return tmp_path
 
 
