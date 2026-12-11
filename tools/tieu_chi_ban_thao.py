@@ -254,6 +254,11 @@ CHUAN_BAN_THAO: Dict[str, str] = {"SPIRIT 2025": "CONSORT 2025", "PRISMA-P 2015"
                                   "SPENT 2019": "CENT 2015",
                                   # 08/12/2026: phần mở rộng AI của thử nghiệm — đề cương SPIRIT-AI, bài báo CONSORT-AI
                                   "SPIRIT-AI 2020": "CONSORT-AI 2020"}
+#: 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): chuẩn BÀI BÁO của biến thể THAY chuẩn bài báo của mã chuỗi —
+#: PRISMA-ScR 2018 là phần mở rộng của PRISMA dành riêng cho tổng quan phạm vi (Tricco 2018, PMID 30178033: 20 mục bắt
+#: buộc + 2 tuỳ chọn, bỏ các mục nguy cơ sai lệch/tổng hợp hiệu ứng/mức chắc chắn của PRISMA). Chấm cả PRISMA 2020 là
+#: đòi bài lập bản đồ báo cáo RoB, GRADE và gộp. Đề cương (K17) GIỮ PRISMA-P 2015 cộng PRISMA-ScR (mục kế hoạch).
+THAY_BAI_BAO_BOI_BIEN_THE: Dict[str, Tuple[str, ...]] = {"PRISMA-ScR 2018": ("PRISMA 2020",)}
 NGUON_CHUAN_BAN_THAO: Dict[str, str] = {
     "CONSORT 2025": "Hopewell S et al. PLoS Med 2025;22(4):e1004587 (PMID 40228477; CC BY 4.0); cùng bản BMJ "
                     "2025;389:e081123 (PMID 40228833)",
@@ -1361,6 +1366,8 @@ _CONSORT: Dict[str, tuple] = {
 _DON_VI_SW = (r"(điều kiện|trình tự) (can thiệp|chứng)|(mỗi|từng|theo) (điều kiện|trình tự)|"
               r"each (treatment )?condition|allocated sequence")
 _DON_VI_BC_NEN = r"(theo|mỗi|từng) trình tự|trình tự (can thiệp|chứng)|by sequence"
+_DON_VI_N1 = (r"ghi danh|(tuyển|đưa|ghi tên) vào loạt (các )?thử nghiệm N[\s-]?of[\s-]?1|enrolled")
+_DON_VI_N1_NEN = r"người tham gia (của )?(cả )?loạt (các )?thử nghiệm N[\s-]?of[\s-]?1"
 _CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
     "stepped_wedge": {
         "22a": ("Theo từng điều kiện hoặc trình tự được phân bổ (CONSORT-SW 2018 mục 13a): số được phân bổ, nhận điều "
@@ -1378,6 +1385,18 @@ _CONSORT_BIEN_THE: Dict[str, Dict[str, tuple]] = {
                 {"theo từng nhóm": _y("theo từng trình tự và giai đoạn", TC.TRINH_TU_VA_GIAI_DOAN)}),
         "25": ("Có bảng đặc điểm nền theo trình tự (CONSORT crossover 2019 mục 15).",
                {"theo nhóm": _y("theo trình tự", _DON_VI_BC_NEN)}),
+    },
+    # 11/12/2026 (YC-06, trọn vòng loạt N-of-1): bảng kiểm CENT 2015 (CC BY 4.0, consort-spirit.org — đọc 11/12/2026)
+    # thay mục 13a bằng 13a.1 (số và trình tự giai đoạn hoàn thành) và 13a.2 «For series»: số người được ghi danh,
+    # được phân bổ can thiệp và được phân tích kết cục chính — KHÔNG «for each group»; mục 15 giữ nguyên (chỉ dấu †
+    # về thông tin định danh) nhưng mọi người tham gia nhận MỌI can thiệp ⇒ quần thể nền là cả loạt (không có nhóm).
+    "n_of_1": {
+        "22a": ("Cho cả loạt (CENT 2015 mục 13a.2): số người được ghi danh, được phân bổ can thiệp và được phân tích "
+                "kết cục chính.",
+                {"theo từng nhóm": _y("cho cả loạt thử nghiệm N-of-1 (số người được ghi danh)", _DON_VI_N1)}),
+        "25": ("Có bảng đặc điểm nền của người tham gia loạt thử nghiệm N-of-1 (CONSORT mục 15 giữ nguyên trong CENT "
+               "2015; mọi người nhận mọi can thiệp).",
+               {"theo nhóm": _y("của người tham gia cả loạt", _DON_VI_N1_NEN)}),
     },
 }
 
@@ -1733,6 +1752,51 @@ def sang_ban_thao(muc: MucKiem, thiet_ke: str) -> Optional[MucKiem]:
                    yeu_to=tuple(_thay_mau(replace(y, khi=_pham_vi(y.khi, phan))) for y in muc.yeu_to))
 
 
+#: PRISMA-ScR 2018 (Tricco 2018, PMID 30178033) đánh số theo PRISMA 2009, bỏ mục 13, 15, 16, 22, 23 — 22 mục. Bảng tiêu
+#: chí K17 chỉ có mười một mục KHÁC PRISMA (1–4, 10, 12, 14, 17, 18, 21, 27). 11/12/2026 (YC-06): khi PRISMA-ScR
+#: THAY PRISMA 2020 cho bài báo tổng quan phạm vi, các mục giữ nội dung PRISMA (đăng ký, tiêu chí chọn, nguồn, chiến
+#: lược tìm, sàng lọc, biến trích, hạn chế, kết luận) không còn ai chấm — nay mượn tiêu chí bản thảo của mục PRISMA 2020
+#: cùng nội dung (Page 2021, PMID 33782057), bỏ yếu tố riêng của tổng hợp định lượng. {mã ScR: (mã PRISMA 2020, yếu tố
+#: bỏ)}
+_SCR_MUON_PRISMA_2020: Dict[str, Tuple[str, Tuple[str, ...]]] = {
+    "5a": ("24a", ()), "5b": ("24b", ()), "6": ("5", ("cách nhóm nghiên cứu cho tổng hợp",)), "7": ("6", ()),
+    "8": ("7", ()), "9": ("8", ()), "11": ("10b", ()), "25": ("23c", ()), "26": ("23d", ())}
+#: mục ScR không có đối ứng PRISMA 2020 dùng được: 19 (đánh giá phê bình trong từng nguồn — TUỲ CHỌN, chỉ áp khi tổng
+#: quan có đánh giá; khi áp thì Kết quả phải có KẾT QUẢ đánh giá gắn với từng nguồn, không chỉ câu phương pháp), 20 (dữ
+#: liệu đã lập bản đồ của từng nguồn), 24 (tóm tắt chứng cứ gắn câu hỏi và mục tiêu)
+_SCR_RIENG_BAN_THAO: Dict[str, tuple] = {
+    "19": (("ket_qua",), "Critical appraisal within sources of evidence",
+           "Nếu có đánh giá phê bình (mục tuỳ chọn), trình bày kết quả đánh giá của từng nguồn.",
+           (_y("kết quả đánh giá phê bình của từng nguồn",
+               r"(đánh giá phê bình|chất lượng phương pháp|nguy cơ sai lệch)[^.]{0,200}(từng|mỗi) nguồn|(từng|mỗi) "
+               r"nguồn[^.]{0,200}(đánh giá phê bình|chất lượng phương pháp|nguy cơ sai lệch)"),),
+           r"(?<!không )(?<!không thực hiện )(?<!không tiến hành )đánh giá phê bình (từng|các|mỗi) nguồn (bằng|theo|"
+           r"dùng)", "tổng quan không đánh giá phê bình từng nguồn (mục tuỳ chọn của PRISMA-ScR)"),
+    "20": (("ket_qua",), "Results of individual sources of evidence",
+           "Với từng nguồn, trình bày dữ liệu đã lập bản đồ liên quan câu hỏi và mục tiêu của tổng quan.",
+           (_y("dữ liệu lập bản đồ của từng nguồn", r"(từng|mỗi) nguồn[^.]{0,200}(lập bản đồ|đặc điểm)|(lập bản đồ|đặc "
+                                                   r"điểm)[^.]{0,200}(từng|mỗi) nguồn"),), None, ""),
+    "24": (("ban_luan",), "Summary of evidence",
+           "Tóm tắt kết quả chính (khái niệm, loại chứng cứ có sẵn), gắn với câu hỏi và mục tiêu của tổng quan.",
+           (_y("kết quả chính gắn câu hỏi/mục tiêu", TC._cung_cau(r"kết quả|phát hiện|bản đồ (chứng cứ|bằng chứng)",
+                                                                  r"câu hỏi|mục tiêu", 200)),), None, ""),
+}
+
+
+def _muc_prisma_scr_chung() -> List[MucKiem]:
+    """Mục bản thảo PRISMA-ScR 2018 giữ nội dung PRISMA hoặc không có trong bảng K17 (`_SCR_MUON_PRISMA_2020`,
+    `_SCR_RIENG_BAN_THAO`) — cùng mười một mục riêng của K17 thành đủ 22 mục."""
+    p20 = {m.ma: m for m in _muc_prisma()}
+    ra = [replace(p20[goc], chuan="PRISMA-ScR 2018", ma=ma, nguyen_van=None,
+                  yeu_to=tuple(y for y in p20[goc].yeu_to if y.ten not in bo))
+          for ma, (goc, bo) in _SCR_MUON_PRISMA_2020.items()]
+    for ma, (phan, chu_de, tieu_chi, yeu_to, khi, ly_do) in _SCR_RIENG_BAN_THAO.items():
+        ra.append(MucKiem("PRISMA-ScR 2018", ma, chu_de, None, tieu_chi, phan,
+                          tuple(replace(y, khi=_pham_vi(y.khi, phan)) for y in yeu_to), "bat_buoc",
+                          _pham_vi(khi, phan), ly_do))
+    return ra
+
+
 def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str, bien_the: Optional[str] = None) -> Optional[List[MucKiem]]:
     """Mục kiểm bản thảo của một chuẩn; None khi chuẩn chưa có tiêu chí tự động. `bien_the`: đơn vị so sánh của biến
     thể cho CONSORT 2025 22a/25 (`_CONSORT_BIEN_THE`)."""
@@ -1743,7 +1807,10 @@ def danh_sach_muc_ban_thao(chuan: str, thiet_ke: str, bien_the: Optional[str] = 
     goc = K.danh_sach_muc(chuan, thiet_ke)
     if goc is None:
         return None
-    return [m for m in (sang_ban_thao(x, thiet_ke) for x in goc) if m is not None]
+    ra = [m for m in (sang_ban_thao(x, thiet_ke) for x in goc) if m is not None]
+    if chuan == "PRISMA-ScR 2018":
+        ra = sorted(ra + _muc_prisma_scr_chung(), key=lambda m: (int(re.match(r"\d+", m.ma).group()), m.ma))
+    return ra
 
 
 def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None,
@@ -1770,7 +1837,8 @@ def chuan_ap_dung_ban_thao(thiet_ke: str, md: str, bt: Optional[BanThao] = None,
         if moi and moi in {c for c, _ in ra}:
             continue  # chuẩn bài báo đã có (vd n_of_1 khai CENT 2015 lẫn SPENT 2019) — không chấm hai lần
         ra.append((moi, f"{ly_do} — bài báo dùng {moi} thay {ten}") if moi else (ten, ly_do))
-    return ra
+    bi_thay = {x for c, _ in ra for x in THAY_BAI_BAO_BOI_BIEN_THE.get(c, ())}
+    return [(c, ly) for c, ly in ra if c not in bi_thay]
 
 
 def co_so_lieu_tu_dong(md: str) -> bool:
@@ -1825,7 +1893,8 @@ def doi_chieu_giao_thuc(md: str, thiet_ke: str, nghiem: bool = False,
             chua_do.append((chuan, _ly_do_chua_do(chuan, bien_the, "theo mục")))
             continue
         for m in goc:
-            ket_qua.append(K.cham_muc(sang_giao_thuc(m, thiet_ke), bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi,
+            ket_qua.append(K.khong_ap_dung_theo_bien_the(m, bien_the) or
+                           K.cham_muc(sang_giao_thuc(m, thiet_ke), bt.md_sach, bt.cac_phan, khoi_fn=bt.khoi,
                                       co_so_lieu=nghiem))
     thieu = [x for x in thieu_cau_truc(bt, "", co_so_lieu=False) if "Kết quả" not in x]
     return {"che_do": "giao_thuc", "co_so_lieu": nghiem, "chuan": ap_dung, "ket_qua": ket_qua, "chua_do": chua_do,

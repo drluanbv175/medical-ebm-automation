@@ -47,6 +47,11 @@ import vn_prose_style as _VNSTYLE  # noqa: E402  (chuẩn hoá văn phong artifa
 # run_g3_auto.py::N_NOT_APPLICABLE_DESIGNS — sửa 1 nơi phải sửa cả 2 (2 file
 # độc lập, không cross-import CLI script khác để tránh side-effect).
 N_NOT_APPLICABLE_DESIGNS = {"sr_ma", "prediction", "qualitative"}
+#: 11/12/2026: hai câu khuôn SAP của mã chuỗi sr_ma (phân tích gộp) — biến thể không gộp thay qua sổ biến thể
+_TUONG_TAC_SR = "kiểm định khác biệt giữa phân nhóm (Q giữa nhóm) hoặc meta-regression khi đủ nghiên cứu"
+_PHAN_MEM_SR = ("Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`) cho gộp hiệu ứng "
+                "ngẫu nhiên và cố định, kiểm định bất đối xứng và phân nhóm; R ≥ 4.3 (metafor) chạy lại độc lập cùng "
+                "phép tính để kiểm tra chéo trước khi báo cáo; phiên bản thực chạy ghi trong nhật ký phân tích")
 
 
 def chuoi_muc_bat_buoc(design_code) -> str:
@@ -654,7 +659,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     # THÊM 2026-07-19 (audit vòng 3, D1): sr_ma/prediction/qualitative — n_adjusted=0 CÓ CHỦ ĐÍCH (không dùng power);
     # N thật (nếu bác sĩ chốt qua --confirmed-n) đã được main() gán vào n_adjusted trước khi gọi.
     n_not_applicable = design_code in N_NOT_APPLICABLE_DESIGNS and not n_adjusted
-    n_na_note = f"N/A — {design_code} không dùng power (xem A4)"
+    _kcm = BT.ly_do_khong_co_mau(hon_hop) if n_not_applicable else None
+    n_na_note = (f"{_kcm.rstrip('.')} (xem A4)" if _kcm
+                 else f"N/A — {design_code} không dùng power (xem A4)")
     effect_size_not_applicable = design_code in N_NOT_APPLICABLE_DESIGNS
     precision = g3.get("precision")
     do_tin_cay = _phan_tram(1 - float(alpha)) if alpha is not None else "[CẦN từ G3]"
@@ -795,33 +802,38 @@ def generate(study, topic, design_code, design_primary, reporting_std,
         # «Multiple Imputation (MI, m=20)», «±1 SD», «Complete case vs MI», «mice» — vô nghĩa cho phân tích gộp và
         # chảy thẳng vào đề cương G10 thành kế hoạch gán đa trị cho dữ liệu cấp nghiên cứu.
         sap_sections_5_to_9 = [
-            "### §5 TỔNG HỢP ĐỊNH LƯỢNG (thay Phân tích đa biến — gộp ở cấp nghiên cứu)",
+            # 11/12/2026 (YC-06): biến thể không gộp (tổng quan phạm vi) thay CẢ khối §5 khuôn phân tích gộp
+            (BT.sap_g4(hon_hop, "tieu_de_5_sr")
+             or "### §5 TỔNG HỢP ĐỊNH LƯỢNG (thay Phân tích đa biến — gộp ở cấp nghiên cứu)"),
             "",
-            "- **Thước đo hiệu ứng:** [CẦN THỐNG KÊ VIÊN — RR/OR/HR cho kết cục nhị phân/sống còn; MD/SMD cho liên "
-            "tục]  ",
-            "- **Mô hình gộp:** hiệu ứng ngẫu nhiên (REML hoặc DerSimonian–Laird) là chính; hiệu ứng cố định ở độ "
-            "nhạy  ",
-            "- **Không đồng nhất:** I², τ², kiểm định Q và khoảng dự báo 95%  ",
-            "- **Sai lệch công bố / hiệu ứng nghiên cứu nhỏ:** biểu đồ phễu + kiểm định Egger khi ≥ 10 nghiên cứu  ",
-            "- **Mức chắc chắn:** GRADE cho từng kết cục (bảng tóm tắt phát hiện)  ",
-            # 22/11/2026 (PRISMA-P 2015 mục 15a, 15d): tiêu chí quyết định gộp định lượng và cách tổng hợp khi không
-            # gộp được là quyết định của thống kê viên — khoá cùng kế hoạch tổng hợp, không để máy đặt sẵn
-            "- **Điều kiện gộp định lượng:** [CẦN THỐNG KÊ VIÊN — chỉ gộp khi nào: số nghiên cứu tối thiểu, mức tương "
-            "đồng lâm sàng và phương pháp]  ",
-            "- **Tổng hợp khi không gộp được:** [CẦN THỐNG KÊ VIÊN — tổng hợp mô tả theo SWiM: nhóm nghiên cứu, thước đo "
-            "chuẩn hoá, cách trình bày]  ",
+            *(BT.sap_g4(hon_hop, "tong_hop_sr") or [
+                "- **Thước đo hiệu ứng:** [CẦN THỐNG KÊ VIÊN — RR/OR/HR cho kết cục nhị phân/sống còn; MD/SMD cho liên "
+                "tục]  ",
+                "- **Mô hình gộp:** hiệu ứng ngẫu nhiên (REML hoặc DerSimonian–Laird) là chính; hiệu ứng cố định ở độ "
+                "nhạy  ",
+                "- **Không đồng nhất:** I², τ², kiểm định Q và khoảng dự báo 95%  ",
+                "- **Sai lệch công bố / hiệu ứng nghiên cứu nhỏ:** biểu đồ phễu + kiểm định Egger khi ≥ 10 nghiên cứu  ",
+                "- **Mức chắc chắn:** GRADE cho từng kết cục (bảng tóm tắt phát hiện)  ",
+                # 22/11/2026 (PRISMA-P 2015 mục 15a, 15d): tiêu chí quyết định gộp định lượng và cách tổng hợp khi không
+                # gộp được là quyết định của thống kê viên — khoá cùng kế hoạch tổng hợp, không để máy đặt sẵn
+                "- **Điều kiện gộp định lượng:** [CẦN THỐNG KÊ VIÊN — chỉ gộp khi nào: số nghiên cứu tối thiểu, mức tương "
+                "đồng lâm sàng và phương pháp]  ",
+                "- **Tổng hợp khi không gộp được:** [CẦN THỐNG KÊ VIÊN — tổng hợp mô tả theo SWiM: nhóm nghiên cứu, thước đo "
+                "chuẩn hoá, cách trình bày]  ",
+            ]),
             "",
-            "### §6 DỮ LIỆU THIẾU CẤP NGHIÊN CỨU (thay Dữ liệu thiếu cá thể — không gán đa trị)",
+            (BT.sap_g4(hon_hop, "tieu_de_6_sr")
+             or "### §6 DỮ LIỆU THIẾU CẤP NGHIÊN CỨU (thay Dữ liệu thiếu cá thể — không gán đa trị)"),
             "",
-            "- **Chiến lược:** liên hệ tác giả xin dữ liệu thiếu; nghiên cứu không đủ dữ liệu kết cục được ghi lại và "
-            "không đưa vào gộp (phân tích trên dữ liệu có sẵn)  ",
-            "- **Giả định:** dữ liệu thiếu cấp nghiên cứu không liên quan kết quả — kiểm bằng phân tích độ nhạy  ",
+            *([f"- **Chiến lược:** {thieu_bt[0]}  ", f"- **Giả định:** {thieu_bt[1]}  "] if thieu_bt else [
+                "- **Chiến lược:** liên hệ tác giả xin dữ liệu thiếu; nghiên cứu không đủ dữ liệu kết cục được ghi lại "
+                "và không đưa vào gộp (phân tích trên dữ liệu có sẵn)  ",
+                "- **Giả định:** dữ liệu thiếu cấp nghiên cứu không liên quan kết quả — kiểm bằng phân tích độ nhạy  "]),
             "",
             "### §7 PHÂN NHÓM (Subgroup / meta-regression)",
             "",
             "- **Nhóm nhỏ tiền định:** [CẦN BÁC SĨ — phải ghi TRƯỚC khi xem dữ liệu]  ",
-            "- **Kiểm định tương tác:** kiểm định khác biệt giữa phân nhóm (Q giữa nhóm) hoặc meta-regression khi đủ "
-            "nghiên cứu  ",
+            f"- **Kiểm định tương tác:** {BT.tuong_tac_sap7(hon_hop) or _TUONG_TAC_SR}  ",
             "- **Cảnh báo:** Phân tích nhóm nhỏ chỉ diễn giải thăm dò  ",
             "",
             "### §8 ĐA SO SÁNH",
@@ -831,7 +843,10 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "",
             "### §9 PHÂN TÍCH ĐỘ NHẠY",
             "",
-            "- Hiệu ứng cố định so với hiệu ứng ngẫu nhiên  ",
+            # biến thể không gộp: không có «cố định vs ngẫu nhiên» (do_nhay_sr = ()) — chỉ kịch bản người khai
+            *(f"- {x}  " for x in (BT.sap_g4(hon_hop, "do_nhay_sr")
+                                   if BT.sap_g4(hon_hop, "do_nhay_sr") is not None
+                                   else ("Hiệu ứng cố định so với hiệu ứng ngẫu nhiên",))),
             "- [CẦN BÁC SĨ thêm kịch bản cụ thể]  ",
             "",
         ]
@@ -840,11 +855,8 @@ def generate(study, topic, design_code, design_primary, reporting_std,
             "",
             # 02/12/2026 (TN-TT-08): G6 gộp bằng Python (`phan_tich_thiet_ke_dac_thu.py`, DerSimonian–Laird + cố định,
             # Egger, phân nhóm); R metafor chỉ chạy lại để KIỂM CHÉO. Ô cũ mời khai «R/Stata/RevMan» — phần mềm hệ
-            # không chạy — nên câu khai đúng động cơ thật, không để trống.
-            "- **Phần mềm:** Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`) cho "
-            "gộp hiệu ứng ngẫu nhiên và cố định, kiểm định bất đối xứng và phân nhóm; R ≥ 4.3 (metafor) chạy lại "
-            "độc lập cùng phép tính để kiểm tra chéo trước khi báo cáo; phiên bản thực chạy ghi trong nhật ký phân "
-            "tích  ",
+            # không chạy — nên câu khai đúng động cơ thật, không để trống. 11/12/2026: biến thể khai động cơ riêng.
+            f"- **Phần mềm:** {BT.sap_g4(hon_hop, 'phan_mem') or _PHAN_MEM_SR}  ",
             "- **Packages:** [CẦN — metafor, meta...]  ",
             "- **Random seed:** [CẦN BÁC SĨ ẤN ĐỊNH — ví dụ: set.seed(2026); cần cho bootstrap/hoán vị/Bayes của phân "
             "tích gộp]  ",
@@ -1084,7 +1096,9 @@ def generate(study, topic, design_code, design_primary, reporting_std,
     if g3.get("population_n") is not None:
         muc_12.append(f"- **Quần thể hữu hạn (FPC):** N = {_n(g3.get('population_n'))}  ")
 
-    dong_co_mau_cc = (f"║ Cỡ mẫu   : {n_na_note:<49} ║" if n_not_applicable else
+    # khung chứng chỉ rộng cố định ⇒ lý do dài của biến thể chỉ in bản gọn (đủ ở §1/§12)
+    _na_cc = "Không tính cỡ mẫu (biến thể — xem A4)" if _kcm else n_na_note
+    dong_co_mau_cc = (f"║ Cỡ mẫu   : {_na_cc:<49} ║" if n_not_applicable else
                       (f"║ Cỡ mẫu   : N = {_n(n_adjusted):<45} ║" if n_adjusted
                        else "║ Cỡ mẫu   : [CẦN từ G3]                                      ║"))
     def _o_khung(nhan, gia_tri):
@@ -1285,7 +1299,9 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
 
     sap = DTT.thay_dong_chung(sap, khung.get("dinh_nghia_thay_the") or [], co_ma_tran=bool(khung.get("co_ma_tran_g3")))
     if design_code == "rct":  # CONSORT: quần thể theo đề cương định trước bằng biến tuân thủ của ma trận G3
-        sap = DTT.chen_theo_de_cuong(sap, khung.get("tuan_thu_de_cuong"), hypothesis_type)
+        sap = DTT.chen_theo_de_cuong(sap, khung.get("tuan_thu_de_cuong"), hypothesis_type,
+                                     *(("quần thể phân tích chính ở §4",) if khung.get("quan_the_phan_tich_bien_the")
+                                       else ()))
     thay = {}
     if khung.get("tieu_chi_nhan"):
         thay["- **Tiêu chí nhận:** [CẦN BÁC SĨ ĐIỀN — từ đề cương]  "] = (
@@ -1333,8 +1349,12 @@ def _dien_khung(sap: str, khung, design_code, hypothesis_type: str = "superiorit
             f"- **Tiêu chí ngừng/đổi can thiệp cho MỘT người tham gia:** {khung['ngung_mot_nguoi']}{nhan}  ")
     # quần thể phân tích CHÍNH suy từ chiến lược biến cố xen ngang của estimand G1 (treatment-policy ⇒ ITT)
     if khung.get("itt_tu_estimand"):
+        # 11/12/2026 (YC-06): biến thể không có nhóm (loạt N-of-1) khai câu quần thể riêng — «phân tích theo nhóm được
+        # phân bổ» sai sự thật cấu trúc
+        qt_bt = khung.get("quan_the_phan_tich_bien_the")
         thay["- **Quần thể phân tích CHÍNH:** [CẦN THỐNG KÊ VIÊN/PI CHỐT — phải khớp chiến lược biến cố xen ngang của "
              "estimand (vd treatment-policy ⇒ ITT); quần thể khác (vd per-protocol) chỉ là phân tích độ nhạy ở §9]  "] = (
+            f"- **Quần thể phân tích CHÍNH:** {qt_bt}{nhan}  " if qt_bt else
             "- **Quần thể phân tích CHÍNH:** ITT — mọi người được ngẫu nhiên hoá, phân tích theo nhóm được phân bổ "
             "(suy từ chiến lược treatment-policy của estimand G1); per-protocol chỉ là phân tích độ nhạy ở §9"
             f"{nhan}  ")
@@ -1369,7 +1389,10 @@ _NHAN_VAI_TRO_CAU_TRUC = (("cum", "biến cụm"), ("thoi_gian", "biến thời 
                           ("giai_doan", "biến thiết kế Simon (1/2)"),
                           # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — cột ghép cặp của thống kê tóm tắt
                           ("ma_bien_the", "biến định danh SNP"), ("sai_so_phoi_nhiem", "sai số chuẩn của β SNP–phơi nhiễm"),
-                          ("sai_so_ket_cuc", "sai số chuẩn của β SNP–kết cục"))
+                          # 11/12/2026 (YC-06, gộp mạng lưới): vai «sai_so_ket_cuc» dùng chung cho MR (SE của β SNP–kết
+                          # cục) và gộp mạng lưới (SE của log HR) ⇒ nhãn nói đúng vai, khái niệm trong ngoặc nói đúng cột;
+                          # nhãn cũ «β SNP–kết cục» in vào SAP/đề cương của mạng lưới là chữ của thiết kế khác
+                          ("sai_so_ket_cuc", "sai số chuẩn của kết cục chính"))
 
 
 def _them_bien_vai_tro(sap: str, khung) -> str:
@@ -1425,6 +1448,16 @@ def _them_bien_ton_hai(sap: str, khung, chua_nhac) -> str:
             "mục tiêu–biến)*  \n\n" + sap[m4.start():])
 
 
+def _quan_the_phan_tich_bien_the(meta) -> str:
+    """Câu «Quần thể phân tích CHÍNH» riêng của biến thể thiết kế (`sap_g4.quan_the_phan_tich`); không có ⇒ ""."""
+    try:
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415
+    except Exception:  # noqa: BLE001 — thiếu mô-đun ⇒ khuôn của mã chuỗi
+        return ""
+    v = BTTK.sap_g4(meta, "quan_the_phan_tich")
+    return str(v).strip() if v else ""
+
+
 def _khung_sap(out, meta):
     """Khung đề tài cho SAP: G1/G0 đã chốt (khung_de_tai) + ma trận mục tiêu–biến ĐẠT (ma_tran_muc_tieu_bien)."""
     try:
@@ -1447,6 +1480,7 @@ def _khung_sap(out, meta):
         # 23/11/2026: danh sách G1 ĐÃ CHỐT nguyên dạng (định tính quyết câu hỏi/chủ đề phụ theo G1, không lùi về G0)
         "ket_cuc_phu_g1": g1.get("secondary_outcomes") if isinstance(g1.get("secondary_outcomes"), list) else None,
         "ngung_mot_nguoi": g1.get("stopping_rescue_rules"),
+        "quan_the_phan_tich_bien_the": _quan_the_phan_tich_bien_the(meta),
         "itt_tu_estimand": bool(re.search(r"treatment[\s-]*policy", str(
             ((g1.get("estimand") or {}) if isinstance(g1.get("estimand"), dict) else {}).get(
                 "intercurrent_events_strategy") or ""), re.I)),
@@ -1644,7 +1678,12 @@ def main():
     # SỬA: trước đây N=0 (G3 chưa chạy/chưa tính được) vẫn cho SAP hoàn tất
     # với guardrail PASS im lặng — một SAP không có cỡ mẫu là vô nghĩa để
     # khóa. Nay hard-stop, không ghi artifact/checkpoint nào khi thiếu N thật.
-    if not g3 or n_adjusted <= 0:
+    # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): biến thể mà sổ biến thể khai KHÔNG có cỡ mẫu (không gộp hiệu
+    # ứng — `bien_the_thiet_ke.ly_do_khong_co_mau`) thì N=0 là CHỦ ĐÍCH, không phải thiếu đầu vào: SAP in lý do thay vì
+    # DỪNG. Chỉ áp cho thiết kế không dùng power (N_NOT_APPLICABLE_DESIGNS); G3 chấm sống vẫn phải PASS ở dưới.
+    _ly_do_kcm = (BT.ly_do_khong_co_mau(GC.load_study_meta(out)) if design_code in N_NOT_APPLICABLE_DESIGNS
+                  else None)
+    if not g3 or (n_adjusted <= 0 and not _ly_do_kcm):
         # HỢP ĐỒNG DỪNG: trước đây exit 1 KHÔNG ghi checkpoint → pipeline nhầm là
         # CRASH, báo "❌ failed" trống, không remediation. Nay GHI checkpoint
         # BLOCKED + needs_input trỏ NGƯỢC về G3 (cổng chặn thật là G3 thiếu effect

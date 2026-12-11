@@ -91,6 +91,16 @@ HINH: Dict[str, tuple] = {
     "mr_forest": ("bieu_do_mr.py", "mr-forest", "MR: tỷ số Wald từng SNP + ba ước lượng gộp"),
     "mr_pheu": ("bieu_do_mr.py", "mr-pheu", "MR: phễu tỷ số Wald theo độ chính xác"),
     "mr_bo_tung": ("bieu_do_mr.py", "mr-bo-tung", "MR: IVW bỏ từng SNP"),
+    # 11/12/2026 (YC-06 — tổng quan phạm vi): bản đồ chứng cứ mô tả (PRISMA-ScR mục 21; JBI 2020)
+    "ban_do_nhom": ("bieu_do_ban_do.py", "ban-do-nhom", "bản đồ chứng cứ: tỷ lệ nguồn theo nhóm + KTC 95% Wilson"),
+    "ban_do_cheo": ("bieu_do_ban_do.py", "ban-do-cheo", "bản đồ chứng cứ: bảng chéo hai chiều, ô trống = khoảng trống"),
+    # 11/12/2026 (YC-06 — loạt N-of-1): kết quả TỪNG người + gộp (CENT 2015 mục 17a; Vohra 2015, PMID 25976398)
+    "n_cua_1_forest": ("bieu_do_n_cua_1.py", "n-cua-1-forest", "loạt N-of-1: hiệu B − A từng người + gộp (KTC 95%)"),
+    # 11/12/2026 (YC-06 — gộp mạng lưới): hình học mạng lưới (PRISMA-NMA S3) + so với tham chiếu (PRISMA-NMA mục 21)
+    "nma_mang_luoi": ("bieu_do_gop_mang_luoi.py", "nma-mang-luoi", "gộp mạng lưới: nút = can thiệp, cạnh = so sánh "
+                      "trực tiếp (độ dày theo số nghiên cứu)"),
+    "nma_forest": ("bieu_do_gop_mang_luoi.py", "nma-forest", "gộp mạng lưới: hiệu ứng ngẫu nhiên so với tham chiếu "
+                   "(KTC 95%), sắp theo P-score"),
 }
 
 # 22/11/2026 (kiểm toàn hệ 11 khâu): nhãn RCT trước ghi «CONSORT 2010 (mục 13)» — chuẩn hiện hành là CONSORT 2025
@@ -136,6 +146,12 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
     "survival": {"chuan": "STROBE/CONSORT với kết cục thời gian đến biến cố",
                  "bat_buoc": ["so_do_luong", "km"], "khuyen_nghi": ["loglog"],
                  "khi_phu_hop": {"cif": "có biến cố cạnh tranh", "forest_uoc_luong": "mô hình Cox đa biến"}},
+    # 11/12/2026 (YC-06): tổng quan phạm vi không gộp hiệu ứng, không bắt buộc đánh giá phê bình ⇒ không đòi forest/rob
+    # của mã chuỗi sr_ma; hình chính là bản đồ chứng cứ (tỷ lệ nguồn theo nhóm + KTC Wilson; bảng chéo khi có chiều 2)
+    "ban_do": {"chuan": "PRISMA-ScR 2018 (mục 17: sơ đồ luồng; Tricco 2018, PMID 30178033) · JBI 2020 (bản đồ chứng cứ "
+                        "— Peters 2020, PMID 33038124)",
+               "bat_buoc": ["so_do_luong", "ban_do_nhom"], "khuyen_nghi": [],
+               "khi_phu_hop": {"ban_do_cheo": "có chiều lập bản đồ thứ hai (bảng chéo, ô trống là khoảng trống)"}},
     # 05/12/2026 (lượt trọn vòng ITS 4): biến thể chuỗi thời gian ngắt quãng (`bien_the_thiet_ke.thiet_ke_hinh`) —
     # không có ước lượng thô/hiệu chỉnh nên không đòi forest_uoc_luong của thuần tập; hình chính là chuỗi thời gian.
     "its": {"chuan": "STROBE/RECORD (13a–b: luồng hồ sơ) · Bernal 2017, PMID 27283160 (luôn vẽ chuỗi quan sát, đường "
@@ -209,6 +225,21 @@ DANH_MUC: Dict[str, Dict[str, Any]] = {
                     "ước lượng MR) · bộ hình MR-Base (Hemani 2018, PMID 29846171)",
            "bat_buoc": ["so_do_luong", "mr_phan_tan", "mr_forest"], "khuyen_nghi": ["mr_pheu", "mr_bo_tung"],
            "khi_phu_hop": {}},
+    # 11/12/2026 (YC-06 — loạt thử nghiệm N-of-1, biến thể n_of_1 của `bien_the_thiet_ke`): CENT 2015 mục 13 (luồng
+    # người tham gia qua TỪNG CHU KỲ — số bắt đầu, ngừng kèm lý do, hoàn thành) ⇒ sơ đồ luồng; mục 17a (kết quả TỪNG
+    # người kèm độ chính xác, và của nhóm khi gộp) ⇒ biểu đồ rừng hiệu B − A từng người + hiệu gộp (Vohra 2015, PMID
+    # 25976398; mô hình hai tầng Jiang 2025, PMID 40690192). Một trục: mọi người nhận CẢ HAI điều trị.
+    "n_cua_1": {"chuan": "CENT 2015 (mục 13: luồng người tham gia qua từng chu kỳ; mục 17a: kết quả từng người và gộp "
+                         "kèm độ chính xác — Vohra 2015, PMID 25976398)",
+                "bat_buoc": ["so_do_luong", "n_cua_1_forest"], "khuyen_nghi": [], "khi_phu_hop": {}},
+    # 11/12/2026 (YC-06 — gộp mạng lưới, biến thể network_meta_analysis của `bien_the_thiet_ke`): PRISMA-NMA 2015
+    # (Hutton 2015, PMID 26030634) mục 17 (sơ đồ luồng chọn nghiên cứu — cùng các hộp PRISMA), S3 (trình bày hình học
+    # mạng lưới) và 21 (kết quả tổng hợp kèm độ tin cậy). Nguy cơ sai lệch từng nghiên cứu (mục 19) là hình bắt buộc như
+    # tổng quan gộp cặp đôi khi bộ trích xuất có cột RoB.
+    "gop_mang_luoi": {"chuan": "PRISMA-NMA 2015 (mục 17: sơ đồ luồng; S3: hình học mạng lưới; 21: kết quả so với tham "
+                               "chiếu kèm KTC — Hutton 2015, PMID 26030634)",
+                      "bat_buoc": ["so_do_luong", "nma_mang_luoi", "nma_forest", "rob"], "khuyen_nghi": [],
+                      "khi_phu_hop": {}},
     "instrument": {"chuan": "COSMIN (kiểm định công cụ đo lường)",
                    "bat_buoc": ["scree", "he_so_tai"], "khuyen_nghi": ["likert", "tuong_quan"],
                    "khi_phu_hop": {"so_do_cfa": "có phân tích nhân tố khẳng định (CFA)",
@@ -287,6 +318,20 @@ MAU_SO_DO_LUONG: Dict[str, List[Tuple[str, str, str, str]]] = {
 }
 
 MAU_SO_DO_LUONG["dta_ma"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-DTA dùng cùng các hộp PRISMA 2020
+# 11/12/2026 (YC-06, trọn vòng tổng quan phạm vi): PRISMA-ScR 2018 mục 17 (Tricco 2018, PMID 30178033) — cùng các bước
+# tìm → sàng lọc → đánh giá đủ tiêu chuẩn → đưa vào như PRISMA, nhưng đơn vị là NGUỒN BẰNG CHỨNG (thử nghiệm, nghiên cứu
+# quan sát, tổng quan, hướng dẫn, tài liệu xám), lý do loại theo khung PCC. Trước đây danh mục `ban_do` không có mẫu
+# ⇒ G6 không dựng sổ sàng lọc, «thiếu bắt buộc: so_do_luong» mãi mãi.
+MAU_SO_DO_LUONG["ban_do"] = [
+    ("Bản ghi xác định qua cơ sở dữ liệu và nguồn khác (gồm tài liệu xám)", "chinh", "", ""),
+    ("Loại trước sàng lọc", "loai", "", "Bản ghi trùng: ; Lý do khác: "),
+    ("Bản ghi được sàng lọc", "chinh", "", ""),
+    ("Loại khi sàng lọc tiêu đề/tóm tắt", "loai", "", ""),
+    ("Nguồn tìm toàn văn", "chinh", "", ""),
+    ("Không tìm được toàn văn", "loai", "", ""),
+    ("Nguồn đánh giá đủ tiêu chuẩn", "chinh", "", ""),
+    ("Nguồn bị loại", "loai", "", "Sai quần thể: ; Sai khái niệm: ; Sai bối cảnh: ; Không có dữ liệu cần lập bản đồ: "),
+    ("Nguồn bằng chứng đưa vào tổng quan", "chinh", "", "")]
 # 05/12/2026 (chip «Sửa nhãn sơ đồ luồng của biến thể ITS»): chuỗi thời gian ngắt quãng có khuôn RIÊNG — đơn vị của
 # chuỗi là ĐIỂM THỜI GIAN (tháng/tuần của chuỗi tổng hợp), không phải người hay hồ sơ. Trước đó ITS mượn khuôn thuần
 # tập nên sổ, hình G6 và bản thảo G7 §1 ghi «Hồ sơ trong khung chọn mẫu…» cho 48 tháng của chuỗi. Khuôn: các điểm thời
@@ -370,6 +415,25 @@ _TRUC_MR = [("Biến thể đạt ngưỡng toàn hệ gen (p < 5 × 10⁻⁸) �
              "Không có trong GWAS kết cục: ; Palindrome không xác định được mạch: "),
             ("SNP đưa vào phân tích chính", "chinh", "", "")]
 MAU_SO_DO_LUONG["mr"] = _TRUC_MR
+# 11/12/2026 (YC-06 — loạt thử nghiệm N-of-1): CENT 2015 mục 13 — MỘT trục (mọi người nhận cả A lẫn B theo thứ tự
+# ngẫu nhiên trong từng cặp chu kỳ). Người ngừng trước khi hoàn thành mọi chu kỳ không có đủ hiệu của các chu kỳ ⇒ hộp
+# «Loại khỏi phân tích» (phân tích chính là complete case trên mọi chu kỳ — `mo_hinh_n_cua_1`); hộp cuối = số người
+# phân tích của G6 (`n_total` của lượt n_cua_1).
+_LY_DO_NGUNG_N1 = "Mất liên lạc: ; Rút đồng ý: ; Biến cố bất lợi: ; Lý do khác: "
+_TRUC_N1 = MAU_SO_DO_LUONG["rct"][:2] + [
+    ("Tuyển vào loạt thử nghiệm N-of-1 (thứ tự A/B ngẫu nhiên trong từng chu kỳ)", "chinh", "", ""),
+    ("Không bắt đầu chu kỳ đầu tiên", "loai", "", "Từ chối can thiệp: ; Lý do khác: "),
+    ("Bắt đầu chu kỳ đầu tiên", "chinh", "", ""),
+    # 11/12/2026 (YC-06, CENT 2015 mục 13c «… with reasons, and period in which this occurred»): hộp ngừng tách theo
+    # chu kỳ xảy ra — chu kỳ đầu tiên / các chu kỳ sau (số chu kỳ khác nhau giữa đề tài ⇒ hai mốc chung cho mọi k ≥ 2)
+    ("Ngừng trong chu kỳ đầu tiên (mất theo dõi hoặc rút)", "loai", "", _LY_DO_NGUNG_N1),
+    ("Hoàn thành chu kỳ đầu tiên", "chinh", "", ""),
+    ("Ngừng ở các chu kỳ sau, trước khi hoàn thành mọi chu kỳ đã định", "loai", "", _LY_DO_NGUNG_N1),
+    ("Hoàn thành mọi chu kỳ đã định", "chinh", "", ""),
+    ("Loại khỏi phân tích (thiếu kết cục ở ≥ 1 chu kỳ)", "loai", "", "Thiếu lần đo kết cục: "),
+    ("Đưa vào phân tích (từng người và gộp)", "chinh", "", "")]
+MAU_SO_DO_LUONG["n_cua_1"] = _TRUC_N1
+MAU_SO_DO_LUONG["gop_mang_luoi"] = MAU_SO_DO_LUONG["sr_ma"]   # PRISMA-NMA mục 17 dùng cùng các hộp PRISMA
 MAU_SO_DO_LUONG_HAI_MAU: Dict[str, List[Tuple[str, str, str, str]]] = {"truoc_sau": [
     x for nh in ("Thời kỳ trước", "Thời kỳ sau") for x in (
         ("Đối tượng tiềm năng được tiếp cận", "chinh", nh, ""),
@@ -462,6 +526,7 @@ MAU_SO_DO_LUONG_BIEN_THE: Dict[str, List[Tuple[str, str, str, str]]] = {
 # chung một mẫu)
 MAU_SO_DO_LUONG_BIEN_THE["mot_nhanh"] = _TRUC_MN
 MAU_SO_DO_LUONG_BIEN_THE["mr"] = _TRUC_MR
+MAU_SO_DO_LUONG_BIEN_THE["n_of_1"] = _TRUC_N1
 _HOI_CUU_RE = re.compile(r"có sẵn|hồi cứu", re.I)
 
 

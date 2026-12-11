@@ -450,8 +450,12 @@ def rut(out_dir: Path, study: str, meta: Mapping[str, Any]) -> Dict[str, Tuple[A
     if g2.get("registration_required") is False:
         dat("registration_plan", "Không bắt buộc đăng ký (PI chốt ở G2)", "G2 (registration_required)")
     elif g2.get("registration_required") is True and co_noi_dung(g2.get("registration_registry")):
-        dat("registration_plan", f"Đăng ký trên {g2['registration_registry']} trước khi tuyển người tham gia đầu tiên "
-                                 "(G2 — đã chốt)", "G2 (registration_registry)")
+        # 11/12/2026 (YC-06): tổng quan không tuyển người — mốc đăng ký là trước khi bắt đầu sàng lọc nguồn (PRISMA 2020
+        # mục 24a; PRISMA-ScR mục 5) — đề cương tổng quan phạm vi từng ghi «trước khi tuyển người tham gia đầu tiên»
+        moc = ("trước khi bắt đầu sàng lọc nguồn" if ma_thiet_ke(out_dir, meta) in ("sr_ma", "systematic_review")
+               else "trước khi tuyển người tham gia đầu tiên")
+        dat("registration_plan", f"Đăng ký trên {g2['registration_registry']} {moc} (G2 — đã chốt)",
+            "G2 (registration_registry)")
 
     # ── G5: thu thập · kiểm soát chất lượng · khử định danh · quản trị dữ liệu
     thu = qt.get("thu_thap", []) + qt.get("nhap_lieu", [])

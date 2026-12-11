@@ -77,8 +77,8 @@
    "ma": "KH-VUNG-APP-CORE",
    "chot": "[khoá hệ thống] app/core (cờ V7, policy engine) ra khỏi kiểm soát thay đổi",
    "tep": "tools/khoa_he_thong.py",
-   "cu": "\"runtime\", \"tests\", \"app/core\")",
-   "moi": "\"runtime\", \"tests\")",
+   "cu": "                               \"app/core\",\n",
+   "moi": "                               # app/core bỏ khỏi vùng khoá\n",
    "test": "tests/test_khoa_he_thong_nam_truc_20261211.py"
   }
  ]

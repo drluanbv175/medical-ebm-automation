@@ -215,6 +215,13 @@
    ],
    "source": "pubmed"
   },
+  "20213715": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "20332511": {
    "status": "ok",
    "sources_tried": [
@@ -488,7 +495,35 @@
    ],
    "source": "pubmed"
   },
+  "25976398": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26030634": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "26050253": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26053424": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26062084": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -503,6 +538,13 @@
    "source": "pubmed"
   },
   "26147376": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "26227148": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -691,6 +733,13 @@
    ],
    "source": "pubmed"
   },
+  "28882093": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "28935701": {
    "status": "ok",
    "sources_tried": [
@@ -762,6 +811,13 @@
    "source": "pubmed"
   },
   "30159775": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "30178033": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -859,7 +915,21 @@
    ],
    "source": "pubmed"
   },
+  "32107202": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
   "32188600": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "32243458": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -888,6 +958,13 @@
    "source": "pubmed"
   },
   "32877652": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "33038124": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -923,6 +1000,13 @@
    "source": "pubmed"
   },
   "33267819": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "33441402": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -1602,6 +1686,13 @@
    "source": "pubmed"
   },
   "40678972": {
+   "status": "ok",
+   "sources_tried": [
+    "pubmed"
+   ],
+   "source": "pubmed"
+  },
+  "40690192": {
    "status": "ok",
    "sources_tried": [
     "pubmed"
@@ -2630,6 +2721,25 @@
    "pages": "86",
    "pmcid": "PMC2809074"
   },
+  "20213715": {
+   "status": "resolved",
+   "title": "Checking consistency in mixed treatment comparison meta-analysis.",
+   "authors": "Dias S, Welton NJ, Caldwell DM, Ades AE",
+   "journal": "Statistics in medicine",
+   "year": "2010",
+   "doi": "10.1002/sim.3767",
+   "n_authors": 4,
+   "authors_6": [
+    "Dias S",
+    "Welton NJ",
+    "Caldwell DM",
+    "Ades AE"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "29",
+   "issue": "7-8",
+   "pages": "932-44"
+  },
   "20332511": {
    "status": "resolved",
    "title": "CONSORT 2010 explanation and elaboration: updated guidelines for reporting parallel group randomised trials.",
@@ -3331,6 +3441,50 @@
    "year": "2015",
    "doi": "10.1111/apt.13211"
   },
+  "25976398": {
+   "status": "resolved",
+   "title": "CONSORT extension for reporting N-of-1 trials (CENT) 2015 Statement.",
+   "authors": "Vohra S, Shamseer L, Sampson M, Bukutu C, Schmid CH",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2015",
+   "doi": "10.1136/bmj.h1738",
+   "n_authors": 12,
+   "authors_6": [
+    "Vohra S",
+    "Shamseer L",
+    "Sampson M",
+    "Bukutu C",
+    "Schmid CH",
+    "Tate R"
+   ],
+   "nhom_tac_gia": [
+    "CENT Group"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "350",
+   "pages": "h1738"
+  },
+  "26030634": {
+   "status": "resolved",
+   "title": "The PRISMA extension statement for reporting of systematic reviews incorporating network meta-analyses of health care interventions: checklist and explanations.",
+   "authors": "Hutton B, Salanti G, Caldwell DM, Chaimani A, Schmid CH",
+   "journal": "Annals of internal medicine",
+   "year": "2015",
+   "doi": "10.7326/M14-2385",
+   "n_authors": 17,
+   "authors_6": [
+    "Hutton B",
+    "Salanti G",
+    "Caldwell DM",
+    "Chaimani A",
+    "Schmid CH",
+    "Cameron C"
+   ],
+   "journal_abbr": "Ann Intern Med",
+   "volume": "162",
+   "issue": "11",
+   "pages": "777-84"
+  },
   "26050253": {
    "status": "resolved",
    "title": "Mendelian randomization with invalid instruments: effect estimation and bias detection through Egger regression.",
@@ -3350,6 +3504,44 @@
    "pages": "512-25",
    "pmcid": "PMC4469799"
   },
+  "26053424": {
+   "status": "resolved",
+   "title": "Network meta-analysis, electrical networks and graph theory.",
+   "authors": "Rücker G",
+   "journal": "Research synthesis methods",
+   "year": "2012",
+   "doi": "10.1002/jrsm.1058",
+   "n_authors": 1,
+   "authors_6": [
+    "Rücker G"
+   ],
+   "journal_abbr": "Res Synth Methods",
+   "volume": "3",
+   "issue": "4",
+   "pages": "312-24"
+  },
+  "26062084": {
+   "status": "resolved",
+   "title": "Consistency and inconsistency in network meta-analysis: concepts and models for multi-arm studies.",
+   "authors": "Higgins JP, Jackson D, Barrett JK, Lu G, Ades AE",
+   "journal": "Research synthesis methods",
+   "year": "2012",
+   "doi": "10.1002/jrsm.1044",
+   "n_authors": 6,
+   "authors_6": [
+    "Higgins JP",
+    "Jackson D",
+    "Barrett JK",
+    "Lu G",
+    "Ades AE",
+    "White IR"
+   ],
+   "journal_abbr": "Res Synth Methods",
+   "volume": "3",
+   "issue": "2",
+   "pages": "98-110",
+   "pmcid": "PMC4433772"
+  },
   "26118939": {
    "status": "resolved",
    "title": "Position Statement on the management of continuous subcutaneous insulin infusion (CSII): The Italian Lazio experience.",
@@ -3365,6 +3557,23 @@
    "journal": "International journal of clinical practice",
    "year": "2015",
    "doi": "10.1111/ijcp.12691"
+  },
+  "26227148": {
+   "status": "resolved",
+   "title": "Ranking treatments in frequentist network meta-analysis works without resampling methods.",
+   "authors": "Rücker G, Schwarzer G",
+   "journal": "BMC medical research methodology",
+   "year": "2015",
+   "doi": "10.1186/s12874-015-0060-8",
+   "n_authors": 2,
+   "authors_6": [
+    "Rücker G",
+    "Schwarzer G"
+   ],
+   "journal_abbr": "BMC Med Res Methodol",
+   "volume": "15",
+   "pages": "58",
+   "pmcid": "PMC4521472"
   },
   "26238958": {
    "status": "resolved",
@@ -3798,6 +4007,22 @@
    "issue": "8476",
    "pages": "307-10"
   },
+  "28882093": {
+   "status": "resolved",
+   "title": "Sample size considerations for n-of-1 trials.",
+   "authors": "Senn S",
+   "journal": "Statistical methods in medical research",
+   "year": "2019",
+   "doi": "10.1177/0962280217726801",
+   "n_authors": 1,
+   "authors_6": [
+    "Senn S"
+   ],
+   "journal_abbr": "Stat Methods Med Res",
+   "volume": "28",
+   "issue": "2",
+   "pages": "372-383"
+  },
   "28935701": {
    "status": "resolved",
    "title": "AMSTAR 2: a critical appraisal tool for systematic reviews that include randomised or non-randomised studies of healthcare interventions, or both.",
@@ -3998,6 +4223,27 @@
    "volume": "38",
    "issue": "11",
    "pages": "1999-2014"
+  },
+  "30178033": {
+   "status": "resolved",
+   "title": "PRISMA Extension for Scoping Reviews (PRISMA-ScR): Checklist and Explanation.",
+   "authors": "Tricco AC, Lillie E, Zarin W, O'Brien KK, Colquhoun H",
+   "journal": "Annals of internal medicine",
+   "year": "2018",
+   "doi": "10.7326/M18-0850",
+   "n_authors": 28,
+   "authors_6": [
+    "Tricco AC",
+    "Lillie E",
+    "Zarin W",
+    "O'Brien KK",
+    "Colquhoun H",
+    "Levac D"
+   ],
+   "journal_abbr": "Ann Intern Med",
+   "volume": "169",
+   "issue": "7",
+   "pages": "467-473"
   },
   "30224653": {
    "status": "resolved",
@@ -4218,6 +4464,29 @@
    "year": "2020",
    "doi": "10.1089/tmj.2019.0205"
   },
+  "32107202": {
+   "status": "resolved",
+   "title": "SPIRIT extension and elaboration for n-of-1 trials: SPENT 2019 checklist.",
+   "authors": "Porcino AJ, Shamseer L, Chan AW, Kravitz RL, Orkin A",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2020",
+   "doi": "10.1136/bmj.m122",
+   "n_authors": 9,
+   "authors_6": [
+    "Porcino AJ",
+    "Shamseer L",
+    "Chan AW",
+    "Kravitz RL",
+    "Orkin A",
+    "Punja S"
+   ],
+   "nhom_tac_gia": [
+    "SPENT group"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "368",
+   "pages": "m122"
+  },
   "32188600": {
    "status": "resolved",
    "title": "Calculating the sample size required for developing a clinical prediction model.",
@@ -4237,6 +4506,28 @@
    "journal_abbr": "BMJ",
    "volume": "368",
    "pages": "m441"
+  },
+  "32243458": {
+   "status": "resolved",
+   "title": "CINeMA: An approach for assessing confidence in the results of a network meta-analysis.",
+   "authors": "Nikolakopoulou A, Higgins JPT, Papakonstantinou T, Chaimani A, Del Giovane C",
+   "journal": "PLoS medicine",
+   "year": "2020",
+   "doi": "10.1371/journal.pmed.1003082",
+   "n_authors": 7,
+   "authors_6": [
+    "Nikolakopoulou A",
+    "Higgins JPT",
+    "Papakonstantinou T",
+    "Chaimani A",
+    "Del Giovane C",
+    "Egger M"
+   ],
+   "journal_abbr": "PLoS Med",
+   "volume": "17",
+   "issue": "4",
+   "pages": "e1003082",
+   "pmcid": "PMC7122720"
   },
   "3233252": {
    "status": "resolved",
@@ -4320,6 +4611,27 @@
    "volume": "396",
    "issue": "10254",
    "pages": "819-829"
+  },
+  "33038124": {
+   "status": "resolved",
+   "title": "Updated methodological guidance for the conduct of scoping reviews.",
+   "authors": "Peters MDJ, Marnie C, Tricco AC, Pollock D, Munn Z",
+   "journal": "JBI evidence synthesis",
+   "year": "2020",
+   "doi": "10.11124/JBIES-20-00167",
+   "n_authors": 9,
+   "authors_6": [
+    "Peters MDJ",
+    "Marnie C",
+    "Tricco AC",
+    "Pollock D",
+    "Munn Z",
+    "Alexander L"
+   ],
+   "journal_abbr": "JBI Evid Synth",
+   "volume": "18",
+   "issue": "10",
+   "pages": "2119-2126"
   },
   "33038125": {
    "status": "resolved",
@@ -4417,6 +4729,27 @@
    "issue": "1",
    "pages": "293",
    "pmcid": "PMC7712525"
+  },
+  "33441402": {
+   "status": "resolved",
+   "title": "Sodium-glucose cotransporter protein-2 (SGLT-2) inhibitors and glucagon-like peptide-1 (GLP-1) receptor agonists for type 2 diabetes: systematic review and network meta-analysis of randomised controlled trials.",
+   "authors": "Palmer SC, Tendal B, Mustafa RA, Vandvik PO, Li S",
+   "journal": "BMJ (Clinical research ed.)",
+   "year": "2021",
+   "doi": "10.1136/bmj.m4573",
+   "n_authors": 44,
+   "authors_6": [
+    "Palmer SC",
+    "Tendal B",
+    "Mustafa RA",
+    "Vandvik PO",
+    "Li S",
+    "Hao Q"
+   ],
+   "journal_abbr": "BMJ",
+   "volume": "372",
+   "pages": "m4573",
+   "pmcid": "PMC7804890"
   },
   "33724674": {
    "status": "resolved",
@@ -5987,6 +6320,25 @@
    "volume": "45",
    "issue": "8",
    "pages": "512-521"
+  },
+  "40690192": {
+   "status": "resolved",
+   "title": "Design and Analysis of N-Of-1 Trials That Incorporate Sequential Monitoring.",
+   "authors": "Jiang S, Arnold SE, Betensky RA",
+   "journal": "Statistics in medicine",
+   "year": "2025",
+   "doi": "10.1002/sim.70177",
+   "n_authors": 3,
+   "authors_6": [
+    "Jiang S",
+    "Arnold SE",
+    "Betensky RA"
+   ],
+   "journal_abbr": "Stat Med",
+   "volume": "44",
+   "issue": "15-17",
+   "pages": "e70177",
+   "pmcid": "PMC12917751"
   },
   "40725928": {
    "status": "resolved",

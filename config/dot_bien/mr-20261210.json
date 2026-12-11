@@ -109,8 +109,8 @@
       "ma": "MR-G6-VAI-THIEU",
       "chot": "[ngẫu nhiên Mendel] G6 dừng khi thiếu vai ma trận",
       "tep": "tools/run_g6_auto.py",
-      "cu": "    thieu = [k for k, b in cot.items() if not b]",
-      "moi": "    thieu = []",
+      "cu": "           \"beta_y\": vt.get(\"ket_cuc\") or v.get(\"outcome\"), \"se_y\": vt.get(\"sai_so_ket_cuc\")}\n    thieu = [k for k, b in cot.items() if not b]",
+      "moi": "           \"beta_y\": vt.get(\"ket_cuc\") or v.get(\"outcome\"), \"se_y\": vt.get(\"sai_so_ket_cuc\")}\n    thieu = []",
       "test": "tests/test_ngau_nhien_mendel_20261210.py"
     },
     {

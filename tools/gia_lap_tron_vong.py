@@ -440,7 +440,8 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     dong_thuan (06/12/2026): cắt ngang đồng thuận hai phương pháp đo trên cùng người — xem `_sinh_dong_thuan`.
     mot_nhanh (08/12/2026): thử nghiệm một nhánh hai giai đoạn Simon, mỗi dòng MỘT người — xem `_sinh_mot_nhanh`.
     ban_thuc_nghiem (06/12/2026): can thiệp có nhóm chứng không ngẫu nhiên, phân nhóm theo tuần — xem
-    `_sinh_ban_thuc_nghiem`."""
+    `_sinh_ban_thuc_nghiem`. n_cua_1 (11/12/2026, YC-06): loạt thử nghiệm N-of-1, mỗi dòng MỘT người qua k chu kỳ — xem
+    `_sinh_n_cua_1`."""
     p0 = float(g3.get("p0") or 0.3)
     eff = float(g3.get("effect_size") or 1.0)
     if bien_the.get("khong_kem") and kc and pn:
@@ -466,6 +467,9 @@ def _ap_bien_the(rows: List[Dict[str, Any]], bien_the: Mapping[str, Any], kc: Op
     bc = bien_the.get("bat_cheo")
     if bc and pn:
         _sinh_bat_cheo(rows, bc, pn, rng)
+    n1 = bien_the.get("n_cua_1")
+    if n1:
+        _sinh_n_cua_1(rows, n1, rng)
     ct = bien_the.get("chuoi_thoi_gian")
     if ct and kc and pn:
         _sinh_chuoi_thoi_gian(rows, ct, kc, pn, rng)
@@ -600,6 +604,44 @@ def _sinh_bat_cheo(rows: List[Dict[str, Any]], bc: Mapping[str, Any], pn: str, r
             r[cot] = None
         for cot, ty_le in (bc.get("bien_co") or {}).items():
             r[cot] = _bern(rng, float(ty_le))
+
+
+def _sinh_n_cua_1(rows: List[Dict[str, Any]], n1: Mapping[str, Any], rng: random.Random) -> None:
+    """Dữ liệu MÔ PHỎNG cho loạt thử nghiệm N-of-1 (11/12/2026, YC-06), mỗi người MỘT dòng qua k chu kỳ.
+
+    Đúng mô hình hai tầng mà bộ tính G3 (`co_mau_bien_the._tinh_n_cua_1`) và bộ máy G6 (`mo_hinh_n_cua_1`) giả định
+    (Jiang 2025, PMID 40690192): người i có mức nền s_i ~ N(0, sd_giua) và hiệu điều trị riêng τ_i ~ N(T, ψ) với T =
+    `hieu_ung` (B − A), ψ = `sd_tuong_tac`; mỗi giai đoạn của chu kỳ j: Y_A = nền + s_i + e, Y_B = nền + s_i + τ_i +
+    e, e ~ N(0, σ = `sd_trong`) độc lập ⇒ hiệu chu kỳ d_ij = τ_i + (e_B − e_A), Var = 2σ². Thứ tự A/B mỗi chu kỳ
+    ngẫu nhiên (cột `cot_thu_tu`, 1 = B trước). Làm tròn số nguyên, ép vào `khoang`. Trường calc (hiệu từng chu kỳ) để
+    trống — tính SAU khoá ở G6 bằng công thức phái sinh đã duyệt. `thieu` người (chọn ngẫu nhiên) lỡ hẹn đo ở MỘT chu
+    kỳ ngẫu nhiên: cờ `cot_do_du` của chu kỳ đó = 0 và cả hai lần đo để trống (từ điển chỉ hỏi lần đo khi cờ = 1) ⇒ ra
+    khỏi phân tích chính complete case. Biến cố bất lợi theo từng điều kiện: Bernoulli với tỷ lệ khai ở `bien_co`.
+    Không dùng lâm sàng."""
+    lo, hi = n1["khoang"]
+    for r in rows:
+        s = rng.gauss(0, float(n1["sd_giua"]))
+        tau = rng.gauss(float(n1["hieu_ung"]), float(n1["sd_tuong_tac"]))
+        for ca, cb, ct in zip(n1["cot_a"], n1["cot_b"], n1["cot_thu_tu"]):
+            r[ct] = _bern(rng, 0.5)
+            for cot, them in ((ca, 0.0), (cb, tau)):
+                y = float(n1["nen"]) + s + them + rng.gauss(0, float(n1["sd_trong"]))
+                r[cot] = int(min(max(round(y), lo), hi))
+        for cot in n1.get("calc") or []:
+            r[cot] = None
+        for cot, ty_le in (n1.get("bien_co") or {}).items():
+            r[cot] = _bern(rng, float(ty_le))
+    cot_du = n1.get("cot_do_du") or []
+    for r in rows:
+        for cot in cot_du:
+            r[cot] = 1
+    for r in rng.sample(rows, min(int(n1.get("thieu") or 0), len(rows))):
+        j = rng.randrange(len(n1["cot_a"]))
+        if cot_du:
+            r[cot_du[j]] = 0
+            r[n1["cot_a"][j]] = r[n1["cot_b"][j]] = None
+        else:
+            r[(n1["cot_a"], n1["cot_b"])[rng.randrange(2)][j]] = None
 
 
 def _sinh_chuoi_thoi_gian(rows: List[Dict[str, Any]], ct: Mapping[str, Any], kc: str, pn: str,
@@ -989,6 +1031,78 @@ def _sinh_mr(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return rows
 
 
+def _sinh_pham_vi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """11/12/2026 (YC-06 — tổng quan phạm vi): bảng LẬP BẢN ĐỒ MÔ PHỎNG, mỗi dòng một NGUỒN bằng chứng đã biểu đồ hoá —
+    không có người tham gia, không qua vòng sinh theo người, không theo N của G3 (tổng quan phạm vi không có cỡ mẫu).
+
+    Loại nguồn rút theo tỷ lệ kịch bản khai; định nghĩa kết cục rút theo bảng xác suất CÓ ĐIỀU KIỆN theo loại nguồn
+    (xác suất 0 ⇒ ô trống thật của bản đồ — khoảng trống chứng cứ do kịch bản thiết kế, không ngẫu nhiên). Khu vực, năm
+    công bố và tài liệu xám rút độc lập. Mã nguồn «NGxx-năm» hư cấu. Tất định theo hạt giống kịch bản."""
+    rng = random.Random(int(spec["hat_giong"]))
+    loai, dn = spec["ty_le_loai"], spec["dinh_nghia_theo_loai"]
+
+    def rut(bang: Mapping[str, float]) -> int:
+        u, tich = rng.random() * sum(bang.values()), 0.0
+        for ma, w in bang.items():
+            tich += w
+            if u < tich:
+                return int(ma)
+        return int(list(bang)[-1])
+
+    rows: List[Dict[str, Any]] = []
+    for i in range(int(spec["so_nguon"])):
+        ln = rut(loai)
+        nam = rng.randint(int(spec["nam_tu"]), int(spec["nam_den"]))
+        rows.append({"study_id": f"NG{i + 1:02d}-{nam}", "nam_cong_bo": nam, "loai_nguon": ln,
+                     "dinh_nghia_ket_cuc": rut(dn[str(ln)]), "khu_vuc": rut(spec["ty_le_khu_vuc"]),
+                     "tai_lieu_xam": 1 if rng.random() < float(spec["ty_le_tai_lieu_xam"]) else 0})
+        if spec.get("ty_le_tai_tro"):  # PRISMA-ScR mục 27 — nguồn tài trợ của từng nguồn (rút sau để giữ các cột cũ)
+            rows[-1]["nguon_tai_tro"] = rut(spec["ty_le_tai_tro"])
+    return rows
+
+
+def _sinh_gop_mang_luoi(spec: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """11/12/2026 (YC-06 — phân tích gộp mạng lưới): bảng TRÍCH XUẤT MÔ PHỎNG, mỗi dòng một thử nghiệm HAI NHÁNH —
+    không có người tham gia, không qua vòng sinh theo người, không theo N của G3.
+
+    Mạng lưới do kịch bản khai (`so_sanh`: [can thiệp 1, can thiệp 2, số thử nghiệm]); hiệu ứng thật là log HR của mỗi
+    can thiệp so với tham chiếu (`log_hr_that`) ⇒ mạng lưới NHẤT QUÁN theo cấu trúc (θ₁₂ = θ₁ − θ₂). Mỗi thử nghiệm:
+    cỡ mẫu và thời gian theo dõi rút đều trong khoảng khai; số biến cố kỳ vọng E = n × tỷ lệ năm × năm; sai số chuẩn
+    log HR = √(4/E) (GIẢ ĐỊNH của kịch bản: xấp xỉ khi phân bổ 1:1, biến cố hai nhánh gần bằng nhau); log HR quan sát
+    = θ thật + N(0, τ) (không đồng nhất giữa thử nghiệm) + N(0, SE). RoB 2 rút theo tỷ lệ khai. Mã «TNxx-năm» và mã
+    đăng ký hư cấu (dải NCT9999xxxx chưa cấp). Tất định theo hạt giống kịch bản.
+
+    11/12/2026 (lượt trọn vòng 5 — PRISMA 2020 mục 19a): số người và số biến cố TỪNG NHÁNH suy TẤT ĐỊNH, không rút thêm
+    số ngẫu nhiên (giữ nguyên chuỗi ngẫu nhiên ⇒ mọi số đã có không đổi): phân bổ 1:1 (nhánh 1 nhận phần lẻ); biến cố
+    E chia theo HR quan sát h = exp(log HR) như khi thời gian theo dõi hai nhánh bằng nhau — nhánh 1 ≈ E·h/(1 + h),
+    nhánh 2 ≈ E/(1 + h), làm tròn. Đây là GIẢ ĐỊNH của kịch bản (chỉ để trình bày), không vào mô hình."""
+    rng = random.Random(int(spec["hat_giong"]))
+    th = {k: float(v) for k, v in spec["log_hr_that"].items()}
+    tau = float(spec["tau"])
+    rows: List[Dict[str, Any]] = []
+    i = 0
+    for t1, t2, so in spec["so_sanh"]:
+        for _ in range(int(so)):
+            n = rng.randint(int(spec["n_tu"]), int(spec["n_den"]))
+            nam_td = round(rng.uniform(float(spec["theo_doi_tu"]), float(spec["theo_doi_den"])), 1)
+            se = math.sqrt(4 / (n * float(spec["ty_le_bien_co_nam"]) * nam_td))
+            y = th[t1] - th[t2] + rng.gauss(0, tau) + rng.gauss(0, se)
+            u, tich, rob = rng.random(), 0.0, 1
+            for ma, w in spec["ty_le_rob"].items():
+                tich += float(w)
+                if u < tich:
+                    rob = int(ma)
+                    break
+            nam = int(spec["nam_tu"]) + i % (int(spec["nam_den"]) - int(spec["nam_tu"]) + 1)
+            e, h = n * float(spec["ty_le_bien_co_nam"]) * nam_td, math.exp(round(y, 4))
+            rows.append({"study_id": f"TN{i + 1:02d}-{nam}", "ma_dang_ky": ma_dang_ky_hu_cau(i), "can_thiep_1": t1,
+                         "can_thiep_2": t2, "log_hr": round(y, 4), "se_log_hr": round(se, 4), "n_ngau_nhien": n,
+                         "n_nhanh_1": (n + 1) // 2, "n_nhanh_2": n // 2, "bien_co_1": round(e * h / (1 + h)),
+                         "bien_co_2": round(e / (1 + h)), "theo_doi_nam": nam_td, "rob2_tong": rob})
+            i += 1
+    return rows
+
+
 def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any], n: int,
                  seed: int = 20261115, bien_the: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
     """Dữ liệu MÔ PHỎNG theo bộ biến + giả định G3 (đúng hướng hiệu ứng đã khai). Không dùng lâm sàng."""
@@ -999,6 +1113,10 @@ def sinh_du_lieu(thiet_ke: str, bien_so: Mapping[str, Any], g3: Mapping[str, Any
     pn = next((d[3] for d in ma_tran if d[2] == "phoi_nhiem"), None)
     rows: List[Dict[str, Any]] = []
     co_dang_ky = any(b[0] == "ma_dang_ky" for b in bien_so["bo_bien"])
+    if thiet_ke == "sr_ma" and bien_the and bien_the.get("pham_vi"):
+        return _sinh_pham_vi(bien_the["pham_vi"])
+    if thiet_ke == "sr_ma" and bien_the and bien_the.get("gop_mang_luoi"):
+        return _sinh_gop_mang_luoi(bien_the["gop_mang_luoi"])
     if thiet_ke == "sr_ma":
         for i in range(max(8, min(int(n or 12), 15))):
             n1 = rng.randint(800, 5000)
@@ -1924,6 +2042,17 @@ class TronVong:
         nghiên cứu («TN01-2016»)."""
         import hashlib  # noqa: PLC0415
 
+        import bien_the_thiet_ke as BT  # noqa: PLC0415
+
+        _meta = getattr(self, "_meta", None)  # phép thử gọi hàm này với đối tượng giả không có _meta
+        if callable(_meta) and BT.khong_gop_dinh_luong(_meta()):
+            # 11/12/2026 (YC-06): tổng quan phạm vi không gộp ⇒ không có bảng cho phân tích gộp; bảng lập bản đồ chính
+            # là bộ dữ liệu G5 đã khoá (G5-T2 không áp dụng — hoi_dong_cong._ap_dung). Vẫn báo cáo loại toàn văn.
+            TronVong._bao_cao_loai_toan_van_sr(self)
+            self.buoc.append({"buoc": "G5-T2 bảng trích xuất cấp nghiên cứu", "lenh": "—", "ma": None, "crash": False,
+                              "cuoi": ["không áp dụng — biến thể không gộp định lượng; bảng lập bản đồ là bộ dữ liệu "
+                                       "G5 đã khoá"]})
+            return
         mf = _doc_json(self.out / "DATA_LOCK_manifest.json")
         khoa = self.out / str(mf.get("locked_dataset_path") or "")
         if not mf.get("locked_dataset_path") or not khoa.is_file():
@@ -1933,6 +2062,13 @@ class TronVong:
         cot_so = (("event.e", "bien_co_can_thiep"), ("n.e", "n_can_thiep"), ("event.c", "bien_co_chung"),
                   ("n.c", "n_chung"))
         them = ("thuoc_sglt2", "theo_doi_thang", "rob2_tong")
+        # 11/12/2026 (YC-06 — gộp mạng lưới): mỗi thử nghiệm MỘT so sánh — bộ hiệu ứng (TE, seTE) = (log HR, SE) của
+        # hợp đồng G5-T2 (`hoi_dong_cong._kiem_bang_trich_xuat`) kèm hai can thiệp (treat1, treat2 — dạng `pairwise()`
+        # của netmeta); số thực giữ nguyên, không ép số nguyên như bảng 2x2
+        nma = callable(_meta) and BT.thiet_ke_hinh(_meta()) == "gop_mang_luoi"
+        if nma:
+            cot_so = (("TE", "log_hr"), ("seTE", "se_log_hr"))
+            them = ("can_thiep_1", "can_thiep_2", "n_ngau_nhien", "theo_doi_nam", "rob2_tong")
         ra: List[Dict[str, str]] = []
         with khoa.open(encoding="utf-8-sig", newline="") as fh:
             for d in csv.DictReader(fh):
@@ -1947,7 +2083,7 @@ class TronVong:
                 # ghi đăng ký thử nghiệm (mã + năm); thiếu mã đăng ký thì KHÔNG có cột trích dẫn (bộ sinh G7 để ô [CẦN])
                 dk = d.get("ma_dang_ky", "")
                 ra.append({"study": d.get("study_id", ""), "year": nam,
-                           **{moi: str(int(float(d[c]))) for moi, c in cot_so},
+                           **{moi: (d[c] if nma else str(int(float(d[c])))) for moi, c in cot_so},
                            **{c: d.get(c, "") for c in them if c in d},
                            **({"trich_dan": f"{dk}, {nam}" if nam else dk} if dk else {})})
         dich = self.out / TEP_TRICH_XUAT_SR
@@ -2485,6 +2621,8 @@ class TronVong:
                          ("không tìm được toàn văn", 0.03), ("không nhận can thiệp", 0.03), ("mất theo dõi", 0.05),
                          # 05/12/2026: hộp lệch lịch của sổ bậc thang (không nhận điều kiện theo lịch đã phân bổ)
                          ("không nhận điều kiện", 0.03),
+                         # 11/12/2026 (YC-06): hộp ngừng ở các chu kỳ sau của loạt N-of-1 (sổ tách theo chu kỳ xảy ra)
+                         ("ngừng ở các chu kỳ sau", 0.04),
                          ("loại khỏi phân tích", 0.05), ("không có lần đo kết cục", 0.02),
                          ("tiêu chuẩn tham chiếu", 0.06))
 
@@ -2763,7 +2901,7 @@ class TronVong:
                 "hr_tho", "pr_mi", "or_tho_dk", "or_firth", "pls_beta", "md_hieu_chinh", "its_muc", "its_doc",
                 "its_doc_truoc", "ts_hieu_ty_le", "ts_hieu_tb", "dl_hieu_doc", "ct_shr", "ct_hr_nn", "dx_rd", "dx_rr",
                 "nb_irr", "dt_chech", "dt_loa_duoi", "dt_loa_tren", "dt_icc", "mn_ty_le", "mr_ivw", "mr_egger",
-                "mr_trung_vi")
+                "mr_trung_vi", "n1_gop")
 
     def _uoc_luong(self, lay: str, gate: str) -> Optional[Dict[str, Any]]:
         tom = _doc_json(self.out / f"{gate}_analysis_summary.json")
@@ -2911,6 +3049,30 @@ class TronVong:
                 return None
             t = dt.get({"mr_ivw": "ivw", "mr_egger": "egger", "mr_trung_vi": "trung_vi"}[lay]) or {}
             return kq(t.get("beta"), t.get("ci_95"), t.get("p"), tep_tom, 2)
+        if lay == "n1_gop":
+            # 11/12/2026 (YC-06 — trọn vòng loạt N-of-1): hiệu B − A gộp = t một mẫu trên trung bình từng người (KTC
+            # theo t, df = m − 1; Jiang 2025, PMID 40690192). Chỉ đọc khi tóm tắt là lượt N-of-1.
+            if tom.get("loai_dac_thu") != "n_cua_1":
+                return None
+            g = dt.get("gop") or {}
+            return kq(g.get("tb"), g.get("ci_95"), g.get("p"), tep_tom, 2)
+        if lay.startswith("nma_so_ref:"):
+            # 11/12/2026 (YC-06 — trọn vòng gộp mạng lưới): hiệu ứng NGẪU NHIÊN của một can thiệp so với tham chiếu;
+            # thang log ⇒ tỷ số exp(hiệu ứng) và exp(KTC) như bảng G6. Chỉ đọc khi tóm tắt là lượt gộp mạng lưới.
+            if tom.get("loai_dac_thu") != "gop_mang_luoi":
+                return None
+            r = next((x for x in dt.get("ngau_nhien") or [] if x.get("can_thiep") == lay[len("nma_so_ref:"):]
+                      and x.get("doi_chung") == dt.get("tham_chieu")), None) or {}
+            if r.get("exp"):
+                return kq(r["exp"][0], r["exp"][1:], r.get("p"), tep_tom, 2)
+            return kq(r.get("te"), r.get("ci_95"), r.get("p"), tep_tom, 2)
+        if lay.startswith("bd_nhom:"):
+            # 11/12/2026 (YC-06 — trọn vòng tổng quan phạm vi): tỷ lệ nguồn của MỘT nhóm trên bản đồ chứng cứ (%, KTC
+            # 95% Wilson, không có p — mô tả). Phần trăm chỉ engine in ở `<gate>_ket_qua.md` (JSON giữ 0–1).
+            if tom.get("loai_dac_thu") != "ban_do":
+                return None
+            g = next((x for x in dt.get("nhom") or [] if str(x.get("ma")) == lay[len("bd_nhom:"):]), None) or {}
+            return kq(g.get("ty_le"), g.get("ci_95_wilson"), None, f"{gate}_ket_qua.md", 1, 100.0)
         if lay == "mn_ty_le":
             # 08/12/2026 (trọn vòng thuan_tap_mot_nhanh): thử nghiệm một nhánh — hai giai đoạn: ước lượng không chệch
             # trung vị, KTC 90% và p theo thứ tự giai đoạn (Koyama & Chen 2008); một giai đoạn: tỷ lệ thô, KTC
@@ -3115,6 +3277,44 @@ class TronVong:
             gt.update({"cca_pct": self._so_vn(float(cl["cca_pct"]), 1), "cca_muc": cl.get("muc"),
                        "so_tong_quan": cl.get("so_tong_quan"), "so_tn_goc": cl.get("so_nghien_cuu_goc"),
                        "so_luot_dua_vao": cl.get("tong_luot_dua_vao")})
+        # 11/12/2026 (YC-06 tổng quan phạm vi): số của bản đồ chứng cứ — đọc thẳng khoá `mo_hinh_ban_do` ghi; không có
+        # bản đồ ⇒ không có khoá (lời văn tổng quan phạm vi dùng chỗ giữ này sẽ KeyError — lộ ngay)
+        if isinstance(dt.get("n_nguon"), int) and isinstance(dt.get("nhom"), list):
+            ln = dt.get("nhom_nhieu_nhat") or {}
+            gt.update({"so_nguon": dt["n_nguon"], "so_nhom": dt.get("so_nhom"), "nhom_nhieu_nhat": ln.get("nhan"),
+                       "nhom_nhieu_nhat_n": ln.get("n"),
+                       "nhom_nhieu_nhat_pct": self._so_vn(float(ln.get("pct", 0)), 1)})
+            for i, g in enumerate(dt["nhom"], 1):
+                gt.update({f"bd_{i}_nhan": g.get("nhan"), f"bd_{i}_n": g.get("n"),
+                           f"bd_{i}_pct": self._so_vn(100 * float(g["ty_le"]), 1),
+                           f"bd_{i}_duoi": self._so_vn(100 * float(g["ci_95_wilson"][0]), 1),
+                           f"bd_{i}_tren": self._so_vn(100 * float(g["ci_95_wilson"][1]), 1)})
+            bc = dt.get("bang_cheo") or {}
+            if bc:
+                gt.update({"so_o_trong": bc.get("so_o_trong"), "so_o": bc.get("so_o"),
+                           "o_trong_ds": "; ".join(f"{o.get('nhan_hang')} × {o.get('nhan_cot')}"
+                                                   for o in bc.get("o_trong") or [])})
+        # 11/12/2026 (YC-06 gộp mạng lưới): số của mạng lưới — đọc thẳng khoá `mo_hinh_gop_mang_luoi` ghi; mỗi can thiệp
+        # một bộ «nma_<mã>» (mã = tên viết thường bỏ ký tự không phải chữ/số: «SGLT2i» → «sglt2i»); không có mạng lưới
+        # ⇒ không có khoá (lời văn dùng chỗ giữ này sẽ KeyError — lộ ngay)
+        if tom.get("loai_dac_thu") == "gop_mang_luoi" and isinstance(dt.get("ngau_nhien"), list):
+            kd, kn = dt.get("khong_dong_nhat") or {}, dt.get("khong_nhat_quan") or {}
+            tach = kn.get("tach_nut") or []
+            gt.update({"so_tn": dt.get("n_nghien_cuu"), "so_can_thiep": dt.get("n_can_thiep"),
+                       "so_thiet_ke": dt.get("n_thiet_ke"), "tham_chieu": dt.get("tham_chieu"),
+                       "tau2": self._so_vn(float(kd.get("tau2") or 0), 4),
+                       "i2_pct": self._so_vn(100 * float(kd.get("I2") or 0), 1),
+                       "q_giua": self._so_vn(float(kn.get("Q_giua") or 0), 2), "df_giua": kn.get("df_giua"),
+                       "p_giua": ("< 0,001" if (kn.get("p_giua") or 1) < 0.001
+                                  else self._so_vn(float(kn.get("p_giua") or 0), 3)),
+                       "so_tach_nut": len(tach),
+                       "so_tach_nut_lech": sum(1 for t in tach if (t.get("p") or 1) < 0.05),
+                       "xep_hang_ds": " > ".join(dt.get("xep_hang") or [])})
+            for t in dt.get("can_thiep") or []:
+                ma = re.sub(r"[^0-9a-z]", "", str(t).lower())
+                gt[f"nma_{ma}_pscore"] = self._so_vn(float((dt.get("p_score") or {}).get(t, 0)), 2)
+                if t != dt.get("tham_chieu"):
+                    them(f"nma_{ma}", self._uoc_luong(f"nma_so_ref:{t}", "G6"))
         for i, cd in enumerate(dt.get("chu_de") or [], 1):
             gt[f"chu_de_{i}_ten"] = cd.get("chu_de")
             gt[f"chu_de_{i}_n"] = cd.get("n")
@@ -3593,6 +3793,8 @@ class TronVong:
         """(mức, lý do theo năm lĩnh vực) — nhóm tác giả áp luật ở trên lên kết quả G6 đã có (tóm tắt G6, bảng trích
         xuất, cỡ thông tin G3). Chưa có kết quả gộp ⇒ None (không khai, bộ sinh G7 để ô chờ)."""
         dt = (_doc_json(self.out / "G6_analysis_summary.json").get("dac_thu") or {})
+        if dt.get("ngau_nhien") and dt.get("khong_nhat_quan"):  # gộp mạng lưới ⇒ CINeMA từng so sánh
+            return self._xep_cinema_tac_gia(dt)
         tung, tong = dt.get("tung_nghien_cuu") or [], dt.get("tong") or {}
         ci = dt.get("ci_95") or []
         if not (tung and tong and len(ci) == 2 and dt.get("i2_pct") is not None):
@@ -3641,6 +3843,62 @@ class TronVong:
                       "đăng ký thử nghiệm")
         muc = self.MUC_GRADE_THU_TU[min(len(ha), 3)]
         return muc, "bằng chứng từ thử nghiệm ngẫu nhiên, khởi điểm ở mức cao; " + "; ".join(ly)
+
+    def _xep_cinema_tac_gia(self, dt: Mapping[str, Any]) -> Optional[Tuple[str, str]]:
+        """Vai nhóm tác giả gộp mạng lưới (11/12/2026, YC-06): chấm độ tin cậy CINeMA (Nikolakopoulou 2020, PMID
+        32243458) cho TỪNG so sánh với can thiệp tham chiếu theo luật ĐỊNH TRƯỚC trên kết quả G6 đã có — sai lệch trong
+        nghiên cứu (từ một phần tư số thử nghiệm RoB 2 nguy cơ cao ⇒ hạ một bậc), sai lệch báo cáo (dưới 10 thử nghiệm
+        mỗi so sánh: không kiểm được bằng phễu, không hạ — tìm cả sổ đăng ký), gián tiếp (PICO khớp: không hạ), không
+        chính xác (KTC 95% của HR chứa 1 ⇒ hạ một bậc), không đồng nhất (I² từ 50% ⇒ hạ một bậc), không nhất quán (p
+        giữa thiết kế < 0,05 hoặc tách nút của chính so sánh đó p < 0,05 ⇒ hạ một bậc). Mức của SO SÁNH CHÍNH (can thiệp
+        có nhiều thử nghiệm đối đầu trực tiếp với tham chiếu nhất) ghi vào `grade_certainty`; lý do nêu mọi so sánh."""
+        ref = str(dt.get("tham_chieu") or "")
+        rob = [str(r.get("rob2_tong") or "").strip() for r in _doc_csv(self.out / TEP_TRICH_XUAT_SR)]
+        if not ref or not rob:
+            return None
+        cao = sum(x == "3" for x in rob) / len(rob)
+        i2 = float((dt.get("khong_dong_nhat") or {}).get("I2") or 0)
+        kn = dt.get("khong_nhat_quan") or {}
+        p_giua = kn.get("p_giua")
+        tach = {str(t.get("so_sanh")): t.get("p") for t in kn.get("tach_nut") or []}
+        canh = dt.get("canh") or {}
+
+        def _so_tt(c: str) -> int:
+            return int(next((v for k, v in canh.items() if set(k.split(" vs ")) == {c, ref}), 0))
+
+        dong: List[Tuple[str, str, int]] = []
+        for r in dt.get("ngau_nhien") or []:
+            if r.get("doi_chung") != ref:
+                continue
+            c = str(r.get("can_thiep"))
+            ha, ly = 0, []
+            if cao >= 0.25:
+                ha += 1
+                ly.append("sai lệch trong nghiên cứu (hạ một bậc)")
+            lo, hi = (r.get("exp") or [None, None, None])[1:3] if r.get("exp") else r.get("ci_95") or [None, None]
+            moc = 1.0 if r.get("exp") else 0.0
+            if lo is not None and hi is not None and float(lo) <= moc <= float(hi):
+                ha += 1
+                ly.append("không chính xác — KTC 95% chứa giá trị không hiệu ứng (hạ một bậc)")
+            if i2 >= 0.5:
+                ha += 1
+                ly.append("không đồng nhất — I² từ 50% (hạ một bậc)")
+            p_tach = next((v for k, v in tach.items() if set(k.split(" vs ")) == {c, ref}), None)
+            if (p_giua is not None and float(p_giua) < 0.05) or (p_tach is not None and float(p_tach) < 0.05):
+                ha += 1
+                ly.append("không nhất quán (hạ một bậc)")
+            muc = self.MUC_GRADE_THU_TU[min(ha, 3)]
+            dong.append((c, f"{c} so với {ref}: {muc}" + (f" ({'; '.join(ly)})" if ly else " (không hạ bậc)"),
+                         _so_tt(c)))
+        if not dong:
+            return None
+        chinh = max(dong, key=lambda x: x[2])
+        muc_chinh = chinh[1].split(": ", 1)[1].split(" (", 1)[0]
+        return muc_chinh, ("chấm theo sáu miền CINeMA, khởi điểm cao (thử nghiệm ngẫu nhiên); so sánh chính là "
+                           f"{chinh[0]} so với {ref} (nhiều thử nghiệm đối đầu trực tiếp nhất); " +
+                           "; ".join(x[1] for x in dong) + "; sai lệch báo cáo và tính gián tiếp không hạ bậc ở mọi "
+                           "so sánh — dưới 10 thử nghiệm mỗi so sánh nên không kiểm bằng biểu đồ phễu nhưng tìm kiếm "
+                           "gồm cả sổ đăng ký thử nghiệm, và PICO của mọi thử nghiệm khớp câu hỏi đã khoá")
 
     def g7(self) -> None:
         hs = self.kb.get("ho_so_tron_vong") or {}

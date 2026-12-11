@@ -330,7 +330,112 @@ def _dac_thu(loai: str, dt: dict, tom: dict) -> List[Dict[str, Any]]:
         return _mot_nhanh(dt)
     if loai == "mr":
         return _mr(dt)
+    if loai == "ban_do":
+        return _ban_do(dt)
+    if loai == "n_cua_1":
+        return _n_cua_1(dt)
+    if loai == "gop_mang_luoi":
+        return _gop_mang_luoi(dt)
     return []
+
+
+def _gop_mang_luoi(dt: dict) -> List[Dict[str, Any]]:
+    """Gộp mạng lưới (họ «gop_mang_luoi», `mo_hinh_gop_mang_luoi.phan_tich`, 11/12/2026 — YC-06). Giả định NHẤT QUÁN
+    (chứng cứ trực tiếp và gián tiếp ước lượng cùng một hiệu ứng) kiểm được gián tiếp: Q giữa thiết kế (thiết kế × điều
+    trị — Higgins 2012) và tách nút (Dias 2010; công suất thấp — không có ý nghĩa không chứng minh nhất quán). Giả định
+    BẮC CẦU (phân bố biến điều chỉnh hiệu ứng tương đương giữa các so sánh) KHÔNG kiểm định được bằng thống kê — đánh
+    giá bằng so sánh đặc điểm nghiên cứu theo từng so sánh (Salanti 2012). Không đồng nhất dùng chung τ² cho cả mạng
+    lưới (Rücker 2012). Số liệu từ kết quả bộ máy — không tính lại."""
+    kd = dt.get("khong_dong_nhat") if isinstance(dt.get("khong_dong_nhat"), dict) else {}
+    kn = dt.get("khong_nhat_quan") if isinstance(dt.get("khong_nhat_quan"), dict) else {}
+    ra: List[Dict[str, Any]] = []
+    ten = "Nhất quán toàn mạng lưới — Q giữa thiết kế (thiết kế × điều trị, Higgins 2012)"
+    pg = _p(kn.get("p_giua"))
+    if pg is None:
+        ra.append(_kiem("gop_mang_luoi", "nhat_quan", ten, "chua_do",
+                        ghi_chu="mạng lưới không có vòng (bậc tự do giữa thiết kế = 0) — không kiểm được nhất quán"))
+    else:
+        gt = f"Q giữa thiết kế = {_so(_p(kn.get('Q_giua')), 2)} (df {kn.get('df_giua')}), p = {_so(pg)}"
+        ra.append(_kiem("gop_mang_luoi", "nhat_quan", ten, "dat", gt,
+                        ghi_chu="không có bằng chứng không nhất quán — công suất thấp, không chứng minh nhất quán")
+                  if pg >= NGUONG_P else
+                  _kiem("gop_mang_luoi", "nhat_quan", ten, "vi_pham", gt, None, None,
+                        "chứng cứ trực tiếp và gián tiếp lệch nhau — báo cáo cạnh ước lượng trực tiếp, tìm nguồn gốc "
+                        "(biến điều chỉnh hiệu ứng); không tự đổi mô hình"))
+    tn = [t for t in kn.get("tach_nut") or [] if isinstance(t, dict)]
+    ten = "Tách nút — trực tiếp so với gián tiếp ở từng so sánh có cả hai nguồn (Dias 2010)"
+    if not tn:
+        ra.append(_kiem("gop_mang_luoi", "tach_nut", ten, "chua_do", ghi_chu="không so sánh nào có cả hai nguồn"))
+    else:
+        lech = [t for t in tn if (_p(t.get("p")) or 1) < NGUONG_P]
+        gt = f"{len(lech)}/{len(tn)} so sánh lệch có ý nghĩa (p nhỏ nhất {_so(min(_p(t.get('p')) or 1 for t in tn))})"
+        ra.append(_kiem("gop_mang_luoi", "tach_nut", ten, "dat" if not lech else "vi_pham", gt, None, None,
+                        "" if not lech else "so sánh lệch: " + ", ".join(str(t.get("so_sanh")) for t in lech)))
+    ten = "Không đồng nhất trong mạng lưới — Q toàn mạng lưới, τ² chung (Rücker 2012)"
+    pq = _p(kd.get("p"))
+    if pq is None:
+        ra.append(_kiem("gop_mang_luoi", "khong_dong_nhat", ten, "chua_do", ghi_chu="bậc tự do = 0"))
+    else:
+        gt = (f"Q = {_so(_p(kd.get('Q')), 2)} (df {kd.get('df')}), p = {_so(pq)}; τ² = {_so(_p(kd.get('tau2')), 4)}, "
+              f"I² = {_so(100 * (_p(kd.get('I2')) or 0), 1)}%")
+        ra.append(_kiem("gop_mang_luoi", "khong_dong_nhat", ten, "dat" if pq >= NGUONG_P_Q_GOP else "thong_tin", gt,
+                        ghi_chu="mô hình hiệu ứng ngẫu nhiên (τ² chung) — không đồng nhất đã vào KTC"))
+    ra.append(_kiem("gop_mang_luoi", "bac_cau", "Giả định bắc cầu (transitivity)", "thong_tin",
+                    "không kiểm định bằng thống kê",
+                    ghi_chu="so sánh phân bố biến điều chỉnh hiệu ứng giữa các so sánh trực tiếp (bảng đặc điểm từng "
+                            "nghiên cứu — PRISMA-NMA S2; Salanti 2012)"))
+    return ra
+
+
+def _n_cua_1(dt: dict) -> List[Dict[str, Any]]:
+    """Loạt thử nghiệm N-of-1 (họ «n_cua_1», `mo_hinh_n_cua_1.phan_tich`, 11/12/2026 — YC-06). Phép thử t gộp giả định
+    trung bình từng người phân phối chuẩn (Shapiro–Wilk của bộ máy); bác bỏ ⇒ bộ máy G6 CHƯA chạy phép thay thế
+    (Wilcoxon dấu-hạng) ⇒ vi phạm không có cách xử lý (chặn, không tự đổi phép kiểm — như t ghép cặp). KTC từng người
+    cần ≥ 2 chu kỳ (bậc tự do k − 1); hiệu ứng mang sang và giai đoạn trong chu kỳ do THIẾT KẾ xử lý (rửa thải, đo cuối
+    giai đoạn — SPENT 2019), không kiểm định làm bước chọn mô hình. Số liệu từ kết quả bộ máy — không tính lại."""
+    ten = "Phân phối chuẩn của trung bình từng người (t một mẫu gộp)"
+    sw = dt.get("shapiro") if isinstance(dt.get("shapiro"), dict) else {}
+    p = _p(sw.get("p"))
+    if p is None:
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "chua_do", ghi_chu="dưới 3 người hoặc tóm tắt không có "
+                                                                          "Shapiro–Wilk")]
+    elif p >= NGUONG_P:
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "dat", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, p = {_so(p)}")]
+    else:
+        ra = [_kiem("n_cua_1", "chuan_tb_nguoi", ten, "vi_pham", f"Shapiro–Wilk W = {_so(sw.get('W'), 3)}, p = "
+                    f"{_so(p)}", None, None, ghi_chu="bộ máy G6 chưa chạy Wilcoxon dấu-hạng — không tự đổi phép kiểm")]
+    pb = dt.get("phan_bo_so_chu_ky") if isinstance(dt.get("phan_bo_so_chu_ky"), dict) else {}
+    mot = int(pb.get("1") or 0)
+    ra.append(_kiem("n_cua_1", "so_chu_ky", "Số chu kỳ hoàn thành mỗi người (KTC từng người cần ≥ 2 chu kỳ)",
+                    "dat" if not mot else "thong_tin",
+                    ", ".join(f"{k} chu kỳ: {v} người" for k, v in pb.items()) or "—",
+                    ghi_chu="người chỉ có 1 chu kỳ vào ước lượng gộp nhưng không có KTC riêng" if mot else ""))
+    ra.append(_kiem("n_cua_1", "mang_sang", "Hiệu ứng mang sang và giai đoạn trong chu kỳ", "thong_tin",
+                    "xử lý bằng thiết kế", ghi_chu="rửa thải và đo cuối giai đoạn (SPENT 2019); không kiểm định mang "
+                                                   "sang làm bước chọn mô hình"))
+    return ra
+
+
+def _ban_do(dt: dict) -> List[Dict[str, Any]]:
+    """Bản đồ chứng cứ của tổng quan phạm vi (họ «ban_do», `mo_hinh_ban_do.phan_tich`, 11/12/2026 — YC-06). Đếm MÔ TẢ —
+    không mô hình, không kiểm định, không gộp hiệu ứng ⇒ không có giả định phân phối để kiểm. Hai điều cần báo: KTC
+    Wilson giữ độ phủ cả khi n nhỏ/tỷ lệ gần 0–1 (Wilson 1927); nguồn THIẾU mã nhóm bị loại khỏi mẫu số — báo số thiếu
+    để người đọc thấy mẫu số thật (PRISMA-ScR mục 10–11, Tricco 2018). Số liệu từ tóm tắt — không tính lại."""
+    n, thieu = dt.get("n_nguon"), dt.get("n_thieu")
+    ra = [_kiem("ban_do", "mo_ta", "Đếm mô tả + KTC Wilson (không mô hình, không kiểm định, không gộp hiệu ứng)",
+                "dat", f"{n} nguồn, {dt.get('so_nhom')} nhóm",
+                ghi_chu="KTC điểm số Wilson giữ độ phủ khi n nhỏ hoặc tỷ lệ gần 0/1 — không cần xấp xỉ chuẩn")]
+    if isinstance(thieu, int):
+        ra.append(_kiem("ban_do", "day_du_ma", "Nguồn thiếu mã nhóm (loại khỏi mẫu số)",
+                        "dat" if thieu == 0 else "thong_tin", f"{thieu}/{(n or 0) + thieu} nguồn thiếu",
+                        ghi_chu="mẫu số tỷ lệ = số nguồn có mã; số thiếu báo kèm bảng"))
+    ch = dt.get("bang_cheo") if isinstance(dt.get("bang_cheo"), dict) else {}
+    if ch:
+        ra.append(_kiem("ban_do", "o_trong", "Ô trống của bảng chéo (khoảng trống chứng cứ — mô tả, không suy luận)",
+                        "thong_tin", f"{ch.get('so_o_trong')}/{ch.get('so_o')} ô",
+                        ghi_chu="ô trống là chỗ CHƯA có nguồn trong mẫu đã tìm — không phải bằng chứng «không có tác "
+                                "dụng»"))
+    return ra
 
 
 def _mr(dt: dict) -> List[Dict[str, Any]]:

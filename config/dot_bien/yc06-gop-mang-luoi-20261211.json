@@ -1,0 +1,605 @@
+{
+ "ghi_chu": "Mảnh của PR YC-06 gộp mạng lưới (11/12/2026): bộ máy gộp mạng lưới tần suất hai nhánh (`mo_hinh_gop_mang_luoi` — bình phương tối thiểu có trọng số Rücker 2012 PMID 26053424, τ² mô men, tách Q thiết kế × điều trị Higgins 2012 PMID 26062084, tách nút Dias 2010 PMID 20213715, P-score Rücker & Schwarzer 2015 PMID 26227148), thang log/exp, hình mạng lưới + rừng (PRISMA-NMA 2015 PMID 26030634), nối dây G4 (họ SAP độc quyền, nhiều nhánh ngoài phạm vi) · G6 (vai ma trận, kiểu tham số giá trị, giả định nhất quán/tách nút/bắc cầu, trình bày tỷ số), bộ sinh và kịch bản trọn vòng.",
+ "dot_bien": [
+  {
+   "ma": "NMA-TRONG-SO-TAU2",
+   "chot": "[NMA] hiệu ứng ngẫu nhiên dùng trọng số 1/(v + τ²)",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    w = 1.0 / (v + tau2)\n",
+   "moi": "    w = 1.0 / v\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-TAU2-CAT-0",
+   "chot": "[NMA] τ² mô men cắt tại 0",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    return max(0.0, (q - df) / mau) if mau > 0 else 0.0\n",
+   "moi": "    return (q - df) / mau if mau > 0 else 0.0\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-HUONG-THIET-KE",
+   "chot": "[NMA] hiệu ứng quy về chiều thiết kế",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    return r[\"te\"] if (r[\"t1\"], r[\"t2\"]) == _thiet_ke(r) else -r[\"te\"]\n",
+   "moi": "    return r[\"te\"]\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHIEU-NHANH",
+   "chot": "[NMA] từ chối nghiên cứu nhiều dòng (nhiều nhánh)",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "        if nc in da:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-LIEN-THONG",
+   "chot": "[NMA] từ chối mạng lưới không liên thông",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    if not _lien_thong([(r[\"t1\"], r[\"t2\"]) for r in dong], nut):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-THANG-TU-CHOI",
+   "chot": "[NMA] từ chối thang hiệu ứng lạ",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    if thang not in THANG:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-EXP-KTC",
+   "chot": "[NMA] thang log: exp(KTC 95%) dùng Z × SE",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "                    ra[-1][\"exp\"] = [math.exp(est), math.exp(est - Z * se), math.exp(est + Z * se)]\n",
+   "moi": "                    ra[-1][\"exp\"] = [math.exp(est), math.exp(est - se), math.exp(est + se)]\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-Q-GIUA",
+   "chot": "[NMA] Q giữa thiết kế = Q − Q trong thiết kế",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    q_giua, df_giua = max(0.0, q - q_trong), df - df_trong\n",
+   "moi": "    q_giua, df_giua = q, df - df_trong\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-TACH-NUT-HIEU",
+   "chot": "[NMA] tách nút: hiệu = trực tiếp − gián tiếp",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "        hieu, se_h = truc_tiep - gian_tiep, math.sqrt(v_tt + v_gt)\n",
+   "moi": "        hieu, se_h = truc_tiep + gian_tiep, math.sqrt(v_tt + v_gt)\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-PSCORE-HUONG",
+   "chot": "[NMA] P-score theo hướng tốt",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "            xs.append(_N.cdf(-z) if huong == \"nho_tot\" else _N.cdf(z))\n",
+   "moi": "            xs.append(_N.cdf(z) if huong == \"nho_tot\" else _N.cdf(-z))\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-RUNG-THAM-CHIEU",
+   "chot": "[NMA hình] rừng chỉ lấy so sánh với tham chiếu",
+   "tep": "tools/bieu_do_gop_mang_luoi.py",
+   "cu": "    dong = [r for r in (kq.get(\"ngau_nhien\") or []) if r.get(\"doi_chung\") == ref] if isinstance(kq, dict) else []\n",
+   "moi": "    dong = list(kq.get(\"ngau_nhien\") or []) if isinstance(kq, dict) else []\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-RUNG-SAP-PSCORE",
+   "chot": "[NMA hình] rừng sắp theo P-score giảm dần",
+   "tep": "tools/bieu_do_gop_mang_luoi.py",
+   "cu": "    dong = sorted(dong, key=lambda r: -float(ps.get(r[\"can_thiep\"], 0)))\n",
+   "moi": "    dong = sorted(dong, key=lambda r: float(ps.get(r[\"can_thiep\"], 0)))\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-RUNG-EXP",
+   "chot": "[NMA hình] thang log vẽ exp(hiệu ứng)",
+   "tep": "tools/bieu_do_gop_mang_luoi.py",
+   "cu": "    f = math.exp if luy_thua else (lambda z: z)\n",
+   "moi": "    f = (lambda z: z)\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-DANH-MUC-HINH",
+   "chot": "[NMA] danh mục hình bắt buộc PRISMA-NMA có rừng",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "\"bat_buoc\": [\"so_do_luong\", \"nma_mang_luoi\", \"nma_forest\", \"rob\"]",
+   "moi": "\"bat_buoc\": [\"so_do_luong\", \"nma_mang_luoi\", \"rob\"]",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-THIET-KE-HINH",
+   "chot": "[NMA] biến thể network_meta_analysis ⇒ khuôn hình gộp mạng lưới",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"thiet_ke_hinh\": \"gop_mang_luoi\",\n",
+   "moi": "        \"thiet_ke_hinh\": \"sr_ma\",\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-SINH-SE",
+   "chot": "[NMA giả lập] SE log HR = √(4/E)",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            se = math.sqrt(4 / (n * float(spec[\"ty_le_bien_co_nam\"]) * nam_td))\n",
+   "moi": "            se = math.sqrt(2 / (n * float(spec[\"ty_le_bien_co_nam\"]) * nam_td))\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KICH-BAN-CHAM",
+   "chot": "[NMA giả lập] kịch bản có trong bộ chấm khoá gói",
+   "tep": "tools/kiem_gia_lap_16.py",
+   "cu": "    \"sr_ma_gop_mang_luoi\": \"tong_quan_gop_mang_luoi\",\n",
+   "moi": "    \"sr_ma_gop_mang_luoi_x\": \"tong_quan_gop_mang_luoi\",\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KICH-BAN-CI",
+   "chot": "[NMA giả lập] kịch bản có trong ma trận CI",
+   "tep": ".github/workflows/gia-lap-16.yml",
+   "cu": "          - { kb: sr_ma_gop_mang_luoi, node:",
+   "moi": "          - { kb_tat: sr_ma_gop_mang_luoi, node:",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-HO-SAP-DOC-QUYEN",
+   "chot": "[NMA G4] SAP gộp mạng lưới ⇒ họ duy nhất gop_mang_luoi",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "        return {\"gop_mang_luoi\"}\n",
+   "moi": "        return ho\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-HO-SCRIPT-G6",
+   "chot": "[NMA G6] nhận họ script gop_mang_luoi( trước meta",
+   "tep": "tools/g6_quality_gate.py",
+   "cu": "    (\"gop_mang_luoi\", re.compile(r\"\\bgop_mang_luoi\\s*\\(\")),\n",
+   "moi": "    (\"gop_mang_luoi\", re.compile(r\"\\bgop_mang_luoi_x\\s*\\(\")),\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-AP-VAI-PHOI-NHIEM",
+   "chot": "[NMA G6] hai can thiệp lấy theo vai phoi_nhiem",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "\"can_thiep_1\": pn[0] if pn else None, \"can_thiep_2\": pn[1] if len(pn) > 1 else None,",
+   "moi": "\"can_thiep_1\": pn[0] if pn else None, \"can_thiep_2\": pn[0] if pn else None,",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-GD-NHAT-QUAN",
+   "chot": "[NMA giả định] Q giữa thiết kế p < 0,05 ⇒ vi phạm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "                  if pg >= NGUONG_P else\n",
+   "moi": "                  if True else\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-GD-TACH-NUT",
+   "chot": "[NMA giả định] tách nút lệch có ý nghĩa ⇒ vi phạm",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "        lech = [t for t in tn if (_p(t.get(\"p\")) or 1) < NGUONG_P]\n",
+   "moi": "        lech = []\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-THAM-CHIEU-GIA-TRI",
+   "chot": "[NMA G6] tên can thiệp tham chiếu là giá trị, không phải tên cột",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    \"can_thiep_tham_chieu\": (\"--can-thiep-tham-chieu\", \"gia_tri\"),\n",
+   "moi": "    \"can_thiep_tham_chieu\": (\"--can-thiep-tham-chieu\", \"s\"),\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-GIA-TRI-NHAY",
+   "chot": "[NMA G6] giá trị tham chiếu chặn nháy/gạch ngược",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if not chuoi_an_toan(v) or len(v) > 80 or any(c in v for c in \"\\\"'`\\\\\"):\n",
+   "moi": "        if not chuoi_an_toan(v) or len(v) > 80:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-LIET-KE-HUONG",
+   "chot": "[NMA G6] hướng tốt/thang thuộc liệt kê của bộ máy",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "        if v not in hop_le:\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-MD-TY-SO",
+   "chot": "[NMA G6] thang log ⇒ cột tỷ số exp(hiệu ứng) trong kết quả",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                  + (f\"{so(r['exp'][0])} ({so(r['exp'][1])} đến {so(r['exp'][2])}) | \" if r.get(\"exp\") else \"\")\n",
+   "moi": "                  + (f\"{so(r['te'])} ({so(r['ci_95'][0])} đến {so(r['ci_95'][1])}) | \" if r.get(\"exp\") else \"\")\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KHUNG-DINH-TUYEN",
+   "chot": "[KBB] chương kết quả của gộp mạng lưới dùng khung riêng (đồ thị mạng lưới, đấu cặp, không nhất quán) thay khung RR/phễu/GRADE của gộp cặp đôi",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if tk == \"sr_ma\" and nc.bien_the in BIEN_THE_GOP_MANG_LUOI:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-DE-CUONG-NHOM-NGUOI",
+   "chot": "[Đề cương] tổng quan không in câu «đo lường như nhau giữa các nhóm» (không có nhóm người)",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    elif n.thiet_ke != \"sr_ma\":\n",
+   "moi": "    else:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHAN-SAI-SO",
+   "chot": "[G4] nhãn vai sai_so_ket_cuc không mang chữ của ngẫu nhiên Mendel",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "(\"sai_so_ket_cuc\", \"sai số chuẩn của kết cục chính\")",
+   "moi": "(\"sai_so_ket_cuc\", \"sai số chuẩn β SNP–kết cục\")",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-DO-NHAY-THU-HAI",
+   "chot": "[Kịch bản] phân tích độ nhạy thứ hai của PI có đặc tả G6 riêng (không trùng dòng khuôn)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "         \"tham_so\": {\"loc\": \"rob2_tong != 3\"}},\n        {\"id\": \"DN_theo_doi\", \"vai\": \"do_nhay\", \"sap_muc\": \"§9\",\n         \"sap_neo\": \"Loại thử nghiệm theo dõi dưới 2 năm rồi chạy lại mạng lưới\",\n         \"mo_ta\": \"Gộp mạng lưới bỏ các thử nghiệm theo dõi dưới 2 năm\", \"ke_thua\": True,\n         \"tham_so\": {\"loc\": \"theo_doi_nam >= 2\"}}]\n",
+   "moi": "         \"tham_so\": {\"loc\": \"rob2_tong != 3\"}}]\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-BIEN-PHAP-SL05",
+   "chot": "[Kịch bản] biện pháp sai lệch hứa phân tích độ nhạy nêu đúng điều §9 làm (DC-SAI-LECH SL-05)",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "\"RoB 2 hai người độc lập; phân tích độ nhạy loại thử nghiệm nguy cơ sai lệch cao (RoB 2) \"",
+   "moi": "\"RoB 2 hai người độc lập; độ nhạy bỏ thử nghiệm nguy cơ sai lệch cao (RoB 2) \"",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-CINEMA",
+   "chot": "[G7] mục 22 của gộp mạng lưới chấm theo CINeMA (không nhãn GRADE năm lĩnh vực)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    cinema = BTTK.ma_bien_the(meta) == \"network_meta_analysis\"\n",
+   "moi": "    cinema = False\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-CINEMA-DINH-TUYEN",
+   "chot": "[Vai tác giả] kết quả G6 của gộp mạng lưới chấm CINeMA, không luật GRADE cặp đôi",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if dt.get(\"ngau_nhien\") and dt.get(\"khong_nhat_quan\"):  # gộp mạng lưới ⇒ CINeMA từng so sánh\n",
+   "moi": "        if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-CINEMA-KTC",
+   "chot": "[Vai tác giả] CINeMA hạ bậc không chính xác khi KTC 95% chứa giá trị không hiệu ứng",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "            if lo is not None and hi is not None and float(lo) <= moc <= float(hi):\n",
+   "moi": "            if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-CINEMA-SO-SANH-CHINH",
+   "chot": "[Vai tác giả] so sánh chính là can thiệp có nhiều thử nghiệm đối đầu trực tiếp nhất",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        chinh = max(dong, key=lambda x: x[2])\n",
+   "moi": "        chinh = min(dong, key=lambda x: x[2])\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-SAP-S2-XU-LY",
+   "chot": "[SAP] PRISMA-NMA S2: nêu cách xử lý khi phát hiện không nhất quán",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"tiếp so với gián tiếp (Dias 2010); nếu phát hiện không nhất quán (p < 0,05) thì kiểm tra lại dữ liệu \"",
+   "moi": "\"tiếp so với gián tiếp (Dias 2010); kiểm tra lại dữ liệu \"",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-TAU2-CHUNG",
+   "chot": "[SAP] PRISMA-NMA 14: nêu cấu trúc phương sai (τ² chung cho mọi so sánh)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"chính, giả định phương sai giữa nghiên cứu như nhau cho mọi so sánh (τ² chung cho mạng lưới, \"",
+   "moi": "\"chính, (τ² cho mạng lưới, \"",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHAN-MANG-LUOI-THAY-THE",
+   "chot": "[SAP] §5 không mang nhãn «phân tích» cho câu nhắc lại mạng lưới của §9 (G6 chờ làm tay)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "\"- **Mạng lưới thay thế:** các mạng lưới gồm thử nghiệm còn lại sau mỗi lần loại ở phân tích độ nhạy \"",
+   "moi": "\"- **Phân tích bổ sung:** các mạng lưới gồm thử nghiệm còn lại sau mỗi lần loại ở phân tích độ nhạy \"",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-MUC-TIEU-CHUAN-CHON",
+   "chot": "[Sổ biến thể] mục tiêu chuẩn chọn của gộp mạng lưới là sơ đồ mạng lưới",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"muc_tieu_chuan_chon\": (\"mang_luoi\",),\n",
+   "moi": "        \"muc_tieu_chuan_chon\": (),\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHAN-BAYES",
+   "chot": "[Sổ biến thể] nhãn câu hỏi G4 không nêu «Bayes» như lựa chọn (K17 PRISMA-NMA 14/16 bắt nhầm)",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "(\"mo_hinh\", \"Khung suy luận thống kê của mô hình, hiệu ứng ngẫu nhiên, giả định về không đồng nhất\")",
+   "moi": "(\"mo_hinh\", \"Khung mô hình (tần suất hay Bayes), hiệu ứng ngẫu nhiên, giả định về không đồng nhất\")",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-HAN-CHE-CINEMA",
+   "chot": "[Đề cương] câu phạm vi suy rộng của gộp mạng lưới nói CINeMA, không GRADE",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "        ap = {\"network_meta_analysis\": \"độ tin cậy của chứng cứ theo CINeMA",
+   "moi": "        ap = {\"network_meta_analysis_\": \"độ tin cậy của chứng cứ theo CINeMA",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHANH-KTC-TUNG-NC",
+   "chot": "[NMA] KTC 95% Wald của từng nghiên cứu (PRISMA 2020 mục 19b)",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "        lo, hi = r[\"te\"] - Z * r[\"se\"], r[\"te\"] + Z * r[\"se\"]\n",
+   "moi": "        lo, hi = r[\"te\"] - r[\"se\"], r[\"te\"] + r[\"se\"]\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHANH-VUOT",
+   "chot": "[NMA] số biến cố một nhánh vượt số người ⇒ từ chối",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "                if d[\"bien_co_\" + j] > d[\"so_nguoi_\" + j]:\n",
+   "moi": "                if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHANH-DU-BON",
+   "chot": "[NMA] cột từng nhánh khai đủ bốn hoặc không cột nào",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    if any(kn.values()) and not all(kn.values()):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-NHANH-THEO-CAN-THIEP",
+   "chot": "[NMA] số người theo can thiệp cộng đúng nhánh của can thiệp đó (PRISMA-NMA S4)",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "            theo_ct[r[\"t2\"]] += r[\"nhanh\"][\"so_nguoi_2\"]\n",
+   "moi": "            theo_ct[r[\"t2\"]] += r[\"nhanh\"][\"so_nguoi_1\"]\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-DEM-NGUYEN",
+   "chot": "[NMA] số đếm phải là số nguyên không âm",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    if x < 0 or not float(x).is_integer():\n",
+   "moi": "    if x < 0:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KB-BIEN-CO-THEO-HR",
+   "chot": "[Kịch bản] biến cố từng nhánh chia theo HR quan sát",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "\"bien_co_1\": round(e * h / (1 + h)),",
+   "moi": "\"bien_co_1\": round(e / (1 + h)),",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KB-NGUON-TRICH-KEP",
+   "chot": "[Kịch bản] PRISMA 2020 mục 9: nguồn biến phơi nhiễm nêu hai người trích độc lập",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "(\"1\", \"Can thiệp nhánh 1\", \"phoi_nhiem\", \"can_thiep_1\", \"van_ban\", \"TX1\",\n             \"Bảng trích xuất kép (hai người trích xuất độc lập)\", \"§4\"),",
+   "moi": "(\"1\", \"Can thiệp nhánh 1\", \"phoi_nhiem\", \"can_thiep_1\", \"van_ban\", \"TX1\",\n             \"Bảng trích xuất kép\", \"§4\"),",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KB-TS-NHANH",
+   "chot": "[Kịch bản] đặc tả G6 khai bốn cột từng nhánh",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                    \"so_nguoi_1\": \"n_nhanh_1\", \"so_nguoi_2\": \"n_nhanh_2\", \"bien_co_1\": \"bien_co_1\",\n                    \"bien_co_2\": \"bien_co_2\"}",
+   "moi": "                    }",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-TUY-CHON-NHANH",
+   "chot": "[G6] bốn cột từng nhánh là tham số tuỳ chọn của gộp mạng lưới",
+   "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+   "cu": "                 \"gop_mang_luoi\": (\"can_thiep_tham_chieu\", \"huong_tot\", \"thang_hieu_ung\", \"ten_hieu_ung\", \"so_nguoi_1\",\n                                   \"so_nguoi_2\", \"bien_co_1\", \"bien_co_2\")}",
+   "moi": "                 \"gop_mang_luoi\": (\"can_thiep_tham_chieu\", \"huong_tot\", \"thang_hieu_ung\", \"ten_hieu_ung\")}",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-DINH-TUYEN",
+   "chot": "[G7] tóm tắt G6 «gop_mang_luoi» có khối Kết quả riêng",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    elif loai == \"gop_mang_luoi\":",
+   "moi": "    elif False:",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-GON-DO-NHAY",
+   "chot": "[G7] §5 độ nhạy dùng dạng gọn «mạng lưới thay thế» (PRISMA-NMA 23)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "gon=tuple(nhan) == NHAN_UOC_LUONG_DO_NHAY)",
+   "moi": "gon=False)",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-KHOANG-TRONG",
+   "chot": "[G7] PRISMA-NMA S4: cặp không có cạnh là khoảng trống chứng cứ trực tiếp",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    trong = [f\"{a} vs {b}\" for i, a in enumerate(ct) for b in ct[i + 1:] if frozenset((a, b)) not in co_canh]\n",
+   "moi": "    trong = []\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-TUNG-DEM",
+   "chot": "[G7] PRISMA 2020 mục 19a: biến cố/số người từng nhánh của từng thử nghiệm",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        co_dem = all(isinstance(t.get(k), int) and not isinstance(t.get(k), bool)\n",
+   "moi": "        co_dem = False and all(isinstance(t.get(k), int) and not isinstance(t.get(k), bool)\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-PHEU-NGUONG",
+   "chot": "[G7] mục 21: phễu/Egger không áp dụng khi mọi so sánh dưới ngưỡng SAP",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if so_tn and max(so_tn) < _NGUONG_PHEU_NMA:\n",
+   "moi": "    if so_tn:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-CHINH",
+   "chot": "[G7] tóm tắt khác cột/tham chiếu/lọc không mang nhãn phân tích chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        return \"gop_mang_luoi\" if cung else None\n",
+   "moi": "        return \"gop_mang_luoi\"\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-KTC-95",
+   "chot": "[G7] chú thích bảng đấu cặp không thêm chữ số ngoài tóm tắt G6 (bộ tự kiểm)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "kèm khoảng tin cậy (95% CI) của mọi cặp can thiệp",
+   "moi": "kèm khoảng tin cậy 95% của mọi cặp can thiệp",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-A7",
+   "chot": "[G7] tóm tắt A7 đọc số thử nghiệm và người của mạng lưới",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "            k, nguoi = dt.get(\"n_nghien_cuu\"), dt.get(\"n_nguoi\")\n",
+   "moi": "            k, nguoi = None, None\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-LY-DO",
+   "chot": "[G7] PRISMA-NMA mục 3: lý do chọn thiết kế ở Giới thiệu",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if bt.get(\"ly_do_thiet_ke_tai_gioi_thieu\"):\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-BTTK-LY-DO",
+   "chot": "[Sổ biến thể] gộp mạng lưới khai cờ lý do thiết kế ở Giới thiệu",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"ly_do_thiet_ke_tai_gioi_thieu\": True,\n",
+   "moi": "        \"ly_do_thiet_ke_tai_gioi_thieu\": False,\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-CINEMA-CUM",
+   "chot": "[G7] mục 22: «độ tin cậy của chứng cứ» cùng dòng với mức CINeMA",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "độ tin cậy của chứng cứ cho so sánh chính: {muc}",
+   "moi": "độ tin cậy của so sánh chính {muc}",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-HA-DAU",
+   "chot": "[G7] hạ chữ đầu câu không hạ từ viết tắt («RoB 2»)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "not any(c.isupper() for c in dau[1:])",
+   "moi": "not x[1].isupper()",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KHUNG-FOREST",
+   "chot": "[Đề cương] K9: tên khung biểu đồ rừng có chữ «forest»",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "\"Biểu đồ rừng (forest plot) HR của từng can thiệp so với can thiệp tham chiếu \"",
+   "moi": "\"Biểu đồ rừng HR của từng can thiệp so với can thiệp tham chiếu \"",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-HAN-CHE-NHAT-QUAN",
+   "chot": "[Kịch bản] PRISMA-NMA 25: Bàn luận nêu giả định nhất quán",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "             \"tin cậy; giả định bắc cầu và giả định nhất quán chỉ kiểm được ở các vòng khép kín của mạng lưới — \"\n             \"không phát hiện không nhất quán không chứng minh mạng lưới nhất quán.\"),",
+   "moi": "             \"tin cậy.\"),",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-CS-THAM-SO-NHANH",
+   "chot": "[G6] Đặc tả G6 nhận bốn cột số người/biến cố từng nhánh của gộp mạng lưới",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "    \"bien_co_2\": (\"--bien-co-2\", \"s\"),\n",
+   "moi": "    # bien_co_2 bị bỏ khỏi bảng tham số\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-HINH-COT-NHANH",
+   "chot": "[Hình G6] gộp mạng lưới nạp cả cột từng nhánh đã khai",
+   "tep": "tools/hinh_g6.py",
+   "cu": "            df = nap(study, cot + them, loc)[cot + them].dropna(subset=cot)\n",
+   "moi": "            df = nap(study, cot, loc)[cot].dropna()\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-TEN-KHOP-THANG",
+   "chot": "[NMA] tên thước đo phải khớp thang",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "    if ten_do and ten_do not in TEN_HIEU_UNG[thang]:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-TEN-RA",
+   "chot": "[NMA] bộ máy chép tên thước đo ra kết quả",
+   "tep": "tools/mo_hinh_gop_mang_luoi.py",
+   "cu": "\"ten_hieu_ung\": ten_do or None,",
+   "moi": "\"ten_hieu_ung\": None,",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-CS-TEN-LIET-KE",
+   "chot": "[G6] đặc tả G6 nhận tên thước đo HR/OR/RR/MD/SMD/RD",
+   "tep": "tools/chay_sap_g6.py",
+   "cu": "if ten == \"ten_hieu_ung\" else MNM.THANG)",
+   "moi": "if ten == \"khong_co\" else MNM.THANG)",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-KB-TEN-HR",
+   "chot": "[Kịch bản] SAP khai tên thước đo HR",
+   "tep": "tools/gia_lap_bien_the_kho.py",
+   "cu": "                    \"ten_hieu_ung\": \"HR\",\n",
+   "moi": "                    \"ten_hieu_ung_bo\": \"HR\",\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-HR-GOP",
+   "chot": "[G7] «HR gộp» khi G6 ghi tên thước đo khớp thang (PRISMA 2020 20b)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ten = (f\"{tdo} gộp\" if tdo else \"tỷ số gộp (exp của thang log)\" if log else \"hiệu ứng gộp\")\n",
+   "moi": "    ten = (\"tỷ số (exp của thang log)\" if log else \"hiệu ứng\")\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-TEN-TUNG-NC",
+   "chot": "[G7] bảng từng thử nghiệm không mang chữ «gộp»",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    ten_nc = tdo or (\"tỷ số (exp của thang log)\" if log else \"hiệu ứng\")\n",
+   "moi": "    ten_nc = ten\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-EGGER-GAN",
+   "chot": "[G7] số thử nghiệm ngay sau «Egger» (PRISMA 2020 mục 21)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra += [\"\", f\"Sai lệch công bố: biểu đồ phễu và kiểm định Egger không áp dụng — so sánh trực tiếp lớn nhất \"\n",
+   "moi": "        ra += [\"\", f\"Sai lệch công bố: biểu đồ phễu và kiểm định Egger không áp dụng theo kế hoạch phân tích — so \"\n                   f\"sánh trực tiếp nhiều thử nghiệm nhất \"\n",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  },
+  {
+   "ma": "NMA-G7-TACH-NUT-G6",
+   "chot": "[G7] chú thích tách nút có nguồn G6 (không thành «chưa có thông tin»)",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        ra += [\"\", f\"*Tách nút (kết quả G6): chứng cứ",
+   "moi": "        ra += [\"\", f\"*Tách nút: chứng cứ",
+   "test": "tests/test_mo_hinh_gop_mang_luoi_20261211.py"
+  }
+ ]
+}

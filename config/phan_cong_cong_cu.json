@@ -256,6 +256,20 @@
     "nt:trung_thuc": "ước lượng vẽ đúng mô hình đã chạy"
    }
   },
+  "bieu_do_ban_do.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "hai hình bản đồ chứng cứ của tổng quan phạm vi (thanh tỷ lệ nguồn theo nhóm kèm KTC 95% Wilson; bản đồ nhiệt bảng chéo, ô 0 nguồn = khoảng trống chứng cứ) vẽ từ kết quả «mo_hinh_ban_do» của lượt G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_ban_do_chung_cu_20261211.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "số trên hình là số của CÙNG kết quả mo_hinh_ban_do.phan_tich (test so số trên hình với kết quả), không tính lại; ô trống ghi là khoảng trống trong mẫu đã tìm, không phải «không có tác dụng»",
+    "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
+   }
+  },
   "bieu_do_mr.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -268,6 +282,34 @@
    "nguyen_tac": {
     "nt:trung_thuc": "số trên hình là số nguyên văn của tóm tắt G6 (test so số trên hình với kết quả), không tính lại",
     "nt:tai_lap": "vẽ lại tất định từ cùng tóm tắt G6"
+   }
+  },
+  "bieu_do_n_cua_1.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "hình rừng loạt N-of-1: hiệu B − A từng người kèm KTC 95% (chấm rỗng khi chỉ 1 chu kỳ) và hình thoi hiệu gộp, vẽ từ kết quả «mo_hinh_n_cua_1» của lượt G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_mo_hinh_n_cua_1_20261211.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "số trên hình là số của CÙNG kết quả mo_hinh_n_cua_1.phan_tich (test so số trên hình với kết quả), không tính lại",
+    "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
+   }
+  },
+  "bieu_do_gop_mang_luoi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "sơ đồ mạng lưới (nút = can thiệp, cạnh dày theo số nghiên cứu so sánh trực tiếp) và hình rừng so với can thiệp tham chiếu (hiệu ứng ngẫu nhiên, sắp theo P-score; thang log vẽ tỷ số trên trục log) — PRISMA-NMA 2015 mục S3 và 21, vẽ từ kết quả «mo_hinh_gop_mang_luoi» của lượt G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/ve_bieu_do.py", "tests/test_mo_hinh_gop_mang_luoi_20261211.py"],
+   "nguyen_tac": {
+    "nt:trung_thuc": "số trên hình là số của CÙNG kết quả mo_hinh_gop_mang_luoi.phan_tich (test so số trên hình với kết quả), không tính lại; P-score ghi rõ là mô tả, không thay khoảng tin cậy",
+    "nt:tai_lap": "vẽ lại tất định từ cùng dữ liệu đã khoá"
    }
   },
   "bieu_do_mo_ta.py": {
@@ -1896,6 +1938,20 @@
     "nt:tai_lap": "khớp R base (pbinom, dbinom, uniroot, qbeta, binom.test) và SPSS (CDF.BINOM, PDF.BINOM, IDF.BETA, chia đôi) trên cùng dữ liệu"
    }
   },
+  "mo_hinh_ban_do.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "bản đồ chứng cứ của tổng quan phạm vi: tần suất nguồn theo nhóm (n, %, KTC 95% điểm số Wilson), bảng chéo hai chiều và ô trống — không gộp hiệu ứng, không kiểm định; một nguồn sự thật cho loại «ban_do» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_ban_do_chung_cu_20261211.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "PRISMA-ScR mục 18/21 (Tricco 2018, PMID 30178033), phương pháp JBI (Peters 2020, PMID 33038124), KTC Wilson (Wilson 1927); mã không nguyên, không nguồn nào có giá trị, quá số nhóm tối đa ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R base (kịch bản «kich_ban_r» chạy thật khi có Rscript) và cú pháp SPSS sinh theo đặc tả"
+   }
+  },
   "mo_hinh_mr.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
@@ -1908,6 +1964,34 @@
    "nguyen_tac": {
     "nt:khoa_hoc": "IVW (Burgess 2013, PMID 24114802), MR-Egger (Bowden 2015, PMID 26050253), trung vị có trọng số (Bowden 2016, PMID 27061298), I²GX (Bowden 2016, PMID 27616674); dữ liệu/đặc tả sai (thiếu cột, SE ≤ 0, mọi β phơi nhiễm bằng nhau) ⇒ từ chối, không tự sửa",
     "nt:tai_lap": "kiểm chéo độc lập bằng R (kịch bản «kich_ban_r» chạy thật khi có Rscript) và SPSS; hồi quy có trọng số đối chiếu statsmodels WLS"
+   }
+  },
+  "mo_hinh_n_cua_1.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "loạt thử nghiệm N-of-1: hiệu B − A từng người (KTC t, k − 1 bậc tự do), hiệu trung bình quần thể (t một mẫu trên trung bình từng người, m − 1 bậc tự do) và thành phần phương sai trong người/giữa người — một nguồn sự thật cho loại «n_cua_1» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_mo_hinh_n_cua_1_20261211.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "mô hình hai tầng của loạt N-of-1 (Jiang 2025, PMID 40690192; Senn 2019, PMID 28882093), báo cáo theo CENT 2015 (PMID 25976398); dưới 2 người, cột chu kỳ thiếu hoặc không phải số ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng R base (t.test, kịch bản «kich_ban_r» chạy thật khi có Rscript) và cú pháp SPSS sinh theo đặc tả trên cùng dữ liệu"
+   }
+  },
+  "mo_hinh_gop_mang_luoi.py": {
+   "pham_vi": "nghien_cuu",
+   "chu": "phan-tich-thong-ke",
+   "cong": ["G6"],
+   "nhiem_vu": ["G6-T1"],
+   "viec": "phân tích gộp mạng lưới tần suất các nghiên cứu hai nhánh: bình phương tối thiểu có trọng số trên các so sánh, hiệu ứng ngẫu nhiên với τ² mô men chung, hiệu ứng mọi cặp can thiệp (thang log ⇒ kèm tỷ số), không nhất quán thiết kế × điều trị và tách nút, P-score — một nguồn sự thật cho loại «gop_mang_luoi» của phân tích G6",
+   "nguoi_dung_phu": [],
+   "nguoi_kiem": [],
+   "chot_kiem": ["tools/kiem_cheo_g6.py", "tests/test_mo_hinh_gop_mang_luoi_20261211.py"],
+   "nguyen_tac": {
+    "nt:khoa_hoc": "mô hình Rücker 2012 (PMID 26053424), tách Q theo thiết kế Higgins 2012 (PMID 26062084), tách nút Dias 2010 (PMID 20213715), P-score Rücker & Schwarzer 2015 (PMID 26227148), báo cáo theo PRISMA-NMA 2015 (PMID 26030634); nghiên cứu nhiều nhánh, mạng lưới không liên thông, dưới 3 can thiệp hay sai số chuẩn ≤ 0 ⇒ từ chối, không tự sửa",
+    "nt:tai_lap": "kiểm chéo độc lập bằng ma trận base R (kịch bản «kich_ban_r» chạy thật khi có Rscript) và SPSS MATRIX sinh theo đặc tả trên cùng dữ liệu"
    }
   },
   "mo_hinh_nhi_thuc_am.py": {

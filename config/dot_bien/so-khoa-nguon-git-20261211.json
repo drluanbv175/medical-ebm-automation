@@ -1,0 +1,13 @@
+{
+ "ghi_chu": "11/12/2026 — CI PR #613: nguồn «git:» + 12 ký tự đầu commit toàn chữ số bị chốt PII sổ khoá đọc thành số căn cước ⇒ ghi trọn mã băm (so_khoa.nguon_git).",
+ "dot_bien": [
+  {
+   "ma": "SK-NGUON-GIT-TRON-BAM",
+   "chot": "[sổ khoá] nguồn bản lưu từ git ghi TRỌN mã băm commit — không cắt 12 ký tự (chốt PII đọc nhầm số căn cước)",
+   "tep": "tools/so_khoa.py",
+   "cu": "    return f\"git:{ct}\"\n",
+   "moi": "    return f\"git:{ct[:12]}\"\n",
+   "test": "tests/test_so_khoa_phien_ban_bat_bien_20261203.py"
+  }
+ ]
+}

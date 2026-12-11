@@ -68,6 +68,15 @@ KICH_BAN = {
     # 10/12/2026 (YC-06) — ngẫu nhiên Mendel hai mẫu (BMI → huyết áp tâm thu) trên thống kê tóm tắt GWAS: IVW tác động
     # ngẫu nhiên nhân tính + MR-Egger + trung vị có trọng số (F, Q, I²GX); G3 theo Brion 2013; STROBE-MR 2021
     "cross_sectional_mr": "cat_ngang_mr",
+    # 11/12/2026 (YC-06) — tổng quan phạm vi: bản đồ chứng cứ (số nguồn theo loại nguồn, KTC Wilson, bảng chéo loại
+    # nguồn × cách định nghĩa, ô trống = khoảng trống chứng cứ); không cỡ mẫu (JBI 2020); PRISMA-ScR 2018
+    "sr_ma_tong_quan_pham_vi": "tong_quan_pham_vi",
+    # 11/12/2026 (YC-06) — loạt thử nghiệm N-of-1 (giờ uống thuốc hạ áp từng người, 3 chu kỳ): hiệu từng người (KTC t) +
+    # gộp t một mẫu trên trung bình từng người + thành phần phương sai (Jiang 2025); G3 theo Jiang 2025/Senn 2019; CENT
+    "rct_n_cua_1": "rct_n_cua_1",
+    # 11/12/2026 (YC-06) — gộp mạng lưới (SGLT2i, GLP-1 RA, DPP-4i với giả dược, nhập viện vì suy tim): gộp tần suất
+    # theo đồ thị (Rücker 2012), không nhất quán thiết kế × điều trị + tách nút, P-score; PRISMA-NMA 2015, CINeMA
+    "sr_ma_gop_mang_luoi": "tong_quan_gop_mang_luoi",
 }
 # 17/11/2026 — kịch bản CHÂN THỰC (gia_lap_chan_thuc): cùng cổng phán + ước lượng chính phải tìm lại tham số thật.
 CHAN_THUC = {f"{t}_chan_thuc": f"{t}_chan_thuc" for t in ("rct", "cross_sectional", "cohort", "case_control",

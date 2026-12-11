@@ -1,0 +1,317 @@
+{
+ "ghi_chu": "YC-06 · 11/12/2026 — bản đồ chứng cứ của tổng quan phạm vi (PRISMA-ScR 2018, Tricco — PMID 30178033): KTC Wilson, ô trống, nối dây G3/G4/G6/G7, K9/K17/K18 theo biến thể, nguồn tài trợ từng nguồn.",
+ "dot_bien": [
+  {
+   "ma": "BD-01",
+   "chot": "KTC Wilson: số hạng z²/(4n²)",
+   "tep": "tools/mo_hinh_ban_do.py",
+   "cu": "Z * Z / (4 * n * n)",
+   "moi": "Z * Z / (2 * n * n)",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-02",
+   "chot": "mã lập bản đồ phải nguyên",
+   "tep": "tools/mo_hinh_ban_do.py",
+   "cu": "    if not x.is_integer():",
+   "moi": "    if False:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-03",
+   "chot": "trần số nhóm phân loại",
+   "tep": "tools/mo_hinh_ban_do.py",
+   "cu": "    if len(dem) > NHOM_TOI_DA:",
+   "moi": "    if len(dem) > NHOM_TOI_DA + 1:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-04",
+   "chot": "hoà số nguồn ⇒ mã nhỏ hơn",
+   "tep": "tools/mo_hinh_ban_do.py",
+   "cu": "(x[\"n\"], -x[\"ma\"])",
+   "moi": "(x[\"n\"], x[\"ma\"])",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-05",
+   "chot": "mẫu số thật: số nguồn thiếu mã",
+   "tep": "tools/mo_hinh_ban_do.py",
+   "cu": "\"n_thieu\": len(ma) - n,",
+   "moi": "\"n_thieu\": 0,",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-06",
+   "chot": "ô trống = khoảng trống chứng cứ",
+   "tep": "tools/mo_hinh_ban_do.py",
+   "cu": "if not o[i][j]]",
+   "moi": "if o[i][j]]",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-07",
+   "chot": "khoá đối chiếu chỉ ô có nguồn (SPSS)",
+   "tep": "tools/mo_hinh_ban_do.py",
+   "cu": "                if bc[\"o\"][i][j]:",
+   "moi": "                if True:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-08",
+   "chot": "G6 dừng khi thiếu biến vai kết cục",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "    if not cot:\n        return (\"tổng quan phạm vi cần biến",
+   "moi": "    if False:\n        return (\"tổng quan phạm vi cần biến",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-09",
+   "chot": "G6 cột bản đồ theo vai ma trận",
+   "tep": "tools/run_g6_auto.py",
+   "cu": "v[\"bd_cot\"], v[\"bd_cot_cheo\"] = cot, cc",
+   "moi": "v[\"bd_cot\"], v[\"bd_cot_cheo\"] = cot, None",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-10",
+   "chot": "giả định: thiếu mã ⇒ thông tin",
+   "tep": "tools/gia_dinh_mo_hinh.py",
+   "cu": "\"dat\" if thieu == 0 else \"thong_tin\"",
+   "moi": "\"dat\"",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-11",
+   "chot": "A4 in lý do không tính cỡ mẫu",
+   "tep": "tools/run_g3_auto.py",
+   "cu": "f\"Không tính cỡ mẫu: {ly_do_khong_co_mau}\" if ly_do_khong_co_mau else",
+   "moi": "\"\" if ly_do_khong_co_mau else",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-12",
+   "chot": "sổ biến thể: không gộp định lượng",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "    return tra(meta).get(\"gop_dinh_luong\") is False",
+   "moi": "    return False",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-13",
+   "chot": "hội đồng: nhiệm vụ gộp không áp dụng",
+   "tep": "tools/hoi_dong_cong.py",
+   "cu": "if dk == \"tổng quan hệ thống có gộp định lượng\" and _khong_gop_dinh_luong(out_dir):",
+   "moi": "if dk == \"tổng quan hệ thống có gộp định lượng\" and False:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-14",
+   "chot": "hợp đồng SAP bỏ mục «Không áp dụng»",
+   "tep": "tools/hop_dong_sap.py",
+   "cu": "                        and not gia_tri.startswith(\"KHÔNG ÁP DỤNG\"):",
+   "moi": "                        and True:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-15",
+   "chot": "K18: PRISMA-ScR thay PRISMA 2020",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "    return [(c, ly) for c, ly in ra if c not in bi_thay]",
+   "moi": "    return ra",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-16",
+   "chot": "K17: mục không áp dụng theo biến thể",
+   "tep": "tools/kiem_chuan_de_cuong_theo_muc.py",
+   "cu": "ket_qua += [khong_ap_dung_theo_bien_the(m, bien_the) or cham_muc(",
+   "moi": "ket_qua += [None or cham_muc(",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-17",
+   "chot": "sổ mục PRISMA-P không áp dụng cho ScR",
+   "tep": "tools/tieu_chi_chuan_de_cuong.py",
+   "cu": "(\"PRISMA-P 2015\", \"scoping_review\"): {",
+   "moi": "(\"PRISMA-P 2015\", \"scoping_review_x\"): {",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-18",
+   "chot": "K9: biểu bảng bắt buộc theo biến thể",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "BAT_BUOC_BIEN_THE.get(bien_the) or BAT_BUOC.get(thiet_ke, [])",
+   "moi": "BAT_BUOC.get(thiet_ke, [])",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-19",
+   "chot": "chương 5: khung bản đồ thay khung gộp",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "        return _khung_ban_do(nc, k, ten_mt, dong_mt)",
+   "moi": "        pass",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-20",
+   "chot": "bảng đặc điểm từng nguồn (ScR 18)",
+   "tep": "tools/khung_bieu_bang.py",
+   "cu": "    if tk == \"sr_ma\" and nc.bien_the in BIEN_THE_BAN_DO:\n        # cột = các biến của biểu mẫu lập bản đồ",
+   "moi": "    if False:\n        # cột = các biến của biểu mẫu lập bản đồ",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-21",
+   "chot": "4.1 báo cáo theo chuẩn của biến thể",
+   "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+   "cu": "    if not ma or not bao_cao:\n        return bao_cao\n    for ten, _trich, _pmid",
+   "moi": "    if True:\n        return bao_cao\n    for ten, _trich, _pmid",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-22",
+   "chot": "nguồn tài trợ từng nguồn (ScR 27)",
+   "tep": "tools/gia_lap_tron_vong.py",
+   "cu": "        if spec.get(\"ty_le_tai_tro\"):",
+   "moi": "        if False:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-23",
+   "chot": "G4 không dừng khi có lý do không cỡ mẫu",
+   "tep": "tools/run_g4_auto.py",
+   "cu": "(n_adjusted <= 0 and not _ly_do_kcm)",
+   "moi": "(n_adjusted <= 0)",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-24",
+   "chot": "K20 TN-KH-01: đổi tên chuẩn theo biến thể",
+   "tep": "tools/tam_nguyen_tac_de_cuong.py",
+   "cu": "                if moi:\n                    ra[t] = moi[0]",
+   "moi": "                if False:\n                    ra[t] = moi[0]",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-25",
+   "chot": "G7: chuẩn bài báo của biến thể thay chuẩn chính",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if goc and goc in TCB.THAY_BAI_BAO_BOI_BIEN_THE.get(ten, ()):\n            return ten\n    return \"\"",
+   "moi": "        if False:\n            return ten\n    return \"\"",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-26",
+   "chot": "K18: ScR 24 gắn kết quả với câu hỏi/mục tiêu",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "                                                                  r\"câu hỏi|mục tiêu\", 200)),), None, \"\"),",
+   "moi": "                                                                  r\"câu hỏi x|mục tiêu x\", 200)),), None, \"\"),",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-27",
+   "chot": "G7: đếm tài trợ từ bảng G6",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "        if v not in (None, \"\"):\n            dem[str(v)] = dem.get(str(v), 0) + 1",
+   "moi": "        if False:\n            dem[str(v)] = dem.get(str(v), 0) + 1",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-28",
+   "chot": "G7: câu giả thuyết của biến thể mô tả",
+   "tep": "tools/run_g7_auto.py",
+   "cu": "    if not BTTK.ly_do_khong_co_mau(meta):\n        return None\n    ten = ",
+   "moi": "    if True:\n        return None\n    ten = ",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-29",
+   "chot": "mốc đăng ký tổng quan trước sàng lọc",
+   "tep": "tools/quyet_dinh_da_chot.py",
+   "cu": "ma_thiet_ke(out_dir, meta) in (\"sr_ma\", \"systematic_review\")",
+   "moi": "ma_thiet_ke(out_dir, meta) in (\"sr_ma\",)",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-30",
+   "chot": "danh mục hình bản đồ không forest/rob",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "\"bat_buoc\": [\"so_do_luong\", \"ban_do_nhom\"], \"khuyen_nghi\": [],",
+   "moi": "\"bat_buoc\": [\"so_do_luong\", \"ban_do_nhom\", \"forest\"], \"khuyen_nghi\": [],",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-31",
+   "chot": "chuẩn báo cáo đề tài theo biến thể (một nguồn)",
+   "tep": "tools/skill_standards.py",
+   "cu": "    primary = chuan_chinh_theo_bien_the(code, g1) or reporting_standards_for(code).get(\"primary\", \"\")",
+   "moi": "    primary = reporting_standards_for(code).get(\"primary\", \"\")",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-32",
+   "chot": "G8 bảng kiểm biến thể chấm bằng K18",
+   "tep": "tools/run_g8_auto.py",
+   "cu": "    dau = {r.ma: (\"☑\" if r.trang_thai in (\"dat\", \"khong_ap_dung\") else \"☐\") for r in kq if r.chuan == ten}",
+   "moi": "    dau = {r.ma: \"☑\" for r in kq if r.chuan == ten}",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-33",
+   "chot": "G10 nội dung khoá: tên chính thức trước chủ đề G0",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "        (\"Tên đề tài\", meta.get(\"title\") or _g(cps.get(\"G0\"), \"topic\", default=TAG_BS)),",
+   "moi": "        (\"Tên đề tài\", _g(cps.get(\"G0\"), \"topic\", default=meta.get(\"title\") or TAG_BS)),",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-34",
+   "chot": "G10 nội dung khoá: mục tiêu từ G1",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    _muc_tieu = meta.get(\"aim\") or _g1m.get(\"aim\") or \"; \".join(",
+   "moi": "    _muc_tieu = meta.get(\"aim\") or _g1m.get(\"aim\") or TAG_BS or \"; \".join(",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-35",
+   "chot": "mẫu sơ đồ luồng PRISMA-ScR (nguồn)",
+   "tep": "tools/ve_bieu_do.py",
+   "cu": "    (\"Nguồn bằng chứng đưa vào tổng quan\", \"chinh\", \"\", \"\")]",
+   "moi": "    (\"Nghiên cứu đưa vào tổng quan\", \"chinh\", \"\", \"\")]",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-36",
+   "chot": "nhãn thiết kế tổng quan phạm vi",
+   "tep": "tools/bien_the_thiet_ke.py",
+   "cu": "        \"nhan_thiet_ke\": \"Tổng quan phạm vi (Scoping review)\",",
+   "moi": "        \"nhan_thiet_ke_x\": \"\",",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-37",
+   "chot": "G2 cỡ mẫu không áp dụng theo sổ biến thể",
+   "tep": "tools/run_g2_auto.py",
+   "cu": "    if _ly_kcm and not (n_adjusted and n_adjusted > 0):",
+   "moi": "    if False:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-38",
+   "chot": "K18 ScR 19: kết quả đánh giá phê bình từng nguồn",
+   "tep": "tools/tieu_chi_ban_thao.py",
+   "cu": "               r\"(đánh giá phê bình|chất lượng phương pháp|nguy cơ sai lệch)[^.]{0,200}(từng|mỗi) nguồn|(từng|mỗi) \"",
+   "moi": "               r\"(KHÔNG-KHỚP-ĐƯỢC)[^.]{0,200}(từng|mỗi) nguồn|(từng|mỗi) \"",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  },
+  {
+   "ma": "BD-39",
+   "chot": "G10 ma trận: phơi nhiễm đã chốt G1",
+   "tep": "tools/run_g10_assemble.py",
+   "cu": "    if not exposure and isinstance(_ei, dict) and RS.is_present(_ei.get(\"description\")):",
+   "moi": "    if False:",
+   "test": "tests/test_ban_do_chung_cu_20261211.py"
+  }
+ ]
+}

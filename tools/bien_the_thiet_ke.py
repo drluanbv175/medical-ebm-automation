@@ -26,10 +26,10 @@ Khối `gate_params.G1.bien_the_thiet_ke`:
 Tiêu chí cổng: G1-AUTO-02f (khối đủ + mã chuỗi khớp) · G4-AUTO-16 (SAP §18 có đủ yếu tố, không còn ô trống). Cả hai CHỈ
 PHÁT khi đề tài khai khối (`nguyen_tac_cong.TIEU_CHI_CO_DIEU_KIEN`).
 
-Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): chưa có bộ tính riêng cho N-of-1
-(`co_mau_bien_the.BIEN_THE_CHUA_CO_BO_TINH`; chuỗi ca có bộ tính độ chính xác từ 08/12/2026), trước–sau không ghép
-cặp và MR kết cục nhị phân — con số ở khối `co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc`
-chưa có tiêu chí từng mục cho các chuẩn báo cáo riêng của biến thể.
+Chưa đo được (⚪ — việc hệ phải xây tiếp, KHÔNG xanh): trước–sau không ghép cặp và MR kết cục nhị phân (N-of-1 có bộ
+tính từ 11/12/2026 — Jiang 2025 + Senn 2019; chuỗi ca có bộ tính độ chính xác từ 08/12/2026) — con số ở khối
+`co_mau` do thống kê viên tính và khai nguồn; `kiem_chuan_de_cuong_theo_muc` chưa có tiêu chí từng mục cho các chuẩn
+báo cáo riêng của biến thể.
 
 PMID của mọi nguồn dưới đây đã tra PubMed 01/12/2026 (tiêu đề khớp); bản thảo G7 dẫn kèm PMID ⇒ A12 kiểm rút bài.
 
@@ -63,6 +63,11 @@ SO_DIEM_TOI_THIEU_ITS = 3
 _CONSORT_SW = ("CONSORT-SW 2018", "Hemming K và cs. BMJ 2018;363:k1614", "30413417")
 _CENT = ("CENT 2015", "Vohra S và cs. BMJ 2015;350:h1738", "25976398")
 _SPENT = ("SPENT 2019", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
+# 11/12/2026 (YC-06): nguồn bộ tính cỡ mẫu loạt N-of-1 (co_mau_bien_the._tinh_n_cua_1) — SPENT là chuẩn báo cáo,
+# không phải phương pháp tính cỡ mẫu
+_JIANG_2025 = ("Jiang 2025 (mô hình hiệu trong chu kỳ của thử nghiệm N-of-1)",
+               "Jiang S, Arnold SE, Betensky RA. Stat Med 2025;44(15-17):e70177", "40690192")
+_SENN_2019 = ("Senn 2019 (cỡ mẫu thử nghiệm N-of-1)", "Senn S. Stat Methods Med Res 2019;28(2):372-83", "28882093")
 _PRISMA_SCR = ("PRISMA-ScR 2018", "Tricco AC và cs. Ann Intern Med 2018;169(7):467-73", "30178033")
 _JBI_SCOPING = ("JBI 2020 (phương pháp tổng quan phạm vi)", "Peters MDJ và cs. JBI Evid Synth 2020;18(10):2119-26",
                 "33038124")
@@ -234,11 +239,90 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("lam_mu", "Làm mù người bệnh và người đánh giá"),
                 ("ket_cuc_lap", "Kết cục đo lặp lại: công cụ và tần suất đo"),
                 ("mo_hinh", "Phân tích từng người và/hoặc gộp nhiều thử nghiệm N-of-1 (mô hình hỗn hợp hoặc Bayes)")),
-        "co_mau": "rieng", "nguon_co_mau": (_SPENT,),
+        "co_mau": "rieng", "nguon_co_mau": (_JIANG_2025, _SENN_2019),
+        # 11/12/2026 (YC-06 — trọn vòng loạt N-of-1): thiếu nhãn ⇒ G1 chép nhãn mã chuỗi «Thử nghiệm Ngẫu nhiên
+        # Đối chứng (RCT)» và G2–G10 khai một loạt N-of-1 là RCT song song hai nhóm — CENT 2015 mục 1a đòi tiêu đề
+        # nêu «N-of-1». Mọi người nhận CẢ HAI điều trị ⇒ sơ đồ luồng MỘT trục theo chu kỳ
+        # (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE`) và hình chính là rừng hiệu B − A TỪNG người + gộp
+        # (`ve_bieu_do.DANH_MUC["n_cua_1"]`, CENT mục 17a).
+        "nhan_thiet_ke": "Loạt thử nghiệm N-of-1 (Series of N-of-1 trials)",
+        "thiet_ke_hinh": "n_cua_1",
+        "mau_so_do_luong": "n_of_1",
+        # 11/12/2026 (YC-06): Bảng 1 của loạt là đặc điểm nền của MỌI người tham gia (không có nhóm — CONSORT 2025
+        # mục 25 với CENT 2015 giữ nguyên mục 15; `tieu_chi_ban_thao._CONSORT_BIEN_THE["n_of_1"]`)
+        "ban_thao_g7": {"tieu_de_bang1": "Đặc điểm nền của người tham gia loạt thử nghiệm N-of-1"},
+        # Bộ máy G6 `mo_hinh_n_cua_1.py`, họ «n_cua_1» (độc quyền) của hop_dong_sap. Mã chuỗi RCT in §4 theo
+        # effect_type (so sánh hai nhóm song song) — không có nhánh cho so sánh trong người qua nhiều chu kỳ ⇒ khai §4
+        # riêng. KHÔNG viết «độ nhạy», «Cox», «hazard», «logistic», «hỗn hợp», «ghép cặp» ở §4 (khoá của họ khác).
+        "nguon_phuong_phap": (_JIANG_2025, _SENN_2019),
+        "phuong_phap_sap4": ("Loạt thử nghiệm N-of-1 (CENT 2015, Vohra 2015, PMID 25976398): mỗi người tham gia nhận "
+                             "cả hai điều trị A và B qua k chu kỳ, thứ tự A/B ngẫu nhiên trong từng chu kỳ; kết cục "
+                             "của mỗi chu kỳ là hiệu B − A đo cuối hai giai đoạn của chu kỳ đó. Mô hình hai tầng của "
+                             "hiệu trong chu kỳ theo Jiang 2025 (PMID 40690192): hiệu ở chu kỳ j của người i bằng hiệu "
+                             "riêng τ_i của người đó cộng sai số trong chu kỳ ε_ij, với Var(ε_ij) = 2σ² và τ_i ~ N(T, "
+                             "ψ²). Từng người: hiệu trung bình qua các chu kỳ kèm KTC 95% theo t với k − "
+                             "1 bậc tự do, phân loại theo vị trí KTC so với 0. Gộp: hiệu trung bình quần thể T ước "
+                             "lượng bằng kiểm định t một mẫu trên trung bình từng người (bậc tự do m − 1), KTC 95% "
+                             "theo t — ước lượng chính, đúng mô hình của bộ tính cỡ mẫu G3 (Senn 2019, PMID 28882093). "
+                             "Thành phần phương sai: σ² từ phương sai trong người gộp, ψ² từ phương sai giữa trung "
+                             "bình từng người trừ phần do sai số trong người (cắt ở 0). Mỗi người là đối chứng của "
+                             "chính mình — không so sánh giữa các nhóm người"),
+        "sap_g4": {
+            # §4 «Quần thể»: mã chuỗi RCT in «ITT theo nhóm phân bổ» — loạt N-of-1 không có nhóm; quần thể là người
+            # đủ hiệu B − A ở mọi chu kỳ (cùng quy ước của bộ máy và bộ tính G3: mỗi người k chu kỳ)
+            "quan_the": ("Mọi người đã bắt đầu chu kỳ đầu tiên và có hiệu B − A ở mọi chu kỳ đã định; người ngừng sớm "
+                         "hoặc thiếu lần đo kết cục ở một chu kỳ được báo cáo ở sơ đồ luồng kèm lý do, không điền "
+                         "khuyết"),
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — chỉ người có hiệu B − A ở mọi chu "
+                 "kỳ vào ước lượng từng người và ước lượng gộp; người thiếu chu kỳ được báo cáo số lượng và lý do ở sơ "
+                 "đồ luồng, không điền khuyết"),
+                ("MCAR — thiếu lần đo do lỡ hẹn khám hoặc lỗi đo, không phụ thuộc đáp ứng của người đó với điều trị; "
+                 "bàn ở phần hạn chế"),
+            ),
+            # dòng «Quần thể phân tích CHÍNH» (§4): khuôn RCT suy «ITT — phân tích theo nhóm được phân bổ» từ estimand
+            # treatment-policy; loạt N-of-1 không có nhóm (SPENT 2019 mục 20c — quần thể phân tích theo thứ tự đã phân
+            # bổ khi không tuân thủ)
+            "quan_the_phan_tich": ("Người có hiệu B − A ở mọi chu kỳ đã định, phân tích theo thứ tự đã được phân bổ "
+                                   "ngẫu nhiên trong từng chu kỳ bất kể tuân thủ (chiến lược theo chính sách điều trị "
+                                   "cho đổi liều hoặc đổi thuốc); phân tích theo đề cương và chỉ hai chu kỳ đầu là "
+                                   "phân tích độ nhạy ở §9"),
+            "quan_the_chinh": ("Mọi người đủ tiêu chuẩn đã tuyển vào loạt thử nghiệm N-of-1 (mỗi người nhận cả hai "
+                               "điều trị, không có nhóm so sánh); đơn vị phân tích là từng người — hiệu B − A của các "
+                               "chu kỳ"),
+            "trinh_bay": ("hiệu B − A trung bình của từng người kèm KTC 95% theo t (biểu đồ rừng) và hiệu gộp quần thể "
+                          "kèm KTC 95% theo t; độ lệch chuẩn tương tác điều trị × người ψ và độ lệch chuẩn trong người "
+                          "σ đặt cạnh; không báo p-value đơn độc"),
+            # §3: không có nhóm — mô tả toàn mẫu + số chu kỳ hoàn thành (CENT mục 15)
+            "mo_ta": ("Mô tả toàn mẫu đặc điểm lúc vào (trung bình ± SD hoặc trung vị [IQR]; tần số và tỷ lệ); số chu "
+                      "kỳ hoàn thành của từng người; không có nhóm so sánh — mỗi người nhận cả hai điều trị nên không "
+                      "đánh giá tương đồng ban đầu giữa các nhóm"),
+            # §5: câu KHÔNG chứa EPV/VIF/EPP — G4-AUTO-04 miễn bằng nhánh đọc đúng câu này
+            "da_bien": ("không có mô hình đa biến — loạt N-of-1 so sánh hai điều trị trong cùng người qua các chu kỳ "
+                        "(SAP §4), yếu tố không đổi theo thời gian của người đó tự triệt tiêu trong hiệu B − A; không "
+                        "hiệu chỉnh hiệp biến, không chọn biến"),
+        },
+        "tuong_tac_sap7": ("Không áp dụng — loạt N-of-1 không có mô hình đa biến nên không có số hạng tương tác; khác "
+                           "biệt đáp ứng giữa người được mô tả bằng hiệu từng người và độ lệch chuẩn tương tác ψ, "
+                           "không có nhóm nhỏ tiền định"),
+        "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — mỗi người là đối chứng của chính mình và thứ tự A/B ngẫu "
+                      "nhiên trong từng chu kỳ nên yếu tố không đổi theo thời gian của người đó không gây nhiễu hiệu B "
+                      "− A; xu hướng theo thời gian cân bằng nhờ thứ tự ngẫu nhiên lặp lại qua các chu kỳ; hiệu ứng "
+                      "mang sang hạn chế bằng đo cuối giai đoạn, bàn ở phần hạn chế"),
+        "de_cuong": {
+            "phan_bo": ("thứ tự A/B ngẫu nhiên trong TỪNG chu kỳ của từng người (khối 2: AB hoặc BA), danh sách sinh "
+                        "trước bằng phần mềm; mọi người nhận cả hai điều trị"),
+            "do_luong": ("kết cục của cả hai điều trị đo bằng cùng một quy trình (Phụ lục C), cùng định nghĩa biến "
+                         "(Phụ lục D), ở cuối mỗi giai đoạn của mọi chu kỳ"),
+        },
     },
     "scoping_review": {
         "ten": "tổng quan phạm vi (scoping review)",
         "ma_chuoi": ("sr_ma",),
+        # 11/12/2026 (YC-06): G1 từng chép nhãn mã chuỗi «Tổng quan Hệ thống / Phân tích gộp» ⇒ gói G2, đề cương thống
+        # nhất G10, bản thảo khai sai thiết kế (PRISMA-ScR mục 1 — nhận diện là tổng quan phạm vi)
+        "nhan_thiet_ke": "Tổng quan phạm vi (Scoping review)",
         # 11/12/2026 (TQ-10 «A»): JBI 2020 là tài liệu PHƯƠNG PHÁP (cách tiến hành tổng quan phạm vi), không phải bảng
         # mục báo cáo ⇒ «nguon_phuong_phap» như JBI 2015 của tổng quan ô; để ở «chuan_bao_cao» thì K17/K18 coi là
         # chuẩn cơ sở «chưa đo được» mãi mãi. Chuẩn báo cáo là PRISMA-ScR 2018 (đã có tiêu chí theo mục).
@@ -250,7 +334,79 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("bieu_mau_trich", "Biểu mẫu lập bản đồ dữ liệu (data charting) và cách thử trước"),
                 ("danh_gia_chat_luong", "Có hay không đánh giá chất lượng nguồn, và lý do"),
                 ("tong_hop", "Cách tổng hợp và trình bày (bản đồ chứng cứ, bảng, mô tả) — không gộp hiệu ứng")),
+        # 11/12/2026 (YC-06, đề cương nộp lượt trọn vòng 4): khung PCC là CÂU HỎI của tổng quan (PRISMA-ScR mục 4 —
+        # mục tiêu/câu hỏi nêu dân số, khái niệm, bối cảnh) ⇒ in ở 2.2 «Câu hỏi nghiên cứu»; biểu mẫu lập bản đồ là CÔNG
+        # CỤ thu thập (PRISMA-ScR mục 10, PRISMA-P mục 12 — biến cần trích xuất) ⇒ in ở mục «Công cụ và kỹ thuật thu
+        # thập số liệu». Khối 4.1 của biến thể bỏ hai mục này để không chép hai lần.
+        "muc_tai_cau_hoi": ("khung_pcc",),
+        "muc_tai_cong_cu": ("bieu_mau_trich",),
+        # danh mục hình G6 riêng (`ve_bieu_do.DANH_MUC["ban_do"]`): sơ đồ luồng + bản đồ chứng cứ, không forest/rob
+        "thiet_ke_hinh": "ban_do",
         "co_mau": "khong_ap_dung", "nguon_co_mau": (),
+        # 11/12/2026 (YC-06, trọn vòng `sr_ma_tong_quan_pham_vi`): tổng quan phạm vi KHÔNG gộp hiệu ứng ⇒ không có ước
+        # lượng nào cần lực thống kê; RIS/TSA (cỡ mẫu của phân tích gộp ở G3 mã chuỗi sr_ma) sai mục đích. G3 nhận lý do
+        # này thay cho N (bien_the_thiet_ke.ly_do_khong_co_mau); SAP §4 in phương pháp lập bản đồ (họ «ban_do» của hợp
+        # đồng SAP ⇒ G6 chạy `mo_hinh_ban_do`, không chạy metabin).
+        # nhiệm vụ hội đồng «tổng quan hệ thống có gộp định lượng» (G5-T2 bảng trích xuất cho phân tích gộp, G6-T2 phân
+        # tích gộp) KHÔNG áp dụng — bảng lập bản đồ chính là bộ dữ liệu G5 đã khoá (`khong_gop_dinh_luong`)
+        "gop_dinh_luong": False,
+        "ly_do_khong_co_mau": ("Không tính cỡ mẫu — tổng quan phạm vi lập bản đồ mọi nguồn đạt tiêu chí và không "
+                               "gộp hiệu ứng, nên không có ước lượng nào cần lực thống kê; số nguồn do tìm kiếm có hệ "
+                               "thống quyết định (JBI 2020 — Peters 2020, PMID 33038124)"),
+        "phuong_phap_sap4": ("Lập bản đồ chứng cứ (evidence mapping) của tổng quan phạm vi theo JBI 2020 (Peters 2020, "
+                             "PMID 33038124) và PRISMA-ScR (Tricco 2018, PMID 30178033): mỗi nguồn đạt tiêu chí là một "
+                             "đơn vị; đếm số nguồn theo từng nhóm của biến lập bản đồ định trước ở biểu mẫu trích dữ "
+                             "liệu, tỷ lệ trên số nguồn có giá trị kèm KTC 95% điểm số Wilson; bảng chéo hai chiều, ô "
+                             "không có nguồn là khoảng trống chứng cứ. Không gộp hiệu ứng, không kiểm định giả thuyết"),
+        "sap_g4": {
+            # §4 «Quần thể»: đơn vị phân tích là NGUỒN; mã chuỗi sr_ma in quần thể theo thử nghiệm của phân tích gộp
+            "quan_the": ("Mọi nguồn bằng chứng đạt tiêu chí chọn theo khung PCC (thử nghiệm, nghiên cứu quan sát, tổng "
+                         "quan, hướng dẫn thực hành); mỗi nguồn là một đơn vị lập bản đồ"),
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) theo từng biến lập bản đồ — nguồn không báo một mục "
+                 "được ghi «không báo cáo» và loại khỏi mẫu số của riêng mục đó, số nguồn thiếu báo kèm bảng; không "
+                 "điền khuyết"),
+                ("MCAR không giả định — thiếu thông tin phản ánh cách báo cáo của nguồn, được mô tả như một phát "
+                 "hiện của tổng quan phạm vi"),
+            ),
+            "quan_the_chinh": ("Mọi nguồn đạt tiêu chí sau sàng lọc toàn văn; đơn vị phân tích là từng nguồn bằng "
+                               "chứng đã lập bản đồ — không có dữ liệu người tham gia"),
+            "trinh_bay": ("số nguồn và tỷ lệ theo nhóm kèm KTC 95% Wilson; bản đồ chứng cứ hai chiều có đánh dấu ô "
+                          "trống; không báo p-value, không gộp hiệu ứng"),
+            "mo_ta": ("Mô tả đặc điểm các nguồn (loại nguồn, năm công bố, khu vực, tài liệu xám) bằng số và tỷ lệ; "
+                      "không có người tham gia nên không có bảng đặc điểm người tham gia"),
+            "da_bien": ("không có mô hình đa biến — tổng quan phạm vi lập bản đồ mô tả, không ước lượng hiệu ứng (SAP "
+                        "§4); không hiệu chỉnh, không chọn biến"),
+            "bang_gia": (
+                "**Bảng 1 — Đặc điểm các nguồn đưa vào:**",
+                "| Đặc điểm | Số nguồn | % |", "|---|---|---|",
+                "| Loại nguồn · năm công bố · khu vực · tài liệu xám | [CẦN KẾT QUẢ THẬT] | |", "",
+                "**Bảng 2 — Phân bố nguồn theo biến lập bản đồ chính:**",
+                "| Nhóm | Số nguồn | % (KTC 95% Wilson) |", "|---|---|---|",
+                "| [mỗi nhóm] | [CẦN KẾT QUẢ THẬT] | |", "",
+                "**Bảng 3 — Bản đồ chứng cứ hai chiều (ô trống = khoảng trống chứng cứ):**",
+                "| | [mỗi nhóm của chiều thứ hai] |", "|---|---|",
+                "| [mỗi nhóm của biến chính] | [CẦN KẾT QUẢ THẬT] |"),
+            # 11/12/2026 (YC-06, trọn vòng lượt 4): khối §5–§10 khuôn của mã chuỗi sr_ma là khối PHÂN TÍCH GỘP (REML,
+            # I²/τ², Egger, GRADE, Q giữa phân nhóm, cố định vs ngẫu nhiên, metafor) — SAP tổng quan phạm vi in nguyên
+            # khối đó là khoá một kế hoạch không ai chạy, và G6 phải «chờ làm tay» hai mục §7/§9 không ánh xạ được.
+            "tieu_de_5_sr": "### §5 TỔNG HỢP (lập bản đồ chứng cứ — không gộp hiệu ứng)",
+            "tong_hop_sr": (
+                "- **Thước đo:** số nguồn và tỷ lệ (%) theo nhóm của biến lập bản đồ kèm KTC 95% điểm số Wilson; không "
+                "ước lượng hiệu ứng  ",
+                "- **Tổng hợp:** bản đồ chứng cứ — bảng tần suất, bảng chéo hai chiều (ô không có nguồn là khoảng "
+                "trống chứng cứ) và mô tả tường thuật theo khái niệm của khung PCC (JBI 2020; PRISMA-ScR mục 21)  ",
+                "- **Không áp dụng:** gộp hiệu ứng, không đồng nhất (I², τ²), sai lệch công bố và chấm mức chắc chắn "
+                "GRADE — tổng quan phạm vi không đánh giá hiệu quả nên không có ước lượng để gộp hay chấm  "),
+            "tieu_de_6_sr": "### §6 DỮ LIỆU THIẾU CẤP NGUỒN (không điền khuyết)",
+            "do_nhay_sr": (),
+            "phan_mem": ("Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`, bộ máy "
+                         "`mo_hinh_ban_do`) cho đếm nguồn theo nhóm, KTC Wilson và bảng chéo; R ≥ 4.3 (base R, "
+                         "`table()`) đếm lại độc lập để kiểm tra chéo; phiên bản thực chạy ghi trong nhật ký phân "
+                         "tích"),
+        },
+        "tuong_tac_sap7": ("Không áp dụng — không kiểm định giả thuyết; phân bố nguồn theo chiều thứ hai được mô tả "
+                           "bằng bảng chéo của SAP §4"),
     },
     "umbrella_review": {
         "ten": "tổng quan ô (tổng quan của các tổng quan hệ thống)",
@@ -276,16 +432,122 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "network_meta_analysis": {
         "ten": "phân tích gộp mạng lưới (network meta-analysis)",
         "ma_chuoi": ("sr_ma",),
+        # 11/12/2026 (YC-06, trọn vòng `sr_ma_gop_mang_luoi`): PRISMA-NMA mục 1 — nhận diện là tổng quan hệ thống có
+        # phân tích gộp mạng lưới; nhãn mã chuỗi «Tổng quan Hệ thống / Phân tích gộp» không nói đó là mạng lưới
+        "nhan_thiet_ke": "Tổng quan hệ thống và phân tích gộp mạng lưới (Systematic review with network meta-analysis)",
+        # 11/12/2026 (lượt trọn vòng 5, PRISMA-NMA mục 3): bản thảo nêu VÌ SAO cần gộp mạng lưới ở Giới thiệu — G7 chép
+        # nguyên `G1.design_rationale` (`run_g7_auto._khoi_tong_quan_bien_the_g7`)
+        "ly_do_thiet_ke_tai_gioi_thieu": True,
         "chuan_bao_cao": (_PRISMA_NMA,),
         "danh_gia_sai_lech": ("RoB 2 cho từng thử nghiệm; CINeMA (PMID 32243458) cho độ tin cậy kết quả mạng lưới",),
         "muc": (("mang_luoi", "Các can thiệp (nút), cách gộp nút và sơ đồ mạng lưới dự kiến"),
                 ("bac_cau", "Đánh giá giả định bắc cầu (transitivity): các biến điều chỉnh hiệu ứng được so sánh"),
                 ("khong_nhat_quan", "Kiểm tra không nhất quán (vd tách nút, mô hình thiết kế × điều trị)"),
-                ("mo_hinh", "Khung mô hình (tần suất hay Bayes), hiệu ứng ngẫu nhiên, giả định về không đồng nhất"),
-                ("xep_hang", "Xếp hạng can thiệp (vd SUCRA) và cách diễn giải thận trọng"),
+                # 11/12/2026: nhãn không nêu «Bayes» như một lựa chọn — K17 PRISMA-NMA 14/16 xét điều kiện «Bayes» trên
+                # cả văn bản đề cương, nhãn câu hỏi in kèm lời khai làm đề cương tần suất bị đòi phân phối tiên nghiệm
+                ("mo_hinh", "Khung suy luận thống kê của mô hình, hiệu ứng ngẫu nhiên, giả định về không đồng nhất"),
+                ("xep_hang", "Xếp hạng can thiệp (P-score — tương đương tần suất của SUCRA) và cách diễn giải thận "
+                             "trọng"),
                 ("do_chac_chan", "Đánh giá độ tin cậy kết quả bằng CINeMA")),
+        # 11/12/2026 (YC-06, đề cương nộp lượt trọn vòng 3): các nút và cách gộp nút là TIÊU CHÍ CHỌN (PRISMA-NMA mục 6
+        # — điều trị đủ điều kiện trong mạng lưới, gộp điều trị vào một nút kèm lý do) ⇒ in ở 4.3, không ở 4.1
+        "muc_tieu_chuan_chon": ("mang_luoi",),
         "co_mau": "khong_ap_dung", "nguon_co_mau": (),
         "nguon_phuong_phap": (_CINEMA,),
+        # danh mục hình G6 riêng (`ve_bieu_do.DANH_MUC["gop_mang_luoi"]`): sơ đồ luồng + hình học mạng lưới + so với
+        # tham chiếu + nguy cơ sai lệch; không forest gộp cặp đôi
+        "thiet_ke_hinh": "gop_mang_luoi",
+        # SAP §4 in phương pháp gộp mạng lưới (họ «gop_mang_luoi» của hợp đồng SAP ⇒ G6 chạy `mo_hinh_gop_mang_luoi`,
+        # không chạy metabin cặp đôi). Câu không nêu thử nghiệm nhiều nhánh: bộ máy giả định mỗi nghiên cứu MỘT so sánh
+        # độc lập — thử nghiệm nhiều nhánh là mục ngoài phạm vi riêng (`hop_dong_sap.NGOAI_PHAM_VI`).
+        "phuong_phap_sap4": ("Phân tích gộp mạng lưới tần suất (network meta-analysis) theo lý thuyết đồ thị — tương "
+                             "đương bình phương tối thiểu có trọng số trên các so sánh (Rücker 2012, PMID 26053424): "
+                             "mỗi thử nghiệm hai nhánh đóng góp một so sánh (log HR và sai số chuẩn của kết cục "
+                             "chính); hiệu ứng ngẫu nhiên với τ² mô men chung cho mạng lưới, ước lượng mọi cặp can "
+                             "thiệp từ chứng cứ trực tiếp và gián tiếp, trình bày HR so với can thiệp tham chiếu kèm "
+                             "KTC 95%; không nhất quán bằng tách Q theo thiết kế × điều trị (Higgins 2012, PMID "
+                             "26062084) và tách nút (Dias 2010, PMID 20213715); xếp hạng bằng P-score (Rücker & "
+                             "Schwarzer 2015, PMID 26227148); độ tin cậy từng kết quả theo CINeMA (PMID 32243458)"),
+
+        "sap_g4": {
+            "quan_the": ("Mọi thử nghiệm ngẫu nhiên có đối chứng hai nhánh đạt tiêu chí PICO, so sánh hai trong các "
+                         "can thiệp của mạng lưới; mỗi thử nghiệm đóng góp một so sánh trực tiếp"),
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cấp nghiên cứu — thử nghiệm không báo được ước lượng "
+                 "hiệu ứng và sai số chuẩn của kết cục chính (kể cả sau khi tính từ KTC hoặc liên hệ tác giả) được ghi "
+                 "lại kèm lý do và không đưa vào mạng lưới; không gán đa trị"),
+                ("dữ liệu thiếu cấp nghiên cứu được giả định không liên quan kết quả — kiểm bằng phân tích độ nhạy và "
+                 "miền sai lệch báo cáo của CINeMA"),
+            ),
+            "quan_the_chinh": ("Mọi thử nghiệm hai nhánh có log HR và sai số chuẩn của kết cục chính sau sàng lọc toàn "
+                               "văn; đơn vị phân tích là so sánh của từng thử nghiệm — không có dữ liệu người tham "
+                               "gia"),
+            "trinh_bay": ("HR so với can thiệp tham chiếu (hiệu ứng ngẫu nhiên và cố định) kèm KTC 95%; τ², I², Q giữa "
+                          "và trong thiết kế, tách nút kèm p; P-score kèm cảnh báo chỉ mang tính mô tả"),
+            "mo_ta": ("Mô tả đặc điểm các thử nghiệm đưa vào (cặp can thiệp so sánh, cỡ mẫu, thời gian theo dõi, nguy "
+                      "cơ sai lệch RoB 2) và phân bố các biến điều chỉnh hiệu ứng theo từng so sánh trực tiếp để đánh "
+                      "giá bắc cầu; không có bảng đặc điểm người tham gia"),
+            "da_bien": ("không có mô hình đa biến — mô hình mạng lưới ước lượng hiệu ứng tương đối mọi cặp can thiệp "
+                        "từ các so sánh trực tiếp (SAP §4); không hiệu chỉnh hiệp biến, hồi quy gộp mạng lưới không "
+                        "định trước"),
+            "bang_gia": (
+                "**Bảng 1 — Đặc điểm các thử nghiệm đưa vào:**",
+                "| Thử nghiệm | Can thiệp 1 | Can thiệp 2 | Cỡ mẫu | Theo dõi | RoB 2 |", "|---|---|---|---|---|---|",
+                "| [mỗi thử nghiệm] | [CẦN KẾT QUẢ THẬT] | | | | |", "",
+                "**Bảng 2 — So với can thiệp tham chiếu (hiệu ứng ngẫu nhiên):**",
+                "| Can thiệp | HR (KTC 95%) | P-score |", "|---|---|---|",
+                "| [mỗi can thiệp] | [CẦN KẾT QUẢ THẬT] | |", "",
+                "**Bảng 3 — Không đồng nhất và không nhất quán:**",
+                "| Đại lượng | Giá trị | p |", "|---|---|---|",
+                "| τ², I², Q giữa thiết kế, tách nút | [CẦN KẾT QUẢ THẬT] | |"),
+            "tieu_de_5_sr": "### §5 TỔNG HỢP ĐỊNH LƯỢNG — GỘP MẠNG LƯỚI (chứng cứ trực tiếp và gián tiếp)",
+            "tong_hop_sr": (
+                "- **Thước đo hiệu ứng:** HR của kết cục chính, phân tích trên thang log (log HR và sai số chuẩn của "
+                "từng thử nghiệm); trình bày HR và KTC 95%  ",
+                "- **Mô hình:** gộp mạng lưới tần suất theo lý thuyết đồ thị (Rücker 2012) — hiệu ứng ngẫu nhiên là "
+                "chính, giả định phương sai giữa nghiên cứu như nhau cho mọi so sánh (τ² chung cho mạng lưới, "
+                "ước lượng theo mô men); hiệu ứng cố định trình bày song song  ",
+                "- **Điều kiện gộp định lượng:** mạng lưới liên thông, có ít nhất ba can thiệp, mọi thử nghiệm báo "
+                "được log HR và sai số chuẩn của cùng kết cục, và giả định bắc cầu được chấp nhận; không đạt thì gộp "
+                "từng cặp và tổng hợp mô tả theo SWiM  ",
+                "- **Bắc cầu (transitivity):** so sánh phân bố các biến điều chỉnh hiệu ứng (tuổi, eGFR, bệnh tim mạch "
+                "do xơ vữa nền, thời gian theo dõi) giữa các so sánh trực tiếp trước khi gộp  ",
+                # 11/12/2026 (lượt trọn vòng 3 — PRISMA-NMA 14, S1, S2, 16): thử nghiệm nhiều nhánh, độ phù hợp mô
+                # hình, hình học mạng lưới và cách xử lý khi có không nhất quán phải là câu của SAP, không chỉ ngầm
+                # trong tiêu chí loại
+                "- **Thử nghiệm nhiều nhánh:** loại ở tiêu chuẩn chọn — mô hình giả định mỗi thử nghiệm đóng góp một "
+                "so sánh độc lập; thử nghiệm ba nhánh trở lên cần mô hình tương quan giữa các so sánh của cùng thử "
+                "nghiệm, chưa định trước ở kế hoạch này  ",
+                "- **Độ phù hợp mô hình:** Q tổng của mạng lưới (tổng bình phương phần dư có trọng số của mô hình nhất "
+                "quán) so với bậc tự do; Q lớn hơn nhiều so với bậc tự do cho thấy mô hình hiệu ứng cố định không phù "
+                "hợp và hiệu ứng ngẫu nhiên là phân tích chính  ",
+                "- **Hình học mạng lưới:** mô tả hình học mạng lưới bằng đồ thị mạng lưới và bảng số thử nghiệm, số "
+                "người theo từng so sánh trực tiếp; xem xét sai lệch liên quan cấu trúc mạng lưới (so sánh chỉ có một "
+                "thử nghiệm, can thiệp chỉ nối với mạng lưới qua giả dược)  ",
+                "- **Không đồng nhất:** Q trong thiết kế, τ² và I²  ",
+                "- **Không nhất quán:** tách Q thành trong thiết kế và giữa thiết kế (Higgins 2012) và tách nút trực "
+                "tiếp so với gián tiếp (Dias 2010); nếu phát hiện không nhất quán (p < 0,05) thì kiểm tra lại dữ liệu "
+                "trích xuất của các thử nghiệm thuộc so sánh đó, xem xét phân bố biến điều chỉnh hiệu ứng và báo cáo "
+                "riêng chứng cứ trực tiếp và gián tiếp, không diễn giải ước lượng mạng lưới của cặp đó như chứng cứ "
+                "thống nhất  ",
+                "- **Mạng lưới thay thế:** các mạng lưới gồm thử nghiệm còn lại sau mỗi lần loại ở phân tích độ nhạy "
+                "(§9); không định trước cấu hình nút thay thế (tách nút theo từng thuốc) vì bảng trích xuất ghi can "
+                "thiệp ở mức nhóm thuốc  ",
+                "- **Xếp hạng:** P-score (Rücker & Schwarzer 2015) — chỉ mô tả, luôn đọc cùng HR và KTC 95%  ",
+                "- **Sai lệch công bố:** biểu đồ phễu và kiểm định Egger cho so sánh có ít nhất 10 thử nghiệm; ít "
+                "hơn ⇒ đánh giá trong miền sai lệch báo cáo của CINeMA  ",
+                "- **Độ tin cậy của chứng cứ:** CINeMA (Nikolakopoulou 2020) sáu miền cho từng so sánh — sai lệch "
+                "trong nghiên cứu, sai lệch báo cáo, tính gián tiếp, độ không chính xác, không đồng nhất, không nhất "
+                "quán  "),
+            "tieu_de_6_sr": "### §6 DỮ LIỆU THIẾU CẤP NGHIÊN CỨU (không gán đa trị)",
+            "do_nhay_sr": ("Loại thử nghiệm nguy cơ sai lệch cao (RoB 2) rồi chạy lại mạng lưới",),
+            "phan_mem": ("Python 3 qua công cụ phân tích của hệ thống (`tools/phan_tich_thiet_ke_dac_thu.py`, bộ máy "
+                         "`mo_hinh_gop_mang_luoi`) cho gộp mạng lưới, không nhất quán và P-score; R ≥ 4.3 (base R, đại "
+                         "số ma trận `solve()`) và SPSS MATRIX tính lại độc lập để kiểm tra chéo; phiên bản thực chạy "
+                         "ghi trong nhật ký phân tích"),
+        },
+        "tuong_tac_sap7": ("Không áp dụng kiểm định tương tác phân nhóm trong mạng lưới — các biến điều chỉnh hiệu ứng "
+                           "được xem xét qua đánh giá bắc cầu (SAP §5); hồi quy gộp mạng lưới không định trước"),
     },
     "interrupted_time_series": {
         "ten": "chuỗi thời gian ngắt quãng (interrupted time series)",
@@ -1377,6 +1639,21 @@ def mo_ta_bo_tinh(meta: Optional[Mapping[str, Any]]) -> str:
     kq = CMB.tinh(str(k["ma"]), _tham_so_bo_tinh(str(k["ma"]), k, cm["tham_so"])[0])
     return kq["mo_ta"] if kq["ket_qua"] is not None or kq.get("chua_do") else ""
 
+
+
+def ly_do_khong_co_mau(meta: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """Lý do biến thể KHÔNG có cỡ mẫu (11/12/2026 — tổng quan phạm vi: không gộp hiệu ứng ⇒ không có ước lượng cần lực)
+    — MỘT nguồn cho bộ sinh `run_g3_auto.py` và cổng `g3_quality_gate.py`. None ⇒ không áp (không khai biến thể, hoặc
+    biến thể vẫn cần RIS/công thức như tổng quan ô, gộp mạng lưới)."""
+    v = tra(meta).get("ly_do_khong_co_mau")
+    return str(v) if v else None
+
+
+def khong_gop_dinh_luong(meta: Optional[Mapping[str, Any]]) -> bool:
+    """Biến thể KHÔNG gộp định lượng (11/12/2026 — tổng quan phạm vi lập bản đồ, PRISMA-ScR) ⇒ nhiệm vụ hội đồng có điều
+    kiện «tổng quan hệ thống có gộp định lượng» (G5-T2, G6-T2) không áp dụng dù mã chuỗi là sr_ma. False khi không khai
+    biến thể hoặc biến thể có gộp (tổng quan ô, gộp mạng lưới)."""
+    return tra(meta).get("gop_dinh_luong") is False
 
 
 def co_mau_cho_g3(meta: Optional[Mapping[str, Any]], he_so: float = 1.0, luc: Optional[float] = None,

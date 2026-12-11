@@ -335,6 +335,15 @@ _HO_SCRIPT = (
     # TRƯỚC linear: hồi quy `lm(` của kết cục theo phơi nhiễm quan sát không phải ngẫu nhiên Mendel.
     ("mr", re.compile(r"\bmr_hai_mau\s*\(|\bmr_ivw\s*\(|\bmr_egger\w*\s*\(|\bmr_weighted_median\s*\("
                       r"|\bmr_median\s*\(|\bTwoSampleMR::mr\s*\(")),
+    # 11/12/2026 (YC-06): BẢN ĐỒ CHỨNG CỨ — hàm dùng chung của hệ `ban_do_chung_cu(` (00_setup.R: đếm nguồn theo nhóm,
+    # KTC Wilson, bảng chéo + ô trống). `metagen(`/`rma(` (gộp hiệu ứng) hay `binom.test(` trần KHÔNG qua.
+    ("ban_do", re.compile(r"\bban_do_chung_cu\s*\(")),
+    # 11/12/2026 (YC-06): LOẠT N-of-1 — hàm dùng chung của hệ `loat_n_cua_1(` (00_setup.R: trung bình từng người qua
+    # chu kỳ + KTC t, gộp t một mẫu trên trung bình từng người). TRƯỚC linear: `t.test(` trần không phải loạt N-of-1.
+    ("n_cua_1", re.compile(r"\bloat_n_cua_1\s*\(")),
+    # 11/12/2026 (YC-06): GỘP MẠNG LƯỚI — hàm dùng chung `gop_mang_luoi(` (00_setup.R: bình phương tối thiểu có trọng
+    # số trên các so sánh, τ² mô men, tách Q theo thiết kế). TRƯỚC meta: `metabin(`/`rma(` trần là gộp cặp đôi.
+    ("gop_mang_luoi", re.compile(r"\bgop_mang_luoi\s*\(")),
     ("cox", re.compile(r"\bcoxph\s*\(|coxphfitter|\bsurv\s*\(", re.I)),
     ("ordinal", re.compile(r"\bpolr\s*\(|\bclmm?\s*\(|\borm\s*\(", re.I)),
     ("poisson", re.compile(r"family\s*=\s*poisson|\bpoisson\s*\(\s*link", re.I)),
@@ -378,7 +387,7 @@ _NGOAI_PHAM_VI_SCRIPT = {
     "passing_bablok": (re.compile(r"\bPaBa\b|passing[._]?bablok", re.I),),
     "deming": (re.compile(r"\bdeming\s*\(|[\"']Deming[\"']"),),
     "ccc_lin": (re.compile(r"\bepi\.ccc\s*\(|\bCCC\s*\(|\blins?_ccc\s*\(|\bconcordance_correlation\w*\s*\("),),
-    "gop_mang_luoi": (re.compile(r"\bnetmeta\s*\(|\bmtc\.(?:network|model|run)\s*\(|\bnma\s*\(|\bset_agd_\w+\s*\("),),
+    "gop_mang_luoi_nhieu_nhanh": (re.compile(r"\bnetmeta\s*\(|\bset_agd_\w+\s*\(|\bnma\s*\("),),
     "bayes": (re.compile(r"\bbrm\s*\(|\bstan_\w+\s*\(|\bstan\s*\(|\bjags\w*\s*\(|\binla\s*\(|\bMCMCglmm\s*\("
                          r"|\bbayesmeta\s*\(|\bpm\.sample\s*\("),),
     # 08/12/2026: thử nghiệm một nhánh > 2 giai đoạn — gsDesign::gsBinomialExact (biên nhị thức chính xác nhiều giai
@@ -654,7 +663,9 @@ phuong_phap_kc_hieu_so_sap = HD.phuong_phap_kc_hieu_so
 _HO_DAC_THU = {"chan_doan": {"roc"}, "gop": {"meta"}, "dinh_tinh": {"qualitative"}, "du_bao": {"logistic"},
                "chuoi_thoi_gian": {"its"}, "truoc_sau": {"paired"}, "do_lap": {"do_lap"}, "canh_tranh": {"canh_tranh"},
                "diem_xu_huong": {"diem_xu_huong"}, "nhi_thuc_am": {"nhi_thuc_am"},
-               "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"}}
+               "dong_thuan": {"dong_thuan"}, "mot_nhanh": {"mot_nhanh"}, "mr": {"mr"},
+               "ban_do": {"ban_do"}, "n_cua_1": {"n_cua_1"},
+               "gop_mang_luoi": {"gop_mang_luoi"}}
 
 
 def ho_mo_hinh_tom_tat(tom: dict) -> set[str]:

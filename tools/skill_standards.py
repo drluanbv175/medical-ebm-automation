@@ -1011,6 +1011,24 @@ def chuan_trong_dong(dong: Any) -> List[str]:
     return ra
 
 
+def chuan_chinh_theo_bien_the(design_code: Optional[str], g1: Optional[Mapping[str, Any]]) -> str:
+    """Chuẩn báo cáo của BIẾN THỂ thiết kế THAY chuẩn chính của mã chuỗi (11/12/2026, YC-06): tổng quan phạm vi chạy
+    trên mã chuỗi sr_ma nhưng báo cáo theo PRISMA-ScR 2018 (Tricco 2018, PMID 30178033), không theo PRISMA 2020 — cùng
+    bảng thay K18/K20 dùng (`tieu_chi_ban_thao.THAY_BAI_BAO_BOI_BIEN_THE`). "" khi không khai biến thể hoặc biến thể chỉ
+    CỘNG chuẩn (mở rộng) — chuẩn chính giữ nguyên."""
+    try:
+        import bien_the_thiet_ke as BTTK  # noqa: PLC0415 — nạp trễ, tránh vòng nạp
+        import tieu_chi_ban_thao as TB  # noqa: PLC0415
+    except ImportError:  # pragma: no cover — bản sao thiếu mô-đun sổ biến thể
+        return ""
+    goc = reporting_standards_for(canonical_design_code(design_code)).get("primary", "")
+    meta = {"gate_params": {"G1": dict(g1) if isinstance(g1, Mapping) else {}}}
+    for ten, *_ in BTTK.tra(meta).get("chuan_bao_cao", ()):
+        if goc and goc in TB.THAY_BAI_BAO_BOI_BIEN_THE.get(ten, ()):
+            return str(ten)
+    return ""
+
+
 def chuan_bao_cao_de_tai(design_code: Optional[str], g1: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     """Chuẩn báo cáo CỦA ĐỀ TÀI = chuẩn chính theo thiết kế + chuẩn mở rộng theo nguồn dữ liệu.
 
@@ -1019,9 +1037,11 @@ def chuan_bao_cao_de_tai(design_code: Optional[str], g1: Optional[Mapping[str, A
       (quan sát) ⇒ RECORD. Vừa thu mới vừa ghép dữ liệu thường quy ⇒ RECORD vào `can_xem` (PI quyết) — máy không chọn.
     Trả {primary, chinh (token), mo_rong, can_xem [(chuẩn, lý do)], nguon {chuẩn: lý do}, chuoi, pi_khai}."""
     code = canonical_design_code(design_code)
-    primary = reporting_standards_for(code).get("primary", "")
-    chinh = chuan_trong_dong(primary)[:1]
     g1 = g1 if isinstance(g1, Mapping) else {}
+    # 11/12/2026 (YC-06): biến thể thay chuẩn chính (tổng quan phạm vi ⇒ PRISMA-ScR 2018) — G1 ghi chuỗi này, G2/G4/G10
+    # và trục nhất quán xuyên cổng đọc lại; trước đây mọi tài liệu của tổng quan phạm vi khai «PRISMA 2020»
+    primary = chuan_chinh_theo_bien_the(code, g1) or reporting_standards_for(code).get("primary", "")
+    chinh = chuan_trong_dong(primary)[:1]
     pi = g1.get("reporting_extensions")
     mo_rong: List[str] = []
     can_xem: List[Tuple[str, str]] = []

@@ -262,6 +262,21 @@ HO_SAP = (
     # lọt vào thì script hồi quy kết cục theo phơi nhiễm quan sát (nhiễu, nhân quả ngược — đúng điều ngẫu nhiên Mendel
     # tránh) vẫn qua G6-AUTO-09. Dò bằng `_MR_RE` trên §4 đã bỏ ô «[CẦN …]».
     ("mr", ("ngau nhien mendel", "mendelian randomization", "mr-egger", "ivw", "trung vi co trong so")),
+    # BẢN ĐỒ CHỨNG CỨ (11/12/2026, YC-06 — biến thể scoping_review) — họ RIÊNG và ĐỘC QUYỀN: khối lập bản đồ nhắc «tỷ
+    # lệ + KTC Wilson» (ước lượng tỷ lệ), «không gộp hiệu ứng/không phân tích gộp» (meta) — để các họ đó lọt vào thì
+    # script gộp hiệu ứng (sai mục đích tổng quan phạm vi — Peters 2020, PMID 33038124) vẫn qua G6-AUTO-09. Dò bằng
+    # `_BAN_DO_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("ban_do", ("ban do chung cu", "evidence map", "lap ban do")),
+    # LOẠT THỬ NGHIỆM N-of-1 (11/12/2026, YC-06 — biến thể n_of_1) — họ RIÊNG và ĐỘC QUYỀN: khối phân tích nhắc «t một
+    # mẫu trên trung bình từng người», «KTC theo t» — để họ tuyến tính lọt vào thì script hồi quy/so sánh hai nhóm (sai
+    # đối tượng suy luận: CENT 2015 đòi kết quả TỪNG người) vẫn qua G6-AUTO-09. Dò bằng `_N_CUA_1_RE` trên §4 đã bỏ ô
+    # «[CẦN …]».
+    ("n_cua_1", ("n-of-1", "n of 1")),
+    # GỘP MẠNG LƯỚI (11/12/2026, YC-06 — biến thể network_meta_analysis) — họ RIÊNG và ĐỘC QUYỀN: khối mạng lưới nhắc
+    # «phân tích gộp», «hiệu ứng ngẫu nhiên» (meta cặp đôi) — để họ meta lọt vào thì script gộp cặp đôi (chỉ chứng cứ
+    # trực tiếp, bỏ so sánh gián tiếp và kiểm tra không nhất quán — PRISMA-NMA S1–S5, Hutton 2015) vẫn qua G6-AUTO-09.
+    # Dò bằng `_GOP_MANG_LUOI_RE` trên §4 đã bỏ ô «[CẦN …]».
+    ("gop_mang_luoi", ("gop mang luoi", "network meta", "network-meta")),
     ("ordinal", ("proportional odds", "thu bac", "logistic thu tu", "polr", "clmm", "ordinal")),
     ("cox", ("cox", "hazard", "log-rank", "log rank", "thoi gian den bien co", "time-to-event", "kaplan")),
     ("poisson", ("poisson", "log-binomial", "log binomial", "nguy co tuong doi", "relative risk")),
@@ -346,11 +361,32 @@ _NPV_MOT_NHANH_NHIEU_GD = re.compile(r"\b(?:ba|bon|3|4|nhieu)\s+giai doan\b|\bth
 #: ngẫu nhiên Mendel — tên thiết kế, MR-Egger hoặc IVW tường minh (đã bỏ dấu, chữ thường). «Biến công cụ» trần KHÔNG
 #: tính (hồi quy biến công cụ của dữ liệu quan sát không di truyền là phương pháp khác).
 _MR_RE = re.compile(r"ngau nhien mendel|mendelian randomi[sz]ation|\bmr-egger\b|\bivw\b")
+_BAN_DO_RE = re.compile(r"ban do chung cu|evidence map(?:ping)?|lap ban do")
+#: loạt thử nghiệm N-of-1 — tên thiết kế tường minh (đã bỏ dấu, chữ thường); «bắt chéo» trần KHÔNG tính (bắt chéo 2 × 2
+#: là bộ máy Hills–Armitage của mã chuỗi rct)
+_N_CUA_1_RE = re.compile(r"\bn-of-1\b|\bn of 1\b")
+#: gộp mạng lưới — tên phương pháp tường minh (đã bỏ dấu, chữ thường); «gộp» trần là phân tích gộp cặp đôi
+_GOP_MANG_LUOI_RE = re.compile(r"gop mang luoi|network[- ]meta[- ]?analy|mixed[- ]treatment comparison")
 
 
 def _co_mr(sap4: str) -> bool:
     """SAP §4 khai phân tích ngẫu nhiên Mendel: bỏ mọi ô «[…]» chưa điền rồi dò `_MR_RE`."""
     return bool(_MR_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_ban_do(sap4: str) -> bool:
+    """SAP §4 khai lập bản đồ chứng cứ (tổng quan phạm vi): bỏ mọi ô «[…]» chưa điền rồi dò `_BAN_DO_RE`."""
+    return bool(_BAN_DO_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_gop_mang_luoi(sap4: str) -> bool:
+    """SAP §4 khai phân tích gộp mạng lưới: bỏ mọi ô «[…]» chưa điền rồi dò `_GOP_MANG_LUOI_RE`."""
+    return bool(_GOP_MANG_LUOI_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
+
+
+def _co_n_cua_1(sap4: str) -> bool:
+    """SAP §4 khai loạt thử nghiệm N-of-1: bỏ mọi ô «[…]» chưa điền rồi dò `_N_CUA_1_RE`."""
+    return bool(_N_CUA_1_RE.search(re.sub(r"\[[^\]]*\]", " ", bo_dau_d(sap4 or ""))))
 
 
 def _co_mot_nhanh(sap4: str) -> bool:
@@ -375,7 +411,8 @@ def ho_mo_hinh(sap4: str) -> set:
     # trùng nghĩa («độ nhạy» của phân tích độ nhạy ⇒ ROC, «biến định tính» ⇒ định tính)
     bd_d = bd.replace("đ", "d")
     ho = {ten for ten, tu in HO_SAP if ten not in ("do_lap", "canh_tranh", "diem_xu_huong", "nhi_thuc_am", "dong_thuan",
-                                                    "mot_nhanh", "mr")
+                                                    "mot_nhanh", "mr", "ban_do", "n_cua_1",
+                                                    "gop_mang_luoi")
           and any(t in (bd_d if ten in ("logistic_dk", "its") else bd) for t in tu)}
     # PLS-SEM là phân tích chính DUY NHẤT của SAP khai nó — mọi họ khác mà từ khoá trong khối đó kích hoạt không phải
     # phương pháp thay thế
@@ -401,6 +438,22 @@ def ho_mo_hinh(sap4: str) -> set:
     # (ROC, logistic có điều kiện, Cox) ⇒ giữ tập họ cũ.
     if _co_mr(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
         return {"mr"}
+    # 11/12/2026 (YC-06): lập bản đồ chứng cứ là phân tích chính DUY NHẤT của tổng quan phạm vi — «tỷ lệ + KTC Wilson»,
+    # «không gộp hiệu ứng» trong khối là thành phần/khẳng định của cùng bộ máy (`mo_hinh_ban_do`). Có họ chính khác
+    # (ROC, logistic có điều kiện, Cox) ⇒ giữ tập họ cũ.
+    if _co_ban_do(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
+        return {"ban_do"}
+    # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 là phân tích chính DUY NHẤT — «t một mẫu trên trung bình từng người»,
+    # «KTC theo t» trong khối là thành phần của cùng bộ máy (`mo_hinh_n_cua_1`). Có họ chính khác (ROC, logistic có điều
+    # kiện, Cox) ⇒ giữ tập họ cũ.
+    if _co_n_cua_1(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
+        return {"n_cua_1"}
+    # 11/12/2026 (YC-06): gộp mạng lưới là phân tích chính DUY NHẤT — «phân tích gộp», «hiệu ứng ngẫu nhiên», «REML»
+    # trong khối là thành phần của cùng bộ máy (`mo_hinh_gop_mang_luoi`). Có họ chính khác (ROC, logistic có điều kiện,
+    # Cox) ⇒ giữ tập họ cũ. Mạng lưới có thử nghiệm NHIỀU NHÁNH hay khung Bayes vẫn là phương pháp ngoài phạm vi
+    # (`phuong_phap_ngoai_pham_vi`).
+    if _co_gop_mang_luoi(sap4) and not (ho & {"roc", "logistic_dk", "cox"}):
+        return {"gop_mang_luoi"}
     # 06/12/2026 (M2): nguy cơ cạnh tranh là phân tích chính DUY NHẤT — «hazard», «Cox theo nguyên nhân» trong khối
     # Fine–Gray không phải phương pháp thay thế (HR theo nguyên nhân là ước lượng PHỤ của cùng bộ máy). Có họ chính khác
     # của thiết kế (ROC, logistic có điều kiện) hoặc phân tích gộp tường minh ⇒ giữ tập họ cũ.
@@ -470,7 +523,10 @@ NGOAI_PHAM_VI = (
     ("passing_bablok", "hồi quy Passing–Bablok", 'R mcr::mcreg(method.reg = "PaBa")'),
     ("deming", "hồi quy Deming", 'R mcr::mcreg(method.reg = "Deming") hoặc deming::deming'),
     ("ccc_lin", "hệ số tương hợp Lin (CCC)", "R epiR::epi.ccc hoặc DescTools::CCC"),
-    ("gop_mang_luoi", "phân tích gộp mạng lưới", "R netmeta, gemtc hoặc multinma"),
+    # 11/12/2026 (YC-06): gộp mạng lưới TẦN SUẤT các nghiên cứu HAI NHÁNH có bộ máy (`mo_hinh_gop_mang_luoi`, họ
+    # «gop_mang_luoi»); thử nghiệm NHIỀU NHÁNH cần hiệp phương sai trong nghiên cứu (Rücker 2012) — bộ máy từ chối
+    ("gop_mang_luoi_nhieu_nhanh", "phân tích gộp mạng lưới có thử nghiệm nhiều nhánh",
+     "R netmeta::netmeta (pairwise() tạo hiệp phương sai trong nghiên cứu nhiều nhánh) hoặc multinma"),
     ("bayes", "phân tích Bayes", "R brms, rstanarm hoặc JAGS (khai phân phối tiên nghiệm)"),
     # 08/12/2026 (việc 3): bộ máy một nhánh chỉ có một giai đoạn và hai giai đoạn Simon
     ("mot_nhanh_nhieu_giai_doan", "thử nghiệm một nhánh nhiều hơn hai giai đoạn (Fleming, Simon mở rộng)",
@@ -495,8 +551,7 @@ _NPV_MAU = {
     "deming": re.compile(r"\bdeming\b"),
     "ccc_lin": re.compile(r"\bccc\b|concordance correlation|\blin'?s?\s+(?:ccc|concordance)"
                           r"|(?:he so|chi so)\s+(?:tuong hop|hoa hop)(?:\s+cua)?\s+lin\b"),
-    "gop_mang_luoi": re.compile(r"network[- ]meta|gop mang luoi|phan tich gop mang|\bnma\b"
-                                r"|mixed[- ]treatment comparison"),
+    # 11/12/2026: chỉ khi §4 khai đưa thử nghiệm nhiều nhánh vào mạng lưới (dò trong `phuong_phap_ngoai_pham_vi`)
     # «Bayesian information criterion (BIC)», «empirical Bayes» (dự đoán hiệu ứng ngẫu nhiên), «naive Bayes» (bộ phân
     # loại) và «xác suất tiền/hậu nghiệm» theo định lý Bayes (chẩn đoán) KHÔNG phải phân tích Bayes — gỡ trước khi dò
     "bayes": re.compile(r"\bbayesian\b"
@@ -504,6 +559,8 @@ _NPV_MAU = {
                         r"|\bmcmc\b|\bbrms\b|\brstan\w*|\bjags\b|\binla\b|phan phoi (?:tien|hau) nghiem"
                         r"|\b(?:prior|posterior) distribution|credible interval|khoang kha tin"),
 }
+#: thử nghiệm NHIỀU NHÁNH trong mạng lưới (đã bỏ dấu) — «hai nhánh» không tính
+_NPV_NMA_NHIEU_NHANH = re.compile(r"\b(?:nhieu|ba|bon|3|4)\s+nhanh\b|\bmulti[- ]?arm\b|\bthree[- ]arm\b")
 _NPV_KHONG_PHAI_BAYES = re.compile(r"bayesian information criterion|tieu chi thong tin bayes|empirical bayes"
                                    r"|bayes thuc nghiem|naive bayes|bayes ngay tho")
 #: liên từ điều kiện dẫn tới quá phân tán (≤ 60 ký tự, cùng mệnh đề) — «kiểm định quá phân tán so với Poisson» trần là
@@ -540,6 +597,7 @@ def phuong_phap_ngoai_pham_vi(sap4: str) -> List[Dict[str, str]]:
     co["bland_altman_lap"] = dong_thuan and (do_lap or bool(_NPV_DO_LAP_DONG_THUAN.search(bd)))
     co["dong_thuan_nhieu_pp"] = dong_thuan and bool(_NPV_NHIEU_PP.search(bd))
     co["mot_nhanh_nhieu_giai_doan"] = _co_mot_nhanh(sap4) and bool(_NPV_MOT_NHANH_NHIEU_GD.search(bd))
+    co["gop_mang_luoi_nhieu_nhanh"] = _co_gop_mang_luoi(sap4) and bool(_NPV_NMA_NHIEU_NHANH.search(bd))
     return [{"ma": ma, "ten": ten} for ma, ten, _ in NGOAI_PHAM_VI if co.get(ma)]
 
 
@@ -959,7 +1017,8 @@ _BIEN_BANG_RE = re.compile(r"`([A-Za-z_][A-Za-z0-9_]*)`\s*={1,2}\s*'?([A-Za-z0-9
 
 def muc_sap_bat_buoc(sap_text: str) -> List[Tuple[str, str]]:
     """Phân tích SAP mà đặc tả G6 BẮT BUỘC phải phủ: gạch đầu dòng cấp 1 của §9; mục nhãn đậm là phân tích ở §1/§3/§5/§7
-    (trừ mục ghi «KHÔNG CÓ»)."""
+    (trừ mục ghi «KHÔNG CÓ», và — 11/12/2026, trọn vòng tổng quan phạm vi — mục có giá trị mở đầu bằng «Không áp dụng»:
+    «Nhóm nhỏ tiền định: Không áp dụng — …» không hứa phân tích nào, trước đây G6 phải «chờ làm tay» một mục rỗng)."""
     ra: List[Tuple[str, str]] = []
     for m in _MUC_RE.finditer(unicodedata.normalize("NFC", sap_text or "")):
         so, than = m.group(1), m.group(3)
@@ -970,7 +1029,9 @@ def muc_sap_bat_buoc(sap_text: str) -> List[Tuple[str, str]]:
                 ra.append((f"§{so}", dong.strip()))
             elif so in ("1", "3", "5", "7"):
                 nhan = re.match(r"- \*\*(.+?)\*\*", dong)
-                if nhan and _NHAN_PHAN_TICH.search(nhan.group(1)) and "KHÔNG CÓ" not in dong.upper():
+                gia_tri = dong[nhan.end():].lstrip(" :").upper() if nhan else ""
+                if nhan and _NHAN_PHAN_TICH.search(nhan.group(1)) and "KHÔNG CÓ" not in dong.upper() \
+                        and not gia_tri.startswith("KHÔNG ÁP DỤNG"):
                     ra.append((f"§{so}", dong.strip()))
     return ra
 

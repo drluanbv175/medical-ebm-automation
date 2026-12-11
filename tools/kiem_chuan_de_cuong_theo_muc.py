@@ -1613,8 +1613,24 @@ def doi_chieu(md: str, thiet_ke: str, che_do: str = "de_cuong", co_so_lieu: Opti
             chua_kiem = None
         if chua_kiem:
             chua_do.append((chuan, chua_kiem))
-        ket_qua += [cham_muc(m, md, cac_phan, chua_do_ly_do=chua_kiem) for m in muc]
+        ket_qua += [khong_ap_dung_theo_bien_the(m, bien_the) or cham_muc(m, md, cac_phan, chua_do_ly_do=chua_kiem)
+                    for m in muc]
     return {"chuan": ap_dung, "ket_qua": ket_qua, "chua_do": chua_do}
+
+
+def khong_ap_dung_theo_bien_the(muc: MucKiem, bien_the: Optional[str]) -> Optional[KetQua]:
+    """KetQua «không áp dụng» khi bảng của chuẩn biến thể bỏ mục này của chuẩn mã chuỗi
+    (`tieu_chi_chuan_de_cuong.KHONG_AP_DUNG_THEO_BIEN_THE`, 11/12/2026 — PRISMA-P 14/15a–c/16/17 với tổng quan phạm vi);
+    None ⇒ chấm bình thường."""
+    if not bien_the:
+        return None
+    import tieu_chi_chuan_de_cuong as TC  # noqa: PLC0415 — nạp trễ: mô-đun đó import từ tệp này
+
+    ly = TC.KHONG_AP_DUNG_THEO_BIEN_THE.get((muc.chuan, bien_the), {}).get(muc.ma)
+    if not ly:
+        return None
+    return KetQua(muc.chuan, muc.ma, muc.chu_de, muc.tieu_chi, muc.muc_do, "khong_ap_dung",
+                  ly_do=f"biến thể {bien_the}: {ly}", nguyen_van=muc.nguyen_van)
 
 
 def _dong_k17(r: KetQua) -> str:

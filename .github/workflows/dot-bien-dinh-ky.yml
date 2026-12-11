@@ -12,6 +12,7 @@ name: dot-bien-dinh-ky
 # 11/12/2026 — sổ lên ~3660 mã (~220 phút CI): bốn mảnh BẰNG NHAU VỀ SỐ (918 mã) lệch nhau về giờ, mảnh 3 của PR #605
 # (head d075d7af) bị HUỶ ở phút 60 khi mới chạy 708/918 (không đột biến nào sống sót). Chia SÁU mảnh, cân theo GIỜ
 # đo trên CI (config/dot_bien_thoi_gian.json — trung vị giây/đột biến từng tệp test): dự báo ~34 phút/mảnh.
+# Cùng hướng bác sĩ duyệt «A — 6 mảnh» (11/12/2026) khi mảnh 1 của PR #607 bị huỷ ở phút 60 (891/922 đã bắt).
 
 on:
   schedule:

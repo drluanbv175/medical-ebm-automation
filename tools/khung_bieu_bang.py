@@ -632,6 +632,20 @@ def _cot_nhom(nc: NguCanh, ten: Optional[str], mac_dinh: Tuple[str, str]) -> Lis
 
 
 # ─────────────────────────────── sơ đồ chọn đối tượng ───────────────────────────────
+#: (11/12/2026, YC-06 — trọn vòng tổng quan phạm vi) Biến thể LẬP BẢN ĐỒ CHỨNG CỨ: mã chuỗi sr_ma nhưng không gộp
+#: hiệu ứng (PRISMA-ScR 2018, JBI 2020) — chương dự kiến kết quả không có bảng tóm tắt hiệu ứng/GRADE, RoB 2 hay forest
+#: plot của tổng quan gộp; thay bằng sơ đồ chọn nguồn (PRISMA-ScR 17), bảng đặc điểm TỪNG nguồn kèm trích dẫn (18), bảng
+#: tần suất kèm KTC 95% Wilson và bản đồ chứng cứ hai chiều theo mục tiêu (21) — đúng các phân tích họ «ban_do» của G6.
+BIEN_THE_BAN_DO = ("scoping_review",)
+#: (11/12/2026, YC-06 — trọn vòng gộp mạng lưới) Biến thể GỘP MẠNG LƯỚI: mã chuỗi sr_ma nhưng kết quả là MẠNG các so
+#: sánh (PRISMA-NMA 2015, PMID 26030634) — khung gộp cặp đôi (một RR gộp, forest plot từng nghiên cứu, funnel plot, bảng
+#: GRADE) không có thật. Thay bằng: số thử nghiệm và số người theo từng so sánh trực tiếp kèm khoảng trống chứng cứ
+#: (S4), đồ thị mạng lưới (S3), hiệu ứng so với can thiệp tham chiếu kèm P-score và độ tin cậy CINeMA, biểu đồ rừng so
+#: với tham chiếu và bảng đấu cặp (21), bảng không đồng nhất – không nhất quán (S5) và kết quả các mạng lưới thay thế
+#: (23) — đúng các đầu ra họ «gop_mang_luoi» của G6 (`mo_hinh_gop_mang_luoi`, `bieu_do_gop_mang_luoi`).
+BIEN_THE_GOP_MANG_LUOI = ("network_meta_analysis",)
+
+
 def _so_do(nc: NguCanh) -> Khung:
     tk = nc.thiet_ke
     n = f"(n = {X})"
@@ -684,6 +698,15 @@ def _so_do(nc: NguCanh) -> Khung:
                 [f"Kết quả âm tính {n}", f"Có tiêu chuẩn tham chiếu {n}", f"Có bệnh {n} · Không bệnh {n}"],
                 [f"Không xác định {n}", f"Có tiêu chuẩn tham chiếu {n}", f"Có bệnh {n} · Không bệnh {n}"]]
         ten = "Sơ đồ người tham gia theo kết quả xét nghiệm chỉ điểm và tiêu chuẩn tham chiếu (theo STARD 2015)"
+    elif tk == "sr_ma" and nc.bien_the in BIEN_THE_BAN_DO:
+        buoc = [(f"Bản ghi từ cơ sở dữ liệu {n}\nNguồn từ tài liệu xám và danh mục tham khảo {n}",
+                 f"Loại trước sàng lọc\n– Trùng lặp {n}"),
+                (f"Nguồn được sàng lọc theo tiêu đề, tóm tắt {n}", f"Bị loại khi sàng lọc {n}"),
+                (f"Nguồn cần tìm toàn văn {n}", f"Không lấy được toàn văn {n}"),
+                (f"Nguồn được đánh giá đủ điều kiện {n}", f"Bị loại theo từng lý do {n}"),
+                (f"Nguồn bằng chứng đưa vào tổng quan phạm vi {n}", None)]
+        tach = []
+        ten = "Sơ đồ tìm kiếm và lựa chọn nguồn bằng chứng (theo PRISMA-ScR)"
     elif tk == "sr_ma":
         buoc = [(f"Bản ghi từ cơ sở dữ liệu {n}\nBản ghi từ sổ đăng ký {n}",
                  f"Loại trước sàng lọc\n– Trùng lặp {n}\n– Lý do khác {n}"),
@@ -746,7 +769,9 @@ def _so_do(nc: NguCanh) -> Khung:
                 d = re.sub(r"\s*\(n = …\)", "", d).strip(" –-")
                 if d and d not in loai and not re.match(r"(Theo dõi|Phân tích|Có tiêu chuẩn|Có bệnh)\b", d):
                     loai.append(d)
-    ghi = ["Số lượng ở từng bước và lý do loại được ghi đầy đủ khi kết thúc thu thập số liệu."]
+    ghi = ["Số nguồn được sàng lọc, đánh giá đủ điều kiện và đưa vào ở từng bước, kèm lý do loại ở mỗi bước, được ghi "
+           "đầy đủ khi kết thúc tìm kiếm." if nc.bien_the in BIEN_THE_BAN_DO else
+           "Số lượng ở từng bước và lý do loại được ghi đầy đủ khi kết thúc thu thập số liệu."]
     if loai:
         ghi.append(GHI_LY_DO_LOAI + " " + "; ".join(x[:1].lower() + x[1:] for x in loai) + ".")
     if luong and any(len(_ly_do_luong(r)) >= 2 for r in luong
@@ -853,6 +878,15 @@ def _bien_cong_lan_sau(nc: NguCanh) -> List[str]:
 
 def _bang_dac_diem(nc: NguCanh) -> Khung:
     tk = nc.thiet_ke
+    if tk == "sr_ma" and nc.bien_the in BIEN_THE_BAN_DO:
+        # cột = các biến của biểu mẫu lập bản đồ (ma trận mục tiêu–biến); mỗi nguồn một hàng, kèm trích dẫn (ScR 18)
+        nhan = [_nhan_bien(nc, r["bien"].strip(), r.get("khai_niem") or "", don_vi=False)
+                for r in nc.ma_tran if (r.get("bien") or "").strip()]
+        cot = ["Nguồn (tác giả, năm) [trích dẫn]"] + list(dict.fromkeys(x for x in nhan if x))
+        return Khung("bang", "Đặc điểm của từng nguồn bằng chứng được đưa vào tổng quan", cot,
+                     [[f"Nguồn {i} [{X}]"] + [X] * (len(cot) - 1) for i in (1, 2, 3)],
+                     ["Đặc điểm đã lập bản đồ của mỗi nguồn trình bày một hàng, kèm trích dẫn đến danh mục tài liệu "
+                      "tham khảo; các cột theo biểu mẫu lập bản đồ dữ liệu."])
     if tk == "sr_ma":
         cot = ["Nghiên cứu (tác giả, năm)", "Quốc gia", "Thiết kế", "Cỡ mẫu", "Quần thể", "Can thiệp / so sánh",
                "Kết cục", "Thời gian theo dõi", "Nguy cơ sai lệch"]
@@ -860,7 +894,15 @@ def _bang_dac_diem(nc: NguCanh) -> Khung:
                      [[f"Nghiên cứu {i}"] + [X] * (len(cot) - 1) for i in (1, 2, 3)],
                      ["Mỗi nghiên cứu một hàng; nguy cơ sai lệch theo công cụ đã nêu ở mục phương pháp."])
     nhom_ten = _bien_nhom(nc)
-    if tk == "rct":
+    if tk == "rct" and nc.bien_the == "n_of_1":
+        # 11/12/2026 (YC-06, CENT 2015 mục 15): mỗi người nhận cả hai điều kiện — không có cột «nhóm phân bổ» và không
+        # đánh giá tương đồng ban đầu giữa các nhóm
+        nhom = [f"Người tham gia (n = {X})", "Số thiếu, n (%)"]
+        ten = "Đặc điểm nền lúc vào của người tham gia loạt thử nghiệm N-of-1"
+        them = ["Bảng mô tả không kèm giá trị p; mỗi người nhận cả hai điều kiện nên không có nhóm phân bổ để so sánh "
+                "tương đồng ban đầu.",
+                "Cột cuối là số người thiếu dữ liệu của từng biến trên toàn bộ người tham gia."]
+    elif tk == "rct":
         # 01/12/2026 (CONSORT 2010 E&E mục 15; TN-HL-09): số người thiếu dữ liệu nền của từng biến
         nhom = _cot_nhom(nc, nhom_ten, ("Nhóm can thiệp", "Nhóm chứng")) + [f"Chung (n = {X})", "Số thiếu, n (%)"]
         ten = "Đặc điểm nền của người tham gia theo nhóm phân bổ"
@@ -1422,6 +1464,41 @@ def _khung_bat_cheo(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, st
                            "có khác biệt giữa hai điều kiện."])]
 
 
+def _khung_n_cua_1(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]]) -> List[Khung]:
+    """Loạt thử nghiệm N-of-1 (11/12/2026, YC-06): kết quả của TỪNG người (hiệu B − A trung bình qua các chu kỳ kèm
+    KTC t, k − 1 bậc tự do — CENT 2015 mục 17a, Vohra 2015, PMID 25976398), hiệu trung bình quần thể khi gộp (t một mẫu
+    trên trung bình từng người) cùng thành phần phương sai trong người/giữa người, và hình rừng — đúng phân tích họ
+    «n_cua_1» mà G6 chạy (`mo_hinh_n_cua_1`). Khuôn RCT song song (n/N theo nhóm phân bổ) sai cho thiết kế mà mỗi người
+    nhận cả hai điều kiện qua nhiều chu kỳ."""
+    chinh = [r for r in dong_mt if (r.get("vai_tro") or "") == "ket_cuc_chinh" and (r.get("bien") or "").strip()]
+    so_ck = len(chinh[:1]) + len([r for r in dong_mt if (r.get("vai_tro") or "") == "lan_do"])
+    ten = _nhan_bien(nc, chinh[0]["bien"].strip(), chinh[0].get("khai_niem") or "") if chinh else \
+        _hoa_dau(ten_mt)
+    ten = re.sub(r",\s*máy tự tính(?=\))", "", ten)
+    ck = f"{so_ck} chu kỳ" if so_ck > 1 else "các chu kỳ"
+    cot = ["Người tham gia (mã nghiên cứu)", "Số chu kỳ có đủ kết cục", "Hiệu trung bình B − A",
+           "KTC 95% (phân phối t, k − 1 bậc tự do)"]
+    dong = [[f"Người {i}", X, X, f"{X} – {X}"] for i in (1, 2, 3)]
+    cot_g = ["Chỉ số", "Ước lượng", "KTC 95%", "p"]
+    dong_g = [["Hiệu trung bình quần thể B − A (gộp các người)", X, f"{X} – {X}", X],
+              ["Độ lệch chuẩn trong người của một giai đoạn (σ̂)", X, "—", "—"],
+              ["Độ lệch chuẩn hiệu điều trị giữa người (ψ̂)", X, "—", "—"]]
+    return [Khung("bang", f"{ten}: hiệu B − A của từng người qua {ck} (Mục tiêu {k})", cot, dong,
+                  _ghi_chu(cot, dong, ["Mỗi hàng là một người: hiệu B − A của từng chu kỳ (B = can thiệp, A = chứng) "
+                                       "được lấy trung bình; KTC 95% theo phân phối t với k − 1 bậc tự do (k = số chu "
+                                       "kỳ có đủ kết cục); người chỉ có 1 chu kỳ không có KTC. Bảng có một hàng "
+                                       "cho mỗi người được phân tích."])),
+            Khung("bang", f"Hiệu trung bình quần thể và thành phần phương sai (Mục tiêu {k})", cot_g, dong_g,
+                  _ghi_chu(cot_g, dong_g, ["Hiệu gộp: kiểm định t một mẫu trên trung bình hiệu của từng người "
+                                           "(m − 1 bậc tự do, m = số người phân tích); σ̂ và ψ̂ ước lượng theo mô "
+                                           "hình hai tầng của loạt N-of-1, ψ̂ = 0 khi phương sai giữa người âm."])),
+            Khung("bieu_do", f"Hiệu B − A của từng người và hiệu gộp kèm KTC 95% (Mục tiêu {k})",
+                  dac_ta={"kieu": "forest", "nhan": ["Người 1", "Người 2", "Người 3", "Gộp"], "ref": 0.0,
+                          "truc_x": "Hiệu B − A (KTC 95%)", "log": False},
+                  ghi_chu=["Mỗi hàng một người, điểm là hiệu trung bình qua các chu kỳ, đoạn ngang là KTC 95%; hình "
+                           "thoi là hiệu trung bình quần thể; đường dọc tại 0 là không khác biệt giữa hai điều kiện."])]
+
+
 def _cap_dong_thuan(nc: NguCanh, dong_mt: List[Dict[str, str]]) -> Tuple[Tuple[str, str], Tuple[str, str]]:
     """(biến, khái niệm) của phương pháp cần đánh giá (A — kết cục chính) và phương pháp so sánh (B — vai
     «phep_do_so_sanh») THEO MA TRẬN, cùng quy ước G6 (`run_g6_auto` nhánh đồng thuận: hiệu = A − B)."""
@@ -1549,6 +1626,85 @@ def _khung_du_bao(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]
                   ghi_chu=["Chữ viết tắt — ROC: " + CHU_VIET_TAT["ROC"] + "; AUC: " + CHU_VIET_TAT["AUC"] + "."])]
 
 
+def _khung_ban_do(nc: NguCanh, k: int, ten_mt: str, dong_mt: List[Dict[str, str]]) -> List[Khung]:
+    """Mục tiêu của tổng quan phạm vi (11/12/2026): số nguồn theo nhóm của biến lập bản đồ kèm KTC 95% Wilson, bản đồ
+    chứng cứ hai chiều khi mục tiêu có biến phân tầng (ô 0 = khoảng trống chứng cứ) và biểu đồ cột kèm KTC — cùng các
+    phân tích họ «ban_do» mà G6 chạy (`mo_hinh_ban_do`); không gộp hiệu ứng, không giá trị p."""
+    chinh = [r for r in dong_mt if (r.get("vai_tro") or "") in ("ket_cuc_chinh", "ket_cuc_phu", "mo_ta")
+             and (r.get("bien") or "").strip()]
+    if not chinh:
+        return _khung_mo_ta_kq(nc, k, ten_mt, [{"bien": "", "khai_niem": ten_mt}])
+    r0 = chinh[0]
+    b = nc.bien.get(r0["bien"].strip())
+    nhan = _nhan_bien(nc, r0["bien"].strip(), r0.get("khai_niem") or "", don_vi=False)
+    muc = [m[1] for m in (b.muc if b and b.muc else [])] or [X]
+    cot = [nhan, "Số nguồn, n/N", "Tỷ lệ (%)", "KTC 95% (Wilson)"]
+    dong = [[m, f"{X}/{X}", X, f"{X} – {X}"] for m in muc]
+    kh = [Khung("bang", f"Số nguồn theo {_thuong_dau(nhan)} (Mục tiêu {k})", cot, dong,
+                _ghi_chu(cot, dong, ["Mẫu số là số nguồn đưa vào tổng quan; khoảng tin cậy 95% theo phương pháp điểm "
+                                     "số Wilson; không gộp hiệu ứng, không báo giá trị p."]))]
+    cheo = [r for r in dong_mt if (r.get("vai_tro") or "") == "phan_tang" and (r.get("bien") or "").strip()]
+    bc = nc.bien.get(cheo[0]["bien"].strip()) if cheo else None
+    if cheo and bc and bc.muc:
+        nhan_c = _nhan_bien(nc, cheo[0]["bien"].strip(), cheo[0].get("khai_niem") or "", don_vi=False)
+        cot_c = [f"{nhan} / {_thuong_dau(nhan_c)}"] + [m[1] for m in bc.muc]
+        kh.append(Khung("bang", f"Bản đồ chứng cứ: {_thuong_dau(nhan)} theo {_thuong_dau(nhan_c)} (Mục tiêu {k})",
+                        cot_c, [[m] + [X] * len(bc.muc) for m in muc],
+                        ["Mỗi ô là số nguồn; ô bằng 0 là khoảng trống chứng cứ. Kết quả lập bản đồ được tóm tắt theo "
+                         "câu hỏi và mục tiêu của tổng quan, không gộp hiệu ứng."]))
+    kh.append(Khung("bieu_do", f"Tỷ lệ nguồn theo {_thuong_dau(nhan)} kèm khoảng tin cậy 95% (Mục tiêu {k})",
+                    dac_ta={"kieu": "cot_ktc", "nhan": muc[:8], "truc_y": "Tỷ lệ nguồn (%)", "truc_x": "",
+                            "nguon": "bảng tương ứng"},
+                    ghi_chu=["Cột là tỷ lệ nguồn; thanh sai số là khoảng tin cậy 95% Wilson."]))
+    return kh
+
+
+def _khung_gop_mang_luoi(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
+    """Mục tiêu của phân tích gộp mạng lưới (11/12/2026): khung trình bày theo PRISMA-NMA 2015 — đặc điểm mạng lưới
+    (S4), đồ thị mạng lưới (S3), hiệu ứng so với tham chiếu + biểu đồ rừng + bảng đấu cặp (21), không đồng nhất và
+    không nhất quán (S5), mạng lưới thay thế (23). Tên can thiệp chưa biết ở đề cương ⇒ ký hiệu «Can thiệp A…»; số liệu
+    điền sau phân tích (không bịa số)."""
+    nut = ["Can thiệp tham chiếu", "Can thiệp A", "Can thiệp B", "Can thiệp C"]
+    cot_s = ["So sánh trực tiếp", "Số thử nghiệm", "Số người", "Thử nghiệm nguy cơ sai lệch cao, n"]
+    dong_s = [[f"{a} – {b}", X, X, X] for i, a in enumerate(nut) for b in nut[i + 1:]]
+    cot_h = ["Can thiệp", "HR (KTC 95%) — hiệu ứng ngẫu nhiên", "HR (KTC 95%) — hiệu ứng cố định", "P-score",
+             "Độ tin cậy (CINeMA)"]
+    dong_h = [[c, f"{X} ({X} – {X})", f"{X} ({X} – {X})", X, X] for c in nut[1:]]
+    cot_l = ["Hàng so với cột"] + nut
+    dong_l = [[a] + [("—" if a == b else f"{X} ({X} – {X})") for b in nut] for a in nut]
+    cot_q = ["Đại lượng", "Giá trị", "Bậc tự do", "p"]
+    dong_q = [["τ² (mô men, chung cho mạng lưới)", X, "—", "—"], ["I² (%)", X, "—", "—"],
+              ["Q tổng của mạng lưới", X, X, X], ["Q trong thiết kế (không đồng nhất)", X, X, X],
+              ["Q giữa thiết kế (không nhất quán)", X, X, X],
+              ["Tách nút: trực tiếp so với gián tiếp, mỗi so sánh có cả hai nguồn", X, "—", X]]
+    return [Khung("bang", f"Số thử nghiệm và số người theo từng so sánh trực tiếp của mạng lưới (Mục tiêu {k})",
+                  cot_s, dong_s,
+                  _ghi_chu(cot_s, dong_s, ["So sánh không có thử nghiệm trực tiếp nào được ghi là khoảng trống chứng "
+                                           "cứ (chỉ có chứng cứ gián tiếp qua mạng lưới)."])),
+            Khung("bieu_do", f"Đồ thị mạng lưới các so sánh trực tiếp (Mục tiêu {k})",
+                  dac_ta={"kieu": "mang_luoi", "nhan": nut},
+                  ghi_chu=["Đồ thị mạng lưới được trình bày trước các bảng hiệu ứng: mỗi nút là một can thiệp, cỡ nút "
+                           "tỷ lệ với số người, độ dày cạnh tỷ lệ với số thử nghiệm so sánh trực tiếp."]),
+            Khung("bang", f"Hiệu ứng của từng can thiệp so với can thiệp tham chiếu và xếp hạng (Mục tiêu {k})",
+                  cot_h, dong_h,
+                  _ghi_chu(cot_h, dong_h, ["P-score chỉ mang tính mô tả, luôn đọc cùng HR và khoảng tin cậy 95%; độ "
+                                           "tin cậy của chứng cứ theo sáu miền CINeMA (cao, trung bình, thấp, rất "
+                                           "thấp)."])),
+            # 11/12/2026 (lượt trọn vòng 5): K9 đề cương nộp nhận biểu đồ bắt buộc của PRISMA 2020 qua chữ «forest»
+            Khung("bieu_do", "Biểu đồ rừng (forest plot) HR của từng can thiệp so với can thiệp tham chiếu "
+                  f"(Mục tiêu {k})",
+                  dac_ta={"kieu": "forest", "nhan": nut[1:], "ref": 1.0, "truc_x": "HR (KTC 95%)", "log": True},
+                  ghi_chu=["Điểm là HR gộp mạng lưới (hiệu ứng ngẫu nhiên), đoạn ngang là khoảng tin cậy 95%; đường "
+                           "dọc HR = 1.", "Chữ viết tắt — HR: tỷ số nguy cơ (hazard ratio); KTC: khoảng tin cậy."]),
+            Khung("bang", f"Bảng đấu cặp: HR (KTC 95%) giữa mọi cặp can thiệp (Mục tiêu {k})", cot_l, dong_l,
+                  ["Mỗi ô là HR của can thiệp ở hàng so với can thiệp ở cột, kèm khoảng tin cậy 95%, ước lượng từ "
+                   "chứng cứ trực tiếp và gián tiếp."]),
+            Khung("bang", f"Không đồng nhất và không nhất quán của mạng lưới (Mục tiêu {k})", cot_q, dong_q,
+                  ["Kết quả khảo sát không nhất quán được báo cáo cho toàn mạng lưới (thiết kế × điều trị) và cho từng "
+                   "so sánh có cả chứng cứ trực tiếp lẫn gián tiếp (tách nút); kết quả các mạng lưới thay thế của phân "
+                   "tích độ nhạy trình bày ở bảng phân tích độ nhạy."])]
+
+
 def _khung_gop(nc: NguCanh, k: int, ten_mt: str) -> List[Khung]:
     cot_s = ["Kết cục", "Số nghiên cứu (số người)", "Hiệu ứng tương đối (KTC 95%)", "Hiệu ứng tuyệt đối (KTC 95%)",
              "I² (%)", "Mức chắc chắn GRADE"]
@@ -1589,10 +1745,16 @@ def _khung_muc_tieu(nc: NguCanh, k: int, muc_tieu: str) -> List[Khung]:
         return _khung_chan_doan(nc, k, ten_mt)
     if tk == "prediction":
         return _khung_du_bao(nc, k, ten_mt, dong_mt)
+    if tk == "sr_ma" and nc.bien_the in BIEN_THE_BAN_DO:
+        return _khung_ban_do(nc, k, ten_mt, dong_mt)
+    if tk == "sr_ma" and nc.bien_the in BIEN_THE_GOP_MANG_LUOI:
+        return _khung_gop_mang_luoi(nc, k, ten_mt)
     if tk == "sr_ma":
         return _khung_gop(nc, k, ten_mt)
     if tk == "qualitative":
         return _khung_dinh_tinh(nc, k, ten_mt)
+    if tk == "rct" and nc.bien_the == "n_of_1" and any((r.get("vai_tro") or "") == "ket_cuc_chinh" for r in dong_mt):
+        return _khung_n_cua_1(nc, k, ten_mt, dong_mt)
     if tk == "rct" and nc.bien_the == "crossover" and any((r.get("vai_tro") or "") == "phoi_nhiem" for r in dong_mt):
         return _khung_bat_cheo(nc, k, ten_mt, dong_mt)
     if nc.bien_the == "method_agreement" and any((r.get("vai_tro") or "") == "phep_do_so_sanh" for r in dong_mt):
@@ -1784,6 +1946,16 @@ def _khung_nhom_nho_do_nhay(nc: NguCanh) -> List[Khung]:
     dn = [p for p in nc.phan_tich if p.get("vai") == "do_nhay"]
     if not nn and not dn:
         return []
+    if nc.bien_the in BIEN_THE_BAN_DO:
+        # 11/12/2026: phân tích độ nhạy của bản đồ chứng cứ lập lại bảng tần suất trên tập nguồn hẹp hơn — không có ước
+        # lượng hiệu ứng để so «cùng chiều / khác chiều», không forest plot
+        cot = ["Phân tích", "Loại", "Số nguồn", "Phân bố theo nhóm, n (%)", "So với phân tích chính"]
+        dong = [[_cat_ranh_gioi_tu(_lam_sach_mo_ta(nc, str(p.get("mo_ta") or p.get("id"))), 110),
+                 "nhóm nhỏ" if p in nn else "độ nhạy", X, X, f"chênh {X} điểm % ở từng nhóm"] for p in nn + dn]
+        return [Khung("bang", "Kết quả phân tích độ nhạy của bản đồ chứng cứ", cot, dong,
+                      _ghi_chu(cot, dong, ["Các phân tích đã định trước trong kế hoạch phân tích; mỗi dòng lập lại "
+                                           "bảng tần suất trên tập nguồn của phân tích và so tỷ lệ từng nhóm với "
+                                           "phân tích chính."]))]
     chinh = _phan_tich_chinh(nc)
     _ten, vt, ref = _thuoc_do(chinh, nc.thiet_ke)
     # 08/12/2026: thử nghiệm một nhánh — phân tích độ nhạy dùng cùng bộ máy `mo_hinh_mot_nhanh` (KTC chính xác
@@ -1899,6 +2071,17 @@ def _khung_an_toan(nc: NguCanh) -> List[Khung]:
                                            "trong thời gian rửa thải trình bày ở cột riêng. Mẫu số của mỗi cột là số "
                                            "người có theo dõi trong điều kiện hoặc giai đoạn đó; mỗi người được tính "
                                            "một lần cho mỗi loại biến cố trong mỗi cột."]))]
+    if nc.bien_the == "n_of_1":
+        # 11/12/2026 (YC-06, CENT 2015 mục 19): tác hại theo TỪNG điều kiện — mỗi người nhận cả hai điều kiện qua các
+        # chu kỳ; không có thời gian rửa thải riêng ⇒ không có cột rửa thải của khuôn bắt chéo
+        cot = ["Biến cố", "Điều kiện can thiệp: n (%)", "Điều kiện chứng: n (%)"]
+        dong = [[t, f"{X} ({X})", f"{X} ({X})"] for t in
+                ("Có ít nhất một biến cố bất lợi", "Biến cố bất lợi nghiêm trọng",
+                 "Ngừng can thiệp do biến cố bất lợi")]
+        return [Khung("bang", "Biến cố bất lợi theo từng điều kiện can thiệp", cot, dong,
+                      _ghi_chu(cot, dong, ["Mỗi biến cố được quy về điều kiện đang nhận, chu kỳ và giai đoạn xảy ra. "
+                                           "Mẫu số của mỗi cột là số người có theo dõi trong điều kiện đó; mỗi người "
+                                           "được tính một lần cho mỗi loại biến cố trong mỗi cột."]))]
     nhom = [c.split(" (n =")[0] for c in _cot_nhom(nc, _bien_nhom(nc), ("Nhóm can thiệp", "Nhóm chứng"))[:2]]
     # 05/12/2026: biến vai «ton_hai» của ma trận (SAP §15) là nguồn chính của bảng tác hại; dò khái niệm theo từ khoá
     # chỉ còn cho ma trận cũ chưa có vai này. Hàng mặc định trùng tên với một biến đã khai thì không lặp lại.
@@ -1919,6 +2102,8 @@ def dung_khung(nc: NguCanh) -> List[Muc]:
     """Các mục của chương «Dự kiến kết quả» theo thiết kế và theo TỪNG mục tiêu."""
     tieu_de_1 = {"sr_ma": "Đặc điểm các nghiên cứu được đưa vào tổng quan",
                  "qualitative": "Đặc điểm người tham gia nghiên cứu"}.get(nc.thiet_ke, "Đặc điểm đối tượng nghiên cứu")
+    if nc.thiet_ke == "sr_ma" and nc.bien_the in BIEN_THE_BAN_DO:
+        tieu_de_1 = "Đặc điểm các nguồn bằng chứng được đưa vào tổng quan"
     muc = [Muc(tieu_de_1, [x for x in (_so_do(nc), _bang_dac_diem(nc), _bang_nguoi_do(nc), _bang_bien_co(nc))
                            if x is not None])]
     dl = _khung_do_luong(nc)
@@ -2008,6 +2193,8 @@ def _mo_ta_hinh(kh: Khung) -> str:
             "km": "đường cong Kaplan–Meier theo nhóm, kèm số người còn nguy cơ.",
             "pheu": "funnel plot, trục hoành hiệu ứng, trục tung sai số chuẩn.",
             "so_do_chu_de": "sơ đồ chủ đề chính và chủ đề phụ.",
+            "mang_luoi": ("đồ thị mạng lưới, mỗi nút một can thiệp, cỡ nút theo số người, độ dày cạnh theo số thử "
+                          "nghiệm so sánh trực tiếp."),
             "bland_altman": ("biểu đồ Bland–Altman, trục hoành trung bình hai phép đo, trục tung hiệu hai phép đo; "
                              "đường độ chệch, giới hạn đồng thuận 95% và ngưỡng chấp nhận lâm sàng.")
             }.get(kieu, "biểu đồ.")
@@ -2191,6 +2378,25 @@ def ve_hinh(kh: Khung, dich: Path, du_lieu: Optional[Dict[str, Any]] = None) -> 
         ax.legend(frameon=False, fontsize=7, loc="upper right")
     elif kieu == "so_do_chu_de":
         fig = _ve_so_do_chu_de(plt, d.get("goc") or "Câu hỏi nghiên cứu")
+    elif kieu == "mang_luoi":
+        # 11/12/2026 (gộp mạng lưới): KHUNG đồ thị mạng lưới — các nút đặt trên một vòng tròn, cạnh nét đứt giữa mọi cặp
+        # (chưa biết cặp nào có thử nghiệm trực tiếp); hình có số do G6 vẽ (`bieu_do_gop_mang_luoi.ve_mang_luoi`)
+        import math  # noqa: PLC0415
+
+        nhan = list(d.get("nhan") or ["Can thiệp 1", "Can thiệp 2", "Can thiệp 3"])
+        fig, ax = plt.subplots(figsize=(5.2, 4.4))
+        goc = [math.pi / 2 + 2 * math.pi * i / len(nhan) for i in range(len(nhan))]
+        xy = [(math.cos(g), math.sin(g)) for g in goc]
+        for i in range(len(xy)):
+            for j in range(i + 1, len(xy)):
+                ax.plot([xy[i][0], xy[j][0]], [xy[i][1], xy[j][1]], color="#888888", lw=0.9, ls="--", zorder=1)
+        for (x, y), nh in zip(xy, nhan):
+            ax.scatter([x], [y], s=900, color="white", edgecolors="#222222", linewidths=1.0, zorder=2)
+            ax.text(x * 1.32, y * 1.22, _ngat(nh, 16), ha="center", va="center", fontsize=8)
+        ax.set_xlim(-1.7, 1.7)
+        ax.set_ylim(-1.5, 1.5)
+        ax.set_aspect("equal")
+        ax.axis("off")
     else:
         raise ValueError(f"kiểu hình chưa hỗ trợ: {kieu}")
     # 06/12/2026: lưu qua cửa ra chung của hình (`bieu_do_chung.luu`: 300 dpi, siêu dữ liệu tối thiểu, ghi tệp tạm rồi
@@ -2330,6 +2536,10 @@ BAT_BUOC = {
     "sr_ma": [("Hình", r"PRISMA"), ("Bảng", r"[Đđ]ặc điểm các nghiên cứu"), ("Biểu đồ", r"[Ff]orest")],
     "qualitative": [("Bảng", r"[Đđ]ặc điểm"), ("Bảng", r"[Cc]hủ đề")],
 }
+#: Biến thể có bộ biểu bảng bắt buộc RIÊNG thay bộ của mã chuỗi (11/12/2026 — tổng quan phạm vi không có forest plot)
+BAT_BUOC_BIEN_THE = {
+    "scoping_review": [("Hình", r"PRISMA"), ("Bảng", r"[Đđ]ặc điểm của từng nguồn"), ("Bảng", r"[Bb]ản đồ chứng cứ")],
+}
 
 
 # Đề mục chương: «# 5. DỰ KIẾN KẾT QUẢ» (cấu trúc cũ) hoặc «# CHƯƠNG 3. DỰ KIẾN KẾT QUẢ VÀ BÀN LUẬN» (khuôn
@@ -2353,8 +2563,10 @@ def _chuong_du_kien(md: str, chi_khung: bool = False) -> Tuple[List[str], int]:
     return dong[bd:kt], bd
 
 
-def kiem_bieu_bang(md: str, thiet_ke: str, so_muc_tieu: int, goc: Optional[Path] = None) -> List[str]:
-    """Luật K9 (19/11/2026) trên chương «Dự kiến kết quả» của đề cương nộp. Rỗng = đạt."""
+def kiem_bieu_bang(md: str, thiet_ke: str, so_muc_tieu: int, goc: Optional[Path] = None,
+                   bien_the: str = "") -> List[str]:
+    """Luật K9 (19/11/2026) trên chương «Dự kiến kết quả» của đề cương nộp. Rỗng = đạt. `bien_the` (11/12/2026): mã
+    biến thể có bộ biểu bảng bắt buộc riêng (`BAT_BUOC_BIEN_THE`) thay bộ của mã chuỗi."""
     ch, bd = _chuong_du_kien(md, chi_khung=True)
     if not ch:
         return ["K9 không thấy chương «DỰ KIẾN KẾT QUẢ»"]
@@ -2431,7 +2643,7 @@ def kiem_bieu_bang(md: str, thiet_ke: str, so_muc_tieu: int, goc: Optional[Path]
             loi.append(f"K9 mục tiêu {k} chưa có bảng hoặc biểu đồ nào trả lời (tên gắn «(Mục tiêu {k})»)")
     if dem["Hình"] + dem["Biểu đồ"] == 0:
         loi.append("K9 chương dự kiến kết quả chưa có hình/biểu đồ nào")
-    for loai, mau in BAT_BUOC.get(thiet_ke, []):
+    for loai, mau in BAT_BUOC_BIEN_THE.get(bien_the) or BAT_BUOC.get(thiet_ke, []):
         if not any(re.search(mau, t) for t in ten_theo_loai.get(loai, [])):
             loi.append(f"K9 thiếu {loai.lower()} bắt buộc của thiết kế ({TEN_CHUAN.get(thiet_ke, thiet_ke)}): «{mau}»")
     return loi

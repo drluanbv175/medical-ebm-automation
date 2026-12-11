@@ -517,8 +517,14 @@ def kich_ban_kho() -> Dict[str, Dict[str, Any]]:  # noqa: PLR0915 — dữ liệ
     # 10/12/2026 (YC-06): tổng quan ô — tái phân tích các thử nghiệm gốc duy nhất + chồng lấn (CCA), AMSTAR 2,
     # PRIOR 2022
     kb["tong_quan_o"] = _tong_quan_o(GL.KICH_BAN["tong_quan_gop"], vi)
+    # 11/12/2026 (YC-06): tổng quan phạm vi — bản đồ chứng cứ (số nguồn theo nhóm, KTC Wilson, ô trống), PRISMA-ScR
+    kb["tong_quan_pham_vi"] = _tong_quan_pham_vi(GL.KICH_BAN["tong_quan_gop"], vi)
+    # 11/12/2026 (YC-06): gộp mạng lưới — SGLT2i, GLP-1 RA, DPP-4i với giả dược (trực tiếp + gián tiếp), PRISMA-NMA
+    kb["tong_quan_gop_mang_luoi"] = _gop_mang_luoi(GL.KICH_BAN["tong_quan_gop"], vi)
     # 10/12/2026 (YC-06): ngẫu nhiên Mendel hai mẫu — bảng thống kê tóm tắt GWAS (mỗi dòng một SNP), nền G0 riêng
     kb["cat_ngang_mr"] = _ngau_nhien_mendel(GL.KICH_BAN["cat_ngang_mo_ta"], vi)
+    # 11/12/2026 (YC-06): loạt thử nghiệm N-of-1 — giờ uống thuốc hạ áp của từng người, 3 chu kỳ, nền G0 của bắt chéo
+    kb["rct_n_cua_1"] = _n_cua_1(rct, vi, tt)
     # 06/12/2026: can thiệp có nhóm chứng đồng thời không ngẫu nhiên (phân nhóm xen kẽ theo tuần, RR hiệu chỉnh nhiễu)
     kb["thuan_tap_ban_thuc_nghiem"] = _ban_thuc_nghiem(coh, vi, tt)
     # 24/11/2026: đề tài ĐỐI CHỨNG CÔNG KHAI — G5 nhập dữ liệu THẬT đã công bố (tools/gia_lap_doi_chung.py)
@@ -5196,6 +5202,719 @@ def _ho_so_sau_g6_tong_quan_o(hs: Dict[str, Any]) -> None:
         hs[k] = moi[k]
 
 
+# ══ TỔNG QUAN PHẠM VI (scoping review — lập bản đồ chứng cứ) ═════════════════════════════════════════════════════════
+#: Tham số MÔ PHỎNG bảng lập bản đồ (đọc bởi `gia_lap_tron_vong._sinh_pham_vi`): mỗi dòng một NGUỒN bằng chứng hư cấu
+#: «NGxx-năm». Mã loại nguồn: 1 thử nghiệm ngẫu nhiên · 2 nghiên cứu quan sát · 3 tổng quan hệ thống/phân tích gộp · 4
+#: hướng dẫn/đồng thuận; mã định nghĩa: 1 hội đồng thẩm định biến cố · 2 mã chẩn đoán hành chính · 3 gộp với tử vong tim
+#: mạch · 4 không định nghĩa rõ. Xác suất 0 là KHOẢNG TRỐNG THIẾT KẾ của kịch bản (thử nghiệm không dùng mã hành chính;
+#: hướng dẫn không tự định nghĩa; tổng quan luôn báo định nghĩa) — bản đồ phải hiện đúng các ô trống đó. Mọi tỷ lệ là
+#: GIẢ ĐỊNH của kịch bản, không phải nhận định về y văn.
+PHAM_VI = {"hat_giong": 20261211, "so_nguon": 42, "nam_tu": 2015, "nam_den": 2026,
+           "ty_le_loai": {"1": 0.35, "2": 0.30, "3": 0.25, "4": 0.10},
+           "dinh_nghia_theo_loai": {"1": {"1": 0.70, "2": 0.0, "3": 0.25, "4": 0.05},
+                                    "2": {"1": 0.10, "2": 0.65, "3": 0.05, "4": 0.20},
+                                    "3": {"1": 0.45, "2": 0.15, "3": 0.40, "4": 0.0},
+                                    "4": {"1": 0.0, "2": 0.0, "3": 0.0, "4": 1.0}},
+           "ty_le_khu_vuc": {"1": 0.40, "2": 0.30, "3": 0.25, "4": 0.05},
+           "ty_le_tai_lieu_xam": 0.15,
+           # PRISMA-ScR mục 27: lập bản đồ cả nguồn tài trợ của từng nguồn được đưa vào
+           "ty_le_tai_tro": {"1": 0.45, "2": 0.25, "3": 0.10, "4": 0.20}}
+#: Nhãn REDCap — KHÔNG chứa chữ số (bộ tự kiểm số của G7 coi mọi chữ số trong bản thảo là số phải có ở tóm tắt G6)
+LOAI_NGUON = ("1, Thử nghiệm ngẫu nhiên | 2, Nghiên cứu quan sát | 3, Tổng quan hệ thống hoặc phân tích gộp | "
+              "4, Hướng dẫn hoặc đồng thuận")
+DINH_NGHIA_KET_CUC = ("1, Hội đồng thẩm định biến cố | 2, Mã chẩn đoán hành chính | 3, Gộp với tử vong tim mạch | "
+                      "4, Không định nghĩa rõ")
+KHU_VUC = "1, Bắc Mỹ | 2, Châu Âu | 3, Châu Á | 4, Nhiều khu vực"
+TAI_TRO = "1, Công nghiệp dược | 2, Công lập hoặc phi lợi nhuận | 3, Không có tài trợ | 4, Không báo cáo"
+
+
+def _tong_quan_pham_vi(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """TỔNG QUAN PHẠM VI — lập bản đồ chứng cứ (11/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»: biến thể
+    scoping_review phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Cùng chủ đề SGLT2 ↔ suy tim ở người đái tháo đường típ 2 với tổng quan gộp gốc (cùng mã đề tài ⇒ đọc thẳng nền G0
+    của gốc, `nen_g0_tu`), nhưng câu hỏi là PHẠM VI: các nghiên cứu ĐỊNH NGHĨA và đo «nhập viện vì suy tim» thế nào, ở
+    loại nguồn nào — khung PCC (JBI Manual 2024 §10.2.3), câu hỏi mô tả, không có giả thuyết. Đơn vị là NGUỒN bằng chứng
+    (thử nghiệm, nghiên cứu quan sát, tổng quan, hướng dẫn); dữ liệu G5 là bảng lập bản đồ (data charting) mỗi dòng một
+    nguồn. G3 không có cỡ mẫu (lý do của sổ biến thể — không gộp hiệu ứng). G6: bộ máy `mo_hinh_ban_do.py` — số nguồn
+    theo loại kèm KTC 95% Wilson, bảng chéo loại nguồn × cách định nghĩa, ô không có nguồn là khoảng trống chứng cứ;
+    không gộp, không kiểm định. Khối `gate_params.G1.bien_the_thiet_ke` mã «scoping_review» ⇒ PRISMA-ScR 2018 (PMID
+    30178033), phương pháp JBI 2020 (PMID 33038124). Mọi số liệu là MÔ PHỎNG; các nguồn «NGxx» là hư cấu."""
+    ten = ("Định nghĩa và cách đo nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2 ở người đái tháo "
+           "đường típ 2: tổng quan phạm vi")
+    kb = _sao(tq, id_test="sr_ma_tong_quan_pham_vi", goc="tong_quan_gop", nen_g0_tu="tong_quan_gop",
+              mo_ta="Tổng quan phạm vi — lập bản đồ chứng cứ (số nguồn theo nhóm, KTC Wilson, ô trống), PRISMA-ScR",
+              tieu_de=ten, bien_the={"pham_vi": copy.deepcopy(PHAM_VI)})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("study_id", "text", "Mã nguồn (tác giả–năm)", "", "", "", ""),
+            ("nam_cong_bo", "text", "Năm công bố", "", "integer", "2000", "2027"),
+            ("loai_nguon", "radio", "Loại nguồn bằng chứng", LOAI_NGUON, "", "", ""),
+            ("dinh_nghia_ket_cuc", "radio", "Cách định nghĩa nhập viện vì suy tim", DINH_NGHIA_KET_CUC, "", "", ""),
+            ("khu_vuc", "radio", "Khu vực tiến hành", KHU_VUC, "", "", ""),
+            ("tai_lieu_xam", "yesno", "Tài liệu xám (chưa đăng trên tạp chí có bình duyệt)", "", "", "", ""),
+            ("nguon_tai_tro", "radio", "Nguồn tài trợ của nguồn bằng chứng", TAI_TRO, "", "", "")],
+        "ma_tran": [
+            ("1", "Loại nguồn bằng chứng", "ket_cuc_chinh", "loai_nguon", "danh_dinh", "BD1",
+             "Biểu mẫu lập bản đồ (hai người trích xuất dữ liệu độc lập)", "§4"),
+            ("1", "Cách định nghĩa nhập viện vì suy tim", "phan_tang", "dinh_nghia_ket_cuc", "danh_dinh", "BD2",
+             "Biểu mẫu lập bản đồ (hai người trích xuất dữ liệu độc lập)", "§4"),
+            ("1", "Năm công bố", "mo_ta", "nam_cong_bo", "lien_tuc", "BD3", "Biểu mẫu lập bản đồ", "§5"),
+            ("2", "Khu vực tiến hành", "mo_ta", "khu_vuc", "danh_dinh", "BD4", "Biểu mẫu lập bản đồ", "§2"),
+            ("1", "Tài liệu xám", "mo_ta", "tai_lieu_xam", "nhi_phan", "BD5", "Biểu mẫu lập bản đồ", "§9"),
+            ("1", "Nguồn tài trợ của nguồn", "mo_ta", "nguon_tai_tro", "danh_dinh", "BD6", "Biểu mẫu lập bản đồ",
+             "§2")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    # mục tiêu chung của PI (G1.aim — G10 in ở «Mục tiêu chung»; thiếu thì ô [CẦN] dù danh sách mục tiêu đã chốt)
+    g1["aim"] = ("Lập bản đồ cách định nghĩa và đo nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2 ở "
+                 "người đái tháo đường típ 2, theo loại nguồn bằng chứng, và chỉ ra khoảng trống chứng cứ")
+    kc = {"name": "Cách định nghĩa nhập viện vì suy tim theo loại nguồn",
+          "measure": ("Số nguồn và tỷ lệ (%) theo loại nguồn và theo cách định nghĩa nhập viện vì suy tim, kèm KTC 95% "
+                      "Wilson; bảng chéo hai chiều"),
+          "timepoint": "Tại lần tìm kiếm cuối", "type": "danh định"}
+    g0.update({
+        "khung_cau_hoi": "pcc",
+        "population": "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc vào nghiên cứu",
+        "concept": ("Cách định nghĩa và đo kết cục nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2"),
+        "context": ("Mọi loại nguồn bằng chứng (thử nghiệm ngẫu nhiên, nghiên cứu quan sát, tổng quan hệ thống, hướng "
+                    "dẫn hoặc đồng thuận), mọi quốc gia, công bố từ 2015"),
+        "intervention": "Không áp dụng — tổng quan phạm vi (khái niệm: cách định nghĩa nhập viện vì suy tim)",
+        "comparison": "Không áp dụng — tổng quan phạm vi, không có nhóm so sánh",
+        "outcomes": [kc["name"], "Khu vực tiến hành của các nguồn"],
+        "primary_outcome": kc["name"], "primary_outcome_measure": kc["measure"],
+        "primary_outcome_timepoint": kc["timepoint"],
+        "hypothesis_h0": "Không áp dụng — tổng quan phạm vi mô tả",
+        "hypothesis_h1": "Không áp dụng — tổng quan phạm vi mô tả",
+        "expected_direction": "Không áp dụng — tổng quan phạm vi mô tả",
+        "test_type": "descriptive", "question_type": "descriptive",
+        "descriptive_justification": vi("Mục tiêu là lập bản đồ cách định nghĩa kết cục và loại nguồn, không ước "
+                                        "lượng hay so sánh hiệu quả"),
+        **{k: vi(v) for k, v in (
+            ("finer_feasible", "Đạt — dữ liệu đã công bố, không cần tuyển người"),
+            ("finer_interesting", "Đạt — định nghĩa kết cục không thống nhất làm khó so sánh và gộp các nghiên cứu"),
+            ("finer_novel", "Đạt — chưa có bản đồ các cách định nghĩa nhập viện vì suy tim theo loại nguồn (theo nền "
+                            "bằng chứng G0)"),
+            ("finer_ethical", "Đạt — chỉ dùng dữ liệu đã công bố"),
+            ("finer_relevant", "Đạt — giúp chọn định nghĩa kết cục cho nghiên cứu và tổng quan sau"))},
+        "bo_ket_cuc_cot_loi": {"ngay_tra": "<HOM_NAY>", "ket_qua": "khong_ap_dung",
+                               "ly_do": ("Tổng quan phạm vi khung PCC lập bản đồ khái niệm, không có kết cục so sánh "
+                                         "giữa các nhóm")},
+        "novelty_justification": vi("Các tổng quan hệ thống đã có ước lượng hiệu quả nhưng chưa mô tả các nghiên cứu "
+                                    "định nghĩa nhập viện vì suy tim thế nào và khác nhau ra sao theo loại nguồn"),
+        "registry_overlap_assessment": vi("Đã tra Open Science Framework và PROSPERO: chưa có tổng quan phạm vi đăng "
+                                          "ký trùng câu hỏi")})
+    muc_bt = {
+        "khung_pcc": (
+            "Dân số (Population) là người trưởng thành đái tháo đường típ 2 không có suy tim lúc vào nghiên cứu; khái "
+            "niệm (Concept) là cách định nghĩa và đo kết cục nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế "
+            "SGLT2; bối cảnh (Context) là mọi loại nguồn bằng chứng ở mọi quốc gia, công bố từ 2015"),
+        "dang_ky_de_cuong": (
+            "Đề cương đăng ký trên Open Science Framework (OSF Registries) trước khi tìm kiếm; mọi sửa đổi được ghi "
+            "kèm ngày và lý do trên bản đăng ký"),
+        "bieu_mau_trich": (
+            "Biểu mẫu lập bản đồ dữ liệu (data charting) được thử trước trên năm nguồn bởi hai người rồi hiệu chỉnh; "
+            "biểu mẫu gồm các biến cần trích xuất: loại nguồn, cách định nghĩa nhập viện vì suy tim, khu vực, năm công "
+            "bố, tài liệu xám và nguồn tài trợ của từng nguồn được đưa vào (định nghĩa và mã của từng biến ở Phụ lục "
+            "D); hai người lập bản đồ độc lập, đối chiếu và liên hệ tác giả để xác nhận dữ liệu khi định nghĩa trong "
+            "nguồn không rõ"),
+        "danh_gia_chat_luong": (
+            "Không đánh giá phê bình từng nguồn vì mục tiêu là lập bản đồ cách định nghĩa kết cục, không đánh giá hiệu "
+            "quả (mục tuỳ chọn của PRISMA-ScR; JBI 2020)"),
+        "tong_hop": (
+            "Tổng hợp bằng bản đồ chứng cứ: bảng tần suất số nguồn theo loại nguồn và theo cách định nghĩa, bảng chéo "
+            "hai chiều với ô không có nguồn là khoảng trống chứng cứ, kèm mô tả tường thuật — không gộp hiệu ứng")}
+    g1.update({
+        "design_rationale": vi("Câu hỏi về cách định nghĩa kết cục và loại nguồn hiện có, không về hiệu quả — tổng "
+                               "quan phạm vi là thiết kế phù hợp để lập bản đồ khái niệm và chỉ ra khoảng trống chứng "
+                               "cứ (JBI 2020)"),
+        "objectives": [("Lập bản đồ cách định nghĩa nhập viện vì suy tim theo loại nguồn trong các nghiên cứu về thuốc "
+                        "ức chế SGLT2 ở người đái tháo đường típ 2 không có suy tim lúc đầu"),
+                       "Mô tả khu vực tiến hành của các nguồn"],
+        "research_question": ("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, các nghiên cứu về thuốc ức chế "
+                              "SGLT2 định nghĩa và đo nhập viện vì suy tim thế nào, và cách định nghĩa khác nhau ra "
+                              "sao theo loại nguồn?"),
+        "primary_outcome": dict(kc),
+        "secondary_outcomes": ["Khu vực tiến hành của các nguồn"],
+        "inclusion_criteria": ["Nguồn bằng chứng bất kỳ loại nào (thử nghiệm ngẫu nhiên, nghiên cứu quan sát, tổng "
+                               "quan hệ thống hoặc phân tích gộp, hướng dẫn hoặc đồng thuận)",
+                               "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc đầu",
+                               "Có thuốc ức chế SGLT2 và báo cáo nhập viện vì suy tim",
+                               "Công bố từ 2015, mọi ngôn ngữ, gồm tài liệu xám"],
+        "exclusion_criteria": ["Nguồn chỉ gồm người suy tim lúc đầu", "Bài bình luận, thư không có dữ liệu",
+                               "Không tách được nhóm không suy tim"],
+        "intervention_or_exposure": ("Không áp dụng — tổng quan phạm vi (khái niệm: cách định nghĩa nhập viện vì suy "
+                                     "tim)"),
+        "comparator": "Không áp dụng — tổng quan phạm vi, không có nhóm so sánh",
+        "information_sources": ["PubMed/MEDLINE", "Embase", "Cochrane Library", "ClinicalTrials.gov",
+                                "Tài liệu xám: trang web hội chuyên ngành tim mạch và nội tiết, báo cáo đánh giá công "
+                                "nghệ y tế, danh mục tham khảo của các nguồn đưa vào"],
+        "search_strategy": ("Chiến lược tìm kết hợp MeSH và từ khoá cho thuốc ức chế SGLT2, ĐTĐ típ 2 và suy tim, "
+                            "không giới hạn thiết kế; báo cáo theo PRISMA-S"),
+        "search_period": "Từ 01/01/2015 đến ngày tìm cuối 30/06/2027",
+        "study_selection_process": ("Hai người sàng lọc độc lập tiêu đề–tóm tắt rồi toàn văn; bất đồng do người thứ ba "
+                                    "quyết định"),
+        "estimand": {"population": "Không áp dụng (tổng quan phạm vi)", "treatment_condition": "Không áp dụng",
+                     "variable": "Không áp dụng", "intercurrent_events_strategy": "Không áp dụng",
+                     "population_summary_measure": "Không áp dụng — số nguồn và tỷ lệ theo nhóm, không ước lượng hiệu "
+                                                   "ứng"},
+        "background_problem": vi("Các nghiên cứu về thuốc ức chế SGLT2 dùng nhiều cách định nghĩa nhập viện vì suy "
+                                 "tim, làm khó so sánh và gộp kết quả"),
+        "evidence_summary": vi("Các thử nghiệm kết cục tim mạch lớn báo nhập viện vì suy tim, thường trong kết cục "
+                               "gộp với tử vong tim mạch"),
+        "knowledge_gap": vi("Chưa có bản đồ các cách định nghĩa nhập viện vì suy tim theo loại nguồn ở người không có "
+                            "suy tim lúc đầu"),
+        "study_schema_timeline": ("Đăng ký OSF → tìm kiếm → sàng lọc → thử biểu mẫu lập bản đồ → lập bản đồ dữ liệu → "
+                                  "bản đồ chứng cứ và mô tả"),
+        "critical_to_quality": vi("Hai người lập bản đồ độc lập trên biểu mẫu đã thử trước"),
+        "monitoring_plan": vi("Đối chiếu bảng lập bản đồ sau mỗi mười nguồn"),
+        # sổ kiểm soát sai lệch có CHIỀU ảnh hưởng dự kiến (đề cương nộp lượt 4 để ô «chiều ảnh hưởng» trống)
+        "bias_controls": [
+            {"sai_lech": "Bỏ sót tài liệu xám và nguồn ngoài tạp chí",
+             "bien_phap": "Tìm trang hội chuyên ngành, báo cáo đánh giá công nghệ y tế và danh mục tham khảo",
+             "chieu": ("Bản đồ nghiêng về định nghĩa của thử nghiệm đã công bố, số nguồn dùng mã hành chính bị ước "
+                       "lượng thấp")},
+            {"sai_lech": "Phân loại định nghĩa không nhất quán giữa hai người lập bản đồ",
+             "bien_phap": "Biểu mẫu thử trước, hai người lập bản đồ độc lập, đối chiếu và người thứ ba phân xử",
+             "chieu": "Không định trước chiều — làm nhòe ranh giới giữa các nhóm định nghĩa"},
+            {"sai_lech": "Nguồn không báo rõ định nghĩa nhập viện vì suy tim",
+             "bien_phap": "Liên hệ tác giả để xác nhận; không xác nhận được thì xếp nhóm «không định nghĩa rõ»",
+             "chieu": "Nhóm «không định nghĩa rõ» lớn hơn thực tế nếu tác giả không phản hồi"}],
+        "bien_the_thiet_ke": {
+            "ma": "scoping_review",
+            "ly_do": ("Câu hỏi về cách định nghĩa kết cục và loại nguồn — tổng quan phạm vi lập bản đồ khái niệm, "
+                      "không gộp hiệu ứng (JBI 2020; PRISMA-ScR 2018)"),
+            **muc_bt}})
+    # G3: tổng quan phạm vi KHÔNG có cỡ mẫu — bỏ tham số RIS của gốc; người chốt ghi cùng lý do của sổ biến thể
+    for k in ("confirmed_n", "p0", "power", "ris_giam_nguy_co_tuong_doi", "ris_d2"):
+        g3.pop(k, None)
+    g3.update({"confirmed_n_method": ("Không tính cỡ mẫu — tổng quan phạm vi lập bản đồ mọi nguồn đạt tiêu chí, không "
+                                      "gộp hiệu ứng; số nguồn do tìm kiếm có hệ thống quyết định"),
+               "software": "Không áp dụng — không tính cỡ mẫu",
+               "hypothesis_type": "descriptive",
+               # G3-HUMAN-04: tên kết cục chính của G1 (không có phép tính lực nào cho nó — tổng quan không gộp)
+               "powered_for_outcome": kc["name"]})
+    kb["ho_so_tron_vong"] = _ho_so_tong_quan_pham_vi(kb["ho_so_tron_vong"])
+    return kb
+
+
+def _ho_so_tong_quan_pham_vi(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của tổng quan phạm vi — sao từ hồ sơ tổng quan gộp, ghi đè phần nói về thiết kế.
+    Báo cáo loại khi đọc toàn văn (PRISMA 2020 mục 16b) giữ đúng ba thử nghiệm THẬT của gốc — cũng sai quần thể với
+    tổng quan phạm vi này (chỉ người suy tim)."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "Định nghĩa nhập viện vì suy tim trong nghiên cứu SGLT2: tổng quan phạm vi",
+                "registration_registry": "OSF Registries"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registry": "OSF Registries", "--g2-registration-id": "osf.io/gialap1"}
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4.update({
+        r"thuoc do hieu ung": ("Không áp dụng — tổng quan phạm vi không ước lượng hiệu ứng; số nguồn và tỷ lệ (%) theo "
+                               "nhóm kèm KTC 95% Wilson"),
+        r"dieu kien gop": "Không gộp hiệu ứng — tổng quan phạm vi lập bản đồ chứng cứ (JBI 2020)",
+        r"tong hop khi khong gop": ("Bản đồ chứng cứ: bảng tần suất và bảng chéo loại nguồn × cách định nghĩa nhập "
+                                    "viện vì suy tim, ô không có nguồn là khoảng trống; mô tả tường thuật theo khái "
+                                    "niệm"),
+        r"phan mem": "R 4.6 (base); kiểm chéo SPSS 31",
+        r"packages": "base R 4.6 (không cần gói ngoài)",
+        r"ket cuc an toan": "Không áp dụng — tổng quan phạm vi",
+        r"dag|ly do lam sang": "Không áp dụng — lập bản đồ ở cấp nguồn, không suy luận nhân quả",
+        r"^gia dinh": "Không có mô hình — đếm mô tả; KTC 95% Wilson cho tỷ lệ",
+        r"nhom nho tien dinh": "Không áp dụng — tổng quan phạm vi mô tả, không phân nhóm",
+        r"^dieu chinh": "Không điều chỉnh — không kiểm định giả thuyết",
+        r"kich ban cu the": "Loại tài liệu xám"})
+    hs["tra_loi_G4"] = list(tl4.items())
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": ("Bản đồ chứng cứ: số nguồn theo loại nguồn (tỷ lệ, KTC 95% Wilson) và bảng chéo loại nguồn × cách "
+                   "định nghĩa nhập viện vì suy tim; ô không có nguồn"),
+         "tham_so": {"loai_dac_thu": "ban_do", "cot": "loai_nguon", "cot_cheo": "dinh_nghia_ket_cuc",
+                     "nhan_nguon": "study_id"}},
+        {"id": "MT2_khu_vuc", "vai": "phu", "sap_muc": "§2", "sap_neo": "Khu vực tiến hành của các nguồn",
+         "mo_ta": "Số nguồn theo khu vực tiến hành (tỷ lệ, KTC 95% Wilson)",
+         "tham_so": {"loai_dac_thu": "ban_do", "cot": "khu_vuc", "nhan_nguon": "study_id"}},
+        {"id": "DN_bo_xam", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Loại tài liệu xám",
+         "mo_ta": "Bản đồ chứng cứ chỉ trên nguồn đã đăng trên tạp chí có bình duyệt", "ke_thua": True,
+         "tham_so": {"loc": "tai_lieu_xam == 0"}}]
+    _ho_so_sau_g6_tong_quan_pham_vi(hs)
+    return hs
+
+
+def _ho_so_sau_g6_tong_quan_pham_vi(hs: Dict[str, Any]) -> None:
+    """Hồ sơ sau G6 (G6.5 → G10) của tổng quan phạm vi — lời văn nói về LẬP BẢN ĐỒ: số nguồn theo nhóm, ô trống
+    (chỗ giữ {so_nguon}/{nhom_nhieu_nhat}/{so_o_trong}/{o_trong_ds} đọc từ engine), không gộp, PRISMA-ScR 2018. So sánh
+    y văn giữ đúng bài thật đã dùng ở tổng quan gộp (Zelniker 2019, PMID 30424892) với đúng mệnh đề đã kiểm."""
+    import gia_lap_ho_so_sau_g6 as HS  # noqa: PLC0415 — tránh nhập vòng
+
+    nhan = [n.split(", ", 1)[1] for n in LOAI_NGUON.split(" | ")]
+    moi = HS._ho_so(
+        ten_bai=("Định nghĩa và cách đo nhập viện vì suy tim trong các nghiên cứu về thuốc ức chế SGLT2 ở người đái "
+                 "tháo đường típ 2: tổng quan phạm vi"),
+        thiet_ke="Tổng quan phạm vi (scoping review)",
+        bang=[HS._dong(f"Loại nguồn: {n}", "Tỷ lệ nguồn (%), KTC 95% Wilson", f"bd_nhom:{i}", "G6",
+                       f"{{bd_{i}_n}}/{{so_nguon}} nguồn — mô tả, không kiểm định")
+              for i, n in enumerate(nhan, 1)],
+        muc=(
+            # PRISMA-ScR 2018 mục 24: tóm tắt kết quả chính GẮN với câu hỏi và mục tiêu của tổng quan
+            ("Về câu hỏi của tổng quan, bản đồ chứng cứ lập từ {so_nguon} nguồn đạt tiêu chí cho thấy cách định nghĩa "
+             "nhập viện vì suy tim thay đổi theo loại nguồn. "
+             "Nhóm nhiều nhất là «{nhom_nhieu_nhat}» với {nhom_nhieu_nhat_n} nguồn ({nhom_nhieu_nhat_pct}%). Bảng chéo "
+             "loại nguồn × cách định nghĩa có {so_o_trong}/{so_o} ô không có nguồn nào — khoảng trống chứng cứ: "
+             "{o_trong_ds}. Về ý nghĩa lâm sàng, cách định nghĩa khác nhau giữa các loại nguồn làm khó so sánh trực "
+             "tiếp và gộp kết quả; bản đồ chỉ cho biết chứng cứ tập trung ở đâu, không cho biết thuốc nào hiệu quả."),
+            ("Phân tích gộp ba thử nghiệm kết cục tim mạch (34.322 người) của Zelniker và cộng sự (2019) dùng kết cục "
+             "gộp tử vong tim mạch hoặc nhập viện vì suy tim (PMID 30424892) — phù hợp với nhóm định nghĩa «gộp với tử "
+             "vong tim mạch» trên bản đồ; tác giả " + HS._KC_TRUNG + ". Các nguồn quan sát dùng mã chẩn đoán hành "
+             "chính nhiều hơn, nên ước lượng từ hai loại nguồn đo những biến cố không hoàn toàn giống nhau."),
+            # PRISMA 2020 mục 23b (hạn chế của bằng chứng được đưa vào) và 23c (của CHÍNH quy trình tổng quan) — đoạn
+            # này vào §5 Hạn chế của Bàn luận
+            ("Điểm mạnh: đăng ký đề cương trước, tìm nhiều nguồn gồm tài liệu xám, biểu mẫu lập bản đồ thử trước và "
+             "hai người lập bản đồ độc lập, kiểm chéo R và SPSS khớp. Hạn chế của bằng chứng được đưa vào: một số "
+             "nguồn không định nghĩa rõ nhập viện vì suy tim (xếp vào nhóm «không định nghĩa rõ»), và vì không đánh "
+             "giá phê bình từng nguồn (mục tuỳ chọn) nên bản đồ không cho biết chất lượng của các nghiên cứu. Hạn chế "
+             "của quy trình tổng quan này: chỉ tìm từ 2015; định nghĩa được phân loại theo bốn nhóm định trước nên có "
+             "thể làm mất chi tiết của từng nghiên cứu; tài liệu xám có thể chưa được tìm hết."),
+            ("Hàm ý cho nghiên cứu: các thử nghiệm và tổng quan sau nên báo rõ định nghĩa nhập viện vì suy tim, ưu "
+             "tiên định nghĩa có hội đồng thẩm định biến cố; nghiên cứu quan sát dùng mã hành chính cần kiểm định mã. "
+             "Hướng tiếp: lấp các ô trống của bản đồ và cập nhật khi có nguồn mới."),
+        ),
+        tra_loi_g7=HS._tra_loi_g7(
+            ket_qua=("{so_nguon} nguồn được lập bản đồ; nhóm nhiều nhất là «{nhom_nhieu_nhat}» ({nhom_nhieu_nhat_n} "
+                     "nguồn, {nhom_nhieu_nhat_pct}%); {so_o_trong}/{so_o} ô của bảng chéo loại nguồn × cách định nghĩa "
+                     "không có nguồn nào."),
+            ket_luan=("Các nghiên cứu về thuốc ức chế SGLT2 định nghĩa nhập viện vì suy tim theo nhiều cách khác nhau "
+                      "giữa các loại nguồn; còn khoảng trống chứng cứ ở một số cặp loại nguồn và định nghĩa."),
+            ket_cuc_phu="Khu vực tiến hành của các nguồn trình bày ở bảng mô tả (mục tiêu phụ)",
+            du_lieu_thieu=("Lập bản đồ ở cấp nguồn — nguồn không báo một mục được đếm riêng, không gán (khớp SAP §6)"),
+            giai_thich="Không áp dụng — tổng quan phạm vi mô tả, không đánh giá cơ chế",
+            diem_manh=("Đăng ký đề cương trước; biểu mẫu lập bản đồ thử trước, hai người lập bản đồ độc lập; kiểm "
+                       "chéo R và SPSS khớp"),
+            so_sanh="Đối chiếu ở đoạn so sánh với Zelniker 2019 (PMID 30424892); tác giả " + HS._KC_TRUNG,
+            mesh=("Sodium-Glucose Transporter 2 Inhibitors; Heart Failure; Hospitalization; Diabetes Mellitus, Type 2; "
+                  "Outcome Assessment, Health Care"),
+        ),
+        ly_do=("Tìm nhiều nguồn gồm tài liệu xám, biểu mẫu lập bản đồ thử trước, hai người độc lập; bản đồ chứng cứ "
+               "{so_nguon} nguồn với {so_o_trong}/{so_o} ô trống, kiểm chéo R khớp. Cần nêu rõ lý do không đánh giá "
+               "phê bình nguồn và cách phân loại định nghĩa."),
+        gop_y=[
+            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Kết quả — bản đồ", "Trình bày bảng chéo kèm danh sách ô trống ngay dưới bảng (PRISMA-ScR, tổng hợp "
+                                 "kết quả)"),
+            ("Phương pháp — lập bản đồ", "Nêu rõ biểu mẫu đã thử trước trên bao nhiêu nguồn và ai lập bản đồ"),
+        ],
+        cau_hoi=["Bốn nhóm định nghĩa được định trước hay rút ra trong khi lập bản đồ?",
+                 "Khi một nguồn báo nhiều định nghĩa, nhóm đã xếp theo định nghĩa của kết cục chính chưa?"],
+        checklist=("PRISMA-ScR 2018", "20/22 mục (91%)",
+                   "mục 12 (đánh giá phê bình nguồn — tuỳ chọn, cần nêu lý do không làm), mục 18 (đặc điểm từng nguồn "
+                   "theo khái niệm)"),
+        dac_ta=HS._dac_ta_g10(
+            team=("Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, 2 người sàng lọc và lập bản đồ dữ liệu độc "
+                  "lập"),
+            budget="Kinh phí đơn vị cấp cho truy cập toàn văn và phân tích",
+            bias_risks=("Bỏ sót tài liệu xám; phân loại định nghĩa không nhất quán giữa người lập bản đồ; sai lệch "
+                        "công bố"),
+            bias_controls=("Tìm nhiều nguồn gồm tài liệu xám; biểu mẫu thử trước và hai người lập bản đồ độc lập, đối "
+                           "chiếu; liên hệ tác giả khi định nghĩa không rõ"),
+            timeline=("7 tháng: đăng ký OSF và tìm 1 tháng; sàng lọc và lập bản đồ 3 tháng; tổng hợp 1 tháng; viết và "
+                      "công bố 2 tháng"),
+            literature_review=("Zelniker 2019 (PMID 30424892) gộp ba thử nghiệm kết cục tim mạch với kết cục gộp; các "
+                               "nghiên cứu khác dùng định nghĩa nhập viện vì suy tim khác nhau, cần lập bản đồ"),
+            theoretical_framework_not_applicable="Tổng quan phạm vi lập bản đồ khái niệm — không dựa trên khung lý "
+                                                 "thuyết",
+            literature_consensus=("Nhập viện vì suy tim là thành phần của kết cục gộp chính trong các thử nghiệm kết "
+                                  "cục tim mạch của thuốc ức chế SGLT2 (Zelniker 2019, PMID 30424892)"),
+            literature_disagreements="Các nghiên cứu khác nhau về cách định nghĩa và thẩm định nhập viện vì suy tim",
+            summary=("Bối cảnh: các nghiên cứu về thuốc ức chế SGLT2 định nghĩa nhập viện vì suy tim khác nhau. Mục "
+                     "tiêu: lập bản đồ cách định nghĩa theo loại nguồn ở người đái tháo đường típ 2. Phương pháp: tổng "
+                     "quan phạm vi theo JBI 2020 và PRISMA-ScR; hai người trích xuất dữ liệu độc lập bằng biểu mẫu lập "
+                     "bản đồ; bản đồ chứng cứ (số nguồn, tỷ lệ, KTC 95% Wilson, ô trống), không gộp hiệu ứng."),
+            pilot="Thử biểu mẫu lập bản đồ trên năm nguồn bởi hai người rồi hiệu chỉnh",
+            safety_plan="Không có người tham gia — tổng quan dữ liệu đã công bố",
+            limitations=("Không đánh giá phê bình từng nguồn; chỉ tìm từ 2015; phân loại định nghĩa theo bốn nhóm định "
+                         "trước; tài liệu xám có thể chưa tìm hết"),
+            search_strings_full=('PubMed: ("Sodium-Glucose Transporter 2 Inhibitors"[MeSH] OR gliflozin*[tiab]) AND '
+                                 '("Heart Failure"[MeSH] OR "heart failure"[tiab]) AND ("Diabetes Mellitus, Type '
+                                 '2"[MeSH] OR "type 2 diabetes"[tiab]) AND ("2015/01/01"[dp] : "3000"[dp]); không giới '
+                                 'hạn thiết kế hay ngôn ngữ; câu lệnh tương ứng cho Embase, Cochrane Library và '
+                                 'ClinicalTrials.gov'),
+            rob_assessment_process=("Không đánh giá phê bình từng nguồn — tổng quan phạm vi lập bản đồ khái niệm (mục "
+                                    "tuỳ chọn của PRISMA-ScR); nêu lý do trong đề cương và bài báo"),
+            protocol_amendment_plan=("Mọi sửa đổi quan trọng của đề cương (tiêu chí chọn, biểu mẫu lập bản đồ, nhóm "
+                                     "định nghĩa) được cập nhật trên OSF trước khi áp dụng, ghi vào nhật ký sửa đổi "
+                                     "kèm ngày và lý do, và báo cáo trong bài tổng quan phạm vi"),
+        ),
+    )
+    moi["tra_loi_G7"] = [*moi["tra_loi_G7"], (
+        r"^limitations$", ("Không đánh giá phê bình từng nguồn; chỉ tìm từ 2015; phân loại định nghĩa theo bốn nhóm "
+                           "định trước."))]
+    for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
+        hs[k] = moi[k]
+    # tổng quan dữ liệu đã công bố: không có dữ liệu cá thể người tham gia để «giữ bảo mật» — chia sẻ biểu mẫu lập bản
+    # đồ đã điền, danh sách nguồn và mã phân tích (PRISMA-ScR — tính minh bạch; JBI 2020)
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "data_sharing_statement": (
+        "Tổng quan chỉ dùng dữ liệu đã công bố, không có dữ liệu cá thể người tham gia; biểu mẫu lập bản đồ đã điền "
+        "cho từng nguồn, danh sách nguồn đưa vào và kịch bản phân tích R được công bố kèm bài trên OSF")}
+
+
+# ══ GỘP MẠNG LƯỚI (11/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════════════════
+#: Tham số MÔ PHỎNG bảng trích xuất (đọc bởi `gia_lap_tron_vong._sinh_gop_mang_luoi`): 24 thử nghiệm HAI NHÁNH trên mạng
+#: lưới bốn nút (giả dược, SGLT2i, GLP-1 RA, DPP-4i) có cả so sánh với giả dược lẫn so sánh trực tiếp giữa thuốc (vòng
+#: kín ⇒ đo được không nhất quán). Chiều hiệu ứng neo y văn đã tra PubMed 11/12/2026: phân tích gộp mạng lưới 764 thử
+#: nghiệm (421.346 người) của Palmer 2021 — SGLT2i giảm nhập viện vì suy tim nhiều hơn GLP-1 RA (PMID 33441402). Độ lớn
+#: log HR thật, τ, tỷ lệ biến cố, cỡ mẫu, thời gian theo dõi và tỷ lệ RoB 2 là GIẢ ĐỊNH của kịch bản, không phải nhận
+#: định về y văn; các thử nghiệm «TNxx» là hư cấu.
+GOP_MANG_LUOI = {"hat_giong": 20261213, "tham_chieu": "Giả dược",
+                 "so_sanh": [["SGLT2i", "Giả dược", 7], ["GLP-1 RA", "Giả dược", 6], ["DPP-4i", "Giả dược", 5],
+                             ["SGLT2i", "DPP-4i", 2], ["GLP-1 RA", "DPP-4i", 2], ["SGLT2i", "GLP-1 RA", 2]],
+                 "log_hr_that": {"Giả dược": 0.0, "SGLT2i": -0.36, "GLP-1 RA": -0.10, "DPP-4i": 0.02},
+                 "tau": 0.05, "n_tu": 1200, "n_den": 9000, "ty_le_bien_co_nam": 0.012, "theo_doi_tu": 1.5,
+                 "theo_doi_den": 4.5, "ty_le_rob": {"1": 0.6, "2": 0.3, "3": 0.1}, "nam_tu": 2015, "nam_den": 2025}
+#: tham số G6 của bộ máy gộp mạng lưới — dùng chung cho phân tích chính và độ nhạy (kế thừa)
+#: 11/12/2026 (lượt trọn vòng 5, K18 PRISMA 2020 mục 19a + PRISMA-NMA S4): bốn cột số người/số biến cố từng nhánh —
+#: chỉ trình bày bảng từng thử nghiệm và số người theo so sánh, không vào mô hình
+TS_GOP_MANG_LUOI = {"loai_dac_thu": "gop_mang_luoi", "nhan_nghien_cuu": "study_id", "can_thiep_1": "can_thiep_1",
+                    "can_thiep_2": "can_thiep_2", "hieu_ung": "log_hr", "sai_so": "se_log_hr",
+                    "can_thiep_tham_chieu": "Giả dược", "huong_tot": "nho_tot", "thang_hieu_ung": "log",
+                    "ten_hieu_ung": "HR",
+                    "so_nguoi_1": "n_nhanh_1", "so_nguoi_2": "n_nhanh_2", "bien_co_1": "bien_co_1",
+                    "bien_co_2": "bien_co_2"}
+
+
+def _gop_mang_luoi(tq: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu kịch bản
+    """PHÂN TÍCH GỘP MẠNG LƯỚI — tổng quan hệ thống có gộp mạng lưới (11/12/2026, YC-06 của «Khoá hệ thống nghiên cứu»:
+    biến thể network_meta_analysis phải có kịch bản trọn vòng G0 → G10 trên CI).
+
+    Cùng chủ đề nhập viện vì suy tim ở người đái tháo đường típ 2 với tổng quan gộp gốc (cùng mã đề tài ⇒ đọc thẳng nền
+    G0 của gốc, `nen_g0_tu`), nhưng so sánh BA nhóm thuốc (SGLT2i, đồng vận thụ thể GLP-1, ức chế DPP-4) với giả dược
+    và với nhau, dùng cả chứng cứ trực tiếp lẫn gián tiếp. Dữ liệu G5 là bảng trích xuất mỗi dòng MỘT thử nghiệm hai
+    nhánh (log HR và sai số chuẩn của kết cục chính, hai can thiệp, cỡ mẫu, thời gian theo dõi, RoB 2). G6: bộ máy
+    `mo_hinh_gop_mang_luoi.py` — gộp mạng lưới tần suất (Rücker 2012, PMID 26053424), hiệu ứng ngẫu nhiên τ² mô men,
+    HR so với giả dược, không nhất quán thiết kế × điều trị (Higgins 2012, PMID 26062084) và tách nút (Dias 2010, PMID
+    20213715), P-score (Rücker & Schwarzer 2015, PMID 26227148). Khối `gate_params.G1.bien_the_thiet_ke` mã
+    «network_meta_analysis» ⇒ PRISMA-NMA 2015 (PMID 26030634), độ tin cậy CINeMA (PMID 32243458). Mọi số liệu là MÔ
+    PHỎNG; các thử nghiệm «TNxx» là hư cấu."""
+    ten = ("Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4 với nhập viện vì suy tim ở người đái tháo đường "
+           "típ 2: tổng quan hệ thống và phân tích gộp mạng lưới")
+    kb = _sao(tq, id_test="sr_ma_gop_mang_luoi", goc="tong_quan_gop", nen_g0_tu="tong_quan_gop",
+              mo_ta=("Gộp mạng lưới — HR so với giả dược (trực tiếp + gián tiếp), không nhất quán, P-score, "
+                     "PRISMA-NMA"),
+              tieu_de=ten, bien_the={"gop_mang_luoi": copy.deepcopy(GOP_MANG_LUOI)})
+    kb["bien_so"] = {
+        "bo_bien": [
+            ("study_id", "text", "Mã thử nghiệm (tác giả–năm)", "", "", "", ""),
+            ("ma_dang_ky", "text", "Mã đăng ký thử nghiệm (bản ghi đăng ký là báo cáo nguồn)", "", "", "", ""),
+            ("can_thiep_1", "text", "Can thiệp nhánh 1 (SGLT2i, GLP-1 RA, DPP-4i hoặc Giả dược)", "", "", "", ""),
+            ("can_thiep_2", "text", "Can thiệp nhánh 2 — nhánh so sánh của cùng thử nghiệm", "", "", "", ""),
+            ("log_hr", "text", "log HR nhập viện vì suy tim, nhánh 1 so với nhánh 2", "", "number", "-3", "3"),
+            ("se_log_hr", "text", "Sai số chuẩn của log HR", "", "number", "0", "2"),
+            ("n_ngau_nhien", "text", "Số người được phân bổ ngẫu nhiên (hai nhánh)", "", "integer", "20", "100000"),
+            ("n_nhanh_1", "text", "Số người được phân bổ ngẫu nhiên vào nhánh 1", "", "integer", "10", "50000"),
+            ("n_nhanh_2", "text", "Số người được phân bổ ngẫu nhiên vào nhánh 2", "", "integer", "10", "50000"),
+            ("bien_co_1", "text", "Số người nhập viện vì suy tim ở nhánh 1", "", "integer", "0", "50000"),
+            ("bien_co_2", "text", "Số người nhập viện vì suy tim ở nhánh 2", "", "integer", "0", "50000"),
+            ("theo_doi_nam", "text", "Thời gian theo dõi trung vị (năm)", "", "number", "0", "10"),
+            ("rob2_tong", "radio", "RoB 2 — đánh giá chung", "1, Thấp | 2, Có lo ngại | 3, Cao", "", "", "")],
+        "ma_tran": [
+            ("1", "Nhập viện vì suy tim (log HR nhánh 1 so với nhánh 2)", "ket_cuc_chinh", "log_hr", "lien_tuc", "KC1",
+             "Bảng trích xuất kép (hai người độc lập)", "§4"),
+            ("1", "Sai số chuẩn của log HR", "sai_so_ket_cuc", "se_log_hr", "lien_tuc", "KC2",
+             "Bảng trích xuất kép (hai người độc lập)", "§4"),
+            # 11/12/2026 (lượt trọn vòng 5, PRISMA 2020 mục 9): nguồn nói rõ số người trích và độc lập — bản thảo in
+            # nguồn của biến phơi nhiễm ở §3 Phương pháp
+            ("1", "Can thiệp nhánh 1", "phoi_nhiem", "can_thiep_1", "van_ban", "TX1",
+             "Bảng trích xuất kép (hai người trích xuất độc lập)", "§4"),
+            ("1", "Can thiệp nhánh 2", "phoi_nhiem", "can_thiep_2", "van_ban", "TX2",
+             "Bảng trích xuất kép (hai người trích xuất độc lập)", "§4"),
+            ("1", "Nguy cơ sai lệch", "phan_tang", "rob2_tong", "thu_tu", "RB1", "RoB 2 (hai người độc lập)", "§9"),
+            ("1", "Cỡ mẫu thử nghiệm", "mo_ta", "n_ngau_nhien", "lien_tuc", "MT1", "Bảng trích xuất", "§5 bắc cầu"),
+            ("1", "Số người nhánh 1", "mo_ta", "n_nhanh_1", "lien_tuc", "MT3", "Bảng trích xuất kép", "§4"),
+            ("1", "Số người nhánh 2", "mo_ta", "n_nhanh_2", "lien_tuc", "MT4", "Bảng trích xuất kép", "§4"),
+            ("1", "Số biến cố nhánh 1", "mo_ta", "bien_co_1", "lien_tuc", "MT5", "Bảng trích xuất kép", "§4"),
+            ("1", "Số biến cố nhánh 2", "mo_ta", "bien_co_2", "lien_tuc", "MT6", "Bảng trích xuất kép", "§4"),
+            ("1", "Thời gian theo dõi", "mo_ta", "theo_doi_nam", "lien_tuc", "MT2", "Bảng trích xuất", "§5 bắc cầu")]}
+    g0, g1, g3 = kb["pi"]["G0"], kb["pi"]["G1"], kb["pi"]["G3"]
+    g0.update({
+        "intervention": "Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 hoặc ức chế DPP-4",
+        "comparison": ("Giả dược hoặc một thuốc khác trong mạng lưới — so sánh trực tiếp và gián tiếp qua giả dược "
+                       "làm nút chung"),
+        "primary_outcome_measure": ("Nhập viện vì suy tim — HR so với giả dược ước lượng bằng gộp mạng lưới từ log HR "
+                                    "và sai số chuẩn của từng thử nghiệm"),
+        "hypothesis_h0": "Nguy cơ nhập viện vì suy tim như nhau giữa mỗi nhóm thuốc và giả dược (HR = 1)",
+        "hypothesis_h1": "Ít nhất một nhóm thuốc có nguy cơ nhập viện vì suy tim khác giả dược (HR ≠ 1)",
+        "expected_direction": "SGLT2i giảm nhập viện vì suy tim nhiều hơn GLP-1 RA và DPP-4i",
+        "novelty_justification": vi("Các phân tích gộp cặp đôi so từng nhóm thuốc với giả dược; chưa có so sánh đồng "
+                                    "thời ba nhóm thuốc ở riêng người không có suy tim lúc đầu dùng cả chứng cứ trực "
+                                    "tiếp lẫn gián tiếp"),
+        "registry_overlap_assessment": vi("Đã tra PROSPERO: chưa có phân tích gộp mạng lưới đăng ký trùng câu hỏi")})
+    muc_bt = {
+        "mang_luoi": (
+            "Bốn nút của mạng lưới: giả dược, thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4. Mọi thuốc và "
+            "mọi liều của cùng một nhóm được gộp vào cùng một nút vì giả định hiệu ứng nhóm (cùng cơ chế tác dụng), "
+            "giả định này được kiểm lại ở phần bắc cầu. Giả dược là nút tham chiếu. Sơ đồ mạng lưới dự kiến có cả so "
+            "sánh với giả dược và so sánh trực tiếp giữa các nhóm thuốc, "
+            "trình bày bằng hình học mạng lưới (độ dày cạnh theo số thử nghiệm)"),
+        "bac_cau": (
+            "Đánh giá giả định bắc cầu (transitivity) bằng cách so phân bố các biến điều chỉnh hiệu ứng giữa các so "
+            "sánh trực tiếp: tuổi, eGFR, tỷ lệ bệnh tim mạch do xơ vữa nền, thời gian theo dõi và nguy cơ biến cố ở "
+            "nhánh giả dược; khác biệt lớn ⇒ không gộp mạng lưới mà tổng hợp từng cặp"),
+        "khong_nhat_quan": (
+            "Kiểm tra không nhất quán toàn cục bằng mô hình thiết kế × điều trị (tách Q thành trong và giữa thiết kế — "
+            "Higgins 2012) và cục bộ bằng tách nút trực tiếp so với gián tiếp (Dias 2010) cho mọi so sánh có cả hai "
+            "nguồn chứng cứ"),
+        "mo_hinh": (
+            "Khung tần suất theo lý thuyết đồ thị (Rücker 2012), hiệu ứng ngẫu nhiên với một τ² chung cho mọi so sánh "
+            "(giả định không đồng nhất như nhau giữa các so sánh), hiệu ứng cố định trình bày song song; kết cục phân "
+            "tích trên thang log HR"),
+        "xep_hang": (
+            "Xếp hạng bằng P-score (Rücker & Schwarzer 2015 — tương đương tần suất của SUCRA); P-score chỉ mô tả, "
+            "luôn diễn giải cùng HR và KTC 95%, không dùng một mình để chọn thuốc"),
+        "do_chac_chan": (
+            "Độ tin cậy của chứng cứ cho từng kết quả so sánh đánh giá bằng CINeMA (Nikolakopoulou 2020) sáu miền: "
+            "sai lệch trong "
+            "nghiên cứu, sai lệch báo cáo, tính gián tiếp, độ không chính xác, không đồng nhất và không nhất quán; hai "
+            "người đánh giá độc lập")}
+    g1.update({
+        # 11/12/2026 (lượt trọn vòng 3 — PRISMA-NMA mục 3): lý do phải nói VÌ SAO cần phân tích gộp mạng lưới
+        "design_rationale": vi("Chọn phân tích gộp mạng lưới vì câu hỏi cần so sánh đồng thời ba nhóm thuốc trong khi "
+                               "phần lớn các cặp thuốc chưa có so sánh trực tiếp; mạng lưới kết hợp chứng cứ trực tiếp "
+                               "và gián tiếp qua giả dược làm nút chung (PRISMA-NMA 2015)"),
+        "objectives": ["So sánh hiệu quả của thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4 với giả dược "
+                       "và với nhau lên nhập viện vì suy tim ở người đái tháo đường típ 2 không có suy tim lúc đầu"],
+        "research_question": ("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, thuốc ức chế SGLT2, đồng vận thụ "
+                              "thể GLP-1 và ức chế DPP-4 khác nhau thế nào về nhập viện vì suy tim so với giả dược và "
+                              "so với nhau?"),
+        "primary_outcome": {"name": "Nhập viện vì suy tim",
+                            "measure": ("HR so với giả dược ước lượng bằng gộp mạng lưới (hiệu ứng ngẫu nhiên) từ log "
+                                        "HR và sai số chuẩn của từng thử nghiệm"),
+                            "timepoint": "Thời gian theo dõi dài nhất của từng thử nghiệm",
+                            "type": "thời gian đến biến cố"},
+        "inclusion_criteria": ["Thử nghiệm ngẫu nhiên có đối chứng hai nhánh",
+                               "Người trưởng thành đái tháo đường típ 2 không có suy tim lúc đầu",
+                               "So sánh hai trong các can thiệp: thuốc ức chế SGLT2, đồng vận thụ thể GLP-1, ức chế "
+                               "DPP-4, giả dược",
+                               "Báo cáo HR nhập viện vì suy tim kèm KTC 95% hoặc đủ dữ liệu để tính",
+                               # PRISMA-P mục 8 — đặc điểm báo cáo
+                               "Không giới hạn ngôn ngữ, năm xuất bản hay tình trạng xuất bản (gồm kết quả chỉ đăng "
+                               "trên cơ sở đăng ký thử nghiệm)"],
+        "exclusion_criteria": ["Thử nghiệm chỉ tuyển người suy tim lúc đầu", "Theo dõi dưới 24 tuần",
+                               "Thử nghiệm có hơn hai nhánh (cần mô hình tương quan giữa các so sánh)"],
+        "intervention_or_exposure": "Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 hoặc ức chế DPP-4, mọi thuốc và liều",
+        "comparator": "Giả dược hoặc một nhóm thuốc khác trong mạng lưới",
+        "estimand": {"population": "Người ĐTĐ típ 2 không suy tim lúc đầu trong các thử nghiệm hai nhánh",
+                     "treatment_condition": "Mỗi nhóm thuốc so với giả dược và so với nhau",
+                     "variable": "Nhập viện vì suy tim (thời gian đến biến cố)",
+                     "intercurrent_events_strategy": "Theo định nghĩa của từng thử nghiệm gốc (ITT)",
+                     "population_summary_measure": ("HR gộp mạng lưới so với giả dược (hiệu ứng ngẫu nhiên, τ² mô men "
+                                                    "chung)")},
+        "background_problem": vi("Bác sĩ cần chọn giữa ba nhóm thuốc hạ đường huyết có dữ liệu tim mạch nhưng thử "
+                                 "nghiệm so sánh trực tiếp giữa các nhóm còn ít"),
+        "evidence_summary": vi("Các thử nghiệm kết cục tim mạch so từng nhóm thuốc với giả dược; một số thử nghiệm "
+                               "so sánh trực tiếp hai nhóm thuốc"),
+        "knowledge_gap": vi("Chưa có ước lượng đồng thời ba nhóm thuốc cho riêng người không có suy tim lúc đầu dùng "
+                            "cả chứng cứ trực tiếp và gián tiếp"),
+        # mỗi bước là một câu đầy đủ (bộ sinh đề cương đánh số từng bước tách bằng «→»; lượt 3 in «Tìm kiếm.»)
+        "study_schema_timeline": (
+            "Đăng ký đề cương trên PROSPERO trước khi tìm kiếm → Tìm kiếm có hệ thống trên các cơ sở dữ liệu và cơ sở "
+            "đăng ký thử nghiệm → Hai người sàng lọc độc lập tiêu đề–tóm tắt rồi toàn văn → Hai người trích xuất log "
+            "HR, sai số chuẩn và đánh giá RoB 2 độc lập → Đánh giá giả định bắc cầu trước khi gộp → Gộp mạng lưới "
+            "hiệu ứng ngẫu nhiên và xếp hạng P-score → Kiểm tra không nhất quán toàn cục và cục bộ → Đánh giá độ tin "
+            "cậy của chứng cứ bằng CINeMA"),
+        # PRISMA-P mục 12 — liệt kê biến cần trích xuất
+        "critical_to_quality": vi("Dữ liệu cần trích xuất từ mỗi thử nghiệm (thiết kế, cỡ mẫu, hai can thiệp, log HR "
+                                  "và sai số chuẩn của kết cục chính, thời gian theo dõi, RoB 2) do hai người trích "
+                                  "xuất độc lập rồi đối chiếu"),
+        # STROBE 19 / PRISMA-P 14: sổ sai lệch có CHIỀU ảnh hưởng (lượt 3 in «Chiều ảnh hưởng dự kiến: ………»)
+        "bias_controls": [
+            {"sai_lech": "Vi phạm giả định bắc cầu",
+             "chieu": ("Không đoán trước được chiều — ước lượng gián tiếp lệch theo hướng của biến điều chỉnh hiệu ứng "
+                       "phân bố không đều"),
+             "bien_phap": ("So phân bố tuổi, eGFR, bệnh tim mạch do xơ vữa nền, thời gian theo dõi giữa các so sánh "
+                           "trực tiếp trước khi gộp; khác biệt lớn thì tổng hợp từng cặp")},
+            {"sai_lech": "Không nhất quán giữa chứng cứ trực tiếp và gián tiếp",
+             "chieu": "Hai chiều — ước lượng mạng lưới nghiêng về nguồn chứng cứ có trọng số lớn hơn",
+             "bien_phap": ("Tách Q thiết kế × điều trị và tách nút; báo cáo riêng chứng cứ trực tiếp và gián tiếp khi "
+                           "p < 0,05")},
+            {"sai_lech": "Sai lệch công bố",
+             "chieu": "Thường phóng đại lợi ích — HR lệch xa 1 về phía có lợi",
+             "bien_phap": ("Tìm cả cơ sở đăng ký thử nghiệm; biểu đồ phễu và Egger khi có từ 10 thử nghiệm mỗi so "
+                           "sánh; miền sai lệch báo cáo của CINeMA")},
+            {"sai_lech": "Sai lệch trong từng thử nghiệm",
+             "chieu": "Thử nghiệm nguy cơ sai lệch cao thường phóng đại hiệu quả",
+             # 11/12/2026 (lượt 4): «phân tích độ nhạy» viết đủ chữ kèm đúng điều nó làm ở SAP §9 để thống kê viên
+             # nối được dòng đối chiếu (DC-SAI-LECH SL-05 «[CẦN §]»)
+             "bien_phap": ("RoB 2 hai người độc lập; phân tích độ nhạy loại thử nghiệm nguy cơ sai lệch cao (RoB 2) "
+                           "rồi chạy lại mạng lưới; miền tương ứng của CINeMA")}],
+        "monitoring_plan": vi("Đối chiếu bảng trích xuất sau mỗi năm thử nghiệm"),
+        "bien_the_thiet_ke": {
+            "ma": "network_meta_analysis",
+            "ly_do": ("Cần so sánh đồng thời ba nhóm thuốc trong khi phần lớn các cặp thuốc chưa có so sánh trực tiếp "
+                      "— gộp mạng lưới kết hợp chứng cứ trực tiếp và gián tiếp (PRISMA-NMA 2015; CINeMA)"),
+            **muc_bt}})
+    cu = g3.get("confirmed_n_method") or ""
+    assert cu.startswith("RIS cho kết cục chính:"), cu[:40]
+    g3["confirmed_n_method"] = cu.replace("RIS cho kết cục chính:", "RIS cho so sánh trực tiếp chính của mạng lưới "
+                                          "(SGLT2i so với giả dược), kết cục chính:", 1)
+    kb["ho_so_tron_vong"] = _ho_so_gop_mang_luoi(kb["ho_so_tron_vong"])
+    return kb
+
+
+def _ho_so_gop_mang_luoi(goc: Dict[str, Any]) -> Dict[str, Any]:
+    """Hồ sơ trọn vòng (G2 → G10) của phân tích gộp mạng lưới — sao từ hồ sơ tổng quan gộp, ghi đè phần nói về thiết
+    kế. Báo cáo loại khi đọc toàn văn (PRISMA 2020 mục 16b) giữ đúng các thử nghiệm THẬT của gốc (chỉ người suy tim)."""
+    hs = copy.deepcopy(goc)
+    hs["G2"] = {**hs["G2"], "public_title": "SGLT2i, GLP-1 RA, DPP-4i và nhập viện vì suy tim: gộp mạng lưới"}
+    tl4 = dict(hs["tra_loi_G4"])
+    tl4.update({
+        r"phan mem": "Python 3 (bộ máy mo_hinh_gop_mang_luoi); kiểm chéo R 4.6 (base) và SPSS 31 (MATRIX)",
+        r"packages": "base R 4.6 (đại số ma trận, không cần gói ngoài); SPSS MATRIX",
+        r"nhom nho tien dinh": ("Không áp dụng — biến điều chỉnh hiệu ứng được xem xét qua đánh giá bắc cầu (SAP §5); "
+                                "hồi quy gộp mạng lưới không định trước"),
+        r"^dieu chinh": ("Không điều chỉnh đa so sánh — một kết cục chính; các so sánh trong mạng lưới trình bày kèm "
+                         "KTC 95%"),
+        # kịch bản PI thêm ở §9 phải KHÁC dòng khuôn của biến thể (do_nhay_sr đã in «bỏ RoB 2 cao») — trùng thì SAP và
+        # đề cương in một phân tích hai lần (lượt trọn vòng 3)
+        r"kich ban cu the": "Loại thử nghiệm theo dõi dưới 2 năm rồi chạy lại mạng lưới"})
+    hs["tra_loi_G4"] = list(tl4.items())
+    hs["g6"] = [
+        {"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+         "mo_ta": ("Gộp mạng lưới tần suất: HR nhập viện vì suy tim của SGLT2i, GLP-1 RA, DPP-4i so với giả dược (hiệu "
+                   "ứng ngẫu nhiên và cố định), τ², I², không nhất quán thiết kế × điều trị, tách nút, P-score"),
+         "tham_so": dict(TS_GOP_MANG_LUOI)},
+        {"id": "DN_rob_thap", "vai": "do_nhay", "sap_muc": "§9",
+         "sap_neo": "Loại thử nghiệm nguy cơ sai lệch cao (RoB 2) rồi chạy lại mạng lưới",
+         "mo_ta": "Gộp mạng lưới bỏ các thử nghiệm RoB 2 «cao»", "ke_thua": True,
+         "tham_so": {"loc": "rob2_tong != 3"}},
+        {"id": "DN_theo_doi", "vai": "do_nhay", "sap_muc": "§9",
+         "sap_neo": "Loại thử nghiệm theo dõi dưới 2 năm rồi chạy lại mạng lưới",
+         "mo_ta": "Gộp mạng lưới bỏ các thử nghiệm theo dõi dưới 2 năm", "ke_thua": True,
+         "tham_so": {"loc": "theo_doi_nam >= 2"}}]
+    _ho_so_sau_g6_gop_mang_luoi(hs)
+    return hs
+
+
+def _ho_so_sau_g6_gop_mang_luoi(hs: Dict[str, Any]) -> None:
+    """Hồ sơ sau G6 (G6.5 → G10) của phân tích gộp mạng lưới — lời văn nói về MẠNG LƯỚI: HR so với giả dược của từng
+    nhóm thuốc (chỗ giữ {nma_<mã>} đọc từ engine), không nhất quán, P-score chỉ mô tả, PRISMA-NMA 2015. So sánh y văn
+    dùng bài thật đã tra PubMed 11/12/2026 (Palmer 2021, PMID 33441402) với đúng mệnh đề của phần tóm tắt."""
+    import gia_lap_ho_so_sau_g6 as HS  # noqa: PLC0415 — tránh nhập vòng
+
+    moi = HS._ho_so(
+        ten_bai=("Thuốc ức chế SGLT2, đồng vận thụ thể GLP-1 và ức chế DPP-4 với nhập viện vì suy tim ở người đái tháo "
+                 "đường típ 2: tổng quan hệ thống và phân tích gộp mạng lưới"),
+        thiet_ke="Tổng quan hệ thống và phân tích gộp mạng lưới",
+        bang=[
+            HS._dong("Nhập viện vì suy tim — SGLT2i so với giả dược", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:SGLT2i", "G6", "Giảm khoảng một phần ba nguy cơ tương đối"),
+            HS._dong("Nhập viện vì suy tim — GLP-1 RA so với giả dược", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:GLP-1 RA", "G6", "Giảm ít hơn SGLT2i"),
+            HS._dong("Nhập viện vì suy tim — DPP-4i so với giả dược", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:DPP-4i", "G6", "KTC 95% chứa 1 — chưa thấy khác biệt"),
+            HS._dong("SGLT2i so với giả dược — bỏ thử nghiệm RoB 2 cao", "HR (gộp mạng lưới, ngẫu nhiên)",
+                     "nma_so_ref:SGLT2i", "G6_DN_rob_thap", "Cùng chiều với phân tích chính")],
+        muc=(
+            ("Mạng lưới gồm {so_tn} thử nghiệm hai nhánh, {so_can_thiep} can thiệp và {so_thiet_ke} so sánh trực "
+             "tiếp. So với giả dược (hiệu ứng ngẫu nhiên), SGLT2i giảm nhập viện vì suy tim với HR {nma_sglt2i} (KTC "
+             "95% {nma_sglt2i_duoi}–{nma_sglt2i_tren}), GLP-1 RA với HR {nma_glp1ra} (KTC 95% {nma_glp1ra_duoi}–"
+             "{nma_glp1ra_tren}), còn DPP-4i có HR {nma_dpp4i} (KTC 95% {nma_dpp4i_duoi}–{nma_dpp4i_tren}). Không "
+             "đồng nhất thấp (τ² {tau2}, I² {i2_pct}%); không thấy không nhất quán giữa thiết kế (Q {q_giua}, bậc tự "
+             "do {df_giua}, p {p_giua}) và {so_tach_nut_lech}/{so_tach_nut} so sánh tách nút có p < 0,05. Xếp hạng "
+             "theo P-score: {xep_hang_ds} — chỉ mô tả, đọc cùng HR và KTC. Về ý nghĩa lâm sàng, mức giảm khoảng một "
+             "phần ba nguy cơ tương đối với SGLT2i là đáng kể; nguy cơ tuyệt đối phụ thuộc nguy cơ nền của từng "
+             "người bệnh."),
+            ("Chiều kết quả phù hợp với phân tích gộp mạng lưới tần suất hiệu ứng ngẫu nhiên của Palmer và cộng sự "
+             "(2021) trên 764 thử nghiệm (421.346 người): SGLT2i giảm nhập viện vì suy tim nhiều hơn GLP-1 RA (PMID "
+             "33441402). Quần thể khác nhau (tổng quan đó gồm cả người có suy tim và nhiều mức nguy cơ, tổng quan này "
+             "chỉ người không có suy tim lúc đầu); tác giả " + HS._KC_TRUNG + ". Ước lượng gián tiếp giữa các nhóm "
+             "thuốc dựa nhiều vào giả dược làm nút chung, nên phụ thuộc giả định bắc cầu."),
+            # PRISMA 2020 mục 23b–23c (hạn chế của bằng chứng và của quy trình) — đoạn này vào §5 Hạn chế của Bàn luận
+            ("Điểm mạnh: đăng ký đề cương trước, trích xuất kép và RoB 2 hai người, đánh giá không nhất quán cả toàn "
+             "cục lẫn cục bộ, kiểm chéo R và SPSS khớp. Hạn chế của bằng chứng được đưa vào: phần lớn so sánh giữa các "
+             "nhóm thuốc là gián tiếp; mỗi nút gộp nhiều thuốc và liều của cùng nhóm (giả định hiệu ứng nhóm). Hạn chế "
+             "của quy trình tổng quan này: chỉ đưa vào thử nghiệm hai nhánh; dưới 10 thử nghiệm cho mỗi so sánh nên "
+             "sai lệch công bố chỉ đánh giá trong miền sai lệch báo cáo của CINeMA; P-score không thay khoảng "
+             "tin cậy; giả định bắc cầu và giả định nhất quán chỉ kiểm được ở các vòng khép kín của mạng lưới — "
+             "không phát hiện không nhất quán không chứng minh mạng lưới nhất quán."),
+            ("Hàm ý cho thực hành: ở người đái tháo đường típ 2 không có suy tim, chứng cứ mạng lưới ủng hộ ưu tiên "
+             "cân nhắc SGLT2i khi mục tiêu là giảm nhập viện vì suy tim, theo hướng dẫn hiện hành. Hướng tiếp: thử "
+             "nghiệm đối đầu SGLT2i với GLP-1 RA và cập nhật mạng lưới khi có thử nghiệm mới."),
+        ),
+        tra_loi_g7=HS._tra_loi_g7(
+            ket_qua=("Mạng lưới {so_tn} thử nghiệm, {so_can_thiep} can thiệp: so với giả dược, SGLT2i HR {nma_sglt2i} "
+                     "(KTC 95% {nma_sglt2i_duoi}–{nma_sglt2i_tren}), GLP-1 RA HR {nma_glp1ra} (KTC 95% "
+                     "{nma_glp1ra_duoi}–{nma_glp1ra_tren}), DPP-4i HR {nma_dpp4i} (KTC 95% {nma_dpp4i_duoi}–"
+                     "{nma_dpp4i_tren}); I² {i2_pct}%, không nhất quán giữa thiết kế p {p_giua}."),
+            ket_luan=("Ở người đái tháo đường típ 2 không có suy tim lúc đầu, SGLT2i giảm nhập viện vì suy tim nhiều "
+                      "nhất trong ba nhóm thuốc; GLP-1 RA giảm ít hơn; DPP-4i chưa thấy khác giả dược."),
+            ket_cuc_phu=("Kết cục phụ (tử vong tim mạch; biến cố bất lợi nghiêm trọng) chưa gộp mạng lưới ở đợt này — "
+                         "báo cáo riêng theo đề cương PROSPERO"),
+            du_lieu_thieu=("Gộp ở cấp thử nghiệm — thử nghiệm không báo log HR và sai số chuẩn được ghi lại, không gán "
+                           "(khớp SAP §6)"),
+            giai_thich="Không áp dụng — tổng quan không đánh giá cơ chế",
+            diem_manh=("Đăng ký đề cương trước; trích xuất kép, RoB 2 hai người; đánh giá không nhất quán toàn cục và "
+                       "cục bộ; kiểm chéo R và SPSS khớp"),
+            so_sanh="Đối chiếu ở đoạn so sánh với Palmer 2021 (PMID 33441402); tác giả " + HS._KC_TRUNG,
+            mesh=("Sodium-Glucose Transporter 2 Inhibitors; Glucagon-Like Peptide-1 Receptor Agonists; Dipeptidyl-"
+                  "Peptidase IV Inhibitors; Heart Failure; Diabetes Mellitus, Type 2; Network Meta-Analysis"),
+        ),
+        ly_do=("Đánh giá bắc cầu và không nhất quán toàn cục lẫn cục bộ, trình bày HR so với giả dược kèm KTC và "
+               "P-score chỉ mô tả, kiểm chéo R khớp. Cần nêu rõ đóng góp của chứng cứ gián tiếp và cách gộp thuốc vào "
+               "nút."),
+        gop_y=[
+            ("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ MeSH"),
+            ("Kết quả — mạng lưới", "Đặt hình học mạng lưới ngay trước bảng HR so với giả dược (PRISMA-NMA S3)"),
+            ("Phương pháp — nút", "Nêu rõ thuốc và liều gộp vào từng nút và lý do giả định hiệu ứng nhóm"),
+        ],
+        cau_hoi=["Các biến điều chỉnh hiệu ứng đã so giữa những so sánh trực tiếp nào, và chênh lệch lớn nhất là gì?",
+                 "Có thử nghiệm nhiều nhánh nào bị loại không, và loại chúng có làm đổi mạng lưới không?"],
+        checklist=("PRISMA-NMA 2015", "30/32 mục (94%)",
+                   "mục 15 và 22 (sai lệch công bố — dưới 10 thử nghiệm mỗi so sánh, chỉ đánh giá trong CINeMA), mục "
+                   "S5 (phân tích bổ sung — chưa có hồi quy gộp mạng lưới)"),
+        dac_ta=HS._dac_ta_g10(
+            team=("Chủ nhiệm đề tài (BS. Nguyễn Văn A), thống kê viên, 2 người sàng lọc, trích xuất và đánh giá RoB 2 "
+                  "độc lập"),
+            budget="Kinh phí đơn vị cấp cho truy cập toàn văn và phân tích",
+            bias_risks=("Vi phạm giả định bắc cầu; không nhất quán giữa chứng cứ trực tiếp và gián tiếp; sai lệch công "
+                        "bố; sai lệch trong từng thử nghiệm"),
+            bias_controls=("Đánh giá bắc cầu trước khi gộp; kiểm không nhất quán toàn cục và cục bộ; RoB 2 hai người, "
+                           "độ nhạy bỏ thử nghiệm nguy cơ cao; CINeMA cho từng so sánh"),
+            timeline=("8 tháng: đăng ký PROSPERO và tìm 1 tháng; sàng lọc và trích xuất 3 tháng; phân tích mạng lưới "
+                      "và CINeMA 2 tháng; viết và công bố 2 tháng"),
+            literature_review=("Palmer 2021 (PMID 33441402) gộp mạng lưới 764 thử nghiệm: SGLT2i giảm nhập viện vì suy "
+                               "tim nhiều hơn GLP-1 RA; chưa có ước lượng riêng cho người không có suy tim lúc đầu"),
+            theoretical_framework_not_applicable="Tổng quan hệ thống có gộp mạng lưới — không dựa trên khung lý thuyết",
+            literature_consensus=("Thuốc ức chế SGLT2 giảm nhập viện vì suy tim nhiều hơn đồng vận thụ thể GLP-1 "
+                                  "(Palmer 2021, PMID 33441402)"),
+            literature_disagreements="Độ lớn lợi ích ở người không có suy tim lúc đầu và vị trí của DPP-4i",
+            summary=("Bối cảnh: chưa có so sánh đồng thời ba nhóm thuốc hạ đường huyết về nhập viện vì suy tim ở người "
+                     "không có suy tim. Mục tiêu: so sánh SGLT2i, GLP-1 RA và DPP-4i với giả dược và với nhau. Phương "
+                     "pháp: tổng quan hệ thống và gộp mạng lưới tần suất theo PRISMA-NMA; hiệu ứng ngẫu nhiên, không "
+                     "nhất quán thiết kế × điều trị và tách nút, P-score, CINeMA."),
+            pilot="Thử biểu mẫu trích xuất trên năm thử nghiệm bởi hai người rồi hiệu chỉnh",
+            safety_plan="Không có người tham gia — tổng quan dữ liệu đã công bố",
+            # PRISMA-NMA mục 25 — bàn giả định bắc cầu, tính nhất quán và hình học mạng lưới
+            limitations=("Phần lớn so sánh giữa thuốc là gián tiếp nên kết quả dựa vào giả định bắc cầu và tính nhất "
+                         "quán giữa chứng cứ trực tiếp và gián tiếp, vốn chỉ kiểm được ở các so sánh có vòng khép kín; "
+                         "hình học mạng lưới thưa ở các so sánh đối đầu; gộp thuốc theo nhóm; chỉ thử nghiệm hai "
+                         "nhánh; sai lệch công bố khó đánh giá khi dưới 10 thử nghiệm mỗi so sánh"),
+            search_strings_full=('PubMed: ("Sodium-Glucose Transporter 2 Inhibitors"[MeSH] OR gliflozin*[tiab] OR '
+                                 '"Glucagon-Like Peptide-1 Receptor Agonists"[MeSH] OR "Dipeptidyl-Peptidase IV '
+                                 'Inhibitors"[MeSH] OR gliptin*[tiab]) AND ("Diabetes Mellitus, Type 2"[MeSH] OR "type '
+                                 '2 diabetes"[tiab]) AND randomized controlled trial[pt]; câu lệnh tương ứng cho '
+                                 'Embase, Cochrane CENTRAL và ClinicalTrials.gov'),
+            rob_assessment_process=("Hai người đánh giá độc lập RoB 2 cho kết cục chính của từng thử nghiệm, bất đồng "
+                                    "do người thứ ba quyết định; độ tin cậy kết quả mạng lưới theo CINeMA"),
+            protocol_amendment_plan=("Mọi sửa đổi quan trọng của đề cương (tiêu chí chọn, cách gộp nút, mô hình) được "
+                                     "cập nhật trên PROSPERO trước khi áp dụng, ghi vào nhật ký sửa đổi kèm ngày và lý "
+                                     "do, và báo cáo trong bài tổng quan"),
+        ),
+    )
+    moi["tra_loi_G7"] = [*moi["tra_loi_G7"], (
+        r"^limitations$", ("Phần lớn so sánh giữa thuốc là gián tiếp; gộp thuốc theo nhóm; chỉ thử nghiệm hai nhánh."))]
+    for k in ("dien_giai", "tra_loi_G7", "phan_bien_G8", "dac_ta_G10"):
+        hs[k] = moi[k]
+    hs["tac_gia_G7"] = {**(hs.get("tac_gia_G7") or {}), "data_sharing_statement": (
+        "Tổng quan chỉ dùng dữ liệu đã công bố, không có dữ liệu cá thể người tham gia; bảng trích xuất log HR và RoB "
+        "2 của từng thử nghiệm, danh sách thử nghiệm đưa vào và kịch bản phân tích R được công bố kèm bài trên OSF")}
+
+
 # ══ NGẪU NHIÊN MENDEL HAI MẪU (10/12/2026 — YC-06) ═══════════════════════════════════════════════════════════════════
 #: Tham số MÔ PHỎNG bảng thống kê tóm tắt (đọc bởi `gia_lap_tron_vong._sinh_mr`). Neo y văn đã tra PubMed 10/12/2026:
 #: GWAS phơi nhiễm BMI tới 339.224 người, 97 locus đạt p < 5 × 10⁻⁸, giải thích ~2,7% biến thiên BMI (Locke 2015, PMID
@@ -5576,3 +6295,450 @@ def _ho_so_mr(goc: Dict[str, Any], vi: Callable[[str], str]) -> Dict[str, Any]:
         "limitations": ("Vi phạm giả định loại trừ do đa hiệu ngang không kiểm định trực tiếp được (chỉ đánh giá "
                         "gián tiếp qua hệ số chặn MR-Egger); quần thể tổ tiên châu Âu; BMI suốt đời")}
     return hs
+
+
+# ══ LOẠT THỬ NGHIỆM N-of-1 (11/12/2026 — YC-06, biến thể n_of_1) ════════════════════════════════════════════════════
+#: 31 người phân tích được theo bộ tính Jiang 2025 (σ = 8 mmHg Bulpitt 1988; ψ = 4 mmHg giả định; k = 3; Δ = 4 mmHg),
+#: bù 10% bỏ cuộc ⇒ 35 người tuyển. Mỗi giai đoạn 2 tuần, mỗi chu kỳ một cặp giai đoạn (sáng/tối) thứ tự ngẫu nhiên.
+N_CUA_1 = {"n_phan_tich": 31, "n_tuyen": 35, "sd_trong": 8, "sd_tuong_tac": 4, "so_chu_ky": 3, "hieu_ung": 4,
+           "tuan_gd": 2}
+
+
+def _n_cua_1(rct: Dict[str, Any], vi: Callable[[str], str], tt: str) -> Dict[str, Any]:  # noqa: PLR0915 — dữ liệu
+    """LOẠT THỬ NGHIỆM N-of-1 (11/12/2026 — YC-06: dựng kịch bản trọn vòng cho biến thể n_of_1, bác sĩ «Tiếp tục»).
+
+    Chọn giờ uống thuốc hạ áp cho TỪNG người: mỗi người tăng huyết áp ổn định qua 3 chu kỳ, mỗi chu kỳ hai giai đoạn
+    2 tuần (uống toàn bộ thuốc buổi sáng · buổi tối) thứ tự ngẫu nhiên trong chu kỳ. Kết cục mỗi chu kỳ là hiệu huyết áp
+    tâm trương phòng khám tối − sáng (trường calc, tính sau khoá). Mỗi người MỘT dòng dữ liệu. G6: hiệu từng người (KTC
+    t, k − 1 bậc tự do) + hiệu gộp (t một mẫu trên trung bình từng người) + thành phần phương sai — bộ máy
+    `mo_hinh_n_cua_1` (Jiang 2025, PMID 40690192; CENT 2015, PMID 25976398). Cùng câu hỏi lâm sàng với kịch bản bắt
+    chéo ⇒ dùng lại nền G0 đã lưu của `rct_bat_cheo` (cùng truy vấn). Mọi số liệu là MÔ PHỎNG."""
+    p = N_CUA_1
+    k = p["so_chu_ky"]
+    ck = range(1, k + 1)
+    cot_a, cot_b = [f"ha_sang_{j}" for j in ck], [f"ha_toi_{j}" for j in ck]
+    hieu = [f"hieu_ck{j}" for j in ck]
+    # nền G0 kế thừa đòi CÙNG mã đề tài với kịch bản gốc (`GiaLap.nap_nen_g0`) — như bậc thang kế thừa RCT cụm: chủ đề
+    # là của nền, tiêu đề riêng nêu «N-of-1» (CENT 2015 mục 1a)
+    bt = _sao(rct, study=f"{tt}RCT-BAT-CHEO", id_test="rct_n_cua_1", goc="rct_nhi_phan", nen_g0_tu="rct_bat_cheo",
+              mo_ta="Loạt thử nghiệm N-of-1: 3 chu kỳ sáng/tối thứ tự ngẫu nhiên (chọn giờ uống thuốc hạ áp)",
+              topic=("Uống thuốc hạ áp buổi tối so với buổi sáng và huyết áp tâm trương phòng khám ở người tăng huyết "
+                     "áp ổn định điều trị ngoại trú: thử nghiệm ngẫu nhiên bắt chéo"),
+              tieu_de=("Uống thuốc hạ áp buổi tối so với buổi sáng và huyết áp tâm trương phòng khám ở từng người tăng "
+                       "huyết áp ổn định điều trị ngoại trú: loạt thử nghiệm N-of-1 ngẫu nhiên"),
+              query_en=('("evening dosing"[tiab] OR "bedtime dosing"[tiab] OR chronotherapy[tiab] OR "dosing '
+                        'time"[tiab] OR "administration time"[tiab]) AND (hypertension[MeSH] OR hypertension[tiab]) '
+                        'AND (antihypertensive[tiab] OR "Antihypertensive Agents"[MeSH])'),
+              bien_the={"n_cua_1": {
+                  "cot_a": cot_a, "cot_b": cot_b, "cot_thu_tu": [f"thu_tu_{j}" for j in ck], "calc": hieu,
+                  "nen": 86, "hieu_ung": -p["hieu_ung"], "sd_tuong_tac": p["sd_tuong_tac"],
+                  "sd_trong": p["sd_trong"], "sd_giua": 7, "khoang": [40, 130], "thieu": 2,
+                  "cot_do_du": [f"do_du_ck{j}" for j in ck],
+                  "bien_co": {"bien_co_toi": 0.12, "bien_co_sang": 0.08}}})
+    bc = ("0, Không | 1, Có", "", "", "")
+    bo_bien = [("record_id", "text", "Mã nghiên cứu", "", "", "", ""),
+               ("ngay_vao", "text", "Ngày vào nghiên cứu", "", "date_dmy", "", ""),
+               ("tuoi", "text", "Tuổi (năm)", "", "integer", "18", "100"),
+               ("gioi", "radio", "Giới", "1, Nam | 2, Nữ", "", "", "")]
+    for j in ck:
+        bo_bien += [
+            (f"thu_tu_{j}", "radio", f"Thứ tự được phân bổ ở chu kỳ {j}",
+             "1, Tối trước (tối → sáng) | 0, Sáng trước (sáng → tối)", "", "", ""),
+            (f"do_du_ck{j}", "radio", f"Đo đủ huyết áp cuối cả hai giai đoạn của chu kỳ {j}",
+             "1, Đo đủ | 0, Lỡ hẹn đo (thiếu kết cục chu kỳ)", "", "", ""),
+            (f"ha_sang_{j}", "text", f"Huyết áp tâm trương phòng khám cuối giai đoạn uống buổi sáng, chu kỳ {j} (mmHg)",
+             "", "integer", "40", "130"),
+            (f"ha_toi_{j}", "text", f"Huyết áp tâm trương phòng khám cuối giai đoạn uống buổi tối, chu kỳ {j} (mmHg)",
+             "", "integer", "40", "130"),
+            (f"hieu_ck{j}", "calc", f"Hiệu huyết áp tâm trương tối − sáng, chu kỳ {j} (mmHg, máy tự tính)",
+             f"[ha_toi_{j}] - [ha_sang_{j}]", "", "", "")]
+    bo_bien += [
+        ("tuan_thu_de_cuong", "radio", "Tuân thủ đề cương (uống ≥ 80% số liều đúng khung giờ ở mọi giai đoạn, không "
+         "vi phạm đề cương chính)", *bc),
+        ("bien_co_toi", "radio", "Có biến cố bất lợi trong các giai đoạn uống thuốc buổi tối (chóng mặt, hạ huyết áp "
+         "tư thế, tiểu đêm tăng)", *bc),
+        ("bien_co_sang", "radio", "Có biến cố bất lợi trong các giai đoạn uống thuốc buổi sáng (chóng mặt, hạ huyết áp "
+         "tư thế, tiểu đêm tăng)", *bc)]
+    kn = "hiệu huyết áp tâm trương phòng khám tối − sáng"
+    bt["bien_so"] = {
+        "bo_bien": bo_bien,
+        # lỡ hẹn đo là thiếu CÓ CHỦ ĐÍCH của đề cương: lần đo chỉ hỏi khi cờ «đo đủ» = 1 (logic nhánh REDCap như
+        # `tai_kham_t6` của kịch bản bắt chéo) ⇒ G5 không coi ô trống là truy vấn thiếu trường bắt buộc
+        "meta_bien": {c: {"nhanh": f"[do_du_ck{j}] = '1'"}
+                      for j in ck for c in (f"ha_sang_{j}", f"ha_toi_{j}")},
+        "ma_tran": [
+            ("1", kn, "ket_cuc_chinh", hieu[-1], "lien_tuc", "C1",
+             f"Hiệu tối − sáng của chu kỳ {k} (chu kỳ cuối): huyết áp tâm trương phòng khám cuối mỗi giai đoạn, trung "
+             "bình 2 lần đo sau 5 phút nghỉ, máy đo tự động đã hiệu chuẩn", "SAP §4 kết cục chính — chu kỳ cuối"),
+            # chu kỳ sớm hơn: vai «lan_do» theo THỨ TỰ chu kỳ, cùng mục tiêu · khái niệm · kiểu với kết cục chính
+            # (`run_g6_auto.ap_n_cua_1` ghép cột chu kỳ từ đây — G6 không đoán theo tên biến)
+            *[("1", kn, "lan_do", hieu[j - 1], "lien_tuc", f"C1{chr(64 + j)}", f"Hiệu tối − sáng của chu kỳ {j}",
+               f"SAP §4 chu kỳ {j}") for j in range(1, k)],
+            *[("1", f"đo đủ kết cục chu kỳ {j}", "mo_ta", f"do_du_ck{j}", "nhi_phan", f"MT{j}",
+               f"Phiếu khám cuối chu kỳ {j}", "Mô tả lỡ hẹn đo (CENT 2015 mục 13)") for j in ck],
+            ("1", "tuân thủ đề cương", "tuan_thu_de_cuong", "tuan_thu_de_cuong", "nhi_phan", "C3",
+             "Tuân thủ đề cương: uống ≥ 80% số liều đúng khung giờ của giai đoạn ở mọi giai đoạn và không vi phạm đề "
+             "cương chính", "SAP §9 phân tích theo đề cương"),
+            ("1", "tuổi", "hiep_bien", "tuoi", "lien_tuc", "A1", "phiếu", "Đặc điểm nền (Bảng 1)"),
+            ("1", "giới", "hiep_bien", "gioi", "nhi_phan", "A2", "phiếu", "Đặc điểm nền (Bảng 1)"),
+            ("1", "biến cố bất lợi khi uống thuốc buổi tối (tổn hại)", "ton_hai", "bien_co_toi", "nhi_phan", "S1",
+             "phiếu biến cố", "SAP §15 tổn hại"),
+            ("1", "biến cố bất lợi khi uống thuốc buổi sáng (tổn hại)", "ton_hai", "bien_co_sang", "nhi_phan", "S2",
+             "phiếu biến cố", "SAP §15 tổn hại")]}
+    g0, g1, g3 = bt["pi"]["G0"], bt["pi"]["G1"], bt["pi"]["G3"]
+    tg = p["tuan_gd"]
+    can_thiep = (f"Uống toàn bộ liều thuốc hạ áp đang dùng một lần mỗi ngày vào buổi tối trước khi ngủ (21–23 giờ) "
+                 f"trong giai đoạn {tg} tuần của mỗi chu kỳ — cùng thuốc, cùng liều")
+    chung = (f"Uống cùng thuốc, cùng liều một lần mỗi ngày vào buổi sáng sau khi thức dậy (6–8 giờ) trong giai đoạn "
+             f"{tg} tuần còn lại của mỗi chu kỳ")
+    ket_cuc = "Huyết áp tâm trương phòng khám"
+    do_kc = ("Trung bình 2 lần đo huyết áp tâm trương phòng khám (mmHg) ở lần khám cuối mỗi giai đoạn; kết cục của "
+             "chu kỳ là hiệu tối − sáng")
+    moc = f"Cuối mỗi giai đoạn {tg} tuần của {k} chu kỳ (tuần {2 * tg}, {4 * tg} và {6 * tg})"
+    g0.update({
+        "intervention": can_thiep, "comparison": chung,
+        "population": ("Người trưởng thành ≥ 18 tuổi tăng huyết áp nguyên phát ổn định đang dùng một thuốc hạ áp uống "
+                       "một lần mỗi ngày, quản lý ngoại trú"),
+        "outcomes": [f"{ket_cuc}: hiệu tối − sáng của từng người qua {k} chu kỳ và hiệu trung bình quần thể",
+                     "Biến cố bất lợi trong từng điều kiện"],
+        "primary_outcome": ket_cuc, "primary_outcome_measure": do_kc, "primary_outcome_timepoint": moc,
+        "hypothesis_h0": ("Hiệu trung bình quần thể của huyết áp tâm trương khi uống thuốc buổi tối so với buổi sáng "
+                          "bằng 0"),
+        "hypothesis_h1": ("Hiệu trung bình quần thể của huyết áp tâm trương khi uống thuốc buổi tối so với buổi sáng "
+                          "khác 0"),
+        "expected_direction": "Huyết áp tâm trương khi uống buổi tối thấp hơn khi uống buổi sáng ở phần lớn người",
+        "novelty_justification": vi("Tổng quan Cochrane 2024 (PMID 38353289) gồm 25 thử nghiệm và rất ít tin cậy vào "
+                                    "chứng cứ về khác biệt giữa uống thuốc buổi tối và buổi sáng ở mức nhóm; chưa có "
+                                    "loạt thử nghiệm N-of-1 cho biết người nào hưởng lợi khi đổi giờ uống"),
+        "registry_overlap_assessment": ("Đã tra WHO ICTRP và ClinicalTrials.gov: có thử nghiệm thời điểm dùng thuốc "
+                                        "hạ áp song song và bắt chéo, chưa có loạt thử nghiệm N-of-1 tại Việt Nam"),
+        "finer_novel": "Đạt — chưa có loạt thử nghiệm N-of-1 về giờ uống thuốc hạ áp tại Việt Nam",
+        "finer_feasible": f"Đạt — mỗi người là đối chứng của chính mình qua {k} chu kỳ nên chỉ cần 35 người"})
+    g1.update({
+        # CENT 2015 mục 3a: lý do chọn N-of-1 + đặc điểm thiết kế (số chu kỳ, độ dài giai đoạn, rửa thải)
+        "design_rationale": vi(f"Câu hỏi là giờ uống nào tốt hơn cho TỪNG người: tăng huyết áp là bệnh mạn ổn định, "
+                               f"tác dụng của giờ uống hồi phục sau khi đổi lại và huyết áp đo lặp lại được, nên chọn "
+                               f"loạt thử nghiệm N-of-1 — {k} chu kỳ, mỗi chu kỳ hai giai đoạn {tg} tuần (sáng, tối) "
+                               f"thứ tự ngẫu nhiên, đo cuối giai đoạn; gộp các người cho hiệu trung bình quần thể"),
+        "research_question": ("Ở người tăng huyết áp ổn định điều trị ngoại trú, uống thuốc hạ áp buổi tối so với buổi "
+                              "sáng làm huyết áp tâm trương phòng khám của từng người và trung bình quần thể khác bao "
+                              "nhiêu?"),
+        "background_problem": ("Thời điểm uống thuốc hạ áp một lần mỗi ngày có thể ảnh hưởng mức kiểm soát huyết áp "
+                               "nhưng chứng cứ mức nhóm còn mâu thuẫn và đáp ứng có thể khác nhau giữa người"),
+        "knowledge_gap": "Thiếu chứng cứ ở mức từng người về giờ uống thuốc hạ áp — thử nghiệm song song chỉ cho hiệu "
+                         "trung bình nhóm",
+        "evidence_summary": ("Tổng quan Cochrane 2024 (PMID 38353289): 25 thử nghiệm, 3.016 người tăng huyết áp "
+                             "nguyên phát; biến cố bất lợi chung RR 0,89 (KTC 95% 0,67–1,20), chứng cứ rất ít tin "
+                             "cậy (PMID 38353289); rất ít tin cậy vào chứng cứ rằng uống buổi tối không hơn không kém "
+                             "buổi sáng trong hạ huyết áp 24 giờ (PMID 38353289)"),
+        "benefit_risk_rationale": ("Cùng thuốc, cùng liều, chỉ đổi giờ uống — nguy cơ thấp (chóng mặt, hạ huyết áp "
+                                   "tư thế, tiểu đêm); lợi ích trực tiếp: mỗi người biết giờ uống phù hợp với mình"),
+        # MỘT mục tiêu: hiệu từng người và hiệu gộp dùng CHUNG các cột chu kỳ của ma trận (G3-AUTO-19 đòi mỗi mục
+        # tiêu có dòng riêng trong ma trận mục tiêu–biến)
+        "objectives": [f"Ước lượng hiệu huyết áp tâm trương phòng khám tối − sáng của từng người qua {k} chu kỳ và "
+                       "hiệu trung bình quần thể khi gộp loạt thử nghiệm N-of-1"],
+        "population": g0["population"],
+        # CENT 2015 mục 4a / SPENT 2019 mục 10: bệnh, tiêu chuẩn chẩn đoán, bệnh kèm, điều trị đang dùng đồng thời
+        "inclusion_criteria": ["Tuổi ≥ 18",
+                               "Tăng huyết áp nguyên phát đã được chẩn đoán theo tiêu chuẩn chẩn đoán của phác đồ tăng "
+                               "huyết áp đơn vị đang áp dụng (huyết áp phòng khám ≥ 140/90 mmHg ở ít nhất hai lần "
+                               "khám)",
+                               "Điều trị nền là đúng một thuốc hạ áp uống một lần mỗi ngày, liều ổn định ≥ 4 tuần",
+                               "Có điện thoại di động để nhận nhắc giờ uống thuốc"],
+        "exclusion_criteria": ["Làm việc ca đêm",
+                               "Tăng huyết áp thứ phát hoặc tăng huyết áp áo choàng trắng đã được chẩn đoán theo "
+                               "kết luận của bác sĩ chuyên khoa tim mạch hoặc nội tiết trên giấy ra viện, phiếu khám "
+                               "chuyên khoa",
+                               "Bệnh kèm dự kiến phải đổi thuốc hạ áp trong 14 tuần (suy tim mất bù, bệnh thận mạn "
+                               "đang lọc máu); bệnh kèm khác được ghi nhận lúc vào, không loại trừ",
+                               "Thuốc đang dùng đồng thời làm thay đổi huyết áp (thuốc chống viêm không steroid hằng "
+                               "ngày, corticoid toàn thân); thuốc khác ghi nhận lúc vào và giữ nguyên trong thời gian "
+                               "nghiên cứu",
+                               "Đang mang thai (theo khai báo của người bệnh)",
+                               "Dự kiến chuyển nơi điều trị trong 14 tuần"],
+        "primary_outcome": {"name": ket_cuc, "measure": do_kc, "timepoint": moc, "type": "liên tục"},
+        "secondary_outcomes": [f"Biến cố bất lợi trong từng điều kiện (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng), "
+                               f"đánh giá tại tuần "
+                               f"{', '.join(str(j * tg) for j in range(1, 2 * k))} và {2 * k * tg} (lần khám cuối "
+                               f"mỗi giai đoạn)"],
+        "estimand": {"population": "Người tăng huyết áp ổn định điều trị ngoại trú đủ tiêu chuẩn",
+                     "treatment_condition": "Uống thuốc hạ áp buổi tối so với buổi sáng",
+                     "variable": "Hiệu huyết áp tâm trương phòng khám tối − sáng của mỗi chu kỳ",
+                     "population_summary_measure": "Hiệu trung bình quần thể (tối − sáng) và hiệu của từng người",
+                     "intercurrent_events_strategy": ("Treatment-policy cho đổi liều hoặc đổi thuốc; người thiếu hiệu "
+                                                      "ở một chu kỳ không vào phân tích chính (ca đầy đủ)")},
+        "intervention_or_exposure": can_thiep, "comparator": chung,
+        "intervention_dose_adherence": ("Một lần mỗi ngày đúng khung giờ của giai đoạn; tuân thủ đo bằng đếm viên "
+                                        "thuốc còn lại và nhật ký giờ uống thuốc cuối mỗi giai đoạn"),
+        # CENT 2015 mục 8a–8c, SPENT 2019 mục 16a: lý do ngẫu nhiên hoá thứ tự, ràng buộc (theo cặp), trình tự đầy
+        # đủ dự kiến (mã A = uống buổi sáng, B = uống buổi tối — cùng quy ước «B − A» của SAP), ràng buộc ở tài liệu
+        # riêng
+        "randomisation": vi(f"Danh sách ngẫu nhiên sinh bằng phần mềm cho từng người: ở mỗi chu kỳ trong {k} chu kỳ, "
+                            "thứ tự hai giai đoạn ngẫu nhiên theo cặp — AB hoặc BA (A là uống buổi sáng, B là uống "
+                            f"buổi tối), tỷ lệ 1:1; trình tự đầy đủ của một người gồm {2 * k} giai đoạn, ví dụ ABBAAB. "
+                            "Thứ tự được ngẫu nhiên hoá nhằm tránh xu hướng theo thời gian và kỳ vọng của người tham "
+                            "gia làm sai lệch hiệu so sánh. Chi tiết ràng buộc của danh sách để ở tài liệu riêng, "
+                            "người tuyển không xem được"),
+        "allocation_concealment": ("Thống kê viên độc lập sinh danh sách thứ tự và chuẩn bị phong bì đánh số kín, mờ "
+                                   "đục theo từng người và từng chu kỳ; điều dưỡng nghiên cứu chỉ mở phong bì của chu "
+                                   "kỳ kế tiếp khi chu kỳ trước kết thúc"),
+        "blinding": ("Người đo huyết áp và thống kê viên không biết người tham gia đang ở giai đoạn nào; người tham "
+                     "gia không làm mù được (tự uống thuốc theo giờ)"),
+        "follow_up_schedule": ", ".join(f"tuần {tg * i}" for i in range(1, 2 * k + 1)) + " (cuối mỗi giai đoạn)",
+        "study_schema_timeline": (f"Sàng lọc và ký phiếu đồng ý → mở phong bì thứ tự của chu kỳ, uống thuốc theo giờ "
+                                  f"của giai đoạn đầu trong {tg} tuần rồi theo giờ còn lại trong {tg} tuần → đo huyết "
+                                  f"áp phòng khám cuối mỗi giai đoạn → lặp lại cho đủ {k} chu kỳ → báo kết quả của "
+                                  "chính người đó khi hoàn thành"),
+        "stopping_rescue_rules": ("Huyết áp ≥ 180/110 mmHg hoặc hạ huyết áp có triệu chứng ⇒ ngừng giai đoạn và xử "
+                                  "trí theo phác đồ; người tham gia rút khỏi nghiên cứu bất kỳ lúc nào"),
+        # CENT 2015 mục 6a.2: tính chất đo lường của công cụ đo kết cục
+        "critical_to_quality": ("Đo huyết áp chuẩn hoá bằng máy đo tự động đã được kiểm định độ chính xác lâm sàng "
+                                "và hiệu chuẩn định kỳ; lấy trung bình 2 lần đo để tăng độ tin cậy, "
+                                "cùng khung giờ ở mọi lần khám; bỏ cuộc trước khi hoàn thành mọi chu kỳ < 10%"),
+        "study_period": "2027-03 đến 2028-03",
+        "bias_controls": [
+            {"sai_lech": "Không làm mù người tham gia (tự uống thuốc theo giờ)",
+             "chieu": "Có thể phóng đại hiệu của điều kiện người tham gia kỳ vọng tốt hơn",
+             "bien_phap": ("Người đo huyết áp không biết giai đoạn; kết cục là huyết áp đo bằng máy tự động, không "
+                           "phải tự báo cáo")},
+            {"sai_lech": "Hiệu ứng mang sang từ giờ uống của giai đoạn trước",
+             "chieu": "Kéo hiệu B − A về 0 (thu nhỏ khác biệt giữa hai giờ uống)",
+             "bien_phap": f"Đo cuối giai đoạn {tg} tuần — phần đầu giai đoạn đóng vai rửa thải"},
+            {"sai_lech": "Uống sai khung giờ của giai đoạn",
+             "chieu": "Kéo hiệu B − A về 0",
+             "bien_phap": ("Tin nhắn nhắc giờ uống; đếm viên thuốc và nhật ký giờ uống; phân tích độ nhạy theo đề "
+                           "cương (per-protocol)")},
+            {"sai_lech": "Bỏ cuộc trước khi hoàn thành mọi chu kỳ",
+             "chieu": "Không xác định — phụ thuộc lý do bỏ cuộc có liên quan đáp ứng hay không",
+             "bien_phap": "Báo cáo số người và lý do theo chu kỳ ở sơ đồ luồng; phân tích độ nhạy chỉ hai chu kỳ đầu"}],
+        "bien_the_thiet_ke": {
+            "ma": "n_of_1",
+            "ly_do": ("Câu hỏi về giờ uống thuốc phù hợp cho từng người, bệnh mạn ổn định và tác dụng của giờ uống hết "
+                      "sau khi đổi lại, nên chọn loạt thử nghiệm N-of-1 — mỗi người là đối chứng của chính mình qua "
+                      "nhiều chu kỳ, cho cả hiệu của từng người lẫn hiệu trung bình quần thể khi gộp"),
+            "so_chu_ky": (f"{k} chu kỳ, mỗi chu kỳ hai giai đoạn {tg} tuần (một giai đoạn uống buổi sáng, một giai "
+                          f"đoạn uống buổi tối); tổng {2 * k * tg} tuần; mọi người tham gia theo cùng một lịch — "
+                          "thiết kế không điều chỉnh riêng cho từng người"),
+            # 11/12/2026 (lượt trọn vòng 8, CENT 2015 mục 8b «type of randomisation; details of any restriction»):
+            # ngẫu nhiên theo cặp trong chu kỳ = khối cỡ 2 — nêu rõ ràng buộc, không chỉ «theo cặp»
+            "thu_tu_ngau_nhien": ("Thứ tự hai giai đoạn trong mỗi chu kỳ ngẫu nhiên theo khối cỡ 2 (mỗi chu kỳ là một "
+                                  "khối AB hoặc BA, tỷ lệ 1:1), không phân tầng, bằng danh sách sinh trước cho từng "
+                                  "người, giấu bằng phong bì kín theo chu kỳ"),
+            "rua_thai": ("Không có giai đoạn rửa thải riêng — đổi giờ uống không đổi thuốc hay liều, tác dụng của giờ "
+                         f"cũ hết sau vài ngày; huyết áp đo cuối giai đoạn {tg} tuần nên phần đầu giai đoạn đóng vai "
+                         "rửa thải"),
+            "lam_mu": ("Người đo huyết áp và thống kê viên không biết giai đoạn; người tham gia không làm mù được (tự "
+                       "uống thuốc theo giờ)"),
+            "ket_cuc_lap": ("Huyết áp tâm trương phòng khám đo bằng máy tự động đã được kiểm định độ chính xác lâm "
+                            "sàng và hiệu chuẩn định kỳ, trung bình 2 lần đo, ở cuối mỗi giai đoạn của "
+                            f"{k} chu kỳ ({2 * k} lần đo mỗi người)"),
+            # CENT 2015 mục 12c / SPENT 2019 mục 20a2 (tương quan trong người, hiệu ứng giai đoạn, mang sang) và kế
+            # hoạch báo cáo CENT mục 13a.1, 13c, 14b, 16, 17a.1, 18, 19 — đúng những gì G6 tính và G7 trình bày
+            "mo_hinh": ("Phân tích từng người: hiệu tối − sáng trung bình qua các chu kỳ kèm KTC 95% theo t; gộp: kiểm "
+                        "định t một mẫu trên trung bình từng người (mô hình hai tầng Jiang 2025), báo kèm độ lệch "
+                        "chuẩn tương tác điều trị × người. Tương quan giữa các lần đo trong cùng một người được xử lý "
+                        "bằng cách lấy hiệu trong từng chu kỳ rồi tóm mỗi người thành một trung bình (tầng một) trước "
+                        "khi gộp (tầng hai). Hiệu ứng giai đoạn được xử lý bằng thiết kế: thứ tự ngẫu nhiên theo cặp "
+                        "trong từng chu kỳ làm hiệu ứng giai đoạn triệt tiêu trung bình trong hiệu B − A; không ước "
+                        "lượng riêng vì 3 chu kỳ không đủ lực. Hiệu ứng mang sang được hạn chế bằng đo cuối giai đoạn "
+                        "và bàn ở phần hạn chế. Kế hoạch báo cáo: số và trình tự giai đoạn đã hoàn thành của từng "
+                        "người, mọi thay đổi so với kế hoạch kèm lý do; người rút hoặc bỏ cuộc sau phân bổ kèm lý do "
+                        "và giai đoạn xảy ra; giai đoạn hay thử nghiệm của một người bị dừng sớm kèm lý do (sơ đồ "
+                        "luồng, CENT 2015 mục 13–14). Số giai đoạn được phân tích theo từng điều kiện (uống buổi tối, "
+                        "uống buổi sáng) và số thử nghiệm được gộp vào ước lượng quần thể (CENT 2015 mục 16). Kết quả "
+                        "từng chu kỳ của mỗi người và kết quả từng người trình bày bằng biểu đồ rừng (CENT 2015 mục "
+                        "17a). Báo cáo độ lệch chuẩn trong người σ, độ lệch chuẩn tương tác ψ và tương quan giữa các "
+                        "lần đo trong cùng một người (CENT 2015 mục 18). Biến cố bất lợi được báo "
+                        "cáo theo từng điều kiện (CENT 2015 mục 19)"),
+            "co_mau": {
+                "phuong_phap": ("Jiang 2025 — gộp loạt thử nghiệm N-of-1, kết cục liên tục: phương sai của trung bình "
+                                "từng người ψ² + 2σ²/k (σ độ lệch chuẩn trong người mỗi giai đoạn, ψ độ lệch chuẩn "
+                                "tương tác điều trị × người); t không trung tâm, bậc tự do m − 1 (Senn 2019)"),
+                "nguon": ("PMID 40690192 (Jiang 2025); PMID 28882093 (Senn 2019); độ lệch chuẩn trong người của huyết "
+                          "áp tâm trương 8 mmHg (Bulpitt 1988, PMID 3042353); hiệu 4 mmHg — thận trọng hơn mốc 5 mmHg "
+                          "tâm trương của Law 2009 (PMID 19454737); ψ = 4 mmHg là giả định thận trọng (chưa có nguồn "
+                          "đo trực tiếp)"),
+                "ket_qua": f"{p['n_phan_tich']} người phân tích được, mỗi người {k} chu kỳ; lực 80,3%",
+                "tham_so": {"sd_trong": p["sd_trong"], "sd_tuong_tac": p["sd_tuong_tac"], "so_chu_ky": k,
+                            "hieu_ung": p["hieu_ung"], "alpha": 0.05, "luc": 0.80}}}})
+    for kk in ("p0", "p0_source"):
+        g3.pop(kk, None)
+    g3.update({"effect_type": "MD", "effect_size": p["hieu_ung"], "sd": p["sd_trong"], "dropout": 0.1,
+               "dropout_source": "Giả định thận trọng 10% cho thử nghiệm 12 tuần — chưa có nguồn y văn",
+               "sd_source": ("PMID: 3042353 (Bulpitt 1988) — huyết áp tâm trương có độ lệch chuẩn trong người 8 mmHg; "
+                             "dùng cho bộ tính loạt N-of-1 Jiang 2025 (PMID 40690192)"),
+               "effect_source": ("Giả định thận trọng: hiệu 4 mmHg tâm trương (tối − sáng), nhỏ hơn mốc 5 mmHg tâm "
+                                 "trương mà Law 2009 (PMID 19454737) gắn với giảm biến cố tim mạch"),
+               "powered_for_outcome": ket_cuc, "confirmed_n": p["n_tuyen"],
+               "software": "run_g3_auto.py (bộ tính loạt N-of-1 Jiang 2025)",
+               "confirmed_n_method": vi(f"{p['n_phan_tich']} người phân tích được theo Jiang 2025 (khai ở "
+                                        "gate_params.G1.bien_the_thiet_ke.co_mau), bù bỏ cuộc 10% ⇒ "
+                                        f"{p['n_tuyen']} người")})
+    hs = copy.deepcopy(rct["ho_so_tron_vong"])
+    hs["G2"] = {**hs["G2"], "public_title": "Chọn giờ uống thuốc hạ áp cho từng người", "intervention_type": "other"}
+    hs["ky_G2"] = {**hs["ky_G2"], "--g2-registration-id": "NCT99999971"}
+    hs["ke_hoach_an_toan"] = _an_toan_tin_nhan(
+        can_thiep="thời điểm uống thuốc",
+        bien_co="chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng ở mọi giai đoạn của các chu kỳ",
+        khong_susar=("hai điều kiện dùng cùng thuốc hạ huyết áp đã cấp phép, cùng liều theo phác đồ chuẩn, chỉ "
+                     "khác giờ uống; không có sản phẩm thử nghiệm"),
+        ngung_tung_nguoi=("trở về giờ uống thường lệ khi có hạ huyết áp tư thế có triệu chứng, tiểu đêm làm mất "
+                          "ngủ kéo dài, biến cố nghiêm trọng liên quan hoặc khi người tham gia xin rút"),
+        khong_dsmb=("so sánh hai giờ uống của cùng thuốc đã cấp phép trên từng người, nguy cơ thấp, theo dõi "
+                    "ngắn, không phân tích giữa kỳ"),
+        moc_cuoi="hết chu kỳ cuối", phan_tich="điều kiện đang nhận ở giai đoạn xảy ra",
+        phieu_them="điều kiện đang nhận, chu kỳ và giai đoạn xảy ra")
+    an_toan = ("Biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng) ghi theo phiếu biến cố, quy về điều "
+               "kiện đang nhận, chu kỳ và giai đoạn xảy ra")
+    hs["tra_loi_G4"] = [
+        (r"ket cuc an toan", an_toan),
+        (r"dag|ly do lam sang", "Mỗi người là đối chứng của chính mình nên hiệu tối − sáng trong cùng chu kỳ không bị "
+                                "nhiễu bởi yếu tố không đổi theo thời gian; thứ tự ngẫu nhiên trong từng chu kỳ cân "
+                                "bằng xu hướng theo thời gian; không hiệu chỉnh hiệp biến"),
+        (r"^gia dinh", "Phân phối chuẩn của trung bình hiệu từng người (Shapiro–Wilk, biểu đồ Q–Q); hiệu ứng mang "
+                       "sang không đáng kể nhờ đo cuối giai đoạn"),
+        (r"nhom nho tien dinh", "Không có nhóm nhỏ tiền định — khác biệt đáp ứng giữa người được mô tả bằng hiệu của "
+                                "từng người và độ lệch chuẩn tương tác điều trị × người"),
+        (r"^dieu chinh", "Không điều chỉnh — một kết cục chính (hiệu trung bình quần thể); hiệu của từng người là "
+                         "ước lượng mô tả, không kiểm định bội"),
+        (r"bien co hiem", "Không áp dụng — kết cục chính là biến liên tục (hiệu huyết áp); biến cố bất lợi chỉ mô tả "
+                          "tỷ lệ theo điều kiện"),
+        (r"kich ban cu the", "Chỉ dùng hai chu kỳ đầu (bỏ chu kỳ cuối): cùng phép tính từng người và gộp — kiểm "
+                             "độ ổn định của ước lượng theo số chu kỳ"),
+        (r"neu khong co phan tich giua ky", f"So sánh hai giờ uống của cùng thuốc đã cấp phép, theo dõi {2 * k * tg} "
+                                            "tuần; phân tích giữa kỳ không đem lại lợi ích cho người tham gia"),
+        (r"neu khong can dmc", "Cùng thuốc, cùng liều đã cấp phép, chỉ đổi giờ uống; chủ nhiệm theo dõi an toàn qua "
+                               "phiếu biến cố cuối mỗi giai đoạn và báo Hội đồng Đạo đức theo quy định"),
+        (r"cai thien va theo doi tuan thu", f"Tin nhắn nhắc giờ uống theo khung giờ của giai đoạn; đếm viên thuốc còn "
+                                            f"lại và đối chiếu nhật ký giờ uống tại lần khám cuối mỗi giai đoạn (tuần "
+                                            f"{tg} đến tuần {2 * k * tg})"),
+        (r"dinh nghia ton hai|harms", "Biến cố bất lợi liên quan thời điểm uống thuốc: chóng mặt, hạ huyết áp tư thế, "
+                                      "tiểu đêm tăng"),
+        (r"^cach phan tich ton hai", "Số và tỷ lệ người có ít nhất một biến cố bất lợi trong TỪNG điều kiện (uống "
+                                     "buổi tối, uống buổi sáng), mẫu số là số người có dữ liệu biến cố của điều kiện "
+                                     "đó; KTC 95% Wilson; mang tính mô tả, không kiểm định so sánh")]
+    ts_n1 = {"loai_dac_thu": "n_cua_1", "cot_chu_ky": hieu, "nhan_nguoi": "record_id"}
+    hs["g6"] = [{"id": "MT1_chinh", "vai": "chinh", "sap_muc": "§4", "sap_neo": "<§4>",
+                 "mo_ta": (f"Huyết áp tâm trương: hiệu tối − sáng của từng người qua {k} chu kỳ (KTC t) và hiệu "
+                           "trung bình quần thể (t một mẫu trên trung bình từng người)"),
+                 "tham_so": dict(ts_n1)},
+                {"id": "DN_theo_de_cuong", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Phân tích theo đề cương",
+                 "mo_ta": "Chỉ người tuân thủ đề cương ở mọi giai đoạn — cùng phép tính từng người và gộp",
+                 "ke_thua": True, "tham_so": {"loc": "tuan_thu_de_cuong == 1"}},
+                {"id": "DN_hai_chu_ky", "vai": "do_nhay", "sap_muc": "§9", "sap_neo": "Chỉ dùng hai chu kỳ đầu",
+                 "mo_ta": "Chỉ dùng hai chu kỳ đầu — cùng phép tính từng người và gộp",
+                 "tham_so": {**ts_n1, "cot_chu_ky": hieu[:2]}},
+                {"id": "TH_dieu_kien", "vai": "phu", "sap_muc": "§15", "sap_neo": "Cách phân tích tổn hại",
+                 "mo_ta": "Tác hại: người có ít nhất một biến cố bất lợi trong từng điều kiện",
+                 "tham_so": {"ty_le": ["bien_co_toi", "bien_co_sang"]}}]
+    dv = "Hiệu trung bình quần thể (tối − sáng), mmHg"
+    hs["dien_giai"] = {
+        "bang": [_dong(ket_cuc + " — gộp loạt N-of-1", dv, "n1_gop", "G6",
+                       "Ước lượng chính: t một mẫu trên trung bình từng người; hiệu của từng người ở biểu đồ rừng"),
+                 _dong("Độ nhạy: chỉ người tuân thủ đề cương", dv, "n1_gop", "G6_DN_theo_de_cuong",
+                       "Cùng phép tính trên người tuân thủ đề cương ở mọi giai đoạn"),
+                 _dong("Độ nhạy: chỉ hai chu kỳ đầu", dv, "n1_gop", "G6_DN_hai_chu_ky",
+                       "Ước lượng gộp ổn định khi bớt một chu kỳ — kết luận không phụ thuộc chu kỳ cuối")],
+        "muc_2": ("Hiệu trung bình quần thể của huyết áp tâm trương phòng khám (tối − sáng) là {n1_gop} mmHg (KTC 95% "
+                  "{n1_gop_duoi} đến {n1_gop_tren} mmHg; p = {n1_gop_p}), ước lượng bằng gộp loạt thử nghiệm N-of-1 "
+                  "trên trung bình từng người. Về ý nghĩa lâm sàng, mức chênh này cần đặt cạnh mốc 5 mmHg tâm trương "
+                  "mà phân tích gộp Law 2009 gắn với giảm khoảng 22% biến cố mạch vành và 41% đột quỵ (PMID "
+                  "19454737). Hiệu của từng người (biểu đồ rừng) cho biết ai có KTC nằm hẳn dưới 0 — căn cứ chọn giờ "
+                  "uống cho chính người đó. Hai trục được báo tách riêng: ý nghĩa thống kê không đồng nghĩa với độ "
+                  "lớn lâm sàng."),
+        "muc_3": ("Tổng quan Cochrane 2024 của Wu và cộng sự gộp 25 thử nghiệm (3.016 người) và có rất ít tin cậy vào "
+                  "chứng cứ rằng uống thuốc buổi tối không hơn không kém buổi sáng trong hạ huyết áp 24 giờ (PMID "
+                  "38353289). Tổng quan đó cho hiệu trung bình nhóm, còn loạt N-of-1 này cho thêm hiệu của từng người "
+                  "và độ phân tán đáp ứng giữa người, nên chỉ đối chiếu được chiều và độ lớn tương đối của hiệu gộp; "
+                  "tác giả chưa đọc toàn văn bài này."),
+        "muc_4": ("Điểm mạnh: thứ tự ngẫu nhiên trong từng chu kỳ, mỗi người là đối chứng của chính mình qua 3 chu kỳ, "
+                  "ước lượng cả hiệu từng người lẫn hiệu gộp, cỡ mẫu {n} người, kiểm chéo SPSS–R. Hạn chế: không làm "
+                  "mù người tham gia; không có rửa thải riêng nên vẫn còn khả năng hiệu ứng mang sang; chỉ 3 chu kỳ "
+                  "nên KTC của từng người rộng; chỉ đo huyết áp phòng khám; kết quả chỉ khái quát cho người dùng một "
+                  "thuốc hạ áp."),
+        "muc_5": ("Hàm ý cho thực hành: giờ uống thuốc là lựa chọn không tốn kém, có thể quyết định theo kết quả của "
+                  "chính người bệnh thay vì theo hiệu trung bình nhóm; chưa đủ để đổi khuyến cáo khi chưa có kết cục "
+                  "tim mạch. Hướng tiếp: loạt N-of-1 nhiều chu kỳ hơn đo huyết áp 24 giờ, ở người dùng nhiều thuốc "
+                  "hạ áp.")}
+    hs["tra_loi_G7"] = [
+        (r"ai thuc hien can thiep", ("Điều dưỡng nghiên cứu (không tham gia đo huyết áp) hướng dẫn khung giờ uống "
+                                     "thuốc của từng giai đoạn, phát hộp thuốc và nhật ký giờ uống; tuân thủ đo bằng "
+                                     "đếm viên thuốc còn lại cuối mỗi giai đoạn")),
+        (r"khong dien truoc khi phan tich", ("Trong {n} người được phân tích (đủ hiệu ở mọi chu kỳ), hiệu trung bình "
+                                             "quần thể của huyết áp tâm trương phòng khám (tối − sáng) là {n1_gop} "
+                                             "mmHg (KTC 95% {n1_gop_duoi} đến {n1_gop_tren} mmHg).")),
+        (r"^conclusions?$|2.3 cau tom tat", ("Ở người tăng huyết áp ổn định điều trị ngoại trú, loạt thử nghiệm "
+                                             "N-of-1 so sánh uống thuốc hạ áp buổi tối với buổi sáng cho hiệu trung "
+                                             "bình quần thể của huyết áp tâm trương phòng khám {n1_gop} mmHg (KTC 95% "
+                                             "{n1_gop_duoi} đến {n1_gop_tren}).")),
+        (r"khong chua ket cuc phu", ("Biến cố bất lợi theo từng điều kiện báo cáo mô tả theo SAP §15")),
+        (r"giai thich sinh hoc", ("Cơ chế giả định là uống thuốc buổi tối đưa nồng độ thuốc cao vào giai đoạn huyết "
+                                  "áp tăng buổi sáng sớm; nghiên cứu này không đo huyết áp 24 giờ")),
+        (r"phan tich so sanh khi co ket qua", ("Đối chiếu chi tiết ở đoạn so sánh với tổng quan Cochrane 2024 (PMID "
+                                               "38353289); tác giả chưa đọc toàn văn bài này")),
+        (r"mesh terms", "Hypertension; Antihypertensive Agents; Drug Administration Schedule; N-of-1 Trials as Topic"),
+        *[x for x in hs["tra_loi_G7"] if x[0] not in (
+            r"ai thuc hien can thiep", r"khong dien truoc khi phan tich", r"^conclusions?$|2.3 cau tom tat",
+            r"khong chua ket cuc phu", r"giai thich sinh hoc", r"phan tich so sanh khi co ket qua", r"mesh terms")]]
+    hs["phan_bien_G8"] = {
+        **hs["phan_bien_G8"],
+        "cau_hoi": ["Bao nhiêu người ngừng trước khi hoàn thành mọi chu kỳ, ở chu kỳ nào, và đã xử lý thế nào?",
+                    "Không có rửa thải riêng — đo cuối giai đoạn 2 tuần có đủ loại hiệu ứng mang sang không?"],
+        "checklist": "CENT 2015 (PMID 25976398)",
+        "checklist_thieu": ("mục sơ đồ dòng người tham gia theo chu kỳ, mục kết quả từng người kèm độ chính xác, mục "
+                            "tiếp cận đề cương"),
+        "gop_y_nho": [("Từ khoá (trang đầu)", "Dòng từ khoá do máy tách từng chữ của tiêu đề — thay bằng thuật ngữ "
+                                              "MeSH"),
+                      ("Phương pháp — ngẫu nhiên hoá", "Nêu người tạo và người giữ danh sách thứ tự theo chu kỳ "
+                                                       "(CENT mục 8–10)"),
+                      ("Kết quả — từng người", "Bổ sung bảng hiệu từng người kèm KTC bên cạnh biểu đồ rừng (CENT mục "
+                                               "17a)")],
+        "ly_do": ("Thứ tự ngẫu nhiên trong từng chu kỳ, so sánh trong người và phân tích theo SAP đã khoá; hiệu trung "
+                  "bình quần thể (tối − sáng) {n1_gop} mmHg (KTC 95% {n1_gop_duoi} đến {n1_gop_tren}). Còn vài điểm "
+                  "trình bày theo CENT."),
+        "ten_bai": "Uống thuốc hạ áp buổi tối so với buổi sáng: loạt thử nghiệm N-of-1",
+        "thiet_ke": f"Loạt thử nghiệm N-of-1, {k} chu kỳ sáng/tối thứ tự ngẫu nhiên"}
+    hs["dac_ta_G10"] = {
+        **hs["dac_ta_G10"],
+        "allocation_access_control": ("Thống kê viên độc lập sinh và giữ danh sách thứ tự theo người và chu kỳ; điều "
+                                      "dưỡng chỉ mở phong bì của chu kỳ kế tiếp khi chu kỳ trước kết thúc (SPIRIT 23)"),
+        "bias_controls": ("Thứ tự ngẫu nhiên trong từng chu kỳ, giấu phân bổ; người đo huyết áp không biết giai đoạn; "
+                          "đo cuối giai đoạn; phân tích trong người theo SAP đã khoá"),
+        "bias_risks": ("Không làm mù người tham gia; hiệu ứng mang sang; người tham gia uống sai khung giờ; bỏ cuộc "
+                       "trước khi hoàn thành mọi chu kỳ"),
+        "blinding_how": ("Người đo huyết áp là điều dưỡng không tham gia hướng dẫn uống thuốc, phiếu đo không ghi giai "
+                         "đoạn; thống kê viên nhận dữ liệu với mã thứ tự che đến khi khoá phân tích; người tham gia "
+                         "biết giờ mình uống thuốc (SPIRIT 24b)"),
+        "comparator_rationale": ("Uống buổi sáng là thực hành phổ biến hiện nay; so sánh trên chính từng người cho "
+                                 "biết người nào hưởng lợi khi đổi sang uống buổi tối (SPIRIT 9b)"),
+        "concomitant_care_policy": ("Không đổi thuốc hay liều trong các chu kỳ trừ khi cần vì an toàn (ghi nhận và "
+                                    "báo cáo); thuốc khác dùng như thường quy (SPIRIT 15d)"),
+        "limitations": ("Một cơ sở; không làm mù người tham gia; không có rửa thải riêng nên còn khả năng hiệu ứng "
+                        "mang sang; chỉ 3 chu kỳ nên KTC từng người rộng; chỉ đo huyết áp phòng khám"),
+        "literature_consensus": ("Các thử nghiệm về thời điểm dùng thuốc hạ áp cho kết quả không thống nhất; tổng quan "
+                                 "Cochrane 2024 có rất ít tin cậy vào chứng cứ hiện có"),
+        "literature_disagreements": ("Khác biệt theo cách đo huyết áp (24 giờ hay phòng khám), loại thuốc và thời "
+                                     "gian theo dõi"),
+        "literature_review": ("Tổng quan Cochrane 2024 (Wu, PMID 38353289) gộp 25 thử nghiệm song song và bắt chéo; "
+                              "chưa có loạt thử nghiệm N-of-1 tại Việt Nam"),
+        "pilot": "Thử nhật ký giờ uống thuốc trên 10 người ngoài mẫu nghiên cứu; chỉnh mẫu nhật ký trước khi tuyển",
+        "ppi_plan": ("Hai người bệnh tăng huyết áp góp ý vào thiết kế nghiên cứu (khung giờ uống thuốc, cách báo kết "
+                     "quả của chính người tham gia) trước khi tuyển (SPIRIT 11)"),
+        "randomization_type": (f"Ngẫu nhiên thứ tự hai giai đoạn trong từng chu kỳ theo cặp (AB hoặc BA), {k} chu kỳ "
+                               "mỗi người, tỷ lệ 1:1, không phân tầng (SPIRIT 21b)"),
+        "safety_plan": ("Ghi biến cố bất lợi (chóng mặt, hạ huyết áp tư thế, tiểu đêm tăng); mỗi biến cố được quy về "
+                        "điều kiện đang nhận, chu kỳ và giai đoạn xảy ra; huyết áp ≥ 180/110 mmHg hoặc hạ huyết áp có "
+                        "triệu chứng chuyển khám ngay; người tham gia rút khỏi nghiên cứu bất kỳ lúc nào"),
+        "summary": ("Bối cảnh: thời điểm uống thuốc hạ áp có thể ảnh hưởng mức kiểm soát huyết áp và đáp ứng có thể "
+                    "khác nhau giữa người. Mục tiêu: ước lượng hiệu huyết áp tâm trương phòng khám tối − sáng của "
+                    "từng người và trung bình quần thể. Phương pháp: loạt thử nghiệm N-of-1, 3 chu kỳ hai giai đoạn 2 "
+                    "tuần thứ tự ngẫu nhiên; hiệu từng người kèm KTC t và gộp bằng t một mẫu trên trung bình từng "
+                    "người."),
+        "theoretical_framework_not_applicable": ("Thử nghiệm so sánh hai thời điểm dùng cùng một thuốc — không dựa "
+                                                 "trên khung lý thuyết hành vi; logic can thiệp mô tả theo TIDieR"),
+        "timeline": ("18 tháng: chuẩn bị, đạo đức, đăng ký 3 tháng; tuyển và can thiệp 9 tháng; phân tích 2 tháng; "
+                     "viết và công bố 4 tháng"),
+        "unblinding_procedure": ("Người đo huyết áp và thống kê viên không biết giai đoạn; mở mã thứ tự chỉ khi có "
+                                 "biến cố cần biết, do PI quyết định và ghi biên bản (SPIRIT 24c)")}
+    bt["ho_so_tron_vong"] = hs
+    return bt

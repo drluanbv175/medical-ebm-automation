@@ -227,7 +227,8 @@ def test_ban_ke_agent_check(tmp_path, ma, ky_vong):
 
 def test_mot_phep_do_hong_chi_phep_do_do_la_chua_do(monkeypatch):
     for ten in ("_do_quy_chuan", "_do_hien_chuong", "_do_vet", "_do_lock", "_do_khoi_agent", "_do_ban_ke_agent",
-                "_do_co_rui_ro"):
+                "_do_co_rui_ro",
+                "_do_luot_dot_bien"):
         monkeypatch.setattr(KH, ten, lambda *_a, _t=ten: KH._phep(_t, KH.XANH, ["đạt"]))
 
     def hong():
@@ -236,13 +237,14 @@ def test_mot_phep_do_hong_chi_phep_do_do_la_chua_do(monkeypatch):
     ra = KH.do_nam_truc_rieng(KH.BASE)
     assert [x["tt"] for x in ra["dao_duc"]] == [KH.XANH, KH.CHUA_DO_TT, KH.XANH]
     assert all(x["tt"] == KH.XANH for t in TRUC if t != "dao_duc" for x in ra[t])
-    assert {t: len(v) for t, v in ra.items()} == {"khoa_hoc": 2, "dao_duc": 3, "chat_luong": 1, "truy_vet": 3,
+    assert {t: len(v) for t, v in ra.items()} == {"khoa_hoc": 2, "dao_duc": 3, "chat_luong": 2, "truy_vet": 3,
                                                   "tai_lap": 4}
 
 
 def test_khung_hong_la_chua_do_moi_truc(monkeypatch):
     for ten in ("_do_quy_chuan", "_do_hien_chuong", "_do_vet", "_do_lock", "_do_khoi_agent", "_do_ban_ke_agent",
-                "_do_co_rui_ro"):
+                "_do_co_rui_ro",
+                "_do_luot_dot_bien"):  # 11/12/2026: phép đo lượt đột biến gọi GitHub — giả lập, test ngoại tuyến
         monkeypatch.setattr(KH, ten, lambda *_a, _t=ten: KH._phep(_t, KH.XANH, ["đạt"]))
     monkeypatch.setattr(KH, "_do_ed1", lambda: KH._phep("ed1", KH.XANH, ["đạt"]))
 

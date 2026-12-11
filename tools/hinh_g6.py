@@ -401,6 +401,82 @@ def hinh_cua_phan_tich(study: str, pt: Dict[str, Any], thu_muc: Path, nap: Calla
             MT.ve_cot_ktc(dong, "gia_tri", _them("cot-ktc", ten), muc="1", cot_nhom="giai_doan",
                           ktc="clopper-pearson", ngon_ngu=ngon_ngu,
                           nhan_bien="Tỷ lệ đáp ứng" if vi else "Response rate")
+        elif dac_thu == "ban_do" and vai in ("chinh", "nhom_con"):
+            # 11/12/2026 (YC-06 — trọn vòng scoping_review): CÙNG tập nguồn của lượt G6 (mọi nguồn; thiếu mã tự loại
+            # khỏi mẫu số) và CÙNG `mo_hinh_ban_do.phan_tich` ⇒ số nguồn, tỷ lệ, KTC Wilson và ô trống trên hình trùng
+            # bảng G6. Lượt độ nhạy (bỏ tài liệu xám…) cùng phép đếm — không vẽ lại.
+            import bieu_do_ban_do as BBD  # noqa: PLC0415
+            import mo_hinh_ban_do as MBD  # noqa: PLC0415
+
+            c1, c2 = ts["cot"], ts.get("cot_cheo") or None
+            cot = [c1, *([c2] if c2 else [])]
+            hang = nap(study, cot, loc)[cot].to_dict("records")
+            tu_dien = _nhan_tu_dien(thu_muc.parent, study)
+            kq = MBD.phan_tich(hang, c1, c2, (tu_dien.get(c1) or {}).get("ma") or None,
+                               ((tu_dien.get(c2) or {}).get("ma") or None) if c2 else None)
+            vi = ngon_ngu == "vi"
+            n1 = str((tu_dien.get(c1) or {}).get("nhan") or c1)
+            BBD.ve_nhom(kq, _them("ban-do-nhom", (
+                f"Phân bố {kq['n_nguon']} nguồn theo {n1} ({kq['n_thieu']} nguồn thiếu mã), tỷ lệ và KTC 95% Wilson — "
+                "mô tả, không gộp hiệu ứng") if vi else (
+                f"Distribution of {kq['n_nguon']} sources by {n1} ({kq['n_thieu']} missing), share and Wilson 95% CI — "
+                "descriptive, no pooling")), ngon_ngu)
+            if c2:
+                n2 = str((tu_dien.get(c2) or {}).get("nhan") or c2)
+                bc = kq["bang_cheo"]
+                BBD.ve_cheo(kq, _them("ban-do-cheo", (
+                    f"Bản đồ chứng cứ {n1} × {n2} ({bc['n']} nguồn đủ hai mã); {bc['so_o_trong']}/{bc['so_o']} ô không "
+                    "có nguồn (khoảng trống chứng cứ trong mẫu đã tìm)") if vi else (
+                    f"Evidence map {n1} × {n2} ({bc['n']} sources with both codes); {bc['so_o_trong']}/{bc['so_o']} "
+                    "empty cells (evidence gaps in the retrieved sample)")), ngon_ngu)
+        elif dac_thu == "n_cua_1" and vai == "chinh":
+            # 11/12/2026 (YC-06 — trọn vòng n_of_1): CÙNG tập người của lượt G6 (đủ hiệu B − A ở MỌI chu kỳ — phân tích
+            # chính complete case, như `phan_tich_thiet_ke_dac_thu.chay` bỏ dòng thiếu cột chu kỳ) và CÙNG
+            # `mo_hinh_n_cua_1.phan_tich` ⇒ hiệu từng người, KTC t và hiệu gộp trên hình trùng bảng G6 (CENT 2015 mục
+            # 17a). Lượt độ nhạy (theo đề cương) cùng phép tính trên tập con — không vẽ lại.
+            import bieu_do_n_cua_1 as BN1  # noqa: PLC0415
+            import mo_hinh_n_cua_1 as MN1  # noqa: PLC0415
+
+            cot = [str(c) for c in ts.get("cot_chu_ky") or []]
+            nhan_ng = ts.get("nhan_nguoi") or None
+            df = nap(study, cot + ([nhan_ng] if nhan_ng else []), loc).dropna(subset=cot)
+            kq = MN1.phan_tich(df.to_dict("records"), cot, nhan_ng)
+            vi = ngon_ngu == "vi"
+            g = kq["gop"]
+            BN1.ve_rung(kq, _them("n-cua-1-forest", (
+                f"Hiệu B − A trung bình qua {len(cot)} chu kỳ của từng người ({kq['n_nguoi']} người, KTC 95% theo t "
+                f"của chính người đó) và hiệu gộp (t một mẫu trên trung bình từng người, df = {g['df']}) — CENT "
+                "2015 mục 17a") if vi else (
+                f"Mean B − A difference over {len(cot)} cycles per patient ({kq['n_nguoi']} patients, t-based 95% CI "
+                f"from that patient's cycles) and pooled difference (one-sample t on patient means, df = {g['df']}) — "
+                "CENT 2015 item 17a")), ngon_ngu)
+        elif dac_thu == "gop_mang_luoi" and vai == "chinh":
+            # 11/12/2026 (YC-06 — trọn vòng network_meta_analysis): CÙNG tập nghiên cứu của lượt G6 (đủ năm cột) và
+            # CÙNG `mo_hinh_gop_mang_luoi.phan_tich` (cùng tham chiếu, hướng, thang) ⇒ hình học mạng lưới, hiệu ứng ngẫu
+            # nhiên so với tham chiếu và P-score trên hình trùng bảng G6 (PRISMA-NMA S3, mục 21). Nguy cơ sai lệch từng
+            # nghiên cứu (mục 19) từ cột RoB của bộ trích xuất, như tổng quan gộp cặp đôi (không có trọng số chung).
+            import bieu_do_gop_mang_luoi as BNM  # noqa: PLC0415
+            import mo_hinh_gop_mang_luoi as MNM  # noqa: PLC0415
+
+            cot = [ts[k] for k in MNM.COT]
+            # 11/12/2026 (lượt trọn vòng 7): đặc tả khai bốn cột từng nhánh mà hình chỉ nạp năm cột bắt buộc ⇒ bộ
+            # máy thấy «None» ở cột từng nhánh và TỪ CHỐI, hình G6 lỗi. Nạp đủ cột đã khai như lượt G6.
+            them = [ts[k] for k in MNM.COT_NHANH if ts.get(k)]
+            df = nap(study, cot + them, loc)[cot + them].dropna(subset=cot)
+            kq = MNM.phan_tich(df.to_dict("records"), ts)
+            vi = ngon_ngu == "vi"
+            BNM.ve_mang_luoi(kq, _them("nma-mang-luoi", (
+                f"Hình học mạng lưới: {kq['n_can_thiep']} can thiệp, {kq['n_thiet_ke']} so sánh trực tiếp, "
+                f"{kq['n_nghien_cuu']} nghiên cứu hai nhánh; độ dày cạnh theo số nghiên cứu — PRISMA-NMA S3")
+                if vi else (
+                f"Network geometry: {kq['n_can_thiep']} interventions, {kq['n_thiet_ke']} direct comparisons, "
+                f"{kq['n_nghien_cuu']} two-arm studies; edge width by number of studies — PRISMA-NMA S3")), ngon_ngu)
+            BNM.ve_rung(kq, _them("nma-forest", (
+                f"So với {kq['tham_chieu']} (hiệu ứng ngẫu nhiên, τ² mô men của mạng lưới, KTC 95%), sắp theo P-score "
+                "— PRISMA-NMA mục 21") if vi else (
+                f"Versus {kq['tham_chieu']} (random effects, network moment τ², 95% CI), ordered by P-score — "
+                "PRISMA-NMA item 21")), ngon_ngu)
+            _hinh_rob(study, nap(study, cot, loc), df, cot[0], {}, thu_muc, _them, ra, ngon_ngu)
         elif dac_thu == "mr" and vai == "chinh":
             # 10/12/2026 (YC-06 — trọn vòng mendelian_randomization): CÙNG tập SNP của lượt G6 (đủ năm cột) và CÙNG
             # `mo_hinh_mr.phan_tich` (bootstrap cùng số lần, cùng hạt giống) ⇒ mọi số trên hình trùng bảng G6. Bốn hình

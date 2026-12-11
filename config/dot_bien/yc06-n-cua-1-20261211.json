@@ -1,0 +1,285 @@
+{
+  "ghi_chu": "Mảnh của PR YC-06 N-of-1 (11/12/2026): bộ máy loạt thử nghiệm N-of-1 (`mo_hinh_n_cua_1` — từng người t với k − 1 bậc tự do, gộp t một mẫu m − 1 bậc tự do theo Jiang 2025 PMID 40690192, thành phần tương tác ψ theo Senn 2019 PMID 28882093), kiểm giả định, nối dây G6, khung bảng CENT 2015 (PMID 25976398), bộ sinh và kịch bản trọn vòng, đề cương nộp, SAP G4 và bản thảo G7 theo CENT 2015 (sổ sàng lọc tách chu kỳ, CONSORT 22a/25 theo cả loạt, khối G6 và Bảng 1 cùng quần thể).",
+  "dot_bien": [
+    {
+      "ma": "N1-KTC-BAC-TU-DO",
+      "chot": "[N-of-1] KTC từng người dùng t với k − 1 bậc tự do",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "    h = _t975(n - 1) * sd / math.sqrt(n)\n",
+      "moi": "    h = _t975(n) * sd / math.sqrt(n)\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-KET-LUAN-CHUA-0",
+      "chot": "[N-of-1] phân loại từng người: KTC chứa 0 không được xếp «dưới 0»",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "    return \"duoi_0\" if ci[1] < 0 else",
+      "moi": "    return \"duoi_0\" if ci[0] < 0 else",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-COT-TRUNG",
+      "chot": "[N-of-1] từ chối cột chu kỳ khai trùng",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "    if len(set(cot)) != len(cot):\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-SW2-BAC-TU-DO",
+      "chot": "[N-of-1] s_w² gộp theo bậc tự do Σ(k − 1), không theo số người",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "    sw2 = sum((p[\"k\"] - 1) * p[\"sd\"] ** 2 for p in hai) / bac if bac else None\n",
+      "moi": "    sw2 = sum((p[\"k\"] - 1) * p[\"sd\"] ** 2 for p in hai) / len(hai) if bac else None\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-PSI2-CAT-0",
+      "chot": "[N-of-1] ψ² cắt ở 0 khi biến thiên giữa người nhỏ hơn sai số trong người",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "    psi2 = max(0.0, sd_g ** 2 - sw2 * tb_nghich_k) if sw2 is not None else None\n",
+      "moi": "    psi2 = (sd_g ** 2 - sw2 * tb_nghich_k) if sw2 is not None else None\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-GOP-DF",
+      "chot": "[N-of-1] t gộp có m − 1 bậc tự do (Jiang 2025)",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "\"t\": t, \"df\": m - 1,",
+      "moi": "\"t\": t, \"df\": m,",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-SIGMA-HIEU",
+      "chot": "[N-of-1] σ = √(s_w²/2) — phương sai của hiệu một chu kỳ là 2σ²",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "\"sigma\": math.sqrt(sw2 / 2) if",
+      "moi": "\"sigma\": math.sqrt(sw2) if",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-GD-CHUAN-VI-PHAM",
+      "chot": "[N-of-1] Shapiro–Wilk bác bỏ ⇒ vi phạm (chặn), không xanh giả",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "        ra = [_kiem(\"n_cua_1\", \"chuan_tb_nguoi\", ten, \"vi_pham\",",
+      "moi": "        ra = [_kiem(\"n_cua_1\", \"chuan_tb_nguoi\", ten, \"dat\",",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-GD-MOT-CHU-KY",
+      "chot": "[N-of-1] có người chỉ 1 chu kỳ ⇒ báo thông tin, không «đạt»",
+      "tep": "tools/gia_dinh_mo_hinh.py",
+      "cu": "                    \"dat\" if not mot else \"thong_tin\",\n",
+      "moi": "                    \"dat\",\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G6-DUOI-HAI-COT",
+      "chot": "[N-of-1] G6 DỪNG khi dưới 2 cột chu kỳ theo vai ma trận (không đoán tên biến)",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "    cot = [*lan, kc] if kc else []\n    if len(cot) < 2:\n",
+      "moi": "    cot = [*lan, kc] if kc else []\n    if len(cot) < 1:\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G6-COT-VANG",
+      "chot": "[N-of-1] G6 DỪNG khi cột chu kỳ không có trong từ điển G5",
+      "tep": "tools/run_g6_auto.py",
+      "cu": "    vang = [b for b in cot if co and str(b).lower() not in co]\n    if vang:\n",
+      "moi": "    vang = [b for b in cot if co and str(b).lower() not in co]\n    if False:\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-KHUNG-DINH-TUYEN",
+      "chot": "[N-of-1] chương dự kiến kết quả dùng khuôn từng người + gộp + rừng",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "    if tk == \"rct\" and nc.bien_the == \"n_of_1\" and any(",
+      "moi": "    if False and tk == \"rct\" and nc.bien_the == \"n_of_1\" and any(",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-KHUNG-NEN-KHONG-NHOM",
+      "chot": "[N-of-1] Bảng đặc điểm nền không có cột nhóm phân bổ (CENT 15)",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "    if tk == \"rct\" and nc.bien_the == \"n_of_1\":\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-KHUNG-TAC-HAI-DIEU-KIEN",
+      "chot": "[N-of-1] tác hại theo từng điều kiện can thiệp (CENT 19)",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "    if nc.bien_the == \"n_of_1\":\n        # 11/12/2026 (YC-06, CENT 2015 mục 19)",
+      "moi": "    if False:\n        # 11/12/2026 (YC-06, CENT 2015 mục 19)",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-KHUNG-GIU-CHO",
+      "chot": "[N-of-1] hình rừng không có nhãn giữ chỗ «…» (K9)",
+      "tep": "tools/khung_bieu_bang.py",
+      "cu": "\"nhan\": [\"Người 1\", \"Người 2\", \"Người 3\", \"Gộp\"]",
+      "moi": "\"nhan\": [\"Người 1\", \"Người 2\", \"…\", \"Gộp\"]",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-SINH-CO-DO-DU",
+      "chot": "[N-of-1] bộ sinh: lỡ hẹn đo ⇒ cờ «đo đủ» = 0 cùng hai ô đo trống",
+      "tep": "tools/gia_lap_tron_vong.py",
+      "cu": "            r[cot_du[j]] = 0\n",
+      "moi": "            r[cot_du[j]] = 1\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-KB-NHANH-DO-DU",
+      "chot": "[N-of-1] kịch bản: lần đo chỉ hỏi khi cờ «đo đủ» = 1 (logic nhánh)",
+      "tep": "tools/gia_lap_bien_the_kho.py",
+      "cu": "\"meta_bien\": {c: {\"nhanh\": f\"[do_du_ck{j}] = '1'\"}",
+      "moi": "\"meta_bien\": {c: {\"nhanh\": \"\"}",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-DC-CONG-TOAN",
+      "chot": "[N-of-1] đề cương nộp giữ dấu «+» trong công thức phương sai cỡ mẫu",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "    (r\"(?<![\\d¹²³⁰-⁹)\\u0370-\\u03ff])(?<!_[a-z])(?<!_[a-z]{2})\\s\\+\\s(?![\\d\\u0370-\\u03ff])\", \" và \"),\n",
+      "moi": "    (r\"\\s\\+\\s\", \" và \"),\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-DC-GIA-DINH-CO-MAU",
+      "chot": "[N-of-1] đoạn cỡ mẫu nêu σ, ψ, hiệu, số chu kỳ và căn cứ (SPENT 14)",
+      "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
+      "cu": "    if str(bt.get(\"ma\") or \"\") != \"n_of_1\":\n        return []\n    cm = BTTK.khoi(n.meta)",
+      "moi": "    if str(bt.get(\"ma\") or \"\") == \"n_of_1\":\n        return []\n    cm = BTTK.khoi(n.meta)",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-SAP-QUAN-THE",
+      "chot": "[N-of-1] SAP G4: quần thể phân tích chính theo thứ tự đã phân bổ, không «ITT theo nhóm»",
+      "tep": "tools/bien_the_thiet_ke.py",
+      "cu": "            \"quan_the_phan_tich\": (\"Người có hiệu B − A",
+      "moi": "            \"quan_the_phan_tich_bo\": (\"Người có hiệu B − A",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-THEO-CHU-KY-N",
+      "chot": "[N-of-1] hiệu theo chu kỳ đếm n trên người có số đo của chu kỳ đó (CENT 17a.1)",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "\"n\": len(v), \"tb\": tb_j",
+      "moi": "\"n\": len(hang), \"tb\": tb_j",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-TUONG-QUAN-TRONG-NGUOI",
+      "chot": "[N-of-1] tương quan trong người = ψ² / (ψ² + s_w²) (CENT 18)",
+      "tep": "tools/mo_hinh_n_cua_1.py",
+      "cu": "(psi2 / (psi2 + sw2)) if psi2",
+      "moi": "(psi2 / (psi2 + sw2 / 2)) if psi2",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-SO-DO-NGUNG-SAU",
+      "chot": "[N-of-1] sổ sàng lọc tách hộp ngừng ở các chu kỳ sau (CENT 13c — chu kỳ xảy ra)",
+      "tep": "tools/ve_bieu_do.py",
+      "cu": "    (\"Ngừng ở các chu kỳ sau, trước khi hoàn thành mọi chu kỳ đã định\", \"loai\", \"\", _LY_DO_NGUNG_N1),\n",
+      "moi": "    # đột biến: bỏ hộp ngừng ở các chu kỳ sau\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-HOP-THEO-VI-TRI",
+      "chot": "[N-of-1] G7 chỉ nhận sổ đúng mẫu (hộp ngừng chu kỳ đầu đúng vị trí)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": " and \"chu kỳ đầu tiên\" in loai[2][\"buoc\"].casefold()",
+      "moi": " and True",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-CONSORT-BIEN-THE",
+      "chot": "[N-of-1] CONSORT 22a/25 chấm theo đơn vị cả loạt khi khai n_of_1 (CENT 13a.2, 15)",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "    \"n_of_1\": {\n        \"22a\":",
+      "moi": "    \"n_of_1_bo\": {\n        \"22a\":",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-CONSORT-25-KHONG-LONG",
+      "chot": "[N-of-1] 25 không đạt giả bằng câu chung «mọi người tham gia»",
+      "tep": "tools/tieu_chi_ban_thao.py",
+      "cu": "_DON_VI_N1_NEN = r\"người tham gia (của )?(cả )?loạt",
+      "moi": "_DON_VI_N1_NEN = r\"mọi người tham gia|người tham gia (của )?(cả )?loạt",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-G6-BO-VE-TUONG-QUAN",
+      "chot": "[N-of-1] tóm tắt G6 cũ không có tương quan ⇒ bỏ vế, không in ô «G6 không ghi»",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "if ps.get(\"tuong_quan_trong_nguoi\") is not None else \"\")",
+      "moi": "if True else \"\")",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-NHAN-CHINH",
+      "chot": "[N-of-1] nhãn phân tích chính chỉ khi cùng cột chu kỳ và cùng lọc với đặc tả vai «chinh»",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        return \"n_cua_1\" if cung else None\n",
+      "moi": "        return \"n_cua_1\"\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-LOC-DA-CHAY",
+      "chot": "[N-of-1] quần thể lọc chỉ từ lượt độ nhạy đã chạy trọn (DA_CHAY)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "a.get(\"vai\") == \"do_nhay\" and a.get(\"trang_thai\") == \"DA_CHAY\"",
+      "moi": "a.get(\"vai\") == \"do_nhay\"",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-CHU-DE-BO-DUOI",
+      "chot": "[N-of-1] câu Background bỏ đuôi «: <thiết kế>» khỏi chủ đề lâm sàng",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    return _DUOI_THIET_KE_CHU_DE_RE.sub(\"\", t).strip() or t\n",
+      "moi": "    return t\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-BANG1-CUNG-QUAN-THE",
+      "chot": "[N-of-1] Bảng 1 cùng quần thể với phân tích chính (đủ hiệu ở mọi chu kỳ)",
+      "tep": "tools/phan_tich_thiet_ke_dac_thu.py",
+      "cu": "        elif loai == \"n_cua_1\":  # 11/12/2026 (YC-06): cùng quần thể",
+      "moi": "        elif False:  # 11/12/2026 (YC-06): cùng quần thể",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-TEN-BANG1",
+      "chot": "[N-of-1] tên Bảng 1 theo sổ biến thể (người tham gia loạt — CONSORT 25 theo CENT)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "    return BTTK.ban_thao_g7(_doc_meta_g7(out_dir), \"tieu_de_bang1\")\n",
+      "moi": "    return None\n",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-THU-TU-KHONG-CHO-G10",
+      "chot": "[N-of-1] dòng thứ tự ngẫu nhiên lấy khối biến thể G1, không chờ đặc tả G10",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "\"; \".join(_ha_dau(x) for x in (c(\"thu_tu_ngau_nhien\"), kieu) if x),",
+      "moi": "\"; \".join(_ha_dau(x) for x in (c(\"thu_tu_ngau_nhien\"), kieu) if x) if kieu else \"\",",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-CENT-2A2-LY-DO-TRUOC",
+      "chot": "[N-of-1] CENT 2a.2 nhận lý do đứng trước kết luận «nên chọn … N-of-1»",
+      "tep": "tools/tieu_chi_chuan_de_cuong.py",
+      "cu": "             r\"|(từng người|cá thể|cá nhân|bệnh mạn( tính)?[^.]{0,40}ổn định)",
+      "moi": "             r\"|(KHONG_KHOP_DOT_BIEN|bệnh mạn( tính)?[^.]{0,40}ổn định_KHONG)",
+      "test": "tests/test_mo_hinh_n_cua_1_20261211.py"
+    },
+    {
+      "ma": "N1-G7-CUM-PHUONG-PHAP",
+      "chot": "[G7] Phương pháp tự nêu «thử nghiệm ngẫu nhiên theo cụm» khi G3 tính cỡ mẫu theo cụm (K18 nhận phần mở rộng cụm, không dựa vào đuôi tên đề tài)",
+      "tep": "tools/run_g7_auto.py",
+      "cu": "        \"*Đơn vị phân bổ ngẫu nhiên:* cụm — thử nghiệm ngẫu nhiên theo cụm (cỡ mẫu G3 tính theo cụm).  \", \"\",\n",
+      "moi": "        \"\",\n",
+      "test": "tests/test_g7_bien_the_k18_20261122.py"
+    }
+  ]
+}

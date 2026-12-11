@@ -2376,7 +2376,11 @@ N_OF_1 = r"N[\s-]?of[\s-]?1"
 CHUOI_N1 = (r"(chuỗi|loạt) (các )?thử nghiệm N[\s-]?of[\s-]?1|series of N[\s-]?of[\s-]?1|(gộp|tổng hợp)[^.]{0,80}(các "
             r")?thử nghiệm N[\s-]?of[\s-]?1")
 _LY_DO_N1 = (r"(" + N_OF_1 + r")[^.]{0,240}(vì|do|nhằm|để|cho phép|phù hợp)[^.]{0,200}(đáp ứng|khác (biệt|nhau)|cá thể|"
-             r"từng người|cá nhân)|(đáp ứng[^.]{0,80}khác (nhau|biệt)|cá thể hoá)[^.]{0,240}(" + N_OF_1 + ")")
+             r"từng người|cá nhân)|(đáp ứng[^.]{0,80}khác (nhau|biệt)|cá thể hoá)[^.]{0,240}(" + N_OF_1 + ")"
+             # 11/12/2026 (YC-06, trọn vòng 9): lý do đứng TRƯỚC kết luận «… nên chọn loạt thử nghiệm N-of-1» (câu G1
+             # `design_rationale`) — trước đó chỉ khớp câu mục tiêu «N-of-1 … nhằm ước lượng hiệu của từng người»
+             r"|(từng người|cá thể|cá nhân|bệnh mạn( tính)?[^.]{0,40}ổn định)[^.]{0,300}\b(nên|vì vậy|do đó|vì thế)\s+"
+             r"(chọn|dùng|sử dụng|áp dụng)[^.]{0,40}(" + N_OF_1 + ")")
 _SO_GIAI_DOAN_N1 = r"(\d+|hai|ba|bốn|năm|sáu|tám) (chu kỳ|cặp giai đoạn|giai đoạn)"
 _DO_DAI_GIAI_DOAN_N1 = (r"(mỗi|từng) (giai đoạn|chu kỳ|kỳ điều trị)[^.]{0,80}\d+\s*(ngày|tuần|tháng)|\d+\s*(ngày|tuần|"
                         r"tháng)\s*(mỗi|cho mỗi|một) (giai đoạn|chu kỳ)|(giai đoạn|chu kỳ) (kéo dài|dài)\s*\d+\s*(ngày|"
@@ -2579,6 +2583,24 @@ _SPENT: Dict[str, tuple] = {
 }
 
 TQ_PHAM_VI = r"tổng quan phạm vi|scoping review|tổng quan định phạm vi"
+#: (11/12/2026, YC-06 — trọn vòng tổng quan phạm vi) Mục của chuẩn mã chuỗi KHÔNG áp dụng cho một biến thể, theo chính
+#: bảng của chuẩn biến thể: PRISMA-ScR 2018 (Tricco 2018, PMID 30178033) bỏ năm mục PRISMA về thước đo tổng hợp (13),
+#: sai lệch xuyên nghiên cứu (15, 22) và phân tích bổ sung (16, 23), thay mục nguy cơ sai lệch từng nghiên cứu (12) bằng
+#: mục 12 «đánh giá phê bình từng nguồn (tuỳ chọn)» và viết lại mục tổng hợp (14) thành «cách xử lý và tóm tắt dữ liệu
+#: đã lập bản đồ». Đề cương tổng quan phạm vi vì vậy không có tiêu chí gộp định lượng (PRISMA-P 15a), thước đo gộp và I²
+#: (15b), phân tích bổ sung (15c), sai lệch xuyên nghiên cứu (16) hay chấm mức chắc chắn của tập chứng cứ (17); đòi các
+#: mục đó là đòi đề cương viết phép gộp mà thiết kế không làm. Cách tóm tắt dữ liệu vẫn đo ở PRISMA-P 15d và PRISMA-ScR
+#: 14; đánh giá phê bình ở PRISMA-ScR 12. Áp ở `kiem_chuan_de_cuong_theo_muc.doi_chieu` (đề cương) và
+#: `tieu_chi_ban_thao.doi_chieu_giao_thuc` (bài báo giao thức) theo mã biến thể đã khai ở study_meta.
+KHONG_AP_DUNG_THEO_BIEN_THE: Dict[Tuple[str, str], Dict[str, str]] = {
+    ("PRISMA-P 2015", "scoping_review"): {
+        "14": "thay bằng PRISMA-ScR mục 12 (đánh giá phê bình từng nguồn — tuỳ chọn)",
+        "15a": "tổng quan phạm vi không tổng hợp định lượng (PRISMA-ScR mục 14: tóm tắt dữ liệu đã lập bản đồ)",
+        "15b": "PRISMA-ScR bỏ mục thước đo tổng hợp — tổng quan phạm vi không ước lượng hiệu ứng",
+        "15c": "PRISMA-ScR bỏ mục phân tích bổ sung",
+        "16": "PRISMA-ScR bỏ mục sai lệch xuyên nghiên cứu",
+        "17": "tổng quan phạm vi không có ước lượng hiệu ứng để chấm mức chắc chắn của tập chứng cứ"},
+}
 _PRISMA_SCR_CHU_DE = {
     "1": "Title", "2": "Structured summary", "3": "Rationale", "4": "Objectives", "10": "Data charting process",
     "12": "Critical appraisal of individual sources of evidence (optional)", "14": "Synthesis of results",
