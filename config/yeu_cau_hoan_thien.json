@@ -627,16 +627,26 @@
      ]
     },
     {
+     "loai": "ham_ast",
+     "tep": "tools/verify_personal_production_hardening.py",
+     "ham": [
+      "_dangerous_feature_flags_disabled",
+      "_load_feature_flags_module"
+     ]
+    },
+    {
      "loai": "ton_tai",
      "tep": [
       "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py",
       "tests/test_v7_co_va_xac_nhan_nghiem_20261211.py",
-      "config/dot_bien/ba-lop-khoa-20261211.json"
+      "config/dot_bien/ba-lop-khoa-20261211.json",
+      "tests/test_verify_pph_co_nguy_hiem_20261211.py",
+      "config/dot_bien/co-nguy-hiem-p7-20261211.json"
      ]
     }
    ],
-   "lenh": "python3 tools/khoa_de_tai.py --study <mã> · python3 tools/khoa_he_thong.py nam-truc-rieng --json · python3 tools/kiem_dot_bien_dinh_ky.py --chi KHOA-PT-BO-DIEU-KIEN,CO-V7-EP-KIEU-LONG,PE-XAC-NHAN-LONG,KH-CO-RUI-RO-BO-PHEP-DO,KH-VUNG-APP-CORE",
-   "gioi_han": "11/12/2026: (1) khoá hệ thống CHƯA có phiên bản nào được ghi (config/khoa_he_thong.json vắng) — chỉ nói «hệ thống đã khoá» sau khi bác sĩ ghi trên máy; (2) biên bản khoá cổng/khoá đề tài nằm ở qms/ (gitignored) trên máy bác sĩ; (3) sửa ĐỒNG THỜI bộ dữ liệu khoá + manifest + mọi tóm tắt G6 cho khớp nhau chỉ làm biên bản khoá đề tài LỖI THỜI (hiện ra, không đỏ) — chống triệt để cần vết kiểm toán cho chính thao tác khoá dữ liệu; (4) cờ v7_research_official_analysis chưa nối vào đường phân tích nghiên cứu (đường này dựa chốt data lock của gate_contract)."
+   "lenh": "python3 tools/khoa_de_tai.py --study <mã> · python3 tools/khoa_he_thong.py nam-truc-rieng --json · python3 tools/kiem_dot_bien_dinh_ky.py --chi KHOA-PT-BO-DIEU-KIEN,CO-V7-EP-KIEU-LONG,PE-XAC-NHAN-LONG,KH-CO-RUI-RO-BO-PHEP-DO,KH-VUNG-APP-CORE,P7-CO-BO-HIGH-RISK,P7-CO-MAC-DINH-LONG",
+   "gioi_han": "11/12/2026: (1) khoá hệ thống CHƯA có phiên bản nào được ghi (config/khoa_he_thong.json vắng) — chỉ nói «hệ thống đã khoá» sau khi bác sĩ ghi trên máy; (2) biên bản khoá cổng/khoá đề tài nằm ở qms/ (gitignored) trên máy bác sĩ; (3) sửa ĐỒNG THỜI bộ dữ liệu khoá + manifest + mọi tóm tắt G6 cho khớp nhau chỉ làm biên bản khoá đề tài LỖI THỜI (hiện ra, không đỏ) — chống triệt để cần vết kiểm toán cho chính thao tác khoá dữ liệu; (4) cờ v7_research_official_analysis chưa nối vào đường phân tích nghiên cứu (đường này dựa chốt data lock của gate_contract) — rà 11/12/2026: chay_sap_g6/run_stats_analysis đã từ chối khi dữ liệu chưa khoá G5, đặc tả SAP chưa duyệt hoặc sổ cái G4 không khớp; nối cờ đang mặc định tắt vào đây sẽ chặn mọi phân tích chính thức đang chạy, nên giữ nguyên chờ bác sĩ quyết định. (5) P7 của verify_personal_production_hardening từng dò cờ bằng regex và chỉ xét 5 cờ; từ 11/12/2026 đo giá trị thật trên hợp 5 cờ + HIGH_RISK_FEATURE_FLAGS."
   }
  ],
  "engine": [
