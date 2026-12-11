@@ -8,6 +8,10 @@ name: dot-bien-dinh-ky
 # Chia sổ thành 4 mảnh chạy song song theo tệp test (tools/chia_manh_dot_bien.py: hợp các mảnh = cả sổ, mảnh rỗng ⇒
 # ĐỎ). Số mảnh lấy từ chính ma trận (strategy.job-total) nên thêm/bớt mảnh không thể bỏ sót phần nào của sổ. Job
 # «dot-bien» gom kết quả: một mảnh đỏ/huỷ/bỏ qua ⇒ ĐỎ.
+#
+# 11/12/2026 — sổ lên ~3660 mã (~220 phút CI): bốn mảnh BẰNG NHAU VỀ SỐ (918 mã) lệch nhau về giờ, mảnh 3 của PR #605
+# (head d075d7af) bị HUỶ ở phút 60 khi mới chạy 708/918 (không đột biến nào sống sót). Chia SÁU mảnh, cân theo GIỜ
+# đo trên CI (config/dot_bien_thoi_gian.json — trung vị giây/đột biến từng tệp test): dự báo ~34 phút/mảnh.
 
 on:
   schedule:
@@ -19,6 +23,7 @@ on:
       - "config/dot_bien/**"   # 08/12/2026: mảnh sổ — mỗi PR một tệp, hết xung đột dây chuyền ở tệp gốc
       - "tools/kiem_dot_bien_dinh_ky.py"
       - "tools/chia_manh_dot_bien.py"
+      - "config/dot_bien_thoi_gian.json"
       - ".github/workflows/dot-bien-dinh-ky.yml"
 
 permissions:
@@ -30,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        manh: [1, 2, 3, 4]
+        manh: [1, 2, 3, 4, 5, 6]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

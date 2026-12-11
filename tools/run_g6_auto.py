@@ -1191,6 +1191,14 @@ def _dac_thu(v: dict) -> Optional[dict]:
                 "bien": (f"{v.get('outcome')} ~ {v.get('exposure')}"
                          + "".join(f" + {h}" for h in v.get("covariates") or [])
                          + (f" + offset(log({tg}))" if tg else ""))}
+    if v.get("mr"):  # 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel hai mẫu)
+        return {"nhan": "ngẫu nhiên Mendel hai mẫu — IVW trên thống kê tóm tắt",
+                "phuong_phap": ("IVW tác động ngẫu nhiên nhân tính (phân tích chính — Burgess 2013); MR-Egger và trung vị "
+                                "có trọng số (bootstrap) là độ nhạy (Bowden 2015, 2016); F từng SNP, Q Cochran/Rücker, "
+                                "I²GX đánh giá giả định biến công cụ"),
+                "thu_vien": "stats",
+                "bien": (f"{v.get('mr_beta_y')} (SE {v.get('mr_se_y')}) ~ {v.get('mr_beta_x')} (SE {v.get('mr_se_x')}); "
+                         f"mỗi dòng một SNP `{v.get('mr_snp')}`")}
     if v.get("mot_nhanh"):  # 08/12/2026 (việc 3 — trọn vòng thử nghiệm một nhánh)
         tk = v.get("mn_thiet_ke")
         return {"nhan": "thử nghiệm một nhánh — tỷ lệ đáp ứng so với p0",
@@ -1349,7 +1357,7 @@ def ap_canh_tranh(v: dict) -> Optional[str]:
 
 
 def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = False, do_lap: bool = False,
-                    dong_thuan: bool = False, mot_nhanh: bool = False) -> str:
+                    dong_thuan: bool = False, mot_nhanh: bool = False, mr: bool = False) -> str:
     """Nhãn hiệp biến trong script/A7 (16/11/2026): tổng hợp cấp nghiên cứu và định tính KHÔNG có hiệp biến cấp cá
     nhân — ghi «không áp dụng» thay ô «[xem SAP §5]» (G6-AUTO-07 từng đếm là tham số chờ điền).
 
@@ -1366,6 +1374,9 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
         return "Không áp dụng — mô hình đo lặp nhóm × thời gian (lần đo nền là một lần đo trong mô hình; SAP §4)"
     if dong_thuan:  # 06/12/2026 (trọn vòng M5): Bland–Altman/ICC trên cặp đo cùng người — không mô hình hiệu chỉnh
         return "Không áp dụng — đồng thuận hai phương pháp đo trên cùng người (Bland–Altman + ICC; SAP §4 không hiệu chỉnh)"
+    if mr:  # 10/12/2026 (YC-06): ngẫu nhiên Mendel — đơn vị phân tích là SNP, không có hiệp biến cấp cá nhân
+        return ("Không áp dụng — ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt (mỗi dòng một SNP; hiệu chỉnh đã nằm "
+                "trong GWAS gốc)")
     if mot_nhanh:  # 08/12/2026 (việc 3): một nhánh — tỷ lệ đáp ứng so với p0 định trước, không có nhóm so sánh
         return "Không áp dụng — thử nghiệm một nhánh (tỷ lệ đáp ứng so với p0 định trước; SAP §4 không hiệu chỉnh)"
     if design_code == "sr_ma":
@@ -1379,7 +1390,7 @@ def _nhan_hiep_bien(covars, design_code: str, its: bool = False, paired: bool = 
 def _nhan_hiep_bien_v(covars, design_code: str, v) -> str:
     """`_nhan_hiep_bien` với cờ thiết kế đặc thù lấy từ dict biến `v` (một chỗ cho script R, Python, A7, bản in)."""
     return _nhan_hiep_bien(covars, design_code, bool(v.get("its")), bool(v.get("paired")), bool(v.get("do_lap")),
-                           bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")))
+                           bool(v.get("dong_thuan")), bool(v.get("mot_nhanh")), bool(v.get("mr")))
 
 
 #: Kiểu trường REDCap ⇒ biến PHÂN LOẠI trong R (factor theo mức có trong dữ liệu — không cứng nhãn/mã của một đề tài).
@@ -3955,6 +3966,26 @@ def _bang_dong_thuan(v: dict) -> list:
     ]
 
 
+def _bang_mr(v: dict) -> list:
+    """10/12/2026 (YC-06): bảng khung A7 của ngẫu nhiên Mendel hai mẫu — cùng phân tích với 03_analysis.R thật."""
+    return [
+        ("Bảng 2 — Độ mạnh biến công cụ và giả định (SAP §4, §8)", [
+            ("Chỉ số", "Giá trị", "Ngưỡng", "Nguồn"),
+            ("Số SNP phân tích", "[chạy 03_analysis.R]", "—", "luồng chọn SNP (STROBE-MR 4c)"),
+            ("F trung bình / F thấp nhất", "[chạy]", "≥ 10 (quy ước)", "chệch công cụ yếu — Burgess & Thompson 2011"),
+            ("Q Cochran (IVW) · p · I²", "[chạy]", "—", "không đồng nhất giữa tỷ số Wald"),
+            ("Hệ số chặn MR-Egger · p", "[chạy]", "p ≥ 0,05", "đa hiệu có hướng (Bowden 2015)"),
+            ("I²GX", "[chạy]", "≥ 0,9", "giả định NOME (Bowden 2016)"),
+        ]),
+        ("Bảng 3 — Ước lượng nhân quả trên mỗi đơn vị phơi nhiễm (SAP §4)", [
+            ("Phương pháp", "β", "95%CI", "p"),
+            ("IVW tác động ngẫu nhiên nhân tính — ước lượng CHÍNH", "[chạy 03_analysis.R]", "[chạy]", "[chạy]"),
+            ("MR-Egger (độ dốc)", "[chạy]", "[chạy] (t, J − 2 bậc tự do)", "[chạy]"),
+            ("Trung vị có trọng số", "[chạy chay_sap_g6]", "[chạy] (bootstrap)", "[chạy]"),
+        ]),
+    ]
+
+
 def _bang_mot_nhanh(v: dict) -> list:
     """08/12/2026 (việc 3): bảng khung A7 của thử nghiệm một nhánh — cùng phân tích với 03_analysis.R thật."""
     y, p0, tk = v.get("outcome") or "đáp ứng", v.get("mn_p0"), v.get("mn_thiet_ke")
@@ -4164,6 +4195,12 @@ def _dong_bien_a7(v: dict, exposure, outcome, time_col) -> list:
                 "«phep_do_so_sanh») |",
                 f"| Ngưỡng chấp nhận Δ | {v.get('dt_nguong') if v.get('dt_nguong') is not None else '—'} | "
                 "gate_params.G1.bien_the_thiet_ke.co_mau.tham_so.nguong_lam_sang (định trước) |"]
+    if v.get("mr"):  # 10/12/2026 (YC-06): năm cột thống kê tóm tắt theo vai ma trận (ap_mr)
+        return [f"| Kết cục chính — β SNP–kết cục | `{v.get('mr_beta_y')}` (SE `{v.get('mr_se_y')}`) | Ma trận, vai "
+                "«ket_cuc_chinh» + «sai_so_ket_cuc» |",
+                f"| Phơi nhiễm — β SNP–phơi nhiễm | `{v.get('mr_beta_x')}` (SE `{v.get('mr_se_x')}`) | Ma trận, vai "
+                "«phoi_nhiem» + «sai_so_phoi_nhiem» |",
+                f"| Mã biến thể di truyền | `{v.get('mr_snp')}` | Ma trận, vai «ma_bien_the» (mỗi dòng một SNP, không trùng) |"]
     if v.get("mot_nhanh"):  # 08/12/2026 (việc 3): kết cục đáp ứng + giai đoạn tuyển theo ma trận (ap_mot_nhanh)
         tk = v.get("mn_thiet_ke")
         return [f"| Kết cục chính — đáp ứng | `{outcome}` | 1 = đáp ứng, 0 = không (ITT — ma trận, vai «ket_cuc_chinh») |",
@@ -4235,6 +4272,8 @@ def generate_artifact(study, topic, design_code, reporting_std,
         tables = _bang_dong_thuan(v)
     elif v.get("mot_nhanh"):  # 08/12/2026 (việc 3): SAP §4 khoá một nhánh — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = _bang_mot_nhanh(v)
+    elif v.get("mr"):  # 10/12/2026 (YC-06): SAP §4 khoá ngẫu nhiên Mendel — cùng cờ với R_ANALYSIS_MAP_FUNC
+        tables = _bang_mr(v)
     elif v.get("its"):  # 04/12/2026: SAP §4 khoá hồi quy phân đoạn — cùng cờ với R_ANALYSIS_MAP_FUNC
         tables = TABLE_SHELLS_ITS
     elif outcome_ordinal:
@@ -4322,6 +4361,9 @@ def generate_artifact(study, topic, design_code, reporting_std,
     elif v.get("mot_nhanh"):  # 08/12/2026 (việc 3): cùng cờ với R_ANALYSIS_MAP_FUNC
         analysis_name = (f"Thử nghiệm một nhánh — {dac_thu['phuong_phap']}; ước lượng chính là tỷ lệ đáp ứng kèm KTC "
                          "90%")
+    elif v.get("mr"):  # 10/12/2026 (YC-06): cùng cờ với R_ANALYSIS_MAP_FUNC
+        analysis_name = (f"Ngẫu nhiên Mendel hai mẫu — {dac_thu['phuong_phap']}; ước lượng chính là hiệu ứng nhân quả "
+                         "IVW trên mỗi đơn vị phơi nhiễm")
 
     lines = [
         "# A7 — R ANALYSIS SCRIPTS + PYTHON CLI + SAP THỰC THI (DRAFT — SKELETON)",
@@ -4725,7 +4767,13 @@ def main():
                       and "mot_nhanh" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or []))
     if v["mot_nhanh"]:
         v["mo_ta_ty_le"] = False
-    if (v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or v["mot_nhanh"]
+    # 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel hai mẫu): SAP §4 khoá họ «mr» (độc quyền của hợp đồng SAP) ⇒
+    # 03_analysis.R gọi mr_hai_mau() (hàm ở 00_setup.R) trên năm cột thống kê tóm tắt theo vai ma trận (ap_mr). Không
+    # bản vá này khuôn theo mã chuỗi cắt ngang sinh ước lượng tỷ lệ trên β SNP–kết cục — vô nghĩa với dữ liệu tóm tắt.
+    v["mr"] = not _loi_hd_pls and "mr" in (HD.truong(_hd_pls, "phan_tich_chinh", "ho_mo_hinh") or [])
+    if v["mr"]:
+        v["mo_ta_ty_le"] = False
+    if (v["mo_ta_ty_le"] or v["pls_sem"] or v["paired"] or v["dong_thuan"] or v["mot_nhanh"] or v["mr"]
             or design_code in ("sr_ma", "qualitative")):
         v["detection_log"] = [(("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (trước–sau ghép cặp — mỗi người là "
                                 "đối chứng của chính mình)") if v["paired"] else
@@ -4733,6 +4781,8 @@ def main():
                                 "người được đo bằng cả hai)") if v["dong_thuan"] else
                                ("ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (thử nghiệm một nhánh — mọi người "
                                 "nhận cùng can thiệp, so với p0 định trước)") if v["mot_nhanh"] else
+                               ("ℹ️  Đơn vị phân tích là biến thể di truyền (ngẫu nhiên Mendel hai mẫu trên thống kê "
+                                "tóm tắt) — không có người tham gia trong dữ liệu") if v["mr"] else
                                "ℹ️  Thiết kế không có biến phơi nhiễm cấp cá nhân (mô tả/tổng hợp/định tính)"
                                if str(d).lstrip("⚠️ ").startswith("Không tự phát hiện exposure ") else d)
                               for d in v.get("detection_log") or []]
@@ -4784,6 +4834,8 @@ def main():
         _ly_do_vai_tro = ap_dong_thuan(v, _study_meta_g6(out))
     if not _ly_do_vai_tro and v.get("mot_nhanh"):
         _ly_do_vai_tro = ap_mot_nhanh(v, _study_meta_g6(out))
+    if not _ly_do_vai_tro and v.get("mr"):
+        _ly_do_vai_tro = ap_mr(v)
     if not _ly_do_vai_tro:  # 06/12/2026: cột biến cố Cox theo ma trận (vai «su_kien») — không lấy biến thời gian
         _ly_do_vai_tro = ap_su_kien_cox(v, design_code, effect_type)
     if _ly_do_vai_tro:
@@ -4910,6 +4962,10 @@ def main():
             sps, cb_sps = {}, ["thử nghiệm một nhánh: cú pháp SPSS (AGGREGATE số đáp ứng, CDF.BINOM/PDF.BINOM cho p theo "
                                "thứ tự giai đoạn, IDF.BETA cho Clopper–Pearson, chia đôi cho KTC/trung vị) do chay_sap_g6 "
                                "--kiem-cheo sinh theo đặc tả SAP — không có bản xem trước theo mô hình hồi quy"]
+        elif v.get("mr"):  # 10/12/2026 (YC-06): ngẫu nhiên Mendel — cú pháp SPSS do kiểm chéo sinh theo đặc tả
+            sps, cb_sps = {}, ["ngẫu nhiên Mendel hai mẫu: cú pháp SPSS (AGGREGATE dạng đóng của IVW, Q, MR-Egger có trọng "
+                               "số; SORT + CSUM cho trung vị có trọng số) do chay_sap_g6 --kiem-cheo sinh theo đặc tả SAP "
+                               "— không có bản xem trước theo mô hình hồi quy"]
         elif v.get("paired"):  # 05/12/2026: bản xem trước theo mô hình hồi quy không có cho ghép cặp — không sinh sai
             sps, cb_sps = {}, ["trước–sau ghép cặp: cú pháp SPSS (McNemar / T-TEST PAIRS) do chay_sap_g6 --kiem-cheo sinh "
                                "theo đặc tả SAP, không có bản xem trước theo mô hình hồi quy"]
@@ -5004,6 +5060,10 @@ def main():
             "mn_p0":           v.get("mn_p0"),
             "mn_thiet_ke":     v.get("mn_thiet_ke"),
             "mn_giai_doan":    v.get("mn_giai_doan"),
+            # 10/12/2026 (YC-06): ngẫu nhiên Mendel — năm cột theo vai ma trận
+            "mr":              bool(v.get("mr")),
+            "mr_cot":          ({k: v.get(f"mr_{k}") for k in ("snp", "beta_x", "se_x", "beta_y", "se_y")}
+                                if v.get("mr") else None),
         },
         "scripts_generated": generated_paths,
         "n_scripts":         len(generated_paths),
@@ -5227,6 +5287,63 @@ def ap_mot_nhanh(v: dict, meta: Optional[dict] = None) -> Optional[str]:
     return None
 
 
+def ap_mr(v: dict) -> Optional[str]:
+    """10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel hai mẫu): SAP §4 khoá họ «mr» ⇒ năm cột thống kê tóm tắt THEO
+    VAI MA TRẬN: β SNP–kết cục = kết cục chính, β SNP–phơi nhiễm = phơi nhiễm, «sai_so_ket_cuc», «sai_so_phoi_nhiem»,
+    «ma_bien_the». G6 không đoán theo tên biến; thiếu vai nào ⇒ DỪNG kèm việc tiếp. Trả lý do DỪNG; None khi đi tiếp."""
+    vt = v.get("vai_tro_ma_tran") or {}
+    cot = {"snp": vt.get("ma_bien_the"), "beta_x": (vt.get("phoi_nhiem") or [None])[0], "se_x": vt.get("sai_so_phoi_nhiem"),
+           "beta_y": vt.get("ket_cuc") or v.get("outcome"), "se_y": vt.get("sai_so_ket_cuc")}
+    thieu = [k for k, b in cot.items() if not b]
+    if thieu:
+        return ("ngẫu nhiên Mendel hai mẫu cần đủ năm cột theo vai ma trận mục tiêu–biến (ket_cuc_chinh = β SNP–kết cục, "
+                "sai_so_ket_cuc, phoi_nhiem = β SNP–phơi nhiễm, sai_so_phoi_nhiem, ma_bien_the) — đang thiếu "
+                f"{', '.join(thieu)}; G6 không đoán theo tên biến. Việc tiếp: agent bien-so-nghien-cuu thêm vai rồi chạy "
+                "python tools/ma_tran_muc_tieu_bien.py kiem")
+    co = {str(x).lower() for x in v.get("all_vars") or []}
+    vang = [b for b in cot.values() if co and str(b).lower() not in co]
+    if vang:
+        return f"cột ngẫu nhiên Mendel KHÔNG có trong từ điển G5: {', '.join(vang)}"
+    for k, b in cot.items():
+        v[f"mr_{k}"] = b
+    v["outcome"], v["exposure"], v["covariates"] = cot["beta_y"], cot["beta_x"], []
+    v.setdefault("detection_log", []).append(
+        f"✅ Ngẫu nhiên Mendel THEO MA TRẬN: β_Y `{cot['beta_y']}` (SE `{cot['se_y']}`), β_X `{cot['beta_x']}` (SE "
+        f"`{cot['se_x']}`), mã SNP `{cot['snp']}`")
+    return None
+
+
+#: 10/12/2026 (YC-06): hàm MR hai mẫu nạp ở 00_setup.R khi SAP §4 khoá họ «mr» — CÙNG công thức với bộ máy G6
+#: (`mo_hinh_mr.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_mr.kich_ban_r`): IVW = lm(β_Y ~ β_X − 1, trọng số SE_Y⁻²),
+#: SE nhân với max(1, σ) (tác động ngẫu nhiên nhân tính — Burgess 2013); MR-Egger trên dữ liệu định hướng β_X > 0 (t,
+#: J − 2 bậc tự do — Bowden 2015); trung vị có trọng số nội suy (Bowden 2016), SE bootstrap tham số. Đặt ở 00_setup.R để
+#: dòng mô hình chính của 03_analysis.R là lời gọi `mr_hai_mau(` (G6-AUTO-09 đối chiếu họ «mr»).
+HAM_R_MR = """\
+# ---- Ngẫu nhiên Mendel hai mẫu (SAP §4 họ «mr») — cùng công thức bộ máy G6 (mo_hinh_mr.py) và kiểm chéo R ----
+mr_hai_mau <- function(df, snp, bx, sx, by, sy, so_lan = 1000, hat_giong = 20261210) {
+  d <- df[stats::complete.cases(df[, c(snp, bx, sx, by, sy)]), c(snp, bx, sx, by, sy)]   # mỗi dòng một SNP
+  bx <- as.numeric(d[[bx]]); sx <- as.numeric(d[[sx]]); by <- as.numeric(d[[by]]); sy <- as.numeric(d[[sy]])
+  j <- length(bx); z <- stats::qnorm(0.975)
+  m <- stats::lm(by ~ bx - 1, weights = sy^-2); s <- summary(m)
+  b <- unname(stats::coef(m)[1]); se_cd <- s$coefficients[1, 2] / s$sigma; se <- se_cd * max(1, s$sigma)
+  q <- sum((by - b * bx)^2 / sy^2)
+  dau <- sign(bx); x <- abs(bx); y <- by * dau
+  me <- stats::lm(y ~ x, weights = sy^-2); se_ <- summary(me)$coefficients; sg <- summary(me)$sigma
+  t_ <- stats::qt(0.975, j - 2)
+  eg <- c(doc = se_[2, 1], se = se_[2, 2] / min(1, sg), chan = se_[1, 1], se_chan = se_[1, 2] / min(1, sg))
+  wm <- function(bx, by, sy) { r <- by / bx; w <- (bx / sy)^2; o <- order(r); r <- r[o]; w <- w[o] / sum(w[o])
+    c_ <- cumsum(w) - 0.5 * w; k <- max(which(c_ < 0.5)); r[k] + (r[k + 1] - r[k]) * (0.5 - c_[k]) / (c_[k + 1] - c_[k]) }
+  set.seed(hat_giong)
+  bt <- replicate(so_lan, wm(stats::rnorm(j, bx, sx), stats::rnorm(j, by, sy), sy))
+  list(n_snp = j, ivw = c(beta = b, se = se, ci_lo = b - z * se, ci_hi = b + z * se, p = 2 * stats::pnorm(-abs(b / se))),
+       q = q, p_q = stats::pchisq(q, j - 1, lower.tail = FALSE),
+       egger = c(eg, ci_lo = eg[["doc"]] - t_ * eg[["se"]], ci_hi = eg[["doc"]] + t_ * eg[["se"]],
+                 p_chan = 2 * stats::pt(-abs(eg[["chan"]] / eg[["se_chan"]]), j - 2)),
+       trung_vi = c(beta = wm(bx, by, sy), se = stats::sd(bt)), f = (bx / sx)^2)
+}
+"""
+
+
 #: 08/12/2026 (việc 3): hàm một nhánh nạp ở 00_setup.R khi SAP §4 khoá họ «mot_nhanh» — CÙNG công thức với bộ máy G6
 #: (`mo_hinh_mot_nhanh.phan_tich`) và kịch bản kiểm chéo (`mo_hinh_mot_nhanh.kich_ban_r`): một giai đoạn ⇒ nhị thức
 #: chính xác một phía + Clopper–Pearson; hai giai đoạn Simon ⇒ p theo thứ tự giai đoạn (Koyama & Chen 2008, phương
@@ -5293,6 +5410,8 @@ def ham_r_setup(v: dict) -> str:
     `main()` và kiểm thử."""
     if v.get("mot_nhanh"):  # 08/12/2026 (việc 3): 03_analysis.R gọi `mot_nhanh(`
         return HAM_R_MOT_NHANH
+    if v.get("mr"):  # 10/12/2026 (YC-06): 03_analysis.R gọi `mr_hai_mau(`
+        return HAM_R_MR
     return HAM_R_DIEM_XU_HUONG if v.get("diem_xu_huong") else ""
 
 
@@ -5329,6 +5448,8 @@ def R_ANALYSIS_MAP_FUNC(design_code: str, v: dict, n_adjusted: int,
         return _r03_dong_thuan_with_vars(v)
     if v.get("mot_nhanh"):  # 08/12/2026 (việc 3): SAP §4 khoá một nhánh (họ «mot_nhanh», độc quyền) — trước nhánh cohort
         return _r03_mot_nhanh_with_vars(v)
+    if v.get("mr"):  # 10/12/2026 (YC-06): SAP §4 khoá ngẫu nhiên Mendel (họ «mr», độc quyền) — trước nhánh cắt ngang
+        return _r03_mr_with_vars(v)
     if effect_type == "MD" and design_code in ("rct", "cohort"):
         return _r03_continuous_md_with_vars(v, design_code)
     if effect_type in _KET_CUC_NHI_PHAN and design_code in ("rct", "cohort"):
@@ -5834,6 +5955,25 @@ source(here::here("scripts", "00_setup.R"))
 # sw <- stats::shapiro.test(dd)                    # chuẩn của hiệu (giả định của giới hạn đồng thuận)
 # print(c(n = n, bias = bias, bias_lo = bias_ktc[1], bias_hi = bias_ktc[2], loa_lo = loa[1], loa_hi = loa[2])); print(ic)
 {doi_chieu}message("03_analysis.R (đồng thuận) — Biến: {a}/{b} | dữ liệu ĐÃ KHOÁ (G5)")
+"""
+
+
+def _r03_mr_with_vars(v: dict) -> str:
+    """10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel hai mẫu): IVW (chính) + MR-Egger + trung vị có trọng số trên
+    thống kê tóm tắt (SAP §4 họ «mr»). Dòng mô hình chính (◆) là lời gọi `mr_hai_mau(` (hàm nạp ở 00_setup.R —
+    `HAM_R_MR`) để G6-AUTO-09 đối chiếu họ «mr»; ước lượng chính thức do chay_sap_g6 chạy và kiểm chéo R/SPSS."""
+    snp, bx, sx, by, sy = (v[f"mr_{k}"] for k in ("snp", "beta_x", "se_x", "beta_y", "se_y"))
+    return f"""\
+# 03_analysis.R — NGẪU NHIÊN MENDEL HAI MẪU (SAP §4): IVW + MR-Egger + trung vị có trọng số trên thống kê tóm tắt
+# Biến: SNP={snp} | β SNP–phơi nhiễm={bx} (SE {sx}) | β SNP–kết cục={by} (SE {sy})
+# Mỗi dòng là MỘT biến thể di truyền đã gom cụm và hài hoà alen; không có người tham gia trong dữ liệu.
+source(here::here("scripts", "00_setup.R"))
+# df <- readRDS(file.path(DATA_PROC, "df_clean.rds"))
+# kq <- mr_hai_mau(df, snp = "{snp}", bx = "{bx}", sx = "{sx}", by = "{by}", sy = "{sy}")  # ◆ MÔ HÌNH CHÍNH (SAP §4) — IVW
+# ci_lo <- kq$ivw[["ci_lo"]]; ci_hi <- kq$ivw[["ci_hi"]]   # KTC 95% của IVW tác động ngẫu nhiên nhân tính
+# print(kq$ivw); print(kq$egger); print(kq$trung_vi)       # độ nhạy: MR-Egger (hệ số chặn = đa hiệu) + trung vị
+# print(c(F_tb = mean(kq$f), F_min = min(kq$f), Q = kq$q, p_Q = kq$p_q))   # giả định biến công cụ (SAP §8)
+message("03_analysis.R (ngẫu nhiên Mendel hai mẫu) — Biến: {by} ~ {bx} | dữ liệu ĐÃ KHOÁ (G5)")
 """
 
 

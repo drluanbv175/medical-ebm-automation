@@ -329,23 +329,39 @@ def _nap_cong_cu(ng: _NgCanh, ten: str) -> Any:
 
 
 def do_bien_the_tron_vong(ng: _NgCanh, pd: Dict[str, Any]) -> KetQua:
-    """Biến thể có kịch bản trọn vòng ⇔ có kịch bản trong sổ giả lập khai `pi.G1.bien_the_thiet_ke.ma` = mã biến thể."""
+    """Biến thể có kịch bản trọn vòng ⇔ có kịch bản trong sổ giả lập khai `pi.G1.bien_the_thiet_ke.ma` = mã biến thể VÀ
+    kịch bản đó nằm trong ma trận CI giả lập (`pd["ci"]`, mặc định `.github/workflows/gia-lap-16.yml` — nơi
+    `kiem_gia_lap_16` chấm khoá gói G10 · 0 ô lỗi máy · chuẩn báo cáo đủ). 10/12/2026 (YC-06): chỉ «có kịch bản» thì
+    chưa chứng minh kịch bản chạy đạt — đo ở chỗ giám khảo chấm, không ở chỗ khai."""
     try:
         bt = _nap_cong_cu(ng, "bien_the_thiet_ke").BIEN_THE
         kb = _nap_cong_cu(ng, "gia_lap_bien_the_kho").kich_ban_kho()
     except Exception as e:  # noqa: BLE001 — mọi lỗi nạp ⇒ chưa đo được, không bao giờ xanh
         return CHUA_DO, [f"không nạp được sổ biến thể/kịch bản: {type(e).__name__}"]
-    co = set()
+    if not bt:
+        return CHUA_DO, ["sổ biến thể rỗng"]
+    tep_ci = str(pd.get("ci") or ".github/workflows/gia-lap-16.yml")
+    p, ly = _duong_tep(ng, tep_ci)
+    if p is None:
+        return CHUA_DO, [ly]
+    if not p.is_file():
+        return HONG, [f"thiếu ma trận CI giả lập {tep_ci} — không kịch bản nào được giám khảo chấm"]
+    try:
+        trong_ci = set(re.findall(r"\bkb:\s*([A-Za-z0-9_\-]+)", p.read_text(encoding="utf-8")))
+    except (OSError, UnicodeDecodeError) as e:
+        return CHUA_DO, [f"không đọc được {tep_ci}: {type(e).__name__}"]
+    co, ngoai_ci = set(), set()
     for v in (kb or {}).values():
         ok, ma = _theo_duong(v, "pi.G1.bien_the_thiet_ke.ma")
         if ok and isinstance(ma, str):
-            co.add(ma)
+            (co if str((v or {}).get("id_test") or "") in trong_ci else ngoai_ci).add(ma)
     thieu = sorted(set(bt) - co)
-    if not bt:
-        return CHUA_DO, ["sổ biến thể rỗng"]
     if thieu:
-        return HONG, [f"{len(bt) - len(thieu)}/{len(bt)} biến thể có kịch bản trọn vòng; thiếu: {', '.join(thieu)}"]
-    return DAT, [f"{len(bt)}/{len(bt)} biến thể có kịch bản trọn vòng"]
+        ngoai = sorted((ngoai_ci - co) & set(thieu))
+        return HONG, [f"{len(bt) - len(thieu)}/{len(bt)} biến thể có kịch bản trọn vòng chạy trong CI; thiếu: "
+                      f"{', '.join(thieu)}" + (f" (có kịch bản nhưng chưa vào CI: {', '.join(ngoai)})" if ngoai
+                                                else "")]
+    return DAT, [f"{len(bt)}/{len(bt)} biến thể có kịch bản trọn vòng chạy trong CI"]
 
 
 def do_khung_cong(ng: _NgCanh, pd: Dict[str, Any]) -> KetQua:

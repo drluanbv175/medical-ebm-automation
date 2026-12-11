@@ -62,7 +62,7 @@ SO_DIEM_TOI_THIEU_ITS = 3
 # (tên chuẩn, trích dẫn ngắn, PMID)
 _CONSORT_SW = ("CONSORT-SW 2018", "Hemming K và cs. BMJ 2018;363:k1614", "30413417")
 _CENT = ("CENT 2015", "Vohra S và cs. BMJ 2015;350:h1738", "25976398")
-_SPENT = ("SPENT 2019 (đề cương N-of-1)", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
+_SPENT = ("SPENT 2019", "Porcino AJ và cs. BMJ 2020;368:m122", "32107202")
 _PRISMA_SCR = ("PRISMA-ScR 2018", "Tricco AC và cs. Ann Intern Med 2018;169(7):467-73", "30178033")
 _JBI_SCOPING = ("JBI 2020 (phương pháp tổng quan phạm vi)", "Peters MDJ và cs. JBI Evid Synth 2020;18(10):2119-26",
                 "33038124")
@@ -98,6 +98,19 @@ _CONSORT_BAT_CHEO = ("CONSORT crossover 2019", "Dwan K và cs. BMJ 2019;366:l437
 _JULIOUS = ("Julious 2004 (cỡ mẫu song song và bắt chéo, dữ liệu chuẩn)", "Julious SA. Stat Med 2004;23(12):1921-86",
             "15195324")
 _BRION = ("Brion 2013", "Brion MJ và cs. Int J Epidemiol 2013;42(5):1497-501", "24159078")
+#: 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel hai mẫu): phương pháp của bộ máy G6 `mo_hinh_mr.py` — tra PubMed
+#: 10/12/2026, tiêu đề/tạp chí/tập–trang khớp.
+_BURGESS_2013 = ("Burgess 2013 (IVW trên thống kê tóm tắt)",
+                 "Burgess S, Butterworth A, Thompson SG. Genet Epidemiol 2013;37(7):658-65", "24114802")
+_BOWDEN_2015 = ("Bowden 2015 (MR-Egger)", "Bowden J, Davey Smith G, Burgess S. Int J Epidemiol 2015;44(2):512-25",
+                "26050253")
+_BOWDEN_2016_TV = ("Bowden 2016 (trung vị có trọng số)",
+                   "Bowden J, Davey Smith G, Haycock PC, Burgess S. Genet Epidemiol 2016;40(4):304-14", "27061298")
+_BOWDEN_2016_I2 = ("Bowden 2016 (I²GX — giả định NOME của MR-Egger)",
+                   "Bowden J và cs. Int J Epidemiol 2016;45(6):1961-74", "27616674")
+_BURGESS_THOMPSON_2011 = ("Burgess & Thompson 2011 (chệch công cụ yếu)",
+                          "Burgess S, Thompson SG. Int J Epidemiol 2011;40(3):755-64", "21414999")
+_HEMANI_2018 = ("Hemani 2018 (MR-Base, ngẫu nhiên Mendel hai mẫu)", "Hemani G và cs. eLife 2018;7:e34408", "29846171")
 #: 05/12/2026 — bộ tính trước–sau ghép cặp (tra PubMed 05/12/2026, tiêu đề khớp): Dupont & Plummer 1990 tổng quan công
 #: thức cỡ mẫu gồm thiết kế GHÉP CẶP kết cục liên tục; Connor 1987 công thức McNemar cho cặp (phương trình 3).
 _DUPONT = ("Dupont & Plummer 1990 (cỡ mẫu thiết kế ghép cặp, kết cục liên tục)",
@@ -226,7 +239,11 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "scoping_review": {
         "ten": "tổng quan phạm vi (scoping review)",
         "ma_chuoi": ("sr_ma",),
-        "chuan_bao_cao": (_PRISMA_SCR, _JBI_SCOPING),
+        # 11/12/2026 (TQ-10 «A»): JBI 2020 là tài liệu PHƯƠNG PHÁP (cách tiến hành tổng quan phạm vi), không phải bảng
+        # mục báo cáo ⇒ «nguon_phuong_phap» như JBI 2015 của tổng quan ô; để ở «chuan_bao_cao» thì K17/K18 coi là
+        # chuẩn cơ sở «chưa đo được» mãi mãi. Chuẩn báo cáo là PRISMA-ScR 2018 (đã có tiêu chí theo mục).
+        "chuan_bao_cao": (_PRISMA_SCR,),
+        "nguon_phuong_phap": (_JBI_SCOPING,),
         "danh_gia_sai_lech": ("Không bắt buộc — PRISMA-ScR để đánh giá phê bình từng nguồn là tuỳ chọn",),
         "muc": (("khung_pcc", "Khung câu hỏi Population–Concept–Context (PCC)"),
                 ("dang_ky_de_cuong", "Nơi đăng ký hoặc công bố đề cương (vd Open Science Framework)"),
@@ -238,7 +255,15 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
     "umbrella_review": {
         "ten": "tổng quan ô (tổng quan của các tổng quan hệ thống)",
         "ma_chuoi": ("sr_ma",),
-        "chuan_bao_cao": (_PRIOR, _UMBRELLA),
+        # 10/12/2026 (YC-06, trọn vòng `sr_ma_tong_quan_o`): JBI 2015 là tài liệu PHƯƠNG PHÁP (cách tiến hành tổng
+        # quan ô), không phải bảng mục báo cáo ⇒ «nguon_phuong_phap» như JBI của chuỗi ca; để ở «chuan_bao_cao» thì
+        # K17/K18 coi là chuẩn cơ sở «chưa đo được» mãi mãi và không tổng quan ô nào qua được. Chuẩn báo cáo là PRIOR
+        "chuan_bao_cao": (_PRIOR,),
+        "nguon_phuong_phap": (_UMBRELLA,),
+        # Mục in ĐÚNG PHẦN đề cương mà PRIOR 2022 chấm (thay vì gom ở 4.1): tiêu chí chọn tổng quan ⇒ 4.3 (mục 5a, 5b,
+        # 8b); chồng lấn và đánh giá chất lượng ⇒ phần phân tích qua §18 SAP (mục 9b, 11b, 13, 18b)
+        "muc_tieu_chuan_chon": ("tieu_chi_tong_quan",),
+        "muc_phan_tich": ("chong_lan", "danh_gia_chat_luong"),
         "danh_gia_sai_lech": ("AMSTAR 2 (PMID 28935701) hoặc ROBIS cho từng tổng quan",),
         "muc": (("tieu_chi_tong_quan", "Tiêu chí chọn tổng quan hệ thống/phân tích gộp đưa vào"),
                 ("chong_lan", "Cách xử lý chồng lấn nghiên cứu gốc giữa các tổng quan (vd ma trận trích dẫn, tỷ lệ phủ "
@@ -679,6 +704,109 @@ BIEN_THE: Dict[str, Dict[str, Any]] = {
                 ("phuong_phap_chinh", "Phương pháp chính (vd IVW) và phân tích nhạy (MR-Egger, trung vị có trọng "
                                       "số…)")),
         "co_mau": "rieng", "nguon_co_mau": (_BRION,),
+        # 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel hai mẫu): thiếu nhãn ⇒ G1 chép nhãn mã chuỗi («Nghiên cứu cắt
+        # ngang…») và G2–G10 khai một phân tích trên thống kê tóm tắt GWAS là khảo sát tỷ lệ hiện mắc — cùng lẽ các
+        # biến thể khác. Đơn vị phân tích là BIẾN THỂ DI TRUYỀN (mỗi dòng dữ liệu một SNP), không có người tham gia.
+        "nhan_thiet_ke": "Nghiên cứu ngẫu nhiên Mendel hai mẫu (Two-sample Mendelian randomization)",
+        # hình G6 riêng (`ve_bieu_do.DANH_MUC["mr"]`: phân tán ba đường ước lượng, forest tỷ số Wald, phễu, bỏ từng SNP)
+        # và sơ đồ luồng CHỌN SNP (`ve_bieu_do.MAU_SO_DO_LUONG_BIEN_THE["mr"]`, STROBE-MR mục 4c)
+        "thiet_ke_hinh": "mr",
+        "mau_so_do_luong": "mr",
+        "hinh_2_g10": ("Đồ thị phân tán: liên quan SNP–kết cục theo liên quan SNP–phơi nhiễm",
+                       "Mỗi điểm một SNP (alen tăng phơi nhiễm làm gốc) kèm KTC 95% hai chiều; đường IVW và trung vị "
+                       "có trọng số qua gốc toạ độ, đường MR-Egger có hệ số chặn (Hemani 2018, PMID 29846171)."),
+        # Bộ máy G6 `mo_hinh_mr.py`, họ «mr» (độc quyền) của hop_dong_sap. Mã chuỗi in §4 theo effect_type (tỷ lệ +
+        # KTC của cắt ngang, RR/HR của thuần tập) — không có nhánh cho dữ liệu tóm tắt ⇒ khai §4 riêng. KHÔNG viết «độ
+        # nhạy», «Cox», «hazard», «logistic», «Poisson», «nguy cơ tương đối» ở §4 (khoá của họ khác — hop_dong_sap).
+        "nguon_phuong_phap": (_BURGESS_2013, _BOWDEN_2015, _BOWDEN_2016_TV, _BOWDEN_2016_I2, _BURGESS_THOMPSON_2011,
+                              _HEMANI_2018),
+        # đơn miễn đồng thuận (TT43/2024 Điều 7 khoản 1 điểm b) — không có dữ liệu cá thể, không liên hệ ai
+        "ly_do_mien_dong_thuan": ("Đề tài chỉ dùng thống kê tóm tắt GWAS đã công bố công khai — không có dữ liệu cá "
+                                  "thể, không liên hệ và không can thiệp trên người nào; người tham gia đã đồng ý và "
+                                  "hội đồng đạo đức đã phê duyệt ở các nghiên cứu gốc. Lấy đồng thuận mới là không "
+                                  "khả thi và nguy cơ là tối thiểu."),
+        "phuong_phap_sap4": ("Ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt GWAS (Hemani 2018, PMID 29846171): mỗi "
+                             "biến thể di truyền (SNP) độc lập đạt ngưỡng toàn hệ gen là một biến công cụ, alen hài "
+                             "hoà giữa hai GWAS; tỷ số Wald của từng SNP là β SNP–kết cục chia β SNP–phơi nhiễm. Phân "
+                             "tích chính là ước lượng nghịch đảo phương sai (IVW) với sai số chuẩn tác động ngẫu nhiên "
+                             "nhân tính (Burgess 2013, PMID 24114802). Phân tích bổ sung dưới giả định khác về đa hiệu "
+                             "là hồi quy MR-Egger và ước lượng trung vị có trọng số, cùng chạy trong bộ máy của phân "
+                             "tích chính: MR-Egger (Bowden 2015, PMID 26050253) lấy hệ số chặn đánh giá đa hiệu có "
+                             "hướng, KTC theo t với J − 2 bậc tự do; trung vị có trọng số (Bowden 2016, PMID 27061298) "
+                             "có sai số chuẩn bootstrap tham số; giả định NOME của MR-Egger đánh giá bằng I²GX "
+                             "(Bowden 2016, PMID 27616674). Độ mạnh biến công cụ đánh giá bằng thống kê F từng SNP "
+                             "(Burgess & Thompson 2011, PMID 21414999); không đồng nhất giữa các tỷ số Wald bằng Q "
+                             "Cochran. Hai GWAS có thể khác bộ đồng biến hiệu chỉnh giữa hai mẫu: bộ đồng biến của mẫu "
+                             "phơi nhiễm và của mẫu kết cục ghi theo bài gốc, đặt cạnh nhau ở bảng mô tả hai GWAS. "
+                             "Thiết lập của bộ máy: bootstrap tham số với số lần lặp và hạt giống khai ở đặc tả phân "
+                             "tích, alen hiệu ứng là alen tăng phơi nhiễm; tham số khác theo mặc định đã khoá cùng mã "
+                             "phân tích. Ước lượng nhân quả trình bày trên mỗi độ lệch chuẩn phơi nhiễm, kèm KTC 95%"),
+        "sap_g4": {
+            # §4 «Quần thể»: đơn vị phân tích là SNP; mã chuỗi in «complete case + MI» theo người
+            "quan_the": ("Mọi SNP độc lập đạt ngưỡng toàn hệ gen ở GWAS phơi nhiễm, có mặt và hài hoà được alen ở GWAS "
+                         "kết cục (luồng chọn SNP theo STROBE-MR mục 4c); không điền khuyết thống kê tóm tắt"),
+            # «phân tích chính là complete case» — hop_dong_sap._du_lieu_thieu đọc câu này; bộ máy chạy trên SNP có đủ
+            # năm cột
+            "du_lieu_thieu": (
+                ("phân tích chính là complete case (ca đầy đủ) cho dữ liệu thiếu — chỉ SNP có đủ β và sai số chuẩn ở "
+                 "cả hai GWAS vào phân tích; SNP không có trong GWAS kết cục hoặc không hài hoà được alen được báo cáo "
+                 "ở luồng chọn SNP kèm lý do, không thay bằng SNP đại diện, không điền khuyết"),
+                ("MCAR — SNP vắng ở GWAS kết cục do khác bảng chip/kiểm soát chất lượng, không phụ thuộc liên quan "
+                 "thật với kết cục; bàn ở phần hạn chế"),
+            ),
+            "quan_the_chinh": ("Mọi biến thể di truyền (SNP) được chọn làm biến công cụ theo luồng chọn SNP; đơn vị "
+                               "phân tích là từng SNP — thống kê tóm tắt của hai GWAS, không có dữ liệu cá thể"),
+            "trinh_bay": ("ước lượng nhân quả IVW kèm KTC 95% trên mỗi độ lệch chuẩn phơi nhiễm; MR-Egger và trung vị "
+                          "có trọng số đặt cạnh; không báo p-value đơn độc"),
+            # §3: không có người — mô tả hai GWAS và bộ SNP
+            "mo_ta": ("Mô tả hai GWAS nguồn (quần thể, tổ tiên, cỡ mẫu, hiệp biến đã hiệu chỉnh, chồng lấn mẫu) và bộ "
+                      "SNP (số SNP, tần số alen, β và sai số chuẩn với phơi nhiễm và kết cục, thống kê F từng SNP); "
+                      "không có dữ liệu cá thể nên không có bảng đặc điểm người tham gia"),
+            # §5: câu KHÔNG chứa EPV/VIF/EPP — G4-AUTO-04 miễn bằng nhánh đọc đúng câu này
+            "da_bien": ("không có mô hình đa biến — ngẫu nhiên Mendel ước lượng hiệu ứng nhân quả từ biến công cụ di "
+                        "truyền trên thống kê tóm tắt (SAP §4); hiệu chỉnh hiệp biến đã nằm trong từng GWAS gốc; không "
+                        "hiệu chỉnh thêm, không chọn biến"),
+            # §11 (10/12/2026): khung của mã chuỗi cắt ngang là «Tỷ lệ (%)» hoặc «Nhóm 1 | Nhóm 2 | p» theo NGƯỜI —
+            # ngẫu nhiên Mendel không có người tham gia: bảng theo STROBE-MR (GWAS nguồn, bộ SNP, ba ước lượng, đánh
+            # giá giả định). Ô kết quả là [CẦN KẾT QUẢ THẬT] — không bịa số.
+            "bang_gia": (
+                "**Bảng 1 — Hai GWAS nguồn (quần thể, tổ tiên, cỡ mẫu):**",
+                "| GWAS | Quần thể, tổ tiên | Cỡ mẫu | Hiệp biến đã hiệu chỉnh |", "|---|---|---|---|",
+                "| Phơi nhiễm | [CẦN KẾT QUẢ THẬT] | | |", "| Kết cục | [CẦN KẾT QUẢ THẬT] | | |", "",
+                "**Bảng 2 — Bộ biến thể di truyền (SNP) làm công cụ:**",
+                "| Chỉ số | Giá trị |", "|---|---|",
+                "| Số SNP · thống kê F từng SNP (trung bình, thấp nhất) · R² công cụ | [CẦN KẾT QUẢ THẬT] |", "",
+                "**Bảng 3 — Ước lượng nhân quả trên mỗi đơn vị phơi nhiễm:**",
+                "| Phương pháp | Ước lượng | 95%CI | p |", "|---|---|---|---|",
+                "| IVW (tác động ngẫu nhiên nhân tính) — chính | [CẦN KẾT QUẢ THẬT] | | |",
+                "| MR-Egger (độ dốc) | [CẦN KẾT QUẢ THẬT] | | |",
+                "| Trung vị có trọng số | [CẦN KẾT QUẢ THẬT] | | |", "",
+                "**Bảng 4 — Đánh giá giả định biến công cụ:**",
+                "| Chỉ số | Giá trị | p |", "|---|---|---|",
+                "| Q Cochran (không đồng nhất) · hệ số chặn MR-Egger (đa hiệu có hướng) · I²GX "
+                "| [CẦN KẾT QUẢ THẬT] | |"),
+        },
+        "tuong_tac_sap7": ("Không áp dụng — ngẫu nhiên Mendel hai mẫu trên thống kê tóm tắt không có mô hình đa biến "
+                           "cấp cá thể nên không có số hạng tương tác; không có nhóm nhỏ tiền định"),
+        # G10 «Yếu tố nhiễu»: nhiễu của liên quan quan sát được khắc phục bằng biến công cụ — điều kiện là ba giả định
+        "nhieu_g10": ("Không áp dụng theo nghĩa hiệu chỉnh — ngẫu nhiên Mendel dùng biến thể di truyền làm biến công "
+                      "cụ nên không hiệu chỉnh nhiễu bằng mô hình; điều kiện là ba giả định biến công cụ (liên quan, "
+                      "độc lập với nhiễu, loại trừ), đánh giá gián tiếp bằng thống kê F, hệ số chặn MR-Egger và Q "
+                      "Cochran; nhiễu do phân tầng quần thể hạn chế bằng GWAS cùng tổ tiên đã hiệu chỉnh thành phần "
+                      "chính"),
+        "de_cuong": {
+            "phan_bo": ("không phân bổ — biến thể di truyền được phân bố ngẫu nhiên khi thụ thai (nguyên lý của ngẫu "
+                        "nhiên Mendel); nghiên cứu chỉ chọn SNP theo luồng định trước"),
+            "do_luong": ("β và sai số chuẩn của mỗi SNP lấy từ thống kê tóm tắt công bố của hai GWAS, alen hài hoà "
+                         "theo cùng mạch và cùng alen hiệu ứng (Phụ lục D)"),
+        },
+        "ban_thao_g7": {
+            # §1 Tuyển chọn của bản thảo G7 đếm SNP (hộp sơ đồ luồng chọn SNP), không đếm người (lượt 7)
+            "don_vi_luong": "SNP",
+            "mat_theo_doi": ("không áp dụng — dữ liệu là thống kê tóm tắt GWAS, không theo dõi người; SNP không có "
+                             "trong GWAS kết cục hoặc không hài hoà được alen được báo cáo ở luồng chọn SNP kèm lý do"),
+            "thoi_gian_theo_doi": "không áp dụng — thống kê tóm tắt GWAS, không có thời gian theo dõi người tham gia",
+        },
     },
     # 06/12/2026 (phần B M2 đánh giá cổng G6, bác sĩ duyệt phương án (b) 05/12/2026): thời gian đến biến cố QUAN TÂM khi
     # có biến cố CẠNH TRANH (vd tử vong trước gãy xương) — thiết kế của mã chuỗi giữ nguyên (thuần tập; RCT song song),

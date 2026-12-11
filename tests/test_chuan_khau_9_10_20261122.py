@@ -92,19 +92,19 @@ def test_khau10_kiem_day_du_noi_luat_moi(tmp_path):
 
 
 def test_khau10_moi_kich_ban_gia_lap_dat_chuan_han_che():
-    """41 kịch bản giả lập (gốc + khó + chân thực; 23/11/2026 thêm bệnh–chứng ghép cặp cá thể và hai biến thể — giá trị
+    """43 kịch bản giả lập (gốc + khó + chân thực; 23/11/2026 thêm bệnh–chứng ghép cặp cá thể và hai biến thể — giá trị
     thiếu, biến cố hiếm — và cắt ngang PLS-SEM; 24/11/2026 thêm đề tài đối chứng công khai; 04/12/2026 RCT cụm bậc
     thang, RCT bắt chéo và chuỗi thời gian ngắt quãng; 05/12/2026 trước–sau ghép cặp; 06/12/2026 can thiệp có nhóm
     chứng không ngẫu nhiên, RCT đo lặp, thuần tập có tử vong cạnh tranh, thuần tập phân tích IPTW, RCT kết cục đếm và
     cắt ngang đồng thuận hai phương pháp đo; 08/12/2026 thử nghiệm can thiệp một nhánh hai giai đoạn Simon và
-    chuỗi ca tiến cứu) phải viết mục 4–5 đạt chuẩn của thiết kế — văn bản này chảy vào ô «hạn chế»/«tác động
-    thực hành» của bản thảo G7."""
+    chuỗi ca tiến cứu; 10/12/2026 tổng quan ô và ngẫu nhiên Mendel hai mẫu) phải viết mục 4–5 đạt chuẩn của thiết
+    kế — văn bản này chảy vào ô «hạn chế»/«tác động thực hành» của bản thảo G7."""
     kb = {**TV.GL.KICH_BAN, **TV._kich_ban_kho()}
-    assert len(kb) == 41 and "cat_ngang_pls_sem" in kb and "rct_buoc_thang" in kb and "cat_ngang_doi_chung_qft" in kb
+    assert len(kb) == 43 and "cat_ngang_pls_sem" in kb and "rct_buoc_thang" in kb and "cat_ngang_doi_chung_qft" in kb
     assert "rct_bat_cheo" in kb and "thuan_tap_its" in kb and "thuan_tap_truoc_sau" in kb and "rct_do_lap" in kb
     assert "thuan_tap_canh_tranh" in kb and "thuan_tap_diem_xu_huong" in kb and "rct_nhi_thuc_am" in kb
     assert "cat_ngang_dong_thuan" in kb and "thuan_tap_ban_thuc_nghiem" in kb and "thuan_tap_mot_nhanh" in kb
-    assert "cat_ngang_chuoi_ca" in kb
+    assert "cat_ngang_chuoi_ca" in kb and "tong_quan_o" in kb and "cat_ngang_mr" in kb
     truot = {}
     for ma, v in kb.items():
         dg = (v.get("ho_so_tron_vong") or {}).get("dien_giai") or {}

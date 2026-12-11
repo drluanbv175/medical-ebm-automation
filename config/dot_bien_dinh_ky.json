@@ -1757,7 +1757,7 @@
    "ma": "KC-BT-41-PHAN-TICH",
    "chot": "[Biến thể→đề cương] 4.1 không in mục phân tích khi SAP có §18",
    "tep": "tools/sinh_de_cuong_nop_hoi_dong.py",
-   "cu": "if khoa in _MUC_PHAN_TICH_BIEN_THE and sap18:",
+   "cu": "if khoa in _muc_phan_tich(bt) and sap18:",
    "moi": "if False:",
    "test": "tests/test_co_mau_bien_the_g3_20261204.py"
   },
@@ -5397,8 +5397,8 @@
    "ma": "TH-VAI",
    "chot": "[tách biến tổn hại khỏi Bảng 1] vai «ton_hai» không hợp lệ",
    "tep": "tools/ma_tran_muc_tieu_bien.py",
-   "cu": "\"do_truoc\", \"ton_hai\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\"})",
-   "moi": "\"do_truoc\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\"})",
+   "cu": "\"bien_ghep\", \"do_truoc\", \"ton_hai\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\", \"ma_bien_the\",",
+   "moi": "\"bien_ghep\", \"do_truoc\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\", \"ma_bien_the\",",
    "test": "tests/test_tach_bien_ton_hai_20261205.py"
   },
   {
@@ -8157,8 +8157,8 @@
    "ma": "M5-G6-CS-DAC-THU",
    "chot": "chay_sap_g6 nhận loại dong_thuan (DAC_THU = LOAI)",
    "tep": "tools/chay_sap_g6.py",
-   "cu": "\"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
-   "moi": "\"nhi_thuc_am\", \"mot_nhanh\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "cu": "\"nhi_thuc_am\", \"dong_thuan\", \"mot_nhanh\", \"mr\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
+   "moi": "\"nhi_thuc_am\", \"mot_nhanh\", \"mr\")  # = phan_tich_thiet_ke_dac_thu.LOAI",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -8221,8 +8221,8 @@
    "ma": "M5-G6-CONG-HO",
    "chot": "[đồng thuận cổng G6] tóm tắt dong_thuan ⇒ họ «dong_thuan»",
    "tep": "tools/g6_quality_gate.py",
-   "cu": "\"dong_thuan\": {\"dong_thuan\"}, \"mot_nhanh\": {\"mot_nhanh\"}}",
-   "moi": "\"dong_thuan\": {\"linear\"}, \"mot_nhanh\": {\"mot_nhanh\"}}",
+   "cu": "\"dong_thuan\": {\"dong_thuan\"}, \"mot_nhanh\": {\"mot_nhanh\"}, \"mr\": {\"mr\"}}",
+   "moi": "\"dong_thuan\": {\"linear\"}, \"mot_nhanh\": {\"mot_nhanh\"}, \"mr\": {\"mr\"}}",
    "test": "tests/test_dong_thuan_g6_20261206.py"
   },
   {
@@ -9533,8 +9533,8 @@
    "ma": "TV5-TV-THUOC-DO",
    "chot": "[kịch bản] khoá thước đo dt_icc",
    "tep": "tools/gia_lap_tron_vong.py",
-   "cu": "\"dt_loa_tren\", \"dt_icc\", \"mn_ty_le\")",
-   "moi": "\"dt_loa_tren\", \"mn_ty_le\")",
+   "cu": "\"dt_loa_tren\", \"dt_icc\", \"mn_ty_le\", \"mr_ivw\"",
+   "moi": "\"dt_loa_tren\", \"mn_ty_le\", \"mr_ivw\"",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
@@ -9869,16 +9869,16 @@
    "ma": "TV5-MT-VAI",
    "chot": "[ma trận] vai phep_do_so_sanh hợp lệ",
    "tep": "tools/ma_tran_muc_tieu_bien.py",
-   "cu": "\"ton_hai\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\"})",
-   "moi": "\"ton_hai\", \"lan_do\", \"giai_doan\"})",
+   "cu": "\"bien_ghep\", \"do_truoc\", \"ton_hai\", \"lan_do\", \"phep_do_so_sanh\", \"giai_doan\", \"ma_bien_the\",",
+   "moi": "\"bien_ghep\", \"do_truoc\", \"ton_hai\", \"lan_do\", \"giai_doan\", \"ma_bien_the\",",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
    "ma": "TV5-MT-TU-DONG",
    "chot": "[ma trận] vai_tro_tu_dong giữ biến phép đo so sánh đầu tiên",
    "tep": "tools/ma_tran_muc_tieu_bien.py",
-   "cu": "\"tuan_thu_de_cuong\", \"bo_ghep\", \"phep_do_so_sanh\",\n                   \"giai_doan\"):",
-   "moi": "\"tuan_thu_de_cuong\", \"bo_ghep\",\n                   \"giai_doan\"):",
+   "cu": "\"tuan_thu_de_cuong\", \"bo_ghep\", \"phep_do_so_sanh\",\n                   \"giai_doan\", \"ma_bien_the\"",
+   "moi": "\"tuan_thu_de_cuong\", \"bo_ghep\",\n                   \"giai_doan\", \"ma_bien_the\"",
    "test": "tests/test_tron_vong_dong_thuan_20261206.py"
   },
   {
@@ -13141,8 +13141,8 @@
    "ma": "MN-G7-CHINH-LOC",
    "chot": "[G7] tóm tắt mot_nhanh có bộ lọc (độ nhạy) không là phân tích chính",
    "tep": "tools/run_g7_auto.py",
-   "cu": "and str(dt_g6.get(\"loc\") or \"\") == str(dac_ta.get(\"loc\") or \"\")",
-   "moi": "and True",
+   "cu": "and str(dt_g6.get(\"loc\") or \"\") == str(dac_ta.get(\"loc\") or \"\")\n                and dt_mn.get(\"p0\")",
+   "moi": "and True\n                and dt_mn.get(\"p0\")",
    "test": "tests/test_ban_thao_mot_nhanh_k18_20261208.py"
   },
   {

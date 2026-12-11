@@ -195,6 +195,12 @@ SO_NHOM = {"stepped_wedge": 2, "single_arm": 1, "mendelian_randomization": 1, "c
            "propensity_weighting": 2, "count_outcome": 2, "method_agreement": 1, "case_series": 1}
 #: Đơn vị của `n` mà bộ tính trả — mặc định «nguoi»; G3 KHÔNG bù bỏ cuộc cho điểm thời gian của chuỗi tổng hợp.
 DON_VI = {"interrupted_time_series": "diem_thoi_gian"}
+#: 10/12/2026 (YC-06 — trọn vòng ngẫu nhiên Mendel): bộ tính quyết định N theo LỰC KIỂM ĐỊNH H0 (Brion 2013: lực phát
+#: hiện hiệu ứng nhân quả β) dù mã chuỗi là thiết kế MÔ TẢ (cắt ngang tính theo độ chính xác). G3 giữ khung vượt trội
+#: G0 đã khai (không ép «mô tả theo độ chính xác»), SAP §12 ký alpha + power — bản cũ ký «d = ±0,05» của một tỷ lệ
+#: hiện mắc không ai ước lượng và chặn ký G4 vì loại giả thuyết G0 ≠ G3. Bộ tính đồng thuận (Lu 2016) vẫn đi khung độ
+#: chính xác của chuỗi (G0 mô tả, không giả thuyết).
+BO_TINH_THEO_LUC_TREN_CHUOI_MO_TA = frozenset({"mendelian_randomization"})
 N_SIMON_TOI_DA = 400
 N_MR_TOI_DA = 100_000_000
 N_BAT_CHEO_TOI_DA = 100_000
@@ -1453,8 +1459,10 @@ def tinh(ma: str, tham_so: Mapping[str, Any]) -> Dict[str, Any]:
                 kq = {**kq, "n": n_khai_nguyen, "luc": luc_khai,
                       "ncp": ncp_mr(n_khai_nguyen, so["r2_xz"], so["beta_yx"], tuy["var_x"], tuy["var_y"],
                                     tuy["beta_ols"])}
-            mo_ta = (f"{_nghin(kq['n'])} người; lực {_pt(kq['luc'])}, NCP {_vn(kq['ncp'], 2)} (Brion 2013 — 2SLS "
-                     f"một công cụ, kết cục liên tục, α hai phía {_vs(alpha)})")
+            # 10/12/2026 (YC-06 lượt 6): «lực 80,0%» trơn ⇒ K17 STROBE 10 không nhận phương pháp; cùng lối viết với
+            # bộ tính khác («tính theo công thức của …; lực mẫu …»)
+            mo_ta = (f"{_nghin(kq['n'])} người; tính theo công thức của Brion 2013 (2SLS một công cụ, kết cục liên "
+                     f"tục, α hai phía {_vs(alpha)}); lực mẫu {_pt(kq['luc'])}, NCP {_vn(kq['ncp'], 2)}")
             return {"loi": loi, "ket_qua": kq, "mo_ta": mo_ta, "can_co": [f"{kq['n']} người"]}
         if ma == "crossover":
             luc = _so(tham_so.get("luc")) or 0.80
