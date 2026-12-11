@@ -1,0 +1,13 @@
+{
+ "ghi_chu": "Mảnh của PR CI dot-bien 6 mảnh (11/12/2026, bác sĩ duyệt «A — 6 mảnh»): ma trận workflow dot-bien 1…6 liên tiếp, trần 60 phút; test chia sổ thật theo số mảnh của chính workflow.",
+ "dot_bien": [
+  {
+   "ma": "DB-6-MANH-MA-TRAN",
+   "chot": "[CI] workflow dot-bien chạy đúng 6 mảnh (bác sĩ «A — 6 mảnh»)",
+   "tep": ".github/workflows/dot-bien-dinh-ky.yml",
+   "cu": "        manh: [1, 2, 3, 4, 5, 6]\n",
+   "moi": "        manh: [1, 2, 3, 4]\n",
+   "test": "tests/test_chia_manh_dot_bien_20261207.py"
+  }
+ ]
+}
