@@ -195,7 +195,9 @@ def test_g7_khoi_tong_quan_o_thieu_loi_khai_thi_o_can_va_bien_the_khac_rong(tmp_
     kq = "\n".join(ra["ket_qua"])
     assert "của từng tổng quan:* [CẦN —" in kq and "CCA" not in kq  # G6 chưa hợp lệ ⇒ không chép số
     assert "review_quality_ratings" in G7.KHOA_TAC_GIA_BAN_THAO  # bộ giả lập chép lời khai theo danh sách này
-    assert _g7_tqo(tmp_path, monkeypatch, _meta_tqo("crossover")) == {"phuong_phap_3": [], "ket_qua": []}
+    # biến thể khác: mọi khu vực rỗng (khu «gioi_thieu» thêm 11/12 cho mục tiêu tổng quan phạm vi — PRISMA-ScR mục 4)
+    assert _g7_tqo(tmp_path, monkeypatch, _meta_tqo("crossover")) == {"phuong_phap_3": [], "ket_qua": [],
+                                                                      "gioi_thieu": []}
 
 
 def test_g7_khoi_chuan_bao_cao_goi_khoi_tong_quan_o_o_nhanh_sr_ma(tmp_path, monkeypatch):
