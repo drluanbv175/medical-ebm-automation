@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "11/12/2026 — P7 verify_personal_production_hardening: cờ nguy hiểm đo trên giá trị thật của feature_flags.py (hợp 5 cờ tối thiểu + HIGH_RISK_FEATURE_FLAGS, mặc định đúng False, chuỗi \"false\" không bật cờ, tệp hỏng ⇒ fail-closed) thay cho dò chữ bằng regex.",
+ "dot_bien": [
+  {
+   "ma": "P7-CO-BO-HIGH-RISK",
+   "chot": "[P7] chỉ xét 5 cờ cũ, bỏ HIGH_RISK_FEATURE_FLAGS ⇒ v7_patient_education_export bật vẫn qua",
+   "tep": "tools/verify_personal_production_hardening.py",
+   "cu": "flags = sorted(set(_DANGEROUS_FLAGS_MIN) | set(getattr(mod, \"HIGH_RISK_FEATURE_FLAGS\", ()) or ()))",
+   "moi": "flags = sorted(set(_DANGEROUS_FLAGS_MIN))",
+   "test": "tests/test_verify_pph_co_nguy_hiem_20261211.py"
+  },
+  {
+   "ma": "P7-CO-MAC-DINH-LONG",
+   "chot": "[P7] mặc định chỉ cần không truthy thay vì đúng False ⇒ chuỗi \"False\"/thiếu khoá vẫn qua",
+   "tep": "tools/verify_personal_production_hardening.py",
+   "cu": "if defaults.get(flag, None) is not False:",
+   "moi": "if defaults.get(flag, False) is True:",
+   "test": "tests/test_verify_pph_co_nguy_hiem_20261211.py"
+  },
+  {
+   "ma": "P7-CO-BO-EP-KIEU",
+   "chot": "[P7] không thử merge_feature_flags({cờ: \"false\"}) ⇒ ép kiểu lỏng bool() lọt",
+   "tep": "tools/verify_personal_production_hardening.py",
+   "cu": "loose_on = callable(merge) and merge({flag: \"false\"}).get(flag) is not False",
+   "moi": "loose_on = False",
+   "test": "tests/test_verify_pph_co_nguy_hiem_20261211.py"
+  },
+  {
+   "ma": "P7-CO-NAP-HONG-XANH",
+   "chot": "[P7] tệp cờ hỏng/không nạp được bị coi là an toàn",
+   "tep": "tools/verify_personal_production_hardening.py",
+   "cu": "        return False, list(_DANGEROUS_FLAGS_MIN)\n",
+   "moi": "        return True, []\n",
+   "test": "tests/test_verify_pph_co_nguy_hiem_20261211.py"
+  },
+  {
+   "ma": "P7-CO-GIU-SYS-MODULES",
+   "chot": "[P7] mô-đun nạp tạm để lại trong sys.modules ⇒ lần đo sau dùng bản cũ",
+   "tep": "tools/verify_personal_production_hardening.py",
+   "cu": "    finally:\n        sys.modules.pop(spec.name, None)\n    return mod",
+   "moi": "    finally:\n        pass\n    return mod",
+   "test": "tests/test_verify_pph_co_nguy_hiem_20261211.py"
+  }
+ ]
+}
