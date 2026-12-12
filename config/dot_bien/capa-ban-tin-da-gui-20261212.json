@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "Mảnh của PR CAPA-20261212-01 (12/12/2026): sổ đã gửi cho notify_high_priority_new — ngày + cửa sổ + băm danh sách id mục; trùng ⇒ không gửi lại, trừ force=True; chỉ ghi khi gửi thành công; không đọc được sổ ⇒ chặn.",
+ "dot_bien": [
+  {
+   "ma": "CBT-BO-TRUNG",
+   "chot": "[sổ đã gửi] trùng khoá cùng ngày ⇒ không gửi lại",
+   "tep": "app/services/notify.py",
+   "cu": "        if trung:",
+   "moi": "        if False:",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-FORCE",
+   "chot": "[sổ đã gửi] force=True bỏ qua kiểm trùng",
+   "tep": "app/services/notify.py",
+   "cu": "    if not force:\n        try:",
+   "moi": "    if True:\n        try:",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-NGAY",
+   "chot": "[sổ đã gửi] khoá có NGÀY — ngày mới gửi lại",
+   "tep": "app/services/notify.py",
+   "cu": "            if (ban_ghi.get(\"ngay\") == khoa[\"ngay\"] and ban_ghi.get(\"days\") == khoa[\"days\"]",
+   "moi": "            if (True and ban_ghi.get(\"days\") == khoa[\"days\"]",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-CUA-SO",
+   "chot": "[sổ đã gửi] khoá có CỬA SỔ ngày",
+   "tep": "app/services/notify.py",
+   "cu": "and ban_ghi.get(\"days\") == khoa[\"days\"]",
+   "moi": "and True",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-BAM",
+   "chot": "[sổ đã gửi] khoá có BĂM danh sách mục — mục mới gửi lại",
+   "tep": "app/services/notify.py",
+   "cu": "                    and ban_ghi.get(\"bam\") == khoa[\"bam\"]):",
+   "moi": "                    and True):",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-CHI-GHI-KHI-GUI",
+   "chot": "[sổ đã gửi] chỉ ghi sổ khi đã gửi thành công",
+   "tep": "app/services/notify.py",
+   "cu": "    if result[\"status\"] == \"sent\":\n        # Chỉ ghi sổ",
+   "moi": "    if True:\n        # Chỉ ghi sổ",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-FAIL-CLOSED",
+   "chot": "[sổ đã gửi] không đọc được sổ ⇒ CHẶN",
+   "tep": "app/services/notify.py",
+   "cu": "            result[\"status\"] = \"blocked\"\n            result[\"reason\"] = ly_do\n            result[\"email\"] = {\"status\": \"skipped\", \"reason\": ly_do}\n            result[\"webhook\"] = {\"status\": \"skipped\", \"reason\": ly_do}\n            return result\n        if trung:",
+   "moi": "            trung = False\n        if trung:",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-DONG-HONG",
+   "chot": "[sổ đã gửi] dòng hỏng bỏ qua, không làm sập lượt gửi",
+   "tep": "app/services/notify.py",
+   "cu": "            except ValueError:",
+   "moi": "            except KeyError:",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-THU-TU",
+   "chot": "[sổ đã gửi] băm không phụ thuộc thứ tự/trùng lặp",
+   "tep": "app/services/notify.py",
+   "cu": "    ids = sorted({str(r.get(\"id\") if isinstance(r, dict) else getattr(r, \"id\", None))\n                  for r in hp})",
+   "moi": "    ids = [str(r.get(\"id\") if isinstance(r, dict) else getattr(r, \"id\", None))\n                  for r in hp]",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  },
+  {
+   "ma": "CBT-LOI-GHI",
+   "chot": "[sổ đã gửi] lỗi ghi sổ hiện trong kết quả",
+   "tep": "app/services/notify.py",
+   "cu": "        return {\"status\": \"error\", \"error\": str(exc)}\n    return {\"status\": \"recorded\"",
+   "moi": "        raise\n    return {\"status\": \"recorded\"",
+   "test": "tests/test_alert_notify_so_da_gui_20261212.py"
+  }
+ ]
+}
