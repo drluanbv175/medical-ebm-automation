@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from app.database import init_db  # noqa: E402
+from app.services.ban_tin_loc import CO_TINH_NANG as CO_BAN_TIN  # noqa: E402
+from app.services.ban_tin_loc import BanTinLocLoi, bat_ban_tin_loc  # noqa: E402
 from app.services.knowledge_pack_surveillance import (  # noqa: E402
     build_knowledge_pack_update_queue,
     write_knowledge_pack_update_queue,
@@ -39,7 +41,12 @@ def main() -> int:
                              "EBM_KP_QUEUE_LICH_HOI_THAO=1 — mặc định TẮT")
     parser.add_argument("--kho-dashboard", type=Path, default=None,
                         help="kho EBM-Dashboards để máy đo trạng thái có/nối tiếp/chưa có")
+    parser.add_argument("--ban-tin-loc", type=Path, default=None,
+                        help="tệp bảng lọc bản tin YAML/JSON (phần A/B do bác sĩ lọc, ngoài git); chỉ có tác dụng "
+                             "khi EBM_KP_QUEUE_BAN_TIN_LOC=1 — mặc định TẮT")
     args = parser.parse_args()
+    if args.ban_tin_loc is not None and not bat_ban_tin_loc():
+        print(f"⚪ Đầu vào bảng lọc bản tin đang TẮT — đặt {CO_BAN_TIN}=1 để bật; lượt này bỏ qua tệp bảng lọc.")
     if args.lich_hoi_thao is not None and not bat_lich_hoi_thao():
         print(f"⚪ Đầu vào lịch hội thảo đang TẮT — đặt {CO_TINH_NANG}=1 để bật; lượt này bỏ qua tệp lịch.")
 
@@ -49,6 +56,7 @@ def main() -> int:
             payload = build_knowledge_pack_update_queue(
                 days=args.days, limit_per_pack=args.limit_per_pack,
                 lich_hoi_thao=args.lich_hoi_thao, kho_dashboard=args.kho_dashboard,
+                ban_tin_loc=args.ban_tin_loc,
             )
             print(f"Knowledge pack update queue: {payload['total_items']} pending item(s)")
             for item in payload["items"]:
@@ -56,6 +64,12 @@ def main() -> int:
                     ma = ",".join(item["reason_codes"][1:]) or "-"
                     print(f"- [{item['priority']}] Hội thảo {item.get('ngay_buoi') or 'chưa rõ ngày'} · hạn "
                           f"{item.get('han') or '?'} · {item['title']} · đo={item['trang_thai_do']} · {ma}")
+                    continue
+                if item.get("source") == "ban_tin_loc":
+                    ma = ",".join(item["reason_codes"][2:]) or "-"
+                    refs = ", ".join(item.get("source_refs") or ["no-ref"])
+                    print(f"- [{item['priority']}] Bản tin phần {item['phan']} · {item['chu_de']}: {item['title']} "
+                          f"({refs}) · {ma}")
                     continue
                 refs = ", ".join(item.get("source_refs") or ["no-ref"])
                 print(f"- [{item['priority']}] {item['pack_label']}: {item['title']} ({refs})")
@@ -67,9 +81,13 @@ def main() -> int:
             output_path=args.output,
             lich_hoi_thao=args.lich_hoi_thao,
             kho_dashboard=args.kho_dashboard,
+            ban_tin_loc=args.ban_tin_loc,
         )
     except LichHoiThaoLoi as exc:
         print(f"⛔ Tệp lịch hội thảo không qua cổng: {exc}", file=sys.stderr)
+        return 2
+    except BanTinLocLoi as exc:
+        print(f"⛔ Tệp bảng lọc bản tin không qua cổng: {exc}", file=sys.stderr)
         return 2
     print(f"Đã ghi queue cập nhật knowledge pack: {path}")
     return 0
