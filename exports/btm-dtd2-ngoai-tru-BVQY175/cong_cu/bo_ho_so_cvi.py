@@ -4,13 +4,13 @@
 Hai lệnh:
 
   dung   Sinh hồ sơ gửi hội đồng chuyên gia từ dữ kiện đã chốt của đề tài:
-           - pha_cong_cu/HO_SO_CHAM_CVI_<mã>.md + .docx: thư mời, hướng dẫn, thang chấm, bảng 43 trường nhập tay (định
+           - pha_cong_cu/HO_SO_CHAM_CVI_<mã>.md + .docx: thư mời, hướng dẫn, thang chấm, bảng 44 trường nhập tay (định
              nghĩa vận hành = nhãn + phương án mã hoá + quy tắc trích của từ điển REDCap) và 18 biến phái sinh (định
              nghĩa + công thức), hai câu hỏi mở;
            - pha_cong_cu/PHIEU_CHAM_CVI_<mã>.xlsx: phiếu chấm Excel (ô điểm chỉ nhận số nguyên 1–4), mỗi chuyên gia lưu
              một bản «PHIEU_CHAM_CVI_CG0x.xlsx».
-         Danh sách mục lấy từ pha_cong_cu/phieu_cvi.csv và phieu_cvi_bien_phai_sinh.csv (đúng 61 mục đã chọn ở phiếu
-         đề xuất G1-T4 §2.2) — không tự thêm/bớt mục.
+         Danh sách mục lấy từ pha_cong_cu/phieu_cvi.csv và phieu_cvi_bien_phai_sinh.csv (62 mục: phiếu đề xuất G1-T4 §2.2,
+         cập nhật theo bộ biến G3 v2 — QĐ-2/QĐ-4 ngày 12/12/2026, CAPA-20261212-01) — không tự thêm/bớt mục.
   nhap   Đọc các phiếu Excel chuyên gia gửi lại (thư mục --vao), ghép điểm vào phieu_cvi.csv,
          phieu_cvi_bien_phai_sinh.csv, thông tin chuyên gia + câu hỏi mở vào phieu_cvi_hoi_dong.csv và góp ý từng mục
          vào gop_y_cvi.csv. Chạy khô mặc định; `--ap-dung` mới ghi (sao lưu trước). Không ghi đè điểm đã có của một
@@ -46,8 +46,11 @@ KM1 = ("Trong từng phần của phiếu (A–F), còn dữ kiện nào trên e
        "chưa trích, hoặc tình huống nào trong hồ sơ mà quy tắc hiện tại chưa nói cách ghi? (ghi phần + dữ kiện/tình huống)")
 KM2 = ("Ngoài các phần hiện có, còn thông tin nào cần cho ba mục tiêu (phát hiện bệnh thận mạn, điều trị bảo vệ thận, yếu "
        "tố liên quan) mà phiếu chưa đề cập?")
-DAI_DIEN = {"creat_1_ngay": "đại diện khối 6 ô kết quả creatinin", "uacr_1_ngay": "đại diện khối 4 ô kết quả UACR"}
-LICH = {"gui": "23/11/2026", "han_vong1": "30/11/2026", "vong2": "02–09/12/2026", "chot": "11/12/2026"}
+# G3 v2 (QĐ-2 ngày 12/12/2026): kết quả creatinin/UACR ghi dạng dài, mỗi kết quả một lần lặp ⇒ trường ngày đại diện cả form.
+DAI_DIEN = {"creat_ngay": "đại diện form lặp kết quả creatinin: creat_ngay, creat_gt",
+            "uacr_ngay": "đại diện form lặp kết quả UACR: uacr_ngay, uacr_gt"}
+# QĐ-1 ngày 12/12/2026: lùi ngày nộp tới khi CVI chấm xong — lịch do chủ nhiệm ấn định; None ⇒ in ô [CẦN…].
+LICH: dict[str, str | None] = {"gui": None, "han_vong1": None, "vong2": None, "chot": None}
 
 
 class LoiDauVao(Exception):
@@ -78,7 +81,7 @@ def _gon(s: object) -> str:
 
 
 def _muc_phieu1(goc: Path) -> list[dict[str, str]]:
-    """43 trường nhập tay theo thứ tự phieu_cvi.csv, kèm định nghĩa vận hành từ từ điển REDCap."""
+    """Các trường nhập tay theo thứ tự phieu_cvi.csv, kèm định nghĩa vận hành từ từ điển REDCap."""
     _, ds = _doc_csv(goc / "pha_cong_cu" / "phieu_cvi.csv")
     _, tu_dien = _doc_csv(goc / "_bo-bien-rieng.csv")
     td = {r["Variable / Field Name"]: r for r in tu_dien}
@@ -114,6 +117,17 @@ def _muc_phieu2(goc: Path) -> list[dict[str, str]]:
     return ra
 
 
+def _thoi_han() -> str:
+    """Câu thời hạn của thư mời; lịch chưa ấn định (QĐ-1) ⇒ ô [CẦN CHỦ NHIỆM ẤN ĐỊNH…], không tự đặt ngày."""
+    if all(LICH.values()):
+        return (f"Thời hạn: nhận hồ sơ {LICH['gui']}; gửi lại phiếu chấm trước {LICH['han_vong1']}. Mục được sửa sau "
+                f"vòng 1 sẽ gửi lại để chấm vòng 2 ({LICH['vong2']}); kết quả chốt trước {LICH['chot']}, trước khi nộp "
+                "Hội đồng Khoa học, Đạo đức.")
+    return ("Thời hạn: [CẦN CHỦ NHIỆM ẤN ĐỊNH ngày gửi hồ sơ, hạn gửi lại phiếu chấm vòng 1 và lịch chấm vòng 2; ngày "
+            "nộp Hội đồng Khoa học lùi tới khi có kết quả chấm (QĐ-1 ngày 12/12/2026)]. Mục được sửa sau vòng 1 sẽ gửi "
+            "lại để chấm vòng 2; kết quả chốt trước khi nộp Hội đồng Khoa học, Đạo đức.")
+
+
 def _o(s: str) -> str:
     """Ô bảng Markdown: bỏ ký tự «|» làm vỡ cột."""
     return _gon(s).replace("|", "/") or "—"
@@ -139,9 +153,7 @@ def dung_md(goc: Path) -> str:
         "điều trị bảo vệ thận và một số yếu tố liên quan với việc không được xét nghiệm đủ. Việc chấm không dùng dữ liệu "
         "người bệnh và không cần truy cập eHospital.",
         "",
-        f"Thời hạn: nhận hồ sơ {LICH['gui']}; gửi lại phiếu chấm trước {LICH['han_vong1']}. Mục được sửa sau vòng 1 sẽ "
-        f"gửi lại để chấm vòng 2 ({LICH['vong2']}); kết quả chốt trước {LICH['chot']}, trước khi nộp Hội đồng Khoa học, "
-        "Đạo đức.",
+        _thoi_han(),
         "",
         "## 2. Cách chấm",
         "",
@@ -203,7 +215,8 @@ def dung_xlsx(goc: Path, ra: Path) -> None:
               *[f"Điểm {d}: {n}" for d, n in THANG], "",
               "Điền mã chuyên gia ở trang Thong_tin; chấm ở cột «Điểm» của trang Phieu1 và Phieu2 (chỉ nhận số 1–4);",
               "mục chấm 1–3 xin ghi góp ý; trả lời hai câu hỏi mở ở trang Cau_hoi_mo.",
-              f"Lưu tệp theo mã chuyên gia (ví dụ PHIEU_CHAM_CVI_CG01.xlsx) và gửi lại trước {LICH['han_vong1']}."]:
+              "Lưu tệp theo mã chuyên gia (ví dụ PHIEU_CHAM_CVI_CG01.xlsx) và gửi lại trước "
+              + (LICH["han_vong1"] or "hạn chủ nhiệm ấn định trong thư mời") + "."]:
         hd.append([d])
     hd["A1"].font = Font(bold=True)
     hd.column_dimensions["A"].width = 120
