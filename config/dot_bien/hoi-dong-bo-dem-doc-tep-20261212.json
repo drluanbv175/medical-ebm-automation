@@ -1,0 +1,93 @@
+{
+  "ghi_chu": "Mảnh của PR YC-21 (12/12/2026): bộ đệm đọc tệp có phạm vi của `hoi_dong_cong` — `tom_tat` · `tom_tat_cong` · `trach_nhiem` đọc mỗi tệp căn cứ/biên bản một lần mỗi lượt (khoá theo đường dẫn, mtime_ns, cỡ, inode); ngoài phạm vi vẫn đọc đĩa như cũ. Nguyên nhân gốc: study_readiness C1a 31 giây vì 30 984 lần đếm dòng tệp căn cứ + 18 455 lần đọc biên bản — hòm việc (repo gốc) vượt ngưỡng YC-21.",
+  "dot_bien": [
+    {
+      "ma": "HDBD-DEM-VAN-BAN",
+      "chot": "[Bộ đệm hội đồng] trong phạm vi, cùng tệp chỉ đọc đĩa một lần",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "    khoa = _khoa_tep(\"van_ban\", p, errors)\n    if khoa not in dem:\n",
+      "moi": "    khoa = _khoa_tep(\"van_ban\", p, errors)\n    if True:\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-KHOA-CO-MTIME",
+      "chot": "[Bộ đệm hội đồng] tệp đổi giữa chừng (cỡ khác) thì đọc lại",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "    return (loai, str(p), st.st_mtime_ns, st.st_size, st.st_ino, *phu)\n",
+      "moi": "    return (loai, str(p), *phu)\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-KHOA-MTIME",
+      "chot": "[Bộ đệm hội đồng] tệp đổi cùng cỡ mà khác mtime thì đọc lại",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "    return (loai, str(p), st.st_mtime_ns, st.st_size, st.st_ino, *phu)\n",
+      "moi": "    return (loai, str(p), st.st_size, st.st_ino, *phu)\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-HET-PHAM-VI",
+      "chot": "[Bộ đệm hội đồng] ra khỏi phạm vi (kể cả khi có ngoại lệ) thì bộ đệm hết",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "        _BO_DEM_TEP.reset(moc)\n",
+      "moi": "        pass\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-LONG-NHAU",
+      "chot": "[Bộ đệm hội đồng] phạm vi lồng nhau dùng chung bộ đệm ngoài cùng",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "    if _BO_DEM_TEP.get() is not None:\n        yield\n        return\n",
+      "moi": "    if False:\n        yield\n        return\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-DEM-DONG-REPLACE",
+      "chot": "[Bộ đệm hội đồng] đếm dòng tệp căn cứ giữ errors=\"replace\"",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "        dem[khoa] = len(_doc_tep(p, \"replace\").splitlines())\n",
+      "moi": "        dem[khoa] = len(_doc_tep(p).splitlines())\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-BOC-TOM-TAT-CONG",
+      "chot": "[Bộ đệm hội đồng] tom_tat_cong chạy trong bộ đệm",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "@_trong_bo_dem\ndef tom_tat_cong(",
+      "moi": "def tom_tat_cong(",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-BOC-TOM-TAT",
+      "chot": "[Bộ đệm hội đồng] tom_tat dùng MỘT bộ đệm cho mọi cổng",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "@_trong_bo_dem\ndef tom_tat(out_dir",
+      "moi": "def tom_tat(out_dir",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-BOC-TRACH-NHIEM",
+      "chot": "[Bộ đệm hội đồng] trach_nhiem dùng MỘT bộ đệm cho cả lượt",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "@_trong_bo_dem\ndef trach_nhiem(",
+      "moi": "def trach_nhiem(",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-KIEM-CAN-CU-QUA-DEM",
+      "chot": "[Bộ đệm hội đồng] kiểm căn cứ đếm dòng qua bộ đệm",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "                so_dong = _so_dong(p)\n",
+      "moi": "                so_dong = len(p.read_text(encoding=\"utf-8\", errors=\"replace\").splitlines())\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    },
+    {
+      "ma": "HDBD-DOC-BIEN-BAN-QUA-DEM",
+      "chot": "[Bộ đệm hội đồng] đọc biên bản qua bộ đệm",
+      "tep": "tools/hoi_dong_cong.py",
+      "cu": "                bb = json.loads(_doc_tep(p))\n",
+      "moi": "                bb = json.loads(p.read_text(encoding=\"utf-8\"))\n",
+      "test": "tests/test_hoi_dong_bo_dem_doc_tep_20261212.py"
+    }
+  ]
+}
