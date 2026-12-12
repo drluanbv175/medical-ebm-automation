@@ -1635,6 +1635,10 @@
     "nt:kiem_soat_cl": "sổ nợ chuẩn báo cáo chỉ được giảm"
    }
   },
+  "kiem_hieu_luc_ban_tin.py": {
+   "pham_vi": "ngoai_pham_vi",
+   "ly_do": "chốt đánh giá hiệu lực CAPA hệ thống CAPA-20261212-01 của dây chuyền bản tin cảnh báo chứng cứ (lượt tuần, sổ đã gửi, tự phóng) — không phải công cụ một nhiệm vụ G0–G10"
+  },
   "kiem_khoa_phan_tich.py": {
    "pham_vi": "nghien_cuu",
    "chu": "phan-tich-thong-ke",
