@@ -7,8 +7,9 @@ CHỈ trong một phép đo chỉ đọc. Test chốt HÀNH VI:
 ① ngoài phạm vi: mọi lần đọc đi đĩa (không nhớ gì); ② trong phạm vi: cùng tệp đọc đĩa MỘT lần; ③ tệp đổi giữa chừng
 (cỡ khác, hoặc cùng cỡ mà mtime khác) ⇒ đọc lại; ④ lồng nhau dùng chung bộ đệm ngoài cùng, ra khỏi phạm vi thì bộ đệm
 hết; ⑤ lỗi giải mã không bị nhớ; ⑥ đếm dòng giữ `errors="replace"` như cũ; ⑦ luồng khác không thừa hưởng bộ đệm;
-⑧ `tom_tat` · `tom_tat_cong` · `trach_nhiem` chạy trong MỘT bộ đệm; ⑨ kết quả `tom_tat_cong` có đệm == không đệm, và
-số lần đọc đĩa giảm. Ngoại tuyến, đề tài giả, không PII.
+⑧ `tom_tat` · `tom_tat_cong` · `trach_nhiem` chạy trong MỘT bộ đệm; ⑨ kết quả có đệm == không đệm, mỗi biên bản
+đọc đĩa đúng một lần (đề tài giả có biên bản xử lý — đường đọc lại bậc hai khi không đệm).
+Ngoại tuyến, đề tài giả, không PII.
 """
 from __future__ import annotations
 
@@ -25,7 +26,8 @@ for _p in (str(REPO_ROOT / "tools"), str(REPO_ROOT / "tests")):
         sys.path.insert(0, _p)
 
 import hoi_dong_cong as HD  # noqa: E402
-from test_hoi_dong_tiet_kiem_20261010 import SAP, STUDY, _danh_gia, _ghi, _song, _tranh_bien  # noqa: E402
+from test_hoi_dong_tiet_kiem_20261010 import SAP, STUDY, _ghi, _song, _tranh_bien  # noqa: E402
+from test_hoi_dong_xu_ly_viec_sua_20261017 import _dg_co_luu_y, _sua_sap, _xl  # noqa: E402
 
 _READ_TEXT_GOC = Path.read_text
 
@@ -136,7 +138,9 @@ def de_tai(tmp_path: Path, monkeypatch) -> Path:
     _viet(out / "G4_checkpoint.json", '{"gate": "G4"}\n')
     monkeypatch.setattr(HD, "KIEM_NHIEM_VU", {"G4-T1": ("kiểm giả", lambda _o, _s: [])})
     _song(monkeypatch)
-    _ghi(out, _danh_gia())
+    goc = _ghi(out, _dg_co_luu_y())
+    _sua_sap(out, "\n".join(f"Dòng {i} của SAP đã sửa theo biên bản" for i in range(1, 21)) + "\n")
+    _ghi(out, _xl(goc, "giam-khao-cong:RQ5"))  # biên bản xử lý ⇒ đường đọc lại biên bản (bậc hai) khi không đệm
     _ghi(out, _tranh_bien())
     _ghi(out, _tranh_bien("DP-G4-2"))
     return out
@@ -163,13 +167,19 @@ def test_phep_do_chay_trong_mot_bo_dem(de_tai, monkeypatch, ten):
     assert HD._BO_DEM_TEP.get() is None
 
 
-def test_tom_tat_cong_co_dem_bang_khong_dem_va_doc_dia_it_hon(de_tai, dem_doc):
-    khong_dem = HD.tom_tat_cong.__wrapped__("G4", de_tai)
+@pytest.mark.parametrize("ten", ["tom_tat_cong", "trach_nhiem"])
+def test_co_dem_bang_khong_dem_va_moi_bien_ban_doc_dia_mot_lan(de_tai, dem_doc, ten):
+    goi = ((lambda f: f("G4", de_tai)) if ten == "tom_tat_cong" else (lambda f: f(STUDY, "G4", de_tai)))
+    ham = getattr(HD, ten)
+    bien_ban = {str(p) for p in (HD.thu_muc_bien_ban(de_tai) / "G4").glob("*.json")}
+    khong_dem = goi(ham.__wrapped__)
     so_khong_dem = sum(dem_doc.values())
+    assert max(dem_doc[b] for b in bien_ban) >= 2, "phép thử phải đi qua đường đọc lại biên bản khi không đệm"
     dem_doc.clear()
-    co_dem = HD.tom_tat_cong("G4", de_tai)
-    so_co_dem = sum(dem_doc.values())
+    co_dem = goi(ham)
     assert co_dem == khong_dem
-    assert co_dem["so_bien_ban_hieu_luc"] >= 3, "đề tài giả phải có biên bản hiệu lực thật để so"
-    assert so_co_dem < so_khong_dem
-    assert max(dem_doc.values()) <= 2  # mỗi tệp tối đa hai lần (văn bản strict + đếm dòng replace)
+    assert sum(dem_doc.values()) < so_khong_dem
+    assert {b: dem_doc.get(b, 0) for b in bien_ban} == {b: 1 for b in bien_ban}
+    if ten == "tom_tat_cong":  # trach_nhiem còn đọc tệp ngoài hoi_dong_cong (chấm sống) — không thuộc bộ đệm này
+        assert max(dem_doc.values()) <= 2  # mỗi tệp tối đa hai lần (văn bản strict + đếm dòng replace)
+        assert co_dem["so_bien_ban_hieu_luc"] >= 3, "đề tài giả phải có biên bản hiệu lực thật để so"
