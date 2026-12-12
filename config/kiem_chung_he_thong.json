@@ -212,11 +212,16 @@
   },
   "R-21": {
    "test": [
-    "tests/test_quan_tri_du_lieu_20261201.py"
+    "tests/test_quan_tri_du_lieu_20261201.py",
+    "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py"
    ],
    "test_goc": [],
    "dot_bien": [
-    "KC-R21-BAM-LECH"
+    "KC-R21-BAM-LECH",
+    "KHOA-PT-BO-DIEU-KIEN",
+    "KHOA-PT-BO-QUA-CHOT",
+    "KHOA-PT-G6-MO-HO-XANH",
+    "KHOA-PT-BIEN-BAN-SHA"
    ]
   },
   "R-22": {

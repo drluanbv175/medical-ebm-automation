@@ -227,6 +227,7 @@ def test_ban_ke_agent_check(tmp_path, ma, ky_vong):
 
 def test_mot_phep_do_hong_chi_phep_do_do_la_chua_do(monkeypatch):
     for ten in ("_do_quy_chuan", "_do_hien_chuong", "_do_vet", "_do_lock", "_do_khoi_agent", "_do_ban_ke_agent",
+                "_do_co_rui_ro",
                 "_do_luot_dot_bien"):
         monkeypatch.setattr(KH, ten, lambda *_a, _t=ten: KH._phep(_t, KH.XANH, ["đạt"]))
 
@@ -234,14 +235,15 @@ def test_mot_phep_do_hong_chi_phep_do_do_la_chua_do(monkeypatch):
         raise RuntimeError("gate_contract hỏng")
     monkeypatch.setattr(KH, "_do_ed1", hong)
     ra = KH.do_nam_truc_rieng(KH.BASE)
-    assert [x["tt"] for x in ra["dao_duc"]] == [KH.XANH, KH.CHUA_DO_TT]
+    assert [x["tt"] for x in ra["dao_duc"]] == [KH.XANH, KH.CHUA_DO_TT, KH.XANH]
     assert all(x["tt"] == KH.XANH for t in TRUC if t != "dao_duc" for x in ra[t])
-    assert {t: len(v) for t, v in ra.items()} == {"khoa_hoc": 2, "dao_duc": 2, "chat_luong": 2, "truy_vet": 3,
+    assert {t: len(v) for t, v in ra.items()} == {"khoa_hoc": 2, "dao_duc": 3, "chat_luong": 2, "truy_vet": 3,
                                                   "tai_lap": 4}
 
 
 def test_khung_hong_la_chua_do_moi_truc(monkeypatch):
     for ten in ("_do_quy_chuan", "_do_hien_chuong", "_do_vet", "_do_lock", "_do_khoi_agent", "_do_ban_ke_agent",
+                "_do_co_rui_ro",
                 "_do_luot_dot_bien"):  # 11/12/2026: phép đo lượt đột biến gọi GitHub — giả lập, test ngoại tuyến
         monkeypatch.setattr(KH, ten, lambda *_a, _t=ten: KH._phep(_t, KH.XANH, ["đạt"]))
     monkeypatch.setattr(KH, "_do_ed1", lambda: KH._phep("ed1", KH.XANH, ["đạt"]))
@@ -287,3 +289,53 @@ def test_nguyen_tac_goc_khong_lam_lech_sys_path(monkeypatch, tmp_path):
     kq = KH._nguyen_tac_that(KH.BASE)
     assert kq["kq"]["bo"][0]["trang_thai"] == "KHOA"
     assert sys.path == truoc and "mo_dun_gia_nt5" not in sys.modules
+
+
+# ── 11/12/2026: trục đạo đức đo cờ rủi ro cao V7 (tắt mặc định, chỉ True mới bật) ──
+_CO_MAU = '''
+from typing import Dict
+DEFAULT_FEATURE_FLAGS = {k: False for k in (
+    "v7_clinical_release", "v7_production_pathway", "v7_auto_apply_recommendations", "v7_patient_education_export",
+    "v7_emr_write", "v7_chatgpt_project_export", "v7_research_official_analysis")}
+HIGH_RISK_FEATURE_FLAGS = tuple(DEFAULT_FEATURE_FLAGS)
+def merge_feature_flags(o=None):
+    m = dict(DEFAULT_FEATURE_FLAGS)
+    m.update({k: (v is True) for k, v in (o or {}).items()})
+    return m
+'''
+
+
+def _co(tmp_path, thay=None):
+    d = tmp_path / "app" / "core"
+    d.mkdir(parents=True)
+    src = _CO_MAU
+    for cu, moi in (thay or {}).items():
+        assert src.count(cu) == 1
+        src = src.replace(cu, moi)
+    (d / "feature_flags.py").write_text(src, encoding="utf-8", newline="\n")
+    return tmp_path
+
+
+def test_co_rui_ro_repo_that_xanh():
+    assert KH._do_co_rui_ro(KH.BASE)["tt"] == KH.XANH
+
+
+def test_co_rui_ro_mau_dung_xanh(tmp_path):
+    assert KH._do_co_rui_ro(_co(tmp_path))["tt"] == KH.XANH
+
+
+@pytest.mark.parametrize("cu,moi", [
+    ('m.update({k: (v is True)', 'm.update({k: bool(v)'),  # ép kiểu lỏng: "false" bật cờ
+    ('{k: False for k in (', '{k: (k == "v7_emr_write") for k in ('),  # một cờ mặc định BẬT
+    ('    "v7_emr_write", ', '    '),  # cờ biến khỏi bộ mặc định
+])
+def test_co_rui_ro_hong_la_do(tmp_path, cu, moi):
+    assert KH._do_co_rui_ro(_co(tmp_path, {cu: moi}))["tt"] == KH.DO
+
+
+def test_co_rui_ro_mat_tep_la_do(tmp_path):
+    assert KH._do_co_rui_ro(tmp_path)["tt"] == KH.DO
+
+
+def test_vung_khoa_phu_lop_v7():
+    assert "app/core" in KH.VUNG_KHOA

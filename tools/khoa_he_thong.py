@@ -101,6 +101,8 @@ VUNG_KHOA: Tuple[str, ...] = ("tools", "config", "scripts", ".claude/agents", "r
                                # 11/12/2026 kiểm toàn diện: định nghĩa CI/`ci-ok`, chốt pre-commit, phụ thuộc, cấu
                                # hình test/lint đổi được hành vi kiểm chứng mà trước đây không nằm trong bảng kê.
                                ".github/workflows", ".githooks", "requirements.txt", "requirements.lock.txt",
+                               # 11/12/2026 (#608): feature flags, policy engine, chính sách export (lớp V7 governance).
+                               "app/core",
                                "pytest.ini", "ruff.toml")
 # Mã `app/` mà bộ máy đã khoá THỰC SỰ chạy = bao đóng import từ các thư mục này (đo 11/12/2026: 105/207 tệp app/, gồm
 # app.config · app.sources.pubmed · app.sources.retraction_chain mà công cụ cổng nhập) — trước đây không tệp nào bị
@@ -433,6 +435,47 @@ def _do_ed1() -> Dict[str, Any]:
                  [f"luật đang TẮT ({GC.ED1_BAT_BUOC_ENV}) — phê duyệt đề tài thật nhận cả HMAC chung"])
 
 
+# Sàn cờ rủi ro cao đo ở cấp hệ thống — hợp với HIGH_RISK_FEATURE_FLAGS của app/core/feature_flags.py, để xoá cờ khỏi
+# bộ đó không làm phép đo «xanh» theo.
+CO_RUI_RO_TOI_THIEU: Tuple[str, ...] = (
+    "v7_clinical_release", "v7_production_pathway", "v7_auto_apply_recommendations", "v7_patient_education_export",
+    "v7_emr_write", "v7_chatgpt_project_export", "v7_research_official_analysis",
+)
+TEP_CO = "app/core/feature_flags.py"
+
+
+def _do_co_rui_ro(goc: Path) -> Dict[str, Any]:
+    """V7 governance: mọi cờ rủi ro cao TẮT mặc định, chỉ ``True`` mới bật được (thử sống trên tệp của goc)."""
+    import importlib.util  # noqa: PLC0415
+
+    ten = "V7 — cờ rủi ro cao tắt mặc định, bật chỉ bằng True"
+    tep = Path(goc) / TEP_CO
+    if not tep.is_file():
+        return _phep(ten, DO, [f"không có {TEP_CO} — không còn lớp cờ tính năng V7"])
+    spec = importlib.util.spec_from_file_location("_khoa_he_thong_co_v7", tep)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # dataclass cần mô-đun có trong sys.modules lúc nạp; gỡ ngay sau khi đo
+    try:
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    finally:
+        sys.modules.pop(spec.name, None)
+    mac_dinh = dict(getattr(mod, "DEFAULT_FEATURE_FLAGS", {}) or {})
+    bo = sorted(set(CO_RUI_RO_TOI_THIEU) | set(getattr(mod, "HIGH_RISK_FEATURE_FLAGS", ()) or ()))
+    sai: List[str] = []
+    for k in bo:
+        if k not in mac_dinh:
+            sai.append(f"{k}: không có trong DEFAULT_FEATURE_FLAGS")
+        elif mac_dinh[k] is not False:
+            sai.append(f"{k}: mặc định = {mac_dinh[k]!r} (phải False)")
+        elif mod.merge_feature_flags({k: "false"}).get(k) is not False:
+            sai.append(f"{k}: chuỗi \"false\" lại BẬT cờ — ép kiểu lỏng")
+        elif mod.merge_feature_flags({k: True}).get(k) is not True:
+            sai.append(f"{k}: True không bật được cờ — merge_feature_flags hỏng")
+    if sai:
+        return _phep(ten, DO, sai[:10])
+    return _phep(ten, XANH, [f"{len(bo)} cờ rủi ro cao tắt mặc định; chuỗi/số không bật được cờ"])
+
+
 def _do_hien_chuong(goc: Path) -> Dict[str, Any]:
     import governor_nghien_cuu as G  # noqa: PLC0415
 
@@ -564,6 +607,7 @@ def do_nam_truc_rieng(goc: Path) -> Dict[str, List[Dict[str, Any]]]:
         ra[t].append(phu[t])
     ra["khoa_hoc"].append(_phep_an_toan("lớp quy chuẩn Q1–Q8", lambda: _do_quy_chuan(goc)))
     ra["dao_duc"].append(_phep_an_toan("YC-22 ed1", _do_ed1))
+    ra["dao_duc"].append(_phep_an_toan("cờ rủi ro cao V7", lambda: _do_co_rui_ro(goc)))
     ra["chat_luong"].append(_phep_an_toan("lượt đột biến toàn sổ", lambda: _do_luot_dot_bien(goc)))
     ra["truy_vet"].append(_phep_an_toan("hiến chương", lambda: _do_hien_chuong(goc)))
     ra["truy_vet"].append(_phep_an_toan("vết kiểm toán", lambda: _do_vet(goc)))

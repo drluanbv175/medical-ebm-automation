@@ -1,6 +1,6 @@
 {
  "schema": "ebm.yeu_cau_hoan_thien/1",
- "cap_nhat": "2026-12-07",
+ "cap_nhat": "2026-12-11",
  "mo_ta": "SỔ YÊU CẦU HOÀN THIỆN CỦA BÁC SĨ — mỗi yêu cầu bác sĩ từng giao cho hệ nghiên cứu, kèm lời nguyên văn và PHÉP ĐO máy. Trạng thái do tools/yeu_cau_hoan_thien.py TÍNH, không ai ghi tay «đạt». Governor đọc như một lớp hệ thống ⇒ hòm việc hiện mọi mục chưa đạt ở mọi phiên. Thêm/sửa phép đo: sửa sổ + test; KHÔNG nới phép đo để xanh (§0.11). Lời duyệt (khoá duyet.da_duyet / duyet.quyet_dinh) chỉ ghi từ lời bác sĩ nói trong chat, nguyên văn. Cần bác sĩ kiểm chứng.",
  "nguon": {
   "ngay": "2026-12-07",
@@ -570,6 +570,73 @@
      "loi_bac_si": "YC-22 duyệt A"
     }
    }
+  },
+  {
+   "ma": "YC-23",
+   "ten": "Gia cố ba lớp khoá: khoá đề tài đo sống khoá phân tích · cờ V7 và xác nhận policy engine chỉ nhận True · khoá hệ thống đo cờ rủi ro cao và phủ app/core",
+   "loi_bac_si": "Hệ thống nghiên cứu y khoa của tôi đang được hoàn thiện khoá các cổng nghiên cứu,khoá hệ thống và khoá đề tài nghiên cứu;Hãy đảm bảo tất cả vấn đề đó được thực hiện một cách tốt nhất giúp tôi",
+   "loi_bac_si_bo_sung": "Việc gia cố và hoàn thiện cho hệ thống phải được khai báo và cập nhật vào hệ thống giúp tôi một cách tốt nhất",
+   "phep_do": [
+    {
+     "loai": "ham_ast",
+     "tep": "tools/khoa_de_tai.py",
+     "ham": [
+      "dieu_kien_phan_tich",
+      "_khoa_phan_tich_that"
+     ]
+    },
+    {
+     "loai": "ast_chuoi",
+     "tep": [
+      "tools/khoa_de_tai.py"
+     ],
+     "chuoi": [
+      "khoa_phan_tich",
+      "DU_LIEU_KHOA"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "app/core/feature_flags.py",
+     "ham": [
+      "flag_value",
+      "high_risk_flags_enabled"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "app/core/policy_engine.py",
+     "ham": [
+      "_attested"
+     ]
+    },
+    {
+     "loai": "ham_ast",
+     "tep": "tools/khoa_he_thong.py",
+     "ham": [
+      "_do_co_rui_ro"
+     ]
+    },
+    {
+     "loai": "ast_chuoi",
+     "tep": [
+      "tools/khoa_he_thong.py"
+     ],
+     "chuoi": [
+      "app/core"
+     ]
+    },
+    {
+     "loai": "ton_tai",
+     "tep": [
+      "tests/test_khoa_de_tai_khoa_phan_tich_20261211.py",
+      "tests/test_v7_co_va_xac_nhan_nghiem_20261211.py",
+      "config/dot_bien/ba-lop-khoa-20261211.json"
+     ]
+    }
+   ],
+   "lenh": "python3 tools/khoa_de_tai.py --study <mã> · python3 tools/khoa_he_thong.py nam-truc-rieng --json · python3 tools/kiem_dot_bien_dinh_ky.py --chi KHOA-PT-BO-DIEU-KIEN,CO-V7-EP-KIEU-LONG,PE-XAC-NHAN-LONG,KH-CO-RUI-RO-BO-PHEP-DO,KH-VUNG-APP-CORE",
+   "gioi_han": "11/12/2026: (1) khoá hệ thống CHƯA có phiên bản nào được ghi (config/khoa_he_thong.json vắng) — chỉ nói «hệ thống đã khoá» sau khi bác sĩ ghi trên máy; (2) biên bản khoá cổng/khoá đề tài nằm ở qms/ (gitignored) trên máy bác sĩ; (3) sửa ĐỒNG THỜI bộ dữ liệu khoá + manifest + mọi tóm tắt G6 cho khớp nhau chỉ làm biên bản khoá đề tài LỖI THỜI (hiện ra, không đỏ) — chống triệt để cần vết kiểm toán cho chính thao tác khoá dữ liệu; (4) cờ v7_research_official_analysis chưa nối vào đường phân tích nghiên cứu (đường này dựa chốt data lock của gate_contract)."
   }
  ],
  "engine": [
