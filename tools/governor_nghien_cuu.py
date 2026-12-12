@@ -1430,7 +1430,7 @@ VUNG_CAM_TU_THI_CONG = (
     "exports/", "data/", ".env", "khoa_rieng", "private_key", "--no-verify",
     "config/nguyen_tac_cong.json", "config/research_governor.json", "khoa-nguyen-tac", "nguyen-tac-duyet",
     "config/yeu_cau_hoan_thien.json", "app/core/feature_flags", "config/khoa_he_thong",
-    "cho-qua", "xac-nhan-pi", "chay_sap_g6 duyet",
+    "nguyen_tac_cong.py cho-qua", "capa.py xac-nhan-pi", "chay_sap_g6.py duyet",
 )
 RAO_TU_THI_CONG = (
     "Tối đa MỘT việc mỗi lượt, trên nhánh riêng claude/tu-thi-cong-<ngày>, không bao giờ trên nhánh mặc định.",
@@ -1634,7 +1634,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             for x in kq["bo_qua"]:
                 print(f"⏳ để lượt sau: {x['mo_ta']}")
             print("Cần bác sĩ kiểm chứng.")
-        return int(kq["ma_thoat"])
+        ma_ttc = int(kq["ma_thoat"])
+        return ma_ttc
     if a.lenh == "luot":
         kq = luot(a.study)
         if a.ghi and kq.get("thieu_cryptography"):

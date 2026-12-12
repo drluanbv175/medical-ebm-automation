@@ -53,7 +53,8 @@ def test_chon_toi_da_mot_viec():
 def test_vung_cam_chuyen_nguoi_khong_bao_gio_chon(cam):
     kq = G.chon_viec_tu_thi_cong([_v("a", lenh=cam), _v("b")], CH, {}, NGAY)
     assert kq["chon"]["nguon"] == "b"
-    assert [x["nguon"] for x in kq["chuyen_nguoi"]] == ["a"] and "vùng cần bác sĩ duyệt" in kq["chuyen_nguoi"][0]["ly_do"]
+    assert [x["nguon"] for x in kq["chuyen_nguoi"]] == ["a"]
+    assert "vùng cần bác sĩ duyệt" in kq["chuyen_nguoi"][0]["ly_do"]
 
 
 def test_vung_cam_trong_mo_ta_cung_bi_chan():
