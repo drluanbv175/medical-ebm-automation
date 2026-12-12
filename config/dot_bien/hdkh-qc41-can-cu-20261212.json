@@ -61,8 +61,8 @@
    "ma": "HDQ41-AGENT-DONG",
    "chot": "[HĐKH 4.1] agent thẩm định nhận dòng tìm thấy từ khoá",
    "tep": "tools/hoi_dong_khoa_hoc.py",
-   "cu": "\"chuan\")},\n             **({\"dong_tu_khoa\": f[\"dong_tu_khoa\"]} if f.get(\"dong_tu_khoa\") else {})})",
-   "moi": "\"chuan\")}})",
+   "cu": "\"chuan\")},\n             **({\"dong_tu_khoa\": f[\"dong_tu_khoa\"]} if f.get(\"dong_tu_khoa\") else {}),\n             **({\"luat_he\"",
+   "moi": "\"chuan\")},\n             **({\"luat_he\"",
    "test": "tests/test_hdkh_qc41_can_cu_20261212.py"
   },
   {
