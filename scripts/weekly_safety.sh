@@ -36,6 +36,9 @@ fi
 # Khoá một lượt (29/09/2026): lượt thứ hai trên CÙNG máy ghi «BỎ QUA» rồi thoát 75, không gọi nguồn nào — hai lượt
 # chồng nhau hôm 29/09 gây 429 hàng loạt. Xem scripts/_khoa_mot_luot.sh.
 . "$PROJ/scripts/_khoa_mot_luot.sh"; khoa_mot_luot weekly_safety
+# Ghi nhật ký từng bước qua tệp tạm ngoài OneDrive (12/12/2026, CAPA-20261212-01) — xem scripts/_ghi_nhat_ky_buoc.sh:
+# OneDrive trả ETIMEDOUT khi ghi thẳng ⇒ Python thoát 120 dù bước đã chạy xong.
+. "$PROJ/scripts/_ghi_nhat_ky_buoc.sh"
 
 echo "" >> "$LOG"
 echo "===== $(date '+%Y-%m-%d %H:%M:%S') : BẮT ĐẦU an toàn thuốc hằng tuần =====" >> "$LOG"
@@ -50,15 +53,15 @@ echo "===== $(date '+%Y-%m-%d %H:%M:%S') : BẮT ĐẦU an toàn thuốc hằng 
 rc_all=0
 
 # (1) Quét mục MỚI (incremental — chỉ bài mới, gồm tín hiệu an toàn thuốc openFDA)
-"$PY" run.py live-update >> "$LOG" 2>&1
+ghi_buoc "$PY" run.py live-update
 rc1=$?; [ "$rc1" -ne 0 ] && { echo "  ⚠ Bước (1) live-update thất bại (mã thoát $rc1)" >> "$LOG"; rc_all=1; }
 # (2) Báo cáo an toàn thuốc + kháng sinh tuần
-"$PY" run.py safety >> "$LOG" 2>&1
+ghi_buoc "$PY" run.py safety
 rc2=$?; [ "$rc2" -ne 0 ] && { echo "  ⚠ Bước (2) safety thất bại (mã thoát $rc2)" >> "$LOG"; rc_all=1; }
 # (3) Chỉ nối Hub khi lượt quét live PASS. PARTIAL/FAIL phải dừng ở hàng kỹ thuật,
 # không được đưa dữ liệu có độ phủ nguồn chưa đủ vào sổ cái như một lượt cập nhật hoàn chỉnh.
 if [ "$rc1" -eq 0 ]; then
-  "$PY" scripts/bridge_to_ebm_master.py --today "$TODAY" --regen >> "$LOG" 2>&1
+  ghi_buoc "$PY" scripts/bridge_to_ebm_master.py --today "$TODAY" --regen
   rc3=$?
 else
   rc3=20
@@ -66,7 +69,7 @@ else
 fi
 [ "$rc3" -ne 0 ] && { echo "  ⚠ Bước (3) bridge_to_ebm_master không hoàn tất (mã thoát $rc3)" >> "$LOG"; rc_all=1; }
 # (4) Dựng lại hub "Antifacts" (EBM theo chuyên khoa: cập nhật + thang điểm) — stdlib, nhẹ
-"$PY" "$PROJ/../tools/build_antifacts.py" >> "$LOG" 2>&1
+ghi_buoc "$PY" "$PROJ/../tools/build_antifacts.py"
 rc4=$?; [ "$rc4" -ne 0 ] && { echo "  ⚠ Bước (4) build_antifacts thất bại (mã thoát $rc4)" >> "$LOG"; rc_all=1; }
 
 # (5)(6) PHỤ TRỢ — nâng cấp A+D 15/08/2026 (bác sĩ duyệt), CỐ Ý không tính vào
@@ -74,20 +77,20 @@ rc4=$?; [ "$rc4" -ne 0 ] && { echo "  ⚠ Bước (4) build_antifacts thất b�
 # việc TÍCH LŨY — một tuần lỡ vì mạng PMC không được phép làm lượt giám sát
 # an toàn thuốc mang nhãn FAIL (nhiễu đỏ dạy người ta bỏ màu đỏ).
 # (5) làm tươi kho toàn văn OA dùng chung (chặn trần 150 PMID/lượt cho nhẹ)
-"$PY" "$PROJ/../tools/gom_toan_van_dashboard.py" --gioi-han 150 >> "$LOG" 2>&1 \
+ghi_buoc "$PY" "$PROJ/../tools/gom_toan_van_dashboard.py" --gioi-han 150 \
   || echo "  (5) gom_toan_van phụ trợ không hoàn tất — sẽ tự bù lượt sau" >> "$LOG"
 # (5b) chỉ mục RAG ngữ nghĩa phải TƯƠI theo kho — gom thêm bài mà không dựng lại
 # thì lớp hỏi-đáp âm thầm mù phần mới (đúng họ BH41: có công cụ mà dây không nối)
-"$PY" "$PROJ/../tools/rag_toan_van.py" --dung-index >> "$LOG" 2>&1 \
+ghi_buoc "$PY" "$PROJ/../tools/rag_toan_van.py" --dung-index \
   || echo "  (5b) dựng chỉ mục RAG không hoàn tất — sẽ tự bù lượt sau" >> "$LOG"
 # (6) cầu nghiên cứu ⇄ lâm sàng: nền đề tài thật vào sổ canh + cảnh báo rút bài
-"$PY" "$PROJ/../tools/cau_noi_nghien_cuu_lam_sang.py" >> "$LOG" 2>&1 \
+ghi_buoc "$PY" "$PROJ/../tools/cau_noi_nghien_cuu_lam_sang.py" \
   || echo "  (6) cau_noi phụ trợ không hoàn tất — sẽ tự bù lượt sau" >> "$LOG"
 
-"$PY" tools/record_evidence_surveillance_run.py \
+ghi_buoc "$PY" tools/record_evidence_surveillance_run.py \
   --cadence weekly --started-at "$STARTED_AT" --log "$LOG" \
   --critical "live_update=$rc1" --critical "safety_reports=$rc2" \
-  --critical "hub_bridge=$rc3" --critical "antifacts=$rc4" >> "$LOG" 2>&1
+  --critical "hub_bridge=$rc3" --critical "antifacts=$rc4"
 rc5=$?; [ "$rc5" -ne 0 ] && rc_all=1
 
 echo "===== $(date '+%Y-%m-%d %H:%M:%S') : KẾT THÚC — bước (1)=$rc1 (2)=$rc2 (3)=$rc3 (4)=$rc4, tổng thể=$([ "$rc_all" -eq 0 ] && echo "PASS" || echo "CÓ BƯỚC LỖI") =====" >> "$LOG"

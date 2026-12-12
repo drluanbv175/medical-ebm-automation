@@ -17,12 +17,14 @@ LOG="$HERE/data/archive/evidence_integrity.log"
 mkdir -p "$(dirname "$LOG")"
 # Khoá một lượt (29/09/2026) — xem scripts/_khoa_mot_luot.sh: lượt thứ hai trên cùng máy «BỎ QUA», thoát 75.
 . "$HERE/scripts/_khoa_mot_luot.sh"; khoa_mot_luot evidence_integrity_monthly
+# Ghi nhật ký từng bước qua tệp tạm ngoài OneDrive (12/12/2026, CAPA-20261212-01) — xem scripts/_ghi_nhat_ky_buoc.sh.
+. "$HERE/scripts/_ghi_nhat_ky_buoc.sh"
 echo "===== $(date '+%Y-%m-%d %H:%M:%S') : BẮT ĐẦU liêm chính chứng cứ (tháng) =====" >> "$LOG"
 tong="PASS"; buoc=0
 chay() {  # chay <tên> <lệnh...> — rc>=2 mới là HỎNG; rc=1 = có phát hiện cần đọc
   ten="$1"; shift   # nhãn KHÔNG phải lệnh — lượt nền đầu 15/08 đã chết vì thiếu shift
   buoc=$((buoc+1))
-  "$@" >> "$LOG" 2>&1; rc=$?
+  ghi_buoc "$@"; rc=$?
   echo "-- bước $buoc ($ten): rc=$rc" >> "$LOG"
   [ "$rc" -ge 2 ] && tong="CÓ BƯỚC LỖI"
 }

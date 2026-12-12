@@ -7,13 +7,19 @@ Nguyên tắc an toàn:
 - Không bao giờ bịa nội dung; chỉ chuyển tiếp dữ liệu đã truy vết.
 - Chỉ gửi khi lượt chạy mới nhất là LIVE + source_health PASS, và chỉ gửi mục của lượt
   LIVE — mục DEMO/mock không bao giờ đi ra ngoài, kể cả force (vá 26/09/2026, synthesis #6).
+- Không gửi LẠI cùng một bản tin trong cùng một ngày (CAPA-20261212-01): sổ đã gửi ghi
+  ngày + cửa sổ + băm danh sách id mục; trùng khoá ⇒ bỏ gửi, trừ force=True.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import smtplib
 import ssl
+from datetime import date, datetime, timezone
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from pathlib import Path
 from typing import Dict, List
 
 from app.config import settings
@@ -26,6 +32,78 @@ logger = get_logger(__name__)
 def _high_priority(data: Dict) -> List:
     """Các mục đáng GỬI cảnh báo: cảnh báo quản lý + guideline + actionable mới."""
     return data.get("regulatory", []) + data.get("guidelines", []) + data.get("actionable", [])
+
+
+# ---------------------------------------------------------------------------
+# Sổ ĐÃ GỬI — chốt idempotency (CAPA-20261212-01)
+# ---------------------------------------------------------------------------
+# Sự cố 12/12/2026: lưới tự phóng chạy lại lượt tuần 15 lần trong một buổi sáng; mỗi lượt live
+# PASS gọi notify và email «[EBM Alert]» đi 5 lần với CÙNG nội dung. Nguyên nhân gốc phía bản
+# tin: notify không nhớ đã gửi gì. Sổ dưới đây ghi mỗi lần gửi thành công một dòng JSON
+# {ngay, days, bam, so_muc, luc}; lần gọi sau cùng ngày, cùng cửa sổ, cùng danh sách mục ⇒ bỏ
+# gửi. Danh sách mục đổi (có mục mới) ⇒ băm đổi ⇒ vẫn gửi.
+
+TEN_SO_DA_GUI = "alert_da_gui.jsonl"
+
+
+def duong_dan_so_da_gui() -> Path:
+    """Đường dẫn sổ đã gửi, tính LÚC GỌI theo `settings.processed_dir` (test trỏ sang thư mục
+    tạm được; không chốt hằng lúc import)."""
+    return Path(settings.processed_dir) / TEN_SO_DA_GUI
+
+
+def _hom_nay() -> date:
+    """Ngày theo giờ MÁY (bác sĩ đọc email theo ngày địa phương). Tách hàm để test thay được."""
+    return datetime.now().date()
+
+
+def khoa_ban_tin(days: int, hp: List) -> Dict:
+    """Khoá của một bản tin: ngày địa phương + cửa sổ ngày + băm danh sách id mục ưu tiên cao.
+
+    Id lấy theo NHÓM (regulatory/guideline/actionable có thể chứa cùng một mục) nhưng chỉ cần
+    tập id: sắp xếp, bỏ trùng rồi băm sha256 để khoá không phụ thuộc thứ tự truy vấn DB."""
+    ids = sorted({str(r.get("id") if isinstance(r, dict) else getattr(r, "id", None))
+                  for r in hp})
+    bam = hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()
+    return {"ngay": _hom_nay().isoformat(), "days": int(days), "bam": bam, "so_muc": len(ids)}
+
+
+def da_gui_ban_tin(khoa: Dict) -> bool:
+    """True nếu sổ đã có dòng cùng ngày + cửa sổ + băm. Dòng hỏng thì bỏ qua (không chặn gửi
+    vì một dòng rác); không MỞ được sổ (quyền, ổ hỏng) thì NÉM lỗi cho nơi gọi quyết."""
+    so = duong_dan_so_da_gui()
+    if not so.exists():
+        return False
+    with so.open(encoding="utf-8") as f:
+        for dong in f:
+            dong = dong.strip()
+            if not dong:
+                continue
+            try:
+                ban_ghi = json.loads(dong)
+            except ValueError:
+                logger.warning("Sổ đã gửi có dòng hỏng, bỏ qua: %s", dong[:80])
+                continue
+            if (ban_ghi.get("ngay") == khoa["ngay"] and ban_ghi.get("days") == khoa["days"]
+                    and ban_ghi.get("bam") == khoa["bam"]):
+                return True
+    return False
+
+
+def ghi_so_da_gui(khoa: Dict, force: bool) -> Dict:
+    """Nối một dòng vào sổ SAU khi gửi thành công. Lỗi ghi sổ không làm hỏng lần gửi đã xong,
+    nhưng phải hiện ra trong kết quả (không im lặng)."""
+    so = duong_dan_so_da_gui()
+    ban_ghi = dict(khoa, force=bool(force),
+                   luc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    try:
+        so.parent.mkdir(parents=True, exist_ok=True)
+        with so.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(ban_ghi, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        logger.error("Không ghi được sổ đã gửi %s: %s", so, exc)
+        return {"status": "error", "error": str(exc)}
+    return {"status": "recorded", "path": str(so)}
 
 
 def send_email(subject: str, body_md: str, body_html: str | None = None,
@@ -160,8 +238,32 @@ def notify_high_priority_new(days: int = 7, force: bool = False) -> Dict:
         result["webhook"] = {"status": "skipped", "reason": "nothing_to_send"}
         return result
 
+    # CAPA-20261212-01: cùng ngày, cùng cửa sổ, cùng danh sách mục ⇒ đã gửi rồi, không gửi lại.
+    khoa = khoa_ban_tin(days, hp)
+    result["khoa_ban_tin"] = khoa
+    if not force:
+        try:
+            trung = da_gui_ban_tin(khoa)
+        except OSError as exc:
+            # Không đọc được sổ ⇒ không biết đã gửi chưa ⇒ CHẶN (fail-closed như ly_do_chan_gui);
+            # lý do hiện trong kết quả và nhật ký lượt tuần.
+            ly_do = f"khong_doc_duoc_so_da_gui: {exc}"
+            logger.error("Không gửi cảnh báo nội dung: %s", ly_do)
+            result["status"] = "blocked"
+            result["reason"] = ly_do
+            result["email"] = {"status": "skipped", "reason": ly_do}
+            result["webhook"] = {"status": "skipped", "reason": ly_do}
+            return result
+        if trung:
+            ly_do = "da_gui_cung_ban_tin_hom_nay"
+            logger.info("Không gửi lại cảnh báo: %s (%s)", ly_do, khoa["bam"][:12])
+            result["status"] = "da_gui_hom_nay"
+            result["reason"] = ly_do
+            result["email"] = {"status": "skipped", "reason": ly_do}
+            result["webhook"] = {"status": "skipped", "reason": ly_do}
+            return result
+
     md = render_alert_markdown(data)
-    from datetime import datetime, timezone  # noqa: PLC0415
     ten_tep = f"Alert_Digest_{datetime.now(timezone.utc):%Y%m%d}.md"
     ngan = render_alert_short(data, ten_tep)
     n_reg = len(data.get("regulatory", []))
@@ -178,4 +280,7 @@ def notify_high_priority_new(days: int = 7, force: bool = False) -> Dict:
     result["ban_tin_ngan_so_dong"] = ngan.count("\n") + 1
     result["status"] = "sent" if (result["email"]["status"] == "sent"
                                   or result["webhook"]["status"] == "sent") else "not_delivered"
+    if result["status"] == "sent":
+        # Chỉ ghi sổ khi THỰC SỰ đã gửi: gửi hỏng thì lượt sau còn được thử lại.
+        result["so_da_gui"] = ghi_so_da_gui(khoa, force)
     return result
