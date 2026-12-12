@@ -34,7 +34,10 @@ tìm thấy/không đo được · 3 biên bản vi phạm luật.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import contextvars
 import csv
+import functools
 import hashlib
 import json
 import re
@@ -541,6 +544,68 @@ def sha256_tep(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+# 12/12/2026 (YC-21 — hòm việc quá giờ). Tóm tắt hội đồng đọc lại CÙNG một tệp hàng chục nghìn lần:
+# đo `study_readiness.py --study hai-long-benh-nhan-C1a-BVQY175` 31 giây, trong đó 30 984 lần đọc tệp căn cứ
+# chỉ để đếm dòng (`_kiem_can_cu`) và 18 455 lần đọc biên bản (`doc_bien_ban` được gọi lại cho MỖI biên bản
+# xử lý ⇒ bậc hai) — mở tệp trong cây OneDrive tốn ~0,2 ms/lần ⇒ ~25 giây. Hòm việc (repo gốc) chờ
+# study_readiness trên đường găng. Bộ đệm CHỈ bật trong một phép đo CHỈ ĐỌC (`_trong_bo_dem`: `tom_tat`,
+# `tom_tat_cong`, `trach_nhiem`), sống đúng một lời gọi ngoài cùng, khoá theo (đường dẫn, mtime_ns, cỡ,
+# inode) — tệp đổi giữa chừng ⇒ khoá đổi ⇒ đọc lại đĩa. Ngoài phạm vi đó mọi lần đọc vẫn đọc đĩa như cũ.
+# ContextVar: luồng khác không thừa hưởng bộ đệm (an toàn khi chạy song song).
+_BO_DEM_TEP: "contextvars.ContextVar[Optional[Dict[Tuple[Any, ...], Any]]]" = contextvars.ContextVar(
+    "_bo_dem_tep_hoi_dong_cong", default=None)
+
+
+@contextlib.contextmanager
+def _bo_dem_doc_tep():
+    """Bật bộ đệm đọc tệp cho phép đo đang chạy; lồng nhau thì dùng chung bộ đệm của lời gọi ngoài cùng."""
+    if _BO_DEM_TEP.get() is not None:
+        yield
+        return
+    moc = _BO_DEM_TEP.set({})
+    try:
+        yield
+    finally:
+        _BO_DEM_TEP.reset(moc)
+
+
+def _trong_bo_dem(ham):
+    """Bọc một phép đo CHỈ ĐỌC trong `_bo_dem_doc_tep` (không đổi chữ ký, kết quả hay ngoại lệ của hàm)."""
+    @functools.wraps(ham)
+    def boc(*a, **k):
+        with _bo_dem_doc_tep():
+            return ham(*a, **k)
+    return boc
+
+
+def _khoa_tep(loai: str, p: Path, *phu: Any) -> Tuple[Any, ...]:
+    st = p.stat()
+    return (loai, str(p), st.st_mtime_ns, st.st_size, st.st_ino, *phu)
+
+
+def _doc_tep(p: Path, errors: str = "strict") -> str:
+    """`p.read_text(encoding="utf-8", errors=errors)` — qua bộ đệm khi đang trong `_bo_dem_doc_tep`.
+    Lỗi đọc/giải mã ném ra y như `read_text` (không nhớ kết quả lỗi)."""
+    dem = _BO_DEM_TEP.get()
+    if dem is None:
+        return p.read_text(encoding="utf-8", errors=errors)
+    khoa = _khoa_tep("van_ban", p, errors)
+    if khoa not in dem:
+        dem[khoa] = p.read_text(encoding="utf-8", errors=errors)
+    return dem[khoa]
+
+
+def _so_dong(p: Path) -> int:
+    """Số dòng của tệp căn cứ (đọc utf-8, thay ký tự hỏng) — qua bộ đệm khi đang trong `_bo_dem_doc_tep`."""
+    dem = _BO_DEM_TEP.get()
+    if dem is None:
+        return len(p.read_text(encoding="utf-8", errors="replace").splitlines())
+    khoa = _khoa_tep("so_dong", p)
+    if khoa not in dem:
+        dem[khoa] = len(_doc_tep(p, "replace").splitlines())
+    return dem[khoa]
+
+
 def _co_noi_dung(v: Any) -> bool:
     return isinstance(v, str) and bool(v.strip())
 
@@ -581,7 +646,7 @@ def _kiem_can_cu(nhan: str, ds: Any, out_dir: Path, repo_root: Path, loi: List[s
             if p is None:
                 loi.append(f"{nhan} căn cứ #{i}: tệp «{gia_tri}» không tồn tại trong thư mục đề tài/repo")
             elif m.group("dau"):
-                so_dong = len(p.read_text(encoding="utf-8", errors="replace").splitlines())
+                so_dong = _so_dong(p)
                 dau, cuoi = int(m.group("dau")), int(m.group("cuoi") or m.group("dau"))
                 if not (1 <= dau <= cuoi <= so_dong):
                     loi.append(f"{nhan} căn cứ #{i}: dòng {dau}–{cuoi} ngoài tệp ({so_dong} dòng)")
@@ -1140,7 +1205,7 @@ def doc_bien_ban(out_dir: Path, gate: Optional[str] = None) -> List[Dict[str, An
             if p.name in (TEP_KHAI_AP_DUNG, TEP_QUYET_DINH):  # 25/10/2026: sổ quyết định bác sĩ cũng không phải BB
                 continue
             try:
-                bb = json.loads(p.read_text(encoding="utf-8"))
+                bb = json.loads(_doc_tep(p))
             except (OSError, ValueError):
                 bb = {"gate": g, "loai": "?", "id": p.stem, "_hong": "JSON không đọc được"}
             if isinstance(bb, dict):
@@ -1184,6 +1249,7 @@ def _nhiem_vu_chua_phu(gate: str, out_dir: Path, da_cham: set, cu_ma: set) -> Li
     return ra
 
 
+@_trong_bo_dem
 def tom_tat_cong(gate: str, out_dir: Path, repo_root: Optional[Path] = None) -> Dict[str, Any]:
     """Trạng thái hội đồng của MỘT cổng. Chỉ biên bản HỢP LỆ và CÒN HIỆU LỰC (tài liệu chưa đổi) mới được tính.
     «ĐỒNG THUẬN» chỉ khi mọi nhiệm vụ áp dụng đã có đầu ra đều qua đánh giá chéo còn hiệu lực; còn sót ⇒ «ĐỒNG THUẬN
@@ -1265,6 +1331,7 @@ def tom_tat_cong(gate: str, out_dir: Path, repo_root: Optional[Path] = None) -> 
             "cu": cu, "dieu_phoi": dieu_phoi_cong(gate)}
 
 
+@_trong_bo_dem
 def tom_tat(out_dir: Path, repo_root: Optional[Path] = None) -> Dict[str, Dict[str, Any]]:
     return {g: tom_tat_cong(g, out_dir, repo_root) for g in CONG}
 
@@ -2511,6 +2578,7 @@ def danh_gia_cheo_moi_nhat(gate: str, out_dir: Path) -> Dict[str, Dict[str, Any]
     return ra
 
 
+@_trong_bo_dem
 def trach_nhiem(study: str, gate: str, out_dir: Path) -> Dict[str, Any]:
     """BẢNG TRÁCH NHIỆM của điều phối cổng `gate` (chỉ đọc) — 09/10/2026.
 
