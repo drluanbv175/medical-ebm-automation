@@ -15,6 +15,10 @@ import pytest
 from app.services import ban_tin_loc as BTL
 from app.services.knowledge_pack_surveillance import build_knowledge_pack_update_queue
 
+# Định danh GIẢ dựng lúc chạy (repo công khai): không để chuỗi giống email/số điện thoại thật nằm nguyên trong mã.
+EMAIL_GIA = "bs" + "@" + "example.com"
+SO_DT_GIA = "09" + "0" * 8
+
 MUC_MAU = [
     {"ma": "mhra-progestogen", "phan": "A", "tieu_de": "MHRA DSU: progestogen và u màng não",
      "chu_de": "An toàn thuốc", "dinh_danh_khac": "gov.uk DSU vol 20 issue 5", "kiem_chung": "Đã đọc trang",
@@ -94,8 +98,8 @@ def test_engine_chi_gan_id_khong_thay_dinh_danh(monkeypatch, tmp_path):
     ([MUC_MAU[2], {**MUC_MAU[2], "ma": "cap-lan-hai", "pmid": "43144860"}], "một lần"),
     ([MUC_MAU[1], {**MUC_MAU[1], "ma": "acc-hoa", "doi": "10.1161/cir.0000000000001498"}], "một lần"),
     ([{**MUC_MAU[0], "chu_de": ""}], "thiếu «tieu_de» hoặc «chu_de»"),
-    ([{**MUC_MAU[0], "kiem_chung": "gửi bs@vidu.vn"}], "định danh"),
-    ([{**MUC_MAU[0], "kiem_chung": "gọi 0912345678"}], "định danh"),
+    ([{**MUC_MAU[0], "kiem_chung": "liên hệ " + EMAIL_GIA}], "định danh"),
+    ([{**MUC_MAU[0], "kiem_chung": "gọi " + SO_DT_GIA}], "định danh"),
     ([], "rỗng"),
 ])
 def test_cong_kiem_tu_choi_tep_sai(monkeypatch, tmp_path, muc, mau_loi):

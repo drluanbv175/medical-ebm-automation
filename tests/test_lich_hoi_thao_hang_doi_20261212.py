@@ -16,6 +16,10 @@ import pytest
 from app.services import lich_hoi_thao as LHT
 from app.services.knowledge_pack_surveillance import build_knowledge_pack_update_queue
 
+# Định danh GIẢ dựng lúc chạy (repo công khai): không để chuỗi giống email/số điện thoại thật nằm nguyên trong mã.
+EMAIL_GIA = "bs" + "@" + "example.com"
+SO_DT_GIA = "09" + "0" * 8
+
 HOM_NAY = date(2026, 12, 12)
 TIEN = LHT.TIEN_TO_DASHBOARD
 
@@ -127,8 +131,8 @@ def test_dashboard_moi_nhat_khop_dung_lat_cat(tmp_path):
     ([{"ma": "a", "chu_de": "", "trang_thai_khai": "co"}], "chu_de"),
     ([{"ma": "a", "chu_de": "x", "trang_thai_khai": "co", "ngay_buoi": "13/12/2026"}], "YYYY-MM-DD"),
     ([{"ma": "a", "chu_de": "x", "trang_thai_khai": "co", "lat_cat_dashboard": [3]}], "lat_cat_dashboard"),
-    ([{"ma": "a", "chu_de": "liên hệ bs.a@benhvien.vn", "trang_thai_khai": "co"}], "định danh"),
-    ([{"ma": "a", "chu_de": "gọi 0912345678", "trang_thai_khai": "co"}], "định danh"),
+    ([{"ma": "a", "chu_de": "liên hệ " + EMAIL_GIA, "trang_thai_khai": "co"}], "định danh"),
+    ([{"ma": "a", "chu_de": "gọi " + SO_DT_GIA, "trang_thai_khai": "co"}], "định danh"),
 ])
 def test_cong_kiem_tu_choi_tep_sai(monkeypatch, tmp_path, muc, mau_loi):
     monkeypatch.setenv(LHT.CO_TINH_NANG, "1")
