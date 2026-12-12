@@ -1220,6 +1220,19 @@ def _gop_muc(ten: str, ds: List[Dict[str, Any]], loai: str) -> str:
             + (f" — {ma[0]}: {_gon(dau)[:160]}" if dau else ""))
 
 
+def _nhom_theo_tham_quyen(ds: List[Dict[str, Any]]) -> List[Tuple[Tuple[str, ...], List[Dict[str, Any]]]]:
+    """Gom mục 👤 theo bộ mã thẩm quyền (khoá `tham_quyen` của lớp — danh sách TQ-xx), giữ thứ tự xuất hiện đầu.
+
+    Mục không khai (vắng khoá, rỗng, sai khuôn) gom chung một nhóm bộ rỗng ⇒ dòng không mang `tham_quyen`, hòm việc
+    dò chữ như cũ (NTD-01 báo «ngoài danh mục» — sổ nguồn phải khai thẩm quyền)."""
+    nhom: Dict[Tuple[str, ...], List[Dict[str, Any]]] = {}
+    for x in ds:
+        tq = x.get("tham_quyen")
+        khoa = tuple(str(m) for m in tq) if isinstance(tq, list) and all(isinstance(m, str) for m in tq) else ()
+        nhom.setdefault(khoa, []).append(x)
+    return list(nhom.items())
+
+
 def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
     """⑬ Đo các lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn · yêu cầu hoàn thiện của bác sĩ) — chỉ đọc.
     Trả {khong_do, viec_he, viec_nguoi, tom_tat}."""
@@ -1267,9 +1280,17 @@ def do_lop_he(chay: ChayLenh, vet: Optional[List[Dict[str, Any]]] = None) -> Dic
             khong_do.append(_viec(nguon, _gop_muc(ten, chua, "chưa đo được")
                                   + (f" — đang đo lại ở nền từ {str(nen)[11:16]} UTC" if isinstance(nen, str) else ""),
                                   str(chua[0].get("lenh") or lenh_md)))
-        if nguoi:
-            viec_nguoi.append(_viec(nguon, _gop_muc(ten, nguoi, "chờ bác sĩ duyệt"),
-                                    str(nguoi[0].get("lenh") or lenh_md)))
+        for tq, nhom in _nhom_theo_tham_quyen(nguoi):
+            # 12/12/2026: mỗi nhóm cùng thẩm quyền một dòng, mang `tham_quyen` để hòm việc xếp đúng loại NTD-01
+            # (trước đó dòng gộp không có mã TQ nên bị đẩy thành «ngoài danh mục thẩm quyền — hệ làm»).
+            du_thao: List[str] = []  # dự thảo của cả nhóm (không trùng) — gói trình NTD-00 trỏ tới đúng tệp
+            for x in nhom:
+                for t in x["du_thao"] if isinstance(x.get("du_thao"), list) else []:
+                    if str(t) not in du_thao:
+                        du_thao.append(str(t))
+            viec_nguoi.append(_viec(nguon, _gop_muc(ten, nhom, "chờ bác sĩ duyệt"),
+                                    str(nhom[0].get("lenh") or lenh_md), tham_quyen=list(tq) or None,
+                                    du_thao=du_thao or None))
         if not muc:
             khong_do.append(_viec(nguon, f"{ten}: không có mục nào để đo", f"python3 tools/{tep} kiem"))
         tom_tat[nguon] = {"ten": ten, "ma_thoat": rc, "doc_duoc": True, "dat": dat, "can_sua": len(hong),

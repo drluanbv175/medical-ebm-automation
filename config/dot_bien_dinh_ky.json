@@ -9981,8 +9981,8 @@
    "ma": "KC-R29-GOV-NGUOI-MAT",
    "chot": "[R-29 · governor] mục CHO_BAC_SI ⇒ một dòng 👤 viec_nguoi",
    "tep": "tools/governor_nghien_cuu.py",
-   "cu": "        if nguoi:\n            viec_nguoi.append(",
-   "moi": "        if False and nguoi:\n            viec_nguoi.append(",
+   "cu": "        for tq, nhom in _nhom_theo_tham_quyen(nguoi):",
+   "moi": "        for tq, nhom in _nhom_theo_tham_quyen([]):",
    "test": "tests/test_yeu_cau_hoan_thien_20261207.py"
   },
   {
