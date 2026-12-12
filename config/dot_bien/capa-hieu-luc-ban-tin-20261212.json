@@ -1,0 +1,93 @@
+{
+  "ghi_chu": "Mảnh của chốt đánh giá hiệu lực CAPA-20261212-01 (12/12/2026): tools/kiem_hieu_luc_ban_tin.py đo dấu vết thật sau mốc — có lượt tuần kết thúc (không có ⇒ CHƯA ĐO ĐƯỢC), không bước 120, ≤ 1 lần gửi không-force/ngày, tự phóng ≤ trần/ngày/việc (KHL-*).",
+  "dot_bien": [
+    {
+      "ma": "KHL-CHUA-DO",
+      "chot": "[hiệu lực bản tin] không có lượt tuần sau mốc ⇒ CHƯA ĐO ĐƯỢC",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "    if not luot:\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-120",
+      "chot": "[hiệu lực bản tin] bước thoát 120 ⇒ không đạt",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "if ma == MA_THOAT_FLUSH_HONG]",
+      "moi": "if ma == -999]",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-MOC-TUAN",
+      "chot": "[hiệu lực bản tin] lượt tuần trước mốc không tính",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "        if luc >= tu:\n            ra.append",
+      "moi": "        if True:\n            ra.append",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-FORCE",
+      "chot": "[hiệu lực bản tin] lần gửi force không tính",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "        if luc.astimezone().replace(tzinfo=None) < tu or b.get(\"force\"):\n",
+      "moi": "        if luc.astimezone().replace(tzinfo=None) < tu:\n",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-MOC-GUI",
+      "chot": "[hiệu lực bản tin] lần gửi trước mốc không tính",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "        if luc.astimezone().replace(tzinfo=None) < tu or b.get(\"force\"):\n",
+      "moi": "        if b.get(\"force\"):\n",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-VUOT-GUI",
+      "chot": "[hiệu lực bản tin] > 1 lần gửi/ngày ⇒ không đạt",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "if n > 1}",
+      "moi": "if n > 2}",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-DONG-HONG",
+      "chot": "[hiệu lực bản tin] dòng sổ hỏng không bị bỏ qua im lặng",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "            dem[\"dòng hỏng\"] += 1\n",
+      "moi": "            pass\n",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-TRAN-PHONG",
+      "chot": "[hiệu lực bản tin] tự phóng vượt trần/ngày ⇒ không đạt",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "if n > TRAN_PHONG_NGAY}",
+      "moi": "if n > 99}",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-PHONG-THEO-MA",
+      "chot": "[hiệu lực bản tin] đếm tự phóng theo TỪNG việc",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "dem[(luc.date().isoformat(), m.group(2))] += 1",
+      "moi": "dem[(luc.date().isoformat(), \"x\")] += 1",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-MOC-PHONG",
+      "chot": "[hiệu lực bản tin] lần tự phóng trước mốc không tính",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "            if luc >= tu:\n                dem[",
+      "moi": "            if True:\n                dem[",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    },
+    {
+      "ma": "KHL-KET-QUA",
+      "chot": "[hiệu lực bản tin] mã thoát 1 khi không đạt",
+      "tep": "tools/kiem_hieu_luc_ban_tin.py",
+      "cu": "    return (1 if khong_dat else 0), dong\n",
+      "moi": "    return 0, dong\n",
+      "test": "tests/test_kiem_hieu_luc_ban_tin_20261212.py"
+    }
+  ]
+}
