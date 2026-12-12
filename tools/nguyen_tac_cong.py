@@ -79,7 +79,10 @@ SCHEMA = "nguyen_tac_cong/v1"
 # 08/12/2026: bác sĩ duyệt «duyệt A» gói NTD-00 (báo cáo khoá cổng G5) — THÊM NTC-G5-7 (giữ mù: rà soát + khoá trước
 # gỡ mù, G5-AUTO-15) và NTC-G5-8 (thẩm định hệ thống thu thập trước khi dùng, G5-AUTO-16); 60 → 62 nguyên tắc riêng —
 # bản ghi thứ mười một và mười hai (gộp sau G0, băm tính lại trên nội dung hợp nhất).
-BAM_DA_DUYET = "88f1c9f772d3b2233d6c73d13c70ef9077ae31f504b03b7843521c0b7919caa2"
+# 12/12/2026: bác sĩ duyệt «Duyệt cả ba» (gói GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_20261212) — THÊM khung_cong G0–G10
+# (YC-15: 1 nguyên tắc tối cao + 3–7 vận hành chọn nguyên chữ + hướng hoàn thiện), anh_xa_khung_bac_si G1–G10 và
+# nguyen_tac_xuyen_suot 5 nguyên tắc (YC-16); không đổi chữ nguyên tắc riêng nào. Vết duyệt ở khoá «duyet_khung».
+BAM_DA_DUYET = "8e65806ac3d4972aa9a9f960a0fe8f677987cbb082f6c3d0bc9473be36064cc7"
 MA_XN = "NTC-XN"
 TRANG_THAI_KHOA_CAPA = ("nghiem_trong", "chinh")
 

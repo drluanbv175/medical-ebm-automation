@@ -19,6 +19,9 @@ Lệnh:
       0 mọi khâu đã khoá, không việc nào · 1 có việc (vỡ khoá · việc hệ · chờ tới lượt · việc người · gói ký) · 2 có
       phần không đo được · 3 tham số sai. `--ghi` lưu `state/governor/luot-gan-nhat.json` (+ bản theo ngày); không cờ
       thì không ghi gì.
+  python3 tools/governor_nghien_cuu.py tu-thi-cong [--ghi] [--json] | --ket-qua <khoá> --ci xanh|do
+      (YC-12, bác sĩ duyệt 12/12/2026) chọn tối đa MỘT việc 🤖 của hệ để tác nhân thi công làm trong rào; việc chạm
+      vùng cần duyệt hoặc CI đỏ đủ ngưỡng ⇒ chuyển 👤. 0 không còn việc · 1 đã chọn việc · 2 chưa bật/chưa đo · 3 sai.
   python3 tools/governor_nghien_cuu.py bao-cao [--tep <json>] [--toi-da-ngay N]
       In báo cáo một trang từ lượt đã lưu; lượt cũ hơn hạn ⇒ ⚪ và mã 2.
 
@@ -296,6 +299,23 @@ def kiem_hien_chuong(hc: Any, *, repo: Path, goc: Path, agent_md: Optional[str],
     tq = hc.get("tham_quyen") or {}
     if not tq.get("duoc") or not tq.get("khong"):
         loi.append("tham_quyen phải khai cả «duoc» lẫn «khong»")
+    ttc = (hc.get("nhip") or {}).get("tu_thi_cong")
+    if ttc is not None:
+        # YC-12 (bác sĩ duyệt 12/12/2026): đã khai vòng tự thi công thì phải đủ rào — một việc/lượt, ngưỡng CI đỏ,
+        # cửa sổ thử nghiệm đọc được, và vết lời duyệt nguyên văn.
+        if not isinstance(ttc, dict) or "tu-thi-cong" not in str(ttc.get("lenh") or ""):
+            loi.append("nhip.tu_thi_cong phải chạy lệnh «tu-thi-cong»")
+        else:
+            if ttc.get("toi_da_moi_luot") != 1:
+                loi.append("nhip.tu_thi_cong.toi_da_moi_luot phải là 1")
+            if not isinstance(ttc.get("dung_khi_ci_do_lien_tiep"), int) or ttc["dung_khi_ci_do_lien_tiep"] < 1:
+                loi.append("nhip.tu_thi_cong.dung_khi_ci_do_lien_tiep phải là số nguyên ≥ 1")
+            tn = ttc.get("thu_nghiem") or {}
+            if not (_la_ngay(tn.get("tu")) and _la_ngay(tn.get("den"))
+                    and che_do_tu_thi_cong(ttc, dt.date.fromisoformat(str(tn["tu"]))) is not None):
+                loi.append("nhip.tu_thi_cong.thu_nghiem phải có ngày «tu»/«den» đọc được")
+            if not str(((ttc.get("duyet") or {}).get("loi_bac_si")) or "").strip():
+                loi.append("nhip.tu_thi_cong thiếu lời duyệt nguyên văn của bác sĩ")
     nhip = ((hc.get("nhip") or {}).get("luot_tuan")) or {}
     if not nhip.get("tac_vu") or not nhip.get("cron"):
         loi.append("nhip.luot_tuan thiếu tac_vu/cron")
@@ -349,6 +369,14 @@ def kiem_hien_chuong(hc: Any, *, repo: Path, goc: Path, agent_md: Optional[str],
         loi.append(f"sổ phân công: {TEN_CONG_CU} phải có chủ {AGENT}")
     return {"loi": loi, "chua_do": chua_do,
             "dem": {"nguyen_tac": len(P), "yeu_cau": len(R), "chuc_nang": len(F)}}
+
+
+def _la_ngay(x: Any) -> bool:
+    try:
+        dt.date.fromisoformat(str(x))
+        return True
+    except ValueError:
+        return False
 
 
 LENH_LUOT_TUAN = "governor_nghien_cuu.py luot --ghi"
@@ -1407,6 +1435,142 @@ def bao_cao_md(kq: Dict[str, Any], toi_da_ngay: Optional[int] = None,
 
 
 # ───────────────────────────────────────────────────────────────────────────── CLI
+# ───────────────────────────────────────────────────────────────────────────── VÒNG TỰ THI CÔNG (YC-12)
+# 12/12/2026 — bác sĩ duyệt «Duyệt cả ba» gói GOI-QUYET-DINH-VONG-TU-THI-CONG-GOVERNOR_20261212, lựa chọn A: mỗi lượt
+# Governor tự thi công TỐI ĐA MỘT việc 🤖 của HỆ (không bao giờ việc 👤, không bao giờ việc của một đề tài), thử 4 tuần
+# chỉ mở PR nháp (không tự gộp), sau đó theo luật gộp PR hiện hành; CI đỏ 2 lần liên tiếp cho cùng việc ⇒ chuyển 👤.
+# Phần TẤT ĐỊNH ở đây: chọn việc, rào vùng cấm, chế độ thử nghiệm, đếm CI đỏ, ghi phiếu việc + vết. Lệnh KHÔNG sửa mã,
+# KHÔNG đẩy, KHÔNG gộp: tác nhân thi công (phiên agent theo lịch trên máy bác sĩ) đọc phiếu việc và làm đúng trong rào.
+TEP_TU_THI_CONG = THU_MUC_TRANG_THAI / "tu-thi-cong-gan-nhat.json"
+TEP_CI_TU_THI_CONG = THU_MUC_TRANG_THAI / "tu-thi-cong-ci.json"
+TEP_VET_TU_THI_CONG = THU_MUC_TRANG_THAI / "tu-thi-cong-vet.jsonl"
+SCHEMA_TU_THI_CONG = "ebm.governor_tu_thi_cong/1"
+# Vùng cần bác sĩ duyệt hoặc chạm dữ liệu thật — việc nhắc tới bất kỳ mẫu nào ⇒ không tự thi công (chuyển 👤).
+VUNG_CAM_TU_THI_CONG = (
+    "approval_ledger", ".seal.json", "study_meta", "gate_params", "nguoi_duyet", "approve_gate",
+    "exports/", "data/", ".env", "khoa_rieng", "private_key", "--no-verify",
+    "config/nguyen_tac_cong.json", "config/research_governor.json", "khoa-nguyen-tac", "nguyen-tac-duyet",
+    "config/yeu_cau_hoan_thien.json", "app/core/feature_flags", "config/khoa_he_thong",
+    "nguyen_tac_cong.py cho-qua", "capa.py xac-nhan-pi", "chay_sap_g6.py duyet",
+)
+RAO_TU_THI_CONG = (
+    "Tối đa MỘT việc mỗi lượt, trên nhánh riêng claude/tu-thi-cong-<ngày>, không bao giờ trên nhánh mặc định.",
+    "Mỗi thay đổi có test và đột biến bị bắt; không giảm độ khó test, không bỏ kiểm tra để đạt xanh.",
+    "Chỉ mở PR; ở chế độ pr_nhap thì PR là nháp và không tự gộp.",
+    "Không chạm vùng cấm (VUNG_CAM_TU_THI_CONG) và mọi việc trong tham_quyen.khong của hiến chương.",
+    "Không bật cờ rủi ro cao V7, không đọc .env hay dữ liệu thật, không --no-verify, không force-push.",
+    "CI đỏ thì ghi `tu-thi-cong --ket-qua <khoá> --ci do`; đỏ đủ ngưỡng ⇒ việc chuyển 👤 kèm gói 8 thành phần.",
+)
+
+
+def khoa_viec(v: Dict[str, Any]) -> str:
+    """Khoá ổn định của một việc hệ (nguồn + lệnh): mô tả có thể đổi số đếm giữa các lượt nên không dùng."""
+    return f"{v.get('nguon', '')}|{v.get('lenh', '')}"
+
+
+def _cham_vung_cam(v: Dict[str, Any]) -> List[str]:
+    van = f"{v.get('mo_ta', '')} {v.get('lenh', '')}"
+    return [m for m in VUNG_CAM_TU_THI_CONG if m in van]
+
+
+def che_do_tu_thi_cong(cau_hinh: Dict[str, Any], hom_nay: dt.date) -> Optional[str]:
+    """«pr_nhap» trong cửa sổ thử nghiệm; «theo_luat_gop» sau đó; None nếu cấu hình hỏng (⇒ không thi công)."""
+    tn = cau_hinh.get("thu_nghiem") or {}
+    try:
+        tu = dt.date.fromisoformat(str(tn.get("tu")))
+        den = dt.date.fromisoformat(str(tn.get("den")))
+    except ValueError:
+        return None
+    if hom_nay < tu:
+        return None
+    return str(tn.get("che_do") or "pr_nhap") if hom_nay <= den else "theo_luat_gop"
+
+
+def chon_viec_tu_thi_cong(viec_he: List[Dict[str, Any]], cau_hinh: Optional[Dict[str, Any]],
+                          lich_su_ci: Dict[str, Any], hom_nay: dt.date) -> Dict[str, Any]:
+    """Hàm THUẦN: chọn tối đa một việc 🤖 của hệ. Trả {chon, che_do, bo_qua, chuyen_nguoi, loi}."""
+    kq: Dict[str, Any] = {"chon": None, "che_do": None, "bo_qua": [], "chuyen_nguoi": [], "loi": []}
+    if not isinstance(cau_hinh, dict) or not cau_hinh:
+        kq["loi"].append("hiến chương chưa khai nhip.tu_thi_cong — vòng tự thi công chưa bật")
+        return kq
+    che_do = che_do_tu_thi_cong(cau_hinh, hom_nay)
+    if che_do is None:
+        kq["loi"].append("nhip.tu_thi_cong.thu_nghiem thiếu/sai ngày hoặc chưa tới ngày bắt đầu — không thi công")
+        return kq
+    kq["che_do"] = che_do
+    try:
+        nguong = int(cau_hinh.get("dung_khi_ci_do_lien_tiep"))
+    except (TypeError, ValueError):
+        nguong = 0
+    if nguong < 1 or cau_hinh.get("toi_da_moi_luot") != 1:
+        kq["loi"].append("nhip.tu_thi_cong phải có toi_da_moi_luot = 1 và dung_khi_ci_do_lien_tiep ≥ 1")
+        return kq
+    for v in viec_he:
+        if not isinstance(v, dict):
+            continue
+        k = khoa_viec(v)
+        cam = _cham_vung_cam(v)
+        do = int(((lich_su_ci or {}).get(k) or {}).get("do_lien_tiep") or 0)
+        if cam:
+            kq["chuyen_nguoi"].append({**v, "khoa": k, "ly_do": "chạm vùng cần bác sĩ duyệt: " + ", ".join(cam)})
+        elif do >= nguong:
+            kq["chuyen_nguoi"].append({**v, "khoa": k, "ly_do": f"CI đỏ {do} lần liên tiếp (ngưỡng {nguong})"})
+        elif kq["chon"] is None:
+            kq["chon"] = {**v, "khoa": k}
+        else:
+            kq["bo_qua"].append({**v, "khoa": k, "ly_do": "mỗi lượt tối đa một việc — để lượt sau"})
+    return kq
+
+
+def ghi_ket_qua_ci(lich_su: Dict[str, Any], khoa: str, ci: str) -> Dict[str, Any]:
+    """Cập nhật bộ đếm CI đỏ liên tiếp của một việc (xanh ⇒ về 0). Trả bản mới, không sửa bản cũ."""
+    moi = {k: dict(v) for k, v in (lich_su or {}).items() if isinstance(v, dict)}
+    cu = int((moi.get(khoa) or {}).get("do_lien_tiep") or 0)
+    moi[khoa] = {"do_lien_tiep": cu + 1 if ci == "do" else 0}
+    return moi
+
+
+def _ghi_vet_tu_thi_cong(dong: Dict[str, Any], tep: Path = TEP_VET_TU_THI_CONG) -> None:
+    """Một dòng vết/lượt, nối chuỗi băm với dòng trước (sửa một dòng cũ ⇒ đứt chuỗi)."""
+    truoc = "0" * 64
+    try:
+        cu = [x for x in tep.read_text(encoding="utf-8").splitlines() if x.strip()]
+        if cu:
+            truoc = hashlib.sha256(cu[-1].encode("utf-8")).hexdigest()
+    except OSError:
+        pass
+    tep.parent.mkdir(parents=True, exist_ok=True)
+    with tep.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({**dong, "truoc": truoc}, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def tu_thi_cong(chay: Optional[ChayLenh] = None, *, hien_chuong: Any = None, thu_muc: Path = THU_MUC_TRANG_THAI,
+                bay_gio: Optional[dt.datetime] = None, ghi: bool = False) -> Dict[str, Any]:
+    """Một lượt tự thi công: đo sống việc hệ (lop_he_song), chọn tối đa một việc, ra phiếu việc. `ghi` ⇒ lưu phiếu
+    `state/governor/tu-thi-cong-gan-nhat.json` + một dòng vết. Mã: 0 không còn việc 🤖 làm được · 1 đã chọn một việc ·
+    2 chưa bật / chưa đo được."""
+    luc = (bay_gio or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    hc = hien_chuong if hien_chuong is not None else _doc_json(TEP_HIEN_CHUONG)
+    cau_hinh = ((hc or {}).get("nhip") or {}).get("tu_thi_cong") if isinstance(hc, dict) else None
+    lich_su = _doc_json(thu_muc / TEP_CI_TU_THI_CONG.name) or {}
+    viec: List[Dict[str, Any]] = []
+    khong_do: List[Dict[str, Any]] = []
+    if isinstance(cau_hinh, dict) and cau_hinh:
+        lh = lop_he_song(chay, bay_gio=luc)
+        viec, khong_do = list(lh["viec_he"]), list(lh["khong_do"])
+    kq = chon_viec_tu_thi_cong(viec, cau_hinh, lich_su if isinstance(lich_su, dict) else {}, luc.date())
+    ma = 2 if kq["loi"] else (1 if kq["chon"] else 0)
+    phieu = {"schema": SCHEMA_TU_THI_CONG, "luc": luc.isoformat(timespec="seconds"), **kq,
+             "rao": list(RAO_TU_THI_CONG), "khong_do": khong_do, "ma_thoat": ma}
+    if ghi and not kq["loi"]:
+        _ghi_json_nguyen_tu(thu_muc / TEP_TU_THI_CONG.name, phieu)
+        _ghi_vet_tu_thi_cong({"luc": phieu["luc"], "che_do": kq["che_do"],
+                              "chon": (kq["chon"] or {}).get("khoa"),
+                              "chuyen_nguoi": [x["khoa"] for x in kq["chuyen_nguoi"]]},
+                             thu_muc / TEP_VET_TU_THI_CONG.name)
+    return phieu
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Research Governor — hiến chương + lượt giám sát đề tài (chỉ đo).")
     sub = ap.add_subparsers(dest="lenh")
@@ -1417,6 +1581,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     p.add_argument("--ghi", action="store_true", help="lưu state/governor/luot-gan-nhat.json")
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("lop-he", help="đo SỐNG riêng ba lớp hệ thống (kiểm chứng · giám sát agent · quy chuẩn)")
+    p.add_argument("--json", action="store_true")
+    p = sub.add_parser("tu-thi-cong", help="chọn tối đa MỘT việc 🤖 của hệ để tự thi công (YC-12; không sửa mã)")
+    p.add_argument("--ghi", action="store_true", help="lưu phiếu việc + một dòng vết vào state/governor/")
+    p.add_argument("--ket-qua", metavar="KHOA", help="ghi kết quả CI của việc có khoá này (cùng --ci)")
+    p.add_argument("--ci", choices=("xanh", "do"))
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("bao-cao", help="báo cáo một trang từ lượt đã lưu")
     p.add_argument("--tep", type=Path, default=TEP_LUOT_GAN_NHAT)
@@ -1462,6 +1631,32 @@ def main(argv: Optional[List[str]] = None) -> int:
                 print(f"⚪ {x['mo_ta']}")
             print("Cần bác sĩ kiểm chứng.")
         return int(kq["ma_thoat"])
+    if a.lenh == "tu-thi-cong":
+        if bool(a.ket_qua) != bool(a.ci):
+            print("--ket-qua và --ci phải đi cùng nhau", file=sys.stderr)
+            return 3
+        if a.ket_qua:
+            moi = ghi_ket_qua_ci(_doc_json(TEP_CI_TU_THI_CONG) or {}, a.ket_qua, a.ci)
+            _ghi_json_nguyen_tu(TEP_CI_TU_THI_CONG, moi)
+            print(f"đã ghi CI {a.ci} cho «{a.ket_qua}»: đỏ liên tiếp {moi[a.ket_qua]['do_lien_tiep']}")
+            return 0
+        kq = tu_thi_cong(ghi=a.ghi)
+        if a.json:
+            print(json.dumps(kq, ensure_ascii=False, indent=1))
+        else:
+            for x in kq["loi"]:
+                print(f"⚪ {x}")
+            if kq["chon"]:
+                print(f"🤖 chọn ({kq['che_do']}): {kq['chon']['mo_ta']} — `{kq['chon']['lenh']}`")
+            elif not kq["loi"]:
+                print("🟢 không còn việc 🤖 nào hệ tự thi công được")
+            for x in kq["chuyen_nguoi"]:
+                print(f"👤 chuyển người: {x['mo_ta']} — {x['ly_do']}")
+            for x in kq["bo_qua"]:
+                print(f"⏳ để lượt sau: {x['mo_ta']}")
+            print("Cần bác sĩ kiểm chứng.")
+        ma_ttc = int(kq["ma_thoat"])
+        return ma_ttc
     if a.lenh == "luot":
         kq = luot(a.study)
         if a.ghi and kq.get("thieu_cryptography"):

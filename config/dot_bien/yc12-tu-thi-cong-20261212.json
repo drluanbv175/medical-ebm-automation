@@ -1,0 +1,133 @@
+{
+ "ghi_chu": "YC-12 / R-30 — vòng tự thi công việc 🤖 của Research Governor (bác sĩ duyệt 12/12/2026 «Duyệt cả ba»). Mỗi đột biến phải bị test bắt.",
+ "dot_bien": [
+  {
+   "ma": "TTC-MOT-VIEC",
+   "chot": "[YC-12] mỗi lượt tối đa một việc",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        elif kq[\"chon\"] is None:\n            kq[\"chon\"] = {**v, \"khoa\": k}\n",
+   "moi": "        elif True:\n            kq[\"chon\"] = {**v, \"khoa\": k}\n",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-VUNG-CAM-BO",
+   "chot": "[YC-12] việc chạm vùng cấm ⇒ 👤",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        if cam:\n            kq[\"chuyen_nguoi\"]",
+   "moi": "        if False:\n            kq[\"chuyen_nguoi\"]",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-VUNG-CAM-LEDGER",
+   "chot": "[YC-12] sổ cái là vùng cấm",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    \"approval_ledger\", \".seal.json\",",
+   "moi": "    \".seal.json\",",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-VUNG-CAM-EXPORTS",
+   "chot": "[YC-12] dữ liệu đề tài là vùng cấm",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    \"exports/\", \"data/\",",
+   "moi": "    \"data/\",",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-VUNG-CAM-MO-TA",
+   "chot": "[YC-12] dò vùng cấm cả trong mô tả",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    van = f\"{v.get('mo_ta', '')} {v.get('lenh', '')}\"",
+   "moi": "    van = f\"{v.get('lenh', '')}\"",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-CI-NGUONG",
+   "chot": "[YC-12] CI đỏ đủ ngưỡng ⇒ 👤",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        elif do >= nguong:",
+   "moi": "        elif do > nguong:",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-CI-XANH-VE-0",
+   "chot": "[YC-12] CI xanh đưa bộ đếm về 0",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    moi[khoa] = {\"do_lien_tiep\": cu + 1 if ci == \"do\" else 0}",
+   "moi": "    moi[khoa] = {\"do_lien_tiep\": cu + 1 if ci == \"do\" else cu}",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-THU-NGHIEM-HET",
+   "chot": "[YC-12] hết thử nghiệm mới theo luật gộp",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    return str(tn.get(\"che_do\") or \"pr_nhap\") if hom_nay <= den else \"theo_luat_gop\"",
+   "moi": "    return \"theo_luat_gop\"",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-TRUOC-NGAY-BAT-DAU",
+   "chot": "[YC-12] chưa tới ngày bắt đầu ⇒ không thi công",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if hom_nay < tu:\n        return None\n",
+   "moi": "    if False:\n        return None\n",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-TOI-DA-1",
+   "chot": "[YC-12] cấu hình phải một việc/lượt",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": " or cau_hinh.get(\"toi_da_moi_luot\") != 1:",
+   "moi": ":",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-GHI-KHONG-CO",
+   "chot": "[YC-12] không --ghi thì không ghi",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if ghi and not kq[\"loi\"]:",
+   "moi": "    if not kq[\"loi\"]:",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-VET-CHUOI",
+   "chot": "[YC-12] vết nối chuỗi băm",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            truoc = hashlib.sha256(cu[-1].encode(\"utf-8\")).hexdigest()",
+   "moi": "            truoc = \"0\" * 64",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-CHUA-BAT-KHONG-DO",
+   "chot": "[YC-12] chưa bật ⇒ không đo",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "    if isinstance(cau_hinh, dict) and cau_hinh:\n        lh = lop_he_song",
+   "moi": "    if True:\n        lh = lop_he_song",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-HC-TOI-DA",
+   "chot": "[YC-12] hiến chương: toi_da_moi_luot = 1",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            if ttc.get(\"toi_da_moi_luot\") != 1:",
+   "moi": "            if False:",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-HC-LOI-DUYET",
+   "chot": "[YC-12] hiến chương: lời duyệt nguyên văn",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "            if not str(((ttc.get(\"duyet\") or {}).get(\"loi_bac_si\")) or \"\").strip():",
+   "moi": "            if False:",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  },
+  {
+   "ma": "TTC-CLI-CAP",
+   "chot": "[YC-12] --ket-qua và --ci đi cùng",
+   "tep": "tools/governor_nghien_cuu.py",
+   "cu": "        if bool(a.ket_qua) != bool(a.ci):",
+   "moi": "        if False:",
+   "test": "tests/test_governor_tu_thi_cong_20261212.py"
+  }
+ ]
+}

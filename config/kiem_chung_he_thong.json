@@ -485,6 +485,29 @@
      "test": "tools/test_hom_viec_yeu_cau_hoan_thien_20261207.py"
     }
    ]
+  },
+  "R-30": {
+   "test": [
+    "tests/test_governor_tu_thi_cong_20261212.py"
+   ],
+   "dot_bien": [
+    "TTC-MOT-VIEC",
+    "TTC-VUNG-CAM-BO",
+    "TTC-VUNG-CAM-LEDGER",
+    "TTC-VUNG-CAM-EXPORTS",
+    "TTC-VUNG-CAM-MO-TA",
+    "TTC-CI-NGUONG",
+    "TTC-CI-XANH-VE-0",
+    "TTC-THU-NGHIEM-HET",
+    "TTC-TRUOC-NGAY-BAT-DAU",
+    "TTC-TOI-DA-1",
+    "TTC-GHI-KHONG-CO",
+    "TTC-VET-CHUOI",
+    "TTC-CHUA-BAT-KHONG-DO",
+    "TTC-HC-TOI-DA",
+    "TTC-HC-LOI-DUYET",
+    "TTC-CLI-CAP"
+   ]
   }
  }
 }

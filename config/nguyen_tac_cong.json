@@ -1175,5 +1175,265 @@
    "pham_vi": "gói quyết định NTD-00 của báo cáo khoá cổng G5 (audit/KHOA-CONG-G5_20261208.md, repo gốc), phương án A: THÊM nguyên tắc riêng NTC-G5-8 «Hệ thống thu thập dữ liệu được thẩm định trước khi dùng» — nội dung chép từ mục (ii) của gói đã trình, căn cứ ICH E6(R3) 2025 Phụ lục 1 §4.3.4 (nguyên văn đã đối chiếu trên PDF EMA) — kèm tiêu chí máy G5-AUTO-16 (system_validation trong hồ sơ vận hành G5-OPS-2026.3; thẩm định sau ngày nạp ⇒ chặn); quy tắc chấm G5-2026.3; 61 → 62 nguyên tắc riêng, các nguyên tắc khác giữ nguyên văn",
    "loi_bac_si": "duyệt A"
   }
+ ],
+ "khung_cong": {
+  "G0": {
+   "toi_cao": "Chỉ theo đuổi câu hỏi do bác sĩ chốt, có khoảng trống được chứng minh bằng y văn thật, không trùng lặp và khả thi trước khi thiết kế.",
+   "van_hanh": [
+    "NTC-G0-1",
+    "NTC-G0-2",
+    "NTC-G0-3",
+    "NTC-G0-4",
+    "NTC-G0-5",
+    "NTC-G0-6"
+   ],
+   "huong_hoan_thien": [
+    "Chạy lại engine khoảng trống AI khi có y văn mới và ghi độ lệch mức tính mới giữa AI và agent (hiện là tư vấn, không mở/chặn cổng).",
+    "Đối chiếu kết cục chính với bộ kết cục cốt lõi (COMET) cho mọi đề tài, không chỉ khi có sẵn bộ kết cục."
+   ]
+  },
+  "G1": {
+   "toi_cao": "Thiết kế phải trả lời đúng câu hỏi đã chốt với sai lệch thấp nhất khả thi, và chọn đúng chuẩn đề cương, chuẩn báo cáo ngay từ đầu.",
+   "van_hanh": [
+    "NTC-G1-1",
+    "NTC-G1-2",
+    "NTC-G1-3",
+    "NTC-G1-4",
+    "NTC-G1-5"
+   ],
+   "huong_hoan_thien": [
+    "Mở rộng engine gợi ý thiết kế cho các biến thể thiết kế mới khi bác sĩ cần (hiện 17/17 biến thể).",
+    "Gắn thêm chốt máy cho trục đạo đức của G1 ngoài guardrail liêm chính hiện có."
+   ]
+  },
+  "G2": {
+   "toi_cao": "Quyền, an toàn và quyền riêng tư của người tham gia đứng trên lợi ích khoa học; không chạm tới người tham gia khi chưa có phê duyệt đạo đức và đăng ký thật.",
+   "van_hanh": [
+    "NTC-G2-1",
+    "NTC-G2-2",
+    "NTC-G2-3",
+    "NTC-G2-4",
+    "NTC-G2-5",
+    "NTC-G2-6"
+   ],
+   "huong_hoan_thien": [
+    "Bổ sung quy định nội bộ của bệnh viện và Hội đồng đạo đức cơ sở vào sổ quy chuẩn [CẦN XÁC NHẬN TẠI ĐƠN VỊ].",
+    "Gắn chốt máy cho trục khoa học và tái lập của G2 (hiện chỉ được nguyên tắc xuyên cổng phủ)."
+   ]
+  },
+  "G3": {
+   "toi_cao": "Cỡ mẫu và bộ biến được tính từ tham số có nguồn thật, đúng thiết kế và kết cục chính, chạy lại ra cùng một N.",
+   "van_hanh": [
+    "NTC-G3-1",
+    "NTC-G3-2",
+    "NTC-G3-3",
+    "NTC-G3-4",
+    "NTC-G3-5"
+   ],
+   "huong_hoan_thien": [
+    "Nối điểm chất lượng chọn mẫu và dự báo thiên lệch vào gói ký G3 để người duyệt thấy rủi ro trước khi khoá."
+   ]
+  },
+  "G4": {
+   "toi_cao": "Mọi phân tích được định trước cho từng mục tiêu và khoá trước khi nhìn dữ liệu.",
+   "van_hanh": [
+    "NTC-G4-1",
+    "NTC-G4-2",
+    "NTC-G4-3",
+    "NTC-G4-4",
+    "NTC-G4-5"
+   ],
+   "huong_hoan_thien": [
+    "Gắn chốt máy cho trục đạo đức và chất lượng của G4 (hiện được nguyên tắc xuyên cổng phủ).",
+    "Đo độ khớp SAP với đặc tả chạy G6 ngay lúc khoá SAP, không đợi tới G6."
+   ]
+  },
+  "G5": {
+   "toi_cao": "Chỉ dữ liệu thật, thu sau khi đạo đức và SAP đã khoá, đạt ALCOA+ và được khoá có vết mới được đưa vào phân tích.",
+   "van_hanh": [
+    "NTC-G5-1",
+    "NTC-G5-2",
+    "NTC-G5-3",
+    "NTC-G5-4",
+    "NTC-G5-5",
+    "NTC-G5-7",
+    "NTC-G5-8"
+   ],
+   "huong_hoan_thien": [
+    "NTC-G5-6 (đo sai số nhập liệu) vẫn hiệu lực đầy đủ, chỉ không nằm trong 7 nguyên tắc vận hành cốt lõi vì khung giới hạn tối đa 7 [CẦN BÁC SĨ DUYỆT].",
+    "Chạy REDCap Connector và eCRF Builder trên đề tài thật đầu tiên có dữ liệu để thẩm định hệ thống thu thập."
+   ]
+  },
+  "G6": {
+   "toi_cao": "Kết quả chỉ đến từ SAP đã khoá chạy trọn trên dữ liệu đã khoá, tái lập được và diễn giải không vượt quá thiết kế.",
+   "van_hanh": [
+    "NTC-G6-1",
+    "NTC-G6-2",
+    "NTC-G6-3",
+    "NTC-G6-4",
+    "NTC-G6-5",
+    "NTC-G6-6"
+   ],
+   "huong_hoan_thien": [
+    "18 phương pháp ngoài phạm vi máy tiếp tục khai minh bạch và chỉ đường R; thêm dần khi có đề tài cần.",
+    "Gắn chốt máy cho trục đạo đức của G6."
+   ]
+  },
+  "G7": {
+   "toi_cao": "Bản thảo chỉ nói điều đã có bằng chứng ở các cổng trước, theo đúng chuẩn báo cáo của thiết kế, trích dẫn đã kiểm chứng và không spin.",
+   "van_hanh": [
+    "NTC-G7-1",
+    "NTC-G7-2",
+    "NTC-G7-3",
+    "NTC-G7-4",
+    "NTC-G7-5",
+    "NTC-G7-6"
+   ],
+   "huong_hoan_thien": [
+    "Gắn chốt máy cho trục đạo đức của G7 (khai AI, khai xung đột lợi ích ngay trong bản thảo)."
+   ]
+  },
+  "G8": {
+   "toi_cao": "Chỉ nộp bài sau phản biện độc lập thật, khi bài đạt chuẩn và không còn báo cáo chọn lọc kết cục.",
+   "van_hanh": [
+    "NTC-G8-1",
+    "NTC-G8-2",
+    "NTC-G8-3",
+    "NTC-G8-4",
+    "NTC-G8-5"
+   ],
+   "huong_hoan_thien": [
+    "Gắn chốt máy cho trục đạo đức và tái lập của G8."
+   ]
+  },
+  "G9": {
+   "toi_cao": "Quyền tác giả, xung đột lợi ích, quyền riêng tư người tham gia và việc dùng AI được khai trung thực, đầy đủ trước khi công bố.",
+   "van_hanh": [
+    "NTC-G9-1",
+    "NTC-G9-2",
+    "NTC-G9-3",
+    "NTC-G9-4",
+    "NTC-G9-5"
+   ],
+   "huong_hoan_thien": [
+    "Gắn chốt máy cho trục tái lập của G9 (gói dữ liệu và mã đi kèm bài)."
+   ]
+  },
+  "G10": {
+   "toi_cao": "Chỉ phát hành khi mọi cổng trước vẫn đạt tại thời điểm phát hành, gói toàn vẹn và được lưu trữ để tái sử dụng.",
+   "van_hanh": [
+    "NTC-G10-1",
+    "NTC-G10-2",
+    "NTC-G10-3",
+    "NTC-G10-4",
+    "NTC-G10-5"
+   ],
+   "huong_hoan_thien": [
+    "Đo lại trạng thái rút bài/đính chính của mọi trích dẫn ngay trước phát hành và định kỳ sau phát hành."
+   ]
+  }
+ },
+ "anh_xa_khung_bac_si": {
+  "G1": [
+   "G0"
+  ],
+  "G2": [
+   "G0",
+   "G1"
+  ],
+  "G3": [
+   "G0"
+  ],
+  "G4": [
+   "G1"
+  ],
+  "G5": [
+   "G1"
+  ],
+  "G6": [
+   "G3"
+  ],
+  "G7": [
+   "G3",
+   "G5"
+  ],
+  "G8": [
+   "G5"
+  ],
+  "G9": [
+   "G4",
+   "G6"
+  ],
+  "G10": [
+   "G7",
+   "G8",
+   "G9",
+   "G10"
+  ]
+ },
+ "nguyen_tac_xuyen_suot": {
+  "SCIENTIFIC_VALIDITY": {
+   "ten": "Tính hợp lệ khoa học",
+   "anh_xa_chung": [
+    "KH",
+    "HL",
+    "KQ"
+   ],
+   "phep_do": [
+    "Trục khoa_hoc của kiểm cuối năm trục mỗi cổng (tools/chuan_khoa.py, bổ sung config/nam_truc_khoa.json)",
+    "Tiêu chí máy của từng cổng (tools/hoi_dong_cong.py)"
+   ]
+  },
+  "ETHICAL_COMPLIANCE": {
+   "ten": "Tuân thủ đạo đức",
+   "anh_xa_chung": [
+    "DD",
+    "TR"
+   ],
+   "phep_do": [
+    "Trục dao_duc của kiểm cuối năm trục mỗi cổng (tools/chuan_khoa.py, bổ sung config/nam_truc_khoa.json)",
+    "Cổng G2 đạo đức và đăng ký (tools/g2_quality_gate.py)"
+   ]
+  },
+  "REPRODUCIBILITY": {
+   "ten": "Khả năng tái lập",
+   "anh_xa_chung": [
+    "TL"
+   ],
+   "phep_do": [
+    "Trục tai_lap của kiểm cuối năm trục mỗi cổng (tools/chuan_khoa.py)",
+    "Chạy lại phân tích ra cùng kết quả (NTC-G3-3, NTC-G6-4)"
+   ]
+  },
+  "TRACEABILITY": {
+   "ten": "Truy vết",
+   "anh_xa_chung": [
+    "CL",
+    "TT"
+   ],
+   "phep_do": [
+    "Trục truy_vet của kiểm cuối năm trục mỗi cổng (tools/chuan_khoa.py)",
+    "Chuỗi băm vết kiểm toán và sổ khoá (tools/vet_kiem_toan.py, tools/so_khoa.py)"
+   ]
+  },
+  "TRANSPARENCY": {
+   "ten": "Minh bạch",
+   "anh_xa_chung": [
+    "TT"
+   ],
+   "phep_do": [
+    "Nguyên tắc gắn nhãn TT ở mỗi cổng (tools/nguyen_tac_cong.py cham)",
+    "Mục trung thực của gói ký: nêu rõ điều chưa đo được (NTC-XN, tools/nguyen_tac_cong.py trinh-ky)"
+   ]
+  }
+ },
+ "duyet_khung": [
+  {
+   "ngay": "2026-12-12",
+   "nguoi": "bac_si",
+   "hinh_thuc": "trả lời trong chat sau khi đọc gói GOI-QUYET-DINH-KHUNG-NGUYEN-TAC-TOI-CAO_20261212.md",
+   "pham_vi": "YC-15 khung_cong G0–G10 (11 câu nguyên tắc tối cao mới; nguyên tắc vận hành chọn nguyên chữ từ nguyên tắc riêng đã duyệt 30/11, G5 chọn 7 và để NTC-G5-6 ngoài nhóm vận hành — vẫn giữ hiệu lực) · anh_xa_khung_bac_si G1–G10 · YC-16 nguyen_tac_xuyen_suot 5 nguyên tắc. Không đổi chữ nguyên tắc riêng nào.",
+   "loi_bac_si": "Duyệt cả ba"
+  }
  ]
 }
