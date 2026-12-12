@@ -505,7 +505,11 @@
       "recruitment_feasibility_confirmed": true,
       "reviewed_by_role": "chủ nhiệm đề tài",
       "reviewed_at": "2026-10-28T17:10:00+07:00",
-      "dau_van_tay_chot": "e86410f1846a5b43"
+      "dau_van_tay_chot": "e86410f1846a5b43",
+      "bo_bien_so_duyet": {
+        "reviewed_at": "2026-12-12T20:23:49+07:00",
+        "dau_van_tay": "29bb92a0d611b088"
+      }
     },
     "G4": {
       "epv_vif_reviewed": false,

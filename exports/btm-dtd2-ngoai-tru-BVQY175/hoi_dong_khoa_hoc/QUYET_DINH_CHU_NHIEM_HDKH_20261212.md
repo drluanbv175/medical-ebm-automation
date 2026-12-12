@@ -95,4 +95,14 @@
 - 12/12/2026 18:50 — Kiểm sau thay bảng: `g3_quality_gate --no-write` PASS_G3_CONFIRMED; ma trận ĐẠT (0 lỗi; cảnh báo MT-09 SAP chưa gọi `ma_bs_chinh` — G4; MT-12 bảng chưa duyệt); `doi_chieu_bien_de_cuong` V1 = 0, V5 = 38 (bảng chưa là nguồn người duyệt; giả lập PI xác nhận trên bản sao ⇒ 0 lệch, 2 cần xem `du_tieu_chuan`, `bmi`); `chuan_khoa kiem --cong G3` CHƯA ĐẠT vì CAPA còn mở và 38 V5; `kiem_de_cuong_nop_hoi_dong` 2 lỗi DC-PHAI-SINH, DC-BIEN — cả hai chờ gói TQ-04.
 - Khắc phục 3: gói TQ-04 + xác nhận bảng trình chủ nhiệm (`<gốc>/audit/GOI-QUYET-DINH-TQ04-G3V2-BTM_20261212.md`). Agent không ghi `nguoi_duyet`, không ghi `gate_params.G3.bo_bien_so_duyet`.
 
+## TQ-04 · Duyệt 14 công thức phái sinh + xác nhận bảng bộ biến G3 v2 — phương án (a)
+
+- Gói: `<gốc>/audit/GOI-QUYET-DINH-TQ04-G3V2-BTM_20261212.md` (sha gói lúc trình `e1b29def2cbe51d1…`).
+- Lời chủ nhiệm (NGUYÊN VĂN, ~19:25 12/12/2026): «Phướng án a và gộp khi xanh».
+- 19:54 — chủ nhiệm tự chạy `bien_phai_sinh.py duyet … --ap-dung`: 14 biến ghi `PI:PI-BTM-01:2026-12-12:<dấu>` (sao lưu `_bien-phai-sinh.csv.bak-20261212-195435`) ⇒ 198 dòng DA_DUYET. Cùng lúc ghi xác nhận bảng dấu `83ac4cad3627cbaf`.
+- **Đính chính (mục 10 của gói):** bảng `83ac4cad` do máy soạn thay bảng người soạn v1 đã bỏ mất bốn cột Nhóm · Vai trò · Mã chuẩn · Lý do và bảy mục người soạn (quy tắc trích, vai trò MT3, kiểm thiếu/thừa, ánh xạ eHospital, Phụ lục E mã, B1–B10); gói không nêu ⇒ thiếu thông tin khi duyệt. Phát hiện qua CI PR #628 (chốt xlsx dữ liệu thật). Sửa tại nguồn: PR hệ thống yk #629 (bảng máy kế thừa nguyên văn bản lưu bất biến). 14 công thức giữ hiệu lực.
+- ~20:15 — chủ nhiệm tự gỡ xác nhận `83ac4cad`; máy soạn lại bảng có phần kế thừa (mục 7–14), sha tệp `8cf874542032e1e0…` ⇒ `2eda0cd496cd155e…`, dấu nội dung **`29bb92a0d611b088`**.
+- 20:23:49 — chủ nhiệm tự ghi `gate_params.G3.bo_bien_so_duyet` = dấu `29bb92a0d611b088` ⇒ bảng DA_DUYET.
+- Sau xác nhận: `sinh_bo_bien_xlsx ghi` ⇒ xlsx `b52f1ebb84b5142b…` ⇒ `be759d5814ba9c26…` (62 · 40 · 2 · 21 · 4 dòng), `kiem` KHOP từng ô; `bien_phai_sinh kiem` DA_DUYET 198; `doi_chieu_bien_de_cuong` LỆCH 0, cần xem 2 (`bmi`, `du_tieu_chuan` — số trong định nghĩa đặt cạnh); `g3_quality_gate --no-write` PASS_G3_CONFIRMED. `_bien-phai-sinh.csv` sha `c32d92534fa60248…`.
+
 Cần bác sĩ kiểm chứng.
