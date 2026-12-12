@@ -1,0 +1,173 @@
+{
+  "ghi_chu": "Mảnh của PR CAPA-20261212-01 hướng (2)(3) (12/12/2026): bản tin «[EBM Alert]» — khử trùng EvidenceItem theo PMID/DOI (gộp bắc cầu, giữ bản mang tín hiệu an toàn), mỗi mục MỘT nhóm (actionable tách khỏi guideline/cảnh báo), thu hồi thực phẩm/thiết bị/thú y tách khỏi mục an toàn thuốc (CBC-*); nhãn chủ đề in theo tiêu đề khi nhãn truy vấn lệch nội dung (NCD-*).",
+  "dot_bien": [
+    {
+      "ma": "CBC-KHU-TRUNG",
+      "chot": "[bản tin] gộp bản ghi trùng PMID/DOI trước khi dựng",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "    items, n_trung_gop = khu_trung_theo_dinh_danh(items_goc)\n",
+      "moi": "    items, n_trung_gop = list(items_goc), 0\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-DOI-CHUAN",
+      "chot": "[bản tin] DOI chuẩn hoá chữ thường khi so trùng",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "    d = (doi or \"\").strip().lower()\n",
+      "moi": "    d = (doi or \"\").strip()\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-BAC-CAU",
+      "chot": "[bản tin] gộp bắc cầu qua MỌI khoá định danh (PMID và DOI)",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "        for k in _khoa_dinh_danh(r):\n",
+      "moi": "        for k in _khoa_dinh_danh(r)[:1]:\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-UU-TIEN-RUT",
+      "chot": "[bản tin] gộp giữ bản bị rút",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "        return (not _la_bai_rut(r), ",
+      "moi": "        return (False, ",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-UU-TIEN-EOC",
+      "chot": "[bản tin] gộp giữ bản có Expression of Concern",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "not la_ly_do_eoc(r.reason_for_exclusion), not r.is_actionable, i)",
+      "moi": "False, not r.is_actionable, i)",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-UU-TIEN-ACT",
+      "chot": "[bản tin] gộp giữ bản actionable",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "not r.is_actionable, i)",
+      "moi": "False, i)",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-GL-DOC-QUYEN",
+      "chot": "[bản tin] guideline actionable chỉ ở mục guideline",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "            guidelines.append(r)\n            continue\n",
+      "moi": "            guidelines.append(r)\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-REG-DOC-QUYEN",
+      "chot": "[bản tin] cảnh báo chính thức không lặp ở mục actionable",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "                (ngoai_thuoc if loai_canh_bao_ngoai_thuoc(r) else regulatory).append(r)\n                continue\n",
+      "moi": "                (ngoai_thuoc if loai_canh_bao_ngoai_thuoc(r) else regulatory).append(r)\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-FAERS",
+      "chot": "[bản tin] tín hiệu FAERS actionable vào mục actionable, không lặp",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "            if not r.is_actionable:\n                drug_signals.append(r)\n",
+      "moi": "            if True:\n                drug_signals.append(r)\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-NGOAI-THUOC",
+      "chot": "[bản tin] thu hồi ngoài thuốc tách khỏi mục an toàn thuốc",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "                (ngoai_thuoc if loai_canh_bao_ngoai_thuoc(r) else regulatory).append(r)\n",
+      "moi": "                regulatory.append(r)\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-THU-Y",
+      "chot": "[bản tin] sản phẩm thú y nhận theo tiêu đề",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "    if _THU_Y.search(r.title or \"\"):\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-NHAN-LUU",
+      "chot": "[bản tin] nhãn lưu thiết bị/thực phẩm ⇒ ngoài thuốc",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "    if (r.clinical_area or \"\") in _NHAN_NGOAI_THUOC:\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-DAU-MD",
+      "chot": "[bản tin] dấu ✅ cho guideline actionable ở bản đầy đủ",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "        if danh_dau_actionable and r.is_actionable:\n            nhan += _DAU_ACTIONABLE\n",
+      "moi": "        if False:\n            nhan += _DAU_ACTIONABLE\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-DAU-NGAN",
+      "chot": "[bản tin] dấu ✅ cho guideline actionable ở bản tin ngắn",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "    if danh_dau_actionable and r.is_actionable:\n        nhan += _DAU_ACTIONABLE\n",
+      "moi": "    if False:\n        nhan += _DAU_ACTIONABLE\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-NHAN-IN",
+      "chot": "[bản tin] in nhãn chủ đề theo tiêu đề kèm nhãn gốc",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "    nhan, goc = nhan_chu_de_hien_thi(r.clinical_area, r.title or \"\")\n",
+      "moi": "    nhan, goc = r.clinical_area, None\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "CBC-NGOAI-NGAN",
+      "chot": "[bản tin] bản tin ngắn đếm thu hồi ngoài thuốc",
+      "tep": "app/reports/alert_digest.py",
+      "cu": "    if n_ngoai:\n",
+      "moi": "    if False:\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "NCD-GIU-KHI-KHOP",
+      "chot": "[nhãn chủ đề] tiêu đề khớp nhãn lưu ⇒ giữ nhãn lưu",
+      "tep": "app/services/nhan_chu_de.py",
+      "cu": "    if not khop or nhan_luu in khop:\n",
+      "moi": "    if not khop:\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "NCD-KHONG-KHOP-GIU",
+      "chot": "[nhãn chủ đề] không khớp chủ đề nào ⇒ giữ nhãn lưu",
+      "tep": "app/services/nhan_chu_de.py",
+      "cu": "    if not khop or nhan_luu in khop:\n",
+      "moi": "    if nhan_luu in khop:\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "NCD-NGOAI-BANG",
+      "chot": "[nhãn chủ đề] nhãn ngoài bảng (An toàn thuốc…) không bị đổi",
+      "tep": "app/services/nhan_chu_de.py",
+      "cu": "    if not nhan_luu or nhan_luu not in TU_KHOA_CHU_DE:\n",
+      "moi": "    if not nhan_luu:\n",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "NCD-PORTAL",
+      "chot": "[nhãn chủ đề] tăng áp cửa không tính là tim mạch",
+      "tep": "app/services/nhan_chu_de.py",
+      "cu": "(?<!portal )hypertensi",
+      "moi": "hypertensi",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    },
+    {
+      "ma": "NCD-HEPAT",
+      "chot": "[nhãn chủ đề] từ khoá gan (hepat*) nhận bài HCC",
+      "tep": "app/services/nhan_chu_de.py",
+      "cu": "(liver|hepat\\w*|cirrho\\w*|",
+      "moi": "(liver|cirrho\\w*|",
+      "test": "tests/test_ban_tin_chat_luong_capa_20261212.py"
+    }
+  ]
+}

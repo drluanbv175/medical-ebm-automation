@@ -5,14 +5,17 @@ Khác báo cáo EBM tuần (tổng hợp toàn bộ kho), bản tin này tập t
 - Cảnh báo an toàn thuốc CHÍNH THỨC mới (cơ quan quản lý) – ưu tiên cao nhất.
 - Mục actionable mới (đáng cân nhắc thay đổi thực hành).
 - Mục mới cần đọc toàn văn.
+Mỗi BÀI xuất hiện MỘT lần ở MỘT mục (CAPA-20261212-01): bản ghi trùng PMID/DOI được gộp trước khi
+dựng; thu hồi thực phẩm/thiết bị/thú y tách khỏi mục an toàn thuốc sang mục riêng (vẫn liệt kê).
 Nếu không có gì mới -> nói rõ "Không có cập nhật mới", KHÔNG bịa nội dung.
 """
 from __future__ import annotations
 
 import html as html_lib
+import re
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional, Tuple
 
 from sqlalchemy import or_
 
@@ -21,6 +24,8 @@ from app.database import session_scope
 from app.models import EvidenceItem
 from app.services import run_state
 from app.services.filtering import la_ly_do_eoc, la_ly_do_rut_bai
+from app.services.nhan_chu_de import nhan_chu_de_hien_thi
+from app.sources.rss_feed import NHAN_CANH_BAO
 from app.utils.lien_ket_scopus import lien_ket_cong_khai
 from app.utils.logging_config import get_logger
 
@@ -70,6 +75,95 @@ def _is_regulatory(r: EvidenceItem) -> bool:
         "fda", "ema", "mhra", "who")
 
 
+# ---------------------------------------------------------------------------
+# CAPA-20261212-01 hướng (3): thu hồi NGOÀI THUỐC không thuộc mục an toàn thuốc ngoại trú
+# ---------------------------------------------------------------------------
+# Bản tin 12/12/2026: mục «Cảnh báo an toàn thuốc CHÍNH THỨC» có 16 mục, chỉ 2 là thuốc người — còn
+# lại là thu hồi bánh, ngũ cốc, giường điện, máy thở áp lực dương, thuốc thú y. Bộ phân loại lúc nạp
+# (`app/sources/rss_feed.py::phan_loai_canh_bao`) ĐÃ gắn nhãn thiết bị/thực phẩm vào clinical_area,
+# nhưng bản tin không đọc nhãn đó. Nguyên tắc an toàn giữ nguyên của bộ phân loại: KHÔNG chắc thì là
+# thuốc — chỉ tách khi nhãn lưu là thiết bị/thực phẩm, hoặc tiêu đề nói RÕ là sản phẩm thú y.
+NHAN_THU_Y = "Sản phẩm thú y"
+_NHAN_NGOAI_THUOC = frozenset({NHAN_CANH_BAO["thiet_bi"], NHAN_CANH_BAO["thuc_pham"]})
+_THU_Y = re.compile(r"\b(veterinary|canine|feline|equine|bovine|porcine|"
+                    r"for (dogs|cats|horses|pets)|pet (food|treats?))\b", re.I)
+
+
+def loai_canh_bao_ngoai_thuoc(r: EvidenceItem) -> Optional[str]:
+    """Nhãn ngoài-thuốc (thú y / thiết bị / thực phẩm) của một cảnh báo; None = thuốc người."""
+    if _THU_Y.search(r.title or ""):
+        return NHAN_THU_Y
+    if (r.clinical_area or "") in _NHAN_NGOAI_THUOC:
+        return r.clinical_area
+    return None
+
+
+# ---------------------------------------------------------------------------
+# CAPA-20261212-01 hướng (2): khử trùng theo PMID/DOI trước khi dựng bản tin
+# ---------------------------------------------------------------------------
+# Bản tin 12/12/2026 in PMID 43144860 bốn lần: hai bản ghi chính (feed Europe PMC + PubMed) của cùng
+# một bài, mỗi bản lại nằm ở cả mục guideline lẫn actionable. Khoá gộp: PMID, DOI chuẩn hoá — hai
+# bản ghi chung BẤT KỲ khoá nào là một bài (gộp bắc cầu). Đại diện ưu tiên tín hiệu an toàn: bản bị
+# rút > bản có Expression of Concern > bản actionable > bản đầu tiên (điểm thay đổi thực hành cao
+# nhất, theo thứ tự của get_new_items) — gộp không bao giờ làm mất nhãn rút bài.
+_TIEN_TO_DOI = ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/",
+                "doi:")
+
+
+def _chuan_hoa_doi(doi: Optional[str]) -> str:
+    d = (doi or "").strip().lower()
+    for tien_to in _TIEN_TO_DOI:
+        if d.startswith(tien_to):
+            d = d[len(tien_to):]
+    return d.strip()
+
+
+def _khoa_dinh_danh(r: EvidenceItem) -> List[str]:
+    khoa = []
+    pmid = (r.pmid or "").strip()
+    if pmid:
+        khoa.append("pmid:" + pmid)
+    doi = _chuan_hoa_doi(r.doi)
+    if doi:
+        khoa.append("doi:" + doi)
+    return khoa
+
+
+def _la_bai_rut(r: EvidenceItem) -> bool:
+    return r.classification == "excluded" and la_ly_do_rut_bai(r.reason_for_exclusion)
+
+
+def khu_trung_theo_dinh_danh(items: List[EvidenceItem]) -> Tuple[List[EvidenceItem], int]:
+    """Gộp bản ghi cùng PMID/DOI; trả (đại diện theo thứ tự gốc, số bản ghi đã gộp bỏ)."""
+    cha = list(range(len(items)))
+
+    def goc(i: int) -> int:
+        while cha[i] != i:
+            cha[i] = cha[cha[i]]
+            i = cha[i]
+        return i
+
+    chu_cua_khoa: Dict[str, int] = {}
+    for i, r in enumerate(items):
+        for k in _khoa_dinh_danh(r):
+            if k in chu_cua_khoa:
+                a, b = goc(i), goc(chu_cua_khoa[k])
+                if a != b:
+                    cha[max(a, b)] = min(a, b)
+            else:
+                chu_cua_khoa[k] = i
+    nhom: Dict[int, List[int]] = {}
+    for i in range(len(items)):
+        nhom.setdefault(goc(i), []).append(i)
+
+    def uu_tien(i: int):
+        r = items[i]
+        return (not _la_bai_rut(r), not la_ly_do_eoc(r.reason_for_exclusion), not r.is_actionable, i)
+
+    dai_dien = sorted(min(ds, key=uu_tien) for ds in nhom.values())
+    return [items[i] for i in dai_dien], len(items) - len(dai_dien)
+
+
 def get_new_items(days: int = 7, chi_live: bool = False) -> List[EvidenceItem]:
     """Bản ghi CHÍNH lần đầu xuất hiện trong `days` ngày (theo first_seen_run_id).
 
@@ -102,23 +196,34 @@ def _mo_ta_che_do(modes: List[str], mac_dinh: str) -> str:
 
 
 def build_alert_data(days: int = 7, chi_live: bool = False) -> Dict:
-    items = get_new_items(days=days, chi_live=chi_live)
-    mode_theo_luot = run_state.run_modes({r.first_seen_run_id for r in items})
+    """Xếp mục mới vào các nhóm RỜI NHAU (CAPA-20261212-01): mỗi bài một lần, ở nhóm đầu tiên nó
+    thuộc theo thứ tự rút bài → cảnh báo chính thức (thuốc / ngoài thuốc) → guideline → actionable
+    → tín hiệu FAERS → cần toàn văn. Guideline actionable ở lại mục guideline, mang dấu ✅."""
+    items_goc = get_new_items(days=days, chi_live=chi_live)
+    mode_theo_luot = run_state.run_modes({r.first_seen_run_id for r in items_goc})
+    items, n_trung_gop = khu_trung_theo_dinh_danh(items_goc)
     # Mục DEMO = lượt đưa vào không phải live (kể cả không rõ lượt) HOẶC cờ is_mock.
     demo_ids = {r.id for r in items
                 if r.is_mock or mode_theo_luot.get(r.first_seen_run_id) != "live"}
     guidelines, regulatory, actionable, need_ft, drug_signals = [], [], [], [], []
+    ngoai_thuoc: List[EvidenceItem] = []
     retracted: List[EvidenceItem] = []
     for r in items:
         # Vá 26/09/2026 (synthesis #4): bài ĐÃ BỊ RÚT không bao giờ vào danh sách guideline/
         # actionable/cảnh báo — liệt kê ở mục đỏ riêng, không xoá im lặng.
-        if r.classification == "excluded" and la_ly_do_rut_bai(r.reason_for_exclusion):
+        if _la_bai_rut(r):
             retracted.append(r)
             continue
         if r.source_type == "drug_safety" or r.safety_signal:
-            (regulatory if _is_regulatory(r) else drug_signals).append(r)
+            if _is_regulatory(r):
+                (ngoai_thuoc if loai_canh_bao_ngoai_thuoc(r) else regulatory).append(r)
+                continue
+            if not r.is_actionable:
+                drug_signals.append(r)
+                continue
         elif r.study_type == "guideline" and r.classification != "excluded":
             guidelines.append(r)
+            continue
         if r.is_actionable:
             actionable.append(r)
         elif r.classification == "need_full_text":
@@ -132,7 +237,9 @@ def build_alert_data(days: int = 7, chi_live: bool = False) -> Dict:
         "run_mode": _mo_ta_che_do([mode_theo_luot.get(r.first_seen_run_id, "") for r in items],
                                   last.mode if last else "—"),
         "total_new": len(items),
+        "n_trung_gop": n_trung_gop,
         "guidelines": guidelines, "regulatory": regulatory,
+        "ngoai_thuoc": ngoai_thuoc,
         "actionable": actionable, "need_full_text": need_ft,
         "drug_signals": drug_signals,
         "retracted": retracted,
@@ -144,15 +251,36 @@ def build_alert_data(days: int = 7, chi_live: bool = False) -> Dict:
 _NHAN_DEMO = "🧪 [DEMO — dữ liệu mẫu, KHÔNG phải tin thật] "
 
 
-def _bullets(rows: List[EvidenceItem], demo_ids=frozenset()) -> List[str]:
+_DAU_ACTIONABLE = "✅ "
+
+
+def _nhan_hien_thi(r: EvidenceItem) -> str:
+    """Nhãn chủ đề để in: cảnh báo ngoài thuốc in loại của nó; bài in nhãn theo tiêu đề khi nhãn
+    truy vấn lệch hẳn nội dung (nói rõ nhãn gốc — không đổi im lặng)."""
+    if _is_regulatory(r):
+        loai = loai_canh_bao_ngoai_thuoc(r)
+        if loai:
+            return f" _({html_lib.escape(loai)})_"
+    nhan, goc = nhan_chu_de_hien_thi(r.clinical_area, r.title or "")
+    if not nhan:
+        return ""
+    if goc:
+        return (f" _({html_lib.escape(nhan)} — theo tiêu đề; nhãn truy vấn gốc: "
+                f"{html_lib.escape(goc)})_")
+    return f" _({html_lib.escape(nhan)})_"
+
+
+def _bullets(rows: List[EvidenceItem], demo_ids=frozenset(), danh_dau_actionable: bool = False) -> List[str]:
     # 2026-07-11: escape text nguồn NGOÀI (PubMed/RSS/openFDA) trước khi vào Markdown->HTML
     # — chặn XSS nếu title/safety_signal chứa thẻ HTML/script.
     out = []
     for r in rows:
         title = html_lib.escape(r.title or "")
         safety_signal = html_lib.escape(r.safety_signal) if r.safety_signal else ""
-        area = f" _({html_lib.escape(r.clinical_area)})_" if r.clinical_area else ""
+        area = _nhan_hien_thi(r)
         nhan = _NHAN_DEMO if r.id in demo_ids else ""
+        if danh_dau_actionable and r.is_actionable:
+            nhan += _DAU_ACTIONABLE
         if la_ly_do_eoc(r.reason_for_exclusion):
             nhan += "🟠 [Có Expression of Concern] "
         out.append(f"- {nhan}**{title[:110]}**{area}\n"
@@ -174,7 +302,10 @@ def render_alert_markdown(data: Dict) -> str:
         return "\n".join(L)
 
     L.append(f"> Tổng **{data['total_new']}** tài liệu mới. Mục dưới đây CHỈ gồm cái mới "
-             "lần đầu xuất hiện; không lặp lại kho cũ.\n")
+             "lần đầu xuất hiện; không lặp lại kho cũ. Mỗi bài xuất hiện MỘT lần, ở một mục.\n")
+    if data.get("n_trung_gop"):
+        L.append(f"> 🔁 Đã gộp **{data['n_trung_gop']}** bản ghi trùng PMID/DOI (cùng một bài từ nhiều "
+                 "nguồn) — giữ bản mang tín hiệu an toàn (rút bài/EoC) nếu có.\n")
     demo_ids = data.get("demo_ids") or frozenset()
     if demo_ids:
         L.append(f"> 🧪 **{len(demo_ids)} mục là DỮ LIỆU MẪU (DEMO — do lượt chạy mock đưa vào)**: "
@@ -199,12 +330,24 @@ def render_alert_markdown(data: Dict) -> str:
              else "*Không có cảnh báo cơ quan quản lý mới.*")
     L.append("")
 
+    ngoai_thuoc = data.get("ngoai_thuoc") or []
+    if ngoai_thuoc:
+        L.append(f"## 🧺 Thu hồi NGOÀI THUỐC — thực phẩm · thiết bị · thú y ({len(ngoai_thuoc)})\n")
+        L.append("> Thông báo chính thức của cơ quan quản lý nhưng KHÔNG phải cảnh báo an toàn thuốc ngoại "
+                 "trú — tách khỏi mục ⛑️ để cảnh báo thuốc thật không bị chìm. Liệt kê đủ, không lọc bỏ.\n")
+        L.append("\n".join(_bullets(ngoai_thuoc, demo_ids)))
+        L.append("")
+
     L.append(f"## 📌 Guideline mới / cập nhật ({len(data['guidelines'])})\n")
-    L.append("\n".join(_bullets(data["guidelines"], demo_ids)) if data["guidelines"]
-             else "*Không có guideline mới.*")
+    if any(r.is_actionable for r in data["guidelines"]):
+        L.append(f"> {_DAU_ACTIONABLE}= guideline đáng cân nhắc thay đổi thực hành (không lặp lại ở mục ✅ "
+                 "bên dưới).\n")
+    L.append("\n".join(_bullets(data["guidelines"], demo_ids, danh_dau_actionable=True))
+             if data["guidelines"] else "*Không có guideline mới.*")
     L.append("")
 
-    L.append(f"## ✅ Đáng cân nhắc thay đổi thực hành – MỚI ({len(data['actionable'])})\n")
+    L.append(f"## ✅ Đáng cân nhắc thay đổi thực hành – MỚI, ngoài guideline/cảnh báo ở trên "
+             f"({len(data['actionable'])})\n")
     L.append("\n".join(_bullets(data["actionable"], demo_ids)) if data["actionable"]
              else "*Chưa có mục actionable mới.*")
     L.append("")
@@ -229,8 +372,10 @@ def render_alert_markdown(data: Dict) -> str:
 TRAN_BAN_TIN_NGAN = {"retracted": 5, "regulatory": 8, "guidelines": 5, "actionable": 5}
 
 
-def _dong_ngan(r: EvidenceItem, demo_ids) -> str:
+def _dong_ngan(r: EvidenceItem, demo_ids, danh_dau_actionable: bool = False) -> str:
     nhan = _NHAN_DEMO if r.id in demo_ids else ""
+    if danh_dau_actionable and r.is_actionable:
+        nhan += _DAU_ACTIONABLE
     ref = f"PMID {r.pmid}" if r.pmid else (f"DOI {r.doi}" if r.doi else (lien_ket_cong_khai(r.url) or "—"))
     return f"- {nhan}{html_lib.escape((r.title or '')[:120])} — {html_lib.escape(ref)}"
 
@@ -253,9 +398,13 @@ def render_alert_short(data: Dict, ten_tep_day_du: str = "") -> str:
             continue
         tran = TRAN_BAN_TIN_NGAN[khoa]
         L.append(f"\n{tieu_de} ({len(ds)})")
-        L += [_dong_ngan(r, demo_ids) for r in ds[:tran]]
+        L += [_dong_ngan(r, demo_ids, danh_dau_actionable=(khoa == "guidelines")) for r in ds[:tran]]
         if len(ds) > tran:
             L.append(f"  … +{len(ds) - tran} mục nữa trong tệp đính kèm")
+    n_ngoai = len(data.get("ngoai_thuoc") or [])
+    if n_ngoai:
+        L.append(f"\n(+{n_ngoai} thu hồi ngoài thuốc — thực phẩm/thiết bị/thú y — KHÔNG tính là cảnh báo "
+                 "an toàn thuốc; chỉ có trong tệp đính kèm)")
     con_lai = len(data.get("need_full_text") or []) + len(data.get("drug_signals") or [])
     if con_lai:
         L.append(f"\n(+{con_lai} mục «cần đọc toàn văn»/tín hiệu FAERS — chỉ có trong tệp đính kèm)")
