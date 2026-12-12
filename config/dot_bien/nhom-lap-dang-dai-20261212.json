@@ -1,5 +1,5 @@
 {
- "ghi_chu": "Mảnh của PR nhóm lặp dạng dài (12/12/2026, CAPA-20261212-01 đề tài BTM — QĐ-2 phương án (a)): _nhom-lap.csv, cận nhóm trong lap_k/ho, cột rộng ảo từ form lặp (NLD-*), chốt «mất kết quả» cho mọi hàm nhận danh sách cột và biến lặp số cố định (MKQ-*), lệnh xoay dạng dài ⇒ rộng chặn mọi vi phạm (XOAY-*).",
+ "ghi_chu": "Mảnh của PR nhóm lặp dạng dài (12/12/2026, CAPA-20261212-01 đề tài BTM — QĐ-2 phương án (a)): _nhom-lap.csv, cận nhóm trong lap_k/ho, cột rộng ảo từ form lặp (NLD-*), chốt «mất kết quả» cho mọi hàm nhận danh sách cột và biến lặp số cố định (MKQ-*), lệnh xoay dạng dài ⇒ rộng chặn mọi vi phạm (XOAY-*); ma trận nhận cột ảo nhóm lặp làm nguồn biến phái sinh (MT-AO); thay bảng G3 người soạn chỉ khi G3 mở qua CAPA và bảng trùng bản lưu bất biến (BB-THAY-*).",
  "dot_bien": [
   {
    "ma": "NLD-CAN-NHOM",
@@ -191,6 +191,46 @@
    "tep": "tools/bien_phai_sinh.py",
    "cu": "    if _trong_repo(ra):\n        raise TuChoi(\"tệp ra phải NGOÀI repo",
    "moi": "    if False:\n        raise TuChoi(\"tệp ra phải NGOÀI repo",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "MT-AO",
+   "chot": "[ma trận] cột ảo nhóm lặp làm nguồn biến phái sinh (MT-08)",
+   "tep": "tools/ma_tran_muc_tieu_bien.py",
+   "cu": "                ra[BPS.ten_rong(nl.nhom, k, ten)] = r\n",
+   "moi": "                pass\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "BB-THAY-CO",
+   "chot": "[bảng G3] bảng người soạn chỉ thay khi có cờ --thay-ban-da-luu",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "            if not thay_ban_da_luu:\n                return None, f\"{p.name} do người soạn",
+   "moi": "            if False:\n                return None, f\"{p.name} do người soạn",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "BB-THAY-CAPA",
+   "chot": "[bảng G3] G3 đang khoá (không mở bởi CAPA) ⇒ không thay bảng người soạn",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if not ma_capa:\n        return False, (\"G3 đang KHOÁ",
+   "moi": "    if False:\n        return False, (\"G3 đang KHOÁ",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "BB-THAY-TT",
+   "chot": "[bảng G3] CAPA đã đóng ⇒ không thay bảng người soạn",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if tt not in SK.CAPA_MO_DUOC:\n",
+   "moi": "    if False:\n",
+   "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
+  },
+  {
+   "ma": "BB-THAY-SHA-DANG-DUNG",
+   "chot": "[bảng G3] bảng đang dùng lệch bản lưu ⇒ không thay (giữ phần sửa sau khoá)",
+   "tep": "tools/bang_bien_g3.py",
+   "cu": "    if _sha256_tep(Path(out_dir) / ten) != sha:\n",
+   "moi": "    if False:\n",
    "test": "tests/test_bien_phai_sinh_dang_dai_20261212.py"
   }
  ]

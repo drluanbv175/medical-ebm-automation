@@ -23,10 +23,12 @@ Chỉ NGUOI_SOAN và DA_DUYET là nguồn người duyệt.
 
 Ghi tệp: chỉ khi chưa có, hoặc bản máy soạn CHƯA duyệt mà nội dung không bị sửa tay. Không bao giờ ghi đè bảng do người
 soạn, bảng đã được duyệt, hay bảng đã bị sửa tay (`--ghi-de` chỉ mở được trường hợp sửa tay/xác nhận lệch của bản máy
-soạn; bảng đang có xác nhận hợp lệ thì PI phải gỡ xác nhận trước).
+soạn; bảng đang có xác nhận hợp lệ thì PI phải gỡ xác nhận trước). Ngoại lệ DUY NHẤT cho bảng người soạn
+(`--thay-ban-da-luu`, 12/12/2026): thay đổi bộ biến đã được quyết qua CAPA và bảng cũ đã nằm NGUYÊN VẸN trong bản lưu
+bất biến P-13 — xem `cho_thay_bang_nguoi_soan()`; bản thay vào là bản nháp máy CHƯA DUYỆT, PI duyệt lại.
 
 Lệnh:
-  python3 tools/bang_bien_g3.py soan --study <mã> [--ghi] [--ghi-de]
+  python3 tools/bang_bien_g3.py soan --study <mã> [--ghi] [--ghi-de] [--thay-ban-da-luu]
       mã 0 đã ghi/xem trước · 1 từ chối · 2 thiếu đầu vào
   python3 tools/bang_bien_g3.py trang-thai --study <mã> [--json]
       mã 0 là nguồn người duyệt · 1 chưa · 2 chưa có bảng
@@ -487,7 +489,59 @@ def soan(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
     return chu.replace(_CHO_DAU_KHUNG, f"dau_khung={dau_khung(chu)}", 1), xem
 
 
-def ghi(out_dir: Path, study: str, *, ghi_de: bool = False,
+def _sha256_tep(p: Path) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def cho_thay_bang_nguoi_soan(out_dir: Path, study: str) -> Tuple[bool, str]:
+    """Bảng NGƯỜI SOẠN chỉ được thay bằng bản máy soạn khi thay đổi đã được quyết qua quy trình có kiểm soát (P-13) và
+    không chữ nào của bảng cũ bị mất. Vì sao (12/12/2026): BTM mở G3 phiên bản 2 qua CAPA-20261212-01 theo QĐ-2 của chủ
+    nhiệm (ghi mọi kết quả creatinin/UACR dạng dài); bảng người soạn v1 chặn mọi đường sinh bảng v2, còn sửa tay bảng là
+    sửa ngoài bộ sinh.
+
+    Đủ CẢ bốn điều kiện: ① G3 có trong sổ khoá và đang MỞ bởi một CAPA (`mo_boi_capa`) còn ở trạng thái mở;
+    ② phiên bản hiện hành của G3 có bản lưu bất biến (`luu_tru`) ghi SHA-256 của bảng; ③ bản lưu có thật và trùng SHA
+    ghi sổ; ④ bảng đang dùng trùng SHA đó (thay không làm mất phần sửa nào sau khi khoá). Thiếu một ⇒ (False, lý do)."""
+    import capa as CP  # noqa: PLC0415 — nạp muộn: chỉ cần khi thay bảng người soạn
+    import so_khoa as SK  # noqa: PLC0415
+
+    ten = ten_tep(study)
+    qms = Path(out_dir) / "qms"
+    if not SK.tep_so(qms).is_file():
+        return False, "chưa có sổ khoá — bảng người soạn chưa từng được lưu bất biến"
+    try:
+        so = SK.doc_so(qms)
+    except (OSError, ValueError) as exc:
+        return False, f"sổ khoá không đọc được ({exc.__class__.__name__})"
+    e = (so.get("cong") or {}).get("G3") if isinstance(so, dict) else None
+    if not isinstance(e, dict):
+        return False, "G3 chưa vào sổ khoá — bảng người soạn chưa có bản lưu bất biến"
+    ma_capa = str(e.get("mo_boi_capa") or "")
+    if not ma_capa:
+        return False, ("G3 đang KHOÁ — thay đổi bộ biến phải mở phiên bản mới qua CAPA trước "
+                       "(capa.py mo → so_khoa.py mo --cong G3)")
+    try:
+        tt = str(CP.doc_capa(qms, ma_capa).get("trang_thai") or "")
+    except (OSError, ValueError) as exc:
+        return False, f"không đọc được {ma_capa} ({exc})"
+    if tt not in SK.CAPA_MO_DUOC:
+        return False, f"{ma_capa} ở trạng thái {tt or '?'} — không còn mở để sửa"
+    n = e.get("phien_ban_hien_hanh")
+    pb = next((r for r in e.get("phien_ban") or [] if isinstance(r, dict) and r.get("so") == n), None)
+    sha = str(((pb or {}).get("tep_sha256") or {}).get(ten) or "")
+    if not pb or not pb.get("luu_tru") or not sha:
+        return False, f"phiên bản G3 hiện hành (v{n}) không ghi bản lưu bất biến của {ten}"
+    ban_luu = qms / str(pb["luu_tru"]) / ten
+    if not ban_luu.is_file() or _sha256_tep(ban_luu) != sha:
+        return False, f"bản lưu {pb['luu_tru']}/{ten} thiếu hoặc lệch SHA-256 ghi sổ"
+    if _sha256_tep(Path(out_dir) / ten) != sha:
+        return False, (f"bảng đang dùng đã khác bản lưu v{n} (sửa sau khi khoá) — thay sẽ làm mất phần sửa; người "
+                       "đưa phần sửa vào bộ biến máy trước")
+    return True, (f"bảng người soạn trùng bản lưu bất biến {pb['luu_tru']} (SHA-256 {sha[:12]}…), G3 đang mở bởi "
+                  f"{ma_capa} ({tt})")
+
+
+def ghi(out_dir: Path, study: str, *, ghi_de: bool = False, thay_ban_da_luu: bool = False,
         meta: Optional[Mapping[str, Any]] = None) -> Tuple[Optional[Path], str, int]:
     """(tệp đã ghi | None, thông điệp, mã thoát 0/1/2) — luật không ghi đè ở docstring đầu tệp."""
     out_dir = Path(out_dir)
@@ -500,7 +554,14 @@ def ghi(out_dir: Path, study: str, *, ghi_de: bool = False,
         if not st.get("doc_duoc", True):  # thẩm định #274, XÁM 8: tệp không đọc được KHÔNG BAO GIỜ bị ghi đè
             return None, f"{p.name} không đọc được dạng UTF-8 — không ghi đè; người lưu lại bằng UTF-8 rồi chạy lại", 1
         if st["trang_thai"] == NGUOI_SOAN:
-            return None, f"{p.name} do người soạn — KHÔNG BAO GIỜ ghi đè nguồn người duyệt", 1
+            if not thay_ban_da_luu:
+                return None, f"{p.name} do người soạn — KHÔNG BAO GIỜ ghi đè nguồn người duyệt", 1
+            duoc, ly = cho_thay_bang_nguoi_soan(out_dir, study)
+            if not duoc:
+                return None, f"{p.name} do người soạn — không thay: {ly}", 1
+            p.write_text(chu, encoding="utf-8", newline="\n")
+            return p, (f"đã thay {p.name}: {ly} — bản máy soạn CHƯA DUYỆT ({len(xem)} điểm PI cần xem tay), dấu nội "
+                       f"dung {dau_bang(chu)}; PI duyệt lại mới là nguồn người duyệt"), 0
         if st["trang_thai"] == DA_DUYET:
             return None, (f"{p.name} đang có xác nhận PI hợp lệ — không ghi đè; muốn soạn lại thì PI gỡ "
                           f"gate_params.G3.{KHOA_DUYET} trước"), 1
@@ -524,6 +585,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     s.add_argument("--study", required=True)
     s.add_argument("--ghi", action="store_true", help="ghi tệp (không ghi đè bảng người soạn/đã duyệt/sửa tay)")
     s.add_argument("--ghi-de", action="store_true", help="cho ghi đè bản máy soạn đã bị sửa tay / xác nhận lệch")
+    s.add_argument("--thay-ban-da-luu", action="store_true",
+                   help="thay bảng NGƯỜI SOẠN khi G3 đang mở qua CAPA và bảng trùng bản lưu bất biến P-13")
     t = sub.add_parser("trang-thai", help="bảng có phải nguồn người duyệt không + dấu nội dung cho PI")
     t.add_argument("--study", required=True)
     t.add_argument("--json", action="store_true")
@@ -550,7 +613,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 2
         sys.stdout.write(chu)
         return 0
-    p, tb, ma = ghi(out, study, ghi_de=a.ghi_de)
+    p, tb, ma = ghi(out, study, ghi_de=a.ghi_de, thay_ban_da_luu=a.thay_ban_da_luu)
     print(("✓ " if p else "• ") + tb + (f": {p.as_posix()}" if p else ""))
     return ma
 

@@ -442,3 +442,112 @@ def test_cli_xoay_ma_thoat_va_khong_ghi_khi_vi_pham(tmp_path, monkeypatch, capsy
     assert "KHÔNG ghi bảng rộng" in capsys.readouterr().out
     (goc / "exports" / "DT" / B.TEP_NHOM_LAP).unlink()
     assert B.main(["xoay", "--study", "DT", "--vao", str(vao), "--ra", str(ngoai / "r2.csv")]) == 2
+
+
+# ─────────────── (5) công cụ G3 hiểu nhóm lặp: ma trận MT-08 · thay bảng người soạn khi mở G3 qua CAPA ───────────────
+# Đo 12/12/2026 trên bộ biến BTM v2 nháp: MT-08 báo «nhom_a lấy từ biến không có trong bộ biến: uacr_k_ngay» (cột ảo của
+# nhóm lặp) ⇒ G3-AUTO-19 REVIEW oan; bảng G3 v1 do người soạn chặn mọi đường sinh bảng v2 dù G3 đã mở qua CAPA.
+
+COT_MT = ["muc_tieu", "khai_niem", "vai_tro", "bien", "kieu", "cau_hoi", "cong_cu", "phan_tich_sap", "ghi_chu"]
+COT_PS_MT = ["ten_bien", "nhan", "kieu", "dinh_nghia", "bien_nguon", "cong_thuc", "lap_k", "nhan_gia_tri",
+             "nguoi_duyet"]
+
+
+def _ma_tran_nhom_lap(d: Path) -> None:
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    with open(d / MT.TEP_PHAI_SINH, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(COT_PS_MT)
+        w.writerow(["egfr_k", "eGFR từng kết quả", "Định lượng", "x", "creat_k_gt tuoi", "creat_{k}_gt * 1", "1-creat",
+                    "", ""])
+    with open(d / MT.TEP_MA_TRAN, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(COT_MT)
+        w.writerow(["1", "eGFR", "ket_cuc_chinh", "egfr_k", "lien_tuc", "mục D", "phiếu", "§4", ""])
+
+
+def _mt08(d: Path) -> list[str]:
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    return [v["noi_dung"] for v in MT.kiem(d, "T", meta={})["loi"] if v["ma"] == "MT-08"]
+
+
+def test_ma_tran_nhan_cot_ao_nhom_lap_lam_nguon_bien_phai_sinh(tmp_path):
+    import ma_tran_muc_tieu_bien as MT  # noqa: PLC0415
+
+    d = _de_tai(tmp_path / "d", so_o=4)
+    _ma_tran_nhom_lap(d)
+    assert _mt08(d) == []
+    ao = MT.cot_ao_nhom_lap(d, MT.doc_bo_bien(d)[0])
+    assert {"creat_1_gt", "creat_4_ngay", "creat_2_loai"} <= set(ao) and "creat_5_gt" not in set(ao)
+    assert ao["creat_3_gt"]["Variable / Field Name"] == "creat_gt"
+    # không khai nhóm lặp ⇒ creat_k_gt KHÔNG có thật (trường dài không tự thành cột rộng)
+    (d / B.TEP_NHOM_LAP).unlink()
+    assert any("creat_k_gt" in x for x in _mt08(d))
+    # tệp nhóm lặp khai sai ⇒ không cộng cột ảo nào (lỗi khai báo do bien_phai_sinh báo), không sập
+    _nl(d, [("cre_at", "ket_qua_creat", "cre_at_ngay", "4")])
+    assert any("creat_k_gt" in x for x in _mt08(d))
+
+
+def _bang_nguoi_soan_da_luu(tmp_path, *, trang_thai_capa="DA_PHAN_TICH", mo=True):
+    """Đề tài giả: bảng G3 NGƯỜI SOẠN + sổ khoá G3 v1 có bản lưu bất biến; G3 đang mở bởi CAPA (mo=True)."""
+    import hashlib  # noqa: PLC0415
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import bang_bien_g3 as BB  # noqa: PLC0415
+    from test_dong_bo_xuyen_cong_20261115 import STUDY, _de_tai_e5  # noqa: PLC0415
+
+    d, _, _ = _de_tai_e5(tmp_path)
+    p = d / BB.ten_tep(STUDY)
+    p.write_text("# bảng người soạn\n\n| Tên biến | Nhãn | Loại | Giá trị hợp lệ |\n|---|---|---|---|\n"
+                 "| `tuoi` | Tuổi | số nguyên | 18 – 100 |\n", encoding="utf-8", newline="\n")
+    sha = hashlib.sha256(p.read_bytes()).hexdigest()
+    luu = d / "qms" / "luu_tru" / "G3" / "v1"
+    luu.mkdir(parents=True)
+    (luu / p.name).write_bytes(p.read_bytes())
+    e = {"bam": "x", "tep": [p.name], "khoa_luc": "2026-12-01T00:00:00Z", "phien_ban_hien_hanh": 1,
+         "phien_ban": [{"so": 1, "trang_thai": "HIEN_HANH", "luu_tru": "luu_tru/G3/v1", "tep_sha256": {p.name: sha}}]}
+    if mo:
+        e.update(mo_boi_capa="CAPA-20261212-01", mo_luc="2026-12-12T00:00:00Z")
+    (d / "qms" / "SO_KHOA.json").write_text(json.dumps({"schema": "so_khoa/v2", "cong": {"G3": e}}), encoding="utf-8")
+    (d / "qms" / "CAPA").mkdir()
+    (d / "qms" / "CAPA" / "CAPA-20261212-01.json").write_text(
+        json.dumps({"ma": "CAPA-20261212-01", "trang_thai": trang_thai_capa}), encoding="utf-8")
+    return BB, d, STUDY, p, luu / p.name
+
+
+def test_bang_nguoi_soan_chi_thay_khi_g3_mo_qua_capa_va_trung_ban_luu(tmp_path):
+    BB, d, study, p, ban_luu = _bang_nguoi_soan_da_luu(tmp_path)
+    goc = p.read_bytes()
+    tep, tb, ma = BB.ghi(d, study, ghi_de=True)
+    assert tep is None and ma == 1 and "KHÔNG BAO GIỜ ghi đè" in tb, "không cờ ⇒ giữ luật cũ"
+    tep, tb, ma = BB.ghi(d, study, thay_ban_da_luu=True)
+    assert tep == p and ma == 0 and "CHƯA DUYỆT" in tb and "luu_tru/G3/v1" in tb
+    assert BB.trang_thai(d, study)["trang_thai"] == BB.CHUA_DUYET, "bản thay vào chưa phải nguồn người duyệt"
+    assert ban_luu.read_bytes() == goc, "bản lưu bất biến không bị đụng"
+
+
+@pytest.mark.parametrize(
+    "bien_doi, mau",
+    [
+        ("khoa", "đang KHOÁ"),
+        ("capa_dong", "không còn mở"),
+        ("sua_sau_khoa", "khác bản lưu"),
+        ("mat_ban_luu", "thiếu hoặc lệch"),
+        ("khong_so", "chưa có sổ khoá"),
+    ],
+)
+def test_bang_nguoi_soan_tu_choi_thay_khi_thieu_dieu_kien(tmp_path, bien_doi, mau):
+    BB, d, study, p, ban_luu = _bang_nguoi_soan_da_luu(
+        tmp_path, mo=bien_doi != "khoa", trang_thai_capa="DONG" if bien_doi == "capa_dong" else "DA_PHAN_TICH")
+    if bien_doi == "sua_sau_khoa":
+        p.write_text(p.read_text(encoding="utf-8") + "| `gioi` | Giới | chọn một | 1, Nam |\n", encoding="utf-8")
+    elif bien_doi == "mat_ban_luu":
+        ban_luu.unlink()
+    elif bien_doi == "khong_so":
+        (d / "qms" / "SO_KHOA.json").unlink()
+    truoc = p.read_bytes()
+    tep, tb, ma = BB.ghi(d, study, thay_ban_da_luu=True)
+    assert tep is None and ma == 1 and mau in tb
+    assert p.read_bytes() == truoc and BB.trang_thai(d, study)["trang_thai"] == BB.NGUOI_SOAN
