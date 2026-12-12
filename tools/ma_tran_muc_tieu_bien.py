@@ -304,6 +304,34 @@ def _co_bien_nguon(ten: str, bo_bien: Mapping[str, Any], phai_sinh: Mapping[str,
                for k in range(1, 13))
 
 
+def cot_ao_nhom_lap(out_dir: Path, bo_bien: Mapping[str, Mapping[str, str]]) -> Dict[str, Mapping[str, str]]:
+    """Cột rộng ẢO của nhóm kết quả lặp dạng dài (`_nhom-lap.csv`, 12/12/2026): trường dài `creat_gt` của form lặp
+    sinh `creat_1_gt` … `creat_<so_o>_gt` (đặt tên bằng `bien_phai_sinh.ten_rong`), mỗi cột mang thuộc tính trường gốc.
+    CHỈ dùng để xác nhận NGUỒN của biến phái sinh (MT-08) — mẫu nhập và từ điển G5 vẫn là trường dài. Vì sao: BTM G3 v2
+    (CAPA-20261212-01) ghi mọi kết quả creatinin/UACR dạng dài; công thức `egfr_k` đọc `creat_k_gt` (cột ảo do lệnh
+    `xoay` dựng) mà MT-08 báo «biến không có trong bộ biến» oan. Không có tệp nhóm lặp ⇒ {}; tệp khai sai ⇒ {} (lỗi
+    khai báo do `bien_phai_sinh.py kiem` báo riêng, không báo trùng ở đây)."""
+    if not bo_bien or not (Path(out_dir) / "_nhom-lap.csv").is_file():
+        return {}
+    thu_muc = str(Path(__file__).resolve().parent)
+    if thu_muc not in sys.path:
+        sys.path.insert(0, thu_muc)
+    import bien_phai_sinh as BPS  # noqa: PLC0415 — nạp muộn: chỉ đề tài có nhóm lặp mới cần
+
+    try:
+        nhom_lap = BPS.doc_nhom_lap(Path(out_dir))
+    except BPS.LoiCongThuc:
+        return {}
+    ra: Dict[str, Mapping[str, str]] = {}
+    for nl in nhom_lap.values():
+        for ten, r in bo_bien.items():
+            if str(r.get("Form Name") or "").strip() != nl.form or not ten.startswith(nl.nhom + "_"):
+                continue
+            for k in range(1, nl.so_o + 1):
+                ra[BPS.ten_rong(nl.nhom, k, ten)] = r
+    return ra
+
+
 def kieu_hop_le_cua_bien(row: Mapping[str, str], *, phai_sinh: bool = False) -> frozenset:
     """Các kiểu ma trận tương thích với một trường REDCap (hoặc biến phái sinh)."""
     if phai_sinh:
@@ -483,7 +511,8 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
     vd += _mt13(dong, meta)   # MT-13 — lần đo trước ghép đúng kết cục (trước–sau ghép cặp)
     vd += _mt14(dong, meta)   # MT-14 — lần đo lặp ghép đúng kết cục, đủ số thời điểm G1 khai (đo lặp dạng rộng)
 
-    # MT-06/07/08 — biến có thật, đúng kiểu; phái sinh có nguồn
+    # MT-06/07/08 — biến có thật, đúng kiểu; phái sinh có nguồn (nguồn được là cột ảo của nhóm lặp dạng dài)
+    bo_bien_va_ao = {**cot_ao_nhom_lap(out_dir, bo_bien or {}), **(bo_bien or {})}
     for i, r in enumerate(dong, 2):
         ten = str(r.get("bien") or "").strip()
         if _trong(ten):
@@ -501,7 +530,7 @@ def kiem(out_dir: Path, study: str, *, meta: Optional[Mapping[str, Any]] = None,
                 vd.append(_van_de("MT-07", "loi", f"dòng {i}: biến phái sinh «{ten}» khai kiểu «{ps.get('kieu')}» — "
                                                   f"không khớp «{r['kieu']}»"))
             nguon = [x for x in re.split(r"[,;\s]+", ps.get("bien_nguon", "")) if x]
-            thieu = [x for x in nguon if not _co_bien_nguon(x, bo_bien or {}, phai_sinh)]
+            thieu = [x for x in nguon if not _co_bien_nguon(x, bo_bien_va_ao, phai_sinh)]
             if thieu:
                 vd.append(_van_de("MT-08", "loi", f"biến phái sinh «{ten}» lấy từ biến không có trong bộ biến: "
                                                   f"{', '.join(thieu[:8])}"))
