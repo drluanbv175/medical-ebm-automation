@@ -1,0 +1,85 @@
+{
+ "ghi_chu": "12/12/2026 — đầu vào BẢNG LỌC BẢN TIN (phần A/B do bác sĩ lọc) cho hàng chờ cập nhật knowledge pack: công tắc EBM_KP_QUEUE_BAN_TIN_LOC mặc định TẮT, chỉ nhận A/B, cổng kiểm (mã, định danh, trùng bài, PII), giữ nhãn [CẦN KIỂM CHỨNG], PMID engine không thay định danh khai, thay mục khớp-gói trùng có ghi dấu, review-only",
+ "dot_bien": [
+  {
+   "ma": "BTL-CONG-TAC",
+   "chot": "[bảng lọc bản tin 12/12] công tắc tính năng luôn bật ⇒ mặc định không còn TẮT",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "    return os.environ.get(CO_TINH_NANG, \"\").strip() == \"1\"",
+   "moi": "    return True",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-PHAN-C",
+   "chot": "[bảng lọc bản tin 12/12] nhận cả phần C (luồng hội thảo) vào hàng chờ bản tin",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "PHAN_HOP_LE = (\"A\", \"B\")",
+   "moi": "PHAN_HOP_LE = (\"A\", \"B\", \"C\", \"D\")",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-TRUNG-BAI",
+   "chot": "[bảng lọc bản tin 12/12] một bài lặp ở hai mục vẫn được nhận (lỗi 3 phần E)",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "            if dd in da_gap_dinh_danh:",
+   "moi": "            if False:",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-NHAN-KIEM-CHUNG",
+   "chot": "[bảng lọc bản tin 12/12] mục còn nhãn [CẦN KIỂM CHỨNG] không mang mã lý do can_kiem_chung",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "            ly_do.append(\"can_kiem_chung\")",
+   "moi": "            ly_do.append(\"da_kiem_chung\")",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-ENGINE-THAY-DINH-DANH",
+   "chot": "[bảng lọc bản tin 12/12] PMID engine chưa xác minh lọt vào định danh của mục",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "            \"source_refs\": refs,",
+   "moi": "            \"source_refs\": refs + [f\"PMID:{p}\" for p in pmid_engine],",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-AUTO-APPLY",
+   "chot": "[bảng lọc bản tin 12/12] mục bản tin tự áp dụng (không còn review-only)",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "            \"auto_apply\": False,",
+   "moi": "            \"auto_apply\": True,",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-PII",
+   "chot": "[bảng lọc bản tin 12/12] bỏ chặn email/số điện thoại trong tệp bảng lọc",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "    if _MAU_PII.search(repr(du_lieu)):",
+   "moi": "    if False:",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-UU-TIEN-AN-TOAN",
+   "chot": "[bảng lọc bản tin 12/12] mục an toàn thuốc không còn ưu tiên cao",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "        return \"high\"",
+   "moi": "        return \"low\"",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-THAY-GHI-DAU",
+   "chot": "[bảng lọc bản tin 12/12] mục khớp-gói bị thay mà không ghi dấu (mất dấu lặng lẽ)",
+   "tep": "app/services/ban_tin_loc.py",
+   "cu": "        trung.setdefault(\"thay_muc_hang_cho\", []).append(it[\"queue_id\"])",
+   "moi": "        pass",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  },
+  {
+   "ma": "BTL-HANG-CHO-TAT",
+   "chot": "[bảng lọc bản tin 12/12] siêu dữ liệu hàng chờ báo «bat» cả khi công tắc tắt",
+   "tep": "app/services/knowledge_pack_surveillance.py",
+   "cu": "        ban_tin_meta = {\"trang_thai\": \"bat\" if bat_bt else \"tat\", \"tep\": str(ban_tin_loc), \"so_muc\": len(muc_bt),",
+   "moi": "        ban_tin_meta = {\"trang_thai\": \"bat\", \"tep\": str(ban_tin_loc), \"so_muc\": len(muc_bt),",
+   "test": "tests/test_ban_tin_loc_hang_doi_20261212.py"
+  }
+ ]
+}
