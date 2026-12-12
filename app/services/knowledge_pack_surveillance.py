@@ -15,6 +15,7 @@ from app.config import BASE_DIR
 from app.database import session_scope
 from app.models import EvidenceItem
 from app.services import run_state
+from app.services.lich_hoi_thao import bat_lich_hoi_thao, muc_tu_lich_hoi_thao
 
 PACK_DEFINITIONS = {
     "hypertension_adult_outpatient": {
@@ -61,6 +62,8 @@ PACK_DEFINITIONS = {
 
 QUEUE_FILENAME = "knowledge_pack_update_queue.json"
 DEFAULT_RESULTS_DIR = BASE_DIR / "results"
+# Kho dashboard mặc định (OneDrive, ngoài git) — chỉ dùng khi đầu vào lịch hội thảo được bật.
+KHO_DASHBOARD_MAC_DINH = BASE_DIR.parent / "EBM-Dashboards"
 
 
 @dataclass(frozen=True)
@@ -189,8 +192,17 @@ def _dedupe_items(items: Iterable[dict]) -> list[dict]:
     return out
 
 
-def build_knowledge_pack_update_queue(days: int = 7, limit_per_pack: int = 5) -> dict:
-    """Tạo queue cập nhật pack từ surveillance/evidence mới gần đây."""
+def build_knowledge_pack_update_queue(
+    days: int = 7,
+    limit_per_pack: int = 5,
+    lich_hoi_thao: Path | None = None,
+    kho_dashboard: Path | None = None,
+) -> dict:
+    """Tạo queue cập nhật pack từ surveillance/evidence mới gần đây.
+
+    `lich_hoi_thao` (12/12/2026): tệp lịch hội thảo — chỉ thêm mục khi công tắc
+    `EBM_KP_QUEUE_LICH_HOI_THAO=1` (mặc định TẮT, xem `app/services/lich_hoi_thao.py`).
+    Không truyền tệp ⇒ khuôn đầu ra giữ nguyên như trước."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     recent_run_ids = run_state.recent_run_ids(days=days)
 
@@ -220,7 +232,13 @@ def build_knowledge_pack_update_queue(days: int = 7, limit_per_pack: int = 5) ->
             per_pack_count[match.pack_id] = per_pack_count.get(match.pack_id, 0) + 1
 
     items = _dedupe_items(items)
-    return {
+    lich_meta = None
+    if lich_hoi_thao is not None:
+        bat = bat_lich_hoi_thao()
+        muc_ht = muc_tu_lich_hoi_thao(Path(lich_hoi_thao), Path(kho_dashboard or KHO_DASHBOARD_MAC_DINH)) if bat else []
+        items = items + muc_ht
+        lich_meta = {"trang_thai": "bat" if bat else "tat", "tep": str(lich_hoi_thao), "so_muc": len(muc_ht)}
+    payload = {
         "kind": "knowledge_pack_update_queue",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "lookback_days": days,
@@ -228,15 +246,22 @@ def build_knowledge_pack_update_queue(days: int = 7, limit_per_pack: int = 5) ->
         "total_items": len(items),
         "items": items,
     }
+    if lich_meta is not None:
+        payload["lich_hoi_thao"] = lich_meta
+    return payload
 
 
 def write_knowledge_pack_update_queue(
     days: int = 7,
     limit_per_pack: int = 5,
     output_path: Path | None = None,
+    lich_hoi_thao: Path | None = None,
+    kho_dashboard: Path | None = None,
 ) -> Path:
     """Ghi queue ra results/ để morning brief và operator cùng đọc."""
-    payload = build_knowledge_pack_update_queue(days=days, limit_per_pack=limit_per_pack)
+    payload = build_knowledge_pack_update_queue(
+        days=days, limit_per_pack=limit_per_pack, lich_hoi_thao=lich_hoi_thao, kho_dashboard=kho_dashboard,
+    )
     path = output_path or DEFAULT_RESULTS_DIR / QUEUE_FILENAME
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2, default=str), encoding="utf-8")

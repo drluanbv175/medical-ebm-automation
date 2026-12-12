@@ -23,6 +23,7 @@ from app.services.knowledge_pack_surveillance import (  # noqa: E402
     build_knowledge_pack_update_queue,
     write_knowledge_pack_update_queue,
 )
+from app.services.lich_hoi_thao import CO_TINH_NANG, LichHoiThaoLoi, bat_lich_hoi_thao  # noqa: E402
 from app.utils.console import configure_unicode_console  # noqa: E402
 
 
@@ -33,22 +34,43 @@ def main() -> int:
     parser.add_argument("--limit-per-pack", type=int, default=5)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument("--lich-hoi-thao", type=Path, default=None,
+                        help="tệp lịch hội thảo YAML/JSON (ngoài git); chỉ có tác dụng khi "
+                             "EBM_KP_QUEUE_LICH_HOI_THAO=1 — mặc định TẮT")
+    parser.add_argument("--kho-dashboard", type=Path, default=None,
+                        help="kho EBM-Dashboards để máy đo trạng thái có/nối tiếp/chưa có")
     args = parser.parse_args()
+    if args.lich_hoi_thao is not None and not bat_lich_hoi_thao():
+        print(f"⚪ Đầu vào lịch hội thảo đang TẮT — đặt {CO_TINH_NANG}=1 để bật; lượt này bỏ qua tệp lịch.")
 
     init_db()
-    if args.preview:
-        payload = build_knowledge_pack_update_queue(days=args.days, limit_per_pack=args.limit_per_pack)
-        print(f"Knowledge pack update queue: {payload['total_items']} pending item(s)")
-        for item in payload["items"]:
-            refs = ", ".join(item.get("source_refs") or ["no-ref"])
-            print(f"- [{item['priority']}] {item['pack_label']}: {item['title']} ({refs})")
-        return 0
+    try:
+        if args.preview:
+            payload = build_knowledge_pack_update_queue(
+                days=args.days, limit_per_pack=args.limit_per_pack,
+                lich_hoi_thao=args.lich_hoi_thao, kho_dashboard=args.kho_dashboard,
+            )
+            print(f"Knowledge pack update queue: {payload['total_items']} pending item(s)")
+            for item in payload["items"]:
+                if item.get("source") == "lich_hoi_thao":
+                    ma = ",".join(item["reason_codes"][1:]) or "-"
+                    print(f"- [{item['priority']}] Hội thảo {item.get('ngay_buoi') or 'chưa rõ ngày'} · hạn "
+                          f"{item.get('han') or '?'} · {item['title']} · đo={item['trang_thai_do']} · {ma}")
+                    continue
+                refs = ", ".join(item.get("source_refs") or ["no-ref"])
+                print(f"- [{item['priority']}] {item['pack_label']}: {item['title']} ({refs})")
+            return 0
 
-    path = write_knowledge_pack_update_queue(
-        days=args.days,
-        limit_per_pack=args.limit_per_pack,
-        output_path=args.output,
-    )
+        path = write_knowledge_pack_update_queue(
+            days=args.days,
+            limit_per_pack=args.limit_per_pack,
+            output_path=args.output,
+            lich_hoi_thao=args.lich_hoi_thao,
+            kho_dashboard=args.kho_dashboard,
+        )
+    except LichHoiThaoLoi as exc:
+        print(f"⛔ Tệp lịch hội thảo không qua cổng: {exc}", file=sys.stderr)
+        return 2
     print(f"Đã ghi queue cập nhật knowledge pack: {path}")
     return 0
 
