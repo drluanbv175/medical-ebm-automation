@@ -510,10 +510,11 @@ def _bang_nguoi_soan_da_luu(tmp_path, *, trang_thai_capa="DA_PHAN_TICH", mo=True
          "phien_ban": [{"so": 1, "trang_thai": "HIEN_HANH", "luu_tru": "luu_tru/G3/v1", "tep_sha256": {p.name: sha}}]}
     if mo:
         e.update(mo_boi_capa="CAPA-20261212-01", mo_luc="2026-12-12T00:00:00Z")
-    (d / "qms" / "SO_KHOA.json").write_text(json.dumps({"schema": "so_khoa/v2", "cong": {"G3": e}}), encoding="utf-8")
+    (d / "qms" / "SO_KHOA.json").write_text(json.dumps({"schema": "so_khoa/v2", "cong": {"G3": e}}), encoding="utf-8",
+                                                 newline="\n")
     (d / "qms" / "CAPA").mkdir()
     (d / "qms" / "CAPA" / "CAPA-20261212-01.json").write_text(
-        json.dumps({"ma": "CAPA-20261212-01", "trang_thai": trang_thai_capa}), encoding="utf-8")
+        json.dumps({"ma": "CAPA-20261212-01", "trang_thai": trang_thai_capa}), encoding="utf-8", newline="\n")
     return BB, d, STUDY, p, luu / p.name
 
 
@@ -542,7 +543,8 @@ def test_bang_nguoi_soan_tu_choi_thay_khi_thieu_dieu_kien(tmp_path, bien_doi, ma
     BB, d, study, p, ban_luu = _bang_nguoi_soan_da_luu(
         tmp_path, mo=bien_doi != "khoa", trang_thai_capa="DONG" if bien_doi == "capa_dong" else "DA_PHAN_TICH")
     if bien_doi == "sua_sau_khoa":
-        p.write_text(p.read_text(encoding="utf-8") + "| `gioi` | Giới | chọn một | 1, Nam |\n", encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8") + "| `gioi` | Giới | chọn một | 1, Nam |\n", encoding="utf-8",
+                     newline="\n")
     elif bien_doi == "mat_ban_luu":
         ban_luu.unlink()
     elif bien_doi == "khong_so":
